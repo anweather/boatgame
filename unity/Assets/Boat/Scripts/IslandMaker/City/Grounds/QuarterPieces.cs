@@ -45,11 +45,19 @@ public static class QuarterPieces
         var lived = key != null ? CottageInteriors.Of(key) : new List<InteriorLayout>();
         var seeds = new HashSet<int>(lived.Select(l => l.cottage.seed));
         mesh.Mark(Houses);
+        var furnished = new List<(KitRecipe recipe, SettlementBuilding h)>();
+        void Kit(SettlementBuilding h)
+        {
+            var r = SettlementKinds.Make(h, CottageDress.Below(h, height));
+            mesh.Add(r, new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f), h.mirrored);
+            if (r.inside.Count > 0) furnished.Add((r, h));
+        }
         foreach (var h in v.buildings)
-            if (h.kit != null) mesh.Add(SettlementKinds.Make(h, CottageDress.Below(h, height)), new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f), h.mirrored);
+            if (h.kit != null) Kit(h);
             else Dressed(mesh, h, CottageDress.Below(h, height), seeds.Contains(h.seed), v.buildings);
         mesh.Mark(Furniture);
         if (!mesh.plain) foreach (var l in lived) ThingPieces.Inside(mesh, l, v.buildings.First(h => h.seed == l.cottage.seed).eaves);
+        foreach (var (r, h) in furnished) mesh.AddInside(r, new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f), h.mirrored);
         mesh.Mark(Yards);
         string yard = key?.Replace("-village", "");
         if (!mesh.plain && yard != null && Array.IndexOf(YardSites.All, yard) >= 0) ThingPieces.Yard(mesh, YardPlan.Lay(YardSites.Of(yard)), height, yard.Length * 7919);

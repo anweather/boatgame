@@ -186,7 +186,7 @@ public class StiltQuarterTests
         var none = new SettlementBuilding[0];
         int works = Of(none, false, true), far = Of(none, true, true), whole = Of(v.buildings, false, true), plain = Of(v.buildings, true, true);
         TestContext.Out?.WriteLine($"boardwalks, boats and what is laid on them: {works} whole, {far} plain; the quarter: {whole} whole, {plain} plain");
-        Assert.Less(whole, 2000000);
+        Assert.Less(whole, 2200000);
         Assert.Less(plain, 460000);
         Assert.Less(plain, whole);
         Assert.AreEqual(KindPicture.Fingerprint(KitMesh.Of(Made(v.buildings[7]))), KindPicture.Fingerprint(KitMesh.Of(Made(v.buildings[7]))));

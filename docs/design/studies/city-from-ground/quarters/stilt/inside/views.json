@@ -1,0 +1,658 @@
+{
+ "size": "1600x900",
+ "lights": {
+  "noon": {
+   "sun": "58,152",
+   "sun-strength": 1.75,
+   "behind": "0.72,0.8,0.86",
+   "zenith": "0.27,0.47,0.72",
+   "haze": 2400,
+   "candle": 0
+  },
+  "low-sun": {
+   "sun": "13,248",
+   "sun-strength": 2.0,
+   "sun-colour": "1,0.72,0.42",
+   "behind": "0.95,0.74,0.52",
+   "zenith": "0.36,0.47,0.66",
+   "haze": 1100,
+   "sky": "0.52,0.57,0.7",
+   "side": "0.62,0.54,0.5",
+   "ground": "0.33,0.26,0.2",
+   "candle": 0
+  },
+  "dusk": {
+   "sun": "3,262",
+   "sun-strength": 0.45,
+   "sun-colour": "1,0.55,0.35",
+   "behind": "0.72,0.5,0.45",
+   "zenith": "0.17,0.22,0.38",
+   "haze": 900,
+   "sky": "0.5,0.55,0.72",
+   "side": "0.47,0.42,0.48",
+   "ground": "0.25,0.2,0.21",
+   "lamps": 14
+  },
+  "door-sun": {
+   "sun": "11,214",
+   "sun-strength": 2.0,
+   "sun-colour": "1,0.72,0.42",
+   "behind": "0.95,0.74,0.52",
+   "zenith": "0.36,0.47,0.66",
+   "haze": 1100,
+   "sky": "0.52,0.57,0.7",
+   "side": "0.62,0.54,0.5",
+   "ground": "0.33,0.26,0.2",
+   "candle": 0
+  },
+  "hive-sun": {
+   "sun": "11,200",
+   "sun-strength": 2.0,
+   "sun-colour": "1,0.72,0.42",
+   "behind": "0.95,0.74,0.52",
+   "zenith": "0.36,0.47,0.66",
+   "haze": 1100,
+   "sky": "0.52,0.57,0.7",
+   "side": "0.62,0.54,0.5",
+   "ground": "0.33,0.26,0.2",
+   "candle": 0
+  },
+  "night": {
+   "sun": "6,250",
+   "sun-strength": 0.02,
+   "sun-colour": "0.6,0.7,1",
+   "behind": "0.1,0.13,0.22",
+   "zenith": "0.04,0.06,0.13",
+   "haze": 900,
+   "sky": "0.16,0.19,0.3",
+   "side": "0.12,0.14,0.21",
+   "ground": "0.07,0.07,0.09",
+   "lamps": 9,
+   "fire": 2.4,
+   "candle": 3.6
+  }
+ },
+ "views": [
+  {
+   "name": "01-door-driver-noon",
+   "key": "stilt-quarter",
+   "in": "the stilt driver's",
+   "eye": [
+    2.65,
+    1.62,
+    1.95
+   ],
+   "at": [
+    2.2,
+    1.15,
+    6.5
+   ],
+   "fov": 74,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90
+  },
+  {
+   "name": "01-door-driver-night",
+   "key": "stilt-quarter",
+   "in": "the stilt driver's",
+   "eye": [
+    2.65,
+    1.62,
+    1.95
+   ],
+   "at": [
+    2.2,
+    1.15,
+    6.5
+   ],
+   "fov": 74,
+   "light": "night",
+   "whole": 26,
+   "reach": 90
+  },
+  {
+   "name": "02-from-the-bed-driver",
+   "key": "stilt-quarter",
+   "in": "the stilt driver's",
+   "eye": [
+    3.0,
+    1.25,
+    6.3
+   ],
+   "at": [
+    1.9,
+    0.95,
+    2.3
+   ],
+   "fov": 74,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90
+  },
+  {
+   "name": "04-up-the-stair",
+   "key": "stilt-quarter",
+   "in": "the net maker's",
+   "eye": [
+    4.45,
+    1.6,
+    5.3
+   ],
+   "at": [
+    3.7,
+    2.0,
+    3.2
+   ],
+   "fov": 80,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90
+  },
+  {
+   "name": "05-upstairs",
+   "key": "stilt-quarter",
+   "in": "the net maker's",
+   "eye": [
+    4.2,
+    4.05,
+    4.35
+   ],
+   "at": [
+    6.2,
+    2.9,
+    3.6
+   ],
+   "fov": 80,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90
+  },
+  {
+   "name": "06-workshop-canoe",
+   "key": "stilt-quarter",
+   "in": "the canoe builder's",
+   "eye": [
+    2.2,
+    1.62,
+    1.9
+   ],
+   "at": [
+    6.2,
+    0.7,
+    4.4
+   ],
+   "fov": 74,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90
+  },
+  {
+   "name": "06-workshop-canoe-night",
+   "key": "stilt-quarter",
+   "in": "the canoe builder's",
+   "eye": [
+    2.2,
+    1.62,
+    1.9
+   ],
+   "at": [
+    6.2,
+    0.7,
+    4.4
+   ],
+   "fov": 74,
+   "light": "night",
+   "whole": 26,
+   "reach": 90
+  },
+  {
+   "name": "07-candle-maker-door",
+   "key": "stilt-quarter",
+   "in": "the candle maker's",
+   "eye": [
+    1.55,
+    1.62,
+    1.95
+   ],
+   "at": [
+    3.1,
+    1.0,
+    4.6
+   ],
+   "fov": 78,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90
+  },
+  {
+   "name": "09-temple-going-in",
+   "key": "stilt-quarter",
+   "in": "the tide temple",
+   "eye": [
+    10.5,
+    1.7,
+    1.2
+   ],
+   "at": [
+    10.5,
+    1.7,
+    10.5
+   ],
+   "fov": 74,
+   "light": "noon",
+   "whole": 34,
+   "reach": 120,
+   "figures": [
+    [
+     8.1,
+     8.4
+    ],
+    [
+     12.2,
+     6.9
+    ]
+   ]
+  },
+  {
+   "name": "09-temple-going-in-night",
+   "key": "stilt-quarter",
+   "in": "the tide temple",
+   "eye": [
+    10.5,
+    1.7,
+    1.2
+   ],
+   "at": [
+    10.5,
+    1.7,
+    10.5
+   ],
+   "fov": 74,
+   "light": "night",
+   "whole": 34,
+   "reach": 120
+  },
+  {
+   "name": "10-temple-middle",
+   "key": "stilt-quarter",
+   "in": "the tide temple",
+   "eye": [
+    7.6,
+    1.62,
+    13.2
+   ],
+   "at": [
+    11.6,
+    0.75,
+    8.8
+   ],
+   "fov": 84,
+   "light": "noon",
+   "whole": 34,
+   "reach": 120,
+   "figures": [
+    [
+     12.6,
+     8.2
+    ]
+   ]
+  },
+  {
+   "name": "11-temple-lookout-down",
+   "key": "stilt-quarter",
+   "in": "the tide temple",
+   "eye": [
+    10.0,
+    9.5,
+    12.4
+   ],
+   "at": [
+    10.6,
+    3,
+    9.9
+   ],
+   "fov": 78,
+   "light": "noon",
+   "whole": 34,
+   "reach": 120
+  },
+  {
+   "name": "12-raft-door",
+   "key": "stilt-quarter",
+   "in": "the first raft",
+   "eye": [
+    2.13,
+    1.5,
+    1.4
+   ],
+   "at": [
+    2.1,
+    0.8,
+    4.4
+   ],
+   "fov": 86,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90,
+   "rock": 2
+  },
+  {
+   "name": "12-raft-night",
+   "key": "stilt-quarter",
+   "in": "the first raft",
+   "eye": [
+    2.13,
+    1.35,
+    1.55
+   ],
+   "at": [
+    2.1,
+    0.7,
+    4.4
+   ],
+   "fov": 84,
+   "light": "night",
+   "whole": 26,
+   "reach": 90,
+   "rock": 2
+  },
+  {
+   "name": "13-honey-seller",
+   "key": "stilt-quarter",
+   "in": "the honey seller's",
+   "eye": [
+    2.6,
+    1.62,
+    2.05
+   ],
+   "at": [
+    2.5,
+    1.0,
+    5.6
+   ],
+   "fov": 82,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90
+  },
+  {
+   "name": "14-store-below",
+   "key": "stilt-quarter",
+   "in": "the west store",
+   "eye": [
+    5,
+    1.65,
+    2.1
+   ],
+   "at": [
+    4,
+    1.1,
+    12
+   ],
+   "fov": 74,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90
+  },
+  {
+   "name": "15-store-above",
+   "key": "stilt-quarter",
+   "in": "the west store",
+   "eye": [
+    3.4,
+    4.45,
+    13.6
+   ],
+   "at": [
+    5.6,
+    3.6,
+    4
+   ],
+   "fov": 76,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90
+  },
+  {
+   "name": "16-inn",
+   "key": "stilt-quarter",
+   "in": "the inn",
+   "eye": [
+    7.6,
+    1.65,
+    3.75
+   ],
+   "at": [
+    3.4,
+    0.9,
+    7.0
+   ],
+   "fov": 80,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90
+  },
+  {
+   "name": "18-sisters-door",
+   "key": "stilt-quarter",
+   "in": "the eldest sister's",
+   "eye": [
+    2.5,
+    1.6,
+    2
+   ],
+   "at": [
+    2.4,
+    1.2,
+    5
+   ],
+   "fov": 84,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90,
+   "figures": [
+    [
+     1.9,
+     5.2
+    ]
+   ]
+  },
+  {
+   "name": "20-tanner",
+   "key": "stilt-quarter",
+   "in": "the tanner's",
+   "eye": [
+    2.8,
+    1.6,
+    4.95
+   ],
+   "at": [
+    2.6,
+    1.0,
+    7
+   ],
+   "fov": 96,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90
+  },
+  {
+   "name": "21-crab-seller",
+   "key": "stilt-quarter",
+   "in": "the crab seller's",
+   "eye": [
+    5.6,
+    1.6,
+    3.2
+   ],
+   "at": [
+    1.4,
+    0.8,
+    4.4
+   ],
+   "fov": 80,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90
+  },
+  {
+   "name": "08-lamp-keeper-noon",
+   "key": "stilt-quarter",
+   "in": "the lamp keeper's",
+   "eye": [
+    1.6,
+    1.62,
+    2.95
+   ],
+   "at": [
+    2.9,
+    0.95,
+    6.2
+   ],
+   "fov": 78,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90
+  },
+  {
+   "name": "10-temple-low-sun",
+   "key": "stilt-quarter",
+   "in": "the tide temple",
+   "eye": [
+    5.2,
+    1.5,
+    5.6
+   ],
+   "at": [
+    11.6,
+    1.6,
+    11.5
+   ],
+   "fov": 84,
+   "light": "low-sun",
+   "whole": 34,
+   "reach": 120,
+   "sunIn": true
+  },
+  {
+   "name": "17-three-homes-lofts",
+   "key": "stilt-quarter",
+   "in": "the net maker's",
+   "eye": [
+    4.9,
+    20,
+    3.6
+   ],
+   "at": [
+    4.9,
+    0,
+    3.9
+   ],
+   "fov": 43,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90,
+   "cut": 3.4
+  },
+  {
+   "name": "17-three-homes-ground",
+   "key": "stilt-quarter",
+   "in": "the net maker's",
+   "eye": [
+    4.9,
+    20,
+    3.6
+   ],
+   "at": [
+    4.9,
+    0,
+    3.9
+   ],
+   "fov": 43,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90,
+   "cut": 2.2
+  },
+  {
+   "name": "19-low-sun-hive-climber",
+   "key": "stilt-quarter",
+   "in": "the hive climber's",
+   "eye": [
+    6.0,
+    1.55,
+    5.6
+   ],
+   "at": [
+    2.2,
+    0.75,
+    1.4
+   ],
+   "fov": 82,
+   "light": "hive-sun",
+   "whole": 26,
+   "reach": 90,
+   "sunIn": true
+  },
+  {
+   "name": "19-low-sun-smoker",
+   "key": "stilt-quarter",
+   "in": "the crab smoker's",
+   "eye": [
+    5.0,
+    1.55,
+    5.3
+   ],
+   "at": [
+    3.0,
+    0.6,
+    2.0
+   ],
+   "fov": 82,
+   "light": "door-sun",
+   "whole": 26,
+   "reach": 90,
+   "sunIn": true
+  },
+  {
+   "name": "22-noon-sun-leaks",
+   "key": "stilt-quarter",
+   "in": "the net maker's",
+   "eye": [
+    1.0,
+    1.6,
+    5.8
+   ],
+   "at": [
+    4.6,
+    1.6,
+    2
+   ],
+   "fov": 88,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90,
+   "sunIn": true
+  },
+  {
+   "name": "03-window-to-the-lane",
+   "key": "stilt-quarter",
+   "in": "the lamp keeper's",
+   "eye": [
+    4.0,
+    1.4,
+    3.75
+   ],
+   "at": [
+    3.85,
+    1.12,
+    0
+   ],
+   "fov": 60,
+   "light": "noon",
+   "whole": 26,
+   "reach": 90
+  }
+ ]
+}

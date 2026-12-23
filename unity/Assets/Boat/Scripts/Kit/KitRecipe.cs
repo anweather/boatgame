@@ -36,6 +36,23 @@ public readonly struct KitRoom
     public bool Holds(float x, float z, float slack = 0f) => x >= lo.x - slack && x <= hi.x + slack && z >= lo.z - slack && z <= hi.z + slack;
 }
 
+public sealed class KitLit
+{
+    public readonly Vector3 lo, hi;
+    public const float Out = 0.5f, OutUp = 0.08f;
+    public Vector3? door, doorTwo, fire, lamp;
+    public float fireMost = float.MaxValue;
+    public readonly List<Vector4> panes = new();
+
+    public KitLit(Vector3 lo, Vector3 hi)
+    {
+        this.lo = lo;
+        this.hi = hi;
+    }
+
+    public bool Holds(Vector3 p, float slack = 0f) => p.x >= lo.x - slack && p.x <= hi.x + slack && p.y >= lo.y - slack && p.y <= hi.y + slack && p.z >= lo.z - slack && p.z <= hi.z + slack;
+}
+
 public sealed class KitHinge
 {
     public readonly Vector3 at, axis, restsOn;
@@ -146,6 +163,7 @@ public sealed class KitRecipe
     public float waterline = -1f;
     public KitHinge hinge;
     public Vector3 shipLo, shipHi;
+    public Vector3? fire;
 
     public bool HoldsShip => shipHi.z > shipLo.z;
 
@@ -166,6 +184,7 @@ public sealed class KitRecipe
     public readonly List<KitCanopy> canopies = new();
     public readonly List<KitStorey> storeys = new();
     public readonly List<KitRoom> rooms = new(), thresholds = new();
+    public readonly List<KitLit> lits = new();
     readonly List<KitLeaf> leaves = new();
     readonly List<KitLeaf.Choice> choices = new();
 
@@ -315,6 +334,7 @@ public sealed class KitRecipe
         foreach (var s in within) r.within.Add(s.Looked(look(s.look)));
         r.rooms.AddRange(rooms);
         r.thresholds.AddRange(thresholds);
+        r.lits.AddRange(lits);
         foreach (var l in Leaves) r.leaves.Add(l.Looked(look));
         r.doorways = doorways;
         r.shut = shut;

@@ -611,14 +611,16 @@ and the sailing word follows once in brackets.
 : A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
   (`KitGrown`). A **canopy** is how far a broad cap reaches, for the shade under it.
 
-**Stilt quarter** (the stilt city's landing quarter laid fresh), its **stilt flats**, **fairway**, **canoe stage**, **market pool**, **temple pool**, **lookout**, **gangplank**, **ferry post**, **pickers' things**
+**Stilt quarter** (the stilt city's landing quarter laid fresh), its **stilt flats**, **fairway**, **canoe stage**, **market pool**, **temple pool**, **lookout**, **gangplank**, **ferry post**, **pickers' things**, **tide well**, **flood post**, **water door**
 : One quarter of the stilt city on its own hand-shaped ground, beside the old city's plan (`City/Villages/StiltQuarter`, ground
   keys `stilt-quarter` and `stilt-quarter-low`; `docs/design/studies/city-from-ground/quarters/stilt/`). The **stilt flats** are
   its ground of grey mud, drawn at **high water** (the game's sea level) and **low water** (1.1 m under it). The **fairway** is the
   dredged way in from the sea; the **canoe stage** the low sloping jetty a canoe lands at. The **market pool** and **temple pool**
   are the wider water the market and the temple stand in. The **lookout** is the mark keepers' floor between the temple's two
   roofs. A **gangplank** joins a raft to its lane whatever the tide. A **ferry post** is a mooring post with a shell bell where a
-  way ends at the water. The **pickers' things** are the mud sledges, rakes and baskets out at low water.
+  way ends at the water. The **pickers' things** are the mud sledges, rakes and baskets out at low water. Inside (`inside/`): the **tide
+  well** is the round hole in the temple's deck with the water under it, and the **flood post** the black post that stands in it with
+  every great flood's mark; a home's **loft** is its floor under the ridge, its **water door** the back one to the ladder.
 **Fjord town** (the fjord ground's town plan), its **holm**, **wharf**, **store rows** and **passages**, **fire house**, **loft**, **back street**, **potato terraces**, **cotter**, **farm yard**, **picket** and **round-pole fences**, **stile** and **steps through a wall**
 : The town of about 480 people on the fjord ground's delta beside the fishing village (C152, `City/Villages/FjordTown`,
   drawn with the village as ground key `fjord-town`; `docs/design/studies/city-from-ground/towns/fjord/`). The **holm**

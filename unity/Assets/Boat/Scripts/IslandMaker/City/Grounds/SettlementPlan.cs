@@ -11,9 +11,11 @@ public readonly struct SettlementHousehold
     public readonly bool lived;
     public readonly CottageTrade trade;
     public readonly Standing standing;
+    public readonly int people;
 
-    public SettlementHousehold(string use, string name, bool lived, CottageTrade trade, Standing standing)
+    public SettlementHousehold(string use, string name, bool lived, CottageTrade trade, Standing standing, int people = 0)
     {
+        this.people = people;
         this.use = use;
         this.name = name;
         this.lived = lived;

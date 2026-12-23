@@ -303,11 +303,15 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/SettlementKinds.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ShipBerth.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltKit.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/StiltHeart.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/StiltInside.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltParts.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltQuarterKit.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltQuarterWorks.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltTownKit.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltTownWorks.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/StiltThings.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/StiltTrades.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TerraceFlights.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TestGround.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TestGroundBlades.cs"                Module="islandmaker" />

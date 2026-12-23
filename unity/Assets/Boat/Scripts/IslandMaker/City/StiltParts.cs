@@ -350,7 +350,7 @@ public static class StiltParts
         void Piece(string l, float x0, float x1, float y0, float y1, float proud)
         {
             if (x1 - x0 < 0.02f || y1 - y0 < 0.02f) return;
-            float lo = plane + (outward < 0 ? -t - proud : -t), hi = plane + (outward < 0 ? t : t + proud);
+            float inner = proud > 0f ? 0f : t, lo = plane + (outward < 0 ? -t - proud : -inner), hi = plane + (outward < 0 ? inner : t + proud);
             if (alongX) r.Box(l, new Vector3(x0, y0, lo), new Vector3(x1, y1, hi));
             else r.Box(l, new Vector3(lo, y0, x0), new Vector3(hi, y1, x1));
         }
