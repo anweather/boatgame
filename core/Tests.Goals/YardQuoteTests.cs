@@ -5,7 +5,7 @@ using NUnit.Framework;
 public class YardQuoteTests
 {
     public const int City = 7;
-    static readonly int AllBought = 600 + 10 * 12 + 6 * 6 + 9 * 16;
+    static readonly int AllBought = 800 + 10 * 12 + 6 * 6 + 9 * 16;
 
     public static (Economy e, Journal journal) Port(int standing = 5)
     {
@@ -21,7 +21,7 @@ public class YardQuoteTests
     {
         var (e, journal) = Port();
         var yard = new Shipyard(City);
-        var purse = new Hoard(HoardKind.Purse) { coins = 1000 };
+        var purse = new Hoard(HoardKind.Purse) { coins = 1200 };
         long coins = e.Coins(purse);
         int timber = e.At(City).Stock(ShipPrice.Timber);
         var quote = yard.Quote(e, City, journal, purse, ShipPieces.Count);
@@ -29,7 +29,7 @@ public class YardQuoteTests
         Assert.AreEqual(0, quote.Saved);
         Assert.IsTrue(quote.Open);
         Assert.AreEqual(AllBought, yard.Order(e, City, journal, purse, purse, 0.0));
-        Assert.AreEqual(1000 - AllBought, purse.coins);
+        Assert.AreEqual(1200 - AllBought, purse.coins);
         Assert.AreEqual(coins, e.Coins(purse), "every coin still somewhere");
         Assert.AreEqual(timber, e.At(City).Stock(ShipPrice.Timber), "out of the yard's own store, not the market's");
         Assert.AreEqual(ShipOrderState.Building, yard.state);

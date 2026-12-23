@@ -35,8 +35,8 @@ public class ShipSavedTests
         asks.journal.Stands(City.place, 1);
         asks.Purse(Bo).Add(ShipPrice.Timber, 5);
         Assert.AreEqual(5, asks.yard.LayByTheSlip(City.place, asks.Purse(Bo), ShipPrice.Timber, 5));
-        Assert.AreEqual(100, asks.Quote(Ann).Total);
-        Assert.AreEqual(100, asks.PayTheYard(Ann, At(0, 2)));
+        Assert.AreEqual(133, asks.Quote(Ann).Total);
+        Assert.AreEqual(133, asks.PayTheYard(Ann, At(0, 2)));
         var back = Reread(asks);
         Assert.AreEqual(1, back.yard.paidAt.Count);
         Assert.AreEqual(2, back.yard.slip.Has(ShipPrice.Timber));

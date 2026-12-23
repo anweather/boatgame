@@ -66,6 +66,9 @@ how each boat is earned is open, B266, the user's)
     0.9 and 1.5.
   - **Reopen if:** more than one crew in five has her before 5 hours (then a dearer ship); nobody brings a log of their own (then
     the yard asks more than their worth); the shelter means nothing in play, where no rule yet stops a raft at 8 km.
+- **Amended (the curator, 2026-12-23): the ship costs 8 gold, not 6** (`ShipPrice.coins`), the goods and the five pieces as they were.
+  This decision said "then a dearer ship" when crews have her before the fifth hour: with every rule of the story together one
+  crew in five did, the middle crew after 6.3 hours. At 8 gold, by the same played crews: 6.9 hours, and 14% before the fifth.
 - **Amended (2026-12-23): the raft may cross to the forest island.** Until now the first hours' wind kept her from it, so that the
   village's canoe was the way across (the user's choice, issue #473, "D05"). The canoe is shelved since 2026-12-01 ("Let's just
   keep the boat and the raft", `docs/work/RULINGS.md`), and a new world begins with a fair wind (`FairStart`, D11), in which a

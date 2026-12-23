@@ -112,7 +112,7 @@ into a settlement's chest; the goods spent are used up.
   the port's chest, at a port with a boatwright; `CostOfCanoe`, `BuildCanoe` the canoe (any such port, 30 coins, 2
   timber, 5 resin). The ship and a second one after her (D34; the owner's ruling, 2026-11-25: ordered at the nearest
   great city, not built at home): `new Shipyard(city)`; `Lacks(at, journal, coins, goods)` says what is missing
-  (at the city, standing 5 there, 6 gold = 600 bronze, 10 timber, 6 resin, 3 woven sails) or null; `Order(at, journal,
+  (at the city, standing 5 there, 8 gold = 800 bronze, 10 timber, 6 resin, 3 woven sails) or null; `Order(at, journal,
   coins, goods, now)` takes it all or nothing from the goods in hand, the coins into the yard's `chest`;
   `Order(economy, at, journal, payer, kit, now)` is the closed economy's way (#1654): the yard sells what the kit lacks at its worth
   (`ShipPrice.yardWorthMilli`, 1000; a woven sail as `clothASail`, 3, sailcloth) from its own store, which is for ships only and

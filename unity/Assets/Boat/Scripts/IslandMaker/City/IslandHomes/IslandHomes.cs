@@ -60,7 +60,7 @@ public static class IslandHomes
     public static IEnumerable<IslandHome> On(int seed, PlacedIsland p)
     {
         var w = World(seed).sites;
-        if (w.GrantOf(p) == SiteGrant.City) yield break;
+        if (w.GrantOf(p) == SiteGrant.City || WorldSites.Quiet(p)) yield break;
         var (shape, sites) = Settled(seed, p, w);
         foreach (var h in On(seed, p, w, shape, sites)) yield return h;
     }

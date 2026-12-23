@@ -47,7 +47,7 @@ public class ShipPiecesTests
             Assert.AreEqual(k + 1, yard.Standing(now));
             Assert.AreEqual(0f, yard.Rising(now));
         }
-        Assert.AreEqual(2000 - 900, purse.coins);
+        Assert.AreEqual(2000 - 1100, purse.coins);
         Assert.AreEqual(coins, e.Coins(purse));
         Assert.IsNull(yard.Next);
         Assert.IsTrue(yard.Launch(City, now));
@@ -60,8 +60,8 @@ public class ShipPiecesTests
     {
         var (e, journal) = YardQuoteTests.Port();
         var yard = new Shipyard(City);
-        var purse = new Hoard(HoardKind.Purse) { coins = 900 };
-        Assert.AreEqual(900, yard.Order(e, City, journal, purse, purse, 100.0));
+        var purse = new Hoard(HoardKind.Purse) { coins = 1100 };
+        Assert.AreEqual(1100, yard.Order(e, City, journal, purse, purse, 100.0));
         double whole = yard.price.buildMinutes * 60.0;
         Assert.AreEqual(100.0 + whole, yard.ReadyAt, 1e-6);
         Assert.AreEqual(2, yard.Standing(100.0 + whole * 0.5));
@@ -75,21 +75,21 @@ public class ShipPiecesTests
     {
         var (e, journal) = YardQuoteTests.Port();
         var yard = new Shipyard(City);
-        var hold = new Hoard(HoardKind.Strongbox) { coins = 100 };
+        var hold = new Hoard(HoardKind.Strongbox) { coins = 133 };
         for (int trip = 0; trip < 2; trip++)
         {
             hold.Add(ShipPrice.Timber, 2);
             Assert.AreEqual(0, yard.LayByTheSlip(City + 1, hold, ShipPrice.Timber, 2), "only at the yard");
             Assert.AreEqual(2, yard.LayByTheSlip(City, hold, ShipPrice.Timber, 2));
         }
-        Assert.AreEqual(100, yard.Pay(e, City, journal, hold, hold, 0.0), "the keel's three logs are the crew's own");
+        Assert.AreEqual(133, yard.Pay(e, City, journal, hold, hold, 0.0), "the keel's three logs are the crew's own");
         Assert.AreEqual(1, yard.slip.Has(ShipPrice.Timber));
         hold.Add(ShipPrice.Timber, 20);
         hold.Add(ShipPrice.WovenSail, 5);
         Assert.AreEqual(6, yard.LayByTheSlip(City, hold, ShipPrice.Timber, 20), "no more than she still wants");
         Assert.AreEqual(3, yard.LayByTheSlip(City, hold, ShipPrice.WovenSail, 5));
         hold.coins = 1000;
-        Assert.AreEqual(500 + 36, yard.Pay(e, City, journal, hold, hold, 0.0, yard.Left), "all but the resin is the crew's");
+        Assert.AreEqual(667 + 36, yard.Pay(e, City, journal, hold, hold, 0.0, yard.Left), "all but the resin is the crew's");
         Assert.AreEqual(0, yard.slip.goods.Count);
     }
 }
