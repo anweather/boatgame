@@ -9,6 +9,7 @@ public static class Program
     public static int Main(string[] args)
     {
         string what = args.Length > 0 ? args[0] : "census";
+        IslandHomesHanded.Fill();
         if (PlaceToolAttribute.Find(what) is { } tool) return tool(args);
         if (what == "evening-door") return EveningDoorTool.Run(args);
         if (what == "planexport") return PlanExport.Run(args);

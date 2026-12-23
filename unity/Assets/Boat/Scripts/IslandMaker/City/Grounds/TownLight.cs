@@ -80,8 +80,11 @@ public sealed class TownLight
     public readonly List<KitShapes>[] shapes;
     const int Together = 48;
 
-    public TownLight(SettlementPlan plan, Func<float, float, float> height)
+    public readonly int sightMost;
+
+    public TownLight(SettlementPlan plan, Func<float, float, float> height, int sightMost = SightMost)
     {
+        this.sightMost = sightMost;
         var things = KitMesh.Gathered(() => QuarterPieces.Village(plan, height)).gathered;
         var order = new List<int>();
         for (int i = 0; i < things.Count; i++) order.Add(i);
@@ -121,9 +124,9 @@ public sealed class TownLight
                 thinner[order[i]] = thin;
             }
         });
-        var sea = Fitted(thinner, Drawn[count - 1], SeaLevelMost, lots, order, shapes[count - 1]);
+        var sea = Fitted(thinner, Drawn[count - 1], SeaLevelMost * sightMost / SightMost, lots, order, shapes[count - 1]);
         for (int i = 0; i < things.Count; i++) made[i, count - 1] = sea[i];
-        var far = Fitted(thinner, Far, FarMost, lots, order, new List<KitShapes>(new KitShapes[lots.Count]));
+        var far = Fitted(thinner, Far, FarMost * sightMost / SightMost, lots, order, new List<KitShapes>(new KitShapes[lots.Count]));
         for (int i = 0; i < things.Count; i++)
         {
             var (r, corner, turn, mirrored, _) = things[i];
@@ -314,7 +317,7 @@ public sealed class TownLight
             float by = Mathf.Max(DrawnInLeast, 1f - step * DrawnInStep);
             int most = 0;
             for (int w = 0; w < Ways; w++) most = Mathf.Max(most, InSight(place.Middle, Quaternion.Euler(0f, 360f * w / Ways, 0f) * Vector3.forward, by, Place * 0.87f).triangles);
-            if (most <= SightMost * Slack) return drawnIn[place] = by;
+            if (most <= sightMost * Slack) return drawnIn[place] = by;
         }
         return drawnIn[place] = DrawnInLast;
     }

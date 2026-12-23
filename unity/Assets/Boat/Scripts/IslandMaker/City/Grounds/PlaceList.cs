@@ -101,6 +101,7 @@ public sealed class MadePlace
     public PlaceColumn? column;
     public PlaceShip? ship;
     public float groundFine = 120f;
+    public int sightMost = TownLight.SightMost;
     public bool sheer;
     public Func<float, float> swell;
     public Func<Vector2, float> shut;
@@ -157,6 +158,7 @@ public static class PlaceList
         ChalkQuarter.Places,
         SaltGround.Places,
         BoneLandingGround.Places,
+        IslandHomePlaces.Places,
     }.SelectMany(p => p).ToArray();
 
     static readonly Dictionary<string, MadePlace> byKey = All.ToDictionary(p => p.key);
