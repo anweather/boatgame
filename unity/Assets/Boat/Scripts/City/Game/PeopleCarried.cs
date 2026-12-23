@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// The village's people carried over the sea (#1627, S07; #1631), as one text for the save and for a friend's machine: of each of the twenty-four whether they wait at the old village, are on their way aboard, sit in the ship, are on their way ashore or are at the new home, and since when; whether they live by day, by night or below; who has the fire's pot; what was last pointed at; and the way they go ashore. One machine decides (Step, told what is seen, CarrySeen) and every machine makes the same people of the same text (AboardAlive). A raised hand brings a household: each is given a moment to be at the gangway that nobody else has, so two households called at once go up it one behind the other. Whoever has not been asked waits.
-public enum CarriedAt { Ashore, Boarding, Aboard, Landing, Landed }
+// The village's people carried over the sea (#1627, S07; #1631), as one text for the save and for a friend's machine: of each of the twenty-four whether they wait at the old village, are on their way aboard, sit in the ship, are on their way ashore, are on the new shore, go up to the camp or are home there, and since when; whether they live by day, by night or below; who has the fire's pot; what was last pointed at; and the way they go ashore. One machine decides (Step, told what is seen, CarrySeen) and every machine makes the same people of the same text (AboardAlive). A raised hand brings a household: each is given a moment to be at the gangway that nobody else has, so two households called at once go up it one behind the other. Whoever has not been asked waits.
+public enum CarriedAt { Ashore, Boarding, Aboard, Landing, Landed, GoingUp, Home }
 
 public struct CarriedOne
 {
@@ -27,12 +27,13 @@ public struct CarrySeen
     public LandedBy land;
     public List<int> raisedTo;
     public Vector2? sighted;
-    public System.Func<int, float> toTheGangway, toTheirPlace, toTheSide, toTheShore;
+    public System.Func<int, float> toTheGangway, toTheirPlace, toTheSide, toTheShore, upToTheFire, roundTheFire;
 }
 
 public sealed class PeopleCarried
 {
     public const string First = "aboard1";
+    public const float LooksAbout = 25f, FireApart = 1.2f, WaitsForTheRest = 120f;
     public const float GetsUp = 1.4f, PicksUp = 2.2f, Follows = 0.7f, GangwayApart = 1.5f, PairApart = 0.8f, UpTheGangway = 3.6f, LadderApart = 4.6f, DownTheSide = 5.5f, WeatherStays = 40f, HeavyFor = 6f, NightFrom = 20.6f, DayFrom = 5.9f, WatchHours = 3f, SightEvery = 90f, Settles = 1.4f, RunsBack = 2.3f, FetchShare = 0.72f, FetchTakes = 2.6f, Moves = 0.9f, MovesApart = 1.5f, Passing = 3f;
 
     public readonly CarriedOne[] people = new CarriedOne[CarryPlan.People];
@@ -43,6 +44,8 @@ public sealed class PeopleCarried
     public Vector2 sight;
     public LandedBy land;
 
+    public int comesHome;
+
     double heavySince = double.PositiveInfinity, calmSince;
 
     static string N(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
@@ -51,7 +54,7 @@ public sealed class PeopleCarried
     {
         if (!begun) return "";
         var each = new string[people.Length];
-        for (int i = 0; i < each.Length; i++) each[i] = people[i].where is CarriedAt.Boarding or CarriedAt.Landing or CarriedAt.Landed ? $"{(int)people[i].where}:{N(people[i].at)}:{N(people[i].gate)}" : ((int)people[i].where).ToString();
+        for (int i = 0; i < each.Length; i++) each[i] = people[i].where is CarriedAt.Boarding or CarriedAt.Landing or CarriedAt.Landed or CarriedAt.GoingUp or CarriedAt.Home ? $"{(int)people[i].where}:{N(people[i].at)}:{N(people[i].gate)}" : ((int)people[i].where).ToString();
         return string.Join(";", First, string.Join(",", each), $"{(int)now},{(int)was},{N(gathered)},{(lively ? 1 : 0)},{sailedOn}", $"{fire},{fireFrom},{N(fireAt)}", $"{N(sight.x)},{N(sight.y)},{N(sightAt)}", land.there ? $"{land.side},{N(land.shore.x)},{N(land.shore.y)},{N(land.inland.x)},{N(land.inland.y)}" : "");
     }
 
@@ -79,7 +82,7 @@ public sealed class PeopleCarried
         for (int i = 0; i < each.Length; i++)
         {
             var o = each[i].Split(':');
-            fresh.people[i].where = (CarriedAt)I(o[0], 0, 4);
+            fresh.people[i].where = (CarriedAt)I(o[0], 0, 6);
             if (o.Length == 3) (fresh.people[i].at, fresh.people[i].gate) = (D(o[1]), D(o[2]));
             else good &= o.Length == 1;
         }
@@ -111,6 +114,15 @@ public sealed class PeopleCarried
             if (who == giver || who == old) return 0.68f;
         return CarryPlan.AgeOf(who) == AgeBand.Old ? 0.75f : CarryPlan.HouseholdOf(who) == CarryPlan.HouseholdOf(CarryPlan.OldOne) ? 0.95f : 1.05f;
     }
+
+    public static float PaceUp(int who)
+    {
+        float least = float.PositiveInfinity;
+        foreach (int i in CarryPlan.Households[CarryPlan.HouseholdOf(who)]) least = Mathf.Min(least, Pace(i));
+        return least;
+    }
+
+    public static float LetsGo(int who) => Leads(who) >= 0 ? 1.4f : 0f;
 
     static bool Pair(int a, int b)
     {
@@ -212,6 +224,7 @@ public sealed class PeopleCarried
     {
         if (!begun) return false;
         string before = Text();
+        comesHome = 0;
         if (s.gangway != 0 && s.raisedTo != null)
             foreach (int who in s.raisedTo)
                 if (who >= 0 && people[who].where == CarriedAt.Ashore) Asked(CarryPlan.HouseholdOf(who), s);
@@ -229,6 +242,7 @@ public sealed class PeopleCarried
         if (land.there && s.land.there && s.raisedTo != null)
             foreach (int who in s.raisedTo)
                 if (who >= 0 && InTheShip(who) && Settled(s.world)) Lands(CarryPlan.HouseholdOf(who), s);
+        if (s.upToTheFire != null) UpTheBeach(s);
         Weather(s);
         Fire(s);
         if (s.sighted is { } at && s.world > sightAt + SightEvery && now == DeckHours.Day && Settled(s.world) && Count(CarriedAt.Aboard) > 0) (sight, sightAt) = (at, s.world);
@@ -238,8 +252,55 @@ public sealed class PeopleCarried
 
     void Land(LandedBy by)
     {
-        if (Count(CarriedAt.Landed) == 0) land = by;
+        if (Count(CarriedAt.Landed) + Count(CarriedAt.GoingUp) == 0) land = by;
         else if (by.there) land.side = by.side;
+    }
+
+    bool AllAt(int household, CarriedAt where) => System.Array.TrueForAll(CarryPlan.Households[household], i => people[i].where == where);
+
+    public double AtTheFireAt(int who, CarrySeen s) => people[who].gate + s.roundTheFire(who) / PaceUp(who) + LetsGo(who) + Settles;
+
+    void UpTheBeach(CarrySeen s)
+    {
+        for (int h = 0; h < CarryPlan.Households.Length; h++)
+        {
+            if (!AllAt(h, CarriedAt.Landed)) continue;
+            var who = CarryPlan.Households[h];
+            double last = double.NegativeInfinity, natural = double.NegativeInfinity;
+            foreach (int i in who) last = System.Math.Max(last, people[i].at);
+            if (s.world < last + LooksAbout) continue;
+            foreach (int i in who) natural = System.Math.Max(natural, s.world + GetsUp + PicksUp + s.upToTheFire(i) / PaceUp(i));
+            foreach (var p in people)
+                if (p.where == CarriedAt.GoingUp) natural = System.Math.Max(natural, p.gate + FireApart);
+            var order = new List<int>(who);
+            order.Sort((a, b) => s.upToTheFire(a) != s.upToTheFire(b) ? s.upToTheFire(a).CompareTo(s.upToTheFire(b)) : a.CompareTo(b));
+            foreach (int i in order)
+            {
+                if (Leads(i) >= 0) continue;
+                (people[i].where, people[i].gate) = (CarriedAt.GoingUp, natural);
+                foreach (int beside in who)
+                    if (Leads(beside) == i) (people[beside].where, people[beside].gate) = (CarriedAt.GoingUp, natural);
+                natural += FireApart;
+            }
+        }
+        ComesHome(s);
+    }
+
+    void ComesHome(CarrySeen s)
+    {
+        if (Count(CarriedAt.GoingUp) == 0 || Count(CarriedAt.Landing) > 0) return;
+        double last = double.NegativeInfinity;
+        for (int i = 0; i < people.Length; i++)
+            if (people[i].where == CarriedAt.GoingUp) last = System.Math.Max(last, AtTheFireAt(i, s));
+        bool more = Count(CarriedAt.Aboard) > 0;
+        for (int h = 0; h < CarryPlan.Households.Length; h++) more |= AllAt(h, CarriedAt.Landed);
+        if (s.world < last + (more ? WaitsForTheRest : 0f)) return;
+        for (int i = 0; i < people.Length; i++)
+        {
+            if (people[i].where != CarriedAt.GoingUp) continue;
+            people[i].where = CarriedAt.Home;
+            comesHome |= 1 << HomeCast.All[i].hut;
+        }
     }
 
     void Rounded()

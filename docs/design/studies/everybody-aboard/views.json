@@ -665,6 +665,7 @@
    "title": "Through the shallows: the fire first, the old one on a back; she sits down in the sand",
    "from": 72
   },
+  {"name": "9-up-the-beach", "key": "ship-played-last-furled-aboard-camp", "eye": [89.5, 1.0, -24], "at": [72, -0.6, -8], "fov": 46, "light": "low", "hour": 16, "seconds": 24, "rate": 10, "title": "Up the beach to where the camp will be, household by household, each with what they saved; they sit down round the first fire's place", "from": 62},
   {
    "name": "8-points",
    "key": "ship-way-played-last-aboard-deck",

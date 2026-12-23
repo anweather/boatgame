@@ -35,7 +35,7 @@ public static class ActsAboard
         Going("along a line", HandJob.Line, seconds: 2.2f, look: FaceShape.Effort);
         Going("down the side", HandJob.Rungs, seconds: 1.8f, look: FaceShape.Effort, much: 0.1f);
         rows.Add(new PersonAct { name = "on somebody's back", posture = Posture.Back, hands = HandJob.Neck, seconds = PersonActs.Rests, look = FaceShape.Listening, much = 0.3f });
-        Rest("holding the fire", HandJob.Pot, PersonThing.FirePot, PersonActs.Rests, FaceShape.Listening, 0.2f, true, St, Fl, Up);
+        Rest("holding the fire", HandJob.Pot, PersonThing.FirePot, PersonActs.Rests, FaceShape.Listening, 0.2f, true, St, Se, Fl, Up);
         Rest("handing on the fire to the left", HandJob.PassLeft, PersonThing.FirePot, 3f, FaceShape.Listening, 0.3f, true, Fl, Up);
         Rest("handing on the fire to the right", HandJob.PassRight, PersonThing.FirePot, 3f, FaceShape.Listening, 0.3f, true, Fl, Up);
         Rest("reaching to the left", HandJob.PassLeft, PersonThing.None, 3f, FaceShape.Listening, 0.3f, true, Fl, Up);

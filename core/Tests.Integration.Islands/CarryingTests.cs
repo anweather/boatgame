@@ -212,7 +212,7 @@ public class CarryingTests
         }
         TestContext.Out?.WriteLine($"everybody ashore {t - comes:0} s after the first hand there; the most two machines were apart {worst:0.000} m; seen: {string.Join("; ", seen.OrderBy(a => a))}");
         Assert.Less(worst, 0.03f);
-        foreach (string a in new[] { "carrying the fire, going", "giving an arm, going", "running away", "the pot between two, right hand, going", "holding on, on the ground", "pointing out to sea, standing", "drinking from the bowl, on the ground", "handing on the fire to the left, on the ground", "asleep, lying", "asleep on the knees, knees up", "the fire held high, going", "bearing somebody, going", "on somebody's back", "down the side, going" }) Assert.That(seen, Does.Contain(a));
+        foreach (string a in new[] { "carrying the fire, going", "giving an arm, going", "running away", "the pot between two, right hand, going", "holding on, on the ground", "pointing out to sea, standing", "drinking from the bowl, on the ground", "handing on the fire to the left, on the ground", "asleep, curled up", "asleep on the knees, knees up", "the fire held high, going", "bearing somebody, going", "on somebody's back", "down the side, going" }) Assert.That(seen, Does.Contain(a));
     }
 
     double lateFrom;

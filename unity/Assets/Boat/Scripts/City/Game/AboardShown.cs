@@ -41,7 +41,9 @@ public sealed class AboardShown : VillagePeople
 
     protected override bool Talks => false;
 
-    protected override bool Away => Now == null || !Now.Told.begun || Now.Ground == null;
+    protected override bool Away => Now == null || !Now.Told.begun || Now.Ground == null || AllHome;
+
+    static bool AllHome => System.Array.TrueForAll(HomeCast.All, p => NewHomePeople.Shows(p.hut)) && Now.Told.Count(CarriedAt.Home) == CarryPlan.People;
 
     protected override IEnumerable<PersonAct> Acts => AboardCost.Acts();
 
@@ -93,6 +95,7 @@ public sealed class AboardShown : VillagePeople
     protected override LiveNow Stands(int person, LiveNow n)
     {
         var told = Now.Told;
+        if (told.people[person].where == CarriedAt.Home && NewHomePeople.Shows(HomeCast.All[person].hut)) return default;
         n = alive.Now(person, told, ship, Now.Ground, world, hour, line, evening);
         if (!n.seen) return n;
         stand[person] = n.at;
@@ -112,7 +115,7 @@ public sealed class AboardShown : VillagePeople
     {
         var told = Now.Told;
         for (int i = 0; i < CarryPlan.People; i++)
-            if (!hidden.Contains(i) && alive.Lies(i, told, ship, Now.Ground, world, out var thing, out var at, out var turn)) drawn.Lies(thing, at, turn);
+            if (!hidden.Contains(i) && !(told.people[i].where == CarriedAt.Home && NewHomePeople.Shows(HomeCast.All[i].hut)) && alive.Lies(i, told, ship, Now.Ground, world, out var thing, out var at, out var turn)) drawn.Lies(thing, at, turn);
         if (alive.SailSpread(told, ship, world, out var spread, out var lies)) drawn.Lies(PersonThing.SailSpread, spread, lies);
     }
 

@@ -59,12 +59,12 @@ public static class HomeVillageWalks
         }
     }
 
-    static HomeVillagePlan known;
-    static Net net;
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<HomeVillagePlan, Net> known = new();
 
-    static Net Of(HomeVillagePlan plan)
+    static Net Of(HomeVillagePlan plan) => known.GetValue(plan, Joined);
+
+    static Net Joined(HomeVillagePlan plan)
     {
-        if (ReferenceEquals(known, plan)) return net;
         var n = new Net();
         var owner = new List<int>();
         void Line(IReadOnlyList<Vector2> line, int own)
@@ -86,8 +86,7 @@ public static class HomeVillageWalks
         for (int i = 0; i < n.at.Count; i++)
             for (int j = i + 1; j < n.at.Count; j++)
                 if (owner[i] != owner[j] && (n.at[i] - n.at[j]).magnitude < 1.7f) n.Join(i, j);
-        known = plan;
-        return net = n;
+        return n;
     }
 
     public static float Walk(HomeVillagePlan plan, Vector2 a, Vector2 b) => Of(plan).Way(a, b).far;

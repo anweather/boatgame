@@ -26,6 +26,7 @@ public sealed class AboardInPlay : MonoBehaviour
     int seed = int.MinValue;
     LandedBy laidFor;
     Vector2 laidBy;
+    NewVillagePlan laidCamp;
     Task<(HomeVillagePlan plan, Vector3[] beach, float[] turn)> making;
     HomeVillagePlan village;
 
@@ -138,11 +139,19 @@ public sealed class AboardInPlay : MonoBehaviour
             Ground.gangwayHead = gangway.Head;
             Ground.toTheGangway = AshoreWay.ToTheGangway(village, pier.from, pier.way, pier.length, gangway.Foot);
         }
-        if (!Told.land.there || Told.land.shore == laidFor.shore && World.By == laidBy) return;
-        (laidFor, laidBy) = (Told.land, World.By);
+        var camp = NewHomeInPlay.Instance != null ? NewHomeInPlay.Instance.PlanLaid : null;
+        if (!Told.land.there || Told.land.shore == laidFor.shore && World.By == laidBy && camp == laidCamp) return;
+        (laidFor, laidBy, laidCamp) = (Told.land, World.By, camp);
         var here = Told.land;
         here.shore = World.InScene(here.shore);
         AshoreWay.Places(here, Height, Ground.landed, Ground.landedTurn);
+        if (camp == null) return;
+        var centre = World.InScene(EveningDoorPlace.Centre);
+        var fire = centre + camp.camp.fire;
+        Ground.fire = new Vector3(fire.x, Height(fire), fire.y);
+        Ground.lanes = null;
+        Ground.upTheBeach = AshoreWay.UpTheBeach(here, fire, Height);
+        Ground.roundTheFire = NewHomeAlive.RoundTheCampFire(camp, centre);
     }
 
     int Raised(Vector3 eyes, bool aboard)
@@ -193,8 +202,10 @@ public sealed class AboardInPlay : MonoBehaviour
             lively = ship != null && felt.Lively, heavy = ship != null && felt.Heavy, sighted = ship != null ? Sighted(ship) : null, land = Landing(ship),
             toTheGangway = i => Alive.GangwayMetres(i, Ground), toTheirPlace = i => Alive.DeckMetres(i, Ground.gangwaySide, Told.now), toTheSide = i => Alive.DeckMetres(i, Told.land.side, Told.now), toTheShore = i => Alive.ShoreSeconds(i, Told, Lies(), Ground),
         };
+        if (Ground.roundTheFire != null) (s.upToTheFire, s.roundTheFire) = (i => AboardAlive.UpToTheFireMetres(i, Ground), i => AboardAlive.RoundTheFireMetres(i, Ground));
         if (Told.Step(s))
         {
+            if (Told.comesHome != 0) NewHomeKept.Land(world, Told.comesHome);
             changed = true;
             Debug.Log("ABOARD " + Told.Text());
             if (Told.Count(CarriedAt.Aboard) > 0 && OwnRafts.Instance != null && OwnRafts.Instance.Story is { LastNight: false } story) story.BeforeTheLastVoyage(true);

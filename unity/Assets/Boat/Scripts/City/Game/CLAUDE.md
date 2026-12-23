@@ -63,7 +63,19 @@ it is, shows it and says what is not proved.
 - **A gate** is the moment somebody is at the gangway's foot (or over her side), given when their household is asked, two never the same: change a pace and the
   gates stay apart, but `UpTheGangway` must not be so long that `GangwayApart` puts two on one plank step.
 - **How they lean:** `DeckSway`, each machine's own from the ship's turning; only how each body tips differs between machines, never where they are.
+- **Up to the camp and home:** `PeopleCarried.UpTheBeach` (a household all ashore goes up to the camp's fire, `GoingUp`), `ComesHome` (`Home`, and `comesHome` the households, once, for `NewHomeKept.Land`);
+  a person's seat there is `NewHomeAlive.RoundTheCampFire` on both sides of the hand-over: move one and both follow. `AboardShown` draws them until `NewHomePeople.Shows` says it does.
 - **While it is begun** the village at home is not drawn (`VillagePeople.Elsewhere`).
 - **Acts** of the crossing are `People/ActsAboard`, `HandsAboard`, kept out of `PersonActs.All` so a village bakes none of them; this one bakes only `AboardCost.Acts()`.
-- **Tests:** `CarryPlanTests`, `CarryingTests`, `ShipWithEverybodyTests` (its sailing long), `core/Tests.Integration.Islands`. **Pictures and films without
+- **Tests:** `TheWholeWayTests` (storm to first fire), `CarryPlanTests`, `CarryingTests`, `ShipWithEverybodyTests` (its sailing long), `core/Tests.Integration.Islands`. **Pictures and films without
   Unity:** a ship's key with the word `aboard` and a moment (`tools/kit-bench/Meshes/AboardScene.cs`); `node docs/design/studies/everybody-aboard/film.mjs <folder> [name]`.
+
+## The new home rising (behind `-new-home` with `-evening-door-rock`, off; #1631)
+
+- **What is kept:** `RisingDeeds` alone (who landed when, the timber brought), one line of text, by the deciding machine (`NewHomeInPlay`): told by
+  `Shared.Send.NewHomeText`, saved as `newHome`. All else each machine works out from it and the clock (`VillageRising`).
+- **Who lands the people:** everybody aboard (above) calls `NewHomeKept.Land(second, households)`, a bit a hut. Without it the Debug page's rows or `-new-home-day 14` (`-new-home-bare`: no timber).
+- **What stands:** `NewHomeStands` (a list, a key a thing), a home at its step `RisingHome`, solids `NewHomeSolids`, made on a worker `NewHomeMade`, drawn
+  `NewHomeShown`; on the island's drawn ground with no earth moved: `MadeIslands/NewHomeLaid`.
+- **Who lives there:** `NewHomeAlive` (a day from the deeds and the clock), `NewHomePeople`. `NewHomeKept.Where` is where the village is now, for what follows home.
+- **Prove a change:** `core/Tests.Integration.Islands/NewHomeRisesTests`; seen by `new-village:door:<day>@<hour>` on the kit bench; `docs/design/studies/new-home-rises/`.

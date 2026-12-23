@@ -246,7 +246,7 @@ public sealed class Scene : IScene
     public Scene(Ask ask, NewVillageScene newVillage = null)
     {
         this.ask = ask;
-        place = newVillage == null ? PlaceList.Find(ask.key) : new MadePlace(ask.key, () => new SettlementPlan(ask.key), () => newVillage);
+        place = newVillage == null ? PlaceList.Find(ask.key) : new MadePlace(ask.key, () => new SettlementPlan(ask.key), () => newVillage) { glows = newVillage.Glows };
         plan = place.Plan;
         ground = newVillage ?? TestGrounds.Use(ask.key);
         if (Row)
@@ -299,6 +299,7 @@ public sealed class Scene : IScene
         lo = new Vector3(middle.x - half, within ? from.y - 12f : -4f, middle.y - half);
         hi = new Vector3(middle.x + half, within ? from.y + 26f : Mathf.Max(45f, 5f + plan.pieces.Select(p => p.corner.y).DefaultIfEmpty(0f).Max()), middle.y + half);
         foreach (var b in plan.buildings) _ = TestGrounds.LookAt(ground, b.at.x, b.at.y);
+        if (newVillage != null) plan.pieces.AddRange(newVillage.Pieces);
         foreach (var (r, h, corner, turn) in made) Lit(r, corner, turn, h.mirrored);
         foreach (var (recipe, corner, turn) in plan.pieces) Lit(recipe, corner, Quaternion.Euler(0f, turn, 0f), false);
         if (place.ship is { } ship) Shipped(ship);
@@ -342,8 +343,28 @@ public sealed class Scene : IScene
     void NewIsland(NewVillageScene village, Vector2 eye, bool above)
     {
         foreach (var p in village.Palms()) Palm(new TestTree(p.foot, p.height, PalmPlan.CrownReach(p.height), 0f, p.lean, p.leanTurn, 0.5f + 0.5f * TestGround.Hash(Mathf.RoundToInt(p.foot.x * 13f), Mathf.RoundToInt(p.foot.z * 7f), 9611), TestTreeKind.Broadleaf, TestSpecies.Palm, 1f), Vector2.Distance(eye, p.Foot));
-        People(village.People().Select(p => new PlacePerson(p.foot, p.turn, p.sitting ? PlacePose.Floor : PlacePose.Stand, p.seed, p.high)));
+        if (village.laid != null) folk = float.IsNaN(village.hour) ? null : FolkLaid.NewHome(village, ask.seconds, new Vector3(eye.x, 5f, eye.y));
+        else People(village.People().Select(p => new PlacePerson(p.foot, p.turn, p.sitting ? PlacePose.Floor : PlacePose.Stand, p.seed, p.high)));
         if (!above) Turf(eye);
+        if (village.Rock == null) return;
+        var from = new Vector3(eye.x - village.shift.x, 6f, eye.y - village.shift.y);
+        foreach (var c in village.Rock.cubes) Rock(c.levels[Mathf.Min(DoorRock.Levels - 1, DoorRock.LevelAt(c, from) + 1)], new Vector3(village.shift.x, 0f, village.shift.y));
+        var ship = EveningDoorIsle.Anchorage + village.shift;
+        Shipped(new PlaceShip(new Vector3(ship.x + 26f, -ShipPlan.Waterline, ship.y + 34f), Quaternion.Euler(0f, 74f, 0f), (int)ShipStage.SailsAndName));
+    }
+
+    void Rock(DoorRockSkin s, Vector3 shift)
+    {
+        for (int t = 0; t < s.Faces; t++)
+        {
+            Vector3 a = s.at[s.tris[t * 3]], b = s.at[s.tris[t * 3 + 1]], c = s.at[s.tris[t * 3 + 2]], m = (a + b + c) / 3f, n = Vector3.Cross(b - a, c - a).normalized;
+            if (m.y < -3f) continue;
+            float tone = (s.look[t] >> 2 & 7) / 7f, broad = TestGround.Noise((m.x + 300f) / 19f, (m.z + m.y) / 19f, 9701), open = (s.open[s.tris[t * 3]] + s.open[s.tris[t * 3 + 1]] + s.open[s.tris[t * 3 + 2]]) / 765f;
+            var stone = Color.Lerp(new Color(0.42f, 0.36f, 0.29f), new Color(0.56f, 0.5f, 0.41f), 0.5f * tone + 0.35f * (broad + 0.5f));
+            var c0 = n.y > 0.62f && m.y > 6f ? new Color(0.3f, 0.35f, 0.16f) : m.y < 1.6f ? new Color(0.13f, 0.12f, 0.1f) : stone;
+            float lies = Mathf.Lerp(0.5f, 1f, open);
+            Shade("cliff", "Earth", new Color(c0.r * lies, c0.g * lies, c0.b * lies), 0.05f).Face(a + shift, b + shift, c + shift, n, n, n);
+        }
     }
 
     Cast cast;
