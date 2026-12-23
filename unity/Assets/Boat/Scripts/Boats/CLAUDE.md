@@ -1264,8 +1264,9 @@ Charring and smoke come first (`FirstSmoke`, `SmokedAt`); a patch burnt through 
 **In play (X16's Unity half):** the harm is `FireHarm` (core), pulled out of `BoatFire` (which keeps its members and runs
 one), run on the ship's own patches by `PatchesShown.HarmOf()`, no second fire step: on the keeper every `LeaksEvery`
 `Watch` then `Harm` (the hull's holes into the bilge, a sail's burnt share off its area, a mast burnt through all round
-split, `Sail.SplitMast`); on a guest `Watch` and `Rig` alone (the set's clock comes with the keeper's shares), so the
-mast falls on every machine. `ShipLook` stands each mast, its tops, crow's nest, rope ladders, yards and furled sail on
+split, `Sail.SplitMast`); on a guest the same water when its machine runs her (`FireHarm.Seen`, #1575, #1362), `Watch`
+and `Rig` alone when it does not (the set's clock comes with the keeper's shares), so the mast falls on every machine. A
+strike on a boat a guest runs is told to the host as a deed (`PatchesShown.DeedHole`), which breaks the patches there. `ShipLook` stands each mast, its tops, crow's nest, rope ladders, yards and furled sail on
 a pivot of its own (`Mast i`, at the mast's foot); once `MastDown`, it falls to the low side to `MastLies` (80 degrees)
 under `MastFallPull` (about 2.5 s), its foot rising to the deck as it goes, the cloth rig's sail on it hidden, and the
 boat says so. The burning patches' flames and char stay where the mast stood (patches are drawn in the ship's frame).
