@@ -119,9 +119,15 @@ Shader "Hidden/Boat/Cloud Pass"
             static const float UntracedShareOfBlend = 0.33, HeldWhenSparse = 0.1;
             static const float FreshReach = 0.7, FreshOwnDepth = 4.0;
 
+            float SeenAt(float2 uv)
+            {
+                float seen = SAMPLE_TEXTURE2D_LOD(_CloudRaysTraced, sampler_CloudRaysTraced, uv, 0).g;
+                return seen <= 0.0 && _CloudFreshSoft > 0.0 ? CloudSeenNowhere * 0.001 : seen;
+            }
+
             float2 Before(float2 uv, float2 block, float2 size, out bool inside)
             {
-                float seen = SAMPLE_TEXTURE2D_LOD(_CloudRaysTraced, sampler_CloudRaysTraced, (block + 0.5) / size, 0).g * 1000.0;
+                float seen = SeenAt((block + 0.5) / size) * 1000.0;
                 float3 d = ViewDirection(uv);
                 float3 was = seen < CloudSeenNowhere * 0.5 ? d * seen + _CloudMoved : d;
                 return ViewUV(normalize(was), _PrevViewRight, _PrevViewUp, _PrevViewForward, _PrevViewTan, inside);
@@ -129,14 +135,14 @@ Shader "Hidden/Boat/Cloud Pass"
 
             float4 Fresh(float2 at, float2 size)
             {
-                float here = SAMPLE_TEXTURE2D_LOD(_CloudRaysTraced, sampler_CloudRaysTraced, at / size, 0).g;
+                float here = SeenAt(at / size);
                 float2 home = floor(at) + 0.5;
                 float4 sum = 0.0;
                 float weight = 0.0;
                 [loop] for (int k = 0; k < 25; k++)
                 {
                     float2 texel = home + float2(k % 5, k / 5) - 2.0, off = texel - at, uv = texel / size;
-                    float away = SAMPLE_TEXTURE2D_LOD(_CloudRaysTraced, sampler_CloudRaysTraced, uv, 0).g;
+                    float away = SeenAt(uv);
                     float w = exp(-FreshReach * dot(off, off) - FreshOwnDepth * abs(away - here) / max(min(away, here), 1e-3)) + 1e-4;
                     sum += w * SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, uv, 0);
                     weight += w;
