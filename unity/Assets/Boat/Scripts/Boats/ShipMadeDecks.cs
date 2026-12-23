@@ -419,13 +419,7 @@ public static class ShipMadeDecks
         w.Timber(Oak, new Vector3(-1.2f, y + 0.9f, ShipPlan.Break + 0.04f), new Vector3(-1.2f, y + 1.55f, ShipPlan.Break + 0.04f), 0.08f, 0.08f, Vector3.forward);
         w.Timber(Oak, new Vector3(-0.7f, y + 0.9f, ShipPlan.Break + 0.04f), new Vector3(-0.7f, y + 1.55f, ShipPlan.Break + 0.04f), 0.08f, 0.08f, Vector3.forward);
         w.Timber(Oak, new Vector3(-1.28f, y + 1.55f, ShipPlan.Break + 0.04f), new Vector3(-0.62f, y + 1.55f, ShipPlan.Break + 0.04f), 0.09f, 0.09f, Vector3.up);
-        w.Turned(Oak, ShipPlan.Peg - Vector3.up * 0.02f, 0.3f, 0.06f);
-        var c = ShipPlan.ChartTable;
-        w.Turned(Oak, new Vector3(c.x, y, c.z), 0.95f, 0.16f, 8);
-        w.Box(Oak, new Vector3(c.x, y + 0.03f, c.z), new Vector3(0.45f, 0.06f, 0.45f));
-        var lean = Quaternion.Euler(18f, 0f, 0f);
-        w.Box(Trodden, new Vector3(c.x, y + 1.0f, c.z), new Vector3(0.8f, 0.04f, 0.6f), lean);
-        ShipMadeThings.Chart(w, new Vector3(c.x, y + 1.026f, c.z), lean, 0.68f, 0.5f);
+        if (!d.played) Lectern(w, y);
         w.Coil(new Vector3(-1.45f, y, -12.6f), 0.28f, 4, 0.05f);
         w.Spar(Iron, new Vector3(-1.45f, y + 0.2f, -12.6f), new Vector3(-1.45f, y + 0.5f, -12.55f), 0.07f, 0.1f, 6);
         ShipMadeThings.Stool(w, new Vector3(-0.85f, y, -11.75f));
@@ -435,6 +429,17 @@ public static class ShipMadeDecks
             RigShapes.Cloth(w.g, new Vector3(1.15f, y + 0.98f, ShipPlan.Break + 0.02f), new Vector3(0.35f, y + 0.98f, ShipPlan.Break + 0.02f), 0.62f, 3, CityLooks.Woad);
         }
         Bench(w, d, y);
+    }
+
+    static void Lectern(ShipWright w, float y)
+    {
+        w.Turned(Oak, ShipPlan.Peg - Vector3.up * 0.02f, 0.3f, 0.06f);
+        var c = ShipPlan.ChartTable;
+        w.Turned(Oak, new Vector3(c.x, y, c.z), 0.95f, 0.16f, 8);
+        w.Box(Oak, new Vector3(c.x, y + 0.03f, c.z), new Vector3(0.45f, 0.06f, 0.45f));
+        var lean = Quaternion.Euler(18f, 0f, 0f);
+        w.Box(Trodden, new Vector3(c.x, y + 1.0f, c.z), new Vector3(0.8f, 0.04f, 0.6f), lean);
+        ShipMadeThings.Chart(w, new Vector3(c.x, y + 1.026f, c.z), lean, 0.68f, 0.5f);
     }
 
     static void Bench(ShipWright w, ShipDress d, float y)
@@ -480,7 +485,7 @@ public static class ShipMadeDecks
             w.Timber(Dark, new Vector3(s * 0.75f, y + 0.45f, 12.4f), new Vector3(s * 1.75f, y + 0.62f, 13.2f), 0.16f, 0.18f, Vector3.up);
             var at = new Vector3(s * 1.72f, y - 0.35f, 13.2f);
             w.Rope(new Vector3(s * 1.72f, y + 0.55f, 13.18f), at, 0f, 0.04f);
-            if (s > 0f) continue;
+            if (s > 0f || d.played) continue;
             w.Spar(Iron, at, at - Vector3.up * 1.15f, 0.09f, 0.1f, 6);
             w.Box(Oak, at - Vector3.up * 0.1f, new Vector3(0.12f, 0.12f, 1f));
             w.Bent(Iron, new[] { at + new Vector3(-0.42f, -0.8f, 0f), at + new Vector3(-0.25f, -1.08f, 0f), at + new Vector3(0f, -1.18f, 0f), at + new Vector3(0.25f, -1.08f, 0f), at + new Vector3(0.42f, -0.8f, 0f) }, _ => 0.08f, _ => 0.09f, Vector3.forward);

@@ -1,4 +1,4 @@
-// The ship made as a home as one thing for the bench to picture, in her own frame (x to starboard, z forward, y up from her gunwale's middle): ShipMade's pieces laid as the look lays them (her yards braced about their masts), afloat on calm water with a raft beside her, at a pier with her gangway down or under way, or on her slip in a yard; and the people about her (the bench's one person). Stand-ins, no game code: the raft, the pier, the yard's ground and hills, the foam.
+// The ship made as a home as one thing for the bench to picture, in her own frame (x to starboard, z forward, y up from her gunwale's middle): ShipMade's pieces laid as the look lays them (her yards braced about their masts), afloat on calm water with a raft beside her, at a pier with her gangway down or under way, or on her slip in a yard; and the people about her (the bench's one person). With the word played she is as the game draws her (ShipLaid): the rooms the eye sees and the dark in the others' ways, her lighter shape past 40 m, and her sails the game's own cloth with its painted picture. Stand-ins, no game code: the raft, the pier, the yard's ground and hills, the foam.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -53,7 +53,8 @@ public sealed class ShipScene : IScene
             if (d.stage == ShipStage.SailsAndName) d.braced = 0f;
         }
         int outside = 0, inside = 0;
-        foreach (var p in ShipMade.Pieces(d))
+        if (with.Contains("played")) outside = Played(eye);
+        else foreach (var p in ShipMade.Pieces(d))
         {
             outside += p.Triangles(false);
             inside += p.Triangles(true);
@@ -86,6 +87,82 @@ public sealed class ShipScene : IScene
         }
         foreach (string s in words) People(s);
         Peopled();
+    }
+
+    int Played(Vector3 eye)
+    {
+        bool set = d.sailsSet, light = ShipRooms.Light(eye, false);
+        d.sailsSet = d.oarsDrawn = false;
+        d.played = true;
+        var laid = ShipLaid.Of(d);
+        int triangles = 0;
+        foreach (var p in laid.parts)
+        {
+            if (p.sail && set || (p.room >= 0 ? p.shut == ShipRooms.Drawn(p.room, eye) : p.far != light)) continue;
+            Built.Add(Turned(p.skins, p.turns ? ShipPlan.Masts[p.mast].z : 0f, p.turns ? d.braced : 0f));
+            triangles += p.Triangles;
+        }
+        if (set) foreach (var m in ShipPlan.Masts) Built.Add(Turned(PaintedCloth(m), m.z, d.braced));
+        foreach (var l in laid.lamps) Lamps.Add((l.at, l.size, l.look));
+        return triangles;
+    }
+
+    static KitMesh Turned(IEnumerable<KitMesh.Skin> skins, float mast, float braced)
+    {
+        var mesh = new KitMesh();
+        var foot = new Vector3(0f, 0f, mast);
+        var turn = Quaternion.Euler(0f, braced, 0f);
+        foreach (var k in skins)
+        {
+            var into = mesh.Of(k.look);
+            foreach (var v in k.vertices) into.vertices.Add(foot + turn * (v - foot));
+            foreach (var n in k.normals) into.normals.Add(turn * n);
+            into.uvs.AddRange(k.uvs);
+            into.triangles.AddRange(k.triangles);
+        }
+        return mesh;
+    }
+
+    List<KitMesh.Skin> PaintedCloth(ShipPlan.Mast m)
+    {
+        const int fine = 5;
+        var points = new Vector3[SailShape.Points];
+        SailShape.Shape(points, true, 0.75f, 0f, 0.4f, 3f, SailShape.ShipHang(new SailShape.Hang(), m, 1f, m.diameter * 0.225f), false, 0.6f);
+        var square = Quaternion.Euler(0f, -90f, 0f);
+        var faces = ShipSailPaint.Faces(d, m);
+        faces.Reverse();
+        var looks = new Dictionary<string, KitMesh.Skin>();
+        int across = SailShape.Across * fine, up = SailShape.Up * fine;
+        Vector3 At(int i, int j)
+        {
+            int a = Mathf.Min(i / fine, SailShape.Across - 1), b = Mathf.Min(j / fine, SailShape.Up - 1);
+            float u = i / (float)fine - a, v = j / (float)fine - b;
+            Vector3 P(int x, int y) => points[y * (SailShape.Across + 1) + x];
+            return new Vector3(0f, 0f, m.z) + square * Vector3.Lerp(Vector3.Lerp(P(a, b), P(a + 1, b), u), Vector3.Lerp(P(a, b + 1), P(a + 1, b + 1), u), v);
+        }
+        static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
+        bool In(ShipSailPaint.Face f, Vector2 p)
+        {
+            float x = Cross(f.b - f.a, p - f.a), y = Cross(f.c - f.b, p - f.b), z = Cross(f.a - f.c, p - f.c);
+            return x >= 0f && y >= 0f && z >= 0f || x <= 0f && y <= 0f && z <= 0f;
+        }
+        for (int j = 0; j < up; j++)
+            for (int i = 0; i < across; i++)
+            {
+                var uv = new Vector2((i + 0.5f) / across, (j + 0.5f) / up);
+                var met = faces.Find(f => In(f, uv));
+                string look = met.look ?? CityLooks.ShipCanvas;
+                if (!looks.TryGetValue(look, out var k)) looks[look] = k = new KitMesh.Skin(look);
+                Vector3 a = At(i, j), b = At(i + 1, j), c = At(i + 1, j + 1), e = At(i, j + 1), n = Vector3.Cross(b - a, e - a).normalized;
+                foreach (float side in new[] { 1f, -1f })
+                {
+                    int first = k.vertices.Count;
+                    k.vertices.AddRange(new[] { a, b, c, e });
+                    for (int x = 0; x < 4; x++) k.normals.Add(n * side);
+                    k.triangles.AddRange(side > 0f ? new[] { first, first + 1, first + 2, first, first + 2, first + 3 } : new[] { first, first + 2, first + 1, first, first + 3, first + 2 });
+                }
+            }
+        return looks.Values.ToList();
     }
 
     void Lay(KitMesh mesh, KitRecipe r, Vector3 corner, Quaternion turn)

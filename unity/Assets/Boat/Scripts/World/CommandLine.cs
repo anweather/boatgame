@@ -244,7 +244,7 @@ public static class CommandLine
         new("-settings-window", "world", "unset: the saved window"),
         new("-shade-kept", "sky", "off, as 1: the sky's light on shaded ground as bright as before the haze under the horizon was dimmed (a number from 0 to 1 after it: less of that, 0 the shade as dark as a clear sky makes it)", "#1644"),
         new("-ship-check", "measure", "unset: no check"),
-        new("-ship-made", "boats", "off: the ship drawn from her parts list"),
+        new("-ship-made", "boats", "off: the ship drawn from her parts list (lived-in or last-night after it: how far her story has gone before a save says so; new when neither)"),
         new("-sky-deep", "sky", "off: the clear sky deepened upward at strength 1 (a number after it: another strength)", "#1519"),
         new("-sky-flat", "sky", "off: the clear sky deepened upward", "#1519"),
         new("-sky-openness", "land", "off: the ground and its grass take the whole sky's light wherever they are", "#1536"),
