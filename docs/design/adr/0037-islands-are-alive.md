@@ -1,6 +1,7 @@
 # D37. Islands are alive: plants in layers, stone underfoot, and animals that hunt and are hunted (2026-11-24)
 
-**Status:** Proposed (the user, 2026-11-24: "what makes these islands feel alive ... per island biome what's the
+**Status:** Proposed; its creatures of legend settled by the user, 2026-12-22 ("Amended", below). Asked for by the user,
+2026-11-24 ("what makes these islands feel alive ... per island biome what's the
 flora ... a few different plants that kind of synergize together ... high and low ... the geology ... sand, boulders,
 flaky rock, salt, jagged sharp rocks, smooth river stones ... animals, birds or fish ... predator and prey ... the more
 esoteric and bizarre ones can have some more mythical creatures like griffins ... unicorns. Dinosaurs could be an
@@ -33,3 +34,14 @@ option.")
   hunters make the islands unwalkable (then their signs earlier, their numbers fewer).
 - **Built by:** `Nature.cs` (`Plant`, `Stone`, `Animal`, `IslandNature.For`), `Natures.cs` (22 biomes),
   `core/Tests.Islandmaker/NatureTests.cs`; `islands nature` and the field guide page.
+- **Amended (2026-12-22): a few creatures of legend, rarely seen.** The user, asked which stay: "A few, rarely seen": **a
+  giant bird's shadow**, **one island of dinosaurs** and **a unicorn's glowing tracks**; the rest stay **stories people
+  tell**. This takes the place of the creatures and their strangenesses listed in the decision above:
+  - Of the giant bird (bird mountain's roc) a crew meets its shadow passing over, and of the unicorn the tracks it leaves
+    by night on lantern moss. One island in a world has dinosaurs, not every strange jungle.
+  - The griffin, the phoenix and the catalogue's other creatures of myth are told of and never met: no island holds one.
+  - **The sleeping giant stays:** a chosen city stands on it (D30).
+  - **Real animals wait on none of this:** bears, jaguars, crocodiles and the other hunters keep the rules above, their
+    signs first (K20, #246).
+  - `Natures.cs` still gives islands all 17 creatures of myth by the old rule, in the core alone; the giant bird's task
+    puts it right.
