@@ -70,7 +70,7 @@ export class Drawn {
   leave() {
     const gl = this.gl;
     for (const t of this.own ?? []) gl.deleteTexture(t);
-    for (const c of this.town?.cells ?? []) for (const m of c.made ?? []) this.drop(m);
+    for (const c of [...(this.town?.cells ?? []), ...(this.town?.wide ?? [])]) for (const m of c.made ?? []) this.drop(m);
     for (const r of this.rooms ?? []) this.drop(r.made);
     this.drop(this.lamps);
     this.town = null;
@@ -199,7 +199,6 @@ export class Drawn {
     for (const c of this.town.cells) {
       const far = away(c, eye);
       if (!c.made?.[1]) waits.push([far + 60, c, 1]);
-      if (!c.made?.[2]) waits.push([far + 200, c, 2]);
       if (far < this.can.nearTo + 8 && !c.made?.[0]) waits.push([c.hour ? far + 8 : far, c, 0]);
       else if (far > this.can.nearTo + 40 && c.made?.[0]) {
         this.drop(c.made[0]);
@@ -207,6 +206,7 @@ export class Drawn {
         c.solid = undefined;
       }
     }
+    for (const w of this.town.wide) if (!w.made?.[2]) waits.push([away(w, eye) + 100, w, 2]);
     waits.sort((a, b) => a[0] - b[0]);
     for (const [, c, level] of waits) {
       if (performance.now() - began > ms) return waits.length;
@@ -245,7 +245,7 @@ export class Drawn {
       for (const c of this.town.cells) {
         if (c.hour && c.hour !== h.folk) continue;
         if (!within(map.seen, c.lo, c.hi)) continue;
-        const m = c.made?.[level] ?? c.made?.[1] ?? c.made?.[2];
+        const m = c.made?.[level] ?? c.made?.[1];
         if (!m) continue;
         told(gl, s, { from: m.from });
         this.call(m);
@@ -352,12 +352,17 @@ export class Drawn {
 
   stood(all, seen, eye, h, least) {
     const gl = this.gl, s = this.programs.town, list = [];
+    for (const w of this.town.wide) {
+      const far = away(w, eye);
+      w.far = w.made?.[2] && (far > this.can.plainTo || !w.cells.every((c) => c.made?.[1]));
+      if (w.far && within(seen, w.lo, w.hi)) list.push([far, w.made[2]]);
+    }
     for (const c of this.town.cells) {
       if (c.hour && c.hour !== h.folk) continue;
       if (!within(seen, c.lo, c.hi)) continue;
-      const far = away(c, eye), level = Math.max(least, far < this.can.nearTo ? 0 : far < this.can.plainTo ? 1 : 2);
-      if (level === 2 && c.hour) continue;
-      const m = c.made?.[level] ?? c.made?.[1] ?? c.made?.[2] ?? c.made?.[0];
+      const far = away(c, eye);
+      if (c.hour ? far > this.can.plainTo * 0.7 : c.wide.far) continue;
+      const m = c.made?.[Math.max(least, far < this.can.nearTo ? 0 : 1)] ?? c.made?.[1] ?? c.made?.[0];
       if (m) list.push([far, m]);
     }
     list.sort((a, b) => a[0] - b[0]);
@@ -373,7 +378,7 @@ export class Drawn {
     const gl = this.gl, s = this.programs.room, near = [];
     this.rooms.forEach((r, i) => {
       const shape = this.town.boundsOf(this.town.shapes[this.town.facts.parts[i][0]]), round = Math.hypot(shape.hi[0] - shape.lo[0], shape.hi[2] - shape.lo[2]) / 2, at = r.rooms[0]?.at ?? r.at, far = Math.hypot(at[0] - eye[0], (at[1] - eye[1]) * 1.5, at[2] - eye[2]) - Math.min(round, 6);
-      if (far < this.can.roomsTo) near.push([far, i, r]);
+      if (far < this.can.roomsTo + 8) near.push([far, i, r]);
       else if (far > this.can.roomsTo * 3 && r.made) {
         this.drop(r.made);
         r.made = null;
@@ -383,12 +388,14 @@ export class Drawn {
     gl.useProgram(s.p);
     told(gl, s, { ...all, burning: [Math.max(Math.min(h.lit, 1), h.indoors[3] * 0.9), 0, 0] });
     let made = 0;
-    for (const [, i, r] of near) {
+    this.opening = near.some((n) => !n[2].made);
+    for (const [far, i, r] of near) {
       if (!r.made) {
         if (made++ > 0) continue;
         const p = this.town.facts.parts[i];
         r.made = this.mesh(this.town.layOne(i, [p[1] - 65.5, p[2] - 40, p[3] - 65.5]));
       }
+      if (far > this.can.roomsTo) continue;
       r.said ??= roomTold(r.rooms);
       const [fire, lamp, panes, small] = h.indoors, { k, day } = { ...r.said, day: [0, 1, 2].map((c) => h.mean[c] + 0.35 * h.rise[c] + 0.05 * h.sunLight[c]) };
       told(gl, s, {

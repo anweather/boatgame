@@ -1,6 +1,7 @@
 // A town as it was sent, read back: fetches its files, opens the gzip, and gives its facts and its shapes; then lays the shapes that stand in one square of the town into corners ready to be drawn, with their normals worked out here (soft over a curved skin, hard at an edge). No drawing here: the page and its tests both use it.
 export const Levels = 3;
 const Curved = 1, Indoors = 2;
+const Large = 17;
 export const Unit = 0.002, Reach = 65.5;
 
 export async function fetched(folder, count, told = () => {}) {
@@ -31,6 +32,7 @@ export class Town {
     this.shapes = this.read();
     this.grids = this.facts.land.map((g) => this.land(g));
     this.cells = this.squares();
+    this.wide = this.widened();
   }
 
   section(name) {
@@ -134,8 +136,8 @@ export class Town {
       const s = this.boundsOf(this.shapes[p[0]]);
       if (s.lo[0] > s.hi[0]) return;
       const mid = placed(p, (s.lo[0] + s.hi[0]) / 2, (s.lo[1] + s.hi[1]) / 2, (s.lo[2] + s.hi[2]) / 2), hour = hourOf(i);
-      const x = Math.floor(mid[0] / across), z = Math.floor(mid[2] / across), key = `${x},${z},${hour}`;
-      if (!by.has(key)) by.set(key, { x, z, hour, from: [(x + 0.5) * across - Reach, Math.floor(this.heightAt(mid[0], mid[2])) - 40, (z + 0.5) * across - Reach], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
+      const x = Math.floor(mid[0] / across), z = Math.floor(mid[2] / across), large = !hour && Math.hypot(s.hi[0] - s.lo[0], s.hi[2] - s.lo[2]) > Large, key = large ? `large ${i}` : `${x},${z},${hour}`;
+      if (!by.has(key)) by.set(key, { x, z, hour, from: large ? [mid[0] - Reach, mid[1] - Reach, mid[2] - Reach] : [(x + 0.5) * across - Reach, Math.floor(this.heightAt(mid[0], mid[2])) - 40, (z + 0.5) * across - Reach], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
       const cell = by.get(key);
       cell.parts.push(i);
       for (let k = 0; k < 8; k++) {
@@ -146,6 +148,24 @@ export class Town {
         }
       }
     });
+    return [...by.values()];
+  }
+
+  widened() {
+    const across = 72, by = new Map();
+    for (const c of this.cells) {
+      if (c.hour) continue;
+      const x = Math.floor((c.from[0] + Reach) / across), z = Math.floor((c.from[2] + Reach) / across), key = `${x},${z}`;
+      if (!by.has(key)) by.set(key, { from: [(x + 0.5) * across - Reach, this.facts.water - 20, (z + 0.5) * across - Reach], cells: [], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
+      const w = by.get(key);
+      w.cells.push(c);
+      w.parts.push(...c.parts);
+      c.wide = w;
+      for (let k = 0; k < 3; k++) {
+        w.lo[k] = Math.min(w.lo[k], c.lo[k]);
+        w.hi[k] = Math.max(w.hi[k], c.hi[k]);
+      }
+    }
     return [...by.values()];
   }
 
@@ -239,7 +259,7 @@ class Laid {
         let x = 0, y = 0, z = 0;
         for (let q = start[v]; q < start[v + 1]; q++) {
           const g = (round[q] / 3) | 0, d = n[g * 3] * x0 + n[g * 3 + 1] * y0 + n[g * 3 + 2] * z0;
-          if (curved[g] !== soft || d < (soft ? 0.42 : 0.985)) continue;
+          if (curved[g] !== soft || d < (soft ? 0.25 : 0.985)) continue;
           x += n[g * 3] * area[g];
           y += n[g * 3 + 1] * area[g];
           z += n[g * 3 + 2] * area[g];

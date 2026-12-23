@@ -55,7 +55,7 @@ async function main() {
       const turn = () => new Promise((r) => requestAnimationFrame(r));
       for (let i = 0; i < 400; i++) {
         await turn();
-        if (i > 2 && !w.state.left) break;
+        if (i > 2 && !w.state.left && !w.drawn.opening) break;
       }
       for (let i = 0; i < 6; i++) await turn();
       return { ...w.drawn.counted, left: w.state.left };

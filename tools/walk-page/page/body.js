@@ -1,8 +1,8 @@
-// The body that walks: a person 0.3 m wide and 1.7 m tall against the triangles that are drawn and the ground under them. It steps up what is no higher than a knee, is held off by anything between knee and crown, falls where nothing holds it, swims, climbs out on to a low edge, and is set back on the last ground it stood on if it ever drops out of the world. No drawing here, so that its tests can walk it.
+// The body that walks: a person 0.3 m wide and 1.7 m tall against the triangles that are drawn and the ground under them. It steps up what is no higher than a knee, stops at the edge of a drop taller than itself unless it jumps, is held off by anything between knee and crown, falls where nothing holds it, swims, climbs out on to a low edge, and is set back on the last ground it stood on if it ever drops out of the world. No drawing here, so that its tests can walk it.
 import { Unit } from './town.js';
 
 export const Wide = 0.3, Tall = 1.7, Eye = 1.6, Walk = 1.4, Run = 4, Knee = 0.36, Swims = 1.25;
-const Bin = 0.75, Part = 0.05, Falls = 12, Leaps = 4.1, Steep = 1.7, Climbs = 1.75;
+const Bin = 0.75, Part = 0.05, Falls = 12, Leaps = 4.1, Steep = 1.7, Climbs = 1.75, Hoists = 1.15, Dares = 2.2;
 
 export class Solid {
   constructor(town) {
@@ -192,6 +192,7 @@ export class Body {
     const floor = this.floor(to.x, to.z, oy + (stepped ? Knee : 0.12)), away = Math.hypot(to.x - ox, to.z - oz);
     const ground = this.ground(to.x, to.z);
     if (ground > oy + (stepped ? Knee : 0.12) || (away > 1e-4 && stepped && ground > floor - 0.02 && ground - this.ground(ox, oz) > Steep * away + 0.01 && ground > oy + 0.02)) return false;
+    if (this.stands && oy - Math.max(floor, floor < this.water - 0.2 ? this.water - 0.6 : floor) > Dares) return false;
     if (floor > oy + 0.02) {
       const roof = this.solid.under(to.x, to.z, floor + 0.5, floor + Tall - 0.12);
       if (roof < Infinity) return false;
@@ -219,13 +220,13 @@ export class Body {
     return stopped < parts;
   }
 
-  climbs(dx, dz) {
+  climbs(dx, dz, most = this.water + Climbs) {
     const far = Math.hypot(dx, dz);
     if (far < 1e-6) return false;
     const [x, y, z] = this.at;
     for (const ahead of [0.3, 0.45, 0.65]) {
-      const tx = x + (dx / far) * ahead, tz = z + (dz / far) * ahead, floor = this.floor(tx, tz, this.water + Climbs);
-      if (floor < this.water - 0.4 || floor < y + 0.1 || this.held(tx, floor, tz).deep > 0.03) continue;
+      const tx = x + (dx / far) * ahead, tz = z + (dz / far) * ahead, floor = this.floor(tx, tz, most);
+      if (floor < y + (this.swims ? 0.1 : Knee) || this.held(tx, floor, tz).deep > 0.03) continue;
       if (this.solid.under(tx, tz, floor + 0.5, floor + Tall - 0.1) < Infinity) continue;
       this.at = [tx, floor, tz];
       this.up = 0;
@@ -241,11 +242,13 @@ export class Body {
     if (dx || dz) {
       const went = this.move(dx * (swam ? 0.7 : 1), dz * (swam ? 0.7 : 1));
       if (swam && (!went || leaps)) this.climbs(dx, dz);
+      else if (!swam && !this.stands && this.up > 0 && !went) this.climbs(dx, dz, this.leapt + Hoists);
     }
     const [x, y, z] = this.at;
     const floor = this.floor(x, z, y + 0.1), wet = this.water - Swims;
     if (leaps && this.stands && !this.swims) {
       this.up = Leaps;
+      this.leapt = y;
       this.stands = false;
     }
     if (floor < wet && y <= wet + 0.02) {

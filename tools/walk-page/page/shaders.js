@@ -116,7 +116,7 @@ void main() {
   vec4 l = lampsAt(at, n);
   float grain = 0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0);
   vec3 c = surfaced(own.rgb * grain, own.a, at, n, openSky(l.a, n), l.rgb * lamps, sunned(at, n));
-  c += own.rgb * burns.x * (burns.y > 0.5 ? 1.0 : min(lit, 1.0));
+  c += own.rgb * burns.x * (burns.y > 0.5 ? 1.0 : min(lit, 1.0) + 1.6 * lit);
   colour = toned(hazed(c, at));
 }`,
 };
@@ -319,7 +319,7 @@ vec2 rippled(vec2 p, float far) {
   for (int k = 0; k < 7; k++) {
     vec2 way = vec2(cos(turn), sin(turn));
     float a = dot(p, way) * 6.2832 / wide + 1.7 * sin(dot(p, vec2(-way.y, way.x)) * 6.2832 / (wide * 2.3) + float(k) * 1.9) + float(k) * 2.4 - clock * sqrt(9.8 * 6.2832 / wide) * 0.45;
-    slope += way * cos(a) * tall * clamp(wide * 90.0 / max(far, 1.0), 0.0, 1.0);
+    slope += way * cos(a) * tall * clamp(wide * 45.0 / max(far, 1.0) - 0.06, 0.0, 1.0);
     turn += 2.17;
     wide *= 0.64;
     tall *= 0.93;

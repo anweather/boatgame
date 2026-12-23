@@ -51,6 +51,11 @@ public sealed class Soup
         }
     }
 
+    public void Add(Soup o)
+    {
+        for (int t = 0; t < o.Triangles; t++) Add(o.corners[o.triangles[t * 3]], o.corners[o.triangles[t * 3 + 1]], o.corners[o.triangles[t * 3 + 2]], o.looks[t], o.kinds[t]);
+    }
+
     public Soup Where(Func<int, bool> kept)
     {
         var s = new Soup();

@@ -81,7 +81,7 @@ function main() {
   for (const place of list.places) {
     const folder = join(here, 'build', place.key), to = join(out, place.key);
     if (!only || only.includes(place.key)) {
-      if (args.includes('--again') || !existsSync(join(folder, 'facts.json'))) console.log(execFileSync('dotnet', [maker, place.key, folder, `thin=${place.thin ?? 1}`, `small=${place.small ?? 1}`], { encoding: 'utf8' }));
+      if (args.includes('--again') || !existsSync(join(folder, 'facts.json'))) console.log(execFileSync('dotnet', [maker, place.key, folder, ...Object.entries(place.made ?? {}).map(([k, v]) => `${k}=${v}`), ...(place.boxes ?? []).map((b) => `box=${b}`), 'said'], { encoding: 'utf8' }));
       const parts = cut(packet(folder, place));
       rmSync(to, { recursive: true, force: true });
       mkdirSync(to, { recursive: true });

@@ -24,8 +24,9 @@ public static class Program
 
     const float NearShare = 0.006f, NearLeast = 0.0025f, NearMost = 0.014f, SmallThing = 2f;
     const float PlainShare = 0.045f, PlainLeast = 0.03f, PlainMost = 0.11f, PlainDrops = 0.7f;
-    const float FarShare = 0.05f, FarLeast = 0.1f, FarMost = 0.3f, FarDrops = 1.6f;
+    const float FarShare = 0.03f, FarLeast = 0.08f, FarMost = 0.16f, FarDrops = 1.6f;
     const float FolkShare = 0.012f, FolkLeast = 0.006f, FolkMost = 0.02f, FolkPlain = 0.08f, FolkDrops = 0.3f;
+    const float GlowDrops = 0.45f;
     const float CellAcross = 24f, Beyond = 26f;
 
     static readonly Dictionary<string, int> lookOf = new();
@@ -39,17 +40,22 @@ public static class Program
             var c = own ?? KitMesh.ColourOf(name);
             var glow = PlaceList.All.SelectMany(p => p.glows).Where(g => name.StartsWith(g.look)).OrderByDescending(g => g.look.Length).FirstOrDefault();
             lookOf[name] = i = looks.Count;
+            if (glow.share > 0f) glowing.Add(i);
             looks.Add(new { name, colour = new[] { c.r, c.g, c.b }, paint = own != null ? "" : name == "the thatch" ? "Thatch" : KitMesh.PaintOf(name), glow = glow.share, burns = glow.burns });
             return i;
         }
     }
+
+    static readonly HashSet<int> glowing = new();
+
+    static bool Glows(string name) => PlaceList.All.SelectMany(p => p.glows).Any(g => name.StartsWith(g.look));
 
     static Soup SoupOf(KitMesh m)
     {
         var s = new Soup();
         foreach (var k in m.skins)
         {
-            bool within = k.look.EndsWith(KitMesh.Indoors);
+            bool within = k.look.EndsWith(KitMesh.Indoors) && !Glows(k.look);
             s.Add(k.vertices, k.normals, k.triangles, Look(KitMesh.Outdoors(k.look)), within ? Soup.Indoors : (byte)0);
         }
         var straw = m.thatch;
@@ -60,15 +66,24 @@ public static class Program
     static Soup Dropped(Soup s, float least)
     {
         var piece = s.Pieces(out var sizes);
-        return s.Where(t => (s.kinds[t] & Soup.Indoors) == 0 && sizes[piece[s.triangles[t * 3]]] >= least);
+        HashSet<int> glows;
+        lock (lookOf) glows = new HashSet<int>(glowing);
+        return s.Where(t => (s.kinds[t] & Soup.Indoors) == 0 && sizes[piece[s.triangles[t * 3]]] >= (glows.Contains(s.looks[t]) ? least * GlowDrops : least));
     }
 
-    static float thin = 1f, thinSmall = 1f;
+    static float thin = 1f, thinSmall = 1f, thinRooms = 1f, thinFolk = 0.35f;
 
-    static Soup[] Levels(Soup whole, bool low = false)
+    static Soup Near(Soup whole, float k) => Thinner.Thinned(whole, NearShare * k, NearLeast * k, NearMost * Mathf.Sqrt(k));
+
+    static Soup[] Levels(Soup whole, bool building = false, bool low = false)
     {
-        float k = low ? thin * thinSmall : thin;
-        var near = Thinner.Thinned(whole, NearShare * k, NearLeast * k, NearMost * Mathf.Sqrt(k));
+        Soup near;
+        if (building)
+        {
+            near = Near(whole.Where(t => (whole.kinds[t] & Soup.Indoors) == 0), thin * 0.5f);
+            near.Add(Near(whole.Where(t => (whole.kinds[t] & Soup.Indoors) != 0), thin * thinRooms));
+        }
+        else near = Near(whole, low ? thin * thinSmall : thin);
         var plain = Thinner.Thinned(Dropped(near, PlainDrops), PlainShare, PlainLeast, PlainMost);
         var far = Thinner.Thinned(Dropped(plain, FarDrops), FarShare, FarLeast, FarMost);
         return new[] { near, plain, far };
@@ -88,6 +103,9 @@ public static class Program
         float Said(string name, float usual) => args.Where(a => a.StartsWith(name + "=")).Select(a => float.Parse(a.Substring(name.Length + 1), CultureInfo.InvariantCulture)).DefaultIfEmpty(usual).First();
         thin = Said("thin", 1f);
         thinSmall = Said("small", 1f);
+        added = args.Where(a => a.StartsWith("box=")).Select(a => a.Substring(4)).ToArray();
+        thinRooms = Said("rooms", 1f);
+        thinFolk = Said("folk", 0.35f);
         var clock = Stopwatch.StartNew();
         void Took(string what) => Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "maker: {0}, {1:0.0} s", what, clock.Elapsed.TotalSeconds));
         string key = args[0], folder = args[1];
@@ -109,7 +127,7 @@ public static class Program
             m.Add(p.recipe, Vector3.zero, Quaternion.identity, p.mirrored);
             m.AddInside(p.recipe, Vector3.zero, Quaternion.identity, p.mirrored);
             var s = SoupOf(m);
-            p.levels = Levels(s, !p.building && s.corners.All(c => c.y < SmallThing));
+            p.levels = Levels(s, p.building, s.corners.All(c => c.y < SmallThing));
         });
         parts.AddRange(Rest(key, plan, ground));
         Took($"{parts.Count} things made and thinned");
@@ -173,7 +191,22 @@ public static class Program
                 r.near.Add(new KitSolid(s.laid ? SolidShape.Box : SolidShape.Dome, stones[Mathf.Clamp((int)(s.tone * 3f), 0, 2)], -1, s.at - foot + Vector3.up * (s.laid ? 0f : s.size * s.flat * 0.25f), new Vector3(s.size, s.size * s.flat, s.size * (s.deep > 0f ? s.deep : 0.85f)), Quaternion.Euler(s.tilt, s.turn, 0f), 0));
             parts.Add(new Part { recipe = r, corner = foot, turn = Quaternion.identity, name = "stones" });
         }
+        parts.AddRange(Added());
         return parts;
+    }
+
+    static string[] added = Array.Empty<string>();
+
+    static IEnumerable<Part> Added()
+    {
+        foreach (var said in added)
+        {
+            var f = said.Split(',');
+            float N(int i) => float.Parse(f[i], CultureInfo.InvariantCulture);
+            var r = new KitRecipe("plain", "added", BuildingRole.Street, true, 1f, 1f, 1);
+            r.near.Add(new KitSolid(SolidShape.Box, f[0], -1, Vector3.zero, new Vector3(N(4), N(5), N(6)), Quaternion.identity, 0));
+            yield return new Part { recipe = r, corner = new Vector3(N(1), N(2), N(3)), turn = Quaternion.identity, name = "a step added for the walk" };
+        }
     }
 
     static IEnumerable<Part> Rest(string key, SettlementPlan plan, ITestGround ground)
@@ -203,7 +236,7 @@ public static class Program
     {
         var said = new Dictionary<string, int[]>();
         if (place.folk == null) return said;
-        foreach (PlaceHour hour in Enum.GetValues(typeof(PlaceHour)))
+        foreach (var hour in new[] { PlaceHour.Noon, PlaceHour.Dusk })
         {
             var folk = place.folk(hour).ToList();
             var made = new Part[folk.Count];
@@ -214,7 +247,7 @@ public static class Program
                 Body.Drawn(new PlacePerson(Vector3.zero, 0f, p.pose, p.number, p.tall, p.cloth, p.old), skins);
                 var s = new Soup();
                 foreach (var (look, k) in skins.all) s.Add(k.vertices, k.normals, k.triangles, Look($"folk {look} {k.colour.r:0.00} {k.colour.g:0.00} {k.colour.b:0.00}", k.colour), 0);
-                var near = Thinner.Thinned(s, FolkShare * thin, FolkLeast * thin, FolkMost);
+                var near = Thinner.Thinned(s, FolkShare * thin * thinFolk, FolkLeast * thin * thinFolk, FolkMost);
                 made[i] = new Part { corner = p.at, turn = Quaternion.Euler(0f, p.turn, 0f), name = "folk", levels = new[] { near, Thinner.Thinned(Dropped(near, FolkDrops), 1f, FolkPlain, FolkPlain), new Soup() } };
             });
             said[hour.ToString().ToLowerInvariant()] = new[] { parts.Count, made.Length };
