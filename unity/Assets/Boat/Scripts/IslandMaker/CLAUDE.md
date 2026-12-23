@@ -101,6 +101,15 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   run begins at a landable ray past an unlandable one unless the run before bridges it, so a lone landable ray just past
   a lone unlandable one the run before could not bridge is a landing of its own (it was dropped). Both moved islands:
   about 2% of placed islands are now their first roll, and seeds 4, 9 and 17 were retaken (`IslandSeedsTests`).
+  `Landings(shape)` keeps the last shape's answer a thread until its works, rivers or ways change (`LandingsHeld`), and
+  is not kept once streets are laid (`IslandShape.StreetsLaid`); `Fit` counts the land by the heights alone, `Faults`
+  still by a draft.
+- **What a height reads** (chore/faster-raising): `IslandShape.OwnNatural` asks the beach and the cliffs only where their
+  share of the height is over 0, and the sea floor's slope only where the gentlest (`GentlestSlope`) has not reached
+  `recipe.deep`; `BeachIsRead` says where the ground's kinds and sand read the beach at all. A change to `LandAt`, `Sand`
+  or the sea's slope moves these bounds with it. `OnACliff(p)` is `GroundAt(p) == Cliff` for less; `LineBox` and
+  `CrossingRuns` leave out streets that surely lie too far off or do not cross. Held by
+  `core/Tests.Integration.Islands/RaisedTheSameTests` (long).
 - **`IslandMaker`**: `For(seed, i, j)`, `Fitted(recipe)` (shape, check, next seed up to `Tries`, then cliffs and reef
   taken away and four beaches), `Sheet(seed, n)` (one of each biome in turn).
 - **Sites** (D28): `SiteTypes.All` (`SiteType`: tier, kind, the ground it needs as `SiteNeed`, footprint radius,

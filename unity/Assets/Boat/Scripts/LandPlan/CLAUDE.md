@@ -38,6 +38,15 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   forest island's 34, 44 and 34, 35; the slowest beach plants 84, 87 and 84, 86; inland 37, 35 and 35, 36; seed 1's trees
   113, 118 and 114, 119 (2.92 and 2.95, 2.83 times the reference loop); `IslandPlan.Near` 3 km round home 1.39 to 1.46 us
   a call and 1.34.
+- **Asked only of what lies near** (chore/faster-raising): four plain helpers leave out work without changing an answer.
+  `LineRuns` (a stream's line in runs of 12 segments with their boxes: `GrownHome.Nearest`, `Valley`), `WithinReach`
+  (stems, wrack, crowns and washing-up places by the 8 m cells their reach touches), `HeightBlocks` and
+  `Laying.CellsBetween` (a plant's search passes by blocks of ground with no height it could stand at) and `LandLook`'s
+  bounds (`NeverGreenUnder`, `AlwaysGreenOver`, `NeverBareFrom`, `HighWaterLowest`, `HighWaterHighest`: change them with
+  the sums they bound). Each skips only what surely fails, with a slack over a float's error, and never changes the order
+  what is left is tried in. `GrownHome.HoldTheTops` keeps the peaks' places: call it again if the axes turn.
+  `core/Tests.Integration.Islands/RaisedTheSameTests` holds the home island, a made island and a great city of seeds 1 to
+  20, raised whole, to a digest each (seed 1's island plain, the rest long).
 - **Still static:** `HomeLane`'s found lanes and finder (registered as the game loads), and the read-only tables
   (`HillPath.Grades` and the like, `IslandPlan.LogAngles`).
 - `GrownHome` (C151): the home island grown, one island with the village on its east point and today's hills the
