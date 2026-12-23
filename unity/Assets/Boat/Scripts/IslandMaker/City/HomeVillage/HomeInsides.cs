@@ -23,14 +23,14 @@ public static class HomeInsides
         }
     }
 
-    static (Vector3 at, Quaternion by) On(HomeRim rim, float share, float y, float in_)
+    public static (Vector3 at, Quaternion by) On(HomeRim rim, float share, float y, float in_)
     {
         float run = rim.length * share;
         var (_, way) = rim.Of(run);
         return (rim.At(run, y, -in_), Quaternion.LookRotation(new Vector3(-way.x, 0f, -way.y), Vector3.up));
     }
 
-    static void Beds(KitRecipe r, HomeVillagePlan plan, HomeHut h)
+    public static void Beds(KitRecipe r, HomeVillagePlan plan, HomeHut h)
     {
         string[] cloths = { CityLooks.Indigo, CityLooks.Saffron, CityLooks.Linen, CityLooks.FlameDeep, CityLooks.LeafDeep };
         var g = new Grown(r) { within = true };
@@ -61,7 +61,7 @@ public static class HomeInsides
         }
     }
 
-    static void Shelf(KitRecipe r, HomeRim rim, float share, float y, float wide, Action<int, Vector3> put, int count, string look = CityLooks.DarkWood)
+    public static void Shelf(KitRecipe r, HomeRim rim, float share, float y, float wide, Action<int, Vector3> put, int count, string look = CityLooks.DarkWood)
     {
         var (at, by) = On(rim, share, y, 0.24f);
         Vector3 side = by * Vector3.right, out_ = by * Vector3.forward;
@@ -70,7 +70,7 @@ public static class HomeInsides
         for (int k = 0; k < count; k++) put(k, at + side * (wide * ((k + 0.5f) / count - 0.5f)) + Vector3.up * 0.03f);
     }
 
-    static void Row(KitRecipe r, HomeRim rim, float from, float to, int count, Action<int, Vector3, Quaternion> put, float in_)
+    public static void Row(KitRecipe r, HomeRim rim, float from, float to, int count, Action<int, Vector3, Quaternion> put, float in_)
     {
         for (int k = 0; k < count; k++)
         {
@@ -79,7 +79,7 @@ public static class HomeInsides
         }
     }
 
-    static void Hanging(KitRecipe r, HomeRim rim, float share, float y, float wide, float drop, string look, string stripe)
+    public static void Hanging(KitRecipe r, HomeRim rim, float share, float y, float wide, float drop, string look, string stripe)
     {
         var (at, by) = On(rim, share, y, 0.1f);
         var side = by * Vector3.right;
@@ -91,7 +91,7 @@ public static class HomeInsides
         HomeParts.Bar(r, CityLooks.DarkWood, at - side * (wide * 0.45f), at + side * (wide * 0.45f), 0.04f);
     }
 
-    static void Garland(KitRecipe r, Vector3 a, Vector3 b, float sag, int count, params string[] looks)
+    public static void Garland(KitRecipe r, Vector3 a, Vector3 b, float sag, int count, params string[] looks)
     {
         StiltParts.Line(r, a, b, sag, 0.016f, 6);
         for (int k = 0; k < count; k++)

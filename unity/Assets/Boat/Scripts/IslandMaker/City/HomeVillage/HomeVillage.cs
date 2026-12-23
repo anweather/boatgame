@@ -316,7 +316,7 @@ public static class HomeVillage
         along.Add(a);
     }
 
-    static void Lead(HomeVillagePlan plan, HomeWayKind kind, string name, int hut, float wide, Vector2 from, Vector2 to, Vector2? via = null)
+    public static void Lead(HomeVillagePlan plan, HomeWayKind kind, string name, int hut, float wide, Vector2 from, Vector2 to, Vector2? via = null)
     {
         var w = new HomeWay { kind = kind, name = name, label = name, hut = hut, wide = wide };
         w.line = via is { } by ? Route(plan, w, from, by, plan.ways.Count + 50).Concat(Route(plan, w, by, to, plan.ways.Count + 70).Skip(1)).ToArray() : Route(plan, w, from, to, plan.ways.Count + 50);

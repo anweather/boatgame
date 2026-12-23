@@ -99,9 +99,12 @@ public sealed class MadePlace
     public PlaceColumn? column;
     public PlaceShip? ship;
     public float groundFine = 120f;
+    public int sight = TownLight.SightMost;
     public bool sheer;
     public Func<float, float> swell;
     public Func<Vector2, float> shut;
+    public Func<IEnumerable<(Vector2[] line, float wide)>> surf;
+    public Func<IEnumerable<(Vector3 a, Vector3 b, Vector3 c, Color colour)>> afar;
     public Func<float, IReadOnlyList<Vector3>, PlaceMoment> alive;
 
     readonly Lazy<SettlementPlan> plan;
@@ -147,6 +150,7 @@ public static class PlaceList
         ChalkQuarter.Places,
         SaltGround.Places,
         BoneLandingGround.Places,
+        NearVillageMade.Places,
     }.SelectMany(p => p).ToArray();
 
     static readonly Dictionary<string, MadePlace> byKey = All.ToDictionary(p => p.key);
