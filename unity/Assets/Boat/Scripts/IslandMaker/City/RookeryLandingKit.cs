@@ -73,14 +73,14 @@ public static class RookeryLandingKit
         float middle = h.wide * 0.5f, z0 = f.Z(middle, 0f) + f.thick + 0.05f;
         bool lived = RookeryRooms.Households.TryGetValue(h.household.name, out var own) || RookeryRooms.Households.TryGetValue(h.household.use, out own);
         if (!lived) own = ("bed hearth", "", "birds");
-        var low = new RoomForm { x0 = x0, x1 = x1, z0 = z0, z1 = back, y = 0f, high = tall ? (Storey - 0.05f) / 0.62f : high, stair = tall, stairLeft = U(h.seed, 12, 8901) < 0.5f, open = tall };
+        var low = new RoomForm { front = f, x0 = x0, x1 = x1, z0 = z0, z1 = back, y = 0f, high = tall ? (Storey - 0.05f) / 0.62f : high, stair = tall, stairLeft = U(h.seed, 12, 8901) < 0.5f, open = tall };
         RookeryRooms.Cut(r, g, low, h.seed);
         RookeryRooms.Floored(r, low, RookeryParts.Burrow, 0.1f);
         RookeryRooms.Mat(r, low, h.household.standing, h.seed);
         RookeryRooms.Furnish(r, g, low, own.down, own.hooks, h.seed);
         r.Glow(SolidShape.Dome, RookeryParts.Flame, new Vector3(middle, 1.9f, (z0 + back) * 0.5f), Vector3.one * 0.35f, Quaternion.identity);
         if (!tall) return;
-        var up = new RoomForm { x0 = x0, x1 = x1, z0 = z0 + 0.12f, z1 = back, y = Storey, high = f.high - Storey - 0.05f };
+        var up = new RoomForm { front = f, x0 = x0, x1 = x1, z0 = z0 + 0.12f, z1 = back, y = Storey, high = f.high - Storey - 0.05f };
         RookeryRooms.Cut(r, g, up, h.seed + 5);
         float a = low.stairLeft ? x0 - 0.2f : x1 - RookeryRooms.StairWide - 0.02f, b = low.stairLeft ? x0 + RookeryRooms.StairWide + 0.02f : x1 + 0.2f;
         RookeryRooms.Floored(r, up, CityLooks.WornPlank, 0.13f, a, b, RookeryRooms.StairFoot(low) + RookeryRooms.OverFoot, RookeryRooms.StairHead(low));
