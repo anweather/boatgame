@@ -71,6 +71,7 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 - `--month 0.03` (0 a full moon to 1 the next) sets the night's sky as `Sky.NightSky` does: the moon and its light, the small moon, the stars and the night's glow; without it none is set, by night too.
 - `--count` draws no picture: one frame's trace, and for each of its rays the steps of the march, how many of them looked at the cloud's density, and the texture reads (`countedMarch` and `countedTrace` in `lib.mjs` put the counters into a copy of the shader), as JSON: mean, 99th percentile and worst.
 - `--line` draws no picture: the far haze's ring (`CloudPass.shader`'s Line pass), the colour of its 256 bearings as JSON, their marches averaged as `FarHaze` does.
+- `--light` draws the clouds as `CloudsLight.cs` asks (`-clouds-light`); give it `--frames 128`, it gathers slower. `light.mjs take <folder> -- --light --frames 128` does so for every view.
 - `--define NAME` compiles with a keyword on. `draw` takes the looks' own (`SkyLooks.Drawn`) from the inputs; a look given by `--set`, or a dump, is drawn by `SKY_MIXED`, which leaves none out.
 - `SKY_BENCH_SHADERS` names another checkout's `Sky/Shaders`, `SKY_BENCH_INPUTS` a folder of inputs several builds share.
 - `compare`: the golden views' own sums (`tools/check/golden.py`, CIE76 by region, the horizon from `--horizon`, a

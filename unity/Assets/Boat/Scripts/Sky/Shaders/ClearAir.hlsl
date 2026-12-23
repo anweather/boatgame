@@ -28,7 +28,7 @@ float4 CeilingsAt(float2 xz)
     PlainHere = known && roof.g > 0.5 && !land;
     DampMost = known ? min(roof.a + DampMargin, 1.0) : 1.0;
     FairHere = _CloudFluff <= 0.0 && known && !land && roof.a < DampAnywhere;
-    return float4(known ? roof.rb : AnyHeight, 0.0, land || !known || (_CloudFluff > 0.0 && !PlainHere) ? AnyHeight : roof.a);
+    return float4(known ? roof.rb : float2(AnyHeight, AnyHeight), 0.0, land || !known || (_CloudFluff > 0.0 && !PlainHere) ? AnyHeight : roof.a);
 }
 
 bool OverTheRoof(float y, float4 roof)

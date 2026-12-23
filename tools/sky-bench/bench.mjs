@@ -190,6 +190,12 @@ export function counted(px) {
 }
 
 const turns = [[0, 0], [1, 1], [1, 0], [0, 1]];
+
+export function lightClouds(cloudsLightCs) {
+  const number = (name) => Number(new RegExp(`\\b${name} = ([\\d.]+)f?[,;]`).exec(cloudsLightCs)[1]);
+  const sparse = number('Sparse'), order = /Order = \{([^}]+)\}/.exec(cloudsLightCs)[1].split(',').map(Number);
+  return { sparse, turns: order.map((k) => [k % sparse, Math.floor(k / sparse)]), scale: number('StepScale'), most: number('StepsMost'), blend: number('Blend'), raysBlend: number('RaysBlend'), untraced: number('UntracedShare') };
+}
 const cloudScale = 0.5, cloudBlend = 0.15, raysBlend = 0.03, quarterRays = 2.5;
 
 function parseSets(list) {
@@ -273,9 +279,11 @@ export function draw(args) {
     return { ways: Array.from({ length: 256 }, (_, i) => [0, 1, 2].map((c) => Array.from({ length: rows }, (_, r) => drawn[(r * 256 + i) * 4 + c]).reduce((a, b) => a + b) / rows)) };
   }
   let clouds = {};
+  const how = args.includes('--light') ? lightClouds(readFileSync(join(shaders, '..', 'CloudsLight.cs'), 'utf8'))
+    : { sparse: 2, turns, scale: 1, most: 0, blend: cloudBlend, raysBlend: Math.min(1, raysBlend * quarterRays), untraced: 0 };
   if (!direct) {
     const w = Math.max(16, Math.round(width * cloudScale)), h = Math.max(16, Math.round(height * cloudScale));
-    const tw = Math.ceil(w / 2), th = Math.ceil(h / 2);
+    const tw = Math.ceil(w / how.sparse), th = Math.ceil(h / how.sparse);
     seq.target('traced', tw, th);
     seq.target('raysTraced', tw, th);
     for (const k of [0, 1]) {
@@ -285,8 +293,8 @@ export function draw(args) {
     const texel = [1 / w, 1 / h, w, h];
     let write = 0;
     for (let f = 0; f < frames; f++) {
-      const turn = turns[f % 4];
-      const frame = { _CloudFrame: f % 1024, _CloudSparse: [turn[0], turn[1], 2, 0], _CloudTexel: texel, _CloudStepScale: 1 };
+      const turn = how.turns[f % how.turns.length];
+      const frame = { _CloudFrame: f % 1024, _CloudSparse: [turn[0], turn[1], how.sparse, how.untraced], _CloudTexel: texel, _CloudStepScale: how.scale, _CloudStepsMost: how.most };
       seq.pass('trace', reflects.trace, {
         vert: 'trace.vert.spv', globals: g(frame),
         outputs: ['traced', 'raysTraced'], images: {},
@@ -297,7 +305,7 @@ export function draw(args) {
       }
       seq.pass('resolve', reflects.resolve, {
         vert: 'resolve.vert.spv',
-        globals: g({ ...frame, _CloudBlend: cloudBlend, _CloudRaysBlend: Math.min(1, raysBlend * quarterRays), _CloudHistoryValid: f > 0 ? 1 : 0, _CloudMoved: [0, 0, 0], _CloudStepScale: 1 }),
+        globals: g({ ...frame, _CloudBlend: how.blend, _CloudRaysBlend: how.raysBlend, _CloudHistoryValid: f > 0 ? 1 : 0, _CloudMoved: [0, 0, 0], _CloudStepScale: 1 }),
         outputs: [`kept${write}`, `raysKept${write}`],
         images: { _CloudTraced: 'traced', _CloudHistory: `kept${1 - write}`, _CloudRaysTraced: 'raysTraced', _CloudRaysHistory: `raysKept${1 - write}` },
       });
@@ -377,7 +385,7 @@ export function compare(args) {
 const usage = `usage:
   node tools/sky-bench/bench.mjs draw --out <file.png> [--hour 12] [--yaw 0|sun] [--pitch 10] [--fov 60] [--size 1280x720]
        [--seed 1] [--world 2400] [--x 0] [--z 0] [--eye 1.7] [--weather humidity=0.5,overcast=0.6] [--looks cloud-fluff,afterglow] [--set _Name=a,b,c ...] [--inputs <a dump's folder>]
-       [--month 0.03] [--define NAME ...] [--count] [--line] [--frames 48] [--direct] [--compiled] [--run <folder's name>] [--mask]   (--compiled takes the shaders as last compiled; --run lets several draw at once; --mask writes how much of the view the clouds hide beside it)
+       [--month 0.03] [--define NAME ...] [--count] [--line] [--light] [--frames 48] [--direct] [--compiled] [--run <folder's name>] [--mask]   (--compiled takes the shaders as last compiled; --run lets several draw at once; --mask writes how much of the view the clouds hide beside it)
   node tools/sky-bench/bench.mjs names   (the globals and textures the passes read, for the dumper)
   node tools/sky-bench/bench.mjs compare <ours.png> <golden.jpg> <out folder> [--name <view>] [--horizon <share from the top>]`;
 

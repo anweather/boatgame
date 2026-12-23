@@ -91,3 +91,63 @@ texel, and the four are averaged once read back (`FarHaze.DrawnSideBySide`). The
 texel's depth is a quarter. The sum that lays clouds over the sky is straight in the clouds, so the mean may be taken after it.
 
 The colour of every bearing, in four views: at most 0.0000001 of the light apart. The haze is not in the bench's pictures, so its sheet is the ring itself: `step4-haze-line.png`.
+
+## Step 5: light clouds for weaker machines
+
+On at the menu's low detail, or with `-clouds-light` at any (`CloudsLight.cs`). Unlike steps 1 to 4 it changes the picture.
+
+- A frame traces one pixel in sixteen of the clouds' half-size picture, not one in four: a quarter of the rays. The picture kept stays half size, and is
+  gathered over sixteen frames, not four.
+- The steps are 1.4 times as long, and a ray looks at the clouds at most 56 times (140 with the eye above them); its steps lengthen past the 28th look, and one that
+  runs out inside a cloud takes the rest of it for whole.
+
+Work a ray, step 4 to light; the rays are a quarter as many besides:
+
+| view | steps a ray, mean (worst) | looks at the cloud, mean (worst) | texture reads of the march, mean (worst) | of the whole trace |
+|---|---|---|---|---|
+| all-noon | 72 (219) to 48 (94) | 54 (207) to 33 (56) | 614 (2696) to 373 (1249) | 644 (2726) to 403 (1281) |
+| all-sunset | 70 (215) to 42 (73) | 59 (209) to 35 (56) | 963 (4371) to 608 (2332) | 1330 (4728) to 973 (2695) |
+| all-overcast | 26 (136) to 19 (77) | 23 (94) to 16 (45) | 506 (1483) to 360 (927) | 680 (1659) to 534 (1103) |
+| all-above | 70 (162) to 59 (153) | 51 (153) to 38 (116) | 1013 (3789) to 770 (2728) | 1050 (3791) to 807 (2730) |
+| storm | 20 (220) to 14 (57) | 19 (220) to 13 (56) | 680 (4024) to 489 (1858) | 878 (4224) to 688 (2052) |
+| noon-off | 42 (110) to 33 (75) | 30 (79) to 23 (43) | 439 (1214) to 334 (811) | 469 (1244) to 364 (841) |
+| night-off | 35 (121) to 28 (69) | 28 (93) to 21 (45) | 453 (1373) to 340 (994) | 483 (1407) to 369 (1024) |
+| dusk | 71 (215) to 42 (74) | 59 (207) to 35 (56) | 929 (4354) to 572 (2207) | 1193 (4611) to 836 (2457) |
+| sunset-off | 36 (114) to 28 (72) | 28 (93) to 21 (46) | 503 (1523) to 377 (1246) | 821 (1822) to 694 (1558) |
+| storm-all | 19 (193) to 13 (57) | 19 (192) to 12 (56) | 1099 (5795) to 768 (2808) | 1298 (5989) to 966 (3002) |
+
+How far the pictures move, of 255 (128 frames gathered, against 48 of the full clouds):
+
+- all-noon: mean 0.781, 99th 13, most 109, over 4 of 255 5.32%
+- all-sunset: mean 0.851, 99th 14, most 125, over 4 of 255 7.83%
+- all-overcast: mean 0.972, 99th 10, most 33, over 4 of 255 7.39%
+- all-above: mean 3.407, 99th 80, most 166, over 4 of 255 15.92%
+- storm: mean 0.159, 99th 3, most 33, over 4 of 255 0.61%
+- noon-off: mean 1.254, 99th 13, most 51, over 4 of 255 15.22%
+- night-off: mean 0.273, 99th 3, most 28, over 4 of 255 0.42%
+- dusk: mean 0.612, 99th 12, most 90, over 4 of 255 3.95%
+- sunset-off: mean 2.003, 99th 25, most 156, over 4 of 255 19.01%
+- storm-all: mean 0.317, 99th 6, most 59, over 4 of 255 1.42%
+
+What the eye sees (`step5-light.jpg`):
+
+- edges are softer and a little speckled at full size, the smallest far puffs fainter;
+- a thin place in a storm's cloud can turn grainy (at the top of the storm with every look on);
+- from above, a bank of far cloud stands on the skyline that the full clouds do not show. The full march gives out there at its 220th step, today as before this
+  work, and the longer steps reach on. It is a fault of the full clouds that light mode happens to miss, and is left as it is.
+
+Not tried, because the bench's eye holds still: how the clouds smear or flicker as the view turns or flies. A new or uncovered cloud takes about a second longer to
+settle at 30 frames a second. The Mac should look at that before anyone relies on the setting.
+
+## What to measure first
+
+1. Step 3 with every look off, at sunset and noon: it holds steps 1 and 2 and is where most of the gain should be. If it is under 25 ms, the rest is a bonus.
+2. Step 1 alone against the start: it should give back the 22 ms of row t. If it does not, the keyword is not set: look for `SKY_` in the frame debugger.
+3. Step 3 with every look on, then 2560x1440, small sizes first.
+4. Step 4 at sunset with every look off, where the haze line cost 5 ms.
+5. `-clouds-light` last.
+
+## Not checked
+
+Nothing here has been compiled by Unity: no Unity was at hand. The shaders were compiled by dxc only, not by Unity's own compiler nor for Metal, and `Sky.cs`, `CloudFeature.cs`,
+`CloudFields.cs` and `SettingsApplied.cs` not at all. Compile first, and see that the clouds come out.

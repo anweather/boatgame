@@ -53,7 +53,8 @@ public class CloudFeature : ScriptableRendererFeature
         {
             pass.material = material;
             pass.scale = scale;
-            pass.blend = CloudFluff.Blended(blend);
+            pass.light = CloudsLight.On;
+            pass.blend = CloudFluff.Blended(pass.light ? CloudsLight.Blend : blend);
             pass.raysBlend = raysBlend;
             pass.traces = Application.isPlaying ? 1 : TracesInEditor;
             pass.quarter = quarter && !FullDetail;
@@ -83,7 +84,7 @@ public class CloudFeature : ScriptableRendererFeature
         ForwardId = Shader.PropertyToID("_CloudViewForward"), TanId = Shader.PropertyToID("_CloudViewTan"),
         PrevRightId = Shader.PropertyToID("_PrevViewRight"), PrevUpId = Shader.PropertyToID("_PrevViewUp"),
         PrevForwardId = Shader.PropertyToID("_PrevViewForward"), PrevTanId = Shader.PropertyToID("_PrevViewTan"),
-        StepScaleId = Shader.PropertyToID("_CloudStepScale"),
+        StepScaleId = Shader.PropertyToID("_CloudStepScale"), StepsMostId = Shader.PropertyToID("_CloudStepsMost"),
         RaysId = Shader.PropertyToID("_CloudRaysTex"), RaysTracedId = Shader.PropertyToID("_CloudRaysTraced"),
         HazeLineId = Shader.PropertyToID("_HazeLine"),
         RaysHistoryId = Shader.PropertyToID("_CloudRaysHistory"), RaysBlendId = Shader.PropertyToID("_CloudRaysBlend"), MovedId = Shader.PropertyToID("_CloudMoved");
@@ -106,7 +107,7 @@ public class CloudFeature : ScriptableRendererFeature
         static readonly string[] CloudsKept = { "Clouds kept 0", "Clouds kept 1" }, RaysKept = { "Rays kept 0", "Rays kept 1" };
         public Material material;
         public float scale, blend, raysBlend;
-        public bool quarter;
+        public bool quarter, light;
         public int traces = 1;
         static readonly Vector2[] Turns = { new(0f, 0f), new(1f, 1f), new(1f, 0f), new(0f, 1f) };
         static readonly int SparseId = Shader.PropertyToID("_CloudSparse");
@@ -124,6 +125,7 @@ public class CloudFeature : ScriptableRendererFeature
             public View view, before;
             public float frame;
             public Vector4 sparse, texel;
+            public float stepScale, stepsMost;
         }
 
         class ResolveData
@@ -163,7 +165,7 @@ public class CloudFeature : ScriptableRendererFeature
             if (traces > 1) valid = false;
             if (valid && (view.at - before.at).sqrMagnitude > MovedTooFar * MovedTooFar) valid = false;
             if (!valid) before = view;
-            int step = quarter ? 2 : 1;
+            int step = light ? CloudsLight.Sparse : quarter ? 2 : 1;
             var tracedDesc = desc;
             tracedDesc.width = (w + step - 1) / step;
             tracedDesc.height = (h + step - 1) / step;
@@ -173,7 +175,8 @@ public class CloudFeature : ScriptableRendererFeature
             for (int t = 0; t < traces; t++)
             {
                 var turn = quarter ? Turns[(GameClock.Frame + t) % 4] : Vector2.zero;
-                var sparse = new Vector4(turn.x, turn.y, step, 0f);
+                if (light) (turn.x, turn.y) = CloudsLight.Turn(GameClock.Frame + t);
+                var sparse = new Vector4(turn.x, turn.y, step, light ? CloudsLight.UntracedShare : 0f);
                 var traced = UniversalRenderer.CreateRenderGraphTexture(renderGraph, tracedDesc, "Clouds traced", false, FilterMode.Bilinear);
                 var kept = renderGraph.ImportTexture(history[1 - write]);
                 var next = renderGraph.ImportTexture(history[write]);
@@ -188,6 +191,8 @@ public class CloudFeature : ScriptableRendererFeature
                     data.before = before;
                     data.frame = (GameClock.Frame + t) % 1024;
                     data.sparse = sparse;
+                    data.stepScale = light ? CloudsLight.StepScale : 1f;
+                    data.stepsMost = light ? CloudsLight.StepsMost : 0f;
                     data.texel = new Vector4(1f / w, 1f / h, w, h);
                     builder.SetRenderAttachment(traced, 0, AccessFlags.Write);
                     builder.SetRenderAttachment(raysTraced, 1, AccessFlags.Write);
@@ -203,7 +208,8 @@ public class CloudFeature : ScriptableRendererFeature
                         ctx.cmd.SetGlobalVector(PrevForwardId, d.before.forward);
                         ctx.cmd.SetGlobalVector(PrevTanId, d.before.tan);
                         ctx.cmd.SetGlobalFloat(FrameId, d.frame);
-                        ctx.cmd.SetGlobalFloat(StepScaleId, 1f);
+                        ctx.cmd.SetGlobalFloat(StepScaleId, d.stepScale);
+                        ctx.cmd.SetGlobalFloat(StepsMostId, d.stepsMost);
                         ctx.cmd.SetGlobalVector(SparseId, d.sparse);
                         ctx.cmd.SetGlobalVector(TexelId, d.texel);
                         ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 0, MeshTopology.Triangles, 3);
@@ -217,7 +223,7 @@ public class CloudFeature : ScriptableRendererFeature
                     data.kept = kept;
                     data.raysTraced = raysTraced;
                     data.raysKept = raysKept;
-                    data.raysBlend = quarter ? Mathf.Min(1f, raysBlend * 2.5f) : raysBlend;
+                    data.raysBlend = light ? CloudsLight.RaysBlend : quarter ? Mathf.Min(1f, raysBlend * 2.5f) : raysBlend;
                     data.texel = new Vector4(1f / w, 1f / h, w, h);
                     data.blend = blend;
                     data.valid = valid ? 1f : 0f;
@@ -285,6 +291,7 @@ public class CloudFeature : ScriptableRendererFeature
                 builder.SetRenderFunc((LineData d, RasterGraphContext ctx) =>
                 {
                     ctx.cmd.SetGlobalFloat(StepScaleId, 1f);
+                    ctx.cmd.SetGlobalFloat(StepsMostId, 0f);
                     ctx.cmd.SetGlobalVector(HazeLineId, d.line);
                     ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, LinePass, MeshTopology.Triangles, 3);
                 });
@@ -357,6 +364,7 @@ public class CloudFeature : ScriptableRendererFeature
             {
                 ctx.cmd.SetGlobalFloat(FromPassId, 0f);
                 ctx.cmd.SetGlobalFloat(StepScaleId, 0.35f);
+                ctx.cmd.SetGlobalFloat(StepsMostId, 0f);
             });
         }
     }

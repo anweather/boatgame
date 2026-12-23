@@ -39,7 +39,7 @@ float3 FlashGlow(float3 p)
 TEXTURE2D(_AtmoTransmittance); SAMPLER(sampler_AtmoTransmittance);
 TEXTURE2D(_AtmoMulti); SAMPLER(sampler_AtmoMulti);
 float _SkyExposure;
-float _CloudStepScale;
+float _CloudStepScale, _CloudStepsMost;
 
 float4 _CloudLand4[4];
 float4 _CloudRegionRect;
@@ -87,6 +87,7 @@ static const float MarchEnds = 0.01;
 static const int EmptyBeforeStriding = 4;
 static const float EmptyStride = 3.0;
 static const float EmptyStrideMost = 250.0;
+static const float TiredSteps = 12.0, LooksFromAbove = 2.5;
 
 float Rescale(float v, float lo, float hi, float a, float b) { return a + (v - lo) / max(hi - lo, 1e-4) * (b - a); }
 
@@ -1511,6 +1512,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     CastShareNow = 0.0;
     CastWholeNow = 0.0;
     float stop = min(end, RoofLeft(o, d));
+    float looked = 0.0, scaleFresh = scale, looksMost = _CloudStepsMost * (SeaOfCloudSeen() ? LooksFromAbove : 1.0);
     [loop] for (int i = 0; i < 220; i++)
     {
         if (!inFarBand && t > FarBandFrom && end > FarBandFrom)
@@ -1519,6 +1521,18 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             t = farFrom + farStride * jitter;
         }
         if (t > stop || transmit < MarchEnds) break;
+        [branch] if (_CloudStepsMost > 0.0)
+        {
+            if (looked >= looksMost)
+            {
+                bool within = empty == 0 && weight > 0.0;
+                light *= within ? 1.0 / max(1.0 - transmit, 1e-4) : 1.0;
+                rimSeen *= within ? 1.0 / max(1.0 - transmit, 1e-4) : 1.0;
+                transmit = within ? 0.0 : transmit;
+                break;
+            }
+            scale = scaleFresh * (1.0 + TiredSteps * pow(max(looked / looksMost * 2.0 - 1.0, 0.0), 2.0));
+        }
         ds = inFarBand ? farStride : StepAt(t, scale);
         float stride = StrideAt(ds, inFarBand, empty, jitter, i);
         float3 p = AlongRay(o, d, camera, t);
@@ -1544,6 +1558,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             }
             continue;
         }
+        looked++;
         float local, storm;
         float dens = Density(p, t, local, storm);
         bool beside = dens > 0.001 || local < 1.0;

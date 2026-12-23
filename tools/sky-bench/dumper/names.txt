@@ -25,6 +25,7 @@ global _CloudRoof float 1
 global _CloudSea float 1
 global _CloudSparse vec4 1
 global _CloudStepScale float 1
+global _CloudStepsMost float 1
 global _CloudTexel vec4 1
 global _CloudTop float 1
 global _CloudViewForward vec3 1
@@ -39,6 +40,8 @@ global _FlashColor vec4 1
 global _FlashPlace vec4 1
 global _FogLook vec4 1
 global _GreenFlash vec4 1
+global _HazeGrey vec4 1
+global _HazeLine vec4 1
 global _HorizonColor vec3 1
 global _MoonDir vec4 1
 global _MoonLight vec3 1

@@ -75,10 +75,10 @@ public class CloudNeedsTests
         foreach (string line in new[]
         {
             "float foot = saturate((heapCells.r - (1.0 - air * (0.8 + 0.4 * heapCells.g) * lerp(1.0, GatherFat, gather))) / 0.5);",
-            "float sheet = saturate((small.r * 0.85 + cells.r * 0.15 - (1.0 - air * (1.2 + 0.3 * cells.g))) / 0.35);",
+            "float sheet = saturate((small * 0.85 + cells.r * 0.15 - (1.0 - air * (1.2 + 0.3 * cells.g))) / 0.35);",
             "Footprints(q.xz * 4.0 + warp * 1500.0 + push * 2400.0, 24000.0)", "Footprints(q.xz + warp * 3000.0 + seaBend, 24000.0)",
             "float type = saturate(0.75 + (", " - 0.5) * 0.5 - smoothstep(0.5, 0.8, air) * 0.9 - rainSheet * 2.0);",
-            "lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small.r), lerp(0.16, GatherTall * (0.6 + 0.4 * heapCells.g), gather), type) * lerp(1.0, 0.015 + 0.985 * lerp(pow(heap, 1.35), 1.0 - pow(saturate(1.0 - heap), CottonDome), gather), type)",
+            "lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small), lerp(0.16, GatherTall * (0.6 + 0.4 * heapCells.g), gather), type) * lerp(1.0, 0.015 + 0.985 * lerp(pow(heap, 1.35), 1.0 - pow(saturate(1.0 - heap), CottonDome), gather), type)",
             "float heap = saturate((field.r - (1.0 - air * (0.8 + 0.4 * field.g) * GatherFat)) / 0.5);",
             "GatherScale = 0.2, GatherShift = 7000.0, GatherTall = 0.5", "GatherFat = 1.8", "GatherWobbleLod = 3.0, GatherWobble = 1600.0", "FluffTower = 0.5", "SwellSize = 40000.0, SwellShift = 8000.0, SwellFrom = 0.5, SwellFull = 0.95, SwellRidgeShift = 9000.0", "SeaMountain = 2.0", "SeaRidge = 0.5",
         }) Assert.That(sky, Does.Contain(line));
