@@ -17,6 +17,8 @@ and a rail round the hole; a room's vault, floor and joists stop behind its bowe
 wall has no gap over the drop. **The Nest Stair's foot stood on a step of rock 0.6 m high**, so the poor's stair could be reached only from above, 289 m round. The rock runs
 down to the lane now: 32 m.
 
+**Every gallery's rail had a gap of two metres every 18 m**, where one stretch of it ended and the next began, one of them over a drop of ten metres. They join now.
+
 ## The first walk
 
 `tools/kit-bench/walks/cliffs.json`: 1122 m, twenty one minutes with its stops. The quay, the egg market, the Gut, the Nest Stair, the grandmother's upper room, the High
@@ -25,4 +27,3 @@ Gallery, Hath Ledge, the gannet hall, the Count Stair to the lookout, and down t
 ## Still wrong
 
 - The way from the High Turn up to Hath Ledge is walked both up and down: there is no other for feet (the long lift is drawn, not ridden).
-- The Third Flight's foot is 1.3 m wide over a drop of 2.8 m at one place, with its white wall but no rope.

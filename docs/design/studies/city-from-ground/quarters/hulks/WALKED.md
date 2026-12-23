@@ -27,5 +27,5 @@ harbour court in her hold, the lookout, and back over the High Planks, the grass
 ## Still wrong
 
 - **On a crest** (`hulk-landing-crest`) and **in a trough** (`hulk-landing-trough`) the ships move and a few things do not reach: a gallery ladder with no room at its head,
-  and up to three brows whose ends poke through a doorway. The game shows the calm.
+  up to three brows whose ends poke through a doorway, and in a trough the grass ship lies too low to step on to. The game shows the calm.
 - The short brows over the water, 1.1 m wide, have no rail. They are the place's own.

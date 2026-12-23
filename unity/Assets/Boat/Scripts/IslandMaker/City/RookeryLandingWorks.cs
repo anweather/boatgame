@@ -424,6 +424,9 @@ public static class RookeryLandingWorks
         {
             if (Shut(s))
             {
+                float last = s - 1.75f;
+                while (rail.Count > 0 && !Shut(last + 0.1f)) last += 0.1f;
+                if (rail.Count > 0 && last > s - 1.35f) rail.Add(At(last, past - 0.1f, 0.05f));
                 if (rail.Count > 1) RookeryParts.Rail(g, rail, (int)s);
                 rail.Clear();
                 continue;
@@ -442,6 +445,7 @@ public static class RookeryLandingWorks
             if (U((int)(s * 4f), 5, 9183) < 0.2f) RookeryBirds.Standing(g, At(s, past - 0.1f, 1.2f), 180f + 200f * (U((int)s, 5, 9184) - 0.5f), 0.8f, (int)s);
             else if (U((int)(s * 4f), 5, 9183) > 0.86f && rail.Count > 1) RookeryParts.Quilt(g, Vector3.Lerp(rail[^2], rail[^1], 0.1f) + Vector3.up * 1.06f, Vector3.Lerp(rail[^2], rail[^1], 0.9f) + Vector3.up * 1.05f, 0.95f, (int)(s * 2f));
         }
+        if (rail.Count > 0 && !Shut(s1 + 0.5f)) rail.Add(At(s1 + 0.5f, past - 0.1f, 0.05f));
         if (rail.Count > 1) RookeryParts.Rail(g, rail, (int)s0);
         return (r, c, 0f);
     }
