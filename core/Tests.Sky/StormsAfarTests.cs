@@ -70,4 +70,19 @@ public class StormsAfarTests
         Assert.That(way.w, Is.EqualTo(2f));
         Assert.That(float.IsNaN(StormsAfar.Way(Vector2.zero, 1500f, 11000f, 0).x), Is.False);
     }
+
+    static string Shader([System.Runtime.CompilerServices.CallerFilePath] string here = "") =>
+        System.IO.File.ReadAllText(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(here), "../../unity/Assets/Boat/Scripts/Sky/Shaders/StormAfar.hlsl"));
+
+    static float Given(string shader, string name) => float.Parse(System.Text.RegularExpressions.Regex.Match(shader, $@"\b{name} = ([0-9.]+)").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+
+    [Test]
+    public void TheMarchIsWholeBeforeTheShapeGoesAndTheShapeIsThereBeforeTheMarchThins()
+    {
+        string shader = Shader();
+        Assert.That(Given(shader, "AfarFrom"), Is.EqualTo(StormsAfar.From), "no nearer is one handed to the shader");
+        Assert.That(Given(shader, "AfarWhole"), Is.LessThanOrEqualTo(Given(shader, "AfarMarchGoes")), "coming nearer the shape stays till the march is whole");
+        Assert.That(Given(shader, "AfarFullWhole"), Is.LessThan(Given(shader, "AfarMarchGone")), "and has nearly the march's outline as that begins to grow");
+        Assert.That(Given(shader, "AfarMarchGone") - Given(shader, "AfarMarchGoes"), Is.GreaterThanOrEqualTo(4000f), "over kilometres, not at once");
+    }
 }

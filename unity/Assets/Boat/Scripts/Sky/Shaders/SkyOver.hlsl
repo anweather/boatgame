@@ -90,7 +90,7 @@ half3 SkySeen(SkyAir a, float3 d, float3 sun, float3 night, float4 clouds, float
         float far = MurkDepth * _StormMurk / max(d.y, LowestRise);
         seen = lerp(haze, seen, exp(-far * far));
     }
-    return (half3)Silvered(seen);
+    return (half3)Silvered(GreyDayOnTheLine(seen, d, sun));
 }
 
 #endif

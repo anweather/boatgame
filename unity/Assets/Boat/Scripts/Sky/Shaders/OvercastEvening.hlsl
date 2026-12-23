@@ -1,4 +1,4 @@
-// The end of a grey day (-cloud-fluff): under an overcast with the sun low the deck is one whole deck, slate and a little violet, its rolls just told, faintly rose from below toward where the sun goes down, and under its far edge the one long bar of light along the line is left as it is. Where the marched sheet was thin or torn the last sun burned through it as orange blots in a deck gone nearly black. SkyOver.hlsl asks it of every pixel over the line; an overcast by day, a fair evening and the night are not touched.
+// The end of a grey day (-cloud-fluff): under an overcast with the sun low the deck is one whole deck, slate and a little violet, its rolls just told, faintly rose from below toward where the sun goes down, and under its far edge the one long bar of light along the line is left as it is. Where the marched sheet was thin or torn the last sun burned through it as orange blots in a deck gone nearly black. SkyOver.hlsl asks it of every pixel over the line; a fair evening and the night are not touched. By day the bar of light under a grey deck is a cool grey and not brown (GreyDayOnTheLine), for the haze as for the sky.
 #ifndef BOAT_OVERCAST_EVENING
 #define BOAT_OVERCAST_EVENING
 
@@ -20,6 +20,16 @@ float4 OvercastAtEvening(float4 clouds, float3 d, float3 sun)
     deck *= 0.74 + 0.52 * form / (form + lit * 0.6);
     float gaps = clouds.a * EveningGaps;
     return lerp(clouds, float4(deck * (1.0 - gaps), gaps), whole);
+}
+
+static const float GreyDayFrom = 0.14, GreyDayWhole = 0.36, GreyLineWhole = 0.03, GreyLineGone = 0.2, GreyLineMost = 0.92, GreyBrownFrom = 0.72, GreyBrownWhole = 0.98;
+static const float3 GreyLine = float3(0.87, 0.98, 1.18);
+
+float3 GreyDayOnTheLine(float3 seen, float3 d, float3 sun)
+{
+    if (_CloudFluff <= 0.0) return seen;
+    float grey = saturate(_CloudFluff) * smoothstep(GreyDayFrom, GreyDayWhole, sun.y) * smoothstep(EveningGreyFrom, EveningGreyWhole, _SkyHere.z) * (1.0 - smoothstep(GreyLineWhole, GreyLineGone, d.y));
+    return lerp(seen, dot(seen, Luminance709) * GreyLine, GreyLineMost * grey * smoothstep(GreyBrownFrom, GreyBrownWhole, seen.r / max(seen.b, 1e-4)));
 }
 
 #endif
