@@ -706,7 +706,8 @@ public sealed class IslandPlan
                 float share = Mathf.Lerp(0.5f, 1f, Seeded.Plan(seed, 320 + i)) * (1f - 0.5f * Mathf.Abs(place));
                 float wide = radius * Mathf.Lerp(0.28f, 0.44f, Seeded.Plan(seed, 330 + i)) * (hills == 1 ? 1.5f : 1f);
                 float k = (xz - top).magnitude / wide;
-                high = Mathf.Max(high, peak * share * Mathf.Exp(-k * k)) + 0.35f * Mathf.Min(high, peak * share * Mathf.Exp(-k * k));
+                float hill = peak * share * Mathf.Exp(-k * k);
+                high = Mathf.Max(high, hill) + 0.35f * Mathf.Min(high, hill);
             }
             float furrow = Mathf.Abs(Noise(np * 0.028f + new Vector2(31f, 77f))) * 2f;
             high = Mathf.Max(0f, high * (1f - 0.45f * furrow) + (Noise(np * 0.06f + new Vector2(5f, 9f)) * 6f + Noise(np * 0.15f) * 2f) * Mathf.Clamp01(high / 8f + 0.25f));
