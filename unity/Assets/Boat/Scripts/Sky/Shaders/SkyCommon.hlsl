@@ -676,7 +676,7 @@ float DeckTowardSun(float3 sun)
 
 float SunBreaksThrough(float3 sun)
 {
-    float low = smoothstep(BreakSetFrom, BreakSetTo, sun.y) * (1.0 - smoothstep(BreakHighFrom, BreakHighTo, sun.y));
+    float low = (1.0 - _Afterglow.x) * smoothstep(BreakSetFrom, BreakSetTo, sun.y) * (1.0 - smoothstep(BreakHighFrom, BreakHighTo, sun.y));
     if (low <= 0.0 || _SunDisc < 0.5 || SeaOfCloudSeen()) return 0.0;
     float overhead = DeckAt(_WorldSpaceCameraPos.xz);
     if (overhead <= 0.0) return 0.0;
@@ -692,7 +692,7 @@ float TowardSunLobe(float3 d, float3 sun)
 float3 DeckGrey(float3 air)
 {
     float3 grey = dot(_HorizonColor, Luminance709) * UnderDeckLight * DeckGreyTint;
-    return grey * min(1.0, dot(air, Luminance709) / max(dot(grey, Luminance709), 1e-6));
+    return lerp(grey * min(1.0, dot(air, Luminance709) / max(dot(grey, Luminance709), 1e-6)), air, GlowKeptUnderDeck * _Afterglow.x * (1.0 - saturate(_StormMurk)));
 }
 
 float3 ShadedByDeck(float3 c, float deck)
@@ -1398,7 +1398,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float height = weight > 0.0 ? high / weight : _CloudBase;
     float haze = smoothstep(12000.0, 58000.0, far) * 0.92 * (1.0 - HazeLessHigh * smoothstep(HazeHighFrom, HazeHighTo, height));
     [branch] if (_CloudSea > 0.0) haze *= lerp(1.0, SeaHazeKept, saturate(_CloudSea) * smoothstep(_CloudBase + 800.0, _CloudBase + 3000.0, height));
-    haze *= 1.0 - 0.45 * _Afterglow.x;
+    haze *= 1.0 - GlowMeltsLater * _Afterglow.x * (1.0 - smoothstep(25000.0, 70000.0, far));
     haze = lerp(haze, smoothstep(CastMeltsFrom, CastMeltsTo, far), castSeen);
     float3 own = light / max(1.0 - transmit, 1e-4);
     light = lerp(light, FarCloudMeltsInto(d, behind * lerp(1.0, CastStrip, castSeen), own) * (1.0 - transmit), haze);
