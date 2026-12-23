@@ -2,7 +2,6 @@
 #ifndef KIT_BENCH_LIT_INPUT
 #define KIT_BENCH_LIT_INPUT
 
-#define UNITY_REVERSED_Z 1
 #define UNITY_SPACE_TRANSFORMS_INCLUDED
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
@@ -59,6 +58,7 @@ float _BenchSnow;
 TEXTURE2D(_BenchSkyLight);
 float4 _BenchSkyLit;
 float4 _BenchBounce;
+static float BenchOwnWet = 0.0;
 
 struct SurfaceData
 {
@@ -424,7 +424,7 @@ half4 UniversalFragmentPBR(InputData i, SurfaceData s)
         i.normalWS = -i.normalWS;
         i.bakedGI = SampleSH(i.normalWS);
     }
-    if (_BenchCounts.w > 0.0 && !BenchIndoors())
+    if (_BenchCounts.w > 0.0 && BenchOwnWet < 0.5 && !BenchIndoors())
     {
         float up = saturate(i.normalWS.y * 1.3);
         s.albedo *= lerp(1.0, 0.62, _BenchCounts.w * (0.45 + 0.55 * up));

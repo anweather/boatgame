@@ -277,6 +277,7 @@ public static class CommandLine
         new("-talk", "city", "off: the home village's people say nothing (it needs -people too; #1567)"),
         new("-torch-rain-out", "land", "60 s (Torches.RainOutDefault)"),
         new("-tour", "measure", "off"),
+        new("-trodden-ground", "paths", "off: a village's ground as before"),
         new("-tour-from", "measure", "unset: 0"),
         new("-tour-lower-sail", "measure", "unset: the sail kept up"),
         new("-tour-post", "measure", "unset: the tour's own post"),

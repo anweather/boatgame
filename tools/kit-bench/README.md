@@ -79,6 +79,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 **The ground and the water**
 
 - `--snow 0.8` lies where the sun falls (set it overhead, `--sun 86,205`) and falls, but not with `--in`.
+- `--trodden` the ground as `-trodden-ground` draws it (the game's `TroddenGround.hlsl` over the painting, and the loose bits).
 - `--wet 0.8` after rain. `--ripple 1` small waves on water laid flat. `--sea r,g,b,r,g,b,metres` its colour shallow, deep, and how far
   down it clears. The swell, the shut water, and still water
   that is not the sea (a pan of brine, a cistern: a mirror at the sea's level, the sky above it) are the place's own (`MadePlace.swell`, `shut`, `still`).

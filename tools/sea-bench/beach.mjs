@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { passProgram } from '../sky-bench/lib.mjs';
 import { seenFromSun } from '../kit-bench/lib.mjs';
 
-export const beaches = ['home', 'coral', 'black'];
+export const beaches = ['home', 'village', 'coral', 'black'];
 const ShadowSide = 2048, NearSpan = 22, FarSpan = 170, WetSide = 512, WetTexel = 0.3, WetLongest = 1000;
 const Dries = 75, ShineLasts = 5;
 
@@ -112,7 +112,7 @@ export function beachIn(seq, beach, { sun, eye, forward, afloat, look }) {
       return { name: now, kept };
     },
     draw(reflects, g, into, deep, images) {
-      const all = { ...shadows, ...images, _PathNear: 'white', _PathKinds: 'white' };
+      const all = { ...shadows, ...images, ...Object.fromEntries(['_PathNear', '_PathKinds', '_TroddenMap', '_VillageGround'].map((n) => [n, beach.textures[n] ? n : 'white'])) };
       seq.step('ground.vert.spv', 'ground', reflects.ground, { globals: { ...g, unity_ObjectToWorld: moved }, outputs: [into], depth: deep, draw: { mesh: 'ground', count: count('ground') }, images: all });
       seq.step('soft.vert.spv', 'soft', reflects.soft, { globals: { ...g, unity_ObjectToWorld: still }, outputs: [into], depth: deep, draw: { mesh: 'soft', count: count('soft') }, images: all });
       for (const mesh of ['grown', 'weed']) if (count(mesh)) seq.step('grown.vert.spv', 'grown', reflects.grown, { globals: g, outputs: [into], depth: deep, draw: { mesh, count: count(mesh) }, images: all });
