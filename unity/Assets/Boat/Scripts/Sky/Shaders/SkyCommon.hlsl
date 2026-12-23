@@ -427,8 +427,7 @@ float3 Atmosphere(float3 d, float3 sun, float disc)
     float shape = smoothstep(edge, lerp(0.9998, SunLowEdge + 0.00004, low), dot(d, sun)) * disc;
     float3 high = _SunColor * through * 20.0 * lerp(1.0, SunLowBright, low);
     float sunk = smoothstep(0.0, 0.6, low);
-    float cut = disc * SeaCutsTheSun(d);
-    [branch] if (_Afterglow.x > 0.0) cut *= step(0.0, dot(d, sun));
+    float cut = disc * SeaCutsTheSun(d) * step(0.0, dot(d, sun));
     col = lerp(col + high * shape * (1.0 - sunk) * SeaCutsTheSun(d), SinkingSun(d, sun, col, unheld), sunk * cut);
     [branch] if (_GreenFlash.x > 0.0) col = GreenFlashed(d, sun, col, unheld);
     return col;
