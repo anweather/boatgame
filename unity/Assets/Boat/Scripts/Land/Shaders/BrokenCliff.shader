@@ -106,7 +106,7 @@ Shader "Boat/Broken Cliff"
                 float footprint = max(length(ddx(input.local)), length(ddy(input.local)));
                 float lies = input.open * input.open;
                 float bed = input.kind.b;
-                float4 look = float4(input.kind.r, input.kind.g, bed > 0.25 && bed < 0.75 ? 1.0 : 0.0, bed > 0.75 ? 1.0 : 0.0);
+                float4 look = float4(input.kind.r, input.kind.g, bed > 0.375 && bed < 0.75 ? 1.0 : 0.0, bed > 0.75 ? 1.0 : bed > 0.125 && bed < 0.375 ? 0.5 : 0.0);
                 float3 at = float3(input.local.x, p.y - _SeaLevel, input.local.z);
                 BrokenRock rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
                 float3 bent = normalize(n - (rock.bump - n * dot(rock.bump, n)));

@@ -56,23 +56,41 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     {
         if (!On || Folder == null) return null;
         var plan = island.plan;
-        var standing = new List<Vector2>();
+        List<Vector2> standing = new(), palms = new();
         var trees = plan.Grown != null ? GrownForest.Place(plan, island.heights, island.n, island.step) : null;
         if (trees != null)
             foreach (var t in trees) standing.Add(t.Local);
-        foreach (var p in PalmGroves.Place(plan, island.worldSeed)) standing.Add(p.Foot);
-        var asked = CliffsHanded.Of(plan, island.worldSeed, island.heights, island.n, island.step, standing);
+        foreach (var p in PalmGroves.Place(plan, island.worldSeed)) palms.Add(p.Foot);
+        var asked = CliffsHanded.Of(plan, island.worldSeed, island.heights, island.n, island.step, standing, palms);
         if (asked == null) return null;
         var cliffs = new BrokenCliffs(island.heights, island.n, island.step, plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept);
         if (!cliffs.Any) return null;
         var g = island.Of<Made>();
         g.cliffs = cliffs;
         g.look = new CliffLook(asked.cliff, asked.turf);
+        if (trees != null) TreesNow(cliffs, trees);
         g.trees = trees;
         plan.Break((Vector2 at) => cliffs.TopAt(at.x, at.y));
         int q = island.n - 1;
         return (i, j) => cliffs.hole[j * q + i];
     }
+
+    public static void TreesNow(BrokenCliffs cliffs, List<ForestTrees.Tree> trees)
+    {
+        var seen = new BrokenCliffs.Seen();
+        for (int k = 0; k < trees.Count; k++)
+        {
+            var t = trees[k];
+            var now = CliffTrees.Now(cliffs, t.foot, seen, out var at, out var up);
+            if (now == TreeNow.Stands) continue;
+            float tall = (t.tip - t.foot).magnitude;
+            t.foot = now == TreeNow.Fell ? new Vector3(at.x, Mathf.Max(at.y, FellNoLowerThan), at.z) : at;
+            t.tip = t.foot + up * tall;
+            trees[k] = t;
+        }
+    }
+
+    public const float FellNoLowerThan = 0.2f;
 
     public static List<ForestTrees.Tree> TreesOf(RaisedIsland island) => On ? island.Of<Made>().trees : null;
 

@@ -48,5 +48,5 @@ public sealed class RockKind
 
     public static readonly RockKind[] All = { Basalt, Chalk, Sandstone, Granite };
 
-    public static RockKind Of(string name) => System.Array.Find(All, k => k.name == name) ?? throw new System.ArgumentException($"no rock {name}");
+    public static RockKind Of(string name) => System.Array.Find(All, k => k.name == (name == WallSets.Columns ? Basalt.name : name)) ?? throw new System.ArgumentException($"no rock {name}");
 }

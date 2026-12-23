@@ -10,7 +10,7 @@ public static class Baking
     public static WallPiece[] Set(string folder, string rock)
     {
         string path = Path.Combine(folder, rock + ".walls");
-        if (File.Exists(path)) return WallSets.Of(folder, rock);
+        if (rock == WallSets.Columns || File.Exists(path)) return WallSets.Of(folder, rock);
         var kind = RockKind.Of(rock);
         var set = new WallPiece[Each];
         Parallel.For(0, Each, k =>
@@ -21,6 +21,6 @@ public static class Baking
         Directory.CreateDirectory(folder);
         using (var file = File.Create(path)) WallSets.Write(file, set);
         Console.WriteLine($"{rock}: {new FileInfo(path).Length / 1024} KB");
-        return set;
+        return WallSets.Of(folder, rock);
     }
 }

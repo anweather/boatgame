@@ -25,7 +25,7 @@ public sealed class CliffPiece
         public Vector3 Way(int k) => new Vector3(corners[k].way.r - 127.5f, corners[k].way.g - 127.5f, corners[k].way.b - 127.5f).normalized;
     }
 
-    public const byte Rock = 0, Soft = 128, Fallen = 255;
+    public const byte Rock = 0, Column = 64, Soft = 128, Fallen = 255;
     public const float Crease = 0.8f;
     static readonly float[] Slack = { 0.45f, 0.16f, 0.06f, 0.025f };
 
@@ -89,7 +89,7 @@ public sealed class CliffPiece
     static byte LookOf(in StoneFace f, out byte tone, out byte kind)
     {
         tone = (byte)(f.tone * 255 / 7);
-        kind = f.side == RockSide.Heap ? Fallen : f.soft ? Soft : Rock;
+        kind = f.side == RockSide.Heap ? Fallen : f.column ? Column : f.soft ? Soft : Rock;
         return (byte)(f.scar ? Mathf.Min(4, f.young) * 255 / 4 : 0);
     }
 
@@ -153,7 +153,7 @@ public sealed class CliffPiece
             var into = parts[turfs[f] ? 1 : 0];
             for (int c = 0; c < 3; c++) into.tris.Add(place[3 * f + c]);
         }
-        foreach (var stone in StonesOf(of, key, key.level == CliffKey.Finest)) parts[0].Lay(stone, open, eye);
+        foreach (var stone in StonesDrawn(of, key)) parts[0].Lay(stone, open, eye);
         foreach (var part in parts) part.curtain = part.tris.Count;
         var outward = new Vector3[at.Length];
         var edges = Open(tris);
@@ -175,7 +175,14 @@ public sealed class CliffPiece
         return piece;
     }
 
-    public const float FarStones = 1.6f;
+    public static readonly float[] StonesFrom = { 1.6f, 0.9f, 0f, 0f };
+
+    public static List<CliffStone> StonesDrawn(BrokenCliffs of, CliffKey key)
+    {
+        var laid = StonesOf(of, key, key.level == CliffKey.Finest);
+        laid.RemoveAll(s => s.size < StonesFrom[key.level]);
+        return laid;
+    }
 
     public static List<CliffStone> StonesOf(BrokenCliffs of, CliffKey key, bool small)
     {
@@ -183,7 +190,7 @@ public sealed class CliffPiece
         float size = key.Size;
         var laid = CliffStones.Near(of, lo.x, lo.z, lo.x + size, lo.z + size, false);
         if (small) laid.AddRange(CliffStones.Near(of, lo.x, lo.z, lo.x + size, lo.z + size, true));
-        laid.RemoveAll(s => s.at.y < lo.y || s.at.y >= lo.y + size || key.level == CliffKey.Coarsest && s.size < FarStones);
+        laid.RemoveAll(s => s.at.y < lo.y || s.at.y >= lo.y + size);
         return laid;
     }
 

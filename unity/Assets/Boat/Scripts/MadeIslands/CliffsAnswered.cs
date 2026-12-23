@@ -15,15 +15,15 @@ public static class CliffsAnswered
 #endif
     public static void Fill() => CliffsHanded.AnsweredBy(For);
 
-    public static CliffsAsked For(IslandPlan plan, int worldSeed, float[] heights, int n, float step, List<Vector2> standing)
+    public static CliffsAsked For(IslandPlan plan, int worldSeed, float[] heights, int n, float step, List<Vector2> trees, List<Vector2> palms)
     {
         if (plan.tall != null) return null;
-        if (plan.Grown != null) return Asked(HomeRock, HomeRockSeed, System.Array.Find(Biomes.All, b => b.id == HomeBiome), CliffsKept.OfHome(plan, standing, heights, n, step));
+        if (plan.Grown != null) return Asked(HomeRock, HomeRockSeed, System.Array.Find(Biomes.All, b => b.id == HomeBiome), CliffsKept.OfHome(plan, trees, palms, heights, n, step));
         if (plan.made is not MadeGround ground) return null;
         var bare = plan.bare;
         var sites = (IslandWorld.Current.Source as MadeIslands)?.SitesOn(worldSeed, ground);
         var biome = ground.shape.recipe.biome;
-        return Asked(CliffsKept.RockOf(biome.id), ground.shape.recipe.seed, biome, CliffsKept.Of(ground, sites, standing, bare == null ? null : p => bare(p), n, step));
+        return Asked(CliffsKept.RockOf(biome.id), ground.shape.recipe.seed, biome, CliffsKept.Of(ground, sites, trees, palms, bare == null ? null : p => bare(p), n, step));
     }
 
     static CliffsAsked Asked(string rock, int seed, Biome biome, List<KeptRound> kept) => new() { rock = rock, seed = seed, kept = kept, cliff = biome.Look(IslandGround.Cliff).colour, turf = biome.Look(IslandGround.High).colour };

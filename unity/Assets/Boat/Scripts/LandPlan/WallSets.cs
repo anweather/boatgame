@@ -6,7 +6,10 @@ using System.IO.Compression;
 public static class WallSets
 {
     public const string FolderName = "Cliffs";
+    public const string Columns = "columns";
     public const int Each = 12;
+
+    public static WallCut CutOf(string rock) => rock == Columns ? WallCut.Columns : rock == RockKind.Granite.name ? WallCut.Shells : WallCut.Blocks;
 
     static readonly Dictionary<string, WallPiece[]> read = new();
 
@@ -16,8 +19,10 @@ public static class WallSets
         lock (read)
         {
             if (read.TryGetValue(path, out var known)) return known;
-            using var file = File.OpenRead(path);
-            return read[path] = Read(file);
+            using var file = File.OpenRead(Path.Combine(folder, (rock == Columns ? RockKind.Basalt.name : rock) + ".walls"));
+            var set = Read(file);
+            foreach (var p in set) p.cut = CutOf(rock);
+            return read[path] = set;
         }
     }
 

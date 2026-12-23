@@ -12,11 +12,11 @@ public sealed class CliffsAsked
 
 public static class CliffsHanded
 {
-    public delegate CliffsAsked Answer(IslandPlan plan, int worldSeed, float[] heights, int n, float step, List<Vector2> standing);
+    public delegate CliffsAsked Answer(IslandPlan plan, int worldSeed, float[] heights, int n, float step, List<Vector2> trees, List<Vector2> palms);
 
     static Answer answer;
 
     public static void AnsweredBy(Answer by) => System.Threading.Volatile.Write(ref answer, by);
 
-    public static CliffsAsked Of(IslandPlan plan, int worldSeed, float[] heights, int n, float step, List<Vector2> standing) => System.Threading.Volatile.Read(ref answer)?.Invoke(plan, worldSeed, heights, n, step, standing);
+    public static CliffsAsked Of(IslandPlan plan, int worldSeed, float[] heights, int n, float step, List<Vector2> trees, List<Vector2> palms) => System.Threading.Volatile.Read(ref answer)?.Invoke(plan, worldSeed, heights, n, step, trees, palms);
 }

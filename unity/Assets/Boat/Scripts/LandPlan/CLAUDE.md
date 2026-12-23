@@ -30,7 +30,10 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   air use only + - x / and square roots, so every machine agrees; keep sines out of them. A change to them changes `KeptDigest` in
   `core/Tests.Landplan/BrokenCliffsTests`. What is spared: `../MadeIslands/CliffsKept`. Costs:
   `dotnet run --project core/Islands -c Release -- broken-cliffs <walls> <seed:key>`; pictures and the rest:
-  `docs/research/experiments/1660-cliffs-of-the-islands/`.
+  `docs/research/experiments/1660-cliffs-of-the-islands/`, and `1660-cliffs-rock-two/` for the second round. `CliffFoot` pours the
+  heap and `HeapStone` makes it stones; `CliffTrees.Now` says where a tree on the rim is now (some have fallen: draw them from it);
+  `CliffTide` gives the wet band and the weed. `WallSets.Of(folder, "columns")` is the basalt set cut into columns, `granite` peels in
+  shells (`WallCut`). A `Seen` made with `broad` (grids of 2 m and more) leaves columns out.
 - **Broken cliffs in play** (#1660): `CliffKey` (a chunk: 32 cells of 4, 2, 1 or 0.5 m, eight in one of the next coarser), `CliffStream` (which is
   drawn and solid from where the eye is, one piece of work a frame), `CliffPiece` (a chunk as drawn: skin made light by `LightSkin`, looks,
   curtain, stones, and `Core`, the dark inside), `CliffOpen` (how open a place lies), `CliffSolid` and `CliffFeet` (what is met; whoever is left

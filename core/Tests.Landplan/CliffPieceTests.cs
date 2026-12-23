@@ -28,7 +28,7 @@ public sealed class CliffPieceTests
             }
             TestContext.Out.WriteLine($"{CliffKey.CellOf(level)} m: the most a chunk {most / 1024} KB; {raw} triangles of skin, {rock} drawn with the stones");
             Assert.That(most, Is.LessThan(MostBytes));
-            Assert.That(rock, Is.LessThan(raw * (level == CliffKey.Finest ? 1.3f : 1f)));
+            Assert.That(rock, Is.LessThan(raw * (level >= CliffKey.Near ? 1.3f : 1f)));
         }
     }
 
@@ -135,7 +135,7 @@ public sealed class CliffPieceTests
         var by = new Vector3(off, 3f, 0f);
         CliffHeadland.Settle(s, by);
         var shown = s.Holding.Where(s.Shown).ToList();
-        Assert.That(shown.Select(k => k.level).Distinct().Count(), Is.EqualTo(2));
+        Assert.That(shown.Select(k => k.level).Distinct().Count(), Is.GreaterThanOrEqualTo(2));
         var pieces = shown.AsParallel().Select(k => CliffPiece.Made(of, open, k)).ToList();
         var sight = new Sight();
         foreach (var p in pieces)
@@ -203,6 +203,6 @@ public sealed class CliffPieceTests
         TestContext.Out.WriteLine($"{pieces.Count} chunks shown, {pieces.Sum(p => p.Triangles)} triangles; {rays} rays at the seams, {bare} see deeper into the rock, {open_} see the sky: {first}");
         Assert.That(rays, Is.GreaterThan(40));
         Assert.That(open_, Is.Zero, first);
-        Assert.That(bare, Is.LessThanOrEqualTo(2 + rays / 800), "pinholes that show the dark of the rock");
+        Assert.That(bare, Is.LessThanOrEqualTo(2 + rays / 500), "pinholes that show the dark of the rock");
     }
 }

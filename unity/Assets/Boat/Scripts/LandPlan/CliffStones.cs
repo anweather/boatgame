@@ -23,26 +23,38 @@ public readonly struct CliffStone
 
 public static class CliffStones
 {
-    public const float Square = 3.4f, Small = 1.15f, Room = 1.1f, Solid = 0.45f, Bedded = 0.34f, Out = 20f;
-    const int Salt = 16650, Shapes = 14;
+    public const float Square = 3.4f, Small = 0.85f, Room = 1.1f, Solid = 0.45f, Bedded = 0.34f, Out = 20f;
+    public const int PlainFrom = Shapes + Drums;
+    const int Salt = 16650, Shapes = 14, Drums = 4, Plain = 8, PlainCuts = 3;
 
     public static readonly ConvexRock[] Cut = Made();
 
     static ConvexRock[] Made()
     {
-        var all = new ConvexRock[Shapes];
-        for (int k = 0; k < Shapes; k++)
+        var all = new ConvexRock[Shapes + Drums + Plain];
+        for (int s = 0; s < Shapes + Plain; s++)
         {
+            bool plain = s >= Shapes;
+            int k = plain ? s + Drums : s;
             float U(int j) => Seeded.Unit(Salt, k, j);
             var half = new Vector3(0.72f + 0.28f * U(1), 0.42f + 0.34f * U(2), 0.55f + 0.35f * U(3));
             var rock = ConvexRock.Box(-half, half);
-            for (int c = 0; c < 7; c++)
+            for (int c = 0; c < (plain ? PlainCuts : 7); c++)
             {
                 var n = new Vector3(U(10 + 4 * c) - 0.5f, U(11 + 4 * c) - 0.5f, U(12 + 4 * c) - 0.5f).normalized;
                 float far = Mathf.Abs(n.x) * half.x + Mathf.Abs(n.y) * half.y + Mathf.Abs(n.z) * half.z;
-                rock = rock.Under(new RockCut(n, far * (0.62f + 0.2f * U(13 + 4 * c)))) ?? rock;
+                rock = rock.Under(new RockCut(n, far * ((plain ? 0.5f : 0.62f) + 0.2f * U(13 + 4 * c)))) ?? rock;
             }
             all[k] = rock;
+        }
+        for (int k = 0; k < Drums; k++)
+        {
+            const float Round = 0.62f;
+            float half = 0.85f + 0.2f * k;
+            var rock = ConvexRock.Box(new Vector3(-Round, -Round, -half), new Vector3(Round, Round, half));
+            foreach (var n in new[] { new Vector3(0.5f, 0.866f, 0f), new Vector3(-0.5f, 0.866f, 0f), new Vector3(0.5f, -0.866f, 0f), new Vector3(-0.5f, -0.866f, 0f), new Vector3(0.2f * (k - 1.5f), 0.25f, 0.95f).normalized })
+                rock = rock.Under(new RockCut(n, n.z > 0.5f ? half * 0.86f : Round * (0.88f + 0.03f * k))) ?? rock;
+            all[Shapes + k] = rock;
         }
         return all;
     }
@@ -61,7 +73,7 @@ public static class CliffStones
                 var ahead = new Vector3(a, tip * (U(13) - 0.5f), Mathf.Abs(b) < 0.05f ? 0.05f : b).normalized;
                 var up = new Vector3(tip * (U(14) - 0.5f), 1f, tip * (U(15) - 0.5f));
                 var right = Vector3.Cross(up, ahead).normalized;
-                laid.Add(new CliffStone(at, right, Vector3.Cross(ahead, right), ahead, size, (int)(U(16) * Shapes)));
+                laid.Add(new CliffStone(at, right, Vector3.Cross(ahead, right), ahead, size, of.Columned && U(17) < (small ? 0.2f : 0.6f) ? Shapes + (int)(U(16) * Drums) : small ? PlainFrom + (int)(U(16) * Plain) : (int)(U(16) * Shapes)));
             }
         return laid;
     }
@@ -79,9 +91,9 @@ public static class CliffStones
         if (!fan && (small || ground > 0.6f || ground < -3f)) return false;
         if (of.Wall(x, z)) return false;
         float outward = fan ? 1f - Mathf.Clamp01(over / 5f) : 1f;
-        if (U(3) > (small ? 0.62f : fan ? 0.4f + 0.3f * outward : 0.2f)) return false;
+        if (U(3) > (small ? 0.92f : fan ? 0.38f + 0.45f * outward : 0.22f)) return false;
         float big = U(4);
-        size = small ? 0.14f + 0.26f * big : 0.45f + (0.5f + 1.35f * outward) * big * big;
+        size = small ? 0.12f + 0.34f * big * big : 0.45f + (0.5f + 1.75f * outward) * big * big;
         at = new Vector3(x, Mathf.Max(ground, heap) + size * (0.5f - Bedded * 1.2f), z);
         return true;
     }
