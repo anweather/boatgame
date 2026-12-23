@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), out = join(here, 'out'), kept = join(root, 'tools/walk-page/page/rules.js');
-export const Asked = ['Murmur:Beats,Seconds,Syllables'];
+export const Asked = ['Murmur:Beats,Seconds,Syllables', 'TownHearing:Heard,Strokes,ShareAt,Fall,Cutoff,Luck,CapOver,OffLine', 'TownShape+Room:Holds'];
 const Head = '// The rules of the game this page runs on, made from the game\'s C# by tools/walk-code/make.mjs and never changed here.\n';
 
 export const hasNet = () => /^8\./m.test(spawnSync('dotnet', ['--list-sdks'], { encoding: 'utf8' }).stdout ?? '');
