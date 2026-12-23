@@ -6,9 +6,9 @@ drawn past 75 m. The bar for a settlement is 150,000 (D53).
 | | First pass | Now |
 |---|---|---|
 | **The quarter, plain** | **1,225,000** | **148,000** |
-| The quarter, whole | 3,830,000 | 4,174,000 |
-| of that, what is in its rooms (drawn only near) | not counted, a hammock and a bundle each | 863,000 |
-| of that, out of doors | nearly all | 3,311,000 |
+| The quarter, whole | 3,830,000 | 4,180,000 |
+| of that, what is in its rooms (drawn only near) | not counted, a hammock and a bundle each | 867,000 |
+| of that, out of doors | nearly all | 3,313,000 |
 
 ## Where the plain weight went
 

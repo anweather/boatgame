@@ -377,13 +377,14 @@ public static class GiantLandingKit
         Vector3 Side(float side, float u, float v)
         {
             float z = Mathf.Lerp(-0.1f, h.deep - 0.1f, u), panel = Mathf.Sin(Mathf.PI * Mathf.Repeat(u * (frames - 1f), 1f));
-            float x = cx + side * Mathf.Lerp(0.05f, cx - 0.1f, v), y = Mathf.Lerp(Sag(u), -0.5f, v) - 0.3f * panel * Mathf.Sin(Mathf.PI * v);
+            float x = cx + side * Mathf.Lerp(0.05f, cx - 0.1f, v), y = Mathf.Lerp(Sag(u), -0.12f, v) - 0.3f * panel * Mathf.Sin(Mathf.PI * v);
             return new Vector3(x, y + 0.08f, z);
         }
         g.shown = GrownShown.Whole;
         foreach (float side in new[] { -1f, 1f })
         {
             GiantGrowth.Woven(g, (u, v) => Side(side, u, v), 80, 30, 0.04f, CityLooks.OldWeed, CityLooks.DriedWeed, within: new Vector3(cx, 0.5f, 6f));
+            GiantGrowth.Woven(g, (u, v) => Side(side, u, 0.97f) - new Vector3(side * 0.12f * v, 0.6f * v, 0f), 80, 5, 0.02f, CityLooks.OldWeed, CityLooks.DriedWeed, within: new Vector3(cx, -0.3f, 6f));
             GiantGrowth.Net(g, (u, v) => Side(side, 0.05f + 0.9f * u, 0.42f + 0.56f * v) + new Vector3(side * 0.16f, 0.12f, 0f), 20, 6, 0.022f);
         }
         GiantGrowth.Woven(g, (u, v) => { float t = Mathf.Lerp(0.002f, 0.998f, u), x = -0.42f + 0.84f * v; return Side(Mathf.Sign(x), t, Mathf.Abs(x) / (cx - 0.15f)) + new Vector3(0f, 0.05f, 0f); }, 60, 4, 0.02f);
@@ -391,7 +392,7 @@ public static class GiantLandingKit
         foreach (float side in new[] { -1f, 1f }) g.Leaf(1, 1, (i, j) => Side(side, i, j), Weed);
         g.shown = GrownShown.Always;
         float wall = z0 + 0.6f, wide = 2.2f, high = 2.4f, door = wide * 0.5f + 0.04f;
-        float Slope(float x) => Mathf.Lerp(ridge, -0.5f, Mathf.Abs(x) / (cx - 0.1f)) - 0.12f;
+        float Slope(float x) => Mathf.Lerp(ridge, -0.12f, Mathf.Abs(x) / (cx - 0.1f)) - 0.12f;
         foreach (float z in new[] { wall, h.deep - 0.4f })
             foreach (float side in new[] { -1f, 1f })
             {

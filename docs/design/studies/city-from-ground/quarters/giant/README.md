@@ -6,7 +6,8 @@ weak. `kinds.md`: the six kinds of building against the guide. The pictures stan
 **Look first at `from-the-sea-noon.jpg` and `the-fold-low.jpg`.**
 
 **The second pass (2026-12-23): inside, as a town, and alive.** `inside.md`: who lives in each home and what hangs there. `town/README.md`: the town held
-to the checklist, before and now. `alive.md`: the breath, the spout, the eye, and three films. Look first at `inside/hall-eye-low.jpg`,
+to the checklist, before and now. `alive.md`: the breath, the spout, the eye, and three films. The pictures in this folder's root are
+the first pass's; the second's are in `inside/`, `town/` and `alive/`. Look first at `inside/hall-eye-low.jpg`,
 `town/key-map.jpg` beside `town/before/key-map.jpg`, and `alive/eye-from-a-boat.gif`.
 
 - **Code** (all in `unity/Assets/Boat/Scripts/`): the plan `IslandMaker/City/Villages/GiantLanding.cs`, the ground
