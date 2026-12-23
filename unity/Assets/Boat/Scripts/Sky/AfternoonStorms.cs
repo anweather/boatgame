@@ -85,7 +85,7 @@ public static class AfternoonStorms
         float over = (StormTo - StormFrom) / 24f * (float)pace.DaySeconds, u = (hour - StormFrom) / 24f * (float)pace.DaySeconds;
         if (into != null) GustFront.Lay(into, isle.at + new Vector2((float)((i - c) * Storms.Spacing), 0f), Vector2.zero, size, S(StormTo + Ramp, StormTo, hour), u + GustFront.RunsOutBefore(size, pace[GustFront.Lead], Ramp / 24f * (float)pace.DaySeconds));
         var at = isle.at + new Vector2((float)((i - c) * Storms.Spacing), 0f);
-        var disc = new Storms.Disc { at = at, from = at, to = at, size = size, storm = storm, towers = towers };
+        var disc = new Storms.Disc { at = at, from = at, to = at, size = size, storm = storm, towers = towers, flash = Storms.Flash(size, storm * Storms.Heart(u, over), towers), key = Storms.KeyOf(seed, c, j, DayKey + day) };
         float rank = disc.Rank;
         if (rank <= site.other.Rank) return;
         if (rank <= site.Own.Rank)
@@ -95,9 +95,7 @@ public static class AfternoonStorms
         }
         site.other = site.Own;
         site.Own = disc;
-        site.key = Storms.KeyOf(seed, c, j, DayKey + day);
         site.overheadAt = clock - u;
-        site.flash = Storms.Flash(size, storm * Storms.Heart(u, over), towers);
     }
 
     static float S(float a, float b, float x)

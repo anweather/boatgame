@@ -49,8 +49,8 @@ test('a hands run too short for the joiner to let go of its last hold fails at o
   }
 });
 
-for (const [mode, seconds, needs] of [['linelate', '80', 90], ['citylate', '220', 260]]) {
-  test(`a ${mode} run too short for its late joiner to join and report fails at once and starts no game (#1423)`, () => {
+for (const [mode, seconds, needs] of [['cityawaylate', '60', 150], ['citylate', '220', 260]]) {
+  test(`a ${mode} run too short for its late joiner to lay the city and report fails at once and starts no game (#1423)`, () => {
     const scratch = mkdtempSync(path.join(tmpdir(), 'net-late-'));
     const out = path.join(scratch, 'out');
     try {
