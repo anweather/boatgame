@@ -5,9 +5,20 @@ using UnityEngine;
 public static class RaftMadeShown
 {
     const float DaysShown = 14f;
+    const int SunOverAWave = 1;
     const string Name = "Raft made";
 
     static int stepsShown = RaftSteps.All.Length;
+
+    static RaftDressed Dressed
+    {
+        get
+        {
+            var d = RaftDressed.After(stepsShown, DaysShown);
+            d.mark = SunOverAWave;
+            return d;
+        }
+    }
 
     static readonly int CullId = Shader.PropertyToID("_Cull");
     static readonly Dictionary<string, Material> thin = new();
@@ -18,7 +29,7 @@ public static class RaftMadeShown
     {
         if (!Dresses(boat.design)) return;
         var root = KitDrawn.Root(look, Name);
-        var dressed = RaftDressed.After(stepsShown, DaysShown);
+        var dressed = Dressed;
         var anchorsPost = look.Find("Anchor/Post");
         if (anchorsPost != null) anchorsPost.gameObject.SetActive(!dressed.Has(RaftStep.CarvedPost));
         if (dressed.Has(RaftStep.Lamp)) RaftLamp.Hang(root, boat);
@@ -59,7 +70,7 @@ public static class RaftMadeShown
     {
         if (!Dresses(boat.design)) return;
         var sail = look.Find("Rig/Boom/Sail");
-        var dressed = RaftDressed.After(stepsShown, DaysShown);
+        var dressed = Dressed;
         if (sail != null) RaftMark.Show(sail.GetComponent<Renderer>(), dressed.mark, dressed.Has(RaftStep.PaintedSail));
     }
 

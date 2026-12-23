@@ -33,7 +33,7 @@ UnityEditor.EditorApplication.update += f; return 1;`);
 
 async function waveOver() {
   let most = -9;
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 200; i++) {
     const over = Number(await ev('var r = Raft(); float most = -9f; foreach (float z in new[] { -1f, 0f, 1f }) { var p = r.transform.TransformPoint(new UnityEngine.Vector3(0f, 0f, z)); most = UnityEngine.Mathf.Max(most, r.theSea.HeightAt(p) - p.y); } return most.ToString("0.000", inv);'));
     if (!(over > -9)) return 'not told';
     most = Math.max(most, over);
@@ -62,7 +62,7 @@ const scenes = [
   { name: 'night-bow-aft', hour: 22, at: [0.42, 1.0, 1.35], to: [0, 0.72, -1.6], fov: 72, does: steers },
   { name: 'night-60m', hour: 22, at: [52, 3.0, 30], to: [0, 1.5, 0], fov: 14, does: steers },
   { name: 'night-helm', own: true, hour: 22, does: steers, look: 's.TestLook(() => Raft().transform.position + Raft().transform.forward * 30f + up * 0.6f); s.TestHands(true, false);' },
-  ...[0, 1, 2, 3, 4, 5].map((n) => ({ name: `wave-${n}`, sea: 17, hour: 14, at: [4.4, 1.9, 1.4], to: [0, 0.45, -0.2], fov: 52, does: steers })),
+  ...[0, 1, 2, 3, 4, 5].map((n) => ({ name: `wave-${n}`, sea: 26, hour: 14, at: [4.4, 1.9, 1.4], to: [0, 0.45, -0.2], fov: 52, does: steers })),
 ];
 
 try {
@@ -82,7 +82,7 @@ try {
     if (n !== shown) { await ev(`RaftMadeShown.Redraw(Raft(), ${n}); return 1;`); shown = n; await wait(600); }
     if (v.sea && !rough) {
       rough = true;
-      await ev(`var sky = SkyInScene.Handed.InScene; var sea = SeaInScene.Handed.InScene; sky.driveSea = false; var r = Raft(); r.Afloat.MakeFast(null, 0f); r.Anchor.Stow(); var open = Castaway.StormAt; var by = open - r.Body.position; r.Body.position = open; r.transform.position = open; r.Body.linearVelocity = r.Body.angularVelocity = UnityEngine.Vector3.zero; r.Afloat.Jumped(); s.transform.position += by; UnityEngine.Physics.SyncTransforms(); sea.weather = SeaWeather.OfWind(${v.sea}f); return 1;`);
+      await ev(`var sky = SkyInScene.Handed.InScene; var sea = SeaInScene.Handed.InScene; sky.driveSea = false; var r = Raft(); r.Afloat.MakeFast(null, 0f); r.Anchor.Stow(); r.SetSails(0f); var open = Castaway.StormAt; var by = open - r.Body.position; r.Body.position = open; r.transform.position = open; r.Body.linearVelocity = r.Body.angularVelocity = UnityEngine.Vector3.zero; r.Afloat.Jumped(); s.transform.position += by; UnityEngine.Physics.SyncTransforms(); sea.weather = SeaWeather.OfWind(${v.sea}f); return 1;`);
       await wait(12000);
     }
     await ev(`Settings.ThirdPerson = ${v.own ? 'false' : 'true'}; SkyInScene.Handed.InScene.SetHour(${v.hour}f); s.TestLetGo(); s.TestTake(null, UnityEngine.Vector2.zero); s.TestMove(UnityEngine.Vector2.zero); ${v.does ?? ''} return 1;`);

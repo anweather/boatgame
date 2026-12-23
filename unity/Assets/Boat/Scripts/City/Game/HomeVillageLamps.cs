@@ -52,6 +52,8 @@ public sealed class HomeVillageLamps : MonoBehaviour
         main.maxParticles = lamps.Count;
         var emission = all.emission;
         emission.enabled = false;
+        var shape = all.shape;
+        shape.enabled = false;
         foreach (var (at, wide) in lamps) all.Emit(new ParticleSystem.EmitParams { position = at, startSize = wide * GlowWide, startLifetime = float.PositiveInfinity, velocity = Vector3.zero }, 1);
         glow = go.GetComponent<ParticleSystemRenderer>();
         glow.renderMode = ParticleSystemRenderMode.Billboard;

@@ -56,6 +56,8 @@ public sealed class RaftLamp : MonoBehaviour
         main.maxParticles = 1;
         var emission = one.emission;
         emission.enabled = false;
+        var shape = one.shape;
+        shape.enabled = false;
         one.Emit(1);
         glow = go.GetComponent<ParticleSystemRenderer>();
         glow.renderMode = ParticleSystemRenderMode.Billboard;

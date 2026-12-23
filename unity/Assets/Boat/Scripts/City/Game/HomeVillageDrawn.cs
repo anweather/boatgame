@@ -38,6 +38,8 @@ public static class HomeVillageDrawn
 
     sealed class Homes : IVillageHomes
     {
+        public bool CoversTheLoom => HomeVillageMadeShown.On;
+
         public IReadOnlyList<HutPlan.Hut> Huts(int seed)
         {
             var island = IslandPlan.Home(seed);
@@ -104,7 +106,7 @@ public static class HomeVillageDrawn
             KitDrawn.Draw(homes, "Footings", solid, true);
             HomeVillageMadeShown.Bare(homes);
             KitDrawn.Draw(root, "Pads and their walls", pads, true);
-            HomeVillageMadeShown.Draw(village, root, plan);
+            HomeVillageMadeShown.Draw(village, root, plan, farther);
         }
         else
         {
@@ -118,7 +120,7 @@ public static class HomeVillageDrawn
         letGo.Keep(root);
         letGo.Keep(homes);
         foreach (var h in plan.huts)
-            if (!h.Round) Farther(farther, h);
+            if (!h.Round && !again) Farther(farther, h);
         return root;
     }
 
