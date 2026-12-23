@@ -62,6 +62,20 @@ public class DinosaurIslandTests
     }
 
     [Test]
+    public void TheJunglesOtherAnimalsLiveThereTooButNoJaguar()
+    {
+        for (int seed = 1; seed < 40; seed++)
+        {
+            var recipe = IslandRecipe.Of(Biomes.Find(DinosaurIsland.Jungle), seed * 31);
+            var names = DinosaurIsland.NatureOf(recipe).animals.Select(a => a.name).ToList();
+            CollectionAssert.Contains(names, Natures.LongNeck);
+            CollectionAssert.Contains(names, Natures.Raptors);
+            CollectionAssert.DoesNotContain(names, DinosaurIsland.Jaguar);
+            CollectionAssert.IsSubsetOf(IslandNature.For(recipe, SiteSize.Large).animals.Select(a => a.name).Where(n => n != DinosaurIsland.Jaguar), names);
+        }
+    }
+
+    [Test]
     public void EveryoneWhoLivesInASiteIsKnown()
     {
         foreach (var t in SiteTypes.All)
