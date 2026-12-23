@@ -93,6 +93,10 @@ public static class SettlementLooks
 
 public static class SettlementGrounds
 {
+    static readonly Lazy<ISettlementGround> cap = new(() => new TestSettlementGround(new CapLandingGround(), CapLandingGround.HeightAt, new SiteMarks().Point(CapLanding.KnollMark, CapLandingGround.Knoll).Point(CapLanding.PoolMark, CapLandingGround.Pool).Field(CapLanding.InlandMark, CapLandingGround.Inland)));
+
+    public static ISettlementGround Cap => cap.Value;
+
     static readonly Lazy<ISettlementGround> fjord = new(() => new TestSettlementGround(new FjordTestGround(), FjordGround.Height, new SiteMarks().Line(FjordTown.FanStream, FjordGround.FanStream)));
     static readonly Lazy<ISettlementGround> coastal = new(() => new TestSettlementGround(new CoastalTestGround(), CoastalGround.Height, new SiteMarks().Line("stream", CoastalGround.StreamLine), (x, z) => CoastalGround.At(x, z).water));
     static readonly Lazy<ISettlementGround> field = new(() =>
@@ -136,6 +140,11 @@ public static class TestGroundVillages
 
     public static FjordVillagePlan Fjord => fjord.Value;
     public static FjordTownPlan Town => town.Value;
+
+    static readonly Lazy<CapLandingPlan> cap = new(() => CapLanding.Make(SettlementGrounds.Cap));
+
+    public static CapLandingPlan Cap => cap.Value;
+
     public static CoastalVillagePlan Coastal => coastal.Value;
     public static FieldVillage.Plan Field => field.Value;
     public static System.Collections.Generic.IReadOnlyList<ForestVillage.Pad> ForestPads => forestPads.Value;
@@ -148,7 +157,7 @@ public static class TestGroundVillages
     {
         [FjordVillage.Key] = new(() => FjordVillage.Settlement(Fjord)),
         [FjordTown.Key] = new(() => FjordTown.Settlement(Town)),
-        [CapLanding.Key] = new(CapLanding.Settlement),
+        [CapLanding.Key] = new(() => CapLanding.Settlement(Cap)),
         [RookeryLanding.Key] = new(RookeryLanding.Settlement),
         [CoastalVillage.Key] = new(() => CoastalVillage.Settlement(Coastal)),
         [FieldVillage.Key] = new(() => FieldVillage.Settlement(Field)),

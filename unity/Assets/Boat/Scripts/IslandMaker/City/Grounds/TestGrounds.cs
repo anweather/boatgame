@@ -107,8 +107,8 @@ public static class TestGrounds
         [ForestVillage.Key] = VillageGround.Make(new ForestGround(), () => TestGroundVillages.Plan(ForestVillage.Key), ForestVillage.Key),
         [TundraVillage.Key] = VillageGround.Make(new TundraTestGround(), () => TestGroundVillages.Plan(TundraVillage.Key), TundraVillage.Key),
         [FjordTown.Key] = VillageGround.Make(new ClearedGround(new FjordTestGround(), FjordTown.GroundSize, () => TestGroundVillages.Plan(FjordTown.Key)), () => TestGroundVillages.Plan(FjordTown.Key), FjordTown.Key),
-        [CapLanding.Key] = CapLanding.Drawn(),
-        [RookeryLanding.Key] = RookeryLanding.Drawn(),
+        [CapLanding.Key] = CapLandingDrawn.Drawn(),
+        [RookeryLanding.Key] = RookeryLandingDrawn.Drawn(),
     };
 
     public static ITestGround Current { get; private set; } = all[Valley];

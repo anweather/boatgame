@@ -201,7 +201,7 @@ public static class RookeryFace
             Perched(new Grown(r) { at = -foot }, s0, s1, near, peopled, lived ? 1f : 0.45f);
             yield return (r, foot);
         }
-        foreach (var stack in RookeryLandingGround.Stacks) yield return (Stack(stack), new Vector3(stack.at.x, 0f, stack.at.y));
+        foreach (var stack in RookeryShelf.Stacks) yield return (Stack(stack), new Vector3(stack.at.x, 0f, stack.at.y));
     }
 
     static void Sheet(Grown g, float s0, float s1, float step, bool fine, List<Room> rooms)
@@ -271,7 +271,7 @@ public static class RookeryFace
         }
     }
 
-    static KitRecipe Stack(RookeryLandingGround.Stack t)
+    static KitRecipe Stack(RookeryShelf.Stack t)
     {
         var r = new KitRecipe(RookeryLandingKit.Id, "a stack", BuildingRole.Street, true, 1f, 1f, t.number);
         var g = new Grown(r) { at = new Vector3(-t.at.x, 0f, -t.at.y) };
@@ -317,9 +317,9 @@ public static class RookeryFace
         return r;
     }
 
-    static float StackLedge(RookeryLandingGround.Stack t, float a, int bed) => U(Mathf.FloorToInt(a * t.round / 4.4f + 2f * U(bed, 2, 8801)), bed + 60 * t.number, 8802) < 0.7f ? 0.75f : 0.15f;
+    static float StackLedge(RookeryShelf.Stack t, float a, int bed) => U(Mathf.FloorToInt(a * t.round / 4.4f + 2f * U(bed, 2, 8801)), bed + 60 * t.number, 8802) < 0.7f ? 0.75f : 0.15f;
 
-    static Vector3 OnStack(RookeryLandingGround.Stack t, float y, float a, int bed, float out_)
+    static Vector3 OnStack(RookeryShelf.Stack t, float y, float a, int bed, float out_)
     {
         float s = a * t.round, less = Mathf.Clamp01(t.round / 9f);
         return t.On(y, a, less * (1.5f * (U(Mathf.FloorToInt(s / 3.2f + 0.1f * y), bed / 2, 8803) - 0.5f) + 1.6f * (U(Mathf.FloorToInt(s / 9f), bed / 7, 8804) - 0.5f)) + out_ * less * StackLedge(t, a, bed));

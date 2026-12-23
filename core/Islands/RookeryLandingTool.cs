@@ -82,7 +82,7 @@ public static class RookeryLandingTool
             ("beach", Ground(216f, 306f, eyes), Ground(222f, 350f, 9f), 72f),
         };
         all = all.Concat(new[] { ("the grandmother's house", 0.72f, false), ("the grandmother's house", 0f, true), ("the seven sisters' house", 0f, true), ("the net mender's house", 0.72f, false), ("the quilter's house", 0.72f, false), ("the egg counter's house", 0.72f, false), ("the inn", 0.72f, false), ("the feather seller", 0.72f, false), ("the climber's house", 0.1f, false) }.Select(Within)).ToArray();
-        static string Up(Vector3 q) => $"{q.x:0.00},{q.y - (q.x < 0f || q.z < 0f || q.x > RookeryLandingGround.Span || q.z > RookeryLandingGround.Span ? 0f : Mathf.Max(0f, TestGrounds.Use(RookeryLanding.Key).Height(q.x, q.z))):0.00},{q.z:0.00}";
+        static string Up(Vector3 q) => $"{q.x:0.00},{q.y - (q.x < 0f || q.z < 0f || q.x > RookeryShelf.Span || q.z > RookeryShelf.Span ? 0f : Mathf.Max(0f, TestGrounds.Use(RookeryLanding.Key).Height(q.x, q.z))):0.00},{q.z:0.00}";
         Console.WriteLine("{\n" + string.Join(",\n", all.Select(v => $"\"{v.name}\": \"--eye {Up(v.eye)} --at {Up(v.at)} --fov {v.fov}\"")) + "\n}");
         return 0;
     }
@@ -98,7 +98,7 @@ public static class RookeryLandingTool
         for (float t = 0.02f; t < 0.985f; t += 1.2f / (at - eye).magnitude)
         {
             var q = Vector3.Lerp(eye, at, t);
-            if (RookeryLandingGround.HeightAt(q.x, q.z) > q.y) return false;
+            if (RookeryShelf.HeightAt(q.x, q.z) > q.y) return false;
         }
         return true;
     }
@@ -115,7 +115,7 @@ public static class RookeryLandingTool
         var settlement = TestGroundVillages.Plan(RookeryLanding.Key);
         var lamps = settlement.pieces.SelectMany(o => o.recipe.glows.Where(g => g.look == CityLooks.Flame).Select(g => o.corner + Quaternion.Euler(0f, o.turn, 0f) * g.at)).ToList();
         foreach (var b in p.buildings) foreach (var g in RookeryLandingKit.Make(b).glows.Where(g => g.at.z < RookeryParts.Rock)) lamps.Add(CottageDress.World(b, g.at));
-        Vector3 hall = RookeryCliff.On(CliffLedge.HallLedge, RookeryCliff.AlongAt(394f), 3f) + Vector3.up * 9f, stair = RookeryCliff.On(CliffLedge.FourthFlight, RookeryCliff.FlightFrom + 8f, 3f) + Vector3.up * 2f, stack = new(RookeryLandingGround.Stacks[0].at.x, 60f, RookeryLandingGround.Stacks[0].at.y);
+        Vector3 hall = RookeryCliff.On(CliffLedge.HallLedge, RookeryCliff.AlongAt(394f), 3f) + Vector3.up * 9f, stair = RookeryCliff.On(CliffLedge.FourthFlight, RookeryCliff.FlightFrom + 8f, 3f) + Vector3.up * 2f, stack = new(RookeryShelf.Stacks[0].at.x, 60f, RookeryShelf.Stacks[0].at.y);
         foreach (var kind in new[] { RookWay.Street, RookWay.Deck, RookWay.Stair, RookWay.Gallery, RookWay.Lane, RookWay.Path })
         {
             var at = p.ways.Where(w => w.kind == kind).SelectMany(w => w.line).ToList();
@@ -142,7 +142,7 @@ public static class RookeryLandingTool
         for (int j = 0; j < h; j++)
             for (int i = 0; i < w; i++)
             {
-                float x = FromX + i * step, z = FromZ + j * step, y = RookeryLandingGround.HeightAt(x, z), s = RookeryCliff.AlongAt(x);
+                float x = FromX + i * step, z = FromZ + j * step, y = RookeryShelf.HeightAt(x, z), s = RookeryCliff.AlongAt(x);
                 bool shelf = y > 0f && y < 5.5f && z < RookeryCliff.Foot(s).y + 3f;
                 c[j * w + i] = y <= 0f && z < 345f ? new Color(0.55f, 0.7f, 0.78f) : shelf ? x < 252f ? new Color(0.93f, 0.87f, 0.7f) : new Color(0.8f, 0.8f, 0.8f) : new Color(0.97f, 0.96f, 0.93f);
             }
@@ -219,8 +219,8 @@ public static class RookeryLandingTool
         for (int j = 0; j < h; j++)
             for (int i = 0; i < w; i++)
             {
-                float x = FromX + i * Step, z = FromZ + j * Step, y = RookeryLandingGround.HeightAt(x, z);
-                float dx = RookeryLandingGround.HeightAt(x + 0.5f, z) - RookeryLandingGround.HeightAt(x - 0.5f, z), dz = RookeryLandingGround.HeightAt(x, z + 0.5f) - RookeryLandingGround.HeightAt(x, z - 0.5f);
+                float x = FromX + i * Step, z = FromZ + j * Step, y = RookeryShelf.HeightAt(x, z);
+                float dx = RookeryShelf.HeightAt(x + 0.5f, z) - RookeryShelf.HeightAt(x - 0.5f, z), dz = RookeryShelf.HeightAt(x, z + 0.5f) - RookeryShelf.HeightAt(x, z - 0.5f);
                 float light = Mathf.Clamp(1f - 0.1f * dz - 0.12f * dx, 0.35f, 1.25f);
                 var col = y < 0f ? new Color(0.25f, 0.42f, 0.5f) : y < 5f ? bare.Palette.Of(TestGrounds.LookAt(bare, x, z)) : Color.Lerp(new Color(0.55f, 0.53f, 0.48f), new Color(0.95f, 0.93f, 0.86f), y / 70f);
                 col = new Color(col.r * light, col.g * light, col.b * light);

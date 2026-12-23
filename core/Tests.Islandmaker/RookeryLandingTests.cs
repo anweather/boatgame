@@ -90,7 +90,7 @@ public class RookeryLandingTests
     [Test]
     public void NeitherTheCliffNorTheGroundStandsInARoom()
     {
-        var ground = TestGrounds.Use(RookeryLanding.Key);
+        var ground = RookeryLandingDrawn.Drawn();
         var faces = settlement.pieces.Where(p => p.recipe.type == "the cliff").ToList();
         var said = new List<string>();
         foreach (var b in plan.buildings.Where(b => b.kit != RookeryLandingKit.NestHut))

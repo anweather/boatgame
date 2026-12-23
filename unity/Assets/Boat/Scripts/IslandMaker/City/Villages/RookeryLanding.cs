@@ -94,7 +94,7 @@ public static class RookeryLanding
 
     public static RookPlan Plan => plan.Value;
 
-    public static float Height(float x, float z) => RookeryLandingGround.HeightAt(x, z);
+    public static float Height(float x, float z) => RookeryShelf.HeightAt(x, z);
 
     static Vector3 G(float x, float z) => new(x, Height(x, z), z);
 
@@ -166,7 +166,7 @@ public static class RookeryLanding
         return new Vector3(p.x, b.floor, p.y);
     }
 
-    static Vector2 Flat(Vector3 p) => new(p.x, p.z);
+    public static Vector2 Flat(Vector3 p) => new(p.x, p.z);
 
     public static Vector3 Rock(CliffLedge? ledge, float s, float y, float out_ = 0f) => ledge is { } k ? RookeryCliff.On(k, s, out_) : RookeryCliff.At(s, RookeryCliff.Back(s, y, 0) - out_, y);
 
@@ -396,22 +396,5 @@ public static class RookeryLanding
         foreach (var (at, heading, over) in p.boats) v.boats.Add((at, heading, over));
         v.pieces.AddRange(RookeryLandingWorks.Pieces(p));
         return v;
-    }
-
-    public static ITestGround Drawn() => new WorkedGround(Key, new RookeryLandingGround(Trodden), _ => Array.Empty<EarthPad>(), null, (_, h) => QuarterPieces.Village(TestGroundVillages.Plan(Key), h, Key), null, null, null, _ => Floors(), null, null);
-
-    static readonly Lazy<WornLines> trod = new(() => new WornLines(Plan.ways.Where(w => w.kind is RookWay.Street or RookWay.Path or RookWay.Lane or RookWay.Door && w.line[0].y < 5f).Select(w => (w.line.Select(Flat).ToArray(), w.Widest * 0.9f))));
-
-    static float Trodden(float x, float z) => trod.Value.Worn(x, z);
-
-    static IEnumerable<(Vector2[] line, float floor)> Floors()
-    {
-        foreach (var b in Plan.buildings)
-        {
-            bool hut = b.kit == RookeryLandingKit.NestHut;
-            float x = b.wide * 0.5f - (hut ? 0.4f : 0.05f), z0 = hut ? 0.75f : 0.65f, z1 = b.deep + (hut ? -0.75f : 0.6f);
-            Vector2 P(float a, float z) => b.at + b.Across * a + b.front * (b.deep * 0.5f - z);
-            yield return (new[] { P(-x, z0), P(x, z0), P(x, z1), P(-x, z1) }, b.floor);
-        }
     }
 }

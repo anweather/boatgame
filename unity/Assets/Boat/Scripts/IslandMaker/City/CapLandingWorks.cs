@@ -33,7 +33,7 @@ public static class CapLandingWorks
         foreach (var (at, turn) in p.stalls) Put(Stall(n++), at, 90f - turn);
         MarketTrees(p, Put, Clear);
         Lamps(p, Put, Clear);
-        Water(all, height);
+        Water(p, all, height);
         Steps(p, all, height);
         Kerb(p, Put, Clear);
         Overhead(p, all, height);
@@ -434,7 +434,7 @@ public static class CapLandingWorks
         }
     }
 
-    static void Water(List<(KitRecipe, Vector3, float)> all, Func<Vector2, float> height)
+    static void Water(CapLandingPlan p, List<(KitRecipe, Vector3, float)> all, Func<Vector2, float> height)
     {
         var pool = Recipe("the milky pool", 5);
         new Grown(pool).Sheet(48, 4, (i, j) => new Vector3(Mathf.Cos(Round * i / 48f), 0f, Mathf.Sin(Round * i / 48f)) * (PoolReach * 1.7f * (1f - j / 4f)), (_, _) => CityLooks.MilkPool, true);
@@ -456,8 +456,7 @@ public static class CapLandingWorks
             return new Vector3(q.x, up[i] - up[0], q.y);
         }, (_, _) => CityLooks.MilkPool, false, true);
         all.Add((brook, new Vector3(from.x, up[0], from.y), 0f));
-        var shore = CapLanding.Plan;
-        foreach (var w in shore.ways.Where(w => w.kind is CapWay.Lane or CapWay.Crawl))
+        foreach (var w in p.ways.Where(w => w.kind is CapWay.Lane or CapWay.Crawl))
             for (int i = 1; i < w.line.Length; i++)
                 for (int k = 1; k < line.Length; k++)
                 {
@@ -510,7 +509,7 @@ public static class CapLandingWorks
 
     static void Kerb(CapLandingPlan p, Action<KitRecipe, Vector2, float> put, Func<Vector2, float, bool> clear)
     {
-        var ring = CapLanding.QueenAt;
+        var ring = p.QueenAt;
         foreach (var w in p.ways.Where(w => w.kind == CapWay.Street))
             for (float s = 4f; s < CapLanding.LengthOf(w.line) - 1f; s += 2.1f)
                 foreach (float side in new[] { -1f, 1f })

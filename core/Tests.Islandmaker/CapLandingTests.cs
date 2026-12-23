@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class CapLandingTests
 {
-    static readonly CapLandingPlan plan = CapLanding.Plan;
+    static readonly CapLandingPlan plan = TestGroundVillages.Cap;
     static readonly SettlementPlan settlement = TestGroundVillages.Plan(CapLanding.Key);
 
     static float Ground(float x, float z) => CapLandingGround.HeightAt(x, z);
@@ -78,7 +78,7 @@ public class CapLandingTests
         {
             for (float s = 0f; s <= CapLanding.LengthOf(w.line); s += 0.5f) Assert.Greater(Ground(CapLanding.At(w.line, s, out _)), 0.15f, $"{w.name} at {s:0} m");
             if (w.kind == CapWay.Door) continue;
-            float worst = CapLanding.Steepest(w.line, out var where);
+            float worst = CapLanding.Steepest(plan, w.line, out var where);
             Assert.Less(worst, w.kind == CapWay.Street ? 0.22f : 0.5f, $"{w.name} climbs 1 in {1f / worst:0.0} at {where}, steps or no");
         }
         Assert.Greater(plan.ways.Where(w => w.kind != CapWay.Door).Select(w => w.half).Distinct().Count(), 5, "ways of many widths");
@@ -206,7 +206,7 @@ public class CapLandingTests
     [Test]
     public void TheSameQuarterIsMadeTwice()
     {
-        var again = CapLanding.Settlement();
+        var again = CapLanding.Settlement(CapLanding.Make(SettlementGrounds.Cap));
         Assert.AreEqual(settlement.pieces.Count, again.pieces.Count);
         for (int k = 0; k < again.pieces.Count; k += 37)
         {
