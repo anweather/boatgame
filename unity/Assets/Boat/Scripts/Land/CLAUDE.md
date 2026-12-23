@@ -845,6 +845,9 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   (`facing`), sitting or lying (`pose`), on an edge (`Edge`, the legs over it), how many it takes (`takes`).
   `Village` lays the logs, the bench, the mats and the bell by `VillageLayout`'s numbers (land), and `RestingPlaces`
   (player: it knows the rest poses and the boats) reads its places from the same, so the two never part.
+- **How far the village's fire lights** is its homes' to say (`IVillageHomes.Bonfire`): `BonfireLight.TightPool`, 8 m, as it was; `WholeGathering`, 18 m
+  and five times as bright, where the made village stands (`-home-village-made`), whose sail house also stands over the loom in place of the old
+  shelter (`CoversTheLoom`).
 - **The long houses' beds (C149):** where the starting village's homes are laid (`VillageHomes.Laid`, filled by the
   city's `HomeVillageDrawn`), each long house is a `VillageRoom` (`IVillageHomes.Rooms`: its floor, turn, walls' half
   sizes, its hearth or lamp corner and its beds); a bed is a sleeping mat its household sleeps on (`HomeVillagePlan.Beds`:

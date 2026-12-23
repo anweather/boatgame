@@ -246,6 +246,8 @@ public static class TimberParts
         return r;
     }
 
+    public static int FirstHinge(int seed) => U(seed, 1, 3111) < 0.5f ? 1 : -1;
+
     public static void Hang(KitRecipe r, string look, float middle, float plane, float wide, float high, float foot, float face, int swing, bool pair)
     {
         float half = wide * 0.5f;
@@ -262,7 +264,7 @@ public static class TimberParts
         if (pair) choice.ways.Add(new[] { Make(1, -half, 0f, true), Make(-1, 0f, half, false) });
         else
         {
-            int first = U(r.seed, 1, 3111) < 0.5f ? 1 : -1;
+            int first = FirstHinge(r.seed);
             choice.ways.Add(new[] { Make(first, -half, half, true) });
             choice.ways.Add(new[] { Make(-first, -half, half, true) });
         }

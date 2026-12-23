@@ -350,15 +350,24 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   each upper arm in the player's own colour, `RobotBody.Dye`, and a straw hat on the others; the cloth wrap round
   the legs is gone). One's own body is made before the game knows who you are (dye 0); `NetSailor` dyes it to the
   client id's colour when you join, the one the others see you in.
-- **The people in the robot's place (#149, `-people`, off by default):** a player is one of the two sailors, the man for an
-  even player and the woman for an odd (`PlayerFigures`), on the same Humanoid bones and motions. `RobotKit.man` and `woman`
-  are `Assets/Boat/People/*.fbx` with a 32 by 32 picture each: every face is one flat colour, so its UVs point at a texel
-  and URP's own lit shader draws it in the game's light. Their making is in
-  `docs/design/studies/149-figures/people/making/` (`models.py`, then `unity.py <folder> man woman`); the import's settings are
+- **The people in the robot's place (#149, `-people`, off by default):** a player is one of the grown people of
+  `Assets/Boat/People/people.txt`, picked by the world's seed and the player's number (`PlayerFigures`, `PeoplePicked`;
+  `-people Ice-cutter` makes the first player that one), on the same Humanoid bones and motions. `RobotKit.people` are the sixteen
+  models; a person is the nearest model with its face moved and its 32 by 32 picture painted in their own colours (`RobotKit.ColoursOf`;
+  every face is one flat colour, so its UVs point at a texel and URP's own lit shader draws it in the game's light). Their making is in
+  `docs/design/studies/149-figures/people/making/` (`unity.py <folder> [names]`, then `unity_check.py`); the import's settings are
   in their `.meta` (Humanoid, its own normals, no tangents). `RobotBodyPerson.cs` is what is theirs: the pieces' materials
   (`PersonPart`, `PeopleLooks` in the material library: the player's dye on what is named Dye), the hat off, the eyes shut
   lying down, the shorts laid on a raised thigh (the shape `Seated`), the far shape from 35 m (`PlayerFigures.NearTo`).
   One's own head, hair and neck are not drawn; `Shade` casts their shadow.
+- **Their life (`RobotBodyLife.cs`, over `../People/`; written with no Unity, never run in it):** last of all in `LateUpdate`, once the hands
+  are closed, it tells `PersonLaying` what the game knows (`Know`) and puts every bone and the face's shapes back on the model. What it can see
+  for itself: a great wave, the deck's tilt, a pull on a rope or an oar, cold and wet, out of breath, a mate in the water, who speaks, who
+  points, low sun, both arms up, asleep. Land in sight, a fish on, a close scrape, a thing given, pride, a fire and a late hour wait for a call
+  to `RobotBody.Tell`. A friend's mouth is `VoiceMeter.Quick`, measured each block of sound (`Level` is once a second, too slow for a mouth).
+- **Down to a low grip (`LowGrip`, plain, `LowGripTests`; `RobotBodyLife.GetDown`):** a person at a grip under 0.55 m over the deck kneels on
+  one knee, the hips on the heel, the back nearly straight; a rower on a raft sits on both heels. The eyes come down only as far as the arm
+  needs (`LowGrip.Lower`, at most 0.2 m, where the robot's `Grips.Lean` takes 0.45).
 - **Their hands close on what they hold:** whoever poses the body says what each hand has first (`RobotBody.GraspsHandle`,
   `GraspsLoose`, `GraspsRung`: a `Grasp`, the way the bar lies and how thick it is). `FingerSums` (core, `FingerSumsTests`,
   the two sailors' own hands) turns the hand so its knuckles lie along the bar and closes each joint until it touches;

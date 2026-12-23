@@ -1,0 +1,62 @@
+{
+ "walks": [
+  {
+   "walk": "Water",
+   "median": 207.16566,
+   "worst": 303.20932,
+   "whose": "the harbour master's house",
+   "over": 31,
+   "count": 41
+  },
+  {
+   "walk": "Green",
+   "median": -1,
+   "worst": -1,
+   "whose": "",
+   "over": 0,
+   "count": 0
+  },
+  {
+   "walk": "Market",
+   "median": 74.11607,
+   "worst": 161.30304,
+   "whose": "the harbour master's house",
+   "over": 8,
+   "count": 41
+  },
+  {
+   "walk": "Work",
+   "median": 89.736465,
+   "worst": 322.80963,
+   "whose": "the puffball picker's hut",
+   "over": 16,
+   "count": 34
+  },
+  {
+   "walk": "Landing",
+   "median": 118.18118,
+   "worst": 218.12425,
+   "whose": "the harbour master's house",
+   "over": 26,
+   "count": 41
+  }
+ ],
+ "loops": 0.36463675,
+ "queenSeen": 0.83475786,
+ "gap": 11,
+ "lit": 0.9707602,
+ "lanesLit": 0.93942016,
+ "atHome": 17,
+ "grown": 68,
+ "children": 46,
+ "homes": 41,
+ "work": {
+  "the quay": 12,
+  "home": 17,
+  "the market": 21,
+  "the hills": 9,
+  "the queen cap hall": 5,
+  "the lantern works": 2,
+  "the inn": 2
+ }
+}
