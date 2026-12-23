@@ -11,6 +11,15 @@ public static class Program
 {
     static readonly JsonSerializerOptions Written = new() { IncludeFields = true, IgnoreReadOnlyProperties = true, NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals, PreferredObjectCreationHandling = JsonObjectCreationHandling.Populate };
 
+    static readonly PaceSettings Weather = FogLeftOut();
+
+    static PaceSettings FogLeftOut()
+    {
+        var pace = PaceSettings.Default;
+        pace[Fog.FogDays] = 0f;
+        return pace;
+    }
+
     public static int Main(string[] args)
     {
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -30,7 +39,7 @@ public static class Program
                 break;
             case "way":
                 var rule = RulesFrom(4)[0];
-                var crew = Crew(Arg(1, 1), new EveningWeather(Arg(1, 1), PaceSettings.Default), Temper.Named(args[2]), Arg(3, 2), rule);
+                var crew = Crew(Arg(1, 1), new EveningWeather(Arg(1, 1), Weather), Temper.Named(args[2]), Arg(3, 2), rule);
                 var told = crew.PlayToTheShip(rule);
                 Console.WriteLine(EveningLog.Of(crew.e));
                 Console.WriteLine(WayCounts.OfOne(told));
@@ -60,7 +69,7 @@ public static class Program
         Directory.CreateDirectory(folder);
         for (int seed = from; seed <= to; seed += every)
         {
-            var weather = new EveningWeather(seed, PaceSettings.Default);
+            var weather = new EveningWeather(seed, Weather);
             foreach (var rule in rules)
             {
                 var file = FileOf(folder, seed, rule);

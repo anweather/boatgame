@@ -85,9 +85,9 @@ public sealed partial class EveningCrew
 
     partial void Rigged(ref float v, SeaNow s, Vector2 heading)
     {
-        if (way == null || way.things.Length == 0 || boat != AskBoat.Raft || v <= 0f) return;
+        if (way == null || way.slowRaft || boat != AskBoat.Raft || v <= 0f) return;
         bool Owns(Func<RaftThing, bool> of) => way.things.Any(t => of(t) && owned.Contains(t.name));
-        v = Mathf.Max(BoatWay.Rowed(boat, s), BoatWay.Sailed(boat, s, heading) * RaftSpeeds.Times(Owns(t => t.sail), Owns(t => t.board), Owns(t => t.oar), Carried > RaftSpeeds.LadenFromKg, s.level, Vector2.Angle(heading, -s.toward)));
+        v = Mathf.Max(RaftSpeeds.Rowed(s.level), RaftSpeeds.MetresASecond(Owns(t => t.sail), Owns(t => t.board), Owns(t => t.oar), Carried > RaftSpeeds.LadenFromKg, s.level, Vector2.Angle(heading, -s.toward)));
     }
 
     partial void Ticked(double worldStep, double real, string what)
@@ -136,7 +136,7 @@ public sealed partial class EveningCrew
     partial void TakesNone(ref bool none)
     {
         if (way == null) return;
-        none = CoinsReady && StandingReady || at != City && kit.Has(ShipPrice.Timber) > 0;
+        none = CoinsReady && StandingReady || setOut && !CityKnown || at != City && kit.Has(ShipPrice.Timber) > 0;
     }
 
     partial void Began(int to)
@@ -221,7 +221,7 @@ public sealed partial class EveningCrew
     {
         foreach (var g in ShipGoods)
         {
-            int n = Math.Min(Lack(g), CitySells(g)), before = purse.coins;
+            int n = Math.Min(way.yardKeeps && way.pieces.Length > 1 ? Math.Max(0, Piece.Of(g) - Has(pile, g)) : Lack(g), CitySells(g)), before = purse.coins;
             for (; n > 0 && purse.coins - temper.floatCoins >= (way.yardKeeps ? Goods.Value(g) : Market.AsksFor(s, g)); n--)
             {
                 if (!way.yardKeeps)
@@ -286,6 +286,11 @@ public sealed partial class EveningCrew
     bool Further()
     {
         if (!provided && at != Home && WayMinutes(at, Home) < HomeFirstMinutes) return Set(Home);
+        if (at == Home)
+        {
+            chest.MoveCoins(purse, chest.coins);
+            TakeFromHome();
+        }
         if (!CityKnown) return ToTheCity();
         bool paid = CoinsReady && StandingReady;
         if (GatherForTheShip()) return true;
@@ -387,7 +392,6 @@ public sealed partial class EveningCrew
         if (at == Home)
         {
             chest.MoveCoins(purse, chest.coins);
-            TakeFromHome();
             LoadRun();
         }
         else if (CityKnown && StandingReady && GoodsReady && purse.coins < CoinsLeft && chest.coins > 0 && WayMinutes(at, Home) < FarChestMinutes) return Set(Home);
@@ -398,7 +402,7 @@ public sealed partial class EveningCrew
             if (float.IsInfinity(sea.WayKm(at, City, r))) continue;
             told_.dared = Math.Max(told_.dared, r);
             Say($"No island is left to try on the way to the city; {Crew.ToLowerInvariant()} stock the raft and dare {r:0} km of open water.");
-            New("sea", "the open crossing");
+            if (e.seen.TrueForAll(x => x.kind != "sea")) New("sea", "the open crossing");
             reachNow = r;
             mostPassage = DaredPassage;
             bool there = Go(City);

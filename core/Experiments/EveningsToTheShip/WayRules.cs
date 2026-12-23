@@ -42,7 +42,7 @@ public sealed class WayRules
     public EveningRules rules = Played;
     public RaftThing[] things = Array.Empty<RaftThing>();
     public ShipPiece[] pieces = ShipPiece.Whole(ShipPrice.Default);
-    public bool yardKeeps;
+    public bool yardKeeps, slowRaft;
     public int homeAsksAStanding, homeStandingMost = 4, runShareMilli;
 
     public int CoinsInAll => pieces.Sum(p => p.coins);
@@ -54,11 +54,14 @@ public sealed class WayRules
     static readonly EveningRules TradeShip = new() { shipOnly = true, homeLane = true };
     static readonly RaftThing[] AllThings = { RaftThing.WovenSail, RaftThing.Rack, RaftThing.Shelter, RaftThing.Leeboard };
 
+    static readonly RaftThing[] RackAndShelter = { RaftThing.Rack, RaftThing.Shelter };
+
     public static readonly WayRules AsBuilt = new() { name = "as built" };
 
     public static readonly WayRules[] Tried =
     {
         AsBuilt,
+        new() { name = "the raft as slow as the first study had her", slowRaft = true },
         new() { name = "the first study's mends (storms stop the hurry, no undoable asks)", rules = FirstMends },
         new() { name = "the loom's woven sail", things = new[] { RaftThing.WovenSail } },
         new() { name = "a steering oar", things = new[] { RaftThing.SteeringOar } },
@@ -71,5 +74,9 @@ public sealed class WayRules
         new() { name = "work at home counts at the city", homeAsksAStanding = 2 },
         new() { name = "a cargo run to the city, half the crew's", runShareMilli = 500 },
         new() { name = "a trade ship calls at the village", rules = TradeShip },
+        new() { name = "rack and shelter, and the ship in five pieces of the crew's own timber", things = RackAndShelter, pieces = ShipPiece.Five },
+        new() { name = "the yard sells her goods, and the ship in five pieces", yardKeeps = true, pieces = ShipPiece.Five },
+        new() { name = "that, with rack and shelter", yardKeeps = true, pieces = ShipPiece.Five, things = RackAndShelter },
+        new() { name = "that, with the first study's mends and the cargo run", yardKeeps = true, pieces = ShipPiece.Five, things = RackAndShelter, rules = FirstMends, runShareMilli = 500 },
     };
 }

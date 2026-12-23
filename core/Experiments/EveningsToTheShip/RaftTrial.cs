@@ -1,4 +1,4 @@
-// The raft with the things a village could sell her crew, sailed in the game's own water (CoreBoat, as QuickRun.SailsAt sails each boat, by the same steering and the same weather): her speed off the wind at three winds as she is, under the loom's woven sail, with a steering oar (twice her rudder), with a leeboard (a deeper strip of hull held against sliding), and laden, so a mend's gain is measured and not guessed.
+// The raft with the things a village could sell her crew, sailed in the game's own water (CoreBoat, as QuickRun.SailsAt sails each boat, by the same steering and the same weather): her speed off the wind at three winds as she is, under the loom's woven sail, with a steering oar (twice her rudder), with a leeboard (a deeper strip of hull held against sliding), and laden, under full sail or, where that turns her over, half or a quarter of it, so a mend's gain is measured and not guessed.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -20,9 +20,7 @@ public sealed class RaftRig
         new() { name = "steering oar", rudderTimes = 2f },
         new() { name = "leeboard", finTimes = 3f },
         new() { name = "woven sail and leeboard", cloth = SailCloth.Woven, finTimes = 3f },
-        new() { name = "150 kg aboard", cargoKg = 150f },
         new() { name = "420 kg aboard", cargoKg = 420f },
-        new() { name = "woven sail, leeboard, 420 kg aboard", cloth = SailCloth.Woven, finTimes = 3f, cargoKg = 420f },
     };
 
     public static int Named(string name) => Array.FindIndex(All, r => r.name == name);
@@ -31,7 +29,9 @@ public sealed class RaftRig
 public static class RaftTrial
 {
     public static readonly float[] Levels = { 1f, 2f, 3f };
-    const float Settle = 60f, Measured = 120f;
+    public const string Oars = "rowed straight into the wind";
+    static readonly float[] Sails = { 1f, 0.5f, 0.25f };
+    const float Settle = 40f, Measured = 60f;
 
     sealed class Tiller : ICrew
     {
@@ -58,6 +58,13 @@ public static class RaftTrial
 
     public static float Knots(RaftRig rig, float level, float off)
     {
+        foreach (float set in Sails)
+            if (Sailed(rig, level, off, set) is var knots && !float.IsNaN(knots)) return knots;
+        return 0f;
+    }
+
+    static float Sailed(RaftRig rig, float level, float off, float set)
+    {
         QuickRun.SwellSaid(out var w);
         w.windStrength = level;
         w.gusts = 0f;
@@ -73,21 +80,24 @@ public static class RaftTrial
         b.LayOnSea();
         b.time = QuickRun.TourClock;
         b.wind = w.Wind;
-        b.step.SetAll(1f);
+        b.step.SetAll(set);
         b.body.velocity = b.body.Forward;
+        bool over = false;
         void Run(float seconds)
         {
-            for (int k = 0; k < Mathf.RoundToInt(seconds / CoreBody.PhysicsStep); k++)
+            for (int k = 0; !over && k < Mathf.RoundToInt(seconds / CoreBody.PhysicsStep); k++)
             {
                 foreach (var sail in b.step.Sails) sail.sheet = Mathf.MoveTowards(sail.sheet, sail.BestSheet(), 40f * CoreBody.PhysicsStep);
                 var fwd = Vector3.ProjectOnPlane(b.body.Forward, Vector3.up).normalized;
                 b.steer = Mathf.Clamp(Vector3.SignedAngle(fwd, want, Vector3.up) / 25f - b.body.angularVelocity.y * Mathf.Rad2Deg / 40f, -1f, 1f);
                 b.Tick(CoreBody.PhysicsStep);
+                over = b.body.Up.y < 0.3f;
             }
         }
         Run(Settle);
         var from = b.body.position;
         Run(Measured);
+        if (over) return float.NaN;
         var moved = b.body.position - from;
         return Mathf.Max(0f, Vector3.Dot(new Vector3(moved.x, 0f, moved.z), want)) / Measured * 1.94384f;
     }
@@ -109,5 +119,10 @@ public static class RaftTrial
                 had.Add(start + string.Join(" ", knots.Select(k => k.ToString("0.00", CultureInfo.InvariantCulture))));
                 File.WriteAllLines(File_, had);
             }
+        if (had.Exists(l => l.StartsWith(Oars, StringComparison.Ordinal))) return;
+        var rowed = new float[5];
+        Parallel.For(0, rowed.Length, l => rowed[l] = Mathf.Max(0f, QuickRun.RowedStraightIntoTheWind(QuickRun.Oared.Raft, l).knots));
+        had.Add($"{Oars}|0 to 4|{string.Join(" ", rowed.Select(k => k.ToString("0.00", CultureInfo.InvariantCulture)))}");
+        File.WriteAllLines(File_, had);
     }
 }

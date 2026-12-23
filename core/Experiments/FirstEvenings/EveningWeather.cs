@@ -28,10 +28,9 @@ public readonly struct SeaNow
 
 public sealed class EveningWeather
 {
-    public const float WindCell = 1000f, TowerSeen = 12000f;
-    public const double WindEvery = 240.0;
-    public static float Cell = 500f;
-    public static double Every = 120.0;
+    public const float TowerSeen = 12000f;
+    public static float Cell = 500f, WindCell = 1000f;
+    public static double Every = 120.0, WindEvery = 240.0;
 
     public readonly int seed;
     readonly PaceSettings pace;

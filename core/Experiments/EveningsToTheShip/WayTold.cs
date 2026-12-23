@@ -67,6 +67,17 @@ public sealed class WayTold
         return Math.Max(most, Ends(evening) - last) / 60.0;
     }
 
+    public double LongestOnTheWay()
+    {
+        double last = 0.0, most = 0.0;
+        foreach (var s in seen.OrderBy(x => x.played))
+        {
+            most = Math.Max(most, s.played - last);
+            last = s.played;
+        }
+        return Math.Max(most, End - last) / 3600.0;
+    }
+
     public bool Whole(int evening) => Ends(evening) - Began(evening) >= Evening.Length - 1.0;
 
     public bool WorthPlaying(int evening) => NewIn(evening).Select(s => s.kind).Distinct().Count() >= 2 && LongestWithoutNew(evening) < 90.0;
