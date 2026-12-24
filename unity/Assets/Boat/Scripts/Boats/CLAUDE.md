@@ -170,7 +170,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   crosses its mast. Drawn only (no wall or floor). Views: `tools/views/near/c178-ship-views.txt`.
 - **The ship, round three (C178, the curator: "the hull's inside walls still read as red brick"):** inside her stern room,
   cabin and lower deck her planking is lined with a ceiling of oak boards (`Kind.Ceiling`, the kit's fresh plank,
-  `CeilingThick` inside each strake, wale and castle plank, clipped at the deck above: `ShipParts.Lined`, `LinedTo`), with
+  `CeilingThick` inside each strake, wale and castle plank, clipped at the deck above: `KitShipHull.Lined`, `LinedTo`), with
   dark frames standing on it (`Kind.Frame`, tarred, `RibWide` by `RibProud`, between the oar ports below and between the
   portholes above: `Ribs`, `InsideFace`). Her chests are three boards with iron straps over the lid, iron corners and
   hasps (`Kind.Strap`, the kit's dark), the lid weathered; her casks' hoops iron; her tables three worn boards on trestle
@@ -317,7 +317,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   weight is its stats' less one crew member. `CrewStub` is a test's crew
   member. Loose things aboard are weighed where they lie (`Boat.Cargo`,
   `../Land/CLAUDE.md`).
-- **The sail's cloth (`BoatRig.ShapeSail`), each frame:** it fills with the push
+- **The sail's cloth (`BoatSails.Shape`), each frame:** it fills with the push
   on it, hangs slack in a calm, shivers when it flaps (not pulling). A square sail hangs from
   a yard across the mast with no boom and a sheet (the rope that sets the
   sail's angle) at each lower corner, and the yard is hauled up and let down.
@@ -373,7 +373,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   wind is the one round the view, and a joiner 900 m off saw the host's
   pennant 105 degrees off.
   A boat resting on the host (`BoatAfloat.Settle`: alongside, tied up) turns her
-  pennant too (`BoatRig.ShowPennant`, and the ship's other masts', `FollowPennants`),
+  pennant too (`BoatPennant.Show`, and the ship's other masts', `FollowPennants`),
   where before it stood still on the host while every copy turned it: the
   ship alongside heeled read 90.7 degrees apart on the joiner, 9.5 after
   (`net.mjs ship`). The two-player check leaves stowed boats out (the NET report's
@@ -387,7 +387,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   square sail. Each mast has its own `Sail`, a third of the area at its own mast (`BoatStep.Sails`, `MastOffset`; `Sail`
   is the middle one's, `Boat.SailOf(m)`, `SetSails`), its own sheet and halyard (the handles' `side` is the mast: 0 the
   middle, 1 the fore, 2 the aft; the fore's sheet to starboard, the aft's to port, each 1.6 m aft of its mast) and its own
-  drawn cloth, yard and sheet line (`BoatRig.OtherRigs`, `FollowRigs`; only the pennant follows the middle one's). The mast's
+  drawn cloth, yard and sheet line (`BoatRig.BuildOthers`, `FollowRigs`; only the pennant follows the middle one's). The mast's
   strain is the most any one sail pushes. Shared per mast (`NetBoat.rig`, `rig2`, `rig3`; `TrimRpc` names the mast); the
   autopilot, the peg and the debug helm trim every sail. B256, `measure/boats/polar.mjs Ship --wind 2 --masts n` (fresh wind, knots
   from 40 to 180 degrees off it): one sail 2.8 to 5.7; two (the middle and the fore) 5.4 to 7.4, and it pulls off its
@@ -706,7 +706,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   as she sheers: on 50, 70, 90 and 120 m she lies 20, 31, 39 and 45 degrees off the sea on average in a great storm). **Its line (B314):** it pulls at her stem near the water (`SeaAnchor.stem`, `StemOf`: her waterline's fore end, `StemOver` 0.25 m over her half depth and never over her gunwale; the ship's 0.85 m over her waterline, where the post the hand works is 2.6), not at the post (`cleat`, where the hand works it and the line is drawn from); the cone pulls only once it is in the water (hanging off the stem in the air it pulls nothing, `Wet`); while the hand pays out the line runs and pulls nothing; and the line is nylon, stretching `Stretches` (5%) of its length at the cone's drag at 2 m/s, the stretch pulling the cone after her as fast as its drag matches. Before it the line pulled from the post 2.6 m over the sea, rigid, the cone 2 m under the sea with half a metre of line out: streamed while she lay beam-on in a great storm she went over in seconds (900 kN in the core, 150 to 225 kN in play). `QuickRun.StreamsByHand`; `SeaAnchorTests`. **In the hand (B309):** the hand on the anchor's line bends the cone on in the stone's place when it starts to pay
   out over water deeper than the line is long (`BoatStep.BendsOnTheCone`: a boat with a sea anchor, both lines in, the
   bed further under her bow than `Anchor.line`); over shallower water it lets the stone go as before. Drawn
-  (`BoatGear.ShowCone`): a cloth cone stowed by the anchor's post, and streamed at its place on its line, its mouth to the
+  (`BoatLines.ShowCone`): a cloth cone stowed by the anchor's post, and streamed at its place on its line, its mouth to the
   boat, the line drawn from the post down to her stem (`SeaAnchor.stem`, where it pulls, B314) and out from there to
   the cone, straight when taut (stretched) and sagging when slack; shared with the others (`NetBoat`'s `cone`).
   `sailing.mjs cone`
@@ -1106,7 +1106,7 @@ stairs are as they were. Her sailing is unchanged (the crew's weight is still ta
   square yard while it is down; her sails start with their yards square (`Sail.Show(maxBoom)`), not fore and aft through
   her masts and castles.
 - **Her sheets run from blocks on her rail:** each sheet is drawn from its sail's lower corner down to a block on her main
-  deck's rail on that side (`ShipPlan.SheetBlock`, `BoatRig.ShipSheets`), not across her deck from a cleat amidships, and not
+  deck's rail on that side (`ShipPlan.SheetBlock`, `BoatSheets.OverHerSide`), not across her deck from a cleat amidships, and not
   at all while the sail is furled.
 - **A jump on her deck is a jump:** a jump goes over only out past her side or her ends (`ShipWalk.OverHerSide`) where
   no deck is within a step; anywhere else aboard her it is a hop on the spot (`CrewSums.Hop`, 2.4 m/s up, `Sailor.Hops`).
@@ -1173,7 +1173,7 @@ glow). Over 0.25, St Elmo's fire glows in the 20 s spells of the clock the seed 
 is a chance moment (`ChanceBook`, `Glow` its brightness, about 1 in 6 a minute of glow at a charge of 1); the glow gone,
 it passes. Taking sail in lowers the odds (the user, 2026-11-24): the sign, and so the odds and the glow's brightness, is
 the charge times `TakenIn` of the struck mast's sail set, `FurledOdds` (0.5) furled up to 1 set: 1 in 6 a minute set,
-1 in 12 furled. Struck, the mast splits (`Sail.SplitMast`: its sail's area 0 and drawn slack, `BoatRig.ShapeSail`), the boat sails
+1 in 12 furled. Struck, the mast splits (`Sail.SplitMast`: its sail's area 0 and drawn slack, `BoatSails.Shape`), the boat sails
 on the others, until a spar is stepped (a spare or the village's new mast: `BoatStep.StepMast` mends every split sail
 and leaves the other masts' sails as they were set, a burnt sail still burnt, #1363, #1637; `BoatStep.NeedsAMast`, `BoatRig.NeedsAMast` say a split sail wants one, and the hands, the village's mast, the
 network's shared broken mast, the save and the debug helm ask it), and anyone on it higher than 2 m over the deck is thrown down (`ThrowsDown`, B296's `KnockedDown`). Given
@@ -1333,9 +1333,9 @@ A scene of just the boats, to tweak and film them without the whole game: `Scene
   10 km out, float noise moved a face across the 3 mm line from one pose to the next), and counts a pair of meshes once,
   so one line can hide thousands of face pairs (the ship's 61 hid 7,172; 156 since). How the kit keeps faces apart:
   parts that meet face to face are set a few mm in or proud (`RaftParts.PinSunk`, `EndProud`, `SmallBoatParts.CapIn`,
-  `ShipParts.JambSunk`, `BedPostOut`, the canoe's starboard oar `BoatRowing.OarAbove` over the port one, the shipped
+  `KitShipRooms.JambSunk`, `BedPostOut`, the canoe's starboard oar `BoatRowing.OarAbove` over the port one, the shipped
   oars `ShipOars.RackStagger`); a run of like pieces (frames, keel, stem, rails, caps, waterways, nest rim, transom rows)
-  alternates its pieces 8 mm thinner (`ShipParts.Inset`) so their shared ends never lie in one plane; a plank's end that
+  alternates its pieces 8 mm thinner (`KitShipLaid.Inset`) so their shared ends never lie in one plane; a plank's end that
   butts on the next plank's is not drawn (`Part.backButted`, `foreButted`, found by `ShipParts.ButtEnds` from matching
   corners; `ShipMesh` skips it). Eased blocks are closed at their corners (`BoatFittings.Block`), stones at their poles,
   rope tubes capped and carried along the line without a twist (`SailTrim.Tube`), one roband a head point. Left on the
@@ -1358,7 +1358,7 @@ A scene of just the boats, to tweak and film them without the whole game: `Scene
 
 - **The sail's cloth** is painted over its whole face by `Shaders/SailCloth.hlsl` (hooked into `KitPatches.hlsl` by
   `KIT_SURFACE_HOOK`, which only `Sail.shader` defines). The sail mesh's uv is 0..1 across and up. Each sail renderer
-  (other masts' copies too) carries `_SailMetres` in a property block (`BoatRig.ClothLook`): its width and height, its
+  (other masts' copies too) carries `_SailMetres` in a property block (`BoatSails.Look`): its width and height, its
   kind (0 canvas for a square sail, 1 a woven mat for a fore-and-aft one) and its panel width (`CanvasBolt` 0.6 m,
   `MatStrip` 0.35 m). A canvas shows bolts with double-stitched seams, tabling, two reef bands with eyelets and clew
   patches; a mat shows plaited strips. Both are weathered: the foot dirtier, the head bleached, stains, mildew. Thin
