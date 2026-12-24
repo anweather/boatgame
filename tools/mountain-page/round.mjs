@@ -173,14 +173,23 @@ async function rounded([crownWays, begins]) {
     state.keys.add('KeyW');
     for (const till = seconds() + 900; w.wing === wing && wing.w.stage !== 3 && seconds() < till; ) await turn();
     state.keys.delete('KeyW');
-    did(`land at the raft (stage ${wing.w.stage}, end ${wing.w.end})`, wing.w.stage === 3);
-    await rests(8);
+    const { raft } = wing, off = Math.hypot(wing.w.at.x - raft.at[0], wing.w.at.z - raft.at[1]);
+    did(`come down by the raft, ${off.toFixed(0)} m from it after ${wing.spent.toFixed(0)} s in the air`, wing.w.stage === 3 && off < 150);
+    part('the wing');
+    state.keys.add('KeyW');
+    for (const till = seconds() + 240; w.wing === wing && wing.swum && !(wing.swum.aboard >= 1) && seconds() < till; ) {
+      state.yaw = Math.atan2(raft.at[0] - wing.swum.at[0], raft.at[1] - wing.swum.at[1]);
+      await turn();
+    }
+    state.keys.delete('KeyW');
+    did('climb into the raft', !wing.swum || wing.swum.aboard >= 1);
+    await rests(3);
     for (let i = 0; w.wing && i < 8; i++) {
       await presses('Space');
       await rests(3);
     }
     did('stand on the quay one came from', w.key === 'the-way-up' && !w.wing && Math.hypot(w.body.at[0] - 84, w.body.at[2] - 45.5) < 8);
-    part('the wing, down to the raft and home');
+    part('the swim to the raft, and home to the quay');
   } catch (e) {
     said.push(`  DID NOT go on: ${e.message}`);
   }

@@ -39,6 +39,27 @@ node tools/walk-page/see-mountain.mjs <folder> "town:hanging:~140,30,10:~120,50,
 
 An address ending in `#the-way-up#hanging`, `#bench`, `#lip`, `#ladder`, `#crown`, `#green`, `#bowl` or `#shoulder` begins there.
 
+## The round (brief 378)
+
+`node tools/mountain-page/round.mjs` walks it by the page itself in a clock of its own, four minutes for the whole; `--from hanging|crown|lip` begins later. From quay to quay it is **28 min 44 s at a walk**:
+
+| Part | Time |
+|---|---|
+| on foot from the quay through the cloud to the shoulder | 8 min 25 s |
+| the hoist | 56 s |
+| the street and the ladder way to the crown | 1 min 39 s |
+| over the crown's rope bridges to its lake | 2 min 45 s |
+| back to the street | 3 min 58 s |
+| the bench | 36 s |
+| to the Lip, down on the boards, the wing taken | 1 min 33 s |
+| the wing (flown by the friend's own steering) | 8 min 32 s |
+| the swim to the raft, home to the quay | 20 s |
+
+On it one waves, rides, crosses the bridges, climbs the stairs, sits by the lake and on the bench, lies down on the boards looking over, leaps, lands and is rowed home. It holds no ladder climbed by hand and no friend beside one.
+
+Pictures, 1600 by 900: [the quay](378-quay.jpg), [the ride in the grey](378-ride-in-the-grey.jpg) and [out under the town](378-ride-out-under-the-town.jpg), the market [at noon](378-market-noon.jpg) and [at dusk](378-market-dusk.jpg), [the bench](378-bench.jpg),
+[the town at night](378-town-at-night.jpg), [the crown](378-crown.jpg), [the Lip](378-lip.jpg), the wing [over](378-wing-over-the-cloud.jpg) and [under the cloud](378-wing-under-the-cloud.jpg), [down by the raft](378-down-by-the-raft.jpg), [home](378-home.jpg). A software renderer made them, a few frames each: the clouds are softer than on a card.
+
 ## For the owner to decide
 
 1. **The crown stands 100 m over the street, not 250.** One sees its houses from the bench, and climbs to them in two minutes. *Our answer: keep it; the guide's heights can follow.*
@@ -48,7 +69,9 @@ An address ending in `#the-way-up#hanging`, `#bench`, `#lip`, `#ladder`, `#crown
 ## What is not good yet
 
 - How fast it runs on a real card, and how soon it opens there, is not measured here: this machine has no graphics card.
-- When the great clouds take over from the light ones the sky changes in one step, some time after one has begun to walk.
+- The great clouds now come over the light ones in nine seconds (`Heaven.much`), or at once inside the cloud; who takes the wing within those nine seconds still sees one step.
+- The four seconds' stop: the other pieces' shaders and the wing's are compiled beside the first steps and a piece is laid when one stands still, or after nine seconds. Direct3D is not here, so whether the stop is gone is not known.
+- The grey round the last hoist is seen only from inside the basket; from the shoulder one looks up through clear air.
 - The crown's pinnacles are still a smoother stone than the wall under them.
 - Night over the whole town cost twice the day on the owner's card; the light cloud is marched more thinly at night, but whether that was it is not measured.
 - People are drawn only in the piece one is in.
