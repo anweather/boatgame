@@ -2,7 +2,7 @@
 import { BlackRiver$, BodyAsks$, PassageBody$, PassageRock$, PassageWalker$, RiverCrew$, RiverLamp$, RiverPilot$, RiverRaft$, RiverRun$, Vector3$ } from './rules.js';
 import { River, Still, unpacked } from './river.js';
 import { bodyOf, facesOf, furled, lantern, mastAt, onDeck, paddle, pole, times } from './raft.js';
-import { Shapes, arm, luck, torch as stick } from './cave/tubes.js';
+import { Shapes, handed, luck, torch as stick } from './cave/tubes.js';
 import { person } from './looks.js';
 import { Heard } from './heard.js';
 import * as theirs from './walk/shaders.js';
@@ -31,6 +31,13 @@ function hint(name, text, long = 6) {
 const dayAt = (x, y) => (x < -64 ? 1 : x < 6 ? clamp(0.55 * Math.exp(-(x + 64) / 11) - 0.002, 0, 1) : 0) * (y < 1 && x < 0 ? 0.3 : 1);
 const wayOf = (yaw, pitch) => [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
 const airAt = (p) => rock.Air(p[0], p[1], p[2]), aboard = (c) => c.where === RiverWhere.Aboard, has = (c, what) => c.left === what || c.right === what;
+
+function arm(s, shoulder, wrist, way, up, grips, mirrored, thin = 0.68) {
+  const middle = add(shoulder.map((v, i) => (v + wrist[i]) / 2), [0, -0.07, 0]), cuff = add(wrist, unit(add(middle, wrist, -1)), 0.085), bent = (t) => shoulder.map((v, i) => v * (1 - t) ** 2 + 2 * middle[i] * t * (1 - t) + cuff[i] * t * t);
+  s.tube([0, 0.2, 0.4, 0.6, 0.8, 0.95, 1].map(bent), [0.066, 0.063, 0.057, 0.052, 0.045, 0.042, 0.032].map((v) => v * (thin + 0.18)), [0.2, 0.17, 0.13, 0.02], 16, 0.92);
+  s.tube([cuff, add(wrist, unit(add(cuff, wrist, -1)), 0.03), wrist], [0.027, 0.0245, 0.025], [0.42, 0.27, 0.18, 0.15], 14);
+  return handed(s, wrist, way, up, grips, mirrored);
+}
 
 function asked() {
   const k = state.keys, a = BodyAsks$.fresh();
@@ -114,19 +121,20 @@ function says() {
   return here;
 }
 
-const flecks = Array.from({ length: 170 }, (_, i) => ({ at: [1e9, 0, 0], turn: luck(i, 1) * 6, size: 0.05 + 0.13 * luck(i, 2) ** 2, salt: luck(i, 3), age: luck(i, 4) * 30, way: [0, 0] }));
+const flecks = Array.from({ length: 170 }, (_, i) => ({ at: [1e9, 0, 0], turn: luck(i, 1) * 6, size: 0.05 + 0.13 * luck(i, 2) ** 2, salt: luck(i, 3), age: luck(i, 4) * 30, way: null }));
 const sticks = Array.from({ length: 12 }, (_, i) => ({ at: [-116 + luck(i, 5) * 42, 4, -112 + luck(i, 6) * 34], turn: luck(i, 7) * 6, long: 0.25 + luck(i, 8) * 0.8, salt: i }));
 const puffs = Array.from({ length: 130 }, (_, i) => ({ age: 9, life: 1, i })), drops = Array.from({ length: 190 }, (_, i) => ({ at: [1e9, 0, 0], i }));
 const foamy = (x) => (x < -56 ? 1 : x > 100 && x < 172 ? 0.8 : 0.22);
 
 function floats(dt) {
   const eye = state.eyeNow ?? [-104, 5.6, -97], y = raft.at.y;
-  state.turn = ((state.turn ?? 0) + 1) % 4;
+  state.turn = ((state.turn ?? 0) + 1) % 12;
   const drift = (f, i) => {
-    if (i % 4 === state.turn) {
+    if (i % 12 === state.turn || !f.way) {
       const c = run.Current(f.at[0], y, f.at[2]);
       f.way = [c.x, c.y];
       f.level = run.Level(f.at[0], y, f.at[2]);
+      f.white = run.White(f.at[0], y, f.at[2]);
     }
     const x = f.at[0] + (f.way?.[0] ?? 0) * dt, z = f.at[2] + (f.way?.[1] ?? 0) * dt;
     if (rock.Air(x, f.at[1], z) > 0.12) [f.at[0], f.at[2]] = [x, z];
@@ -136,9 +144,10 @@ function floats(dt) {
   flecks.forEach((f, i) => {
     f.age += dt;
     if (Math.hypot(f.at[0] - eye[0], f.at[2] - eye[2]) > 24 || f.age > 60) {
+      if (i % 12 !== state.turn) return void (f.at[0] = 1e9);
       const a = luck(i + Math.floor(state.clock * 3), 11) * 6.283, r = 3 + 19 * Math.sqrt(luck(i + Math.floor(state.clock * 5), 12)), x = eye[0] + Math.cos(a) * r, z = eye[2] + Math.sin(a) * r, level = run.Level(x, y, z);
       if (level < -900 || rock.Air(x, level, z) < 0.15 || luck(i, 13) > foamy(x)) return void (f.at[0] = 1e9);
-      Object.assign(f, { at: [x, level, z], level, age: 0 });
+      Object.assign(f, { at: [x, level, z], level, age: 0, way: null });
     }
     drift(f, i);
   });
@@ -154,6 +163,7 @@ function floats(dt) {
       p.vel[1] -= dt * p.falls;
       continue;
     }
+    if (p.i % 6 !== state.turn % 6) continue;
     const l = (k) => luck(p.i + Math.floor(state.clock * 7) * 0.13, k), fall = Math.hypot(eye[0] - 163, eye[2] + 40);
     if (fall < 26 && p.i % 2) Object.assign(p, { at: [160 + 7 * l(1), eye[1] > 0 && p.i % 4 === 1 ? 2.8 + l(2) : -4.9, -43 + 5 * l(3)], vel: [(l(4) - 0.5) * 1.2, 0.6 + 1.6 * l(5), (l(6) - 0.3) * 1.4], age: 0, life: 1.5 + 2.5 * l(7), size: 0.5 + 1.4 * l(8), thick: 0.12, falls: 0.25 });
     else {
@@ -173,7 +183,7 @@ function floats(dt) {
 
 function speckled() {
   const d = river.specks.data, all = [];
-  for (const f of flecks) if (f.at[0] < 1e8) all.push([f.at[0], f.at[1] + run.Wave(f.at[0], f.at[2], run.White(f.at[0], raft.at.y, f.at[2]), state.clock) + 0.01, f.at[2], f.size, 0, f.salt, f.turn, Math.min(1, f.age * 0.7) * 0.8]);
+  for (const f of flecks) if (f.at[0] < 1e8) all.push([f.at[0], f.at[1] + run.Wave(f.at[0], f.at[2], f.white ?? 0, state.clock) + 0.01, f.at[2], f.size, 0, f.salt, f.turn, Math.min(1, f.age * 0.7) * 0.8]);
   for (const p of puffs) if (p.age < p.life) all.push([...p.at, p.size * (0.6 + p.age / p.life), 1, 0, 0, p.thick * (1 - p.age / p.life) * Math.min(1, p.age * 8)]);
   for (const p of drops) if (p.at[0] < 1e8) all.push([...p.at, 0.1, 2, 0, 0, 0.3]);
   all.slice(0, 900).forEach((s, i) => d.set(s, i * 8));
@@ -189,7 +199,7 @@ function drawnHands(c, eye, f, r, u, s, own) {
     arms(at(0.3, -0.6, 0), add(hand, way, 0.02), tip ? add(f, r, -0.9) : add(f, level, -0.6), way, 1, -1);
     arms(at(-0.3, -0.6, 0), lower, tip ? add(f, r, 0.9) : add(f, r, 0.8), way, 1, 1);
   } else if (has(c, RiverHeld.Paddle)) {
-    const works = c.does === RiverDoes.Strokes, t = c.beat * Math.PI * 2, top = works ? at(0.02, -0.14 - 0.08 * swing, 0.42) : at(-0.12, -0.34, 0.4), low = works ? at(0.42, -1.3 - 0.12 * Math.sin(t) * (Math.cos(t) > 0 ? -1 : 1), 0.55 + 0.45 * Math.cos(t)) : at(0.42, -0.62, 0.9), way = unit(add(low, top, -1));
+    const works = c.does === RiverDoes.Strokes, t = c.beat * Math.PI * 2, top = works ? at(0.1 - 0.08 * swing, -0.3 - 0.07 * swing, 0.46) : at(-0.2, -0.46, 0.36), low = works ? at(0.55, -1.3 - 0.12 * Math.sin(t) * (Math.cos(t) > 0 ? -1 : 1), 0.55 + 0.45 * Math.cos(t)) : at(0.5, -0.66, 0.8), way = unit(add(low, top, -1));
     paddle(s, top, way, r);
     arms(at(-0.3, -0.55, 0), add(top, f, -0.05), add(f, r, 0.5), u, 1, 1);
     arms(at(0.32, -0.6, 0), add(top, way, 0.62), add(f, r, -0.5), way, 1, -1);
@@ -199,16 +209,16 @@ function drawnHands(c, eye, f, r, u, s, own) {
     if (held === RiverHeld.Lamp) {
       shown = arr(c.LampAt());
       lantern(s, shown, lamp.lit);
-      arms(at(0.32 * m, -0.62, 0), add(add(shown, level, 0.2), f, -0.07), add(f, level, -0.2), level, 1, -m);
+      arms(at(0.32 * m, -0.62, 0), add(add(shown, level, 0.215), f, -0.1), add(f, level, -0.12), level, 1.05, -m);
     } else if (held === RiverHeld.Rope) {
       const h = at(0.24 * m, -0.34, 0.4), post = arr(raft.Out(0, 0.35, -1.78)), n = 14;
       s.tube(Array.from({ length: n + 1 }, (_, i) => h.map((v, k) => v + ((post[k] - v) * i) / n - (k === 1 ? Math.sin((i / n) * Math.PI) * 0.5 : 0))), 0.014, [0.42, 0.31, 0.17, 0.05], 6);
       for (let k = 0; k < 3; k++) s.tube(Array.from({ length: 11 }, (_, i) => add(add(add(h, r, 0.1 * Math.cos(i * 0.63) + 0.02 * k), level, -0.1 + 0.13 * Math.sin(i * 0.63)), f, 0.02 * k)), 0.013, [0.42, 0.31, 0.17, 0.05], 6);
       arms(at(0.3 * m, -0.62, 0), h, f, u, 1, -m);
     } else if (held === RiverHeld.Nothing && (c.does >= RiverDoes.PressesTheRoof && c.does <= RiverDoes.LowersTheMast)) {
-      const line = c.does === RiverDoes.HoldsTheLine, mast = c.does === RiverDoes.LowersTheMast, up = c.does === RiverDoes.PressesTheRoof, on = mast ? arr(raft.Out(0.1 * m, Math.min(1.5, 1.15 + 0.12 * m) * raft.mast + 0.2, 1.4 - 0.9 * (1 - raft.mast))) : add(add(arr(c.hold), line ? unit([BlackRiver$.LineTo.x - BlackRiver$.LineFrom.x, 0, BlackRiver$.LineTo.z - BlackRiver$.LineFrom.z]) : r, (line ? 0.2 : 0.17) * m), f, up ? 0.12 * Math.sin(c.beat * 6.283 + m) : 0);
-      const reach = add(on, up ? [0, -0.05, 0] : add([0, 0, 0], f, -0.09));
-      arms(at(0.26 * m, -0.4, 0.02), reach, up ? add(level, f, 0.7) : add(f, level, 0.2), up ? add(f, level, -0.5).map((v) => -v) : line ? level : u, up ? 0.05 : 0.95, -m);
+      const line = c.does === RiverDoes.HoldsTheLine, mast = c.does === RiverDoes.LowersTheMast, up = c.does === RiverDoes.PressesTheRoof, on = mast ? arr(raft.Out(0.1 * m, Math.min(1.5, 1.15 + 0.12 * m) * raft.mast + 0.2, 1.4 - 0.9 * (1 - raft.mast))) : up ? [0, 1, 2].map((i) => (i === 1 ? c.hold.y - 0.03 : eye[i] + flat[i] * (0.46 + 0.1 * Math.sin(c.beat * 6.283 + m)) + r[i] * 0.21 * m)) : add(add(arr(c.hold), line ? unit([BlackRiver$.LineTo.x - BlackRiver$.LineFrom.x, 0, BlackRiver$.LineTo.z - BlackRiver$.LineFrom.z]) : r, (line ? 0.2 : 0.17) * m), f, up ? 0.12 * Math.sin(c.beat * 6.283 + m) : 0);
+      const reach = add(on, up ? add([0, -0.03, 0], flat, -0.08) : add([0, 0, 0], f, -0.09));
+      arms(up ? at(0.27 * m, -0.24, -0.12) : at(0.26 * m, -0.4, 0.02), reach, up ? add(add(flat, level, 0.22), r, -0.14 * m) : add(f, level, 0.2), up ? [0, -1, 0] : line ? level : u, up ? 0.16 : 0.95, up ? m : -m);
     }
   }
   if (c.does === RiverDoes.BlowsTheEmber) state.blows = c.lamp.blown;
@@ -288,11 +298,11 @@ function frame(dt) {
   } else if (lit) {
     const wind = raft.vel;
     torches.push([lit[0], lit[1] + 0.01, lit[2], Strong * flicker]);
-    flames.push({ foot: add(lit, [0, 1, 0], -0.05), lean: [-wind.x * 0.12, 0, -wind.y * 0.12], strong: 1, size: 1.15 });
+    flames.push({ foot: add(lit, [0, 1, 0], -0.05), lean: [-wind.x * 0.12, 0, -wind.y * 0.12], strong: 1, size: 0.85 });
   }
   if (!raft.half) {
     const e = arr(raft.Out(-0.38, 0.3, 1.6));
-    torches.push([...e, 0.03 * (1 + 0.3 * Math.sin(state.clock * 1.9)) * (crew.does === RiverDoes.BlowsTheEmber ? 4 : 1)]);
+    torches.push([...e, 0.09 * (1 + 0.3 * Math.sin(state.clock * 1.9)) * (crew.does === RiverDoes.BlowsTheEmber ? 4 : 1)]);
   }
   for (const m of marks) if (m.mark === 'Torches' && far(m.at, eye) < 24) {
     const p = [m.at[0] + 0.42, m.at[1] + 0.12, m.at[2] + 0.1];
@@ -301,13 +311,13 @@ function frame(dt) {
   }
   const day = dayAt(eye[0], eye[1]), dark = !lit && day < 0.02 && eye[0] < 318, glow = clamp((eye[0] - 306) / 26, 0, 1);
   state.touch += ((dark ? 0.05 : 0) - state.touch) * (1 - Math.exp(-dt / (dark ? 5 : 0.5)));
-  const close = lit ? clamp(0.5 + 0.16 * Math.min(airAt(eye), 4) + 0.1 * far(lit, eye), 0.55, 1.15) : 1, wants = day > 0.25 ? mix(4, 0.95, Math.sqrt(day)) : mix(mix(8, 4.2, clamp(day * 4, 0, 1)) * close, 7, glow);
+  const close = lit ? clamp(0.5 + 0.16 * Math.min(airAt(eye), 6) + 0.1 * far(lit, eye), 0.55, 1.6) : 1, wants = day > 0.25 ? mix(4, 0.95, Math.sqrt(day)) : mix(mix(6.8, 4, clamp(day * 4, 0, 1)) * close, 7, glow);
   state.exposure = state.pose ? wants : state.exposure + (wants - state.exposure) * (1 - Math.exp(-dt / (wants > state.exposure ? 2.2 : 0.4)));
   const soot = river.said.soot.filter((p) => far(p, eye) < 16).sort((a, b) => far(a, eye) - far(b, eye)).slice(0, 10), near = [torches[0], ...torches.slice(1).sort((a, b) => far(a, eye) - far(b, eye))].filter(Boolean).slice(0, 4);
   while (near.length < 4) near.push([0, 0, 0, 0]);
   river.fill(river.held, s);
   for (const st of sticks) if (far(st.at, eye) < 40) {
-    const c = Math.cos(st.turn) * st.long * 0.5, d = Math.sin(st.turn) * st.long * 0.5, q = add(st.at, [0, run.Wave(st.at[0], st.at[2], run.White(st.at[0], raft.at.y, st.at[2]), state.clock) + 0.005, 0]);
+    const c = Math.cos(st.turn) * st.long * 0.5, d = Math.sin(st.turn) * st.long * 0.5, q = add(st.at, [0, run.Wave(st.at[0], st.at[2], st.white ?? 0, state.clock) + 0.005, 0]);
     gear.tube([add(q, [-c, 0, -d]), add(q, [0, 0.02, 0]), add(q, [c, 0.004, d])], [0.02, 0.03, 0.013], [0.24, 0.2, 0.15, 0.4], 6);
   }
   if (raft.tied) {
@@ -428,8 +438,12 @@ async function open() {
   const stump = new Shapes();
   stump.tube([[0, -0.1, 1.4], [0, 0.5, 1.4], [0.03, 0.72, 1.42]], [0.06, 0.055, 0.02], [0.36, 0.24, 0.12, 0.1], 8);
   deck = { hull: river.fill(river.dynamic(), facesOf(told_, 'still')), mast: river.fill(river.dynamic(), furled(told_)), stump: river.fill(river.dynamic(), stump), gear: river.dynamic(), lamp: river.dynamic() };
-  const c = Math.cos(0.9), s = Math.sin(0.9);
-  river.wreck(deck.hull, new Float32Array([c, 0.16, -s, 0, -0.1, 0.98, 0.1, 0, s, -0.22, c, 0, 91.6, 4.15, -100.4, 1]));
+  const lies = [91.2, 0, -101.2], heads = 0.95, ground = (x, z) => {
+    let y = 6;
+    while (y > 2 && airAt([x, y, z]) > 0.02) y -= 0.03;
+    return y;
+  }, c = Math.cos(heads), s = Math.sin(heads), fore = ground(lies[0] + s * 1.6, lies[2] + c * 1.6), aft = ground(lies[0] - s * 0.4, lies[2] - c * 0.4), port = ground(lies[0] - c, lies[2] + s), star = ground(lies[0] + c, lies[2] - s), lean = (star - port) / 2, dip = (aft - fore) / 2;
+  river.wreck(deck.hull, new Float32Array([c, lean, -s, 0, -lean * c, 1, lean * s, 0, s, -dip, c, 0, lies[0], (port + star + aft) / 3 + 0.27, lies[2], 1]));
   controls();
   requestAnimationFrame(turn);
   $('go').disabled = false;

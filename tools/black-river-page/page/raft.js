@@ -83,13 +83,13 @@ export function onDeck(crew, lamp) {
   const s = new Shapes();
   if (crew.every((c) => c.polesFree)) pole(s, [-0.98, 0.1, -2.05], [-0.94, 0.1, 2.0]);
   if (crew.every((c) => c.paddleFree)) paddle(s, [0.94, 0.09, -1.35], [0.02, 0.004, 1], [0, 0.35, 0.02].map((v, i) => (i === 0 ? 0.94 : v)));
-  s.tube([[0.95, -0.05, 1.78], [0.95, 0.4, 1.78], [0.95, 0.55, 1.77], [0.95, 0.56, 1.72]], [0.026, 0.021, 0.014, 0.01], Wood, 8);
   if (crew.every((c) => c.ropeFree)) for (let k = 0; k < 4; k++) s.tube(Array.from({ length: 17 }, (_, i) => [(0.13 + 0.012 * (k % 2)) * Math.cos(i * 0.3927), 0.12 + k * 0.055 + 0.01 * Math.sin(i), -1.78 + (0.13 + 0.012 * (k % 2)) * Math.sin(i * 0.3927)]), 0.017, Hemp, 6);
   const e = [-0.38, 0.05, 1.6];
   s.tube([e, add(e, [0, 0.05, 0]), add(e, [0, 0.12, 0]), add(e, [0, 0.17, 0]), add(e, [0, 0.19, 0])], [0.07, 0.105, 0.11, 0.08, 0.075], Clay, 12);
   s.ball(add(e, [0, 0.185, 0]), [0.058, 0.014, 0.058], [0.9, 0.16, 0.02, 2], 0.4, 4, 7);
   s.tube([add(e, [0.11, 0.01, 0.06]), add(e, [0.13, 0.1, 0.075])], [0.075, 0.07], Clay, 10, 0.25);
   const own = new Shapes();
+  own.tube([[0.95, -0.05, 1.78], [0.95, 0.4, 1.78], [0.95, 0.55, 1.77], [0.95, 0.56, 1.72]], [0.026, 0.021, 0.014, 0.01], Wood, 8);
   if (!lamp.holder && !lamp.lost) lantern(own, lamp.hangs ? [0.95, 0.36, 1.72] : [lamp.lies.x, 0.17, lamp.lies.z], lamp.lit);
   return [s, own];
 }

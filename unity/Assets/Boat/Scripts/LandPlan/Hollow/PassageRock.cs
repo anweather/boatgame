@@ -155,8 +155,17 @@ public sealed class PassageRock
         if (off > half * 1.5f + Beyond) return -Beyond;
         float side = ox * dz - oz * dx >= 0f ? off : -off;
         float rough = Mathf.Min(w * 0.085f, 0.3f), worn = rough * GorgeNoise.At(x / 1.9f, y / 1.5f, z / 1.9f, net.seed + 3) + rough * 0.45f * GorgeNoise.At(x / 0.62f, y / 0.5f, z / 0.62f, net.seed + 4);
+        if (passage.flow > 0f && w < 13f) worn += Bed(y + 0.03f * x) * Mathf.Min(0.15f, w * 0.02f) * Mathf.Clamp01((h - passage.points[s].deep + 0.4f) * 2f);
         float under = 0.05f * GorgeNoise.At(x / 0.9f, 2f, z / 0.9f, net.seed + 5) + 0.02f * GorgeNoise.At(x / 0.3f, 5f, z / 0.3f, net.seed + 6);
         return Mathf.Max(-Beyond, Worn(passage.kind, side, h, half, high, x, y, z, worn, under));
+    }
+
+    float Bed(float y)
+    {
+        float row = y / 0.58f;
+        int id = Mathf.FloorToInt(row);
+        float f = row - id, own = GorgeNoise.Hash(id, 5, 9, net.seed + 30) * 2f - 1f, next = GorgeNoise.Hash(id + 1, 5, 9, net.seed + 30) * 2f - 1f;
+        return f < 0.78f ? own : Mathf.Lerp(own, next, (f - 0.78f) / 0.22f);
     }
 
     float Worn(PassageKind kind, float side, float h, float half, float high, float x, float y, float z, float worn, float under)

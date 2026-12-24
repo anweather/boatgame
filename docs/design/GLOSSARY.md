@@ -943,6 +943,10 @@ and the sailing word follows once in brackets.
 : A cave as many ways joined (`PassageNet`, brief 314): each **passage** of a kind water makes (tube, canyon, keyhole, crawl, squeeze, rift, shaft),
   **halls** where they meet, a **hold** a line the hands can climb by, the **draught** the air that leans a flame on the way that goes through.
 
+**Black river**: **arm**, **landing**, **horn**, **ember**
+: The way into the mountain on the raft (`BlackRiver`, brief 333): an **arm** a stretch of it with one water in it, a **landing** a shore one can step on to, a **horn** the rock there that takes a rope, the **ember** the pot on
+  deck the lamp is lit from again.
+
 **Cave mouth**: **cut**, **collar**, **throat**
 : Where a cave meets the ground with no gap (D29): the **cut** is the whole cells of the ground's grid taken out,
   the **collar** the one loop of the grid's own corners round the cut, at the ground's heights, and the **throat**

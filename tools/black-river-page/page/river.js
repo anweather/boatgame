@@ -150,13 +150,18 @@ export class River {
       const k = `${Math.floor(w[0] / 10)} ${Math.floor(w[2] / 10)}`;
       rooms.set(k, [...(rooms.get(k) ?? []), w]);
     }
-    for (const some of rooms.values()) put(some[0].slice(0, 3), 24, (s) => some.forEach(([x, y, z, low], i) => s.tube([[x, y, z], [x + 0.005, y - low * 0.4, z], [x, y - low, z]], [0.022 + 0.03 * luck(i, 3) * low, 0.011, 0.004], [0.66, 0.63, 0.56, 0.5], 6)));
+    for (const some of rooms.values()) put(some[0].slice(0, 3), 24, (s) => some.forEach(([x, y, z, low], i) => s.tube([[x, y + 0.05, z], [x, y - 0.03, z], [x + 0.008, y - low * 0.3, z], [x + 0.004, y - low * (0.55 + 0.45 * luck(i, 4)), z + 0.006]], [0.09 * (0.4 + luck(i, 3)), 0.035 * (0.5 + luck(i, 3)), 0.012 + 0.012 * luck(i, 5), 0.003], [0.66, 0.63, 0.56, 0.5], 6)));
     const [a, b] = this.said.line, hang = Array.from({ length: 25 }, (_, i) => a.map((v, k) => v + ((b[k] - v) * i) / 24 - (k === 1 ? 0.32 * Math.sin((i / 24) * Math.PI) : 0)));
     put([(a[0] + b[0]) / 2, a[1], (a[2] + b[2]) / 2], 40, (s) => {
       s.tube(hang, 0.019, [0.46, 0.36, 0.21, 0.05], 7);
       for (const [i, p] of hang.entries()) if (i % 3 === 1) {
         s.ball(p, [0.045, 0.04, 0.045], [0.4, 0.3, 0.17, 0.05], 0.2, i, 6);
         s.tube([p, [p[0], p[1] - 0.13, p[2] + 0.01], [p[0] + 0.02, p[1] - 0.24, p[2]]], [0.02, 0.022, 0.006], [0.52, 0.44, 0.3, 0.02], 5);
+      }
+      for (const [i, long, lean] of [[13, 1.5, 0.5], [15, 1.1, -0.3], [17, 1.9, 0.25], [18, 0.8, -0.6]]) {
+        const p = hang[i];
+        s.tube([[p[0], p[1], p[2]], [p[0] + 0.02, p[1] - 0.28, p[2]]], 0.012, [0.4, 0.3, 0.17, 0.05], 5);
+        s.tube([[p[0] - lean * long * 0.5, p[1] - 0.3 - 0.2 * long, p[2] - long * 0.42], [p[0], p[1] - 0.34, p[2]], [p[0] + lean * long * 0.5, p[1] - 0.3 + 0.1 * long, p[2] + long * 0.42]], [0.03, 0.085, 0.06], [0.3, 0.25, 0.18, 0.1], 8);
       }
     });
     for (const { horn } of this.said.landings) put(horn, 26, (s) => s.tube([[horn[0], horn[1] - 0.75, horn[2]], [horn[0] + 0.03, horn[1] - 0.2, horn[2]], [horn[0] - 0.04, horn[1] + 0.12, horn[2] + 0.03], [horn[0] - 0.02, horn[1] + 0.3, horn[2] + 0.05]], [0.3, 0.17, 0.14, 0.04], [0.42, 0.4, 0.36, 0.4], 9).tube(Array.from({ length: 15 }, (_, i) => [horn[0] + 0.19 * Math.cos(i * 0.9), horn[1] - 0.12 + i * 0.012, horn[2] + 0.19 * Math.sin(i * 0.9)]), 0.013, [0.3, 0.22, 0.12, 0.02], 5));
@@ -379,7 +384,8 @@ export class River {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
     gl.viewport(0, 0, wide, high);
-    gl.clearColor(0, 0, 0, 1);
+    const hazy = this.towns ? Math.max(0, Math.min(1, (eye[0] - 320) / 12)) : 0;
+    gl.clearColor(0.13 * hazy, 0.105 * hazy, 0.085 * hazy, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     this.far(view, seenIn, -99);
     this.solid(view, seenIn, -99, held, raft);
@@ -400,7 +406,7 @@ export class River {
       gl.drawElements(gl.TRIANGLES, s.count, gl.UNSIGNED_SHORT, 0);
       this.count(s.count);
     }
-    if (Math.hypot(eye[0] - 162, eye[2] + 44) < 30) {
+    if (Math.hypot(eye[0] - 162, eye[2] + 44) < 30 && (eye[1] < 1 || eye[2] > -47)) {
       this.use('falls', { ...seenIn, seen: view.seen, eye });
       gl.bindVertexArray(this.fall.vao);
       gl.drawElements(gl.TRIANGLES, this.fall.count, gl.UNSIGNED_SHORT, 0);

@@ -99,10 +99,18 @@ void main() {
   float white = look.x, over = look.y, quick = look.w, close = clamp(1.3 - far * 0.09, 0.0, 1.0), near = clamp(1.4 - far * 0.35, 0.0, 1.0);
   vec4 big = texture(noises, p * 0.043), mid = texture(noises, p * vec3(0.19, 0.27, 0.19) + 0.3), small = texture(noises, p * 0.71), fine = texture(noises, p * 2.9), grit = texture(noises, p * 9.3), dust = texture(noises, p * 31.0);
   white = smoothstep(0.3, 0.72, white + (mid.a - 0.5) * 0.8);
-  float bent = p.y + 0.5 * (big.a - 0.5) + 0.09 * (mid.a - 0.5) + 0.03 * p.x, row = bent / 0.58, id = floor(row), f = row - id, own_ = hashed(vec2(id, 3.0)), steep = 1.0 - abs(plain.y);
-  float slit = (smoothstep(0.075 + foot, 0.0, f) + smoothstep(0.03 + foot, 0.0, 1.0 - f)) * smoothstep(0.25, 0.7, steep) * (0.35 + 0.65 * own_) * (1.0 - white) * clamp(1.0 - foot * 9.0, 0.0, 1.0);
+  float bent = p.y + 0.06 * (mid.a - 0.5) + 0.03 * p.x, row = bent / 0.58, id = floor(row), f = row - id, own_ = hashed(vec2(id, 3.0)), steep = 1.0 - abs(plain.y);
+  float slit = (smoothstep(0.075 + foot, 0.0, f) + smoothstep(0.03 + foot, 0.0, 1.0 - f)) * smoothstep(0.25, 0.7, steep) * (0.35 + 0.65 * own_) * (1.0 - white) * clamp(1.0 - foot * 9.0, 0.0, 1.0) * smoothstep(0.38, 0.58, mid.a * 0.6 + big.a * 0.4) * (p.x < -58.0 ? 0.6 : 1.0);
   float lower = f < 0.5 ? 1.0 : -1.0;
   vec3 bump = (mid.rgb - 0.5) * 0.55 + (small.rgb - 0.5) * 0.75 + (fine.rgb - 0.5) * 0.6 * close + (grit.rgb - 0.5) * 0.65 * close * close + (dust.rgb - 0.5) * 0.7 * near;
+  float crack = 0.0, pits = smoothstep(0.3, 0.16, grit.a) * close;
+  for (int k = 0; k < 2; k++) {
+    vec3 across = k == 0 ? vec3(0.86, 0.12, 0.5) : vec3(-0.47, 0.2, 0.86);
+    float apart = k == 0 ? 2.9 : 3.7, c = (dot(p, across) + 0.22 * (mid.a - 0.5) + 0.05 * (small.a - 0.5)) / apart, id_ = floor(c), meets = sqrt(clamp(1.0 - dot(plain, across) * dot(plain, across), 0.0, 1.0)), off = abs(c - id_ - 0.2 - 0.6 * hashed(vec2(id_, float(k) + 5.0))) * apart / max(meets, 0.25);
+    crack = max(crack, smoothstep(0.012 + foot * 1.4, 0.002, off) * smoothstep(0.4, 0.62, big.a + 0.3 * (mid.a - 0.5)) * smoothstep(0.35, 0.7, meets) * clamp(1.0 - foot * 20.0, 0.0, 1.0));
+  }
+  crack *= 1.0 - white;
+  bump += (grit.rgb - 0.5) * 0.45 * close + (dust.rgb - 0.5) * 0.4 * near;
   bump *= mix(1.0, 0.3, white);
   bump.y += slit * lower * 1.3;
   float cut = clamp(quick * 2.2, 0.0, 1.0) * smoothstep(2.9, 0.9, over + (mid.a - 0.5)) * (1.0 - white) * clamp(1.2 - foot * 9.0, 0.0, 1.0), rim = 0.0;
@@ -112,7 +120,7 @@ void main() {
     vec3 u = a.y > max(a.x, a.z) ? vec3(1, 0, 0) : a.x > a.z ? vec3(0, 0, 1) : vec3(1, 0, 0), v = a.y > max(a.x, a.z) ? vec3(0, 0, 1) : vec3(0, 1, 0);
     vec2 q = vec2(dot(p, u), dot(p, v)) + (small.rg - 0.5) * 0.16;
     vec3 h = hollows(q * vec2(0.62, 1.0) / size, foot);
-    bump = mix(bump * 0.55, bump * 0.3 - (u * h.x + v * h.y) * 0.95, cut);
+    bump = mix(bump, bump * 0.45 - (u * h.x + v * h.y) * 0.9, cut * 0.85);
     rim = cut * smoothstep(0.16, 0.02, h.z);
   }
   n = normalize(n + bump - n * dot(bump, n));
@@ -120,7 +128,7 @@ void main() {
   vec3 own = mix(vec3(0.27, 0.262, 0.25), vec3(0.45, 0.435, 0.405), smoothstep(0.2, 0.85, big.a * 0.6 + mid.a * 0.5)) * tone;
   own *= (0.74 + 0.52 * small.a) * (0.78 + 0.44 * fine.a) * (1.0 + (grit.a - 0.5) * 0.55 * close) * (1.0 + (dust.a - 0.5) * 0.6 * near);
   if (own_ > 0.9) own = mix(own, vec3(0.075, 0.066, 0.06) * (0.7 + 0.7 * fine.a), 0.7 * smoothstep(0.6, 0.78, small.a * 0.7 + fine.a * 0.3 + 0.2 * smoothstep(0.3, 0.0, abs(f - 0.5))) * (1.0 - white));
-  own *= 1.0 - 0.72 * slit;
+  own *= (1.0 - 0.72 * slit) * (1.0 - 0.78 * crack) * (1.0 - 0.45 * pits);
   own = mix(own, vec3(0.62, 0.59, 0.53) * (0.78 + 0.34 * mid.a) * (0.93 + 0.12 * sin(p.y * 38.0 + mid.a * 9.0) * close), white);
   float edge = over + 0.11 * (small.a - 0.5) + 0.05 * (fine.a - 0.5), flood = 1.12 + 0.14 * (big.a - 0.5);
   float below = smoothstep(flood + 0.03, flood - 0.05, edge) * step(over, 2.95), soaked = smoothstep(0.24, 0.03, edge) * step(over, 2.95);
@@ -140,7 +148,7 @@ void main() {
   }
   vec3 c = lamplight(at, n, way, own, open, mix(16.0, 85.0, wet), wet * (0.55 + 0.9 * grit.a));
   float faces = 0.6 + 0.8 * max(dot(n, plain), 0.0) + 0.9 * dot(n - plain, normalize(vec3(-0.62, 0.62, -0.48)));
-  vec3 tint = p.x > 200.0 ? glowTint * 0.5 : p.x < -58.0 ? mix(vec3(0.62, 0.78, 1.0), vec3(1.25, 1.08, 0.84), smoothstep(0.32, 0.62, look.z)) : dayTint;
+  vec3 tint = p.x > 200.0 ? glowTint * 0.5 : p.x < -58.0 ? mix(vec3(0.78, 0.87, 1.0), vec3(1.25, 1.1, 0.88), smoothstep(0.32, 0.62, look.z)) : dayTint;
   if (p.x < -58.0) {
     float grows = smoothstep(0.35, 0.7, plain.y + 0.5 * (small.a - 0.5) + 0.3 * (mid.a - 0.5)) * smoothstep(7.0, 12.0, p.y);
     own = mix(own * vec3(1.08, 1.0, 0.86), vec3(0.1, 0.125, 0.045) * (0.4 + 1.2 * fine.a), grows);
@@ -193,28 +201,30 @@ in vec4 own;
 out vec4 colour;
 void main() {
   if (under > -90.0 && at.y < under) discard;
-  if (cutAt > -50.0 && local.z + 0.35 * (texture(noises, vec3(local.x * 1.7, 0.2, 0.4)).a - 0.5) * 2.0 < cutAt) discard;
+  if (cutAt > -50.0 && local.z + 0.16 * (texture(noises, vec3(local.x * 1.7, 0.2, 0.4)).a - 0.5) * 2.0 < cutAt) discard;
   vec3 toEye = at - eye;
   float far = length(toEye);
   vec3 n = normalize(normal), way = toEye / far, paint = own.rgb;
   if (dot(n, way) > 0.0) n = -n;
+  if (held > 0.5) n = normalize(n + 0.75 * normalize(torches[0].xyz - at));
   float gloss = own.a;
   if (wood > 0.5) {
     vec4 along = texture(noises, vec3(local.x * 2.7 + local.y * 2.1, local.z * 0.13, local.y * 2.3)), fine = texture(noises, vec3(local.x * 9.0 + local.y * 5.0, local.z * 0.5, local.y * 7.0)), knots = texture(noises, local * vec3(0.9, 0.9, 0.35));
-    n = normalize(n + (along.rgb - 0.5) * 0.5 + (fine.rgb - 0.5) * 0.4);
+    n = normalize(n + ((along.rgb - 0.5) * 0.5 + (fine.rgb - 0.5) * 0.4) * (old > 0.5 ? 0.35 : 1.0));
+    if (old > 0.5) paint = vec3(0.2, 0.185, 0.16) * (0.7 + 0.9 * dot(paint, vec3(1.0)));
     paint *= (0.55 + 0.9 * along.a) * (0.75 + 0.5 * fine.a) * (1.0 - 0.5 * smoothstep(0.66, 0.78, knots.a));
     float wet = smoothstep(0.12, -0.04, local.y + 0.14 * (knots.a - 0.5));
     paint = mix(paint, paint * 0.34, wet);
     gloss = mix(0.1, 0.9, wet);
     if (old > 0.5) {
-      paint = mix(vec3(dot(paint, vec3(0.33))) * 0.8, vec3(0.34, 0.33, 0.28), smoothstep(0.5, 0.7, knots.a) * 0.6);
-      gloss = 0.2;
+      gloss = 0.25;
     }
   } else paint *= 0.86 + 0.28 * grainOf(floor(local.xy * 90.0) + floor(local.z * 70.0));
-  vec3 c = lamplight(at, n, way, paint, 0.8, 22.0, gloss) * mix(1.0, 0.5, held);
+  vec3 c = lamplight(at, n, way, paint, 0.8, 22.0, gloss) * mix(1.0, 0.16, held);
+  if (held > 0.5) c = c / (1.0 + 0.75 * exposure * max(c.r, c.g));
   c += paint * (dayTint * lit.x * (0.55 + 0.75 * max(dot(n, normalize(vec3(-0.62, 0.62, -0.48))), 0.0) + 0.3 * n.y) + vec3(1.0, 0.62, 0.3) * lit.y);
   c += paint * touch * exp(-far * 1.3) * vec3(0.5, 0.62, 0.8);
-  if (own.a > 1.5) c = paint * 6.0;
+  if (own.a > 1.5) c = paint * 0.55 * (0.75 + 0.25 * sin(clock * 1.9 + local.x * 60.0));
   colour = vec4(seenBy(c), 1.0);
 }` };
 
@@ -232,7 +242,7 @@ void main() {
   colour = vec4(seenBy(c), 1.0);
 }` });
 
-const caved = running.replace(/float _FallsClock;\n/, '').replace(/vec4 _FallsFoot, _SunDirection;\n/, '').replace('smoothstep(0.35, 0.85, bounced.y)', '1.0').replace('(sky + 0.1)', 'sky').replace('vec3 body = mix(', 'vec3 body = clear * mix(').replace('body = mix(body, vec3(0.034', 'body = mix(body, clear * vec3(0.034');
+const caved = running.replace(/float _FallsClock;\n/, '').replace(/vec4 _FallsFoot, _SunDirection;\n/, '').replace('smoothstep(0.35, 0.85, bounced.y)', '1.0').replace('(sky + 0.1)', 'sky').replace('vec3 body = mix(', 'vec3 body = clear * mix(vec3(1.5, 1.0, 0.95), vec3(1.0), min(1.0, clear)) * mix(').replace('body = mix(body, vec3(0.034', 'body = mix(body, clear * vec3(0.034');
 
 const wave = `
 float waves(vec2 p, float white) { return white * (0.15 * sin(p.x * 1.3 + p.y * 0.9 - clock * 1.1) + 0.1 * sin(p.x * 0.7 - p.y * 2.3 + clock * 2.3) + 0.06 * sin(p.x * 3.1 + p.y * 2.7 - clock * 4.1)); }`;
@@ -285,10 +295,16 @@ vec3 SampleSH(vec3 n) {
   return mirrored_ > 0.5 ? m / max(1.0 - m * 0.92, 0.08) / exposure * 1.18 : ambient;
 }
 ${caved}
+float foamed(vec2 q, float coarse) {
+  float sway = q.x + 3.4 * (Noise(vec2(q.x * 0.11, q.y * 0.08)) - 0.5) + 1.2 * (Noise(q * vec2(0.5, 0.33)) - 0.5), row = sway * 0.34 + 0.25, line = abs(fract(row) - 0.5) * 2.0, own = Noise(vec2(floor(row) * 7.3 + 2.0, q.y * 0.16));
+  float lace = Noise(q * vec2(2.6, 1.9)) * 0.4 + Noise(q * vec2(6.1, 4.7) + 3.0) * 0.35 + mix(0.5, Noise(q * vec2(19.0, 16.0)), clamp(1.4 - coarse * 12.0, 0.0, 1.0)) * 0.25;
+  float band = smoothstep(0.62, 0.06, line) * smoothstep(0.42, 0.62, own);
+  return smoothstep(0.74, 0.94, lace + 0.42 * band) * (0.5 + 0.5 * lace) * clamp(1.7 - coarse * 2.2, 0.0, 1.0);
+}
 void main() {
   float day = said_.z * said_.z;
   ambient = dayTint * day * 0.75;
-  clear = mix(0.1, 0.8, min(1.0, day * 2.0));
+  clear = mix(0.07, 0.8, min(1.0, day * 2.0));
   for (int i = 0; i < 4; i++) {
     if (torches[i].w <= 0.0) continue;
     vec3 to = torches[i].xyz - at;
@@ -310,10 +326,9 @@ void main() {
   float lines = 0.0;
   for (int k = 0; k < 6; k++) lines = max(lines, foams[k].z * smoothstep(foams[k].x - 6.0, foams[k].x + 8.0, uv_.y) * smoothstep(foams[k].y + 2.0, foams[k].y - 1.0, uv_.y));
   if (lines > 0.0) {
-    float t = clock * max(speed, 0.12), sway = uv_.x + 0.8 * (Noise(vec2(uv_.x * 0.4, (uv_.y - t) * 0.21)) - 0.5) + 0.25 * (Noise(vec2(uv_.x * 1.7, (uv_.y - t) * 0.9)) - 0.5);
-    float line = abs(fract(sway * 0.42 + 0.25) - 0.5) / 0.42, own = Noise(vec2(floor(sway * 0.42 + 0.25) * 7.3, (uv_.y - t) * 0.14));
-    float away = length(at - eye), foam = smoothstep(0.17, 0.02, line - 0.2 * (Noise(vec2(uv_.x * 6.0, (uv_.y - t) * 3.0)) - 0.35)) * smoothstep(0.42, 0.66, own) * clamp(1.5 - away * 0.045, 0.0, 1.0) * (0.35 + 0.8 * Noise(vec2(uv_.x * 26.0, (uv_.y - t) * 19.0)));
-    foam *= lines * (1.0 - white) * smoothstep(1.7, 1.2, abs(uv_.x) / 9.0);
+    float coarse = length(fwidth(uv_)), one = fract(clock / 7.0), two = fract(clock / 7.0 + 0.5);
+    float foam = mix(foamed(vec2(uv_.x, uv_.y - speed * 7.0 * (one - 0.5)), coarse), foamed(vec2(uv_.x, uv_.y - speed * 7.0 * (two - 0.5) + 31.0), coarse), abs(one - 0.5) * 2.0);
+    foam *= lines * (1.0 - white) * smoothstep(1.9, 1.2, abs(uv_.x) / 9.0) * clamp(1.25 - length(at - eye) * 0.035, 0.06, 0.6);
     vec3 pale = vec3(0.8, 0.83, 0.8) * (ambient * 1.0 + lampHere * 0.7);
     c.rgb = mix(c.rgb, pale, clamp(foam, 0.0, 0.9));
     c.a = max(c.a, clamp(foam, 0.0, 0.9));
@@ -442,7 +457,7 @@ void main() {
   vec3 c = mix(vec3(0.82, 0.86, 0.85), vec3(0.22, 0.38, 0.58), pow(up, 0.55));
   c = mix(c, vec3(0.95, 0.93, 0.89), cloud * 0.8);
   if (way.y < 0.0) c = mix(vec3(0.5, 0.6, 0.62), vec3(0.06, 0.13, 0.16), clamp(-way.y * 6.0, 0.0, 1.0));
-  if (way.x > 0.0 && (eye.x > -66.0 || way.y < 0.35)) c = vec3(0.0);
+  if (way.x > 0.0) c = eye.x > -66.0 || way.y < 0.03 || (dot(normalize(way.xz), normalize(vec2(-60.0, -95.0) - eye.xz)) > 0.985 && way.y < 0.24) ? vec3(0.0) : way.y < 0.2 ? vec3(0.2, 0.2, 0.18) : c;
   colour = vec4(seenBy(c * 0.95), 1.0);
 }` };
 
@@ -469,7 +484,7 @@ in float glows;
 out vec4 colour;
 void main() {
   if (under > -90.0 && at.y < under) discard;
-  vec3 c = own * own * exp2(glows * 16.0 - 13.0);
+  vec3 c = 0.8 * own * own * exp2(glows * 16.0 - 13.0);
   colour = vec4(seenBy(c * 0.9), 1.0);
 }` };
 

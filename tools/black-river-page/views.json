@@ -59,15 +59,15 @@
   {
    "name": "05-the-black-glass",
    "raft": [
-    8,
-    -125.5,
-    95
+    26,
+    -124.5,
+    60
    ],
-   "yaw": 88,
-   "pitch": 2,
+   "yaw": 42,
+   "pitch": 1,
    "held": [
-    3,
-    3
+    0,
+    0
    ],
    "on": [
     0,
@@ -107,15 +107,20 @@
   {
    "name": "08-the-wreck",
    "raft": [
-    85,
-    -106.5,
-    70
+    86,
+    -105,
+    60
    ],
-   "yaw": 48,
-   "pitch": -8,
-   "on": [
-    -0.3,
-    0.3
+   "yaw": 42,
+   "pitch": -16,
+   "feet": [
+    88.6,
+    3.85,
+    -102.4
+   ],
+   "held": [
+    0,
+    1
    ]
   },
   {
@@ -248,15 +253,15 @@
   {
    "name": "17-the-town",
    "raft": [
-    348,
-    -22,
-    40
+    352,
+    -8,
+    45
    ],
-   "yaw": 62,
-   "pitch": 5,
+   "yaw": 48,
+   "pitch": 7,
    "on": [
     0,
-    0
+    0.3
    ],
    "town": 1
   },
@@ -304,7 +309,32 @@
  "films": [
   {
    "name": "the-whole-way",
-   "seconds": 640
+   "seconds": 610
+  },
+  {
+   "name": "the-race-and-the-dark",
+   "seconds": 46,
+   "from": [
+    158,
+    -105.8,
+    95
+   ],
+   "leg": 3
+  },
+  {
+   "name": "out-to-the-town",
+   "seconds": 50,
+   "from": [
+    303,
+    -52.6,
+    55
+   ],
+   "leg": 6
+  },
+  {
+   "name": "into-the-mouth",
+   "seconds": 40,
+   "skip": 22
   }
  ]
 }

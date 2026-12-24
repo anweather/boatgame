@@ -44,6 +44,7 @@ async function pictures() {
         const held = view.held ?? [0, 0];
         Object.assign(lamp, { lit: view.lit !== 0, lost: !!view.half, holder: held.includes(1) ? crew : null, hangs: !view.lies, lies: v3([view.lies?.[0] ?? 0, 0, view.lies?.[1] ?? 0]) });
         Object.assign(crew, { on: v3([view.on?.[0] ?? 0, 0, view.on?.[1] ?? -0.7]), left: held[0], right: held[1], polesFree: !held.includes(2), paddleFree: !held.includes(3), ropeFree: !held.includes(4), high: view.high ?? 1.72, yaw: view.yaw * rad, pitch: (view.pitch ?? 0) * rad, beat: 0, where: view.feet ? 1 : 0 });
+        crew.body.high = view.high ?? 1.72;
         if (view.feet) Object.assign(crew.body, { at: v3(view.feet), high: 1.72, swims: false, grounded: true });
         Object.assign(state, { yaw: view.yaw * rad, pitch: (view.pitch ?? 0) * rad, walking: false, clock: 20 + Math.abs(x), torch: view.torch ? 500 : 0, touch: view.lit === 0 ? 0.05 : 0, roll: 0, eyeY: undefined, shake: 0 });
         h.mates.splice(1);
@@ -106,7 +107,7 @@ async function films() {
       }, 1 / rate);
       writeFileSync(join(work, `${String(i).padStart(5, '0')}.jpg`), Buffer.from(picture.split(',')[1], 'base64'));
     }
-    if (seldom) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(work, '%05d.jpg'), '-vf', 'scale=480:-1,tile=5x6', join(folder, `${film.name}-%d.jpg`)]);
+    if (seldom >= 1) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(work, '%05d.jpg'), '-vf', 'scale=480:-1,tile=5x6', join(folder, `${film.name}-%d.jpg`)]);
     else execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(rate), '-i', join(work, '%05d.jpg'), '-c:v', 'libx264', '-crf', '25', '-pix_fmt', 'yuv420p', join(folder, `${film.name}.mp4`)]);
     console.log(`${film.name}: ${i} pictures, at ${await page.evaluate(() => window.black.arr(window.black.raft.at).map((v) => v.toFixed(1)).join(', '))}${said.length ? `\n${said.join('\n')}` : ''}`);
     rmSync(work, { recursive: true });

@@ -19,7 +19,7 @@ const river = [[299, -55.5], [311, -48], [320, -42], [326, -38.6], [334, -34], [
   const [ax, az] = river[i], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
   return Math.hypot(x - ax - dx * t, z - az - dz * t) < 4.6 + 3.4 * ((i + t) / 5) && y < 5.4 + 1.6 * ((i + t) / 5);
 }) || (y > 27 && y < 41 && x < 321 && Math.abs(z - 50) < 9);
-const cells = new Map();
+const cells = new Map(), whole = new Map();
 let first = 0, o = n * Stride, kept = 0, was = 0;
 const chunkOf = (x, y, z) => {
   const k = `${Math.floor(x / Size)} ${Math.floor(y / Size)} ${Math.floor(z / Size)}`;
@@ -27,7 +27,7 @@ const chunkOf = (x, y, z) => {
   if (!c) cells.set(k, (c = { lo: [x, y, z].map((v) => Math.floor(v / Size) * Size - 4), corners: new Map(), sums: [], tris: [] }));
   return c;
 };
-for (const [, count, ends, x0, y0, z0, unit] of said.cells) {
+for (const [layer, count, ends, x0, y0, z0, unit] of said.cells) {
   const at = (k, i) => bytes[k * n + first + i], small = (v) => (v > 127 ? v - 256 : v) / 127, tri = new Uint16Array(ends);
   for (let i = 0, w = 0; i < ends; i++) {
     let v = 0, by = 0, b;
@@ -43,7 +43,7 @@ for (const [, count, ends, x0, y0, z0, unit] of said.cells) {
     const x = x0 + (at(0, i) | (at(1, i) << 8)) * unit, y = y0 + (at(2, i) | (at(3, i) << 8)) * unit, z = z0 + (at(4, i) | (at(5, i) << 8)) * unit, look = said.looks[at(6, i)], tint = at(7, i) / 255, m = logged(at(15, i));
     const flow = said.looks[1].c, base = look.name === 'rock' ? look.c.map((v, k) => v + (flow[k] - v) * Math.min(1, tint * 2)) : look.c.map((v) => v * (0.75 + 0.5 * tint)), lit = [12, 13, 14].map((k) => (at(k, i) / 255) * m), open = at(11, i) / 255;
     const colour = look.kind === 9 ? look.c.map((v) => v * look.glows * 0.6) : base.map((v, k) => v * (lit[k] + 0.0006 * open));
-    return { x, y, z, colour, skip: look.kind === 6 || look.kind === 12, size: Math.max(0.2, off(x, y, z) * 0.0105) };
+    return { x, y, z, colour, skip: look.kind === 6 || look.kind === 12, size: Math.max(0.2, off(x, y, z) * (layer === 0 ? 0.0125 : 0.0078)) };
   });
   for (let t = 0; t < ends; t += 3) {
     const p = [own[tri[t]], own[tri[t + 1]], own[tri[t + 2]]];
@@ -57,7 +57,8 @@ for (const [, count, ends, x0, y0, z0, unit] of said.cells) {
       if (id === undefined) {
         id = c.sums.length;
         c.corners.set(key, id);
-        c.sums.push({ x: 0, y: 0, z: 0, c: [0, 0, 0], n: 0 });
+        if (!whole.has(key)) whole.set(key, { x: 0, y: 0, z: 0, c: [0, 0, 0], n: 0 });
+        c.sums.push(whole.get(key));
       }
       const m = c.sums[id], [qx, qz] = turned(q.x, q.z);
       m.x += qx;

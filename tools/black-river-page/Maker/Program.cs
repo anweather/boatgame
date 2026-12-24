@@ -102,13 +102,13 @@ public static class RiverMade
     static Chunk Make(Vector3 lo, int coarse)
     {
         float size = Size * coarse, grain = Grain * coarse;
-        var skin = GorgeSkin.Made(p => -rock.Air(p.x, p.y, p.z), lo, Cell * coarse, 1.4f);
+        var skin = coarse == 1 ? GorgeSkin.Made(p => -rock.Air(p.x, p.y, p.z), lo, Cell, 1.4f) : GorgeSkin.Made(p => -rock.Air(p.x, p.y, p.z), lo - Vector3.one * 0.45f, Cell * 2f * (GorgeSkin.Cells * Cell * 2f + 0.9f) / (GorgeSkin.Cells * Cell * 2f), 1.4f);
         if (skin.tris.Count == 0) return null;
         var tris = new List<int>();
         for (int t = 0; t < skin.tris.Count; t += 3)
         {
             var mid = (skin.at[skin.tris[t]] + skin.at[skin.tris[t + 1]] + skin.at[skin.tris[t + 2]]) / 3f;
-            if (Drowned(mid) || mid.x > 330f && mid.z < 0f || mid.x < -40f && mid.y > 13f && (mid.x > -61f || Mathf.Abs(mid.z + 95f) > 44f || mid.x < -124f)) continue;
+            if (Drowned(mid) || mid.x > 330f && mid.z < 0f || mid.x < -40f && mid.y > 13f && (mid.x > -57.8f || Mathf.Abs(mid.z + 95f) > 46.8f || mid.x < -124.5f)) continue;
             for (int c = 0; c < 3; c++) tris.Add(skin.tris[t + c]);
         }
         if (tris.Count == 0) return null;

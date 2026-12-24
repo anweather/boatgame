@@ -97,7 +97,7 @@ public static class BlackRiver
         Block(net, 146.5f, 3.7f, -89.5f, 1.5f, 1.3f, 1.2f, 0.4f, 0.1f);
         Pools(net, "the fork of the river", 122f, 146f, -99f, -75f, 3.24f);
         River(net, Loud, PassageKind.Canyon, LoudFlow, new[] { W(131f, -88f, 3.25f, 9f, 2.6f, 4f), W(137f, -82.5f, 3.22f, 8.4f, 2.5f, 5.5f), W(144f, -77f, 3.17f, 9f, 2.4f, 6.4f), W(150f, -71f, 3.1f, 7f, 2.2f, 6.8f), W(155f, -64f, 3.02f, 6.6f, 1.9f, 7f), W(158f, -57f, 2.92f, 6f, 1.5f, 7f), W(160f, -50f, 2.8f, 5.6f, 1f, 7f), W(161.5f, -45.5f, 2.72f, 6f, 1f, 7f) });
-        net.Hall("the hall of the fall", 164f, -7.2f, -36f, 11f, 11.5f, 19f, 0.3f).fallX = 0.18f;
+        net.Hall("the hall of the fall", 164f, -7.2f, -36f, 11f, 11.5f, 19f, 0.25f).fallX = 0.3f;
         River(net, FallPool, PassageKind.Tube, 5f, new[] { W(161.5f, -44f, Pool, 9f, 3.2f, 1f), W(162.5f, -37f, Pool, 11f, 3f, 1f), W(163.5f, -30f, Pool, 8f, 2.4f, 1f) });
         Pools(net, "the hall of the fall", 150f, 178f, -50f, -22f, Pool);
         Block(net, 156f, -5.4f, -31f, 1.4f, 1.2f, 1.6f, 0.5f, 0.3f);
@@ -149,9 +149,9 @@ public static class BlackRiver
         net.Add(OnFoot, PassageKind.Canyon, false, 1.2f, 0f, new[] { P(171f, -4.3f, -34f, 2.4f, 3f), P(181f, -4.2f, -30f, 1.8f, 2.8f), P(196f, -4.6f, -33f, 1.6f, 3f), P(212f, -5f, -26f, 1.7f, 3.2f), P(232f, -5.4f, -20f, 1.5f, 2.8f), P(247f, -5.6f, -7f, 1.7f, 2.6f), P(253f, -5.7f, 2f, 2f, 2.8f), P(256f, -5.8f, 6f, 2.4f, 3f) });
         net.Hall("the dry hall", 257f, -5.8f, 8f, 9f, 11f, 9f, 0.35f);
         net.Add("the way up under the arch", PassageKind.Tube, false, 1.2f, 0f, new[] { P(261f, -5.6f, 17f, 2.2f, 2.6f), P(270f, -5.4f, 34f, 2f, 2.3f), P(274f, -5.2f, 56f, 1.9f, 2.2f), P(271f, -4.6f, 80f, 1.8f, 2.1f), P(265f, -3.4f, 104f, 1.7f, 2.2f), P(266f, -1.8f, 126f, 1.7f, 2.2f), P(262f, 0.3f, 141f, 1.8f, 2.3f), P(256f, 1.15f, 147.3f, 1.9f, 2.3f), P(250.5f, 1.35f, 147.5f, 2f, 2.4f) });
-        Mark(net, CaveMark.Torches, 168.4f, -4.5f, -31f);
+        Mark(net, CaveMark.Torches, 172.8f, -4.2f, -33f);
         Mark(net, CaveMark.Torches, 256f, -5.6f, 13f);
-        Mark(net, CaveMark.Cairn, 173f, -4.2f, -33.4f);
+        Mark(net, CaveMark.Cairn, 176f, -4.2f, -31.4f);
         Mark(net, CaveMark.Cairn, 252f, -5.6f, 1f);
         Mark(net, CaveMark.Cairn, 262f, -5.6f, 15.4f);
     }

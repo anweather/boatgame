@@ -64,7 +64,7 @@ public class BlackRiverTests
         float time = Drift(crew, _ => pilot.ends, 900f, (_, dt) => pilot.Asks(dt), (c, t) =>
         {
             string at = pilot.through[Math.Min(pilot.leg, pilot.through.Length - 1)];
-            if (at != was) TestContext.Out.WriteLine($"{t:0} s: {Place(c)}");
+            if (at != was) TestContext.Out?.WriteLine($"{t:0} s: {Place(c)}");
             was = at;
             dark |= !c.lamp.lit;
             hardest = Math.Max(hardest, c.raft.knocked);
@@ -72,7 +72,7 @@ public class BlackRiverTests
             still += 1f / 30f;
             Assert.Less(still, 25f, $"stuck at {t:0} s: {Place(c)}");
         });
-        TestContext.Out.WriteLine($"{time:0} s, hardest knock {hardest:0.00}, {Place(crew)}");
+        TestContext.Out?.WriteLine($"{time:0} s, hardest knock {hardest:0.00}, {Place(crew)}");
         Assert.That(time, Is.InRange(480f, 720f));
         Assert.IsFalse(crew.raft.mastBroken);
         Assert.IsTrue(dark, "the last wave put the lamp out");
@@ -84,7 +84,7 @@ public class BlackRiverTests
     {
         var crew = AtTheCove();
         float time = Drift(crew, c => c.raft.over && c.where == RiverWhere.Ashore, 1500f, (c, _) => c.raft.over ? Swim(c, new Vector3(171f, -4f, -34f)) : new BodyAsks { yaw = 1.5f });
-        TestContext.Out.WriteLine($"{time:0} s, {Place(crew)}, feet {crew.Feet}");
+        TestContext.Out?.WriteLine($"{time:0} s, {Place(crew)}, feet {crew.Feet}");
         Assert.IsTrue(crew.raft.mastBroken && crew.raft.half && crew.lamp.lost, Place(crew));
         Assert.AreEqual(RiverWhere.Ashore, crew.where);
         Assert.AreEqual(0, crew.body.washed);
@@ -113,7 +113,9 @@ public class BlackRiverTests
             if (still == 0f) was = w.body.at;
             Assert.Less(still, 9f, $"stuck at {w.body.at} on the way to {w.way[Math.Min(w.next, w.way.Count - 1)]}, {w.next} of {w.way.Count}");
         }
-        TestContext.Out.WriteLine($"{time:0} s to the ledge");
+        TestContext.Out?.WriteLine($"{time:0} s to the ledge");
+        foreach (var mark in rock.net.marks.Where(m => m.mark == CaveMark.Torches && m.at.y < -3f))
+            Assert.IsTrue(rock.WaterAt(mark.at.x, mark.at.y, mark.at.z) <= mark.at.y, $"torches in the water at {mark.at}");
         Assert.AreEqual(0, w.body.washed);
     }
 
@@ -126,7 +128,7 @@ public class BlackRiverTests
             Assert.GreaterOrEqual(kinds.Select(s => s.kind).Distinct().Count(), 2, danger.name);
             foreach (var sign in kinds) Assert.Less(sign.from, danger.at, $"{danger.name}: {sign.kind}");
             float first = kinds.Min(s => s.from), time = Seconds(danger.way, first, danger.at);
-            TestContext.Out.WriteLine($"{danger.name}: the first sign {time:0} s before, by the current alone ({string.Join(", ", kinds.Select(s => $"{s.kind} {Seconds(danger.way, s.from, danger.at):0}"))})");
+            TestContext.Out?.WriteLine($"{danger.name}: the first sign {time:0} s before, by the current alone ({string.Join(", ", kinds.Select(s => $"{s.kind} {Seconds(danger.way, s.from, danger.at):0}"))})");
             Assert.Greater(time, danger.name == "the last wave" ? 8f : 20f, danger.name);
             Assert.GreaterOrEqual(kinds.Count(s => Seconds(danger.way, s.from, danger.at) > (danger.name == "the last wave" ? 6f : 9f)), 2, danger.name);
         }
@@ -182,7 +184,7 @@ public class BlackRiverTests
         var run = Run.Value;
         float At(float x, float y, float z) => run.Current(x, y, z).magnitude;
         float glass = At(20f, 3.6f, -127f), throat = At(-28f, 3.8f, -98f), race = At(192f, 1.85f, -104f), rain = At(246f, 0.43f, -84.5f), cove = At(-104f, 4f, -96f), low = At(60f, 3.55f, -115.5f);
-        TestContext.Out.WriteLine($"cove {cove:0.00}, throat {throat:0.00}, glass {glass:0.00}, low {low:0.00}, race {race:0.00}, rain {rain:0.00}");
+        TestContext.Out?.WriteLine($"cove {cove:0.00}, throat {throat:0.00}, glass {glass:0.00}, low {low:0.00}, race {race:0.00}, rain {rain:0.00}");
         Assert.Less(cove, 0.3f);
         Assert.Less(glass, 0.5f);
         Assert.Less(rain, 0.25f);
@@ -224,7 +226,7 @@ public class BlackRiverTests
         int pinned = 0;
         bool lay = false;
         float helped = Drift(hands, c => c.raft.at.x > 72f, 400f, Press, (c, _) => { lay |= c.high < 0.75f; if (c.raft.pinned) pinned++; });
-        TestContext.Out.WriteLine($"alone {alone:0} s, by hands {helped:0} s, lay down {lay}, pinned {pinned} steps, alone {caught}; {Place(idle)}");
+        TestContext.Out?.WriteLine($"alone {alone:0} s, by hands {helped:0} s, lay down {lay}, pinned {pinned} steps, alone {caught}; {Place(idle)}");
         Assert.IsTrue(lay);
         Assert.Less(helped, 60f);
         Assert.Greater(caught, 60);
@@ -266,7 +268,7 @@ public class BlackRiverTests
             return new BodyAsks { yaw = Mathf.Atan2(way.x, way.z), pitch = 0f, ahead = 1f, left = true, right = true };
         }
         float time = Drift(crew, c => c.raft.falls > 0f || c.raft.at.z < -79f, 200f, Back, (c, _) => held |= c.does == RiverDoes.HoldsTheLine);
-        TestContext.Out.WriteLine($"{time:0} s, {Place(crew)}");
+        TestContext.Out?.WriteLine($"{time:0} s, {Place(crew)}");
         Assert.IsTrue(held);
         Assert.IsFalse(crew.raft.falls > 0f || crew.raft.over, Place(crew));
         Assert.Less(crew.raft.at.z, -78.9f, Place(crew));
@@ -309,7 +311,7 @@ public class BlackRiverTests
         var mouth = HollowWayIn.InTheHall(new Vector3(326f, BlackRiver.Lake, -38.6f));
         var pillar = new Vector2(-22f, -72f) - new Vector2(mouth.x, mouth.z);
         var goes = HollowWayIn.InTheHall(last[^1].at) - HollowWayIn.InTheHall(last[^5].at);
-        TestContext.Out.WriteLine($"out at {mouth}, the pillar {pillar.magnitude:0} m off");
+        TestContext.Out?.WriteLine($"out at {mouth}, the pillar {pillar.magnitude:0} m off");
         Assert.That(pillar.magnitude, Is.InRange(15f, 45f));
         Assert.Greater(Vector2.Dot(pillar.normalized, new Vector2(goes.x, goes.z).normalized), 0.8f, "the pillar stands before one");
     }
