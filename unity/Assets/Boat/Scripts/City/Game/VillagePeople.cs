@@ -80,6 +80,7 @@ public class VillagePeople : MonoBehaviour
     readonly WayPlayersNear near = new();
     float last = float.NaN;
     bool makesWay;
+    readonly Dictionary<int, float> struck = new();
     int seed;
     Vector2 centre;
 
@@ -106,10 +107,13 @@ public class VillagePeople : MonoBehaviour
         foreach (var b in bodiesNear.Values) b.Dispose();
         bodiesNear.Clear();
         if (unpainted != null) Destroy(unpainted);
+        if (living != null) global::Living.Gone(living);
         Gone();
     }
 
     protected virtual void Gone() { }
+
+    LivingVillage living;
 
     protected virtual bool Wanted => CommandLine.Has(PeoplePicked.Flag) && HomeVillageLaid.Made;
 
@@ -384,6 +388,14 @@ public class VillagePeople : MonoBehaviour
             made.stools = Stools(made.alive.life);
             making = null;
             OnLaid(made.alive);
+            if (NewSounds.Ears)
+            {
+                global::Living.Gone(living);
+                living = LivingVillage.Of(made.alive);
+                var talk = made.talk;
+                if (talk != null) living.busy = i => talk.shown.Talks(i);
+                global::Living.Laid(living);
+            }
             centre = made.alive.middle;
             drawn ??= new VillageCrowd(crowdLook, WholeLook, made.far, made.bakes, made.rows, made.alive.life.people, GetsWet);
             foreach (var b in bodiesNear.Values) b.Dispose();
@@ -427,6 +439,14 @@ public class VillagePeople : MonoBehaviour
         return n;
     }
 
+    void Strikes(int person, in LiveNow n, Vector3 eye)
+    {
+        if (!n.seen || n.act == null || n.act.thing != PersonThing.Mallet) return;
+        float was = struck.TryGetValue(person, out float then) ? then : float.MaxValue;
+        struck[person] = n.actTime;
+        if (ActsHeard.Strikes(n.act, was, n.actTime, out int nth)) HeardHere.Play(ActsHeard.Blow(seed, person, nth, n.at, n.Turned), eye);
+    }
+
     void Everybody(Vector3 eye, float t)
     {
         var people = made.alive.life.people;
@@ -436,11 +456,14 @@ public class VillagePeople : MonoBehaviour
         {
             var n = NowOf(p, t, eye);
             now.Add(n);
+            if (n.seen && n.walks) Walkers.Is(p.index, n.at);
             float far = n.seen ? (n.at - eye).magnitude : float.PositiveInfinity;
+            Strikes(p.index, n, eye);
             metres.Add(wasWhole.Contains(p.index) ? far - Lets : far);
         }
         MakeWay(t, people, eye);
         Solid(t, people);
+        living?.Stands(now, t);
         var levels = LevelsOf(metres);
         shownWhole = shownBaked = shownPlain = 0;
         wasWhole.Clear();

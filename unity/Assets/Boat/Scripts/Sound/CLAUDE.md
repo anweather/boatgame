@@ -73,6 +73,39 @@ the switch the loops' pitches bend a quarter as far (`RecordedParts.Pitch`), the
 and what only the ear can settle: `../../../../../docs/research/sound/T181.md`. Cost: the banks 4.8 MB in the build;
 362 s of loops as floats (32 MB) once made. `core/Tests.Sound/PartsMixerTests`.
 
+**One sound out of seven, `-ears` (brief 235; off by default, a part of `-all-new`; the user's ear decides).** The parts below (the ears, the voyage's
+levels, places, the sea, hands and feet, the living of towns, what was silent) play as one. What holds for all of them:
+- **A new sound:** a short one by `OneShots.Play` (a bank and its cut, or a recipe: made on a worker, played when ready, laid into a clip that goes
+  round), a loop by `Voices.Loop(group, null, ...)` and then `LoopsHeld.Into` (mixed on a worker, kept packed as `HeldSamples`, let go when nobody has
+  heard it for two minutes). A bank is read by `BankReader`, a piece a frame. Never `Noise.Clip`, `Resources.Load` or a mix on the main thread.
+- **How loud:** its group's line in `Truly`; a volume set by hand is multiplied by `NewSounds.Unlifted`.
+- **What gives way** when all forty voices are busy: `WhichPlays.Matters`: what one is doing last, then what warns, the crowd, its work, birds, an echo first.
+- **What is dulled:** all that is placed, by `EarsHeard`; what goes all round says so (`Voice.bed`); the boat one stands on is not walled off from itself.
+- **Two of a kind:** a town's own recordings keep what no person makes and its crowd, the living has the rest (`TownOrLiving`). On land the open sea is a quarter
+  as loud, for the surf is there. Crickets are many and none for long (`NightSingers`). A small surf has no rumble and falls off sooner (`SurfHeard.LowCut`, `SteepBy`).
+- **Memory:** 78 MB at the very most, 18 MB in the build (`core/Tests.Sound/SoundHeldTests` adds it up: a new bank goes in there).
+- **Hear it with no Unity:** `node tools/sound/voyage.mjs ears [only=home,walk]` (`core/SoundRender/OneSound`: the raft truly sailed, home and a great town with
+  their people, both ears, the room, the ceiling) says what is noticed first at fifteen places; `python3 tools/sound/steady.py <folder>` finds a pitch that goes on too
+  long; `node tools/sound/voyage.mjs page` makes the user's page (`docs/design/studies/all-by-ear/`). No Unity has played it and nobody has heard it.
+
+**The ears, `-ears` (brief 221):** brings `-sound-2` and `-sound-3` with it, and every kind of sound a
+level of its own (`EarLevels`, by the voice's group; 1 for all without the switch), written by the bench. Stand in ten places and listen
+with no Unity: `node tools/sound/hear.mjs [place]`; ask a machine what it hears: `node tools/sound/sound.mjs listen <wav>`, `critic <folder>`
+(`../../../../../docs/research/sound/ears.md`, with where it may be believed). `core/Tests.Sound/EarLevelsTests`.
+
+**Where one is, by ear, `-ears` (#1414, #1416, #1430, #1445, #1512, #1514; off by default, in `-all-new`, turns `-sound-2` and `-sound-3` on; the user's
+ear decides):** the plain sums: `EarPlace` (93 rays round the ears, three a frame, and the ground a way off: how open, how roofed, the door, the lee,
+the height; eased over 0.5 s), `Stuffs` (what a wall swallows, gives back and lets through; guessed from a thing's or its material's name), `RoomMade`
+and `RoomEcho` (six first echoes and a tail, faded from room to room), `Farness` (the air's dulling, smeared edges, land's shadow), `EarWants` (what each
+ear is to get of a sound at a place, all round, on things or one's own), `EarPath` (two ears: lag, shade, darker astern; `-ears speakers` leaves the lag
+out and leans harder), `EchoBack` (a cliff or a stone wall answers `EchoBack.Answers`' groups), `SurfLine` (five points along the surf), `Groves` (stands of palm,
+leaf, reed, grass, needles, each by the gust over it), `RainOn` (thatch, deck, sail, leaves, sand, water, hat, the drip after). Unity's thin side:
+`EarsHeard` and `PlacesSound` on the listener, `RoomPlayed` before `UnderEar`, `EarPathPlayed` on every voice (`Voices` makes its sources flat and hands
+the fall to the path). Under it `WorldSound` plays no surf and no wood of its own, and a hut is not `Sheltered`. The banks: `RecordedParts.Places`
+(`PlaceParts.cs`), `docs/research/sound/places.json`. A town's voices (`TownSound`) keep their own fall, walls and
+doors (`Voice.workedOut`) and take the two ears and the room. The murmurs (`HumsHeard`) go the same way (`Voices.Placed`); crew voices (`NetVoice`) still use Unity's own pan and have no room.
+Walks to listen to: `docs/design/studies/places-by-ear/`; `core/Tests.Sound/EarPlaceTests`, `EarPathTests`.
+
 **The old song and the great storm, `-song` (#1628, #1648; off by default, the user's ear decides):** the tune is data
 (`OldSong`: a note's pitch, length and syllable; `Timed` lays it in seconds), sung by `SungVoice` (a pitch that slides and
 drifts, harmonics weighed by the mouth's shape, breath; a `Singer` a voice), played by `SongPlayers` (the shell, five
@@ -88,6 +121,47 @@ in `SoundParts/CREDITS.md`), while whoever lays the town has handed over its roo
 `node tools/sound/town.mjs twin cap-landing`; `core/Tests.Sound/TownHearingTests` holds them together. What sounds, where and
 when, and how to make it again: `../../../../../docs/design/cities/cap/sound.md`.
 The home village is heard the same way (`-village-weather`): its list is written by `City/Game/HomeVillageHeard`, its three loops by `tools/sound/home-village.py`; rain takes a loop down by its `wet`.
+
+**The whole mix, `-ears` (#1436; off by default, with `-all-new` on; the user's ear decides):** one switch over all of it: it
+turns `-sound-2` and `-sound-3` on (`NewSounds`) and then
+- **how loud:** `Truly` holds how loud things truly are (dB as a meter beside a person standing there would read) and lays them on
+  a loudspeaker's range at half the span (`Lufs`), so a still night is quiet and a storm loud. A loop's volume follows from its own
+  clip's loudness (`Loudness`, LUFS), so **a new clip needs no new level**; a one-shot keeps its maker's level moved by its group's
+  share (`Truly.Share`, dB; a group not in the table sounds as loud as without the switch). Nothing is turned down for a voice
+  (`HumRoom.Share` is 1). To make a thing louder change its line in `Truly`, never another's.
+- **the lift and the ceiling:** the listener lifts all by 14 dB and holds it under -1.5 dBFS (`SoftCeiling`, `EarCeiling`), so
+  **a sound that goes round `Voices` must multiply its volume by `NewSounds.Unlifted`** or be 14 dB too loud (the friends' voices,
+  the meteor's hum do).
+- **which plays:** `Voices.Play` never starts what cannot be heard at the ears (-66 dB) and, with forty busy, gives the place of what matters
+  least, and of those the quietest (`WhichPlays`); a loop unheard for 2 s sleeps and wakes in step (`LoopAsleep`, `Voices.Rested`).
+- **nothing twice:** a loop over 10 s is read as seeded stretches laid over each other (`NeverTwice`, `EndlessRun`, a streamed clip),
+  its slow swells evened (`Truly.Evened`); each one-shot a little apart in pitch and loudness (`NeverTwice.Jig`).
+
+Heard as a whole: `node tools/sound/voyage.mjs` renders the voyage of twenty minutes (`core/SoundRender/Voyage`) as today, as
+chosen and with `-ears`, and says what is noticed first at each place beside what should be
+(`docs/design/studies/the-voyage-by-ear/`). `core/Tests.Sound/EarsTests`. No Unity has played it and nobody has heard it.
+
+**Hands, feet, oars and hulls, `-ears` (223, #1415, #1437; off by default, a part of `-all-new`, the user's ear decides):**
+under the switch `DeedSound` hands what the body does to `HandsAndFeetHeard`, and nothing of it is a kept clip: each sound
+is a short list of real pieces laid in time (`TouchLaid`), mixed as it happens (`TouchMixer`, 0.11 to 0.17 ms a step in .NET)
+into one of 26 clips that go round (`TouchSounds`; 3.4 MB, and the bank 11 MB as floats). The bank is
+`Resources/SoundParts/touch.ogg` (about 1 MB; credits in `CREDITS-touch.md` there), cut by
+`python tools/sound/touch-parts.py <root> <recordings> <out>` from `docs/research/sound/223-touch.json`, which also writes
+`TouchPieces.cs` (not by hand). One recording a ground, so all a walk's steps are one pair of feet. The rules, all plain:
+
+- `StepsHeard`: a footfall is a heel, the sole after it and the toe's push, their order, spacing and weight by speed, load,
+  fall and turn; a deck is hollow between beams, a creaking board always the same board. `StepsGait` says when a foot falls.
+- `Touches`: one rule for two things that touch (`TouchStuff`, thirteen stuffs): the squared speed and the lighter's weight
+  make it loud, weight makes it deep, the softer of the two makes it dull, a hand on it makes it short; and what hands do in
+  that rule (take, set down, haul, knot, lid, coins, carve, light, poke). A new thing is a stuff and a weight in `HeldStuffs`,
+  an old asked name a line in `HandStuffs.Asked`; never a new recipe.
+- `RowingHeard` (a stroke; `Apart`: two rowers come together over about seven strokes), `HullsHeard` (a hull on sand, rock,
+  dock or hull, told by `Boats/HullTouched`), `BodyHeard` (breath only when spent, a shiver in cold rain, a cloak in wind),
+  `WalkersHeard` (crew mates and whoever says `World/Walkers.Is`: the two nearest step by step, the rest one shuffle).
+- `TouchLevels`: how loud each. Voice groups: `Steps`, `Hands`, `Oars`, `Hulls`, `Body`, `Others`.
+
+`soundrender hands-and-feet <folder> <banks> [bare]` writes nine places three ways; the rounds and the numbers are in
+`../../../../../docs/research/sound/223.md`; `core/Tests.Sound/HandsAndFeetTests`. Nobody has judged it by ear.
 
 ## As a module (R25)
 
@@ -269,6 +343,24 @@ sentence, sinks through it and drops at its end, or climbs for a question. About
 1.55 to 14 m (`HumRoom`), dulled behind something solid; for the one talked to (`Hums.TalkedTo`) the surf, wash, wind and leaves go 3 dB down; a next line cuts the last. Held by number to four real readers (pitch spread, pitch movement, share voiced, noise,
 bands); no ear has judged it but the user's. `soundrender murmurs <folder>` writes the ten manners and three of home.
 
+## Home and the towns lived in (`-ears`, brief 225; off by default, the user's ear decides)
+
+What people are drawn doing is what is heard. Whoever draws a village or a city hands it over as an `ILivingPlace` (`World/Living.cs`; `City/Game/LivingVillage`,
+`LivingCity`): who is near, where, what their hands are at (the act's name, or a town's trade), who has the word, and the place's things (a pot, a well, a quay, each home).
+
+- **The rules** (`LivingHeard`, plain): the four loudest pairs of hands stroke by stroke, in bouts and rests; everybody else's work and all talk too far to follow as two beds, as loud
+  as those people together are (`LivingBeds`: made of that town's own tools and of its own people saying its own lines); laughs, coughs, yawns, calls; cock, dogs, hens, insects by the
+  hour, hushed before rain. All on the clock and the seed: two players hear the same stroke.
+- **What each deed sounds like** is one table, `LivingDeeds`: a new act or trade is a row (or a word in `Like`), a town's own sound a row with its town. No two towns share theirs
+  (`LivingHeardTests`).
+- **People's murmur** is made one of three ways (`VoicesMade`, `-ears-voices 1`, `2`, `3`): the hum made from numbers, bettered (`HumMade.Bettered`); nonsense in runs of
+  syllables from people who truly spoke gibberish, moved to the line's own melody (`SpokenNonsense`, `SpokenBits`); the hum's chest under the nonsense's mouth. 2 when no number is given.
+  Not readings of books: cut into syllables they still gave whole words.
+- **The clips**: `Resources/LivingSound`, all CC0 (`CREDITS.md`), 3.2 MB; a shared bank, the beds, one bank a town, only the nearest town's loaded. Made again by
+  `tools/sound/living_cut.py` and `living_speech.py` from `docs/research/sound/living/living.json`.
+- `LivingSound` is Unity's thin side. Renders with no Unity: `soundrender living <folder> <banks> home:new:16.95:180 town:new:chalk:19.5:30:lane people`. What was measured and what is
+  still false: `../../../../../docs/research/sound/living/README.md`.
+
 ## Wind in the woods (#202)
 
 On an island planted with `-island-plants`, `WorldSound.Wood` plays `WoodVoices`' four voices from `WoodRecipes`' loops
@@ -279,7 +371,33 @@ what grows within 40 m and the wind there make it, from where most of it stands.
 **The legends' (#1633, #1635):** `LegendRecipes`: the hush, the rush, the first bird, a drip, a breath, asked for by name
 (`Legend: hush` and so on) at the moments of `LegendHeard`. Nobody has judged them by ear.
 
+**What was new and silent (what one hears):** `HereRecipes` (four takes of each, none twice running), asked for by `World/HeardHere`: names, loudness, how
+far each is heard, how late (a tread by the rock, all else by the air), and how much it matters when all 40 voices are busy (`VoiceRoom`: the least goes
+first; a sound not named there matters as `Usual`, so nothing changed for the rest). When each is heard is plain and lies by what makes it:
+`Legend/DinosaurVoices`, `Life/BirdsMurmur` (the birds' murmur, `WorldSound.Rookery`; it stops at the hush, the wind goes on), `Life/Ashore/AshoreHeard`,
+`World/AfloatHeard`, `IslandMaker/City/HomeVillage/HomeRuinHeard`, `City/Game/AboardHeard`, `People/ActsHeard`; `World/Uneven` gives moments never evenly
+apart. `soundrender heard <folder> [levels] [-sound-2]` writes the page's sounds or how far each is heard; the page:
+`../../../../../docs/design/studies/what-one-hears/listen.html`. Nobody has judged them by ear.
+
 ## The whale (#1502)
 
 `WhaleRecipes`: the blow, the breath drawn, the tail's water, the old one's song and the same song as a raft's logs give it back. Asked for by name; names, loudness and
 how late a sound comes are `World/WhaleHeard`. Nobody has judged them by ear. `soundrender` writes them (`whale-*.wav`), the blow at four distances.
+
+## The sea by ear (`-ears`, brief 222)
+
+Off by default, in `-all-new`; it brings `-sound-2` and `-sound-3` with it (`NewSounds.Ears`). Then `SeaSound` makes no wind, wash, hull or creak
+of its own and `DeedSound` no flap or fill: `SeaByEarSound` (Unity, thin) reads the nearest boat and the sea 60 times a second at most into
+`BoatFelt` and `SeaFelt`, `SeaByEar` says what is heard, `Voices` plays it where it comes from. Plain C#, the same in the core's renderer:
+
+- `HullHeard`: eight places round the waterline; water that climbs a side strikes it (`Lap`, `Slap`, `Blow` by how fast it closes), water that leaves
+  drains (`Suck`), on a calm night drips. A strike far weaker than that side's last ones is not heard (`StandsOut`).
+- `TimbersHeard`: `Stick`, a part that holds by its grip and slips when its load has moved farther: lashings, mast, yard, block, steering oar, the
+  ship's nine frames each a lag behind the one before; logs knock when they rack. Near breaking the mast creaks oftener and louder (`StrainSign`).
+- `SailHeard`: silent while full, a flutter from 15 degrees of attack, cracks under it, one thump as it fills.
+- `OpenSeaHeard`, `CrestsHeard`: four seas from four recordings and a still one that is nearly nothing; the wind less in a trough; a gust over the
+  tops (45 m upwind), then in the rigging, then in the ears; a big wave heard from its side; crests from where the game's own waves break.
+- What each plays, how loud and how far: `SeaTakes`; the pieces' lengths `SeaPieces` (written by the tool); `SeaBanks` keeps the takes. A new recording: `docs/research/sound/the-sea-by-ear.json`, then `python3 tools/sound/takes.py <it> . <recordings> <wavs> [bank]`.
+- Hear it with no Unity: `soundrender sea-by-ear <folder> <wavs> <-sound-3's banks as WAVs> [only=8-gale]` sails the game's own raft and ship through
+  eight places, each now, before and new. `core/Tests.Sound/SeaByEarTests`. The rounds, the numbers and what is unsure:
+  `../../../../../docs/research/sound/the-sea-by-ear.md`. Nobody has heard it.

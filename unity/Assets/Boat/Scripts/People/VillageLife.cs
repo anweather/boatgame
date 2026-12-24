@@ -147,6 +147,8 @@ public sealed class VillageLife
 
     float Starts(string place, int beat) => beat * Beat - Offset(place);
 
+    public float IntoBeat(string place, float t) => t - Starts(place, BeatOf(place, t));
+
     public static string Does(PersonAct a)
     {
         int comma = a.name.IndexOf(',');

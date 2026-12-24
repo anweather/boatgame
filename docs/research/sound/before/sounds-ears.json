@@ -1,0 +1,6966 @@
+[
+ {
+  "clip": "anchor.wav",
+  "hears": [
+   [
+    "Sound effect",
+    0.12
+   ],
+   [
+    "Music",
+    0.11
+   ],
+   [
+    "Machine gun",
+    0.06
+   ],
+   [
+    "Static",
+    0.05
+   ],
+   [
+    "Gunshot, gunfire",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "a synthesizer",
+    0.15
+   ],
+   [
+    "radio interference",
+    0.12
+   ],
+   [
+    "electronic beeps",
+    0.11
+   ],
+   [
+    "a computer game",
+    0.11
+   ],
+   [
+    "static hiss",
+    0.09
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.14,
+  "loud": -24.8,
+  "peak": -6.1,
+  "swing": 66.3,
+  "finds": [
+   "by words it is nearest \"a synthesizer\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-charm-chime.wav",
+  "hears": [
+   [
+    "Doorbell",
+    0.17
+   ],
+   [
+    "Ding-dong",
+    0.15
+   ],
+   [
+    "Ding",
+    0.14
+   ],
+   [
+    "Clang",
+    0.09
+   ],
+   [
+    "Music",
+    0.03
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.28
+   ],
+   [
+    "a helicopter",
+    0.05
+   ],
+   [
+    "a wooden knock",
+    0.05
+   ],
+   [
+    "a computer game",
+    0.03
+   ],
+   [
+    "frying food",
+    0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.92,
+  "loud": -13.4,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-door-baleen.wav",
+  "hears": [
+   [
+    "Sine wave",
+    0.11
+   ],
+   [
+    "Music",
+    0.11
+   ],
+   [
+    "Sound effect",
+    0.08
+   ],
+   [
+    "Sidetone",
+    0.07
+   ],
+   [
+    "Chirp tone",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.16
+   ],
+   [
+    "static hiss",
+    0.05
+   ],
+   [
+    "a helicopter",
+    0.02
+   ],
+   [
+    "a synthesizer",
+    -0.0
+   ],
+   [
+    "wading through water",
+    -0.04
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.12,
+  "loud": -13.0,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-door-rattle.wav",
+  "hears": [
+   [
+    "Music",
+    0.31
+   ],
+   [
+    "Wood block",
+    0.07
+   ],
+   [
+    "Synthesizer",
+    0.06
+   ],
+   [
+    "Musical instrument",
+    0.06
+   ],
+   [
+    "Drum machine",
+    0.05
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.12
+   ],
+   [
+    "electronic beeps",
+    0.07
+   ],
+   [
+    "a synthesizer",
+    0.06
+   ],
+   [
+    "a helicopter",
+    0.02
+   ],
+   [
+    "footsteps on wooden boards",
+    -0.03
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "market"
+   ],
+   "own": null
+  },
+  "alive": 0.35,
+  "loud": -24.2,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "asked-hurry-light.wav",
+  "hears": [
+   [
+    "Busy signal",
+    0.19
+   ],
+   [
+    "Dial tone",
+    0.18
+   ],
+   [
+    "Sine wave",
+    0.13
+   ],
+   [
+    "Ding-dong",
+    0.05
+   ],
+   [
+    "Beep, bleep",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.3
+   ],
+   [
+    "a helicopter",
+    0.08
+   ],
+   [
+    "a wooden knock",
+    0.07
+   ],
+   [
+    "a computer game",
+    0.04
+   ],
+   [
+    "a jet engine",
+    0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.9,
+  "loud": -12.1,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-ice-roar.wav",
+  "hears": [
+   [
+    "Pink noise",
+    0.53
+   ],
+   [
+    "White noise",
+    0.19
+   ],
+   [
+    "Music",
+    0.07
+   ],
+   [
+    "Noise",
+    0.05
+   ],
+   [
+    "Rustle",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "waves breaking on a sandy beach",
+    0.11
+   ],
+   [
+    "a synthesizer",
+    0.1
+   ],
+   [
+    "a waterfall",
+    0.09
+   ],
+   [
+    "wind in palm leaves",
+    0.08
+   ],
+   [
+    "a storm at sea",
+    0.08
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.63,
+  "loud": -20.1,
+  "peak": -0.9,
+  "swing": 8.8,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "asked-legend-first-bird.wav",
+  "hears": [
+   [
+    "Chirp tone",
+    0.08
+   ],
+   [
+    "Music",
+    0.08
+   ],
+   [
+    "Sound effect",
+    0.06
+   ],
+   [
+    "Speech",
+    0.02
+   ],
+   [
+    "Silence",
+    0.02
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.13
+   ],
+   [
+    "a computer game",
+    -0.01
+   ],
+   [
+    "radio interference",
+    -0.03
+   ],
+   [
+    "a synthesizer",
+    -0.03
+   ],
+   [
+    "a wooden knock",
+    -0.04
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.16,
+  "loud": -12.6,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-long-neck-call.wav",
+  "hears": [
+   [
+    "Music",
+    0.4
+   ],
+   [
+    "Sonar",
+    0.04
+   ],
+   [
+    "Ambient music",
+    0.04
+   ],
+   [
+    "Sound effect",
+    0.04
+   ],
+   [
+    "Synthesizer",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "an air conditioner",
+    0.18
+   ],
+   [
+    "a vacuum cleaner",
+    0.14
+   ],
+   [
+    "a machine humming",
+    0.12
+   ],
+   [
+    "a synthesizer",
+    0.1
+   ],
+   [
+    "electronic beeps",
+    0.09
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.4,
+  "loud": -14.7,
+  "peak": -0.9,
+  "swing": 12.4,
+  "finds": [
+   "by words it is nearest \"an air conditioner\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-long-neck-tears.wav",
+  "hears": [
+   [
+    "Sound effect",
+    0.22
+   ],
+   [
+    "Machine gun",
+    0.12
+   ],
+   [
+    "Gunshot, gunfire",
+    0.09
+   ],
+   [
+    "Music",
+    0.06
+   ],
+   [
+    "Clang",
+    0.03
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.07
+   ],
+   [
+    "a wooden knock",
+    0.07
+   ],
+   [
+    "footsteps on wooden boards",
+    0.01
+   ],
+   [
+    "a synthesizer",
+    -0.01
+   ],
+   [
+    "a campfire crackling",
+    -0.02
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.56,
+  "loud": -21.6,
+  "peak": -0.9,
+  "swing": 6.9,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-pole-strike.wav",
+  "hears": [
+   [
+    "Music",
+    0.18
+   ],
+   [
+    "Silence",
+    0.04
+   ],
+   [
+    "Sound effect",
+    0.02
+   ],
+   [
+    "Speech",
+    0.02
+   ],
+   [
+    "Musical instrument",
+    0.02
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.17
+   ],
+   [
+    "a synthesizer",
+    0.1
+   ],
+   [
+    "electronic beeps",
+    0.08
+   ],
+   [
+    "footsteps on wooden boards",
+    0.0
+   ],
+   [
+    "a helicopter",
+    -0.0
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "market"
+   ],
+   "own": null
+  },
+  "alive": 0.53,
+  "loud": -25.8,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "asked-trade-gull.wav",
+  "hears": [
+   [
+    "Boing",
+    0.06
+   ],
+   [
+    "Siren",
+    0.05
+   ],
+   [
+    "Music",
+    0.04
+   ],
+   [
+    "Alarm",
+    0.03
+   ],
+   [
+    "Chirp tone",
+    0.02
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.12
+   ],
+   [
+    "a synthesizer",
+    0.01
+   ],
+   [
+    "a helicopter",
+    -0.01
+   ],
+   [
+    "a jet engine",
+    -0.03
+   ],
+   [
+    "a computer game",
+    -0.03
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.67,
+  "loud": -8.9,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "falls.wav",
+  "hears": [
+   [
+    "Pink noise",
+    0.31
+   ],
+   [
+    "Waterfall",
+    0.18
+   ],
+   [
+    "White noise",
+    0.11
+   ],
+   [
+    "Static",
+    0.08
+   ],
+   [
+    "Noise",
+    0.07
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.23
+   ],
+   [
+    "white noise",
+    0.14
+   ],
+   [
+    "wind in palm leaves",
+    0.09
+   ],
+   [
+    "heavy rain",
+    0.09
+   ],
+   [
+    "rain falling on open water",
+    0.09
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "falls",
+    "leaves",
+    "rain"
+   ],
+   "own": 0.5
+  },
+  "alive": 0.2,
+  "loud": -15.8,
+  "peak": -0.7,
+  "swing": 0.8,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "hull-slow.wav",
+  "hears": [
+   [
+    "Pink noise",
+    0.35
+   ],
+   [
+    "Ocean",
+    0.24
+   ],
+   [
+    "Waves, surf",
+    0.23
+   ],
+   [
+    "Waterfall",
+    0.12
+   ],
+   [
+    "Wind",
+    0.11
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.16
+   ],
+   [
+    "radio interference",
+    0.16
+   ],
+   [
+    "waves breaking on a sandy beach",
+    0.14
+   ],
+   [
+    "a vacuum cleaner",
+    0.11
+   ],
+   [
+    "wading through water",
+    0.09
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": 0.66
+  },
+  "alive": 0.32,
+  "loud": -33.5,
+  "peak": -22.2,
+  "swing": 4.5,
+  "finds": [
+   "by words it is nearest \"static hiss\"",
+   "it is heard as made, not recorded (32% alive; the least of the real ones 55%)"
+  ],
+  "weight": 3.5,
+  "odd": []
+ },
+ {
+  "clip": "knocks-door-mat.wav",
+  "hears": [
+   [
+    "Whack, thwack",
+    0.2
+   ],
+   [
+    "Music",
+    0.15
+   ],
+   [
+    "Bang",
+    0.14
+   ],
+   [
+    "Sound effect",
+    0.14
+   ],
+   [
+    "Drum",
+    0.11
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.05
+   ],
+   [
+    "electronic beeps",
+    -0.0
+   ],
+   [
+    "footsteps on wooden boards",
+    -0.07
+   ],
+   [
+    "a helicopter",
+    -0.09
+   ],
+   [
+    "a synthesizer",
+    -0.1
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "boards",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.48,
+  "loud": -19.5,
+  "peak": -0.9,
+  "swing": 15.2,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "knocks-pole-fend.wav",
+  "hears": [
+   [
+    "Music",
+    0.25
+   ],
+   [
+    "Silence",
+    0.05
+   ],
+   [
+    "Synthesizer",
+    0.03
+   ],
+   [
+    "Speech",
+    0.03
+   ],
+   [
+    "Musical instrument",
+    0.02
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.14
+   ],
+   [
+    "electronic beeps",
+    0.05
+   ],
+   [
+    "a synthesizer",
+    0.04
+   ],
+   [
+    "footsteps on wooden boards",
+    0.01
+   ],
+   [
+    "an oar striking the water",
+    -0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.43,
+  "loud": -24.0,
+  "peak": -2.0,
+  "swing": 50.9,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "mast-creak.wav",
+  "hears": [
+   [
+    "Silence",
+    0.12
+   ],
+   [
+    "Sound effect",
+    0.11
+   ],
+   [
+    "Music",
+    0.07
+   ],
+   [
+    "Drum",
+    0.03
+   ],
+   [
+    "Vehicle",
+    0.02
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.15
+   ],
+   [
+    "a wooden knock",
+    0.11
+   ],
+   [
+    "a computer game",
+    0.1
+   ],
+   [
+    "a synthesizer",
+    0.08
+   ],
+   [
+    "a crowd in a market",
+    0.07
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "market"
+   ],
+   "own": null
+  },
+  "alive": 0.24,
+  "loud": -32.4,
+  "peak": -10.1,
+  "swing": 66.4,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": [
+   [
+    12,
+    "Sound effect (0.17)"
+   ]
+  ]
+ },
+ {
+  "clip": "oars-sea.wav",
+  "hears": [
+   [
+    "Music",
+    0.15
+   ],
+   [
+    "Whip",
+    0.08
+   ],
+   [
+    "Sound effect",
+    0.04
+   ],
+   [
+    "Waves, surf",
+    0.04
+   ],
+   [
+    "Ocean",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "bubbles in a fish tank",
+    0.28
+   ],
+   [
+    "wading through water",
+    0.24
+   ],
+   [
+    "water lapping against a wooden raft",
+    0.14
+   ],
+   [
+    "an oar striking the water",
+    0.13
+   ],
+   [
+    "electronic beeps",
+    0.13
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.03,
+  "loud": -26.0,
+  "peak": -1.4,
+  "swing": 2.0,
+  "finds": [
+   "the same stretch comes back every 22.4 s (25% alike): longer loop, or more takes",
+   "by words it is nearest \"bubbles in a fish tank\""
+  ],
+  "weight": 2.7,
+  "odd": []
+ },
+ {
+  "clip": "rain-light.wav",
+  "hears": [
+   [
+    "Rain on surface",
+    0.83
+   ],
+   [
+    "Rain",
+    0.79
+   ],
+   [
+    "Raindrop",
+    0.62
+   ],
+   [
+    "Thunderstorm",
+    0.02
+   ],
+   [
+    "Speech",
+    0.02
+   ]
+  ],
+  "words": [
+   [
+    "rain falling on open water",
+    0.22
+   ],
+   [
+    "rain on a thatched roof",
+    0.17
+   ],
+   [
+    "a sail flapping in the wind",
+    0.14
+   ],
+   [
+    "heavy rain",
+    0.13
+   ],
+   [
+    "a stream running over stones",
+    0.08
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "rain",
+    "roof-rain",
+    "leaves"
+   ],
+   "own": 0.45
+  },
+  "alive": 0.79,
+  "loud": -26.1,
+  "peak": -5.8,
+  "swing": 0.3,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "sea-calm.wav",
+  "hears": [
+   [
+    "Ocean",
+    0.46
+   ],
+   [
+    "Waves, surf",
+    0.41
+   ],
+   [
+    "Boat, Water vehicle",
+    0.41
+   ],
+   [
+    "Wind",
+    0.33
+   ],
+   [
+    "Wind noise (microphone)",
+    0.29
+   ]
+  ],
+  "words": [
+   [
+    "waves breaking on a sandy beach",
+    0.18
+   ],
+   [
+    "water lapping against a wooden raft",
+    0.17
+   ],
+   [
+    "wading through water",
+    0.16
+   ],
+   [
+    "the open sea heard from a small sailing boat",
+    0.16
+   ],
+   [
+    "a storm at sea",
+    0.13
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "surf"
+   ],
+   "own": 0.5
+  },
+  "alive": 0.85,
+  "loud": -30.0,
+  "peak": -10.6,
+  "swing": 3.5,
+  "finds": [
+   "at 30.2 s it is suddenly 9 dB louder",
+   "at 40.8 s it is suddenly 15 dB louder",
+   "at 44.5 s it is suddenly 13 dB louder"
+  ],
+  "weight": 2.1,
+  "odd": []
+ },
+ {
+  "clip": "stream-plain.wav",
+  "hears": [
+   [
+    "Wind noise (microphone)",
+    0.14
+   ],
+   [
+    "Wind",
+    0.13
+   ],
+   [
+    "Waves, surf",
+    0.1
+   ],
+   [
+    "Rain",
+    0.1
+   ],
+   [
+    "Ocean",
+    0.09
+   ]
+  ],
+  "words": [
+   [
+    "a sail flapping in the wind",
+    0.24
+   ],
+   [
+    "static hiss",
+    0.21
+   ],
+   [
+    "radio interference",
+    0.21
+   ],
+   [
+    "wind in palm leaves",
+    0.14
+   ],
+   [
+    "an air conditioner",
+    0.12
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "leaves",
+    "lapping"
+   ],
+   "own": 2.76
+  },
+  "alive": 0.48,
+  "loud": -20.2,
+  "peak": -11.4,
+  "swing": 1.6,
+  "finds": [
+   "it lies outside its real recordings (2.76 of their reach)",
+   "it lies nearer the real recordings of: wind"
+  ],
+  "weight": 5.0,
+  "odd": []
+ },
+ {
+  "clip": "swim.wav",
+  "hears": [
+   [
+    "Plop",
+    0.15
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.09
+   ],
+   [
+    "White noise",
+    0.08
+   ],
+   [
+    "Static",
+    0.08
+   ],
+   [
+    "Sound effect",
+    0.06
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.1
+   ],
+   [
+    "electronic beeps",
+    0.06
+   ],
+   [
+    "wading through water",
+    0.03
+   ],
+   [
+    "a waterfall",
+    0.02
+   ],
+   [
+    "a synthesizer",
+    0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.17,
+  "loud": -25.6,
+  "peak": -11.4,
+  "swing": 9.7,
+  "finds": [
+   "by words it is nearest \"static hiss\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "thunder-near.wav",
+  "hears": [
+   [
+    "Eruption",
+    0.18
+   ],
+   [
+    "Thunder",
+    0.12
+   ],
+   [
+    "Silence",
+    0.09
+   ],
+   [
+    "Explosion",
+    0.09
+   ],
+   [
+    "Vehicle",
+    0.08
+   ]
+  ],
+  "words": [
+   [
+    "a synthesizer",
+    0.12
+   ],
+   [
+    "a helicopter",
+    0.11
+   ],
+   [
+    "a jet engine",
+    0.11
+   ],
+   [
+    "static hiss",
+    0.08
+   ],
+   [
+    "radio interference",
+    0.06
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": 2.23
+  },
+  "alive": 0.71,
+  "loud": -32.0,
+  "peak": -13.0,
+  "swing": 64.5,
+  "finds": [
+   "far more at 10079 Hz than any real one",
+   "by words it is nearest \"a synthesizer\"",
+   "it lies outside its real recordings (2.23 of their reach)",
+   "it lies nearer the real recordings of: wind"
+  ],
+  "weight": 7.1,
+  "odd": []
+ },
+ {
+  "clip": "wade-knee.wav",
+  "hears": [
+   [
+    "Sound effect",
+    0.2
+   ],
+   [
+    "Plop",
+    0.17
+   ],
+   [
+    "Music",
+    0.12
+   ],
+   [
+    "Boing",
+    0.1
+   ],
+   [
+    "Gunshot, gunfire",
+    0.09
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.1
+   ],
+   [
+    "electronic beeps",
+    0.09
+   ],
+   [
+    "a synthesizer",
+    0.05
+   ],
+   [
+    "a computer game",
+    0.05
+   ],
+   [
+    "wading through water",
+    -0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.17,
+  "loud": -37.4,
+  "peak": -20.5,
+  "swing": 1.3,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "whale-blow-50m.wav",
+  "hears": [
+   [
+    "Explosion",
+    0.25
+   ],
+   [
+    "Pink noise",
+    0.23
+   ],
+   [
+    "Burst, pop",
+    0.16
+   ],
+   [
+    "Bang",
+    0.04
+   ],
+   [
+    "Silence",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "a waterfall",
+    0.1
+   ],
+   [
+    "heavy rain",
+    0.08
+   ],
+   [
+    "a synthesizer",
+    0.08
+   ],
+   [
+    "electronic beeps",
+    0.06
+   ],
+   [
+    "static hiss",
+    0.06
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.54,
+  "loud": -18.1,
+  "peak": -2.3,
+  "swing": 72.5,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "whale-drip.wav",
+  "hears": [
+   [
+    "Stream",
+    0.19
+   ],
+   [
+    "Waterfall",
+    0.19
+   ],
+   [
+    "Pink noise",
+    0.15
+   ],
+   [
+    "White noise",
+    0.08
+   ],
+   [
+    "Music",
+    0.05
+   ]
+  ],
+  "words": [
+   [
+    "a synthesizer",
+    0.14
+   ],
+   [
+    "electronic beeps",
+    0.13
+   ],
+   [
+    "radio interference",
+    0.13
+   ],
+   [
+    "wading through water",
+    0.12
+   ],
+   [
+    "heavy rain",
+    0.11
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "leaves",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.17,
+  "loud": -13.9,
+  "peak": -0.9,
+  "swing": 8.1,
+  "finds": [
+   "by words it is nearest \"a synthesizer\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "wind-breeze.wav",
+  "hears": [
+   [
+    "Waves, surf",
+    0.31
+   ],
+   [
+    "Ocean",
+    0.3
+   ],
+   [
+    "Wind",
+    0.26
+   ],
+   [
+    "Pink noise",
+    0.25
+   ],
+   [
+    "Wind noise (microphone)",
+    0.21
+   ]
+  ],
+  "words": [
+   [
+    "waves breaking on a sandy beach",
+    0.18
+   ],
+   [
+    "wind in palm leaves",
+    0.18
+   ],
+   [
+    "a storm at sea",
+    0.18
+   ],
+   [
+    "a waterfall",
+    0.14
+   ],
+   [
+    "wind blowing",
+    0.13
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "leaves",
+    "wind"
+   ],
+   "own": 0.7
+  },
+  "alive": 0.9,
+  "loud": -32.5,
+  "peak": -12.7,
+  "swing": 3.6,
+  "finds": [
+   "at 17.8 s it is suddenly 10 dB louder",
+   "at 39.5 s it is suddenly 11 dB louder",
+   "it lies nearer the real recordings of: water lapping at a boat, a pier or a quiet shore"
+  ],
+  "weight": 2.4,
+  "odd": []
+ },
+ {
+  "clip": "wood-grass.wav",
+  "hears": [
+   [
+    "Static",
+    0.06
+   ],
+   [
+    "Rain on surface",
+    0.06
+   ],
+   [
+    "Rustle",
+    0.05
+   ],
+   [
+    "Music",
+    0.04
+   ],
+   [
+    "Rain",
+    0.03
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.18
+   ],
+   [
+    "radio interference",
+    0.11
+   ],
+   [
+    "wind in palm leaves",
+    0.1
+   ],
+   [
+    "a sail flapping in the wind",
+    0.07
+   ],
+   [
+    "frying food",
+    0.05
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "leaves",
+    "wind",
+    "lapping"
+   ],
+   "own": 0.99
+  },
+  "alive": 0.57,
+  "loud": -31.4,
+  "peak": -12.6,
+  "swing": 4.0,
+  "finds": [
+   "the same stretch comes back every 23.6 s (95% alike): longer loop, or more takes",
+   "nearly nothing at 62 to 250 Hz, where every real one has something",
+   "by words it is nearest \"static hiss\""
+  ],
+  "weight": 6.5,
+  "odd": []
+ },
+ {
+  "clip": "asked-bell-flat.wav",
+  "hears": [
+   [
+    "Plop",
+    0.26
+   ],
+   [
+    "Music",
+    0.16
+   ],
+   [
+    "Wood block",
+    0.05
+   ],
+   [
+    "Cowbell",
+    0.04
+   ],
+   [
+    "Drum",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.11
+   ],
+   [
+    "electronic beeps",
+    0.1
+   ],
+   [
+    "a synthesizer",
+    0.06
+   ],
+   [
+    "a helicopter",
+    -0.01
+   ],
+   [
+    "a computer game",
+    -0.02
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.52,
+  "loud": -19.6,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "asked-charm-fizz.wav",
+  "hears": [
+   [
+    "Sound effect",
+    0.25
+   ],
+   [
+    "Bang",
+    0.23
+   ],
+   [
+    "Music",
+    0.2
+   ],
+   [
+    "Drum",
+    0.06
+   ],
+   [
+    "Musical instrument",
+    0.03
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.05
+   ],
+   [
+    "static hiss",
+    0.04
+   ],
+   [
+    "a synthesizer",
+    -0.04
+   ],
+   [
+    "a wooden knock",
+    -0.04
+   ],
+   [
+    "frying food",
+    -0.06
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.34,
+  "loud": -15.5,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-door-bar.wav",
+  "hears": [
+   [
+    "Music",
+    0.08
+   ],
+   [
+    "Cowbell",
+    0.04
+   ],
+   [
+    "Plop",
+    0.02
+   ],
+   [
+    "Speech",
+    0.02
+   ],
+   [
+    "Musical instrument",
+    0.01
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.2
+   ],
+   [
+    "electronic beeps",
+    0.07
+   ],
+   [
+    "a synthesizer",
+    0.02
+   ],
+   [
+    "footsteps on wooden boards",
+    0.02
+   ],
+   [
+    "a helicopter",
+    0.0
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.67,
+  "loud": -22.6,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "asked-game-falling-knock.wav",
+  "hears": [
+   [
+    "Music",
+    0.23
+   ],
+   [
+    "Synthesizer",
+    0.11
+   ],
+   [
+    "Sound effect",
+    0.06
+   ],
+   [
+    "Electronic music",
+    0.05
+   ],
+   [
+    "Plop",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.18
+   ],
+   [
+    "electronic beeps",
+    0.05
+   ],
+   [
+    "a synthesizer",
+    0.04
+   ],
+   [
+    "footsteps on wooden boards",
+    0.03
+   ],
+   [
+    "a helicopter",
+    0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.28,
+  "loud": -25.1,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "asked-hurry-sign.wav",
+  "hears": [
+   [
+    "Sine wave",
+    0.3
+   ],
+   [
+    "Music",
+    0.29
+   ],
+   [
+    "Chirp tone",
+    0.14
+   ],
+   [
+    "Synthesizer",
+    0.12
+   ],
+   [
+    "Drum",
+    0.07
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.27
+   ],
+   [
+    "a computer game",
+    0.08
+   ],
+   [
+    "a wooden knock",
+    0.07
+   ],
+   [
+    "a synthesizer",
+    0.05
+   ],
+   [
+    "a helicopter",
+    0.05
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.54,
+  "loud": -12.9,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-ice-trickle.wav",
+  "hears": [
+   [
+    "Machine gun",
+    0.48
+   ],
+   [
+    "Gunshot, gunfire",
+    0.41
+   ],
+   [
+    "Sound effect",
+    0.19
+   ],
+   [
+    "Artillery fire",
+    0.11
+   ],
+   [
+    "Fusillade",
+    0.06
+   ]
+  ],
+  "words": [
+   [
+    "a sail flapping in the wind",
+    0.07
+   ],
+   [
+    "a helicopter",
+    0.05
+   ],
+   [
+    "static hiss",
+    0.03
+   ],
+   [
+    "radio interference",
+    0.01
+   ],
+   [
+    "wind in palm leaves",
+    -0.0
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.34,
+  "loud": -14.6,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "asked-legend-hush.wav",
+  "hears": [
+   [
+    "Static",
+    0.22
+   ],
+   [
+    "Sound effect",
+    0.16
+   ],
+   [
+    "Music",
+    0.08
+   ],
+   [
+    "Machine gun",
+    0.07
+   ],
+   [
+    "Cacophony",
+    0.07
+   ]
+  ],
+  "words": [
+   [
+    "a synthesizer",
+    0.07
+   ],
+   [
+    "radio interference",
+    0.04
+   ],
+   [
+    "static hiss",
+    0.02
+   ],
+   [
+    "a jet engine",
+    0.02
+   ],
+   [
+    "electronic beeps",
+    0.0
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.38,
+  "loud": -14.6,
+  "peak": -0.9,
+  "swing": 61.5,
+  "finds": [
+   "by words it is nearest \"a synthesizer\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-long-neck-chews.wav",
+  "hears": [
+   [
+    "Sound effect",
+    0.33
+   ],
+   [
+    "Bang",
+    0.09
+   ],
+   [
+    "Music",
+    0.08
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.04
+   ],
+   [
+    "Gunshot, gunfire",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.12
+   ],
+   [
+    "electronic beeps",
+    0.07
+   ],
+   [
+    "a synthesizer",
+    0.04
+   ],
+   [
+    "a computer game",
+    0.01
+   ],
+   [
+    "footsteps on wooden boards",
+    -0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.32,
+  "loud": -22.6,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "asked-offering.wav",
+  "hears": [
+   [
+    "Music",
+    0.22
+   ],
+   [
+    "Sine wave",
+    0.2
+   ],
+   [
+    "Chirp tone",
+    0.11
+   ],
+   [
+    "Drum",
+    0.09
+   ],
+   [
+    "Drum machine",
+    0.07
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.07
+   ],
+   [
+    "electronic beeps",
+    0.06
+   ],
+   [
+    "a crowd in a market",
+    0.03
+   ],
+   [
+    "a helicopter",
+    -0.0
+   ],
+   [
+    "a motorway in the distance",
+    -0.02
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.49,
+  "loud": -15.6,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "asked-raptor-click.wav",
+  "hears": [
+   [
+    "Telephone dialing, DTMF",
+    0.09
+   ],
+   [
+    "Music",
+    0.07
+   ],
+   [
+    "Pulse",
+    0.06
+   ],
+   [
+    "Dial tone",
+    0.03
+   ],
+   [
+    "Beep, bleep",
+    0.02
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.2
+   ],
+   [
+    "electronic beeps",
+    0.19
+   ],
+   [
+    "a computer game",
+    0.05
+   ],
+   [
+    "footsteps on wooden boards",
+    0.03
+   ],
+   [
+    "a helicopter",
+    0.02
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.51,
+  "loud": -21.2,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "cry-booby.wav",
+  "hears": [
+   [
+    "Music",
+    0.09
+   ],
+   [
+    "Static",
+    0.07
+   ],
+   [
+    "Silence",
+    0.06
+   ],
+   [
+    "Noise",
+    0.04
+   ],
+   [
+    "Scratch",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "a synthesizer",
+    0.07
+   ],
+   [
+    "electronic beeps",
+    0.05
+   ],
+   [
+    "static hiss",
+    0.04
+   ],
+   [
+    "a jet engine",
+    -0.01
+   ],
+   [
+    "people asleep, breathing",
+    -0.02
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "market",
+    "lapping"
+   ],
+   "own": null
+  },
+  "alive": 0.1,
+  "loud": -29.0,
+  "peak": -10.1,
+  "swing": 73.7,
+  "finds": [
+   "by words it is nearest \"a synthesizer\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "fire.wav",
+  "hears": [
+   [
+    "Whip",
+    0.27
+   ],
+   [
+    "Cap gun",
+    0.22
+   ],
+   [
+    "Gunshot, gunfire",
+    0.16
+   ],
+   [
+    "Firecracker",
+    0.05
+   ],
+   [
+    "Fire",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "a campfire crackling",
+    0.28
+   ],
+   [
+    "a wooden knock",
+    0.23
+   ],
+   [
+    "footsteps on wooden boards",
+    0.18
+   ],
+   [
+    "rowing a boat",
+    0.12
+   ],
+   [
+    "an oar striking the water",
+    0.09
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "fire",
+    "leaves",
+    "lapping"
+   ],
+   "own": 0.91
+  },
+  "alive": 0.87,
+  "loud": -27.1,
+  "peak": -5.2,
+  "swing": 5.3,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "into-water.wav",
+  "hears": [
+   [
+    "Music",
+    0.47
+   ],
+   [
+    "Sound effect",
+    0.2
+   ],
+   [
+    "Cacophony",
+    0.05
+   ],
+   [
+    "Ringtone",
+    0.04
+   ],
+   [
+    "Bang",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.22
+   ],
+   [
+    "a computer game",
+    0.04
+   ],
+   [
+    "a synthesizer",
+    0.02
+   ],
+   [
+    "a wooden knock",
+    0.0
+   ],
+   [
+    "radio interference",
+    -0.02
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.17,
+  "loud": -22.1,
+  "peak": -6.9,
+  "swing": null,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "knocks-door-planks.wav",
+  "hears": [
+   [
+    "Music",
+    0.24
+   ],
+   [
+    "Silence",
+    0.03
+   ],
+   [
+    "Sound effect",
+    0.02
+   ],
+   [
+    "Synthesizer",
+    0.02
+   ],
+   [
+    "Speech",
+    0.02
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.15
+   ],
+   [
+    "a synthesizer",
+    0.07
+   ],
+   [
+    "electronic beeps",
+    0.05
+   ],
+   [
+    "footsteps on wooden boards",
+    0.02
+   ],
+   [
+    "an oar striking the water",
+    -0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.37,
+  "loud": -25.7,
+  "peak": -1.8,
+  "swing": 62.7,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "knocks-pole-strike.wav",
+  "hears": [
+   [
+    "Music",
+    0.17
+   ],
+   [
+    "Silence",
+    0.02
+   ],
+   [
+    "Plop",
+    0.02
+   ],
+   [
+    "Sound effect",
+    0.02
+   ],
+   [
+    "Speech",
+    0.02
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.18
+   ],
+   [
+    "a synthesizer",
+    0.07
+   ],
+   [
+    "electronic beeps",
+    0.05
+   ],
+   [
+    "footsteps on wooden boards",
+    0.01
+   ],
+   [
+    "a helicopter",
+    -0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "market"
+   ],
+   "own": null
+  },
+  "alive": 0.52,
+  "loud": -27.8,
+  "peak": -1.0,
+  "swing": 49.9,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "mix-breeze.wav",
+  "hears": [
+   [
+    "Ocean",
+    0.52
+   ],
+   [
+    "Waves, surf",
+    0.47
+   ],
+   [
+    "Wind",
+    0.37
+   ],
+   [
+    "Wind noise (microphone)",
+    0.34
+   ],
+   [
+    "Boat, Water vehicle",
+    0.24
+   ]
+  ],
+  "words": [
+   [
+    "waves breaking on a sandy beach",
+    0.19
+   ],
+   [
+    "water lapping against a wooden raft",
+    0.18
+   ],
+   [
+    "wading through water",
+    0.17
+   ],
+   [
+    "the open sea heard from a small sailing boat",
+    0.17
+   ],
+   [
+    "a storm at sea",
+    0.14
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "surf",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.74,
+  "loud": -24.7,
+  "peak": -5.4,
+  "swing": 2.9,
+  "finds": [
+   "at 29.2 s it is suddenly 10 dB louder",
+   "at 39.8 s it is suddenly 14 dB louder",
+   "at 43.5 s it is suddenly 9 dB louder"
+  ],
+  "weight": 2.1,
+  "odd": []
+ },
+ {
+  "clip": "oars.wav",
+  "hears": [
+   [
+    "Plop",
+    0.5
+   ],
+   [
+    "Music",
+    0.23
+   ],
+   [
+    "Sound effect",
+    0.2
+   ],
+   [
+    "Boing",
+    0.18
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.03
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.14
+   ],
+   [
+    "wading through water",
+    0.14
+   ],
+   [
+    "bubbles in a fish tank",
+    0.09
+   ],
+   [
+    "a synthesizer",
+    0.05
+   ],
+   [
+    "heavy rain",
+    0.02
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.07,
+  "loud": -29.9,
+  "peak": -2.0,
+  "swing": 4.4,
+  "finds": [
+   "the same stretch comes back every 22.4 s (41% alike): longer loop, or more takes",
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 2.7,
+  "odd": []
+ },
+ {
+  "clip": "sail-fill.wav",
+  "hears": [
+   [
+    "Sound effect",
+    0.19
+   ],
+   [
+    "Door",
+    0.12
+   ],
+   [
+    "Bang",
+    0.05
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.05
+   ],
+   [
+    "Slam",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.05
+   ],
+   [
+    "electronic beeps",
+    0.03
+   ],
+   [
+    "static hiss",
+    -0.03
+   ],
+   [
+    "a helicopter",
+    -0.04
+   ],
+   [
+    "a waterfall",
+    -0.04
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.37,
+  "loud": -24.9,
+  "peak": -7.9,
+  "swing": 73.4,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "sea-gale.wav",
+  "hears": [
+   [
+    "Ocean",
+    0.51
+   ],
+   [
+    "Waves, surf",
+    0.44
+   ],
+   [
+    "Boat, Water vehicle",
+    0.43
+   ],
+   [
+    "Wind",
+    0.32
+   ],
+   [
+    "Wind noise (microphone)",
+    0.27
+   ]
+  ],
+  "words": [
+   [
+    "waves breaking on a sandy beach",
+    0.19
+   ],
+   [
+    "water lapping against a wooden raft",
+    0.16
+   ],
+   [
+    "the open sea heard from a small sailing boat",
+    0.16
+   ],
+   [
+    "a storm at sea",
+    0.15
+   ],
+   [
+    "wading through water",
+    0.14
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "surf",
+    "wind"
+   ],
+   "own": 0.48
+  },
+  "alive": 0.91,
+  "loud": -23.0,
+  "peak": -3.7,
+  "swing": 3.4,
+  "finds": [
+   "at 21.8 s it is suddenly 9 dB louder",
+   "at 28.0 s it is suddenly 9 dB louder",
+   "at 37.8 s it is suddenly 14 dB louder"
+  ],
+  "weight": 2.1,
+  "odd": []
+ },
+ {
+  "clip": "stream.wav",
+  "hears": [
+   [
+    "Stream",
+    0.51
+   ],
+   [
+    "Trickle, dribble",
+    0.16
+   ],
+   [
+    "Raindrop",
+    0.14
+   ],
+   [
+    "Water",
+    0.12
+   ],
+   [
+    "Rain",
+    0.11
+   ]
+  ],
+  "words": [
+   [
+    "a stream running over stones",
+    0.15
+   ],
+   [
+    "rain falling on open water",
+    0.14
+   ],
+   [
+    "bubbles in a fish tank",
+    0.11
+   ],
+   [
+    "wading through water",
+    0.1
+   ],
+   [
+    "heavy rain",
+    0.09
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "stream",
+    "lapping",
+    "falls"
+   ],
+   "own": 0.48
+  },
+  "alive": 0.46,
+  "loud": -28.7,
+  "peak": -10.5,
+  "swing": 1.1,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "thunder-crack.wav",
+  "hears": [
+   [
+    "Explosion",
+    0.18
+   ],
+   [
+    "Eruption",
+    0.07
+   ],
+   [
+    "Burst, pop",
+    0.06
+   ],
+   [
+    "Music",
+    0.06
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.05
+   ]
+  ],
+  "words": [
+   [
+    "a synthesizer",
+    0.13
+   ],
+   [
+    "a jet engine",
+    0.08
+   ],
+   [
+    "electronic beeps",
+    0.07
+   ],
+   [
+    "thunder",
+    0.06
+   ],
+   [
+    "radio interference",
+    0.06
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": 2.35
+  },
+  "alive": 0.57,
+  "loud": -19.9,
+  "peak": -0.3,
+  "swing": 8.3,
+  "finds": [
+   "far more at 6350 to 10079 Hz than any real one",
+   "by words it is nearest \"a synthesizer\"",
+   "it lies outside its real recordings (2.35 of their reach)",
+   "it lies nearer the real recordings of: wind"
+  ],
+  "weight": 8.3,
+  "odd": []
+ },
+ {
+  "clip": "thunder-rumble.wav",
+  "hears": [
+   [
+    "Eruption",
+    0.22
+   ],
+   [
+    "Thunder",
+    0.21
+   ],
+   [
+    "Wind noise (microphone)",
+    0.19
+   ],
+   [
+    "Thunderstorm",
+    0.17
+   ],
+   [
+    "Vehicle",
+    0.13
+   ]
+  ],
+  "words": [
+   [
+    "wind blowing",
+    0.08
+   ],
+   [
+    "a jet engine",
+    0.06
+   ],
+   [
+    "thunder",
+    0.04
+   ],
+   [
+    "a synthesizer",
+    0.04
+   ],
+   [
+    "a helicopter",
+    0.03
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "leaves",
+    "lapping"
+   ],
+   "own": 1.71
+  },
+  "alive": 0.93,
+  "loud": -21.1,
+  "peak": -0.9,
+  "swing": 8.2,
+  "finds": [
+   "it lies outside its real recordings (1.71 of their reach)",
+   "it lies nearer the real recordings of: wind"
+  ],
+  "weight": 4.4,
+  "odd": []
+ },
+ {
+  "clip": "wade-waist.wav",
+  "hears": [
+   [
+    "Plop",
+    0.2
+   ],
+   [
+    "Sound effect",
+    0.19
+   ],
+   [
+    "Music",
+    0.16
+   ],
+   [
+    "Boing",
+    0.06
+   ],
+   [
+    "Gunshot, gunfire",
+    0.03
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.1
+   ],
+   [
+    "a wooden knock",
+    0.08
+   ],
+   [
+    "wading through water",
+    0.06
+   ],
+   [
+    "a synthesizer",
+    0.03
+   ],
+   [
+    "a computer game",
+    0.0
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.07,
+  "loud": -33.5,
+  "peak": -18.6,
+  "swing": 0.9,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "whale-blow-8m.wav",
+  "hears": [
+   [
+    "Explosion",
+    0.24
+   ],
+   [
+    "Pink noise",
+    0.18
+   ],
+   [
+    "Burst, pop",
+    0.15
+   ],
+   [
+    "Bang",
+    0.05
+   ],
+   [
+    "Silence",
+    0.05
+   ]
+  ],
+  "words": [
+   [
+    "a waterfall",
+    0.11
+   ],
+   [
+    "heavy rain",
+    0.1
+   ],
+   [
+    "wind in palm leaves",
+    0.09
+   ],
+   [
+    "a synthesizer",
+    0.09
+   ],
+   [
+    "thunder",
+    0.07
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.67,
+  "loud": -17.0,
+  "peak": -1.4,
+  "swing": 72.5,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "whale-hum.wav",
+  "hears": [
+   [
+    "Music",
+    0.35
+   ],
+   [
+    "Singing bowl",
+    0.1
+   ],
+   [
+    "Gong",
+    0.08
+   ],
+   [
+    "Synthesizer",
+    0.06
+   ],
+   [
+    "Sine wave",
+    0.06
+   ]
+  ],
+  "words": [
+   [
+    "radio interference",
+    0.15
+   ],
+   [
+    "electronic beeps",
+    0.12
+   ],
+   [
+    "a synthesizer",
+    0.08
+   ],
+   [
+    "a jet engine",
+    0.08
+   ],
+   [
+    "a helicopter",
+    0.05
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.77,
+  "loud": -16.6,
+  "peak": -0.9,
+  "swing": 9.8,
+  "finds": [
+   "the same stretch comes back every 1.1 s (26% alike): longer loop, or more takes",
+   "at 11.2 s it is suddenly 11 dB quieter",
+   "by words it is nearest \"radio interference\""
+  ],
+  "weight": 3.4,
+  "odd": []
+ },
+ {
+  "clip": "wind-calm.wav",
+  "hears": [
+   [
+    "Pink noise",
+    0.3
+   ],
+   [
+    "Waves, surf",
+    0.26
+   ],
+   [
+    "Ocean",
+    0.25
+   ],
+   [
+    "Wind",
+    0.21
+   ],
+   [
+    "Wind noise (microphone)",
+    0.17
+   ]
+  ],
+  "words": [
+   [
+    "wind in palm leaves",
+    0.19
+   ],
+   [
+    "a storm at sea",
+    0.18
+   ],
+   [
+    "waves breaking on a sandy beach",
+    0.17
+   ],
+   [
+    "an air conditioner",
+    0.17
+   ],
+   [
+    "wind blowing",
+    0.16
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "leaves",
+    "wind"
+   ],
+   "own": 0.7
+  },
+  "alive": 0.82,
+  "loud": -41.1,
+  "peak": -21.8,
+  "swing": 3.7,
+  "finds": [
+   "at 18.5 s it is suddenly 10 dB louder",
+   "at 41.0 s it is suddenly 10 dB louder",
+   "it lies nearer the real recordings of: water lapping at a boat, a pier or a quiet shore"
+  ],
+  "weight": 2.4,
+  "odd": []
+ },
+ {
+  "clip": "wood-leaves.wav",
+  "hears": [
+   [
+    "Rain on surface",
+    0.23
+   ],
+   [
+    "Firecracker",
+    0.21
+   ],
+   [
+    "Fireworks",
+    0.17
+   ],
+   [
+    "Rain",
+    0.12
+   ],
+   [
+    "Raindrop",
+    0.07
+   ]
+  ],
+  "words": [
+   [
+    "a sail flapping in the wind",
+    0.16
+   ],
+   [
+    "static hiss",
+    0.12
+   ],
+   [
+    "radio interference",
+    0.11
+   ],
+   [
+    "a campfire crackling",
+    0.1
+   ],
+   [
+    "an air conditioner",
+    0.02
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "leaves",
+    "lapping"
+   ],
+   "own": 0.99
+  },
+  "alive": 0.75,
+  "loud": -26.4,
+  "peak": -9.2,
+  "swing": 4.0,
+  "finds": [
+   "the same stretch comes back every 23.6 s (96% alike): longer loop, or more takes",
+   "nearly nothing at 79 to 157 Hz, where every real one has something",
+   "it lies nearer the real recordings of: wind"
+  ],
+  "weight": 5.4,
+  "odd": []
+ },
+ {
+  "clip": "asked-bell-rung.wav",
+  "hears": [
+   [
+    "Sine wave",
+    0.31
+   ],
+   [
+    "Chirp tone",
+    0.18
+   ],
+   [
+    "Ding",
+    0.06
+   ],
+   [
+    "Clang",
+    0.05
+   ],
+   [
+    "Tubular bells",
+    0.05
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.15
+   ],
+   [
+    "a wooden knock",
+    0.08
+   ],
+   [
+    "a synthesizer",
+    0.03
+   ],
+   [
+    "a computer game",
+    0.03
+   ],
+   [
+    "wind blowing",
+    0.02
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.94,
+  "loud": -14.8,
+  "peak": -0.9,
+  "swing": 6.9,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-charm-swell.wav",
+  "hears": [
+   [
+    "Music",
+    0.1
+   ],
+   [
+    "Boing",
+    0.09
+   ],
+   [
+    "Sound effect",
+    0.07
+   ],
+   [
+    "Sidetone",
+    0.04
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.15
+   ],
+   [
+    "a helicopter",
+    0.04
+   ],
+   [
+    "radio interference",
+    0.0
+   ],
+   [
+    "a synthesizer",
+    -0.0
+   ],
+   [
+    "wind in palm leaves",
+    -0.03
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.33,
+  "loud": -10.5,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-door-mat.wav",
+  "hears": [
+   [
+    "Music",
+    0.17
+   ],
+   [
+    "Sound effect",
+    0.14
+   ],
+   [
+    "Bang",
+    0.1
+   ],
+   [
+    "Whack, thwack",
+    0.08
+   ],
+   [
+    "Drum",
+    0.07
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.06
+   ],
+   [
+    "electronic beeps",
+    0.02
+   ],
+   [
+    "footsteps on wooden boards",
+    -0.07
+   ],
+   [
+    "a synthesizer",
+    -0.07
+   ],
+   [
+    "a helicopter",
+    -0.09
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "boards",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.45,
+  "loud": -19.4,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "asked-game-knock.wav",
+  "hears": [
+   [
+    "Music",
+    0.27
+   ],
+   [
+    "Silence",
+    0.05
+   ],
+   [
+    "Synthesizer",
+    0.03
+   ],
+   [
+    "Sound effect",
+    0.03
+   ],
+   [
+    "Drum machine",
+    0.02
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.19
+   ],
+   [
+    "a synthesizer",
+    0.07
+   ],
+   [
+    "electronic beeps",
+    0.05
+   ],
+   [
+    "footsteps on wooden boards",
+    0.04
+   ],
+   [
+    "an oar striking the water",
+    0.0
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.33,
+  "loud": -29.6,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "asked-hurry-wind.wav",
+  "hears": [
+   [
+    "Sine wave",
+    0.14
+   ],
+   [
+    "White noise",
+    0.06
+   ],
+   [
+    "Music",
+    0.05
+   ],
+   [
+    "Sound effect",
+    0.05
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.03
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.09
+   ],
+   [
+    "static hiss",
+    0.06
+   ],
+   [
+    "a waterfall",
+    0.03
+   ],
+   [
+    "wind in palm leaves",
+    0.01
+   ],
+   [
+    "radio interference",
+    0.0
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.26,
+  "loud": -14.5,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-legend-breath.wav",
+  "hears": [
+   [
+    "Machine gun",
+    0.29
+   ],
+   [
+    "Sound effect",
+    0.21
+   ],
+   [
+    "Gunshot, gunfire",
+    0.12
+   ],
+   [
+    "Fusillade",
+    0.09
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.06
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.03
+   ],
+   [
+    "a synthesizer",
+    0.02
+   ],
+   [
+    "a helicopter",
+    0.02
+   ],
+   [
+    "static hiss",
+    0.02
+   ],
+   [
+    "a jet engine",
+    -0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.34,
+  "loud": -18.5,
+  "peak": -0.9,
+  "swing": 8.3,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-legend-rush.wav",
+  "hears": [
+   [
+    "Waves, surf",
+    0.21
+   ],
+   [
+    "Ocean",
+    0.19
+   ],
+   [
+    "Music",
+    0.16
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.12
+   ],
+   [
+    "Pink noise",
+    0.1
+   ]
+  ],
+  "words": [
+   [
+    "a helicopter",
+    0.13
+   ],
+   [
+    "a jet engine",
+    0.1
+   ],
+   [
+    "waves breaking on a sandy beach",
+    0.1
+   ],
+   [
+    "wind in palm leaves",
+    0.08
+   ],
+   [
+    "a synthesizer",
+    0.07
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.89,
+  "loud": -18.0,
+  "peak": -0.9,
+  "swing": 21.5,
+  "finds": [
+   "by words it is nearest \"a helicopter\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-long-neck-lies-down.wav",
+  "hears": [
+   [
+    "Music",
+    0.44
+   ],
+   [
+    "Pink noise",
+    0.37
+   ],
+   [
+    "White noise",
+    0.1
+   ],
+   [
+    "Sound effect",
+    0.08
+   ],
+   [
+    "Sonar",
+    0.06
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.14
+   ],
+   [
+    "a synthesizer",
+    0.12
+   ],
+   [
+    "a helicopter",
+    0.11
+   ],
+   [
+    "a jet engine",
+    0.1
+   ],
+   [
+    "radio interference",
+    0.07
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.23,
+  "loud": -21.9,
+  "peak": -0.9,
+  "swing": 11.1,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-peg-knock.wav",
+  "hears": [
+   [
+    "Music",
+    0.14
+   ],
+   [
+    "Silence",
+    0.04
+   ],
+   [
+    "Speech",
+    0.02
+   ],
+   [
+    "Tick",
+    0.02
+   ],
+   [
+    "Clock",
+    0.02
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.21
+   ],
+   [
+    "electronic beeps",
+    0.1
+   ],
+   [
+    "a synthesizer",
+    0.05
+   ],
+   [
+    "footsteps on wooden boards",
+    0.03
+   ],
+   [
+    "a helicopter",
+    0.02
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.57,
+  "loud": -25.2,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "asked-raptor-rush.wav",
+  "hears": [
+   [
+    "Music",
+    0.56
+   ],
+   [
+    "White noise",
+    0.12
+   ],
+   [
+    "Pink noise",
+    0.11
+   ],
+   [
+    "Waterfall",
+    0.09
+   ],
+   [
+    "Drum machine",
+    0.07
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.08
+   ],
+   [
+    "a synthesizer",
+    0.07
+   ],
+   [
+    "bubbles in a fish tank",
+    0.03
+   ],
+   [
+    "radio interference",
+    0.01
+   ],
+   [
+    "wading through water",
+    0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.11,
+  "loud": -14.2,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "cry-frigatebird.wav",
+  "hears": [
+   [
+    "Sound effect",
+    0.13
+   ],
+   [
+    "Music",
+    0.11
+   ],
+   [
+    "Synthesizer",
+    0.09
+   ],
+   [
+    "Sidetone",
+    0.04
+   ],
+   [
+    "Musical instrument",
+    0.03
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.2
+   ],
+   [
+    "radio interference",
+    0.1
+   ],
+   [
+    "a helicopter",
+    0.09
+   ],
+   [
+    "a wooden knock",
+    0.06
+   ],
+   [
+    "a computer game",
+    0.04
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.46,
+  "loud": -27.8,
+  "peak": -10.0,
+  "swing": 41.6,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "halyard.wav",
+  "hears": [
+   [
+    "Sound effect",
+    0.11
+   ],
+   [
+    "Waves, surf",
+    0.09
+   ],
+   [
+    "Ocean",
+    0.08
+   ],
+   [
+    "Pink noise",
+    0.06
+   ],
+   [
+    "Wind noise (microphone)",
+    0.05
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.16
+   ],
+   [
+    "radio interference",
+    0.09
+   ],
+   [
+    "wading through water",
+    0.08
+   ],
+   [
+    "a synthesizer",
+    0.04
+   ],
+   [
+    "a vacuum cleaner",
+    0.03
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.12,
+  "loud": -28.8,
+  "peak": -16.8,
+  "swing": 0.9,
+  "finds": [
+   "by words it is nearest \"static hiss\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "knocks-door-baleen.wav",
+  "hears": [
+   [
+    "Sine wave",
+    0.2
+   ],
+   [
+    "Music",
+    0.18
+   ],
+   [
+    "Sound effect",
+    0.07
+   ],
+   [
+    "Sidetone",
+    0.07
+   ],
+   [
+    "Chirp tone",
+    0.05
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.16
+   ],
+   [
+    "a helicopter",
+    0.03
+   ],
+   [
+    "static hiss",
+    0.0
+   ],
+   [
+    "a synthesizer",
+    -0.0
+   ],
+   [
+    "radio interference",
+    -0.03
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.21,
+  "loud": -12.3,
+  "peak": -0.9,
+  "swing": 1.5,
+  "finds": [
+   "a click at 0.9, 1.6, 2.3, 3.0 s",
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 2.2,
+  "odd": []
+ },
+ {
+  "clip": "knocks-door-rattle.wav",
+  "hears": [
+   [
+    "Plop",
+    0.34
+   ],
+   [
+    "Music",
+    0.29
+   ],
+   [
+    "Synthesizer",
+    0.06
+   ],
+   [
+    "Wood block",
+    0.05
+   ],
+   [
+    "Sound effect",
+    0.05
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.13
+   ],
+   [
+    "electronic beeps",
+    0.05
+   ],
+   [
+    "a synthesizer",
+    0.04
+   ],
+   [
+    "a helicopter",
+    0.03
+   ],
+   [
+    "footsteps on wooden boards",
+    -0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "boards"
+   ],
+   "own": null
+  },
+  "alive": 0.51,
+  "loud": -25.4,
+  "peak": -1.7,
+  "swing": 48.2,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "landing.wav",
+  "hears": [
+   [
+    "Sound effect",
+    0.24
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.04
+   ],
+   [
+    "Music",
+    0.04
+   ],
+   [
+    "Bang",
+    0.04
+   ],
+   [
+    "Silence",
+    0.03
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.06
+   ],
+   [
+    "electronic beeps",
+    0.06
+   ],
+   [
+    "a synthesizer",
+    -0.0
+   ],
+   [
+    "static hiss",
+    -0.04
+   ],
+   [
+    "wading through water",
+    -0.05
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.27,
+  "loud": -29.5,
+  "peak": -9.0,
+  "swing": 70.6,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "mix-storm.wav",
+  "hears": [
+   [
+    "Rain",
+    0.52
+   ],
+   [
+    "Rain on surface",
+    0.35
+   ],
+   [
+    "Thunderstorm",
+    0.22
+   ],
+   [
+    "Thunder",
+    0.18
+   ],
+   [
+    "Raindrop",
+    0.15
+   ]
+  ],
+  "words": [
+   [
+    "rain falling on open water",
+    0.19
+   ],
+   [
+    "heavy rain",
+    0.19
+   ],
+   [
+    "wind in palm leaves",
+    0.14
+   ],
+   [
+    "a stream running over stones",
+    0.14
+   ],
+   [
+    "rain on a thatched roof",
+    0.1
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "rain",
+    "leaves",
+    "lapping"
+   ],
+   "own": null
+  },
+  "alive": 0.94,
+  "loud": -16.3,
+  "peak": -0.0,
+  "swing": 2.2,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "out-of-water.wav",
+  "hears": [
+   [
+    "Music",
+    0.43
+   ],
+   [
+    "Ringtone",
+    0.13
+   ],
+   [
+    "Cacophony",
+    0.12
+   ],
+   [
+    "Sound effect",
+    0.09
+   ],
+   [
+    "Telephone",
+    0.08
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.24
+   ],
+   [
+    "a computer game",
+    0.05
+   ],
+   [
+    "radio interference",
+    -0.01
+   ],
+   [
+    "a synthesizer",
+    -0.02
+   ],
+   [
+    "a helicopter",
+    -0.05
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.25,
+  "loud": -21.1,
+  "peak": -10.0,
+  "swing": null,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "sail-flap.wav",
+  "hears": [
+   [
+    "Firecracker",
+    0.22
+   ],
+   [
+    "Fireworks",
+    0.21
+   ],
+   [
+    "Machine gun",
+    0.19
+   ],
+   [
+    "Gunshot, gunfire",
+    0.08
+   ],
+   [
+    "Rain",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "radio interference",
+    0.15
+   ],
+   [
+    "a campfire crackling",
+    0.09
+   ],
+   [
+    "a sail flapping in the wind",
+    0.09
+   ],
+   [
+    "electronic beeps",
+    0.07
+   ],
+   [
+    "a synthesizer",
+    0.07
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.29,
+  "loud": -28.2,
+  "peak": -8.7,
+  "swing": 2.2,
+  "finds": [
+   "by words it is nearest \"radio interference\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "steps-boards.wav",
+  "hears": [
+   [
+    "Music",
+    0.55
+   ],
+   [
+    "Synthesizer",
+    0.2
+   ],
+   [
+    "Knock",
+    0.18
+   ],
+   [
+    "Musical instrument",
+    0.12
+   ],
+   [
+    "Sound effect",
+    0.1
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.24
+   ],
+   [
+    "a wooden knock",
+    0.08
+   ],
+   [
+    "footsteps on wooden boards",
+    0.04
+   ],
+   [
+    "a synthesizer",
+    0.04
+   ],
+   [
+    "a computer game",
+    0.0
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "boards"
+   ],
+   "own": 1.5
+  },
+  "alive": 0.27,
+  "loud": -33.6,
+  "peak": -13.3,
+  "swing": 0.6,
+  "finds": [
+   "by words it is nearest \"electronic beeps\"",
+   "it lies outside its real recordings (1.50 of their reach)",
+   "it lies nearer the real recordings of: water lapping at a boat, a pier or a quiet shore"
+  ],
+  "weight": 5.5,
+  "odd": []
+ },
+ {
+  "clip": "surf-calm.wav",
+  "hears": [
+   [
+    "Waves, surf",
+    0.59
+   ],
+   [
+    "Ocean",
+    0.57
+   ],
+   [
+    "Wind",
+    0.35
+   ],
+   [
+    "Wind noise (microphone)",
+    0.29
+   ],
+   [
+    "Vehicle",
+    0.12
+   ]
+  ],
+  "words": [
+   [
+    "waves breaking on a sandy beach",
+    0.28
+   ],
+   [
+    "a storm at sea",
+    0.23
+   ],
+   [
+    "a jet engine",
+    0.12
+   ],
+   [
+    "a waterfall",
+    0.12
+   ],
+   [
+    "wind in palm leaves",
+    0.12
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "surf",
+    "lapping",
+    "wind"
+   ],
+   "own": 0.44
+  },
+  "alive": 0.94,
+  "loud": -26.2,
+  "peak": -9.7,
+  "swing": 2.1,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "thunder-far.wav",
+  "hears": [
+   [
+    "Wind noise (microphone)",
+    0.2
+   ],
+   [
+    "Eruption",
+    0.2
+   ],
+   [
+    "Wind",
+    0.15
+   ],
+   [
+    "Vehicle",
+    0.12
+   ],
+   [
+    "Thunder",
+    0.07
+   ]
+  ],
+  "words": [
+   [
+    "a jet engine",
+    0.12
+   ],
+   [
+    "a helicopter",
+    0.12
+   ],
+   [
+    "wind blowing",
+    0.08
+   ],
+   [
+    "thunder",
+    0.07
+   ],
+   [
+    "an air conditioner",
+    0.07
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "leaves",
+    "lapping"
+   ],
+   "own": 2.21
+  },
+  "alive": 0.69,
+  "loud": -42.4,
+  "peak": -24.2,
+  "swing": 38.2,
+  "finds": [
+   "by words it is nearest \"a jet engine\"",
+   "it lies outside its real recordings (2.21 of their reach)",
+   "it lies nearer the real recordings of: wind"
+  ],
+  "weight": 6.5,
+  "odd": [
+   [
+    18,
+    "Silence (0.19)"
+   ],
+   [
+    38,
+    "Silence (0.19)"
+   ]
+  ]
+ },
+ {
+  "clip": "under-storm.wav",
+  "hears": [
+   [
+    "Music",
+    0.16
+   ],
+   [
+    "Synthesizer",
+    0.08
+   ],
+   [
+    "Ringtone",
+    0.05
+   ],
+   [
+    "Sonar",
+    0.04
+   ],
+   [
+    "Noise",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.28
+   ],
+   [
+    "a helicopter",
+    0.25
+   ],
+   [
+    "a synthesizer",
+    0.18
+   ],
+   [
+    "a computer game",
+    0.18
+   ],
+   [
+    "a jet engine",
+    0.18
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.28,
+  "loud": -24.4,
+  "peak": -5.6,
+  "swing": 3.4,
+  "finds": [
+   "a tone at 70 Hz stands 19 dB over its neighbours all the way through: a hum or a whistle",
+   "a tone at 140 Hz stands 16 dB over its neighbours all the way through: a hum or a whistle",
+   "at 21.5 s it is suddenly 9 dB louder",
+   "at 27.8 s it is suddenly 10 dB louder",
+   "at 31.0 s it is suddenly 9 dB louder",
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 5.8,
+  "odd": []
+ },
+ {
+  "clip": "whale-blow-2000m.wav",
+  "hears": [
+   [
+    "Explosion",
+    0.15
+   ],
+   [
+    "Pink noise",
+    0.11
+   ],
+   [
+    "Silence",
+    0.1
+   ],
+   [
+    "Burst, pop",
+    0.07
+   ],
+   [
+    "Vehicle",
+    0.03
+   ]
+  ],
+  "words": [
+   [
+    "a synthesizer",
+    0.1
+   ],
+   [
+    "thunder",
+    0.09
+   ],
+   [
+    "a waterfall",
+    0.08
+   ],
+   [
+    "static hiss",
+    0.07
+   ],
+   [
+    "waves breaking on a sandy beach",
+    0.05
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.6,
+  "loud": -50.2,
+  "peak": -35.0,
+  "swing": 55.2,
+  "finds": [
+   "by words it is nearest \"a synthesizer\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "whale-blow.wav",
+  "hears": [
+   [
+    "Sound effect",
+    0.12
+   ],
+   [
+    "Explosion",
+    0.11
+   ],
+   [
+    "Pink noise",
+    0.1
+   ],
+   [
+    "Waves, surf",
+    0.05
+   ],
+   [
+    "Gunshot, gunfire",
+    0.05
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.08
+   ],
+   [
+    "a synthesizer",
+    0.06
+   ],
+   [
+    "a waterfall",
+    0.02
+   ],
+   [
+    "heavy rain",
+    0.02
+   ],
+   [
+    "thunder",
+    0.02
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.47,
+  "loud": -16.3,
+  "peak": -0.9,
+  "swing": 12.5,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "whale-song.wav",
+  "hears": [
+   [
+    "Music",
+    0.74
+   ],
+   [
+    "Theremin",
+    0.38
+   ],
+   [
+    "Synthesizer",
+    0.2
+   ],
+   [
+    "Musical instrument",
+    0.14
+   ],
+   [
+    "Keyboard (musical)",
+    0.09
+   ]
+  ],
+  "words": [
+   [
+    "a synthesizer",
+    0.09
+   ],
+   [
+    "a jet engine",
+    0.08
+   ],
+   [
+    "electronic beeps",
+    0.08
+   ],
+   [
+    "radio interference",
+    0.06
+   ],
+   [
+    "a computer game",
+    0.06
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "market"
+   ],
+   "own": null
+  },
+  "alive": 0.8,
+  "loud": -14.8,
+  "peak": -0.9,
+  "swing": 9.2,
+  "finds": [
+   "the same stretch comes back every 1.0 s (44% alike): longer loop, or more takes",
+   "at 11.2 s it is suddenly 10 dB quieter",
+   "by words it is nearest \"a synthesizer\""
+  ],
+  "weight": 3.4,
+  "odd": []
+ },
+ {
+  "clip": "wind-gale.wav",
+  "hears": [
+   [
+    "Waves, surf",
+    0.34
+   ],
+   [
+    "Ocean",
+    0.33
+   ],
+   [
+    "Wind",
+    0.28
+   ],
+   [
+    "Pink noise",
+    0.25
+   ],
+   [
+    "Wind noise (microphone)",
+    0.24
+   ]
+  ],
+  "words": [
+   [
+    "wind in palm leaves",
+    0.19
+   ],
+   [
+    "waves breaking on a sandy beach",
+    0.17
+   ],
+   [
+    "a storm at sea",
+    0.16
+   ],
+   [
+    "wind blowing",
+    0.14
+   ],
+   [
+    "a waterfall",
+    0.13
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "leaves",
+    "wind"
+   ],
+   "own": 0.73
+  },
+  "alive": 0.86,
+  "loud": -25.0,
+  "peak": -4.0,
+  "swing": 3.7,
+  "finds": [
+   "at 16.5 s it is suddenly 11 dB louder",
+   "at 37.0 s it is suddenly 12 dB louder",
+   "it lies nearer the real recordings of: water lapping at a boat, a pier or a quiet shore"
+  ],
+  "weight": 2.4,
+  "odd": []
+ },
+ {
+  "clip": "wood-needles.wav",
+  "hears": [
+   [
+    "Eruption",
+    0.31
+   ],
+   [
+    "Wind noise (microphone)",
+    0.27
+   ],
+   [
+    "Wind",
+    0.24
+   ],
+   [
+    "Waves, surf",
+    0.21
+   ],
+   [
+    "Ocean",
+    0.19
+   ]
+  ],
+  "words": [
+   [
+    "a jet engine",
+    0.19
+   ],
+   [
+    "a helicopter",
+    0.15
+   ],
+   [
+    "a sail flapping in the wind",
+    0.14
+   ],
+   [
+    "a storm at sea",
+    0.13
+   ],
+   [
+    "radio interference",
+    0.13
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": 0.78
+  },
+  "alive": 0.74,
+  "loud": -28.6,
+  "peak": -12.6,
+  "swing": 4.3,
+  "finds": [
+   "the same stretch comes back every 23.6 s (95% alike): longer loop, or more takes",
+   "by words it is nearest \"a jet engine\"",
+   "it lies nearer the real recordings of: wind"
+  ],
+  "weight": 4.5,
+  "odd": []
+ },
+ {
+  "clip": "asked-calm-stone.wav",
+  "hears": [
+   [
+    "Plop",
+    0.29
+   ],
+   [
+    "Cowbell",
+    0.16
+   ],
+   [
+    "Music",
+    0.06
+   ],
+   [
+    "Speech",
+    0.02
+   ],
+   [
+    "Sound effect",
+    0.02
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.18
+   ],
+   [
+    "a wooden knock",
+    0.13
+   ],
+   [
+    "a synthesizer",
+    0.01
+   ],
+   [
+    "a helicopter",
+    -0.0
+   ],
+   [
+    "a computer game",
+    -0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.82,
+  "loud": -18.1,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-chart-inked.wav",
+  "hears": [
+   [
+    "Static",
+    0.33
+   ],
+   [
+    "Noise",
+    0.09
+   ],
+   [
+    "White noise",
+    0.08
+   ],
+   [
+    "Sound effect",
+    0.06
+   ],
+   [
+    "Pink noise",
+    0.03
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.01
+   ],
+   [
+    "static hiss",
+    -0.03
+   ],
+   [
+    "radio interference",
+    -0.05
+   ],
+   [
+    "a synthesizer",
+    -0.07
+   ],
+   [
+    "wind in palm leaves",
+    -0.08
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.22,
+  "loud": -10.2,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-door-planks.wav",
+  "hears": [
+   [
+    "Music",
+    0.23
+   ],
+   [
+    "Silence",
+    0.03
+   ],
+   [
+    "Speech",
+    0.02
+   ],
+   [
+    "Sound effect",
+    0.02
+   ],
+   [
+    "Musical instrument",
+    0.02
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.15
+   ],
+   [
+    "a synthesizer",
+    0.07
+   ],
+   [
+    "electronic beeps",
+    0.05
+   ],
+   [
+    "footsteps on wooden boards",
+    -0.0
+   ],
+   [
+    "a helicopter",
+    -0.03
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.38,
+  "loud": -25.7,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "asked-gong.wav",
+  "hears": [
+   [
+    "Music",
+    0.32
+   ],
+   [
+    "Chirp tone",
+    0.29
+   ],
+   [
+    "Sine wave",
+    0.21
+   ],
+   [
+    "Synthesizer",
+    0.17
+   ],
+   [
+    "Theremin",
+    0.12
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.16
+   ],
+   [
+    "a synthesizer",
+    0.05
+   ],
+   [
+    "a computer game",
+    0.05
+   ],
+   [
+    "radio interference",
+    0.04
+   ],
+   [
+    "a wooden knock",
+    0.04
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "market"
+   ],
+   "own": null
+  },
+  "alive": 0.86,
+  "loud": -15.3,
+  "peak": -0.9,
+  "swing": 4.9,
+  "finds": [
+   "a tone at 781 Hz stands 56 dB over its neighbours all the way through: a hum or a whistle",
+   "a tone at 1696 Hz stands 51 dB over its neighbours all the way through: a hum or a whistle",
+   "a tone at 2412 Hz stands 51 dB over its neighbours all the way through: a hum or a whistle",
+   "a click at 5.2 s",
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 6.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-ice-crack.wav",
+  "hears": [
+   [
+    "Sound effect",
+    0.16
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.11
+   ],
+   [
+    "Music",
+    0.09
+   ],
+   [
+    "Explosion",
+    0.06
+   ],
+   [
+    "White noise",
+    0.06
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.09
+   ],
+   [
+    "a synthesizer",
+    0.08
+   ],
+   [
+    "electronic beeps",
+    0.06
+   ],
+   [
+    "a helicopter",
+    0.04
+   ],
+   [
+    "thunder",
+    -0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.23,
+  "loud": -20.1,
+  "peak": -0.9,
+  "swing": 8.8,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "asked-legend-drip.wav",
+  "hears": [
+   [
+    "Plop",
+    0.46
+   ],
+   [
+    "Music",
+    0.05
+   ],
+   [
+    "Sound effect",
+    0.03
+   ],
+   [
+    "Bird",
+    0.03
+   ],
+   [
+    "Boing",
+    0.02
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.26
+   ],
+   [
+    "bubbles in a fish tank",
+    0.05
+   ],
+   [
+    "radio interference",
+    0.05
+   ],
+   [
+    "a helicopter",
+    0.05
+   ],
+   [
+    "a synthesizer",
+    0.03
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.33,
+  "loud": -16.5,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-long-neck-calf.wav",
+  "hears": [
+   [
+    "Sound effect",
+    0.09
+   ],
+   [
+    "Music",
+    0.06
+   ],
+   [
+    "Insect",
+    0.05
+   ],
+   [
+    "Buzz",
+    0.04
+   ],
+   [
+    "Theremin",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.07
+   ],
+   [
+    "a synthesizer",
+    0.07
+   ],
+   [
+    "a computer game",
+    0.04
+   ],
+   [
+    "radio interference",
+    0.04
+   ],
+   [
+    "a vacuum cleaner",
+    0.0
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.53,
+  "loud": -10.9,
+  "peak": -0.9,
+  "swing": 26.1,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "asked-long-neck-step.wav",
+  "hears": [
+   [
+    "Sound effect",
+    0.52
+   ],
+   [
+    "Bang",
+    0.2
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.15
+   ],
+   [
+    "Door",
+    0.05
+   ],
+   [
+    "Music",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.16
+   ],
+   [
+    "a helicopter",
+    0.1
+   ],
+   [
+    "electronic beeps",
+    0.09
+   ],
+   [
+    "a crowd in a market",
+    0.03
+   ],
+   [
+    "a synthesizer",
+    0.02
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.26,
+  "loud": -21.4,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "asked-pole-fend.wav",
+  "hears": [
+   [
+    "Music",
+    0.33
+   ],
+   [
+    "Synthesizer",
+    0.06
+   ],
+   [
+    "Knock",
+    0.04
+   ],
+   [
+    "Plop",
+    0.04
+   ],
+   [
+    "Silence",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.14
+   ],
+   [
+    "electronic beeps",
+    0.09
+   ],
+   [
+    "a synthesizer",
+    0.05
+   ],
+   [
+    "footsteps on wooden boards",
+    -0.01
+   ],
+   [
+    "a helicopter",
+    -0.03
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.43,
+  "loud": -22.3,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "asked-trade-coins.wav",
+  "hears": [
+   [
+    "Chime",
+    0.18
+   ],
+   [
+    "Wind chime",
+    0.17
+   ],
+   [
+    "Music",
+    0.14
+   ],
+   [
+    "Ringtone",
+    0.11
+   ],
+   [
+    "Ding",
+    0.06
+   ]
+  ],
+  "words": [
+   [
+    "electronic beeps",
+    0.31
+   ],
+   [
+    "a computer game",
+    0.06
+   ],
+   [
+    "a helicopter",
+    0.02
+   ],
+   [
+    "a wooden knock",
+    0.0
+   ],
+   [
+    "frying food",
+    -0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "leaves",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.43,
+  "loud": -13.9,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [
+   "by words it is nearest \"electronic beeps\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "cry-tern.wav",
+  "hears": [
+   [
+    "Sound effect",
+    0.15
+   ],
+   [
+    "Music",
+    0.06
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.05
+   ],
+   [
+    "Silence",
+    0.05
+   ],
+   [
+    "Vehicle",
+    0.05
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.09
+   ],
+   [
+    "electronic beeps",
+    0.04
+   ],
+   [
+    "a jet engine",
+    0.03
+   ],
+   [
+    "a synthesizer",
+    0.02
+   ],
+   [
+    "radio interference",
+    0.02
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.14,
+  "loud": -25.3,
+  "peak": -10.1,
+  "swing": 42.1,
+  "finds": [
+   "by words it is nearest \"static hiss\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "hull-fast.wav",
+  "hears": [
+   [
+    "Ocean",
+    0.25
+   ],
+   [
+    "Waves, surf",
+    0.25
+   ],
+   [
+    "Pink noise",
+    0.24
+   ],
+   [
+    "Wind",
+    0.16
+   ],
+   [
+    "Wind noise (microphone)",
+    0.15
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.2
+   ],
+   [
+    "radio interference",
+    0.18
+   ],
+   [
+    "a vacuum cleaner",
+    0.1
+   ],
+   [
+    "waves breaking on a sandy beach",
+    0.09
+   ],
+   [
+    "wind in palm leaves",
+    0.09
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "leaves",
+    "wind"
+   ],
+   "own": 0.73
+  },
+  "alive": 0.24,
+  "loud": -21.9,
+  "peak": -11.3,
+  "swing": 4.4,
+  "finds": [
+   "by words it is nearest \"static hiss\"",
+   "it is heard as made, not recorded (24% alive; the least of the real ones 55%)"
+  ],
+  "weight": 3.5,
+  "odd": []
+ },
+ {
+  "clip": "knocks-door-bar.wav",
+  "hears": [
+   [
+    "Plop",
+    0.37
+   ],
+   [
+    "Music",
+    0.11
+   ],
+   [
+    "Speech",
+    0.03
+   ],
+   [
+    "Cowbell",
+    0.02
+   ],
+   [
+    "Ringtone",
+    0.02
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.2
+   ],
+   [
+    "electronic beeps",
+    0.13
+   ],
+   [
+    "a synthesizer",
+    0.06
+   ],
+   [
+    "footsteps on wooden boards",
+    0.03
+   ],
+   [
+    "a helicopter",
+    0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.81,
+  "loud": -24.2,
+  "peak": -1.8,
+  "swing": 25.7,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "knocks-peg-knock.wav",
+  "hears": [
+   [
+    "Music",
+    0.1
+   ],
+   [
+    "Silence",
+    0.05
+   ],
+   [
+    "Speech",
+    0.02
+   ],
+   [
+    "Tick",
+    0.02
+   ],
+   [
+    "Clock",
+    0.02
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.19
+   ],
+   [
+    "electronic beeps",
+    0.07
+   ],
+   [
+    "a synthesizer",
+    0.03
+   ],
+   [
+    "footsteps on wooden boards",
+    0.02
+   ],
+   [
+    "a helicopter",
+    0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.59,
+  "loud": -25.7,
+  "peak": -1.5,
+  "swing": 62.5,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "logs.wav",
+  "hears": [
+   [
+    "Music",
+    0.24
+   ],
+   [
+    "Drum machine",
+    0.15
+   ],
+   [
+    "Plop",
+    0.14
+   ],
+   [
+    "Sound effect",
+    0.13
+   ],
+   [
+    "Drum",
+    0.09
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.12
+   ],
+   [
+    "electronic beeps",
+    0.1
+   ],
+   [
+    "a synthesizer",
+    0.06
+   ],
+   [
+    "footsteps on wooden boards",
+    -0.02
+   ],
+   [
+    "a helicopter",
+    -0.03
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "boards"
+   ],
+   "own": null
+  },
+  "alive": 0.33,
+  "loud": -23.3,
+  "peak": -5.4,
+  "swing": 16.7,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "motor.wav",
+  "hears": [
+   [
+    "Music",
+    0.15
+   ],
+   [
+    "Vehicle",
+    0.09
+   ],
+   [
+    "Clatter",
+    0.06
+   ],
+   [
+    "Scrape",
+    0.06
+   ],
+   [
+    "Static",
+    0.05
+   ]
+  ],
+  "words": [
+   [
+    "a machine humming",
+    0.24
+   ],
+   [
+    "an air conditioner",
+    0.2
+   ],
+   [
+    "a computer game",
+    0.2
+   ],
+   [
+    "a crowd in a market",
+    0.2
+   ],
+   [
+    "radio interference",
+    0.16
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "market"
+   ],
+   "own": null
+  },
+  "alive": 0.06,
+  "loud": -24.5,
+  "peak": -9.8,
+  "swing": 0.1,
+  "finds": [
+   "a tone at 116 Hz stands 38 dB over its neighbours all the way through: a hum or a whistle",
+   "a tone at 291 Hz stands 32 dB over its neighbours all the way through: a hum or a whistle",
+   "a tone at 350 Hz stands 32 dB over its neighbours all the way through: a hum or a whistle",
+   "a click at 6.99 s",
+   "the same stretch comes back every 2.1 s (83% alike): longer loop, or more takes",
+   "dead even: its loudness moves 0.1 dB from one half second to the next",
+   "by words it is nearest \"a machine humming\""
+  ],
+  "weight": 10.2,
+  "odd": []
+ },
+ {
+  "clip": "rain-heavy.wav",
+  "hears": [
+   [
+    "Rain",
+    0.65
+   ],
+   [
+    "Rain on surface",
+    0.6
+   ],
+   [
+    "Raindrop",
+    0.42
+   ],
+   [
+    "Stream",
+    0.09
+   ],
+   [
+    "Waterfall",
+    0.05
+   ]
+  ],
+  "words": [
+   [
+    "rain falling on open water",
+    0.27
+   ],
+   [
+    "heavy rain",
+    0.22
+   ],
+   [
+    "a stream running over stones",
+    0.2
+   ],
+   [
+    "rain on a thatched roof",
+    0.18
+   ],
+   [
+    "wind in palm leaves",
+    0.11
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "rain",
+    "leaves",
+    "roof-rain"
+   ],
+   "own": 0.34
+  },
+  "alive": 0.9,
+  "loud": -18.0,
+  "peak": -3.1,
+  "swing": 0.5,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "sea-breeze.wav",
+  "hears": [
+   [
+    "Ocean",
+    0.43
+   ],
+   [
+    "Waves, surf",
+    0.39
+   ],
+   [
+    "Boat, Water vehicle",
+    0.39
+   ],
+   [
+    "Wind",
+    0.31
+   ],
+   [
+    "Wind noise (microphone)",
+    0.26
+   ]
+  ],
+  "words": [
+   [
+    "waves breaking on a sandy beach",
+    0.18
+   ],
+   [
+    "water lapping against a wooden raft",
+    0.17
+   ],
+   [
+    "the open sea heard from a small sailing boat",
+    0.16
+   ],
+   [
+    "a storm at sea",
+    0.14
+   ],
+   [
+    "wading through water",
+    0.13
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "surf"
+   ],
+   "own": 0.5
+  },
+  "alive": 0.87,
+  "loud": -27.4,
+  "peak": -8.0,
+  "swing": 3.4,
+  "finds": [
+   "at 11.8 s it is suddenly 9 dB louder",
+   "at 29.2 s it is suddenly 10 dB louder",
+   "at 39.8 s it is suddenly 15 dB louder"
+  ],
+  "weight": 2.1,
+  "odd": []
+ },
+ {
+  "clip": "steps-sand.wav",
+  "hears": [
+   [
+    "Door",
+    0.33
+   ],
+   [
+    "Knock",
+    0.32
+   ],
+   [
+    "Music",
+    0.23
+   ],
+   [
+    "Sound effect",
+    0.15
+   ],
+   [
+    "Slam",
+    0.1
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.07
+   ],
+   [
+    "electronic beeps",
+    0.05
+   ],
+   [
+    "a helicopter",
+    -0.0
+   ],
+   [
+    "a synthesizer",
+    -0.01
+   ],
+   [
+    "footsteps on wooden boards",
+    -0.02
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "boards"
+   ],
+   "own": null
+  },
+  "alive": 0.17,
+  "loud": -34.4,
+  "peak": -16.4,
+  "swing": 0.6,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "surf-swell.wav",
+  "hears": [
+   [
+    "Waves, surf",
+    0.7
+   ],
+   [
+    "Ocean",
+    0.67
+   ],
+   [
+    "Wind",
+    0.42
+   ],
+   [
+    "Wind noise (microphone)",
+    0.35
+   ],
+   [
+    "Vehicle",
+    0.11
+   ]
+  ],
+  "words": [
+   [
+    "waves breaking on a sandy beach",
+    0.26
+   ],
+   [
+    "a storm at sea",
+    0.23
+   ],
+   [
+    "a waterfall",
+    0.13
+   ],
+   [
+    "wind in palm leaves",
+    0.13
+   ],
+   [
+    "a jet engine",
+    0.11
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "surf",
+    "lapping",
+    "wind"
+   ],
+   "own": 0.46
+  },
+  "alive": 0.93,
+  "loud": -26.1,
+  "peak": -9.9,
+  "swing": 2.1,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "thunder-middle.wav",
+  "hears": [
+   [
+    "Eruption",
+    0.18
+   ],
+   [
+    "Wind noise (microphone)",
+    0.1
+   ],
+   [
+    "Wind",
+    0.1
+   ],
+   [
+    "Explosion",
+    0.09
+   ],
+   [
+    "Silence",
+    0.08
+   ]
+  ],
+  "words": [
+   [
+    "a jet engine",
+    0.12
+   ],
+   [
+    "static hiss",
+    0.11
+   ],
+   [
+    "a helicopter",
+    0.1
+   ],
+   [
+    "a synthesizer",
+    0.1
+   ],
+   [
+    "thunder",
+    0.09
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "leaves",
+    "lapping"
+   ],
+   "own": 2.22
+  },
+  "alive": 0.69,
+  "loud": -35.9,
+  "peak": -15.6,
+  "swing": 56.6,
+  "finds": [
+   "by words it is nearest \"a jet engine\"",
+   "it lies outside its real recordings (2.22 of their reach)",
+   "it lies nearer the real recordings of: wind"
+  ],
+  "weight": 6.5,
+  "odd": [
+   [
+    14,
+    "Thunder (0.05)"
+   ],
+   [
+    18,
+    "Silence (0.26)"
+   ],
+   [
+    36,
+    "Silence (0.26)"
+   ]
+  ]
+ },
+ {
+  "clip": "wade-ankle.wav",
+  "hears": [
+   [
+    "Music",
+    0.35
+   ],
+   [
+    "Plop",
+    0.15
+   ],
+   [
+    "Boing",
+    0.14
+   ],
+   [
+    "Sound effect",
+    0.14
+   ],
+   [
+    "Drum machine",
+    0.09
+   ]
+  ],
+  "words": [
+   [
+    "a wooden knock",
+    0.03
+   ],
+   [
+    "electronic beeps",
+    0.03
+   ],
+   [
+    "a synthesizer",
+    0.02
+   ],
+   [
+    "wading through water",
+    0.02
+   ],
+   [
+    "a computer game",
+    0.0
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.19,
+  "loud": -40.3,
+  "peak": -22.2,
+  "swing": 2.1,
+  "finds": [],
+  "weight": 0.0,
+  "odd": []
+ },
+ {
+  "clip": "whale-blow-500m.wav",
+  "hears": [
+   [
+    "Pink noise",
+    0.22
+   ],
+   [
+    "Explosion",
+    0.16
+   ],
+   [
+    "Burst, pop",
+    0.08
+   ],
+   [
+    "Silence",
+    0.04
+   ],
+   [
+    "White noise",
+    0.03
+   ]
+  ],
+  "words": [
+   [
+    "a synthesizer",
+    0.07
+   ],
+   [
+    "electronic beeps",
+    0.07
+   ],
+   [
+    "thunder",
+    0.06
+   ],
+   [
+    "a waterfall",
+    0.05
+   ],
+   [
+    "heavy rain",
+    0.04
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.53,
+  "loud": -37.8,
+  "peak": -22.3,
+  "swing": 62.0,
+  "finds": [
+   "by words it is nearest \"a synthesizer\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "whale-draw.wav",
+  "hears": [
+   [
+    "Machine gun",
+    0.15
+   ],
+   [
+    "Gunshot, gunfire",
+    0.06
+   ],
+   [
+    "Sound effect",
+    0.05
+   ],
+   [
+    "Whoosh, swoosh, swish",
+    0.05
+   ],
+   [
+    "Explosion",
+    0.05
+   ]
+  ],
+  "words": [
+   [
+    "a helicopter",
+    0.05
+   ],
+   [
+    "electronic beeps",
+    0.03
+   ],
+   [
+    "static hiss",
+    0.03
+   ],
+   [
+    "radio interference",
+    0.02
+   ],
+   [
+    "a synthesizer",
+    -0.01
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.14,
+  "loud": -16.5,
+  "peak": -0.9,
+  "swing": null,
+  "finds": [
+   "by words it is nearest \"a helicopter\""
+  ],
+  "weight": 0.7,
+  "odd": []
+ },
+ {
+  "clip": "whirlpool.wav",
+  "hears": [
+   [
+    "Static",
+    0.14
+   ],
+   [
+    "White noise",
+    0.11
+   ],
+   [
+    "Eruption",
+    0.11
+   ],
+   [
+    "Vehicle",
+    0.07
+   ],
+   [
+    "Hum",
+    0.03
+   ]
+  ],
+  "words": [
+   [
+    "radio interference",
+    0.3
+   ],
+   [
+    "static hiss",
+    0.25
+   ],
+   [
+    "electronic beeps",
+    0.2
+   ],
+   [
+    "an air conditioner",
+    0.17
+   ],
+   [
+    "white noise",
+    0.17
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "leaves",
+    "lapping"
+   ],
+   "own": null
+  },
+  "alive": 0.29,
+  "loud": -23.4,
+  "peak": -5.4,
+  "swing": 1.9,
+  "finds": [
+   "the same stretch comes back every 26.7 s (100% alike): longer loop, or more takes",
+   "by words it is nearest \"radio interference\""
+  ],
+  "weight": 2.7,
+  "odd": []
+ },
+ {
+  "clip": "wood-fronds.wav",
+  "hears": [
+   [
+    "Firecracker",
+    0.29
+   ],
+   [
+    "Fireworks",
+    0.19
+   ],
+   [
+    "Crackle",
+    0.07
+   ],
+   [
+    "Vehicle",
+    0.05
+   ],
+   [
+    "Speech",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "a campfire crackling",
+    0.18
+   ],
+   [
+    "radio interference",
+    0.14
+   ],
+   [
+    "a sail flapping in the wind",
+    0.13
+   ],
+   [
+    "static hiss",
+    0.12
+   ],
+   [
+    "an air conditioner",
+    0.03
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "wind",
+    "lapping",
+    "roof-rain"
+   ],
+   "own": 1.16
+  },
+  "alive": 0.86,
+  "loud": -29.0,
+  "peak": -9.7,
+  "swing": 4.1,
+  "finds": [
+   "the same stretch comes back every 23.6 s (98% alike): longer loop, or more takes",
+   "nearly nothing at 99 to 125 Hz, where every real one has something",
+   "it lies outside its real recordings (1.16 of their reach)",
+   "it lies nearer the real recordings of: wind"
+  ],
+  "weight": 6.5,
+  "odd": []
+ }
+]

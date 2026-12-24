@@ -1,0 +1,1957 @@
+[
+ {
+  "clip": "anchor-ears.wav",
+  "hears": [
+   [
+    "Ocean",
+    0.39
+   ],
+   [
+    "Waves, surf",
+    0.37
+   ],
+   [
+    "Wind",
+    0.24
+   ],
+   [
+    "Wind noise (microphone)",
+    0.19
+   ],
+   [
+    "Vehicle",
+    0.16
+   ]
+  ],
+  "words": [
+   [
+    "waves breaking on a sandy beach",
+    0.21
+   ],
+   [
+    "a storm at sea",
+    0.2
+   ],
+   [
+    "the open sea heard from a small sailing boat",
+    0.18
+   ],
+   [
+    "water lapping against a wooden raft",
+    0.15
+   ],
+   [
+    "wading through water",
+    0.14
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "surf"
+   ],
+   "own": null
+  },
+  "alive": 0.87,
+  "loud": -33.3,
+  "peak": -13.1,
+  "swing": 2.4,
+  "finds": [],
+  "weight": 0.0,
+  "odd": [],
+  "place": {
+   "rank": 2,
+   "of": 12,
+   "near": 0.22,
+   "first": "gale"
+  }
+ },
+ {
+  "clip": "beach-ears.wav",
+  "hears": [
+   [
+    "Ocean",
+    0.39
+   ],
+   [
+    "Waves, surf",
+    0.39
+   ],
+   [
+    "Wind",
+    0.27
+   ],
+   [
+    "Wind noise (microphone)",
+    0.23
+   ],
+   [
+    "Vehicle",
+    0.16
+   ]
+  ],
+  "words": [
+   [
+    "waves breaking on a sandy beach",
+    0.27
+   ],
+   [
+    "a storm at sea",
+    0.24
+   ],
+   [
+    "a jet engine",
+    0.16
+   ],
+   [
+    "a waterfall",
+    0.12
+   ],
+   [
+    "a helicopter",
+    0.11
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "surf",
+    "lapping",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.94,
+  "loud": -31.9,
+  "peak": -15.7,
+  "swing": 2.0,
+  "finds": [],
+  "weight": 0.0,
+  "odd": [],
+  "place": {
+   "rank": 1,
+   "of": 12,
+   "near": 0.25,
+   "first": "beach"
+  }
+ },
+ {
+  "clip": "below-now.wav",
+  "hears": [
+   [
+    "Pink noise",
+    0.73
+   ],
+   [
+    "White noise",
+    0.14
+   ],
+   [
+    "Outside, rural or natural",
+    0.08
+   ],
+   [
+    "Waterfall",
+    0.08
+   ],
+   [
+    "Noise",
+    0.03
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.33
+   ],
+   [
+    "white noise",
+    0.26
+   ],
+   [
+    "an air conditioner",
+    0.23
+   ],
+   [
+    "radio interference",
+    0.2
+   ],
+   [
+    "a vacuum cleaner",
+    0.2
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "falls",
+    "leaves",
+    "lapping"
+   ],
+   "own": null
+  },
+  "alive": 0.26,
+  "loud": -30.5,
+  "peak": -14.2,
+  "swing": 1.5,
+  "finds": [
+   "not known for where it is (\"inside the hull of an old wooden ship at night, timbers creaking\" comes 10 of 12); it is more like \"wind gusting through the leaves of a forest\"",
+   "by words it is nearest \"static hiss\""
+  ],
+  "weight": 4.7,
+  "odd": [],
+  "place": {
+   "rank": 10,
+   "of": 12,
+   "near": -0.01,
+   "first": "wood"
+  }
+ },
+ {
+  "clip": "gale-now.wav",
+  "hears": [
+   [
+    "Pink noise",
+    0.69
+   ],
+   [
+    "White noise",
+    0.17
+   ],
+   [
+    "Noise",
+    0.11
+   ],
+   [
+    "Waterfall",
+    0.09
+   ],
+   [
+    "Outside, rural or natural",
+    0.06
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.3
+   ],
+   [
+    "white noise",
+    0.2
+   ],
+   [
+    "radio interference",
+    0.18
+   ],
+   [
+    "a vacuum cleaner",
+    0.14
+   ],
+   [
+    "a waterfall",
+    0.14
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "falls",
+    "leaves",
+    "lapping"
+   ],
+   "own": null
+  },
+  "alive": 0.26,
+  "loud": -22.6,
+  "peak": -7.5,
+  "swing": 1.1,
+  "finds": [
+   "not known for where it is (\"on the deck of a sailing ship in a strong gale\" comes 10 of 12); it is more like \"a violent storm at sea with thunder and heavy rain\"",
+   "by words it is nearest \"static hiss\""
+  ],
+  "weight": 4.7,
+  "odd": [],
+  "place": {
+   "rank": 10,
+   "of": 12,
+   "near": -0.01,
+   "first": "storm"
+  }
+ },
+ {
+  "clip": "market-now.wav",
+  "hears": [
+   [
+    "Speech",
+    0.58
+   ],
+   [
+    "Waves, surf",
+    0.22
+   ],
+   [
+    "Pink noise",
+    0.21
+   ],
+   [
+    "Ocean",
+    0.2
+   ],
+   [
+    "Waterfall",
+    0.14
+   ]
+  ],
+  "words": [
+   [
+    "a crowd in a market",
+    0.27
+   ],
+   [
+    "static hiss",
+    0.23
+   ],
+   [
+    "a waterfall",
+    0.19
+   ],
+   [
+    "an air conditioner",
+    0.19
+   ],
+   [
+    "white noise",
+    0.17
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "market",
+    "lapping",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.69,
+  "loud": -33.3,
+  "peak": -14.5,
+  "swing": 1.2,
+  "finds": [],
+  "weight": 0.0,
+  "odd": [],
+  "place": {
+   "rank": 1,
+   "of": 12,
+   "near": 0.33,
+   "first": "market"
+  }
+ },
+ {
+  "clip": "roof-ears.wav",
+  "hears": [
+   [
+    "Waves, surf",
+    0.22
+   ],
+   [
+    "Ocean",
+    0.22
+   ],
+   [
+    "Vehicle",
+    0.19
+   ],
+   [
+    "Wind",
+    0.15
+   ],
+   [
+    "Wind noise (microphone)",
+    0.11
+   ]
+  ],
+  "words": [
+   [
+    "waves breaking on a sandy beach",
+    0.24
+   ],
+   [
+    "a storm at sea",
+    0.19
+   ],
+   [
+    "an oar striking the water",
+    0.13
+   ],
+   [
+    "water lapping against a wooden raft",
+    0.12
+   ],
+   [
+    "rowing a boat",
+    0.11
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.9,
+  "loud": -32.0,
+  "peak": -15.7,
+  "swing": 2.0,
+  "finds": [
+   "not known for where it is (\"inside a small hut while rain falls on the roof\" comes 10 of 12); it is more like \"gentle waves on a sandy beach at dawn with sea birds\"",
+   "the rain here lies 17 dB under the surf"
+  ],
+  "weight": 7.4,
+  "odd": [],
+  "place": {
+   "rank": 10,
+   "of": 12,
+   "near": -0.0,
+   "first": "beach"
+  }
+ },
+ {
+  "clip": "storm-second.wav",
+  "hears": [
+   [
+    "Pink noise",
+    0.37
+   ],
+   [
+    "Waves, surf",
+    0.26
+   ],
+   [
+    "Ocean",
+    0.26
+   ],
+   [
+    "Wind",
+    0.13
+   ],
+   [
+    "Wind noise (microphone)",
+    0.1
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.27
+   ],
+   [
+    "radio interference",
+    0.23
+   ],
+   [
+    "a vacuum cleaner",
+    0.21
+   ],
+   [
+    "white noise",
+    0.17
+   ],
+   [
+    "waves breaking on a sandy beach",
+    0.15
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.39,
+  "loud": -19.5,
+  "peak": -2.3,
+  "swing": 2.9,
+  "finds": [
+   "by words it is nearest \"static hiss\""
+  ],
+  "weight": 0.7,
+  "odd": [],
+  "place": {
+   "rank": 1,
+   "of": 12,
+   "near": 0.13,
+   "first": "storm"
+  }
+ },
+ {
+  "clip": "anchor-now.wav",
+  "hears": [
+   [
+    "Pink noise",
+    0.55
+   ],
+   [
+    "White noise",
+    0.24
+   ],
+   [
+    "Static",
+    0.07
+   ],
+   [
+    "Outside, rural or natural",
+    0.06
+   ],
+   [
+    "Waterfall",
+    0.05
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.31
+   ],
+   [
+    "a vacuum cleaner",
+    0.2
+   ],
+   [
+    "radio interference",
+    0.19
+   ],
+   [
+    "wind in palm leaves",
+    0.18
+   ],
+   [
+    "white noise",
+    0.16
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "leaves",
+    "lapping",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.5,
+  "loud": -28.8,
+  "peak": -12.2,
+  "swing": 2.0,
+  "finds": [
+   "not known for where it is (\"a boat at anchor on a calm sea at night, water lapping at the hull\" comes 11 of 12); it is more like \"wind gusting through the leaves of a forest\"",
+   "the same stretch comes back every 9.1 s (35% alike): longer loop, or more takes",
+   "by words it is nearest \"static hiss\""
+  ],
+  "weight": 7.1,
+  "odd": [],
+  "place": {
+   "rank": 11,
+   "of": 12,
+   "near": -0.03,
+   "first": "wood"
+  }
+ },
+ {
+  "clip": "beach-now.wav",
+  "hears": [
+   [
+    "Pink noise",
+    0.51
+   ],
+   [
+    "White noise",
+    0.27
+   ],
+   [
+    "Static",
+    0.12
+   ],
+   [
+    "Noise",
+    0.07
+   ],
+   [
+    "Waterfall",
+    0.05
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.3
+   ],
+   [
+    "a vacuum cleaner",
+    0.19
+   ],
+   [
+    "wind in palm leaves",
+    0.17
+   ],
+   [
+    "radio interference",
+    0.17
+   ],
+   [
+    "waves breaking on a sandy beach",
+    0.13
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "leaves",
+    "lapping",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.49,
+  "loud": -25.2,
+  "peak": -10.3,
+  "swing": 2.7,
+  "finds": [
+   "not known for where it is (\"gentle waves on a sandy beach at dawn with sea birds\" comes 5 of 12); it is more like \"wind gusting through the leaves of a forest\"",
+   "the same stretch comes back every 9.0 s (33% alike): longer loop, or more takes",
+   "by words it is nearest \"static hiss\""
+  ],
+  "weight": 4.7,
+  "odd": [],
+  "place": {
+   "rank": 5,
+   "of": 12,
+   "near": 0.09,
+   "first": "wood"
+  }
+ },
+ {
+  "clip": "fire-ears.wav",
+  "hears": [
+   [
+    "Vehicle",
+    0.19
+   ],
+   [
+    "Arrow",
+    0.13
+   ],
+   [
+    "Car",
+    0.08
+   ],
+   [
+    "Wind",
+    0.08
+   ],
+   [
+    "Ocean",
+    0.06
+   ]
+  ],
+  "words": [
+   [
+    "waves breaking on a sandy beach",
+    0.21
+   ],
+   [
+    "a campfire crackling",
+    0.2
+   ],
+   [
+    "rowing a boat",
+    0.15
+   ],
+   [
+    "a storm at sea",
+    0.15
+   ],
+   [
+    "an oar striking the water",
+    0.15
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "leaves",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.9,
+  "loud": -31.3,
+  "peak": -11.4,
+  "swing": 2.0,
+  "finds": [
+   "a click at 37.22, 37.88 s",
+   "at 38 s something else is heard: Whip (0.29)",
+   "the fire here lies 10 dB under the surf"
+  ],
+  "weight": 4.0,
+  "odd": [
+   [
+    38,
+    "Whip (0.29)"
+   ]
+  ],
+  "place": {
+   "rank": 1,
+   "of": 12,
+   "near": 0.21,
+   "first": "fire"
+  }
+ },
+ {
+  "clip": "lane-ears.wav",
+  "hears": [
+   [
+    "Ocean",
+    0.3
+   ],
+   [
+    "Waves, surf",
+    0.29
+   ],
+   [
+    "Wind",
+    0.25
+   ],
+   [
+    "Wind noise (microphone)",
+    0.21
+   ],
+   [
+    "Pink noise",
+    0.16
+   ]
+  ],
+  "words": [
+   [
+    "a storm at sea",
+    0.2
+   ],
+   [
+    "waves breaking on a sandy beach",
+    0.17
+   ],
+   [
+    "a waterfall",
+    0.16
+   ],
+   [
+    "wind in palm leaves",
+    0.15
+   ],
+   [
+    "thunder",
+    0.15
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.82,
+  "loud": -43.1,
+  "peak": -24.7,
+  "swing": 3.1,
+  "finds": [
+   "not known for where it is (\"a quiet village lane at night with crickets\" comes 9 of 12); it is more like \"a violent storm at sea with thunder and heavy rain\"",
+   "at 40.8 s it is suddenly 11 dB louder",
+   "at 22 s something else is heard: Thunder (0.77)",
+   "the town here lies 8 dB under the wind"
+  ],
+  "weight": 6.4,
+  "odd": [
+   [
+    22,
+    "Thunder (0.77)"
+   ]
+  ],
+  "place": {
+   "rank": 9,
+   "of": 12,
+   "near": 0.07,
+   "first": "storm"
+  }
+ },
+ {
+  "clip": "oar-ears.wav",
+  "hears": [
+   [
+    "Ocean",
+    0.49
+   ],
+   [
+    "Waves, surf",
+    0.45
+   ],
+   [
+    "Wind",
+    0.35
+   ],
+   [
+    "Wind noise (microphone)",
+    0.32
+   ],
+   [
+    "Boat, Water vehicle",
+    0.23
+   ]
+  ],
+  "words": [
+   [
+    "waves breaking on a sandy beach",
+    0.18
+   ],
+   [
+    "water lapping against a wooden raft",
+    0.18
+   ],
+   [
+    "wading through water",
+    0.18
+   ],
+   [
+    "the open sea heard from a small sailing boat",
+    0.17
+   ],
+   [
+    "a storm at sea",
+    0.14
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "surf",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.75,
+  "loud": -30.8,
+  "peak": -11.2,
+  "swing": 3.2,
+  "finds": [
+   "at 29.2 s it is suddenly 9 dB louder",
+   "at 39.8 s it is suddenly 13 dB louder"
+  ],
+  "weight": 1.4,
+  "odd": [],
+  "place": {
+   "rank": 3,
+   "of": 12,
+   "near": 0.22,
+   "first": "gale"
+  }
+ },
+ {
+  "clip": "roof-now.wav",
+  "hears": [
+   [
+    "White noise",
+    0.21
+   ],
+   [
+    "Pink noise",
+    0.12
+   ],
+   [
+    "Static",
+    0.11
+   ],
+   [
+    "Rain",
+    0.09
+   ],
+   [
+    "Rain on surface",
+    0.08
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.32
+   ],
+   [
+    "wind in palm leaves",
+    0.2
+   ],
+   [
+    "radio interference",
+    0.19
+   ],
+   [
+    "a vacuum cleaner",
+    0.18
+   ],
+   [
+    "waves breaking on a sandy beach",
+    0.15
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "leaves",
+    "lapping",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.51,
+  "loud": -25.6,
+  "peak": -10.0,
+  "swing": 3.0,
+  "finds": [
+   "not known for where it is (\"inside a small hut while rain falls on the roof\" comes 7 of 12); it is more like \"wind gusting through the leaves of a forest\"",
+   "the same stretch comes back every 8.8 s (58% alike): longer loop, or more takes",
+   "by words it is nearest \"static hiss\"",
+   "the rain here lies 31 dB under the surf"
+  ],
+  "weight": 11.7,
+  "odd": [],
+  "place": {
+   "rank": 7,
+   "of": 12,
+   "near": 0.06,
+   "first": "wood"
+  }
+ },
+ {
+  "clip": "wood-ears.wav",
+  "hears": [
+   [
+    "Rain",
+    0.34
+   ],
+   [
+    "Rain on surface",
+    0.31
+   ],
+   [
+    "Thunderstorm",
+    0.2
+   ],
+   [
+    "Thunder",
+    0.19
+   ],
+   [
+    "Wind noise (microphone)",
+    0.14
+   ]
+  ],
+  "words": [
+   [
+    "a sail flapping in the wind",
+    0.27
+   ],
+   [
+    "an air conditioner",
+    0.14
+   ],
+   [
+    "wind blowing",
+    0.13
+   ],
+   [
+    "a campfire crackling",
+    0.13
+   ],
+   [
+    "rain on a thatched roof",
+    0.12
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "leaves",
+    "wind",
+    "lapping"
+   ],
+   "own": null
+  },
+  "alive": 0.83,
+  "loud": -36.9,
+  "peak": -17.7,
+  "swing": 3.3,
+  "finds": [
+   "at 17.8 s it is suddenly 9 dB louder"
+  ],
+  "weight": 0.7,
+  "odd": [],
+  "place": {
+   "rank": 2,
+   "of": 12,
+   "near": 0.17,
+   "first": "gale"
+  }
+ },
+ {
+  "clip": "arch-ears.wav",
+  "hears": [
+   [
+    "Ocean",
+    0.44
+   ],
+   [
+    "Waves, surf",
+    0.43
+   ],
+   [
+    "Wind",
+    0.28
+   ],
+   [
+    "Wind noise (microphone)",
+    0.24
+   ],
+   [
+    "Vehicle",
+    0.17
+   ]
+  ],
+  "words": [
+   [
+    "waves breaking on a sandy beach",
+    0.2
+   ],
+   [
+    "a storm at sea",
+    0.19
+   ],
+   [
+    "the open sea heard from a small sailing boat",
+    0.14
+   ],
+   [
+    "thunder",
+    0.14
+   ],
+   [
+    "water lapping against a wooden raft",
+    0.11
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "surf",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.88,
+  "loud": -31.9,
+  "peak": -12.7,
+  "swing": 2.3,
+  "finds": [
+   "not known for where it is (\"waves echoing inside a large sea cave\" comes 4 of 12); it is more like \"a violent storm at sea with thunder and heavy rain\""
+  ],
+  "weight": 1.6,
+  "odd": [],
+  "place": {
+   "rank": 4,
+   "of": 12,
+   "near": 0.18,
+   "first": "storm"
+  }
+ },
+ {
+  "clip": "beach-second.wav",
+  "hears": [
+   [
+    "Ocean",
+    0.51
+   ],
+   [
+    "Waves, surf",
+    0.49
+   ],
+   [
+    "Wind",
+    0.27
+   ],
+   [
+    "Wind noise (microphone)",
+    0.22
+   ],
+   [
+    "Pink noise",
+    0.18
+   ]
+  ],
+  "words": [
+   [
+    "waves breaking on a sandy beach",
+    0.25
+   ],
+   [
+    "static hiss",
+    0.19
+   ],
+   [
+    "a storm at sea",
+    0.17
+   ],
+   [
+    "a vacuum cleaner",
+    0.14
+   ],
+   [
+    "wind in palm leaves",
+    0.13
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "surf",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.75,
+  "loud": -26.0,
+  "peak": -9.0,
+  "swing": 3.1,
+  "finds": [],
+  "weight": 0.0,
+  "odd": [],
+  "place": {
+   "rank": 1,
+   "of": 12,
+   "near": 0.21,
+   "first": "beach"
+  }
+ },
+ {
+  "clip": "fire-now.wav",
+  "hears": [
+   [
+    "Rain",
+    0.36
+   ],
+   [
+    "Rain on surface",
+    0.32
+   ],
+   [
+    "Pink noise",
+    0.16
+   ],
+   [
+    "Raindrop",
+    0.14
+   ],
+   [
+    "White noise",
+    0.08
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.29
+   ],
+   [
+    "radio interference",
+    0.2
+   ],
+   [
+    "a sail flapping in the wind",
+    0.16
+   ],
+   [
+    "a vacuum cleaner",
+    0.15
+   ],
+   [
+    "wind in palm leaves",
+    0.14
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "leaves",
+    "rain",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.72,
+  "loud": -25.0,
+  "peak": -10.0,
+  "swing": 2.5,
+  "finds": [
+   "not known for where it is (\"sitting by a crackling campfire near the sea in the evening\" comes 4 of 12); it is more like \"wind gusting through the leaves of a forest\"",
+   "the same stretch comes back every 9.0 s (29% alike): longer loop, or more takes",
+   "by words it is nearest \"static hiss\"",
+   "the fire here lies 10 dB under the surf"
+  ],
+  "weight": 6.3,
+  "odd": [],
+  "place": {
+   "rank": 4,
+   "of": 12,
+   "near": 0.13,
+   "first": "wood"
+  }
+ },
+ {
+  "clip": "lane-now.wav",
+  "hears": [
+   [
+    "Pink noise",
+    0.52
+   ],
+   [
+    "Waves, surf",
+    0.19
+   ],
+   [
+    "Ocean",
+    0.18
+   ],
+   [
+    "Waterfall",
+    0.11
+   ],
+   [
+    "Outside, rural or natural",
+    0.09
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.28
+   ],
+   [
+    "an air conditioner",
+    0.23
+   ],
+   [
+    "white noise",
+    0.22
+   ],
+   [
+    "a waterfall",
+    0.21
+   ],
+   [
+    "a vacuum cleaner",
+    0.19
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "leaves"
+   ],
+   "own": null
+  },
+  "alive": 0.27,
+  "loud": -35.6,
+  "peak": -22.2,
+  "swing": 0.7,
+  "finds": [
+   "not known for where it is (\"a quiet village lane at night with crickets\" comes 11 of 12); it is more like \"wind gusting through the leaves of a forest\"",
+   "by words it is nearest \"static hiss\"",
+   "the town here lies 16 dB under the wind"
+  ],
+  "weight": 8.4,
+  "odd": [],
+  "place": {
+   "rank": 11,
+   "of": 12,
+   "near": 0.02,
+   "first": "wood"
+  }
+ },
+ {
+  "clip": "oar-now.wav",
+  "hears": [
+   [
+    "Pink noise",
+    0.68
+   ],
+   [
+    "White noise",
+    0.12
+   ],
+   [
+    "Outside, rural or natural",
+    0.09
+   ],
+   [
+    "Waterfall",
+    0.08
+   ],
+   [
+    "Ocean",
+    0.04
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.31
+   ],
+   [
+    "white noise",
+    0.23
+   ],
+   [
+    "a vacuum cleaner",
+    0.19
+   ],
+   [
+    "an air conditioner",
+    0.19
+   ],
+   [
+    "radio interference",
+    0.18
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "falls",
+    "leaves",
+    "lapping"
+   ],
+   "own": null
+  },
+  "alive": 0.34,
+  "loud": -28.7,
+  "peak": -12.1,
+  "swing": 1.4,
+  "finds": [
+   "not known for where it is (\"sailing a small wooden boat on the open sea in a breeze\" comes 12 of 12); it is more like \"wind gusting through the leaves of a forest\"",
+   "by words it is nearest \"static hiss\""
+  ],
+  "weight": 5.5,
+  "odd": [],
+  "place": {
+   "rank": 12,
+   "of": 12,
+   "near": -0.07,
+   "first": "wood"
+  }
+ },
+ {
+  "clip": "storm-ears.wav",
+  "hears": [
+   [
+    "Rain",
+    0.61
+   ],
+   [
+    "Rain on surface",
+    0.43
+   ],
+   [
+    "Thunderstorm",
+    0.25
+   ],
+   [
+    "Thunder",
+    0.21
+   ],
+   [
+    "Raindrop",
+    0.19
+   ]
+  ],
+  "words": [
+   [
+    "heavy rain",
+    0.2
+   ],
+   [
+    "rain falling on open water",
+    0.2
+   ],
+   [
+    "wind in palm leaves",
+    0.14
+   ],
+   [
+    "a stream running over stones",
+    0.13
+   ],
+   [
+    "rain on a thatched roof",
+    0.11
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "rain",
+    "leaves",
+    "roof-rain"
+   ],
+   "own": null
+  },
+  "alive": 0.93,
+  "loud": -21.0,
+  "peak": -4.0,
+  "swing": 2.6,
+  "finds": [],
+  "weight": 0.0,
+  "odd": [],
+  "place": {
+   "rank": 1,
+   "of": 12,
+   "near": 0.22,
+   "first": "storm"
+  }
+ },
+ {
+  "clip": "wood-now.wav",
+  "hears": [
+   [
+    "Pink noise",
+    0.36
+   ],
+   [
+    "Waves, surf",
+    0.08
+   ],
+   [
+    "Rain on surface",
+    0.08
+   ],
+   [
+    "Ocean",
+    0.08
+   ],
+   [
+    "Outside, rural or natural",
+    0.07
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.27
+   ],
+   [
+    "an air conditioner",
+    0.24
+   ],
+   [
+    "radio interference",
+    0.23
+   ],
+   [
+    "a vacuum cleaner",
+    0.22
+   ],
+   [
+    "white noise",
+    0.21
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "leaves",
+    "lapping",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.29,
+  "loud": -31.8,
+  "peak": -17.1,
+  "swing": 1.1,
+  "finds": [
+   "by words it is nearest \"static hiss\"",
+   "the wood here lies 9 dB under the wind"
+  ],
+  "weight": 2.5,
+  "odd": [],
+  "place": {
+   "rank": 1,
+   "of": 12,
+   "near": 0.17,
+   "first": "wood"
+  }
+ },
+ {
+  "clip": "arch-now.wav",
+  "hears": [
+   [
+    "Pink noise",
+    0.61
+   ],
+   [
+    "White noise",
+    0.25
+   ],
+   [
+    "Static",
+    0.07
+   ],
+   [
+    "Noise",
+    0.05
+   ],
+   [
+    "Outside, rural or natural",
+    0.05
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.3
+   ],
+   [
+    "a vacuum cleaner",
+    0.23
+   ],
+   [
+    "radio interference",
+    0.19
+   ],
+   [
+    "wind in palm leaves",
+    0.17
+   ],
+   [
+    "white noise",
+    0.16
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "leaves",
+    "lapping",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.43,
+  "loud": -27.2,
+  "peak": -10.2,
+  "swing": 2.0,
+  "finds": [
+   "not known for where it is (\"waves echoing inside a large sea cave\" comes 5 of 12); it is more like \"wind gusting through the leaves of a forest\"",
+   "the same stretch comes back every 8.7 s (28% alike): longer loop, or more takes",
+   "by words it is nearest \"static hiss\""
+  ],
+  "weight": 4.7,
+  "odd": [],
+  "place": {
+   "rank": 5,
+   "of": 12,
+   "near": 0.1,
+   "first": "wood"
+  }
+ },
+ {
+  "clip": "below-ears.wav",
+  "hears": [
+   [
+    "Ocean",
+    0.5
+   ],
+   [
+    "Waves, surf",
+    0.45
+   ],
+   [
+    "Wind",
+    0.36
+   ],
+   [
+    "Wind noise (microphone)",
+    0.32
+   ],
+   [
+    "Boat, Water vehicle",
+    0.26
+   ]
+  ],
+  "words": [
+   [
+    "wading through water",
+    0.16
+   ],
+   [
+    "waves breaking on a sandy beach",
+    0.16
+   ],
+   [
+    "the open sea heard from a small sailing boat",
+    0.15
+   ],
+   [
+    "water lapping against a wooden raft",
+    0.14
+   ],
+   [
+    "a storm at sea",
+    0.13
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "surf",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.71,
+  "loud": -32.5,
+  "peak": -12.3,
+  "swing": 3.3,
+  "finds": [
+   "not known for where it is (\"inside the hull of an old wooden ship at night, timbers creaking\" comes 7 of 12); it is more like \"on the deck of a sailing ship in a strong gale\"",
+   "at 30.0 s it is suddenly 9 dB louder",
+   "at 40.2 s it is suddenly 13 dB louder"
+  ],
+  "weight": 4.2,
+  "odd": [],
+  "place": {
+   "rank": 7,
+   "of": 12,
+   "near": 0.15,
+   "first": "gale"
+  }
+ },
+ {
+  "clip": "gale-ears.wav",
+  "hears": [
+   [
+    "Rain",
+    0.46
+   ],
+   [
+    "Rain on surface",
+    0.31
+   ],
+   [
+    "Thunderstorm",
+    0.3
+   ],
+   [
+    "Thunder",
+    0.27
+   ],
+   [
+    "Raindrop",
+    0.13
+   ]
+  ],
+  "words": [
+   [
+    "rain falling on open water",
+    0.18
+   ],
+   [
+    "heavy rain",
+    0.17
+   ],
+   [
+    "a stream running over stones",
+    0.13
+   ],
+   [
+    "water lapping against a wooden raft",
+    0.12
+   ],
+   [
+    "a sail flapping in the wind",
+    0.11
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "rain",
+    "leaves",
+    "roof-rain"
+   ],
+   "own": null
+  },
+  "alive": 0.88,
+  "loud": -24.5,
+  "peak": -4.7,
+  "swing": 2.7,
+  "finds": [
+   "at 10 s something else is heard: Thunder (0.79)",
+   "at 28 s something else is heard: Thunder (0.83)"
+  ],
+  "weight": 1.0,
+  "odd": [
+   [
+    10,
+    "Thunder (0.79)"
+   ],
+   [
+    28,
+    "Thunder (0.83)"
+   ]
+  ],
+  "place": {
+   "rank": 3,
+   "of": 12,
+   "near": 0.14,
+   "first": "storm"
+  }
+ },
+ {
+  "clip": "market-ears.wav",
+  "hears": [
+   [
+    "Speech",
+    0.7
+   ],
+   [
+    "Vehicle",
+    0.09
+   ],
+   [
+    "Boat, Water vehicle",
+    0.07
+   ],
+   [
+    "Ocean",
+    0.07
+   ],
+   [
+    "Outside, urban or manmade",
+    0.07
+   ]
+  ],
+  "words": [
+   [
+    "a crowd in a market",
+    0.2
+   ],
+   [
+    "an oar striking the water",
+    0.09
+   ],
+   [
+    "people asleep, breathing",
+    0.06
+   ],
+   [
+    "bubbles in a fish tank",
+    0.06
+   ],
+   [
+    "water lapping against a wooden raft",
+    0.05
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "market",
+    "lapping",
+    "wind"
+   ],
+   "own": null
+  },
+  "alive": 0.94,
+  "loud": -36.8,
+  "peak": -14.1,
+  "swing": 2.5,
+  "finds": [
+   "the same stretch comes back every 26.0 s (29% alike): longer loop, or more takes"
+  ],
+  "weight": 2.0,
+  "odd": [],
+  "place": {
+   "rank": 1,
+   "of": 12,
+   "near": 0.31,
+   "first": "market"
+  }
+ },
+ {
+  "clip": "oar-second.wav",
+  "hears": [
+   [
+    "Pink noise",
+    0.44
+   ],
+   [
+    "Waves, surf",
+    0.35
+   ],
+   [
+    "Ocean",
+    0.32
+   ],
+   [
+    "Wind",
+    0.17
+   ],
+   [
+    "Wind noise (microphone)",
+    0.13
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.26
+   ],
+   [
+    "radio interference",
+    0.2
+   ],
+   [
+    "a vacuum cleaner",
+    0.2
+   ],
+   [
+    "waves breaking on a sandy beach",
+    0.18
+   ],
+   [
+    "white noise",
+    0.17
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "lapping",
+    "wind",
+    "surf"
+   ],
+   "own": null
+  },
+  "alive": 0.51,
+  "loud": -28.8,
+  "peak": -13.2,
+  "swing": 1.8,
+  "finds": [
+   "not known for where it is (\"sailing a small wooden boat on the open sea in a breeze\" comes 10 of 12); it is more like \"waves echoing inside a large sea cave\"",
+   "by words it is nearest \"static hiss\""
+  ],
+  "weight": 4.7,
+  "odd": [],
+  "place": {
+   "rank": 10,
+   "of": 12,
+   "near": 0.01,
+   "first": "arch"
+  }
+ },
+ {
+  "clip": "storm-now.wav",
+  "hears": [
+   [
+    "Pink noise",
+    0.62
+   ],
+   [
+    "White noise",
+    0.23
+   ],
+   [
+    "Noise",
+    0.19
+   ],
+   [
+    "Static",
+    0.11
+   ],
+   [
+    "Waterfall",
+    0.07
+   ]
+  ],
+  "words": [
+   [
+    "static hiss",
+    0.3
+   ],
+   [
+    "radio interference",
+    0.19
+   ],
+   [
+    "white noise",
+    0.19
+   ],
+   [
+    "a vacuum cleaner",
+    0.15
+   ],
+   [
+    "electronic beeps",
+    0.12
+   ]
+  ],
+  "asked": [],
+  "near": {
+   "nearest": [
+    "falls",
+    "leaves",
+    "rain"
+   ],
+   "own": null
+  },
+  "alive": 0.31,
+  "loud": -17.8,
+  "peak": -4.5,
+  "swing": 0.9,
+  "finds": [
+   "by words it is nearest \"static hiss\""
+  ],
+  "weight": 0.7,
+  "odd": [],
+  "place": {
+   "rank": 2,
+   "of": 12,
+   "near": 0.09,
+   "first": "wood"
+  }
+ }
+]

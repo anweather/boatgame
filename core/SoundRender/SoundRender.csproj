@@ -6,5 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../World/World.csproj" />
+    <Compile Include="../Islands/Horizon.cs" />
   </ItemGroup>
 </Project>

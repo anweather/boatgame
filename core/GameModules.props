@@ -17,6 +17,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector3.cs"             Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector4.cs"             Module="world" />
     <GameModuleFile Include="$(Game)World/AboardKept.cs"                                  Module="world" />
+    <GameModuleFile Include="$(Game)World/AfloatHeard.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/AirLooks.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/AllLooks.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/AllNew.cs"                                      Module="world" />
@@ -43,6 +44,7 @@
     <GameModuleFile Include="$(Game)World/GameDay.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/GreatBacks.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/HeardFrom.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/HeardHere.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/HeldGlow.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/Hums.cs"                                        Module="world" />
     <GameModuleFile Include="$(Game)World/HurryStretch.cs"                                Module="world" />
@@ -62,6 +64,7 @@
     <GameModuleFile Include="$(Game)World/LadderWalk.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/LaneFaces.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/LeafLight.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/Living.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/LowWork.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/NewHomeKept.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/NewSounds.cs"                                   Module="world" />
@@ -83,11 +86,14 @@
     <GameModuleFile Include="$(Game)World/SmallLevels.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/SolidFolk.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/SongKept.cs"                                    Module="world" />
+    <GameModuleFile Include="$(Game)World/Sounds.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/StandIns.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/StormShape.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/SungHere.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/Throwing.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/TownHeard.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/Uneven.cs"                                      Module="world" />
+    <GameModuleFile Include="$(Game)World/VoiceRoom.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Warmth.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/WaterFaces.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/WhaleHeard.cs"                                  Module="world" />
@@ -313,6 +319,7 @@
     <GameModuleFile Include="$(Game)Goals/YardQuote.cs"                                   Module="goals" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/WayCost.cs"                 Module="people" />
     <GameModuleFile Include="$(Game)People/ActsAboard.cs"                                 Module="people" />
+    <GameModuleFile Include="$(Game)People/ActsHeard.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/BodySays.cs"                                   Module="people" />
     <GameModuleFile Include="$(Game)People/CrowdBake.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/CrowdCost.cs"                                  Module="people" />
@@ -588,6 +595,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeInsides.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeMorning.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeParts.cs"            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeRuinHeard.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeStorm.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeStormBoats.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeThatch.cs"           Module="islandmaker" />
@@ -1251,6 +1259,7 @@
     <GameModuleFile Include="$(Game)Land/WaterCalls.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreFliers.cs"                          Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreGround.cs"                          Module="life" />
+    <GameModuleFile Include="$(Game)Life/Ashore/AshoreHeard.cs"                           Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreHeld.cs"                            Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreHerd.cs"                            Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreHoles.cs"                           Module="life" />
@@ -1262,6 +1271,7 @@
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreTrail.cs"                           Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreWalkers.cs"                         Module="life" />
     <GameModuleFile Include="$(Game)Life/BirdDoing.cs"                                    Module="life" />
+    <GameModuleFile Include="$(Game)Life/BirdsMurmur.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/CaughtFish.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/Colony.cs"                                       Module="life" />
     <GameModuleFile Include="$(Game)Life/ColonyCrowd.cs"                                  Module="life" />
@@ -1385,6 +1395,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/MakeWayWalks.cs"            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/AboardAlive.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/AboardCost.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/AboardHeard.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/AshoreWay.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CapCast.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CapFolkWay.cs"                              Module="city" />
@@ -1418,6 +1429,9 @@
     <GameModuleFile Include="$(Game)City/Game/IslandHomesHanded.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Landfall.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/LiveVillage.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/LivingCity.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/LivingTalk.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/LivingVillage.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearCast.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearDays.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearIsleGround.cs"                          Module="city" />
@@ -1535,27 +1549,77 @@
     <GameModuleFile Include="$(Game)Asks/Drawn/VillageTrade.cs"                           Module="trade" />
     <GameModuleFile Include="$(Game)Sound/AskedRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/BeastRecipes.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/BoatFelt.cs"                                    Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/BodyHeard.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/DeedRecipes.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/EarLevels.cs"                                   Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/EarPath.cs"                                     Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/EarPlace.cs"                                    Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/EarWants.cs"                                    Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/EchoBack.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Echoes.cs"                                      Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/EndlessRun.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/Farness.cs"                                     Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/Groves.cs"                                      Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/HandStuffs.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/HeldSamples.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/HereRecipes.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/HullHeard.cs"                                   Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/HullsHeard.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/HumMade.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/HumRoom.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/LegendRecipes.cs"                               Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/LivingBeds.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/LivingClips.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/LivingDeeds.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/LivingHeard.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/LoopPitch.cs"                                   Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/Loudness.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Maker.cs"                                       Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Muffle.cs"                                      Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/NeverTwice.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/NightSingers.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/OneShotSizes.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/OpenSeaHeard.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/PartsMixer.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/PlaceParts.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/PlacePieces.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/PlainJson.cs"                                   Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/RainOn.cs"                                      Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RecordedParts.cs"                               Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RecordedPieces.cs"                              Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/RoomEcho.cs"                                    Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/RowingHeard.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/SailHeard.cs"                                   Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/SeaByEar.cs"                                    Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/SeaPieces.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SeaRecipes.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/SeaTakes.cs"                                    Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/SoftCeiling.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SongPlayers.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SongRecipes.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/SpokenBits.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/SpokenNonsense.cs"                              Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/StepsGait.cs"                                   Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/StepsHeard.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/StormHeard.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/Stuffs.cs"                                      Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SungLines.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SungVoice.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                                   Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/SurfLine.cs"                                    Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/TimbersHeard.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/TouchLevels.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/TouchMixer.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/TouchPieces.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/Touches.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TownHearing.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/TownOrLiving.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/Truly.cs"                                       Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/VoicesMade.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/WalkersHeard.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WhaleRecipes.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/WhichPlays.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WoodRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WorldRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Net/DomainSteps.cs"                                   Module="net" />

@@ -7,6 +7,12 @@ public static class CommandLine
 
     public static bool Has(string name) => System.Array.IndexOf(Given, name) >= 0;
 
+    public static string After(string name)
+    {
+        int at = System.Array.IndexOf(Given, name);
+        return at >= 0 && at + 1 < Given.Length ? Given[at + 1] : null;
+    }
+
     public static float Strength(string[] args, string flag, float off, float most = float.MaxValue)
     {
         int at = System.Array.IndexOf(args, flag);
@@ -87,7 +93,9 @@ public static class CommandLine
         new("-deck-voice", "boats", "off: a voice gone at 26 m everywhere", "#1663"),
         new("-detail", "world", "unset: the saved detail, and at the middle one the clouds the graphics card can draw (given, the same picture on every machine)"),
         new("-door-start", "city", "off: a new game begins wrecked on the small island (on, with -evening-door-rock: aboard the ship a few minutes west of the Evening Door)"),
+        new("-ears", "sound", "off: the sounds, their levels and their forty voices as before (on, -sound-2 and -sound-3 with it, but for the levels, the voices and the ceiling, which are its own: Truly; speakers after it: no lag between the two ears)"),
         new("-everybody-aboard", "city", "off: the village's people stay ashore (with -people and the made village: a raised hand brings a household aboard the ship, #1627, #1631)"),
+        new("-ears-voices", "sound", "2: how people murmur with -ears (1 made from numbers, bettered; 2 spoken nonsense from recordings; 3 the two joined)"),
         new("-evening-door-rock", "landplan", "off: the Evening Door is not raised (its waters lie empty in every world)"),
         new("-evening-light", "world", "on (D65); -not evening-light: the land's light late in the day as before (a number after it: the strength)"),
         new("-fish-flick", "life", "off", "#1156"),

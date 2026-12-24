@@ -3,7 +3,25 @@ using UnityEngine;
 // Sounds made from numbers as Unity's clips (B05): a loop or a one-shot from its recipe (Maker), a one-shot made ahead on another thread when asked to be ready, all at one rate and the same every time from their seed (D2).
 public static partial class Noise
 {
-    public static AudioClip Loop(SoundRecipe r) => Clip(r.name, r.Looped());
+    public static AudioClip Loop(SoundRecipe r) => NewSounds.Ears && r.seconds >= NeverTwice.Worth ? Endless(r.name, r.Looped()) : Clip(r.name, r.Looped());
+
+    static int endless;
+
+    public static AudioClip Endless(string name, float[] loop)
+    {
+        loop = Truly.Evened(name, loop);
+        Truly.Heard(name, loop);
+        return Endless(name, HeldSamples.Of(loop), ++endless);
+    }
+
+    public static AudioClip Endless(string name, HeldSamples loop, int seed)
+    {
+        var run = new EndlessRun(loop, Rate, seed);
+        var clip = AudioClip.Create(name, loop.Length, 1, Rate, true, run.Read);
+        clip.hideFlags = HideFlags.DontSave;
+        Voices.Endless(clip, loop);
+        return clip;
+    }
 
     public static AudioClip Loop(string name, float seconds, uint seed, Sample make) => Clip(name, Looped(seconds, seed, make));
 

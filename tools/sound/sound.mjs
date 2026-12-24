@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The game's sounds as files, pictures and numbers with no Unity (T179): render writes each of the game's own sounds as a WAV (core/SoundRender; with -sound-2 the new recipes behind that switch, E1335), numbers measures a WAV (tools/sound/picture.py), and compare makes a sheet a sound (ours above, the real recordings below, on the same scales; a list naming a before folder puts the old sound above the new, and a round1 folder an earlier try between them), every number in one file and a page to listen to them side by side, from a list of which real recordings go with which of ours (docs/research/sound/first-look.json, E1335.json); ground proves each sound's set of real recordings and the fingerprint that holds them (T181, tools/sound/fingerprint.py), parts cuts the banks of the sounds made from recordings (tools/sound/parts.py), score measures a WAV's distance from its sound's real set, and blind writes a page of real and ours in pairs, each pair's order fixed by a seed and told on a tap. Python with numpy, scipy, matplotlib and soundfile: SOUND_PYTHON, or a venv named sound-venv beside the clone.
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { availableParallelism, freemem, tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,6 +15,10 @@ node tools/sound/sound.mjs parts [list] [sound...]       the banks cut from the 
 node tools/sound/sound.mjs score <sound> <wav> [real left out...]   a WAV's distance from its real set
 node tools/sound/sound.mjs scoreall <folder>              each rendered sound's distance from its real set, the recordings its parts came from left out (scores.json)
 node tools/sound/sound.mjs blind <pairs.json> <out.html>   a blind A/B page
+node tools/sound/sound.mjs listen <wav or folder...> [--ask "words"] [--as rain,surf]   what a machine hears in it (brief 221, docs/research/sound/ears.md): names, our words, its real recordings, what stands out
+node tools/sound/sound.mjs critic <folder...> [--out <file without its ending>] [--title words]   the same for a whole set, one table, worst first
+node tools/sound/sound.mjs prove                         the listener held to real recordings left out and to the known bad (docs/research/sound/listener.json), about 20 minutes once
+node tools/sound/sound.mjs study <list.json> <folder>       the user's page: MP3s at one loudness (-23 LUFS) and hear.json from a list of {id, title, stands, listen, files: [{version, wav, from, seconds}]}
 node tools/sound/sound.mjs numbers <wav>                 a WAV's numbers as JSON
 node tools/sound/sound.mjs compare [list] [--refs <dir>] [--out <dir>]   a sheet a sound, numbers.json and listen.html`;
 
@@ -46,6 +50,68 @@ export function runTool(script, args, timeout = waitAtMost) {
   if (r.error?.code === 'ETIMEDOUT') throw new Error(`the sound tool took over ${timeout / 1000} s on ${script} ${args.join(' ')}`);
   if (r.status !== 0) throw new Error((r.stderr || r.stdout || '').trim());
   return r.stdout;
+}
+
+export const heardBy = ['numpy', 'scipy', 'matplotlib', 'soundfile', 'transformers', 'torchlibrosa', 'huggingface_hub'], torchFrom = 'https://download.pytorch.org/whl/cpu';
+
+function earsReady() {
+  if (!python()) {
+    console.error('making a venv for the sound tools beside the clone, once');
+    if (spawnSync(process.platform === 'win32' ? 'python' : 'python3', ['-m', 'venv', path.join(root, '..', 'sound-venv')], { stdio: 'inherit' }).status !== 0) throw new Error('no venv could be made: is Python 3.11 or later here?');
+  }
+  const py = python();
+  if (spawnSync(py, ['-c', 'import torch, transformers, torchlibrosa, soundfile, scipy, matplotlib']).status === 0) return py;
+  console.error('fetching what the listener runs on, once (about 1.5 GB)');
+  for (const args of [['torch', '--index-url', torchFrom], heardBy])
+    if (spawnSync(py, ['-m', 'pip', 'install', '-q', ...args], { stdio: ['ignore', 'inherit', 'inherit'] }).status !== 0) throw new Error(`pip could not fetch ${args[0]}`);
+  return py;
+}
+
+function hear(args) {
+  const py = earsReady();
+  const quiet = { ...process.env, TRANSFORMERS_VERBOSITY: 'error', HF_HUB_DISABLE_PROGRESS_BARS: '1', TQDM_DISABLE: '1', PYTHONWARNINGS: 'ignore' };
+  const listen = (a, env = {}) => new Promise((done) => spawn(py, [path.join(here, 'listen.py'), ...a], { stdio: 'inherit', env: { ...quiet, ...env } }).on('close', done));
+  return listen(['fetch']).then(async (code) => {
+    if (code) return code;
+    const n = Math.max(1, Math.min(4, availableParallelism(), Math.floor(freemem() / 3e9)));
+    if (args[0] === 'critic' && n > 1) {
+      const rows = mkdtempSync(path.join(tmpdir(), 'heard-'));
+      const failed = (await Promise.all(Array.from({ length: n }, (_, i) => listen([...args, '--shard', `${i}/${n}`, '--rows', rows], { OMP_NUM_THREADS: '1', EARS_THREADS: '1' })))).find((c) => c);
+      const code = failed ?? (await listen([...args, '--rows', rows]));
+      rmSync(rows, { recursive: true });
+      return code;
+    }
+    if (args[0] === 'prove') {
+      await Promise.all(Array.from({ length: n }, (_, i) => listen(['warm', String(i), String(n)], { OMP_NUM_THREADS: '1' })));
+    }
+    return listen(args);
+  });
+}
+
+export const studyLufs = -23;
+
+export function lufs(file, filters = '') {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', ...(filters ? filters.split(' ') : []), '-i', file, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8' });
+  const said = [...(r.stderr ?? '').matchAll(/I:\s+(-?[\d.]+) LUFS/g)].pop();
+  if (r.status !== 0 || !said) throw new Error(`ffmpeg could not measure ${file}`);
+  return Number(said[1]);
+}
+
+function study(list, folder) {
+  mkdirSync(folder, { recursive: true });
+  const spec = JSON.parse(readFileSync(list, 'utf8'));
+  const told = spec.map((s) => ({
+    ...s,
+    files: s.files.map((f) => {
+      const wav = path.resolve(root, f.wav), cut = `-ss ${f.from ?? 0} -t ${f.seconds ?? 24}`, named = `${s.id}-${f.version}.mp3`, to = path.join(folder, named);
+      const up = studyLufs - lufs(wav, cut);
+      const r = spawnSync('ffmpeg', ['-v', 'error', '-y', ...cut.split(' '), '-i', wav, '-af', `volume=${up.toFixed(2)}dB,alimiter=limit=0.84:level=false,afade=t=in:d=0.3,afade=t=out:st=${(f.seconds ?? 24) - 0.6}:d=0.6`, '-ar', '44100', '-codec:a', 'libmp3lame', '-b:a', '96k', to], { stdio: ['ignore', 'inherit', 'inherit'] });
+      if (r.status !== 0) throw new Error(`ffmpeg could not write ${named}`);
+      console.log(`${named}: ${up.toFixed(1)} dB up, now ${lufs(to)} LUFS`);
+      return { named, what: f.what ?? f.version };
+    }),
+  })).map(({ files, ...s }) => ({ ...s, files: files.map((f) => f.named), what: files.map((f) => f.what) }));
+  writeFileSync(path.join(folder, 'hear.json'), JSON.stringify(told, null, 1) + '\n');
 }
 
 export const refsFolder = path.join(root, '..', 'sound-refs');
@@ -169,6 +235,8 @@ if (isMain) {
   const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
   if (args[0] === 'render') render(args.slice(1));
   else if (args[0] === 'song') song(args[1]);
+  else if (['listen', 'critic', 'prove'].includes(args[0])) process.exitCode = await hear(args);
+  else if (args[0] === 'study' && args[2]) study(path.resolve(root, args[1]), path.resolve(root, args[2]));
   else if (args[0] === 'ground') {
     const list = path.resolve(root, args[1] && !args[1].startsWith('--') ? args[1] : t181);
     console.log(runTool('fingerprint.py', ['ground', list, root, path.resolve(root, flag('--out', path.join(t181Out, 'ground')))], 4 * waitAtMost));
