@@ -28,21 +28,22 @@ public sealed class GorgeSkin
         return false;
     }
 
-    public static GorgeSkin Made(GorgeSolid of, CliffKey key)
+    public static GorgeSkin Made(GorgeSolid of, CliffKey key) => Made(of.Rock, key.Lo, key.Cell, 3.2f);
+
+    public static GorgeSkin Made(System.Func<Vector3, float> rock, Vector3 from, float cell, float wildest)
     {
         const int m = Cells + 3;
-        float cell = key.Cell;
-        var lo = key.Lo - Vector3.one * cell;
+        var lo = from - Vector3.one * cell;
         var skin = new GorgeSkin();
         var solid = new float[m * m * m];
         for (int k = 0; k < m; k++)
             for (int i = 0; i < m; i++)
                 for (int j = 0; j < m;)
                 {
-                    float v = of.Rock(lo + new Vector3(i, j, k) * cell);
+                    float v = rock(lo + new Vector3(i, j, k) * cell);
                     solid[(k * m + j) * m + i] = v;
                     int skip = 1;
-                    float far = Mathf.Abs(v) - 3.2f;
+                    float far = Mathf.Abs(v) - wildest;
                     if (far > 0f) skip = Mathf.Clamp(Mathf.FloorToInt(far * 0.45f / cell) + 1, 1, m - j);
                     for (int s = 1; s < skip; s++) solid[(k * m + j + s) * m + i] = v;
                     j += skip;

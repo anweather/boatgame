@@ -19,7 +19,7 @@ export function linked(gl, p) {
   gl.useProgram(p);
   for (let i = 0; i < n; i++) {
     const u = gl.getActiveUniform(p, i), name = u.name.replace('[0]', ''), where = gl.getUniformLocation(p, u.name);
-    const image = [gl.SAMPLER_2D, gl.SAMPLER_3D, gl.SAMPLER_2D_SHADOW].includes(u.type);
+    const image = [gl.SAMPLER_2D, gl.SAMPLER_3D, gl.SAMPLER_2D_SHADOW, gl.SAMPLER_CUBE_SHADOW].includes(u.type);
     if (image) gl.uniform1i(where, unit);
     at[name] = { where, type: u.type, unit: image ? unit++ : -1 };
   }
@@ -32,7 +32,7 @@ export function told(gl, made, values) {
     if (!u || v === undefined || v === null) continue;
     if (u.unit >= 0) {
       gl.activeTexture(gl.TEXTURE0 + u.unit);
-      gl.bindTexture(u.type === gl.SAMPLER_3D ? gl.TEXTURE_3D : gl.TEXTURE_2D, v);
+      gl.bindTexture(u.type === gl.SAMPLER_3D ? gl.TEXTURE_3D : u.type === gl.SAMPLER_CUBE_SHADOW ? gl.TEXTURE_CUBE_MAP : gl.TEXTURE_2D, v);
     } else if (u.type === gl.FLOAT && typeof v !== 'number') gl.uniform1fv(u.where, v);
     else if (u.type === gl.FLOAT) gl.uniform1f(u.where, v);
     else if (u.type === gl.INT) gl.uniform1i(u.where, v);

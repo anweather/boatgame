@@ -10,6 +10,8 @@ public sealed class DarkPlace
     public Task<DarkBox> laying;
     public Func<Vector3, Vector3> into;
     public SunBeam beam;
+    public Func<Vector3, bool> owns;
+    public float handShare = DarkPlaces.HandShare;
     public readonly float[] groups = new float[LaidCorner.Groups];
 
     float[] weights;
@@ -29,7 +31,7 @@ public sealed class DarkPlace
 
     public float Away(Vector3 eye)
     {
-        if (Box == null) return float.MaxValue;
+        if (Box == null || owns != null && !owns(eye)) return float.MaxValue;
         Vector3 p = into(eye) - Box.low, off = new(Mathf.Max(Mathf.Max(-p.x, p.x - Box.size.x), 0f), Mathf.Max(Mathf.Max(-p.y, p.y - Box.size.y), 0f), Mathf.Max(Mathf.Max(-p.z, p.z - Box.size.z), 0f));
         return off.magnitude;
     }
@@ -44,10 +46,10 @@ public sealed class DarkNow
 
 public static class DarkPlaces
 {
-    public const string Flag = "-dark-places", HollowFlag = "-hollow";
-    public const float Within = 25f, KeptWithin = 30f;
+    public const string Flag = "-dark-places", HollowFlag = "-hollow", WaysFlag = "-hollow-ways";
+    public const float Within = 25f, KeptWithin = 30f, HandShare = 0.5f;
 
-    public static readonly bool On = CommandLine.Has(Flag) || CommandLine.Has(HollowFlag);
+    public static readonly bool On = CommandLine.Has(Flag) || CommandLine.Has(HollowFlag) || CommandLine.Has(WaysFlag);
 
     static readonly List<DarkPlace> places = new();
     static readonly List<HandLamps.Lamp> hands = new();

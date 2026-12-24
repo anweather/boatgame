@@ -8,13 +8,13 @@ import { basis, materials, painting, seenFrom } from '../kit-bench/lib.mjs';
 import { cylinder, step } from './bench.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), boat = join(root, 'unity/Assets/Boat'), scripts = join(boat, 'Scripts'), build = join(here, 'build'), out = join(build, 'spv-hollow');
-const dark = [join(here, 'include'), join(here, '../ashore-bench/include'), join(here, '../sky-bench/include'), join(scripts, 'Air/Shaders')];
-const passes = [
+export const dark = [join(here, 'include'), join(here, '../ashore-bench/include'), join(here, '../sky-bench/include'), join(scripts, 'Air/Shaders')];
+export const cityPasses = [
   ['rock', 'Land/Shaders/BrokenCliff.shader', ['DARK_PLACES'], dark], ['lake', 'Air/Shaders/StillWater.shader', [], dark], ['beam', 'Air/Shaders/DarkBeam.shader', [], dark],
   ['kit', 'Materials/Shaders/Kit.shader', ['DARK_PLACES', '_LIGHT_LAYERS'], [join(here, '../kit-bench/include'), join(here, '../sky-bench/include')]],
 ];
 
-function compiled(t) {
+export function compiled(t, passes = cityPasses) {
   mkdirSync(out, { recursive: true });
   const reflects = {};
   for (const [name, file, words, include] of passes) {
@@ -29,14 +29,14 @@ function compiled(t) {
   return reflects;
 }
 
-const floats = (file) => { const b = readFileSync(file); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
+export const floats = (file) => { const b = readFileSync(file); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
 
 export function linesOf(set, only) {
   const views = set.views.filter((v) => !only || only.some((o) => v.name === o || v.name.split('-')[0] === o));
   return views.map((v) => [v.name, ...v.eye, ...v.at, v.fov ?? 62, v.hour].join(' '));
 }
 
-function bloomed(px, w, h) {
+export function bloomed(px, w, h) {
   const down = 4, sw = Math.floor(w / down), sh = Math.floor(h / down), small = new Float32Array(sw * sh * 3);
   for (let y = 0; y < sh * down; y++) for (let x = 0; x < sw * down; x++) for (let c = 0; c < 3; c++) small[(Math.floor(y / down) * sw + Math.floor(x / down)) * 3 + c] += Math.max(0, Math.min(px[(y * w + x) * 4 + c], 6) - 1) / (down * down);
   const blur = (from, dx, dy, r) => {
@@ -55,6 +55,21 @@ function bloomed(px, w, h) {
   };
   const soft = blur(blur(small, 1, 0, 9), 0, 1, 9);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) px[(y * w + x) * 4 + c] += 0.35 * soft[(Math.min(sh - 1, Math.floor(y / down)) * sw + Math.min(sw - 1, Math.floor(x / down))) * 3 + c];
+}
+
+export function toned(lit, beamed, width, height, opens, tone) {
+  const small = new Float32Array(width * height * 4), W = width * 2, knee = tone._ToneKnee ?? 0.75, spread = tone._ToneWhiteSpread ?? 0.6;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) for (let c = 0; c < 3; c++) {
+    let sum = 0;
+    for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const at = ((y * 2 + j) * W + x * 2 + i) * 4 + c; sum += Math.min(lit[at] + (beamed ? beamed[at] : 0), 12); }
+    small[(y * width + x) * 4 + c] = (sum / 4) * opens;
+  }
+  bloomed(small, width, height);
+  for (let i = 0; i < small.length; i += 4) {
+    const m = Math.max(small[i], small[i + 1], small[i + 2]), held = m <= knee ? m : knee + (1 - knee) * (1 - Math.exp(-(m - knee) / (1 - knee))), white = m <= 1 ? 0 : 1 - Math.exp(-(m - 1) / spread);
+    for (let c = 0; c < 3; c++) small[i + c] = m > 1e-5 ? (small[i + c] * held / m) * (1 - white) + held * white : 0;
+  }
+  return small;
 }
 
 export function draw(file, folder, lines, [width, height], given) {
@@ -112,17 +127,7 @@ export function draw(file, folder, lines, [width, height], given) {
     seq.run(t);
     mkdirSync(folder, { recursive: true });
     for (const v of h.views) {
-      const lit = seq.read(`${v.name}-lit.f32`), beamed = v.open > 0 ? seq.read(`${v.name}-beam.f32`) : null, small = new Float32Array(width * height * 4), opens = given ?? v.opens, knee = tone._ToneKnee ?? 0.75, spread = tone._ToneWhiteSpread ?? 0.6;
-      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) for (let c = 0; c < 3; c++) {
-        let sum = 0;
-        for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const at = ((y * 2 + j) * W + x * 2 + i) * 4 + c; sum += Math.min(lit[at] + (beamed ? beamed[at] : 0), 12); }
-        small[(y * width + x) * 4 + c] = (sum / 4) * opens;
-      }
-      bloomed(small, width, height);
-      for (let i = 0; i < small.length; i += 4) {
-        const m = Math.max(small[i], small[i + 1], small[i + 2]), held = m <= knee ? m : knee + (1 - knee) * (1 - Math.exp(-(m - knee) / (1 - knee))), white = m <= 1 ? 0 : 1 - Math.exp(-(m - 1) / spread);
-        for (let c = 0; c < 3; c++) small[i + c] = m > 1e-5 ? (small[i + c] * held / m) * (1 - white) + held * white : 0;
-      }
+      const small = toned(seq.read(`${v.name}-lit.f32`), v.open > 0 ? seq.read(`${v.name}-beam.f32`) : null, width, height, given ?? v.opens, tone);
       writeFileSync(join(folder, `${v.name}.png`), png(width, height, linearToRgb(small, width, height)));
     }
     if (seq.unset.size) console.log(`dark-bench: left at nought: ${[...seq.unset].join(', ')}`);

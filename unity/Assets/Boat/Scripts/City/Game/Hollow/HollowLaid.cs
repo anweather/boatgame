@@ -8,6 +8,7 @@ using UnityEngine.Rendering;
 public sealed class HollowLaid : MonoBehaviour
 {
     const string LakeLook = "Still water";
+    const int ShownAFrame = 24;
 
     static readonly VertexAttributeDescriptor[] RockCorner =
     {
@@ -19,6 +20,8 @@ public sealed class HollowLaid : MonoBehaviour
     readonly List<(Vector3 foot, List<Renderer> houses)> shading = new();
     readonly Dictionary<object, (Mesh mesh, Task cooked)> ahead = new();
     readonly List<(Mesh mesh, Transform on, Task cooked)> cooking = new();
+    readonly List<GameObject> drawn = new();
+    int hung;
     Transform under;
     Material rock;
     Vector3? shadedAt;
@@ -90,6 +93,22 @@ public sealed class HollowLaid : MonoBehaviour
         return at;
     }
 
+    Transform Drawn(string name, Vector3 foot)
+    {
+        var at = At(transform, name, foot);
+        drawn.Add(at.gameObject);
+        return at;
+    }
+
+    public void Shown(bool shown)
+    {
+        for (int n = 0; n < ShownAFrame && drawn.Count > 0; n++)
+        {
+            var one = drawn[hung = (hung + 1) % drawn.Count];
+            if (one.activeSelf != shown) one.SetActive(shown);
+        }
+    }
+
     static Mesh Shaped(Vector3[] at, int[] tris)
     {
         var m = new Mesh { name = "The hollow, solid", indexFormat = at.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16, hideFlags = HideFlags.DontUnloadUnusedAsset };
@@ -145,7 +164,7 @@ public sealed class HollowLaid : MonoBehaviour
 
     IEnumerable<int> Rock(HollowRockPiece p)
     {
-        var at = At(transform, "Rock", p.foot);
+        var at = Drawn("Rock", p.foot);
         var near = Rock(at, p.near);
         yield return 0;
         var far = Rock(at, p.far);
@@ -156,7 +175,7 @@ public sealed class HollowLaid : MonoBehaviour
 
     IEnumerable<int> Cell(HollowCell c)
     {
-        var at = At(transform, "Town", c.town.foot);
+        var at = Drawn("Town", c.town.foot);
         List<Renderer> near = new(), far = new(), small = new();
         foreach (var (lot, light) in c.Near)
         {
@@ -171,7 +190,7 @@ public sealed class HollowLaid : MonoBehaviour
         Levels(at, (near.ToArray(), HollowLaying.NearTo), (far.ToArray(), HollowLaying.FarTo));
         if (c.town.foot.y > 0f) Again(c.town.foot, far);
         yield return near.Count;
-        var within = At(transform, "Small things", c.town.foot);
+        var within = Drawn("Small things", c.town.foot);
         foreach (var (lot, light) in c.Rooms)
         {
             small.Add(shapes.Lot(within, lot, false, light));

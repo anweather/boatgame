@@ -1,0 +1,12 @@
+{ "views": [
+  { "name": "01-the-sea-cave", "title": "The sea cave, the day behind one, and where the way goes under", "eye": [13, 2.5, 0.2], "yaw": 84, "pitch": -9, "page": "way:28" },
+  { "name": "02-the-canyon", "title": "The canyon", "eye": [67.6, 4.4, 14], "yaw": -16, "pitch": 6, "torch": "hand", "page": "way:05" },
+  { "name": "03-the-squeeze", "title": "The squeeze, sideways", "eye": [102.5, 10.95, 54.6], "yaw": 72, "pitch": -4, "torch": "hand", "page": "way:06" },
+  { "name": "04-the-crawl", "title": "The crawl in cold water", "eye": [117, 9.62, 62.6], "yaw": 62, "pitch": -5, "torch": "hand", "page": "way:07" },
+  { "name": "05-the-black-hall", "title": "The black hall", "eye": [168, 3, 69.4], "yaw": 78, "pitch": -7, "torch": "hand", "page": "way:09" },
+  { "name": "06-the-glow", "title": "The last bend, the glow before the lamps", "eye": [293.4, 29.2, 43.2], "yaw": 78, "pitch": 0, "torch": "hand", "page": "way:17" },
+  { "name": "07-the-cove", "title": "The cove that drinks", "raft": [-80, -95, 88], "on": [0.3, -1], "yaw": 90, "pitch": -2, "torch": "raft", "hour": 10, "page": "river:02" },
+  { "name": "08-the-low-roof", "title": "Under the low roof, lying down", "raft": [60, -115.6, 75], "on": [0, -1.2], "yaw": 74, "pitch": 6, "high": 0.5, "torch": "raft", "page": "river:07" },
+  { "name": "09-the-race", "title": "The race", "raft": [186, -101.8, 100], "on": [0, -1.2], "yaw": 108, "pitch": -7, "torch": "raft", "page": "river:12" },
+  { "name": "10-behind-the-pillar", "title": "Out of the dark, past the pillar", "raft": [311, -48, 57], "on": [0, -0.8], "yaw": 58, "pitch": 5, "torch": "raft", "page": "river:16" }
+] }

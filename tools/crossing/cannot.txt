@@ -15,6 +15,7 @@ LandPlan/PlantSquares.cs asks the island's planting, which reads the grown home'
 World/DarkPlaces.cs has each dark place's light laid by a worker in the background (LowWork, Task) and looks every frame whether it is done, and a page has one thread
 Boats/ShipMadeDark.cs lays the light into the ship as her kit recipes build her (ShipLaid, KitMesh), kept by thread, on which the turner falls over
 City/Game/Hollow/HollowKept.cs the city in the cave's file, read as parts on several workers at once (LowWork) and shared out by LINQ, and a page has one thread and no such file
+City/Game/Hollow/WaysKept.cs the two ways' file, written and read as HollowKept's is: parts on several workers at once (LowWork), packed by .NET's own deflate, and a page has one thread and no such file
 City/Scene/LaidKept.cs unpacks laid light with .NET's own DeflateStream, whose bytes a page unpacks by its own means
 City/Scene/TownFile.cs writes and reads a town's file on the disk, which a page has not
 Kit/HollowLookPaint.cs asks the kit's own swatches and grain pictures for each look (KitPalette, GrainPaint), which are the game's paintings and are not on a page
