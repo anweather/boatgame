@@ -167,6 +167,7 @@ public sealed partial class Writer
         if (whose == "System.Array" || whose == "System.Linq.Enumerable") return OfMany(i, m, whose == "System.Array");
         if (whose == "string" && m.IsStatic && name == "IsNullOrEmpty") return $"!{Expression(i.Arguments[0].Value)}";
         if (whose == "char" && name == "IsLetter" && i.Arguments.Length == 1) return $"$letter({Expression(i.Arguments[0].Value)})";
+        if (whose == "System.Environment" && name == "GetCommandLineArgs") return "['boat']";
         if (whose is "float" or "double" && name is "IsNaN") return $"Number.isNaN({Expression(i.Arguments[0].Value)})";
         if (i.Instance == null) return Say(i, m.ToDisplayString());
         string at = Expression(i.Instance);
@@ -190,6 +191,7 @@ public sealed partial class Writer
             ("string", "Trim", _) => $"$trim({at}, {(by.Length == 0 ? "null" : by[0])})",
             ("List", "Clear", _) => $"({at}.length = 0)",
             ("List", "RemoveAt", _) => $"$removeAt({at}, {by[0]})",
+            ("List", "RemoveAll", _) => $"$removeAll({at}, {by[0]})",
             ("List", "Insert", _) => $"{at}.splice({by[0]}, 0, {by[1]})",
             ("long" or "int", "ToString", "") => $"String({at})",
             ("List", "Exists", _) => $"{at}.some((v) => {by[0]}(v))",

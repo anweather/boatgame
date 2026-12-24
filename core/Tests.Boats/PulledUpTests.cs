@@ -44,6 +44,22 @@ public class PulledUpTests
     }
 
     [Test]
+    public void AskedEveryStepHowHighSheFloatsSheIsCutAgainOnlyForANewWeight()
+    {
+        var rules = new PulledUp(raft);
+        var water = BoatFireTests.WaterOf(raft);
+        float high = rules.Floats(water, raft.mass);
+        Assert.AreEqual(water.Afloat(raft.mass), high);
+        water.Step(new PlainBody { mass = raft.mass, position = Vector3.up * high }, new OpenSea(new SeaWaves()), true, Dt);
+        int wet = water.PieceCount;
+        Assert.Greater(wet, 0);
+        Assert.AreEqual(high, rules.Floats(water, raft.mass + PulledUp.SameWeight));
+        Assert.AreEqual(wet, water.PieceCount, "she was cut again, and what the last step found of her in the water is gone");
+        Assert.AreEqual(high, water.Afloat(raft.mass + PulledUp.SameWeight), 1e-3f, "the weight taken for the same floats her as high, to the millimetre");
+        Assert.Less(rules.Floats(water, raft.mass + 80f), high - 5e-3f, "somebody stepped aboard");
+    }
+
+    [Test]
     public void PulledUpSheDoesNotMoveInAnySeaUntilHandsTakeHerDown()
     {
         var up = Heave(1, Vector2.up, new PulledUp(raft), Landed()).rules;

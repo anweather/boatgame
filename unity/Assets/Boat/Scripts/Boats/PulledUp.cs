@@ -10,7 +10,7 @@ public sealed class PulledUp
 
     public const float Clear = 0.45f, LiesAt = 0.8f, Tug = 1f, Comes = 0.45f, Stride = 0.75f, WetCosts = 0.3f, Downhill = 1.5f, MostHands = 2f, Steepest = 0.7f, SandEnds = 0.02f, LeastHigh = 0.08f, DrySand = 4f;
     public const float Ridge = 0.12f, Drops = 0.25f, DriesIn = 600f, FloatPull = 450f, Wading = 1f, HoldsAfloat = 900f, SetsOff = 45f, Deep = 1.4f, ThudsAfter = 0.5f;
-    public const float Slip = 0.1f, WaveAtLeast = 1.6f, WaveOver = 0.04f, MeanOver = 8f, WarnsFor = 60f, WarnsWaves = 8, Forgets = 60f, HoldsBy = 3f, HoldsTurn = 2f, HoldsAtMost = 6f, NeverPast = 0.5f, DugIn = 0.6f;
+    public const float Slip = 0.1f, WaveAtLeast = 1.6f, WaveOver = 0.04f, MeanOver = 8f, WarnsFor = 60f, WarnsWaves = 8, Forgets = 60f, HoldsBy = 3f, HoldsTurn = 2f, HoldsAtMost = 6f, NeverPast = 0.5f, DugIn = 0.6f, SameWeight = 1f;
 
     public readonly struct Sand
     {
@@ -35,6 +35,13 @@ public sealed class PulledUp
 
     public static bool Can(BoatDesign d) => d.awash;
 
+    public float Floats(HullWater water, float mass)
+    {
+        if (!water.Loaded) return 0f;
+        if (Mathf.Abs(mass - weighed) > SameWeight) (weighed, floats) = (mass, water.Afloat(mass));
+        return floats;
+    }
+
     public Lies Now { get; private set; }
     public Vector3 At { get; private set; }
     public Quaternion Turned { get; private set; } = Quaternion.identity;
@@ -50,7 +57,7 @@ public sealed class PulledUp
     float yaw, tug = Tug, begun = Tug, drop, adrift, sinceWave = Forgets, slipped, lieYaw;
     int waves;
     bool uphill, wasLifted, dropped, already;
-    float meanWater;
+    float meanWater, weighed, floats;
 
     public static float StrideFor(int people, float wet, float grade)
     {
