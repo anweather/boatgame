@@ -71,7 +71,7 @@ export class Drawn {
     const all = { solid: Solid, sky: Sky, skin: Skin, pool: Pool, dots: Dots }, p = Object.fromEntries(Object.entries(all).map(([k, v]) => [k, program(gl, v)]));
     this.by = Object.fromEntries(Object.entries(p).map(([k, v]) => [k, linked(gl, v)]));
     this.shapes = {};
-    for (const k of ['reef', 'ship', 'bell', 'capstan', 'airBarrel', 'lamp', 'flame', 'glow', 'unit', 'sphere', 'kettle', 'chest', 'figure', 'fish']) this.shapes[k] = this.kept(made[k]());
+    for (const k of ['reef', 'ship', 'bell', 'capstan', 'airBarrel', 'lamp', 'flame', 'glow', 'unit', 'sphere', 'kettle', 'chest', 'figure', 'fish', 'coil', 'glass']) this.shapes[k] = this.kept(made[k]());
     const flat = (data) => {
       const a = gl.createVertexArray(), b = gl.createBuffer();
       gl.bindVertexArray(a);

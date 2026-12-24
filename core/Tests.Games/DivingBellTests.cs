@@ -112,7 +112,7 @@ public class DivingBellTests
         var held = At(4f);
         held.Man(1).left = BellHold.Brake;
         held.Man(2).left = BellHold.Bar;
-        held.Man(2).push = -1f;
+        held.Man(2).push = 0f;
         Run(alone, 4f);
         Run(held, 4f);
         Assert.Greater(alone.rope.paid, held.rope.paid + 1f);

@@ -11,6 +11,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d2a33;color:#efe6d2;
 #see{position:fixed;inset:0;width:100%;height:100%;display:block}
 .off{display:none!important}
 #dark{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,transparent 0,transparent calc(var(--in,60%)*.5),#010507 var(--in,60%))}
+body.glass #see{clip-path:circle(min(44vh,44vw) at 50% 50%)}body.glass{background:#1c130b}
 #aim{position:fixed;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff8;pointer-events:none;transition:all .12s}
 #aim.can{width:22px;height:22px;margin:-11px;background:none;border:2px solid #ffe9b8cc}
 #says{position:fixed;transform:translate(-50%,-100%);max-width:min(23em,76vw);text-align:center;font-size:20px;text-shadow:0 1px 3px #000c,0 0 14px #0009;pointer-events:none}

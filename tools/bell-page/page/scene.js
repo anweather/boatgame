@@ -3,9 +3,9 @@ import { along, many, put, Still, turnX, turnY } from './draw.js';
 import { times } from './gl.js';
 import { BellSea$ } from './rules.js';
 import { Hold, Is, list, Place } from './game.js';
-import { Brace, Brake, Capstan, CordAt, DeckY, hash, Line, Mast, wallAt } from './shapes.js';
+import { Brace, Brake, Capstan, CordAt, DeckY, Glass, hash, Line, Mast, wallAt } from './shapes.js';
 
-const Rope = [0.62, 0.52, 0.36], Skins = [[0.72, 0.5, 0.36], [0.42, 0.27, 0.18], [0.85, 0.66, 0.52], [0.55, 0.37, 0.25]], Coats = [[0.62, 0.22, 0.17], [0.16, 0.36, 0.42], [0.72, 0.53, 0.2], [0.33, 0.42, 0.24], [0.42, 0.3, 0.45]];
+const Rope = [0.62, 0.52, 0.36], Skins = [[0.72, 0.5, 0.36], [0.42, 0.27, 0.18], [0.85, 0.66, 0.52], [0.55, 0.37, 0.25]], Coats = [[0.62, 0.22, 0.17], [0.16, 0.36, 0.42], [0.72, 0.53, 0.2], [0.33, 0.42, 0.24], [0.42, 0.3, 0.45], [0.75, 0.7, 0.58]];
 const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
 
 export class Scene {
@@ -32,6 +32,9 @@ export class Scene {
     this.marks(g, inBell);
     d.add('capstan', many(M, Still(Capstan[0], DeckY, Capstan[1]), turnY(g.turned)));
     d.add('bell', B);
+    const coils = 2 + Math.round((1 - Math.min(1, r.rope.paid / 36)) * 5);
+    for (let k = 0; k < coils; k++) d.add('coil', many(M, Still(Capstan[0], DeckY + 0.27 + k * 0.066, Capstan[1])));
+    if (!g.has(Hold.Glass)) d.add('glass', many(M, Still(Glass[0], DeckY + 0.5, Glass[1] - 0.02)));
     this.rigs(g, deck, inBell);
     const lamp = this.lamp(g, B, dt);
     this.barrel(g, deck, B, dt);
@@ -84,13 +87,8 @@ export class Scene {
     d.bar(inBell([0.13, 1.9, -0.36]), g.cordBelow(), 0.009, red);
     d.add('sphere', Still(...g.cordBelow(), 0.034), [0.5, 0.34, 0.2]);
     const c = r.cord;
-    if (c.pulls !== this.pulled) {
-      if (this.between > 1.7) this.tally = 0;
-      if (c.from !== 1) this.tally = (this.tally ?? 0) + c.pulls - (this.pulled ?? 0);
-      this.pulled = c.pulls;
-      this.between = 0;
-    }
-    this.between = c.since;
+    if (c.run > 0 && c.from !== 1) this.tally = c.run;
+    else if (!c.run && c.words && c.wordFrom !== 1) this.tally = c.word;
     d.bar(deck([CordAt[0] - 0.42, DeckY + 1.44, CordAt[1] - 0.32]), deck([CordAt[0] + 0.42, DeckY + 1.44, CordAt[1] - 0.32]), 0.035, [0.42, 0.28, 0.16]);
     for (const q of [-0.38, 0.38]) d.bar(deck([CordAt[0] + q * 0.3, DeckY + 0.95, CordAt[1] - 0.32]), deck([CordAt[0] + q, DeckY + 1.44, CordAt[1] - 0.32]), 0.022, [0.42, 0.28, 0.16]);
     for (let k = 0; k < 4; k++) {
@@ -128,7 +126,9 @@ export class Scene {
   barrel(g, deck, B, dt) {
     const r = g.r, b = r.barrel, at = list(b.At(r.Bell, r.now)), top = deck([1.1, 5.1, 5.75]), held = b.by >= 0 && r.Man(b.by).place === Place.Bell, goal = held ? put(B, [0.1, -0.35 + b.tipped * 0.3, 0.12]) : at, was = this.barrelAt ?? goal, far = Math.hypot(...goal.map((v, k) => v - was[k])), p = (this.barrelAt = far > 4 ? goal : mix(was, goal, Math.min(1, dt * 5)));
     this.d.add('airBarrel', many(Still(...p), turnY(0.4 * Math.sin(r.now * 0.5)), turnX(-b.tipped * 1.9 + 0.08 * Math.sin(r.now * 1.3))));
-    this.d.bar(top, [p[0], p[1] + 0.65, p[2]], 0.014, Rope);
+    const led = held ? [r.Bell.x + 0.5, r.Bell.y - 0.12, r.Bell.z + 0.95] : null;
+    if (led) this.d.bar(top, led, 0.014, Rope);
+    this.d.bar(led ?? top, [p[0], p[1] + 0.65 - (held ? 0.3 : 0), p[2]], 0.014, Rope);
     this.d.bar(top, deck([Line[0], DeckY + 1.02, Line[1] - 0.3]), 0.014, Rope);
     this.d.bar(deck([Mast[0], 6, Mast[1]]), deck([1.2, 5.15, 5.4]), 0.07, [0.36, 0.24, 0.14]);
   }
@@ -143,7 +143,8 @@ export class Scene {
       if (t.state === Is.InBarrel) p = [this.barrelAt[0], this.barrelAt[1] - 0.72, this.barrelAt[2]];
       if (k === own) {
         const w = g.way, e = g.eye;
-        p = [e[0] + w[0] * 0.75, e[1] + w[1] * 0.75 - 0.42, e[2] + w[2] * 0.75];
+        const sp = Math.sin(g.pitch), cp = Math.cos(g.pitch), S = Math.sin(g.yaw), C = Math.cos(g.yaw), low = k === 2 ? 0.95 : 0.6;
+        p = [e[0] + w[0] * 0.7 + S * sp * low, e[1] + w[1] * 0.7 - cp * low, e[2] + w[2] * 0.7 + C * sp * low];
       }
       const glint = Math.max(0, Math.sin(g.r.now * 1.7 + k * 2)) ** 14;
       if (t.state === Is.Lying && glint > 0.05) this.d.add('glow', Still(p[0] + 0.05, p[1] + 0.12, p[2] + 0.12, 0.05 + 0.06 * glint), [2, 1, 0.8], 2.2 * glint);
@@ -160,7 +161,12 @@ export class Scene {
     d.bar(mix(mid, p, 0.75), p, 0.036, skin);
   }
 
+  coat(g, id) {
+    return Coats[(g.look.get(id) ?? id) % Coats.length];
+  }
+
   own(g) {
+    if (g.has(Hold.Glass)) return;
     const e = g.eye, w = g.way, S = Math.sin(g.yaw), C = Math.cos(g.yaw), spots = g.spots();
     g.hands.forEach((h, k) => {
       const side = k ? 1 : -1, sp = Math.sin(g.pitch), cp = Math.cos(g.pitch), from = [e[0] + C * 0.24 * side + S * sp * 0.46 - w[0] * 0.12, e[1] - cp * 0.46 - w[1] * 0.12, e[2] - S * 0.24 * side + C * sp * 0.46 - w[2] * 0.12];
@@ -168,14 +174,14 @@ export class Scene {
       if (h.hold === Hold.Bar) found = put(g.deckMatrix, [Capstan[0] + Math.cos(g.bar) * 0.95 + side * C * 0.03 + Math.sin(g.bar) * -0.05, DeckY + 1, Capstan[1] + Math.sin(g.bar) * (0.95 + 0.0) + 0.02]), found = found.map((v, q) => v + [C, 0, -S][q] * 0.13 * side);
       if (h.hold === Hold.Brake) found = this.brakeAt;
       if (h.hold === Hold.Barrel && this.barrelAt) found = this.barrelAt.map((v, q) => v + [C, 0.1, -S][q] * 0.28 * (q === 1 ? 1 : side));
-      if (h.hold === Hold.Thing) found = [e[0] + w[0] * 0.7 + C * 0.2 * side, e[1] + w[1] * 0.7 - 0.4, e[2] + w[2] * 0.7 - S * 0.2 * side];
+      if (h.hold === Hold.Thing) found = [e[0] + w[0] * 0.68 + C * 0.2 * side + S * sp * 0.46, e[1] + w[1] * 0.68 - cp * 0.46, e[2] + w[2] * 0.68 - S * 0.2 * side + C * sp * 0.46];
       if (found) p = found;
       else if (h.down) p = p.map((v, q) => v + w[q] * 0.16);
       else if (g.place !== Place.Water) return;
       else p = p.map((v, q) => v + w[q] * 0.12 * Math.sin((g.steps ?? 0) * 1.4 + k * 3) + [0, -0.06, 0][q]);
       const was = this[`own${k}`], far = was ? Math.hypot(...p.map((v, q) => v - was[q])) : 9;
       this[`own${k}`] = p = far > 1.2 ? p : mix(was, p, 0.45);
-      this.hand(p, from, Skins[g.id % 4], Coats[g.id % 5], 0.78);
+      this.hand(p, from, Skins[g.id % 4], this.coat(g, g.id), 0.78);
       if (g.woke) this.d.bar(mix(p, from, 0.18), mix(p, from, 0.24), 0.05, [0.2, 0.42, 0.24]);
     });
   }
@@ -195,7 +201,7 @@ export class Scene {
           yaw = Math.atan2(Math.sin(a), -Math.cos(a));
           reach = [x + Math.sin(yaw) * 0.45 - Math.cos(a) * 0.1, DeckY + 0.98, z + Math.cos(yaw) * 0.45 - Math.sin(a) * 0.1];
           both = true;
-        } else for (const [h, p] of [[Hold.Brake, [Brake[0] - 0.1, DeckY + 1.05, Brake[1]]], [Hold.Line, [Line[0], DeckY + 1, Line[1] - 0.25]], [Hold.Brace, [Brace[0], DeckY + 1, Brace[1] - 0.25]]]) if (m.left === h || m.right === h) {
+        } else for (const [h, p] of [[Hold.Glass, [Glass[0], DeckY + 0.7, Glass[1]]], [Hold.Brake, [Brake[0] - 0.1, DeckY + 1.05, Brake[1]]], [Hold.Line, [Line[0], DeckY + 1, Line[1] - 0.25]], [Hold.Brace, [Brace[0], DeckY + 1, Brace[1] - 0.25]]]) if (m.left === h || m.right === h) {
           reach = p;
           if (!f) [x, z, yaw] = h === Hold.Brake ? [Brake[0] - 0.5, Brake[1] + 0.55, 2.4] : [p[0] + 0.1, p[2] + 0.62, Math.PI];
         }
@@ -203,17 +209,17 @@ export class Scene {
         const was = this[key] ?? [x, z], to = [was[0] + (x - was[0]) * 0.08, was[1] + (z - was[1]) * 0.08], paces = Math.hypot(to[0] - was[0], to[1] - was[1]);
         this[key] = to;
         const step = (this[`${key}s`] = (this[`${key}s`] ?? 0) + paces * 5);
-        this.stands(m.id, to[0], to[1], yaw, reach, both, step, M, f?.pitch ?? -0.2);
+        this.stands(this.coat(g, m.id), m.id, to[0], to[1], yaw, reach, both, step, M, f?.pitch ?? -0.2);
         this[`${key}h`] = put(M, [to[0], DeckY + 2, to[1]]);
       } else if (m.place === Place.Bell) {
         const p = put(B, [0.24 - 0.44 * (seat % 2), 0.55, -0.2]), yaw = f?.yaw ?? 0.6;
-        this.sits(m.id, p, yaw);
-      } else this.floats(m, f, g.r.now);
+        this.sits(this.coat(g, m.id), m.id, p, yaw);
+      } else this.floats(this.coat(g, m.id), m, f, g.r.now);
     }
   }
 
-  stands(id, x, z, yaw, reach, both, step, M, pitch) {
-    const d = this.d, S = Math.sin(yaw), C = Math.cos(yaw), at = (r, y, f) => put(M, [x + C * r + S * f, DeckY + y, z - S * r + C * f]), lean = both ? 0.22 : 0.04, coat = Coats[id % 5], skin = Skins[(id >> 1) % 4], breeches = [0.23, 0.2, 0.17];
+  stands(coat, id, x, z, yaw, reach, both, step, M, pitch) {
+    const d = this.d, S = Math.sin(yaw), C = Math.cos(yaw), at = (r, y, f) => put(M, [x + C * r + S * f, DeckY + y, z - S * r + C * f]), lean = both ? 0.22 : 0.04, skin = Skins[(id >> 1) % 4], breeches = [0.23, 0.2, 0.17];
     for (const s of [-1, 1]) {
       const w = Math.sin(step + (s > 0 ? Math.PI : 0)) * 0.24, knee = at(s * 0.1, 0.46, w * 0.5 + 0.06), foot = at(s * 0.1, 0.06, w);
       d.bar(at(s * 0.09, 0.9, 0), knee, 0.085, breeches);
@@ -237,8 +243,8 @@ export class Scene {
     for (const s of [-1, 1]) d.add('sphere', Still(p[0] + S * 0.09 + C * 0.036 * s, p[1] + 0.02, p[2] + C * 0.09 - S * 0.036 * s, 0.013), [0.05, 0.04, 0.04]);
   }
 
-  sits(id, p, yaw) {
-    const S = Math.sin(yaw), C = Math.cos(yaw), at = (r, y, f) => [p[0] + C * r + S * f, p[1] + y, p[2] - S * r + C * f], coat = Coats[id % 5], skin = Skins[(id >> 1) % 4], d = this.d;
+  sits(coat, id, p, yaw) {
+    const S = Math.sin(yaw), C = Math.cos(yaw), at = (r, y, f) => [p[0] + C * r + S * f, p[1] + y, p[2] - S * r + C * f], skin = Skins[(id >> 1) % 4], d = this.d;
     d.bar(at(0, 0.05, 0), at(0, 0.5, 0.02), 0.145, coat);
     for (const s of [-1, 1]) {
       d.bar(at(s * 0.09, 0.05, 0), at(s * 0.1, 0.02, 0.32), 0.07, [0.23, 0.2, 0.17]);
@@ -248,8 +254,8 @@ export class Scene {
     this.head(at(0, 0.74, 0.03), S, C, skin, id);
   }
 
-  floats(m, f, now) {
-    const p = list(m.at), was = this[`w${m.id}`] ?? p, v = p.map((x, k) => x - was[k]), l = Math.hypot(...v), yaw = f?.yaw ?? (l > 0.002 ? Math.atan2(v[0], v[2]) : (this[`y${m.id}`] ?? 0)), S = Math.sin(yaw), C = Math.cos(yaw), at = (r, y, g) => [p[0] + C * r + S * g, p[1] + y, p[2] - S * r + C * g], coat = Coats[m.id % 5], skin = Skins[(m.id >> 1) % 4], d = this.d, k = now * 5;
+  floats(coat, m, f, now) {
+    const p = list(m.at), was = this[`w${m.id}`] ?? p, v = p.map((x, k) => x - was[k]), l = Math.hypot(...v), yaw = f?.yaw ?? (l > 0.002 ? Math.atan2(v[0], v[2]) : (this[`y${m.id}`] ?? 0)), S = Math.sin(yaw), C = Math.cos(yaw), at = (r, y, g) => [p[0] + C * r + S * g, p[1] + y, p[2] - S * r + C * g], skin = Skins[(m.id >> 1) % 4], d = this.d, k = now * 5;
     this[`w${m.id}`] = p;
     this[`y${m.id}`] = yaw;
     d.bar(at(0, -0.12, -0.12), at(0, -0.25, -0.65), 0.15, coat);

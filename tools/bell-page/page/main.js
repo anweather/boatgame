@@ -88,6 +88,13 @@ function begins(mode) {
 for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => begins(b.dataset.mode));
 $('again').addEventListener('click', () => ($('end').classList.add('off'), $('begin').classList.remove('off'), (game = null)));
 
+function warned() {
+  const worn = game.r.rope.Worn, hand = scene.at92h ?? scene.at90h;
+  if (worn > 0.45 && !game.warned) game.warned = game.r.now;
+  if (!game.warned || game.r.now > game.warned + 9 || !hand || game.r.rope.parted || game.place !== Place.Deck) return null;
+  return [hand, 'The rope is wearing through, up at the yard. Heave her a yard, so it lies on a sound place.'];
+}
+
 function seen(at) {
   if (game.place === Place.Bell) return true;
   const d = at.map((v, k) => v - game.eye[k]), w = game.way;
@@ -95,8 +102,8 @@ function seen(at) {
 }
 
 function words() {
-  const at = game.mode === 'above' ? [...game.bellAt.map((v, k) => v + [0, 1.6, 0][k])] : scene.at90h, line = said.find(([t], k) => game.r.now > t && game.r.now < (Math.min(said[k + 1]?.[0] ?? 99, t + 6.4))), el = $('says');
-  const show = line && at && game.place !== Place.Water && game.r.now < 22 && seen(at);
+  const warns = warned(), at = warns ? warns[0] : game.mode === 'above' ? [...game.bellAt.map((v, k) => v + [0, 1.6, 0][k])] : scene.at90h, line = warns ? [0, warns[1]] : said.find(([t], k) => game.r.now > t && game.r.now < (Math.min(said[k + 1]?.[0] ?? 99, t + 6.4))), el = $('says');
+  const show = line && at && game.place !== Place.Water && (warns || game.r.now < 22 && seen(at));
   el.classList.toggle('off', !show);
   if (!show) return;
   const m = drawn.seen, w = m[3] * at[0] + m[7] * at[1] + m[11] * at[2] + m[15], x = (m[0] * at[0] + m[4] * at[1] + m[8] * at[2] + m[12]) / w, y = (m[1] * at[0] + m[5] * at[1] + m[9] * at[2] + m[13]) / w, on = w > 0;
@@ -131,6 +138,7 @@ function frame(dt, draw = true) {
     bubbles: scene.dots(eye, n),
   });
   words();
+  document.body.classList.toggle('glass', g.has(Hold.Glass));
   const out = g.place === Place.Water ? Math.max(0, 1 - body.breath / 0.45) : 0, faint = Math.max(out, 1 - body.waking, g.wakes, inside ? Math.max(0, r.air.Foul - 0.35) * 0.9 : 0);
   $('dark').style.opacity = Math.min(1, faint).toFixed(3);
   $('dark').style.setProperty('--in', `${Math.round(70 - 66 * Math.min(1, faint))}%`);

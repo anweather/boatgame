@@ -1,4 +1,4 @@
-// The bell's rope as plain sums: the capstan on deck that hands walk round, its brake that holds until a hand lifts it, and the rope's wear where it lies over the block at the yard's end. The deeper the bell the heavier she hangs, for the air in her is smaller; air sent down makes her lighter to heave. A rope that stands still wears in one place, faster in a swell: strands stand up, one cracks, then it parts; a metre heaved or let out lays a sound place over the block.
+// The bell's rope as plain sums: the capstan on deck that hands walk round to heave, and hold back by standing at its bars; its brake that holds until a hand lifts it; and the rope's wear where it lies over the block at the yard's end. The deeper the bell the heavier she hangs, for the air in her is smaller; air sent down makes her lighter to heave. A rope that stands still wears in one place, faster in a swell: strands stand up, one cracks, then it parts; a metre heaved or let out lays a sound place over the block.
 using UnityEngine;
 
 public sealed class BellRope
@@ -20,20 +20,19 @@ public sealed class BellRope
 
     public float Worn => wear[Place];
 
-    public float WantsToGo(float weight, float push, bool lifted)
+    public float WantsToGo(float weight, float hands, int back, bool lifted)
     {
-        float hands = Mathf.Max(0f, push), back = Mathf.Max(0f, -push);
         if (hands > 0f && !lifted) return -Walks * Mathf.Clamp(1.6f * (1f - weight / (HandHeaves * hands)), 0f, 1f);
         if (!lifted) return 0f;
         float free = RunsAt * Mathf.Max(0f, weight);
         if (hands > 0f) return free * Mathf.Clamp01(1f - hands * HandHeaves / Mathf.Max(0.1f, weight));
-        return back > 0f ? Mathf.Min(free, HeldBack) : free;
+        return back > 0 ? Mathf.Min(free, HeldBack) : free;
     }
 
-    public void Step(float dt, float weight, float push, bool lifted, float swell)
+    public void Step(float dt, float weight, float hands, int back, bool lifted, float swell)
     {
         if (parted) return;
-        float want = WantsToGo(weight, push, lifted);
+        float want = WantsToGo(weight, hands, back, lifted);
         going = Mathf.MoveTowards(going, want, (want == 0f || Mathf.Abs(want) < Mathf.Abs(going) ? 3f : 1f) * Quickens * dt * 0.5f);
         paid = Mathf.Clamp(paid + going * dt, 0f, Longest);
         if (paid <= 0f && going < 0f) going = 0f;

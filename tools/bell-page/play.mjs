@@ -119,7 +119,7 @@ async function serve() {
     });
     const said = await p.page.evaluate(() => {
       window.bell.frame(0.001, true);
-      const g = window.bell.game, lines = window.heard_.lines.splice(0).filter(Boolean), names = ['nothing', 'a capstan bar', 'the brake lever', "the yard's rope", "the barrel's rope", 'the cord', 'the barrel', 'the thing'], t = g.target();
+      const g = window.bell.game, lines = window.heard_.lines.splice(0).filter(Boolean), names = ['nothing', 'a capstan bar', 'the brake lever', "the yard's rope", "the barrel's rope", 'the cord', 'the barrel', 'the thing', 'a bucket with a glass bottom'], t = g.target();
       return { heard: lines, hands: g.hands.map((h, k) => `${k ? 'right' : 'left'}: ${names[h.hold]}`), aimedAt: t ? names[t.hold] : 'nothing in reach', over: g.r.ended ? document.getElementById('told').textContent || 'the round is ending' : undefined };
     });
     const file = join(resolve(folder), `player${q.url.slice(1)}-${String(p.shots++).padStart(3, '0')}.jpg`);

@@ -16,6 +16,9 @@ export const Views = {
   back: { mode: 'below', water: [-4, -12, 2.4], rim: 12, yaw: 1.2, pitch: 0.05 },
   overhang: { mode: 'below', water: [2, -19.8, 3.2], rim: 20.5, yaw: 2.2, pitch: -0.2 },
   deep: { mode: 'below', water: [-1.2, -31, 3.9], rim: 31.5, yaw: 4.2, pitch: -0.2, lamp: 1 },
+  glass: { mode: 'above', to: 60, glass: true, at: [-2.4, 1.5, 7.4], yaw: 3.0, pitch: -1.1 },
+  bucket: { mode: 'above', to: 60, at: [-2.2, 1.5, 7.9], yaw: 3.3, pitch: -0.5 },
+  caught: { mode: 'below', bell: true, rim: 12, caught: true, yaw: 3.3, pitch: -1.1 },
   up: { mode: 'below', water: [3, -7, 5], rim: 6, yaw: 4.4, pitch: 0.7 },
 };
 
@@ -36,9 +39,11 @@ export async function posed(page, v) {
     if (view.bell) (g.enters(), (g.place = 1));
     if (view.water) Object.assign(g, { place: 2, at: view.water, since: 0 });
     if (view.lamp) r.lamp.at.x = -3.4, r.lamp.at.y = -30.6, r.lamp.at.z = 2.6, (r.lamp.state = 3), (r.lamp.answered = true);
+    if (view.glass) g.hands[0] = { down: true, hold: 8, thing: -1 };
+    if (view.caught) Object.assign(r.barrel, { depth: 12.6, by: 1, state: 1 }), (g.hands[0] = { down: true, hold: 6, thing: -1 });
     if (view.at) g.at = view.at;
     Object.assign(g, { yaw: view.yaw ?? g.yaw, pitch: view.pitch ?? g.pitch });
-    for (let k = 0; k < 6; k++) frame(1 / 60, k === 5);
+    for (let k = 0; k < 14; k++) frame(1 / 60, k > 3);
   }, v);
 }
 

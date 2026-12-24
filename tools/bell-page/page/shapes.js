@@ -71,7 +71,7 @@ export class Shape {
 const Oak = [0.36, 0.23, 0.13], Pale = [0.55, 0.41, 0.26], Dark = [0.17, 0.12, 0.085], Iron = [0.16, 0.16, 0.17], Lead = [0.33, 0.36, 0.38], Copper = [0.72, 0.36, 0.2], Bronze = [0.55, 0.42, 0.2], Rope = [0.62, 0.52, 0.36];
 export const Colours = { Oak, Pale, Dark, Iron, Lead, Copper, Bronze, Rope };
 
-export const Capstan = [-3.8, 9], Bars = 1.45, Brake = [-1.75, 9.9], Brace = [2.6, 6.75], Line = [1.9, 6.75], CordAt = [-1.55, 6.75], DeckY = 1.5, Rail = 6.25, Mast = [0.4, 10.6];
+export const Capstan = [-3.8, 9], Bars = 1.45, Brake = [-1.75, 9.9], Brace = [2.6, 6.75], Line = [1.9, 6.75], CordAt = [-1.55, 6.75], Glass = [-2.6, 6.55], DeckY = 1.5, Rail = 6.25, Mast = [0.4, 10.6];
 
 export function wallAt(x, d) {
   const near = Math.min(1, Math.max(0, (Math.abs(x) - 1) / 3)), far = Math.min(14, Math.max(0, Math.abs(x) - 9)), lump = (noise(x * 0.55 + 7, d * 0.6) - 0.5) * 1.1 + (noise(x * 1.7, d * 1.9 + 3) - 0.5) * 0.45;
@@ -173,9 +173,14 @@ export function airBarrel() {
 export function capstan() {
   const s = new Shape();
   s.turned([0, 0, 0], [[0.62, 0], [0.62, 0.12], [0.3, 0.16], [0.24, 0.45], [0.3, 0.72], [0.48, 0.8], [0.48, 1.06], [0.4, 1.12], [0, 1.12]], Oak, Of.wood, { round: 16 });
-  for (let k = 0; k < 4; k++) s.turned([0, 0.3 + k * 0.075, 0], [[0.27, -0.035], [0.31, 0], [0.27, 0.035]], Rope, Of.rope, { round: 16 });
   for (let k = 0; k < 6; k++) s.bar([Math.cos((k * Math.PI) / 3) * 0.4, 0.94, Math.sin((k * Math.PI) / 3) * 0.4], [Math.cos((k * Math.PI) / 3) * 1.85, 0.97, Math.sin((k * Math.PI) / 3) * 1.85], 0.05, Pale, Of.wood, 8, 0.04);
   return s.packed();
+}
+
+export const coil = () => new Shape().turned([0, 0, 0], [[0.26, -0.03], [0.31, 0], [0.26, 0.03]], Rope, Of.rope, { round: 16 }).packed();
+
+export function glass() {
+  return new Shape().turned([0, 0, 0], [[0.15, 0], [0.19, 0.34]], Oak, Of.wood, { round: 14 }).turned([0, 0, 0], [[0.135, 0], [0.175, 0.34]], Pale, Of.wood, { round: 14, inside: true }).turned([0, 0.03, 0], [[0, 0], [0.14, 0]], [0.35, 0.6, 0.6], Of.metal, { round: 14 }).turned([0, 0.26, 0], [[0.18, -0.02], [0.2, 0], [0.185, 0.02]], Iron, Of.metal, { round: 14 }).packed();
 }
 
 export const Ports = [0, 5, 10, 15];

@@ -1,4 +1,4 @@
-// The ship's hand who helps when only one of the friends is on deck: takes a bar when that one does and walks the same way, so that two can always heave what two can; does nothing else and knows no words.
+// The ship's hand who helps at the capstan: takes a bar whenever one person alone has one, walks when that one walks and stands when that one stands, so that two can always heave what two can; does nothing else and knows no pulls.
 public sealed class MateBeside
 {
     public readonly BellMan me;
@@ -17,11 +17,11 @@ public sealed class MateBeside
         float push = 0f;
         foreach (var m in r.crew)
         {
-            if (m.id == me.id || m.place != BellPlace.Deck) continue;
+            if (m.id == me.id || m.place != BellPlace.Deck || !m.Has(BellHold.Bar)) continue;
             others++;
-            if (m.Has(BellHold.Bar)) push = m.push;
+            push = m.push;
         }
-        if (others != 1 || push == 0f) return;
+        if (others != 1) return;
         me.left = BellHold.Bar;
         me.push = push;
     }

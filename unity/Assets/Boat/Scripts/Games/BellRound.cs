@@ -4,7 +4,7 @@ using UnityEngine;
 
 public enum BellPlace { Deck, Bell, Water }
 
-public enum BellHold { Nothing, Bar, Brake, Brace, BarrelLine, Cord, Barrel, Thing }
+public enum BellHold { Nothing, Bar, Brake, Brace, BarrelLine, Cord, Barrel, Thing, Glass }
 
 public enum ThingIs { Lying, Carried, InBell, InBarrel, OnDeck, Lost }
 
@@ -195,19 +195,20 @@ public sealed class BellRound
         now += dt;
         float push = 0f, brace = 0f, line = 0f;
         bool lifted = false;
-        int breathing = 0;
+        int breathing = 0, back = 0;
         foreach (var m in crew)
         {
             if (m.place == BellPlace.Bell) breathing++;
             if (m.place != BellPlace.Deck) continue;
-            if (m.Has(BellHold.Bar)) push += m.push;
+            if (m.Has(BellHold.Bar)) push += Mathf.Abs(m.push);
+            if (m.Has(BellHold.Bar)) back++;
             if (m.Has(BellHold.Brake)) lifted = true;
             if (m.Has(BellHold.Brace)) brace += m.push;
             if (m.Has(BellHold.BarrelLine)) line -= m.push;
         }
         yard = Mathf.Clamp(yard - BraceHauls * brace * dt, YardIn, YardOut);
         float weight = Weight;
-        rope.Step(dt, slack > 0.3f ? 0.05f : weight, push, lifted, rim > 1f ? BellSea.Swell(now) : -1f);
+        rope.Step(dt, slack > 0.3f ? 0.05f : weight, push, back, lifted, rim > 1f ? BellSea.Swell(now) : -1f);
         Hangs(dt);
         air.Step(dt, rim, tip, breathing);
         if (rim < -0.3f) air.Fresh();

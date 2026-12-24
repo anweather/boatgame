@@ -1773,6 +1773,12 @@ and the sailing word follows once in brackets.
   The capstan at its head is a winch turned by hand with bars, to haul a boat up. The hard is the firm way down to them
   from the lane.
 
+**Diving bell**, its **rim**, **air barrel**, **cord** and **word**
+: A toy so far, not in the game (`docs/design/studies/the-diving-bell/`; the rules `Games/BellRound`). A lead-coated bell let down from the ship's yard
+  by the capstan, open below: the rim is its lower edge, and the water inside stands higher the deeper it hangs. An air barrel comes down on a line of its own and
+  is tipped up under the rim. The cord runs from the bell to the clapper at the rail; pulls close together are one word, and the crew
+  agrees what each word means. The **glass bucket** is a bucket with a glass bottom, to look down from the deck.
+
 **Drying green** and **door path**
 : A drying green is a walled patch of grass among cottages where nets and washing are spread (C145). A door path is
   the worn track from a dwelling's step to its way, wherever the step stands more than a metre off it.

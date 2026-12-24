@@ -79,7 +79,7 @@ public class BellMatesTests
         hand.Step(r);
         Assert.IsTrue(hand.me.Has(BellHold.Bar));
         Assert.AreEqual(-1f, hand.me.push);
-        r.Man(2);
+        r.Man(2).left = BellHold.Bar;
         hand.Step(r);
         Assert.IsFalse(hand.me.Has(BellHold.Bar));
     }

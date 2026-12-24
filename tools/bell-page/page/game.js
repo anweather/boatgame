@@ -2,9 +2,9 @@
 import { AirBarrel$, BellDiver$, BellRound$, BellSea$, MateAbove$, MateBelow$, MateBeside$, Vector3$ } from './rules.js';
 import { put, Still, turnX } from './draw.js';
 import { times } from './gl.js';
-import { Brace, Brake, Bars, Capstan, CordAt, DeckY, Line, Mast, wallAt } from './shapes.js';
+import { Brace, Brake, Bars, Capstan, CordAt, DeckY, Glass, Line, Mast, wallAt } from './shapes.js';
 
-export const Place = { Deck: 0, Bell: 1, Water: 2 }, Hold = { Nothing: 0, Bar: 1, Brake: 2, Brace: 3, Line: 4, Cord: 5, Barrel: 6, Thing: 7 };
+export const Place = { Deck: 0, Bell: 1, Water: 2 }, Hold = { Nothing: 0, Bar: 1, Brake: 2, Brace: 3, Line: 4, Cord: 5, Barrel: 6, Thing: 7, Glass: 8 };
 export const Is = { Lying: 0, Carried: 1, InBell: 2, InBarrel: 3, OnDeck: 4, Lost: 5 };
 export const vec = (p) => Vector3$.make_Single_Single_Single(Math.fround(p[0]), Math.fround(p[1]), Math.fround(p[2])), list = (v) => [v.x, v.y, v.z];
 const Mates = { above: 90, below: 91, beside: 92 }, EyeHigh = 1.62, InBell = 1.36, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -12,7 +12,7 @@ export const unturned = (a) => ((((a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) 
 
 export class Game {
   constructor({ id = 1, mode = 'below' } = {}) {
-    Object.assign(this, { id, mode, r: BellRound$.fresh(), at: mode === 'above' ? [-0.9, DeckY, 11] : [0.1, DeckY, 9.4], place: Place.Deck, yaw: mode === 'above' ? 3.55 : Math.PI, pitch: -0.12, keys: { x: 0, y: 0, up: false }, hands: [this.empty(), this.empty()], vel: [0, 0, 0], turned: 0, since: 0, dips: 0, woke: 0, wakes: 0, acts: [], n: 0, seen: { words: 0, pulls: 0 }, happened: [], friends: new Map(), keeps: true, sway: [0, 0], bar: 0 });
+    Object.assign(this, { id, mode, r: BellRound$.fresh(), at: mode === 'above' ? [-0.9, DeckY, 11] : [mode === 'friends' ? ((id * 37) % 5) * 0.8 - 1.4 : 0.1, DeckY, 9.4], look: new Map(), place: Place.Deck, yaw: mode === 'above' ? 3.55 : Math.PI, pitch: -0.12, keys: { x: 0, y: 0, up: false }, hands: [this.empty(), this.empty()], vel: [0, 0, 0], turned: 0, since: 0, dips: 0, woke: 0, wakes: 0, acts: [], n: 0, seen: { words: 0, pulls: 0 }, happened: [], friends: new Map(), keeps: true, sway: [0, 0], bar: 0 });
     this.man = this.r.Man(id);
     this.mates = {};
     if (mode === 'below') this.mates.above = MateAbove$.make(this.r, Mates.above);
@@ -34,6 +34,7 @@ export class Game {
   }
 
   get eye() {
+    if (this.has(Hold.Glass)) return [Glass[0] + 0.3, BellSea$.Lift(this.r.now) - 0.7, 5.75];
     if (this.place === Place.Deck) return put(this.deckMatrix, [this.at[0], this.at[1] + EyeHigh + 0.02 * Math.sin(this.steps ?? 0), this.at[2]]);
     if (this.place === Place.Water) return [...this.at];
     const [x, y, z] = this.bellAt, up = this.r.air.WaterUp(this.r.rim);
@@ -55,7 +56,7 @@ export class Game {
     if (this.place === Place.Deck) {
       const dx = this.at[0] - Capstan[0], dz = this.at[2] - Capstan[1], l = Math.hypot(dx, dz) || 1;
       if (l < 2.6) all.push([Hold.Bar, deck([Capstan[0] + (dx / l) * Math.max(0.5, l - 0.55), Capstan[1] + (dz / l) * Math.max(0.5, l - 0.55)], 0.97), 0.95]);
-      all.push([Hold.Brake, deck(Brake, 1.1)], [Hold.Brace, deck(Brace, 1.05)], [Hold.Line, deck(Line, 1.05)], [Hold.Cord, deck(CordAt, 1.1)]);
+      all.push([Hold.Brake, deck(Brake, 1.1)], [Hold.Brace, deck(Brace, 1.05)], [Hold.Line, deck(Line, 1.05)], [Hold.Cord, deck(CordAt, 1.1)], [Hold.Glass, deck(Glass, 0.75)]);
     }
     if (this.place === Place.Bell) all.push([Hold.Cord, this.cordBelow()]);
     if (this.place !== Place.Deck && this.r.barrel.CanCatch(vec(this.place === Place.Bell ? this.handIn() : this.at), this.r.Bell, this.r.now)) all.push([Hold.Barrel, list(this.r.barrel.At(this.r.Bell, this.r.now)), this.place === Place.Bell ? 0.1 : 0.4]);
@@ -69,6 +70,7 @@ export class Game {
   }
 
   target() {
+    if (this.has(Hold.Glass)) return null;
     const e = this.eye, w = this.way, best = { score: 0.46 };
     for (const [hold, p, ease = 0, thing = -1] of this.spots()) {
       const d = p.map((v, k) => v - e[k]), far = Math.hypot(...d), off = Math.acos(clamp((d[0] * w[0] + d[1] * w[1] + d[2] * w[2]) / (far || 1), -1, 1)), reach = hold === Hold.Thing ? 1.45 : hold === Hold.Barrel ? 2.6 : 2.4;
@@ -105,6 +107,10 @@ export class Game {
       this.act('pull');
       this.happened.push('cord');
     }
+    if (t.hold === Hold.Glass) {
+      const e = this.eye, b = this.bellAt, d = b.map((v, k) => v - e[k]);
+      Object.assign(this, { yaw: Math.atan2(d[0], d[2]), pitch: clamp(Math.atan2(d[1], Math.hypot(d[0], d[2])), -1.4, -0.35) });
+    }
     if (t.hold === Hold.Thing) this.act('take', t.thing);
     if (t.hold === Hold.Barrel) this.act('catch');
     if (t.hold === Hold.Bar) this.bar = Math.atan2(this.at[2] - Capstan[1], this.at[0] - Capstan[0]);
@@ -136,7 +142,7 @@ export class Game {
     m.place = this.place;
     m.at = vec(this.place === Place.Bell ? this.handIn() : this.at);
     [m.left, m.right] = this.hands.map((h) => h.hold);
-    m.push = held ? this.keys.y * (held === Hold.Bar && !this.hands.every((h) => h.hold === Hold.Bar) ? 0.85 : 1) : 0;
+    m.push = held === Hold.Bar ? Math.max(Math.abs(this.keys.y), Math.abs(this.keys.x)) * (this.hands.every((h) => h.hold === Hold.Bar) ? 1 : 0.85) : held ? this.keys.y : 0;
     m.up = this.has(Hold.Barrel) && (this.pitch > 0.12 || this.keys.y !== 0 || this.keys.up || this.hands.every((h) => h.hold === Hold.Barrel));
     if (this.keeps) {
       const r = this.r, people = [this.id, ...this.friends.keys()], above = people.some((id) => r.Man(id).place === Place.Deck);
@@ -183,11 +189,11 @@ export class Game {
       const go = this.r.rope.going * dt / 0.3, a = (this.bar -= go), want = Math.atan2(Math.sin(a), -Math.cos(a));
       p[0] = Capstan[0] + Math.cos(a) * (Bars + 0.05);
       p[2] = Capstan[1] + Math.sin(a) * (Bars + 0.05);
-      this.yaw += go + unturned(want - this.yaw) * Math.max(0, 1 - this.since * 0) * dt * 0.8 * Math.abs(y);
+      this.yaw += go + unturned(want - this.yaw) * Math.max(0, 1 - this.since * 0) * dt * 1.6;
       this.steps = (this.steps ?? 0) + Math.abs(go) * 9;
       return;
     }
-    if ([Hold.Brake, Hold.Brace, Hold.Line].some((h) => this.has(h))) return;
+    if ([Hold.Brake, Hold.Brace, Hold.Line, Hold.Glass].some((h) => this.has(h))) return;
     const pace = 2.3 * (this.wakes > 0.3 ? 0.2 : 1);
     p[0] += (S * y + C * x) * pace * dt;
     p[2] += (C * y - S * x) * pace * dt;
@@ -238,8 +244,8 @@ export class Game {
       v[k] += (want[k] - v[k]) * Math.min(1, dt * 2.6);
       p[k] += v[k] * dt;
     }
-    if (p[1] > lift + 0.02) {
-      p[1] = lift + 0.02;
+    if (p[1] > lift + 0.16) {
+      p[1] = lift + 0.16;
       v[1] = Math.min(0, v[1]);
     }
     this.steps = (this.steps ?? 0) + Math.hypot(...v) * dt * 4;
