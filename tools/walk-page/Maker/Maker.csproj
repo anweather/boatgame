@@ -21,6 +21,9 @@
     <Compile Include="../../kit-bench/Meshes/TradeScene.cs" Link="Bench/TradeScene.cs" />
     <Compile Include="../../kit-bench/Meshes/ShipScene.cs" Link="Bench/ShipScene.cs" />
     <Compile Include="../../kit-bench/Meshes/Scene.cs" Link="Bench/Scene.cs" />
+    <Compile Include="../../ashore-bench/Laid/Stand.cs" Link="Bench/Stand.cs" />
+    <Compile Include="../Isle/Flora.cs" Link="Isle/Flora.cs" />
+    <Compile Include="../Isle/Sprays.cs" Link="Isle/Sprays.cs" />
     <ProjectReference Include="../../../core/World/World.csproj" />
     <ProjectReference Include="../../../core/Islands/Islands.csproj" />
   </ItemGroup>

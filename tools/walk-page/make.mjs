@@ -10,7 +10,7 @@ import { castOf, lifeOf } from './ways.mjs';
 import { linear, materials, skyLight, toSun, workbench } from '../kit-bench/lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), boat = join(root, 'unity/Assets/Boat');
-const PartMost = 959996, PaintMost = 245000;
+const PartMost = 959996, PaintMost = 330000, SheetOf = { ashgarden: 'Reef', pines: 'Fells' };
 
 export function hourOf(light, usual) {
   const n = (v) => String(v).split(',').map(Number), l = { ...usual };
@@ -111,8 +111,8 @@ export async function packet(folder, place) {
   const tinted = facts.looks.map((l) => place.looks?.[l.name]);
   facts.looks = looksOf(facts.looks).map((l, i) => tinted[i] ?? l);
   for (const l of facts.paint?.looks ?? []) for (const [k, v] of Object.entries(place.softens ?? {})) if (new RegExp(`^(${k})$`).test(facts.lookNames[l.look])) l.much = -v;
-  Object.assign(facts, { name: place.name, line: place.line, eye: place.eye, look: place.look, sees: place.sees ?? null, tilt: place.tilt ?? null, hour: place.hour ?? null, open: place.open ?? null, disc: place.disc ?? null, sets: place.sets ?? null, fall: place.fall ?? null, bounces: place.bounces ?? null, wakes: place.wakes ?? null, cloths: place.cloths ?? null });
-  const parts = readdirSync(folder).filter((f) => f.endsWith('.bin')).sort().map((f) => ({ name: f.slice(0, -4), bytes: readFileSync(join(folder, f)) }));
+  Object.assign(facts, { name: place.name, line: place.line, eye: place.eye, look: place.look, sees: place.sees ?? null, tilt: place.tilt ?? null, hour: place.hour ?? null, open: place.open ?? null, disc: place.disc ?? null, sets: place.sets ?? null, fall: place.fall ?? null, bounces: place.bounces ?? null, wakes: place.wakes ?? null, tree: place.tree ?? null, cloths: place.cloths ?? null });
+  const parts = readdirSync(folder).filter((f) => f.endsWith('.bin') && !f.startsWith('flora-')).sort().map((f) => ({ name: f.slice(0, -4), bytes: readFileSync(join(folder, f)) }));
   const told = place.told && existsSync(join(here, place.told, 'flora.json')) ? join(here, place.told) : null;
   if (place.key === 'the-cay') {
     const { terns, middle } = JSON.parse(readFileSync(join(here, place.told, 'cay.json'), 'utf8'));
@@ -123,10 +123,11 @@ export async function packet(folder, place) {
     facts.flora = { ...JSON.parse(readFileSync(join(told, 'flora.json'), 'utf8')), glows: place.glows, through: place.through };
     isled(facts, place, JSON.parse(readFileSync(join(told, 'isle.json'), 'utf8')), parts);
   }
-  const grows = place.grows && !told ? join(here, place.grows) : null, fell = [grows, told].find((f) => f && existsSync(join(f, 'fell.json')));
+  const grows = told ? null : place.grows ? join(here, place.grows) : place.leafs ? folder : null, fell = [grows, told].find((f) => f && existsSync(join(f, 'fell.json')));
   if (grows) {
     for (const n of ['flora-shapes', 'flora-places', 'flora-leaves']) parts.push({ name: n, bytes: readFileSync(join(grows, `${n}.bin`)) });
     facts.flora = JSON.parse(readFileSync(join(grows, 'flora.json'), 'utf8'));
+    facts.lived = true;
   } else if (told && facts.flora.leafFaces) parts.push({ name: 'flora-leaves', bytes: readFileSync(join(told, 'flora-leaves.bin')) });
   if (fell && place.fell) {
     facts.fell = { ...JSON.parse(readFileSync(join(fell, 'fell.json'), 'utf8')), shown: place.fell };
@@ -217,12 +218,13 @@ async function main() {
     const folder = join(here, 'build', place.key), to = join(out, place.key);
     if (!only || only.includes(place.key)) {
       if (args.includes('--again') && existsSync(folder)) for (const f of readdirSync(folder)) if (/\.(bin|later)$/.test(f)) rmSync(join(folder, f));
-      if (args.includes('--again') || !existsSync(join(folder, 'facts.json'))) console.log(execFileSync('dotnet', [maker, place.key, folder, ...Object.entries(place.made ?? {}).map(([k, v]) => `${k}=${v}`), ...(place.grows || place.fell ? ['grows=1'] : []), ...(place.boxes ?? []).map((b) => `box=${b}`), ...(place.without ?? []).map((w) => `without=${w}`), ...(place.lamps ?? []).map((l) => `lamp=${l}`), ...figuresOf(place), ...(place.things ?? []).map((t) => `thing=${t}`), ...(place.told ? [`told=${join(here, place.told)}`] : []), `startx=${place.eye[0]}`, `startz=${place.eye[2]}`, ...Object.entries(place.borrows ?? {}).map(([k, v]) => `borrow=${k},${v}`), 'said'], { encoding: 'utf8' }));
+      if (args.includes('--again') || !existsSync(join(folder, 'facts.json'))) console.log(execFileSync('dotnet', [maker, place.key, folder, ...Object.entries(place.made ?? {}).map(([k, v]) => `${k}=${v}`), ...(place.leafs ? ['leafs=1'] : place.grows || place.fell ? ['grows=1'] : []), ...(place.boxes ?? []).map((b) => `box=${b}`), ...(place.without ?? []).map((w) => `without=${w}`), ...(place.lamps ?? []).map((l) => `lamp=${l}`), ...figuresOf(place), ...(place.things ?? []).map((t) => `thing=${t}`), ...(place.told ? [`told=${join(here, place.told)}`] : []), `startx=${place.eye[0]}`, `startz=${place.eye[2]}`, ...Object.entries(place.borrows ?? {}).map(([k, v]) => `borrow=${k},${v}`), 'said'], { encoding: 'utf8' }));
       const made = await packet(folder, place), parts = cut(made.first), later = cut(made.later);
       rmSync(to, { recursive: true, force: true });
       mkdirSync(to, { recursive: true });
       parts.forEach((p, i) => writeFileSync(join(to, `${i}.json`), p));
-      const sheet = painted(folder, to);
+      const sheet = painted(folder, to), leaves = place.told && existsSync(join(here, place.told, 'isle.json')) ? SheetOf[JSON.parse(readFileSync(join(here, place.told, 'isle.json'), 'utf8')).biome] : null;
+      if (leaves) copyFileSync(join(here, 'leaves', `${leaves}.webp`), join(to, 'leaves.webp'));
       later.forEach((p, i) => writeFileSync(join(to, `later-${i}.json`), p));
       console.log(`make: ${place.key}: ${parts.length + later.length} files, ${([...parts, ...later].reduce((n, p) => n + p.length, 0) / 1e6).toFixed(2)} MB as sent, ${(parts.reduce((n, p) => n + p.length, 0) / 1e6).toFixed(2)} before one can walk${sheet ? `, its paint ${sheet}` : ''}`);
     }

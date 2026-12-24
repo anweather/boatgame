@@ -24,7 +24,7 @@ export function glsl(hlsl) {
   let t = hlsl.replace(/\/\/[^\n]*/g, '').replace(/^\s*#(include|pragma)[^\n]*$/gm, '').replace(/\[(branch|unroll|loop|flatten)\]/g, '');
   t = t.replace(/\((int)\)\s*\(/g, 'int(').replace(/ : (SV_\w+|[A-Z]+\d*)(?=[;,)\s{])/g, '');
   for (const [a, b] of Words) t = t.replace(new RegExp(`(?<![\\w.])${a}${/\w$/.test(a) ? '(?!\\w)' : ''}`, 'g'), b);
-  t = t.replace(/\b(patch|input|output|sample|filter|active|common|partition|flat|smooth)\b/g, '$1_').replace(/vec3 (\w+) = (dot\([^;]*\));/g, 'vec3 $1 = vec3($2);').replace(/(dot\(\w+, vec3\([^()]*\)\))\.xxx/g, 'vec3($1)');
+  t = t.replace(/\b(patch|input|output|sample|filter|active|common|partition|flat|smooth)\b/g, '$1_').replace(/vec3 (\w+) = (dot\([^;]*\));/g, 'vec3 $1 = vec3($2);').replace(/(dot\(\w+, vec3\([^()]*\)\))\.xxx/g, 'vec3($1)').replace(/dot\((\w+), 0\.333\)/g, 'dot($1, vec3(0.333))');
   return t.split('\n').map((l) => l.trim()).filter(Boolean).join('\n');
 }
 
@@ -34,7 +34,7 @@ export function made() {
   let cliff = passOf('BrokenCliff.shader');
   cliff = without(without(cliff, /struct Attributes/), /Varyings Vert\(/);
   const shared = read('BrokenCliff.shader').split('HLSLINCLUDE')[1].split('ENDHLSL')[0], Consts = shared.match(/static const float InsideDark[^;]*;/)[0], stone = shared.slice(shared.indexOf('BrokenStone StoneHere()'));
-  const rock = `${read('BrokenRock.hlsl').replace(/#include "GorgeRock.hlsl"/, read('GorgeRock.hlsl').replace(/\$/g, '$$$$'))}\n${Consts}\n${stone}\n${cliff}`;
+  const rock = `${read('BrokenRock.hlsl').replace(/#include "RockMiddle.hlsl"/, read('RockMiddle.hlsl').replace('lerp(-1.0, 1.0, step(high, low))', 'step(high, low) * 2.0 - 1.0').replace(/\$/g, '$$$$')).replace(/\(RockMiddle\)0/g, 'RockMiddle(float3(0.0, 0.0, 0.0), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)').replace('float3 frays = 0.0;', 'float3 frays = float3(0.0, 0.0, 0.0);').replace(/#include "GorgeRock.hlsl"/, read('GorgeRock.hlsl').replace(/\$/g, '$$$$'))}\n${Consts}\n${stone}\n${cliff}`;
   const plain = (file, n) => without(without(passOf(file, n), /struct Attributes/), /Varyings Vert\(/);
   return { rock: glsl(rock), water: glsl(plain('GorgeWater.shader')), falls: glsl(plain('GorgeFalls.shader')), mist: glsl(plain('FallsMist.shader')), things: glsl(plain('GorgeThings.shader')) };
 }

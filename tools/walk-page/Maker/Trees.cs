@@ -24,6 +24,7 @@ public static class Trees
         var made = new Dictionary<(TestSpecies, TestTreeKind, int), Soup[]>();
         foreach (var t in ground.Scatter().trees)
         {
+            if (CutLeaves.On && Grows.Palm(t)) continue;
             if (t.kind is TestTreeKind.Log or TestTreeKind.Mat || t.height < 0.5f || Vector2.Distance(new Vector2(t.foot.x, t.foot.z), middle) > reach) continue;
             int form = Mathf.Abs(Mathf.RoundToInt(t.foot.x * 7f + t.foot.z * 13f)) % Forms;
             var key = (t.species, t.kind, form);

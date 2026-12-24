@@ -2,6 +2,7 @@
 import { Plants } from './flora.js';
 import { GorgeKept } from './gorge.js';
 import { FellKept } from './homefall.js';
+import { PickingTree } from './picking.js';
 
 const Curved = 1, Indoors = 2, Painted = 4, Rails = 3;
 const Band = 50, Large = 17, Small = 2.6, Bulges = 0.75, Bends = 0.985;
@@ -40,7 +41,7 @@ export class Town {
     const size = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true);
     this.facts = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + size)));
     this.bytes = bytes.subarray(4 + size);
-    if (this.facts.flora) this.facts.cell = across ? 66 : 48;
+    if (this.facts.flora && !this.facts.lived) this.facts.cell = across ? 66 : 48;
     else if (across) this.facts.cell = across;
     this.shapes = this.facts.shapes.map((step) => ({ step }));
     this.lays = new Map((this.facts.paint?.looks ?? []).filter((l) => l.across).map((l) => [l.look, l]));
@@ -53,6 +54,7 @@ export class Town {
     this.wide = this.widened();
     this.flora = this.facts.flora ? new Plants(this) : null;
     this.gorge = this.facts.gorge ? new GorgeKept(this) : null;
+    this.tree = this.facts.tree ? new PickingTree(this) : null;
     this.fell = this.facts.fell ? new FellKept(this) : null;
   }
 
@@ -234,6 +236,7 @@ export class Town {
       const roomed = i < this.facts.names.length, p = this.facts.parts[i];
       if (within && !roomed) continue;
       const shape = this.shapes[p[0]], cut = this.cut(shape, level);
+      if (this.facts.lookNames[shape.levels[0][0]?.look] === 'unseen rock') continue;
       out.part(p, rounds && !roomed ? this.rounded(shape, cut) : cut, within ? Indoors : 0, !roomed);
     }
     return out.done();

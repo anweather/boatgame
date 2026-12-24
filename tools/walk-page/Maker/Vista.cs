@@ -86,8 +86,10 @@ public sealed class Vista
             return v;
         }).ToArray();
         yield return ("vista-faces", back.Select(v => (byte)v).Concat(back.Select(v => (byte)(v >> 8))).Concat(back.Select(v => (byte)(v >> 16))).ToArray());
-        Said = new { from = new[] { from.x, from.y, from.z }, step, corners = order.Count, triangles = triangles.Count / 3 };
+        Said = new { from = new[] { from.x, from.y, from.z }, step, corners = order.Count, triangles = triangles.Count / 3, stone };
     }
+
+    public float[] stone;
 
     public object Said { get; private set; }
 

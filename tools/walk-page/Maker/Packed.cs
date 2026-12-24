@@ -147,8 +147,10 @@ public sealed class Packed
         foreach (var piece in Enumerable.Range(0, many).GroupBy(Root))
             for (int c = 3; c < 5; c++)
             {
-                int column = c, by = Mathf.FloorToInt((piece.Min(i => p[i, column]) + piece.Max(i => p[i, column])) * 0.5f / Soup.PlaceStep) * (int)Soup.PlaceStep;
-                foreach (int i in piece) p[i, column] = Mathf.Clamp(p[i, column] - by, -32000, 32000);
+                int column = c;
+                while (piece.Max(i => p[i, column]) - piece.Min(i => p[i, column]) > 32000) foreach (int i in piece) p[i, column] /= 2;
+                int by = Mathf.FloorToInt((piece.Min(i => p[i, column]) + piece.Max(i => p[i, column])) * 0.5f / Soup.PlaceStep) * (int)Soup.PlaceStep;
+                foreach (int i in piece) p[i, column] = p[i, column] - by;
             }
     }
 

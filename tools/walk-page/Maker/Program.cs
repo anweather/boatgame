@@ -130,7 +130,8 @@ public static partial class Program
         }
         float Said(string name, float usual) => args.Where(a => a.StartsWith(name + "=")).Select(a => float.Parse(a.Substring(name.Length + 1), CultureInfo.InvariantCulture)).DefaultIfEmpty(usual).First();
         thin = Said("thin", 1f);
-        CutLeaves.On = Said("grows", 0f) > 0f;
+        bool leafs = Said("leafs", 0f) > 0f;
+        CutLeaves.On = leafs || Said("grows", 0f) > 0f;
         painted = Said("paint", 0f) > 0f;
         Paint.seen = Said("seen", 1f);
         Paint.nearer = Said("nearer", 1f);
@@ -218,7 +219,8 @@ public static partial class Program
         parts.RemoveAll(p => p.name == "birds on the air" || args.Contains("without=" + p.name));
         parts.AddRange(Rest(place.key, plan, ground));
         var middle = plan.buildings.Count == 0 ? Vector2.one * ground.Size * 0.5f : plan.buildings.Aggregate(Vector2.zero, (sum, b) => sum + b.at) / plan.buildings.Count;
-        if (!CutLeaves.On) parts.AddRange(Trees.Of(ground, middle, Said("wood", 260f)).Select(t => new Part { corner = t.foot, turn = Quaternion.Euler(0f, t.turn, 0f), size = t.size, name = "trees", levels = t.levels }));
+        if (leafs) Grows.Write(folder, parts.Where(p => p.recipe != null).SelectMany(p => new[] { p.recipe, p.also }.Where(r => r != null).Select(r => (r, p.corner, p.turn, p.mirrored))), ground.Scatter().trees, middle, Said("wood", 260f), ground.Size);
+        if (leafs || !CutLeaves.On) parts.AddRange(Trees.Of(ground, middle, Said("wood", 260f)).Select(t => new Part { corner = t.foot, turn = Quaternion.Euler(0f, t.turn, 0f), size = t.size, name = "trees", levels = t.levels }));
         if (key == HomeVillageMade.Key) parts.Add(RaftAshore(ground));
         Vista seen = null, coarse = null;
         if (inside)

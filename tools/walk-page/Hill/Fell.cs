@@ -8,7 +8,7 @@ using UnityEngine;
 // Home's waterfall as the game makes it (HomeFallShape), told for the walk page (page/homefall.js): its falling water, its pool and stream, its spray, the wet rock, the stream's bed and the stepping stones, each corner as sixteen numbers a column at a time; where its pool can be swum in; and its ferns and the village's own sprays of leaves as plants among the others.
 public static class Fell
 {
-    public const float PoolCell = 0.5f, SprayCell = 26f;
+    public const float PoolCell = 0.5f;
     const int PoolAcross = 80;
 
     public static void Write(string folder, HomeFallShape fall, Vector3 corner)
@@ -72,7 +72,7 @@ public static class Fell
         return wet;
     }
 
-    public static void Green(List<Stand> stands, HomeFallShape fall) => Sprays(stands, "Fall ferns", CutLeaves.SheetOf(LeafSpray.FernFronds), fall.green.at, fall.green.normals, fall.green.cut, fall.green.triangles, 260f, 12f);
+    public static void Green(List<Stand> stands, HomeFallShape fall) => Sprays.Lay(stands, "Fall ferns", CutLeaves.SheetOf(LeafSpray.FernFronds), fall.green.at, fall.green.normals, fall.green.cut, fall.green.triangles, 260f, 12f);
 
     public static void Village(List<Stand> stands, IslandPlan plan)
     {
@@ -88,73 +88,6 @@ public static class Fell
         foreach (var (recipe, corner, turn) in made.pieces) mesh.Add(recipe, corner, Quaternion.Euler(0f, turn, 0f));
         var c = new Vector3(plan.centre.x, 0f, plan.centre.y);
         for (int sheet = 0; sheet < CityLooks.CutSheets.Length; sheet++)
-            if (mesh.skins.Find(k => k.look == CityLooks.CutSheets[sheet]) is { } s) Sprays(stands, "Village sprays", sheet, s.vertices.Select(v => v - c).ToList(), s.normals, s.uvs, s.triangles, 4000f, SprayCell);
-    }
-
-    const float FinerTo = 55f, FewerGrown = 1.65f;
-    const int FewerEach = 3;
-
-    static ForestShapes.Shape Fewer(ForestShapes.Shape s)
-    {
-        var root = Enumerable.Range(0, s.verts.Count).ToArray();
-        int Root(int i)
-        {
-            while (root[i] != i) i = root[i] = root[root[i]];
-            return i;
-        }
-        for (int t = 0; t < s.tris.Count; t += 3) for (int k = 1; k < 3; k++) root[Root(s.tris[t + k])] = Root(s.tris[t]);
-        var pieces = Enumerable.Range(0, s.verts.Count).GroupBy(Root).ToList();
-        var made = new ForestShapes.Shape { cutSheet = s.cutSheet, cutFrom = 0 };
-        var at = new Dictionary<int, int>();
-        for (int p = 0; p < pieces.Count; p += FewerEach)
-        {
-            var middle = pieces[p].Aggregate(Vector3.zero, (sum, v) => sum + s.verts[v]) / pieces[p].Count();
-            foreach (int v in pieces[p])
-            {
-                at[v] = made.verts.Count;
-                made.verts.Add(middle + (s.verts[v] - middle) * FewerGrown);
-                made.normals.Add(s.normals[v]);
-                made.colors.Add(s.colors[v]);
-                made.sway.Add(s.sway[v]);
-                made.cut.Add(s.cut[v]);
-            }
-        }
-        foreach (int v in s.tris) if (at.TryGetValue(v, out int i)) made.tris.Add(i);
-        return made;
-    }
-
-    static void Sprays(List<Stand> stands, string name, int sheet, List<Vector3> at, List<Vector3> normals, List<Vector2> cut, List<int> triangles, float to, float cell)
-    {
-        var cells = new Dictionary<(int, int), List<int>>();
-        for (int t = 0; t + 2 < triangles.Count; t += 3)
-        {
-            var p = at[triangles[t]];
-            var key = (Mathf.FloorToInt(p.x / cell), Mathf.FloorToInt(p.z / cell));
-            if (!cells.TryGetValue(key, out var own)) cells[key] = own = new List<int>();
-            for (int k = 0; k < 3; k++) own.Add(triangles[t + k]);
-        }
-        int n = 0;
-        foreach (var (key, own) in cells.OrderBy(c => c.Key))
-        {
-            var foot = new Vector3((key.Item1 + 0.5f) * cell, Mathf.Round(own.Min(k => at[k].y)), (key.Item2 + 0.5f) * cell);
-            var s = new ForestShapes.Shape { cutSheet = sheet, cutFrom = 0 };
-            var known = new Dictionary<int, int>();
-            foreach (int k in own)
-            {
-                if (!known.TryGetValue(k, out int i))
-                {
-                    known[k] = i = s.verts.Count;
-                    s.verts.Add(at[k] - foot);
-                    s.normals.Add(normals[k]);
-                    s.colors.Add(Color.white);
-                    s.sway.Add(Vector4.zero);
-                    s.cut.Add(cut[k]);
-                }
-                s.tris.Add(i);
-            }
-            var stand = new Stand($"{name} {sheet}.{n++}", (s, FinerTo), (Fewer(s), to)) { shadow = true, foot = 1f };
-            stand.places.Add(Matrix4x4.TRS(foot, Quaternion.identity, Vector3.one));
-            stands.Add(stand);
-        }
+            if (mesh.skins.Find(k => k.look == CityLooks.CutSheets[sheet]) is { } s) Sprays.Lay(stands, "Village sprays", sheet, s.vertices.Select(v => v - c).ToList(), s.normals, s.uvs, s.triangles, 4000f, Sprays.Cell);
     }
 }

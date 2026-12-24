@@ -17,5 +17,6 @@
     <Compile Include="$(Isles)/tools/ashore-bench/Laid/Stand.cs" Link="Bench/Stand.cs" />
     <Compile Include="$(Isles)/tools/ashore-bench/Laid/Stands.cs" Link="Bench/Stands.cs" />
     <Compile Include="../Isle/Flora.cs" Link="Isle/Flora.cs" />
+    <Compile Include="../Isle/Sprays.cs" Link="Isle/Sprays.cs" />
   </ItemGroup>
 </Project>

@@ -1,8 +1,48 @@
-// What lies past a place's own ground and is never walked to: home on the horizon, the far side of a ring of rock (Vista, triangles with a colour each corner, their faces found from the picture itself, drawn as if nearer so that nothing is cut off by the eye's reach); a fall of water (Fall); and the white water where the sea breaks on a reef (Surf).
+// What lies past a place's own ground and is never walked to: home on the horizon, the far side of a ring of rock (Vista, triangles with a colour each corner, or with the kind of stone it is and the game's own shader over it, their faces found from the picture itself, drawn as if nearer so that nothing is cut off by the eye's reach); a fall of water (Fall); and the white water where the sea breaks on a reef (Surf).
 import { linked, program, told, within } from './gl.js';
+import { begun, handed } from './gorge.js';
+import { rock } from './gorgeshaders.js';
 import * as shaders from './shaders.js';
 
 const unfolded = (v) => (v >>> 1) ^ -(v & 1), Reach = 1450;
+
+const stone = (small) => ({
+  vert: shaders.vista.vert.replace('out vec3 at, own;', 'out vec3 at;\nflat out vec3 told_;\nout float open_;').replace('own = pow(tint, vec3(2.2));', 'told_ = tint * 63.0;\n  open_ = tint.b;'),
+  frag: `${shaders.shared.air}${shaders.shared.lit}
+${small ? '#define _ROCK_PLAIN\n' : ''}${begun}${handed('at')}
+#define StandInClip(a, b)
+#define GroundShadeAt(p) 1.0
+#define FireLightShadowedOn(a, b, c, d, e) embered(a, b)
+#define LowSunGrazing(a, b) 0.0
+#define DulledFar(c, p, x) (c)
+#define _SeaUnder 0.0
+#define UnderWater(a, b) vec3(0.0)
+#define AirSeen(a) 1.0
+#define _SeaLevel 0.0
+const vec4 _RockOld = vec4(0.215, 0.18, 0.14, 1.0), _RockDark = vec4(0.07, 0.061, 0.052, 1.0), _RockFresh = vec4(0.4, 0.352, 0.285, 1.0), _RockSoft = vec4(0.235, 0.125, 0.075, 1.0), _RockTurf = vec4(0.1, 0.12, 0.037, 1.0);
+uniform float under;
+uniform vec3 middle;
+in vec3 at;
+flat in vec3 told_;
+in float open_;
+out vec4 colour;
+${rock}
+void main() {
+  if (at.y < under) discard;
+  vec3 n = normalize(cross(dFdx(at), dFdy(at)));
+  if (dot(n, eye - at) < 0.0) n = -n;
+  shadedBy = n;
+  float fresh = floor(told_.r / 16.0 + 0.01);
+  Varyings v;
+  v.positionCS = gl_FragCoord;
+  v.positionWS = at;
+  v.local = at - middle;
+  v.normalWS = n;
+  v.kind = vec3(fresh / 3.0, told_.g / 63.0, (told_.r - fresh * 16.0) / 15.0);
+  v.open = open_;
+  colour = toned(Frag(v, true).rgb);
+}`,
+});
 
 export function vistaOf(town, coarse = false) {
   const { from, step, corners: n, triangles } = coarse ? town.facts.coarse : town.facts.vista, own = coarse ? 'coarse-' : '', c = town.section(`${own}vista-corners`), f = town.section(`${own}vista-faces`), many = triangles * 3, bytes = new ArrayBuffer(n * 16), at = new Float32Array(bytes), tint = new Uint8Array(bytes), tri = new Uint32Array(many), far = [0, 0, 0];
@@ -24,7 +64,7 @@ export function vistaOf(town, coarse = false) {
 export class Vista {
   constructor(gl, town, coarse) {
     const { bytes, tri, lo, hi } = vistaOf(town, coarse);
-    Object.assign(this, { gl, lo, hi, s: linked(gl, program(gl, shaders.vista)), vao: gl.createVertexArray(), count: tri.length, buffers: [gl.createBuffer(), gl.createBuffer()] });
+    Object.assign(this, { gl, lo, hi, middle: town.facts.vista.stone ?? [0, 0, 0], s: linked(gl, program(gl, town.facts.vista.stone ? stone(coarse) : shaders.vista)), vao: gl.createVertexArray(), count: tri.length, buffers: [gl.createBuffer(), gl.createBuffer()] });
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[0]);
     gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
@@ -50,7 +90,7 @@ export class Vista {
     const drawn = [0, 1, 2].map((k) => [eye[k] + (lo[k] - eye[k]) * nearer, eye[k] + (hi[k] - eye[k]) * nearer]);
     if (!within(all.seen, drawn.map((d) => d[0]), drawn.map((d) => d[1]))) return;
     gl.useProgram(s.p);
-    told(gl, s, { ...all, nearer });
+    told(gl, s, { ...all, nearer, middle: this.middle });
     gl.disable(gl.CULL_FACE);
     gl.bindVertexArray(this.vao);
     gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0);

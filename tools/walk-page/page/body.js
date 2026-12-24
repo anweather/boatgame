@@ -17,7 +17,7 @@ export class Solid {
   }
 
   gathers() {
-    this.wide = [...this.town.cells.filter((c) => !c.hour), ...(this.town.flora?.cells ?? []), ...(this.town.gorge?.cells ?? []), ...(this.town.fell?.cells ?? [])];
+    this.wide = [...this.town.cells.filter((c) => !c.hour), ...(this.town.flora?.cells ?? []), ...(this.town.gorge?.cells ?? []), ...(this.town.fell?.cells ?? []), ...(this.town.tree?.cells ?? [])];
   }
 
   put(cell, laid) {

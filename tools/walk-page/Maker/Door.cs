@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using UnityEngine;
 
-// The bay inside the Evening Door, for the walk page's place `evening-door`: read from the plain files Door/ writes (told=<folder>), so that the maker needs no code of that branch. Its ground (DoorGround), its homes by the home village's own recipes where the new village stands, the camp's things as they were raised, the ring of rock: squares of it by the way up and the beach as things one can walk on, all the rest as what is only seen (Vista), painted here as the game's own shader paints it (BrokenRock.hlsl, its broad parts); the ship at her anchor. Everything 640 m along both ways from the island's own metres.
+// The bay inside the Evening Door, for the walk page's place `evening-door`: read from the plain files Door/ writes (told=<folder>), so that the maker needs no code of that branch. Its ground (DoorGround), its homes by the home village's own recipes where the new village stands, the camp's things as they were raised, the ring of rock: squares of it by the way up and the beach as things one can walk on, all of it seen as one thing (Vista) by the kind of stone each face is, which the page paints by the game's own shader; the ship at her anchor. Everything 640 m along both ways from the island's own metres.
 public static partial class Program
 {
     const string DoorKey = "evening-door";
@@ -213,34 +213,12 @@ int first = Array.FindIndex(even, w => Of(w.at.x, w.at.y, c => hollow[c] ? 1f : 
         return v * v * (3f - 2f * v);
     }
 
-    static Color Painted(Vector3 p, Vector3 n, byte look, float lies)
+    static Color Told(byte look, byte open)
     {
-        static Color C(float r, float g, float b) => new(r, g, b);
-        static Color L(Color a, Color b, float t) => Color.Lerp(a, b, Mathf.Clamp01(t));
-        static Color M(Color a, float k) => new(a.r * k, a.g * k, a.b * k);
-        float fresh = (look & 3) / 3f, tone = (look >> 2 & 7) / 7f, soft = (look & 32) != 0 ? 1f : 0f;
-        bool heap = (look & 128) != 0, column = !heap && (look & 64) != 0;
-        Vector3 By(float x, float y, float z) => new(p.x / x, p.y / y, p.z / z);
-        float broad = RockNoise(By(19f, 26f, 19f)), patch = RockNoise(By(6.5f, 6.5f, 6.5f) + Vector3.one * 4f), up = 1f - Mathf.Abs(n.y);
-        Color old = C(0.215f, 0.18f, 0.14f), dark = C(0.07f, 0.061f, 0.052f), pale = C(0.4f, 0.352f, 0.285f), rust = C(0.235f, 0.125f, 0.075f), turf = M(L(C(0.07f, 0.105f, 0.03f), C(0.13f, 0.135f, 0.045f), 0.5f + patch), 1f);
-        var c = M(L(old, rust, soft * Mathf.Clamp01(0.5f + 0.4f * broad)), column ? 0.55f + 0.75f * tone : 0.9f + 0.18f * tone);
-        c = M(c, 1f + 0.3f * broad + 0.2f * patch + 0.2f * RockNoise(new Vector3(p.x / 120f, (p.y + 0.06f * p.x) / 4.2f, p.z / 120f)));
-        if (heap) c = M(L(old, pale, 0.2f), 0.72f + 0.25f * patch);
-        float dirty = heap ? 0f : Mathf.Clamp01(0.3f + 1.05f * RockNoise(By(2.3f, 46f, 2.3f)) + 0.5f * broad) * Mathf.Clamp01(1.15f - Mathf.Abs(n.y));
-        c = L(c, dark, 0.8f * dirty * (1f - fresh));
-        c = L(c, M(pale, 0.88f + 0.24f * tone), fresh * (soft > 0.5f ? 0.35f : 0.8f));
-        float moss = Mathf.Clamp01((n.y - 0.12f) * 1.5f + 0.75f * broad + 0.4f * patch - 0.2f) * (1f - fresh) * Smooth(5f, 14f, p.y);
-        c = L(c, C(0.105f, 0.115f, 0.045f), (heap ? 0.45f : 0.62f) * moss);
-        float grass = Smooth(0.52f, 0.74f, n.y + 0.22f * patch + (heap ? -0.3f + 0.5f * broad : 0f)) * Smooth(4.5f, 9f, p.y) * (1f - 0.95f * fresh);
-        c = L(c, turf, grass);
-        float colony = heap ? 0f : Mathf.Clamp01(RockNoise(By(31f, 19f, 31f) + Vector3.one * 60f) * 2.6f - 0.95f) * Smooth(14f, 24f, p.y) * Smooth(190f, 120f, p.y), drips = Smooth(0.15f, 0.6f, RockNoise(By(1.5f, 13f, 1.5f) + Vector3.one * 30f));
-        c = L(c, C(0.62f, 0.6f, 0.53f), 0.6f * colony * Mathf.Max(drips * Mathf.Clamp01(up * 1.4f), Smooth(0.55f, 0.8f, n.y) * Mathf.Clamp01(0.4f + patch)) * (1f - 0.6f * grass));
-        c = M(c, Mathf.Lerp(0.42f, 1.04f, lies));
-        float band = 1.9f + 0.7f * patch;
-        c = L(c, C(0.013f, 0.013f, 0.012f), 0.95f * (1f - Smooth(band - 0.5f, band + 0.35f, p.y)));
-        static float G(float v) => Mathf.Pow(Mathf.Clamp01(v), 1f / 2.2f);
-        return new Color(G(c.r), G(c.g), G(c.b));
+        int kind = (look & 128) != 0 ? 15 : (look & 64) != 0 ? 4 : (look & 32) != 0 ? 8 : 0;
+        return new Color(((look & 3) * 16 + kind) / 63f, (look >> 2 & 7) / 7f, open / 255f);
     }
+
 
     sealed class RockSkin
     {
@@ -262,7 +240,7 @@ int first = Array.FindIndex(even, w => Of(w.at.x, w.at.y, c => hollow[c] ? 1f : 
         for (int k = 0; k < way.Length; k += 3) eyes.Add(At(way[k]) + Vector3.up * 6f);
         eyes.Add(At(way[^1]) + Vector3.up * 4f);
         var parts = new List<Part>();
-        Vista seen = new(), coarse = new();
+        Vista seen = new() { stone = new[] { DoorShift, 0f, DoorShift } }, coarse = new() { stone = new[] { DoorShift, 0f, DoorShift } };
         int near = 0;
         using var r = new BinaryReader(File.OpenRead(Path.Combine(door.folder, "rock.bin")));
         Vector3 Read() => new(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
@@ -284,37 +262,34 @@ int first = Array.FindIndex(even, w => Of(w.at.x, w.at.y, c => hollow[c] ? 1f : 
             if (fine.at.Length == 0) continue;
             Vector3 lo = fine.at.Aggregate(Vector3.Min), hi = fine.at.Aggregate(Vector3.Max), mid = (lo + hi) * 0.5f;
             bool walked = fine.at.Any(p => Off(new Vector2(p.x, p.z), 13f) < 0f && p.y > doorGround.Height(p.x, p.z) - 4f && p.y < doorGround.Height(p.x, p.z) + 16f) || beach.Any(e => new Vector2(mid.x - e.x, mid.z - e.z).magnitude < 60f);
-            IEnumerable<(Vector3 a, Vector3 b, Vector3 c, Vector3 n, Color own, Color ca, Color cb, Color cc)> Faces(RockSkin s)
+            IEnumerable<(Vector3 a, Vector3 b, Vector3 c, Vector3 n, Color ca, Color cb, Color cc)> Faces(RockSkin s)
             {
                 for (int t = 0; t < s.look.Length; t++)
                 {
                     int i = s.tris[t * 3], j = s.tris[t * 3 + 1], k = s.tris[t * 3 + 2];
                     Vector3 a = s.at[i], b = s.at[j], c = s.at[k], m = (a + b + c) / 3f, n = Vector3.Cross(b - a, c - a).normalized;
                     if (m.y < -3f) continue;
-                    Color Tint(int v) => Painted(Vector3.Lerp(s.at[v], m, 0.35f) - shift, n, s.look[t], s.open[v] / 255f);
-                    yield return (a, b, c, n, Painted(m - shift, n, s.look[t], (s.open[i] + s.open[j] + s.open[k]) / 765f), Tint(i), Tint(j), Tint(k));
+                    Color Tint(int v) => Told(s.look[t], s.open[v]);
+                    yield return (a, b, c, n, Tint(i), Tint(j), Tint(k));
                 }
             }
             if (walked)
             {
                 var foot = new Vector3(mid.x, lo.y, mid.z);
-                var levels = skins.Select(s =>
+                var met = new Soup();
+                int unseen = Look("unseen rock", new Color(0.4f, 0.38f, 0.33f));
+                foreach (var f in Faces(fine))
                 {
-                    var soup = new Soup();
-                    foreach (var f in Faces(s))
-                    {
-                        static float Q(float v) => Mathf.Round(v * 28f) / 28f;
-                        var tint = new Color(Q(f.own.r), Q(f.own.g), Q(f.own.b));
-                        soup.Add(f.a - foot, f.b - foot, f.c - foot, Look($"rock {tint.r:0.000} {tint.g:0.000} {tint.b:0.000}", tint), 0);
-                    }
-                    return soup;
-                }).ToArray();
-                near += levels[0].Triangles;
-                parts.Add(new Part { corner = foot, turn = Quaternion.identity, name = "rock", levels = levels, fine = true });
+                    met.Add(f.a - foot, f.b - foot, f.c - foot, unseen, 0);
+                    seen.Add(f.a, f.b, f.c, f.ca, f.cb, f.cc);
+                }
+                foreach (var f in Faces(skins[1])) coarse.Add(f.a, f.b, f.c, f.ca, f.cb, f.cc);
+                near += met.Triangles;
+                parts.Add(new Part { corner = foot, turn = Quaternion.identity, name = "rock", levels = new[] { met, new Soup(), new Soup() }, fine = true });
                 continue;
             }
             float off = beach.Min(e => (Vector3.Max(lo, Vector3.Min(hi, e)) - e).magnitude);
-            void Told(Vista to, int level)
+            void Seen(Vista to, int level)
             {
                 foreach (var f in Faces(skins[level]))
                 {
@@ -329,8 +304,8 @@ int first = Array.FindIndex(even, w => Of(w.at.x, w.at.y, c => hollow[c] ? 1f : 
             }
             bool arch = columns && mid.x < DoorShift - 200f;
             int own = arch || off < 170f ? 0 : off < 520f ? 1 : 2;
-            Told(seen, own);
-            Told(coarse, Mathf.Min(2, arch && off < 620f ? 1 : own + 1));
+            Seen(seen, own);
+            Seen(coarse, Mathf.Min(2, arch && off < 620f ? 1 : own + 1));
         }
         if (Ledge(parts) is { } ledge)
         {

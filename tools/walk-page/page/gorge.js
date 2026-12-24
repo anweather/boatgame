@@ -9,7 +9,7 @@ const High = 1.35, Leaps = 4.1, Falls = 12, LandsFor = 0.1;
 const vec = (v) => Vector3$.make_Single_Single_Single(v[0], v[1], v[2]);
 const plainly = (p) => [p.x, p.y, p.z];
 
-const handed = (at) => `#define saturate(x) clamp(x, 0.0, 1.0)
+export const handed = (at) => `#define saturate(x) clamp(x, 0.0, 1.0)
 #define _WorldSpaceCameraPos eye
 #define _MainLightColor vec4(sunLight, 1.0)
 #define SampleSH(n) skyLight(normalize(n))
@@ -20,7 +20,7 @@ const handed = (at) => `#define saturate(x) clamp(x, 0.0, 1.0)
 struct Light { vec3 direction, color; float shadowAttenuation; };
 Light GetMainLight(vec4 p) { return Light(sunWay, sunLight, sunned(p.xyz, shadedBy)); }
 `;
-const begun = 'vec3 shadedBy = vec3(0.0, 1.0, 0.0);\n', wet = (text) => text.replace(/float _FallsClock;\n/, '#define _FallsClock clock\n').replace(/vec4 _FallsFoot, _SunDirection;/, 'uniform vec4 _FallsFoot;\n#define _SunDirection vec4(sunWay, 0.0)').replace(/vec4 _SunDirection;/, '#define _SunDirection vec4(sunWay, 0.0)').replace(/vec4 _Night;/, '');
+export const begun = 'vec3 shadedBy = vec3(0.0, 1.0, 0.0);\n', wet = (text) => text.replace(/float _FallsClock;\n/, '#define _FallsClock clock\n').replace(/vec4 _FallsFoot, _SunDirection;/, 'uniform vec4 _FallsFoot;\n#define _SunDirection vec4(sunWay, 0.0)').replace(/vec4 _SunDirection;/, '#define _SunDirection vec4(sunWay, 0.0)').replace(/vec4 _Night;/, '');
 
 const placed = `uniform mat4 seen;
 uniform vec3 from;

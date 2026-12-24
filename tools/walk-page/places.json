@@ -4,6 +4,7 @@
  "places": [
   {
    "key": "the-cay",
+   "leafs": true,
    "balls": true,
    "open": true,
    "nobody": true,
@@ -31,6 +32,7 @@
    "key": "home-village",
    "folk": "home",
    "grows": "build/home-village-told",
+   "tree": {"at": [1291.2, 858.2], "toward": 3.35},
    "fell": ["sheet", "wallfar"],
    "name": "The Home Village",
    "tale": "The smoke one saw. The first people, the first fire, and an old song nobody has followed to its end.",
@@ -99,6 +101,7 @@
   },
   {
    "key": "near-village",
+   "leafs": true,
    "folk": "home",
    "balls": true,
    "name": "The First Landfall",
@@ -387,6 +390,8 @@
   },
   {
    "key": "greylag",
+   "grows": "build/home-village-told",
+   "fell": ["sheet", "wallfar"],
    "folk": "home",
    "balls": true,
    "open": true,
@@ -418,6 +423,7 @@
   },
   {
    "key": "evening-door",
+   "leafs": true,
    "folk": "home",
    "balls": true,
    "open": true,

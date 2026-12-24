@@ -6,6 +6,7 @@ import { nighted, tints, turns } from './nights.js';
 import { Fall, Surf, Vista } from './afar.js';
 import { Flora } from './flora.js';
 import { HomeFall } from './homefall.js';
+import { PickingTreeSeen } from './picking.js';
 import { Gorge } from './gorge.js';
 import { Heat } from './heat.js';
 import { Motes } from './motes.js';
@@ -109,6 +110,7 @@ export class Drawn {
     this.flora = town.flora ? new Flora(gl, town, this.can) : null;
     this.gorge = town.gorge ? new Gorge(gl, town, this.small) : null;
     this.fell = town.fell ? new HomeFall(gl, town, this.small) : null;
+    this.tree = town.tree ? new PickingTreeSeen(gl, town) : null;
     this.holed(town, kept);
     this.heat = f.heat ? new Heat(gl, f.heat) : null;
     this.snails = f.snails ? new Snails(gl, town, f.snails, this.small) : null;
@@ -169,6 +171,8 @@ export class Drawn {
     for (const r of this.rooms ?? []) this.drop(r.made);
     for (const b of this.birds ?? []) this.drop(b.mesh);
     for (const m of [this.flying?.bird, this.flying?.many, this.flying?.lights, this.vista, this.surf, this.fall, this.heat, this.snails, this.motes, this.whale, this.terns]) this.drop(m);
+    this.tree?.gone();
+    this.tree = null;
     this.fell?.gone();
     this.fell = null;
     this.flora?.gone();
@@ -693,6 +697,7 @@ export class Drawn {
     this.gorge?.draw(all, eye, cam.seen, this.counted, this.tight);
     this.flora?.draw(all, this.counted);
     this.fell?.draw(all, eye, this.counted);
+    this.tree?.draw(all, this.counted);
     this.snails?.draw(all, eye, cam.seen, shared, Math.min(0.1, Math.max(0, clock - (this.clockWas ?? clock))), this.counted);
     this.clockWas = clock;
     this.whale?.draw(all, cam.seen, shared, this.counted);
@@ -847,7 +852,7 @@ export class Drawn {
         gl.useProgram(s.p);
         if (this.gorge) told(gl, s, this.holes);
       }
-      if (was !== p.which) told(gl, s, { ...all, floored: close ? Math.min(1, (all.clock - close.from) / PaintsIn) : 0, heights: g.heights, slopes: g.slopes, colours: g.colours, grid: g.grid, gridSize: g.gridSize, hole: p.which ? [fine.grid[0], fine.grid[1], fine.x1, fine.z1] : [0, 0, 0, 0] });
+      if (was !== p.which) told(gl, s, { ...all, floored: close ? Math.min(1, (all.clock - close.from) / PaintsIn) : 0, heights: g.heights, slopes: g.slopes, colours: g.colours, grid: g.grid, gridSize: g.gridSize, hole: p.which ? [fine.grid[0] + 3, fine.grid[1] + 3, fine.x1 - 3, fine.z1 - 3] : [0, 0, 0, 0] });
       was = p.which;
       const sheet = this.sheets[Math.min(3, Math.max(rough, this.small ? (p.which ? 2 : far < 6 ? 0 : far < 60 ? 1 : 2) : p.which ? 1 : far < 36 ? 0 : far < 90 ? 1 : 2) + (p.which && far > 200 ? 1 : 0))];
       told(gl, s, { patchAt: p.patchAt });
