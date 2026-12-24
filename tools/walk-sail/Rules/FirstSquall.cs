@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed class FirstSquall
 {
     public const int Told = 13;
-    const float Forgotten = 30f, TakesBy = StartingWind.Holds * 0.75f;
+    const float Forgotten = 30f, TakesBy = StartingWind.Holds * 0.75f, Gathered = 0.22f;
     public readonly float[] said = new float[Told];
     readonly Vector2 dock;
     readonly float breeze;
@@ -23,6 +23,8 @@ public sealed class FirstSquall
 
     public void Step(Afloat she)
     {
+        var sail = she.boat.step.Sail;
+        if (she.boat.step.MastBroken) sail.set = Mathf.MoveTowards(sail.set, Gathered, Afloat.Step * 0.5f);
         if (over) return;
         var body = she.boat.body;
         var at = new Vector2(body.position.x, body.position.z);

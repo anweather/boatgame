@@ -5,7 +5,7 @@ import { atHour, dayOf, hourOf } from './day.js';
 import { Ring } from './ring.js';
 import { Watched } from './watched.js';
 
-const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7;
+const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7, Rests = 1.4, SeenFrom = 14;
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), Mended = !was, RowSeat = [0, -0.45], Oars = [[-1.05, 0.25, -0.5], [1.05, 0.25, -0.5]], Grip = [0.12, 0.45, -1.5];
 const Line = 'It takes everybody\u2019s first mast.';
 
@@ -196,6 +196,7 @@ export class Morning {
     this.cursor = [x, y];
     for (const t of Object.values(this.pulls ?? {})) if (t?.id === id) {
       t.far += Math.abs(x - t.x) + Math.abs(y - t.y);
+      this.state.yaw += (x - t.x) * 0.0062;
       Object.assign(t, { x, y });
       return true;
     }
@@ -311,6 +312,10 @@ export class Morning {
         const p = beach.PlaceOf(i, k * 0.18);
         gaps.push(this.screen([p.x, p.y, p.z]));
       }
+    if (Mended && !this.carries) beach.things.forEach((x, i) => {
+      const eye = this.here().drawn.basis.eye, q = beach.said.slice(i * 9, i * 9 + 3);
+      if (beach.said[i * 9 + 7] === 0 && i !== beach.looked && Math.hypot(...q.map((v, k) => v - eye[k])) < SeenFrom) gaps.push(this.screen(q));
+    });
     this.ring.gaps(gaps);
     if (Mended && !down) this.keepsOut();
   }
@@ -329,12 +334,29 @@ export class Morning {
       raft.fallen = 1.35 * (1 - soft(this.stands));
       if (this.stands >= 1) this.stands = null;
     }
+    if (Mended && this.afoot && this.stands !== null) this.turnsToHer(dt);
+    if (Mended && this.aboard && (this.rows || voyage.works)) this.standsUp(dt);
     if (this.aboard) watched.did('aboard');
     if (voyage.works) watched.did('oar');
     if (voyage.sailed && Math.hypot(row[7], row[9]) > 0.8 && watched.did('off')) voyage.water.readies();
     if (!this.aboard || voyage.works || this.rows || voyage.climb) return void this.ring.on(null);
     const row_ = this.mastless, spots = row_ ? Oars : [Grip], middle = [innerWidth / 2, innerHeight / 2], near = spots.map((p) => this.screen(pose.out(p), Mended)).filter(Boolean).sort((a, b) => Math.hypot(a[0] - middle[0], a[1] - middle[1]) - Math.hypot(b[0] - middle[0], b[1] - middle[1]))[0];
     this.ring.on(near && Mended ? this.kept(near) : near, row_ ? 'oars' : 'tiller');
+  }
+
+  turnsToHer(dt) {
+    const { state, voyage: { pose } } = this, [x, y, z] = this.body.at, dx = pose.at[0] - x, dz = pose.at[2] - z, off = Math.atan2(Math.sin(Math.atan2(dx, dz) - state.yaw), Math.cos(Math.atan2(dx, dz) - state.yaw)), k = 1 - Math.exp(-dt * 3);
+    state.yaw += off * k;
+    state.pitch += (Math.atan2(pose.at[1] + 0.9 - y - 1.6, Math.hypot(dx, dz)) - state.pitch) * k;
+  }
+
+  standsUp(dt) {
+    const { voyage } = this, { row } = voyage, rests = voyage.aground() || (row[25] > 0.5 && this.home && Math.hypot(row[7], row[9]) < 0.35);
+    this.rested = rests ? (this.rested ?? 0) + dt : 0;
+    if (this.rested < Rests) return;
+    this.rested = 0;
+    voyage.stops();
+    this.lets();
   }
 
   kept([x, y]) {
