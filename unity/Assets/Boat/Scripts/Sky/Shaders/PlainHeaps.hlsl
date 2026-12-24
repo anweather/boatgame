@@ -65,9 +65,13 @@ float PlainHeap(float4 field, float air, out float top, out float mountain)
     float split = HeapsSplit(), cells = lerp(field.r, field.a, split * SplitShare);
     float heap = saturate((cells - (1.0 - HeapsAir(air) * (0.8 + 0.4 * field.g) * GatherFat)) / 0.5);
     mountain = field.b;
+    top = 0.0;
+    [branch] if (heap <= 0.0) return 0.0;
     heap = 1.0 - pow(1.0 - heap, 1.0 + SeaMountainWide * saturate(mountain) * FluffTower);
+    float inward = heap * smoothstep(0.05, 0.24, heap);
+    [branch] if (inward < 0.02) return 0.0;
     top = min(GatherTall * (1.0 - SplitLower * split) * (0.6 + 0.4 * field.g) * (0.015 + 0.985 * (1.0 - pow(1.0 - heap, CottonDome))) * (1.0 + max(mountain, -0.3) * FluffTower), 0.95);
-    return heap * smoothstep(0.05, 0.24, heap);
+    return inward;
 }
 
 float PlainEnvelope(float layer, float2 qxz, float inward, float top, float mountain, bool light, out float local)

@@ -1086,7 +1086,6 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 transmit = within ? 0.0 : transmit;
                 break;
             }
-            scale = scaleFresh * (1.0 + TiredSteps * pow(max(looked / looksMost * 2.0 - 1.0, 0.0), 2.0));
         }
         ds = inFarBand ? farStride : StepAt(t, scale);
         float stride = StrideAt(ds, inFarBand, empty, jitter, i);
@@ -1119,6 +1118,11 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             continue;
         }
         looked++;
+        [branch] if (_CloudStepsMost > 0.0)
+        {
+            float tired = max(looked / looksMost * 2.0 - 1.0, 0.0);
+            scale = scaleFresh * (1.0 + TiredSteps * tired * tired);
+        }
         float local = 0.0, storm = 0.0, dens = 0.0, tr = 1.0, share = 0.0, cast = 0.0, castWay = 0.0, floorHere = 0.0, flashDepth = 0.0, flashAway = 0.0;
         float3 castSpot = 0.0, toFlash = 0.0;
         bool farHeap = false, shown = false;
