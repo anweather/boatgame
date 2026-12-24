@@ -8,6 +8,7 @@ import { camera, cameraPush, horizonRow, linearToRgb, looksOf, madeWhole, oneAtA
 import { seenFromSun } from '../kit-bench/lib.mjs';
 import { beachIn, beachMade, compileBeach, keptIn, standing } from './beach.mjs';
 import { sandFilmed, sandIn, sandKept } from './sand.mjs';
+import { clothOver } from './cloth.mjs';
 import { puffsOver } from './puffs.mjs';
 import { countedShader, saidOf } from '../ashore-bench/counting.mjs';
 import { blocksOf, byLine, hitsIn, marked, roundsOf } from '../ashore-bench/lines.mjs';
@@ -569,6 +570,7 @@ export function draw(v) {
       seq.lines.push(`mesh ${name} ${name}-vertices.bin ${name}-triangles.bin`);
       seq.step(`${kind}.vert.spv`, kind, reflects[kind], { globals: { ...g, _NearFade: fade[name], unity_ObjectToWorld: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }, outputs: ['lit'], depth: 'deep', draw: { mesh: name, count }, mix: true });
     }
+    clothOver({ samplers, run, t, here, scripts, seq, land: v.land, sky, skyFolder, globals: g, into: 'lit', depth: 'deep' });
     if (sea.puffs.length) puffsOver({ run, t, here, scripts, spv, seq, sea, globals: g, into: 'lit', depth: 'deep' });
     if (v.craft?.lights || lamp || v.lights) drawnLights(seq, reflects, g, v.craft ?? { lights: v.lights }, lamp, sea.weather.significant);
     const unset = [...seq.unset].sort(), missing = [...seq.missing].filter((m) => !before.has(m)).sort();

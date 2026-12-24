@@ -102,6 +102,7 @@ public partial class Islands : MonoBehaviour
 
     void Draw()
     {
+        if (ShutIn.Now) return;
         var eye = Camera.main;
         foreach (int round in RaisingStep.DrawRounds)
             foreach (var b in built.Values)
@@ -132,7 +133,7 @@ public partial class Islands : MonoBehaviour
         foreach (var b in built.Values)
         {
             if (b.root == null || b.parts == null) continue;
-            bool show = ShouldShow(b, high);
+            bool show = !ShutIn.Now && ShouldShow(b, high);
             if (show == b.shown) continue;
             b.shown = show;
             foreach (var part in b.parts)

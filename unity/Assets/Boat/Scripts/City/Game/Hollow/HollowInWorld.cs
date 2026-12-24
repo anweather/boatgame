@@ -66,8 +66,11 @@ public sealed class HollowInWorld : MonoBehaviour
             return;
         }
         opening = LowWork.Run(() => Open(file));
-        StartPlace.Eye = new Vector2(Middle.x, Middle.z);
-        StartPlace.FairHeld = true;
+        if (!StartPlace.OnTheHillsBeach)
+        {
+            StartPlace.Eye = new Vector2(Middle.x, Middle.z);
+            StartPlace.FairHeld = true;
+        }
         MenuRows.Place(Rows, true, add =>
         {
             if (Instance != null && LandCrew.Mine != null) add("Go to the city in the cave", () => Instance.StartCoroutine(Instance.Standing()));
@@ -79,6 +82,7 @@ public sealed class HollowInWorld : MonoBehaviour
         var city = HollowKept.Read(file, () => GameClock.WorkerSeconds);
         if (WaysInWorld.On) CityOpened.Open(WaysInWorld.Ways, city.rock);
         IReadOnlyList<TownPerson> There(IReadOnlyList<TownPerson> all) => ChairInPlay.On ? all.Where(p => !HollowLaying.InTheCrowd(p.who.number)).ToArray() : all;
+        if (HillInWorld.GroundInTheHall is { } ground) CityOpened.UnderAHill(city.rock, ground);
         var told = TownTalkInPlay.On ? HollowTold.Of(city.folk) : null;
         return new Opened { city = city, folk = TownTold.Hours(told, city.folk).Select(f => HollowLaying.Parted(There(f)).Select(p => new TownFolkMade(city.wardrobe.place, p, told != null, HandsOpened.In(FarTown.Hollow, told))).ToArray()).ToArray(), told = told, talk = TownTalking.PeopleOf(told, Middle, city.folk) };
     }
@@ -130,6 +134,7 @@ public sealed class HollowInWorld : MonoBehaviour
     IEnumerator Start()
     {
         while (LandCrew.Mine == null) yield return null;
+        if (StartPlace.OnTheHillsBeach) yield break;
         if (!WaysInWorld.BeginsThere) yield return Standing();
         StartPlace.Eye = null;
     }
@@ -155,7 +160,7 @@ public sealed class HollowInWorld : MonoBehaviour
     void Footing()
     {
         var s = LandCrew.Mine;
-        if (s == null || !Laid || Arriving || !Within(s.transform.position) || DarkWalk.At(s.transform.position) || s.Deck != null) return;
+        if (s == null || !Laid || Arriving || !Within(s.transform.position) || DarkWalk.At(s.transform.position) || HillInWorld.OutOfDoors(s.transform.position) || s.Deck != null) return;
         var at = s.transform.position - Middle;
         bool sunk = at.y < HollowPlan.Lake - HollowLaying.WadesTo;
         if (!sunk && Physics.Raycast(s.transform.position + Vector3.up * 0.3f, Vector3.down, OnIt) && at.y > HollowPlan.Lake) lastStood = at;
@@ -174,7 +179,7 @@ public sealed class HollowInWorld : MonoBehaviour
         if (laying != null) Lay();
         laid.Cooked();
         if (laying == null) laid.Comes();
-        if (WaysInWorld.On && laying == null) laid.Shown(WaysInWorld.CitySeen);
+        if ((WaysInWorld.On || HillInWorld.Stands) && laying == null) laid.Shown(WaysInWorld.CitySeen && HillInWorld.CitySeen(at));
         if (GameClock.Reached(nextLit)) Light(at - Middle);
         KitLevels.FollowTheView();
     }

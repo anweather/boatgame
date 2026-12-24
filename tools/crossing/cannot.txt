@@ -109,3 +109,8 @@ LandPlan/CliffBirds.cs goes over the Evening Door's ledges as its rock hands the
 MadeIslands/StemCliffs.cs cuts the rock in chunks on every worker at once (LowWork), and a page has one thread; the page skins the same solid (StemIsle.Rock) beforehand
 MadeIslands/StemFar.cs skins the far shape on every worker at once (LowWork), and a page has one thread
 MadeIslands/StemIslesHanded.cs makes the isles once behind a lock, asked by many workers (Lazy, lock), and a page has one thread
+City/Game/Hollow/HollowDress.cs dresses the people through PersonBody, whose skins are gathered and named by .NET's own formats, for a place of the list held by Lazy
+Land/Raising/GroundOpeningsStepMade.cs keeps its numbers on the raised island by their type (RaisedIsland.Of), as every raising step does, which a page has none of
+LandPlan/GroundWhenAsked.cs waits for a ground made on a worker when it is first asked for (Lazy), and a page has one thread
+MadeIslands/HillsHanded.cs asks the island maker's whole layout of a world and its cities where there is free water, which stands on Lazy, Span and weak references
+IslandMaker/SleepingHill/SleepingHillIsle.cs stands on the island maker's own recipe and shape (MemberwiseClone, Array.Clone), which a page has none of

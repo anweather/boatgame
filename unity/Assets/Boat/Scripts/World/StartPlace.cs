@@ -4,8 +4,11 @@ using UnityEngine;
 public static class StartPlace
 {
     public const string Caps = "-cap-town", CapTownFlag = "-cap-town-start", Town = "-town", TownFlag = "-town-start", Deep = "-the-deep", DeepFlag = "-the-deep-start";
+    public const string HillFlag = "-sleeping-hill", HillNear = "near", HillBeach = "beach", HillNearBeach = "near-beach";
 
-    public static bool Away => CommandLine.Has(CapTownFlag) || CommandLine.Has(TownFlag) || CommandLine.Has(DarkPlaces.HollowFlag) || CommandLine.Has(DarkPlaces.WaysFlag);
+    public static bool OnTheHillsBeach => CommandLine.After(HillFlag) is HillBeach or HillNearBeach;
+
+    public static bool Away => CommandLine.Has(CapTownFlag) || CommandLine.Has(TownFlag) || CommandLine.Has(DarkPlaces.HollowFlag) || CommandLine.Has(DarkPlaces.WaysFlag) || OnTheHillsBeach;
 
     public static bool AnotherIsle => CommandLine.Has(Caps) || CommandLine.Has(Town);
 

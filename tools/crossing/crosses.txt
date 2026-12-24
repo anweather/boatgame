@@ -860,6 +860,12 @@ IslandMaker/Stem/StemIsle.cs
 IslandMaker/Stem/StemPlaces.cs
 IslandMaker/Stem/StemShaft.cs
 IslandMaker/Stem/StemSwitch.cs
+IslandMaker/SleepingHill/HillCape.cs
+IslandMaker/SleepingHill/HillSigns.cs
+IslandMaker/SleepingHill/SleepingHill.cs
+IslandMaker/SleepingHill/SleepingHillPlace.cs
+IslandMaker/SleepingHill/SleepingHillStands.cs
+IslandMaker/SleepingHill/SleepingHillWorn.cs
 IslandMaker/TrailsToViews.cs
 IslandMaker/Way.cs
 Kit/AboardPaint.cs
@@ -1064,6 +1070,7 @@ LandPlan/GridRows.cs
 LandPlan/GroundFar.cs
 LandPlan/GroundLayers.cs
 LandPlan/GroundPalette.cs
+LandPlan/GroundPatch.cs
 LandPlan/GroundTiles.cs
 LandPlan/GrownForest.cs
 LandPlan/GrownGroundLook.cs
@@ -1081,7 +1088,9 @@ LandPlan/Hollow/ChairNeighbour.cs
 LandPlan/Hollow/DarkWalk.cs
 LandPlan/Hollow/HollowChair.cs
 LandPlan/Hollow/HollowEarshot.cs
+LandPlan/Hollow/HollowOutside.cs
 LandPlan/Hollow/HollowPlan.cs
+LandPlan/Hollow/HollowSeaward.cs
 LandPlan/Hollow/HollowSites.cs
 LandPlan/Hollow/HollowSkin.cs
 LandPlan/Hollow/HollowSolid.cs
@@ -1165,6 +1174,7 @@ LandPlan/SkinBed.cs
 LandPlan/SortedLevels.cs
 LandPlan/SpireStood.cs
 LandPlan/SquaresBoxed.cs
+LandPlan/StandingIsle.cs
 LandPlan/StoneRest.cs
 LandPlan/ThinGround.cs
 LandPlan/ThreeCities/ThreeNumbers.cs
@@ -1303,6 +1313,7 @@ Look/UnderfootNear.cs
 Look/ZoneFlora.cs
 Look/ZoneShapes.cs
 MadeIslands/DoorFallWater.cs
+MadeIslands/HillCave.cs
 MadeIslands/HomeLaneFilled.cs
 MadeIslands/PlannedSettlementGround.cs
 MadeIslands/TownIsle.cs
@@ -1743,6 +1754,7 @@ World/SeenFrame.cs
 World/ShadeThrown.cs
 World/SharedRoles.cs
 World/SlowSun.cs
+World/ShutIn.cs
 World/SmallLevels.cs
 World/SolidFolk.cs
 World/SongKept.cs

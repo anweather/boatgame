@@ -518,6 +518,29 @@ public sealed class IslandPlan
         return p;
     }
 
+    public static IslandPlan MakeStanding(StandingIsle isle)
+    {
+        var p = new IslandPlan
+        {
+            kind = IslandKind.High,
+            seed = isle.seed,
+            centre = isle.centre,
+            radius = isle.reach,
+            hills = 1,
+            peak = isle.peak,
+            reefAt = 0f,
+            breaks = 0,
+            palms = 0f,
+            rocks = 0,
+            made = new GroundWhenAsked(isle.ground, isle.openings),
+        };
+        p.Finish();
+        p.half = isle.half;
+        p.GridStep = isle.step;
+        p.smoke = isle.smoke;
+        return p;
+    }
+
     public const float ValleyShoreStep = 1f, ValleyOff = 300f, ValleyApproachNear = 40f, ValleyApproachDepth = 1.6f, ValleyApproachMost = 60f;
 
     public static Vector2 ValleyShore(IslandPlan valley)
@@ -746,7 +769,11 @@ public sealed class IslandPlan
 
     public int GridPoints(out float step)
     {
-        float want = GridStep > 0f ? GridStep : half <= 330f ? 2f : half <= 480f ? 3f : 4f;
+        return PointsOf(half, GridStep > 0f ? GridStep : half <= 330f ? 2f : half <= 480f ? 3f : 4f, out step);
+    }
+
+    public static int PointsOf(float half, float want, out float step)
+    {
         int n = Mathf.CeilToInt(half * 2f / want / 4f) * 4 + 1;
         step = half * 2f / (n - 1);
         return n;

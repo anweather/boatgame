@@ -150,7 +150,7 @@ public class SpireIsleTests
     public void AllTheCitysWaysAndDoorsFitTheGreatOne([Values(1, 7, 406)] int seed)
     {
         var isle = Of(SpireSize.Great, seed);
-        Assert.AreEqual(34, PeakWays.All.Length);
+        Assert.AreEqual(51, PeakWays.All.Length);
         Assert.AreEqual(35, PlaceList.Find(PeakHanging.Key).Plan.buildings.Count);
         void Clear(Vector3 town, string what)
         {

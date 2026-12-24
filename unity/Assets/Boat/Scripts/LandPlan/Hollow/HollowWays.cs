@@ -22,7 +22,15 @@ public sealed class HollowWays
         for (int i = net.halls.Count - 1; i >= 0; i--) if (System.Array.IndexOf(TheHalls, net.halls[i].name) >= 0) net.halls.RemoveAt(i);
         for (int i = net.passages.Count - 1; i >= 0; i--) if (System.Array.IndexOf(TheHalls, net.passages[i].name) >= 0) net.passages.RemoveAt(i);
         for (int i = net.stones.Count - 1; i >= 0; i--) if (net.stones[i].at.x > 338f) net.stones.RemoveAt(i);
+        FallenSide(net);
         rock = new PassageRock(net);
+    }
+
+    static void FallenSide(PassageNet net)
+    {
+        net.Add("the fallen side", PassageKind.Rift, false, 0f, 0f, new[] { new PassagePoint(-27f, -4.5f, -16f, 20f, 13f), new PassagePoint(-14f, -2.6f, -12.5f, 15f, 9.5f), new PassagePoint(-3f, -1f, -7f, 9f, 6f) });
+        foreach (var (x, z, wide, high, turn) in new[] { (-9f, -14.5f, 2.6f, 2.4f, 0.5f), (-13.5f, -15.5f, 2.1f, 3f, 1.1f), (-6f, -11.5f, 1.6f, 1.5f, 2f), (-15f, -11.5f, 1.3f, 1.7f, 2.7f) })
+            net.stones.Add(new CaveStone { kind = CaveStoneKind.Block, at = new Vector3(x, -1.2f, z), half = new Vector3(wide, high, wide * 0.8f), turn = turn });
     }
 
     public static Vector3 ToHall(Vector3 p) => HollowWayIn.InTheHall(p);

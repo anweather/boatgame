@@ -56,6 +56,7 @@ public static class SameWorld
         new("town-storm", "the storm held beside a town", true),
         new("the-way-up", "the harbour and the baskets up to the city above the clouds"),
         new("cap-town", "the town in the caps"),
+        new("sleeping-hill", "the sleeping hills"),
         new("hollow", "the city in the cave"),
         new("the-deep", "the city under the sea"),
         new("the-chair", "the chair in the Light"),

@@ -30,7 +30,7 @@ public sealed class WaysLaid : MonoBehaviour
     MeshRenderer[] near, far, under;
     bool[] shown;
     WaysKept ways;
-    MeshRenderer beyond;
+    MeshRenderer beyond, behind;
     Vector3 looked = Vector3.one * 1e6f;
 
     public bool Done { get; private set; }
@@ -56,7 +56,7 @@ public sealed class WaysLaid : MonoBehaviour
         }
         Beds(beds);
         Shader.SetGlobalVector(MiddleId, transform.position);
-        Behind(WaysPlace.Behind);
+        behind = Behind(WaysPlace.Behind);
         beyond = Behind(WaysPlace.Beyond);
         yield return 0;
         shapes.Palette(kept.looks, KitGrain.ColourOf);
@@ -201,10 +201,11 @@ public sealed class WaysLaid : MonoBehaviour
     {
         Shader.SetGlobalFloat(ClockId, clock);
         var eye = transform.InverseTransformPoint(world);
+        On(behind, ShutIn.Now || !HillInWorld.Stands);
         if ((eye - looked).sqrMagnitude < LooksAgain * LooksAgain || ways == null) return;
         looked = Done ? eye : looked;
         CitySeen = ways.seen.From(eye, shown);
-        On(beyond, !CitySeen);
+        On(beyond, !CitySeen && (ShutIn.Now || !HillInWorld.Stands));
         Drawn = 0;
         for (int i = 0; i < shown.Length; i++)
         {

@@ -66,6 +66,7 @@ public sealed class HollowStand : FarStand
 
     public override bool Laid => HollowInWorld.Instance != null && HollowInWorld.Instance.Laid;
     public override Vector3 Foot => HollowLaying.Middle;
+    public override bool UnderAHill => HillInWorld.Stands;
     protected override System.Collections.Generic.IReadOnlyList<TownPerson> Folk(float hour) => HollowInWorld.Instance.Folk(hour);
     public override bool Holds(Vector3 feet) => Own(feet).sqrMagnitude < HollowLaying.Reach * HollowLaying.Reach;
 }

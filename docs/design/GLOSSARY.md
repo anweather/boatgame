@@ -3478,3 +3478,9 @@ and the sailing word follows once in brackets.
 **Basket**, **barrel**, **pitch**, **landing** and **brake** (of the lift to the city above the clouds)
 : A **basket** goes up when water is let into the **barrel** at the other end of its rope, and down when it is let out. A **pitch** is one basket's rope, from its foot to its head; three lead from the harbour to the town. A **landing**
   here is the shelf in the wall where one pitch ends and the next begins (not a quay landing). The **brake** is the lever in the basket: no hand lets it run, one slows it, both stop it (`BasketRide`).
+
+**Sleeping hill**, its **back**, **tarn**, **holes**, a **blind valley**, the **bar** (brief 407, proposed)
+: A kind of island: a table of old limestone laid flat in thick beds, two to five kilometres wide and up to a thousand metres high, with great pale walls all round, a top that steps down toward a prow, and a lone tower before it. Rain takes the
+  lime away in the cracks, so it is hollow: a **hole** is a round pit where the rock has fallen in, a **blind valley** one that runs down into a hole and no farther, and what sinks there comes out
+  at the foot as a spring. The **back** is its flat top, the **tarn** the brown lake on it. The **bar** is the bank of shingle that keeps the river's cove four metres over the sea. The greatest
+  one holds the city in the cave; the others hold a cave and nobody.

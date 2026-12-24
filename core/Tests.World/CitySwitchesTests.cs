@@ -11,7 +11,7 @@ public class CitySwitchesTests
     public void EachCityIsOneSwitchForAllOfItsOwn()
     {
         Assert.AreEqual("Boat.exe -town peak-hanging -town-start -hold-the-rope in-the-city -new-game", Line("Boat.exe -city-above-the-clouds -new-game"));
-        Assert.AreEqual("Boat.exe -hollow -hollow-ways in-the-city -the-chair in-the-city -new-game", Line("Boat.exe -city-in-the-cave -new-game"));
+        Assert.AreEqual("Boat.exe -hollow -hollow-ways in-the-city -the-chair in-the-city -sleeping-hill -new-game", Line("Boat.exe -city-in-the-cave -new-game"));
         Assert.AreEqual("Boat.exe -the-deep -the-deep-start -the-third-note in-the-city -new-game", Line("Boat.exe -city-under-the-sea -new-game"));
     }
 
@@ -25,8 +25,8 @@ public class CitySwitchesTests
     [Test]
     public void APartIsLeftOutByItsNameAndATypedOneKeepsItsOwnBeginning()
     {
-        Assert.AreEqual("Boat.exe -hollow -hollow-ways in-the-city -not the-chair", Line("Boat.exe -city-in-the-cave -not the-chair"));
-        Assert.AreEqual("Boat.exe -hollow -the-chair in-the-city -hollow-ways river", Line("Boat.exe -city-in-the-cave -hollow-ways river"));
+        Assert.AreEqual("Boat.exe -hollow -hollow-ways in-the-city -sleeping-hill -not the-chair", Line("Boat.exe -city-in-the-cave -not the-chair"));
+        Assert.AreEqual("Boat.exe -hollow -the-chair in-the-city -sleeping-hill -hollow-ways river", Line("Boat.exe -city-in-the-cave -hollow-ways river"));
     }
 
     [Test]

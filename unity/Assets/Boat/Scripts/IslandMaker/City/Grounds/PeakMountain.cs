@@ -195,7 +195,9 @@ public sealed class PeakMountain : ITestGround
         return z < 80f || past > 700f ? float.MaxValue : PeakRock.CapAt(x, z) - RoomUnder + RoomSteep * past;
     }
 
-    public static float Natural(float x, float z) => Grown(Mathf.Min(Slopes(x, z), CrownsRoom(x, z)), Sea + Needles(x, z)) - Sea;
+    public static float Slopes(float x, float z) => Mathf.Min(Sloped(x, z), CrownsRoom(x, z));
+
+    public static float Natural(float x, float z) => Grown(Slopes(x, z), Sea + Needles(x, z)) - Sea;
 
     static float Grown(float slope, float needle)
     {
@@ -203,7 +205,7 @@ public sealed class PeakMountain : ITestGround
         return Mathf.Max(slope, needle) + (slope > Sea + 40f ? near * near * 52f : 0f);
     }
 
-    public static float Slopes(float x, float z)
+    static float Sloped(float x, float z)
     {
         float massif = Sea + Massif(x, z), behind = z - PeakRock.Face(x) - Behind, beside = x - PeakRock.WestAt - Behind + 1.6f * Mathf.Max(0f, z - 260f);
         float out_ = Mathf.Max(Mathf.SmoothStep(0f, 1f, (x - EastFrom) / EastOver), Mathf.SmoothStep(0f, 1f, (z - 262f) / 60f) * Mathf.Clamp01((130f - x) / 50f)), steep = Mathf.Lerp(400f, 2.1f, out_);

@@ -2,16 +2,19 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The hollow's own numbers in play (-hollow): where on the world it stands for whoever asks for it by its switch (a place in the open sea 31 km north of home, where the noon sun stands as low as its Light needs), how high its lake lies over the sea there, how far each fineness of its rock and its town is drawn from, how its lamps burn by the hour, the beam through its one hole, how far the eye opens in it and how black its darks are (the page's own measures: its lamps in sight keep the eye from opening as in a cellar), and where one begins.
+// The hollow's own numbers in play (-hollow): where on the world it stands for whoever asks for it by its switch (the greatest sleeping hill's hall with -sleeping-hill, HillsHanded; else a place in the open sea 31 km north of home, where the noon sun stands as low as its Light needs), how high its lake lies over the sea there, how far each fineness of its rock and its town is drawn from, how its lamps burn by the hour, the beam through its one hole, how far the eye opens in it and how black its darks are (the page's own measures: its lamps in sight keep the eye from opening as in a cellar), and where one begins.
 public static class HollowLaying
 {
     public const float RockNearTo = 78f, NearTo = 66f, SmallTo = 34f, FarTo = 1200f, FolkTo = 130f, FolkCell = 32f;
     public const int FolkInAPart = 16;
     public const float WadesTo = 0.9f, ShadesTo = 45f;
 
-    public static readonly Vector3 Middle = new(3300f, 60f, 31300f), Begins = new(-120.6f, 30f, -87f);
+    static readonly Vector3 Alone = new(3300f, 60f, 31300f);
+    public static readonly Vector3 Begins = new(-120.6f, 30f, -87f);
     public static readonly Vector3 OnTheLedge = new(-105.4f, 30f, -57.4f);
     public const float BeginsYaw = 8f, LedgeYaw = 52f, Reach = 260f;
+    public static Vector3 Middle => HillsHanded.CityStands ?? Alone;
+
     public const int CrowdFrom = 900, CrowdMost = 90;
 
     public static bool InTheCrowd(int number) => HollowWardrobe.Own(number) is >= CrowdFrom and < CrowdFrom + CrowdMost;

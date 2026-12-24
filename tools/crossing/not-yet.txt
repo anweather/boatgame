@@ -581,6 +581,7 @@ Sky/Showers.cs
 Sky/StormLine.cs
 Sky/Storms.cs
 Sky/StormsAtHome.cs
+Sky/TableCloth.cs
 Sky/WeatherAhead.cs
 Sky/WeatherCells.cs
 Sky/WeatherGathered.cs

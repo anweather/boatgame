@@ -46,6 +46,8 @@ public sealed class IslandWorld
     {
         public IslandPlan home, wreck, forest, valley, nearIsle, door, capsIsle, townIsle;
         public List<IslandPlan> spires;
+        public IStandingIsles stoodBy;
+        public List<(StandingIsle isle, IslandPlan plan)> standing;
     }
 
     readonly object keptLock = new();
@@ -315,6 +317,35 @@ public sealed class IslandWorld
         lock (keptLock) return KeptFor(worldSeed).spires ??= made;
     }
 
+    IStandingIsles standing;
+
+    public IStandingIsles Standing
+    {
+        get => Volatile.Read(ref standing);
+        set => Volatile.Write(ref standing, value);
+    }
+
+    public IReadOnlyList<(StandingIsle isle, IslandPlan plan)> StandingIn(int worldSeed)
+    {
+        var by = Standing;
+        if (by == null) return System.Array.Empty<(StandingIsle, IslandPlan)>();
+        lock (keptLock)
+        {
+            var k = KeptFor(worldSeed);
+            if (k.stoodBy == by) return k.standing;
+        }
+        var isles = by.In(worldSeed);
+        lock (keptLock)
+        {
+            var k = KeptFor(worldSeed);
+            if (k.stoodBy == by) return k.standing;
+            k.standing = new List<(StandingIsle, IslandPlan)>();
+            foreach (var isle in isles) k.standing.Add((isle, IslandPlan.MakeStanding(isle)));
+            k.stoodBy = by;
+            return k.standing;
+        }
+    }
+
     public IslandPlan CapsIsle(int worldSeed)
     {
         var ground = CapsIsleGround;
@@ -416,6 +447,11 @@ public sealed class IslandWorld
         var door = EveningDoor(worldSeed);
         if (door != null) AddNear(door, xz, range, into);
         foreach (var isle in Spires(worldSeed)) AddNear(isle, xz, range, into);
+        foreach (var (isle, plan) in StandingIn(worldSeed))
+        {
+            into.RemoveAll(isle.Crowded);
+            AddNear(plan, xz, range, into);
+        }
         var townIsle = TownIsle(worldSeed);
         if (townIsle != null)
         {
