@@ -66,6 +66,8 @@ public static class E1661ScarsProgram
         return 0;
 #else
         Console.WriteLine($"{isle.name} {isle.Rock}, its middle at {isle.plan.centre}: {of.scars.stretches} stretches of cliff, {of.scars.all.Count} fresh");
+        var grown = LedgePlants.On(of);
+        Console.WriteLine($"  {grown.Count} plants on the old steps, {grown.Count(p => p.kind == InlandPlants.Kind.Fern)} of them ferns, {grown.Count(p => (new Vector2(p.at.x, p.at.z) - new Vector2(-340f, -541f)).magnitude < 80f)} by home's third scar");
         string V(Vector3 p) => $"{p.x:0.0},{p.y:0.0},{p.z:0.0}";
         foreach (var s in of.scars.all)
         {

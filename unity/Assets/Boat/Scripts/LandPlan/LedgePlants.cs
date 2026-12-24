@@ -4,8 +4,8 @@ using UnityEngine;
 
 public static class LedgePlants
 {
-    public const int Most = 1400;
-    public const float Square = 4.2f, Lowest = 6f, Beside = 0.55f, Level = 0.4f, Share = 0.4f, Sunk = 0.12f;
+    public const int Most = 2000;
+    public const float Square = 2.7f, Lowest = 6f, Beside = 0.42f, Level = 0.4f, Share = 0.55f, Sunk = 0.12f;
     const int Salt = 16670;
 
     public static List<InlandPlants.Piece> On(BrokenCliffs of)

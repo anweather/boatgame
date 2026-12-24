@@ -188,6 +188,7 @@ public sealed class BrokenCliffs
         scars = new FreshScars(seed, ScarPlaces(), OnTheFace);
         var near = Feet();
         crest = Crests(near);
+        foreach (var s in scars.all) s.Rests = RestsAt(s);
         hole = new bool[q * q];
         for (int j = 0; j < q; j++)
             for (int i = 0; i < q; i++)
@@ -1189,6 +1190,46 @@ public sealed class BrokenCliffs
 
     public RockSide At(int x, int y, int z, float ground, float heaped, in KeptHere spares, Seen seen, out Place place)
     {
+        var side = Unscarred(x, y, z, ground, heaped, spares, seen, out place);
+        if (side is RockSide.Air or RockSide.Heap) return side;
+        if (place.drum.high > 0) (x, y, z) = (place.drum.x, place.drum.y, place.drum.z);
+        foreach (var scar in seen.ScarsAt(this, x, z))
+        {
+            int bite = scar.Bite(x, y, z, out int block);
+            if (block == 0) continue;
+            (place.scar, place.block) = (scar, block);
+            if (seen.DeepAt(this, x, y, z, out _) >= scar.Rests + bite || spares.Firm(ground, y / (float)Unit)) break;
+            place.bite = bite;
+            return place.side = RockSide.Air;
+        }
+        return side;
+    }
+
+    const int Asked = 5;
+
+    int RestsAt(FreshScar scar)
+    {
+        var side = new Vector3(-scar.outward.z, 0f, scar.outward.x);
+        var seen = new Seen();
+        var found = new List<int>();
+        for (int k = 0; k < Asked * Asked; k++)
+        {
+            var from = scar.middle + side * ((k % Asked - 2) * 0.16f * scar.wide) + Vector3.up * ((k / Asked - 2) * 0.16f * scar.tall);
+            for (float into = -6f; into < 20f; into += 0.5f)
+            {
+                var p = from - scar.outward * into;
+                int x = Mathf.FloorToInt(p.x * Unit), y = Mathf.FloorToInt(p.y * Unit), z = Mathf.FloorToInt(p.z * Unit);
+                if (Unscarred(x, y, z, Drawn(p.x, p.z), NoHeap, default, seen, out _) == RockSide.Air) continue;
+                found.Add(seen.DeepAt(this, x, y, z, out _));
+                break;
+            }
+        }
+        found.Sort();
+        return found.Count == 0 ? 0 : found[found.Count / 2];
+    }
+
+    RockSide Unscarred(int x, int y, int z, float ground, float heaped, in KeptHere spares, Seen seen, out Place place)
+    {
         place = default;
         float up = y / (float)Unit;
         if (up < heaped) return place.side = heaped < ground + 0.03f && up > heaped - 0.6f && up > ground - 0.6f ? RockSide.Ground : RockSide.Heap;
@@ -1207,13 +1248,6 @@ public sealed class BrokenCliffs
         deep += (int)((folds > 0f ? Mathf.Min(stays, 3f * holds + 4f * spire + 1.5f * crested - folds) : stays) * Unit);
         if (sea > -1f && sea < 1f) deep -= (int)(Notch * (1f - sea * sea) * (1f - steadies) * (1f - 0.7f * spire) * (0.75f + 0.65f * Noise(x / (Unit * 19f), z / (Unit * 19f), 9)) * Unit);
         deep += calm;
-        foreach (var scar in seen.ScarsAt(this, x, z))
-        {
-            place.bite = (int)(scar.Bite(x, y, z, out place.block) * (1f - Mathf.Min(1f, 2f * steadies)));
-            place.scar = scar;
-            if (place.bite > 0) break;
-        }
-        deep -= place.bite;
         if (deep >= (int)((CutsTo + Gully) * Unit)) return place.side = RockSide.Ground;
         ref var c = ref seen.CellAt(this, x, z, out int edge, out int other);
         long dx = x - c.x, dz = z - c.z;
