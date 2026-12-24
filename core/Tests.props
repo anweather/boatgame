@@ -25,6 +25,7 @@
   <ItemGroup>
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/EveningLightTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/LeafLightTests.cs" Project="world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/LampShadeTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SaveFolderTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SeededTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SolidFolkTests.cs" Project="world" />
@@ -659,6 +660,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/WreckPartsTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/AboardPaintTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitTogetherTests.cs" Project="kit" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/ShadeShapesTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/WetGroundTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitThinTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitSheetTests.cs" Project="kit" />

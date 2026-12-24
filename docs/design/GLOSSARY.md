@@ -3187,6 +3187,10 @@ and the sailing word follows once in brackets.
   within 3 km of the wall and gone by 18 km. Both take the belt's share of the weather's own wind (`beltShare`); none in a
   storm; a fog or a calm stills them as it does the belts.
 
+**Shade by lamplight** (experiment #1739, `-shade-by-lamplight`, off by default)
+: The soft dark a person, a jar, a stool or a post throws away from a lamp, on the floor and the wall behind it (`LampShade`), worked out from a few plain
+  shapes and not from a shadow map. The big fires and the sun have true shadows and are not meant.
+
 **Wind level**
 : The wind's force on a scale of 0 to 6: 0 calm, 1 light, 2 fresh, 3 strong,
   4 gale, 5 storm, 6 hurricane. A storm's sea stands as high as a house

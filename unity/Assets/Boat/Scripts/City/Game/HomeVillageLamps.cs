@@ -42,6 +42,7 @@ public sealed class HomeVillageLamps : MonoBehaviour
             light.shadows = LightShadows.None;
             light.enabled = false;
             made.lights[i] = light;
+            LampShadesShown.Burns(light);
         }
         return made;
     }

@@ -6,7 +6,7 @@ public static class LooksCompiled
 {
     public const int ReadyFrames = 3;
 
-    static readonly GlobalKeyword HouseWet = GlobalKeyword.Create("KIT_WET"), GroundNew = GlobalKeyword.Create("GROUND_NEW"), GreatShadow = GlobalKeyword.Create("GREAT_SHADOW"), SeaMet = GlobalKeyword.Create("SEA_MET");
+    static readonly GlobalKeyword HouseWet = GlobalKeyword.Create("KIT_WET"), GroundNew = GlobalKeyword.Create("GROUND_NEW"), GreatShadow = GlobalKeyword.Create("GREAT_SHADOW"), SeaMet = GlobalKeyword.Create("SEA_MET"), ByLamplight = GlobalKeyword.Create("LAMP_SHADE");
 
     [System.Flags]
     enum Word
@@ -17,6 +17,7 @@ public static class LooksCompiled
         Wet = 8,
         Storm = 16,
         Squall = 32,
+        LampShade = 64,
     }
 
     static Word asked;
@@ -33,11 +34,14 @@ public static class LooksCompiled
 
     public static void Squall(bool on) => Said(Word.Squall, on);
 
+    public static void LampShade(bool on) => Said(Word.LampShade, on);
+
     static void Said(Word word, bool on)
     {
         var now = on ? asked | word : asked & ~word;
         if (now == asked) return;
         asked = now;
+        Shader.SetKeyword(ByLamplight, Any(Word.LampShade));
         Shader.SetKeyword(HouseWet, Any(Word.Wet));
         Shader.SetKeyword(GroundNew, Any(Word.Trodden | Word.Legend));
         Shader.SetKeyword(GreatShadow, Any(Word.Legend));

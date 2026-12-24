@@ -36,6 +36,7 @@ public sealed class ShipLampsShown
             light.shadows = LightShadows.None;
             light.enabled = false;
             lights[i] = light;
+            LampShadesShown.Burns(light);
         }
     }
 

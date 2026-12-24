@@ -2,6 +2,8 @@
 #ifndef BOAT_KIT_INDOORS_INCLUDED
 #define BOAT_KIT_INDOORS_INCLUDED
 
+#include "LampShade.hlsl"
+
 #define KIT_ROOMS 16
 #define KIT_PANES 4
 
@@ -50,6 +52,9 @@ half3 KitWarm(float3 p, half3 n, float4 light, float reach, half3 colour)
     float3 to = light.xyz - p;
     float d = length(to);
     half facing = saturate((dot(n, to / max(d, 1e-3)) + 0.35) / 1.35);
+    #if defined(LAMP_SHADE)
+    [branch] if (light.w * facing > 0.0) facing *= LampShadeAt(light.xyz, p);
+    #endif
     return colour * (light.w * KitFallsSteep(d, reach) * facing);
 }
 

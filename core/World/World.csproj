@@ -12,6 +12,9 @@
     <Compile Include="$(Game)Sea/SeaOfWeatherAhead.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/World.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/OpenPalm.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/LampShade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/LampShades.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/BodyShade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/EveningDoorPlace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/NewHomeKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/SplitMasts.cs" Link="Game/%(Filename)%(Extension)" />

@@ -1,4 +1,5 @@
 // The kit bench's ground: a place's painting (its looks and palette, Scene.Painting) with the wet foot of its shore told a pixel at a time by its height over the water, never a mesh square at a time, and with -trodden-ground the game's own TroddenGround.hlsl over it from the place's own map. It lights as the kit does (LitInput.hlsl); the game's Land.shader lights by its own sums, with its own turf, sand and paths under the trodden earth.
+#include "../../unity/Assets/Boat/Scripts/World/Shaders/LampShade.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
 #include "../../unity/Assets/Boat/Scripts/Paths/Shaders/TroddenGround.hlsl"

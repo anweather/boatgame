@@ -31,7 +31,7 @@ export function compiled(t) {
   mkdirSync(out, { recursive: true });
   const includes = [join(here, 'include'), join(here, '../sky-bench/include'), kitShaders, here].flatMap((i) => ['-I', i]);
   const words = ['_MAIN_LIGHT_SHADOWS', 'MAIN_LIGHT_CALCULATE_SHADOWS', '_SHADOWS_SOFT', '_LIGHT_LAYERS', 'KIT_WET'].flatMap((w) => ['-D', w]);
-  const dxc = (src, stage, entry, name) => run(t.dxc, ['-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-T', `${stage}_6_0`, '-E', entry, ...words, ...includes, src, '-Fo', join(out, name)], t.env);
+  const dxc = (src, stage, entry, name, more = []) => run(t.dxc, [...more, '-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-T', `${stage}_6_0`, '-E', entry, ...words, ...includes, src, '-Fo', join(out, name)], t.env);
   const kit = readFileSync(join(kitShaders, 'Kit.shader'), 'utf8').replaceAll('#include_with_pragmas', '#include');
   const programs = { kit: passProgram(kit, 0), shadow: passProgram(kit, 1), tone: passProgram(readFileSync(join(boat, 'Scripts/Sky/Shaders/ToneCurve.shader'), 'utf8'), 0), mirror: passProgram(readFileSync(join(kitShaders, 'WetMirror.shader'), 'utf8'), 0) };
   const reflects = {};
@@ -45,6 +45,9 @@ export function compiled(t) {
     dxc(src, 'vs', p.vertex, `${name}.vert.spv`);
     dxc(src, 'ps', p.fragment, `${name}.frag.spv`);
   }
+  const shaded = ['-D', 'LAMP_SHADE=1'];
+  dxc(join(out, 'kit.hlsl'), 'vs', programs.kit.vertex, 'kitshade.vert.spv', shaded);
+  dxc(join(out, 'kit.hlsl'), 'ps', programs.kit.fragment, 'kitshade.frag.spv', shaded);
   const occlusion = join(here, 'occlusion.hlsl');
   dxc(occlusion, 'vs', 'BenchWhole', 'whole.vert.spv');
   dxc(occlusion, 'vs', 'LitPassVertex', 'facing.vert.spv');
@@ -58,11 +61,21 @@ export function compiled(t) {
   dxc(sea, 'ps', 'SeaFace', 'sea.frag.spv');
   dxc(join(here, 'ground.hlsl'), 'vs', 'LitPassVertex', 'ground.vert.spv');
   dxc(join(here, 'ground.hlsl'), 'ps', 'GroundFace', 'ground.frag.spv');
+  dxc(join(here, 'ground.hlsl'), 'vs', 'LitPassVertex', 'groundshade.vert.spv', shaded);
+  dxc(join(here, 'ground.hlsl'), 'ps', 'GroundFace', 'groundshade.frag.spv', shaded);
   for (const [name, entry] of [['placed', 'BenchPlaced'], ['skyadded', 'SkyAdded']]) dxc(join(here, 'skylight.hlsl'), 'ps', entry, `${name}.frag.spv`);
-  for (const name of ['placed', 'skyadded', 'kit', 'ground', 'sea', 'tone', 'facing', 'open', 'smooth', 'sky', 'water', 'bloom', 'mirror', 'falling', 'drip']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
+  for (const name of ['placed', 'skyadded', 'kit', 'kitshade', 'ground', 'groundshade', 'sea', 'tone', 'facing', 'open', 'smooth', 'sky', 'water', 'bloom', 'mirror', 'falling', 'drip']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
   reflects.shadow = JSON.parse(run(t.cross, [join(out, 'shadow.vert.spv'), '--reflect'], t.env));
   writeFileSync(stamp, JSON.stringify(reflects));
   return reflects;
+}
+
+export const shadedByLamps = process.env.BENCH_LAMP_SHADE === '1';
+
+export function shadesOf(t, folder, { eye, lamps, skins, vertices = 'vertices.bin', triangles = 'triangles.bin' }) {
+  writeFileSync(join(folder, 'shades-asked.json'), JSON.stringify({ eye, lamps, skins, vertices, triangles }));
+  console.log(run(t.dotnet, [meshesBuilt(t), folder, 'shades', join(folder, 'shades-asked.json')], t.env).trim());
+  return JSON.parse(readFileSync(join(folder, 'shades.json'), 'utf8'));
 }
 
 export function meshesBuilt(t) {
@@ -331,6 +344,10 @@ function drawn(o, folder) {
     });
     return from;
   };
+  if (shadedByLamps) {
+    const four = (list, k) => list.slice(k * 4, k * 4 + 4), many = (steady._BenchLamps?.length ?? 0) / 4, inRooms = [steady._KitRoomFire ?? [], steady._KitRoomLamp ?? []].flatMap((all) => Array.from({ length: all.length / 4 }, (_, k) => four(all, k)).filter((l) => l[3] > 0).map((l) => [...l.slice(0, 3), 7]));
+    Object.assign(steady, shadesOf(t, folder, { eye: kit.scene.eye, lamps: [...inRooms, ...Array.from({ length: Math.min(many, steady._BenchCounts[1]) }, (_, k) => four(steady._BenchLamps, k))], skins: skins[0].filter((s) => !s.wet && !s.lamp && !s.ground && s.draw.mesh === 'kit').map((s) => [s.draw.first, s.draw.count]) }));
+  }
   const inFrame = (all, frame) => all.filter((s) => (s.frame ?? -1) < 0 || s.frame === frame);
   const shadows = kit.things.map((thing, i) => {
     const across = kit.scene ? SceneShadowSize : ShadowSize;
@@ -399,7 +416,7 @@ function drawn(o, folder) {
     }
     const behind = [...light.behind.map(linear), 1], water = { _BenchFlip: [1, o.asked?.in ? 1 : 0, o.lamps ? 1 : 0, o.ripple ?? 0], _BenchShallow: o.sea ? [...o.sea.slice(0, 3).map(linear), o.sea[6]] : [0.12, 0.105, 0.075, 1.3], _BenchDeepest: o.sea ? [...o.sea.slice(3, 6).map(linear), 0] : [0.045, 0.065, 0.05, 0] };
     const rainRead = wetNow ? { _KitRainRoof: 'rainroof', _KitWetGround: 'wetground' } : {};
-    const lit = (into, depth, things, globals, open, sky = skyOver) => things.forEach((s, k) => seq.step(s.ground ? 'ground.vert.spv' : 'kit.vert.spv', s.ground ? 'ground' : 'kit', s.ground ? reflects.ground : reflects.kit, {
+    const lit = (into, depth, things, globals, open, sky = skyOver) => things.forEach((s, k) => seq.step(...((look) => [`${look}.vert.spv`, look, reflects[look]])(`${s.ground ? 'ground' : 'kit'}${shadedByLamps ? 'shade' : ''}`), {
       globals: { ...globals, ...s.globals }, outputs: [into], depth, draw: kit.scene && into !== `lit${size}` ? { ...s.draw, cull: false } : s.draw, wipe: k ? [] : [...(kit.scene ? [] : [[into, behind]]), [depth, [0, 0, 0, 0]]],
       images: { _BaseMap: s.base, _MainLightShadowmapTexture: shadows[i].name, _ScreenSpaceOcclusionTexture: open, _BenchSkyLight: sky, ...rainRead, _TroddenMap: trodden ? 'trodden' : 'white' },
     }));

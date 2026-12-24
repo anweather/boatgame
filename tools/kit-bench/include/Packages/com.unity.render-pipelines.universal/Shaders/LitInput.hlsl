@@ -306,6 +306,9 @@ float3 BenchLampLight(float3 at, float3 n, float3 albedo)
         float d2 = dot(to, to), reach = _BenchLamps[k].w, edge = saturate(1.0 - d2 * d2 / (reach * reach * reach * reach));
         if (edge <= 0.0) continue;
         float facing = max(saturate(dot(n, to / sqrt(max(d2, 1e-4))) * (1.0 - bounced) + bounced), least);
+        #if defined(LAMP_SHADE)
+        facing *= lerp(0.5 * bounced, 1.0, LampShadeAt(_BenchLamps[k].xyz, at));
+        #endif
         sum += _BenchLampColours[k].rgb * (facing * edge * edge / (d2 + 0.35 + (room > 0.5 ? 0.0 : 0.3 * max(reach - 12.0, 0.0))));
     }
     return sum * albedo;

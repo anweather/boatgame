@@ -25,6 +25,18 @@ public static class IndoorLight
         Shader.SetGlobalVectorArray(FireId, fire);
         Shader.SetGlobalVectorArray(LampId, lamp);
         Shader.SetGlobalFloat(CountId, count);
+        lit = (fire, lamp, count);
+    }
+
+    static (Vector4[] fires, Vector4[] lamps, int count) lit;
+
+    public static void Burning(System.Collections.Generic.List<LampShades.Lamp> into, float reach)
+    {
+        for (int i = 0; i < lit.count; i++)
+        {
+            if (lit.fires[i].w > 0f) into.Add(new LampShades.Lamp(new Vector3(lit.fires[i].x, lit.fires[i].y, lit.fires[i].z), reach, lit.fires[i].w));
+            if (lit.lamps[i].w > 0f) into.Add(new LampShades.Lamp(new Vector3(lit.lamps[i].x, lit.lamps[i].y, lit.lamps[i].z), reach, lit.lamps[i].w));
+        }
     }
 
     public static void Windows(Vector4[] panes)
@@ -35,5 +47,9 @@ public static class IndoorLight
 
     public static void Lifted(float by) => Shader.SetGlobalFloat(LiftedId, by);
 
-    public static void None() => Shader.SetGlobalFloat(CountId, 0f);
+    public static void None()
+    {
+        Shader.SetGlobalFloat(CountId, 0f);
+        lit = default;
+    }
 }

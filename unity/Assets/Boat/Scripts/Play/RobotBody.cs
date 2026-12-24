@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
@@ -125,6 +126,7 @@ public partial class RobotBody : MonoBehaviour
             lowerLeg[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
             foot[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
         }
+        if (LampShades.Switched) LampShades.Moves(this, Shades);
         if (own && head != null) head.localScale = Vector3.one * 0.001f;
         if (own) ownHead = head;
         back = own ? 0.26f : 0.1f;
@@ -261,8 +263,15 @@ public partial class RobotBody : MonoBehaviour
     void OnFootstep(AnimationEvent e) { }
     void OnLand(AnimationEvent e) { }
 
+    void Shades(List<ShadeShape> into)
+    {
+        if (!isActiveAndEnabled || hips == null || head == null || lowerLeg[0] == null || foot[0] == null || lowerLeg[1] == null || foot[1] == null) return;
+        BodyShade.Of(hips.position, head.position, lowerLeg[0].position, foot[0].position, lowerLeg[1].position, foot[1].position, 1f, into);
+    }
+
     void OnDestroy()
     {
+        LampShades.Gone(this);
         if (graph.IsValid()) graph.Destroy();
         if (standInMesh != null) Destroy(standInMesh);
         if (standInCloth != null) Destroy(standInCloth);

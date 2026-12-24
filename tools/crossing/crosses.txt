@@ -313,6 +313,7 @@ Kit/KitHome.cs
 Kit/KitLeaves.cs
 Kit/KitNoise.cs
 Kit/KitSolid.cs
+Kit/ShadeShapes.cs
 Kit/WetGround.cs
 Kit/WreckPaint.cs
 Kit/WreckParts.cs
@@ -679,6 +680,7 @@ World/AboardKept.cs
 World/AfloatHeard.cs
 World/AirLooks.cs
 World/BoatPace.cs
+World/BodyShade.cs
 World/CanopyLamps.cs
 World/ChafeSaved.cs
 World/ChanceMoment.cs
@@ -708,6 +710,8 @@ World/KeptDoors.cs
 World/KeptGround.cs
 World/LadderPace.cs
 World/LadderWalk.cs
+World/LampShade.cs
+World/LampShades.cs
 World/LaneFaces.cs
 World/NewHomeKept.cs
 World/OldSong.cs

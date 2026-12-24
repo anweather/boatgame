@@ -18,6 +18,7 @@ public static class CanopyLight
     {
         None();
         place = at;
+        burning = lit;
         canopies = Mathf.Min(caps.Count, CanopiesMost);
         var lids = new Vector4[CanopiesMost];
         for (int i = 0; i < canopies; i++) lids[i] = caps[i];
@@ -39,6 +40,18 @@ public static class CanopyLight
         Shader.SetGlobalTexture(LampsId, lamps);
         Shader.SetGlobalVector(GridId, new Vector4(grid.corner.x, grid.corner.y, grid.across, grid.along));
         Near(null, null);
+    }
+
+    static IReadOnlyList<CanopyLamp> burning;
+
+    public static void Burning(List<LampShades.Lamp> into, Vector3 eye, float within)
+    {
+        if (cells == null || burning == null) return;
+        for (int i = 0; i < burning.Count; i++)
+        {
+            var at = burning[i].at + place;
+            if (burning[i].kind != CanopyLampKind.Window && (at - eye).sqrMagnitude < within * within) into.Add(new LampShades.Lamp(at, burning[i].reach, 1f));
+        }
     }
 
     public static void Near(IReadOnlyList<Vector4> at, IReadOnlyList<Vector4> size)
@@ -68,6 +81,7 @@ public static class CanopyLight
             if (t != null) Object.DestroyImmediate(t);
         cells = null;
         lamps = null;
+        burning = null;
     }
 
     static Texture2D Picture(string name, int wide, int high, TextureFormat format) => new(wide, high, format, false, true) { name = name, filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };

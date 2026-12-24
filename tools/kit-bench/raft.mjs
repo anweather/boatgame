@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { run, tools } from '../sky-bench/bench.mjs';
 import { linearToRgb, png, toneNumbers } from '../sky-bench/lib.mjs';
-import { Pictures, boat, build, compiled, lightOf, meshesBuilt, through } from './bench.mjs';
+import { Pictures, boat, build, compiled, lightOf, meshesBuilt, shadedByLamps, shadesOf, through } from './bench.mjs';
 import { box, linear, materials, painting, readPng, seenFrom, seenFromSun, skyLight, toSun, under } from './lib.mjs';
 
 const ShadowSize = 4096;
@@ -68,7 +68,8 @@ export function picture(name, view, out, fine = 2) {
       _BenchCounts: [0, lit ? 1 : 0, 1, 0], _BenchLamps: made.lamp ? [...made.lamp, 14] : [0, 0, 0, 1], _BenchLampColours: [...warm.map((c) => c * lit * 1.9 * flick), 0],
       _BenchClouds: light.clouds, _BenchNight: [...(light.night ?? [0, 0]), 0, 0], _BenchWater: [0, 1, made.under ? 1 : 0, 0], _BenchWaterDeep: [...deep, view.murk ?? 1], _BenchSea: [view.ripple ?? 1, view.glitter ?? 1, view.rain ? 0.35 : 0, view.touch ?? 1],
     };
-    const reach = view.shadowReach ?? 4.6, seenSun = seenFromSun(sun, [-reach, -2.2, -reach], [reach, 5.2, reach], ShadowSize);
+    if (shadedByLamps && lit) Object.assign(steady, shadesOf(t, folder, { eye: made.eye, lamps: [steady._BenchLamps], skins: solid.map((s) => [s.draw.first, s.draw.count]) }));
+    const kitLook = shadedByLamps && lit ? 'kitshade' : 'kit', reach = view.shadowReach ?? 4.6, seenSun = seenFromSun(sun, [-reach, -2.2, -reach], [reach, 5.2, reach], ShadowSize);
     seq.lines.push(`depth shadow ${ShadowSize} ${ShadowSize}`);
     for (const s of solid) seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seenSun.clip, _ShadowBias: [-1.5 * seenSun.texel, -1.2 * seenSun.texel, 0, 0] }, depth: 'shadow', draw: s.draw });
     for (const key of ['lit', 'below', 'facing', 'mirror']) seq.target(key, w, h);
@@ -83,7 +84,7 @@ export function picture(name, view, out, fine = 2) {
     solid.forEach((s, k) => seq.step('facing.vert.spv', 'facing', reflects.facing, { globals: eye, outputs: ['facing'], depth: 'deep', wipe: k ? [] : [['facing', [0, 0, 0, 0]], ['deep', [0, 0, 0, 0]]], draw: s.draw }));
     seq.step('whole.vert.spv', 'open', reflects.open, { globals: eye, outputs: ['open'], images: { _BenchFacings: 'facing' } });
     seq.step('whole.vert.spv', 'smooth', reflects.smooth, { globals: eye, outputs: ['smooth'], images: { _BenchFacings: 'facing', _BenchOpen: 'open' } });
-    const all = (list, globals, into, depth, back) => list.forEach((s, k) => seq.step('kit.vert.spv', 'kit', reflects.kit, { globals: { ...globals, ...s.globals }, outputs: [into], depth, draw: s.draw, wipe: k ? [] : [[into, back], [depth, [0, 0, 0, 0]]], images: maps({ _BaseMap: s.base }) }));
+    const all = (list, globals, into, depth, back) => list.forEach((s, k) => seq.step(`${kitLook}.vert.spv`, kitLook, reflects[kitLook], { globals: { ...globals, ...s.globals }, outputs: [into], depth, draw: s.draw, wipe: k ? [] : [[into, back], [depth, [0, 0, 0, 0]]], images: maps({ _BaseMap: s.base }) }));
     const skyFace = (globals, into, depth) => seq.step('kit.vert.spv', 'kit', reflects.kit, { globals: { ...globals, _BaseColor: [0, 0, 0, 1], _Smoothness: 0, _BenchLayer: 0, _BenchEmission: [0, 0, 0, 1] }, outputs: [into], depth, draw: { mesh: 'sky', first: 0, count: 36, cull: false }, images: maps({ _BaseMap: 'white' }) });
     if (!made.under) {
       const flip = (p) => [p[0], -p[1], p[2]];

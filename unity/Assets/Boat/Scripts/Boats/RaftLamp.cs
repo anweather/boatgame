@@ -31,6 +31,7 @@ public sealed class RaftLamp : MonoBehaviour
         lamp.light.range = Reach;
         lamp.light.shadows = LightShadows.None;
         lamp.light.enabled = false;
+        LampShadesShown.Burns(lamp.light);
     }
 
     void Glow()

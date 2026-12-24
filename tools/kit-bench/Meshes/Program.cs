@@ -28,6 +28,7 @@ public static class Program
         if (args.Length > 2 && args[1].StartsWith(ThinPrefix)) return ThinKept.Made(args[0], args[1].Substring(ThinPrefix.Length), args.Skip(2).Select(a => a.Split(':')).Select(a => (Point(a[0]), Point(a[1]))).ToList(), Handed(args[1].Substring(ThinPrefix.Length)));
         if (args.Length > 2 && args[1] == "wetting") return Wetting(args.Skip(2).Select(Number).ToArray());
         if (args.Length > 3 && args[1] == "wet") return Wetted(args.Skip(2).ToArray());
+        if (args.Length == 3 && args[1] == "shades") return ShadesLaid.Made(args[0], args[2]);
         if (args.Length == 3 && args[1] == "raft") return RaftScene.Made(args[0], args[2]);
         if (args.Length != 7)
         {

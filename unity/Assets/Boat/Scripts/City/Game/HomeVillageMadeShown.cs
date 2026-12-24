@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -55,6 +56,9 @@ public static class HomeVillageMadeShown
         var gong = HomeVillageWorks.TheGong(plan);
         between.Add(gong.recipe, gong.corner, Quaternion.Euler(0f, gong.turn, 0f));
         HomeVillageLamps.Hang(root, lamps);
+        var burning = lamps.ConvertAll(l => l.Item1);
+        foreach (var m in new[] { homes, between, stops }) burning.AddRange(m.hearths);
+        ThrowsShade.On(root.gameObject, () => ShadeShapes.Of(homes.skins.Concat(between.skins).Concat(stops.skins).ToList(), burning));
         SeatsLaid.Lay(typeof(HomeVillageMadeShown), rests, root.localToWorldMatrix);
         KitDrawn.Draw(root, "Homes made again", homes, false);
         KitDrawn.Draw(root, "Between the homes", between, false);

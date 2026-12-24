@@ -103,6 +103,7 @@ Shader "Boat/Test ground"
             #pragma vertex KitForwardVertex
             #pragma fragment TestGroundPassFragment
             #pragma multi_compile_fragment _ AIR_LOOKS
+            #pragma multi_compile_fragment _ LAMP_SHADE
 
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _PARALLAXMAP
@@ -153,6 +154,7 @@ Shader "Boat/Test ground"
             #pragma instancing_options renderinglayer
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
 
+            #include "../../../World/Shaders/LampShade.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "../../../Materials/Shaders/KitBent.hlsl"

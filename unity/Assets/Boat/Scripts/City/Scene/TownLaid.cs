@@ -209,6 +209,14 @@ public sealed class TownLaid : MonoBehaviour
         c.solidTriangles = System.Array.Empty<int>();
     }
 
+    void Throws(Transform at, TownCell c)
+    {
+        if (lamps == null || !LampShades.Switched) return;
+        var skins = c.near.Concat(c.rooms).Where(l => l != null).Select(l => l.shape).ToList();
+        var burning = lamps.lamps.Where(l => l.kind != CanopyLampKind.Window).Select(l => l.at - at.localPosition).ToList();
+        ThrowsShade.On(at.gameObject, () => ShadeShapes.Of(skins, burning));
+    }
+
     IEnumerable<int> Cell(TownCell c)
     {
         var at = At("Cell " + c.at.x + "," + c.at.y, c.foot);
@@ -249,6 +257,7 @@ public sealed class TownLaid : MonoBehaviour
             }
             KitLevels.Set(within.gameObject.AddComponent<LODGroup>(), new[] { rooms.Where(r => r != null).ToArray() }, new[] { RoomsTo });
         }
+        Throws(at, c);
         foreach (var part in c.parts) part.Clear();
         c.near = c.rooms = System.Array.Empty<TownLot>();
         c.plain = c.skyline = null;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // One of the village's people near enough to be met, as a whole body (#149, LiveBody, PersonWhole): a head with the face's shapes, the rest and a hat, all in one look painted by the person's own small picture; its bones side by side under one object, each laid by its turn and place from the arms-out stance; no shadow of its own (the crowd casts it).
@@ -58,6 +59,7 @@ public sealed class VillagerShown
             pieces[k] = piece;
         }
         for (int i = 0; i < shapes.Length; i++) shapes[i] = made[0].GetBlendShapeIndex(PersonFace.Names[i]);
+        if (LampShades.Switched) LampShades.Moves(this, Shades);
         seated = made[1].GetBlendShapeIndex(PersonShape.Seated);
         for (int i = 0; i < PeopleRows.FaceNumbers.Length; i++)
             for (int k = 0; k < pieces.Length; k += 2)
@@ -108,8 +110,18 @@ public sealed class VillagerShown
         pieces[2].enabled = hat && !inside;
     }
 
+    void Shades(List<ShadeShape> into)
+    {
+        if (!body.activeInHierarchy) return;
+        var turn = body.transform.rotation;
+        var at = body.transform.position;
+        Vector3 W(int bone) => at + turn * live.pose.at[bone];
+        BodyShade.Of(W(PersonBones.Hips), W(PersonBones.Head), W(PersonBones.Shin(0)), W(PersonBones.Foot(0)), W(PersonBones.Shin(1)), W(PersonBones.Foot(1)), live.pose.frame.height / BodyShade.AdultHigh, into);
+    }
+
     public void Dispose()
     {
+        LampShades.Gone(this);
         Object.Destroy(body);
         Object.Destroy(look);
         Object.Destroy(colours);

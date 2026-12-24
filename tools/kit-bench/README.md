@@ -171,3 +171,6 @@ The fjord town, the six villages and the fishing quarter have no list of their o
   layers and texture coordinates, and `TestGroundScattered`'s straw colours. Change them together.
 
 The tests: `node --test tools/kit-bench/lib.test.mjs` (with the tools' tests; no GPU, compiler or Unity).
+
+`BENCH_LAMP_SHADE=1` draws with `-shade-by-lamplight` on, in `scenes.mjs`, `bench.mjs scene` and `raft.mjs`: the shapes are found by the game's `ShadeShapes` in the triangles
+drawn, people too; `BENCH_SHADES_SAID=1` says which lamp got which.

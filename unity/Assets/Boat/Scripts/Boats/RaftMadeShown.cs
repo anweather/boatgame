@@ -57,6 +57,7 @@ public static class RaftMadeShown
             if (!Woven(id)) drawnNear.Add(drawn);
             if (id == CityLooks.RoofHem) RaftHemSway.On(go, mesh, boat);
         }
+        ThrowsShade.On(root.gameObject, () => Shapes(dressed));
         Shade(root);
         RaftMadeAfar.Hang(root, drawnNear, One(root));
     }
@@ -144,6 +145,15 @@ public static class RaftMadeShown
         var dressed = Dressed;
         aheadSteps = stepsShown;
         ahead = LowWork.Run(() => Dressing(dressed));
+    }
+
+    static ShadeShape[] Shapes(RaftDressed dressed)
+    {
+        var skins = RaftMade.Logs(dressed);
+        skins.Take(RaftMade.Over(dressed));
+        var all = new List<(IReadOnlyList<Vector3>, IReadOnlyList<int>)>();
+        foreach (var piece in skins.skins.Values) all.Add((piece.vertices, piece.triangles));
+        return ShadeShapes.Of(all, new[] { RaftMade.LampAt }).ToArray();
     }
 
     static RaftSkins Dressing(RaftDressed dressed)

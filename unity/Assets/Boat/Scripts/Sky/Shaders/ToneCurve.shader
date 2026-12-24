@@ -1,4 +1,4 @@
-// The tone curve of our own (#1113, ToneCurve): after the glow, the brightest channel held under white by a soft shoulder from ToneCurve.Knee with the colour scaled with it, so a hue is kept and nothing clips; past white the colour eases toward a cream white of the same height (ToneCurve.WhiteSpread), so a fire's core rolls white and its rim stays orange. The low sun's deepened darks (SunsetBlue) fall on the sky and the sea, not on what stands over the water near by (OnTheLand, by the scene's depth): the land has its own shade.
+// The tone curve of our own (#1113, ToneCurve): after the glow, the brightest channel held under white by a soft shoulder from ToneCurve.Knee with the colour scaled with it, so a hue is kept and nothing clips; past white the colour eases toward a cream white of the same height (ToneCurve.WhiteSpread), so a fire's core rolls white and its rim stays orange. The low sun's deepened darks (SunsetBlue) fall on the sky and the sea, not on what stands over the water near by (OnTheLand, by the scene's depth): the land has its own shade. Last of all a grain of a step or less of the screen's 256 is laid in (Grained, #1740), for this is the last pass of ours before the picture is rounded off, first to the frame's own short numbers and then, with the glow added, to the screen: a dark sky is then drawn without stripes. The grain is even over the picture, comes of the pixel's place alone, so it stands still from frame to frame, and leaves black black.
 Shader "Hidden/Boat/Tone Curve"
 {
     SubShader
@@ -43,6 +43,16 @@ Shader "Hidden/Boat/Tone Curve"
                 return smoothstep(-WaterLine, WaterLine, up) * (1.0 - smoothstep(LandTill, LandGone, length(from)));
             }
 
+            static const float ScreenSteps = 255.0;
+
+            float3 Grained(float3 c, float2 pixel)
+            {
+                float3 even = frac(52.9829189 * frac(dot(pixel, float2(0.06711056, 0.00583715)) + float3(0.0, 0.375, 0.71))) * 2.0 - 1.0;
+                float3 grain = sign(even) * (1.0 - sqrt(max(1.0 - abs(even), 0.0)));
+                float3 oneStep = max(2.2749 * pow(max(c, 1e-6), 0.5833), 1.0 / 12.92) / ScreenSteps;
+                return c + grain * min(oneStep, c);
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 float3 c = max(SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, input.texcoord).rgb, 0.0);
@@ -58,7 +68,7 @@ Shader "Hidden/Boat/Tone Curve"
                 float held = m <= k ? m : k + (1.0 - k) * (1.0 - exp(-(m - k) / (1.0 - k)));
                 float3 kept = m > 1e-5 ? c * (held / m) : c;
                 float toWhite = m <= 1.0 ? 0.0 : 1.0 - exp(-(m - 1.0) / _ToneWhiteSpread);
-                return half4(lerp(kept, held.xxx, toWhite), 1.0);
+                return half4(Grained(lerp(kept, held.xxx, toWhite), floor(input.positionCS.xy)), 1.0);
             }
             ENDHLSL
         }

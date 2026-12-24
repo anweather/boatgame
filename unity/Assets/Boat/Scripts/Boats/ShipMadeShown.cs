@@ -160,6 +160,10 @@ public sealed class ShipMadeShown
         Triangles = laying.laid.Triangles(p => !p.far && !p.shut);
         Draws = laying.laid.Draws(p => !p.far && !p.shut);
         lamps.Hang(laying.laid.lamps);
+        var laid = laying.laid;
+        if (thrown != null) Object.Destroy(thrown.gameObject);
+        thrown = KitDrawn.Root(root, "What throws her shades");
+        ThrowsShade.On(thrown.gameObject, () => Shapes(laid));
         for (int m = 0; m < pictures.Length; m++)
         {
             if (pictures[m] == null) pictures[m] = new Texture2D(ShipSailPaint.Texels, ShipSailPaint.Texels, TextureFormat.RGBA32, true, false) { name = $"The {ShipPlan.Masts[m].name}'s sails, painted", wrapMode = TextureWrapMode.Clamp, anisoLevel = 4, hideFlags = HideFlags.DontSave };
@@ -170,6 +174,16 @@ public sealed class ShipMadeShown
         laying = null;
         boat.HideWhileStowed();
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SHIP MADE {0}, {1}: {2} triangles whole in {3} draws, keepsakes: {4}", story.Name, story.Age, Triangles, Draws, string.Join(", ", story.Gifts)));
+    }
+
+    Transform thrown;
+
+    static ShadeShape[] Shapes(ShipLaid laid)
+    {
+        var skins = new List<KitMesh.Skin>();
+        foreach (var p in laid.parts)
+            if (!p.far && !p.shut && !p.sail && !p.turns && !p.flies && !p.wheel) skins.AddRange(p.skins);
+        return ShadeShapes.Of(skins, laid.lamps.ConvertAll(l => ShipLampLights.Shines(l)));
     }
 
     IEnumerable<(int mast, Renderer drawn)> Sails()
