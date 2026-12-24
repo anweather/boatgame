@@ -7,7 +7,7 @@ float _CloudFrame;
 float4 _CloudTexel;
 float4 _CloudSparse;
 
-static const float JitterStep = 0.618034, CloudsUnderTheHorizon = 0.02;
+static const float JitterStep = 0.618034, CloudsUnderTheHorizon = 0.02, CloudsLeftLeast = 0.004;
 
 float2 TracedSize() { return ceil(_CloudTexel.zw / _CloudSparse.z); }
 
@@ -40,10 +40,10 @@ float4 CloudsTraced(float2 block, out float seen)
     DeckOnRay over;
     float3 air = UnderDeck(d, Atmosphere(d, sun), sun, false, over);
     float4 clouds = Clouds(d, sun, whole + 0.5, jitter, air, over.deck, over.breaks);
-    [branch] if (!below)
+    [branch] if (!below && (clouds.a > CloudsLeftLeast || !SeaOfCloudSeen()))
     {
         float4 rain = Rain(d, jitter, air);
-        clouds = float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
+        clouds = SeaOfCloudSeen() ? float4(clouds.rgb + clouds.a * rain.rgb, rain.a * clouds.a) : float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
         clouds = BeforeStormsAfar(clouds, d, sun, air, over.deck);
     }
     seen = CloudSeenAt * 0.001;

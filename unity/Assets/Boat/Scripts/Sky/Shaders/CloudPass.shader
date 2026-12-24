@@ -256,9 +256,9 @@ Shader "Hidden/Boat/Cloud Pass"
                 float3 o = float3(0.0, Earth + _WorldSpaceCameraPos.y, 0.0);
                 float start, end;
                 if (!CloudLayerAlong(o, d, start, end)) discard;
+                float4 c = SAMPLE_TEXTURE2D_LOD(_CloudsOver, sampler_CloudsOver, i.uv, 0);
                 float4 entered = TransformWorldToHClip(_WorldSpaceCameraPos + d * max(start, 1.0));
                 depth = entered.z / entered.w;
-                float4 c = SAMPLE_TEXTURE2D_LOD(_CloudsOver, sampler_CloudsOver, i.uv, 0);
                 float shown = saturate(_CloudSea);
                 return float4(c.rgb * shown, lerp(1.0, c.a, shown));
             }

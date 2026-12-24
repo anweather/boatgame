@@ -31,7 +31,7 @@ static const float3 GreyLine = float3(0.87, 0.98, 1.18);
 
 float3 GreyDayOnTheLine(float3 seen, float3 d, float3 sun)
 {
-    if (_CloudFluff <= 0.0) return seen;
+    if (_CloudFluff <= 0.0 || SeaOfCloudSeen()) return seen;
     float grey = saturate(_CloudFluff) * smoothstep(GreyDayFrom, GreyDayWhole, sun.y) * smoothstep(EveningGreyFrom, EveningGreyWhole, _SkyHere.z) * (1.0 - smoothstep(GreyLineWhole,
         GreyLineGone, d.y));
     return lerp(seen, dot(seen, Luminance709) * GreyLine, GreyLineMost * grey * smoothstep(GreyBrownFrom, GreyBrownWhole, seen.r / max(seen.b, 1e-4)));
