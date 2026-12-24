@@ -56,10 +56,10 @@ Read off 0.0.13's published build and the settings; the new one is built by the 
 
 | | What | MB on the disk | Does a friend need it? |
 |---|---|---|---|
-| 1 | the fire's eight pictures (`Resources/Fire`) | ~84 | yes, but the torch and the bonfire are 4096 across: ~34 each, two thirds of it the motion. At 2048 the eight would be ~34 in all; a matter of looks, so the user's |
+| 1 | the fire's eight pictures (`Resources/Fire`) | ~42 (~84 before 24 December) | yes. Their four motion sheets are taken in at half size now: nobody sees it (`docs/design/studies/fires-packing/README.md`) |
 | 2 | Unity's player | 37 | yes |
 | 3 | the voices (Vivox), for this kind of PC | 18 | yes |
-| 4 | **the voices again, for PCs with an ARM chip** (`Plugins/ARM64`) | 17 | **no: this build cannot run it.** 10 MB of every download; Vivox's own settings put it there |
+| 4 | the voices again, for PCs with an ARM chip (`Plugins/ARM64`) | 0 (16 before) | no: this build cannot run it. `build.mjs` takes it out and says so, 10 MB off every download |
 | 5 | the people's sixteen bodies (`People/*.fbx`) | ~14 | yes: players and near people; the same bodies again as plain numbers (`Whole`, 5) are the villagers' |
 | 6 | the recorded sounds (`SoundParts`) | ~13 | yes, but `sea.ogg` and `wind.ogg` (1.2): heard only with `-not ears` |
 | 7 | the Evening Door | 9.7 | yes |

@@ -49,7 +49,7 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
   `node tools/make/fire-bake.mjs [names] [--preview]` (`core/FireBake`, about five minutes for all four with the film)
   into `Assets/Resources/Fire/Fire <name>.png` and `Fire <name> motion.png` (the torch and the bonfire 4096 px, 512 a
   frame, for drawing near on two to four big cards; the meadow and the ship 2048 px, 256 a frame; linear, clamped, the
-  motion at high quality; their `.meta` rewritten each bake, guid from the name); `--preview` writes
+  motion at high quality and taken into the game at half its size, #1726, `docs/design/studies/fires-packing/`; their `.meta` rewritten each bake, guid from the name); `--preview` writes
   `unity/Builds/pictures/X37/preview-<name>.png` (the sheet and four frames coloured by `World/FireHeat`'s ramp as the
   flipbook's shader does, clipped onto black) and, with ffmpeg on the path, a GIF and an MP4 of the loop. X41 made the
   bodies bolder: a heat `Contrast` (an S-curve about the middle) so a body reads near-solid with crisp edges, hotter
