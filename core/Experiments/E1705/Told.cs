@@ -110,10 +110,11 @@ public sealed class Told
                 if (p.holds) p.at += raft.At - was;
             if (she.rules.Thuds != dropped)
                 foreach (var p in crew)
-                    if (p.holds) { p.holds = false; p.spent = true; said.Add($"She drops over the ridge of sand under her bow with a thud. {p.name}'s hands come off her."); }
+                    if (p.holds) { p.holds = false; p.spent = true; p.way = "stay"; said.Add($"She drops over the ridge of sand under her bow with a thud. {p.name}'s hands come off her."); }
             t += Dt;
             clock += Dt;
         }
+        if (raft.step.Anchor.Holding && (from - raft.At).magnitude > 3f && crew.Any(p => p.holds)) said.Add("Her stone bumps along the sand after her on its line.");
         float moved = Up(raft.At) - Up(from);
         if (she.rules.Tugs > tugs) said.Add($"She comes in tugs, {she.rules.Tugs - tugs} of them, the sand hissing under her, {Mathf.Abs(moved):0.0} m {(moved > 0f ? "up the sand" : "toward the water")}; her logs leave a groove.");
         return string.Join("\n", said.Append(Said(she.rules.Knocks - knocks)));
@@ -122,9 +123,22 @@ public sealed class Told
     void Begin(Person p, List<string> said)
     {
         if (!p.left && !p.right) { p.holds = false; p.spent = false; }
+        if (p.holds && p.left != p.right)
+        {
+            p.holds = false;
+            p.spent = true;
+            p.aboard = raft.body.Touching == 0;
+            said.Add(p.aboard ? $"{p.name} climbs aboard." : $"{p.name} lets go of her.");
+        }
         if (p.aboard)
         {
-            if ((p.left || p.right) && p.look == "anchor-line" && !raft.step.Anchor.Holding)
+            if ((p.left || p.right) && p.look == "anchor-line" && raft.step.Anchor.Holding && p.way == "sea")
+            {
+                raft.step.Anchor.Stow();
+                p.way = "stay";
+                said.Add($"{p.name} hauls the line in hand over hand and the stone comes aboard.");
+            }
+            else if ((p.left || p.right) && p.look == "anchor-line" && !raft.step.Anchor.Holding)
             {
                 var post = raft.body.TransformPoint(raft.step.Anchor.cleat);
                 raft.OnStone(new Vector2(post.x, post.z), 3f);
@@ -182,6 +196,7 @@ public sealed class Told
         else if (she.round != null) lies = $"The raft floats {Mathf.Max(0f, -Up(raft.At)):0} m off with nobody aboard, going along the shore to the {(along > 0f ? "right" : "left")}, {Mathf.Abs(along):0} m along.";
         else if (she.rules.Now == PulledUp.Lies.Up) lies = "The raft lies quite still up the sand, a groove leading down from her to the water; the waves end below her.";
         else if (she.rules.Now == PulledUp.Lies.Taken) lies = $"The raft has slid off the sand and floats, {Mathf.Max(0f, -Up(raft.At)):0} m off the beach.";
+        else if (raft.body.Touching == 0) lies = "The raft floats free, lifting to each wave.";
         else lies = raft.water.Submerged > 0.05f ? "The raft's bow is on the sand, her stern in the water, rocking as waves come in." : "The raft's logs lie on wet sand, small waves running up beside her.";
         return lies + (raft.step.Anchor.Holding ? " Her stone lies on the sand at her bow, on its line." : "") + heard;
     }

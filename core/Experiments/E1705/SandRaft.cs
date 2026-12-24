@@ -3,13 +3,12 @@ using UnityEngine;
 
 public sealed class SandRaft
 {
-    public const float Deep = 1.4f, SetsOff = 45f;
     public readonly LeftRaft raft;
     public readonly PulledUp rules = new(BoatDesign.Raft);
     readonly Isle isle;
     readonly ShoreSea sea;
     public RaftRound round;
-    public float roundFor, takenFor;
+    public float roundFor;
     public int people;
     public Vector2 way;
     public bool aboard, found, neverTaken;
@@ -38,7 +37,10 @@ public sealed class SandRaft
             }
             return;
         }
-        var pull = rules.Step(body.position, body.rotation, people, way, sand, dt);
+        var anchor = raft.step.Anchor;
+        if (people > 0 && anchor.Holding) anchor.Restore(PulledUp.StoneFollows(anchor.Stone, body.TransformPoint(anchor.cleat), anchor.Out, isle.Height), anchor.Out, true);
+        anchor.DugIn = people == 0 && anchor.Holding && PulledUp.StoneDugIn(anchor.Stone.y - 0.15f, sea.level);
+        var pull = rules.Step(body.position, body.rotation, people, way, sand, dt, body.velocity);
         if (rules.Kinematic)
         {
             (body.position, body.rotation) = (rules.At, rules.Turned);
@@ -52,11 +54,9 @@ public sealed class SandRaft
         body.angularVelocity += Vector3.up * (turn * dt);
         raft.Tick(world, dt);
         if (body.position == was) body.AddForce(-force);
-        if (rules.Now != PulledUp.Lies.Taken) return;
-        takenFor += dt;
-        if (sea.level - isle.Height(raft.At) < Deep && takenFor < SetsOff) return;
+        if (!rules.GoesRound(people == 0 && !aboard && !anchor.Holding, body.Touching > 0, false, sea.level - isle.Height(raft.At), dt)) return;
         round = RaftRound.From(isle.plan, raft.At, Flow(raft.At), sea.level);
-        roundFor = takenFor = 0f;
+        roundFor = 0f;
     }
 
     Vector2 Flow(Vector2 at)

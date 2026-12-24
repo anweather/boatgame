@@ -122,6 +122,40 @@ public class PulledUpTests
     }
 
     [Test]
+    public void HeavedToTheWaterSheTakesHerStoneAlongAndTheTugsKeepTheirPace()
+    {
+        var post = new Vector3(0f, 0.6f, 0f);
+        Assert.AreEqual(new Vector3(0f, 0.15f, 2f), PulledUp.StoneFollows(new Vector3(0f, 0.15f, 2f), post, 3f, _ => 0f), "slack, it lies");
+        var after = PulledUp.StoneFollows(new Vector3(0f, 0.15f, 8f), post, 3f, _ => 0f);
+        Assert.AreEqual(3f, (after - post).magnitude, 0.02f);
+        var rules = new PulledUp(raft);
+        time = 0f;
+        for (; time < 20f; time += Dt) rules.Step(Landed(-1.2f), Quaternion.identity, 1, Vector2.down, Calm(0.3f), Dt);
+        Assert.LessOrEqual(rules.Tugs, 21, "no more than one a second where she only just floats");
+    }
+
+    [Test]
+    public void AfloatTheHandsHoldHerAndLetGoAloneSheSetsOffRoundTheIsland()
+    {
+        var rules = new PulledUp(raft);
+        var off = Landed(-20f);
+        Assert.Less(rules.Step(off, Quaternion.identity, 1, Vector2.zero, Calm(), Dt, new Vector3(0f, 0f, -1f)).z * -1f, -100f, "held, she is stopped");
+        var led = rules.Step(off, Quaternion.identity, 2, Vector2.up, Calm(), Dt, new Vector3(0f, 0f, PulledUp.Wading));
+        Assert.AreEqual(0f, led.magnitude, 1e-3f, "led no faster than one wades");
+        bool Goes(bool alone, bool aground, bool swims, float seconds)
+        {
+            bool goes = false;
+            for (float t = 0f; t < seconds; t += Dt) goes |= rules.GoesRound(alone, aground, swims, 3f, Dt);
+            return goes;
+        }
+        Assert.IsFalse(Goes(false, false, false, 100f), "aboard, held, or at her stone");
+        Assert.IsFalse(Goes(true, true, false, 100f), "on the sand");
+        Assert.IsFalse(Goes(true, false, true, 100f), "a swimmer is after her");
+        Assert.IsFalse(Goes(true, false, false, PulledUp.SetsOff - 1f));
+        Assert.IsTrue(Goes(true, false, false, 2f));
+    }
+
+    [Test]
     public void TheHandsTellAHeaveFromAClimbAboard()
     {
         var two = new TwoHandsOn();
@@ -137,6 +171,11 @@ public class PulledUpTests
         Assert.AreEqual(TwoHandsOn.Does.Boards, two.Step(false, true, false, true, TwoHandsOn.Together), "so does one hand held");
         two.Step(false, false, false, true, 0.02f);
         Assert.AreEqual(TwoHandsOn.Does.Nothing, two.Step(true, true, true, false, 0.02f), "not looking at her");
+        Assert.AreEqual(TwoHandsOn.Does.Heaves, two.Step(true, true, true, true, 0.02f));
+        Assert.AreEqual(TwoHandsOn.Does.Boards, two.Step(true, false, false, true, 0.02f, true), "launched, one lets one hand go and climbs aboard");
+        two.Step(false, false, false, true, 0.02f);
+        two.Step(true, true, true, true, 0.02f);
+        Assert.AreEqual(TwoHandsOn.Does.Nothing, two.Step(true, false, false, true, 0.02f), "on the sand one only lets go");
     }
 
     [Test]

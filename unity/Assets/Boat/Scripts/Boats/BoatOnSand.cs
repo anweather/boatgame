@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class BoatOnSand
 {
-    const float HandsLast = 0.2f, SetsOff = 45f, Deep = 1.4f, MovedElsewhere = 2f, Heard = 60f, Near = 5f;
+    const float HandsLast = 0.2f, SwimsNear = 80f, MovedElsewhere = 2f, Heard = 60f, Near = 5f;
     public const string SandHisses = "Raft: over the sand", LogsKnock = "Raft: logs knock", SetDown = "Raft: set down";
 
     readonly Boat boat;
@@ -13,7 +13,7 @@ public sealed class BoatOnSand
     readonly List<object> open = new();
     static readonly List<IslandPlan> near = new();
     RaftRound round;
-    float roundFor, takenFor;
+    float roundFor;
     bool held;
     ushort tugs, knocks, thuds, tugsHeard, knocksHeard, thudsHeard;
     bool listening;
@@ -31,7 +31,7 @@ public sealed class BoatOnSand
     public ushort Thuds => thuds;
     bool toldUp;
 
-    public byte Told => (byte)(round != null ? PulledUp.Lies.Taken : rules.Now == PulledUp.Lies.Heaved ? PulledUp.Lies.Free : rules.Now);
+    public int Told => (int)(round != null ? PulledUp.Lies.Taken : rules.Now == PulledUp.Lies.Heaved ? PulledUp.Lies.Free : rules.Now);
 
     public void Take(object by, Vector2 way) => hands[by] = (way, GameClock.Time + HandsLast);
 
@@ -78,7 +78,11 @@ public sealed class BoatOnSand
         if (rules.Kinematic && (body.position - rules.At).sqrMagnitude > MovedElsewhere * MovedElsewhere) Forget();
         var sand = Sand(sea);
         var (people, way) = Hands();
-        if (boat.Anchor is { } anchor) anchor.DugIn = anchor.Holding && PulledUp.StoneDugIn(anchor.Stone.y - 0.15f, sea.Level);
+        if (boat.Anchor is { } anchor)
+        {
+            if (people > 0 && anchor.Holding) anchor.Restore(PulledUp.StoneFollows(anchor.Stone, boat.transform.TransformPoint(anchor.cleat), anchor.Out, Bed), anchor.Out, true);
+            anchor.DugIn = people == 0 && anchor.Holding && PulledUp.StoneDugIn(anchor.Stone.y - 0.15f, sea.Level);
+        }
         if (round != null)
         {
             if (people == 0 && boat.Crew.Count == 0) return Goes(sand, sea, dt);
@@ -86,7 +90,7 @@ public sealed class BoatOnSand
         }
         int tugsWere = rules.Tugs, knocksWere = rules.Knocks, thudsWere = rules.Thuds;
         if (boat.Crew.Count > 0 && rules.Now == PulledUp.Lies.Taken) Forget();
-        var pull = rules.Step(body.position, body.rotation, people, way, sand, dt);
+        var pull = rules.Step(body.position, body.rotation, people, way, sand, dt, body.linearVelocity);
         if (!rules.Kinematic)
         {
             if (held) LetGo();
@@ -95,7 +99,7 @@ public sealed class BoatOnSand
             body.AddForce(pull);
             body.AddForce(push, ForceMode.Acceleration);
             body.AddTorque(Vector3.up * turn, ForceMode.Acceleration);
-            SetOff(sea, dt);
+            if (rules.GoesRound(alone, boat.Afloat.Aground, SwimmerNear(body.position), sea.Level - Bed(Flat(body.position)), dt)) SetOff(sea);
         }
         else Hold(rules.At, rules.Turned, sea, dt);
         tugs += (ushort)(rules.Tugs - tugsWere);
@@ -104,19 +108,20 @@ public sealed class BoatOnSand
         return rules.Kinematic;
     }
 
-    void SetOff(ISea sea, float dt)
+    static bool SwimmerNear(Vector3 at)
     {
-        if (rules.Now != PulledUp.Lies.Taken)
-        {
-            takenFor = 0f;
-            return;
-        }
-        takenFor += dt;
+        if (Crews.Here is { } me && me.Swimming && (me.transform.position - at).sqrMagnitude < SwimsNear * SwimsNear) return true;
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner && c.InWater && (c.Feet - at).sqrMagnitude < SwimsNear * SwimsNear) return true;
+        return false;
+    }
+
+    void SetOff(ISea sea)
+    {
         var at = Flat(boat.Body.position);
-        if (sea.Level - Bed(at) < Deep && takenFor < SetsOff) return;
         if (Island(at) is not { } island) return;
         round = RaftRound.From(island, at, Flat(sea.SteadyFlow(boat.Body.position)), sea.Level, Taken);
-        roundFor = takenFor = 0f;
+        roundFor = 0f;
         boat.SetSails(0f);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "RAFT taken off the sand at ({0:0}, {1:0}): round to ({2:0}, {3:0}) in {4:0} s, {5:0} m on foot", at.x, at.y, round.Ends.x, round.Ends.y, round.Takes, round.Walk));
     }
@@ -173,24 +178,23 @@ public sealed class BoatOnSand
     public void Forget()
     {
         round = null;
-        takenFor = 0f;
         if (rules.Now != PulledUp.Lies.Free) rules.Lay(PulledUp.Lies.Free, boat.transform.position, boat.transform.rotation);
         if (held) LetGo();
     }
 
-    public void Lay(byte told, Vector3 at, Quaternion turned)
+    public void Lay(int told, Vector3 at, Quaternion turned)
     {
         if (!Able) return;
         round = null;
-        rules.Lay(told <= (byte)PulledUp.Lies.Taken ? (PulledUp.Lies)told : PulledUp.Lies.Free, at, turned);
+        rules.Lay(told <= (int)PulledUp.Lies.Taken ? (PulledUp.Lies)told : PulledUp.Lies.Free, at, turned);
         if (held && !rules.Kinematic) LetGo();
     }
 
-    public void LayAsSaved(byte told, Vector3 at, Quaternion turned)
+    public void LayAsSaved(int told, Vector3 at, Quaternion turned)
     {
-        if (!Able || told == (byte)PulledUp.Lies.Free) return;
+        if (!Able || told == (int)PulledUp.Lies.Free) return;
         Lay(told, at, turned);
-        if (told != (byte)PulledUp.Lies.Up) return;
+        if (told != (int)PulledUp.Lies.Up) return;
         boat.Body.position = at;
         boat.Body.rotation = turned;
         boat.transform.SetPositionAndRotation(at, turned);
@@ -206,7 +210,7 @@ public sealed class BoatOnSand
 
     public void Into(ref BoatKeepings k)
     {
-        k.sand = Told;
+        k.sand = (byte)Told;
         k.sandTugs = tugs;
         k.sandKnocks = knocks;
         k.sandThuds = thuds;

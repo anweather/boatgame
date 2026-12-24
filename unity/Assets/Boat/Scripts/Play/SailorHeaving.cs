@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// Two hands on a raft ashore (#1705, D7, behind -pulled-up): closed together on her while she is looked at, they hold her by the edge nearest, and walking then pulls or pushes her the way one walks, in tugs, the walker going with her. The hands let go as they open, in water too deep to stand, and by themselves as she drops into her place.
+// Two hands on a raft ashore (#1705, D7, behind -pulled-up): closed together on her while she is looked at, they hold her by the edge nearest, and walking then pulls or pushes her the way one walks, in tugs, the walker going with her. One hand opened while she floats, the other climbs aboard. The hands let go as they open, in water too deep to stand, and by themselves as she drops into her place.
 public partial class Sailor
 {
-    public const float HeaveStands = 0.6f, HandsApart = 0.28f, HeaveBends = 0.55f, HeaveCloses = 5f;
+    public const float HeaveStands = 0.6f, HandsApart = 0.28f, HeaveBends = 0.55f, HeaveCloses = 5f, FloatsOver = 0.35f;
 
     readonly TwoHandsOn twoHands = new();
     Boat heaved;
@@ -16,7 +16,14 @@ public partial class Sailor
     {
         var aimed = CouldBoard;
         bool raft = aimed != null && !Reaching && Carrying == 0 && !Swimming && !InAir && aimed.OnSand.Able && aimed.LashedTo == null && aimed.Afloat.TiedTo == null;
-        var does = twoHands.Step(hand[0], hand[1], took && raft, raft, dt);
+        var does = twoHands.Step(hand[0], hand[1], took && raft, raft, dt, heaved != null && Floats(heaved));
+        if (does == TwoHandsOn.Does.Boards && heaved != null)
+        {
+            var on = heaved;
+            LetGoOfRaft();
+            Board(on, on.transform.TransformPoint(heaveLocal));
+            return true;
+        }
         if (raft || Heaving) took = false;
         if (does == TwoHandsOn.Does.Boards) took = true;
         if (does == TwoHandsOn.Does.Heaves && heaved == null && !raft) twoHands.Spend();
@@ -52,6 +59,12 @@ public partial class Sailor
         lean = HeaveBends;
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
         return true;
+    }
+
+    bool Floats(Boat raft)
+    {
+        var middle = raft.transform.position;
+        return theSea.Here && theSea.HeightAt(middle) - Ground(middle) > FloatsOver;
     }
 
     void TakeRaft(Boat raft)

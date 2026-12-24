@@ -1,4 +1,4 @@
-// What two hands closing on a raft ashore mean (#1705, D7, behind -pulled-up): the second hand closed within Together of the first takes hold of her to heave, one hand alone still climbs aboard, a moment later or as it opens; once she lies up both hands must open before they can take her again.
+// What two hands closing on a raft ashore mean (#1705, D7, behind -pulled-up): the second hand closed within Together of the first takes hold of her to heave, one hand alone still climbs aboard, a moment later or as it opens, and so does the hand still on her when the other opens once she floats; once she lies up both hands must open before they can take her again.
 public sealed class TwoHandsOn
 {
     public enum Does { Nothing, Boards, Heaves }
@@ -17,7 +17,7 @@ public sealed class TwoHandsOn
         one = -1f;
     }
 
-    public Does Step(bool left, bool right, bool pressed, bool onHer, float dt)
+    public Does Step(bool left, bool right, bool pressed, bool onHer, float dt, bool afloat = false)
     {
         if (spent)
         {
@@ -28,7 +28,7 @@ public sealed class TwoHandsOn
         {
             if (left && right) return Does.Heaves;
             Spend();
-            return Does.Nothing;
+            return afloat && (left || right) ? Does.Boards : Does.Nothing;
         }
         if (one < 0f)
         {

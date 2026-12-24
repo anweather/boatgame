@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A raft on the sand (#1705, behind -pulled-up, off), as plain sums that the game and the core both run: two hands on her and a walk up the beach bring her in tugs; once her lower end lies clear of the common wash she drops over the ridge her bow has pushed up, the hands let go, and she lies there until hands take her down again, whatever the sea does. Left with the waves still lifting her she knocks and slips a hand's breadth with each, for a minute at least, before the sea has her; held by neither, she is an ordinary boat and the physics has her.
+// A raft on the sand (#1705, behind -pulled-up, off), as plain sums that the game and the core both run: two hands on her and a walk up the beach bring her in tugs; once her lower end lies clear of the common wash she drops over the ridge her bow has pushed up, the hands let go, and she lies there until hands take her down again, whatever the sea does. Left with the waves still lifting her she knocks and slips a hand's breadth with each, for a minute at least, before the sea has her; held by neither, she is an ordinary boat and the physics has her, but that one drifting alone off an island whose crew is ashore sets off round it too.
 public sealed class PulledUp
 {
     public const string Flag = "-pulled-up";
@@ -9,7 +9,7 @@ public sealed class PulledUp
     public enum Lies : byte { Free, Heaved, Up, Taken }
 
     public const float Clear = 0.45f, LiesAt = 0.8f, Tug = 1f, Comes = 0.45f, Stride = 0.75f, WetCosts = 0.3f, Downhill = 1.5f, MostHands = 2f, Steepest = 0.7f, SandEnds = 0.02f, LeastHigh = 0.08f, DrySand = 4f;
-    public const float Ridge = 0.12f, Drops = 0.25f, DriesIn = 600f, FloatPull = 450f, ThudsAfter = 0.5f;
+    public const float Ridge = 0.12f, Drops = 0.25f, DriesIn = 600f, FloatPull = 450f, Wading = 1f, HoldsAfloat = 900f, SetsOff = 45f, Deep = 1.4f, ThudsAfter = 0.5f;
     public const float Slip = 0.1f, WaveAtLeast = 1.6f, WaveOver = 0.04f, MeanOver = 8f, WarnsFor = 60f, WarnsWaves = 8, Forgets = 60f, HoldsBy = 3f, HoldsTurn = 2f, HoldsAtMost = 6f, NeverPast = 0.5f, DugIn = 0.6f;
 
     public readonly struct Sand
@@ -47,7 +47,7 @@ public sealed class PulledUp
     public bool Kinematic => Now is Lies.Heaved or Lies.Up;
 
     Vector2 at, stride, lie;
-    float yaw, tug = Tug, drop, sinceWave = Forgets, slipped, lieYaw;
+    float yaw, tug = Tug, begun = Tug, drop, adrift, sinceWave = Forgets, slipped, lieYaw;
     int waves;
     bool uphill, wasLifted;
     float meanWater;
@@ -98,7 +98,7 @@ public sealed class PulledUp
         return Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
     }
 
-    public Vector3 Step(Vector3 position, Quaternion rotation, int people, Vector2 way, in Sand sand, float dt)
+    public Vector3 Step(Vector3 position, Quaternion rotation, int people, Vector2 way, in Sand sand, float dt, Vector3 going = default)
     {
         if (!Kinematic)
         {
@@ -109,10 +109,12 @@ public sealed class PulledUp
         bool aground = Kinematic || OnSand(at, Ahead(yaw), position.y - depth, sand);
         Wet = Mathf.MoveTowards(Wet, aground && Now == Lies.Up ? 0f : 1f, dt / (Now == Lies.Up ? DriesIn : 5f));
         if (pulls) way.Normalize();
-        if (pulls && !aground)
+        begun += dt;
+        if (people > 0 && !Kinematic && (!aground || begun < Tug))
         {
             Now = Lies.Free;
-            return new Vector3(way.x, 0f, way.y) * (FloatPull * Mathf.Min(people, MostHands));
+            var to = pulls ? way * Wading : Vector2.zero;
+            return Vector3.ClampMagnitude(new Vector3(to.x - going.x, 0f, to.y - going.z) * HoldsAfloat, FloatPull * Mathf.Min(people, MostHands));
         }
         if (tug >= Tug && pulls) Begin(way, people, sand);
         bool comes = Now == Lies.Heaved;
@@ -129,7 +131,7 @@ public sealed class PulledUp
         uphill = grade >= 0f;
         stride = by;
         Now = Lies.Heaved;
-        tug = 0f;
+        tug = begun = 0f;
         Tugs++;
     }
 
@@ -222,6 +224,29 @@ public sealed class PulledUp
     }
 
     Vector2 End(Vector2 here, in Sand sand) => here + sand.Seaward(here) * (length * 0.4f);
+
+    public bool GoesRound(bool alone, bool aground, bool swimmerNear, float deep, float dt)
+    {
+        bool taken = Now == Lies.Taken;
+        if (!alone || Kinematic || !taken && (aground || swimmerNear))
+        {
+            adrift = 0f;
+            return false;
+        }
+        adrift += dt;
+        if (adrift < SetsOff && !(taken && deep >= Deep)) return false;
+        adrift = 0f;
+        return true;
+    }
+
+    public static Vector3 StoneFollows(Vector3 stone, Vector3 post, float line, System.Func<Vector2, float> bed)
+    {
+        var off = new Vector2(stone.x - post.x, stone.z - post.z);
+        float reach = Mathf.Max(0.3f, Mathf.Sqrt(Mathf.Max(0f, line * line - (post.y - stone.y) * (post.y - stone.y))));
+        if (off.magnitude <= reach) return stone;
+        var to = new Vector2(post.x, post.z) + off.normalized * reach;
+        return new Vector3(to.x, bed(to) + 0.15f, to.y);
+    }
 
     public static bool StoneDugIn(float stoneBed, float level) => stoneBed > level - DugIn;
 
