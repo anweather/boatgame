@@ -46,6 +46,9 @@ export const views = {
     fire: { eye: [-262, 6.1, -14], at: [266, 26, -44], fov: 22, hour: 18.3, with: 'afloat day:0.1', set: '_SunDisc=0' },
     evening: { eye: [331, 5.2, -24], at: [-300, 62, -8], fov: 62, hour: 17.76, with: 'day:24 ship' },
     three: { eye: [-3000, 6.1, -300], at: [0, 105, 0], fov: 22, hour: 15.6, with: 'afloat' },
+    true1: { eye: [-1300, 6.1, 60], at: [0, 118, 10], fov: 34, hour: 15.6, with: 'afloat' },
+    true3: { eye: [-3300, 6.1, -300], at: [0, 105, 0], fov: 22, hour: 15.6, with: 'afloat' },
+    true8: { eye: [-8300, 6.1, -300], at: [0, 105, 0], fov: 14, hour: 15.6, with: 'afloat' },
     one: { eye: [-1350, 6.1, 60], at: [0, 118, 10], fov: 34, hour: 15.6, with: 'afloat' },
     off: { eye: [-690, 6.1, -60], at: [-330, 88, 10], fov: 58, hour: 15.6, with: 'afloat' },
     gully: { eye: [-640, 6.1, 330], at: [-330, 82, 190], fov: 58, hour: 15.2, with: 'afloat' },
@@ -98,7 +101,8 @@ async function drawn(folder, island, name, draft, rock) {
   const [plainName, hour] = name.split('@'), v = { ...views[island][plainName], ...(hour && { hour }) }, land = join(folder, `land-${island}-${name}`), out = join(folder, `${island}-${name}.png`);
   mkdirSync(land, { recursive: true });
   try {
-    await run('dotnet', [process.env.E1625 ?? join(here, 'bin/Release/net8.0/e1625.dll'), 'land', lands[island] ?? island, land, ...v.eye.map(String), ...v.at.map(String), `${v.with ?? ''}${rock && (lands[island] ?? island) === 'door' ? ` rock:${rock}` : ''}`], most);
+    const told = await run('dotnet', [process.env.E1625 ?? join(here, 'bin/Release/net8.0/e1625.dll'), 'land', lands[island] ?? island, land, ...v.eye.map(String), ...v.at.map(String), `${v.with ?? ''}${rock && (lands[island] ?? island) === 'door' ? ` rock:${rock}` : ''}${process.argv.includes('--as-game') ? ' asgame birds' : ''}`, ...(process.argv.includes('--truly') ? ['-true-size'] : [])], most);
+    if (process.env.E1625_SAID) console.log(told.stdout);
     await run('node', ['tools/sea-bench/bench.mjs', 'draw', '--land', land, '--out', out, '--fov', String(v.fov), '--hour', String(v.hour), '--weather', v.weather ?? 'humidity=0.35,wind=2', ...(v.set ? ['--set', v.set] : []), '--foam', 'held', '--still', '200', '--size', draft ? '720x405' : '1600x900', '--fine', draft ? '1' : '2', '--frames', draft ? '12' : '40'], most);
   } finally {
     rmSync(land, { recursive: true, force: true });

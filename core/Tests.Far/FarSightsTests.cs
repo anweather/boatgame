@@ -4,6 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 
 // The smoke and the birds as the far view has them (#1672, FarSights): the smoke on the land where the signs of land put it, as high as they say, the birds over the top; the smoke rising, then lying over downwind, dark by night with a fire at its foot; the birds on their rings by day and down by night; no speck jumping between two looks; the same time and wind the same specks; and off without its switch.
+[NonParallelizable]
 public class FarSightsTests
 {
     static ForestFar.Shape Hill(float top)
@@ -25,6 +26,27 @@ public class FarSightsTests
         FarSights.At(s, time, wind, day, specks);
         Assert.That(specks.Count, Is.LessThanOrEqualTo(FarSights.Most(s)));
         return specks;
+    }
+
+    [Test]
+    public void TheWheelOfBirdsIsAsDarkInAGrainOfTrueBirds()
+    {
+        var birds = FarSights.Birds(Hill(200f), 300f, 3);
+        float Dark(List<FarSpeck> specks) => specks.Sum(p => p.radius * p.radius * p.opacity);
+        var was = At(birds, 500.0, Vector2.right, 1f);
+        TrueSize.On = true;
+        try
+        {
+            var now = At(birds, 500.0, Vector2.right, 1f);
+            TestContext.Out.WriteLine($"{was.Count} specks before, {now.Count} now; dark {Dark(was):0} before, {Dark(now):0} now");
+            Assert.AreEqual(was.Count + FarSights.Singles, now.Count);
+            Assert.That(Dark(now) / Dark(was), Is.InRange(0.8f, 1.3f));
+            Assert.IsTrue(now.All(p => p.opacity < 0.1f || p.radius < 0.5f), "nothing dark is larger than a bird");
+        }
+        finally
+        {
+            TrueSize.On = false;
+        }
     }
 
     [Test]

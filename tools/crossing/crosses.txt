@@ -1173,6 +1173,7 @@ Life/Ashore/AshoreTrack.cs
 Life/Ashore/AshoreTrail.cs
 Life/Ashore/AshoreWalkers.cs
 Life/BirdDoing.cs
+Life/BirdStartle.cs
 Life/BirdsMurmur.cs
 Life/CaughtFish.cs
 Life/FishFight.cs
@@ -1249,6 +1250,7 @@ Look/ReefShape.cs
 Look/ShoreShapes.cs
 Look/SwayPlan.cs
 Look/TreeLevels.cs
+Look/TrueCrowns.cs
 Look/UnderfootBits.cs
 Look/UnderfootCells.cs
 Look/UnderfootFloor.cs
@@ -1699,6 +1701,7 @@ World/ThinShade.cs
 World/ThreeCities.cs
 World/Throwing.cs
 World/TownHeard.cs
+World/TrueSize.cs
 World/UnderfootLook.cs
 World/Uneven.cs
 World/VoiceRoom.cs

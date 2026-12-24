@@ -67,6 +67,7 @@ public static class SameWorld
         new("no-rocks", "no rocks"),
         new("no-flax", "no flax"),
         new("no-shrine", "no old shrine"),
+        new("true-size", "how many birds sit on a cliff, and what sets them loose"),
         new("wind-shadow", "still air behind the high islands"),
         new("storm-line", "storms in a line"),
         new("storm-line-only", "only storms in a line"),

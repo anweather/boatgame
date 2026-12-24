@@ -39,6 +39,7 @@ public sealed class LandDrawn
         pitch = Mathf.Atan2(seen.y - eye.y, (at - flat).magnitude) * Mathf.Rad2Deg;
         peopled = with.Contains("people");
         ship = with.Contains("ship");
+        Shapes.AsGame = with.Contains("asgame");
         lived = DoorHome.Of(land, with);
         foreach (var word in with.Split(' '))
             if (word.StartsWith("rock:"))
@@ -52,6 +53,7 @@ public sealed class LandDrawn
         else Rocks();
         Waters();
         Grows();
+        if (with.Contains("birds")) CliffBirds();
         if (ship) Ship(with);
         if (lived != null) Lived();
         if (peopled)
@@ -300,6 +302,30 @@ public sealed class LandDrawn
         var bytes = new byte[piece.tris.Count * 4];
         Buffer.BlockCopy(piece.tris.ToArray(), 0, bytes, 0, bytes.Length);
         File.WriteAllBytes(Path.Combine(folder, $"falls-{name}-triangles.bin"), bytes);
+    }
+
+    void CliffBirds()
+    {
+        int count = TrueSize.On ? 420 : 84;
+        for (int k = 0; k < count; k++)
+        {
+            float U(int n) => Shaping.Unit(k, n, 1745);
+            float round = 14f + 34f * U(1), a = U(2) * Mathf.PI * 2f, span = BirdKind.Booby.span;
+            var middle = new Vector3(-392f - 20f * U(3), 26f + 175f * U(4) * U(5), -290f + 580f * U(6));
+            var at = middle + new Vector3(Mathf.Cos(a) * round, 5f * Mathf.Sin(a * 2f), Mathf.Sin(a) * round);
+            float larger = TrueSize.On ? 1f : 1.7f * (1f + Mathf.Clamp((at - eye).magnitude - 150f, 0f, 1400f) / 600f);
+            var ahead = new Vector3(-Mathf.Sin(a), 0f, Mathf.Cos(a));
+            var side = new Vector3(ahead.z, 0f, -ahead.x);
+            float lift = 0.5f * (U(7) - 0.3f), s = span * larger, tone = Packed(new Color(0.75f, 0.75f, 0.73f));
+            int nose = Vertex(at + ahead * (0.25f * s), Vector3.up, tone, Plain), tail = Vertex(at - ahead * (0.25f * s), Vector3.up, tone, Plain);
+            int left = Vertex(at - side * (0.5f * s) + Vector3.up * (lift * s) - ahead * (0.08f * s), Vector3.up, tone, Plain), right = Vertex(at + side * (0.5f * s) + Vector3.up * (lift * s) - ahead * (0.08f * s), Vector3.up, tone, Plain);
+            int front = Vertex(at + ahead * (0.06f * s), Vector3.up, tone, Plain), back = Vertex(at - ahead * (0.07f * s), Vector3.up, tone, Plain), under = Vertex(at - Vector3.up * (0.07f * s), Vector3.up, tone, Plain);
+            foreach (var (p, q, r) in new[] { (left, front, back), (right, front, back), (nose, under, tail) })
+            {
+                Face(p, q, r);
+                Face(p, r, q);
+            }
+        }
     }
 
     void Fell(Fall f)

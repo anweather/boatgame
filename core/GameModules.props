@@ -125,6 +125,7 @@
     <GameModuleFile Include="$(Game)World/ThreeCities.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Throwing.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/TownHeard.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/TrueSize.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/TurnsAhead.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/UnderfootLook.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/Uneven.cs"                                      Module="world" />
@@ -1788,6 +1789,7 @@
     <GameModuleFile Include="$(Game)Look/ShoreShapes.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/SwayPlan.cs"                                     Module="look" />
     <GameModuleFile Include="$(Game)Look/TreeLevels.cs"                                   Module="look" />
+    <GameModuleFile Include="$(Game)Look/TrueCrowns.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/UnderfootBits.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/UnderfootCells.cs"                               Module="look" />
     <GameModuleFile Include="$(Game)Look/UnderfootFloor.cs"                               Module="look" />
@@ -1928,6 +1930,7 @@
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreTrail.cs"                           Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreWalkers.cs"                         Module="life" />
     <GameModuleFile Include="$(Game)Life/BirdDoing.cs"                                    Module="life" />
+    <GameModuleFile Include="$(Game)Life/BirdStartle.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/BirdsMurmur.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/CaughtFish.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/Colony.cs"                                       Module="life" />

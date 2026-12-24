@@ -1125,6 +1125,9 @@
     <Compile Include="$(Game)Legend/Shown/Plain/*.cs" Link="Game/Legend/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/PrintQuads.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Hushes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/BirdStartle.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/TrueSize.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/TrueCrowns.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/City/NewVillage/*.cs" Link="Game/IslandMaker/City/NewVillage/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Goals/*.cs" Link="Game/Goals/%(Filename)%(Extension)" />
     <Compile Include="$(Game)People/*.cs" Link="Game/People/%(Filename)%(Extension)" />

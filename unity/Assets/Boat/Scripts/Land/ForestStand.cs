@@ -18,16 +18,16 @@ public sealed partial class ForestStand
     readonly List<Matrix4x4>[] near = Lists(), quiet = Lists(), far = Lists();
     readonly Plane[] planes = new Plane[6];
     readonly BoxesSeen looked = new();
-    readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Kinds * 3];
-    readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Kinds * 3];
-    readonly bool[] fades = new bool[Kinds * 3];
+    readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Slots * 3];
+    readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Slots * 3];
+    readonly bool[] fades = new bool[Slots * 3];
     readonly HiddenBoxes hidden = new();
     public HillsSeen hills;
 
     static List<Matrix4x4>[] Lists()
     {
-        var lists = new List<Matrix4x4>[Kinds];
-        for (int k = 0; k < Kinds; k++) lists[k] = new List<Matrix4x4>();
+        var lists = new List<Matrix4x4>[Slots];
+        for (int k = 0; k < Slots; k++) lists[k] = new List<Matrix4x4>();
         return lists;
     }
 
@@ -74,7 +74,7 @@ public sealed partial class ForestStand
             }
             float reach = t.kind == ForestTrees.Kind.Windfall ? t.height : t.height * 0.45f;
             p.bounds.Encapsulate(new Bounds((at + new Vector3(t.tip.x - t.foot.x, t.tip.y - t.foot.y, t.tip.z - t.foot.z) * 0.5f), Vector3.one * (reach * 2f + 4f)));
-            p.kinds[(int)t.kind].Add(Matrix4x4.TRS(at, turn, size));
+            p.kinds[SlotOf(t)].Add(Matrix4x4.TRS(at, turn, size));
             extent.Encapsulate(p.bounds);
             laid.count++;
             laid.counts[(int)t.kind]++;
@@ -126,9 +126,9 @@ public sealed partial class ForestStand
     {
         if (wholeMeshes != null && wholeMeshes[0] != null) return;
         Prepare();
-        wholeMeshes = new Mesh[Kinds];
-        plainMeshes = new Mesh[Kinds];
-        for (int k = 0; k < Kinds; k++)
+        wholeMeshes = new Mesh[Slots];
+        plainMeshes = new Mesh[Slots];
+        for (int k = 0; k < Slots; k++)
         {
             var kind = (ForestTrees.Kind)k;
             wholeMeshes[k] = Make(wholeShapes[k], kind.ToString());
@@ -186,7 +186,7 @@ public sealed partial class ForestStand
         if (stale)
         {
             stale = false;
-            for (int k = 0; k < Kinds; k++)
+            for (int k = 0; k < Slots; k++)
             {
                 near[k].Clear();
                 quiet[k].Clear();
@@ -196,7 +196,7 @@ public sealed partial class ForestStand
             {
                 if (!seen[i]) continue;
                 var p = patches[i];
-                for (int k = 0; k < Kinds; k++)
+                for (int k = 0; k < Slots; k++)
                 {
                     var kind = (ForestTrees.Kind)k;
                     float shown = ForestTrees.Low(kind) ? low[i] : 1f, w = kind == ForestTrees.Kind.Bush ? shrub[i] : whole[i];
@@ -205,11 +205,11 @@ public sealed partial class ForestStand
                 }
             }
         }
-        for (int k = 0; k < Kinds; k++)
+        for (int k = 0; k < Slots; k++)
         {
             Drawn(k, wholeMeshes[k], near[k], ForestTrees.Low((ForestTrees.Kind)k) && k != (int)ForestTrees.Kind.Sapling ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On, upload);
-            Drawn(Kinds + k, plainMeshes[k], far[k], UnityEngine.Rendering.ShadowCastingMode.Off, upload);
-            Drawn(Kinds * 2 + k, wholeMeshes[k], quiet[k], UnityEngine.Rendering.ShadowCastingMode.Off, upload);
+            Drawn(Slots + k, plainMeshes[k], far[k], UnityEngine.Rendering.ShadowCastingMode.Off, upload);
+            Drawn(Slots * 2 + k, wholeMeshes[k], quiet[k], UnityEngine.Rendering.ShadowCastingMode.Off, upload);
         }
     }
 
@@ -256,7 +256,7 @@ public sealed partial class ForestStand
         }
         var block = blocks[slot] ??= new MaterialPropertyBlock();
         block.SetBuffer(TreesId, buffer);
-        LeafGrowthShown.Put(block, wholeShapes[slot % Kinds], LeafGrowth.Of((ForestTrees.Kind)(slot % Kinds)));
+        LeafGrowthShown.Put(block, wholeShapes[slot % Slots], LeafGrowth.Of(slot % Slots == Kinds ? ForestTrees.Kind.Windfall : (ForestTrees.Kind)(slot % Slots)));
         var rp = new RenderParams(StandInFades.Of(material, fades[slot])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
         DrawsTold.Tell("forest", rp, mesh, 0, list.Count);
         Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);

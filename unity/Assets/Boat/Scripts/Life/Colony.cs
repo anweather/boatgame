@@ -29,7 +29,7 @@ public sealed partial class Colony
 
     public BirdKind kind;
     public IslandPlan island;
-    public int seed, count, crowd = 1;
+    public int seed, count, crowd = 1, loose = 1;
     public Vector3 roost;
     public Colony hunter, quarry;
     readonly List<Colony> bigger = new();
@@ -101,6 +101,7 @@ public sealed partial class Colony
             if (island.kind == IslandKind.Tall) c.count *= CliffColony;
             c.crowd = Crowds != null && !kind.pirate && !kind.hunter ? Mathf.Max(1, Crowds(island)) : 1;
             c.count *= c.crowd;
+            if (TrueSize.On && c.crowd == 1 && !kind.pirate && !kind.hunter) c.count *= c.loose = BirdStartle.Crowd;
             c.patrolRound = island.centre;
             c.patrolOver = island.Extent.peak * 0.9f;
             if (c.FindRoost()) into.Add(c);
@@ -245,7 +246,7 @@ public sealed partial class Colony
     }
 
     public ColonyNow Now(float hour, double clock, float storm, Vector2? prey = null, ColonyHush? hush = null) =>
-        new() { ground = Fishing(clock, prey), prey = prey, alarm = hunter != null ? hunter.Alarm(hour, clock, storm) : 0f, hush = hush };
+        new() { ground = Fishing(clock, prey), prey = prey, alarm = Mathf.Max(hunter != null ? hunter.Alarm(hour, clock, storm) : 0f, TrueSize.On ? BirdStartle.Of(seed, clock) : 0f), hush = hush };
 
     public BirdAt At(int bird, float hour, double clock, float storm, Vector2? prey = null) => At(bird, hour, clock, storm, Now(hour, clock, storm, prey));
 
@@ -253,7 +254,7 @@ public sealed partial class Colony
     {
         var now = Round(bird, hour, clock, storm, shared.prey, shared.ground);
         if (shared.hush is { } hush && now.doing != BirdDoing.Sheltering && Hushed(bird, hour, clock, storm, shared.prey, now, hush, out var still)) return still;
-        if (hunter == null || now.doing == BirdDoing.Sheltering) return now;
+        if (hunter == null && shared.alarm <= 0f || now.doing == BirdDoing.Sheltering) return now;
         float alarm = shared.alarm;
         alarm *= Mathf.SmoothStep(0f, 1f, (260f - new Vector2(now.at.x - roost.x, now.at.z - roost.z).magnitude) / 220f);
         if (alarm <= 0.01f) return now;
@@ -275,7 +276,13 @@ public sealed partial class Colony
 
     static float Treetops(IslandPlan island) => island.made != null ? ForestTrees.Tallest : island.Grown != null ? GrownForest.TallTallest : PalmGroves.Tallest * 1.2f;
 
-    float RingFloor(float wide) => Mathf.Max(roost.y, highestWithin[(int)(wide / RingStep)] + Treetops(island) + OverTheTrees - RingLow);
+    float RingFloor(float wide)
+    {
+        if (highestWithin == null) RingsOverTheTrees();
+        return RingOver(wide);
+    }
+
+    float RingOver(float wide) => Mathf.Max(roost.y, highestWithin[(int)(wide / RingStep)] + Treetops(island) + OverTheTrees - RingLow);
 
     void RingsOverTheTrees()
     {
@@ -338,7 +345,7 @@ public sealed partial class Colony
     Vector3 Chosen(int bird, int next)
     {
         int k = next == 0 ? 0 : FirstPerch + next * 2;
-        return roost + new Vector3((U(bird, k) - 0.5f) * 2f, 0f, (U(bird, k + 1) - 0.5f) * 2f) * ((kind.trees ? 11f : 16f) * Mathf.Sqrt(crowd));
+        return roost + new Vector3((U(bird, k) - 0.5f) * 2f, 0f, (U(bird, k + 1) - 0.5f) * 2f) * ((kind.trees ? 11f : 16f) * Mathf.Sqrt(crowd * loose));
     }
 
     bool Taken(int bird, Vector3 spot, bool byItsOwnToo)
