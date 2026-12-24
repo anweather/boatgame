@@ -6,6 +6,7 @@ import { mainBranch, remote } from './branches.mjs';
 
 export const stampName = 'build-stamp.json';
 export const releaseBranches = [mainBranch];
+export const madeFrom = ['unity/Assets', 'unity/Packages', 'unity/ProjectSettings', 'docs/play/terms.txt', 'tools/make/licences', 'tools/make/licences.mjs', 'tools/make/terms.mjs'];
 
 export const gitIn = (repo) => (...a) => execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
@@ -87,6 +88,7 @@ export function releaseGuards({ repo, build, channel, version, stampVersion = ve
     if (stamp.commit !== head) {
       const same = tryGit(git, 'rev-parse', `${stamp.commit}^{tree}`) === git('rev-parse', 'HEAD^{tree}');
       if (same) notes.push(`the build is of ${short(stamp.commit)}, whose files are HEAD ${short(head)}'s to the byte (a merge that changed nothing)`);
+      else if (tryGit(git, 'diff', '--name-only', stamp.commit, 'HEAD', '--', ...madeFrom) === '') notes.push(`the build is of ${short(stamp.commit)}; up to HEAD ${short(head)} nothing changed that a build is made from (notes, pictures, tools)`);
       else refusals.push(`the build is of ${short(stamp.commit)}, not HEAD ${short(head)}: node tools/make/build.mjs first`);
     }
     if (stamp.version !== stampVersion) refusals.push(`the build is of version ${stamp.version}, not ${stampVersion} being released: node tools/make/build.mjs first`);

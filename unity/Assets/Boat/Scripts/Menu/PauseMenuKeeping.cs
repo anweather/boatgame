@@ -125,6 +125,7 @@ public partial class PauseMenu
                 crewToCome.Saw(o.CrewId, o.Feet);
                 continue;
             }
+            if (!CrewToCome.Heard(o.Feet, o.OnBoat != null)) continue;
             settled[o] = since + GameClock.FrameTookSeconds;
             if (since < CrewToCome.SettlesFor) continue;
             settled[o] = Settled;

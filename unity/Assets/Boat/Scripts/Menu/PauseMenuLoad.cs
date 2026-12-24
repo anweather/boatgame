@@ -194,7 +194,11 @@ public partial class PauseMenu
             else if (own != null) { s.Strand(own.transform.position, save.yaw); s.Board(own, own.transform.TransformPoint(save.feet), save.yaw); }
             else if (save.aboard && raft != null && !raft.Stowed) { s.Strand(raft.transform.position, save.yaw); s.Board(raft, raft.transform.TransformPoint(save.feet), save.yaw); }
             else if (BoatOf(save.aboardBoat) is Boat other) { s.Strand(other.transform.position, save.yaw); s.Board(other, other.transform.TransformPoint(save.feet), save.yaw); }
-            else s.Strand(save.standing, save.yaw);
+            else
+            {
+                s.Strand(save.standing, save.yaw);
+                StartCoroutine(OnceTheLandStands(save.standing, save.yaw));
+            }
         }
         crewToCome.Expect(save.crew);
         if (Peers.Net.Hosting && save.crew.Count > 0)

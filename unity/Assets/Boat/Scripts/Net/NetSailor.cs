@@ -218,21 +218,6 @@ public class NetSailor : NetworkBehaviour, IMate
 
     int putAshore;
 
-    System.Collections.IEnumerator StandsOnceTheLandDoes(Sailor s, Vector3 at, float yaw, int put)
-    {
-        var islands = Islands.Instance;
-        if (islands == null) yield break;
-        var xz = new Vector2(at.x, at.z);
-        float high = Strewn.LandAt(islands.seed, xz), waited = 0f;
-        while (put == putAshore && s != null && s.boat == null && CrewToCome.WaitsForTheLand(islands.SolidAt(xz), high, waited))
-        {
-            s.Strand(at, yaw);
-            waited += GameClock.FrameTookSeconds;
-            yield return null;
-        }
-        if (waited > 0f) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "NET PUT BACK held {0:0.0} s until the land stood here", waited));
-    }
-
     [Rpc(SendTo.Owner)]
     void PutBackRpc(NetworkBehaviourReference onto, bool aboard, Vector3 at, float yaw)
     {
@@ -246,8 +231,9 @@ public class NetSailor : NetworkBehaviour, IMate
         }
         else
         {
+            int put = ++putAshore;
             s.Strand(at, yaw);
-            StartCoroutine(StandsOnceTheLandDoes(s, at, yaw, ++putAshore));
+            StartCoroutine(HeldAshore.Until(at, yaw, "NET PUT BACK", CrewToCome.LandWaitedFor, () => put == putAshore));
         }
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "NET PUT BACK {0} at ({1:0.00},{2:0.00},{3:0.00})", aboard ? "aboard" : "ashore", at.x, at.y, at.z));
     }

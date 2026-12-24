@@ -10,10 +10,11 @@ import { beachIn, beachMade, compileBeach, keptIn, standing } from './beach.mjs'
 import { sandFilmed, sandIn, sandKept } from './sand.mjs';
 import { puffsOver } from './puffs.mjs';
 import { countedShader, saidOf } from '../ashore-bench/counting.mjs';
+import { blocksOf, byLine, hitsIn, marked, roundsOf } from '../ashore-bench/lines.mjs';
 import { craftAsked, craftIn, lampLifted } from '../kit-bench/craft.mjs';
 import { carriedAt, drawnLights, lampAtRest, lampOf, lampOnTheCay } from './lights.mjs';
 import { cloudsBefore, cloudsToday } from '../peak-bench/before.mjs';
-import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadeKeptBy, shadowOver, shadowRect, shrunk, skyLight, smallWaveStages, sprayFades } from './lib.mjs';
+import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, laidOf, lightToward, meanColour, shadeKeptBy, shadowOver, shadowRect, shrunk, skyLight, smallWaveStages, sprayFades } from './lib.mjs';
 
 export const material_ = () => material;
 const here = dirname(fileURLToPath(import.meta.url));
@@ -31,7 +32,7 @@ const newest = (folder, kind) => readdirSync(folder, { withFileTypes: true }).re
 }, 0);
 
 const shaderFile = /\.(shader|hlsl|compute|mjs)$/, codeFile = /\.(cs|csproj|props|targets)$/;
-const kernels = [['spectrum', 'SmallWaves.compute', 'Spectrum'], ['stage', 'SmallWaves.compute', 'Step'], ['assemble', 'SmallWaves.compute', 'Assemble'], ['foam', 'SeaFoam.compute', 'Step'], ['torn', 'SeaFoam.compute', 'StepTorn']];
+const kernels = [['spectrum', 'SmallWaves.compute', 'Spectrum'], ['stage', 'SmallWaves.compute', 'Step'], ['assemble', 'SmallWaves.compute', 'Assemble'], ['foam', 'SeaFoam.compute', 'Step'], ['torn', 'SeaFoam.compute', 'StepTorn'], ['tornlong', 'SeaFoam.compute', 'TornLongWaves']];
 
 const sprayKinds = { 'spray-round': ['-D', 'AIR_LOOKS=1'], 'spray-torn': ['-D', 'AIR_LOOKS=1', '-D', '_TORN=1'], 'spray-mist': ['-D', 'AIR_LOOKS=1', '-D', '_MIST=1'] };
 const fallsKinds = { 'falls-strands': [], 'falls-mist': ['-D', '_MIST=1'], 'falls-pool': ['-D', '_POOL=1'] };
@@ -162,7 +163,7 @@ export class Steps extends Sequence {
   }
 
   step(vert, frag, reflect, { globals, images = {}, outputs, depth, draw, mix }) {
-    this.pass(frag, { ...reflect, separate_images: [] }, { vert, globals, outputs, images: {} });
+    this.pass(this.countedSea === frag && outputs.includes('counts') ? `${frag}-counted` : this.countedSea === frag && /^round\d+$/.test(outputs[0]) ? `${frag}-lined${outputs[0].slice(5)}` : frag, { ...reflect, separate_images: [] }, { vert, globals, outputs, images: {} });
     this.binds(reflect, images);
     if (mix) this.lines.push('mix');
     if (depth) this.lines.push(`into ${depth}`);
@@ -426,9 +427,15 @@ export function draw(v) {
     seq.lines.push('storage ping 256 256 3 1 4 clamp nearest', 'storage pong 256 256 3 1 4 clamp nearest');
     for (const i of [0, 1, 2]) seq.lines.push(`storage small${i} 256 256 1 9 4 repeat linear`);
     const side = sea.foam.side, layer = sea.foam.torn ? 'torn' : 'foam', channels = sea.foam.torn ? 4 : 2;
-    const lay = (globals) => seq.compute(layer, reflects[layer], { globals, images: { _Prev: now, _TornPrev: now, _Next: next, _TornNext: next, _Small: 'small0' }, groups: [side / 8, side / 8, 1] });
+    const longer = sea.foam.torn && reflects.tornlong, coarse = side / 4;
+    if (longer) for (const n of ['longWaves', 'longEvery']) seq.lines.push(`storage ${n} ${coarse} ${coarse} 1 1 4 clamp linear half`);
+    const laidBy = (globals, into) => {
+      if (longer) seq.compute('tornlong', reflects.tornlong, { globals, images: { _TornLongNext: 'longWaves', _TornLongEveryNext: 'longEvery' }, groups: [coarse / 8, coarse / 8, 1] });
+      seq.compute(layer, reflects[layer], { globals, images: { _Prev: now, _TornPrev: now, _Next: into, _TornNext: into, _Small: 'small0', _TornLong: 'longWaves', _TornLongEvery: 'longEvery' }, groups: [side / 8, side / 8, 1] });
+    };
+    const lay = (globals) => laidBy(globals, next);
     let [now, next] = ['foamA', 'foamB'];
-    const foamKey = createHash('sha1').update(JSON.stringify([sea.foam, v.still, Object.fromEntries(Object.entries(v.sets).filter(([n]) => n !== '_BeachLook')), compiledHash(spv, [...kernels.slice(0, 3).map(([n]) => n), layer].map((n) => `${n}.comp.spv`)), Object.fromEntries((reflects[layer].ubos ?? []).flatMap((u) => reflects[layer].types[u.type].members.map((m) => [m.name, g[m.name]])))])).digest('hex').slice(0, 16);
+    const foamKey = createHash('sha1').update(JSON.stringify([sea.foam, v.still, Object.fromEntries(Object.entries(v.sets).filter(([n]) => n !== '_BeachLook')), compiledHash(spv, [...kernels.slice(0, 3).map(([n]) => n), layer, ...(sea.foam.torn && reflects.tornlong ? ['tornlong'] : [])].map((n) => `${n}.comp.spv`)), Object.fromEntries((reflects[layer].ubos ?? []).flatMap((u) => reflects[layer].types[u.type].members.map((m) => [m.name, g[m.name]])))])).digest('hex').slice(0, 16);
     const keptFoam = join(build, 'foam', `${foamKey}.f16`), foamKept = existsSync(keptFoam);
     if (foamKept) seq.texture('foamKept', { ...vec4Picture(side, side, Float32Array.from(halves(readFileSync(keptFoam)))), channels });
     else for (const n of ['A', 'B']) seq.lines.push(`storage foam${n} ${side} ${side} 1 1 ${channels} clamp linear half`);
@@ -447,6 +454,14 @@ export function draw(v) {
     for (let n = 0; n < (foamKept ? 0 : v.still); n++) {
       lay(still);
       [now, next] = [next, now];
+    }
+    if (v.count === 'sea') {
+      countedShader(run, t, spv, layer, `${layer}.comp.spv`);
+      seq.lines.push(`storage foamCounts ${side} ${side} 1 1 ${channels} clamp linear half`);
+      const at = seq.lines.length;
+      laidBy(sea.foam.played ? { ...g, ...sea.foam.moments.at(-1), ...v.sets } : g, 'foamCounts');
+      for (let i = at; i < seq.lines.length; i++) seq.lines[i] = seq.lines[i].replace(`${layer}.comp.spv`, `${layer}-counted.comp.spv`);
+      seq.lines.push('save foamCounts laid.f16');
     }
     let made = null;
     const wet = shore?.wash(reflects, g, sea.washed, (key) => keptIn(join(build, 'wet'), `${key}.f32`));
@@ -505,7 +520,7 @@ export function draw(v) {
     }
     craft?.draw('lit', 'deep');
     if (shore) {
-      const solid = { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name };
+      const solid = { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name, _WetSandCells: wet.cells };
       shore.cast(reflects);
       seq.target('solid', wide, high);
       seq.lines.push(`depth solidDeep ${wide} ${high}`);
@@ -520,10 +535,17 @@ export function draw(v) {
     seq.unset.clear();
     const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore), sea.globals._SeaFromHigh?.[0] > 0, stormSea, v.craft?.boat === 'ship');
     if (v.count) {
-      countedShader(run, t, spv, drawnBy.name);
+      seq.countedSea = v.count === 'sea' ? drawnBy.name : v.count;
+      countedShader(run, t, spv, seq.countedSea);
       seq.target('counts', wide, high);
       seq.lines.push(`depth countsDeep ${wide} ${high}`);
-      if (shore) shore.draw(reflects, g, 'counts', 'countsDeep', { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name });
+      if (v.lines) v.lined = lined(t, spv, seq.countedSea);
+      for (const [i] of v.lined?.rounds.entries() ?? []) {
+        seq.target(`round${i}`, wide, high);
+        seq.lines.push(`depth round${i}Deep ${wide} ${high}`);
+        shore?.draw(reflects, g, `round${i}`, `round${i}Deep`, { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name, _WetSandCells: wet.cells });
+      }
+      if (shore) shore.draw(reflects, g, 'counts', 'countsDeep', { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name, _WetSandCells: wet.cells });
     }
     if (!v.dry) for (const [frag, into, deep] of [[drawnBy.name, 'lit', 'deep'], ...(v.count ? [[`${drawnBy.name}-counted`, 'counts', 'countsDeep']] : [])]) seq.step(drawnBy.vert, frag, drawnBy.reflect, {
       globals: g, outputs: [into], depth: deep, draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
@@ -559,6 +581,18 @@ export function draw(v) {
     lap('sea', since);
     const counts = v.count && saidOf(seq.read('counts.f32'), wide);
     v.mountain?.after?.(seq);
+    if (v.count === 'sea') counts.laid = laidOf(halves(readFileSync(join(folder, 'sea/laid.f16'))), channels);
+    if (v.lined) {
+      const px = seq.read('counts.f32'), isDot = (i) => px[i * 4 + 3] === 1 && px[i * 4 + 2] === 0 && px[i * 4] >= 16, all = new Map();
+      let dots = 0;
+      v.lined.rounds.forEach((round, i) => {
+        const seen = hitsIn(seq.read(`round${i}.f32`), round, isDot);
+        dots = seen.dots;
+        for (const [id, n] of seen.hits) all.set(id, n);
+      });
+      counts.lines = byLine(v.lined.blocks, all, dots);
+      delete v.lined;
+    }
     if (wet?.kept) writeFileSync(wet.kept, readFileSync(join(folder, 'sea/wet.f32')));
     if (made) {
       madeWhole(made, 'burst.f32', (into) => ['wake', 'burst'].forEach((n) => writeFileSync(join(into, `${n}.f32`), readFileSync(join(folder, 'sea', `${n}.f32`)))));
@@ -685,6 +719,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       const r = draw(options(rest)), s = r.seconds;
       console.log(`sea-bench: ${r.picture} in ${s.all.toFixed(1)} s (shaders ${s.compile.toFixed(1)}, inputs ${s.inputs.toFixed(1)}, sky ${s.sky.toFixed(1)}${r.skyKept ? ' kept' : ''}, sea ${(s.ready + s.sea).toFixed(1)})`);
       if (r.counts) console.log(`sea-bench: counted: ${(r.counts.share * 100).toFixed(0)}% of the picture, ${r.counts.sums.toFixed(0)} sums and ${r.counts.reads.toFixed(1)} reads a dot (99 in a hundred under ${r.counts.worst.toFixed(0)})`);
+      if (r.counts?.laid) console.log(`sea-bench: laying the foam: ${r.counts.laid.sums.toFixed(0)} sums and ${r.counts.laid.reads.toFixed(1)} reads a texel, ${(r.counts.laid.all / 1e6).toFixed(0)} million sums a step`);
       console.log(`sea-bench: the sea ${JSON.stringify(r.weather)}`);
       console.log(`sea-bench: foam round the eye: thick ${(100 * r.foam.thick).toFixed(1)}%, thin or more ${(100 * r.foam.thin).toFixed(1)}%, mean ${r.foam.mean.toFixed(3)}`);
       console.log(`sea-bench: globals the sea reads and nothing set (left 0): ${r.unset.join(', ') || 'none'}`);

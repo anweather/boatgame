@@ -2,13 +2,19 @@
 
 For 0.0.14, 24 December. The long version: `the-papers.md`, `next-release-steps.md`. No lawyer has read this.
 
-## Five answers
+## One answer
 
-1. **The thirteen lines the players agree to** (`terms.txt` here, a minute to read). Unity lets a game out only with such an agreement. *Suggested: yes. The build already puts them beside the game, so your yes is merging `feature/terms-beside-the-game`.*
-2. **A word on privacy.** Lines 8 to 11 say what goes to GitHub, Unity and your friends, and that Host opens the microphone. *Suggested: yes for these few friends; the game itself says nothing of it before Host is pressed, which is the next thing to build.*
-3. **Anyone under 13?** Unity then wants to be told first and a parent's consent; line 12 alone does not meet that. *Suggested: if one of your friends is, no online play for them yet.*
-4. **"Punchy".** Two files say so: `BiomeField.cs` (534 lines, "Port of Punchy's BiomeSampling", "used with Zachary Franklin's permission"; the paper it points to is not here) and `licences.txt`, which names "Skeleman". It is 1% of the 5e game's rules we carry, and the boat game never runs it: made to fail on purpose, it stopped none of 164 tests. But it ships, and whether the valley island's land was once made with it is not to be seen from here. *Suggested: ask him for one written line that covers this game, and which name he wants.* Without it: the 5e game leaves out the land maker that calls it and we take that copy, a day or so; writing our own in its place, some days, and the 5e game's lands change.
-5. **The old figure.** Its three motions still move the new people, and its licence lets it go out. *Suggested: leave it.*
+**"Punchy".** Two files say so: `BiomeField.cs` (534 lines, "Port of Punchy's BiomeSampling", "used with Zachary Franklin's permission"; the paper it points to is not here) and `licences.txt`, which names "Skeleman". It is 1% of the 5e game's rules we carry, and the boat game never runs it: made to fail on purpose, it stopped none of 164 tests. But it ships, and whether the valley island's land was once made with it is not to be seen from here. *Suggested: ask him for one written line that covers this game, and which name he wants.* Without it: the 5e game leaves out the land maker that calls it and we take that copy, a day or so; writing our own in its place, some days, and the 5e game's lands change.
+
+## Answered on 24 December, nine in the morning
+
+- **The thirteen lines the players agree to** (`terms.txt`) lie beside the game.
+- **Everybody who plays is 13 or older.**
+
+## So it stands, unless you say otherwise
+
+- **A word on privacy.** Lines 8 to 11 say what goes to GitHub, Unity and your friends, and that Host opens the microphone. *Suggested: yes for these few friends; the game itself says nothing of it before Host is pressed, which is the next thing to build.*
+- **The old figure.** Its three motions still move the new people, and its licence lets it go out. *Suggested: leave it.*
 
 ## Your steps, in order
 

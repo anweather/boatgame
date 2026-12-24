@@ -8,7 +8,8 @@ import { releaseGuards, stampName, versionIn } from '../lib/release-guards.mjs';
 import { notesFor } from '../lib/release-notes.mjs';
 import * as updates from '../lib/updates.mjs';
 import { filesIn, paintingsIn, shippedIn } from './island-files.mjs';
-import { kept, scan } from '../check/private.mjs';
+import { scan } from '../check/private.mjs';
+import { goesOut, outgoing } from '../lib/release-files.mjs';
 import { faultsIn, fileName as licencesFile } from './licences.mjs';
 import { faultsIn as termsFaults } from './terms.mjs';
 import { releaseLines, readRows as owedPrototypes } from '../work/prototypes.mjs';
@@ -22,7 +23,7 @@ const usage = `node tools/make/release.mjs [alpha] [--channel stable|nightly] [-
                            there), the launcher pointed at <dir>; no checks, publishes nothing
   --build <folder>         the game's folder (default ${builtHere ? path.relative(root, here.folder) : "this machine's, none here"}); it is copied, never changed
   --version <v>            the package's version (default WindowsBuild.Version, or the nightly's from it)
-Before it publishes: the build's ${stampName} (written by build.mjs) names HEAD, or a commit with HEAD's very files, and the
+Before it publishes: the build's ${stampName} (written by build.mjs) names HEAD, or a commit since which nothing changed that a build is made from (madeFrom), and the
 version released; its licences.txt names everything in it; nothing uncommitted; HEAD on origin's copy of its branch; for stable the branch is main (D54) and the tag new.
 The feed repository is ${updates.feedRepo} (tools/lib/updates.mjs, feedRepo): players' copies read its releases.`;
 const args = process.argv.slice(2);
@@ -85,7 +86,7 @@ if (channel === 'stable') console.log(`before the user approves this release: no
 const work = path.join(root, '.cache', 'update', `release-${name}-${channel}`);
 rmSync(work, { recursive: true, force: true });
 const staged = path.join(work, 'game');
-cpSync(build, staged, { recursive: true, filter: (from) => kept(path.basename(from)) });
+cpSync(build, staged, { recursive: true, filter: (from) => goesOut(path.relative(build, from)) });
 if (!rehearsal) for (const f of termsFaults(staged)) stop(f);
 updates.addLauncher(staged, dryRun ? feedFolder : `https://github.com/${updates.feedRepo}`);
 const notes = path.join(work, 'release-notes.md');
@@ -117,16 +118,12 @@ if (channel === 'nightly') {
 
 const zip = path.join(root, 'unity', 'Builds', `Boat-${name}-windows.zip`);
 rmSync(zip, { force: true });
-execFileSync(here.python, ['-c', `import os, sys, zipfile
-root = sys.argv[1]
+const zipped = path.join(work, 'zipped.json');
+writeFileSync(zipped, JSON.stringify(outgoing(build)));
+execFileSync(here.python, ['-c', `import json, os, sys, zipfile
 with zipfile.ZipFile(sys.argv[2], 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
-    for folder, dirs, files in os.walk(root):
-        dirs[:] = [d for d in dirs if 'DoNotShip' not in d]
-        for f in files:
-            if f == sys.argv[3]:
-                continue
-            full = os.path.join(folder, f)
-            z.write(full, os.path.join('Boat', os.path.relpath(full, root)))`, build, zip, stampName], { stdio: 'inherit' });
+    for f in json.load(open(sys.argv[3], encoding='utf-8')):
+        z.write(os.path.join(sys.argv[1], f), os.path.join('Boat', f))`, build, zip, zipped], { stdio: 'inherit' });
 console.log(`unity/Builds/Boat-${name}-windows.zip ${Math.floor(statSync(zip).size / (1024 * 1024))} MB`);
 const title = (stage ? stage[0].toUpperCase() + stage.slice(1) + ' ' : '') + gameVersion;
 const prerelease = stage ? ['--prerelease'] : [];
