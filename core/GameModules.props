@@ -2270,6 +2270,7 @@
     <GameModuleFile Include="$(Game)City/Game/Hollow/ChairFolk.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/ChairShapes.cs"                      Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/CityOpened.cs"                       Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Hollow/HollowFooting.cs"                    Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/HollowKept.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/HollowLaying.cs"                     Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/HollowRock.cs"                       Module="city" />
