@@ -174,6 +174,23 @@ public static class BoneHumps
             }
         }
         float rail = foot + 1.02f, reach = inner.HalfAt(rail) - 0.06f, lie = z + outward * 0.08f;
+        MiddleRail(r, mid, door, clear, rail, reach, lie);
+        if (inner.rise > 3.9f && float.IsNaN(hatch))
+        {
+            float high = inner.rise * 0.66f, w = inner.HalfAt(high) - 0.05f;
+            Bowed(r, Rib, new Vector3(mid - w, high, lie), new Vector3(mid + w, high, lie), Vector3.up * 0.1f, 0.055f, 0.04f, 2, KitPart.Beam);
+        }
+        Hatch(r, mid, z, outward, hatch, lie);
+        if (!swags) return;
+        for (int i = 0; i < 5; i++)
+        {
+            float x = mid + (i - 2) * 0.22f, y = inner.HighAt(0f) - 0.5f - Mathf.Abs(i - 2) * 0.12f;
+            Slab(r, Dyed, new Vector3(x, y - 0.2f, z + outward * 0.12f), new Vector3(0.17f, 0.4f + 0.12f * U(seed, i, 7147), 0.02f), Quaternion.identity);
+        }
+    }
+
+    static void MiddleRail(KitRecipe r, float mid, float door, float clear, float rail, float reach, float lie)
+    {
         if (reach > 0.2f)
         {
             if (float.IsNaN(door)) Bowed(r, Rib, new Vector3(mid - reach, rail, lie), new Vector3(mid + reach, rail + 0.05f, lie), Vector3.up * 0.05f, 0.05f, 0.035f, 2, KitPart.Beam);
@@ -183,22 +200,15 @@ public static class BoneHumps
                 if (mid + reach - door - clear > 0.2f) Bowed(r, Rib, new Vector3(mid + reach, rail, lie), new Vector3(door + clear, rail + 0.03f, lie), Vector3.zero, 0.05f, 0.04f, 1, KitPart.Beam);
             }
         }
-        if (inner.rise > 3.9f && float.IsNaN(hatch))
-        {
-            float high = inner.rise * 0.66f, w = inner.HalfAt(high) - 0.05f;
-            Bowed(r, Rib, new Vector3(mid - w, high, lie), new Vector3(mid + w, high, lie), Vector3.up * 0.1f, 0.055f, 0.04f, 2, KitPart.Beam);
-        }
+    }
+
+    static void Hatch(KitRecipe r, float mid, float z, int outward, float hatch, float lie)
+    {
         if (!float.IsNaN(hatch))
         {
             Slab(r, CityLooks.WornPlank, new Vector3(mid, hatch + 0.58f, z + outward * 0.02f), new Vector3(0.8f, 1.05f, 0.05f), Quaternion.identity);
             foreach (float s in new[] { -1f, 1f }) Bowed(r, Rib, new Vector3(mid + s * 0.46f, hatch - 0.05f, lie), new Vector3(mid + s * 0.4f, hatch + 1.28f, lie), Vector3.right * s * 0.04f, 0.05f, 0.035f, 2);
             Bowed(r, Rib, new Vector3(mid - 0.62f, hatch - 0.03f, lie), new Vector3(mid + 0.62f, hatch, lie), Vector3.zero, 0.055f, 0.05f, 1, KitPart.Beam);
-        }
-        if (!swags) return;
-        for (int i = 0; i < 5; i++)
-        {
-            float x = mid + (i - 2) * 0.22f, y = inner.HighAt(0f) - 0.5f - Mathf.Abs(i - 2) * 0.12f;
-            Slab(r, Dyed, new Vector3(x, y - 0.2f, z + outward * 0.12f), new Vector3(0.17f, 0.4f + 0.12f * U(seed, i, 7147), 0.02f), Quaternion.identity);
         }
     }
 }

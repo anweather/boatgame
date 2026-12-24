@@ -25,6 +25,8 @@ public readonly struct CottageHousehold
 
     public int Sitters => grown + old + children;
 
+    public int Sleepers => grown + old + children;
+
     public bool HasChildren => children + babies > 0;
 
     public int BedsWanted => Alone ? 1 : 1 + Mathf.CeilToInt((old + children) / 2f);

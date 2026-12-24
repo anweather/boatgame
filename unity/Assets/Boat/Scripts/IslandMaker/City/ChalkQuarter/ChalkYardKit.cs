@@ -167,17 +167,7 @@ public static class ChalkYardKit
     {
         int seed = h.seed;
         float cx = h.wide * 0.5f, cz = 5.2f, wide = 3.9f, deep = 4.6f, y0 = MillUp - 0.2f, top = y0 + 5.6f, x0 = cx - wide * 0.5f, x1 = cx + wide * 0.5f, z0 = cz - deep * 0.5f, z1 = cz + deep * 0.5f;
-        r.Begin(KitPart.Footing, Sarsen);
-        foreach (var (a, b) in new[] { (-1, 0), (1, 0), (0, -1), (0, 1) })
-        {
-            var p = new Vector3(cx + a * 2.4f, 0f, cz + b * 2.4f);
-            if (b == -1) p.x += 1.35f;
-            float g = below(new Vector2(p.x, p.z)) - 0.5f;
-            r.Add(SolidShape.Box, Sarsen, new Vector3(p.x, (g + 0.95f) * 0.5f, p.z), new Vector3(1f, 0.95f - g, 1f), Quaternion.Euler(0f, 6f, 0f));
-            ChalkParts.Slat(r, Dark, p + Vector3.up * 1f, new Vector3(cx, MillUp - 0.6f, cz), 0.3f, 0.34f, Vector3.up);
-        }
-        r.Add(SolidShape.Round, Oak, new Vector3(cx, 1.75f, cz), new Vector3(0.75f, 3.1f, 0.75f), Quaternion.identity);
-        ChalkParts.Slat(r, Dark, new Vector3(cx - 2.4f, 1.1f, cz), new Vector3(cx + 2.4f, 1.1f, cz), 0.34f, 0.34f, Vector3.up);
+        MillPost(r, below, cx, cz);
         r.Begin(KitPart.Floor, Oak);
         r.Box(Oak, new Vector3(x0, y0, z0), new Vector3(x1, MillUp, z1));
         var door = new ChalkHole(cx, MillUp, 1f, 2f, true);
@@ -224,6 +214,21 @@ public static class ChalkYardKit
         ChalkRooms.Mill(r, x0 + 0.14f, x1 - 0.14f, z0 + 0.14f, z1 - 0.14f, MillUp, seed);
         r.Block(SolidShape.Box, White, new Vector3(x0, y0, z0), new Vector3(x1, top, z1));
         r.Block(SolidShape.Prism, ChalkParts.Straw, new Vector3(x0 - 0.3f, top, z0 - 0.3f), new Vector3(x1 + 0.3f, top + 2.9f, z1 + 0.3f));
+    }
+
+    static void MillPost(KitRecipe r, Func<Vector2, float> below, float cx, float cz)
+    {
+        r.Begin(KitPart.Footing, Sarsen);
+        foreach (var (a, b) in new[] { (-1, 0), (1, 0), (0, -1), (0, 1) })
+        {
+            var p = new Vector3(cx + a * 2.4f, 0f, cz + b * 2.4f);
+            if (b == -1) p.x += 1.35f;
+            float g = below(new Vector2(p.x, p.z)) - 0.5f;
+            r.Add(SolidShape.Box, Sarsen, new Vector3(p.x, (g + 0.95f) * 0.5f, p.z), new Vector3(1f, 0.95f - g, 1f), Quaternion.Euler(0f, 6f, 0f));
+            ChalkParts.Slat(r, Dark, p + Vector3.up * 1f, new Vector3(cx, MillUp - 0.6f, cz), 0.3f, 0.34f, Vector3.up);
+        }
+        r.Add(SolidShape.Round, Oak, new Vector3(cx, 1.75f, cz), new Vector3(0.75f, 3.1f, 0.75f), Quaternion.identity);
+        ChalkParts.Slat(r, Dark, new Vector3(cx - 2.4f, 1.1f, cz), new Vector3(cx + 2.4f, 1.1f, cz), 0.34f, 0.34f, Vector3.up);
     }
 
     public static void TowerOf(KitRecipe r, SettlementBuilding h, float foot)

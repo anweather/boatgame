@@ -23,18 +23,12 @@ public static class ChalkGreens
     {
         var s = l.plan.Square(ChalkQuarter.MarketHill);
         Vector2 P(float x, float z) => s.at + new Vector2(x, z);
-        l.Piece("market house", new Vector3(s.at.x + 3.4f, s.Level(P(8f, 2f)), s.at.y - 1.6f), 0f, r =>
-        {
-            MarketHouse(r);
-        });
+        l.Piece("market house", new Vector3(s.at.x + 3.4f, s.Level(P(8f, 2f)), s.at.y - 1.6f), 0f, r => MarketHouse(r));
         l.Stand(ChalkThings.Bales(31, 3, 2, 2), P(10.2f, 2.9f), 0f);
         l.Stand(ChalkThings.Bench(32, "wool grader", 2.4f), P(6f, 0.4f), 0f);
         l.Stand(ChalkThings.Heap(33, "scales"), P(7.8f, 1.8f), 0f);
         l.Stand(ChalkThings.Heap(34, "fleeces"), P(5f, 3f), 0f);
-        l.Piece("well-head", l.On(P(-5.4f, 1.6f)), 0f, r =>
-        {
-            WellHead(r);
-        });
+        l.Piece("well-head", l.On(P(-5.4f, 1.6f)), 0f, r => WellHead(r));
         l.Piece("standing sarsen", l.On(P(-1.4f, -4.8f)), 20f, r =>
         {
             var g = new Grown(r);

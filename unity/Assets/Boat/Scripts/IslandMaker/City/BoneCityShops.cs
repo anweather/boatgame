@@ -295,17 +295,7 @@ public static class BoneCityShops
         bool hump = Seeded.Unit(r.seed, InnGrowth + 6) < InnHumpShare;
         float full = r.frontage - Inset * 2f, w = hump ? full * InnBesideHump : full * Mathf.Lerp(InnNarrowest, 1f, narrow), x0 = Inset + (right ? full - w : 0f), porch = 1.4f, z0 = Inset + porch;
         float d = (r.depth - Inset - z0) * Mathf.Lerp(InnShortest, 1f, shorter), plinth = 0.5f, wall = 1.6f, eave = plinth + wall, rise = Mathf.Lerp(3f, 3.4f, grown);
-        if (hump)
-        {
-            float hw = full - w - 0.2f, hx = right ? Inset : Inset + w + 0.2f;
-            Hump(r, hx, z0 + 0.8f, hw, Mathf.Min(InnHumpDeep, d - 1f), InnHumpHigh, 2, float.NaN);
-            KelpCourses(r, hx + 0.05f, hw - 0.1f, z0 + 0.8f + EndArchIn + 0.05f, Mathf.Min(InnHumpDeep, d - 1f) - EndArchIn * 2f - 0.1f, InnHumpHigh + 0.2f, 2, v.age == 3);
-        }
-        else if (full - w > InnScreenRoom)
-        {
-            float sx = right ? Inset + 0.15f : Inset + full - 0.15f;
-            PlateWall(r, new Vector3(sx, 0f, z0), false, Mathf.Min(InnScreenLong, d), 0f, 1.7f, right ? -1f : 1f, 0f, 0f);
-        }
+        HumpOrScreenBeside(r, v, right, hump, full, w, z0, d);
         float door = w * 0.5f + (Mathf.FloorToInt(other * 2.999f) - 1) * InnDoorOff, doorHalf = 0.7f, mid = x0 + w * 0.5f;
         KitParts.Wall(r, Vertebra, null, null, new Vector3(x0, 0f, z0), true, w, plinth, 0.45f, 0f, new KitOpening(door - doorHalf, doorHalf * 2f, 2.1f));
         KitParts.Wall(r, Vertebra, null, null, new Vector3(x0, 0f, z0 + d - 0.45f), true, w, plinth, 0.45f, 0f);
@@ -349,6 +339,21 @@ public static class BoneCityShops
         InnRoom(r, w, x0, z0, d, mid, cz);
         r.Block(SolidShape.Box, Baleen, new Vector3(x0, 0f, z0), new Vector3(x0 + w, eave, z0 + d));
         r.Block(SolidShape.Prism, Kelp, new Vector3(x0, eave, z0), new Vector3(x0 + w, eave + rise + 0.3f, z0 + d));
+    }
+
+    static void HumpOrScreenBeside(KitRecipe r, KitVariant v, bool right, bool hump, float full, float w, float z0, float d)
+    {
+        if (hump)
+        {
+            float hw = full - w - 0.2f, hx = right ? Inset : Inset + w + 0.2f;
+            Hump(r, hx, z0 + 0.8f, hw, Mathf.Min(InnHumpDeep, d - 1f), InnHumpHigh, 2, float.NaN);
+            KelpCourses(r, hx + 0.05f, hw - 0.1f, z0 + 0.8f + EndArchIn + 0.05f, Mathf.Min(InnHumpDeep, d - 1f) - EndArchIn * 2f - 0.1f, InnHumpHigh + 0.2f, 2, v.age == 3);
+        }
+        else if (full - w > InnScreenRoom)
+        {
+            float sx = right ? Inset + 0.15f : Inset + full - 0.15f;
+            PlateWall(r, new Vector3(sx, 0f, z0), false, Mathf.Min(InnScreenLong, d), 0f, 1.7f, right ? -1f : 1f, 0f, 0f);
+        }
     }
 
     static void InnRoom(KitRecipe r, float w, float x0, float z0, float d, float mid, float cz)

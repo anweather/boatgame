@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using static HulkThings;
@@ -44,14 +43,10 @@ public static class HulkOwnThings
                 Board(c, CityLooks.Slate);
                 for (int k = 0; k < 18; k++) c.Box(k % 7 == 3 ? Red : Bleached, V(-0.3f + 0.12f * (k % 6), 1.42f - 0.16f * (k / 6), 0.055f), V(0.05f, 0.11f, 0.01f));
                 break;
-            case "a lamp kept for a drowned ship":
-                LampForADrownedShip(c);
-                break;
+            case "a lamp kept for a drowned ship": LampForADrownedShip(c); break;
             case "a steering oar with notches for his children":
             case "a red oar":
-            case "five little oars":
-                OarsKept(c, own);
-                break;
+            case "five little oars": OarsKept(c, own); break;
             case "a quilt of every ship's sail":
                 g.Leaf(6, 6, (i, j) => V(-0.42f + 0.14f * i, 1.8f - 0.2f * j, 0.06f + 0.02f * Mathf.Sin(2f * i + j)), CityLooks.OldSail);
                 for (int k = 0; k < 24; k++) c.Box(new[] { CityLooks.TanSail, Linen, CityLooks.Woad, RigShapes.Sail, CityLooks.Madder, CityLooks.OldSail }[(k * 5 + k / 4) % 6], V(-0.32f + 0.21f * (k % 4), 1.7f - 0.19f * (k / 4), 0.09f), V(0.19f, 0.17f, 0.012f));
@@ -60,47 +55,31 @@ public static class HulkOwnThings
                 HulkWorkbench.Chart(c, V(0f, 1.3f, 0.03f), V(0.86f, 0.7f, 0.02f), Quaternion.identity);
                 for (int k = 0; k < 11; k++) foreach (float a in new[] { 45f, -45f }) c.Box(k == 6 ? Red : OldTar, V(-0.34f + 0.68f * c.U(k, 9471), 1.04f + 0.5f * c.U(k, 9472), 0.05f), V(0.07f, 0.014f, 0.008f), Quaternion.Euler(0f, 0f, a));
                 break;
-            case "a row of brass sounding leads":
-                SoundingLeads(c, g);
-                break;
+            case "a row of brass sounding leads": SoundingLeads(c, g); break;
             case "a figurehead with no face yet":
                 HulkLandingKit.Figurehead(g, V(0f, 1.28f, 0.12f), Vector3.forward, 0.62f, 23, Bleached, Fresh);
                 c.Box(OldTar, V(0f, 0.14f, 0.24f), V(0.6f, 0.28f, 0.4f));
                 break;
             case "a board of forty knots":
-            case "a rope with every knot of a year":
-                FortyKnots(c, g);
-                break;
-            case "a cradle made of a boat":
-                Cradle(who.cover).draw(c);
-                break;
+            case "a rope with every knot of a year": FortyKnots(c, g); break;
+            case "a cradle made of a boat": Cradle(who.cover).draw(c); break;
             case "a cask bed":
                 RigShapes.Cask(g, V(0f, 0.3f, 0.26f), 0.7f, 0.26f, true, 0f, Fresh);
                 foreach (float x in new[] { -0.2f, 0.2f }) c.Box(OldTar, V(x, 0.14f, 0.26f), V(0.08f, 0.28f, 0.4f));
                 break;
-            case "a cracked ship's bell":
-                CrackedShipsBell(c, g);
-                break;
-            case "a compass in a box":
-                CompassBox(c, g);
-                break;
+            case "a cracked ship's bell": CrackedShipsBell(c, g); break;
+            case "a compass in a box": CompassBox(c, g); break;
             case "a mermaid off a prow":
                 HulkLandingKit.Figurehead(g, V(0f, 1.35f, 0.14f), Vector3.forward, 0.66f, 2, CityLooks.Woad, Bleached);
                 c.Rope(V(-0.4f, 1.5f, 0.01f), V(0.4f, 1.5f, 0.01f), 0.02f, 0.03f);
                 break;
-            case "a tackle that lifts the bed":
-                TackleOverTheBed(c, g);
-                break;
+            case "a tackle that lifts the bed": TackleOverTheBed(c, g); break;
             case "a rope he made at ten years old":
                 g.Tube(Enumerable.Range(0, 60).Select(k => V((0.1f + 0.0045f * k) * Mathf.Cos(0.42f * k), 1.3f + (0.1f + 0.0045f * k) * Mathf.Sin(0.42f * k), 0.06f)).ToArray(), _ => 0.018f, 5, (_, j) => j % 4 == 0 ? CityLooks.OldRope : Rope);
                 c.Box(Bleached, V(0f, 0.84f, 0.04f), V(0.3f, 0.09f, 0.02f));
                 break;
-            case "a parrot's perch":
-                ParrotsPerch(c, g);
-                break;
-            case "scales for silver":
-                SilverScales(c);
-                break;
+            case "a parrot's perch": ParrotsPerch(c, g); break;
+            case "scales for silver": SilverScales(c); break;
             case "a wheel off his last ship":
                 HulkLandingTown.HelmWheel(g, V(0f, 1.22f, 0.16f), Vector3.back, 0.36f);
                 break;
@@ -109,9 +88,7 @@ public static class HulkOwnThings
                 for (int k = 0; k < 3; k++) c.Spar(Iron, V(0.2f * Mathf.Cos(2.1f * k), 0f, 0.27f + 0.2f * Mathf.Sin(2.1f * k)), V(0.14f * Mathf.Cos(2.1f * k), 0.2f, 0.27f + 0.14f * Mathf.Sin(2.1f * k)), 0.05f, 5);
                 c.Spar(Fresh, V(0.05f, 0.5f, 0.27f), V(0.3f, 1.3f, 0.1f), 0.04f);
                 break;
-            case "a lantern shaped like a fish":
-                FishLantern(c, g);
-                break;
+            case "a lantern shaped like a fish": FishLantern(c, g); break;
             case "his father's mallet":
                 Shelf(c, 0.9f);
                 g.Tube(new[] { V(-0.24f, 1.03f, 0.2f), V(0.24f, 1.03f, 0.2f) }, _ => 0.09f, 10, (i, _) => i % 5 == 0 ? Iron : Brown);
@@ -121,24 +98,16 @@ public static class HulkOwnThings
                 g.Leaf(6, 2, (i, j) => V(-0.42f + 0.14f * i, 1.6f - 0.2f * j * (1f - 0.12f * i) - 0.02f * i, 0.06f + 0.02f * Mathf.Sin(2f * i)), Red);
                 c.Box(Gilt, V(-0.2f, 1.44f, 0.09f), V(0.1f, 0.1f, 0.01f), Quaternion.Euler(0f, 0f, 45f));
                 break;
-            case "a ship's log, kept every day":
-                ShipsLog(c);
-                break;
-            case "a jar with an old eel":
-                EelInAJar(c, g);
-                break;
-            case "two of everything":
-                TwoEverything(c, g);
-                break;
+            case "a ship's log, kept every day": ShipsLog(c); break;
+            case "a jar with an old eel": EelInAJar(c, g); break;
+            case "two of everything": TwoEverything(c, g); break;
             case "a doll from a wreck":
                 Shelf(c, 0.66f);
                 g.Tube(new[] { V(0f, 0.69f, 0.2f), V(0f, 0.86f, 0.2f), V(0f, 1f, 0.18f) }, t => 0.13f - 0.08f * t, 8, (_, _) => CityLooks.Madder);
                 g.Tube(new[] { V(0f, 0.98f, 0.18f), V(0f, 1.05f, 0.18f), V(0f, 1.13f, 0.18f) }, t => 0.035f + 0.03f * Mathf.Sin(Mathf.PI * t), 8, (_, _) => Bleached);
                 break;
             case "a chair by the pump":
-            case "a chair of white driftwood":
-                ChairFromAPump(who, c, own);
-                break;
+            case "a chair of white driftwood": ChairFromAPump(who, c, own); break;
             case "a mountain of oakum":
                 RigShapes.NetHeap(g, V(0f, 0f, 0.26f), 0.42f, 0.25f, 1f, 5, CityLooks.Stockfish);
                 break;
@@ -147,12 +116,8 @@ public static class HulkOwnThings
                 g.Tube(new[] { V(-0.32f, 1.12f, 0.1f), V(-0.1f, 1.18f, 0.12f), V(0.12f, 1.36f, 0.12f), V(0.3f, 1.4f, 0.1f), V(0.38f, 1.32f, 0.1f) }, t => 0.05f + 0.07f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, t * 1.15f)), 8, (_, _) => CityLooks.Madder);
                 g.Tube(new[] { V(0.1f, 1.24f, 0.12f), V(0.26f, 1.22f, 0.12f), V(0.36f, 1.27f, 0.1f) }, t => 0.045f - 0.035f * t, 7, (_, _) => Bleached);
                 break;
-            case "a brass pump that has never leaked":
-                BrassPump(c, g);
-                break;
-            case "a curtain of shells":
-                ShellCurtain(c, g);
-                break;
+            case "a brass pump that has never leaked": BrassPump(c, g); break;
+            case "a curtain of shells": ShellCurtain(c, g); break;
             case "an axe for the lashings":
                 Board(c, Red);
                 c.Spar(Fresh, V(-0.26f, 1.1f, 0.09f), V(0.2f, 1.36f, 0.09f), 0.045f);

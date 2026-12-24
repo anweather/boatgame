@@ -157,7 +157,7 @@ public sealed class YardLaying
         float byDoor = DoorAlong(h);
 
         if (!Had(i, ThingKind.Woodpile)) Woodpile(i, h, lee, side);
-        if (h.household.Lone) Put(i, ThingKind.Stool, h.FrontAt(side * 1.3f, 0.75f), h.FrontTurn + 25f * (U(h, 1) - 0.5f), YardUse.PushedBack);
+        if (h.household.Lone) Put(i, ThingKind.Stool, h.FrontAt(side * 1.3f, 0.75f), h.WallTurn(0) + 25f * (U(h, 1) - 0.5f), YardUse.PushedBack);
         else SeatsInTheSun(i, h, sunny, side);
         TradeThings(i, h, -side);
 
@@ -203,7 +203,7 @@ public sealed class YardLaying
         int warm = sunny == 0 ? (side > 0f ? 3 : 2) : sunny;
         float tableTurn = 24f * (U(h, 4) - 0.5f);
         if (!Had(i, ThingKind.Table) && First(
-            () => Put(i, ThingKind.Table, h.FrontAt(side * (1.9f + 0.6f * U(h, 2)), 1.9f + 0.4f * U(h, 3)), h.FrontTurn + tableTurn, YardUse.Set),
+            () => Put(i, ThingKind.Table, h.FrontAt(side * (1.9f + 0.6f * U(h, 2)), 1.9f + 0.4f * U(h, 3)), h.WallTurn(0) + tableTurn, YardUse.Set),
             () => Put(i, ThingKind.Table, h.WallAt(warm, h.LengthOf(warm) * 0.2f, 1.8f), h.WallTurn(warm) + tableTurn, YardUse.Set),
             () => Put(i, ThingKind.Table, h.WallAt(1, 0f, 1.8f), h.WallTurn(1) + tableTurn, YardUse.Set)))
         {
@@ -232,31 +232,15 @@ public sealed class YardLaying
     {
         switch (h.household.trade)
         {
-            case YardTrade.Fisher:
-                FishingThings(i, h, side);
-                break;
-            case YardTrade.Farmer:
-                FarmingThings(i, h, side);
-                break;
-            case YardTrade.Smith:
-                SmithingThings(i, h, side);
-                break;
+            case YardTrade.Fisher: FishingThings(i, h, side); break;
+            case YardTrade.Farmer: FarmingThings(i, h, side); break;
+            case YardTrade.Smith: SmithingThings(i, h, side); break;
             case YardTrade.Miller:
-            case YardTrade.Baker:
-                MillingThings(i, h, side);
-                break;
-            case YardTrade.Woodman:
-                WoodcuttingThings(i, h, side);
-                break;
-            case YardTrade.Quarryman:
-                QuarryingThings(i, h, side);
-                break;
-            case YardTrade.Cottager:
-                CottagersThings(i, h, side);
-                break;
-            case YardTrade.Gentry:
-                Against(i, ThingKind.Trough, Gable(side), 0f, 0.45f, YardUse.Set, 0f);
-                break;
+            case YardTrade.Baker: MillingThings(i, h, side); break;
+            case YardTrade.Woodman: WoodcuttingThings(i, h, side); break;
+            case YardTrade.Quarryman: QuarryingThings(i, h, side); break;
+            case YardTrade.Cottager: CottagersThings(i, h, side); break;
+            case YardTrade.Gentry: Against(i, ThingKind.Trough, Gable(side), 0f, 0.45f, YardUse.Set, 0f); break;
         }
     }
 
@@ -281,13 +265,13 @@ public sealed class YardLaying
         if (U(h, 44) < 0.6f) LeantOnTheGable(i, h, side, ThingKind.Pitchfork, 0.3f);
         if (U(h, 45) < 0.4f) LeantOnTheGable(i, h, side, ThingKind.Scythe, -0.5f);
         if (U(h, 46) < 0.5f) LeantOnTheGable(i, h, side, ThingKind.Rake, 1.1f);
-        Put(i, ThingKind.Barrow, h.FrontAt(side * 2.6f, 2.2f), h.FrontTurn + 60f + 40f * U(h, 47), U(h, 48) < 0.4f ? YardUse.Tipped : YardUse.Set);
+        Put(i, ThingKind.Barrow, h.FrontAt(side * 2.6f, 2.2f), h.WallTurn(0) + 60f + 40f * U(h, 47), U(h, 48) < 0.4f ? YardUse.Tipped : YardUse.Set);
         if (U(h, 49) < 0.6f) Against(i, ThingKind.HenCoop, 1, (U(h, 50) - 0.5f) * (h.wide - 1.2f), 0.45f, YardUse.Set, 0f);
     }
 
     void SmithingThings(int i, YardHome h, float side)
     {
-        if (Put(i, ThingKind.Anvil, h.FrontAt(side * 2.4f, 2.3f), h.FrontTurn + 20f * (U(h, 60) - 0.5f), YardUse.Set))
+        if (Put(i, ThingKind.Anvil, h.FrontAt(side * 2.4f, 2.3f), h.WallTurn(0) + 20f * (U(h, 60) - 0.5f), YardUse.Set))
             Put(i, ThingKind.Bucket, things[^1].at + h.Across * side * 0.75f, 0f, YardUse.Set);
         LeantByTheDoor(i, h, side, ThingKind.Shovel, 1.3f, 61);
         Against(i, ThingKind.Barrel, Gable(side), h.deep * 0.2f, 0.35f, YardUse.Set, 0f);
@@ -295,16 +279,16 @@ public sealed class YardLaying
 
     void MillingThings(int i, YardHome h, float side)
     {
-        Put(i, ThingKind.Sack, h.FrontAt(side * 1.4f, 0.4f), h.FrontTurn, YardUse.Set, false, 0f, h.Across);
-        Put(i, ThingKind.Sack, h.FrontAt(side * 1.95f, 0.45f), h.FrontTurn + 70f, YardUse.Tipped, false, 0f, h.Across);
+        Put(i, ThingKind.Sack, h.FrontAt(side * 1.4f, 0.4f), h.WallTurn(0), YardUse.Set, false, 0f, h.Across);
+        Put(i, ThingKind.Sack, h.FrontAt(side * 1.95f, 0.45f), h.WallTurn(0) + 70f, YardUse.Tipped, false, 0f, h.Across);
         LeantByTheDoor(i, h, side, ThingKind.Shovel, 2.6f, 70);
-        if (h.household.trade == YardTrade.Miller) Put(i, ThingKind.Barrow, h.FrontAt(side * 2.8f, 2.2f), h.FrontTurn + 70f, YardUse.Set);
+        if (h.household.trade == YardTrade.Miller) Put(i, ThingKind.Barrow, h.FrontAt(side * 2.8f, 2.2f), h.WallTurn(0) + 70f, YardUse.Set);
     }
 
     void WoodcuttingThings(int i, YardHome h, float side)
     {
         LeantOnTheGable(i, h, side, ThingKind.Ladder, 0f);
-        Put(i, ThingKind.Barrow, h.FrontAt(side * 2.6f, 2.2f), h.FrontTurn + 50f + 40f * U(h, 80), U(h, 81) < 0.4f ? YardUse.Tipped : YardUse.Set);
+        Put(i, ThingKind.Barrow, h.FrontAt(side * 2.6f, 2.2f), h.WallTurn(0) + 50f + 40f * U(h, 80), U(h, 81) < 0.4f ? YardUse.Tipped : YardUse.Set);
         Put(i, ThingKind.Basket, h.FrontAt(side * 1.3f, 0.8f), 0f, YardUse.Set);
         if (U(h, 82) < 0.5f) LeantByTheDoor(i, h, side, ThingKind.Spade, 1.6f, 83);
     }
@@ -313,7 +297,7 @@ public sealed class YardLaying
     {
         LeantByTheDoor(i, h, side, ThingKind.Shovel, 1.2f, 90);
         if (U(h, 92) < 0.6f) LeantByTheDoor(i, h, side, ThingKind.Spade, 1.55f, 93);
-        Put(i, ThingKind.Barrow, h.FrontAt(side * 2.6f, 2.2f), h.FrontTurn + 60f + 40f * U(h, 95), YardUse.Tipped);
+        Put(i, ThingKind.Barrow, h.FrontAt(side * 2.6f, 2.2f), h.WallTurn(0) + 60f + 40f * U(h, 95), YardUse.Tipped);
     }
 
     void CottagersThings(int i, YardHome h, float side)

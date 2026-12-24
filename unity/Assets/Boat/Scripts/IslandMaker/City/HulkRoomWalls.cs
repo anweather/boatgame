@@ -8,6 +8,8 @@ public static class HulkRoomWalls
 {
     const string Iron = RigShapes.Iron, Bleached = RigShapes.Bleached;
 
+    static Vector3 V(float x, float y, float z) => new(x, y, z);
+
     static void OnTheWalls(HulkCraft c, HulkRoom room, IReadOnlyList<Vector2> shut, int most)
     {
         var g = c.g;
@@ -34,42 +36,46 @@ public static class HulkRoomWalls
             if (shut.Any(q => Vector2.Distance(q, at) < 0.75f) || room.placed.Any(q => q.thing.high > 0.95f && Mathf.Abs(Vector2.Dot(at - q.at, q.Along)) < q.thing.wide * 0.5f + 0.42f && Mathf.Abs(Vector2.Dot(at - q.at, q.In)) < 0.9f)) continue;
             g.at = new Vector3(at.x + into.x * 0.02f, room.floor, at.y + into.y * 0.02f);
             g.turn = Quaternion.Euler(0f, Mathf.Atan2(into.x, into.y) * Mathf.Rad2Deg, 0f);
-            Vector3 V(float x, float y, float z) => new(x, y, z);
-            switch ((hung + Mathf.Abs(c.seed)) % 7)
-            {
-                case 0:
-                    RigShapes.Coil(g, V(0f, 1.2f, 0.05f), 0.02f, 1, 0.01f);
-                    for (int j = 0; j < 4; j++) RigShapes.Fender(g, V(0f, 1.3f - 0.012f * j, 0.06f + 0.035f * j), Vector3.forward, 0.17f + 0.008f * j, 0.022f, j);
-                    c.Spar(Iron, V(0f, 1.5f, 0f), V(0f, 1.52f, 0.2f), 0.03f, 4);
-                    break;
-                case 1:
-                    c.Box(OldPlank, V(0f, 1.36f, 0.09f), V(0.7f, 0.03f, 0.17f));
-                    c.Spar(Fresh, V(-0.35f, 1.44f, 0.17f), V(0.35f, 1.44f, 0.17f), 0.018f, 4);
-                    for (int j = 0; j < 4; j++) c.Pot(V(-0.25f + 0.16f * j, 1.375f, 0.09f), 0.13f + 0.04f * (j % 2), j % 2 == 0 ? CityLooks.Cob : CityLooks.Smoked);
-                    break;
-                case 2:
-                    c.Box(OldTar, V(0f, 1.62f, 0.03f), V(0.7f, 0.08f, 0.04f));
-                    c.Hung(new[] { CityLooks.TanSail, CityLooks.Madder, CityLooks.Woad }[Mathf.Abs(c.seed) % 3], V(-0.28f, 1.6f, 0.06f), V(-0.02f, 1.6f, 0.06f), 0.85f, 1);
-                    c.Hung(OldTar, V(0.06f, 1.6f, 0.06f), V(0.3f, 1.6f, 0.06f), 0.7f, 2);
-                    break;
-                case 3:
-                    RigShapes.Net(g, V(-0.5f, 1.75f, 0.05f), V(0.5f, 1.75f, 0.05f), V(0.34f, 1.05f, 0.09f), V(-0.4f, 1.15f, 0.09f), 0.1f, 0.12f, CityLooks.Net);
-                    foreach (float x in new[] { -0.2f, 0.12f, 0.3f }) g.Tube(new[] { V(x - 0.05f, 1.2f + 0.3f * Mathf.Abs(x), 0.09f), V(x + 0.05f, 1.2f + 0.3f * Mathf.Abs(x), 0.09f) }, _ => 0.045f, 7, (_, _) => x > 0f ? Red : Bleached);
-                    break;
-                case 4:
-                    foreach (float d in new[] { -1f, 1f }) c.Spar(d < 0f ? Fresh : Plank, V(-0.52f * d, 0.9f, 0.1f), V(0.52f * d, 1.72f, 0.1f), 0.045f, 5);
-                    foreach (float d in new[] { -1f, 1f }) c.Box(d < 0f ? Red : Bleached, V(0.44f * d, 1.6f, 0.11f), V(0.32f, 0.13f, 0.022f), Quaternion.Euler(0f, 0f, 38f * d));
-                    break;
-                case 5:
-                    c.Box(Bleached, V(0f, 1.42f, 0.03f), V(0.95f, 0.2f, 0.035f));
-                    for (int j = 0; j < 7; j++) c.Box(OldTar, V(-0.36f + 0.12f * j, 1.42f, 0.052f), V(j % 2 == 0 ? 0.02f : 0.06f, 0.12f, 0.006f));
-                    break;
-                default:
-                    for (int j = 0; j < 4; j++) c.Box(new[] { CityLooks.OldSail, CityLooks.TanSail, RigShapes.Sail, CityLooks.Cloth }[j], V(-0.3f + 0.2f * j, 1.4f + 0.04f * (j % 2), 0.03f), V(0.19f, 0.5f + 0.08f * (j % 2), 0.012f));
-                    c.Spar(OldPlank, V(-0.44f, 1.7f, 0.04f), V(0.44f, 1.7f, 0.04f), 0.03f, 5);
-                    break;
-            }
+            HangOne(c, g, hung);
             hung++;
+        }
+    }
+
+    static void HangOne(HulkCraft c, Grown g, int hung)
+    {
+        switch ((hung + Mathf.Abs(c.seed)) % 7)
+        {
+            case 0:
+                RigShapes.Coil(g, V(0f, 1.2f, 0.05f), 0.02f, 1, 0.01f);
+                for (int j = 0; j < 4; j++) RigShapes.Fender(g, V(0f, 1.3f - 0.012f * j, 0.06f + 0.035f * j), Vector3.forward, 0.17f + 0.008f * j, 0.022f, j);
+                c.Spar(Iron, V(0f, 1.5f, 0f), V(0f, 1.52f, 0.2f), 0.03f, 4);
+                break;
+            case 1:
+                c.Box(OldPlank, V(0f, 1.36f, 0.09f), V(0.7f, 0.03f, 0.17f));
+                c.Spar(Fresh, V(-0.35f, 1.44f, 0.17f), V(0.35f, 1.44f, 0.17f), 0.018f, 4);
+                for (int j = 0; j < 4; j++) c.Pot(V(-0.25f + 0.16f * j, 1.375f, 0.09f), 0.13f + 0.04f * (j % 2), j % 2 == 0 ? CityLooks.Cob : CityLooks.Smoked);
+                break;
+            case 2:
+                c.Box(OldTar, V(0f, 1.62f, 0.03f), V(0.7f, 0.08f, 0.04f));
+                c.Hung(new[] { CityLooks.TanSail, CityLooks.Madder, CityLooks.Woad }[Mathf.Abs(c.seed) % 3], V(-0.28f, 1.6f, 0.06f), V(-0.02f, 1.6f, 0.06f), 0.85f, 1);
+                c.Hung(OldTar, V(0.06f, 1.6f, 0.06f), V(0.3f, 1.6f, 0.06f), 0.7f, 2);
+                break;
+            case 3:
+                RigShapes.Net(g, V(-0.5f, 1.75f, 0.05f), V(0.5f, 1.75f, 0.05f), V(0.34f, 1.05f, 0.09f), V(-0.4f, 1.15f, 0.09f), 0.1f, 0.12f, CityLooks.Net);
+                foreach (float x in new[] { -0.2f, 0.12f, 0.3f }) g.Tube(new[] { V(x - 0.05f, 1.2f + 0.3f * Mathf.Abs(x), 0.09f), V(x + 0.05f, 1.2f + 0.3f * Mathf.Abs(x), 0.09f) }, _ => 0.045f, 7, (_, _) => x > 0f ? Red : Bleached);
+                break;
+            case 4:
+                foreach (float d in new[] { -1f, 1f }) c.Spar(d < 0f ? Fresh : Plank, V(-0.52f * d, 0.9f, 0.1f), V(0.52f * d, 1.72f, 0.1f), 0.045f, 5);
+                foreach (float d in new[] { -1f, 1f }) c.Box(d < 0f ? Red : Bleached, V(0.44f * d, 1.6f, 0.11f), V(0.32f, 0.13f, 0.022f), Quaternion.Euler(0f, 0f, 38f * d));
+                break;
+            case 5:
+                c.Box(Bleached, V(0f, 1.42f, 0.03f), V(0.95f, 0.2f, 0.035f));
+                for (int j = 0; j < 7; j++) c.Box(OldTar, V(-0.36f + 0.12f * j, 1.42f, 0.052f), V(j % 2 == 0 ? 0.02f : 0.06f, 0.12f, 0.006f));
+                break;
+            default:
+                for (int j = 0; j < 4; j++) c.Box(new[] { CityLooks.OldSail, CityLooks.TanSail, RigShapes.Sail, CityLooks.Cloth }[j], V(-0.3f + 0.2f * j, 1.4f + 0.04f * (j % 2), 0.03f), V(0.19f, 0.5f + 0.08f * (j % 2), 0.012f));
+                c.Spar(OldPlank, V(-0.44f, 1.7f, 0.04f), V(0.44f, 1.7f, 0.04f), 0.03f, 5);
+                break;
         }
     }
 

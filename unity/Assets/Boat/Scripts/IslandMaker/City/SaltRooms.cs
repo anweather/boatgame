@@ -116,18 +116,23 @@ public static class SaltRooms
             roof.Against(3, "crocks", 0.52f, 0.54f, SaltThings.Crocks(1, seed + 2), 0.5f);
             foreach (var extra in new[] { "string bed", "cushions", "crocks" }) r.placed.Remove("left out: " + extra);
             roof.Middle("roof mat", 1.9f, 0.9f, SaltThings.Rug(Bush, Frond, 1.9f, 0.9f), 0.45f, 0.3f, 0f, true);
-            float px = t + tower + 0.4f;
-            r.Begin(KitPart.Post, Palm);
-            foreach (float x in new[] { px, x1 - 0.12f }) SaltParts.Bar(r, Palm, new Vector3(x, SaltQuarterKit.Roof, z1 - 1.95f), new Vector3(x, SaltQuarterKit.Roof + 2.15f, z1 - 1.95f), 0.08f);
-            SaltParts.Bar(r, Palm, new Vector3(px - 0.2f, SaltQuarterKit.Roof + 2.12f, z1 - 1.95f), new Vector3(x1, SaltQuarterKit.Roof + 2.12f, z1 - 1.95f), 0.07f);
-            if (seed % 2 == 0) SaltParts.Matting(r, new Vector3(px, SaltQuarterKit.Roof + 2.2f, z1 - 2f), x1 - px - 0.1f, 2f, true, seed + 6, Bush, 0.1f);
-            else SaltParts.Awning(r, new Vector3(px, SaltQuarterKit.Roof + 2.3f, z1), new Vector3(x1, SaltQuarterKit.Roof + 2.3f, z1), new Vector3(x1, SaltQuarterKit.Roof + 2.12f, z1 - 1.95f), new Vector3(px, SaltQuarterKit.Roof + 2.12f, z1 - 1.95f), seed % 3 == 0 ? Deep : Pink, 0.3f, seed);
+            RoofShade(r, seed, t, x1, z1, tower);
         }
         for (int k = beds; k < sleepers; k++) great.Against(k % 2 == 0 ? 3 : 1, "mat to sleep on", 1.86f, 0.84f, SaltThings.RolledBed(a), 0.5f);
         if (r.placed.Contains("left out: mat to sleep on")) r.placed.Add("a sleeper with no bed");
         r.Threshold(new Vector3(workDoor > 0f ? workDoor - 0.35f : t + 0.4f, 0f, c.front - 0.4f), new Vector3(workDoor > 0f ? workDoor + 0.35f : t + 1.1f, 2f, c.court0 + 0.4f), c.front + 0.2f);
         if (dado != null && !c.shop) Dado(r, dado, t, z0, c.split, z1, true, true, false);
         Dado(r, dado == Rose ? Old : Rose, c.split + 0.25f, z0, x1, z1, true, false);
+    }
+
+    static void RoofShade(KitRecipe r, int seed, float t, float x1, float z1, float tower)
+    {
+        float px = t + tower + 0.4f;
+        r.Begin(KitPart.Post, Palm);
+        foreach (float x in new[] { px, x1 - 0.12f }) SaltParts.Bar(r, Palm, new Vector3(x, SaltQuarterKit.Roof, z1 - 1.95f), new Vector3(x, SaltQuarterKit.Roof + 2.15f, z1 - 1.95f), 0.08f);
+        SaltParts.Bar(r, Palm, new Vector3(px - 0.2f, SaltQuarterKit.Roof + 2.12f, z1 - 1.95f), new Vector3(x1, SaltQuarterKit.Roof + 2.12f, z1 - 1.95f), 0.07f);
+        if (seed % 2 == 0) SaltParts.Matting(r, new Vector3(px, SaltQuarterKit.Roof + 2.2f, z1 - 2f), x1 - px - 0.1f, 2f, true, seed + 6, Bush, 0.1f);
+        else SaltParts.Awning(r, new Vector3(px, SaltQuarterKit.Roof + 2.3f, z1), new Vector3(x1, SaltQuarterKit.Roof + 2.3f, z1), new Vector3(x1, SaltQuarterKit.Roof + 2.12f, z1 - 1.95f), new Vector3(px, SaltQuarterKit.Roof + 2.12f, z1 - 1.95f), seed % 3 == 0 ? Deep : Pink, 0.3f, seed);
     }
 
     static void WorkRoomThings(float work0, float work1, int seed, string work, string a, string b, SaltRoom room)

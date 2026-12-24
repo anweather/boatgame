@@ -37,14 +37,7 @@ public static class BoneTownPlaces
             }
         }
         l.taken.Add((c + new Vector2(1f, 0f), 2f));
-        l.Put("the market's fire", c.x + 1f, c.y, 0f, (r, seed) =>
-        {
-            for (int k = 0; k < 10; k++) BoneSkin.Drum(r, new Vector3(1.05f * Mathf.Cos(0.628f * k), -0.05f, 1.05f * Mathf.Sin(0.628f * k)), 0.55f, 0.46f, seed + k, k % 3 == 0 ? CityLooks.Soot : null);
-            BoneHomeThings.Flame(r, new Vector3(0f, 0.1f, 0f), 1f, seed);
-            BoneSkin.Drum(r, new Vector3(0f, 0.95f, 0f), 0.95f, 0.6f, seed + 20, CityLooks.Soot);
-            foreach (float a in new[] { 0.4f, 2.5f, 4.6f }) BoneSkin.Rib(r, new[] { new Vector3(1.3f * Mathf.Cos(a), 0f, 1.3f * Mathf.Sin(a)), new Vector3(0.8f * Mathf.Cos(a), 1.5f, 0.8f * Mathf.Sin(a)), new Vector3(-0.1f * Mathf.Cos(a), 2.7f, -0.1f * Mathf.Sin(a)) }, 0.09f, 0.05f, seed);
-            BoneSkin.Smoke(r, new Vector3(0f, 2.6f, 0f), 0.9f);
-        });
+        MarketFire(l, c);
         for (int k = 0; k < 4; k++)
         {
             float a = 0.785f + 1.571f * k;
@@ -85,6 +78,18 @@ public static class BoneTownPlaces
             });
         }
         l.Loose("ambergris censer", 256.4f, 196.6f, 80f, 0.7f, BoneThings.Censer);
+    }
+
+    static void MarketFire(BoneLaying l, Vector2 c)
+    {
+        l.Put("the market's fire", c.x + 1f, c.y, 0f, (r, seed) =>
+        {
+            for (int k = 0; k < 10; k++) BoneSkin.Drum(r, new Vector3(1.05f * Mathf.Cos(0.628f * k), -0.05f, 1.05f * Mathf.Sin(0.628f * k)), 0.55f, 0.46f, seed + k, k % 3 == 0 ? CityLooks.Soot : null);
+            BoneHomeThings.Flame(r, new Vector3(0f, 0.1f, 0f), 1f, seed);
+            BoneSkin.Drum(r, new Vector3(0f, 0.95f, 0f), 0.95f, 0.6f, seed + 20, CityLooks.Soot);
+            foreach (float a in new[] { 0.4f, 2.5f, 4.6f }) BoneSkin.Rib(r, new[] { new Vector3(1.3f * Mathf.Cos(a), 0f, 1.3f * Mathf.Sin(a)), new Vector3(0.8f * Mathf.Cos(a), 1.5f, 0.8f * Mathf.Sin(a)), new Vector3(-0.1f * Mathf.Cos(a), 2.7f, -0.1f * Mathf.Sin(a)) }, 0.09f, 0.05f, seed);
+            BoneSkin.Smoke(r, new Vector3(0f, 2.6f, 0f), 0.9f);
+        });
     }
 
     public static readonly Vector2[] Water = { new(219.6f, 169.4f), new(283f, 194.6f), new(171f, 236f), new(223.6f, 268.6f), new(230.6f, 211f), new(301.6f, 239.4f), new(312f, 186.6f), new(150f, 258f) };

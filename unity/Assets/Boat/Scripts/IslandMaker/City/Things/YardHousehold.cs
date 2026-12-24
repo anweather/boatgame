@@ -63,6 +63,8 @@ public readonly struct YardHome
 
     public Vector2 Across => new(-front.y, front.x);
 
+    public float Turn => YardSite.Bearing(-front);
+
     public Vector2 Wall(int side) => side switch
     {
         0 => front,
@@ -74,8 +76,6 @@ public readonly struct YardHome
     public float HalfOf(int side) => side < 2 ? deep * 0.5f : wide * 0.5f;
 
     public float LengthOf(int side) => side < 2 ? wide : deep;
-
-    public float FrontTurn => YardSite.Bearing(front);
 
     public Vector2 FrontAt(float along, float outward) => door + Across * along + front * outward;
 

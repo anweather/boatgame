@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -10,78 +8,30 @@ public sealed partial class GiantThings
     {
         switch (work)
         {
-            case GiantWork.Breath:
-                BreathWork();
-                break;
-            case GiantWork.ScaleMend:
-                ScaleMendWork();
-                break;
-            case GiantWork.Ropewalk:
-                RopewalkWork();
-                break;
-            case GiantWork.Cook:
-                CookWork();
-                break;
-            case GiantWork.Oldest:
-                OldestWork();
-                break;
-            case GiantWork.Weave:
-                WeaveWork();
-                break;
-            case GiantWork.Drums:
-                DrumsWork();
-                break;
-            case GiantWork.Lashing:
-                LashingWork();
-                break;
-            case GiantWork.Sorting:
-                SortingWork();
-                break;
-            case GiantWork.Pearls:
-                PearlsWork();
-                break;
-            case GiantWork.Nets:
-                NetsWork();
-                break;
-            case GiantWork.Goats:
-                GoatsWork();
-                break;
-            case GiantWork.Oil:
-                OilWork();
-                break;
-            case GiantWork.Diving:
-                DivingWork();
-                break;
-            case GiantWork.Tally:
-                TallyWork();
-                break;
-            case GiantWork.Baskets:
-                BasketsWork();
-                break;
-            case GiantWork.Dyeing:
-                DyeingWork();
-                break;
-            case GiantWork.Pilot:
-                PilotWork();
-                break;
-            case GiantWork.BoatLash:
-                BoatLashWork();
-                break;
-            case GiantWork.Fish:
-                FishWork();
-                break;
-            case GiantWork.Watch:
-                WatchWork();
-                break;
-            case GiantWork.Selling:
-                SellingWork();
-                break;
-            case GiantWork.Water:
-                WaterWork();
-                break;
-            case GiantWork.Barnacles:
-                BarnaclesWork();
-                break;
+            case GiantWork.Breath: BreathWork(); break;
+            case GiantWork.ScaleMend: ScaleMendWork(); break;
+            case GiantWork.Ropewalk: RopewalkWork(); break;
+            case GiantWork.Cook: CookWork(); break;
+            case GiantWork.Oldest: OldestWork(); break;
+            case GiantWork.Weave: WeaveWork(); break;
+            case GiantWork.Drums: DrumsWork(); break;
+            case GiantWork.Lashing: LashingWork(); break;
+            case GiantWork.Sorting: SortingWork(); break;
+            case GiantWork.Pearls: PearlsWork(); break;
+            case GiantWork.Nets: NetsWork(); break;
+            case GiantWork.Goats: GoatsWork(); break;
+            case GiantWork.Oil: OilWork(); break;
+            case GiantWork.Diving: DivingWork(); break;
+            case GiantWork.Tally: TallyWork(); break;
+            case GiantWork.Baskets: BasketsWork(); break;
+            case GiantWork.Dyeing: DyeingWork(); break;
+            case GiantWork.Pilot: PilotWork(); break;
+            case GiantWork.BoatLash: BoatLashWork(); break;
+            case GiantWork.Fish: FishWork(); break;
+            case GiantWork.Watch: WatchWork(); break;
+            case GiantWork.Selling: SellingWork(); break;
+            case GiantWork.Water: WaterWork(); break;
+            case GiantWork.Barnacles: BarnaclesWork(); break;
             default:
                 Peg(1.74f, -0.7f, 0.7f);
                 Cloth(V(-0.55f, 1.72f, 0.14f), V(0.35f, 1.72f, 0.14f), 0.95f, CityLooks.Linen);

@@ -12,71 +12,33 @@ public static class SaltTradeThings
         k.Begin(KitPart.Beam, Palm);
         switch (trade)
         {
-            case "scales":
-                ScalesWork(k);
-                break;
-            case "weights":
-                WeightsWork(k);
-                break;
-            case "loom":
-                LoomWork(k);
-                break;
-            case "ropes":
-                RopesWork(k);
-                break;
+            case "scales": ScalesWork(k); break;
+            case "weights": WeightsWork(k); break;
+            case "loom": LoomWork(k); break;
+            case "ropes": RopesWork(k); break;
             case "panes":
                 for (int i = 0; i < 7; i++) k.Add(SolidShape.Box, i % 3 == 0 ? Glass : SaltParts.Gypsum, new Vector3(-0.75f + 0.12f * i, 0.42f, 0.16f + 0.03f * i), new Vector3(0.025f, 0.8f, 0.52f), Quaternion.Euler(0f, 0f, -8f));
                 for (int i = 0; i < 3; i++) SaltParts.Lantern(k, new Vector3(0.3f + 0.3f * i, 0.2f, 0.4f - 0.1f * i), 0.32f, false);
                 break;
-            case "feathers":
-                FeathersWork(seed, k);
-                break;
-            case "crystals":
-                CrystalsWork(k);
-                break;
+            case "feathers": FeathersWork(seed, k); break;
+            case "crystals": CrystalsWork(k); break;
             case "yokes":
                 for (int i = 0; i < 4; i++) SaltParts.Jar(k, new Vector3(-0.75f + 0.5f * i, 0f, 0.3f), 0.44f, 0.6f, i % 2 == 0 ? Rose : Old, 10, SaltParts.Blue);
                 foreach (float x in new[] { -0.5f, 0.4f }) SaltParts.Bar(k, Palm, new Vector3(x, 0.05f, 0.62f), new Vector3(x + 0.2f, 1.6f, 0.06f), 0.06f);
                 break;
-            case "carvings":
-                CarvingsWork(k);
-                break;
-            case "pan map":
-                PanMapWork(k);
-                break;
-            case "brine clock":
-                BrineClockWork(k);
-                break;
-            case "dates":
-                DatesWork(seed, k);
-                break;
-            case "barge":
-                BargeWork(k);
-                break;
-            case "drums":
-                DrumsWork(k);
-                break;
-            case "loaves":
-                LoavesWork(k);
-                break;
-            case "tiles":
-                TilesWork(k);
-                break;
-            case "rakes":
-                RakesWork(k);
-                break;
-            case "shrimp":
-                ShrimpWork(k);
-                break;
-            case "nets":
-                NetsWork(seed, k);
-                break;
-            case "stilts":
-                StiltsWork(k);
-                break;
-            case "vats":
-                VatsWork(k);
-                break;
+            case "carvings": CarvingsWork(k); break;
+            case "pan map": PanMapWork(k); break;
+            case "brine clock": BrineClockWork(k); break;
+            case "dates": DatesWork(seed, k); break;
+            case "barge": BargeWork(k); break;
+            case "drums": DrumsWork(k); break;
+            case "loaves": LoavesWork(k); break;
+            case "tiles": TilesWork(k); break;
+            case "rakes": RakesWork(k); break;
+            case "shrimp": ShrimpWork(k); break;
+            case "nets": NetsWork(seed, k); break;
+            case "stilts": StiltsWork(k); break;
+            case "vats": VatsWork(k); break;
             default: throw new ArgumentException($"no such trade: {trade}");
         }
     };

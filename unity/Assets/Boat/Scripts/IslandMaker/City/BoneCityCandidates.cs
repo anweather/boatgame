@@ -55,17 +55,7 @@ public static class BoneCityCandidates
                 break;
             case 2:
             {
-                float len = r.frontage - Inset * 2f, deep = r.depth - Inset * 2f, rise = 3f;
-                for (int i = 0; i < 3; i++)
-                {
-                    float x = Inset + EndArchIn + (len - EndArchIn * 2f) * i / 2f;
-                    KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x - 0.3f, 0f, Inset), new Vector3(x + 0.3f, 0.4f, Inset + 0.6f));
-                    KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x - 0.3f, 0f, Inset + deep - 0.6f), new Vector3(x + 0.3f, 0.4f, Inset + deep));
-                    KitParts.Arch(r, Rib, null, Inset + 0.3f, Inset + deep - 0.3f, x, 0.3f, 0.4f, 0f, rise - 0.4f - (i == 1 ? UnderKelp : 0f), 0.28f, false);
-                }
-                KitParts.ShingleRoof(r, Kelp, null, new Vector3(Inset + EndArchIn, 0f, Inset + 0.05f), len - EndArchIn * 2f, deep - 0.1f, rise + 0.2f, false, 1f, 6);
-                KitParts.Screen(r, null, Baleen, new Vector3(Inset + 0.25f, 0f, Inset + 0.6f), false, deep - 1.2f, 2.2f, 8, 1, 0.08f);
-                KitParts.Screen(r, null, Baleen, new Vector3(Inset + len - 0.35f, 0f, Inset + 0.6f), false, deep - 1.2f, 2.2f, 8, 1, 0.08f);
+                SideToTheStreet(r);
                 KitParts.Arch(r, Rib, Vertebra, mid - 0.75f, mid + 0.75f, Inset + 0.15f, 0.2f, 0f, 0.3f, 1.9f, 0.16f);
                 KitParts.ShingleRoof(r, Kelp, null, new Vector3(mid - 0.85f, 0f, Inset + 0.1f), 1.7f, 1.6f, 2.4f, true, 1f, 4);
                 Doorway(r, mid, Inset + 0.35f, 0.9f, 1.9f);
@@ -74,17 +64,7 @@ public static class BoneCityCandidates
             case 3:
             {
                 Hump(r, Inset, Inset, w, 8.4f, 4.8f, 3, mid);
-                float z = Inset + EndArchIn + 0.2f;
-                KitBuildings.Slab(r, KitPart.Wall, CityLooks.Opening, new Vector3(mid - 0.4f, 2.6f, z - 0.1f), new Vector3(mid + 0.4f, 3.6f, z - 0.06f));
-                KitBuildings.Slab(r, KitPart.Beam, Rib, new Vector3(mid - 0.6f, 2.45f, z - 0.2f), new Vector3(mid + 0.6f, 2.6f, z - 0.06f));
-                KitBuildings.Slab(r, KitPart.Beam, Rib, new Vector3(mid - 0.6f, 3.6f, z - 0.2f), new Vector3(mid + 0.6f, 3.72f, z - 0.06f));
-                for (int s = -1; s <= 1; s += 2)
-                    KitParts.Beam(r, Rib, new Vector3(mid + s * 0.3f, 0f, z - 1.1f), new Vector3(mid + s * 0.3f, 2.6f, z - 0.15f), 0.08f);
-                for (float y = 0.4f; y < 2.5f; y += 0.4f)
-                {
-                    float t = y / 2.6f;
-                    KitBuildings.Slab(r, KitPart.Beam, Rib, new Vector3(mid - 0.3f, y, Mathf.Lerp(z - 1.1f, z - 0.15f, t) - 0.03f), new Vector3(mid + 0.3f, y + 0.05f, Mathf.Lerp(z - 1.1f, z - 0.15f, t) + 0.03f));
-                }
+                LoftOpening(r, mid);
                 break;
             }
             case 4:
@@ -96,18 +76,7 @@ public static class BoneCityCandidates
             }
             case 5:
             {
-                float body = w - 1.6f;
-                Hump(r, Inset, Inset, body, 6.8f, 3f, 2, Inset + body * 0.5f);
-                float x0 = Inset + body - 0.4f, x1 = Inset + w;
-                for (float z = Inset + 0.6f; z < Inset + 6.5f; z += 2.8f)
-                {
-                    KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x1 - 0.4f, 0f, z - 0.2f), new Vector3(x1, 0.3f, z + 0.2f));
-                    KitParts.Beam(r, Rib, new Vector3(x1 - 0.2f, 0.3f, z), new Vector3(x0, 2.3f, z), 0.12f);
-                }
-                float run = x1 - x0, fall = 2.3f, len = Mathf.Sqrt(run * run + fall * fall), angle = Mathf.Atan2(fall, run) * Mathf.Rad2Deg;
-                r.Begin(KitPart.ShingleRoof, Kelp);
-                r.Add(SolidShape.Box, Kelp, new Vector3((x0 + x1) * 0.5f, fall * 0.5f + 0.1f, Inset + 3.5f), new Vector3(len, 0.1f, 6.6f), Quaternion.Euler(0f, 0f, -angle));
-                KitParts.Screen(r, null, Baleen, new Vector3(x0 + 0.2f, 0f, Inset + 0.4f), true, run - 0.5f, 1.2f, 4, 1, 0.08f);
+                LeanToBeside(r, w);
                 break;
             }
             case 6:
@@ -130,6 +99,52 @@ public static class BoneCityCandidates
         }
         r.Door(mid, 0.9f, 1.9f, Inset);
         r.Block(SolidShape.Prism, Kelp, new Vector3(Inset, 0f, Inset), new Vector3(r.frontage - Inset, 3f, r.depth - Inset));
+    }
+
+    static void SideToTheStreet(KitRecipe r)
+    {
+        float len = r.frontage - Inset * 2f, deep = r.depth - Inset * 2f, rise = 3f;
+        for (int i = 0; i < 3; i++)
+        {
+            float x = Inset + EndArchIn + (len - EndArchIn * 2f) * i / 2f;
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x - 0.3f, 0f, Inset), new Vector3(x + 0.3f, 0.4f, Inset + 0.6f));
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x - 0.3f, 0f, Inset + deep - 0.6f), new Vector3(x + 0.3f, 0.4f, Inset + deep));
+            KitParts.Arch(r, Rib, null, Inset + 0.3f, Inset + deep - 0.3f, x, 0.3f, 0.4f, 0f, rise - 0.4f - (i == 1 ? UnderKelp : 0f), 0.28f, false);
+        }
+        KitParts.ShingleRoof(r, Kelp, null, new Vector3(Inset + EndArchIn, 0f, Inset + 0.05f), len - EndArchIn * 2f, deep - 0.1f, rise + 0.2f, false, 1f, 6);
+        KitParts.Screen(r, null, Baleen, new Vector3(Inset + 0.25f, 0f, Inset + 0.6f), false, deep - 1.2f, 2.2f, 8, 1, 0.08f);
+        KitParts.Screen(r, null, Baleen, new Vector3(Inset + len - 0.35f, 0f, Inset + 0.6f), false, deep - 1.2f, 2.2f, 8, 1, 0.08f);
+    }
+
+    static void LoftOpening(KitRecipe r, float mid)
+    {
+        float z = Inset + EndArchIn + 0.2f;
+        KitBuildings.Slab(r, KitPart.Wall, CityLooks.Opening, new Vector3(mid - 0.4f, 2.6f, z - 0.1f), new Vector3(mid + 0.4f, 3.6f, z - 0.06f));
+        KitBuildings.Slab(r, KitPart.Beam, Rib, new Vector3(mid - 0.6f, 2.45f, z - 0.2f), new Vector3(mid + 0.6f, 2.6f, z - 0.06f));
+        KitBuildings.Slab(r, KitPart.Beam, Rib, new Vector3(mid - 0.6f, 3.6f, z - 0.2f), new Vector3(mid + 0.6f, 3.72f, z - 0.06f));
+        for (int s = -1; s <= 1; s += 2)
+            KitParts.Beam(r, Rib, new Vector3(mid + s * 0.3f, 0f, z - 1.1f), new Vector3(mid + s * 0.3f, 2.6f, z - 0.15f), 0.08f);
+        for (float y = 0.4f; y < 2.5f; y += 0.4f)
+        {
+            float t = y / 2.6f;
+            KitBuildings.Slab(r, KitPart.Beam, Rib, new Vector3(mid - 0.3f, y, Mathf.Lerp(z - 1.1f, z - 0.15f, t) - 0.03f), new Vector3(mid + 0.3f, y + 0.05f, Mathf.Lerp(z - 1.1f, z - 0.15f, t) + 0.03f));
+        }
+    }
+
+    static void LeanToBeside(KitRecipe r, float w)
+    {
+        float body = w - 1.6f;
+        Hump(r, Inset, Inset, body, 6.8f, 3f, 2, Inset + body * 0.5f);
+        float x0 = Inset + body - 0.4f, x1 = Inset + w;
+        for (float z = Inset + 0.6f; z < Inset + 6.5f; z += 2.8f)
+        {
+            KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x1 - 0.4f, 0f, z - 0.2f), new Vector3(x1, 0.3f, z + 0.2f));
+            KitParts.Beam(r, Rib, new Vector3(x1 - 0.2f, 0.3f, z), new Vector3(x0, 2.3f, z), 0.12f);
+        }
+        float run = x1 - x0, fall = 2.3f, len = Mathf.Sqrt(run * run + fall * fall), angle = Mathf.Atan2(fall, run) * Mathf.Rad2Deg;
+        r.Begin(KitPart.ShingleRoof, Kelp);
+        r.Add(SolidShape.Box, Kelp, new Vector3((x0 + x1) * 0.5f, fall * 0.5f + 0.1f, Inset + 3.5f), new Vector3(len, 0.1f, 6.6f), Quaternion.Euler(0f, 0f, -angle));
+        KitParts.Screen(r, null, Baleen, new Vector3(x0 + 0.2f, 0f, Inset + 0.4f), true, run - 0.5f, 1.2f, 4, 1, 0.08f);
     }
 
     static void HutCandidate(KitRecipe r, int k)

@@ -55,20 +55,25 @@ public static class SaltPanYards
             }
         else if (name is "the back pan" or "the first pan" or "the wide pan" or "the rakers' pan" or "the west pan")
         {
-            int lines = Mathf.RoundToInt((x1 - x0) / 5f);
-            for (int i = 1; i < lines; i++)
+            RakedRidges(New, x0, z0, x1, z1, seed);
+        }
+    }
+
+    static void RakedRidges(Func<string, float, float, SaltYard> New, float x0, float z0, float x1, float z1, int seed)
+    {
+        int lines = Mathf.RoundToInt((x1 - x0) / 5f);
+        for (int i = 1; i < lines; i++)
+        {
+            if (U(seed, i, 8823) < 0.35f) continue;
+            float x = Mathf.Lerp(x0, x1, i / (float)lines), from = Mathf.Lerp(z0 + 2f, z1 - 8f, U(seed, i, 8825) * 0.5f), to = Mathf.Lerp(from + 5f, z1 - 1.5f, U(seed, i, 8827));
+            var y = New("raked ridge", x, (from + to) * 0.5f);
+            var g = new Grown(y.r);
+            int n = Mathf.Max(3, Mathf.RoundToInt((to - from) / 1.4f));
+            g.Sheet(4, n, (a, j) =>
             {
-                if (U(seed, i, 8823) < 0.35f) continue;
-                float x = Mathf.Lerp(x0, x1, i / (float)lines), from = Mathf.Lerp(z0 + 2f, z1 - 8f, U(seed, i, 8825) * 0.5f), to = Mathf.Lerp(from + 5f, z1 - 1.5f, U(seed, i, 8827));
-                var y = New("raked ridge", x, (from + to) * 0.5f);
-                var g = new Grown(y.r);
-                int n = Mathf.Max(3, Mathf.RoundToInt((to - from) / 1.4f));
-                g.Sheet(4, n, (a, j) =>
-                {
-                    float u = a / 4f * 2f - 1f, end = Mathf.Sin(Mathf.PI * Mathf.Clamp01((j + 0.15f) / (n + 0.3f)));
-                    return y.W(x + u * 0.55f * (0.5f + 0.5f * end) + 0.2f * TestGround.Noise(j * 0.7f, i, 8829), -0.02f + 0.3f * end * (1f - u * u), Mathf.Lerp(from, to, j / (float)n));
-                }, (_, j) => j % 3 == 1 ? Block : Pillar, false, false);
-            }
+                float u = a / 4f * 2f - 1f, end = Mathf.Sin(Mathf.PI * Mathf.Clamp01((j + 0.15f) / (n + 0.3f)));
+                return y.W(x + u * 0.55f * (0.5f + 0.5f * end) + 0.2f * TestGround.Noise(j * 0.7f, i, 8829), -0.02f + 0.3f * end * (1f - u * u), Mathf.Lerp(from, to, j / (float)n));
+            }, (_, j) => j % 3 == 1 ? Block : Pillar, false, false);
         }
     }
 
@@ -117,22 +122,21 @@ public static class SaltPanYards
             var y = New(k % 2 == 0 ? "glasswort to burn" : "white sand", x, z);
             SaltParts.Heap(y.r, y.W(x, Land, z), 1.3f, 0.9f, k % 2 == 0 ? Bush : Sand, k, false, 12);
         }
-        foreach (var (x, z, turn) in new[] { (176.6f, 311.6f, 90f), (176.6f, 315.2f, 90f), (355f, 262f, 180f), (360f, 262f, 180f), (365f, 262f, 180f), (369.6f, 262f, 180f), (208.8f, 300.8f, 0f), (199.4f, 309.6f, -25f), (164f, 301.2f, 0f), (196.4f, 321f, -90f) })
+        ConeRacks(New);
+        ByTheWorksRoad(New);
+        for (int k = 0; k < 6; k++)
         {
-            var y = New("salt-cone rack", x, z);
-            SaltThings.Put(y.r, "salt-cone rack", 0f, Datum + Land, 0f, turn, k =>
-            {
-                k.Begin(KitPart.Plank, Palm);
-                for (int row = 0; row < 3; row++)
-                {
-                    k.Box(Grey, new Vector3(-1.4f, 0.3f + 0.55f * row, 0f), new Vector3(1.4f, 0.35f + 0.55f * row, 0.6f));
-                    for (int i = 0; i < 7; i++) SaltParts.Cone(k, new Vector3(-1.2f + 0.4f * i, 0.35f + 0.55f * row, 0.3f), 0.3f, 0.4f);
-                }
-                foreach (float a in new[] { -1.42f, 0f, 1.42f }) SaltParts.Bar(k, Palm, new Vector3(a, 0f, 0.3f), new Vector3(a, 1.75f, 0.3f), 0.09f);
-            });
-            y.r.near.AddRange(y.r.within);
-            y.r.within.Clear();
+            float x = 179.6f + (k > 3 ? -21f + 3.6f * (k - 4) : 0f), z = k > 3 ? 306.8f : 308.6f + 2.4f * k;
+            var y = New("salt drying on mats", x, z);
+            y.Box(k % 2 == 0 ? Frond : Bush, x - 1.5f, Land, z - 0.95f, x + 1.5f, Land + 0.05f, z + 0.95f);
+            for (int i = 0; i < 3; i++) SaltParts.Heap(y.r, y.W(x - 0.9f + 0.9f * i, Land + 0.03f, z + 0.12f * (i - 1)), 0.52f, 0.2f, k == 2 ? Rose : Pillar, k * 7 + i, false, 9);
         }
+        foreach (var (x, z, turn) in new[] { (357f, 250.6f, 85f), (366f, 253f, -95f), (289f, 254.6f, 90f), (175.4f, 307f, 70f) }) Sled(New, x, z, turn);
+        BarrelsAndSigns(New);
+    }
+
+    static void ByTheWorksRoad(Func<string, float, float, SaltYard> New)
+    {
         for (int k = 0; k < 9; k++)
         {
             float x = 153f + 6.1f * k, z = k % 2 == 0 ? 301.2f : 308.2f;
@@ -157,15 +161,26 @@ public static class SaltPanYards
                     break;
             }
         }
-        for (int k = 0; k < 6; k++)
+    }
+
+    static void ConeRacks(Func<string, float, float, SaltYard> New)
+    {
+        foreach (var (x, z, turn) in new[] { (176.6f, 311.6f, 90f), (176.6f, 315.2f, 90f), (355f, 262f, 180f), (360f, 262f, 180f), (365f, 262f, 180f), (369.6f, 262f, 180f), (208.8f, 300.8f, 0f), (199.4f, 309.6f, -25f), (164f, 301.2f, 0f), (196.4f, 321f, -90f) })
         {
-            float x = 179.6f + (k > 3 ? -21f + 3.6f * (k - 4) : 0f), z = k > 3 ? 306.8f : 308.6f + 2.4f * k;
-            var y = New("salt drying on mats", x, z);
-            y.Box(k % 2 == 0 ? Frond : Bush, x - 1.5f, Land, z - 0.95f, x + 1.5f, Land + 0.05f, z + 0.95f);
-            for (int i = 0; i < 3; i++) SaltParts.Heap(y.r, y.W(x - 0.9f + 0.9f * i, Land + 0.03f, z + 0.12f * (i - 1)), 0.52f, 0.2f, k == 2 ? Rose : Pillar, k * 7 + i, false, 9);
+            var y = New("salt-cone rack", x, z);
+            SaltThings.Put(y.r, "salt-cone rack", 0f, Datum + Land, 0f, turn, k =>
+            {
+                k.Begin(KitPart.Plank, Palm);
+                for (int row = 0; row < 3; row++)
+                {
+                    k.Box(Grey, new Vector3(-1.4f, 0.3f + 0.55f * row, 0f), new Vector3(1.4f, 0.35f + 0.55f * row, 0.6f));
+                    for (int i = 0; i < 7; i++) SaltParts.Cone(k, new Vector3(-1.2f + 0.4f * i, 0.35f + 0.55f * row, 0.3f), 0.3f, 0.4f);
+                }
+                foreach (float a in new[] { -1.42f, 0f, 1.42f }) SaltParts.Bar(k, Palm, new Vector3(a, 0f, 0.3f), new Vector3(a, 1.75f, 0.3f), 0.09f);
+            });
+            y.r.near.AddRange(y.r.within);
+            y.r.within.Clear();
         }
-        foreach (var (x, z, turn) in new[] { (357f, 250.6f, 85f), (366f, 253f, -95f), (289f, 254.6f, 90f), (175.4f, 307f, 70f) }) Sled(New, x, z, turn);
-        BarrelsAndSigns(New);
     }
 
     static void BarrelsAndSigns(Func<string, float, float, SaltYard> New)

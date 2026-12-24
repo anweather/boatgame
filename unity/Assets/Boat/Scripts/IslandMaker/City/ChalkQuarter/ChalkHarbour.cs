@@ -164,42 +164,14 @@ public static class ChalkHarbour
         At(Stack(4, 7f, 4, 3, CityLooks.FreshPlank), 32.5f, 13.2f, 90f);
         At(Stack(5, 6f, 4, 2, Oak), 27.4f, 30f, 10f);
         At(Stack(6, 7.5f, 5, 3, CityLooks.FreshPlank), 63.6f, 26f, 5f);
-        At(ChalkThings.Piece("crooked oaks", 5f, 3f, 7, r =>
-        {
-            CrookedOaks(r);
-        }), 9f, 26.5f, 60f);
-        At(ChalkThings.Piece("saw pit", 6f, 2.6f, 8, r =>
-        {
-            foreach (float x in new[] { 0.3f, 5.5f }) foreach (float z in new[] { 0.5f, 2f }) ChalkParts.Bar(r, Dark, new Vector3(x, 0f, z + (z < 1f ? -0.35f : 0.35f)), new Vector3(x, 1.75f, z), 0.2f, SolidShape.Box);
-            foreach (float x in new[] { 0.3f, 5.5f }) r.Box(Dark, new Vector3(x - 0.12f, 1.7f, 0.2f), new Vector3(x + 0.12f, 1.92f, 2.4f));
-            r.Box(Oak, new Vector3(-0.4f, 1.92f, 0.9f), new Vector3(6.4f, 2.42f, 1.42f));
-            r.Box(Iron, new Vector3(3.1f, 0.7f, 1.12f), new Vector3(3.36f, 3.2f, 1.15f));
-            foreach (float y in new[] { 0.7f, 3.2f }) ChalkParts.Bar(r, Ash, new Vector3(3.2f, y, 0.8f), new Vector3(3.2f, y, 1.5f), 0.07f);
-            r.Add(SolidShape.Dome, Gold, new Vector3(3.2f, 0.12f, 1.1f), new Vector3(1.7f, 0.34f, 1.3f), Quaternion.identity);
-            r.Box(Oak, new Vector3(0.6f, 1.92f, 1.6f), new Vector3(5.3f, 2f, 2.3f));
-        }), 13.2f, 31.5f, 100f);
-        At(ChalkThings.Piece("steam box", 7f, 2.2f, 9, r =>
-        {
-            foreach (float x in new[] { 2.4f, 4.4f, 6.4f }) foreach (float z in new[] { 0.7f, 1.5f }) ChalkParts.Bar(r, Dark, new Vector3(x, 0f, z), new Vector3(x, 1.1f, z), 0.16f, SolidShape.Box);
-            r.Box(Oak, new Vector3(1.6f, 1.1f, 0.65f), new Vector3(7f, 1.75f, 1.55f));
-            foreach (float x in new[] { 2.2f, 3.7f, 5.2f, 6.7f }) r.Box(Iron, new Vector3(x, 1.07f, 0.61f), new Vector3(x + 0.1f, 1.79f, 1.59f));
-            r.Box(Flint, new Vector3(0f, 0f, 0.3f), new Vector3(1.5f, 1f, 1.9f));
-            r.Add(SolidShape.Dome, CityLooks.OchreBoard, new Vector3(0.75f, 1.35f, 1.1f), new Vector3(1.3f, 0.7f, 1.3f), Quaternion.identity);
-            ChalkThings.Fire(r, new Vector3(0.75f, 0.05f, 0.05f), 9, 1.2f);
-            ChalkParts.Stack(r, new Vector3(0.1f, 0f, 1.95f), 0.7f, 0.6f, 3.4f, 9);
-            for (int k = 0; k < 3; k++) r.Add(SolidShape.Dome, Linen, new Vector3(7.3f + 0.3f * k, 1.8f + 0.5f * k, 1.1f), Vector3.one * (0.5f + 0.25f * k), Quaternion.identity);
-        }), 29.8f, 21.4f, 90f);
-        At(ChalkThings.Piece("the yard's board", 2.4f, 0.4f, 10, r =>
-        {
-            YardBoard(l, r);
-        }), 60.5f, 12.4f, -58f);
+        At(ChalkThings.Piece("crooked oaks", 5f, 3f, 7, r => CrookedOaks(r)), 9f, 26.5f, 60f);
+        At(ChalkThings.Piece("saw pit", 6f, 2.6f, 8, r => SawPit(r)), 13.2f, 31.5f, 100f);
+        At(ChalkThings.Piece("steam box", 7f, 2.2f, 9, r => SteamBox(r)), 29.8f, 21.4f, 90f);
+        At(ChalkThings.Piece("the yard's board", 2.4f, 0.4f, 10, r => YardBoard(l, r)), 60.5f, 12.4f, -58f);
         for (int k = 0; k < 4; k++) At(ChalkThings.Piece("tar barrel", 0.7f, 0.7f, k, r => ChalkParts.Barrel(r, new Vector3(0.35f, 0f, 0.35f), 0.68f, 0.95f, Iron)), 14.6f + 0.8f * (k % 2), 14f + 0.8f * (k / 2), 0f);
         if (l.state == 2)
         {
-            At(ChalkThings.Piece("a rib on the ground", 7f, 5.4f, 12, r =>
-            {
-                RibOnTheGround(r);
-            }), 47f, 13.4f, 90f);
+            At(ChalkThings.Piece("a rib on the ground", 7f, 5.4f, 12, r => RibOnTheGround(r)), 47f, 13.4f, 90f);
         }
         if (l.state >= 4)
             for (int k = 0; k < 2; k++) At(ChalkThings.Piece("a spar on trestles", 11f, 1f, 13 + k, r =>
@@ -207,6 +179,29 @@ public static class ChalkHarbour
                 foreach (float x in new[] { 1.5f, 5.5f, 9.5f }) { ChalkParts.Bar(r, Dark, new Vector3(x, 0f, 0.1f), new Vector3(x, 0.8f, 0.5f), 0.14f, SolidShape.Box); ChalkParts.Bar(r, Dark, new Vector3(x, 0f, 0.9f), new Vector3(x, 0.8f, 0.5f), 0.14f, SolidShape.Box); }
                 ChalkParts.Bar(r, CityLooks.FreshPlank, new Vector3(0f, 1f, 0.5f), new Vector3(11f, 1f, 0.5f), 0.4f);
             }), 46f, 12.6f + 1.4f * k, 90f);
+    }
+
+    static void SawPit(KitRecipe r)
+    {
+        foreach (float x in new[] { 0.3f, 5.5f }) foreach (float z in new[] { 0.5f, 2f }) ChalkParts.Bar(r, Dark, new Vector3(x, 0f, z + (z < 1f ? -0.35f : 0.35f)), new Vector3(x, 1.75f, z), 0.2f, SolidShape.Box);
+        foreach (float x in new[] { 0.3f, 5.5f }) r.Box(Dark, new Vector3(x - 0.12f, 1.7f, 0.2f), new Vector3(x + 0.12f, 1.92f, 2.4f));
+        r.Box(Oak, new Vector3(-0.4f, 1.92f, 0.9f), new Vector3(6.4f, 2.42f, 1.42f));
+        r.Box(Iron, new Vector3(3.1f, 0.7f, 1.12f), new Vector3(3.36f, 3.2f, 1.15f));
+        foreach (float y in new[] { 0.7f, 3.2f }) ChalkParts.Bar(r, Ash, new Vector3(3.2f, y, 0.8f), new Vector3(3.2f, y, 1.5f), 0.07f);
+        r.Add(SolidShape.Dome, Gold, new Vector3(3.2f, 0.12f, 1.1f), new Vector3(1.7f, 0.34f, 1.3f), Quaternion.identity);
+        r.Box(Oak, new Vector3(0.6f, 1.92f, 1.6f), new Vector3(5.3f, 2f, 2.3f));
+    }
+
+    static void SteamBox(KitRecipe r)
+    {
+        foreach (float x in new[] { 2.4f, 4.4f, 6.4f }) foreach (float z in new[] { 0.7f, 1.5f }) ChalkParts.Bar(r, Dark, new Vector3(x, 0f, z), new Vector3(x, 1.1f, z), 0.16f, SolidShape.Box);
+        r.Box(Oak, new Vector3(1.6f, 1.1f, 0.65f), new Vector3(7f, 1.75f, 1.55f));
+        foreach (float x in new[] { 2.2f, 3.7f, 5.2f, 6.7f }) r.Box(Iron, new Vector3(x, 1.07f, 0.61f), new Vector3(x + 0.1f, 1.79f, 1.59f));
+        r.Box(Flint, new Vector3(0f, 0f, 0.3f), new Vector3(1.5f, 1f, 1.9f));
+        r.Add(SolidShape.Dome, CityLooks.OchreBoard, new Vector3(0.75f, 1.35f, 1.1f), new Vector3(1.3f, 0.7f, 1.3f), Quaternion.identity);
+        ChalkThings.Fire(r, new Vector3(0.75f, 0.05f, 0.05f), 9, 1.2f);
+        ChalkParts.Stack(r, new Vector3(0.1f, 0f, 1.95f), 0.7f, 0.6f, 3.4f, 9);
+        for (int k = 0; k < 3; k++) r.Add(SolidShape.Dome, Linen, new Vector3(7.3f + 0.3f * k, 1.8f + 0.5f * k, 1.1f), Vector3.one * (0.5f + 0.25f * k), Quaternion.identity);
     }
 
     static void CrookedOaks(KitRecipe r)

@@ -9,77 +9,41 @@ public static class BoneHomeWork
     {
         switch (what)
         {
-            case "nets":
-                NetsWork(p, seed);
-                break;
-            case "harpoons":
-                HarpoonsWork(p);
-                break;
-            case "loom":
-                LoomWork(p, seed);
-                break;
+            case "nets": NetsWork(p, seed); break;
+            case "harpoons": HarpoonsWork(p); break;
+            case "loom": LoomWork(p, seed); break;
             case "ribs":
                 for (int i = 0; i < 5; i++) BoneSkin.Rib(p, new[] { new Vector3(-0.6f + 0.2f * i, 0f, 0.5f), new Vector3(-0.56f + 0.2f * i, 0.9f, 0.18f), new Vector3(-0.5f + 0.2f * i, 1.7f, 0.2f) }, 0.07f, 0.035f, seed + i, null, 0f, 6, 5, false, false);
                 BoneSkin.Rod(p, BoneSkin.Grey, new Vector3(0.45f, 0.1f, 0.25f), new Vector3(0.85f, 0.14f, 1.1f), 0.09f);
                 break;
-            case "lamps":
-                LampsWork(p, seed);
-                break;
-            case "combs":
-                CombsWork(p, seed);
-                break;
-            case "tallies":
-                TalliesWork(p, seed);
-                break;
-            case "chart":
-                ChartWork(p, seed);
-                break;
-            case "sail":
-                SailWork(p, seed);
-                break;
-            case "ropes":
-                RopesWork(p, seed);
-                break;
+            case "lamps": LampsWork(p, seed); break;
+            case "combs": CombsWork(p, seed); break;
+            case "tallies": TalliesWork(p, seed); break;
+            case "chart": ChartWork(p, seed); break;
+            case "sail": SailWork(p, seed); break;
+            case "ropes": RopesWork(p, seed); break;
             case "casks":
                 for (int i = 0; i < 5; i++) BoneSkin.Drum(p, new Vector3(-0.45f + 0.46f * (i % 3), i < 3 ? 0f : 0.52f, 0.32f + 0.05f * i), 0.46f, 0.52f, seed + i, i == 3 ? BoneSkin.Honey : null, false, 1.08f);
                 break;
-            case "dye pots":
-                DyePotsWork(p, seed);
-                break;
+            case "dye pots": DyePotsWork(p, seed); break;
             case "crab pots":
                 for (int i = 0; i < 3; i++) Creel(p, new Vector3(-0.35f + 0.62f * (i % 2) + 0.2f * (i / 2), 0.42f * (i / 2), 0.4f), seed + i);
                 break;
-            case "hides":
-                HidesWork(p, seed);
-                break;
-            case "boat":
-                BoatWork(p, seed);
-                break;
+            case "hides": HidesWork(p, seed); break;
+            case "boat": BoatWork(p, seed); break;
             case "drums":
                 for (int i = 0; i < 3; i++) DrumOf(p, new Vector3(-0.45f + 0.48f * i, 0f, 0.36f + 0.12f * (i % 2)), 0.44f + 0.06f * (i % 2), 0.4f + 0.12f * i, seed + i);
                 break;
-            case "herbs":
-                HerbsWork(p, seed);
-                break;
-            case "teeth":
-                TeethWork(p, seed);
-                break;
-            case "cradle":
-                CradleWork(p, seed);
-                break;
+            case "herbs": HerbsWork(p, seed); break;
+            case "teeth": TeethWork(p, seed); break;
+            case "cradle": CradleWork(p, seed); break;
             case "masks":
                 for (int i = 0; i < 4; i++) Mask(p, new Vector3(-0.5f + 0.34f * i, 1.3f + 0.22f * (i % 2), 0.12f), seed + i);
                 DrumOf(p, new Vector3(0f, 0f, 0.45f), 0.6f, 0.5f, seed);
                 break;
-            case "loaves":
-                LoavesWork(p, seed);
-                break;
-            case "scales":
-                ScalesWork(p, seed);
-                break;
-            case "fish":
-                FishWork(p, seed);
-                break;
+            case "loaves": LoavesWork(p, seed); break;
+            case "scales": ScalesWork(p, seed); break;
+            case "fish": FishWork(p, seed); break;
             default: throw new ArgumentException($"the bone homes know no {what}");
         }
     }

@@ -35,15 +35,7 @@ public static class ChalkHall
             foreach (var p in holes) Tall(r, f, p);
             Buttresses(r, foot, d, f);
         }
-        foreach (var p in over) Tall(r, front, p);
-        foreach (float x in new[] { 0.6f, mid - 5f, mid + 5f, w - 0.6f })
-        {
-            front.Box(r, Sarsen, x - 0.6f, x + 0.6f, foot, 1f, 0f, 1.4f);
-            front.Box(r, White, x - 0.48f, x + 0.48f, 1f, 7f, 0f, 1.1f);
-            front.Box(r, Flint, x - 0.44f, x + 0.44f, 3.6f, 4.2f, 0f, 1.12f);
-            front.Box(r, Sarsen, x - 0.55f, x + 0.55f, 7f, 7.2f, 0f, 1.2f);
-        }
-        Portal(r, front, door);
+        GreatFront(r, foot, w, mid, door, front, over);
 
         var t = new ChalkParts.Thatch { alongZ = true, a0 = 0f, a1 = w, l0 = 0f, l1 = d, y = top, rise = h.rise, age = 0.3f, over = 1.5f, before = 1.4f, after = 1.2f, thick = 0.75f, hipBefore = 0.3f, hipAfter = 0.55f, hipRun = 4.2f, sag = 0.5f };
         for (int k = 0; k < Bays; k++) foreach (int s in new[] { -1, 1 }) t.brows.Add(new ChalkParts.Eyebrow(d * (k + 0.5f) / Bays, s, 2.6f, 1f));
@@ -76,6 +68,19 @@ public static class ChalkHall
             lit.lamp = new Vector3(mid, 5.2f, d * (k + 0.5f) / 4f);
             r.storeys.Add(lit);
         }
+    }
+
+    static void GreatFront(KitRecipe r, float foot, float w, float mid, ChalkHole door, ChalkFace front, List<ChalkHole> over)
+    {
+        foreach (var p in over) Tall(r, front, p);
+        foreach (float x in new[] { 0.6f, mid - 5f, mid + 5f, w - 0.6f })
+        {
+            front.Box(r, Sarsen, x - 0.6f, x + 0.6f, foot, 1f, 0f, 1.4f);
+            front.Box(r, White, x - 0.48f, x + 0.48f, 1f, 7f, 0f, 1.1f);
+            front.Box(r, Flint, x - 0.44f, x + 0.44f, 3.6f, 4.2f, 0f, 1.12f);
+            front.Box(r, Sarsen, x - 0.55f, x + 0.55f, 7f, 7.2f, 0f, 1.2f);
+        }
+        Portal(r, front, door);
     }
 
     static void Buttresses(KitRecipe r, float foot, float d, ChalkFace f)

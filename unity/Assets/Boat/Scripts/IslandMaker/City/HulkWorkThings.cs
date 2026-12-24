@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using static HulkThings;
@@ -17,84 +15,36 @@ public static class HulkWorkThings
         switch (trade)
         {
             case HulkTrade.Lamps:
-            case HulkTrade.Lanterns:
-                LampsWork(c, g);
-                break;
-            case HulkTrade.Oars:
-                OarsWork(c);
-                break;
-            case HulkTrade.Sails:
-                SailsWork(c, g);
-                break;
-            case HulkTrade.Chandlery:
-                ChandleryWork(c, g);
-                break;
+            case HulkTrade.Lanterns: LampsWork(c, g); break;
+            case HulkTrade.Oars: OarsWork(c); break;
+            case HulkTrade.Sails: SailsWork(c, g); break;
+            case HulkTrade.Chandlery: ChandleryWork(c, g); break;
             case HulkTrade.Charts:
-            case HulkTrade.Berths:
-                ChartsWork(c, g);
-                break;
-            case HulkTrade.Carving:
-                CarvingWork(c, g);
-                break;
+            case HulkTrade.Berths: ChartsWork(c, g); break;
+            case HulkTrade.Carving: CarvingWork(c, g); break;
             case HulkTrade.Nets:
-            case HulkTrade.Twine:
-                NetsWork(c, g);
-                break;
-            case HulkTrade.Casks:
-                CasksWork(c, g);
-                break;
-            case HulkTrade.Bells:
-                BellsWork(c, g);
-                break;
-            case HulkTrade.Salvage:
-                SalvageWork(c, g);
-                break;
-            case HulkTrade.Rope:
-                RopeWork(c, g);
-                break;
-            case HulkTrade.Cooking:
-                CookingWork(c, g);
-                break;
-            case HulkTrade.Caulking:
-                CaulkingWork(c, g);
-                break;
-            case HulkTrade.Blocks:
-                BlocksWork(c);
-                break;
+            case HulkTrade.Twine: NetsWork(c, g); break;
+            case HulkTrade.Casks: CasksWork(c, g); break;
+            case HulkTrade.Bells: BellsWork(c, g); break;
+            case HulkTrade.Salvage: SalvageWork(c, g); break;
+            case HulkTrade.Rope: RopeWork(c, g); break;
+            case HulkTrade.Cooking: CookingWork(c, g); break;
+            case HulkTrade.Caulking: CaulkingWork(c, g); break;
+            case HulkTrade.Blocks: BlocksWork(c); break;
             case HulkTrade.Knots:
-            case HulkTrade.Lashing:
-                KnotsWork(c, g);
-                break;
+            case HulkTrade.Lashing: KnotsWork(c, g); break;
             case HulkTrade.Ledger:
-            case HulkTrade.Log:
-                LedgerWork(c, g);
-                break;
-            case HulkTrade.Ferry:
-                FerryWork(c, g);
-                break;
-            case HulkTrade.Captain:
-                CaptainWork(c);
-                break;
-            case HulkTrade.Ale:
-                AleWork(c, g);
-                break;
+            case HulkTrade.Log: LedgerWork(c, g); break;
+            case HulkTrade.Ferry: FerryWork(c, g); break;
+            case HulkTrade.Captain: CaptainWork(c); break;
+            case HulkTrade.Ale: AleWork(c, g); break;
             case HulkTrade.Eels:
             case HulkTrade.Crab:
-            case HulkTrade.Mussels:
-                EelsWork(c, trade, g);
-                break;
-            case HulkTrade.Rags:
-                RagsWork(c, g);
-                break;
-            case HulkTrade.Pump:
-                PumpWork(c, g);
-                break;
-            case HulkTrade.Oakum:
-                OakumWork(c, g);
-                break;
-            case HulkTrade.Fire:
-                FireWork(c, g);
-                break;
+            case HulkTrade.Mussels: EelsWork(c, trade, g); break;
+            case HulkTrade.Rags: RagsWork(c, g); break;
+            case HulkTrade.Pump: PumpWork(c, g); break;
+            case HulkTrade.Oakum: OakumWork(c, g); break;
+            case HulkTrade.Fire: FireWork(c, g); break;
             case HulkTrade.Driftwood:
                 Bench(c, 1.4f, Bleached);
                 for (int k = 0; k < 7; k++) g.Tube(new[] { V(-0.8f + 0.1f * k, 0.02f, 0.5f), V(-0.76f + 0.1f * k + 0.05f * Mathf.Sin(k), 0.8f, 0.24f), V(-0.74f + 0.1f * k, 1.5f + 0.2f * c.U(k, 9464), 0.06f) }, t => 0.04f - 0.02f * t, 5, (_, _) => k % 2 == 0 ? Bleached : CityLooks.Dulled);

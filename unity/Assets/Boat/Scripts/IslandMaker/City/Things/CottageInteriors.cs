@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // Every lived-in cottage of the valley's fishing quarter and of the six village plans as the interior plan takes it (C147): its walls, door, windows and chimney end exactly as the test grounds draw it (QuarterPieces.Cottage for the quarter, CottageDress for the villages), and its household's trade and standing from its building's household in the settlement plan (SettlementHousehold, set by each maker from its own use of the building: a fisher in the quarter, the cove and the fjord; a farmer, a labourer, the smith or the miller in the field village; a woodman, a charcoal burner or the forester in the forest; a farmer, a quarrier or the miller in the mountains; a reindeer herder (a farmer of the herd) or a sealer (a fisher) on the tundra; the alewife at the cove's alehouse), each laid out by InteriorPlan.
@@ -8,18 +10,11 @@ public static class CottageInteriors
 
     public static readonly string[] Places = { Quarter, CoastalVillage.Key, FieldVillage.Key, FjordVillage.Key, ForestVillage.Key, MountainVillage.Key, TundraVillage.Key };
 
-    static readonly Dictionary<string, List<InteriorLayout>> made = new();
+    static readonly Dictionary<string, Lazy<List<InteriorLayout>>> laid = Places.ToDictionary(p => p, p => new Lazy<List<InteriorLayout>>(() => Cottages(p).ConvertAll(InteriorPlan.Lay)));
 
     static float U(int a, int b, int c) => 0.5f + 0.5f * TestGround.Hash(a, b, c);
 
-    public static List<InteriorLayout> Of(string place)
-    {
-        if (made.TryGetValue(place, out var kept)) return kept;
-        var list = new List<InteriorLayout>();
-        foreach (var c in Cottages(place)) list.Add(InteriorPlan.Lay(c));
-        made[place] = list;
-        return list;
-    }
+    public static List<InteriorLayout> Of(string place) => laid.TryGetValue(place, out var l) ? l.Value : new List<InteriorLayout>();
 
     public static IEnumerable<InteriorLayout> All()
     {

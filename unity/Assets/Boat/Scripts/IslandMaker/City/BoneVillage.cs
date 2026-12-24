@@ -81,12 +81,7 @@ public static class BoneVillage
                 gAt = new Vector2(-SpineHalf - SetBack - GreenWide, 18f);
                 break;
         }
-        plan.greenMin = gAt;
-        plan.greenMax = gAt + new Vector2(GreenWide, GreenDeep);
-        var main = new VillageStreet { spine = true };
-        main.points.Add(new Vector2(0f, 0f));
-        main.points.Add(new Vector2(0f, spine));
-        plan.streets.Add(main);
+        LaySpine(plan, spine, gAt);
         foreach (var (z, side) in ribs)
         {
             var lane = new VillageStreet();
@@ -97,19 +92,7 @@ public static class BoneVillage
         }
         var taken = new List<(Vector2 at, Vector2 front, float w, float d)>();
         taken.Add((plan.GreenMiddle, Vector2.up, GreenWide, GreenDeep));
-        var slots = new List<(Vector2 at, Vector2 front, VillageStreet on)>();
-        foreach (var st in plan.streets)
-            for (int k = 1; k < st.points.Count; k++)
-            {
-                var a = st.points[k - 1];
-                var b = st.points[k];
-                var dir = (b - a).normalized;
-                var normal = new Vector2(dir.y, -dir.x);
-                float len = (b - a).magnitude;
-                for (float t = st.spine ? 4f : 3f; t < len; t += 1f)
-                    foreach (float s in new[] { 1f, -1f })
-                        slots.Add((a + dir * t + normal * (s * (st.Half + SetBack)), -normal * s, st));
-            }
+        List<(Vector2 at, Vector2 front, VillageStreet on)> slots = SlotsAlongTheStreets(plan);
         var middle = plan.GreenMiddle;
         slots.Sort((x, y) => (x.at - middle).sqrMagnitude.CompareTo((y.at - middle).sqrMagnitude));
         int huts = Mathf.RoundToInt(want * HutShare), lastForm = -1;
@@ -125,6 +108,44 @@ public static class BoneVillage
             homes.Add(new VillageThing { piece = VillagePiece.House, at = at, front = slot.front, frontage = size.x, depth = size.y, form = form });
             lastForm = form;
         }
+        HutsDownwind(downwind, huts, homes);
+        for (int k = 0; k < homes.Count; k++) taken[taken.Count - homes.Count + k] = (homes[k].at, homes[k].front, homes[k].frontage, homes[k].depth);
+        plan.parts.AddRange(homes);
+        Green(plan);
+        Midden(plan, taken, downwind);
+        return plan;
+    }
+
+    static void LaySpine(VillagePlan plan, float spine, Vector2 gAt)
+    {
+        plan.greenMin = gAt;
+        plan.greenMax = gAt + new Vector2(GreenWide, GreenDeep);
+        var main = new VillageStreet { spine = true };
+        main.points.Add(new Vector2(0f, 0f));
+        main.points.Add(new Vector2(0f, spine));
+        plan.streets.Add(main);
+    }
+
+    static List<(Vector2 at, Vector2 front, VillageStreet on)> SlotsAlongTheStreets(VillagePlan plan)
+    {
+        var slots = new List<(Vector2 at, Vector2 front, VillageStreet on)>();
+        foreach (var st in plan.streets)
+            for (int k = 1; k < st.points.Count; k++)
+            {
+                var a = st.points[k - 1];
+                var b = st.points[k];
+                var dir = (b - a).normalized;
+                var normal = new Vector2(dir.y, -dir.x);
+                float len = (b - a).magnitude;
+                for (float t = st.spine ? 4f : 3f; t < len; t += 1f)
+                    foreach (float s in new[] { 1f, -1f })
+                        slots.Add((a + dir * t + normal * (s * (st.Half + SetBack)), -normal * s, st));
+            }
+        return slots;
+    }
+
+    static void HutsDownwind(Vector2 downwind, int huts, List<VillageThing> homes)
+    {
         var byWind = new List<VillageThing>(homes);
         byWind.Sort((x, y) => Vector2.Dot(y.at, downwind).CompareTo(Vector2.Dot(x.at, downwind)));
         int made = 0;
@@ -139,11 +160,6 @@ public static class BoneVillage
             h.depth = HutDeep;
             h.form = BoneCityHuts.SingleHut;
         }
-        for (int k = 0; k < homes.Count; k++) taken[taken.Count - homes.Count + k] = (homes[k].at, homes[k].front, homes[k].frontage, homes[k].depth);
-        plan.parts.AddRange(homes);
-        Green(plan);
-        Midden(plan, taken, downwind);
-        return plan;
     }
 
     static int Pick(int seed, int k, int last)

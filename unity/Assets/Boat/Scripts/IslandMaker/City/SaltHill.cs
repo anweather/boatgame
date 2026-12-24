@@ -100,6 +100,25 @@ public static class SaltHill
             float a = 2f * Mathf.PI * i / n, off = Bitten(360f * i / n), d = reach[j] + off * Mathf.Clamp01(reach[j] / 7f), x = c.x + Mathf.Sin(a) * d, z = c.y + Mathf.Cos(a) * d;
             return y.W(x, Land + HillFrom(x, z, reach[j], 360f * i / n) - (j == 0 ? 0.1f : 0f), z);
         }, Look, true, true);
+        LaddersAndShoots(New, p);
+        OnTheBenches(New);
+        var top = OnHill(180f, 0.4f, HillAt(c.x, c.y));
+        var flag = New("the hill's flag", top.x, top.z);
+        SaltParts.Bar(flag.r, Grey, flag.W(c.x, Land + HillHigh * 0.86f, c.y + 1f), flag.W(c.x, Land + HillHigh + 3.4f, c.y + 1f), 0.12f);
+        SaltParts.Awning(flag.r, flag.W(c.x, Land + HillHigh + 3.3f, c.y + 1f), flag.W(c.x - 2.6f, Land + HillHigh + 2.9f, c.y + 0.7f), flag.W(c.x - 2.4f, Land + HillHigh + 2.3f, c.y + 0.7f), flag.W(c.x, Land + HillHigh + 2.3f, c.y + 1f), Deep, 0.25f, 4);
+        foreach (var (x, z, turn) in new[] { (252.4f, 308.6f, 0f), (249f, 310f, 30f), (227.6f, 309.6f, 0f), (222.8f, 311f, 0f), (262f, 309.4f, 0f) })
+        {
+            var b = New("baskets at the hill's foot", x, z);
+            for (int i = 0; i < 4; i++) SaltParts.Basket(b.r, b.W(x + 0.8f * (i % 2), Land, z + 0.75f * (i / 2)), 0.7f, 0.46f, i == 2 ? null : Pillar, (int)x + i);
+            SaltParts.Heap(b.r, b.W(x + 2.1f, Land, z + 0.6f), 0.95f, 0.8f, Pillar, (int)x, false, 11);
+        }
+        var scale = New("the yard's scales", 233.6f, 303.4f);
+        SaltThings.Put(scale.r, "the yard's scales", 0f, Datum + Land, 0f, 160f, SaltTradeThings.Trade("scales", 3));
+        foreach (var (x, z) in new[] { (257f, 303.6f), (217f, 303f) }) Sled(New, x, z, x > 240f ? 80f : -70f);
+    }
+
+    static void LaddersAndShoots(Func<string, float, float, SaltYard> New, SaltQuarterPlan p)
+    {
         foreach (var (name, foot, head) in HillLadders)
         {
             var l = New("salt ladder", foot.x, foot.z);
@@ -116,6 +135,10 @@ public static class SaltHill
             foreach (float e in new[] { -1f, 1f }) SaltParts.Slat(s.r, Palm, s.W(a.x, a.y + 0.12f, a.z) + side * e, s.W(b.x, b.y + 0.12f, b.z) + side * e, 0.05f, 0.26f, Vector3.up);
             SaltParts.Heap(s.r, s.W(b.x, b.y - 0.55f, b.z) + (b - a).normalized * 0.9f, 1.3f, 0.95f, Pillar, bench, false, 14);
         }
+    }
+
+    static void OnTheBenches(Func<string, float, float, SaltYard> New)
+    {
         for (int k = 0; k < 16; k++)
         {
             int bench = 1 + k % 3;
@@ -126,19 +149,6 @@ public static class SaltHill
             if (k % 3 == 0) SaltParts.Heap(b.r, b.W(at.x, at.y, at.z), 0.8f, 0.7f, Pillar, k, false, 9);
             else SaltParts.Basket(b.r, b.W(at.x, at.y, at.z), 0.72f, 0.46f, k % 3 == 1 ? Pillar : null, k);
         }
-        var top = OnHill(180f, 0.4f, HillAt(c.x, c.y));
-        var flag = New("the hill's flag", top.x, top.z);
-        SaltParts.Bar(flag.r, Grey, flag.W(c.x, Land + HillHigh * 0.86f, c.y + 1f), flag.W(c.x, Land + HillHigh + 3.4f, c.y + 1f), 0.12f);
-        SaltParts.Awning(flag.r, flag.W(c.x, Land + HillHigh + 3.3f, c.y + 1f), flag.W(c.x - 2.6f, Land + HillHigh + 2.9f, c.y + 0.7f), flag.W(c.x - 2.4f, Land + HillHigh + 2.3f, c.y + 0.7f), flag.W(c.x, Land + HillHigh + 2.3f, c.y + 1f), Deep, 0.25f, 4);
-        foreach (var (x, z, turn) in new[] { (252.4f, 308.6f, 0f), (249f, 310f, 30f), (227.6f, 309.6f, 0f), (222.8f, 311f, 0f), (262f, 309.4f, 0f) })
-        {
-            var b = New("baskets at the hill's foot", x, z);
-            for (int i = 0; i < 4; i++) SaltParts.Basket(b.r, b.W(x + 0.8f * (i % 2), Land, z + 0.75f * (i / 2)), 0.7f, 0.46f, i == 2 ? null : Pillar, (int)x + i);
-            SaltParts.Heap(b.r, b.W(x + 2.1f, Land, z + 0.6f), 0.95f, 0.8f, Pillar, (int)x, false, 11);
-        }
-        var scale = New("the yard's scales", 233.6f, 303.4f);
-        SaltThings.Put(scale.r, "the yard's scales", 0f, Datum + Land, 0f, 160f, SaltTradeThings.Trade("scales", 3));
-        foreach (var (x, z) in new[] { (257f, 303.6f), (217f, 303f) }) Sled(New, x, z, x > 240f ? 80f : -70f);
     }
 
     public static void Sled(Func<string, float, float, SaltYard> New, float x, float z, float turn)

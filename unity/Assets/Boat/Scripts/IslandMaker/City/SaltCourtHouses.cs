@@ -70,19 +70,7 @@ public static class SaltCourtHouses
         string dado = (seed % 3) switch { 0 => Rose, 1 => Old, _ => Block };
 
         var face = Form(seed, t);
-        face.stain = 0f;
-        if (c.shop)
-        {
-            int arches = c.inn ? 3 : 2;
-            float each = (w - 1.2f) / arches;
-            for (int k = 0; k < arches; k++) face.With(new Hole(0.6f + each * (k + 0.5f), 0f, each - 0.75f, c.inn ? 2.85f : 2.75f, 1.35f));
-        }
-        else
-        {
-            face.With(new Hole(door, 0f, 1.04f, 2.5f, 1.98f));
-            int panes = w > 11f ? 3 : 2;
-            for (int k = 0; k < panes; k++) face.With(new Hole(Mathf.Lerp(t + 3f, w - 1.3f, panes == 1 ? 0.5f : (float)k / (panes - 1)), 1.95f + 0.25f * (k % 2), 0.42f, 0.78f, 0.45f, HoleKind.Pane));
-        }
+        StreetOpenings(c, w, t, door, face);
         SaltWalls.Wall(r, V(0f, 0f, 0f), V(w, 0f, 0f), low, top, Vector3.back, face);
         for (int side = 0; side < 2; side++)
         {
@@ -195,6 +183,23 @@ public static class SaltCourtHouses
         r.Block(SolidShape.Box, Block, V(0f, 0f, back), V(w, c.tall ? upper : SaltQuarterKit.Roof, d));
         if (r.block.Count > 0) r.Block(SolidShape.Box, Block, V(tx - towerWide * 0.5f, SaltQuarterKit.Roof, tz - towerWide * 0.5f), V(tx + towerWide * 0.5f, high, tz + towerWide * 0.5f));
         if (U(seed, 6, 8213) < 0.6f || rich) SpoutsAndPoles(r, w, seed);
+    }
+
+    static void StreetOpenings(CourtPlan c, float w, float t, float door, SaltWalling face)
+    {
+        face.stain = 0f;
+        if (c.shop)
+        {
+            int arches = c.inn ? 3 : 2;
+            float each = (w - 1.2f) / arches;
+            for (int k = 0; k < arches; k++) face.With(new Hole(0.6f + each * (k + 0.5f), 0f, each - 0.75f, c.inn ? 2.85f : 2.75f, 1.35f));
+        }
+        else
+        {
+            face.With(new Hole(door, 0f, 1.04f, 2.5f, 1.98f));
+            int panes = w > 11f ? 3 : 2;
+            for (int k = 0; k < panes; k++) face.With(new Hole(Mathf.Lerp(t + 3f, w - 1.3f, panes == 1 ? 0.5f : (float)k / (panes - 1)), 1.95f + 0.25f * (k % 2), 0.42f, 0.78f, 0.45f, HoleKind.Pane));
+        }
     }
 
     static void StreetDoor(KitRecipe r, CourtPlan c, float t, float front, float door, string dado, float wide)
