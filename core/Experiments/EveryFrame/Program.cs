@@ -1,4 +1,4 @@
-// What every frame pays for (brief 341): the game's plain rules called as the game calls them, with the game's own numbers, in microseconds and bytes a frame: dotnet run -c Release --project core/Experiments/EveryFrame -- [ground] [raft]
+// What every frame pays for (brief 341): the game's plain rules called as the game calls them, with the game's own numbers, in microseconds and bytes a frame: dotnet run -c Release --project core/Experiments/EveryFrame -- [ground] [raft] [people] [fog] [sea]
 using System;
 using System.Linq;
 
@@ -10,6 +10,9 @@ public static class EveryFrameProgram
         bool All(string name) => args.Length == 0 || args.Contains(name);
         if (All("raft")) RaftOnSand.Time(timed);
         if (All("ground")) GroundUnderfoot.Time(timed);
+        if (All("people")) Villagers.Time(timed);
+        if (All("fog")) FogAbout.Time(timed);
+        if (All("sea")) AtSea.Time(timed);
         timed.Dearest();
         return 0;
     }

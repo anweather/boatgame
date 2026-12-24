@@ -1,7 +1,6 @@
 // One question timed as the game asks it: warmed, then the middle of nine rounds in microseconds a call, with the bytes it makes a call; and what that comes to a frame.
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 
@@ -12,11 +11,16 @@ public sealed class Timed
 
     readonly List<(string what, double micros, double bytes, double times)> rows = new();
 
-    static double Ms(Action<int> ask, int times, ref int turn)
+    const string Asked = "asked";
+    double spent;
+
+    double Ms(Action<int> ask, int times, ref int turn)
     {
-        long from = Stopwatch.GetTimestamp();
-        for (int i = 0; i < times; i++) ask(turn++);
-        return (Stopwatch.GetTimestamp() - from) * 1000.0 / Stopwatch.Frequency;
+        using (Cost.Of(Asked))
+            for (int i = 0; i < times; i++) ask(turn++);
+        double all = Cost.SpentSince(Array.Empty<long>(), name => name == Asked), now = all - spent;
+        spent = all;
+        return now;
     }
 
     public (double micros, double bytes) Row(string what, double timesAFrame, Action<int> ask)

@@ -1,22 +1,11 @@
 // The ground's height, which nearly everything asks: through the islands that stand (Islands.HeightAt), at home, on the waking island and out at sea, whole and in broken rock.
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using UnityEngine;
 
 public static class GroundUnderfoot
 {
     sealed class Raised { public IslandPlan plan; }
-
-    static string Walls()
-    {
-        for (var d = new DirectoryInfo(System.AppContext.BaseDirectory); d != null; d = d.Parent)
-        {
-            var at = Path.Combine(d.FullName, "unity", "Assets", "StreamingAssets", WallSets.FolderName);
-            if (Directory.Exists(at)) return at;
-        }
-        throw new DirectoryNotFoundException(WallSets.FolderName);
-    }
 
     public static void Time(Timed timed)
     {
@@ -34,7 +23,7 @@ public static class GroundUnderfoot
         timed.Row("ground on the waking island", 1, i => Timed.Kept = At(Round(wreck.centre, 40f, i)));
         timed.Row("ground out at sea (none)", 1, i => Timed.Kept = At(Round(home.centre + new Vector2(20000f, 0f), 40f, i)));
         var isle = new BrokenCliffsIsle("1:home");
-        var rock = new IslandCliffs(new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, WallSets.Of(Walls(), isle.Rock), isle.kept));
+        var rock = new IslandCliffs(new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, WallSets.Of(GameFiles.At("StreamingAssets", WallSets.FolderName), isle.Rock), isle.kept));
         timed.Row("ground at home in broken rock, everywhere", 1, i => { var p = Round(default, 300f, i); Timed.Kept = rock.StandsAt(p.x, p.y); });
         var holes = new List<Vector2>();
         for (float x = -isle.half; x < isle.half; x += 7f)
