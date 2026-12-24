@@ -20,7 +20,7 @@ public static class Program
         void Said(string what) => Console.WriteLine($"hollow: {what}");
         var solid = new HollowSolid();
         Town.solid = solid;
-        float k = quick ? 1.7f : 1f;
+        float k = quick ? 1.7f : 1.25f;
         var xs = HollowSkin.Lines(-164f, 194f, x => k * (x < -112f ? 1.1f : x < 92f ? 0.62f : 1.05f));
         var ys = HollowSkin.Lines(-10f, 151f, y => k * (y < -1.2f ? 1.1f : y < 23f ? 0.5f : Mathf.Min(1.7f, 0.5f + (y - 23f) * 0.12f)));
         var zs = HollowSkin.Lines(-196f, 124f, z => k * (z < -66f ? 1.1f : z < 104f ? 0.62f : 1.05f));
@@ -77,7 +77,7 @@ public static class Program
         if (p.y < 3.4f && p.y > 2.6f && n.y > 0.5f)
             foreach (var (at, reach) in HollowPlan.Pads)
                 if (at.y == 3f && at.x > 0f && at.x < 30f) paved = Mathf.Max(paved, Mathf.Clamp01((reach + 0.4f - Mathf.Sqrt((at.x - p.x) * (at.x - p.x) + (at.z - p.z) * (at.z - p.z))) / 0.8f));
-        float flow = Mathf.Clamp01(0.5f + 1.3f * (noise + 0.45f * fine - 0.12f)) * (p.y > 34f ? 0.8f : 1f);
+        float flow = Mathf.Clamp01(0.5f + 0.8f * (noise + 0.25f * fine - 0.12f)) * (p.y > 34f ? 0.8f : 1f);
         flow = Mathf.Max(flow, Mathf.Clamp01((c.pillar + 6f) / 4f));
         float terrace = Mathf.Clamp01((p.x + 106f) / 5f) * Mathf.Clamp01((c.floor + 4.2f - p.y) / 2f) * (p.y > 0.9f ? 1f : 0f) * Mathf.Clamp01(p.x > -2f ? (p.z + 34f - Mathf.Max(0f, 30f - p.x) * 0.6f) / 8f : 1f);
         flow = Mathf.Max(flow, terrace);
@@ -161,6 +161,8 @@ public static class Program
                     hi = Vector3.Max(hi, m.at[v]);
                 }
                 float unit = Mathf.Max(Unit, Mathf.Max(hi.x - lo.x, Mathf.Max(hi.y - lo.y, hi.z - lo.z)) / 65000f);
+                if (key.Item3 == 0) unit = 0.0026f;
+                lo = new Vector3(Mathf.Floor(lo.x / unit) * unit, Mathf.Floor(lo.y / unit) * unit, Mathf.Floor(lo.z / unit) * unit);
                 foreach (int v in own)
                 {
                     var p = (m.at[v] - lo) / unit;
@@ -211,7 +213,7 @@ public static class Program
                     order.WriteByte((byte)z);
                 }
                 if (heads.Length > 1) heads.Append(',');
-                heads.Append(FormattableString.Invariant($"[{key.Item3},{own.Count},{tri.Count},{lo.x:0.###},{lo.y:0.###},{lo.z:0.###},{unit:0.######},{hi.x:0.##},{hi.y:0.##},{hi.z:0.##}]"));
+                heads.Append(FormattableString.Invariant($"[{key.Item3},{own.Count},{tri.Count},{lo.x:0.#####},{lo.y:0.#####},{lo.z:0.#####},{unit:0.######},{hi.x:0.##},{hi.y:0.##},{hi.z:0.##}]"));
                 corners += own.Count;
                 triangles += tri.Count / 3;
             }

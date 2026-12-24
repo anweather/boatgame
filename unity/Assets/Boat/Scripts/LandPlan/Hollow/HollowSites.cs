@@ -28,7 +28,7 @@ public readonly struct HollowSite
 
     public Vector3 Right => new(-Into.z, 0f, Into.x);
 
-    public bool OnRock => kind != "stilt" && kind != "hung";
+    public bool OnRock => kind != "on stilts" && kind != "hung";
 
     public float Off(float x, float z)
     {
@@ -49,10 +49,10 @@ public static class HollowSites
         new("the fish cellar", "shop", -64.5f, 1.6f, 39.4f, 193f, 7f, 5.8f),
         new("the rope walker's", "home", -56f, 1.6f, 37.5f, 193f, 6.4f, 5.6f),
         new("the ferry house", "tall", -47.5f, 1.6f, 35.6f, 192f, 7f, 5.8f),
-        new("the eel wife's", "stilt", -71.6f, 1.7f, 22f, 90f, 6f, 5f),
-        new("the bell mender's", "stilt", -61f, 1.7f, 15f, 270f, 5.6f, 5f),
-        new("the blind fisher's", "stilt", -73f, 1.7f, 9f, 90f, 5.6f, 5f),
-        new("the cradle house", "stilt", -62.6f, 1.7f, 2.5f, 270f, 6f, 5f),
+        new("the eel wife's", "on stilts", -71.6f, 1.7f, 22f, 90f, 6f, 5f),
+        new("the bell mender's", "on stilts", -61f, 1.7f, 15f, 270f, 5.6f, 5f),
+        new("the blind fisher's", "on stilts", -73f, 1.7f, 9f, 90f, 5.6f, 5f),
+        new("the cradle house", "on stilts", -62.6f, 1.7f, 2.5f, 270f, 6f, 5f),
         new("the button cutter's", "home", -27.5f, 3f, 45.6f, 165f, 6.4f, 5f),
         new("the lid maker's", "shop", -18.4f, 3f, 40.6f, 160f, 6.6f, 5.4f),
         new("the long table", "inn", -4f, 3f, 37.2f, 180f, 11f, 6.4f),

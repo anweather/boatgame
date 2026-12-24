@@ -4,9 +4,9 @@
    "name": "1-the-first-sight",
    "title": "From the ledge, the first sight",
    "eye": [
-    -107.4,
+    -105.4,
     31.62,
-    -58.6
+    -57.4
    ],
    "at": [
     0,
@@ -35,49 +35,49 @@
    "name": "3-market-before",
    "title": "The market, before",
    "eye": [
-    -4.4,
+    14.6,
     4.62,
-    29
+    11.9
    ],
    "at": [
-    14,
-    4.6,
-    19
+    5,
+    4.7,
+    24
    ],
    "fov": 68,
-   "hour": 10.2
+   "hour": 11.56
   },
   {
    "name": "4-market-in-the-light",
    "title": "The market, in the Light",
    "eye": [
-    -4.4,
+    14.6,
     4.62,
-    29
+    11.9
    ],
    "at": [
-    14,
-    4.6,
-    19
+    5,
+    4.7,
+    24
    ],
    "fov": 68,
-   "hour": 12.0
+   "hour": 11.96
   },
   {
    "name": "5-market-after",
    "title": "The market, after",
    "eye": [
-    -4.4,
+    14.6,
     4.62,
-    29
+    11.9
    ],
    "at": [
-    14,
-    4.6,
-    19
+    5,
+    4.7,
+    24
    ],
    "fov": 68,
-   "hour": 12.6
+   "hour": 12.5
   },
   {
    "name": "6-the-narrowest-lane",
@@ -162,13 +162,13 @@
    "name": "11-the-smithy",
    "title": "The smithy",
    "eye": [
-    25.6,
+    27.2,
     10.6,
-    -39.6
+    -42.4
    ],
    "at": [
-    30.6,
-    10.2,
+    30.4,
+    10.3,
     -53
    ],
    "fov": 66,
@@ -200,7 +200,7 @@
    ],
    "at": [
     143,
-    5,
+    7,
     -172
    ],
    "fov": 64,
@@ -210,9 +210,9 @@
    "name": "14-the-light-from-the-ledge",
    "title": "The Light, from the ledge",
    "eye": [
-    -107.4,
+    -105.4,
     31.62,
-    -58.6
+    -57.4
    ],
    "at": [
     0,
@@ -281,6 +281,36 @@
     -62,
     3.6,
     58.4
+   ],
+   "hour": 9
+  },
+  {
+   "name": "19-the-fall",
+   "title": "The fall, from the market",
+   "eye": [
+    4,
+    4.62,
+    6
+   ],
+   "at": [
+    30,
+    9,
+    -52
+   ],
+   "hour": 9
+  },
+  {
+   "name": "20-down-the-year-stair",
+   "title": "Down the year stair",
+   "eye": [
+    8,
+    13.62,
+    79
+   ],
+   "at": [
+    6,
+    3,
+    22
    ],
    "hour": 9
   }

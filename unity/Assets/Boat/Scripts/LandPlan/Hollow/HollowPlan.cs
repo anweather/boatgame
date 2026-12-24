@@ -31,7 +31,7 @@ public readonly struct HollowTube
 
 public static class HollowPlan
 {
-    public const float East = 150f, Deep = 115f, Quay = 1.6f, Market = 3f, Second = 7f, Third = 12f, Top = 18f, Lake = 0f, RoofHigh = 90f;
+    public const float East = 150f, Deep = 115f, Quay = 1.6f, MarketHigh = 3f, Second = 7f, Third = 12f, Top = 18f, Lake = 0f, RoofHigh = 90f;
 
     static Vector2 P(float x, float z) => new(x, z);
     static Vector3 V(float x, float y, float z) => new(x, y, z);
@@ -42,7 +42,7 @@ public static class HollowPlan
 
     public static readonly (float high, Vector2[] rim)[] Rims =
     {
-        (Market, new[] { P(-190f, 62f), P(-100f, 60f), P(-62f, 50f), P(-32f, 41f), P(-15f, 35f), P(-8f, 21f), P(-4f, 5f), P(6f, -9f), P(30f, -20f), P(60f, -32f), P(90f, -44f), P(190f, -52f) }),
+        (MarketHigh, new[] { P(-190f, 62f), P(-100f, 60f), P(-62f, 50f), P(-32f, 41f), P(-15f, 35f), P(-8f, 21f), P(-4f, 5f), P(6f, -9f), P(30f, -20f), P(60f, -32f), P(90f, -44f), P(190f, -52f) }),
         (Second, new[] { P(-190f, 82f), P(-95f, 77f), P(-55f, 67f), P(-25f, 56f), P(5f, 47f), P(26f, 44f), P(37f, 34f), P(41f, 14f), P(52f, -2f), P(80f, -12f), P(190f, -22f) }),
         (Third, new[] { P(-190f, 100f), P(-90f, 95f), P(-50f, 86f), P(-20f, 77f), P(8f, 69f), P(36f, 63f), P(56f, 52f), P(67f, 32f), P(76f, 14f), P(95f, 6f), P(190f, -2f) }),
         (Top, new[] { P(-190f, 140f), P(-70f, 115f), P(-30f, 100f), P(0f, 92f), P(30f, 85f), P(60f, 73f), P(82f, 52f), P(94f, 32f), P(120f, 20f), P(190f, 14f) }),
@@ -55,13 +55,13 @@ public static class HollowPlan
         new("the year stair", 4f, V(8f, 3f, 39f), V(8f, 3f, 42.5f), V(8f, 7f, 50.5f), V(8f, 7f, 64f), V(8f, 12f, 74f), V(8f, 12f, 85.5f), V(8f, 18f, 97f), V(8f, 18f, 102f)),
         new("the school steps", 11f, V(29f, 3f, 24f), V(33f, 3f, 24f), V(42f, 7f, 24f), V(46f, 7f, 24f)),
         new("white lane", 3f, V(8f, 7f, 56f), V(-8f, 7f, 59f), V(-26f, 7f, 64f), V(-44f, 7f, 69f), V(-60f, 7f, 75f), V(-80f, 7f, 81f), V(-96f, 7f, 85f)),
-        new("the school lane", 3f, V(8f, 7f, 56f), V(22f, 7f, 55.5f), V(38f, 7f, 50f), V(46f, 7f, 40f), V(47f, 7f, 24f), V(54f, 7f, 10f), V(68f, 7f, 1f), V(90f, 7f, -4f), V(118f, 7f, 1f), V(140f, 7f, 8f)),
+        new("the school lane", 3f, V(8f, 7f, 56f), V(22f, 7f, 55.6f), V(32f, 7f, 54.4f), V(41f, 7f, 50.5f), V(46.6f, 7f, 41f), V(47f, 7f, 24f), V(54f, 7f, 10f), V(68f, 7f, 1f), V(90f, 7f, -4f), V(118f, 7f, 1f), V(140f, 7f, 8f)),
         new("the lane nobody lights", 1.9f, V(8f, 12f, 80f), V(-8f, 12f, 83.5f), V(-24f, 12f, 88f), V(-40f, 12f, 94f), V(-54f, 12f, 97f)),
         new("the back lane", 2.4f, V(8f, 12f, 80f), V(24f, 12f, 76f), V(42f, 12f, 71f), V(58f, 12f, 62f), V(70f, 12f, 48f), V(78f, 12f, 30f), V(86f, 12f, 18f)),
         new("the quiet walk", 2f, V(8f, 18f, 99f), V(24f, 18f, 95f), V(42f, 18f, 88f), V(60f, 18f, 82f), V(76f, 18f, 72f), V(90f, 18f, 58f)),
         new("the crooked stair", 1.6f, V(-38f, 1.6f, 31f), V(-38.5f, 1.6f, 37f), V(-39f, 3f, 44f), V(-37f, 3f, 51f), V(-31f, 7f, 61f), V(-29f, 7f, 65f)),
         new("the upper crooked stair", 1.6f, V(-34f, 7f, 68f), V(-34f, 7f, 74f), V(-31f, 12f, 86f), V(-30f, 12f, 90f)),
-        new("the smith's way", 2.6f, V(6f, 3f, 6f), V(10f, 3f, -4f), V(17f, 4f, -17f), V(24f, 7f, -30f), V(27f, 9f, -42f)),
+        new("the smith's way", 2.6f, V(6f, 3f, 6f), V(10f, 3f, -4f), V(15f, 2.4f, -16f), V(20f, 1.6f, -27.9f), V(21.4f, 1.6f, -31.4f), V(24.4f, 5f, -37.6f), V(27.4f, 9f, -43.6f)),
         new("the gate quay", 3f, V(-1f, 3f, 14f), V(-1f, 2.4f, 4f), V(3f, 1.6f, -9f), V(16f, 1.6f, -26f), V(38f, 1.6f, -36f), V(62f, 1.6f, -48f), V(82f, 1.6f, -62f), V(97f, 1.4f, -73f), V(112f, 1.1f, -81.5f), V(121f, 0.9f, -87f), V(134f, 0.9f, -103f), V(134f, 0.9f, -122f), V(145f, 0.9f, -148f), V(152f, 1.2f, -156f)),
         new("the way to the shout", 2.4f, V(-96f, 7f, 85f), V(-104f, 7f, 88f), V(-116f, 7f, 95f)),
     };
@@ -72,10 +72,13 @@ public static class HollowPlan
         (V(8f, 7f, 57f), 6f), (V(8f, 12f, 80f), 5f), (V(74f, 18f, 72f), 7f), (V(166f, 7f, 12f), 16f), (V(84f, 1.6f, -58f), 7f), (V(152f, 1.2f, -158f), 5f), (V(-60f, 3f, 57f), 4.5f), (V(60f, 3f, -22f), 9f), (V(34f, 12f, 77f), 6f),
     };
 
+    public static readonly HollowWay Kerb = new("the kerb", 2.6f, V(104f, 1.2f, -77f), V(112f, 1.1f, -81.5f), V(121f, 0.9f, -87f), V(134f, 0.9f, -103f), V(134f, 0.9f, -122f), V(145f, 0.9f, -148f), V(152f, 1.2f, -156f));
+
     public static readonly HollowTube[] Tubes =
     {
         new(1.25f, 2.6f, V(-107f, 30f, -57f), V(-114f, 30f, -66f), V(-120f, 30f, -74f), V(-121f, 30f, -86f), V(-113f, 30f, -95f)),
         new(5.4f, 7.5f, V(88f, -3f, -76f), V(112f, -3f, -87.5f), V(128f, -3f, -103f), V(128f, -3f, -123f), V(142f, -3f, -152f), V(144f, -3f, -166f)),
+        new(1.7f, 3.1f, V(97f, 1.4f, -73f), V(112f, 1.1f, -81.5f), V(121f, 0.9f, -87f), V(134f, 0.9f, -103f), V(134f, 0.9f, -122f), V(145f, 0.9f, -148f), V(152f, 1.2f, -156f)),
         new(2.6f, 4.2f, V(-94f, 7f, 84f), V(-104f, 7f, 88f), V(-116f, 7f, 95f)),
         new(4f, 6f, V(112f, 7f, 0f), V(132f, 7f, 5f), V(150f, 7f, 10f)),
     };
@@ -84,7 +87,7 @@ public static class HollowPlan
 
     public static readonly (float x, float z, float wide)[] Pillars =
     {
-        (31f, 49f, 6.2f), (-47f, 58f, 3.4f), (-82f, 73f, 3f), (66f, 66f, 3.4f), (98f, -22f, 6f), (-101f, 10f, 2.6f), (-38f, -44f, 4.4f), (58f, -92f, 5f), (-22f, -72f, 7.5f), (112f, 44f, 4.5f), (-12f, 97f, 3.2f), (78f, -30f, 2.6f),
+        (33f, 45f, 5.6f), (-47f, 58f, 3.4f), (-82f, 73f, 3f), (66f, 66f, 3.4f), (98f, -22f, 6f), (-101f, 10f, 2.6f), (-38f, -44f, 4.4f), (58f, -92f, 5f), (-22f, -72f, 7.5f), (112f, 44f, 4.5f), (-12f, 97f, 3.2f), (78f, -30f, 2.6f),
     };
 
     public static HollowWay Way(string name)

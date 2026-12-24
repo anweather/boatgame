@@ -1,0 +1,11 @@
+# The hollow: what the owner decides
+
+1. **How often does the Light come?** Here it is true: forty minutes at noon, from the sun's real path and one hole. In the game's day (20 minutes long, if it stays so) that is about half a minute. *My answer:* let the clock of the hall run slower
+   while one is in it at noon, so that it lasts three minutes, as the page does.
+2. **May the spot be far up the stair in winter and on the fall in summer?** It follows from the sums. *My answer:* yes. The market moves with the year, and the brass line tells a crew the date.
+3. **How strange is "a normal town"?** No glowing plant, no magic; the strangeness is that people hang out washing. *My answer:* keep it so. The other cities have the wonders.
+4. **Does shouting do anything?** *My answer:* nothing bad. Everybody stops, waits for the echo, and goes on. It is worse than being scolded.
+5. **Winking as a thing players do:** a lamp in one hand and its lid in the other needs no new button. *My answer:* yes, and it is worth a small study: friends far apart in the dark could talk by it.
+6. **Which island?** One per world, inside a mountain whose only sign is a thread of smoke. *My answer:* the smoke is seen only on still days, from the side of the hole.
+7. **Can one row in by the water gate without having found the dark way first?** *My answer:* yes, if one finds the cove; but the cove is shut from the sea by a cliff and is seen only from the hole's side.
+8. **The town takes 52 buildings, two more than the brief's fifty,** because the houses on stilts and the hung ones are small. *My answer:* leave them.

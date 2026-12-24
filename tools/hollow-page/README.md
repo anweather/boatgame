@@ -1,0 +1,24 @@
+# The hollow's page
+
+The town in the cave (`docs/design/cities/hollow/`), to walk in with a browser: a page of its own, with only this place in it. On the branch `pages/hollow`, one commit.
+
+```sh
+node tools/hollow-page/make.mjs                 # wears the rock, builds the town, lays the light: about 3 minutes, into out/ (needs .NET 8)
+node tools/hollow-page/make.mjs --quick         # coarse rock, one bounce: 40 s, for a round of pictures
+node tools/hollow-page/make.mjs --page          # the page's own files alone, after a change in page/
+node tools/hollow-page/see.mjs <folder> [--only 1,4,13] [--sheet all.jpg]    # the pictures of views.json
+node --test tools/hollow-page/walk.test.mjs     # a body walks every way, door, ladder and hung bridge
+node tools/hollow-page/open.mjs [folder]        # opens it as a visitor does, computer and phone: every error
+node tools/hollow-page/publish.mjs "what changed"                            # out/ on to pages/hollow, that branch only
+```
+
+| File | What it does |
+|---|---|
+| `Maker/Town.cs`, `House.cs`, `Things.cs`, `Loose.cs` | the town: what stands where, a house from its site, furniture, what moves |
+| `Maker/Shapes.cs`, `Look.cs` | the plain shapes, cut fine enough to be lit at their corners; what they are made of |
+| `Maker/Bake.cs`, `Tree.cs` | the light laid into every corner |
+| `page/hall.js`, `paints.js` | the drawing: the hall, the beam, the lake's mirror, the eye that opens to the dark |
+| `page/life.js` | the people by the clock; the crowd that goes with the Light |
+| `page/main.js` | walking, the day of ten minutes, the list of places |
+
+The people, the body and the few helpers come from `tools/walk-page/` when the page is made. No sound: that is brief 320's. No friends' room yet.
