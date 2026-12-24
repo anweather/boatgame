@@ -1,0 +1,130 @@
+// The quarter as it was sent, read back: its pieces fetched and unzipped, its facts, and each named part of its bytes; and the solid one swims against, asked how far any place is from rock or a house, and how the water runs there.
+export async function fetched(folder, count, told = () => {}) {
+  let done = 0;
+  const texts = await Promise.all(Array.from({ length: count }, async (_, i) => {
+    const r = await fetch(`${folder}/${i}.json`);
+    if (!r.ok) throw new Error(`the town did not come: ${r.status}`);
+    const t = await r.json();
+    told(++done / count);
+    return t;
+  }));
+  const bytes = texts.map((t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0)));
+  return new Deep(new Uint8Array(await new Response(new Blob(bytes).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()));
+}
+
+export function unlaid(from, wide) {
+  const n = from.length / wide, out = new Uint8Array(from.length);
+  for (let c = 0; c < wide; c++) {
+    let was = 0;
+    for (let i = 0; i < n; i++) out[i * wide + c] = was = (was + from[c * n + i]) & 255;
+  }
+  return out;
+}
+
+export class Deep {
+  constructor(bytes) {
+    const size = new DataView(bytes.buffer).getUint32(0, true);
+    this.facts = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + size)));
+    this.bytes = bytes;
+    this.from = 4 + size;
+    this.from += (4 - (this.from % 4)) % 4;
+    this.kept = new Map();
+    this.solid = new Solid(this);
+  }
+
+  part(name) {
+    if (this.kept.has(name)) return this.kept.get(name);
+    const [at, long, wide] = this.facts.sections[name], raw = this.bytes.subarray(this.from + at, this.from + at + long), out = wide ? unlaid(raw, wide) : raw.slice();
+    this.kept.set(name, out);
+    return out;
+  }
+
+  floats(name) {
+    const b = this.part(name);
+    return new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4);
+  }
+}
+
+export class Solid {
+  constructor(deep) {
+    const f = deep.facts, s = f.solid;
+    this.lo = s.lo;
+    this.n = s.n;
+    this.cell = s.cell;
+    this.fine = s.fine;
+    this.rock = new Int8Array(deep.part('solid').buffer);
+    this.homes = f.homes.map((h, i) => ({ ...h, d: new Int8Array(deep.part(`solid-${i}`).buffer), c: Math.cos((h.yaw * Math.PI) / 180), s: Math.sin((h.yaw * Math.PI) / 180), r: Math.hypot(...[0, 1, 2].map((k) => Math.max(Math.abs(h.low[k]), Math.abs(h.high[k])))) }));
+    this.lines = f.lines.map((l) => ({ ...l, at: deep.floats(`line-${l.name}`) }));
+    this.current = f.current;
+    this.bells = f.bells;
+    this.diving = null;
+  }
+
+  static between(d, n, x, y, z) {
+    const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), u = x - i, v = y - j, w = z - k, row = n[0], slab = n[0] * n[1], at = k * slab + j * row + i;
+    const a = (d[at] * (1 - u) + d[at + 1] * u) * (1 - v) + (d[at + row] * (1 - u) + d[at + row + 1] * u) * v;
+    const b = (d[at + slab] * (1 - u) + d[at + slab + 1] * u) * (1 - v) + (d[at + slab + row] * (1 - u) + d[at + slab + row + 1] * u) * v;
+    return a * (1 - w) + b * w;
+  }
+
+  off(p) {
+    const q = p.map((v, i) => (v - this.lo[i]) / this.cell);
+    let d = 3;
+    if (q[1] < this.n[1] - 1) d = Solid.between(this.rock, this.n, ...q.map((v, i) => Math.min(Math.max(v, 0), this.n[i] - 1.01))) / 40;
+    for (const h of this.homes) {
+      const x = p[0] - h.at[0], y = p[1] - h.at[1], z = p[2] - h.at[2];
+      if (Math.abs(x) > h.r || Math.abs(z) > h.r || Math.abs(y) > h.r) continue;
+      const l = [x * h.c - z * h.s, y, x * h.s + z * h.c].map((v, i) => (v - h.lo[i]) / this.fine);
+      if (l.some((v, i) => v < 0 || v >= h.n[i] - 1)) continue;
+      d = Math.min(d, Solid.between(h.d, h.n, ...l) / 100);
+    }
+    return this.diving ? Math.min(d, Solid.shell(p, this.diving.at)) : d;
+  }
+
+  static shell(p, at) {
+    const y = p[1] - at[1], r = Math.hypot(p[0] - at[0], p[2] - at[2]);
+    if (r > 6 || y < -5 || y > 8) return 3;
+    if (y < 0) return Math.hypot(y, r - 1.36) - 0.06;
+    return Math.max(Math.abs(Math.max((r - 1.36 + 0.17 * Math.min(y, 2)) * 0.98, y - 2.45)) - 0.06, -y);
+  }
+
+  out(p) {
+    const e = 0.12, g = [0, 1, 2].map((i) => {
+      const a = [...p], b = [...p];
+      a[i] += e;
+      b[i] -= e;
+      return this.off(a) - this.off(b);
+    }), m = Math.hypot(...g) || 1;
+    return g.map((v) => v / m);
+  }
+
+  runs(p) {
+    let off = 1e9, way = [0, 0, 0], line = -1, along = 0;
+    this.lines.forEach((l, which) => {
+      for (let i = 0; i + 5 < l.at.length; i += 3) {
+        const a = l.at, d = Math.hypot(p[0] - a[i], p[1] - a[i + 1], p[2] - a[i + 2]);
+        if (d >= off) continue;
+        off = d;
+        const w = [a[i + 3] - a[i], a[i + 4] - a[i + 1], a[i + 5] - a[i + 2]], m = Math.hypot(...w) || 1;
+        way = w.map((v, k) => v / m + (a[i + k] - p[k]) * 0.12);
+        line = which;
+        along = i / 3;
+      }
+    });
+    const { pace, wide } = this.current, k = pace * Math.min(1, Math.max(0, 1 - (off - wide * 0.5) / wide));
+    return { flow: way.map((v) => v * k), off, line, along };
+  }
+
+  bell(p) {
+    const d = this.diving?.skin;
+    if (d && p[1] > d.at[1] - 0.02 && p[1] < d.at[1] + 2.5 && Math.hypot(p[0] - d.at[0], p[2] - d.at[2]) < 1.32) return d;
+    return this.bells.find((b) => p[1] > b.at[1] - 0.02 && p[1] < b.at[1] + 3.4 && Math.hypot(p[0] - b.at[0], p[2] - b.at[2]) < b.wide + 0.3);
+  }
+
+  within(p) {
+    return this.homes.find((h) => {
+      const x = p[0] - h.at[0], y = p[1] - h.at[1], z = p[2] - h.at[2], l = [x * h.c - z * h.s, y, x * h.s + z * h.c];
+      return h.kind !== 'Stall' && h.rooms.some((r) => Math.hypot(...r.map((v, i) => v - p[i])) < 1.9) && l.every((v, i) => v > h.low[i] && v < h.high[i]);
+    });
+  }
+}
