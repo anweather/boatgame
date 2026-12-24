@@ -154,7 +154,6 @@ Shader "Boat/Cut Leaf"
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
-            #pragma multi_compile_fragment _ LEAF_LIT
             #include "../../World/Shaders/FireLight.hlsl"
             #include "../../World/Shaders/LeafLight.hlsl"
 

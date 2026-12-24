@@ -12,13 +12,14 @@ public sealed partial class IslandPlantStand
     public sealed class Patch
     {
         public Vector3 low = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), high = new Vector3(float.MinValue, float.MinValue, float.MinValue);
-        public readonly Dictionary<int, List<Matrix4x4>> kinds = new();
+        public readonly Dictionary<int, List<Matrix4x4>> kinds = new(), leafed = new();
     }
 
     public sealed class Laid
     {
         public readonly List<Patch> patches = new();
         public readonly SortedSet<int> slots = new();
+        public LeafSheet? sheet;
     }
 
     const int MostShapes = 8;
@@ -40,11 +41,46 @@ public sealed partial class IslandPlantStand
         }
     }
 
-    public static void Prepare(List<PlantedPiece> pieces)
+    static readonly Dictionary<(int, LeafSheet), ForestShapes.Shape[]> leafed = new();
+
+    public static ForestShapes.Shape[] LeafedOf(int slot, LeafSheet sheet)
+    {
+        if (!IslandPlantShapes.Leafs(KindOf(slot), sheet)) return null;
+        lock (leafed)
+        {
+            if (leafed.TryGetValue((slot, sheet), out var known)) return known;
+            var shapes = new ForestShapes.Shape[Levels];
+            for (int l = 0; l < Levels; l++) shapes[l] = IslandPlantShapes.Leafed(KindOf(slot), slot % MostShapes, (IslandPlantShapes.Level)l, sheet);
+            return leafed[(slot, sheet)] = shapes;
+        }
+    }
+
+    public static List<Matrix4x4> Leafed(int slot, LeafSheet sheet, List<Matrix4x4> places)
+    {
+        var (keeps, size) = IslandPlantShapes.StandsFor(KindOf(slot), sheet);
+        if (keeps >= 1f) return places;
+        var kept = new List<Matrix4x4>();
+        foreach (var place in places)
+        {
+            if (Seeded.Short(slot, Mathf.FloorToInt(place.m03 * 8f) * 7919 + Mathf.FloorToInt(place.m23 * 8f)) >= keeps) continue;
+            var m = place;
+            (m.m00, m.m01, m.m02) = (m.m00 * size, m.m01 * size, m.m02 * size);
+            (m.m10, m.m11, m.m12) = (m.m10 * size, m.m11 * size, m.m12 * size);
+            (m.m20, m.m21, m.m22) = (m.m20 * size, m.m21 * size, m.m22 * size);
+            kept.Add(m);
+        }
+        return kept;
+    }
+
+    public static void Prepare(List<PlantedPiece> pieces, LeafSheet? sheet = null)
     {
         var slots = new HashSet<int>();
         foreach (var p in pieces)
-            if (slots.Add(Slot(p.kind, p.shape))) ShapesOf(Slot(p.kind, p.shape));
+            if (slots.Add(Slot(p.kind, p.shape)))
+            {
+                ShapesOf(Slot(p.kind, p.shape));
+                if (sheet is { } on) LeafedOf(Slot(p.kind, p.shape), on);
+            }
     }
 
     public static Matrix4x4 Place(PlantedPiece p)
@@ -54,9 +90,9 @@ public sealed partial class IslandPlantStand
         return Matrix4x4.TRS(p.at, turn, new Vector3(p.size, p.high, p.size));
     }
 
-    public static Laid Lay(List<PlantedPiece> pieces, Vector3 centre = default)
+    public static Laid Lay(List<PlantedPiece> pieces, Vector3 centre = default, LeafSheet? sheet = null)
     {
-        var laid = new Laid();
+        var laid = new Laid { sheet = sheet };
         var bySquare = new Dictionary<long, Patch>();
         foreach (var p in pieces)
         {
@@ -80,6 +116,9 @@ public sealed partial class IslandPlantStand
         foreach (var patch in laid.patches)
         {
             foreach (var places in patch.kinds.Values) places.TrimExcess();
+            if (sheet is { } on)
+                foreach (var pair in patch.kinds)
+                    if (IslandPlantShapes.Leafs(KindOf(pair.Key), on)) patch.leafed[pair.Key] = Leafed(pair.Key, on, pair.Value);
             patch.low += centre;
             patch.high += centre;
         }

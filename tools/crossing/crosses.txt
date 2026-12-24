@@ -78,8 +78,8 @@ City/Game/AboardHeard.cs
 City/Game/Animals/BeastMoves.cs
 City/Game/Animals/DogKnows.cs
 City/Game/Animals/SailsWatched.cs
-City/Game/ClothOnTheBoard.cs
 City/Game/CapCast.cs
+City/Game/ClothOnTheBoard.cs
 City/Game/CrossingFaces.cs
 City/Game/DeckFelt.cs
 City/Game/FarLampsLaid.cs
@@ -330,6 +330,10 @@ IslandMaker/TrailsToViews.cs
 Kit/BuiltParts.cs
 Kit/CarriedParts.cs
 Kit/FlamePaint.cs
+Kit/IslandBarkPictures.cs
+Kit/IslandSprayCanvas.cs
+Kit/IslandSprayPaint.cs
+Kit/IslandSprayPictures.cs
 Kit/KitHome.cs
 Kit/KitLeaves.cs
 Kit/KitNoise.cs
@@ -412,6 +416,7 @@ LandPlan/Gorge/GorgeWater.cs
 LandPlan/Gorge/RopeBridge.cs
 LandPlan/GridRows.cs
 LandPlan/GroundLayers.cs
+LandPlan/GroundPalette.cs
 LandPlan/GroundTiles.cs
 LandPlan/HeightBlocks.cs
 LandPlan/HillPathSearch.cs
@@ -505,16 +510,18 @@ Look/FireSheet.cs
 Look/FishKind.cs
 Look/FloraPiece.cs
 Look/FrondPlan.cs
-LandPlan/GroundPalette.cs
 Look/IslandPlantShapesCrowns.cs
 Look/IslandPlantShapesCut.cs
 Look/IslandPlantShapesGarden.cs
 Look/IslandPlantShapesPetals.cs
+Look/LeafBrush.cs
 Look/PalmCut.cs
 Look/PlantBrush.cs
 Look/ReefShape.cs
 Look/SwayPlan.cs
 Look/TreeLevels.cs
+Look/UnderfootBits.cs
+Look/UnderfootFloor.cs
 Look/ZoneFlora.cs
 MadeIslands/DoorFallWater.cs
 MadeIslands/HomeLaneFilled.cs
@@ -721,8 +728,8 @@ Sound/WalkersHeard.cs
 Sound/WhaleRecipes.cs
 Sound/WhichPlays.cs
 Sound/WoodRecipes.cs
-Sound/YardRecipes.cs
 Sound/WorldRecipes.cs
+Sound/YardRecipes.cs
 Strike/LightningStrike.cs
 Strike/StrikeTargets.cs
 Talk/CityDays.cs
@@ -767,6 +774,7 @@ World/IceBay.cs
 World/IceBody.cs
 World/IceKeeps.cs
 World/IceSaved.cs
+World/IslandLeaves.cs
 World/IslandsSent.cs
 World/KeepSoon.cs
 World/KeptDoors.cs
@@ -774,6 +782,7 @@ World/KeptGround.cs
 World/LadderPace.cs
 World/LadderWalk.cs
 World/LaneFaces.cs
+World/LeafSheetsHeld.cs
 World/NewHomeKept.cs
 World/OldSong.cs
 World/OpenPalm.cs
@@ -797,6 +806,7 @@ World/SungHere.cs
 World/ThinShade.cs
 World/Throwing.cs
 World/TownHeard.cs
+World/UnderfootLook.cs
 World/Uneven.cs
 World/VoiceRoom.cs
 World/WaterFaces.cs

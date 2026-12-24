@@ -6,11 +6,14 @@ public enum StandBy { Other, Palms, Forest, Plants, Flora, Own }
 
 public sealed class Stand
 {
+    public const int OwnSheet = 9;
+
     public string name;
     public readonly List<(ForestShapes.Shape shape, float to)> levels = new();
     public Vector4 tint = FloraPalette.ShaderTint(null);
     public float undersides, foot = 0.35f;
-    public bool shadow, alike, barked;
+    public Vector3? near;
+    public bool leafed, shadow, alike, barked;
     public StandBy by;
     public int trunk;
     public (float lets, float wax, bool twoFaced) leaves;

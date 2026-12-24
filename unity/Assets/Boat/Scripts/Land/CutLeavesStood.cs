@@ -11,7 +11,7 @@ public static class CutLeavesStood
         Part(kind, rp, mesh, 1, count);
     }
 
-    static void Part(string kind, in RenderParams rp, Mesh mesh, int part, int count)
+    public static void Part(string kind, in RenderParams rp, Mesh mesh, int part, int count)
     {
         DrawsTold.Tell(kind, rp, mesh, part, count);
         Graphics.RenderMeshPrimitives(rp, mesh, part, count);

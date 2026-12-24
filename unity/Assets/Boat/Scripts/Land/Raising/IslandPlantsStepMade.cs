@@ -12,6 +12,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
         public List<PlantedPiece> tall;
         public List<Vector3> solid;
         public IWildWood wild;
+        public LeafSheet? sheet;
         public PlantSquares low;
         public NearSquares<LowSquare> lowNear;
         public NearSquares<List<PlantedPiece>> trunksNear;
@@ -63,15 +64,18 @@ public sealed partial class IslandPlantsStep : RaisingStep
         if (shade.Count > 0) island.shade = PalmPlan.Map(shade);
         if (Home(plan)) plan.planted.home.Coloured(island.layers, g.planting.Height);
         g.wood = WoodVoices.From(g.planting.pieces);
+        g.sheet = SheetOf(plan);
         g.low = g.planting.squares;
-        g.laid = IslandPlantStand.Lay(g.low == null ? g.planting.pieces : g.planting.pieces.FindAll(p => !DrawnNear(p)), island.Centre);
-        IslandPlantStand.Prepare(g.planting.pieces);
+        g.laid = IslandPlantStand.Lay(g.low == null ? g.planting.pieces : g.planting.pieces.FindAll(p => !DrawnNear(p)), island.Centre, g.sheet);
+        IslandPlantStand.Prepare(g.planting.pieces, g.sheet);
         if (g.low == null) return;
         g.tall.TrimExcess();
         var trunks = new PiecesBySquare(g.tall, TrunksWide);
         g.trunksNear = new NearSquares<List<PlantedPiece>>(TrunksWide, TrunksWithin, TrunksTill, plan.half, trunks.In);
         g.lowNear = new NearSquares<LowSquare>(PlantSquares.Wide, LowWithin, LowTill, plan.half, (x, z) => LowIn(island, trunks, x, z));
     }
+
+    static LeafSheet? SheetOf(IslandPlan plan) => CutLeaves.On ? IslandLeaves.Of(plan.planted.biome) : null;
 
     static bool DrawnNear(PlantedPiece p) => p.stem > 0f && IslandPlantShapes.LevelsOf(p.kind).far <= PlantSquares.Near;
 
@@ -83,8 +87,9 @@ public sealed partial class IslandPlantsStep : RaisingStep
         for (int k = 0; k < each * each; k++)
             if (trunks.In(x * each + k % each, z * each + k / each) is { } here) pieces.AddRange(here.FindAll(DrawnNear));
         if (pieces.Count == 0) return null;
-        IslandPlantStand.Prepare(pieces);
-        return new LowSquare { laid = IslandPlantStand.Lay(pieces, island.Centre), wood = wood };
+        var sheet = island.Of<Made>().sheet;
+        IslandPlantStand.Prepare(pieces, sheet);
+        return new LowSquare { laid = IslandPlantStand.Lay(pieces, island.Centre, sheet), wood = wood };
     }
 
     public static List<PlantedPiece> Low(RaisedIsland island, int x, int z)
@@ -96,7 +101,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
         return pieces;
     }
 
-    public static IslandPlantStand.Laid WholeLaid(RaisedIsland island) => island.Of<Made>().planting == null ? null : IslandPlantStand.Lay(Whole(island));
+    public static IslandPlantStand.Laid WholeLaid(RaisedIsland island) => island.Of<Made>().planting == null ? null : IslandPlantStand.Lay(Whole(island), default, island.Of<Made>().sheet);
 
     public static List<PlantedPiece> Whole(RaisedIsland island)
     {

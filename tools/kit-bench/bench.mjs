@@ -355,7 +355,7 @@ function drawn(o, folder) {
   const trodden = kit.scene?.trodden;
   if (trodden) texture('trodden', { width: trodden.width, height: trodden.height, mips: 1, data: Float32Array.from(readFileSync(join(folder, 'trodden.rgba')), (v) => v / 255) }, 'clamp', 'linear');
   const ground = {
-    _BenchGround: [trodden ? 1 : 0, kit.scene?.water ?? 0, kit.scene?.gleams ? 1 : 0, 0], _TroddenRect: trodden?.rect ?? [0, 0, 1, 1], _TroddenWet: wetNow?.ground ? [...wetNow.ground, trodden ? 1 : 0] : [o.wet, o.wet, o.wet ? 0.35 : 0, trodden ? 1 : 0],
+    _BenchGround: [trodden ? 1 : 0, kit.scene?.water ?? 0, kit.scene?.gleams ? 1 : 0, o.asked?.underfoot ? 1 : 0], _TroddenRect: trodden?.rect ?? [0, 0, 1, 1], _TroddenWet: wetNow?.ground ? [...wetNow.ground, trodden ? 1 : 0] : [o.wet, o.wet, o.wet ? 0.35 : 0, trodden ? 1 : 0],
     ...Object.fromEntries(['earth', 'sand', 'stone'].map((n) => [`_Trodden${n[0].toUpperCase()}${n.slice(1)}`, [...(trodden?.[n] ?? [0, 0, 0]).map(linear), 1]])),
   };
   const steady = {
@@ -564,7 +564,7 @@ const usage = `usage, from the repository's root:
        [--rain now[,x,z] (0 to 1 falling at this moment, and the wind that slants it in m/s)] [--rained seconds,rain[,dry seconds[,sun,wind]] (what it has rained before: WetWeather says how wet all is)] [--clock seconds (the drops' moment)] [--lamp-air 0.05 (soft balls of light round the lamps)] [--wet-lamps 1 (how strong the lamps shine in what is wet)]
        [--storm since[,lasts] (the home village so many seconds from a storm's first gust, before it as -300, and how long it blows)]
        [--weather shower,20 | fog | dry (the home village's people living that weather, -village-weather: so many seconds since it rains in earnest, before it as shower,-15; its mats and washing as they then are)]
-       [--trodden (the ground as -trodden-ground draws it: Paths/Shaders/TroddenGround.hlsl over the painting, and what lies loose)]
+       [--trodden (the ground as -trodden-ground draws it: Paths/Shaders/TroddenGround.hlsl over the painting, and what lies loose)] [--underfoot (what lies on the ground near the eye: Look/Shaders/Underfoot.hlsl)]
        [--trade asked+sold (a board and a stall in use: asked, paid, sold, gull, joined by +)]
        [--wet 0.8 (after rain, the older look: the whole ground alike)] [--snow 0.8 (falling, and lying where the sun, set overhead, falls)] [--ripple 1 (small waves on water laid flat)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)] [--size] [--fov] [--sun] and the rest of the light
        [--beasts 1 (the home village's animals by the hour, with its people; or words joined by +: sail, known, rain<hour>, wind<hour>, fish:u:v, hold, pet<hands>, alone)]
@@ -621,6 +621,8 @@ export function sceneOptions(args) {
   if (hovers >= 0) asked.hovers = rest.splice(hovers, 1).length;
   const afar = rest.indexOf('--afar');
   if (afar >= 0) asked.afar = rest.splice(afar, 1).length;
+  const underfoot = rest.indexOf('--underfoot');
+  if (underfoot >= 0) asked.underfoot = rest.splice(underfoot, 1).length;
   const trodden = rest.indexOf('--trodden');
   if (trodden >= 0) asked.trodden = rest.splice(trodden, 1).length;
   const shade = rest.indexOf('--shade-light');

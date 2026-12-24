@@ -69,7 +69,8 @@ Shader "Boat/Gorge Falls"
                 o.world = middle + across * (v.more.y * grown / max(length(across), 1e-3)) + float3(_SeaWind.x, 0.0, _SeaWind.y) * (blows * HomeAside * free * gust * (0.35 + 0.65 * v.more.x));
                 o.broke = float4(1.0 - v.color.r, v.color.b * v.color.a * lerp(1.0, v.more.w > 0.5 ? 0.0 : 1.0, far), half_ / grown, far);
                 float4 clip_ = TransformWorldToHClip(WorldBent(o.world)),
-                    nearer = TransformWorldToHClip(WorldBent(o.world + (_WorldSpaceCameraPos - o.world) * ((HomeToward * far + HomeTowardFar * saturate((away - HomeGoneFrom) / 200.0)) / max(away, 1.0))));
+                    nearer = TransformWorldToHClip(WorldBent(o.world + (_WorldSpaceCameraPos - o.world)
+                        * ((HomeToward * far + HomeTowardFar * saturate((away - HomeGoneFrom) / 200.0)) / max(away, 1.0))));
                 o.positionCS = float4(clip_.xy, nearer.z / nearer.w * clip_.w, clip_.w);
                 #else
                 o.positionCS = TransformWorldToHClip(WorldBent(o.world));

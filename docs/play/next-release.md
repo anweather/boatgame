@@ -47,6 +47,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - They have a board of their own. Four families there have kin in your village, so a parcel may want carrying, either way; if you lose it, say so, nobody minds.
 - They answer a raised hand too, and hum it their own way. They have salt, flax and rope, no coconuts, and family where you come from.
 - Some islands are strange: a garden of ash, a wood of mushrooms taller than you, a beach where whales came to rest.
+- The other islands' woods have leaves with an edge of their own too: a pine is a pine, and mangroves stand on their roots. Look down as you walk: needles, moss, gravel, or mud with crab holes in it.
 - Animals live ashore: goats, crabs, bats at dusk, fireflies. Walk at them and they run; creep and they may not.
 - A chart lies in the village and by the ship's wheel. It shows where you are only while you can see land it knows. Far out there is no arrow; there are the sun, the stars and the swell. See known land again and the way you came is drawn in.
 - People tell you of shores you have not seen, and point. Something lies half way there more often than not.

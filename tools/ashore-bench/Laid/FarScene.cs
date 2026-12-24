@@ -12,7 +12,7 @@ public static class FarScene
 
     static string Bare(string name) => name.Contains('~') ? name.Substring(0, name.IndexOf('~')) : name;
 
-    public static bool Afar(IslandPlan plan, string name, Vector3 eye) => name.EndsWith(Far, StringComparison.Ordinal) || name.EndsWith(FarGround, StringComparison.Ordinal) || Left(plan, name, eye) >= 1f || !name.EndsWith(Play, StringComparison.Ordinal) && !name.EndsWith(Ground, StringComparison.Ordinal) && !name.EndsWith(Near, StringComparison.Ordinal) && plan.Grown != null && new Vector2(eye.x, eye.z).magnitude > plan.half * 2f;
+    public static bool Afar(IslandPlan plan, string name, Vector3 eye) => name.EndsWith(Far, StringComparison.Ordinal) || plan.Grown == null && name.StartsWith("farsea", StringComparison.Ordinal) || name.EndsWith(FarGround, StringComparison.Ordinal) || Left(plan, name, eye) >= 1f || !name.EndsWith(Play, StringComparison.Ordinal) && !name.EndsWith(Ground, StringComparison.Ordinal) && !name.EndsWith(Near, StringComparison.Ordinal) && plan.Grown != null && new Vector2(eye.x, eye.z).magnitude > plan.half * 2f;
 
     public static float Left(IslandPlan plan, string name, Vector3 eye)
     {
