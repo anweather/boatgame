@@ -68,7 +68,7 @@ export function picture(name, view, out, fine = 2) {
       _BenchCounts: [0, lit ? 1 : 0, 1, 0], _BenchLamps: made.lamp ? [...made.lamp, 14] : [0, 0, 0, 1], _BenchLampColours: [...warm.map((c) => c * lit * 1.9 * flick), 0],
       _BenchClouds: light.clouds, _BenchNight: [...(light.night ?? [0, 0]), 0, 0], _BenchWater: [0, 1, made.under ? 1 : 0, 0], _BenchWaterDeep: [...deep, view.murk ?? 1], _BenchSea: [view.ripple ?? 1, view.glitter ?? 1, view.rain ? 0.35 : 0, view.touch ?? 1],
     };
-    if (shadedByLamps && lit) Object.assign(steady, shadesOf(t, folder, { eye: made.eye, lamps: [steady._BenchLamps], skins: solid.map((s) => [s.draw.first, s.draw.count]) }));
+    if (shadedByLamps && lit) Object.assign(steady, shadesOf(t, folder, { eye: made.eye, lamps: [[...steady._BenchLamps, 1, 0.008]], skins: solid.filter((s) => !s.look.startsWith('person ')).map((s) => [s.draw.first, s.draw.count]) })[0]);
     const kitLook = shadedByLamps && lit ? 'kitshade' : 'kit', reach = view.shadowReach ?? 4.6, seenSun = seenFromSun(sun, [-reach, -2.2, -reach], [reach, 5.2, reach], ShadowSize);
     seq.lines.push(`depth shadow ${ShadowSize} ${ShadowSize}`);
     for (const s of solid) seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seenSun.clip, _ShadowBias: [-1.5 * seenSun.texel, -1.2 * seenSun.texel, 0, 0] }, depth: 'shadow', draw: s.draw });

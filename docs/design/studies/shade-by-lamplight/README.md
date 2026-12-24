@@ -48,3 +48,45 @@ Mesa's compiler for AMD's cards, no frame timed; its cycles are an estimate that
 What they still miss: dark where a jar, a log seat or a chest meets the floor.
 
 **The dock** has no lamp near enough: nothing changes there, by the bench. The bench's town lights its lane by its own sum of lamps, the one the game's towns took over.
+
+## Round 3
+
+After the curator's note: people, the friend on the raft, the true cost, the grain when the sky turns. `3-room`, `3-yard`, `3-galley`, `3-by-the-fire`, `3-raft`, `3-six-seconds-by-the-fire`.
+
+- **People** throw their own shade, three limbs to somebody who stands and five to somebody who sits (`World/BodyShade`), and come before things when a lamp picks its sixteen. A
+  shade stirs a little with a flame, hardly with a lamp behind glass (`LampShades.Stirred`). The six pictures were taken before the last mend: a sitter's shade now begins under them.
+- **Where a thing meets the floor** it is a little dark on every side.
+- **Four lamps, not eight,** each with up to sixteen shapes; a fifth takes over by fading, not by a jump. Low detail: none.
+- **A pixel no longer asks every shape.** Round two's way would have cost 1 to 7 ms a frame by the count below. Now which shapes lie in each of 256 ways out of a lamp is worked
+  out once a frame, and a pixel works out only those in its own way.
+
+| `tools/kit-bench/lamp-shade-count.py`, a picture 2560 by 1440 filled with built things | shapes a pixel | on a card like an RTX 4070 | on one a sixth as fast |
+|---|---|---|---|
+| the room | 2.5 | 0.12 ms | 0.71 ms |
+| the ship's lower deck | 2.5 | 0.15 ms | 0.86 ms |
+| the yard | 2.4 | 0.12 ms | 0.67 ms |
+
+**These are estimates**: operations counted by hand, half the card's speed put to use. On the processor 0.18 ms a frame by .NET with 64 shapes, before anything else; Unity's is slower.
+Mesa's cycles (57,336 with, 23,513 without) can't tell the two ways apart, for they guess how often a loop turns. **Time a frame in Unity before it goes to everybody.**
+
+**Strangers** (told nothing, one saw the pictures without and one with; of 10; before a sitter's shade was mended):
+
+| | room | yard | galley | raft | by the fire |
+|---|---|---|---|---|---|
+| without | 4 | 3 | 5 | 8 | 4 |
+| with | 6 | 6 | 6 | 8 | 5 |
+
+Still named: small things (the log stub, the shells on the mat, the orange jar) and the gong's posts have little or none; the mast throws none one can make out.
+
+**The grain when the sky turns:** a program shown the same sky half a degree apart saw no stripe, grain or dirt at full size; measured, the pattern stays in its pixels, one step of
+255 at most and half a step as a rule. A program can't judge a moving picture: the user's own eyes in a dark room can.
+
+## For the builder with Unity
+
+1. `-shade-by-lamplight -aboard`, at night: the raft by her lamp, the ship's lower deck, a room at home, a town's lane. Look for a shade that jumps as one walks, and for a dark rim on a thing's own lit side (a crumpled blanket has one).
+2. `node tools/measure/bench.mjs` with and without, in a lit room and on the lower deck.
+3. The first time the word `LAMP_SHADE` goes on: a hitch? It doubles the kit's and the test ground's shaders.
+4. A clear moonless night and a fog with a lit raft 300 m off (both for everybody, no switch).
+
+**Beside the others:** a lamp with a true shadow is left alone, so brief 345's raft lamp (`-dark-nights`) keeps its own and takes this one only where it has none. Brief 335's laid
+lamps (`-dark-places`) are not dimmed by it. **Not done:** torches on bare ground, the baked people farther off, the near isle's and the small places' things.

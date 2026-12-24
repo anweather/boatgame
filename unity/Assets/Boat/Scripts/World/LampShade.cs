@@ -13,15 +13,6 @@ public struct ShadeShape
 
     public readonly float Broad => Box ? Mathf.Sqrt(Mathf.Max(a.w * b.w, Mathf.Max(b.w * c.w, a.w * c.w))) : Mathf.Sqrt(a.w * (a.w + new Vector3(b.x, b.y, b.z).magnitude * 0.5f));
 
-    public readonly Vector4 Around
-    {
-        get
-        {
-            var m = Middle;
-            return new Vector4(m.x, m.y, m.z, Round);
-        }
-    }
-
     public readonly float Foot => Box ? Lowest : Mathf.Min(a.y, a.y + b.y);
 
     public readonly float Lowest => Box ? a.y - Mathf.Abs(b.y) * a.w - Mathf.Abs(Vector3.Cross(new Vector3(c.x, c.y, c.z), new Vector3(b.x, b.y, b.z)).y) * b.w - Mathf.Abs(c.y) * c.w : Mathf.Min(a.y, a.y + b.y) - a.w;
@@ -54,8 +45,30 @@ public struct ShadeShape
 
 public static class LampShade
 {
-    public const int Lamps = 8, Shapes = 16;
-    public const float Wide = 0.16f, Crispest = 0.012f, Thins = 5f, Darkest = 0.85f, Nears = 0.15f, AtFoot = 0.03f, Same = 0.2f;
+    public const int Lamps = 4, Shapes = 16, Ways = 16;
+    public const float Wide = 0.12f, Crispest = 0.012f, Thins = 5f, Darkest = 0.85f, Nears = 0.15f, AtFoot = 0.03f, FlatHalf = 0.05f, Meets = 0.5f, MeetsWithin = 0.12f, Same = 0.2f;
+
+    public static Vector2 WayIn(Vector3 way)
+    {
+        float all = Mathf.Abs(way.x) + Mathf.Abs(way.y) + Mathf.Abs(way.z), x = way.x / all, z = way.z / all;
+        if (way.y < 0f) (x, z) = ((1f - Mathf.Abs(z)) * (x < 0f ? -1f : 1f), (1f - Mathf.Abs(x)) * (z < 0f ? -1f : 1f));
+        return new Vector2(x * 0.5f + 0.5f, z * 0.5f + 0.5f) * Ways;
+    }
+
+    public static int CellOf(Vector3 way)
+    {
+        var at = WayIn(way);
+        return Mathf.Clamp((int)at.x, 0, Ways - 1) + Ways * Mathf.Clamp((int)at.y, 0, Ways - 1);
+    }
+
+    public static Vector3 WayOut(float x, float z)
+    {
+        x = x / Ways * 2f - 1f;
+        z = z / Ways * 2f - 1f;
+        float y = 1f - Mathf.Abs(x) - Mathf.Abs(z);
+        if (y < 0f) (x, z) = ((1f - Mathf.Abs(z)) * (x < 0f ? -1f : 1f), (1f - Mathf.Abs(x)) * (z < 0f ? -1f : 1f));
+        return new Vector3(x, y, z).normalized;
+    }
 
     static float Smooth(float t)
     {
@@ -97,7 +110,9 @@ public static class LampShade
             hides = Mathf.Clamp01((w - past) / (2f * w)) * Mathf.Clamp01(Mathf.Min(Leaves(at.x, l.x, half.x), Mathf.Min(Leaves(at.y, l.y, half.y), Leaves(at.z, l.z, half.z))) / Crispest) * Mathf.Clamp01((far - oa + deep) / Crispest);
             out_ = Mathf.Max(Mathf.Abs(at.x) / half.x, Mathf.Max(Mathf.Abs(at.y) / half.y, Mathf.Abs(at.z) / half.z));
         }
-        return 1f - Darkest * Smooth(hides) * Mathf.Max(Mathf.Clamp01((out_ - 0.9f) * 10f), Mathf.Clamp01((s.Foot + 2f * AtFoot - p.y) / AtFoot)) * Mathf.Clamp01(2f - 2f * along / Thins);
+        float left = 1f - Darkest * Smooth(hides) * Mathf.Max(Mathf.Clamp01((out_ - 0.9f) * 10f), Mathf.Clamp01((s.Foot + 2f * AtFoot - p.y) / AtFoot)) * Mathf.Clamp01(2f - 2f * along / Thins);
+        float level = Mathf.Clamp01(1.5f - Mathf.Abs(p.y - s.Foot) / AtFoot) * (s.Box ? Mathf.Clamp01((s.b.w - FlatHalf) / AtFoot) : 1f);
+        return left * (1f - Meets * level * (1f - Smooth(Mathf.Max(s.Apart(p), 0f) / MeetsWithin)));
     }
 
     static float Leaves(float at, float way, float half) => ((way < 0f ? -at : at) + half) / Mathf.Max(Mathf.Abs(way), 1e-4f);

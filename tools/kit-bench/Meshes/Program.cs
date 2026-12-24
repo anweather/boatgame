@@ -308,6 +308,7 @@ public static class Program
 
     static void Write(string folder, List<Thing> things, IScene scene = null, object seen = null, PlaceGlow[] glows = null, bool sheeted = false)
     {
+        ShadesLaid.Said(folder);
         using var vertices = new BinaryWriter(File.Create(Path.Combine(folder, "vertices.bin")));
         using var triangles = new BinaryWriter(File.Create(Path.Combine(folder, "triangles.bin")));
         int vertexAt = 0, indexAt = 0;

@@ -7,7 +7,7 @@ public sealed class LampShadesShown : MonoBehaviour
 {
     public const float RoomReach = 7f, FromLight = 0.02f;
 
-    static readonly int AtId = Shader.PropertyToID("_ShadeLampAt"), OfId = Shader.PropertyToID("_ShadeLampOf"), AId = Shader.PropertyToID("_ShadeShapeA"), BId = Shader.PropertyToID("_ShadeShapeB"), CId = Shader.PropertyToID("_ShadeShapeC"), RoundId = Shader.PropertyToID("_ShadeShapeRound");
+    static readonly int AtId = Shader.PropertyToID("_ShadeLampAt"), OfId = Shader.PropertyToID("_ShadeLampOf"), AId = Shader.PropertyToID("_ShadeShapeA"), BId = Shader.PropertyToID("_ShadeShapeB"), CId = Shader.PropertyToID("_ShadeShapeC"), WaysId = Shader.PropertyToID("_ShadeWays");
     static readonly List<Light> burning = new();
 
     readonly List<LampShades.Lamp> lamps = new();
@@ -34,7 +34,7 @@ public sealed class LampShadesShown : MonoBehaviour
         lamps.Clear();
         if (cam != null && Settings.Detail > 0 && LampShades.Any) Gather(cam.transform.position);
         drawn.lamps = drawn.shapes = 0;
-        if (lamps.Count > 0) LampShades.Lay(lamps, cam.transform.position, drawn);
+        if (lamps.Count > 0) LampShades.Lay(lamps, cam.transform.position, (float)(GameClock.Now % 1000.0), drawn);
         LooksCompiled.LampShade(drawn.lamps > 0);
         if (drawn.lamps == 0) return;
         Shader.SetGlobalVectorArray(AtId, drawn.at);
@@ -42,7 +42,7 @@ public sealed class LampShadesShown : MonoBehaviour
         Shader.SetGlobalVectorArray(AId, drawn.a);
         Shader.SetGlobalVectorArray(BId, drawn.b);
         Shader.SetGlobalVectorArray(CId, drawn.c);
-        Shader.SetGlobalVectorArray(RoundId, drawn.round);
+        Shader.SetGlobalVectorArray(WaysId, drawn.ways);
     }
 
     void Gather(Vector3 eye)

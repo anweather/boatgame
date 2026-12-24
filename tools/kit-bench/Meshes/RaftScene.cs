@@ -102,11 +102,13 @@ public static class RaftScene
                 bool swims = p.TryGetProperty("swims", out var sw) && sw.GetBoolean();
                 float G(string name, float o) => p.TryGetProperty(name, out var v) ? v.GetSingle() : o;
                 int dye = (int)G("dye", 0f);
-                var body = new PersonBody
+                var who = new PersonBody
                 {
                     hips = V(p, "hips", Vector3.zero), handLeft = V(p, "left", Vector3.zero), handRight = V(p, "right", Vector3.zero), footLeft = V(p, "footLeft", Vector3.zero), footRight = V(p, "footRight", Vector3.zero),
                     yaw = G("yaw", 0f), lean = G("lean", 0f), headYaw = G("headYaw", 0f), headPitch = G("headPitch", 0f), number = dye, cloth = KitPalette.Dye(dye), wrap = Linen, own = p.TryGetProperty("own", out var o1) && o1.GetBoolean(), hat = !p.TryGetProperty("bare", out var b1) || !b1.GetBoolean(),
-                }.Build();
+                };
+                var body = who.Build();
+                Shaded(who, W);
                 foreach (var (look, skin) in body.all)
                 {
                     var into = crew.Of(look, skin.colour);
@@ -169,6 +171,7 @@ public static class RaftScene
         }
         var lamp = W(RaftMade.LampAt);
         float[] A(Vector3 v) => new[] { v.x, v.y, v.z };
+        ShadesLaid.Said(folder);
         File.WriteAllText(Path.Combine(folder, "raft.json"), JsonSerializer.Serialize(new
         {
             triangles, parts, paintings, skins, water, eye = A(eye), at = A(at), lamp = dressed.Has(RaftStep.Lamp) ? A(lamp) : null, up = A(turn * Vector3.up),
@@ -176,6 +179,18 @@ public static class RaftScene
             weed = RaftSea.Weed(dressed.daysAfloat), fish = RaftSea.FishBeneath(dressed.daysAfloat, 40f, 0f),
         }));
         return 0;
+    }
+
+    static void Shaded(PersonBody who, Func<Vector3, Vector3> W)
+    {
+        var ahead = Quaternion.Euler(0f, who.yaw, 0f) * Vector3.forward;
+        Vector3 Knee(Vector3 foot)
+        {
+            var way = foot - who.hips;
+            float off = Mathf.Sqrt(Mathf.Max(0f, PersonBody.Thigh * PersonBody.Thigh - way.sqrMagnitude * 0.25f));
+            return who.hips + way * 0.5f + (ahead * 0.5f + Vector3.up).normalized * off;
+        }
+        ShadesLaid.Body(0, W(who.hips), W(who.Eyes), W(Knee(who.footLeft)), W(who.footLeft), W(Knee(who.footRight)), W(who.footRight), 1f);
     }
 
     static readonly Color Linen = new(0.74f, 0.69f, 0.58f);

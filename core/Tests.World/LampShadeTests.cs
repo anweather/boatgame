@@ -58,6 +58,15 @@ public class LampShadeTests
     public void NoLightCreepsInUnderAThing() => Assert.That(LampShade.Left(Lamp, ShadeShape.Limb(new Vector3(2f, 0f, 0f), new Vector3(2f, 0.5f, 0f), 0.25f), new Vector3(2.15f, 0f, 0f)), Is.LessThan(0.2f));
 
     [Test]
+    public void WhereAThingMeetsTheFloorIsDarkOnEverySide()
+    {
+        var jar = ShadeShape.Limb(new Vector3(2f, 0f, 0f), new Vector3(2f, 0.4f, 0f), 0.2f);
+        Assert.That(Behind(jar, 1.78f), Is.LessThan(0.6f), "before it");
+        Assert.That(Behind(jar, 1.6f), Is.EqualTo(1f).Within(1e-3f), "a step from it");
+        Assert.That(LampShade.Left(Lamp, jar, new Vector3(1.78f, 0.2f, 0f)), Is.GreaterThan(0.99f), "its own side");
+    }
+
+    [Test]
     public void ItClimbsAWall() => Assert.That(Behind(Chest, 2.8f, new Vector3(0f, 0.5f, 0f), 0.4f), Is.LessThan(0.3f));
 
     [Test]
@@ -76,7 +85,7 @@ public class LampShadeTests
             for (int i = 0; i < 40; i++)
             {
                 var p = new Vector3(1.5f + 0.05f * i, 0.02f * (i % 5), 0.1f * (i % 7 - 3));
-                if (s.Apart(p) < 0.02f) continue;
+                if (s.Apart(p) < LampShade.MeetsWithin) continue;
                 Assert.That(LampShade.Left(to + turn * Lamp, s.Moved(to, turn), to + turn * p), Is.EqualTo(LampShade.Left(Lamp, s, p)).Within(2e-3f));
             }
     }
@@ -85,9 +94,84 @@ public class LampShadeTests
     {
         var drawn = new LampShades.Drawn();
         LampShades.Stands("a test", shapes, () => (Vector3.zero, Quaternion.identity));
-        try { LampShades.Lay(lamps, Vector3.zero, drawn); }
+        try { LampShades.Lay(lamps, Vector3.zero, 0f, drawn); }
         finally { LampShades.Gone("a test"); }
         return drawn;
+    }
+
+    [Test]
+    public void AShadeStirsWithItsFlameALittleAndSlowly()
+    {
+        float most = 0f, fastest = 0f;
+        for (float now = 0f; now < 20f; now += 0.02f)
+        {
+            var at = LampShades.Stirred(Lamp, LampShades.FireStirs, now);
+            most = Mathf.Max(most, at.magnitude);
+            fastest = Mathf.Max(fastest, (LampShades.Stirred(Lamp, LampShades.FireStirs, now + 0.02f) - at).magnitude / 0.02f);
+        }
+        Assert.That(most, Is.InRange(0.03f, 0.08f));
+        Assert.That(fastest, Is.LessThan(0.35f), "metres a second");
+        Assert.That(LampShades.Stirred(Lamp, LampShades.LampStirs, 3f).magnitude, Is.LessThan(0.015f), "a lamp behind glass hardly");
+    }
+
+    [Test]
+    public void AWayOutOfALampHoldsEveryShapeThatDarkensWhatLiesThere()
+    {
+        var shapes = new List<ShadeShape> { Leg, Chest, ShadeShape.Limb(new Vector3(-1.2f, 0f, 0.6f), new Vector3(-1.2f, 14f, 0.6f), 0.25f), ShadeShape.BoxOf(new Vector3(0.2f, 0.7f, 0.9f), new Vector3(0.7f, 0.03f, 0.4f), Quaternion.Euler(5f, 20f, 0f)), ShadeShape.Limb(new Vector3(-0.6f, 0.05f, -1f), new Vector3(0.7f, 0.05f, -1.3f), 0.1f) };
+        var drawn = Laid(new[] { new LampShades.Lamp(Lamp, 8f, 1f) }, shapes.ToArray());
+        Assert.That(drawn.shapes, Is.EqualTo(shapes.Count));
+        int dark = 0, worked = 0, points = 0;
+        for (float x = -5f; x < 5f; x += 0.13f)
+            for (float z = -5f; z < 5f; z += 0.13f)
+                for (float y = 0f; y < 1.5f; y += 0.7f)
+                {
+                    var p = new Vector3(x, y, z);
+                    int cell = LampShade.CellOf(p - Lamp), held = (int)(new[] { drawn.ways[cell / 4].x, drawn.ways[cell / 4].y, drawn.ways[cell / 4].z, drawn.ways[cell / 4].w }[cell % 4]);
+                    points++;
+                    for (int k = 0; k < drawn.shapes; k++)
+                    {
+                        worked += held >> k & 1;
+                        if (LampShade.Left(Lamp, new ShadeShape { a = drawn.a[k], b = drawn.b[k], c = drawn.c[k] }, p) > 0.995f) continue;
+                        dark++;
+                        Assert.That(held >> k & 1, Is.EqualTo(1), $"shape {k} at {p}");
+                    }
+                }
+        Assert.That(dark, Is.GreaterThan(500));
+        Assert.That(worked, Is.LessThan(points * drawn.shapes / 2), "and few that do not");
+    }
+
+    [Test]
+    public void AFifthLampTakesOverWithoutAJump()
+    {
+        float Fourth(float x)
+        {
+            var lamps = new List<LampShades.Lamp>();
+            for (int i = 0; i < 3; i++) lamps.Add(new LampShades.Lamp(new Vector3(0.5f * i, 2f, 1f), 8f, 1f));
+            lamps.Add(new LampShades.Lamp(new Vector3(5f, 2f, 0f), 8f, 1f));
+            lamps.Add(new LampShades.Lamp(new Vector3(x, 2f, 0f), 8f, 1f));
+            return Laid(lamps, Leg, Chest, ShadeShape.Limb(new Vector3(-3f, 0.1f, 1f), new Vector3(-3f, 0.9f, 1f), 0.1f)).at[3].w;
+        }
+        Assert.That(Fourth(-30f), Is.EqualTo(1f));
+        Assert.That(Fourth(-5.01f), Is.LessThan(0.05f));
+        Assert.That(Fourth(-4.99f), Is.LessThan(0.05f));
+        Assert.That(Fourth(-3f), Is.EqualTo(1f));
+    }
+
+    [Test]
+    public void PeopleComeBeforeThings()
+    {
+        var things = new List<ShadeShape>();
+        for (int i = 0; i < 30; i++) things.Add(ShadeShape.BoxOf(new Vector3(1.6f, 0.2f, 0.1f * i - 1.5f), Vector3.one * 0.3f, Quaternion.identity));
+        var somebody = new List<ShadeShape>();
+        BodyShade.Of(new Vector3(-2.2f, 0.9f, 0f), new Vector3(-2.2f, 1.5f, 0f), new Vector3(-2.3f, 0.5f, 0f), new Vector3(-2.3f, 0.1f, 0f), new Vector3(-2.1f, 0.5f, 0f), new Vector3(-2.1f, 0.1f, 0f), 1f, somebody);
+        Assert.That(somebody.Count, Is.EqualTo(3), "one who stands");
+        LampShades.Moves("somebody", into => into.AddRange(somebody));
+        try
+        {
+            var drawn = Laid(new[] { new LampShades.Lamp(Lamp, 8f, 1f) }, things.ToArray());
+            foreach (var s in somebody) Assert.That(drawn.a, Does.Contain(s.a));
+        }
+        finally { LampShades.Gone("somebody"); }
     }
 
     [Test]
@@ -125,8 +209,8 @@ public class LampShadeTests
     {
         string text = Shader("World/Shaders/LampShade.hlsl");
         float Of(string name) => float.Parse(Regex.Match(text, $@"\b{name} = ([\d.]+)").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
-        Assert.That(new[] { Of("ShadeWide"), Of("ShadeCrispest"), Of("ShadeThins"), Of("ShadeDarkest"), Of("ShadeSame"), Of("ShadeNears"), Of("ShadeAtFoot") }, Is.EqualTo(new[] { LampShade.Wide, LampShade.Crispest, LampShade.Thins, LampShade.Darkest, LampShade.Same, LampShade.Nears, LampShade.AtFoot }));
-        Assert.That(text, Does.Contain($"#define SHADE_LAMPS {LampShade.Lamps}\n").And.Contain($"#define SHADE_SHAPES {LampShade.Shapes}\n"));
+        Assert.That(new[] { Of("ShadeWide"), Of("ShadeCrispest"), Of("ShadeThins"), Of("ShadeDarkest"), Of("ShadeSame"), Of("ShadeNears"), Of("ShadeAtFoot"), Of("ShadeMeets"), Of("ShadeMeetsWithin"), Of("ShadeFlatHalf") }, Is.EqualTo(new[] { LampShade.Wide, LampShade.Crispest, LampShade.Thins, LampShade.Darkest, LampShade.Same, LampShade.Nears, LampShade.AtFoot, LampShade.Meets, LampShade.MeetsWithin, LampShade.FlatHalf }));
+        Assert.That(text, Does.Contain($"#define SHADE_LAMPS {LampShade.Lamps}\n").And.Contain($"#define SHADE_SHAPES {LampShade.Shapes}\n").And.Contain($"#define SHADE_WAYS {LampShade.Ways}\n"));
     }
 
     [Test]

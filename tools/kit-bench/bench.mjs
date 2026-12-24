@@ -72,8 +72,8 @@ export function compiled(t) {
 
 export const shadedByLamps = ['1', 'ellipses'].includes(process.env.BENCH_LAMP_SHADE);
 
-export function shadesOf(t, folder, { eye, lamps, skins, vertices = 'vertices.bin', triangles = 'triangles.bin' }) {
-  writeFileSync(join(folder, 'shades-asked.json'), JSON.stringify({ eye, lamps, skins, vertices, triangles }));
+export function shadesOf(t, folder, { eye, lamps, skins, vertices = 'vertices.bin', triangles = 'triangles.bin', seconds = [0] }) {
+  writeFileSync(join(folder, 'shades-asked.json'), JSON.stringify({ eye, lamps, skins, vertices, triangles, seconds }));
   console.log(run(t.dotnet, [meshesBuilt(t), folder, 'shades', join(folder, 'shades-asked.json')], t.env).trim());
   return JSON.parse(readFileSync(join(folder, 'shades.json'), 'utf8'));
 }
@@ -279,7 +279,7 @@ function drawn(o, folder) {
     const material = laid[skin.paint] ?? laid.Stone, painted = paintingOf(skin), missing = skin.painting === 'checker';
     const own = ['straw', 'people', 'sheet'].includes(skin.painting) || skin.painting.startsWith('ground') || missing ? skin.colour.map(linear) : under(skin.colour, painted ? painted.mean : [1, 1, 1]);
     return {
-      draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !lets && !skin.twoSided && material.cull && skin.painting !== 'straw' },
+      look: skin.look, draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !lets && !skin.twoSided && material.cull && skin.painting !== 'straw' },
       base: painted?.name ?? 'white',
       frame: skin.frame ?? -1, caster: skin.caster, uncast: skin.uncast,
       wet: skin.look === 'water' || Boolean(still), ground: /^ground \d/.test(skin.look),
@@ -344,9 +344,10 @@ function drawn(o, folder) {
     });
     return from;
   };
+  let shades = null;
   if (shadedByLamps) {
-    const four = (list, k) => list.slice(k * 4, k * 4 + 4), many = (steady._BenchLamps?.length ?? 0) / 4, inRooms = [steady._KitRoomFire ?? [], steady._KitRoomLamp ?? []].flatMap((all) => Array.from({ length: all.length / 4 }, (_, k) => four(all, k)).filter((l) => l[3] > 0).map((l) => [...l.slice(0, 3), 7, l[3]]));
-    Object.assign(steady, shadesOf(t, folder, { eye: kit.scene.eye, lamps: [...inRooms, ...Array.from({ length: Math.min(many, steady._BenchCounts[1]) }, (_, k) => [...four(steady._BenchLamps, k), Math.max(...four(steady._BenchLampColours, k).slice(0, 3))])], skins: skins[0].filter((s) => !s.wet && !s.lamp && !s.ground && s.draw.mesh === 'kit').map((s) => [s.draw.first, s.draw.count]) }));
+    const four = (list, k) => list.slice(k * 4, k * 4 + 4), many = (steady._BenchLamps?.length ?? 0) / 4, inRooms = [steady._KitRoomFire ?? [], steady._KitRoomLamp ?? []].flatMap((all) => Array.from({ length: all.length / 4 }, (_, k) => four(all, k)).filter((l) => l[3] > 0).map((l) => [...l.slice(0, 3), 7, l[3], 0.05]));
+    shades = shadesOf(t, folder, { seconds: Array.from({ length: o.film?.[0] ?? 1 }, (_, f) => f / (o.film?.[1] ?? 1)), eye: kit.scene.eye, lamps: [...inRooms, ...Array.from({ length: Math.min(many, steady._BenchCounts[1]) }, (_, k) => [...four(steady._BenchLamps, k), Math.max(...four(steady._BenchLampColours, k).slice(0, 3)), steady._BenchLamps[k * 4 + 3] > 7.5 ? 0.05 : 0.008])], skins: skins[0].filter((s) => !s.wet && !s.lamp && !s.ground && s.look !== 'people' && s.draw.mesh === 'kit').map((s) => [s.draw.first, s.draw.count]) });
   }
   const inFrame = (all, frame) => all.filter((s) => (s.frame ?? -1) < 0 || s.frame === frame);
   const shadows = kit.things.map((thing, i) => {
@@ -400,7 +401,7 @@ function drawn(o, folder) {
     shadows[i].cast(frame);
     roof();
     const seen = seenFrom(view);
-    const eye = { ...steady, ...moment, unity_MatrixVP: seen.clip, _BenchFromClip: seen.back, _BenchForward: seen.forward, _WorldSpaceCameraPos: view.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _MainLightWorldToShadow: shadows[i].map };
+    const eye = { ...steady, ...(shades?.[frame] ?? {}), ...moment, unity_MatrixVP: seen.clip, _BenchFromClip: seen.back, _BenchForward: seen.forward, _WorldSpaceCameraPos: view.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _MainLightWorldToShadow: shadows[i].map };
     const all = [...inFrame(skins[i], frame), ...staged[i]], deep = `deep${size}`;
     let skyOver = 'white', skyUnder = 'white';
     if (skies.length) {

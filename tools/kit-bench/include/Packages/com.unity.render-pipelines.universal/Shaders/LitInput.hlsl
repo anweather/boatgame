@@ -303,8 +303,8 @@ float BenchEllipses(float3 lamp, float3 at, float3 n)
     for (int i = 0; i < SHADE_LAMPS; i++)
     {
         float3 off = _ShadeLampAt[i].xyz - lamp;
-        if (_ShadeLampAt[i].w < 0.5 || dot(off, off) > ShadeSame * ShadeSame) continue;
-        for (int k = 0; k < (int)_ShadeLampAt[i].w; k++)
+        if (_ShadeLampAt[i].w <= 0.0 || dot(off, off) > ShadeSame * ShadeSame) continue;
+        for (int k = 0; k < SHADE_SHAPES && _ShadeShapeA[i * SHADE_SHAPES + k].w > 0.0; k++)
         {
             float4 a = _ShadeShapeA[i * SHADE_SHAPES + k], b = _ShadeShapeB[i * SHADE_SHAPES + k], c = _ShadeShapeC[i * SHADE_SHAPES + k];
             bool box = c.w > 0.0;

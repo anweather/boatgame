@@ -312,6 +312,8 @@ public sealed class FolkLaid
         var laid = shape.Laid(pose, moved);
         var normals = shape.CornerNormals(laid);
         var turn = n.Turned;
+        Vector3 Joint(int bone) => n.at + turn * pose.at[bone];
+        ShadesLaid.Body(to.frame, Joint(PersonBones.Hips), Joint(PersonBones.Head), Joint(PersonBones.Shin(0)), Joint(PersonBones.Foot(0)), Joint(PersonBones.Shin(1)), Joint(PersonBones.Foot(1)), pose.frame.height / BodyShade.AdultHigh);
         for (int f = 0; f < shape.Triangles; f++)
         {
             if (!hat && shape.parts[f] is PersonPiece.Hat or PersonPiece.Band) continue;

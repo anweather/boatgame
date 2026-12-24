@@ -27,6 +27,8 @@ It is not the weather, the sea or anything drawn: only what everything may use.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run` (a world change picks most projects), the lint, `node
   tools/make/compile.mjs`; the quick scripted run (`node tools/check/tour.mjs quick`) when the clock, the hash or the wrap moves.
 - **Everything new is the game (`AllNew`, D66):** a player's build starts as if `-all-new` were typed (`AllNew.Started`, `TheNormalGame`); `-not <part>` leaves one out, `-nothing-new` gives the game of before. The Editor and the core have the game of before unless `-all-new` is typed. A new part: its line in `AllNew.Parts`, its switch in `CommandLine.Switches` ("on (D66); -not ...") and its place in `SameWorld`.
+- **Shade by lamplight (experiment #1739, off: `-shade-by-lamplight`):** `LampShade` (the sums, the same as `Shaders/LampShade.hlsl`: change both), `LampShades` (which lamps and shapes), `LampShadesShown` (hands them
+  over last in the frame), `ThrowsShade.On(thing, shapes)` for what stands, `LampShades.Moves` for what moves, `LampShadesShown.Burns(light)` for a new lamp; the shapes from a mesh by `Kit/ShadeShapes`. Study: `docs/design/studies/shade-by-lamplight/`.
 - **Two friends in one world (`SameWorld`):** the one list that sorts every switch: `Same` (the world, its people, what things do or where they stand:
   compared when a friend joins), `TheHosts` (the host's, given to whoever joins: the made islands, the pace), `Picture`, `MyOwn`, `Shorthand`, and the tools' by
   their owner (`measure`, `net`). **A new switch goes into one of them** (without its dash); `SameWorldTests.EverySwitchIsSortedInOnePlace` fails until it does.

@@ -34,7 +34,7 @@ public static class IndoorLight
     {
         for (int i = 0; i < lit.count; i++)
         {
-            if (lit.fires[i].w > 0f) into.Add(new LampShades.Lamp(new Vector3(lit.fires[i].x, lit.fires[i].y, lit.fires[i].z), reach, lit.fires[i].w));
+            if (lit.fires[i].w > 0f) into.Add(new LampShades.Lamp(new Vector3(lit.fires[i].x, lit.fires[i].y, lit.fires[i].z), reach, lit.fires[i].w, LampShades.FireStirs));
             if (lit.lamps[i].w > 0f) into.Add(new LampShades.Lamp(new Vector3(lit.lamps[i].x, lit.lamps[i].y, lit.lamps[i].z), reach, lit.lamps[i].w));
         }
     }
