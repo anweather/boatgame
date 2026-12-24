@@ -276,9 +276,10 @@ public sealed class IslandWorld
     }
 
     static readonly List<IslandPlan> NoSpires = new();
-    ISpiresStood spires, cuts;
+    ISpiresStood spires, pools;
 
     public ISpiresStood SpiresFrom => Volatile.Read(ref spires);
+    public ISpiresStood PoolsFrom => Volatile.Read(ref pools);
 
     public void StandSpires(ISpiresStood of)
     {
@@ -303,6 +304,12 @@ public sealed class IslandWorld
         foreach (var of in Volatile.Read(ref besides))
             if (of is T asked) return asked;
         return null;
+    }
+
+    public void StandPools(ISpiresStood of)
+    {
+        Volatile.Write(ref pools, of);
+        StandBeside(of);
     }
 
     public List<IslandPlan> Spires(int worldSeed)

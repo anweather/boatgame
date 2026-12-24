@@ -24,6 +24,10 @@ public static class CloudPeakProgram
             case "cut-land": return CutDrawn.Write(args[1], int.Parse(args[2]), float.Parse(args[3]), args[4], float.Parse(args[5]), float.Parse(args[6]));
             case "cut-page": return CutPaged.Write(args[1], int.Parse(args[2]), float.Parse(args[3]));
             case "cut-plan": return CutDrawn.Plan(args[1], int.Parse(args[2]), float.Parse(args[3]));
+            case "pools": return PoolsDrawn.Numbers(int.Parse(args[1]));
+            case "pools-way": foreach (string which in args[1..]) { var isle = PoolIsle.Climbed(int.Parse(which)); Console.WriteLine($"pools {isle.seed}: laid again {isle.laidAgain}, way {isle.climb?.Count}"); } return 0;
+            case "pools-map": return PoolsDrawn.Map(args[1], int.Parse(args[2]));
+            case "pools-land": return PoolsDrawn.Write(args[1], int.Parse(args[2]), args[3], float.Parse(args[4]), float.Parse(args[5]));
             case "known": return KnownIslesDrawn.Write(args[1], args[2], int.Parse(args[3]), args[4], float.Parse(args[5]), float.Parse(args[6]));
             case "stem-numbers": return StemDrawn.Numbers(int.Parse(args[1]));
             case "stem-page": return StemDrawn.Page(args[1], int.Parse(args[2]));

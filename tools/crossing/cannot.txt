@@ -126,3 +126,8 @@ City/Game/ThreeCitiesPlaced.cs lays the whole world's islands and cities out to 
 IslandMaker/Spires/SpireFinds.cs asks the great one's rock (PeakRock), which takes in the crown's pinnacles worked out on every worker at once (LowWork)
 IslandMaker/Spires/SpireIsle.cs asks PeakMountain's slopes, which leave room under the crown's rock (PeakRock.CapAt, LowWork)
 MadeIslands/KindsApart.cs asks the island maker's whole layout and its sites (IslandLayout, WorldSites), and hands out its turns as Actions, which have not crossed
+IslandMaker/Pools/PoolLand.cs asks for a recipe of the island maker's (IslandRecipe), whose copy is made by MemberwiseClone
+Land/Raising/PoolWaterStepMade.cs is a step of raising an island, found with the others by reflection (RaisingStep)
+MadeIslands/PoolCliffs.cs lays its water on every worker at once (LowWork), and a page has one thread; the page lays the same stone by PoolStone
+MadeIslands/PoolFar.cs reads its heights on every worker at once (LowWork), and a page has one thread
+MadeIslands/PoolIslesHanded.cs hands them on to the workers that raise the islands, and a page has one thread

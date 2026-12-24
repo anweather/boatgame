@@ -400,6 +400,7 @@
     <GameModuleFile Include="$(Game)LandPlan/PlantSquares.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantedCrowns.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantedIsland.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PooledRock.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RareGrid.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockBody.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockBreaking.cs"                             Module="landplan" />
@@ -1488,6 +1489,15 @@
     <GameModuleFile Include="$(Game)IslandMaker/Places/SitePlaces.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Places/StargazerPlace.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Places/TemplePlace.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolBasin.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolDrip.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolIsle.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolLand.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolPlaces.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolStone.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolSwitch.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolWay.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Pools/TurnsToStone.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SeaLane.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SeaWay.cs"                                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SeaWays.cs"                               Module="islandmaker" />
@@ -1569,6 +1579,9 @@
     <GameModuleFile Include="$(Game)MadeIslands/PeakCliffs.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/PlaceRocks.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/PlannedSettlementGround.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/PoolCliffs.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/PoolFar.cs"                               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/PoolIslesHanded.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/SolidPiece.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/SongCities.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/SpireCliffs.cs"                           Module="islandmaker" />
@@ -2028,6 +2041,7 @@
     <GameModuleFile Include="$(Game)Land/Raising/PalmsStepMade.cs"                        Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/PathStonesStepMade.cs"                   Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/PlantsStepMade.cs"                       Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/PoolWaterStepMade.cs"                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RaisedIslandMade.cs"                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RaisingStepMade.cs"                      Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RocksStepMade.cs"                        Module="land" />

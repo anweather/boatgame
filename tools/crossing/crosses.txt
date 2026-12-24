@@ -850,6 +850,14 @@ IslandMaker/Places/SitePlace.cs
 IslandMaker/Places/SitePlaces.cs
 IslandMaker/Places/StargazerPlace.cs
 IslandMaker/Places/TemplePlace.cs
+IslandMaker/Pools/PoolBasin.cs
+IslandMaker/Pools/PoolDrip.cs
+IslandMaker/Pools/PoolIsle.cs
+IslandMaker/Pools/PoolPlaces.cs
+IslandMaker/Pools/PoolStone.cs
+IslandMaker/Pools/PoolSwitch.cs
+IslandMaker/Pools/PoolWay.cs
+IslandMaker/Pools/TurnsToStone.cs
 IslandMaker/SeaLane.cs
 IslandMaker/SeaWay.cs
 IslandMaker/SeaWays.cs
@@ -1163,6 +1171,7 @@ LandPlan/PlantRulesThorn.cs
 LandPlan/PlantRulesWarm.cs
 LandPlan/PlantRulesWhite.cs
 LandPlan/RareGrid.cs
+LandPlan/PooledRock.cs
 LandPlan/RockBody.cs
 LandPlan/RockBreaking.cs
 LandPlan/RockClearance.cs

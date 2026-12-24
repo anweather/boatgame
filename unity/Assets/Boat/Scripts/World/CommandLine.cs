@@ -108,6 +108,8 @@ public static class CommandLine
         new("-everybody-aboard", "city", "on (D66); -not everybody-aboard: the village's people stay ashore (with -people and the made village: a raised hand brings a household aboard the ship, #1627, #1631)"),
         new("-ears-voices", "sound", "2: how people murmur with -ears (1 made from numbers, bettered; 2 spoken nonsense from recordings; 3 the two joined)"),
         new("-evening-door-rock", "landplan", "on (D66); -not evening-door-rock: the Evening Door is not raised (its waters lie empty in every world)"),
+        new("-pool-isles", "islandmaker", "off: no islands of pools in the sea (on: three a world, 22 to 60 km from home, each a white slope of hundreds of warm pools under a cleft in the rock)"),
+        new("-pool-start", "city", "off: a new game begins wrecked on the small island (on, with -pool-isles: aboard the ship off the landing of the island of pools nearest home)"),
         new("-spire-isles", "islandmaker", "off: no islands of spires in the sea (on: one of 2,600 m over 100 km from home, three of 700 to 1,200 m and six of 150 to 400 m; with -town peak-hanging the city stands on the great one)"),
         new("-stem-isles", "islandmaker", "off: no islands on a stem in the sea (on: two a world, 32 to 78 km from home, each a wood in the air on one pillar of rock, with a way up inside it)"),
         new("-stem-start", "city", "off: a new game begins wrecked on the small island (on, with -stem-isles: aboard the raft under the brim of the nearest)"),

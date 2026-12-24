@@ -22,10 +22,10 @@ public class KindsApartTests
                 for (int j = 0; j < i; j++) nearest = Mathf.Min(nearest, World.Distance(all.Stood[i], all.Stood[j]));
             }
             Assert.GreaterOrEqual(nearest, KindsApart.Apart, $"world {world}");
-            Assert.AreEqual(all.hills.Count + all.spires.Count + all.stems.Count + all.cuts.Count, all.Stood.Count);
+            Assert.AreEqual(all.hills.Count + all.spires.Count + all.stems.Count + all.cuts.Count + all.pools.Count, all.Stood.Count);
             foreach (var s in all.spires.Where(s => s.size == SpireSize.Great)) Assert.GreaterOrEqual(World.Distance(s.centre, World.HomeCentre), SpireIslesHanded.GreatSeenTo);
             many.Add(all.Stood.Count);
-            TestContext.Out?.WriteLine($"world {world}: {all.hills.Count} hills, {all.spires.Count} spires, {all.stems.Count} stems, {all.cuts.Count} cuts, the nearest two {nearest / 1000f:0} km");
+            TestContext.Out?.WriteLine($"world {world}: {all.hills.Count} hills, {all.spires.Count} spires, {all.stems.Count} stems, {all.cuts.Count} cuts, {all.pools.Count} pools, the nearest two {nearest / 1000f:0} km");
         }
         TestContext.Out?.WriteLine($"{many.Min()} to {many.Max()} a world, {many.Average():0.0} in the mean");
     }
@@ -33,8 +33,8 @@ public class KindsApartTests
     [Test]
     public void EachKindStandsAtLeastOnceInEveryWorld()
     {
-        var lacks = Enumerable.Range(1, 50).Select(w => (w, all: All(w))).Where(a => a.all.hills.Count == 0 || a.all.spires.Count == 0 || a.all.stems.Count == 0 || a.all.cuts.Count == 0)
-            .Select(a => $"{a.w}: {a.all.hills.Count} {a.all.spires.Count} {a.all.stems.Count} {a.all.cuts.Count}").ToList();
+        var lacks = Enumerable.Range(1, 50).Select(w => (w, all: All(w))).Where(a => a.all.hills.Count == 0 || a.all.spires.Count == 0 || a.all.stems.Count == 0 || a.all.cuts.Count == 0 || a.all.pools.Count == 0)
+            .Select(a => $"{a.w}: {a.all.hills.Count} {a.all.spires.Count} {a.all.stems.Count} {a.all.cuts.Count} {a.all.pools.Count}").ToList();
         Assert.IsEmpty(lacks);
     }
 
