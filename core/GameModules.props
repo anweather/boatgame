@@ -928,6 +928,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltRoom.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltRooms.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltStore.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltStreetKit.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltStreets.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltThings.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltTradeThings.cs"                  Module="islandmaker" />
