@@ -37,6 +37,22 @@ public static class Stands
         return all;
     }
 
+    public static IEnumerable<Matrix4x4> Placed(RaisedIsland island, int slot)
+    {
+        var centre = island.plan.centre;
+        foreach (var patch in island.Of<IslandPlantsStep.Made>().laid.patches)
+            if (patch.kinds.TryGetValue(slot, out var list))
+                foreach (var place in list)
+                {
+                    var own = place;
+                    own.m03 -= centre.x;
+                    own.m23 -= centre.y;
+                    yield return own;
+                }
+    }
+
+    public static IEnumerable<Matrix4x4> Placed(RaisedIsland island, string kind) => island.Of<IslandPlantsStep.Made>().laid.slots.Where(k => IslandPlantStand.KindOf(k).ToString() == kind).SelectMany(k => Placed(island, k));
+
     static void Own(List<Stand> all, RaisedIsland island)
     {
         var laid = island.Of<IslandPlantsStep.Made>().laid;
@@ -47,8 +63,7 @@ public static class Stands
             var to = IslandPlantShapes.LevelsOf(kind);
             var shapes = IslandPlantStand.ShapesOf(slot);
             var stand = new Stand(kind + " " + slot % 8, (shapes[0], to.whole), (shapes[1], to.low), (shapes[2], to.far)) { tint = IslandPlantStand.Tint, foot = IslandPlantStand.FootLight, shadow = to.shadow, alike = true, by = StandBy.Own, barked = IslandPlantShapes.Barked(kind), leaves = LeafGrowth.Of(kind) };
-            foreach (var patch in laid.patches)
-                if (patch.kinds.TryGetValue(slot, out var list)) stand.places.AddRange(list);
+            stand.places.AddRange(Placed(island, slot));
             all.Add(stand);
         }
     }

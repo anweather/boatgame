@@ -566,7 +566,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `tools/views/far/world-600-views.txt`.
   `WorldShapeTests` (core) prints the reach of a 3, 10, 30 and 100 m island from the raft and the home hill in clear,
   damp and foggy air at 6,371, 600 and 38 km and flat.
-- **The ground's colours (B149; GLOSSARY: ground's colours).** `Look/GroundPalette` (plain C#, in the core) gives an
+- **The ground's colours (B149; GLOSSARY: ground's colours).** `LandPlan/GroundPalette` (plain C#, in the core) gives an
   island's colours by its kind: `Home` is the land material's own (every island but the forest island draws as before),
   `Forest` (`IslandKind.Tall`) black sand, moss (`_Grass`, `_Lush`), fern-green (`_Dry`), dark humus (`_Earth`), dark
   basalt (`_Rock`), how wet (`_Wet` 1), the shell grass's height and cover (`_GrassLook` 0.35, 0.35) and basalt

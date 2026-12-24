@@ -199,7 +199,9 @@
     <GameModuleFile Include="$(Game)LandPlan/Gorge/JoinedRock.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Gorge/RopeBridge.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GridRows.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/GroundFar.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundLayers.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/GroundPalette.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundTiles.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GrownForest.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GrownGroundLook.cs"                          Module="landplan" />
@@ -1406,6 +1408,7 @@
     <GameModuleFile Include="$(Game)Far/FarKeys.cs"                                       Module="far" />
     <GameModuleFile Include="$(Game)Far/FarSights.cs"                                     Module="far" />
     <GameModuleFile Include="$(Game)Far/FarSkyline.cs"                                    Module="far" />
+    <GameModuleFile Include="$(Game)Far/FarWoods.cs"                                      Module="far" />
     <GameModuleFile Include="$(Game)Far/FlatWorld.cs"                                     Module="far" />
     <GameModuleFile Include="$(Game)Far/ForestFar.cs"                                     Module="far" />
     <GameModuleFile Include="$(Game)Far/IWorldShape.cs"                                   Module="far" />
@@ -1570,7 +1573,6 @@
     <GameModuleFile Include="$(Game)Look/GardenShapes.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/GrassPlan.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/GreatTreeShape.cs"                               Module="look" />
-    <GameModuleFile Include="$(Game)Look/GroundPalette.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapes.cs"                            Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesBirds.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesBone.cs"                        Module="look" />

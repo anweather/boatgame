@@ -101,6 +101,7 @@ Crossing/ShoreSignCards.cs
 Far/FarGrown.cs
 Far/FarKeys.cs
 Far/FarSkyline.cs
+Far/FarWoods.cs
 Far/FlatWorld.cs
 Far/ForestFar.cs
 Far/IWorldShape.cs
@@ -472,7 +473,7 @@ Look/FishKind.cs
 Look/FloraPiece.cs
 Look/FrondPlan.cs
 Look/GrassPlan.cs
-Look/GroundPalette.cs
+LandPlan/GroundPalette.cs
 Look/IslandPlantShapesCrowns.cs
 Look/IslandPlantShapesCut.cs
 Look/IslandPlantShapesGarden.cs

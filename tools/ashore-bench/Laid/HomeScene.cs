@@ -7,8 +7,6 @@ using UnityEngine;
 
 public static class HomeScene
 {
-    public static bool FromFar(IslandPlan plan, Vector3 eye) => new Vector2(eye.x, eye.z).magnitude > plan.half * 2f;
-
     public static GroundPalette Palette(IslandPlan plan) => IslandPlantsStep.Home(plan) ? GroundPalette.HomePlanted : GroundPalette.For(plan.kind);
 
     static void Began(int seed, bool plants, bool made, out IslandPlan plan)
@@ -18,6 +16,12 @@ public static class HomeScene
         HomeVillageLaid.Made = made;
         HomeVillageLaid.Fill();
         plan = IslandPlan.Home(seed);
+    }
+
+    public static IslandPlan PlanOf(int seed, bool plants)
+    {
+        Began(seed, plants, true, out var plan);
+        return plan;
     }
 
     public static List<Stand> Raised(int seed, bool plants, out IslandPlan plan, out RaisedIsland island) => Raised(seed, plants, true, out plan, out island);
@@ -72,7 +76,6 @@ public static class HomeScene
             }
             else OldFall(folder, island.Of<WaterfallStep.Made>().shape);
         }
-        if (place == "home" && asked.Any(a => a.StartsWith("sea", StringComparison.Ordinal) && float.TryParse(a.Substring(3), NumberStyles.Float, CultureInfo.InvariantCulture, out float off) && off > 1500f)) Far(stands, plan, seed);
         Scene.Written(folder, seed, new Scene.Subject { plan = plan, island = island, stands = stands, eyes = name => Eye(name, plan, island), kind = place }, asked, view, clock, made);
     }
 
@@ -181,25 +184,6 @@ public static class HomeScene
         var leaves = new Stand("Village sprays", (cut, 1e9f)) { shadow = true, foot = 1f };
         leaves.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
         stands.Add(leaves);
-    }
-
-    static void Far(List<Stand> stands, IslandPlan plan, int seed)
-    {
-        var far = IslandFar.For(new IslandSeen(plan), seed);
-        var s = new ForestShapes.Shape();
-        s.verts.AddRange(far.verts);
-        s.normals.AddRange(far.normals);
-        foreach (var colour in far.colors)
-        {
-            var c = colour;
-            c.a = 0f;
-            s.colors.Add(c);
-            s.sway.Add(Vector4.zero);
-        }
-        s.tris.AddRange(far.tris);
-        var stand = new Stand("Far shape", (s, 1e9f)) { foot = 1f, tint = new Vector4(0f, 0f, 1f, 1f), farOnly = true };
-        stand.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
-        stands.Add(stand);
     }
 
     static (Vector3, Vector3) Eye(string name, IslandPlan plan, RaisedIsland island)
@@ -317,8 +301,8 @@ public static class HomeScene
             var way = (thick - top).normalized;
             return (On(thick + way * off, 1.5f), On(thick - way * 0.2f, 0.3f));
         }
-        (Vector3, Vector3) By(string kind, float off) => Before(island.Of<IslandPlantsStep.Made>().laid.patches.SelectMany(p => p.kinds).Where(k => IslandPlantStand.KindOf(k.Key).ToString() == kind).SelectMany(k => k.Value).Select(m => new Vector2(m.m03, m.m23)).ToList(), off);
-        List<Vector2> Where(string kind) => island.Of<IslandPlantsStep.Made>().laid.patches.SelectMany(p => p.kinds).Where(k => IslandPlantStand.KindOf(k.Key).ToString() == kind).SelectMany(k => k.Value).Select(m => new Vector2(m.m03, m.m23)).ToList();
+        (Vector3, Vector3) By(string kind, float off) => Before(Stands.Placed(island, kind).Select(m => new Vector2(m.m03, m.m23)).ToList(), off);
+        List<Vector2> Where(string kind) => Stands.Placed(island, kind).Select(m => new Vector2(m.m03, m.m23)).ToList();
         (Vector3, Vector3) Clear(string kind, float off)
         {
             var ferns = Where("WoodFern").Concat(Where("Taro")).Concat(Where("Ginger")).ToList();

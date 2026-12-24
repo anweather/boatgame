@@ -59,7 +59,7 @@ public static class FarSights
         if (rule.top <= 0f || shape.highest <= 0f) return default;
         int best = 0;
         float nearest = float.MaxValue;
-        for (int k = 0; k < shape.verts.Length; k++)
+        for (int k = 0; k < shape.verts.Length - shape.standing; k++)
         {
             var v = shape.verts[k];
             float d = (new Vector2(v.x, v.z) - rule.at).sqrMagnitude;

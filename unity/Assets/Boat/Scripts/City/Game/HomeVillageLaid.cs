@@ -24,6 +24,7 @@ public static class HomeVillageLaid
         HomesLaying.BeastsGoAbout = VillageAnimals.On;
         Coconuts.Gathered = Trades;
         IslandPlan.VillageStandsOn = Made ? StandsOn : null;
+        IslandPlan.VillageRoofsOf = Made ? Roofs : null;
     }
 
     public const float ReachEaves = 1.5f, PlantsOff = 0.7f, TreeRoom = 8f;
@@ -36,6 +37,20 @@ public static class HomeVillageLaid
         foreach (var h in plan.huts)
             if (h.Outside(xz) < PlantsOff) return true;
         return Trades && OnATrade(plan, xz);
+    }
+
+    static System.Collections.Generic.List<VillageRoof> Roofs(IslandPlan island)
+    {
+        var roofs = new System.Collections.Generic.List<VillageRoof>();
+        if (!Ready(island)) return roofs;
+        var plan = PlanOf(island);
+        var straw = KitMesh.ColourOf(CityLooks.HomeStraw).linear * 0.72f;
+        foreach (var h in plan.huts)
+            if (h.form != HomeForm.Shed) roofs.Add(new VillageRoof { at = h.at, turn = h.doorTo * Mathf.Deg2Rad, wide = h.wide + ReachEaves, deep = h.deep + ReachEaves, foot = h.groundLow, eaves = h.floor + h.eaves, top = h.floor + h.peak, colour = straw });
+        var tree = plan.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y);
+        float foot = plan.Ground(tree);
+        roofs.Add(new VillageRoof { at = tree, foot = foot, eaves = foot + HomeFlameTree.High - 7.5f, top = foot + HomeFlameTree.High, wide = HomeFlameTree.Spread * 2f, colour = KitMesh.ColourOf(CityLooks.Flame).linear * 0.36f });
+        return roofs;
     }
 
     static bool OnATrade(HomeVillagePlan plan, Vector2 xz)

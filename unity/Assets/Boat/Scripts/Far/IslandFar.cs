@@ -14,7 +14,7 @@ public static class IslandFar
     public static ForestFar.Shape For(IslandSeen plan, int worldSeed)
     {
         plan = plan.AsSeenFromAfar;
-        var shape = plan.Tall ? ForestFar.Make(plan, plan.Trees()) : Make(plan, plan.Palms(worldSeed));
+        var shape = plan.Tall ? ForestFar.Make(plan, plan.Trees()) : Make(plan, plan.Palms(worldSeed), worldSeed);
         if (Dulls(plan))
             for (int i = 0; i < shape.colors.Length; i++) shape.colors[i].a = DullsFar;
         shape.smoke = FarSights.Smoke(plan.Smoke, shape, plan.half, plan.seed);
@@ -28,7 +28,7 @@ public static class IslandFar
         foreach (var p in palms)
         {
             var c = p.Crown;
-            tops.Add(new ForestFar.Top { tip = new Vector3(c.x, p.at.y + p.height, c.y), crown = Mathf.Max(LowestCrown, p.crown), dip = p.dip > 0f ? p.dip : CrownDip, leaf = p.leaf });
+            tops.Add(new ForestFar.Top { tip = new Vector3(c.x, p.at.y + p.height, c.y), crown = Mathf.Max(LowestCrown, p.crown), dip = p.dip > 0f ? p.dip : CrownDip, leaf = p.leaf, stem = p.height });
         }
         return tops;
     }
@@ -39,7 +39,37 @@ public static class IslandFar
 
     public static float StepFor(IslandSeen plan) => plan.FarPoints > 1 ? plan.half * 2f / (plan.FarPoints - 1) * OnItsOwnPoints : plan.Made || plan.outline ? Mathf.Max(Step, plan.half * 2f / MadeMostPoints) : Step;
 
-    public static ForestFar.Shape Make(IslandSeen plan, List<IslandSeen.Palm> palms) => ForestFar.Lay(plan, StepFor(plan), Crowns(palms), ColourAt, DryFrom);
+    public static ForestFar.Shape Make(IslandSeen plan, List<IslandSeen.Palm> palms, int worldSeed = 1) => plan.OwnGround ? Planted(plan, palms, worldSeed) : ForestFar.Lay(plan, StepFor(plan), Crowns(palms), ColourAt, DryFrom);
+
+    public const float PlantedStep = 8f;
+    public static readonly Color Woods = new(0.066f, 0.105f, 0.035f), Slopes = new(0.075f, 0.055f, 0.03f), Fronds = new(0.12f, 0.16f, 0.045f, 1f);
+
+    static ForestFar.Shape Planted(IslandSeen plan, List<IslandSeen.Palm> palms, int worldSeed)
+    {
+        float[] rock = null;
+        int n = 0;
+        var shape = ForestFar.Lay(plan, PlantedStep, new List<ForestFar.Top>(), (seen, local, ground, top, rocky, ashore, up) =>
+        {
+            n = n > 0 ? n : Mathf.CeilToInt(seen.half * 2f / PlantedStep) + 1;
+            rock ??= new float[n * n];
+            float step = seen.half * 2f / (n - 1);
+            rock[Mathf.RoundToInt((local.z + seen.half) / step) * n + Mathf.RoundToInt((local.x + seen.half) / step)] = rocky;
+            return ground < 1.6f || ashore < 6f ? Sand : rocky > 0.3f ? Rock : Color.Lerp(Slopes, Woods * (0.7f + 0.6f * ForestFar.Mottle(seen.seed, local.x, local.z)), Mathf.Clamp01((up - 0.42f) / 0.2f));
+        }, DryFrom);
+        if (palms.Count == 0) return shape;
+        var tops = Crowns(palms);
+        for (int k = 0; k < tops.Count; k++)
+        {
+            var t = tops[k];
+            if (t.leaf.a <= 0f) (t.leaf, t.dip) = (Fronds, FarWoods.PalmDip);
+            tops[k] = t;
+        }
+        var heights = new float[n * n];
+        for (int k = 0; k < heights.Length; k++) heights[k] = shape.verts[k].y;
+        shape.colors = plan.GroundColours(worldSeed, heights, rock, FarWoods.Cover(tops, n, shape.step, plan.half), n, shape.step);
+        FarWoods.Stand(shape, tops, plan.Roofs());
+        return shape;
+    }
 
     public const float DullsFar = 0f;
 
