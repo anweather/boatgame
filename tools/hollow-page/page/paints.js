@@ -1,9 +1,13 @@
 // How the hollow is painted, told to the graphics card: rock, flowstone, rubble, board and cloth from sums; the lamps' light as it was laid into every corner; the sun's one beam worked out at every dot from its true way through the hole, on whatever it meets and in the dust of the air; black water; and the eye's slow opening to the dark.
 import { personBurning, personShade, foot } from './shaders.js';
+import { Chaired } from './with.js';
 
 export const Moments = 5;
 
+const chaired = (text) => (Chaired ? text : '');
+
 const sums = `
+${chaired('uniform vec4 slit;')}
 uniform vec3 eye, sunWay, sunTint, skyTint, mouth;
 uniform vec4 beam;
 uniform float clock, dims, under, coveDay;
@@ -32,11 +36,14 @@ float rimmed(vec2 q) {
   float a = atan(q.y, abs(q.x) + abs(q.y) < 1e-4 ? 1e-4 : q.x);
   return beam.x * (1.0 + 0.05 * sin(a * 3.0 + 1.0) + 0.035 * sin(a * 7.0 + 4.0) + 0.02 * sin(a * 13.0));
 }
+${chaired(`float slitted(vec2 q) {
+  return smoothstep(slit.y + 0.1, slit.y - 0.1, abs(q.x - slit.x)) * smoothstep(slit.z - 0.1, slit.z + 0.1, q.y) * smoothstep(slit.w + 0.1, slit.w - 0.1, q.y);
+}`)}
 float inBeam(vec3 p) {
   if (beam.y <= 0.0) return 0.0;
   vec2 q = offBeam(p);
   float soft = max(0.03, (mouth.y - p.y) / sunWay.y * 0.00465);
-  return beam.y * smoothstep(rimmed(q) + soft, rimmed(q) - soft, length(q));
+  return beam.y * smoothstep(rimmed(q) + soft, rimmed(q) - soft, length(q))${chaired(' * slitted(q)')};
 }
 vec3 dust(vec3 at) {
   if (beam.y <= 0.0) return vec3(0.0);
@@ -54,7 +61,7 @@ vec3 dust(vec3 at) {
   for (int i = 0; i < 5; i++) {
     vec3 p = eye + way * (t0 + step_ * (float(i) + 0.5));
     vec2 q = offBeam(p);
-    float edge = 1.0 - smoothstep(0.55, 1.0, length(q) / beam.x);
+    float edge = (1.0 - smoothstep(0.55, 1.0, length(q) / beam.x))${chaired(' * slitted(q)')};
     sum += edge * (0.55 + 0.9 * noise3(vec3(p.x * 0.33, p.y * 0.2 - clock * 0.05, p.z * 0.33 + clock * 0.03)));
   }
   float toward = dot(way, sunWay), phase = 0.55 + 1.6 * pow(max(toward, 0.0), 6.0);
@@ -161,9 +168,9 @@ vec3 flagged(vec2 k, out float stone, float seen_) {
     float d = max(abs(r.x + 0.25 * r.y), abs(r.y - 0.25 * r.x)) * 0.6 + length(r) * 0.4;
     if (d < one) { two = one; one = d; who = i + o; } else two = min(two, d);
   }
-  float rim = smoothstep(0.015, 0.075, two - one);
+  float foot = min(length(fwidth(k)), 1.0), rim = smoothstep(0.015, 0.075 + foot, two - one), cut_ = 1.0 - smoothstep(0.02, 0.06, foot);
   stone = hash(who + 2.0);
-  return vec3(mix(0.86, mix(0.55, 0.7 + 0.42 * stone, rim), seen_), (rim * 0.02 + stone * 0.009) * seen_, rim);
+  return vec3(mix(0.86, mix(0.55, 0.7 + 0.42 * stone, rim), seen_), (rim * 0.02 + stone * 0.009) * seen_ * cut_, rim);
 }
 void main() {
   if (at.y < under) discard;
@@ -222,9 +229,10 @@ void main() {
       set = mix(set, vec3(0.105, 0.085, 0.065) * (0.6 + 0.8 * fine), dirt * 0.8);
       set *= mix(vec3(1.0), vec3(0.74, 0.72, 0.74), patch_) * (1.0 + 0.45 * trod);
       if (square) set = mix(set, set * vec3(0.6, 0.54, 0.46), (1.0 - trod) * smoothstep(0.35, 0.75, noise(p.xz * 0.4 + 9.0)) * 0.8);
+      ${chaired('float track = (1.0 - smoothstep(1.1, 2.0, abs(p.z - 22.1) + 0.5 * (noise(p.xz * 0.8) - 0.5))) * smoothstep(-19.0, -15.0, p.x) * (1.0 - smoothstep(25.0, 27.0, p.x)) * step(up, 4.0); set = mix(set, vec3(0.6, 0.575, 0.52) * (0.62 + 0.38 * f.x) * (0.9 + 0.2 * fine), track * 0.72);')}
       c = mix(c, set, paved);
       h = mix(h, f.y * (1.0 - 0.45 * middle) + small * 0.004 + fine * 0.004 * near, paved);
-      smooth_ = mix(smooth_, mix(0.2, 0.72, middle * f.z) * (1.0 - 0.7 * dirt) + 0.15 * noise(p.xz * 0.6), paved);
+      smooth_ = mix(smooth_, mix(0.2, 0.72, middle * f.z) * (1.0 - 0.7 * dirt) + 0.15 * noise(p.xz * 0.6)${chaired(' + 0.35 * track')}, paved);
     }
   } else if (kind == 2) {
     vec2 q = abs(n.y) > 0.7 ? at.xz * 3.4 : vec2(across * 3.1, up * 5.4);
@@ -271,7 +279,7 @@ void main() {
   light += handed(at, b) * hollow;
   light += skyTint * more.y * (0.75 + 0.25 * dot(b, vec3(0.0, 1.0, 0.0)));
   light += sunTint * more.z * (0.8 + 0.2 * dot(b, n));
-  float direct = sunned(at, n), face = dot(b, sunWay);
+  float direct = sunned(at, n), face = dot(kind < 2 ? mix(n, b, 0.4) : b, sunWay);
   if (kind == 5) light += sunTint * direct * (max(face, 0.0) + 0.42 * max(-dot(n, sunWay), 0.0) + 0.1);
   else light += sunTint * direct * max(face, 0.0);
   float outdoors = 1.0 - smoothstep(-152.0, -134.0, at.z);
@@ -329,10 +337,10 @@ float sunned(vec3 p, vec3 n) {
 }`;
 
 export const person = {
-  vert: personBurning.vert.replaceAll('lifted(at)', 'at'),
+  vert: Chaired ? personBurning.vert.replaceAll('lifted(at)', 'at').replace('out float burns;', 'out float burns, skin;').replace('  burns = ', '  skin = 1.0 - step(0.5, abs(texelFetch(colours, ivec2(int(corner.w), int(one.x)), 0).a * 255.0 - 1.0));\n  burns = ') : personBurning.vert.replaceAll('lifted(at)', 'at'),
   frag: `${sums}${air}${shaded}
 in vec3 at, normal, own;
-in float burns;
+in float burns${chaired(', skin')};
 out vec4 colour;
 void main() {
   if (at.y < under) discard;
@@ -343,6 +351,11 @@ void main() {
   if (coveDay > 0.0 && at.z < -138.0) light += vec3(coveDay * (0.6 + 0.5 * max(n.y, 0.0)));
   float direct = sunned(at, n);
   light += sunTint * direct * max(dot(n, sunWay), 0.0);
+  ${chaired(`float bathed = inBeam(at), turned = dot(n, sunWay);
+  light += sunTint * bathed * vec3(0.1, 0.082, 0.056) * (0.75 - 0.35 * n.y);
+  light += skin * sunTint * direct * vec3(0.2, 0.07, 0.03) * squared(clamp((turned + 0.55) / 1.1, 0.0, 1.0)) * (1.0 - 0.6 * max(turned, 0.0));
+  light += skin * sunTint * direct * 0.14 * pow(max(dot(n, sure_(sunWay + v)), 0.0), 22.0);
+  light *= 1.0 - 0.36 * skin * bathed;`)}
   vec3 c = worn * light + worn * light * 0.25 * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0);
   c = mix(c, vec3(1.0, 0.6, 0.3) * 1.9 * dims, burns);
   colour = vec4(aired(c, at), 1.0);
@@ -383,6 +396,7 @@ void main() {
   vec3 n = sure_(normal), v = sure_(eye - at), c = own.rgb * (0.72 + 0.56 * own.a);
   if (dot(n, v) < 0.0) n = -n;
   if (is.x == 4.0) c *= 0.72 + 0.56 * noise(vec2(own_.x * 3.0, (own_.y + own_.z) * 45.0));
+  ${chaired('if (is.x == 3.0) c *= 0.74 + 0.24 * noise3(own_ * 1.7) + 0.16 * noise3(own_ * vec3(7.0, 2.4, 7.0)) + 0.12 * noise3(own_ * 26.0);')}
   if (is.z > 0.0) {
     colour = vec4(aired(own.rgb * own.rgb * is.z * (1.25 + 1.6 * max(dot(n, v), 0.0)), at), 1.0);
     return;

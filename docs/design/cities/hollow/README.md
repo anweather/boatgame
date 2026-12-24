@@ -54,7 +54,7 @@ quarrels waits until it is over. A chair in the Light is given to whoever asks. 
 
 ## Only here
 
-- **Go with the Light** across the town, from the water to the wall, in the crowd.
+- **Go with the Light** across the town, from the water to the wall, in the crowd: with an old one on one's arm and their chair in one's hands (`docs/design/studies/350-the-chair/`).
 - Say something to somebody across the lake with a lamp's lid.
 - Shout, in the one place for it.
 - Go out by the water gate into green day, and know the way from then on.

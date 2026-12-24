@@ -13,6 +13,21 @@ node tools/hollow-page/open.mjs [folder]        # opens it as a visitor does, co
 node tools/hollow-page/publish.mjs "what changed"                            # out/ on to pages/hollow, that branch only
 ```
 
+## The chair (brief 350)
+
+The same town with one thing to do in it: `docs/design/studies/350-the-chair/`. Its own page, on `pages/the-chair`.
+
+```sh
+node tools/hollow-page/make.mjs --chair          # the town of out/ with the chair in it, into out-chair/: 3 s (out/ must be made, or unpacked from pages/hollow)
+node --test tools/hollow-page/chair.test.mjs     # its rule is the game's; it is carried from the quay to the wall on what is drawn
+node tools/hollow-page/play.mjs serve 7001 --log moves.txt     # held open, to be played a move at a time ...
+node tools/hollow-page/play.mjs 7001 1.png "walk 2" "hand"     # ... like this; each picture shows what is then on the screen
+node tools/hollow-page/film.mjs moves.txt film.mp4             # the same game again, filmed
+node tools/hollow-page/publish.mjs --chair "what changed"
+```
+
+`chair/` holds what is its own; `page/with.js` is the switch. Without `--chair` nothing of it is in the page, in its shaders neither. The rule is `LandPlan/Hollow/HollowChair.cs`, turned into `chair/rules-chair.js` by each `--chair`.
+
 | File | What it does |
 |---|---|
 | `core/Islands/Hollow/HollowTown.cs`, `HollowHouse.cs`, `HollowThings.cs` | the town: what stands where, a house from its site, furniture. The game's file is made from the same (`unity/docs/hollow.md`), so what changes here changes there |

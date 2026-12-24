@@ -3,7 +3,7 @@ import { linked, program, told, within } from './gl.js';
 import * as shaders from './shaders.js';
 import { Inside } from './manners.js';
 
-const Unpacked = 4095, Hidden = 255, Most = 220, Hard = 128, Burning = 9;
+const Unpacked = 4095, Hidden = 255, Most = 320, Hard = 128, Burning = 9;
 export const Neck = 21, Head = 22, Hips = 1, Waist = 10, SeatHigh = 0.42, Stride = 1.01, RunStride = 1.85;
 const LeansBy = 0.13;
 const soft = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -229,6 +229,7 @@ export class Figure {
     }
     if (this.deck) for (let i = 0; i < folk.bones; i++) place[i * 3 + 1] += this.deck[0] * (place[i * 3] - this.at[0]) + this.deck[1] * (place[i * 3 + 2] - this.at[2]);
     if (this.reaches) this.reaches.forEach((to, side) => to && reached(side ? 18 : 15, to));
+    if (this.palms) for (const [i, side] of [[17, 1], [20, -1]]) rolled(i, this.palms * side);
     for (let i = 0, o = row; i < folk.bones; i++, o += 12) {
       const q = i * 4, x = whole[q], y = whole[q + 1], z = whole[q + 2], w = whole[q + 3], j = b.joints[i], z_ = this.size, [fx, fy, fz] = i === Head && this.face ? this.face : Plain;
       const m = [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)];
@@ -271,6 +272,11 @@ function reached(first, to) {
   for (const i of [first + 1, first + 2]) swung(i * 4, less(hand, elbow), less(held, bent));
   place.set(bent, (first + 1) * 3);
   place.set(held, (first + 2) * 3);
+}
+
+function rolled(i, by) {
+  const a = place.subarray(i * 3 - 3, i * 3), b = place.subarray(i * 3, i * 3 + 3), far = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1, s = Math.sin(by / 2) / far;
+  quatTimes(i * 4, whole, (b[0] - a[0]) * s, (b[1] - a[1]) * s, (b[2] - a[2]) * s, Math.cos(by / 2), whole[i * 4], whole[i * 4 + 1], whole[i * 4 + 2], whole[i * 4 + 3]);
 }
 
 const Shuts = 0.14, Jaw = 0.05;
@@ -412,7 +418,7 @@ export class Crowd {
     all.forEach(([far, f], i) => {
       const row = this.rowOf(f);
       if (row < 0) return;
-      f.headless = !!f.head && Math.hypot(f.head[0] - eye[0], f.head[1] - 0.04 - eye[1], f.head[2] - eye[2]) < Inside + (f.headless ? 0.04 : 0);
+      f.headless = f.mine || !!f.head && Math.hypot(f.head[0] - eye[0], f.head[1] - 0.04 - eye[1], f.head[2] - eye[2]) < Inside + (f.headless ? 0.04 : 0);
       f.inView = within(seen, [f.at[0] - 1, f.at[1] - 0.5, f.at[2] - 1], [f.at[0] + 1, f.at[1] + 2.2, f.at[2] + 1]);
       if (far > nearTo && f.laidAt === row && (this.clock + i) % (far > nearTo * 2 ? 4 : 2)) n = Math.max(n, row + 1);
       else {
@@ -444,7 +450,7 @@ export class Crowd {
     for (const [key, list] of by) {
       const m = this.mesh(Math.floor(key / 3), key % 3);
       told(gl, s, { lid: this.folk.builds[Math.floor(key / 3)].lid ?? 0, neck: this.folk.builds[Math.floor(key / 3)].joints[Neck] });
-      list.forEach(({ f, row }, i) => this.said.set([row, f.laid ?? 0, f.things, (f.hat ? 1 : 0) + 2 * Math.round(15 * Math.min(1, f.mouth ?? 0)) + (blinks(f) ? 64 : 0) + (f.headless ? 128 : 0)], i * 4));
+      list.forEach(({ f, row }, i) => this.said.set([row, f.laid ?? 0, f.things, (f.hat ? 1 : 0) + 2 * Math.round(15 * Math.min(1, f.mouth ?? 0)) + (f.shut || blinks(f) ? 64 : 0) + (f.headless ? 128 : 0)], i * 4));
       gl.bindVertexArray(m.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.each);
       gl.bufferData(gl.ARRAY_BUFFER, this.said.subarray(0, list.length * 4), gl.DYNAMIC_DRAW);

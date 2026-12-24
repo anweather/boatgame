@@ -22,8 +22,8 @@ button:hover, button:focus-visible { border-color: var(--warm); outline: none; }
 #more summary { cursor: pointer; padding: 8px 14px; list-style: none; color: var(--dim); text-align: right; }
 #more[open] { padding-bottom: 12px; }
 #places { display: grid; gap: 5px; padding: 0 12px 10px; }
-#places button, #light, #sound { padding: 6px 12px; font-size: 14px; text-align: left; width: 100%; }
+#places button, #light, #friend, #sound { padding: 6px 12px; font-size: 14px; text-align: left; width: 100%; }
 #more label { display: block; padding: 4px 14px 10px; font-size: 14px; color: var(--dim); }
 #more input { width: 100%; accent-color: var(--warm); }
-#more #light, #more #sound { width: calc(100% - 24px); margin: 0 12px 5px; }
+#more #light, #more #friend, #more #sound { width: calc(100% - 24px); margin: 0 12px 5px; }
 .still #first, .still #more { display: none !important; }
