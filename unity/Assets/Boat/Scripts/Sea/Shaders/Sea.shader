@@ -39,6 +39,7 @@ Shader "Boat/Sea"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ SEA_KEPT_OUT
             #pragma multi_compile _ SEA_WHALE
+            #pragma multi_compile_fragment _ SEA_CHALK_MILK
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -307,6 +308,7 @@ Shader "Boat/Sea"
             float _MoonSilver;
 
             #include "SeaShallows.hlsl"
+            #include "SeaChalkMilk.hlsl"
             #include "SeaNear.hlsl"
             #include "SeaFar.hlsl"
             #include "SeaBlue.hlsl"
@@ -488,10 +490,17 @@ Shader "Boat/Sea"
                 half3 absorbed = half3(0.3, 0.07, 0.045) * _SeaMurk + half3(0.0, 0.01, 0.04) * murk;
                 half3 scattered = half3(0.0015, 0.003, 0.0055) + half3(0.006, 0.006, 0.005) * murk;
                 [branch] if (_SeaGlow.z * (1.0 - _Night.x) > 0.0) SeaStained(input.local.zw + _SeaOrigin.xy, absorbed, scattered);
+                #ifdef SEA_CHALK_MILK
+                half milk = SeaChalkMilk(p.xz, absorbed, scattered);
+                #endif
                 half3 body = _WaterBright * scattered / (absorbed + scattered) * (1.0 - 0.35 * saturate(gust - 1.0)) * (1.0 - 0.3 * max(squall, ruffle));
                 half3 flash = FlashOnWater(p);
                 half3 color = body * (SampleSH(half3(0, 1, 0)) * sqrt(shade) * lerp(1.0, min(cloud, 1.6), 0.55) + sun * light.direction.y * 0.6 + flash * 0.5);
                 float blue = saturate(_SeaBlue) * (1.0 - FogTakesBlue * saturate(_FogDrifts * _FogLook.x)), blueOpen = blue * smoothstep(BlueShoal, BlueOpen, depth);
+                #ifdef SEA_CHALK_MILK
+                blue *= 1.0 - milk;
+                blueOpen *= 1.0 - milk;
+                #endif
                 float into = blue > 0.0 ? BlueInto(-n.xz / max(n.y, 0.2), v, light.direction) : 0.0;
                 float sunward = blue > 0.0 ? BlueSunward(-v, light.direction) : 0.0;
                 half3 blueLight = SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * light.direction.y * 0.6 + flash * 0.5;

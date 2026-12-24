@@ -194,6 +194,7 @@ public sealed class BrokenCliffs
         fallen = new CliffFoot(this);
         under = new float[n * n];
         scars = new FreshScars(seed, ScarPlaces(), OnTheFace);
+        foreach (var s in scars.all) s.Smooth = page != null && page.smoothScars;
         var near = Feet();
         crest = Crests(near);
         foreach (var s in scars.all) s.Rests = RestsAt(s);
@@ -1240,11 +1241,23 @@ public sealed class BrokenCliffs
             int bite = scar.Bite(x, y, z, out int block);
             if (block == 0) continue;
             (place.scar, place.block) = (scar, block);
-            if (seen.DeepAt(this, x, y, z, out _) >= scar.Rests + bite || spares.Firm(ground, y / (float)Unit)) return place.side = pocket ? RockSide.Wall : side;
+            int melts = pocket && scar.Smooth ? scar.Melts(bite) : 0;
+            if (seen.DeepAt(this, x, y, z, out _) >= scar.Rests + bite + melts || spares.Firm(ground, y / (float)Unit)) return place.side = pocket ? RockSide.Wall : side;
             place.bite = bite;
             return place.side = RockSide.Air;
         }
         return side;
+    }
+
+    public Vector3 ShellSlope(FreshScar scar, Vector3 at, Seen seen)
+    {
+        const float E = 0.4f;
+        float F(float dx, float dy, float dz)
+        {
+            int x = Mathf.FloorToInt((at.x + dx) * Unit), y = Mathf.FloorToInt((at.y + dy) * Unit), z = Mathf.FloorToInt((at.z + dz) * Unit);
+            return seen.DeepAt(this, x, y, z, out _) - scar.Bite(x, y, z, out _);
+        }
+        return new Vector3(F(-E, 0f, 0f) - F(E, 0f, 0f), F(0f, -E, 0f) - F(0f, E, 0f), F(0f, 0f, -E) - F(0f, 0f, E)).normalized;
     }
 
     const int Asked = 5;
@@ -1324,15 +1337,37 @@ public sealed class BrokenCliffs
         return place.side = Gone(place) ? RockSide.Air : RockSide.Wall;
     }
 
-    const float RimCut = 4f;
+    const float RimCut = 4f, NotchFromAfar = 0.15f, NotchWanders = 0.7f;
 
     float Laid(ref Place place, int x, int y, int z, float ground, in KeptHere spares, Seen seen)
     {
         float fx = x / (float)Unit, up = y / (float)Unit, fz = z / (float)Unit;
         place.layered = true;
         place.here = layers.At(fx, up, fz);
-        if (place.here.Part == LayerPart.Stone && !(seen.broad && layers.page.breaks == LayerBreak.Columns)) place.joint = layers.JointAt(place.here, fx, fz);
+        if (layers.ThroughAll)
+        {
+            if (seen.broad) place.here = place.here.Unsoftened;
+            place.joint = Buttress(fx, fz, seen);
+        }
+        else if (place.here.Part == LayerPart.Stone && !(seen.broad && layers.page.breaks == LayerBreak.Columns)) place.joint = layers.JointAt(place.here, fx, fz);
         return Front(place, fx, up, fz, ground, spares, seen);
+    }
+
+    const float AcrossTheFace = 0.75f;
+
+    LayerJoint Buttress(float x, float z, Seen seen)
+    {
+        var joint = layers.ButtressAt(x, z, true, true, seen.broad);
+        if (joint.made == LayerJoint.CleftEast && !IntoTheFace(joint, seen)) joint = layers.ButtressAt(x, z, false, true, seen.broad);
+        if (joint.made == LayerJoint.CleftNorth && !IntoTheFace(joint, seen)) joint = layers.ButtressAt(x, z, false, false, seen.broad);
+        return joint;
+    }
+
+    bool IntoTheFace(in LayerJoint joint, Seen seen)
+    {
+        ref var c = ref seen.CellAt(this, Mathf.FloorToInt(joint.x * Unit), Mathf.FloorToInt(joint.z * Unit), out _, out _);
+        float across = joint.made == LayerJoint.CleftEast ? StoneLayers.East * c.ox + StoneLayers.North * c.oz : StoneLayers.East * c.oz - StoneLayers.North * c.ox;
+        return Mathf.Abs(across) < AcrossTheFace * 1024f;
     }
 
     float Front(in Place place, float fx, float up, float fz, float ground, in KeptHere spares, Seen seen)
@@ -1344,9 +1379,9 @@ public sealed class BrokenCliffs
         float upon = Mathf.Max(up, Mathf.Min(ground + RimCut * moves, up + moves * Mathf.Max(0f, layers.page.upright * here.thick - here.up)));
         int deep = seen.Upon.DeepAt(this, Mathf.FloorToInt(qx * Unit), Mathf.FloorToInt(upon * Unit), Mathf.FloorToInt(qz * Unit), out _);
         float front = deep / (float)Unit + holds * (0.85f * back + 0.4f) + 0.5f * CrestHeld * crested + SpireHeld * spire + 2f * steadies - 0.5f * back;
-        float sea = (up - NotchAt) / NotchTall;
-        if (sea > -1f && sea < 1f) front -= layers.page.notch * Notch * (1f - sea * sea) * (1f - steadies) * (1f - 0.7f * Mathf.Min(1f, spire)) * (0.75f + 0.65f * Noise(fx / 19f, fz / 19f, 9));
-        return front - moves * layers.StandsBack(here, place.joint, qx, up, qz, 0f);
+        float sea = (up - NotchAt - (layers.page.turfToTheRim ? NotchWanders * Noise(fx / 13f, fz / 13f, 14) : 0f)) / NotchTall;
+        if (sea > -1f && sea < 1f) front -= (seen.broad && layers.page.turfToTheRim ? NotchFromAfar : 1f) * layers.page.notch * Notch * (1f - sea * sea) * (1f - steadies) * (1f - 0.7f * Mathf.Min(1f, spire)) * (0.75f + 0.65f * Noise(fx / 19f, fz / 19f, 9));
+        return front - moves * (layers.StandsBack(here, place.joint, qx, up, qz, 0f) + layers.Brow(fx, fz, ground - up));
     }
 
     public Vector3 LayerSlope(in Place inside, in Place outside, Vector3 hit, Vector3 way, float ground, in KeptHere spares, Seen seen)

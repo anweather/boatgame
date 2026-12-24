@@ -152,7 +152,7 @@ public sealed class BrokenSkin
                             count++;
                         }
                     var met = Meet(hits, slopes, count, corner, cell);
-                    if (cell <= 1f && sum < 4) met -= Bitten(met, slopes, count);
+                    if (cell <= 1f && sum < 4 && !Soft) met -= Bitten(met, slopes, count);
                     index[me] = at.Count;
                     sides.Add(x == 0 || y == 0 || z == 0 || x == S - 2 || y == S - 2 || z == S - 2);
                     at.Add(new Vector3(Snap(met.x), Snap(met.y), Snap(met.z)));
@@ -168,6 +168,8 @@ public sealed class BrokenSkin
                     if (here != solid[me + S * S]) Quad(here, index[me - S - 1], index[me - 1], index[me], index[me - S], me * 3 + 2);
                 }
     }
+
+    bool Soft => of.layers != null && of.layers.page.smoothScars;
 
     const float BiteDeep = 0.42f, BiteWide = 1.15f, BiteFrom = 0f, SharpEdge = 0.6f;
 
@@ -324,18 +326,34 @@ public sealed class BrokenSkin
             return;
         }
         if (outside.bite > 0) face.scar = face.fresh = true;
+        if (outside.bite > 0 && !broke && outside.scar.Smooth)
+        {
+            n = of.ShellSlope(outside.scar, hit, seen);
+            return;
+        }
         if (outside.bite > 0 && !broke && (inside.piece == null || outside.piece == null))
         {
             var into = of.Inward(Mathf.RoundToInt(hit.x * BrokenCliffs.Unit), Mathf.RoundToInt(hit.y * BrokenCliffs.Unit), Mathf.RoundToInt(hit.z * BrokenCliffs.Unit), seen);
             n = inside.block == outside.block ? -into : outside.scar.Between(inside.block, outside.block, air - rock);
             return;
         }
+        if (of.layers != null && of.layers.page.turfToTheRim && !broke && inside.side != RockSide.Heap)
+        {
+            bool eaten = outside.layered || outside.bite > 0;
+            if (eaten) face.side = RockSide.Wall;
+            else
+            {
+                n = of.DrawnSlope(hit.x, hit.z);
+                face.side = RockSide.Ground;
+                return;
+            }
+        }
         if (inside.layered)
         {
             var part = inside.here.Part;
             face.soft = part == LayerPart.Soft;
             face.column = part == LayerPart.Stone && of.Columned;
-            face.tone = (byte)(hit.y > of.Ground(hit.x, hit.z) - RimDeep ? 7 : 0);
+            face.tone = (byte)(hit.y > of.Ground(hit.x, hit.z) - RimDeep && !of.layers.page.turfToTheRim ? 7 : 0);
             face.scar = broke;
             n = broke && !parted ? way : outside.layered ? of.LayerSlope(inside, outside, hit, air - rock, of.Ground(hit.x, hit.z), sr, seen) : of.DrawnSlope(hit.x, hit.z);
             return;

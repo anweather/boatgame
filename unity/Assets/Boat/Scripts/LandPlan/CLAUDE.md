@@ -54,7 +54,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
 - **Cliffs in layers** (#1660, behind `-cliffs-in-layers`, off, beside `-broken-cliffs`): `StoneLayers` (which layer a place lies in, which column, block or plate, how far its
   front stands back) by a `LayerPage`, one a kind of rock; `BrokenCliffs` asks it in place of the walls made beforehand when handed a page (`Laid`, `Front`, `LayerSlope`; only ever cuts
   back, never past the old ground). Which island has which page: `../MadeIslands/CliffsKept.PageOf`; no page keeps the blocks. **Gotchas:** `../Land/Shaders/RockLayers.hlsl`
-  counts by the same sums: change both. What decides whether a whole block stands must not change within the block, or its overhang breaks into a comb. Proof `core/Tests.Landplan/StoneLayersTests`;
+  counts by the same sums: change both. `LayerBreak.Buttresses` (sandstone) has its joints through every layer (`ButtressAt`, clefts and geos only across the face, `BrokenCliffs.IntoTheFace`; soft beds and narrow clefts left out of the broad rock and painted there): what is thinner than `ThinnestFin` beside a cleft goes with it, or it hangs. What decides whether a whole block stands must not change within the block, or its overhang breaks into a comb. Proof `core/Tests.Landplan/StoneLayersTests`;
   tool `core/Experiments/E1660Flows`; pages and pictures `docs/research/experiments/1660-every-cliff-in-flows/`.
 - **Old scars and fresh ones** (#1661): `FreshScars` (which stretches of an island's cliffs are fresh, one in `OneIn` at most, found from the plan before the heap is
   poured; `BrokenCliffs.scars`, `DoorRock.scars`, `IBrokenRock.Scars`), `FreshScar` (one: its stepped hollow `Bite` in whole numbers, its bare heap `Heaped`, its

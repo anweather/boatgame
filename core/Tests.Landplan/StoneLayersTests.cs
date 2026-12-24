@@ -75,6 +75,78 @@ public sealed class StoneLayersTests
             }
     }
 
+    [Test]
+    public void ASandstoneJointRunsStraightDownThroughEveryBed()
+    {
+        var layers = Of("sandstone ledges");
+        var beds = new HashSet<int>();
+        int clefts = 0;
+        foreach (var (x, z) in Places())
+        {
+            var foot = layers.JointAt(layers.At(x, 0f, z), x, z);
+            if (foot.Cleft) clefts++;
+            for (float y = 0f; y < 90f; y += 0.9f)
+            {
+                var here = layers.At(x, y, z);
+                beds.Add(here.layer);
+                Assert.That(layers.JointAt(here, x, z).Same(foot), Is.True);
+            }
+        }
+        Assert.That(beds, Has.Count.GreaterThan(15));
+        Assert.That(clefts, Is.InRange(Places().Count() / 50, Places().Count() / 2));
+    }
+
+    [Test]
+    public void ASoftSandstoneBedIsSeldomAndRunsOnForHundredsOfMetres()
+    {
+        var layers = Of("sandstone ledges");
+        var soft = new Dictionary<int, bool>();
+        foreach (var (x, z) in Places())
+            for (float y = 0f; y < 120f; y += 0.5f)
+            {
+                var here = layers.At(x, y, z);
+                bool notched = here.soft > 0f;
+                Assert.That(soft.TryGetValue(here.layer, out bool known) ? known : soft[here.layer] = notched, Is.EqualTo(notched));
+            }
+        Assert.That(soft.Values.Count(s => s), Is.InRange(1, soft.Count / 2));
+    }
+
+    [Test]
+    public void OnlyAFreshFallOfChalkMilksTheSeaAndOnlyNearby()
+    {
+        var chalk = Isle(Downs).of.scars.all.First(s => s.foot.y < MilkyFall.FootMost);
+        Assert.That(MilkyFall.Of(chalk, Vector3.zero, chalk.foot).w, Is.EqualTo(MilkyFall.Thick));
+        Assert.That(MilkyFall.Of(chalk, Vector3.zero, chalk.foot + Vector3.right * 2000f).w, Is.Zero);
+        foreach (var s in Isle(Birds).of.scars.all.Concat(Isle(Cone).of.scars.all)) Assert.That(MilkyFall.Of(s, Vector3.zero, s.foot).w, Is.Zero);
+    }
+
+    [TestCase(Downs, CliffKey.Near)]
+    [TestCase(Birds, CliffKey.Near)]
+    [TestCase(Downs, CliffKey.Feet)]
+    [TestCase(Birds, CliffKey.Feet)]
+    [TestCase(Downs, CliffKey.Coarsest)]
+    [TestCase(Birds, CliffKey.Coarsest)]
+    public void NoTurfHangsDownTheFace(string which, int level)
+    {
+        var (isle, of) = Isle(which);
+        var foot = CliffFaces.Tallest(isle, of).foot;
+        float cell = CliffKey.CellOf(level), size = BrokenSkin.Size(cell);
+        int turf = 0, hangs = 0;
+        foreach (var c in BrokenSkin.Chunks(of, cell).Where(c => Mathf.Abs((c.x + 0.5f) * size - foot.x) < 90f && Mathf.Abs((c.z + 0.5f) * size - foot.z) < 90f))
+        {
+            var part = CliffPiece.Made(of, new CliffOpen(of), new CliffKey(level, c.x, c.y, c.z)).ground;
+            for (int k = 0; k < part.curtain; k++)
+            {
+                var p = part.corners[part.tris[k]].at;
+                turf++;
+                if (p.y < of.Drawn(p.x, p.z) - 0.3f - 0.2f * cell) hangs++;
+            }
+        }
+        TestContext.Out.WriteLine($"{isle.name} at {cell} m: {hangs} of {turf} corners of turf hang");
+        Assert.That(turf, Is.GreaterThan(100));
+        Assert.That(hangs, Is.Zero);
+    }
+
     static string Read(string file)
     {
         for (var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); d != null; d = d.Parent)
@@ -102,6 +174,10 @@ public sealed class StoneLayersTests
     [TestCase("ColumnSalt")]
     [TestCase("BlockSalt")]
     [TestCase("GullySalt")]
+    [TestCase("CleftSalt")]
+    [TestCase("SoftSalt")]
+    [TestCase("GeoShare")]
+    [TestCase("CleftShare")]
     public void TheShaderCountsByTheSameNumbers(string name)
     {
         float Of(string file, string what) => float.Parse(Named(Read(file), what), CultureInfo.InvariantCulture);

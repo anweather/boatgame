@@ -136,3 +136,66 @@ dotnet core/Experiments/E1660Flows/bin/Release/net8.0/e1660flows.dll cost 8:5366
 node core/Experiments/E1660Flows/pictures.mjs <out> 8:536674308 --hours 12.4,17.6 --fine     # PLAIN=1 before it: as it was
 node core/Experiments/E1660Flows/sums.mjs
 ```
+
+# The second round
+
+In every sheet **left is the first round, right is now**, from 600, 200 and 40 m and from the foot: sandstone at [noon](8-sandstone-second-noon.jpg) and [evening](9-sandstone-second-evening.jpg), chalk at
+[noon](10-chalk-second-noon.jpg) and [evening](11-chalk-second-evening.jpg). Basalt is the same to the byte (the cone laid by the old tool and the new, from 200 and 40 m). Drawn by the sea bench, not seen in Unity.
+What the first part of this page says of chalk's and sandstone's numbers, and its "Not right yet", is of the first round.
+
+## What was wrong, and what was done
+
+- **Sandstone was masonry** because each bed had joints of its own. Now the joints run through every bed (`LayerBreak.Buttresses`): uneven, about 6.4 m apart, many of them flush; one in five is a cleft about 1.2 m wide, one in six
+  a geo about 3.6 m wide and 6 to 10 m deep, cut only across the face. About two beds in seven are soft and weather back into one long notch. Red, ochre and grey come bed by bed, with lines about 1.9 and 0.42 m apart, and the brow is worn round.
+- **Chalk:** a fresh fall is one smooth hollow down to the foot, with a fan half as tall again, and the sea before it is milky. Flint lines lie 0.6 to 2.3 m apart, some in pairs, and break off. No paler layer; no soft seams in the shape, which
+  were the little triangles along the foot and the dark slivers.
+- **The white shards** were neither snow nor droppings: they were pieces of the island's own ground, white crags on a bird mountain, set in the face wherever the old ground was firm. The same fault hung the turf in triangles. Turf is now only what lies on
+  the old ground, ends at the rim, and is not left in specks; the curtain that hides seams no longer shows through the face. On a bird mountain what grows on a ledge is dry grass, not the crags' white.
+
+## What was found of the real ones
+
+[Orkney's flagstones lie in cycles of 5 to 10 m](https://earthwise.bgs.ac.uk/index.php/Middle_Old_Red_Sandstone_of_Orkney); [Hoy's sandstone is nearly level, with upright joints the sea has opened into cliffs and stacks](https://earthwise.bgs.ac.uk/index.php/Upper_Old_Red_Sandstone_of_Orkney);
+[Noss's cross-bedded sets are up to 1.8 m](https://geoguide.scottishgeologytrust.org/page/6872). As a search gave it; the pages were not read through. **Not found:** the thickness of single beds, how far apart the joints or the flint lines are, how far a fall of chalk runs out: those numbers are the brief's, or mine.
+
+## Costs
+
+| sums a dot | old blocks | chalk, first round, now | sandstone, first round, now |
+|---|---|---|---|
+| 0.4 cm (4 m) | 6,017 | 5,248, 5,262 | 5,070, 4,974 |
+| 10 cm (95 m) | 4,446 | 3,677, 3,691 | 3,500, 3,414 |
+| 1.1 m (1 km) | 1,275 | 1,214, 1,206 | 910, **1,150** |
+| 4 m, low detail | 3,988 | 3,253, 3,269 | 3,082, 2,985 |
+
+| faces of rock from | 600 m | 200 m | 40 m | the foot |
+|---|---|---|---|---|
+| sandstone: old blocks, first round, now | 52,402, 54,974, 49,021 | 87,465, 93,183, 80,476 | 193,106, 208,366, 187,163 | 221,168, 238,239, 213,571 |
+| chalk: old blocks, first round, now | 63,023, 56,705, 52,391 | 91,289, 80,107, 73,518 | 148,474, 125,871, 112,535 | 168,051, 143,524, 127,716 |
+
+On the worker, one thread of a cloud machine with other work beside it, the whole island at 0.5 m, blocks and now: sandstone 246 and 333 to 424 s, slowest chunk 302 and 559 ms; chalk 657 and 714 s, 483 and 387 ms. **The sandstone's finest chunks still take the worker
+a third to two thirds longer** than the blocks' (the first round's a third).
+
+The milky sea is a variant of the sea's shader, so with no such scar near nothing is asked; its own cost while on, and any milliseconds on a card, are not measured.
+
+## Strangers
+
+Four, told nothing, shown the noon pictures from 600, 200 and 60 m. The first two saw a sandstone with evener joints; one said of it at 200 m "at first glance yes; on a second look, no", so it was changed (joints flush or uneven, the worn brow, rubble of the cliff's own colours).
+The last two saw what is here:
+
+| | rock | where | how high | did somebody build this? | in truth |
+|---|---|---|---|---|---|
+| sandstone | both: sandstone, one "Old Red" | both: Orkney, Caithness | 50 to 60 m; 40 to 60 m | no, six times of six; "at a glance it could be yes" at 600 m | 34 m |
+| chalk | both: chalk with flints | both: Dover, the Seven Sisters, Étretat | 30 to 40 m; 30 to 50 m | no, six times of six; the hollow at 600 m "like a church doorway" | 40 m |
+
+## A moving eye
+
+Twelve frames from 600 to 100 m, each laid on the one before, and how much of the fine drawing did not fit (0 the same, 1.4 nothing alike): sandstone 0.82 on average, the old blocks 0.85, chalk 0.72. No line was seen to crawl. The great jumps are where a finer rock comes in, about 550 and 140 m off, as with the old blocks. Drawn without smoothing, 45 m a step: a real eye's
+small steps are for the builder with Unity.
+
+## Not right yet, worst first
+
+- **From 600 m** both are flattest. The chalk's hollow is a pointed arch of a few flat sides there, for the rock is 4 m coarse; the sandstone's geos are hard black slots, and some stop halfway.
+- The long notch in the sandstone comes in at about 140 m; farther off it is only painted.
+- Turf has no thickness; the flint lines are paint alone.
+- Hardly any surf at the foot, which every stranger missed; nothing by the sandstone to tell its size, and all guessed it too high.
+- The bird mountain's hilltop is blank white in the bench.
+- On **basalt** the turf still ends in triangles, for its look was not to be touched: `turfToTheRim` on its page would mend it.

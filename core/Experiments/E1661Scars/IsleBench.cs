@@ -8,7 +8,8 @@ using UnityEngine;
 
 public sealed class IsleBench
 {
-    const float Ground = 0f, Leaf = 1f, Plain = 2f, IsleRock = 10f, Middle = 30000f;
+    const float Ground = 0f, Leaf = 1f, Plain = 2f, IsleRock = 10f;
+    public const float Middle = 30000f;
     const int Cells = 512, Beds = 512;
 
     readonly BrokenCliffsIsle isle;

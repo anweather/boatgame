@@ -8,7 +8,7 @@ import { counted } from '../../../tools/sea-bench/reads.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..'), sdk = '/opt/vksdk', dxc = join(sdk, readdirSync(sdk)[0], 'x86_64/bin/dxc'), work = mkdtempSync(join(tmpdir(), 'sums-'));
 const widths = { '0.4 cm (4 m)': 0.004, '3 cm (28 m)': 0.03, '10 cm (95 m)': 0.1, '35 cm (330 m)': 0.35, '1.1 m (1 km)': 1.1 };
-const pages = { before: null, 'basalt flows': '0.0, 1.6, 0.55, 0.15 | 0.0 | 0.0', 'basalt flows, wet': '0.0, 1.6, 0.55, 0.15 | 0.0 | 1.0', 'chalk with flint lines': '2.0, 7.5, 1.0, 0.1 | 1.4 | 0.0', 'sandstone ledges': '1.0, 3.7, 1.0, 0.13 | 0.95 | 0.0' };
+const pages = { before: null, 'basalt flows': '0.0, 1.6, 0.55, 0.15 | 0.0 | 0.0', 'basalt flows, wet': '0.0, 1.6, 0.55, 0.15 | 0.0 | 1.0', 'chalk with flint lines': '2.0, 9.5, 1.0, 0.1 | 1.45 | 0.0', 'sandstone ledges': '3.0, 6.4, 1.0, 3.5 | 0.0 | 0.0' };
 const sums = (page, footprint, plain) => {
   const [parted, line, threads] = (page ?? '').split(' | ');
   const file = join(work, 'dot.hlsl');
