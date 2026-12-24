@@ -14,6 +14,7 @@ float VeilsOfRain(float2 far)
 
 float SoftCurtains(float3 d)
 {
+    [branch] if (_SkyHere.y <= 0.0 || d.y >= VeilsTopHigh) return 1.0;
     float2 far = CurtainsFar(d);
     float top = lerp(VeilsTopLow, VeilsTopHigh, Noise2(far / VeilsWide, 0.19));
     float hangs = 1.0 - smoothstep(top * 0.1, top, d.y);

@@ -75,12 +75,18 @@ SkyAir SkyAirAt(float3 d, float3 sun, float disc)
 half3 SkySeen(SkyAir a, float3 d, float3 sun, float3 night, float4 clouds, float bands, half3 haze, float curtains = 1.0)
 {
     clouds = OvercastAtEvening(clouds, d, sun);
-    float3 sky = lerp(Veils(d, sun, Cirrus(d, sun, night)) * lerp(1.0, GloomDims, _SkyHere.x * a.shut), DeckGrey(a.atmos), a.deck * a.shut);
-    sky = lerp(sky, haze, smoothstep(0.0, MurkShieldFull, _StormMurk));
-    float near = a.near * a.shut * lerp(DryDeckHaze, 1.0, _SkyHere.y);
-    float3 seen = HazeUnderDeck(clouds.rgb + sky * clouds.a, d, a.atmos, near);
-    float deep = DeckHazeDepth * near / max(d.y, 0.005);
-    seen *= lerp(1.0, curtains, 1.0 - exp(-deep * deep));
+    float3 seen = clouds.rgb;
+    [branch] if (clouds.a > 0.0)
+    {
+        float3 sky = Veils(d, sun, Cirrus(d, sun, night)) * lerp(1.0, GloomDims, _SkyHere.x * a.shut);
+        [branch] if (a.deck > 0.0) sky = lerp(sky, DeckGrey(a.atmos), a.deck * a.shut);
+        seen += lerp(sky, haze, smoothstep(0.0, MurkShieldFull, _StormMurk)) * clouds.a;
+    }
+    [branch] if (a.near > 0.0)
+    {
+        float near = a.near * a.shut * lerp(DryDeckHaze, 1.0, _SkyHere.y), deep = DeckHazeDepth * near / max(d.y, 0.005);
+        seen = HazeUnderDeck(seen, d, a.atmos, near) * lerp(1.0, curtains, 1.0 - exp(-deep * deep));
+    }
     [branch] if (a.breaks > 0.0)
         seen += SunAt(0.0, sun) * (BreakHazeInFront * a.breaks * saturate(1.0 - clouds.a) * bands * Phase(dot(d, sun), BreakHazePhase) / Phase(1.0, BreakHazePhase));
     if (_FogLook.z > 0.0)
