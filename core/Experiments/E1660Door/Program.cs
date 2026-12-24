@@ -1,4 +1,4 @@
-// The Evening Door in broken rock (#1660), a look at a time: `e1660door look <kept folder> <step> <out folder> <eyes: name,name> [--wide 1200] [--light noon,low] [--grey]` bakes the squares those eyes see (falls and all kept in the folder) and draws them with the experiment's ray tracer; `make <kept folder> <step> <out folder> <the island's folder in StreamingAssets>` bakes the whole ring, lets fall what has no hold, lays the stones and writes rock.bin; `draft <kept folder> <step> <out folder> [--upto <the last square east>] [--near 1]` a quick look: nothing falls, no stones lie, and without --near nothing is as fine as from close by; `strew <kept folder> <step> <out folder> <the island's folder>` lays more of the fresh scars' stones on a rock.bin already made; `weigh <folder of rock.bin>` says how many faces each eye is shown; `from <folder of rock.bin> <out folder> <name:eye x,y,z,look x,y,z,lens[:light]/...>` draws a file already made. Through ../E1661/run.mjs's way (run.mjs here) each step says its seconds.
+// The Evening Door in broken rock (#1660), a look at a time: `e1660door look <kept folder> <step> <out folder> <eyes: name,name> [--wide 1200] [--light noon,low] [--grey]` bakes the squares those eyes see (falls and all kept in the folder) and draws them with the experiment's ray tracer; `make <kept folder> <step> <out folder> <the island's folder in StreamingAssets>` bakes the whole ring, lets fall what has no hold, lays the stones and writes rock.bin; `draft <kept folder> <step> <out folder> [--upto <the last square east>] [--near 1]` a quick look: nothing falls, no stones lie, and without --near nothing is as fine as from close by; `strew <kept folder> <step> <out folder> <the island's folder>` lays more of the fresh scars' stones on a rock.bin already made; `weigh <folder of rock.bin>` says how many faces each eye is shown; `holes <folder of rock.bin>` says from each eye how much of the rock's inside is seen through its skin and where; `from <folder of rock.bin> <out folder> <name:eye x,y,z,look x,y,z,lens[:light]/...>` draws a file already made. Through ../E1661/run.mjs's way (run.mjs here) each step says its seconds.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -26,6 +26,11 @@ public static class E1660Program
         if (args[0] == "from")
         {
             Drawn(DoorRock.Read(args[1]), args[2], args[3], int.Parse(Given("--wide", "960")), int.Parse(Given("--each", "2")), args.Contains("--grey"));
+            return 0;
+        }
+        if (args[0] == "holes")
+        {
+            Holed(DoorRock.Read(args[1]), Number(Given("--east", "9999")));
             return 0;
         }
         if (args[0] == "pops")
@@ -218,6 +223,43 @@ public static class E1660Program
             var v = part[1].Split(',').Select(Number).ToArray();
             seen.Draw(new Eye(part[0], new Vector3(v[0], v[1], v[2]), new Vector3(v[3], v[4], v[5]), v[6]), part.Length > 2 ? part[2] : "noon", wide, grey, each, Path.Combine(folder, part[0] + ".png"));
             Say(part[0]);
+        }
+    }
+
+    static void Holed(DoorRock rock, float east)
+    {
+        const int Wide = 960, High = 540;
+        foreach (var e in DoorEyes.All)
+        {
+            var at = new List<Vector3>();
+            var tris = new List<int>();
+            void Put(DoorRockSkin s)
+            {
+                int first = at.Count;
+                at.AddRange(s.at);
+                foreach (int t in s.tris) tris.Add(first + t);
+            }
+            if (rock.FarOnly(e.at)) Put(rock.far);
+            else
+                foreach (var c in rock.cubes) Put(c.levels[DoorRock.LevelAt(c, e.at)]);
+            var rays = new Rays(at, tris, new List<int>(new int[tris.Count / 3]));
+            Vector3 ahead = (e.look - e.at).normalized, right = Vector3.Cross(Vector3.up, ahead).normalized, up = Vector3.Cross(ahead, right);
+            float tan = Mathf.Tan(0.5f * e.lens * Mathf.Deg2Rad);
+            var seen = new System.Collections.Concurrent.ConcurrentBag<Vector3>();
+            Parallel.For(0, High, new ParallelOptions { MaxDegreeOfParallelism = 4 }, y =>
+            {
+                for (int x = 0; x < Wide; x++)
+                {
+                    var way = (ahead + right * (tan * (2f * (x + 0.5f) / Wide - 1f)) + up * (tan * (High - 2f * y - 1f) / Wide)).normalized;
+                    float far = 9000f;
+                    int hit = rays.Hit(e.at, way, ref far);
+                    if (hit < 0) continue;
+                    var p = e.at + way * far;
+                    if (p.x < east && p.y > 0.5f && Vector3.Dot(Vector3.Cross(rays.e1[hit], rays.e2[hit]), way) > 0f) seen.Add(p);
+                }
+            });
+            var places = seen.GroupBy(p => (Mathf.RoundToInt(p.x / 12f), Mathf.RoundToInt(p.y / 12f), Mathf.RoundToInt(p.z / 12f))).OrderByDescending(g => g.Count()).Take(4);
+            Say($"{e.name,8}: {seen.Count} dots in {Wide * High} show the inside of the rock; {string.Join("; ", places.Select(g => $"{g.Count()} by {g.First()}"))}");
         }
     }
 

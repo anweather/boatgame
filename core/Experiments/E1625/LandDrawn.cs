@@ -355,15 +355,11 @@ public sealed class LandDrawn
             Put(Shapes.Of(g.plant, g.shape, far < (g.plant == Plant.Palm ? 7f : 10f) ? 0 : far < 45f ? 1 : 2), g.foot, g.high, g.turn, g.tone, g.plant == Plant.Stone ? land.Stone : Leafed(g.plant));
         }
         if (rock != null)
-            foreach (var (at, room) in rock.Ledges())
+            foreach (var g in LedgePlants.On(rock))
             {
-                float u = Shaping.Unit(Mathf.RoundToInt(at.x * 7f), Mathf.RoundToInt(at.z * 7f), 1221), v = Shaping.Unit(Mathf.RoundToInt(at.x * 7f), Mathf.RoundToInt(at.y * 7f), 1222), off = (at - eye).magnitude;
-                float green = Shaping.Rough(new Vector2(at.x + at.y, at.z), 60f, 2, 1223) + 0.2f;
-                if (u > green * Mathf.Min(1f, room / 9f) * (at.y > 60f ? 0.9f : 0.6f) || !Shown(new Vector2(at.x, at.z), 20f) || land.Vaulted(new Vector2(at.x, at.z), out _, out _) && at.y > 120f) continue;
-                bool tree = room > 26f && v < 0.5f;
-                float high = tree ? 6f + 5f * u + 4f * v : 0.7f + 1.5f * v;
-                var plant = tree ? Plant.Broadleaf : Plant.Bush;
-                Put(Shapes.Of(plant, 0, off < 60f ? 0 : off < 300f ? 1 : 2), at - Vector3.up * 0.15f, high, u * 40f, 0.75f + 0.4f * v, Leafed(plant));
+                float off = (g.at - eye).magnitude;
+                if (!Shown(new Vector2(g.at.x, g.at.z), 20f)) continue;
+                Put(Shapes.Of(Plant.Bush, 0, off < 60f ? 0 : off < 300f ? 1 : 2), g.at, g.size.y, g.turn, g.kind == InlandPlants.Kind.Fern ? 1.1f : 0.8f, Leafed(Plant.Bush));
             }
         if (eye.y > 60f + land.Height(flat) || (flat.magnitude > SongIsland.HalfSide)) return;
         foreach (var g in Woods.Under(land, flat, toward))

@@ -207,6 +207,19 @@ public sealed class DoorCliffsTests
     }
 
     [Test]
+    public void TheStepsOfTheFlowsAreGreenRightRound()
+    {
+        var plants = LedgePlants.On(rock.Value);
+        var flows = plants.GroupBy(p => LavaFlows.At(new Vector3(p.at.x, p.at.y, p.at.z - RockColumns.North), 0f).flow).ToDictionary(g => g.Key, g => g.Count());
+        var quarters = plants.GroupBy(p => (p.at.x > 0f, p.at.z > 0f)).ToDictionary(g => g.Key, g => g.Count());
+        TestContext.Out.WriteLine($"{plants.Count} plants; by flow {string.Join(", ", flows.OrderBy(f => f.Key).Select(f => $"{f.Key}: {f.Value}"))}; by quarter {string.Join(", ", quarters.Select(q => q.Value))}");
+        Assert.That(plants.Count, Is.InRange(600, LedgePlants.Most));
+        Assert.That(flows.Count(f => f.Value >= 20), Is.GreaterThanOrEqualTo(6));
+        foreach (var p in plants) Assert.That((rock.Value.Ground(new Vector2(p.at.x, p.at.z), out _, out _), p.at.y > 9f - 2f * LedgePlants.Sunk), Is.EqualTo((true, true)), $"{p.at}");
+        Assert.That(LedgePlants.On(rock.Value).Select(p => p.at), Is.EqualTo(plants.Select(p => p.at)));
+    }
+
+    [Test]
     public void AStoneGrowsInAndNoneComesAtOnce()
     {
         var stones = laid.Value.cliffs.Stones;
