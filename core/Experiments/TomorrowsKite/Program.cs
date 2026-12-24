@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-// Tomorrow's kite counted: `dotnet run --project core/Experiments/TomorrowsKite -c Release -- count` says how often the two kites differ to the eye over 60 days of worlds 1 to 3 at the peak.
+// Tomorrow's kite counted: `dotnet run --project core/Experiments/TomorrowsKite -c Release -- count` says how often the two kites differ to the eye over 60 days of worlds 1 to 3 at the peak; `sea` whether the blue one is still right a day later aboard something that sails on; `table <world> <days> [hours]` the wind there by the hour; `told <file> [world]` writes what the weather asks of the islands, for the page (tools/kite-page); `bits <world> <moments>` the weather's own bits, which the page's are held against.
 public static class Program
 {
     const int Days = 60, First = 2, Steps = 48;
@@ -15,8 +15,7 @@ public static class Program
     static Vector2 Peak(int seed)
     {
         var (km, bearing) = new[] { (53.5f, 206f), (39.1f, 218f), (53.3f, 276f) }[seed - 1];
-        float a = bearing * Mathf.Deg2Rad;
-        return World.HomeCentre + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * km * 1000f;
+        return World.HomeCentre + Toward(bearing) * (km * 1000f);
     }
 
     static int Bits(int seed, int times)
@@ -50,6 +49,44 @@ public static class Program
         return 0;
     }
 
+    static string Sea(int seed)
+    {
+        var pace = PaceSettings.Default;
+        var s = new WeatherCells.Systems();
+        var text = new StringBuilder();
+        TomorrowsKite.Air Air(Vector2 at, double world) => TomorrowsKite.Now(seed, World.Wrap(at), world, pace, s);
+        foreach (float speed in new[] { 0f, 3f, 6f })
+        {
+            int all = 0, kiteTrue = 0, todayTrue = 0, storms = 0, stormsTold = 0, alarms = 0, falseAlarms = 0, waitWins = 0, goWins = 0;
+            for (int d = 0; d < Days; d++)
+                foreach (double hour in new[] { 8.0, 12.0, 16.0 })
+                {
+                    double world = WeatherAhead.DayBegins(First + d, pace) + hour / 24.0 * pace.DaySeconds;
+                    float bearing = Seeded.Unit(seed, d, 5) * 360f, out_ = 9000f + 30000f * Seeded.Unit(seed, d, 6), way = Seeded.Unit(seed, d, 7) * 360f;
+                    var at = World.HomeCentre + Toward(bearing) * out_;
+                    var later = at + Toward(way) * (speed * (float)pace.DaySeconds);
+                    var today = Air(at, world);
+                    var told = Air(at, world + pace.DaySeconds);
+                    var came = speed == 0f ? told : Air(later, world + pace.DaySeconds);
+                    all++;
+                    if (!TomorrowsKite.Apart(told, came)) kiteTrue++;
+                    if (!TomorrowsKite.Apart(today, came)) todayTrue++;
+                    bool gale = came.speed >= 17f, says = told.speed >= 17f;
+                    if (gale) storms++;
+                    if (gale && says) stormsTold++;
+                    if (says) alarms++;
+                    if (says && !gale) falseAlarms++;
+                    bool Bears(TomorrowsKite.Air a) => a.speed >= 3f && a.speed < 17f && Vector2.Dot(a.toward, Toward(way)) > -0.5f;
+                    if (!Bears(today) && Bears(told)) waitWins++;
+                    if (Bears(today) && !Bears(told)) goWins++;
+                }
+            text.AppendLine(string.Format(C, "world {0}, {1} m/s: the blue one right a day later {2:P0}, the wind of today as a guess {3:P0}; gales {4}, told {5}, alarms {6}, false {7}; better to wait a day {8:P0}, better to go now {9:P0} of {10}", seed, speed, kiteTrue / (float)all, todayTrue / (float)all, storms, stormsTold, alarms, falseAlarms, waitWins / (float)all, goWins / (float)all, all));
+        }
+        return text.ToString();
+    }
+
+    static Vector2 Toward(float bearing) => new(Mathf.Sin(bearing * Mathf.Deg2Rad), Mathf.Cos(bearing * Mathf.Deg2Rad));
+
     static string N(float v) => v.ToString("R", C);
 
     static string At(Vector2 v) => $"[{N(v.x)},{N(v.y)}]";
@@ -74,6 +111,11 @@ public static class Program
     public static int Main(string[] args)
     {
         if (args.Length > 2 && args[0] == "table") return Table(int.Parse(args[1]), int.Parse(args[2]), args.Length > 3 ? args[3].Split(',').Select(h => double.Parse(h, C)).ToArray() : new[] { 7.0, 9.0, 11.0, 13.0, 15.0, 17.0, 19.0 });
+        if (args.Length > 0 && args[0] == "sea")
+        {
+            foreach (string told in (args.Length > 1 ? new[] { int.Parse(args[1]) } : new[] { 1, 2, 3 }).AsParallel().AsOrdered().Select(Sea)) Console.Write(told);
+            return 0;
+        }
         if (args.Length > 1 && args[0] == "told")
         {
             File.WriteAllText(args[1], "[\n" + string.Join(",\n", (args.Length > 2 ? new[] { int.Parse(args[2]) } : new[] { 1, 2, 3 }).Select(Told)) + "\n]\n");
