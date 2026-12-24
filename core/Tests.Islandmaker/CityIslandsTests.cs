@@ -1,4 +1,4 @@
-// A great city's island is about ten times the city, grown outward round the city as one island (C95): after the world picks its cities each island but the trade city's is given grown land ringing the city's landward side, inland of its harbour, its harbour still opening on the sea, the whole one island with no neck (IslandNeck, NeckLeast), the giant's a bigger giant of its own form, and still no two islands' land comes within IslandLayout.Apart of each other or of the hand-made islands; it reaches CityIslands.LandWanted or stops at a neighbour; the city's own ground on the grown island is the ground it was laid on, cell for cell; making the world's sites again grows nothing more; every other island stands as it was placed; the bone cities' built extent is about a tenth of their island's land and no less than 7%; and each bone city's hinterland is planned: its uses fill the land outside the city, only the uses its kind and biome give, its villages, farmsteads and fishing hamlets each with a road from a gate, the same each time.
+// A great city's island is far bigger than the city (D63: 300 ha or more), grown outward round the city as one island (C95): after the world picks its cities each island but the trade city's is given grown land ringing the city's landward side, inland of its harbour, its harbour still opening on the sea, the whole one island with no neck (IslandNeck, NeckLeast), the giant's a bigger giant of its own form, and still no two islands' land comes within IslandLayout.Apart of each other or of the hand-made islands; it reaches CityIslands.LandWanted or stops at a neighbour; the city's own ground on the grown island is the ground it was laid on, cell for cell; making the world's sites again grows nothing more; every other island stands as it was placed; the bone cities' built extent is about a fifteenth of their island's land (D63; a tenth before) and no less than 4.5%; and each bone city's hinterland is planned: its uses fill the land outside the city, only the uses its kind and biome give, its villages, farmsteads and fishing hamlets each with a road from a gate, the same each time.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -10,9 +10,9 @@ public class CityIslandsTests
 
     public static readonly (int seed, string which)[] BoneCities = { (1, "bone"), (3, "bone"), (9, "bone"), (13, "bone"), (15, "bone") };
 
-    static readonly Dictionary<(int seed, string which), float> ShareSinceTheSmoothing = new() { [(15, "bone")] = 0.042f };
+    static readonly Dictionary<(int seed, string which), float> ShareSinceTheSmoothing = new() { [(15, "bone")] = 0.023f };
 
-    public const float FieldsLeast = 0.45f, BedsLeast = 0.4f, ShareLeast = 0.07f, ShareMost = 0.15f, NeckLeast = 0.85f, NeckStep = 8f;
+    public const float FieldsLeast = 0.45f, BedsLeast = 0.4f, ShareLeast = 0.045f, ShareMost = 0.15f, NeckLeast = 0.85f, NeckStep = 8f;
 
     static List<Vector3> Avoid(int seed) => IslandWorld.Current.HandMade(seed);
 
@@ -33,7 +33,7 @@ public class CityIslandsTests
                     Assert.GreaterOrEqual(World.Distance(at, b.centre), reach + b.recipe.LandReach + IslandLayout.Apart - 1f, $"seed {seed}: {ws.NameOf(key)}'s grown land and island {b.key}");
             foreach (var h in avoid) Assert.GreaterOrEqual(World.Distance(at, new Vector2(h.x, h.y)), h.z + reach + IslandLayout.Apart - 1f, $"seed {seed}: {ws.NameOf(key)}'s grown land and a hand-made island");
             var off = at - WorldSites.Middle(new Vector2Int(a.i, a.j));
-            Assert.LessOrEqual(Mathf.Max(Mathf.Abs(off.x), Mathf.Abs(off.y)) + reach, IslandRecipe.Square * 0.5f - IslandLayout.Apart * 0.5f + 1f, $"seed {seed}: {ws.NameOf(key)}'s grown land keeps inside its square");
+            Assert.LessOrEqual(Mathf.Max(Mathf.Abs(off.x), Mathf.Abs(off.y)) + reach, IslandRecipe.Square * 0.5f + CityIslands.PastSquare + 1f, $"seed {seed}: {ws.NameOf(key)}'s grown land keeps near its square, where the game looks for it");
         }
     }
 
@@ -128,12 +128,12 @@ public class CityIslandsTests
     }
 
     [Test, Category("Long")]
-    public void TheBoneCitiesAreAboutATenthOfTheirIslands([ValueSource(nameof(BoneCities))] (int seed, string which) city)
+    public void TheBoneCitiesHaveRoomRoundThemOnTheirIslands([ValueSource(nameof(BoneCities))] (int seed, string which) city)
     {
         var (shape, sites) = CityPlanTests.Settle(city.seed, city.which);
         var e = CityExtent.Of(shape, sites.city);
         TestContext.Out?.WriteLine($"seed {city.seed} {sites.city.name}: city {e.city / 10000f:0.0} ha, land {e.land / 10000f:0.0} ha, share {e.Share:0.00}");
-        if (ShareSinceTheSmoothing.TryGetValue(city, out float pinned)) Assert.AreEqual(pinned, e.Share, 0.002f, $"seed {city.seed} {sites.city.name}: 0.07 (14.1 ha) before B380 smoothed the ground round the island's middle, 0.04 (8.1 ha) since (its harbour and city laid at the bay's head)");
+        if (ShareSinceTheSmoothing.TryGetValue(city, out float pinned)) Assert.AreEqual(pinned, e.Share, 0.002f, $"seed {city.seed} {sites.city.name}: 0.07 (14.1 ha) before B380 smoothed the ground round the island's middle, 0.04 (8.1 ha) since (its harbour and city laid at the bay's head), 0.02 on D63's bigger island");
         else Assert.That(e.Share, Is.InRange(ShareLeast, ShareMost), $"seed {city.seed} {sites.city.name}");
     }
 

@@ -1,0 +1,72 @@
+resting, sail down, wind 2
+   the open sea: wind 8.1 (6.8 to 9.5); rocked 3.9 rms, 11 most; went 87 m in 90 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 5 heights: wind 2.3 (2.0 to 2.8); rocked 1.7 rms, 4 most; went 15 m in 90 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 8 heights: wind 2.4 (2.0 to 2.9); rocked 1.7 rms, 5 most; went 16 m in 90 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 16 heights: wind 4.7 (3.7 to 5.4); rocked 2.8 rms, 7 most; went 50 m in 90 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   the lee's edge, 7 heights: wind 6.1 (3.9 to 9.1); rocked 3.6 rms, 9 most; went 66 m in 90 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+resting, sail down, wind 3
+   the open sea: wind 13.2 (11.1 to 15.7); rocked 5.1 rms, 11 most; went 146 m in 90 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 5 heights: wind 3.8 (3.3 to 4.5); rocked 2.2 rms, 7 most; went 30 m in 90 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 8 heights: wind 4.0 (3.3 to 4.7); rocked 2.2 rms, 6 most; went 27 m in 90 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 16 heights: wind 7.6 (6.2 to 9.8); rocked 4.2 rms, 12 most; went 90 m in 90 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   the lee's edge, 7 heights: wind 9.4 (5.5 to 13.0); rocked 5.5 rms, 14 most; went 117 m in 90 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+anchored in 8 m, wind 3
+   the open sea: wind 14.2 (9.3 to 18.2); rocked 6.6 rms, 18 most; went 31 m in 90 s; mast stood; under water 0 s; anchor pull 4343 N, dragged 1.1 m
+   in the lee, 5 heights: wind 3.8 (3.3 to 5.0); rocked 2.2 rms, 6 most; went 27 m in 90 s; mast stood; under water 0 s; anchor pull 1053 N, dragged 0.0 m
+   in the lee, 8 heights: wind 4.1 (3.3 to 5.5); rocked 2.2 rms, 6 most; went 27 m in 90 s; mast stood; under water 0 s; anchor pull 862 N, dragged 0.0 m
+   in the lee, 16 heights: wind 8.1 (5.8 to 9.8); rocked 3.7 rms, 9 most; went 31 m in 90 s; mast stood; under water 0 s; anchor pull 4298 N, dragged 0.1 m
+   the lee's edge, 7 heights: wind 9.1 (5.5 to 17.7); rocked 5.6 rms, 19 most; went 28 m in 90 s; mast stood; under water 0 s; anchor pull 4329 N, dragged 0.1 m
+anchored in 8 m, wind 4
+   the open sea: wind 22.0 (14.3 to 28.0); rocked 8.1 rms, 27 most; went 34 m in 90 s; mast stood; under water 0 s; anchor pull 4347 N, dragged 5.5 m
+   in the lee, 5 heights: wind 5.9 (5.0 to 7.7); rocked 2.9 rms, 8 most; went 29 m in 90 s; mast stood; under water 0 s; anchor pull 2460 N, dragged 0.0 m
+   in the lee, 8 heights: wind 6.5 (5.0 to 8.4); rocked 3.1 rms, 8 most; went 29 m in 90 s; mast stood; under water 0 s; anchor pull 2015 N, dragged 0.0 m
+   in the lee, 16 heights: wind 12.6 (9.3 to 15.3); rocked 4.7 rms, 14 most; went 31 m in 90 s; mast stood; under water 0 s; anchor pull 3767 N, dragged 0.0 m
+   the lee's edge, 7 heights: wind 14.3 (7.4 to 28.0); rocked 7.1 rms, 19 most; went 35 m in 90 s; mast stood; under water 0 s; anchor pull 4343 N, dragged 4.1 m
+anchored in 8 m, wind 5.9
+   the open sea: wind 38.1 (26.6 to 50.5); rocked 13.7 rms, 43 most; went 72 m in 90 s; mast stood; under water 0 s; anchor pull 4348 N, dragged 37.9 m
+   in the lee, 5 heights: wind 10.8 (9.0 to 14.3); rocked 3.6 rms, 11 most; went 32 m in 90 s; mast stood; under water 0 s; anchor pull 4340 N, dragged 0.1 m
+   in the lee, 8 heights: wind 11.9 (9.0 to 15.2); rocked 4.0 rms, 11 most; went 30 m in 90 s; mast stood; under water 0 s; anchor pull 4307 N, dragged 0.9 m
+   in the lee, 16 heights: wind 22.7 (16.3 to 29.8); rocked 6.1 rms, 17 most; went 35 m in 90 s; mast stood; under water 0 s; anchor pull 4329 N, dragged 3.3 m
+   the lee's edge, 7 heights: wind 26.4 (12.7 to 47.0); rocked 9.7 rms, 27 most; went 46 m in 90 s; mast stood; under water 0 s; anchor pull 4301 N, dragged 16.9 m
+a squall of 4.5, sail up, start 0
+   the open sea: wind 22.3 (17.1 to 30.2); rocked 10.9 rms, 27 most; went 239 m in 60 s; mast broke at 0 s; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 5 heights: wind 7.3 (6.0 to 8.8); rocked 3.2 rms, 6 most; went 221 m in 60 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 8 heights: wind 7.5 (6.0 to 9.0); rocked 3.2 rms, 6 most; went 208 m in 60 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 16 heights: wind 17.1 (10.6 to 23.4); rocked 6.6 rms, 16 most; went 402 m in 60 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   the lee's edge, 7 heights: wind 22.2 (13.9 to 32.3); rocked 5.0 rms, 13 most; went 189 m in 60 s; mast broke at 0 s; under water 0 s; anchor pull 0 N, dragged 0.0 m
+the great storm of 5.9, sail up, start 0
+   the open sea: wind 32.3 (25.8 to 44.8); rocked 9.1 rms, 22 most; went 244 m in 60 s; mast broke at 0 s; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 5 heights: wind 11.5 (9.0 to 15.2); rocked 4.5 rms, 9 most; went 346 m in 60 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 8 heights: wind 10.7 (9.0 to 13.6); rocked 4.6 rms, 10 most; went 293 m in 60 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 16 heights: wind 19.3 (14.9 to 25.5); rocked 2.8 rms, 8 most; went 212 m in 60 s; mast broke at 7 s; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   the lee's edge, 7 heights: wind 38.9 (26.4 to 51.3); rocked 6.7 rms, 20 most; went 300 m in 60 s; mast broke at 0 s; under water 0 s; anchor pull 0 N, dragged 0.0 m
+a squall of 4.5, sail up, start 1
+   the open sea: wind 24.9 (17.1 to 31.9); rocked 10.3 rms, 26 most; went 271 m in 60 s; mast broke at 3 s; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 5 heights: wind 8.1 (6.1 to 10.1); rocked 2.1 rms, 4 most; went 243 m in 60 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 8 heights: wind 6.9 (6.0 to 8.9); rocked 3.3 rms, 6 most; went 216 m in 60 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 16 heights: wind 16.5 (11.8 to 21.2); rocked 10.6 rms, 21 most; went 398 m in 60 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   the lee's edge, 7 heights: wind 12.4 (8.3 to 22.1); rocked 6.9 rms, 17 most; went 248 m in 60 s; mast broke at 24 s; under water 0 s; anchor pull 0 N, dragged 0.0 m
+the great storm of 5.9, sail up, start 1
+   the open sea: wind 34.1 (25.8 to 45.8); rocked 13.4 rms, 40 most; went 281 m in 60 s; mast broke at 0 s; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 5 heights: wind 10.9 (9.0 to 14.7); rocked 4.4 rms, 10 most; went 326 m in 60 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 8 heights: wind 12.2 (9.0 to 14.6); rocked 3.8 rms, 9 most; went 319 m in 60 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 16 heights: wind 25.5 (17.2 to 31.9); rocked 5.4 rms, 11 most; went 301 m in 60 s; mast broke at 17 s; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   the lee's edge, 7 heights: wind 27.1 (11.9 to 52.1); rocked 6.0 rms, 17 most; went 248 m in 60 s; mast broke at 0 s; under water 0 s; anchor pull 0 N, dragged 0.0 m
+a squall of 4.5, sail up, start 2
+   the open sea: wind 25.0 (17.1 to 33.6); rocked 7.3 rms, 19 most; went 245 m in 60 s; mast broke at 0 s; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 5 heights: wind 7.5 (6.0 to 9.8); rocked 5.1 rms, 8 most; went 231 m in 60 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 8 heights: wind 8.0 (6.0 to 10.1); rocked 2.7 rms, 7 most; went 239 m in 60 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 16 heights: wind 16.2 (11.0 to 21.5); rocked 5.9 rms, 15 most; went 301 m in 60 s; mast broke at 29 s; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   the lee's edge, 7 heights: wind 22.2 (13.8 to 32.3); rocked 5.7 rms, 13 most; went 242 m in 60 s; mast broke at 3 s; under water 0 s; anchor pull 0 N, dragged 0.0 m
+the great storm of 5.9, sail up, start 2
+   the open sea: wind 41.6 (27.4 to 50.5); rocked 11.2 rms, 25 most; went 328 m in 60 s; mast broke at 0 s; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 5 heights: wind 9.9 (9.0 to 14.5); rocked 4.0 rms, 10 most; went 305 m in 60 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 8 heights: wind 12.4 (9.0 to 17.0); rocked 4.3 rms, 11 most; went 346 m in 60 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 16 heights: wind 23.2 (17.0 to 30.5); rocked 7.8 rms, 20 most; went 276 m in 60 s; mast broke at 5 s; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   the lee's edge, 7 heights: wind 33.3 (20.4 to 51.6); rocked 5.7 rms, 13 most; went 257 m in 60 s; mast broke at 0 s; under water 0 s; anchor pull 0 N, dragged 0.0 m
+the great storm of 5.9, sail down
+   the open sea: wind 33.1 (25.8 to 48.5); rocked 12.9 rms, 34 most; went 382 m in 90 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 5 heights: wind 11.2 (9.0 to 15.2); rocked 3.6 rms, 13 most; went 124 m in 90 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 8 heights: wind 11.0 (9.0 to 15.2); rocked 4.1 rms, 11 most; went 111 m in 90 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   in the lee, 16 heights: wind 22.9 (14.1 to 30.8); rocked 5.9 rms, 16 most; went 363 m in 90 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m
+   the lee's edge, 7 heights: wind 36.1 (22.4 to 51.3); rocked 8.1 rms, 26 most; went 445 m in 90 s; mast stood; under water 0 s; anchor pull 0 N, dragged 0.0 m

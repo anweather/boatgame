@@ -28,6 +28,8 @@ const bandScale = [0.2820, 0.3256, 0.3256, 0.3256, 0.2730, 0.2730, 0.0788, 0.273
 const belowKept = 0.15;
 const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 
+export const shadeKeptBy = (looks) => (looks.split(',').includes('all') ? 0 : 1);
+
 export function skyLight(pictures, side, shadeKept = 1) {
   const sums = Array.from({ length: 9 }, () => [0, 0, 0]), below = [0, 0, 0];
   let weight = 0;

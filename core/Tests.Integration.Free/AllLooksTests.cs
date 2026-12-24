@@ -9,7 +9,7 @@ public class AllLooksTests
     static float[] Looks(string[] args) => new[]
     {
         CloudFluff.Asked(args), CloudGold.Strength(args), CloudRim.Strength(args), CloudSea.Asked(args), AllLooks.Strength(args, "-cirrus-combed"), SunsetBlue.Strength(args), Afterglow.Strength(args),
-        MoonSilver.Strength(args), EveningLight.Asked(args), SeaBlue.Strength(args), FoamTorn.Strength(args), SeaGlow.Strength(args), FogDrifts.Strength(args),
+        MoonSilver.Strength(args), EveningLight.Asked(args), SeaBlue.Strength(args), FoamTorn.Strength(args), SeaGlow.Strength(args), FogDrifts.Strength(args), UnderwaterClear.Asked(args),
     };
 
     [Test]
@@ -54,7 +54,7 @@ public class AllLooksTests
         foreach (string flag in all) Assert.That(AllOfIt(), Does.Contain(flag));
         Assert.That(AllNew.Given(new[] { "Boat.exe", "-people-make-way" }), Is.EqualTo(new[] { "Boat.exe", "-people-make-way" }));
         Assert.That(AllNew.Given(new[] { "Boat.exe", "-village-weather", "-not", "town-sound" }), Does.Not.Contain("-town-sound"));
-        Assert.That(AllOfIt("-not", "village-weather"), Does.Not.Contain("-town-sound"));
+        Assert.That(AllOfIt("-not", "village-weather"), Does.Not.Contain("-town-sound").And.Contain("-trodden-ground"), "the trodden ground is a part of its own too");
     }
 
     [Test]
@@ -73,7 +73,7 @@ public class AllLooksTests
     [Test]
     public void EveryLookCanBeLeftOut()
     {
-        var names = new[] { CloudFluff.Flag, CloudGold.Flag, CloudRim.Flag, CloudSea.Flag, "-cirrus-combed", SunsetBlue.Flag, Afterglow.Flag, MoonSilver.Flag, EveningLight.Flag, SeaBlue.Flag, FoamTorn.Flag, SeaGlow.Flag, FogDrifts.Flag, ShadeKept.Flag };
+        var names = new[] { CloudFluff.Flag, CloudGold.Flag, CloudRim.Flag, CloudSea.Flag, "-cirrus-combed", SunsetBlue.Flag, Afterglow.Flag, MoonSilver.Flag, EveningLight.Flag, SeaBlue.Flag, FoamTorn.Flag, SeaGlow.Flag, FogDrifts.Flag, UnderwaterClear.Flag, ShadeKept.Flag };
         var args = AllOfIt(new[] { AllNew.Without }.Concat(names.Select(n => n.Substring(1))).ToArray());
         Assert.That(Looks(args), Is.EqualTo(Looks(None)));
         Assert.That(ShadeKept.Asked(args), Is.EqualTo(ShadeKept.Asked(None)));
@@ -95,6 +95,69 @@ public class AllLooksTests
         Assert.That(PaceSettings.FromFlags(AllOfIt(), "-", PaceSettings.Default, out _).Sun.On, Is.True);
         foreach (var p in AllNew.Parts) Assert.That(known, Does.Contain(p.flag));
         Assert.That(CommandLine.Switches.Count(s => s.name == AllNew.Flag), Is.EqualTo(1));
+    }
+
+    static readonly string[] WithShaders = { CloudFluff.Flag, CloudGold.Flag, CloudRim.Flag, CloudSea.Flag, "-cirrus-combed", Afterglow.Flag, MoonSilver.Flag, FogDrifts.Flag, SeaBlue.Flag, FoamTorn.Flag, SeaGlow.Flag };
+
+    static (string sky, string sea) DrawnInABuild(string[] args)
+    {
+        float Of(string look) => AllLooks.Strength(args, look);
+        string asked = SkyLooks.Drawn(Of(CloudFluff.Flag), Of(CloudGold.Flag), Of(CloudRim.Flag), Of(CloudSea.Flag), Of("-cirrus-combed") > 0f, Of(Afterglow.Flag), Of(MoonSilver.Flag), Of(FogDrifts.Flag));
+        bool slow = args.Contains("-slow-sun"), steady = SunsDisc.Steady(slow, asked, SunsetBlue.Strength(args));
+        string sea = SeaLooks.Drawn(Of(SeaBlue.Flag), Of(FoamTorn.Flag), Of(SeaGlow.Flag), Of(MoonSilver.Flag));
+        return (SkyLooks.For(asked, steady, false), SeaLooks.For(sea, args.Contains("-beach"), steady, false));
+    }
+
+    static void HeldByABuild(string[] args)
+    {
+        var (sky, sea) = DrawnInABuild(args);
+        string said = string.Join(" ", args);
+        Assert.That(SkyLooks.NeedSingleLooks, Does.Not.Contain(sky), said);
+        Assert.That(SeaLooks.NeedSingleLooks, Does.Not.Contain(sea), said);
+        bool any = WithShaders.Take(8).Any(look => AllLooks.Strength(args, look) > 0f), whole = AllLooks.Strength(args, CloudFluff.Flag) >= 1f;
+        if (any) Assert.That(sky, whole ? Is.AnyOf(SkyLooks.All, SkyLooks.Mixed) : Is.EqualTo(SkyLooks.Mixed), said);
+        if (new[] { SeaBlue.Flag, FoamTorn.Flag, SeaGlow.Flag, MoonSilver.Flag }.Any(look => AllLooks.Strength(args, look) > 0f)) Assert.That(sea, Is.EqualTo(SeaLooks.All), said);
+    }
+
+    [Test]
+    public void APlayersBuildHoldsEveryMixThatNotCanAskFor()
+    {
+        foreach (var light in new[] { new string[0], new[] { CloudsLight.Flag } })
+            for (int left = 0; left < 1 << WithShaders.Length; left++)
+            {
+                var names = WithShaders.Where((_, i) => (left >> i & 1) != 0).Select(n => n.Substring(1)).ToArray();
+                var not = names.Length > 0 ? new[] { AllNew.Without }.Concat(names).ToArray() : names;
+                HeldByABuild(AllOfIt(light.Concat(not).ToArray()));
+                HeldByABuild(All.Concat(light).Concat(not).ToArray());
+            }
+    }
+
+    [Test]
+    public void APlayersBuildHoldsEveryPartLeftOutAndEveryLookAlone()
+    {
+        var parts = new[] { "all-looks", "slow-sun", "beach", "wind-shadow", "people" };
+        Assert.That(parts.Select(p => "-" + p), Is.SubsetOf(AllNew.Parts.Select(p => p.flag)));
+        for (int left = 1; left < 1 << parts.Length; left++) HeldByABuild(AllOfIt(new[] { AllNew.Without }.Concat(parts.Where((_, i) => (left >> i & 1) != 0)).ToArray()));
+        foreach (var p in AllNew.Parts) HeldByABuild(AllOfIt(AllNew.Without, p.flag.Substring(1)));
+        foreach (string look in WithShaders)
+        {
+            HeldByABuild(None.Append(look).ToArray());
+            HeldByABuild(None.Append(look).Append("0.5").ToArray());
+            HeldByABuild(All.Append(look).Append("0.5").ToArray());
+        }
+        Assert.That(DrawnInABuild(None), Is.EqualTo((SkyLooks.None, SeaLooks.None)));
+        Assert.That(DrawnInABuild(All), Is.EqualTo((SkyLooks.All, SeaLooks.All)));
+        Assert.That(DrawnInABuild(None.Append("-slow-sun").ToArray()), Is.EqualTo((SkyLooks.Mixed, SeaLooks.All)));
+    }
+
+    [Test]
+    public void ALookDrawnByTheMixForWantOfItsOwnShaderIsSaid()
+    {
+        Assert.That(AllLooks.DrawnByTheMix(SkyLooks.None, SkyLooks.None), Is.Null);
+        Assert.That(AllLooks.DrawnByTheMix(SkyLooks.All, SkyLooks.All), Is.Null);
+        Assert.That(AllLooks.DrawnByTheMix(SkyLooks.LowSun, SkyLooks.For(SkyLooks.LowSun, true, true)), Is.Null);
+        Assert.That(AllLooks.DrawnByTheMix(SkyLooks.LowSun, SkyLooks.For(SkyLooks.LowSun, true, false)), Does.StartWith("LOOKS drawn by SKY_MIXED").And.Contain("SKY_LOW_SUN").And.Contain("--single-looks"));
+        Assert.That(AllLooks.DrawnByTheMix(SkyLooks.None, SkyLooks.For(SkyLooks.None, true, false)), Does.Contain("steady dusk"));
     }
 
     [Test]

@@ -57,29 +57,38 @@ public sealed class ReefShape
         own.Branching(at, size, c);
     }
 
+    public static Color CoralInLife(float u) => game::ReefShape.CoralInLife(u);
+
+    public static Color FootInLife(bool head) => game::ReefShape.FootInLife(head);
+
+    public static Color GreenInLife(bool weed) => game::ReefShape.GreenInLife(weed);
+
+    public void InLife(Vector3 at, float kind, float size, Color colour, float room)
+    {
+        if (kind < 0.36f) Branching(at, Mathf.Min(size * 1.3f, room), colour);
+        else if (kind < 0.93f)
+        {
+            Tell(kind < 0.62f ? 2 : kind < 0.84f ? 3 : 4, at, size, colour);
+            own.InLife(at, kind, size, colour, room);
+        }
+        else Grass(at, Mathf.Min(0.5f + 0.5f * size, room), GreenInLife(true));
+    }
+
+    public void Knobbed(Vector3 at, float size, Color c, float lumps)
+    {
+        Tell(6, at, size, c, lumps);
+        own.Knobbed(at, size, c, lumps);
+    }
+
     public void Boulder(Vector3 at, float size, Color c, float lumps)
     {
         Tell(1, at, size, c, lumps);
         own.Boulder(at, size, c, lumps);
     }
 
-    public void Table(Vector3 at, float size, Color c)
-    {
-        Tell(2, at, size, c);
-        own.Table(at, size, c);
-    }
+    public void Table(Vector3 at, float size, Color c) => throw new System.NotSupportedException("the reef as in life has no tables");
 
-    public void Plate(Vector3 at, float size, Color c)
-    {
-        Tell(3, at, size, c);
-        own.Plate(at, size, c);
-    }
-
-    public void Fan(Vector3 at, float size, Color c)
-    {
-        Tell(4, at, size, c);
-        own.Fan(at, size, c);
-    }
+    public void Fan(Vector3 at, float size, Color c) => throw new System.NotSupportedException("the reef as in life has fans of its own");
 
     public void Grass(Vector3 at, float size, Color c)
     {

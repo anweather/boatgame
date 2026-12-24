@@ -48,7 +48,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 
 ```sh
 dotnet tools/ashore-bench/build/laid/ashorelaid.dll legends 1 2 3     # the islands that hold one, by key
-node tools/ashore-bench/bench.mjs film 1 538116084 beach out/ --name beach --from -4 --frames 144 --rate 8 --hour 12
+node tools/ashore-bench/bench.mjs film 1 538116080 beach out/ --name beach --from -4 --frames 144 --rate 8 --hour 12
 ```
 
 - Shots of the shadow: `beach`, `hill`, `deck` (800 m off, on its way out), `birds`, `streak`; `--from` is seconds from its first

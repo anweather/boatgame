@@ -17,8 +17,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<bool> pegged = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<bool> battened = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<int> orders = new(-1, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
-    Unity.Collections.FixedString128Bytes storyShown;
-    readonly NetworkVariable<Unity.Collections.FixedString128Bytes> story = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    Unity.Collections.FixedString512Bytes storyShown;
+    readonly NetworkVariable<Unity.Collections.FixedString512Bytes> story = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector4> anchor = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector4> cone = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector3> rig2 = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner), rig3 = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);

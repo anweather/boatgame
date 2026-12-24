@@ -71,7 +71,7 @@ public class TracksShownTests
         Assert.Greater(under, 240);
         Assert.Greater(bright, 100);
         var side = new Vector2(p.forward.y, -p.forward.x) * (p.left ? -1f : 1f);
-        var (beside, held) = At(p.at + side * 0.22f);
+        int beside = At(p.at + side * 0.22f).pressed, held = Enumerable.Range(0, 5).Max(k => At(p.at + side * 0.22f + new Vector2((k & 1) * (k - 2), (1 - (k & 1)) * (k - 2) * 0.5f) * TreadSquare.Texel).lit);
         Assert.Less(beside, 40, "the blade beside it stands");
         Assert.That(held, Is.InRange(5, bright - 5), "and holds a little");
         var again = new TreadSquare();

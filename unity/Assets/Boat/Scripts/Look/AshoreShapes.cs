@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The twelve animals' bodies from numbers (#246), each written into the one mesh in the pose it is in: few faces, a dark back over a pale belly, each told from its outline at 40 m. Fine is the body within a few steps, else a plainer one of the same outline. Metres, z ahead, y up from the ground under it. The four-legged and the crab here, the birds in AshoreShapesBirds, the rest in AshoreShapesSmall.
+// The twelve animals' bodies from numbers (#246), each written into the one mesh in the pose it is in: few faces, a dark back over a pale belly, each told from its outline at 40 m. Fine is the body within a few steps, else a plainer one of the same outline. Metres, z ahead, y up from the ground under it. The four-legged and the crab here, the birds in AshoreShapesBirds, the rest in AshoreShapesSmall, those that live with people in AshoreShapesYard.
 public static partial class AshoreShapes
 {
     public const float FineTo = 22f;
@@ -23,6 +23,14 @@ public static partial class AshoreShapes
         AshoreKind.Crab => 0.16f,
         AshoreKind.Seal => 0.75f,
         AshoreKind.Frog => 0.6f,
+        AshoreKind.Dog => running ? 1.35f : 0.72f,
+        AshoreKind.Cat => running ? 0.9f : 0.4f,
+        AshoreKind.Pig => running ? 0.9f : 0.5f,
+        AshoreKind.Sheep => running ? 1.5f : 0.8f,
+        AshoreKind.Hen or AshoreKind.Cock => 0.22f,
+        AshoreKind.Duck => 0.16f,
+        AshoreKind.Flamingo => 0.7f,
+        AshoreKind.Snail => 0.4f,
         _ => 1f,
     };
 
@@ -52,6 +60,15 @@ public static partial class AshoreShapes
             case AshoreKind.Frog: Frog(b, p, fine); break;
             case AshoreKind.Firefly: Spark(b, p, away); break;
             case AshoreKind.Seal: Seal(b, p, fine); break;
+            case AshoreKind.Dog: Dog(b, p, fine); break;
+            case AshoreKind.Cat: Cat(b, p, fine); break;
+            case AshoreKind.Pig: Pig(b, p, fine); break;
+            case AshoreKind.Sheep: Sheep(b, p, fine); break;
+            case AshoreKind.Hen: Bird(b, p, HenOf(p.tint), fine); break;
+            case AshoreKind.Cock: Bird(b, p, Cock, fine); break;
+            case AshoreKind.Duck: Bird(b, p, Duck, fine); break;
+            case AshoreKind.Flamingo: Bird(b, p, Flamingo, fine); break;
+            case AshoreKind.Snail: Snail(b, p, fine); break;
         }
         b.frame = AshoreBody.Frame.Still;
     }

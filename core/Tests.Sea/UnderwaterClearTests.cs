@@ -8,10 +8,10 @@ public class UnderwaterClearTests
         UnderwaterClear.Seen(UnderwaterClear.Round(off => Vector2.Dot(off, slope), -depth), Vector3.forward, Vector3.right, Vector3.up, Mathf.Tan(30f * Mathf.Deg2Rad), 16f / 9f);
 
     [Test]
-    public void OffUnlessAskedForByItsOwnSwitch()
+    public void OffUnlessAskedForByItsOwnSwitchOrWithEveryLook()
     {
         Assert.That(UnderwaterClear.Asked(new[] { "Boat.exe" }), Is.EqualTo(0f));
-        Assert.That(UnderwaterClear.Asked(new[] { "Boat.exe", AllLooks.Flag }), Is.EqualTo(0f));
+        Assert.That(UnderwaterClear.Asked(new[] { "Boat.exe", AllLooks.Flag }), Is.EqualTo(1f));
         Assert.That(UnderwaterClear.Asked(new[] { "Boat.exe", UnderwaterClear.Flag }), Is.EqualTo(1f));
         Assert.That(UnderwaterClear.Asked(new[] { "Boat.exe", UnderwaterClear.Flag, "0" }), Is.EqualTo(0f));
         Assert.That(UnderwaterClear.Shown, Is.EqualTo(0f));

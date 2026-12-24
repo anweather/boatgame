@@ -3,13 +3,22 @@ public static class AsksKept
 {
     public static System.Func<string> Text;
     public static string Loaded;
+    public static System.Action BeforeSaved;
 
-    public static string Saved => Loaded ?? Text?.Invoke() ?? "";
+    public static string Saved
+    {
+        get
+        {
+            BeforeSaved?.Invoke();
+            return Loaded ?? Text?.Invoke() ?? "";
+        }
+    }
 
     [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void Reset()
     {
         Text = null;
         Loaded = null;
+        BeforeSaved = null;
     }
 }

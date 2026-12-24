@@ -1,12 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A farmstead, a hamlet or a small village alive for a day (behind -island-homes): its people (HomesCast) at the places the study gives them (HomesFolk.Rows) from first light until they go in and are abed, walking between by the ways (HomesWalks): at the well and the peat early, at their work by day, another work after noon, round the fire at dusk, a child in before the grown. It is worked out from the world's seed and the game's clock alone, so every player sees the same. It is also told how far off the nearest boat is (Boat): from HailsFrom of the landing the children run down, a grown one comes behind them with a hand up; they stay while she lands and Stays longer, or until she has gone, and go back to what the hour asks; not again until a boat has been FarOff, and not for one that lies there when the day begins. The times of it are taken to the whole Beat, so two players' boats a moment apart give the same. Once a visit the grown one who came down says what the place knows (Hears, HomesTalk).
+// A farmstead, a hamlet or a small village alive for a day (behind -island-homes): its people (HomesCast) at the places the study gives them (HomesFolk.Rows) from first light until they go in and are abed, walking between by the ways (HomesWalks): at the well and the peat early, at their work by day, another work after noon, round the fire at dusk, a child in before the grown. It is worked out from the world's seed and the game's clock alone, so every player sees the same. It is also told how far off the nearest boat is (Boat): from HailsFrom of the landing the children run down, a grown one comes behind them with a hand up; they stay while she lands and Stays longer, or until she has gone, and go back to what the hour asks; not again until a boat has been FarOff, and not for one that lies there when the day begins. Where the landing is so far that they would come after WaitsMost, nobody sets out (TooFar), and nobody takes up work in the evening they could not be home from. The times of it are taken to the whole Beat, so two players' boats a moment apart give the same. Once a visit the grown one who came down says what the place knows (Hears, HomesTalk).
 public sealed class HomesAlive : LiveVillage
 {
-    public const string Tells = "talking";
-    public const float Ambles = 1.15f, Runs = 2.45f, Hastes = 1.75f, Lifted = 0.03f, StepLong = 0.8f, HailsFrom = 300f, Lands = 45f, FarOff = 420f, Stays = 40f, WaitsMost = 420f, Beat = 3f, Hearing = 6f, TellsFor = 9f, Settled = 3f;
-    public const float Wakes = 5.3f, Works = 8f, Dusks = 17f, ChildrenIn = 19.8f, GrownIn = 20.7f;
+    public const float Ambles = 1.15f, Runs = 2.45f, Hastes = 1.75f, Lifted = 0.03f, StepLong = 0.8f, HailsFrom = 300f, Lands = 45f, FarOff = 420f, Stays = 40f, WaitsMost = 420f, Beat = 3f, Hearing = 6f, TellsFor = 9f, Settled = 3f, AskedEvery = 12f, Asks = 5f;
+    public const float Wakes = 5.3f, Works = 8f, Dusks = 17f, ChildrenIn = 19.8f, GrownIn = 20.7f, LatestHome = 0.6f, DownWithin = 380f;
     static readonly float[] looks = { 6.5f, 10f, 14f, 18.9f };
 
     public readonly HomesLaid laid;
@@ -21,6 +20,8 @@ public sealed class HomesAlive : LiveVillage
     bool landed, waiting, told, looked;
 
     public int Teller { get; } = -1;
+
+    public bool TooFar { get; private set; }
 
     public bool Greets => !float.IsNaN(from);
 
@@ -177,16 +178,29 @@ public sealed class HomesAlive : LiveVillage
                 free = to;
                 continue;
             }
-            where = spot;
             var post = Post(r, "of " + laid.key);
             var next = Before(post);
             var way = Way(here, next, free, Ambles, Going(r, false));
+            if (stays.Count > 0 && Way(next, door, way.to + Settled, Ambles, "walking").to > (ends + LatestHome) * secondsAnHour)
+            {
+                stays[^1].to = to;
+                free = to;
+                continue;
+            }
+            where = spot;
             stays.Add(way);
             stays.Add(new LiveStay { from = way.to, to = Mathf.Max(way.to + Settled, to), post = post });
             free = stays[^1].to;
             here = next;
         }
-        if (stays.Count > 0) stays.Add(Way(here, door, free, Ambles, "walking"));
+        if (stays.Count == 0) return stays;
+        float back = Way(here, door, free, Ambles, "walking").to - free, late = free + back - (ends + LatestHome) * secondsAnHour;
+        if (late > 0f)
+        {
+            stays[^1].to = Mathf.Max(stays[^1].from + Settled, stays[^1].to - late);
+            free = stays[^1].to;
+        }
+        stays.Add(Way(here, door, free, Ambles, "walking"));
         return stays;
     }
 
@@ -216,7 +230,11 @@ public sealed class HomesAlive : LiveVillage
         from = Told(t);
         until = from + WaitsMost;
         Down();
-        return true;
+        if (Latest() <= from + WaitsMost) return true;
+        foreach (int who in greeters) life.Instead(life.people[who], days[who]);
+        from = float.NaN;
+        TooFar = true;
+        return false;
     }
 
     float Latest()
@@ -262,7 +280,9 @@ public sealed class HomesAlive : LiveVillage
             break;
         }
         var post = meets[who];
-        var down = Way(here, Before(post), from, child ? Runs : laid.road != null ? Hastes : Ambles * 1.25f, child ? "chasing" : "walking");
+        float pace = child ? Runs : laid.road != null ? Hastes : Ambles * 1.25f;
+        var down = Way(here, Before(post), from, pace, child ? "chasing" : "walking");
+        if (down.to - from > DownWithin) down = Way(here, Before(post), from, Mathf.Clamp(pace * (down.to - from) / DownWithin, pace, Mathf.Max(pace, Runs)), child ? "chasing" : "walking");
         stays.Add(down);
         float leaves = Mathf.Max(until, down.to + Settled);
         stays.Add(new LiveStay { from = down.to, to = leaves, post = post });
@@ -304,31 +324,26 @@ public sealed class HomesAlive : LiveVillage
         var now = life.Now(one, t);
         if (!now.seen || now.walks || now.stay.Walks || (now.at - ear).sqrMagnitude > Hearing * Hearing || now.stay.to < t + TellsFor + Settled || Greets && now.stay.post != meets[Teller]) return null;
         told = true;
-        if (now.stay.post.posture == Posture.Stand) Telling(one, now.stay, t, ear);
+        if (now.stay.post.posture == Posture.Stand) Telling(one, now.stay, t, ear, TellsFor, laid.key);
+        lastSaid = t;
         return reason.said;
     }
 
-    void Telling(LivePerson one, LiveStay stay, float t, Vector3 ear)
+    float lastSaid = float.NegativeInfinity;
+
+    public bool Asked(float t, Vector3 ear)
     {
-        var stood = stay.post;
-        var to = Flat(ear) - Flat(stood.at);
-        var says = new LivePost { at = stood.at, heading = to.sqrMagnitude > 0.01f ? to.normalized : stood.heading, posture = Posture.Stand, steady = 1f, acts = new[] { Tells }, place = "telling of " + laid.key };
-        var stays = new List<LiveStay>();
-        foreach (var s in one.stays)
-        {
-            if (s != stay)
-            {
-                stays.Add(s);
-                continue;
-            }
-            stays.Add(new LiveStay { from = s.from, to = t, post = stood });
-            stays.Add(new LiveStay { from = t, to = t + TellsFor, post = says });
-            stays.Add(new LiveStay { from = t + TellsFor, to = s.to, post = stood });
-        }
-        life.Instead(one, stays);
+        if (Teller < 0 || t < lastSaid + AskedEvery) return false;
+        var one = life.people[Teller];
+        var now = life.Now(one, t);
+        if (!now.seen || now.walks || now.stay.Walks || (now.at - ear).sqrMagnitude > Asks * Asks || now.stay.to < t + TellsFor + Settled) return false;
+        if (now.stay.post.posture == Posture.Stand) Telling(one, now.stay, t, ear, TellsFor, laid.key);
+        told = true;
+        lastSaid = t;
+        return true;
     }
 
-    public bool IsDown(int who, float t) => life.Now(life.people[who], t) is { seen: true, walks: false } n && !n.stay.Walks && (n.stay.post == meets[who] || n.stay.post.acts[0] == Tells);
+    public bool IsDown(int who, float t) => life.Now(life.people[who], t) is { seen: true, walks: false } n && !n.stay.Walks && (n.stay.post == meets[who] || n.stay.post.acts[0] is SaysIt or Shows);
 
     public LiveNow TellerNow(float t) => Teller < 0 ? default : life.Now(life.people[Teller], t);
 }

@@ -1,4 +1,5 @@
 // What stands round the island in the ashore bench: the sky as the sky bench drew it (five faces round the eye) and a plain sea, a stand-in for the game's: the sky mirrored in small ripples over sand seen through the water by its depth.
+#define AIR_LOOKS
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "Air.hlsl"

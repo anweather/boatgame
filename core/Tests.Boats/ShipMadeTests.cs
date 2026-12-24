@@ -9,7 +9,7 @@ public class ShipMadeTests
 {
     static readonly ShipAge[] Ages = { ShipAge.New, ShipAge.LivedIn, ShipAge.LastNight };
 
-    static int Sum(IEnumerable<ShipPiece> pieces, bool within) => pieces.Sum(p => p.Triangles(within));
+    static int Sum(IEnumerable<ShipMadePiece> pieces, bool within) => pieces.Sum(p => p.Triangles(within));
 
     static string PlanSaid()
     {

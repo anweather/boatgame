@@ -15,6 +15,7 @@ public sealed class LivePost
     public float ringRadius, ringFrom;
     public Vector3 ringAt;
     public bool chaser;
+    public Vector3? gaze;
 
     public bool Rings => ringRadius > 0f;
 
@@ -35,7 +36,7 @@ public sealed class LiveStay
     public Vector3[] path;
     public float[] along;
     public string going = "walking";
-    public bool backward, rides;
+    public bool backward, rides, climbs;
 
     public bool Walks => post == null;
     public float Metres => along == null ? 0f : along[along.Length - 1];
@@ -286,7 +287,7 @@ public sealed class VillageLife
         var n = Body(p, t);
         if (n.seen && t >= graveFrom) (n.act, n.was) = (PersonActs.Gravely(n.act), PersonActs.Gravely(n.was));
         if (!n.seen || n.walks || n.stay.Walks) return n;
-        n.looks = Looks(p, n, t);
+        n.looks = n.stay.post.gaze ?? Looks(p, n, t);
         return n;
     }
 

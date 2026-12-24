@@ -99,6 +99,10 @@
       "{place}. {bearing}.",
       "{bearing}. {time}."
     ],
+    "shore": "{W}. {T}.",
+    "shoreWaits": "Dark now. By day, {w}: {t}.",
+    "shoreEcho": "Far. Good.",
+    "cloth": "Cloth. On your board.",
     "unknown": [
       "Not mine. Ask down."
     ],

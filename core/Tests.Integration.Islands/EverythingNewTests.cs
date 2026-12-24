@@ -252,7 +252,7 @@ public class EverythingNewTests
         }
     }
 
-    [TestCase(1, 538116084)]
+    [TestCase(1, 538116080)]
     [TestCase(1, 538116176)]
     public void WhatALegendLeavesLiesOnTheBrokenRock(int world, int key)
     {

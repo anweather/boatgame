@@ -123,6 +123,7 @@ public partial class PauseMenu
         if (save.RoguesKept) FreakWaves.RaiseAgain(save.rogues);
         HandsLearnt.Mine.Take(save.HandsKnown);
         WordsKept.Loaded = save.spoken;
+        ShoresKept.Loaded = save.shores;
         AsksKept.Loaded = save.asks;
         SongKept.Loaded = save.song;
         NewHomeKept.Loaded = save.newHome;

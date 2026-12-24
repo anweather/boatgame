@@ -18,6 +18,11 @@ public static class AskedRecipes
 
     static readonly (string group, SoundRecipe recipe)[] plain =
     {
+        ("Animals", new SoundRecipe("Cock: crow", 2.2f, 601u, (ref Maker m) => YardRecipes.Crow(ref m))),
+        ("Animals", new SoundRecipe("Hen: talk", 1.5f, 607u, (ref Maker m) => YardRecipes.HenTalk(ref m))),
+        ("Animals", new SoundRecipe("Hen: squawk", 0.9f, 613u, (ref Maker m) => YardRecipes.Squawk(ref m))),
+        ("Animals", new SoundRecipe("Dog: bark", 0.45f, 617u, (ref Maker m) => YardRecipes.Bark(ref m))),
+        ("Animals", new SoundRecipe("Dog: claws", 0.12f, 619u, (ref Maker m) => YardRecipes.Claws(ref m))),
         ("Bell", new SoundRecipe("Bell: rung", 2.6f, 431u, (ref Maker m) =>
             Noise.Knock(m.t, 392f, 1.1f) + 0.6f * Noise.Knock(m.t, 784f * 1.01f, 0.7f) + 0.35f * Noise.Knock(m.t, 1176f * 1.03f, 0.35f) + 0.2f * Noise.Knock(m.t, 1650f, 0.15f) + 0.3f * m.White() * Noise.Decay(m.t, 0.004f))),
         ("Game", new SoundRecipe("Fire: hiss", 1.7f, 509u, (ref Maker m) =>
@@ -154,7 +159,7 @@ public static class AskedRecipes
             Noise.Knock(m.t, 410f, 0.09f) + 0.5f * Noise.Knock(m.t, 690f * 1.02f, 0.05f) + 0.3f * m.White() * Noise.Decay(m.t, 0.003f))),
     };
 
-    public static readonly (string group, SoundRecipe recipe)[] All = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(plain, BeastRecipes.All));
+    public static readonly (string group, SoundRecipe recipe)[] All = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(System.Linq.Enumerable.Concat(plain, BeastRecipes.All), HereRecipes.All));
 
     public static readonly SoundRecipe[][] KnockTakes =
     {
@@ -231,7 +236,7 @@ public static class AskedRecipes
         if (NewSounds.On)
             foreach (var takes in KnockTakes)
                 if (takes[0].name == name) return takes;
-        return null;
+        return HereRecipes.TakesOf(name);
     }
 
     public static int TakeOf(string name, int count)

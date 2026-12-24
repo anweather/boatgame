@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The great cities' themes (C30, the cities' design): eight ways a people builds a great city, each with the biomes and landforms it fits, its layout rule, its building types by name and size, its roof, house, colour and mark that the towns round it take after, and what is done only there; the five cities of a world are given five of them by greatest fit, the giant city always the giant's. A city's materials are always its own island's biome's, named from that biome's entries.
+// The great cities' themes (C30, the cities' design): eight ways a people builds a great city, each with the biomes and landforms it fits, its layout rule, its building types by name and size, its roof, house, colour and mark that the towns round it take after, and what is done only there; the five cities of a world are given five of them by greatest fit, the giant city always the giant's, and the city nearest home always a kind whose yard builds ships, since the crew's ship is ordered there (#1657): the white grid and the hulks go to a farther one. A city's materials are always its own island's biome's, named from that biome's entries.
 public enum CityLayout
 {
     StreetAndPlots,
@@ -415,8 +415,22 @@ public static class CityThemes
         return best;
     }
 
+    static int NearestHome(IList<(int key, IslandRecipe recipe, float fromHome)> cities)
+    {
+        int nearest = -1;
+        float nearestKm = float.MaxValue;
+        foreach (var c in cities)
+        {
+            if (nearest >= 0 && (c.fromHome > nearestKm || c.fromHome == nearestKm && c.key > nearest)) continue;
+            nearestKm = c.fromHome;
+            nearest = c.key;
+        }
+        return nearest;
+    }
+
     public static Dictionary<int, CityTheme> Assign(IList<(int key, IslandRecipe recipe, float fromHome)> cities, int giantKey)
     {
+        int homes = NearestHome(cities);
         var given = new Dictionary<int, CityTheme>();
         var taken = new HashSet<string>();
         if (giantKey >= 0)
@@ -433,7 +447,7 @@ public static class CityThemes
             foreach (var c in cities)
             {
                 float f = first.Fit(c.recipe);
-                if (c.key != giantKey && f >= firstFit && (firstKey < 0 || f > firstFit))
+                if (c.key != giantKey && (first.buildsShips || c.key != homes) && f >= firstFit && (firstKey < 0 || f > firstFit))
                 {
                     firstFit = f;
                     firstKey = c.key;
@@ -448,7 +462,7 @@ public static class CityThemes
         var pairs = new List<(float fit, float fromHome, int key, CityTheme theme)>();
         foreach (var c in cities)
             foreach (var t in All)
-                if (t.ownBiome == null && c.key != giantKey) pairs.Add((t.Fit(c.recipe), c.fromHome, c.key, t));
+                if (t.ownBiome == null && c.key != giantKey && (t.buildsShips || c.key != homes)) pairs.Add((t.Fit(c.recipe), c.fromHome, c.key, t));
         pairs.Sort((a, b) => a.fit != b.fit ? b.fit.CompareTo(a.fit) : a.fromHome != b.fromHome ? a.fromHome.CompareTo(b.fromHome) : a.key != b.key ? a.key.CompareTo(b.key) : System.Array.IndexOf(All, a.theme).CompareTo(System.Array.IndexOf(All, b.theme)));
         foreach (var p in pairs)
         {

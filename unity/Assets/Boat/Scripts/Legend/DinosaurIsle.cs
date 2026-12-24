@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class DinosaurIsle : IWildWood
 {
     public const float StrippedRound = 62f, TailHalf = 4.2f, NeckHalf = 4f, LairRound = 5f, PackCell = 2.5f, PackGirth = 1.35f, LeansWithin = 14f, WallowRound = 8f, StreetWorn = 2.3f, StreetWear = 0.92f;
-    public const float NestClear = 2.8f, CampClear = 4.4f;
+    public const float NestClear = 2.8f, CampClear = 4.4f, CampNear = 58f, CampFurthest = 104f;
     public const float WoodRound = 56f, WoodApart = 7.2f, OpenFar = 135f, SeenFrom = 800f, EyeAtSea = 3.4f;
     public const int Leaning = 7, Felled = 6, WoodTries = 64;
 
@@ -133,7 +133,8 @@ public sealed class DinosaurIsle : IWildWood
         range.narrow = LegendGround.Of(shape, PackCell, range.settings.packSteepest, solid, PackGirth, gone);
         pack = new RaptorPack(range, herds, OnAWay);
         nest = pack.lair;
-        camp = CampAt();
+        camp = CampAt(CampNear) ?? CampAt(CampFurthest);
+        pack.camp = camp;
         pieces.RemoveAll(p => (p.Local - nest).magnitude < NestClear || camp.HasValue && (p.Local - camp.Value).magnitude < CampClear);
         trunks.RemoveAll(t => (new Vector2(t.x, t.y) - nest).magnitude < NestClear || camp.HasValue && (new Vector2(t.x, t.y) - camp.Value).magnitude < CampClear);
     }
@@ -210,18 +211,18 @@ public sealed class DinosaurIsle : IWildWood
         return false;
     }
 
-    Vector2? CampAt()
+    Vector2? CampAt(float within)
     {
         Vector2? best = null;
         float least = float.MaxValue;
         var from = range.anchor ?? Vector2.zero;
         foreach (var l in range.landings)
-            for (float x = -56f; x <= 56f; x += 4f)
-                for (float y = -56f; y <= 56f; y += 4f)
+            for (float x = 2f - within; x <= within; x += 4f)
+                for (float y = 2f - within; y <= within; y += 4f)
                 {
                     var p = l + new Vector2(x, y);
                     float h = height(p), rough = 0f;
-                    if (h < 0.75f || h > 6f || (p - l).magnitude > 58f || range.wide.Gone(p) || OnAWay(p) < 4f) continue;
+                    if (h < 0.75f || h > 6f || (p - l).magnitude > within || range.wide.Gone(p) || OnAWay(p) < 4f) continue;
                     for (int k = 0; k < 8; k++) rough = Mathf.Max(rough, Mathf.Abs(height(p + new Vector2(Mathf.Cos(k * 0.785f), Mathf.Sin(k * 0.785f)) * 4f) - h));
                     float score = (l - from).magnitude * 0.2f + (p - l).magnitude + Mathf.Abs(h - 1.8f) * 8f + rough * 45f + (range.wide.InASolid(p, 3.5f) ? 90f : 0f);
                     foreach (var t in trunks)

@@ -88,52 +88,131 @@ for (; (j < 6); (j = (j + 1 | 0))) { this.Face(B, (f + j | 0), ((f + j | 0) + 1 
 }
 }
 }
-Grass(b, c, d) { { let C = (4 + $i($f(this.Next() * 4)) | 0);
+FanInLife(b, c, d) { { let g = $f(this.Next() * 3.1415927410125732);
+let v = $f(this.Next() * 6.28000020980835);
+let C = $f(this.Next() * 6.28000020980835);
+let D = $f(0.25 * $f(this.Next() - 0.5));
+let A = new Vector3().$new_Single_Single_Single($f(Math.cos(g)), 0, $f(Math.sin(g)));
+let E = new Vector3().$new_Single_Single_Single((-A.z), 0, A.x);
+let B = this.Point(Vector3_op_Subtraction(b, Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), 0.05000000074505806)), Color_op_Multiply_Color_Single(d, 0.3499999940395355), 0, v);
+let f = this.verts.length;
+{ let j = 0;
+for (; (j <= 9); (j = (j + 1 | 0))) { let k = $f($f($f($f(j) / 9) - 0.5) * 2.299999952316284);
+let l = $f(c * $f($f(0.8600000143051147 + $f(0.10000000149011612 * $f(Math.sin($f($f(k * 5) + C))))) + $f(0.11999999731779099 * $f(this.Next() - 0.5))));
+let F = (((j % 2 | 0) === 0) ? 0.6800000071525574 : 1.0499999523162842);
+let s = Vector3_op_Addition(Vector3_op_Multiply_Vector3_Single(A, $f(Math.sin(k))), Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), $f(Math.cos(k))));
+this.Point(Vector3_op_Addition(Vector3_op_Addition(b, Vector3_op_Multiply_Vector3_Single(s, $f(l * 0.550000011920929))), Vector3_op_Multiply_Vector3_Single(E, $f($f($f($f(D * c) * k) * k) * 0.30000001192092896))), Color_op_Multiply_Color_Single(d, $f(0.800000011920929 * F)), 0.15000000596046448, v);
+this.Point(Vector3_op_Addition(Vector3_op_Addition(b, Vector3_op_Multiply_Vector3_Single(s, l)), Vector3_op_Multiply_Vector3_Single(E, $f($f($f(D * c) * k) * k))), Color_op_Multiply_Color_Single(d, F), 0.3499999940395355, v);
+}
+}
+{ let j = 0;
+for (; (j < 9); (j = (j + 1 | 0))) { let k = (f + Math.imul(j, 2) | 0);
+this.Face(B, k, (k + 2 | 0));
+this.Face(k, (k + 1 | 0), (k + 2 | 0));
+this.Face((k + 2 | 0), (k + 1 | 0), (k + 3 | 0));
+}
+}
+}
+}
+Grass(b, c, d) { { let G = (4 + $i($f(this.Next() * 4)) | 0);
 { let m = 0;
-for (; (m < C); (m = (m + 1 | 0))) { let k = $f(this.Next() * 6.28000020980835);
-let D = $f(c * $f(0.6000000238418579 + $f(0.6000000238418579 * this.Next())));
-let E = $f(0.02500000037252903 + $f(0.019999999552965164 * this.Next()));
+for (; (m < G); (m = (m + 1 | 0))) { let k = $f(this.Next() * 6.28000020980835);
+let H = $f(c * $f(0.6000000238418579 + $f(0.6000000238418579 * this.Next())));
+let I = $f(0.02500000037252903 + $f(0.019999999552965164 * this.Next()));
 let v = $f(this.Next() * 6.28000020980835);
 let B = Vector3_op_Subtraction(Vector3_op_Addition(b, Vector3_op_Multiply_Vector3_Single(new Vector3().$new_Single_Single_Single($f(Math.cos(k)), 0, $f(Math.sin(k))), $f(0.11999999731779099 * this.Next()))), Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), 0.03999999910593033));
-let A = Vector3_op_Multiply_Vector3_Single(new Vector3().$new_Single_Single_Single($f(Math.cos($f(k + 1.2999999523162842))), 0, $f(Math.sin($f(k + 1.2999999523162842)))), E);
-let y = Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(new Vector3().$new_Single_Single_Single($f(Math.cos(k)), 0, $f(Math.sin(k))), D), 0.25);
+let A = Vector3_op_Multiply_Vector3_Single(new Vector3().$new_Single_Single_Single($f(Math.cos($f(k + 1.2999999523162842))), 0, $f(Math.sin($f(k + 1.2999999523162842)))), I);
+let y = Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(new Vector3().$new_Single_Single_Single($f(Math.cos(k)), 0, $f(Math.sin(k))), H), 0.25);
 let f = this.verts.length;
-{ let F = 0;
-for (; (F <= 3); (F = (F + 1 | 0))) { let G = $f($f(F) / 3);
-let H = Vector3_op_Addition(Vector3_op_Addition(B, Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), $f(D * G))), Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(y, G), G));
-let I = Color_op_Multiply_Color_Single(d, $f(0.6000000238418579 + $f(0.6000000238418579 * G)));
-this.Point(Vector3_op_Subtraction(H, Vector3_op_Multiply_Vector3_Single(A, $f(1 - $f(0.699999988079071 * G)))), I, $f(G * G), v);
-this.Point(Vector3_op_Addition(H, Vector3_op_Multiply_Vector3_Single(A, $f(1 - $f(0.699999988079071 * G)))), I, $f(G * G), v);
+{ let J = 0;
+for (; (J <= 3); (J = (J + 1 | 0))) { let K = $f($f(J) / 3);
+let L = Vector3_op_Addition(Vector3_op_Addition(B, Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), $f(H * K))), Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(y, K), K));
+let M = Color_op_Multiply_Color_Single(d, $f(0.6000000238418579 + $f(0.6000000238418579 * K)));
+this.Point(Vector3_op_Subtraction(L, Vector3_op_Multiply_Vector3_Single(A, $f(1 - $f(0.699999988079071 * K)))), M, $f(K * K), v);
+this.Point(Vector3_op_Addition(L, Vector3_op_Multiply_Vector3_Single(A, $f(1 - $f(0.699999988079071 * K)))), M, $f(K * K), v);
 }
 }
-{ let F = 0;
-for (; (F < 3); (F = (F + 1 | 0))) { let J = (f + Math.imul(F, 2) | 0);
-this.Face(J, (J + 2 | 0), (J + 1 | 0));
-this.Face((J + 1 | 0), (J + 2 | 0), (J + 3 | 0));
-}
-}
-}
+{ let J = 0;
+for (; (J < 3); (J = (J + 1 | 0))) { let N = (f + Math.imul(J, 2) | 0);
+this.Face(N, (N + 2 | 0), (N + 1 | 0));
+this.Face((N + 1 | 0), (N + 2 | 0), (N + 3 | 0));
 }
 }
 }
-Limb(r, q, u, K, d, L, M, v) { { let N = Vector3_op_Subtraction(q, r).normalized;
-let O = Vector3_Cross(N, ((Math.abs(N.y) < 0.8999999761581421) ? Vector3_get_up() : Vector3_get_right())).normalized;
-let P = Vector3_Cross(N, O);
+}
+}
+}
+InLife(b, O, c, P, Q) { let $1, $2; { if ((O < 0.36000001430511475)) { this.Branching(b, ($1 = $f(c * 1.2999999523162842), (($1 < Q) ? $1 : Q)), P);
+} else { if ((O < 0.6200000047683716)) { this.Knobbed(b, $f(c * 0.550000011920929), Color_Lerp(P, ReefPalette_Brain, 0.5), 0.25, 6.800000190734863);
+} else { if ((O < 0.8399999737739563)) { this.Plates(b, $f(c * 1.2000000476837158), P);
+} else { if ((O < 0.9300000071525574)) { this.FanInLife(b, c, ReefPalette_Fan(this.Next()));
+} else { this.Grass(b, ($2 = $f(0.5 + $f(0.5 * c)), (($2 < Q) ? $2 : Q)), ReefPalette_Weed);
+}}}}}
+}
+Knobbed(b, c, d, e, R) { { let S = this.scatter;
+{ let j = 0;
+for (; (j < 85); (j = (j + 1 | 0))) { this.Next();
+}}
+let T = this.scatter;
+(this.scatter = S);
+let g = $f(this.Next() * 6.28000020980835);
+let U = $f(this.Next() * 6.28000020980835);
+let V = $f(this.Next() * 6.28000020980835);
+let W = $f(this.Next() * 6.28000020980835);
+let X = $f(0.699999988079071 + $f(0.20000000298023224 * this.Next()));
+let f = this.verts.length;
+{ let h = 0;
+for (; (h < 4); (h = (h + 1 | 0))) { let i = $f($f($f($f(h) / 4) * 3.1415927410125732) * 0.5);
+{ let j = 0;
+for (; (j < 10); (j = (j + 1 | 0))) { let k = $f($f($f($f($f(j) + $f(0.5 * $f((h % 2 | 0)))) * 3.1415927410125732) * 2) / 10);
+let Y = $f($f($f($f($f(Math.sin($f($f($f(k * 2) + U) + $f(i * 2)))) * 0.3499999940395355) + $f($f(Math.sin($f($f($f(k * 3) + V) - $f(i * 3)))) * 0.3499999940395355)) + $f($f(Math.sin($f($f($f(k * 5) + W) + $f(i * 5)))) * 0.2199999988079071)) + $f(0.20000000298023224 * $f(this.Next() - 0.5)));
+let l = $f(c * $f(1 + $f(e * Y)));
+let Z = $f($f(Math.cos(i)) * ((h === 0) ? 0.8600000143051147 : 1));
+this.Point(Vector3_op_Addition(b, new Vector3().$new_Single_Single_Single($f($f($f(Math.cos($f(k + g))) * l) * Z), $f($f($f(X * l) * $f(Math.sin(i))) - 0.05000000074505806), $f($f($f(Math.sin($f(k + g))) * l) * Z))), Color_op_Multiply_Color_Single(d, ((h === 0) ? 0.6200000047683716 : $f($f($f(0.6800000071525574 + $f($f(0.41999998688697815 * $f(h)) / 4)) + $f($f(0.3499999940395355 * e) * Y)) + $f(0.10000000149011612 * this.Next())))), 0, R);
+}
+}
+}
+}
+let aa = this.Point(Vector3_op_Addition(b, Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), $f($f($f(X * c) * $f(1 + $f($f(0.30000001192092896 * e) * $f(this.Next() - 0.5)))) - 0.05000000074505806))), Color_op_Multiply_Color_Single(d, 1.149999976158142), 0, R);
+{ let h = 0;
+for (; (h < 4); (h = (h + 1 | 0))) { { let j = 0;
+for (; (j < 10); (j = (j + 1 | 0))) { let k = ((f + Math.imul(h, 10) | 0) + j | 0);
+let m = ((f + Math.imul(h, 10) | 0) + ((j + 1 | 0) % 10 | 0) | 0);
+if ((h === 3)) { this.Face(k, aa, m);
+continue;
+}
+let o = (k + 10 | 0);
+let ab = (m + 10 | 0);
+if (((h % 2 | 0) === 0)) { this.Face(k, o, m);
+this.Face(m, o, ab);
+}
+else { this.Face(k, o, ab);
+this.Face(k, ab, m);
+}
+}
+}
+}}
+(this.scatter = T);
+}
+}
+Limb(r, q, u, ac, d, ad, ae, v) { { let af = Vector3_op_Subtraction(q, r).normalized;
+let ag = Vector3_Cross(af, ((Math.abs(af.y) < 0.8999999761581421) ? Vector3_get_up() : Vector3_get_right())).normalized;
+let ah = Vector3_Cross(af, ag);
 let f = this.verts.length;
 { let j = 0;
 for (; (j < 5); (j = (j + 1 | 0))) { let k = $f($f($f(j) * 3.1415927410125732) * 0.4000000059604645);
-let Q = Vector3_op_Addition(Vector3_op_Multiply_Vector3_Single(O, $f(Math.cos(k))), Vector3_op_Multiply_Vector3_Single(P, $f(Math.sin(k))));
-this.Point(Vector3_op_Addition(r, Vector3_op_Multiply_Vector3_Single(Q, u)), Color_op_Multiply_Color_Single(d, 0.75), L, v);
-this.Point(Vector3_op_Addition(q, Vector3_op_Multiply_Vector3_Single(Q, K)), d, M, v);
+let ai = Vector3_op_Addition(Vector3_op_Multiply_Vector3_Single(ag, $f(Math.cos(k))), Vector3_op_Multiply_Vector3_Single(ah, $f(Math.sin(k))));
+this.Point(Vector3_op_Addition(r, Vector3_op_Multiply_Vector3_Single(ai, u)), Color_op_Multiply_Color_Single(d, 0.75), ad, v);
+this.Point(Vector3_op_Addition(q, Vector3_op_Multiply_Vector3_Single(ai, ac)), d, ae, v);
 }
 }
-let R = this.Point(Vector3_op_Addition(q, Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(N, K), 0.6000000238418579)), Color_op_Multiply_Color_Single(d, 1.100000023841858), M, v);
+let aj = this.Point(Vector3_op_Addition(q, Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(af, ac), 0.6000000238418579)), Color_op_Multiply_Color_Single(d, 1.100000023841858), ae, v);
 { let j = 0;
 for (; (j < 5); (j = (j + 1 | 0))) { let k = (f + Math.imul(j, 2) | 0);
 let m = (f + Math.imul(((j + 1 | 0) % 5 | 0), 2) | 0);
 this.Face(k, (k + 1 | 0), m);
 this.Face(m, (k + 1 | 0), (m + 1 | 0));
-this.Face((k + 1 | 0), R, (m + 1 | 0));
+this.Face((k + 1 | 0), aj, (m + 1 | 0));
 }
 }
 }
@@ -144,67 +223,72 @@ Next() { { (this.scatter = ((this.scatter ^ ((this.scatter << 13) >>> 0)) >>> 0)
 return $f($f((this.scatter >>> 8)) / 16777216);
 }
 }
-Plate(b, c, d) { let $1; { const S = (k, l, i) => { { return Vector3_op_Addition(T, new Vector3().$new_Single_Single_Single($f($f(Math.cos($f(k + g))) * l), $f(i + $f($f(U * l) * $f(Math.cos(k)))), $f($f(Math.sin($f(k + g))) * l)));
-}
-};
-let T = Vector3_op_Addition(b, Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), c), 0.20000000298023224));
-this.Limb(Vector3_op_Subtraction(b, Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), 0.05000000074505806)), Vector3_op_Addition(b, Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), c), 0.029999999329447746)), $f(c * 0.1599999964237213), $f(c * 0.20000000298023224), Color_op_Multiply_Color_Single(d, 0.3499999940395355), 0, 0, 0);
-let V = $made(9, () => 0);
-{ let j = 0;
-for (; (j < 9); (j = (j + 1 | 0))) { $put(V, j, this.Next());
-}}
-let g = $f($at(V, 0) * 6.28000020980835);
-let U = $f(0.07999999821186066 * $f($at(V, 1) - 0.5));
-let W = this.Point(Vector3_op_Subtraction(T, Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), c), 0.019999999552965164)), Color_op_Multiply_Color_Single(d, 0.699999988079071), 0, 0);
+Plate(ak, I, d) { { let C = $f(this.Next() * 6.28000020980835);
+let al = $f(this.Next() * 6.28000020980835);
+let am = $f(this.Next() * 6.28000020980835);
+let y = $f(0.05000000074505806 + $f(0.12999999523162842 * this.Next()));
+let an = Color_Lerp(d, ReefPalette_Rim, 0.550000011920929);
+let ao = this.Point(Vector3_op_Subtraction(ak, Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), I), 0.10000000149011612)), Color_op_Multiply_Color_Single(d, 0.699999988079071), 0, 0);
 let f = this.verts.length;
 { let j = 0;
-for (; (j < 18); (j = (j + 1 | 0))) { let k = $f($f($f($f(j) * 3.1415927410125732) * 2) / 18);
-let A = $f($f(j) * 0.5);
-let X = ($1 = $at(V, $i(A)), $f($1 + $f($f($at(V, (($i(A) + 1 | 0) % 9 | 0)) - $1) * Mathf_Clamp01($f(A - $f($i(A)))))));
-let l = $f($f(c * $f(0.41999998688697815 + $f(0.20000000298023224 * X))) * (((j % 2 | 0) === 0) ? 1.0399999618530273 : 0.9700000286102295));
-let i = $f(c * $f(0.029999999329447746 + $f(0.05000000074505806 * X)));
-this.Point(S(k, $f(l * 0.6200000047683716), $f(i * 0.30000001192092896)), Color_op_Multiply_Color_Single(d, $f(0.7200000286102295 + $f(0.3499999940395355 * X))), 0, 0);
-this.Point(S(k, $f(l * 0.9300000071525574), i), Color_op_Multiply_Color_Single(d, $f(0.949999988079071 + $f(0.20000000298023224 * X))), 0, 0);
-this.Point(S(k, l, $f(i - $f(c * 0.014999999664723873))), Color_Lerp(Color_op_Multiply_Color_Single(d, 1.5), new Color().$new_Single_Single_Single(0.6200000047683716, 0.550000011920929, 0.41999998688697815), 0.3499999940395355), 0, 0);
-this.Point(S(k, $f(l * 0.9399999976158142), $f(i - $f(c * 0.07500000298023224))), Color_op_Multiply_Color_Single(d, 0.30000001192092896), 0, 0);
+for (; (j < 14); (j = (j + 1 | 0))) { let k = $f($f($f($f(j) * 3.1415927410125732) * 2) / 14);
+let l = $f(I * $f($f($f(1 + $f(0.15000000596046448 * $f(Math.sin($f($f(k * 3) + C))))) + $f(0.09000000357627869 * $f(Math.sin($f($f(k * 5) + al))))) + $f(0.07999999821186066 * $f(this.Next() - 0.5))));
+let s = new Vector3().$new_Single_Single_Single($f(Math.cos(k)), $f(y * $f(Math.cos($f(k - am)))), $f(Math.sin(k)));
+let ap = $f(0.8199999928474426 + $f(0.36000001430511475 * this.Next()));
+this.Point(Vector3_op_Subtraction(Vector3_op_Addition(ak, Vector3_op_Multiply_Vector3_Single(s, $f(l * 0.6200000047683716))), Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), I), 0.03500000014901161)), Color_op_Multiply_Color_Single(d, ap), 0, 3);
+this.Point(Vector3_op_Addition(Vector3_op_Addition(ak, Vector3_op_Multiply_Vector3_Single(s, $f(l * 0.8999999761581421))), Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), I), 0.019999999552965164)), Color_op_Multiply_Color_Single(Color_Lerp(d, an, 0.30000001192092896), ap), 0, 3);
+this.Point(Vector3_op_Addition(Vector3_op_Addition(ak, Vector3_op_Multiply_Vector3_Single(s, l)), Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), I), 0.014999999664723873)), an, 0, 3);
+this.Point(Vector3_op_Subtraction(Vector3_op_Addition(ak, Vector3_op_Multiply_Vector3_Single(s, $f(l * 0.9300000071525574))), Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), I), 0.05999999865889549)), Color_op_Multiply_Color_Single(d, 0.2199999988079071), 0, 3);
 }
 }
-let Y = this.Point(Vector3_op_Subtraction(T, Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), c), 0.09000000357627869)), Color_op_Multiply_Color_Single(d, 0.18000000715255737), 0, 0);
+let B = this.Point(Vector3_op_Subtraction(ak, Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), I), 0.41999998688697815)), Color_op_Multiply_Color_Single(d, 0.10000000149011612), 0, 3);
 { let j = 0;
-for (; (j < 18); (j = (j + 1 | 0))) { let Z = (f + Math.imul(j, 4) | 0);
-let z = (f + Math.imul(((j + 1 | 0) % 18 | 0), 4) | 0);
-this.Face(W, z, Z);
-{ let F = 0;
-for (; (F < 3); (F = (F + 1 | 0))) { this.Face((Z + F | 0), (z + F | 0), ((Z + F | 0) + 1 | 0));
-this.Face(((Z + F | 0) + 1 | 0), (z + F | 0), ((z + F | 0) + 1 | 0));
+for (; (j < 14); (j = (j + 1 | 0))) { let k = (f + Math.imul(j, 4) | 0);
+let m = (f + Math.imul(((j + 1 | 0) % 14 | 0), 4) | 0);
+this.Face(ao, m, k);
+{ let aq = 0;
+for (; (aq < 3); (aq = (aq + 1 | 0))) { this.Face((k + aq | 0), (m + aq | 0), ((k + aq | 0) + 1 | 0));
+this.Face((m + aq | 0), ((m + aq | 0) + 1 | 0), ((k + aq | 0) + 1 | 0));
 }
 }
-this.Face(Y, (Z + 3 | 0), (z + 3 | 0));
+this.Face((k + 3 | 0), (m + 3 | 0), B);
 }
 }
 }
 }
-Point(aa, d, ab, v) { { this.verts.push(aa);
+Plates(b, c, d) { { let ar = ((c > 0.699999988079071) ? 3 : 2);
+let g = $f(this.Next() * 6.28000020980835);
+{ let as_ = 0;
+for (; (as_ < ar); (as_ = (as_ + 1 | 0))) { let k = $f(g + $f($f(as_) * 2.4000000953674316));
+let at = ((as_ === 0) ? 0 : $f(c * $f(0.23999999463558197 + $f(0.11999999731779099 * this.Next()))));
+let I = $f($f(c * ((as_ === 0) ? 0.5600000023841858 : $f(0.4000000059604645 - $f(0.07000000029802322 * $f(as_))))) * $f(0.8999999761581421 + $f(0.25 * this.Next())));
+let ak = Vector3_op_Addition(b, new Vector3().$new_Single_Single_Single($f($f(Math.cos(k)) * at), $f($f(c * $f(0.12999999523162842 - $f(0.07500000298023224 * $f(as_)))) + 0.029999999329447746), $f($f(Math.sin(k)) * at)));
+this.Plate(ak, I, Color_op_Multiply_Color_Single(d, $f(0.8500000238418579 + $f(0.30000001192092896 * this.Next()))));
+}
+}
+}
+}
+Point(au, d, av, v) { { this.verts.push(au);
 this.colors.push(d);
-this.sway.push(new Vector2().$new(ab, v));
+this.sway.push(new Vector2().$new(av, v));
 return (this.verts.length - 1 | 0);
 }
 }
 $new(a) { { (this.scatter = ((Math.imul((a >>> 0), 2654435761) >>> 0) + 1 >>> 0));
 }
 return this; }
-Table(b, c, d) { { let T = Vector3_op_Addition(b, Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), c), 0.44999998807907104));
-this.Limb(Vector3_op_Subtraction(b, Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), 0.05000000074505806)), T, $f(c * 0.09000000357627869), $f(c * 0.07000000029802322), Color_op_Multiply_Color_Single(d, 0.800000011920929), 0, 0, 0);
-let W = this.Point(Vector3_op_Subtraction(T, Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), c), 0.03999999910593033)), Color_op_Multiply_Color_Single(d, 0.800000011920929), 0, 0);
+Table(b, c, d) { { let aa = Vector3_op_Addition(b, Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), c), 0.44999998807907104));
+this.Limb(Vector3_op_Subtraction(b, Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), 0.05000000074505806)), aa, $f(c * 0.09000000357627869), $f(c * 0.07000000029802322), Color_op_Multiply_Color_Single(d, 0.800000011920929), 0, 0, 0);
+let ak = this.Point(Vector3_op_Subtraction(aa, Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), c), 0.03999999910593033)), Color_op_Multiply_Color_Single(d, 0.800000011920929), 0, 0);
 let f = this.verts.length;
 { let j = 0;
 for (; (j < 9); (j = (j + 1 | 0))) { let k = $f($f($f($f(j) * 3.1415927410125732) * 2) / 9);
 let l = $f(c * $f(0.5 + $f(0.11999999731779099 * this.Next())));
-this.Point(Vector3_op_Addition(T, new Vector3().$new_Single_Single_Single($f($f(Math.cos(k)) * l), $f(c * 0.05000000074505806), $f($f(Math.sin(k)) * l))), Color_op_Multiply_Color_Single(d, $f(0.949999988079071 + $f(0.20000000298023224 * this.Next()))), 0.019999999552965164, k);
+this.Point(Vector3_op_Addition(aa, new Vector3().$new_Single_Single_Single($f($f(Math.cos(k)) * l), $f(c * 0.05000000074505806), $f($f(Math.sin(k)) * l))), Color_op_Multiply_Color_Single(d, $f(0.949999988079071 + $f(0.20000000298023224 * this.Next()))), 0.019999999552965164, k);
 }
 }
 { let j = 0;
-for (; (j < 9); (j = (j + 1 | 0))) { this.Face(W, (f + ((j + 1 | 0) % 9 | 0) | 0), (f + j | 0));
+for (; (j < 9); (j = (j + 1 | 0))) { this.Face(ak, (f + ((j + 1 | 0) % 9 | 0) | 0), (f + j | 0));
 }
 }
 }
@@ -212,206 +296,206 @@ for (; (j < 9); (j = (j + 1 | 0))) { this.Face(W, (f + ((j + 1 | 0) % 9 | 0) | 0
 }
 class SchoolGrid {
 constructor() { this.Found = 0; this.best = null; this.bestD = null; this.cell = 0; this.cellOf = []; this.d = 0; this.h = 0; this.order = []; this.ox = 0; this.oy = 0; this.oz = 0; this.sorted = []; this.start = []; this.w = 0; }
-Nearest(aa, ac, ad) { let $1, $2, $3; { let ae = this.best.length;
-let af = 0;
-let ag = aa.x;
-let ah = aa.y;
-let ai = aa.z;
-let aj = ad;
-let ak = ($1 = $f(Math.sqrt(ad)), $2 = $f(8192 * this.cell), (($1 < $2) ? $1 : $2));
-let al = Math.max(($i(Math.floor($f($f(ag - ak) / this.cell))) - this.ox | 0), 0);
-let am = Math.min(($i(Math.floor($f($f(ag + ak) / this.cell))) - this.ox | 0), (this.w - 1 | 0));
-let an = Math.max(($i(Math.floor($f($f(ah - ak) / this.cell))) - this.oy | 0), 0);
-let ao = Math.min(($i(Math.floor($f($f(ah + ak) / this.cell))) - this.oy | 0), (this.h - 1 | 0));
-let ap = Math.max(($i(Math.floor($f($f(ai - ak) / this.cell))) - this.oz | 0), 0);
-let aq = Math.min(($i(Math.floor($f($f(ai + ak) / this.cell))) - this.oz | 0), (this.d - 1 | 0));
-{ let ar = ap;
-for (; (ar <= aq); (ar = (ar + 1 | 0))) { { let as_ = an;
-for (; (as_ <= ao); (as_ = (as_ + 1 | 0))) { let at = Math.imul((as_ + Math.imul(ar, this.h) | 0), this.w);
-let q = $at(this.start, ((at + am | 0) + 1 | 0));
-{ let h = $at(this.start, (at + al | 0));
-for (; (h < q); (h = (h + 1 | 0))) { let J = $at(this.sorted, h);
-let au = $f(J.x - ag);
-let av = $f(J.y - ah);
-let aw = $f(J.z - ai);
-let ax = $f($f($f(au * au) + $f(av * av)) + $f(aw * aw));
-if ((ax >= aj)) { continue;
-}let ay = $at(this.order, h);
-if ((ay === ac)) { continue;
-}let az = ((af < ae) ? ($3 = af, (af = ($3 + 1 | 0)), $3) : (ae - 1 | 0));
-{ for (; ((az > 0) && ($at(this.bestD, (az - 1 | 0)) > ax)); (az = (az - 1 | 0))) { $put(this.best, az, $at(this.best, (az - 1 | 0)));
-$put(this.bestD, az, $at(this.bestD, (az - 1 | 0)));
+Nearest(au, aw, ax) { let $1, $2, $3; { let ay = this.best.length;
+let az = 0;
+let aA = au.x;
+let aB = au.y;
+let aC = au.z;
+let aD = ax;
+let aE = ($1 = $f(Math.sqrt(ax)), $2 = $f(8192 * this.cell), (($1 < $2) ? $1 : $2));
+let aF = Math.max(($i(Math.floor($f($f(aA - aE) / this.cell))) - this.ox | 0), 0);
+let aG = Math.min(($i(Math.floor($f($f(aA + aE) / this.cell))) - this.ox | 0), (this.w - 1 | 0));
+let aH = Math.max(($i(Math.floor($f($f(aB - aE) / this.cell))) - this.oy | 0), 0);
+let aI = Math.min(($i(Math.floor($f($f(aB + aE) / this.cell))) - this.oy | 0), (this.h - 1 | 0));
+let aJ = Math.max(($i(Math.floor($f($f(aC - aE) / this.cell))) - this.oz | 0), 0);
+let aK = Math.min(($i(Math.floor($f($f(aC + aE) / this.cell))) - this.oz | 0), (this.d - 1 | 0));
+{ let aL = aJ;
+for (; (aL <= aK); (aL = (aL + 1 | 0))) { { let aM = aH;
+for (; (aM <= aI); (aM = (aM + 1 | 0))) { let aN = Math.imul((aM + Math.imul(aL, this.h) | 0), this.w);
+let q = $at(this.start, ((aN + aG | 0) + 1 | 0));
+{ let h = $at(this.start, (aN + aF | 0));
+for (; (h < q); (h = (h + 1 | 0))) { let N = $at(this.sorted, h);
+let aO = $f(N.x - aA);
+let aP = $f(N.y - aB);
+let aQ = $f(N.z - aC);
+let aR = $f($f($f(aO * aO) + $f(aP * aP)) + $f(aQ * aQ));
+if ((aR >= aD)) { continue;
+}let aS = $at(this.order, h);
+if ((aS === aw)) { continue;
+}let aT = ((az < ay) ? ($3 = az, (az = ($3 + 1 | 0)), $3) : (ay - 1 | 0));
+{ for (; ((aT > 0) && ($at(this.bestD, (aT - 1 | 0)) > aR)); (aT = (aT - 1 | 0))) { $put(this.best, aT, $at(this.best, (aT - 1 | 0)));
+$put(this.bestD, aT, $at(this.bestD, (aT - 1 | 0)));
 }
 }
-$put(this.best, az, ay);
-$put(this.bestD, az, ax);
-if ((af === ae)) { (aj = $at(this.bestD, (ae - 1 | 0)));
+$put(this.best, aT, aS);
+$put(this.bestD, aT, aR);
+if ((az === ay)) { (aD = $at(this.bestD, (ay - 1 | 0)));
 }}
 }
 }
 }
 }}
-(this.Found = af);
+(this.Found = az);
 }
 }
-$new(ae) { { (this.best = $made(ae, () => 0));
-(this.bestD = $made(ae, () => 0));
+$new(ay) { { (this.best = $made(ay, () => 0));
+(this.bestD = $made(ay, () => 0));
 }
 return this; }
-Sort(b, aA, aB) { { if ((this.cellOf.length < aA)) { (this.cellOf = $made(aA, () => 0));
-(this.order = $made(aA, () => 0));
-(this.sorted = $made(aA, () => new Vector3()));
+Sort(b, aU, aV) { { if ((this.cellOf.length < aU)) { (this.cellOf = $made(aU, () => 0));
+(this.order = $made(aU, () => 0));
+(this.sorted = $made(aU, () => new Vector3()));
 }
-let aC = $at(b, 0).$copy();
-let aD = $at(b, 0).$copy();
+let aW = $at(b, 0).$copy();
+let aX = $at(b, 0).$copy();
 { let j = 1;
-for (; (j < aA); (j = (j + 1 | 0))) { (aC = Vector3_Min(aC, $at(b, j).$copy()));
-(aD = Vector3_Max(aD, $at(b, j).$copy()));
+for (; (j < aU); (j = (j + 1 | 0))) { (aW = Vector3_Min(aW, $at(b, j).$copy()));
+(aX = Vector3_Max(aX, $at(b, j).$copy()));
 }
 }
-(this.cell = aB);
-{ while ((true)) { (this.ox = $i(Math.floor($f(aC.x / this.cell))));
-(this.oy = $i(Math.floor($f(aC.y / this.cell))));
-(this.oz = $i(Math.floor($f(aC.z / this.cell))));
-(this.w = (($i(Math.floor($f(aD.x / this.cell))) - this.ox | 0) + 1 | 0));
-(this.h = (($i(Math.floor($f(aD.y / this.cell))) - this.oy | 0) + 1 | 0));
-(this.d = (($i(Math.floor($f(aD.z / this.cell))) - this.oz | 0) + 1 | 0));
+(this.cell = aV);
+{ while ((true)) { (this.ox = $i(Math.floor($f(aW.x / this.cell))));
+(this.oy = $i(Math.floor($f(aW.y / this.cell))));
+(this.oz = $i(Math.floor($f(aW.z / this.cell))));
+(this.w = (($i(Math.floor($f(aX.x / this.cell))) - this.ox | 0) + 1 | 0));
+(this.h = (($i(Math.floor($f(aX.y / this.cell))) - this.oy | 0) + 1 | 0));
+(this.d = (($i(Math.floor($f(aX.z / this.cell))) - this.oz | 0) + 1 | 0));
 if (($l($l(BigInt(this.w) * BigInt(this.h)) * BigInt(this.d)) <= 8192n)) { break;
 }(this.cell = $f(this.cell * 2));
 }
 }
-let aE = Math.imul(Math.imul(this.w, this.h), this.d);
-if ((this.start.length < (aE + 1 | 0))) { (this.start = $made(Math.max((aE + 1 | 0), Math.imul(this.start.length, 2)), () => 0));
-}$clear(this.start, () => 0, 0, (aE + 1 | 0));
+let aY = Math.imul(Math.imul(this.w, this.h), this.d);
+if ((this.start.length < (aY + 1 | 0))) { (this.start = $made(Math.max((aY + 1 | 0), Math.imul(this.start.length, 2)), () => 0));
+}$clear(this.start, () => 0, 0, (aY + 1 | 0));
 { let j = 0;
-for (; (j < aA); (j = (j + 1 | 0))) { $put(this.cellOf, j, ((($i(Math.floor($f($at(b, j).x / this.cell))) - this.ox | 0) + Math.imul(($i(Math.floor($f($at(b, j).y / this.cell))) - this.oy | 0), this.w) | 0) + Math.imul(Math.imul(($i(Math.floor($f($at(b, j).z / this.cell))) - this.oz | 0), this.w), this.h) | 0));
+for (; (j < aU); (j = (j + 1 | 0))) { $put(this.cellOf, j, ((($i(Math.floor($f($at(b, j).x / this.cell))) - this.ox | 0) + Math.imul(($i(Math.floor($f($at(b, j).y / this.cell))) - this.oy | 0), this.w) | 0) + Math.imul(Math.imul(($i(Math.floor($f($at(b, j).z / this.cell))) - this.oz | 0), this.w), this.h) | 0));
 let z = ($at(this.cellOf, j) + 1 | 0);
 $put(this.start, z, ($at(this.start, z) + 1 | 0));
 }
 }
 { let d = 0;
-for (; (d < aE); (d = (d + 1 | 0))) { $put(this.start, (d + 1 | 0), ($at(this.start, (d + 1 | 0)) + $at(this.start, d) | 0));
+for (; (d < aY); (d = (d + 1 | 0))) { $put(this.start, (d + 1 | 0), ($at(this.start, (d + 1 | 0)) + $at(this.start, d) | 0));
 }}
 { let j = 0;
-for (; (j < aA); (j = (j + 1 | 0))) { let d = $at(this.cellOf, j);
-let aF = $at(this.start, d);
-$put(this.start, d, (aF + 1 | 0));
-$put(this.order, aF, j);
-$at(this.sorted, aF).$set($at(b, j).$copy());
+for (; (j < aU); (j = (j + 1 | 0))) { let d = $at(this.cellOf, j);
+let aZ = $at(this.start, d);
+$put(this.start, d, (aZ + 1 | 0));
+$put(this.order, aZ, j);
+$at(this.sorted, aZ).$set($at(b, j).$copy());
 }
 }
-{ let d = aE;
+{ let d = aY;
 for (; (d > 0); (d = (d - 1 | 0))) { $put(this.start, d, $at(this.start, (d - 1 | 0)));
 }}
 $put(this.start, 0, 0);
 }
 }
-get_Item(F) { { return $at(this.best, F);
+get_Item(J) { { return $at(this.best, J);
 }
 }
 }
 class Schooling {
 constructor() { this.Alarm = 0; this.fear = null; this.grid = new SchoolGrid().$new(6); this.kind = null; this.mateCount = null; this.mates = null; this.wasFear = null; }
 LastSeen(b, j) { let $1, $2; { if (($at(this.mateCount, j) < 6)) { return 3.4028234663852886E+38;
-}let aj = 0;
-{ let F = 0;
-for (; (F < 6); (F = (F + 1 | 0))) { (aj = ($2 = ($1 = Vector3_op_Subtraction($at(b, $at(this.mates, (Math.imul(j, 6) + F | 0))).$copy(), $at(b, j).$copy()), $f($f($f($1.x * $1.x) + $f($1.y * $1.y)) + $f($1.z * $1.z))), ((aj > $2) ? aj : $2)));
+}let aD = 0;
+{ let J = 0;
+for (; (J < 6); (J = (J + 1 | 0))) { (aD = ($2 = ($1 = Vector3_op_Subtraction($at(b, $at(this.mates, (Math.imul(j, 6) + J | 0))).$copy(), $at(b, j).$copy()), $f($f($f($1.x * $1.x) + $f($1.y * $1.y)) + $f($1.z * $1.z))), ((aD > $2) ? aD : $2)));
 }}
-return $f($f(aj * 1.000100016593933) + 9.999999974752427E-07);
+return $f($f(aD * 1.000100016593933) + 9.999999974752427E-07);
 }
 }
-Place(b, aG, W, s, aH, aI) { s = $copy(s); let $1, $2, $3, $4; { (s.y = 0);
+Place(b, ba, ak, s, bb, bc) { s = $copy(s); let $1, $2, $3, $4; { (s.y = 0);
 (s = (($f($f($f(s.x * s.x) + $f(s.y * s.y)) + $f(s.z * s.z)) > 9.999999974752427E-07) ? s.normalized : Vector3_get_forward()));
 { let j = 0;
 for (; (j < b.length); (j = (j + 1 | 0))) { let k = $f($f(j) * 2.3999600410461426);
 let l = $f($f(this.kind.apart * $f(Math.sqrt($f($f(j) + 0.5)))) * 0.5);
-let aa = Vector3_op_Addition(W, new Vector3().$new_Single_Single_Single($f($f(Math.cos(k)) * l), $f($f($f(Math.sin($f($f(j) * 1.7000000476837158))) * l) * 0.3499999940395355), $f($f(Math.sin(k)) * l)));
-(aa.y = ($3 = ($1 = aa.y, $2 = $f(aI + 0.4000000059604645), (($1 > $2) ? $1 : $2)), $4 = $f(aH - 0.44999998807907104), (($3 < $4) ? $3 : $4)));
-$at(b, j).$set(aa.$copy());
-$at(aG, j).$set(Vector3_op_Multiply_Vector3_Single(s.$copy(), this.kind.cruise));
+let au = Vector3_op_Addition(ak, new Vector3().$new_Single_Single_Single($f($f(Math.cos(k)) * l), $f($f($f(Math.sin($f($f(j) * 1.7000000476837158))) * l) * 0.3499999940395355), $f($f(Math.sin(k)) * l)));
+(au.y = ($3 = ($1 = au.y, $2 = $f(bc + 0.4000000059604645), (($1 > $2) ? $1 : $2)), $4 = $f(bb - 0.44999998807907104), (($3 < $4) ? $3 : $4)));
+$at(b, j).$set(au.$copy());
+$at(ba, j).$set(Vector3_op_Multiply_Vector3_Single(s.$copy(), this.kind.cruise));
 }
 }
 }
 }
-$new(aJ) { { (this.kind = aJ);
-(this.mates = $made(Math.imul(aJ.count, 6), () => 0));
-(this.mateCount = $made(aJ.count, () => 0));
-(this.fear = $made(aJ.count, () => 0));
-(this.wasFear = $made(aJ.count, () => 0));
+$new(O) { { (this.kind = O);
+(this.mates = $made(Math.imul(O.count, 6), () => 0));
+(this.mateCount = $made(O.count, () => 0));
+(this.fear = $made(O.count, () => 0));
+(this.wasFear = $made(O.count, () => 0));
 }
 return this; }
-Swim(b, aG, W, aH, aI, aK, aL, aM, aN) { let $1, $2, $3, $4, $5, $6, $7, $8, $9, $10; { let x = b.length;
-let T = $f(aH - 0.44999998807907104);
-let aO = $f(aI + 0.4000000059604645);
+Swim(b, ba, ak, bb, bc, bd, be, bf, bg) { let $1, $2, $3, $4, $5, $6, $7, $8, $9, $10; { let x = b.length;
+let aa = $f(bb - 0.44999998807907104);
+let bh = $f(bc + 0.4000000059604645);
 ($1 = [this.wasFear, this.fear], (this.fear = $1[0]), (this.wasFear = $1[1]));
-let aP = Vector3_get_zero();
+let bi = Vector3_get_zero();
 { let j = 0;
-for (; (j < x); (j = (j + 1 | 0))) { (aP = Vector3_op_Addition(aP, $at(b, j)));
+for (; (j < x); (j = (j + 1 | 0))) { (bi = Vector3_op_Addition(bi, $at(b, j)));
 }}
-(aP = Vector3_op_Division(aP, $f(x)));
-let aQ = false;
-for (let aR of aK) { { (aQ = !!(aQ | (($2 = Vector3_op_Subtraction(aR, aP), $f($f($f($2.x * $2.x) + $f($2.y * $2.y)) + $f($2.z * $2.z))) < 144)));
+(bi = Vector3_op_Division(bi, $f(x)));
+let bj = false;
+for (let bk of bd) { { (bj = !!(bj | (($2 = Vector3_op_Subtraction(bk, bi), $f($f($f($2.x * $2.x) + $f($2.y * $2.y)) + $f($2.z * $2.z))) < 144)));
 }}
-(this.Alarm = ($3 = this.Alarm, $4 = (aQ ? 1 : 0), $5 = $f(aN / (aQ ? 0.5 : 4)), ((Math.abs($f($4 - $3)) <= $5) ? $4 : $f($3 + $f((($f($4 - $3) >= 0) ? 1 : (-1)) * $5)))));
-let aS = $f(this.kind.apart * $f(1 - $f(0.4000000059604645 * this.Alarm)));
-let aT = ($6 = $f($f(this.kind.apart * $f(Math.sqrt($f(x)))) * 0.75), (($6 > 0.10000000149011612) ? $6 : 0.10000000149011612));
-let aU = $f(this.kind.align * $f(1 - this.Alarm));
-let aV = $f(0.5 * $f(1 + $f(3 * this.Alarm)));
-let aW = $f(this.kind.cruise * $f(1 + $f(1 * this.Alarm)));
-let aX = $f(T - 1.5);
-let aY = $f(1 - $f(Math.exp($f((-aN) / 0.30000001192092896))));
+(this.Alarm = ($3 = this.Alarm, $4 = (bj ? 1 : 0), $5 = $f(bg / (bj ? 0.5 : 4)), ((Math.abs($f($4 - $3)) <= $5) ? $4 : $f($3 + $f((($f($4 - $3) >= 0) ? 1 : (-1)) * $5)))));
+let bl = $f(this.kind.apart * $f(1 - $f(0.4000000059604645 * this.Alarm)));
+let bm = ($6 = $f($f(this.kind.apart * $f(Math.sqrt($f(x)))) * 0.75), (($6 > 0.10000000149011612) ? $6 : 0.10000000149011612));
+let bn = $f(this.kind.align * $f(1 - this.Alarm));
+let bo = $f(0.5 * $f(1 + $f(3 * this.Alarm)));
+let bp = $f(this.kind.cruise * $f(1 + $f(1 * this.Alarm)));
+let bq = $f(aa - 1.5);
+let br = $f(1 - $f(Math.exp($f((-bg) / 0.30000001192092896))));
 this.grid.Sort(b, x, $f(this.kind.apart * 2));
 { let j = 0;
 for (; (j < x); (j = (j + 1 | 0))) { this.grid.Nearest($at(b, j).$copy(), j, this.LastSeen(b, j));
 $put(this.mateCount, j, this.grid.Found);
-{ let F = 0;
-for (; (F < this.grid.Found); (F = (F + 1 | 0))) { $put(this.mates, (Math.imul(j, 6) + F | 0), this.grid.get_Item(F));
+{ let J = 0;
+for (; (J < this.grid.Found); (J = (J + 1 | 0))) { $put(this.mates, (Math.imul(j, 6) + J | 0), this.grid.get_Item(J));
 }}
 }
 }
 { let j = 0;
-for (; (j < x); (j = (j + 1 | 0))) { let aa = $at(b, j).$copy();
-let aZ = $at(aG, j).$copy();
-let ba = Vector3_get_zero();
-let bb = Vector3_get_zero();
-let bc = Vector3_get_zero();
-let bd = 0;
-let aA = $at(this.mateCount, j);
-{ let F = 0;
-for (; (F < aA); (F = (F + 1 | 0))) { let ay = $at(this.mates, (Math.imul(j, 6) + F | 0));
-(ba = Vector3_op_Addition(ba, $at(b, ay)));
-(bb = Vector3_op_Addition(bb, $at(aG, ay)));
-(bd = ($7 = $at(this.wasFear, ay), ((bd > $7) ? bd : $7)));
-let be = Vector3_op_Subtraction(aa, $at(b, ay).$copy());
-let o = $f(Math.sqrt($f($f($f(be.x * be.x) + $f(be.y * be.y)) + $f(be.z * be.z))));
-if (((o < aS) && (o > 9.999999747378752E-05))) { bc.$set(Vector3_op_Addition(bc, Vector3_op_Multiply_Vector3_Single(be, $f($f($f(aS - o) / $f(aS * o)) * 2.5))));
+for (; (j < x); (j = (j + 1 | 0))) { let au = $at(b, j).$copy();
+let bs = $at(ba, j).$copy();
+let bt = Vector3_get_zero();
+let bu = Vector3_get_zero();
+let bv = Vector3_get_zero();
+let bw = 0;
+let aU = $at(this.mateCount, j);
+{ let J = 0;
+for (; (J < aU); (J = (J + 1 | 0))) { let aS = $at(this.mates, (Math.imul(j, 6) + J | 0));
+(bt = Vector3_op_Addition(bt, $at(b, aS)));
+(bu = Vector3_op_Addition(bu, $at(ba, aS)));
+(bw = ($7 = $at(this.wasFear, aS), ((bw > $7) ? bw : $7)));
+let bx = Vector3_op_Subtraction(au, $at(b, aS).$copy());
+let o = $f(Math.sqrt($f($f($f(bx.x * bx.x) + $f(bx.y * bx.y)) + $f(bx.z * bx.z))));
+if (((o < bl) && (o > 9.999999747378752E-05))) { bv.$set(Vector3_op_Addition(bv, Vector3_op_Multiply_Vector3_Single(bx, $f($f($f(bl - o) / $f(bl * o)) * 2.5))));
 }}
 }
-if ((aA > 0)) { bc.$set(Vector3_op_Addition(bc, Vector3_op_Addition(Vector3_op_Multiply_Vector3_Single(Vector3_op_Subtraction(Vector3_op_Division(bb, $f(aA)), aZ.$copy()), aU), Vector3_op_Multiply_Vector3_Single(Vector3_op_Subtraction(Vector3_op_Division(ba, $f(aA)), aa), aV))));
-}let bf = Vector3_op_Subtraction(W, aa);
-bc.$set(Vector3_op_Addition(bc, Vector3_op_Multiply_Vector3_Single(bf, $f(0.25 * ($8 = $f($f($f(Math.sqrt($f($f($f(bf.x * bf.x) + $f(bf.y * bf.y)) + $f(bf.z * bf.z)))) / aT) - 0.5), (($8 > 0) ? $8 : 0))))));
-bc.$set(Vector3_op_Addition(bc, Vector3_op_Multiply_Vector3_Single(Vector3_op_Subtraction(aP, aa), $f(3 * this.Alarm))));
-if ((aa.y < aX)) { (bc.y = $f(bc.y + $f($f($f(aX - aa.y) * 1.2000000476837158) * this.Alarm)));
-}let bg = $f(Math.sqrt($f($f($f(aZ.x * aZ.x) + $f(aZ.y * aZ.y)) + $f(aZ.z * aZ.z))));
-if ((bg > 0.0010000000474974513)) { bc.$set(Vector3_op_Addition(bc, Vector3_op_Multiply_Vector3_Single(aZ.$copy(), $f($f($f(aW - bg) / bg) * 1))));
-}let bh = 0;
-for (let aR of aK) { { Schooling_Flee(aa, aR, 5.5, bc, { get v() { return bh; }, set v($q) { (bh = $q); } });
+if ((aU > 0)) { bv.$set(Vector3_op_Addition(bv, Vector3_op_Addition(Vector3_op_Multiply_Vector3_Single(Vector3_op_Subtraction(Vector3_op_Division(bu, $f(aU)), bs.$copy()), bn), Vector3_op_Multiply_Vector3_Single(Vector3_op_Subtraction(Vector3_op_Division(bt, $f(aU)), au), bo))));
+}let by = Vector3_op_Subtraction(ak, au);
+bv.$set(Vector3_op_Addition(bv, Vector3_op_Multiply_Vector3_Single(by, $f(0.25 * ($8 = $f($f($f(Math.sqrt($f($f($f(by.x * by.x) + $f(by.y * by.y)) + $f(by.z * by.z)))) / bm) - 0.5), (($8 > 0) ? $8 : 0))))));
+bv.$set(Vector3_op_Addition(bv, Vector3_op_Multiply_Vector3_Single(Vector3_op_Subtraction(bi, au), $f(3 * this.Alarm))));
+if ((au.y < bq)) { (bv.y = $f(bv.y + $f($f($f(bq - au.y) * 1.2000000476837158) * this.Alarm)));
+}let bz = $f(Math.sqrt($f($f($f(bs.x * bs.x) + $f(bs.y * bs.y)) + $f(bs.z * bs.z))));
+if ((bz > 0.0010000000474974513)) { bv.$set(Vector3_op_Addition(bv, Vector3_op_Multiply_Vector3_Single(bs.$copy(), $f($f($f(bp - bz) / bz) * 1))));
+}let bA = 0;
+for (let bk of bd) { { Schooling_Flee(au, bk, 5.5, bv, { get v() { return bA; }, set v($q) { (bA = $q); } });
 }}
-if (aL) { Schooling_Flee(aa, aM, 3, bc, { get v() { return bh; }, set v($q) { (bh = $q); } });
-}let bi = ($9 = $f(bd * 0.800000011920929), ((bh > $9) ? bh : $9));
-$put(this.fear, j, bi);
-if (((bi > bh) && (bg > 0.0010000000474974513))) { bc.$set(Vector3_op_Addition(bc, Vector3_op_Multiply_Vector3_Single(aZ.$copy(), $f($f(bi * 4) / bg))));
-}aZ.$set(Vector3_op_Addition(aZ, Vector3_op_Multiply_Vector3_Single(bc.$copy(), $f(aN * $f(1.600000023841858 + $f($f(6 - 1.600000023841858) * Mathf_Clamp01(bi)))))));
-if ((aa.y > T)) { (aZ.y = $f(aZ.y - $f($f($f($f(aa.y - T) * 8) * aN) + $f(0.5 * aN))));
-}if ((aa.y < aO)) { (aZ.y = $f(aZ.y + $f($f($f($f(aO - aa.y) * 8) * aN) + $f(0.5 * aN))));
-}(aZ.y = $f(aZ.y * $f(1 - $f(1.5 * aN))));
-(bg = $f(Math.sqrt($f($f($f(aZ.x * aZ.x) + $f(aZ.y * aZ.y)) + $f(aZ.z * aZ.z)))));
-let bj = ($10 = $f(this.kind.cruise * 1.600000023841858), $f($10 + $f($f(this.kind.burst - $10) * Mathf_Clamp01(bi))));
-if ((bg > bj)) { aZ.$set(Vector3_op_Multiply_Vector3_Single(aZ, $f(1 + $f($f($f(bj / bg) - 1) * Mathf_Clamp01(aY)))));
-}if ((bg < $f(this.kind.cruise * 0.5))) { aZ.$set(Vector3_op_Addition(aZ, Vector3_op_Multiply_Vector3_Single(((bg > 0.0010000000474974513) ? Vector3_op_Division(aZ.$copy(), bg) : Vector3_get_forward()), $f(this.kind.cruise * aN))));
-}let z = Vector3_op_Addition(aa, Vector3_op_Multiply_Vector3_Single(aZ.$copy(), aN));
-Schooling_KeepInWater(z, aZ, aH, aI);
-$at(aG, j).$set(aZ.$copy());
+if (be) { Schooling_Flee(au, bf, 3, bv, { get v() { return bA; }, set v($q) { (bA = $q); } });
+}let bB = ($9 = $f(bw * 0.800000011920929), ((bA > $9) ? bA : $9));
+$put(this.fear, j, bB);
+if (((bB > bA) && (bz > 0.0010000000474974513))) { bv.$set(Vector3_op_Addition(bv, Vector3_op_Multiply_Vector3_Single(bs.$copy(), $f($f(bB * 4) / bz))));
+}bs.$set(Vector3_op_Addition(bs, Vector3_op_Multiply_Vector3_Single(bv.$copy(), $f(bg * $f(1.600000023841858 + $f($f(6 - 1.600000023841858) * Mathf_Clamp01(bB)))))));
+if ((au.y > aa)) { (bs.y = $f(bs.y - $f($f($f($f(au.y - aa) * 8) * bg) + $f(0.5 * bg))));
+}if ((au.y < bh)) { (bs.y = $f(bs.y + $f($f($f($f(bh - au.y) * 8) * bg) + $f(0.5 * bg))));
+}(bs.y = $f(bs.y * $f(1 - $f(1.5 * bg))));
+(bz = $f(Math.sqrt($f($f($f(bs.x * bs.x) + $f(bs.y * bs.y)) + $f(bs.z * bs.z)))));
+let bC = ($10 = $f(this.kind.cruise * 1.600000023841858), $f($10 + $f($f(this.kind.burst - $10) * Mathf_Clamp01(bB))));
+if ((bz > bC)) { bs.$set(Vector3_op_Multiply_Vector3_Single(bs, $f(1 + $f($f($f(bC / bz) - 1) * Mathf_Clamp01(br)))));
+}if ((bz < $f(this.kind.cruise * 0.5))) { bs.$set(Vector3_op_Addition(bs, Vector3_op_Multiply_Vector3_Single(((bz > 0.0010000000474974513) ? Vector3_op_Division(bs.$copy(), bz) : Vector3_get_forward()), $f(this.kind.cruise * bg))));
+}let z = Vector3_op_Addition(au, Vector3_op_Multiply_Vector3_Single(bs.$copy(), bg));
+Schooling_KeepInWater(z, bs, bb, bc);
+$at(ba, j).$set(bs.$copy());
 $at(b, j).$set(z.$copy());
 }
 }
@@ -420,49 +504,49 @@ $at(b, j).$set(z.$copy());
 }
 class Shoal {
 constructor() { this.bait = null; this.bed = 0; this.every = 0; this.home = new Vector3(); this.kind = null; this.range = 0; this.runsTo = 1; this.seed = 0; this.strikeFor = 0; }
-Beyond(r, bk) { let $1; { let q = Vector3_op_Addition(bk, Vector3_op_Multiply_Vector3_Single(Vector3_op_Subtraction(bk, r).normalized, 9));
+Beyond(r, bD) { let $1; { let q = Vector3_op_Addition(bD, Vector3_op_Multiply_Vector3_Single(Vector3_op_Subtraction(bD, r).normalized, 9));
 if ((this.bait != null)) { (q.y = ($1 = q.y, (($1 < (-0.6000000238418579)) ? $1 : (-0.6000000238418579))));
 }return q;
 }
 }
-Lurk(Q) { { return new Vector3().$new_Single_Single_Single($f(this.home.x + $f($f(this.range * 0.3499999940395355) * $f(Math.sin(Q)))), this.home.y, $f(this.home.z + $f($f(this.range * 0.3499999940395355) * $f(Math.cos(Q)))));
+Lurk(ai) { { return new Vector3().$new_Single_Single_Single($f(this.home.x + $f($f(this.range * 0.3499999940395355) * $f(Math.sin(ai)))), this.home.y, $f(this.home.z + $f($f(this.range * 0.3499999940395355) * $f(Math.cos(ai)))));
 }
 }
-Middle(bl) { let $1, $2, $3, $4; { let k = $f(Seeded_Shoal(this.seed, 1, 0) * 6.28000020980835);
+Middle(bE) { let $1, $2, $3, $4; { let k = $f(Seeded_Shoal(this.seed, 1, 0) * 6.28000020980835);
 let m = $f(Seeded_Shoal(this.seed, 2, 0) * 6.28000020980835);
-let bm = $f($f($f(((bl / ($1 = $f(70 + $f(50 * Seeded_Shoal(this.seed, 3, 0))), $2 = $f($f(12 * this.range) / this.kind.cruise), (($1 > $2) ? $1 : $2))) % 1)) * 3.1415927410125732) * 2);
-let bn = ($3 = $f((-this.home.y) + $f($f(0.3499999940395355 * Math.abs(this.home.y)) * $f(Math.sin($f($f(bm * 3) + k))))), $4 = $f((-this.bed) - 0.5), (($3 < $4) ? $3 : $4));
-return new Vector3().$new_Single_Single_Single($f(this.home.x + $f($f(this.range * 0.75) * $f(Math.sin($f(bm + k))))), (-((bn > 0.6000000238418579) ? bn : 0.6000000238418579)), $f(this.home.z + $f($f(this.range * 0.6200000047683716) * $f(Math.sin($f($f(bm * 2) + m))))));
+let as_ = $f($f($f(((bE / ($1 = $f(70 + $f(50 * Seeded_Shoal(this.seed, 3, 0))), $2 = $f($f(12 * this.range) / this.kind.cruise), (($1 > $2) ? $1 : $2))) % 1)) * 3.1415927410125732) * 2);
+let bF = ($3 = $f((-this.home.y) + $f($f(0.3499999940395355 * Math.abs(this.home.y)) * $f(Math.sin($f($f(as_ * 3) + k))))), $4 = $f((-this.bed) - 0.5), (($3 < $4) ? $3 : $4));
+return new Vector3().$new_Single_Single_Single($f(this.home.x + $f($f(this.range * 0.75) * $f(Math.sin($f(as_ + k))))), (-((bF > 0.6000000238418579) ? bF : 0.6000000238418579)), $f(this.home.z + $f($f(this.range * 0.6200000047683716) * $f(Math.sin($f($f(as_ * 2) + m))))));
 }
 }
-PackMiddle(bl, aQ) { let $1, $2, $3, $4, $5, $6, $7, $8, $9; { let bo, bk; let k = $f(Seeded_Shoal(this.seed, 4, 0) * 6.28000020980835);
-let bp = $f(55 + $f(35 * Seeded_Shoal(this.seed, 5, 0)));
-let bq = this.Lurk($f($f($f($f(((bl / bp) % 1)) * 3.1415927410125732) * 2) + k));
-if (!($3 = this.Striking(bl, aQ, ($1 = { v: null }), ($2 = { v: null })), (bo = $1.v), (bk = $2.v), $3)) { return bq;
-}let br = this.Beyond(bq, bk.Middle(bl));
-if ((this.runsTo < 1)) { (br = Vector3_Lerp(bq, br, this.runsTo));
-}return ((bo < 0.5) ? Vector3_Lerp(bq, br, ($4 = $f(bo / 0.5), $5 = Mathf_Clamp01($4), $6 = $f($f($f($f((-2) * $5) * $5) * $5) + $f($f(3 * $5) * $5)), $f($f(1 * $6) + $f(0 * $f(1 - $6))))) : Vector3_Lerp(br, bq, ($7 = $f($f(bo - 0.5) / 0.5), $8 = Mathf_Clamp01($7), $9 = $f($f($f($f((-2) * $8) * $8) * $8) + $f($f(3 * $8) * $8)), $f($f(1 * $9) + $f(0 * $f(1 - $9))))));
+PackMiddle(bE, bj) { let $1, $2, $3, $4, $5, $6, $7, $8, $9; { let bG, bD; let k = $f(Seeded_Shoal(this.seed, 4, 0) * 6.28000020980835);
+let bH = $f(55 + $f(35 * Seeded_Shoal(this.seed, 5, 0)));
+let bI = this.Lurk($f($f($f($f(((bE / bH) % 1)) * 3.1415927410125732) * 2) + k));
+if (!($3 = this.Striking(bE, bj, ($1 = { v: null }), ($2 = { v: null })), (bG = $1.v), (bD = $2.v), $3)) { return bI;
+}let bJ = this.Beyond(bI, bD.Middle(bE));
+if ((this.runsTo < 1)) { (bJ = Vector3_Lerp(bI, bJ, this.runsTo));
+}return ((bG < 0.5) ? Vector3_Lerp(bI, bJ, ($4 = $f(bG / 0.5), $5 = Mathf_Clamp01($4), $6 = $f($f($f($f((-2) * $5) * $5) * $5) + $f($f(3 * $5) * $5)), $f($f(1 * $6) + $f(0 * $f(1 - $6))))) : Vector3_Lerp(bJ, bI, ($7 = $f($f(bG - 0.5) / 0.5), $8 = Mathf_Clamp01($7), $9 = $f($f($f($f((-2) * $8) * $8) * $8) + $f($f(3 * $8) * $8)), $f($f(1 * $9) + $f(0 * $f(1 - $9))))));
 }
 }
 get Round() { let $1, $2; { return ($1 = $f(70 + $f(50 * Seeded_Shoal(this.seed, 3, 0))), $2 = $f($f(12 * this.range) / this.kind.cruise), (($1 > $2) ? $1 : $2));
 }
 }
-Striking(bl, aQ, bo, bk) { let $1; { (bo.v = 0);
-(bk.v = null);
+Striking(bE, bj, bG, bD) { let $1; { (bG.v = 0);
+(bD.v = null);
 if ((!this.kind.hunter || (this.every <= 0))) { return false;
-}let bs = 30;
-if ((this.bait != null)) { (bk.v = this.bait);
-} else { for (let bt of aQ) { { if (bt.kind.hunter) { continue;
-}let o = ($1 = Vector3_op_Subtraction(bt.home, this.home), $f(Math.sqrt($f($f($f($1.x * $1.x) + $f($1.y * $1.y)) + $f($1.z * $1.z)))));
-if ((o < bs)) { (bs = o);
-(bk.v = bt);
+}let bK = 30;
+if ((this.bait != null)) { (bD.v = this.bait);
+} else { for (let bL of bj) { { if (bL.kind.hunter) { continue;
+}let o = ($1 = Vector3_op_Subtraction(bL.home, this.home), $f(Math.sqrt($f($f($f($1.x * $1.x) + $f($1.y * $1.y)) + $f($1.z * $1.z)))));
+if ((o < bK)) { (bK = o);
+(bD.v = bL);
 }
 }
 }
-}if ((bk.v == null)) { return false;
-}let bu = ((bl + $f(Seeded_Shoal(this.seed, 9, 0) * this.every)) % this.every);
-if ((bu > this.strikeFor)) { return false;
-}(bo.v = $f((bu / this.strikeFor)));
+}if ((bD.v == null)) { return false;
+}let bM = ((bE + $f(Seeded_Shoal(this.seed, 9, 0) * this.every)) % this.every);
+if ((bM > this.strikeFor)) { return false;
+}(bG.v = $f((bM / this.strikeFor)));
 return true;
 }
 }
@@ -476,8 +560,8 @@ class UnderwaterClear_Water {
 constructor() { this.bend = new Vector3(); this.depth = 0; this.here = 0; this.slope = new Vector2(); }
 $copy() { const o = new UnderwaterClear_Water(); o.bend = $copy(this.bend); o.depth = this.depth; o.here = this.here; o.slope = $copy(this.slope); return o; }
 $set(o) { this.bend = $copy(o.bend); this.depth = o.depth; this.here = o.here; this.slope = $copy(o.slope); }
-High(bv) { { let E = Vector2_op_Multiply_Vector2_Single(bv, 1.2999999523162842);
-return $f($f($f($f(this.here + Vector2_Dot(bv, this.slope)) + $f($f(this.bend.x * E.x) * E.x)) + $f($f(this.bend.y * E.y) * E.y)) + $f($f(this.bend.z * E.x) * E.y));
+High(at) { { let I = Vector2_op_Multiply_Vector2_Single(at, 1.2999999523162842);
+return $f($f($f($f(this.here + Vector2_Dot(at, this.slope)) + $f($f(this.bend.x * I.x) * I.x)) + $f($f(this.bend.y * I.y) * I.y)) + $f($f(this.bend.z * I.x) * I.y));
 }
 }
 }
@@ -485,14 +569,14 @@ class Color {
 constructor() { this.a = 0; this.b = 0; this.g = 0; this.r = 0; }
 $copy() { const o = new Color(); o.a = this.a; o.b = this.b; o.g = this.g; o.r = this.r; return o; }
 $set(o) { this.a = o.a; this.b = o.b; this.g = o.g; this.r = o.r; }
-$new_Single_Single_Single(l, bw, m) { { (this.r = l);
-(this.g = bw);
+$new_Single_Single_Single(l, bN, m) { { (this.r = l);
+(this.g = bN);
 (this.b = m);
 (this.a = 1);
 }
 return this; }
-$new_Single_Single_Single_Single(l, bw, m, k) { { (this.r = l);
-(this.g = bw);
+$new_Single_Single_Single_Single(l, bN, m, k) { { (this.r = l);
+(this.g = bN);
 (this.b = m);
 (this.a = k);
 }
@@ -502,8 +586,8 @@ class Vector2 {
 constructor() { this.x = 0; this.y = 0; }
 $copy() { const o = new Vector2(); o.x = this.x; o.y = this.y; return o; }
 $set(o) { this.x = o.x; this.y = o.y; }
-$new(au, as_) { { (this.x = au);
-(this.y = as_);
+$new(aO, aM) { { (this.x = aO);
+(this.y = aM);
 }
 return this; }
 }
@@ -511,9 +595,9 @@ class Vector3 {
 constructor() { this.x = 0; this.y = 0; this.z = 0; }
 $copy() { const o = new Vector3(); o.x = this.x; o.y = this.y; o.z = this.z; return o; }
 $set(o) { this.x = o.x; this.y = o.y; this.z = o.z; }
-$new_Single_Single_Single(au, as_, ar) { { (this.x = au);
-(this.y = as_);
-(this.z = ar);
+$new_Single_Single_Single(aO, aM, aL) { { (this.x = aO);
+(this.y = aM);
+(this.z = aL);
 }
 return this; }
 get magnitude() { { return $f(Math.sqrt($f($f($f(this.x * this.x) + $f(this.y * this.y)) + $f(this.z * this.z))));
@@ -530,185 +614,200 @@ class Vector4 {
 constructor() { this.w = 0; this.x = 0; this.y = 0; this.z = 0; }
 $copy() { const o = new Vector4(); o.w = this.w; o.x = this.x; o.y = this.y; o.z = this.z; return o; }
 $set(o) { this.w = o.w; this.x = o.x; this.y = o.y; this.z = o.z; }
-$new(au, as_, ar, bx) { { (this.x = au);
-(this.y = as_);
-(this.z = ar);
-(this.w = bx);
+$new(aO, aM, aL, bO) { { (this.x = aO);
+(this.y = aM);
+(this.z = aL);
+(this.w = bO);
 }
 return this; }
 }
 class WhaleRoads {
 constructor() { }
 }
-function SailorDeeds_DivedBack(by, bz, bA) { { return Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(by, $f(1 - $f(Math.cos($f(bz * 0.01745329238474369))))), Mathf_Clamp01(bA));
+function ReefPalette_Coral(bP) { let $1, $2; { return $at(ReefPalette_Corals, ($1 = $i($f(bP * $f(ReefPalette_Corals.length))), $2 = (ReefPalette_Corals.length - 1 | 0), (($1 < $2) ? $1 : $2)));
 }
 }
-function SailorDeeds_RoofPush(bB) { { return $f(0.4000000059604645 - bB);
+function ReefPalette_Fan(bP) { let $1, $2; { return $at(ReefPalette_Fans, ($1 = $i($f(bP * $f(ReefPalette_Fans.length))), $2 = (ReefPalette_Fans.length - 1 | 0), (($1 < $2) ? $1 : $2)));
 }
 }
-function SailorDeeds_SwimmingY(bC, bD, Y, bE) { { return $f($f($f(bC + bD) - Y) - bE);
+function ReefShape_CoralInLife(bP) { { return ReefPalette_Coral(bP);
 }
 }
-function SailorSums_Breathed(bF, Y, aN, bG) { { return Mathf_Clamp01($f(bF + ((Y > 0.05000000074505806) ? $f((-aN) / bG) : $f(aN / 3))));
+function ReefShape_FootInLife(bQ) { { return (bQ ? ReefPalette_HeadRock : ReefPalette_ReefRock);
 }
 }
-function SailorSums_Floated(bC, bH, aN, bI, bD) { let $1; { (bC = $f(bC + $f($f(bH - bC) * Mathf_Clamp01($f(1 - $f(Math.exp($f((-aN) / $f(0.10000000149011612 + $f($f(1.100000023841858 - 0.10000000149011612) * Mathf_Clamp01(bI)))))))))));
-return ($1 = $f($f(bH - bD) + 0.05000000074505806), ((bC > $1) ? bC : $1));
+function ReefShape_GreenInLife(bR) { { return (bR ? ReefPalette_Weed : ReefPalette_Grass);
 }
 }
-function SailorSums_Stroked(Y, bJ, aN) { { return $f($f(((Y > 0) ? 0.5 : 0.3499999940395355) * $f(1 - bJ)) * aN);
+function SailorDeeds_DivedBack(bS, bT, bU) { { return Vector3_op_Multiply_Vector3_Single(Vector3_op_Multiply_Vector3_Single(bS, $f(1 - $f(Math.cos($f(bT * 0.01745329238474369))))), Mathf_Clamp01(bU));
 }
 }
-function SailorSums_SwimDown(bz, bK, bL, Y, bF, bM) { { let bN = $f($f($f(Math.sin($f(bz * 0.01745329238474369))) * bK) * bL);
-if (((Y <= 0) && (bz < 25))) { (bN = 0);
-}if ((bF <= 0)) { (bN = (-1.600000023841858));
-} else { if ((Y > 0)) { (bN = $f(bN - 0.30000001192092896));
-}}if (bM) { (bN = 1.2000000476837158);
-}return bN;
+function SailorDeeds_RoofPush(bV) { { return $f(0.4000000059604645 - bV);
 }
 }
-function SailorSums_UnderAtMost(bO, bP) { let $1, $2; { return ($2 = ($1 = $f(bP - 0.699999988079071), ((0 > $1) ? 0 : $1)), ((bO < $2) ? bO : $2));
+function SailorDeeds_SwimmingY(bW, bX, bY, bZ) { { return $f($f($f(bW + bX) - bY) - bZ);
 }
 }
-function Schooling_Flee(aa, r, bQ, bc, bR) { let $1; { let be = Vector3_op_Subtraction(aa, r);
-let o = $f(Math.sqrt($f($f($f(be.x * be.x) + $f(be.y * be.y)) + $f(be.z * be.z))));
-if (((o >= bQ) || (o < 9.999999747378752E-05))) { return;
-}let aQ = $f(1 - $f(o / bQ));
-bc.$set(Vector3_op_Addition(bc, Vector3_op_Multiply_Vector3_Single(be, $f($f(aQ * 9) / o))));
-(bR.v = ($1 = bR.v, (($1 > aQ) ? $1 : aQ)));
+function SailorSums_Breathed(ca, bY, bg, cb) { { return Mathf_Clamp01($f(ca + ((bY > 0.05000000074505806) ? $f((-bg) / cb) : $f(bg / 3))));
 }
 }
-function Schooling_KeepInWater(b, aG, aH, aI) { let $1, $2; { let bS = $f($f(aI + 0.4000000059604645) - 0.20000000298023224);
-let bT = $f($f(aH - 0.44999998807907104) + 0.20000000298023224);
-if ((b.y < bS)) { (b.y = bS);
-(aG.y = ($1 = aG.y, (($1 > 0) ? $1 : 0)));
-}
-if ((b.y > bT)) { (b.y = bT);
-(aG.y = ($2 = aG.y, (($2 < 0) ? $2 : 0)));
+function SailorSums_Floated(bW, cc, bg, cd, bX) { let $1; { (bW = $f(bW + $f($f(cc - bW) * Mathf_Clamp01($f(1 - $f(Math.exp($f((-bg) / $f(0.10000000149011612 + $f($f(1.100000023841858 - 0.10000000149011612) * Mathf_Clamp01(cd)))))))))));
+return ($1 = $f($f(cc - bX) + 0.05000000074505806), ((bW > $1) ? bW : $1));
 }
 }
-}
-function Seeded_Fraction(aR) { { return $f($f(((aR & 16777215) >>> 0)) / 16777216);
-}
-}
-function Seeded_Shoal(a, j, F) { { { let aR = (((Math.imul((a >>> 0), 374761393) >>> 0) + (Math.imul((j >>> 0), 668265263) >>> 0) >>> 0) + (Math.imul((F >>> 0), 2246822519) >>> 0) >>> 0);
-(aR = (Math.imul(((aR ^ (aR >>> 13)) >>> 0), 1274126177) >>> 0));
-(aR = ((aR ^ (aR >>> 16)) >>> 0));
-return Seeded_Fraction(aR);
+function SailorSums_Stroked(bY, ce, bg) { { return $f($f(((bY > 0) ? 0.5 : 0.3499999940395355) * $f(1 - ce)) * bg);
 }
 }
+function SailorSums_SwimDown(bT, cf, cg, bY, ca, ch) { { let ci = $f($f($f(Math.sin($f(bT * 0.01745329238474369))) * cf) * cg);
+if (((bY <= 0) && (bT < 25))) { (ci = 0);
+}if ((ca <= 0)) { (ci = (-1.600000023841858));
+} else { if ((bY > 0)) { (ci = $f(ci - 0.30000001192092896));
+}}if (ch) { (ci = 1.2000000476837158);
+}return ci;
 }
-function UnderSurge_Carries(bU, bV, aO) { let $1, $2; { let bW = ($1 = $f(bV * aO), (($1 > 0.009999999776482582) ? $1 : 0.009999999776482582));
-return ((bW > 12) ? 0 : $f(bU * ($2 = $f(1 / $f(0.5 * $f($f(Math.exp(bW)) - $f(Math.exp((-bW)))))), (($2 < 4) ? $2 : 4))));
+}
+function SailorSums_UnderAtMost(cj, ck) { let $1, $2; { return ($2 = ($1 = $f(ck - 0.699999988079071), ((0 > $1) ? 0 : $1)), ((cj < $2) ? cj : $2));
 }
 }
-function UnderSurge_Pick(bb, bX, aA, bY, aO, bZ) { let $1, $2, $3; { { let F = 0;
-for (; (F < 3); (F = (F + 1 | 0))) { $put(bZ, F, Vector4_get_zero());
+function Schooling_Flee(au, r, cl, bv, cm) { let $1; { let bx = Vector3_op_Subtraction(au, r);
+let o = $f(Math.sqrt($f($f($f(bx.x * bx.x) + $f(bx.y * bx.y)) + $f(bx.z * bx.z))));
+if (((o >= cl) || (o < 9.999999747378752E-05))) { return;
+}let bj = $f(1 - $f(o / cl));
+bv.$set(Vector3_op_Addition(bv, Vector3_op_Multiply_Vector3_Single(bx, $f($f(bj * 9) / o))));
+(cm.v = ($1 = cm.v, (($1 > bj) ? $1 : bj)));
+}
+}
+function Schooling_KeepInWater(b, ba, bb, bc) { let $1, $2; { let cn = $f($f(bc + 0.4000000059604645) - 0.20000000298023224);
+let co = $f($f(bb - 0.44999998807907104) + 0.20000000298023224);
+if ((b.y < cn)) { (b.y = cn);
+(ba.y = ($1 = ba.y, (($1 > 0) ? $1 : 0)));
+}
+if ((b.y > co)) { (b.y = co);
+(ba.y = ($2 = ba.y, (($2 < 0) ? $2 : 0)));
+}
+}
+}
+function Seeded_Fraction(bk) { { return $f($f(((bk & 16777215) >>> 0)) / 16777216);
+}
+}
+function Seeded_Shoal(a, j, J) { { { let bk = (((Math.imul((a >>> 0), 374761393) >>> 0) + (Math.imul((j >>> 0), 668265263) >>> 0) >>> 0) + (Math.imul((J >>> 0), 2246822519) >>> 0) >>> 0);
+(bk = (Math.imul(((bk ^ (bk >>> 13)) >>> 0), 1274126177) >>> 0));
+(bk = ((bk ^ (bk >>> 16)) >>> 0));
+return Seeded_Fraction(bk);
+}
+}
+}
+function UnderSurge_Carries(cp, cq, bh) { let $1, $2; { let cr = ($1 = $f(cq * bh), (($1 > 0.009999999776482582) ? $1 : 0.009999999776482582));
+return ((cr > 12) ? 0 : $f(cp * ($2 = $f(1 / $f(0.5 * $f($f(Math.exp(cr)) - $f(Math.exp((-cr)))))), (($2 < 4) ? $2 : 4))));
+}
+}
+function UnderSurge_Pick(bu, cs, aU, ct, bh, cu) { let $1, $2, $3; { { let J = 0;
+for (; (J < 3); (J = (J + 1 | 0))) { $put(cu, J, Vector4_get_zero());
 }}
 { let j = 0;
-for (; (j < aA); (j = (j + 1 | 0))) { let bV = $at(bb, j).z;
-let ca = ($2 = ($1 = $f(bV * aO), (($1 > 0.009999999776482582) ? $1 : 0.009999999776482582)), (($2 > 12) ? 0 : $f($at(bb, j).w * ($3 = $f(1 / $f(0.5 * $f($f(Math.exp($2)) - $f(Math.exp((-$2)))))), (($3 < 4) ? $3 : 4)))));
+for (; (j < aU); (j = (j + 1 | 0))) { let cq = $at(bu, j).z;
+let cv = ($2 = ($1 = $f(cq * bh), (($1 > 0.009999999776482582) ? $1 : 0.009999999776482582)), (($2 > 12) ? 0 : $f($at(bu, j).w * ($3 = $f(1 / $f(0.5 * $f($f(Math.exp($2)) - $f(Math.exp((-$2)))))), (($3 < 4) ? $3 : 4)))));
 let b = 3;
-{ while ((((b > 0) && (ca > $at(bZ, (b - 1 | 0)).w)))) { (b = (b - 1 | 0));
+{ while ((((b > 0) && (cv > $at(cu, (b - 1 | 0)).w)))) { (b = (b - 1 | 0));
 }}
 if ((b === 3)) { continue;
-}{ let F = 2;
-for (; (F > b); (F = (F - 1 | 0))) { $put(bZ, F, $at(bZ, (F - 1 | 0)));
+}{ let J = 2;
+for (; (J > b); (J = (J - 1 | 0))) { $put(cu, J, $at(cu, (J - 1 | 0)));
 }}
-let v = $f($f(bV * $f($f($at(bb, j).x * bY.x) + $f($at(bb, j).y * bY.y))) - $at(bX, j).y);
-$put(bZ, b, new Vector4().$new($f($at(bb, j).x * bV), $f($at(bb, j).y * bV), Mathf_Clamp_Single_Single_Single($f(v - $f($f(Math.floor($f(v / 6.2831854820251465))) * 6.2831854820251465)), 0, 6.2831854820251465), ca));
+let v = $f($f(cq * $f($f($at(bu, j).x * ct.x) + $f($at(bu, j).y * ct.y))) - $at(cs, j).y);
+$put(cu, b, new Vector4().$new($f($at(bu, j).x * cq), $f($at(bu, j).y * cq), Mathf_Clamp_Single_Single_Single($f(v - $f($f(Math.floor($f(v / 6.2831854820251465))) * 6.2831854820251465)), 0, 6.2831854820251465), cv));
 }
 }
 }
 }
-function UnderSurge_Sinh(au) { { return $f(0.5 * $f($f(Math.exp(au)) - $f(Math.exp((-au)))));
+function UnderSurge_Sinh(aO) { { return $f(0.5 * $f($f(Math.exp(aO)) - $f(Math.exp((-aO)))));
 }
 }
-function UnderwaterClear_Bed(bn) { { const cb = (bv) => { { return Mathf_Clamp_Single_Single_Single(bn(bv), 0, 100);
+function UnderwaterClear_Bed(bF) { { const cw = (at) => { { return Mathf_Clamp_Single_Single_Single(bF(at), 0, 100);
 }
 };
-let Z = cb(Vector2_get_zero());
-let cc = 7;
-let cd = $f(cb(Vector2_op_Multiply_Vector2_Single(Vector2_get_right(), cc)) + cb(Vector2_op_Multiply_Vector2_Single(Vector2_get_right(), 14)));
-let ce = $f(cb(Vector2_op_Multiply_Vector2_Single(Vector2_get_left(), cc)) + cb(Vector2_op_Multiply_Vector2_Single(Vector2_get_left(), 14)));
-let cf = $f(cb(Vector2_op_Multiply_Vector2_Single(Vector2_get_up(), cc)) + cb(Vector2_op_Multiply_Vector2_Single(Vector2_get_up(), 14)));
-let cg = $f(cb(Vector2_op_Multiply_Vector2_Single(Vector2_get_down(), cc)) + cb(Vector2_op_Multiply_Vector2_Single(Vector2_get_down(), 14)));
-return new Vector3().$new_Single_Single_Single($f($f($f($f($f($f(Z * 4) + cd) + ce) + cf) + cg) / 12), $f($f(cd - ce) / 42), $f($f(cf - cg) / 42));
+let cx = cw(Vector2_get_zero());
+let cy = 7;
+let cz = $f(cw(Vector2_op_Multiply_Vector2_Single(Vector2_get_right(), cy)) + cw(Vector2_op_Multiply_Vector2_Single(Vector2_get_right(), 14)));
+let cA = $f(cw(Vector2_op_Multiply_Vector2_Single(Vector2_get_left(), cy)) + cw(Vector2_op_Multiply_Vector2_Single(Vector2_get_left(), 14)));
+let cB = $f(cw(Vector2_op_Multiply_Vector2_Single(Vector2_get_up(), cy)) + cw(Vector2_op_Multiply_Vector2_Single(Vector2_get_up(), 14)));
+let cC = $f(cw(Vector2_op_Multiply_Vector2_Single(Vector2_get_down(), cy)) + cw(Vector2_op_Multiply_Vector2_Single(Vector2_get_down(), 14)));
+return new Vector3().$new_Single_Single_Single($f($f($f($f($f($f(cx * 4) + cz) + cA) + cB) + cC) / 12), $f($f(cz - cA) / 42), $f($f(cB - cC) / 42));
 }
 }
-function UnderwaterClear_Larger(ch) { let $1, $2, $3; { return $f(0.12999999523162842 * ($1 = Mathf_Clamp01($f(ch * 4)), $2 = Mathf_Clamp01($1), $3 = $f($f($f($f((-2) * $2) * $2) * $2) + $f($f(3 * $2) * $2)), $f($f(1 * $3) + $f(0 * $f(1 - $3)))));
+function UnderwaterClear_Larger(cD) { let $1, $2, $3; { return $f(0.12999999523162842 * ($1 = Mathf_Clamp01($f(cD * 4)), $2 = Mathf_Clamp01($1), $3 = $f($f($f($f((-2) * $2) * $2) * $2) + $f($f(3 * $2) * $2)), $f($f(1 * $3) + $f(0 * $f(1 - $3)))));
 }
 }
-function UnderwaterClear_Round(ci, cj) { let $1; { let Z = ci(Vector2_get_zero());
-let cd = ci(Vector2_op_Multiply_Vector2_Single(Vector2_get_right(), 0.5));
-let ce = ci(Vector2_op_Multiply_Vector2_Single(Vector2_get_left(), 0.5));
-let cf = ci(Vector2_op_Multiply_Vector2_Single(Vector2_get_up(), 0.5));
-let cg = ci(Vector2_op_Multiply_Vector2_Single(Vector2_get_down(), 0.5));
-let ck = ci(Vector2_op_Multiply_Vector2_Single(Vector2_get_one(), 0.5));
-let cl = Vector2_op_Division_Vector2_Single(new Vector2().$new($f(cd - ce), $f(cf - cg)), 1);
-let cm = 0.25;
-let au = $f($f($f(cd + ce) - $f(2 * Z)) / $f(2 * cm));
-let as_ = $f($f($f(cf + cg) - $f(2 * Z)) / $f(2 * cm));
-let A = $f($f($f($f($f(ck - Z) / cm) - $f($f(cl.x + cl.y) / 0.5)) - au) - as_);
-return ($1 = new UnderwaterClear_Water(), ($1.here = Z), ($1.depth = $f(Z - cj)), ($1.slope = cl), ($1.bend = new Vector3().$new_Single_Single_Single(au, as_, A)), $1);
+function UnderwaterClear_Round(cE, cF) { let $1; { let cx = cE(Vector2_get_zero());
+let cz = cE(Vector2_op_Multiply_Vector2_Single(Vector2_get_right(), 0.5));
+let cA = cE(Vector2_op_Multiply_Vector2_Single(Vector2_get_left(), 0.5));
+let cB = cE(Vector2_op_Multiply_Vector2_Single(Vector2_get_up(), 0.5));
+let cC = cE(Vector2_op_Multiply_Vector2_Single(Vector2_get_down(), 0.5));
+let cG = cE(Vector2_op_Multiply_Vector2_Single(Vector2_get_one(), 0.5));
+let cH = Vector2_op_Division_Vector2_Single(new Vector2().$new($f(cz - cA), $f(cB - cC)), 1);
+let cI = 0.25;
+let aO = $f($f($f(cz + cA) - $f(2 * cx)) / $f(2 * cI));
+let aM = $f($f($f(cB + cC) - $f(2 * cx)) / $f(2 * cI));
+let A = $f($f($f($f($f(cG - cx) / cI) - $f($f(cH.x + cH.y) / 0.5)) - aO) - aM);
+return ($1 = new UnderwaterClear_Water(), ($1.here = cx), ($1.depth = $f(cx - cF)), ($1.slope = cH), ($1.bend = new Vector3().$new_Single_Single_Single(aO, aM, A)), $1);
 }
 }
-function UnderwaterClear_Seen(bH, bK, cn, av, co, cp) { let $1, $2; { let cq = 3.4028234663852886E+38;
-let ae = (-3.4028234663852886E+38);
+function UnderwaterClear_Seen(cc, cf, cJ, aP, cK, cL) { let $1, $2; { let cM = 3.4028234663852886E+38;
+let ay = (-3.4028234663852886E+38);
 { let h = (-1);
 for (; (h <= 1); (h = (h + 1 | 0))) { { let j = (-1);
-for (; (j <= 1); (j = (j + 1 | 0))) { let cr = Vector3_op_Multiply_Vector3_Single(Vector3_op_Addition(Vector3_op_Addition(bK, Vector3_op_Multiply_Vector3_Single(cn, $f($f($f(j) * co) * cp))), Vector3_op_Multiply_Vector3_Single(av, $f($f(h) * co))), 0.20000000298023224);
-let cs = $f($f($f(bH.High(new Vector2().$new(cr.x, cr.z)) - bH.here) + bH.depth) - cr.y);
-(cq = ((cq < cs) ? cq : cs));
-(ae = ((ae > cs) ? ae : cs));
+for (; (j <= 1); (j = (j + 1 | 0))) { let cN = Vector3_op_Multiply_Vector3_Single(Vector3_op_Addition(Vector3_op_Addition(cf, Vector3_op_Multiply_Vector3_Single(cJ, $f($f($f(j) * cK) * cL))), Vector3_op_Multiply_Vector3_Single(aP, $f($f(h) * cK))), 0.20000000298023224);
+let cO = $f($f($f(cc.High(new Vector2().$new(cN.x, cN.z)) - cc.here) + cc.depth) - cN.y);
+(cM = ((cM < cO) ? cM : cO));
+(ay = ((ay > cO) ? ay : cO));
 }
 }
 }}
-return ($1 = new UnderwaterClear_Line(), ($1.side = ((cq > 0.012000000104308128) ? 1 : ((ae < (-0.012000000104308128)) ? 0 : 2))), ($1.overShare = Mathf_Clamp01($f((-cq) / ($2 = $f(ae - cq), (($2 > 9.999999747378752E-05) ? $2 : 9.999999747378752E-05))))), $1);
+return ($1 = new UnderwaterClear_Line(), ($1.side = ((cM > 0.012000000104308128) ? 1 : ((ay < (-0.012000000104308128)) ? 0 : 2))), ($1.overShare = Mathf_Clamp01($f((-cM) / ($2 = $f(ay - cM), (($2 > 9.999999747378752E-05) ? $2 : 9.999999747378752E-05))))), $1);
 }
 }
-function UnderwaterClear_SunThrough(ct, cu) { let $1, $2, $3; { return $f(Mathf_Clamp01(ct) * ($1 = ((0 !== 0.05999999865889549) ? Mathf_Clamp01($f($f(cu - 0) / $f(0.05999999865889549 - 0))) : 0), $2 = Mathf_Clamp01($1), $3 = $f($f($f($f((-2) * $2) * $2) * $2) + $f($f(3 * $2) * $2)), $f($f(1 * $3) + $f(0 * $f(1 - $3)))));
+function UnderwaterClear_SunThrough(cP, cQ) { let $1, $2, $3; { return $f(Mathf_Clamp01(cP) * ($1 = ((0 !== 0.05999999865889549) ? Mathf_Clamp01($f($f(cQ - 0) / $f(0.05999999865889549 - 0))) : 0), $2 = Mathf_Clamp01($1), $3 = $f($f($f($f((-2) * $2) * $2) * $2) + $f($f(3 * $2) * $2)), $f($f(1 * $3) + $f(0 * $f(1 - $3)))));
 }
 }
-function Color_Lerp(k, m, bm) { { (bm = Mathf_Clamp01(bm));
-return new Color().$new_Single_Single_Single_Single($f(k.r + $f($f(m.r - k.r) * bm)), $f(k.g + $f($f(m.g - k.g) * bm)), $f(k.b + $f($f(m.b - k.b) * bm)), $f(k.a + $f($f(m.a - k.a) * bm)));
+function Color_Lerp(k, m, as_) { { (as_ = Mathf_Clamp01(as_));
+return new Color().$new_Single_Single_Single_Single($f(k.r + $f($f(m.r - k.r) * as_)), $f(k.g + $f($f(m.g - k.g) * as_)), $f(k.b + $f($f(m.b - k.b) * as_)), $f(k.a + $f($f(m.a - k.a) * as_)));
 }
 }
 function Color_op_Multiply_Color_Single(k, m) { { return new Color().$new_Single_Single_Single_Single($f(k.r * m), $f(k.g * m), $f(k.b * m), $f(k.a * m));
 }
 }
-function Mathf_Abs_Single(G) { { return Math.abs(G);
+function Mathf_Abs_Single(K) { { return Math.abs(K);
 }
 }
-function Mathf_Atan2(as_, au) { { return $f(Math.atan2(as_, au));
+function Mathf_Atan2(aM, aO) { { return $f(Math.atan2(aM, aO));
 }
 }
-function Mathf_Clamp_Single_Single_Single(cv, cw, cx) { { if ((cv < cw)) { (cv = cw);
-} else { if ((cv > cx)) { (cv = cx);
-}}return cv;
+function Mathf_Clamp_Single_Single_Single(cR, cS, cT) { { if ((cR < cS)) { (cR = cS);
+} else { if ((cR > cT)) { (cR = cT);
+}}return cR;
 }
 }
-function Mathf_Clamp01(cv) { { if ((cv < 0)) { return 0;
-}if ((cv > 1)) { return 1;
-}return cv;
+function Mathf_Clamp01(cR) { { if ((cR < 0)) { return 0;
+}if ((cR > 1)) { return 1;
+}return cR;
 }
 }
-function Mathf_Cos(G) { { return $f(Math.cos(G));
+function Mathf_Cos(K) { { return $f(Math.cos(K));
 }
 }
-function Mathf_Exp(cy) { { return $f(Math.exp(cy));
+function Mathf_Exp(cU) { { return $f(Math.exp(cU));
 }
 }
-function Mathf_Floor(G) { { return $f(Math.floor(G));
+function Mathf_Floor(K) { { return $f(Math.floor(K));
 }
 }
-function Mathf_FloorToInt(G) { { return $i(Math.floor(G));
+function Mathf_FloorToInt(K) { { return $i(Math.floor(K));
 }
 }
-function Mathf_InverseLerp(k, m, cv) { { return ((k !== m) ? Mathf_Clamp01($f($f(cv - k) / $f(m - k))) : 0);
+function Mathf_InverseLerp(k, m, cR) { { return ((k !== m) ? Mathf_Clamp01($f($f(cR - k) / $f(m - k))) : 0);
 }
 }
-function Mathf_Lerp(k, m, bm) { { return $f(k + $f($f(m - k) * Mathf_Clamp01(bm)));
+function Mathf_Lerp(k, m, as_) { { return $f(k + $f($f(m - k) * Mathf_Clamp01(as_)));
 }
 }
 function Mathf_Max_Single_Single(k, m) { { return ((k > m) ? k : m);
@@ -723,30 +822,30 @@ function Mathf_Min_Single_Single(k, m) { { return ((k < m) ? k : m);
 function Mathf_Min_Int32_Int32(k, m) { { return ((k < m) ? k : m);
 }
 }
-function Mathf_MoveTowards(cz, cA, cB) { { return ((Math.abs($f(cA - cz)) <= cB) ? cA : $f(cz + $f((($f(cA - cz) >= 0) ? 1 : (-1)) * cB)));
+function Mathf_MoveTowards(cV, cW, cX) { { return ((Math.abs($f(cW - cV)) <= cX) ? cW : $f(cV + $f((($f(cW - cV) >= 0) ? 1 : (-1)) * cX)));
 }
 }
-function Mathf_Repeat(bm, t) { { return Mathf_Clamp_Single_Single_Single($f(bm - $f($f(Math.floor($f(bm / t))) * t)), 0, t);
+function Mathf_Repeat(as_, t) { { return Mathf_Clamp_Single_Single_Single($f(as_ - $f($f(Math.floor($f(as_ / t))) * t)), 0, t);
 }
 }
-function Mathf_RoundToInt(G) { { return $i($round(G));
+function Mathf_RoundToInt(K) { { return $i($round(K));
 }
 }
-function Mathf_Sign(G) { { return ((G >= 0) ? 1 : (-1));
+function Mathf_Sign(K) { { return ((K >= 0) ? 1 : (-1));
 }
 }
-function Mathf_Sin(G) { { return $f(Math.sin(G));
+function Mathf_Sin(K) { { return $f(Math.sin(K));
 }
 }
-function Mathf_SmoothStep(r, q, bm) { { (bm = Mathf_Clamp01(bm));
-(bm = $f($f($f($f((-2) * bm) * bm) * bm) + $f($f(3 * bm) * bm)));
-return $f($f(q * bm) + $f(r * $f(1 - bm)));
+function Mathf_SmoothStep(r, q, as_) { { (as_ = Mathf_Clamp01(as_));
+(as_ = $f($f($f($f((-2) * as_) * as_) * as_) + $f($f(3 * as_) * as_)));
+return $f($f(q * as_) + $f(r * $f(1 - as_)));
 }
 }
-function Mathf_Sqrt(G) { { return $f(Math.sqrt(G));
+function Mathf_Sqrt(K) { { return $f(Math.sqrt(K));
 }
 }
-function Vector2_Dot(cC, cD) { { return $f($f(cC.x * cD.x) + $f(cC.y * cD.y));
+function Vector2_Dot(cY, cZ) { { return $f($f(cY.x * cZ.x) + $f(cY.y * cZ.y));
 }
 }
 function Vector2_get_down() { { return new Vector2().$new(0, (-1));
@@ -773,24 +872,24 @@ function Vector2_get_up() { { return new Vector2().$new(0, 1);
 function Vector2_get_zero() { { return new Vector2().$new(0, 0);
 }
 }
-function Vector3_Cross(cC, cD) { { return new Vector3().$new_Single_Single_Single($f($f(cC.y * cD.z) - $f(cC.z * cD.y)), $f($f(cC.z * cD.x) - $f(cC.x * cD.z)), $f($f(cC.x * cD.y) - $f(cC.y * cD.x)));
+function Vector3_Cross(cY, cZ) { { return new Vector3().$new_Single_Single_Single($f($f(cY.y * cZ.z) - $f(cY.z * cZ.y)), $f($f(cY.z * cZ.x) - $f(cY.x * cZ.z)), $f($f(cY.x * cZ.y) - $f(cY.y * cZ.x)));
 }
 }
-function Vector3_Lerp(k, m, bm) { { (bm = Mathf_Clamp01(bm));
-return new Vector3().$new_Single_Single_Single($f(k.x + $f($f(m.x - k.x) * bm)), $f(k.y + $f($f(m.y - k.y) * bm)), $f(k.z + $f($f(m.z - k.z) * bm)));
+function Vector3_Lerp(k, m, as_) { { (as_ = Mathf_Clamp01(as_));
+return new Vector3().$new_Single_Single_Single($f(k.x + $f($f(m.x - k.x) * as_)), $f(k.y + $f($f(m.y - k.y) * as_)), $f(k.z + $f($f(m.z - k.z) * as_)));
 }
 }
-function Vector3_Magnitude(cE) { { return $f(Math.sqrt($f($f($f(cE.x * cE.x) + $f(cE.y * cE.y)) + $f(cE.z * cE.z))));
+function Vector3_Magnitude(da) { { return $f(Math.sqrt($f($f($f(da.x * da.x) + $f(da.y * da.y)) + $f(da.z * da.z))));
 }
 }
-function Vector3_Max(cC, cD) { let $1, $2, $3, $4, $5, $6; { return new Vector3().$new_Single_Single_Single(($1 = cC.x, $2 = cD.x, (($1 > $2) ? $1 : $2)), ($3 = cC.y, $4 = cD.y, (($3 > $4) ? $3 : $4)), ($5 = cC.z, $6 = cD.z, (($5 > $6) ? $5 : $6)));
+function Vector3_Max(cY, cZ) { let $1, $2, $3, $4, $5, $6; { return new Vector3().$new_Single_Single_Single(($1 = cY.x, $2 = cZ.x, (($1 > $2) ? $1 : $2)), ($3 = cY.y, $4 = cZ.y, (($3 > $4) ? $3 : $4)), ($5 = cY.z, $6 = cZ.z, (($5 > $6) ? $5 : $6)));
 }
 }
-function Vector3_Min(cC, cD) { let $1, $2, $3, $4, $5, $6; { return new Vector3().$new_Single_Single_Single(($1 = cC.x, $2 = cD.x, (($1 < $2) ? $1 : $2)), ($3 = cC.y, $4 = cD.y, (($3 < $4) ? $3 : $4)), ($5 = cC.z, $6 = cD.z, (($5 < $6) ? $5 : $6)));
+function Vector3_Min(cY, cZ) { let $1, $2, $3, $4, $5, $6; { return new Vector3().$new_Single_Single_Single(($1 = cY.x, $2 = cZ.x, (($1 < $2) ? $1 : $2)), ($3 = cY.y, $4 = cZ.y, (($3 < $4) ? $3 : $4)), ($5 = cY.z, $6 = cZ.z, (($5 < $6) ? $5 : $6)));
 }
 }
-function Vector3_Normalize_Vector3(cv) { { let cF = Vector3_Magnitude(cv);
-return ((cF > 9.999999747378752E-06) ? Vector3_op_Division(cv, cF) : Vector3_get_zero());
+function Vector3_Normalize_Vector3(cR) { { let db = Vector3_Magnitude(cR);
+return ((db > 9.999999747378752E-06) ? Vector3_op_Division(cR, db) : Vector3_get_zero());
 }
 }
 function Vector3_get_forward() { { return new Vector3().$new_Single_Single_Single(0, 0, 1);
@@ -820,54 +919,54 @@ function Vector3_get_zero() { { return new Vector3().$new_Single_Single_Single(0
 function Vector4_get_zero() { { return new Vector4().$new(0, 0, 0, 0);
 }
 }
-function WaterlinePlan_Crossed(cG, cH) { { return ((cG > 0) !== (cH > 0));
+function WaterlinePlan_Crossed(dc, dd) { { return ((dc > 0) !== (dd > 0));
 }
 }
-function WaterlinePlan_Depth(cI, cJ) { { return (cJ ? ((cI < (-0.44999998807907104)) ? cI : (-0.44999998807907104)) : cI);
+function WaterlinePlan_Depth(de, df) { { return (df ? ((de < (-0.44999998807907104)) ? de : (-0.44999998807907104)) : de);
 }
 }
-function WaterlinePlan_Drops(cK) { { return Mathf_Clamp01($f(1 - $f(cK / 1.600000023841858)));
+function WaterlinePlan_Drops(dg) { { return Mathf_Clamp01($f(1 - $f(dg / 1.600000023841858)));
 }
 }
-function WaterlinePlan_Shown(bP, cK) { { return ((Math.abs(bP) < 0.44999998807907104) || (cK < 1.600000023841858));
+function WaterlinePlan_Shown(ck, dg) { { return ((Math.abs(ck) < 0.44999998807907104) || (dg < 1.600000023841858));
 }
 }
-function WaterlinePlan_Slope(Z, cd, cf) { { return new Vector2().$new($f($f(cd - Z) / 0.5), $f($f(cf - Z) / 0.5));
+function WaterlinePlan_Slope(cx, cz, cB) { { return new Vector2().$new($f($f(cz - cx) / 0.5), $f($f(cB - cx) / 0.5));
 }
 }
-function WhaleRound_Behind(bm) { { return WhaleRound_Read(WhaleRound_behind, bm);
+function WhaleRound_Behind(as_) { { return WhaleRound_Read(WhaleRound_behind, as_);
 }
 }
-function WhaleRound_Breath(bm) { { return WhaleRound_Read(WhaleRound_breath, bm);
+function WhaleRound_Breath(as_) { { return WhaleRound_Read(WhaleRound_breath, as_);
 }
 }
-function WhaleRound_Full(bm) { let $1, $2, $3, $4, $5, $6; { let cL = 1;
-for (let m of WhaleRound_Breaths) { { let o = $f(bm - m);
+function WhaleRound_Full(as_) { let $1, $2, $3, $4, $5, $6; { let dh = 1;
+for (let m of WhaleRound_Breaths) { { let o = $f(as_ - m);
 if (((o < 0) || (o > 2.3999998569488525))) { continue;
-}(cL = ((o < 1.149999976158142) ? $f(1 - ($1 = $f(o / 1.149999976158142), $2 = Mathf_Clamp01($1), $3 = $f($f($f($f((-2) * $2) * $2) * $2) + $f($f(3 * $2) * $2)), $f($f(1 * $3) + $f(0 * $f(1 - $3))))) : ($4 = $f($f($f(o - 1.149999976158142) - 0.10000000149011612) / 0.949999988079071), $5 = Mathf_Clamp01($4), $6 = $f($f($f($f((-2) * $5) * $5) * $5) + $f($f(3 * $5) * $5)), $f($f(1 * $6) + $f(0 * $f(1 - $6))))));
+}(dh = ((o < 1.149999976158142) ? $f(1 - ($1 = $f(o / 1.149999976158142), $2 = Mathf_Clamp01($1), $3 = $f($f($f($f((-2) * $2) * $2) * $2) + $f($f(3 * $2) * $2)), $f($f(1 * $3) + $f(0 * $f(1 - $3))))) : ($4 = $f($f($f(o - 1.149999976158142) - 0.10000000149011612) / 0.949999988079071), $5 = Mathf_Clamp01($4), $6 = $f($f($f($f((-2) * $5) * $5) * $5) + $f($f(3 * $5) * $5)), $f($f(1 * $6) + $f(0 * $f(1 - $6))))));
 }
 }
-return cL;
+return dh;
 }
 }
-function WhaleRound_Height(bm) { { return WhaleRound_Read(WhaleRound_height, bm);
+function WhaleRound_Height(as_) { { return WhaleRound_Read(WhaleRound_height, as_);
 }
 }
-function WhaleRound_Pitch(bm) { { return WhaleRound_Read(WhaleRound_pitch, bm);
+function WhaleRound_Pitch(as_) { { return WhaleRound_Read(WhaleRound_pitch, as_);
 }
 }
-function WhaleRound_Read(r, bm) { let $1, $2, $3; { (bm = $f(Mathf_Clamp_Single_Single_Single($f(bm - $f($f(Math.floor($f(bm / 190))) * 190)), 0, 190) / 0.10000000149011612));
-let j = ($1 = $i(bm), $2 = (r.length - 2 | 0), (($1 < $2) ? $1 : $2));
-return ($3 = $at(r, j), $f($3 + $f($f($at(r, (j + 1 | 0)) - $3) * Mathf_Clamp01($f(bm - $f(j))))));
+function WhaleRound_Read(r, as_) { let $1, $2, $3; { (as_ = $f(Mathf_Clamp_Single_Single_Single($f(as_ - $f($f(Math.floor($f(as_ / 190))) * 190)), 0, 190) / 0.10000000149011612));
+let j = ($1 = $i(as_), $2 = (r.length - 2 | 0), (($1 < $2) ? $1 : $2));
+return ($3 = $at(r, j), $f($3 + $f($f($at(r, (j + 1 | 0)) - $3) * Mathf_Clamp01($f(as_ - $f(j))))));
 }
 }
-function WhaleRound_Shallow(bm) { let $1, $2, $3, $4, $5, $6; { let ae = 0;
-for (let m of WhaleRound_Breaths) { { let o = $f(bm - m);
-let bt = ((o < (-1.600000023841858)) ? $f(1 - ($1 = $f($f((-1.600000023841858) - o) / 8), $2 = Mathf_Clamp01($1), $3 = $f($f($f($f((-2) * $2) * $2) * $2) + $f($f(3 * $2) * $2)), $f($f(1 * $3) + $f(0 * $f(1 - $3))))) : ((o < 1.600000023841858) ? 1 : $f(1 - ($4 = $f($f(o - 1.600000023841858) / 8), $5 = Mathf_Clamp01($4), $6 = $f($f($f($f((-2) * $5) * $5) * $5) + $f($f(3 * $5) * $5)), $f($f(1 * $6) + $f(0 * $f(1 - $6)))))));
-(ae = ((ae > bt) ? ae : bt));
+function WhaleRound_Shallow(as_) { let $1, $2, $3, $4, $5, $6; { let ay = 0;
+for (let m of WhaleRound_Breaths) { { let o = $f(as_ - m);
+let bL = ((o < (-1.600000023841858)) ? $f(1 - ($1 = $f($f((-1.600000023841858) - o) / 8), $2 = Mathf_Clamp01($1), $3 = $f($f($f($f((-2) * $2) * $2) * $2) + $f($f(3 * $2) * $2)), $f($f(1 * $3) + $f(0 * $f(1 - $3))))) : ((o < 1.600000023841858) ? 1 : $f(1 - ($4 = $f($f(o - 1.600000023841858) / 8), $5 = Mathf_Clamp01($4), $6 = $f($f($f($f((-2) * $5) * $5) * $5) + $f($f(3 * $5) * $5)), $f($f(1 * $6) + $f(0 * $f(1 - $6)))))));
+(ay = ((ay > bL) ? ay : bL));
 }
 }
-return $f((-5.400000095367432) + $f($f((-0.5) - (-5.400000095367432)) * Mathf_Clamp01(ae)));
+return $f((-5.400000095367432) + $f($f((-0.5) - (-5.400000095367432)) * Mathf_Clamp01(ay)));
 }
 }
 let $1; let FishKind_Bait = ($1 = new FishKind(), ($1.name = "baitfish"), ($1.length = 0.14000000059604645), ($1.count = 90), ($1.apart = 0.30000001192092896), ($1.cruise = 0.8999999761581421), ($1.burst = 4.5), ($1.streams = true), ($1.align = 1.5), ($1.back = new Color().$new_Single_Single_Single(0.1599999964237213, 0.30000001192092896, 0.36000001430511475)), ($1.belly = new Color().$new_Single_Single_Single(0.8199999928474426, 0.8799999952316284, 0.8999999761581421)), $1);
@@ -877,6 +976,14 @@ let $4; let FishKind_Parrot = ($4 = new FishKind(), ($4.name = "parrotfish"), ($
 let $5; let FishKind_Jack = ($5 = new FishKind(), ($5.name = "jack"), ($5.hunter = true), ($5.length = 0.800000011920929), ($5.count = 4), ($5.apart = 1.600000023841858), ($5.cruise = 1.399999976158142), ($5.burst = 7), ($5.back = new Color().$new_Single_Single_Single(0.20000000298023224, 0.25999999046325684, 0.30000001192092896)), ($5.belly = new Color().$new_Single_Single_Single(0.699999988079071, 0.7400000095367432, 0.7200000286102295)), $5);
 let $6; let FishKind_Shark = ($6 = new FishKind(), ($6.name = "shark"), ($6.hunter = true), ($6.length = 2.4000000953674316), ($6.count = 1), ($6.apart = 4), ($6.cruise = 1.100000023841858), ($6.burst = 6), ($6.back = new Color().$new_Single_Single_Single(0.27000001072883606, 0.30000001192092896, 0.3199999928474426)), ($6.belly = new Color().$new_Single_Single_Single(0.7799999713897705, 0.800000011920929, 0.800000011920929)), $6);
 let FishKind_All = [FishKind_Bait, FishKind_Reef, FishKind_Damsel, FishKind_Parrot, FishKind_Jack, FishKind_Shark];
+let ReefPalette_Corals = [new Color().$new_Single_Single_Single(0.17000000178813934, 0.10000000149011612, 0.041999999433755875), new Color().$new_Single_Single_Single(0.3100000023841858, 0.1899999976158142, 0.05999999865889549), new Color().$new_Single_Single_Single(0.12999999523162842, 0.13500000536441803, 0.05000000074505806), new Color().$new_Single_Single_Single(0.17000000178813934, 0.11500000208616257, 0.18000000715255737), new Color().$new_Single_Single_Single(0.2199999988079071, 0.20000000298023224, 0.10000000149011612), new Color().$new_Single_Single_Single(0.25, 0.10999999940395355, 0.07000000029802322)];
+let ReefPalette_Fans = [new Color().$new_Single_Single_Single(0.4399999976158142, 0.05000000074505806, 0.05000000074505806), new Color().$new_Single_Single_Single(0.36000001430511475, 0.07500000298023224, 0.12999999523162842), new Color().$new_Single_Single_Single(0.4399999976158142, 0.20000000298023224, 0.04500000178813934)];
+let ReefPalette_Rim = new Color().$new_Single_Single_Single(0.46000000834465027, 0.4000000059604645, 0.30000001192092896);
+let ReefPalette_Brain = new Color().$new_Single_Single_Single(0.17000000178813934, 0.15000000596046448, 0.05999999865889549);
+let ReefPalette_HeadRock = new Color().$new_Single_Single_Single(0.13500000536441803, 0.11500000208616257, 0.08500000089406967);
+let ReefPalette_ReefRock = new Color().$new_Single_Single_Single(0.17000000178813934, 0.11500000208616257, 0.08500000089406967);
+let ReefPalette_Grass = new Color().$new_Single_Single_Single(0.05000000074505806, 0.10000000149011612, 0.029999999329447746);
+let ReefPalette_Weed = new Color().$new_Single_Single_Single(0.07999999821186066, 0.08500000089406967, 0.02500000037252903);
 let WhaleRound_Breaths = [6, 33, 60, 87];
 let WhaleRound_height = null;
 let WhaleRound_pitch = null;
@@ -890,41 +997,41 @@ let WhaleRound_breath = null;
 { let j = 0;
 for (; (j <= x); (j = (j + 1 | 0))) { $put(WhaleRound_breath, j, WhaleRound_Full($f($f(j) * 0.10000000149011612)));
 }}
-let cM = $i($round(905));
-let aH = $i($round(1210));
-let cN = $i($round(1580));
+let di = $i($round(905));
+let bb = $i($round(1210));
+let dj = $i($round(1580));
 { let j = 0;
-for (; (j <= (cM + 1 | 0)); (j = (j + 1 | 0))) { $put(WhaleRound_height, j, WhaleRound_Shallow($f($f(j) * 0.10000000149011612)));
+for (; (j <= (di + 1 | 0)); (j = (j + 1 | 0))) { $put(WhaleRound_height, j, WhaleRound_Shallow($f($f(j) * 0.10000000149011612)));
 }}
 { let j = 0;
-for (; (j <= cM); (j = (j + 1 | 0))) { $put(WhaleRound_pitch, j, $f($f(Math.atan2($f($at(WhaleRound_height, (j + 1 | 0)) - $at(WhaleRound_height, ($7 = (j - 1 | 0), (($7 > 0) ? $7 : 0)))), $f(0.20000000298023224 * ((j > 0) ? 2 : 1)))) * 57.295780181884766));
+for (; (j <= di); (j = (j + 1 | 0))) { $put(WhaleRound_pitch, j, $f($f(Math.atan2($f($at(WhaleRound_height, (j + 1 | 0)) - $at(WhaleRound_height, ($7 = (j - 1 | 0), (($7 > 0) ? $7 : 0)))), $f(0.20000000298023224 * ((j > 0) ? 2 : 1)))) * 57.295780181884766));
 }}
-let r = $at(WhaleRound_pitch, cM);
-{ let j = (cM + 1 | 0);
-for (; (j <= aH); (j = (j + 1 | 0))) { let bm = $f($f(j) * 0.10000000149011612);
-$put(WhaleRound_pitch, j, ((bm < 109) ? $f(r + $f($f((-76) - r) * Mathf_Clamp01(($8 = $f($f(bm - 90.5) / 7.5), $9 = Mathf_Clamp01($8), $10 = $f($f($f($f((-2) * $9) * $9) * $9) + $f($f(3 * $9) * $9)), $f($f(1 * $10) + $f(0 * $f(1 - $10))))))) : $f((-76) + $f($f(0 - (-76)) * Mathf_Clamp01(($11 = $f($f(bm - 109) / 12), $12 = Mathf_Clamp01($11), $13 = $f($f($f($f((-2) * $12) * $12) * $12) + $f($f(3 * $12) * $12)), $f($f(1 * $13) + $f(0 * $f(1 - $13)))))))));
+let r = $at(WhaleRound_pitch, di);
+{ let j = (di + 1 | 0);
+for (; (j <= bb); (j = (j + 1 | 0))) { let as_ = $f($f(j) * 0.10000000149011612);
+$put(WhaleRound_pitch, j, ((as_ < 109) ? $f(r + $f($f((-76) - r) * Mathf_Clamp01(($8 = $f($f(as_ - 90.5) / 7.5), $9 = Mathf_Clamp01($8), $10 = $f($f($f($f((-2) * $9) * $9) * $9) + $f($f(3 * $9) * $9)), $f($f(1 * $10) + $f(0 * $f(1 - $10))))))) : $f((-76) + $f($f(0 - (-76)) * Mathf_Clamp01(($11 = $f($f(as_ - 109) / 12), $12 = Mathf_Clamp01($11), $13 = $f($f($f($f((-2) * $12) * $12) * $12) + $f($f(3 * $12) * $12)), $f($f(1 * $13) + $f(0 * $f(1 - $13)))))))));
 let k = $f($at(WhaleRound_pitch, j) * 0.01745329238474369);
-let cO = $f($f(0.25 + $f($f(2.700000047683716 - 0.25) * Mathf_Clamp01(($14 = $f($f(bm - 98.5) / 5), $15 = Mathf_Clamp01($14), $16 = $f($f($f($f((-2) * $15) * $15) * $15) + $f($f(3 * $15) * $15)), $f($f(1 * $16) + $f(0 * $f(1 - $16))))))) * Mathf_Clamp01($f($f(121 - bm) / 6)));
-let cP = $f(2 + $f($f(cO - 2) * Mathf_Clamp01(($17 = $f($f(bm - 90.5) / 3), $18 = Mathf_Clamp01($17), $19 = $f($f($f($f((-2) * $18) * $18) * $18) + $f($f(3 * $18) * $18)), $f($f(1 * $19) + $f(0 * $f(1 - $19)))))));
-$put(WhaleRound_height, j, $f($at(WhaleRound_height, (j - 1 | 0)) + $f($f(cP * $f(Math.sin(k))) * 0.10000000149011612)));
-$put(WhaleRound_behind, j, $f($at(WhaleRound_behind, (j - 1 | 0)) + $f($f(2 - $f(((cP < 2) ? cP : 2) * $f(Math.cos(k)))) * 0.10000000149011612)));
+let dk = $f($f(0.25 + $f($f(2.700000047683716 - 0.25) * Mathf_Clamp01(($14 = $f($f(as_ - 98.5) / 5), $15 = Mathf_Clamp01($14), $16 = $f($f($f($f((-2) * $15) * $15) * $15) + $f($f(3 * $15) * $15)), $f($f(1 * $16) + $f(0 * $f(1 - $16))))))) * Mathf_Clamp01($f($f(121 - as_) / 6)));
+let dl = $f(2 + $f($f(dk - 2) * Mathf_Clamp01(($17 = $f($f(as_ - 90.5) / 3), $18 = Mathf_Clamp01($17), $19 = $f($f($f($f((-2) * $18) * $18) * $18) + $f($f(3 * $18) * $18)), $f($f(1 * $19) + $f(0 * $f(1 - $19)))))));
+$put(WhaleRound_height, j, $f($at(WhaleRound_height, (j - 1 | 0)) + $f($f(dl * $f(Math.sin(k))) * 0.10000000149011612)));
+$put(WhaleRound_behind, j, $f($at(WhaleRound_behind, (j - 1 | 0)) + $f($f(2 - $f(((dl < 2) ? dl : 2) * $f(Math.cos(k)))) * 0.10000000149011612)));
 }
 }
-{ let j = (aH + 1 | 0);
-for (; (j <= x); (j = (j + 1 | 0))) { let bm = $f($f(j) * 0.10000000149011612);
-let cQ = WhaleRound_Shallow($f(bm - 190));
-$put(WhaleRound_height, j, ((bm < 158) ? ($20 = $at(WhaleRound_height, aH), $f($20 + $f($f((-38) - $20) * Mathf_Clamp01(($21 = $f($f(bm - 121) / 14), $22 = Mathf_Clamp01($21), $23 = $f($f($f($f((-2) * $22) * $22) * $22) + $f($f(3 * $22) * $22)), $f($f(1 * $23) + $f(0 * $f(1 - $23)))))))) : $f((-38) + $f($f(cQ - (-38)) * Mathf_Clamp01(($24 = $f($f(bm - 158) / 32), $25 = Mathf_Clamp01($24), $26 = $f($f($f($f((-2) * $25) * $25) * $25) + $f($f(3 * $25) * $25)), $f($f(1 * $26) + $f(0 * $f(1 - $26)))))))));
-$put(WhaleRound_behind, j, $f($at(WhaleRound_behind, aH) * $f(1 - ($27 = $f($f(bm - 121) / 69), $28 = Mathf_Clamp01($27), $29 = $f($f($f($f((-2) * $28) * $28) * $28) + $f($f(3 * $28) * $28)), $f($f(1 * $29) + $f(0 * $f(1 - $29)))))));
+{ let j = (bb + 1 | 0);
+for (; (j <= x); (j = (j + 1 | 0))) { let as_ = $f($f(j) * 0.10000000149011612);
+let dm = WhaleRound_Shallow($f(as_ - 190));
+$put(WhaleRound_height, j, ((as_ < 158) ? ($20 = $at(WhaleRound_height, bb), $f($20 + $f($f((-38) - $20) * Mathf_Clamp01(($21 = $f($f(as_ - 121) / 14), $22 = Mathf_Clamp01($21), $23 = $f($f($f($f((-2) * $22) * $22) * $22) + $f($f(3 * $22) * $22)), $f($f(1 * $23) + $f(0 * $f(1 - $23)))))))) : $f((-38) + $f($f(dm - (-38)) * Mathf_Clamp01(($24 = $f($f(as_ - 158) / 32), $25 = Mathf_Clamp01($24), $26 = $f($f($f($f((-2) * $25) * $25) * $25) + $f($f(3 * $25) * $25)), $f($f(1 * $26) + $f(0 * $f(1 - $26)))))))));
+$put(WhaleRound_behind, j, $f($at(WhaleRound_behind, bb) * $f(1 - ($27 = $f($f(as_ - 121) / 69), $28 = Mathf_Clamp01($27), $29 = $f($f($f($f((-2) * $28) * $28) * $28) + $f($f(3 * $28) * $28)), $f($f(1 * $29) + $f(0 * $f(1 - $29)))))));
 }
 }
-{ let j = (aH + 1 | 0);
+{ let j = (bb + 1 | 0);
 for (; (j < x); (j = (j + 1 | 0))) { $put(WhaleRound_pitch, j, $f($f(Math.atan2($f($at(WhaleRound_height, (j + 1 | 0)) - $at(WhaleRound_height, (j - 1 | 0))), 0.4000000059604645)) * 57.295780181884766));
 }}
 $put(WhaleRound_pitch, x, $at(WhaleRound_pitch, 0));
 $put(WhaleRound_height, x, $at(WhaleRound_height, 0));
 }
 }
-export const ReefShape$ = { SwaysOut: 1, make: (...a) => new ReefShape().$new(...a), fresh: () => new ReefShape() };
+export const ReefShape$ = { RockSkin: 0, FineSkin: 3, FoldedSkin: 6.800000190734863, SwaysOut: 1, make: (...a) => new ReefShape().$new(...a), CoralInLife: ReefShape_CoralInLife, FootInLife: ReefShape_FootInLife, GreenInLife: ReefShape_GreenInLife, fresh: () => new ReefShape() };
 export const Schooling$ = { Neighbours: 6, HunterWithin: 5.5, SwimmerWithin: 3, AlarmWithin: 12, UnderSurface: 0.44999998807907104, OverBed: 0.4000000059604645, Give: 0.20000000298023224, make: (...a) => new Schooling().$new(...a), KeepInWater: Schooling_KeepInWater, fresh: () => new Schooling() };
 export const Shoal$ = { fresh: () => new Shoal() };
 export const FishKind$ = { get Bait() { return FishKind_Bait; }, get Reef() { return FishKind_Reef; }, get Damsel() { return FishKind_Damsel; }, get Parrot() { return FishKind_Parrot; }, get Jack() { return FishKind_Jack; }, get Shark() { return FishKind_Shark; }, get All() { return FishKind_All; }, fresh: () => new FishKind() };

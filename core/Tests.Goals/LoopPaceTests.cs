@@ -124,7 +124,7 @@ public class LoopPaceTests
             journal.Record(new Deed(DeedKind.Reached, "", city, 1, 1));
             journal.Claim(a, city, new Hoard(HoardKind.Purse));
         }
-        var purse = new Hoard(HoardKind.Strongbox) { coins = 650 };
+        var purse = new Hoard(HoardKind.Strongbox) { coins = 850 };
         purse.Add(ShipPrice.Timber, 10);
         purse.Add(ShipPrice.Resin, 6);
         purse.Add(ShipPrice.WovenSail, 3);
@@ -138,7 +138,7 @@ public class LoopPaceTests
         var yard = new Shipyard(city);
         var (journal, box) = Ready(city, 5);
         Assert.IsFalse(yard.Order(home, journal, box, box, 0.0), "not at home");
-        Assert.AreEqual(650, box.coins, "nothing paid at home");
+        Assert.AreEqual(850, box.coins, "nothing paid at home");
         Assert.IsTrue(yard.Order(city, journal, box, box, 100.0));
         Assert.AreEqual(50, box.coins);
         Assert.AreEqual(0, box.Has(ShipPrice.Timber) + box.Has(ShipPrice.Resin) + box.Has(ShipPrice.WovenSail));
@@ -161,7 +161,7 @@ public class LoopPaceTests
         box.Take(ShipPrice.WovenSail, 1);
         StringAssert.Contains("woven sail", yard.Lacks(city, journal, box, box));
         Assert.IsFalse(yard.Order(city, journal, box, box, 0.0));
-        Assert.AreEqual(650, box.coins, "nothing taken when one thing lacks");
+        Assert.AreEqual(850, box.coins, "nothing taken when one thing lacks");
         Assert.AreEqual(10, box.Has(ShipPrice.Timber));
     }
 }

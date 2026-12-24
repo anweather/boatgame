@@ -88,6 +88,8 @@ in `SoundParts/CREDITS.md`), while whoever lays the town has handed over its roo
 `node tools/sound/town.mjs twin cap-landing`; `core/Tests.Sound/TownHearingTests` holds them together. What sounds, where and
 when, and how to make it again: `../../../../../docs/design/cities/cap/sound.md`.
 The home village is heard the same way (`-village-weather`): its list is written by `City/Game/HomeVillageHeard`, its three loops by `tools/sound/home-village.py`; rain takes a loop down by its `wet`.
+**The animals people keep (#99):** `BeastRecipes`: the crow, the hen's talk and squawk, the dog's one bark, claws on planks; asked for by name
+(`BeastSounds`, the city's). Judged by number only (`core/Tests.Sound/BeastVoicesTests`).
 
 ## As a module (R25)
 
@@ -278,6 +280,14 @@ what grows within 40 m and the wind there make it, from where most of it stands.
 
 **The legends' (#1633, #1635):** `LegendRecipes`: the hush, the rush, the first bird, a drip, a breath, asked for by name
 (`Legend: hush` and so on) at the moments of `LegendHeard`. Nobody has judged them by ear.
+
+**What was new and silent (what one hears):** `HereRecipes` (four takes of each, none twice running), asked for by `World/HeardHere`: names, loudness, how
+far each is heard, how late (a tread by the rock, all else by the air), and how much it matters when all 40 voices are busy (`VoiceRoom`: the least goes
+first; a sound not named there matters as `Usual`, so nothing changed for the rest). When each is heard is plain and lies by what makes it:
+`Legend/DinosaurVoices`, `Life/BirdsMurmur` (the birds' murmur, `WorldSound.Rookery`; it stops at the hush, the wind goes on), `Life/Ashore/AshoreHeard`,
+`World/AfloatHeard`, `IslandMaker/City/HomeVillage/HomeRuinHeard`, `City/Game/AboardHeard`, `People/ActsHeard`; `World/Uneven` gives moments never evenly
+apart. `soundrender heard <folder> [levels] [-sound-2]` writes the page's sounds or how far each is heard; the page:
+`../../../../../docs/design/studies/what-one-hears/listen.html`. Nobody has judged them by ear.
 
 ## The whale (#1502)
 

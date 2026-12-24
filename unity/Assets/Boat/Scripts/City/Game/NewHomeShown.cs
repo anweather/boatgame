@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The new village drawn and stood on where the Evening Door is raised (#1631, NewHomeMade): every LooksEvery it asks on a worker what stands now, and what has changed since is made within the frame's one budget (FrameShare) and put in the old one's place in one frame, never with a gap. A thing is drawn whole in its own paints within NearTo of the eye and beyond it in one draw. Its solids come with it, its lamps are hung (HomeVillageLamps) and its fire burns as the home village's does, by the camp until everybody has a roof and then in the middle of the homes.
+// The new village drawn and stood on where the Evening Door is raised (#1631, NewHomeMade): every LooksEvery it asks on a worker what stands now, and what has changed since is made within the frame's one budget (FrameShare) and put in the old one's place in one frame, never with a gap. A thing is drawn whole in its own paints within NearTo of the eye and beyond it in one draw. Its solids come with it, its lamps are hung (HomeVillageLamps), each lit at its own hour of the evening (NewHomeEvening), the ship's bell rung once with the last of them, and its fire burns as the home village's does, by the camp until everybody has a roof and then in the middle of the homes.
 public sealed class NewHomeShown : MonoBehaviour
 {
-    public const float LooksEvery = 2f, NearTo = 55f, LetsGoPast = 62f, FireSize = 1.1f;
+    public const float LooksEvery = 2f, NearTo = 55f, LetsGoPast = 62f, FireSize = 1.1f, BellLevel = 0.5f, BellPitch = 0.86f, BellNear = 6f, BellFar = 260f;
 
     sealed class Drawn
     {
@@ -20,7 +20,7 @@ public sealed class NewHomeShown : MonoBehaviour
     readonly Dictionary<string, Drawn> drawn = new();
     readonly Queue<NewHomeMade.Piece> toMake = new();
     readonly List<Drawn> ready = new();
-    float nextLook;
+    float nextLook, heard = float.NaN;
     bool swaps;
     Transform all;
     HomeVillageLamps lamps;
@@ -78,6 +78,25 @@ public sealed class NewHomeShown : MonoBehaviour
         if (swaps) Make();
         Near();
         Fire();
+        Bell();
+    }
+
+    float Hour
+    {
+        get
+        {
+            var sky = SkyInScene.Handed;
+            return sky.Here ? sky.HourAt(GameClock.World, EveningDoorPlace.Centre) : TalkSettings.Default.HourAt(GameClock.World, World.Of(EveningDoorPlace.Centre));
+        }
+    }
+
+    void Bell()
+    {
+        float hour = Hour, was = heard;
+        heard = hour;
+        if (float.IsNaN(was) || was >= NewHomeEvening.Last || hour < NewHomeEvening.Last || hour - was > 1f || !drawn.TryGetValue("life " + LifeKind.Bell, out var bell) || !bell.piece.stood.solid) return;
+        if (bell.piece.stood.key.EndsWith("begun")) return;
+        Sounds.Once("Bell: rung", bell.root.transform.position + Vector3.up * 1.9f, BellLevel, BellPitch, BellNear, BellFar);
     }
 
     void Take(NewHomeMade now)
@@ -116,9 +135,14 @@ public sealed class NewHomeShown : MonoBehaviour
         if (!lit) return;
         if (lamps != null) Destroy(lamps.gameObject);
         var at = new List<(Vector3, float)>();
+        var whose = new List<Stood>();
         foreach (var p in made.pieces)
-            foreach (var (lamp, wide) in p.lamps) at.Add((lamp + transform.position, wide));
-        lamps = at.Count > 0 ? HomeVillageLamps.Hang(all, at) : null;
+            foreach (var (lamp, wide) in p.lamps)
+            {
+                at.Add((lamp + transform.position, wide));
+                whose.Add(p.stood);
+            }
+        lamps = at.Count > 0 ? HomeVillageLamps.Hang(all, at, k => NewHomeEvening.Lit(whose[k], Hour)) : null;
     }
 
     Drawn MakeOne(NewHomeMade.Piece p)

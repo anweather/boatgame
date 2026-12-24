@@ -1077,8 +1077,8 @@ holds her plan's sum, her triangles (60,000 outside, 40,000 inside, whatever she
 
 **In play** (compiled against Unity's own assemblies, not yet seen in Unity; `core/Tests.Boats/ShipInPlayTests.cs`):
 
-- **Her story** (`ShipStory`, `ShipLook.Story`): her name, the keepsakes of the cities she has called at, the last night, the pieces paid
-  for and at whose yard. New until her first call, lived in after it. One line of text, saved (`SaveGame.shipStory`, version 36) and shared
+- **Her story** (`ShipStory`, `ShipLook.Story`): her name, the keepsakes of the cities she has called at, the last
+  night. What is paid for of her is not here: `CrewBook` (`Asks/`) counts it. New until her first call, lived in after it. One line of text, saved (`SaveGame.shipStory`, version 38) and shared
   (`NetBoat`'s `story`, through `BoatSharing`); any change draws her again. The Debug page has rows for the next keepsake,
   the last night and new; `-ship-made lived-in` or `-ship-made last-night` starts her there, for the tools.
 - **Laid and drawn:** `ShipLaid` (a worker) parts her pieces by what they move with and her insides by room; `ShipMadeShown` makes the meshes 8
@@ -1091,8 +1091,25 @@ holds her plan's sum, her triangles (60,000 outside, 40,000 inside, whatever she
 - **Ground tackle on the fore deck** (`ShipGround`): the hand, the coil, the cone, the painter and the stone at the port cathead. Only the look and
   the handles moved: `Anchor.cleat`, `SeaAnchor.stem` and `PainterCleat`, where they pull at her, are as they were.
 - **Lamps:** `ShipLampLights` picks the six nearest that can be seen, `ShipLampsShown` lights them and hangs a glow on every one.
-- **At a city:** `City/Game/ShipAtCities` gives the keepsake when she lies still by the quay (`ShipCalls`) and stands her paid pieces on the yard's slip.
+- **At a city:** `City/Game/ShipAtCities` gives the keepsake when she lies still by the quay (`ShipCalls`) and stands her paid pieces (`CrewBook.Here.PiecesPaid`) on the yard's slip.
 - **As the game draws her, without Unity:** a bench scene's key with the word `played` (`ship-played-port-way`).
+
+## The ship on the slip (`-ship-on-the-slip`, off; it needs `-ship-made`)
+
+The whole yard, her five stages by days' work, and her launch (#1655); the study with its pictures and film: `docs/design/studies/ship-on-the-slip/`.
+Without the switch the older slip (`ShipMadeSlip`) stands as before. All plain, in `core/Tests.Boats/SlipTests.cs`; Unity's half is `City/Game/SlipInPlay`.
+
+- **`ShipDress.onSlip`** makes `ShipMade.Pieces` hand to `SlipShip`: her own parts (`ShipMadeHull` and the rest), `done` eighths of the way
+  to the next stage, `more` planks beyond that, `only` one plank by itself, `greyed`, `unlaid` (the yard with nothing of her). What is on her when: `SlipGrowth`.
+- **`SlipLie`** is a city's slope; `World` puts a place of hers over the sea. In her own frame the ground is flat at `SlipYard.G` (-6.7, lower
+  than `ShipMadeSlip.Ground`, so that one can walk under her). Everything of the yard lies within 8 m of her middle line and `headEnds` of her bow.
+- **`SlipLaid`** merges it all, a mesh a look: at most 51,953 triangles in 50 draws outside, 23,608 within. `SlipWalk` is every floor and wall as boxes.
+- **`SlipLaunch(lie)`** is the launch as poses by seconds since the call: no odds, worked out in about 0.1 s. `Ring` is the wave it opens.
+- **`SlipSeen.Look`** is why she never grows while somebody looks: only a plank (or a frame) each `WatchedEvery`; all the rest waits `UnseenFor` unseen.
+- **`ShipStory`** keeps the launch, where she rests and the wedge, at its line's end once she is launched; what is paid, and when, is the crew's book's (`CrewBook`, `Goals/SlipDays`).
+- **`BoatAfloat.Carried`** holds a boat to a way of its own (the launch) in place of the sea; given nothing back it lets her go. A save meanwhile keeps where she will rest.
+- **Gotchas:** her keel is deepest amidships, so blocks as high as her ends would stand in her way: they are split down once the cradle has her (`BlockTop`).
+  The staging abaft `StruckForTheLaunch` is gone by the launch, for her middle is broader than her stern.
 
 ## The ship sized to the player (B360)
 

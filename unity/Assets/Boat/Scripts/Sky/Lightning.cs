@@ -62,6 +62,13 @@ public class Lightning : MonoBehaviour
         called.Add(new Called { at = at, foot = foot, head = head });
         Calls++;
     }
+    static double comingTill = double.NegativeInfinity;
+
+    public static void ComingWithin(float seconds) => comingTill = System.Math.Max(comingTill, GameClock.World + seconds);
+
+    static bool CanFlash(double now, int stormsInReach) => stormsInReach > 0 || called.Count > 0 || Held != null || now <= comingTill && now > comingTill - ComingLongest;
+
+    const double ComingLongest = 60.0;
     readonly Dictionary<long, long> seen = new();
     long seenSpell;
     readonly Vector3[] path = new Vector3[18];
@@ -130,6 +137,7 @@ public class Lightning : MonoBehaviour
 
     void OnDisable()
     {
+        SkyParts.FlashNow = false;
         Shader.SetGlobalVector(FlashColorId, Vector4.zero);
         Shader.SetGlobalVector(SeaFlashId, Vector4.zero);
         Shader.SetGlobalVector(SeaFlashAtId, Vector4.zero);
@@ -255,6 +263,7 @@ public class Lightning : MonoBehaviour
         Striking = strike && bright > 0f;
         Count(bright, strike, strikeKey, strikeSpell, sky, eye);
 
+        SkyParts.FlashNow = flicker > 0f || CanFlash(now, storms.Count);
         Shader.SetGlobalVector(FlashColorId, (Vector4)(Tint * (flicker * 2.2f)));
         Shader.SetGlobalVector(FlashPlaceId, new Vector4(place.x, place.y, place.z, 0f));
         Shader.SetGlobalVector(SeaFlashId, (Vector4)(Tint * (bright * 1.5f)));

@@ -18,9 +18,11 @@ public sealed class HomeStormInPlay : MonoBehaviour
     string text, arrived;
     bool timed;
     float day, nextTell;
-    int seed;
+    int seed, sheltered;
     RuiningStorm.Now blowing;
     double blowingAt = double.NaN;
+    readonly List<HeardThing> heard = new();
+    float heardTo = float.PositiveInfinity;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
@@ -47,6 +49,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
         RuinKept.BirdsHome = (roost, clock) => (World.Of(roost) - IslandPlan.Home(seed).centre).magnitude < IslandPlan.Home(seed).half * 1.5f ? RuiningStorm.BirdsHome(Pace.Settings, clock) : 1f;
         RuinKept.Blows = at => Storm == null || (at - Storm.plan.site.middle).magnitude > IslandPlan.Home(seed).half * 1.5f ? Vector2.zero : Storm.Blows(at, Blowing());
         RuinKept.SeaOver = at => Storm == null ? 0f : Storm.SeaOver(at, Since);
+        Sounds.Stillness = () => Storm == null ? 0f : HomeRuinHeard.Still(Since - Storm.ruin.storm.Over, Storm.ruin.storm.shape.Blow(Since) * Storm.ruin.storm.wind);
         RuinKept.ComesTo = () => Storm == null ? null : (InScene(Storm.UnderTheHill.at), Storm.UnderTheHill.facing);
     }
 
@@ -66,6 +69,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
         RuinKept.Blows = null;
         RuinKept.SeaOver = null;
         RuinKept.ComesTo = null;
+        Sounds.Stillness = null;
         if (Instance == this) Instance = null;
     }
 
@@ -141,12 +145,15 @@ public sealed class HomeStormInPlay : MonoBehaviour
                 Pace.Use(pace);
             }
         }
+        if (Storm != null && making == null && Since < Storm.LeavesFrom - StormOverHome.OutBefore && SingersShown.Sheltered.Count != sheltered) Storm = null;
         if (Storm == null && making == null)
         {
             day = pace[RuiningStorm.RuinDay];
             int world = seed;
             string said = text;
-            making = Task.Run(() => StormOverHome.Of(world, pace, said));
+            var guests = SingersShown.Sheltered;
+            sheltered = guests.Count;
+            making = Task.Run(() => StormOverHome.Of(world, pace, said, guests));
         }
         if (making is { IsCompleted: true })
         {
@@ -163,9 +170,20 @@ public sealed class HomeStormInPlay : MonoBehaviour
         if (Storm == null) return;
         if (shown == null && Village.Instance != null && Village.Instance.transform.Find("Home village") != null) shown = HomeStormShown.Of(Village.Instance, Storm);
         if (shown != null) shown.At(Since, (float)pace.DaySeconds);
+        Hear(Since);
         if (!Shared.Keeper || !Shared.Together || Since < 0f || !GameClock.Reached(nextTell)) return;
         nextTell = GameClock.Next(TellsEvery);
         Shared.Send.RuinText(Storm.ruin.Text);
+    }
+
+    void Hear(float since)
+    {
+        float from = heardTo;
+        heardTo = since;
+        if (Camera.main is not { } eye) return;
+        HomeRuinHeard.Between(Storm.ruin, from, since, heard);
+        var origin = World.InScene(Vector2.zero);
+        HeardHere.Play(heard, new Vector3(origin.x, 0f, origin.y), eye.transform.position);
     }
 
     void Reads()

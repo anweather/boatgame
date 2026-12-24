@@ -447,6 +447,39 @@ public class AshoreLifeTests
             Assert.IsTrue(may.All(m => m.kind != AshoreKind.Deer || m.least >= 100f));
         }
         Assert.AreNotEqual(string.Join(",", Life("downs", 7).herds.Select(h => (h.kind, h.count))), string.Join(",", Life("downs", 12).herds.Select(h => (h.kind, h.count))), "two islands of a kind differ");
-        foreach (AshoreKind kind in Enum.GetValues(typeof(AshoreKind))) Assert.IsNotEmpty(AshoreTable.Tells(kind).tells);
+        for (var kind = AshoreKind.Crab; (int)kind < AshorePose.Count; kind++) Assert.IsNotEmpty(AshoreTable.Tells(kind).tells);
+    }
+
+    [Test]
+    public void TheFrogsSingAfterDarkAndHushRoundWhoeverComes()
+    {
+        var ground = Ground("jungle");
+        var life = new AshoreLife(ground, Hour, _ => 8f, null, null);
+        var frogs = life.herds.OfType<FrogBank>().Single();
+        List<HeardThing> Heard(float hour, Vector2? who)
+        {
+            foreach (var h in life.herds) h.Forget();
+            var heard = new List<HeardThing>();
+            var crew = new AshoreTrack();
+            for (int k = 0; k < 400; k++)
+            {
+                double clock = 5000.0 + k * 0.05;
+                long tick = AshoreTrack.TickOf(clock);
+                if (tick != crew.Newest)
+                {
+                    crew.Begin(tick);
+                    if (who is { } p) crew.Put(tick, 0, p);
+                }
+                var now = new AshoreNow { clock = clock, hour = hour, hourSeconds = Hour, held = true };
+                life.Step(now, crew);
+                if (k > 100) AshoreHeard.Hear(life, new Vector3(frogs.home.x + 12f, 2f, frogs.home.y), clock - 0.05, now, heard);
+            }
+            return heard.FindAll(h => h.name == HeardHere.Frog);
+        }
+        int alone = Heard(21f, null).Count;
+        Assert.Greater(alone, 25);
+        Assert.IsEmpty(Heard(12f, null), "not by day");
+        Assert.Less(Heard(21f, frogs.home).Count, alone, "fewer round whoever stands there");
+        Assert.Greater(Heard(21f, null).Select(h => h.pitch).Distinct().Count(), 10, "each its own voice");
     }
 }

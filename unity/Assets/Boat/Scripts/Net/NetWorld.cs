@@ -129,7 +129,11 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void AnimalHand(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock) => AnimalHandRpc(island, herd, which, deed, take, who, at, clock);
     public void WhaleTurned(long group, double begins, Vector3 wayAndSide, float draught, double seen, Vector2 at, Vector2 going) => WhaleTurnedRpc(group, begins, wayAndSide, draught, seen, at, going);
     public void WhaleStruck(long group, double at) => WhaleStruckRpc(group, at);
+    public void ShoresText(string text) => ShoresTextRpc(text);
+    public void ShoreDeed(int thing, string boat, Vector3 at) => ShoreDeedRpc(thing, boat, at);
     public void Pack(long island, byte[] told) => PackRpc(island, told);
+    public void ClothTaken(string player) => ClothTakenRpc(player);
+    public void SailTaken(int mast) => SailTakenRpc(mast);
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
@@ -220,9 +224,24 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     [Rpc(SendTo.NotServer)]
     public void WhaleStruckRpc(long group, double at) => Shared.WhaleStruckTold?.Invoke(group, at);
 
+    [Rpc(SendTo.NotServer)]
+    public void ShoresTextRpc(string text) => Shared.ShoresTold?.Invoke(text);
+
+    [Rpc(SendTo.Server)]
+    public void ShoreDeedRpc(int thing, string boat, Vector3 at) => Shared.ShoreDone?.Invoke(thing, boat, at);
+
+    [Rpc(SendTo.Server)]
+    public void ClothTakenRpc(string player) => Shared.ClothAsked?.Invoke(player);
+
+    [Rpc(SendTo.Server)]
+    public void SailTakenRpc(int mast) => Shared.SailAsked?.Invoke(mast);
+
     [Rpc(SendTo.Server)]
     public void HaulLineRpc(string boat) => TrailedLines.HauledHere(boat);
-    [Rpc(SendTo.Everyone)] public void AnimalHandRpc(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock) => AnimalsAtHand.Heard(island, herd, which, deed, take, who, at, clock);
+    [Rpc(SendTo.Everyone)] public void AnimalHandRpc(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock)
+    {
+        if (Shared.AnimalSaid?.Invoke(island, herd, which, deed, take, who, at, clock) != true) AnimalsAtHand.Heard(island, herd, which, deed, take, who, at, clock);
+    }
 
     [Rpc(SendTo.NotMe)] public void PackRpc(long island, byte[] told) => PackAtHand.Heard(island, told);
 

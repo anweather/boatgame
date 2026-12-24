@@ -55,6 +55,8 @@ test('B38: only a build line said since this build began counts, and only Succee
   assert.equal(tour.buildWorked(tour.buildSaid([...before, mark, 'Mac build: Succeeded, 901 MB, 290 s, 0 errors'], mark, 'Mac')), true);
   assert.equal(tour.buildWorked(tour.buildSaid(['Mac build: Succeeded, 901 MB, 290 s, 0 errors'], mark, 'Mac')), true);
   assert.equal(tour.buildSaid([mark, 'Windows build: Succeeded, 1 MB, 1 s, 0 errors'], mark, 'Mac'), null);
+  assert.equal(tour.buildLooks(['Mac looks: old', mark, 'Mac looks: all or none; 812 shader variants asked for\n  at WindowsBuild'], mark, 'Mac'), 'Mac looks: all or none; 812 shader variants asked for');
+  assert.equal(tour.buildLooks(['Mac looks: old', mark], mark, 'Mac'), null);
 });
 
 test('B38: a run whose build failed leaves no stamp, so the next run builds again', () => {

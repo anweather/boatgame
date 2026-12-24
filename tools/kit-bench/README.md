@@ -56,6 +56,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
   is the places `home-village-eye` and `home-village-after`, whose people come down at first light unless told otherwise.
   `--film frames,a second,from` draws the real ones moving, so many pictures from so many seconds after the hour
   (`docs/design/studies/149-villages-alive/film.mjs` joins them).
+- `--beasts 1` with `--hour`: the home village's animals too (#99), with `sail`, `known`, `rain<hour>`, `wind<hour>`, `fish:u:v`, `hold` or `alone` joined by `+`.
 - `--figure x,z[,up[,turn[,pose]]]`, as often as wanted, one more; the
   poses are `poses` in `bench.mjs` (a sitter's `up` is the deck's).
 - `--time seconds` the place at that moment of its own clock, where it moves by itself; the eye rides what moves, unless `--hovers`.
@@ -135,6 +136,7 @@ Nothing shared may name a place: `PlaceListTests` reads the grounds, the kinds a
 | the bone city | `city-from-ground/quarters/bone/views.json` |
 | the ordinary islands' farmsteads, hamlets and villages | `island-homes/views.json`, written by `islands homes-laid views`; `BENCH_CAST=<folder of .cast files>` gives their people their clothes |
 | the crew's ship | `ship-made/views.json` (keys `ship-...`: `Meshes/ShipScene.cs`) |
+| the crew's ship on the slip and her launch | `ship-on-the-slip/views.json` (keys `slip-<keel, ribs, planks, deck, whole>-<eighths done>`, `slip-launch` with `--time`: `Meshes/SlipScene.cs`) and its `film.mjs` |
 | the village's people aboard the ship | `everybody-aboard/views.json` (a ship's key with `aboard` and a moment: `Meshes/AboardScene.cs`; its films by its own `film.mjs`) |
 | the village landing at its new home, and the first night | `they-land/film.mjs` |
 | the crew's raft | `raft-made/views.json`, for `raft.mjs`: its own form, a view its steps, sea, light and who is aboard |

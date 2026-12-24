@@ -2,7 +2,7 @@
 import { Color$, ReefShape$, Vector3$ } from './underrules.js';
 
 export const Things = 16, Coarser = [0, 0.16, 0.5], Unit = 0.002, Corner = 16;
-const What = ['Branching', 'Boulder', 'Table', 'Plate', 'Fan', 'Grass'];
+const What = { 0: 'Branching', 5: 'Grass' }, InLife = { 2: 0.5, 3: 0.7, 4: 0.9 }, Roomy = 99;
 
 export function readOf(bytes, many) {
   const b = (k, i) => bytes[k * many + i], half = (k, i) => b(k, i) | (b(k + 1, i) << 8);
@@ -16,6 +16,8 @@ export function shaped(read, first, n) {
     const t = read(i), at = Vector3$.make_Single_Single_Single(...t.at), c = Color$.make_Single_Single_Single_Single(...t.colour, 1);
     shape.scatter = t.scatter;
     if (t.what === 1) shape.Boulder(at, t.size, c, t.lumps);
+    else if (t.what === 6) shape.Knobbed(at, t.size, c, t.lumps, 0);
+    else if (InLife[t.what]) shape.InLife(at, InLife[t.what], t.size, c, Roomy);
     else shape[What[t.what]](at, t.size, c);
     ends.push(shape.verts.length);
   }

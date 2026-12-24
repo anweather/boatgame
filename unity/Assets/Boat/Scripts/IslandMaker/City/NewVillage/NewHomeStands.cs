@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Everything that stands of the new village at a moment (#1631, D8), a list of separate things each with a key that changes only when the thing does, so whoever draws it makes again only what a hand has changed since: the camp's fire and its sails, a sail over two spars, with a mat for each sleeper; what was saved, stacked over the tide line, a stack gone as its things find a home; the timber the crew brought and nobody has used, a log at a time; each home at its step of rising (RisingHome) with its yard once it is lived in; the village's fire with its seats, the board, the stall, the loom under its roof, the gong; the hopping stones, two young palms by the oldest one's door and the taro; and the shore's canoes, racks and floats. In the plan's own metres; drawn by the kit bench and by the game (NewHomeShown) alike.
+// Everything that stands of the new village at a moment (#1631, D8), a list of separate things each with a key that changes only when the thing does, so whoever draws it makes again only what a hand has changed since: the camp's fire and its sails, a sail over two spars, with a mat for each sleeper; what was saved, stacked over the tide line, a stack gone as its things find a home; the timber the crew brought and nobody has used, a log at a time; each home at its step of rising (RisingHome) with its yard once it is lived in; the village's fire with its seats, the board, the stall, the loom under its roof, the gong; the hopping stones, two young palms by the oldest one's door; the shore's canoes, racks and floats; and after the last roof what comes every second day (NewHomeLife, NewLifeThings), the lamp and the plants by each home, and the years on its roof. In the plan's own metres; drawn by the kit bench and by the game (NewHomeShown) alike.
 public sealed class Stood
 {
-    public string key, name;
+    public string key, name, slot;
     public Func<KitRecipe> make;
     public Vector3 corner;
     public float turn, reach;
@@ -24,6 +24,7 @@ public sealed class NewHomeStands
     public readonly HomeVillagePlan plan;
     public readonly NewCamp camp;
     public readonly VillageRising rising;
+    public readonly NewHomeLife life;
     public readonly List<Stood> all = new();
 
     float Ground(Vector2 p) => plan.Ground(p);
@@ -38,21 +39,23 @@ public sealed class NewHomeStands
         plan = laid.village;
         camp = laid.camp;
         this.rising = rising;
+        life = NewHomeLife.On(laid);
         Camp();
         foreach (var h in plan.huts) Home(h);
         Commons();
         Shore();
+        Life();
     }
 
     public static List<Stood> At(NewVillagePlan laid, VillageRising rising, bool flames = true) => new NewHomeStands(laid, rising, flames).all;
 
-    void Put(string key, string name, Vector2 at, float turn, float reach, bool solid, Action<KitRecipe, Func<Vector2, float>> lay, int hut = -1)
+    void Put(string key, string name, Vector2 at, float turn, float reach, bool solid, Action<KitRecipe, Func<Vector2, float>> lay, int hut = -1, string slot = null)
     {
         float y = Ground(at);
         Vector2 z = HomeVillageSite.Compass(turn), x = new(z.y, -z.x);
         all.Add(new Stood
         {
-            key = key, name = name, corner = new Vector3(at.x, y, at.y), turn = turn, reach = reach, solid = solid, hut = hut,
+            key = key, name = name, corner = new Vector3(at.x, y, at.y), turn = turn, reach = reach, solid = solid, hut = hut, slot = slot,
             make = () =>
             {
                 var r = new KitRecipe("plain", name, BuildingRole.Street, true, 0f, 0f, 7) { floor = 0f };
@@ -67,28 +70,34 @@ public sealed class NewHomeStands
         var t = rising.Thing(RisingKind.Home, h.index) ?? rising.Thing(RisingKind.CanoeShed, h.index);
         int step = RisingHome.StepOf(t);
         if (step < 0) return;
-        all.Add(new Stood { key = $"home {h.index} {step}", name = h.name, corner = new Vector3(h.at.x, h.floor, h.at.y), turn = h.doorTo, reach = Mathf.Max(h.wide, h.deep) * 0.5f + 2f, solid = true, home = true, hut = h.index, make = () => RisingHome.Make(plan, h, step) });
+        float days = step < RisingHome.Steps ? 0f : (float)((rising.now - t.done) / RisingSettings.Default.daySeconds);
+        int aged = NewHomeLife.RoofStage(days);
+        all.Add(new Stood { key = aged > 0 ? $"home {h.index} {step} aged {aged}" : $"home {h.index} {step}", slot = $"home {h.index}", name = h.name, corner = new Vector3(h.at.x, h.floor, h.at.y), turn = h.doorTo, reach = Mathf.Max(h.wide, h.deep) * 0.5f + 2f, solid = true, home = true, hut = h.index, make = () => RisingHome.Make(plan, h, step, aged * NewHomeLife.RoofSteps) });
         if (step < RisingHome.Steps || h.form == HomeForm.Shed) return;
-        Put($"yard {h.index}", "what is about " + h.name, h.at, 0f, 9f, false, (r, _) =>
+        int green = NewHomeLife.PlantStage(days);
+        Put($"yard {h.index} grown {green}", "what is about " + h.name, h.at, 0f, 9f, false, (r, under) =>
         {
+            var plants = life.plants[h.index];
+            for (int k = 0; k < plants.Count; k++)
+            {
+                var at = plants[k].at - h.at;
+                NewLifeThings.Plant(r, new Vector3(at.x, under(at) - 0.03f, at.y), plants[k].kind, green, h.index * 9 + k);
+            }
+            if (life.lamps[h.index] is { } lamp)
+            {
+                var at = lamp - h.at;
+                NewLifeThings.Lamp(r, new Vector3(at.x, under(at), at.y), 2.1f, h.index + 90);
+            }
             foreach (var y in plan.things)
             {
                 if (y.hut != h.index || y.inside) continue;
                 var at = y.at - h.at;
                 ThingPieces.Put(r, ThingKit.Make(y.kind, y.variation, y.onWall), new Vector3(at.x, y.y - Ground(h.at), at.y), Quaternion.Euler(0f, y.turn, 0f) * Quaternion.Euler(0f, 0f, y.use is YardUse.Dropped or YardUse.Tipped && y.tipped > 0f ? 90f : y.lean));
             }
-        }, h.index);
+        }, h.index, $"yard {h.index}");
         if (h.index == HomeVillageData.Elders) Put("young palms", "two young palms from home", h.at + h.Front * (h.deep * 0.5f + 1.1f), h.doorTo, 2.5f, false, (r, under) =>
         {
             foreach (float s in new[] { -1f, 1f }) YoungPalm(r, new Vector3(s * 1.55f, under(new Vector2(s * 1.55f, 0f)), 0f), 1.5f + 0.25f * s, 3 + (int)s);
-        });
-        if (h.index == HomeVillageData.Kept) Put("taro", "the taro", h.at - h.Front * (h.deep * 0.5f + 2.6f), h.doorTo, 3f, false, (r, under) =>
-        {
-            for (int k = 0; k < 11; k++)
-            {
-                var at = new Vector2(-2.1f + 0.84f * (k % 6) + 0.2f * U(k, 8521), k < 6 ? 0f : 0.95f);
-                HomeParts.Taro(r, new Vector3(at.x, under(at), at.y), 0.55f + 0.3f * U(k, 8523), k + 40);
-            }
         });
     }
 
@@ -127,6 +136,12 @@ public sealed class NewHomeStands
             int step = rising.SailStep(rising.Under(s.huts[0]));
             if (step > 0) Put(step == VillageRising.SailSteps ? $"sail {k}" : $"sail {k} {step}", "a sail over two spars", s.at, s.turn, 4.5f, true, (r, under) => Sail(r, step == VillageRising.SailSteps ? s : s.Raised((float)step / VillageRising.SailSteps), own, under));
         }
+        for (int k = 0; k < camp.sails.Count; k++)
+        {
+            var s = camp.sails[k];
+            int own = k;
+            if (rising.UnderLeaves(rising.Under(s.huts[0]))) Put($"leaves {k}", "palm leaves over two spars", s.at, s.turn, 4.5f, true, (r, under) => Sail(r, s, own, under, true), slot: $"sail {k}");
+        }
         foreach (var s in camp.stacks)
         {
             if (!rising.deeds.Saved(s.thing) || Taken(s.thing) || !rising.Stacked(s.thing)) continue;
@@ -152,7 +167,23 @@ public sealed class NewHomeStands
         _ => true,
     };
 
-    static void Sail(KitRecipe r, CampSail s, int seed, Func<Vector2, float> under)
+    static void Leaves(Grown g, Func<int, int, Vector3> on, int n, int m, int seed)
+    {
+        for (int row = 0; row < m; row++)
+            for (int i = 0; i < n; i++)
+            {
+                int across = i, down = row;
+                float droops = 0.05f + 0.07f * U(seed * 40 + i, 8541 + row), aside = 0.3f * (U(seed * 40 + i, 8551 + row) - 0.5f);
+                g.Leaf(1, 2, (e, j) =>
+                {
+                    Vector3 a = on(across, Mathf.Min(m, down + (j == 2 ? 1 : 0))), b = on(across + 1, Mathf.Min(m, down + (j == 2 ? 1 : 0)));
+                    if (j == 1) (a, b) = ((on(across, down) + on(across, down + 1)) * 0.5f, (on(across + 1, down) + on(across + 1, down + 1)) * 0.5f);
+                    return Vector3.LerpUnclamped(a, b, e + aside * j * 0.5f) + Vector3.up * (0.03f * (row % 2) + (j == 1 ? 0.05f : 0f) - (j == 2 ? droops : 0f));
+                }, (i + row) % 4 == 0 ? CityLooks.LeafLight : (i + row) % 4 == 2 ? CityLooks.OldPlait : CityLooks.Leaf);
+            }
+    }
+
+    static void Sail(KitRecipe r, CampSail s, int seed, Func<Vector2, float> under, bool leaves = false)
     {
         float half = s.wide * 0.5f, deep = s.deep * 0.5f, lean = 0.12f * (U(seed, 8531) - 0.5f);
         Vector3 On(float x, float z, float up) => new(x, under(new Vector2(x, z)) + up, z);
@@ -175,8 +206,9 @@ public sealed class NewHomeStands
             return Vector3.Lerp(Vector3.Lerp(a, b, u), Vector3.Lerp(c, d, u), v) + Vector3.down * belly;
         }
         var g = new Grown(r);
-        g.Leaf(n, m, P, seed % 2 == 0 ? CityLooks.ShipCanvasOld : CityLooks.ShipCanvas);
-        for (int i = 2; i < n; i += 3)
+        if (leaves) Leaves(g, P, n, m, seed);
+        else g.Leaf(n, m, P, seed % 2 == 0 ? CityLooks.ShipCanvasOld : CityLooks.ShipCanvas);
+        for (int i = 2; i < n && !leaves; i += 3)
         {
             int at = i;
             g.Leaf(1, m, (e, j) => Vector3.Lerp(P(at, j), P(at + 1, j), 0.1f * e) + Vector3.up * 0.012f, CityLooks.ShipCanvasOld);
@@ -252,7 +284,7 @@ public sealed class NewHomeStands
             HomeParts.Bar(r, CityLooks.TreeBark, new Vector3(-1.15f, 1.32f, 0f), new Vector3(1.15f, 1.32f, 0f), 0.07f);
             for (int k = 0; k < 4; k++) StiltParts.Fish(r, new Vector3(-0.55f + 0.36f * k, 1.3f, 0f), 0.36f, 90f, CityLooks.Stockfish);
         });
-        int seat = 0;
+        int seat = 0, old = Older(t), older = Older(rising.Thing(RisingKind.LoomShelter));
         foreach (var p in plan.pieces)
         {
             int n = seat;
@@ -272,17 +304,17 @@ public sealed class NewHomeStands
                     break;
                 case HomePieceKind.AskBoard when Begun(t, 0.05f):
                     int step = whole ? 3 : 1 + (int)(t.share * 2.9f);
-                    Put($"board {step}", "the board", p.at, p.turn, 1.6f, true, (r, _) => Board(r, step));
+                    Put($"board {step} {old}", "the board", p.at, p.turn, 1.6f, true, (r, _) => Board(r, step, Aged(old)), slot: "board");
                     break;
                 case HomePieceKind.Stall when Begun(t, CommonsFrom):
                     int up = whole ? 3 : 1 + (int)((t.share - CommonsFrom) / (1f - CommonsFrom) * 1.99f);
-                    Put($"stall {up}", "the stall", p.at, p.turn, 3f, true, (r, under) => Stall(r, p.half, up, under));
+                    Put($"stall {up} {old}", "the stall", p.at, p.turn, 3f, true, (r, under) => Stall(r, p.half, up, under, Aged(old)), slot: "stall");
                     break;
                 case HomePieceKind.Shelter:
                     var l = rising.Thing(RisingKind.LoomShelter);
                     if (!Begun(l, 0f)) break;
                     int s = l.Whole ? 4 : 1 + (int)(l.share * 2.99f);
-                    Put($"loom shelter {s}", "the loom under its roof", p.at, p.turn, 4f, true, (r, under) => Shelter(r, p.half - Vector2.one * 0.4f, s, under));
+                    Put($"loom shelter {s} {older}", "the loom under its roof", p.at, p.turn, 4f, true, (r, under) => Shelter(r, p.half - Vector2.one * 0.4f, s, under, Aged(older)), slot: "loom shelter");
                     break;
                 case HomePieceKind.Gong when lived:
                     Put("gong", "the gong", p.at, p.turn, 1.4f, false, (r, _) => Gong(r));
@@ -292,19 +324,23 @@ public sealed class NewHomeStands
         if (rising.PeopleHoused >= 12) HoppingStones();
     }
 
+    int Older(RisingThing t) => t.Whole ? NewHomeLife.RoofStage((float)((rising.now - t.done) / RisingSettings.Default.daySeconds)) : 0;
+
+    static float Aged(int stage) => 0.1f + NewHomeLife.RoofAge(stage * NewHomeLife.RoofSteps, 0);
+
     static bool Begun(RisingThing t, float share) => t.Whole || t.stage >= RisingStage.Ground && t.share > share;
 
-    static void Board(KitRecipe r, int step)
+    static void Board(KitRecipe r, int step, float age)
     {
         foreach (float x in new[] { -0.82f, 0.82f }) if (x < 0f || step > 1) KitParts.Post(r, CityLooks.Drift, new Vector3(x, -0.4f, 0f), 2.6f, 0.14f);
         if (step < 2) return;
         for (int k = 0; k < (step > 2 ? 4 : 2); k++) StiltParts.Slat(r, k == 1 ? CityLooks.ShipOakPale : CityLooks.WornPlank, new Vector3(-0.95f, 0.85f + 0.25f * k, 0.06f), new Vector3(0.95f, 0.86f + 0.25f * k, 0.06f), 0.23f, 0.05f, Vector3.forward);
         if (step < 3) return;
-        VillageLayer.LittleRoof(r, new Vector3(0f, 2.05f, 0f), 0f, 1.25f, 0.55f, 0.55f, 5, 0.02f);
+        VillageLayer.LittleRoof(r, new Vector3(0f, 2.05f, 0f), 0f, 1.25f, 0.55f, 0.55f, 5, age);
         for (int k = 0; k < 5; k++) r.Add(SolidShape.Box, k % 2 == 0 ? CityLooks.Pandanus : CityLooks.Linen, new Vector3(-0.66f + 0.33f * k, 1.2f + 0.2f * (k % 2), 0.1f), new Vector3(0.2f, 0.26f, 0.015f), Quaternion.Euler(0f, 0f, 8f * (U(k, 8551) - 0.5f)));
     }
 
-    static void Stall(KitRecipe r, Vector2 half, int step, Func<Vector2, float> under)
+    static void Stall(KitRecipe r, Vector2 half, int step, Func<Vector2, float> under, float age)
     {
         foreach (float x in new[] { -half.x, half.x })
             foreach (float z in new[] { -half.y, half.y })
@@ -315,15 +351,14 @@ public sealed class NewHomeStands
         if (step < 2) return;
         foreach (float z in new[] { half.y - 0.45f, half.y - 0.2f, half.y + 0.05f }) StiltParts.Slat(r, CityLooks.WornPlank, new Vector3(-half.x, 0.82f, z), new Vector3(half.x, 0.82f, z), 0.24f, 0.05f, Vector3.up);
         if (step < 3) return;
-        VillageLayer.LittleRoof(r, new Vector3(0f, 2.05f, 0f), 0f, half.x + 0.55f, half.y + 0.55f, 1f, 6, 0.03f);
+        VillageLayer.LittleRoof(r, new Vector3(0f, 2.05f, 0f), 0f, half.x + 0.55f, half.y + 0.55f, 1f, 6, age);
         HomeParts.Basket(r, new Vector3(-0.8f, 0.85f, half.y - 0.2f), 0.46f, 0.24f, CityLooks.LeafLight, 8);
         HomeParts.Basket(r, new Vector3(-0.15f, 0.85f, half.y - 0.2f), 0.42f, 0.22f, CityLooks.Coral, 9);
         HomeParts.Coconuts(r, new Vector3(half.x * 0.6f, under(new Vector2(half.x * 0.6f, -0.2f)), -0.2f), 8, 5);
         HomeVillageKit.Chest(r, new Vector3(-half.x * 0.45f, 0.02f, -half.y * 0.45f), 8f);
-        HomeParts.Lamp(r, new Vector3(half.x * 0.7f, 2.15f, half.y - 0.1f), 0.35f, 8, 1f);
     }
 
-    static void Shelter(KitRecipe r, Vector2 half, int step, Func<Vector2, float> under)
+    static void Shelter(KitRecipe r, Vector2 half, int step, Func<Vector2, float> under, float age)
     {
         foreach (float x in new[] { -half.x, 0f, half.x })
             foreach (float z in new[] { -half.y, half.y })
@@ -335,11 +370,10 @@ public sealed class NewHomeStands
         foreach (float z in new[] { -half.y, half.y }) HomeParts.Bar(r, CityLooks.Drift, new Vector3(-half.x - 0.3f, 2.35f, z), new Vector3(half.x + 0.3f, 2.35f, z), 0.12f);
         foreach (float x in new[] { -half.x, 0f, half.x }) HomeParts.Bar(r, CityLooks.Drift, new Vector3(x, 2.4f, -half.y - 0.2f), new Vector3(x, 2.4f, half.y + 0.2f), 0.1f);
         if (step < 3) return;
-        VillageLayer.LittleRoof(r, new Vector3(0f, 2.4f, 0f), 0f, half.x + 0.8f, half.y + 0.8f, 1.5f, 91, 0.03f);
+        VillageLayer.LittleRoof(r, new Vector3(0f, 2.4f, 0f), 0f, half.x + 0.8f, half.y + 0.8f, 1.5f, 91, age);
         if (step < 4) return;
         Loom(r, Vector3.zero, 0.7f);
         HomeParts.Basket(r, new Vector3(1.35f, under(new Vector2(1.35f, 0.4f)), 0.4f), 0.42f, 0.32f, CityLooks.Saffron, 6);
-        HomeParts.Lamp(r, new Vector3(-half.x * 0.7f, 2.35f, half.y * 0.4f), 0.4f, 9, 1.1f);
     }
 
     static void Gong(KitRecipe r)
@@ -409,5 +443,54 @@ public sealed class NewHomeStands
                     for (int k = 0; k < 14; k++) r.Add(SolidShape.Round, k % 3 == 0 ? CityLooks.Saffron : CityLooks.Drift, new Vector3(0.11f * Mathf.Sqrt(k) * Mathf.Cos(k * 2.4f), 0.06f + (k < 5 ? 0.1f : 0f), 0.11f * Mathf.Sqrt(k) * Mathf.Sin(k * 2.4f)), new Vector3(0.11f, 0.17f, 0.11f), Quaternion.Euler(90f, 47f * k, 0f));
             });
         }
+    }
+
+    void Life()
+    {
+        bool felled = rising.PeopleHoused > 0, planted = false;
+        var fire = plan.site.middle;
+        if (rising.EveryoneHoused && life.greens.Count > 0)
+        {
+            int grown = NewHomeLife.PlantStage((float)rising.DaysSinceLanding - NewHomeLife.From);
+            Put($"greens {grown}", "what grows where nobody walks", fire, 0f, 30f, false, (r, under) =>
+            {
+                for (int k = 0; k < life.greens.Count * Mathf.Min(1f, 0.4f + 0.2f * grown); k++)
+                {
+                    var at = life.greens[k].at - fire;
+                    NewLifeThings.Plant(r, new Vector3(at.x, under(at) - 0.03f, at.y), life.greens[k].kind, Mathf.Clamp(grown - k % 3, 0, 4), 300 + k);
+                }
+            }, slot: "greens");
+        }
+        var stumps = life.stumps.ConvertAll(p => p - fire);
+        foreach (var n in life.Of(rising))
+        {
+            var t = n.Thing;
+            var p = n.place;
+            string own = "life " + t.kind;
+            if (t.kind == LifeKind.YoungPalms && n.Whole)
+            {
+                planted = true;
+                int grown = NewHomeLife.Stage(t.kind, n.Days);
+                var palms = p.points.ConvertAll(q => q - fire);
+                Put($"{own} {grown}", t.name, fire, 0f, 26f, false, (r, under) => NewLifeThings.Palms(r, palms, stumps, grown, under), slot: own);
+                continue;
+            }
+            if (t.kind is LifeKind.YoungPalms or LifeKind.WhiteStones or LifeKind.OldBoard && !n.Whole) continue;
+            if (t.kind == LifeKind.WhiteStones)
+            {
+                var stones = p.points.ConvertAll(q => q - fire);
+                if (n.Whole) Put(own, t.name, fire, 0f, 60f, false, (r, under) => NewLifeThings.Stones(r, stones, under), slot: own);
+                continue;
+            }
+            float reach = t.half.magnitude + 0.6f;
+            if (!n.Whole)
+            {
+                Put(own + " begun", t.name + ", begun", p.at, p.turn, reach, t.kind != LifeKind.Garden && t.solid, (r, under) => NewLifeThings.Making(r, t, under), slot: own);
+                continue;
+            }
+            int stage = NewHomeLife.Stage(t.kind, n.Days);
+            Put($"{own} {stage}", t.name, p.at, p.turn, reach, t.solid, (r, under) => NewLifeThings.Lay(r, t, stage, under), t.kind == LifeKind.WayLamp ? t.hut : -1, own);
+        }
+        if (felled && !planted) Put("life YoungPalms stumps", "the stumps of the first palms", fire, 0f, 26f, false, (r, under) => NewLifeThings.Palms(r, stumps, stumps, -1, under), slot: "life " + LifeKind.YoungPalms);
     }
 }

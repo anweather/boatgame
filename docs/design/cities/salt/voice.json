@@ -102,6 +102,10 @@
       "{place}: {bearing}{past}. {time}.",
       "{place} is {bearing}{past}. {time}, counted."
     ],
+    "shore": "{W}, counted. One thing to see: {S}.",
+    "shoreWaits": "One night to wait, then {w}. One thing to see: {S}.",
+    "shoreEcho": "Three went. Three came back.",
+    "cloth": "One cloth, on your home board. One name on it: yours.",
     "unknown": [
       "Not a dike I've counted. Ask at the quay dike."
     ],

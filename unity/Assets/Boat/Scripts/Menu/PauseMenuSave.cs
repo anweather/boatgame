@@ -51,6 +51,7 @@ public partial class PauseMenu
                 rogues = FreakWaves.Running(),
                 handsLearnt = HandsLearnt.Mine.Bits,
                 spoken = WordsKept.Saved,
+                shores = ShoresKept.Saved,
                 asks = AsksKept.Saved,
                 song = SongKept.Saved,
                 newHome = NewHomeKept.Saved,

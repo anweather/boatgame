@@ -1,18 +1,24 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
 
-// What has become of the crew's own ship (ShipMade), kept in the save and shared with everyone aboard: her name, the keepsakes of the cities she has called at, whether it is the night before the last voyage, and how many of her five pieces are paid for and at which city's yard she lies on the slip. From it comes her dress (ShipDress): new until she has called at a city, lived in from then on, with that city's keepsake at its place. As text it is one short line (Text, Parse); a line it cannot read is a new ship's.
+// What has become of the crew's own ship (ShipMade), kept in the save and shared with everyone aboard: her name, the keepsakes of the cities she has called at, whether it is the night before the last voyage, and, once she has been launched from the slip (-ship-on-the-slip), when, where she came to rest and whether the wright's wedge has been taken (from it every machine works out the same launch). What is paid for of her is not here but in the crew's book (CrewBook); a line of the first version, which counted it too, is still read. From it comes her dress (ShipDress): new until she has called at a city, lived in from then on, with that city's keepsake at its place. As text it is one short line (Text, Parse); a line it cannot read is a new ship's.
 public sealed class ShipStory
 {
     public const string FirstName = "GREYLAG";
-    public const int Version = 1, NameMost = 12, PiecesInAll = 5;
+    public const int Version = 2, NameMost = 12;
 
     readonly List<string> gifts = new();
 
     public string Name { get; private set; } = FirstName;
     public bool LastNight { get; private set; }
-    public int Paid { get; private set; }
-    public string Yard { get; private set; } = "";
+    public double LaunchedAt { get; private set; }
+    public Vector3 RestsAt { get; private set; }
+    public float RestsTurn { get; private set; }
+    public bool Wedge { get; private set; }
+
+    public bool Launched => LaunchedAt > 0.0;
 
     string text;
 
@@ -28,13 +34,11 @@ public sealed class ShipStory
 
     public ShipAge Age => LastNight ? ShipAge.LastNight : gifts.Count > 0 ? ShipAge.LivedIn : ShipAge.New;
 
-    public bool OnTheSlip => Paid > 0 && Yard.Length > 0;
+    public ShipDress Dress() => new() { age = Age, name = Name, keepsakes = gifts.ToArray(), sailsSet = false, oarsDrawn = false, played = true, wedge = Wedge };
 
-    public ShipStage Stage => (ShipStage)Math.Clamp(Paid - 1, 0, PiecesInAll - 1);
+    public static ShipStage StageOf(int paid) => (ShipStage)Math.Clamp(paid - 1, 0, (int)ShipStage.SailsAndName);
 
-    public ShipDress Dress() => new() { age = Age, name = Name, keepsakes = gifts.ToArray(), sailsSet = false, oarsDrawn = false, played = true };
-
-    public ShipDress SlipDress() => new() { age = ShipAge.New, name = Name, keepsakes = Array.Empty<string>(), stage = Stage, sailsSet = Stage == ShipStage.SailsAndName, oarsDrawn = false, played = true };
+    public ShipDress SlipDress(int paid) => new() { age = ShipAge.New, name = Name, keepsakes = Array.Empty<string>(), stage = StageOf(paid), sailsSet = StageOf(paid) == ShipStage.SailsAndName, oarsDrawn = false, played = true };
 
     public static bool Known(string gift) => Array.Exists(ShipMade.Keepsakes, k => k.gift == gift);
 
@@ -61,24 +65,23 @@ public sealed class ShipStory
         Moved();
     }
 
-    public bool PayAPiece(string yard)
+    public bool Launch(double now, Vector3 rests, float turn)
     {
-        if (string.IsNullOrEmpty(yard) || Paid >= PiecesInAll || Paid > 0 && Yard != yard || !Plain(yard)) return false;
-        Yard = yard;
-        Paid++;
+        if (Launched || now <= 0.0) return false;
+        LaunchedAt = now;
+        RestsAt = rests;
+        RestsTurn = turn;
         Moved();
         return true;
     }
 
-    public void LeaveTheSlip()
+    public bool TakeTheWedge()
     {
-        if (Paid == 0) return;
-        Paid = 0;
-        Yard = "";
+        if (!Launched || Wedge) return false;
+        Wedge = true;
         Moved();
+        return true;
     }
-
-    static bool Plain(string s) => s.IndexOf(';') < 0 && s.IndexOf(',') < 0;
 
     static string Letters(string name)
     {
@@ -88,14 +91,18 @@ public sealed class ShipStory
         return kept.ToString().Trim();
     }
 
-    public string Text => text ??= string.Join(";", Version.ToString(), Name, string.Join(",", gifts), LastNight ? "1" : "0", Paid.ToString(), Yard);
+    public string Text => text ??= string.Join(";", Version.ToString(), Name, string.Join(",", gifts), LastNight ? "1" : "0") + (Launched ? string.Join(";", "", Kept(LaunchedAt), string.Join(",", Kept(RestsAt.x), Kept(RestsAt.y), Kept(RestsAt.z), Kept(RestsTurn)), Wedge ? "1" : "0") : "");
+
+    static string Kept(double n) => n.ToString("0.##", CultureInfo.InvariantCulture);
+
+    static double Read(string s) => double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double n) && !double.IsNaN(n) && !double.IsInfinity(n) ? n : 0.0;
 
     public void Take(string text)
     {
         string before = Text;
         this.text = null;
         var parts = (text ?? "").Split(';');
-        bool read = parts.Length >= 6 && parts[0] == Version.ToString();
+        bool read = parts.Length >= 4 && (parts[0] == Version.ToString() || Before(parts));
         string name = read ? Letters(parts[1]) : "";
         Name = name.Length > 0 ? name : FirstName;
         gifts.Clear();
@@ -103,11 +110,15 @@ public sealed class ShipStory
             foreach (string g in parts[2].Split(','))
                 if (Known(g) && !gifts.Contains(g)) gifts.Add(g);
         LastNight = read && parts[3] == "1";
-        Paid = read && int.TryParse(parts[4], out int paid) ? Math.Clamp(paid, 0, PiecesInAll) : 0;
-        Yard = Paid > 0 ? parts[5] : "";
-        if (Yard.Length == 0) Paid = 0;
+        var rests = read && !Before(parts) && parts.Length >= 7 ? parts[5].Split(',') : Array.Empty<string>();
+        LaunchedAt = rests.Length == 4 ? Math.Max(0.0, Read(parts[4])) : 0.0;
+        RestsAt = Launched ? new Vector3((float)Read(rests[0]), (float)Read(rests[1]), (float)Read(rests[2])) : Vector3.zero;
+        RestsTurn = Launched ? (float)Read(rests[3]) : 0f;
+        Wedge = Launched && parts[6] == "1";
         if (Text != before) Moved();
     }
+
+    static bool Before(string[] parts) => parts.Length >= 6 && parts[0] == "1";
 
     public const string LivedIn = "lived-in", TheLastNight = "last-night";
 

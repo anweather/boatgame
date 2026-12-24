@@ -32,4 +32,5 @@ public interface IEyeInWater
     bool Showing { get; }
     UnityEngine.Color Level { get; }
     float Density { get; }
+    float Fades => 0f;
 }

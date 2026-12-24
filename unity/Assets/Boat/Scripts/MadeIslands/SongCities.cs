@@ -21,7 +21,7 @@ public readonly struct SongCity
 
 public static class SongCities
 {
-    public static List<SongCity> Of(int worldSeed) => Of(WorldSites.Make(worldSeed, IslandLayout.All(worldSeed, IslandWorld.Current.HandMade(worldSeed)), eveningDoor: IslandWorld.Current.Options.eveningDoor));
+    public static List<SongCity> Of(int worldSeed) => Of(WorldSites.Make(worldSeed, IslandLayout.All(worldSeed, IslandWorld.Current.HandMade(worldSeed))));
 
     public static List<SongCity> Of(WorldSites sites)
     {

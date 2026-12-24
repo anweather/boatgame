@@ -9,6 +9,8 @@ public static class FoamTorn
 
     public const float LastsFor = 3f, FreshFor = 1.5f, NowFor = 0.22f, StainFor = 2.6f, AlongSpread = 0.8f, StainSpread = 1.6f, MostSpread = 0.2f, LongShare = 0.35f, ShortShare = 2.6f, NearMore = 0.07f, NearFull = 70f, NearGone = 190f, FarShare = 0.6f, ShortFrom = 30f, ShortWhole = 11f;
 
+    public static readonly float Switched = Strength(CommandLine.Given);
+
     public static float Strength(string[] args) => AllLooks.Strength(args, Flag);
 
     static float Left(float dt, float lasts) => Mathf.Pow(1f / 3f, dt / lasts);

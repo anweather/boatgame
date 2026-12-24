@@ -11,7 +11,7 @@ public sealed class TradeInPlay : MonoBehaviour
 
     public static TradeInPlay Instance { get; private set; }
 
-    public CrewAsks Asks { get; private set; }
+    public CrewAsks Asks => CrewBook.Here.Asks;
 
     readonly SortedDictionary<int, TradeStand> stands = new();
     readonly TradeHands hands = new();
@@ -55,6 +55,9 @@ public sealed class TradeInPlay : MonoBehaviour
             if (t == null || t.Asks == null) return;
             if (!Shared.Keeper) return;
             add("Fifty bronze from the village's chest", () => t.Lent(50));
+            if (RaftSteps.On)
+                foreach (int step in new[] { RaftEarned.Rack, RaftEarned.Shelter })
+                    if (!t.Asks.raft.Has(step)) add($"The raft has the {(step == RaftEarned.Rack ? RaftEarned.RackGood : RaftEarned.ShelterGood)}", () => t.FitByHand(step));
             add("The gull, now", () =>
             {
                 t.Asks.gullDay = -1;
@@ -102,6 +105,7 @@ public sealed class TradeInPlay : MonoBehaviour
         VillagePeople.Watches = null;
         VillageTalk.Also = null;
         AsksKept.Text = null;
+        CrewBook.Here.Asks = null;
     }
 
     public void Stand(TradeStand stand)
@@ -122,10 +126,10 @@ public sealed class TradeInPlay : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("TradeInPlay.Update");
-        if (Islands.Instance == null || !Ready()) return;
+        if (Islands.Instance == null || !Ready() || !CrewBook.Here.Knows(Seed)) return;
         if (AsksKept.Loaded != null) Load(AsksKept.Loaded);
         if (told != null) Follow();
-        if (Asks == null && Shared.Keeper) Take(new CrewAsks(Seed, sea));
+        if (Asks == null && Shared.Keeper) Take(CrewBook.Here.Begun(Seed, sea));
         if (Asks == null) return;
         double now = GameClock.World;
         bool look = GameClock.Reached(nextLook), second = GameClock.Reached(nextSecond);
@@ -134,6 +138,7 @@ public sealed class TradeInPlay : MonoBehaviour
         {
             nextSecond = GameClock.Next(1f);
             NearStallStands();
+            HomeStandsWhereItsPeopleAre();
         }
         if (Shared.Keeper)
         {
@@ -168,9 +173,38 @@ public sealed class TradeInPlay : MonoBehaviour
         sea = HomeSea.Of(places.Result);
         village = HomeVillageLaid.PlanOf(home);
         purses.Stands(village);
+        StandsAtHome();
+        return true;
+    }
+
+    void StandsAtHome()
+    {
         TradeFrame board = VillageTrade.Board(village), stall = VillageTrade.Stall(village);
         Stand(new TradeStand(HomeSea.Home, stall, VillageTrade.Laid(village, stall, TradePlaces.Trading), board, VillageTrade.Laid(village, board, TradePlaces.Giving)));
-        return true;
+    }
+
+    BoardAt standsAt = BoardAt.OldVillage;
+
+    void HomeStandsWhereItsPeopleAre()
+    {
+        var rising = NewHomeInPlay.Instance != null ? NewHomeInPlay.Instance.Rising : null;
+        var at = BoardStands.Now(VillagePeople.Storm?.Invoke(), RuiningStorm.Since(Pace.Settings, GameClock.World), NewHomeKept.Lands != null, rising);
+        if (Shared.Keeper) Asks.still = at == BoardAt.Nowhere;
+        if (at == standsAt) return;
+        standsAt = at;
+        Gone(HomeSea.Home);
+        if (at == BoardAt.Nowhere) return;
+        if (at == BoardAt.OldVillage)
+        {
+            StandsAtHome();
+            return;
+        }
+        var plan = NewHomeInPlay.Instance.LaidVillage;
+        var isle = new Vector3(EveningDoorPlace.Centre.x, 0f, EveningDoorPlace.Centre.y);
+        TradeFrame board = VillageTrade.NewHomes(plan, HomePieceKind.AskBoard, isle), stall = VillageTrade.NewHomes(plan, HomePieceKind.Stall, isle);
+        sea.MovesTo(new Vector2(board.at.x, board.at.z));
+        Stand(new TradeStand(HomeSea.Home, stall, VillageTrade.LaidOn(plan, stall, TradePlaces.Trading, isle), board, VillageTrade.LaidOn(plan, board, TradePlaces.Giving, isle)));
+        Debug.Log("TRADE the board and the stall stand at the new home");
     }
 
     void NearStallStands()
@@ -185,7 +219,7 @@ public sealed class TradeInPlay : MonoBehaviour
     void Take(CrewAsks asks)
     {
         if (Asks != null && Shared.Keeper) purses.Forget();
-        Asks = purses.Asks = asks;
+        CrewBook.Here.Asks = purses.Asks = asks;
         asks.givesTheRaft = RaftSteps.On;
         if (RaftSteps.On) RaftMadeShown.Earn(asks.raft.Mask());
     }
@@ -193,7 +227,7 @@ public sealed class TradeInPlay : MonoBehaviour
     void Load(string saved)
     {
         AsksKept.Loaded = null;
-        var read = AsksSaved.Parse(saved, Seed, sea, out var asks);
+        var read = CrewBook.Here.Read(saved, Seed, sea, out var asks);
         Take(asks);
         stillSince.Clear();
         heldNow.Clear();
@@ -206,7 +240,7 @@ public sealed class TradeInPlay : MonoBehaviour
 
     void Follow()
     {
-        if (!Shared.Keeper && AsksSaved.Parse(told, Seed, sea, out var asks) == AsksSaved.Read.Read) Take(asks);
+        if (!Shared.Keeper && CrewBook.Here.Read(told, Seed, sea, out var asks) == AsksSaved.Read.Read) Take(asks);
         told = null;
     }
 
@@ -458,6 +492,7 @@ public sealed class TradeInPlay : MonoBehaviour
     {
         if (Asks == null) return seen;
         seen.soldAFish |= Asks.stall.trades.ContainsKey(HomeStall.Sold(AskPlaces.FishGood));
+        seen.landedNear |= Asks.raft.Landings(AskPlaces.Near) > 0;
         seen.hut |= RaftSteps.On && Asks.raft.Has(RaftEarned.Shelter);
         seen.lamp |= RaftSteps.On && Asks.raft.Has(RaftEarned.Lamp);
         return seen;
@@ -476,6 +511,11 @@ public sealed class TradeInPlay : MonoBehaviour
             if (Asks.raft.Fit(RaftEarned.StepOf(good))) Earned(good);
         }
         allFishKnown = true;
+    }
+
+    void FitByHand(int step)
+    {
+        if (Asks.raft.Fit(step)) Earned(step == RaftEarned.Rack ? RaftEarned.RackGood : RaftEarned.ShelterGood);
     }
 
     void Earned(string what)

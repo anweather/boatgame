@@ -1,0 +1,22 @@
+{
+ "middle": [1286.2753, 866.83234],
+ "toSea": [0.98768836, 0.15643445],
+ "views": [
+  {"name": "dock-asleep", "eye": [-0.2, 41.4, 1.65], "at": [0.45, 43.5, 0.15], "fov": 60, "hour": 10, "light": "noon", "seconds": 4, "rate": 5},
+  {"name": "getting-up", "eye": [-0.75, 41.7, 1.3], "at": [0.5, 43.6, 0.25], "fov": 58, "hour": 10, "light": "noon", "beasts": "sail+at0", "from": 0, "seconds": 7, "rate": 8},
+  {"name": "sail", "eye": [-0.7, 40.4, 1.65], "at": [-0.6, 50, 0.3], "fov": 56, "hour": 10, "light": "noon", "beasts": "sail+at0", "from": 0, "seconds": 18, "rate": 4},
+  {"name": "known", "eye": [0.1, 41.3, 1.65], "at": [0.4, 43.5, 0.2], "fov": 60, "hour": 9, "light": "noon", "beasts": "known+at0", "from": 0, "seconds": 8, "rate": 6},
+  {"name": "dawn", "eye": [2.4, 25.5, 1.6], "at": [-0.4, 19.5, 0.8], "fov": 58, "hour": 5.42, "light": "low-sun", "from": 0, "seconds": 9, "rate": 6},
+  {"name": "beg", "eye": [4.5, -1.9, 1.55], "at": [2.3, 1.2, 0.4], "fov": 56, "hour": 19.1, "light": "dusk", "from": 0, "seconds": 14, "rate": 5},
+  {"name": "hens", "eye": [-14.6, 8.4, 1.6], "at": [-18.4, 5.4, 0.15], "fov": 54, "hour": 10.2, "light": "noon", "from": 0, "seconds": 8, "rate": 6},
+  {"name": "chase", "eye": [-12.9, 9.3, 1.65], "at": [-18.8, 5.9, 0.45], "fov": 64, "hour": 16.68, "light": "noon", "from": 0, "seconds": 12, "rate": 6},
+  {"name": "rain-coming", "eye": [-19.6, 8.2, 1.3], "at": [-21.8, 2.2, 0.2], "fov": 58, "hour": 11.02, "light": "noon", "beasts": "rain12", "from": 0, "seconds": 6, "rate": 5},
+  {"name": "goat-flowers", "eye": [3.4, 19.2, 1.6], "at": [5.1, 17.2, 0.55], "fov": 58, "hour": 10, "light": "noon", "from": 0, "seconds": 8, "rate": 5},
+  {"name": "goats-down", "eye": [3.7, -28.0, 1.6], "at": [6.1, -28.8, 0.5], "fov": 56, "hour": 13.7, "light": "noon", "beasts": "wind14", "from": 0, "seconds": 3},
+  {"name": "pig-bowl", "eye": [3.6, -2.6, 1.5], "at": [0.9, -3.0, 0.35], "fov": 62, "hour": 12.18, "light": "noon", "from": 0, "seconds": 8, "rate": 5},
+  {"name": "pig-asleep", "eye": [10.6, -17.3, 1.55], "at": [9.4, -14.6, 0.15], "fov": 60, "hour": 10, "light": "noon", "from": 0, "seconds": 3},
+  {"name": "cat-roof", "eye": [13.4, -33.0, 1.65], "at": [13.0, -26.7, 4.2], "fov": 17, "hour": 16, "light": "low-sun", "from": 0, "seconds": 3},
+  {"name": "cock", "eye": [-14.9, 8.6, 1.6], "at": [-17.9, 8.0, 0.35], "fov": 50, "hour": 14.42, "light": "noon", "from": 0, "seconds": 6, "rate": 6},
+  {"name": "cat-down", "eye": [18.6, -17.6, 1.65], "at": [16.0, -22.4, 2.6], "fov": 58, "hour": 12.36, "light": "noon", "from": 0, "seconds": 10, "rate": 6}
+ ]
+}

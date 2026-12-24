@@ -12,7 +12,7 @@ The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) a
 puts the world back from it.
 
 - **`SaveGame`**: what is saved (the fields, in the order they are written), its version
-  (`SaveGame.Version`, 42), the raft's building (`SaveGame.Beginning`, which
+  (`SaveGame.Version`, 44), the raft's building (`SaveGame.Beginning`, which
   `Castaway.Save` makes and `Castaway.Load` takes), the crew's places (`SaveGame.CrewPlace`), each thing's patches (`SaveGame.PatchesSaved`, found by `PatchesOf(thing)`: its name, `state` the patches' text from `PatchPack.SaveText`, and `dials` its `DialsRecord`; 22, X17), the crew's chart (`chart`, `ChartSaved`'s text; 23, H12). `Parse` reads a text: a newer
   version is refused (`Newer`), one that will not read is refused (`WillNotRead`), an older one
   is brought up to today's (missing fields at their defaults; before 7 the loom begins at the
@@ -89,9 +89,13 @@ puts the world back from it.
 - **The ice aboard (W24, version 34):** `iceAboard`, an `IceSaved` for each bay of a boat with ice, straw, sawdust or a cover in it, by her
   name, and `iceTaken`, the drifting pieces blocks were cut from (`IceTakenSaved`); an older save has none (`IceAboardKept`). The menu does not
   fill them yet. `SaveGameTests.TheIceAboardIsKeptAndAnOlderSaveHasNone`.
+- **The shores told of (version 44):** `shores`, `KnownShores.Text` (`-somebody-knows`: what was told, what lies half way, what was met). An older save has none.
 - **The asks, the coins and what is earned (#1560, version 38):** `asks`, `AsksSaved`'s text with a version of its own, through `World/AsksKept` as the spoken lines go; a game without `-trade` hands it on untouched; an older save's is empty, a new start. With it `LooseSaved.gotAt`, when a thing was got, by which a fish spoils.
-- **The crew's ship's story (#1655, version 36):** `shipStory`, `ShipStory.Text` (her name, keepsakes, last night, pieces paid for and the yard), written
+- **The crew's ship's story (#1655, version 36):** `shipStory`, `ShipStory.Text` (her name, keepsakes, last night), written
   whether or not she is laid; an older save's is a new ship. `ShipStory` reads its own text, so a new field there needs no new version here.
+- **What the crew has and has paid for (#1560, #1655, version 38):** `asks`, `AsksSaved`'s text with a version of its own (the board, the coins, what is earned of the raft, the
+  yard's `paidAt`), through `World/AsksKept` as the spoken lines go; with neither `-trade` nor `-ship-made` it is handed on untouched. With it `LooseSaved.gotAt`, when a thing
+  was got, by which a fish spoils.
 - **The hands learnt (version 37):** `handsLearnt`, `HandsLearnt.Bits` (1 the left, 2 the right); `HandsKnown` gives an older save both once a third log is laid, and none before.
 - **The freak wave coming (#1582, version 35):** `freakWaves[].sign`, the sign a boat's waiting wave was foretold by (without
   it the book settled the moment "Passed" at the first step after a load), and `rogues`, the rogue waves running in the
@@ -102,7 +106,7 @@ puts the world back from it.
 - **The new home (`-new-home`, version 41):** `newHome`, `RisingDeeds.Text` (who came ashore when, the timber brought), through `World/NewHomeKept`; left out while empty, as the song is.
 - **The old song (`-song-in-pieces`, version 40):** `song`, `SongStory.Text`, through `World/SongKept`. Empty without the switch, and then no line of
   the save's text at all (`SaveGame.WithNoSong`), so a crew with none of it has the save it had before.
-- **What the great storm left of home (`-storm-over-home`, version 43):** `ruin`, `HomeVillageRuin.Text`, through `World/RuinKept`; no line at all
+- **What the great storm left of home (`-storm-over-home`, no version of its own):** `ruin`, `HomeVillageRuin.Text`, through `World/RuinKept`; no line at all
   while no storm has come (`SaveGame.WithNoRuin`).
 - **What the villagers have said (#1567, version 39):** `spoken`, the text of the village's `SpokenBook` (its own version, 1; `../Talk/`): which lines
   were said and when, on how many days each person was talked to, what the crew has done as they know it. Written and read through

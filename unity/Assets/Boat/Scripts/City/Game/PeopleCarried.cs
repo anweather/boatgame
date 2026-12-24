@@ -28,7 +28,7 @@ public struct CarrySeen
     public LandedBy land;
     public List<int> raisedTo;
     public Vector2? sighted;
-    public System.Func<int, float> toTheGangway, toTheirPlace, toTheSide, toTheShore;
+    public System.Func<int, float> toTheGangway, toTheirPlace, toTheSide, toTheShore, toTheBeach;
 }
 
 public sealed class PeopleCarried
@@ -178,6 +178,7 @@ public sealed class PeopleCarried
     {
         var order = new List<int>(CarryPlan.Households[household]);
         order.RemoveAll(i => people[i].where != CarriedAt.Ashore);
+        if (s.toTheBeach != null && order.Exists(i => s.world < people[i].at + s.toTheBeach(i) / Pace(i))) return;
         order.Sort((a, b) => Order(a) != Order(b) ? Order(a).CompareTo(Order(b)) : a.CompareTo(b));
         foreach (int i in order.ToArray())
         {
@@ -324,6 +325,17 @@ public sealed class PeopleCarried
     public bool Beside(int a, int b) => (CarryPlan.SeatOf(a, now).at - CarryPlan.SeatOf(b, now).at).magnitude < 1f;
 
     public void BeginsAgain() => (heavySince, calmSince) = (double.PositiveInfinity, 0.0);
+
+    public void GoDown(double world, int guests)
+    {
+        AllOf(CarriedAt.Ashore, world);
+        singers = guests;
+        double at = System.Math.Floor(world * 100.0) / 100.0;
+        for (int i = 0; i < people.Length; i++) people[i].at = at;
+        BeginsAgain();
+    }
+
+    public double WentDownAt => begun ? people[CarryPlan.Sings].at : double.NegativeInfinity;
 
     public void AllOf(CarriedAt where, double world)
     {

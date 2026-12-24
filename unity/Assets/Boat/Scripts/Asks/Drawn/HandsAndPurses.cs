@@ -220,7 +220,11 @@ public sealed class HandsAndPurses : MonoBehaviour
         }
     }
 
-    static void Heard(int coins, Vector3 at) => Sounds.Once(coins == 1 ? "Coins: one" : coins <= 12 ? "Coins: five" : "Coins: poured", at, 0.5f, 1f, 1.2f, 18f);
+    static void Heard(int coins, Vector3 at)
+    {
+        if (coins > 12) Sounds.Once("Coins: poured", at, 0.5f, 1f, 1.2f, 18f);
+        else HeardHere.Play(new HeardThing { name = HeardHere.InThePalm(coins), at = at, loud = 1f, pitch = 1f }, Camera.main != null ? Camera.main.transform.position : at);
+    }
 
     public Transform BoxAt(int box) => boxes[box].root;
 

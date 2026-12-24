@@ -1,0 +1,36 @@
+# A crossing: somebody always knows a shore, and something lies half way (`-somebody-knows`, off; on with `-all-new`)
+
+## As a module (R25)
+
+- **Is:** `Boat.Crossing`: what a crew meets on the way to a shore somebody told it of. Not the words (`../Talk/`), not the rules
+  (`../Goals/`: `ShoreSigns`, `HalfWay`, `KnownShores`), not the whales (`../Life/Whales/`).
+- **Faces:** it fills `KnownHere` (the talk's), `ViewSeats`, `ShoresKept`, `Shared.ShoresTold` and `ShoreDone` (the world's). Named by none.
+  **May reference:** its `.asmdef`, held to `tools/work/modules.txt` by the lint.
+- **Shaders:** `Shaders/ShoreSign.shader`. **Tests:** `core/Tests.Crossing/`; the rules' in `core/Tests.Goals/` (`HalfWayTests`,
+  `KnownShoresTests`), the words' in `core/Tests.Islandmaker/` (`TalesTests`, `TalkRoundTests`), the arm's in `HomesAliveTests`. **Scene part:**
+  `Editor/CrossingPart.cs`, an object that holds the signs' shader: the scene must be laid again once.
+- **Prove a change:** `dotnet test core/Tests.Crossing`, the lint, `node tools/check/unity-compile.mjs --shaders ShoreSign`, and the pictures:
+  `node tools/sea-bench/crossing.mjs docs/design/studies/half-way/views.json <folder>`.
+
+## How it goes
+
+1. **`KnownIsles`** (plain, made once on a low worker): every island of the world with its kind, its signs, whether the stormy seas hold it, and,
+   asked one at a time, whether anybody lives there. Only with the made islands (`-made-islands`).
+2. **`SomebodyKnows`**, on the machine that keeps the world: when anybody of the crew is within 700 m of a shore, that shore gets the nearest one
+   the chart does not say was landed on (`KnownIsles.Next`), and half way there lies one of six things (`Way`). It stays the same until that shore
+   has been landed on. The book (`KnownShores`) is one short text: sent whole when it changes and every 10 s, and saved (`SaveGame.shores`).
+3. **Who tells:** home's people and the two by the fire (`../City/Game/VillageTalk`, `TalkRound.ByTheFire`), the homes of the ordinary islands
+   (`HomesPeople`), the near isle (`NearPeople`), a great city's people (`CityTells`, words only). Where nobody lives, the log at the view
+   (`SeatsAtViews`, with `-island-plants`) faces that shore.
+4. **The signs** (`ShoreSignsShown`, `ShoreSignCards`): drawn over the seven nearest shores that give one now, by the world's clock alone. A sign nobody
+   can see (a smell) has no row in `ShoreSigns` and is never promised. A new sign: a row there, a look here, a picture.
+5. **The six** (`HalfWayShown`, `HalfWayShapes`, `SealsAt`, `SeaBirds`): seals, a mast, a cask, a canoe, gulls; the sixth, a whale, is
+   the whales' own and only with `-whales` (on with `-all-new`). The cask gives a length of cloth (`LooseKind.Cloth`), a third of a sail. What a hand does goes to the keeper (`SomebodyKnows.Hand`, `ShoreDeed`).
+
+## Gotchas
+
+- Both players must start with the same switches, `-whales` too: the keeper's chooses.
+- Everything is in the world's metres in the book and in the scene's on the screen (`World.InScene`, `World.Near`).
+- The wreck has no bank under it: the sea's bed there is as deep as anywhere, and past the hull there is only blue.
+- A canoe in tow does not slow its boat: it follows on a line each machine works out for itself.
+- The Debug page: "Sail to what lies half way: ..." puts the raft 600 m short of the next thing not met yet; the row is there once a shore has been told (home tells one as a crew comes near).

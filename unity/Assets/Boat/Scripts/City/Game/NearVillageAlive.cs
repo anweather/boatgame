@@ -275,6 +275,31 @@ public sealed class NearVillageAlive : LiveVillage
         return new LiveStay { from = s.from, to = t, path = path.ToArray(), along = along.ToArray(), going = s.going };
     }
 
+    public const float TellsFor = 9f, AskedEvery = 12f, Asks = 5f, Unasked = 6f;
+    float lastSaid = float.NegativeInfinity;
+
+    public bool TellsAt(float t) => t < lastSaid + TellsFor;
+
+    public int Telling(float t, Vector3 ear, bool asked)
+    {
+        if (t < lastSaid + AskedEvery) return -1;
+        LivePerson best = null;
+        float least = asked ? Asks : Unasked;
+        foreach (var p in life.people)
+        {
+            if (!asked && p != Maru) continue;
+            var n = life.Now(p, t);
+            float far = (n.at - ear).magnitude;
+            if (!n.seen || n.walks || n.stay.Walks || n.stay.post.posture != Posture.Stand || far > least || n.stay.to < t + TellsFor + Settles) continue;
+            least = far;
+            best = p;
+        }
+        if (best == null || !asked && !Meeting(t)) return -1;
+        Telling(best, life.Now(best, t).stay, t, ear, TellsFor, "the near village");
+        lastSaid = t;
+        return best.index;
+    }
+
     public const float GapHalf = NearIsleFinds.GapHalf + 4f, ComesFrom = 175f, StaysWithin = 34f;
 
     public bool ComesIn(Vector2 boat)
