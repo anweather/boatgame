@@ -22,7 +22,7 @@ are the game's own sums drawn by stand-ins, trees, ground and the light on the l
 2. **White birds** (`CliffBirds`): 3,800 of them, one mesh and one draw of 15,200 faces, moved by the shader alone; many low, few above 180 m; within 400 m at their true size of a metre.
 3. **Haze on the lowest thirty metres**, and a grain that is never coarser than a column or two dots: within the paint's old cost.
 
-A person, a boat or a hut at the foot was asked for by every stranger and was not tried.
+The last three saw the bake before the final one, with the birds a fifth larger from afar; "snow, confetti", one said of them, so they were made smaller. A person, a boat or a hut at the foot was asked for by every stranger and was not tried.
 
 ## Real ones
 
@@ -53,7 +53,8 @@ Sums a dot in the compiled shader, every branch counted; no texture is read. **M
 | 70 cm | 3,469 | 3,462 | 1,720 | 1,448 |
 | 2 m (1 km and beyond) | 2,124 | 2,115 | 1,271 | 998 |
 
-FACES_HERE
+Faces of rock and loose stones together, curtains left out: 3 km 16,580 to 15,829; 1 km 20,335 to 19,945; 330 m 77,019 to 76,573; the arch at 150 m 109,234 to 108,431; under it 181,321 to 179,420; the bay 106,592 to 107,144; its
+wall 120,055 to 121,924 (1.6% more, the worst); the way up 151,761 to 152,217. `rock.bin` 5.94 MB to 5.7.
 New and on top of that: 15,200 faces of birds and some 1,000 of falls and spray, two draws, within 2.6 km. The spray is see-through and laid over itself; that is the one part that could cost on a weak card.
 
 ## Not right yet, worst first
