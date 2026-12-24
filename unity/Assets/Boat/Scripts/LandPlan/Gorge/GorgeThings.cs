@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class GorgeThings
 {
     public const float Split = 0f, Laid = 1f, Barked = 2f, Rough = 3f, Pecked = 4f, Ochre = 5f, Carved = 6f, Burnt = 7f;
-    public const float RopeThick = 0.034f, SlabWide = 3.4f, SlabHigh = 2.1f, MapReaches = 30000f;
+    public const float RopeThick = 0.034f, SlabWide = 3.4f, SlabHigh = 2.1f, MapReaches = 30000f, Shelf = 0.13f;
 
     public readonly FallsShape.Piece shape = new();
     public readonly RopeBridge bridge;
@@ -266,12 +266,19 @@ public sealed class GorgeThings
             if (u * u + v * v * 1.25f > 0.72f) continue;
             Peck(u, v, Mathf.Clamp(wide / 11000f, 0.016f, 0.075f), n0++, false);
         }
+        var along = new Vector3(-slabWay.z, 0f, slabWay.x);
+        for (int k = 0; k < 3; k++)
+        {
+            var under = slab + slabWay * 1.42f + along * (1.15f * (k - 1) - 0.1f);
+            under.y = rock.TopAt(under.x, under.z, slab.y + 1.5f) + 0.02f;
+            Lump(under, new Vector3(Mathf.Lerp(0.42f, 0.8f, Mathf.Abs(along.x)), Shelf, Mathf.Lerp(0.42f, 0.8f, Mathf.Abs(along.z))), 80 + k, Rough, 0.12f);
+        }
         for (int k = 0; k < 5; k++)
         {
             float turn = -0.9f + 0.42f * k + 0.2f * U(k, 31);
             var side = new Vector3(-slabWay.z, 0f, slabWay.x);
             var at = slab + slabWay * (1.25f + 0.35f * U(k, 32)) + side * (turn * 1.5f);
-            at.y = rock.TopAt(at.x, at.z, slab.y + 1.5f);
+            at.y = rock.TopAt(at.x, at.z, slab.y + 1.5f) + Shelf * 0.8f;
             Little(at, (slabWay * -1f + side * (U(k, 33) - 0.5f) * 1.2f).normalized, 0.17f + 0.08f * U(k, 34), U(k, 35));
         }
         var hearth = slab + slabWay * 3.6f + new Vector3(-slabWay.z, 0f, slabWay.x) * 2.2f;

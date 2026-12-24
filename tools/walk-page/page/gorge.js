@@ -142,7 +142,8 @@ void main() {
   gl_Position = seen * vec4(world_, 1.0);
 }`,
   frag: `${shared.air}${shared.lit}
-${begun}${handed('i.world')}
+${begun}${handed('i.world').replace('vec4(sunLight, 1.0)', 'vec4(sunLight * sunny_, 1.0)')}
+float sunny_ = 1.0;
 in vec3 world_;
 in vec2 uv_;
 in vec4 tint_;
@@ -150,6 +151,7 @@ in float seed_;
 out vec4 colour;
 ${wet(paint.mist)}
 void main() {
+  sunny_ = max(0.35, sunned(world_, vec3(0.0, 1.0, 0.0)));
   vec4 c = Frag(Varyings(gl_FragCoord, tint_, uv_, world_, seed_, skyLight(vec3(0.0, 1.0, 0.0)) * 1.1));
   colour = vec4(toned(c.rgb).rgb, c.a);
 }`,

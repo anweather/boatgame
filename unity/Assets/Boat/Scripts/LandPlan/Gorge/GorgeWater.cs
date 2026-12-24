@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class GorgeWater
 {
     public const int SheetRows = 44, SheetAcross = 12, Layers = 2;
-    public const float LipWide = 2.2f, FootWide = 7.4f, Across = 0.7f, Leaps = 7.2f, Fastest = 15f, Bank = 0.55f, Widest = 5f;
+    public const float LipWide = 2.2f, FootWide = 7.4f, Across = 0.7f, Leaps = 7.2f, Fastest = 15f, Bank = 0.55f, Widest = 5f, Parts = 0.28f;
 
     public readonly FallsShape.Piece sheet = new(), stream = new(), mist = new();
     public readonly Vector3 lip, foot;
@@ -100,7 +100,7 @@ public sealed class GorgeWater
                 placed[r * (cols + 1) + c] = stream.at.Count;
                 stream.at.Add(new Vector3(at.x, level - 0.015f, at.z));
                 stream.uv.Add(new Vector2(n, s));
-                stream.more.Add(new Vector4(drop, deeps[c], still, 0f));
+                stream.more.Add(new Vector4(drop, deeps[c], still, above ? 0f : Broken(rock.boulders, new Vector3(at.x, level, at.z), line.steps[Mathf.Clamp((int)s, 0, line.Length - 1)].down)));
                 stream.tint.Add(new Color(1f, 1f, 1f, 1f));
             }
         }
@@ -111,6 +111,20 @@ public sealed class GorgeWater
                 if (a < 0 || b < 0 || d < 0 || e < 0) continue;
                 stream.tris.AddRange(new[] { a, d, b, b, d, e });
             }
+    }
+
+    static float Broken(GorgeStones stones, Vector3 at, Vector2 down)
+    {
+        float most = 0f;
+        foreach (var stone in stones.all)
+        {
+            var off = new Vector2(at.x - stone.at.x, at.z - stone.at.z);
+            float size = stone.size.x;
+            if (stone.cairn || size < Parts || off.sqrMagnitude > 25f || stone.at.y + stone.size.y < at.y || stone.at.y - stone.size.y > at.y) continue;
+            float along = Vector2.Dot(off, down), aside = Mathf.Abs(off.x * down.y - off.y * down.x), wake = along > 0f ? along / (size * 4.5f) : -along / (size * 1.5f);
+            most = Mathf.Max(most, 1f - Mathf.Sqrt(wake * wake + aside * aside / (size * size * 1.9f)));
+        }
+        return Mathf.Clamp01(most);
     }
 
     static bool Reached(float[] deeps, int from, int c)

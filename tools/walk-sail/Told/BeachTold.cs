@@ -38,7 +38,7 @@ public static class BeachTold
     {
         PlanFacesFilled.Fill();
         IslandPlan.FocusSeed = QuickRun.Seed;
-        var world = new IslandWorld(new IslandOptions(homeGrown: true, cayMade: true));
+        var world = new IslandWorld(new IslandOptions(cayMade: true));
         IslandWorld.Use(world);
         var plan = world.Wreck(QuickRun.Seed);
         var cay = plan.cay;

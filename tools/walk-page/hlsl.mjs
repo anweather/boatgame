@@ -24,7 +24,7 @@ export function glsl(hlsl) {
   let t = hlsl.replace(/\/\/[^\n]*/g, '').replace(/^\s*#(include|pragma)[^\n]*$/gm, '').replace(/\[(branch|unroll|loop|flatten)\]/g, '');
   t = t.replace(/\((int)\)\s*\(/g, 'int(').replace(/ : (SV_\w+|[A-Z]+\d*)(?=[;,)\s{])/g, '');
   for (const [a, b] of Words) t = t.replace(new RegExp(`(?<![\\w.])${a}${/\w$/.test(a) ? '(?!\\w)' : ''}`, 'g'), b);
-  t = t.replace(/\b(patch|input|output|sample|filter|active|common|partition|flat)\b/g, '$1_').replace(/vec3 (\w+) = (dot\([^;]*\));/g, 'vec3 $1 = vec3($2);');
+  t = t.replace(/\b(patch|input|output|sample|filter|active|common|partition|flat|smooth)\b/g, '$1_').replace(/vec3 (\w+) = (dot\([^;]*\));/g, 'vec3 $1 = vec3($2);');
   return t.split('\n').map((l) => l.trim()).filter(Boolean).join('\n');
 }
 

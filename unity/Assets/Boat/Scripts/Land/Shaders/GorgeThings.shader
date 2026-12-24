@@ -122,7 +122,7 @@ Shader "Boat/Gorge Things"
                     float hewn = Hewn(s), seen = saturate(1.6 - footprint / 0.005), near = saturate(1.5 - footprint / 0.05);
                     float3 leant = float3(Hewn(s + float2(0.02, 0.0)) - hewn, Hewn(s + float2(0.0, 0.02)) - hewn, 0.0) / 0.02 * 0.16 * near;
                     n = normalize(n - (side.y > max(side.x, side.z) ? leant.xzy : side.x > side.z ? leant.zyx : leant));
-                    c = half3(0.15, 0.143, 0.132) * (0.5 + 0.8 * tone) * (0.68 + 0.6 * hewn) * (0.86 + 0.3 * chip.y) * lerp(1.0, 0.6 + 0.4 * smoothstep(0.0, 0.05, chip.x), 0.7 * near);
+                    c = half3(0.15, 0.143, 0.132) * (0.5 + 0.8 * tone) * (0.68 + 0.6 * hewn) * (0.93 + 0.14 * chip.y) * lerp(1.0, 0.6 + 0.4 * smoothstep(0.0, 0.05, chip.x), 0.3 * near);
                     c *= lerp(1.0, crystal.y < 0.18 ? 0.45 : crystal.y < 0.62 ? 0.95 : 1.35, 0.55 * seen);
                     c = lerp(c, half3(0.05, 0.055, 0.035), 0.55 * smoothstep(0.55, 0.8, Noise(s * 1.7 + 9.0)) * saturate(0.6 + 0.6 * n.y));
                 }
@@ -131,7 +131,7 @@ Shader "Boat/Gorge Things"
                 else c = lerp(half3(0.03, 0.028, 0.026), half3(0.24, 0.235, 0.225), smoothstep(0.35, 0.7, Noise(p.xz * 9.0)) * (1.0 - tone));
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 float deep = _CaveAt.w > 0.0 ? saturate(1.4 - length(p - _CaveAt.xyz) / _CaveAt.w) : 0.0;
-                float open = lerp(0.8, 0.9, deep) * saturate(0.68 + 0.32 * n.y);
+                float open = lerp(0.8, 1.35, deep) * saturate(0.68 + 0.32 * n.y);
                 half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * CloudShadow(p.xz) * (1.0 - deep)) + SampleSH(n) * open;
                 return half4(Aired(c * lit, p), 1.0);
             }

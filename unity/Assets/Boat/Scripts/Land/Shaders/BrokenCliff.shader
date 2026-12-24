@@ -159,7 +159,13 @@ Shader "Boat/Broken Cliff"
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float glance = 0.03 + 0.3 * pow(1.0 - saturate(dot(bent, view)), 5.0);
                 float gleam = pow(saturate(dot(bent, normalize(light.direction + view))), 40.0) * sunHere * 0.35;
+                #ifdef _ROCK_GORGE
+                float3 smooth = normalize(lerp(n, bent, 0.3));
+                glance = 0.03 + 0.2 * pow(1.0 - saturate(dot(smooth, view)), 5.0);
+                half3 glint = light.color * gleam + SampleSH(reflect(-view, smooth)) * (glance * open);
+                #else
                 half3 glint = light.color * gleam + SampleSH(reflect(-view, bent)) * (glance * open);
+                #endif
                 half3 colour = (rock.colour * lit + glint * rock.wet) * inside;
                 if (_SeaUnder > 0.5)
                 {

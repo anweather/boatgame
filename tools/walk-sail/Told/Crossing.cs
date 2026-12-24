@@ -10,7 +10,7 @@ public static class Crossing
     {
         PlanFacesFilled.Fill();
         IslandPlan.FocusSeed = QuickRun.Seed;
-        var world = new IslandWorld(new IslandOptions(homeGrown: true, cayMade: true));
+        var world = new IslandWorld(new IslandOptions(cayMade: true));
         IslandWorld.Use(world);
         var wreck = world.Wreck(QuickRun.Seed);
         var home = world.Home(QuickRun.Seed);

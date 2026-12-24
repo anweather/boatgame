@@ -163,6 +163,20 @@ node tools/walk-page/see.mjs greylag sheet.jpg "deck:1394,4,875:1402,3,878:0.8" 
 node tools/walk-page/make.mjs --only none --looks                                 # the colours alone laid anew in the places already made
 ```
 
+## The gorge
+
+`the-gorge` is one island with its worn gorge (`docs/design/studies/worn-gorge/`), told by `Isle/` with the word `gorge` (`Isle/GorgeTold.cs`; built with `-p:Isles=<this repo>`), 15 s:
+
+```sh
+node tools/walk-page/isle.mjs <bin>/isletold.dll the-gorge
+node tools/walk-page/make.mjs --only the-gorge --again
+node tools/walk-page/hlsl.mjs          # after a change to a gorge shader: page/gorgeshaders.js, the game's own sums
+node --test tools/walk-page/gorge.test.mjs   # the whole walk, the fall through the gap, the leap; and that the shaders are the game's as they stand
+```
+
+`page/gorge.js` lays the rock a chunk at a time at the game's four finenesses (nearer in on a phone), has the ground leave off where the rock begins, says how high the fresh water stands
+where the body is, and walks one over the bridge by the game's `RopeBridge` and `BridgeCrew` (`page/rules.js`), friends' feet too. `echoes` in `places.json` is where sound echoes.
+
 ## A new place's page
 
 1. Its line in the list of places (`PlaceList`) and its study's `views.json` with lights, as the kit bench needs them.
