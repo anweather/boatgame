@@ -130,6 +130,7 @@
     <Compile Include="$(Game)LandPlan/Hollow/HollowSkin.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Hollow/HollowSolid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Hollow/HollowSun.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Hollow/HollowChair.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/GrownHome.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Laying.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HeightBlocks.cs" Link="Game/%(Filename)%(Extension)" />

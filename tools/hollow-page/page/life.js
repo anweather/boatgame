@@ -147,14 +147,16 @@ export class Life {
       const least = p.role === 'seller' ? [-8, 13] : [-9.3, 12.6];
       want = [Math.max(least[0], Math.min(29.3, want[0])), Math.max(least[1], Math.min(p.role === 'seller' ? 34 : 35, want[1]))];
       if (p.own && p.goal && near) want = [want[0], want[1]];
+      const parts = this.parts?.(p, want);
+      if (parts) want = parts.want;
       const off = Math.hypot(want[0] - f.at[0], want[1] - f.at[2]);
       if (jump) {
         [f.at[0], f.at[2]] = want;
         p.goal = null;
-      } else if (!p.goal && off > (p.runs !== undefined && lit ? 0.3 : near ? p.waits : 0.6)) p.goal = want;
+      } else if (!p.goal && off > (parts?.now ? 0.05 : p.runs !== undefined && lit ? 0.3 : near ? p.waits : 0.6)) p.goal = want;
       if (p.goal) {
         if (near) p.goal = want;
-        const dx = p.goal[0] - f.at[0], dz = p.goal[1] - f.at[2], far = Math.hypot(dx, dz), go = Math.min(far, p.pace * (p.role === 'child' ? 2 : 1) * dt * (this.quick ?? 1));
+        const dx = p.goal[0] - f.at[0], dz = p.goal[1] - f.at[2], far = Math.hypot(dx, dz), go = Math.min(far, p.pace * (p.role === 'child' || parts?.now ? 2 : 1) * dt * (this.quick ?? 1));
         if (far > 0.05) {
           f.at[0] += (dx / far) * go;
           f.at[2] += (dz / far) * go;
@@ -164,7 +166,7 @@ export class Life {
       }
       if (!p.goal) {
         const face = p.role === 'seller' ? p.face : p.hub && p.role !== 'old' ? Math.atan2(p.hub[0] - p.off[0], p.hub[1] - p.off[1]) + (hashed(p.n * 5) - 0.5) * 0.5 : near && p.role !== 'sheet' ? Math.PI + (hashed(p.n * 51) - 0.5) * (p.role === 'child' ? 5 : 1.5) : p.role === 'sheet' ? Math.atan2(-2.4 - p.off[0], 1 - p.off[1]) : Math.atan2(10 - f.at[0], 23 - f.at[2]) + (hashed(p.n) - 0.5) * 2;
-        p.yaw = face;
+        p.yaw = parts?.faces ?? face;
         this.does(f, this.rests(p, near, lit, clock));
       }
       f.at[1] = this.floor(f.at[0], f.at[2], 3.6) ?? 3;
@@ -201,7 +203,8 @@ export class Life {
     for (const w of this.walkers) {
       if (night && hashed(w.n * 47) > 0.3) continue;
       const { f } = w, both = w.whole * 2, d = (w.from * both + clock * w.pace) % both, back = d > w.whole, { at, way } = this.along(w.way.at, w.long, back ? both - d : d), flat = Math.hypot(way[0], way[2]) || 1, sx = way[2] / flat, sz = -way[0] / flat;
-      f.at = [at[0] + sx * w.side, at[1], at[2] + sz * w.side];
+      const side = w.side + (this.strays?.(at, [sx, sz], w.side) ?? 0);
+      f.at = [at[0] + sx * side, at[1], at[2] + sz * side];
       if (Math.hypot(f.at[0] - eye[0], f.at[2] - eye[2]) < 45) f.at[1] = this.floor(f.at[0], f.at[2], at[1] + 0.6) ?? at[1];
       f.yaw = Math.atan2(way[0], way[2]) + (back ? Math.PI : 0);
       f.does(w.load ? 'carrying a basket' : 'walking');

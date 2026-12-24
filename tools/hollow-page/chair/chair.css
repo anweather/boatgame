@@ -1,0 +1,7 @@
+#ring { position: fixed; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: rgba(240, 225, 200, .45); display: none; pointer-events: none; transition: width .15s, height .15s, margin .15s, background .15s; box-sizing: border-box; }
+.walking #ring { display: block; }
+#ring.takes { width: 26px; height: 26px; margin: -13px; background: rgba(255, 210, 140, .1); border: 2px solid rgba(255, 214, 150, .9); }
+#ring.holds { background: rgba(255, 214, 150, .9); }
+#word { position: fixed; transform: translate(-50%, -100%); opacity: 0; max-width: 15em; text-align: center; font-size: clamp(19px, 2.4vw, 27px); line-height: 1.3; color: #fff1d8; text-shadow: 0 1px 3px #000, 0 0 14px rgba(0, 0, 0, .9); pointer-events: none; }
+.still #ring, .still #word { display: none !important; }
+#more label { display: none; }

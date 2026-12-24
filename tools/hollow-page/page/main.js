@@ -5,11 +5,12 @@ import { Hall, sent, solidOf } from './hall.js';
 import { Life } from './life.js';
 import { Crowd, Folk } from './people.js';
 import { Spots } from './spots.js';
+import { wants } from './with.js';
 
 const $ = (id) => document.getElementById(id), touch = matchMedia('(pointer: coarse)').matches;
 const Day = 600, Bright = 190, LightFrom = 12 - 21 / 60, LightTo = 12 + 21 / 60;
 export const state = { yaw: 0, pitch: 0, keys: new Set(), stick: null, look: null, at: 0, walking: false, held: null, share: 0.02, opens: 0, ladder: null, boat: null, clock: 0, shift: 0 };
-let hall, body, solid, life, crowd, was = 0, fresh = true, step = 0;
+let hall, body, solid, life, crowd, chair = null, was = 0, fresh = true, step = 0;
 
 export function hourOf(seconds) {
   const s = ((seconds % Day) + Day) % Day, rest = Day - Bright, before = rest * (LightFrom / (24 - LightTo + LightFrom));
@@ -50,8 +51,13 @@ async function begin() {
   const [x, y, z] = town.facts.ledge;
   goes([x - 2.6, y, z - 3.4], [town.facts.looks_from_ledge[0], -0.12, town.facts.looks_from_ledge[2]]);
   state.at = secondsOf(6.6);
+  const Chair = await wants();
+  if (Chair) {
+    chair = new Chair({ hall, life, body, state, facts: town.facts });
+    goes(...chair.again());
+  }
   listed();
-  Object.assign(window, { hollow: { state, hall, body, solid, life, crowd, hourOf, secondsOf, goes } });
+  Object.assign(window, { hollow: { chair, state, hall, body, solid, life, crowd, hourOf, secondsOf, goes } });
   $('bar').style.width = '100%';
   document.body.classList.add('ready');
   $('go').onclick = () => {
@@ -108,7 +114,19 @@ function listed() {
     else c.resume();
     e.target.textContent = quiet ? 'Sound: off' : 'Sound: on';
   };
+  if (chair) {
+    $('friend').onclick = () => {
+      chair.befriends();
+      $('friend').textContent = chair.friend ? 'Your friend goes home' : 'With a friend (the arrow keys are theirs)';
+      $('more').open = false;
+    };
+  }
   $('light').onclick = () => {
+    if (chair) {
+      goes(...chair.again());
+      $('more').open = false;
+      return;
+    }
     state.at = secondsOf(12 - 24 / 60);
     $('more').open = false;
   };
@@ -116,15 +134,28 @@ function listed() {
 
 function hands(canvas) {
   const names = { KeyW: 'w', ArrowUp: 'w', KeyS: 's', ArrowDown: 's', KeyA: 'a', ArrowLeft: 'a', KeyD: 'd', ArrowRight: 'd', ShiftLeft: 'run', ShiftRight: 'run', Space: 'leap' };
+  const other = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }, named = (e) => (chair?.friend && other[e.code]) || names[e.code];
   addEventListener('keydown', (e) => {
-    if (names[e.code]) {
-      state.keys.add(names[e.code]);
+    if (named(e)) {
+      state.keys.add(named(e));
       e.preventDefault();
     }
   });
-  addEventListener('keyup', (e) => state.keys.delete(names[e.code]));
+  addEventListener('keyup', (e) => [names, other].forEach((o) => state.keys.delete(o[e.code])));
   addEventListener('blur', () => state.keys.clear());
+  let dragged = 0;
+  if (chair) {
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    canvas.addEventListener('mousedown', (e) => {
+      dragged = 0;
+      if (state.walking && document.pointerLockElement === canvas) chair.hand();
+    });
+    canvas.addEventListener('mouseup', (e) => {
+      if (state.walking && !touch && document.pointerLockElement !== canvas && dragged < 6) chair.hand();
+    });
+  }
   addEventListener('mousemove', (e) => {
+    dragged += Math.abs(e.movementX) + Math.abs(e.movementY);
     if (document.pointerLockElement === canvas || e.buttons & 1) looks(e.movementX, e.movementY, 0.0022);
   });
   canvas.addEventListener('click', () => state.walking && !touch && canvas.requestPointerLock?.()?.catch?.(() => {}));
@@ -151,7 +182,7 @@ function hands(canvas) {
     for (const t of e.changedTouches) {
       const h = thumbs.get(t.identifier);
       if (h?.left) state.stick = null;
-      else if (h && h.far < 8 && performance.now() - h.when < 250) state.keys.add('leap'), setTimeout(() => state.keys.delete('leap'), 120);
+      else if (h && h.far < 8 && performance.now() - h.when < 250 && !(chair && state.walking && chair.hand())) state.keys.add('leap'), setTimeout(() => state.keys.delete('leap'), 120);
       thumbs.delete(t.identifier);
     }
   };
@@ -164,6 +195,12 @@ function looks(dx, dy, by) {
   state.pitch = Math.max(-1.45, Math.min(1.45, state.pitch - dy * by));
 }
 
+function theirs() {
+  const k = state.keys, on = (k.has('up') ? 1 : 0) - (k.has('down') ? 1 : 0), side = (k.has('right') ? 1 : 0) - (k.has('left') ? 1 : 0), n = Math.hypot(on, side) || 1, s = Math.sin(state.yaw), c = Math.cos(state.yaw);
+  if (on || side) state.other = true;
+  return state.other ? [(s * on + c * side) / n, (c * on - s * side) / n] : null;
+}
+
 function walks(dt) {
   const k = state.keys, on = state.stick ? -state.stick[1] : (k.has('w') ? 1 : 0) - (k.has('s') ? 1 : 0), side = state.stick ? state.stick[0] : (k.has('d') ? 1 : 0) - (k.has('a') ? 1 : 0), much = Math.min(1, Math.hypot(on, side)), run = k.has('run') || (state.stick && Math.hypot(...state.stick) > 1.35);
   const s = Math.sin(state.yaw), c = Math.cos(state.yaw), pace = (run ? Run : Walk * 1.25) * dt, n = Math.hypot(on, side) || 1, dx = ((s * on + c * side) / n) * much * pace, dz = ((c * on - s * side) / n) * much * pace, leaps = k.has('leap');
@@ -171,6 +208,11 @@ function walks(dt) {
   if (state.boat) {
     k.delete('leap');
     return rides(leaps);
+  }
+  if (chair && !state.ladder && chair.walks(dt, [((s * on + c * side) / n) * much, ((c * on - s * side) / n) * much], theirs())) {
+    step = chair.went;
+    k.delete('leap');
+    return;
   }
   if (much > 0) state.ladder ??= Ladder.met(hall.town.facts.ladders, body, dx, dz);
   if (state.ladder) {
@@ -211,26 +253,33 @@ export function frame(dt, exact) {
   if (canvas.width !== wide || canvas.height !== high) Object.assign(canvas, { width: wide, height: high });
   hall.sized(wide, high);
   if (state.walking) {
-    state.at = (state.at + dt) % Day;
+    state.at = chair ? state.at + dt : (state.at + dt) % Day;
     walks(dt);
   }
   state.clock += dt;
-  const hour = state.hour ?? hourOf(state.at), minutes = (hour - 12) * 60;
+  const hour = state.hour ?? (chair ? chair.hour(state.at) : hourOf(state.at)), minutes = (hour - 12) * 60;
   if (document.activeElement !== $('hour')) $('hour').value = state.at;
   hall.clock = state.clock;
   hall.light(minutes, hour);
-  const bob = state.walking && !state.held ? Math.sin(step * 4.4) * 0.022 : 0, eye = state.held?.eye ?? [body.at[0], body.at[1] + Eye + bob, body.at[2]], cp = Math.cos(state.pitch), way = state.held?.way ?? [Math.sin(state.yaw) * cp, Math.sin(state.pitch), Math.cos(state.yaw) * cp];
+  const bob = state.walking && !state.held ? Math.sin(step * 4.4) * 0.022 : 0, eye = state.held?.eye ?? [body.at[0], body.at[1] + (chair?.eye() ?? Eye) + bob, body.at[2]], cp = Math.cos(state.pitch), way = state.held?.way ?? [Math.sin(state.yaw) * cp, Math.sin(state.pitch), Math.cos(state.yaw) * cp];
   const alive = life.step(dt, { clock: state.clock, minutes, hour, spot: hall.at, eye, jump: exact || fresh });
   fresh = false;
-  const share = Math.max(0, Math.min(1, (20.5 - Math.abs(minutes)) / 3));
+  if (chair) {
+    const more = chair.step(dt, minutes, eye);
+    alive.people.push(...more.people);
+    alive.loose.push(...more.loose);
+  }
+  if (state.blind) return null;
+  const share = chair ? 0.75 * hall.share + 0.25 * hall.open : Math.max(0, Math.min(1, (20.5 - Math.abs(minutes)) / 3));
   const asleep = Math.max(0, Math.min(1, hour > 12 ? (hour - 21.4) / 1.2 : (5.9 - hour) / 1.2));
   hall.dims = (1 - 0.42 * share) * (1 - 0.45 * asleep);
   const list = alive.hands.map((h) => [Math.hypot(h[0] - eye[0], h[1] - eye[1], h[2] - eye[2]), h]).sort((a, b) => a[0] - b[0]).slice(0, 3).map((x) => x[1]);
-  if (state.held ? state.held.lamp : state.walking) list.unshift([eye[0] + Math.cos(state.yaw) * 0.3 + Math.sin(state.yaw) * 0.25, eye[1] - 0.55, eye[2] - Math.sin(state.yaw) * 0.3 + Math.cos(state.yaw) * 0.25, (state.held ? 1.1 : 0.42) * (1 - 0.8 * share)]);
+  if (state.held ? state.held.lamp : state.walking) list.unshift([eye[0] + Math.cos(state.yaw) * 0.3 + Math.sin(state.yaw) * 0.25, eye[1] - 0.55, eye[2] - Math.sin(state.yaw) * 0.3 + Math.cos(state.yaw) * 0.25, (state.held ? 1.1 : chair ? 0.24 : 0.42) * (1 - 0.8 * share)]);
+  if (chair?.glow) list.unshift(chair.glow);
   hall.hands.fill(0);
   list.slice(0, 4).forEach((h, i) => {
     hall.hands.set(h, i * 4);
-    hall.tints.set([1, 0.6, 0.3, 0], i * 4);
+    hall.tints.set(h === chair?.glow ? [1, 0.88, 0.68, 0] : [1, 0.6, 0.3, 0], i * 4);
   });
   hall.wakes.fill(0);
   life.wakes.forEach((w, i) => hall.wakes.set(w, i * 4));
@@ -239,6 +288,7 @@ export function frame(dt, exact) {
   state.ears?.hears(dt, { eye, way, steps: step, minutes, night: hour < 5.6 || hour > 22.2 });
   hall.opens = state.held ? 1 : Math.min(1, 0.03 + (long / 2.4) ** 1.5);
   hall.draw(eye, way, state.held?.fov ?? (innerHeight > innerWidth ? 78 : 66), { ...alive, crowd }, state.held ? state.share : state.sees > 0 ? 1 : 1 - Math.exp(-dt * 1.5));
+  chair?.shows(hall.view, wide, high);
   if (state.sees > 0) state.sees--;
   paced(dt);
   return hall.counted;

@@ -122,6 +122,10 @@ export class Hall {
     return this.texture(gl.RGBA32F, n, 2, gl.RGBA, gl.FLOAT, d, false);
   }
 
+  add(name, corners, tri) {
+    this.loose[name] = this.putLoose({ corners, tri });
+  }
+
   put(c) {
     const gl = this.gl, corners = gl.createBuffer(), ends = gl.createBuffer();
     c.vao = gl.createVertexArray();
@@ -317,10 +321,11 @@ export class Hall {
     const f = this.town.facts, rad = Math.PI / 180, h = Math.max(-24, Math.min(24, minutes)) * 0.25 * rad, d = f.today * rad, p = f.north * rad, open = Math.max(0, Math.min(1, (f.minutes / 2 - Math.abs(minutes)) / 2.5));
     this.sunWay = [-Math.cos(d) * Math.sin(h), Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.cos(h), Math.cos(p) * Math.sin(d) - Math.sin(p) * Math.cos(d) * Math.cos(h)];
     this.open = open;
+    this.closes?.(minutes);
     this.moments.fill(0);
     const m = f.moments, x = Math.max(0, Math.min(Moments - 1.001, ((minutes - m[0]) / (m[Moments - 1] - m[0])) * (Moments - 1))), i = Math.floor(x);
-    this.moments[i] = (1 - (x - i)) * open;
-    this.moments[i + 1] = (x - i) * open;
+    this.moments[i] = (1 - (x - i)) * (this.share ?? this.open);
+    this.moments[i + 1] = (x - i) * (this.share ?? this.open);
     const up = Math.sin(((hour - 6) / 12) * Math.PI), day = Math.max(0, Math.min(1, up * 1.8 + 0.18)), red = Math.max(0, 1 - Math.abs(up) * 3.2);
     this.day = day;
     this.skyTint = [0.55 + 0.5 * red, 0.75, 1.05 - 0.4 * red].map((v) => v * (0.005 + day * 1.5));
@@ -331,7 +336,7 @@ export class Hall {
   }
 
   common(eye, seen, under) {
-    return { eye, seen, under, clock: this.clock, dims: this.dims, sunWay: this.sunWay, sunTint: this.sunTint, skyTint: this.skyTint, mouth: this.town.facts.mouth, beam: [this.town.facts.mouthRadius, this.open, 0.0024, 0], coveDay: this.coveDay, misty: this.misty ?? 0.0007, hand: this.hands, handTint: this.tints, momentOf: this.moments, looks: this.looks, shade: this.shadow.t, shadeAt: this.shadeAt, ...this.air };
+    return { eye, seen, under, clock: this.clock, dims: this.dims, sunWay: this.sunWay, sunTint: this.sunTint, skyTint: this.skyTint, mouth: this.town.facts.mouth, ...(this.slit && { slit: this.slit }), beam: [this.town.facts.mouthRadius, this.open, 0.0024, 0], coveDay: this.coveDay, misty: this.misty ?? 0.0007, hand: this.hands, handTint: this.tints, momentOf: this.moments, looks: this.looks, shade: this.shadow.t, shadeAt: this.shadeAt, ...this.air };
   }
 
   shadows(things) {
