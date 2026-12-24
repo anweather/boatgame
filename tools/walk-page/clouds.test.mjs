@@ -72,6 +72,12 @@ test('every place of the eye and every weather has its march, and another stands
   assert.deepEqual([...new Set(asked)], ['ends-fair', 'march-whole-above', 'march-whole-within', 'ends-storm', 'march-storm-above']);
 });
 
+test('the page\'s last pass lays the rain and the far storms as the game\'s does', () => {
+  const game = readFileSync(new URL('../../unity/Assets/Boat/Scripts/Sky/Shaders/TracedClouds.hlsl', import.meta.url), 'utf8'), page = readFileSync(new URL('cloudpasses.shader', import.meta.url), 'utf8'), bare = (t) => t.replace(/\[branch\]\s*/g, '').replace(/\s+/g, ' ');
+  const laid = bare(game.slice(game.search(/\[branch\] if \(!below/), game.indexOf('o.clouds = clouds;'))).replace('RAINED(d, jitter, air)', 'Rain(d, jitter, air.rgb)').replace('air, over.deck)', 'air.rgb, air.a)');
+  assert.ok(laid.length > 100 && bare(page).includes(laid), `cloudpasses.shader's Ends must say: ${laid}`);
+});
+
 test('shortening keeps every number and name apart', () => {
   assert.equal(shortened('highp float _12 = 0.00999999977648258209228515625;\nhighp float _13 = _12 - -1.0;').replace(/\s/g, ''), 'highpfloatv0=0.00999999978;highpfloatv1=v0--1.0;');
 });
