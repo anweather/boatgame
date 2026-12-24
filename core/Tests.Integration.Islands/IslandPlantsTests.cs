@@ -60,13 +60,24 @@ public class IslandPlantsTests
         return island;
     }
 
+    static readonly Dictionary<int, RaisedIsland> quickOnes = new();
+
+    static RaisedIsland Quick(int k)
+    {
+        if (!quickOnes.TryGetValue(k, out var island)) quickOnes[k] = island = Raised(quick[k].seed, quick[k].key, true);
+        return island;
+    }
+
+    [OneTimeTearDown]
+    public void LetGo() => quickOnes.Clear();
+
     static List<PlantedPiece> PiecesOf(RaisedIsland island) => IslandPlantsStep.Whole(island);
 
     static bool Mark(IslandPlant k) => k is IslandPlant.Cairn or IslandPlant.StepLog or IslandPlant.LaidBranch;
 
-    static void Same(int seed, int key)
+    static RaisedIsland Same(int seed, int key, RaisedIsland island)
     {
-        var a = PiecesOf(Raised(seed, key, true));
+        var a = PiecesOf(island);
         var b = PiecesOf(GridRows.Serially(() => Raised(seed, key, true)));
         Assert.AreEqual(a.Count, b.Count);
         for (int i = 0; i < a.Count; i++)
@@ -75,11 +86,11 @@ public class IslandPlantsTests
             Assert.AreEqual(a[i].shape, b[i].shape);
             Assert.IsTrue(a[i].at.Equals(b[i].at) && a[i].size.Equals(b[i].size) && a[i].high.Equals(b[i].high) && a[i].turn.Equals(b[i].turn) && a[i].up.Equals(b[i].up), $"piece {i}, a {a[i].kind}");
         }
+        return island;
     }
 
-    static void Clear(string biome, int seed, int key, IslandPlant own)
+    static void Clear(string biome, IslandPlant own, RaisedIsland island)
     {
-        var island = Raised(seed, key, true);
         var planted = island.plan.planted;
         Assert.AreEqual(biome, planted.biome);
         var pieces = PiecesOf(island);
@@ -104,9 +115,8 @@ public class IslandPlantsTests
         return new Vector2(H(p + new Vector2(1.5f, 0f)) - H(p - new Vector2(1.5f, 0f)), H(p + new Vector2(0f, 1.5f)) - H(p - new Vector2(0f, 1.5f))).magnitude / 3f;
     }
 
-    static void Costs(string biome, int seed, int key)
+    static void Costs(string biome, RaisedIsland island)
     {
-        var island = Raised(seed, key, true);
         var pieces = PiecesOf(island);
         var tris = new Dictionary<int, int[]>();
         foreach (int slot in pieces.Select(p => IslandPlantStand.Slot(p.kind, p.shape)).Distinct()) tris[slot] = IslandPlantStand.ShapesOf(slot).Select(s => s.tris.Count / 3).ToArray();
@@ -140,18 +150,18 @@ public class IslandPlantsTests
     }
 
     [Test]
-    public void TheSameIslandHoweverManyCoresLayIt() => Same(quick[0].seed, quick[0].key);
+    public void TheSameIslandHoweverManyCoresLayIt() => Same(quick[0].seed, quick[0].key, Quick(0));
 
     [Test]
     public void NothingStandsOnAWayALandingASiteOrACliff()
     {
-        foreach (var (biome, seed, key, own) in quick) Clear(biome, seed, key, own);
+        for (int k = 0; k < quick.Length; k++) Clear(quick[k].biome, quick[k].own, Quick(k));
     }
 
     [Test]
     public void ItsPlantsCostNoMoreToDrawThanHomes()
     {
-        foreach (var (biome, seed, key, _) in quick) Costs(biome, seed, key);
+        for (int k = 0; k < quick.Length; k++) Costs(quick[k].biome, Quick(k));
     }
 
     [Test, Category("Long")]
@@ -159,9 +169,9 @@ public class IslandPlantsTests
     {
         foreach (var (biome, seed, key, own) in rest)
         {
-            Same(seed, key);
-            Clear(biome, seed, key, own);
-            Costs(biome, seed, key);
+            var island = Same(seed, key, Raised(seed, key, true));
+            Clear(biome, own, island);
+            Costs(biome, island);
         }
     }
 
@@ -170,9 +180,9 @@ public class IslandPlantsTests
         for (int k = from; k < kinds.Length; k += 2)
         {
             var (biome, seed, key, own) = kinds[k];
-            Same(seed, key);
-            Clear(biome, seed, key, own);
-            Costs(biome, seed, key);
+            var island = Same(seed, key, Raised(seed, key, true));
+            Clear(biome, own, island);
+            Costs(biome, island);
         }
     }
 
@@ -187,7 +197,7 @@ public class IslandPlantsTests
     [Test]
     public void TheHearthLiesInTheLeeWithRoomRoundIt()
     {
-        var island = Raised(quick[4].seed, quick[4].key, true);
+        var island = Quick(4);
         var pieces = PiecesOf(island);
         var hearth = pieces.Single(p => p.kind == IslandPlant.Hearth);
         Assert.Less(At(island, hearth).exposed, 0.3f);
@@ -204,7 +214,7 @@ public class IslandPlantsTests
     [Test]
     public void ABeachLiesThickerToTheWeather()
     {
-        var island = Raised(quick[3].seed, quick[3].key, true);
+        var island = Quick(3);
         var planting = island.Of<IslandPlantsStep.Made>().planting;
         float toIt = 0f, inLee = 0f, toItLies = 0f, inLeeLies = 0f;
         float half = island.plan.half;
@@ -231,7 +241,7 @@ public class IslandPlantsTests
     [Test]
     public void TheCrystalsDeepenTowardTheHeart()
     {
-        var pieces = PiecesOf(Raised(quick[4].seed, quick[4].key, true)).Where(p => p.kind == IslandPlant.Amethyst).ToList();
+        var pieces = PiecesOf(Quick(4)).Where(p => p.kind == IslandPlant.Amethyst).ToList();
         float Off(int depth) => pieces.Where(p => p.shape / 2 == depth).Average(p => p.Local.magnitude);
         Assert.Less(Off(2), Off(1));
         Assert.Less(Off(1), Off(0));

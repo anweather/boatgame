@@ -23,6 +23,9 @@ public class HomePlantedTests
     [TearDown]
     public void PutBack() => HomePlanted.RoostsOf = roostsWere;
 
+    [OneTimeTearDown]
+    public void LetGo() => raised.Clear();
+
     static RaisedIsland Raise(int seed, bool planted)
     {
         var island = new RaisedIsland(IslandPlan.MakeHome(seed, false, planted), seed);

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>integration.digests</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <Import Project="../HeapHeld.props" />
+  <ItemGroup>
+    <BoatModule Include="world;landplan;patches;citykindfaces;citykind;islandmaker;air;far;sky;sea;look;boatplan;land;boats;city;talk;goals" />
+    <BoatModule Include="materials" />
+    <BoatModule Include="paths" />
+    <BoatModule Include="kit" />
+    <BoatModule Include="planfaces" />
+    <BoatModule Include="chart" />
+    <BoatModule Include="asks" />
+    <BoatModule Include="people" />
+  </ItemGroup>
+</Project>

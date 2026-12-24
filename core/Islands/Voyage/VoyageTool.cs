@@ -13,7 +13,7 @@ public static class VoyageTool
         HomeVillageLaid.Made = true;
         HomeVillageLaid.Fill();
         HomesLand.On = true;
-        MadeIslands.Use();
+        IslandsUnmade.Use(IslandWorld.Current);
         var isle = EveningDoorHanded.Read(folder, DoorRock.Read(folder));
         return new PeopleFiles
         {

@@ -101,6 +101,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Integration.Free", "T
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Integration.Voyage", "Tests.Integration.Voyage\Tests.Integration.Voyage.csproj", "{296A0F2D-6E68-47FD-9C4B-26A9A6073296}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Integration.Villages", "Tests.Integration.Villages\Tests.Integration.Villages.csproj", "{1A53AF1B-7EFE-4BEC-875E-DA91D728CBD3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Integration.Digests", "Tests.Integration.Digests\Tests.Integration.Digests.csproj", "{3FE16E94-B3EE-4C70-ACAC-A7BD97720005}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Integration.Homes", "Tests.Integration.Homes\Tests.Integration.Homes.csproj", "{6B25A4CB-AAB7-499C-87A0-7D048B7536BA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -306,5 +312,17 @@ Global
 		{296A0F2D-6E68-47FD-9C4B-26A9A6073296}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{296A0F2D-6E68-47FD-9C4B-26A9A6073296}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{296A0F2D-6E68-47FD-9C4B-26A9A6073296}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1A53AF1B-7EFE-4BEC-875E-DA91D728CBD3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1A53AF1B-7EFE-4BEC-875E-DA91D728CBD3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1A53AF1B-7EFE-4BEC-875E-DA91D728CBD3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1A53AF1B-7EFE-4BEC-875E-DA91D728CBD3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3FE16E94-B3EE-4C70-ACAC-A7BD97720005}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3FE16E94-B3EE-4C70-ACAC-A7BD97720005}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3FE16E94-B3EE-4C70-ACAC-A7BD97720005}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3FE16E94-B3EE-4C70-ACAC-A7BD97720005}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B25A4CB-AAB7-499C-87A0-7D048B7536BA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B25A4CB-AAB7-499C-87A0-7D048B7536BA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B25A4CB-AAB7-499C-87A0-7D048B7536BA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B25A4CB-AAB7-499C-87A0-7D048B7536BA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

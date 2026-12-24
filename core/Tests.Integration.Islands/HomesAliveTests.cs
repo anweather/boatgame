@@ -13,6 +13,9 @@ public class HomesAliveTests
     static IReadOnlyDictionary<string, PersonFrame> frames;
     static readonly Dictionary<int, HomesWalks> walks = new();
 
+    [OneTimeTearDown]
+    public void LetGo() => walks.Clear();
+
     static string Text(string file)
     {
         var at = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);

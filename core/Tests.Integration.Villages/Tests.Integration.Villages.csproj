@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>integration.villages</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <Import Project="../HeapHeld.props" />
+  <ItemGroup>
+    <Compile Include="../Islands/WholeWay.cs" Link="Tools/%(Filename)%(Extension)" />
+    <Compile Include="../Experiments/PeopleInTheWind/Walker.cs;../Experiments/PeopleInTheWind/HomeInTheStorm.cs;../Experiments/PeopleInTheWind/Players.cs;../Experiments/PeopleInTheWind/StormHours.cs;../Experiments/PeopleInTheWind/SailorInWind.cs;../Experiments/PeopleInTheWind/WindOverHome.cs" Link="Study/%(Filename)%(Extension)" />
+    <BoatModule Include="world;landplan;patches;citykindfaces;citykind;islandmaker;air;far;sky;sea;look;boatplan;land;boats;player;city;talk;goals" />
+    <BoatModule Include="materials" />
+    <BoatModule Include="paths" />
+    <BoatModule Include="kit" />
+    <BoatModule Include="ice" />
+    <BoatModule Include="planfaces" />
+    <BoatModule Include="chart" />
+    <BoatModule Include="asks" />
+    <BoatModule Include="trade" />
+    <BoatModule Include="people" />
+    <BoatModule Include="sound" />
+  </ItemGroup>
+</Project>

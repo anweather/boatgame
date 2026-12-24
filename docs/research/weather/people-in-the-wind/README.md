@@ -155,4 +155,4 @@ hollow and see if it is frightening or only slow.
 
 `dotnet run --project core/Experiments/PeopleInTheWind -c Release -- <folder>` (about half a minute, the same every time) writes
 `numbers.md` and the picture's parts in `<folder>/drawn`, then `node core/Experiments/PeopleInTheWind/draw.mjs <folder> <out.png>`
-draws it. The tests: `dotnet test core/Tests.Integration.Islands --filter PeopleInTheWindTests`.
+draws it. The tests: `dotnet test core/Tests.Integration.Villages --filter PeopleInTheWindTests`.

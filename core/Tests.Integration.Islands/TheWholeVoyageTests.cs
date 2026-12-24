@@ -65,6 +65,24 @@ public class TheWholeVoyageTests
     }
 
     [Test]
+    public void TheWeatherIsToldOfAnIslandUnmadeWhatItIsToldOfTheIslandMade()
+    {
+        var made = MadeIslands.Use(new IslandWorld());
+        var placed = made.PlacedIn(2);
+        var refitted = placed.Where(p => made.GrantOf(2, p) != SiteGrant.City && !ReferenceEquals(IslandMaker.Fitted(p.recipe, out _).recipe, p.recipe)).Take(3).ToList();
+        Assert.IsNotEmpty(refitted, "an island whose recipe is fitted anew");
+        foreach (var p in refitted.Concat(placed.Where(p => made.GrantOf(2, p) != SiteGrant.City).Take(3)))
+        {
+            made.Only = p.key;
+            var found = new System.Collections.Generic.List<IslandPlan>();
+            made.In(2, p.i, p.j, found);
+            IslandPlan whole = found.Single(), unmade = IslandsUnmade.Of(p);
+            Assert.IsNotNull(whole.made);
+            Assert.AreEqual((whole.kind, whole.centre, whole.half, whole.radius, whole.stretch, whole.turn, whole.rough, whole.peak, whole.reefAt), (unmade.kind, unmade.centre, unmade.half, unmade.radius, unmade.stretch, unmade.turn, unmade.rough, unmade.peak, unmade.reefAt), $"island {p.key}");
+        }
+    }
+
+    [Test]
     public void NobodyEverTellsOfTheEveningDoor()
     {
         var isles = new KnownIsles(1, PaceSettings.Default);

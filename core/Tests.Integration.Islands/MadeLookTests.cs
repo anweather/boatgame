@@ -144,7 +144,7 @@ public class MadeLookTests
             var plan = near.Find(p => (p.centre - island.centre).magnitude < 1f);
             Assert.That(plan?.made, Is.Not.Null, $"island {island.key}");
             var ground = (MadeGround)plan.made;
-            var stones = new HashSet<Color>(Natures.Of(ground.shape.recipe.biome.id).stones.Select(s => s.colour.linear));
+            var stones = new HashSet<Color>(Natures.Of(ground.shape.recipe.biome.id).stones.Select(s => (s.kind is StoneKind.Boulders or StoneKind.Slabs or StoneKind.Scree ? MadeGround.Weathered(s.colour) : s.colour).linear));
             var heights = BeachPlants.Heights(plan, out int cells, out float cell);
             var rocks = IslandRocks.Build(plan, heights, cells, cell, null);
             int rocksHere = 0, cliffsHere = 0;

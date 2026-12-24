@@ -1,0 +1,14 @@
+<Project>
+  <!-- The islands' tests in a small machine (#348; docs/work/test-projects.md, "The islands' tests in a small machine"): imported after Tests.props
+       by the projects that raise whole islands. The ordinary garbage collector in place of the server's, which lets each process fill the machine
+       before it clears up, and a most the heap may take, about twice what the project's classes hold alive (HeapMost, a project's own where it
+       needs more): a test, or the game, that holds on to its islands runs out of memory here by itself. -->
+  <PropertyGroup>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <HeapMost Condition="'$(HeapMost)' == ''">1342177280</HeapMost>
+  </PropertyGroup>
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.HeapHardLimit" Value="$(HeapMost)" />
+  </ItemGroup>
+</Project>

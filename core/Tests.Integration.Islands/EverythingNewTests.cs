@@ -61,12 +61,19 @@ public class EverythingNewTests
         return island;
     }
 
+    static RaisedIsland firstHome;
+
+    static RaisedIsland Home(int seed) => seed == 1 ? firstHome ??= Raised(IslandPlan.Home(1)) : Raised(IslandPlan.Home(seed));
+
+    [OneTimeTearDown]
+    public void LetGo() => firstHome = null;
+
     static BrokenCliffs Cliffs(RaisedIsland island) => ((IslandCliffs)island.Of<BrokenCliffsStep.Made>().rock).cliffs;
 
     [Test]
     public void TheVillageAsMadeStandsClearOfTheBrokenRock()
     {
-        var home = Raised(IslandPlan.Home(1));
+        var home = Home(1);
         var cliffs = Cliffs(home);
         var plan = HomeVillageLaid.PlanOf(home.plan);
         Assert.IsTrue(plan.layout.made);
@@ -84,7 +91,7 @@ public class EverythingNewTests
     [Test]
     public void HomesPlantedHillKeepsItsGreatTreesAndItsSeatOnWholeGround()
     {
-        var home = Raised(IslandPlan.Home(1));
+        var home = Home(1);
         var cliffs = Cliffs(home);
         var planting = home.Of<IslandPlantsStep.Made>().planting;
         TestContext.Out.WriteLine($"home planted: {planting.pieces.Count} pieces, {cliffs.holes} holes, {planting.pieces.Count(p => cliffs.Changed(p.at.x, p.at.z))} on broken ground");
@@ -101,7 +108,7 @@ public class EverythingNewTests
     [Test]
     public void WhoComesHomeWithTheSongStandsInNoTreeOfTheHomePlanted([Values(1, 5)] int seed)
     {
-        var home = Raised(IslandPlan.Home(seed));
+        var home = Home(seed);
         var people = Path.Combine(Folder(), "..", "..", "Boat", "People");
         string Read(string name) => File.ReadAllText(Path.Combine(people, name));
         var alive = HomeVillageAlive.Of(home.plan, new PeopleRows(Read("people.txt"), Read("parts.txt")), PersonFrame.Read(Read("bodies.txt")), 3);
@@ -117,7 +124,7 @@ public class EverythingNewTests
     [Test]
     public void ACoconutLiesUnderAPalmThatStillStandsAndTheCaysAreOnDryLand()
     {
-        var home = Raised(IslandPlan.Home(1));
+        var home = Home(1);
         var palms = home.Of<PalmsStep.Made>().palms;
         var nuts = Coconuts.Lying(home.plan, 1);
         Assert.Greater(nuts.Count, 40);
@@ -334,6 +341,6 @@ public class EverythingNewTests
         var isle = Raised(IslandPlan.MakeNearIsle(1, laid));
         Assert.IsNotNull(isle.plan.VillageGround.trodden);
         LightUnderfoot(isle, "the near isle");
-        LightUnderfoot(Raised(IslandPlan.Home(1)), "home");
+        LightUnderfoot(Home(1), "home");
     }
 }

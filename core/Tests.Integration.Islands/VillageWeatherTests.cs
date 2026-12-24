@@ -36,6 +36,7 @@ public class VillageWeatherTests
     [OneTimeTearDown]
     public void Left()
     {
+        grounds.Clear();
         HomeVillageLaid.Made = wasMade;
         IslandWorld.Use(before);
     }

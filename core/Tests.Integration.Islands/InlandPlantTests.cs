@@ -23,6 +23,9 @@ public class InlandPlantTests
 
     static readonly Dictionary<int, List<Built>> built = new();
 
+    [OneTimeTearDown]
+    public void LetGo() => built.Clear();
+
     static Built Make(IslandPlan p, int seed)
     {
         var b = new Built { plan = p, heights = BeachPlants.Heights(p, out int n, out float step) };
