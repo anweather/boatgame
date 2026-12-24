@@ -128,7 +128,7 @@ game waits for home at the start, that is the first number to bring down, or to 
 The rock, the ship, her slip, the near isle's village, the islands' homes, the islands raised and the far islands share ONE budget of 2 ms a frame (`FrameShare`), and nobody waits more than a few
 frames. One piece of work can still be longer than that by itself. If islands come in too slowly, `FrameShare.BudgetMs` is the number.
 
-What is off costs nothing: the light through leaves, the whale and the trodden ground are compiled in only when they are on (`World/LooksCompiled.cs`). With nothing switched on the
+What is off costs nothing: the whale, the wet towns and the trodden ground are compiled in only when they are on (`World/LooksCompiled.cs`). With nothing switched on the
 sea's, trees' and grass's shaders are develop's to the instruction and the land's has 83 of 22,800 more. If develop's frame and this one's differ with nothing on, look elsewhere first.
 
 ## Two players
