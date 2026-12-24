@@ -45,6 +45,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - Some footpaths end at a seat. Sit a moment: it shows you something the shore does not.
 - On a pine island some twenty-five kilometres away a stream has cut a gorge: a waterfall with a cave behind it, and a rope bridge with two planks gone.
 - Cliffs are old, dark and grown over. Where one is pale and bare, stones still come down; you hear a crack first.
+- The bird cliffs are one grey rock now, bedded and cracked, white only where birds sit.
 - Half way across, something large may come up beside the raft and look at you.
 - There are things people only tell of. A shadow too wide for any bird. Tracks that glow on a night with no moon. One island where the ground shakes a little before you see why. Bring a torch.
 - Each great city has its own lights at night, seen from the sea.

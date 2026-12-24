@@ -108,7 +108,7 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     {
         float2 big = RockStones(p.xz / 1.7 + 0.35 * patch), small = RockStones(p.xz / 0.6 + 9.0);
         float lying = saturate(n.y * 2.2 - 0.9), seenBig = RockSeen(1.7, footprint) * lying, seenSmall = RockSeen(0.6, footprint) * lying;
-        stony = lerp(1.0, (0.74 + 0.3 * smoothstep(0.0, 0.4, big.x)) * (0.82 + 0.3 * big.y), seenBig) *
+        stony = lerp(1.0, (0.74 + 0.3 * smoothstep(0.0, 0.4, big.x)) * (0.82 + 0.3 * big.y), seenBig)
             * lerp(1.0, (0.5 + 0.55 * smoothstep(0.0, 0.35, small.x)) * (0.75 + 0.45 * small.y), 0.8 * seenSmall);
         c = lerp(old, pale, 0.12 + 0.3 * big.y * seenBig) * (0.6 + 0.28 * tone + 0.25 * patch) * lerp(1.0, 0.68 + 0.36 * smoothstep(0.0, 0.5, big.x), seenBig);
         c *= lerp(1.0, (0.7 + 0.5 * small.y) * (0.7 + 0.36 * smoothstep(0.0, 0.35, small.x)), 0.7 * seenSmall);

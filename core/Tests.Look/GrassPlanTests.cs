@@ -95,7 +95,7 @@ public class GrassPlanTests
         System.Array.Fill(colors, new Color32(0, 0, 0, 255));
         var eye = plan.village + new Vector2(30f, 25f);
         int cut = Mathf.FloorToInt((eye.x - plan.centre.x + plan.half) / step);
-        var patch = GrassPlan.Near(plan, heights, colors, n, step, eye, GrassPlan.Reach, (i, _) => i >= cut);
+        var patch = GrassPlan.Near(plan, heights, colors, n, step, eye, GrassPlan.Reach, bare: (i, _) => i >= cut);
         float edge = cut * step - plan.half;
         int beside = 0, grassed = 0;
         for (int k = 0; k < patch.verts.Length; k++)

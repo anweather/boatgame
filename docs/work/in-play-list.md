@@ -56,6 +56,12 @@ The great storm over home, the ship on the slip, the Evening Door with its fall,
 
 - **The first squall tells of itself, the sail tucked up, a stick at the oars** (`-first-squall-warns`, `-sail-tucked`, `-oars-where-to`): on the raft, 240 m off home's dock at noon. A small gust snatches the red ribbon on the mast, the water goes black with white crests and runs on ahead, the light goes; before the blow the ribbon hangs. Is the smoke seen under the sail, and does the tuck's line hang from the yard to the foot? With a gamepad at the oars push the left stick at the dock. The friend must see the same small gust.
 
+- **A new game waits for the cay alone** (#1708): three new games on the Mac with no files kept; the log's line `START one can move ... s after the click`. Then stand up on the cay and look at home (734 m) till it changes: bare land for some seconds, then all of it at once. If that is ugly, `StartHold.Step` is the one place. `node tools/make/island-files.mjs` after `build.mjs` puts the first start's files into the build.
+- **Old scars, the cliffs' middle size** (#1661, behind `-broken-cliffs`): `tools/views/near/1661-scars-views.txt`; time a frame at home's foot before and after (its rock asks half as many sums again within 100 m), look for shimmer in the joints at 50 to 200 m, stand on a fallen block, and at the Door see that the fall still has its pool and its wall: `rock.bin` was made again from the scars and the fall together, and nobody has seen it.
+- **The bird cliffs, one grey rock** (#1709): sail in from 2 km at noon and at a low sun; see the far shape come in at 130 m, and whether the cliff's square ends meet the island. A town kept in a file (`-town`) must be kept again: the old files name looks that are gone. Its paintings take some 3 s to draw once, where they took 1.5.
+- **The gorge mended** (#203, `-worn-gorges`): the steep stream by the beach at 10:00 and 18:00 (torn foam over a dark bed, not snow, not concrete), the rock close up, the cave's walls, the grass thinning out beside bare rock on every island.
+- **An icon, and smaller** (#1726): the taskbar's icon on the PC (Unity takes no 24 dots); the four fires close up, their motion sheets are half the size now.
+
 ## Then, what the joins before these changed
 
 
