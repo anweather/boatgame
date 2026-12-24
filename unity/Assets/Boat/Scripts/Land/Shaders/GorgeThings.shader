@@ -45,8 +45,14 @@ Shader "Boat/Gorge Things"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fragment _ AIR_LOOKS
+            #pragma multi_compile_fragment _ DARK_PLACES
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #include "../../World/Shaders/FireLight.hlsl"
+            #define DARK_HAND_SHADOW FireLightShadow
+            #include "../../Air/Shaders/DarkPlaces.hlsl"
 
             struct Varyings { float4 positionCS : SV_POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; float2 kind : TEXCOORD1; float3 world : TEXCOORD2; };
 
@@ -134,7 +140,14 @@ Shader "Boat/Gorge Things"
                 float deep = _CaveAt.w > 0.0 ? saturate(1.4 - length(p - _CaveAt.xyz) / _CaveAt.w) : 0.0;
                 float open = lerp(0.8, 1.35, deep) * saturate(0.68 + 0.32 * n.y);
                 half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * CloudShadow(p.xz) * (1.0 - deep)) + SampleSH(n) * open;
+                #ifdef DARK_PLACES
+                DarkHere dark = DarkAt(p, n, light.color, 0.0);
+                if (dark.here > 0.5) lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * CloudShadow(p.xz) * dark.sun) + SampleSH(n) * (open * dark.sky);
+                lit += dark.lamps + HandLampsOn(p, n, GetNormalizedScreenSpaceUV(i.positionCS));
+                return half4(DarkAired(c * lit, Aired(c * lit, p), p, dark.sky), 1.0);
+                #else
                 return half4(Aired(c * lit, p), 1.0);
+                #endif
             }
             ENDHLSL
         }

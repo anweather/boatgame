@@ -64,6 +64,7 @@ public static class KitGrain
         Are(GrainPaint.Glass, CityLooks.GlassBlue, CityLooks.GlassGreen, CityLooks.GlassAmber, CityLooks.GlassRuby, CityLooks.GlassClear);
         Are(GrainPaint.Fungus, CityLooks.CapSkin, CityLooks.CapCrown, CityLooks.CapRim, CityLooks.CapFoot, CityLooks.CapBrown);
         Are(GrainPaint.Flame, CityLooks.Ember, CityLooks.OilFlame, CityLooks.LampFlame, CityLooks.HomeFlameLow, CityLooks.HomeFlameHigh);
+        foreach (var l in HollowLook.All) if (l.Grain != null) all[l.Id] = l.Grain;
         return all;
     }
 

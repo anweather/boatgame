@@ -55,6 +55,7 @@ Boats/SeaOverHoles.cs
 Boats/ShipCalls.cs
 Boats/ShipGround.cs
 Boats/ShipLineHands.cs
+Boats/ShipOars.cs
 Boats/SlipLie.cs
 Boats/SmallBoatParts.cs
 Boats/SoftShapes.cs
@@ -74,6 +75,9 @@ City/Game/Animals/SailsWatched.cs
 City/Game/ClothOnTheBoard.cs
 City/Game/CrossingFaces.cs
 City/Game/DeckFelt.cs
+City/Game/Hollow/HollowLaying.cs
+City/Game/Hollow/HollowRock.cs
+City/Game/Hollow/LakeSeen.cs
 City/Game/HomePosts.cs
 City/Game/NearDays.cs
 City/Game/NearTold.cs
@@ -89,6 +93,7 @@ City/Game/YardTold.cs
 City/Look/CityBlockSkin.cs
 City/Look/CityMarketPlace.cs
 City/Scene/CapTownHours.cs
+City/Scene/TownCorner.cs
 City/Scene/TownHours.cs
 CityKinds/Faces/BuildingRole.cs
 CityKinds/Faces/CityZone.cs
@@ -314,6 +319,7 @@ IslandMaker/SiteGround.cs
 IslandMaker/Sites.cs
 Kit/BuiltParts.cs
 Kit/CarriedParts.cs
+Kit/HollowLook.cs
 Kit/KitHome.cs
 Kit/KitLeaves.cs
 Kit/KitNoise.cs
@@ -375,6 +381,7 @@ LandPlan/DoorRockSwitch.cs
 LandPlan/DrawnGround.cs
 LandPlan/FarGround.cs
 LandPlan/Gorge/BridgeCrew.cs
+LandPlan/Gorge/GorgeDark.cs
 LandPlan/Gorge/GorgeHeard.cs
 LandPlan/Gorge/GorgeLine.cs
 LandPlan/Gorge/GorgeNoise.cs
@@ -389,6 +396,15 @@ LandPlan/GroundLayers.cs
 LandPlan/GroundTiles.cs
 LandPlan/HeightBlocks.cs
 LandPlan/HillPathSearch.cs
+LandPlan/Hollow/ChairCrowd.cs
+LandPlan/Hollow/ChairHands.cs
+LandPlan/Hollow/ChairNeighbour.cs
+LandPlan/Hollow/HollowChair.cs
+LandPlan/Hollow/HollowPlan.cs
+LandPlan/Hollow/HollowSites.cs
+LandPlan/Hollow/HollowSkin.cs
+LandPlan/Hollow/HollowSolid.cs
+LandPlan/Hollow/HollowSun.cs
 LandPlan/HomeGardens.cs
 LandPlan/HomeLane.cs
 LandPlan/IWildWood.cs
@@ -632,6 +648,11 @@ Sound/BeastRecipes.cs
 Sound/BeastTakes.cs
 Sound/BoatFelt.cs
 Sound/BodyHeard.cs
+Sound/CaveAir.cs
+Sound/CaveAnswer.cs
+Sound/CaveEcho.cs
+Sound/CaveRecipes.cs
+Sound/CaveWays.cs
 Sound/CliffRecipes.cs
 Sound/EarPath.cs
 Sound/EarWants.cs
@@ -691,8 +712,11 @@ World/CanopyLamps.cs
 World/ChafeSaved.cs
 World/ChanceMoment.cs
 World/ClimbLine.cs
+World/DarkBox.cs
+World/DarkRoom.cs
 World/EffectClock.cs
 World/EveningDoorPlace.cs
+World/EyeOpens.cs
 World/FacesNear.cs
 World/FireHeat.cs
 World/FirstDayWaits.cs
@@ -701,6 +725,7 @@ World/FrameShare.cs
 World/FrameTurn.cs
 World/GameDay.cs
 World/GreatBacks.cs
+World/HandLamps.cs
 World/HandedOver.cs
 World/HeardFrom.cs
 World/HeardHere.cs
@@ -716,6 +741,9 @@ World/KeptDoors.cs
 World/KeptGround.cs
 World/LadderPace.cs
 World/LadderWalk.cs
+World/LaidCorner.cs
+World/LaidLight.cs
+World/LaidSum.cs
 World/LaneFaces.cs
 World/NewHomeKept.cs
 World/OldSong.cs
@@ -724,6 +752,7 @@ World/OverTheEdge.cs
 World/PlacesTold.cs
 World/PlantFields.cs
 World/PlayerHarm.cs
+World/RayTree.cs
 World/RuinKept.cs
 World/ScarHeard.cs
 World/SeatStone.cs
@@ -736,6 +765,7 @@ World/SolidFolk.cs
 World/SongKept.cs
 World/Sounds.cs
 World/StandIns.cs
+World/SunBeam.cs
 World/SungHere.cs
 World/ThinShade.cs
 World/Throwing.cs
