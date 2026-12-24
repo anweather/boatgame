@@ -170,6 +170,8 @@ public static class PlaceList
 
     public static IEnumerable<string> Keys => All.Where(p => p.ready()).Select(p => p.key);
 
+    public static void Hand(MadePlace place) => byKey[place.key] = place;
+
     public static MadePlace Find(string key) => byKey.TryGetValue(key, out var p) && p.ready() ? p : null;
 
     static readonly Dictionary<string, PlaceKit> byKind = All.Select(p => p.kit).Where(k => k != null).Distinct().SelectMany(k => k.kinds.Select(n => (n, k))).ToDictionary(x => x.n, x => x.k);

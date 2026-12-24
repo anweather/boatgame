@@ -150,6 +150,7 @@ public static class ChartDrawing
         Edges(chart, cv, PY);
         Tracks(chart, cv, mpp, PX, PY, drawnBoxes, arrowOf != null ? chart.TrackOf(arrowOf, afoot) : null);
         Places(chart, cv, PX, PY, drawnBoxes);
+        Seen(chart, cv, PX, PY);
         Names(chart, cv, mpp, PX, PY, grown);
         Border(cv);
         Rose(cv);
@@ -709,6 +710,26 @@ public static class ChartDrawing
                     cv.Dot(x + Mathf.Cos(a) * g * 3.6f, y - g * 0.2f + Mathf.Sin(a) * g * 2.2f, 0.9f, 0.8f);
                 }
             boxes.Add(new Box(Mathf.RoundToInt(x - g * 3), Mathf.RoundToInt(y - g * 1.5f), g * 6, g * 3));
+        }
+    }
+
+    static void Seen(Chart chart, Canvas cv, System.Func<float, float> PX, System.Func<float, float> PY)
+    {
+        int g = cv.look.glyph;
+        foreach (var s in chart.seen.Values)
+        {
+            float x = PX(s.x), y = PY(s.y);
+            if (s.what == SeenFar.Mast)
+            {
+                cv.Line(x - g * 1.1f, y + g * 0.3f, x + g * 1.1f, y + g * 0.6f, 1.8f, 0.9f);
+                cv.Line(x - g * 0.5f, y + g * 0.4f, x + g * 0.15f, y - g * 2f, 1.5f, 0.9f);
+                cv.Line(x + g * 0.6f, y + g * 0.45f, x + g * 0.15f, y - g * 2f, 1.5f, 0.9f);
+                cv.Line(x + g * 0.15f, y - g * 2f, x + g * 1.3f, y - g * 1.6f, 1.8f, 0.9f);
+            }
+            else if (s.what == SeenFar.Smoke)
+                for (int k = 0; k < 18; k++) cv.Dot(x + g * 0.35f * Mathf.Sin(k * 0.55f) + 0.02f * g * k, y - g * (0.6f + 0.16f * k), 0.9f + 0.05f * k, 0.75f);
+            else
+                for (int k = 0; k < 3; k++) cv.Line(x + g * (k - 1f) * 0.8f, y - g * 1.4f, x + g * (k - 1f) * 1.2f, y - g * 2.1f, 1.3f, 0.8f);
         }
     }
 

@@ -110,6 +110,7 @@ public static class CommandLine
         new("-hurry-ashore", "player", "off: a passage hurries only with every player aboard", "#1662"),
         new("-island-homes", "islandmaker", "off: nobody lives at the farmsteads, hamlets and small villages of the ordinary islands; wants -made-islands"),
         new("-island-plants", "islandmaker", "off: every ordinary island raised with home's shore plants, as before"),
+        new("-trails-to-views", "islandmaker", "off: the near isle's hill path ends at the tern, and an ordinary island's footpath at its height with nothing there (on, with -near-isle, -made-islands and -island-plants)", "#202"),
         new("-join-address", "net", "unset: no join"),
         new("-join-code", "net", "unset: no join"),
         new("-leaf-light", "world", "off: a leaf lit only on its face, black against a low sun, as before (a number after it: the strength from 0 to 1, 1 when none)", "#1122"),

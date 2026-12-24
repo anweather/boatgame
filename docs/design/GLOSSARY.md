@@ -2163,6 +2163,10 @@ and the sailing word follows once in brackets.
   trees, so a player reads that there is no way there. The **prevailing weather** is part of the ground its maker is
   handed (`ISettlementGround.Weather`, the way it comes from).
 
+**Trail to a view** (`-trails-to-views`), its **seat**, its **stop** and its **goal**
+: A footpath that ends at a bench facing one thing, the goal, that the island hides from the landing and the way in: a raft on a reef, a canoe on a shore no path goes to, an island behind, homes on
+  another shore (D35, D36). The stop is what is worth a look half way. A **giveaway** is what shows a far place from there: its smoke, its lamps, its skyline.
+
 **Trodden ground**, a **work**, a **bit**
 : A place's ground as what is done there leaves it (`-trodden-ground`): each well, fire, door, rack or landing is a **work** that marks the
   ground about it through one small map; a **bit** is a loose thing lying there (a chip, a float, a black end, a tuft at a wall).
