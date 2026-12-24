@@ -9,9 +9,9 @@ float4 _FlashHearts[3];
 static const int AloftTurrets = 8, AloftHearts = 3;
 static const float AloftGoes = 42000.0, AloftGone = 56000.0, AloftWide = 4.6, AloftFloorWide = 2.6, AloftMapFrom = 300.0, AloftMapTo = 900.0, AloftClearsFrom = 2.2;
 static const float AloftSoft = 45.0, AloftSoftAway = 0.005, AloftFinestTill = 30000.0, AloftFinest = 2.0, CrumbsWithin = 420.0, AloftNearTill = 9000.0, AloftNearWide = 165.0, AloftNearHigh = 110.0, FootSoft = 260.0, AloftTurretLeans = 0.35, AloftTurretJoins = 0.4, AloftTurretLumps = 2400.0;
-static const float AnvilThin = 180.0, AnvilThickest = 950.0, AnvilDense = 0.5, AnvilLightThick = 0.3, AnvilPouch = 320.0, AnvilPouchWide = 1500.0, AnvilOver = 200.0, AnvilSpreads = 1.55;
+static const float AnvilThin = 180.0, AnvilThickest = 950.0, AnvilDense = 0.5, AnvilLightThick = 0.14, AnvilPouch = 320.0, AnvilPouchWide = 1500.0, AnvilOver = 200.0, AnvilSpreads = 1.55;
 static const float AloftStormy = 0.4, HeaveOver = 600.0, HeaveSwells = 14000.0, AloftShadeMost = 0.85;
-static const float HeartWide = 850.0, HeartReach = 3000.0, HeartFold = 1.5, HeartHead = 0.3, HeartYoung = 0.24, CloudHeartHeld = 0.75, StormStarlit = 0.6, StormStarlitFoot = 0.4, HeartGain = 13.0, FloorHeartWide = 4500.0, FloorHeartReach = 14000.0, FloorHeartGain = 11.0;
+static const float HeartWide = 850.0, HeartReach = 3000.0, HeartFold = 1.2, HeartHead = 0.6, HeartYoung = 0.14, CloudHeartHeld = 0.75, StormStarlit = 0.6, StormStarlitFoot = 0.4, HeartGain = 13.0, FloorHeartWide = 4500.0, FloorHeartReach = 14000.0, FloorHeartGain = 11.0;
 static const float UnderWide = 400.0, UnderReach = 1500.0, UnderGain = 7.0, HeartHeld = 0.7, AloftBounce = 0.24;
 
 static const float3 HeartSkirt = float3(0.82, 0.88, 1.14);
@@ -167,7 +167,7 @@ float3 HeartsInCloud(float3 p)
         lit += _FlashHearts[k].w * exp(-away / HeartReach) / (1.0 + away * away / (HeartWide * HeartWide));
     }
     lit *= HeartGain * lerp(1.0, HeartYoung * exp(-max(p.y - _CloudBase - 700.0, 0.0) / 900.0) * 1.6, AloftYoung);
-    return _FlashColor.rgb * lerp(HeartSkirt, 1.0, saturate(lit)) * (lit / (1.0 + lit * CloudHeartHeld) * lerp(HeartFold, HeartHead, smoothstep(-900.0, 1100.0, AloftStands)));
+    return _FlashColor.rgb * lerp(HeartSkirt, 1.0, saturate(lit)) * (lit / (1.0 + lit * CloudHeartHeld) * lerp(HeartFold, HeartHead, smoothstep(-1400.0, 1500.0, AloftStands)));
 }
 
 float3 HeartsOnFloor(float3 p, float thin, float faces)

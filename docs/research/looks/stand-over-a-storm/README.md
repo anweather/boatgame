@@ -1,8 +1,8 @@
 # Stand over a storm (brief 354)
 
 The game's own clouds, drawn by the sky bench from 2,250 m (`node tools/sky-bench/above.mjs take <folder> --set stand`). **[Twelve seconds of the night, with its thunder](twelve-seconds-of-night.mp4)** ([frames of it](night-film-frames.jpg)).
-The last round at full size: [far at sunset](round-5/far-sunset.jpg), [far by night, a flash](round-5/far-night.jpg), [near at noon](round-5/near-noon.jpg), [over the mountain](round-5/over-the-mountain.jpg),
-[under one's feet](round-5/under-ones-feet.jpg), [gone](round-5/gone.jpg). The rounds before are in `round-1` to `round-4`. Rounds 1 to 3 have "over the mountain" at four in the afternoon, 4 and 5 at half past nine with the sun behind the storm.
+The last round at full size: [far at sunset](round-6/far-sunset.jpg), [far by night, a flash](round-6/far-night.jpg), [near at noon](round-6/near-noon.jpg), [over the mountain](round-6/over-the-mountain.jpg),
+[under one's feet](round-6/under-ones-feet.jpg), [gone](round-6/gone.jpg). The rounds before are in `round-1` to `round-5`; round 6 mends what the curator's note of 05:30 and the last stranger found. Rounds 1 to 3 have "over the mountain" at four in the afternoon, the later ones at half past nine with the sun behind the storm.
 
 ## What was wrong, and why
 
@@ -41,14 +41,14 @@ Texture reads a ray, on the mean, 1280 x 720:
 |---|---|---|
 | far at sunset | 970 | 929 |
 | far by night, a flash | 1,119 | 789 |
-| near at noon | 1,416 | 741 |
-| over the mountain | 2,306 | 774 |
+| near at noon | 1,416 | 744 |
+| over the mountain | 2,306 | 776 |
 | gone | 1,506 | 1,166 |
 
 No milliseconds: no graphics card was here.
 
-**On Windows,** by `fxc.mjs`, on this machine: `march-storm-above` 11.9 s and `march-storm-within` 14.1 s, where the storm's march took 20.7 s before. That bench calls it 8.4 and 10.0 s on the user's PC, **so by its own rule both are over the 8 s asked.**
-It is likely too stern here: the same run gives `march-whole-above` 5.3 s, which the curator timed at 3.6 on the PC. By that, about 6 and 7 s. Only the PC can say.
+**On Windows,** by `fxc.mjs`, on this machine, three programs at once: `march-storm-above` 15.1 s, `march-storm-within` 16.4, and beside them `march-whole-above` 9.4. The same tool gave the three 11.9, 14.1 and 7.5 an hour before, so it swings by a quarter.
+The storm's march is 1.6 times the plain one's. By the tool's own rule that is 8.4 to 11.6 s on the user's PC: **over the 8 s asked.** But the curator timed the plain march there at 3.6 s, and 1.6 times that is about 6. Only the PC can say.
 
 ## Strangers
 
@@ -60,18 +60,20 @@ Three fresh agents, not people, told nothing; two saw round 3 and one round 5. A
 
 ## Still false, by the last of them
 
+These were said of round 5. Round 6 has mended the hard patches in the lit tower, the mask in the dying anvil, the dents at the anvil's root and the flat bright cloud under one's feet, as far as I can see; no stranger has looked since.
+
 - Small loose crumbs of cloud by the tower's neck and on its face.
-- Dark patches with too hard an edge in the lit tower; the anvil's flat pale sheets when the sun is behind it.
-- "Under one's feet" is the weakest of the six: the tower behind is a flat curtain, the lit cloud at the right a flat shape.
+- In the film a flash still shows the tower's bulges as steps, one behind another, each with an edge; the anvil's underside is smooth at noon, over a tower with a cap like a mushroom's.
+- "Under one's feet" is the weakest of the six: the tower behind is a flat curtain.
 - The near tower "over the mountain" is burnt white at its top and soft close by.
 - The floor at sunset looks like rock to all three. It is brief 337's floor, not touched.
 - The sea in the holes is the bench's stand-in.
 
-After round 5 and the film one mend was made: a tint of the sunset no longer reaches the storm's foot by night. It moves the two night pictures by 5 of 255 at the most; they were not drawn again.
-
 ## For whoever takes it
 
 - **The game:** `CloudFeature`, `Sky`, `Lightning` and `StormAloft` do it by themselves. It compiles as Unity would (`unity-compile.mjs`); nobody has seen it run in Unity.
+- **Not done, from the curator's note** (docs/work/CURATOR-rounds-1-2.md, point 4): joining this with `look/the-peak-under-the-great-clouds`, and the storm on `pages/clouds`. The brief says never merge and that the page is another's, who was
+  pushing to both that hour. The two branches part in five files written by hand: `cloudkinds.mjs`, `clouds.js`, `HeapsDensity.hlsl`, `SkyParts.hlsl`, `SkyParts.cs`; the rest is made anew by `clouds.mjs`.
 - **The page:** `tools/walk-page/page/clouds` is made again from these shaders with the clouds that open at once, and its lightning is the new one. Opened in this machine's browser at noon, at sunset and in a flash: it runs. By night a flash
   has stair-stepped edges there, for the page asks one pixel in sixteen. `pages/clouds` was not pushed.
 - On the page, the storm seen from the sea has lost the map's flat sheets too, for all its views share one map. The game does not have this: its map is made for each eye.
