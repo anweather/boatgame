@@ -93,7 +93,7 @@ public class WashUpTests
     public void LostWithNoShoreInReachOneComesToTheHomeIslandsBeach()
     {
         const int seed = 1;
-        var lost = IslandPlan.Home(seed).centre + new Vector2(0f, 900f);
+        var lost = IslandPlan.Home(seed).DockHead + IslandPlan.Home(seed).villageWay * 900f;
         Assert.AreEqual(0, WashUp.Shores(seed, lost, 360, 1f).Count, "no shore within a metre: before B336, nowhere to come to");
         var shores = WashUp.OrHome(seed, WashUp.Shores(seed, lost, 360, 1f), out bool home);
         Assert.IsTrue(home);

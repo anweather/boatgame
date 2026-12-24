@@ -546,6 +546,7 @@
     <Compile Include="$(Game)Materials/FloraPalette.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/IslandPlantPalette.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/IslandPlantPaletteHome.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Materials/WreckPalette.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/StrangePalette.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/WetStuff.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/WetWeather.cs" Link="Game/%(Filename)%(Extension)" />

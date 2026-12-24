@@ -30,6 +30,8 @@ export function shadowBox(eye, forward, reach) {
   return [middle.map((v) => v - half), middle.map((v) => v + half)];
 }
 
+const Places = ['home', 'cay', 'near'];
+
 export function options(args) {
   const rest = [...args], sets = {};
   const flag = (name) => {
@@ -51,8 +53,8 @@ export function options(args) {
   if (!(o.fov > 0 && o.fov < 170)) throw new Error('--fov is in degrees');
   const strange = rest.find((r) => r.startsWith('--'));
   if (strange) throw new Error(`no option ${strange}`);
-  if (rest.length !== 3 || !(Number(rest[0]) > 0) || !(Number(rest[1]) > 0 || rest[1] === 'home')) throw new Error('draw needs a seed, an island\'s key and a folder');
-  [o.seed, o.key, o.out] = [Number(rest[0]), rest[1] === 'home' ? 'home' : Number(rest[1]), resolve(rest[2])];
+  if (rest.length !== 3 || !(Number(rest[0]) > 0) || !(Number(rest[1]) > 0 || Places.includes(rest[1]))) throw new Error('draw needs a seed, an island\'s key and a folder');
+  [o.seed, o.key, o.out] = [Number(rest[0]), Places.includes(rest[1]) ? rest[1] : Number(rest[1]), resolve(rest[2])];
   return o;
 }
 

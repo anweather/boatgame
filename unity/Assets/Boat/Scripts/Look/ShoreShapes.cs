@@ -65,6 +65,24 @@ public static class ShoreShapes
         s.Quad(at, mid + side, at + way * longOf, mid - side, normal, col);
     }
 
+    const float BarkFurrow = 0.55f, TwigShare = 0.42f, LeafFold = 0.55f, CrownRound = 0.65f, LeafFootDark = 0.62f, LeafTipLight = 1.12f;
+
+    static void TwigLeaf(ForestShapes.Shape s, Vector3 at, Vector3 way, Vector3 up, Vector3 outward, float longOf, float wide, Color col)
+    {
+        int first = s.verts.Count;
+        Leaf(s, at, way, up, longOf, wide, col);
+        var tip = at + way * longOf;
+        for (int k = first; k < s.verts.Count; k++)
+        {
+            float along = Mathf.Clamp01(Vector3.Dot(s.verts[k] - at, way) / Mathf.Max(longOf, 1e-5f));
+            var across = k - first is 1 or 3 ? (s.verts[k] - at - way * Vector3.Dot(s.verts[k] - at, way)).normalized * LeafFold : Vector3.zero;
+            s.normals[k] = (Vector3.Lerp(s.normals[k], outward, CrownRound).normalized + across).normalized;
+            float light = Mathf.Lerp(LeafFootDark, LeafTipLight, along), a = s.colors[k].a;
+            s.colors[k] = new Color(s.colors[k].r * light, s.colors[k].g * light, s.colors[k].b * light, a);
+        }
+        s.verts[first + 2] = tip - up * (longOf * 0.12f);
+    }
+
     static void Rosette(ForestShapes.Shape s, Painter p, Vector3 at, Vector3 outward, int leaves, float longOf, float wide, float light, float outer, int seed)
     {
         var o = outward.sqrMagnitude > 1e-6f ? outward.normalized : Vector3.up;
@@ -74,8 +92,46 @@ public static class ShoreShapes
         {
             float t = i * 2.39996f + seed * 0.7f;
             var spoke = (a * Mathf.Cos(t) + b * Mathf.Sin(t)) * 0.8f + o * (0.35f + 0.3f * Seeded.Short(seed, i));
-            Leaf(s, at, spoke.normalized, o, longOf * (0.8f + 0.4f * Seeded.Short(seed + 1, i)), wide, p.Leaf(light, outer));
+            var on = at + (o * ((float)i / leaves - 0.5f) + a * (Seeded.Short(seed + 2, i) - 0.5f) + b * (Seeded.Short(seed + 3, i) - 0.5f)) * (longOf * 2f * TwigShare);
+            TwigLeaf(s, on, spoke.normalized, o, o, longOf * (0.6f + 0.75f * Seeded.Short(seed + 1, i)), wide * (0.7f + 0.5f * Seeded.Short(seed + 4, i)), p.Leaf(light, outer));
         }
+    }
+
+    static void Limb(ForestShapes.Shape s, Vector3[] path, float[] round, int sides, Color bark, int salt)
+    {
+        var way = (path[1] - path[0]).normalized;
+        var u = Vector3.Cross(way, Mathf.Abs(way.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
+        var rings = new Vector3[path.Length, sides];
+        for (int j = 0; j < path.Length; j++)
+        {
+            var here = ((j > 0 ? (path[j] - path[j - 1]).normalized : way) + (j + 1 < path.Length ? (path[j + 1] - path[j]).normalized : Vector3.zero)).normalized;
+            u = (u - here * Vector3.Dot(u, here)).normalized;
+            var v = Vector3.Cross(here, u);
+            for (int i = 0; i < sides; i++)
+            {
+                float t = i * 2f * Mathf.PI / sides;
+                rings[j, i] = u * Mathf.Cos(t) + v * Mathf.Sin(t);
+            }
+        }
+        for (int j = 0; j + 1 < path.Length; j++)
+            for (int i = 0; i < sides; i++)
+            {
+                int n = (i + 1) % sides, first = s.verts.Count;
+                s.Quad(path[j] + rings[j, i] * round[j], path[j + 1] + rings[j + 1, i] * round[j + 1], path[j + 1] + rings[j + 1, n] * round[j + 1], path[j] + rings[j, n] * round[j], rings[j, i], bark);
+                foreach (var (at, row, side) in new[] { (0, j, i), (1, j + 1, i), (2, j + 1, n), (3, j, n) })
+                {
+                    float furrow = BarkFurrow + (1f - BarkFurrow) * Seeded.Short(6051 + salt + side, row);
+                    s.normals[first + at] = rings[row, side];
+                    s.colors[first + at] = new Color(bark.r * furrow, bark.g * furrow, bark.b * furrow, bark.a);
+                }
+            }
+    }
+
+    static void Twig(ForestShapes.Shape s, Vector3 a, Vector3 b, float wide, Color bark)
+    {
+        var side = Vector3.Cross(b - a, Vector3.up).normalized * wide;
+        var up = Vector3.Cross(side, b - a).normalized;
+        s.Quad(a - side, b - side * 0.4f, b + side * 0.4f, a + side, up.y < 0f ? -up : up, bark * 0.7f);
     }
 
     static void Tube(ForestShapes.Shape s, Vector3 a, Vector3 b, float ra, float rb, int sides, Color bark)
@@ -88,7 +144,16 @@ public static class ShoreShapes
             float t0 = i * 2f * Mathf.PI / sides, t1 = (i + 1) * 2f * Mathf.PI / sides;
             var d0 = u * Mathf.Cos(t0) + v * Mathf.Sin(t0);
             var d1 = u * Mathf.Cos(t1) + v * Mathf.Sin(t1);
+            int first = s.verts.Count;
             s.Quad(a + d0 * ra, b + d0 * rb, b + d1 * rb, a + d1 * ra, (d0 + d1).normalized, bark * (0.85f + 0.15f * Mathf.Cos(t0)));
+            s.normals[first] = s.normals[first + 1] = d0;
+            s.normals[first + 2] = s.normals[first + 3] = d1;
+            for (int k = first; k < first + 4; k++)
+            {
+                var c = s.colors[k];
+                float furrow = BarkFurrow + (1f - BarkFurrow) * Seeded.Short(6051 + (k - first is 0 or 1 ? i : (i + 1) % sides), k - first is 0 or 3 ? 0 : 1);
+                s.colors[k] = new Color(c.r * furrow, c.g * furrow, c.b * furrow, c.a);
+            }
         }
     }
 
@@ -103,8 +168,10 @@ public static class ShoreShapes
             var p = ring[i];
             var q = ring[(i + 1) % 4];
             var side = ((p + q) * 0.5f - c).normalized;
+            int first = s.verts.Count;
             s.Quad(p, c + y, q, (p + q) * 0.5f + y * 0.15f, (side + Vector3.up).normalized, top);
             s.Quad(q, c - y * 0.6f, p, (p + q) * 0.5f - y * 0.1f, (side - Vector3.up * 0.5f).normalized, under);
+            for (int k = first; k < s.verts.Count; k++) s.normals[k] = Vector3.Scale(s.verts[k] - c, new Vector3(1f / r.x, 1f / r.y, 1f / r.z)).normalized;
         }
     }
 
@@ -143,9 +210,9 @@ public static class ShoreShapes
         {
             float a = i * 1.2566f + shape * 0.4f;
             var at = new Vector3(Mathf.Cos(a) * 0.22f, 0.3f * flat, Mathf.Sin(a) * 0.22f);
-            Lump(s, at, new Vector3(0.26f, 0.28f * flat, 0.26f), c.Leaf(0.35f), c.Leaf(0.1f));
+            Lump(s, at, new Vector3(0.16f, 0.1f * flat, 0.16f), c.Leaf(0f) * 0.8f, c.Leaf(0f) * 0.45f);
         }
-        Lump(s, new Vector3(0f, 0.5f * flat, 0f), new Vector3(0.3f, 0.36f * flat, 0.3f), c.Leaf(0.45f), c.Leaf(0.15f));
+        Lump(s, new Vector3(0f, 0.5f * flat, 0f), new Vector3(0.24f, 0.14f * flat, 0.24f), c.Leaf(0f) * 0.9f, c.Leaf(0f) * 0.45f);
         int rosettesFrom = s.verts.Count;
         const int Rosettes = 48;
         for (int i = 0; i < Rosettes; i++)
@@ -156,7 +223,7 @@ public static class ShoreShapes
             var at = new Vector3(d.x * reach, 0.42f * flat + d.y * 0.5f * flat, d.z * reach);
             at.y = Mathf.Clamp(at.y, 0.08f, 0.9f);
             float light = Mathf.Clamp01(0.35f + 0.45f * d.y + (outer - 0.5f) * 0.4f);
-            Rosette(s, p, at, d + Vector3.up * 0.6f, 8, 0.13f, 0.06f, light, outer, 6200 + i + shape * 101);
+            Rosette(s, p, at, d + Vector3.up * 0.6f, 8, 0.12f, 0.058f, light, outer, 6200 + i + shape * 101);
             if (p.Flowers(outer))
             {
                 var o = (d + Vector3.up).normalized;
@@ -260,18 +327,18 @@ public static class ShoreShapes
         var p = new Painter(FloraKind.TreeHeliotrope, 6400 + shape * 41);
         var bark = p.Colours.bark;
         var fork = new Vector3(0.04f * (shape == 0 ? 1f : -1f), 0.3f, 0f);
-        Tube(s, Vector3.zero, fork, 0.05f, 0.04f, whole ? 6 : 4, bark);
+        Limb(s, new[] { Vector3.zero, new Vector3(fork.x * 0.6f, 0.05f, 0f), fork, fork + Vector3.up * 0.03f }, new[] { 0.062f, 0.046f, 0.041f, 0.012f }, whole ? 6 : 4, bark, 0);
         int limbs = whole ? 4 : 2;
-        var ends = new Vector3[4];
+        Vector3[] ends = new Vector3[4], mids = new Vector3[4];
         for (int b = 0; b < 4; b++)
         {
             float a = b * 1.5708f + 0.5f + shape * 0.6f + (Seeded.Short(6401 + shape, b) - 0.5f) * 0.6f;
             var mid = fork + new Vector3(Mathf.Cos(a) * 0.15f, 0.15f, Mathf.Sin(a) * 0.15f);
             ends[b] = mid + new Vector3(Mathf.Cos(a + 0.3f) * 0.16f, 0.2f + 0.08f * Seeded.Short(6402, b), Mathf.Sin(a + 0.3f) * 0.16f);
+            mids[b] = mid;
             if (b < limbs)
             {
-                Tube(s, fork, mid, 0.035f, 0.025f, whole ? 5 : 3, bark);
-                Tube(s, mid, ends[b], 0.025f, 0.012f, whole ? 4 : 3, bark);
+                Limb(s, new[] { fork + Vector3.down * 0.035f, mid, ends[b] }, new[] { 0.034f, 0.023f, 0.006f }, whole ? 5 : 3, bark, 40 + b * 9);
             }
         }
         int leaves = s.verts.Count;
@@ -283,7 +350,8 @@ public static class ShoreShapes
                     var d = OnDome(i, 16, 0.6f);
                     var at = ends[b] + new Vector3(d.x * 0.17f, d.y * 0.12f + 0.04f, d.z * 0.17f);
                     float outer = i < 12 ? 0.85f : 0.35f;
-                    Rosette(s, p, at, d + Vector3.up, 10, 0.07f, 0.03f, Mathf.Clamp01(0.4f + 0.5f * d.y), outer, 6500 + b * 31 + i + shape * 977);
+                    Twig(s, Vector3.Lerp(ends[b], mids[b], 0.35f * Seeded.Short(6403, b * 16 + i)), at, 0.0035f, bark);
+                    Rosette(s, p, at, d + Vector3.up, 9, 0.078f, 0.026f, Mathf.Clamp01(0.1f + 0.9f * d.y), outer, 6500 + b * 31 + i + shape * 977);
                     if (p.Flowers(outer)) Leaf(s, at + Vector3.up * 0.03f, Vector3.up, Vector3.forward, 0.04f, 0.04f, p.Flower());
                 }
         }

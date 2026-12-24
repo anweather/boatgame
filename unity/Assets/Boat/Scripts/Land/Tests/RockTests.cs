@@ -108,23 +108,29 @@ public class RockTests
     [Test]
     public void TheHomeIslandHasAFewRocksOnItsHeadlands()
     {
-        var home = IslandPlan.Home(1);
-        var made = Islands.RocksOf(home, 1, out var heights, out int n, out float step);
-        int headland = 0;
-        foreach (var r in made.rocks)
+        const int Worlds = 3;
+        int all = 0;
+        for (int seed = 1; seed <= Worlds; seed++)
         {
-            if (r.kind != IslandRocks.Kind.Boulder) continue;
-            int sea = 0;
-            for (int k = 0; k < 12; k++)
+            var home = IslandPlan.Home(seed);
+            var made = Islands.RocksOf(home, seed, out var heights, out int n, out float step);
+            int headland = 0;
+            foreach (var r in made.rocks)
             {
-                float a = k * Mathf.PI / 6f;
-                if (IslandRocks.GroundAt(heights, n, step, home.half, new Vector2(r.at.x, r.at.z) + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * IslandRocks.HeadlandSea) < -0.5f) sea++;
+                if (r.kind != IslandRocks.Kind.Boulder) continue;
+                int sea = 0;
+                for (int k = 0; k < 12; k++)
+                {
+                    float a = k * Mathf.PI / 6f;
+                    if (IslandRocks.GroundAt(heights, n, step, home.half, new Vector2(r.at.x, r.at.z) + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * IslandRocks.HeadlandSea) < -0.5f) sea++;
+                }
+                if (sea >= 7) headland++;
             }
-            if (sea >= 7) headland++;
+            TestContext.Out?.WriteLine($"the home island (seed {seed}): {made.rocks.Count} rocks, {headland} boulders on its headlands");
+            Assert.LessOrEqual(headland, IslandRocks.MostHeadland + 10, "a few, not a field");
+            all += headland;
         }
-        TestContext.Out?.WriteLine($"the home island (seed 1): {made.rocks.Count} rocks, {headland} boulders on its headlands");
-        Assert.GreaterOrEqual(headland, 3, "a few rocks at the headlands");
-        Assert.LessOrEqual(headland, IslandRocks.MostHeadland + 10, "a few, not a field");
+        Assert.GreaterOrEqual(all, 3 * Worlds, "a few rocks at the headlands, world by world");
     }
 
     [Test]

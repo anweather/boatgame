@@ -73,17 +73,39 @@ public sealed class CayLaid
         for (int j = 0; j <= rings; j++)
             for (int i = 0; i < sides; i++)
             {
-                float a = 2f * Mathf.PI * (i + 0.5f * (j % 2)) / sides, b = Mathf.PI * j / rings, k = j == 0 || j == rings ? 1f : 0.78f + 0.44f * Seeded.Short(seed, own + 2 + j * sides + i);
+                float a = 2f * Mathf.PI * (i + 0.5f * (j % 2)) / sides, b = Mathf.PI * j / rings, k = j == 0 || j == rings ? 1f : 0.88f + 0.24f * Seeded.Short(seed, own + 2 + j * sides + i);
                 p[i, j] = at + q * new Vector3(Mathf.Cos(a) * Mathf.Sin(b) * size.x * 0.5f * k, Mathf.Cos(b) * size.y * 0.5f, Mathf.Sin(a) * Mathf.Sin(b) * size.z * 0.5f * k);
             }
         for (int j = 0; j < rings; j++)
             for (int i = 0; i < sides; i++)
             {
                 int n = (i + 1) % sides;
-                Out(p[i, j], p[n, j], p[n, j + 1], at, look);
-                Out(p[i, j], p[n, j + 1], p[i, j + 1], at, look);
+                Round(p[i, j], p[n, j], p[n, j + 1], at, q, size, look);
+                Round(p[i, j], p[n, j + 1], p[i, j + 1], at, q, size, look);
             }
     }
+
+    void Round(Vector3 a, Vector3 b, Vector3 c, Vector3 from, Quaternion turn, Vector3 size, string look)
+    {
+        var face = Vector3.Cross(b - a, c - a);
+        if (face.sqrMagnitude < 1e-12f) return;
+        if (Vector3.Dot(face, a + b + c - from * 3f) < 0f) (b, c) = (c, b);
+        var skin = g.Of(look);
+        var painting = KitPaintings.Of(look);
+        var middle = Quaternion.Inverse(turn) * ((a + b + c) / 3f - from);
+        float facing = Mathf.Atan2(middle.z, middle.x);
+        foreach (var p in new[] { a, b, c })
+        {
+            var own = Quaternion.Inverse(turn) * (p - from);
+            var way = (turn * new Vector3(own.x / (size.x * size.x), own.y / (size.y * size.y), own.z / (size.z * size.z))).normalized;
+            skin.triangles.Add(skin.vertices.Count);
+            if (painting != null) GrownSkin.Lay(skin.uvs, skin.vertices.Count, new Vector2(2f * (Mathf.Atan2(own.z, own.x) + 2f * Mathf.PI * Mathf.Round((facing - Mathf.Atan2(own.z, own.x)) / (2f * Mathf.PI))) / (2f * Mathf.PI), own.y * 1.6f));
+            skin.vertices.Add(g.Placed(p));
+            skin.normals.Add(g.turn * way);
+        }
+    }
+
+    public Vector3 WindFrom => -new Vector3(cay.ahead.x, 0f, cay.ahead.y);
 
     public void Out(Vector3 a, Vector3 b, Vector3 c, Vector3 from, string look)
     {
