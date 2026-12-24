@@ -146,6 +146,7 @@ IslandMaker/City/CapOwnHomeThings.cs
 IslandMaker/City/CapOwnSeaThings.cs
 IslandMaker/City/CapOwnTradeThings.cs
 IslandMaker/City/CapShops.cs
+IslandMaker/City/CapStreetKit.cs
 IslandMaker/City/CapWaterTrades.cs
 IslandMaker/City/CapWorkBuildings.cs
 IslandMaker/City/ChalkCityFronts.cs
@@ -160,6 +161,7 @@ IslandMaker/City/Cone/ConeLandingHeights.cs
 IslandMaker/City/Cone/ConeLandingStairs.cs
 IslandMaker/City/Cone/ConeLandingTerraces.cs
 IslandMaker/City/Cone/ConeWallForm.cs
+IslandMaker/City/ConeStreetKit.cs
 IslandMaker/City/FjordChurchKit.cs
 IslandMaker/City/FjordHouseKit.cs
 IslandMaker/City/FjordLoftKit.cs
@@ -167,6 +169,7 @@ IslandMaker/City/FjordTownWorks.cs
 IslandMaker/City/FjordWharfKit.cs
 IslandMaker/City/GiantCityParts.cs
 IslandMaker/City/GiantCityPieces.cs
+IslandMaker/City/GiantStreetKit.cs
 IslandMaker/City/Grounds/CoastalLine.cs
 IslandMaker/City/Grounds/CoastalLook.cs
 IslandMaker/City/Grounds/CottageRoof.cs
@@ -206,6 +209,7 @@ IslandMaker/City/HomeVillage/HomeVillageData.cs
 IslandMaker/City/HomeVillage/HomeVillageGround.cs
 IslandMaker/City/HomeVillage/HomeVillageTucks.cs
 IslandMaker/City/HulkCityHulls.cs
+IslandMaker/City/HulkStreetKit.cs
 IslandMaker/City/KitHullLines.cs
 IslandMaker/City/LitRoom.cs
 IslandMaker/City/NewVillage/NewHomeSolids.cs
@@ -216,18 +220,22 @@ IslandMaker/City/RookeryFurniture.cs
 IslandMaker/City/RookeryHallKit.cs
 IslandMaker/City/RookeryShopKit.cs
 IslandMaker/City/RookeryShops.cs
+IslandMaker/City/RookeryStreetKit.cs
 IslandMaker/City/RookeryWorkBuildings.cs
 IslandMaker/City/SaltCityParts.cs
 IslandMaker/City/SaltOutdoors.cs
+IslandMaker/City/SaltStreetKit.cs
 IslandMaker/City/SaltYard.cs
 IslandMaker/City/ShipBerth.cs
 IslandMaker/City/StiltCraftTrades.cs
 IslandMaker/City/StiltFurniture.cs
 IslandMaker/City/StiltShops.cs
+IslandMaker/City/StiltStreetKit.cs
 IslandMaker/City/StiltTownHalls.cs
 IslandMaker/City/StiltTownWorkshops.cs
 IslandMaker/City/StiltWaterTrades.cs
 IslandMaker/City/StiltWorkBuildings.cs
+IslandMaker/City/StreetParts.cs
 IslandMaker/City/TestGroundLight.cs
 IslandMaker/City/TestLook.cs
 IslandMaker/City/Things/InteriorWork.cs
