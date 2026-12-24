@@ -39,13 +39,12 @@ void main() {
   gl_Position = seen * vec4(at, 1.0);
 }`,
   frag: `
-uniform float thick, grain;
+uniform float glows;
 in float rim;
 out vec4 colour;
 void main() {
-  float hatch = mod(gl_FragCoord.x + gl_FragCoord.y, 9.0 * grain) / (9.0 * grain);
-  if (hatch > thick && rim < 0.72) discard;
-  colour = vec4(vec3(1.0, 0.95, 0.8) * (0.82 + 0.18 * rim), 1.0);
+  if (rim < 0.8 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) > 0.5) discard;
+  colour = vec4(mix(vec3(0.86, 0.7, 0.5), vec3(1.0, 0.96, 0.84), smoothstep(0.5, 0.8, rim)) * glows, 1.0);
 }`,
 };
 
@@ -74,7 +73,7 @@ export class BeachSeen {
       counted.triangles += part.count / 3;
     };
     gl.useProgram(s.p);
-    told(gl, s, { ...all, sized: t.scale, thick: 0.34 + 0.14 * Math.sin(this.now * 3.2), grain: Math.max(1, gl.drawingBufferWidth / innerWidth) });
+    told(gl, s, { ...all, sized: t.scale, glows: 0.88 + 0.14 * Math.sin(this.now * 3.2) });
     for (let i = this.logs; i < 6; i++) put(this.log, at(i));
     if (this.logs >= 6) put(this.mast, matrix([sx, this.level + 2.1, sz + t.mastForward, -Math.SQRT1_2, 0, 0, Math.SQRT1_2]));
   }

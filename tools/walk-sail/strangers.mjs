@@ -75,7 +75,13 @@ async function computer({ keys = [], look, mouse, click, button = 'left', ms = 3
 }
 
 async function phoned({ down = {}, move = {}, up = [], tap, ms = 300 }) {
-  if (tap) return void (await page.touchscreen.tap(...tap), await page.evaluate((m) => window.passes(m), Math.max(100, ms)));
+  if (tap) {
+    fingers.set('9', tap);
+    await send('touchStart', [...fingers.keys()]);
+    await page.evaluate(() => window.passes(50));
+    fingers.delete('9');
+    await send('touchEnd', [...fingers.keys()]);
+  }
   for (const [id, p] of Object.entries(down)) {
     fingers.set(id, p);
     await send('touchStart', [...fingers.keys()]);
