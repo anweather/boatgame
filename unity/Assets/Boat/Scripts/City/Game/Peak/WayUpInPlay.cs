@@ -9,7 +9,7 @@ public sealed class WayUpInPlay : MonoBehaviour
 {
     public const string Flag = "-the-way-up";
     public const int Rows = 156;
-    public const float LaysMs = 2.5f, HurriesMs = 14f, LaidFrom = 520f, StairFrom = 260f, Goes = 1.35f, LitEvery = 0.12f, LooksEvery = 0.25f, AirEvery = 0.4f, Under = 1.2f, DeepUnder = 60f;
+    public const float LaysMs = 2.5f, HurriesMs = 14f, LaidFrom = 520f, StairFrom = 260f, Goes = 1.35f, LitEvery = 0.12f, LooksEvery = 0.25f, AirEvery = 0.2f, Under = 1.2f, DeepUnder = 60f;
 
     public static bool On => TownInWorld.Asked == PeakHanging.Key && CommandLine.Has(Flag);
 
@@ -30,6 +30,8 @@ public sealed class WayUpInPlay : MonoBehaviour
 
     readonly List<Stop> stops = new();
     BasketsInPlay baskets;
+    readonly CloudGhostShown ghost = new();
+    readonly WayUpHeard heard = new();
     TownLaid townLaid, shown;
     Stop nearest;
     float nextLit, nextLook, lostUnder;
@@ -94,6 +96,7 @@ public sealed class WayUpInPlay : MonoBehaviour
             stops.Add(new Stop { of = s, read = read, root = root });
         }
         baskets = BasketsInPlay.Begin(transform);
+        Sounds.Stillness = Stillness;
         middle = new Vector3(PeakMountain.Middle.x, 0f, PeakMountain.Middle.y);
         MenuRows.Place(Rows, true, add =>
         {
@@ -132,6 +135,7 @@ public sealed class WayUpInPlay : MonoBehaviour
         if (eye == null || TownInWorld.Instance == null) return;
         var at = eye.transform.position;
         if (GameClock.Reached(nextAir)) Air(at);
+        if (baskets.Rides && theSky.Here) ghost.Show(WayUpAir.Ghost(at.y, theSky.CloudBase), eye, gameObject.layer);
         nearest = null;
         foreach (var s in stops)
         {
@@ -148,8 +152,25 @@ public sealed class WayUpInPlay : MonoBehaviour
         Shows(nearest != null ? nearest.laid : townLaid);
         if (nearest == null) return;
         nearest.laid.Round(at);
+        heard.Hears(nearest.of, at, Corner);
         if (GameClock.Reached(nextLit)) Light(at);
         if (GameClock.Reached(nextLook)) Footing();
+    }
+
+    float Stillness()
+    {
+        var eye = Camera.main;
+        if (eye == null || !theSky.Here) return 0f;
+        var at = eye.transform.position;
+        var from = at - Corner - middle;
+        return (1f - WayUpAir.Wind(at.y, theSky.CloudBase)) * WayUpAir.Holds(new Vector2(from.x, from.z).magnitude);
+    }
+
+    void OnDestroy()
+    {
+        ghost.Forget();
+        Sounds.Stillness = null;
+        if (theSky.Here && theSky.InScene is { } sky) (sky.overTheClouds, sky.heldFog) = (null, null);
     }
 
     void Air(Vector3 at)
@@ -157,7 +178,8 @@ public sealed class WayUpInPlay : MonoBehaviour
         nextAir = GameClock.Next(AirEvery);
         if (!theSky.Here || theSky.InScene is not { } sky) return;
         var from = at - Corner - middle;
-        float high = at.y, away = new Vector2(from.x, from.z).magnitude, sees = WayUpAir.Sees(high, theSky.CloudBase, theSky.CloudBase + MountainCloud.BeltOver, away);
+        float high = at.y, away = new Vector2(from.x, from.z).magnitude, holds = WayUpAir.Holds(away), sees = WayUpAir.Sees(high, theSky.CloudBase, away);
+        sky.overTheClouds = holds > 0.5f ? WayUpAir.Light(high, theSky.CloudBase) : null;
         var (fog, deep) = WayUpAir.AsFog(sees);
         sky.heldFog = fog > 0.001f ? new Fog.Amounts { fog = fog, deep = deep } : null;
         if (sky.force is not { } held) return;

@@ -5,7 +5,7 @@ using UnityEngine;
 // The way up on foot on the game's own mountain (PeakMountain), from the harbour's highest shelf to the lift's lower landing and on to the upper one, in the town's own metres across and metres over the sea: a stair that goes to and fro in a band up the slope, found on the ground itself. At every step it rises by its grade and lies where the slope, evened out, is that high; it turns back where the band ends, and goes level round to the landing once it is as high. What the ground is under it and beside it PeakSeats asks (Cut): the stair is cut in on one hand and walled up on the other. It is laid in squares of the mountain that lap over one another (Runs), each a place of its own to be kept.
 public static class PeakStair
 {
-    public const float Every = 1f, Grade = 0.5f, Half = 1.05f, Band = 27f, Evened = 7f, Cell = 8f, Under = 0.14f, AtATurn = 1.6f, Turns = 50f, Size = 160f, Rim = 19f, Verge = 0.6f, Clear = 3.2f;
+    public const float Every = 1f, Grade = 0.5f, Half = 1.05f, Band = 27f, Evened = 7f, Cell = 8f, Under = 0.21f, AtATurn = 1.6f, Turns = 50f, Size = 160f, Rim = 19f, Verge = 0.6f, Sheer = 20f, Clear = 3.2f;
     public const int RestsEvery = 26, RestsFor = 3, TurnsFor = 6, LevelBefore = 6, RisesOver = 36, Looks = 260, Laps = 14;
     const float Aside = 46f;
 
@@ -305,15 +305,16 @@ public static class PeakStair
     {
         if (!near.Value.TryGetValue(Key(x, z), out var some)) return ground;
         ground = Niched(x, z, ground);
-        float digs = float.MaxValue, walls = float.MinValue, best = float.MaxValue, on = 0f;
+        float digs = float.MaxValue, clears = float.MaxValue, walls = float.MinValue, best = float.MaxValue, on = 0f;
         foreach (var (leg, k) in some)
         {
             var p = Legs[leg][k].at;
             float far = new Vector2(p.x - x, p.z - z).magnitude, off = far - Legs[leg][k].half - 0.35f, past = Mathf.Max(0f, off);
-            if (off <= 0f && far < best) (best, on) = (far, p.y - Under);
-            digs = Mathf.Min(digs, p.y - Under * 0.5f + PeakSeats.CutSteep * Mathf.Max(0f, off - Verge));
-            walls = Mathf.Max(walls, p.y - PeakSeats.WalledSteep * past);
+            if (off <= 0f && far < best) (best, on) = (far, p.y - Under - (PeakStairMet.Gone(Legs[leg][k]) ? PeakStairMet.Hole : 0f));
+            digs = Mathf.Min(digs, p.y - Under + PeakSeats.CutSteep * Mathf.Max(0f, off - Verge));
+            clears = Mathf.Min(clears, p.y - Under + Sheer * Mathf.Max(0f, off - Verge));
+            walls = Mathf.Max(walls, p.y - Under - PeakSeats.WalledSteep * past);
         }
-        return best < float.MaxValue ? on : level ? ground : Mathf.Max(Mathf.Min(ground, digs), walls);
+        return best < float.MaxValue ? on : level ? ground : Mathf.Min(Mathf.Max(Mathf.Min(ground, digs), walls), clears);
     }
 }

@@ -76,7 +76,9 @@ public sealed partial class PeakPieces
         else PeakParts.Pole(g, p, p + new Vector3(0.05f, 0.02f, 0.6f), 0.035f, k % 2 == 0 ? PeakParts.Young : PeakParts.Cane);
     }
 
-    void Goat(Vector3 at, float turn, int seed)
+    void Goat(Vector3 at, float turn, int seed) => Goat(g, at, turn, seed);
+
+    public static void Goat(Grown g, Vector3 at, float turn, int seed)
     {
         var by = Quaternion.Euler(0f, turn, 0f);
         Vector3 P(float x, float y, float z) => at + by * new Vector3(x, y, z);

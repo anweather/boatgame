@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 using static WayUpLooks;
 
-// What stands along the stair up the mountain (PeakStair), as building kit recipe pieces in the metres of the square they are kept in (PeakStops.Reaches): the steps, the dry wall that holds the slope, the posts and their cord on the outer hand, more of them the higher one is; the two woods, tall trees that drip and over them old bent ones under moss, with ferns beside the way, none where a basket goes over; and, never two minutes apart, something to stop for (Sights). Everything is set by hand or by where it stands; no seed.
+// What stands along the stair up the mountain (PeakStair), as building kit recipe pieces in the metres of the square they are kept in (PeakStops.Reaches): the steps, the rock one walks beside with its rope, its falls and its lamps (PeakStairRock), the dry wall that holds the slope where there is none, the posts and their cord on the outer hand, more of them the higher one is; the two woods, tall trees that drip and over them old bent ones under moss, with ferns beside the way, none where a basket goes over; and, never two minutes apart, something to stop for (Sights). Everything is set by hand or by where it stands; no seed.
 public static class PeakStairWorks
 {
     public const float Riser = 0.18f, MossFrom = 900f, BareFrom = 1230f, CordFrom = 560f, Trunks = 7f, TallTree = 31f;
@@ -12,8 +12,8 @@ public static class PeakStairWorks
     public static readonly (string what, Action<Sight> draw)[] Sights =
     {
         ("the cup on its cord", Cup), ("a gap, and the ship at the quay", Bench), ("the fallen tree", Fallen), ("the shelf for a load", Shelf), ("a bench where a basket goes by", Bench),
-        ("three stones, and one adds a fourth", Stones), ("the shelf for a load", Shelf), ("a bench over the harbour", Bench), ("three stones, and one adds a fourth", Stones), ("where the sticks are left", Sticks), ("the cup on its cord", Cup),
-        ("the bell that is answered", Bell), ("the fallen tree under moss", Fallen), ("a bench where the drip begins", Bench), ("three stones, and one adds a fourth", Stones), ("the first net, taller than a mast", Net), ("the last bench under the cloud", Bench),
+        ("three stones, and one adds a fourth", Stones), ("the shelf for a load", Shelf), ("the last of the harbour's bell", LastBell), ("three stones, and one adds a fourth", Stones), ("where the sticks are left", Sticks), ("the cup on its cord", Cup),
+        ("the bell that is answered", Bell), ("the fallen tree under moss", Fallen), ("the bench with the names", Names), ("three stones, and one adds a fourth", Stones), ("the first net, taller than a mast", Net), ("the last bench under the cloud", Bench),
     };
 
     public sealed class Sight
@@ -46,6 +46,16 @@ public static class PeakStairWorks
             all.Add((r, at, turn));
         }
         var spots = Mine(stop);
+        int fresh = Fresh(stop);
+        for (int from = fresh; from < spots.Length - 1; from += 12)
+        {
+            var beside = spots.Skip(from).Take(13).Select(s => PeakStairRock.Of(stop, s)).ToArray();
+            if (beside.Any(c => c.high > 0f)) Put("the rock beside the stair", beside[beside.Length / 2].spot.at, (_, g, _) => PeakStairRock.Face(g, beside));
+            if (beside.Any(c => c.high > 1.5f)) Put("the rope on the rock", beside[beside.Length / 2].spot.at, (_, g, _) => PeakStairRock.Rope(g, beside));
+            if (PeakStairRock.Falls(beside, out int falls)) Put("a small fall over the steps", beside[falls].spot.at, (r, g, _) => PeakStairRock.Fall(r, g, beside[falls]));
+        }
+        Lit(stop, spots.Skip(fresh).ToArray(), Put);
+        Meets(stop, spots, Put);
         for (int from = 0; from < spots.Length - 1; from += 12)
         {
             var some = spots.Skip(from).Take(13).ToArray();
@@ -65,6 +75,59 @@ public static class PeakStairWorks
         return all;
     }
 
+    static int Fresh(PeakStop stop)
+    {
+        if (stop.run == 0) return 0;
+        var (_, leg, from, _) = PeakStair.Runs[stop.run];
+        var (_, before, _, to) = PeakStair.Runs[stop.run - 1];
+        return leg == before ? Mathf.Max(0, to - from) : 0;
+    }
+
+    static void Lit(PeakStop stop, PeakStair.Spot[] spots, WayUpPut put)
+    {
+        foreach (float high in PeakStairMet.Lamps(spots[0].at.y, spots[^1].at.y))
+        {
+            int k = Array.FindIndex(spots, s => s.at.y >= high);
+            var some = spots.Skip(Mathf.Max(0, k - 4)).Take(9).Select(s => PeakStairRock.Of(stop, s)).ToArray();
+            var on = some.FirstOrDefault(c => c.high > 2.3f);
+            if (on.high > 0f) put("a lamp in the rock", on.spot.at + on.into * 1.6f + Vector3.up * 1.6f, (r, g, _) => PeakStairRock.Niche(r, g, on));
+            else put("a lamp on its post", spots[k].at, (r, g, _) => Posted(stop, r, g, spots[k]));
+        }
+    }
+
+    static void Posted(PeakStop stop, KitRecipe r, Grown g, PeakStair.Spot s)
+    {
+        var foot = s.at + Outer(stop, s) * (s.half + 0.2f);
+        PeakParts.Pole(g, foot - Vector3.up * 0.7f, foot + Vector3.up * 2.35f, 0.06f, PeakParts.Timber);
+        PeakParts.Beam(r, foot + Vector3.up * 2.25f, foot - Outer(stop, s) * 0.5f + Vector3.up * 2.25f, 0.06f, 0.06f, PeakParts.Dark);
+        PeakParts.Lamp(r, g, foot - Outer(stop, s) * 0.44f + Vector3.up * 1.8f, 1.1f);
+    }
+
+    static void Meets(PeakStop stop, PeakStair.Spot[] spots, WayUpPut put)
+    {
+        var (_, leg, from, to) = PeakStair.Runs[stop.run];
+        bool Here((int leg, int k) p, int long_) => p.leg == leg && p.k >= from + (stop.run > 0 ? PeakStair.Laps : 0) && p.k <= to - long_;
+        if (Here(PeakStairMet.Goat, 2))
+        {
+            var s = spots[PeakStairMet.Goat.k - from];
+            var at = s.at + Outer(stop, s) * 0.42f + Vector3.up * 0.1f;
+            put("the goat that will not move", at, (_, g, _) => PeakPieces.Goat(g, at, Mathf.Atan2(s.along.x, s.along.z) * Mathf.Rad2Deg + 118f, 95));
+        }
+        if (Here(PeakStairMet.Broken, 4)) put("the step that has gone", spots[PeakStairMet.Broken.k - from + 1].at, (r, g, _) => Planked(r, g, spots[PeakStairMet.Broken.k - from], spots[PeakStairMet.Broken.k - from + 3]));
+        if (!Here(PeakStairMet.Dry, 11)) return;
+        var under = spots.Skip(PeakStairMet.Dry.k - from).Take(12).Select(s => new PeakStairRock.Column(s, -Outer(stop, s), default, 1f, PeakStairRock.Deep)).ToArray();
+        put("the brow over the first dry steps", under[6].spot.at, (_, g, _) => PeakStairRock.Brow(g, under));
+    }
+
+    static void Planked(KitRecipe r, Grown g, PeakStair.Spot a, PeakStair.Spot b)
+    {
+        var middle = (a.at + b.at) * 0.5f;
+        var turn = Quaternion.LookRotation(b.at - a.at, Vector3.up);
+        foreach (var (side, wide, askew) in new[] { (-0.3f, 0.36f, 2f), (0.1f, 0.4f, -1.5f) }) Block(r, side < 0f ? PeakParts.Pale : PeakParts.Board, middle + a.Side * side + Vector3.up * 0.03f, new Vector3(wide, 0.07f, 4f), turn * Quaternion.Euler(0f, askew, 0f));
+        for (int k = 0; k < 6; k++) Block(r, Stone(a.at.y, U(k, 1, 851)), Vector3.Lerp(a.at, b.at, 0.3f + 0.4f * U(k, 2, 851)) + a.Side * (1.5f * (U(k, 3, 851) - 0.5f)) - Vector3.up * 0.78f, new Vector3(0.5f, 0.24f, 0.36f), Quaternion.Euler(24f * U(k, 4, 851), 170f * U(k, 5, 851), 14f));
+        PeakParts.Line(g, a.at + a.Side * 0.55f + Vector3.up * 0.08f, a.at + a.Side * -0.6f + Vector3.up * 0.08f, 0f, 0.03f);
+    }
+
     public static PeakStair.Spot[] Mine(PeakStop stop)
     {
         var (_, leg, from, to) = PeakStair.Runs[stop.run];
@@ -78,6 +141,7 @@ public static class PeakStairWorks
             var s = some[i];
             var into = -Outer(stop, s);
             Vector3 corner = new(stop.seat.corner.x, 0f, stop.seat.corner.y), foot = s.at + into * (s.half + 0.42f), behind = foot + corner + into * 0.8f;
+            if (PeakStairRock.Of(stop, s).high > 1.2f) continue;
             if (PeakStair.Niches.Any(n => (n.at - foot - corner).magnitude < PeakStair.NicheRound + 0.8f) || PeakStair.Off(foot.x + corner.x, foot.z + corner.z, out _) < PeakStair.Half + 0.2f) continue;
             float high = Mathf.Min(PeakSeats.Made(behind.x, behind.z) - s.at.y, 1.1f + 0.9f * U(Mathf.RoundToInt(s.gone / 5f), 1, 841));
             Courses(r, s, foot, into, high);
@@ -101,6 +165,8 @@ public static class PeakStairWorks
 
     static bool Corded(PeakStair.Spot s) => s.half > PeakStair.Half || s.at.y > CordFrom && Mathf.FloorToInt(s.gone / 60f) % 2 == 0 || s.at.y > BareFrom;
 
+    static string Stone(in PeakStair.Spot s, float luck) => !PeakStairMet.Dried(s) ? Stone(s.at.y, luck) : luck switch { < 0.5f => Dry, < 0.8f => DryPale, _ => DryDark };
+
     static string Stone(float high, float luck) => luck switch { < 0.5f => WayUpLooks.Step, < 0.8f => StepDark, _ => high > MossFrom && luck > 0.93f ? Moss : StepPale };
 
     static void Steps(KitRecipe r, PeakStair.Spot[] some)
@@ -108,12 +174,13 @@ public static class PeakStairWorks
         for (int i = 1; i < some.Length; i++)
         {
             PeakStair.Spot a = some[i - 1], b = some[i];
+            if (PeakStairMet.Gone(a) || PeakStairMet.Gone(b)) continue;
             float flat = Mathf.Max(0.05f, b.gone - a.gone), rise = b.at.y - a.at.y;
             var turn = Quaternion.LookRotation(a.along, Vector3.up);
             if (rise < 0.04f)
             {
                 int k = Mathf.RoundToInt(a.gone * 7f);
-                Block(r, Stone(a.at.y, U(k, 1, 801)), (a.at + b.at) * 0.5f - Vector3.up * 0.17f, new Vector3(a.half * 2f + 0.1f, 0.34f, flat * 1.08f), turn);
+                Block(r, Stone(a, U(k, 1, 801)), (a.at + b.at) * 0.5f - Vector3.up * 0.17f, new Vector3(a.half * 2f + 0.1f, 0.34f, flat * 1.08f), turn);
                 continue;
             }
             for (int n = Mathf.CeilToInt(a.at.y / Riser); n * Riser < b.at.y; n++)
@@ -121,7 +188,7 @@ public static class PeakStairWorks
                 float t = (n * Riser - a.at.y) / rise, tread = flat * Riser / rise, wide = PeakStair.Half * 2f - 0.3f + 0.6f * U(n, 2, 802);
                 var at = Vector3.Lerp(a.at, b.at, t) + a.along * (tread * 0.5f) + a.Side * (0.22f * (U(n, 3, 803) - 0.5f));
                 at.y = n * Riser - 0.2f - 0.02f * U(n, 4, 804);
-                Block(r, Stone(a.at.y, U(n, 5, 805)), at, new Vector3(wide, 0.4f, tread * 1.24f), turn * Quaternion.Euler(3f * (U(n, 6, 806) - 0.5f), 11f * (U(n, 7, 807) - 0.5f), 3f * (U(n, 8, 808) - 0.5f)));
+                Block(r, Stone(a, U(n, 5, 805)), at, new Vector3(wide, 0.4f, tread * 1.24f), turn * Quaternion.Euler(3f * (U(n, 6, 806) - 0.5f), 11f * (U(n, 7, 807) - 0.5f), 3f * (U(n, 8, 808) - 0.5f)));
             }
         }
     }
@@ -212,6 +279,34 @@ public static class PeakStairWorks
         var turn = Along(s);
         Block(s.r, StepPale, s.at + Vector3.up * 0.42f, new Vector3(0.55f, 0.14f, 2.4f), turn);
         foreach (float end in new[] { -0.85f, 0.85f }) Block(s.r, StepDark, s.at + s.spot.along * end + Vector3.up * 0.14f, new Vector3(0.45f, 0.46f, 0.34f), turn);
+    }
+
+    static void Names(Sight s)
+    {
+        Bench(s);
+        var turn = Along(s);
+        Block(s.r, StepPale, s.at + s.into * 0.42f + Vector3.up * 0.95f, new Vector3(0.14f, 1.1f, 2.5f), turn);
+        for (int row = 0; row < 7; row++)
+        {
+            float to = 0.55f + 0.5f * U(row, 1, 852), at = -1.05f;
+            for (int k = 0; at < to; k++)
+            {
+                float wide = 0.03f + 0.05f * U(row * 31 + k, 2, 852);
+                if (k % 6 < 5) Block(s.r, Iron, s.at + s.into * 0.345f + s.spot.along * (at + wide * 0.5f) + Vector3.up * (1.4f - 0.12f * row + 0.012f * U(row * 31 + k, 3, 852)), new Vector3(0.012f, 0.03f + 0.04f * U(row * 31 + k, 4, 852), wide * 0.6f), turn * Quaternion.Euler(50f * (U(row * 31 + k, 5, 852) - 0.5f), 0f, 0f));
+                at += wide + 0.02f;
+            }
+        }
+    }
+
+    static void LastBell(Sight s)
+    {
+        Bench(s);
+        var turn = Along(s);
+        var stone = s.at + s.spot.along * 1.75f;
+        Block(s.r, StepDark, stone + Vector3.up * 0.7f, new Vector3(0.3f, 1.9f, 0.62f), turn * Quaternion.Euler(0f, 0f, 3f));
+        foreach (var (up, wide) in new[] { (1.34f, 0.1f), (1.26f, 0.18f), (1.18f, 0.24f), (1.1f, 0.27f), (1.02f, 0.38f), (0.93f, 0.08f) }) Block(s.r, StepPale, stone - s.into * 0.16f + Vector3.up * up, new Vector3(0.05f, 0.07f, wide), turn);
+        PeakParts.Pole(s.g, stone + s.into * 0.1f + Vector3.up * 1.6f, stone + s.into * 0.1f + Vector3.up * 2.5f, 0.035f, PeakParts.Timber);
+        s.g.Leaf(3, 2, (i, j) => stone + s.into * 0.1f + s.spot.along * (0.04f + 0.24f * i) + Vector3.up * (2.45f - 0.17f * j - 0.03f * i), PeakParts.Blue);
     }
 
     static void Shelf(Sight s)

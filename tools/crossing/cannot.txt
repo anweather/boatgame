@@ -31,3 +31,6 @@ IslandMaker/City/PeakStairWorks.cs grows kit recipes (Grown, KitRecipe), on whic
 IslandMaker/City/Grounds/PeakStair.cs keeps the way it finds until it is asked again (Lazy), under a key of a square, which the turner does not know
 IslandMaker/City/Grounds/PeakSeats.cs asks the stair for its bed (PeakStair), which keeps the way it finds until it is asked again (Lazy)
 IslandMaker/City/Grounds/PeakMountain.cs is cut for the harbour, the landings and the stair (PeakSeats), which ask the stair for its bed
+IslandMaker/City/PeakStairRock.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
+IslandMaker/City/PeakLandingWorks.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
+IslandMaker/City/Grounds/PeakStairMet.cs asks the stair for its line (PeakStair), which keeps the way it finds until it is asked again (Lazy)

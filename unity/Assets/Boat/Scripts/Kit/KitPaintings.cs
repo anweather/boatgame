@@ -191,6 +191,7 @@ public static class KitPaintings
         { CityLooks.WhiteBlocks, RockPaint.WhiteBlocks("white-blocks") },
         { CityLooks.Flagstones, RockPaint.Flagged("flagstones") },
         { CityLooks.CliffRock, RockPaint.Close("cliff-rock") },
+        { CityLooks.WetRock, RockPaint.Close("wet-rock", CityLooks.CliffDeep, 0.72f) },
         { CityLooks.HomeStrands, TidePaint.Leafed("home-strands", CityLooks.HomeStraw, CityLooks.HomeThatch, CityLooks.HomeGrey, 128, CityLooks.HomeStraw, 0.76f) },
         { CityLooks.HomeBands, TidePaint.Banded("home-bands", CityLooks.Plait, CityLooks.Pandanus, CityLooks.OldPlait, CityLooks.Pandanus) },
         { CityLooks.DriftBoards, TidePaint.Boards("drift-boards", CityLooks.Drift, CityLooks.WornPlank, 0.18f, CityLooks.HomeGrey, 0.12f, 0.34f) },
