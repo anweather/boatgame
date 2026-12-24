@@ -1,0 +1,356 @@
+{
+ "title": "From the Cay to the Evening Door",
+ "said": "A voyage from a game about boats, still being made. Go ashore anywhere, and walk.",
+ "people": 2,
+ "places": [
+  {
+   "key": "the-cay",
+   "name": "The Cay",
+   "line": "Nobody lives here. Somebody did, for forty-seven days, and went.",
+   "tale": "One wakes on one's back under a palm, with the sea in one's ears. There is a wreck, a frame for a raft, and a smoke on the horizon.",
+   "parts": 1,
+   "later": 1,
+   "sound": true,
+   "bytes": 544824,
+   "picture": "the-cay.jpg"
+  },
+  {
+   "key": "home-village",
+   "name": "The Home Village",
+   "line": "Fishers, weavers and their children live here, under the palms where every voyage begins.",
+   "tale": "The smoke one saw. The first people, the first fire, and an old song nobody has followed to its end.",
+   "leg": "A day, on what one has lashed together",
+   "parts": 3,
+   "later": 1,
+   "joins": [
+    {
+     "to": "home-hill",
+     "at": [
+      1253.5,
+      909
+     ],
+     "near": 3,
+     "eye": [
+      1247,
+      905.8
+     ],
+     "look": [
+      1234,
+      893
+     ]
+    }
+   ],
+   "sound": false,
+   "bytes": 3377676,
+   "folk": "home",
+   "folks": 1,
+   "picture": "home-village.jpg"
+  },
+  {
+   "key": "home-hill",
+   "name": "The Hill behind Home",
+   "line": "Nobody lives up here. Everybody has sat on the stone.",
+   "tale": "Out past the last hut, by Kas's tree and round the bends, to a stone somebody has sat on for a very long time.",
+   "leg": "On foot, past the last hut",
+   "parts": 4,
+   "later": 1,
+   "joins": [
+    {
+     "to": "home-village",
+     "at": [
+      1262.5,
+      898.5
+     ],
+     "near": 3,
+     "eye": [
+      1267,
+      890.5
+     ],
+     "look": [
+      1283,
+      868
+     ]
+    },
+    {
+     "to": "home-fall",
+     "at": [
+      896,
+      726
+     ],
+     "near": 3.5,
+     "eye": [
+      588,
+      825
+     ],
+     "look": [
+      530,
+      821
+     ]
+    }
+   ],
+   "sound": true,
+   "bytes": 3940340,
+   "picture": "home-hill.jpg"
+  },
+  {
+   "key": "home-fall",
+   "name": "The Fall above Home",
+   "line": "Nobody lives here. Ferns do.",
+   "tale": "Up the stream, past where anybody washes anything, the water comes down over two ledges into a pool one can swim in.",
+   "leg": "Up the stream, from the stepping stones",
+   "parts": 3,
+   "later": 1,
+   "joins": [
+    {
+     "to": "home-hill",
+     "at": [
+      606,
+      823
+     ],
+     "near": 3.5,
+     "eye": [
+      903,
+      715
+     ],
+     "look": [
+      916,
+      695
+     ]
+    }
+   ],
+   "sound": true,
+   "bytes": 2806312,
+   "picture": "home-fall.jpg"
+  },
+  {
+   "key": "near-village",
+   "name": "The First Landfall",
+   "line": "Salters, flax growers and a rope maker live here, twelve people on a low green isle a day from home.",
+   "tale": "A red fish over a beach. The first people who are not from home, and the first bed that does not float.",
+   "leg": "A day and a night, by raft",
+   "parts": 2,
+   "later": 1,
+   "sound": true,
+   "bytes": 1676650,
+   "folk": "home",
+   "folks": 1,
+   "picture": "near-village.jpg"
+  },
+  {
+   "key": "the-gorge",
+   "name": "The Gorge",
+   "line": "Nobody lives here. Somebody built a bridge, for two at most.",
+   "tale": "Three white stones on a beach, then three more. Follow them up the stream, round the bend, and behind the water.",
+   "leg": "Off to one side of the way, where a white thread hangs over the pines",
+   "parts": 6,
+   "later": 4,
+   "sound": true,
+   "bytes": 8926578,
+   "picture": "the-gorge.jpg"
+  },
+  {
+   "key": "chalk-quarter",
+   "name": "The Chalk City",
+   "line": "Shepherds, wool weavers and shipwrights live here, under a white horse cut in the hill.",
+   "tale": "Shipwrights live here under a white horse. You order a ship, and wait for her in the wool market.",
+   "leg": "A few days, in the outrigger",
+   "parts": 3,
+   "later": 3,
+   "sound": false,
+   "bytes": 5063876,
+   "folk": "chalk",
+   "folks": 1,
+   "picture": "chalk-quarter.jpg"
+  },
+  {
+   "key": "fjord-town",
+   "name": "The Fjord Town",
+   "line": "Skippers, coopers and net makers live here, in red wooden houses between the river and the scree.",
+   "tale": "Red houses between the river and the scree. They feed you first, and ask where from afterwards.",
+   "leg": "North, in your own ship",
+   "parts": 3,
+   "later": 5,
+   "sound": false,
+   "bytes": 6543336,
+   "folk": "chalk",
+   "folks": 1,
+   "picture": "fjord-town.jpg"
+  },
+  {
+   "key": "ash-garden",
+   "name": "The Ash Garden",
+   "line": "Nobody lives here. The flowers say where one may walk.",
+   "tale": "One flower, in five colours. Red is where the ground would burn your feet, and violet is where you can sleep.",
+   "leg": "Between two cities, for water; and nobody had said about the flowers",
+   "parts": 3,
+   "later": 1,
+   "sound": true,
+   "bytes": 2554996,
+   "picture": "ash-garden.jpg"
+  },
+  {
+   "key": "cone-landing",
+   "name": "The Smoking Mountain",
+   "line": "Glass-blowers and fire-keepers live here, on the terraces under a burning crater.",
+   "tale": "A town on a burning mountain. They light their glass from it, and give you a red lamp for the galley.",
+   "leg": "South again, toward a smoke",
+   "parts": 2,
+   "later": 4,
+   "sound": false,
+   "bytes": 4711896,
+   "folk": "cone",
+   "folks": 2,
+   "picture": "cone-landing.jpg"
+  },
+  {
+   "key": "salt-quarter",
+   "name": "The White Salt City",
+   "line": "Salt rakers and brine keepers live here, in cool white houses over a pink still water.",
+   "tale": "White streets over a pink still water, so bright that people talk softly. They give you salt with a flame in it.",
+   "leg": "Three days of flat sea",
+   "parts": 2,
+   "later": 2,
+   "sound": false,
+   "bytes": 2589460,
+   "folk": "salt",
+   "folks": 2,
+   "picture": "salt-quarter.jpg"
+  },
+  {
+   "key": "whale-bones",
+   "name": "Where the Whales Came Down",
+   "line": "Nobody lives here. The whales did not either, but they came to stay.",
+   "tale": "One walks between ribs three times one's height. All of them lie with their heads to the weather, and something is singing.",
+   "leg": "West, after a whale; and here are the ones before it",
+   "parts": 3,
+   "later": 1,
+   "sound": true,
+   "bytes": 3065856,
+   "picture": "whale-bones.jpg"
+  },
+  {
+   "key": "bone-landing",
+   "name": "The City of Bone",
+   "line": "Whale hunters and bone carvers live here, in houses hung on the ribs of whales.",
+   "tale": "Houses hung on the ribs of whales. When the hall is lit, the sea comes to look.",
+   "leg": "West, after a whale",
+   "parts": 3,
+   "later": 3,
+   "sound": false,
+   "bytes": 5573070,
+   "folk": "bone",
+   "folks": 2,
+   "picture": "bone-landing.jpg"
+  },
+  {
+   "key": "giant-landing",
+   "name": "The Giant's Back",
+   "line": "Scale carvers live here, on a sleeping giant that breathes.",
+   "tale": "You tie up, and climb ashore, and the ground breathes out.",
+   "leg": "An island that was not there last year",
+   "parts": 2,
+   "later": 4,
+   "sound": false,
+   "bytes": 4444996,
+   "folk": "giant",
+   "folks": 2,
+   "picture": "giant-landing.jpg"
+  },
+  {
+   "key": "stilt-quarter",
+   "name": "The Town on Stilts",
+   "line": "Fishers and boat builders live here, above the tide in the mangroves.",
+   "tale": "The tide comes in under every floor. Somebody hands you up a rope, and then a bowl.",
+   "leg": "Through the mangroves, slowly",
+   "parts": 3,
+   "later": 3,
+   "sound": false,
+   "bytes": 4747266,
+   "folk": "stilt",
+   "folks": 1,
+   "picture": "stilt-quarter.jpg"
+  },
+  {
+   "key": "cap-landing",
+   "name": "The Town in the Caps",
+   "line": "Mushroom gatherers live here, under caps as broad as a village green.",
+   "tale": "Streets under mushrooms as broad as a village green. Stay until dusk, and look up.",
+   "leg": "Rain, and a sweet smell off the land",
+   "parts": 3,
+   "later": 7,
+   "sound": true,
+   "bytes": 9370234,
+   "folk": "cap",
+   "folks": 1,
+   "picture": "cap-landing.jpg"
+  },
+  {
+   "key": "cap-wood",
+   "name": "The Mushroom Wood",
+   "line": "Nobody lives here but snails, and they are in no hurry.",
+   "tale": "Caps as tall as trees. Eat what the snails have eaten, and leave the violet ones: nothing else has touched them either.",
+   "leg": "One night's anchorage on the way, that turned into two",
+   "parts": 3,
+   "later": 1,
+   "sound": true,
+   "bytes": 2221068,
+   "picture": "cap-wood.jpg"
+  },
+  {
+   "key": "rookery-landing",
+   "name": "The Cliff of Birds",
+   "line": "Egg gatherers and climbers live here, on ledges they share with the sea birds.",
+   "tale": "Ledges shared with more birds than anyone has counted. The birds were here first, and say so.",
+   "leg": "A white cliff that turned out to be moving",
+   "parts": 2,
+   "later": 3,
+   "sound": false,
+   "bytes": 3546300,
+   "folk": "rookery",
+   "folks": 1,
+   "picture": "rookery-landing.jpg"
+  },
+  {
+   "key": "hulk-landing",
+   "name": "The Lashed Ships",
+   "line": "Ropemakers and salvagers live here, in old ships tied side by side.",
+   "tale": "A town of old ships that stopped, and were tied together. One of them says it knew yours.",
+   "leg": "The last city on the chart",
+   "parts": 2,
+   "later": 2,
+   "sound": false,
+   "bytes": 3505308,
+   "folk": "hulks",
+   "folks": 2,
+   "picture": "hulk-landing.jpg"
+  },
+  {
+   "key": "greylag",
+   "name": "The Ship at Anchor",
+   "line": "Two dozen people, their hens and their seedlings are aboard the Greylag tonight. She sails in the morning.",
+   "tale": "The ship lies off home again. Everybody is aboard, with the hens and the fire, and nobody can sleep.",
+   "leg": "Home, for one night",
+   "parts": 3,
+   "later": 1,
+   "sound": true,
+   "bytes": 3449612,
+   "folk": "home",
+   "folks": 1,
+   "picture": "greylag.jpg"
+  },
+  {
+   "key": "evening-door",
+   "name": "Inside the Evening Door",
+   "line": "The same two dozen live here now, some weeks after they came. The sun goes down in the door they came in by.",
+   "tale": "Sail to the morning, the song said, and go in with the evening. The sun goes down in the door you came by.",
+   "leg": "Due east, further than anyone",
+   "parts": 2,
+   "later": 1,
+   "sound": true,
+   "bytes": 2453628,
+   "folk": "home",
+   "folks": 1,
+   "picture": "evening-door.jpg"
+  }
+ ]
+}
