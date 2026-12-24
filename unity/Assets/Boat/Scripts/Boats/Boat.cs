@@ -226,7 +226,7 @@ public class Boat : MonoBehaviour, ILandBoat
         Hull.slipsAcross = design.slipsAcross;
         Step = new BoatStep(design, Rig.ClothArea, Hull.Water, Crew, forces, seaHeightAt, bedAt, windAt);
         if (ShipWalk.Walks(design)) foreach (var s in Step.Sails) s.Show(s.maxBoom);
-        if (design.summedInWater) Step.seaHeightsAt = SeaHeights;
+        Step.seaHeightsAt = SeaHeights;
         Look.Build(shape);
     }
 

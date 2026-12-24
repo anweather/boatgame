@@ -137,6 +137,9 @@ public sealed class BoatAfloat
         return cam == null || (cam.transform.position - restAt).sqrMagnitude < RidesNear * RidesNear;
     }
 
+    readonly Vector3[] rideAt = new Vector3[5], rideFlows = new Vector3[5];
+    readonly float[] rideHeights = new float[5];
+
     internal void Ride(ISea sea)
     {
         bool seen = RideSeen();
@@ -149,10 +152,14 @@ public sealed class BoatAfloat
         Rides++;
         var body = boat.Body;
         var at = restAt;
-        at.y = sea.HeightAt(at) + restAfloat;
+        var facing = Quaternion.Euler(0f, restYaw, 0f);
+        var (ahead, beside) = Across(facing);
+        (rideAt[0], rideAt[1], rideAt[2], rideAt[3], rideAt[4]) = (at, at + ahead * 0.5f, at - ahead * 0.5f, at + beside * 0.5f, at - beside * 0.5f);
+        sea.SampleMany(rideAt, rideAt.Length, rideHeights, rideFlows);
+        at.y = rideHeights[0] + restAfloat;
         float added = SeaHeightSources.HeightAt(at, GameClock.World), addedRose = added - rideAdded;
         rideAdded = added;
-        var turned = Level(sea, at, Quaternion.Euler(0f, restYaw, 0f)) * Quaternion.Euler(0f, 0f, RestHeel);
+        var turned = Tilted(ahead, beside, rideHeights[1] - rideHeights[2], rideHeights[3] - rideHeights[4]) * Quaternion.Euler(0f, 0f, RestHeel);
         if (!seen || !ridePlaced || SeaJumped(body.position + Vector3.up * addedRose, at, GameClock.PhysicsStep))
         {
             if (seen && ridePlaced) RidesJumped++;
@@ -304,11 +311,16 @@ public sealed class BoatAfloat
     public Quaternion Level(ISeaLevel sea, Vector3 at, Quaternion turned)
     {
         if (!sea.Here) return turned;
-        var design = boat.design;
-        Vector3 ahead = turned * Vector3.forward * design.length, beside = turned * Vector3.right * design.beam;
-        var along = ahead + Vector3.up * (sea.HeightAt(at + ahead * 0.5f) - sea.HeightAt(at - ahead * 0.5f));
-        var across = beside + Vector3.up * (sea.HeightAt(at + beside * 0.5f) - sea.HeightAt(at - beside * 0.5f));
-        return Quaternion.LookRotation(along, Vector3.Cross(along, across));
+        var (ahead, beside) = Across(turned);
+        return Tilted(ahead, beside, sea.HeightAt(at + ahead * 0.5f) - sea.HeightAt(at - ahead * 0.5f), sea.HeightAt(at + beside * 0.5f) - sea.HeightAt(at - beside * 0.5f));
+    }
+
+    (Vector3 ahead, Vector3 beside) Across(Quaternion turned) => (turned * Vector3.forward * boat.design.length, turned * Vector3.right * boat.design.beam);
+
+    static Quaternion Tilted(Vector3 ahead, Vector3 beside, float up, float over)
+    {
+        var along = ahead + Vector3.up * up;
+        return Quaternion.LookRotation(along, Vector3.Cross(along, beside + Vector3.up * over));
     }
 
     internal void LayOnSea(ISea sea)

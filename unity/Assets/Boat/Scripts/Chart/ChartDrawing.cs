@@ -13,8 +13,9 @@ public sealed class ChartPicture
 
 public static class ChartDrawing
 {
-    public static ChartPicture Draw(Chart chart, string arrowOf = null, bool afoot = false, ChartMark mark = null)
+    public static ChartPicture Draw(Chart chart, string arrowOf = null, bool afoot = false, ChartMark mark = null, ChartRoom room = null)
     {
+        room ??= new ChartRoom();
         var s = chart.settings;
         var look = s.look;
         chart.span.yardstick = chart.Yardstick;
@@ -22,7 +23,7 @@ public static class ChartDrawing
         int w = look.width, h = Mathf.RoundToInt(w / s.aspect);
         float mpp = spanW / w;
         float x0 = cx - spanW * 0.5f, y1 = cy + h * mpp * 0.5f;
-        var cv = new ChartCanvas { w = w, h = h, c = new float[w * h * 3], look = look };
+        var cv = new ChartCanvas { w = w, h = h, c = ChartRoom.Sized(ref room.pixels, w * h * 3), look = look, room = room };
         float WX(float px) => x0 + (px + 0.5f) * mpp;
         float WY(float py) => y1 - (py + 0.5f) * mpp;
         float PX(float x) => (chart.span.joined ? World.Near(x, cx) - x0 : x - x0) / mpp - 0.5f;
@@ -45,7 +46,7 @@ public static class ChartDrawing
         var picture = new ChartPicture { width = w, height = h, metresAPixel = mpp, spanWidth = spanW, centreX = cx, centreY = cy, leastIslandPixels = look.leastIslandShare * w };
         ChartRim.Cord(chart, cv, mpp, picture);
         if (chart.span.joined) ChartRim.Joins(cv);
-        picture.rgb = new byte[w * h * 3];
+        picture.rgb = ChartRoom.Sized(ref room.rgb, w * h * 3);
         for (int k = 0; k < picture.rgb.Length; k++) picture.rgb[k] = (byte)Mathf.Clamp(Mathf.RoundToInt(cv.c[k] * 255f), 0, 255);
         return picture;
     }

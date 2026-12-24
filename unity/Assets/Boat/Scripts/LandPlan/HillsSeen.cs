@@ -1,9 +1,10 @@
-// What an island's hills hide from the player's eye now (#1647): BehindHills made again on a worker as the eye moves, kept only while it holds for where the eye is, so what is not known to be hidden is drawn. The coarse ground drawn far off hides by its own heights, and while the one ground gives way to the other nothing is hidden. Version changes whenever the answer may have.
+// What an island's hills hide from the player's eye now (#1647): BehindHills made again on a worker as the eye moves, kept only while it holds for where the eye is, so what is not known to be hidden is drawn. The coarse ground drawn far off hides by its own heights, and while the one ground gives way to the other nothing is hidden. The boxes the drawers ask about (HiddenBoxes) are answered on that same worker and change over with the hills, so a drawer reads an answer and works none out. Version changes whenever the answer may have.
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-public sealed class HillsSeen
+public sealed class HillsSeen : IHides
 {
     public const string OffFlag = "-no-hills-hide";
     public static bool Off = CommandLine.Has(OffFlag);
@@ -13,7 +14,15 @@ public sealed class HillsSeen
     readonly Vector3 centre;
     readonly float nearTo;
     BehindHills now;
-    Task<BehindHills> asking;
+    Task<Answer> asking;
+    readonly List<HiddenBoxes> asks = new();
+
+    sealed class Answer
+    {
+        public BehindHills behind;
+        public (HiddenBoxes boxes, bool[] hidden)[] answers;
+    }
+
     bool askedNear, nowNear;
 
     public int Version { get; private set; } = 1;
@@ -51,58 +60,57 @@ public sealed class HillsSeen
             asking = null;
             if (made != null)
             {
-                now = made;
+                Take(made);
                 nowNear = askedNear;
-                Version++;
             }
         }
         if (now != null && (ground != nowNear || !now.Holds(eye)))
         {
             now = null;
+            foreach (var boxes in asks) boxes.NoneHidden(this);
             Version++;
         }
         if (ground is not { } isNear || asking != null || now != null && !now.Moved(eye)) return;
         askedNear = isNear;
         var of = isNear ? near : far;
+        var asked = new (HiddenBoxes boxes, Vector3[] lo, Vector3[] hi, int count)[asks.Count];
+        for (int k = 0; k < asked.Length; k++) asked[k] = asks[k].Lend();
         if (atOnce)
         {
-            now = new BehindHills(of, eye);
+            Take(Asked(of, eye, asked));
             nowNear = isNear;
-            Version++;
         }
-        else asking = LowWork.Run(() => new BehindHills(of, eye));
+        else asking = LowWork.Run(() => Asked(of, eye, asked));
     }
+
+    Answer Asked(HillGround of, Vector3 eye, (HiddenBoxes boxes, Vector3[] lo, Vector3[] hi, int count)[] asked)
+    {
+        var behind = new BehindHills(of, eye);
+        var answers = new (HiddenBoxes, bool[])[asked.Length];
+        for (int a = 0; a < asked.Length; a++)
+        {
+            var (boxes, lo, hi, count) = asked[a];
+            var hidden = new bool[lo.Length];
+            for (int k = 0; k < count; k++) hidden[k] = behind.Hides(lo[k] - centre, hi[k] - centre);
+            answers[a] = (boxes, hidden);
+        }
+        return new Answer { behind = behind, answers = answers };
+    }
+
+    void Take(Answer made)
+    {
+        now = made.behind;
+        int answered = 0;
+        foreach (var (boxes, hidden) in made.answers)
+        {
+            boxes.Take(this, hidden);
+            answered++;
+        }
+        for (int k = answered; k < asks.Count; k++) asks[k].AskAll(this);
+        Version++;
+    }
+
+    public void Asks(HiddenBoxes boxes) => asks.Add(boxes);
 
     public bool Hides(Vector3 lo, Vector3 hi) => now != null && now.Hides(lo - centre, hi - centre);
-}
-
-public sealed class HiddenBoxes
-{
-    bool[] hidden = Array.Empty<bool>();
-    int version;
-
-    public bool Look(HillsSeen hills, int count)
-    {
-        int v = hills?.Version ?? 0;
-        if (v == version && hidden.Length == count) return false;
-        version = v;
-        if (hidden.Length != count) hidden = new bool[count];
-        return true;
-    }
-
-    public void Look(HillsSeen hills, int count, Func<int, (Vector3 lo, Vector3 hi)> boxOf)
-    {
-        if (!Look(hills, count)) return;
-        for (int k = 0; k < count; k++)
-        {
-            var (lo, hi) = boxOf(k);
-            hidden[k] = hills != null && hills.Hides(lo, hi);
-        }
-    }
-
-    public bool this[int k]
-    {
-        get => hidden[k];
-        set => hidden[k] = value;
-    }
 }

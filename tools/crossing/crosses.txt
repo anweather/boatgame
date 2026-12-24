@@ -14,6 +14,7 @@ Asks/TradePlaces.cs
 BoatPlan/BoatWeight.cs
 BoatPlan/FacesFighting.cs
 BoatPlan/Fin.cs
+BoatPlan/FinsAtOnce.cs
 BoatPlan/Grip.cs
 BoatPlan/Grips.cs
 BoatPlan/HeldPole.cs
@@ -68,6 +69,7 @@ Chart/ChartCloth.cs
 Chart/ChartLines.cs
 Chart/ChartLostMarks.cs
 Chart/ChartRim.cs
+Chart/ChartRoom.cs
 Chart/ChartSettings.cs
 Chart/SheetBox.cs
 City/Game/AboardHeard.cs
@@ -76,6 +78,7 @@ City/Game/CrossingFaces.cs
 City/Game/DeckFelt.cs
 City/Game/HomeCast.cs
 City/Game/HomePosts.cs
+City/Game/InTurns.cs
 City/Game/NearCast.cs
 City/Game/NearDays.cs
 City/Game/ShoreLine.cs
@@ -334,6 +337,7 @@ Land/LooseGrips.cs
 Land/Moulds.cs
 Land/PalmStandLevels.cs
 Land/PartInHands.cs
+Land/PlantSquares.cs
 Land/Pointing.cs
 Land/PrintQuads.cs
 Land/RaftBuilding.cs
@@ -389,6 +393,7 @@ LandPlan/GridRows.cs
 LandPlan/GroundLayers.cs
 LandPlan/GroundTiles.cs
 LandPlan/HeightBlocks.cs
+LandPlan/HiddenBoxes.cs
 LandPlan/HillPathSearch.cs
 LandPlan/HomeGardens.cs
 LandPlan/HomeLane.cs
@@ -442,6 +447,7 @@ Legend/RaptorActs.cs
 Legend/RaptorBody.cs
 Legend/RaptorPose.cs
 Legend/RocCookie.cs
+Legend/RocCookieAhead.cs
 Legend/RocPassing.cs
 Legend/RocSigns.cs
 Legend/Shown/Plain/GroundMarks.cs
@@ -564,6 +570,7 @@ Play/HurryLines.cs
 Play/KnockedDown.cs
 Play/LowGrip.cs
 Play/OneBody.cs
+Play/OpenSheet.cs
 Play/OwnDeck.cs
 Play/OwnDive.cs
 Play/OwnFall.cs
@@ -594,6 +601,7 @@ Save/ISaveStore.cs
 Save/KeepingTime.cs
 Save/LooseSaved.cs
 Save/MemorySaveStore.cs
+Sea/SeaApart.cs
 Sea/SeaCliffs.cs
 Sea/SeaDangers.cs
 Sea/SeaDrift.cs

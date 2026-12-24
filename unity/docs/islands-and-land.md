@@ -139,7 +139,8 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 - **The land at half the cost (#1647; `../../docs/design/studies/land-at-half/`):** `LandShownStep` keeps, for each island, what its own hills
   hide from the eye (`HillsSeen`, `BehindHills`, made on a worker as the eye moves; `-no-hills-hide`) and shows each square of ground, rocks and path
   stones in the shape its distance asks for (`LandLevels`; the ground's by `ThinGround`, its sides keeping every point so no crack opens). What is
-  hidden is left to throw its shadow (`LandShownStep.Hide`). The palms', forest's, plants' and cliffs' drawers ask the same hills. **Gotchas:** the hills
+  hidden is left to throw its shadow (`LandShownStep.Hide`). The palms', forest's, plants' and cliffs' drawers ask the same hills, each by its
+  own `HiddenBoxes`: its boxes are answered on the hills' worker, so a drawer reads an answer and never asks `HillsSeen.Hides` box by box. **Gotchas:** the hills
   answer for the main camera only, so another camera sees what is hidden from it as missing; squares in a hole (fine ground, broken rock) hide nothing.
   The village's shadows are `VillageShade`'s (`ShadeCells`), the palms' `PalmStand.Shaded`'s. A draw takes the dots' word only while something in it
   fades (`StandInFades`): a new user of `StandInClip` must set it. Counts: `ashorelaid.dll where <seed> [-all-new]`.

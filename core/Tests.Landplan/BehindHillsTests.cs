@@ -92,6 +92,70 @@ public class BehindHillsTests
         Assert.IsTrue(seen.Hides(lo, hi), "far off the coarse ground hides it");
     }
 
+    static (Vector3 lo, Vector3 hi) Box(float[] h, Vector3 centre, int b)
+    {
+        float size = 6f + 40f * Seeded.Unit(b, 3), x = (Seeded.Unit(b, 1) - 0.5f) * 740f, z = (Seeded.Unit(b, 2) - 0.5f) * 740f, foot = Mathf.Max(0f, Ground(h, x, z));
+        return (centre + new Vector3(x - size * 0.5f, foot - 2f, z - size * 0.5f), centre + new Vector3(x + size * 0.5f, foot + 2f + 9f * Seeded.Unit(b, 4), z + size * 0.5f));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void TheBoxesAnsweredWithTheHillsAreAnsweredAsWhenAskedOneByOne(bool atOnce)
+    {
+        var h = Heights();
+        var centre = new Vector3(5000f, 0f, -2000f);
+        var seen = new HillsSeen(new HillGround(h, N, Step, Half, Hole), HillsSeen.Every(4, h, N, Step, Half, Hole), centre, 600f);
+        var still = new HiddenBoxes();
+        var changing = new HiddenBoxes();
+        var held = new System.Collections.Generic.Dictionary<int, int>();
+        int hidden = 0, next = 0, changes = 0;
+        for (int step = 0; step < 400; step++)
+        {
+            float x = -300f - step * 1.1f, z = 40f * Mathf.Sin(step * 0.03f);
+            seen.Look(centre + new Vector3(x, 3f + Mathf.Max(0f, Ground(h, x, z)), z), atOnce);
+            for (int k = still.Known(seen, 300); k < 300; k++)
+            {
+                var (lo, hi) = Box(h, centre, k);
+                still.Add(lo, hi);
+            }
+            if (step == 7) changing.Known(seen, 0);
+            if (step >= 7)
+            {
+                if (held.Count > 60)
+                    foreach (int k in new System.Collections.Generic.List<int>(held.Keys))
+                    {
+                        if (Seeded.Unit(k, step, 9) > 0.1f) continue;
+                        changing.LetGo(k);
+                        held.Remove(k);
+                    }
+                for (int n = 0; n < 3; n++)
+                {
+                    var (lo, hi) = Box(h, centre, next);
+                    held.Add(changing.Add(lo, hi), next++);
+                }
+            }
+            if (still.Changed()) changes++;
+            for (int k = 0; k < 300; k++)
+            {
+                var (lo, hi) = Box(h, centre, k);
+                Assert.AreEqual(seen.Hides(lo, hi), still[k], $"step {step}, box {k}");
+                if (still[k]) hidden++;
+            }
+            foreach (var (k, b) in held)
+            {
+                var (lo, hi) = Box(h, centre, b);
+                Assert.AreEqual(seen.Hides(lo, hi), changing[k], $"step {step}, changing box {b}");
+            }
+            if (!atOnce) System.Threading.Thread.Sleep(1);
+        }
+        Assert.Greater(hidden, 1000);
+        Assert.Greater(changes, 10);
+        Assert.AreEqual(0, still.Known(null, 300), "with other hills all are asked again");
+        still.Add(Vector3.zero, Vector3.one);
+        seen.Look(centre + new Vector3(-240f, 12f, 10f), true);
+        Assert.IsFalse(still[0], "hills it has left answer it no more");
+    }
+
     [Test]
     public void TheCoarseGroundIsNeverTakenForHigherThanItIs()
     {

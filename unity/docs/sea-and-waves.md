@@ -48,8 +48,9 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     scratch of the weather's systems, then mixed in the same order as one at a time, so the sea is the same to
     the bit (T110: 10 to 14 ms in one frame before, the most common long frame aboard).
   - `Sea.Sample` asks about one place. `Sea.SampleMany` asks about many places
-    at once on the worker threads (`SeaSampler`, a Burst job): use it for more
-    than a few.
+    at once on the worker threads (`SeaSampler`, a Burst job; up to 32 where they are asked, and one
+    place by the same job): use it for more than one, or `SeaApart` when they
+    lie far from each other.
   - `OpenSea.SampleMany` (the core's, a hull's corners in `HullWater`) is `SeaWaves.SampleMany` (T129): the waves laid
     out flat once a call with what each pass repeats multiplied out (`FlatWave`), the four passes that find the water
     over a place taking only the cosine, and the sine and cosine from `SureTrig`, a double-precision polynomial that

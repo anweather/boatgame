@@ -23,6 +23,46 @@ public class CityIndoorsTests
     static CityIndoors Made(bool furnish = true) => new CityIndoors(OneOfEach(), null, furnish);
 
     [Test]
+    public void ThePlaceOfADoorwayIsTheNearestOfItsOwnBuildings()
+    {
+        var c = Made(false);
+        for (int kit = -1; kit <= c.kits.Count; kit++)
+            for (float x = -2f; x < 24f; x += 0.7f)
+            {
+                var nearest = c.doorways.Where(d => d.kit == kit).OrderBy(d => Mathf.Abs(d.middle - x)).FirstOrDefault();
+                Assert.That(c.DoorwayOf(kit, x), Is.EqualTo(nearest?.index ?? -1), $"building {kit} at {x}");
+            }
+    }
+
+    [TestCase(289, 1f / 60f)]
+    [TestCase(7, 1f / 60f)]
+    [TestCase(289, 0.7f)]
+    [TestCase(0, 0.1f)]
+    public void ARoundAsksEachOnceInItsTime(int count, float step)
+    {
+        var turns = new InTurns();
+        for (int round = 0; round < 3; round++)
+        {
+            turns.Begin();
+            int next = 0, most = 0;
+            float took = 0f;
+            while (turns.Going)
+            {
+                var (from, to) = turns.Share(count, step, 0.5f);
+                Assert.That(from, Is.EqualTo(next));
+                next = to;
+                most = Mathf.Max(most, to - from);
+                took += step;
+            }
+            Assert.That(next, Is.EqualTo(count));
+            Assert.That(took, Is.LessThanOrEqualTo(0.5f + step));
+            Assert.That(most, Is.LessThanOrEqualTo(Mathf.CeilToInt(count * step / 0.5f) + 1));
+        }
+        turns.Begin();
+        Assert.That(turns.Share(count, step, 0f), Is.EqualTo((0, count)), "all at once when no time is given");
+    }
+
+    [Test]
     public void EveryDoorwaysLeavesAreGatheredByTheirDoorway()
     {
         var c = Made(false);

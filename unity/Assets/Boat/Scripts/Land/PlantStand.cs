@@ -114,7 +114,7 @@ public sealed partial class PlantStand
         }
         float step = GameClock.Step;
         System.Array.Clear(shades, 0, Kinds);
-        hidden.Look(hills, patches.Count, i => (patches[i].bounds.min, patches[i].bounds.max));
+        for (int i = hidden.Known(hills, patches.Count); i < patches.Count; i++) hidden.Add(patches[i].bounds.min, patches[i].bounds.max);
         for (int i = 0; i < patches.Count; i++)
         {
             var p = patches[i];

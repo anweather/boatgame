@@ -61,6 +61,34 @@ public class RocShownTests
     }
 
     [Test]
+    public void ThePictureMadeAheadIsTheOneThatWasAskedFor()
+    {
+        var sun = new Vector3(0.4f, 0.8f, -0.3f).normalized;
+        var p = Passing(sun);
+        Vector3 right = Vector3.Cross(Vector3.up, -sun).normalized, up = Vector3.Cross(-sun, right);
+        Assert.IsFalse(RocCookieAhead.Due(p, p.begins - RocCookieAhead.Ahead - 1.0));
+        Assert.IsTrue(RocCookieAhead.Due(p, p.begins - 1.0), "before it comes");
+        var ahead = new RocCookieAhead(work => LowWork.First(work));
+        var wanted = new byte[RocCookie.Size * RocCookie.Size];
+        double asked = 98.9;
+        int fresh = 0;
+        Assert.IsFalse(ahead.Look(p, asked, 20f, right, up, false), "nothing is worked out where it is asked");
+        for (double now = 98.9; fresh < 5 && now < 130.0; now += 0.016)
+        {
+            System.Threading.Thread.Sleep(2);
+            if (!ahead.Look(p, now, 20f, right, up, false)) continue;
+            RocCookie.Fill(p, asked, 20f, right, up, wanted);
+            CollectionAssert.AreEqual(wanted, ahead.Cells);
+            asked = now;
+            fresh++;
+        }
+        Assert.AreEqual(5, fresh);
+        Assert.IsTrue(ahead.Look(p, 101.1, 20f, right, up, true));
+        RocCookie.Fill(p, 101.1, 20f, right, up, wanted);
+        CollectionAssert.AreEqual(wanted, ahead.Cells);
+    }
+
+    [Test]
     public void ItsWingsBeatOnceOverTheTop()
     {
         var p = Passing(new Vector3(0.5f, 0.8f, 0f).normalized);
