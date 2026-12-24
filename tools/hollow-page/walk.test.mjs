@@ -113,7 +113,7 @@ else {
       const r = goes(b, on(t), 0.4);
       if (r) wrong.push(`the lamp house: ${r}`);
     }
-    const row = facts.sites.filter((s) => s.name.startsWith('the hung row')).slice(0, 12);
+    const row = facts.sites.filter((s) => s.name.startsWith("the hung row")).slice(0, 10);
     b = at(row[0].at[0], row[0].at[1], row[0].at[2] - 0.6);
     for (const s of row.slice(1)) {
       const r = goes(b, [s.at[0], s.at[1], s.at[2] - 0.6], 0.4);

@@ -186,6 +186,8 @@ for (int i = 0; i < 4; i++) s.Stone("flow", new Vector3(-111.2f, 30.1f + i * 0.1
             Things.Basket(s, x, 3f, z, 0.22f, "mushroom");
             Things.Jar(s, x + 0.5f, 3f, z + 0.2f, 0.5f);
         }
+        s.Turned("iron", new Vector3(20f, 3f, 20.6f), 18, (0.001f, 0.012f), (0.5f, 0.012f), (0.56f, 0.03f), (0.62f, 0.012f));
+        for (int i = -3; i <= 3; i++) s.Box("char", 19.55f, 3.005f, 20.6f + i * 0.13f - 0.025f, 20.45f, 3.02f, 20.6f + i * 0.13f + 0.025f);
         float tx = -3.6f, tz = 9.4f;
         for (int i = 0; i < 12; i++)
         {
@@ -641,7 +643,7 @@ for (int i = 0; i < 4; i++) s.Stone("flow", new Vector3(-111.2f, 30.1f + i * 0.1
             {
                 float q = h.at.x > o.at.x ? 1f : -1f;
                 if (Mathf.Abs(h.at.x - o.at.x) > 5f && Mathf.Abs(h.at.y - o.at.y) < 4f)
-                    Boards(s, new Vector3(o.at.x + q * (o.wide * 0.5f - 0.5f), o.at.y + 0.01f, o.at.z - 0.6f), new Vector3(h.at.x - q * (h.wide * 0.5f - 0.5f), h.at.y + 0.01f, h.at.z - 0.6f), 1f, false, 0.3f);
+                    Boards(s, new Vector3(o.at.x + q * (o.wide * 0.5f - 0.5f), o.at.y + 0.01f, o.at.z - 0.6f), new Vector3(h.at.x - q * (h.wide * 0.5f - 0.5f), h.at.y + 0.01f, h.at.z - 0.6f), 1f, false, 0.045f * Mathf.Abs(h.at.x - o.at.x));
                 else
                     Things.Ladder(s, new Vector3(o.at.x, o.at.y, o.at.z - 0.95f), new Vector3(o.at.x, h.at.y, h.at.z - 0.95f), 0.5f, new Vector3(o.at.x, o.at.y, o.at.z - 0.5f), new Vector3(o.at.x, h.at.y, h.at.z - 0.5f));
             }
@@ -664,11 +666,15 @@ for (int i = 0; i < 4; i++) s.Stone("flow", new Vector3(-111.2f, 30.1f + i * 0.1
                 while (r > 1f && solid.Rock(new Vector3(px + c * r, up, pz + q * r)) < 0f) r -= 0.12f;
                 s.In(Frame.Turned(new Vector3(px + c * r, up, pz + q * r), 90f - a * Mathf.Rad2Deg), () =>
                 {
-                    s.Box("white", -0.56f, -0.2f, -0.5f, 0.56f, 1.22f, 0.1f);
-                    s.Box("shade", -0.4f, 0f, 0.06f, 0.4f, 1.05f, 0.14f);
-                    s.Box("dark plank", -0.55f, -0.12f, 0f, 0.55f, 0f, 0.5f);
-                    s.Box("dark plank", -0.03f, 0f, 0.1f, 0.03f, 1.05f, 0.18f);
-                    s.Light(0f, 0.6f, 0.75f, 1.6f, 0.3f);
+                    string stone = s.Pick("rubble", "ochre", "rubble", "sooted");
+                    foreach (float side in new[] { -1f, 1f }) s.Box(stone, side * 0.42f - 0.13f, -0.15f, -0.6f, side * 0.42f + 0.13f, 1.2f, 0.16f);
+                    s.Box(stone, -0.58f, 1.08f, -0.6f, 0.58f, 1.32f, 0.2f);
+                    s.Box("sooted", -0.31f, -0.1f, -0.7f, 0.31f, 1.1f, -0.36f);
+                    s.Box("shade", -0.26f, 0.02f, -0.36f, 0.26f, 0.98f, -0.32f);
+                    s.Box("dark plank", -0.62f, -0.14f, -0.3f, 0.62f, 0f, 0.42f);
+                    s.Hung(Things.Dye(s), new Vector3(-0.3f, 1.06f, -0.05f), new Vector3(k % 2 == 0 ? -0.04f : 0.02f, 1.06f, -0.05f), 0.95f, 0.03f, 0f);
+                    Things.Jar(s, 0.36f, 0f, 0.24f, s.Any(0.16f, 0.3f));
+                    s.Light(0f, 0.6f, 0.3f, 0.8f, 0.2f);
                     if (k % 3 == 1) s.Hung(Things.Dye(s), new Vector3(-0.5f, -0.05f, 0.5f), new Vector3(0.45f, -0.05f, 0.5f), 1.1f, 0.03f, 0f);
                 });
             }

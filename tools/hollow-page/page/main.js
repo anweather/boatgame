@@ -72,6 +72,7 @@ export function goes(at, way) {
   body.set(at[0], at[1] + 0.4, at[2]);
   state.ladder = null;
   state.boat = undefined;
+  state.sees = 3;
   state.yaw = Math.atan2(way[0], way[2]);
   state.pitch = Math.asin(way[1] / Math.hypot(...way));
 }
@@ -236,8 +237,9 @@ export function frame(dt, exact) {
   hall.halosNow(life.winks(state.clock, minutes), alive.carried);
   const long = state.began ? (performance.now() - state.began) / 1000 : 0;
   state.ears?.hears(dt, { eye, way, steps: step, minutes, night: hour < 5.6 || hour > 22.2 });
-  hall.opens = state.held ? 1 : Math.min(1, 0.02 + (long / 26) ** 1.7);
-  hall.draw(eye, way, state.held?.fov ?? (innerHeight > innerWidth ? 78 : 66), { ...alive, crowd }, state.held ? state.share : 1 - Math.exp(-dt * 0.7));
+  hall.opens = state.held ? 1 : Math.min(1, 0.03 + (long / 2.4) ** 1.5);
+  hall.draw(eye, way, state.held?.fov ?? (innerHeight > innerWidth ? 78 : 66), { ...alive, crowd }, state.held ? state.share : state.sees > 0 ? 1 : 1 - Math.exp(-dt * 1.5));
+  if (state.sees > 0) state.sees--;
   paced(dt);
   return hall.counted;
 }

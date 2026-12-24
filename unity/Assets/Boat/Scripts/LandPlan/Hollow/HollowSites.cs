@@ -80,11 +80,23 @@ public static class HollowSites
         Row("the quiet walk", 7.4f, 6f, 1f, 6f, 4.4f, false);
         Row("the back lane", 7.6f, 4f, -1f, 6f, 4.2f, false);
         Row("the school lane", 7.8f, 9f, 1f, 6f, 4.6f, false);
+        float along = 51f, way_ = -1f, up_ = 33f, back = 87f;
         for (int i = 0; i < 28; i++)
         {
-            int row = i < 12 ? 0 : i < 21 ? 1 : 2, k = row == 0 ? i : row == 1 ? i - 12 : i - 21;
-            float x = row == 0 ? 49f - k * 8.4f : row == 1 ? -36f + k * 8.8f : 26f - k * 8.6f, up = 33f + row * 10.4f + 1.1f * GorgeNoise.Hash(i, 3, 1, 2) + k * 0.25f, z = 88f - row * 8f + 2.6f * GorgeNoise.Hash(i, 5, 1, 2);
-            all.Add(new HollowSite("the hung row, " + (i + 1), "hung", x, up, z, 180f, 4.6f + 0.8f * GorgeNoise.Hash(i, 9, 1, 2), 4.2f));
+            float Own(int salt) => GorgeNoise.Hash(i, salt, 1, 2);
+            bool turns = i is 10 or 19;
+            if (turns)
+            {
+                way_ = -way_;
+                up_ += 6.5f + 3f * Own(3);
+                back = i == 10 ? 79f : 71f;
+            }
+            else if (i > 0)
+            {
+                along += way_ * (i is 5 or 14 or 24 ? 17f + 3f * Own(4) : 7f + 2.6f * Own(4));
+                up_ += 3.4f * Own(5) - 1.45f;
+            }
+            all.Add(new HollowSite("the hung row, " + (i + 1), "hung", along, up_, back + (turns ? 0f : 1.6f * Own(6)), 180f, 4.2f + 1.3f * Own(9), 3.7f + 1.1f * Own(10)));
         }
         return all.ToArray();
     }

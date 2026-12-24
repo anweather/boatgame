@@ -148,6 +148,11 @@ vec3 bent(vec3 n, float h, float far) {
   vec3 r = abs(d) * n - g;
   return dot(r, r) > 1e-20 ? normalize(r) : n;
 }
+float walked(vec2 p, vec2 a, vec2 b) {
+  vec2 d = b - a;
+  float t = clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0);
+  return 1.0 - smoothstep(0.7, 2.6, length(p - a - d * t) + 1.1 * (noise(p * 0.5) - 0.5));
+}
 vec3 flagged(vec2 k, out float stone, float seen_) {
   vec2 i = floor(k), f = fract(k), who = vec2(0.0);
   float one = 9.0, two = 9.0;
@@ -204,10 +209,19 @@ void main() {
     if (paved > 0.0) {
       float r;
       float middle = smoothstep(0.6, 0.95, share * 2.0 - 1.0), side = 1.0 - smoothstep(0.52, 0.66, share * 2.0 - 1.0);
-      vec3 f = flagged(p.xz / 0.31 + 0.8 * vec2(noise(p.xz * 0.9), noise(p.xz * 0.9 + 8.0)) + 0.2 * vec2(small, mid), r, clamp(1.0 - far / 44.0, 0.0, 1.0));
+      bool square = p.x > -9.0 && p.x < 30.0 && p.z > 10.0 && p.z < 40.0 && up < 4.0;
+      float patch_ = square ? smoothstep(0.5, 0.53, noise(p.xz * 0.17 + 4.0) + 0.05 * (small - 0.5)) : 0.0, trod = 0.0;
+      if (square) {
+        trod = max(walked(p.xz, vec2(-9.0, 23.0), vec2(8.0, 40.0)), max(walked(p.xz, vec2(-9.0, 23.0), vec2(30.0, 24.0)), max(walked(p.xz, vec2(5.0, 11.0), vec2(8.0, 40.0)), walked(p.xz, vec2(17.0, 36.0), vec2(30.0, 24.0)))));
+        middle = trod;
+        side = 0.0;
+      }
+      vec3 f = flagged(p.xz / mix(0.31, 0.19, step(0.5, patch_)) + 0.8 * vec2(noise(p.xz * 0.9), noise(p.xz * 0.9 + 8.0)) + 0.2 * vec2(small, mid), r, clamp(1.0 - far / 44.0, 0.0, 1.0));
       vec3 set = vec3(0.35, 0.335, 0.31) * f.x * (0.55 + 0.4 * small + 0.4 * noise(p.xz * 0.45)) * (0.72 + 0.56 * fine) * (0.9 + 0.2 * grit) * (1.0 + 0.3 * middle * f.z);
       float dirt = clamp(side * (0.4 + 0.9 * mid) + (1.0 - f.z) * 0.55, 0.0, 1.0) * step(0.02, share);
       set = mix(set, vec3(0.105, 0.085, 0.065) * (0.6 + 0.8 * fine), dirt * 0.8);
+      set *= mix(vec3(1.0), vec3(0.74, 0.72, 0.74), patch_) * (1.0 + 0.45 * trod);
+      if (square) set = mix(set, set * vec3(0.6, 0.54, 0.46), (1.0 - trod) * smoothstep(0.35, 0.75, noise(p.xz * 0.4 + 9.0)) * 0.8);
       c = mix(c, set, paved);
       h = mix(h, f.y * (1.0 - 0.45 * middle) + small * 0.004 + fine * 0.004 * near, paved);
       smooth_ = mix(smooth_, mix(0.2, 0.72, middle * f.z) * (1.0 - 0.7 * dirt) + 0.15 * noise(p.xz * 0.6), paved);

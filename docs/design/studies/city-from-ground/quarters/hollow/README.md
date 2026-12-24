@@ -22,7 +22,7 @@ From the ledge, after five minutes of dark.
 ## What is true and what is a stand-in
 
 - **True sums** (plain C#, `LandPlan/Hollow/`, held by `HollowTests`): the rock, the plan, the sun's path through the hole, forty minutes and no rock in its beam.
-- **The light** is laid once into every corner by rays: 910 lamps with their shadows, two bounces, the day from the hole and the gate, and the Light's spot thrown back from five places on its way. The beam itself, its shadows and
+- **The light** is laid once into every corner by rays: 909 lamps with their shadows, two bounces, the day from the hole and the gate, and the Light's spot thrown back from five places on its way. The beam itself, its shadows and
   its edge are worked out at every dot.
 - **The page's own:** the shaders. They are not the game's, for the game has no indoor dark, no laid light and no beam yet. That is the first thing the game would need.
 - **The echo** is the rock's own, by `CaveEcho`: from the ledge the white wall answers after 1.50 s, four times over what is round it. Nobody has listened to the page's sound yet: it was only opened, without an error.
