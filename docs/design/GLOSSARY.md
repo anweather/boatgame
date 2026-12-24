@@ -1740,6 +1740,10 @@ and the sailing word follows once in brackets.
   falls' lip is above you and the river twice as far below; the rim walk is the trail along the gorge's edge to the
   bridge.
 
+**Heart of a flash**
+: Where in a storm a flash of lightning glows, seen from over the clouds: three to
+  a flash, low, middle and high, one stroke after another (`StormAloft.Strike`).
+
 **Gust front**
 : A storm's cold wind running out ahead of its rain (`GustFront`, experiment
   #1142): its edge stands 600 m ahead on the side the storm drifts to, so the

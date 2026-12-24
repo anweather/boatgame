@@ -665,6 +665,19 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   `Gather` puts it on, turned aside round home as there). `Gather` and `Raising` share the
   sites' and periods' sums, so the storms are B105's to the number.
 
+## A storm from over the clouds
+
+- `StormAloft` (plain C#) and `Shaders/StormAloft.hlsl`, compiled into the clouds' Trace by `SKY_STORM_ALOFT` alone: `CloudFeature` sets it while the eye is
+  over the clouds' base and `Sky.StormsStand` is not 0. From the sea nothing of it is compiled in, and the picture is the same to the byte.
+- The body is `StormAfar.hlsl`'s own, drawn out to 42 to 56 km in place of 17 to 22. The weather map's coarse heaps are cleared round it
+  (they were the two upright banks, and one before the tower was its dark hole).
+- `Stand`: six younger towers in a line behind the nearest storm, each rising for 15 minutes as it comes in, and two ahead of it that rise and sink in 7; from the storm's place and `GameClock.World`, into
+  `_StormTurrets`. If another storm becomes the nearest, the line is its, at once.
+- `Heaved`: the floor of cloud lifted, most (620 m) in an arc 1.75 storm radii ahead. A town at 2,250 m goes into the cloud as that arc comes over it. The shader's sum is written a second time in `FloorHeave`.
+- `Strike`: a flash's three hearts, low, middle and high in the tower, lit stroke by stroke (`_FlashHearts`). For 0.6 s after one the kept picture gives way (`CloudSea.StruckBlend`), or it would never show.
+- `ClearVeils` takes the storm's flat grey sheets off the map the sky shows, for the thick anvil stands in their place.
+- See it without Unity: `node tools/sky-bench/above.mjs take <folder> --set stand`; twelve seconds of a night: `tools/sky-bench/night-film.mjs`.
+
 ## Lightning and the storm's look
 
 - `Lightning`: from the storms, fixed by the seed and the clock

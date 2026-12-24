@@ -97,6 +97,8 @@ prints both side by side, how far each picture moved of 255, and lays before, af
 
 `node tools/sky-bench/above.mjs take <folder> --set hours|floors|mountain|sea|all [--only a,b] [--size 1600x900] [--count]` draws the sea of cloud from 2,250 m at every hour (`hours`), looking three ways and
 over broken floors (`floors`), and against a stand-in mountain with cloud pouring over its saddle (`mountain`; `SKY_BENCH_SADDLE=x,y,z,lee x,lee z,half,runs,falls` places one). `sheet` lays a folder on one picture.
+`stand` is a storm at six moments (far at sunset, far by night with a flash, near at noon, over the mountain, under one's feet, gone). `night-film.mjs <folder>` draws twelve seconds of a night over one,
+the flashes by the game's own rule; `--each <file>` gives a `--film` its own globals for every frame.
 `sea` is six views from the sea: `same <before> <after>` says whether a change for the eye above has touched them. `_BenchSea` 1 stands a plain sea in the floor's holes.
 
 ## Does it flicker as one turns (`flicker.mjs`, #1518)

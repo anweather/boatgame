@@ -1169,6 +1169,10 @@ void CloudLit(LightOnRay r, inout CloudSpot s)
         l = lerp(l, s.castEdge * dot(sunHere, Luminance709) * _CloudLight * exp(-castOd * CastThrough) * max(phase, 0.8) * CastBurn
             * lerp(CastBurnLeast, 1.0, s.castWay) / max(_SunDim, 0.5) * lerp(1.0, CastBurnFar, smoothstep(CastBurnFrom, CastBurnTo, t)) + shade, cast);
     }
+#ifdef SKY_STORM_ALOFT
+    float asFloor = 0.7 * saturate(storm * 4.0) * _SunDisc * smoothstep(-0.07, 0.0, sun.y) * (1.0 - smoothstep(0.02, 0.2, sun.y)) * (1.0 - smoothstep(_CloudBase + 600.0, _CloudBase + 4200.0, p.y));
+    l = lerp(l, dot(l, Luminance709) * FootGilt, asFloor);
+#endif
     float shaded = castOd, highIn = SeaOfCloudSeen() ? GlowHighIn(p.y) : local, silverIn = local;
     [branch] if (floorHere > 0.0)
     {
@@ -1257,7 +1261,7 @@ float4 CloudsEnded(CloudsGathered g, LightOnRay r, float start, float deckSeen)
 #endif
     [branch] if (StarlitShare() > 0.0) light = Starlit(light / max(1.0 - transmit, 1e-4), behind + NightGlowAt(d)) * (1.0 - transmit);
 #ifdef SKY_STORM_ALOFT
-    light *= lerp(1.0, StormStarlit, StarlitShare() * saturate(g.storm * 3.0) * (1.0 - g.floor));
+    light = lerp(light, (behind + NightGlowAt(d)) * (1.0 - transmit) * lerp(StormStarlitFoot, StormStarlit, smoothstep(_CloudBase + 500.0, _CloudBase + 7000.0, height)), 0.85 * StarlitShare() * saturate(g.storm * 3.0) * (1.0 - g.floor));
     light += struck;
 #endif
     [branch] if (airOnly > 0.0) light = lerp(light, airBefore * (1.0 - transmit), airOnly);

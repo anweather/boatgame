@@ -103,8 +103,8 @@ public class StormAloftTests
     [Test]
     public void AFlashIsNotHeldBackByThePictureKept()
     {
-        Assert.That(CloudSea.Untraced(false, true, true), Is.EqualTo(0f));
-        Assert.That(CloudSea.Blend(false, true, 0.15f, true), Is.EqualTo(0.15f));
+        Assert.That(CloudSea.Untraced(false, true, true), Is.EqualTo(1f));
+        Assert.That(CloudSea.Blend(false, true, 0.15f, true), Is.EqualTo(CloudSea.StruckBlend));
         Assert.That(CloudSea.Untraced(false, true), Is.EqualTo(CloudSea.HeldFromAbove));
     }
 }

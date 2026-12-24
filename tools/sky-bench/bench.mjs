@@ -307,7 +307,7 @@ export function stepsOf(clouds, few) {
 
 const fromAbove = () => {
   const text = readFileSync(join(shaders, '..', 'CloudSea.cs'), 'utf8'), number = (name) => Number(new RegExp(`${name} = ([\\d.]+)f`).exec(text)?.[1]);
-  return number('HeldFromAbove') ? { untraced: number('HeldFromAbove'), blend: number('BlendFromAbove') } : {};
+  return number('HeldFromAbove') ? { untraced: number('HeldFromAbove'), blend: number('BlendFromAbove'), struckBlend: number('StruckBlend') || undefined } : {};
 };
 
 const fullClouds = { grow: [1, 0.07], even: 0, sparse: 2, turns, scale: 1, most: 0, blend: cloudBlend, raysBlend: Math.min(1, raysBlend * quarterRays), untraced: 0 };
@@ -411,7 +411,7 @@ export function skyPasses(seq, reflects, { base, sets, cam, width, height, frame
       const turn = how.turns[f % how.turns.length], now = moves?.(f), before = moves?.(Math.max(f - 1, 0));
       const flickers = base._StarLook ? { _StarLook: [base._StarLook[0], base._StarLook[1], base._StarLook[2] + f / 60, 0] } : {};
       const seen = now ? { ...lookOf(now.cam, now.eye, width, height), _WorldSpaceCameraPos: now.eye, ...seenBefore(before, now.eye), ...flickers } : { _CloudMoved: [0, 0, 0], ...flickers };
-      const { struck, ...told } = each(f), now_ = struck ? { ...how, untraced: 0, blend: cloudBlend } : how;
+      const { struck, ...told } = each(f), now_ = struck ? { ...how, untraced: 1, blend: how.struckBlend ?? cloudBlend } : how;
       const frame = { ...seen, ...told, _CloudFrame: f % 1024, _CloudSparse: [turn[0], turn[1], how.sparse, now_.untraced], _CloudTexel: texel, _CloudStepScale: how.scale, _CloudStepsMost: how.most, _CloudStepsGrow: how.grow ?? fullClouds.grow, _CloudStartsEven: how.even ?? 0 };
       const traceNow = told._FlashColor?.[0] > 0 && !parts.flash ? partsName(trace, { flash: true }) : trace;
       seq.pass(traceNow, reflects[traceNow], { vert: `${traceNow}.vert.spv`, globals: g(frame), outputs: ['traced', 'raysTraced'], images: {} });

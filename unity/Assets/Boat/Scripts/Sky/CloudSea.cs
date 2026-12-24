@@ -7,13 +7,13 @@ public static class CloudSea
 
     public static float Strength = Asked(CommandLine.Given);
 
-    public const float CeilingLeast = 0.5f, HeldFromAbove = 0.33f, BlendFromAbove = 0.06f;
+    public const float CeilingLeast = 0.5f, HeldFromAbove = 0.33f, BlendFromAbove = 0.06f, StruckBlend = 0.8f;
 
     public static bool SeenFrom(float eye, float cloudBase) => Strength > 0f && eye > cloudBase;
 
-    public static float Untraced(bool light, bool above, bool struck = false) => light ? CloudsLight.UntracedShare : above && !struck ? HeldFromAbove : 0f;
+    public static float Untraced(bool light, bool above, bool struck = false) => light ? CloudsLight.UntracedShare : above ? struck ? 1f : HeldFromAbove : 0f;
 
-    public static float Blend(bool light, bool above, float asked, bool struck = false) => above && !light && !struck ? Mathf.Min(asked, BlendFromAbove) : asked;
+    public static float Blend(bool light, bool above, float asked, bool struck = false) => above && !light ? struck ? StruckBlend : Mathf.Min(asked, BlendFromAbove) : asked;
 
     public static float Asked(string[] args) => AllLooks.Strength(args, Flag);
 }

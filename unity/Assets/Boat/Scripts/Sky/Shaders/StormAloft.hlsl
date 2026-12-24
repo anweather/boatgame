@@ -8,11 +8,15 @@ float4 _FlashHearts[3];
 
 static const int AloftTurrets = 8, AloftHearts = 3;
 static const float AloftGoes = 42000.0, AloftGone = 56000.0, AloftWide = 4.6, AloftFloorWide = 2.6, AloftMapFrom = 300.0, AloftMapTo = 900.0, AloftClearsFrom = 2.2;
-static const float AloftSoft = 45.0, AloftSoftAway = 0.005, AloftFinestTill = 30000.0, AloftFinest = 2.0, GrainStands = 1100.0, AloftTurretLeans = 0.35, AloftTurretJoins = 0.4, AloftTurretLumps = 2400.0;
-static const float AnvilThin = 180.0, AnvilThickest = 1500.0, AnvilDense = 0.5, AnvilLightThick = 0.3, AnvilPouch = 320.0, AnvilPouchWide = 1500.0, AnvilOver = 200.0, AnvilSpreads = 1.55;
+static const float AloftSoft = 45.0, AloftSoftAway = 0.005, AloftFinestTill = 30000.0, AloftFinest = 2.0, CrumbsWithin = 420.0, AloftNearTill = 9000.0, AloftNearWide = 165.0, AloftNearHigh = 110.0, FootSoft = 260.0, AloftTurretLeans = 0.35, AloftTurretJoins = 0.4, AloftTurretLumps = 2400.0;
+static const float AnvilThin = 180.0, AnvilThickest = 950.0, AnvilDense = 0.5, AnvilLightThick = 0.3, AnvilPouch = 320.0, AnvilPouchWide = 1500.0, AnvilOver = 200.0, AnvilSpreads = 1.55;
 static const float AloftStormy = 0.4, HeaveOver = 600.0, HeaveSwells = 14000.0, AloftShadeMost = 0.85;
-static const float HeartWide = 1000.0, HeartReach = 3600.0, HeartFold = 1.5, HeartHead = 0.12, HeartYoung = 0.4, CloudHeartHeld = 1.2, StormStarlit = 0.45, HeartGain = 7.0, FloorHeartWide = 4500.0, FloorHeartReach = 14000.0, FloorHeartGain = 6.5;
+static const float HeartWide = 850.0, HeartReach = 3000.0, HeartFold = 1.5, HeartHead = 0.3, HeartYoung = 0.24, CloudHeartHeld = 0.75, StormStarlit = 0.6, StormStarlitFoot = 0.4, HeartGain = 13.0, FloorHeartWide = 4500.0, FloorHeartReach = 14000.0, FloorHeartGain = 11.0;
 static const float UnderWide = 400.0, UnderReach = 1500.0, UnderGain = 7.0, HeartHeld = 0.7, AloftBounce = 0.24;
+
+static const float3 HeartSkirt = float3(0.82, 0.88, 1.14);
+
+static const float3 FootGilt = float3(1.32, 0.96, 0.52);
 
 static float AloftStands = 0.0, AloftYoung = 0.0, AloftKept = 1.0;
 static bool AloftHere = false;
@@ -73,7 +77,7 @@ float AloftAnvil(AfarStorm s, float3 q)
     float thick, spread = AfarIceAt(q.xz - s.way * AfarLeans, s.way, s.radius * AnvilSpreads, s.slice, s.pixel, thick) / AfarIceMost;
     if (spread <= 0.01) return 0.0;
     float2 pouch = SAMPLE_TEXTURE2D_LOD(_CloudFoot, sampler_CloudFoot, q.xz / (AnvilPouchWide * 4.0), 1.0).rg;
-    float under = roof - lerp(AnvilThin, AnvilThickest, spread * thick) - AnvilPouch * spread * spread * (1.0 - (1.0 - pouch.r) * (1.0 - pouch.r));
+    float under = roof - lerp(AnvilThin, AnvilThickest, smoothstep(0.0, 0.55, spread * thick)) - AnvilPouch * spread * spread * (1.0 - (1.0 - pouch.r) * (1.0 - pouch.r));
     return s.iced * AnvilDense * spread * (0.35 + 0.65 * thick) * smoothstep(under - 70.0, under + 160.0, q.y) * smoothstep(roof + 160.0 * thick, roof - 140.0, q.y);
 }
 
@@ -96,19 +100,21 @@ StormHere StormAloftAt(float3 p, float dist)
         AfarStorm s = AfarStormOf(k);
         s.pixel = dist < 0.0 ? 90.0 : max(dist * 0.002, 12.0);
         float3 q = float3(off.x, p.y, off.y);
-        float lumpy = AfarLumpy(s, p.y), body = out_ < AfarClearsTo ? AfarBody(s, q) : 1e6, loose = 1e6, young = 0.0, grain = 0.0;
+        float lumpy = AfarLumpy(s, p.y), body = out_ < AfarClearsTo ? AfarBody(s, q) : 1e6, loose = 1e6, young = 0.0;
         [branch] if (k == 0) body = AloftTurretsAt(body, p, s.radius * AfarJoins, lumpy, young);
         [branch] if (body < AfarBareUpTo * lumpy)
         {
-            loose = body - lumpy * (AfarHeadsHigh * (1.0 - 0.8 * young) * AfarHeadsOf(q + s.slice * AfarHeads, AfarHeads, s.pixel) + AfarHeadsFineHigh * (1.0 + young) * AfarHeadsOf(q.zxy, AfarHeadsFine, s.pixel));
+            loose = body - lumpy * AfarHeadsHigh * (1.0 - 0.8 * young) * AfarHeadsOf(q + s.slice * AfarHeads, AfarHeads, s.pixel);
+            loose -= lumpy * AfarHeadsFineHigh * (1.0 + young) * AfarHeadsOf(q.zxy, AfarHeadsFine, s.pixel) * saturate(1.0 - loose / CrumbsWithin);
             [branch] if (loose < 500.0 && dist >= 0.0)
             {
-                grain = AfarHeadsOf(q.yzx, AfarHeadsFinest, s.pixel);
-                loose -= AloftFinest * (1.0 + 0.6 * young) * AfarHeadsFinestHigh * lumpy * grain;
+                lumpy *= saturate(1.0 - loose / (0.6 * CrumbsWithin));
+                loose -= AloftFinest * (1.0 + 0.6 * young) * AfarHeadsFinestHigh * lumpy * AfarHeadsOf(q.yzx, AfarHeadsFinest, s.pixel);
                 [branch] if (dist < AloftFinestTill) loose -= BodyFinestHigh * lumpy * (1.0 - dist / AloftFinestTill) * AfarHeadsOf(q, BodyFinest, s.pixel);
+                [branch] if (dist < AloftNearTill) loose -= AloftNearHigh * lumpy * (1.0 - dist / AloftNearTill) * AfarHeadsOf(q.zxy, AloftNearWide, s.pixel);
             }
         }
-        float soft = AloftSoft + max(dist, 0.0) * AloftSoftAway, whole = smoothstep(soft * 0.4, -soft, loose), ice = AloftAnvil(s, q);
+        float soft = AloftSoft + max(dist, 0.0) * AloftSoftAway + FootSoft * (1.0 - smoothstep(_CloudBase + 700.0, _CloudBase + 1700.0, p.y)), whole = smoothstep(soft * 0.4, -soft, loose), ice = AloftAnvil(s, q);
         float thick = shown * (dist < 0.0 ? max(BodyLightThick * smoothstep(120.0, -500.0, loose), ice * AnvilLightThick) : max(BodyThick * whole, ice));
         [branch] if (thick > here.thick)
         {
@@ -117,7 +123,7 @@ StormHere StormAloftAt(float3 p, float dist)
             [flatten] if (dist >= 0.0)
             {
                 StormFolds = ice > BodyThick * whole ? 1.0 : lerp(FoldsDark, 1.0, smoothstep(-650.0, 500.0, stands));
-                AloftStands = ice > BodyThick * whole ? 0.0 : stands * (1.0 + young) + GrainStands * grain * young;
+                AloftStands = ice > BodyThick * whole ? 0.0 : stands * (1.0 + 0.6 * young);
                 AloftYoung = young;
             }
             here.storm = lerp(AloftStormy, StormyLeast, smoothstep(StormyLow, StormyTill, p.y - _CloudBase));
@@ -142,7 +148,7 @@ float StormShadeOnFloor(float3 p, float3 sun)
 
 float3 HeartsHeld(float lit)
 {
-    return _FlashColor.rgb * (lit / (1.0 + lit * HeartHeld));
+    return _FlashColor.rgb * lerp(HeartSkirt, 1.0, saturate(lit)) * (lit / (1.0 + lit * HeartHeld));
 }
 
 float3 HeartWay(float3 p)
@@ -160,8 +166,8 @@ float3 HeartsInCloud(float3 p)
         float away = length(p - _FlashHearts[k].xyz);
         lit += _FlashHearts[k].w * exp(-away / HeartReach) / (1.0 + away * away / (HeartWide * HeartWide));
     }
-    lit *= HeartGain * lerp(1.0, HeartYoung, AloftYoung);
-    return _FlashColor.rgb * (lit / (1.0 + lit * CloudHeartHeld) * lerp(HeartFold, HeartHead, smoothstep(-500.0, 700.0, AloftStands)));
+    lit *= HeartGain * lerp(1.0, HeartYoung * exp(-max(p.y - _CloudBase - 700.0, 0.0) / 900.0) * 1.6, AloftYoung);
+    return _FlashColor.rgb * lerp(HeartSkirt, 1.0, saturate(lit)) * (lit / (1.0 + lit * CloudHeartHeld) * lerp(HeartFold, HeartHead, smoothstep(-900.0, 1100.0, AloftStands)));
 }
 
 float3 HeartsOnFloor(float3 p, float thin, float faces)
