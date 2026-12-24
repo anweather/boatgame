@@ -67,7 +67,7 @@ The Mac at 2560x1440, the whole picture, looking straight down: 66.9 ms, and 31.
 | walking by the wash | 4,217 (42.3) | **3,825 (40.7)** |
 
 1. **The wet sand's ragged edge only where sand is wet.** `WetSand.compute` lays beside its square a coarse one, a dot for each 2.4 m, that says whether any sand there was wet within the longest it can take to dry (101 s). A dot of sand reads it once; only near wet sand does it work out the six noises and the smoothed map. The same picture to the bit in both views.
+2. **No clouds where no sky is.** With every corner of the picture under the sea's line the clouds' trace and their resolve, each half the screen's side, are not drawn; and the sea of cloud's pass over the whole screen, whose every dot was thrown away by an eye under the clouds, is added only over their base, so every picture from the ground is rid of it. Little is saved looking down: 73 sums and 3.3 texture reads a dot of the screen (counted by the sky bench, `--sums`), and one whole-screen pass that shades nothing.
 
 ## Left
 
-- The made village's meshes are handed over whole though all of it is behind the eye.

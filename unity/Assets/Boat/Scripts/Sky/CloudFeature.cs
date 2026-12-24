@@ -56,13 +56,14 @@ public class CloudFeature : ScriptableRendererFeature
         {
             pass.material = material;
             pass.scale = scale;
+            pass.theSky = theSky;
             pass.light = CloudsLight.On;
             pass.blend = CloudFluff.Blended(pass.light ? CloudsLight.Blend : blend);
             pass.raysBlend = raysBlend;
             pass.traces = Application.isPlaying ? 1 : TracesInEditor;
             pass.quarter = quarter && !FullDetail;
             renderer.EnqueuePass(pass);
-            if (CloudSea.Strength > 0f)
+            if (CloudSea.Strength > 0f && FromAbove(renderingData.cameraData.camera, theSky))
             {
                 over.material = material;
                 over.clouds = pass;
@@ -70,6 +71,14 @@ public class CloudFeature : ScriptableRendererFeature
             }
         }
         else renderer.EnqueuePass(none);
+    }
+
+    static bool FromAbove(Camera camera, ISky sky) => camera.transform.position.y > sky.CloudBase;
+
+    static bool NoSkyIn(in View view, ISky sky)
+    {
+        if (CloudSea.Strength > 0f && view.at.y > sky.CloudBase) return false;
+        return !SkyInPicture.Any(view.right, view.up, view.forward, view.tan, SkyInPicture.Lowest(WorldShapes.Now.HorizonDip(view.at.y - SkyFaces.SeaLevel)));
     }
 
     protected override void Dispose(bool disposing)
@@ -150,6 +159,7 @@ public class CloudFeature : ScriptableRendererFeature
         public float scale, blend, raysBlend;
         public bool quarter, light;
         public int traces = 1;
+        public ISky theSky;
         static readonly Vector2[] Turns = { new(0f, 0f), new(1f, 1f), new(1f, 0f), new(0f, 1f) };
         static readonly int SparseId = Shader.PropertyToID("_CloudSparse");
         static readonly MaterialPropertyBlock ResolveInputs = new();
@@ -236,6 +246,12 @@ public class CloudFeature : ScriptableRendererFeature
                 return;
             }
             var view = View.Of(cameraData.camera);
+            if (Application.isPlaying && !everyMix && history[1 - write] != null && NoSkyIn(view, theSky))
+            {
+                Hold(renderGraph, skyboxRays);
+                valid = false;
+                return;
+            }
             if (traces > 1) valid = false;
             if (valid && (view.at - before.at).sqrMagnitude > MovedTooFar * MovedTooFar) valid = false;
             if (!valid) before = view;

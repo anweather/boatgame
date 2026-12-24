@@ -633,6 +633,7 @@ Sky/PictureStepped.cs
 Sky/SeaWeather.cs
 Sky/SkyFaces.cs
 Sky/SkyFigures.cs
+Sky/SkyInPicture.cs
 Sky/SkyLooks.cs
 Sky/SkyParts.cs
 Sky/SlowPictures.cs
