@@ -114,3 +114,10 @@ not asked again. Not mended: ropes like poles, the awnings flat, the bean plants
 - **The town in the caps cannot be kept by `town-keep`:** `kit.gillskin` is missing from a table (`CapLandingDrawn.Bodied`). No file of it was changed here.
 - **The lint does not end with "no errors": three remain**, all counts of the island maker (files over 400 lines 57 for 56, long methods 370 for 364, statics 59 for 57). They came with `feature/peak-hanging-side`; the
   numbers are the curator's.
+- **`TownKeptTests`, the long set:** 36 small places (farmsteads, hamlets, the near village) fail at once because nobody hands them over in that project. Every place with an isle of its own passes.
+
+## Waiting for a decision
+
+The curator's note (`docs/work/CURATOR-its-sky.md`, 06:18) asks for `feature/clouds-before-land` and `look/stand-over-a-storm` to be merged here, and for four pictures from a raft with them. **Not done.** The brief says never
+merge, and both still hold the clouds that do not wait: by the first one's own page its marches take 91 to 125 s a form with the older compiler, where `unity-compile.mjs` calls 60 an error. Each conflicts with this branch in 27
+places. When it is settled, `Sky.Raise` wants this mountain: its heights are `PeakMountain`, its rock `PeakCliffs`.
