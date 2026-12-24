@@ -205,5 +205,5 @@ public static class Seeded
         }
     }
 
-    static float Fraction(uint h) => (h & 0xFFFFFF) / 16777216f;
+    static float Fraction(uint h) => (int)(h & 0xFFFFFF) / 16777216f;
 }
