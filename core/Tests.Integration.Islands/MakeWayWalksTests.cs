@@ -21,7 +21,7 @@ public class MakeWayWalksTests
         return name switch { "the caps" => WayPlace.Caps(rows, frames), "the stilts" => WayPlace.Stilts(rows, frames), _ => WayPlace.Home(rows, frames) };
     }
 
-    [TestCase("the caps", 200, ExcludePlatform = "MacOsX,Win", Reason = "#1702: one step to 0.39 m of a player who runs, where 0.40 is the least")]
+    [TestCase("the caps", 200)]
     [TestCase("the stilts", 150)]
     [TestCase("the home village", 150)]
     public void SeededWalksGoThroughNobodyAndNoWallAndLeaveEverybodyOnTheirWay(string name, int walks)
@@ -38,6 +38,22 @@ public class MakeWayWalksTests
         Assert.LessOrEqual(sum.through, walks / 20);
         Assert.LessOrEqual(sum.left, sum.met / 40);
         Assert.Less(sum.longestBehind, 20f);
+    }
+
+    [Test]
+    public void BetweenAWallAndFourWhoRunNobodyStepsNearerAtAnyMomentAndFrameRate([Values(20f, 30f, 45f, 60f)] float rate)
+    {
+        var place = Place("the caps");
+        var sum = new WayJudged();
+        for (int k = -40; k < 40; k++)
+        {
+            var walk = WayWalk.Of(place, 91, 4);
+            walk.start += k * 0.037f;
+            sum.Add(WayJudged.Of(place, walk, rate));
+        }
+        Assert.Greater(sum.runInto, 0, "they are run at");
+        Assert.AreEqual(0, sum.walls);
+        Assert.AreEqual(0, sum.tooNear, string.Join("\n", sum.said.Where(s => s.Contains("stepped to")).Take(12)));
     }
 
     [Test]
