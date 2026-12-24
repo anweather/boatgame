@@ -213,12 +213,17 @@ The rest, each in its area's file:
     the commit, the version, whether the tree had uncommitted changes) names HEAD, or a commit with HEAD's very files (a
     `--no-ff` merge of a checked `develop` into `main` ships the build the checks ran on), and the version released (the
     nightly's: `WindowsBuild.Version`); an old build, a failed one or one never stamped is refused: build again;
+  - the build's `licences.txt` names every package and program in it (below, `make/licences.mjs`);
   - nothing uncommitted; HEAD on a branch and on origin's copy of it (fetched first);
   - for stable, the branch is `main` (D54: a `release/` or `hotfix/` branch is merged into `main` and the merge tagged),
     and the tag is not on origin already.
   `--dry-run` makes the same checks against origin as last fetched and says what it would tag and upload; it packs,
   tags, fetches and uploads nothing. `--dry-run --feed <folder>` is the stand-in's rehearsal (`make/updates.mjs`): no
   checks, packed into a local feed. The stamp is left out of the zip and the packages.
+- `make/licences.mjs [check] [<build>] | write [<build>] | read [<name> ...]` (#1726): `licences.txt` beside `Boat.exe`, which `make/build.mjs`
+  writes after each Windows build: every package of `packages-lock.json` that reaches a player, Unity's player, the launcher's
+  packages, the letters, the sounds (from the `CREDITS*.md`), the people's figure, and the licences in full. A package that is new or has
+  moved to another version fails `lib/licences.test.mjs`: read its licence, give it a row in `tools/licences/made-with.json`, run `read`.
 - `make/updates.mjs prove [--scale 1]`: the updates measured on a stand-in game (below, T87); `make/updates.test.mjs`
   holds, lets go, goes back and changes channel (about 70 s on the PC; skipped off Windows); with no network it judges the
   launcher by its own clock, the `+N ms` of `updates.log` from `asking the feed` to `starting the game` within its 2 s and
