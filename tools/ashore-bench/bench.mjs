@@ -131,9 +131,9 @@ class Pictures extends Sequence {
   }
 
   step(name, reflects, { globals, images = {}, places, outputs = [], depth, wipe = [], draw, over, mix }) {
-    const counted = this.counts === name;
-    if (this.counts && !counted && outputs.includes('lit') && name !== 'sky') return null;
-    const from = counted ? `${name}-counted` : name, onto = (target) => (this.counts && target === 'lit' ? this.lit : target);
+    const counted = this.countedPass === name;
+    if (this.countedPass && !counted && outputs.includes('lit') && name !== 'sky') return null;
+    const from = counted ? `${name}-counted` : name, onto = (target) => (this.countedPass && target === 'lit' ? this.lit : target);
     const r = reflects[name], seen = new Map(), textures = new Map(), samplers = new Map(), lists = new Map();
     for (const stage of [r.vert, r.frag]) {
       for (const i of stage.separate_images ?? []) textures.set(i.binding, i);
@@ -179,7 +179,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   const seq = new Pictures(folder);
   if (o.count) {
     countedShader(run, t, join(build, 'spv'), o.count);
-    seq.counts = o.count;
+    seq.countedPass = o.count;
   }
   const texture = (name, width, height, filter, more) => seq.texture(name, { dims: 2, width, height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter, ...more });
   texture('black', 1, 1, 'nearest', { data: new Float32Array(4) });

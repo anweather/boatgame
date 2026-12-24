@@ -4,8 +4,10 @@ using UnityEngine;
 // The forest island's trees' shapes and shade (B150, B213), the half the core holds: how far they are drawn whole and how far each kind shades the ground, the shade the standing trees cast, and every kind's whole and plain shape made once; laying and drawing them is ForestStand.cs.
 public sealed partial class ForestStand
 {
-    public const float Whole = TreeLevels.ForestWholeTo, Square = TreeLevels.Square, ShadeNear = 120f, ShadowReach = PalmStand.ShadowReach, FootShade = 1.5f, TimberShade = 6f, ResinShade = 8f, PineShade = 5f, SpruceShade = 3.5f, AspenShade = 3.5f, LowDrawn = TreeLevels.LowGrowthTo, ShrubWhole = TreeLevels.ShrubWholeTo;
+    public const float Whole = TreeLevels.ForestWholeTo, Square = TreeLevels.Square, ShadowReach = PalmStand.ShadowReach, FootShade = 1.5f, TimberShade = 6f, ResinShade = 8f, PineShade = 5f, SpruceShade = 3.5f, AspenShade = 3.5f, LowDrawn = TreeLevels.LowGrowthTo, ShrubWhole = TreeLevels.ShrubWholeTo;
     static readonly int Kinds = System.Enum.GetValues(typeof(ForestTrees.Kind)).Length;
+
+    public static bool Shades(ForestTrees.Kind kind) => !ForestTrees.Low(kind) || kind == ForestTrees.Kind.Sapling;
 
     public static List<PalmPlan.Standing> Shade(List<ForestTrees.Tree> trees)
     {

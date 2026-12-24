@@ -409,6 +409,7 @@ LandPlan/LaidLand.cs
 LandPlan/LandLook.cs
 LandPlan/PalmPlan.cs
 LandPlan/PathMarks.cs
+LandPlan/PictureEnds.cs
 LandPlan/PlantBanks.cs
 LandPlan/PlantBeaches.cs
 LandPlan/PlantBuckets.cs
@@ -422,7 +423,7 @@ LandPlan/RockNoise.cs
 LandPlan/RockTree.cs
 LandPlan/RockWeathering.cs
 LandPlan/ScarFalls.cs
-LandPlan/PictureEnds.cs
+LandPlan/ShadeSquares.cs
 LandPlan/ShrinePictures.cs
 LandPlan/SkinBed.cs
 LandPlan/SortedLevels.cs

@@ -34,7 +34,7 @@ export function shadowBox(eye, forward, reach) {
 const landLooks = ['shade-kept', 'evening-light'];
 
 export const skyAndLand = (text) => (text === 'all' ? [...skyLooks, ...landLooks].join(',') : text === 'none' ? '' : text);
-const Places = ['home', 'cay', 'near'];
+const Places = ['home', 'forest', 'cay', 'near'];
 
 export function options(args) {
   const rest = [...args], sets = {};

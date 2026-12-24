@@ -37,7 +37,13 @@ public static class HomeScene
             step.Make(island);
         }
         var stands = Stands.Today(island);
-        foreach (var kind in (trees ?? new List<ForestTrees.Tree>()).GroupBy(t => t.kind))
+        Trees(stands, trees ?? new List<ForestTrees.Tree>());
+        return stands;
+    }
+
+    static void Trees(List<Stand> stands, List<ForestTrees.Tree> trees)
+    {
+        foreach (var kind in trees.GroupBy(t => t.kind))
         {
             bool low = ForestTrees.Low(kind.Key);
             var stand = new Stand("Forest " + kind.Key, (ForestShapes.Of(kind.Key, true), low ? TreeLevels.ShrubWholeTo : TreeLevels.ForestWholeTo), (ForestShapes.Of(kind.Key, false), low ? TreeLevels.LowGrowthTo : 1e9f)) { shadow = !low, foot = 0.75f, by = StandBy.Forest };
@@ -48,7 +54,6 @@ public static class HomeScene
             }
             stands.Add(stand);
         }
-        return stands;
     }
 
     public static void Write(string folder, int seed, string[] asked, View view, bool plants)
@@ -60,6 +65,18 @@ public static class HomeScene
         Water(stands, plan, island);
         if (asked.Any(a => a.StartsWith("sea6000", StringComparison.Ordinal))) Far(stands, plan, seed);
         Scene.Written(folder, seed, new Scene.Subject { plan = plan, island = island, stands = stands, eyes = name => Eye(name, plan, island), kind = "home" }, asked, view, clock, made);
+    }
+
+    public static void WriteForest(string folder, int seed, string[] asked, View view)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var plan = IslandPlan.Forest(seed);
+        var island = new RaisedIsland(plan, seed);
+        foreach (var step in RaisingStep.ByMake) step.Make(island);
+        var stands = Stands.Today(island);
+        Trees(stands, BrokenCliffsStep.TreesOf(island) ?? ForestTrees.Place(plan));
+        double made = clock.Elapsed.TotalSeconds;
+        Scene.Written(folder, seed, new Scene.Subject { plan = plan, island = island, stands = stands, eyes = name => Eye(name, plan, island), kind = "forest" }, asked, view, clock, made);
     }
 
     static ForestShapes.Shape Plain(IEnumerable<(IList<Vector3> v, IList<Vector3> n, IList<int> t, Color c)> parts)
