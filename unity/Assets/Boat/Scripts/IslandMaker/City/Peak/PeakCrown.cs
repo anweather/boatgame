@@ -142,7 +142,7 @@ public static class PeakCrown
             return s;
         }
         var sill = S(Sill, 250f, 190f, 17f, 31).Terrace(0f, -1f, 9f, 4f).Terrace(8f, 6f, 4f, 4.6f).Terrace(-8f, 7f, 5f, 7.2f).Crag(-2f, 12.5f, 5.5f, 7.5f).Crag(12f, 12f, 3f, 3f);
-        var needle = S(Needle, 306f, 172f, 9.6f, 57).Terrace(0f, 0f, 7f, 44f).Crag(-5.5f, -4.5f, 3.4f, 3.2f);
+        var needle = S(Needle, 306f, 172f, 7.7f, 57).Terrace(0f, 0f, 7f, 44f).Crag(-5.5f, -4.5f, 3.4f, 3.2f);
         var weavers = S(Weavers, 318f, 232f, 22f, 73).Terrace(-3f, -14f, 6f, 46f).Terrace(7f, -3f, 8.5f, 52f).Terrace(-4f, 10f, 6f, 57f).Terrace(-14f, 1f, 5f, 54f).Crag(12f, 11f, 6f, 8f).Crag(-13f, -11f, 5f, 7f).Crag(-4.5f, -2f, 3.5f, 3.4f);
         var saddle = S(Saddle, 318f, 278f, 15.5f, 91, 1.95f).Terrace(0f, 0f, 14f, 57f);
         saddle.waist = -0.1f;
@@ -229,7 +229,7 @@ public static class PeakCrown
 
         Way("the sill", 1.5f, V(250f, 176f, 4f), V(250f, 190f, 4f), sillOut);
         Way("up to the toll", 0.8f, V(250f, 187f, 4f), V(247.2f, 190f, 5.4f), V(245f, 193.6f, 7.2f));
-        Way("the needle's head", 0.8f, round.At(1f, -0.7f), V(306.6f, 176.4f, 44f), needleNorth);
+        Way("the needle's head", 0.8f, round.At(1f, -0.4f), V(304.4f, 176.6f, 44f), V(306.6f, 176.4f, 44f), needleNorth);
         Way("to the long bridge", 0.7f, V(306.6f, 176.4f, 44f), V(311f, 175.5f, 44f), needleEast);
         Way("the looms' street", 1.3f, loomsSouth, V(315f, 217f, 46f), V(319f, 221f, 48.4f), V(324f, 224.5f, 51.4f), V(326f, 228f, 52f), V(322f, 238f, 54.6f), V(315f, 243f, 57f), V(317f, 252f, 57f), V(318f, 264f, 57f), V(318f, 290f, 57f), V(319f, 303f, 58.4f), V(321f, 311f, 60f), V(328f, 317f, 63.4f), V(329f, 325f, 66f), V(323f, 330.5f, 67.8f), V(316f, 334f, 70f), bellsNorth);
         Way("the thread lane", 0.8f, V(315f, 243f, 57f), V(314.6f, 239.4f, 56.5f), V(311.4f, 235.4f, 55.2f), V(306.4f, 234.4f, 54f), V(304f, 236f, 54f), loomsWest);
@@ -309,7 +309,6 @@ public static class PeakCrown
             for (float a = 0f; a <= 1.0001f; a += 0.0125f)
             {
                 var c = s.At(a, 0.5f);
-                if (on == Needle && c.y > s.high - 3.6f) p.floors.Add((new Vector2(c.x, c.z), 1.15f, c.y - 0.3f));
                 p.cuts[on].Add(new CrownCut(new Vector2(c.x, c.z), 0.92f, c.y - 0.1f, c.y + 2.25f));
             }
         }

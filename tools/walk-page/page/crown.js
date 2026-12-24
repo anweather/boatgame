@@ -357,6 +357,14 @@ export class Crown {
 
 export class Wind {
   constructor() {
+    const button = document.createElement('button'), says = () => {
+      button.textContent = this.quiet ? '\u{1F507}' : '\u{1F50A}';
+      button.setAttribute('aria-label', this.quiet ? 'Hear the wind' : 'Be quiet');
+    };
+    button.style.cssText = 'width:42px;height:42px;border-radius:50%;background:#1c1a2699;font-size:17px;line-height:42px;padding:0;margin-right:8px';
+    button.addEventListener('click', () => says((this.quiet = !this.quiet)));
+    says();
+    document.getElementById('bar').prepend(button);
     const context = (this.context = new AudioContext()), n = context.sampleRate * 6, buffer = context.createBuffer(2, n, context.sampleRate);
     for (let c = 0; c < 2; c++) {
       const d = buffer.getChannelData(c);
@@ -380,7 +388,8 @@ export class Wind {
     });
   }
 
-  blows(clock, open, quiet) {
+  blows(clock, open) {
+    const { quiet } = this;
     const gust = 0.55 + 0.3 * Math.sin(clock * 0.31) * Math.sin(clock * 0.17 + 1) + 0.15 * Math.sin(clock * 0.9);
     this.voices.forEach(({ filter, gain, high }, i) => {
       gain.gain.setTargetAtTime(quiet ? 0 : (i ? 0.05 * gust * gust * open : 0.1 * (0.35 + 0.65 * gust) * (0.3 + 0.7 * open)), this.context.currentTime, 0.5);

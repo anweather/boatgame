@@ -313,7 +313,7 @@ function frame(now) {
   const seen = voyage?.on ? voyage.eye(dt, stood, state.low) : null, borne = drawn.crown && !state.held ? drawn.crown.carries(stood, now / 1000) : [0, 0, 0], eye = state.held?.eye ?? seen?.eye ?? [stood[0] + borne[0], stood[1] + state.low + borne[1], stood[2] + borne[2]], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
   state.left = drawn.fill(eye, state.held ? 40 : 5, solid);
   voyage?.fills(eye);
-  if (drawn.crown && wind && !state.held && Math.floor(now / 200) !== Math.floor(last_ / 200)) wind.blows(now / 1000, solid.under(eye[0], eye[2], eye[1] + 0.2, eye[1] + 4) < Infinity ? 0 : 1, state.hushed);
+  if (drawn.crown && wind && !state.held && Math.floor(now / 200) !== Math.floor(last_ / 200)) wind.blows(now / 1000, solid.under(eye[0], eye[2], eye[1] + 0.2, eye[1] + 4) < Infinity ? 0 : 1);
   last_ = now;
   const tall = innerHeight > innerWidth, others = together.step(dt);
   const sea = voyage?.after(dt, now, eye, way), told = { at: stood.map((v) => Math.round(v * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, sits: sits.says(), s: Math.round(now) / 1000, waves: state.waves, ...(Crossing[key] ? { place: key } : {}), high: state.sat?.high ?? 0.42, found: finds.now, ...(evening ? { evening: evening.told(second) } : { hour: [state.want, state.hourTurn] }) }, says = voyage ? voyage.tells(told, now / 1000) : key ? told : null;

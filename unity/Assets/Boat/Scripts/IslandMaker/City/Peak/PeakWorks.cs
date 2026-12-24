@@ -130,7 +130,7 @@ public static class PeakWorks
                 float u = (k + 0.5f) / treads, a = Mathf.Lerp(s.from, s.to, u), t = U(770, k, 9621), arc = Mathf.Abs(s.to - s.from) * Mathf.Deg2Rad * s.round / treads;
                 var c = s.At(u);
                 c.y = Mathf.Lerp(s.low, s.high, (k + 1f) / treads);
-                float reach = s.wide * 0.5f + 0.1f * t, inner = s.wide * 0.5f + 1.5f;
+                float reach = s.wide * 0.5f + 0.1f * t, inner = s.wide * 0.5f + (s.wide < 1f ? 2.4f : 1.5f);
                 var way = new Vector3(Mathf.Sin(a * Mathf.Deg2Rad), 0f, Mathf.Cos(a * Mathf.Deg2Rad));
                 r.Add(SolidShape.Box, t < 0.3f ? PeakParts.Stone : t < 0.45f ? PeakParts.Deep : PeakParts.Pale, c - o + way * ((reach - inner) * 0.5f) - Vector3.up * 0.085f, new Vector3(arc + 0.09f, 0.17f, reach + inner), Quaternion.Euler(1.5f * (t - 0.5f), a + 3f * (t - 0.5f), 0f));
                 if (k % 5 == 2)

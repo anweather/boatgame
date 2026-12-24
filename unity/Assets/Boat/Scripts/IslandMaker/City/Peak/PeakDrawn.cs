@@ -28,7 +28,12 @@ public sealed class PeakDrawn : ITestGround
     static IEnumerable<(string name, Vector3[] line, float half)> Walked()
     {
         var p = PeakCrown.Plan;
-        foreach (var w in p.ways) yield return (w.name, w.line, w.half);
+        foreach (var w in p.ways)
+        {
+            var h = w.door ? p.houses.First(x => w.name == $"to {x.name}") : null;
+            var within = h == null ? default : h.Door - h.front * (h.kit == PeakKit.Watch ? 1.9f : 1.15f);
+            yield return (w.name, h == null ? w.line : w.line.Append(new Vector3(within.x, h.floor + (h.kit == PeakKit.Watch ? 0.31f : PeakKit.FloorTop), within.y)).ToArray(), w.half);
+        }
         foreach (var b in p.bridges) yield return (b.name, Enumerable.Range(0, 25).Select(k => b.At(k / 24f)).ToArray(), b.half);
         foreach (var s in p.stairs) yield return (s.name, Enumerable.Range(0, 97).Select(k => s.At(k / 96f)).ToArray(), s.wide * 0.5f);
     }
