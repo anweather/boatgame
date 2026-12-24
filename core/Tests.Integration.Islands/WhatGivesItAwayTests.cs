@@ -42,7 +42,7 @@ public class WhatGivesItAwayTests
     [Test]
     public void AStoneIsRoundedInItsLightAndKnowsItsFootAndTheGrassIsLongBesideIt()
     {
-        var plan = IslandPlan.Home(1);
+        var plan = new IslandWorld().Home(1);
         var island = new RaisedIsland(plan, 1);
         foreach (var step in RaisingStep.ByMake.Where(s => s.MakeOrder <= 40)) step.Make(island);
         var g = island.Of<RocksStep.Made>();
