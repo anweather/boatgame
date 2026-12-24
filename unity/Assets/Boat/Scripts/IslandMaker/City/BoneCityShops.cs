@@ -79,7 +79,7 @@ public static class BoneCityShops
             KitParts.Tub(r, Vertebra, new Vector3(bx + bay * 0.5f, 0f, z0 + 0.8f + k * 0.85f), 0.7f, 0.75f + 0.1f * ((k + v.age) % 2));
         r.Door(dx, 1.1f, 2.1f, z0);
         WalledRoom(r, x0, z0, x0 + ws, z0 + d, thick + 0.05f);
-        EnterBy(r, dx, z0, 1.1f, 2.1f, z0 + thick + 0.05f + KitRecipe.Body + 0.05f, 0.26f);
+        EnterBy(r, dx, z0, 1.1f, 2.1f, z0 + thick + 0.05f + KitRecipe.Body + 0.05f);
         KitBuildings.Sign(r, Rib, Rib, Vertebra, new Vector3(door < ws * 0.5f ? x0 + ws - 1.3f : x0 + 0.1f, 2.3f, 0.15f), 1f, SolidShape.Dome, new Vector3(0.3f, 0.25f, 0.3f));
         OilSellersRoom(r, d, ws, high, thick, x0, z0);
         r.Block(SolidShape.Box, Kelp, new Vector3(bx, 0f, z0), new Vector3(bx + bay, 2.3f, z0 + d));

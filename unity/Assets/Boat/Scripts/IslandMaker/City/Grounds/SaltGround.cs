@@ -25,12 +25,6 @@ public sealed class SaltGround : ITestGround
     public TestPalette Palette => Colours;
     public float Folded(float v) => BiomeGrounds.Fold(v, Side);
 
-    static float Ease(float t)
-    {
-        t = Mathf.Clamp01(t);
-        return t * t * (3f - 2f * t);
-    }
-
     static float Noise(float x, float z, int salt) => TestGround.Noise(x, z, salt);
 
     static float Past(float x, float z, float x0, float z0, float x1, float z1)
@@ -50,34 +44,34 @@ public sealed class SaltGround : ITestGround
         foreach (var p in Pans)
         {
             float d = Past(x, z, p.x0, p.z0, p.x1, p.z1);
-            if (d < Lip) return Mathf.Lerp(PanFloor + 0.05f * Noise(x / 2.5f, z / 2.5f, 8601), Land - 0.02f, Ease((d - Lip * 0.55f) / (Lip * 0.45f)));
+            if (d < Lip) return Mathf.Lerp(PanFloor + 0.05f * Noise(x / 2.5f, z / 2.5f, 8601), Land - 0.02f, EasedShare.Smooth((d - Lip * 0.55f) / (Lip * 0.45f)));
         }
         float well = Vector2.Distance(new Vector2(x, z), Dome);
         if (well < SaltGates.CisternPool + 1.5f) return Land - 1.2f;
         float inner = -Past(x, z, West + DikeHalf, South + DikeHalf, East - DikeHalf, North - DikeHalf);
-        float dike = 1f - Ease((inner + 0.4f) / 1.6f);
+        float dike = 1f - EasedShare.Smooth((inner + 0.4f) / 1.6f);
         float h = Land + 0.012f * Noise(x / 2f, z / 2f, 8603);
         foreach (var g in Greens)
         {
             float d = -Past(x, z, g.x0, g.z0, g.x1, g.z1);
-            if (d > 0f) h += (0.12f + 0.1f * Noise(x / 7f, z / 7f, 8605)) * Ease(d / 3f);
+            if (d > 0f) h += (0.12f + 0.1f * Noise(x / 7f, z / 7f, 8605)) * EasedShare.Smooth(d / 3f);
         }
         float gate = Mathf.Abs(x - 240f) - 9.5f, back = Mathf.Abs(x - 279f) - 5.5f;
-        dike *= z < 200f ? Ease(gate / 4f) : Mathf.Abs(x - 279f) < 14f && z > North - 9f ? Ease(back / 3f) : 1f;
+        dike *= z < 200f ? EasedShare.Smooth(gate / 4f) : Mathf.Abs(x - 279f) < 14f && z > North - 9f ? EasedShare.Smooth(back / 3f) : 1f;
         return Mathf.Lerp(h, DikeTop, dike);
     }
 
     static float Shore(float x, float z, float past)
     {
         float wander = 5f * Noise(x / 34f, z / 34f, 8611) + 2f * Noise(x / 9f, z / 9f, 8613), causeway = Mathf.Abs(x - 240f);
-        float inland = Ease((z - 372f) / 40f);
+        float inland = EasedShare.Smooth((z - 372f) / 40f);
         float flat = 0.55f - 0.055f * Mathf.Max(0f, past - 4f + wander * 0.6f);
         if (flat < -0.3f) flat = -0.3f - (0.055f * (past - 19f + wander * 0.6f)) * 1.5f;
-        float h = Mathf.Lerp(Land + 0.1f, Mathf.Max(flat, -5.5f), Ease(past / 4.2f));
-        if (z < 110f && causeway < 90f) h = Mathf.Min(h, Mathf.Lerp(-3.6f, h, Ease((Mathf.Max(causeway - 58f, z - 88f)) / 22f)));
-        float dunes = 1.3f + 0.4f * Noise(x / 20f, z / 20f, 8615) + Mathf.Max(0f, (z - 395f) * 0.12f) * (0.75f + 0.6f * Noise(x / 46f, z / 60f, 8617)) + 1.2f * Mathf.Max(0f, Noise(x / 17f + z / 60f, z / 22f, 8619)) * Ease((z - 398f) / 30f);
+        float h = Mathf.Lerp(Land + 0.1f, Mathf.Max(flat, -5.5f), EasedShare.Smooth(past / 4.2f));
+        if (z < 110f && causeway < 90f) h = Mathf.Min(h, Mathf.Lerp(-3.6f, h, EasedShare.Smooth((Mathf.Max(causeway - 58f, z - 88f)) / 22f)));
+        float dunes = 1.3f + 0.4f * Noise(x / 20f, z / 20f, 8615) + Mathf.Max(0f, (z - 395f) * 0.12f) * (0.75f + 0.6f * Noise(x / 46f, z / 60f, 8617)) + 1.2f * Mathf.Max(0f, Noise(x / 17f + z / 60f, z / 22f, 8619)) * EasedShare.Smooth((z - 398f) / 30f);
         float beside = Mathf.Max(0f, Mathf.Max(West - x, x - East) - 30f - wander * 2f);
-        return Mathf.Lerp(h, Mathf.Lerp(dunes, h, Ease(beside / 40f)), inland);
+        return Mathf.Lerp(h, Mathf.Lerp(dunes, h, EasedShare.Smooth(beside / 40f)), inland);
     }
 
     public static float Plate(float x, float z, float size)
@@ -98,15 +92,15 @@ public sealed class SaltGround : ITestGround
 
     public TestLook Look(float x, float z, float height, float slope, float hollow)
     {
-        float edge = 1f - Ease((Plate(x, z, 1.15f) - 0.03f) / 0.08f), wet = 1f - Ease((height - 0.02f + 0.1f * Noise(x / 2f, z / 2f, 8631)) / 0.22f);
+        float edge = 1f - EasedShare.Smooth((Plate(x, z, 1.15f) - 0.03f) / 0.08f), wet = 1f - EasedShare.Smooth((height - 0.02f + 0.1f * Noise(x / 2f, z / 2f, 8631)) / 0.22f);
         foreach (var g in Greens)
         {
             float d = -Past(x, z, g.x0, g.z0, g.x1, g.z1) + 1.6f * Noise(x / 2.4f, z / 2.4f, 8633);
             if (d <= 0.4f) continue;
-            float green = Ease((d - 0.4f) / 1.4f) * Mathf.Clamp01(0.75f + 0.5f * Noise(x / 5f, z / 5f, 8635));
+            float green = EasedShare.Smooth((d - 0.4f) / 1.4f) * Mathf.Clamp01(0.75f + 0.5f * Noise(x / 5f, z / 5f, 8635));
             return new TestLook(0f, 0f, 0f, (1f - green) * 0.4f, 0.55f + 0.45f * Noise(x / 4f, z / 4f, 8637), sand: (1f - green) * 0.6f);
         }
-        float trod = height > 1.2f ? 0.3f + 0.35f * Noise(x / 5f, z / 5f, 8639) : 0.1f, grey = Ease((slope - 0.35f) / 0.4f) * 0.6f;
+        float trod = height > 1.2f ? 0.3f + 0.35f * Noise(x / 5f, z / 5f, 8639) : 0.1f, grey = EasedShare.Smooth((slope - 0.35f) / 0.4f) * 0.6f;
         float rest = 1f - wet;
         float snow = rest * edge * 0.5f;
         rest -= snow;

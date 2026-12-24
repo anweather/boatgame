@@ -90,7 +90,7 @@ public static class ChalkStores
         r.storeys.Add(ground);
         r.storeys.Add(above);
         ChalkRooms.Store(r, x0 + 0.2f, x1 - 0.2f, z0 + 0.2f, zb - 0.2f, y0, up, (x1 - 1.45f, sz0 - 0.9f, x1, zb), seed);
-        ChalkThings.Sign(r, new Vector3(x0 + 1f, y0 + 2.6f, z0), "fleece", seed, 1.2f);
+        ChalkThings.Sign(r, new Vector3(x0 + 1f, y0 + 2.6f, z0), "fleece", 1.2f);
         ChalkParts.Lamp(r, new Vector3(door.Hi + 0.6f, y0 + 2.3f, z0 - 0.4f), 0.2f);
         ChalkParts.Bar(r, Iron, new Vector3(door.Hi + 0.6f, y0 + 2.3f, z0), new Vector3(door.Hi + 0.6f, y0 + 2.3f, z0 - 0.4f), 0.04f);
         r.Block(SolidShape.Box, Grey, new Vector3(x0, 0f, z0), new Vector3(x1, top, zb));
@@ -139,7 +139,7 @@ public static class ChalkStores
         Entered(r, T, T, w - T, d - T, 2.5f, door, 0f, T, 1.2f);
         r.storeys.Add(lit);
         ChalkRooms.Works(r, dyes, w, d, up, top, (sx0 - 0.9f, d - T - 1.15f, w, d), seed, lit, door);
-        ChalkThings.Sign(r, new Vector3(door.Hi + 0.75f, 2.9f, 0f), dyes ? "dye house" : "loom house", seed, 1.2f);
+        ChalkThings.Sign(r, new Vector3(door.Hi + 0.75f, 2.9f, 0f), dyes ? "dye house" : "loom house", 1.2f);
         ChalkParts.Bar(r, Iron, new Vector3(door.Lo - 0.4f, 2.6f, 0f), new Vector3(door.Lo - 0.4f, 2.6f, -0.45f), 0.04f);
         ChalkParts.Lamp(r, new Vector3(door.Lo - 0.4f, 2.6f, -0.45f), 0.25f);
         if (dyes) ChalkParts.Stack(r, new Vector3(0.5f, 0f, d - T - 0.9f), 0.9f, 0.8f, top + h.rise + 0.4f, seed);

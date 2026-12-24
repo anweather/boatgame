@@ -69,7 +69,7 @@ public static class GiantHuts
         return s;
     }
 
-    public static GiantShape Shaggy(KitRecipe r, Grown g, SettlementBuilding h, Func<Vector2, float> ground)
+    public static GiantShape Shaggy(Grown g, SettlementBuilding h, Func<Vector2, float> ground)
     {
         float half = h.wide * 0.5f - 0.2f;
         const float ridge = 3.35f, fall = 1.02f;
@@ -114,7 +114,7 @@ public static class GiantHuts
         return s;
     }
 
-    public static GiantShape HungBasket(KitRecipe r, Grown g, SettlementBuilding h, Func<Vector2, float> ground)
+    public static GiantShape HungBasket(Grown g, SettlementBuilding h, Func<Vector2, float> ground)
     {
         float reach = Mathf.Min(h.wide * 0.5f, (h.deep - 0.9f) * 0.5f + 0.25f) + 0.02f, mid = h.deep - reach - 0.02f, front = mid - 0.72f * reach;
         var s = new GiantShape { cx = h.wide * 0.5f, z0 = front, z1 = mid + reach - 0.03f };

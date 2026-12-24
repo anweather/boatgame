@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using static BoneCityParts;
 
@@ -82,7 +83,7 @@ public static class BoneCityHouses
         {
             Entry(r, door, front + 0.2f, 0.9f, 1.9f, roomFront);
             r.Door(door, 0.9f, 1.9f, Inset);
-            RoomsUnder(r, mid, roomFront, roomBack, roomHalf, ribs > 2 ? UnderTheArches(w, rise, x1 - x0, spring, crown, member, false) : roomHalf, (front + back) * 0.5f, member);
+            RoomsUnder(r, mid, roomFront, roomBack, roomHalf, ribs > 2 ? UnderTheArches(w, rise, x1 - x0, spring, crown, member, false) : roomHalf, (front + back) * 0.5f);
         }
         if (backRoom)
         {
@@ -213,19 +214,7 @@ public static class BoneCityHouses
                 float angle = Mathf.Atan2(dy, -dx) * Mathf.Rad2Deg, up = len0 > 1e-5f ? KitParts.RoofThick / len0 : 0f;
                 float mz = half + side * ((x0 + x1) * 0.5f + dx * up), my = (y0 + y1) * 0.5f + dy * up + KitParts.RoofThick * 0.5f;
                 var turn = Quaternion.Euler(side < 0 ? -angle : angle, 0f, 0f);
-                var spans = new System.Collections.Generic.List<(float, float)> { (0f, run) };
-                if (side < 0 && y0 < below)
-                    foreach (float g in gaps)
-                    {
-                        float a = g - lo.x - GapHalf, c = g - lo.x + GapHalf;
-                        var next = new System.Collections.Generic.List<(float, float)>();
-                        foreach (var (p, q) in spans)
-                        {
-                            if (a > p) next.Add((p, Mathf.Min(q, a)));
-                            if (c < q) next.Add((Mathf.Max(p, c), q));
-                        }
-                        spans = next;
-                    }
+                var spans = side < 0 && y0 < below ? Between(0f, run, lo.x, gaps, 0f) : new List<(float, float)> { (0f, run) };
                 foreach (var (p, q) in spans)
                 {
                     if (q - p < 0.05f) continue;
@@ -236,6 +225,23 @@ public static class BoneCityHouses
     }
 
     const float GapHalf = 0.6f;
+
+    static List<(float, float)> Between(float from, float to, float start, float[] gaps, float clear)
+    {
+        var spans = new List<(float, float)> { (from, to) };
+        foreach (float g in gaps)
+        {
+            float a = g - start - GapHalf - clear, c = g - start + GapHalf + clear;
+            var next = new List<(float, float)>();
+            foreach (var (p, q) in spans)
+            {
+                if (a > p) next.Add((p, Mathf.Min(q, a)));
+                if (c < q) next.Add((Mathf.Max(p, c), q));
+            }
+            spans = next;
+        }
+        return spans;
+    }
 
     static void SidesLit(KitRecipe r, Vector3 lo, float span, float run, float rise, int bends, bool ridgeAlongZ, float[] gaps = null)
     {
@@ -253,19 +259,7 @@ public static class BoneCityHouses
                 if (len < SidesLeast) continue;
                 float across = half + side * (xa + xb) * 0.5f + side * dy / len * SidesOut, y = (ya + yb) * 0.5f - dx / len * SidesOut;
                 float angle = Mathf.Atan2(dy, -dx) * Mathf.Rad2Deg;
-                var spans = new System.Collections.Generic.List<(float, float)> { (SidesEndIn, run - SidesEndIn) };
-                if (side < 0 && gaps != null)
-                    foreach (float g in gaps)
-                    {
-                        float a = g - lo.x - GapHalf - SidesClear, c = g - lo.x + GapHalf + SidesClear;
-                        var next = new System.Collections.Generic.List<(float, float)>();
-                        foreach (var (p, q) in spans)
-                        {
-                            if (a > p) next.Add((p, Mathf.Min(q, a)));
-                            if (c < q) next.Add((Mathf.Max(p, c), q));
-                        }
-                        spans = next;
-                    }
+                var spans = side < 0 && gaps != null ? Between(SidesEndIn, run - SidesEndIn, lo.x, gaps, SidesClear) : new List<(float, float)> { (SidesEndIn, run - SidesEndIn) };
                 foreach (var (p, q) in spans)
                 {
                     if (q - p < SidesLeast) continue;

@@ -25,17 +25,17 @@ public static class ChalkHall
         Walled(front, 0f, w, GalleryUp, top, over, ChalkDress.Chequer, 2);
         var rear = new List<ChalkHole> { new(mid - 3f, 2.6f, 1.6f, 5f), new(mid, 2.6f, 1.8f, 6f), new(mid + 3f, 2.6f, 1.6f, 5f) };
         Walled(back, 0f, w, 0f, top, rear, ChalkDress.Bands, 3);
-        foreach (var p in rear) Tall(r, back, p, seed);
+        foreach (var p in rear) Tall(r, back, p);
         var side = Enumerable.Range(0, Bays).Select(k => new ChalkHole(d * (k + 0.5f) / Bays, 2.7f, 1.7f, 5.2f)).ToList();
         for (int s = 0; s < 2; s++)
         {
             var f = new ChalkFace(false, s == 0 ? 0f : w, s == 0 ? -1 : 1);
             var holes = side.Where(p => s == 0 || p.middle > StairFrom + 0.5f || p.middle < 4f).ToList();
             Walled(f, 0f, d, 0f, top, holes, ChalkDress.Bands, 5 + s);
-            foreach (var p in holes) Tall(r, f, p, seed);
+            foreach (var p in holes) Tall(r, f, p);
             Buttresses(r, foot, d, f);
         }
-        foreach (var p in over) Tall(r, front, p, seed);
+        foreach (var p in over) Tall(r, front, p);
         foreach (float x in new[] { 0.6f, mid - 5f, mid + 5f, w - 0.6f })
         {
             front.Box(r, Sarsen, x - 0.6f, x + 0.6f, foot, 1f, 0f, 1.4f);
@@ -43,7 +43,7 @@ public static class ChalkHall
             front.Box(r, Flint, x - 0.44f, x + 0.44f, 3.6f, 4.2f, 0f, 1.12f);
             front.Box(r, Sarsen, x - 0.55f, x + 0.55f, 7f, 7.2f, 0f, 1.2f);
         }
-        Portal(r, front, door, seed);
+        Portal(r, front, door);
 
         var t = new ChalkParts.Thatch { alongZ = true, a0 = 0f, a1 = w, l0 = 0f, l1 = d, y = top, rise = h.rise, age = 0.3f, over = 1.5f, before = 1.4f, after = 1.2f, thick = 0.75f, hipBefore = 0.3f, hipAfter = 0.55f, hipRun = 4.2f, sag = 0.5f };
         for (int k = 0; k < Bays; k++) foreach (int s in new[] { -1, 1 }) t.brows.Add(new ChalkParts.Eyebrow(d * (k + 0.5f) / Bays, s, 2.6f, 1f));
@@ -52,7 +52,7 @@ public static class ChalkHall
         ChalkParts.Gable(r, t, front, White, over.Append(eye).ToList(), Leaf - 0.1f, ChalkParts.Lime);
         ChalkParts.Dressed(r, front, mid - 7.6f, mid + 7.6f, top, top + 3.6f, over, ChalkDress.Diaper, seed + 11);
         ChalkParts.Gable(r, t, back, White, null, Leaf - 0.1f, ChalkParts.Lime);
-        Tall(r, front, eye, seed);
+        Tall(r, front, eye);
         Horse(r, new Vector3(mid, top + 6f, -0.03f), 8.6f);
         Louvre(r, t, d * 0.5f, seed);
         r.Block(SolidShape.Box, White, new Vector3(0f, foot, 0f), new Vector3(w, top, d));
@@ -93,7 +93,7 @@ public static class ChalkHall
         }
     }
 
-    static void Tall(KitRecipe r, ChalkFace f, ChalkHole p, int seed)
+    static void Tall(KitRecipe r, ChalkFace f, ChalkHole p)
     {
         r.Begin(KitPart.Panel, Oak);
         foreach (int s in new[] { -1, 1 })
@@ -109,7 +109,7 @@ public static class ChalkHall
         r.Glow(SolidShape.Box, CityLooks.Glow, f.At(p.middle, p.y + p.high * 0.5f, -0.24f), f.alongX ? new Vector3(p.wide, p.high, 0.02f) : new Vector3(0.02f, p.high, p.wide), Quaternion.identity);
     }
 
-    static void Portal(KitRecipe r, ChalkFace f, ChalkHole door, int seed)
+    static void Portal(KitRecipe r, ChalkFace f, ChalkHole door)
     {
         r.Begin(KitPart.Arch, White);
         for (int ring = 0; ring < 3; ring++)

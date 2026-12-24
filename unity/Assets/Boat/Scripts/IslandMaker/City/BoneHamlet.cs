@@ -108,11 +108,9 @@ public static class BoneHamlet
         return parts;
     }
 
-    public static int BlueprintOf(KitRecipe r) => r.variant.tall * 2 + r.variant.extra;
-
     public static void Make(KitRecipe r)
     {
-        foreach (var p in Plan(BlueprintOf(r), r.seed))
+        foreach (var p in Plan(BoneFarmstead.BlueprintOf(r), r.seed))
         {
             var piece = Piece(r.city, p, r.seed);
             if (piece != null) r.Place(piece, p.at.x, p.at.y, p.turn, 0f);

@@ -165,8 +165,8 @@ public static class BoneFarmstead
         int s = seed * 31 + Mathf.RoundToInt(p.at.x * 7f) * 131 + Mathf.RoundToInt(p.at.y * 7f);
         switch (p.piece)
         {
-            case FarmPiece.House: return Home(city, BuildingRole.House, p, seed, BoneCityHouses.Loft);
-            case FarmPiece.Store: return Home(city, BuildingRole.PoorHouse, p, seed + 1, BoneCityHuts.SingleHut);
+            case FarmPiece.House: return Home(city, BuildingRole.House, p.frontage, p.depth, seed, BoneCityHouses.Loft);
+            case FarmPiece.Store: return Home(city, BuildingRole.PoorHouse, p.frontage, p.depth, seed + 1, BoneCityHuts.SingleHut);
             case FarmPiece.Wall: return KitBuildings.Settlement(city, SettlementRole.YardWall, p.frontage, p.depth, s);
             case FarmPiece.Rye: return KitBuildings.Settlement(city, SettlementRole.Crop, 0.6f, 0.6f, s);
             case FarmPiece.Kale: return KitBuildings.Settlement(city, SettlementRole.Greens, 0.9f, 0.9f, s);
@@ -174,10 +174,10 @@ public static class BoneFarmstead
         return null;
     }
 
-    static KitRecipe Home(string city, BuildingRole role, FarmPart p, int seed, int blueprint)
+    public static KitRecipe Home(string city, BuildingRole role, float frontage, float depth, int seed, int blueprint)
     {
         var type = KitBuildings.HomeOf(city, role);
-        return type != null ? KitBlueprints.Make(city, type, p.frontage, p.depth, seed, blueprint) : null;
+        return type != null ? KitBlueprints.Make(city, type, frontage, depth, seed, blueprint) : null;
     }
 
     public static readonly KitType Kind = new KitType(Name, BuildingRole.House, true, Wide, Deep, Make, "a holding of the city's own pieces on the land outside the wall: a loft rib house, a kelp hut for its store, a yard wall of whole vertebrae round a yard with its gate to the road, a garden patch of beach rye and sea kale in rows");

@@ -156,13 +156,13 @@ public static class BoneHouseFaces
         Vector3 a = new(f.mid - f.shell.half + 0.15f, 2.55f, z - 0.05f), b = new(f.mid + f.shell.half - 0.15f, 2.55f, z - 0.05f), c = b + new Vector3(0.05f, -0.42f, -1.0f), d = a + new Vector3(-0.05f, -0.42f, -1.0f);
         BoneSkin.Sail(r, a, b, c, d, 0.07f, f.home.awning, BoneSkin.DarkHide, f.seed, null, true);
         foreach (int s in new[] { -1, 1 }) BoneSkin.Rib(r, new[] { new Vector3(f.mid + s * (f.shell.half - 0.1f), 1.5f, z - 0.1f), new Vector3(f.mid + s * (f.shell.half - 0.05f), 1.95f, z - 0.65f), new Vector3(f.mid + s * (f.shell.half - 0.1f), 2.13f, z - 1.05f) }, 0.05f, 0.03f, f.seed, null, 0f, 5, 4);
-        BoneParts.Sign(r, new Vector3(f.mid - f.hand * (f.shell.half - 0.25f), 3.0f, f.shell.Face(3f) - 0.1f), 0f, f.home.sign, f.seed);
+        BoneParts.Sign(r, new Vector3(f.mid - f.hand * (f.shell.half - 0.25f), 3.0f, f.shell.Face(3f) - 0.1f), 0f, f.home.sign);
     }
 
     public static void InnFront(KitRecipe r, BoneFrame f)
     {
         float z = f.shell.front;
-        BoneParts.Sign(r, new Vector3(f.mid - f.hand * 2.2f, 3.35f, f.shell.Face(3.3f) - 0.1f), 0f, "inn", f.seed);
+        BoneParts.Sign(r, new Vector3(f.mid - f.hand * 2.2f, 3.35f, f.shell.Face(3.3f) - 0.1f), 0f, "inn");
         foreach (float x in new[] { -2.6f, 2.6f }) BoneSkin.Lamp(r, new Vector3(f.mid + x, 2.75f, z - 0.75f), 0.3f, f.seed, 1.3f, false, 0.7f);
     }
 }

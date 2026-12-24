@@ -67,7 +67,7 @@ public static class BoneKit
 
     public static bool HouseFits(int blueprint, float frontage, float depth) => BoneCityHouses.HouseFits(blueprint, frontage, depth);
 
-    public static bool HutFits(int blueprint, float frontage, float depth) => BoneCityHuts.HutFits(blueprint, frontage, depth);
+    public static bool HutFits(int blueprint, float frontage, float depth) => BoneCityHuts.HutFits(blueprint, frontage);
 
     public static string[] Candidates(string type) => BoneCityCandidates.Candidates(type);
 

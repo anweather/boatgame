@@ -14,7 +14,7 @@ public static class GiantLandingHomes
         int form = Form(h);
         float inset = form == 3 ? 0.55f : 0f, half = h.wide * 0.5f - 0.12f - inset * 0.5f, cx = h.wide * 0.5f + (form == 3 ? -inset * 0.5f : 0f);
         var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves + 0.15f * U(h.seed, 1, 8811), rise = h.rise + 0.35f * U(h.seed, 2, 8811), front = 0.75f, wall = WallAt, ends = h.deep - 0.75f, back = h.deep - 0.05f, lip = 0.75f + 0.45f * U(h.seed, 3, 8811), droop = 0.42f + 0.16f * U(h.seed, 4, 8811), close = 0.88f, number = Mathf.Abs(h.seed) % 1000, bands = (form & 1) == 1 ? 2 : 1, rows = 11, across = 11, crest = (form & 2) == 2, patched = h.household.standing == Standing.Middle };
-        Raft(r, g, h, ground, cx - half + 0.22f, cx + half - 0.22f, 0f, h.deep - 0.9f);
+        Raft(r, g, ground, cx - half + 0.22f, cx + half - 0.22f, 0f, h.deep - 0.9f);
         GiantGrowth.Shell(g, f);
         var shape = Shape(f, WallAt, h.deep - 0.75f, 0.36f);
         var room = GiantRooms.Lit(r, shape, 1f, 4.2f);
@@ -61,15 +61,15 @@ public static class GiantLandingHomes
         int form = Form(h);
         if (form > 0)
         {
-            var made = form == 1 ? GiantHuts.TurnedScale(r, g, h, ground) : form == 2 ? GiantHuts.HungBasket(r, g, h, ground) : GiantHuts.Shaggy(r, g, h, ground);
-            Raft(r, g, h, ground, 0.2f, h.wide - 0.2f, 0f, form == 2 ? made.z0 + 0.1f : h.deep - 0.2f);
+            var made = form == 1 ? GiantHuts.TurnedScale(r, g, h, ground) : form == 2 ? GiantHuts.HungBasket(g, h, ground) : GiantHuts.Shaggy(g, h, ground);
+            Raft(r, g, ground, 0.2f, h.wide - 0.2f, 0f, form == 2 ? made.z0 + 0.1f : h.deep - 0.2f);
             Hutted(r, g, h, made, ground);
             return;
         }
         float x0 = 0.2f, x1 = h.wide - 0.2f, high = 2.75f, low = 1.55f, z0 = 1f, z1 = h.deep - 0.35f;
         float cx = h.wide * 0.5f;
         float Roof(float z) => Mathf.Lerp(high, low, Mathf.InverseLerp(0.25f, h.deep, z));
-        Raft(r, g, h, ground, x0, x1, 0f, h.deep - 0.2f);
+        Raft(r, g, ground, x0, x1, 0f, h.deep - 0.2f);
         Vector3 Mat(float u, float v)
         {
             float x = Mathf.Lerp(-0.12f, h.wide + 0.12f, u), z = Mathf.Lerp(-0.15f, h.deep + 0.15f, v), rag = v > 0.99f ? 0.12f * CapGrowth.Wave(9f * u, h.seed, 2, 6) : 0f;

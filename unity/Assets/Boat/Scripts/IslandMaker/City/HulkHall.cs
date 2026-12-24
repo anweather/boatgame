@@ -20,11 +20,11 @@ public static class HulkHall
     {
         float xc = b.wide * 0.5f;
         var plumb = HulkInside.Plumb(b);
-        Cabin(r, g, h, xc, plumb, b);
+        Cabin(r, g, h, xc, plumb);
         Hold(r, g, h, xc, plumb, b);
     }
 
-    static void Cabin(KitRecipe r, Grown g, HullForm h, float xc, Vector3 plumb, SettlementBuilding b)
+    static void Cabin(KitRecipe r, Grown g, HullForm h, float xc, Vector3 plumb)
     {
         const float from = HulkLandingKit.CabinAt + 0.08f, to = 49.5f, high = HulkLandingKit.Quarter - 0.24f;
         var gap = new HulkGap(HoleFrom, StairHead, StairX(xc) - xc - StairWide * 0.5f - 0.04f, StairX(xc) - xc + StairWide * 0.5f + 0.04f);
@@ -169,7 +169,7 @@ public static class HulkHall
         }
         g.within = true;
         g.shown = GrownShown.Whole;
-        Court(r, g, h, xc, lit, room, plumb);
+        Court(r, g, xc, lit, room, plumb);
         Lost(r, g, h, xc, lit, room, plumb);
         g.within = true;
         g.shown = GrownShown.Whole;
@@ -231,7 +231,7 @@ public static class HulkHall
         }
     }
 
-    static void Court(KitRecipe r, Grown g, HullForm h, float xc, KitStorey lit, HulkRoom room, Vector3 plumb)
+    static void Court(KitRecipe r, Grown g, float xc, KitStorey lit, HulkRoom room, Vector3 plumb)
     {
         var at = V(xc, Floor, 17.4f);
         g.Tube(new[] { at + Vector3.up * 0.7f, at + Vector3.up * 0.78f, at + Vector3.up * 0.79f }, t => t < 0.9f ? 1.5f : 1.46f, 24, (i, j) => j > 0 ? i % 4 == 0 ? OldPlank : Plank : OldTar);

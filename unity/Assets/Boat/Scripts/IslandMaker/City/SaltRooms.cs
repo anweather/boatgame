@@ -55,7 +55,7 @@ public static class SaltRooms
             var room = new SaltRoom(r, home, work0, t, work1, c.front, 0f, new Vector2(workDoor, c.front - 0.1f)).Keep(workDoor - 0.6f, c.front - 0.95f, workDoor + 0.6f, c.front);
             WorkRoomThings(work0, work1, seed, work, a, b, room);
             foreach (var extra in new[] { "cushions", "crocks", "baskets" }) r.placed.Remove("left out: " + extra);
-            Dado(r, dado, work0, t, work1, c.front, seed, false);
+            Dado(r, dado, work0, t, work1, c.front, false);
         }
         if (c.kitchen > 0f)
         {
@@ -126,8 +126,8 @@ public static class SaltRooms
         for (int k = beds; k < sleepers; k++) great.Against(k % 2 == 0 ? 3 : 1, "mat to sleep on", 1.86f, 0.84f, SaltThings.RolledBed(a), 0.5f);
         if (r.placed.Contains("left out: mat to sleep on")) r.placed.Add("a sleeper with no bed");
         r.Threshold(new Vector3(workDoor > 0f ? workDoor - 0.35f : t + 0.4f, 0f, c.front - 0.4f), new Vector3(workDoor > 0f ? workDoor + 0.35f : t + 1.1f, 2f, c.court0 + 0.4f), c.front + 0.2f);
-        if (dado != null && !c.shop) Dado(r, dado, t, z0, c.split, z1, seed, true, true, false);
-        Dado(r, dado == Rose ? Old : Rose, c.split + 0.25f, z0, x1, z1, seed, true, false);
+        if (dado != null && !c.shop) Dado(r, dado, t, z0, c.split, z1, true, true, false);
+        Dado(r, dado == Rose ? Old : Rose, c.split + 0.25f, z0, x1, z1, true, false);
     }
 
     static void WorkRoomThings(float work0, float work1, int seed, string work, string a, string b, SaltRoom room)
@@ -157,7 +157,7 @@ public static class SaltRooms
         walk.Against(2, "crocks", 0.52f, 0.5f, SaltThings.Crocks(1, seed), 0.5f);
     }
 
-    static void Dado(KitRecipe r, string look, float x0, float z0, float x1, float z1, int seed, bool rear = true, bool left = true, bool right = true)
+    static void Dado(KitRecipe r, string look, float x0, float z0, float x1, float z1, bool rear = true, bool left = true, bool right = true)
     {
         r.Within = true;
         r.Begin(KitPart.Panel, look);
@@ -206,7 +206,7 @@ public static class SaltRooms
 
     public const float Loft = 2.12f;
 
-    public static void Raker(KitRecipe r, SettlementBuilding h, float x0, float x1, float z0, float z1, float spring, float crown, float door)
+    public static void Raker(KitRecipe r, SettlementBuilding h, float x0, float x1, float z0, float z1, float crown, float door)
     {
         int seed = h.seed, people = People(h);
         var (work, own, _) = Rakers[RakerOf(h)];

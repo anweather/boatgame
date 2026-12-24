@@ -212,7 +212,7 @@ public static class ChalkHomes
                 ChalkParts.Slat(r, k % 2 == 0 ? Grey : Oak, new Vector3((a + b) * 0.5f, up, 0f), new Vector3((a + b) * 0.5f, low, -out_), b - a - 0.02f, 0.05f, Vector3.up);
             }
         ChalkThings.Wares(r, h.household.use, front.Lo, front.Hi, front.y - 0.02f, -0.34f, seed);
-        ChalkThings.Sign(r, new Vector3(door.middle, 2.5f + (h.eaves > 5.4f ? 0.45f : 0.3f), h.eaves > 7f ? -Jetty : 0f), h.household.use, seed);
+        ChalkThings.Sign(r, new Vector3(door.middle, 2.5f + (h.eaves > 5.4f ? 0.45f : 0.3f), h.eaves > 7f ? -Jetty : 0f), h.household.use);
         r.sign = h.household.use;
         ChalkParts.Lamp(r, new Vector3(door.Lo - 0.12f, 2.42f, -0.5f), 0.2f, 0.8f);
         ChalkParts.Bar(r, Iron, new Vector3(door.Lo - 0.12f, 2.42f, 0f), new Vector3(door.Lo - 0.12f, 2.42f, -0.5f), 0.04f);
@@ -220,7 +220,7 @@ public static class ChalkHomes
 
     static void InnFront(KitRecipe r, SettlementBuilding h, ChalkHole door)
     {
-        ChalkThings.Sign(r, new Vector3(door.Hi + 1f, 3.2f, 0f), "inn", h.seed, 1.35f);
+        ChalkThings.Sign(r, new Vector3(door.Hi + 1f, 3.2f, 0f), "inn", 1.35f);
         r.sign = "inn";
         foreach (float x in new[] { door.Lo - 0.5f, door.Hi + 0.5f })
         {
@@ -284,6 +284,6 @@ public static class ChalkHomes
         r.Block(SolidShape.Prism, ChalkParts.Straw, new Vector3(-0.5f, top - 0.2f, -0.5f), new Vector3(w + 0.5f, top + h.rise + 0.3f, d + 0.5f), 90f);
         ChalkParts.Bar(r, Iron, new Vector3(door.Hi + 0.3f, 1.98f, 0f), new Vector3(door.Hi + 0.3f, 1.98f, -0.34f), 0.035f);
         ChalkParts.Lamp(r, new Vector3(door.Hi + 0.3f, 1.98f, -0.34f), 0.2f, 0.7f);
-        ChalkThings.Doorstep(r, h, door, seed);
+        ChalkThings.Doorstep(r, h, seed);
     }
 }

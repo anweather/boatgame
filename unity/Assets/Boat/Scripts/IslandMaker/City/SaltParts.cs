@@ -198,7 +198,7 @@ public static class SaltParts
         r.Glow(SolidShape.Box, CityLooks.Glow, at, new Vector3(h * 1.2f, h * 1.7f, h * 1.2f), Quaternion.identity);
     }
 
-    public static void LampPost(KitRecipe r, Vector3 foot, int seed)
+    public static void LampPost(KitRecipe r, Vector3 foot)
     {
         r.Begin(KitPart.Post, Pillar);
         r.Box(Old, foot + new Vector3(-0.24f, -0.1f, -0.24f), foot + new Vector3(0.24f, 0.28f, 0.24f));

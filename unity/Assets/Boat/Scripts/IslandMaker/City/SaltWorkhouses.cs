@@ -40,7 +40,7 @@ public static class SaltWorkhouses
         Leaf(r, door, 0.96f, 1.72f, z0 + 0.42f);
         r.Door(door, 0.96f, 1.95f, z0 + 0.12f, 0f);
         r.Threshold(V(door - 0.38f, 0f, z0 + 0.1f), V(door + 0.38f, 1.95f, z0 + 0.95f), z0 + 0.12f);
-        SaltRooms.Raker(r, h, x0, x1, z0 + 0.42f, z1 - 0.42f, spring, crown, door);
+        SaltRooms.Raker(r, h, x0, x1, z0 + 0.42f, z1 - 0.42f, crown, door);
         SaltParts.Lantern(r, V(door + (door < mid ? 0.72f : -0.72f), 1.95f, z0 - 0.12f), 0.28f, true);
         if (U(seed, 4, 8237) < 0.7f) SaltParts.Washing(r, V(0.2f, 2.1f, 0.3f), V(w - 0.2f, 2.1f, 0.24f), seed, CityLooks.Linen, Pink, Bush);
         r.Block(SolidShape.Box, Block, V(0f, 0f, z0), V(w, 2.6f, z1));

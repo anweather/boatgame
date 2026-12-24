@@ -97,7 +97,7 @@ public static class BoneCityParts
         return Mathf.Max(0f, under);
     }
 
-    public static void RoomsUnder(KitRecipe r, float mid, float z0, float z1, float underArch, float wide, float archZ, float member, bool walled = true)
+    public static void RoomsUnder(KitRecipe r, float mid, float z0, float z1, float underArch, float wide, float archZ, bool walled = true)
     {
         float high = FloorTop + KitRecipe.HeadRoom, a = archZ - FootHalf - KitRecipe.Body - 0.05f, b = archZ + FootHalf + KitRecipe.Body + 0.05f;
         if (underArch < UnderArchLeast && a - z0 >= 0.6f)
@@ -122,12 +122,18 @@ public static class BoneCityParts
         r.Within = false;
     }
 
-    public static void Entry(KitRecipe r, float door, float z, float wide, float high, float roomFront, float jambs = DoorJamb)
+    static void DoorFrame(KitRecipe r, float door, float z, float wide, float high, float jambs)
     {
         float half = wide * 0.5f;
         KitParts.Post(r, Rib, new Vector3(door - half - jambs * 0.5f, 0f, z), high + Lintel, jambs);
         KitParts.Post(r, Rib, new Vector3(door + half + jambs * 0.5f, 0f, z), high + Lintel, jambs);
         KitBuildings.Slab(r, KitPart.Beam, Rib, new Vector3(door - half - jambs - 0.1f, high, z - 0.08f), new Vector3(door + half + jambs + 0.1f, high + Lintel, z + 0.08f));
+    }
+
+    public static void Entry(KitRecipe r, float door, float z, float wide, float high, float roomFront, float jambs = DoorJamb)
+    {
+        float half = wide * 0.5f;
+        DoorFrame(r, door, z, wide, high, jambs);
         r.Begin(KitPart.Footing, Vertebra);
         r.Bones = BoneForm.AlongX;
         r.Box(Vertebra, new Vector3(door - half, 0f, z - 0.14f), new Vector3(door + half, SillHigh, z + 0.14f));
@@ -138,7 +144,7 @@ public static class BoneCityParts
 
     public const float ThresholdOut = 0.9f;
 
-    public static void EnterBy(KitRecipe r, float door, float face, float wide, float high, float roomFront, float lintel = Lintel)
+    public static void EnterBy(KitRecipe r, float door, float face, float wide, float high, float roomFront)
     {
         float half = wide * 0.5f;
         r.near.RemoveAll(q =>
@@ -161,9 +167,7 @@ public static class BoneCityParts
     public static void Doorway(KitRecipe r, float door, float z, float wide, float high)
     {
         float half = wide * 0.5f;
-        KitParts.Post(r, Rib, new Vector3(door - half - DoorJamb * 0.5f, 0f, z), high + Lintel, DoorJamb);
-        KitParts.Post(r, Rib, new Vector3(door + half + DoorJamb * 0.5f, 0f, z), high + Lintel, DoorJamb);
-        KitBuildings.Slab(r, KitPart.Beam, Rib, new Vector3(door - half - DoorJamb - 0.1f, high, z - 0.08f), new Vector3(door + half + DoorJamb + 0.1f, high + Lintel, z + 0.08f));
+        DoorFrame(r, door, z, wide, high, DoorJamb);
         KitBuildings.Slab(r, KitPart.Wall, CityLooks.Opening, new Vector3(door - half, 0f, z + 0.6f), new Vector3(door + half, high, z + 0.65f));
     }
 
@@ -214,7 +218,7 @@ public static class BoneCityParts
                 InnerFloor(r, ax0 + 0.1f, front + 0.25f, ax1 - 0.1f, back - 0.25f);
                 Entry(r, door, front + 0.2f, 0.9f, 1.9f, roomFront);
                 float under0 = UnderTheArches(w, rise, ax1 - ax0, spring, crown, member, ribs > 2, under), wide = UnderTheArches(w, rise, ax1 - ax0, spring, crown, member, false);
-                RoomsUnder(r, mid, roomFront, roomBack, under0, ribs > 2 ? wide : under0, (front + back) * 0.5f, member);
+                RoomsUnder(r, mid, roomFront, roomBack, under0, ribs > 2 ? wide : under0, (front + back) * 0.5f);
             }
         }
         else EndPlates(r, x0 + w * 0.5f, inner, front + 0.2f, spring, crown, float.NaN);

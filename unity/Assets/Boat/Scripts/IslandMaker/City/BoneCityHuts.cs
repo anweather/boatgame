@@ -7,7 +7,7 @@ public static class BoneCityHuts
     public static void KelpHut(KitRecipe r)
     {
         var v = r.variant;
-        bool pair = v.extra == 1 && HutFits(PairOfHuts, r.frontage, r.depth);
+        bool pair = v.extra == 1 && HutFits(PairOfHuts, r.frontage);
         float grown = Seeded.Unit(r.seed, HutGrowth), high = v.tall == 1 ? 2.8f : 2.4f;
         float deepest = (r.depth - 1.6f) * 0.5f - 0.2f;
         if (!pair)
@@ -52,7 +52,7 @@ public static class BoneCityHuts
 
     public const int SingleHut = 0, PairOfHuts = 1;
 
-    public static bool HutFits(int blueprint, float frontage, float depth) =>
+    public static bool HutFits(int blueprint, float frontage) =>
         blueprint % 2 == SingleHut || frontage - Inset * 2f >= PairNarrowest;
 
     static float HutBody(KitRecipe r, float cx, float cz, float reach, float high, int layers, int seed)

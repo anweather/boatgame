@@ -43,7 +43,7 @@ public static class BoneCityWorks
         r.Door(mid, w - 1.6f, 3.5f, z0);
         float tb = KitRecipe.Body + 0.05f, tFront = front + 0.16f + tb, tBack = z0 + d - 1.3f - tb;
         float tWide = UnderTheArches(w - 0.1f, rise - 0.05f, w - 0.7f, 0.45f, rise - 0.45f, 0.32f, false), tUnder = UnderTheArches(w - 0.1f, rise - 0.05f, w - 0.7f, 0.45f, rise - 0.45f, 0.24f, true, UnderKelp * 2f);
-        RoomsUnder(r, mid, tFront, tBack, tUnder, tWide, (front + back) * 0.5f, 0.24f, false);
+        RoomsUnder(r, mid, tFront, tBack, tUnder, tWide, (front + back) * 0.5f, false);
         r.Threshold(new Vector3(mid - 0.8f, FloorTop, z0 - ThresholdOut), new Vector3(mid + 0.8f, FloorTop + KitRecipe.HeadRoom, tFront + 0.05f), z0);
         r.Place(KitBuildings.Furniture(Id, "harpoon rack"), other < 0.5f ? x0 + w - 1.4f : x0 + 1.4f, z0 + d - 0.8f, 180f);
         r.Inside = true;
@@ -366,7 +366,7 @@ public static class BoneCityWorks
         float wb = KitRecipe.Body + 0.05f, roomFront = (awning ? front + 0.25f : workZ + 0.8f) + wb, roomBack = back - WorkStockDeep - wb;
         InnerFloor(r, x0 + 0.1f, front + 0.1f, x1 - 0.1f, back - 0.25f);
         float under = UnderTheArches(w, rise, x1 - x0, spring, crown, member, long3), wide = UnderTheArches(w, rise, x1 - x0, spring, crown, member, false);
-        RoomsUnder(r, mid, roomFront, roomBack, under, long3 ? wide : under, (front + back) * 0.5f, member);
+        RoomsUnder(r, mid, roomFront, roomBack, under, long3 ? wide : under, (front + back) * 0.5f);
         r.Threshold(new Vector3(mid - WorkWay, FloorTop, front - ThresholdOut), new Vector3(mid + WorkWay, FloorTop + KitRecipe.HeadRoom, roomFront + 0.05f), front);
         r.Block(SolidShape.Prism, Kelp, new Vector3(side, 0f, z0), new Vector3(side + w, rise + 0.2f, z0 + d));
     }

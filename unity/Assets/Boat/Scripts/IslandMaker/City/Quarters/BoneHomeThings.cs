@@ -159,7 +159,7 @@ public static class BoneHomeThings
         {
             case "": return;
             case "nets": Netted(p, new Vector3(-0.7f, 1.85f, 0.1f), new Vector3(0.7f, 1.85f, 0.1f), 1.1f, seed); break;
-            case "drum": DrumWall(p, new Vector3(0f, 1.45f, 0.1f), seed); break;
+            case "drum": DrumWall(p, new Vector3(0f, 1.45f, 0.1f)); break;
             case "tallies":
                 for (int i = 0; i < 4; i++)
                 {
@@ -211,7 +211,7 @@ public static class BoneHomeThings
         }
     }
 
-    static void DrumWall(KitRecipe p, Vector3 at, int seed)
+    static void DrumWall(KitRecipe p, Vector3 at)
     {
         foreach (var (look, size, z) in new[] { (BoneSkin.Honey, 0.9f, 0f), (Pale, 0.8f, 0.05f), (Red, 0.24f, 0.08f) })
             p.near.Add(new KitSolid(SolidShape.Smooth, look, p.parts.Count - 1, at + Vector3.forward * z, new Vector3(size, 0.08f, size), Quaternion.Euler(90f, 0f, 0f), 20));

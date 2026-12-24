@@ -8,31 +8,9 @@ public enum BoneHour { Dawn, Noon, Dusk }
 
 public static class BoneTownSums
 {
-    sealed class Net
+    static readonly Lazy<TownNet<BoneWay>> net = new(() =>
     {
-        public readonly List<Vector2> at = new();
-        public readonly List<BoneWay> of = new();
-        public readonly List<List<(int to, float far)>> next = new();
-
-        public int Add(Vector2 p, BoneWay way)
-        {
-            at.Add(p);
-            of.Add(way);
-            next.Add(new List<(int, float)>());
-            return at.Count - 1;
-        }
-
-        public void Join(int a, int b)
-        {
-            float d = Vector2.Distance(at[a], at[b]);
-            next[a].Add((b, d));
-            next[b].Add((a, d));
-        }
-    }
-
-    static readonly Lazy<Net> net = new(() =>
-    {
-        var n = new Net();
+        var n = new TownNet<BoneWay>();
         foreach (var w in BoneLandingWays.All)
         {
             int was = -1;
@@ -51,7 +29,7 @@ public static class BoneTownSums
         }
         for (int i = 0; i < ways; i++)
             for (int j = i + 1; j < ways; j++)
-                if (n.of[i] != n.of[j] && Vector2.Distance(n.at[i], n.at[j]) < Mathf.Min(n.of[i].half + n.of[j].half, 2.6f) + 0.5f) n.Join(i, j);
+                if (n.way[i] != n.way[j] && Vector2.Distance(n.at[i], n.at[j]) < Mathf.Min(n.way[i].half + n.way[j].half, 2.6f) + 0.5f) n.Join(i, j);
         return n;
     });
 
@@ -169,7 +147,7 @@ public static class BoneTownSums
             Go(Beach, Landing, 3);
             Go(Landing, BoneLandingWays.MarketPlace.at, 12);
         }
-        return passed.Select(p => (n.at[p.Key.Item1], n.at[p.Key.Item2], n.of[p.Key.Item1] ?? n.of[p.Key.Item2], p.Value)).ToList();
+        return passed.Select(p => (n.at[p.Key.Item1], n.at[p.Key.Item2], n.way[p.Key.Item1] ?? n.way[p.Key.Item2], p.Value)).ToList();
     }
 
     public static int Busiest(BoneHour hour, string way)

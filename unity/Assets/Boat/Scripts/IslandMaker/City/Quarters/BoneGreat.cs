@@ -89,7 +89,7 @@ public static class BoneGreat
                 foreach (bool back in new[] { false, true })
                     new Grown(r) { shown = GrownShown.Whole }.Sheet(3, 6, (k, j) => new Vector3(mid + side * half * 0.82f + (k / 3f - 0.5f) * 1.5f, y - 0.1f - 1.15f * j, z + 0.12f * Mathf.Sin(k * 2.1f + j * 0.8f)), (k, j) => j == 4 || k == 1 && j is > 0 and < 4 ? BoneSkin.Ivory : BoneSkin.Ochre, false, back);
         }
-        HallFloor(r, b, mid, seed);
+        HallFloor(r, mid, seed);
         Ear(r, new Vector3(mid, 0f, HallZ(Pairs - 1) - 1.5f), seed);
         r.Door(mid, 8f, 6f, HallFirst);
         r.canopies.Add(new KitCanopy(new Vector3(mid, 16f, b.deep * 0.35f), 11f));
@@ -104,7 +104,7 @@ public static class BoneGreat
         foreach (float s in new[] { -0.36f, 0.36f }) BoneSkin.Drum(r, at + by * new Vector3(s * length, -0.06f, 0f), 0.42f, 0.42f, seed + 3);
     }
 
-    static void HallFloor(KitRecipe r, SettlementBuilding b, float mid, int seed)
+    static void HallFloor(KitRecipe r, float mid, int seed)
     {
         for (int i = 0; i < 26; i++) BoneSkin.Paver(r, new Vector3(mid, -0.01f, 2.2f + 2.45f * i), 0f, 2.1f, 1.9f, 0.7f, seed + i * 3);
         foreach (int side in new[] { -1, 1 })

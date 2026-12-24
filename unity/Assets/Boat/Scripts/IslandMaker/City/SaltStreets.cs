@@ -135,7 +135,7 @@ public static class SaltStreets
                 if (Mathf.Abs(Vector2.Dot(d, b.building.Across)) < b.building.wide * 0.5f + 0.2f && Mathf.Abs(Vector2.Dot(d, b.building.front)) < b.building.deep * 0.5f + 0.2f) return;
             }
             var y = New("lamp post", x, z);
-            SaltParts.LampPost(y.r, y.W(x, up, z), (int)(x * 3f + z));
+            SaltParts.LampPost(y.r, y.W(x, up, z));
             p.lamps.Add(new Vector3(x, up + 2.7f, z));
         }
         for (int k = 0; k < 6; k++) Post(k % 2 == 0 ? 236.3f : 243.7f, 87f + 11.4f * k, 1.55f);
@@ -158,7 +158,7 @@ public static class SaltStreets
             var y = New("dike beacon", x, x is 141f or 389f ? 268f : 153f);
             float z = x is 141f or 389f ? 268f : 153f;
             float off = x is 141f ? -1.6f : x is 389f ? 1.6f : 0f, back = off == 0f ? -1.6f : 0f;
-            SaltParts.LampPost(y.r, y.W(x + off, SaltGround.DikeTop, z + back), (int)x);
+            SaltParts.LampPost(y.r, y.W(x + off, SaltGround.DikeTop, z + back));
             p.lamps.Add(new Vector3(x, 4.9f, z));
         }
     }
@@ -211,7 +211,7 @@ public static class SaltStreets
         }
     }
 
-    public static void Wells(Func<string, float, float, SaltYard> New, SaltQuarterPlan p)
+    public static void Wells(Func<string, float, float, SaltYard> New)
     {
         var n = New("the lane well", 223.4f, 183f);
         n.Box(Pillar, 222.8f, Land, 182.3f, 224.4f, Land + 0.72f, 184.1f);

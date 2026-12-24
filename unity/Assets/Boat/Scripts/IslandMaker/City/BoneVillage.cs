@@ -242,13 +242,11 @@ public static class BoneVillage
 
     static float Reach(Vector2 front, float w, float d, Vector2 axis) => Mathf.Abs(Vector2.Dot(new Vector2(front.y, -front.x), axis)) * w * 0.5f + Mathf.Abs(Vector2.Dot(front, axis)) * d * 0.5f;
 
-    public static int BlueprintOf(KitRecipe r) => r.variant.tall * 2 + r.variant.extra;
-
     public static readonly Vector2 PictureWind = new Vector2(0.6f, 0.8f);
 
     public static void Make(KitRecipe r)
     {
-        var plan = Plan(BlueprintOf(r), r.seed, PictureWind.normalized);
+        var plan = Plan(BoneFarmstead.BlueprintOf(r), r.seed, PictureWind.normalized);
         var shift = new Vector2(Wide * 0.5f, 8f);
         r.Begin(KitPart.Footing, Sand);
         foreach (var st in plan.streets)
@@ -274,20 +272,14 @@ public static class BoneVillage
         int s = seed * 31 + Mathf.RoundToInt(p.at.x * 7f) * 131 + Mathf.RoundToInt(p.at.y * 7f);
         switch (p.piece)
         {
-            case VillagePiece.House: return Home(city, BuildingRole.House, p, s, p.form);
-            case VillagePiece.Hut: return Home(city, BuildingRole.PoorHouse, p, s, BoneCityHuts.SingleHut);
+            case VillagePiece.House: return BoneFarmstead.Home(city, BuildingRole.House, p.frontage, p.depth, s, p.form);
+            case VillagePiece.Hut: return BoneFarmstead.Home(city, BuildingRole.PoorHouse, p.frontage, p.depth, s, BoneCityHuts.SingleHut);
             case VillagePiece.Play: return KitBuildings.Play(city, p.thing, p.frontage, p.depth);
             case VillagePiece.Fence: return KitBuildings.Settlement(city, SettlementRole.Fence, p.frontage, p.depth, s);
             case VillagePiece.Midden: return KitBuildings.Settlement(city, SettlementRole.Midden, p.frontage, p.depth, s);
             case VillagePiece.Rack: return KitBuildings.Settlement(city, SettlementRole.Rack, p.frontage, p.depth, s);
         }
         return null;
-    }
-
-    static KitRecipe Home(string city, BuildingRole role, VillageThing p, int seed, int blueprint)
-    {
-        var type = KitBuildings.HomeOf(city, role);
-        return type != null ? KitBlueprints.Make(city, type, p.frontage, p.depth, seed, blueprint) : null;
     }
 
     public static readonly KitType Kind = new KitType(Name, BuildingRole.House, true, Wide, Deep, Make, "a village of the city's own pieces and plan on the hinterland: rib houses and kelp huts along a short spine with rib lanes off it, round a small play green, a bone midden downwind and kelp racks, its road from the city");

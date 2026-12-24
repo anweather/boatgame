@@ -80,7 +80,7 @@ public static class BoneCityGreat
             foreach (var (a, b) in new[] { (from, gapMid - gapHalf), (gapMid + gapHalf, to) })
             {
                 if (b - a < bay) continue;
-                MarketRow(r, a, b, zLo, zHi, bay, rise, v.age, row == 0);
+                MarketRow(r, a, b, zLo, zHi, bay, rise, v.age);
                 for (float x = a + 1.4f; x < b - 1f; x += 3.2f) r.Place(stall, x, (zLo + zHi) * 0.5f, row == 0 ? 180f : 0f);
             }
         }
@@ -95,7 +95,7 @@ public static class BoneCityGreat
         r.Block(SolidShape.Box, Shingle, new Vector3(x0, 0f, z0), new Vector3(x0 + w, 0.08f, z0 + d));
     }
 
-    static void MarketRow(KitRecipe r, float from, float to, float zLo, float zHi, float bay, float rise, int age, bool front)
+    static void MarketRow(KitRecipe r, float from, float to, float zLo, float zHi, float bay, float rise, int age)
     {
         int arches = Mathf.Max(2, Mathf.RoundToInt((to - from) / bay) + 1);
         float step = (to - from) / (arches - 1), foot = 0.3f;

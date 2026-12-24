@@ -262,7 +262,7 @@ public static class BoneParts
         foreach (float s in new[] { -0.04f, 0.04f }) Part(SolidShape.Box, CityLooks.OchreBoard, new Vector3(s, 0.06f, 0f), new Vector3(0.015f, 0.14f, 0.015f), 0f);
     }
 
-    public static void Sign(KitRecipe r, Vector3 from, float turn, string kind, int seed)
+    public static void Sign(KitRecipe r, Vector3 from, float turn, string kind)
     {
         var by = Quaternion.Euler(0f, turn, 0f);
         Vector3 At(float x, float y, float z) => from + by * new Vector3(x, y, z);

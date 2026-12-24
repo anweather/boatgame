@@ -204,7 +204,7 @@ public static class SaltStore
         }
         r.Within = false;
         SaltFloors.Paved(r, c.x - reach, c.z - reach, c.x + reach, c.z + reach, 0f, seed, Block, Pillar, 1.5f);
-        Heap(r, c, seed);
+        Heap(r, c);
         Beam(r, c, seed);
         r.Within = true;
         foreach (var (x, z, look, reach2) in new[] { (-12f, 12f, Rose, 2.6f), (12f, 12f, Old, 2.7f), (12f, -3.5f, Block, 2.2f), (12f, 4.5f, Pillar, 2.5f) }) SaltParts.Heap(r, c + V(x, 0f, z), reach2, reach2 * 0.72f, look, seed + (int)(x + z), true, 16);
@@ -219,7 +219,7 @@ public static class SaltStore
 
     public static float HeapAt(float d) => HeapHigh * Mathf.Clamp01(1f - d / HeapReach) * (1f - 0.12f * Mathf.Clamp01(1f - d / 1.6f));
 
-    static void Heap(KitRecipe r, Vector3 c, int seed)
+    static void Heap(KitRecipe r, Vector3 c)
     {
         var g = new Grown(r);
         const int n = 40, rings = 12;

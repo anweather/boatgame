@@ -12,7 +12,7 @@ public static class GiantLandingShell
 
     public static float U(int seed, int k, int salt) => CapGrowth.U(seed, k, salt);
 
-    public static void Raft(KitRecipe r, Grown g, SettlementBuilding h, Func<Vector2, float> ground, float x0, float x1, float z0, float z1, float every = 0.24f)
+    public static void Raft(KitRecipe r, Grown g, Func<Vector2, float> ground, float x0, float x1, float z0, float z1, float every = 0.24f)
     {
         r.Begin(KitPart.Post, Thicket);
         int n = 0;

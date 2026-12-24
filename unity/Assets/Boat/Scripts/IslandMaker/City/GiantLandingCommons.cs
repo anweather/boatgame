@@ -26,7 +26,7 @@ public static class GiantLandingCommons
         var g = new Grown(r) { thrifty = true };
         float cx = h.wide * 0.5f, half = cx - 0.15f, porch = 2.6f;
         var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves, rise = h.rise, front = porch - 0.6f, wall = porch, ends = h.deep - 0.8f, back = h.deep - 0.05f, lip = 1.2f, droop = 0.4f, close = 0.86f, number = 77, bands = 3, rows = 15, across = 13, crest = true };
-        Raft(r, g, h, ground, 0.3f, h.wide - 0.3f, 0f, h.deep - 0.9f);
+        Raft(r, g, ground, 0.3f, h.wide - 0.3f, 0f, h.deep - 0.9f);
         GiantGrowth.Shell(g, f);
         var shape = Shape(f, porch, h.deep - 0.8f, 0.38f);
         var room = GiantRooms.Lit(r, shape, 1.2f, 4.8f);
@@ -63,7 +63,7 @@ public static class GiantLandingCommons
         var g = new Grown(r) { thrifty = true };
         float cx = h.wide * 0.5f, ridge = h.eaves + h.rise, z0 = 0.9f, z1 = h.deep - 0.5f;
         const int frames = 6;
-        Raft(r, g, h, ground, 0.6f, h.wide - 0.6f, 0f, h.deep - 0.3f, 0.3f);
+        Raft(r, g, ground, 0.6f, h.wide - 0.6f, 0f, h.deep - 0.3f, 0.3f);
         float Sag(float t) => ridge - 0.5f * Mathf.Sin(Mathf.PI * Mathf.Repeat(t * (frames - 1f), 1f)) * 0.35f;
         for (int k = 0; k < frames; k++)
         {

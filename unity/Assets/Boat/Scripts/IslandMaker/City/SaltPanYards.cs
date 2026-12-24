@@ -102,7 +102,7 @@ public static class SaltPanYards
         }
     }
 
-    public static void WorksYards(Func<string, float, float, SaltYard> New, SaltQuarterPlan p)
+    public static void WorksYards(Func<string, float, float, SaltYard> New)
     {
         for (int k = 0; k < 3; k++)
         {

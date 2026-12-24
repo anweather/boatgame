@@ -96,8 +96,8 @@ public static class BoneLandingKit
                 BoneHumps.Screen(roof, mid, z, hump.Grown(-0.04f), ahead ? -1 : 1, seed + (ahead ? 1 : 2), s);
             }
             BoneParts.Merge(r, roof, new Vector3(0f, high - 0.12f, 0f), 0f);
-            if (store) Hoist(r, mid, front, high, seed);
-            else Jaw(r, mid, left, right, front, back, high, rise, seed);
+            if (store) Hoist(r, mid, front, high);
+            else Jaw(r, mid, left, right, front, back, high, rise);
         }
         for (int i = 0; i < (shop ? 5 : 3); i++)
         {
@@ -109,7 +109,7 @@ public static class BoneLandingKit
         {
             BoneParts.Awning(r, left - 0.1f, right + 0.1f, -0.62f, front + 0.2f, 2.32f, 2.6f, seed + 4, s, BoneHumps.Dyed);
             foreach (float x in new[] { left + 0.05f, right - 0.05f }) BoneParts.Bowed(r, BoneParts.Rib, new Vector3(x, 1.35f, front), new Vector3(x, 2.36f, -0.5f), Vector3.back * 0.12f, 0.05f, 0.035f, 3);
-            BoneParts.Sign(r, new Vector3(left + 0.35f, 3.05f, front), 0f, "oil seller", seed);
+            BoneParts.Sign(r, new Vector3(left + 0.35f, 3.05f, front), 0f, "oil seller");
         }
         r.Block(SolidShape.Box, BoneParts.Vertebra, new Vector3(left, 0f, front), new Vector3(right, high, back));
         if (!shop) r.Block(SolidShape.Prism, BoneParts.Kelp, new Vector3(left, high, front), new Vector3(right, high + 2f, back));
@@ -140,7 +140,7 @@ public static class BoneLandingKit
         Rim(new Vector3(left + 0.22f, y, front + 0.4f), new Vector3(left + 0.22f, y, back - 0.2f), 80);
     }
 
-    static void Hoist(KitRecipe r, float mid, float front, float high, int seed)
+    static void Hoist(KitRecipe r, float mid, float front, float high)
     {
         BoneParts.Slab(r, CityLooks.WornPlank, new Vector3(mid, 3.68f, front + 0.22f), new Vector3(1.6f, 1.55f, 0.08f), Quaternion.identity);
         foreach (float y in new[] { 3.2f, 4.15f }) BoneParts.Bowed(r, BoneParts.Rib, new Vector3(mid - 0.8f, y, front + 0.12f), new Vector3(mid + 0.8f, y, front + 0.12f), Vector3.zero, 0.05f, 0.045f, 1, KitPart.Beam);
@@ -153,7 +153,7 @@ public static class BoneLandingKit
         BoneParts.Slab(r, CityLooks.Rope, new Vector3(mid, 2.75f, front - 1.8f), new Vector3(0.44f, 0.07f, 0.34f), Quaternion.identity);
     }
 
-    static void Jaw(KitRecipe r, float mid, float left, float right, float front, float back, float high, float rise, int seed)
+    static void Jaw(KitRecipe r, float mid, float left, float right, float front, float back, float high, float rise)
     {
         foreach (float s in new[] { -1f, 1f })
         {

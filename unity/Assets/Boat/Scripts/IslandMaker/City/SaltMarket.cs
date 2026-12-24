@@ -43,7 +43,7 @@ public static class SaltMarket
         SaltParts.Lantern(y.r, L(0f, 1.95f, -1.05f), 0.28f, true);
     }
 
-    public static void MarketSquare(Func<string, float, float, SaltYard> New, SaltQuarterPlan p)
+    public static void MarketSquare(Func<string, float, float, SaltYard> New)
     {
         foreach (var (x, z, turn, goods, seed) in new[] { (230.4f, 211.4f, 90f, "cloth", 2), (234f, 214.6f, 0f, "shrimp", 11), (230.2f, 228.4f, 90f, "salt", 3), (233.6f, 230.6f, 0f, "dates", 4), (247f, 231.6f, 200f, "glass", 5), (251.4f, 233f, 180f, "bread", 13), (259.6f, 236f, 180f, "shrimp", 6), (246.2f, 206.4f, 20f, "bread", 9), (259.4f, 213f, -80f, "salt", 8) }) Stall(New, x, z, turn, goods, seed);
         foreach (var (x0, z0, wide, deep, seed) in new[] { (227.8f, 209.8f, 8.4f, 6.4f, 3), (228.4f, 226.4f, 7f, 5.6f, 4), (244.6f, 229.6f, 8.2f, 5.4f, 5) })
