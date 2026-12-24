@@ -24,7 +24,7 @@ islandmaker         59     370      57      20     122
 legend               1      29       2       6      10
 citykind             0       0       0       0       0
 chart                1       6       2       2       2
-asks                 0       1       0       0       0
+asks                 0       2       0       0       0
 save                 0       0       0       2       3
 air                  0       1       6       0       0
 far                  1       2      13       0       1

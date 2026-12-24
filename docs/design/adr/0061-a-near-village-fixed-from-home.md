@@ -36,4 +36,6 @@ village as the first other village a crew reaches). Built in the core by #1571, 
   (about 155, 65, 35 and 45 coins on seed 1's numbers) and then nothing, because both chests are down to what they keep
   back. Nothing but the crew carries coins to the village. A trade ship's call or a barter for goods would mend it; that is
   a choice for the loop, not made here.
+- **Measured since (#1728, 2026-12-24):** with the village's own board and a parcel each way a pair earns about a fifth more in the first four hours of play than at home alone, and both chests
+  are down to what they keep back by the sixth to eighth hour (`docs/design/studies/near-board-1728/`). What fills them again is still open.
 - **Amends:** D56 (the order of work), D26 and D55 (the islands not made from the world's seed now also name the near isle).

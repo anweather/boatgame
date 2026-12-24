@@ -110,6 +110,7 @@ public static class TradeThings
         AskPlaces.CoconutGood => CarriedParts.Coconut(NutSize),
         AskPlaces.FlaxGood => CarriedParts.FlaxBundle(FlaxThick, FlaxThick * 0.8f, FlaxLong),
         AskPlaces.ResinGood => CarriedParts.ResinLump(0.14f),
+        Parcels.Good => CarriedParts.Parcel(),
         _ => CarriedParts.Fish(FishLong, FishThick),
     };
 
@@ -122,6 +123,7 @@ public static class TradeThings
         AskPlaces.FlaxGood => FlaxThick * 0.42f,
         AskPlaces.ResinGood => 0.05f,
         AskPlaces.FishGood => FishThick * 0.3f,
+        Parcels.Good => CarriedParts.ParcelHigh * 0.5f,
         _ => 0.1f,
     };
 

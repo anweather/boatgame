@@ -27,6 +27,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 
 | Path | What it is |
 |---|---|
+| `design/studies/near-board-1728/` | The near village's board in the first hours: what a pair earns with it and without, and when both chests run dry (#1728) |
 | `design/studies/1706-storms-at-home/` | The ordinary storms over home: how often, what a crew ashore and one at sea can do, what it costs, what tells the great one apart; a film |
 | `design/studies/no-arrow-at-sea/` | The boat off the chart out of sight of known land (#1670): what tells a crew the way, sign by sign, and how often crews miss, are lost and find land: `-no-arrow-at-sea` |
 | `design/studies/1153-before-the-storm/` | The home village's hour before a storm: who does what, the sail that calls a crew home, what is left when all is shut, and the mending after; a film |

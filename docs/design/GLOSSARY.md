@@ -177,6 +177,10 @@ and the sailing word follows once in brackets.
 : The mat before a stall (#1564): a thing let go on it is answered within a second by coins laid beside it, for all of that kind lying there.
   A hand closed on the coins sells it; the thing taken back takes the coins away.
 
+**Parcel**
+: What one village sends the other (#1728, `Parcels`): a token on the board that puts a wrapped thing in the hand that takes it, given by laying it on the other
+  village's giving mat, where it is paid (pay on delivery). It goes between two of one family. Wet, it is paid all the same; lost, it is owned up to by closing on its token, and nobody scolds.
+
 **The gull's tax**
 : The one fish a day a gull takes at home's stall (#1564), circling in plain sight first; a fish somebody stands by is left alone.
 

@@ -1,4 +1,4 @@
-// The second village's people answering a raised hand (#1724; VillageTalking, TalkTowns.Near, PeopleLines.Near): each of the twelve asked where they are, at noon, at dusk and in the rain, has something of their own to say, on three evenings nothing twice; two crews in two villages at once are told what is said in theirs and nothing of the other's, out of one book that is saved and read; whoever joins late sees the talk; nobody is kept from the raft that leaves with them; what each village sees of the crew is its own; and in a shower the flax is in and the white pans are covered.
+// The second village's people answering a raised hand (#1724; VillageTalking, TalkTowns.Near, PeopleLines.Near): each of the twelve asked where they are, at noon, at dusk and in the rain, has something of their own to say, on three evenings nothing twice; two crews in two villages at once are told what is said in theirs and nothing of the other's, out of one book that is saved and read; whoever joins late sees the talk; nobody is kept from the raft that leaves with them; what each village sees of the crew is its own; the four with family at home speak first of the parcel that has come to them, dry, wet or lost, and nobody else does; all twelve speak of the great storm over home while its swell comes and once it has gone over, and of neither before; and in a shower the flax is in and the white pans are covered.
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -297,6 +297,81 @@ public class NearVillageTalksTests
         book.Say("near/none", 1);
         book.Done("sail-word", when.evening - 5);
         Assert.IsTrue(OwnWords.Pick(folk[NearVillageFolk.Vaea], when, book).words.StartsWith("Nearly done, she says?"), "a word from home is given");
+    }
+
+    [Test]
+    public void WhoAParcelIsForSpeaksOfItFirstAndNobodyElseDoes()
+    {
+        var home = HomeVillageAlive.Of(IslandPlan.Home(1), rows, frames, Day);
+        var near = Village();
+        var pairs = new HashSet<(int, int)>();
+        foreach (int giver in new[] { HomeSea.Home, AskPlaces.Near })
+            for (int day = 0; day < 40; day++)
+            {
+                var ask = new Ask { giver = giver, archetype = CarryAsk.Kind, offered = day * GameDay.Seconds, onDelivery = true };
+                var (from, to) = ParcelKin.Of(1, ask);
+                Assert.AreEqual((from, to), ParcelKin.Of(1, ask));
+                pairs.Add(giver == HomeSea.Home ? (from, to) : (to, from));
+            }
+        Assert.AreEqual(4, pairs.Count, "each of the four families, both ways");
+        foreach (var (alive, whose) in new (LiveVillage, IEnumerable<int>)[] { (home, pairs.Select(p => p.Item1)), (near, pairs.Select(p => p.Item2)) })
+            foreach (int who in whose)
+                foreach (string deed in CrewWatched.OfOne)
+                {
+                    var book = new SpokenBook();
+                    var talking = new VillageTalking(alive, acting, book);
+                    double now = World_(alive, alive.SecondsAt(9f));
+                    var when = talking.round.WhenAt(now);
+                    book.DoneFirst(CrewWatched.Near, when.evening);
+                    book.DoneFirst(CrewWatched.At(alive.Folk.town.cast, CrewWatched.Back), when.evening);
+                    var one = alive.Folk.people[who];
+                    OwnWords.Said(one, OwnWords.Pick(one, when, book), when, book);
+                    talking.ComesTo(who, deed, now);
+                    CollectionAssert.AreEqual(new[] { deed }, OwnWords.Pick(one, when, book).done, $"{one.name} of {deed}");
+                    foreach (var p in alive.Folk.people.Where(p => p != one)) Assert.IsFalse(OwnWords.Of(p).Any(l => l.done.Any(CrewWatched.OfOne.Contains) && OwnWords.May(l, p, when, book)), p.name);
+                    var read = new SpokenBook();
+                    Assert.AreEqual(SpokenBook.ReadAs.Read, read.Take(book.Text()));
+                    Assert.AreEqual(deed, OwnWords.Pick(one, when, read).done.Single(), "after a load");
+                }
+    }
+
+    [Test]
+    public void AllTwelveSpeakOfTheStormOverHomeOnceTheySeeItComeAndOnceItIsGoneAndNotBefore()
+    {
+        var pace = RuiningStorm.Begin(PaceSettings.Default, 20 * GameDay.Seconds);
+        var v = Village();
+        var book = new SpokenBook();
+        var talking = new VillageTalking(v, acting, book);
+        var folk = v.Folk.people;
+        string Said(Person p, SpokenWhen when) => OwnWords.Pick(p, when, book)?.done.FirstOrDefault();
+        void NoneOf(params string[] deeds)
+        {
+            foreach (string d in deeds) Assert.IsFalse(book.Has(CrewWatched.At(PeopleLines.Near, d)), d);
+        }
+        talking.SeesTheStormOverHome(PaceSettings.Default, 90 * GameDay.Seconds);
+        talking.SeesTheStormOverHome(pace, RuiningStorm.BegunAt(pace) - 1.0);
+        talking.SeesTheStormOverHome(pace, RuiningStorm.BegunAt(pace) + 5.0);
+        NoneOf(CrewWatched.Swell, CrewWatched.Ruin);
+        double comes = RuiningStorm.OverheadAt(pace) - 60.0, over = RuiningStorm.OverheadAt(pace) + 60.0, gone = RuiningStorm.PastAt(pace) + 60.0;
+        talking.SeesTheStormOverHome(pace, comes);
+        NoneOf(CrewWatched.Ruin);
+        var when = talking.round.WhenAt(comes);
+        foreach (var p in folk) Assert.AreEqual(CrewWatched.Swell, Said(p, when), p.name);
+        talking.SeesTheStormOverHome(pace, over);
+        NoneOf(CrewWatched.Ruin);
+        talking.SeesTheStormOverHome(pace, gone);
+        when = talking.round.WhenAt(gone);
+        when.evening += 1;
+        foreach (var p in folk)
+        {
+            Assert.IsTrue(OwnWords.Of(p).Any(l => l.done.Contains(CrewWatched.Ruin) && OwnWords.May(l, p, when, book)), p.name);
+            Assert.IsFalse(OwnWords.Hushed(p, book), $"{p.name} has their own days still");
+        }
+        Assert.IsFalse(book.Has(CrewWatched.Ruin) || book.Has(CrewWatched.Swell), "home's own is home's");
+        var late = new SpokenBook();
+        new VillageTalking(v, acting, late).SeesTheStormOverHome(pace, gone);
+        Assert.IsFalse(late.Has(CrewWatched.At(PeopleLines.Near, CrewWatched.Swell)), "who comes after it hears nothing of its signs");
+        foreach (var p in folk) CollectionAssert.Contains(OwnWords.Pick(p, talking.round.WhenAt(gone), late).done, CrewWatched.Ruin, p.name);
     }
 
     [Test]
