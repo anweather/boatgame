@@ -293,7 +293,10 @@ ColumnHere ColumnAt(float3 world, float2 bent, float footprint)
 static const int Threads = 3;
 static const float4 ThreadAt[Threads] = { float4(-335.0, 131.0, -1.0, 0.0), float4(-330.0, -141.0, -1.0, 0.0), float4(-112.0, 226.0, 0.3, -0.954) };
 static const float2 ThreadFrom[Threads] = { float2(20.0, 152.0), float2(1.0, 140.0), float2(1.0, 145.0) };
+#ifndef BOAT_FALLS_CLOCK
+#define BOAT_FALLS_CLOCK
 float _FallsClock;
+#endif
 
 float2 FlowThreads(float3 p, float3 n, float footprint, float fallen)
 {

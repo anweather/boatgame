@@ -17,6 +17,16 @@ public static class CliffsKept
         _ => "basalt",
     };
 
+    public static LayerPage PageOf(string biome) => biome switch
+    {
+        "downs" => LayerPage.ChalkWithFlints,
+        "thorn" or "birdmount" or "rust" => LayerPage.SandstoneLedges,
+        "jungle" or "cone" or "moor" or "bamboo" or "ashgarden" or "glowmoss" or "palms" => LayerPage.BasaltFlows,
+        _ => null,
+    };
+
+    public const float WetFrom = 0.6f;
+
     public static List<KeptRound> Of(MadeGround ground, IslandSites sites, IEnumerable<ForestTrees.Tree> trees, IEnumerable<GrownPalm> palms, System.Func<Vector2, bool> built, int n, float step)
     {
         var standing = new List<Vector2>();

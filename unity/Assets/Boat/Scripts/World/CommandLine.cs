@@ -77,6 +77,7 @@ public static class CommandLine
         new("-city-walk", "measure", "off"),
         new("-city-walk-street", "measure", "off"),
         new("-city-weigh", "city", "off"),
+        new("-cliffs-in-layers", "landplan", "off: with -broken-cliffs, every cliff's broken rock is blocks of no order (on: basalt flows, chalk with flint lines, sandstone ledges)"),
         new("-cloud-fluff", "sky", "off: the heaps as smooth as before (a number after it: the strength, 1 when none)", "#1518"),
         new("-cloud-gold", "sky", "off: the clouds lit in a low sun as the air gives it (a number after it: the strength, 1 when none)", "#1526"),
         new("-cloud-rim", "sky", "off: no rim on the clouds' thin edges toward a low sun beyond what the light gives (a number after it: the strength, 1 when none)", "#1492"),

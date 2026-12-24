@@ -1,0 +1,250 @@
+// A cliff built as its rock was laid (#1660), the Evening Door's way (LavaFlows) made one rule for any island: layers one on the other, each of its own thickness, all dipping one way; in each a soft foot eaten back, the stone over it parted into columns, blocks or plates that stand whole or are gone, a worn top; each layer standing back from the one beneath. A page of numbers (LayerPage) says how for one kind of rock: basalt flows, chalk with flint lines, sandstone ledges. Sums of whole-number hashes, + - x / and square roots alone, so every machine has the same rock. Shaders/RockLayers.hlsl counts by the same functions (StoneLayersTests). Metres round the island's middle, height over the sea.
+using UnityEngine;
+
+public enum LayerBreak { Columns, Blocks, Plates }
+
+public enum LayerPart { Soft, Stone, Mass, Top }
+
+public sealed class LayerPage
+{
+    public string name, rock, like;
+    public float thick, uneven, dip, dipEast, dipNorth, swell;
+    public float softLeast, softMost, softBack;
+    public LayerBreak breaks;
+    public float wide, standing, relief, stubs;
+    public float upright, ledge, climbs, nose, noseWide, gully, gullyWide, worn, notch;
+    public float lineEvery, lineWide, lineDark, stripes, runs, threads, birds, plants;
+    public Vector3 colour, softColour;
+    public float own;
+
+    public static readonly LayerPage BasaltFlows = new()
+    {
+        name = "basalt flows", rock = "basalt", like = "Skaros on Santorini, the Faroes",
+        thick = 15f, uneven = 0.8f, dip = 0.045f, dipEast = 0.6f, dipNorth = 0.8f, swell = 1.6f,
+        softLeast = 0.9f, softMost = 2.4f, softBack = 1.6f,
+        breaks = LayerBreak.Columns, wide = 1.6f, standing = 0.55f, relief = 0.75f, stubs = 0f,
+        upright = 0.5f, ledge = 2.6f, climbs = 0.5f, nose = 3f, noseWide = 27f, gully = 3.6f, gullyWide = 0.15f, worn = 1.5f, notch = 0.8f,
+        lineEvery = 0f, lineWide = 0f, lineDark = 0f, stripes = 0.34f, runs = 0.8f, threads = 1f, birds = 0f, plants = 1f,
+        colour = new Vector3(0.125f, 0.114f, 0.102f), softColour = new Vector3(0.165f, 0.07f, 0.043f), own = 0.8f,
+    };
+
+    public static readonly LayerPage ChalkWithFlints = new()
+    {
+        name = "chalk with flint lines", rock = "chalk", like = "Møns Klint, the Seven Sisters",
+        thick = 9f, uneven = 0.6f, dip = 0.02f, dipEast = -0.8f, dipNorth = 0.6f, swell = 1.1f,
+        softLeast = 0.2f, softMost = 0.45f, softBack = 0.3f,
+        breaks = LayerBreak.Plates, wide = 7.5f, standing = 1f, relief = 1.1f, stubs = 0f,
+        upright = 0f, ledge = 0f, climbs = 0f, nose = 5f, noseWide = 21f, gully = 3.4f, gullyWide = 0.1f, worn = 0f, notch = 1.1f,
+        lineEvery = 1.4f, lineWide = 0.1f, lineDark = 0.62f, stripes = 0.07f, runs = 0.36f, threads = 0f, birds = -0.6f, plants = 0.25f,
+        colour = new Vector3(0.58f, 0.56f, 0.495f), softColour = new Vector3(0.4f, 0.375f, 0.285f), own = 0.9f,
+    };
+
+    public static readonly LayerPage SandstoneLedges = new()
+    {
+        name = "sandstone ledges", rock = "sandstone", like = "the Noup of Noss, Kalbarri",
+        thick = 3.9f, uneven = 0.95f, dip = 0.06f, dipEast = -0.6f, dipNorth = 0.8f, swell = 0.8f,
+        softLeast = 0.4f, softMost = 1.1f, softBack = 1.3f,
+        breaks = LayerBreak.Blocks, wide = 3.7f, standing = 1f, relief = 1.2f, stubs = 0f,
+        upright = 0.95f, ledge = 1.5f, climbs = 0.25f, nose = 3.8f, noseWide = 23f, gully = 4.2f, gullyWide = 0.13f, worn = 0.35f, notch = 1f,
+        lineEvery = 0.95f, lineWide = 0.24f, lineDark = 0.34f, stripes = 0.34f, runs = 0.5f, threads = 0f, birds = 0.7f, plants = 0.5f,
+        colour = new Vector3(0.36f, 0.215f, 0.125f), softColour = new Vector3(0.2f, 0.115f, 0.07f), own = 0.85f,
+    };
+
+    public static readonly LayerPage[] All = { BasaltFlows, ChalkWithFlints, SandstoneLedges };
+
+    public static LayerPage Of(string name) => System.Array.Find(All, p => p.name == name);
+
+    public const float WholeSize = 70f, LeastSize = 0.45f, MostSize = 1.2f;
+
+    public float SizeFor(float tall) => breaks == LayerBreak.Columns ? Mathf.Clamp(tall / WholeSize, LeastSize, MostSize) : 1f;
+}
+
+public readonly struct LayerHere
+{
+    public readonly int layer;
+    public readonly float up, thick, soft, stone, top;
+
+    public LayerHere(int layer, float up, float thick, float soft, float stone, float top)
+    {
+        this.layer = layer;
+        this.up = up;
+        this.thick = thick;
+        this.soft = soft;
+        this.stone = stone;
+        this.top = top;
+    }
+
+    public LayerPart Part => up < soft ? LayerPart.Soft : up < stone ? LayerPart.Stone : up < top ? LayerPart.Mass : LayerPart.Top;
+
+    public LayerHere Higher(float by) => new(layer, up + by, thick, soft, stone, top);
+}
+
+public struct LayerJoint
+{
+    public int i, j, layer, made;
+    public float x, z;
+
+    public bool Any => made != 0;
+    public bool Same(in LayerJoint o) => i == o.i && j == o.j && layer == o.layer && made == o.made;
+}
+
+public sealed class StoneLayers
+{
+    public const float RowApart = 0.866f, Strays = 0.5f, LineStrays = 0.85f, SwellWide = 90f, East = 0.8f, North = 0.6f, BlockLong = 1.35f, SoftMost = 0.3f, TopShare = 0.16f;
+    public const int EdgeSalt = 501, SwellSalt = 502, ColumnSalt = 503, BlockSalt = 504, ReliefSalt = 505, NoseSalt = 506, GullySalt = 507, LedgeSalt = 508, MassSalt = 509;
+
+    public readonly LayerPage page;
+    public readonly int seed;
+    public readonly float thick, size, dipEast, dipNorth, threads;
+
+    public StoneLayers(LayerPage page, int seed, float tall, bool wet = false)
+    {
+        threads = wet ? page.threads : 0f;
+        this.page = page;
+        this.seed = seed & 0xfff;
+        size = page.SizeFor(tall);
+        thick = page.thick * size;
+        dipEast = page.dip * page.dipEast;
+        dipNorth = page.dip * page.dipNorth;
+    }
+
+    public Vector4 Laid => new(thick, page.uneven, dipEast, dipNorth);
+    public Vector4 Bedded => new(page.swell, seed, page.softLeast * size, page.softMost * size);
+    public Vector4 Parted => new((int)page.breaks, page.wide, page.standing, page.gullyWide);
+    public Vector4 Lined => new(page.lineEvery, page.lineWide, page.lineDark, page.stripes);
+    public Vector4 Watered => new(page.runs, threads, 1f / GullyApart, page.birds);
+
+    public static uint Hash(int i, int j, int k)
+    {
+        uint h = 0xBE7A0C35u ^ (uint)i * 0x85EBCA77u ^ (uint)j * 0xC2B2AE3Du ^ (uint)k * 0x27D4EB2Fu;
+        h ^= h >> 15;
+        h *= 0x2C1B3C6Du;
+        h ^= h >> 12;
+        h *= 0x297A2D39u;
+        return h ^ h >> 15;
+    }
+
+    public static float Low(uint h) => (h & 4095u) / 4096f;
+    public static float High(uint h) => (h >> 12 & 4095u) / 4096f;
+
+    public static float Noise(float u, float v, int salt)
+    {
+        int i = Mathf.FloorToInt(u), j = Mathf.FloorToInt(v);
+        u -= i;
+        v -= j;
+        u = u * u * (3f - 2f * u);
+        v = v * v * (3f - 2f * v);
+        float a = Low(Hash(i, j, salt)), b = Low(Hash(i + 1, j, salt)), c = Low(Hash(i, j + 1, salt)), d = Low(Hash(i + 1, j + 1, salt));
+        float low = a + (b - a) * u, high = c + (d - c) * u;
+        return (low + (high - low) * v) * 2f - 1f;
+    }
+
+    public float Level(float x, float y, float z) => y - dipEast * x - dipNorth * z - page.swell * Noise(x / SwellWide, z / SwellWide, SwellSalt + 16 * seed);
+
+    float Edge(int k) => (k + page.uneven * (Low(Hash(k, seed, EdgeSalt)) - 0.5f)) * thick;
+
+    public LayerHere At(float x, float y, float z)
+    {
+        float level = Level(x, y, z);
+        int k = Mathf.FloorToInt(level / thick);
+        float from = Edge(k), to = Edge(k + 1);
+        if (level < from) (k, from, to) = (k - 1, Edge(k - 1), from);
+        else if (level >= to) (k, from, to) = (k + 1, to, Edge(k + 2));
+        float tall = to - from, soft = Mathf.Min(SoftMost * tall, (page.softLeast + (page.softMost - page.softLeast) * High(Hash(k, seed, EdgeSalt))) * size);
+        float share = page.standing >= 1f ? 1f : Mathf.Clamp(page.standing + 1.3f * (Low(Hash(k, seed, EdgeSalt + 20)) - 0.5f), 0f, 0.95f);
+        return new LayerHere(k, level - from, tall, soft, share >= 1f ? tall + 1f : soft + share * (tall - soft), page.worn > 0f ? tall - Mathf.Min(3.5f, TopShare * tall) : tall + 1f);
+    }
+
+    public LayerJoint JointAt(in LayerHere here, float x, float z)
+    {
+        return page.breaks == LayerBreak.Blocks ? BlockAt(here.layer, x, z) : ColumnAt(page.breaks == LayerBreak.Plates ? 0 : here.layer, x, z);
+    }
+
+    LayerJoint ColumnAt(int layer, float x, float z)
+    {
+        float wide = page.wide, u = x / wide, v = z / (wide * RowApart), best = 99f;
+        int row = Mathf.FloorToInt(v + 0.5f);
+        var found = new LayerJoint { layer = layer, made = 1 };
+        for (int j = row - 1; j <= row + 1; j++)
+        {
+            int middle = Mathf.FloorToInt(u - 0.5f * (j & 1) + 0.5f);
+            for (int i = middle - 1; i <= middle + 1; i++)
+            {
+                uint h = Hash(i, j, ColumnSalt);
+                float a = i + 0.5f * (j & 1) + Strays * (Low(h) - 0.5f), b = (j + Strays * (High(h) - 0.5f)) * RowApart, dx = a - u, dz = b - v * RowApart, d = dx * dx + dz * dz;
+                if (d >= best) continue;
+                best = d;
+                (found.i, found.j, found.x, found.z) = (i, j, a * wide, b * wide);
+            }
+        }
+        return found;
+    }
+
+    static float Line(int i, int layer, int which) => i + LineStrays * (Low(Hash(i, layer, BlockSalt + 16 * which)) - 0.5f);
+
+    static int Between(float v, int layer, int which, out float from, out float to)
+    {
+        int i = Mathf.FloorToInt(v);
+        from = Line(i, layer, which);
+        to = Line(i + 1, layer, which);
+        if (v < from) (i, from, to) = (i - 1, Line(i - 1, layer, which), from);
+        else if (v >= to) (i, from, to) = (i + 1, to, Line(i + 2, layer, which));
+        return i;
+    }
+
+    LayerJoint BlockAt(int layer, float x, float z)
+    {
+        float wide = page.wide, deep = page.wide * BlockLong, u = (East * x + North * z) / wide, v = (East * z - North * x) / deep;
+        var found = new LayerJoint { layer = layer, made = 1, i = Between(u, layer, 0, out float u0, out float u1), j = Between(v, layer, 1, out float v0, out float v1) };
+        float a = 0.5f * (u0 + u1) * wide, b = 0.5f * (v0 + v1) * deep;
+        found.x = East * a - North * b;
+        found.z = East * b + North * a;
+        return found;
+    }
+
+    public Vector3 JointWay(in LayerJoint a, in LayerJoint b, Vector3 way)
+    {
+        Vector3 n;
+        if (page.breaks != LayerBreak.Blocks) n = new Vector3(b.x - a.x, 0f, b.z - a.z);
+        else if (a.i != b.i && a.j != b.j) n = new Vector3(way.x, 0f, way.z);
+        else n = a.i != b.i ? new Vector3(East, 0f, North) : new Vector3(-North, 0f, East);
+        float l = Mathf.Sqrt(n.x * n.x + n.z * n.z);
+        if (l < 1e-5f) return way.normalized;
+        return n * ((n.x * way.x + n.z * way.z < 0f ? -1f : 1f) / l);
+    }
+
+    public bool Whole => page.breaks != LayerBreak.Plates;
+
+    public const float GullyApart = 41f, Farthest = 12f;
+
+    public float GullyAt(float x, float z) => Noise(x / GullyApart, z / GullyApart, GullySalt + 16 * seed);
+
+    public float Gullied(float x, float z)
+    {
+        float cut = Mathf.Clamp01(1f - Mathf.Abs(GullyAt(x, z)) / page.gullyWide);
+        return page.gully * cut * cut * (3f - 2f * cut);
+    }
+
+    public float StandsBack(in LayerHere here, in LayerJoint joint, float x, float y, float z, float sea)
+    {
+        var p = page;
+        float own = 0.5f + 0.5f * Noise(x / 33f + 7f * here.layer, z / 33f, LedgeSalt), back = p.ledge * size * own * own * 1.6f + p.climbs * Mathf.Clamp(here.layer - Mathf.Floor(sea / thick), 0f, 6f);
+        float nose = Noise(x / p.noseWide, z / p.noseWide, NoseSalt) + 0.45f * Noise(x / (0.41f * p.noseWide), z / (0.41f * p.noseWide), NoseSalt + 16);
+        back += p.nose * Mathf.Clamp01(0.5f + 0.45f * nose) + Gullied(x, z);
+        if (joint.Any && here.up >= here.soft)
+        {
+            uint h = Hash(joint.i, joint.j, ReliefSalt + 16 * joint.layer);
+            back += p.relief * 1.6f * Low(h) * Low(h);
+            if (High(h) < p.stubs && here.up > here.soft + (here.thick - here.soft) * (0.25f + 0.6f * ((h >> 24) / 256f))) back += 1.2f * p.wide;
+        }
+        float under = Mathf.Clamp01(1f - (here.up - 0.5f * here.soft) / (0.65f * here.soft + 0.01f)), foot = 0.35f + 0.65f * Mathf.Clamp01(0.7f + Noise(x / 9f + 3f * here.layer, z / 9f, LedgeSalt + 16));
+        back += p.softBack * size * foot * under * under * (3f - 2f * under);
+        if (here.up > here.stone) back += 0.5f + 0.85f * Mathf.Clamp01((here.up - here.stone) / 1.2f) * Noise(x / 2.7f + 0.31f * y, z / 2.7f - 0.4f * y, MassSalt);
+        if (p.worn > 0f)
+        {
+            float over = Mathf.Clamp01((here.up - here.top) / (here.thick - here.top + 0.01f));
+            back += p.worn * over * over;
+        }
+        return Mathf.Min(back, Farthest);
+    }
+}

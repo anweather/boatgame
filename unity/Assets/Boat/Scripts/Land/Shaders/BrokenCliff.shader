@@ -12,6 +12,11 @@ Shader "Boat/Broken Cliff"
         _RockFresh ("A fresh break, as light", Vector) = (0.4, 0.352, 0.285, 1)
         _RockSoft ("A soft bed, as light", Vector) = (0.235, 0.125, 0.075, 1)
         _RockTurf ("Turf on the ledges, as light", Vector) = (0.09, 0.115, 0.035, 1)
+        [HideInInspector] _RockLaid ("", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _RockBedded ("", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _RockParted ("", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _RockLined ("", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _RockWatered ("", Vector) = (0, 0, 0, 0)
         [HideInInspector] _RockBand ("", Vector) = (0, 1, 0, 0)
         [HideInInspector] _RockPlace ("", Vector) = (0, 0, 0, 0)
     }
@@ -32,7 +37,7 @@ Shader "Boat/Broken Cliff"
         #include "BrokenRock.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
-        float4 _RockOld, _RockDark, _RockFresh, _RockSoft, _RockTurf, _RockBand, _RockPlace;
+        float4 _RockOld, _RockDark, _RockFresh, _RockSoft, _RockTurf, _RockLaid, _RockBedded, _RockParted, _RockLined, _RockWatered, _RockBand, _RockPlace;
         CBUFFER_END
 
         float _SeaLevel, _SeaUnder;
@@ -60,6 +65,19 @@ Shader "Boat/Broken Cliff"
             s.turfPale = _RockTurf.rgb * 1.3;
             return s;
         }
+
+        #ifdef _ROCK_LAYERS
+        RockPage PageHere()
+        {
+            RockPage page;
+            page.laid = _RockLaid;
+            page.bedded = _RockBedded;
+            page.parted = _RockParted;
+            page.lined = _RockLined;
+            page.watered = _RockWatered;
+            return page;
+        }
+        #endif
         ENDHLSL
 
         Pass
@@ -77,7 +95,7 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
-            #pragma multi_compile_local_fragment _ _ROCK_COLUMNS
+            #pragma multi_compile_local_fragment _ _ROCK_COLUMNS _ROCK_LAYERS
             #pragma multi_compile_fragment _ _ROCK_PLAIN
             #include "../../World/Shaders/GroundShade.hlsl"
 
@@ -125,6 +143,8 @@ Shader "Boat/Broken Cliff"
                 float3 at = float3(input.local.x, p.y - _SeaLevel, input.local.z);
                 #ifdef _ROCK_COLUMNS
                 BrokenRock rock = StandingRockOf(StoneHere(), input.local, at, n, look, lies, footprint);
+                #elif defined(_ROCK_LAYERS)
+                BrokenRock rock = LayeredRockOf(StoneHere(), PageHere(), at, n, look, lies, footprint);
                 #else
                 BrokenRock rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
                 #endif

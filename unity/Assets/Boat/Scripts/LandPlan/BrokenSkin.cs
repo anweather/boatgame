@@ -330,6 +330,21 @@ public sealed class BrokenSkin
             n = inside.block == outside.block ? -into : outside.scar.Between(inside.block, outside.block, air - rock);
             return;
         }
+        if (inside.layered)
+        {
+            var part = inside.here.Part;
+            face.soft = part == LayerPart.Soft;
+            face.column = part == LayerPart.Stone && of.Columned;
+            face.tone = (byte)(hit.y > of.Ground(hit.x, hit.z) - RimDeep ? 7 : 0);
+            face.scar = broke;
+            n = broke && !parted ? way : outside.layered ? of.LayerSlope(inside, outside, hit, air - rock, of.Ground(hit.x, hit.z), sr, seen) : of.DrawnSlope(hit.x, hit.z);
+            return;
+        }
+        if (outside.layered)
+        {
+            n = -of.Inward(Mathf.RoundToInt(hit.x * BrokenCliffs.Unit), Mathf.RoundToInt(hit.y * BrokenCliffs.Unit), Mathf.RoundToInt(hit.z * BrokenCliffs.Unit), seen);
+            return;
+        }
         if (outside.piece == null)
         {
             n = of.DrawnSlope(hit.x, hit.z);
@@ -391,8 +406,11 @@ public sealed class BrokenSkin
         n = of.WornSlope(inside, inward);
     }
 
+    const float RimDeep = 1.8f;
+
     static bool Parted(in BrokenCliffs.Place a, in BrokenCliffs.Place b)
     {
+        if (a.layered && b.layered) return a.here.layer != b.here.layer || !a.joint.Same(b.joint);
         if (a.piece == null || b.piece == null) return false;
         if (a.drum.high > 0 && b.drum.high > 0) return !a.drum.OneColumn(b.drum) || a.drum.k != b.drum.k;
         return a.cell != b.cell || a.leaf != b.leaf;

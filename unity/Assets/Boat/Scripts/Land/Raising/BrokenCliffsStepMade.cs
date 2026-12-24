@@ -43,7 +43,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     public const int TurfBytes = 40, MadeTurfBytes = 72;
 
-    public static bool On = BrokenCliffsSwitch.On(CommandLine.Given);
+    public static bool On = BrokenCliffsSwitch.On(CommandLine.Given), InLayers = CliffLayersSwitch.On(CommandLine.Given);
     public static string Folder;
 
     public override int MakeOrder => 1;
@@ -85,9 +85,9 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         foreach (var p in PalmGroves.Place(plan, island.worldSeed)) palms.Add(p.Foot);
         var asked = CliffsHanded.Of(plan, island.worldSeed, island.heights, island.n, island.step, standing, palms);
         if (asked == null) return null;
-        var cliffs = new BrokenCliffs(island.heights, island.n, island.step, plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept);
+        var cliffs = new BrokenCliffs(island.heights, island.n, island.step, plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, InLayers ? asked.page : null, asked.wet);
         if (!cliffs.Any) return null;
-        g.look = new CliffLook(asked.cliff, asked.turf);
+        g.look = CliffLook.Of(cliffs.layers?.page, asked.cliff, asked.turf);
         if (trees != null) TreesNow(cliffs, trees);
         g.trees = trees;
         return new IslandCliffs(cliffs);

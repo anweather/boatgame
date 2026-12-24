@@ -1,0 +1,221 @@
+// Cliffs built in the layers of their own rock (#1660, StoneLayers) held to plain rules: layers whole and in order, as thick as their page says, a column or a block the same from any place in it, a front never eaten back farther than there is rock, the shader counting by the same sums, the page off unless asked; and of real islands, one a kind: no way into the rock, none of it hanging, kept ground where it was, and the same to the bit in any order.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using NUnit.Framework;
+using UnityEngine;
+
+[Parallelizable(ParallelScope.All)]
+public sealed class StoneLayersTests
+{
+    static IEnumerable<string> Pages() => LayerPage.All.Select(p => p.name);
+
+    static StoneLayers Of(string page) => new(LayerPage.Of(page), 77, 60f, true);
+
+    static IEnumerable<(float x, float z)> Places()
+    {
+        for (float x = -400f; x <= 400f; x += 90.7f)
+            for (float z = -400f; z <= 400f; z += 83.3f) yield return (x, z);
+    }
+
+    [TestCaseSource(nameof(Pages))]
+    public void EveryLayerIsWholeAndItsPartsLieInOrder(string page)
+    {
+        var layers = Of(page);
+        var thick = new HashSet<float>();
+        foreach (var (x, z) in Places())
+        {
+            var was = layers.At(x, -10f, z);
+            for (float y = -9.9f; y < 120f; y += 0.1f)
+            {
+                var here = layers.At(x, y, z);
+                Assert.That(here.layer, Is.InRange(was.layer, was.layer + 1));
+                if (here.layer == was.layer) Assert.That(here.Part, Is.GreaterThanOrEqualTo(was.Part));
+                Assert.That(here.up, Is.InRange(-0.001f, here.thick + 0.001f));
+                thick.Add(here.thick);
+                was = here;
+            }
+        }
+        float least = thick.Min(), most = thick.Max(), usual = layers.thick;
+        TestContext.Out.WriteLine($"{page}: {least:0.0} to {most:0.0} m thick, {usual:0.0} as the page has it");
+        Assert.That(least, Is.GreaterThan(0.02f * usual));
+        Assert.That(most, Is.LessThan(2f * usual));
+        Assert.That(most, Is.GreaterThan(1.3f * least));
+    }
+
+    [TestCaseSource(nameof(Pages))]
+    public void AJointsStoneIsTheSameFromAnyPlaceInIt(string page)
+    {
+        var layers = Of(page);
+        var here = layers.At(0f, 20f, 0f);
+        int same = 0;
+        foreach (var (x, z) in Places())
+        {
+            var mine = layers.JointAt(here, x, z);
+            float off = Mathf.Sqrt((mine.x - x) * (mine.x - x) + (mine.z - z) * (mine.z - z));
+            Assert.That(off, Is.LessThan(2f * layers.page.wide));
+            if (layers.JointAt(here, 0.5f * (x + mine.x), 0.5f * (z + mine.z)).Same(mine)) same++;
+        }
+        Assert.That(same, Is.EqualTo(Places().Count()));
+    }
+
+    [TestCaseSource(nameof(Pages))]
+    public void NoFrontStandsFartherBackThanThereIsRock(string page)
+    {
+        var layers = Of(page);
+        foreach (var (x, z) in Places())
+            for (float y = 0f; y < 90f; y += 0.7f)
+            {
+                var here = layers.At(x, y, z);
+                Assert.That(layers.StandsBack(here, here.Part == LayerPart.Stone ? layers.JointAt(here, x, z) : default, x, y, z, 0f), Is.InRange(-0.6f, BrokenCliffs.CutsTo + BrokenCliffs.Gully));
+            }
+    }
+
+    static string Read(string file)
+    {
+        for (var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); d != null; d = d.Parent)
+        {
+            var at = Path.Combine(d.FullName, "unity", "Assets", "Boat", "Scripts", file);
+            if (File.Exists(at)) return File.ReadAllText(at);
+        }
+        throw new FileNotFoundException(file);
+    }
+
+    static string Named(string text, string name) => Regex.Match(text, @"\b" + name + @" = (-?[\d.]+)") is { Success: true } m ? m.Groups[1].Value.TrimEnd('.') : throw new InvalidOperationException(name);
+
+    [TestCase("RowApart")]
+    [TestCase("Strays")]
+    [TestCase("LineStrays")]
+    [TestCase("SwellWide")]
+    [TestCase("East")]
+    [TestCase("North")]
+    [TestCase("BlockLong")]
+    [TestCase("SoftMost")]
+    [TestCase("TopShare")]
+    [TestCase("GullyApart")]
+    [TestCase("EdgeSalt")]
+    [TestCase("SwellSalt")]
+    [TestCase("ColumnSalt")]
+    [TestCase("BlockSalt")]
+    [TestCase("GullySalt")]
+    public void TheShaderCountsByTheSameNumbers(string name)
+    {
+        float Of(string file, string what) => float.Parse(Named(Read(file), what), CultureInfo.InvariantCulture);
+        Assert.That(Of("Land/Shaders/RockLayers.hlsl", "Layer" + name), Is.EqualTo(Of("LandPlan/StoneLayers.cs", name)));
+    }
+
+    [Test]
+    public void TheShaderHashesAsThePlainSumsDo()
+    {
+        static string[] Sums(string file, string name) => Regex.Matches(Regex.Match(Read(file), @"uint " + name + @"\(int i, int j, int k\)(.*?)\n    ?\}|uint " + name + @"\(int i, int j, int k\)(.*?)\n\}", RegexOptions.Singleline).Value, @"0x[0-9A-F]+|>> \d+").Select(m => m.Value).Take(9).ToArray();
+        var plain = Sums("LandPlan/StoneLayers.cs", "Hash");
+        Assert.That(plain, Has.Length.EqualTo(9));
+        Assert.That(Sums("Land/Shaders/RockLayers.hlsl", "LayerHash"), Is.EqualTo(plain));
+    }
+
+    [Test]
+    public void OffUnlessAsked()
+    {
+        Assert.That(CliffLayersSwitch.On(null), Is.False);
+        Assert.That(CliffLayersSwitch.On(new[] { "game", BrokenCliffsSwitch.Asked }), Is.False);
+        Assert.That(CliffLayersSwitch.On(new[] { "game", CliffLayersSwitch.Asked }), Is.True);
+    }
+
+    const string Cone = "8:536674308", Downs = "1:536674352", Birds = "5:537067520";
+
+    static readonly Dictionary<string, (BrokenCliffsIsle isle, BrokenCliffs of)> made = new();
+
+    static (BrokenCliffsIsle isle, BrokenCliffs of) Isle(string which)
+    {
+        lock (made)
+        {
+            if (made.TryGetValue(which, out var known)) return known;
+            var isle = new BrokenCliffsIsle(which);
+            return made[which] = (isle, Laid(isle));
+        }
+    }
+
+    static BrokenCliffs Laid(BrokenCliffsIsle isle) => new(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, WallSets.Of(CliffHeadland.Folder, isle.Rock), isle.kept, WorldSites.WeatherFrom(isle.seed), CliffsKept.PageOf(isle.biome.id), isle.biome.wetness > CliffsKept.WetFrom);
+
+    [TestCase(Cone)]
+    [TestCase(Downs)]
+    [TestCase(Birds)]
+    public void NothingHangsAndKeptGroundIsWhereItWas(string which)
+    {
+        var (isle, of) = Isle(which);
+        var s = new IsleStanding(of, CliffFaces.Tallest(isle, of).foot, 64f);
+        var seen = new BrokenCliffs.Seen();
+        int asked = 0, moved = 0;
+        foreach (var k in isle.kept)
+        {
+            if (!of.InHole(k.x, k.z) || k.fades < 1f) continue;
+            asked++;
+            if (Mathf.Abs(of.Top(k.x, k.z, seen) - of.Drawn(k.x, k.z)) > 0.3f) moved++;
+        }
+        TestContext.Out.WriteLine($"{isle.name}: {s.Said}; {moved} of {asked} kept places moved");
+        Assert.Multiple(() =>
+        {
+            Assert.That(s.fell.Concat(s.seen).Where(f => f.cubes >= 8).Select(f => $"{f.cubes * 0.125f:0.0} m3 at {f.at}"), Is.Empty);
+            Assert.That(s.lie.faults.Select(f => $"{f.what} {f.round:0.0} m at {f.at}"), Is.Empty);
+            Assert.That(moved, Is.Zero);
+        });
+    }
+
+    [TestCase(Cone)]
+    [TestCase(Downs)]
+    [TestCase(Birds)]
+    public void TheSameToTheBitInAnyOrder(string which)
+    {
+        var (isle, of) = Isle(which);
+        var foot = CliffFaces.Tallest(isle, of).foot;
+        var chunks = BrokenSkin.Chunks(of, 1f).Where(c => Mathf.Abs((c.x + 0.5f) * 32f - foot.x) < 60f && Mathf.Abs((c.z + 0.5f) * 32f - foot.z) < 60f).ToArray();
+        long[] Digests(BrokenCliffs cliffs, bool backward)
+        {
+            var all = new long[chunks.Length];
+            for (int k = 0; k < all.Length; k++)
+            {
+                int c = backward ? all.Length - 1 - k : k;
+                all[c] = BrokenSkin.Made(cliffs, 1f, chunks[c].x, chunks[c].y, chunks[c].z).at.Aggregate(17L, (d, p) => unchecked(((d * 31 + Mathf.RoundToInt(p.x * 256f)) * 31 + Mathf.RoundToInt(p.y * 256f)) * 31 + Mathf.RoundToInt(p.z * 256f)));
+            }
+            return all;
+        }
+        Assert.That(chunks, Is.Not.Empty);
+        Assert.That(Digests(Laid(isle), true), Is.EqualTo(Digests(of, false)));
+    }
+
+    [TestCase(Cone)]
+    [TestCase(Downs)]
+    [TestCase(Birds)]
+    public void TheFaceIsNotBrokenThroughBetweenFineAndFar(string which)
+    {
+        var (isle, of) = Isle(which);
+        var (foot, _, outward, tall) = CliffFaces.Tallest(isle, of);
+        var side = new Vector3(-outward.z, 0f, outward.x);
+        int missed = 0;
+        Vector3 Met(Vector3 from, BrokenCliffs.Seen seen)
+        {
+            for (float into = -20f; into < 90f; into += 0.25f)
+            {
+                var p = from - outward * into;
+                if (p.y < of.Ground(p.x, p.z) && of.At(p, seen, out _) != RockSide.Air) return p;
+            }
+            missed++;
+            return from - outward * 90f;
+        }
+        var apart = new List<float>();
+        for (int a = -20; a <= 20; a++)
+            for (int u = 1; u < 12; u++)
+            {
+                var from = foot + side * (a * 2.3f) + Vector3.up * (tall * u / 13f);
+                apart.Add((Met(from, new BrokenCliffs.Seen()) - Met(from, new BrokenCliffs.Seen(true))).magnitude);
+            }
+        apart.Sort();
+        TestContext.Out.WriteLine($"{isle.name}: the far rock's face lies {apart[apart.Count / 2]:0.00} m from the near one's in the middle, {apart[apart.Count * 19 / 20]:0.0} m at the worst twentieth; {missed} of {2 * apart.Count} lines met none");
+        Assert.That(missed, Is.LessThan(apart.Count / 4));
+        Assert.That(apart[apart.Count / 2], Is.LessThan(1f));
+    }
+}

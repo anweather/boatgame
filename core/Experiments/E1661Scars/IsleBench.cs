@@ -24,7 +24,7 @@ public sealed class IsleBench
         this.isle = isle;
         this.broken = broken;
         cliffs = new IslandCliffs(broken);
-        look = new CliffLook(isle.biome.Look(IslandGround.Cliff).colour, isle.biome.Look(IslandGround.High).colour);
+        look = CliffLook.Of(broken.layers?.page, isle.biome.Look(IslandGround.Cliff).colour, isle.biome.Look(IslandGround.High).colour);
     }
 
     int Vertex(Vector3 p, Vector3 n, float a, float kind)
@@ -198,8 +198,9 @@ public sealed class IsleBench
         Raw(Path.Combine(folder, "ways.f32"), Laid(ways));
         var to = at - eye;
         string N(float v) => v.ToString("R", CultureInfo.InvariantCulture);
+        string W(Vector4 c) => $"[{N(c.x)}, {N(c.y)}, {N(c.z)}, {N(c.w)}]";
         string C(Vector4 c) => $"[{N(c.x)}, {N(c.y)}, {N(c.z)}, 1]";
-        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {triangles.Count}, \"cells\": {Cells}, \"mips\": {Mips}, \"bed\": {Beds}, \"corner\": [{N(Middle - isle.half)}, {N(Middle - isle.half)}], \"side\": {N(side)}, \"x\": {N(Middle + eye.x)}, \"z\": {N(Middle + eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg)}, \"pitch\": {N(Mathf.Atan2(to.y, Mathf.Sqrt(to.x * to.x + to.z * to.z)) * Mathf.Rad2Deg)}, \"stone\": {C(look.old)}, \"stoneDark\": {C(look.dark)}, \"rock\": {{ \"_LandRockOld\": {C(look.old)}, \"_LandRockDark\": {C(look.dark)}, \"_LandRockFresh\": {C(look.fresh)}, \"_LandRockSoft\": {C(look.soft)}, \"_LandRockTurf\": {C(look.turf)} }} }}\n");
+        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {triangles.Count}, \"cells\": {Cells}, \"mips\": {Mips}, \"bed\": {Beds}, \"corner\": [{N(Middle - isle.half)}, {N(Middle - isle.half)}], \"side\": {N(side)}, \"x\": {N(Middle + eye.x)}, \"z\": {N(Middle + eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg)}, \"pitch\": {N(Mathf.Atan2(to.y, Mathf.Sqrt(to.x * to.x + to.z * to.z)) * Mathf.Rad2Deg)}, \"stone\": {C(look.old)}, \"stoneDark\": {C(look.dark)}, \"rock\": {{ \"_LandRockOld\": {C(look.old)}, \"_LandRockDark\": {C(look.dark)}, \"_LandRockFresh\": {C(look.fresh)}, \"_LandRockSoft\": {C(look.soft)}, \"_LandRockTurf\": {C(look.turf)}{(broken.layers is { } laid ? $", \"_LandRockLaid\": {W(laid.Laid)}, \"_LandRockBedded\": {W(laid.Bedded)}, \"_LandRockParted\": {W(laid.Parted)}, \"_LandRockLined\": {W(laid.Lined)}, \"_LandRockWatered\": {W(laid.Watered)}" : "")} }} }}\n");
     }
 
     static void Halved(string file, float[] top, int n, int mips)
