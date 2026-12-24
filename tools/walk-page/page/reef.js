@@ -43,7 +43,10 @@ void main() {
   own = tint.rgb * tint.rgb;
   gl_Position = seen * vec4(p, 1.0);
 }`,
-  frag: `${shared.air}${shared.lit}${lit}`,
+  frag: `${shared.air}${shared.lit}${lit.replace('vec3 c = surfaced(own,', `float far = distance(at, eye), polyps = 1.0;
+  if (plainly < 0.5 && far < 9.0) polyps = mix(1.0, 0.72 + 0.56 * smoothstep(0.25, 0.75, noise3(at * 105.0)), 1.0 - far / 9.0);
+  if (plainly < 0.5) polyps *= mix(1.0, grained(at * 0.9, n, far, 12.0) * 1.12, 0.55);
+  vec3 c = surfaced(own * polyps,`)}`,
 };
 
 const swimming = {
@@ -92,7 +95,7 @@ export class Reef {
   constructor(drawn, town) {
     const { gl, small } = drawn, { reef } = town.facts.under, many = reef.things, bytes = town.section('reef').slice();
     let first = 0;
-    Object.assign(this, { gl, small, s: linked(gl, program(gl, swaying)), near: small ? [5, 15, 40] : [13, 30, 65], most: small ? 9e4 : 6e5, asked: 0, pieces: reef.pieces.map((p, i) => {
+    Object.assign(this, { gl, small, s: linked(gl, program(gl, swaying)), near: small ? [5, 15, 40] : [11, 26, 58], most: small ? 9e4 : 3e5, asked: 0, pieces: reef.pieces.map((p, i) => {
       const own = { i, first, n: p.n, from: [p.x, 0, p.z], lo: [p.x - 1.5, p.lo, p.z - 1.5], hi: [p.x + reef.cut + 1.5, p.hi, p.z + reef.cut + 1.5], levels: null };
       first += p.n;
       return own;
@@ -200,7 +203,7 @@ export class Reef {
   }
 }
 
-const Named = { baitfish: 'Bait', 'reef fish': 'Reef', damselfish: 'Damsel', parrotfish: 'Parrot', jack: 'Jack', shark: 'Shark' };
+const Larger = 1.7, Named = { baitfish: 'Bait', 'reef fish': 'Reef', damselfish: 'Damsel', parrotfish: 'Parrot', jack: 'Jack', shark: 'Shark' };
 
 export class Shoals {
   constructor(drawn, town, under) {
@@ -320,7 +323,7 @@ export class Shoals {
       const m = this.kinds.get(o.name);
       o.at.forEach((p, i) => {
         const v = o.going[i], speed = Math.hypot(v.x, v.y, v.z), k = 1 / Math.max(speed, 1e-4), strong = Math.max(0.5, Math.min(1.6, 0.5 + (speed / o.kind.cruise) * 0.5));
-        data.set([p.x, p.y, p.z, o.kind.length * (0.85 + 0.03 * ((i * 37) % 10)), v.x * k, v.y * k * 0.7, v.z * k || 1e-3, Math.round(strong * 100) + Math.min(0.999, o.beat[i] / Turn)], i * 8);
+        data.set([p.x, p.y, p.z, o.kind.length * Larger * (0.85 + 0.03 * ((i * 37) % 10)), v.x * k, v.y * k * 0.7, v.z * k || 1e-3, Math.round(strong * 100) + Math.min(0.999, o.beat[i] / Turn)], i * 8);
       });
       gl.bindBuffer(gl.ARRAY_BUFFER, m.buffers[1]);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.subarray(0, o.n * 8));

@@ -10,7 +10,7 @@ import { castOf, lifeOf } from './ways.mjs';
 import { linear, materials, skyLight, toSun, workbench } from '../kit-bench/lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), boat = join(root, 'unity/Assets/Boat');
-const PartMost = 959996, PaintMost = 245000;
+const Most = 959996, PaintMost = 245000;
 
 export function hourOf(light, usual) {
   const n = (v) => String(v).split(',').map(Number), l = { ...usual };
@@ -198,7 +198,7 @@ export function painted(folder, to) {
   return execFileSync('python3', [join(here, 'paint.py'), join(folder, 'sheet.rgb'), String(paint.wide), String(paint.deep), join(to, 'paint.webp'), String(PaintMost)], { encoding: 'utf8' }).trim();
 }
 
-export function cut(bytes) {
+export function cut(bytes, PartMost = Most) {
   const text = gzipSync(bytes, { level: 9 }).toString('base64'), out = [];
   for (let at = 0; at < text.length; at += PartMost) out.push(JSON.stringify(text.slice(at, at + PartMost)));
   return out;
@@ -213,7 +213,9 @@ async function main() {
   const people = join(here, 'people'), folk = folkFiles();
   mkdirSync(join(out, 'people'), { recursive: true });
   copyFileSync(join(here, 'pictures/who.jpg'), join(out, 'who.jpg'));
-  for (const f of folk) copyFileSync(join(people, f), join(out, 'people', f));
+  const shared = folk.map((f) => JSON.parse(readFileSync(join(people, f), 'utf8'))).join(''), pieces = list.most ? Array.from({ length: Math.ceil(shared.length / list.most) }, (_, i) => JSON.stringify(shared.slice(i * list.most, (i + 1) * list.most))) : null;
+  if (pieces) pieces.forEach((p, i) => writeFileSync(join(out, 'people', `${i}.json`), p));
+  else for (const f of folk) copyFileSync(join(people, f), join(out, 'people', f));
   for (const f of readdirSync(join(here, 'page'))) copyFileSync(join(here, 'page', f), join(out, f));
   const said = [];
   for (const place of list.places) {
@@ -221,7 +223,7 @@ async function main() {
     if (!only || only.includes(place.key)) {
       if (args.includes('--again') && existsSync(folder)) for (const f of readdirSync(folder)) if (/\.(bin|later)$/.test(f)) rmSync(join(folder, f));
       if (args.includes('--again') || !existsSync(join(folder, 'facts.json'))) console.log(execFileSync('dotnet', [maker, place.key, folder, ...Object.entries(place.made ?? {}).map(([k, v]) => `${k}=${v}`), ...(place.boxes ?? []).map((b) => `box=${b}`), ...(place.without ?? []).map((w) => `without=${w}`), ...(place.lamps ?? []).map((l) => `lamp=${l}`), ...figuresOf(place), ...(place.things ?? []).map((t) => `thing=${t}`), ...(place.told ? [`told=${join(here, place.told)}`] : []), `startx=${place.eye[0]}`, `startz=${place.eye[2]}`, ...Object.entries(place.borrows ?? {}).map(([k, v]) => `borrow=${k},${v}`), 'said'], { encoding: 'utf8' }));
-      const made = await packet(folder, place), parts = cut(made.first), later = cut(made.later);
+      const made = await packet(folder, place), parts = cut(made.first, list.most), later = cut(made.later, list.most);
       rmSync(to, { recursive: true, force: true });
       mkdirSync(to, { recursive: true });
       parts.forEach((p, i) => writeFileSync(join(to, `${i}.json`), p));
@@ -238,7 +240,7 @@ async function main() {
     if (existsSync(picture)) copyFileSync(picture, join(out, `${place.key}.jpg`));
     said.push({ key: place.key, name: place.name, line: place.line, tale: place.tale, leg: place.leg, parts: files.filter((f) => !f.startsWith('later')).length, later: files.filter((f) => f.startsWith('later')).length, ...(place.joins ? { joins: place.joins } : {}), sound: existsSync(join(here, 'page', `sound-${place.key}.json`)), bytes: readdirSync(to).reduce((n, f) => n + statSync(join(to, f)).size, 0), ...(own.length ? { folk: place.folk, folks: own.length } : {}), picture: existsSync(picture) ? `${place.key}.jpg` : null });
   }
-  writeFileSync(join(out, 'places.json'), JSON.stringify({ title: list.title, said: list.said, people: folk.length, places: said }, null, 1));
+  writeFileSync(join(out, 'places.json'), JSON.stringify({ title: list.title, said: list.said, people: pieces?.length ?? folk.length, places: said }, null, 1));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

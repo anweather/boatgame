@@ -31,6 +31,10 @@ export async function stands(v) {
     if (i > 3 && !w.state.left && !under.reef?.waits && !under.reef?.asked) break;
   }
   Object.assign(under, { bubbles: [], sinceUp: 99 });
+  if (v.name === 'glow') for (let i = 0; i < 40; i++) {
+    under.stirs(0.03, eye, 0.045);
+    under.moves(0.03);
+  }
   w.state.share = 1;
   for (let i = 0; i < 3; i++) await turn();
   return { ...w.drawn.counted, mode: under.mode, depth: under.depth, bed: under.bedAt(x, z) };

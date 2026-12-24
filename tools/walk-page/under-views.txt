@@ -23,3 +23,6 @@ damsels     -50   -9   1.9   shoal2 0   50  0
 bait        -112  0    4     shoal7 0   64  0.5
 large       -124  0    9     large  0   60  0.5
 crest       -80   -4   1.2   180   -8   70  0
+glow        -24   4    1.1   180   -14  70  1.5
+night-reef  -84   -3   1.5   180   -10  70  1.5
+low-reef    -84   -3   1.5   sun   4    70  1

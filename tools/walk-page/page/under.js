@@ -127,7 +127,9 @@ void main() {
   vec2 fx = dFdx(at.xz), fy = dFdy(at.xz);
   float far = length(to), pixel = max(length(fx), length(fy));
   vec3 below = UnderSurfaceSeen(at, up, at.xz, at.xz, max(bed, 0.2));
-  if (UnderHere(at)) {
+  bool wet = UnderHere(at), beneath = dot(to, up) > 0.0;
+  if (_SeaUnder > 1.5 && wet != beneath) discard;
+  if (wet) {
     colour = toned(below);
     return;
   }
@@ -321,16 +323,19 @@ void main() {
 
 const bubble = {
   vert: `uniform mat4 seen;
-uniform vec3 across, upward;
+uniform vec3 across, upward, eye;
 layout(location=0) in vec4 place;
 layout(location=1) in vec4 kind;
 out vec2 corner;
 out vec3 at;
 flat out vec4 own;
+flat out float place_;
 void main() {
+  place_ = place.w;
   corner = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2.0 - 1.0;
   float flat_ = kind.y > 0.5 ? 1.0 : 0.74 + 0.2 * sin(kind.z * 9.0);
-  at = place.xyz + (across * corner.x + upward * corner.y * flat_) * place.w;
+  float close = kind.y > 0.5 ? 1.0 : smoothstep(0.22, 0.75, distance(place.xyz, eye));
+  at = place.xyz + (across * corner.x + upward * corner.y * flat_) * place.w * close;
   own = kind;
   gl_Position = seen * vec4(at, 1.0);
 }`,
@@ -338,13 +343,14 @@ void main() {
 in vec2 corner;
 in vec3 at;
 flat in vec4 own;
+flat in float place_;
 out vec4 colour;
 void main() {
   float r = length(corner);
   if (r > 1.0) discard;
   if (own.y > 0.5) {
     float glow = exp(-r * r * 5.0) * own.x;
-    colour = vec4(mix(vec3(0.012, 0.27, 0.95), vec3(0.13, 0.7, 1.0), glow) * glow * 1.4, 0.0);
+    colour = vec4(mix(vec3(0.012, 0.27, 0.95), vec3(0.13, 0.7, 1.0), glow) * glow * (place_ > 0.05 ? 0.3 : 2.2), 0.0);
     return;
   }
   vec3 day = skyLight(vec3(0.0, 1.0, 0.0)) + sunLight * 0.8;
@@ -522,12 +528,12 @@ export class Under {
 
   stirs(dt, eye, moved) {
     if (!(this.glow > 0.05) || this.depth < -0.5) return;
-    this.stirred = (this.stirred ?? 0) + Math.min(moved, 0.2) * 55;
+    this.stirred = (this.stirred ?? 0) + Math.min(moved, 0.2) * 150;
     const { f, r } = this.basis;
     while (this.stirred > 1) {
       this.stirred--;
       const side = (this.next() - 0.5) * 1.5, on = 0.25 + 0.7 * this.next();
-      this.puts([eye[0] + r[0] * side + f[0] * on, eye[1] - 0.15 - 0.5 * this.next(), eye[2] + r[2] * side + f[2] * on], [0, 0, 0], 0.008 + 0.02 * this.next(), 0.5 + 0.7 * this.next(), 1);
+      this.puts([eye[0] + r[0] * side + f[0] * on, eye[1] - 0.15 - 0.5 * this.next(), eye[2] + r[2] * side + f[2] * on], [0, 0, 0], this.next() < 0.12 ? 0.09 + 0.1 * this.next() : 0.01 + 0.022 * this.next(), 0.5 + 0.8 * this.next(), 1);
     }
   }
 

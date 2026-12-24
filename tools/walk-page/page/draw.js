@@ -629,6 +629,23 @@ export class Drawn {
     return (this.glass = { wide, deep, picture, into, depth });
   }
 
+  timed(run) {
+    const { gl } = this, more = (this.timer ??= { more: gl.getExtension('EXT_disjoint_timer_query_webgl2'), waits: [], card: null, own: 0 }), began = performance.now();
+    if (more.waits.length && gl.getQueryParameter(more.waits[0], gl.QUERY_RESULT_AVAILABLE)) {
+      const q = more.waits.shift(), took = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6;
+      if (!gl.getParameter(more.more.GPU_DISJOINT_EXT)) more.card = more.card === null ? took : more.card * 0.9 + took * 0.1;
+      gl.deleteQuery(q);
+    }
+    const q = more.more && more.waits.length < 4 ? gl.createQuery() : null;
+    if (q) gl.beginQuery(more.more.TIME_ELAPSED_EXT, q);
+    run();
+    if (q) {
+      gl.endQuery(more.more.TIME_ELAPSED_EXT);
+      more.waits.push(q);
+    }
+    more.own = more.own * 0.9 + (performance.now() - began) * 0.1;
+  }
+
   frame({ eye, way, fov, t, clock, still, figures = [], shared = clock, gone = null, roll = null, deep = null, also = [], skyTurn = [0, 0] }) {
     const gl = this.gl, town = this.town, f = town.facts, h = dimmed(hourAt(f.hours, t), this.dims), fete = this.flying.much(clock), own = this.flying.fete, { width, height } = this.canvas;
     if (fete && own.lamps) h.lit = Math.max(h.lit, h.lit + (own.lamps - Math.min(h.lit, own.lamps) * 0.5) * fete);
@@ -690,7 +707,8 @@ export class Drawn {
     all.seen = cam.seen;
     this.stood(all, cam.seen, eye, h, 0);
     this.gorge?.draw(all, eye, cam.seen, this.counted, this.tight);
-    this.flora?.draw(all, this.counted);
+    const ashore = !(under?.mode === 1 && f.under.ashore);
+    if (ashore) this.flora?.draw(all, this.counted);
     this.snails?.draw(all, eye, cam.seen, shared, Math.min(0.1, Math.max(0, clock - (this.clockWas ?? clock))), this.counted);
     this.clockWas = clock;
     this.whale?.draw(all, cam.seen, shared, this.counted);
@@ -705,8 +723,8 @@ export class Drawn {
     const held = figures.flatMap((f) => (f.rope && f.hands ? [{ from: f.hands[1], to: f.hands[0], sag: 0.02 }, { from: f.hands[f.rope.hand ?? 0], to: f.rope.to, sag: f.rope.sag ?? 0.1 }, ...(f.rope.falls ? [{ from: f.hands[1], to: f.rope.falls, sag: -0.06 }] : [])] : []));
     if (f.strings && Math.hypot(f.strings[0][0][0] - eye[0], f.strings[0][0][2] - eye[2]) < 40) f.strings.forEach(([from, to], i) => held.push({ from, to, wide: 0.004, sag: 0.006 * Math.sin(clock * (31 + 7 * i)) * (0.5 + 0.5 * Math.sin(clock * 0.26 + i)) }));
     if (held.length) this.ropes.draw(all, eye, held, this.counted);
-    this.grassed(all, cam.seen, eye);
-    this.vista?.draw(all, eye, this.counted);
+    if (ashore) this.grassed(all, cam.seen, eye);
+    if (ashore) this.vista?.draw(all, eye, this.counted);
     const s = this.programs.sky;
     gl.useProgram(s.p);
     gl.bindVertexArray(this.empty ??= gl.createVertexArray());
