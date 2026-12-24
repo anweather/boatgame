@@ -1,10 +1,10 @@
-// The reef's rock under the city of the deep, drawn by the broken cliffs' own shader (BrokenCliff.shader, _ROCK_DEEP, brief 361): the stone's grain, cracks and joints are theirs (BrokenRock.hlsl); its
-// colours, the crust that grows on it and the light laid in its corners are the reef's (DeepRockMade.cs); its sand lies in small ripples.
+// The reef's rock under the city of the deep, painted (DeepRock.shader, brief 361): the stone's grain, cracks and joints are the broken cliffs' own (BrokenRock.hlsl); its colours, the
+// crust that grows on it and the light laid in its corners are the reef's (DeepRockMade.cs); its sand lies in small ripples.
 #ifndef BOAT_DEEP_ROCK
 #define BOAT_DEEP_ROCK
 
-#include "../../Look/Shaders/DeepGrain.hlsl"
-#include "../../Sea/Shaders/DeepLit.hlsl"
+#include "DeepGrain.hlsl"
+#include "DeepLit.hlsl"
 
 struct Attributes
 {
@@ -29,7 +29,7 @@ Varyings Vert(Attributes input)
 {
     Varyings o;
     o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
-    o.normalWS = TransformObjectToWorldNormal(WayOf(input.way));
+    o.normalWS = TransformObjectToWorldNormal(normalize(input.way.xyz * 2.0 - 1.0));
     o.local = input.positionOS.xyz;
     o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
     o.colour = half4(input.colour.rgb, saturate(input.what.r * 255.0));
@@ -84,7 +84,7 @@ half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
     s.shine = 0.02;
     s.sunHere = light.shadowAttenuation;
     s.pixel = footprint * 2.0;
-    return half4(DeepSeen(DeepLitThing(s) * (front ? 1.0 : InsideDark), p), 1.0);
+    return half4(DeepSeen(DeepLitThing(s) * (front ? 1.0 : 0.25), p), 1.0);
 }
 
 #endif

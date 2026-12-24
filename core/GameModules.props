@@ -99,6 +99,7 @@
     <GameModuleFile Include="$(Game)World/StandIns.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/StormShape.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/SungHere.cs"                                    Module="world" />
+    <GameModuleFile Include="$(Game)World/SwumPlace.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/ThinShade.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Throwing.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/TownHeard.cs"                                   Module="world" />
@@ -163,19 +164,33 @@
     <GameModuleFile Include="$(Game)LandPlan/CliffTrees.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffsHanded.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ConvexRock.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepAirward.cs"                         Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepBell.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepBreath.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepCurrents.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepEye.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepField.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepGrowth.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepHome.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepHomesMade.cs"                       Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepHours.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepHull.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepLight.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepLives.cs"                           Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepMade.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepMesh.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepRescue.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepRock.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepRockMade.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepShape.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepShapes.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepShapesMade.cs"                      Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepSight.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepSkin.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepSolid.cs"                           Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepSpot.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepSums.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepSwim.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepTown.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepTownHomes.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepTownPlaces.cs"                      Module="landplan" />
@@ -1910,6 +1925,16 @@
     <GameModuleFile Include="$(Game)City/Game/DeckFelt.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/DeckSway.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/DeckWays.cs"                                Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/DeepEyes.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/DeepKept.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/DeepLights.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/DeepOpened.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/DeepPicked.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/DeepPiece.cs"                          Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/DeepSolidMade.cs"                      Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/DeepSwum.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/DeepThings.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/DeepTurned.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/FireSung.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/GuestThings.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeCast.cs"                                Module="city" />

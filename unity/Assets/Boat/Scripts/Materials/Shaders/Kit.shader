@@ -101,7 +101,6 @@ Shader "Boat/Kit"
             #pragma vertex KitForwardVertex
             #pragma fragment KitPassFragment
             #pragma multi_compile_fragment _ AIR_LOOKS
-            #pragma shader_feature_local KIT_DEEP
 
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _PARALLAXMAP
@@ -157,12 +156,8 @@ Shader "Boat/Kit"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "KitBent.hlsl"
-            #ifdef KIT_DEEP
-            #include "KitDeep.hlsl"
-            #else
             KIT_BENT(KitForwardVertex, LitPassVertex, positionOS)
             #include "KitPatches.hlsl"
-            #endif
             ENDHLSL
         }
 

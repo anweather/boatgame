@@ -5,18 +5,20 @@ using UnityEngine.Rendering;
 // The water of the city under the sea as the game draws it (brief 361): what the deep's shaders are told each frame (DeepLights), the veil the water lays between the eye and everything (Shaders/DeepVeil.shader), a soft glow at each lamp, and the game's own ball of water put away while the veil stands in for it (Underwater.Veiled).
 public sealed class DeepWaterShown : MonoBehaviour
 {
-    public const string Look = "Deep/Veil";
+    public const string Look = "Deep/Veil", BellLook = "Deep/Bell";
+    const int Sides = 40;
+    const float LampOver = 1.2f;
     public const float SheetPast = 1.4f, SheetWider = 1.2f, Steps = 14f;
 
     static readonly int GainId = Shader.PropertyToID("_DeepGain"), FedId = Shader.PropertyToID("_DeepFed"), PlaceId = Shader.PropertyToID("_DeepPlace"), AirId = Shader.PropertyToID("_DeepAir"), AirLoId = Shader.PropertyToID("_DeepAirLo"),
-        AirSizeId = Shader.PropertyToID("_DeepAirSize"), PocketId = Shader.PropertyToID("_DeepAirPocket"), StepsId = Shader.PropertyToID("_DeepSteps");
+        AirSizeId = Shader.PropertyToID("_DeepAirSize"), PocketId = Shader.PropertyToID("_DeepAirPocket"), StepsId = Shader.PropertyToID("_DeepSteps"), LampId = Shader.PropertyToID("_DeepLampHere"), SkyId = Shader.PropertyToID("_DeepSkyHere");
 
     readonly Vector3[] upward = { Vector3.up };
     readonly Color[] sky = new Color[1];
     DeepKept kept;
     DeepSwum body;
     Material veil, halo;
-    Mesh halos;
+    Mesh halos, disc;
     Texture3D air;
     Transform sheet;
     float opened;
@@ -39,6 +41,41 @@ public sealed class DeepWaterShown : MonoBehaviour
         var lamps = Quad("The lamps' glow", halos, halo);
         lamps.SetParent(transform, false);
         lamps.gameObject.SetActive(true);
+        disc = Disc();
+        foreach (var b in kept.solid.bells) Floor(b);
+    }
+
+    void Floor(DeepAir bell)
+    {
+        var t = Quad("A bell's water", disc, Resources.Load<Material>(BellLook));
+        t.SetParent(transform, false);
+        t.localPosition = bell.at;
+        t.localScale = Vector3.one * bell.wide;
+        var here = kept.AirAt(bell.at + Vector3.up * LampOver);
+        var block = new MaterialPropertyBlock();
+        block.SetVector(LampId, new Vector4(here.x, here.y, here.z, 0f));
+        block.SetFloat(SkyId, kept.AirAt(bell.at + Vector3.down * LampOver * 2f).w);
+        t.GetComponent<MeshRenderer>().SetPropertyBlock(block);
+        t.gameObject.SetActive(true);
+    }
+
+    static Mesh Disc()
+    {
+        var at = new List<Vector3> { Vector3.zero };
+        var round = new List<Vector2> { Vector2.zero };
+        var faces = new List<int>();
+        for (int i = 0; i < Sides; i++)
+        {
+            float a = i * 2f * Mathf.PI / Sides;
+            at.Add(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)));
+            round.Add(new Vector2(Mathf.Cos(a), Mathf.Sin(a)));
+            faces.AddRange(new[] { 0, i + 1, (i + 1) % Sides + 1 });
+        }
+        var m = new Mesh { name = "A bell's water" };
+        m.SetVertices(at);
+        m.SetUVs(0, round);
+        m.SetTriangles(faces, 0);
+        return m;
     }
 
     static Transform Quad(string name, Mesh mesh, Material look)
@@ -82,23 +119,29 @@ public sealed class DeepWaterShown : MonoBehaviour
     public void Shows(Camera cam, float hour)
     {
         var world = cam.transform.position;
-        var eye = world - transform.position;
+        var lies = new DeepTurned(transform.position);
+        var eye = lies.Own(world);
         bool under = SwumPlace.Now != null && SwumPlace.Now.Holds(world);
-        Underwater.Veiled = under;
+        Veils(under);
         sheet.gameObject.SetActive(under);
         if (!under) return;
         RenderSettings.ambientProbe.Evaluate(upward, sky);
         var sun = RenderSettings.sun;
-        float wants = DeepLights.Opens(kept, eye, cam.transform.forward, sky[0], sun != null ? sun.color.linear * sun.intensity : Color.black, body.Dry, out var whites);
+        float wants = DeepLights.Opens(kept, eye, DeepTurned.Way(cam.transform.forward), sky[0], sun != null ? sun.color.linear * sun.intensity : Color.black, body.Dry, out var whites);
         opened = opened == 0f ? wants : DeepEye.Followed(opened, wants, GameClock.FrameTookSeconds);
         var told = DeepLights.Of(opened, whites, hour, body.Dry, transform.position.y + body.Air.at.y);
         Shader.SetGlobalVector(GainId, told.gain);
         Shader.SetGlobalVector(FedId, told.fed);
-        Shader.SetGlobalVector(PlaceId, transform.position);
-        veil.SetVector(AirLoId, transform.position + kept.sightLo);
+        Shader.SetGlobalVector(PlaceId, new Vector4(lies.corner.x, lies.corner.y, lies.corner.z, -1f));
+        veil.SetVector(AirLoId, kept.sightLo);
         veil.SetVector(AirSizeId, new Vector3(kept.airs[0], kept.airs[1], kept.airs[2]) * DeepMade.Big);
         veil.SetVector(PocketId, told.pocket);
         Lays(cam);
+    }
+
+    static void Veils(bool under)
+    {
+        if (Underwater.Instance != null) Underwater.Instance.veiled = under;
     }
 
     void Lays(Camera cam)
@@ -110,7 +153,7 @@ public sealed class DeepWaterShown : MonoBehaviour
 
     void OnDestroy()
     {
-        Underwater.Veiled = false;
-        foreach (Object o in new Object[] { veil, halo, air, halos, sheet != null ? sheet.gameObject : null }) if (o != null) Destroy(o);
+        Veils(false);
+        foreach (Object o in new Object[] { veil, halo, air, halos, disc, sheet != null ? sheet.gameObject : null }) if (o != null) Destroy(o);
     }
 }

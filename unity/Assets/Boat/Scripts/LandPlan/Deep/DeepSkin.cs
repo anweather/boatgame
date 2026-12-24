@@ -36,30 +36,29 @@ public sealed class DeepSkin
         int At(int i, int j, int k) => (k * ny + j) * nx + i;
         int Cell(int i, int j, int k) => (k * cells.y + j) * cells.x + i;
         var corner = new float[8];
-        for (int k = 0; k < cells.z; k++)
-            for (int j = 0; j < cells.y; j++)
-                for (int i = 0; i < cells.x; i++)
-                {
-                    int inside = 0;
-                    for (int c = 0; c < 8; c++) inside += (corner[c] = d[At(i + (c & 1), j + ((c >> 1) & 1), k + (c >> 2))]) < 0f ? 1 : 0;
-                    named[Cell(i, j, k)] = -1;
-                    if (inside == 0 || inside == 8) continue;
-                    var p = lo + (new Vector3(i, j, k) + Middle(corner)) * step;
-                    named[Cell(i, j, k)] = skin.at.Count;
-                    skin.at.Add(p);
-                    float e = step * 0.6f;
-                    skin.out_.Add(new Vector3(off(p + Vector3.right * e) - off(p - Vector3.right * e), off(p + Vector3.up * e) - off(p - Vector3.up * e), off(p + Vector3.forward * e) - off(p - Vector3.forward * e)).normalized);
-                }
-        for (int k = 1; k < cells.z; k++)
-            for (int j = 1; j < cells.y; j++)
-                for (int i = 1; i < cells.x; i++)
-                {
-                    float a = d[At(i, j, k)];
-                    Side(skin, a, d[At(i + 1, j, k)], named[Cell(i, j - 1, k - 1)], named[Cell(i, j, k - 1)], named[Cell(i, j, k)], named[Cell(i, j - 1, k)]);
-                    Side(skin, a, d[At(i, j + 1, k)], named[Cell(i - 1, j, k - 1)], named[Cell(i - 1, j, k)], named[Cell(i, j, k)], named[Cell(i, j, k - 1)]);
-                    Side(skin, a, d[At(i, j, k + 1)], named[Cell(i - 1, j - 1, k)], named[Cell(i, j - 1, k)], named[Cell(i, j, k)], named[Cell(i - 1, j, k)]);
-                }
+        for (int c = 0; c < named.Length; c++)
+        {
+            int i = c % cells.x, j = c / cells.x % cells.y, k = c / cells.x / cells.y, inside = 0;
+            for (int e = 0; e < 8; e++) inside += (corner[e] = d[At(i + (e & 1), j + ((e >> 1) & 1), k + (e >> 2))]) < 0f ? 1 : 0;
+            named[c] = inside == 0 || inside == 8 ? -1 : skin.Corner(lo + (new Vector3(i, j, k) + Middle(corner)) * step, step * 0.6f, off);
+        }
+        for (int c = 0; c < named.Length; c++)
+        {
+            int i = c % cells.x, j = c / cells.x % cells.y, k = c / cells.x / cells.y;
+            if (i == 0 || j == 0 || k == 0) continue;
+            float a = d[At(i, j, k)];
+            Side(skin, a, d[At(i + 1, j, k)], named[Cell(i, j - 1, k - 1)], named[Cell(i, j, k - 1)], named[Cell(i, j, k)], named[Cell(i, j - 1, k)]);
+            Side(skin, a, d[At(i, j + 1, k)], named[Cell(i - 1, j, k - 1)], named[Cell(i - 1, j, k)], named[Cell(i, j, k)], named[Cell(i, j, k - 1)]);
+            Side(skin, a, d[At(i, j, k + 1)], named[Cell(i - 1, j - 1, k)], named[Cell(i, j - 1, k)], named[Cell(i, j, k)], named[Cell(i - 1, j, k)]);
+        }
         return skin;
+    }
+
+    int Corner(Vector3 p, float e, Func<Vector3, float> off)
+    {
+        at.Add(p);
+        out_.Add(new Vector3(off(p + Vector3.right * e) - off(p - Vector3.right * e), off(p + Vector3.up * e) - off(p - Vector3.up * e), off(p + Vector3.forward * e) - off(p - Vector3.forward * e)).normalized);
+        return at.Count - 1;
     }
 
     static Vector3 Middle(float[] corner)

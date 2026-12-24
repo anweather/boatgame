@@ -241,12 +241,12 @@ public sealed class DeepSolid
         return true;
     }
 
-    const float Pace = 0.32f;
+    const float Finely = 0.32f;
     const int Reaches = 50, Named = 128;
 
     static int NameOf(int x, int y, int z) => ((x + 64) * Named + y + 64) * Named + z + 64;
 
-    static Vector3 Placed(Vector3 p, int name) => p + new Vector3(name / Named / Named - 64, name / Named % Named - 64, name % Named - 64) * Pace;
+    static Vector3 Placed(Vector3 p, int name) => p + new Vector3(name / Named / Named - 64, name / Named % Named - 64, name % Named - 64) * Finely;
 
     bool Leads(Vector3 at)
     {
@@ -271,8 +271,7 @@ public sealed class DeepSolid
             ring = next;
         }
         var all = new List<Vector3>();
-        for (int o = last; o >= 0; o = from[o]) all.Add(Placed(p, o));
-        all.Reverse();
+        for (int o = last; o >= 0; o = from[o]) all.Insert(0, Placed(p, o));
         return all.Count == 0 ? new List<Vector3> { p } : Straightened(all);
     }
 

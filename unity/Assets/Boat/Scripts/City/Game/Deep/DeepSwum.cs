@@ -6,13 +6,13 @@ public sealed class DeepSwum : ISwumPlace
 {
     public readonly DeepSolid solid;
     public readonly DeepBreath breath = new();
-    readonly Vector3 corner;
+    readonly DeepTurned lies;
     DeepSwim body;
 
     public DeepSwum(DeepSolid solid, Vector3 corner)
     {
         this.solid = solid;
-        this.corner = corner;
+        lies = new DeepTurned(corner);
     }
 
     public DeepRescue Rescue { get; private set; }
@@ -24,27 +24,28 @@ public sealed class DeepSwum : ISwumPlace
 
     public bool Holds(Vector3 eye)
     {
-        var p = eye - corner;
+        var p = lies.Own(eye);
         return p.x > DeepRock.Lo.x - Beside && p.x < DeepRock.Hi.x + Beside && p.z > DeepRock.Lo.z - Beside && p.z < DeepRock.Hi.z + 2f * Beside && p.y < TopLeast && p.y > DeepRock.Lo.y;
     }
 
     public Swum Goes(Vector3 eye, SwumWish wish, float dt)
     {
-        var p = eye - corner;
+        var p = lies.Own(eye);
+        float yaw = DeepTurned.Look(wish.yaw);
         if (body == null || Vector3.Distance(body.at, p) > Moved) body = new DeepSwim(solid, p);
         body.at = p;
         if (Rescue != null) Led(dt);
-        else body.Step(dt, new DeepWish { ahead = wish.ahead, side = wish.side, up = wish.up, yaw = wish.yaw, pitch = wish.pitch, hurry = wish.hurry });
+        else body.Step(dt, new DeepWish { ahead = wish.ahead, side = wish.side, up = wish.up, yaw = yaw, pitch = wish.pitch, hurry = wish.hurry });
         bool air = body.dry || Rescue == null && body.at.y > -0.55f;
         float stroke = Mathf.Abs(wish.ahead) + Mathf.Abs(wish.side) + Mathf.Abs(wish.up);
         if (breath.Step(dt, air, stroke, wish.hurry))
         {
-            float a = wish.yaw * Mathf.Deg2Rad;
-            Puffs?.Invoke(corner + body.at + new Vector3(Mathf.Sin(a) * MouthAhead, -MouthUnder, Mathf.Cos(a) * MouthAhead), breath.Many, breath.BubbleWide);
+            float a = yaw * Mathf.Deg2Rad;
+            Puffs?.Invoke(lies.World(body.at + new Vector3(Mathf.Sin(a) * MouthAhead, -MouthUnder, Mathf.Cos(a) * MouthAhead)), breath.Many, breath.BubbleWide);
         }
         breath.helped = Rescue != null && Rescue.Holds;
-        if (breath.Gone && Rescue == null) Rescue = new DeepRescue(solid, body.at, wish.yaw);
-        return new Swum { eye = corner + body.at, breath = breath.left, under = body.dry ? 0f : Mathf.Max(0f, -body.at.y), dry = body.dry, led = Rescue != null, looks = Rescue?.way ?? Vector3.zero };
+        if (breath.Gone && Rescue == null) Rescue = new DeepRescue(solid, body.at, yaw);
+        return new Swum { eye = lies.World(body.at), breath = breath.left, under = body.dry ? 0f : Mathf.Max(0f, -body.at.y), dry = body.dry, led = Rescue != null, looks = Rescue != null ? DeepTurned.Way(Rescue.way) : Vector3.zero };
     }
 
     void Led(float dt)

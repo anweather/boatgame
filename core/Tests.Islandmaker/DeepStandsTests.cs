@@ -1,0 +1,206 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using NUnit.Framework;
+using UnityEngine;
+
+// The city under the sea as the game keeps and lays it (-the-deep, brief 361): read again it is what was made; its corners are records in Unity's order; the page's own test of every way holds for the body's solid and for the collision shapes too: round the ring, in at every door, from every room to air by somebody's hand, never through a wall, and no hole in the shapes to fall through.
+public class DeepStandsTests
+{
+    static DeepMade made;
+    static DeepKept kept;
+    static DeepOpened opened;
+    static DeepTriangles met;
+    static long bytes;
+
+    const float BodyKept = 0.12f, ShapesApart = 0.2f;
+
+    [OneTimeSetUp]
+    public void Makes()
+    {
+        string file = Path.Combine(Path.GetTempPath(), $"deep-{Guid.NewGuid():N}.town");
+        made = DeepTool.Make(_ => { });
+        DeepKept.Write(made, file);
+        bytes = new FileInfo(file).Length;
+        kept = DeepKept.Read(file, () => 0.0);
+        File.Delete(file);
+    }
+
+    static DeepTriangles Met => met ??= new DeepTriangles(Opened);
+
+    static DeepOpened Opened => opened ??= new DeepOpened(DeepKeptAgain());
+
+    static DeepKept DeepKeptAgain()
+    {
+        string file = Path.Combine(Path.GetTempPath(), $"deep-{Guid.NewGuid():N}.town");
+        DeepKept.Write(made, file);
+        var again = DeepKept.Read(file, () => 0.0);
+        File.Delete(file);
+        return again;
+    }
+
+    [Test, Order(0)]
+    public void ItIsReadAgainTheSame()
+    {
+        Assert.That(DeepTool.Differs(made, kept), Is.Null);
+        Assert.That(bytes, Is.LessThan(40_000_000));
+        Assert.That(kept.souls.Length, Is.EqualTo(made.souls.Count));
+    }
+
+    [Test]
+    public void ACornersRecordLiesAsUnityLaysIt()
+    {
+        static int At<T>(string field) => (int)Marshal.OffsetOf<T>(field);
+        Assert.That(new[] { At<DeepCorner>("at"), At<DeepCorner>("way"), At<DeepCorner>("colour"), At<DeepCorner>("light"), At<DeepCorner>("what"), Marshal.SizeOf<DeepCorner>() }, Is.EqualTo(new[] { 0, 12, 16, 20, 24, 28 }));
+        Assert.That(new[] { At<DeepRockCorner>("at"), At<DeepRockCorner>("colour"), At<DeepRockCorner>("way"), At<DeepRockCorner>("light"), At<DeepRockCorner>("what"), Marshal.SizeOf<DeepRockCorner>() }, Is.EqualTo(new[] { 0, 12, 16, 20, 24, 28 }));
+        var c = DeepRockCorner.Of(new DeepCorner { way = DeepCorner.Way(new Vector3(0f, 1f, -1f)) });
+        Assert.That((c.way.r / 255f * 2f - 1f, c.way.g / 255f * 2f - 1f, c.way.b / 255f * 2f - 1f), Is.EqualTo((0f, 1f, -1f)).Using<(float, float, float)>((a, b) => Mathf.Abs(a.Item1 - b.Item1) + Mathf.Abs(a.Item2 - b.Item2) + Mathf.Abs(a.Item3 - b.Item3) < 0.03f));
+    }
+
+    static void Went(List<string> wrong, string where, Vector3 was, Vector3 now)
+    {
+        if (kept.solid.Off(now) < DeepSwim.Wide - BodyKept) wrong.Add($"{where}: {kept.solid.Off(now):0.00} m off the solid at {now}");
+        if ((now - was).magnitude > 1e-3f && Met.Crossed(was, now, out _)) wrong.Add($"{where}: through a shape at {now}");
+        if (Met.Off(now, 0.4f) < ShapesApart - 0.1f) wrong.Add($"{where}: in a shape's way, {Met.Off(now, 0.4f):0.00} m, at {now}");
+    }
+
+    [Test]
+    public void ASwimmerWhoDoesNothingIsCarriedRoundTheWholeRing()
+    {
+        var s = new DeepSwim(kept.solid, kept.solid.lines[0][0]);
+        var seen = new HashSet<int>();
+        var wrong = new List<string>();
+        float back = 0f;
+        for (int i = 0; i < 60 * 400 && back == 0f; i++)
+        {
+            var was = s.at;
+            s.Step(1f / 60f, default);
+            if (i % 6 == 0) Went(wrong, "carried", was, s.at);
+            seen.Add(s.run.line);
+            Assert.That(s.run.off, Is.LessThan(3.4f), $"put out of street {s.run.line} at {s.at}");
+            if (seen.Count == 3 && s.run.line == 0) back = i / 60f;
+        }
+        Assert.That(back, Is.GreaterThan(60f));
+        Assert.That(wrong, Is.Empty);
+    }
+
+    static DeepWish Toward(Vector3 way) => new() { ahead = 1f, yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, pitch = Mathf.Asin(Mathf.Clamp(way.y, -1f, 1f)) * Mathf.Rad2Deg };
+
+    [Test]
+    public void EveryDoorLetsOneThroughAndNoShapeIsInTheWay()
+    {
+        var still = Still();
+        var wrong = new List<string>();
+        int doors = 0;
+        foreach (var h in kept.solid.homes)
+            for (int d = 0; d < h.doors.Length; d++)
+            {
+                var s = new DeepSwim(still, h.doors[d] + h.ways[d] * 0.75f);
+                for (int i = 0; i < 300; i++)
+                {
+                    var was = s.at;
+                    s.Step(1f / 60f, Toward(-h.ways[d]));
+                    if (i % 6 == 0) Went(wrong, $"{h.kind}, door {d} at {h.doors[d]}", was, s.at);
+                }
+                doors++;
+                float through = Vector3.Dot(h.doors[d] - s.at, h.ways[d]);
+                if (through < 0.4f) wrong.Add($"{h.kind} at {h.at}, door {d}: {through:0.00} m through");
+            }
+        Assert.That(doors, Is.GreaterThan(40));
+        Assert.That(wrong.Take(12), Is.Empty);
+    }
+
+    static DeepSolid Still()
+    {
+        var s = kept.solid;
+        return new DeepSolid { lo = s.lo, airLo = s.airLo, nx = s.nx, ny = s.ny, nz = s.nz, ax = s.ax, ay = s.ay, az = s.az, cell = s.cell, fine = s.fine, airCell = s.airCell, pace = 0f, wide = s.wide, rock = s.rock, far = s.far, homes = s.homes, bells = new DeepAir[0], lines = s.lines, edge = s.edge };
+    }
+
+    static IEnumerable<Vector3> Places()
+    {
+        foreach (var h in kept.solid.homes)
+        {
+            for (int d = 0; d < h.doors.Length; d++) yield return h.doors[d] + h.ways[d];
+            if (!h.away && h.kind != DeepKind.Bell) foreach (var r in h.rooms) yield return r;
+        }
+        foreach (var l in kept.solid.lines) for (int i = 0; i < l.Length; i += 4) yield return l[i];
+    }
+
+    [Test]
+    public void WhoeverHasNoBreathLeftIsBroughtToAirThroughOpenWater()
+    {
+        var wrong = new System.Collections.Concurrent.ConcurrentBag<string>();
+        var all = Places().ToArray();
+        LowWork.For(0, all.Length, n =>
+        {
+            var r = new DeepRescue(kept.solid, all[n], 57f);
+            float t = 0f;
+            for (; !r.Done && t < 60f; t += 0.05f)
+            {
+                r.Step(0.05f);
+                if (kept.solid.Off(r.eye) < -0.05f) wrong.Add($"through a wall from {all[n]} at {r.eye}");
+            }
+            if (t > 30f) wrong.Add($"{t:0} s by the wrist from {all[n]}");
+            if (r.bell ? !kept.solid.AirAt(r.eye, out _) : r.eye.y < -0.6f) wrong.Add($"led to no air from {all[n]}: {r.eye}");
+        });
+        Assert.That(all.Length, Is.GreaterThan(150));
+        Assert.That(wrong.Take(12), Is.Empty);
+    }
+
+    [Test]
+    public void NoHoleInTheShapesToFallThrough()
+    {
+        var wrong = new System.Collections.Concurrent.ConcurrentBag<string>();
+        var all = Places().ToArray();
+        int looked = 0;
+        LowWork.For(0, all.Length, n =>
+        {
+            for (int k = 0; k < 40; k++)
+            {
+                float up = 1f - 2f * (k + 0.5f) / 40f, flat = Mathf.Sqrt(1f - up * up), a = k * 2.39996f;
+                var way = new Vector3(flat * Mathf.Cos(a), up, flat * Mathf.Sin(a));
+                float gone = 0f;
+                while (gone < 24f && kept.solid.Off(all[n] + way * gone) > 0.02f) gone += Mathf.Max(0.04f, kept.solid.Off(all[n] + way * gone) * 0.7f);
+                if (gone >= 24f || kept.solid.Off(all[n] + way * (gone + 0.12f)) > -0.05f) continue;
+                System.Threading.Interlocked.Increment(ref looked);
+                if (!Met.Crossed(all[n], all[n] + way * (gone + 0.8f), out _)) wrong.Add($"from {all[n]} toward {way}: solid at {gone:0.0} m and no shape");
+            }
+        });
+        Assert.That(looked, Is.GreaterThan(2000));
+        Assert.That(wrong.Count / (float)looked, Is.LessThan(0.002f), string.Join("\n", wrong.Take(12)));
+    }
+
+    [Test]
+    public void NobodySwimsOffTheEdgeOfWhatThereIs()
+    {
+        foreach (float yaw in new[] { 0f, 92f, 178f, -92f })
+            foreach (float pitch in new[] { 0f, -69f })
+            {
+                var s = new DeepSwim(kept.solid, new Vector3(30f, -20f, 40f));
+                for (int i = 0; i < 30 * 120; i++) s.Step(1f / 30f, new DeepWish { ahead = 1f, yaw = yaw, pitch = pitch, hurry = true });
+                Assert.That(s.at.x > -125f && s.at.x < 119f && s.at.y > -72f && s.at.z < 72f, Is.True, $"{s.at}");
+            }
+    }
+
+    [Test]
+    public void InTheGameOneIsNeverDrownedAndTheBellsHoldOne()
+    {
+        var corner = new Vector3(-4200f, 0f, 5200f);
+        var body = new DeepSwum(kept.solid, corner);
+        var eye = new DeepTurned(corner).World(kept.solid.lines[1][20]);
+        bool led = false;
+        float least = 1f;
+        for (int i = 0; i < 20 * 260 && !(led && body.Rescue == null); i++)
+        {
+            var now = body.Goes(eye, new SwumWish { ahead = 0.4f, yaw = 20f }, 0.05f);
+            eye = now.eye;
+            led |= now.led;
+            least = Mathf.Min(least, now.breath);
+        }
+        Assert.That(led && body.Rescue == null && least == 0f, Is.True);
+        for (int i = 0; i < 20 * 8; i++) eye = body.Goes(eye, new SwumWish { up = 0.3f }, 0.05f).eye;
+        Assert.That(body.breath.left, Is.EqualTo(1f));
+    }
+}

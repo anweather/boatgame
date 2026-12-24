@@ -94,8 +94,9 @@ public sealed class DeepGrown
         var lo = kept.sightLo + new Vector3(other % kept.sx, other / kept.sx % kept.sy, other / kept.sx / kept.sy) * DeepSight.Box - Vector3.one * BoxWider;
         var hi = lo + Vector3.one * (DeepSight.Box + 2f * BoxWider) + (lot.kelp ? Vector3.up * KelpOver : Vector3.zero);
         if (DeepPicked.Off(eye, lo, hi) > DeepPicked.BoxTo(lot.big)) return false;
+        Vector3 a = place.MultiplyPoint3x4(lo), b = place.MultiplyPoint3x4(hi);
         var bounds = new Bounds();
-        bounds.SetMinMax(place.MultiplyPoint3x4(lo), place.MultiplyPoint3x4(hi));
+        bounds.SetMinMax(Vector3.Min(a, b), Vector3.Max(a, b));
         return GeometryUtility.TestPlanesAABB(sides, bounds);
     }
 

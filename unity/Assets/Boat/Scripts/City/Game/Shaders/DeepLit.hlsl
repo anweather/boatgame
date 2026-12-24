@@ -1,10 +1,16 @@
 // How anything is lit and seen in the city under the sea (brief 361), by the game's own clear water (UnderClear.hlsl) and the numbers its page has too (DeepNumbers.hlsl): the sun bent down by the
 // water with the nets and the shafts the waves cut in it, the sky by how much of it a place sees (laid in each corner once), the living lamps, what the water leaves of a thing on the way to the eye,
 // and an eye that is used to where it is (DeepEye.cs, _DeepGain). The light the water itself sends back is laid over the whole picture afterwards (DeepVeil.shader).
-// Only what is drawn for the deep compiles this in (_ROCK_DEEP, KIT_DEEP, _REEF_DEEP). Included after UnderClear.hlsl.
+// Only the deep's own shaders include it: nothing else in the game asks anything of it at any dot.
 #ifndef BOAT_DEEP_LIT
 #define BOAT_DEEP_LIT
 
+#define DEEP_WATER
+#include "../../../World/Shaders/EffectClock.hlsl"
+#include "../../../Sea/Shaders/Underwater.hlsl"
+float _SeaLevel, _SeaUnder;
+TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
+#include "../../../Sea/Shaders/UnderClear.hlsl"
 #include "DeepNumbers.hlsl"
 
 float4 _DeepGain;
@@ -21,8 +27,14 @@ float3 DeepThrough(float metres)
     return exp(-ClearLost * DeepClearer * max(metres, 0.0));
 }
 
-float DeepFedAt(float3 own)
+float3 DeepOwn(float3 p)
 {
+    return (p - _DeepPlace.xyz) * float3(_DeepPlace.w, 1.0, _DeepPlace.w);
+}
+
+float DeepFedAt(float3 p)
+{
+    float3 own = DeepOwn(p);
     float street = smoothstep(DeepFedFrom, DeepFedWhole, own.y), done = smoothstep(_DeepFed.x - 2.0, _DeepFed.x + 2.0, own.x);
     return lerp(1.0, lerp(_DeepFed.y, 1.0 + _DeepFed.z * exp(-abs(own.x - _DeepFed.x) * DeepFedNear), done), street) * _DeepFed.w;
 }
@@ -55,8 +67,9 @@ float3 DeepLitThing(DeepSurface s)
         sun = s.sunHere * face * lerp(1.0, DeepShaftsLeast + DeepShaftsMost * 0.5 * DeepShafts(s.p, sunWay), smoothstep(DeepShaftsFrom, DeepShaftsWhole, depth))
             * UnderGathered(s.p.xz, depth, sunWay.xz / sunWay.y, s.pixel);
     float3 direct = DeepSun(light) * left * (exp(-depth / DeepSunFades) * sun);
-    float3 around = SampleSH(half3(0.0, 1.0, 0.0)) * left * (DeepSkyGain * (DeepSkyLeast + DeepSkyMost * pow(max(s.sky, 0.0), DeepSkyCurve)) * (DeepSkyFromBelow + (1.0 - DeepSkyFromBelow) * lerp(s.n.y, 1.0, s.gives)));
-    float3 lamp = s.lamps * s.lamps * (DeepLampGain * DeepFedAt(s.p - _DeepPlace.xyz));
+    float above = DeepSkyFromBelow + (1.0 - DeepSkyFromBelow) * lerp(s.n.y, 1.0, s.gives), sees = DeepSkyLeast + DeepSkyMost * pow(max(s.sky, 0.0), DeepSkyCurve);
+    float3 around = SampleSH(half3(0.0, 1.0, 0.0)) * left * (DeepSkyGain * sees * above);
+    float3 lamp = s.lamps * s.lamps * (DeepLampGain * DeepFedAt(s.p));
     float3 v = normalize(_WorldSpaceCameraPos - s.p), h = normalize(v + sunWay);
     float rim = pow(saturate(1.0 - dot(s.n, v)), 4.0);
     return s.albedo * (direct + around + lamp) + s.shine * (direct * pow(saturate(dot(s.n, h)), DeepShineSharp) * DeepShineSun + (around + lamp) * rim * DeepShineRound);

@@ -5,7 +5,7 @@ using UnityEngine;
 
 public sealed class DeepSight
 {
-    public const float Box = 8f, Reach = 84f;
+    public const float Box = 8f, SeenTo = 84f;
     public readonly int nx, ny, nz;
     readonly DeepField field;
     public readonly bool[] held;
@@ -43,18 +43,23 @@ public sealed class DeepSight
     {
         var lo = DeepRock.Lo + new Vector3(box % nx, box / nx % ny, box / nx / ny) * Box;
         var free = new List<(float d, Vector3 p)>();
-        for (int k = 0; k < 5; k++)
-            for (int j = 0; j < 5; j++)
-                for (int i = 0; i < 5; i++)
-                {
-                    var p = lo + new Vector3(0.4f + 1.8f * i, 0.4f + 1.8f * j, 0.4f + 1.8f * k);
-                    float d = field.Rock(p);
-                    if (d > (any ? 0.25f : -0.3f)) free.Add((d, p));
-                }
+        for (int i = 0; i < 125; i++)
+        {
+            var p = lo + new Vector3(0.4f + 1.8f * (i % 5), 0.4f + 1.8f * (i / 5 % 5), 0.4f + 1.8f * (i / 25));
+            float d = field.Rock(p);
+            if (d > (any ? 0.25f : -0.3f)) free.Add((d, p));
+        }
         if (free.Count <= 9) return free.Select(f => f.p).ToList();
         var kept = new List<Vector3>();
         for (int i = 0; i < 9; i++) kept.Add(free[(i * 37 + 5) % free.Count].p);
         return kept;
+    }
+
+    bool Sees(int a, int b, List<Vector3> from, List<Vector3> to)
+    {
+        var d = new Vector3(Mathf.Abs(a % nx - b % nx) - 1, Mathf.Abs(a / nx % ny - b / nx % ny) - 1, Mathf.Abs(a / nx / ny - b / nx / ny) - 1);
+        if (Vector3.Max(d, Vector3.zero).magnitude * Box > SeenTo) return false;
+        return Mathf.Max(d.x, Mathf.Max(d.y, d.z)) <= 0f || from.Any(p => to.Any(q => Clear(p, q)));
     }
 
     public byte[] Told(out int from, out float share)
@@ -72,18 +77,7 @@ public sealed class DeepSight
         {
             seen[a] = new bool[n];
             if (places[a].Count == 0) return;
-            for (int b = 0; b < n; b++)
-            {
-                if (goals[b].Count == 0) continue;
-                var d = new Vector3(Mathf.Abs(a % nx - b % nx) - 1, Mathf.Abs(a / nx % ny - b / nx % ny) - 1, Mathf.Abs(a / nx / ny - b / nx / ny) - 1);
-                if (Vector3.Max(d, Vector3.zero).magnitude * Box > Reach) continue;
-                if (Mathf.Max(d.x, Mathf.Max(d.y, d.z)) <= 0f) { seen[a][b] = true; continue; }
-                foreach (var p in places[a])
-                {
-                    foreach (var q in goals[b]) if (Clear(p, q)) { seen[a][b] = true; break; }
-                    if (seen[a][b]) break;
-                }
-            }
+            for (int b = 0; b < n; b++) seen[a][b] = goals[b].Count > 0 && Sees(a, b, places[a], goals[b]);
         });
         var bits = new byte[n * wide];
         int[] ways = { 1, -1, nx, -nx, nx * ny, -nx * ny };

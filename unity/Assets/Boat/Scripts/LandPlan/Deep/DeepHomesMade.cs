@@ -128,32 +128,33 @@ public static class DeepHomesMade
 
     static void Cloths(DeepMesh m, IEnumerable<DeepHome.Cloth> cloths, Func<Vector3, Vector3> to, Func<Vector3, Vector3> turned)
     {
-        foreach (var c in cloths)
-        {
-            Vector3 a = to(c.a), b = to(c.b), fall = turned(c.fall);
-            float wide = (b - a).magnitude, long_ = fall.magnitude;
-            int nx = Mathf.Clamp(Mathf.CeilToInt(wide / 0.24f), 2, 12), ny = Mathf.Clamp(Mathf.CeilToInt(long_ / 0.24f), 2, 11), first = m.at.Count;
-            var n = Vector3.Cross(b - a, fall).normalized;
-            bool leaf = c.stuff == DeepStuff.Kelp;
-            for (int j = 0; j <= ny; j++)
-                for (int i = 0; i <= nx; i++)
-                {
-                    float u = i / (float)nx, v = j / (float)ny, thin = leaf ? Mathf.Min(1f, 0.5f + 2f * v) * Mathf.Min(1f, 0.12f + (1f - v) * 2.4f) : 1f;
-                    var p = Vector3.Lerp(a, b, 0.5f + (u - 0.5f) * thin) + fall * v + n * ((leaf ? 0.16f * Mathf.Sin(v * 6f + a.x * 9f + a.z * 7f) : 0.1f * Mathf.Sin(u * 5f + v * 4f + a.x * 5f) + 0.045f * Mathf.Sin(u * 13f - v * 5f)) * Mathf.Min(1f, v * 1.6f) * (c.stuff == DeepStuff.Net ? Mathf.Sin(Mathf.PI * u) : 1f));
-                    m.at.Add(p);
-                    m.out_.Add(n);
-                    var hue = c.colour * (0.85f + 0.15f * Mathf.Sin(u * 9f + a.z * 3f)) * (leaf ? 1.1f - 0.35f * Mathf.Abs(u - 0.5f) * 2f : 1f);
-                    hue.a = Mathf.Clamp01(Mathf.Min(Mathf.Min(u, 1f - u) * wide * (leaf ? 26f : 5f), (1f - v) * long_ * 3f));
-                    if (c.stuff == DeepStuff.Net) hue = new Color(u * Mathf.Round(wide * 3.2f) / 3.2f / 6f, v * long_ / 6f, 0f, hue.a);
-                    m.colour.Add(hue);
-                    m.stuff.Add(((byte)c.stuff, DeepMesh.Small(c.gives * v)));
-                }
-            for (int j = 0; j < ny; j++)
-                for (int i = 0; i < nx; i++)
-                {
-                    int k = first + j * (nx + 1) + i;
-                    m.faces.AddRange(new[] { k, k + 1, k + nx + 1, k + 1, k + nx + 2, k + nx + 1 });
-                }
-        }
+        foreach (var c in cloths) Cloth(m, c, to(c.a), to(c.b), turned(c.fall));
+    }
+
+    static void Cloth(DeepMesh m, DeepHome.Cloth c, Vector3 a, Vector3 b, Vector3 fall)
+    {
+        float wide = (b - a).magnitude, long_ = fall.magnitude;
+        int nx = Mathf.Clamp(Mathf.CeilToInt(wide / 0.24f), 2, 12), ny = Mathf.Clamp(Mathf.CeilToInt(long_ / 0.24f), 2, 11), first = m.at.Count;
+        var n = Vector3.Cross(b - a, fall).normalized;
+        bool leaf = c.stuff == DeepStuff.Kelp;
+        for (int j = 0; j <= ny; j++)
+            for (int i = 0; i <= nx; i++)
+            {
+                float u = i / (float)nx, v = j / (float)ny, thin = leaf ? Mathf.Min(1f, 0.5f + 2f * v) * Mathf.Min(1f, 0.12f + (1f - v) * 2.4f) : 1f;
+                var p = Vector3.Lerp(a, b, 0.5f + (u - 0.5f) * thin) + fall * v + n * ((leaf ? 0.16f * Mathf.Sin(v * 6f + a.x * 9f + a.z * 7f) : 0.1f * Mathf.Sin(u * 5f + v * 4f + a.x * 5f) + 0.045f * Mathf.Sin(u * 13f - v * 5f)) * Mathf.Min(1f, v * 1.6f) * (c.stuff == DeepStuff.Net ? Mathf.Sin(Mathf.PI * u) : 1f));
+                m.at.Add(p);
+                m.out_.Add(n);
+                var hue = c.colour * (0.85f + 0.15f * Mathf.Sin(u * 9f + a.z * 3f)) * (leaf ? 1.1f - 0.35f * Mathf.Abs(u - 0.5f) * 2f : 1f);
+                hue.a = Mathf.Clamp01(Mathf.Min(Mathf.Min(u, 1f - u) * wide * (leaf ? 26f : 5f), (1f - v) * long_ * 3f));
+                if (c.stuff == DeepStuff.Net) hue = new Color(u * Mathf.Round(wide * 3.2f) / 3.2f / 6f, v * long_ / 6f, 0f, hue.a);
+                m.colour.Add(hue);
+                m.stuff.Add(((byte)c.stuff, DeepMesh.Small(c.gives * v)));
+            }
+        for (int j = 0; j < ny; j++)
+            for (int i = 0; i < nx; i++)
+            {
+                int k = first + j * (nx + 1) + i;
+                m.faces.AddRange(new[] { k, k + 1, k + nx + 1, k + 1, k + nx + 2, k + nx + 1 });
+            }
     }
 }

@@ -47,7 +47,7 @@ public static class DeepPicked
         return d < by ? Near : d < by * (size > 1.2f ? 4.5f : 2.6f) || big > 1f ? Farther : Speck;
     }
 
-    public static float Form(string shape) => shape.TrimEnd('0', '1') switch
+    public static float Form(string shape) => (shape.EndsWith("0") || shape.EndsWith("1") ? shape.Substring(0, shape.Length - 1) : shape) switch
     {
         "brain" => 1f, "staghorn" or "anemone" or "star" => 2f, "table" => 3f, "lettuce" or "wrap" => 4f, "sponge" => 5f, "fan" => 6f, "jar" or "shell" or "basket" or "bladder" or "float" => 7f, _ => 0f,
     };

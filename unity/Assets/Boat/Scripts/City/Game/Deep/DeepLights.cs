@@ -3,7 +3,7 @@ using UnityEngine;
 // What the shaders of the deep are told each frame (DeepLit.hlsl, DeepVeil.shader), worked out with no Unity scene (brief 361): how much an eye used to its place takes of the light, by the water, the sky and the lamps round it; how the street's lamps burn at the hour; the bell of air the eye is in.
 public struct DeepLights
 {
-    public const float NoonSky = 0.62f, NoonSun = 2.1f, GainMost = 14f, GainLeast = 0.6f, FirstDepth = 8f;
+    public const float NoonSky = 0.62f, NoonSun = 0.97f, GainMost = 14f, GainLeast = 0.6f, FirstDepth = 8f;
     static readonly Vector3 PageSky = new(0.525f, 0.819f, 1.05f), PageSun = new(3.6f, 3.42f, 3.1f);
 
     public Vector4 gain, fed, pocket;

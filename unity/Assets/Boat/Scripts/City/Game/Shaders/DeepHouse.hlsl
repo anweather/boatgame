@@ -1,16 +1,11 @@
-// A house of the city under the sea, drawn by the kit's own shader (Kit.shader, KIT_DEEP, brief 361): each corner says its colour, the light laid in it (red the sky's share, then the lamps') and what it is made of (DeepStuff:
-// rock 0, sand 1, coral 2, bone 3, oak 4, silk 5, kelp 6, net 7, cord 8, glow 9, shell 10, ember 11, stave 12, iron 13) and how far it gives to the water. One draw a house; lit and seen by DeepLit.hlsl, as the reef is.
-#ifndef BOAT_KIT_DEEP
-#define BOAT_KIT_DEEP
+// A house of the city under the sea, painted (DeepHouse.shader, brief 361): each corner says its colour, the light laid in it (red the sky's share, then the lamps') and what it is made of
+// (DeepStuff: rock 0, sand 1, coral 2, bone 3, oak 4, silk 5, kelp 6, net 7, cord 8, glow 9, shell 10, ember 11, stave 12, iron 13) and how far it gives to the water. One draw a house;
+// lit and seen by DeepLit.hlsl.
+#ifndef BOAT_DEEP_HOUSE
+#define BOAT_DEEP_HOUSE
 
-#define DEEP_WATER
-#include "../../World/Shaders/EffectClock.hlsl"
-#include "../../Sea/Shaders/Underwater.hlsl"
-float _SeaLevel, _SeaUnder;
-TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
-#include "../../Sea/Shaders/UnderClear.hlsl"
-#include "../../Sea/Shaders/DeepLit.hlsl"
-#include "../../Look/Shaders/DeepGrain.hlsl"
+#include "DeepLit.hlsl"
+#include "DeepGrain.hlsl"
 
 static const int DeepCoral = 2, DeepBone = 3, DeepOak = 4, DeepSilk = 5, DeepKelp = 6, DeepNet = 7, DeepGlow = 9, DeepShell = 10, DeepStave = 12, DeepIron = 13;
 static const float DeepGlowsBy = 7.0;
@@ -40,7 +35,7 @@ float3 DeepSways(float3 p, float t)
     return float3(sin(t * EffectTurns(0.9) + p.x * 0.6 + p.y * 0.8) * 0.34, sin(t * EffectTurns(1.3) + p.x) * 0.06, cos(t * EffectTurns(0.75) + p.z * 0.6 + p.y * 0.7) * 0.34);
 }
 
-DeepVaryings KitForwardVertex(DeepAttributes input)
+DeepVaryings Vert(DeepAttributes input)
 {
     DeepVaryings o;
     float3 p = input.positionOS.xyz, n = input.normalOS;
@@ -79,7 +74,7 @@ DeepDressed DeepGrown(float3 p, float3 n, float3 base, float footprint)
     float close = DeepFades(footprint, 40.0);
     [branch] if (close > 0.0) fine = DeepCups(p * 40.0) * close;
     float seen = DeepFades(footprint, 13.0);
-    d.n = DeepLeant(n, broad.xyz * 0.22 + cups.xyz * 0.36 + fine.xyz * 0.1);
+    d.n = DeepLeant(n, broad.xyz * 0.26 + cups.xyz * 0.62 + fine.xyz * 0.16);
     d.albedo = base * (0.85 + 0.42 * broad.w) * lerp(1.0, 0.72 + 0.55 * cups.w, seen) * lerp(1.0, 0.9 + 0.3 * fine.w, close);
     d.shine = 0.05;
     d.gives = 0.0;
@@ -112,7 +107,8 @@ DeepDressed DeepPlanked(float3 p, float3 n, float3 base, float footprint)
 DeepDressed DeepStaved(float3 p, float3 n, float3 base)
 {
     DeepDressed d;
-    float turn = atan2(p.z, abs(p.x) < 1e-5 ? 1e-5 : p.x) * 3.3423, stave = floor(turn), seam = abs(frac(turn) - 0.5) * 2.0, own = DeepRolledOne(float3(stave, 3.0, 5.0)), edge = saturate((seam - 0.9) / 0.1);
+    float turn = atan2(p.z, abs(p.x) < 1e-5 ? 1e-5 : p.x) * 3.3423, stave = floor(turn), seam = abs(frac(turn) - 0.5) * 2.0;
+    float own = DeepRolledOne(float3(stave, 3.0, 5.0)), edge = saturate((seam - 0.9) / 0.1);
     float a = DeepNoise(float3(turn * 9.0, p.y * 1.4 + own * 7.0, stave)).w, b = DeepNoise(float3(turn * 31.0, p.y * 3.0, stave)).w;
     float2 round = float2(-p.z, p.x) / max(length(p.xz), 1e-3);
     d.albedo = base * ((0.62 + 0.45 * own) * (0.55 + 0.9 * a * b + 0.3 * b) * lerp(0.25, 1.0, smoothstep(1.0, 0.95, seam)));
@@ -141,7 +137,9 @@ DeepDressed DeepWoven(float3 p, float3 n, float3 base, float edge, bool leaf)
 {
     float torn = DeepNoise(p * (leaf ? 15.0 : 10.0)).w;
     clip(edge - (leaf ? 0.5 * torn - 0.14 : 0.75 * torn - 0.12));
-    DeepDressed d = leaf ? DeepPlain(p, n, base, float3(24.0, 4.0, 24.0), 0.0, float2(0.55, 0.9), 0.1, 0.0) : DeepPlain(p, n, base, 19.0, 0.0, float2(0.85, 0.3), 0.16, 0.0);
+    DeepDressed d;
+    if (leaf) d = DeepPlain(p, n, base, float3(24.0, 4.0, 24.0), 0.0, float2(0.55, 0.9), 0.1, 0.0);
+    else d = DeepPlain(p, n, base, 19.0, 0.0, float2(0.85, 0.3), 0.16, 0.0);
     if (!leaf) d.albedo *= (edge < 0.62 && edge > 0.4 ? 1.35 : 1.0) * (0.9 + 0.1 * sin(p.y * 90.0));
     d.gives = leaf ? 0.7 : 0.55;
     return d;
@@ -162,25 +160,14 @@ DeepDressed DeepDress(int stuff, float3 p, float3 n, half4 colour, float footpri
     return DeepPlain(p, n, base, 11.0, 0.004, float2(0.85, 0.3), stuff == DeepShell ? 0.5 : 0.1, footprint);
 }
 
-void KitPassFragment(DeepVaryings input, out half4 outColor : SV_Target0
-#ifdef _WRITE_RENDERING_LAYERS
-    , out uint outRenderingLayers : SV_Target1
-#endif
-)
+half4 Frag(DeepVaryings input) : SV_Target
 {
     float3 p = input.positionWS, toEye = _WorldSpaceCameraPos - p, n = normalize(input.normalWS);
     float footprint = max(length(ddx(input.own)), length(ddy(input.own))), far = length(toEye);
     #ifdef _ALPHATEST_ON
     n *= dot(n, toEye) < 0.0 ? -1.0 : 1.0;
     #endif
-    #ifdef _WRITE_RENDERING_LAYERS
-    outRenderingLayers = EncodeMeshRenderingLayer();
-    #endif
-    [branch] if (input.stuff == DeepGlow)
-    {
-        outColor = half4(DeepSeen(SRGBToLinear(input.colour.rgb) * DeepGlowsBy, p), 1.0);
-        return;
-    }
+    [branch] if (input.stuff == DeepGlow) return half4(DeepSeen(SRGBToLinear(input.colour.rgb) * DeepGlowsBy, p), 1.0);
     DeepDressed d = DeepDress(input.stuff, input.own, n, input.colour, footprint, far);
     DeepSurface s;
     s.albedo = d.albedo;
@@ -192,7 +179,7 @@ void KitPassFragment(DeepVaryings input, out half4 outColor : SV_Target0
     s.shine = d.shine;
     s.sunHere = GetMainLight(TransformWorldToShadowCoord(p)).shadowAttenuation;
     s.pixel = footprint * 2.0;
-    outColor = half4(DeepSeen(DeepLitThing(s), p), 1.0);
+    return half4(DeepSeen(DeepLitThing(s), p), 1.0);
 }
 
 #endif

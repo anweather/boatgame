@@ -1,14 +1,14 @@
-// Writes the numbers of the water over the city under the sea (LandPlan/Deep/DeepWater.cs, the one place they are said) as the game's shaders read them (Sea/Shaders/DeepNumbers.hlsl) and as the page does (page/water.js). Run it after changing one; its test says when they are not the same. Usage: node tools/deep-page/numbers.mjs
+// Writes the numbers of the water over the city under the sea (LandPlan/Deep/DeepWater.cs, the one place they are said) as the game's shaders read them (City/Game/Shaders/DeepNumbers.hlsl) and as the page does (page/water.js). Run it after changing one; its test says when they are not the same. Usage: node tools/deep-page/numbers.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), scripts = join(root, 'unity/Assets/Boat/Scripts');
-export const Files = { hlsl: join(scripts, 'Sea/Shaders/DeepNumbers.hlsl'), js: join(root, 'tools/deep-page/page/water.js') };
+export const Files = { hlsl: join(scripts, 'City/Game/Shaders/DeepNumbers.hlsl'), js: join(root, 'tools/deep-page/page/water.js') };
 
 export function numbers() {
   const text = readFileSync(join(scripts, 'LandPlan/Deep/DeepWater.cs'), 'utf8');
-  return [...text.matchAll(/public const float ([^;]+);/g)].flatMap((m) => m[1].split(',').map((p) => p.trim().split(' = '))).map(([name, v]) => [name, Number(v.replace(/f$/, ''))]);
+  return [...text.matchAll(/\((?:"(\w+)"|nameof\((\w+)\)), (?:(-?[\d.]+)f|\2)\)/g)].map((m) => [m[1] ?? m[2], Number(m[3] ?? text.match(new RegExp(`\\b${m[2]} = (-?[\\d.]+)f`))[1])]);
 }
 
 const whole = (v) => (Number.isInteger(v) ? v.toFixed(1) : String(v));

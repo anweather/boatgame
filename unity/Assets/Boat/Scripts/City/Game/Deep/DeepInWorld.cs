@@ -34,7 +34,7 @@ public sealed class DeepInWorld : MonoBehaviour
     public bool Laid => laying == null && shown != null && shown.Done;
     public DeepSwum Body => body;
     public DeepKept Place => opened.kept;
-    public Vector3 Corner => transform.position;
+    public DeepTurned Lies => new(transform.position);
 
     static Vector3 BellAt => new(Bell.x, Bell.y, DeepRock.Edge(Bell.x) + Bell.z);
 
@@ -77,7 +77,7 @@ public sealed class DeepInWorld : MonoBehaviour
     {
         Instance = this;
         var sea = SeaInScene.Handed;
-        transform.position = DeepSpot.Of(sea.Seed) + Vector3.up * sea.Level;
+        transform.SetPositionAndRotation(DeepSpot.Of(sea.Seed) + Vector3.up * sea.Level, Quaternion.Euler(0f, DeepTurned.Half, 0f));
     }
 
     void OnDestroy()
@@ -97,10 +97,10 @@ public sealed class DeepInWorld : MonoBehaviour
     public IEnumerator ToTheBell()
     {
         float from = GameClock.RealFrameTime;
-        var stand = Corner + BellAt + Seat - Vector3.up * EyeHigh;
+        var stand = Lies.World(BellAt + Seat) - Vector3.up * EyeHigh;
         do
         {
-            LandCrew.Mine.Strand(stand, 180f);
+            LandCrew.Mine.Strand(stand, 0f);
             yield return null;
         }
         while (!Laid && GameClock.RealFrameTime - from < WaitsFor);
@@ -113,7 +113,7 @@ public sealed class DeepInWorld : MonoBehaviour
         opened.kept.solid.hanging = true;
         opened.kept.solid.hangs = BellAt;
         opened.kept.solid.bells = WithTheBell(opened.kept.solid.bells);
-        body = new DeepSwum(opened.kept.solid, Corner);
+        body = new DeepSwum(opened.kept.solid, transform.position);
         SwumPlace.Now = body;
         shown = Part<DeepShown>("Rock and houses");
         met = Part<DeepMet>("Solids");
@@ -173,7 +173,7 @@ public sealed class DeepInWorld : MonoBehaviour
         using var cost = Cost.Of("DeepInWorld.LateUpdate");
         var cam = Camera.main;
         if (cam == null || opened == null) return;
-        var eye = cam.transform.position - Corner;
+        var eye = Lies.Own(cam.transform.position);
         water.Shows(cam, theSky.Here ? theSky.Hour : 12f);
         bool near = DeepPicked.Off(eye, DeepRock.Lo, new Vector3(DeepRock.Hi.x, 0f, DeepRock.Hi.z)) < DeepPicked.Far;
         shown.gameObject.SetActive(near);

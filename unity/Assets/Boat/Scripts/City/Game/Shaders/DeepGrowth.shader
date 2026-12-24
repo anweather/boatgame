@@ -1,6 +1,6 @@
-// What grows and lies in the city under the sea (brief 361): corals, sponges, weed, jars, lamps, each shape made once (DeepShapes.cs) and laid many at a draw, standing by its own place, its colour, its lean and the light laid on it.
-// A corner says how much of the thing's own colour it has (red), how far it goes pale at the tips (green) and how far it gives to the water (blue). _DeepForm: 1 a brain's grooves, 2 to 5 and 7 the bumps of the others, 6 a fan's lace.
-// _DeepKind: 1 kelp, leaning the way its street runs; 2 a lamp, that glows. Lit and seen by DeepLit.hlsl as the reef and the houses are.
+// What grows and lies in the city under the sea (brief 361): corals, sponges, weed, jars, lamps, each shape made once (DeepShapes.cs) and laid many at a draw, standing by its own place, its
+// colour, its lean and the light laid on it. A corner says how much of the thing's own colour it has (red), how far it goes pale at the tips (green) and how far it gives to the water (blue).
+// _DeepForm: 1 a brain's grooves, 2 to 5 and 7 the bumps of the others, 6 a fan's lace. _DeepKind: 1 kelp, leaning the way its street runs; 2 a lamp, that glows. Lit and seen by DeepLit.hlsl.
 Shader "Boat/Deep Growth"
 {
     SubShader
@@ -65,13 +65,8 @@ Shader "Boat/Deep Growth"
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
-            #define DEEP_WATER
-            #include "../../../Sea/Shaders/Underwater.hlsl"
-            float _SeaLevel, _SeaUnder;
-            TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
-            #include "../../../Sea/Shaders/UnderClear.hlsl"
-            #include "../../../Sea/Shaders/DeepLit.hlsl"
-            #include "../../../Look/Shaders/DeepGrain.hlsl"
+            #include "DeepLit.hlsl"
+            #include "DeepGrain.hlsl"
 
             static const float LampGlows = 2.6;
 
@@ -137,16 +132,18 @@ Shader "Boat/Deep Growth"
                 float3 p = input.positionWS, n = normalize(input.normalWS), albedo = SRGBToLinear(max(input.colour.rgb, 0.0));
                 n *= dot(n, _WorldSpaceCameraPos - p) < 0.0 ? -1.0 : 1.0;
                 [branch] if (_DeepKind > 1.5)
-                    return half4(DeepSeen(albedo * (LampGlows * (0.35 + 0.65 * DeepFedAt(p - _DeepPlace.xyz))), p), 1.0);
+                    return half4(DeepSeen(albedo * (LampGlows * (0.35 + 0.65 * DeepFedAt(p))), p), 1.0);
                 bool kelp = _DeepKind > 0.5;
-                float footprint = max(length(ddx(input.own)), length(ddy(input.own))), gives = kelp ? 0.92 : _DeepForm > 5.5 && _DeepForm < 6.5 ? 0.5 : _DeepForm > 3.5 && _DeepForm < 4.5 ? 0.34 : 0.12;
+                bool lace = _DeepForm > 5.5 && _DeepForm < 6.5, leafy = _DeepForm > 3.5 && _DeepForm < 4.5;
+                float footprint = max(length(ddx(input.own)), length(ddy(input.own))), gives = kelp ? 0.92 : lace ? 0.5 : leafy ? 0.34 : 0.12;
                 float3 slope = 0.0;
                 [branch] if (_DeepForm > 0.5 && _DeepForm < 1.5) albedo *= 0.5 + 0.66 * Grooves(input.own, 1.0 - smoothstep(0.012, 0.045, footprint), slope);
-                else if (_DeepForm > 5.5 && _DeepForm < 6.5) albedo *= Lace(input.own, input.colour.a, footprint);
+                else if (lace) albedo *= Lace(input.own, input.colour.a, footprint);
                 else if (_DeepForm > 1.5) slope = Bumps(input.own, _DeepForm, footprint, albedo);
                 DeepSurface s;
                 s.albedo = albedo;
-                s.n = DeepLeant(n, TransformObjectToWorldNormal(slope, false) * length(slope) / max(length(TransformObjectToWorldNormal(slope, false)), 1e-4));
+                float3 turned = TransformObjectToWorldNormal(slope, false);
+                s.n = DeepLeant(n, turned * (length(slope) / max(length(turned), 1e-4)));
                 s.p = p;
                 s.lamps = input.light.rgb;
                 s.sky = input.light.a;
@@ -171,15 +168,21 @@ Shader "Boat/Deep Growth"
             #pragma fragment Frag
             #pragma target 3.5
             #pragma multi_compile_instancing
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
-            float3 _LightDirection;
+            float3 _LightDirection, _LightPosition;
 
             float4 Vert(Attributes input) : SV_POSITION
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 float3 p = DeepStood(input, _EffectTime);
-                return ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(p, TransformObjectToWorldNormal(input.normalOS), _LightDirection)));
+                #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
+                float3 toLight = normalize(_LightPosition - p);
+                #else
+                float3 toLight = _LightDirection;
+                #endif
+                return ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(p, TransformObjectToWorldNormal(input.normalOS), toLight)));
             }
 
             half4 Frag() : SV_Target

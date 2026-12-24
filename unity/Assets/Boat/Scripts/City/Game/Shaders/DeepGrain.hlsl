@@ -1,4 +1,5 @@
-// The fine shapes on what the city under the sea is made of (brief 361): a soft noise and small round cups like coral's, each with its slope worked out beside it, so that a bump asks for no second look and fades as a dot of the screen grows over it.
+// The fine shapes on what the city under the sea is made of (brief 361): a soft noise and small round cups like coral's, each with its slope worked out beside it, so that a bump asks for
+// no second look and fades as a dot of the screen grows over it.
 #ifndef BOAT_DEEP_GRAIN
 #define BOAT_DEEP_GRAIN
 

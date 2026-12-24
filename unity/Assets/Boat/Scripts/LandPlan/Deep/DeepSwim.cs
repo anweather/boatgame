@@ -9,7 +9,7 @@ public struct DeepWish
 
 public sealed class DeepSwim
 {
-    public const float Wide = 0.3f, Pace = 1.2f, Hurry = 2.8f, Float = -0.35f, Eases = 2.6f, Stride = 0.12f, Lifts = 5f;
+    public const float Wide = 0.3f, Stroke = 1.2f, Hurried = 2.8f, Float = -0.35f, Eases = 2.6f, Stride = 0.12f, Lifts = 5f;
 
     public Vector3 at, going;
     public DeepRuns run;
@@ -25,7 +25,7 @@ public sealed class DeepSwim
 
     public static Vector3 Wished(DeepWish w)
     {
-        float yaw = w.yaw * Mathf.Deg2Rad, pitch = w.pitch * Mathf.Deg2Rad, level = Mathf.Cos(pitch), pace = w.hurry ? Hurry : Pace;
+        float yaw = w.yaw * Mathf.Deg2Rad, pitch = w.pitch * Mathf.Deg2Rad, level = Mathf.Cos(pitch), pace = w.hurry ? Hurried : Stroke;
         return new Vector3((Mathf.Sin(yaw) * level * w.ahead + Mathf.Cos(yaw) * w.side) * pace, (Mathf.Sin(pitch) * w.ahead + w.up) * pace, (Mathf.Cos(yaw) * level * w.ahead - Mathf.Sin(yaw) * w.side) * pace);
     }
 
