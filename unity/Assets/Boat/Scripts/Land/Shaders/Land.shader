@@ -86,6 +86,7 @@ Shader "Boat/Land"
         TEXTURE2D(_SeaSmall1);
         #include "../../Sea/Shaders/UnderClear.hlsl"
         TEXTURE2D(_WetSandTex);
+        TEXTURE2D(_WetSandCells);
         TEXTURE2D(_PalmShade);
         TEXTURE2D(_VillageGround);
         float4 _WetSandRect, _WetSandLook;
@@ -113,13 +114,19 @@ Shader "Boat/Land"
                 + g1.y * (g0.x * WetSandAt(float2(h0.x, h1.y), size) + g1.x * WetSandAt(h1, size));
         }
 
-        static const float WetWarpMost = 0.5;
+        static const float WetWarpMost = 0.5, WetKeptWhole = 0.43;
 
         bool WetSandNear(float2 xz)
         {
             if (_WetSandRect.w < 0.5) return false;
             float2 uv = (xz - _WetSandRect.xy) * _WetSandRect.z;
             return max(abs(uv.x - 0.5), abs(uv.y - 0.5)) < 0.5 + WetWarpMost * _WetSandRect.z;
+        }
+
+        bool WetSandLongDry(float2 xz)
+        {
+            float2 uv = (xz - _WetSandRect.xy) * _WetSandRect.z;
+            return max(abs(uv.x - 0.5), abs(uv.y - 0.5)) < WetKeptWhole && SAMPLE_TEXTURE2D_LOD(_WetSandCells, sampler_LinearClamp, uv, 0).r <= 0.0;
         }
 
         float WetSandSince(float2 xz, out float kept)
@@ -423,14 +430,16 @@ Shader "Boat/Land"
 
                 float kept = 0.0;
                 float since = -1.0;
-                [branch] if (WetSandNear(p.xz))
+                bool wetNear = WetSandNear(p.xz), longDry = false;
+                [branch] if (wetNear) longDry = WetSandLongDry(p.xz);
+                [branch] if (wetNear && !longDry)
                 {
                     float2 wetWarp = float2(Noise(q * 0.9) - 0.5, Noise(q * 0.9 + 41.0) - 0.5) * 0.6
                         + float2(Noise(q * 3.1 + 7.0) - 0.5, Noise(q * 3.1 + 19.0) - 0.5) * 0.3
                         + float2(Noise(q * 11.0 + 3.0) - 0.5, Noise(q * 11.0 + 29.0) - 0.5) * 0.08;
                     since = WetSandSince(p.xz + wetWarp, kept);
                 }
-                float wet = 1.0 - smoothstep(0.1, 0.7, p.y), shine = 0.0;
+                float wet = longDry ? 0.0 : 1.0 - smoothstep(0.1, 0.7, p.y), shine = 0.0;
                 [branch] if (kept > 0.0)
                 {
                     float driesBy = _WetSandLook.x * lerp(0.55, 1.35, Noise(q * 0.21 + 13.0));

@@ -7,7 +7,7 @@ import { seenFromSun } from '../kit-bench/lib.mjs';
 
 export const beaches = ['home', 'village', 'coral', 'black', 'cay'];
 const ShadowSide = 2048, NearSpan = 22, FarSpan = 170, WetSide = 512, WetTexel = 0.3, WetLongest = 1000;
-const Dries = 75, ShineLasts = 5;
+const Dries = 75, ShineLasts = 5, DryBy = Dries * 1.35, CellTexels = 8, WetCells = WetSide / CellTexels;
 
 export function beachMade(run, t, dll, build, place, seed, stood = {}) {
   const more = place === 'cay' ? [stood.stage ?? 'woken', String(Math.round(stood.along + 4 * Math.sin((stood.face * Math.PI) / 180))), String(Math.round(stood.inland + 4 * Math.cos((stood.face * Math.PI) / 180)))] : [];
@@ -21,6 +21,14 @@ export function beachMade(run, t, dll, build, place, seed, stood = {}) {
     else renameSync(making, folder);
   }
   return { folder, ...JSON.parse(readFileSync(join(folder, 'beach.json'), 'utf8')) };
+}
+
+function cellsOf(file) {
+  const bytes = readFileSync(file), since = new Float32Array(new Uint8Array(bytes).buffer), cells = new Float32Array(WetCells * WetCells);
+  since.forEach((s, i) => {
+    if (s >= 0 && s < DryBy) cells[Math.floor(Math.floor(i / WetSide) / CellTexels) * WetCells + Math.floor((i % WetSide) / CellTexels)] = 1;
+  });
+  return cells;
 }
 
 export function standing(beach, { along, inland, up, face }) {
@@ -109,23 +117,25 @@ export function beachIn(seq, beach, { sun, eye, forward, afloat, look, under }) 
       const key = createHash('sha1').update(JSON.stringify([corner, beach.folder, washed.moments.at(0), washed.moments.at(-1), g._SeaWaveSetA, g._SeaHs, g._SeaStormsRect])).update(readFileSync(join(seq.compiled, 'wet.comp.spv'))).digest('hex').slice(0, 16);
       const kept = keptFile(key);
       if (existsSync(kept)) {
+        seq.texture('wetKeptCells', { dims: 2, width: WetCells, height: WetCells, depth: 1, mips: 1, channels: 1, wrap: 'clamp', filter: 'linear', data: cellsOf(kept) });
         seq.texture('wetKept', { dims: 2, width: WetSide, height: WetSide, depth: 1, mips: 1, channels: 1, wrap: 'clamp', filter: 'linear', path: kept });
-        return { name: 'wetKept' };
+        return { name: 'wetKept', cells: 'wetKeptCells' };
       }
       for (const n of ['A', 'B']) seq.lines.push(`storage wet${n} ${WetSide} ${WetSide} 1 1 1 clamp linear`);
+      seq.lines.push(`storage wetCells ${WetCells} ${WetCells} 1 1 1 clamp linear`);
       let [now, next] = ['wetA', 'wetB'];
       washed.moments.forEach((moment, n) => {
         seq.compute('wet', reflects.wet, {
-          globals: { ...g, ...beach.globals, ...moment, _Window: [corner[0], corner[1], WetTexel, WetSide], _Moved: [n ? 0 : WetSide, n ? 0 : WetSide, washed.step, WetLongest] },
-          images: { _Prev: now, _Next: next }, groups: [WetSide / 8, WetSide / 8, 1],
+          globals: { ...g, ...beach.globals, ...moment, _Window: [corner[0], corner[1], WetTexel, WetSide], _Moved: [n ? 0 : WetSide, n ? 0 : WetSide, washed.step, WetLongest], _DryBy: DryBy },
+          images: { _Prev: now, _Next: next, _NextCells: 'wetCells' }, groups: [WetSide / 8, WetSide / 8, 1],
         });
         [now, next] = [next, now];
       });
-      return { name: now, kept };
+      return { name: now, cells: 'wetCells', kept };
     },
-    draw(reflects, g, into, deep, images) {
+    draw(reflects, g, into, deep, images, ground = 'ground') {
       const all = { ...shadows, ...images, ...Object.fromEntries(['_PathNear', '_PathKinds', '_TroddenMap', '_VillageGround'].map((n) => [n, beach.textures[n] ? n : 'white'])) };
-      seq.step('ground.vert.spv', 'ground', reflects.ground, { globals: { ...g, unity_ObjectToWorld: moved }, outputs: [into], depth: deep, draw: { mesh: 'ground', count: count('ground') }, images: all });
+      seq.step('ground.vert.spv', ground, reflects.ground, { globals: { ...g, unity_ObjectToWorld: moved }, outputs: [into], depth: deep, draw: { mesh: 'ground', count: count('ground') }, images: all });
       seq.step('soft.vert.spv', 'soft', reflects.soft, { globals: { ...g, unity_ObjectToWorld: still }, outputs: [into], depth: deep, draw: { mesh: 'soft', count: count('soft') }, images: all });
       for (const mesh of ['grown', 'weed']) if (count(mesh)) seq.step('grown.vert.spv', 'grown', reflects.grown, { globals: g, outputs: [into], depth: deep, draw: { mesh, count: count(mesh) }, images: all });
       if (count('reef')) seq.step('reef.vert.spv', 'reef', reflects.reef, { globals: { ...g, unity_ObjectToWorld: still }, outputs: [into], depth: deep, draw: { mesh: 'reef', count: count('reef') }, images: all });

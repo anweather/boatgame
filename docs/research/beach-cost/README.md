@@ -57,7 +57,17 @@ this software driver reads a texture softer when it is given its slopes, and the
 **A simple rule that would close what is left:** a card the game counts as weak draws the shade as low detail does. By the Mac's numbers 6 ms on the beach, which would bring looking down to about 21 and the fair sea to about 41, both level with 0.0.13; and it is a milder change than a picture at 67.
 In code, `ShadeByDetail.Apply(drawnBy, Settings.Detail <= 0 || PictureNow.filter)` in `SettingsApplied.Apply`, and the same call where `PictureWatched` changes the rung. In the menu, beside the detail: "lighter shade, for this graphics card". **Not done here:** it changes what one sees (no soft dark in corners), so it is the user's to choose.
 
+## The ground looking down, the round after (brief 403)
+
+The Mac at 2560x1440, the whole picture, looking straight down: 66.9 ms, and 31.3 in 0.0.13. Counted again with the wet map laid (`tools/sea-bench`, `--beach home --count-ground`), which the counts above are without:
+
+| the ground, sums a dot (texture reads) | before | now |
+|---|---|---|
+| looking down on dry sand | 4,156 (45.0) | **3,428 (41.3)** |
+| walking by the wash | 4,217 (42.3) | **3,825 (40.7)** |
+
+1. **The wet sand's ragged edge only where sand is wet.** `WetSand.compute` lays beside its square a coarse one, a dot for each 2.4 m, that says whether any sand there was wet within the longest it can take to dry (101 s). A dot of sand reads it once; only near wet sand does it work out the six noises and the smoothed map. The same picture to the bit in both views.
+
 ## Left
 
-- The wet sand's ragged edge asks six noises at every dot within the wet map's square, dry or not: some 500 sums a dot, about 1 ms looking down. This is not in the counts above for the ground, whose bench has no wet map.
 - The made village's meshes are handed over whole though all of it is behind the eye.

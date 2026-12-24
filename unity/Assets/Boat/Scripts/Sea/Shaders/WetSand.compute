@@ -1,4 +1,4 @@
-// Wet sand (WetSand.cs, B94): a square of ground round the view that remembers how long ago the sea last stood over each place. Each frame the drawn sea's height there (SeaWaves.hlsl's SeaSurface, as the sea's vertex stage works it out) is held against the ground's (the island's bed); where the water is over it the time is 0, elsewhere it counts up. -1 where no island's bed is known.
+// Wet sand (WetSand.cs, B94): a square of ground round the view that remembers how long ago the sea last stood over each place. Each frame the drawn sea's height there (SeaWaves.hlsl's SeaSurface, as the sea's vertex stage works it out) is held against the ground's (the island's bed); where the water is over it the time is 0, elsewhere it counts up. -1 where no island's bed is known. Beside it a coarse square, a dot for each 8 by 8 places: 1 where any of them was wet within _DryBy, so dry sand is known by one look (Land.shader).
 #pragma kernel Step
 
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
@@ -9,9 +9,13 @@ SAMPLER(sampler_LinearClamp);
 
 Texture2D<float> _Prev;
 RWTexture2D<float> _Next;
+RWTexture2D<float> _NextCells;
 
 float4 _Window;
 float4 _Moved;
+float _DryBy;
+
+groupshared float sinceHere[64];
 
 float GroundAt(float2 world, out bool known)
 {
@@ -30,8 +34,7 @@ float GroundAt(float2 world, out bool known)
     return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
 }
 
-[numthreads(8, 8, 1)]
-void Step(uint3 id : SV_DispatchThreadID)
+float SinceNow(uint3 id)
 {
     int n = (int)_Window.w;
     int2 from = (int2)id.xy + (int2)_Moved.xy;
@@ -40,11 +43,7 @@ void Step(uint3 id : SV_DispatchThreadID)
     float2 world = _Window.xy + (id.xy + 0.5) * _Window.z;
     bool known;
     float ground = GroundAt(world, known);
-    if (!known)
-    {
-        _Next[id.xy] = -1.0;
-        return;
-    }
+    if (!known) return -1.0;
     if (since < 0.0) since = _Moved.w;
     float wet;
     if (ground < _SeaLevel - 0.6) wet = 1.0;
@@ -58,5 +57,19 @@ void Step(uint3 id : SV_DispatchThreadID)
         float3 p = SeaSurface(local, world, SeaSpacing(local), offset, normal, jacobian, under);
         wet = p.y > ground + 0.01 ? 1.0 : 0.0;
     }
-    _Next[id.xy] = wet > 0.5 ? 0.0 : min(since + _Moved.z, _Moved.w);
+    return wet > 0.5 ? 0.0 : min(since + _Moved.z, _Moved.w);
+}
+
+[numthreads(8, 8, 1)]
+void Step(uint3 id : SV_DispatchThreadID, uint3 cell : SV_GroupID, uint k : SV_GroupIndex)
+{
+    float since = SinceNow(id);
+    sinceHere[k] = since;
+    _Next[id.xy] = since;
+    GroupMemoryBarrierWithGroupSync();
+    if (k > 0) return;
+    float wet = 0.0;
+    for (uint i = 0; i < 64; i++)
+        if (sinceHere[i] >= 0.0 && sinceHere[i] < _DryBy) wet = 1.0;
+    _NextCells[cell.xy] = wet;
 }
