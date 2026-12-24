@@ -90,6 +90,7 @@ async function begins() {
   Object.assign(window, { deep: { deep, drawn, lives, body, state, ride, burns, heard, breath, Rescue, led, folk, helper, own: own_ } });
   by('hour').addEventListener('input', (e) => drawn.hour((state.h = Number(e.target.value))));
   listens(canvas);
+  setTimeout(() => says(phone ? 'Your left thumb swims, your right thumb looks. You swim where you look.' : 'Click, and the mouse looks. W A S D swims where you look; Space goes up.', 9), 2500);
   lives.air = (p) => drawn.airAt(p);
   let was = performance.now(), slow = 16, home = null, line = -1, rescue = null, brought = 0, extra = [];
   const frame = (now) => {
