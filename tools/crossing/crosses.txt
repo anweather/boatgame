@@ -543,6 +543,7 @@ Play/Hurry.cs
 Play/HurryLines.cs
 Play/KnockedDown.cs
 Play/LowGrip.cs
+Play/OarsInHand.cs
 Play/OneBody.cs
 Play/OwnDeck.cs
 Play/OwnDive.cs
@@ -600,6 +601,7 @@ Sky/SkyFigures.cs
 Sky/SkyLooks.cs
 Sky/SkyParts.cs
 Sky/SlowPictures.cs
+Sky/SquallSigns.cs
 Sky/StarTable.cs
 Sky/StartingWind.cs
 Sky/SunPace.cs

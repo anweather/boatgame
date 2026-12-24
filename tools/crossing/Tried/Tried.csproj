@@ -17,5 +17,6 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" />
     <Compile Include="../../walk-code/Turner/*.cs" Exclude="../../walk-code/Turner/Program.cs" Link="Turner/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../walk-code/Turner/runtime.js" LogicalName="runtime.js" />
+    <EmbeddedResource Include="../../walk-code/Turner/waves.js" LogicalName="waves.js" />
   </ItemGroup>
 </Project>
