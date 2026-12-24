@@ -942,6 +942,9 @@
     <Compile Include="$(Game)Life/Whales/WhalePose.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Whales/WhaleRoads.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/HalfWayShapes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/HeardShapes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/HeardStar.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Crossing/HeardPlaced.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/SeaBirds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/KnownIsles.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Crossing/SealsAt.cs" Link="Game/%(Filename)%(Extension)" />

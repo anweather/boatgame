@@ -63,6 +63,13 @@ public sealed partial class EveningCrew
 
     const double Patience = 25 * 60.0;
 
+    bool Wonders()
+    {
+        bool wonders = false;
+        WantsToGo(ref wonders);
+        return wonders;
+    }
+
     double SinceNew => played - e.seen.Where(s => Judged.Told(s.kind)).Select(s => s.played).DefaultIfEmpty(0.0).Max();
 
     int Known()
@@ -84,7 +91,7 @@ public sealed partial class EveningCrew
     partial void Restless(ref bool none)
     {
         TakesTheCloth();
-        if (HomeOrYard() >= 0 || SinceNew >= Patience && Known() >= 0) none = true;
+        if (HomeOrYard() >= 0 || Wonders() || SinceNew >= Patience && Known() >= 0) none = true;
     }
 
     partial void Next(ref bool gone)
@@ -94,7 +101,8 @@ public sealed partial class EveningCrew
             gone = Set(there);
             return;
         }
-        if (SinceNew < Patience || Known() is var to && to < 0) return;
+        Follows(ref gone);
+        if (gone || SinceNew < Patience || Known() is var to && to < 0) return;
         gone = Set(to);
     }
 

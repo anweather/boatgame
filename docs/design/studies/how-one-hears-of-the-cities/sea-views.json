@@ -1,0 +1,5 @@
+[
+ { "name": "1-star", "hour": 22, "weather": "humidity=0.25,wind=1.2", "yaw": 257, "pitch": 6, "fov": 50, "eye": 2.5, "size": "1280x720", "world": 2400, "crossing": { "crossing": "heard:star", "metres": 12000, "km": 104 } },
+ { "name": "8-smoke", "hour": 7.6, "weather": "humidity=0.3,wind=0.8", "yaw": 250, "pitch": 1.5, "fov": 24, "eye": 2.5, "size": "1280x720", "world": 2400, "crossing": { "crossing": "heard:smoke", "metres": 8000 } },
+ { "name": "9-square", "hour": 11.5, "weather": "humidity=0.3,wind=1", "yaw": 70, "pitch": -7, "fov": 55, "eye": 6.7, "size": "1280x720", "world": 2400, "crossing": { "crossing": "heard:ribs", "metres": 62, "turn": 150 } }
+]

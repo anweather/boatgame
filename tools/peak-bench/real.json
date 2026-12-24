@@ -53,6 +53,15 @@
     }
   },
   "two": {
+    "first-light": {
+      "hour": 6.45,
+      "weather": "humidity=0.25,wind=1.5",
+      "km": 40,
+      "from": 80,
+      "pitch": 2.5,
+      "fov": 18,
+      "fine": 2
+    },
     "red-evening": {
       "hour": 17.55,
       "weather": "humidity=0.45,wind=2",
