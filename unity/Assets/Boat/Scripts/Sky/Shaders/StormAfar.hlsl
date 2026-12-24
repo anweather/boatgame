@@ -217,7 +217,7 @@ float3 AfarFlash(float3 p, float2 storm)
 {
     if (_FlashColor.r <= 0.0) return 0.0;
     float off = length(float3(p.x + storm.x, p.y, p.z + storm.y) - _FlashPlace.xyz);
-    return _FlashColor.rgb * _FlashColor.rgb * (AfarFlashGain * (exp(-off / AfarFlashReach) + AfarFlashWide * exp(-off / (4.0 * AfarFlashReach))));
+    return _FlashColor.rgb * _FlashColor.rgb / max(_FlashColor.a, 0.01) * (AfarFlashGain * (exp(-off / AfarFlashReach) + AfarFlashWide * exp(-off / (4.0 * AfarFlashReach))));
 }
 
 float4 AfarOver(float4 behind, float3 light, float share)

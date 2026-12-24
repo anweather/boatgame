@@ -1452,6 +1452,7 @@
     <GameModuleFile Include="$(Game)Sky/DarkNights.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/EveningStar.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FairStart.cs"                                     Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/FlashSeen.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Fog.cs"                                           Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FogAloft.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FogDrifts.cs"                                     Module="sky" />

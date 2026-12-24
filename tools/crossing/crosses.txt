@@ -648,6 +648,7 @@ Sea/WindLinesFlight.cs
 Sky/BoltShape.cs
 Sky/CirrusGrid.cs
 Sky/EveningStar.cs
+Sky/FlashSeen.cs
 Sky/FogAloft.cs
 Sky/FogWallLook.cs
 Sky/FrontSqualls.cs
