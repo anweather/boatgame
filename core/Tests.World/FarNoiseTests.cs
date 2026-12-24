@@ -1,7 +1,8 @@
+using System.IO;
 using NUnit.Framework;
 using UnityEngine;
 
-// The shaders' noises asked far from the world's middle, by the same 32-bit sums: the gaps a low sun gets (LowSun.hlsl) are as many over a square of cells at 10, 40 and 120 km as at home and stand in no longer rows, either way.
+// The shaders' noises asked far from the world's middle, by the same 32-bit sums: the gaps a low sun gets (LowSun.hlsl) are as many over a square of cells at 10, 40 and 120 km as at home and stand in no longer rows, either way; and the sea's foam, asked from a corner near by (NearCorner.hlsl), has as fine steps there as at home.
 public class FarNoiseTests
 {
     const float Leaf = 0.03f, Wraps = 1024f, Thinned = 0.35f;
@@ -38,5 +39,44 @@ public class FarNoiseTests
             Assert.That(there.gaps, Is.EqualTo(home.gaps).Within(home.gaps / 100), $"{x}, {z}");
             Assert.That(Mathf.Max(there.across, there.along), Is.LessThanOrEqualTo(Mathf.Max(home.across, home.along)), $"the longest row at {x}, {z}");
         }
+    }
+
+    const float NearStep = 16384f, FoamThreads = 0.83f, PictureDots = 512f;
+
+    static float Corner(float origin) => (float)(NearStep * Mathf.Floor((float)((float)(origin / NearStep) + 0.5f)));
+
+    static float Coarsest(float origin, bool near)
+    {
+        float from = near ? (float)(origin - Corner(origin)) : origin, most = 0f, was = (float)((float)(0f + from) / FoamThreads);
+        for (int i = 1; i <= 4000; i++)
+        {
+            float at = (float)((float)((float)(i * 0.001f) + from) / FoamThreads);
+            most = Mathf.Max(most, (float)(at - was));
+            was = at;
+        }
+        return most * PictureDots;
+    }
+
+    [Test]
+    public void TheFoamsPictureIsReadAsFineFarAwayAsAtHome([Values(7000f, 40000f, 80000f, 120000f)] float far)
+    {
+        Assert.That(Coarsest(far, true), Is.LessThan(1.3f), "dots of the picture a millimetre of sea steps over");
+        Assert.That(Mathf.Abs((float)(far - Corner(far))), Is.LessThanOrEqualTo(NearStep / 2f));
+        if (far >= 40000f) Assert.That(Coarsest(far, false), Is.GreaterThan(2f), "as it was");
+    }
+
+    [Test]
+    public void RoundHomeTheCornerIsTheWorldsMiddle([Values(-8000f, 0f, 455f, 8000f)] float home) => Assert.That(Corner(home), Is.EqualTo(0f));
+
+    [Test]
+    public void TheSeaAndTheCliffTakeTheirPlaceFromTheCorner()
+    {
+        var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        while (!Directory.Exists(Path.Combine(d.FullName, "unity", "Assets", "Boat", "Scripts"))) d = d.Parent;
+        string Shader(string file) => File.ReadAllText(Path.Combine(d.FullName, "unity", "Assets", "Boat", "Scripts", file));
+        StringAssert.Contains("NearStep = 16384.0", Shader("World/Shaders/NearCorner.hlsl"));
+        StringAssert.Contains("float2 still = SeaNear(input.local.zw);", Shader("Sea/Shaders/Sea.shader"));
+        StringAssert.DoesNotContain("FoamStreaks(world", Shader("Sea/Shaders/SeaFoam.compute"));
+        StringAssert.Contains("RockAt(input.near,", Shader("Land/Shaders/CliffRock.shader"));
     }
 }
