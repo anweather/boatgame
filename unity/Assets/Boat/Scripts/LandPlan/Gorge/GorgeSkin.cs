@@ -11,16 +11,17 @@ public sealed class GorgeSkin
 
     static readonly int[] EdgeA = { 0, 2, 4, 6, 0, 1, 4, 5, 0, 1, 2, 3 }, EdgeB = { 1, 3, 5, 7, 2, 3, 6, 7, 4, 5, 6, 7 };
 
-    public static bool Meets(GorgeSolid of, CliffKey key)
+    public static bool Meets(GorgeSolid of, CliffKey key) => Meets(of.Rock, key.Lo, key.Size);
+
+    public static bool Meets(System.Func<Vector3, float> of, Vector3 lo, float size)
     {
-        float size = key.Size, step = size / 8f;
-        var lo = key.Lo;
+        float step = size / 8f;
         bool rock = false, air = false;
         for (int k = 0; k <= 8; k++)
             for (int j = 0; j <= 8; j++)
                 for (int i = 0; i <= 8; i++)
                 {
-                    float v = of.Rock(lo + new Vector3(i, j, k) * step);
+                    float v = of(lo + new Vector3(i, j, k) * step);
                     if (v > -step * 0.9f) rock = true;
                     if (v < step * 0.9f) air = true;
                     if (rock && air) return true;
@@ -28,18 +29,19 @@ public sealed class GorgeSkin
         return false;
     }
 
-    public static GorgeSkin Made(GorgeSolid of, CliffKey key)
+    public static GorgeSkin Made(GorgeSolid of, CliffKey key) => Made(of.Rock, key.Lo, key.Cell);
+
+    public static GorgeSkin Made(System.Func<Vector3, float> of, Vector3 at, float cell)
     {
         const int m = Cells + 3;
-        float cell = key.Cell;
-        var lo = key.Lo - Vector3.one * cell;
+        var lo = at - Vector3.one * cell;
         var skin = new GorgeSkin();
         var solid = new float[m * m * m];
         for (int k = 0; k < m; k++)
             for (int i = 0; i < m; i++)
                 for (int j = 0; j < m;)
                 {
-                    float v = of.Rock(lo + new Vector3(i, j, k) * cell);
+                    float v = of(lo + new Vector3(i, j, k) * cell);
                     solid[(k * m + j) * m + i] = v;
                     int skip = 1;
                     float far = Mathf.Abs(v) - 3.2f;

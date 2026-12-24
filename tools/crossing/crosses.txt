@@ -418,7 +418,12 @@ IslandMaker/City/Grounds/MountainLine.cs
 IslandMaker/City/Grounds/MountainLook.cs
 IslandMaker/City/Grounds/MountainMoraines.cs
 IslandMaker/City/Grounds/MountainWeathered.cs
+IslandMaker/City/Grounds/PeakFolk.cs
+IslandMaker/City/Grounds/PeakMountain.cs
+IslandMaker/City/Grounds/PeakRock.cs
+IslandMaker/City/Grounds/PeakWays.cs
 IslandMaker/City/Grounds/PersonBody.cs
+IslandMaker/City/Grounds/PlaceLift.cs
 IslandMaker/City/Grounds/PlaceMoment.cs
 IslandMaker/City/Grounds/PlacePeople.cs
 IslandMaker/City/Grounds/QuarterWear.cs
@@ -723,6 +728,11 @@ IslandMaker/CityWallWayRound.cs
 IslandMaker/CityWatchtowers.cs
 IslandMaker/CityWorkshops.cs
 IslandMaker/CityYardHomes.cs
+IslandMaker/CloudPeak/CloudPeakGround.cs
+IslandMaker/CloudPeak/CloudPeakLift.cs
+IslandMaker/CloudPeak/CloudPeakNets.cs
+IslandMaker/CloudPeak/CloudPeakPlace.cs
+IslandMaker/CloudPeak/CloudPeakWay.cs
 IslandMaker/DinosaurSwitch.cs
 IslandMaker/Earthwork.cs
 IslandMaker/Embankment.cs
@@ -941,6 +951,7 @@ LandPlan/Gorge/GorgeStones.cs
 LandPlan/Gorge/GorgeThings.cs
 LandPlan/Gorge/GorgeWading.cs
 LandPlan/Gorge/GorgeWater.cs
+LandPlan/Gorge/RockPart.cs
 LandPlan/Gorge/RopeBridge.cs
 LandPlan/GridRows.cs
 LandPlan/GroundFar.cs
@@ -1332,6 +1343,7 @@ Sea/UnderwaterClear.cs
 Sea/WaterlinePlan.cs
 Sea/WaveBank.cs
 Sea/WindLinesFlight.cs
+Sky/AboveTheClouds.cs
 Sky/Afterglow.cs
 Sky/BoltShape.cs
 Sky/CirrusCombed.cs
@@ -1339,10 +1351,13 @@ Sky/CirrusGrid.cs
 Sky/CirrusWisps.cs
 Sky/CloudFluff.cs
 Sky/CloudGold.cs
+Sky/CloudLid.cs
 Sky/CloudNeeds.cs
 Sky/CloudNoise.cs
+Sky/CloudPour.cs
 Sky/CloudRim.cs
 Sky/CloudSea.cs
+Sky/CloudsBeforeLand.cs
 Sky/DarkNights.cs
 Sky/EveningStar.cs
 Sky/FogAloft.cs
@@ -1354,11 +1369,12 @@ Sky/GlowLook.cs
 Sky/ManyStars.cs
 Sky/MoonSilver.cs
 Sky/NightClouds.cs
+Sky/MountainCloud.cs
 Sky/NightEye.cs
 Sky/NightStars.cs
 Sky/PaceKept.cs
-Sky/PictureRungs.cs
 Sky/PictureGrows.cs
+Sky/PictureRungs.cs
 Sky/PictureSizes.cs
 Sky/PictureStepped.cs
 Sky/SeaWeather.cs
@@ -1374,6 +1390,7 @@ Sky/StarCompass.cs
 Sky/StarTable.cs
 Sky/StartingWind.cs
 Sky/StormOnTheSea.cs
+Sky/StormAloft.cs
 Sky/StormsAfar.cs
 Sky/SunPace.cs
 Sky/SunsDisc.cs
@@ -1439,6 +1456,7 @@ Sound/TownOrLiving.cs
 Sound/WalkersHeard.cs
 Sound/WhaleRecipes.cs
 Sound/WhichPlays.cs
+Sound/WindByShape.cs
 Sound/WoodRecipes.cs
 Sound/WorldRecipes.cs
 Sound/YardRecipes.cs
@@ -1528,6 +1546,7 @@ World/NewHomeKept.cs
 World/NewSounds.cs
 World/OldSong.cs
 World/OpenPalm.cs
+World/OverTheEdge.cs
 World/PlacesTold.cs
 World/PlantFields.cs
 World/PlayerHarm.cs

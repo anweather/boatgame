@@ -163,6 +163,9 @@ float AfarBody(AfarStorm s, float3 p)
     out_ = AfarColumn(out_, from - 0.58 * round_, p.y, s.radius * lerp(0.5, 0.56, s.full), _CloudBase + tall * (0.72 + DayShoulders * s.day), tall * 0.3, joins);
     out_ = AfarColumn(out_, from + 0.5 * round_ - 0.4 * over, p.y, s.radius * lerp(0.48, 0.58, s.full), _CloudBase + tall * (lerp(0.54, 0.66, s.full) + DayShoulders * s.day), tall * 0.26, joins);
     out_ = AfarColumn(out_, from + 0.3 * round_ + 0.7 * over, p.y, s.radius * lerp(0.42, 0.54, s.full), _CloudBase + tall * lerp(0.33, 0.5, s.full), tall * 0.2, joins);
+#ifdef SKY_STORM_ALOFT
+    return out_;
+#else
     float2 lies = from - s.way * (s.radius * lerp(AfarAnvilOut, DayAnvilOut, s.day) * lerp(0.15, 1.0, s.iced));
     float3 lens = float3(s.radius * lerp(AfarAnvilLong, 0.95, s.full) * lerp(1.0, DayAnvilLong, s.day), tall * AfarAnvilThick * lerp(1.0, DayAnvilThin, s.day),
         s.radius * lerp(AfarAnvilWide, 0.75, s.full));
@@ -173,6 +176,7 @@ float AfarBody(AfarStorm s, float3 p)
     joins *= lerp(1.0, DayAnvilJoins, s.day);
     float share = saturate(0.5 + 0.5 * (out_ - anvil) / joins);
     return lerp(out_, anvil, share) - joins * share * (1.0 - share);
+#endif
 }
 
 float AfarLumpy(AfarStorm s, float y)

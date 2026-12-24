@@ -187,6 +187,24 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
 #include "GorgeRock.hlsl"
 #endif
 
+#ifdef _ROCK_PEAK
+void PeakFloor(float3 p, float3 n, float kind, float footprint, half3 stone, inout BrokenRock rock)
+{
+    float flat_ = smoothstep(0.8, 0.94, n.y) * step(kind, 0.1);
+    [branch] if (flat_ <= 0.0) return;
+    float2 q = p.xz + 0.09 * float2(RockNoise(p / 0.55 + 3.0), RockNoise(p / 0.55 + 11.0));
+    float2 slab = RockStones(float2(q.x + 0.35 * q.y, q.y) / float2(1.7, 1.05)), chip = RockStones(q / 0.34 + 5.0);
+    float seen = RockSeen(0.12, footprint), broken = smoothstep(0.62, 0.7, slab.y);
+    float joint = max(1.0 - smoothstep(0.015, 0.06, slab.x), broken * 0.7 * (1.0 - smoothstep(0.02, 0.1, chip.x))) * seen;
+    float tone = lerp(1.0, 0.86 + 0.28 * frac(slab.y * 7.3), RockSeen(1.4, footprint)) * lerp(1.0, 0.92 + 0.16 * chip.y, broken * RockSeen(0.34, footprint));
+    float worn = 1.0 + 0.12 * RockNoise(p / 4.3) + 0.1 * RockGrain(p * 2.3, footprint);
+    half3 grey = lerp(stone, dot(stone, half3(0.333, 0.333, 0.333)) * half3(1.04, 1.0, 0.94), 0.55);
+    half3 dust = stone * half3(1.12, 1.02, 0.9);
+    rock.colour = lerp(rock.colour, lerp(grey * (tone * worn), dust * 0.62, joint), 0.85 * flat_);
+    rock.bump *= lerp(1.0, 0.16, flat_);
+}
+#endif
+
 BrokenRock BrokenRockAt(float3 p, float3 n, float4 look, float lies, float footprint)
 {
     BrokenStone door;

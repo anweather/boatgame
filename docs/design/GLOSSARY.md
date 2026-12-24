@@ -43,6 +43,10 @@ and the sailing word follows once in brackets.
   **gather** on its own shore ("gather us six coconut from our own shore", paid the goods' worth and the minutes it
   takes), a feast's catch, a fetch or a carry near by. So the raft and the canoe have a paid job about every half hour.
 
+**Belt**, **banner** and **lid** (of a mountain in the clouds)
+: The **belt** is the cloud that hangs on a high mountain's slopes, thick to the weather side and poured over to the lee; the **banner** streams from its top in a wind; the **lid** is the dry air
+  over its waters that holds the fair clouds down under its top (`MountainCloud`, `CloudLid`). Not the village's **lid** on a jar. None is in the game until such a mountain is raised.
+
 **Berth**
 : A hull's place in the city of lashed hulks (C30): each plot afloat, riding the sea's own height and working against its
   neighbours; its `berth` names the boat whose lines its hull is (the ship's, the longship's or the motor canoe's, C36).
@@ -157,6 +161,9 @@ and the sailing word follows once in brackets.
 **Short nights** (`-short-nights`, off, the user's to choose)
 : The deep night going 1.6 times as fast as the deep day (`SlowSun`), so that of a day's twenty minutes six are dark and not nearly eight; dusk and
   dawn as long as with the slow sun, noon and midnight where they were, the sun up earlier by the clock and down later.
+
+**Spire**
+: One of the tall needles of rock on the mountain of the city above the clouds (`PeakMountain.Spires`, brief 393): what is left between the upright joints of its granite, so they stand in rows, each with one or two lower horns at its side; the last ones stand in the sea. Not a **sea stack**, which the waves cut.
 
 **Stroll**
 : The pace a settlement's people walk at (K32): two thirds of the player's, 2.13 m/s, 107 m a game hour. A person's
@@ -1101,6 +1108,9 @@ and the sailing word follows once in brackets.
   At a low sun the clouds' shadows in the air show as **rays** (crepuscular
   rays), fanning from the sun and meeting again at the point opposite it.
 
+**Cloud belt**
+: The flat sheet of cloud that lies against the flanks of a mountain higher than the clouds' floor (1,500 m; `MountainCloud`), many times wider than it is thick and torn away behind it, so the top stands over it. Not a **cloud cap**, which lies on a top.
+
 **Cloud cap**
 : The cloud that lies over the forest island's peak and streams off downwind (B148, `ForestCap`, drawn by `ForestBeacon`): damp air carried over its ridge rises and heaps there while other clouds drift by, so it marks the island when the island itself is lost in haze or under the horizon. None in dry air, none under a storm's own cloud; when it is thick, rain hangs on the island's weather side under it.
 
@@ -1777,6 +1787,10 @@ and the sailing word follows once in brackets.
 : A gorge is a river cut deep below its falls (D35); a rope bridge spans it rim to rim, and from its middle the
   falls' lip is above you and the river twice as far below; the rim walk is the trail along the gorge's edge to the
   bridge.
+
+**Heart of a flash**
+: Where in a storm a flash of lightning glows, seen from over the clouds: three to
+  a flash, low, middle and high, one stroke after another (`StormAloft.Strike`).
 
 **Gust front**
 : A storm's cold wind running out ahead of its rain (`GustFront`, experiment
@@ -3380,3 +3394,11 @@ and the sailing word follows once in brackets.
   frames chalked on them in their true size.
 - **Tally:** one of the five split sticks on the wright's bench, a notch for a gold and a nick for a silver; paid, it is cut through.
 - **The launch:** her going down the slip, once. The **last wedge** is what held her; the wright gives it to the crew.
+
+**The Tied**, the **tell**, a **first line** (of the city above the clouds, proposed)
+: The people of the peak call themselves **the Tied**: everybody wears a harness and is tied to somebody. The **tell** is the strip of cloth at the crown of every cap, which shows
+  the wind. A **first line** is the blue one a child is tied by, kept for life; blue there is only for what must be found again. The dead were **let go**.
+
+**The shell**, **lids up** and **lids down**, a **wink** (of the town in the hollow, proposed)
+: The **shell** is the stiff white collar behind the head that throws the shoulder lamp's light on its wearer's face and brings a whisper to the ears. **Lids up** is evening, when the lamps
+  are uncovered, **lids down** the time to sleep. A **wink** is a word said with a lamp's lid.

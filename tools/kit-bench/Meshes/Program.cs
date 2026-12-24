@@ -192,7 +192,7 @@ public static class Program
             canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
             lamps = LampsOf(scene.lamps), smokes = scene.smokes.Select(k => new[] { k.at.x, k.at.y, k.at.z, k.size }).ToArray(), row = scene.Row, cut = !float.IsNaN(ask.cut), column = scene.Column is { } m ? new[] { m.at.x, m.at.y, m.at.z, m.reach, m.rise, m.lean, m.pale, m.fire } : null, wetGround = scene.wet == null ? null : new { from = new[] { scene.wet.from.x, scene.wet.from.y }, across = scene.wet.Across, scene.wet.size },
             rooms = scene.storeys.GroupBy(r => r.building).Select(b => (storeys: b.ToList(), far: b.Min(r => Vector3.Distance(r.world((r.room.lo + r.room.hi) * 0.5f), eye)))).Where(b => scene.Row || b.far < LitTo).OrderBy(b => ask.rooms.Length > 0 && b.storeys[0].building == 1 ? -1f : b.far).SelectMany(b => b.storeys).Take(Rooms).Select(r => RoomSaid(r.room, r.world, r.turn)).ToArray(),
-            flames = flames == null ? null : FlamesSaid(folder, scene, eye, flames[0] == "soft", Number(flames[1])), gleams = scene.Gleams, trodden = scene.trodden == null ? null : TroddenSaid(folder, scene),
+            flames = flames == null ? null : FlamesSaid(folder, scene, eye, flames[0] == "soft", Number(flames[1])), rock = scene.rock == null ? null : RockSaid(folder, scene.rock, scene.Lights), gleams = scene.Gleams, trodden = scene.trodden == null ? null : TroddenSaid(folder, scene),
         }, scene.Shines, ask.thin && Environment.GetEnvironmentVariable("BENCH_SHEET") == "1");
         return 0;
     }
@@ -234,6 +234,15 @@ public static class Program
         using var ramp = new BinaryWriter(File.Create(Path.Combine(folder, "fireramp.f32")));
         foreach (var c in FireHeat.LightRamp()) foreach (float f in new[] { c.r, c.g, c.b, 1f }) ramp.Write(f);
         return new { soft, t, layers = said };
+    }
+
+    static object RockSaid(string folder, RockLaid rock, TownLamps lights)
+    {
+        float[] V(Vector4 v) => new[] { v.x, v.y, v.z, v.w };
+        var said = lights.lamps.SelectMany(l => new[] { l.at.x, l.at.y, l.at.z, l.reach }).Concat(lights.lamps.SelectMany(l => new[] { l.colour.x, l.colour.y, l.colour.z, l.Code })).ToArray();
+        int wide = lights.grid.across * CanopyLampGrid.PerCell;
+        Console.Error.WriteLine($"lamps {lights.lamps.Count}, cells crowded {lights.grid.crowded}");
+        return new { lamps = new { width = lights.lamps.Count, height = 2, data = said }, cells = new { width = wide, height = lights.grid.along, data = lights.grid.cells.SelectMany(c => new[] { c, 0f, 0f, 0f }).ToArray() }, grid = new[] { lights.grid.corner.x, lights.grid.corner.y, lights.grid.across, (float)lights.grid.along }, lampsPerCell = CanopyLampGrid.PerCell, count = rock.Write(folder), look = new Dictionary<string, float[]> { ["_RockOld"] = V(rock.look.old), ["_RockDark"] = V(rock.look.dark), ["_RockFresh"] = V(rock.look.fresh), ["_RockSoft"] = V(rock.look.soft), ["_RockTurf"] = V(rock.look.turf) } };
     }
 
     static object TroddenSaid(string folder, Scene scene)

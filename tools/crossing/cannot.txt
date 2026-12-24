@@ -20,3 +20,12 @@ City/Game/HomeVillageShapes.cs is begun on a worker's thread as the game starts 
 City/Game/NearIsleFar.cs reads itself from a file beside the game (WorkKept), and a page has none of its own
 People/PeopleRead.cs reads the people's packed files, whose bytes PersonShape turns into numbers with BitConverter, and is asked by several workers at once
 ValleyChem/ValleyRest.cs asks the chemistry core (Chem.World), a package of its own that no page is given
+MadeIslands/PeakCliffs.cs cuts the peak's rock in chunks on every worker at once (LowWork), and a page has one thread; the page skins the same rock by tools/walk-page/Maker/Peak.cs
+MadeIslands/PlaceRocks.cs hands that rock on
+IslandMaker/City/Grounds/PeakHangingGround.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/PeakHangingKit.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/PeakHangingWorks.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/PeakPiecesOnTheLedges.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/PeakParts.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/Villages/PeakHanging.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+LandPlan/RockHanded.cs is handed in on one thread and asked on the workers that raise the islands (Volatile), and a page has one thread

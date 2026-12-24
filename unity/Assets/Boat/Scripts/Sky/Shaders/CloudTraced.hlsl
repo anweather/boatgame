@@ -7,7 +7,7 @@ float _CloudFrame;
 float4 _CloudTexel;
 float4 _CloudSparse;
 
-static const float JitterStep = 0.618034, CloudsUnderTheHorizon = 0.02;
+static const float JitterStep = 0.618034, CloudsUnderTheHorizon = 0.02, CloudsLeftLeast = 0.004;
 
 float2 TracedSize() { return ceil(_CloudTexel.zw / _CloudSparse.z); }
 
@@ -35,15 +35,23 @@ float4 CloudsTraced(float2 block, out float seen)
     float3 d = TracedRay(block, whole, jitter);
     seen = CloudSeenNowhere * 0.001;
     bool below = UnderTheHorizon(d + float3(0.0, CloudsUnderTheHorizon, 0.0));
+#ifdef SKY_MOUNTAIN
+    if (below && !CloudsSeenBeneath()) return float4(0.0, 0.0, 0.0, 1.0);
+#else
     if (below && !SeaOfCloudSeen()) return float4(0.0, 0.0, 0.0, 1.0);
+#endif
     float3 sun = normalize(_SunDirection);
     DeckOnRay over;
     float3 air = UnderDeck(d, Atmosphere(d, sun), sun, false, over);
     float4 clouds = Clouds(d, sun, whole + 0.5, jitter, air, over.deck, over.breaks);
-    [branch] if (!below)
+    [branch] if (!below && (clouds.a > CloudsLeftLeast || !SeaOfCloudSeen()))
     {
         float4 rain = Rain(d, jitter, air);
-        clouds = float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
+#ifdef SKY_MOUNTAIN
+        float4 belts = MountainRain(d, jitter, 1.0e9, air);
+        rain = float4(belts.rgb + belts.a * rain.rgb, belts.a * rain.a);
+#endif
+        clouds = SeaOfCloudSeen() ? float4(clouds.rgb + clouds.a * rain.rgb, rain.a * clouds.a) : float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
         clouds = BeforeStormsAfar(clouds, d, sun, air, over.deck);
     }
     seen = CloudSeenAt * 0.001;

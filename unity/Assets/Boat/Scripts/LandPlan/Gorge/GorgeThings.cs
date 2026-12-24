@@ -233,6 +233,17 @@ public sealed class GorgeThings
 
     Vector3 OnPeck(float u, float v) => OnSlab(u, v, Hewn(u, v) + 0.014f);
 
+    void RestingStones()
+    {
+        var along = new Vector3(-slabWay.z, 0f, slabWay.x);
+        for (int k = 0; k < 3; k++)
+        {
+            var under = slab + slabWay * 1.42f + along * (1.15f * (k - 1) - 0.1f);
+            under.y = rock.TopAt(under.x, under.z, slab.y + 1.5f) + 0.02f;
+            Lump(under, new Vector3(Mathf.Lerp(0.42f, 0.8f, Mathf.Abs(along.x)), Shelf, Mathf.Lerp(0.42f, 0.8f, Mathf.Abs(along.z))), 80 + k, Rough, 0.12f);
+        }
+    }
+
     void Slab(GorgeLine line)
     {
         const int across = 26, tall = 18;
@@ -266,13 +277,7 @@ public sealed class GorgeThings
             if (u * u + v * v * 1.25f > 0.72f) continue;
             Peck(u, v, Mathf.Clamp(wide / 11000f, 0.016f, 0.075f), n0++, false);
         }
-        var along = new Vector3(-slabWay.z, 0f, slabWay.x);
-        for (int k = 0; k < 3; k++)
-        {
-            var under = slab + slabWay * 1.42f + along * (1.15f * (k - 1) - 0.1f);
-            under.y = rock.TopAt(under.x, under.z, slab.y + 1.5f) + 0.02f;
-            Lump(under, new Vector3(Mathf.Lerp(0.42f, 0.8f, Mathf.Abs(along.x)), Shelf, Mathf.Lerp(0.42f, 0.8f, Mathf.Abs(along.z))), 80 + k, Rough, 0.12f);
-        }
+        RestingStones();
         for (int k = 0; k < 5; k++)
         {
             float turn = -0.9f + 0.42f * k + 0.2f * U(k, 31);

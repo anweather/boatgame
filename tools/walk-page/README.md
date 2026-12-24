@@ -58,9 +58,14 @@ Door 216,000 and 88, under 26 MB each; the other towns were last counted on 90 e
 ## Whose clothes
 
 `people/` holds the ten builds everybody shares, with what they can be seen doing; `people/<city>/` a city's own seven or eight outfits (#149's
-wardrobes), under 1.1 MB, sent after one can walk. An outfit has no moves of its own: it moves as the build nearest to it. The near figures come from
+wardrobes), under 1.15 MB, sent after one can walk. An outfit has no moves of its own: it moves as the build nearest to it. The near figures come from
 that study's `city_game.py near <folder> <cities>` (Python 3.13, `pip install bpy`), about 40 s a city, and are not kept. `page/nights.js` gives each
 town's lamps their colour after dusk.
+
+**The peak's and the hollow's people** (`docs/design/studies/321-two-peoples/`) need one word: `"folk": "peak"` or `"folk": "hollow"` in the place's entry, then
+`make.mjs --only <key>` and `talk.mjs`. A place with no entry of its own in `Talk/words.json` speaks as the people it wears; `came` there is what the first grown person waved at in the
+first four minutes says to somebody who has just come. A colour of exactly 255, 214, 120 on an outfit is a flame and burns by itself (`personBurning`, a program of its own, made only
+where somebody wears one).
 
 The ships, the giant, the cliffs and the fjord town once came from `chore/walked-three`; they are made from this branch now, as every other town is.
 `walked-three.patch` is what that needed before, kept until the curator says otherwise.
@@ -84,7 +89,9 @@ the picture's smaller steps go down to an eighth, past that the paint fades into
 | `made.seen` | 1: colours as the game draws them (a plank shows its texture's dark corner); 0: as they are said to be, as this page had them |
 | `made.nearer`, `made.plainer` | how much looser the near and the middle level are laid, times the usual |
 | `made.second` | past how many metres from the start the middle level too comes only after the first step (100) |
-| `borrows` | a look with no painting of its own (`a pattern of its name`) borrows one: `painting,metres across,metres up,how much[,walls]`; its colour stays |
+| `borrows` | a look with no painting of its own (`a pattern of its name`) borrows one: `painting,metres across,metres up,how much[,walls][,along]`; its colour stays; `along` lays one painted board on each face, along its longer side |
+| `grains` | looks that get the rock's grain and cracks (a pattern of names) |
+| `lampsCast` | lamps wider than `over` metres light as far as `wide` metres, `cast` times as strong; their halos stay |
 | `softens` | how much of a town's own painting is taken back towards its mean |
 
 The body meets the near level as it is drawn, with the recipes' hand rails, and what gives way (leaves, cloth, nets) left out. The towns' own footing
@@ -208,3 +215,20 @@ where the body is, and walks one over the bridge by the game's `RopeBridge` and 
 
 `made` in `places.json`: `thin` (how far a surface may move, times the usual), `small` (more for low things), `rooms` (more or less for
 those), `stones`, `laid` and `stonesto` (the smallest loose and laid stones kept, and how far from a house), `drops` (how small a piece goes from the plain shapes), `wood` (metres out to which trees are sent). `boxes` lays plain blocks where a town's own steps are missing: `look,x,y,z,wide,high,deep`.
+
+## The game's clouds
+
+`page/clouds.js` is the game's own sky and clouds, marched live; how it is made and what it costs: `docs/research/looks/clouds-in-the-browser/README.md`.
+
+```sh
+node tools/walk-page/clouds.mjs            # after a sky shader changes (`shaders` alone: 2 s); needs what the sky bench needs
+node --test tools/walk-page/clouds.test.mjs
+node tools/walk-page/cloud-page.mjs look out-folder "sunset=hour=17.5,weather=whole,yaw=262"   # pictures of the platform's page; make lays it, publish puts it on pages/clouds
+```
+
+- **In a place of the walking page:** `"heaven": {"weather": "whole", "moon": "full", "lift": 2250, "mountain": {"at": [x, z], "top": 0, "slope": 1.15}}` in `places.json`, or `&clouds=whole,2250` after its
+  name in the address. `weather` is `whole`, `broken` or `storm` (which stands 14 km east of the clouds' own north, turned with the sun); `lift` is how high the place's zero lies over the sea: the clouds' floor is at 1,500 m, their tops at about 2,200.
+  `morning` true takes the sun before noon. The clouds turn until their sun stands where the place's does. Over 300 m the place's own sea is not drawn. Until they are ready, and where they cannot run, the painted sky stays.
+- **On a page of one's own:** `const c = new Clouds(gl, 'clouds/'); await c.begins('whole', 'full')`, then each frame `c.draw({ eye, way, fov, hour, clock, wide, deep, ms })` before anything else (the whole
+  picture, sea and all). Or `c.makes(...)` first, one's own things, `c.behind()` where a sky would be drawn, and `c.veils({ eye, way, seen })` last, so that far things go grey in the cloud and near ones do not. x is east, y up, z north, in metres.
+- `c.mountain = { at, top, slope }` lays its shadow on the cloud with the ring of light at its tip. `c.before.told` has the hour's light (`_SunDirection`, `_SunColor`, `_AmbientTop`, `_AmbientBottom`).

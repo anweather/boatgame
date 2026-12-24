@@ -362,5 +362,110 @@
    "No, what crab? No.",
    "No. I'm a heron."
   ]
+ },
+ "peak": {
+  "greet": [
+   "You're up. Stand a moment, everybody does.",
+   "Breathe first. The talk will still be here.",
+   "Is that knot yours, or did somebody help?"
+  ],
+  "sayNoon": [
+   "Rain on the harbour till noon. They don't know it yet.",
+   "See that dent in the cloud? That's wind, and it's tomorrow's.",
+   "Two ships under there, and one of them is lost. The other is following it.",
+   "This cloth weighs less than the talk about it.",
+   "Forty jars off one net. The cloud hasn't missed it.",
+   "I carried that soil up. I know every bean by its weight.",
+   "Blue for the tail. I mean to see this one again.",
+   "Going down it's my knees, coming up it's my neck. I alternate.",
+   "Water boils early up here, and beans take all day. They've an agreement."
+  ],
+  "sayDusk": [
+   "Look down. That gold one is somebody's wet breakfast.",
+   "Tomorrow, wind from the cold side after noon. Tell the harbour, they never look up.",
+   "The cloud's coming up to sleep. Take the washing in, or drink it.",
+   "There goes the sun, under us. We get it last and give it back late."
+  ],
+  "say": [
+   "The brake hand has never been down. Somebody has to hold it, she says.",
+   "He married a woman from the sea. She still looks up for the weather.",
+   "That goat has stood on every roof but mine. I'm a little hurt.",
+   "Two houses quarrel over one gutter. The water has heard both sides, and runs.",
+   "That old rope is called Aunt. We change her in spring, and everybody cries.",
+   "I do feel for them below. All that weather, and nobody tells them.",
+   "He's afraid of nothing in the world but a granny knot. Well, he's right.",
+   "It holds. Look anyway.",
+   "Tie first, talk after.",
+   "Nobody runs. Ask the ones who did."
+  ],
+  "old": [
+   "My mother carried this plank up on her brow. I have the plank, and the brow.",
+   "I've watched so much weather go by. None of it ever looked up."
+  ],
+  "child": [
+   "No. I'm tied to the post, you come here.",
+   "No, that's my knot. Don't help.",
+   "No. I can see your whole boat from here.",
+   "No, the goat did it."
+  ],
+  "came": [
+   "A whole hour in the grey? You've still got hold of the rope, dear.",
+   "First time out of the cloud? Everybody's mouth does that.",
+   "You came up lighter than a goat. She'll hear about that."
+  ]
+ },
+ "hollow": {
+  "greet": [
+   "Come in, come in. Softly, the roof is listening.",
+   "Let me lift the lid a little. There, that's your face.",
+   "No need to wave so big. I heard you on the stair."
+  ],
+  "sayNoon": [
+   "The Light's on the quay. It'll be at the market before the bread is.",
+   "Your sun goes on all day, I'm told. What do you do with it?",
+   "They're blind, the fish. I wear my good coat out there for nobody.",
+   "Mushrooms like a hum. I never said so.",
+   "Quilted up and down, so a drip knows where to go.",
+   "This was a mast once. Now it's four chairs, a cradle, and a bit left over.",
+   "Tap, and listen. This one says leave me, so I leave it.",
+   "It's yesterday's soup, and some of it's the day before's. That's the good part.",
+   "Here it comes. Hold this end, and don't talk to me till the sheet's dry.",
+   "Those two don't speak, and there they sit in one patch of sun. It'll be over by the wall.",
+   "That chair's always first. He carries it out before breakfast, to be fair to the others."
+  ],
+  "sayDusk": [
+   "There, it's gone up the wall. Lids up, everybody.",
+   "I count the lamps in the lake as well. It makes us a bigger town."
+  ],
+  "say": [
+   "The smith's the only one who's let make a noise. At home she whispers to the cat.",
+   "There are four hundred of us and one secret. Everybody's keeping it.",
+   "They had a quarrel by lamp, clear across the lake. We all read it.",
+   "He sneezed at a wedding. It came back three times, so they took it for a yes.",
+   "Somebody left a lamp burning in an empty room. We don't say who, and we say it often.",
+   "I went to see the sea once. It never stops talking, and nobody tells it.",
+   "She has a green ribbon, and won't say how she got it. It's all we talk about.",
+   "Burn what you need.",
+   "Low and near.",
+   "The flame knows the way. Walk behind it."
+  ],
+  "old": [
+   "I've sat in the Light eleven thousand times. I could do with one more.",
+   "I was born with the lids down. They say I was very polite about it."
+  ],
+  "child": [
+   "No. I'm whispering, are you deaf?",
+   "No. That's my knot, I went in there by myself, nearly.",
+   "No, you're standing in my Light.",
+   "No, no, no. That was me being the roof."
+  ],
+  "came": [
+   "Sit. Don't tell it yet, hold this, it's only soup.",
+   "You're shaking. The wet goes first, and the rest goes when you hear somebody laugh.",
+   "You came by the crawl, then. Give me your hands, there, both still yours.",
+   "Look at the lamp, not back at the hole. Nothing ever followed anybody in.",
+   "Are you all here? Count again, I'll wait.",
+   "I'm going to put this round you and say nothing. I'm good at it."
+  ]
  }
 }

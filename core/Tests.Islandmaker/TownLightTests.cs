@@ -99,7 +99,7 @@ public class TownLightTests
             for (float z = from; z <= to; z += 4f)
             {
                 var at = eye + (way + side * across) * z;
-                t = Mathf.Max(t, (ground.Height(at.x, at.z) - eye.y) / z / dot);
+                t = Mathf.Max(t, (ground.Stands(at.x, at.z) - eye.y) / z / dot);
             }
             return t;
         }).ToArray();

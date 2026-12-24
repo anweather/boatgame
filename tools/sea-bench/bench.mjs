@@ -12,6 +12,7 @@ import { puffsOver } from './puffs.mjs';
 import { countedShader, saidOf } from '../ashore-bench/counting.mjs';
 import { craftAsked, craftIn, lampLifted } from '../kit-bench/craft.mjs';
 import { carriedAt, drawnLights, lampAtRest, lampOf, lampOnTheCay } from './lights.mjs';
+import { cloudsBefore, cloudsToday } from '../peak-bench/before.mjs';
 import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadeKeptBy, shadowOver, shadowRect, shrunk, skyLight, smallWaveStages, sprayFades } from './lib.mjs';
 
 export const material_ = () => material;
@@ -47,7 +48,7 @@ function compiledAlone(t, keyword) {
   const fresh = (file, since) => existsSync(file) && statSync(file).mtimeMs > since;
   if (fresh(stamp, Math.max(skySince, landSince, sinceOf([seaShaders])))) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
-  const reflects = fresh(skyStamp, skySince) ? JSON.parse(readFileSync(skyStamp, 'utf8')) : compileSky(t, out, { defines: [...(keyword ? [keyword] : []), ...(stormSea ? ['SKY_STORM'] : [])], more: [['shadow', 'CloudPass.shader', 2], ['grade', 'StormGrade.shader', 0]] });
+  const reflects = fresh(skyStamp, skySince) ? JSON.parse(readFileSync(skyStamp, 'utf8')) : compileSky(t, out, { defines: [...(keyword ? keyword.split('+') : []), ...(stormSea ? ['SKY_STORM'] : [])], more: [['shadow', 'CloudPass.shader', 2], ['disc', 'CloudPass.shader', 10], ['grade', 'StormGrade.shader', 0]] });
   writeFileSync(skyStamp, JSON.stringify(reflects));
   const dxc = (src, stage, entry, name, more) => seaDxc(t, out, src, stage, entry, name, more);
   const reflect = (name) => JSON.parse(run(t.cross, [join(out, name), '--reflect'], t.env));
@@ -200,7 +201,7 @@ function seaInputs(t, v, folder, skyFolder) {
 
 const compiledHash = (spv, files) => files.reduce((h, f) => h.update(readFileSync(join(spv, f))), createHash('sha1')).digest('hex');
 
-const skyPrograms = ['sky', 'sky-rays', 'sky-stars', 'sky-rays-stars', 'skymarch', 'skymarch-held', 'table', 'trace', 'trace-flash', 'rays', 'resolve', 'resolve-rays', 'line', 'line-flash', 'shadow', 'over', 'fields', 'wander', 'warp', 'push'];
+const skyPrograms = ['sky', 'sky-rays', 'sky-stars', 'sky-rays-stars', 'skymarch', 'skymarch-held', 'table', 'trace', 'trace-flash', 'rays', 'resolve', 'resolve-rays', 'line', 'line-flash', 'disc', 'shadow', 'over', 'fields', 'wander', 'warp', 'push'];
 
 function setsOfTheSky(reflects, sets) {
   const read = new Set(skyPrograms.filter((p) => reflects[p]).flatMap((p) => (reflects[p].ubos ?? []).flatMap((u) => reflects[p].types[u.type].members.map((m) => m.name))));
@@ -210,9 +211,9 @@ function setsOfTheSky(reflects, sets) {
 export function behindOf(t, reflects, spv, v, sky, sea, skyFolder, folder) {
   const sets = setsOfTheSky(reflects, v.sets);
   const skyOnly = Object.fromEntries(['_HazeGrey', '_Air', '_AirAloft', '_FogLook', '_StormMurk', '_RaysFaded', '_WorldShape', '_GreenFlash'].map((k) => [k, sea.globals[k]]));
-  const base = { ...sky.globals, ...skyOnly };
+  const base = { ...sky.globals, ...skyOnly, ...v.mountain?.globals };
   const cam = camera({ yaw: v.yaw, pitch: v.pitch, fov: v.fov, width: v.width, height: v.height });
-  const key = createHash('sha1').update(JSON.stringify([base, manyStars, v.probeStars ? 'stars in the probe as the game draws them' : 'stars kept out of the probe by the moon', cam, v.width, v.height, v.frames, v.looks, v.shadeKept, v.darkNights, sets, compiledHash(spv, [...skyPrograms.filter((n) => reflects[n]), 'behind', 'probe'].map((n) => `${n}.frag.spv`))])).digest('hex').slice(0, 16);
+  const key = createHash('sha1').update(JSON.stringify([base, ...(v.today ? ['its clouds kept'] : []), manyStars, v.probeStars ? 'stars in the probe as the game draws them' : 'stars kept out of the probe by the moon', cam, v.width, v.height, v.frames, v.looks, v.shadeKept, v.darkNights, sets, compiledHash(spv, [...skyPrograms.filter((n) => reflects[n]), 'behind', 'probe'].map((n) => `${n}.frag.spv`))])).digest('hex').slice(0, 16);
   const kept = join(build, 'behind', key), report = join(kept, 'behind.json');
   const read = () => ({ ...JSON.parse(readFileSync(report, 'utf8')), folder: kept });
   if (existsSync(report)) return { ...read(), kept: true };
@@ -221,8 +222,10 @@ export function behindOf(t, reflects, spv, v, sky, sea, skyFolder, folder) {
   const first = begin('air'), firstGlobals = { ...base, ...lookOf(cam, base._WorldSpaceCameraPos, v.width, v.height), ...sets, _CloudStepScale: 1, _CloudShadowRect: rect };
   skyReady(first, reflects, firstGlobals);
   hazeLine(first, reflects, firstGlobals);
+  first.target('disc', DiscDots, DiscDots);
+  first.pass('disc', reflects.disc, { vert: 'disc.vert.spv', globals: firstGlobals, outputs: ['disc'], images: {} });
   first.target('shadow', ShadowTexels, ShadowTexels);
-  first.pass('shadow', reflects.shadow, { vert: 'shadow.vert.spv', globals: firstGlobals, outputs: ['shadow'], images: {} });
+  first.pass('shadow', reflects.shadow, { vert: 'shadow.vert.spv', globals: firstGlobals, outputs: ['shadow'], images: { _CloudDiscTex: 'disc' } });
   first.lines.push('save shadow shadow.f32');
   first.run(t);
   const line = meanOfLooks(first.read('line.f32')), shadow = first.read('shadow.f32'), mean = meanColour(line);
@@ -239,6 +242,7 @@ export function behindOf(t, reflects, spv, v, sky, sea, skyFolder, folder) {
   second.target('probe', ProbeSide * ProbeLevels, ProbeSide);
   second.step('whole.vert.spv', 'probe', reflects.probe, { globals: {}, outputs: ['probe'], images: Object.fromEntries(faces.map((_, i) => [`_BenchFace${i}`, `face${i}`])) });
   second.lines.push(`save ${cloudsLaidOver(second, reflects, drawnSky, cam, v.width, v.height)} sky.f32`, 'save probe probe.f32');
+  if (v.mountain || v.today) second.lines.push(`save ${drawnSky.clouds._CloudsTex} clouds.f32`);
   second.run(t);
   const light = lightOnThings(faces.map((_, i) => second.read(`face${i}.f32`)), v, sky.globals);
   const made = { globals: { _FarHaze: line, unity_FogColor: [...mean, 1], ...light, _CloudShadowRect: rect, _CloudShadowHere: shadowOver(shadow) }, unset: [...first.unset, ...second.unset], missing: [...first.missing, ...second.missing] };
@@ -246,6 +250,7 @@ export function behindOf(t, reflects, spv, v, sky, sea, skyFolder, folder) {
     writeFileSync(join(into, 'sky.f32'), second.read('sky.f32'));
     writeFileSync(join(into, 'probe.f32'), second.read('probe.f32'));
     writeFileSync(join(into, 'shadow.f32'), shadow);
+    if (v.mountain || v.today) writeFileSync(join(into, 'clouds.f32'), second.read('clouds.f32'));
     writeFileSync(join(into, 'behind.json'), JSON.stringify(made));
   });
   return read();
@@ -285,11 +290,11 @@ export function smallWaves(seq, reflects, globals, squares) {
   }
 }
 
-const ShadowSize = 4096, ShadowNear = 120;
+const ShadowSize = 4096, ShadowNear = 120, DiscDots = 32;
 
 const fireOf = (land, sun) => (land.fire ? [...land.fire.slice(0, 3), land.fire[3] * (sun[1] < 0.12 ? 1.4 : 0.5)] : [0, 0, 0, 0]);
 
-function landOf(seq, v, sun, eye, forward) {
+function landOf(seq, v, sun, eye, forward, ownBed = true) {
   const land = JSON.parse(readFileSync(join(v.land, 'land.json'), 'utf8')), [cx, cz] = land.corner;
   for (const file of ['land-vertices.bin', 'land-triangles.bin']) linkSync(join(v.land, file), join(seq.folder, file));
   seq.lines.push('mesh land land-vertices.bin land-triangles.bin');
@@ -299,12 +304,14 @@ function landOf(seq, v, sun, eye, forward) {
   };
   picture('_LandSoft', land.cells, land.mips, 'soft.f32');
   picture('_LandCover', land.cells, land.mips, 'cover.f32');
-  picture('_SeaBed', land.bed, 1, 'bed.f32');
-  picture('_SeaShoreWay', land.bed, 1, 'ways.f32');
+  if (ownBed) {
+    picture('_SeaBed', land.bed, 1, 'bed.f32');
+    picture('_SeaShoreWay', land.bed, 1, 'ways.f32');
+  }
   const near = [eye[0] + forward[0] * ShadowNear * 0.7, eye[1], eye[2] + forward[2] * ShadowNear * 0.7];
   const maps = {
     Near: seenFromSun(sun, near.map((x) => x - ShadowNear), near.map((x) => x + ShadowNear), ShadowSize),
-    Far: seenFromSun(sun, [cx + land.side * 0.18, -20, cz + land.side * 0.18], [cx + land.side * 0.82, 340, cz + land.side * 0.82], ShadowSize),
+    Far: seenFromSun(sun, [cx + land.side * 0.18, -20, cz + land.side * 0.18], [cx + land.side * 0.82, land.top ?? 340, cz + land.side * 0.82], ShadowSize),
   };
   const globals = {
     _LandCorner: [cx, cz, land.side, 0], _LandStone: land.stone, _LandStoneDark: land.stoneDark, ...land.rock, _LandFire: fireOf(land, sun), _LandShadowNearMap: maps.Near.map, _LandShadowFarMap: maps.Far.map,
@@ -358,7 +365,7 @@ function underGlobals(sea, behind) {
 }
 
 export function draw(v) {
-  if (v.land) stoodByTheLand(v);
+  if (v.land && !v.beach) stoodByTheLand(v);
   const began = Date.now(), seconds = {};
   const folder = join(build, `run-${process.pid}`);
   const lap = (name, since) => (seconds[name] = (Date.now() - since) / 1000);
@@ -372,12 +379,16 @@ export function draw(v) {
     const lampRests = v.craft && lampAtRest(v.craft);
     if (lampRests) process.env.BENCH_USED_TO_THE_DARK = String(Number(process.env.BENCH_USED_TO_THE_DARK ?? 1) * lampRests.used);
     const skyFolder = skyInputs(t, { ...v, ...(v.darkNights !== undefined && { looks: `${v.looks},evening-light` }), ...(v.skyStill && { world: v.skyStill, eye: 1.7 }), weather: v.weather.split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',') });
-    const sky = JSON.parse(readFileSync(join(skyFolder, 'inputs.json'), 'utf8')), spv = spvOf(sky.keyword);
+    const sky = JSON.parse(readFileSync(join(skyFolder, 'inputs.json'), 'utf8')), keywords = [sky.keyword, v.mountain && 'SKY_MOUNTAIN'].filter(Boolean).join('+'), spv = spvOf(keywords);
+    if (v.mountain) {
+      sky.textures._MountainGround = { dims: 2, width: v.mountain.side, height: v.mountain.side, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', file: 'mountain-ground.f32' };
+      writeFileSync(join(skyFolder, 'mountain-ground.f32'), readFileSync(v.mountain.ground));
+    }
     v.yaw = bearing(v.yaw, sky.globals);
     const sea = seaInputs(t, v, join(folder, 'sea'), skyFolder);
     lap('inputs', since);
     since = Date.now();
-    const reflects = compiled(t, sky.keyword);
+    const reflects = compiled(t, keywords);
     lap('compile', since);
     since = Date.now();
     const deepUnder = v.under && sea.globals._SeaUnder[0] === 1, seenSky = deepUnder ? { ...v, yaw: 0, pitch: 0, width: 64, height: 36 } : v;
@@ -395,9 +406,9 @@ export function draw(v) {
     const cam = camera({ yaw: v.yaw, pitch: v.pitch, fov: v.fov, width: v.width, height: v.height });
     const sun = sea.globals._BenchSunLight.map((c) => c * behind.globals._CloudShadowHere);
     const wide = v.width * v.fine, high = v.height * v.fine;
-    const land = v.land && landOf(seq, v, sea.globals._MainLightPosition.slice(0, 3), sea.globals._WorldSpaceCameraPos, cam.forward);
+    const land = v.land && landOf(seq, v, sea.globals._MainLightPosition.slice(0, 3), sea.globals._WorldSpaceCameraPos, cam.forward, !beach);
     const shore = beach && beachIn(seq, beach, { sun: sea.globals._MainLightPosition, eye: sea.globals._WorldSpaceCameraPos, forward: cam.forward, afloat: sea.globals._BenchAfloatHigh?.[0] ?? 0, look: v.sets._BeachLook?.[0] > 0, under: v.under });
-    const g = { ...sky.globals, ...sea.globals, ...behind.globals, ...land?.globals, ...shore?.globals, _MainLightColor: sun, ...lookOf(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...eyeGlobals(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8')), ...(v.under && underGlobals(sea.globals, behind.globals)), ...v.sets };
+    const g = { ...sky.globals, ...v.mountain?.globals, ...sea.globals, ...behind.globals, ...land?.globals, ...shore?.globals, _MainLightColor: sun, ...lookOf(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...eyeGlobals(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8')), ...(v.under && underGlobals(sea.globals, behind.globals)), ...v.sets };
     const stoodLamp = v.lampInHand ? carriedAt(sea.globals._WorldSpaceCameraPos, cam) : beach?.globals._BenchCayLamp?.[3] ? beach.globals._BenchCayLamp.slice(0, 3) : null;
     const cayLamp = stoodLamp && lampOnTheCay(stoodLamp, sea.globals._WorldSpaceCameraPos, cam.forward, v.lampInHand || /frame/.test(v.stage));
     const torch = v.torch && torchIn(cam, sea.globals._WorldSpaceCameraPos, v.torch), lamp = v.craft?.lamp && lampOf(v.craft, sea.globals, lampLifted(run, t, v.craft)), dimmed = torch ? torch.dim : lamp ? lamp.dim : cayLamp ? cayLamp.dim : 1;
@@ -499,6 +510,7 @@ export function draw(v) {
       seq.target('solid', wide, high);
       seq.lines.push(`depth solidDeep ${wide} ${high}`);
       backdrop('solid');
+      drawnLand('solid', 'solidDeep');
       for (const [into, deep] of [['solid', 'solidDeep'], ['lit', 'deep']]) shore.draw(reflects, g, into, deep, solid, sand?.runs);
       if (sand?.frames.length > 1) sandFilmed({ seq, reflects, shore, sand, g, images: solid, wide, high });
       shore.prints(reflects, g, 'lit', 'deep', 'solid');
@@ -529,10 +541,15 @@ export function draw(v) {
     if (sea.puffs.length) puffsOver({ run, t, here, scripts, spv, seq, sea, globals: g, into: 'lit', depth: 'deep' });
     if (v.craft?.lights || lamp || v.lights) drawnLights(seq, reflects, g, v.craft ?? { lights: v.lights }, lamp, sea.weather.significant);
     const unset = [...seq.unset].sort(), missing = [...seq.missing].filter((m) => !before.has(m)).sort();
+    const seen = v.today ? cloudsToday({ run, t, seq, spv, sky, skyFolder, reflects, globals: g, clouds: join(behind.folder, 'clouds.f32'), wide, high, seen: [v.width, v.height], keyword: sky.keyword }) : v.mountain ? cloudsBefore({ run, t, seq, spv, sky, skyFolder, keywords, reflects, globals: g, cam, frames: v.frames, clouds: join(behind.folder, 'clouds.f32'), wide, high, seen: [v.width, v.height], counting: v.mountain.counting, told: Boolean(v.mountain.after), turning: v.mountain.turning && { ...v.mountain.turning, view: v, solid: (into, deep, camNow) => {
+      seq.target(into, wide, high);
+      seq.lines.push(`depth ${deep} ${wide} ${high}`);
+      seq.step('land.vert.spv', 'land', reflects.land, { globals: { ...g, ...lookOf(camNow, sea.globals._WorldSpaceCameraPos, wide, high), ...eyeGlobals(camNow, sea.globals._WorldSpaceCameraPos, wide, high) }, outputs: [into], depth: deep, draw: land.draw, images: { ...land.images, _CloudShadowTex: 'shadows', _BenchProbe: 'probe' } });
+    } } }) : 'lit';
     const graded = g._StormGrade[0] >= 1 / 255;
-    if (graded) seq.step('grade.vert.spv', 'grade', reflects.grade, { globals: g, outputs: ['graded'], images: { _BlitTexture: 'lit' } });
+    if (graded) seq.step('grade.vert.spv', 'grade', reflects.grade, { globals: g, outputs: ['graded'], images: { _BlitTexture: seen } });
     const toned = g._NightEye?.[0] > 0 ? 'tone-night' : 'tone';
-    seq.step(`${toned}.vert.spv`, toned, reflects[toned], { globals: g, outputs: ['toned'], images: { _BlitTexture: graded ? 'graded' : 'lit' } });
+    seq.step(`${toned}.vert.spv`, toned, reflects[toned], { globals: g, outputs: ['toned'], images: { _BlitTexture: graded ? 'graded' : seen } });
     seq.lines.push('save toned toned.f32');
     if (v.count) seq.lines.push('save counts counts.f32');
     if (!foamKept) seq.lines.push(`save ${now} foam.f16`);
@@ -541,6 +558,7 @@ export function draw(v) {
     seq.run(t);
     lap('sea', since);
     const counts = v.count && saidOf(seq.read('counts.f32'), wide);
+    v.mountain?.after?.(seq);
     if (wet?.kept) writeFileSync(wet.kept, readFileSync(join(folder, 'sea/wet.f32')));
     if (made) {
       madeWhole(made, 'burst.f32', (into) => ['wake', 'burst'].forEach((n) => writeFileSync(join(into, `${n}.f32`), readFileSync(join(folder, 'sea', `${n}.f32`)))));

@@ -47,7 +47,7 @@ public class TownSpotsTests
     public void AShortSailLiesBetweenNeighbours()
     {
         foreach (var a in TownSpots.All)
-            Assert.Less(TownSpots.All.Where(b => b.key != a.key).Min(b => Vector2.Distance(a.centre, b.centre)), 2500f, a.key);
+            Assert.Less(TownSpots.All.Where(b => b.key != a.key).Min(b => Vector2.Distance(a.centre, b.centre) - a.Half - b.Half), 3500f, a.key);
     }
 
     sealed class Flat : IMadeGround

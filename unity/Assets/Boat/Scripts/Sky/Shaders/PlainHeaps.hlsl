@@ -43,6 +43,9 @@ float PlainHeap(float4 field, float air, out float top, out float mountain)
     mountain = field.b;
     heap = 1.0 - pow(1.0 - heap, 1.0 + SeaMountainWide * saturate(mountain) * FluffTower);
     top = min(GatherTall * (1.0 - SplitLower * split) * (0.6 + 0.4 * field.g) * (0.015 + 0.985 * (1.0 - pow(1.0 - heap, CottonDome))) * (1.0 + max(mountain, -0.3) * FluffTower), 0.95);
+#ifdef SKY_MOUNTAIN
+    top = Lidded(top);
+#endif
     return heap * smoothstep(0.05, 0.24, heap);
 }
 

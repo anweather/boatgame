@@ -80,7 +80,8 @@ public class Lightning : MonoBehaviour
 
     static readonly int FlashColorId = Shader.PropertyToID("_FlashColor"), FlashPlaceId = Shader.PropertyToID("_FlashPlace"),
         SeaFlashId = Shader.PropertyToID("_SeaFlash"), SeaFlashAtId = Shader.PropertyToID("_SeaFlashAt"),
-        SeaFarFlashId = Shader.PropertyToID("_SeaFarFlash");
+        SeaFarFlashId = Shader.PropertyToID("_SeaFarFlash"), HeartsId = Shader.PropertyToID("_FlashHearts");
+    readonly Vector4[] hearts = new Vector4[StormAloft.Hearts];
     static readonly Color Tint = new(0.72f, 0.82f, 1f);
 
     void OnEnable()
@@ -169,7 +170,8 @@ public class Lightning : MonoBehaviour
         long spellNow = (long)System.Math.Floor(now / spell);
         seenSpell = spellNow;
 
-        float bright = 0f, flicker = 0f, atFlash = 0f, firstStroke = 0f;
+        float bright = 0f, flicker = 0f, atFlash = 0f, firstStroke = 0f, struckSince = 0f, struckH = 0f;
+        Vector2? struckMiddle = null;
         Vector3 place = Vector3.zero;
         bool strike = false;
         int strikeKey = 0;
@@ -194,11 +196,7 @@ public class Lightning : MonoBehaviour
                 if (watchOver >= 0f && watchInStorms.Add(id)) watchFlashesInStorms++;
                 if (window > 0f && !FirstInWindow(sky, storm.key, at, window)) continue;
                 if (watchOver >= 0f && watchDrawn.Add(id)) watchDrawnAt.Add(watchReal);
-                float s = (float)since, f = Mathf.Exp(-s / 0.04f);
-                float second = 0.08f + 0.07f * h, third = 0.2f + 0.12f * h;
-                if (s > second) f += 0.7f * Mathf.Exp(-(s - second) / 0.04f);
-                if (s > third) f += 0.5f * Mathf.Exp(-(s - third) / 0.05f);
-                f = Mathf.Min(f, 1f);
+                float s = (float)since, f = StormAloft.Flicker(s, h);
                 float here = f * Mathf.Lerp(0.5f, 1f, storm.storm) / (1f + distance * distance / (reach * reach));
                 if (here <= bright) continue;
                 bright = here;
@@ -209,6 +207,9 @@ public class Lightning : MonoBehaviour
                 strike = toSea;
                 strikeKey = storm.key;
                 strikeSpell = n;
+                struckSince = s;
+                struckH = h;
+                struckMiddle = storm.middle;
             }
 
         int charmBolt = -1;
@@ -243,6 +244,7 @@ public class Lightning : MonoBehaviour
             place = k.head;
             strike = true;
             charmBolt = c;
+            struckMiddle = null;
         }
 
         if (Held is { } held)
@@ -256,6 +258,7 @@ public class Lightning : MonoBehaviour
             strike = held.strike;
             strikeKey = 0;
             strikeSpell = 0;
+            struckMiddle = null;
         }
 
         Brightness = bright;
@@ -264,6 +267,12 @@ public class Lightning : MonoBehaviour
         Count(bright, strike, strikeKey, strikeSpell, sky, eye);
 
         SkyParts.FlashNow = flicker > 0f || CanFlash(now, storms.Count);
+        if (flicker > 0f)
+        {
+            sky.LastFlash = now;
+            StormAloft.Strike(place, struckMiddle ?? new Vector2(place.x, place.z), sky.cloudTop, sky.cloudBase, struckH, struckSince, StormAloft.Shared(flicker), hearts);
+            Shader.SetGlobalVectorArray(HeartsId, hearts);
+        }
         Shader.SetGlobalVector(FlashColorId, (Vector4)(Tint * (flicker * 2.2f)));
         Shader.SetGlobalVector(FlashPlaceId, new Vector4(place.x, place.y, place.z, 0f));
         Shader.SetGlobalVector(SeaFlashId, (Vector4)(Tint * (bright * 1.5f)));

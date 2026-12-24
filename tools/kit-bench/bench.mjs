@@ -54,7 +54,7 @@ const cutHere = (program) => ({ ...program, text: '#define LEAF_LIT\n' + said(sa
 
 export function compiled(t) {
   const out = join(build, 'spv'), stamp = join(out, 'reflects.json');
-  const read = [kitShaders, lookShaders, join(boat, 'Scripts/Land/Shaders'), join(boat, 'Scripts/World/Shaders'), join(boat, 'Scripts/Air/Shaders'), join(boat, 'Scripts/Sky/Shaders'), join(here, 'include'), join(here, '../sky-bench/include')];
+  const read = [kitShaders, lookShaders, join(boat, 'Scripts/Land/Shaders'), join(boat, 'Scripts/Land/Shaders'), join(here, '../ashore-bench/include'), join(boat, 'Scripts/World/Shaders'), join(boat, 'Scripts/Air/Shaders'), join(boat, 'Scripts/Sky/Shaders'), join(here, 'include'), join(here, '../sky-bench/include')];
   const since = Math.max(...read.map(newest), statSync(join(here, 'occlusion.hlsl')).mtimeMs, statSync(join(here, 'water.hlsl')).mtimeMs, statSync(join(here, 'sea.hlsl')).mtimeMs, statSync(join(here, 'skylight.hlsl')).mtimeMs, statSync(join(here, 'rain.hlsl')).mtimeMs, statSync(join(here, 'ground.hlsl')).mtimeMs, newest(join(boat, 'Scripts/Paths/Shaders')), statSync(fileURLToPath(import.meta.url)).mtimeMs);
   if (existsSync(stamp) && statSync(stamp).mtimeMs > since) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
@@ -93,7 +93,11 @@ export function compiled(t) {
   dxc(join(here, 'ground.hlsl'), 'vs', 'LitPassVertex', 'ground.vert.spv');
   dxc(join(here, 'ground.hlsl'), 'ps', 'GroundFace', 'ground.frag.spv');
   for (const [name, entry] of [['placed', 'BenchPlaced'], ['skyadded', 'SkyAdded']]) dxc(join(here, 'skylight.hlsl'), 'ps', entry, `${name}.frag.spv`);
-  for (const name of ['flame', 'smoke', 'cut', 'cutshadow', 'placed', 'skyadded', 'kit', 'kitlamp', 'ground', 'sea', 'tone', 'facing', 'open', 'smooth', 'sky', 'water', 'bloom', 'mirror', 'falling', 'drip']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
+  const land = join(boat, 'Scripts/Land/Shaders'), rock = passProgram(readFileSync(join(land, 'BrokenCliff.shader'), 'utf8'), 0), rocks = join(out, 'rock.hlsl');
+  writeFileSync(rocks, ['_MAIN_LIGHT_SHADOWS', '_ROCK_PEAK'].map((w) => `#define ${w}\n`).join('') + rock.text);
+  for (const [stage, entry, name] of [['vs', rock.vertex, 'rock.vert.spv'], ['ps', rock.fragment, 'rock.frag.spv']])
+    run(t.dxc, ['-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-fvk-auto-shift-bindings', '-T', `${stage}_6_0`, '-E', entry, ...[join(here, '../ashore-bench/include'), land, join(here, '../sky-bench/include')].flatMap((i) => ['-I', i]), rocks, '-Fo', join(out, name)], t.env);
+  for (const name of ['rock', 'flame', 'smoke', 'cut', 'cutshadow', 'placed', 'skyadded', 'kit', 'kitlamp', 'ground', 'sea', 'tone', 'facing', 'open', 'smooth', 'sky', 'water', 'bloom', 'mirror', 'falling', 'drip']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
   reflects.shadow = JSON.parse(run(t.cross, [join(out, 'shadow.vert.spv'), '--reflect'], t.env));
   reflects.cutshadow.ubos = JSON.parse(run(t.cross, [join(out, 'cutshadow.vert.spv'), '--reflect'], t.env)).ubos;
   reflects.cutshadow.types = { ...reflects.cutshadow.types, ...JSON.parse(run(t.cross, [join(out, 'cutshadow.vert.spv'), '--reflect'], t.env)).types };
@@ -118,7 +122,7 @@ const calm = { _SwayFlap: [0.05, 0.03, 0, 0], _SwayPhase: [1, 2, 0.7, 2.1], _Swa
 const KeptScenes = 24;
 
 function keptScene(t, dll, folder, asked) {
-  const name = createHash('sha1').update(JSON.stringify([asked, statSync(dll).mtimeMs])).digest('hex').slice(0, 16), kept = join(build, 'scenes', name);
+  const name = createHash('sha1').update(JSON.stringify([asked, process.env.BENCH_ROCK_OVER, statSync(dll).mtimeMs])).digest('hex').slice(0, 16), kept = join(build, 'scenes', name);
   if (!existsSync(join(kept, 'whole'))) {
     const making = `${kept}-${process.pid}`;
     run(t.dotnet, [dll, making, ...asked], t.env);
@@ -200,6 +204,18 @@ export function draw(o) {
     if (o.keep) console.log(`kit-bench: the run is kept in ${folder}`);
     else rmSync(folder, { recursive: true });
   }
+}
+
+function behindIt(rgb, sky, stood, width, height, fine) {
+  if (sky.width !== width || sky.height !== height) throw new Error(`the picture behind is ${sky.width}x${sky.height}, not ${width}x${height}`);
+  const each = sky.rgb.length / (width * height);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      let open = 0;
+      for (let j = 0; j < fine; j++) for (let i = 0; i < fine; i++) { const k = ((y * fine + j) * width * fine + x * fine + i) * 4; open += stood[k] || stood[k + 1] || stood[k + 2] ? 0 : 1; }
+      const share = open / (fine * fine), at = y * width + x;
+      if (share) for (let c = 0; c < 3; c++) rgb[at * 3 + c] = Math.round(rgb[at * 3 + c] * (1 - share) + sky.rgb[at * each + c] * share);
+    }
 }
 
 export function airOf(o, light, sun) {
@@ -311,7 +327,7 @@ function drawn(o, folder) {
     return {
       draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !lets && !skin.twoSided && !cutOf(skin.look) && material.cull && skin.painting !== 'straw' },
       base: painted?.name ?? 'white',
-      frame: skin.frame ?? -1, caster: skin.caster, uncast: skin.uncast,
+      frame: skin.frame ?? -1, caster: skin.caster || skin.look === "the rock's shade", uncast: skin.uncast,
       cut: cutOf(skin.look),
       wet: skin.look === 'water' || Boolean(still), ground: /^ground \d/.test(skin.look),
       drips: skin.look === 'rim drip',
@@ -342,6 +358,12 @@ function drawn(o, folder) {
   if (!o.lamps) skins.forEach((all, i) => (skins[i] = all.filter((s) => !s.lamp)));
   writeFileSync(join(folder, 'stage-vertices.bin'), Buffer.from(new Float32Array(stages.vertices).buffer));
   writeFileSync(join(folder, 'stage-triangles.bin'), Buffer.from(new Uint32Array(stages.triangles).buffer));
+  if (kit.scene?.rock) {
+    const { lamps, cells } = kit.scene.rock, picture = (name, p) => seq.texture(name, { dims: 2, width: p.width, height: p.height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'nearest', data: Float32Array.from(p.data) });
+    picture('rocklamps', lamps);
+    picture('rockcells', cells);
+  }
+  if (kit.scene?.rock) seq.lines.push('mesh rock rock.bin rock-triangles.bin 3,4,4');
   seq.lines.push('mesh kit vertices.bin triangles.bin', 'mesh stage stage-vertices.bin stage-triangles.bin');
 
   const wetNow = o.rained || o.rain ? wetAfter(t, o.rained ?? [0, 0]) : null, shone = o.scene ? shineOf(kit.scene, kit.glows, o, light, sun, wetNow) : {};
@@ -410,6 +432,16 @@ function drawn(o, folder) {
   };
   const framed = (thing) => [thing.lo, o.figure ? [thing.hi[0] + 1, Math.max(thing.hi[1], 1.8), thing.hi[2]] : thing.hi];
   const sizes = new Set();
+  const rock = (into, depth, view, eye) => {
+    const { rise, mean, bend } = sky, haze = (light.low ?? light.behind).map(linear), flat = [mean, rise, bend].map((v) => v.slice(0, 3)), none = [0, 0, 0, 0];
+    const harmonics = [[...flat[0].map((v, c) => v - 0.5 * flat[2][c]), 0], [...flat[1], 0], none, none, none, none, none, none, none].flat();
+    const compared = (reflects.rock.separate_samplers ?? []).map((s) => `sampler ${s.binding} ${s.name === 'sampler_BenchCompare' ? 'clamp linear compare' : s.name.toLowerCase().includes('point') ? 'clamp nearest' : 'clamp linear'}`), { separate_samplers: _, ...plain } = reflects.rock;
+    seq.step('rock.vert.spv', 'rock', plain, {
+      globals: { ...steady, ...eye, ...kit.scene.rock.look, _CanopyShade: [0, 1, 0.4, 0.2], _CanopyBurns: [o.lit > 1 ? 1.5 : o.lit, 0.42, 0, kit.scene.rock.lampsPerCell], _CanopyGrid: kit.scene.rock.grid, _BenchHarmonics: harmonics, _BenchShadowTo: [900, 1000, 1 / SceneShadowSize, 0.0004], _BenchToShadow: eye._MainLightWorldToShadow, _Air: [1 / (o.haze?.[0] || 40000), 0, 0, 0], _FarHaze: Array.from({ length: 256 }, () => [...haze, 1]).flat(), unity_FogColor: [...haze, 1], _WorldShape: [0, 0, 1, 0], _RockBand: [0, 1, 0, 0], _RockPlace: [0, 0, 0, 0], _SeaLevel: 0, _SeaUnder: 0 },
+      outputs: [into], depth, images: { _BenchShadow: shadows[0].name, _BenchSky: 'white', _CloudShadowTex: 'white', _SkyOpen: 'white', _CanopyCells: 'rockcells', _CanopyLamps: 'rocklamps' }, draw: { mesh: 'rock', first: 0, count: kit.scene.rock.count, cull: true },
+    });
+    seq.lines.splice(-1, 0, ...compared);
+  };
   const scene = (view, i, name, frame = 0, moment = null, again = false) => {
     const [w, h] = [view.width * o.fine, view.height * o.fine], size = `${w}x${h}`;
     if (!sizes.has(size)) {
@@ -447,7 +479,7 @@ function drawn(o, folder) {
       skyUnder = skyLit(seenInWater(view, kit.scene.water), 'pool', w, h);
     }
     if (o.occlusion && !again) {
-      all.filter((s) => !s.cut).forEach((s, k) => seq.step('facing.vert.spv', 'facing', reflects.facing, { globals: eye, outputs: [`facing${size}`], depth: deep, wipe: k ? [] : [[`facing${size}`, [0, 0, 0, 0]], [deep, [0, 0, 0, 0]]], draw: s.draw }));
+      [...all, ...(kit.scene?.rock ? casters[i] : [])].filter((s) => !s.cut).forEach((s, k) => seq.step('facing.vert.spv', 'facing', reflects.facing, { globals: eye, outputs: [`facing${size}`], depth: deep, wipe: k ? [] : [[`facing${size}`, [0, 0, 0, 0]], [deep, [0, 0, 0, 0]]], draw: s.draw }));
       seq.step('whole.vert.spv', 'open', reflects.open, { globals: eye, outputs: [`open${size}`], images: { _BenchFacings: `facing${size}` } });
       seq.step('whole.vert.spv', 'smooth', reflects.smooth, { globals: eye, outputs: [`smooth${size}`], images: { _BenchFacings: `facing${size}`, _BenchOpen: `open${size}` } });
     }
@@ -464,6 +496,7 @@ function drawn(o, folder) {
       if (!again) lit(`mirror${size}`, `under${size}`, dry, { ...eye, unity_MatrixVP: seenInWater(view, kit.scene.water), _BenchOcclusion: [0, 0.25, 0, 0] }, 'white', skyUnder);
       sky(`lit${size}`, 1);
       lit(`lit${size}`, deep, dry, eye, `smooth${size}`);
+      if (kit.scene.rock) rock(`lit${size}`, deep, view, eye);
       for (const s of wet) seq.step('facing.vert.spv', 'water', reflects.water, { globals: { ...eye, ...water, ...(s.globals._BenchStill ? { _BenchStill: s.globals._BenchStill } : {}) }, outputs: [`lit${size}`], depth: deep, draw: { ...s.draw, cull: false }, images: { _BenchMirror: `mirror${size}`, _MainLightShadowmapTexture: shadows[i].name } });
       const shone = Object.fromEntries((kit.scene.flames?.soft ? softFire : gameFire).map(([kind, set]) => [kind, set]));
       for (const l of flames) seq.step(l.kind === 'Smoke' ? 'smoke.vert.spv' : 'flame.vert.spv', l.kind === 'Smoke' ? 'smoke' : 'flame', l.kind === 'Smoke' ? reflects.smoke : reflects.flame, {
@@ -481,6 +514,7 @@ function drawn(o, folder) {
     seq.target(name, view.width, view.height);
     seq.step('tone.vert.spv', 'tone', reflects.tone, { globals: toneNumbers(readFileSync(join(boat, 'Scripts/Sky/ToneCurve.cs'), 'utf8')), outputs: [name], images: { _BlitTexture: kit.scene ? `bloomed${size}` : `lit${size}` } });
     seq.lines.push(`save ${name} ${name}.f32`);
+    if (o.behind) seq.lines.push(`save facing${size} stood.f32`);
   };
 
   const [width, height] = o.size, fov = o.fov ?? light.fov, views = [];
@@ -521,8 +555,9 @@ function drawn(o, folder) {
   mkdirSync(o.out, { recursive: true });
   const stem = join(o.out, `${o.place.replace(/[^a-z0-9]+/gi, '-')}-${o.kind.replace(/[^a-z0-9]+/gi, '-')}`.toLowerCase());
   const pictures = views.map(({ name }) => {
-    const file = `${stem}-${name}.png`;
-    writeFileSync(file, png(width, height, linearToRgb(seq.read(`view-${name}.f32`), width, height)));
+    const file = `${stem}-${name}.png`, rgb = linearToRgb(seq.read(`view-${name}.f32`), width, height);
+    if (o.behind) behindIt(rgb, readPng(readFileSync(o.behind)), seq.read('stood.f32'), width, height, o.fine);
+    writeFileSync(file, png(width, height, rgb));
     return file;
   });
   if (sheet) {
@@ -605,7 +640,7 @@ export function sceneOptions(args) {
   const flames = taken('flames');
   if (flames !== undefined && !/^(soft|game),[\d.]+$/.test(flames)) throw new Error(`--flames is soft,<seconds> or game,<seconds>\n${usage}`);
   if (flames) asked.flames = flames;
-  const trade = taken('trade');
+  const behind = taken('behind'), trade = taken('trade');
   if (trade) asked.trade = trade;
   const storm = numbers('storm', null, 1, 2);
   if (storm) asked.storm = storm.join(',');
@@ -635,7 +670,7 @@ export function sceneOptions(args) {
   asked.plain = plain;
   const o = options(rest);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
-  return { ...o, scene: true, figures, asked, film, reach, haze, lamps, wet, sea, mist, clouds, stars, indoors, sunIn: sunIn >= 0, smoke: smoke[0], wind, ripple, snow, skies, bounce, rain, rained, clock, lampAir, wetLamps };
+  return { ...o, scene: true, figures, asked, film, reach, haze, lamps, wet, sea, mist, clouds, stars, indoors, sunIn: sunIn >= 0, smoke: smoke[0], wind, ripple, snow, skies, bounce, rain, rained, clock, lampAir, wetLamps, behind };
 }
 
 export function options(args) {

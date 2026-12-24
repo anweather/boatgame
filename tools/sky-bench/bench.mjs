@@ -72,6 +72,8 @@ const programs = [
   ['tone-night', 'ToneCurve.shader', 0, ['NIGHT_EYE']],
   ['trace', 'CloudPass.shader', 0],
   ['trace-flash', 'CloudPass.shader', 0, ['SKY_FLASH']],
+  ['trace-aloft', 'CloudPass.shader', 0, ['SKY_STORM_ALOFT']],
+  ['trace-aloft-flash', 'CloudPass.shader', 0, ['SKY_STORM_ALOFT', 'SKY_FLASH']],
   ['rays', 'CloudPass.shader', 9],
   ['resolve', 'CloudPass.shader', 1],
   ['resolve-rays', 'CloudPass.shader', 1, ['SKY_RAYS']],
@@ -82,6 +84,7 @@ const programs = [
   ['warp', 'CloudPass.shader', 7],
   ['push', 'CloudPass.shader', 8],
   ['cap', 'PeakCap.shader', 0],
+  ['cap-pour', 'PeakCap.shader', 0, ['SKY_POUR']],
 ];
 
 let partsRule;
@@ -111,10 +114,10 @@ export function compile(t, into = build, { defines = [], count = false, more = [
     if (index >= readFileSync(join(shaders, file), 'utf8').split('HLSLPROGRAM').length - 1) continue;
     const p = passProgram(readFileSync(join(shaders, file), 'utf8'), index);
     const src = join(into, `${name}-pass.hlsl`);
-    writeFileSync(src, count && name.startsWith('trace') ? p.text : drawnWide(name === 'cap' ? capInPixels(p.text) : p.text));
+    writeFileSync(src, count && name.startsWith('trace') ? p.text : drawnWide(name.startsWith('cap') ? capInPixels(p.text) : p.text));
     const own = parts.flatMap((d) => ['-D', `${d}=1`]);
     dxc(src, 'ps', p.fragment, join(into, `${name}.frag.spv`), own);
-    if (name === 'cap') writeFileSync(src, capOnScreen(p.text));
+    if (name.startsWith('cap')) writeFileSync(src, capOnScreen(p.text));
     if (file !== 'Sky.shader' && name !== 'table') dxc(src, 'vs', p.vertex, join(into, `${name}.vert.spv`));
     reflects[name] = JSON.parse(run(t.cross, [join(into, `${name}.frag.spv`), '--reflect'], t.env));
   }
@@ -159,7 +162,7 @@ const newest = (folder) => Math.max(...readdirSync(folder).filter((f) => /\.(cs|
 export const nightSaid = () => ['BENCH_MOON_START', 'BENCH_CLOUD_GLOW', 'BENCH_USED_TO_THE_DARK', 'BENCH_NIGHT_EYE'].map((n) => (process.env[n] ? `-${n.slice(6).toLowerCase()}${process.env[n]}` : '')).join('');
 
 export function inputs(t, view) {
-  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${view.weather ? `-${view.weather.replace(/[^a-z0-9.]+/gi, '_')}` : ''}${view.looks ? `-${view.looks}` : ''}${process.env.SKY_BENCH_STARS ? `-s${process.env.SKY_BENCH_STARS.replace(/[^a-z0-9]+/gi, '_')}` : ''}${view.month ? `-m${view.month}` : ''}` + nightSaid();
+  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${view.weather ? `-${view.weather.replace(/[^a-z0-9.]+/gi, '_')}` : ''}${view.looks ? `-${view.looks}` : ''}${process.env.SKY_BENCH_STARS ? `-s${process.env.SKY_BENCH_STARS.replace(/[^a-z0-9]+/gi, '_')}` : ''}${view.month ? `-m${view.month}` : ''}${process.env.SKY_BENCH_SADDLE ? `-saddle${process.env.SKY_BENCH_SADDLE.replace(/[^a-z0-9.]+/gi, '_')}` : ''}`;
   return madeWhole(join(made, key), 'inputs.json', (into) =>
     run(t.dotnet, [plainBuilt(t), into, view.seed, view.world, view.hour, view.x, view.z, view.eye, view.weather ?? '', view.looks ?? '', view.month ?? ''], t.env));
 }
@@ -291,6 +294,11 @@ export function lightClouds(cloudsLightCs) {
 }
 const cloudScale = 0.5, cloudBlend = 0.15, raysBlend = 0.03, quarterRays = 2.5;
 
+const fromAbove = () => {
+  const text = readFileSync(join(shaders, '..', 'CloudSea.cs'), 'utf8'), number = (name) => Number(new RegExp(`${name} = ([\\d.]+)f`).exec(text)?.[1]);
+  return number('HeldFromAbove') ? { untraced: number('HeldFromAbove'), blend: number('BlendFromAbove'), struckBlend: number('StruckBlend') || undefined } : {};
+};
+
 function parseSets(list) {
   const out = {};
   for (const s of list) {
@@ -368,12 +376,14 @@ export function wayMoved({ yaw, pitch, fov, width, height }, eye, { turned = 0, 
   };
 }
 
-export function skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown, stars = false }) {
+export const stormAloft = (globals) => globals._CloudSea?.[0] > 0 && globals._StormAfarWay?.[3] > 0 && globals._WorldSpaceCameraPos[1] > globals._CloudBase[0];
+
+export function skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown, stars = false, each = () => ({}) }) {
   const viewGlobals = lookOf(cam, base._WorldSpaceCameraPos, width, height);
   const g = (more) => ({ ...base, ...viewGlobals, ...more, ...sets });
-  const how = light ?? { sparse: 2, turns, scale: 1, most: 0, blend: cloudBlend, raysBlend: Math.min(1, raysBlend * quarterRays), untraced: 0 };
+  const how = light ?? { sparse: 2, turns, scale: 1, most: 0, blend: cloudBlend, raysBlend: Math.min(1, raysBlend * quarterRays), untraced: 0, ...(base._CloudSea?.[0] > 0 && base._WorldSpaceCameraPos[1] > base._CloudBase[0] ? fromAbove() : {}) };
   skyReady(seq, reflects, g({}));
-  const parts = { ...partsIn(g({})), stars }, trace = partsName('trace', { flash: parts.flash }), resolved = partsName('resolve', { rays: parts.rays });
+  const parts = { ...partsIn(g({})), stars }, trace = partsName(stormAloft(g({})) && existsSync(join(shaders, 'StormAloft.hlsl')) ? 'trace-aloft' : 'trace', { flash: parts.flash }), resolved = partsName('resolve', { rays: parts.rays });
   let clouds = {};
   if (!direct) {
     const w = Math.max(16, Math.round(width * cloudScale)), h = Math.max(16, Math.round(height * cloudScale));
@@ -390,8 +400,10 @@ export function skyPasses(seq, reflects, { base, sets, cam, width, height, frame
       const turn = how.turns[f % how.turns.length], now = moves?.(f), before = moves?.(Math.max(f - 1, 0));
       const flickers = base._StarLook ? { _StarLook: [base._StarLook[0], base._StarLook[1], base._StarLook[2] + f / 60, 0] } : {};
       const seen = now ? { ...lookOf(now.cam, now.eye, width, height), _WorldSpaceCameraPos: now.eye, ...seenBefore(before, now.eye), ...flickers } : { _CloudMoved: [0, 0, 0], ...flickers };
-      const frame = { ...seen, _CloudFrame: f % 1024, _CloudSparse: [turn[0], turn[1], how.sparse, how.untraced], _CloudTexel: texel, _CloudStepScale: how.scale, _CloudStepsMost: how.most };
-      seq.pass(trace, reflects[trace], { vert: 'trace.vert.spv', globals: g(frame), outputs: ['traced', 'raysTraced'], images: {} });
+      const { struck, ...told } = each(f), now_ = struck ? { ...how, untraced: 1, blend: how.struckBlend ?? cloudBlend } : how;
+      const frame = { ...seen, ...told, _CloudFrame: f % 1024, _CloudSparse: [turn[0], turn[1], how.sparse, now_.untraced], _CloudTexel: texel, _CloudStepScale: how.scale, _CloudStepsMost: how.most };
+      const traceNow = told._FlashColor?.[0] > 0 && !parts.flash ? partsName(trace, { flash: true }) : trace;
+      seq.pass(traceNow, reflects[traceNow], { vert: 'trace.vert.spv', globals: g(frame), outputs: ['traced', 'raysTraced'], images: {} });
       if (parts.rays && reflects.rays) {
         seq.pass('rays', reflects.rays, { vert: 'rays.vert.spv', globals: g(frame), outputs: ['traced', 'raysTraced'], images: {} });
         seq.lines.push('mask 0 0', 'mask 1 1');
@@ -399,7 +411,7 @@ export function skyPasses(seq, reflects, { base, sets, cam, width, height, frame
       if (count) return { g, clouds };
       seq.pass(resolved, reflects[resolved], {
         vert: 'resolve.vert.spv',
-        globals: g({ ...frame, _CloudBlend: how.blend, _CloudRaysBlend: how.raysBlend, _CloudHistoryValid: f > 0 ? 1 : 0, _CloudFreshSoft: base._CloudFluff?.[0] > 0 ? 1 : 0, _CloudStepScale: 1 }),
+        globals: g({ ...frame, _CloudBlend: now_.blend, _CloudRaysBlend: how.raysBlend, _CloudHistoryValid: f > 0 ? 1 : 0, _CloudFreshSoft: base._CloudFluff?.[0] > 0 ? 1 : 0, _CloudStepScale: 1 }),
         outputs: [`kept${write}`, `raysKept${write}`],
         images: { _CloudTraced: 'traced', _CloudHistory: `kept${1 - write}`, _CloudRaysTraced: 'raysTraced', _CloudRaysHistory: `raysKept${1 - write}` },
       });
@@ -433,7 +445,8 @@ export function capLaidOver(seq, reflects, g, cam, width, height, under) {
   if (!(g({})._CloudFluff?.[0] > 0) || !g({})._PeakCap || !reflects.cap) return under;
   seq.target('cap', width, height);
   seq.target('capBegins', width, height);
-  seq.pass('cap', reflects.cap, { vert: 'cap.vert.spv', globals: g({}), outputs: ['cap', 'capBegins'], images: {} });
+  const cap = g({})._BenchPour?.[0] > 0 && reflects['cap-pour'] ? 'cap-pour' : 'cap';
+  seq.pass(cap, reflects[cap], { vert: 'cap.vert.spv', globals: g({}), outputs: ['cap', 'capBegins'], images: {} });
   seq.target('capped', width, height);
   seq.pass('capover', reflects.capover, { vert: 'camera.vert.spv', globals: g({}), push: cameraPush(cam), outputs: ['capped'], images: { _BenchSky: under, _BenchCap: 'cap', _BenchCapBegins: 'capBegins' } });
   return 'capped';
@@ -512,12 +525,13 @@ function drawn(args) {
     seq.pass('tone', reflects.tone, { vert: 'tone.vert.spv', globals: made.g({}), outputs: [into], images: { _BlitTexture: seen } });
     seq.lines.push(`save ${into} ${into}.f32`);
   };
+  const told = arg(args, 'each', ''), frameTold = told ? JSON.parse(readFileSync(resolve(told), 'utf8')) : [], each = (f) => frameTold[Math.max(f - frames + film, 0)] ?? {};
   const shown = film > 0 ? (f, made) => {
     if (f < frames - film) return;
     skyWithClouds(seq, reflects, made, made.cam, width, height, direct);
     toned(made, made.cam, `film${f - frames + film}`);
   } : undefined;
-  const drawnSky = skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown, stars: args.includes('--many-stars') });
+  const drawnSky = skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown, stars: args.includes('--many-stars'), each });
   if (count) {
     seq.lines.push('save traced counted.f32');
     seq.run(t);
@@ -607,7 +621,7 @@ export function aPicture(said, dots, screen = 1920 * 1080) {
 const usage = `usage:
   node tools/sky-bench/bench.mjs draw --out <file.png> [--hour 12] [--yaw 0|sun|moon|moon+90] [--pitch 10] [--fov 60] [--size 1280x720]
        [--seed 1] [--world 2400] [--x 0] [--z 0] [--eye 1.7] [--weather humidity=0.5,overcast=0.6] [--looks all|none|cloud-fluff,afterglow] [--set _Name=a,b,c ...] [--inputs <a dump's folder>]
-       [--month 0.03] [--define NAME ...] [--count] [--sums] [--line] [--light] [--flat-haze] [--many-stars] [--frames 48] [--direct] [--run <folder's name>] [--mask]   (--run keeps the run's folder under that name; --mask writes how much of the view the clouds hide beside it)
+       [--month 0.03] [--define NAME ...] [--count] [--sums] [--line] [--light] [--flat-haze] [--many-stars] [--frames 48] [--direct] [--run <folder's name>] [--mask] [--each <file>]   (--each: a JSON list, for each frame of a --film the globals it is drawn by, struck for a flash; --run keeps the run's folder under that name; --mask writes how much of the view the clouds hide beside it)
   node tools/sky-bench/bench.mjs names   (the globals and textures the passes read, for the dumper)
   node tools/sky-bench/bench.mjs compare <ours.png> <golden.jpg> <out folder> [--name <view>] [--horizon <share from the top>]`;
 
