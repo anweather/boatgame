@@ -509,6 +509,7 @@ Materials/WreckPalette.cs
 Measure/PassageHelm.cs
 Menu/HandsLearnt.cs
 Menu/HelmShown.cs
+Menu/MicShell.cs
 Menu/ShadeChoice.cs
 Meteor/CharmCasting.cs
 Meteor/CharmShelfPlan.cs
@@ -750,6 +751,7 @@ World/LaneFaces.cs
 World/NewHomeKept.cs
 World/OldSong.cs
 World/OpenPalm.cs
+World/PicturePace.cs
 World/PlacesSeen.cs
 World/PlacesTold.cs
 World/PlantFields.cs

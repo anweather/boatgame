@@ -11,6 +11,7 @@ public class SaveGame
     public const string NothingSaved = "Nothing saved yet.";
     public const string Broken = "Your last save was damaged, so the one before it was loaded.";
     public const string SavedNow = "Saved.";
+    public const string CameBackInPart = "That evening did not come back whole. Nothing is saved over it: load it again, or start Boat again.";
 
     public static string NotWritten(string folder) =>
         $"Not saved: the game could not write to its folder ({folder}). Close anything using it, check the disk has room, and save again.";

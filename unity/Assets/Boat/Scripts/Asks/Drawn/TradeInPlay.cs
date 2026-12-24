@@ -681,9 +681,9 @@ public sealed class TradeInPlay : MonoBehaviour
 
     static int DyeOf(string key)
     {
-        foreach (var (who, k, _) in Everybody())
-            if (k == key) return who;
-        return key.Length;
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.Key == key) return c.Look;
+        return key == OwnRafts.MyKey ? 0 : key.Length;
     }
 
     void Piles(Vector3 eye)

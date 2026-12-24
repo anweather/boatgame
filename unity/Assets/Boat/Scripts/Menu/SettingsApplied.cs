@@ -77,7 +77,7 @@ public static class SettingsApplied
 #endif
         Picture();
         CloudFeature.FullDetail = Settings.Detail >= 2;
-        CloudsLight.Choose(Settings.Detail, Settings.DetailGiven, Settings.CloudsKeptLight, SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
+        CloudsLight.Choose(Settings.Detail, Settings.DetailGiven, Settings.CloudsLightOn(SystemInfo.graphicsDeviceName), SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
         string clouds = $"CLOUDS {(CloudsLight.On ? "light" : "full")}: detail {Settings.Detail}{(Settings.DetailGiven ? " as given" : "")}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsMemorySize} MB";
         if (clouds != cloudsSaid) Debug.Log(cloudsSaid = clouds);
         if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset drawnBy) ShadeByDetail.Apply(drawnBy, ShadeByDetail.Asked);

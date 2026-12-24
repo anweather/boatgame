@@ -56,6 +56,20 @@ public class MenuWordsTests
     }
 
     [Test, Category("Smoke")]
+    public void TheKeysPageNamesTheLettersOnThisKeyboard()
+    {
+        Assert.AreEqual("WASD", MenuWords.Moving("W", "A", "S", "D"));
+        Assert.AreEqual("Z Q S D", MenuWords.Moving("Z", "Q", "S", "D"));
+        Assert.AreEqual("WASD", MenuWords.Moving(null, "A", "S", "D"));
+        Assert.AreEqual("WASD", MenuWords.Moving("Num 8", "A", "S", "D"));
+        string french = MenuWords.Keys(false, MenuWords.Moving("Z", "Q", "S", "D"));
+        StringAssert.Contains("Move  <b>Z Q S D</b>", french);
+        StringAssert.DoesNotContain("WASD", french);
+        Assert.AreEqual("by itself", MenuWords.PicturesASecond(PicturePace.ByItself));
+        Assert.AreEqual("at most 90", MenuWords.PicturesASecond(90));
+    }
+
+    [Test, Category("Smoke")]
     public void EachSettingShowsItsValueInWordsOrNumbers()
     {
         Assert.AreEqual("70%", MenuWords.Percent(0.7f));

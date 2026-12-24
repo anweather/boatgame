@@ -143,7 +143,15 @@ public class PictureSteppedTests
     public void AScreenOfThirtyASecondDoesNotMakeTheCardSlow() => Assert.That(new Player().Play(120f, 1f / 30f, 0.013f).Step, Is.EqualTo(0));
 
     [Test]
-    public void ACardThatDoesNotSayItsTimeIsLeftAlone() => Assert.That(new Player { Step = 1 }.Play(300f, 0.05f, 0f).Step, Is.EqualTo(1));
+    public void ACardThatDoesNotSayItsTimeIsLeftAloneWhileNobodyKnowsWhoIsSlow() => Assert.That(new Player { Step = 1 }.Play(300f, 0.05f, 0f, 0f).Step, Is.EqualTo(1));
+
+    [Test]
+    public void ACardThatDoesNotSayItsTimeIsJudgedByThePictureWhereTheProcessorOnlyWaited()
+    {
+        Assert.That(new Player { Step = 1 }.Play(20f, 0.05f, 0f, 0.008f).Step, Is.EqualTo(2), "20 pictures a second and the processor idle");
+        Assert.That(new Player { Step = 1 }.Play(300f, 0.05f, 0f, 0.04f).Step, Is.EqualTo(1), "it is the processor that is slow");
+        Assert.That(new Player { Step = 1 }.Play(300f, 0.0167f, 0f, 0.004f).Step, Is.EqualTo(1), "held to sixty a second is not slow");
+    }
 
     [Test]
     public void OneLongHitchIsNotFifteenSeconds() => Assert.That(new Player().Play(1f, 20f, 19f).Step, Is.EqualTo(0));

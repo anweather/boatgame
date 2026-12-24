@@ -77,6 +77,7 @@
     <GameModuleFile Include="$(Game)World/OldSong.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/OpenPalm.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/PaceRecord.cs"                                  Module="world" />
+    <GameModuleFile Include="$(Game)World/PicturePace.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/PlacesSeen.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/PlacesTold.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/PlantFields.cs"                                 Module="world" />
@@ -1382,6 +1383,7 @@
     <GameModuleFile Include="$(Game)Save/SaveGame.cs"                                     Module="save" />
     <GameModuleFile Include="$(Game)Save/SaveJson.cs"                                     Module="save" />
     <GameModuleFile Include="$(Game)Save/StartNotice.cs"                                  Module="save" />
+    <GameModuleFile Include="$(Game)Save/StepsGuarded.cs"                                 Module="save" />
     <GameModuleFile Include="$(Game)Save/UpdateLine.cs"                                   Module="save" />
     <GameModuleFile Include="$(Game)Save/WorldToSave.cs"                                  Module="save" />
     <GameModuleFile Include="$(Game)Air/Air.cs"                                           Module="air" />
@@ -1592,6 +1594,7 @@
     <GameModuleFile Include="$(Game)BoatPlan/BoatWeight.cs"                               Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/BoatWorkbenchPlan.cs"                        Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/CrewKeys.cs"                                 Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/CrewLooks.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/DeckVoice.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/FacesFighting.cs"                            Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Fin.cs"                                      Module="boatplan" />
@@ -2131,6 +2134,7 @@
     <GameModuleFile Include="$(Game)Menu/HelmShown.cs"                                    Module="menu" />
     <GameModuleFile Include="$(Game)Menu/HelmWords.cs"                                    Module="menu" />
     <GameModuleFile Include="$(Game)Menu/MenuWords.cs"                                    Module="menu" />
+    <GameModuleFile Include="$(Game)Menu/MicShell.cs"                                     Module="menu" />
     <GameModuleFile Include="$(Game)Menu/ShadeChoice.cs"                                  Module="menu" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)Weather/Program.cs"               Module="measure" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LaneMeetings.cs"            Module="measure" />

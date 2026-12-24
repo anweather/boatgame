@@ -73,6 +73,18 @@ public class NetSession : MonoBehaviour, IPlayTogether
 
     public string Voice => NetVoice.Instance != null ? NetVoice.Instance.Status : null;
 
+    bool mutedFirst;
+
+    public bool Muted => NetVoice.Instance != null ? NetVoice.Instance.Muted : mutedFirst;
+
+    public MicIs Mic => NetVoice.Instance == null || !NetVoice.Instance.Hears ? MicIs.Off : NetVoice.Instance.Muted ? MicIs.Muted : MicIs.Open;
+
+    public void ToggleMute()
+    {
+        if (NetVoice.Instance != null) NetVoice.Instance.ToggleMute();
+        else mutedFirst = !mutedFirst;
+    }
+
     void IPlayTogether.HostOnline() => _ = HostOnline();
 
     void IPlayTogether.JoinOnline(string code) => _ = JoinOnline(code);
@@ -264,7 +276,9 @@ public class NetSession : MonoBehaviour, IPlayTogether
 
     async Task StartVoice()
     {
-        var voice = NetVoice.Instance != null ? NetVoice.Instance : gameObject.AddComponent<NetVoice>();
+        bool first = NetVoice.Instance == null;
+        var voice = first ? gameObject.AddComponent<NetVoice>() : NetVoice.Instance;
+        if (first && mutedFirst) voice.ToggleMute();
         for (int i = 0; i < 100 && session != null && (Net == null || Net.LocalClient == null || Net.LocalClient.PlayerObject == null); i++) await Task.Delay(100);
         if (session != null) await voice.Join(session.Id);
         if (injectWav != null && voice.Channel != null)

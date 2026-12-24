@@ -30,6 +30,7 @@ public interface IShared
     int RestCode { get; }
     string Key { get; }
     int Who { get; }
+    int Look { get; }
     bool InWater { get; }
     Vector3 Eyes { get; }
     float LookYaw { get; }
