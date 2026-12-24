@@ -182,7 +182,7 @@ public sealed class Talker
                     tokenOut = false;
                     out_.Add(Say(Speech.Refused(who, now, s), talkingTo, now, hearers, s));
                 }
-                else if (h != null && (talkerWaved || Fresh(talkingTo, TalkKind.LeaveTaking, now, s))) out_.Add(Say(OwnWords.Hushed(book) ? Speech.Nod(who, now, s) : Speech.LeaveTaking(who, now, s), talkingTo, now, hearers, s));
+                else if (h != null && (talkerWaved || Fresh(talkingTo, TalkKind.LeaveTaking, now, s))) out_.Add(Say(OwnWords.Hushed(who, book) ? Speech.Nod(who, now, s) : Speech.LeaveTaking(who, now, s), talkingTo, now, hearers, s));
                 talkingTo = -1;
                 if (talkerWaved) return out_;
             }
@@ -195,7 +195,7 @@ public sealed class Talker
             double day = s.Day(now);
             bool greeted = greetedDay.TryGetValue(waver.id, out var d) && d == day;
             greetedDay[waver.id] = day;
-            out_.Add(Say(greeted || OwnWords.Hushed(book) ? Speech.Nod(who, now, s) : Speech.Greeting(who, now, s), waver.id, now, hearers, s));
+            out_.Add(Say(greeted || OwnWords.Hushed(who, book) ? Speech.Nod(who, now, s) : Speech.Greeting(who, now, s), waver.id, now, hearers, s));
             return out_;
         }
 
@@ -288,7 +288,7 @@ public sealed class Talker
             out_.Add(Say(Speech.Nod(who, now, s), looker.id, now, hearers, s));
             return out_;
         }
-        if (mayCall && !OwnWords.Hushed(book) && !string.IsNullOrEmpty(reason) && now - lastReason >= s.reasonEverySeconds)
+        if (mayCall && !OwnWords.Hushed(who, book) && !string.IsNullOrEmpty(reason) && now - lastReason >= s.reasonEverySeconds)
         {
             Hearer passing = null;
             foreach (var h in hearers)
@@ -333,7 +333,7 @@ public sealed class Talker
         if (!string.IsNullOrEmpty(whose) && memory.Fresh(h.id, whose, now, s)) return Speech.Whose(who, whose, now, s);
         if (shore != null && shoresTold.Add((h.id, shore.number))) return Speech.Shore(who, shore, now, s);
         if (OwnLine(now, s) is { } own) return own;
-        if (OwnWords.Hushed(book)) return null;
+        if (OwnWords.Hushed(who, book)) return null;
         if (!told.Contains(h.id))
         {
             told.Add(h.id);

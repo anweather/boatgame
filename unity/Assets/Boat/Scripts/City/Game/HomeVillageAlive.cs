@@ -8,10 +8,9 @@ public sealed class HomeVillageAlive : LiveVillage
 
     public readonly HomeVillagePlan plan;
     public readonly CityCrowd crowd;
-    public readonly int day;
     public List<string> late = new();
 
-    public Folk Folk => crowd.folk;
+    public override Folk Folk => crowd.folk;
 
     DaySky sky;
 
@@ -74,7 +73,7 @@ public sealed class HomeVillageAlive : LiveVillage
         return TownWayGround.OfHome(plan, 0f);
     }
 
-    public bool WetAt(float hour) => weather != null && weather.sky.Wet(SecondsAt(hour)) || sky != null && sky.At(hour) is TalkSign.Rain or TalkSign.Storm;
+    public override bool WetAt(float hour) => base.WetAt(hour) || sky != null && sky.At(hour) is TalkSign.Rain or TalkSign.Storm;
 
     HomeVillageAlive(HomeVillagePlan plan, CityCrowd crowd, VillageLife life, int day)
     {

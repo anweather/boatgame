@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What the home village's people have in their hands for the crew (#1567), between the talk, which poses them, and the trade, which knows what they ask and draws it: who asks what (Asked, filled by the trade), the palms held out this frame on this machine with where they are and which way is up (Out), where somebody stands who could be handed a thing or a coin (Stands), and what came of a hand's deed, for the talk to say (Told). Folk is the village's people of the day once they are made.
-public static class VillageHands
+// What a village's people have in their hands for the crew (#1567), between the talk, which poses them, and the trade, which knows what they ask and draws it, one of these a village (Of, by LiveVillage.Number), so that nobody of one is taken for somebody of the other: who asks what (Asked, filled by the trade), the palms held out this frame on this machine with where they are and which way is up (Out), where somebody stands who could be handed a thing or a coin (Stands), what came of a hand's deed, for the talk to say (Told), and who is to speak up to a player unasked, as if that player had raised a hand to them (SpeaksUp). Folk is the village's people of the day once they are made. The second village's people ask nothing from their hands yet.
+public sealed class VillageHands
 {
     public readonly struct Palm
     {
@@ -18,24 +18,35 @@ public static class VillageHands
         }
     }
 
-    public const float HandUp = 1.02f, HandAhead = 0.3f;
+    public const float CallsFor = 0.7f;
 
-    public static System.Func<int, Ask> Asked;
-    public static System.Func<int, Vector3?> Stands;
-    public static Folk Folk;
-    public static readonly Dictionary<int, Palm> Out = new();
-    public static readonly Queue<(int person, int to, TalkKind kind)> Told = new();
+    public static readonly VillageHands Home = new(), Near = new();
 
-    public static void Tell(int person, int to, TalkKind kind)
+    public static VillageHands Of(int village) => village == LiveVillage.NearNumber ? Near : Home;
+
+    public System.Func<int, Ask> Asked;
+    public System.Func<int, Vector3?> Stands;
+    public Folk Folk;
+    public readonly Dictionary<int, Palm> Out = new();
+    public readonly Queue<(int person, int to, TalkKind kind)> Told = new();
+    readonly Dictionary<int, (int person, double until)> calls = new();
+
+    public void Tell(int person, int to, TalkKind kind)
     {
         if (Told.Count < 64) Told.Enqueue((person, to, kind));
     }
 
-    public static void Forgotten()
+    public void SpeaksUp(int person, int to, float seconds = CallsFor) => calls[to] = (person, GameClock.World + seconds);
+
+    public int CalledBy(int player) => calls.TryGetValue(player, out var call) && GameClock.World < call.until ? call.person : -1;
+
+    public void Forgotten(Folk whose)
     {
+        if (Folk != whose) return;
         Folk = null;
         Stands = null;
         Out.Clear();
         Told.Clear();
+        calls.Clear();
     }
 }

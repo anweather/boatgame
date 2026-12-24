@@ -1393,6 +1393,10 @@ and the sailing word follows once in brackets.
   village's fire and torches glow through it further than shapes are seen;
   and before it comes the **grey wall**, the bank standing on the water.
 
+**White pan**, the **covers**, the **dip**, the **red strand**
+: The near village's own words (`docs/design/cities/near/voice.md`): a pan that is **white** is ready to be raked; its plaited **covers** go on every night and before rain; the dip is the pole that
+  lifts the sea into the pans; the red strand is the one red thread in every rope made there.
+
 **Near isle**, the **near village** and its **salt pans**, **flax plot** and **stall**
 : The **near isle** is a small palm isle 7.4 km from home at 335 degrees, the same in every world (D61, #1571;
   `NearIsle`, `IslandPlan.NearIsleCentre`), with a reef round it and one gap in the reef off the beach that faces home. The

@@ -71,13 +71,19 @@ whoever stands by, `StormTakes` what the sea takes off the low sand and where it
 - **What each machine shows** from them: `TalkShown` (who stands and turns, `People/LivePause`; what body and face do; the mouth by the murmur's
   beats; the words for this player alone), `WordsLaid`, `WordsRoom` and `WordsShown` (below), `TalkHum` (the line as notes and
   the person's mouth, to `World/Hums`, heard by `Sound/HumsHeard`).
+- **One talk for both villages (#1724):** `VillageTalking` is the plain half (the round, what is shown, the open talks; tests run it), `VillageTalk` the Unity half, one of each for a `LiveVillage` that has
+  a `Folk`. What is told says which village (`LiveVillage.Number`, four bits of `TalkPacked`), and `VillageHands` is one a village. The book is one for the crew; what a village has *seen* of them
+  (gone two days, no mast, a storm) is written under its own name (`CrewWatched.At`). A third village: a `Folk`, a number and a voice, and no new class.
+- **The near village's people** are the talk's by `TalkTowns.Near`; they live `NearDays`, handed to the talk by `Folk.lived`, a reason a place from `docs/design/cities/near/voice.json` (`days.work`).
+  Their island is raised only round this machine's eye, so when a friend is there and the host is not, the host makes the people alone (`NearIsleInWorld.Unseen`).
+- **A raft leaves with the two gleaners:** `KeepsTheClock`: they are never held back by a talk, and answer over the shoulder.
 - **Who raises the first hand:** the nearest grown one with free hands within 6 m of a crew that has never talked (`TalkRound.MeetsFirst`, by the host; `Talker.hails`): their hand goes up, they say
   their own `first-wood` or `first-resin` line (`CrewLacks`, from the canoe yard; a greeting when nothing is lacking) and wait 6 s for a hand in answer. Once in a save: a grown one talked to is in
   the `SpokenBook`. A crew that raises its hand first hears the same line after the greeting. It wants `-talk` as well as `-people`.
 - **Put down or not:** `TalkShown.KeepsAt`: a pot, fish on the fire, the loom and anything done sitting go on; the rest waits.
 - **Gotchas:** a leave-taking is still being said when the talk has ended, so ask `Speaking`, not `Talks`. A walker's own time is held, never their place.
 - **Left open:** asks and tokens (`Talker.ask`, `Hearer.tookToken`; their half in play is #1560), news of other places (`Talker.news`), thanks (said only for an ask done).
-- **Prove a change:** `core/Tests.Islandmaker/TalkRoundTests`, `core/Tests.Integration.Islands/HomeVillageTalksTests`, `core/Tests.People/LivePauseTests`,
+- **Prove a change:** `core/Tests.Islandmaker/TalkRoundTests`, `core/Tests.Integration.Islands/HomeVillageTalksTests`, `NearVillageTalksTests`, `core/Tests.People/LivePauseTests`,
   `core/Tests.Sound/HumMadeTests`; `dotnet run --project core/SoundRender -c Release -- murmurs <folder>` for the ear.
 
 ## The old song kept by people (behind `-song-in-pieces`, in `-all-new`)
@@ -125,7 +131,7 @@ it is, shows it and says what is not proved.
 
 ## Hands held out (#1567)
 
-`VillageHands` is where the talk and the trade meet: the trade fills `Asked`, the talk fills `Folk`, `Stands` and, each frame, the palms held out (`Out`, from the
+`VillageHands`, one a village (`Home`, `Near`), is where the talk and the trade meet: the trade fills `Asked`, the talk fills `Folk`, `Stands` and, each frame, the palms held out (`Out`, from the
 whole bodies only). `TalkShown.Offers` holds a hand out while its owner asks or pays (`PersonActs` "holding it out"), whatever they were at.
 
 ## The new home rising (behind `-new-home` with `-evening-door-rock`, off; #1631)
