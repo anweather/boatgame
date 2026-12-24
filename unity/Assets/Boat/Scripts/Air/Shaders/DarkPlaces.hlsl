@@ -1,7 +1,7 @@
 // The dark of a cave, a hold and a shut room (-dark-places, World/DarkPlaces.cs), compiled in only while the eye is in one or near one (the keyword
 // DARK_PLACES): how much of the sky a place sees and the lamps' light laid there once (World/LaidLight.cs), read from a corner's own sixteen bytes
 // where it has them (World/LaidCorner.cs, TEXCOORD4 to 7) and from the box of cells round the place where it has none (World/DarkBox.cs: people,
-// things, hands); by that share the sky's light, the sun and the haze go down to nothing; the sun through the hole in the roof (World/SunBeam.cs);
+// things, hands); by that share the sky's light, the sun and the haze go down to nothing, and by day in a room takes the walls' colour; the sun through the hole in the roof (World/SunBeam.cs);
 // and the lamps in hands, by the square of the distance, one of them with a shadow (World/HandLamps.cs).
 #ifndef BOAT_DARK_PLACES
 #define BOAT_DARK_PLACES
@@ -17,6 +17,7 @@ float4 _DarkCell;
 float4 _DarkMoments;
 float4 _DarkHaze;
 float4 _DarkEye;
+float4 _DarkWarm;
 float4 _DarkMouth;
 float4 _DarkToSun;
 float4 _DarkGroups[32];
@@ -78,6 +79,8 @@ half DarkSun(float3 p, half sky)
 {
     return _DarkMouth.w > 0.0 ? max(smoothstep(DarkSunInHall * 0.6, DarkSunInHall, sky), DarkBeam(p)) : smoothstep(0.0, DarkSunFrom, sky);
 }
+
+half3 DarkWarmed(half sky) { return 1.0 + _DarkWarm.rgb * (1.0 - sky); }
 
 float3 DarkIn(float3 p) { return mul(_DarkToBox, float4(p, 1.0)).xyz; }
 

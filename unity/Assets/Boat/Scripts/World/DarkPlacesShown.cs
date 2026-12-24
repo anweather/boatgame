@@ -4,11 +4,11 @@ using UnityEngine;
 
 public class DarkPlacesShown : MonoBehaviour
 {
-    public const float DustThick = 0.0032f, DustDrifts = 0.5f, DriftRate = 0.02f, BeamLong = 220f, SumsApart = 0.2f, HandShare = 0.5f, PushedBy = 0.8f;
+    public const float DustThick = 0.0032f, DustDrifts = 0.5f, DriftRate = 0.02f, BeamLong = 220f, SumsApart = 0.2f, DaysApart = 0.02f, HandShare = 0.5f, PushedBy = 0.8f;
     const string DustLook = "Dark beam";
     const int Around = 32;
 
-    static readonly int ToBoxId = Shader.PropertyToID("_DarkToBox"), CellId = Shader.PropertyToID("_DarkCell"), MomentsId = Shader.PropertyToID("_DarkMoments"), HazeId = Shader.PropertyToID("_DarkHaze"), EyeId = Shader.PropertyToID("_DarkEye"),
+    static readonly int ToBoxId = Shader.PropertyToID("_DarkToBox"), CellId = Shader.PropertyToID("_DarkCell"), MomentsId = Shader.PropertyToID("_DarkMoments"), HazeId = Shader.PropertyToID("_DarkHaze"), EyeId = Shader.PropertyToID("_DarkEye"), WarmId = Shader.PropertyToID("_DarkWarm"),
         MouthId = Shader.PropertyToID("_DarkMouth"), ToSunId = Shader.PropertyToID("_DarkToSun"), GroupsId = Shader.PropertyToID("_DarkGroups"), LightId = Shader.PropertyToID("_DarkLight"), WayId = Shader.PropertyToID("_DarkWay"), ThrownId = Shader.PropertyToID("_DarkThrown"),
         LampAtId = Shader.PropertyToID("_HandLampAt"), LampOfId = Shader.PropertyToID("_HandLampOf"), LampsId = Shader.PropertyToID("_HandLamps"), OpensId = Shader.PropertyToID("_EyeOpens"), DustId = Shader.PropertyToID("_BeamDust");
 
@@ -67,7 +67,7 @@ public class DarkPlacesShown : MonoBehaviour
             shown = place;
             if (place != null) Send(place);
         }
-        float sky = 1f, lamps = 0f;
+        float sky = 1f, lamps = 0f, day = DarkPlaces.Now.day, atHome = 0f;
         if (shown != null)
         {
             Follow(shown);
@@ -79,6 +79,7 @@ public class DarkPlacesShown : MonoBehaviour
             {
                 var here = box.At(within);
                 sky = here.sky;
+                atHome = box.Lived(within) ? day : 0f;
                 lamps = LaidLight.Bright(here.Lamps) / 3f;
                 for (int i = 0; i < hands.Count; i++) lamps += HandShare * HandLamps.Falls(((Vector3)hands.at[i] - at).sqrMagnitude, hands.at[i].w) * (hands.of[i].x + hands.of[i].y + hands.of[i].z) / 3f;
             }
@@ -88,7 +89,7 @@ public class DarkPlacesShown : MonoBehaviour
             told.Clear();
             hands.Take(told, at);
         }
-        eye.Step(EyeOpens.Wanted(DarkPlaces.Now.outside, sky, lamps), GameClock.Step);
+        eye.Step(EyeOpens.Wanted(DarkPlaces.Now.outside, sky, lamps, atHome), GameClock.Step, atHome, day);
         bool near = shown != null;
         DarkPlaces.Now.here = near;
         DarkPlaces.Now.shadowed = near ? hands.Shadowed : -1;
@@ -120,15 +121,18 @@ public class DarkPlacesShown : MonoBehaviour
         sumAgain = 0f;
     }
 
+    static bool Turned(float was, float day) => Mathf.Abs(was - day) > DaysApart || was != day && day is 0f or 1f;
+
     void Follow(DarkPlace place)
     {
         var box = place.Box;
         sumAgain -= GameClock.Step;
-        if (summed != place.Changed && sumAgain <= 0f)
+        float day = DarkPlaces.Now.day;
+        if ((summed != place.Changed || Turned(box.Day, day)) && sumAgain <= 0f)
         {
             summed = place.Changed;
             sumAgain = SumsApart;
-            box.Sum(place.groups);
+            box.Sum(place.groups, day);
             light.SetPixels32(box.light);
             light.Apply(false);
             air = Vector3.zero;
@@ -142,6 +146,7 @@ public class DarkPlacesShown : MonoBehaviour
         Shader.SetGlobalMatrix(ToBoxId, to);
         Shader.SetGlobalVector(CellId, new Vector4(PushedBy * box.size.x / box.across, PushedBy * box.size.y / box.up, PushedBy * box.size.z / box.deep, 1f));
         Shader.SetGlobalVector(HazeId, air);
+        Shader.SetGlobalVector(WarmId, box.Warm);
         Shader.SetGlobalVectorArray(GroupsId, groups);
     }
 

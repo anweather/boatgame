@@ -37,7 +37,7 @@ public sealed class DarkPlace
 
 public sealed class DarkNow
 {
-    public float outside = 1f;
+    public float outside = 1f, day;
     public bool here;
     public int shadowed = -1;
 }

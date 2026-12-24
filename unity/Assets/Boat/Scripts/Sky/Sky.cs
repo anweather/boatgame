@@ -698,6 +698,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         horizonLight = Scale(horizonSum / 8f * exposure, s) + new Vector3(glow.x, glow.y, glow.z);
         ambientTopLight = Scale(topSum / 24f * (exposure * adapt) * 1.6f, SunsetBlue.Tint(s, SunsetBlue.Untinted(SunsetBlueStrength, sunUp))) + new Vector3(glow.x, glow.y, glow.z) * 0.8f;
         DarkPlaces.Now.outside = Luminance(ambientTopLight);
+        DarkPlaces.Now.day = 1f - Night;
         var sea = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, dir.y) * Mathf.Max(dir.y, 0f) * 0.06f;
         ambientBottomLight = ambientTopLight * 0.4f + Scale(sea, s);
     }

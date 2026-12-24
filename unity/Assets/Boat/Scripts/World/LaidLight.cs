@@ -1,4 +1,4 @@
-// The light laid once into a dark place when it is made, on a worker: how much of the sky each corner sees, straight and off the walls; every lamp that stands still, with the shadows of rock and house, in its group; and what the sun's beam throws back at a few moments of its way; each after two bounces. The solid's own corners are lit first (their first bounce with them), then any place asked for (Of) gathers from them: a finer skin of the same rock, or the cells of a DarkBox.
+// The light laid once into a dark place when it is made, on a worker: how much of the sky each corner sees, straight and off the walls; every lamp that stands still, with the shadows of rock and house, in its group; and what the sun's beam throws back at a few moments of its way; each after two bounces. A place people live in is also laid as it is by day (LaidPlace.sunlit), with the sunlit ground before its windows and every bounce that still counts. The solid's own corners are lit first (their first bounce with them), then any place asked for (Of) gathers from them: a finer skin of the same rock, or the cells of a DarkBox.
 using System;
 using UnityEngine;
 
@@ -22,8 +22,8 @@ public sealed class LaidPlace
     public LaidHole[] holes = Array.Empty<LaidHole>();
     public Func<Vector3, bool> indoors;
     public SunBeam beam;
-    public int rays = 96, evened;
-    public float ground = 0.12f, reach = 200f;
+    public int rays = 96, evened, dayBounces = 5;
+    public float ground = 0.12f, sunlit, reach = 200f;
 
     public void Open(Vector3 middle, Vector3 outward, float wide, float high)
     {
@@ -58,7 +58,7 @@ public struct Laid
 {
     public Vector3 first, second, way;
     public int firstGroup, secondGroup;
-    public float sky;
+    public float sky, day;
     public Vector4 thrown;
 
     public Vector3 Lamps => first + second;
@@ -105,6 +105,14 @@ public sealed class LaidLight
         Each(place.at.Length, (i, sum) => once[i] = Gathered(starts[i], place.way[i], i, sum));
         Even(once);
         bounced = once;
+        if (place.sunlit <= 0f) return;
+        for (int bounce = 2; bounce < place.dayBounces; bounce++)
+        {
+            var next = new float[place.at.Length];
+            Each(next.Length, (i, sum) => next[i] = DayGathered(starts[i], place.way[i], i, sum));
+            EvenDay(next);
+            for (int i = 0; i < next.Length; i++) bounced[i].day = next[i];
+        }
     }
 
     Vector3[] Inward()
@@ -190,6 +198,13 @@ public sealed class LaidLight
         return heaps.ToArray();
     }
 
+    public Vector3 WallsColour()
+    {
+        var sum = Vector3.zero;
+        foreach (var w in place.white) sum += w;
+        return sum / Mathf.Max(Vector3.Dot(sum, new Vector3(0.2126f, 0.7152f, 0.0722f)), 1e-6f);
+    }
+
     public static float Bright(Vector3 c) => c.x + c.y + c.z;
 
     float White(int corner)
@@ -235,7 +250,11 @@ public sealed class LaidLight
         }
         var laid = sum.Two();
         if (ByHoles(from))
-            foreach (var hole in place.holes) laid.sky += Through(hole, from, way, round, sum);
+            foreach (var hole in place.holes)
+            {
+                var (sky, day) = Through(hole, from, way, round, sum);
+                (laid.sky, laid.day) = (laid.sky + sky, laid.day + day);
+            }
         laid.thrown = new Vector4(ThrownBack(0, from, way, round, sum), ThrownBack(1, from, way, round, sum), ThrownBack(2, from, way, round, sum), ThrownBack(3, from, way, round, sum));
         return laid;
     }
@@ -256,10 +275,10 @@ public sealed class LaidLight
         sum.way += toward * Bright(lit);
     }
 
-    float Through(LaidHole hole, Vector3 from, Vector3 way, bool round, LaidSum sum)
+    (float sky, float day) Through(LaidHole hole, Vector3 from, Vector3 way, bool round, LaidSum sum)
     {
         var faces = Vector3.Cross(hole.across, hole.along);
-        float area = faces.magnitude * 4f, all = 0f;
+        float area = faces.magnitude * 4f, all = 0f, day = 0f;
         faces = faces.normalized;
         for (int i = 0; i < HolePoints * HolePoints; i++)
         {
@@ -267,9 +286,11 @@ public sealed class LaidLight
             float far = to.magnitude, meets = round ? 0.5f : Vector3.Dot(to, way) / Mathf.Max(far, 1e-3f);
             if (meets <= 0f || far > 1e-3f && !tree.Free(from, to / far, far, sum.stack)) continue;
             float each = area / (HolePoints * HolePoints);
-            all += meets * Mathf.Abs(Vector3.Dot(to, faces)) / Mathf.Max(far, 1e-3f) * each / (Mathf.PI * far * far + each) * Mathf.Lerp(place.ground, 1f, Mathf.Clamp01(to.y / Mathf.Max(far, 1e-3f) * 8f + 0.5f));
+            float comes = meets * Mathf.Abs(Vector3.Dot(to, faces)) / Mathf.Max(far, 1e-3f) * each / (Mathf.PI * far * far + each), above = Mathf.Clamp01(to.y / Mathf.Max(far, 1e-3f) * 8f + 0.5f);
+            all += comes * Mathf.Lerp(place.ground, 1f, above);
+            day += comes * Mathf.Lerp(place.sunlit, 1f, above);
         }
-        return all;
+        return (all, day);
     }
 
     float ThrownBack(int k, Vector3 from, Vector3 way, bool round, LaidSum sum)
@@ -292,7 +313,7 @@ public sealed class LaidLight
         var from = at + way * Off;
         bool open = !ByHoles(from);
         sum.Clear();
-        float all = 0f, whole = 0f, sky = 0f, turn = Turned(number), c = Mathf.Cos(turn), s = Mathf.Sin(turn);
+        float all = 0f, whole = 0f, sky = 0f, day = 0f, turn = Turned(number), c = Mathf.Cos(turn), s = Mathf.Sin(turn);
         var spot = Vector4.zero;
         foreach (var w in ways)
         {
@@ -305,7 +326,7 @@ public sealed class LaidLight
             int met = tree.Met(from, ray, place.reach, false, sum.stack, out _, out float u, out float v);
             if (met < 0)
             {
-                if (open) sky += faces * outside;
+                if (open) (sky, day) = (sky + faces * outside, day + faces * (ray.y > 0f ? 1f : place.sunlit));
                 continue;
             }
             if (Vector3.Dot(ray, place.way[place.tris[met * 3]]) > 0f) continue;
@@ -321,6 +342,7 @@ public sealed class LaidLight
                 sum.Add(b.secondGroup, Held(b.second, white) * share);
                 float grey = White(corner) * share;
                 sky += (a.sky + b.sky) * grey;
+                day += (a.day + b.day) * grey;
                 spot += (a.thrown + b.thrown) * grey;
             }
         }
@@ -329,8 +351,49 @@ public sealed class LaidLight
         laid.first /= all;
         laid.second /= all;
         laid.sky = Mathf.Clamp01(sky / whole);
+        laid.day = Mathf.Clamp01(day / whole);
         laid.thrown = spot / all;
         return laid;
+    }
+
+    float DayGathered(Vector3 at, Vector3 way, int number, LaidSum sum)
+    {
+        var from = at + way * Off;
+        bool open = !ByHoles(from);
+        float whole = 0f, day = 0f, turn = Turned(number), c = Mathf.Cos(turn), s = Mathf.Sin(turn);
+        foreach (var w in ways)
+        {
+            var ray = new Vector3(w.x * c - w.z * s, w.y, w.x * s + w.z * c);
+            float faces = Vector3.Dot(ray, way);
+            if (faces <= 0.02f) continue;
+            whole += faces * (ray.y > 0f ? 1f : place.ground);
+            int met = tree.Met(from, ray, place.reach, false, sum.stack, out _, out float u, out float v);
+            if (met < 0 && open) day += faces * (ray.y > 0f ? 1f : place.sunlit);
+            if (met < 0 || Vector3.Dot(ray, place.way[place.tris[met * 3]]) > 0f) continue;
+            for (int k = 0; k < 3; k++)
+            {
+                int corner = place.tris[met * 3 + k];
+                day += (straight[corner].day + bounced[corner].day) * White(corner) * (k == 0 ? 1f - u - v : k == 1 ? u : v) * faces;
+            }
+        }
+        return whole > 0f ? Mathf.Clamp01(day / whole) : 0f;
+    }
+
+    void EvenDay(float[] all)
+    {
+        for (int round = 0; round < place.evened; round++)
+        {
+            var sum = new float[all.Length];
+            var many = new int[all.Length];
+            for (int t = 0; t < place.tris.Length; t++)
+            {
+                int p = place.tris[t], first = t - t % 3;
+                sum[p] += all[place.tris[first + (t + 1) % 3]] + all[place.tris[first + (t + 2) % 3]];
+                many[p] += 2;
+            }
+            for (int i = 0; i < all.Length; i++)
+                if (many[i] > 0) all[i] += (sum[i] / many[i] - all[i]) * 0.6f;
+        }
     }
 
     static Vector3 Held(Vector3 light, Vector3 white)
@@ -356,6 +419,7 @@ public sealed class LaidLight
         sum.Add(b.secondGroup, b.second);
         var laid = sum.Two();
         laid.sky = Mathf.Clamp01(a.sky + b.sky);
+        laid.day = Mathf.Clamp01(a.day + b.day);
         laid.thrown = a.thrown + b.thrown;
         float whole = Bright(laid.Lamps);
         laid.way = whole > 0f ? a.way * (Bright(a.Lamps) / whole) : Vector3.zero;
@@ -367,6 +431,7 @@ public sealed class LaidLight
         for (int round = 0; round < place.evened; round++)
         {
             var sky = new float[all.Length];
+            var day = new float[all.Length];
             var spot = new Vector4[all.Length];
             var lamps = new Vector3[all.Length];
             var many = new int[all.Length];
@@ -374,6 +439,7 @@ public sealed class LaidLight
             {
                 int p = place.tris[t], q = place.tris[t - t % 3 + (t + 1) % 3], r = place.tris[t - t % 3 + (t + 2) % 3];
                 sky[p] += all[q].sky + all[r].sky;
+                day[p] += all[q].day + all[r].day;
                 spot[p] += all[q].thrown + all[r].thrown;
                 lamps[p] += all[q].Lamps + all[r].Lamps;
                 many[p] += 2;
@@ -382,6 +448,7 @@ public sealed class LaidLight
             {
                 if (many[i] == 0) continue;
                 all[i].sky += (sky[i] / many[i] - all[i].sky) * 0.6f;
+                all[i].day += (day[i] / many[i] - all[i].day) * 0.6f;
                 all[i].thrown += (spot[i] / many[i] - all[i].thrown) * 0.6f;
                 float was = Bright(all[i].Lamps), to = Bright(lamps[i]) / many[i];
                 if (was <= 0f) continue;

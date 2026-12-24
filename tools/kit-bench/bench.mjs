@@ -231,6 +231,19 @@ function shineOf(scene, glows, o, light, sun, wet) {
   };
 }
 
+function walked(said, stood, scene) {
+  const legs = said.split(';').map((leg) => leg.split(':').map((p) => p.split(',').map(Number))), frames = 36;
+  const turned = (a, b) => Math.atan2(b[2] - a[2], b[0] - a[0]), by = turned(scene.eye, scene.at) - turned(stood.eye, stood.at), [c, s] = [Math.cos(by), Math.sin(by)];
+  const placed = (p) => {
+    const [x, z] = [p[0] - stood.eye[0], p[2] - stood.eye[2]];
+    return [scene.eye[0] + x * c - z * s, scene.eye[1] + p[1] - stood.eye[1], scene.eye[2] + x * s + z * c];
+  };
+  return Array.from({ length: frames }, (_, k) => {
+    const t = (k / (frames - 1)) * (legs.length - 1), i = Math.min(Math.floor(t), legs.length - 2), mix = (w) => placed(legs[i][w].map((v, d) => v + (legs[i + 1][w][d] - v) * (t - i)));
+    return { eye: mix(0), at: mix(1) };
+  });
+}
+
 function drawn(o, folder) {
   const began = Date.now(), clock = {};
   const lap = (name, since) => (clock[name] = (Date.now() - since) / 1000);
@@ -240,9 +253,11 @@ function drawn(o, folder) {
   lap('compile', began);
   meshesOf(t, o, folder);
   const kit = JSON.parse(readFileSync(join(folder, 'kit.json'), 'utf8'));
+  let stood = null;
   if (o.scene) {
     const all = kit.things, { lo, hi } = kit.scene;
     kit.things = [{ ...all[0], what: o.place, lo, hi, triangles: all.reduce((n, a) => n + a.triangles, 0), skins: all.flatMap((a) => a.skins) }];
+    stood = { eye: o.eye, at: o.at };
     [o.eye, o.at, o.views, o.sheet] = [kit.scene.eye, kit.scene.at, ['given'], false];
   }
   lap('meshes', since);
@@ -307,16 +322,18 @@ function drawn(o, folder) {
   if (o.dark) {
     const holds = ({ at, size }, [x, y, z] = [0, 1, 2].map((i) => kit.scene.eye[i] - at[i])) => y > -0.3 && y < size[1] && Math.abs(x * at[3] + z * size[3]) < size[0] && Math.abs(z * at[3] - x * size[3]) < size[2];
     const home = o.dark === 'ship' ? null : kit.scene.rooms.find((r) => holds(r)) ?? kit.scene.rooms[0];
-    const eyeAt = [...kit.scene.eye, o.lamplight], asked = home ? ['room', eyeAt, home.at, home.size, ...home.doors.map((d) => [d[0], d[2], 1, 0, 1.9]), ...home.panes.map((p) => [p[0], p[2], 0.9, p[1] - home.at[1] - 0.4, p[1] - home.at[1] + 0.4])].map(String) : ['ship', String(eyeAt)];
+    const eyeAt = [...kit.scene.eye, o.lamplight, o.day], steps = o.walk ? walked(o.walk, stood, kit.scene) : [], walk = steps.map((s) => s.eye).join(';') || '-', asked = home ? ['room', eyeAt, walk, home.at, home.size, ...home.doors.map((d) => [d[0], d[2], 1, 0, 1.9]), ...home.panes.map((p) => [p[0], p[2], 0.9, p[1] - home.at[1] - 0.4, p[1] - home.at[1] + 0.4])].map(String) : ['ship', String(eyeAt), walk];
     const box = JSON.parse(run(t.dotnet, [meshesBuilt(t), folder, 'dark', ...asked], t.env)), [width, height, depth] = box.cells;
     for (const name of ['light', 'way']) {
       const bytes = readFileSync(join(folder, `dark-${name}.bin`));
       seq.texture(`dark${name}`, { dims: 3, width, height, depth, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4) });
     }
     o.opens ||= box.opens;
+    o.steps = steps.map((s, k) => ({ ...s, opens: box.walked[k] }));
+    if (steps.length) console.log(`kit-bench: the eye opens ${box.walked.join(' ')}`);
     console.log(`kit-bench: at the eye ${(100 * box.sky).toFixed(1)}% of the sky, the eye open ${o.opens} times; the dark laid in ${box.seconds} s, ${width} x ${height} x ${depth} cells, ${(width * height * depth * 12) / 1024 | 0} KB`);
     const over = (k) => 1 / box.size[k];
-    o.sets = { _DarkToBox: [over(0), 0, 0, 0, 0, over(1), 0, 0, 0, 0, over(2), 0, ...box.low.map((v, k) => -v * over(k)), 1], _DarkCell: [...box.size.map((v, k) => (0.8 * v) / box.cells[k]), 1], _DarkGroups: Array(128).fill(1), _DarkEye: [0, 0, 0, 0], ...o.sets };
+    o.sets = { _DarkToBox: [over(0), 0, 0, 0, 0, over(1), 0, 0, 0, 0, over(2), 0, ...box.low.map((v, k) => -v * over(k)), 1], _DarkCell: [...box.size.map((v, k) => (0.8 * v) / box.cells[k]), 1], _DarkGroups: Array(128).fill(1), _DarkEye: [0, 0, 0, 0], _DarkWarm: [...box.warm, 0], ...o.sets };
   }
   const casters = skins.map((all) => all.filter((s) => s.caster));
   skins.forEach((all, i) => (skins[i] = all.filter((s) => !s.caster)));
@@ -442,7 +459,7 @@ function drawn(o, folder) {
       seq.step('whole.vert.spv', 'bloom', reflects.bloom, { globals: { ...eye, ...water }, outputs: [`bloomed${size}`], images: { _BenchLit: `${wetNow ? 'rained' : 'lit'}${size}`, _BenchFacings: `facing${size}` } });
     }
     seq.target(name, view.width, view.height);
-    seq.step(o.dark ? 'darktone.vert.spv' : 'tone.vert.spv', o.dark ? 'darktone' : 'tone', o.dark ? reflects.darktone : reflects.tone, { globals: { ...toneNumbers(readFileSync(join(boat, 'Scripts/Sky/ToneCurve.cs'), 'utf8')), _EyeOpens: o.opens }, outputs: [name], images: { _BlitTexture: kit.scene ? `bloomed${size}` : `lit${size}` } });
+    seq.step(o.dark ? 'darktone.vert.spv' : 'tone.vert.spv', o.dark ? 'darktone' : 'tone', o.dark ? reflects.darktone : reflects.tone, { globals: { ...toneNumbers(readFileSync(join(boat, 'Scripts/Sky/ToneCurve.cs'), 'utf8')), _EyeOpens: view.opens ?? o.opens }, outputs: [name], images: { _BlitTexture: kit.scene ? `bloomed${size}` : `lit${size}` } });
     seq.lines.push(`save ${name} ${name}.f32`);
   };
 
@@ -455,7 +472,12 @@ function drawn(o, folder) {
       scene(view, firstAt, `view-${m.name}`, 0, { ...shineOf(kit.scene, kit.glows, then, light, sun, wet), ...rainOf(then, kit.scene, light, sun, kit.glows, wet), ...m.sets }, k > 0);
       views.push({ name: m.name, view });
     });
-  } else for (const name of o.views) {
+  } else if (o.steps?.length) o.steps.forEach((s, k) => {
+    const view = { eye: s.eye, at: s.at, opens: s.opens, fov, width, height, near: 0.05 }, name = `walk-${String(k).padStart(2, '0')}`;
+    scene(view, firstAt, `view-${name}`);
+    views.push({ name, view });
+  });
+  else for (const name of o.views) {
     const view = name === 'given' ? { eye: o.eye, at: o.at, fov, width, height, near: o.asked?.in ? 0.05 : 0.1 } : stand(name, ...framed(first), { fov, width, height });
     for (let f = 0; f < (o.film?.[0] ?? 1); f++) {
       const title = o.film ? `${name}-${String(f).padStart(4, '0')}` : name;
@@ -573,7 +595,7 @@ export function sceneOptions(args) {
   if (cut) asked.cut = cut[0];
   if (rock) asked.rock = rock[0];
   if (time) asked.time = time[0];
-  const dark = taken('dark'), [opens] = numbers('opens', [0], 1), [lamplight] = numbers('lamplight', [0], 1);
+  const dark = taken('dark'), [opens] = numbers('opens', [0], 1), [lamplight] = numbers('lamplight', [0], 1), [day] = numbers('day', [1], 1), walk = taken('walk');
   const hovers = rest.indexOf('--hovers');
   if (hovers >= 0) asked.hovers = rest.splice(hovers, 1).length;
   const afar = rest.indexOf('--afar');
@@ -589,7 +611,7 @@ export function sceneOptions(args) {
   asked.plain = plain;
   const o = options(rest);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
-  return { ...o, dark, opens, lamplight, scene: true, figures, asked, film, reach, haze, lamps, wet, sea, mist, clouds, stars, indoors, sunIn: sunIn >= 0, smoke: smoke[0], wind, ripple, snow, skies, bounce, rain, rained, clock, lampAir, wetLamps };
+  return { ...o, dark, opens, lamplight, day, walk, scene: true, figures, asked, film, reach, haze, lamps, wet, sea, mist, clouds, stars, indoors, sunIn: sunIn >= 0, smoke: smoke[0], wind, ripple, snow, skies, bounce, rain, rained, clock, lampAir, wetLamps };
 }
 
 export function options(args) {

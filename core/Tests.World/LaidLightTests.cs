@@ -229,6 +229,48 @@ public class LaidLightTests
         Assert.Greater(along[4], 0f);
     }
 
+    static readonly DarkOpening Door = new() { at = Doorstep(4f), wide = 1f, high = 1.9f };
+
+    [Test]
+    public void ByDayARoomIsLivedInAndByNightItIsToTheByteAsItWas()
+    {
+        var house = House(Door);
+        var night = (light: house.light.ToArray(), way: house.way.ToArray(), at: house.At(Doorstep(-2f)).sky);
+        house.Sum(null, 1f);
+        foreach (float along in new[] { 2f, 0f, -2f, -3.6f })
+        {
+            float day = house.At(Doorstep(along)).sky;
+            Assert.Greater(day * EyeOpens.Wanted(1f, day, 0f, 1f), 0.2f, $"plain to see at {along}");
+        }
+        Assert.Greater(house.At(Doorstep(3f)).sky, 2f * house.At(Doorstep(-3.6f)).sky, "the back is darker than the door");
+        Assert.AreEqual(1f, house.At(Doorstep(4.6f)).sky, "out of doors it is lit as it was");
+        Assert.Greater(house.Warm.x, house.Warm.z);
+        house.Sum(null);
+        CollectionAssert.AreEqual(night.light, house.light);
+        CollectionAssert.AreEqual(night.way, house.way);
+        Assert.AreEqual(night.at, house.At(Doorstep(-2f)).sky);
+        Assert.AreEqual(Vector3.zero, house.Warm);
+    }
+
+    [Test]
+    public void ShutInItIsDarkByDayToo()
+    {
+        var shut = House();
+        shut.Sum(null, 1f);
+        Assert.AreEqual(0f, shut.At(Doorstep(0f)).sky, 1e-4f);
+    }
+
+    [Test]
+    public void ACaveIsTheSameByDayAndByNight()
+    {
+        var cave = new DarkBox(Vector3.zero, new Vector3(4f, 3f, 24f), 0.5f, 10000, new LaidLight(Tunnel(24f, false).Place()), _ => false);
+        var before = cave.light.ToArray();
+        cave.Sum(null, 1f);
+        CollectionAssert.AreEqual(before, cave.light);
+        Assert.IsFalse(cave.Lived(new Vector3(2f, 1f, 5f)));
+        Assert.AreEqual(Vector3.zero, cave.Warm);
+    }
+
     [Test]
     public void AWindowLetsInLessThanADoor()
     {

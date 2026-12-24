@@ -870,6 +870,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityDoorsTests.cs" Project="islandmaker" Why="it uses CrowdTests and TalkTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/KitFurnishTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityIndoorsTests.cs" Project="islandmaker" Why="it uses CityIndoors.cs, of the city" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/HouseDarkTests.cs" Project="islandmaker" Why="it uses HouseDark.cs, of the city" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/DoorReachedTests.cs" Project="islandmaker" Why="it uses CityIndoors.cs, of the city" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/KindPictureTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/BoneFarmsteadTests.cs" Project="islandmaker" />

@@ -79,6 +79,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         if (Ready && city != null && Indoors != null)
             foreach (var (doorway, open, under) in Indoors.AllSwung()) Shared.DoorsKept.Keep(city.Centre, doorway, open, under);
         IndoorLight.None();
+        lit?.Gone();
         if (Instance == this) Instance = null;
         if (Shared.Doors == (ISharedDoors)this) Shared.Doors = null;
     }
@@ -290,7 +291,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         }
         LeavesShown = leaves;
         (RoomsShown, PiecesShown, TrianglesShown) = rooms.Seen(eye, true);
-        lit.Light(eye, hour);
+        lit.Light(eye, hour, root.position);
         Lamps(eye, hour);
     }
 

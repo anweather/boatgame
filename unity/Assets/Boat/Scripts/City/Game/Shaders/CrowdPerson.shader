@@ -162,6 +162,7 @@ Shader "Boat/Crowd Person"
                 surfaceData.occlusion *= dark.sky;
                 surfaceData.emission += surfaceData.albedo * dark.lamps;
                 darkSunKept = dark.sun;
+                inputData.bakedGI *= DarkWarmed(dark.sky);
                 #endif
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
                 #ifdef DARK_PLACES

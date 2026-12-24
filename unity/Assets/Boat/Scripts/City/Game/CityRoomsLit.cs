@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's rooms lit from within (C64): every room near the eye that it is in or sees into, nearest first, at most LitRooms, its hearth and lamp burning as its first doorway's state says (Burning: by day embers, after dark high with its lamp lit, low when asleep, banked in an empty house), handed to the shaders by IndoorLight, a flame at each.
+// A city's rooms lit from within (C64): every room near the eye that it is in or sees into, nearest first, at most LitRooms, its hearth and lamp burning as its first doorway's state says (Burning: by day embers, after dark high with its lamp lit, low when asleep, banked in an empty house), handed to the shaders by IndoorLight, a flame at each; the nearest of them as dark as they are (HousesDark).
 public sealed class CityRoomsLit
 {
     const int LitRooms = IndoorLight.Rooms;
@@ -10,6 +10,7 @@ public sealed class CityRoomsLit
 
     readonly CityIndoors indoors;
     readonly CityRoomsFurnished rooms;
+    readonly HousesDark dark;
     readonly Transform parent;
     readonly Material glow;
     readonly System.Func<int, KitRoom, bool> openAt;
@@ -22,6 +23,7 @@ public sealed class CityRoomsLit
     {
         (this.indoors, this.rooms, this.parent, this.glow) = (indoors, rooms, parent, glow);
         (this.openAt, this.burning) = (openAt, burning);
+        dark = new HousesDark(indoors, openAt);
     }
 
     public static (float fire, float lamp) Burning(CityNight night, DoorNow under, bool known, float hour, bool emptyInn = false)
@@ -33,7 +35,9 @@ public sealed class CityRoomsLit
         return under.Locked ? (FireAsleep, 0f) : (FireEvening, LampNight);
     }
 
-    public void Light(Vector3 eye, float hour)
+    public void Gone() => dark.None();
+
+    public void Light(Vector3 eye, float hour, Vector3 city)
     {
         lighting.Clear();
         foreach (var r in rooms.rooms)
@@ -55,6 +59,7 @@ public sealed class CityRoomsLit
             if (seen) lighting.Add((inside ? -1f : far, r));
         }
         lighting.Sort((a, b) => a.far.CompareTo(b.far));
+        dark.Near(eye, rooms.rooms, city);
         int n = Mathf.Min(LitRooms, lighting.Count);
         for (int i = 0; i < LitRooms; i++)
         {

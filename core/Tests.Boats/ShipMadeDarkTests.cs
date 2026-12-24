@@ -27,6 +27,28 @@ public class ShipMadeDarkTests
     }
 
     [Test]
+    public void ByDayThereIsLightToWorkByOnTheLowerDeckAndNoneInTheHold()
+    {
+        float hold = Sky(0f, -3.4f, 6f);
+        Box.Value.Sum(null, 1f);
+        try
+        {
+            foreach (float z in new[] { -4f, 0f, 4.35f })
+            {
+                float here = Sky(1.1f, -1.2f, z);
+                TestContext.Out?.WriteLine($"the lower deck at {z}: {here}, seen {here * EyeOpens.Wanted(1f, here, 0f, 1f)}");
+                Assert.Greater(here * EyeOpens.Wanted(1f, here, 0f, 1f), 0.2f, $"at {z}");
+            }
+            Assert.AreEqual(hold, Sky(0f, -3.4f, 6f), "the hold keeps its dark");
+            Assert.AreEqual(1f, Sky(0f, 3f, 1f), "and her deck its light");
+        }
+        finally
+        {
+            Box.Value.Sum(null);
+        }
+    }
+
+    [Test]
     public void OnDeckAndBesideHerItIsAsItWas()
     {
         Assert.AreEqual(1f, Sky(0f, 3f, 1f));

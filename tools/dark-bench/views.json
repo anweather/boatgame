@@ -171,7 +171,8 @@
    ],
    "fov": 80,
    "dark": "ship",
-   "lamplight": 0.6
+   "lamplight": 0.6,
+   "day": 0
   },
   {
    "name": "hold-noon-before",
@@ -290,7 +291,8 @@
    "whole": 30,
    "in": "the carter's",
    "dark": "home",
-   "lamplight": 0.25
+   "lamplight": 0.25,
+   "day": 0
   }
  ]
 }

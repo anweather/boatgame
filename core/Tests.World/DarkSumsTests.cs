@@ -94,6 +94,44 @@ public class DarkSumsTests
     }
 
     [Test]
+    public void AtHomeByDayItIsOpenInTwoSecondsAndOnlySoFar()
+    {
+        var eye = new EyeOpens();
+        float wanted = EyeOpens.Wanted(1f, 0.1f, 0f, 1f);
+        Assert.AreEqual(EyeOpens.MostAtHome, wanted, 1e-3f);
+        for (int k = 0; k < 120; k++) eye.Step(wanted, 1f / 60f, 1f, 1f);
+        Assert.Greater(eye.Gain, 0.9f * EyeOpens.MostAtHome);
+        Assert.AreEqual(1.1f, EyeOpens.Wanted(1f, 1f, 0f, 1f), 1e-3f);
+    }
+
+    [Test]
+    public void SteppingOutByDayOneIsDazzledForLessThanASecond()
+    {
+        var eye = new EyeOpens();
+        eye.Settle(EyeOpens.MostAtHome);
+        eye.Step(1f, 0.1f, 0f, 1f);
+        Assert.Greater(eye.Gain, 1.8f, "dazzled at first");
+        for (int k = 0; k < 24; k++) eye.Step(1f, 1f / 60f, 0f, 1f);
+        Assert.Less(eye.Gain, 1.25f, "plain after half a second");
+        eye.Settle(EyeOpens.Most);
+        for (int k = 0; k < 60; k++) eye.Step(1f, 1f / 60f, 0f, 1f);
+        Assert.Less(eye.Gain, 1.05f, "and out of a cave after one");
+    }
+
+    [Test]
+    public void ByNightAndInACaveItIsAsItWas()
+    {
+        EyeOpens was = new(), now = new();
+        foreach (float sky in new[] { 0f, 0.001f, 0.02f, 0.3f, 1f })
+        {
+            Assert.AreEqual(Mathf.Clamp(Mathf.Sqrt(1f / Mathf.Max(sky + 0.01f, 1.001e-3f)), 1f, 8f), EyeOpens.Wanted(1f, sky, 0.01f), 1e-4f);
+            was.Step(EyeOpens.Wanted(1f, sky, 0f), 0.3f);
+            now.Step(EyeOpens.Wanted(1f, sky, 0f, 0f), 0.3f, 0f, 0f);
+            Assert.AreEqual(was.Gain, now.Gain);
+        }
+    }
+
+    [Test]
     public void HowItOpensDoesNotHangOnTheFrameRate()
     {
         EyeOpens a = new(), b = new();
