@@ -117,7 +117,8 @@ test('the dumper\'s code names the folder and every global and texture the passe
 test('all names every look of the sky and the sea, none no look, a name is held to them, and the sky is given only its own', () => {
   assert.deepEqual(looksOf('all'), { sky: skyLooks.join(','), sea: seaLooks });
   assert.deepEqual(looksOf('sea-blue,cloud-gold'), { sky: 'cloud-gold', sea: ['sea-blue'] });
-  assert.deepEqual(looksOf('all,cirrus-combed'), { sky: `${skyLooks.join(',')},cirrus-combed`, sea: seaLooks }, 'the combed cirrus is not the game\'s own yet (D65), so it is drawn by its name');
+  assert.deepEqual(looksOf('all,slow-sun'), { sky: `${skyLooks.join(',')},slow-sun`, sea: seaLooks }, 'the slow sun is no look, so it is drawn by its name');
+  assert.ok(skyLooks.includes('cirrus-combed'), 'the combed cirrus is the game\'s own (D65)');
   for (const no of ['', 'none']) assert.deepEqual(looksOf(no), { sky: '', sea: [] });
   assert.throws(() => looksOf('fluff'), /no look fluff/);
 });

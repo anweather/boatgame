@@ -55,7 +55,7 @@ public static class CommandLine
         new("-cast-aboard", "measure", "off"),
         new("-cay-made", "land", "off: the starting island a sandbank with a few palms, as before"),
         new("-chance-bag", "world", "off: each sign of a chance moment at its own odds, whatever came before", "#1341"),
-        new("-cirrus-combed", "sky", "off: the cirrus as a sheet", "#1491"),
+        new("-cirrus-combed", "sky", "on (D65); -not cirrus-combed: the cirrus as a sheet (a number after it: any over 0 turns it on)"),
         new("-city", "city", "off"),
         new("-city-above", "measure", "off"),
         new("-city-above-at", "measure", "unset: the market"),

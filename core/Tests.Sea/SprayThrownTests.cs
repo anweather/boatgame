@@ -196,4 +196,29 @@ public class SprayThrownTests
         flight.LayFrom(5u);
         Assert.That(flight.Living, Is.EqualTo(0));
     }
+
+    [TestCase(3f), TestCase(6f), TestCase(9f), TestCase(14f)]
+    public void NoWindLineIsDrawnAcrossTheSky(float blows)
+    {
+        const float Reach = 45f, Step = 1f / 60f;
+        var flight = new WindLinesFlight();
+        flight.NewLines(30);
+        Vector3 eye = new(0f, 2.6f, 0f), wind = new(blows, 0f, 0f);
+        int shown = 0;
+        for (int k = 0; k < 60 * 60; k++)
+        {
+            flight.Launches(eye, wind, Step, 30, 1.5f, 16f, Reach);
+            foreach (var l in flight.lines)
+            {
+                if (!l.alive || WindLinesFlight.Dies(l, eye, Step, Reach)) continue;
+                float fade = WindLinesFlight.Fly(l, wind, 0f, Step, eye, 0.7f, 0.45f, Reach);
+                if (l.laid < WindLinesFlight.Points || fade < 0.02f) continue;
+                shown++;
+                Assert.That(Vector3.Angle(l.trail[0] - eye, l.trail[l.laid - 1] - eye), Is.LessThan(WindLinesFlight.LongestSeen));
+                foreach (var p in l.trail) Assert.That(90f - Vector3.Angle(Vector3.up, p - eye), Is.LessThan(WindLinesFlight.HighestSeen));
+            }
+        }
+        TestContext.Out?.WriteLine($"WIND LINES at {blows} m/s: {shown / 3600f:0.0} seen at once, low over the water");
+        Assert.That(shown, Is.GreaterThan(0), "the wind is still to be seen");
+    }
 }
