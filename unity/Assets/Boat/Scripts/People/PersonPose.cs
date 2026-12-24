@@ -17,15 +17,41 @@ public sealed class PersonPose
         Solve();
     }
 
+    static readonly int[][] below = Below();
+    bool turnedSince;
+
+    static int[][] Below()
+    {
+        var all = new int[PersonBones.Count][];
+        for (int root = 0; root < all.Length; root++)
+        {
+            var under = new System.Collections.Generic.List<int> { root };
+            for (int b = root + 1; b < all.Length; b++)
+                if (under.Contains(PersonBones.Parents[b])) under.Add(b);
+            all[root] = under.ToArray();
+        }
+        return all;
+    }
+
     public PersonPose Solve()
     {
-        for (int b = 0; b < PersonBones.Count; b++)
-        {
-            int up = PersonBones.Parents[b];
-            whole[b] = up < 0 ? turned[b] : PersonTurns.Whole(whole[up] * turned[b]);
-            at[b] = up < 0 ? frame.joints[b] + hips : at[up] + whole[up] * (frame.joints[b] - frame.joints[up]);
-        }
+        for (int b = 0; b < PersonBones.Count; b++) SolveOne(b);
+        turnedSince = false;
         return this;
+    }
+
+    public void SolveBelow(int root)
+    {
+        if (turnedSince) Solve();
+        else
+            foreach (int b in below[root]) SolveOne(b);
+    }
+
+    void SolveOne(int b)
+    {
+        int up = PersonBones.Parents[b];
+        whole[b] = up < 0 ? turned[b] : PersonTurns.Whole(whole[up] * turned[b]);
+        at[b] = up < 0 ? frame.joints[b] + hips : at[up] + whole[up] * (frame.joints[b] - frame.joints[up]);
     }
 
     public PersonPose FromWhole(Quaternion[] wholes, Vector3 hipsMoved)
@@ -48,7 +74,11 @@ public sealed class PersonPose
         return Solve();
     }
 
-    public void Turn(int bone, Quaternion by) => turned[bone] = by * turned[bone];
+    public void Turn(int bone, Quaternion by)
+    {
+        turned[bone] = by * turned[bone];
+        turnedSince = true;
+    }
 
     public Vector3 MarkAt(BodyMark mark, int side)
     {
@@ -89,6 +119,12 @@ public sealed class PersonPose
 
     public void Limb(int upper, int lower, int end, Vector3 to, Vector3 pole, Quaternion? endWhole = null)
     {
+        Reached(upper, lower, end, to, pole, endWhole);
+        SolveBelow(upper);
+    }
+
+    void Reached(int upper, int lower, int end, Vector3 to, Vector3 pole, Quaternion? endWhole)
+    {
         var keeps = endWhole ?? whole[end];
         var mid = Middle(at[upper], to, frame.Apart(upper, lower), frame.Apart(lower, end), pole, out var reached);
         var a = Quaternion.FromToRotation(at[lower] - at[upper], mid - at[upper]) * whole[upper];
@@ -98,7 +134,6 @@ public sealed class PersonPose
         whole[upper] = a;
         turned[lower] = PersonTurns.Undone(a) * fore;
         turned[end] = PersonTurns.Undone(fore) * keeps;
-        Solve();
     }
 
     void Put(int bone, Quaternion wholly) => turned[bone] = PersonTurns.Undone(whole[PersonBones.Parents[bone]]) * wholly;
@@ -108,8 +143,19 @@ public sealed class PersonPose
     public void Arm(int side, Vector3 wrist, Vector3 elbow, Quaternion? hand = null)
     {
         int upper = PersonBones.UpperArm(side), lower = PersonBones.LowerArm(side), end = PersonBones.Hand(side);
-        Limb(upper, lower, end, wrist, elbow, hand);
-        if (!hand.HasValue) return;
+        if (!hand.HasValue)
+        {
+            Limb(upper, lower, end, wrist, elbow);
+            return;
+        }
+        Reached(upper, lower, end, wrist, elbow, hand);
+        if (turnedSince) Solve();
+        else
+        {
+            SolveOne(upper);
+            SolveOne(lower);
+            SolveOne(end);
+        }
         var along = (at[end] - at[lower]).normalized;
         float twist = PersonTurns.TwistAbout(PersonTurns.Whole(whole[end] * PersonTurns.Undone(whole[lower])), along);
         var fore = PersonTurns.About(along, twist * LowerTwist) * whole[lower];
@@ -117,7 +163,7 @@ public sealed class PersonPose
         Put(upper, above);
         turned[lower] = PersonTurns.Undone(above) * fore;
         turned[end] = PersonTurns.Undone(fore) * hand.Value;
-        Solve();
+        SolveBelow(upper);
     }
 
     public float Short(int side, Vector3 wrist) => (wrist - at[PersonBones.UpperArm(side)]).magnitude - frame.ArmLength(side) * MostStretched;
