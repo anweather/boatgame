@@ -233,7 +233,7 @@ public static class ConeHouseKit
             p.Cloth(cloth, new Vector3(lo, 2.3f, -1.9f), new Vector3(hi, 2.3f, -1.9f), new Vector3(hi, 2.85f, -0.05f), new Vector3(lo, 2.85f, -0.05f), 0.14f, Mathf.RoundToInt((hi - lo) / 0.7f), 2, CityLooks.Linen);
             foreach (float x in new[] { lo + 0.1f, hi - 0.1f }) p.Bar(ConePen.Ohia, new Vector3(x, 0f, -1.85f), new Vector3(x, 2.32f, -1.85f), 0.1f, SolidShape.Round);
             p.Bar(ConePen.Ohia, new Vector3(lo, 2.3f, -1.87f), new Vector3(hi, 2.3f, -1.87f), 0.08f, SolidShape.Round);
-            ConeRooms.ShopFront(p, h, seed, lo, hi);
+            ConeShops.ShopFront(p, h, seed, lo, hi);
             return;
         }
         float tree = Mathf.Min(w - 0.55f, door + half + 0.72f), seat = w > 9f ? w * 0.2f : w * 0.27f;

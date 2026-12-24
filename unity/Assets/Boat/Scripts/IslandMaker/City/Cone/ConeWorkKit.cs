@@ -79,8 +79,8 @@ public static class ConeWorkKit
         r.Threshold(new Vector3(x - mouth * 0.8f, 0f, 0f), new Vector3(x + mouth * 0.8f, 2.4f, wall + 0.3f), 0f);
         r.Room(new Vector3(1.4f, 0f, wall + 0.3f), new Vector3(w - 1.4f, 2.4f, d - 0.5f));
         r.Block(SolidShape.Dome, ConePen.Clinker, Vector3.zero, new Vector3(w, high, d));
-        if (glass) ConeRooms.Glasshouse(p, h, seed, x, fx, fz, fat);
-        else ConeRooms.Forge(p, h, seed, x, fx, fz, fat);
+        if (glass) ConeWorkrooms.Glasshouse(p, h, seed, x, fx, fz, fat);
+        else ConeWorkrooms.Forge(p, h, seed, x, fx, fz, fat);
     }
 
     public static void Furnace(ConePen p, Vector3 foot, float fat, float high, int mouths, int seed)
@@ -146,7 +146,7 @@ public static class ConeWorkKit
         r.Threshold(new Vector3(x - 1.6f, 0f, 0.4f), new Vector3(x + 1.6f, 2.4f, 1.3f), 0.6f);
         r.Room(new Vector3(a + 0.75f, 0f, 1.3f), new Vector3(b - 0.75f, 2.4f, d - 0.5f));
         r.Block(SolidShape.Box, ConePen.Clinker, new Vector3(a, 0f, 0.6f), new Vector3(b, 3.6f, d));
-        ConeRooms.Pottery(p, h, seed, a, b);
+        ConeWorkrooms.Pottery(p, h, seed, a, b);
     }
 
     public const float LoftStairWide = 1.1f, LoftStairRun = 3.6f;
@@ -200,7 +200,7 @@ public static class ConeWorkKit
         r.Room(new Vector3(x0 + 0.3f, 0f, 0.75f), new Vector3(x1 - 0.3f, 2.4f, d - 0.4f));
         r.Block(SolidShape.Box, ConePen.Lava, Vector3.zero, new Vector3(w, low, d));
         r.Block(SolidShape.Prism, ConePen.Fern, new Vector3(-0.6f, eaves - 0.3f, -0.8f), new Vector3(w + 0.6f, eaves + 2.2f, d));
-        ConeRooms.Store(p, h, seed, low, well, end);
+        ConeWorkrooms.Store(p, h, seed, low, well, end);
     }
 
     public static void Dome(ConePen p, Vector3 foot, float reach, float high, int seed, int sides, string crown)
@@ -250,7 +250,7 @@ public static class ConeWorkKit
                     p.Poly(ConePen.Pick(new[] { CityLooks.Travertine, ConePen.Warm, ConePen.Pumice, CityLooks.Travertine }, seed, i * 11 + k, 8673), Vector3.up, new Vector3(xa, 0.02f, za), new Vector3(xb, 0.02f, za), new Vector3(xb, 0.02f, zb), new Vector3(xa, 0.02f, zb));
                 }
         });
-        ConeRooms.Baths(p, seed);
+        ConeWorkrooms.Baths(p, seed);
         r.Door(12.5f, 2.6f, 2.6f, 0f, 0f);
         r.Threshold(new Vector3(11.3f, 0f, 0f), new Vector3(13.7f, 2.4f, 0.75f), 0f);
         r.Room(new Vector3(0.8f, 0f, 0.75f), new Vector3(w - 0.8f, 2.4f, d - 0.4f));

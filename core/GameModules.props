@@ -460,10 +460,12 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConePen.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConePenWalls.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeRooms.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeShops.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeSpot.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeTempleKit.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeWallForm.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeWorkKit.cs"                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeWorkrooms.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ConeKit.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/FjordBarnKit.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/FjordChurchKit.cs"                   Module="islandmaker" />
@@ -650,11 +652,15 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryBirds.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryFace.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryFurniture.cs"                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/RookeryHallKit.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/RookeryHutKit.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryKit.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryLandingKit.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryLandingWorks.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/RookeryLiftKit.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryParts.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryRooms.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/RookeryShopKit.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryShops.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryWorkBuildings.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltFolk.cs"                         Module="islandmaker" />

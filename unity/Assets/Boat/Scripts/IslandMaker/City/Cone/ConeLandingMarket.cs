@@ -21,13 +21,13 @@ public static class ConeLandingMarket
                     case 0: p.Bottle(at, 0.14f + 0.06f * U(seed, k + row * 9, 9071), 0.22f + 0.24f * U(seed, k + row * 9, 9073), ConePen.Glasses[(k + row) % 5]); break;
                     case 1: p.Jar(at, 0.2f, 0.2f + 0.1f * U(seed, k + row * 9, 9075), ConePen.Pick(new[] { Rust, Ash, Clinker, Pumice }, seed, k + row * 9), 7); break;
                     case 2: if (k % 2 == 0) p.Solid(SolidShape.Dome, k % 4 == 0 ? CityLooks.Saffron : CityLooks.LeafLight, at + V(0f, 0.09f, 0f), V(0.4f, 0.2f, 0.3f)); break;
-                    case 3: if (k % 3 == 0) ConeRooms.Tuna(p, at + V(0.1f, 0.1f, 0f), 0.6f, 80f, 0f); break;
+                    case 3: if (k % 3 == 0) ConeWorkrooms.Tuna(p, at + V(0.1f, 0.1f, 0f), 0.6f, 80f, 0f); break;
                     case 4: p.Solid(SolidShape.Prism, ConePen.Obsidian, at + V(0f, 0.03f, 0f), V(0.08f, 0.32f, 0.03f), 15f * k, 82f); break;
                     default: p.Ball(at + V(0f, 0.11f, 0f), 0.2f + 0.06f * U(seed, k + row * 9, 9077), ConePen.Glasses[(k * 2 + row) % 5], 8); break;
                 }
             }
         p.Lantern(V(half - 0.3f, 1.62f, -1.05f), 0.28f, seed % 3 == 0 ? ConePen.Ruby : ConePen.Amber);
-        ConeRooms.Crate(p, V(half + 0.6f, 0f, 0.5f), seed);
+        ConeWorkrooms.Crate(p, V(half + 0.6f, 0f, 0.5f), seed);
     }
 
     internal static void Market(SettlementPlan plan)

@@ -100,13 +100,13 @@ public static class ConeLandingWaters
             foreach (float e in new[] { -1.5f, 1.5f }) q.p.Bar(Ohia, V(e, 0f, 0f), V(0f, 7.6f, -3.4f), 0.24f, SolidShape.Round);
             q.p.Bar(CityLooks.Rope, V(0f, 7.5f, -3.4f), V(0f, 0.3f, 4.6f), 0.05f);
             q.p.Bar(CityLooks.Rope, V(0f, 7.5f, -3.4f), V(0f, 2.9f, -3.4f), 0.04f);
-            ConeRooms.Crate(q.p, V(0f, 2.3f, -3.4f), 5);
+            ConeWorkrooms.Crate(q.p, V(0f, 2.3f, -3.4f), 5);
             q.p.Block(Lava, V(-0.5f, 0f, 4.2f), V(0.5f, 0.7f, 5f), 0.1f, 0.1f);
         });
         for (int k = 0; k < 9; k++)
         {
             int seed = k;
-            ConeSpot.Put(plan, "cargo", 291f + 1.15f * (k % 3), 17.5f + 1.25f * (k / 3) + (k % 3) * 0.1f, ConeLandingGround.Level(0), q => { ConeRooms.Crate(q.p, Vector3.zero, seed); if (seed % 3 == 0) ConeRooms.Crate(q.p, V(0f, 0.6f, 0f), seed + 5); });
+            ConeSpot.Put(plan, "cargo", 291f + 1.15f * (k % 3), 17.5f + 1.25f * (k / 3) + (k % 3) * 0.1f, ConeLandingGround.Level(0), q => { ConeWorkrooms.Crate(q.p, Vector3.zero, seed); if (seed % 3 == 0) ConeWorkrooms.Crate(q.p, V(0f, 0.6f, 0f), seed + 5); });
         }
         ConeSpot.Put(plan, "pumice heap", 284f, 24f, ConeLandingGround.Level(0), q =>
         {
