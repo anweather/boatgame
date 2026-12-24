@@ -28,6 +28,7 @@ vec3 Aired(vec3 c, vec3 p) {
   return mix(uFog, c, exp(-away * (0.00005 + 0.00011 * low + 0.0009 * uRain)));
 }
 vec3 Tone(vec3 c) { c = max(c, 0.0) * 0.5; c = c * (2.3 * c + 0.05) / (c * (2.1 * c + 0.55) + 0.12); return pow(c, vec3(1.0 / 2.2)); }
+float RoofOf(float g) { return g > 200.0 ? 0.0 : g; }
 float Net(vec2 at, float time) {
   at = mod(at, 6.2831853) - 250.0;
   vec2 i = at;
@@ -77,6 +78,10 @@ void main() {
   float soil = smoothstep(0.1, 0.2, vLook.b) * (1.0 - smoothstep(0.3, 0.4, vLook.b));
   vec3 turf = mix(vec3(0.05, 0.075, 0.022), vec3(0.12, 0.13, 0.045), Noise(p.xz * 0.35)) * (0.75 + 0.5 * mix(0.5, Noise(p.xz * 9.0), finer));
   stone = mix(stone, turf, soil * smoothstep(0.35, 0.6, n.y + 0.25 * (Noise(p.xz * 1.7) - 0.5)));
+  float moss = smoothstep(0.55, 0.85, n.y) * smoothstep(20.0, 40.0, p.y) * (1.0 - soil) * smoothstep(0.25, 0.55, Noise(p.xz * 0.5) * 0.6 + Noise(p.xz * 2.3) * 0.4);
+  stone = mix(stone, turf * 0.8, 0.85 * moss);
+  float litter = smoothstep(0.6, 0.7, Noise(p.xz * 27.0 + 5.0 * Noise(p.xz * 5.0))) * smoothstep(0.35, 0.7, Noise(p.xz * 0.8)) * finer * max(moss, soil) * step(0.5, n.y);
+  stone = mix(stone, mix(vec3(0.14, 0.085, 0.035), vec3(0.24, 0.17, 0.07), Noise(p.xz * 31.0)), 0.7 * litter);
   float weed = 1.0 - smoothstep(0.5, 1.3, p.y + 0.5 * Noise(vec2(side * 0.9, 3.0)));
   stone = mix(stone, mix(vec3(0.03, 0.045, 0.015), vec3(0.09, 0.075, 0.03), Noise(vec2(side * 3.0, p.y * 1.2))), weed * step(p.y, 3.0));
   float shells = smoothstep(0.62, 0.72, Noise(vec2(side, p.y) * 7.0)) * finer * step(p.y, 2.4) * step(1.0, p.y);
@@ -85,7 +90,7 @@ void main() {
   stone = mix(stone, vec3(0.6, 0.57, 0.5), 0.5 * tide * step(0.35, lies));
   stone *= 1.0 - 0.45 * uWet * step(0.2, n.y) ;
   float sun = clamp(dot(n, uSun), 0.0, 1.0) * SunSeen(p, n);
-  vec3 lit = uSunColour * sun + mix(uSkyLow, uSkyUp, 0.5 + 0.5 * n.y) * mix(0.16, 1.05, vLook.a) + Thrown(p, n, lies, pixel);
+  vec3 lit = uSunColour * sun + mix(uSkyLow, uSkyUp, 0.5 + 0.5 * n.y) * mix(0.27, 1.05, vLook.a) + Thrown(p, n, lies, pixel);
   oColour = vec4(Tone(Aired(stone * lit, p)), 1.0);
 }`],
   plant: [`${Common}
@@ -128,7 +133,7 @@ void main() {
   cast: [`${Common}
 layout(location=0) in vec3 aAt; layout(location=3) in vec4 iFoot;
 uniform mat4 uShadowInto; uniform vec4 uBox; uniform float uTree;
-void main() { vec3 p = uTree > 0.5 ? iFoot.xyz + vec3(aAt.xz * 0.9, aAt.y).xzy * iFoot.w : uBox.xyz + aAt * uBox.w; gl_Position = uShadowInto * vec4(p, 1.0); }`, `#version 300 es
+void main() { vec3 p = uTree > 0.5 ? iFoot.xyz + aAt * iFoot.w : uBox.xyz + aAt * uBox.w; gl_Position = uShadowInto * vec4(p, 1.0); }`, `#version 300 es
 precision mediump float; out vec4 oColour; void main() { oColour = vec4(1.0); }`],
   sea: [`${Common}
 layout(location=0) in vec2 aAt;
@@ -137,6 +142,7 @@ out vec3 vAt; out vec3 vSlope;
 void main() {
   vec2 q = uEye.xz + aAt;
   vec2 bed = textureLod(uBed, q / (2.0 * uHalf) + 0.5, 0.0).rg * 255.0;
+  bed.g = bed.g > 200.0 ? 0.0 : bed.g;
   float inside = step(max(abs(q.x), abs(q.y)), uHalf), calm = inside * smoothstep(0.0, 8.0, bed.g), much = mix(0.34, 0.14, calm) * (1.0 + 0.7 * uRain) * exp(-length(aAt) / 1500.0);
   float y = 0.0; vec2 slope = vec2(0.0);
   for (int k = 0; k < 5; k++) {
@@ -153,7 +159,7 @@ void main() {
   vec3 p = vAt, toEye = uEye - p; float away = length(toEye); vec3 v = toEye / away;
   float pixel = max(length(dFdx(p.xz)), length(dFdy(p.xz)));
   vec2 bed = texture(uBed, p.xz / (2.0 * uHalf) + 0.5).rg * 255.0;
-  float inside = step(max(abs(p.x), abs(p.z)), uHalf), deep = mix(34.0, max(34.0 - bed.r / 6.0, 0.0), inside) + p.y, roof = inside * bed.g;
+  float inside = step(max(abs(p.x), abs(p.z)), uHalf), deep = mix(34.0, max(34.0 - bed.r / 6.0, 0.0), inside) + p.y, roof = inside * RoofOf(bed.g);
   vec2 ripple = vec2(0.0);
   for (int k = 0; k < 4; k++) {
     float f = float(k), s = 0.22 * pow(2.3, f), much = clamp(1.4 - pixel * s * 1.6, 0.0, 1.0) * 0.085;
@@ -167,6 +173,7 @@ void main() {
   for (int k = 1; k < 5; k++) {
     float far = 10.0 * float(k) * float(k); vec3 m = p + mirror * far;
     vec2 b = textureLod(uBed, m.xz / (2.0 * uHalf) + 0.5, 0.0).rg * 255.0;
+    b.g = RoofOf(b.g);
     under = max(under, step(max(abs(m.x), abs(m.z)), uHalf) * step(0.5, b.g) * smoothstep(b.g - 26.0, b.g, m.y + 14.0));
   }
   vec3 rock = vec3(0.13, 0.14, 0.11) * (uSkyUp * 0.8 + uSunColour * 0.12);
@@ -213,7 +220,7 @@ void main() {
   if (kind < 0.5) {
     vec3 across = normalize(cross(vec3(0.0, 1.0, 0.0), uEye - at));
     at += across * (aCorner.x * (0.6 + 0.42 * age) * (1.0 - 0.78 * still) * (aMore.z >= 1.0 ? 0.4 : 1.0) * step(0.001, runs));
-    vThick = vec2(left * runs, age);
+    vThick = vec2(left * runs * (1.0 - 0.55 * still), age);
   } else {
     float turn = uTime / aMore.z + aMore.y, life = fract(turn);
     at += vec3(wind.x, 0.0, wind.z) * (life * aMore.z * 0.75) * (kind > 1.5 ? 1.0 : 0.5) + vec3(0.0, (kind > 1.5 ? -2.2 : 1.6) * life * aMore.z * 0.5, 0.0);
@@ -261,7 +268,7 @@ void main() {
   p = uEye + mod(p - uEye, box) - box * vec3(0.5, 0.42, 0.5);
   vec2 came = p.xz - uFall.xz / uFall.y * 60.0;
   float here = textureLod(uBed, p.xz / (2.0 * uHalf) + 0.5, 0.0).g * 255.0, there = textureLod(uBed, came / (2.0 * uHalf) + 0.5, 0.0).g * 255.0;
-  float dry = here > p.y + 1.0 && there > p.y + 1.0 ? 1.0 : 0.0;
+  float dry = here < 200.0 && there < 200.0 && here > p.y + 1.0 && there > p.y + 1.0 ? 1.0 : 0.0;
   vec3 across = normalize(cross(uFall, uEye - p)) * 0.007;
   p += uFall * (0.05 * aAt.y) + across * aAt.x;
   vThin = (1.0 - dry) * smoothstep(0.6, 2.5, distance(p, uEye)) * step(iAt.w, uRain) * step(0.0, p.y);

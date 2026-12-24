@@ -145,6 +145,17 @@ for (const [kind, lod, at, corners, tris] of told.shapes) {
     }),
   });
 }
+const shades = told.shapes.filter(([, lod]) => lod === 2).map(([kind, , at, corners, tris]) => {
+  const feet = [];
+  for (let k = 0; k < many; k++) if (plants[k * 8 + 7] === kind && plants[k * 8 + 3] > 1.6) feet.push(plants[k * 8], plants[k * 8 + 1], plants[k * 8 + 2], plants[k * 8 + 3]);
+  return [kind, mesh(() => {
+    buffer(gl.ARRAY_BUFFER, new Uint8Array(data.shapes, at, corners * 20));
+    attribute(0, 3, gl.FLOAT, false, 20, 0);
+    buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(data.shapes.slice(at + corners * 20, at + corners * 20 + tris * 4)));
+    buffer(gl.ARRAY_BUFFER, new Float32Array(feet));
+    attribute(3, 4, gl.FLOAT, false, 16, 0, 1);
+  }), tris, feet.length / 4];
+}).filter(([, , , count]) => count);
 const loose = { count: told.loose[1], vao: mesh(() => { buffer(gl.ARRAY_BUFFER, new Uint8Array(data.loose, 0, told.loose[0] * 20)); looseLaid(); buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(data.loose, told.loose[0] * 20, told.loose[1])); }) };
 const falls = { count: told.falls[1], vao: mesh(() => { buffer(gl.ARRAY_BUFFER, new Uint8Array(data.falls, 0, told.falls[0] * 56)); [3, 3, 4, 4].reduce((at, n, k) => (attribute(k, n, gl.FLOAT, false, 56, at), at + n * 4), 0); buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(data.falls, told.falls[0] * 56, told.falls[1])); }) };
 const birds = { count: told.birds[1], vao: mesh(() => { buffer(gl.ARRAY_BUFFER, new Uint8Array(data.birds, 0, told.birds[0] * 48)); [3, 3, 2, 4].reduce((at, n, k) => (attribute(k, n, gl.FLOAT, false, 48, at), at + n * 4), 0); buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(data.birds, told.birds[0] * 48, told.birds[1])); }) };
@@ -173,7 +184,7 @@ const raftDrawn = boxes([...raftShape, ...friend]), sailDrawn = boxes([[0.2, 5.4
 const bedPicture = gl.createTexture();
 gl.bindTexture(gl.TEXTURE_2D, bedPicture);
 gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, 256, 256, 0, gl.RG, gl.UNSIGNED_BYTE, new Uint8Array(data.bed));
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, 512, 512, 0, gl.RG, gl.UNSIGNED_BYTE, new Uint8Array(data.bed));
 for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
 const ShadeWide = phone ? 1536 : 3072, shade = gl.createTexture(), shadeInto = gl.createFramebuffer();
 gl.bindTexture(gl.TEXTURE_2D, shade);
@@ -195,7 +206,7 @@ function light() {
   const share = clamp((world.hour - 6) / 12.6, 0, 1), up = Math.sin(Math.PI * share) * 1.08 - 0.015, az = mix(1.45, 4.85, share), flat = Math.cos(Math.max(up, 0));
   const sun = [Math.sin(az) * flat, Math.sin(up), Math.cos(az) * flat], low = Math.exp(-Math.max(sun[1], 0) * 3.4), dull = 1 - 0.93 * world.rain, day = clamp(sun[1] * 6 + 0.25, 0, 1);
   world.sun = sun;
-  world.sunColour = [3.1, mix(2.85, 1.3, low), mix(2.55, 0.36, low)].map((c) => c * dull * day * mix(1, 0.6, low));
+  world.sunColour = [3.1, mix(2.85, 1.3, low), mix(2.55, 0.36, low)].map((c) => c * dull * day * mix(1, 0.42, low));
   world.skyUp = [mix(0.52, 0.42, low), mix(0.72, 0.46, low), mix(1.02, 0.62, low)].map((c, k) => mix(c, [0.36, 0.4, 0.46][k], world.rain) * mix(0.5, 1, day));
   world.skyLow = world.skyUp.map((c, k) => c * [0.42, 0.46, 0.46][k]);
   world.fog = [mix(0.62, 0.95, low), mix(0.75, 0.68, low), mix(0.88, 0.5, low)].map((c, k) => mix(c, [0.34, 0.38, 0.42][k], world.rain) * mix(0.45, 1, day));
@@ -229,6 +240,8 @@ function shaded() {
   gl.uniform4f(p.at.uBox, 0, 0, 0, 1);
   gl.bindVertexArray(loose.vao);
   gl.drawElements(gl.TRIANGLES, loose.count, gl.UNSIGNED_INT, 0);
+  gl.uniform1f(p.at.uTree, 1);
+  for (const [kind, vao, tris, count] of shades) { gl.bindVertexArray(vao); gl.drawElementsInstanced(gl.TRIANGLES, tris, gl.UNSIGNED_INT, 0, count); }
   gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 }
@@ -237,7 +250,7 @@ let plantedAt = null;
 function planted(eye) {
   if (plantedAt && Math.hypot(plantedAt[0] - eye[0], plantedAt[1] - eye[1], plantedAt[2] - eye[2]) < 5) return;
   plantedAt = [...eye];
-  const into = new Map(), near = phone ? 22 : 42, mid = phone ? 70 : 150;
+  const into = new Map(), near = phone ? 14 : 42, mid = phone ? 45 : 150;
   for (let k = 0; k < many; k++) {
     const o = k * 8, x = plants[o] - eye[0], y = plants[o + 1] - eye[1], z = plants[o + 2] - eye[2], high = plants[o + 3], away = Math.sqrt(x * x + y * y + z * z);
     if (high < 1.6 && away > (phone ? 22 : 48)) continue;
@@ -361,11 +374,11 @@ function put(where) {
   const moor = (off, by = 0) => { raft.x = crack.x * off + aside.x * by; raft.z = crack.y * off + aside.y * by; raft.yaw = Math.atan2(-crack.x, -crack.y); raft.fast = 0; };
   [me.fall, me.swims] = [0, false];
   me.aboard = where === 'sea' || where === 'brim';
-  if (where === 'sea') moor(isle.reach + 380, 60);
+  if (where === 'sea') moor(isle.reach + 230, 40);
   else moor(where === 'brim' ? isle.stem + 105 : Math.hypot(isle.Moored.x, isle.Moored.z));
   if (me.aboard) { me.yaw = raft.yaw; me.pitch = where === 'sea' ? 0.06 : 0.2; }
   else if (where === 'foot') { on(2); look(-me.x * 0.2, 60, -me.z * 0.2); }
-  else if (where === 'half') { on(3 + (way.length - 3) * 0.47); look(-me.x, me.y + 8, -me.z); }
+  else if (where === 'half') { on(3 + (way.length - 3) * 0.47); look(-me.x * 1.4, me.y + 17, -me.z * 1.4); }
   else if (where === 'wood') { const p = isle.trail[2], q = isle.trail[5]; [me.x, me.z] = [p.x, p.y]; me.y = floorAt(p.x, p.y, isle.mouth + 6); look(q.x, me.y + 3, q.y); }
   else { const p = isle.Spot; [me.x, me.y, me.z] = [p.x, p.y, p.z]; look(isle.Moored.x * 0.55 + p.x * 0.45, p.y - 60, isle.Moored.z * 0.55 + p.z * 0.45); me.pitch = Math.max(me.pitch, -1.25); }
   plantedAt = null;
@@ -386,7 +399,7 @@ function hears() {
   to(ears.around, roof ? 0.13 * world.rain * (in_ ? 0.4 : 1) : 0.03 * world.rain);
   to(ears.fall, in_ ? 0.05 : 0.012 * high);
 }
-const roofed = (x, y, z) => { const i = Math.round((x / (2 * told.half) + 0.5) * 256 - 0.5), j = Math.round((z / (2 * told.half) + 0.5) * 256 - 0.5); return i >= 0 && j >= 0 && i < 256 && j < 256 && bedBytes[2 * (j * 256 + i) + 1] > y + 1; };
+const roofed = (x, y, z) => { const i = Math.round((x / (2 * told.half) + 0.5) * 512 - 0.5), j = Math.round((z / (2 * told.half) + 0.5) * 512 - 0.5), over = i >= 0 && j >= 0 && i < 512 && j < 512 ? bedBytes[2 * (j * 512 + i) + 1] : 255; return over < 200 && over > y + 1; };
 const bedBytes = new Uint8Array(data.bed);
 
 function given(p, view) {
@@ -419,7 +432,7 @@ function frame(eye, yaw, pitch) {
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, bedPicture);
   spent.tris = spent.draws = 0;
-  const rock = given(use.rock, view), Near = phone ? 85 : 210, Close = phone ? 14 : 30;
+  const rock = given(use.rock, view), Near = phone ? 50 : 210, Close = phone ? 14 : 30;
   const lay = (c) => {
     const away = Math.max(0, Math.hypot(c.mid[0] - eye[0], c.mid[1] - eye[1], c.mid[2] - eye[2]) - c.round);
     if (c.under.length && (c.level === 0 ? away < Near : c.finer && away < Close)) { c.under.forEach(lay); return; }
@@ -517,6 +530,8 @@ const moved = (dx, dy, k) => { me.yaw += dx * k; me.pitch = clamp(me.pitch - dy 
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (e.target instanceof HTMLSelectElement || e.repeat && k !== ' ') return;
+  if (k === ' ' || k.startsWith('arrow')) e.preventDefault();
+  document.activeElement?.blur?.();
   keys.add(k);
   if (k === 'e') stepped();
   if (k === 'r') rains();

@@ -29,6 +29,13 @@ Behind `-stem-isles`, **off. Nothing here has been seen in Unity.** The shape, t
 
 **What can go wrong:** the far shape giving way to the near one; whatever asks the *ground* and not the rock how high the land is (animals, footprints, the map); a crew where only one has the switch.
 
+## A page to sail in and climb it
+
+`node tools/stem-page/make.mjs` makes it in half a minute into `tools/stem-page/out/` (16 MB); it stands made on `pages/island-on-a-stem`. No Unity and no build: the game's own pieces of rock, falls and birds, and the game's own `StemIsle` in the browser's language for whatever a raft or a body bumps into. The light, sea and sky are the page's own.
+W A S D sails and walks, E steps off and on, R lets it rain, the slider turns the hour; "Go to" or 1 to 6 put one at sea, under the brim, at the shaft's foot, half way, in the wood, at the hole.
+
+Tried by its own keys (`node --test tools/stem-page/body.test.mjs`): 46 s from under the brim into the shaft, 187 s on foot to the hole, nowhere stuck. All nine shaders are taken by Windows' own compiler (Direct3D 11, `tools/walk-page/windows.mjs` of `feature/walk-page-third`). At most 1.4 million triangles on a computer and 0.6 on a phone; **how fast that runs on a real one is not known**, it was only drawn with no graphics card. It draws itself coarser when a frame is slow.
+
 ## The kind
 
 **Four kinds, by the seed:** one stem, a bridge on two, a crag on top, a table that leans.

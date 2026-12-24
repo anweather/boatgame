@@ -147,7 +147,17 @@ public sealed class StemDrawn
                 }
                 Put(Shapes.Of(plant, plant is Plant.Tiers or Plant.Spreading ? (U(6) < 0.6f ? 0 : 1) : 0, off < 45f ? 0 : off < 1500f ? 1 : 2), foot - Vector3.up * 0.4f, high, U(7) * 6.283f, (plant == Plant.Broadleaf ? new Color(3.4f, 3.5f, 2.6f) : new Color(1.7f, 1.8f, 1.4f)) * (0.7f + 0.55f * U(5)), Mathf.Lerp(0.5f, 0.08f, rim));
             }
-        Low(eye);
+        if (told)
+        {
+            var done = new List<Vector3>();
+            foreach (int k in new[] { 1, 3, 5, 7, 9, 11 })
+            {
+                var centre = new Vector3(isle.trail[k].x, isle.FloorAt(isle.trail[k], isle.mouth + 25f), isle.trail[k].y);
+                Low(centre, 26f, done);
+                done.Add(centre);
+            }
+        }
+        else Low(eye);
         Hanging(eye);
         Rim();
         for (int k = 0; k < (told ? 700 : 2600); k++)
@@ -194,8 +204,8 @@ public sealed class StemDrawn
         var trunk = new Vector3[9];
         for (int k = 0; k < 9; k++)
         {
-            var p = spot + side_ * (k * 1.2f + 1.5f) + in_ * (1.1f - 0.42f * k);
-            trunk[k] = new Vector3(p.x, spot.y + 0.25f + 0.05f * Mathf.Sin(k), p.z);
+            var p = spot + side_ * (k * 1.1f + 3f) - in_ * (0.4f + 0.3f * k);
+            trunk[k] = new Vector3(p.x, Mathf.Max(Floor(p), spot.y - 0.8f) + 0.2f, p.z);
         }
         Tube(trunk, 0.42f, 0.3f, new Color(0.1f, 0.078f, 0.05f));
         for (int k = 0; k < 26; k++)
@@ -235,9 +245,9 @@ public sealed class StemDrawn
         return least;
     }
 
-    void Low(Vector3 eye)
+    void Low(Vector3 eye, float within = 75f, IReadOnlyList<Vector3> done = null)
     {
-        const float apart = 1.5f, within = 75f;
+        const float apart = 1.5f;
         int m = Mathf.CeilToInt(within / apart), ei = Mathf.RoundToInt(eye.x / apart), ej = Mathf.RoundToInt(eye.z / apart);
         for (int j = ej - m; j <= ej + m; j++)
             for (int i = ei - m; i <= ei + m; i++)
@@ -254,7 +264,8 @@ public sealed class StemDrawn
                 }
                 else if (!rock.Seated(ref at)) continue;
                 float off = (at - eye).magnitude;
-                if (off < 1.5f || off > within || told && OnTrail(p) > 16f && (p - isle.hole).magnitude > 30f) continue;
+                if (done != null && done.Any(d => (at - d).magnitude < within)) continue;
+                if (off < 1.5f && !told || off > within || told && OnTrail(p) > 16f && (p - isle.hole).magnitude > 30f) continue;
                 var plant = U(3) < 0.5f ? Plant.Fern : U(3) < 0.86f ? Plant.Tuft : Plant.Bush;
                 if (told)
                 {
@@ -300,7 +311,7 @@ public sealed class StemDrawn
                 Vector3 a = at + side_ * across, b = a - Vector3.up * long_ + side_ * (0.5f * (Shaping.Unit(k, r, 1232) - 0.5f));
                 Quad(a - side_ * thick, a + side_ * thick, b + side_ * (thick * 0.4f), b - side_ * (thick * 0.4f), new Vector3(way.x, 0.3f, way.y).normalized, Packed(r == 0 ? new Color(0.16f, 0.11f, 0.07f) : green), r == 0 ? 2f : 1f);
             }
-            if (away < 420f && (!told || k % 3 == 0)) Put(Shapes.Of(U(5) < 0.6f ? Plant.Fern : Plant.Bush, 0, told ? 2 : away < 40f ? 0 : 1), at + new Vector3(way.x, -0.2f, way.y) * 0.2f, Mathf.Lerp(0.7f, 1.8f, U(6)), U(7) * 6.283f, new Color(1.6f, 1.9f, 1.2f) * (0.7f + 0.5f * U(8)));
+            if (away < 420f && (!told || k % 4 == 0)) Put(Shapes.Of(U(5) < 0.6f || told ? Plant.Fern : Plant.Bush, 0, told ? byHole ? 1 : 2 : away < 40f ? 0 : 1), at + new Vector3(way.x, -0.2f, way.y) * 0.2f, Mathf.Lerp(0.7f, 1.8f, U(6)), U(7) * 6.283f, new Color(1.6f, 1.9f, 1.2f) * (0.7f + 0.5f * U(8)));
         }
     }
 
@@ -588,7 +599,7 @@ public sealed class StemDrawn
         for (int k = 0; k < flying.middle.Length; k++) birds.F(flying.middle[k].x).F(flying.middle[k].y).F(flying.middle[k].z).F(flying.outward[k].x).F(flying.outward[k].y).F(flying.outward[k].z).F(flying.corner[k].x).F(flying.corner[k].y).F(flying.ring[k].x).F(flying.ring[k].y).F(flying.ring[k].z).F(flying.ring[k].w);
         foreach (int t in flying.tris) birds.U((uint)t);
         birds.Save(Path.Combine(folder, "birds.bin"));
-        const int sea = 256;
+        const int sea = 512;
         var bed = new byte[sea * sea * 2];
         Parallel.For(0, sea, j =>
         {
@@ -597,7 +608,7 @@ public sealed class StemDrawn
                 var q = new Vector2((i + 0.5f) / sea * 2f - 1f, (j + 0.5f) / sea * 2f - 1f) * isle.half;
                 float ceiling = made.rock.Ceiling(new Vector3(q.x, 0f, q.y));
                 bed[2 * (j * sea + i)] = (byte)Mathf.Clamp(Mathf.RoundToInt((isle.Land(q) + 34f) * 6f), 0, 255);
-                bed[2 * (j * sea + i) + 1] = (byte)Mathf.Clamp(Mathf.RoundToInt(ceiling + 1f), 0, 255);
+                bed[2 * (j * sea + i) + 1] = ceiling < 0f ? (byte)255 : (byte)Mathf.Clamp(Mathf.RoundToInt(ceiling + 1f), 1, 190);
             }
         });
         File.WriteAllBytes(Path.Combine(folder, "bed.bin"), bed);

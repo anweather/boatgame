@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), args = process.argv.slice(2), value = (name, otherwise) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : otherwise);
 const { chromium } = createRequire(import.meta.url)('playwright');
-const Views = ['sea.day', 'brim.day', 'foot.day', 'half.day', 'wood.day', 'hole.day', 'brim.evening', 'sea.evening', 'brim.rain'], lights = { day: 'hour=10', evening: 'hour=17.7', rain: 'hour=11&rain' };
+const Views = ['sea.day', 'brim.day', 'foot.day', 'half.day', 'wood.day', 'hole.day', 'brim.evening', 'sea.evening', 'brim.rain'], lights = { day: 'hour=10', evening: 'hour=18.1', rain: 'hour=11&rain' };
 const kinds = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json' };
 export const served = () => new Promise((done) => {
   const s = createServer((q, a) => {
@@ -21,7 +21,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   mkdirSync(to, { recursive: true });
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   for (const view of Views.filter((v) => !only.length || only.includes(v))) {
-    const [at, light] = view.split('.'), page = await browser.newPage({ viewport: { width, height } });
+    const [at, light] = view.split('.'), page = await browser.newPage({ viewport: { width, height }, ...(args.includes('--phone') ? { isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : {}) });
     page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log(`${view}: ${m.text().slice(0, 400)}`));
     page.on('pageerror', (e) => console.log(`${view}: ${String(e).slice(0, 600)}`));
     await page.goto(`http://127.0.0.1:${server.address().port}/#see&still&at=${at}&${lights[light]}${args.includes('--phone') ? '&phone' : ''}`);
