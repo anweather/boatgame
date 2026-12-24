@@ -87,8 +87,14 @@ public sealed partial class EveningCrew
             if (keep > 0) purse.MoveGood(kit, g, keep);
             got += economy.Sell(purse, at, g, purse.Has(g));
             if (purse.Has(g) == 0) continue;
-            if (at == Home) purse.MoveGood(chest, g, purse.Has(g));
-            else if (Room < Hold * CrewPace.Default.kitShareOfHold) purse.MoveGood(economy.At(at).chest, g, purse.Has(g));
+            bool cut = false;
+            OnTheStick(g, ref cut);
+            if (at == Home && !cut) purse.MoveGood(chest, g, purse.Has(g));
+            else if (cut || Room < Hold * CrewPace.Default.kitShareOfHold)
+            {
+                LeftBehind(g, purse.Has(g));
+                purse.MoveGood(economy.At(at).chest, g, purse.Has(g));
+            }
         }
         if (got > 0) Say($"Sold goods we were paid in for {Coins_(got)}.".Replace("we were", players == 1 ? "you were" : "you were"));
     }
@@ -579,7 +585,11 @@ public sealed partial class EveningCrew
             {
                 string g = a.reward.goods[k].Key;
                 int over = (int)Math.Ceiling(Math.Max(0f, -Room) / Mathf.Max(0.01f, Goods.Of(g).kg));
-                if (over > 0) purse.MoveGood(economy.At(a.giver).chest, g, Math.Min(over, purse.Has(g)));
+                if (over > 0)
+                {
+                    LeftBehind(g, Math.Min(over, purse.Has(g)));
+                    purse.MoveGood(economy.At(a.giver).chest, g, Math.Min(over, purse.Has(g)));
+                }
                 kind += Math.Max(0, purse.Has(g) - had[k]) * Goods.Value(g);
             }
             e.paid.Add((played, a.archetype, coins + kind));

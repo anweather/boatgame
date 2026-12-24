@@ -49,6 +49,7 @@ public sealed class Talker
     public StreetGraph graph;
     public string reason, whose;
     public ShoreTold shore;
+    public int cloth;
     public TalkMemory memory = new();
     public TalkMood mood = TalkMood.Free;
     public bool mayCall = true, fromTheHand;
@@ -69,8 +70,8 @@ public sealed class Talker
     double lastCall = double.NegativeInfinity, lastWarning = double.NegativeInfinity, lastAsk = double.NegativeInfinity, lastReason = double.NegativeInfinity;
     double heldAt, busyUntil = double.NegativeInfinity;
     int linesSaid, ownSaid;
+    readonly HashSet<(int hearer, int number)> shoresTold = new(), clothsTold = new();
     bool saidAll, hailed, owesFirst;
-    readonly HashSet<(int hearer, int number)> shoresTold = new();
     readonly HashSet<int> told = new(), handsOut = new(), wavesHeld = new();
 
     public Talker(Person who, Vector2 at)
@@ -331,6 +332,7 @@ public sealed class Talker
         if (Offering && !tokenOut && Fresh(h.id, TalkKind.Ask, now, s)) return Speech.Ask(who, ask, now, s);
         if (news != null && Fresh(h.id, TalkKind.Heard, now, s)) return Speech.Heard(who, news, now, s);
         if (!string.IsNullOrEmpty(whose) && memory.Fresh(h.id, whose, now, s)) return Speech.Whose(who, whose, now, s);
+        if (cloth != KnownHere.NoCloth && clothsTold.Add((h.id, cloth))) return Speech.Cloth(who, cloth, now, s);
         if (shore != null && shoresTold.Add((h.id, shore.number))) return Speech.Shore(who, shore, now, s);
         if (OwnLine(now, s) is { } own) return own;
         if (OwnWords.Hushed(book)) return null;

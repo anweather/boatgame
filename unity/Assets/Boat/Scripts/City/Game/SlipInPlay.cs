@@ -508,7 +508,7 @@ public sealed class SlipInPlay : MonoBehaviour
             pay = null;
             coinsShown = 0;
         }
-        bool open = Shared.Keeper && Mine && !story.Launched && asks?.yard != null && asks.yard.Left > 0 && SlipGrowth.AtWork(Hour) && (pay is { Laid: > 0 } || asks.Purse(OwnRafts.MyKey).coins > 0);
+        bool open = Shared.Keeper && Mine && !story.Launched && asks?.yard != null && (asks.yard.Left > 0 || asks.yard.owed > 0) && SlipGrowth.AtWork(Hour) && (pay is { Laid: > 0 } || asks.Purse(OwnRafts.MyKey).coins > 0 || asks.yard.Trusts(asks.yard.city));
         if (!open)
         {
             if (bench != null) Destroy(bench.gameObject);
@@ -531,7 +531,13 @@ public sealed class SlipInPlay : MonoBehaviour
             hand.At = bench.position;
             hand.worked = Hand;
         }
-        if (pay.Step(now) == SlipPay.Answer.Cut) Debug.Log("SLIP a piece paid for by hand, " + pay.Laid + " left on the bench");
+        var answer = pay.Step(now);
+        if (answer == SlipPay.Answer.Cut) Debug.Log("SLIP a piece paid for by hand, " + pay.Laid + " left on the bench");
+        if (answer == SlipPay.Answer.Settled)
+        {
+            Say(SlipMoment.Settled);
+            Debug.Log("SLIP what was owed the wright is paid");
+        }
         CoinsLie();
     }
 
@@ -547,6 +553,11 @@ public sealed class SlipInPlay : MonoBehaviour
         double now = GameClock.World;
         string me = OwnRafts.MyKey;
         int wanted = pay.Price - pay.Laid;
+        if (pay.Laid == 0 && payOf.Purse(me).coins == 0 && pay.OnTheirWord(me, now))
+        {
+            Begins();
+            return;
+        }
         if (wanted <= 0 || payOf.Purse(me).coins == 0)
         {
             if (pay.TakeBack(me, now) > 0) Sounds.Once("Peg: knock", bench.position, 0.4f, 1.6f, 1f, 12f);
@@ -559,8 +570,18 @@ public sealed class SlipInPlay : MonoBehaviour
         {
             case SlipPay.Answer.NotYet: Say(SlipMoment.NotTheWhole); break;
             case SlipPay.Answer.StandingLow: Say(SlipMoment.StandingLow); break;
+            case SlipPay.Answer.OnYourWord: Begins(); break;
         }
         Sounds.Once("Peg: knock", bench.position, 0.4f, 1.8f, 1f, 12f);
+        CoinsLie();
+    }
+
+    void Begins()
+    {
+        spoken.Remove(SlipMoment.OnYourWord.ToString());
+        spoken.Remove(SlipMoment.Settled.ToString());
+        Say(SlipMoment.OnYourWord);
+        Debug.Log("SLIP the wright begins a piece on the crew's word, " + payOf.yard.owed + " owed");
         CoinsLie();
     }
 
@@ -643,7 +664,7 @@ public sealed class SlipInPlay : MonoBehaviour
         wright ??= new Person { town = new TalkTown { seed = 1655, place = 7, voice = "chalk", name = at.Plan.name }, index = 3, age = AgeBand.Old };
         var spokenLine = new TalkLine { who = wright, words = line, kind = TalkKind.Greeting, moment = (long)GameClock.World };
         var beats = Murmur.Said(spokenLine);
-        said = new TalkShown.Spoken { person = 0, to = 0, line = spokenLine, beats = beats, mouth = TalkHum.Mouthed(beats), from = GameClock.Time, seconds = Murmur.Seconds(beats) + 3f, read = true };
+        said = new TalkShown.Spoken { person = 0, to = 0, line = spokenLine, beats = beats, mouth = TalkHum.Mouthed(beats), from = GameClock.Time, seconds = Murmur.Seconds(beats) + 3f, read = true, moment = moment == SlipMoment.Paid && CrewBook.Here.Yard is { Next: null } ? SpecialMoment.ShipPaidFor : SpecialMoment.None };
         Hums.Said(TalkHum.Of(spokenLine, TalkHum.MouthOf(wright, null)), Mouth, 0f);
         Debug.Log("SLIP the wright: " + line);
     }

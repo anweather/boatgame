@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class HomeStyle
 {
     public Func<HomeTrade, string> band, curtain;
-    public Func<HomeHut, float> age;
+    public Func<HomeHut, float> age, soot;
     public bool lined;
     public Action<KitRecipe, HomeRoof> roofed;
     public Action<KitRecipe, HomeVillagePlan, HomeHut, HomeRim> inside;
@@ -99,7 +99,14 @@ public static class HomeVillageKit
 
     public static HomeRim RimOf(HomeHut h) => new(h.wide * 0.5f, h.deep * 0.5f, h.Round ? h.wide * 0.5f : Mathf.Min(Corner, h.deep * 0.5f));
 
-    public static HomeRoof RoofOf(HomeHut h, HomeStyle style) => RoofOver(RimOf(h), WallTop(h), Overhang, h.Round ? 0.9f : 0.92f, h.Round ? 0f : 0.62f, h.raise == HomeRaise.Stilts ? 0.1f : 0.3f, style.age(h), SeedOf(h), style.lined);
+    public static HomeRoof RoofOf(HomeHut h) => RoofOf(h, Style);
+
+    public static HomeRoof RoofOf(HomeHut h, HomeStyle style)
+    {
+        var roof = RoofOver(RimOf(h), WallTop(h), Overhang, h.Round ? 0.9f : 0.92f, h.Round ? 0f : 0.62f, h.raise == HomeRaise.Stilts ? 0.1f : 0.3f, style.age(h), SeedOf(h), style.lined);
+        roof.soot = style.soot?.Invoke(h) ?? 0f;
+        return roof;
+    }
 
     public static Func<int, int, HomeBay> BaysOf(HomeHut h)
     {
@@ -342,7 +349,7 @@ public static class HomeVillageKit
         }
         HomeParts.Ring(c, CityLooks.Drift, rim, top, 0.14f);
         Finial(c, roof, HomeTrade.Boatwright, 5);
-        Weighted(c, roof, HomeVillageMade.Storm.Put(HomeStorm.Roof(h.index)), p => under(new Vector2(p.y, -p.x)), 41);
+        if (broken == null) Weighted(c, roof, HomeVillageMade.Storm.Put(HomeStorm.Roof(h.index)), p => under(new Vector2(p.y, -p.x)), 41);
         r.Place(c, 0f, 0f, 90f, 0f);
         foreach (var s in c.within) r.within.Add(s.Moved(Quaternion.Euler(0f, 90f, 0f), Vector3.zero, s.part));
         foreach (var k in c.canopies) r.canopies.Add(new KitCanopy(new Vector3(k.at.z, k.at.y, -k.at.x), k.reach));

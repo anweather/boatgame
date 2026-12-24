@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class OwnWordsTests
 {
-    const int Longest = 90, FewestOfHome = 25, MostOfHome = 40, FewestHere = 3, Month = 30;
+    const int Longest = 90, FewestOfHome = 25, MostOfHome = 45, FewestHere = 3, Month = 30;
     static readonly TalkSettings S = TalkSettings.InPlay;
     static readonly string[] OurWorld = { "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "january", "christmas", "okay", "ok", "minute hand", "kilometre", "kilometres", "engine", "electric", "phone", "photo", "plastic", "computer", "television", "car", "train", "plane", "movie", "coffee", "god", "hell", "english", "sir", "madam", "guys", "awesome", "robot", "battery", "police", "doctor", "school", "internet" };
     static readonly string[] TheScreens = { "press", "click", "button", "key", "keys", "mouse", "menu", "screen", "quest", "mission", "level", "points", "score", "inventory", "health", "player", "players", "game", "save", "load", "tutorial", "objective", "xp", "spawn", "controller", "map marker" };

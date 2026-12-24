@@ -10,8 +10,6 @@ public class ShipLook : MonoBehaviour
     public const float FurledBelow = 0.05f;
     public bool byRole;
 
-    [System.NonSerialized] public int bareYards;
-
     readonly List<(int mast, Renderer drawn)> furled = new List<(int, Renderer)>();
     Transform wheel;
     Transform[] yards = new Transform[0];
@@ -545,7 +543,7 @@ public class ShipLook : MonoBehaviour
         if (boat.Stowed) SeaKeptOut.Off();
         else SeaKeptOut.Lies(transform.worldToLocalMatrix, d.length, ShipMesh.HullBottom(d), ShipMesh.HullTop(d));
         foreach (var (m, drawn) in furled)
-            if (drawn != null && m < boat.MastCount) drawn.enabled = !boat.Stowed && boat.SailOf(m).set < FurledBelow && (bareYards >> m & 1) == 0;
+            if (drawn != null && m < boat.MastCount) drawn.enabled = !boat.Stowed && boat.SailOf(m).set < FurledBelow && !boat.YardBare(m);
         ShowSetSails();
         BraceYards();
         Fall();

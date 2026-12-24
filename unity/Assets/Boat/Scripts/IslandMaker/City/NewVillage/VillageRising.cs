@@ -10,7 +10,7 @@ public enum RisingStage { NotBegun, Timber, Ground, Posts, Frame, Roof, Whole }
 public sealed class RisingSettings
 {
     public float daySeconds = 1200f, fireHours = 1.6f, sailHours = 0.75f, campDays = 1f;
-    public float shipSailHours = 5f, shipSailsApart = 0.25f, broughtHours = 3.4f, stackHours = 2.6f, bentAgainHours = 1f;
+    public float shipSailHours = 5f, shipSailsApart = 0.25f, broughtHours = 3.4f, stackHours = 2.6f, bentAgainHours = 1f, carriedBackHours = 1.4f, bendsHours = 0.4f;
     public float grownHands = 1f, oldHands = 0.5f, buildShare = 0.5f, cutDays = 2f;
     public int commonsTimber = 2, roundTimber = 2, longTimber = 3, loomTimber = 1, shedTimber = 2;
     public float commonsDays = 2f, roundDays = 4f, longDays = 5f, loomDays = 1.5f, shedDays = 3f, remadeDays = 2f, workDaysATimber = 1.5f;
@@ -28,6 +28,7 @@ public sealed class RisingDeeds
 
     public readonly List<(double at, int huts)> ashore = new();
     public readonly List<(double at, int timber)> timber = new();
+    public readonly List<(double at, int mast)> back = new();
     public int works, saved = All;
 
     public RisingDeeds Land(double at, int huts = All)
@@ -40,6 +41,20 @@ public sealed class RisingDeeds
     {
         timber.Add((at, count));
         return this;
+    }
+
+    public double BackAt(int mast)
+    {
+        foreach (var (at, which) in back)
+            if (which == mast) return at;
+        return double.PositiveInfinity;
+    }
+
+    public bool TakeBack(double at, int mast)
+    {
+        if (!double.IsInfinity(BackAt(mast))) return false;
+        back.Add((at, mast));
+        return true;
     }
 
     public bool Saved(SavedThing thing) => (saved & 1 << (int)thing) != 0;
@@ -69,7 +84,8 @@ public sealed class RisingDeeds
         {
             var c = CultureInfo.InvariantCulture;
             string List(List<(double at, int n)> l) => string.Join(",", l.ConvertAll(x => x.at.ToString("R", c) + ":" + x.n.ToString(c)));
-            return string.Join(";", First, works.ToString(c), saved.ToString(c), List(ashore), List(timber));
+            string text = string.Join(";", First, works.ToString(c), saved.ToString(c), List(ashore), List(timber));
+            return back.Count == 0 ? text : text + ";" + List(back);
         }
     }
 
@@ -91,7 +107,7 @@ public sealed class RisingDeeds
             }
             return true;
         }
-        if (parts.Length != 5 || parts[0] != First || !int.TryParse(parts[1], NumberStyles.Integer, c, out read.works) || !int.TryParse(parts[2], NumberStyles.Integer, c, out read.saved) || !List(parts[3], read.ashore) || !List(parts[4], read.timber)) return false;
+        if (parts.Length is not (5 or 6) || parts.Length == 6 && !List(parts[5], read.back) || parts[0] != First || !int.TryParse(parts[1], NumberStyles.Integer, c, out read.works) || !int.TryParse(parts[2], NumberStyles.Integer, c, out read.saved) || !List(parts[3], read.ashore) || !List(parts[4], read.timber)) return false;
         deeds = read;
         return true;
     }
@@ -209,11 +225,31 @@ public sealed class VillageRising
     public bool YardBare(int mast)
     {
         int k = fromHer.IndexOf(ShipSails - Yards + mast);
-        if (k < 0 || now < TakenAt(ShipSails - Yards + mast)) return false;
+        if (k < 0 || now < TakenAt(ShipSails - Yards + mast) || now >= BentAt(mast)) return false;
         double roofed = 0.0;
         foreach (int i in sails[k].huts)
             if (!double.IsInfinity(deeds.LandedAt(i))) roofed = Math.Max(roofed, Thing(RisingKind.Home, i).done);
         return now < roofed + settings.bentAgainHours * Hour;
+    }
+
+    public double OffAt(int mast) => deeds.BackAt(mast) + 0.1 * Hour;
+
+    public double BentAt(int mast) => deeds.BackAt(mast) + (settings.carriedBackHours + settings.bendsHours) * Hour;
+
+    public int MastOf(int sail) => sail >= 0 && fromHer[sail] >= ShipSails - Yards ? fromHer[sail] - (ShipSails - Yards) : -1;
+
+    public int SailOf(int mast) => fromHer.IndexOf(ShipSails - Yards + mast);
+
+    public bool Gone(int sail) => MastOf(sail) is >= 0 and var mast && now >= OffAt(mast);
+
+    public bool CanGoBack(int mast) => SailOf(mast) is >= 0 and var sail && double.IsInfinity(deeds.BackAt(mast)) && SailUp(sail);
+
+    public bool UnderLeaves(int sail)
+    {
+        if (!Gone(sail)) return false;
+        foreach (int i in sails[sail].huts)
+            if (Landed(i) && !Housed(i)) return true;
+        return false;
     }
 
     public int BareYards
@@ -334,13 +370,14 @@ public sealed class VillageRising
     public int SailStep(int sail)
     {
         if (SailUp(sail)) return SailSteps;
+        if (Gone(sail)) return 0;
         double left = sails[sail].upAt - now;
         return left <= 0.0 || left > RaisesFor ? 0 : 1 + (int)((RaisesFor - left) / RaisesFor * (SailSteps - 1.001));
     }
 
     public bool SailUp(int sail)
     {
-        if (now < sails[sail].upAt) return false;
+        if (now < sails[sail].upAt || Gone(sail)) return false;
         foreach (int i in sails[sail].huts)
             if (Landed(i) && !Housed(i)) return true;
         return false;

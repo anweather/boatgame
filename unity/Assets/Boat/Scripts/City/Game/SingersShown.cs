@@ -81,6 +81,16 @@ public sealed class SingersShown : VillagePeople
 
     public static int AtHomeNow => instance == null || instance.alive == null || Song?.Told is not { } told ? 0 : Mathf.Min(CarryPlan.Singers, told.story.HomeOn.Count);
 
+    public static List<(int hut, HomeAge age)> Sheltered => instance == null || instance.alive == null || Song?.Told is not { } told ? new List<(int, HomeAge)>() : instance.alive.Sheltered(told.story);
+
+    public static LiveNow StoodHere(int who)
+    {
+        if (instance == null || instance.alive == null || Song?.Told is not { } told) return default;
+        var came = SingersAlive.InOrder(told.story);
+        int k = who - CarryPlan.People;
+        return k < 0 || k >= came.Count ? default : instance.alive.Now(instance.alive.IndexOf(came[k]), instance.now, GameClock.World, instance.hour, told, null, default, null);
+    }
+
     int Carried(int person, SongTold told)
     {
         if (!VillagePeople.Elsewhere || !alive.AtHome(person, told)) return -1;
@@ -144,7 +154,7 @@ public sealed class SingersShown : VillagePeople
         hour = alive.HourAt(t);
         alive.DayBegan = _ => world - t;
         Sees(told);
-        alive.Settles(told, (int)TalkSettings.Default.Day(world, World.HomeCentre), place => landedFrom.TryGetValue(place, out var from) && (from - alive.home.plan.site.DockHead).magnitude < ComesUpFrom ? from : null);
+        alive.Settles(told, (int)TalkSettings.Default.Day(world, World.HomeCentre), place => landedFrom.TryGetValue(place, out var from) && (from - alive.home.plan.site.DockHead).magnitude < ComesUpFrom ? from : null, VillagePeople.Storm?.Invoke(), VillagePeople.Storm?.Invoke() != null ? StormHours((int)TalkSettings.Default.Day(world, World.HomeCentre)) : null);
         AtTheFire(told, t, world);
         things ??= new GuestThingsShown(transform);
         things.Step(alive, told, (int)TalkSettings.Default.Day(world, World.HomeCentre), alive.sky, t, hour, world, Here);

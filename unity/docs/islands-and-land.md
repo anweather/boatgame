@@ -1271,6 +1271,8 @@ as they were. Every copy of the game in a crew must start alike: the trunks are 
   footpath. Inside a palm isle's thickest grove the game's own palms, as they are today, take it to 122k near.
 - **Pictures without Unity:** `tools/ashore-bench/`; kept in `docs/design/studies/ashore/`.
 - **What moves on them:** `../Assets/Boat/Scripts/Life/CLAUDE.md`, "The animals ashore" (`-animals-ashore`, off); on the island of dinosaurs, `../Assets/Boat/Scripts/Legend/CLAUDE.md` (`-dinosaurs`, off).
+- **What moves on them:** `../Assets/Boat/Scripts/Life/CLAUDE.md`, "The animals ashore" (`-animals-ashore`, off).
+- **What the farms keep:** `../Assets/Boat/Scripts/City/Game/CLAUDE.md`, "The village's animals" (`-village-animals`, off).
 - **Still painted ground:** faces steeper than 2.3, the clearing kept round a landing, the ground kept for a settlement that is not yet built, and the cities'
   islands.
 

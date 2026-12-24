@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The talks of a whole place, on the machine that decides (#1567): given where each of its people stands and how they are (TalkStand), and the players with their hands (Hearer), which one a raised hand is meant for (the nearest, and the nearer to the middle of the look: one within reach and look, never one talking to somebody else; a sleeper only when nobody else is meant), what they say (a Talker each), who calls out unasked (one at a time in the whole place, never over a talk), and what all that comes to as a few numbers (TalkSent) every machine makes the same words, murmur and turning from. The first grown one with free hands within TalkSettings.firstMetres of a crew that has never talked raises their own hand to the nearest of them (MeetsFirst), once. At the fire of an evening one tells another, unasked, the shore they all know of (KnownHere), once an evening and only when a player is near enough to overhear it, and the other answers. Nobody running from the rain answers, and a talk is broken off when they start to. What somebody asks from their own hand (asked, #1567) they say themselves, unless their hands cannot leave what they do; what then comes of it, a token taken or given back, a thing laid in their hand, their pay taken, a gift, is told here (Tells), and they say their line to it, and hold out their pay when all is done.
+// The talks of a whole place, on the machine that decides (#1567): given where each of its people stands and how they are (TalkStand), and the players with their hands (Hearer), which one a raised hand is meant for (the nearest, and the nearer to the middle of the look: one within reach and look, never one talking to somebody else; a sleeper only when nobody else is meant), what they say (a Talker each), who calls out unasked (one at a time in the whole place, never over a talk), and what all that comes to as a few numbers (TalkSent) every machine makes the same words, murmur and turning from. At the fire of an evening one tells another, unasked, the shore they all know of (KnownHere), once an evening and only when a player is near enough to overhear it, and the other answers. The first grown one with free hands within TalkSettings.firstMetres of a crew that has never talked raises their own hand to the nearest of them (MeetsFirst), once. Nobody running from the rain answers, and a talk is broken off when they start to. When the village has left the crew a cloth on the board (VillageGift), whoever sits there nearest to one of them says why, once. What somebody asks from their own hand (asked, #1567) they say themselves, unless their hands cannot leave what they do; what then comes of it, a token taken or given back, a thing laid in their hand, their pay taken, a gift, is told here (Tells), and they say their line to it, and hold out their pay when all is done.
 public struct TalkStand
 {
     public Vector2 at;
@@ -57,10 +57,12 @@ public readonly struct TalkSent
             case TalkKind.Refused: return Speech.Refused(p, at, s);
             case TalkKind.Done: return Speech.Paid(p, at, s);
             case TalkKind.Own: return Speech.Own(p, about, at, s);
-            case TalkKind.First: return Speech.First(p, about, at, s);
             case TalkKind.Shore: return KnownHere.Numbered?.Invoke(about) is { } told ? Speech.Shore(p, told, at, s) : Speech.Unknown(p, at, s);
             case TalkKind.Echo: return Speech.Echo(p, at, s);
-            case TalkKind.Whose: return KnownHere.Whose?.Invoke(World.Of(town.centre)) is { } whose ? Speech.Whose(p, whose, at, s) : null;
+            case TalkKind.Whose: return KnownHere.Own(World.Of(town.centre)) is { } whose ? Speech.Whose(p, whose, at, s) : null;
+            case TalkKind.First: return Speech.First(p, about, at, s);
+            case TalkKind.Cloth: return Speech.Cloth(p, about, at, s);
+            case TalkKind.Why: return Speech.Why(p, about, at, s);
             case TalkKind.Reason:
                 int day = (int)s.Day(at, World.Of(town.centre));
                 var parts = folk.Day(p, day).parts;
@@ -94,6 +96,7 @@ public sealed class TalkRound
     (int who, int to, double at) echo = (-1, -1, double.PositiveInfinity);
     ShoreTold shore;
     string whose;
+    int cloth;
 
     public const float OverhearsFrom = 17.8f, OverhearsTo = 21.5f, OverhearsWithin = 8f, SitsBeside = 4.2f;
 
@@ -181,7 +184,8 @@ public sealed class TalkRound
             }
         }
         shore = KnownHere.From?.Invoke(World.Of(folk.town.centre));
-        whose = KnownHere.Whose?.Invoke(World.Of(folk.town.centre));
+        whose = KnownHere.Own(World.Of(folk.town.centre));
+        cloth = KnownHere.ClothFor(World.Of(folk.town.centre));
         SayWhatWasDone(now, stands, hearers, sent);
         bool never = NeverTalked;
         foreach (var t in talkers)
@@ -199,7 +203,7 @@ public sealed class TalkRound
         }
         order.Sort((a, b) => Nearest(stands[a].at, hearers) is var x && Nearest(stands[b].at, hearers) is var y && x != y ? x.CompareTo(y) : a.CompareTo(b));
         foreach (int i in order) One(i, now, stands[i], hearers, ref anyTalk, sent);
-        if (!anyTalk) ByTheFire(now, stands, hearers, sent);
+        if (!anyTalk && !SaysWhy(now, stands, hearers, sent)) ByTheFire(now, stands, hearers, sent);
         return sent;
     }
 
@@ -257,6 +261,25 @@ public sealed class TalkRound
         echo = (hears, says, now + Murmur.Seconds(Murmur.Said(Speech.Shore(folk.people[says], shore, now, settings))) + 1.6);
     }
 
+    bool SaysWhy(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers, List<TalkSent> sent)
+    {
+        int gift = folk.town.voice == TaleWords.Home && KnownHere.WhyUnsaid != null && echo.who < 0 ? KnownHere.WhyUnsaid() : KnownHere.NoCloth;
+        float hour = settings.HourAt(now, World.Of(folk.town.centre)), least = OverhearsWithin;
+        if (gift == KnownHere.NoCloth || hour < OverhearsFrom || hour > OverhearsTo || now - lastCall < settings.callGapSeconds) return false;
+        int says = -1, to = -1;
+        for (int i = 0; i < stands.Count; i++)
+        {
+            if (!Sits(stands[i]) || folk.people[i].age == AgeBand.Child) continue;
+            foreach (var h in hearers)
+                if ((h.at - stands[i].at).magnitude is var far && far < least) (least, says, to) = (far, i, h.id);
+        }
+        if (says < 0) return false;
+        lastCall = now;
+        sent.Add(new TalkSent(says, to, (int)TalkKind.Why, gift, true, now));
+        KnownHere.SaysWhy?.Invoke(gift);
+        return true;
+    }
+
     static bool Sits(TalkStand s) => s.byFire && Answers(s.mood);
 
     int Beside(int who, IReadOnlyList<TalkStand> stands)
@@ -306,10 +329,11 @@ public sealed class TalkRound
             near.Add(new Hearer { id = h.id, at = h.at, facing = h.facing, waving = h.waving && mine, handOut = h.handOut && mine });
         }
         t.reason = stand.reason;
+        t.shore = stand.mood == TalkMood.Child ? null : shore;
+        t.cloth = stand.mood == TalkMood.Child ? KnownHere.NoCloth : cloth;
+        t.whose = stand.mood == TalkMood.Child ? null : whose;
         t.fromTheHand = asked != null;
         t.ask = stand.handsBusy && !t.HoldsOut ? null : asked?.Invoke(i);
-        t.shore = stand.mood == TalkMood.Child ? null : shore;
-        t.whose = stand.mood == TalkMood.Child ? null : whose;
         t.book = book;
         t.when = when;
         t.lacks = lacks;

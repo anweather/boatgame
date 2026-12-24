@@ -62,6 +62,8 @@ public interface ISharedWorld
     void WhaleStruck(long group, double at);
     void ShoresText(string text);
     void ShoreDeed(int thing, string boat, Vector3 at);
+    void ClothTaken(string player);
+    void SailTaken(int mast);
 }
 
 public interface ISharedDoors
@@ -135,6 +137,8 @@ public sealed class Alone : ISharedWorld
     public void WhaleStruck(long group, double at) { }
     public void ShoresText(string text) { }
     public void ShoreDeed(int thing, string boat, Vector3 at) { }
+    public void ClothTaken(string player) { }
+    public void SailTaken(int mast) { }
 }
 
 public static class Shared
@@ -185,12 +189,15 @@ public static class Shared
     }
 
     public static System.Action<(int person, int to, int kind, int about, bool read), double> TalkSaid;
+    public static System.Func<long, int, int, int, bool, int, Vector2, double, bool> AnimalSaid;
     public static System.Action<string> AsksTold;
     public static System.Action<int, string> TradeAsked;
     public static System.Action<long, double, Vector3, float, (double world, Vector2 at, Vector2 going)> WhaleTurnedTold;
     public static System.Action<long, double> WhaleStruckTold;
     public static System.Action<string> ShoresTold;
     public static System.Action<int, string, Vector3> ShoreDone;
+    public static System.Action<string> ClothAsked;
+    public static System.Action<int> SailAsked;
     public static System.Func<long> IslandsHere;
     public static System.Action<long> IslandsFollow;
     public static System.Action<double, Vector2[], System.Action> LeapTogether;

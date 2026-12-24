@@ -52,6 +52,9 @@ public sealed partial class EveningCrew
     partial void CameUp(Isle isle);
     partial void RidesOut(ref float metresASecond, SeaNow sea, Vector2 heading);
     partial void Restless(ref bool none);
+    partial void LyingElsewhere(ref long coins);
+    partial void LeftBehind(string good, int count);
+    partial void OnTheStick(string good, ref bool cut);
     readonly List<(double played, double world, Vector2 at)> track = new();
     public readonly List<Passed> passed = new();
     readonly long coinsAtStart;
@@ -94,7 +97,15 @@ public sealed partial class EveningCrew
         if (world.city >= 0) e.cityKm = (int)sea.KmBetween(Home, world.city);
     }
 
-    long Coins => economy.Coins(purse, chest, cargo, kit, kept, provisions.stores);
+    long Coins
+    {
+        get
+        {
+            long coins = economy.Coins(purse, chest, cargo, kit, kept, provisions.stores);
+            LyingElsewhere(ref coins);
+            return coins;
+        }
+    }
 
     public float Reach => reachNow > 0f ? reachNow : boat == AskBoat.Raft ? raftReach : boat == AskBoat.Canoe ? rules.pace.canoeReachKm : 1000f;
 

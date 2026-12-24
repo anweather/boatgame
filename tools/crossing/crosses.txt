@@ -68,10 +68,15 @@ Chart/ChartRim.cs
 Chart/ChartSettings.cs
 Chart/SheetBox.cs
 City/Game/AboardHeard.cs
+City/Game/Animals/BeastMoves.cs
+City/Game/Animals/DogKnows.cs
+City/Game/Animals/SailsWatched.cs
+City/Game/ClothOnTheBoard.cs
 City/Game/CrossingFaces.cs
 City/Game/DeckFelt.cs
 City/Game/HomePosts.cs
 City/Game/NearDays.cs
+City/Game/NewHomePosts.cs
 City/Game/ShoreLine.cs
 City/Game/ShowsTheWay.cs
 City/Game/SpecialMoments.cs
@@ -79,6 +84,7 @@ City/Game/TalkHum.cs
 City/Game/VillageLaying.cs
 City/Game/WordsLaid.cs
 City/Game/WordsRoom.cs
+City/Game/YardTold.cs
 City/Look/CityBlockSkin.cs
 City/Look/CityMarketPlace.cs
 City/Scene/CapTownHours.cs
@@ -450,6 +456,7 @@ Look/AshoreShapes.cs
 Look/AshoreShapesBirds.cs
 Look/AshoreShapesMarks.cs
 Look/AshoreShapesSmall.cs
+Look/AshoreShapesYard.cs
 Look/BeachSands.cs
 Look/BirdKind.cs
 Look/FallenPalms.cs
@@ -648,10 +655,12 @@ Sound/WalkersHeard.cs
 Sound/WhaleRecipes.cs
 Sound/WhichPlays.cs
 Sound/WoodRecipes.cs
+Sound/YardRecipes.cs
 Strike/LightningStrike.cs
 Strike/StrikeTargets.cs
 Talk/CityDays.cs
 Talk/CityVoices.cs
+Talk/ClothWords.cs
 Talk/HandFirst.cs
 Talk/Murmur.cs
 Talk/PeopleLines.cs

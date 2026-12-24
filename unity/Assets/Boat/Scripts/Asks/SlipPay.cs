@@ -1,9 +1,9 @@
 using System;
 
-// Paying the wright for the next piece of the ship with the hands (-ship-on-the-slip with -trade, #1655): coins laid on the bench beside the tallies, a hand at a time, by whoever has them; nothing is taken until the whole of the piece's price lies there and the crew stands well enough; then the wright's hand comes down on it (Takes), the tally is cut (Cuts), and only when the knife is through is the piece paid for (Shipyard.Pay), what lay over left on the bench to be taken back. Taken back before the knife begins, the bargain is off. No words here: Answer says what happened, and the wright's lines are the city's. Kept by the host, as the coins are; what lies on the bench goes back into the purses it came from when the game is saved or the crew sails (GiveBack), so no coin is ever only on a bench.
+// Paying the wright for the next piece of the ship with the hands (-ship-on-the-slip with -trade, #1655): coins laid on the bench beside the tallies, a hand at a time, by whoever has them; nothing is taken until the whole of the piece's price lies there and the crew stands well enough; then the wright's hand comes down on it (Takes), the tally is cut (Cuts), and only when the knife is through is the piece paid for (Shipyard.Pay), what lay over given back. A crew its village has given to (VillageGift) that cannot pay has the next piece begun on its word (OnTheirWord, or all it has laid down and it is not enough): its coins go back to it, and what is owed is what the bench asks for next, paid the same way (Settled) before any other piece. Taken back before the knife begins, the bargain is off. No words here: Answer says what happened, and the wright's lines are the city's. Kept by the host, as the coins are; what lies on the bench goes back into the purses it came from when the game is saved or the crew sails (GiveBack), so no coin is ever only on a bench.
 public sealed class SlipPay
 {
-    public enum Answer { None, NotYet, StandingLow, Building, Taken, Cut, Refused }
+    public enum Answer { None, NotYet, StandingLow, Building, Taken, Cut, Refused, OnYourWord, Settled }
 
     public const float Takes = 1.4f, Cuts = 2.6f;
 
@@ -22,6 +22,11 @@ public sealed class SlipPay
 
     int Asked(out bool open)
     {
+        if (asks.yard is { owed: > 0 } owing)
+        {
+            open = true;
+            return owing.owed;
+        }
         var q = asks.yard?.Quote(asks.economy, asks.yard.city, asks.journal, null);
         open = q != null && q.Open && q.pieces.Count > 0;
         return q == null ? 0 : q.Total;
@@ -31,15 +36,24 @@ public sealed class SlipPay
 
     public Answer Lay(string player, int coins, double now)
     {
-        if (asks.yard == null || asks.yard.Left == 0 || Bargained || coins <= 0) return Answer.Refused;
+        if (asks.yard == null || asks.yard.Left == 0 && asks.yard.owed == 0 || Bargained || coins <= 0) return Answer.Refused;
         int moved = Math.Min(coins, asks.Purse(player).coins);
         if (moved <= 0 || !asks.Purse(player).MoveCoins(bench, moved)) return Answer.Refused;
         from[player] = (from.TryGetValue(player, out int had) ? had : 0) + moved;
         int price = Asked(out bool open);
-        if (!open) return asks.journal.Standing(asks.yard.city) < asks.yard.Next.standing ? Answer.StandingLow : Answer.Refused;
-        if (bench.coins < price) return Answer.NotYet;
+        if (!open) return asks.yard.Stands(asks.journal) < asks.yard.Next.standing ? Answer.StandingLow : Answer.Refused;
+        if (bench.coins < price) return asks.Purse(player).coins == 0 && OnTheirWord(player, now) ? Answer.OnYourWord : Answer.NotYet;
         begun = now;
         return Answer.Taken;
+    }
+
+    public bool Trusted => asks.yard != null && !Bargained && asks.yard.Trusts(asks.yard.city) && Asked(out bool open) > 0 && open;
+
+    public bool OnTheirWord(string player, double now)
+    {
+        if (!Trusted) return false;
+        GiveBack();
+        return asks.BeginOnTheirWord(player, now) > 0;
     }
 
     public int TakeBack(string player, double now)
@@ -63,7 +77,8 @@ public sealed class SlipPay
     {
         if (!Bargained || Cutting(now) < 1f) return Answer.None;
         begun = double.NaN;
-        int paid = asks.yard.Pay(asks.economy, asks.yard.city, asks.journal, bench, null, now);
+        bool settles = asks.yard.owed > 0;
+        int paid = settles ? asks.yard.Settle(asks.economy, asks.yard.city, bench) : asks.yard.Pay(asks.economy, asks.yard.city, asks.journal, bench, null, now);
         if (paid < 0)
         {
             GiveBack();
@@ -77,6 +92,6 @@ public sealed class SlipPay
             left -= back;
         }
         from.Clear();
-        return Answer.Cut;
+        return settles ? Answer.Settled : Answer.Cut;
     }
 }

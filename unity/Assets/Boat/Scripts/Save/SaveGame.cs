@@ -187,7 +187,7 @@ public class SaveGame
     public bool ChafeKept => version >= 32;
     public bool IceAboardKept => version >= 34;
     public bool RoguesKept => version >= 35;
-    public bool ShipStoryKept => version >= 36;
+    public bool ShipStoryKept => version >= 36 || shipStory.Length > 0;
     public bool SpokenKept => version >= 39;
     public bool ShoresKept => version >= 44;
     public bool SandKept => version >= 45;
@@ -195,6 +195,7 @@ public class SaveGame
     public const int LaidAtTheStart = 2, BothHands = 3;
 
     public int HandsKnown => version >= 37 ? handsLearnt : castaway is { begun: true, done: false } && castaway.logs <= LaidAtTheStart ? 0 : BothHands;
+    public bool AsksKept => version >= 38 || asks.Length > 0;
 
     public int Lifted(System.Func<Vector3, Vector3> onto) => Lifted(onto, onto);
 
@@ -283,7 +284,7 @@ public class SaveGame
         return this;
     }
 
-    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"(song|newHome|carried)\":\\s*\"\"", "");
+    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"(song|newHome|carried|shores)\":\\s*\"\"", "");
 
     public static string WithNoRuin(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"ruin\":\\s*\"\"", "");
 

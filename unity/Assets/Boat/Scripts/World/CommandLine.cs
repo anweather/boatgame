@@ -343,6 +343,7 @@ public static class CommandLine
         new("-town-nights", "citykind", "on (D66); -not town-nights: all nine great cities' nights in the same three oranges"),
         new("-views", "measure", "off"),
         new("-views-saved", "measure", "off"),
+        new("-village-animals", "city", "on (D66); -not village-animals: nobody in the home village keeps an animal, and the farms' beasts stand still (it needs -people and -home-village-made, the farms -island-homes; #99)"),
         new("-weather-pace", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-weather-start", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-wind-shadow", "sky", "on (D66); -not wind-shadow: the wind behind a high island as on the open sea"),

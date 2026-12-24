@@ -50,7 +50,7 @@ public class RecipesTests
             Assert.AreEqual(Noise.Top, peak, 1e-4f, r.name);
             n++;
         }
-        Assert.AreEqual(8 + 15 + 21 + 7 + 43 + 8 + 22, n);
+        Assert.AreEqual(8 + 15 + 21 + 7 + 48 + 8 + 22, n);
     }
 
     [Test]

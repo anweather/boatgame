@@ -8,6 +8,7 @@ Asks/CrewAsks.cs
 Asks/CrewBook.cs
 Asks/CrewHoards.cs
 Asks/Drawn/HoardPlaces.cs
+Asks/GiftCloth.cs
 Asks/HandAsks.cs
 Asks/HomeSea.cs
 Asks/HomeStall.cs
@@ -110,7 +111,16 @@ Chart/ChartTrack.cs
 Chart/KnownInSight.cs
 City/Game/AboardAlive.cs
 City/Game/AboardCost.cs
+City/Game/Animals/BeastDay.cs
+City/Game/Animals/Beasts.cs
+City/Game/Animals/FarmBeasts.cs
+City/Game/Animals/VillageAnimals.cs
+City/Game/Animals/VillageBeasts.cs
+City/Game/Animals/VillageBeastsDays.cs
+City/Game/Animals/VillageBeastsHands.cs
+City/Game/Animals/YardGround.cs
 City/Game/AshoreWay.cs
+City/Game/BoardStands.cs
 City/Game/CapCast.cs
 City/Game/CapFolkWay.cs
 City/Game/CapTownAlive.cs
@@ -148,6 +158,7 @@ City/Game/NearIsleGround.cs
 City/Game/NearIsleMade.cs
 City/Game/NearVillageAlive.cs
 City/Game/NewHomeAlive.cs
+City/Game/NewHomeApart.cs
 City/Game/PeopleCarried.cs
 City/Game/SingersAlive.cs
 City/Game/SlipWords.cs
@@ -159,6 +170,7 @@ City/Game/StormTakes.cs
 City/Game/TalkShown.cs
 City/Game/TalkTowns.cs
 City/Game/TalkTownsHome.cs
+City/Game/TalkTownsNewHome.cs
 City/Game/TalkWeather.cs
 City/Game/TownDoorsHeld.cs
 City/Game/TownGoodsTaken.cs
@@ -245,6 +257,7 @@ Goals/SongStory.cs
 Goals/SongTold.cs
 Goals/Stall.cs
 Goals/Trader.cs
+Goals/VillageGift.cs
 Goals/VillageWorks.cs
 Goals/YardOffers.cs
 Goals/YardQuote.cs
@@ -505,8 +518,12 @@ IslandMaker/City/NearVillage/NearVillageKit.cs
 IslandMaker/City/NearVillage/NearVillageMade.cs
 IslandMaker/City/NearVillage/NearVillageWorks.cs
 IslandMaker/City/NewVillage/NewCamp.cs
+IslandMaker/City/NewVillage/NewHomeEvening.cs
+IslandMaker/City/NewVillage/NewHomeFeet.cs
+IslandMaker/City/NewVillage/NewHomeLife.cs
 IslandMaker/City/NewVillage/NewHomeMade.cs
 IslandMaker/City/NewVillage/NewHomeStands.cs
+IslandMaker/City/NewVillage/NewLifeThings.cs
 IslandMaker/City/NewVillage/NewVillage.cs
 IslandMaker/City/NewVillage/RisingHome.cs
 IslandMaker/City/NewVillage/SpotFinder.cs

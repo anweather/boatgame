@@ -93,6 +93,25 @@ public static class AshoreWay
         Singers(at, turn, -plan.site.toSea, p => HomeVillageAlive.Ground(plan, p));
     }
 
+    public const double WalksDownFor = 240.0;
+
+    public static Vector3[][] Down(HomeVillagePlan plan, Func<int, LiveNow> now, Func<Vector2, Vector2, IReadOnlyList<Vector2>> way, Vector3[] beach)
+    {
+        var down = new Vector3[beach.Length][];
+        for (int who = 0; who < beach.Length; who++)
+        {
+            var n = now(who);
+            if (!n.seen) continue;
+            var line = new List<Vector3> { n.at };
+            var to = new Vector2(beach[who].x, beach[who].z);
+            foreach (var p in way(new Vector2(n.at.x, n.at.z), to))
+                if ((new Vector2(line[^1].x, line[^1].z) - p).magnitude > 0.05f) line.Add(On(plan, p));
+            if ((new Vector2(line[^1].x, line[^1].z) - to).magnitude > 0.05f) line.Add(beach[who]);
+            down[who] = line.ToArray();
+        }
+        return down;
+    }
+
     public static Vector3[] ToTheGangway(HomeVillagePlan plan, Vector2 pierFrom, Vector2 pierWay, float pierLong, Vector3 gangwayFoot)
     {
         const float deck = 1f;
