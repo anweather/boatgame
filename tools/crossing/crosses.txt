@@ -504,6 +504,11 @@ Look/ReefShape.cs
 Look/SwayPlan.cs
 Look/TreeLevels.cs
 Look/ZoneFlora.cs
+MadeIslands/CutIsles/CutHeard.cs
+MadeIslands/CutIsles/CutLine.cs
+MadeIslands/CutIsles/CutPlaces.cs
+MadeIslands/CutIsles/CutSwitch.cs
+MadeIslands/CutIsles/CutWind.cs
 MadeIslands/DoorFallWater.cs
 MadeIslands/HomeLaneFilled.cs
 MadeIslands/WildWoods.cs
@@ -791,5 +796,6 @@ World/Uneven.cs
 World/VoiceRoom.cs
 World/WaterFaces.cs
 World/WhaleHeard.cs
+World/WindTurned.cs
 World/WordsKept.cs
 World/World.cs

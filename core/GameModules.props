@@ -16,6 +16,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector2Int.cs"          Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector3.cs"             Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector4.cs"             Module="world" />
+    <GameModuleFile Include="$(Game)World/WindTurned.cs"                                          Module="world" />
     <GameModuleFile Include="$(Game)World/AboardKept.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/AfloatHeard.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/AirLooks.cs"                                    Module="world" />
@@ -290,6 +291,7 @@
     <GameModuleFile Include="$(Game)LandPlan/SkinBed.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkyOpenness.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SortedLevels.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/StoneLayers.cs"                                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SpireStood.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/StoneRest.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ThinGround.cs"                               Module="landplan" />
@@ -1174,6 +1176,14 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityWorkshops.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityYard.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityYardHomes.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CutIsles/CutHeard.cs"                             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CutIsles/CutIsle.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CutIsles/CutIsleWalls.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CutIsles/CutLand.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CutIsles/CutLine.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CutIsles/CutPlaces.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CutIsles/CutSwitch.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CutIsles/CutWind.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireBlade.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireIsle.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireLand.cs"                      Module="islandmaker" />
@@ -1297,6 +1307,11 @@
     <GameModuleFile Include="$(Game)MadeIslands/NearestCity.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/NewHomeLaid.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/Outlook.cs"                               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CutCliffs.cs"                                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CutFar.cs"                                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CutIslesHanded.cs"                                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CutWinds.cs"                                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/SolidPiece.cs"                                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/SpireCliffs.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/SpireFar.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/SpireIslesHanded.cs"                      Module="islandmaker" />

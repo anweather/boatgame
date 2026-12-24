@@ -325,7 +325,8 @@ function landOf(seq, v, sun, eye, forward, ownBed = true) {
     const blown = g._SeaWind, given = { ...g, _FallsWind: [blown[0] * blown[3], blown[1] * blown[3], 0, Number(v.world)], _FallsFacing: [land.fallsFacing?.[0], land.fallsFacing?.[1], shadedTo(land.fallsShade, sun), 0], unity_ObjectToWorld: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ...v.sets };
     for (const [name, count] of Object.entries(land.falls ?? {})) seq.step(`falls-${name}.vert.spv`, `falls-${name}`, reflects[`falls-${name}`], { globals: given, outputs: [into], depth: deep, draw: { mesh: `falls-${name}`, count }, images: { _BenchProbe: 'probe', _CameraDepthTexture: 'solidDeep' }, mix: true });
   };
-  return { globals, draw, cast, falls, images: { _LandShadowNear: 'landcastNear', _LandShadowFar: 'landcastFar' } };
+  const shades = { _BenchShadowNearMap: maps.Near.map, _BenchShadowFarMap: maps.Far.map, _BenchShadowTexels: [0.0004, 0.0008, 1 / ShadowSize, 0] };
+  return { globals, shades, draw, cast, falls, images: { _LandShadowNear: 'landcastNear', _LandShadowFar: 'landcastFar' } };
 }
 
 export function shadedTo(shade, [x, y, z], ways = 48, slopes = 14, steepest = 1.6) {
@@ -398,7 +399,7 @@ export function draw(v) {
     const wide = v.width * v.fine, high = v.height * v.fine;
     const land = v.land && landOf(seq, v, sea.globals._MainLightPosition.slice(0, 3), sea.globals._WorldSpaceCameraPos, cam.forward, !beach);
     const shore = beach && beachIn(seq, beach, { sun: sea.globals._MainLightPosition, eye: sea.globals._WorldSpaceCameraPos, forward: cam.forward, afloat: sea.globals._BenchAfloatHigh?.[0] ?? 0, look: v.sets._BeachLook?.[0] > 0, under: v.under });
-    const g = { ...sky.globals, ...v.mountain?.globals, ...sea.globals, ...behind.globals, ...land?.globals, ...shore?.globals, _MainLightColor: sun, ...lookOf(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...eyeGlobals(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8')), ...(v.under && underGlobals(sea.globals, behind.globals)), ...v.sets };
+    const g = { ...sky.globals, ...v.mountain?.globals, ...sea.globals, ...behind.globals, ...land?.globals, ...(v.landShades && land?.shades), ...shore?.globals, _MainLightColor: sun, ...lookOf(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...eyeGlobals(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8')), ...(v.under && underGlobals(sea.globals, behind.globals)), ...v.sets };
     const torch = v.torch && torchIn(cam, sea.globals._WorldSpaceCameraPos, v.torch), dimmed = torch ? torch.dim : 1;
     if (torch) Object.assign(g, torch.globals, { _MainLightColor: g._MainLightColor.map((x) => x * dimmed) });
     const lit = Object.fromEntries(Object.entries(behind.globals).filter(([n]) => /^unity_SH/.test(n)).map(([n, row]) => [n, (g[n] ?? row).map((x) => x * v.ambient * dimmed)]));
@@ -499,10 +500,10 @@ export function draw(v) {
     }
     const before = new Set(seq.missing);
     seq.unset.clear();
-    const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore), sea.globals._SeaFromHigh?.[0] > 0, stormSea, v.craft?.boat === 'ship');
+    const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore || v.landShades), sea.globals._SeaFromHigh?.[0] > 0, stormSea, v.craft?.boat === 'ship');
     if (!v.dry) seq.step(drawnBy.vert, drawnBy.name, drawnBy.reflect, {
       globals: g, outputs: ['lit'], depth: 'deep', draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
-      images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land || shore || v.under || craft || met ? 'solid' : 'behind', ...wakes, ...craft?.images, ...(shore && shore.shadows), ...((land || shore || v.under || craft) && { _CameraDepthTexture: 'solidDeep' }) },
+      images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land || shore || v.under || craft || met ? 'solid' : 'behind', ...wakes, ...craft?.images, ...(shore && shore.shadows), ...(v.landShades && land && { _BenchShadowNear: 'landcastNear', _BenchShadowFar: 'landcastFar' }), ...((land || shore || v.under || craft) && { _CameraDepthTexture: 'solidDeep' }) },
     });
     if (!craft) beside('lit', 'deep');
     land?.falls(reflects, g, 'lit', 'deep');

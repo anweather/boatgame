@@ -30,3 +30,8 @@ loads, R35); the valley isle's dress (`ValleyIsleDress`, I23: its biome, nature,
   landings, sites, the footpath from `IslandGrowth`'s trail, smoothed and left out within 2.4 m of an own way) and
   `MadeGround` its `covers` and `trodden`. Cities and kinds with no rules get none. `IslandPlan.planted` is a property, not
   a field, so `RaisedTheSameTests`' digests (public fields) stand. Tests `core/Tests.Integration.Islands/IslandPlantsTests`.
+- **The islands cut in two** (brief 421, `-cut-isles`, off): `CutIsles/`: `CutIsle` (the shape by seed and the cut's bearing: every opening a void with a wall and a floor; `Rock` the solid they leave,
+  `Ground` what the height map holds), `CutIsleWalls` (the numbers to turn: the bend, how wide the cut is at each height, skirts, valleys, the beach), `CutPlaces` (two a world, north and south of home), `CutLand` (biome and shape),
+  `CutWind` and `CutHeard` (the wind, the swell and the echo between the walls). Handed in by `CutIslesHanded` beside the spires (`IslandWorld.StandCuts`, `RockHanded.AndBeside`), skinned by `CutCliffs` through
+  `SolidPiece` (the spires' own piece maker, shared), far off `CutFar`. The sea asks the wind through `WindTurned` (`City/Game/CutWindInPlay`). Its layers dip by 0.09 to the east because `PeakRock.hlsl` paints its beds so.
+  Tests `CutIsleTests`, `CutWindTests`, `CutPlacesTests` (`core/Tests.Islandmaker/`), the way up `core/Tests.Measure/CutIsleWalkedTests`. Its page: `../../../../../docs/design/studies/an-island-cut-in-two/README.md`.

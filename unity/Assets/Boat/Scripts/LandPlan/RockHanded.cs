@@ -27,6 +27,12 @@ public sealed class RockHanded
 
     public static void Beside(Func<IMadeGround, RockHanded> others) => held = new All { town = held.town, beside = others };
 
+    public static void AndBeside(Func<IMadeGround, RockHanded> more)
+    {
+        var before = held.beside;
+        Beside(before == null ? more : ground => before(ground) ?? more(ground));
+    }
+
     public static bool Any => Volatile.Read(ref held) is { } all && (all.town != null || all.beside != null);
 
     public static RockHanded Of(IslandPlan plan)

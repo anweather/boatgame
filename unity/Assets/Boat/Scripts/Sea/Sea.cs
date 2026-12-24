@@ -274,15 +274,20 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         BlowWindShadow(now);
     }
 
-    public float Gust(Vector3 at)
+    float OpenGust(Vector3 at)
     {
         double now = GameClock.Now;
         if (now != gustsAt) Gusts(now);
-        float open = windGusts.At(at, weather.gusts);
-        return Shadowed ? windShadow.Gust(open, new Vector2(at.x, at.z)) : open;
+        return windGusts.At(at, weather.gusts);
     }
 
-    public Vector3 WindAt(Vector3 at) => Shadowed ? ShadowedWind(at) : weather.Wind * Gust(at);
+    public float Gust(Vector3 at)
+    {
+        float open = OpenGust(at);
+        return WindTurned.Share(at, weather.Wind, Shadowed ? windShadow.Gust(open, new Vector2(at.x, at.z)) : open);
+    }
+
+    public Vector3 WindAt(Vector3 at) => WindTurned.At(at, weather.Wind, Shadowed ? ShadowedWind(at) : weather.Wind * OpenGust(at));
 
     public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity) => SeaSampler.Sample(this, places, n, height, velocity);
 

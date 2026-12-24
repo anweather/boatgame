@@ -50,13 +50,6 @@ public sealed class SpireCliffs : IBrokenRock, IBeddedRock
 
     bool OnTheTown(Vector3 p) => isle.Great && PeakCliffs.Walked(p + TownOff);
 
-    Vector3 Out(Vector3 p, float e)
-    {
-        float x = isle.Rock(p + Vector3.right * e) - isle.Rock(p - Vector3.right * e), y = isle.Rock(p + Vector3.up * e) - isle.Rock(p - Vector3.up * e), z = isle.Rock(p + Vector3.forward * e) - isle.Rock(p - Vector3.forward * e);
-        var way = new Vector3(-x, -y, -z);
-        return way.sqrMagnitude > 1e-12f ? way.normalized : Vector3.up;
-    }
-
     static float Noise(float x, float y, float z, int salt) => PeakRock.Noise(x, y, z, salt);
 
     public const float SoilFacing = 0.7f;
@@ -72,56 +65,9 @@ public sealed class SpireCliffs : IBrokenRock, IBeddedRock
         return new Color32((byte)(int)(255f * wet), (byte)(int)(255f * tone), PeakRock.Wall, (byte)(int)(255f * open));
     }
 
-    public CliffPiece Piece(CliffKey key, out CliffSolid met)
-    {
-        float cell = key.Cell;
-        var skin = GorgeSkin.Made(isle.Rock, key.Lo, cell);
-        var piece = new CliffPiece { key = key, raw = skin.tris.Count / 3, lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue };
-        var part = new RockPart();
-        var place = new int[skin.at.Count];
-        int Placed(int v)
-        {
-            if (place[v] > 0) return place[v] - 1;
-            var p = skin.at[v];
-            var way = Out(p, Mathf.Min(0.5f, cell * 0.3f));
-            part.corners.Add(new CliffPiece.Corner { at = p, way = CliffPiece.Packed(way), look = Look(p, way) });
-            place[v] = part.corners.Count;
-            return place[v] - 1;
-        }
-        for (int t = 0; t < skin.tris.Count; t += 3)
-        {
-            if (Under(skin.at[skin.tris[t]]) && Under(skin.at[skin.tris[t + 1]]) && Under(skin.at[skin.tris[t + 2]])) continue;
-            for (int c = 0; c < 3; c++) part.tris.Add(Placed(skin.tris[t + c]));
-        }
-        met = key.level is CliffKey.Feet or CliffKey.Near ? Solid(key, part) : null;
-        part.curtain = part.tris.Count;
-        part.Hang(cell);
-        foreach (var c in part.corners) (piece.lo, piece.hi) = (Vector3.Min(piece.lo, c.at), Vector3.Max(piece.hi, c.at));
-        if (part.corners.Count == 0) piece.lo = piece.hi = key.Middle;
-        piece.rock = part.Done();
-        piece.ground = new RockPart().Done();
-        return piece;
-    }
+    public CliffPiece Piece(CliffKey key, out CliffSolid met) => SolidPiece.Of(key, isle.Rock, Look, Under, OnTheTown, out met);
 
     bool Under(Vector3 local) => local.y < Drawn(local.x, local.z) - Sunk;
-
-    CliffSolid Solid(CliffKey key, RockPart part)
-    {
-        var tris = new List<int>(part.tris.Count);
-        var lo = Vector3.one * float.MaxValue;
-        var hi = Vector3.one * float.MinValue;
-        for (int t = 0; t < part.tris.Count; t += 3)
-        {
-            if (OnTheTown((part.corners[part.tris[t]].at + part.corners[part.tris[t + 1]].at + part.corners[part.tris[t + 2]].at) / 3f)) continue;
-            for (int c = 0; c < 3; c++)
-            {
-                tris.Add(part.tris[t + c]);
-                (lo, hi) = (Vector3.Min(lo, part.corners[part.tris[t + c]].at), Vector3.Max(hi, part.corners[part.tris[t + c]].at));
-            }
-        }
-        if (tris.Count == 0) lo = hi = key.Middle;
-        return new CliffSolid { key = key, at = part.corners.Select(c => c.at).ToArray(), tris = tris.ToArray(), lo = lo, hi = hi, stones = new List<CliffStone>() };
-    }
 }
 
 public sealed class SpireChunks : RockChunks
