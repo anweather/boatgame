@@ -1,6 +1,6 @@
 # The last small things on the ground (#1709)
 
-Six mends, a commit each, before beside after at 1600 by 900. They are laid on `stack/1224-after` (d92bc1927), which holds the ground underfoot; the ten mends of the first three hours come in with them.
+Six mends, a commit each, before beside after at 1600 by 900. They are laid on `stack/1224-after` (f7ce41ced) and differ from it by themselves alone.
 
 | | Mend | What it was |
 |---|---|---|
@@ -35,3 +35,9 @@ Told nothing, six places by day. Neither named the oval, the burnt hill, the min
 - The sea's height near a beach changed where boats and swimmers stand as well, a few metres offshore while the wash runs up. Not played.
 - From 2.4 km the far shape of an island still has its old colours: brown may turn green as one comes near.
 - Towns' own ground still has the look's word on for its far parts.
+
+## For whoever merges
+
+- With `chore/fewer-shader-forms`: in `RunningSand.EverDrawn` and its test, sand running **must be kept without** what lies near the eye (`LAND_UNDERFOOT` off), or the far beach has no form to be drawn by in a build while the wind blows.
+- `MadeLookTests.NothingOnTheFirstCrossingsAndCitiesIsDrawnWithoutItsLook` fails (467 rocks), as the ten mends' report says it did before them. `BigIslandTests` and the island maker's tests of trails, biomes and grounds ran out of time here and gave no answer.
+- Home's paintings: `PlainGrain`, a class of this branch's first merge, is gone; the stack's own settling stands.
