@@ -25,7 +25,6 @@ public sealed partial class CliffRockStep : RaisingStep
         public readonly List<Chunk> mid = new();
         public HashSet<ForestRock.Key> fineListed;
         public readonly Dictionary<ForestRock.Key, Chunk> fine = new();
-        public int fineMade;
         public bool busy;
     }
 
