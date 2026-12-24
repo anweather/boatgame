@@ -26,6 +26,7 @@ export class Heaven {
   }
 
   hourOf(sun, t, dusk) {
+    if (this.led) return this.led();
     if (!this.nights || t <= Evening[0][0]) return this.clouds.like(sun, this.morning);
     const own = this.clouds.like(t < 1 ? sun : dusk, this.morning);
     return { hour: eveningHour(Math.min(t, 2), own.hour), turn: own.turn };
@@ -36,7 +37,7 @@ export class Heaven {
     this.clouds.rim = this.rim ?? 0;
     const now = performance.now(), ms = this.last ? now - this.last : 0, key = [...sun, t, this.morning ? 1 : 0].map((v) => v.toFixed(3)).join();
     if (this.sunWas !== key) Object.assign(this, { sunWas: key, as: this.hourOf(sun, t, dusk) });
-    this.clouds.makes({ eye: [eye[0], this.above ? Math.max(InCloud, eye[1] + this.lift) : eye[1] + this.lift, eye[2]], way, up, fov, clock, wide, deep, hour: this.as.hour, turn: this.as.turn, ms });
+    this.clouds.makes({ eye: [eye[0], this.above ? Math.max(InCloud, eye[1] + this.lift) : eye[1] + this.lift, eye[2]], way, up, fov, clock, wide, deep, ...(this.clock ? { clock: this.clock() } : {}), hour: this.as.hour, turn: this.as.turn, ms });
     if (this.stands) this.much = this.unseen ? 1 : Math.min(1, this.much + Math.min(ms, 100) / FadesIn);
     this.last = now;
   }

@@ -4,6 +4,8 @@ const rad = (d) => (d * Math.PI) / 180;
 export const linear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 
 export function hourAt(hours, t) {
+  const own = hours.told?.();
+  if (own) return { ...own };
   const at = [...(hours.before ?? []).map((o) => [o.at, o]), [0, hours.noon], [0.5, hours.low], [1, hours.dusk], ...(hours.after ?? []).map((o) => [o.at, o])], i = Math.max(1, Math.min(at.length - 1, at.findIndex(([when]) => when >= t) === -1 ? at.length - 1 : at.findIndex(([when]) => when >= t)));
   const [[from, a], [to, b]] = [at[i - 1], at[i]], k = Math.max(0, Math.min(1, (t - from) / (to - from))), h = {}, s = k * k * (3 - 2 * k);
   for (const key of Object.keys(a)) if (key !== 'folk' && key !== 'sea' && key !== 'at' && b[key] !== undefined) h[key] = mix(a[key], b[key], s);

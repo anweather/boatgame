@@ -46,7 +46,7 @@ export class Clouds {
     Object.assign(this, { shaders, light });
     const plain = ['fields', 'wander', 'warp', 'push', 'table', 'tone', 'sky', 'resolve', 'airs'];
     onStep('the shaders');
-    const own = { layer: [Plain, Layer], far: [Plain, Far], coming: [Plain, Coming], near: [Plain, Near], shown: [Plain, Shown], behind: [Behind, Shown], veil: [Veiling, Veil] };
+    const own = { layer: [Plain, this.sees?.(Layer) ?? Layer], ...(this.opened ? { opened: [Plain, this.opened(Layer)] } : {}), far: [Plain, Far], coming: [Plain, Coming], near: [Plain, Near], shown: [Plain, Shown], behind: [Behind, Shown], veil: [Veiling, Veil] };
     for (const [name, [vert, frag]] of Object.entries(own)) this.programs[name] = this.linking(name, vert, frag);
     await Promise.all([this.taken(light.pictures), this.weather(weather, moon), ...plain.map((n) => this.program(n)), ...Object.keys(own).map((n) => this.ready(n))]);
     this.fieldsMade();
@@ -322,9 +322,14 @@ export class Clouds {
       clock, turned, eye, forward, tans, from, right, over, hour, wide, deep,
       told: {
         ...sky, ...Tone, _WorldSpaceCameraPos: from, _SkyTableEye: [eye[1]], _SkyTableSize: [192, 108], _CloudViewRight: right, _CloudViewUp: over, _CloudViewForward: forward, _CloudViewTan: tans,
-        _FarHaze: haze, unity_FogColor: [...this.mean(haze), 1], _ScaledScreenParams: [wide, deep, 1 + 1 / wide, 1 + 1 / deep],         unity_MatrixInvV: [...right, 0, ...over, 0, ...forward.map((v) => -v), 0, ...from, 1], glstate_matrix_projection: [1 / tans[0], 0, 0, 0, 0, 1 / tans[1], 0, 0, 0, 0, -1, -1, 0, 0, 0, 0],
+        _FarHaze: haze, unity_FogColor: [...this.mean(haze), 1], _ScaledScreenParams: [wide, deep, 1 + 1 / wide, 1 + 1 / deep],         unity_MatrixInvV: [...right, 0, ...over, 0, ...forward.map((v) => -v), 0, ...from, 1], glstate_matrix_projection: [1 / tans[0], 0, 0, 0, 0, 1 / tans[1], 0, 0, 0, 0, -1, -1, 0, 0, 0, 0], ...(this.leads?.(from) ?? {}),
       },
     };
+  }
+
+  turnedBy(turn, [x, y, z]) {
+    const s = Math.sin(turn), c = Math.cos(turn);
+    return [x * c + z * s, y, z * c - x * s];
   }
 
   haze(sky) {
@@ -445,14 +450,14 @@ export class Clouds {
     pictures._CloudsTex = next.pictures[0];
     pictures._CloudRaysTex = next.pictures[1];
     this.pass('sky', sky, { ...told, _CloudStepScale: [1] }, pictures);
-    this.pass('layer', laid, { ...frame, ...this.shaded(now) }, { sky: sky.pictures[0], clouds: next.pictures[0], far: farNext.pictures[0], noise: this.pictures._CloudFoot });
+    this.pass(this.opens?.() ? 'opened' : 'layer', laid, { ...frame, ...this.shaded(now) }, { sky: sky.pictures[0], clouds: next.pictures[0], far: farNext.pictures[0], noise: this.pictures._CloudFoot });
     const toned = this.target('toned', wide, deep, ['four']);
     this.pass('tone', toned, told, { _BlitTexture: laid.pictures[0] });
   }
 
   flashed(clock) {
     if (skyOf(this.now.weather) !== 'storm') return { flash: [0, 0, 0], flashAt: [0, 0, 0, 0] };
-    const [east, north] = this.light.weathers[this.now.weather].moons.full.still._StormAfar;
+    const [east, north] = this.stormAt ?? this.light.weathers[this.now.weather].moons.full.still._StormAfar, often = this.flashesOf ?? FlashesOf;
     let best = 0, at = [0, 0, 0, 0];
     for (let n = Math.floor(clock / Spell), k = n - 1; k <= n; k++) {
       const luck = (i) => {
@@ -460,7 +465,7 @@ export class Clouds {
         return x - Math.floor(x);
       };
       const s = clock - (k + luck(1) * 0.9) * Spell, h = luck(2);
-      if (luck(0) > FlashesOf || s < 0 || s > 0.6) continue;
+      if (luck(0) > often || s < 0 || s > 0.6) continue;
       const second = 0.08 + 0.07 * h, third = 0.2 + 0.12 * h, f = Math.min(1, Math.exp(-s / 0.04) + (s > second ? 0.7 * Math.exp(-(s - second) / 0.04) : 0) + (s > third ? 0.5 * Math.exp(-(s - third) / 0.05) : 0));
       if (f <= best) continue;
       best = f;
@@ -471,6 +476,6 @@ export class Clouds {
 
   shaded(now) {
     const m = this.mountain, at = m && now.turned([m.at[0], m.top, m.at[1]]);
-    return { ...this.flashed(now.clock), paler: [this.paler ?? 0], rim: [this.rim ?? 0], eye: [0, now.eye[1], 0], peak: m ? [at[0] - now.eye[0], m.top, at[2] - now.eye[2], m.slope] : [0, 0, 0, 0] };
+    return { ...this.flashed(this.leads ? performance.now() / 1000 : now.clock), ...this.tells, paler: [this.paler ?? 0], rim: [this.rim ?? 0], eye: [0, now.eye[1], 0], peak: m ? [at[0] - now.eye[0], m.top, at[2] - now.eye[2], m.slope] : [0, 0, 0, 0] };
   }
 }

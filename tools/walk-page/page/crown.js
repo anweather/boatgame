@@ -221,7 +221,7 @@ export class Crown {
   told(all, t, shared) {
     const beat = Math.floor(shared / 2.6), on = lucky(beat * 0.731) < 0.62, s = (shared / 2.6 - beat) * 2.6, start = lucky(beat * 1.93) * 1.4, q = s - start, night = soft(0.4, 0.9, all.stars);
     const flash = on && q > 0 ? (Math.exp(-q * 9) + 0.8 * Math.exp(-Math.abs(q - 0.19) * 22) + 0.35 * Math.exp(-Math.abs(q - 0.42) * 14)) * night * 1.5 : 0;
-    return { ...all, puffs: this.puffs, mist: this.mist, rise: risen(t), bank: this.f.bank ?? [150, 268, 118, 150], flash, tower: [-250, -2700, 1150], storm: [-900 + 1300 * lucky(beat * 0.37), -3300 + 1200 * lucky(beat * 0.53), 520 + 480 * lucky(beat * 0.91)] };
+    return { ...all, puffs: this.puffs, mist: this.mist, rise: this.risesTo?.() ?? risen(t), bank: this.f.bank ?? [150, 268, 118, 150], flash, tower: [-250, -2700, 1150], storm: [-900 + 1300 * lucky(beat * 0.37), -3300 + 1200 * lucky(beat * 0.53), 520 + 480 * lucky(beat * 0.91)] };
   }
 
   sea(all, cam, height, counted) {

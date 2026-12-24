@@ -31,6 +31,8 @@ tools/sealook/refs/
 __pycache__/
 tools/atlas/out/
 tools/loop/out/
+tools/above-page/out/
+tools/above-page/build/
 tools/nature/out/
 
 # the backlog's copy of the issues (tools/work/backlog.mjs fetch, T72)

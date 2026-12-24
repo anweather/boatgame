@@ -16,7 +16,7 @@ export const Lifts = 120, HoistLasts = 46, HoistWaits = 1.4;
 export const Spots = {
   quay: ['the-way-up', [84, 1.85, 45.5], [86, 6, 64]], out: ['the-way-up', [979, 321.2, 516], [1011, 350, 544]], shoulder: ['the-way-up', [1096, 406.1, 652], [1096, 430, 700]],
   hanging: ['peak-hanging', [154, 4.04 - Lifts, 82.05], [60, 20, 40]], boards: ['peak-hanging', [154, 4.04, 86.6], [100, 16, 92]], bench: ['peak-hanging', [63.4, 27.02, 73.4], [100, 24, 92]], lip: ['peak-hanging', [28, 20.03, 111.2], [0, 18, 111.2]], ladder: ['peak-hanging', [131, 24.04, 92.6], [143, 34, 93]],
-  crown: ['peak-crown', [250, 4.2, 180], [300, 30, 215]], green: ['peak-crown', [318, 57.2, 277], [340, 58, 277]], bowl: ['peak-crown', [272, 96.2, 374], [248, 96, 376]],
+  crown: ['peak-crown', [250, 4.2, 180], [300, 30, 215]], seat: ['peak-crown', [240.9, 96.4, 351.6], [225, 92, 330]], green: ['peak-crown', [318, 57.2, 277], [340, 58, 277]], bowl: ['peak-crown', [272, 96.2, 374], [248, 96, 376]],
 };
 
 export const seaBy = ({ peak, crown }) => !crown && (!peak || !!peak.said.way);
@@ -103,6 +103,7 @@ export class Mountain {
 
   async opens(still) {
     if (this.small && !location.hash.includes('great')) return;
+    if (this.atOnce) return void (this.way.heaven = this.pieces[0].drawn.opens());
     const waits = (s) => new Promise((r) => setTimeout(r, s * 1000)), began = performance.now();
     while (still() && ((!this.whole && performance.now() - began < 60000) || !this.way.clouds.ready())) await waits(0.5);
     await waits(2);

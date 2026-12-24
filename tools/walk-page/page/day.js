@@ -1,0 +1,384 @@
+// A whole day above the clouds, sat through (the page `a-day-above-the-clouds`): one sits on a bench at the crown beside somebody of the town while dayplan.js's hours go by in the game's own clouds and light; the head turns as far as a neck does and comes back; any walking key gets one up and stops the clock where it stands. Here are the bench, the one beside, the hour told to the clouds, the light and the town, the hole with its sail, the two shadows with the ring of colours, the white that passes through, and what is heard of them. It hangs on a place by `day` in places.json; a page without that never loads it.
+import { linked, program, told } from './gl.js';
+import { hourAt } from './light.js';
+import { shared } from './shaders.js';
+import { Villager } from './life.js';
+import { beatsOf, Hummed } from './talk.js';
+import { clamp, dayAt, gazeAt, highOf, Long, looksAt, own, saidOn, soft, Turn, wayOf } from './dayplan.js';
+
+export const Bench = { eye: [239.1, 0, 349.95], beside: [238.02, 0, 350.14], floor: 96.02, high: 0.44, faces: (200 * Math.PI) / 180 };
+const EyeOver = 0.78, NeckSide = 1.25, NeckUp = 0.62, NeckDown = 0.75, LetsGo = 1.5, Rate = 24000;
+const mix = (a, b, u) => a + (b - a) * u, turned = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+const blend = (a, b, u) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, typeof v === 'number' && typeof b[k] === 'number' ? mix(v, b[k], u) : Array.isArray(v) && Array.isArray(b[k]) ? v.map((x, i) => mix(x, b[k][i], u)) : v]));
+
+export function lookAt(hours, sun, moon, morning) {
+  const high = highOf(sun), of = (t) => hourAt(hours, t), keys = morning ? [[-15, 2], [-5, 1.3], [7, -0.5], [44, 0]] : [[-15, 2], [-5, 1.3], [4, 1], [15, 0.5], [44, 0]], i = Math.max(1, keys.findIndex(([at], k) => k === keys.length - 1 || at >= high)), [a, b] = [keys[i - 1], keys[i]], u = soft(a[0], b[0], high), h = blend(of(a[1]), of(b[1]), u), night = 1 - soft(-13, -7, high);
+  h.sunLight = h.sunLight.map((v) => v * (night > 0 ? night * soft(1, 14, highOf(moon)) : soft(-1.7, 2.5, high)));
+  h.sun = night > 0 ? moon : sun;
+  h.up = high;
+  return h;
+}
+
+const boards = {
+  vert: `uniform mat4 seen;
+layout(location=0) in vec3 place;
+layout(location=1) in vec3 facing;
+layout(location=2) in vec3 tint;
+out vec3 at, normal, own;
+void main() {
+  at = place;
+  normal = facing;
+  own = tint;
+  gl_Position = seen * vec4(place, 1.0);
+}`,
+  frag: `${shared.air}
+in vec3 at, normal, own;
+out vec4 colour;
+void main() {
+  vec3 n = normalize(normal);
+  float runs = own.r > own.b * 1.6 ? noise(vec2(at.x * 3.0, at.z * 90.0 + at.y * 60.0)) * 0.5 + noise(vec2(at.x * 9.0, at.z * 33.0 + at.y * 41.0)) * 0.5 : fbm(at.xz * 3.0 + at.y * vec2(2.3, 3.1)) * 1.1 + 0.25 * noise(at.xz * 60.0 + at.y * 47.0) - 0.05;
+  vec3 c = own * (0.68 + 0.5 * runs) * (skyLight(n) * (n.y < -0.5 ? 0.35 : 0.9) + sunLight * clamp(dot(n, sunWay), 0.0, 1.0));
+  colour = toned(hazed(c, at));
+}`,
+};
+
+const near = {
+  vert: `uniform mat4 back;
+out vec3 way;
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)) * 2.0 - 1.0;
+  way = back[0].xyz * p.x + back[1].xyz * p.y + back[3].xyz;
+  gl_Position = vec4(p, 0.995, 1.0);
+}`,
+  frag: `${shared.air}
+uniform float glory, passes, white;
+in vec3 way;
+out vec4 colour;
+float limb(vec2 p, vec2 a, vec2 b, float r) {
+  vec2 q = p - a, l = b - a;
+  return length(q - l * clamp(dot(q, l) / dot(l, l), 0.0, 1.0)) - r;
+}
+float sitter(vec2 p) {
+  float s = min(limb(p, vec2(0.0), vec2(0.0, -0.03), 0.125), min(limb(p, vec2(-0.13, -0.38), vec2(-0.1, -0.86), 0.17), limb(p, vec2(0.13, -0.38), vec2(0.1, -0.86), 0.17)));
+  s = min(s, min(limb(p, vec2(-0.29, -0.36), vec2(-0.36, -0.8), 0.07), limb(p, vec2(0.29, -0.36), vec2(0.36, -0.8), 0.07)));
+  return min(s, min(limb(p, vec2(-0.12, -0.95), vec2(-0.14, -1.45), 0.1), limb(p, vec2(0.12, -0.95), vec2(0.14, -1.45), 0.1)));
+}
+void main() {
+  vec3 d = normalize(way), to = -sunWay;
+  float facing = dot(d, to), about = atan(d.x, -d.z);
+  vec2 drift = vec2(about * 3.0 - passes * 0.05, d.y * 5.0 + passes * 0.012);
+  float wisps = fbm(drift + 0.6 * fbm(drift * 2.0 - passes * 0.03)), thick = glory * smoothstep(0.02, -0.16, d.y) * smoothstep(0.12, 0.5, wisps + 0.42 * smoothstep(0.75, 0.97, facing));
+  if (white > 0.0) {
+    float runs = fbm(vec2(about * 4.0 - passes * 0.35, d.y * 7.0) + 0.7 * wisps);
+    colour = vec4(toned((skyMean * 1.1 + skyLight(vec3(0.0, 1.0, 0.0)) * 0.6) * (0.75 + 0.65 * runs)).rgb, white * (0.18 + 0.5 * runs));
+    return;
+  }
+  if (thick < 0.003) discard;
+  vec3 lit = skyMean * 0.95 + sunLight * 0.36;
+  lit = mix(lit, vec3(dot(lit, vec3(0.3, 0.5, 0.2))) * vec3(1.03, 1.0, 0.98), 0.6) * (0.86 + 0.3 * wisps);
+  float dark = 0.0;
+  vec3 ring = vec3(0.0);
+  if (facing > 0.8) {
+    vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), to)), up = cross(to, side);
+    vec2 p = vec2(dot(d, side), dot(d, up)) / facing * 7.6;
+    float all = min(min(sitter(p), sitter(p * 1.04 + vec2(-0.86, 0.05))), limb(p, vec2(-0.55, -0.98), vec2(1.45, -0.98), 0.045)), off = acos(clamp(facing, -1.0, 1.0));
+    dark = smoothstep(0.1, -0.07, all) * 0.62 + 0.2 * exp(-max(all, 0.0) * 2.6) * smoothstep(0.35, 0.75, noise(vec2(atan(p.x, p.y) * 9.0, passes * 0.05)));
+    vec3 x = off / (vec3(1.0, 0.82, 0.68) * 0.044);
+    ring = exp(-(x - 2.05) * (x - 2.05) * 5.0) + 0.4 * exp(-(x - 3.75) * (x - 3.75) * 4.0) + 0.3 * exp(-x * x * 0.8);
+  }
+  vec3 c = lit * mix(vec3(1.0), vec3(0.36, 0.43, 0.56), dark) + ring * sunLight * 0.2;
+  colour = vec4(toned(c).rgb, clamp(thick * 0.8, 0.0, 0.92));
+}`,
+};
+
+const Sees = `uniform vec4 sail;
+uniform vec3 moonWay;
+vec3 sailed(vec3 seen, vec3 d, float t) {
+  if (sail.w <= 0.0 || t > 14000.0) return seen;
+  vec2 at = d.xz * t - sail.xy, along = vec2(sin(sail.z), cos(sail.z)), across = vec2(along.y, -along.x);
+  float back = -dot(at, along), aside = abs(dot(at, across)), wake = smoothstep(10.0, 40.0, back) * exp(-back / 420.0) * (0.75 * smoothstep(9.0 + back * 0.045, 3.0 + back * 0.03, aside) + smoothstep(7.0, 2.0, abs(aside - 6.0 - back * 0.13)));
+  vec2 to = normalize(sail.xy), beside = vec2(to.y, -to.x);
+  float far = length(sail.xy), high = d.y * far / max(length(d.xz), 1e-4) + _WorldSpaceCameraPos.y, off = dot(d.xz * far / max(dot(d.xz, to), 1e-4), beside);
+  float cloth = step(3.0, high) * smoothstep(1.0, 0.0, (abs(off - 2.0) - 15.0 * (1.0 - high / 46.0)) / 3.0) * step(high, 46.0), hull = step(abs(off), 17.0) * step(-3.0, high) * step(high, 4.0);
+  vec3 lit = _AmbientTop * 0.7 + _SunColor * 0.5;
+  seen = mix(seen, lit * 0.75, clamp(wake, 0.0, 0.7) * sail.w);
+  seen = mix(seen, vec3(0.05, 0.035, 0.025) * lit, hull * sail.w);
+  return mix(seen, lit * vec3(1.05, 1.0, 0.9), cloth * sail.w);
+}
+vec3 seaSeen(`;
+
+const Opens = `uniform vec4 gap, gapWay;
+vec4 parted(vec4 c, vec3 d) {
+  if (d.y > -0.12) return c;
+  float shut = 0.0, first = 0.0, hit = farAt(far, uv);
+  for (int k = 0; k < 6; k++) {
+    float down = _WorldSpaceCameraPos.y - mix(2150.0, 1900.0, float(k) / 5.0);
+    vec2 p = d.xz * (k == 0 ? min(hit, down / -d.y) : down / -d.y), q = p - gap.xy, w = p + _WorldSpaceCameraPos.xz;
+    float r = length(vec2(dot(q, gapWay.xy) / gap.z, dot(q, vec2(gapWay.y, -gapWay.x)) / gap.w));
+    r += 0.75 * grain(w / 5200.0) + 0.42 * grain(w.yx / 1700.0 + 0.4) + 0.22 * grain(w / 610.0 + float(k) * 0.23);
+    float closed = smoothstep(gapWay.z - 0.16, gapWay.z + 0.05, r);
+    if (k == 0) first = closed;
+    shut = max(shut, closed);
+  }
+  return vec4(c.rgb * shut * mix(1.0, mix(0.8, 1.0, first), shut), 1.0 - (1.0 - c.a) * shut);
+}
+`;
+
+export const parting = (text) => {
+  const made = withSail(text), reads = 'vec4 c = texture(clouds, uv);', main = 'void main() {';
+  if (!made.includes(reads)) throw new Error('the clouds\' layer reads its clouds another way now');
+  const ends = 'return mix(haze, seen, exp(-t / 26000.0));';
+  return made.replace(ends, 'return mix(dot(haze, vec3(0.3, 0.5, 0.2)) * vec3(0.5, 0.78, 1.12), seen * vec3(1.0, 1.35, 1.5), exp(-t / 34000.0));').replace(reads, `${reads}\n  c = parted(c, d);`).replace(main, Opens + main);
+};
+
+export const withSail = (text) => {
+  const from = 'vec3 seaSeen(', ends = 'return mix(haze, seen, exp(-t / 26000.0));';
+  if (!text.includes(from) || !text.includes(ends)) throw new Error('the clouds\' layer draws its sea another way now');
+  const twice = 'if (rim > 0.0) seen = mix(seen, texture(sky, uv + vec2(0.0, 0.05 / _CloudViewTan.y)).rgb, rim * ';
+  if (!text.includes(twice)) throw new Error('the clouds\' layer lays its far edge another way now');
+  return text.replace(twice, 'vec3 above = normalize(look + 0.1 * _CloudViewUp);\n  float discs = smoothstep(0.045, 0.1, acos(clamp(max(dot(above, _SunDirection), dot(above, moonWay)), -1.0, 1.0)));\n  if (rim > 0.0) seen = mix(seen, texture(sky, uv + vec2(0.0, 0.05 / _CloudViewTan.y)).rgb, discs * rim * ').replace(from, Sees).replace(ends, `seen = sailed(seen, d, t);\n  ${ends}`);
+};
+
+function benchMade(floor) {
+  const out = [], [x0, z0] = [0, 2].map((k) => (Bench.eye[k] + Bench.beside[k]) / 2), along = Math.atan2(Bench.eye[2] - Bench.beside[2], Bench.eye[0] - Bench.beside[0]), spun = ([p, q, r], a) => [p * Math.cos(a) + r * Math.sin(a), q, r * Math.cos(a) - p * Math.sin(a)];
+  const box = ([x, y, z], half, turn, tint) => {
+    const put = (n, a, b) => {
+      for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) {
+        const at = spun(spun(n.map((v, k) => (v + a[k] * i + b[k] * j) * half[k]), turn).map((v, k) => v + [x, y, z][k]), -along);
+        out.push(at[0] + x0, at[1] + floor, at[2] + z0, ...spun(n, turn - along), ...tint);
+      }
+    };
+    for (const e of [-1, 1]) {
+      put([e, 0, 0], [0, 1, 0], [0, 0, 1]);
+      put([0, e, 0], [1, 0, 0], [0, 0, 1]);
+      put([0, 0, e], [1, 0, 0], [0, 1, 0]);
+    }
+  };
+  box([0, Bench.high - 0.035, -0.1], [1.25, 0.035, 0.095], 0.01, [0.2, 0.135, 0.085]);
+  box([0.03, Bench.high - 0.04, 0.11], [1.21, 0.035, 0.1], -0.008, [0.17, 0.115, 0.075]);
+  for (const e of [-0.86, 0.9]) box([e, 0.18, 0], [0.17, 0.2, 0.18], 0.2 * e, [0.24, 0.21, 0.17]);
+  for (const [x, z, w, d, turn, down] of [[-0.8, -0.22, 0.62, 0.66, 0.05, 0], [0.5, -0.2, 0.68, 0.7, -0.04, 0.012], [-0.15, 0.62, 1.1, 0.34, 0.03, 0.03]]) box([x, -0.5 - down, z], [w, 0.5, d], turn, [0.25, 0.22, 0.175]);
+  return new Float32Array(out);
+}
+
+export function caw(rate, seed) {
+  const n = Math.round(rate * 0.42), d = new Float32Array(n), base = 520 + 120 * own(seed, 1);
+  let phase = 0, a = 0, b = 0, c = 0, e = 0, hiss = seed * 7919 + 1;
+  for (let i = 0; i < n; i++) {
+    const u = i / n, hz = base * (1 + 0.16 * Math.sin(Math.PI * Math.min(1, u * 1.5)) - 0.2 * u);
+    hiss = (Math.imul(hiss, 1664525) + 1013904223) | 0;
+    phase += (hz / rate) * (1 + 0.09 * (hiss / 2147483648));
+    const saw = ((phase % 1) * 2 - 1) * (0.6 + 0.4 * Math.sin(phase * Math.PI)), x = saw + 0.35 * (hiss / 2147483648), at = [1350 - 200 * u, 2500], r = 0.965;
+    const y = x * 0.06 + 2 * r * Math.cos((2 * Math.PI * at[0]) / rate) * a - r * r * b, z = x * 0.03 + 2 * r * Math.cos((2 * Math.PI * at[1]) / rate) * c - r * r * e;
+    [b, a, e, c] = [a, y, c, z];
+    d[i] = (y + 0.5 * z) * soft(0, 0.12, u) * (1 - soft(0.6, 1, u));
+  }
+  const top = d.reduce((m, v) => Math.max(m, Math.abs(v)), 1e-6);
+  return d.map((v) => (v / top) * 0.5);
+}
+
+export class Day {
+  constructor({ number, second = 0, words }) {
+    Object.assign(this, { number, s: second, words, sits: false, begun: false, turn: [0, 0], turnedAt: -99, clock: 0, spoke: new Set(), rest: null, held: null, cawed: -1, plan: dayAt(number, second) });
+  }
+
+  joins({ mountain, piece, folk, data }) {
+    const { drawn, town } = piece, { gl } = drawn, floor = Bench.floor;
+    Object.assign(this, { mountain, piece, gl, floor, data, boards: linked(gl, program(gl, boards)), near: linked(gl, program(gl, near)), empty: gl.createVertexArray(), hours: { ...town.facts.hours } });
+    const made = benchMade(floor), vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, made, gl.STATIC_DRAW);
+    for (const k of [0, 1, 2]) {
+      gl.enableVertexAttribArray(k);
+      gl.vertexAttribPointer(k, 3, gl.FLOAT, false, 36, k * 12);
+    }
+    gl.bindVertexArray(null);
+    this.bench = { vao, n: made.length / 9, draw: (all, counted) => this.benched(all, counted) };
+    for (const p of mountain.pieces) this.tells(p);
+    this.seats(folk);
+    const bank = mountain.bank.bind(mountain);
+    mountain.bank = (eye) => (this.leads && this.plan.white > 0 ? { grey: this.plan.white, gold: 0.92 } : bank(eye));
+    const { way } = mountain, casts = way.casts_.bind(way);
+    way.casts_ = (all, counted) => {
+      casts(all, counted);
+      if (this.leads) this.glories(all, counted);
+    };
+  }
+
+  tells(piece) {
+    piece.town.facts.hours = { ...piece.town.facts.hours, told: () => (this.leads ? this.look : null) };
+    if (piece.drawn.crown) piece.drawn.crown.risesTo = () => (this.leads ? this.plan.fog : null);
+  }
+
+  seats(folk) {
+    const grown = folk.looks.map((l, i) => [l, i]).filter(([l]) => !l.child), [look, i] = grown[Math.floor(own(this.number, 40) * grown.length)], { cloths, trims } = this.piece.town.facts, at = [Bench.beside[0], this.floor, Bench.beside[2]];
+    this.beside = new Villager(folk, { k: 1, n: 700 + this.number, l: i, at, t: Bench.faces }, 0, null, cloths, trims);
+    this.folk = folk;
+    const f = this.beside.figure;
+    f.does('hands in the lap, on a seat', 0, Bench.high);
+    Object.assign(f, { at, yaw: Bench.faces + 0.1, share: 1, build_: look.build });
+    this.figure = f;
+  }
+
+  get leads() {
+    return this.sits || !!this.stopped;
+  }
+
+  get gone() {
+    return this.s % Long;
+  }
+
+  sit() {
+    Object.assign(this, { sits: true, stopped: false, turn: [0, 0], rest: gazeAt(this.gone) });
+  }
+
+  rises() {
+    Object.assign(this, { sits: false, stopped: true });
+    return this.eye(0);
+  }
+
+  frees() {
+    this.stopped = false;
+  }
+
+  turns(dx, dy, now) {
+    this.turn = [clamp(this.turn[0] + dx, -NeckSide, NeckSide), clamp(this.turn[1] + dy, -NeckDown, NeckUp)];
+    this.turnedAt = now;
+  }
+
+  step(dt, now) {
+    if (this.sits) {
+      const was = this.gone;
+      this.s += dt;
+      if (this.gone < was) {
+        this.number++;
+        this.spoke.clear();
+        this.seats(this.folk);
+      }
+    }
+    this.plan = dayAt(this.number, this.gone);
+    const clouds = this.mountain.heaven?.clouds, moon = clouds?.file ? this.page(clouds.at(((this.plan.hour % 24) + 24) % 24)._MoonDir) : [0.5, 0.5, -0.7];
+    this.look = lookAt(this.hours, this.plan.sun, moon, this.plan.hour < 12 || this.plan.hour > 24);
+    if (this.mountain.heaven) this.leadsThe(this.mountain.heaven);
+    if (this.sits) this.speaks(now);
+    this.moves(dt, now);
+    this.hears(now);
+  }
+
+  page([x, y, z]) {
+    const s = Math.sin(Turn), c = Math.cos(Turn);
+    return [x * c - z * s, y, z * c + x * s];
+  }
+
+  leadsThe(heaven) {
+    const { clouds } = heaven, at = (from, away) => clouds.turnedBy(Turn, [Math.sin(from) * away, 0, Math.cos(from) * away]);
+    heaven.led = this.leads ? () => ({ hour: this.plan.hour, turn: Turn }) : null;
+    heaven.clock = this.leads ? () => this.plan.clouds : null;
+    clouds.paler = this.leads ? -0.3 * soft(22, 48, highOf(this.plan.sun)) : 0;
+    clouds.opens = () => this.leads && this.plan.hole.much > 0;
+    clouds.leads = !this.leads ? null : (from) => {
+      const { storm, hole, sail } = this.plan, s = at(storm.from, storm.away), h = at(hole.from, hole.away), b = at(sail.from, sail.away), [wx, , wz] = at(hole.from, 1);
+      clouds.stormAt = [from[0] + s[0], from[2] + s[2]];
+      clouds.flashesOf = storm.flashes;
+      clouds.tells = { sail: [b[0], b[2], sail.heads + Turn, sail.much], gap: [h[0], h[2], hole.long, hole.wide], gapWay: [wx, wz, hole.much, 0], moonWay: clouds.at(((this.plan.hour % 24) + 24) % 24)._MoonDir.slice(0, 3) };
+      return { _StormAfar: [from[0] + s[0], from[2] + s[2], storm.wide, storm.much, ...Array(12).fill(0)] };
+    };
+    if (!this.leads) Object.assign(clouds, { stormAt: null, flashesOf: null, tells: null });
+  }
+
+  eye(dt) {
+    const [yaw, pitch] = gazeAt(this.gone), breath = Math.sin(this.clock * 1.35) * 0.004;
+    this.clock += dt;
+    if (this.clock - this.turnedAt > LetsGo) this.turn = this.turn.map((v) => v * Math.exp(-dt / 1.5));
+    const side = clamp(turned(Bench.faces, yaw) + this.turn[0], -NeckSide - 0.2, NeckSide + 0.3), way = [Bench.faces + side, clamp(pitch + this.turn[1], -NeckDown - 0.2, NeckUp)], s = Math.sin(way[0]), c = Math.cos(way[0]);
+    return { eye: [Bench.eye[0] + s * 0.09, this.floor + Bench.high + EyeOver + breath, Bench.eye[2] + c * 0.09], way: wayOf(way[1], way[0]), yaw: way[0], pitch: way[1] };
+  }
+
+  moves(dt) {
+    const f = this.figure, [yaw, pitch] = looksAt(this.gone), breath = (k, much) => much * Math.sin(this.clock * k), to = this.greets > 0 ? [Math.PI / 2 - 0.2, 0.02] : [yaw, pitch];
+    this.greets = Math.max(0, (this.greets ?? 0) - dt);
+    f.time += dt;
+    f.share = Math.min(1, f.share + dt / 0.9);
+    const by = 1 - Math.exp(-dt * 1.6);
+    f.headYaw += (clamp(turned(f.yaw, to[0]) + breath(0.31, 0.03), -1.2, 1.2) - f.headYaw) * by;
+    f.headPitch += (clamp(to[1] + breath(0.43, 0.02), -0.5, 0.4) - f.headPitch) * by;
+    const act = this.talks > 0 ? 'talking, on a seat' : this.plan.white > 0.5 ? 'hands on the knees, on a seat' : this.gone > 140 && this.gone < 172 ? 'a cup in the hand, on a seat' : 'hands in the lap, on a seat';
+    if (this.folk.act[act]) f.does(act, f.time, Bench.high);
+    this.talks = Math.max(0, (this.talks ?? 0) - dt);
+  }
+
+  speaks() {
+    for (const [k, said] of saidOn(this.number).entries()) {
+      if (this.spoke.has(k) || this.gone < said.at || this.gone > said.at + 6) continue;
+      this.spoke.add(k);
+      this.greets = 2.4;
+      const { murmur } = this.data, made = beatsOf(said.text, murmur, 0, this.number * 3 + k), voice = new Hummed(made.beats, { build: this.figure.build % 10, seed: 700 + this.number });
+      voice.run();
+      this.talks = made.seconds;
+      this.says(said.text, Math.max(4.5, made.seconds + 2.2));
+      this.plays(voice.data, [Bench.beside[0], this.floor + 1.25, Bench.beside[2]], 0.85, Rate);
+    }
+  }
+
+  says(text, seconds) {
+    this.words.said.textContent = text;
+    this.words.said.classList.toggle('on', this.words.on());
+    clearTimeout(this.words.waits);
+    this.words.waits = setTimeout(() => this.words.said.classList.remove('on'), seconds * 1000);
+  }
+
+  plays(data, at, loud, rate) {
+    const { context: c, ears } = window.townSound ?? {};
+    if (!c || c.state !== 'running') return;
+    const b = c.createBuffer(1, data.length, rate), source = c.createBufferSource(), gain = c.createGain(), turns = c.createPanner(), dulls = c.createBiquadFilter();
+    b.copyToChannel(data, 0);
+    source.buffer = b;
+    gain.gain.value = loud;
+    dulls.type = 'lowpass';
+    dulls.frequency.value = loud < 0.3 ? 2600 : 9000;
+    Object.assign(turns, { panningModel: 'HRTF', rolloffFactor: 0 });
+    for (const [k, v] of [['positionX', at[0]], ['positionY', at[1]], ['positionZ', -at[2]]]) turns[k].value = v;
+    source.connect(dulls).connect(gain).connect(turns).connect(ears?.all ?? c.destination);
+    source.start();
+  }
+
+  hears() {
+    const ears = window.townSound?.ears, { context } = window.townSound ?? {}, k = Math.floor(this.gone / 9);
+    if (!ears || context.state !== 'running') return;
+    ears.all.gain.setTargetAtTime(ears.hushed ? 0 : 1 - 0.72 * (this.leads ? this.plan.white : 0), context.currentTime, 0.4);
+    const light = highOf(this.plan.sun) > 2 && this.plan.white < 0.1 && this.sits;
+    if (!light || k === this.cawed) return;
+    this.cawed = k;
+    if (own(this.number * 97 + k, 50) > 0.42) return;
+    const from = own(this.number * 97 + k, 51) * 6.28, many = 1 + Math.floor(own(this.number * 97 + k, 52) * 3), at = [Bench.eye[0] + Math.sin(from) * 40, this.floor + 14 * own(k, 53) - 6, Bench.eye[2] + Math.cos(from) * 40];
+    for (let i = 0; i < many; i++) setTimeout(() => this.plays(caw(Rate, k * 7 + 1), at, 0.05 + 0.07 * own(k, 54), Rate), i * 620);
+  }
+
+  benched(all, counted) {
+    const { gl } = this;
+    gl.useProgram(this.boards.p);
+    gl.disable(gl.CULL_FACE);
+    told(gl, this.boards, all);
+    gl.bindVertexArray(this.bench.vao);
+    gl.drawArrays(gl.TRIANGLES, 0, this.bench.n);
+    gl.bindVertexArray(null);
+    counted.draws++;
+  }
+
+  glories(all, counted) {
+    if (this.plan.glory <= 0 && this.plan.white <= 0) return;
+    const { gl } = this;
+    gl.useProgram(this.near.p);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    told(gl, this.near, { ...all, glory: this.plan.glory, white: this.plan.white, passes: this.plan.s });
+    gl.bindVertexArray(this.empty);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    counted.draws++;
+  }
+}
