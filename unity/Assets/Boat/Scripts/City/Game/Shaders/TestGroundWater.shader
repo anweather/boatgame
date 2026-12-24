@@ -20,7 +20,7 @@ Shader "Boat/Test ground water"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fragment _ AIR_LOOKS
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #define _MAIN_LIGHT_SHADOWS_CASCADE 1
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"

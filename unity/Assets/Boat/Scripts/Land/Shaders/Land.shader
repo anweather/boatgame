@@ -62,6 +62,7 @@ Shader "Boat/Land"
         Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" }
 
         HLSLINCLUDE
+        #define _MAIN_LIGHT_SHADOWS_CASCADE 1
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
@@ -303,7 +304,6 @@ Shader "Boat/Land"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fragment _ AIR_LOOKS
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ GROUND_NEW
             #pragma multi_compile _ SAND_RUNS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT

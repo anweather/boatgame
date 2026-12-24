@@ -16,6 +16,7 @@ Shader "Boat/Beast"
         Cull Off
 
         HLSLINCLUDE
+        #define _MAIN_LIGHT_SHADOWS_CASCADE 1
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../../Air/Shaders/CloudShadow.hlsl"
@@ -43,7 +44,6 @@ Shader "Boat/Beast"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ AIR_LOOKS
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ AIR_LOOKS
             #include "../../../World/Shaders/FireLight.hlsl"

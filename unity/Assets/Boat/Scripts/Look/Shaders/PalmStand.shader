@@ -72,7 +72,7 @@ Shader "Boat/Palm Stand"
             #pragma vertex PalmForwardVertex
             #pragma fragment PalmForwardFragment
             #pragma multi_compile_local_fragment _ STAND_IN_FADES
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #define _MAIN_LIGHT_SHADOWS_CASCADE 1
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION

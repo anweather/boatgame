@@ -48,7 +48,7 @@ Shader "Boat/Grass"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fragment _ AIR_LOOKS
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #define _MAIN_LIGHT_SHADOWS_CASCADE 1
             #pragma multi_compile _ GROUND_NEW
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
 

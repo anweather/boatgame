@@ -36,12 +36,7 @@ bool KitSunBlocks(float stored, float receiver)
 
 half KitSunRealtime(float3 positionWS, half3 normalWS, half3 toSun, float2 pixel)
 {
-#if defined(_MAIN_LIGHT_SHADOWS_CASCADE)
-    half cascade = ComputeCascadeIndex(positionWS);
-#else
-    half cascade = half(0.0);
-#endif
-    float4x4 toMap = _MainLightWorldToShadow[cascade];
+    float4x4 toMap = _MainLightWorldToShadow[ComputeCascadeIndex(positionWS)];
     float3 at = mul(toMap, float4(positionWS, 1.0)).xyz;
     if (at.z <= 0.0 || at.z >= 1.0) return half(1.0);
     float uvPerMetre = length(toMap[0].xyz);
