@@ -28,6 +28,7 @@ public sealed class ScriptedIntent
     public SailorIntent Hands(SailorIntent i, bool leftHolds)
     {
         if (hold == 0) return i;
+        i.stick = Vector2.zero;
         i.left = hold > 0 && hold != 3;
         i.right = hold == 2 || hold == 3 || (hold == 1 && look != null && leftHolds);
         i.look = aim;

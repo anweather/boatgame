@@ -19,6 +19,7 @@ const air = `
 uniform vec3 eye, sunWay, sunLight, skyMean, skyRise, skyBend, high, low, glow;
 uniform vec4 haze, clouds, ember, firstStar;
 uniform vec3 discTint;
+uniform vec2 skyTurn;
 uniform float clock, disc, stars, dotted;
 vec3 skyLight(vec3 n) { return max(skyMean + skyRise * n.y + skyBend * (1.5 * n.y * n.y - 0.5), 0.0); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -81,8 +82,8 @@ vec3 skyOf(vec3 way) {
   vec4 sun_ = sunDisc(way);
   vec3 sky = mix(airOf(way) + sunSeen(way) + starsOf(way, 1.0), sun_.rgb, sun_.a);
   if (clouds.x <= 0.0 || way.y < 0.004) return sky;
-  vec2 at = way.xz / (way.y + 0.09) * clouds.y + clouds.zw;
-  float thick = fbm(at), toward = fbm(at + sunWay.xz * 0.22), sun = max(dot(way, sunWay), 0.0);
+  vec2 turnedWay = way.xz + vec2(way.x * skyTurn.x + way.z * skyTurn.y, way.z * skyTurn.x - way.x * skyTurn.y), turnedSun = sunWay.xz + vec2(sunWay.x * skyTurn.x + sunWay.z * skyTurn.y, sunWay.z * skyTurn.x - sunWay.x * skyTurn.y), at = turnedWay / (way.y + 0.09) * clouds.y + clouds.zw;
+  float thick = fbm(at), toward = fbm(at + turnedSun * 0.22), sun = max(dot(way, sunWay), 0.0);
   float cover = smoothstep(1.0 - clouds.x, 1.25 - clouds.x, thick + 0.12) * clamp(way.y * 14.0, 0.0, 1.0), lit = clamp(0.62 + 2.2 * (thick - toward), 0.0, 1.0);
   vec3 cloud = mix(low * 0.62 + high * 0.2, low * 0.75 + sunLight * 0.34, lit) + glow * pow(sun, 5.0) * 0.7;
   return mix(sky, cloud, cover * 0.9);
@@ -198,6 +199,22 @@ vec3 surfaced(vec3 own, float smoothness, vec3 p, vec3 n, float sky, vec3 more, 
   return c + own * more;
 }`;
 
+const paint = `
+uniform highp sampler2D sheet;
+uniform float painted;
+uniform vec2 sheetSize;
+in vec2 on;
+flat in vec4 lies, gain;
+vec4 paintOn(vec3 own) {
+  vec2 dx = dFdx(on) * lies.zw, dy = dFdy(on) * lies.zw, x = dx * sheetSize, y = dy * sheetSize;
+  float one = length(x), other = length(y), wide = max(min(one, other), max(one, other) / (plainly > 0.5 ? 2.0 : 4.0)), much = painted * (1.0 - smoothstep(9.0, 26.0, wide));
+  if (much <= 0.0) return vec4(own, 1.0);
+  vec3 c = textureGrad(sheet, lies.xy + fract(on) * lies.zw, dx, dy).rgb * gain.rgb;
+  if (gain.w < 0.0) c = mix(c, own, -gain.w);
+  else if (gain.w > 0.0) c = own * mix(1.0, dot(c, vec3(1.0)) / max(dot(own, vec3(1.0)), 1e-4), gain.w);
+  return vec4(mix(own, c, much), clamp(mix(1.0, dot(c, vec3(1.0)) / max(dot(own, vec3(1.0)), 1e-4), much), 0.0, 1.0));
+}`;
+
 export const town = {
   vert: `${heaved}
 uniform mat4 seen;
@@ -205,7 +222,11 @@ uniform vec3 from;
 uniform highp sampler2D looks;
 layout(location=0) in uvec4 corner;
 layout(location=1) in vec4 facing;
+layout(location=2) in vec2 place;
+uniform float painted;
 out vec3 at, normal;
+out vec2 on;
+flat out vec4 lies, gain;
 flat out vec4 own;
 flat out vec2 burns;
 flat out vec4 nightly;
@@ -217,9 +238,12 @@ void main() {
   own = texelFetch(looks, ivec2(0, corner.w), 0);
   burns = texelFetch(looks, ivec2(1, corner.w), 0).xy;
   nightly = texelFetch(looks, ivec2(2, corner.w), 0);
+  lies = painted > 0.0 && place.x > -32767.0 ? texelFetch(looks, ivec2(3, corner.w), 0) : vec4(0.0);
+  gain = painted > 0.0 ? texelFetch(looks, ivec2(4, corner.w), 0) : vec4(0.0);
+  on = place / 1024.0;
   gl_Position = seen * vec4(lifted(at), 1.0);
 }`,
-  frag: `${air}${lit}
+  frag: `${air}${lit}${paint}
 in vec3 at, normal;
 flat in vec4 own;
 flat in vec2 burns;
@@ -231,17 +255,17 @@ void main() {
   if (at.y < under) discard;
   vec3 n = normalize(gl_FrontFacing ? normal : -normal);
   vec4 l = lampsAt(at, n);
-  float grain = 0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0);
-  if (nightly.a > 0.5) grain *= grained(at, n, distance(at, eye), 46.0);
-  vec3 c = surfaced(own.rgb * grain, own.a, at, n, openSky(l.a, n) * shadeOf(open), l.rgb * lamps * mix(1.0, shadeOf(open), 0.75) + embered(at, n), sunned(at, n) * mix(1.0, shadeOf(open), 0.25));
-  if (burns.x > 0.0) c += glowing(mix(own.rgb, nightly.rgb, turned), burns.x * (burns.y > 0.5 ? 1.0 : (min(lit, 1.0) + 1.6 * lit) * kindled(at))) + own.rgb * own.rgb * wakes;
+  vec4 skin = lies.z > 0.0 ? paintOn(own.rgb) : vec4(own.rgb * (0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0)), 1.0);
+  if (nightly.a > 0.5) skin.rgb *= grained(at, n, distance(at, eye), 46.0);
+  vec3 c = surfaced(skin.rgb, own.a * skin.a, at, n, openSky(l.a, n) * shadeOf(open) * mix(0.5, 1.0, skin.a), l.rgb * lamps * mix(1.0, shadeOf(open), 0.75) * mix(0.35, 1.0, skin.a) + embered(at, n), sunned(at, n) * mix(1.0, shadeOf(open), 0.25));
+  if (burns.x > 0.0) c += glowing(mix(own.rgb, nightly.rgb, turned) * (lies.z > 0.0 ? skin.a : 1.0), burns.x * (burns.y > 0.5 ? 1.0 : (min(lit, 1.0) + 1.6 * lit) * kindled(at))) + own.rgb * own.rgb * wakes;
   colour = toned(hazed(c, at));
 }`,
 };
 
 export const room = {
   vert: town.vert,
-  frag: `${air}${lit}
+  frag: `${air}${lit}${paint}
 #define ROOMS 4
 #define SMALL 10
 in vec3 at, normal;
@@ -296,9 +320,9 @@ void main() {
     break;
   }
   more += round_ * bounces * clamp(-n.y * 1.3 - 0.2, 0.0, 1.0);
-  float grain = 0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0);
-  vec3 c = surfaced(own.rgb * grain, own.a, at, n, sky * shadeOf(open), more * mix(1.0, shadeOf(open), 0.8), sunned(at, n));
-  c += mix(own.rgb, nightly.rgb, turned) * burns.x * (burns.y > 0.5 ? 1.0 : burning.x);
+  vec4 skin = lies.z > 0.0 ? paintOn(own.rgb) : vec4(own.rgb * (0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0)), 1.0);
+  vec3 c = surfaced(skin.rgb, own.a * skin.a, at, n, sky * shadeOf(open) * mix(0.5, 1.0, skin.a), more * mix(1.0, shadeOf(open), 0.8) * mix(0.35, 1.0, skin.a), sunned(at, n));
+  c += mix(own.rgb, nightly.rgb, turned) * (lies.z > 0.0 ? skin.a : 1.0) * burns.x * (burns.y > 0.5 ? 1.0 : burning.x);
   colour = toned(hazed(c, at));
 }`,
 };
@@ -424,6 +448,8 @@ void main() {
   colour = toned(c) + (hash(gl_FragCoord.xy) - 0.5) / 255.0;
 }`,
 };
+
+export const shared = { air, heights, lit };
 
 export const water = {
   vert: `
@@ -575,6 +601,7 @@ export const smoke = {
   vert: `
 uniform mat4 seen;
 uniform vec3 across, upward;
+uniform vec2 smokeWay;
 uniform float clock;
 layout(location=0) in vec4 foot;
 layout(location=1) in vec4 form;
@@ -587,7 +614,7 @@ void main() {
   float slow = 2.6 / (form.x + 6.0), t = fract(puff.x + clock * slow * 0.16), up = t * form.x, spread = 0.75 + 2.1 * t;
   uv = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2.0 - 1.0;
   float round = foot.w * spread * (0.85 + 0.5 * puff.y);
-  vec3 middle = foot.xyz + vec3(form.y * up * (0.35 + 0.65 * t), up, 0.25 * form.y * up * t) + foot.w * 0.45 * spread * vec3(sin(puff.y * 40.0), 0.6 * sin(puff.z * 33.0), cos(puff.z * 40.0));
+  vec3 middle = foot.xyz + vec3(smokeWay.x * form.y * up * (0.35 + 0.65 * t), up, smokeWay.y * form.y * up * t) + foot.w * 0.45 * spread * vec3(sin(puff.y * 40.0), 0.6 * sin(puff.z * 33.0), cos(puff.z * 40.0));
   at = middle + (across * uv.x + upward * uv.y) * round;
   own = vec4(form.z, form.w * exp(-up / (foot.w * 3.2)), smoothstep(0.0, 0.05, t) * pow(1.0 - t, 1.2), foot.w > 5.0 ? 0.62 : 0.8);
   salt = puff.z * 37.0 + puff.y * 11.0;

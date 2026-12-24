@@ -74,6 +74,7 @@ public static class SameWorld
         new("sit-together", "time that runs by when all sit"),
         new("left-safe", "lost rafts found on the shore"),
         new("pulled-up", "a raft that lies up on the sand"),
+        new("first-squall-warns", "the first squall's signs"),
     };
 
     public static readonly string[] TheHosts =
@@ -92,7 +93,7 @@ public static class SameWorld
 
     public static readonly string[] MyOwn =
     {
-        "hand-shown", "helm-shown", "one-body", "cap-town-start", "door-start", "town-start", "sail-in", "sail-in-ship", "new-game", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
+        "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "town-start", "sail-in", "sail-in-ship", "new-game", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
         "gc-slice", "pso-started-again", "no-island-cache", "notice-picture", "update-line", "city-heap", "city-weigh",
     };
 

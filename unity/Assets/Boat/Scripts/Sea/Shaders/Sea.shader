@@ -42,6 +42,7 @@ Shader "Boat/Sea"
             #pragma multi_compile _ SEA_LEE
             #pragma multi_compile_fragment _ SEA_BLUE SEA_TORN SEA_GLOW SEA_SILVER SEA_ALL SEA_ALL_STARS
             #pragma multi_compile _ SEA_MET
+            #pragma multi_compile_fragment _ SEA_SQUALL_CRESTS
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -798,6 +799,10 @@ Shader "Boat/Sea"
                 float pooled = WhirlpoolFoam(p.xz, nearer, pull.xy * 1.6 + tug.xy * 0.35, (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4, throat);
                 color *= 1.0 - 0.55 * throat;
                 foam = max(foam, pooled);
+                #ifdef SEA_SQUALL_CRESTS
+                color *= 1.0 - 0.45 * saturate(squall);
+                foam = max(foam, saturate(squall) * smoothstep(0.5, 0.8, lace) * (1.0 - far * 0.4));
+                #endif
                 half3 foamLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night) + sun * 0.5 + flash;
                 [branch] if (_FoamTorn.x > 0.0) foamLight = lerp(foamLight, FoamLitLow(foamLight, SampleSH(half3(0, 1, 0)), sun, dot(n, light.direction), light.direction.y), _FoamTorn.x);
                 [branch] if (_MoonSilver > 0.0) foamLight = SilverTinted(foamLight, saturate(_MoonSilver));

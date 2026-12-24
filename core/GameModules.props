@@ -1424,6 +1424,7 @@
     <GameModuleFile Include="$(Game)Sky/SkyLooks.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyParts.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SlowPictures.cs"                                  Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/SquallSigns.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StarCompass.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StarTable.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StartingWind.cs"                                  Module="sky" />
@@ -1973,6 +1974,7 @@
     <GameModuleFile Include="$(Game)Play/KnockedDown.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/LongestFrame.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/LowGrip.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/OarsInHand.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/OneBody.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnDeck.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnDive.cs"                                      Module="player" />

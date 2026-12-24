@@ -1,6 +1,6 @@
 // The body that walks: a person 0.3 m wide and 1.7 m tall against the triangles that are drawn and the ground under them. It steps up what is no higher than a knee, stops at the edge of a drop taller than itself unless it jumps, is held off by anything between knee and crown, falls where nothing holds it, swims, climbs out on to a low edge, and is set back on the last ground it stood on if it ever drops out of the world. No drawing here, so that its tests can walk it.
 import { BodyState$, ClimbLine$, LadderWalk$, OneBody$, KnockedDown$, OwnDeck$, OwnDive$, OwnFall$, OwnHang$, OwnRest$, OwnSwim$, OwnWalk$, OwnWalk_Seen$, Rest$, SailorSums$, TownStride$, Vector2$ } from './rules.js';
-import { Unit } from './town.js';
+import { Stride, Unit } from './town.js';
 import { at3 } from './words.js';
 
 export const Wide = 0.3, Tall = 1.7, Eye = 1.6, Knee = 0.46, SwimFigure = 0.19;
@@ -21,9 +21,9 @@ export class Solid {
     if (cell.flora) return this.binned(cell, this.town.flora.triangles(cell));
     const at = [];
     for (const l of laid) {
-      const n = l.corners, u = new Uint16Array(l.bytes.buffer, l.bytes.byteOffset, n * 6), t = l.tri, [x, y, z] = l.from, v = new Float32Array(t.length * 3);
+      const n = l.corners, u = new Uint16Array(l.bytes.buffer, l.bytes.byteOffset, (n * Stride) / 2), t = l.tri, [x, y, z] = l.from, v = new Float32Array(t.length * 3);
       for (let i = 0; i < t.length; i++) {
-        const s = t[i] * 6;
+        const s = (t[i] * Stride) / 2;
         v[i * 3] = x + u[s] * Unit;
         v[i * 3 + 1] = y + u[s + 1] * Unit;
         v[i * 3 + 2] = z + u[s + 2] * Unit;
@@ -312,6 +312,7 @@ export class Body {
     if (to.deep > 0.02 || away > Part * 2.4 || away * away > ((to.x - ox) * sx + (to.z - oz) * sz) * 1.3 + (sx * sx + sz * sz) * 0.06) return false;
     const floor = this.floor(to.x, to.z, oy + over), ground = this.ground(to.x, to.z);
     if (ground > oy + over || (away > 1e-4 && ground > floor - 0.02 && ground > oy + 0.02 && ground - this.ground(ox, oz) > Steep * away + 0.01)) return false;
+    if (floor > oy && this.solid.under(to.x, to.z, floor + 1, floor + Tall) < Infinity && this.held(to.x, floor, to.z).deep > Math.max(0.02, this.held(ox, oy, oz).deep)) return false;
     if (this.stands && oy - Math.max(floor, floor < this.water - 0.2 ? this.water - 0.6 : floor) > Dares) return false;
     if (floor > oy + 0.02 && (this.solid.under(to.x, to.z, floor + 0.5, floor + Tall - 0.12) < Infinity || this.held(to.x, floor, to.z, over).deep > 0.02)) return false;
     this.at = [to.x, Math.max(floor, oy), to.z];
@@ -338,6 +339,12 @@ export class Body {
     if (this.tried(x + sx, z + sz, over, sx, sz) || (over >= this.numbers.stepUp && this.stands && this.mounts(sx, sz, over))) return true;
     if (this.tried(x + sx, z, over, sx, sz) || this.tried(x, z + sz, over, sx, sz)) return true;
     return this.tried(x + (sx - sz) * a, z + (sz + sx) * a, over, sx, sz) || this.tried(x + (sx + sz) * a, z + (sz - sx) * a, over, sx, sz);
+  }
+
+  move(dx, dz) {
+    const [x, , z] = this.at;
+    this.slides(dx, dz, Knee);
+    return this.at[0] !== x || this.at[2] !== z;
   }
 
   pushedOut() {

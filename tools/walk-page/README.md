@@ -62,17 +62,37 @@ wardrobes), under 1.1 MB, sent after one can walk. An outfit has no moves of its
 that study's `city_game.py near <folder> <cities>` (Python 3.13, `pip install bpy`), about 40 s a city, and are not kept. `page/nights.js` gives each
 town's lamps their colour after dusk.
 
-## The four from another branch
-
-The ships, the giant, the cliffs and the fjord town are made from `chore/walked-three` until it is merged. In a worktree of that branch, never
-pushed: `git merge -X ours <this branch>`, then `git checkout HEAD^1 -- core/Islands`; copy this folder over its own, build the maker there, run
-`make.mjs --only <key> --again`, and copy `out/<key>` back here. (`walked-three.patch` is the older way, for the maker before round three.)
+The ships, the giant, the cliffs and the fjord town once came from `chore/walked-three`; they are made from this branch now, as every other town is.
+`walked-three.patch` is what that needed before, kept until the curator says otherwise.
 
 ## Seen from some way off
 
 A shape has three levels. The two for far off cannot send each board, slate and leaf, and leaving them out took the walls off a board house 20 m
 away and the crown off a tree. `Maker/Panels.cs` finds the planes the strips lie in and sends each as a few flat panels, windows left open; of
 leaves one in five (in fourteen, farther) is kept and grown. It costs fewer triangles than the boards that used to be kept.
+
+## Its paint
+
+Six towns, the ships and home are painted, not built (`docs/design/studies/city-from-ground/painted/`). With `"paint": 1` in `made`, `Maker/Paint.cs`
+lays every recipe that has a painted skin by the kit's own thinner (`KitThin`), which carries each corner's place on its painting; the page keeps it
+through `Packed`, `town.js` and the vertex (`place`, 16 bytes a corner). The town's paintings lie on one picture, `out/<key>/paint.webp`, 1,040 dots
+wide and under 245 KB (`paint.py`; Pillow), fetched after the first step; until it comes a painted look is its painting's mean. `shaders.js`, `paintOn`:
+the picture's smaller steps go down to an eighth, past that the paint fades into the mean, so nothing glitters; a dark joint takes less sky, lamp and shine.
+
+| In `places.json` | What it does |
+|---|---|
+| `made.seen` | 1: colours as the game draws them (a plank shows its texture's dark corner); 0: as they are said to be, as this page had them |
+| `made.nearer`, `made.plainer` | how much looser the near and the middle level are laid, times the usual |
+| `made.second` | past how many metres from the start the middle level too comes only after the first step (100) |
+| `borrows` | a look with no painting of its own (`a pattern of its name`) borrows one: `painting,metres across,metres up,how much[,walls]`; its colour stays |
+| `softens` | how much of a town's own painting is taken back towards its mean |
+
+The body meets the near level as it is drawn, with the recipes' hand rails, and what gives way (leaves, cloth, nets) left out. The towns' own footing
+(`TownFooting`) was tried and put aside: it may lie 6 cm off, and this page's body then reached 7 of the giant's 38 rooms, not 35.
+
+```sh
+node tools/walk-page/beside.mjs stilt-quarter sheet.jpg <the page as it was> "lane:197,3.1,175.9:189,2.2,179:0" [--phone]   # before beside after
+```
 
 ## Between the towns: the strange islands, and home's hill
 
@@ -156,6 +176,7 @@ node tools/walk-page/make.mjs --only none --looks                               
 |---|---|
 | `Maker/` | plain C#: a place's shapes thinned to three levels (`Thinner`), its ground, lamps, rooms, people and trees, packed (`Packed`) |
 | `Folk/`, `folk.mjs`, `people/` | the game's own crowd as ten builds and their acts, once for every town |
+| `Maker/Paint.cs`, `paint.py` | the towns' paint: levels with places on a painting, one picture a town |
 | `ways.mjs` | gives every person somewhere to stand or a way to walk, tried by the page's body against what is drawn |
 | `shade.mjs` | the soft shade of rooms and which squares of air each lamp can see |
 | `page/people.js`, `life.js` | a body laid from its acts; the people who live there, by the clock, making way |

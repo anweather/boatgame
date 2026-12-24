@@ -28,6 +28,8 @@ You wake on your back on a small island, with a crab looking at you and a thread
 
 *Your boats*
 - The raft begins bare and becomes a home, a thing at a time, with what you earn.
+- Her sail is tucked up at the middle of its foot, so that you see under it to where you are going.
+- On a gamepad the left stick at the oars says where you want to go, and the hands do the rest. The keys row as before.
 - What is dry on a raft burns: the sail, the ropes, the mat. The logs do not. There is a jar by the bow; use it early.
 - The big ship is built where you can watch. You pay a great city's shipwright for her, a piece at a time, and she grows on the slip until she goes down it into the water.
 - She is a home, with a carved goose at her bow, a cabin and a galley, and lanterns in the stern windows at night. The whole village can sail in her, and call to you along the deck.
@@ -76,7 +78,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 
 **Known**
 - Starting takes a minute or more, longer the first time. The picture is dark and says that the islands are being made; the thin line under it grows as they are. Leave it.
-- Just short of the village a squall comes up behind you and can break the mast. It is meant to: hold on to something, lower the sail if you are quick, or row the last stretch. There is a new mast at the village.
+- Just short of the village a squall comes up behind you and can break the mast. It is meant to, and it is told beforehand: a small gust snatches the red ribbon on the mast, the light goes, black water runs on ahead, and then the wind drops. Hold on to something, lower the sail if you are quick, or row the last stretch. There is a new mast at the village.
 - The people of the second village do not answer a raised hand yet.
 - The big ship and the village sailing in her can also be reached from the menu's Debug page, for a look ahead.
 - An old save opens in these new islands. If the island you stood on is gone, you wake by the dock at home.

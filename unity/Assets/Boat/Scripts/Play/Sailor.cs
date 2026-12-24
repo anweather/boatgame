@@ -498,6 +498,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         bool jump = intent.jump, rest = intent.rest;
         rest = SittingTogether.TakesTheKey(rest, Rest.Seated(Pose), ref move);
         Moving = move;
+        rowStick = intent.stick;
         if (intent.flyToggled)
         {
             runOn = false;

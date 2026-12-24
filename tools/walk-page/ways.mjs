@@ -14,7 +14,7 @@ const flat = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 export function groundIn(town) {
   const solid = new Solid(town), body = new Body(solid, town.facts.water);
   body.ready = (x = body.at[0], z = body.at[2]) => {
-    for (const c of solid.near(x, z, 2)) if (!c.solid) solid.put(c, [town.lay(c, 0), town.lay(c, 0, true)]);
+    for (const c of solid.near(x, z, 2)) if (!c.solid) solid.put(c, town.trodden(c));
   };
   return body;
 }

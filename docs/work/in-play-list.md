@@ -1,4 +1,4 @@
-# Everything new, in one round: what to look at (branch stack/1224-next)
+# Everything new, in one round: what to look at (branch stack/1224-next, and what joined it after in stack/1224-after: "What came after", below)
 
 For one builder with Unity. **Nobody has seen any of this in Unity.** First lay the scene, then the twelve things, in order: they are what a friend meets
 in the first hour. What stands under them is for afterwards, and is not a gate.
@@ -51,6 +51,10 @@ Boat.exe -aboard -start-hour 9         # everything new is on by itself (D66)
 | 12 | Two players, both builds with nothing typed: 3, 4, 7 and 11 again, then save, load, and join late | one does, the other watches | the same raft on the sand, the same fire, the same time running, the same sway of the bridge |
 
 The great storm over home, the ship on the slip, the Evening Door with its fall, the fresh scars on the cliffs, the whale and the rest: below, after these.
+
+## What came after (stack/1224-after), a line each
+
+- **The first squall tells of itself, the sail tucked up, a stick at the oars** (`-first-squall-warns`, `-sail-tucked`, `-oars-where-to`): on the raft, 240 m off home's dock at noon. A small gust snatches the red ribbon on the mast, the water goes black with white crests and runs on ahead, the light goes; before the blow the ribbon hangs. Is the smoke seen under the sail, and does the tuck's line hang from the yard to the foot? With a gamepad at the oars push the left stick at the dock. The friend must see the same small gust.
 
 ## Then, what the joins before these changed
 

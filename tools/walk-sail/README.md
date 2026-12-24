@@ -1,0 +1,40 @@
+# The crossing in the walking page (#1692)
+
+From the cay to home and back on the core's raft and sea, alone or with friends aboard, inside the walking page. What was found:
+`docs/research/experiments/1692-sail-on-the-page/together/README.md`.
+
+```sh
+git fetch origin pages/walk:refs/remotes/origin/pages/walk   # the towns come from there
+node tools/walk-sail/make.mjs                    # the whole page into out/ (needs .NET 8); --rules or --files for a part
+node tools/walk-sail/make.mjs --towns            # the same with the towns made here (tools/walk-page/out); then node tools/walk-page/publish.mjs "<what>" --sail
+node tools/walk-sail/serve.mjs --two             # http://127.0.0.1:8160/ ; two windows are two friends (--bad: a bad line)
+node tools/walk-sail/cross.mjs <folder>          # there and back by script, with pictures (--phone)
+node tools/walk-sail/pair.mjs <folder>           # two browsers, one raft, a bad line: pictures from both sides, curves (--numbers, --fine)
+node tools/walk-sail/two.mjs [curves.svg]        # the same in .NET alone, 8 s (--late, --lost, --stops, --swaps, --gone)
+node tools/walk-sail/phone.mjs <folder>          # an upright phone by touches; how often the smoke is in sight
+node tools/walk-sail/same.mjs 600                # .NET's raft and the page's, how far apart (--ashore: among shoals)
+node tools/walk-sail/asked.mjs                   # how far she ends when the sea is asked less often
+node tools/walk-sail/cost.mjs                    # milliseconds a frame, slowed four times too
+node tools/walk-sail/strangers.mjs <folder> [--phone] [--was] [--last | --sails]   # (--last: the mast just gone; --sails: 300 m off) the first ten minutes for somebody who cannot hold a mouse or a phone; deed.mjs hands it a deed
+node tools/walk-sail/loads.mjs                   # seconds until one can move, against the page that is online
+node --test tools/walk-sail/*.test.mjs
+```
+
+The first ten minutes (waking, the raft made whole by hand, the squall, the oars, the dock) begin at The Cay by themselves; what was found:
+`docs/research/experiments/1692-sail-on-the-page/the-morning/README.md`. After `#the-cay`: `,crossing` leaves them out (the scripts of the
+crossing do), `,was` plays them as the game is without the mends, `,watched` shows at the end when each thing was first done (L at any time).
+
+Before the squall: 240 m from the dock a small gust passes over her and is seen running on ahead, and in the last eight seconds
+the light goes, the sail hangs and the ribbon on the mast lifts back (the game's `Sky/SquallSigns`, watched by `Rules/FirstSquall.cs`). On a phone one rows with one
+thumb that says where to, as one walks, and the other looks (`Play/OarsInHand`); what was tried: `docs/research/experiments/1692-sail-on-the-page/second-morning/README.md`. Whoever has had the raft whole once gets a line under the palm, and everybody one under the first place in the list,
+that begins beside the whole raft with no morning. `publish.mjs "<what>" --sail --on-top` lays the page on what is there, without force. A piece of a
+place's data is at most 960,000 bytes, and its text a multiple of four long, as each piece is unpacked by itself (`cuts` in `make.mjs`).
+
+| | |
+|---|---|
+| `Rules/` | C# run by .NET and the page alike: `Afloat` (boat, wind, ground, posts, painter), `Alike` (keeping two pages the same), `HerWord` (what is told of her), `Crew` (who has oar and rope), `Which` (which raft is one's own), `Deck` (feet, hands, water, looking past the sail), `Lull` (the wind that turns), `SailSeen`, `Aboard`; `Trial`, `TwoTrial` |
+| `Rules/FirstSquall.cs`, `Begins/` | the squall that takes the first mast; the beach's parts in one's hands and the first hand raised, turned into `begins.js` |
+| `Told/`, `kept/` | .NET tells the crossing, the raft's faces and the beach's parts; what it told, kept, with the cay without the raft's parts (`kept/the-cay`) |
+| `page/` | `voyage.js` joins it to the walk (`walk-page/page/main.js` asks for it at the cay, or when a raft is heard of at home); `mates.js` the others aboard; `worker.js` sails her; `water.js`, `raft.js`, `farisle.js` draw; `morning.js` is the first ten minutes, with `ring.js` (the marks), `day.js` (the light), `beachseen.js` (the parts, the ghosts), `watched.js` (the strip) |
+
+Keys: click (or E) takes hold and lets go; A D the oar, W S the sheet; C sits, F points.

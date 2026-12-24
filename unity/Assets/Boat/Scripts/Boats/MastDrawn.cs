@@ -9,6 +9,7 @@ public sealed class MastDrawn
     public float fill, shiver, ahead = 1f;
 
     public Vector3 Port => boom.TransformPoint(points[0]);
+    public Vector3 FootsMiddle => boom.TransformPoint(points[SailShape.Across / 2]);
     public Vector3 Starboard => boom.TransformPoint(points[SailShape.Across]);
 
     public Vector3 NearestClew(Vector3 to)

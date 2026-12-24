@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The pennant at a boat's masthead (out of BoatRig): the wind it feels, the sea's where the player is and the weather's own far from there, less the boat's own way, and how it hangs limp in a calm and streams as the wind rises.
+// The pennant at a boat's masthead (out of BoatRig): the wind it feels, the sea's where the player is and the weather's own far from there, less the boat's own way, and how it hangs limp in a calm and streams as the wind rises; and the ribbon low on the raft's mast that tells the first squall (SquallSigns, -first-squall-warns).
 public sealed class BoatPennant
 {
     readonly Boat boat;
@@ -25,9 +25,34 @@ public sealed class BoatPennant
     public void Show(Transform pennant)
     {
         var w = WindOnBoard();
+        ShowRibbon(w);
         if (w.magnitude > TurnsFrom) Way = w.normalized;
         float droop = Hangs * Mathf.Deg2Rad * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(LimpBelow, StreamsFrom, w.magnitude)));
         pennant.localRotation = Quaternion.LookRotation(Way * Mathf.Cos(droop) + Vector3.down * Mathf.Sin(droop), Vector3.up);
+    }
+
+    public const float RibbonHigh = 1.3f, RibbonLong = 0.8f;
+    Transform ribbon;
+
+    public void HangRibbon(Transform rig, float footBelow)
+    {
+        ribbon = null;
+        if (!Sky.SquallWarns || !boat.design.awash || boat.design.carved) return;
+        ribbon = new GameObject("Ribbon").transform;
+        ribbon.SetParent(rig, false);
+        ribbon.localPosition = new Vector3(0.05f, RibbonHigh + footBelow, 0f);
+        BoatLook.Part(ribbon, "Cloth", boat.sailMaterial, new Vector3(0f, 0f, RibbonLong * 0.5f), new Vector3(0.012f, 0.12f, RibbonLong));
+    }
+
+    void ShowRibbon(Vector3 wind)
+    {
+        if (ribbon == null) return;
+        var told = boat.theSky.Here ? boat.theSky.FirstBreezeNow.Told : SquallSigns.Told.None;
+        double now = GameClock.World;
+        float pulled = SquallSigns.RibbonPulled(now, told, wind.magnitude), back = SquallSigns.RibbonBack(now, told), beat = (float)(GameClock.Now % 1000.0);
+        var way = Quaternion.Euler(0f, 180f * back + (4f + 14f * pulled) * Mathf.Sin(beat * (3f + 15f * pulled)), 0f) * Way;
+        float droop = Hangs * Mathf.Deg2Rad * (1f - pulled);
+        ribbon.localRotation = Quaternion.LookRotation(way * Mathf.Cos(droop) + Vector3.down * Mathf.Sin(droop), Vector3.up);
     }
 
     Vector3 WindOnBoard()

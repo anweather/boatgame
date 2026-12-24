@@ -34,6 +34,9 @@ public static class AllNew
         new("hand-first", "somebody at the dock raises a hand first and holds it until you raise yours"),
         new("hand-shown", "a log is carried where one sees it and goes in from two steps farther, and the raft's empty places stay marked"),
         new("helm-shown", "the steering oar's mark shows how far over it lies, and the oars are shown when the mast is gone"),
+        new("sail-tucked", "the raft's sail tucked up at the middle of its foot, so that one sees ahead under it"),
+        new("first-squall-warns", "the first squall told by a small gust before it, the light, the hanging sail and a ribbon on the mast"),
+        new("oars-where-to", "a gamepad's left stick says where to row, and the hands do the rest"),
         new("trade", "the ask board, the stall and the coins"),
         new("made-islands", "the made islands"),
         new("broken-cliffs", "the islands' cliffs in broken rock"),
@@ -83,9 +86,9 @@ public static class AllNew
     {
         bool nothing = Typed(typed, Nothing), all = Typed(typed, Flag);
         if (nothing ? !all : all || !normal) return Given(typed);
-        var words = new List<string>(typed);
-        if (nothing) words.RemoveAll(w => w == Flag);
-        else words.Add(Flag);
+        var words = new List<string>();
+        foreach (string w in typed) if (w != Flag) words.Add(w);
+        if (!nothing) words.Add(Flag);
         return Given(words.ToArray());
     }
 

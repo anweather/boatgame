@@ -227,6 +227,8 @@ export class Figure {
         quatTimes(o, whole, Math.cos(this.yaw) * h, 0, -Math.sin(this.yaw) * h, hw, whole[o], whole[o + 1], whole[o + 2], whole[o + 3]);
       }
     }
+    if (this.deck) for (let i = 0; i < folk.bones; i++) place[i * 3 + 1] += this.deck[0] * (place[i * 3] - this.at[0]) + this.deck[1] * (place[i * 3 + 2] - this.at[2]);
+    if (this.reaches) this.reaches.forEach((to, side) => to && reached(side ? 18 : 15, to));
     for (let i = 0, o = row; i < folk.bones; i++, o += 12) {
       const q = i * 4, x = whole[q], y = whole[q + 1], z = whole[q + 2], w = whole[q + 3], j = b.joints[i], z_ = this.size, [fx, fy, fz] = i === Head && this.face ? this.face : Plain;
       const m = [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)];
@@ -253,6 +255,22 @@ function turned(x, y, z, w, a, b, c) {
   off_[1] = b + w * ty + z * tx - x * tz;
   off_[2] = c + w * tz + x * ty - y * tx;
   return off_;
+}
+
+function swung(o, from, to) {
+  const [ax, ay, az] = from, [bx, by, bz] = to, l = Math.hypot(ax, ay, az) * Math.hypot(bx, by, bz) || 1, w = l + ax * bx + ay * by + az * bz, x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, m = Math.hypot(x, y, z, w) || 1;
+  quatTimes(o, whole, x / m, y / m, z / m, w / m, whole[o], whole[o + 1], whole[o + 2], whole[o + 3]);
+}
+
+function reached(first, to) {
+  const at = (i) => [place[i * 3], place[i * 3 + 1], place[i * 3 + 2]], less = (a, b) => a.map((v, k) => v - b[k]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const shoulder = at(first), elbow = at(first + 1), hand = at(first + 2), upper = Math.hypot(...less(elbow, shoulder)), lower = Math.hypot(...less(hand, elbow)), way = less(to, shoulder), far = Math.hypot(...way) || 1, long = Math.max(0.12, Math.min(far, (upper + lower) * 0.995)), n = way.map((v) => v / far);
+  const along = (upper * upper - lower * lower + long * long) / (2 * long), aside = Math.sqrt(Math.max(0, upper * upper - along * along)), hangs = less(elbow, shoulder).map((v, k) => v * 0.4 - (k === 1 ? 0.3 : 0)), off = dot(hangs, n), bend = hangs.map((v, k) => v - n[k] * off), much = Math.hypot(...bend) || 1;
+  const bent = shoulder.map((v, k) => v + n[k] * along + (bend[k] / much) * aside), held = shoulder.map((v, k) => v + n[k] * long);
+  swung(first * 4, less(elbow, shoulder), less(bent, shoulder));
+  for (const i of [first + 1, first + 2]) swung(i * 4, less(hand, elbow), less(held, bent));
+  place.set(bent, (first + 1) * 3);
+  place.set(held, (first + 2) * 3);
 }
 
 const Shuts = 0.14, Jaw = 0.05;
