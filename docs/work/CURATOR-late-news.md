@@ -1,0 +1,10 @@
+# From the curator, 23:58 (UTC-7), for brief 290; take this file out when it is read (it replaces the note of 23:20)
+
+**The first pair of hands has reported** (chore/start-in-five-seconds, 531de935e; read its last commit whole): home stands after 4 s from its files, 10 without them, in Mono 8 and 25. A new game is always world 1, so one set of files does for everybody. Your lock (034bd8461) is not in its numbers yet. Merge it; what is left is yours, in this order:
+
+1. **Wait for the cay alone.** Islands.OnEnable waits for every island within 3.2 km, home too, though one wakes on the cay with a palm over one's face. Home's far shape stands till home does; its ground must be solid before anybody can be near it; the smoke one sails for is there from the first look. The largest thing left, and it was "not done blind": do it with a test that walks and sails toward home as fast as a player can from the first second.
+2. **The files come with the game.** A step of the release's tools (tools/make/): start the fresh build with the players' own switches, wait till IslandCache/rock is written, put it into the build's StreamingAssets/IslandCache (one set for each platform), start it again in an empty folder and check that nothing was worked out anew. The PC and the Mac run it; you write and test it with a stand-in. A build with files made by other code must notice and work them out itself.
+3. **What starts with a new game and could wait** (its table; seconds in Mono): the great storm over home 12.1 (begin when the islands stand), the raft dressed 4.8 (the main thread WAITS for it: the bare raft till then), the village's ruin 2.8 (when the ship is boarded), coconuts 2.0, the song's five cities 1.8 (at the first singer), the ship laid out 1.0. Four workers that fight for four cores make each other slow: one queue with an order (what one sees first, first) may be worth more than any of them.
+4. The time from the click to the first step, as one line in the log with its parts, so that the Mac and the PC need not reckon it.
+
+Push each by itself; stack/1224-next takes 034bd8461 tonight, the rest goes to stack/1224-after by my list.
