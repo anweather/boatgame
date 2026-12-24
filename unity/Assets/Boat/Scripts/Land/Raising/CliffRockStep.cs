@@ -202,6 +202,7 @@ public sealed partial class CliffRockStep : RaisingStep
             c.solid.enabled = false;
             island.colliders.Add(c.solid);
             c.ready = true;
+            g.fineMade++;
         }
     }
 
