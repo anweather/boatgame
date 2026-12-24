@@ -23,7 +23,7 @@ public sealed class HillCape
 
     public const float Diagonal = 0.70710678f, WaysX = 309.5f, WaysZ = 50f, LedgeX = -108f, LedgeZ = -58f;
     public const float WestShore = -14f, SouthShore = -238f, WestFrom = 1300f, SouthFrom = 1300f, Within = 1450f;
-    public const float CoveX = -112f, CoveZ = -95f, CoveLong = 53f, CoveWide = 46f, CoveLevel = 4f, BarHigh = 4.7f, BarX = -168f, ArmsTo = -188f, ArmWide = 30f, CoveRim = 14.4f, CoveRimRise = 0.3f;
+    public const float CoveX = -112f, CoveZ = -95f, CoveLong = 53f, CoveWide = 46f, CoveLevel = 4f, BarHigh = 4.7f, BarX = -168f, GrooveDeep = 0.3f, ArmsTo = -188f, ArmWide = 30f, CoveRim = 14.4f, CoveRimRise = 0.3f;
     public const float GateX = 409f, GateZ = -210f, GateRound = 17.5f;
     public static readonly Vector2 Hall = new(100f, -1480f);
 
@@ -141,7 +141,8 @@ public sealed class HillCape
         if (cove < 6f && w.x > ArmsTo - 60f)
         {
             float bar = BarHigh * Mathf.Exp(-(w.x - BarX) * (w.x - BarX) / 90f), floor = w.x < BarX ? Mathf.Max(BarHigh + (w.x - BarX) * 0.115f, SleepingHill.SeaBed) : Mathf.Max(bar, Mathf.Lerp(BarHigh, CoveLevel - 6.4f, Eased(BarX, BarX + 26f, w.x)));
-            h = Mathf.Lerp(floor, Mathf.Max(h, floor), Eased(-1.5f, 4f, cove));
+            float worn = GrooveDeep * Mathf.Exp(-(w.y - CoveZ - 3f) * (w.y - CoveZ - 3f) / 1.6f) * Eased(BarX - 44f, BarX - 36f, w.x) * Eased(BarX + 14f, BarX + 6f, w.x);
+            h = Mathf.Lerp(floor - worn, Mathf.Max(h, floor), Eased(-1.5f, 4f, cove));
         }
         float strand = Mathf.Abs(w.y + 4f) - 13f;
         if (strand < 10f && w.x < WestShore + 3f && w.x > -420f)

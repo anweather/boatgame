@@ -1,6 +1,6 @@
 # A new kind of island: the sleeping hill
 
-READY, second round (brief 407, 24 December 2026). A huge flat back of old limestone with caves in it; the city in the cave lies inside the greatest one. Behind `-sleeping-hill`, off.
+READY, third round (brief 407, 24 December 2026). After the curator's word, "now a mountain and not a hill": a table of pale limestone a kilometre high, walled all round, with caves in it. The city in the cave lies inside the greatest one. Behind `-sleeping-hill`, off.
 **Never seen in Unity.** It compiles as Unity would (68 assemblies), and every picture is a bench's: the game's own sea, sky and air, a stand-in for the ground's shading and the plants.
 How to raise it, what to look at first, what can go wrong: [`unity/docs/sleeping-hill.md`](../../../../unity/docs/sleeping-hill.md).
 
@@ -11,19 +11,20 @@ How to raise it, what to look at first, what can go wrong: [`unity/docs/sleeping
 | | Great | Middle | Small |
 |---|---|---|---|
 | Across | 5.1 by 4 km | 3.2 by 3.4 km | 2.2 by 2.4 km |
-| High | 585 m | 414 m | 333 m |
+| High | **1,088 m** | 550 m | 375 m |
 | Land | 14 km² | 7.3 km² | 3.6 km² |
-| Holes, valleys that end in one, springs | 37, 4, 4 | 22, 3, 3 | 13, 2, 2 |
+| Holes, valleys that end in one, springs | 40, 4, 4 | 21, 3, 3 | 10, 2, 2 |
 | Inside | the city | a cave, nobody | a cave, nobody |
 
 Seeds 1, 2 and 3 give other numbers by some tenths. The rock is limestone, laid flat in thick beds. Rain takes the lime away in the cracks, so the inside is hollow and the top has a tarn but no brook: what
-sinks into the holes comes out at the foot. A hard bed stands out as a pale step all round. One end is a head, then a saddle, then the long back.
+sinks into the holes comes out at the foot. Two walls stand all round, the lower some 240 m high and the
+upper 320, with scree and wood between; gorges cut the rim, one corner has fallen, and water falls out of the upper wall. The top is flat, over 4 km² of it. The city's cape is a green forefoot under the south wall.
 
 ![The middle and the small one](others.jpg)
 
 ## 2. The cavern, to the metre
 
-![From the south-west; the cove's bar and the cove; the sea cave, the water gate, down the hole; the back, a hole on it, a spring](places.jpg)
+![From the south-west, the bar of the cove, the sea cave; the water gate, down the hole, the cape and its cove from the rim a kilometre up](places.jpg)
 
 | What the city's and the ways' own files want | Here |
 |---|---|
@@ -56,27 +57,24 @@ A near place, 42 km, is tried by the same tests on worlds 1 to 6. The city's hil
 ## 5. The signs
 
 Rules with tests, in `HillSigns`: cold air runs out of the lowest mouth on a hot day and is drawn in on a cold one; mist there when it is hot and damp; bats leave a hole as the swallows go in; a spring swells an hour and a half after rain on top.
-**Only the thread of smoke is drawn.** The birds, the cold air and the springs' water wait for a builder.
+**Only the thread of smoke is drawn,** from the hole on the forefoot and now as high as the table. The falls are drawn on the bench alone. A cloth of cloud over the rim, the birds, the cold air and the springs' water wait for a builder.
 
 ## 6. What strangers said
 
-Three programs that were told nothing looked at six pictures each, in two rounds; no person has. **It is not yet what the brief asks.**
+Programs that were told nothing, six pictures each; no person has looked.
 
-| Asked for | Said |
-|---|---|
-| Wide, big | Wide, yes. **Big, no:** from 25 to 2 km they guess it at a fifth to a half of its size. Only from 300 m, with trees, do they come near |
-| Old | One of the three, "old, worn"; all three words of the other two: "green, quiet, hollow" |
-| Would you land | From near, yes, on the beach beside the cliff |
-| What is inside | "A tunnel to a hidden pool"; at the hole "a lit cavern, perhaps lived in" |
-| Look further | All three at the **sea cave**; the hole "has the better secret, but looks broken" |
-| Known again from afar | Round one: no. Then it got its head, its saddle and its pale steps. Round two: "barely, by the two humps with a saddle" |
+| Round | Three words | Known again from afar | How big, from 25 to 2 km | Looks further at |
+|---|---|---|---|---|
+| 1, a hill of 550 m | green, quiet, hollow | no | a fifth to a half of the truth | the sea cave |
+| 2, with a head and a saddle | green, quiet, hollow | "barely" | a tenth to a quarter | the sea cave |
+| **3, the mountain** | **walled, massive, secretive** | **"yes, by the flat top and stepped sides"** | an eighth; from 300 m, by the trees, "now a mountain", 2 km by 400 m | the sea cave: "a dark, boat-sized hole under a mountain needs no explaining" |
 
-Mended after them: a crack of daylight beside the sea cave, the hole's square teeth, a gap at its rim. Left: no surf at the cliffs' foot and box-shaped far trees (the bench's), and nothing far off that tells how big it is. Gulls against the cliff, or a
-wood seen from 2 km, would.
+**Its size still cannot be read from far off.** Nothing there has a known size: the bench draws no tree past 600 m, no bird and no surf. In the game the far shape has no trees either. A dark wood on the ledge and gulls against the wall would tell it.
+At the hole they see lights and want to go down, but find the picture poor.
 
 ## What the user decides
 
-1. **How does a raft get into the river's cove, four metres over the sea?** *Mine: over a bar of shingle, hauled by hand on a slope of one in nine; storms keep the cove full. A tide would be truer and the game has none.*
+1. **The raft goes into the cove over the bar of shingle, hauled by hand** (the curator's word). A worn groove shows where others did it. The bar's slope is right for it; that the game's hauling works there nobody has tried.
 2. **May the city's hill stand only at that latitude?** *Yes: the Light is worth more than the last word on its place.*
 3. **Should the two others' caves be raised?** *Yes, after the first: they are planned and tested from the sea to a hole in the turf, but closed today.*
 
@@ -84,6 +82,7 @@ wood seen from 2 km, would.
 
 - The other two hills' caves are plans. Nothing of them is raised, and no opening is cut.
 - Nothing grows on it in the game yet but what grows on every island's beach; the wood in the pictures is the bench's.
-- The cliffs are smooth from close by. The branch with rock in layers (`look/1660-every-cliff-in-flows`) was **not merged**: it and the city's branches had both rewritten the same rock shader, in fourteen files.
+- The cliffs are smooth from close by. The branch with rock in layers (`look/1660-every-cliff-in-flows`) is **not merged**: it and the city's branches have both rewritten the same rock shader, and today they clash in 17 places. It is what these walls need most. Once it is in `develop`, `-cliffs-in-layers` should reach them.
+- The walls stand on a grid of 6 m, so each is about five steps wide. From below look for that first.
 - The lamps seen through the hole are plain sparks here; the town's own light is laid in the game.
 - The project's own lint still counts nine errors. All nine are there on a bare merge of the two city branches; none names a file of this work, though one share it holds (how much of the land's code runs in a browser) fell by a further 0.3 through one new file.

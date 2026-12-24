@@ -27,6 +27,7 @@ public sealed partial class HillDrawn
         flat = new Vector2(eye.x, eye.z);
         Grounds();
         Tarn();
+        Falls();
         if (flat.magnitude > hill.reach + 2500f) return;
         Grows();
         Caves();
@@ -56,7 +57,7 @@ public sealed partial class HillDrawn
     {
         float up = h / hill.peak, sunk = hill.sinks.Exists(s => (s.at - p).sqrMagnitude < s.reach * s.reach * 0.8f) ? 0.8f : 0f;
         float drift = 0.5f + 0.5f * hill.Rough(p, 210f, 3, 101);
-        float low = SleepingHill.Eased(4f, 16f, h) * (1f - SleepingHill.Eased(0.5f, 0.78f, up + 0.25f * (drift - 0.5f)));
+        float low = SleepingHill.Eased(4f, 16f, h) * (1f - SleepingHill.Eased(0.62f, 0.72f, up + 0.25f * (drift - 0.5f)));
         return Mathf.Clamp01(Mathf.Max(low * SleepingHill.Eased(0.32f, 0.52f, drift), sunk * SleepingHill.Eased(3f, 9f, h))) * (1f - SleepingHill.Eased(1f, 1.7f, slope));
     }
 
@@ -121,6 +122,29 @@ public sealed partial class HillDrawn
                         Face(b, c, e);
                     }
                 }
+        }
+    }
+
+    void Falls()
+    {
+        foreach (var (from, to) in hill.falls)
+        {
+            var out_ = new Vector3(to.x - from.x, 0f, to.z - from.z).normalized;
+            var side = new Vector3(-out_.z, 0f, out_.x);
+            const int Parts = 24;
+            int first = vertices.Count / 8;
+            for (int k = 0; k <= Parts; k++)
+            {
+                float t = k / (float)Parts;
+                var p = Vector3.Lerp(from, to, t);
+                p.y = Mathf.Max(hill.Height(new Vector2(p.x, p.z)), Mathf.Lerp(from.y, to.y, t)) + 1f;
+                foreach (float s in new[] { -1f, 1f }) Vertex(p + out_ * 4f + side * s * Mathf.Lerp(3f, 8f, t), out_, Packed(new Color(0.72f, 0.75f, 0.76f)), Plain);
+            }
+            for (int k = 0; k < Parts; k++)
+            {
+                Face(first + 2 * k, first + 2 * k + 2, first + 2 * k + 1);
+                Face(first + 2 * k + 1, first + 2 * k + 2, first + 2 * k + 3);
+            }
         }
     }
 
@@ -204,7 +228,7 @@ public sealed partial class HillDrawn
         Raw(Path.Combine(folder, "bed.f32"), Laid(cells));
         Raw(Path.Combine(folder, "ways.f32"), Laid(ways));
         string N(float v) => v.ToString("R", CultureInfo.InvariantCulture);
-        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {triangles.Count}, \"cells\": {Cells}, \"mips\": 5, \"bed\": {Bed}, \"top\": 700, \"corner\": [{N(-side * 0.5f)}, {N(-side * 0.5f)}], \"side\": {N(side)}, \"x\": {N(eye.x)}, \"z\": {N(eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)}, \"stone\": [0.4, 0.385, 0.34, 0.06], \"stoneDark\": [0.13, 0.125, 0.115, 1], \"fire\": [0, 3000, 0, {(hill.cape != null ? 1 : 0)}] }}\n");
+        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {triangles.Count}, \"cells\": {Cells}, \"mips\": 5, \"bed\": {Bed}, \"top\": 1200, \"corner\": [{N(-side * 0.5f)}, {N(-side * 0.5f)}], \"side\": {N(side)}, \"x\": {N(eye.x)}, \"z\": {N(eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)}, \"stone\": [0.52, 0.49, 0.42, 0.03], \"stoneDark\": [0.25, 0.235, 0.2, 1], \"fire\": [0, 3000, 0, {(hill.cape != null ? 1 : 0)}] }}\n");
     }
 
     float Steepest(Vector2 p, float slope) => Mathf.Max(slope, 0.8f * Mathf.Max(Mathf.Max(hill.Slope(p + Vector2.right * 5f, 3f), hill.Slope(p - Vector2.right * 5f, 3f)), Mathf.Max(hill.Slope(p + Vector2.up * 5f, 3f), hill.Slope(p - Vector2.up * 5f, 3f))));

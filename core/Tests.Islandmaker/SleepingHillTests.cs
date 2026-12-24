@@ -35,10 +35,35 @@ public class SleepingHillTests
     {
         var (wide, deep, top, _, steep, table) = Measured(new SleepingHill(seed, size));
         Assert.That(Mathf.Max(wide, deep), Is.InRange(2000f, 5400f));
-        Assert.That(top, Is.InRange(290f, 700f));
-        Assert.Greater(Mathf.Min(wide, deep), 5f * top, "it lies, it does not stand");
-        Assert.Less(steep, 0.14f, "steeper than 45 degrees over 48 m");
-        Assert.Greater(table, 0.16f, "the table's share of the land");
+        Assert.That(top, Is.InRange(330f, 1200f));
+        Assert.Greater(Mathf.Min(wide, deep), 3.2f * top, "it is far wider than high");
+        Assert.That(steep, Is.InRange(0.08f, 0.4f), "walls: steeper than 45 degrees over 48 m");
+        Assert.Greater(table, 0.25f, "the table's share of the land");
+    }
+
+    [Test]
+    public void TwoWallsStandRoundTheGreatestAndGorgesCutItsRim()
+    {
+        int walled = 0, cut = 0, round = 180;
+        for (int k = 0; k < round; k++)
+        {
+            float a = k * 2f * Mathf.PI / round, sheer = 0f, rim = 0f;
+            var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            for (float r = great.reach; r > 200f; r -= 6f)
+            {
+                float rise = great.Height(great.middle + way * (r - 6f)) - great.Height(great.middle + way * r);
+                if (rise > 9f) sheer += rise;
+                if (rim <= 0f && great.Height(great.middle + way * r) > 0.9f * great.peak) rim = r;
+            }
+            if (sheer > 380f) walled++;
+            float beside = 0f;
+            for (float r = great.reach; r > 200f && beside <= 0f; r -= 6f) if (great.Height(great.middle + new Vector2(Mathf.Cos(a + 0.12f), Mathf.Sin(a + 0.12f)) * r) > 0.9f * great.peak) beside = r;
+            if (Mathf.Abs(rim - beside) > 170f) cut++;
+        }
+        Assert.Greater(walled, round * 0.6f, "bearings on which one climbs 380 m of wall");
+        Assert.Greater(cut, 5, "bearings where a gorge cuts the rim");
+        Assert.Greater(great.falls.Count, 3);
+        foreach (var (from, to) in great.falls) Assert.Greater(from.y - to.y, 100f, "water falls out of the upper wall");
     }
 
     [Test]
@@ -72,13 +97,13 @@ public class SleepingHillTests
         {
             var hole = hill.sinks[v.sink];
             float foot = hill.Height(hole.at);
-            Assert.Greater(hill.Height(v.line[0]), foot + 20f, "it comes from above");
+            Assert.Greater(hill.Height(v.line[0]), foot + 15f, "it comes from above");
         }
         foreach (var hole in hill.sinks)
             for (int k = 0; k < 72; k++)
             {
                 float a = k * Mathf.PI / 36f;
-                Assert.Greater(Enumerable.Range(4, 14).Max(r => hill.Height(hole.at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * hole.reach * r * 0.1f)), hill.Height(hole.at) + 1.5f, "a hole is lower than what is round it");
+                Assert.Greater(Enumerable.Range(4, 14).Max(r => hill.Height(hole.at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * hole.reach * r * 0.1f)), hill.Height(hole.at) + 1.5f, $"the hole at {hole.at}, {hole.reach} m wide, swallows {hole.swallows}, tarn {hill.LakeOff(hole.at)} m off, bearing {k * 5}, is lower than what is round it");
             }
     }
 

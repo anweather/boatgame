@@ -64,7 +64,7 @@ public sealed partial class SleepingHill
             var p = middle + Turned(new Vector2(a * halfLong, b * halfWide));
             bool great = sinks.Count < swallow;
             float inland = Inland(p), u = inland / halfWide, wide = great ? Mathf.Lerp(62f, 88f, c) : Mathf.Lerp(20f, 54f, c * c);
-            if (great ? u < 0.27f || u > 0.44f : u < 0.24f || u > 0.36f && u < 0.56f) continue;
+            if (u < (great ? 0.56f : 0.52f)) continue;
             if (LakeOff(p) < wide * 1.7f + LakeRim * 2f || cape != null && cape.Keeps(p, wide * 1.5f)) continue;
             float clear = great ? 620f : 0f;
             if (sinks.Exists(s => (s.at - p).magnitude < Mathf.Max(clear, (s.reach + wide) * 1.35f))) continue;
@@ -98,7 +98,7 @@ public sealed partial class SleepingHill
             if (line.Count < 4) continue;
             var down = new Vector2[line.Count];
             for (int n = 0; n < down.Length; n++) down[n] = line[down.Length - 1 - n];
-            var valley = new HillValley { line = down, deep = s.deep * 0.95f, half = s.reach * 1.15f, sink = k };
+            var valley = new HillValley { line = down, deep = s.deep * 0.84f, half = s.reach * 1.15f, sink = k };
             valleys.Add(valley);
             foreach (var p in valley.line) Into(nearValleys, valleys.Count - 1, p, valley.half * 1.3f);
         }
@@ -132,6 +132,23 @@ public sealed partial class SleepingHill
         dear = off + 420f * CliffShare(foot) + 24f * Mathf.Max(0f, Height(foot) - 12f) + (cape != null && cape.Keeps(foot, 130f) ? 900f : 0f);
         foreach (var other in springs) if ((other.at - foot).magnitude < 260f) dear += 600f;
         return off < halfWide * 1.4f;
+    }
+
+    void Falls()
+    {
+        int wanted = size == HillSize.Great ? 7 : size == HillSize.Middle ? 4 : 3;
+        for (int k = 0; k < 90 && falls.Count < wanted; k++)
+        {
+            float a = Seeded.Unit(seed, 4081, k) * 2f * Mathf.PI;
+            var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            float r = reach;
+            while (r > 60f && Height(middle + way * r) < 0.86f * peak) r -= 3f;
+            float foot = r;
+            while (foot < reach && Height(middle + way * foot) > 0.67f * peak) foot += 3f;
+            Vector2 lip = middle + way * r, below = middle + way * foot;
+            if (foot - r > 110f || falls.Exists(f => (new Vector2(f.from.x, f.from.z) - lip).magnitude < 260f)) continue;
+            falls.Add((new Vector3(lip.x, Height(lip), lip.y), new Vector3(below.x, Height(below), below.y)));
+        }
     }
 
     public float SpringOff(Vector2 p)

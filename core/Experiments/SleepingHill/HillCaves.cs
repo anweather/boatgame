@@ -59,7 +59,12 @@ public sealed partial class HillDrawn
                 foreach (var part in new[] { piece.near, piece.bed })
                 {
                     int first = vertices.Count / 8;
-                    for (int k = 0; k < part.at.Length; k++) Vertex(OnIsland(part.at[k] + piece.foot), part.way.Length > 0 ? part.way[k] : Vector3.up, 0f, Rock);
+                    for (int k = 0; k < part.at.Length; k++)
+                    {
+                        var at = part.at[k] + piece.foot;
+                        float deep = HollowWays.ToWays(at) is var w && w.z > -30f ? w.x + 12f : w.x + 66f;
+                        Vertex(OnIsland(at), part.way.Length > 0 ? part.way[k] : Vector3.up, deep > 0f ? Packed(new Color(0.3f, 0.28f, 0.24f) * Mathf.Exp(-deep / 5f)) : 0f, deep > 0f ? Plain : Rock);
+                    }
                     foreach (int t in part.tris) triangles.Add((uint)(first + t));
                 }
         if ((flat - HillCape.Pins[0].at).magnitude < HoleNear) Chimney();

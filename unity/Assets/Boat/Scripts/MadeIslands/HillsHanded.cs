@@ -5,7 +5,7 @@ using UnityEngine;
 // The sleeping hills handed to the islands' world (brief 407, -sleeping-hill): each line of SleepingHillPlace.All given its free water among the world's islands and cities, its ground made only when somebody comes near, and in the greatest one's ground the openings of the city in the cave and its two ways (HollowWays). Where the city's hall then stands is CityStands.
 public sealed class HillsHanded : IStandingIsles
 {
-    public const float SmokeTop = 260f, SmokeWide = 5f, StormHides = 0.35f, HolesFine = 0.5f, MouthsFine = 0.75f, OpenPast = 0.35f, SlitPast = 0.05f, CaveMeshFrom = -12.8f, CoveMeshFrom = -124f;
+    public const float SmokeTop = 1050f, SmokeWide = 5f, StormHides = 0.35f, HolesFine = 0.5f, MouthsFine = 0.75f, OpenPast = 0.35f, SlitPast = 0.05f, CaveMeshFrom = -12.8f, CoveMeshFrom = -124f;
 
     static readonly Lazy<HollowWays> ways = new(() => new HollowWays());
 

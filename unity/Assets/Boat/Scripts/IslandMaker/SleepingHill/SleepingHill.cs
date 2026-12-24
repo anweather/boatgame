@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The sleeping hill (brief 407): a kind of island known from afar by its long dark back, a table of old limestone laid flat in thick beds, with steps where a hard bed stands out, valleys that end in holes, a tarn on top and cliffs only where the sea has cut. Rain takes the lime away in the cracks, so it is full of caves and has no brook above its foot: what sinks on top comes out below. Plain arithmetic from a seed and a size, in metres from the island's middle, east and north; of the greatest the south cape is shaped by hand for what lies under it (HillCape).
+// The sleeping hill (brief 407): a kind of island known from afar by its flat top and its pale walls: a huge table of old limestone in thick beds, two great steps all round with scree and wood between, gorges cut in from the rim, one corner fallen, and on top valleys that end in holes and a tarn. Rain takes the lime away in the cracks, so it is full of caves and has no brook above its foot: what sinks on top comes out below. Plain arithmetic from a seed and a size, in metres from the island's middle, east and north; of the greatest the south cape is shaped by hand for what lies under it (HillCape).
 public enum HillSize { Small, Middle, Great }
 
 public readonly struct HillSink
@@ -43,8 +43,9 @@ public sealed partial class SleepingHill
 {
     public const float Bed = 34f, BeachHigh = 0.35f, BeachRise = 0.05f, SeaBed = -34f, Bucket = 160f, LakeRim = 46f;
 
-    static readonly float[] Shares = { 0f, 0.05f, 0.14f, 0.24f, 0.33f, 0.46f, 0.56f, 0.68f, 0.78f, 0.9f, 2f };
-    static readonly float[] Heights = { 0f, 0.05f, 0.2f, 0.33f, 0.385f, 0.63f, 0.7f, 0.91f, 0.972f, 1f, 1f };
+    public const float FootWall = 0.235f, FootWallTop = 0.262f, HeadWall = 0.4f, HeadWallTop = 0.43f;
+    static readonly float[] Shares = { 0f, 0.05f, 0.13f, FootWall, FootWallTop, 0.31f, HeadWall, HeadWallTop, 0.5f, 0.62f, 2f };
+    static readonly float[] Heights = { 0f, 0.04f, 0.12f, 0.27f, 0.5f, 0.535f, 0.64f, 0.945f, 0.98f, 1f, 1f };
 
     public readonly int seed;
     public readonly HillSize size;
@@ -56,8 +57,10 @@ public sealed partial class SleepingHill
     public readonly List<HillSink> sinks = new();
     public readonly List<HillValley> valleys = new();
     public readonly List<HillSpring> springs = new();
+    public readonly List<(Vector3 from, Vector3 to)> falls = new();
     readonly Dictionary<long, List<int>> near = new(), nearValleys = new();
     readonly float cos, sin, head;
+    readonly Vector2 fell;
 
     public SleepingHill(int seed, HillSize size)
     {
@@ -67,12 +70,13 @@ public sealed partial class SleepingHill
         float share = U(1);
         (halfLong, halfWide, peak) = size switch
         {
-            HillSize.Great => (2480f, 1640f, 515f),
-            HillSize.Middle => (Mathf.Lerp(1560f, 1850f, share), Mathf.Lerp(1110f, 1240f, U(2)), Mathf.Lerp(355f, 400f, U(3))),
-            _ => (Mathf.Lerp(1020f, 1220f, share), Mathf.Lerp(850f, 930f, U(2)), Mathf.Lerp(290f, 312f, U(3))),
+            HillSize.Great => (2480f, 1640f, 1050f),
+            HillSize.Middle => (Mathf.Lerp(1560f, 1850f, share), Mathf.Lerp(1110f, 1240f, U(2)), Mathf.Lerp(520f, 600f, U(3))),
+            _ => (Mathf.Lerp(1020f, 1220f, share), Mathf.Lerp(850f, 930f, U(2)), Mathf.Lerp(350f, 420f, U(3))),
         };
         turn = great ? 0.06f : (U(4) - 0.5f) * Mathf.PI;
         head = U(5) < 0.5f ? -1f : 1f;
+        fell = new Vector2(-head * 0.8f, U(11) < 0.5f && !great ? -0.6f : 0.6f);
         cos = Mathf.Cos(turn);
         sin = Mathf.Sin(turn);
         cape = great ? new HillCape() : null;
@@ -89,6 +93,7 @@ public sealed partial class SleepingHill
         sinks.RemoveAll(s => !s.swallows && valleys.Exists(v => Off(v.line, s.at, out _) < v.half + s.reach * 1.7f));
         for (int k = 0; k < sinks.Count; k++) Into(near, k, sinks[k].at, sinks[k].reach * 1.4f);
         Springs();
+        Falls();
     }
 
     float U(int k) => Seeded.Unit(seed, 407, k);
@@ -185,14 +190,20 @@ public sealed partial class SleepingHill
         inland = Inland(p);
         if (inland <= 0f) return inland;
         var q = Straight(p);
-        float u = inland / (halfWide * 0.86f) + 0.045f * Grain(p, 620f, 31) * Eased(0.05f, 0.2f, inland / halfWide);
-        float lies = q.x / halfLong * head, back = 1f + 0.13f * Eased(0.2f, 0.5f, lies) - 0.085f * Mathf.Exp(-(lies - 0.12f) * (lies - 0.12f) / 0.03f) - 0.13f * Eased(-0.2f, -0.75f, lies) + 0.025f * Grain(p, 900f, 32);
-        float h = peak * Profile(Mathf.Max(0f, u)) * back, foot = Eased(0.03f, 0.16f, u), top = Eased(0.6f, 0.9f, u);
-        var way = q / Mathf.Max(Round(q), 0.3f);
-        float ribs = Mathf.Abs(Grain(way.x / 640f + inland / 1500f, way.y / 640f - inland / 1900f, 33)), fine = Mathf.Abs(Grain(way.x / 210f - inland / 900f, way.y / 210f + inland / 800f, 34));
-        h -= peak * (0.1f * (1f - Eased(0f, 0.34f, ribs)) + 0.028f * (1f - Eased(0f, 0.3f, fine))) * foot * (1f - Eased(0.52f, 0.82f, u));
-        h += 7f * Grain(p, 260f, 35) * top + 3.2f * Grain(p, 88f, 36) * foot;
+        float own = cape == null || !cape.Near(p) ? inland : Mathf.Max(0f, Mathf.Min(inland, OwnInland(p)));
+        float u = own / (halfWide * 0.86f) + (0.03f * Grain(p, 620f, 31) + 0.012f * Grain(p, 170f, 37) + 0.004f * Grain(p, 48f, 38)) * Eased(0.05f, 0.2f, own / halfWide);
+        float lies = q.x / halfLong * head, back = 1f + 0.03f * Eased(0.2f, 0.5f, lies) - 0.025f * Eased(-0.1f, -0.6f, lies), foot = Eased(0.03f, 0.16f, u), top = Eased(HeadWallTop, 0.6f, u);
+        float walls = Profile(Mathf.Max(0f, u - Gorge(q, own, u))), rubble = Mathf.Lerp(0.18f, 1f, Eased(0.17f, 0.62f, u)) + 0.02f * Grain(p, 60f, 40) + 0.03f * Grain(p, 150f, 41);
+        float h = peak * back * Mathf.Lerp(walls, Mathf.Min(walls + 0.06f, rubble), Eased(0.8f, 0.97f, Vector2.Dot(q.normalized, fell)) * Eased(0.14f, 0.24f, u) * (1f - Eased(0.46f, 0.6f, u)));
+        h += 6f * Grain(p, 260f, 35) * top + 5f * Grain(p, 88f, 36) * foot;
         return h;
+    }
+
+    float Gorge(Vector2 q, float own, float u)
+    {
+        var way = q / Mathf.Max(Round(q), 0.3f);
+        float ribs = Mathf.Abs(Grain(way.x / 900f + own / 2600f, way.y / 900f - own / 3100f, 33));
+        return 0.24f * (1f - Eased(0.01f, 0.085f, ribs)) * Eased(-0.25f, 0.15f, Grain(way.x / 1500f, way.y / 1500f, 39)) * Eased(0.16f, 0.3f, u) * (1f - Eased(0.5f, 0.74f, u));
     }
 
     public float Stepped(Vector2 p, float h, float inland)
@@ -202,8 +213,7 @@ public sealed partial class SleepingHill
         float drift = 9f * Grain(p, 700f, 41) + 3f * Grain(p, 120f, 42), at = (h + drift) / Bed, bed = Mathf.Floor(at), t = at - bed;
         float hard = 0.35f + 0.65f * Seeded.Grain(seed * 31 + 43, (int)bed, 5), broken = Mathf.Clamp01(0.55f + 1.1f * Grain(p, 210f, 44));
         float face = Mathf.Lerp(0.72f, 0.88f, hard), lifted = t < face ? t * 0.52f : Mathf.Lerp(face * 0.52f, 1f, Eased(face, 1f, t));
-        float stands = Mathf.Lerp(hard * broken * 0.72f, 0.85f, Eased(0.58f, 0.68f, h / peak) * Eased(-0.55f, -0.2f, Grain(p, 420f, 45)));
-        return Mathf.Lerp(h, (bed + lifted) * Bed - drift, grows * stands);
+        return Mathf.Lerp(h, (bed + lifted) * Bed - drift, grows * hard * broken * 0.72f);
     }
 
     public float LakeOff(Vector2 p)
@@ -232,7 +242,7 @@ public sealed partial class SleepingHill
         float cliff = CliffShare(p);
         h -= Worn(p);
         float off = LakeOff(p);
-        if (off < LakeRim * 2f) h = Mathf.Max(lakeLevel + 0.4f, Mathf.Lerp(Mathf.Min(h, lakeLevel + 0.4f + 0.07f * Mathf.Max(0f, off)), h, Eased(0f, LakeRim, off)) - Mathf.Max(0f, off - LakeRim));
+        if (off < LakeRim * 2f) h = Mathf.Max(lakeLevel + 0.4f - Mathf.Max(0f, off - LakeRim), Mathf.Lerp(Mathf.Min(h, lakeLevel + 0.4f + 0.07f * Mathf.Max(0f, off)), h, Eased(0f, LakeRim, off)));
         if (off < 0f) h = lakeLevel;
         if (inland < 150f)
         {
