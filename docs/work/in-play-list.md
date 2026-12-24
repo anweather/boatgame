@@ -62,6 +62,7 @@ The great storm over home, the ship on the slip, the Evening Door with its fall,
 - **The gorge mended** (#203, `-worn-gorges`): the steep stream by the beach at 10:00 and 18:00 (torn foam over a dark bed, not snow, not concrete), the rock close up, the cave's walls, the grass thinning out beside bare rock on every island.
 - **An icon, and smaller** (#1726): the taskbar's icon on the PC (Unity takes no 24 dots); the four fires close up, their motion sheets are half the size now.
 - **The sea before and under a storm** (#1725, `-storm-on-the-sea`): sail at an ordinary storm by day. The wind's dark line runs some 600 m before the rain and is plain only from some 100 m: a line of wind, or a seam? Rain hides the line of the sea; under a great one a grey-green light lies toward the way out. The sky's forms double while a storm is about (`SKY_STORM`): time the first frame of a storm. The squall's crests now ride on the sea's word `SEA_MET`, so the sea has no more forms than before.
+- **Dark nights are in and off** (#1632, `-dark-nights`, not on the list that is on for everybody, the curator's word until a night can be played): with it typed, a moonless midnight from the deck, the beach and the village; the nine lines of #1539 stay in `horizon-known.txt` until it is on.
 
 ## Then, what the joins before these changed
 

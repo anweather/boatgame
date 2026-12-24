@@ -92,6 +92,12 @@ sunset, dusk, overcast, from above and in a storm; every look off at noon, sunse
 prints both side by side, how far each picture moved of 255, and lays before, after and the difference eight times over on a sheet. About 4 minutes for all ten on 4 cores, 1 with
 `--no-pictures`. It counts work, not time: a software driver's milliseconds say nothing of a graphics card's.
 
+## How much light the night's sky gives (`night.mjs`, #1632)
+
+`node tools/sky-bench/night.mjs [half full ...]` sums the light over the line (the mean brightness of the upper half of the sky, in the shader's own numbers) of the sky one sees and of the small picture, 128 dots
+a side, that the sea mirrors and the light on things is taken from, as it is and with `-dark-nights`, the stars' part apart; at a moonless midnight, under a half and a full moon and at dusk. About a minute each; several can run at once.
+`--hours 17.4,19.4,0.2,0.5` (from, to, step, month) says the light on level ground hour by hour, for a step at dusk or at moonrise. The sky one sees is summed at the fineness of a screen 1080 high.
+
 ## Does it flicker as one turns (`flicker.mjs`, #1518)
 
 `node tools/sky-bench/flicker.mjs <film.png> [--patch 8] [--to 0.68]` after `draw --film 90 --turns 6 --frames 122 --out <film.png>`: each frame laid on the one before and after by the
