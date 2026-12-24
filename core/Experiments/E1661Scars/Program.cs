@@ -38,7 +38,7 @@ public static class E1661ScarsProgram
 #if !BEFORE
     static int Census(string walls, int seed, int from, int to)
     {
-        var home = IslandPlan.MakeGrownHome(seed);
+        var home = IslandPlan.MakeHome(seed);
         var world = new IslandWorld();
         MadeIslands.Use(world);
         var all = IslandLayout.All(seed, world.HandMade(seed)).OrderBy(p => (p.centre - home.centre).magnitude).ToList();

@@ -27,7 +27,7 @@ public class FallsOfTheWorldTests
     [Test]
     public void HomesFall()
     {
-        var plan = IslandPlan.MakeGrownHome(1);
+        var plan = IslandPlan.MakeHome(1);
         var g = plan.Grown;
         int lip = Mathf.Clamp(g.fallsLip, 0, g.falls.at.Count - 2);
         Falls("home's", g.falls.at[lip], g.falls.bed[lip] + 0.35f, g.falls.at[lip + 1] - g.falls.at[lip], g.falls.bed[lip + 1] + 0.35f, 3.2f, 1f, plan.Height);
