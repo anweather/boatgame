@@ -97,7 +97,7 @@ public sealed class RockHoldTests
             s.Tip(new Vector3(U(2) - 0.5f, U(3) - 0.5f, U(4) - 0.5f).normalized, 6f * U(5));
             s.at = new Vector3(6f * (U(6) - 0.5f), 0f, 12f * k);
             s.at.y = Bed(s.at.x, s.at.z, 0f) + s.round;
-            if (!new StoneRest(Bed).Rest(s, 2f * s.round)) continue;
+            if (!new StoneRest(Bed).Settle(s, 2f * s.round)) continue;
             StoneRest.Press(s);
             lies++;
             laid.Add(s);
@@ -119,7 +119,7 @@ public sealed class RockHoldTests
             rock.Volume(out var middle);
             var s = RestingStone.Of(rock, middle, 1.4f - 0.08f * k);
             s.at = new Vector3(0.6f * (k % 3), 3f, 0.7f * (k / 3));
-            if (!rest.Rest(s, 1f)) continue;
+            if (!rest.Settle(s, 1f)) continue;
             StoneRest.Press(s);
             s.Stand();
             rest.near.Add(s);

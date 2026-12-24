@@ -37,6 +37,7 @@ public class VillageWeatherTests
     {
         HomeVillageLaid.Made = wasMade;
         IslandWorld.Use(wasWorld);
+        wasWorld = null;
     }
 
     static IslandWorld wasWorld;

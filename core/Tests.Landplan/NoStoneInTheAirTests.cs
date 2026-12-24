@@ -47,7 +47,7 @@ public sealed class NoStoneInTheAirTests
 
     static IEnumerable<string> First() => Isles(1, 1);
 
-    static IEnumerable<string> Rest() => Isles(2, 20);
+    static IEnumerable<string> TheOthers() => Isles(2, 20);
 
     static readonly object choosing = new();
 
@@ -64,7 +64,7 @@ public sealed class NoStoneInTheAirTests
     [TestCaseSource(nameof(First))]
     public void AnIslandStandsAndItsStonesLie(string which) => Asked(which);
 
-    [Category("Long"), TestCaseSource(nameof(Rest))]
+    [Category("Long"), TestCaseSource(nameof(TheOthers))]
     public void EverySeedsIslandStandsAndItsStonesLie(string which) => Asked(which);
 
     static void Asked(string which)

@@ -238,7 +238,7 @@ public sealed class StoneRest
         return det < 1e-9f ? Vector2.zero : new Vector2(-(xy * zz - zy * xz) / det, -(zy * xx - xy * xz) / det);
     }
 
-    public bool Rest(RestingStone s, float mayRise)
+    public bool Settle(RestingStone s, float mayRise)
     {
         float from = s.at.y;
         for (int slide = 0; slide <= Slides; slide++)
