@@ -101,6 +101,7 @@ public sealed partial class PalmStand
     readonly int[] shapeOf;
     readonly bool[] shading, felled;
     readonly Plane[] planes = new Plane[6];
+    readonly BoxesSeen looked = new();
     bool[] seen, framed;
     int[] sides;
     readonly bool[] fades;
@@ -181,11 +182,12 @@ public sealed partial class PalmStand
         float step = GameClock.Step;
         bool low = Settings.LowDetail;
         for (int i = hidden.Known(hills, patches.Count); i < patches.Count; i++) hidden.Add(patches[i].bounds.min, patches[i].bounds.max);
+        ForestStand.Look(looked, planes, hidden, eye);
         for (int i = 0; i < patches.Count; i++)
         {
             var p = patches[i];
-            float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
-            bool inPicture = !hidden[i] && GeometryUtility.TestPlanesAABB(planes, p.bounds), inView = away <= ShadeNear || inPicture;
+            float away = looked.Away[i];
+            bool inPicture = !hidden[i] && looked.InPicture[i], inView = away <= StandIns.To(ShadeNear, low) || inPicture;
             if (inPicture != framed[i]) stale = true;
             framed[i] = inPicture;
             if (inView != seen[i]) stale = true;

@@ -360,6 +360,7 @@ Land/VillagePatchesPlan.cs
 Land/VillageStandInsPlan.cs
 Land/WaterCalls.cs
 LandPlan/BehindHills.cs
+LandPlan/BoxesSeen.cs
 LandPlan/BrokenCliffsSwitch.cs
 LandPlan/BusyGround.cs
 LandPlan/CaveField.cs

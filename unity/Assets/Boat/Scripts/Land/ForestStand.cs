@@ -17,6 +17,7 @@ public sealed partial class ForestStand
     readonly Material material;
     readonly List<Matrix4x4>[] near = Lists(), quiet = Lists(), far = Lists();
     readonly Plane[] planes = new Plane[6];
+    readonly BoxesSeen looked = new();
     readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Kinds * 3];
     readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Kinds * 3];
     readonly bool[] fades = new bool[Kinds * 3];
@@ -165,11 +166,12 @@ public sealed partial class ForestStand
         float step = GameClock.Step;
         bool less = Settings.LowDetail;
         for (int i = hidden.Known(hills, patches.Count); i < patches.Count; i++) hidden.Add(patches[i].bounds.min, patches[i].bounds.max);
+        Look(looked, planes, hidden, eye);
         for (int i = 0; i < patches.Count; i++)
         {
             var p = patches[i];
-            float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
-            bool inView = away <= ShadeNear || !hidden[i] && GeometryUtility.TestPlanesAABB(planes, p.bounds);
+            float away = looked.Away[i];
+            bool inView = away <= StandIns.To(ShadeNear, less) || !hidden[i] && looked.InPicture[i];
             float at = inView && seen[i] ? step : -1f;
             float w = TreeLevels.Toward(whole[i], away < StandIns.To(Whole, less), at), l = TreeLevels.Toward(low[i], away < StandIns.To(LowDrawn, less), at), b = TreeLevels.Toward(shrub[i], away < StandIns.To(ShrubWhole, less), at);
             bool shade = away < StandIns.To(ShadowReach, less);
@@ -209,6 +211,12 @@ public sealed partial class ForestStand
             Drawn(Kinds + k, plainMeshes[k], far[k], UnityEngine.Rendering.ShadowCastingMode.Off, upload);
             Drawn(Kinds * 2 + k, wholeMeshes[k], quiet[k], UnityEngine.Rendering.ShadowCastingMode.Off, upload);
         }
+    }
+
+    internal static void Look(BoxesSeen into, Plane[] planes, HiddenBoxes boxes, Vector3 eye)
+    {
+        for (int k = 0; k < planes.Length; k++) into.Plane(k, planes[k].normal, planes[k].distance);
+        boxes.Seen(into, eye);
     }
 
     internal static void Add(List<Matrix4x4> into, List<Matrix4x4> places, Vector2 band)

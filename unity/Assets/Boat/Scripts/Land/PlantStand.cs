@@ -19,6 +19,7 @@ public sealed partial class PlantStand
     readonly Material material;
     readonly List<Matrix4x4>[] near = new List<Matrix4x4>[Kinds];
     readonly Plane[] planes = new Plane[6];
+    readonly BoxesSeen looked = new();
     readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Kinds];
     readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Kinds];
     readonly bool[] fades = new bool[Kinds];
@@ -116,11 +117,12 @@ public sealed partial class PlantStand
         bool less = Settings.LowDetail;
         System.Array.Clear(shades, 0, Kinds);
         for (int i = hidden.Known(hills, patches.Count); i < patches.Count; i++) hidden.Add(patches[i].bounds.min, patches[i].bounds.max);
+        ForestStand.Look(looked, planes, hidden, eye);
         for (int i = 0; i < patches.Count; i++)
         {
             var p = patches[i];
-            float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
-            bool inView = !hidden[i] && GeometryUtility.TestPlanesAABB(planes, p.bounds);
+            float away = looked.Away[i];
+            bool inView = !hidden[i] && looked.InPicture[i];
             if (away < StandIns.To(PalmStand.ShadowReach, less) && inView)
                 for (int k = 0; k < Kinds; k++) shades[k] |= p.kinds[k].Count > 0;
             float at = inView && seen[i] ? step : -1f;

@@ -34,6 +34,7 @@ public sealed partial class FloraStand
     readonly List<Patch> patches = new();
     readonly Material material;
     readonly Plane[] planes = new Plane[6];
+    readonly BoxesSeen looked = new();
     readonly HiddenBoxes hidden = new();
     public HillsSeen hills;
     Bounds extent;
@@ -132,11 +133,12 @@ public sealed partial class FloraStand
         bool low = Settings.LowDetail;
         foreach (var s in slots) s.shades = false;
         for (int i = hidden.Known(hills, patches.Count); i < patches.Count; i++) hidden.Add(patches[i].bounds.min, patches[i].bounds.max);
+        ForestStand.Look(looked, planes, hidden, eye);
         for (int i = 0; i < patches.Count; i++)
         {
             var p = patches[i];
-            float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
-            bool inView = !hidden[i] && GeometryUtility.TestPlanesAABB(planes, p.bounds);
+            float away = looked.Away[i];
+            bool inView = !hidden[i] && looked.InPicture[i];
             float at = inView && seen[i] ? step : -1f;
             if (away < StandIns.To(PalmStand.ShadowReach, low) && inView)
                 for (int k = 0; k < slots.Length; k++) slots[k].shades |= p.slots[k].Count > 0;

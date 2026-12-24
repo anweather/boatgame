@@ -33,6 +33,7 @@ public sealed partial class IslandPlantStand
     readonly PlantSquares shown;
     readonly Material material;
     readonly Plane[] planes = new Plane[6];
+    readonly BoxesSeen looked = new();
     readonly HiddenBoxes hidden = new();
     public HillsSeen hills;
     Bounds extent;
@@ -102,13 +103,13 @@ public sealed partial class IslandPlantStand
         GeometryUtility.CalculateFrustumPlanes(cam, planes);
         var eye = cam.transform.position;
         for (int i = hidden.Known(hills, squares.Count); i < squares.Count; i++) hidden.Add(squares[i].min, squares[i].max);
+        ForestStand.Look(looked, planes, hidden, eye);
         float step = GameClock.Step;
         bool low = Settings.LowDetail;
         for (int i = 0; i < squares.Count; i++)
         {
-            var bounds = squares[i];
-            float away = Vector3.Distance(eye, bounds.ClosestPoint(eye));
-            shown.Look(i, away <= ShadowReach || !hidden[i] && GeometryUtility.TestPlanesAABB(planes, bounds), away, step, low);
+            float away = looked.Away[i];
+            shown.Look(i, away <= StandIns.To(ShadowReach, low) || !hidden[i] && looked.InPicture[i], away, step, low);
         }
         for (int k = 0; k < slots.Count; k++)
         {

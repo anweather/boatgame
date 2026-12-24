@@ -53,6 +53,8 @@ public sealed class HiddenBoxes
 
     public void LetGo(int k) => free.Add(k);
 
+    public void Seen(BoxesSeen by, Vector3 eye) => by.Look(eye, lo, hi, count);
+
     public bool Changed()
     {
         bool was = changed;
