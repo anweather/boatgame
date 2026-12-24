@@ -8,6 +8,8 @@ public sealed class GrassShells
     public static bool Hidden { get; set; }
     public static bool Few { get; set; }
 
+    static float ReachNow => GrassPlan.Seen(Few).reach;
+
     static readonly int ShellId = Shader.PropertyToID("_GrassShell"), SlabId = Shader.PropertyToID("_GrassSlab"), OffId = Shader.PropertyToID("_GrassOff"), OffRectId = Shader.PropertyToID("_GrassOffRect"), RaggedId = Shader.PropertyToID("_GrassOffRagged");
 
     readonly IslandPlan plan;
@@ -25,6 +27,7 @@ public sealed class GrassShells
     readonly GrassPlan.Builder builder = new();
     System.Threading.Tasks.Task building;
     bool built;
+    float builtTo;
     Vector2 centre;
     int triangles;
 
@@ -84,7 +87,8 @@ public sealed class GrassShells
         float grid = step;
         var f = fine;
         var near = sheltered;
-        return System.Threading.Tasks.Task.Run(() => b.Build(p, h, c, size, grid, at, GrassPlan.Reach + GrassPlan.MovedBy, f, null, near));
+        float to = builtTo = ReachNow;
+        return System.Threading.Tasks.Task.Run(() => b.Build(p, h, c, size, grid, at, to + GrassPlan.MovedBy, f, null, near));
     }
 
     public void Draw(Material material, Camera camera, Matrix4x4 toWorld)
@@ -93,7 +97,7 @@ public sealed class GrassShells
         var eye = camera.transform.position;
         var at = new Vector2(eye.x, eye.z);
         var local = at - plan.centre;
-        float edge = plan.half + GrassPlan.Reach;
+        float edge = plan.half + ReachNow;
         if (Mathf.Abs(local.x) > edge || Mathf.Abs(local.y) > edge || eye.y > GrassPlan.HighestEye) return;
         if (building != null && building.IsCompleted)
         {
@@ -102,10 +106,11 @@ public sealed class GrassShells
         }
         if (!built)
         {
-            builder.Build(plan, heights, colors, n, step, at, GrassPlan.Reach + GrassPlan.MovedBy, fine, bare, sheltered);
+            builtTo = ReachNow;
+            builder.Build(plan, heights, colors, n, step, at, builtTo + GrassPlan.MovedBy, fine, bare, sheltered);
             Upload();
         }
-        else if (building == null && GrassPlan.Moved(centre, at)) building = BuildAway(at);
+        else if (building == null && (GrassPlan.Moved(centre, at) || builtTo != ReachNow)) building = BuildAway(at);
         if (triangles == 0) return;
         var bounds = mesh.bounds;
         var rp = new RenderParams(material)

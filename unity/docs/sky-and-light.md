@@ -13,7 +13,7 @@ shaders in each one's `Shaders/`. The day and the night: D15,
   texels a kilometre across round the camera, baked every 0.5 s of game time
   (`Sky.RowsAFrame`, 4 rows a frame, since B71: at 16 a frame each bake frame cost 8 ms of the seed's weather at
   the village, so most frames there with the weather in play took 18 to 20 ms; under the scripted clock 16, as before,
-  `ScriptedRowsAFrame`; `Sky.Region` in the costs). A bake is never shown at once (B129, `WeatherMapBlend`,
+  `ScriptedRowsAFrame`; `Sky.Region` in the costs). The weather's systems themselves are gathered on a worker first (`WeatherGathered`, #1647: five to nine ms on the main thread twice a second before) and land a frame or two later, of the moment they were begun for; the bake's worker also works out the damp and the overcast of the clouds' ceilings. A sky a tool holds is baked on the worker too, unless its frames are fixed. A bake is never shown at once (B129, `WeatherMapBlend`,
   plain C#, `WeatherMapBlendTests`): the maps the clouds, the cloud shadows
   and the sea's colour read (`_CloudRegion`, `_CloudRegion2`) go from what
   was shown to the new bake over the next 0.5 s (`BakesBlendOver`), the old
@@ -441,6 +441,8 @@ so from its heart the low deck ends 15 to 20 degrees up and the fair sky beyond 
   back (the open sky there as before).
 
 ## A storm's own light (B159)
+
+**The frame's passes and the samples (#1647).** Every step that draws somewhere else between two that draw the picture makes the card store and load all samples of colour and depth, which is dear on Apple's. So the clouds' trace, resolve and haze line run before anything solid (`BeforeRenderingPrePasses`: they read nothing of the picture), and the storm grade and the tone curve write one sample a pixel. What is left with four samples: solid things and sky in one, the copy of colour the sea reads, then the sea and all see-through things with the clouds over them.
 
 The glow is the game's only URP post-processing (B420), so a storm's grade is a screen pass of its own: `StormGradeFeature` (`Sky/`, on each URP
 renderer, laid by `CloudsPart`), its shader `Hidden/Boat/Storm Grade` (`Sky/Shaders/StormGrade.shader`). It runs on the game

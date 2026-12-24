@@ -511,8 +511,8 @@ public static class Program
         float x0 = Mathf.Floor((at.x - WeatherCells.MapSize * 0.5f) / texel) * texel;
         float z0 = Mathf.Floor((at.y - WeatherCells.MapSize * 0.5f) / texel) * texel;
         var bake = new WeatherMapBake();
-        bake.Begin(seed, x0, z0, texel, drift, systems);
-        bake.Rows(0, n, everywhere, HeldWeather.InPatches);
+        bake.Begin(seed, x0, z0, texel, drift, systems, forced: everywhere, forcedAt: HeldWeather.InPatches);
+        bake.Rows(0, n);
         bake.Gathered();
         Packed("_CloudRegion", bake.drawn, n);
         Packed("_CloudRegion2", bake.sheets, n);

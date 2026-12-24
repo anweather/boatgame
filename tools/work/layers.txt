@@ -275,6 +275,7 @@ Scripts/Sky/StormLine.cs         shared
 Scripts/Sky/RuiningStorm.cs                      shared
 Scripts/Sky/LastVoyage.cs                        shared
 Scripts/Sky/WeatherKind.cs       shared
+Scripts/Sky/WeatherGathered.cs   shared
 Scripts/Sky/WeatherMapBake.cs    shared
 Scripts/Sky/WeatherMapBlend.cs   shared
 Scripts/Sky/WindGusts.cs         shared

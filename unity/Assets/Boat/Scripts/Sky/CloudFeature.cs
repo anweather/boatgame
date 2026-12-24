@@ -9,7 +9,7 @@ using UnityEngine.Rendering.Universal;
 // result into a history kept from frame to frame (reprojected by the camera's turning, and by its moving
 // against each cloud at the distance the trace saw it, F37: flying, near clouds move across the view; looked up by direction, so the clouds
 // kept at one picture size are still good at the next, PictureDrawn, and only the half written next is made anew, #1647), and hand it to the skybox (Sky.shader), which looks it
-// up by direction. Shipped games do the same: Horizon traced 1 pixel in 16 and reprojected, Red Dead 2
+// up by direction. Traced before anything solid is drawn, since it reads nothing of the picture: between the solid things and the sky it broke their pass in two, and an Apple card then stores and loads every sample of colour and depth (#1647). Shipped games do the same: Horizon traced 1 pixel in 16 and reprojected, Red Dead 2
 // traced at half resolution with a clamped history. For other cameras (the sky's reflection probe, the
 // Scene view) it only says "no clouds from the pass", and the skybox marches them itself, more cheaply.
 //
@@ -42,7 +42,7 @@ public class CloudFeature : ScriptableRendererFeature
     {
         if (shader == null) shader = Shader.Find("Hidden/Boat/Cloud Pass");
         if (shader != null && material == null) material = CoreUtils.CreateEngineMaterial(shader);
-        pass ??= new CloudPass { renderPassEvent = RenderPassEvent.BeforeRenderingSkybox };
+        pass ??= new CloudPass { renderPassEvent = RenderPassEvent.BeforeRenderingPrePasses };
         none ??= new NoCloudsPass { renderPassEvent = RenderPassEvent.BeforeRenderingSkybox };
         over ??= new OverPass { renderPassEvent = RenderPassEvent.AfterRenderingTransparents };
     }
