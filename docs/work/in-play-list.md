@@ -41,6 +41,7 @@ Nobody has seen these in Unity; the rest of the round comes after them.
 14. **No stalls at a shore (#1647):** `-frame-watch 0.02`, at full speed: to home's village, a hamlet of an ordinary island, a great city, the valley isle and along the ice wall. Which lines name `VillagePeople`, `Islands`, `CityScene.Lay`, `ValleyChemShown` or `IceWallDrawn`?
     Walk up to the village's people as they come near: nobody may be missing, plain past 45 m or half made for longer than a blink. The isle's fire (Debug page) as before. Quit: the log's last lines say `LONGEST FRAME`.
 15. **The sea near first (#1647):** the same sea from a deck in a gale, looking south and west: time it beside the build before (the PC and the Mac, four samples).
+    Then the same with the sea hidden: only that says how much of the samples' cost the sea is; by the count it cannot be all of the Mac's 35 ms.
 
 ## The round, in the order a crew would sail it
 
