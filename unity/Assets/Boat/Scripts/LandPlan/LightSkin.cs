@@ -1,4 +1,4 @@
-// A skin with its flat faces made one piece (#1660): edges are closed up cheapest first (quadric error, Garland and Heckbert 1997), so a flat scar of a thousand little triangles becomes a few and only the edges of the rock keep theirs. Runs down to one error after another and hands out the skin as it stands at each, so every coarser skin is made from the finer one; a point marked held never moves, for two pieces made apart to meet, and a point in a cube's wall stays in that wall (Split puts points there), so neighbours of two finenesses part in one plane.
+// A skin with its flat faces made one piece (#1660): edges are closed up cheapest first (quadric error, Garland and Heckbert 1997), so a flat scar of a thousand little triangles becomes a few and only the edges of the rock keep theirs. Runs down to one error after another and hands out the skin as it stands at each, so every coarser skin is made from the finer one; where eased says so a region may stray that many times as far as the rest; a point marked held never moves, for two pieces made apart to meet, and a point in a cube's wall stays in that wall (Split puts points there), so neighbours of two finenesses part in one plane.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -16,6 +16,7 @@ public sealed class LightSkin
     readonly int[] corner, next, head, tail, ages;
     readonly bool[] held, dead;
     readonly byte[] walls;
+    readonly Func<Vector3, float> eased;
     readonly List<int> ringA = new(), ringB = new();
     readonly int[] marked;
     int mark;
@@ -23,9 +24,10 @@ public sealed class LightSkin
     int count;
     public int left;
 
-    public LightSkin(Vector3[] at, int[] tris, Func<int, bool> holds = null, float cube = 0f, float under = 0f)
+    public LightSkin(Vector3[] at, int[] tris, Func<int, bool> holds = null, float cube = 0f, float under = 0f, Func<Vector3, float> eased = null)
     {
         int n = at.Length;
+        this.eased = eased;
         this.at = (Vector3[])at.Clone();
         corner = (int[])tris.Clone();
         q = new double[n * 11];
@@ -197,7 +199,7 @@ public sealed class LightSkin
     {
         if (held[a] && held[b] || Apart(a, b)) return;
         if (count == heap.Length) Array.Resize(ref heap, count * 2);
-        var e = new Edge { cost = Cost(a, b, out _), a = a, b = b, agesA = ages[a], agesB = ages[b] };
+        var e = new Edge { cost = Cost(a, b, out _) / (eased == null ? 1f : eased(at[a])), a = a, b = b, agesA = ages[a], agesB = ages[b] };
         int k = count++;
         while (k > 0 && heap[(k - 1) / 2].cost > e.cost)
         {

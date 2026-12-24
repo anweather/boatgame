@@ -52,7 +52,8 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   nothing in `CliffHold` may hold a thread's scratch array while it asks for rock. Proof: `core/Tests.Landplan/NoStoneInTheAirTests` (seed 1
   plain, 2 to 20 long), `RockHoldTests`; numbers and pictures `core/Experiments/E1660Stands`.
 - **The Evening Door's rock** (#1660, behind `-evening-door-rock`, off): `DoorRock` (its file, `StreamingAssets/EveningDoor/rock.bin`, made by
-  `core/Experiments/E1660Door`), `DoorCliffs` (the hole, the ground tucked under, tops, ledges, feet), `LooseStones`, `DoorRockHanded`, `DoorRockSwitch`.
+  `core/Experiments/E1660Door`), `DoorCliffs` (the hole, the ground tucked under, tops, ledges, feet), `LooseStones`, `DoorRockHanded`, `DoorRockSwitch`. All its rock is one basalt, `RockColumns` (the arch's sets, and the coast's bays round the ring),
+  painted by the same sums in `Land/Shaders/RockColumns.hlsl`: change both, and make `rock.bin` again.
   **Gotcha:** `StandsAt` under the arch is the sea's bed; `TopAt` there without a height to ask from is the arch's top.
   **Gotcha:** an undercut wall lies far below its own column's ground, so a chunk's list looks at the lowest ground within the cut's reach.
 - `IslandPlan`, `IslandSource` (the island maker's islands handed in, `IIslandSource`), `HillPath`, `IslandRocks`,

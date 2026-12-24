@@ -3,6 +3,7 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "../../unity/Assets/Boat/Scripts/Air/Shaders/CloudShadow.hlsl"
 #include "../../unity/Assets/Boat/Scripts/Air/Shaders/Air.hlsl"
+#define _ROCK_COLUMNS 1
 #include "../../unity/Assets/Boat/Scripts/Land/Shaders/BrokenRock.hlsl"
 
 TEXTURE2D(_LandSoft);

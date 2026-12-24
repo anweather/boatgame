@@ -90,11 +90,11 @@ public sealed class DoorHold
             for (int turn = 0; turn < 4; turn++)
                 Parallel.ForEach(tiles.Where(t => (t.i & 1) + 2 * (t.j & 1) == turn), new ParallelOptions { MaxDegreeOfParallelism = 4 }, t => Ask(t.i, t.j));
             var hurt = tiles.Where(t => New(had, t).Any()).ToList();
-            var whole = new HashSet<(ulong, int, int, int)>[hurt.Count];
+            var whole = new HashSet<(int, int, int)>[hurt.Count];
             Parallel.For(0, hurt.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, k => whole[k] = Broken(hurt[k], had));
             foreach (var some in whole)
-                foreach (var (path, i, j, k) in some)
-                    if (path != 0UL ? bake.LetGo(path) : drums.Add((i, j, k))) blocks++;
+                foreach (var block in some)
+                    if (drums.Add(block)) blocks++;
             say($"asked {pass} times: {fell.Count} stones without a hold, {fell.Sum(f => f.volume):0} m3; {blocks} blocks more went whole");
             if (fell.Count == before && blocks == 0) break;
         }
@@ -114,10 +114,10 @@ public sealed class DoorHold
                 }
     }
 
-    HashSet<(ulong, int, int, int)> Broken((int i, int j) t, ulong[] had)
+    HashSet<(int, int, int)> Broken((int i, int j) t, ulong[] had)
     {
         var body = bake.Body(t.i, t.j);
-        var whole = new HashSet<(ulong, int, int, int)>();
+        var whole = new HashSet<(int, int, int)>();
         var asked = new HashSet<(int, int, int)>();
         var line = new List<(int x, int y, int z)>();
         foreach (var from in New(had, t).ToList())
