@@ -619,7 +619,7 @@ public class TalkTests
     public void EachCitysMurmurHasItsOwnRhythm()
     {
         var timing = new Dictionary<string, (float secondsASyllable, float pitch, float loud)>();
-        foreach (var v in CityVoices.All)
+        foreach (var v in CityVoices.All.Concat(CityVoices.Proposed))
         {
             Assert.IsNotNull(v.murmur, v.id);
             var t = Little(v.id);
@@ -641,6 +641,9 @@ public class TalkTests
         Assert.AreEqual(timing.Count, timing.Values.Select(x => (System.Math.Round(x.secondsASyllable, 3), System.Math.Round(x.pitch, 1), System.Math.Round(x.loud, 2))).Distinct().Count(), "no two cities murmur alike");
         Assert.Less(timing["hulks"].secondsASyllable, timing["bone"].secondsASyllable * 0.6f, "the hagglers fast, the echo slow");
         Assert.Greater(timing["rookery"].loud, timing["giant"].loud * 2f, "the cliff shouts over the birds, the giant's back hushes");
+        Assert.Greater(timing["peak"].loud, timing["hollow"].loud * 1.8f, "the peak throws its words at the wind, the hollow keeps them near");
+        Assert.Greater(timing["hollow"].secondsASyllable, timing["peak"].secondsASyllable * 1.3f, "the hollow slow, the peak short");
+        Assert.Greater(timing["peak"].pitch, timing["hollow"].pitch + 4f, "the peak up, the hollow low");
         var salt = Townsfolk.Of(Little("salt"))[2];
         var counted = Murmur.Of(new TalkLine { who = salt, moment = 3, words = "Twelve jars." });
         Assert.That(counted[1].at - counted[0].End, Is.GreaterThanOrEqualTo(CityVoice.Of("salt").murmur.afterNumber), "the salt city pauses after a number");
@@ -681,8 +684,9 @@ public class TalkTests
         string root = Root();
         Assert.IsNotNull(root, "the repository's docs/design/cities not found above the tests");
         var folders = Directory.GetDirectories(Path.Combine(root, "docs", "design", "cities")).Select(Path.GetFileName).Where(f => !f.StartsWith("_")).OrderBy(f => f).ToList();
-        CollectionAssert.AreEquivalent(folders, CityVoices.All.Concat(CityVoices.Villages).Select(v => v.id));
-        foreach (var v in CityVoices.All.Concat(CityVoices.Villages))
+        var voices = CityVoices.All.Concat(CityVoices.Villages).Concat(CityVoices.Proposed).ToList();
+        CollectionAssert.AreEquivalent(folders.Where(f => File.Exists(Path.Combine(root, "docs", "design", "cities", f, "voice.json"))), voices.Select(v => v.id));
+        foreach (var v in voices)
         {
             using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "docs", "design", "cities", v.id, "voice.json")));
             var j = doc.RootElement;
@@ -701,7 +705,7 @@ public class TalkTests
             CollectionAssert.AreEqual(List(t.GetProperty("wayFar")), v.wayFar, v.id);
             CollectionAssert.AreEqual(List(t.GetProperty("never")), v.never, v.id);
             foreach (var w in t.GetProperty("weather").EnumerateObject()) CollectionAssert.AreEqual(List(w.Value), v.weather[w.Name], v.id);
-            if (CityVoices.Villages.Contains(v)) continue;
+            if (!CityVoices.All.Contains(v)) continue;
             var theme = CityThemes.Find(v.plan);
             Assert.IsNotNull(theme, $"{v.id}'s plan id {v.plan} is no theme");
             Assert.AreEqual(theme.name, v.name, v.id);
