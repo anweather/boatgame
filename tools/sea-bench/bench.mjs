@@ -45,7 +45,7 @@ function compiledAlone(t, keyword) {
   const fresh = (file, since) => existsSync(file) && statSync(file).mtimeMs > since;
   if (fresh(stamp, Math.max(skySince, landSince, sinceOf([seaShaders])))) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
-  const reflects = fresh(skyStamp, skySince) ? JSON.parse(readFileSync(skyStamp, 'utf8')) : compileSky(t, out, { defines: [...(keyword ? keyword.split('+') : []), ...(stormSea ? ['SKY_STORM'] : [])], more: [['shadow', 'CloudPass.shader', 2], ['grade', 'StormGrade.shader', 0]] });
+  const reflects = fresh(skyStamp, skySince) ? JSON.parse(readFileSync(skyStamp, 'utf8')) : compileSky(t, out, { defines: [...(keyword ? keyword.split('+') : []), ...(stormSea ? ['SKY_STORM'] : [])], more: [['shadow', 'CloudPass.shader', 2], ['disc', 'CloudPass.shader', 10], ['grade', 'StormGrade.shader', 0]] });
   writeFileSync(skyStamp, JSON.stringify(reflects));
   const dxc = (src, stage, entry, name, more) => seaDxc(t, out, src, stage, entry, name, more);
   const reflect = (name) => JSON.parse(run(t.cross, [join(out, name), '--reflect'], t.env));
@@ -194,7 +194,7 @@ function seaInputs(t, v, folder, skyFolder) {
 
 const compiledHash = (spv, files) => files.reduce((h, f) => h.update(readFileSync(join(spv, f))), createHash('sha1')).digest('hex');
 
-const skyPrograms = ['sky', 'sky-rays', 'sky-stars', 'sky-rays-stars', 'skymarch', 'skymarch-held', 'table', 'trace', 'trace-flash', 'rays', 'resolve', 'resolve-rays', 'line', 'line-flash', 'shadow', 'over', 'fields', 'wander', 'warp', 'push'];
+const skyPrograms = ['sky', 'sky-rays', 'sky-stars', 'sky-rays-stars', 'skymarch', 'skymarch-held', 'table', 'trace', 'trace-flash', 'rays', 'resolve', 'resolve-rays', 'line', 'line-flash', 'disc', 'shadow', 'over', 'fields', 'wander', 'warp', 'push'];
 
 function setsOfTheSky(reflects, sets) {
   const read = new Set(skyPrograms.filter((p) => reflects[p]).flatMap((p) => (reflects[p].ubos ?? []).flatMap((u) => reflects[p].types[u.type].members.map((m) => m.name))));
@@ -215,8 +215,10 @@ export function behindOf(t, reflects, spv, v, sky, sea, skyFolder, folder) {
   const first = begin('air'), firstGlobals = { ...base, ...lookOf(cam, base._WorldSpaceCameraPos, v.width, v.height), ...sets, _CloudStepScale: 1, _CloudShadowRect: rect };
   skyReady(first, reflects, firstGlobals);
   hazeLine(first, reflects, firstGlobals);
+  first.target('disc', DiscDots, DiscDots);
+  first.pass('disc', reflects.disc, { vert: 'disc.vert.spv', globals: firstGlobals, outputs: ['disc'], images: {} });
   first.target('shadow', ShadowTexels, ShadowTexels);
-  first.pass('shadow', reflects.shadow, { vert: 'shadow.vert.spv', globals: firstGlobals, outputs: ['shadow'], images: {} });
+  first.pass('shadow', reflects.shadow, { vert: 'shadow.vert.spv', globals: firstGlobals, outputs: ['shadow'], images: { _CloudDiscTex: 'disc' } });
   first.lines.push('save shadow shadow.f32');
   first.run(t);
   const line = meanOfLooks(first.read('line.f32')), shadow = first.read('shadow.f32'), mean = meanColour(line);
@@ -280,7 +282,7 @@ export function smallWaves(seq, reflects, globals, squares) {
   }
 }
 
-const ShadowSize = 4096, ShadowNear = 120;
+const ShadowSize = 4096, ShadowNear = 120, DiscDots = 32;
 
 const fireOf = (land, sun) => (land.fire ? [...land.fire.slice(0, 3), land.fire[3] * (sun[1] < 0.12 ? 1.4 : 0.5)] : [0, 0, 0, 0]);
 

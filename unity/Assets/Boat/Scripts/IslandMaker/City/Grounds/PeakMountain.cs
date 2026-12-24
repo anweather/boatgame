@@ -15,13 +15,13 @@ public sealed class PeakMountain : ITestGround
 
     public static readonly Crown[] Crowns =
     {
-        new(80f, 2440f, 335f, 400f, 2470f, 350f, 1.7f), new(330f, 2560f, 540f, 700f, 2260f, 640f, 1.6f), new(700f, 2260f, 640f, 1210f, 2130f, 560f, 1.7f), new(1210f, 2130f, 560f, 1530f, 1560f, 460f, 1.9f), new(1530f, 1560f, 460f, 1880f, 760f, 330f, 1.9f), new(1880f, 760f, 330f, 2480f, 50f, 110f, 1.3f),
-        new(330f, 2560f, 540f, -40f, 2200f, 650f, 1.6f), new(-40f, 2200f, 650f, -330f, 1990f, 670f, 1.7f), new(-330f, 1990f, 670f, -640f, 2160f, 650f, 1.7f), new(-640f, 2160f, 650f, -950f, 1640f, 600f, 2f), new(-950f, 1640f, 600f, -1210f, 780f, 450f, 1.9f), new(-1210f, 780f, 450f, -1690f, 40f, 250f, 1.3f),
+        new(80f, 2440f, 335f, 400f, 2470f, 350f, 1.7f), new(330f, 2560f, 540f, 690f, 2190f, 640f, 1.6f), new(690f, 2190f, 640f, 1210f, 1760f, 560f, 1.7f), new(1210f, 1760f, 560f, 1570f, 1180f, 460f, 1.9f), new(1570f, 1180f, 460f, 2060f, 520f, 330f, 1.9f), new(2060f, 520f, 330f, 2690f, 40f, 110f, 1.3f),
+        new(330f, 2560f, 540f, -40f, 2200f, 650f, 1.6f), new(-40f, 2200f, 650f, -330f, 1850f, 670f, 1.7f), new(-330f, 1850f, 670f, -620f, 1790f, 650f, 1.7f), new(-620f, 1790f, 650f, -960f, 1240f, 600f, 2f), new(-960f, 1240f, 600f, -1370f, 540f, 450f, 1.9f), new(-1370f, 540f, 450f, -1900f, 40f, 250f, 1.3f),
         new(330f, 2560f, 540f, 480f, 2060f, 920f, 1.7f), new(480f, 2060f, 920f, 560f, 1500f, 1330f, 1.7f), new(560f, 1500f, 1330f, 500f, 60f, 2060f, 1.6f),
-        new(1210f, 2130f, 560f, 1170f, 1790f, 0f, 1.9f), new(1170f, 1790f, 0f, 1290f, 1130f, -620f, 2f), new(1290f, 1130f, -620f, 1210f, 40f, -1420f, 1.9f),
-        new(1530f, 1560f, 460f, 1880f, 1010f, -130f, 2f), new(1880f, 1010f, -130f, 2210f, 40f, -640f, 1.8f),
-        new(-640f, 2160f, 650f, -700f, 1840f, 40f, 1.9f), new(-700f, 1840f, 40f, -600f, 1080f, -600f, 2f), new(-600f, 1080f, -600f, -760f, 40f, -1290f, 1.9f),
-        new(-950f, 1700f, 600f, -1290f, 930f, 40f, 2f), new(-1290f, 930f, 40f, -1580f, 40f, -400f, 1.8f),
+        new(1210f, 1760f, 560f, 1170f, 1540f, 0f, 1.9f), new(1170f, 1540f, 0f, 1290f, 960f, -620f, 2f), new(1290f, 960f, -620f, 1210f, 40f, -1420f, 1.9f),
+        new(1570f, 1180f, 460f, 1900f, 820f, -130f, 2f), new(1900f, 820f, -130f, 2210f, 40f, -640f, 1.8f),
+        new(-620f, 1790f, 650f, -700f, 1560f, 40f, 1.9f), new(-700f, 1560f, 40f, -600f, 920f, -600f, 2f), new(-600f, 920f, -600f, -760f, 40f, -1290f, 1.9f),
+        new(-950f, 1700f, 600f, -1330f, 760f, 40f, 2f), new(-1330f, 760f, 40f, -1580f, 40f, -400f, 1.8f),
         new(210f, 1500f, 130f, 330f, 1220f, -330f, 1.8f), new(330f, 1220f, -330f, 190f, 760f, -900f, 1.9f), new(190f, 760f, -900f, 290f, 30f, -1600f, 1.7f),
     };
 
@@ -37,14 +37,14 @@ public sealed class PeakMountain : ITestGround
 
     public static readonly Spire[] Spires =
     {
-        new(330f, 560f, 3240f, 92f), new(462f, 580f, 2790f, 46f, 1.5f), new(205f, 596f, 2690f, 48f), new(588f, 612f, 2930f, 56f, 1.3f), new(752f, 640f, 2570f, 38f), new(872f, 622f, 2440f, 31f, 1.6f), new(1112f, 588f, 2690f, 52f), new(1236f, 566f, 2390f, 32f),
-        new(14f, 650f, 2520f, 40f, 1.4f), new(-168f, 668f, 2400f, 33f), new(-404f, 676f, 2560f, 44f), new(-560f, 668f, 2800f, 57f, 1.2f), new(-704f, 640f, 2450f, 36f),
+        new(330f, 560f, 3240f, 92f), new(462f, 580f, 2790f, 46f, 1.5f), new(205f, 596f, 2690f, 48f), new(588f, 612f, 2930f, 56f, 1.3f), new(752f, 640f, 2570f, 38f), new(872f, 622f, 2440f, 31f, 1.6f), new(1112f, 588f, 2480f, 52f), new(1236f, 566f, 2150f, 32f),
+        new(14f, 650f, 2520f, 40f, 1.4f), new(-168f, 668f, 2400f, 33f), new(-404f, 676f, 2420f, 44f), new(-560f, 668f, 2640f, 57f, 1.2f), new(-704f, 640f, 2210f, 36f),
         new(478f, 900f, 2540f, 46f), new(150f, 880f, 2330f, 38f), new(770f, 930f, 2230f, 40f),
         new(-690f, 150f, 2290f, 42f), new(-668f, -160f, 1890f, 36f, 1.4f), new(-606f, -430f, 1640f, 42f), new(-640f, -800f, 1130f, 34f), new(-722f, -1080f, 690f, 30f),
         new(1176f, 120f, 2340f, 46f), new(1222f, -205f, 1960f, 34f), new(1284f, -560f, 1720f, 46f), new(1250f, -930f, 1050f, 34f), new(1216f, -1240f, 560f, 28f),
         new(338f, -430f, 1500f, 34f), new(196f, -880f, 1140f, 40f), new(262f, -1270f, 610f, 29f),
         new(-1284f, 60f, 1420f, 42f), new(-1470f, -210f, 730f, 30f), new(1888f, -110f, 1480f, 44f), new(2062f, -390f, 880f, 32f),
-        new(-790f, -1590f, 330f, 36f), new(-700f, -1735f, 150f, 27f), new(300f, -1850f, 400f, 38f), new(395f, -1965f, 170f, 26f), new(1190f, -1690f, 250f, 32f), new(2300f, -880f, 300f, 34f), new(-1850f, -560f, 270f, 33f),
+        new(-790f, -1590f, 390f, 36f), new(-700f, -1735f, 150f, 27f), new(300f, -1850f, 400f, 38f), new(395f, -1965f, 170f, 26f), new(1190f, -1690f, 250f, 32f), new(2300f, -880f, 300f, 34f), new(-1850f, -560f, 270f, 33f),
     };
 
     static readonly TestPalette Colours = new(new Color(0.27f, 0.36f, 0.17f), new Color(0.47f, 0.46f, 0.28f), new Color(0.7f, 0.63f, 0.48f), new Color(0.52f, 0.47f, 0.38f), new Color(0.44f, 0.4f, 0.33f), new Color(0.46f, 0.43f, 0.37f), new Color(0.26f, 0.27f, 0.25f), new Color(0.4f, 0.38f, 0.34f), new Color(0.8f, 0.77f, 0.7f), new Color(0.5f, 0.47f, 0.42f));
@@ -103,12 +103,21 @@ public sealed class PeakMountain : ITestGround
         {
             var s = Spires[k];
             float dx = x - s.at.x, dz = z - s.at.y;
-            if (dx * dx + dz * dz > 420f * 420f) continue;
-            float along = (dx * Mathf.Cos(JointTurn) - dz * Mathf.Sin(JointTurn)) / s.fin, across = dx * Mathf.Sin(JointTurn) + dz * Mathf.Cos(JointTurn), off = Mathf.Sqrt(along * along + across * across), by = Mathf.Atan2(across, along);
-            off *= 1f + 0.2f * PeakRock.Noise(Mathf.Cos(by) * 1.9f, k, Mathf.Sin(by) * 1.9f, 154) + 0.09f * PeakRock.Noise(Mathf.Cos(by) * 6f, k, Mathf.Sin(by) * 6f, 155);
-            high = Mathf.Max(high, s.top - SpireDown * Mathf.Pow(off / (1.3f * s.round), 1.35f + 0.13f * (k % 5)) - 30f * (1f - Ridged(x, z, 37f, 156)));
+            if (dx * dx + dz * dz > 480f * 480f) continue;
+            float along = dx * Mathf.Cos(JointTurn) - dz * Mathf.Sin(JointTurn), across = dx * Mathf.Sin(JointTurn) + dz * Mathf.Cos(JointTurn), side = k % 2 == 0 ? 1f : -1f, lower = 90f + 41f * (k * 7 % 5);
+            high = Mathf.Max(high, Horn(s, along, across, k, s.top, 1f));
+            high = Mathf.Max(high, Horn(s, along - side * s.round * 1.25f * s.fin, across + 0.3f * s.round, k + 50, s.top - lower, 0.8f));
+            high = Mathf.Max(high, Horn(s, along + side * s.round * 1.1f * s.fin, across - 0.5f * s.round, k + 90, s.top - 2.1f * lower, 0.75f));
         }
         return high;
+    }
+
+    static float Horn(in Spire s, float along, float across, int k, float top, float share)
+    {
+        float a = along / s.fin, by = Mathf.Atan2(across, a), box = Mathf.Max(Mathf.Abs(a) + 0.22f * Mathf.Abs(across), Mathf.Abs(across) + 0.22f * Mathf.Abs(a)), off = Mathf.Lerp(Mathf.Sqrt(a * a + across * across), box, 0.65f);
+        off *= 1f + 0.26f * PeakRock.Noise(Mathf.Cos(by) * 1.6f, k, Mathf.Sin(by) * 1.6f, 154) + 0.12f * PeakRock.Noise(Mathf.Cos(by) * 5f, k, Mathf.Sin(by) * 5f, 155);
+        float girth = 0.75f + 0.27f * ((k * 11 + 3) % 5), out_ = off / (girth * s.round * share), blunt = 1.5f + 0.35f * (k * 3 % 5);
+        return top - SpireDown * Mathf.Pow(out_, blunt) - 60f * Mathf.Min(out_, 1f) - 34f * (1f - Ridged(along + 300f * k, across, 31f, 156));
     }
 
     static float Bowl(float x, float z)
@@ -126,7 +135,13 @@ public sealed class PeakMountain : ITestGround
         return (top < 0f ? top * 2f : top) - 14f * (1f - Ridged(x, z, 60f, 144));
     }
 
-    public float Height(float x, float z) => Mathf.Max(Slopes(x, z), Sea + Needles(x, z));
+    public float Height(float x, float z) => Grown(Slopes(x, z), Sea + Needles(x, z));
+
+    static float Grown(float slope, float needle)
+    {
+        float near = Mathf.Max(130f - Mathf.Abs(slope - needle), 0f) / 130f;
+        return Mathf.Max(slope, needle) + (slope > Sea + 40f ? near * near * 32f : 0f);
+    }
 
     public static float Slopes(float x, float z)
     {

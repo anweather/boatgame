@@ -5,13 +5,13 @@ The sea bench's picture (the game's own sea, sky and weather) with an island of 
 
 ```sh
 node tools/peak-bench/draw.mjs <folder> [--only sea-8,top.dusk] [--part 0/3] [--size 960x540] [--frames 24] [--today]
-node tools/peak-bench/real.mjs <folder> [--only sea-8,market.noon,home.night]   # the mountain the game holds (real.json): from a raft, from its market, from home's beach
+node tools/peak-bench/real.mjs <folder> [--only sea-8,market.noon,home.night]   # the mountain the game holds (real.json): from a raft, from its market, from home's beach, on its rarer days (rare.cap, rare.banner, rare.nothing)
 node tools/peak-bench/off.mjs <the root of a checkout from before>   # with no mountain every shader is the same, byte for byte
 node tools/peak-bench/count.mjs [views]                              # the steps and texture reads of the clouds before land
 node tools/peak-bench/steady.mjs [views] [degrees a frame] [frames] [folder] [1600x900]   # do the edges hold as the head turns
 node tools/peak-bench/climb.mjs [from] [to] [step] [0/3]             # into the cloud and out of it: how far one sees, how bright
 node tools/peak-bench/tops.mjs [x] [z] [overcast]                    # how high the game's clouds stand, by weather, with no lid
-dotnet run --project core/Experiments/CloudPeak -c Release -- numbers|place|weather|breaks
+dotnet run --project core/Experiments/CloudPeak -c Release -- numbers|place|weather|worn|breaks|form <file>
 ```
 
 - `views.json`: a view's eye (`PeakViews.cs`; `climb-<height>` stands on the way at that height), hour, weather and field of view. What the mountain wears is the game's own rule for that weather (`cloud-peak clouds`), in a wind of `blows` m/s (7).

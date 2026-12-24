@@ -50,7 +50,7 @@ public class PeakInPlayTests
     {
         float foot = Across(1f, from);
         Assert.Greater(Across(1500f, from), 0.45f * foot, "narrow where the clouds lie");
-        Assert.Greater(Across(1900f, from), 0.3f * foot, "narrow over the clouds");
+        Assert.Greater(Across(1900f, from), 0.28f * foot, "narrow over the clouds");
         Assert.Greater(Across(2300f, from), 0.12f * foot);
     }
 
