@@ -97,6 +97,7 @@ public class SaveGameTests
     static readonly Quaternion RaftTurn = new(0f, 0.3420201f, 0f, 0.9396926f), NewMastTurn = new(0f, 0.7071068f, 0f, 0.7071068f);
     static readonly Quaternion[] PartTurn = { new(0.1f, 0.2f, 0.3f, 0.9273618f), new(0f, 0f, 0f, 1f) };
     static readonly Vector2 GustPlace = new(12.5f, -7f);
+    const int LiesUp = 2;
     static readonly Vector3 OwnRaftAt = new(310.5f, 0.25f, -42f);
     static readonly Vector3 ShipAt = new(120.25f, 0.5f, 380.75f);
     static readonly Vector3 ShipCone = new(150.5f, -2f, 410.25f);
@@ -177,6 +178,7 @@ public class SaveGameTests
             if (version >= 16) own.Add("tiedTo", 3).Add("tieLength", 4.5f);
             if (version >= 18) own.Add("water", 0.25f);
             if (version >= 19) own.Add("cloth", 1).Add("mastBroken", true).Add("sailSet", 0.75f).Add("sheet", 30f).Add("rudder", -8f).Add("anchorOut", 6.5f).Add("anchorStone", V3(AnchorStone)).Add("anchorOnBed", true);
+            if (version >= 45) own.Add("sand", LiesUp);
             n.Add("ownRafts", new object[] { own });
         }
         if (version >= 14) n.Add("rudder", 12.5f);
@@ -223,6 +225,7 @@ public class SaveGameTests
         if (version >= 42) n.Add("carried", TheCarried);
         if (version >= 43) n.Add("ruin", TheRuin);
         if (version >= 44) n.Add("shores", ShoresTold);
+        if (version >= 45) n.Add("raftSand", LiesUp);
         return Text(n);
     }
 
@@ -381,6 +384,7 @@ public class SaveGameTests
         if (version >= 42) e.carried = TheCarried;
         if (version >= 43) e.ruin = TheRuin;
         if (version >= 44) e.shores = ShoresTold;
+        if (version >= 45) e.raftSand = e.ownRafts[0].sand = LiesUp;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }

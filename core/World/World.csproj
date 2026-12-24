@@ -374,6 +374,7 @@
     <Compile Include="$(Game)Land/Shocked.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/Hurry.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/HurryAshore.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/TwoHandsOn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/HurryDangers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/HurryLines.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/PassingTime.cs" Link="Game/%(Filename)%(Extension)" />
@@ -490,6 +491,8 @@
     <Compile Include="$(Game)Boats/Anchor.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftAshore.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/AnchorSign.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/PulledUp.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/RaftRound.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/SeaAnchor.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/HullWater.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Bilge.cs" Link="Game/%(Filename)%(Extension)" />

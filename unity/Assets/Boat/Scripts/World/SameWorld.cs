@@ -71,6 +71,7 @@ public static class SameWorld
         new("hand-first", "somebody who raises a hand first"),
         new("sit-together", "time that runs by when all sit"),
         new("left-safe", "lost rafts found on the shore"),
+        new("pulled-up", "a raft that lies up on the sand"),
     };
 
     public static readonly string[] TheHosts =

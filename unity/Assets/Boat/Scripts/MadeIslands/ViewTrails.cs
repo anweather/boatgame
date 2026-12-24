@@ -8,7 +8,7 @@ using UnityEngine;
 public static class ViewTrails
 {
     public const float ShortestPath = 45f, LeastClimb = 8f, GapHalf = 5f, GapWidens = 0.05f, GapLongest = 230f, SeatClear = 4.5f, HiddenShare = 0.45f, SeatBack = 1.6f, SitsAt = 1.25f;
-    public const float IsleTall = 0.3f, IsleWide = 1.2f, IsleFarthest = 14000f, HomesFarthest = 4000f, RaftNearest = 110f, RaftFarthest = 520f, RaftShallow = -0.15f, RaftDeep = -2.2f, RaftRound = 7f, CanoeNearest = 80f, CanoeFarthest = 300f, CanoeLow = 0.5f, CanoeHigh = 1.8f, CanoeHull = 1.3f, CanoeLong = TrailPieces.CanoeLong, FromAPath = 45f, BrowLeast = 0.7f;
+    public const float IsleTall = 0.3f, IsleWide = 1.2f, IsleFarthest = 14000f, HomesFarthest = 4000f, RaftNearest = 110f, RaftFarthest = 520f, RaftShallow = -0.15f, RaftDeep = -2.2f, RaftClear = 7f, CanoeNearest = 80f, CanoeFarthest = 300f, CanoeLow = 0.5f, CanoeHigh = 1.8f, CanoeHull = 1.3f, CanoeLong = TrailPieces.CanoeLong, FromAPath = 45f, BrowLeast = 0.7f;
     public const int Salt = 9200, RaftBearings = 48;
     public static readonly Vector2 CairnBehind = new(-2.6f, 1.6f);
     public static readonly float[] Brow = { 0f, 13f, 26f, 39f, 52f, 65f };
@@ -198,7 +198,7 @@ public static class ViewTrails
     {
         for (int k = 0; k <= 8; k++)
         {
-            float h = shape.Height(k == 0 ? at : at + IslandShape.Compass(45f * k) * RaftRound);
+            float h = shape.Height(k == 0 ? at : at + IslandShape.Compass(45f * k) * RaftClear);
             if (h > RaftShallow || h < RaftDeep) return false;
         }
         return true;

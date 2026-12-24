@@ -255,6 +255,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public void Board(Boat b)
     {
         for (int i = 0; i < 2; i++) LetGo(i);
+        LetGoOfRaft();
         if (boat != null) boat.Crew.Remove(this);
         Flying = false;
         Climbing = -1;
@@ -646,7 +647,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     void PlaceEyesAndBody()
     {
         bool aboard = boat != null;
-        OwnRest.Lowers(Numbers, own, aboard ? EyesAboard : standHeight, aboard, aboard ? lean : 0f, GameClock.StepAtMost(0.05f));
+        OwnRest.Lowers(Numbers, own, aboard ? EyesAboard : standHeight, aboard, aboard || Heaving ? lean : 0f, GameClock.StepAtMost(0.05f));
         var headBack = SailorDeeds.HeadBack(BodyYaw, own.backBy);
         foreach (var way in Ways)
             if (way.Places(this, headBack)) return;

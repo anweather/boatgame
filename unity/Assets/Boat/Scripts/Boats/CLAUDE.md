@@ -120,6 +120,16 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   in 240 went (`docs/research/experiments/1694-is-she-still-there/README.md`). **`-left-safe` (off):** `RaftAshore` (plain,
   `RaftAshoreTests`): the crew's raft afloat, empty, held by nothing and 500 m from everyone for a minute with the whole crew
   ashore is found high on the sand of the island they are on, on the side she went (`OwnRafts.LostRaft`, the host's).
+- **On the sand (#1705, `-pulled-up`, off, on `-all-new`'s list):** `PulledUp` (plain, `core/Tests.Boats/PulledUpTests`) is the
+  whole rule: the tugs of a heave, when it is enough (her lower end `Clear` over the sea's level, or `DrySand` of beach below
+  her, or as high as a flat cay goes), the knock and slip of one half in the water (`WarnsFor`, `WarnsWaves`), and when one alone
+  sets off round the island. `RaftRound` lays the way: outside the breakers to sand that can be walked to, at most 8 minutes.
+  `BoatOnSand` (`boat.OnSand`) runs both on her runner: heaved, pulled up or going round, her body is kinematic and her hull's
+  water off (`Afloat.Resting` is true; `Afloat.Settled` is the berth's rest alone); else its push is added to the physics. Hands reach
+  her by `Take`, a friend's from `NetSailor.heaves`. Friends and a new runner read it from `BoatKeepings` (`sand` and three counts,
+  each a sound); saved as `raftSand` and each own raft's `sand` (version 37). Never taken on the waking cay (`OnTheWakingCay`). A
+  stone on sand no deeper than `DugIn` does not drag; while hands heave her it comes along. Anything that lays her somewhere else must
+  call `Afloat.Jumped`, which forgets it. Measured: `docs/research/experiments/1705-pulled-up/README.md`.
 - `Bilge` (m3): water comes in over each stretch of gunwale under the sea as over a sharp-crested weir
   (Q = Cd (2/3) sqrt(2g) b h^1.5, Cd 0.62) and through the seams, and goes out a bucket at a time on a steady stroke
   (D2), never a puddle; capsized, it pours out. For 3 s after a boat is put in the water (or put back) nothing counts as

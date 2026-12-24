@@ -125,6 +125,7 @@ public partial class Sailor
             Board(gangway.Ship, gangway.Ship.transform.TransformPoint(gangway.InboardLocal));
             return;
         }
+        if (PulledUp.On && HeaveRaft(heading, hand, ref took, dt)) return;
         if (ShoveBoat(heading)) heading = Vector3.zero;
         Going = Swimming || InAir ? 1f : GoingAt(heading, ground, look, underfoot);
         var step = OwnWalk.Strides(Numbers, own, new OwnWalk.Seen { heading = heading, pushed = InAir ? Vector3.zero : Staggered(dt) + Blown, runs = Running, laden = CarriesLoose, strokesHard = Running && Carrying == 0, hauls = Hauls, going = Going, crouches = Rest.Pace(Pose), depth = depth, weary = Weary, wearySlows = WashUp.Slowest }, dt);
@@ -283,9 +284,9 @@ public partial class Sailor
         return on;
     }
 
-    Vector3? GripAfoot(int i, Vector3 head, Quaternion turned) => Digging ? sandAt[i] : HangingOn != null && held[i]
+    Vector3? GripAfoot(int i, Vector3 head, Quaternion turned) => HeaveHand(i) ?? (Digging ? sandAt[i] : HangingOn != null && held[i]
         ? SailorDeeds.HangHand(HangingOn.transform.TransformPoint(HangAt), turned, i)
-        : Swimming ? null : PurseHeld(i, head, Quaternion.Euler(0f, Body, 0f)) ?? HeldAfoot(i, head, turned) ?? Touching(i, head, Quaternion.Euler(0f, Body, 0f)) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f), Quaternion.Euler(pitch, yaw, 0f));
+        : Swimming ? null : PurseHeld(i, head, Quaternion.Euler(0f, Body, 0f)) ?? HeldAfoot(i, head, turned) ?? Touching(i, head, Quaternion.Euler(0f, Body, 0f)) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f), Quaternion.Euler(pitch, yaw, 0f)));
 
     sealed class OnItsFeet : WayOfBeing
     {

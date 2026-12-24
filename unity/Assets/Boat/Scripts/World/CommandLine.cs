@@ -101,6 +101,7 @@ public static class CommandLine
         new("-far-sights", "far", "on (D66); -not far-sights: no smoke over a far village, city or smoking cone, no birds over a far bird mountain"),
         new("-fish-flick", "life", "off", "#1156"),
         new("-left-safe", "boats", "on (D66); -not left-safe: a raft lost off an island is lost"),
+        new("-pulled-up", "boats", "on (D66); -not pulled-up: a raft on the sand is held by nothing and cannot be heaved"),
         new("-raft-made", "boats", "on (D66); -not raft-made: the raft as she leaves the wreck"),
         new("-fog-drifts", "sky", "on (D65); -not fog-drifts: the inside of a fog one flat grey, as before (a number after it: the strength from 0 to 1)"),
         new("-foam-torn", "sea", "on (D65); -not foam-torn: the foam as before (a number after it: the strength)"),

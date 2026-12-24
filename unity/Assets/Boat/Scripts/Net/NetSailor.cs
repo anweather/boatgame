@@ -34,6 +34,7 @@ public class NetSailor : NetworkBehaviour, IMate
     readonly bool[] sandClosed = new bool[2];
     static readonly System.Collections.Generic.List<SandPatchPlan.Stamp> sandStamps = new();
     readonly NetworkVariable<NetworkBehaviourReference> shoving = new(default, NetworkVariableReadPermission.Everyone, Mine);
+    readonly NetworkVariable<bool> heaves = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector3> shoveForce = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector3> shoveAt = new(default, NetworkVariableReadPermission.Everyone, Mine);
 
@@ -296,7 +297,11 @@ public class NetSailor : NetworkBehaviour, IMate
         }
         ShowChart();
         Muster();
-        if (shoving.Value.TryGet(out NetBoat pushed) && pushed.Boat != null && !pushed.Boat.remote) pushed.Boat.Afloat.Shove(this, shoveForce.Value, pushed.Boat.transform.TransformPoint(shoveAt.Value));
+        if (shoving.Value.TryGet(out NetBoat pushed) && pushed.Boat != null && !pushed.Boat.remote)
+        {
+            if (heaves.Value) pushed.Boat.OnSand.Take(this, new Vector2(shoveForce.Value.x, shoveForce.Value.z));
+            else pushed.Boat.Afloat.Shove(this, shoveForce.Value, pushed.Boat.transform.TransformPoint(shoveAt.Value));
+        }
     }
 
     public bool ChartUp => chartUp.Value;
@@ -347,9 +352,10 @@ public class NetSailor : NetworkBehaviour, IMate
         if ((w - work.Value).sqrMagnitude > 1e-6f) work.Value = w;
         NetworkBehaviourReference pushing = s.Shoving != null && s.Shoving.TryGetComponent(out NetBoat shoved) && shoved.IsSpawned ? shoved : default;
         if (!pushing.Equals(shoving.Value)) shoving.Value = pushing;
+        if (heaves.Value != s.Heaving) heaves.Value = s.Heaving;
         if (s.Shoving != null)
         {
-            if ((s.ShoveForce - shoveForce.Value).sqrMagnitude > 1f) shoveForce.Value = s.ShoveForce;
+            if ((s.ShoveForce - shoveForce.Value).sqrMagnitude > (s.Heaving ? 0.01f : 1f)) shoveForce.Value = s.ShoveForce;
             var local = s.Shoving.transform.InverseTransformPoint(s.ShoveAt);
             if ((local - shoveAt.Value).sqrMagnitude > 0.01f) shoveAt.Value = local;
         }

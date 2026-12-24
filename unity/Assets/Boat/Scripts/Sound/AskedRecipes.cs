@@ -114,6 +114,20 @@ public static class AskedRecipes
             return rise * fall * (3.2f * m.a + 0.35f * (m.b - m.a)) + 0.8f * Noise.Knock(m.t - 1.2f, 48f, 1.2f);
         })),
         ("Legend", LegendRecipes.Hush), ("Legend", LegendRecipes.Rush), ("Legend", LegendRecipes.FirstBird), ("Legend", LegendRecipes.Drip), ("Legend", LegendRecipes.Breath),
+        ("Logs", new SoundRecipe("Raft: over the sand", 0.7f, 521u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.5f;
+            m.b += (m.a - m.b) * 0.06f;
+            float swell = Mathf.Clamp01(m.t / 0.08f) * Mathf.Clamp01((0.6f - m.t) / 0.3f);
+            return swell * (0.7f * (m.a - m.b) * (0.8f + 0.2f * Mathf.Sin(m.t * 71f)) + 1.2f * m.b);
+        })),
+        ("Logs", new SoundRecipe("Raft: logs knock", 0.7f, 523u, (ref Maker m) =>
+            Noise.Knock(m.t, 205f, 0.09f) + 0.7f * Noise.Knock(m.t, 325f, 0.06f) + 0.6f * Noise.Knock(m.t - 0.16f, 240f, 0.07f) + 0.3f * Noise.Knock(m.t - 0.16f, 560f, 0.03f) + 0.2f * m.White() * Noise.Decay(m.t, 0.004f))),
+        ("Logs", new SoundRecipe("Raft: set down", 0.8f, 527u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.12f;
+            return Noise.Knock(m.t, 62f, 0.14f) + 0.45f * Noise.Knock(m.t - 0.03f, 210f, 0.06f) + 1.2f * m.a * Noise.Decay(m.t, 0.1f);
+        })),
         ("Peg", new SoundRecipe("Peg: knock", 0.3f, 443u, (ref Maker m) =>
             Noise.Knock(m.t, 520f, 0.04f) + 0.5f * Noise.Knock(m.t, 830f, 0.025f) + 0.4f * m.White() * Noise.Decay(m.t, 0.003f))),
         ("Pole", new SoundRecipe("Pole: strike", 0.35f, 487u, (ref Maker m) =>
