@@ -1344,6 +1344,7 @@ Sky/ManyStars.cs
 Sky/MoonSilver.cs
 Sky/NightClouds.cs
 Sky/NightStars.cs
+Sky/PaceKept.cs
 Sky/PictureRungs.cs
 Sky/PictureSizes.cs
 Sky/PictureStepped.cs

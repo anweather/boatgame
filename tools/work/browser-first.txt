@@ -16,7 +16,7 @@ ice 79.7
 islandmaker 63.1
 kit 85.1
 land 68.8
-landplan 55.4
+landplan 55.3
 legend 54.9
 legendshown 52.8
 life 58.8

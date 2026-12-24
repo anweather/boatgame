@@ -679,17 +679,26 @@ public sealed class IslandPlan
 
     public static T GroundUnder<T>(IEnumerable<T> all, System.Func<T, IslandPlan> planOf, Vector2 xz) where T : class
     {
+        using var each = all.GetEnumerator();
+        return GroundUnder(each, planOf, xz);
+    }
+
+    public static T GroundUnder<TKey, T>(Dictionary<TKey, T>.ValueCollection all, System.Func<T, IslandPlan> planOf, Vector2 xz) where T : class => GroundUnder(all.GetEnumerator(), planOf, xz);
+
+    static T GroundUnder<T, TEach>(TEach each, System.Func<T, IslandPlan> planOf, Vector2 xz) where T : class where TEach : IEnumerator<T>
+    {
         T chosen = null;
         float highest = float.NegativeInfinity;
         bool more = false;
-        foreach (var each in all)
+        while (each.MoveNext())
         {
-            var plan = planOf(each);
+            var one = each.Current;
+            var plan = planOf(one);
             if (plan == null || !plan.Covers(xz)) continue;
-            if (chosen == null) { chosen = each; continue; }
+            if (chosen == null) { chosen = one; continue; }
             if (!more) { highest = planOf(chosen).Height(xz); more = true; }
             float h = plan.Height(xz);
-            if (h > highest) { highest = h; chosen = each; }
+            if (h > highest) { highest = h; chosen = one; }
         }
         return chosen;
     }

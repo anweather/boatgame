@@ -54,7 +54,7 @@ public static class PersonHands
         var from = round >= 0f ? p.frame.bar[side] + p.frame.faces[side] * round : p.frame.palm[side];
         p.Arm(side, at - turn * from, elbow ?? new Vector3(Side(side) * 0.7f, -0.8f, -0.45f), turn);
         Shut(p, side, shut);
-        p.Solve();
+        p.SolveBelow(PersonBones.Hand(side));
     }
 
     public static void OnKnee(PersonPose p, int side, float along = 0.78f)

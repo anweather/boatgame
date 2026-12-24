@@ -185,6 +185,21 @@ public static class WeatherCells
         if (into.line != null) StormLine.Settle(seed, into);
     }
 
+    public static void NowAt(int seed, double time, PaceSettings pace, Vector2 place, Systems into, float hourShift = 0f)
+    {
+        if (StormLine.On)
+        {
+            Now(seed, time, pace, place, into, 90000f, hourShift);
+            return;
+        }
+        into.hourShift = hourShift;
+        Pressures(seed, time, pace, place, into, 90000f);
+        Storms.Gather(seed, time, pace, place, WeatherAhead.Near, into, hourShift);
+        into.ruin = RuiningStorm.At(seed, time, pace, place);
+        into.home = StormsAtHome.At(seed, time, pace, place);
+        Showers.Gather(seed, time, pace, place, WeatherAhead.Near, into, hourShift);
+    }
+
     public static void Pressures(int seed, double time, PaceSettings pace, Vector2 around, Systems into, float radius)
     {
         double quiet = Storms.QuietSeconds(pace) * pace.weatherPace;

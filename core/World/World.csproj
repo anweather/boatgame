@@ -114,6 +114,7 @@
     <Compile Include="$(Game)Sky/FrontWind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/GustFront.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Calm.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/PaceKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Fog.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Air/Air.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Air/Atmosphere.cs" Link="Game/%(Filename)%(Extension)" />

@@ -13,6 +13,7 @@ public static class SailTrim
         public readonly List<Vector3> verts = new(), normals = new();
         public readonly List<Vector2> uvs = new();
         public readonly List<int> tris = new();
+        internal readonly List<Vector3> line = new();
 
         public void Clear()
         {
@@ -23,13 +24,25 @@ public static class SailTrim
         }
     }
 
+    static readonly Vector2[][] Rounds = System.Array.ConvertAll(new[] { 0, 1, 2, 3, 4, 5, 6, 7 }, sides =>
+    {
+        var round = new Vector2[sides + 1];
+        for (int k = 0; k <= sides && sides > 0; k++)
+        {
+            float t = k / (float)sides * Mathf.PI * 2f;
+            round[k] = new Vector2(Mathf.Cos(t), Mathf.Sin(t));
+        }
+        return round;
+    });
+
     public static float RopeRound(float wide) => Mathf.Clamp(wide * 0.004f, 0.009f, 0.02f);
 
     public static void Build(Shape s, Vector3[] points, int across, int up, float wide, bool square, bool reefs, Vector3 yard, float yardRound)
     {
         s.Clear();
         float r = RopeRound(wide);
-        var edge = new List<Vector3>();
+        var edge = s.line;
+        edge.Clear();
         for (int i = 0; i <= across; i++) edge.Add(points[i]);
         for (int j = 1; j <= up; j++) edge.Add(points[j * (across + 1) + across]);
         for (int i = across - 1; i >= 0; i--) edge.Add(points[up * (across + 1) + i]);
@@ -60,7 +73,12 @@ public static class SailTrim
                 {
                     var from = at + new Vector3(face * r * 1.4f, 0f, 0f);
                     var to = from + new Vector3(face * r * 1.2f, -ReefPointLong, ((k % 2) - 0.5f) * 0.03f);
-                    Tube(s, new List<Vector3> { from, Vector3.Lerp(from, to, 0.5f) + new Vector3(face * r, 0f, 0f), to }, r * 0.45f, PointSides);
+                    var tie = s.line;
+                    tie.Clear();
+                    tie.Add(from);
+                    tie.Add(Vector3.Lerp(from, to, 0.5f) + new Vector3(face * r, 0f, 0f));
+                    tie.Add(to);
+                    Tube(s, tie, r * 0.45f, PointSides);
                 }
             }
         }
@@ -69,6 +87,7 @@ public static class SailTrim
     static void Tube(Shape s, List<Vector3> line, float round, int sides)
     {
         int start = s.verts.Count;
+        var turned = Rounds[sides];
         float run = 0f;
         var a = Vector3.zero;
         for (int p = 0; p < line.Count; p++)
@@ -82,8 +101,7 @@ public static class SailTrim
             if (p > 0) run += Vector3.Distance(line[p], line[p - 1]);
             for (int k = 0; k <= sides; k++)
             {
-                float t = k / (float)sides * Mathf.PI * 2f;
-                var n = a * Mathf.Cos(t) + b * Mathf.Sin(t);
+                var n = a * turned[k].x + b * turned[k].y;
                 s.verts.Add(line[p] + n * round);
                 s.normals.Add(n);
                 s.uvs.Add(new Vector2(k / (float)sides * 0.25f, run * 2f));
@@ -117,11 +135,12 @@ public static class SailTrim
 
     static void Ring(Shape s, Vector3 middle, float round, float rope)
     {
-        var line = new List<Vector3>();
+        var line = s.line;
+        line.Clear();
         for (int k = 0; k <= RingSides; k++)
         {
-            float t = k / (float)RingSides * Mathf.PI * 2f;
-            line.Add(middle + new Vector3(Mathf.Cos(t) * round, Mathf.Sin(t) * round, 0f));
+            var way = Rounds[RingSides][k];
+            line.Add(middle + new Vector3(way.x * round, way.y * round, 0f));
         }
         Tube(s, line, rope, 4);
     }

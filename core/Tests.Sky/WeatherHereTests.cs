@@ -414,4 +414,26 @@ public class WeatherHereTests
             }
         TestContext.Out?.WriteLine($"B172 the weather set by hand: {n} places alike, the tallest towers {most:0.000} of the {f.tops:0.0} asked");
     }
+
+    [Test]
+    public void TheWeatherAtOnePlaceIsTheWideSkysWithNoFarStormLaid()
+    {
+        var pace = PaceSettings.Default;
+        WeatherCells.Systems wide = new(), here = new();
+        int stormy = 0;
+        for (int k = 0; k < 100; k++)
+        {
+            float U(int salt) => Seeded.Unit(341, k, salt);
+            var place = World.HomeCentre + new Vector2(U(1) - 0.5f, U(2) - 0.5f) * (k % 2 == 0 ? 120000f : 20000f);
+            double weather = U(3) * 200000.0;
+            WeatherCells.Now(1, weather, pace, place, wide);
+            WeatherCells.NowAt(1, weather, pace, place, here);
+            var (far, near) = (WeatherCells.At(1, place, Vector2.one, wide), WeatherCells.At(1, place, Vector2.one, here));
+            Assert.IsTrue(far.Equals(near), $"the weather at {place}, {weather}");
+            if (far.storm > 0f || far.shower > 0f) stormy++;
+            Vector2 blows = WeatherCells.Wind(1, place, wide, out float stillFar, out float calmFar), felt = WeatherCells.Wind(1, place, here, out float still, out float calm);
+            Assert.IsTrue(blows.x == felt.x && blows.y == felt.y && stillFar == still && calmFar == calm, $"the wind at {place}, {weather}: {blows} for {felt}");
+        }
+        Assert.Greater(stormy, 5, "some of them under a storm or a shower");
+    }
 }

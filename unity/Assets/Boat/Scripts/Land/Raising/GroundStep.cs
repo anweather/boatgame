@@ -324,6 +324,7 @@ public sealed partial class GroundStep : RaisingStep
     public override IEnumerable CollideInParts(RaisedIsland island)
     {
         island.colliders.Clear();
+        MeshCollider first = null;
         var solids = island.Of<Made>().solids;
         var on = island.ground.gameObject;
         if (solids.Length > 1)
@@ -342,8 +343,9 @@ public sealed partial class GroundStep : RaisingStep
             var c = on.AddComponent<MeshCollider>();
             c.sharedMesh = solid;
             island.colliders.Add(c);
+            first ??= c;
         }
-        island.collider = island.colliders[0];
+        island.collider = first;
     }
 
     public override void Drop(RaisedIsland island)
