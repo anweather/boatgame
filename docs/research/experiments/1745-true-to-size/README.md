@@ -1,5 +1,31 @@
 # #1745: birds and trees as large as they are, and trees the wind keeps low (`-true-size`, off)
 
+**Round four, the curator's choice: the closed roof belongs to the forest islands. Home keeps its wood as it was before the wind, and only 32 trees at the edge of its windward cape bend.**
+
+Left before any wind, right now: [home's cape with its row](18-home-cape-its-row.jpg), [home's weather side, 1 km](19-home-weather-side-kept.jpg), [3 km](20-home-3-km-kept.jpg), [the ridge](21-the-ridge-kept.jpg),
+[the forest island's weather side](22-forest-weather-side-final.jpg), [and close](23-forest-close-final.jpg).
+
+| Two strangers told nothing | said |
+|---|---|
+| From where does the wind blow? (home's cape) | from the left, both, by the leaning trunks; 75% and 70% sure. It is from the left |
+| Is this island green? (home, 1 km) | yes, both, "with a lot of bare rock" |
+| What is this island like? (the forest island) | both: a low, dark, densely wooded island behind a sheer wall. Both say its crowns from near are "boulders or folded paper", the cliff a built sea wall |
+
+- **Leaf on home's cape: 34.0% before, 32.0% now**, two points, all that was allowed; at 1 km 35.0% and 34.7%. That is why the row is 32 trees and not 40 to 60: 44 cost 2.2 points, 60 cost 2.6. (The script of round three was not kept; this one counts 34 where that one counted 33.)
+- **Which trees** (`WindSign`): within 60 m of the shore, blown hard, the 32 nearest the one farthest to windward. Rows on the crest were tried first, as asked: at 200 to 350 m they sank behind the hill's edge and
+  could not be seen. They are bent as the old ones of round three are (taller than round two's, leaning more), or they were too small to read.
+- **In world 2 only 13 bend:** few trees stand on its windward capes. Worlds 1, 3 and 4 have 32.
+- **Everything else on home is as without the switch:** no tree added, left out or moved, the palms, shore trees and undergrowth too. The low hill trees that filled gaps and the trunkless hill tree, candlenut and bamboo are taken out.
+- **The forest island is unchanged:** 339,680 triangles from the bench (363,316 before the wind). A test holds the whole wood's far shapes at 680,208 (703,844 before).
+- **Ordinary islands with a wood** close by the same rule, and their oak, hawthorn, birch, red pine and buttress tree now lose their buried trunks too. **It hardly shows there:** 34 of 4,217 trees on [a pine island](25-a-pine-island.jpg), 104 of 1,043
+  on [a jungle island](24-a-jungle-island.jpg). Gaps are not filled. A roof like the forest island's would want the rule that each tree covers the next (`ShapeWood`), which only that island has: **a choice for the curator.**
+- The eyes of round three were not written down but for the cape's, so the other five are close to its pictures, not the same. Nothing was seen in Unity; it compiles as Unity does.
+- Not clean: the lint ends with 12 errors, none new, all on this branch before; and the same two tests of the Door's falls fail as in round two.
+
+Home: `--eyes "-770:-430:3>-715:-140:28,-1800:-300:3>0:0:120,-3700:-200:3>0:0:120,-760:-330:3>-650:-190:40"`; forest: `--eyes "-1150:-420:3>0:0:60,-420:-300:3>-200:0:40"`; both `--plants [--truly] --fov 42 --size 1280x720`.
+
+# Round three: the green (home's roof is taken back in round four)
+
 **Round three, the green: leaf covers 50% of the slope on home's cape. It was 33% before the wind and 15% with single umbrellas. The price: the wind sign is weaker there.**
 
 [Home's cape](12-home-cape-closed.jpg) (left before any wind, right now), [its weather side from 1 km](13-home-weather-side-1-km.jpg), [from 3 km](14-home-3-km.jpg),

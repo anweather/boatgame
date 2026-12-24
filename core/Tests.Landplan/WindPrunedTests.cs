@@ -61,26 +61,46 @@ public class WindPrunedTests
     }
 
     [Test]
-    public void HomesWoodClosesAndItsPathsAndSightsStayOpen()
+    public void HomeKeepsItsWoodAndOnlyTheCapesOutermostRowBends([Values(1, 2, 3, 4)] int seed)
     {
-        TrueSize.On = true;
-        var world = new IslandWorld();
-        world.PlantHome(true);
-        var plan = world.Home(1);
-        var heights = BeachPlants.Heights(plan, out int n, out float step);
-        List<PlantedPiece> Laid() => IslandPlanting.Lay(plan.planted, null, heights, n, step, plan.half, new List<Vector3>(), true).pieces;
-        var pieces = Laid();
-        Assert.AreEqual(pieces, Laid(), "the same wood every time");
-        var closed = pieces.Where(p => p.sunk > 0f).ToList();
-        var bent = pieces.Where(p => p.sunk <= 0f && p.blown > 0.5f && WindCushion.Under(p.kind) > 0f).ToList();
-        TestContext.Out.WriteLine($"{pieces.Count} trees, {closed.Count} closed into a roof, {bent.Count} bent alone on the wind");
-        Assert.Greater(closed.Count, 1500);
-        Assert.Greater(bent.Count, 50, "the sign stays");
-        Assert.Less(bent.Count, closed.Count * 0.6f, "most of the wood on the wind is roof");
-        float reach = 4.9f, nearest = closed.Min(p => plan.planted.FromAWay(p.Local));
-        Assert.Greater(nearest, WindCushion.FromAWay, "no crown hangs over a way at a walker's eyes");
-        foreach (var p in closed)
-            foreach (var s in plan.planted.home.walk.sights) Assert.IsFalse(s.Hides(p.Local, reach * 0.5f, p.at.y + 4f), $"{p.kind} at {p.Local}");
+        List<PlantedPiece> Laid(bool on, out IslandPlan plan)
+        {
+            TrueSize.On = on;
+            var world = new IslandWorld();
+            world.PlantHome(true);
+            plan = world.Home(seed);
+            var heights = BeachPlants.Heights(plan, out int n, out float step);
+            return IslandPlanting.Lay(plan.planted, null, heights, n, step, plan.half, new List<Vector3>(), false).pieces;
+        }
+        List<PlantedPiece> was = Laid(false, out var before), now = Laid(true, out var plan);
+        Assert.AreEqual(was.Count, now.Count, "no tree is left out and none is added");
+        var bent = Enumerable.Range(0, now.Count).Where(k => !now[k].Equals(was[k])).ToList();
+        foreach (int k in bent) TestContext.Out.WriteLine($"{now[k].kind} {now[k].shape} at {now[k].at}, from {plan.planted.home.rimWind}, blown {now[k].blown:0.00}, high {was[k].high:0.00} to {now[k].high:0.00}");
+        TestContext.Out.WriteLine($"{now.Count} plants, {bent.Count} trees bent");
+        Assert.That(bent.Count, Is.InRange(seed == 2 ? 10 : WindSign.Most, WindSign.Most), "a sign, and small; the second world's windward capes hold few trees");
+        var away = -plan.planted.home.rimWind.normalized;
+        foreach (int k in bent)
+        {
+            var (a, b) = (was[k], now[k]);
+            Assert.AreEqual((a.kind, a.shape, a.at, a.size, a.turn, a.stem), (b.kind, b.shape, b.at, b.size, b.turn, b.stem), "it stands where it stood");
+            Assert.AreEqual(0f, b.sunk, "and no roof closes over home");
+            Assert.LessOrEqual(b.high, a.high);
+            Assert.Greater(Vector2.Dot(new Vector2(b.up.x, b.up.z), away), 0.1f, "away from the wind");
+        }
+        Assert.AreEqual(PalmGroves.Place(before, seed), PalmGroves.Place(plan, seed), "the palms stand as they stood");
+        Assert.AreEqual(Vector2.zero, plan.wind, "nothing else on home is bent by the wind");
+    }
+
+    [Test]
+    public void TheRowIsTheEdgeOfTheCapeFarthestToWindward()
+    {
+        var trees = new List<WindSign.Stands>();
+        void Stand(float x, float z, float ashore, float blown = 0.9f) => trees.Add(new WindSign.Stands { at = new Vector2(x, z), blown = blown, ashore = ashore, index = trees.Count });
+        for (int k = 0; k < 100; k++) Stand(k * 2f, k * 5f, 20f);
+        Stand(4f, 0f, 90f);
+        Stand(-30f, 0f, 20f, 0.3f);
+        CollectionAssert.AreEqual(Enumerable.Range(0, WindSign.Most), WindSign.Row(trees, West), "not who stands inland nor in the lee");
+        Assert.IsEmpty(WindSign.Row(new List<WindSign.Stands>(), West));
     }
 
     [Test, Category("Long")]

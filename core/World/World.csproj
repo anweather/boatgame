@@ -1133,6 +1133,7 @@
     <Compile Include="$(Game)LandPlan/WindPruned.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/WindCushion.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/WindRoof.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/WindSign.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/WindGrown.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/TrueCrowns.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/City/NewVillage/*.cs" Link="Game/IslandMaker/City/NewVillage/%(Filename)%(Extension)" />

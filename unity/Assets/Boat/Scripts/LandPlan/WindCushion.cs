@@ -6,27 +6,22 @@ public static class WindCushion
 {
     public const float From = 0.8f, Whole = 0.62f, BlownFrom = 0.4f, BlownWhole = 0.6f, Broader = 1.5f, Thick = 0.55f, Rises = 0.1f, SteepestTilt = 1.6f;
     public const float EdgeReach = 10f, EdgeOfAWood = 14f, WoodBroader = 1.7f, EdgeBreaks = 1.1f, ShoreLeans = 1.3f, OldOnes = 0.86f, OldOnesOut = 0.15f, OldTaller = 2.8f, OldLeans = 0.4f, CapeShore = 12f, CapeBlown = 0.35f, CrestReach = 22f, CrestFalls = 0.16f, Rock = 2.2f, FromAWay = 5f;
-    public const float FillFrom = 0.38f, FillEvery = 4.2f, FillOver = 7f, FillReach = 7f, HiddenFrom = 0.5f, FillsAtLeast = 0.67f, LowCrown = 2.2f, Buried = 0.7f, LowWide = 0.48f, LowHigh = 0.44f;
+    public const float OldFrom = 0.38f, HiddenFrom = 0.5f, LowCrown = 2.2f, Buried = 0.7f;
 
     static readonly Dictionary<IslandPlant, float> under = new()
     {
-        [IslandPlant.HillTree] = 0.52f, [IslandPlant.Candlenut] = 0.5f, [IslandPlant.Breadfruit] = 0.4f, [IslandPlant.Ironwood] = 0.3f, [IslandPlant.ButtressTree] = 0.42f, [IslandPlant.Bamboo] = 0.35f,
-        [IslandPlant.Oak] = 0.42f, [IslandPlant.Hawthorn] = 0.48f, [IslandPlant.Birch] = 0.35f, [IslandPlant.RedPine] = 0.55f,
+        [IslandPlant.ButtressTree] = 0.42f, [IslandPlant.Oak] = 0.42f, [IslandPlant.Hawthorn] = 0.48f, [IslandPlant.Birch] = 0.35f, [IslandPlant.RedPine] = 0.55f,
     };
 
     public static float Under(IslandPlant kind) => under.TryGetValue(kind, out float share) ? share : 0f;
 
-    static readonly PlantRule lowHillTrees = new() { kind = IslandPlant.HillTree, shapes = 3, every = FillEvery, room = 0.8f, crown = 4.9f, tall = 15.5f, size = new Vector2(0.86f, 1.12f), steepest = 1.6f, fromAWay = FillOver, sunk = 0.12f };
-
-    public static PlantRule Filler(string biome) => biome == HomePlanted.Biome ? lowHillTrees : null;
-
-    static int Shapes(IslandPlant kind) => kind switch { IslandPlant.HillTree => 5, IslandPlant.Candlenut => 3, IslandPlant.Bamboo => 2, _ => 0 };
+    static int Shapes(IslandPlant kind) => kind switch { IslandPlant.Oak or IslandPlant.Birch or IslandPlant.RedPine or IslandPlant.ButtressTree => 3, IslandPlant.Hawthorn => 2, _ => 0 };
 
     public static bool IsRoof(IslandPlant kind, int shape) => Shapes(kind) is > 0 and var own && shape >= own;
 
-    public static int Stood(PlantedPiece p) => IsRoof(p.kind, p.shape) ? p.shape - Shapes(p.kind) : p.shape;
+    public static int Own(IslandPlant kind, int shape) => IsRoof(kind, shape) ? shape - Shapes(kind) : shape;
 
-    static byte Roofed(IslandPlant kind, byte shape) => Shapes(kind) is > 0 and var own && shape < Mathf.Min(own, 3) ? (byte)(shape + own) : shape;
+    static byte Roofed(IslandPlant kind, byte shape) => Shapes(kind) is > 0 and var own && shape < own ? (byte)(shape + own) : shape;
 
     public static float Closed(float kept, float blown) => Mathf.Max(PlantFields.Step(From, Whole, kept), PlantFields.Step(BlownFrom, BlownWhole, blown));
 
@@ -114,16 +109,7 @@ public static class WindCushion
         p.size *= broad;
         p.high = Mathf.Lerp(p.high, Mathf.Max(p.high, thick / ((1f - under) * tall)), closed);
         p.sunk = tall * p.high - top;
-        if (p.sunk > tall * p.high * under * Buried)
-        {
-            if (p.kind == IslandPlant.HillTree && p.shape is (3 or 4))
-            {
-                p.shape -= 3;
-                p.size *= LowWide;
-                p.high *= LowHigh;
-            }
-            p.shape = Roofed(p.kind, p.shape);
-        }
+        if (p.sunk > tall * p.high * under * Buried) p.shape = Roofed(p.kind, p.shape);
         p.tilt = Tilt(rise, wind, p.blown, closed);
         return p;
     }

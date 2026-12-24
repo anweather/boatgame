@@ -232,7 +232,6 @@ public sealed class IslandPlan
                 kind = IslandKind.High,
                 seed = worldSeed,
                 centre = World.HomeCentre,
-                wind = PrevailingWind.From(worldSeed, World.HomeCentre),
                 radius = 118f,
                 rough = 0.3f,
                 hills = 3,

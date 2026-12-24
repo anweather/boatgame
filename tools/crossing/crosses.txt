@@ -1131,6 +1131,7 @@ LandPlan/WindCushion.cs
 LandPlan/WindGrown.cs
 LandPlan/WindPruned.cs
 LandPlan/WindRoof.cs
+LandPlan/WindSign.cs
 LandPlan/WithinReach.cs
 LandPlan/WoodVoices.cs
 LandPlan/WorkedLand.cs

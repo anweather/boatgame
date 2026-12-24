@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Collections.Concurrent;
 using UnityEngine;
 
-// The wind over one island (#1745, WindPruned): its ground, the wind that blows most there, and how blown each place is. Of a tree is worked out where it stands; low growth, thousands to an island, reads the middle of its 8 m square, worked out once. In a wood (ShapeWood, the forest island's and home's) every tree to windward covers the next a little, so the wood's seaward edge is low and it rises inward to its full height. Which of an ordinary island's planted kinds are trees the wind keeps low and which are bushes and grasses it presses down is here too (Tree, Low); a stone, a log or a creeper is neither.
+// The wind over one island (#1745, WindPruned): its ground, the wind that blows most there, and how blown each place is. Of a tree is worked out where it stands; low growth, thousands to an island, reads the middle of its 8 m square, worked out once. In a wood (ShapeWood, the forest island's) every tree to windward covers the next a little, so the wood's seaward edge is low and it rises inward to its full height. Which of an ordinary island's planted kinds are trees the wind keeps low and which are bushes and grasses it presses down is here too (Tree, Low); a stone, a log or a creeper is neither.
 public sealed class WindGrown
 {
     const float Square = 8f, WoodCell = 5f, WoodLong = 90f, WoodHalfWide = 7f, ATreeCovers = 1.1f, StandsOver = 12f;

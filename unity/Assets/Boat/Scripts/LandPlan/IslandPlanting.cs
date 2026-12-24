@@ -99,15 +99,9 @@ public sealed partial class IslandPlanting
             return g;
         }
         if (g.blown != null) g.roof = new WindRoof(half);
-        var filler = WindCushion.Filler(planted.biome);
-        bool shaded = false, closed = false;
+        bool shaded = false;
         for (int r = 0; r < rules.Length; r++)
         {
-            if (!closed && rules[r].crown < WindCushion.LowCrown)
-            {
-                if (g.roof != null && filler != null) g.Filled(filler);
-                closed = true;
-            }
             if (!shaded && rules[r].crown <= 0f)
             {
                 if (treesOnly) break;
@@ -116,6 +110,7 @@ public sealed partial class IslandPlanting
             }
             g.Rule(rules[r], r);
         }
+        if (WindPruned.On && planted.home != null) g.Signed(rules);
         planted.home?.Crowned(g.pieces);
         g.taken.Clear();
         g.taken.TrimExcess();

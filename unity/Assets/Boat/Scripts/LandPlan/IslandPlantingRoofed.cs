@@ -1,37 +1,14 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-// The wood of an ordinary or the home island closed by the wind (#1745, WindCushion, WindRoof): which trees go into the roof, which stand out of it bent, and the low trees that fill its gaps.
+// The wood of an ordinary island closed by the wind (#1745, WindCushion, WindRoof): which trees go into the roof and which stand out of it bent; and on the home island, which keeps its wood, the few that bend at its cape's edge (WindSign).
 public sealed partial class IslandPlanting
 {
-    void Filled(PlantRule rule)
-    {
-        const int index = 1745;
-        int cells = CellsOf(rule, half);
-        for (int j = 0; j < cells; j++)
-            for (int i = 0; i < cells; i++)
-            {
-                var p = new Vector2(-half + (i + R(index, 1, i, j)) * rule.every, -half + (j + R(index, 2, i, j)) * rule.every);
-                if (!roof.Gap(p) || blown.Round(p) < WindCushion.FillFrom) continue;
-                var at = At(p);
-                if (!at.Green || !Suits(rule, at) || !Room(p, rule.room)) continue;
-                if (WindCushion.OnAnEdge(Height, p, at.height, WindCushion.EdgeReach)) continue;
-                var laid = Laid(rule, index, at, i, j, 0, 1f);
-                if (!laid.stands || laid.piece.blown <= 0f) continue;
-                var piece = laid.piece.sunk > 0f ? laid.piece : Lies(rule, at, laid.piece, WindCushion.Under(rule.kind), 1f);
-                if (piece.sunk <= 0f || roof.Covered(p, rule.crown * piece.size) > 1f - WindCushion.FillsAtLeast) continue;
-                piece.stem = 0f;
-                pieces.Add(piece);
-                Take(p, rule.room);
-                shade.Add(ShadeOf(piece, laid.crown));
-                roof.Lay(p, rule.crown * piece.size);
-            }
-    }
-
     PlantedPiece Closed(PlantRule rule, PlantPlace at, PlantedPiece piece, float high)
     {
         float under = WindCushion.Under(piece.kind);
         if (under <= 0f || piece.blown <= 0f) return piece;
-        if (WindCushion.Alone(WindGrown.Own(piece.Local), piece.blown, at.ashore, WindCushion.OnACrest(Height, at.p, at.height), at.slope) || WindCushion.OnAnEdge(Height, at.p, at.height, WindCushion.EdgeReach)) return piece.blown < WindCushion.FillFrom ? piece : WindCushion.Old(piece, high, blown.wind);
+        if (WindCushion.Alone(WindGrown.Own(piece.Local), piece.blown, at.ashore, WindCushion.OnACrest(Height, at.p, at.height), at.slope) || WindCushion.OnAnEdge(Height, at.p, at.height, WindCushion.EdgeReach)) return piece.blown < WindCushion.OldFrom ? piece : WindCushion.Old(piece, high, blown.wind);
         float closed = WindCushion.Closed(piece.high / high, piece.blown);
         if (closed <= 0f) return piece;
         return Lies(rule, at, piece, under, closed);
@@ -41,7 +18,24 @@ public sealed partial class IslandPlanting
     {
         var made = WindCushion.Of(piece, TallOf(rule, piece), rule.crown, under, WindCushion.Rise(Height, at.p, at.height), blown.wind, closed);
         float reach = rule.crown * made.size;
-        if (Mathf.Min(at.way, at.round) < reach + WindCushion.FromAWay || planted.home != null && planted.home.Beside(piece.Local, reach, piece.at.y + TallOf(rule, piece) * piece.high)) return piece;
+        if (Mathf.Min(at.way, at.round) < reach + WindCushion.FromAWay) return piece;
         return made;
+    }
+
+    void Signed(PlantRule[] rules)
+    {
+        var rim = new WindGrown(Height, planted.home.rimWind);
+        var trees = new List<WindSign.Stands>();
+        var tall = new Dictionary<int, float>();
+        for (int k = 0; k < pieces.Count; k++)
+        {
+            var p = pieces[k];
+            if (!WindGrown.Tree(p.kind) || p.stem <= 0f) continue;
+            var rule = System.Array.Find(rules, r => r.kind == p.kind && p.shape >= r.firstShape && p.shape < r.firstShape + r.shapes);
+            if (rule == null || rule.crown < WindSign.LeastCrown) continue;
+            tall[k] = TallOf(rule, p);
+            trees.Add(new WindSign.Stands { at = p.Local, blown = rim.At(p.Local), ashore = planted.home.Ashore(p.Local), index = k });
+        }
+        foreach (int k in WindSign.Row(trees, rim.wind)) pieces[k] = WindCushion.Old(rim.Of(pieces[k], tall[k]), pieces[k].high, rim.wind);
     }
 }

@@ -3273,6 +3273,11 @@ and the sailing word follows once in brackets.
 **Wind cushion**
 : A wood the prevailing wind has closed into one low, thick roof (#1745, `WindCushion`, `-true-size`): crowns that touch, broad for what they lost in height,
   no trunk to be seen, lying along the slope. A few old trees stand out of it bent, and more on rock, on a crest and on a cape's last metres.
+  It belongs to the forest island and the made islands; home keeps its wood.
+
+**Wind's sign**
+: The few trees at the edge of home's windward cape that the prevailing wind has bent (#1745, `WindSign`, `-true-size`), the only ones on home: a crew passing
+  reads from them where the wind comes from.
 
 **Wind level**
 : The wind's force on a scale of 0 to 6: 0 calm, 1 light, 2 fresh, 3 strong,

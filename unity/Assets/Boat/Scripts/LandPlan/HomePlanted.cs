@@ -15,6 +15,7 @@ public sealed class HomePlanted
 
     public readonly IslandPlan plan;
     public readonly PlantedIsland planted;
+    public readonly Vector2 rimWind;
     public HomeWalk walk { get; private set; }
     public HomeGardens gardens { get; private set; }
     public Vector2? oldTree { get; private set; }
@@ -29,7 +30,8 @@ public sealed class HomePlanted
     public HomePlanted(IslandPlan plan)
     {
         this.plan = plan;
-        planted = new PlantedIsland { biome = Biome, seed = plan.seed * 7 + 41, weatherFrom = GroundLayers.WeatherFrom(plan.seed).normalized, wind = plan.wind, peak = Mathf.Max(plan.Grown.Highest, 1f), home = this };
+        planted = new PlantedIsland { biome = Biome, seed = plan.seed * 7 + 41, weatherFrom = GroundLayers.WeatherFrom(plan.seed).normalized, peak = Mathf.Max(plan.Grown.Highest, 1f), home = this };
+        rimWind = PrevailingWind.From(plan.seed, plan.centre);
     }
 
     public static PlantedIsland For(IslandPlan plan) => plan.Grown == null || plan.path == null ? null : new HomePlanted(plan).planted;
@@ -250,14 +252,6 @@ public sealed class HomePlanted
         return top - ground > 0.7f && walk.Hides(p, crown * 0.85f, top);
     }
 
-    public bool Beside(Vector2 p, float reach, float top)
-    {
-        if (gardens.Holds(p, reach + 2f) || walk.Hides(p, reach, top) || (walk.seat - p).magnitude < reach + 6f) return true;
-        for (int k = 0; k < 4; k++)
-            if (Taken(p + new Vector2(k == 0 ? reach : k == 1 ? -reach : 0f, k == 2 ? reach : k == 3 ? -reach : 0f))) return true;
-        return false;
-    }
-
     public bool KeepsPalm(PalmGroves.Palm palm)
     {
         var p = palm.Foot;
@@ -296,7 +290,7 @@ public sealed class HomePlanted
         var made = new List<FarCrown>();
         foreach (var rule in PlantRules.Of(Biome))
             foreach (var p in pieces)
-                if (p.kind == rule.kind && rule.crown > 2f && WindCushion.Stood(p) >= rule.firstShape && WindCushion.Stood(p) < rule.firstShape + rule.shapes) made.Add(new FarCrown { at = WindPruned.TopOver(p, rule.tall * p.high), foot = p.at.y - p.sunk, high = rule.tall * p.high, crown = rule.crown * p.size, leaf = Leaf(p.kind) });
+                if (p.kind == rule.kind && rule.crown > 2f && p.shape >= rule.firstShape && p.shape < rule.firstShape + rule.shapes) made.Add(new FarCrown { at = WindPruned.TopOver(p, rule.tall * p.high), foot = p.at.y, high = rule.tall * p.high, crown = rule.crown * p.size, leaf = Leaf(p.kind) });
         crowns = made;
     }
 

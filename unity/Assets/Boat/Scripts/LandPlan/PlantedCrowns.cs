@@ -17,7 +17,9 @@ public static class PlantedCrowns
         _ => default,
     };
 
-    public static float Tall(IslandPlant kind, int shape) => kind switch
+    public static float Tall(IslandPlant kind, int shape) => Whole(kind, WindCushion.Own(kind, shape));
+
+    static float Whole(IslandPlant kind, int shape) => kind switch
     {
         IslandPlant.RedPine => shape == 0 ? 14.3f : shape == 1 ? 12.2f : 15.8f,
         IslandPlant.Birch => shape == 0 ? 9.2f : shape == 1 ? 7.8f : 10.2f,
