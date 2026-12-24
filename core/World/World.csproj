@@ -554,6 +554,7 @@
     <Compile Include="$(Game)Boats/BoatKnocks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/HaulsTold.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/SeaOverHoles.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/HullSplinters.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/VillageLayout.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/VillageLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/LooseGrips.cs" Link="Game/%(Filename)%(Extension)" />
