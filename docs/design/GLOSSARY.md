@@ -2090,6 +2090,9 @@ and the sailing word follows once in brackets.
 **Pointing stone**
 : A flat stone on an island of spires' saddle with an arrow and three strokes cut in it by somebody; it points the way the next island lies (`SpireFinds`, brief 427).
 
+**Rope over**
+: A rope across an open gap, gone hand over hand hanging under it by both hands, from either end (`ClimbLine.Over`, brief 427).
+
 **Gap** (in the wind)
 : The street of air between two needles (`WindRound.Gap`, brief 427): the wind runs along it, harder the narrower (`StreetWind`, a chasm's rule too), and it has a low note of its own, heard only when it blows.
 

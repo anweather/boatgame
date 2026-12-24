@@ -30,6 +30,7 @@ public sealed class SpireIsle
 
     public readonly SpireRope rope;
     public readonly SpireWay way;
+    public readonly SpireClimb climb;
 
     readonly Vector2 along, across, noiseAt;
     readonly Dictionary<(int, int), List<SpireBlade>> near = new();
@@ -64,6 +65,7 @@ public sealed class SpireIsle
         if (Great) return;
         rope = size == SpireSize.Middle ? SpireRope.Of(this, middle + IslandShape.Compass(longBearing) * (0.43f * reach)) : null;
         way = SpireWay.Of(this, rope);
+        climb = SpireClimb.Of(this);
     }
 
     public const float RaftOut = 30f;

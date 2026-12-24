@@ -84,4 +84,38 @@ public class SpireFindsTests
         TestContext.Out?.WriteLine($"the lamp at {lamp.Value}, seen from {open} of 24 sides, from the landing's side {SpireFinds.Open(isle, lamp.Value, IslandShape.Compass(180f), -lamp.Value.y / (isle.half + 4000f))}");
         Assert.GreaterOrEqual(open, 6);
     }
+
+    [Test]
+    public void ABodyClimbsToTheNestAndBackClearOfTheRock([Values(1, 7, 406, 90210)] int seed)
+    {
+        var isle = new SpireIsle(seed, SpireSize.Middle);
+        var climb = isle.climb;
+        var place = new SmallPlace("finds", SpireFinds.Of(isle, 40f, isle.Land), (x, z) => isle.Land(new Vector2(x, z)), 24000);
+        foreach (var on in new[] { climb.perch, climb.nest })
+            Assert.IsTrue(place.solids.Any(b => b.TopAt(new Vector2(on.x, on.z)) is { } top && Mathf.Abs(top - on.y) < 0.06f), "nothing to stand on");
+        foreach (var l in climb.Lines)
+            for (float t = 0f; t <= l.Length; t += 0.5f)
+                foreach (float up in new[] { 0.3f, 1.1f, 1.8f })
+                {
+                    var p = l.FeetAt(t) + Vector3.up * up;
+                    Assert.Less(isle.Spires(p), t < 1.5f || t > l.Length - 1.5f ? 0.05f : -0.1f, $"{t:0} m along {l.Length:0} one is in the rock");
+                    Assert.Greater(p.y, isle.Land(new Vector2(p.x, p.z)));
+                }
+        const float dt = 1f / 30f;
+        var walk = new LadderWalk();
+        var feet = climb.up.before;
+        float took = 0f;
+        foreach (var (onto, way) in new[] { (LadderWalk.Left.AtHead, climb.up.faces), (LadderWalk.Left.AtHead, climb.over.faces), (LadderWalk.Left.AtFoot, -climb.over.faces), (LadderWalk.Left.AtFoot, -climb.up.faces) })
+        {
+            for (int k = 0; k < 90 && !walk.Takes(climb.Lines, feet, way * (1.4f * dt), 0, dt); k++) feet += way * (1.4f * dt);
+            Assert.IsTrue(walk.Climbing, $"{onto}: it is not taken");
+            var how = LadderWalk.Left.No;
+            for (; how == LadderWalk.Left.No && took < 1200f; took += dt) how = walk.Climbs(1f, 0f, 0, false, dt);
+            Assert.AreEqual(onto, how);
+            feet = walk.Onto(how);
+        }
+        Assert.Less((feet - climb.up.before).magnitude, 0.1f);
+        TestContext.Out?.WriteLine($"{seed}: {climb.up.Length:0} m up, {climb.over.Length:0} m over, there and back in {took / 60f:0.0} minutes; the arrow {(climb.arrow is { } a ? $"{(a - new Vector2(climb.nest.x, climb.nest.z)).magnitude:0} m off" : "none")}");
+        Assert.IsTrue(climb.arrow.HasValue, "nothing to see from up there");
+    }
 }

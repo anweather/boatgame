@@ -17,6 +17,7 @@
     "landing": { "landing": true, "pitch": 24, "fov": 74 },
     "raft": { "stands": -2, "pitch": -10, "fov": 62 },
     "stone": { "stands": -3, "pitch": -10, "fov": 66 },
+    "nest": { "stands": -5, "pitch": -20, "fov": 72 },
     "rope": { "stands": -4, "pitch": 10, "fov": 70 }
   },
   "sizes": {

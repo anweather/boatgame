@@ -10,7 +10,7 @@ TEXTURE2D(_MountainGround); SAMPLER(sampler_MountainGround);
 
 static const float MountainRags = 260.0, MountainNearStep = 1.5, MountainNearGrows = 0.1;
 static const float BeltSoftFoot = 60.0, BeltSoftRoof = 160.0, BeltLee = 3300.0, BeltWeather = 1100.0, BeltBeside = 1100.0, BeltThins = 170.0, BeltPours = 170.0, BeltHeaped = 90.0;
-static const float BeltHeaps = 100.0, BeltShades = 1.5, NearThickTill = 90.0, NearThickFrom = 25.0;
+static const float BeltHeaps = 100.0, BeltStrands = 0.038, BeltUnlike = 420.0, BeltBetween = 0.0, BeltShades = 1.5, NearThickTill = 90.0, NearThickFrom = 25.0;
 static const float BannerFoot = 170.0, BannerLong = 3000.0, BannerWide = 55.0, BannerSpreads = 0.16;
 
 static const float LandBeyondAll = 500.0, SolidDrawnWithin = 0.94;
@@ -67,6 +67,7 @@ float BeltAt(float3 p, float2 off, bool fine, float3 drift)
     float roof = _MountainBelt.x - 40.0 + heaped + 90.0 * mid + 50.0 * big - BeltThins * saturate(out_) - pours, foot = _CloudBase - 30.0 - pours;
     float up = saturate((roof - p.y) / BeltSoftRoof) * saturate((p.y - foot) / BeltSoftFoot);
     [branch] if (up <= 0.0) return 0.0;
+    float strand = lerp(BeltBetween, 1.35, smoothstep(-0.45, 0.35, sin((p.y + BeltUnlike * (big + 0.12 * mid)) * BeltStrands + 1.6 * lies.y)));
     float torn = 0.62;
     [branch] if (fine)
     {
@@ -74,7 +75,7 @@ float BeltAt(float3 p, float2 off, bool fine, float3 drift)
         torn = 0.5 * streak + 0.5 * SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, (p + drift) / float3(360.0, 210.0, 360.0), 0).r;
     }
     float frays = lerp(0.35, 1.0, saturate((p.y - foot) / 200.0 + out_ - 0.35));
-    return saturate((sheet * up * 1.8 - frays * ((0.42 - mid) * (0.8 + 0.7 * lee) + (1.0 - torn) * (1.1 + 0.5 * lee))) * 0.6);
+    return saturate((sheet * up * strand * 1.8 - frays * ((0.42 - mid) * (0.8 + 0.7 * lee) + (1.0 - torn) * (1.1 + 0.5 * lee))) * 0.6);
 }
 
 float CapAt(float3 p, float2 off, float3 drift)

@@ -49,6 +49,7 @@
     <GameModuleFile Include="$(Game)World/EveningLight.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/EyeOpens.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/FacesNear.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/FairPlace.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Finds.cs"                                       Module="world" />
     <GameModuleFile Include="$(Game)World/FireHeat.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/FireSong.cs"                                    Module="world" />
@@ -144,7 +145,6 @@
     <GameModuleFile Include="$(Game)World/WingCarry.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/WingDay.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/WingFlight.cs"                                  Module="world" />
-    <GameModuleFile Include="$(Game)World/FairPlace.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/WingHeld.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/WingKeeping.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/WingRound.cs"                                   Module="world" />
@@ -1504,6 +1504,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/SleepingHill/SleepingHillStands.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SleepingHill/SleepingHillWorn.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireBlade.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireClimb.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireFinds.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireIsle.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireLand.cs"                      Module="islandmaker" />

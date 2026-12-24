@@ -5,12 +5,23 @@ A kind of the island maker's own, made from a seed, in three sizes; the greatest
 
 ![The great one, a middle one and a small one](spires.jpg)
 
+## The nest is climbed (the second round of brief 427)
+
+![The rope and its perch; from the nest; the great one's cloud in layers at first light and at evening](the-nest.jpg)
+
+- **Up the rope and over, hand over hand** (`SpireClimb`): walk into the rope that hangs at the end of the way and one goes up it as up any ladder, to the side of a perch of boards on the needle (46 to 61 m); walk out from the perch and one hangs under the long rope by both hands and goes along it (28 to 84 m) to the nest. No new button. Both hands must be empty for the long rope; a jump lets go, and one falls. There and back 4 to 7 minutes. A test goes it on four islands with the sailor's own rules and finds no rock in the way and something to stand on at both ends.
+- **What one sees only from up there:** between the two needles, over the wood and the sea, an arrow of pale stones 18 m long in a clearing. It points to the island with the city.
+- **The wood from far off** was bare in the bench's picture only: in the game 14,170 trees stand on a middle one's far shape (104,000 triangles). The bench has the leaves' colour now.
+- **The great one's collar of cloud** lies in layers one sees through between (`MountainCloud.hlsl`): sums on noise that was read already, no texture read more, compiled in only while the mountain stands (`SKY_MOUNTAIN`). It is the same cloud the city above the clouds has: **look at that city's pictures once with it.** Not timed on a graphics card.
+- **For whoever draws the calm behind a needle on the water:** `SeaLee.hlsl` would need the eight nearest needles (place and half thickness, from `WindRound.posts`) in one array and `WindRound.Behind`'s sums after its hills', under a keyword of its own so that without needles nothing is asked.
+- **Not done:** the spar in the nest cannot be taken; a friend is seen climbing the rope over with a ladder's body, not hanging; the rock in level beds still waits (that branch said NOT READY at 13:30). **Not seen in Unity.**
+
 ## The round of brief 427: one can go there
 
 ![First light and evening from 8 km; the landings; down on the raft; the stone; the rope; the lamp](go-there.jpg)
 
 - **The way up** is cut into the land on every small and middle one, from the seed: from the landing past a **brow** from which one looks down on one's own raft, over the saddle; on the small ones on to the foot of the highest needle and half way round it, on the middle ones to the needle with the rope. The walker of the other islands goes it on the ground as drawn, with the needles' rock in the way, on eight islands of eight tried (`SpireWalkTests`). Small: 640 to 1,150 m of way, up to 57 to 112 m; middle: 1.8 to 3.8 km, up to 245 to 360 m; nowhere steeper than one in two. The great one has its stair and baskets (brief 411).
-- **What one finds:** at the landing a rag on a stick and an old fire ring. On the saddle a flat stone with an arrow and three strokes cut in it, pointing at the next island, which one sees from there on 16 of 18 islands in worlds 1 and 2; one can sit on it. On a middle one a rope hangs down a needle to one's hand and over to the next, and there lies a nest with a spar in it. It is not climbed yet. Behind a small one's highest needle a stone tied with a rag. The great one shows the sea one lamp, from the landing's side and ten sides of 24 in all; clouds may hide it.
+- **What one finds:** at the landing a rag on a stick and an old fire ring. On the saddle a flat stone with an arrow and three strokes cut in it, pointing at the next island, which one sees from there on 16 of 18 islands in worlds 1 and 2; one can sit on it. On a middle one a rope hangs down a needle to one's hand and over to the next, and there lies a nest with a spar in it. It is climbed since (above). Behind a small one's highest needle a stone tied with a rag. The great one shows the sea one lamp, from the landing's side and ten sides of 24 in all; clouds may hide it.
 - **The wind among the needles:** nearly still for four widths behind one and back by ten, the wake's edges swinging; harder in a gap the narrower it is; **every gap sings its own low note** (46 to 165 Hz) and only when it blows. It is a part of the wind shadow, so sails, waves and ears have the same answer.
 - **One rule with the island cut in two** (brief 421): the wind in a street between walls is `World/StreetWind`, with that branch's own numbers. **To do there:** let `CutWind` call `StreetWind.Along` and `Squeezed` in place of its copies; its `WindTurned` comes after the wind shadow and does not get in the way.
 
@@ -24,7 +35,7 @@ A kind of the island maker's own, made from a seed, in three sizes; the greatest
 | Would you go there? | **six of six** |
 | What first? | five go to the old fire to see whether it is warm; then up to the needles |
 
-**The size is not won:** the goal was 1,500 m for the great one. True birds are too small to be seen from 8 km (1.15 m across is under a dot), and the haze is left alone, as the curator asked. What they called fake is mostly the bench: stand-in trees, bare ground, no surf. Two things are ours: the cloud's collar looks like one hard puff, and from far the middle one looks bare where near by it is all wood.
+**The size is not won:** the goal was 1,500 m for the great one. True birds are too small to be seen from 8 km (1.15 m across is under a dot), and the haze is left alone, as the curator asked. What they called fake is mostly the bench: stand-in trees, bare ground, no surf. Two things they named are answered above: the cloud's collar in one hard puff, and the middle one bare from far.
 
 **Not done in this round:** the rock in level beds waits for the one branch of all cliffs (brief 426), not READY when this was written. **Not seen or heard in Unity:** any of it. The sea's shaders do not know the wind among the needles, so no calm patch is drawn on the water behind one.
 
@@ -118,7 +129,7 @@ They guess it far too low (150 m for a middle one of 778 m, 600 for the great on
 ## Decided (the curator, 24 December)
 
 3,240 m stays. Three middle and six small a world, where they are asked for now. Trees before the way up.
-**Next:** the rock's paint in level beds and bands (`look/1660-every-cliff-in-flows`); birds on the needles in the sea; a way to climb the rope.
+**Next:** the rock's paint in level beds and bands (`look/1660-every-cliff-in-flows`); birds on the needles in the sea.
 
 ## What is weak
 

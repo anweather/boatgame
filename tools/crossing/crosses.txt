@@ -863,6 +863,7 @@ IslandMaker/SleepingHill/SleepingHillPlace.cs
 IslandMaker/SleepingHill/SleepingHillStands.cs
 IslandMaker/SleepingHill/SleepingHillWorn.cs
 IslandMaker/Spires/SpireBlade.cs
+IslandMaker/Spires/SpireClimb.cs
 IslandMaker/Spires/SpireLand.cs
 IslandMaker/Spires/SpirePlaces.cs
 IslandMaker/Spires/SpireRope.cs
