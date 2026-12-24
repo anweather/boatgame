@@ -55,7 +55,7 @@ is 225,000 (asked: 150,000), though 103,000 is the most round a player; the wors
 ## The page where one walks in a browser
 
 It has the paint now (`tools/walk-page/README.md`, "Its paint"): `page/<town>.jpg` is the page as it was beside the page as it is, `page/<town>-phone.jpg`
-the same on a phone. The bone, chalk, salt and mountain towns borrow courses, thatch, slates and boards from the same painter, in their own colours.
+the same on a phone, `page/crossing.jpg` home seen from the raft. The bone, chalk, salt and mountain towns borrow courses, thatch, slates and boards from the same painter, in their own colours.
 
 ## To take it again
 
