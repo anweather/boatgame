@@ -66,6 +66,21 @@ public class WindShadowSeaTests
     }
 
     [Test]
+    public void AskedAsTheHullsAskItLiesAsLowAsAskedAtOnePlace()
+    {
+        var lee = Sea(Shadow(Vector2.zero));
+        var place = new Vector3[1];
+        var height = new float[1];
+        var flow = new Vector3[1];
+        for (int i = 0; i < 32; i++)
+        {
+            place[0] = new Vector3(i * 11f - 200f, 0f, i * -9f - 1000f);
+            lee.SampleMany(place, 1, height, flow, 0f);
+            Assert.AreEqual(lee.Sample(new Vector2(place[0].x, place[0].z)).height, height[0], 1e-4f);
+        }
+    }
+
+    [Test]
     public void FewerCrestsBreakInIt()
     {
         float Broken(WindShadow s)
