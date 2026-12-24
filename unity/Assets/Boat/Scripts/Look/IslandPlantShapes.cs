@@ -18,6 +18,7 @@ public static partial class IslandPlantShapes
     static readonly Levels Great = new Levels { whole = 45f, low = 260f, far = 2600f, shadow = true };
     static readonly Levels Small = new Levels { whole = 26f, low = 170f, far = 900f, shadow = true };
     static readonly Levels Shrub = new Levels { whole = 22f, low = 120f, far = 520f, shadow = true };
+    static readonly Levels Harp = new Levels { whole = 10f, low = 70f, far = 520f, shadow = true };
     static readonly Levels Herb = new Levels { whole = 13f, low = 60f, far = 260f };
     static readonly Levels Carpet = new Levels { whole = 9f, low = 40f, far = 170f };
     static readonly Levels Sheet = new Levels { whole = 9f, low = 42f, far = 230f };
@@ -38,7 +39,7 @@ public static partial class IslandPlantShapes
         IslandPlant.ButtressTree => Tree,
         IslandPlant.BrowsedTree => Tree,
         IslandPlant.TreeFern => new Levels { whole = 11f, low = 110f, far = 900f, shadow = true },
-        IslandPlant.CloudHarp => Shrub,
+        IslandPlant.CloudHarp => Harp,
         IslandPlant.StiltTree => Tree,
         IslandPlant.Nipa => Small,
         IslandPlant.TideLily => Herb,
