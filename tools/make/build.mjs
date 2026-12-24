@@ -9,6 +9,7 @@ import { onExit } from '../lib/steps.mjs';
 import { builtOrQuiet, logSince, logSize } from '../lib/building.mjs';
 import { alive } from '../lib/reopen.mjs';
 import { putIn, said } from './licences.mjs';
+import { bareTheBuild } from '../lib/pdb-paths.mjs';
 
 const usage = `node tools/make/build.mjs [--single-looks]     (here: ${here.menu}, into ${here.folder})
     --single-looks: with the shaders that draw one new look of the sky or the sea without the others (-cloud-fluff alone) at its own cost; a build without them draws every mix of them too, by the shader that holds them all`;
@@ -48,6 +49,7 @@ try {
   console.log(done ? done.slice(0, 200) : `no "${here.name} build" line in the console since this build began: the build did not finish`);
   if (!buildWorked(done)) process.exit(1);
   writeStamp(here.folder, stamp);
+  if (process.platform === 'win32') console.log(`the place they were made at taken out of ${bareTheBuild(here.folder)} of the game's compiled files`);
   console.log(said(putIn(here.folder)));
   console.log(`stamped: the build is of ${stamp.commit.slice(0, 9)}, version ${stamp.version}${stamp.dirty ? ', with uncommitted changes (no release can ship it)' : ''}, the new looks ${stamp.looks}`);
   process.exit(0);

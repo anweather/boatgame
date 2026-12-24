@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Looks through a finished build's every file for what is somebody's own and not the game's: this machine's folders and names, the names and addresses in git, any path of a user's folder, any mail address. Read as plain text and as the wide text a .NET code file keeps. What others left in their own files (Unity's, Mono's, Newtonsoft's) is told apart and does not fail; this machine's own words do, whoever's file they are in.
+// Looks through a finished build's every file for what is somebody's own and not the game's: this machine's folders and names, the names and addresses in git, any path of a user's folder, any mail address. Read as plain text and as the wide text a .NET code file keeps. What others left in their own files (Unity's, Mono's, Newtonsoft's) is told apart and does not fail; this machine's own words do, whoever's file they are in, but for a first name alone, which is many people's.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { homedir, hostname, userInfo } from 'node:os';
@@ -13,6 +13,8 @@ const usage = `node tools/check/private.mjs [<the build's folder>]     (default 
 const theirs = /^(UnityPlayer\.dll|UnityCrashHandler64\.exe|D3D12\/|MonoBleedingEdge\/|Boat_Data\/Plugins\/|Boat_Data\/Managed\/(?!Boat\.|Chem|Assembly-CSharp)|Boat\.app\/Contents\/(Frameworks|MacOS|PlugIns)\/|Boat\.app\/Contents\/Resources\/Data\/Managed\/(?!Boat\.|Chem|Assembly-CSharp)|licences\.txt$)/;
 const paths = /(?:[A-Za-z]:[\\/]+Users[\\/]+|\/(?:Users|home)\/)[^\\/\0-\x1f"'<>|:*?]{1,60}(?:[\\/]+[^\\/\0-\x1f"'<>|:*?]{1,120})*/g;
 const mails = /[A-Za-z0-9._%+-]{2,64}@(?:[A-Za-z0-9-]{1,63}\.)+(?:com|net|org|io|edu|dev|me|info|uk|de|fr|eu)\b/g;
+
+const fontMakers = new Set(['omnibus.type@gmail.com', 'info@indiantypefoundry.com']);
 
 const git = (...a) => { try { return execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
 const common = new Set(['root', 'user', 'admin', 'runner', 'home', 'claude', 'localhost', 'boat', 'unity', 'noreply']);
@@ -41,8 +43,8 @@ export function foundIn(bytes, file, words) {
   const others = theirs.test(file);
   for (const text of readings(bytes)) {
     for (const [m] of text.matchAll(paths)) add('a path of a user\'s folder', m, !others || !!own && new RegExp(own.source, 'i').test(m));
-    for (const [m] of text.matchAll(mails)) add('a mail address', m, !others || words.some((w) => w.toLowerCase() === m.toLowerCase()));
-    if (own) for (const [m] of text.matchAll(own)) if (![...found.keys()].some((k) => k.includes(m))) add('a name or folder of this machine or of git', m, true);
+    for (const [m] of text.matchAll(mails)) add('a mail address', m, !(others || fontMakers.has(m.toLowerCase())) || words.some((w) => w.toLowerCase() === m.toLowerCase()));
+    if (own) for (const [m] of text.matchAll(own)) if (![...found.keys()].some((k) => k.includes(m))) add('a name or folder of this machine or of git', m, !others || !/^[A-Za-z]+$/.test(m));
   }
   return [...found.values()];
 }

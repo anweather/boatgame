@@ -35,6 +35,17 @@ test('what others left in their own files is told apart, but not this machine\'s
   assert.equal(fails('C:\\Users\\Adrien\\x.cs', 'Boat_Data/Managed/Chem.Land.dll').length, 1);
 });
 
+test('a first name alone in others\' own files is theirs, in ours it is not, and a whole name is nobody\'s but its owner\'s', () => {
+  assert.deepEqual(fails('copyright Wilma Smith', 'licences.txt'), []);
+  assert.deepEqual(fails('copyright Wilma Reed', 'licences.txt'), ['Wilma Reed']);
+  assert.deepEqual(fails('saved by Wilma', 'Boat_Data/Managed/Boat.Sky.dll'), ['Wilma']);
+});
+
+test('the makers of two fonts have their address in the font itself, which goes out in the game\'s resources', () => {
+  assert.deepEqual(fails('omnibus.type@gmail.com', 'Boat_Data/resources.assets'), []);
+  assert.deepEqual(fails('wilma@reed.example.org', 'Boat_Data/resources.assets'), ['wilma@reed.example.org']);
+});
+
 test('a folder is looked through whole, but for what a release leaves out', () => {
   const folder = mkdtempSync(path.join(tmpdir(), 'private-'));
   try {
