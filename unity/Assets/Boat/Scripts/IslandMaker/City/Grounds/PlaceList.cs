@@ -113,7 +113,7 @@ public sealed class MadePlace
     public float tall = float.PositiveInfinity, doorLamps;
     public Action<PlacePerson, PersonSkins, float> body;
     public Vector2? quay;
-    public bool wholeUnderfoot;
+    public bool wholeUnderfoot, homely;
 
     readonly Lazy<SettlementPlan> plan;
     readonly Lazy<ITestGround> ground;

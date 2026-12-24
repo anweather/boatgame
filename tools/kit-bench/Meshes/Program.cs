@@ -147,7 +147,7 @@ public static class Program
             return 1;
         }
         CutLeaves.On = set["cut-leaves"].Any();
-        homely = Homes.Contains(key);
+        homely = Handed(key)?.homely ?? false;
         var flames = set["flames"].FirstOrDefault()?.Split(',');
         HearthFlames.On = flames != null;
         var ask = new Scene.Ask { key = key, eye = Point(set["eye"].First()), at = Point(set["at"].First()) };
@@ -334,7 +334,6 @@ public static class Program
         return look == CityLooks.Lining || KitMesh.IsSheltered(look) ? OnDefault | Sheltered : OnDefault;
     }
 
-    static readonly string[] Homes = { "home-village", "near-village", "greylag", "evening-door", "the-cay" };
     static bool homely;
 
     static KitPainting PaintedAs(KitMesh.Skin k) => KitPaintings.Of(k.look) ?? (!k.Painted ? null : homely ? HomeGrain.Of(k.look) : KitGrain.Of(k.look));

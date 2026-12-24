@@ -61,7 +61,7 @@ the page online before the new one (`count.mjs --wide`):
 | `greylag` | 545,881 / 351 | 657,323 / 418 | 257,185 | 264,766 |
 | `evening-door` | 809,461 / 378 | 928,946 / 307 | 710,551 | 734,982 |
 
-The whole page: 268 files and 110.3 MB before, 256 files and 109.0 MB now, none over 1 MB. On a phone's size every place was opened: all within
+The whole page: 268 files and 110.3 MB before, 256 files and 109.1 MB now, none over 1 MB. On a phone's size every place was opened: all within
 the page's limit of 250,000 triangles and 92 draws but the Chalk City, which asked for 93 in two runs and 92 or fewer in a third.
 
 **Opening**, on a line of 10 Mbit a second, a browser without a graphics card, one run each, before and now: home village 4.0 and 5.8 s, hill 6.5
@@ -81,8 +81,9 @@ in until it is ready. The next took 1.8 s here with other work running, 0.4 alon
 - Home and the towns each had a `KitGrain`; home's is `HomeGrain` now. `KitTogether` was not changed, so in Unity plain looks of home's that
   are drawn together may miss their grain: worth a look there.
 - `IslandPlantsStep`'s plants laid alone miss most of the wood; the ashore bench (`Stands.Own`) lays them alone.
-- Tests: `ALooksColourIsItsPaintingsMean` (island maker) fails, and fails the same on `stack/1224-after`; the rest of that project was still running when
-  this was written. `WhileItWeighsGarbageEachPartSaysWhatItMade` failed in 2 of 24 runs; its files are not touched here. `arm.test.mjs` fails on its short
+- Tests: `ALooksColourIsItsPaintingsMean` (island maker) fails, and fails the same on `stack/1224-after`. The project's
+  other 1,461 passed but `APlaceIsOneLineInOneFile`, which this branch's merge had broken; it is mended and passes, and the project was not run whole
+  again after that. Its 185 long tests are skipped by default and were not run. `WhileItWeighsGarbageEachPartSaysWhatItMade` failed in 2 of 24 runs; its files are not touched here. `arm.test.mjs` fails on its short
   count (2 of 660 step into water, 1.98 allowed) and passes on its whole one (`MANY=2000`). `opens.test.mjs` needs the page with the crossing for the cay.
 - `cross.mjs` came home again in 2 of 4 runs on the new page and in none of 4 on the page online (four at once on a slow machine): the raft runs
   ashore by the dock. Not looked into further.
