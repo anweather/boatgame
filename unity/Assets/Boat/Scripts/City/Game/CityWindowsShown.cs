@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// A great city's lit windows in play (F53; the user, 2026-11-30: "Lamps and lit windows"): once its doors and rooms are made (CityIndoorsShown), every window part of its buildings (KitRecipe.windows) is one mesh of panes (Boat/City Windows, faded out from PanesFadeFrom to PanesGoneBy) and every building with one a point of light at its front window (Boat/Far Lights, fading in over the same distances), so a house's light reads from the street and from the sea alike; each building's light is its people's (CityWindows.Near: who is in, by its first doorway's state and its hearth, CityIndoorsShown.Burning; a building with no doorway the far rule, CityWindows.Far), read again every StepEvery of the game clock, and the colours sent only when one changed; the hours and the colour are its city's night's (C111: CityScene.Night, its people's day's hours in its night look's window colour, the wisps lit in its wisp colour). -no-windows leaves the layer out, near and on the skyline (before and after). A house's glows (F55; the user, 2026-12-01: "Add side light", "Smoke-hole glow"; KitRecipe.glows) are drawn in the same mesh: a lit rib house's light through its kelp sides at CityWindows.SidesBright of its windows' at their foot, fading up them to SideTopShare of that (SideWeight), a kelp hut's at its smoke hole at HoleBright, by CityWindows.Glow (fainter while all sleep), and from each hut someone is awake in within WispsWithin a lit wisp of smoke rises from its smoke hole (one particle system for the city, the smoke's shader unlit, _Glow); CityLamps.NightShown off (-no-night-lights) leaves the glows and wisps out.
+// A great city's lit windows in play (F53; the user, 2026-11-30: "Lamps and lit windows"): once its doors and rooms are made (CityIndoorsShown), every window part of its buildings (KitRecipe.windows) is one mesh of panes (Boat/City Windows, faded out from PanesFadeFrom to PanesGoneBy) and every building with one a point of light at its front window (Boat/Far Lights, fading in over the same distances), so a house's light reads from the street and from the sea alike; each building's light is its people's (CityWindows.Near: who is in, by its first doorway's state and its hearth, CityRoomsLit.Burning; a building with no doorway the far rule, CityWindows.Far), read again every StepEvery of the game clock, and the colours sent only when one changed; the hours and the colour are its city's night's (C111: CityScene.Night, its people's day's hours in its night look's window colour, the wisps lit in its wisp colour). -no-windows leaves the layer out, near and on the skyline (before and after). A house's glows (F55; the user, 2026-12-01: "Add side light", "Smoke-hole glow"; KitRecipe.glows) are drawn in the same mesh: a lit rib house's light through its kelp sides at CityWindows.SidesBright of its windows' at their foot, fading up them to SideTopShare of that (SideWeight), a kelp hut's at its smoke hole at HoleBright, by CityWindows.Glow (fainter while all sleep), and from each hut someone is awake in within WispsWithin a lit wisp of smoke rises from its smoke hole (one particle system for the city, the smoke's shader unlit, _Glow); CityLamps.NightShown off (-no-night-lights) leaves the glows and wisps out.
 public class CityWindowsShown : MonoBehaviour
 {
     public const string OffFlag = "-no-windows";
@@ -249,8 +249,8 @@ public class CityWindowsShown : MonoBehaviour
     }
 
     static WindowIn WhoIs((float fire, float lamp) burning) =>
-        burning.lamp >= CityIndoorsShown.LampNight || burning.fire >= CityIndoorsShown.FireEvening ? WindowIn.Awake
-        : burning.lamp > 0f || burning.fire >= CityIndoorsShown.FireAsleep ? WindowIn.Asleep
+        burning.lamp >= CityRoomsLit.LampNight || burning.fire >= CityRoomsLit.FireEvening ? WindowIn.Awake
+        : burning.lamp > 0f || burning.fire >= CityRoomsLit.FireAsleep ? WindowIn.Asleep
         : WindowIn.Nobody;
 
     void Update()
@@ -276,7 +276,7 @@ public class CityWindowsShown : MonoBehaviour
             else
             {
                 var d = made.doorways[l.doorway];
-                var who = WhoIs(CityIndoorsShown.Burning(night, made.Under(d, day, hour), true, hour, made.EmptyInn(d, day, hour)));
+                var who = WhoIs(CityRoomsLit.Burning(night, made.Under(d, day, hour), true, hour, made.EmptyInn(d, day, hour)));
                 now = CityWindows.Near(night, l.seed, hour, who);
                 glow = CityWindows.Glow(night, l.seed, hour, who);
                 l.smoking = shown && l.smokes && CityWindows.Smokes(night, l.seed, hour, who);
