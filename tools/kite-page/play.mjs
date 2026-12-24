@@ -6,8 +6,6 @@ import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { served } from '../walk-page/look.mjs';
 
-const Rate = 30;
-
 export function clockwork() {
   const real = { now: performance.now.bind(performance), date: Date.now, raf: requestAnimationFrame.bind(window) }, v = (window.clockwork = { on: false, at: 0, calls: [], real });
   performance.now = () => (v.on ? v.at : real.now());
@@ -15,9 +13,9 @@ export function clockwork() {
   window.requestAnimationFrame = (f) => (v.on ? v.calls.push(f) : real.raf((t) => (v.on ? v.calls.push(f) : f(t))));
   v.takes = () => Object.assign(v, { at: real.now(), from: real.now(), day: real.date(), on: true });
   v.runs = async (seconds, draws) => {
-    const n = Math.max(1, Math.round(seconds * 30));
+    const n = Math.max(1, Math.round(seconds * 20));
     for (let i = 0; i < n; i++) {
-      v.at += 1000 / 30;
+      v.at += 1000 / 20;
       v.skips = i < n - draws;
       for (const f of v.calls.splice(0)) f(v.at);
       if (i % 20 === 0) await new Promise((r) => setTimeout(r, 0));
@@ -52,7 +50,7 @@ export async function opened(folder, { size = [960, 540], hash = '#peak-hanging'
 }
 
 export async function does(page, line) {
-  const [what, a, b, c] = line.trim().split(/\s+/), run = (s, draws = 6) => page.evaluate(([s, d]) => window.clockwork.runs(s, d), [s, draws]), key = (type, code) => page.evaluate(([t, c]) => dispatchEvent(new KeyboardEvent(t, { code: c })), [type, code]);
+  const [what, a, b, c] = line.trim().split(/\s+/), run = (s, draws = 4) => page.evaluate(([s, d]) => window.clockwork.runs(s, d), [s, draws]), key = (type, code) => page.evaluate(([t, c]) => dispatchEvent(new KeyboardEvent(t, { code: c })), [type, code]);
   if (what === 'walk') {
     for (const k of a) await key('keydown', `Key${k.toUpperCase()}`);
     await run(Number(b), 0);

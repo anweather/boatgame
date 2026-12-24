@@ -473,6 +473,96 @@ public static class Learnt
         all.Add(new List<int>(Array.Empty<int>()).Count);
     }
 
+    readonly struct Spell : IEquatable<Spell>
+    {
+        readonly int seed;
+        readonly long at;
+        readonly Dials dials;
+
+        public Spell(int seed, long at, Dials dials)
+        {
+            this.seed = seed;
+            this.at = at;
+            dials[1] = 0f;
+            this.dials = dials;
+        }
+
+        public bool Equals(Spell o) => seed == o.seed && at == o.at && dials.Equals(o.dials);
+
+        public override bool Equals(object o) => o is Spell s && Equals(s);
+
+        public override int GetHashCode() => HashCode.Combine(seed, at);
+    }
+
+    struct Dials : IEquatable<Dials>
+    {
+        public float a, b;
+
+        public float this[int i]
+        {
+            get => i == 0 ? a : b;
+            set
+            {
+                if ((uint)i > 1) throw new ArgumentOutOfRangeException(nameof(i));
+                if (i == 0) a = value;
+                else b = value;
+            }
+        }
+
+        public bool Equals(Dials o) => a == o.a && b == o.b;
+    }
+
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<Spell, float> spells = new();
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<Spell, Lazy<float>> spelling = new();
+    static int spelt;
+
+    static float SpeltOf(int seed, long at, Dials dials)
+    {
+        var key = new Spell(seed, at, dials);
+        if (spells.TryGetValue(key, out float known)) return known;
+        var shared = spelling.GetOrAdd(key, _ => new Lazy<float>(() => { System.Threading.Interlocked.Increment(ref spelt); return seed * 10f + at; }));
+        using (Cost.Of("Learnt.Spelt")) known = shared.Value;
+        spells[key] = known;
+        spelling.TryRemove(key, out _);
+        return known;
+    }
+
+    static void Sums(Span<double> into, float by)
+    {
+        for (int i = 0; i < into.Length; i++) into[i] = i * by;
+    }
+
+    static void Weathered(List<float> all)
+    {
+        var dials = new Dials { a = 2f };
+        dials[1] = 7f;
+        var other = dials;
+        other[1] = 8f;
+        other[0] += 1f;
+        all.Add(dials[0] + dials[1] * 10f + other[0] * 100f);
+        all.Add(SpeltOf(1, 5L, dials) + SpeltOf(1, 5L, dials) + SpeltOf(1, 5L, other) + SpeltOf(2, 5L, dials));
+        all.Add(spelt + spells.Count * 10f + spelling.Count * 100f);
+        Span<double> row = stackalloc double[5];
+        Sums(row, 1.5f);
+        row[2] += 0.25;
+        all.Add((float)(row[2] + row[4] + row.Length));
+        var some = new List<int> { 5, 2, 9, 4, 7 };
+        all.Add(some.RemoveAll(v => v > 4) + some.Count * 10f);
+        foreach (string v in some.ConvertAll(v => "n" + v)) all.Add(v.Length);
+        all.Add(Math.Max(7L, -3L) + Math.Min(9007199254740993L, 11L) * 100f);
+        all.Add((float)Math.Clamp(3.7, 0.0, 2.5) + Math.Sign(string.CompareOrdinal("deep", "deck")) + 5.CompareTo(9) * 10f);
+        all.Add((uint)(Seeded.Unit(3, 4) * 16777216f) % 1000u);
+        System.Threading.Tasks.Parallel.For(0, 1, i => some.Add(i));
+        all.Add(some.Count);
+        for (int i = 0; i < 400; i++)
+        {
+            long far = (i - 200) * 35184372088L * (i % 3 + 1);
+            all.Add(Seeded.Storm(i - 7, far, -i, i * 77L, i % 13));
+            all.Add(Seeded.Calm(i * 7919, i, far, -far / 3, 3));
+            all.Add(Seeded.Fog(-i, -far, i, 4L, far / 5, i));
+        }
+    }
+
     public static List<float> All()
     {
         var all = new List<float>();
@@ -486,6 +576,7 @@ public static class Learnt
         Given(all);
         Shared(all);
         AtOnce(all);
+        Weathered(all);
         all.Add(Named(high: 5f));
         all.Add(Named(high: 5f, wide: begun));
         for (int k = 0; k < Enum.GetValues(typeof(Kind)).Length; k++) all.Add(Of(null, (Kind)k, k + 1.5f));

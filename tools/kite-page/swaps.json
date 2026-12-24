@@ -17,7 +17,8 @@
   ["new Array(7 * 6 * 26 * said.kites.length)", "new Array(7 * 6 * 26 * (said.kites.length + 2))"],
   ["const { gl, said } = this, clock = all.clock, lines = [], placed = said.kites.map((k, i) => {", "const { gl, said } = this, clock = (performance.now() / 1000) % 7200, lines = [], placed = [...said.kites, ...(this.more ?? [])].map((k, i) => {"],
   ["way = [k.way[0] + 0.13 * a, k.way[1] + 0.08 * b, k.way[2] + 0.1 * b * a], far", "way = this.blown?.(k, i, clock) ?? [k.way[0] + 0.13 * a, k.way[1] + 0.08 * b, k.way[2] + 0.1 * b * a], far"],
-  ["l = Math.hypot(...side0), roll", "l = Math.hypot(...side0) || 1, roll"]
+  ["l = Math.hypot(...side0), roll", "l = Math.hypot(...side0) || 1, roll"],
+  ["other.w * max(0.012,", "other.w * max(0.0035,"]
  ],
  "heaven.js": [
   ["    if (this.sunWas !== key)", "    if (this.told !== undefined) this.as = { hour: this.told, turn: 0 };\n    else if (this.sunWas !== key)"]

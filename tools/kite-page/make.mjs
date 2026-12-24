@@ -9,7 +9,7 @@ import { root, turned } from '../walk-code/make.mjs';
 const here = dirname(fileURLToPath(import.meta.url)), Peak = 'pages/peak', Seed = 1, First = 31, Hour = 15.2, Each = 12.5;
 export const Weather = ['TomorrowsKite:Now,Tomorrow,StormsSeen,Rise,Latitude', 'StormsAfar:Most', 'WeatherCells+Systems', 'PaceSettings:Default,DaySeconds,HourAt', 'UnityEngine.Vector2:x,new2', 'UnityEngine.Vector4:x', 'Sky:SunDirection', 'SkyFaces:FillPlan', 'IslandsSeen:Fill', 'LaneEnds:AsFound', 'IslandBounds:new7', 'IslandSeen:new1', 'WeatherAhead:DayBegins'];
 export const Kite = ['TomorrowsKite:Rise,Flies,Dry,Lost,Free'];
-const named = (asked) => asked.map((a) => `${a.split(':')[0].replace('UnityEngine.', '').replace('+', '_')}$`);
+export const named = (asked) => asked.map((a) => `${a.split(':')[0].replace('UnityEngine.', '').replace('+', '_')}$`);
 const Title = "Tomorrow's Kite", Said = 'A little after noon, over the clouds, and not a breath of wind. Two kites are tied to one beam.', Line = 'A basket of washing, four bars to hang it on, and a kite that is always early.';
 
 const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 1e9 });

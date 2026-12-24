@@ -17,7 +17,7 @@ const White = [0.68, 0.66, 0.6], Tawny = [0.42, 0.3, 0.17], Wood = [0.2, 0.165, 
 const Reach = 2.5, Lids = [20.2, 6.5], StormClear = 1.9, Hurries = 2, Sleeps = 16, Tears = 7, Gone = 9;
 const Mirrit = 8, Pip = 9;
 const Says = {
-  greets: "Never mind the blue one. She's always early.", dries: 'Takes a day to dry, up here. Sit.', knew: 'How did you know?', lost: "That's gone to see the islands.", gives: 'Take her along. Somebody down there has washing.',
+  greets: "Never mind the blue one. She's always early.", dries: 'Takes a day to dry, up here. Sit.', knew: 'How did you know?', lost: "That's gone to see the islands.", offers: 'Here. You have her.', gives: 'Take her along. Somebody down there has washing.',
   waves: { [Mirrit]: ["Never mind the blue one. She's always early.", 'Both off the same bolt, both on the same beam.', 'My mother could not watch her. It made her seasick.'], [Pip]: ['I hang mine where the wind is.', 'It took my best one.'] },
 };
 const Linen = {
@@ -71,6 +71,7 @@ const pinsOf = (bar, slot) => (u) => [0, 1, 2].map((c) => bar.at[c] + bar.along[
 export class Kites {
   static place(town) {
     Object.assign(town.facts, { eye: [99.2, Up, 67.2], look: [97.5, 0, 61], tilt: 0.24, birds: [] });
+    Object.assign(town.facts.peak, { again: [99.4, Up, 66.4], faces: [97.5, 0, 61] });
     town.facts.peak.nets = town.facts.peak.nets.filter((n) => Math.hypot(n.a[0] - Beam[0][0], n.a[2] - Beam[0][2]) > 1);
     for (const k of town.facts.peak.kites) k.blue = false;
     const lies = town.facts.parts.findIndex((p) => Math.hypot(p[1] - 97.4, p[3] - 62.6) < 0.3 && Math.abs(p[2] - 17) < 0.4);
@@ -178,12 +179,24 @@ export class Kites {
     this.drawn.smokeWay = [this.now.toward[0] * Math.min(1.6, this.now.speed / 7), this.now.toward[1] * Math.min(1.6, this.now.speed / 7)];
     this.lit();
     if (!this.page.state.falls) document.getElementById('dark').style.opacity = soft(this.lids).toFixed(3);
+    this.stands();
     this.meets();
     this.friends();
     this.sheets(dt);
     this.childs(dt);
     this.maker(dt);
     this.aims();
+  }
+
+  stands() {
+    const body = this.page.body(), [x, y, z] = body.at, firm = (a, b) => b > 68 || y > Up + 0.7 || body.floor(a, b, Up + 0.5) > Up - 0.5;
+    if (y < Up - 3 || z > 68) return void (this.stood = null);
+    if (!this.stood || firm(x, z)) return void (this.stood = [x, y, z]);
+    const [a, up, b] = this.stood, [p, q] = firm(x, b) ? [x, b] : firm(a, z) ? [a, z] : [a, b];
+    body.at = [p, up, q];
+    body.up = 0;
+    this.page.state.falls = null;
+    this.stood = [p, up, q];
   }
 
   furthest() {
@@ -265,7 +278,7 @@ export class Kites {
       return l < most && Math.acos(Math.max(-1, Math.min(1, dot([d[0], d[1]], [way[0], way[1]]) / l + (d[2] * way[2]) / l))) < wide ? l : null;
     };
     this.would = null;
-    if (this.given === 1 && near([this.maker_.last?.[0] ?? 98.6, 18.2, this.maker_.last?.[2] ?? 60.6], 2.8, 0.5) !== null) this.would = { does: 'takes the string' };
+    if (this.given === 1 && [near(this.blue.from, 3, 0.5), near([this.blue.from[0], Up + 1.5, this.blue.from[2]], 3, 0.6)].some((l) => l !== null)) this.would = { does: 'takes the string' };
     else if (this.carries) {
       if (near([Basket[0], Up + 0.4, Basket[2]], 2.2) !== null) this.would = { does: 'puts back' };
       Bars.forEach((b, i) => {
@@ -366,7 +379,10 @@ export class Kites {
     const me = this.page.body().at, far = Math.hypot(me[0] - 98.9, me[2] - 61.2);
     this.stays += dt;
     if (!this.said.has('greets') && far < 7 && this.stays > 3) this.say(Mirrit, Says.greets, 'greets');
-    if (this.given === 0 && this.free >= 2 && !this.praise && this.lids < 0.1) this.given = 1;
+    if (this.given === 0 && this.free >= 2 && !this.praise && this.lids < 0.1) {
+      this.given = 1;
+      this.say(Mirrit, Says.offers, 'offers');
+    }
     const at = this.maker_.last ?? this.maker_.stands;
     if (this.given === 1) {
       this.maker_.p.a = ['beckoning, standing'];
