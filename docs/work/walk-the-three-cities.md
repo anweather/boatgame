@@ -5,8 +5,8 @@ a scripted body comes from each city's first place to every eye named here and h
 
 ## First: the clouds and Unity's older compiler
 
-Unity's older compiler (d3dcompiler_47, asked under Wine) refused the clouds with every look and the flash on, "X8000 ... not initialized". That is cured here (`Sky/Shaders/SkyCommon.hlsl`, `RoundIs`). It now takes the far line (`Line`) with every look on in all 4 forms, and the march (`Trace`) in 12 of 16. The four with the flash and the storm together had not answered in ten minutes when this was written: SAID_LAST.
-One form takes five to fifteen minutes, so **the first build of the sky is long: start it and go away.** A form with a single look, `--single-looks`, was not asked again: leave that switch out. On a Mac the sky goes by the newer compiler, by a line in the shader.
+Unity's older compiler (d3dcompiler_47, asked under Wine) refused the clouds with every look and the flash on, "X8000 ... not initialized". That is cured here (`Sky/Shaders/SkyCommon.hlsl`, `RoundIs`). It now takes all twenty forms with every look on, asked one by one: the far line (`Line`) in 4 and the march (`Trace`) in 16, with the mountain, the storm, the storm aloft and the flash in every mix.
+One form of the march took it 5 to 17 minutes, four at once on a small machine, so **the first build of the sky is long: start it and go away.** A form with a single look, `--single-looks`, was not asked again: leave that switch out. On a Mac the sky goes by the newer compiler, by a line in the shader.
 
 ## Before you sit down (one build, then it works by itself)
 
@@ -20,7 +20,7 @@ node tools/make/three-cities.mjs             # into unity/Builds/three-cities; e
 |---|---|---|---|
 | **Stand in the city above the clouds** | 20 s | `peak-hanging.town` 3.5 MB | `-city-above-the-clouds` |
 | **Swim in the city under the sea** | 3 min more | `the-deep.town` 22.3 MB, `the-deep.folk` 12.5 MB | `-city-under-the-sea` |
-| **Walk in the city in the cave** | 9 to 13 min more, its light is laid then | `hollow-ways.town` 14.8 MB, `hollow.town` about 35 MB | `-city-in-the-cave` |
+| **Walk in the city in the cave** | 9 to 17 min more, its light is laid then | `hollow-ways.town` 14.8 MB, `hollow.town` 33.9 MB | `-city-in-the-cave` |
 
 | **Go up to the city above the clouds from its harbour** (a fourth, for afterwards) | 1 to 2 min more | the first city's file and eleven more, 35 MB together | `-city-above-the-clouds -the-way-up` |
 
