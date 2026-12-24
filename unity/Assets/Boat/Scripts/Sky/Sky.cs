@@ -852,7 +852,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     void StormsOut(Vector2 at, Vector2 toward)
     {
-        int count = CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar) : 0;
+        int count = StormsAfar.Drawn && CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar) : 0;
         Shader.SetGlobalVectorArray(StormAfarId, stormsAfar);
         SetV(StormAfarWayId, StormsAfar.Way(toward, cloudBase, cloudTop, count));
     }

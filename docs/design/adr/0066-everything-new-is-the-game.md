@@ -19,6 +19,7 @@
   | chances dealt in turn; a rarer glow on the mast | `-chance-bag`, `-glow-held` | tries that change how often luck strikes, not judged |
   | storms in a line; a sea that drifts | `-storm-line`, `-sea-drift` | they change the weather and the crossing for everybody, not judged |
   | a forked lightning bolt; how open the ground is to the sky; teal water below | `-bolt-forked`, `-sky-openness`, `-under-teal` | not judged; the clear water (`-under-clear`) took the last one's place |
+  | the far shapes of storms | `-storms-afar` | from the dock they stood over the horizon as plates on legs; being made anew (#1518) |
   | the fish's tail by its push | `-fish-flick` | not judged |
   | the second village made again | `-near-village-made` | another way to lay the one that is on |
   | a town, a start in it, the start by the Evening Door | `-town`, `-town-start`, `-door-start` | they say where one begins, for a look at a place |
