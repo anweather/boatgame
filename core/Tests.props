@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/EveningLightTests.cs" Project="world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/LowSunThinTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/GrassByStonesTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/LeafLightTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/CutLeavesTests.cs" Project="world" />
@@ -307,6 +308,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/IslandHomesTests.cs" Project="integration.islands" Why="the ordinary islands' homes (islandmaker) laid on the made islands of whole worlds, whose hand-made islands the islands' plan (landplan) gives through the city's game side (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomesLandTests.cs" Project="integration.islands" Why="the ordinary islands' homes (islandmaker) laid on the ground the game draws of them, and worked into it (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/VillageSeatsTests.cs" Project="integration.islands" Why="the seats of the home village, the near village and the ordinary islands' homes (islandmaker) on the ground the game draws of them (landplan)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/VisitorsTests.cs" Project="integration.islands" Why="the seats of the home village, the near village and the ordinary islands' homes (islandmaker) on the ground the game draws of them (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomesAliveTests.cs" Project="integration.islands" Why="the ordinary islands' people (islandmaker) living their day (people, talk) as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/TroddenPlacesTests.cs" Project="integration.islands" Why="the ordinary islands' homes (islandmaker) laid on the made islands of whole worlds, whose hand-made islands the islands' plan (landplan) gives through the city's game side (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/VillageWeatherTests.cs" Project="integration.islands" Why="the villages' people (people, talk) through a day of their own weather (sky) on the ground they are drawn on (islandmaker), as the city's game side joins them (city)" />

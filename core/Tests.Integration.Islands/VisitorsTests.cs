@@ -1,0 +1,83 @@
+// Fifty clumsy visitors through each of the three cities (brief 436, core/Islands/Visitors): along walls, backwards, hopping, off every edge, into corners, each by its own seed, on what the game's body meets there; red when one is held fast, goes through something or comes where there is no way on or back. And the three traps they found first, each by itself.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+public class VisitorsTests
+{
+    const int Fifty = 50;
+    const float Near = 2f;
+
+    static readonly string[] Wrong = { "stuck", "no way back", "went through", "inside something", "out of the place", "in rock or a wall", "let go where there is no air", "the hand does not come to air" };
+
+    static readonly Lazy<VisitorsCity> clouds = new(() => VisitorsCity.Of(VisitorsCity.Clouds)), cave = new(() => VisitorsCity.Of(VisitorsCity.Cave));
+
+    static void Free(IEnumerable<VisitorFound> found, params Vector3[] known)
+    {
+        var all = found.ToList();
+        foreach (var kind in all.GroupBy(f => f.kind)) TestContext.Out?.WriteLine($"{kind.Key}: {kind.Count()}");
+        var held = all.Where(f => Wrong.Contains(f.kind) && !known.Any(k => (k - f.at).magnitude < Near)).ToList();
+        Assert.IsEmpty(held.Select(f => f.ToString()), "dotnet run --project core/Islands -c Release -- visitors again <city> <folder> <seed> <second> goes there again");
+    }
+
+    [Test]
+    public void FiftyVisitorsComeFreeThroughTheCityAboveTheClouds() => Free(VisitorsTool.Sent(clouds.Value, Fifty, 240f).SelectMany(v => v.found));
+
+    [Test]
+    public void FiftyVisitorsComeFreeThroughTheCityInTheCave() => Free(VisitorsTool.Sent(cave.Value, Fifty, 400f).SelectMany(v => v.found));
+
+    [Test]
+    public void FiftyVisitorsComeFreeThroughTheCityUnderTheSea()
+    {
+        string file = Path.Combine(Path.GetTempPath(), $"deep-{Guid.NewGuid():N}.town");
+        try
+        {
+            Free(VisitorsTool.Swam(VisitorsTool.Deep(file), Fifty, 900f).SelectMany(v => v.found));
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    [Test]
+    public void NobodyFallsBetweenTheHouseAndTheBoardsByTheLiftsHead()
+    {
+        var near = new VisitorSkin.Near(clouds.Value.skin);
+        for (float x = 146.25f; x < 147.2f; x += 0.05f)
+            for (float z = 88.55f; z < 90.9f; z += 0.05f)
+            {
+                float shut = new[] { near.Floor(new Vector3(x, 4.6f, z), 4f), near.Floor(new Vector3(x + 0.13f, 4.6f, z), 4f), near.Floor(new Vector3(x, 4.6f, z + 0.13f), 4f) }.Min();
+                Assert.Less(shut, 0.9f, $"nothing to stand on at {x:0.00}, {z:0.00}, and the rock is two metres down");
+            }
+    }
+
+    [Test]
+    public void WhoFellToTheRocksUnderTheLedgeIsSetBackOnAWayAndNotOnTheRocks()
+    {
+        var ledge = HollowLaying.OnTheLedge;
+        var footing = new HollowFooting(ledge);
+        foreach (var rock in new[] { new Vector3(-119.5f, 0.5f, -44.9f), new Vector3(-107.8f, 0.3f, -53f), new Vector3(-115.3f, 0.2f, -74.3f) }) Assert.IsFalse(footing.SetsBack(rock, true), "dry on a rock");
+        Assert.IsTrue(footing.SetsBack(new Vector3(-108f, -1f, -50f), false), "too deep");
+        Assert.AreEqual(ledge, footing.Last);
+        var street = new Vector3(-90f, 1.6f, 42.5f);
+        footing.SetsBack(street, true);
+        footing.SetsBack(new Vector3(-90f, 1.6f, 12f), false);
+        Assert.AreEqual(street, footing.Last);
+    }
+
+    [Test]
+    public void NoTwoKeysTogetherSwimFasterThanOne()
+    {
+        foreach (bool hurry in new[] { false, true })
+            foreach (float ahead in new[] { -1f, 0f, 1f })
+                foreach (float side in new[] { -1f, 0f, 1f })
+                    foreach (float up in new[] { -1f, 0f, 1f })
+                        for (float pitch = -80f; pitch <= 80f; pitch += 40f)
+                            Assert.LessOrEqual(DeepSwim.Wished(new DeepWish { ahead = ahead, side = side, up = up, pitch = pitch, yaw = 30f, hurry = hurry }).magnitude, (hurry ? DeepSwim.Hurried : DeepSwim.Stroke) * 1.001f);
+        Assert.AreEqual(0.4f * DeepSwim.Stroke, DeepSwim.Wished(new DeepWish { ahead = 0.4f }).magnitude, 1e-4f, "a stick half pushed");
+    }
+}

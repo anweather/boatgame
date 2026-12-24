@@ -25,10 +25,10 @@ class $Table {
   read(k, box, none) { const i = this.where.get(k ?? $throw('ArgumentNullException')); box.v = i === undefined ? none : this.kept[i].Value; return i !== undefined; }
   set(k, Value) {
     const was = this.where.get(k ?? $throw('ArgumentNullException'));
-    if (was !== undefined) return void (this.kept[was] = { Key: k, Value });
+    if (was !== undefined) return (this.kept[was] = { Key: k, Value }).Value;
     const i = this.free.length ? this.free.pop() : this.kept.length;
     this.where.set(k, i);
-    this.kept[i] = { Key: k, Value };
+    return (this.kept[i] = { Key: k, Value }).Value;
   }
   add(k, v) { if (this.has(k)) $throw('ArgumentException'); this.set(k, v); }
   joins(k) { if (this.has(k)) return false; this.set(k, true); return true; }
@@ -41,9 +41,15 @@ class $Table {
     return true;
   }
   clear() { this.where.clear(); this.kept = []; this.free = []; }
-  *[Symbol.iterator]() { for (const e of this.kept) if (e) yield e; }
-  *values() { for (const e of this.kept) if (e) yield e.Value; }
-  *keys() { for (const e of this.kept) if (e) yield e.Key; }
+  *$pairs() { for (const e of this.kept) if (e) yield e; }
+  [Symbol.iterator]() { return this.$pairs(); }
+  values() { return new $Side(this, 'Value'); }
+  keys() { return new $Side(this, 'Key'); }
+}
+class $Side {
+  constructor(of, side) { this.of = of; this.side = side; }
+  get size() { return this.of.size; }
+  *[Symbol.iterator]() { for (const e of this.of.$pairs()) yield e[this.side]; }
 }
 class DeepAir {
   constructor() { this.at = new Vector3(); this.high = 0; this.sits = 0; this.wide = 0; }
@@ -450,11 +456,12 @@ function DeepSolid_Pushes(aq) { { let t = Mathf_Clamp01($f(aq / 9));
 return $f($f(3.4000000953674316 * t) * $f(Math.sqrt(t)));
 }
 }
-function DeepSwim_Wished(ap) { { let o = $f(ap.yaw * 0.01745329238474369);
+function DeepSwim_Wished(ap) { let $1; { let o = $f(ap.yaw * 0.01745329238474369);
 let ar = $f(ap.pitch * 0.01745329238474369);
 let as_ = $f(Math.cos(ar));
 let at = (ap.hurry ? 2.799999952316284 : 1.2000000476837158);
-return new Vector3().$new_Single_Single_Single($f($f($f($f($f(Math.sin(o)) * as_) * ap.ahead) + $f($f(Math.cos(o)) * ap.side)) * at), $f($f($f($f(Math.sin(ar)) * ap.ahead) + ap.up) * at), $f($f($f($f($f(Math.cos(o)) * as_) * ap.ahead) - $f($f(Math.sin(o)) * ap.side)) * at));
+let U = new Vector3().$new_Single_Single_Single($f($f($f($f(Math.sin(o)) * as_) * ap.ahead) + $f($f(Math.cos(o)) * ap.side)), $f($f($f(Math.sin(ar)) * ap.ahead) + ap.up), $f($f($f($f(Math.cos(o)) * as_) * ap.ahead) - $f($f(Math.sin(o)) * ap.side)));
+return Vector3_op_Multiply_Vector3_Single(U, $f(at / ($1 = $f(Math.sqrt($f($f($f(U.x * U.x) + $f(U.y * U.y)) + $f(U.z * U.z)))), ((1 > $1) ? 1 : $1))));
 }
 }
 function Mathf_Abs_Single(au) { { return Math.abs(au);

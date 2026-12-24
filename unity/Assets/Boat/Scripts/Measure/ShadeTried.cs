@@ -8,7 +8,7 @@ public sealed class ShadeTried
 {
     readonly Dictionary<Renderer, ShadowCastingMode> held = new();
 
-    static IEnumerable<Renderer> All => Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+    static IEnumerable<Renderer> All => Resources.FindObjectsOfTypeAll<Renderer>().Where(r => r.gameObject.scene.IsValid());
 
     static string Named(Renderer r)
     {

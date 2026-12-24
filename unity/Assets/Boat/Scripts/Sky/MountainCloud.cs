@@ -7,7 +7,7 @@ public sealed class MountainCloud
 {
     public const float BeltOver = 340f, WatersOver = 1300f, BeltLee = 3300f, HoldsOver = 650f;
     public const float BannerFrom = 8f, BannerFull = 13f, CapFrom = 10f, CapFull = 13f, DampReach = 1.5f, DampLeast = 0.2f, DampFull = 0.5f, StillBelt = 0.6f, BeltWind = 6f, RainFrom = 0.55f, RainFull = 0.85f, StormFrom = 0.35f, StormGone = 0.7f;
-    public const float SightInside = 10f, CloudThickness = 0.03f;
+    public const float SightInside = 34f, CloudThickness = 0.03f;
     public const int GroundTexels = 192, Bearings = 48;
     public const float GroundSpan = 6400f;
 
