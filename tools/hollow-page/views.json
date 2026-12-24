@@ -1,0 +1,288 @@
+{
+ "views": [
+  {
+   "name": "1-the-first-sight",
+   "title": "From the ledge, the first sight",
+   "eye": [
+    -107.4,
+    31.62,
+    -58.6
+   ],
+   "at": [
+    0,
+    8,
+    24
+   ],
+   "fov": 66,
+   "hour": 9
+  },
+  {
+   "name": "2-the-first-street",
+   "title": "Down in the first street",
+   "eye": [
+    -89,
+    3.22,
+    42.2
+   ],
+   "at": [
+    -60,
+    2.7,
+    35.6
+   ],
+   "hour": 9
+  },
+  {
+   "name": "3-market-before",
+   "title": "The market, before",
+   "eye": [
+    -4.4,
+    4.62,
+    29
+   ],
+   "at": [
+    14,
+    4.6,
+    19
+   ],
+   "fov": 68,
+   "hour": 10.2
+  },
+  {
+   "name": "4-market-in-the-light",
+   "title": "The market, in the Light",
+   "eye": [
+    -4.4,
+    4.62,
+    29
+   ],
+   "at": [
+    14,
+    4.6,
+    19
+   ],
+   "fov": 68,
+   "hour": 12.0
+  },
+  {
+   "name": "5-market-after",
+   "title": "The market, after",
+   "eye": [
+    -4.4,
+    4.62,
+    29
+   ],
+   "at": [
+    14,
+    4.6,
+    19
+   ],
+   "fov": 68,
+   "hour": 12.6
+  },
+  {
+   "name": "6-the-narrowest-lane",
+   "title": "The narrowest lane",
+   "eye": [
+    -8.2,
+    8.62,
+    59.6
+   ],
+   "at": [
+    -24,
+    8.3,
+    63.6
+   ],
+   "hour": 9
+  },
+  {
+   "name": "7-a-home-from-its-door",
+   "title": "A home, from its door",
+   "eye": [
+    -89.8,
+    3.36,
+    47.2
+   ],
+   "at": [
+    -92.6,
+    2.5,
+    51.2
+   ],
+   "fov": 74,
+   "hour": 9
+  },
+  {
+   "name": "8-a-home-from-its-bed",
+   "title": "On its roof, from the bed",
+   "eye": [
+    -93.6,
+    5.55,
+    48.3
+   ],
+   "at": [
+    -88,
+    5.1,
+    47.6
+   ],
+   "fov": 72,
+   "hour": 9
+  },
+  {
+   "name": "9-a-hung-house",
+   "title": "A hung house, from its ladder",
+   "eye": [
+    86.5,
+    19.62,
+    61
+   ],
+   "at": [
+    73,
+    28,
+    72
+   ],
+   "fov": 66,
+   "hour": 9
+  },
+  {
+   "name": "10-from-a-boat",
+   "title": "The lake, from a boat",
+   "eye": [
+    -38,
+    1.15,
+    2
+   ],
+   "at": [
+    -20,
+    5.6,
+    42
+   ],
+   "fov": 66,
+   "hour": 9
+  },
+  {
+   "name": "11-the-smithy",
+   "title": "The smithy",
+   "eye": [
+    25.6,
+    10.6,
+    -39.6
+   ],
+   "at": [
+    30.6,
+    10.2,
+    -53
+   ],
+   "fov": 66,
+   "hour": 9
+  },
+  {
+   "name": "12-the-water-gate",
+   "title": "The water gate",
+   "eye": [
+    104,
+    2.9,
+    -77.6
+   ],
+   "at": [
+    128,
+    1.6,
+    -104
+   ],
+   "fov": 64,
+   "hour": 9
+  },
+  {
+   "name": "13-the-green-day",
+   "title": "The green day outside",
+   "eye": [
+    137.6,
+    2.5,
+    -141
+   ],
+   "at": [
+    143,
+    5,
+    -172
+   ],
+   "fov": 64,
+   "hour": 10
+  },
+  {
+   "name": "14-the-light-from-the-ledge",
+   "title": "The Light, from the ledge",
+   "eye": [
+    -107.4,
+    31.62,
+    -58.6
+   ],
+   "at": [
+    0,
+    14,
+    20
+   ],
+   "fov": 66,
+   "hour": 11.9
+  },
+  {
+   "name": "15-the-school",
+   "title": "The school and its steps",
+   "eye": [
+    45.6,
+    8.62,
+    35.4
+   ],
+   "at": [
+    55,
+    8,
+    25
+   ],
+   "fov": 66,
+   "hour": 9.5
+  },
+  {
+   "name": "16-the-lane-nobody-lights",
+   "title": "The lane nobody lights",
+   "eye": [
+    -17,
+    13.62,
+    85.6
+   ],
+   "at": [
+    -34,
+    13.4,
+    91
+   ],
+   "hour": 9
+  },
+  {
+   "name": "17-under-the-hole",
+   "title": "Under the hole, looking up",
+   "eye": [
+    8,
+    4.62,
+    12
+   ],
+   "at": [
+    8,
+    60,
+    -36
+   ],
+   "fov": 80,
+   "hour": 11
+  },
+  {
+   "name": "18-the-pans",
+   "title": "The washing pans",
+   "eye": [
+    -54.6,
+    4.6,
+    54.6
+   ],
+   "at": [
+    -62,
+    3.6,
+    58.4
+   ],
+   "hour": 9
+  }
+ ]
+}
