@@ -866,6 +866,11 @@ float Density(float3 p, float dist, out float local, out float storm)
     [branch] if (SheetAlone || (cast < 1.0 && !(PlainHere && dist < 0.0) && p.y >= SheetFrom && p.y <= SheetTo))
         sheets = MidLayer(p, SheetAlone ? SheetPlace(p.xz) : placed, MarchLod(p, dist, MidLayerTexel));
     if (SheetAlone) return sheets;
+    [branch] if (HeapsClear && sheets <= 0.0)
+    {
+        local = 1.0;
+        return 0.0;
+    }
     [branch] if (cast < 1.0)
     {
         FairFound = false;
@@ -910,7 +915,7 @@ float LandTops(float3 p)
 bool AboveEveryCloud(float3 p)
 {
     ClearAir air = OverHead(p);
-    [branch] if (air.room <= 0.0 && _CloudFluff <= 0.0) air = BetweenHeaps(p, air);
+    [branch] if (air.room <= 0.0 && (_CloudFluff <= 0.0 || CastKnown)) air = BetweenHeaps(p, air);
     return air.room > 0.0;
 }
 
@@ -1085,6 +1090,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     bool lit = false;
     LandCloudsOnRay = LandCloudsAlong(camera.xz, d.xz);
     CastKnown = _CloudFluff > 0.0;
+    BodiesMarched = AnyBodyMarched();
     CastShareNow = 0.0;
     CastWholeNow = 0.0;
     float stop = min(end, RoofLeft(o, d));
@@ -1114,6 +1120,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         float3 p = AlongRay(o, d, camera, t);
         ClearAir air = OverHead(p);
         bool plain = PlainHere;
+        HeapsClear = false;
         [branch] if (CastKnown && t > castTill)
         {
             CastShareNow = CastShare(p.xz, CastWholeNow);
@@ -1344,6 +1351,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         t += ds;
     }
     CastKnown = false;
+    HeapsClear = false;
     PlainHere = false;
     float far = weight > 0.0 ? weighted / weight : start;
     CloudSeenAt = far;

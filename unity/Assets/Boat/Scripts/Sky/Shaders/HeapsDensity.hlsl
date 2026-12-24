@@ -9,6 +9,12 @@ static const float WanderSpan = 24000.0, FieldsSpan = 120000.0;
 static const float SheetFrom = 5000.0, SheetTo = 5350.0;
 static bool FairHere = false, FairFound = false;
 static float2 PlainAir = 0.0;
+static bool LandNear = true;
+static bool WildThickens = true;
+static float WildHigh = 1.0e9, WildLies = 0.0, WildDamp = 1.0;
+
+float4 PlainField(float layer, float3 q, float4 wander);
+float PlainHeap(float4 field, float air, out float top, out float mountain);
 
 float HeapsOfMap(float3 p, float dist, float thin, float marched, out float local, out float storm)
 {
@@ -21,11 +27,22 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     float2 lean = _CloudWindDir * layer * 2500.0;
     float3 q = float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y);
     float2 warp, wander;
+    float4 field = 0.0;
     [branch] if (gather > 0.0)
     {
         float4 wandered = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
         warp = wandered.xy;
         wander = wandered.zw;
+        field = PlainField(layer, q, wandered);
+        [branch] if (gather >= 1.0 && layer > WildHigh && thin <= 0.0)
+        {
+            float heapTop, swells, heapHere = PlainHeap(field, WildDamp, heapTop, swells);
+            [branch] if (layer >= heapTop + WildLies || (!WildThickens && heapHere < 0.02))
+            {
+                local = 1.0;
+                return 0.0;
+            }
+        }
     }
     else warp = wander = WarpAt(q.xz);
     float4 wide = 0.0;
@@ -36,7 +53,8 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     float over = rg.a * (gather > 0.0 ? 1.0 - HeapsSplit() : 1.0);
     float2 isles = p.xz - lean + warp * 500.0;
     float landKept = gather > 0.0 ? (1.0 - CastOver) * (1.0 - gather * smoothstep(LandCapFrom, LandCapGone, wide.a)) : 1.0;
-    float land = LandAt(isles) * landKept;
+    float land = 0.0;
+    [branch] if (LandNear) land = LandAt(isles) * landKept;
     float2 bulge = 0.0;
     if (layer > TallBulgeFrom && max(max(wide.g * 4.0, NearStormTower(wide)), land) > 0.05)
     {
@@ -44,7 +62,7 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
         bulge = (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / TallBulgeSize, 0).r - 0.5) * float2(cos(turn), sin(turn))
             * TallBulge * smoothstep(TallBulgeFrom, TallBulgeFull, layer);
     }
-    if (bulge.x != 0.0)
+    [branch] if (bulge.x != 0.0 && LandNear)
         land = LandAt(isles + bulge) * landKept;
     float towers = land;
     if (max(wide.g, wide.b) > 0.001)
@@ -79,14 +97,11 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     float2 cells = 0.0;
     [branch] if (!alone || cored) cells = Footprints(q.xz + warp * 3000.0 + seaBend, 24000.0);
     float2 heapCells = cells;
-    float2 wobble = 0.0;
     float split = 0.0, swelled = 0.0;
     [branch] if (gather > 0.0)
     {
-        float twist = layer * GatherWobbleTurns + warp.y * 6.0;
-        wobble = (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / GatherWobbleSize + 0.47, GatherWobbleLod).r - 0.5) * float2(cos(twist), sin(twist)) * GatherWobble;
         split = HeapsSplit();
-        float4 field = SAMPLE_TEXTURE2D_LOD(_CloudFields, sampler_CloudFoot, (q.xz + wander * 3000.0 + wobble * CottonTowerWanders + seaBend) / FieldsSpan, 0);
+        [branch] if (seaForm > 0.0) field = PlainField(layer, q + float3(seaBend.x, 0.0, seaBend.y), float4(warp, wander));
         swelled = field.b;
         heapCells = lerp(cells, float2(lerp(field.r, field.a, split * SplitShare), field.g), gather);
     }
@@ -113,7 +128,8 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     float towering = max(seaForm, FluffTower * gather);
     [branch] if (towering > 0.0)
     {
-        mountain = gather > 0.0 ? swelled : SeaMountains(q.xz + warp * 3000.0, 64.0, 0.0);
+        mountain = swelled;
+        [branch] if (gather <= 0.0) mountain = SeaMountains(q.xz + warp * 3000.0, 64.0, 0.0);
         float widen = 1.0 + SeaMountainWide * saturate(mountain) * towering;
         heap = 1.0 - pow(saturate(1.0 - heap), widen);
         foot = 1.0 - pow(saturate(1.0 - foot), widen);

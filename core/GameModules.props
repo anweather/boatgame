@@ -1411,6 +1411,7 @@
     <GameModuleFile Include="$(Game)Sky/CloudFluff.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudGold.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudNeeds.cs"                                    Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CloudWilds.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudNoise.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudRim.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudSea.cs"                                      Module="sky" />
