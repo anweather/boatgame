@@ -106,13 +106,13 @@ public static class CityRehoused
     {
         var plan = w.plan;
         if (!plan.Rules.Squares) return;
-        plan.squaresCut += CitySquares.Cut(w);
+        plan.squaresCut += CitySquareStreets.Cut(w);
         for (int pass = 0; pass < CitySquares.MostPasses; pass++)
         {
             int laid = CitySquares.Lay(w) + CitySquares.Crossed(w);
             if (laid == 0) break;
             plan.squares += laid;
-            plan.squaresCut += CitySquares.Cut(w);
+            plan.squaresCut += CitySquareStreets.Cut(w);
             HousedAgain(w);
         }
         CitySquares.Covered(plan);

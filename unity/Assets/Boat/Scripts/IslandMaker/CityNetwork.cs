@@ -4,9 +4,7 @@ using UnityEngine;
 // A city plan's streets as one network a person walks (C35): a point every few metres along each street and bridge, two streets joined where they meet (within their half widths and CityLayouts.JoinWithin), every street that reaches the market or a square (CitySquares) joined across it; the island's own paths count where they come within the city's reach (ReachShare of its radius), and those wholly beyond are the island's other sites' paths, not the city's. Its pieces (the market's first), how far each other piece lies from it, the walk by the streets from a point within a bound, and the walk between two doors beside the straight line between them. RouteNodes walks it with a cost a metre by street (C123's main street).
 public sealed class CityNetwork
 {
-    public const float Every = 2f, LeastApart = 30f, ReachShare = 1.5f, OwnShare = 1.05f;
-    public const int Pairs = 600;
-
+    public const float Every = 2f, ReachShare = 1.5f, OwnShare = 1.05f;
     public readonly CityPlan plan;
     public readonly List<Vector2> nodes = new();
     public readonly List<CityStreet> streetOf = new();
@@ -15,7 +13,6 @@ public sealed class CityNetwork
     readonly Dictionary<(int, int), List<int>> cells = new();
     public int[] piece;
     public int pieces, market;
-
     public const float CellSize = 16f;
 
     public static bool Belongs(CityPlan plan, CityStreet s)
@@ -303,21 +300,6 @@ public sealed class CityNetwork
         return route;
     }
 
-    public (int a, int b, float metres) Farthest()
-    {
-        int Far(float[] d)
-        {
-            int best = market;
-            for (int k = 0; k < d.Length; k++)
-                if (!float.IsPositiveInfinity(d[k]) && d[k] > d[best]) best = k;
-            return best;
-        }
-        int a = Far(From(market));
-        var fromA = From(a);
-        int b = Far(fromA);
-        return (a, b, fromA[b]);
-    }
-
     public float Walk(int from, int to, float most)
     {
         var dist = new Dictionary<int, float> { [from] = 0f };
@@ -344,58 +326,4 @@ public sealed class CityNetwork
     }
 
     public static Vector2 Door(CityPlot p) => p.at + p.front * (p.depth * 0.5f);
-
-    public int HomesApart()
-    {
-        int n = 0;
-        foreach (var p in plan.plots)
-            if (p.type.zone == CityZone.Dwelling && !Joined(Nearest(Door(p))) && Counted(piece[Nearest(Door(p))])) n++;
-        return n;
-    }
-
-    public List<float> DoorRatios(int pairs = Pairs)
-    {
-        var doors = new List<Vector2>();
-        foreach (var p in plan.plots)
-            if (p.type.zone == CityZone.Dwelling) doors.Add(Door(p));
-        var ratios = new List<float>();
-        if (doors.Count < 2) return ratios;
-        var at = new int[doors.Count];
-        var off = new float[doors.Count];
-        for (int k = 0; k < doors.Count; k++)
-        {
-            at[k] = Nearest(doors[k]);
-            off[k] = (nodes[at[k]] - doors[k]).magnitude;
-        }
-        int sources = Mathf.Min(doors.Count, Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(pairs))));
-        int each = Mathf.CeilToInt(pairs / (float)sources);
-        for (int i = 0; i < sources; i++)
-        {
-            int a = (int)((long)i * doors.Count / sources);
-            var dist = From(at[a]);
-            for (int j = 0, tried = 1; j < each && tried < doors.Count; tried++)
-            {
-                int b = (int)((a + (long)tried * 7919) % doors.Count);
-                float straight = (doors[a] - doors[b]).magnitude;
-                if (b == a || straight < LeastApart) continue;
-                float walk = dist[at[b]];
-                if (float.IsPositiveInfinity(walk)) continue;
-                ratios.Add((walk + off[a] + off[b]) / straight);
-                j++;
-            }
-        }
-        ratios.Sort();
-        return ratios;
-    }
-
-    public static float Middle(List<float> sorted) => sorted.Count == 0 ? 1f : sorted[sorted.Count / 2];
-
-    public static float Share(List<float> sorted, float within)
-    {
-        if (sorted.Count == 0) return 1f;
-        int n = 0;
-        foreach (var x in sorted)
-            if (x <= within) n++;
-        return n / (float)sorted.Count;
-    }
 }

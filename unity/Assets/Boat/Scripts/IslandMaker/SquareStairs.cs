@@ -36,7 +36,7 @@ public static class SquareStairs
             var line = new List<Vector3>(pts);
             if (atStart) line.Reverse();
             float own = Back(line, OwnBack);
-            if (Mathf.Abs(own - a.top) <= StreetBeds.MeetMost) continue;
+            if (Mathf.Abs(own - a.top) <= StreetBedLaying.MeetMost) continue;
             others++;
             bool below = own < a.top;
             if (below) fromBelow++;
@@ -180,7 +180,7 @@ public static class SquareStairs
 
     public static bool Holds(CityPlan plan, CityStreet s) => plan.squareStairs != null && plan.squareStairs.held.Contains(s);
 
-    public static bool OnEdge(CityArea a, Vector3 p) => Mathf.Abs((new Vector2(p.x, p.z) - a.at).magnitude - a.radius) <= StreetBeds.MeetWithin;
+    public static bool OnEdge(CityArea a, Vector3 p) => Mathf.Abs((new Vector2(p.x, p.z) - a.at).magnitude - a.radius) <= StreetBedLaying.MeetWithin;
 
     static CityStair StairAt(CityArea a, CityStreet s, Vector3 end, bool below)
     {
@@ -199,7 +199,7 @@ public static class SquareStairs
         {
             if (o == s) continue;
             foreach (var e in new[] { o.way.points[0], o.way.points[o.way.points.Count - 1] })
-                if (!OnEdge(a, e) && (new Vector2(e.x, e.z) - a.at).magnitude > a.radius && Along(line, 0, cut, e) > o.way.halfWidth + s.way.halfWidth && Along(line, cut, line.Count - 1, e) <= o.way.halfWidth + s.way.halfWidth + StreetBeds.MeetWithin)
+                if (!OnEdge(a, e) && (new Vector2(e.x, e.z) - a.at).magnitude > a.radius && Along(line, 0, cut, e) > o.way.halfWidth + s.way.halfWidth && Along(line, cut, line.Count - 1, e) <= o.way.halfWidth + s.way.halfWidth + StreetBedLaying.MeetWithin)
                 {
                     if (o.rank != RoadRank.Lane || o.island || o.way.points.Count < 2) return null;
                     if (!found.Contains(o)) found.Add(o);
@@ -211,7 +211,7 @@ public static class SquareStairs
     static void ToTheHead(CityStreet o, List<Vector3> line, int cut, float half, Vector3 head)
     {
         var pts = o.way.points;
-        float reach = o.way.halfWidth + half + StreetBeds.MeetWithin;
+        float reach = o.way.halfWidth + half + StreetBedLaying.MeetWithin;
         bool atEnd = Along(line, cut, line.Count - 1, pts[pts.Count - 1]) <= reach;
         if (!atEnd) pts.Reverse();
         while (pts.Count > 2 && Along(line, cut, line.Count - 1, pts[pts.Count - 1]) <= reach) pts.RemoveAt(pts.Count - 1);

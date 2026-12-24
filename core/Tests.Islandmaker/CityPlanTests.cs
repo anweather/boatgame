@@ -368,10 +368,10 @@ public class CityPlanTests
         foreach (var (what, _, sites) in Cities())
         {
             var ratios = new CityNetwork(sites.city).DoorRatios();
-            Assert.Greater(ratios.Count, CityNetwork.Pairs / 2, what);
-            TestContext.Out?.WriteLine($"{what}: the middle walk {CityNetwork.Middle(ratios):0.00} times the straight line, {CityNetwork.Share(ratios, 1.5f):P0} within 1.5");
-            Assert.LessOrEqual(CityNetwork.Middle(ratios), 1.45f, what);
-            Assert.GreaterOrEqual(CityNetwork.Share(ratios, 1.5f), 0.55f, what);
+            Assert.Greater(ratios.Count, CityWalks.Pairs / 2, what);
+            TestContext.Out?.WriteLine($"{what}: the middle walk {CityWalks.Middle(ratios):0.00} times the straight line, {CityWalks.Share(ratios, 1.5f):P0} within 1.5");
+            Assert.LessOrEqual(CityWalks.Middle(ratios), 1.45f, what);
+            Assert.GreaterOrEqual(CityWalks.Share(ratios, 1.5f), 0.55f, what);
         }
     }
 

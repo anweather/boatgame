@@ -76,7 +76,7 @@ public class PlanExportTests
         Assert.AreEqual(TerraceStairFit.MostSteps * TerraceStairFit.Riser, Num(r, "stair", "flightRise"), 0.005f);
         Assert.AreEqual(TerraceStairFit.FootOffMost, Num(r, "stair", "footOffMost"), 0.005f);
         Assert.AreEqual(CityPlans.MarketRadius, Num(r, "squares", "market"), 0.005f);
-        Assert.AreEqual(CityPlaces.MostRadius, Num(r, "squares", "placeMost"), 0.005f);
+        Assert.AreEqual(CityMeetings.MostRadius, Num(r, "squares", "placeMost"), 0.005f);
         Assert.AreEqual(CityJoins.JointMost, Num(r, "squares", "jointMost"), 0.005f);
         Assert.AreEqual(CityPlaces.GateYard, Num(r, "squares", "gateYard"), 0.005f);
         Assert.AreEqual(rules.terrace, Num(r, "terrace"), 0.005f);

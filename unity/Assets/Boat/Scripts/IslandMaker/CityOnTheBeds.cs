@@ -44,7 +44,7 @@ public static class CityOnTheBeds
         foreach (var g in plan.signs)
             if (g.words == s.name && (g.at - end).magnitude < 0.01f) g.at = top;
         for (int k = 0; k < plan.quayLandings.Count; k++)
-            if ((plan.quayLandings[k] - end).magnitude < StreetBeds.LandingOn) plan.quayLandings[k] = top;
+            if ((plan.quayLandings[k] - end).magnitude < StreetBedLaying.LandingOn) plan.quayLandings[k] = top;
         return true;
     }
 

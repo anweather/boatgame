@@ -41,7 +41,7 @@ public static class CityRoads
     {
         var plan = w.plan;
         int before = plan.streets.Count;
-        var others = CityPlaces.Majors(plan);
+        var others = CityMeetings.Majors(plan);
         float run = (to - at).magnitude;
         if (run < 2f * SpurLead) Major(w, at, to, word, straight);
         else
@@ -57,7 +57,7 @@ public static class CityRoads
 
     static bool Beside(CityPlan plan, int from, List<CityStreet> others, Vector2 at, Vector2 to)
     {
-        float clear = CityPlaces.Gather + CityPlaces.ArmsOut;
+        float clear = CityMeetings.Gather + CityMeetings.ArmsOut;
         for (int k = from; k < plan.streets.Count; k++)
             foreach (var q in plan.streets[k].way.points)
             {
@@ -72,7 +72,7 @@ public static class CityRoads
     internal static void ToTheGreat(CityWork w, Vector2 greatAt, bool straight)
     {
         var plan = w.plan;
-        var joiner = new CityPlaces.Joiner(plan);
+        var joiner = new CityForks.Joiner(plan);
         if (!joiner.FromTheMarket(greatAt))
         {
             int groups = MajorGroups(plan).Count;
@@ -123,7 +123,7 @@ public static class CityRoads
         var inland = (plan.market - plan.quay).sqrMagnitude > 1f ? (plan.market - plan.quay).normalized : -plan.seaward;
         Vector2 best = inland, end = plan.market;
         float longest = 0f;
-        var joiner = new CityPlaces.Joiner(plan);
+        var joiner = new CityForks.Joiner(plan);
         foreach (float turn in new[] { 60f, -60f, 100f, -100f })
         {
             var r = Quaternion.Euler(0f, 0f, turn) * (Vector3)inland;
@@ -209,7 +209,7 @@ public static class CityRoads
         float least = float.MaxValue;
         bool Keep(Vector2 p) => w.Inside(p, 1.6f) && w.Land(p, CityPlans.WetLowest);
         int groups = MajorGroups(plan).Count;
-        foreach (var to in new CityPlaces.Joiner(plan).From(from, null, QuayRoadTries))
+        foreach (var to in new CityForks.Joiner(plan).From(from, null, QuayRoadTries))
         {
             int before = plan.streets.Count;
             var dir = (to - from).sqrMagnitude > 1f ? (to - from).normalized : -plan.seaward;
@@ -238,7 +238,7 @@ public static class CityRoads
         var groups = MajorGroups(plan);
         for (int g = 1; g < groups.Count; g++)
         {
-            var joiner = new CityPlaces.Joiner(plan);
+            var joiner = new CityForks.Joiner(plan);
             var main = groups[0];
             bool atMarket = main.Exists(s => s.way.Nearest(plan.market, out _) <= plan.marketRadius + s.way.halfWidth + JoinWithin);
             Vector2 from = default, to = default;
@@ -249,11 +249,11 @@ public static class CityRoads
                 for (int k = 0; k < line.Count; k += JoinEvery)
                 {
                     var p = line[k];
-                    bool end = (p - line[0]).magnitude < CityPlaces.JoinEndClear || (p - line[line.Count - 1]).magnitude < CityPlaces.JoinEndClear;
+                    bool end = (p - line[0]).magnitude < CityForks.JoinEndClear || (p - line[line.Count - 1]).magnitude < CityForks.JoinEndClear;
                     foreach (var r in joiner.From(p, main.Contains, 1, atMarket))
                     {
                         float d = (r - p).magnitude;
-                        if (d >= most || !end && !CityPlaces.Joiner.Square(line, p, r)) continue;
+                        if (d >= most || !end && !CityForks.Joiner.Square(line, p, r)) continue;
                         most = d;
                         from = p;
                         to = r;

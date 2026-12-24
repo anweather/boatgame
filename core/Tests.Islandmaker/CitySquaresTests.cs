@@ -88,10 +88,10 @@ public class CitySquaresTests
         int households = plan.plots.Where(CityPlans.Home).Sum(p => p.households.Length);
         TestContext.Out?.WriteLine($"{plan.name}: {households} households in {homes} homes ({plan.Count(BuildingRole.House)} houses, {plan.Count(BuildingRole.PoorHouse)} poor) of {plan.housesWanted} wanted");
         Assert.GreaterOrEqual(households, plan.housesWanted);
-        var fronting = CitySquares.Fronting(plan);
+        var fronting = CitySquareFronts.Fronting(plan);
         int trades = fronting.Count(p => !CityPlans.Home(p));
         TestContext.Out?.WriteLine($"{plan.name}: {fronting.Count} plots front its squares, {trades} of them shops and works: {string.Join(", ", fronting.GroupBy(p => p.type.name).Select(g => $"{g.Key} {g.Count()}"))}");
-        int giveable = plan.plots.Count(p => CitySquares.Trades(p) && !fronting.Contains(p) && !CityWorkshops.RowMate(plan, p));
+        int giveable = plan.plots.Count(p => CitySquareFronts.Trades(p) && !fronting.Contains(p) && !CityWorkshops.RowMate(plan, p));
         if (giveable > 0) Assert.IsFalse(fronting.Exists(CityPlans.Home), $"{giveable} shops and works stand off the squares while a home fronts one");
     }
 

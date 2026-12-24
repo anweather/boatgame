@@ -54,7 +54,7 @@ public static class CityLayouts
     {
         CityShore.Undo(shape);
         CityYard.Undo(shape);
-        StreetBeds.Undo(shape);
+        StreetBedLaying.Undo(shape);
         var theme = order.theme;
         int seed = shape.recipe.seed + 7919 * (int)(site.at.x * 0.1f) + 104729 * (int)(site.at.y * 0.1f);
         var plan = new CityPlan { theme = theme, centre = site.at, market = site.at, radius = order.radius > 0f ? order.radius : CityPlans.Radius, marketRadius = order.marketRadius > 0f ? order.marketRadius : CityPlans.MarketRadius, name = order.name, wind = order.weatherFrom.sqrMagnitude > 1e-6f ? order.weatherFrom.normalized : Vector2.up };
@@ -151,7 +151,7 @@ public static class CityLayouts
         if (!theme.afloat) CityRoads.RoadOut(w, great);
         CityRoads.QuayRoad(w);
         CityRoads.JoinMajors(w);
-        plan.unforked = CityPlaces.Unfork(w, (from, to) => CityRoads.Spur(w, from, to));
+        plan.unforked = CityForks.Unfork(w, (from, to) => CityRoads.Spur(w, from, to));
         CityMajors.Apart(w);
         CityPlaces.Reserve(w);
         TownCore.Lay(w);
@@ -164,7 +164,7 @@ public static class CityLayouts
         CityTrades.Works(w);
         CityTrades.Ensure(w);
         CityMajors.Apart(w);
-        plan.unforked += CityPlaces.Unfork(w, (from, to) => CityRoads.Spur(w, from, to));
+        plan.unforked += CityForks.Unfork(w, (from, to) => CityRoads.Spur(w, from, to));
         if (TownCore.InPlay(plan)) CityTrades.Ensure(w);
         CitySquares.Reserve(w);
         CityHousing.Houses(w);
@@ -185,8 +185,8 @@ public static class CityLayouts
         plan.squares = CitySquares.Lay(w);
         foreach (var street in plan.streets.ToArray()) CityRehoused.FormsAgain(w, plan.theme.Of(BuildingRole.House), street, "the places and the joins");
         CityRehoused.HousedAgain(w);
-        CitySquares.Front(w);
-        if (CitySquares.Trade(w) > 0) CityStandings.PoorAgain(w);
+        CitySquareFronts.Front(w);
+        if (CitySquareFronts.Trade(w) > 0) CityStandings.PoorAgain(w);
         plan.quayLandings.Clear();
         CityLandings.QuayLandings(w);
         CityWords.Quarters(w);
@@ -196,7 +196,7 @@ public static class CityLayouts
         CityYard.Squares(plan);
         plan.slip = CityYard.Lay(shape, plan);
         CityShore.Raise(shape, plan);
-        CitySquares.Raised(w);
+        CitySquareStreets.Raised(w);
         plan.doorQuays = CityYard.DoorQuays(shape, plan);
         CityRowFill.MainMarked(w);
         plan.wall = CityWalls.Lay(shape, plan, line => w.Lay(line, CityStreetKind.Lane, RoadRank.Lane, null));
@@ -213,7 +213,7 @@ public static class CityLayouts
         CityFronting.MovedToAStreet(w);
         CityRehoused.Squared(w);
         if (plan.Rules.FrontsAtTheLine) plan.offTheLine = CityRehoused.HousedElsewhere(w, p => CityPlotRules.OffTheLine(plan, p), "the building line", q => !CityPlotRules.OffTheLine(plan, q));
-        if (CitySquares.Trade(w) > 0) CityStandings.PoorAgain(w);
+        if (CitySquareFronts.Trade(w) > 0) CityStandings.PoorAgain(w);
         if (plan.Rules.Squares)
         {
             CityJoins.Sweep(plan, plan.joins);
@@ -223,14 +223,14 @@ public static class CityLayouts
         CityRowFill.MainFilled(w);
         CityQuarterLooks.Pack(w);
         CityQuarterLooks.Lanes(w);
-        StreetBeds.Lay(shape, plan);
+        StreetBedLaying.Lay(shape, plan);
         CityOnTheBeds.OnTheBeds(w);
         CityOnTheBeds.StairsOnTheGroundAsLaid(w);
         if (SquareStairs.Lost(plan))
         {
-            StreetBeds.Undo(shape, plan);
-            CitySquares.Raised(w);
-            StreetBeds.Lay(shape, plan);
+            StreetBedLaying.Undo(shape, plan);
+            CitySquareStreets.Raised(w);
+            StreetBedLaying.Lay(shape, plan);
             CityOnTheBeds.OnTheBeds(w);
             CityOnTheBeds.StairsOnTheGroundAsLaid(w);
         }

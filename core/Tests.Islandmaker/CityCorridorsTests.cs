@@ -21,7 +21,7 @@ public class CityCorridorsTests
     {
         var (_, plan) = Tonos();
         Assert.IsTrue(plan.Rules.edgeTrades, "chalk's rules trade the squares' edges");
-        var fronting = CitySquares.Fronting(plan);
+        var fronting = CitySquareFronts.Fronting(plan);
         TestContext.Out?.WriteLine($"{plan.name}: {fronting.Count} plots on its squares' edges: {string.Join(", ", fronting.GroupBy(p => p.type.name).Select(g => $"{g.Key} {g.Count()}"))}");
         Assert.Greater(fronting.Count, 0);
         foreach (var p in fronting) Assert.IsFalse(CityPlans.Home(p), $"a {p.type.name} on a square's edge at {p.at - plan.market}");

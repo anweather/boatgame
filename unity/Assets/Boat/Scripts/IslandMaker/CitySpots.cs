@@ -176,7 +176,7 @@ public static class CitySpots
         if (near && CityFronting.Fronts(plan, p)) return true;
         var edge = p.at + p.front * (p.depth * 0.5f);
         var to = edge + p.front * (w.Rules.majorHalf + CityPlans.StreetClear + 1f);
-        var joins = new CityPlaces.Joiner(plan).From(to, null, SpurTries);
+        var joins = new CityForks.Joiner(plan).From(to, null, SpurTries);
         for (int tier = 0; tier < (w.nearestSpur ? 3 : 2); tier++)
             foreach (var from in tier < 2 ? joins : new List<Vector2> { CityRoads.NearestMajor(plan, to) })
             {

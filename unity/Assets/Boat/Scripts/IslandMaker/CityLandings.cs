@@ -14,7 +14,7 @@ public static class CityLandings
         var end = new Vector2(t.top.x, t.top.z);
         for (int k = plan.quayLandings.Count - 1; k >= 0; k--)
         {
-            if ((plan.quayLandings[k] - end).magnitude >= StreetBeds.LandingOn) continue;
+            if ((plan.quayLandings[k] - end).magnitude >= StreetBedLaying.LandingOn) continue;
             var own = k < plan.landingBollards.Count ? plan.landingBollards[k] : new List<CityThing>();
             if (!NearestOnTheQuay(w, end, k, out var to))
             {

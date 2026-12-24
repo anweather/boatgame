@@ -31,7 +31,7 @@ public static class CityFurnishing
             Put("trough", plan.market + d * (plan.marketRadius + 2f), Vector2.up, CityLines.Perp(d));
         }
         foreach (var place in plan.areas.FindAll(CityPlaces.IsPlace))
-            foreach (var (kind, at, facing) in CityPlaces.FurnitureOf(plan, place)) PutBy(kind, at, facing);
+            foreach (var (kind, at, facing) in CityPlaceThings.FurnitureOf(plan, place)) PutBy(kind, at, facing);
         for (int k = 0; k < CityPlans.Bollards; k++) Beside(plan, "bollard", Vector2.Lerp(plan.quay, plan.quayEnd, k / (float)Mathf.Max(1, CityPlans.Bollards - 1)), plan.seaward, 1f, 0f, plan.seaward);
         plan.landingBollards.Clear();
         foreach (var l in plan.quayLandings) plan.landingBollards.Add(CityLandings.LandingBollards(w, l));

@@ -13,7 +13,6 @@ public sealed class CityStreetSurface
     public readonly byte[] count, deep;
     public readonly int[] first, second, stamp, deepStamp;
     public readonly bool[] square, built;
-    public readonly List<Vector2> joints = new();
 
     public sealed class Meeting
     {
@@ -272,68 +271,84 @@ public sealed class CityStreetSurface
 
     void Meet()
     {
-        var lines = new List<List<Vector2>>();
-        foreach (var s in streets) lines.Add(Line(s));
+        var lines = streets.ConvertAll(Line);
         var boxes = lines.ConvertAll(l => new LineBox(l));
         for (int i = 0; i < streets.Count; i++)
         {
-            var s = streets[i];
             var line = lines[i];
-            for (int e = 0; e < 2; e++)
-            {
-                int at = e == 0 ? 0 : line.Count - 1;
-                var p = line[at];
-                if (InMarket(p)) continue;
-                var outward = e == 0 ? (line[0] - line[1]).normalized : (line[at] - line[at - 1]).normalized;
-                Meeting best = null;
-                float bestOff = float.MaxValue;
-                for (int j = 0; j < streets.Count; j++)
-                {
-                    if (j == i || boxes[j].Beyond(p, HalfOf(streets[j]) + Mathf.Max(MeetReach + HalfOf(s), GapReach))) continue;
-                    float d = Nearest(lines[j], p, out int seg, out var foot);
-                    float off = d - HalfOf(streets[j]);
-                    if (off > MeetReach + HalfOf(s) && off > GapReach) continue;
-                    if (off <= MeetReach && off < bestOff)
-                    {
-                        bestOff = off;
-                        var lj = lines[j];
-                        bool atEnd = (p - lj[0]).magnitude <= HalfOf(s) + HalfOf(streets[j]) || (p - lj[lj.Count - 1]).magnitude <= HalfOf(s) + HalfOf(streets[j]);
-                        best = new Meeting { street = s, other = streets[j], at = foot, end = true, ends = atEnd, degrees = Degrees(outward, DirAt(lj, seg + 1)), squared = OnSquare(foot) };
-                    }
-                }
-                if (best != null) meetings.Add(best);
-                var (l, r) = Sides(line, at, HalfOf(s));
-                float worst = -1f;
-                int met = -1;
-                for (float t = 0f; t <= GapReach; t += Cell * 0.5f)
-                {
-                    var q = p + outward * t;
-                    if (Built(q)) break;
-                    int k = Index(q);
-                    if (OnSquare(q)) { worst = t; break; }
-                    if (k >= 0 && count[k] > 0 && (streets[first[k]] != s || count[k] > 1)) { worst = t; met = streets[first[k]] != s ? first[k] : second[k]; break; }
-                }
-                bool near = worst >= 0f;
-                bool handover = met >= 0 && ((p - lines[met][0]).magnitude <= HalfOf(s) + HalfOf(streets[met]) || (p - lines[met][lines[met].Count - 1]).magnitude <= HalfOf(s) + HalfOf(streets[met]));
-                if (near && met >= 0 && !handover)
-                    foreach (var q0 in new[] { l, r })
-                        for (float t = 0f; t <= GapReach; t += Cell * 0.5f)
-                        {
-                            var q = q0 + outward * t;
-                            if (Built(q)) break;
-                            int k = Index(q);
-                            if (k < 0 || count[k] == 0 || OnSquare(q)) continue;
-                            if (first[k] == met || count[k] > 1 && second[k] == met) { worst = Mathf.Max(worst, t); break; }
-                            if (streets[first[k]] != s) break;
-                        }
-                if (near && worst > Touch) gaps.Add(new Gap { street = s, at = p, metres = worst });
-            }
+            if (!InMarket(line[0])) MeetAtEnd(i, line[0], (line[0] - line[1]).normalized, 0, lines, boxes);
+            int last = line.Count - 1;
+            if (!InMarket(line[last])) MeetAtEnd(i, line[last], (line[last] - line[last - 1]).normalized, last, lines, boxes);
         }
         var drawn = lines.ConvertAll(l => new CrossingRuns(l));
         for (int i = 0; i < streets.Count; i++)
             for (int j = i + 1; j < streets.Count; j++)
                 foreach (var (at, degrees) in Crossings(drawn[i], drawn[j]))
                     if (!InMarket(at)) meetings.Add(new Meeting { street = streets[i], other = streets[j], at = at, degrees = degrees, squared = OnSquare(at) });
+    }
+
+    void MeetAtEnd(int i, Vector2 p, Vector2 outward, int at, List<List<Vector2>> lines, List<LineBox> boxes)
+    {
+        if (NearestMet(i, p, outward, lines, boxes) is { } best) meetings.Add(best);
+        float gap = GapAhead(i, p, outward, out int met);
+        if (gap < 0f) return;
+        if (met >= 0 && !AtItsEnd(i, p, met, lines[met]))
+        {
+            var (l, r) = Sides(lines[i], at, HalfOf(streets[i]));
+            gap = Mathf.Max(gap, Mathf.Max(GapToThat(i, l, outward, met), GapToThat(i, r, outward, met)));
+        }
+        if (gap > Touch) gaps.Add(new Gap { street = streets[i], at = p, metres = gap });
+    }
+
+    bool AtItsEnd(int i, Vector2 p, int other, List<Vector2> line)
+    {
+        float reach = HalfOf(streets[i]) + HalfOf(streets[other]);
+        return (p - line[0]).magnitude <= reach || (p - line[line.Count - 1]).magnitude <= reach;
+    }
+
+    Meeting NearestMet(int i, Vector2 p, Vector2 outward, List<List<Vector2>> lines, List<LineBox> boxes)
+    {
+        Meeting best = null;
+        float bestOff = float.MaxValue;
+        for (int j = 0; j < streets.Count; j++)
+        {
+            if (j == i || boxes[j].Beyond(p, HalfOf(streets[j]) + MeetReach)) continue;
+            float off = Nearest(lines[j], p, out int seg, out var foot) - HalfOf(streets[j]);
+            if (off > MeetReach || off >= bestOff) continue;
+            bestOff = off;
+            best = new Meeting { street = streets[i], other = streets[j], at = foot, end = true, ends = AtItsEnd(i, p, j, lines[j]), degrees = Degrees(outward, DirAt(lines[j], seg + 1)), squared = OnSquare(foot) };
+        }
+        return best;
+    }
+
+    float GapAhead(int i, Vector2 p, Vector2 outward, out int met)
+    {
+        met = -1;
+        for (float t = 0f; t <= GapReach; t += Cell * 0.5f)
+        {
+            var q = p + outward * t;
+            if (Built(q)) return -1f;
+            if (OnSquare(q)) return t;
+            int k = Index(q);
+            if (k < 0 || count[k] == 0 || streets[first[k]] == streets[i] && count[k] == 1) continue;
+            met = streets[first[k]] != streets[i] ? first[k] : second[k];
+            return t;
+        }
+        return -1f;
+    }
+
+    float GapToThat(int i, Vector2 from, Vector2 outward, int met)
+    {
+        for (float t = 0f; t <= GapReach; t += Cell * 0.5f)
+        {
+            var q = from + outward * t;
+            if (Built(q)) return -1f;
+            int k = Index(q);
+            if (k < 0 || count[k] == 0 || OnSquare(q)) continue;
+            if (first[k] == met || count[k] > 1 && second[k] == met) return t;
+            if (streets[first[k]] != streets[i]) return -1f;
+        }
+        return -1f;
     }
 
     public static IEnumerable<(Vector2 at, float degrees)> Crossings(List<Vector2> a, List<Vector2> b) => Crossings(new CrossingRuns(a), new CrossingRuns(b));
