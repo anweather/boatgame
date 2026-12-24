@@ -3356,6 +3356,11 @@ and the sailing word follows once in brackets.
 : The people of the peak call themselves **the Tied**: everybody wears a harness and is tied to somebody. The **tell** is the strip of cloth at the crown of every cap, which shows
   the wind. A **first line** is the blue one a child is tied by, kept for life; blue there is only for what must be found again. The dead were **let go**.
 
+**The Lip**, the **wing of sailcloth** (or **wing**), its **rack**, **bar** and **ribbon**, **the nets**, **the white** (of the city above the clouds, proposed)
+: **The Lip** is the ledge of boards off which one flies. A **wing of sailcloth** is cloth on two bent poles that one person hangs under and steers by their own weight; two lie folded on their **rack** behind the Lip,
+  lent to whoever comes. The **bar** is what the two hands hold, the **ribbon** the blue strip before one's eyes that streams to the high side of a turn. **The nets** catch whoever flies back into the rock over the cloud.
+  **The white** is the inside of the cloud, where one no longer knows level from leaning.
+
 **The shell**, **lids up** and **lids down**, a **wink** (of the town in the hollow, proposed)
 : The **shell** is the stiff white collar behind the head that throws the shoulder lamp's light on its wearer's face and brings a whisper to the ears. **Lids up** is evening, when the lamps
   are uncovered, **lids down** the time to sleep. A **wink** is a word said with a lamp's lid.

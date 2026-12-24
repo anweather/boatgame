@@ -68,9 +68,11 @@ Not measured: no graphics card was here. Counted, the dearest of sixteen ways on
 | the Bowl | 284 k | 446 k | 544 k | 1,274 k | 449 |
 | *giants' landing, its dearest* | | | | *1,725 k* | *269* |
 
+(Counted before the pines were made in tufts: the crown is some 50 k triangles more now, the draws the same.)
+
 **Draws are the number to look at:** more than the giants' 269, for each piece of rock is one.
 
-- **The file:** `Towns/peak-crown.town`, 9.8 MB, read in 0.4 s beside the town's 3.8. On its page the crown was 17.6 MB and 1,250 k triangles: its rock is out of it, one with the wall's, and what stands far off is drawn plainer.
+- **The file:** `Towns/peak-crown.town`, 10.9 MB, read in 0.4 s beside the town's 3.8. On its page the crown was 17.6 MB and 1,250 k triangles: its rock is out of it, one with the wall's, and what stands far off is drawn plainer.
 - **The rock costs more to raise:** 2.3 s to find its pieces and 9 s for those that must stand first, on four workers; the town alone was said to take 3. It is done while one rides up. If the first minute stutters, look here.
 - With no `peak-crown.town` beside the build the town stands as before, and the log says so.
 
@@ -94,6 +96,14 @@ Left the game's shaders on the bench, right the page. The bench draws no sea of 
 | Nets, cloth, bridges and kites do not move | a sway in the kit's shader told by the piece (`PlaceStir` says how much), 3 h |
 | The cloud that pours over the saddle of an evening | the page's volume, or the mountain's own cloud led there, 4 h or more |
 | People do little, as on the page | |
+
+## After the curator's look (11:02)
+
+- **The pines** are tufts with sky between them, not plates ([the looms' street](looms-street.jpg)).
+- **The purple ground by night** was the colourless pane below; [the night](crown-night.jpg) is drawn anew.
+- **The grey slab over the reader's bench** is the weather reader's eave from below. Every slate roof of the hanging side has rafters and battens under its slates now; at that corner one sees one rafter and the slab still
+  has a straight edge.
+- **Not done:** the cold rim of a moonlit rock. The rock's shader has none, and the wall under the street stays black by night.
 
 ## Found on the way
 

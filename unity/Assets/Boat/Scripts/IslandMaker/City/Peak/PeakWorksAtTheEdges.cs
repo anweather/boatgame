@@ -198,22 +198,30 @@ public static partial class PeakWorks
         var wind = new Vector3(0.93f, 0f, -0.36f);
         Vector3 Trunk(float t) => Vector3.up * (high * (t - 0.12f * t * t)) + wind * (lean * high * 0.32f * t * t) + new Vector3(-0.36f, 0f, -0.93f) * (0.22f * Mathf.Sin(t * 6f + form));
         g.Tube(Enumerable.Range(0, 9).Select(k => Trunk(k / 8f)).ToArray(), t => 0.17f * (1.15f - 0.95f * t), 7, (_, _) => CityLooks.TreeBark, (a, t) => 1f + 0.16f * Mathf.Sin(3f * a + 9f * t));
-        void Pad(Vector3 at, float wide, int salt)
+        void Tuft(Vector3 at, float round, int salt)
         {
-            const int sides = 11;
+            const int sides = 6;
             Vector3 P(int i, int j)
             {
-                float a = 2f * Mathf.PI * (i % sides) / sides, u = j / 4f, R = wide * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.04f + 0.92f * u)) * (0.8f + 0.4f * U(salt, i % sides, 9732));
-                return at + new Vector3(Mathf.Cos(a) * R, wide * 0.2f * Mathf.Cos(Mathf.PI * u) * (u < 0.5f ? 1f : 0.45f), Mathf.Sin(a) * R * 0.86f);
+                float a = 2f * Mathf.PI * (i % sides + 0.4f * U(salt, 1, 9732)) / sides, u = j / 3f, R = round * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.05f + 0.9f * u)) * (0.7f + 0.6f * U(salt, i % sides + 7 * j, 9732));
+                return at + new Vector3(Mathf.Cos(a) * R, round * 0.42f * Mathf.Cos(Mathf.PI * u), Mathf.Sin(a) * R);
             }
-            g.Sheet(sides, 4, P, (i, j) => j > 1 ? CityLooks.LeafDeep : U(salt + j, i, 9733) < 0.7f ? CityLooks.Leaf : CityLooks.LeafDeep, true, true);
-            for (int k = 0; k < 46; k++)
+            g.Sheet(sides, 3, P, (i, j) => j > 1 || U(salt + j, i, 9733) < 0.35f ? CityLooks.LeafDeep : CityLooks.Leaf, true, true);
+            for (int k = 0; k < 13; k++)
             {
-                float a = 6.283f * U(salt, k, 9734), d = Mathf.Sqrt(U(salt, k, 9735)) * wide;
-                Vector3 root = at + new Vector3(Mathf.Cos(a) * d, wide * 0.17f * (1f - d * d / (wide * wide)), Mathf.Sin(a) * d * 0.86f), up = new Vector3(Mathf.Cos(a) * 0.5f * d / wide, 0.8f, Mathf.Sin(a) * 0.5f * d / wide).normalized * (0.16f + 0.12f * U(salt, k, 9736)), side = Vector3.Cross(up, new Vector3(Mathf.Sin(k * 2.4f), 0.2f, Mathf.Cos(k * 2.4f))).normalized * 0.07f;
-                string look = k % 4 == 0 ? CityLooks.LeafLight : CityLooks.Leaf;
-                g.Facet(root - side, root + up, root + side, look);
-                g.Facet(root - side, root + side, root + up, look);
+                float a = 6.283f * U(salt, k, 9734), rises = -0.25f + 1.2f * U(salt, k, 9735);
+                Vector3 way = new Vector3(Mathf.Cos(a), rises, Mathf.Sin(a)).normalized, root = at + Vector3.Scale(way, new Vector3(round * 0.72f, round * 0.34f, round * 0.72f)), tip = root + way * (0.17f + 0.16f * U(salt, k, 9736)), side = Vector3.Cross(way, new Vector3(-way.z, 0.6f, way.x)).normalized * 0.045f;
+                string look = k % 4 == 0 ? CityLooks.LeafLight : k % 3 == 0 ? CityLooks.LeafDeep : CityLooks.Leaf;
+                g.Facet(root - side, tip, root + side, look);
+                g.Facet(root - side, root + side, tip, look);
+            }
+        }
+        void Pad(Vector3 at, float wide, int salt)
+        {
+            for (int k = 0; k < 6; k++)
+            {
+                float a = 6.283f * (k + 0.55f * U(salt, k, 9737)) / 5f, d = k == 5 ? 0f : wide * (0.52f + 0.26f * U(salt, k, 9738));
+                Tuft(at + new Vector3(Mathf.Cos(a) * d, wide * (k == 5 ? 0.12f : 0.14f * (U(salt, k, 9739) - 0.5f)), Mathf.Sin(a) * d * 0.86f), wide * (0.27f + 0.12f * U(salt, k, 9740)), salt * 7 + k);
             }
         }
         for (int k = 0; k < 5 + form; k++)

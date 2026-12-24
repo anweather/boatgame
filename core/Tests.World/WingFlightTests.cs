@@ -168,13 +168,14 @@ public class WingFlightTests
         day.wind = new Vector2(blows, 0f);
         var f = Leapt(day);
         var pilot = new WingPilot { to = new Vector2(-3000f, -5000f), glides = true };
-        float x60 = 0f;
+        f.rock = (a, b) => b.x > 40f && Mathf.Abs(b.z - 111f) < 600f;
+        var x60 = Vector3.zero;
         Down(f, (g, dt) =>
         {
-            if (g.Aloft < 60f) x60 = g.wing.at.x;
+            if (g.Aloft < 60f) x60 = g.wing.at;
             return pilot.Wishes(g, dt);
         });
-        Assert.Less(x60, -350f, "a minute on it hangs before the wall");
+        Assert.Greater(new Vector2(x60.x - 22f, x60.z - 111f).magnitude, 350f, "a minute on it hangs before the wall");
         Assert.AreNotEqual(WingComesDown.InTheNets, f.Ended);
         Assert.Less(day.Air.Blows(new Vector3(-3000f, 2200f, 0f)).magnitude, 3.2f);
         Assert.Greater(day.Air.Blows(new Vector3(-3000f, 900f, 0f)).x, 6f);

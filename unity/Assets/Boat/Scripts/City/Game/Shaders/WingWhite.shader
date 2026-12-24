@@ -1,9 +1,14 @@
 // The white within a cloud, round whoever flies in it under a wing of sailcloth (brief 412; the page's rags,
 // tools/walk-page/page/cloth-wing.js): three shells of rags at 9, 24 and 60 m, two noises each, that slide past at their own pace as one
 // goes, lighter overhead and towards the sun, in the light the sky has.
-// Drawn by City/Game/WingWhite only while the eye is within a cloud, over everything further off than its round.
+// Drawn by City/Game/WingWhite only while the eye is within a cloud, over everything further off than its
+// round; wholly within one it writes its depth before the sky is drawn, so that nothing behind it is worked out at all.
 Shader "Boat/Wing White"
 {
+    Properties
+    {
+        [HideInInspector] _ZWrite ("Hides what is beyond", Float) = 0
+    }
     SubShader
     {
         Tags { "RenderType" = "Transparent" "Queue" = "Transparent+100" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
@@ -13,7 +18,7 @@ Shader "Boat/Wing White"
             Name "White"
             Tags { "LightMode" = "UniversalForward" }
             Blend SrcAlpha OneMinusSrcAlpha
-            ZWrite Off
+            ZWrite [_ZWrite]
             ZTest LEqual
             Cull Off
 
@@ -26,6 +31,7 @@ Shader "Boat/Wing White"
 
             CBUFFER_START(UnityPerMaterial)
             float _Deep;
+            float _ZWrite;
             CBUFFER_END
 
             static const float RagsGo = 0.92, WhiteOverSky = 1.15, TowardsSun = 0.22;
@@ -77,6 +83,37 @@ Shader "Boat/Wing White"
                 half3 sky = SampleSH(half3(0.0, 1.0, 0.0)), sun = _MainLightColor.rgb;
                 half3 white = (sky * WhiteOverSky + sun * 0.12) * light + sun * TowardsSun * pow(saturate(dot(ray, _MainLightPosition.xyz)), 3.0);
                 return half4(white, saturate(_Deep * (1.0 + thick)));
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite [_ZWrite]
+            ColorMask 0
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "../../../Air/Shaders/AiredLit.hlsl"
+
+            CBUFFER_START(UnityPerMaterial)
+            float _Deep;
+            float _ZWrite;
+            CBUFFER_END
+
+            float4 Vert(float4 at : POSITION) : SV_POSITION
+            {
+                return BentClip(TransformObjectToWorld(at.xyz));
+            }
+
+            half4 Frag() : SV_Target
+            {
+                return 0;
             }
             ENDHLSL
         }

@@ -1,35 +1,40 @@
 using UnityEngine;
 
-// The white of a cloud round whoever flies within it under a wing of sailcloth (brief 412): a round of a few metres about the eyes, drawn over everything beyond it, so that the wing, the hands and the drops stay and nothing else does. Outside a cloud it is not there at all; while it hides everything the sky's own clouds are not traced (Sky.eyeInTheWhite).
+// The white of a cloud round whoever flies within it under a wing of sailcloth (brief 412): a round of a few metres about the eyes, drawn over everything beyond it, so that the wing, the hands and the drops stay and nothing else does. Outside a cloud it is not there at all; while it hides everything it is drawn before the sky and hides that from the card too, and the sky's own clouds are not traced (Sky.eyeInTheWhite).
 [DefaultExecutionOrder(210)]
 public sealed class WingWhite : MonoBehaviour
 {
     public const float Round = 9f, From = 0.02f, Hides = 0.97f;
+    public const int Before = 2499, After = 3100;
     const string Look = "Wing white";
-    static readonly int DeepId = Shader.PropertyToID("_Deep");
+    static readonly int DeepId = Shader.PropertyToID("_Deep"), WritesId = Shader.PropertyToID("_ZWrite");
 
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
     Transform about;
     MeshRenderer drawn;
     Mesh round;
-    MaterialPropertyBlock block;
+    Material look;
+    bool hides;
 
     public void At(float within)
     {
         bool on = within > From;
-        Tells(within >= Hides);
         if (about == null && !on) return;
         if (about == null) Makes();
+        Tells(within >= Hides);
         if (drawn.enabled != on) drawn.enabled = enabled = on;
         if (!on) return;
-        block.SetFloat(DeepId, within);
-        drawn.SetPropertyBlock(block);
+        look.SetFloat(DeepId, within);
     }
 
     void Tells(bool hidden)
     {
         if (theSky.InScene is { } sky) sky.eyeInTheWhite = hidden;
+        if (look == null || hidden == hides) return;
+        hides = hidden;
+        look.SetFloat(WritesId, hidden ? 1f : 0f);
+        look.renderQueue = hidden ? Before : After;
     }
 
     void Makes()
@@ -43,10 +48,9 @@ public sealed class WingWhite : MonoBehaviour
         round.bounds = new Bounds(Vector3.zero, Vector3.one * 2f);
         about.gameObject.AddComponent<MeshFilter>().sharedMesh = round;
         drawn = about.gameObject.AddComponent<MeshRenderer>();
-        drawn.sharedMaterial = Resources.Load<Material>(Look);
+        drawn.sharedMaterial = look = new Material(Resources.Load<Material>(Look)) { hideFlags = HideFlags.DontSave };
         drawn.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         drawn.receiveShadows = false;
-        block = new MaterialPropertyBlock();
         about.localScale = Vector3.one * Round;
     }
 
@@ -60,5 +64,6 @@ public sealed class WingWhite : MonoBehaviour
     {
         Tells(false);
         if (round != null) Destroy(round);
+        if (look != null) Destroy(look);
     }
 }
