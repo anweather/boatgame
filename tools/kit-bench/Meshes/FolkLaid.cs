@@ -197,6 +197,7 @@ public sealed class FolkLaid
                         Console.WriteLine($"the fish: {with.Fish(plan.site.At(p[0], p[1]), t)?.name ?? "nobody"} comes");
                         fish = with.big.On(plan.site.At(p[0], p[1])) + Vector3.up * 0.03f;
                     }
+                    if (words.FirstOrDefault(w => w.StartsWith("pet", StringComparison.Ordinal)) is { } pet) Console.WriteLine($"held: {with.Told(with.all.IndexOf(with.dog), 0, true, default, t, int.Parse(pet[3..]))}");
                     if (words.Contains("hold")) Console.WriteLine($"held: {with.Told(with.all.IndexOf(with.hens.OrderBy(h => (h.day.At(t).at - eye).magnitude).First()), 0, true, default, t)}");
                 }
                 with.Step(5000.0 + t, t, crew, null);
@@ -210,11 +211,26 @@ public sealed class FolkLaid
             for (int i = 0; i < body.indices; i += 3)
             {
                 int a = body.tris[i], b = body.tris[i + 1], c = body.tris[i + 2];
-                Color x = body.colours[a], y = body.colours[b], z = body.colours[c], mean = new((x.r + y.r + z.r) / 3f, (x.g + y.g + z.g) / 3f, (x.b + y.b + z.b) / 3f);
-                byte Of(float much) => (byte)(Mathf.RoundToInt(Mathf.Pow(Mathf.Clamp01(much), 1f / 2.2f) * 63f) * 4);
-                Face(frames[f], body.verts[a], body.verts[b], body.verts[c], body.normals[a], body.normals[b], body.normals[c], Uv(new Color32(Of(mean.r), Of(mean.g), Of(mean.b), 255)));
+                Shaded(frames[f], (body.verts[a], body.normals[a], body.colours[a]), (body.verts[b], body.normals[b], body.colours[b]), (body.verts[c], body.normals[c], body.colours[c]), 3);
             }
         }
+    }
+
+    void Shaded(Scene.Plain to, (Vector3 at, Vector3 up, Color c) a, (Vector3 at, Vector3 up, Color c) b, (Vector3 at, Vector3 up, Color c) c, int deep)
+    {
+        static float Apart(Color p, Color q) => Mathf.Abs(p.r - q.r) + Mathf.Abs(p.g - q.g) + Mathf.Abs(p.b - q.b);
+        static (Vector3, Vector3, Color) Half((Vector3 at, Vector3 up, Color c) p, (Vector3 at, Vector3 up, Color c) q) => ((p.at + q.at) * 0.5f, (p.up + q.up) * 0.5f, new Color((p.c.r + q.c.r) * 0.5f, (p.c.g + q.c.g) * 0.5f, (p.c.b + q.c.b) * 0.5f));
+        if (deep > 0 && Mathf.Max(Apart(a.c, b.c), Mathf.Max(Apart(b.c, c.c), Apart(a.c, c.c))) > 0.06f)
+        {
+            var (ab, bc, ca) = (Half(a, b), Half(b, c), Half(c, a));
+            Shaded(to, a, ab, ca, deep - 1);
+            Shaded(to, ab, b, bc, deep - 1);
+            Shaded(to, ca, bc, c, deep - 1);
+            Shaded(to, ab, bc, ca, deep - 1);
+            return;
+        }
+        byte Of(float x, float y, float z) => (byte)(Mathf.RoundToInt(Mathf.Pow(Mathf.Clamp01((x + y + z) / 3f), 1f / 2.2f) * 31f) * 8);
+        Face(to, a.at, b.at, c.at, a.up, b.up, c.up, Uv(new Color32(Of(a.c.r, b.c.r, c.c.r), Of(a.c.g, b.c.g, c.c.g), Of(a.c.b, b.c.b, c.c.b), 255)));
     }
 
     Vector3? fish;

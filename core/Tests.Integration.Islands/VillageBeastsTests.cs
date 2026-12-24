@@ -242,7 +242,11 @@ public class VillageBeastsTests
     public void TheGoatsLieDownBeforeWindAndNeverElseByDay()
     {
         var v = Made(3, (14, TalkSign.WindRising));
-        foreach (var g in v.goats) Assert.Greater(Pose(v, g, 13.8f * Hour).rest, 0.9f, g.name);
+        foreach (var g in v.goats)
+        {
+            TestContext.Out.WriteLine($"{g.name} lies at {plan.site.Local(Flat(Pose(v, g, 13.8f * Hour).at))}");
+            Assert.Greater(Pose(v, g, 13.8f * Hour).rest, 0.9f, g.name);
+        }
         foreach (var g in fair.goats)
             for (float t = 6.5f * Hour; t < 18.5f * Hour; t += 2f) Assert.Less(Pose(fair, g, t).rest, 0.1f, $"{g.name} at {t / Hour:0.0}");
         var leans = fair.goats[1];
@@ -421,6 +425,7 @@ public class VillageBeastsTests
     public void EachHenHasHerOwnPlaceOnThePoleAndInTheDust()
     {
         Assert.AreEqual(2, fair.poles.Count);
+        foreach (var pole in fair.poles) TestContext.Out.WriteLine($"a pole from {plan.site.Local(Flat(pole[0]))} to {plan.site.Local(Flat(pole[^1]))}, {pole[0].y - fair.small.height(Flat(pole[0])):0.00} m up");
         var again = Made(5);
         foreach (var h in fair.hens.Append(fair.cock))
         {
@@ -447,7 +452,7 @@ public class VillageBeastsTests
             foreach (int who in new[] { HomeCast.Neth, HomeCast.Zer })
                 Assert.Greater((fair.alive.life.Now(fair.alive.life.people[who], t).at - benched[0].path[0]).magnitude, 1.5f, "while nobody sits there");
         var shade = green.day.stays.Concat(fair.goats[1].day.stays).Where(s => s.why == "in the shade at noon").ToList();
-        o.WriteLine($"on the bench at {benched[0].from / Hour:0.00}, {shade.Count} times in the shade, {fair.goats[1].day.stays.Count(s => s.does == BeastDoes.Rear)} times on her hind legs");
+        o.WriteLine($"on the bench at {benched[0].from / Hour:0.00}, {shade.Count} times in the shade, {fair.goats[1].day.stays.Count(s => s.does == BeastDoes.Rear)} times on her hind legs, first {fair.goats[1].day.stays.First(s => s.does == BeastDoes.Rear && s.from > 9f * Hour).from / Hour:0.000}");
         foreach (var s in shade) Assert.IsFalse(fair.InSun(s.path[0] + Vector3.up * 0.5f, fair.alive.HourAt((s.from + s.to) * 0.5f)));
         Assert.Greater(fair.goats[1].day.stays.Count(s => s.does == BeastDoes.Rear), 4);
     }

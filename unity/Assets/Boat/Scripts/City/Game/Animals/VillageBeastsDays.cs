@@ -254,30 +254,31 @@ public sealed partial class VillageBeasts
     }
 
     public const int PoleHolds = 5;
-    const float PoleUp = 0.36f, HenHigh = 0.34f, HenWide = 0.31f;
+    const float PoleUp = 0.42f, HenWide = 0.31f;
 
     public readonly List<Vector3[]> poles = new();
 
     (Vector3[], Vector2) Pole(HomeHut h, int holds)
     {
-        for (int k = 0; k < 100; k++)
-        {
-            var mid = h.at + h.Front * (h.deep * 0.5f * (0.62f - 0.06f * (k % 20))) + h.Across * (k / 20 % 2 == 0 ? 1f : -1f) * (0.45f * ((k / 20 + 1) / 2));
-            var pole = new Vector3[holds];
-            bool fits = true;
-            float up = float.MaxValue;
-            for (int s = 0; s < holds; s++)
+        foreach (var way in new[] { h.Front, h.Across, -h.Across, -h.Front })
+            for (int k = 0; k < 24; k++)
             {
-                var p = mid + h.Across * (HenWide * (s - (holds - 1) * 0.5f));
-                fits &= h.UnderFloor(p, plan.Ground) > PoleUp + HenHigh && small.Free(p) && small.Free(p - h.Front * 0.45f);
-                up = Mathf.Min(up, small.height(p) + PoleUp);
-                pole[s] = new Vector3(p.x, 0f, p.y);
+                var along = new Vector2(way.y, -way.x);
+                var mid = h.at + way * (h.wide + h.deep) * 0.25f + along * (0.4f * ((k + 1) / 2) * (k % 2 == 0 ? 1f : -1f));
+                for (int s = 0; s < 40 && h.Outside(mid) < 0.75f; s++) mid += way * 0.1f;
+                var pole = new Vector3[holds];
+                bool fits = true;
+                for (int s = 0; s < holds && fits; s++)
+                {
+                    var p = mid + along * (HenWide * (s - (holds - 1) * 0.5f));
+                    fits = small.Free(p) && small.Free(p + way * 0.45f) && h.Outside(p) is > 0.5f and < 1.5f && !plan.ways.Exists(w => w.Distance(p) < 0.7f) && (h.stepFoot - p).magnitude > 1f;
+                    pole[s] = new Vector3(p.x, small.height(p) + PoleUp, p.y);
+                }
+                if (!fits || Mathf.Abs(pole[0].y - pole[holds - 1].y) > 0.35f) continue;
+                for (int s = 0; s < holds; s++) pole[s].y = Mathf.Lerp(pole[0].y, pole[holds - 1].y, s / (holds - 1f));
+                poles.Add(pole);
+                return (pole, way * 0.45f);
             }
-            if (!fits) continue;
-            for (int s = 0; s < holds; s++) pole[s].y = Mathf.Max(up, small.height(Flat(pole[s])) + 0.24f);
-            poles.Add(pole);
-            return (pole, -h.Front * 0.45f);
-        }
         return (null, default);
     }
 
@@ -314,7 +315,7 @@ public sealed partial class VillageBeasts
 
     Vector3 NightOf(Yard yard, int perch, Vector2 night) => yard.pole != null ? yard.pole[perch] : small.On(night);
 
-    static float Outward(Yard yard) => Mathf.Atan2(yard.house.Front.x, yard.house.Front.y);
+    static float Outward(Yard yard) => yard.pole != null ? Mathf.Atan2(yard.off.x, yard.off.y) : Mathf.Atan2(yard.house.Front.x, yard.house.Front.y);
 
     void Roost(BeastDay d, Yard yard, int perch, Vector2 night)
     {
@@ -361,7 +362,7 @@ public sealed partial class VillageBeasts
             }
             d.Until(t, does, null, why);
         }
-        Until(from, BeastDoes.Settle, yard.pole != null ? "on the pole under the house" : "under the house");
+        Until(from, BeastDoes.Settle, yard.pole != null ? "on the pole under the eaves" : "under the house");
         if (yard.pole != null) d.Along(new[] { small.On(Flat(yard.pole[perch]) + yard.off) }, 0.9f, true, true, "down off the pole");
         while (d.Clock < till)
         {
@@ -389,7 +390,7 @@ public sealed partial class VillageBeasts
             Until(d.Clock + (dust ? 14f : 3f) + 6f * U(salt * 400 + step, 29), dust ? BeastDoes.Settle : BeastDoes.Feed, dust ? "in the dust, in her own hollow" : "in the yard");
         }
         Roost(d, yard, perch, night);
-        Until(24f * hour, BeastDoes.Settle, yard.pole != null ? "on the pole under the house" : "under the house");
+        Until(24f * hour, BeastDoes.Settle, yard.pole != null ? "on the pole under the eaves" : "under the house");
     }
 
     bool Chase(Beast hen, Yard yard, float when, int child, int salt)
@@ -624,12 +625,13 @@ public sealed partial class VillageBeasts
         d.sleeps = AshoreShapes.Curled;
         var now = night;
         float since = 0f, rises = BeastMoves.Rises(b.kind);
+        bool awake = false;
         var dry = small.Nearest(At(-1.9f, -7.3f));
         void Move(float when, Perch to, bool wet)
         {
             if (when < d.Clock + 6f) when = d.Clock + 6f;
             if (to == now) return;
-            d.Until(when + rises, BeastDoes.Sleep, null, now != null ? "on the roof of " + now.hut.name : "under the sail house out of the rain");
+            d.Until(when + rises, awake && now != null ? BeastDoes.Lie : BeastDoes.Sleep, null, now != null ? "on the roof of " + now.hut.name : "under the sail house out of the rain");
             if (now != null)
             {
                 catsRoofs.Add((since, d.Clock, now));
@@ -640,7 +642,8 @@ public sealed partial class VillageBeasts
             now = to;
             if (to != null) UpTo(d, to);
             since = d.Clock;
-            d.For(BeastMoves.LiesDown(b.kind) + 2f, BeastDoes.Sleep, to != null ? to.faces : null, to != null ? "on the roof of " + to.hut.name : "under the sail house out of the rain");
+            awake = to != null && when is var w && w > Clock(12f) && w < Clock(17f);
+            d.For(BeastMoves.LiesDown(b.kind) + 2f, awake ? BeastDoes.Lie : BeastDoes.Sleep, to != null ? to.faces : null, to != null ? "on the roof of " + to.hut.name : "under the sail house out of the rain");
         }
         foreach (float h in new[] { 7.2f, 9.7f, 12.3f, 14.6f, 16.4f })
         {
@@ -711,7 +714,7 @@ public sealed partial class VillageBeasts
             {
                 var way = leans ? HomeVillageSite.Compass(Mathf.Atan2(toFlowers.x, toFlowers.y) * Mathf.Rad2Deg + 50f * (Kept(k, 43) - 0.5f)) : HomeVillageSite.Compass(360f * Kept(k, 43));
                 var p = stake + way * (leans ? reach : reach * Mathf.Sqrt(0.08f + 0.92f * Kept(k, 44)));
-                if (big.Free(p) && big.Clear(stake + way * 0.3f, p)) spots.Add(p);
+                if (big.Free(p) && big.Clear(stake + way * 0.3f, p) && (p - bench).magnitude > 1.9f) spots.Add(p);
             }
             if (spots.Count == 0) spots.Add(big.Nearest(stake + toFlowers * 2f));
             var night = spots[0];
@@ -724,7 +727,7 @@ public sealed partial class VillageBeasts
             goats.Add(b);
             var d = b.day;
             d.Until(Clock(5.7f + 0.3f * g), BeastDoes.Lie, Level(night, d.Facing), "on her rope");
-            var shaded = Shaded(stake, spots);
+            var shaded = Shaded(stake, spots, bench);
             float climbs = leans ? float.NaN : OffTheBench(bench);
             int step = 0;
             while (d.Clock < Clock(18.9f))
@@ -732,6 +735,7 @@ public sealed partial class VillageBeasts
                 step++;
                 if (WindSoon(d.Clock))
                 {
+                    if ((d.Flat - bench).magnitude < 1.9f) d.Go(night, 0.8f, why: "to lie down");
                     float to = d.Clock + BeastMoves.LiesDown(b.kind) + BeastMoves.Rises(b.kind) + 2f;
                     while (to < Clock(18.9f) && WindSoon(to)) to += 3f;
                     d.Until(to, BeastDoes.Lie, Level(d.Flat, d.Facing), "down before the wind");
@@ -773,7 +777,7 @@ public sealed partial class VillageBeasts
         return Mathf.Cos(along - faces) >= 0f ? along : along + Mathf.PI;
     }
 
-    List<Vector2> Shaded(Vector2 stake, List<Vector2> spots)
+    List<Vector2> Shaded(Vector2 stake, List<Vector2> spots, Vector2 bench)
     {
         var shaded = new List<Vector2>();
         bool Dark(Vector2 p) => !InSun(big.On(p) + Vector3.up * 0.5f, NoonFrom + 0.4f) && !InSun(big.On(p) + Vector3.up * 0.5f, 12.4f) && !InSun(big.On(p) + Vector3.up * 0.5f, NoonTo - 0.4f);
@@ -782,7 +786,7 @@ public sealed partial class VillageBeasts
         for (int k = 0; k < 120 && shaded.Count < 4; k++)
         {
             var p = stake + HomeVillageSite.Compass(k * 137.5f) * ((RopeOf - 0.5f) * Mathf.Sqrt(k / 120f));
-            if (big.Free(p) && big.Clear(stake, p) && Dark(p)) shaded.Add(p);
+            if (big.Free(p) && big.Clear(stake, p) && (p - bench).magnitude > 1.9f && Dark(p)) shaded.Add(p);
         }
         return shaded;
     }
