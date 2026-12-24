@@ -12,7 +12,7 @@ public sealed class WeatherMapBake
     public readonly byte[] storms = new byte[Texels * Texels];
     public readonly byte[] tops = new byte[CeilingCells * CeilingCells], storm = new byte[CeilingCells * CeilingCells], rain = new byte[CeilingCells * CeilingCells], overcast = new byte[CeilingCells * CeilingCells];
     public readonly float[] damp = new float[CeilingCells * CeilingCells], wilds = new float[CloudWilds.Cells * CloudWilds.Cells * 4];
-    readonly CloudWilds wild = new();
+    public readonly CloudWilds wild = new();
     public readonly WeatherCells.Systems systems = new();
     int seed;
     float x0, z0, texel;
@@ -81,7 +81,9 @@ public sealed class WeatherMapBake
         Array.Clear(overcast, 0, overcast.Length);
         GatherOvercast(drawn, overcast);
         Damp(drawn, sheets, plain, damp);
-        if (!plain) wild.Fill(drawn, sheets, texel * Texels, wilds);
+        if (plain) return;
+        wild.Fill(drawn, sheets, texel * Texels);
+        wild.Into(wilds);
     }
 
     public static uint Weather(WeatherCells.Local seen) => Packed(B(seen.humidity), B(seen.tops), B(seen.Dark), B(seen.overcast));
