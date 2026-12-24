@@ -7,6 +7,7 @@ using UnityEngine;
 public sealed class SongInPlay : MonoBehaviour
 {
     public const float LooksEvery = 0.2f, TellsEvery = 3f, NearTheFire = 90f, AshoreWithin = 260f, FarFrom = 1500f, EyesUp = 1.6f;
+    public const int Rows = 415;
 
     public static SongInPlay Instance { get; private set; }
 
@@ -29,6 +30,20 @@ public sealed class SongInPlay : MonoBehaviour
         if (!SongPieces.InPlay || Instance != null || Islands.Instance == null) return;
         Instance = new GameObject("The old song").AddComponent<SongInPlay>();
         DontDestroyOnLoad(Instance.gameObject);
+        MenuRows.Place(Rows, true, add =>
+        {
+            if (Instance == null || Instance.Keeping == null || !Shared.Keeper || Instance.Keeping.Story.NextByHand == SongStory.Nobody) return;
+            add($"The old song: line {Instance.Keeping.Story.NextByHand + 1} known, whoever has it come home", Instance.NextLine);
+        });
+    }
+
+    void NextLine()
+    {
+        var story = Keeping.Story;
+        if (!story.KnowsTheNextByHand()) return;
+        Keeping = new SongKeeping(new SongTold(story), Between);
+        changed = true;
+        Debug.Log("SONG set by the Debug page: " + story.Text());
     }
 
     void Awake()

@@ -75,11 +75,35 @@ public sealed class SongStory
         if (lines <= 1) return;
         for (int line = 0; line < SongPieces.Lines; line++)
         {
-            if (!lines.ToString(CultureInfo.InvariantCulture).Contains((char)('1' + line)) || keepers.Find(k => k.line == line) is var k && k.line != line) continue;
-            Heard.Heard(k.place);
-            Heard.CameHome();
-            if (k.comesHome) homeOn[k.place] = 0;
+            if (lines.ToString(CultureInfo.InvariantCulture).Contains((char)('1' + line))) KnownByHand(line);
         }
+    }
+
+    void KnownByHand(int line)
+    {
+        int at = keepers.FindIndex(k => k.line == line);
+        if (at < 0 || Heard.Knows(line)) return;
+        Heard.Heard(keepers[at].place);
+        Heard.CameHome();
+        if (keepers[at].comesHome) homeOn[keepers[at].place] = 0;
+    }
+
+    public int NextByHand
+    {
+        get
+        {
+            foreach (var k in keepers)
+                if (!Heard.Knows(k.line)) return k.line;
+            return Nobody;
+        }
+    }
+
+    public bool KnowsTheNextByHand()
+    {
+        int line = NextByHand;
+        if (line == Nobody) return false;
+        KnownByHand(line);
+        return Heard.Knows(line);
     }
 
     public void LandsAtTheDoor() => SeenTheDoor = true;

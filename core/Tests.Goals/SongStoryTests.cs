@@ -92,4 +92,22 @@ public class SongStoryTests
             Assert.AreEqual(0, s.Heard.Known);
         }
     }
+
+    [Test]
+    public void TheDebugPageMakesOneLineMoreKnownAtATimeNearestCityFirstUntilItIsWhole()
+    {
+        var s = new SongStory(Keepers);
+        var lines = new List<int>();
+        while (s.NextByHand != SongStory.Nobody)
+        {
+            lines.Add(s.NextByHand);
+            Assert.IsTrue(s.KnowsTheNextByHand());
+            s = Again(s);
+            Assert.AreEqual(lines.Count, s.Heard.Known);
+        }
+        CollectionAssert.AreEqual(new[] { SongPieces.SailLine, SongPieces.EveningLine, SongPieces.StoneLine, SongPieces.MorningLine }, lines);
+        Assert.IsTrue(s.Heard.Whole);
+        CollectionAssert.AreEqual(new[] { Second, Third, Fourth }, s.HomeOn.Keys, "whoever has a line lives at home, and the wright stays by her work");
+        Assert.IsFalse(s.KnowsTheNextByHand());
+    }
 }
