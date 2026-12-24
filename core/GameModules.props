@@ -905,6 +905,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryRooms.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryShopKit.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryShops.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/RookeryStreetKit.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryWorkBuildings.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltCityBuildings.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltCityParts.cs"                    Module="islandmaker" />
