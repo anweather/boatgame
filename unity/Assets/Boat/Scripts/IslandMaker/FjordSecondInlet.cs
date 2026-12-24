@@ -8,7 +8,7 @@ public static class FjordSecondInlet
     public const float SecondMouthDeep = -42f, SecondHeadDeep = -20f, DeltaTop = 0.35f;
     public const float SecondSill = -7f, SecondNarrows = 0.42f, SecondNarrowsDeep = -13f, SecondWinds = 55f, SecondWave = 720f;
 
-    internal static Vector2[] SecondLine(this FjordIsland f, float bend, out Vector2 apex)
+    internal static Vector2[] SecondLine(FjordIsland f, float bend, out Vector2 apex)
     {
         var points = new List<Vector2> { f.secondMouth - f.secondWay * FjordIsland.SecondOut, f.secondMouth };
         var side = new Vector2(f.secondWay.y, -f.secondWay.x);
@@ -36,14 +36,14 @@ public static class FjordSecondInlet
         return points.ToArray();
     }
 
-    internal static Vector2[] SecondLane(this FjordIsland f)
+    internal static Vector2[] SecondLane(FjordIsland f)
     {
         var lane = new List<Vector2> { f.secondMouth - f.secondWay * FjordIsland.LaneSeaOut };
-        for (float s = 0f; s <= f.secondLength * 0.5f; s += 25f) lane.Add(f.SecondAt(s));
+        for (float s = 0f; s <= f.secondLength * 0.5f; s += 25f) lane.Add(SecondAt(f, s));
         return lane.ToArray();
     }
 
-    public static float SecondHalf(this FjordIsland f, float s, float side)
+    public static float SecondHalf(FjordIsland f, float s, float side)
     {
         float t = Mathf.Clamp01(s / f.secondLength);
         float half = Mathf.Lerp(FjordIsland.SecondReach, FjordIsland.SecondHeadHalf, Mathf.Pow(t, 3f));
@@ -54,7 +54,7 @@ public static class FjordSecondInlet
         return Mathf.Lerp(half, FjordIsland.SecondHeadHalf, FjordGround.Ease(Mathf.Clamp01((s - f.secondLength + 220f) / 200f)));
     }
 
-    public static float SecondBottom(this FjordIsland f, float s)
+    public static float SecondBottom(FjordIsland f, float s)
     {
         float t = Mathf.Clamp01((s - f.secondShore) / (f.secondLength - f.secondShore));
         float bottom = Mathf.Lerp(-24f, SecondHeadDeep, t) + (SecondMouthDeep + 24f) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(1.25f * t));
@@ -62,7 +62,7 @@ public static class FjordSecondInlet
         return Mathf.Lerp(bottom, SecondSill, s < f.secondShore + 20f ? 1f : Mathf.Exp(-FjordIsland.Sq((s - f.secondShore - 20f) / 75f)));
     }
 
-    public static Vector2 SecondAt(this FjordIsland f, float s)
+    public static Vector2 SecondAt(FjordIsland f, float s)
     {
         float want = s + FjordIsland.SecondOut, run = 0f;
         for (int k = 1; k < f.secondLine.Length; k++)
@@ -74,17 +74,17 @@ public static class FjordSecondInlet
         return f.secondLine[f.secondLine.Length - 1];
     }
 
-    public static float Second(this FjordIsland f, Vector2 q, float fell, out float wall, out Vector2 down)
+    public static float Second(FjordIsland f, Vector2 q, float fell, out float wall, out Vector2 down)
     {
         wall = 0f;
         down = Vector2.zero;
         float d = FjordValley.Nearest(f.secondLine, q, out float along, out var near);
         float s = along - FjordIsland.SecondOut;
-        var ahead = f.SecondAt(s + 4f) - f.SecondAt(s - 4f);
+        var ahead = SecondAt(f, s + 4f) - SecondAt(f, s - 4f);
         float side = ahead.x * (q.y - near.y) - ahead.y * (q.x - near.x);
-        float half = f.SecondHalf(s, side);
+        float half = SecondHalf(f, s, side);
         if (d > half * 1.9f) return 1e4f;
-        float bottom = f.SecondBottom(s) + 1.5f * TestGround.Noise(q.x / 40f, q.y / 40f, 1690);
+        float bottom = SecondBottom(f, s) + 1.5f * TestGround.Noise(q.x / 40f, q.y / 40f, 1690);
         var from = q - f.secondApex;
         float r = from.magnitude;
         var way = r > 1e-3f ? from / r : Vector2.up;

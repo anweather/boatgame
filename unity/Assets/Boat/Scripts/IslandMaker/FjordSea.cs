@@ -12,7 +12,7 @@ public static class FjordSea
     public const float CliffShelf = 120f;
     public const float ReefOut = 420f, ReefHalf = 32f, ReefShoal = -0.7f, ReefLeast = 250f;
 
-    public static float Shelf(this FjordIsland f, Vector2 q, float d)
+    public static float Shelf(FjordIsland f, Vector2 q, float d)
     {
         float shelf = d > -34f ? 0.2f + d * 0.05f : -1.5f + (d + 34f) * ShelfDrop;
         float cliff = Mathf.Max(-3f + 0.5f * d, -21f + 0.06f * (d + 36f));
@@ -21,17 +21,17 @@ public static class FjordSea
         return Mathf.Max(shelf + 1.5f * TestGround.Noise(q.x / 160f, q.y / 160f, 1726) * Mathf.Clamp01(-d / 60f), ShelfFloor + 2f * TestGround.Noise(q.x / 90f, q.y / 90f, 1684));
     }
 
-    public static float Sea(this FjordIsland f, Vector2 q, float d)
+    public static float Sea(FjordIsland f, Vector2 q, float d)
     {
-        float shelf = f.Shelf(q, d);
-        float room = f.LaneRoom(q);
+        float shelf = Shelf(f, q, d);
+        float room = LaneRoom(f, q);
         float r = f.Relief(q) * room * Mathf.Clamp01((f.Reach - SkerryEdge - Vector2.Distance(q, FjordIsland.SiteMiddle)) / SkerryEdge);
         float rise = SkerryLeast + (SkerryMost - SkerryLeast) * Mathf.Clamp01(-d / SkerryOut);
         float rock = SkerryTop + SkerrySteep * (r - rise) + 0.8f * TestGround.Noise(q.x / 9f, q.y / 9f, 1689);
         if (rock < 0f) rock *= 4f;
         float sea = FjordGround.SoftMax(shelf + 2f * r * (1f - Mathf.Clamp01(-d / SkerryOut)), rock, 2f);
-        sea = Mathf.Max(sea, f.MouthRocks(q, d));
-        float reef = f.Reef(q, d) * room;
+        sea = Mathf.Max(sea, MouthRocks(f, q, d));
+        float reef = Reef(f, q, d) * room;
         if (reef <= 0f) return sea;
         float top = ReefShoal + 0.5f * TestGround.Noise(q.x / 15f, q.y / 15f, 1773);
         float stacks = ReefShoal + 16f * (TestGround.Noise(q.x / 24f, q.y / 24f, 1774) + 0.4f * TestGround.Noise(q.x / 8f, q.y / 8f, 1775) - 0.62f);
@@ -39,10 +39,10 @@ public static class FjordSea
         return Mathf.Max(sea, Mathf.Lerp(sea, top, reef));
     }
 
-    public static float MouthRocks(this FjordIsland f, Vector2 q, float d)
+    public static float MouthRocks(FjordIsland f, Vector2 q, float d)
     {
         if (f.secondLane == null || d > -15f) return -1e4f;
-        float near = Mathf.Exp(-FjordIsland.Sq(Vector2.Distance(q, f.SecondAt(f.secondShore)) / 230f));
+        float near = Mathf.Exp(-FjordIsland.Sq(Vector2.Distance(q, FjordSecondInlet.SecondAt(f, f.secondShore)) / 230f));
         if (near < 0.05f) return -1e4f;
         float clear = Mathf.Clamp01((FjordIsland.ToLine(f.secondLane, q) - SecondLaneClear - 45f) / 25f) * Mathf.Clamp01((-d - 15f) / 30f);
         if (clear <= 0f) return -1e4f;
@@ -50,7 +50,7 @@ public static class FjordSea
         return rock < 0f ? 4f * rock : rock;
     }
 
-    public static float Reef(this FjordIsland f, Vector2 q, float d)
+    public static float Reef(FjordIsland f, Vector2 q, float d)
     {
         if (d > -ReefLeast + ReefHalf) return 0f;
         float shore = Vector2.Distance(q, FjordIsland.SiteMiddle) + d;
@@ -63,7 +63,7 @@ public static class FjordSea
         return FjordGround.Ease(band) * broken * flat;
     }
 
-    public static float LaneRoom(this FjordIsland f, Vector2 q)
+    public static float LaneRoom(FjordIsland f, Vector2 q)
     {
         float ragged = 25f * TestGround.Noise(q.x / 140f, q.y / 140f, 1727);
         float main = FjordValley.Segment(f.mainLane[0], f.mainLane[1], q) - SkerryLaneClear + ragged;
@@ -71,9 +71,9 @@ public static class FjordSea
         return FjordGround.Ease(Mathf.Clamp01(Mathf.Min(main, second) / SkerryFade));
     }
 
-    public static float SeaSide(this FjordIsland f, Vector2 q, float d)
+    public static float SeaSide(FjordIsland f, Vector2 q, float d)
     {
-        float sea = f.Sea(q, d);
+        float sea = Sea(f, q, d);
         if (-d > ChannelOut) return sea;
         float across = FjordValley.Segment(f.mainMouth - f.mainOut * 150f, f.mainMouth + f.mainOut * ChannelOut, q);
         float channel = -ChannelDeep + Mathf.Max(0f, across - ChannelHalf) * 0.4f;

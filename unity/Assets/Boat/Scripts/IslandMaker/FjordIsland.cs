@@ -59,13 +59,13 @@ public sealed class FjordIsland
         secondLength = Mathf.Lerp(SecondLeast, SecondMost, U(9));
         summits = Summits();
         through = Through();
-        secondLine = this.SecondLine(-(8f + 12f * U(10)), out secondApex);
+        secondLine = FjordSecondInlet.SecondLine(this, -(8f + 12f * U(10)), out secondApex);
         secondLineLength = Length(secondLine);
         secondShore = -SecondOut;
-        while (secondShore < 300f && Inland(this.SecondAt(secondShore)) < 0f) secondShore += 5f;
+        while (secondShore < 300f && Inland(FjordSecondInlet.SecondAt(this, secondShore)) < 0f) secondShore += 5f;
         mainLane = MainLane();
-        secondLane = this.SecondLane();
-        this.Valleys();
+        secondLane = FjordSecondInlet.SecondLane(this);
+        FjordValleys.Valleys(this);
     }
 
     internal float U(int k) => Seeded.Unit(seed, 168, k);
@@ -83,6 +83,8 @@ public sealed class FjordIsland
 
     public float Reach => LandReach + SeaRound;
 
+    public FjordCover Cover(Vector2 island) => FjordCovers.Cover(this, island);
+
     public float Height(Vector2 island) => site.Blended(island, Own);
 
     public float Own(Vector2 island) => OwnSite(site.ToSite(island));
@@ -92,7 +94,7 @@ public sealed class FjordIsland
     public float OwnSite(Vector2 q, out float inland)
     {
         inland = Inland(q);
-        if (inland < -SillReach) return this.SeaSide(q, inland);
+        if (inland < -SillReach) return FjordSea.SeaSide(this, q, inland);
         float fell = Plateau(q);
         float h = Land(q, inland, fell, out float on, out var down);
         if (inland > 60f)
@@ -125,7 +127,7 @@ public sealed class FjordIsland
             down = passDown;
         }
         h = SoftMin(h, pass, Soft(h, pass, ToTroughs));
-        float second = this.Second(q, fell, out float secondWall, out var secondDown);
+        float second = FjordSecondInlet.Second(this, q, fell, out float secondWall, out var secondDown);
         if (second < h)
         {
             on = Mathf.Lerp(on, secondWall, Mathf.Clamp01((h - second) / ToTroughs));
@@ -138,7 +140,7 @@ public sealed class FjordIsland
         h = Grained(q, h, on * bare, down) - gully * Mathf.Clamp01((h - 3f) / 12f);
         foreach (var v in valleys)
             if (v.Near(q) && v.InTarn(q, h, out float level)) h = level;
-        if (inland < 0f) h = Mathf.Lerp(h, this.SeaSide(q, inland), FjordGround.Ease(Mathf.Clamp01(-inland / SillReach)));
+        if (inland < 0f) h = Mathf.Lerp(h, FjordSea.SeaSide(this, q, inland), FjordGround.Ease(Mathf.Clamp01(-inland / SillReach)));
         return h;
     }
 
@@ -215,10 +217,10 @@ public sealed class FjordIsland
     {
         on = 0f;
         down = (q - SiteMiddle).normalized;
-        if (d < 0f) return this.Sea(q, d);
+        if (d < 0f) return FjordSea.Sea(this, q, d);
         float w = StrandWidth(q);
         float up = d - w;
-        float knobs = Mathf.Clamp(this.Sea(q, -0.01f) - 0.2f, 0f, 7f) * Mathf.Clamp01(1f - up / 120f);
+        float knobs = Mathf.Clamp(FjordSea.Sea(this, q, -0.01f) - 0.2f, 0f, 7f) * Mathf.Clamp01(1f - up / 120f);
         float rough = 0.6f * (TestGround.Noise(q.x / 23f + strandNoise.x, q.y / 23f, 1685) + 0.5f * TestGround.Noise(q.x / 7f, q.y / 7f + strandNoise.y, 1686));
         float strand = 0.2f + StrandTop * FjordGround.Ease(Mathf.Clamp01(d / Mathf.Max(8f, w))) + rough * Mathf.Clamp01(d / 25f) + knobs;
         strand = Sounds(q, d, w, strand);

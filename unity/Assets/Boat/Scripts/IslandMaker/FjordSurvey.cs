@@ -100,7 +100,7 @@ public static class FjordSurvey
         var head = f.site.ToIsland(VillageSlipHead);
         var way = f.site.IslandWay((FjordIsland.VillageSlipFoot - VillageSlipHead).normalized);
         float from = Vector2.Distance(VillageSlipHead, FjordIsland.VillageSlipFoot) + 4f;
-        bool lands = IslandCheck.Landable(p => f.Height(head + p), p => f.GroundAt(head + p), way, from, out var at);
+        bool lands = IslandCheck.Landable(p => f.Height(head + p), p => FjordCovers.GroundAt(f, head + p), way, from, out var at);
         shore = f.site.ToSite(head + at);
         return lands;
     }
