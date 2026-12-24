@@ -305,6 +305,7 @@
     <GameModuleFile Include="$(Game)ValleyChem/ValleyCellLook.cs"                         Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyCells.cs"                            Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyChemistry.cs"                        Module="valleychem" />
+    <GameModuleFile Include="$(Game)ValleyChem/ValleyRest.cs"                             Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyWind.cs"                             Module="valleychem" />
     <GameModuleFile Include="$(Game)Patches/PatchChanges.cs"                              Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchDials.cs"                                Module="patches" />

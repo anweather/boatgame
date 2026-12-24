@@ -10,3 +10,4 @@ Save/KeptWriting.cs writes a save on a worker's thread (LowWork, Task.Wait) and 
 Save/RunMark.cs the mark of a program's run and its log copied from a folder: a process and files, which a page has not
 Kit/PaintingFile.cs reads and writes files, and a page has none of its own
 City/Game/HomeVillageShapes.cs is begun on a worker's thread as the game starts (LowWork) and waited for, and a page has one thread
+ValleyChem/ValleyRest.cs asks the chemistry core (Chem.World), a package of its own that no page is given
