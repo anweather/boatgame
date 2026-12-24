@@ -129,20 +129,22 @@ function main() {
     pieces.forEach((p, i) => writeFileSync(join(out, 'people', `${i}.json`), JSON.stringify(p)));
     copyFileSync(join(from, 'people/home/0.json'), join(out, 'people/home/0.json'));
   }
-  const home = opened(join(from, 'home-village')), later = readdirSync(join(from, 'home-village')).filter((f) => f.startsWith('later'));
+  const home = opened(join(from, 'home-village'));
   for (const place of list.places) {
     const to = join(out, place.key), { kind } = place.rumour;
     rmSync(to, { recursive: true, force: true });
     mkdirSync(to, { recursive: true });
     const parts = cut(closed(kind === 'dawn' ? dawn(place, home) : sea(place, home)), Most);
     parts.forEach((p, i) => writeFileSync(join(to, `${i}.json`), p));
-    if (kind === 'dawn') for (const f of [...later, 'paint.webp']) copyFileSync(join(from, 'home-village', f), join(to, f));
+    const rest = kind === 'dawn' ? cut(closed(opened(join(from, 'home-village'), 'later-')), Most) : [];
+    rest.forEach((p, i) => writeFileSync(join(to, `later-${i}.json`), p));
+    if (kind === 'dawn') copyFileSync(join(from, 'home-village/paint.webp'), join(to, 'paint.webp'));
     if (kind !== 'noon') writeFileSync(join(out, `talk-${place.key}.json`), JSON.stringify(talks(place)));
     writeFileSync(join(out, `sound-${place.key}.json`), JSON.stringify(sounds(place)));
     copyFileSync(join(walk, 'page/sound-the-cay-0.json'), join(out, `sound-${place.key}-0.json`));
     const picture = join(here, 'pictures', `${place.key}.jpg`);
     if (existsSync(picture)) copyFileSync(picture, join(out, `${place.key}.jpg`));
-    said.push({ key: place.key, name: place.name, line: place.line, tale: place.tale, parts: parts.length, later: kind === 'dawn' ? later.length : 0, sound: true, bytes: readdirSync(to).reduce((n, f) => n + statSync(join(to, f)).size, 0), folk: 'home', folks: 1, picture: existsSync(picture) ? `${place.key}.jpg` : null });
+    said.push({ key: place.key, name: place.name, line: place.line, tale: place.tale, parts: parts.length, later: rest.length, sound: true, bytes: readdirSync(to).reduce((n, f) => n + statSync(join(to, f)).size, 0), folk: 'home', folks: 1, picture: existsSync(picture) ? `${place.key}.jpg` : null });
   }
   writeFileSync(join(out, 'places.json'), JSON.stringify({ title: list.title, said: list.said, people: 2, places: said }, null, 1));
   const all = readdirSync(out, { recursive: true, encoding: 'utf8' }).map((f) => join(out, f)).filter((f) => !statSync(f).isDirectory()), sum = all.reduce((n, f) => n + statSync(f).size, 0);
