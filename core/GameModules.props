@@ -1065,6 +1065,10 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/WayUp.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/WornNet.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/WornStretch.cs"             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/WayUpHarbour.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/WayUpLooks.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/WayUpTown.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/WayUpTrees.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/WayUpWorks.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityBare.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityCells.cs"                             Module="islandmaker" />

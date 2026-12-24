@@ -53,7 +53,7 @@ vec3 hazed(vec3 c, vec3 at) {
   return banded(c, at, 1e5);
 }
 #define THROUGH
-#define shownThrough(p) clamp(banded(vec3(1.0), p, 1e5).g - banded(vec3(0.0), p, 1e5).g, 0.0, 1.0)`).replace('vec3 c = skyOf(normalize(way));', 'vec3 c = banded(skyOf(normalize(way)), eye + normalize(way) * 6000.0, 6000.0);');
+#define shownThrough(p) clamp(banded(vec3(1.0), p, 1e5).g - banded(vec3(0.0), p, 1e5).g, 0.0, 1.0)`).replace('n * (0.08 + 0.2 * lean) + sunWay * 0.12', 'n * (0.6 + 1.6 * lean) + sunWay * 1.6').replace('vec3 c = skyOf(normalize(way));', 'vec3 c = banded(skyOf(normalize(way)), eye + normalize(way) * 6000.0, 6000.0);');
 
 const over = {
   vert: `uniform mat4 back;
@@ -196,10 +196,11 @@ export class WayUp extends Peak {
       h.mean = mixed(mean.map((v, c) => v * k * tint[c] * (c === 2 ? 0.92 : 1)), mean, out);
       h.rise = mixed(h.rise.map((v) => v * 0.8 * k), h.rise, out);
       h.sunLight = sun.map((v) => v * mix(clear * under * 0.9 + 0.1 * light, 1, out));
-      h.high = mixed(clear ? h.high : grey.map((v) => v * 1.12), h.high, out);
-      h.low = mixed(clear ? h.low : grey.map((v) => v * 1.12), h.low, out);
+      const lid = clear ? 0 : under;
+      h.high = mixed(h.high, grey.map((v) => v * 1.12), lid);
+      h.low = mixed(h.low, grey.map((v) => v * 1.12), lid);
       h.glow = h.glow.map((v) => v * mix(clear * under + 0.6 * light, 1, out));
-      h.haze = [mix(clear ? h.haze[0] : 320 - 190 * wood, h.haze[0], out), mix(clear ? h.haze[1] : 14, h.haze[1], out)];
+      h.haze = [mix(h.haze[0], 320 - 190 * wood, lid), mix(h.haze[1], 14, lid)];
       if (h.stars) h.stars = h.stars.map((v) => v * mix(clear * under, 1, out));
       this.discs = out > 0.5 || (clear && under > 0.5);
     } else this.discs = true;
