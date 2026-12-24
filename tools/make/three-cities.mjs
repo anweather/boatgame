@@ -33,13 +33,25 @@ export function caveLines(views) {
   return caveEyes.map((n) => views.find((v) => v.name.startsWith(`${n}-`))).flatMap((v) => [`say ${v.title}`, `hour ${v.hour}`, `at ${v.eye[0]} ${(v.eye[1] - eyeHigh).toFixed(2)} ${v.eye[2]}`, 'wait 10', `look ${v.at.join(' ')}`, `shot ${v.name}`, `fps ${v.name} 5`]);
 }
 
+const cloudEyes = { market: 12, through: 12, lipnoon: 12, street: 16.5, ledge: 16.5, door: 16.5, hollow: 16.9, narrow: 16.9, kite: 16.9, whole: 16.9, lipset: 17.5, seat: 18.7, blue: 18.7, lipnight: 21, marketnight: 21, wholenight: 21 };
+export function cloudLines(seen) {
+  const views = new Map(seen.map((s) => s.split(':')).map(([name, eye, at]) => [name, { eye: eye.split(',').map(Number), at: at.split(',').join(' ') }]));
+  let hour = null;
+  return Object.entries(cloudEyes).flatMap(([name, at]) => {
+    const { eye, at: to } = views.get(name), turned = at !== hour;
+    hour = at;
+    return [...(turned ? [`hour ${at}`] : []), `at ${eye[0]} ${(eye[1] - eyeHigh).toFixed(2)} ${eye[2]}`, `look ${to}`, `wait ${turned ? 14 : 4}`, `look ${to}`, `shot ${name}`, `fps ${name} 4`];
+  });
+}
+
 async function eyesOf(city, folder, detail, more) {
   const game = path.join(folder, 'Boat.exe'), into = path.join(folder, 'eyes', `${city.name}-${detail}`), tried = path.join(into, 'eyes.txt');
   if (!existsSync(game)) { console.log(`no ${game}: node tools/make/three-cities.mjs ${folder}`); return 1; }
   rmSync(into, { recursive: true, force: true });
   mkdirSync(into, { recursive: true });
   if (city.name === 'cave') writeFileSync(tried, `${caveLines(JSON.parse(readFileSync(path.join(root, 'tools/dark-bench/hollow-views.json'), 'utf8')).views).join('\n')}\n`);
-  const by = { clouds: ['-town-try', into], sea: ['-the-deep-try', into], cave: ['-cap-town-try', tried] }[city.name];
+  if (city.name === 'clouds') writeFileSync(tried, `${cloudLines(JSON.parse(readFileSync(path.join(root, 'docs/design/studies/city-from-ground/quarters/peak/views.json'), 'utf8')).seen).join('\n')}\n`);
+  const by = { clouds: ['-cap-town-try', tried], sea: ['-the-deep-try', into], cave: ['-cap-town-try', tried] }[city.name];
   if (!by) { console.log(`${city.name} has no eyes of its own to stand at: walk it`); return 1; }
   await take('three-cities.mjs');
   const child = startGame([normalGame, ...flagsOf(city, more).filter((w) => w !== '-new-game'), ...by, '-detail', detail, '-logFile', path.join(into, 'walk.log')], { game, saves: `three-cities-${city.name}` });

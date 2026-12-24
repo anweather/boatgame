@@ -2,11 +2,13 @@
 public static class DrawnGround
 {
     public const int Quads = 64;
-    public const float FlatWithin = 0.001f;
+    public const float FlatWithin = 0.001f, TallestShade = 600f;
 
     public static int Across(int n) => (n - 1 + Quads - 1) / Quads;
 
     public static bool Flat(float tall) => tall <= FlatWithin;
+
+    public static bool Casts(float tall) => !Flat(tall) && tall <= TallestShade;
 
     public static (int from, int to) Span(int n, int k) => (k * Quads, System.Math.Min((k + 1) * Quads, n - 1));
 }

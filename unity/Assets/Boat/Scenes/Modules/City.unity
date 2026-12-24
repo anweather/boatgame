@@ -2077,6 +2077,8 @@ MonoBehaviour:
   breezeUntil: -Infinity
   gustStrikes: NaN
   gustPlace: {x: 0, y: 0}
+  smallGust: NaN
+  smallGustPlace: {x: 0, y: 0}
   gustStrength: 0
   gustLeaves: 1
   hour: 15.5

@@ -78,7 +78,18 @@ public static class GrassPlan
         return clear;
     }
 
+    public const float CoarseFrom = 6f;
+
     public static Vector3 GroundNormal(float[] heights, int n, float step, int i, int j)
+    {
+        if (step < CoarseFrom) return NormalAt(heights, n, step, i, j);
+        var sum = Vector3.zero;
+        for (int b = Mathf.Max(j - 2, 0); b <= Mathf.Min(j + 2, n - 1); b++)
+            for (int a = Mathf.Max(i - 2, 0); a <= Mathf.Min(i + 2, n - 1); a++) sum += NormalAt(heights, n, step, a, b) / (1f + (a - i) * (a - i) + (b - j) * (b - j));
+        return sum.normalized;
+    }
+
+    static Vector3 NormalAt(float[] heights, int n, float step, int i, int j)
     {
         int l = Mathf.Max(i - 1, 0), r = Mathf.Min(i + 1, n - 1), d = Mathf.Max(j - 1, 0), u = Mathf.Min(j + 1, n - 1);
         float dx = (heights[j * n + r] - heights[j * n + l]) / ((r - l) * step), dz = (heights[u * n + i] - heights[d * n + i]) / ((u - d) * step);

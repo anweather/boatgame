@@ -27,11 +27,12 @@ public sealed class PlaceKit
 public readonly struct PlaceGlow
 {
     public readonly string look;
-    public readonly float share, lights, ball, body;
+    public readonly float share, lights, ball, body, reach;
     public readonly bool burns;
 
-    public PlaceGlow(string look, float share, float lights = 1.4f, bool burns = false, float ball = 0.62f, float body = 1f)
+    public PlaceGlow(string look, float share, float lights = 1.4f, bool burns = false, float ball = 0.62f, float body = 1f, float reach = 0f)
     {
+        this.reach = reach;
         this.body = body;
         this.ball = ball;
         this.look = look;
@@ -94,6 +95,7 @@ public sealed class MadePlace
     public Func<PlaceHour, IEnumerable<PlacePerson>> folk;
     public PersonDress dress;
     public PlaceGlow[] glows = Array.Empty<PlaceGlow>();
+    public IReadOnlyDictionary<string, Color> colours;
     public Func<SettlementBuilding, float, (Vector3 corner, Quaternion turn)> stands = (h, _) => Upright(h);
     public Func<IEnumerable<(string name, Vector2[] line, float half)>> ways;
     public Func<IEnumerable<(string name, Vector3[] line, float half)>> heights;

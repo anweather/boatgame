@@ -15,21 +15,28 @@ import { bareTheBuild } from '../lib/pdb-paths.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { lacking, shadersForMany } from '../lib/many-in-one-draw.mjs';
+import { lay } from '../lib/newer-compiler.mjs';
 
-const usage = `node tools/make/build.mjs [--single-looks] [--mountain] [--no-low-haze] [--development]     (here: ${here.menu}, into ${here.folder})
+const usage = `node tools/make/build.mjs [--single-looks] [--mountain] [--no-low-haze] [--direct3d12] [--development]     (here: ${here.menu}, into ${here.folder})
     --single-looks: with the shaders that draw one new look of the sky or the sea without the others (-cloud-fluff alone) at its own cost; a build without them draws every mix of them too, by the shader that holds them all
     --mountain: with the clouds that pass in front of a mountain and lie round it, for the city above the clouds (tools/make/three-cities.mjs); a build without them has no shader for it
     --no-low-haze: without the shaders that let the haze lie low (everybody has it since 2026-12-24), a third fewer in all, sooner made; its haze lies as before
+    --direct3d12: for Direct3D 12 alone, our shaders by Unity's newer compiler (DXC): minutes where the older one takes an hour, for a build to look at; no release can ship it (unity/docs/newer-compiler.md)
     --development: a development build, the only kind that can record the shaders' forms (tools/measure/play/forms.mjs record); no release can ship it`;
 if (process.argv.includes('--help') || process.argv.includes('-h')) { console.log(usage); process.exit(0); }
-const single = process.argv.includes('--single-looks'), mountain = process.argv.includes('--mountain'), lowHaze = !process.argv.includes('--no-low-haze'), development = process.argv.includes('--development');
+const single = process.argv.includes('--single-looks'), mountain = process.argv.includes('--mountain'), lowHaze = !process.argv.includes('--no-low-haze'), direct3d12 = process.argv.includes('--direct3d12'), development = process.argv.includes('--development');
 onExit('build.mjs', 'build');
 
 claim('build.mjs');
 if (clearRunInfo()) console.log('removed a stray PerformanceTestRunInfo.json');
-process.on('exit', () => clearRunInfo());
+process.on('exit', () => {
+  clearRunInfo();
+  lay(root, false);
+});
 try {
   await editor.ready();
+  const madeOf = stampOf(root), marks = lay(root, direct3d12);
+  if (marks) console.log(direct3d12 ? `${marks} shaders asked of the newer compiler for this build` : `${marks} shaders were still marked for the newer compiler: taken out`);
   await editor.refresh();
   const cs = await editor.compileErrors();
   if (cs.length) {
@@ -40,17 +47,18 @@ try {
   const counts = new Map();
   for (const m of await editor.errors()) { const k = m.slice(0, 300); counts.set(k, (counts.get(k) ?? 0) + 1); }
   for (const [m, n] of [...counts].sort().slice(0, 5)) console.log(`${String(n).padStart(7)} ${m}`);
-  const stamp = { ...stampOf(root), looks: single ? 'each by itself too' : 'none, all or mixed', ...(development ? { development } : {}), ...(mountain ? { mountain } : {}), ...(lowHaze ? { lowHaze } : {}) };
+  const stamp = { ...madeOf, looks: single ? 'each by itself too' : 'none, all or mixed', ...(development ? { development } : {}), ...(mountain ? { mountain } : {}), ...(lowHaze ? { lowHaze } : {}), ...(direct3d12 ? { direct3d12 } : {}) };
   clearStamp(here.folder);
   const mark = buildMark(Date.now());
   await editor.evaluate(`UnityEngine.Debug.Log("${mark}"); return 1;`);
   const log = editor.text(await editor.evaluate('return UnityEngine.Application.consoleLogPath;')), pid = Number(await editor.evaluate('return System.Diagnostics.Process.GetCurrentProcess().Id;')), from = logSize(log);
-  await editor.evaluate(`UnityEditor.SessionState.SetBool(WindowsBuild.SingleLooksAsked, ${single}); UnityEditor.SessionState.SetBool(WindowsBuild.DevelopmentAsked, ${development}); UnityEditor.SessionState.SetBool(WindowsBuild.MountainAsked, ${mountain}); UnityEditor.SessionState.SetBool(WindowsBuild.LowHazeAsked, ${lowHaze}); return 1;`);
+  await editor.evaluate(`UnityEditor.SessionState.SetBool(WindowsBuild.SingleLooksAsked, ${single}); UnityEditor.SessionState.SetBool(WindowsBuild.DevelopmentAsked, ${development}); UnityEditor.SessionState.SetBool(WindowsBuild.MountainAsked, ${mountain}); UnityEditor.SessionState.SetBool(WindowsBuild.LowHazeAsked, ${lowHaze}); UnityEditor.SessionState.SetBool(WindowsBuild.Direct3D12Asked, ${direct3d12}); return 1;`);
   let returned = false;
   const menu = editor.menu(here.menu, 900).then(() => { returned = true; });
   await builtOrQuiet({ ready: async () => returned && await editor.tryEvaluate('return 1;', { timeoutSeconds: 20 }) === 1, log: () => logSince(log, from), alive: () => alive(pid) });
   await menu;
   await editor.answers();
+  if (direct3d12 && lay(root, false)) await editor.refresh();
   const all = await editor.allLogs(), done = buildSaid(all, mark, here.name);
   const looks = buildLooks(all, mark, here.name);
   if (looks) console.log(looks);
@@ -72,6 +80,6 @@ try {
   if (process.platform === 'win32') console.log(`the place they were made at taken out of ${bareTheBuild(here.folder)} of the game's compiled files`);
   console.log(said(putIn(here.folder)));
   console.log(putTerms(here.folder));
-  console.log(`stamped: the build is of ${stamp.commit.slice(0, 9)}, version ${stamp.version}${stamp.dirty ? ', with uncommitted changes (no release can ship it)' : ''}, the new looks ${stamp.looks}${development ? ', a development build (no release can ship it)' : ''}`);
+  console.log(`stamped: the build is of ${stamp.commit.slice(0, 9)}, version ${stamp.version}${stamp.dirty ? ', with uncommitted changes (no release can ship it)' : ''}, the new looks ${stamp.looks}${direct3d12 ? ', for Direct3D 12 alone (no release can ship it)' : ''}${development ? ', a development build (no release can ship it)' : ''}`);
   process.exit(0);
 } catch (e) { editor.fail(e); }

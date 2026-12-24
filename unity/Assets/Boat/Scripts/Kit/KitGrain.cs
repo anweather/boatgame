@@ -72,6 +72,8 @@ public static class KitGrain
 
     static KitStuff OfBare(string look) => stuffs.TryGetValue(look, out var s) ? s : CityLooks.Of(look)?.Grain;
 
+    public static string Named(string look) => Bare(look.EndsWith(KitMesh.Afar) ? look.Substring(0, look.Length - KitMesh.Afar.Length) : look);
+
     static string Bare(string look) => KitMesh.Unworn(KitMesh.Unsheltered(KitMesh.Outdoors(look)));
 
     public static KitStuff StuffOf(string look) => look.EndsWith(KitMesh.Afar) ? null : OfBare(Bare(look));

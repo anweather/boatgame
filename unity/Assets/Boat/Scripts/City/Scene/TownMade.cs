@@ -127,8 +127,8 @@ public sealed class TownMade
         took = string.Join(", ", said);
     }
 
-    public const int GrainedMost = 3;
-    public const float GrainedLeast = 0.05f;
+    public const int GrainedMost = 9;
+    public const float GrainedLeast = 0.004f;
 
     public static void Grained(List<KitMesh.Skin> skins)
     {
