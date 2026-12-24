@@ -66,6 +66,8 @@ Scripts/Measure/CityChecks.cs    middle
 Scripts/Measure/CityDoorHand.cs  middle
 Scripts/Measure/CityDoorsTwo.cs  middle
 Scripts/Measure/CityPassage.cs   middle
+Scripts/Measure/CityPictured.cs  middle
+Scripts/Measure/CitySailIn.cs    middle
 Scripts/Measure/CitySailRound.cs middle
 Scripts/Measure/CityStandMeasured.cs middle
 Scripts/Measure/CityStay.cs      middle
@@ -75,7 +77,12 @@ Scripts/Measure/CityWalkAsked.cs middle
 Scripts/Measure/CityWalkIn.cs    middle
 Scripts/Measure/KitWalkedIn.cs   middle
 Scripts/Measure/LockedDoorTried.cs middle
+Scripts/Measure/PassageCrew.cs   middle
+Scripts/Measure/PassageFilm.cs   middle
 Scripts/Measure/PassageHelm.cs   middle
+Scripts/Measure/PassageRate.cs   middle
+Scripts/Measure/PassageSailing.cs middle
+Scripts/Measure/PassageVoyage.cs middle
 Scripts/Net/Runs/CityDoorsFilm.cs middle
 Scripts/Menu/                    near
 Scripts/World/GameFolder.cs       shared
