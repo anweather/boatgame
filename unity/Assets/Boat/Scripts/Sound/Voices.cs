@@ -49,6 +49,18 @@ public static class Voices
     static readonly Dictionary<Voice, (LoopAsleep sleep, AudioClip clip)> asleep = new();
     static readonly Dictionary<AudioClip, HeldSamples> endless = new();
 
+    public const int RealAtOnce = 80;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void RoomForAll()
+    {
+        if (!NewSounds.Ears) return;
+        var set = AudioSettings.GetConfiguration();
+        if (set.numRealVoices >= RealAtOnce) return;
+        set.numRealVoices = RealAtOnce;
+        if (!AudioSettings.Reset(set)) Debug.LogWarning($"Voices: the speakers would not take {RealAtOnce} voices; the quietest are left out by Unity");
+    }
+
     static void MakePool()
     {
         if (pool != null && root != null) return;

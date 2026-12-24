@@ -31,7 +31,7 @@ public static class Truly
 
     public static float Rain(float falling) => falling < 0.01f ? 0f : Mathf.Clamp(By(77f, falling, 34f), 30f, 77f);
 
-    public static float Surf(float waves) => Mathf.Clamp(By(73f, waves, 56f), 46f, 90f);
+    public static float Surf(float waves) => Mathf.Clamp(By(71f, waves, 56f), 44f, 90f);
 
     public const float SwellsRoar = 2.4f, BetweenWaves = 0.4f, AWave = 1.75f;
 
@@ -100,7 +100,7 @@ public static class Truly
 
     static readonly (string group, float db)[] shares =
     {
-        ("Steps", 0f), ("Logs", 7f), ("Oars", 4f), ("Fire", -4f), ("Birds", 12f), ("Landing", 3f), ("Thunder", 12f), ("Wood", -11f), ("Murmur", -4f), ("Door", 3f), ("Song", 3f), ("Hands", 0f), ("Hulls", 3f), ("Body", 0f), ("Others", 0f),
+        ("Steps", 0f), ("Logs", 7f), ("Oars", 4f), ("Fire", -1f), ("Birds", 12f), ("Landing", 3f), ("Thunder", 12f), ("Wood", -11f), ("Murmur", -4f), ("Door", 3f), ("Song", 3f), ("Hands", 0f), ("Hulls", 3f), ("Body", 0f), ("Others", 0f),
     };
 
     static readonly string[] byTheirOwnClip = { "Wind", "Sea", "Hull", "Rain" };
