@@ -555,6 +555,7 @@ IslandMaker/City/NewVillage/NewHomeSolids.cs
 IslandMaker/City/NewVillage/NewLifeThings.cs
 IslandMaker/City/NewVillage/RisingHome.cs
 IslandMaker/City/NewVillage/SpotFinder.cs
+IslandMaker/City/PeakColours.cs
 IslandMaker/City/Quarters/BoneFolk.cs
 IslandMaker/City/Quarters/BoneGreat.cs
 IslandMaker/City/Quarters/BoneHomeThings.cs

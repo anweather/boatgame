@@ -9,7 +9,7 @@ public static class WindowsBuild
     public const string Exe = "Builds/Windows/Boat.exe";
     public const string MacApp = "Builds/Mac/Boat.app";
     public const string Version = "0.0.14";
-    public const string SingleLooksDefine = "BOAT_SINGLE_LOOKS", SingleLooksAsked = "Boat.SingleLooks", SingleLooksBuilt = "Boat.SingleLooksBuilt", DevelopmentAsked = "Boat.DevelopmentAsked", MountainAsked = "Boat.Mountain", LowHazeAsked = "Boat.LowHaze";
+    public const string SingleLooksDefine = "BOAT_SINGLE_LOOKS", SingleLooksAsked = "Boat.SingleLooks", SingleLooksBuilt = "Boat.SingleLooksBuilt", DevelopmentAsked = "Boat.DevelopmentAsked", MountainAsked = "Boat.Mountain", LowHazeAsked = "Boat.LowHaze", Direct3D12Asked = "Boat.Direct3D12";
 
     public static bool SingleLooks { get; private set; }
 
@@ -50,7 +50,9 @@ public static class WindowsBuild
         SessionState.EraseBool(MountainAsked);
         LowHaze = SessionState.GetBool(LowHazeAsked, true);
         SessionState.EraseBool(LowHazeAsked);
-        string looks = (SingleLooks ? "single" : "whole") + (Mountain ? ", a mountain" : "") + (LowHaze ? ", low haze" : "");
+        bool newer = target == BuildTarget.StandaloneWindows64 && SessionState.GetBool(Direct3D12Asked, false);
+        SessionState.EraseBool(Direct3D12Asked);
+        string looks = (SingleLooks ? "single" : "whole") + (Mountain ? ", a mountain" : "") + (LowHaze ? ", low haze" : "") + (newer ? ", Direct3D 12 alone" : "");
         if (EditorUserSettings.GetConfigValue(SingleLooksBuilt) != looks) extra |= BuildOptions.CleanBuildCache;
         EditorUserSettings.SetConfigValue(SingleLooksBuilt, looks);
         VariantsMet.Kept = VariantsMet.LeftOut = 0;
@@ -64,7 +66,18 @@ public static class WindowsBuild
         };
         VariantsMet.Kept = VariantsMet.LeftOut = 0;
         VariantsTold.Begin();
-        var report = BuildPipeline.BuildPlayer(options);
+        var apis = PlayerSettings.GetGraphicsAPIs(target);
+        if (newer) PlayerSettings.SetGraphicsAPIs(target, new[] { UnityEngine.Rendering.GraphicsDeviceType.Direct3D12 });
+        UnityEditor.Build.Reporting.BuildReport report;
+        try { report = BuildPipeline.BuildPlayer(options); }
+        finally
+        {
+            if (newer)
+            {
+                PlayerSettings.SetGraphicsAPIs(target, apis);
+                AssetDatabase.SaveAssets();
+            }
+        }
         var s = report.summary;
         string told = $"Builds/shader-forms-{machine.ToLowerInvariant()}.txt";
         VariantsTold.Write(told);

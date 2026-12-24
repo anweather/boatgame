@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Where on the sea each place of the list has its isle (-town), as data: the isle's middle, the half of the square the place was drawn on and how far past it the land falls away to the sea bed, and which height of the place's own is the sea's (a place high in its mountains stands on one that comes out of the water below it). They lie in rows west of the town in the caps, a short sail apart, clear of every other fixed island; a place that is another at a different moment (a tide, a swell) shares its isle. The home village has none: it stands on the home island.
+// Where on the sea each place of the list has its isle (-town), as data: the isle's middle, the half of the square the place was drawn on and how far past it the land falls away to the sea bed, and which height of the place's own is the sea's (a place high in its mountains stands on one that comes out of the water below it). They lie in rows west of the town in the caps, a short sail apart, clear of every other fixed island, but for the city above the clouds, which lies as far north as the ice allows, so that its noon stands low enough to reach under the rock it hangs from; a place that is another at a different moment (a tide, a swell) shares its isle. The home village has none: it stands on the home island.
 public readonly struct TownSpot
 {
     public const float Clear = 250f, StepLeast = 1.2f, Most = 560f, RoundShare = 0.62f;
@@ -36,6 +36,8 @@ public static class TownSpots
 
     static Vector2 At(int row, int along) => new(West - Apart * along, South + Apart * row);
 
+    static readonly Vector2 PeakAt = new(-19000f, 33000f);
+
     public static readonly TownSpot[] All =
     {
         new("cap-landing", IslandPlan.CapsIsleCentre, 600f, 80f, 0f),
@@ -55,7 +57,7 @@ public static class TownSpots
         new("chalk-quarter", At(1, 3), 640f, 120f, 0f),
         new("salt-quarter", At(2, 3), 480f, 80f, 0f),
         new("bone-landing", At(-1, 3), 460f, 80f, 0f),
-        new("peak-hanging", At(0, 6), 220f, 2790f, -2225f),
+        new("peak-hanging", PeakAt, 220f, 2790f, -2225f),
     };
 
     public static readonly (string on, string key, Vector3 off)[] Upon = { ("peak-hanging", "peak-crown", new(-125f, 100f, -52f)) };

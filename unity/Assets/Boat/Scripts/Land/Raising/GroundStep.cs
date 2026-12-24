@@ -258,7 +258,7 @@ public sealed partial class GroundStep : RaisingStep
                 var pieces = new int[tile.Length];
                 for (int l = 0; l < pieces.Length; l++) pieces[l] = l < OwnShapes ? -1 : far.Add(of, tile[l]);
                 var part = RaisedIsland.Part(island.root.transform, $"Ground {k + 1}", meshes[0], material);
-                if (DrawnGround.Flat(tile[0].bounds.size.y)) part.shadowCastingMode = ShadowCastingMode.Off;
+                if (!DrawnGround.Casts(tile[0].bounds.size.y)) part.shadowCastingMode = ShadowCastingMode.Off;
                 if (island.ground == null) island.ground = part;
                 island.near.Add(part);
                 g.squareParts.Add(part);

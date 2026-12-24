@@ -1089,6 +1089,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakWorksAtTheTop.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Peak/PeakWorksInTheStreets.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Peak/WingMade.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/PeakColours.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakHangingKit.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakHangingWorks.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakLandingWorks.cs"                 Module="islandmaker" />

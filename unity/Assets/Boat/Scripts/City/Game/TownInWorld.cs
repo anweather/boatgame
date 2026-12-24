@@ -371,6 +371,7 @@ public sealed class TownInWorld : MonoBehaviour
             Debug.Log("TOWN read: " + o.town.took);
             laidFrom = GameClock.RealFrameTime;
             laid = new GameObject("Laid").AddComponent<TownLaid>();
+            laid.colours = o.place.colours;
             laid.transform.SetParent(transform, false);
             laying = laid.Laying(o.town, o.folk, at, o.told?.ids).GetEnumerator();
             if (wayUp != null) wayUp.Stands(laid);

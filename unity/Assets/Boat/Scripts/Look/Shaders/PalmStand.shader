@@ -66,6 +66,7 @@ Shader "Boat/Palm Stand"
             AlphaToMask[_AlphaToMask]
 
             HLSLPROGRAM
+            #pragma never_use_dxc metal d3d11
             #pragma target 4.5
             #define PROCEDURAL_INSTANCING_ON
             #define UNITY_INSTANCING_PROCEDURAL_FUNC PalmSetup
@@ -129,6 +130,7 @@ Shader "Boat/Palm Stand"
             Cull[_Cull]
 
             HLSLPROGRAM
+            #pragma never_use_dxc metal d3d11
             #pragma target 4.5
             #define PROCEDURAL_INSTANCING_ON
             #define UNITY_INSTANCING_PROCEDURAL_FUNC PalmSetup
@@ -172,6 +174,7 @@ Shader "Boat/Palm Stand"
             Cull[_Cull]
 
             HLSLPROGRAM
+            #pragma never_use_dxc metal d3d11
             #pragma target 4.5
             #define PROCEDURAL_INSTANCING_ON
             #define UNITY_INSTANCING_PROCEDURAL_FUNC PalmSetup
@@ -212,6 +215,7 @@ Shader "Boat/Palm Stand"
             Cull[_Cull]
 
             HLSLPROGRAM
+            #pragma never_use_dxc metal d3d11
             #pragma target 4.5
             #define PROCEDURAL_INSTANCING_ON
             #define UNITY_INSTANCING_PROCEDURAL_FUNC PalmSetup

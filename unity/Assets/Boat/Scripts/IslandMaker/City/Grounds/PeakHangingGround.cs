@@ -23,8 +23,8 @@ public sealed class PeakHangingGround : ITestGround
             ways = () => PeakWays.All.Select(w => (w.name, w.line.Select(p => new Vector2(p.x, p.z)).ToArray(), w.half)), heights = () => PeakWays.All.Select(w => (w.name, w.line, w.half)),
             folk = PeakFolk.At, people = () => PeakFolk.Count, dress = PersonDress.Coat, isle = () => new PeakMountain(), begins = (PeakHanging.Again, PeakHanging.AgainFaces), lostUnder = LostUnder,
             lift = new PlaceLift(PeakHangingWorks.BasketPiece, PeakHanging.BasketAt, PeakHangingWorks.BarrelPiece, PeakHanging.BarrelAt, PeakHanging.Axle, PeakHanging.WheelRound, PeakHangingWorks.BasketHalf),
-            eyes = Eyes, wings = Wings,
-            glows = new PlaceGlow[] { new(CityLooks.LampFlame, 1.1f), new(CityLooks.OiledLamp, 0.6f, 1.7f), new(CityLooks.Ember, 0.1f, burns: true) },
+            eyes = Eyes, wings = Wings, colours = PeakColours.All,
+            glows = new PlaceGlow[] { new(CityLooks.LampFlame, 1.1f), new(CityLooks.OiledLamp, 0.6f, 11f, reach: 13f), new(CityLooks.Ember, 0.1f, burns: true) },
         },
     };
 

@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 public sealed class TownDrawn
 {
     const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
-    static readonly int GlowId = Shader.PropertyToID("_KitGlow");
+    static readonly int GlowId = Shader.PropertyToID("_KitGlow"), BaseColorId = Shader.PropertyToID("_BaseColor");
 
     public static readonly VertexAttributeDescriptor[] LaidLayout =
     {
@@ -21,6 +21,8 @@ public sealed class TownDrawn
 
     readonly List<Object> made = new();
     readonly Dictionary<string, Material> painted = new();
+    readonly Dictionary<Material, Material> recoloured = new();
+    public IReadOnlyDictionary<string, Color> colours;
     Texture2D palette;
 
     public T Owned<T>(T thing) where T : Object
@@ -33,6 +35,20 @@ public sealed class TownDrawn
     {
         foreach (var o in made) if (o != null) Object.Destroy(o);
         made.Clear();
+    }
+
+    public Color ColourOf(string look) => colours != null && colours.TryGetValue(KitGrain.Named(look), out var own) ? own : KitGrain.ColourOf(look);
+
+    Material Stuff(KitMesh.Skin skin)
+    {
+        var shared = KitDrawn.LookOf(skin);
+        string look = KitGrain.Named(skin.look);
+        if (shared == null || colours == null || !colours.TryGetValue(look, out var own)) return shared;
+        if (recoloured.TryGetValue(shared, out var known)) return known;
+        Color now = shared.GetColor(BaseColorId).linear, had = (KitGrain.Of(look)?.Mean ?? KitGrain.ColourOf(look)).linear, want = own.linear;
+        var m = recoloured[shared] = Owned(new Material(shared) { name = shared.name + ", the town's own" });
+        m.SetColor(BaseColorId, new Color(now.r * want.r / Mathf.Max(0.01f, had.r), now.g * want.g / Mathf.Max(0.01f, had.g), now.b * want.b / Mathf.Max(0.01f, had.b), 1f).gamma);
+        return m;
     }
 
     public void Palette(IReadOnlyList<string> looks, System.Func<string, Color> colourOf)
@@ -73,12 +89,17 @@ public sealed class TownDrawn
     {
         if (lot == null || lot.shape.vertices.Count == 0) return null;
         bool own = lot.colours.Count == 0;
-        if (own && light == null) return KitDrawn.Skin(at, "Town", lot.shape, false, homely: false) is { } skin ? Kept(skin, shades) : null;
+        if (own && light == null)
+        {
+            if (KitDrawn.Skin(at, "Town", lot.shape, false, homely: false) is not { } skin) return null;
+            if (colours != null) skin.sharedMaterial = Stuff(lot.shape);
+            return Kept(skin, shades);
+        }
         var uvs = own ? KitDrawn.UvsOf(lot.shape) : new List<Vector2>(lot.colours.Count);
         foreach (byte c in lot.colours) uvs.Add(new Vector2((c + 0.5f) / TownLot.MostLooks, 0.5f));
         string name = own ? "Town, " + lot.shape.look : "Town, " + TownLot.PaintOf(lot.shape.look);
         var mesh = light != null ? Lit(name, lot.shape, uvs, light) : Plain(name, lot.shape, uvs);
-        return Kept(On(at, name, mesh, own ? KitDrawn.LookOf(lot.shape) : Painted(lot.shape.look), lot.shape.look), shades);
+        return Kept(On(at, name, mesh, own ? Stuff(lot.shape) : Painted(lot.shape.look), lot.shape.look), shades);
     }
 
     static MeshRenderer On(Transform at, string name, Mesh mesh, Material look, string layered)

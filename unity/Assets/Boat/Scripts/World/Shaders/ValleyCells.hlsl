@@ -123,10 +123,10 @@ ValleyGround ValleyCellsOnGround(half4 cells, half3 color, float2 xz, float time
     float stubble = lerp(0.5, ValleyCellsNoise(slant * float2(9.0, 2.2)) * 0.6 + ValleyCellsNoise(xz * 23.0) * 0.4, fine);
     float clumps = ValleyCellsNoise(xz * 2.1 + 11.0) * 0.7 + ValleyCellsNoise(xz * 6.7 - 4.0) * 0.3;
     float tufts = smoothstep(0.7, 0.82, lerp(0.5, clumps, middling)) * (1.0 - 0.6 * smoothstep(0.6, 0.95, burnt)) * (1.0 - ashy);
-    half3 char = lerp(half3(0.02, 0.017, 0.015), half3(0.065, 0.054, 0.044), stubble) * lerp(0.85, 1.25, broad);
+    half3 charry = lerp(half3(0.02, 0.017, 0.015), half3(0.065, 0.054, 0.044), stubble) * lerp(0.85, 1.25, broad);
     half3 ashen = lerp(half3(0.085, 0.082, 0.078), half3(0.165, 0.16, 0.152), stubble);
     float flecks = behind * smoothstep(0.72, 0.82, lerp(0.5, ValleyCellsNoise(xz * 5.3 + 3.3), middling)) * 0.5;
-    half3 charred = lerp(char, ashen, saturate(ashy + flecks));
+    half3 charred = lerp(charry, ashen, saturate(ashy + flecks));
     charred = lerp(charred, lerp(half3(0.2, 0.15, 0.1), half3(0.13, 0.095, 0.065), stubble), earth * 0.85);
     charred = lerp(charred, lerp(half3(0.3, 0.22, 0.1), half3(0.16, 0.11, 0.05), stubble), tufts * 0.85);
     float singe = smoothstep(0.1, 0.35, burnt + (ragged - 0.5) * 0.3) * (1.0 - scorched);

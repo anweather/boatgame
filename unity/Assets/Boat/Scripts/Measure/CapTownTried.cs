@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-// A scripted player in the town in the caps, or with -hollow in the city in the cave (-cap-town-try <file>): once the town is laid it does what the file says, a line at a time, in the town's own metres (at, go, run, look, gaze, keys, turn, jump, wander, hour, wait, shot, fps, say), and writes beside it what came of each: reached or stuck and where (it is then set down where it was going), the frame's time, and the pictures; then it leaves the game. tools/measure/city/cap-town-try.mjs writes such files and reads the answers.
+// A scripted player in the town in the caps, with -hollow in the city in the cave, or in any kept town (-town <place>, the city above the clouds) (-cap-town-try <file>): once the town is laid it does what the file says, a line at a time, in the town's own metres (at, go, run, look, gaze, keys, turn, jump, wander, hour, wait, shot, fps, say; casts off <part of a name>, casts on, casters, bias <of the sun's shade>), and writes beside it what came of each: reached or stuck and where (it is then set down where it was going), the frame's time, and the pictures; then it leaves the game. tools/measure/city/cap-town-try.mjs writes such files and reads the answers.
 public sealed class CapTownTried : MonoBehaviour
 {
     public const string Flag = "-cap-town-try";
@@ -17,17 +17,18 @@ public sealed class CapTownTried : MonoBehaviour
     StreamWriter said;
     Vector3? gaze;
     int stuck, reached;
+    readonly ShadeTried shade = new();
 
-    static Vector3 Corner => HollowInWorld.On ? HollowLaying.Middle : CapTownInWorld.Corner;
+    static Vector3 Corner => HollowInWorld.On ? HollowLaying.Middle : TownInWorld.Asked != null ? TownInWorld.Instance.Corner : CapTownInWorld.Corner;
 
-    static bool Ready => HollowInWorld.On ? HollowInWorld.Instance is { Laid: true, Arriving: false } && (!WaysInWorld.On || WaysInWorld.Instance is { Laid: true, Arriving: false }) : CapTownInWorld.Instance is { Laid: true, Arriving: false };
+    static bool Ready => HollowInWorld.On ? HollowInWorld.Instance is { Laid: true, Arriving: false } && (!WaysInWorld.On || WaysInWorld.Instance is { Laid: true, Arriving: false }) : TownInWorld.Asked != null ? TownInWorld.Instance is { Laid: true, Arriving: false } : CapTownInWorld.Instance is { Laid: true, Arriving: false };
 
     static float N(string s) => float.Parse(s, CultureInfo.InvariantCulture);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!(SwitchValue.After(Flag) is { } file) || !(CapTownInWorld.On || HollowInWorld.On)) return;
+        if (!(SwitchValue.After(Flag) is { } file) || !(CapTownInWorld.On || HollowInWorld.On || TownInWorld.Asked != null)) return;
         new GameObject("The town in the caps tried").AddComponent<CapTownTried>().file = file;
     }
 
@@ -115,6 +116,16 @@ public sealed class CapTownTried : MonoBehaviour
                 break;
             case "wander":
                 yield return Wandering(s, N(w[1]), int.Parse(w[2]));
+                break;
+            case "casts":
+                Say(line + ": " + shade.Casts(w[1] == "on", line.Substring(w[0].Length + w[1].Length + 1).Trim()));
+                break;
+            case "casters":
+                foreach (string one in ShadeTried.Greatest(24)) Say("caster " + one);
+                break;
+            case "bias":
+                shade.Bias(N(w[1]), w.Length > 2 ? N(w[2]) : 1f);
+                Say(line);
                 break;
             case "say":
                 Say(line.Substring(4));

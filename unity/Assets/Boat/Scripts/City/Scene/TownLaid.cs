@@ -11,6 +11,8 @@ public sealed class TownLaid : MonoBehaviour
     public const string GroundLook = "CapTown/Town ground", BladesLook = "CapTown/Town blades";
     static readonly int LookId = Shader.PropertyToID("_BaseMap"), LitId = Shader.PropertyToID("_Glow"), PlaceId = Shader.PropertyToID("_TestGroundPlace"), TroddenId = Shader.PropertyToID("_TestGroundTrodden"), WetId = Shader.PropertyToID("_TestGroundWet");
 
+    [System.NonSerialized] public IReadOnlyDictionary<string, Color> colours;
+
     readonly TownDrawn shapes = new();
     TownFolkShown[] folk = new TownFolkShown[TownKept.Hours];
     readonly List<(Mesh mesh, Transform on, Task cooked)> cooking = new();
@@ -33,7 +35,8 @@ public sealed class TownLaid : MonoBehaviour
         if (shines) Shows();
         bool grounded = town.ground.Count > 0;
         if (grounded) Looks(town.land);
-        shapes.Palette(town.looks, KitGrain.ColourOf);
+        shapes.colours = colours;
+        shapes.Palette(town.looks, shapes.ColourOf);
         if (!town.ground.TrueForAll(p => ahead.ContainsKey(p))) CookAhead(town);
         yield return 0;
         foreach (var p in town.ground.OrderBy(p => (Flat(p.foot) - Flat(eye)).sqrMagnitude))

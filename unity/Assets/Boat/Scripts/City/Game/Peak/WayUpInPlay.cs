@@ -197,6 +197,7 @@ public sealed class WayUpInPlay : MonoBehaviour
     void Begins(Stop s, Vector3 eye)
     {
         s.laid = new GameObject("Laid").AddComponent<TownLaid>();
+        s.laid.colours = PeakColours.All;
         s.laid.transform.SetParent(s.root, false);
         s.laying = s.laid.Laying(s.Town, s.read.Result.folk, eye).GetEnumerator();
         shown = null;
