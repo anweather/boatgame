@@ -17,7 +17,7 @@ export class Heard {
     this.dull.frequency.value = 18000;
     this.dry = c.createGain();
     this.dry.connect(this.dull).connect(this.all).connect(press).connect(c.destination);
-    const n = c.sampleRate * 6;
+    const n = c.sampleRate * 23;
     this.noise = c.createBuffer(1, n, c.sampleRate);
     const d = this.noise.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
