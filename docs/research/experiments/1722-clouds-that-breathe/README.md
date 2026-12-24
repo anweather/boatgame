@@ -65,3 +65,7 @@ The top row of the table is from the tuning, before the showers were made longer
 **Pushed off her way** was not counted.
 
 **Not seen in Unity:** the frame's time with showers drawn as storms are, birds, sound (the wind's own, which follows the wind felt).
+
+**Checks:** all 649 quick sky tests and the world's 253; of the 32 long sky tests, 30 seen to pass (of the other two, `StormPassTests` had not ended after six minutes on this machine and `AfternoonStormsMeasureTests` was not waited for).
+The birds' tests that ask `Flocks` pass (34); the whole of `Tests.Life` did not end within 9 minutes here: 78 passed and none failed, and the ones left (the reef, fish, sharks, whales) read nothing changed here.
+It compiles as Unity compiles, with the clouds' and the sky's shaders; the sea's shaders are not changed.
