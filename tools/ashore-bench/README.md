@@ -26,7 +26,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   `woodway`, `onward`, `stream`, `lee`, `weather`, `shore`, `farside`, `farsea`, `dock`, `behind`. At most about nine eyes at a time. `home <seed> [--plants]`: its
   counts at six places; `home-map <seed> <file.ppm>`: where everything is.
 - `ashorelaid.dll where <seed> [--at sea,off,beach,down] [-all-new, or any of the game's switches]` (#1647): every triangle the game hands over at four places of the home
-  village, part by part: out of view, behind a hill, under two pixels, seen, and what goes into each of the sun's four shadow squares. Half a minute.
+  village, part by part: out of view, behind a hill, under two pixels, seen, and what goes into each of the sun's four shadow squares. Half a minute. `--before` as it was drawn before #1647, `--raft` the raft's looks; the PC's bench places are `sunset`, `home-noon`, `beach-walk`, `beach-down`.
 - `--shown`: the ground, rocks and stones in the shapes the game shows the first eye, without what a hill hides (one eye at a time).
 - The light through a leaf is on as in the game (`--leaf 0` without it); `--beside` draws each eye without and with it (`_was`, `_now`). `--looks` is `all` of itself: the sky bench's, and `shade-kept` and `evening-light` for the land; `none`, or a few by name. `--month 0.03` holds the moon.
 - `--laid <folder>` keeps the island laid between runs, so a round on a shader alone takes seconds; empty it when the C# changes.

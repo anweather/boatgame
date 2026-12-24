@@ -36,6 +36,7 @@ public class DrawsTests
         BrokenCliffsStep.Folder = null;
         IslandWorld.Use(before);
         asWere();
+        (island, plan) = (null, null);
     }
 
     static string Folder()
@@ -114,8 +115,7 @@ public class DrawsTests
     [Test]
     public void TheVillageIsHandedInFewDraws()
     {
-        var laid = HomeVillageLaid.PlanOf(plan);
-        HomeVillageMade.Hand(() => laid, null);
+        var laid = HomeIslandGround.Made.Plan;
         var made = HomeVillageMade.Settlement(laid);
         var mesh = KitMesh.Made();
         foreach (var b in made.buildings)

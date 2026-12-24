@@ -240,7 +240,7 @@ A recipe says what a hand or a foot can use where it draws it: `r.Ladder(foot, h
 kit's ladder, bench, bell or loaf needs that one line and is then climbed, sat on, struck or taken in every town (`TownHandsMade`).
 
 What Unity's half draws: since C64 a door leaf as its own body on its hinge, swung by a hand and by `CityDoors`, and each walled room furnished, near only (`City/Game/CityIndoorsShown`, `KitMesh.leavesApart`). A recipe is drawn as one mesh a look (`KitDrawn.Draw`),
-each city look's material its kit look's painting under its entry's colour (`KitDrawn.Material`), the plain and block
+each city look's material its kit look's painting under its entry's colour (`KitDrawn.Material`; the plain looks of one paint in one draw, `KitTogether`, #1647), the plain and block
 levels in one paletted draw (`KitDrawn.Paletted`, F47). Not built: a hulk parented to its hull's body, a span hinged.
 
 

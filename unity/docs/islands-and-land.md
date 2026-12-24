@@ -141,6 +141,10 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   answer for the main camera only, so another camera sees what is hidden from it as missing; squares in a hole (fine ground, broken rock) hide nothing.
   The village's shadows are `VillageShade`'s (`ShadeCells`), the palms' `PalmStand.Shaded`'s. A draw takes the dots' word only while something in it
   fades (`StandInFades`): a new user of `StandInClip` must set it. Counts: `ashorelaid.dll where <seed> [-all-new]`.
+- **Half the draws (#1647; `../../docs/design/studies/half-the-draws/`):** the ground's shapes from 480 m, the rocks' from 260 m and the broken cliffs' 4 m and 2 m skins are drawn joined, a mesh a wide square
+  (`JoinedPieces`, `JoinedDrawn`); a piece's own renderer is then left to throw its shade alone, and only where `ShadeThrown` says some can fall. **Gotchas:** a joined mesh is written again in play, so it must stay
+  readable (`MeshCopies.Rewritten`); a chunk that fades is drawn by its own renderer until it is whole; what is told to an island's ground by a property block must be told to every square (`GroundStep.Made.squareParts`).
+  Something new drawn with `Graphics.RenderMesh...` says so by `DrawsTold.Tell`, or the count by kind misses it; `DrawsTests` holds the land's and the village's.
 - **What the bigger island's views cost, won back (B409):** a flat tile (the sea's floor round the island,
   `DrawnGround.Flat`) casts no shadow; the rocks, one mesh for the whole island before (214k triangles on the grown
   home, drawn into every shadow cascade from anywhere near it), are drawn in squares (`RocksStep.Square`, 128 m, cut
