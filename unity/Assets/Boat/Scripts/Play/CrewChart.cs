@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crew's chart in play (H11, H12; GLOSSARY: chart): one Chart for the crew, kept by the host (or a lone player) and fed by every player in the game about once a second: each one's eyes look (how far the air lets an island's top be noticed, Air.ReachIn by the humidity here times ln 5, and no further than the fog lets one see), the boat they are aboard has sailed there (a line on the chart each, or their own while aboard none, #1665), a first step ashore lands, walking on an island walks it, and coming within the home village visits it; the crew's slowest boat afloat (the raft, a canoe, the ship: BoatPace, the boats' own data) ties the cord. Its text (ChartSaved) goes to the crew when it changes, at most every SendsEvery, and again every ResendsEvery for one who joins; a crew member's copy is that text read back. Saved with the game (SaveGame.chart); an older save's one track is given to the boat the crew was last on (GiveTheOldTrack). ArrowOf says whose way the arrow shows, HolderOf whose eyes the sheet is seen by. With -no-arrow-at-sea (#1670) every look goes by the crew's companies (ChartCrew), and what each knows follows the chart in its text; without it nothing of that is made. Redrawn raises the sheet's re-inking (ChartSheet).
+// The crew's chart in play (H11, H12; GLOSSARY: chart): one Chart for the crew, kept by the host (or a lone player) and fed by every player in the game about once a second: each one's eyes look (how far the air lets an island's top be noticed, Air.ReachIn by the humidity here times ln 5, and no further than the fog lets one see), the boat they are aboard has sailed there (a line on the chart each, or their own while aboard none, #1665), a first step ashore lands, walking on an island walks it, and coming within the home village visits it; the crew's slowest boat afloat (the raft, a canoe, the ship: BoatPace, the boats' own data) ties the cord. Its text (ChartSaved) is written when it is asked for and the chart has changed since (Changes: the chart's own Version, and what the companies say), and goes to the crew when it changes, at most every SendsEvery, and again every ResendsEvery for one who joins; a crew member's copy is that text read back. Saved with the game (SaveGame.chart); an older save's one track is given to the boat the crew was last on (GiveTheOldTrack). ArrowOf says whose way the arrow shows, HolderOf whose eyes the sheet is seen by. With -no-arrow-at-sea (#1670) every look goes by the crew's companies (ChartCrew), and what each knows follows the chart in its text; without it nothing of that is made. Redrawn raises the sheet's re-inking (ChartSheet).
 public class CrewChart : MonoBehaviour
 {
     public const int ChartRows = 900;
@@ -24,15 +24,16 @@ public class CrewChart : MonoBehaviour
     public static CrewChart Instance { get; private set; }
 
     public Chart Chart { get; private set; }
-    public int Changes { get; private set; }
+    public int Changes => before + Chart.Version;
     public int Redraws { get; private set; }
-    public string Text { get; private set; } = "";
 
     readonly CrewChartFeed feed = new();
     readonly ChartCrew crew = KnownInSight.On ? new ChartCrew() : null;
     readonly List<CrewEye> eyes = new();
     float nextLook, nextSend, nextResend;
-    bool toWrite;
+    bool toWrite, crewSpoke;
+    int before, writtenAt = -1;
+    string text = "";
     readonly System.Text.StringBuilder written = new();
     char[] room;
     string sent = "";
@@ -70,13 +71,33 @@ public class CrewChart : MonoBehaviour
 
     void Fresh()
     {
-        if (Chart != null) Chart.Redrawn -= OnRedrawn;
-        Chart = new Chart(Seed);
-        Chart.Redrawn += OnRedrawn;
+        Begin(new Chart(Seed));
         crew?.companies.Clear();
-        Text = Written();
-        Changes++;
     }
+
+    void Begin(Chart chart)
+    {
+        if (Chart != null)
+        {
+            Chart.Redrawn -= OnRedrawn;
+            before += Chart.Version + 1;
+        }
+        Chart = chart;
+        Chart.Redrawn += OnRedrawn;
+    }
+
+    public string Text
+    {
+        get
+        {
+            if (writtenAt == Changes) return text;
+            writtenAt = Changes;
+            Write();
+            return text;
+        }
+    }
+
+    public long FoundBy(string who) => crew?.Of(who)?.found ?? 0L;
 
     string Written()
     {
@@ -99,7 +120,7 @@ public class CrewChart : MonoBehaviour
 
     public static string SaveText() => Instance != null ? Instance.Written() : "";
 
-    public static string TextNow() => Instance == null ? "" : Instance.toWrite ? Instance.Written() : Instance.Text;
+    public static string TextNow() => Instance == null ? "" : Instance.crew != null ? Instance.Written() : Instance.Text;
 
     public static void Load(string text)
     {
@@ -116,12 +137,8 @@ public class CrewChart : MonoBehaviour
             Fresh();
             return;
         }
-        if (Chart != null) Chart.Redrawn -= OnRedrawn;
-        Chart = chart;
-        Chart.Redrawn += OnRedrawn;
+        Begin(chart);
         if (crew != null) ChartCrewSaved.Read(text, Chart, crew);
-        Text = Written();
-        Changes++;
         if (said) Debug.Log("CHART loaded (" + read + "), " + Chart.islands.Count + " islands");
     }
 
@@ -134,16 +151,12 @@ public class CrewChart : MonoBehaviour
         if (GameClock.Reached(nextLook))
         {
             nextLook = GameClock.Next(LooksEvery);
-            if (toWrite) Write();
+            CrewSpeaks();
             Feed();
-            toWrite = true;
+            toWrite = crew != null;
         }
-        else if (toWrite)
-        {
-            toWrite = false;
-            Write();
-        }
-        if (Shared.Together && Shared.Joined && (Text != sent && GameClock.Reached(nextSend) || GameClock.Reached(nextResend)))
+        else CrewSpeaks();
+        if (Shared.Together && Shared.Joined && (GameClock.Reached(nextResend) || GameClock.Reached(nextSend) && Text != sent))
         {
             nextSend = GameClock.Next(SendsEvery);
             nextResend = GameClock.Next(ResendsEvery);
@@ -174,11 +187,21 @@ public class CrewChart : MonoBehaviour
     {
         using var cost = Cost.Of("CrewChart.Write");
         Into(Chart, crew, written);
-        if (!ChartSaved.Same(written, Text, ref room))
-        {
-            Text = written.ToString();
-            Changes++;
-        }
+        if (!ChartSaved.Same(written, text, ref room)) text = written.ToString();
+    }
+
+    void CrewSpeaks()
+    {
+        if (!toWrite) return;
+        toWrite = false;
+        bool speaks = ChartCrewSaved.Says(crew);
+        if (!speaks && !crewSpoke) return;
+        crewSpoke = speaks;
+        string was = text;
+        Write();
+        if (ReferenceEquals(was, text)) return;
+        before++;
+        writtenAt = Changes;
     }
 
     public static AskBoat Slowest()
@@ -316,7 +339,7 @@ public class CrewChart : MonoBehaviour
     public void Unlock(bool on)
     {
         Chart.settings.wholeChartUnlocked = on;
-        Changes++;
+        before++;
         Debug.Log("CHART the whole chart " + (on ? "unlocked" : "locked again"));
     }
 }

@@ -456,6 +456,7 @@
     <Compile Include="$(Game)Play/HurryWatch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/CrewChartFeed.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ChartSheetPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/OpenSheet.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ChafedSheetsShown.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/TrailedLinePlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/HelmKeys.cs" Link="Game/%(Filename)%(Extension)" />

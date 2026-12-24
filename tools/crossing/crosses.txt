@@ -68,6 +68,7 @@ Chart/ChartCloth.cs
 Chart/ChartLines.cs
 Chart/ChartLostMarks.cs
 Chart/ChartRim.cs
+Chart/ChartRoom.cs
 Chart/ChartSettings.cs
 Chart/SheetBox.cs
 City/Game/AboardHeard.cs
@@ -565,6 +566,7 @@ Play/HurryLines.cs
 Play/KnockedDown.cs
 Play/LowGrip.cs
 Play/OneBody.cs
+Play/OpenSheet.cs
 Play/OwnDeck.cs
 Play/OwnDive.cs
 Play/OwnFall.cs
