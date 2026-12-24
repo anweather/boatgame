@@ -458,9 +458,11 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLandingWaters.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLandingWorks.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConePen.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConePenWalls.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeRooms.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeSpot.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeTempleKit.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeWallForm.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeWorkKit.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ConeKit.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/FjordBarnKit.cs"                     Module="islandmaker" />
@@ -613,7 +615,9 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/KitBlueprints.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitBuildings.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitCityCost.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/KitFurnished.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitFurnitureFade.cs"                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/KitHousehold.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitLikeness.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitRoomPlan.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitStair.cs"                         Module="islandmaker" />
