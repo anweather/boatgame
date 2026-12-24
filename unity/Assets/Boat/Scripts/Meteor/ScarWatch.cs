@@ -42,7 +42,8 @@ public sealed class ScarWatch
     }
 
     readonly List<Watched> near = new();
-    readonly List<(Watched on, ScarFall fall)> falling = new();
+    readonly List<(Watched on, ScarFall fall, float[] levels)> falling = new();
+    readonly Dictionary<FreshScar, (double at, float[] levels)> lying = new();
     readonly List<ScarFall> due = new();
     public readonly List<Heard> heard = new();
     public readonly List<Stone> stones = new();
@@ -76,22 +77,28 @@ public sealed class ScarWatch
         foreach (var on in near)
         {
             var last = ScarFalls.LastBlock(on.scar, now);
-            if (now - last.at > last.Lasts) Lay(on, last, last.Lasts, false);
+            if (now - last.at > last.Lasts) Lay(on, last, LevelsOf(on, last), last.Lasts, false);
         }
         for (int k = falling.Count - 1; k >= 0; k--)
         {
-            var (on, fall) = falling[k];
+            var (on, fall, levels) = falling[k];
             float since = (float)(now - fall.at), was = (float)(before - fall.at);
-            Lay(on, fall, since, fall.block && was < fall.drops && since >= fall.drops);
+            Lay(on, fall, levels, since, fall.block && was < fall.drops && since >= fall.drops);
             if (since >= fall.Lasts + (fall.block ? 0f : PebblesLie)) falling.RemoveAt(k);
         }
     }
 
-    void Lay(in Watched on, in ScarFall fall, float since, bool lands)
+    float[] LevelsOf(in Watched on, in ScarFall block)
     {
-        var top = on.top;
-        float from = fall.Meets.y + 3f;
-        var at = fall.Place(since, (x, z) => top(x, z, from));
+        if (lying.TryGetValue(on.scar, out var had) && had.at == block.at) return had.levels;
+        var levels = block.Under(on.top);
+        lying[on.scar] = (block.at, levels);
+        return levels;
+    }
+
+    void Lay(in Watched on, in ScarFall fall, float[] levels, float since, bool lands)
+    {
+        var at = fall.Place(since, levels);
         var stone = new Stone(on, fall, since, at, lands);
         stones.Add(stone);
         if (lands) heard.Add(new Heard(ScarHeard.Block, stone.InWorld, 1f, 1.15f - 0.25f * fall.size, 10f, Reach));
@@ -102,7 +109,7 @@ public sealed class ScarWatch
         var block = ScarFalls.NextBlock(on.scar, before);
         if (Passed(block.at - ScarFalls.WarnsBefore, before, now)) heard.Add(new Heard(ScarHeard.Crack, on.Place, CrackLoud, 1f, 12f, Reach));
         if (Passed(block.at - ScarFalls.SecondCrack, before, now)) heard.Add(new Heard(ScarHeard.Crack, on.Place, 1f, 0.85f, 12f, Reach));
-        if (block.at <= now) falling.Add((on, block));
+        if (block.at <= now) falling.Add((on, block, LevelsOf(on, block)));
         due.Clear();
         ScarFalls.Pebbles(on.scar, before, now, stirred, due);
         ScarFalls.Rattle(on.scar, before, now, due);
@@ -110,7 +117,7 @@ public sealed class ScarWatch
         foreach (var fall in due)
         {
             heard.Add(new Heard(ScarHeard.Pebble, on.Place, PebbleLoud, 1.3f - 3f * fall.size, 5f, PebbleFar));
-            if ((on.Place - eye).sqrMagnitude < PebblesSeen * PebblesSeen && falling.Count < MostStones) falling.Add((on, fall));
+            if ((on.Place - eye).sqrMagnitude < PebblesSeen * PebblesSeen && falling.Count < MostStones) falling.Add((on, fall, fall.Under(on.top)));
         }
     }
 

@@ -23,6 +23,10 @@ point below.
 - **A great storm's rogue waves (B163, B292):** `StormRoguesComing`, laid on the sea by `Editor/StormRoguesPart`, raises
   the seed's rogues and a freak wave at a crewed boat through `Meteors.StormRogue`, on the keeper or alone
   (`../../../../docs/sea-and-waves.md`, "A great storm's rogue waves").
+- **What comes down from a fresh scar (#1661):** `ScarWatch` (plain: what is heard, where each stone is, which block lands; `core/Tests/ScarWatchTests.cs`)
+  played by `ScarsInPlay`, made as the game starts only with `-broken-cliffs` or `-evening-door-rock`: `Cliff: crack` 6 s and 1.4 s before a block, pebbles rattling between,
+  `Shocked.DownFor` for a player it meets, up to 14 patches or 1.2 L/s for a boat (the host's to say). Drawn by `../Land/Raising/ScarStones`. A gong or
+  a bell tells `World/ScarHeard.Struck`. `SCAR` lines in the log.
 - **On the sea's list of dangers (R46):** a cast iceberg while afloat (`Icebergs`, put again each frame where it drifts,
   `Iceberg.DangerReach` half its length, until `GoneSeconds`) and a charm's rogue wave while it runs (`Meteors`, at its
   focus, `WaveGroup.DangerReach`, until `EndSeconds`) are put on `SeaDangers`, so a hurried passage eases off before

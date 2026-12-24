@@ -67,6 +67,9 @@ export const views = {
     foot: { eye: [-438, 3.2, -128], at: [-330, 34, -240], fov: 66, hour: 15.6, with: 'afloat' },
     home: { eye: [203, 1.7, -4], at: [-60, 74, 210], fov: 66, hour: 11.5, with: 'afloat' },
     edge: { eye: [-316, 1.7, -22], at: [-352, 112, 120], fov: 70, hour: 15, with: '' },
+    scar: { eye: [-452, 6.1, 372], at: [-364, 26, 333], fov: 62, hour: 15.6, with: 'afloat' },
+    scarfoot: { eye: [-404, 3.2, 352], at: [-364, 24, 333], fov: 74, hour: 15.6, with: 'afloat' },
+    scarin: { eye: [-130, 4, 76], at: [-232, 30, 143], fov: 60, hour: 10, with: 'afloat' },
     causeway: { eye: [-399, 6.2, -73], at: [-352, 24, 10], fov: 66, hour: 15.6, with: 'afloat' },
   },
   levels: {

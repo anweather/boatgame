@@ -1,4 +1,4 @@
-// Old scars and fresh ones on an island's broken cliffs (#1661): `e1661scars land <walls> <seed:key> <folder> <name:ex,ey,ez,ax,ay,az/...>` lays the island for the sea bench once for each eye; `e1661scars eyes <walls> <seed:key>` says where its fresh scars are and where to stand to see the first.
+// Old scars and fresh ones on an island's broken cliffs (#1661): `e1661scars land <walls> <seed:key> <folder> <name:ex,ey,ez,ax,ay,az/...>` lays the island for the sea bench once for each eye; `e1661scars eyes <walls> <seed:key>` says where its fresh scars are and where to stand to see each; `e1661scars census <walls> <seed> <from> <to>` counts them on the world's islands, the nearest to home first.
 using System;
 using System.Globalization;
 using System.IO;
@@ -12,6 +12,9 @@ public static class E1661ScarsProgram
     public static int Main(string[] args)
     {
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+#if !BEFORE
+        if (args[0] == "census") return Census(args[1], int.Parse(args[2]), int.Parse(args[3]), int.Parse(args[4]));
+#endif
         var isle = new BrokenCliffsIsle(args[2]);
         var broken = Broken(args[1], isle);
         if (args[0] == "land")
@@ -32,12 +35,37 @@ public static class E1661ScarsProgram
         return Eyes(isle, broken);
     }
 
+#if !BEFORE
+    static int Census(string walls, int seed, int from, int to)
+    {
+        var home = IslandPlan.MakeGrownHome(seed);
+        var world = new IslandWorld();
+        MadeIslands.Use(world);
+        var all = IslandLayout.All(seed, world.HandMade(seed)).OrderBy(p => (p.centre - home.centre).magnitude).ToList();
+        for (int k = from; k < Mathf.Min(to, all.Count); k++)
+        {
+            try
+            {
+                var isle = new BrokenCliffsIsle($"{seed}:{all[k].key}");
+                var of = Broken(walls, isle);
+                float nearest = of.scars.all.Count == 0 ? -1f : of.scars.all.Min(s => (isle.plan.centre + new Vector2(s.foot.x, s.foot.z) - home.centre).magnitude);
+                Console.WriteLine($"{k} of {all.Count} {isle.name}, {(all[k].centre - home.centre).magnitude / 1000f:0.0} km from home: {of.scars.stretches} stretches, {of.scars.all.Count} fresh, the nearest {nearest / 1000f:0.0} km");
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"{k} of {all.Count} {all[k].key}: no plain island ({e.GetType().Name})");
+            }
+        }
+        return 0;
+    }
+#endif
+
     static int Eyes(BrokenCliffsIsle isle, BrokenCliffs of)
     {
 #if BEFORE
         return 0;
 #else
-        Console.WriteLine($"{isle.name} {isle.Rock}: {of.scars.stretches} stretches of cliff, {of.scars.all.Count} fresh");
+        Console.WriteLine($"{isle.name} {isle.Rock}, its middle at {isle.plan.centre}: {of.scars.stretches} stretches of cliff, {of.scars.all.Count} fresh");
         string V(Vector3 p) => $"{p.x:0.0},{p.y:0.0},{p.z:0.0}";
         foreach (var s in of.scars.all)
         {

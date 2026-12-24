@@ -9,8 +9,8 @@ using UnityEngine;
 
 public sealed class DoorLight
 {
-    const int FarFaces = 19500, CoarseFaces = 31500, MostFaces = 6100;
-    const float FeetError = 0.2f, ColumnsError = 0.23f, CoastError = 0.15f, CoastNear = 4f, CoastFar = 1.9f, TangleEased = 3f, MostError = 0.6f, UnderFoot = 18f, UnderFootEased = 0.35f, StubsUnder = 14f;
+    const int FarFaces = 19500, CoarseFaces = 31500, MostFaces = 4800;
+    const float FeetError = 0.2f, ColumnsError = 0.23f, CoastError = 0.15f, CoastNear = 5f, CoastFar = 1.9f, TangleEased = 3f, MostError = 0.6f, UnderFoot = 18f, UnderFootEased = 0.35f, StubsUnder = 14f;
 
     readonly (Vector3[] at, int[] tris) feet;
     readonly byte[] feetLook;

@@ -991,6 +991,10 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
   over, a chunk given back. A chunk gives way only once all it holds stand, so every place is drawn once and solid once in every frame.
 - **No change at a stroke** (`RockFade`): for 0.5 s old skin and new share the screen's dots (`_RockBand`, `Look/Shaders/StandIn.hlsl`). About 30% of a
   chunk's dots change with its fineness at any distance (`e1660 pops`, `e1660door pops`), so farther lines do not help; the fade makes it 1% a frame.
+- **Old scars and fresh ones** (#1661): nearly every scar is painted old (`BrokenRock.hlsl`: lichen on what is dry and open, moss where it is damp and turned from the sun,
+  soil and green over the heap, bushes by `LedgePlants`); one stretch in thirty has a fresh one, pale and sharp over a bare heap, and stones come down from it
+  (`LandPlan/ScarFalls`, `Meteor/ScarsInPlay`). Home's three are the same in every world. Views `tools/views/near/1661-scars-views.txt`; pictures and
+  numbers `docs/research/experiments/1661-old-scars/`.
 - **The Evening Door** goes through the same step: ring cubes in blocks of eight at the two coarser skins, 0.3 m within 300 m (columns 570), 5 cm
   within 90; feet's own skin with the big stones solid from the start; loose stones by `Graphics.RenderMeshInstanced`, each growing in; its far shape
   (`Land/DoorFar`, `IslandFar.Own`) has the arch open. Views `tools/views/near/e1660-door-rock-views.txt`. Tests `DoorCliffsTests`, `RockFadeTests`, `DoorRaisedTests`.

@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class DoorScars
 {
-    const int OneIn = 14, Each = 46;
+    const int OneIn = 14, Each = 110;
     const float LooksAt = 24f, WaysOff = 34f, ArchOff = 104f;
 
     readonly DoorField field;
@@ -65,8 +65,8 @@ public sealed class DoorScars
         foreach (var s in found.By(x, z))
         {
             s.Below(x, z, out float along, out float outside);
-            float aside = Mathf.Max(0f, Mathf.Abs(along) - 0.3f * s.wide), off = Mathf.Sqrt(aside * aside + (outside - 2f) * (outside - 2f));
-            most = Mathf.Max(most, s.foot.y + s.HeapTall - 0.66f * off + 0.5f * Shaping.Rough(new Vector2(x, z), 3f, 2, 1732));
+            float aside = Mathf.Max(0f, Mathf.Abs(along + 2.5f * Shaping.Noise(outside / 6f, s.key & 63, 1734)) - 0.3f * s.wide), off = (1f + 0.22f * Shaping.Noise(x / 7f, z / 7f, 1735)) * Mathf.Sqrt(aside * aside + (outside - 2f) * (outside - 2f));
+            most = Mathf.Max(most, s.foot.y + s.HeapTall - 0.66f * off + 1.1f * Shaping.Rough(new Vector2(x, z), 4.5f, 3, 1732));
         }
         return most;
     }

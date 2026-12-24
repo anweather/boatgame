@@ -149,12 +149,12 @@ public sealed class FreshScarTests
             {
                 var block = ScarFalls.Block(s, slot);
                 Assert.That(s.Strewn(block.Lies.x, block.Lies.z, out _), $"{block.Lies} of {s.foot}");
-                float Ground(float x, float z) => of.TopAt(x, z, block.Meets.y + 3f);
-                var before = block.Place(0f, Ground);
+                var levels = block.Under(of.TopAt);
+                var before = block.Place(0f, levels);
                 Assert.That(before.y, Is.GreaterThan(s.foot.y + 2f));
                 for (float t = 0.05f; t < block.drops; t += 0.05f)
                 {
-                    var at = block.Place(t, Ground);
+                    var at = block.Place(t, levels);
                     Assert.That(at.y, Is.LessThan(before.y));
                     before = at;
                 }

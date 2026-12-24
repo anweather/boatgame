@@ -264,6 +264,11 @@ On an island planted with `-island-plants`, `WorldSound.Wood` plays `WoodVoices`
 what grows within 40 m and the wind there make it, from where most of it stands. Nobody has judged them by ear.
 `node tools/sound/sound.mjs render` writes them (`wood-*.wav`); `core/Tests.Sound/WoodRecipesTests`.
 
+## A fresh scar (#1661)
+
+`CliffRecipes`: `Cliff: crack`, `Cliff: pebble`, `Cliff: block` (names in `World/ScarHeard`), asked for by `Meteor/ScarsInPlay`. The crack is the warning and must stay
+unlike anything else on a shore. Nobody has judged them by ear.
+
 ## The whale (#1502)
 
 `WhaleRecipes`: the blow, the breath drawn, the tail's water, the old one's song and the same song as a raft's logs give it back. Asked for by name; names, loudness and

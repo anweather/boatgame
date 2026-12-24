@@ -1,0 +1,11 @@
+# name hour place yaw pitch fov weather with near
+# old scars and fresh ones (#1661): home's south face has three fresh ones in every world, the birds' cliff city (seed 1) fourteen, the Evening Door seven; take the first six with --game -broken-cliffs, the last three with --game -evening-door-rock
+scars-home-600 15 xyz:-1125,4,-964 5 2 22 - - -
+scars-home-110 15 xyz:-1066,4,-477 0 14 58 - - -
+scars-home-foot 15 ground:-1060,-400,1.7 344 22 74 - - -
+scars-home-morning 8 xyz:-1066,4,-477 0 14 58 - - -
+scars-home-evening 17.5 xyz:-1066,4,-477 0 14 58 - - -
+scars-home-rain 15 xyz:-1066,4,-477 0 14 58 storm=1 - -
+door-scar-600 15.6 xyz:41240,6,740 120 11 50 - - -
+door-scar 15.6 xyz:41548,6,672 114 11 62 - - -
+door-scar-in 10 xyz:41870,4,376 303 12 60 - - -

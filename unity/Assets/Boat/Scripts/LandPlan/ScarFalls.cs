@@ -37,7 +37,20 @@ public readonly struct ScarFall
 
     public float Lasts => drops + RollsFor;
 
-    public Vector3 Place(float since, System.Func<float, float, float> ground)
+    public const int Levels = 9;
+
+    public float[] Under(System.Func<float, float, float, float> top)
+    {
+        var levels = new float[Levels];
+        for (int k = 0; k < Levels; k++)
+        {
+            var p = meets + way * (rolls * k / (Levels - 1f));
+            levels[k] = top(p.x, p.z, meets.y + 3f);
+        }
+        return levels;
+    }
+
+    public Vector3 Place(float since, float[] levels)
     {
         if (since <= 0f) return from;
         if (since < drops)
@@ -48,7 +61,8 @@ public readonly struct ScarFall
         float u = Mathf.Clamp01((since - drops) / RollsFor), gone = 1f - (1f - u) * (1f - u);
         var p = meets + way * (rolls * gone);
         float hop = Mathf.Abs(Mathf.Sin(u * MostHops * Mathf.PI)) * (1f - u) * (1f - u) * Mathf.Min(1.6f, 0.08f * (from.y - meets.y));
-        p.y = ground(p.x, p.z) + 0.4f * size + hop;
+        float v = gone * (Levels - 1), low = Mathf.Min(Levels - 2, Mathf.Floor(v));
+        p.y = Mathf.Lerp(levels[(int)low], levels[(int)low + 1], v - low) + 0.4f * size + hop;
         return p;
     }
 
