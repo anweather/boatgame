@@ -9,7 +9,7 @@ public static class KitLevels
         public LODGroup group;
         public Renderer[][] levels;
         public float[] to;
-        public bool small;
+        public AtLow atLow;
     }
 
     static readonly List<Kept> kept = new();
@@ -23,7 +23,7 @@ public static class KitLevels
         LODGroup.crossFadeAnimationDuration = StandIns.FadeSeconds;
     }
 
-    public static void Set(LODGroup group, Renderer[][] levels, float[] to, bool small = false)
+    public static void Set(LODGroup group, Renderer[][] levels, float[] to, AtLow atLow = AtLow.PlainerSooner)
     {
         Faded(group);
         Kept k = null;
@@ -36,7 +36,7 @@ public static class KitLevels
         }
         k.levels = levels;
         k.to = to;
-        k.small = small;
+        k.atLow = atLow;
         var first = new List<Renderer>();
         foreach (var l in levels)
             if (l != null) first.AddRange(l);
@@ -58,7 +58,7 @@ public static class KitLevels
         {
             var l = k.levels[i];
             if (l == null || l.Length == 0) continue;
-            lods.Add(new LOD(StandIns.Share(k.group.size, StandIns.Till(k.to[i], by.low, i == k.levels.Length - 1, k.small), by.fov, by.bias), l));
+            lods.Add(new LOD(StandIns.Share(k.group.size, StandIns.Till(k.to[i], by.low, i == k.levels.Length - 1, k.atLow), by.fov, by.bias), l));
         }
         if (lods.Count > 0) k.group.SetLODs(lods.ToArray());
     }

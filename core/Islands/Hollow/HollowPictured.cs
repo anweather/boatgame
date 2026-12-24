@@ -240,7 +240,7 @@ public static class HollowPictured
         if (chair != null) (eye, at, hour) = (chair.eye, chair.look, chair.hour);
         var turn = Quaternion.LookRotation(at - eye);
         bool lake = opened || k.lake.From(eye);
-        float near = StandIns.To(HollowLaying.NearTo, low);
+        float near = HollowLaying.NearTo;
         Pile rock = new(Path.Combine(folder, name + "-rock.bin")), town = new(Path.Combine(folder, name + "-town.bin"));
         foreach (var p in k.rock)
         {
@@ -255,13 +255,13 @@ public static class HollowPictured
                 if (away < near) foreach (var (lot, light) in c.Near) Lot(town, c, lot, light, false);
                 else Lot(town, c, c.town.plain, c.plain, false);
                 Glow(town, k, c, away < near ? TownPart.Glows : TownPart.FarGlows, false);
-                if (away < StandIns.Till(HollowLaying.SmallTo, low, true, true)) foreach (var (lot, light) in c.Rooms) Lot(town, c, lot, light, false);
+                if (away < StandIns.Till(HollowLaying.SmallTo, low, true, AtLow.GoneSooner)) foreach (var (lot, light) in c.Rooms) Lot(town, c, lot, light, false);
             }
             if (!lake || c.town.foot.y <= 0f || !HollowCounted.InSight(Under(c.town.foot, true), 26f, eye, turn, fov, 16f / 9f)) continue;
             Lot(town, c, c.town.plain, c.plain, true);
             Glow(town, k, c, TownPart.FarGlows, true);
         }
-        var folk = k.folk[(int)HollowLaying.FolkAt(hour)].Where(p => p.Walks || (p.who.at - eye).magnitude < StandIns.Till(HollowLaying.FolkTo, low, true, true));
+        var folk = k.folk[(int)HollowLaying.FolkAt(hour)].Where(p => p.Walks || (p.who.at - eye).magnitude < StandIns.Till(HollowLaying.FolkTo, low, true, AtLow.GoneSooner));
         Folk(town, k.wardrobe.place, (chair != null ? folk.Where(p => !HollowLaying.InTheCrowd(p.who.number)) : folk).ToArray(), 40f, folder, name);
         if (chair != null) Chair(town, k.looks, chair, folder, name);
         if (brought != null) Laid(town, k.looks, brought.things.Select(s => (s, Vector3.zero, 0f)), brought.people, folder, name);

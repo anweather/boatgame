@@ -86,7 +86,7 @@ public sealed class HollowLaid : MonoBehaviour
         {
             var shown = At(next.transform, "Folk", Vector3.zero).gameObject.AddComponent<TownFolkShown>();
             foreach (int _ in shown.Laying(part, ids)) yield return 0;
-            if (part.walkers.Count == 0) Levels(shown.transform, true, (shown.GetComponentsInChildren<Renderer>(true), HollowLaying.FolkTo));
+            if (part.walkers.Count == 0) Levels(shown.transform, AtLow.GoneSooner, (shown.GetComponentsInChildren<Renderer>(true), HollowLaying.FolkTo));
         }
         Destroy(folk);
         (folk, next) = (next, null);
@@ -195,7 +195,7 @@ public sealed class HollowLaid : MonoBehaviour
         var near = Rock(at, p.near);
         yield return 0;
         var far = Rock(at, p.far);
-        Levels(at, false, (new Renderer[] { near }, HollowLaying.RockNearTo), (new Renderer[] { far }, HollowLaying.FarTo));
+        Levels(at, AtLow.PlainerSooner, (new Renderer[] { near }, HollowLaying.RockNearTo), (new Renderer[] { far }, HollowLaying.FarTo));
         if (far != null && p.foot.y > 0f) Again(p.foot, new[] { (Renderer)far });
         yield return 1;
     }
@@ -214,7 +214,7 @@ public sealed class HollowLaid : MonoBehaviour
         yield return near.Count;
         far.Add(shapes.Lot(at, c.town.plain, false, c.plain));
         foreach (var s in c.town.Of(TownPart.FarGlows)) far.Add(Glowing(at, s));
-        Levels(at, false, (near.ToArray(), HollowLaying.NearTo), (far.ToArray(), HollowLaying.FarTo));
+        Levels(at, AtLow.Held, (near.ToArray(), HollowLaying.NearTo), (far.ToArray(), HollowLaying.FarTo));
         if (c.town.foot.y > 0f) Again(c.town.foot, far);
         yield return near.Count;
         var within = Drawn("Small things", c.town.foot);
@@ -223,15 +223,15 @@ public sealed class HollowLaid : MonoBehaviour
             small.Add(shapes.Lot(within, lot, false, light));
             yield return small.Count;
         }
-        Levels(within, true, (small.ToArray(), HollowLaying.SmallTo));
+        Levels(within, AtLow.GoneSooner, (small.ToArray(), HollowLaying.SmallTo));
     }
 
     Renderer Glowing(Transform at, KitMesh.Skin s) => shapes.Glowing(at, s, new Vector2(HollowLookPaint.Said(s.look).glows, 0f));
 
-    static void Levels(Transform at, bool small, params (Renderer[] shown, float to)[] levels)
+    static void Levels(Transform at, AtLow atLow, params (Renderer[] shown, float to)[] levels)
     {
         var kept = levels.Select(l => (shown: l.shown.Where(r => r != null).ToArray(), l.to)).Where(l => l.shown.Length > 0).ToArray();
-        if (kept.Length > 0) KitLevels.Set(at.gameObject.AddComponent<LODGroup>(), kept.Select(l => l.shown).ToArray(), kept.Select(l => l.to).ToArray(), small);
+        if (kept.Length > 0) KitLevels.Set(at.gameObject.AddComponent<LODGroup>(), kept.Select(l => l.shown).ToArray(), kept.Select(l => l.to).ToArray(), atLow);
     }
 
     void Again(Vector3 foot, IEnumerable<Renderer> drawn)

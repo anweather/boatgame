@@ -31,7 +31,7 @@ public class CitiesAtLowDetailTests
         Assert.That(DeepPicked.Steps, Is.EqualTo(14f));
         foreach (float metres in new[] { HollowLaying.RockNearTo, HollowLaying.NearTo, HollowLaying.SmallTo, HollowLaying.FolkTo })
             foreach (bool last in new[] { false, true })
-                foreach (bool small in new[] { false, true }) Assert.That(StandIns.Till(metres, false, last, small), Is.EqualTo(metres));
+                foreach (AtLow by in Enum.GetValues(typeof(AtLow))) Assert.That(StandIns.Till(metres, false, last, by), Is.EqualTo(metres));
     }
 
     [Test]
@@ -72,15 +72,16 @@ public class CitiesAtLowDetailTests
         var one = new DeepFolkKept.Build();
         foreach (float away in Offs) Assert.That(DeepFolkTold.Level(one, away, false), Is.EqualTo(away < 3f ? 0 : away < 9f ? 1 : 2));
         Assert.That(DeepFolkTold.Level(one, 2.5f, true), Is.EqualTo(1));
-        Assert.That(DeepFolkTold.Level(one, 6f, true), Is.EqualTo(2));
+        Assert.That(DeepFolkTold.Level(one, 6f, true), Is.EqualTo(1), "the plainest body has a box for hair: past 9 m alone");
         Assert.That(DeepFolkTold.Level(one, 1.5f, true), Is.EqualTo(0));
     }
 
     [Test]
     public void AtLowOnlyWhatIsSmallIsLetGoSooner()
     {
-        Assert.That(StandIns.Till(100f, true, false, false), Is.EqualTo(100f * StandIns.LowShare));
-        Assert.That(StandIns.Till(100f, true, true, false), Is.EqualTo(100f));
-        Assert.That(StandIns.Till(100f, true, true, true), Is.EqualTo(100f * StandIns.LowShare));
+        Assert.That(StandIns.Till(100f, true, false, AtLow.PlainerSooner), Is.EqualTo(100f * StandIns.LowShare));
+        Assert.That(StandIns.Till(100f, true, true, AtLow.PlainerSooner), Is.EqualTo(100f));
+        Assert.That(StandIns.Till(100f, true, true, AtLow.GoneSooner), Is.EqualTo(100f * StandIns.LowShare));
+        foreach (bool last in new[] { false, true }) Assert.That(StandIns.Till(100f, true, last, AtLow.Held), Is.EqualTo(100f));
     }
 }

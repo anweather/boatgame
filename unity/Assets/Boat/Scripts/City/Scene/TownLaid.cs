@@ -272,7 +272,7 @@ public sealed class TownLaid : MonoBehaviour
                 rooms.Add(shapes.Lot(within, l, false));
                 yield return rooms.Count;
             }
-            KitLevels.Set(within.gameObject.AddComponent<LODGroup>(), new[] { rooms.Where(r => r != null).ToArray() }, new[] { RoomsTo }, true);
+            KitLevels.Set(within.gameObject.AddComponent<LODGroup>(), new[] { rooms.Where(r => r != null).ToArray() }, new[] { RoomsTo }, AtLow.GoneSooner);
         }
         foreach (var part in c.parts) part.Clear();
         c.near = c.rooms = System.Array.Empty<TownLot>();

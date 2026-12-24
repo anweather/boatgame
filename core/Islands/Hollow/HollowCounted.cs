@@ -85,7 +85,7 @@ public static class HollowCounted
         {
             if (!InSight(foot, 24f, eye, turn, high, aspect)) return;
             float away = Away(foot, HollowMade.Cell * 0.5f, HollowMade.Floors * 0.5f, eye);
-            if (under || away >= StandIns.To(HollowLaying.NearTo, low))
+            if (under || away >= HollowLaying.NearTo)
             {
                 var glows = c.town.Of(TownPart.FarGlows);
                 long all = (c.town.plain?.shape.Triangles ?? 0) + glows.Sum(g => g.Triangles);
@@ -96,7 +96,7 @@ public static class HollowCounted
             }
             s.town += c.town.near.Sum(l => l.shape.Triangles) + c.town.Of(TownPart.Glows).Sum(g => g.Triangles);
             s.draws += c.town.near.Length + c.town.Of(TownPart.Glows).Count;
-            if (away >= StandIns.Till(HollowLaying.SmallTo, low, true, true)) return;
+            if (away >= StandIns.Till(HollowLaying.SmallTo, low, true, AtLow.GoneSooner)) return;
             s.small += c.town.rooms.Sum(l => l.shape.Triangles);
             s.draws += c.town.rooms.Length;
         }
