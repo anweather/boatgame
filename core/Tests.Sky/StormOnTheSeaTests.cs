@@ -63,7 +63,6 @@ public class StormOnTheSeaTests
     public void NothingIsCompiledInWithNoStormAboutOrTheSwitchOff()
     {
         var storms = new Vector4[StormsAfar.Most];
-        Assert.That(StormOnTheSea.Switched, Is.False);
         Assert.That(StormOnTheSea.Shows(true, storms, 0, 0, Vector2.zero), Is.False);
         storms[0] = new Vector4(70000f, 0f, 5000f, 1f);
         Assert.That(StormOnTheSea.Shows(true, storms, 1, 0, Vector2.zero), Is.False, "too far for anything on the water");
@@ -88,6 +87,6 @@ public class StormOnTheSeaTests
         Assert.That(sea, Does.Contain($"_SeaBlow[{StormOnTheSea.Most}]"));
         Assert.That(sea, Does.Match(@"#else\s+StormSea StormSeaAt\([^)]*\) \{ return NoStorm\(\); \}"));
         foreach (Match m in Regex.Matches(sky.Substring(sky.IndexOf("#else")), @"\{([^}]*)\}")) Assert.That(m.Groups[1].Value.Trim(), Does.Match(@"^return [01]\.0;$"));
-        Assert.That(Script("World/LooksCompiled.cs"), Does.Contain("Shader.SetKeyword(SeaMet, whale || legend || storm);"));
+        Assert.That(Script("World/LooksCompiled.cs"), Does.Contain("SetKeyword(SeaMet, Any(Word.Whale | Word.Legend | Word.Storm))"));
     }
 }

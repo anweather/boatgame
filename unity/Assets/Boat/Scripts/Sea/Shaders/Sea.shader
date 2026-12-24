@@ -818,7 +818,7 @@ Shader "Boat/Sea"
 
                 float iceCold = _IceWall.y > 0.0 ? smoothstep(_IceWall.x - _IceWall.y, _IceWall.x - _IceWall.z, p.z) : 0.0;
                 color = lerp(color, dot(color, half3(0.3, 0.5, 0.2)) * half3(0.8, 0.96, 1.02), iceCold * 0.6);
-                color = StormFoot(color, p, storm, SampleSH(half3(0, 1, 0)));
+                color = StormFoot(color, p, storm, SampleSH(half3(0, 1, 0)), 1.0 - nv);
                 half3 drawn = AiredToward(color, p);
                 return half4(WetEdge(screen, drawn, wetShown, nearWater), 1.0);
             }

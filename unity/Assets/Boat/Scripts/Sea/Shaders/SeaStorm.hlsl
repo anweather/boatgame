@@ -33,6 +33,7 @@ static const float RainFrom = 0.3, RainWhole = 0.8, RainHides = 0.0011, RainSide
 static const float RainFlattens = 0.45, RainStills = 0.6, DropsWithin = 45.0, DropsCell = 0.42, DropsSlope = 0.55, DropsAlong = 2.3;
 static const half3 StormGreys = half3(0.2126, 0.7152, 0.0722), StormSlate = half3(0.88, 1.0, 1.12);
 static const float GreysMirrored = 0.85, GreysWater = 0.55;
+static const float WavesSeen = 0.85, WavesSeenBright = 1.15;
 static const float MirrorSoft = 0.45, MirrorDark = 0.75, MirrorDarkSmooth = 0.15, LineDark = 0.4, SheenMost = 0.42, SheenFrom = 12.0, SheenWhole = 160.0, MirrorLowest = 0.02;
 
 float StormSkyLeft(float2 xz)
@@ -154,7 +155,7 @@ half3 StormInWater(half3 sky, float met, StormSea s)
     return sky * (1.0 - lerp(MirrorDarkSmooth, MirrorDark, s.front) * met * (1.0 - saturate(_StormMurk)));
 }
 
-half3 StormFoot(half3 color, float3 p, StormSea s, half3 light)
+half3 StormFoot(half3 color, float3 p, StormSea s, half3 light, float turned)
 {
     float away = length(p.xz - _WorldSpaceCameraPos.xz);
     float foot = s.rain * smoothstep(0.0, RainFootWithin, away) * (1.0 - saturate(_StormMurk));
@@ -163,6 +164,7 @@ half3 StormFoot(half3 color, float3 p, StormSea s, half3 light)
     color = lerp(color, light * s.skyLeft, RainFootPale * foot);
     color = lerp(color, atTheLine, SheenMost * s.shut * (1.0 - s.rough) * smoothstep(SheenFrom, SheenWhole, away) * (1.0 - saturate(_StormMurk)));
     color = lerp(color * (1.0 - LineDark * s.line_), light, 0.55 * s.crown);
+    color = lerp(color, max(color, atTheLine * WavesSeenBright), saturate(_StormMurk) * WavesSeen * turned * turned);
     return lerp(atTheLine, color, (half)s.through);
 }
 #else
@@ -178,7 +180,7 @@ float StormShaded(float cloud, StormSea s) { return cloud; }
 
 half3 StormInWater(half3 sky, float met, StormSea s) { return sky; }
 
-half3 StormFoot(half3 color, float3 p, StormSea s, half3 light) { return color; }
+half3 StormFoot(half3 color, float3 p, StormSea s, half3 light, float turned) { return color; }
 #endif
 
 #endif

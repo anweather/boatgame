@@ -378,6 +378,7 @@ Sky/SkyFaces.cs
 Sky/SkyFigures.cs
 Sky/SkyLooks.cs
 Sky/StartingWind.cs
+Sky/StormOnTheSea.cs
 Sky/SunPace.cs
 Sky/SunsDisc.cs
 Sky/Swells.cs

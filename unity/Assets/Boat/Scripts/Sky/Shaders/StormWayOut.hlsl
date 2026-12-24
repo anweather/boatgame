@@ -5,7 +5,7 @@
 #define BOAT_STORM_WAY_OUT
 
 #ifdef SKY_STORM
-static const float WayOutAway = 2600.0, WayOutHigh = 0.03, WayOutBright = 0.2, WayOutLeast = 0.006, WayOutWithin = 1.0, WayOutWhole = 0.82, WayOutRain = 0.89, WayOutTowers = 0.55;
+static const float WayOutAway = 2600.0, WayOutHigh = 0.03, WayOutBright = 0.2, WayOutLeast = 0.012, WayOutWithin = 1.0, WayOutWhole = 0.82, WayOutRain = 0.89, WayOutTowers = 0.55;
 static const float3 WayOutGreen = float3(0.74, 0.86, 0.72);
 static const float3 FootGrey = float3(0.96, 1.0, 1.03);
 static const float VeilRags = 14000.0, VeilThinnest = 0.15;

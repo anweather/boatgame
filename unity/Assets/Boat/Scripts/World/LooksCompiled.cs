@@ -8,25 +8,38 @@ public static class LooksCompiled
 
     static readonly GlobalKeyword HouseWet = GlobalKeyword.Create("KIT_WET"), GroundNew = GlobalKeyword.Create("GROUND_NEW"), GreatShadow = GlobalKeyword.Create("GREAT_SHADOW"), SeaMet = GlobalKeyword.Create("SEA_MET");
 
-    static bool trodden, whale, legend, wet, storm;
-
-    public static void Trodden(bool on) => Said(ref trodden, on);
-
-    public static void Wet(bool on) => Said(ref wet, on);
-
-    public static void Whale(bool on) => Said(ref whale, on);
-
-    public static void Legend(bool on) => Said(ref legend, on);
-
-    public static void Storm(bool on) => Said(ref storm, on);
-
-    static void Said(ref bool was, bool on)
+    [System.Flags]
+    enum Word
     {
-        if (was == on) return;
-        was = on;
-        Shader.SetKeyword(HouseWet, wet);
-        Shader.SetKeyword(GroundNew, trodden || legend);
-        Shader.SetKeyword(GreatShadow, legend);
-        Shader.SetKeyword(SeaMet, whale || legend || storm);
+        Trodden = 1,
+        Whale = 2,
+        Legend = 4,
+        Wet = 8,
+        Storm = 16,
     }
+
+    static Word asked;
+
+    public static void Trodden(bool on) => Said(Word.Trodden, on);
+
+    public static void Wet(bool on) => Said(Word.Wet, on);
+
+    public static void Whale(bool on) => Said(Word.Whale, on);
+
+    public static void Legend(bool on) => Said(Word.Legend, on);
+
+    public static void Storm(bool on) => Said(Word.Storm, on);
+
+    static void Said(Word word, bool on)
+    {
+        var now = on ? asked | word : asked & ~word;
+        if (now == asked) return;
+        asked = now;
+        Shader.SetKeyword(HouseWet, Any(Word.Wet));
+        Shader.SetKeyword(GroundNew, Any(Word.Trodden | Word.Legend));
+        Shader.SetKeyword(GreatShadow, Any(Word.Legend));
+        Shader.SetKeyword(SeaMet, Any(Word.Whale | Word.Legend | Word.Storm));
+    }
+
+    static bool Any(Word words) => (asked & words) != 0;
 }
