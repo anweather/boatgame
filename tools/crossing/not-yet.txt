@@ -626,6 +626,7 @@ Talk/SpokenBook.cs
 Talk/SpokenLine.cs
 Talk/Tales.cs
 Talk/TalkRound.cs
+Talk/TalkSent.cs
 Talk/TalkWords.cs
 Talk/Talker.cs
 Talk/TownRoutes.cs

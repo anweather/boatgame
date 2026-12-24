@@ -590,6 +590,7 @@
     <GameModuleFile Include="$(Game)Talk/TaleWords.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Tales.cs"                                        Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkRound.cs"                                    Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/TalkSent.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkSettings.cs"                                 Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkTown.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkWords.cs"                                    Module="talk" />

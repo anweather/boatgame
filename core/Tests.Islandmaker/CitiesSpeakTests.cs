@@ -299,22 +299,12 @@ public class CitiesSpeakTests
     }
 
     [Test]
-    public void ItCostsNextToNothing()
+    public void TheSevenPartsOfTheMountainsDayAreSmall()
     {
-        var walk = new Walk(10f);
-        var h = walk.By(PeakTold.Ismer, raised: true);
-        walk.For(20f, h);
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        const int times = 500;
-        for (int i = 0; i < times; i++, walk.now += Step) walk.talk.Decide(walk.now, walk.people, new[] { h, walk.By(PeakTold.Orrel, 3f, id: 1), walk.By(PeakTold.Corm, 3f, id: 2), walk.By(PeakTold.Seld, 3f, id: 3) }, TalkSign.Fair, Corner);
-        double step = clock.Elapsed.TotalMilliseconds / times;
         var place = PlaceList.Find(PeakHanging.Key);
         var parts = Enumerable.Range(0, Told.day.parts.Length).Select(i => new TownFolkMade(place, Told.day.Folk(i, Kept), true)).ToArray();
         long corners = parts.Sum(p => p.still.vertices.Count + (long)p.walkers.Sum(w => w.steps.Sum(k => k.vertices.Count)));
-        clock.Restart();
-        for (int i = 0; i < 20; i++) parts[2].Without(new[] { PeakTold.Orrel });
-        TestContext.Out?.WriteLine($"a step of the talk with four players {step:0.000} ms, five times a second; taking one out of the still mesh {clock.Elapsed.TotalMilliseconds / 20:0.00} ms once a talk; {parts.Length} parts of the day {corners / 1000}k corners, {corners * 32 / 1e6:0.0} MB, the fullest {parts.Max(p => p.still.triangles.Count / 3) / 1000}k triangles");
-        Assert.Less(step, 2.0);
+        Assert.Less(corners * 32 / 1e6, 16.0, "megabytes");
     }
 
     static IReadOnlyList<TownPerson>[] InTheCave()

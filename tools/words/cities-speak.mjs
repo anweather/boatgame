@@ -44,7 +44,7 @@ export function book() {
     if (!existsSync(join(cities, b.says))) continue;
     const people = peopleIn(readFileSync(join(cities, b.says), 'utf8')), saysFile = join(cities, b.id, 'says.txt');
     const all = existsSync(saysFile) ? readFileSync(saysFile, 'utf8').split('\n').filter((l) => l.trim()) : [];
-    const known = new Set([...b.from.flatMap((k) => strings(page[k])), ...all.map((l) => l.slice(l.indexOf(':') + 1).trim())]);
+    const known = new Set([...b.from.flatMap((k) => strings(page[k])), ...strings(JSON.parse(readFileSync(join(cities, b.id, 'voice.json'), 'utf8'))), ...all.map((l) => l.slice(l.indexOf(':') + 1).trim())]);
     body += `<h2 id=${b.id}>${b.title}</h2><p class=lead>${b.lead}</p>`;
     for (const p of people) body += `<article><h3>${p.name}</h3><p class=who>${h(p.page.who ?? '')}</p>${lines(p.lines, known)}</article>`;
     if (all.length) body += `<article class=wide><h3>Anybody</h3><p class=who>Said by whoever comes to it first, and by nobody else that evening.</p>${lines(all, known)}</article>`;
