@@ -169,14 +169,14 @@ public sealed class NearVillageWorks : VillageLayer
         var at = G(p.x, p.y);
         foreach (float x in new[] { -0.75f, 0.75f }) KitParts.Post(r, CityLooks.DarkWood, at + new Vector3(x, -0.3f, 0f), 2.35f, 0.14f);
         for (int k = 0; k < 4; k++) StiltParts.Slat(r, k == 2 ? CityLooks.HomeGrey : CityLooks.Drift, at + new Vector3(-0.85f, 0.75f + 0.27f * k, 0.05f), at + new Vector3(0.85f, 0.75f + 0.27f * k, 0.05f), 0.25f, 0.05f, Vector3.forward);
-        for (int k = 0; k < 5; k++)
+        for (int k = 0; k < 5 && !HomeVillageWorks.Traded; k++)
         {
             var on = at + new Vector3(-0.55f + 0.55f * (k % 3), 0.92f + 0.42f * (k / 3), 0.1f);
             r.Add(SolidShape.Box, k == 4 ? CityLooks.FlaxBlue : CityLooks.Pandanus, on, new Vector3(0.36f, 0.3f, 0.015f), Quaternion.Euler(0f, 0f, 6f * (R(k, 9021) - 0.5f)));
             for (int j = 0; j < 3; j++) r.Add(SolidShape.Box, CityLooks.DarkWood, on + new Vector3(0f, 0.08f - 0.07f * j, 0.012f), new Vector3(0.24f - 0.05f * j, 0.022f, 0.008f), Quaternion.identity);
         }
         LittleRoof(r, at + Vector3.up * 1.95f, 0f, 1.2f, 0.55f, 0.62f, 5, 1.05f);
-        for (int k = 0; k < 4; k++) HomeParts.Bar(r, k == 1 ? CityLooks.FlameDeep : CityLooks.Linen, at + new Vector3(0.3f + 0.1f * k, 1.72f, 0.1f), at + new Vector3(0.3f + 0.1f * k, 1.25f - 0.08f * k, 0.12f), 0.025f);
+        for (int k = 0; k < 4 && !HomeVillageWorks.Traded; k++) HomeParts.Bar(r, k == 1 ? CityLooks.FlameDeep : CityLooks.Linen, at + new Vector3(0.3f + 0.1f * k, 1.72f, 0.1f), at + new Vector3(0.3f + 0.1f * k, 1.25f - 0.08f * k, 0.12f), 0.025f);
     }
 
     void Well()

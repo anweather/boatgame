@@ -99,7 +99,9 @@ public class NearStallTests
             Assert.IsFalse(AskPlaces.Of(1, null).Any(p => p.key == AskPlaces.Near), "not without its isle");
             IslandWorld.Current.NearIsleGround = new Flat();
             var near = AskPlaces.Of(1, null).Single(p => p.key == AskPlaces.Near);
-            CollectionAssert.AreEquivalent(Settlement.NearVillageGoods, near.goods);
+            CollectionAssert.AreEqual(new[] { AskPlaces.FlaxGood }, near.goods, "its salt is no thing in a hand");
+            CollectionAssert.AreEqual(new[] { AskPlaces.FishGood }, near.fish);
+            Assert.IsTrue(near.peopled);
             Assert.Less((near.at - IslandPlan.NearIsleCentre).magnitude, 1f);
         }
         finally { IslandWorld.Use(was); }
