@@ -18,8 +18,6 @@ public class SmallStandIns : MonoBehaviour
     float keptFov = -1f, keptBias = -1f;
     bool off;
 
-    public static int Fading => live != null ? live.fading.Count : 0;
-
     static SmallStandIns Live
     {
         get
