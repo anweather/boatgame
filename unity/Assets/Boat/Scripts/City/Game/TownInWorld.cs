@@ -32,7 +32,7 @@ public sealed class TownInWorld : MonoBehaviour
         public TownKept town;
         public TownFolkMade[] folk;
         public Vector3 corner;
-        public TownIsle isle;
+        public IMadeGround isle;
         public MadePlace place;
         public TownLift.Shapes lift;
         public TownTold told;
@@ -51,7 +51,7 @@ public sealed class TownInWorld : MonoBehaviour
 
     TownStart start;
     TownLand land;
-    TownIsle isle;
+    IMadeGround isle;
     TownLaid laid;
     IEnumerator<int> laying;
     OverTheEdge edge;
@@ -89,20 +89,21 @@ public sealed class TownInWorld : MonoBehaviour
             return;
         }
         called = key.Replace('-', ' ');
+        var seat = SailToTheSpires.SeatOn(spot);
+        if (seat != null) spot = seat.Seats(spot);
         var up = WayUpInPlay.Open(k => Path.Combine(Path.GetDirectoryName(file), k + Kind));
-        opening = LowWork.Run(() => Open(file, spot, up));
+        opening = LowWork.Run(() => Open(file, spot, up, seat));
         TownUpon.HandIn(key, Path.GetDirectoryName(file), StartsHere);
         overTheCloud = spot.OverTheCloud;
         middle = spot.centre;
-        mountain = PlaceRocks.Mountain(spot) is { } m ? LowWork.Run(() => MountainCloud.Of(spot.centre + m.off, m.reach, m.high)) : null;
+        mountain = seat != null ? LowWork.Run(() => SailToTheSpires.Clouds(seat)) : PlaceRocks.Mountain(spot) is { } m ? LowWork.Run(() => MountainCloud.Of(spot.centre + m.off, m.reach, m.high)) : null;
         if (mountain != null || StartsHere) Sky.Waking = SkyWakes;
         if (StartsHere)
         {
             StartPlace.Eye = spot.centre;
             StartPlace.FairHeld = true;
         }
-        IslandWorld.Current.StandTown(spot, opening.Result.isle);
-        RockHanded.HandIn(PlaceRocks.Handed(spot, opening.Result.isle));
+        if (seat == null) SailToTheSpires.StandsAlone(spot, opening.Result.isle);
         if (StartsHere) TownLaid.CookAhead(opening.Result.town);
         MenuRows.Place(Rows, true, add =>
         {
@@ -110,7 +111,7 @@ public sealed class TownInWorld : MonoBehaviour
         });
     }
 
-    static Opened Open(string file, TownSpot spot, WayUpInPlay.Opened up)
+    static Opened Open(string file, TownSpot spot, WayUpInPlay.Opened up, SpireIslesHanded.Isle seat)
     {
         var town = TownKept.Read(file, () => GameClock.WorkerSeconds, TownHandsInWorld.On);
         var place = PlaceList.All.First(p => p.key == town.key);
@@ -118,7 +119,7 @@ public sealed class TownInWorld : MonoBehaviour
         var corner = spot.CornerAt(town.land.sea);
         return new Opened
         {
-            town = town, folk = TownTold.Hours(told, town.folk).Select(f => new TownFolkMade(place, RopeInPlay.On ? PeakTold.ClearOfTheRope(f) : f, told != null, HandsOpened.In(FarTown.Peak, told))).ToArray(), corner = corner, isle = new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place),
+            town = town, folk = TownTold.Hours(told, town.folk).Select(f => new TownFolkMade(place, RopeInPlay.On ? PeakTold.ClearOfTheRope(f) : f, told != null, HandsOpened.In(FarTown.Peak, told))).ToArray(), corner = corner, isle = seat != null ? seat.Ground : new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place),
             told = told, talk = TownTalking.PeopleOf(told, corner, town.folk), wayUp = up,
             wings = place.wings != null ? WingsDrawn.Shapes() : null,
         };

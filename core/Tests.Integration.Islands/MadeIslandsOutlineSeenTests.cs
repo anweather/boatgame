@@ -42,7 +42,7 @@ public class MadeIslandsOutlineSeenTests
         return best;
     }
 
-    static float Pixels(ForestFar.Shape s, float offReach) => Reach.PixelsOver(WorldShapes.Of(WorldShapes.NewGameKm), s.highest, offReach, Eye, FieldOfView, Rows);
+    static float Pixels(ForestFar.Shape s, float offReach) => ViewSums.PixelsOver(WorldShapes.Of(WorldShapes.NewGameKm), s.highest, offReach, Eye, FieldOfView, Rows);
 
     [Test]
     public void AnOutlineIsSeenWhereverItsMadeIslandIs()

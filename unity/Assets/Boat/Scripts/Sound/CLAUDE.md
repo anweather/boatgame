@@ -430,3 +430,5 @@ of its own and `DeedSound` no flap or fill: `SeaByEarSound` (Unity, thin) reads 
 the reef people's sayings as notes for `ReefHum`. `docs/design/cities/deep/sound.md` says what plays where; `node tools/deep-by-ear/rules.mjs` after a change to `DeepHearing`.
 
 **The third note (`-the-third-note` beside `-the-deep`, briefs 351 and 390):** `ThirdVoices` runs its throats live on the listener (`ThirdPlayed`, put there after `UnderEar` by `ThirdListener`) from what the city tells `ThirdEar`; `ThirdTone` is one throat's wave. The rules are in `LandPlan/Deep` (`ThirdNote`, `ThirdNoteLeft`, `ThirdKeeping`, `ReefChord`, `DeepHearing`): the city may not use this module. `docs/design/studies/390-the-third-note-in-the-game/`; `node tools/third-note/rules.mjs` after a change to the sums.
+
+**The wind in a gap (brief 427):** `GapRecipes.Note`, a low blown tone made at 90 Hz and played at each gap's own (`WindRound.Gap.Hz`, 46 to 165), the two loudest at the ears by `GapsHeard`, from `PlacesSound`; made only when some rock is laid for the wind. `core/Tests.Sound/GapRecipesTests`.

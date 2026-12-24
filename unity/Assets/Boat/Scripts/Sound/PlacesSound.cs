@@ -17,6 +17,7 @@ public class PlacesSound : MonoBehaviour
     readonly Groves.Stand[] stoodAt = new Groves.Stand[Groves.Most];
     readonly Groves.Heard[] held = new Groves.Heard[Groves.Most];
     readonly RainOn rainOn = new();
+    readonly GapsHeard gaps = new();
     readonly List<SurfBed> beds = new();
     readonly Dictionary<RaisedIsland, Groves> planted = new();
     readonly List<RaisedIsland> gone = new();
@@ -39,6 +40,7 @@ public class PlacesSound : MonoBehaviour
         System.Array.Clear(stoodAt, 0, stoodAt.Length);
         System.Array.Clear(held, 0, held.Length);
         planted.Clear();
+        gaps.Forget();
         surfFar = -1f;
     }
 
@@ -53,6 +55,7 @@ public class PlacesSound : MonoBehaviour
         Surfing(ear, sea, isles);
         Woods(ear, sea, isles);
         Raining(sea);
+        gaps.Hear(ear, sea);
     }
 
     static void Loop(Voice voice, PartsPlan plan, int seed)

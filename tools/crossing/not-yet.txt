@@ -354,6 +354,7 @@ IslandMaker/NewHome.cs
 IslandMaker/NewHomeSearch.cs
 IslandMaker/ShipAccess.cs
 IslandMaker/SitePlanner.cs
+IslandMaker/Spires/SpireSwitch.cs
 IslandMaker/SquareStairs.cs
 IslandMaker/StairBed.cs
 IslandMaker/StreetBedLaying.cs
@@ -490,6 +491,9 @@ MadeIslands/NearestCity.cs
 MadeIslands/NewHomeLaid.cs
 MadeIslands/Outlook.cs
 MadeIslands/SongCities.cs
+MadeIslands/SpireCliffs.cs
+MadeIslands/SpireFar.cs
+MadeIslands/SpireIslesHanded.cs
 MadeIslands/TroddenGiven.cs
 MadeIslands/ValleyIsleDress.cs
 MadeIslands/ViewTrails.cs

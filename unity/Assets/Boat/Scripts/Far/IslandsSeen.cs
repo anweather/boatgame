@@ -43,6 +43,7 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     public bool Any => plan != null;
     public Vector2 centre => Plan.Centre(this);
     public float half => Plan.Half(this);
+    public float landmark => Plan.Landmark(this);
     public int seed => Plan.Seed(this);
     public Kind kind => Plan.KindOf(this);
     public float peak => Plan.Peak(this);
@@ -142,11 +143,13 @@ public interface IIslandsSeen
     void NearInWorld(int worldSeed, Vector2 xz, float range, List<IslandSeen> into);
     IslandSeen For(int worldSeed, int i, int j);
     IslandSeen Home(int worldSeed);
+    void Landmarks(int worldSeed, List<IslandSeen> into) { }
     IslandSeen Forest(int worldSeed);
     Vector2 ForestCentre(int worldSeed);
     Vector2 Compass(float bearing);
     Vector2 Centre(IslandSeen island);
     float Half(IslandSeen island);
+    float Landmark(IslandSeen island) => 0f;
     int Seed(IslandSeen island);
     IslandSeen.Kind KindOf(IslandSeen island);
     float Peak(IslandSeen island);
@@ -212,6 +215,8 @@ public static class IslandsSeen
     public static IslandSeen For(int worldSeed, int i, int j) => Plan.For(worldSeed, i, j);
 
     public static IslandSeen Home(int worldSeed) => Plan.Home(worldSeed);
+
+    public static void Landmarks(int worldSeed, List<IslandSeen> into) => Plan.Landmarks(worldSeed, into);
 
     public static IslandSeen Forest(int worldSeed) => Plan.Forest(worldSeed);
 

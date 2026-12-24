@@ -46,7 +46,7 @@ public static class PeakSights
             float d = km * 1000f, hidden = WorldShapes.Now.Drop(Mathf.Max(0f, d - WorldShapes.Now.Horizon(2.5f)), 0f);
             string air = string.Join(", ", new[] { 0.2f, 0.5f, 0.8f }.Select(h => $"{Mathf.Exp(-d / Air.ReachIn(h)):0.00}"));
             float over = Mathf.Max(0f, CloudPeakGround.Summit - hidden);
-            Console.WriteLine($"  from {km:0} km: the sea hides {hidden:0} m of it, {over:0} m stand over the line, {Mathf.Atan(over / d) * Mathf.Rad2Deg:0.0} degrees, {Reach.PixelsOver(WorldShapes.Now, CloudPeakGround.Summit, d, 2.5f, 60f, 1080f):0} pixels of 1080; the air leaves {air} in dry, fair and damp air; the cloud's floor {(1500f > hidden ? "over" : "under")} the line");
+            Console.WriteLine($"  from {km:0} km: the sea hides {hidden:0} m of it, {over:0} m stand over the line, {Mathf.Atan(over / d) * Mathf.Rad2Deg:0.0} degrees, {ViewSums.PixelsOver(WorldShapes.Now, CloudPeakGround.Summit, d, 2.5f, 60f, 1080f):0} pixels of 1080; the air leaves {air} in dry, fair and damp air; the cloud's floor {(1500f > hidden ? "over" : "under")} the line");
         }
     }
 

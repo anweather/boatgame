@@ -275,6 +275,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   fields and lets nobody settle on its island; `IslandsKept.SettledIn(..., land)` and `MadeIslands.KeepFree(seed, key, land)` hand it on.
   Nobody names it: `Untold` (`../Goals/`) for boards and tales, `TalkTowns.Neighbours(..., untold)` for people.
   `NewHomeTests`; tool `new-home <from seed> <to seed> [folder]`; `../../../../../docs/design/studies/new-home/README.md`.
+- **The islands of spires** (brief 406, `-spire-isles`, off): `Spires/`: `SpireIsle` (the shape by seed and size: `Land`, `Rock` the needles as a solid, `Height` the land with cores that nowhere show), `SpireBlade`,
+  `SpireSizes`, `SpirePlaces` (where: `Great` and `Others` are the lines to change), `SpireLand` (its biome and `IslandShape`). The great one's land and spires are `PeakMountain`'s, never copied. Handed in by
+  `../MadeIslands/SpireIslesHanded`, skinned by `SpireCliffs`, seen from afar by `SpireFar`. `SpireWay` cuts the way up into `Land` (found by `SpireSearch`, walked by `core/Tests.Measure/SpireWalkTests`), `SpireRope` finds the two needles for the rope, `SpireFinds` lays what one finds (drawn by `City/Game/SpireFindsInWorld`) and the great one's lamp. Its page: `../../../../../docs/design/studies/an-island-of-spires/README.md`.
 - **The Evening Door** (#1625, D64): `EveningDoor/`: `EveningDoorIsle` (the island the story ends on, its ground handed in from its file),
   `DoorArch` (its arch as data and shells), `../LandPlan/DoorRock` (#1660: the ring's broken rock read from the kept file, its finenesses, curtains and stones;
   nothing in the game calls it yet), `DoorWind`. `../../../../docs/islands-and-land.md`, "The Evening Door"; `NewHome.Of` is the

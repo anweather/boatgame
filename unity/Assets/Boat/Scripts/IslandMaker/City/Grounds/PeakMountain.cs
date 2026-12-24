@@ -33,7 +33,7 @@ public sealed class PeakMountain : ITestGround
         public Spire(float x, float z, float top, float round, float fin = 1f) => (at, this.top, this.round, this.fin) = (new Vector2(x, z), top, round, fin);
     }
 
-    public const float JointTurn = 0.2f;
+    public const float JointTurn = 0.2f, TownHalf = 110f;
 
     public static readonly Spire[] Spires =
     {
@@ -96,7 +96,30 @@ public sealed class PeakMountain : ITestGround
         return high <= 0f ? Mathf.Max(-SeaBed, high * 0.6f) : Mathf.Max(high + stands * ribs, 3f * Mathf.Clamp01(high / 12f));
     }
 
-    static float Needles(float x, float z)
+    public readonly struct Cut
+    {
+        public readonly Vector2 off;
+        public readonly float wide, top;
+        public readonly Form form;
+
+        public Cut(float along, float across, float wide, int salt, float top) => (off, this.wide, form, this.top) = (new Vector2(along, across), wide, new Form(salt), top);
+    }
+
+    public static readonly Cut[][] Cuts = System.Array.ConvertAll(System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Range(0, Spires.Length)), CutsOf);
+
+    static Cut[] CutsOf(int k)
+    {
+        var s = Spires[k];
+        float side = k % 2 == 0 ? 1f : -1f, lower = 90f + 41f * (k * 7 % 5), wide = s.round * Between(k, 40, 0.45f, 1.05f);
+        return new Cut[]
+        {
+            new(0f, 0f, wide, k, s.top),
+            new(side * wide * 1.5f, -0.3f * wide, wide * Between(k, 41, 0.5f, 1.1f), k + 50, s.top - lower),
+            new(-side * wide * 1.45f, 0.5f * wide, wide * Between(k, 42, 0.45f, 1f), k + 90, s.top - 2.1f * lower),
+        };
+    }
+
+    public static float Needles(float x, float z)
     {
         float high = float.MinValue;
         for (int k = 0; k < Spires.Length; k++)
@@ -104,10 +127,8 @@ public sealed class PeakMountain : ITestGround
             var s = Spires[k];
             float dx = x - s.at.x, dz = z - s.at.y;
             if (dx * dx + dz * dz > 480f * 480f) continue;
-            float along = dx * Mathf.Cos(JointTurn) - dz * Mathf.Sin(JointTurn), across = dx * Mathf.Sin(JointTurn) + dz * Mathf.Cos(JointTurn), side = k % 2 == 0 ? 1f : -1f, lower = 90f + 41f * (k * 7 % 5), wide = s.round * Between(k, 40, 0.45f, 1.05f);
-            high = Mathf.Max(high, Blade(along / s.fin, across, wide, k, s.top));
-            high = Mathf.Max(high, Blade(along / s.fin - side * wide * 1.5f, across + 0.3f * wide, wide * Between(k, 41, 0.5f, 1.1f), k + 50, s.top - lower));
-            high = Mathf.Max(high, Blade(along / s.fin + side * wide * 1.45f, across - 0.5f * wide, wide * Between(k, 42, 0.45f, 1f), k + 90, s.top - 2.1f * lower));
+            float along = (dx * Mathf.Cos(JointTurn) - dz * Mathf.Sin(JointTurn)) / s.fin, across = dx * Mathf.Sin(JointTurn) + dz * Mathf.Cos(JointTurn);
+            foreach (var c in Cuts[k]) high = Mathf.Max(high, Blade(along - c.off.x, across - c.off.y, c.wide, c.form, c.top));
         }
         return high - 12f * (1f - Ridged(x, z, 34f, 156));
     }
@@ -116,20 +137,36 @@ public sealed class PeakMountain : ITestGround
 
     static float Between(int k, int n, float least, float most) => Mathf.Lerp(least, most, Mathf.Clamp01(1.6f * Chance(k, n) - 0.3f));
 
-    public static float Blade(float along, float across, float wide, int k, float top)
+    public sealed class Form
+    {
+        public const int Sides = 6;
+        public readonly float[] cos = new float[Sides], sin = new float[Sides], sheer = new float[Sides], flat = new float[Sides];
+        public readonly float brokenCos, brokenSin, sloped, fallen, from, way, split;
+        public readonly bool cleft;
+
+        public Form(int k)
+        {
+            for (int side = 0; side < Sides; side++)
+            {
+                float turn = side * Mathf.PI / 3f + Between(k, side, -0.24f, 0.24f);
+                (cos[side], sin[side], sheer[side]) = (Mathf.Cos(turn), Mathf.Sin(turn), Between(k, side + 10, 7f, 19f));
+                flat[side] = (side % 3 == 0 ? 1.15f : 0.62f) * Between(k, side + 20, 0.75f, 1.25f);
+            }
+            float broken = Between(k, 30, 0f, 2f * Mathf.PI);
+            (brokenCos, brokenSin, sloped) = (Mathf.Cos(broken), Mathf.Sin(broken), Between(k, 31, 0.9f, 3f));
+            (fallen, from, way) = (Between(k, 32, 70f, 330f), Between(k, 33, 0.1f, 0.5f), Chance(k, 34) < 0.5f ? 1f : -1f);
+            (cleft, split) = (Chance(k, 35) > 0.55f, Between(k, 36, 90f, 260f));
+        }
+    }
+
+    public static float Blade(float along, float across, float wide, Form f, float top)
     {
         float high = top;
-        for (int side = 0; side < 6; side++)
-        {
-            float turn = side * Mathf.PI / 3f + Between(k, side, -0.24f, 0.24f), flat = side % 3 == 0 ? 1.15f : 0.62f;
-            float off = along * Mathf.Cos(turn) + across * Mathf.Sin(turn), sheer = Between(k, side + 10, 7f, 19f);
-            high = Mathf.Min(high, top + sheer * (wide * flat * Between(k, side + 20, 0.75f, 1.25f) - off));
-        }
-        float broken = Between(k, 30, 0f, 2f * Mathf.PI), sloped = Between(k, 31, 0.9f, 3f);
-        high = Mathf.Min(high, top - sloped * (along * Mathf.Cos(broken) + across * Mathf.Sin(broken) + 0.5f * wide));
-        float fallen = Between(k, 32, 70f, 330f), from = Between(k, 33, 0.1f, 0.5f) * wide, way = Chance(k, 34) < 0.5f ? 1f : -1f;
-        if (along * way > from) high = Mathf.Min(high, top - fallen - 0.5f * (along * way - from));
-        if (Chance(k, 35) > 0.55f) high = Mathf.Min(high, top - Between(k, 36, 90f, 260f) + 11f * Mathf.Abs(along + 0.25f * way * wide));
+        for (int side = 0; side < Form.Sides; side++) high = Mathf.Min(high, top + f.sheer[side] * (wide * f.flat[side] - along * f.cos[side] - across * f.sin[side]));
+        high = Mathf.Min(high, top - f.sloped * (along * f.brokenCos + across * f.brokenSin + 0.5f * wide));
+        float off = along * f.way - f.from * wide;
+        if (off > 0f) high = Mathf.Min(high, top - f.fallen - 0.5f * off);
+        if (f.cleft) high = Mathf.Min(high, top - f.split + 11f * Mathf.Abs(along + 0.25f * f.way * wide));
         return high;
     }
 
@@ -166,7 +203,7 @@ public sealed class PeakMountain : ITestGround
         return Mathf.Max(slope, needle) + (slope > Sea + 40f ? near * near * 52f : 0f);
     }
 
-    static float Slopes(float x, float z)
+    public static float Slopes(float x, float z)
     {
         float massif = Sea + Massif(x, z), behind = z - PeakRock.Face(x) - Behind, beside = x - PeakRock.WestAt - Behind + 1.6f * Mathf.Max(0f, z - 260f);
         float out_ = Mathf.Max(Mathf.SmoothStep(0f, 1f, (x - EastFrom) / EastOver), Mathf.SmoothStep(0f, 1f, (z - 262f) / 60f) * Mathf.Clamp01((130f - x) / 50f)), steep = Mathf.Lerp(400f, 2.1f, out_);

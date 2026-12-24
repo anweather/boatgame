@@ -2068,6 +2068,20 @@ and the sailing word follows once in brackets.
   ridge, caldera, mesa, spires, twins, crescent, shelf, rolling, valleys), size, stretch, peak, beaches, cliffs and reef. It checks
   every island has a **landing** and shapes again until it does. `core/Islands` draws them.
 
+**Island of spires** and **spire**
+: A kind of island (brief 406, `SpireIsle`, `-spire-isles`, off): a broad mountain and out of it needles of rock in rows, the **spires**, each five to
+  ten times as high as it is thick, on the crests, in the wood at the foot and in the sea before the shore. Three sizes; the great one, one a world,
+  is the mountain the city above the clouds stands on.
+
+**Brow** (of an island of spires)
+: The place on the way up from which one looks down on one's own raft (brief 427, `SpireWay.Brow`).
+
+**Pointing stone**
+: A flat stone on an island of spires' saddle with an arrow and three strokes cut in it by somebody; it points the way the next island lies (`SpireFinds`, brief 427).
+
+**Gap** (in the wind)
+: The street of air between two needles (`WindRound.Gap`, brief 427): the wind runs along it, harder the narrower (`StreetWind`, a chasm's rule too), and it has a low note of its own, heard only when it blows.
+
 **Island scale**: **islet**, **small**, **medium**, **large**, **huge**, **broad**, **vast**
 : How big an island is (D30, D63), drawn apart from its biome: an islet is 25 to 60 m across its radius, a huge island
   560 to 900 m, a broad one 950 to 1,350 m (2 to 6 km2 of land), a vast one 1,450 to 1,850 m (5 to 11 km2, an evening on

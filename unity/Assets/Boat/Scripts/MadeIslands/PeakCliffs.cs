@@ -158,7 +158,7 @@ public sealed class PeakChunks : RockChunks
 
     public static List<CliffKey> Kept(Vector3 off, int level) => Lists(off, level)[level];
 
-    static List<CliffKey>[] Lists(Vector3 off, int finest)
+    public static List<CliffKey>[] Lists(Vector3 off, int finest)
     {
         var walked = Steps();
         float size = new CliffKey(0, 0, 0, 0).Size;

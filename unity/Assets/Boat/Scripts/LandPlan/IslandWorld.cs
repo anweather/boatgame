@@ -45,6 +45,7 @@ public sealed class IslandWorld
     sealed class KeptSeed
     {
         public IslandPlan home, wreck, forest, valley, nearIsle, door, capsIsle, townIsle;
+        public List<IslandPlan> spires;
     }
 
     readonly object keptLock = new();
@@ -272,6 +273,26 @@ public sealed class IslandWorld
         }
     }
 
+    static readonly List<IslandPlan> NoSpires = new();
+    ISpiresStood spires;
+
+    public ISpiresStood SpiresFrom => Volatile.Read(ref spires);
+
+    public void StandSpires(ISpiresStood of)
+    {
+        Volatile.Write(ref spires, of);
+        Forget();
+    }
+
+    public List<IslandPlan> Spires(int worldSeed)
+    {
+        if (SpiresFrom is not { } of) return NoSpires;
+        lock (keptLock)
+            if (KeptFor(worldSeed).spires is { } known) return known;
+        var made = of.Stood(worldSeed).ConvertAll(s => IslandPlan.MakeSpireIsle(s, worldSeed));
+        lock (keptLock) return KeptFor(worldSeed).spires ??= made;
+    }
+
     public IslandPlan CapsIsle(int worldSeed)
     {
         var ground = CapsIsleGround;
@@ -372,6 +393,7 @@ public sealed class IslandWorld
         if (nearIsle != null) AddNear(nearIsle, xz, range, into);
         var door = EveningDoor(worldSeed);
         if (door != null) AddNear(door, xz, range, into);
+        foreach (var isle in Spires(worldSeed)) AddNear(isle, xz, range, into);
         var townIsle = TownIsle(worldSeed);
         if (townIsle != null)
         {
