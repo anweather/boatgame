@@ -104,9 +104,9 @@ public sealed class NewHomeStands
 
     void Camp()
     {
-        if (rising.FireLit)
+        if (rising.PeopleAshore > 0)
         {
-            bool burns = !rising.EveryoneHoused;
+            bool burns = rising.FireLit && !rising.EveryoneHoused;
             Put(burns ? "camp fire" : "camp fire, cold", "the first fire", camp.fire, 0f, 1.6f, false, (r, _) => HomeParts.Fire(r, Vector3.zero, 1.35f, 11, burns && flames, 0.8f));
             for (int k = 0; k < camp.seats.Count; k++)
             {
@@ -124,11 +124,12 @@ public sealed class NewHomeStands
         {
             var s = camp.sails[k];
             int own = k;
-            if (rising.SailUp(rising.Under(s.huts[0]))) Put($"sail {k}", "a sail over two spars", s.at, s.turn, 4.5f, true, (r, under) => Sail(r, s, own, under));
+            int step = rising.SailStep(rising.Under(s.huts[0]));
+            if (step > 0) Put(step == VillageRising.SailSteps ? $"sail {k}" : $"sail {k} {step}", "a sail over two spars", s.at, s.turn, 4.5f, true, (r, under) => Sail(r, step == VillageRising.SailSteps ? s : s.Raised((float)step / VillageRising.SailSteps), own, under));
         }
         foreach (var s in camp.stacks)
         {
-            if (!rising.deeds.Saved(s.thing) || Taken(s.thing)) continue;
+            if (!rising.deeds.Saved(s.thing) || Taken(s.thing) || !rising.Stacked(s.thing)) continue;
             var stack = s;
             Put($"saved {s.thing}", NewCamp.Words(s.thing), s.at, s.turn, 1.6f, true, (r, under) => Saved(r, stack.thing));
         }

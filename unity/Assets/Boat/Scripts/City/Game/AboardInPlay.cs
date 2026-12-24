@@ -6,7 +6,7 @@ using UnityEngine;
 // The village's people carried over the sea in the sailing world (#1627, #1631; behind -everybody-aboard, off: without it nothing here is made, loaded or sent). From when the great storm is past over home they are on the beach; the machine that decides looks five times a second at the raised hands, the ship's gangway, how she rolls, the hour and the land about her, and PeopleCarried makes of it what it makes; what is told goes to the others whenever it changes and every few seconds besides, and is saved. AboardShown draws them, and their weight is the ship's (Boat.Passengers). The Debug page sets each moment: the beach with the ship at her pier, everybody aboard, and everybody aboard off the new home.
 public sealed class AboardInPlay : MonoBehaviour
 {
-    public const float LooksEvery = 0.2f, TellsEvery = 3f, Reach = 7f, StillUnder = 0.7f, EyesUp = 1.6f, SeesOver = 1.12f, HerEye = 6f;
+    public const float LooksEvery = 0.2f, TellsEvery = 3f, Reach = 7f, StillUnder = 0.7f, EyesUp = 1.6f, SeesOver = 1.12f, HerEye = 6f, Unraised = -50f, RopeStays = 330f;
     public const int Rows = 716;
 
     public static AboardInPlay Instance { get; private set; }
@@ -21,6 +21,14 @@ public sealed class AboardInPlay : MonoBehaviour
     readonly HashSet<Vector2> pointedAt = new();
     readonly List<int> asked = new();
     string arrived;
+    public static LiveNow Guest(int who, NewHomePeople home)
+    {
+        var now = Instance;
+        if (now == null || now.Alive == null || now.Ground == null) return default;
+        double world = GameClock.World;
+        return NewHomePeople.Shows(who) ? home.Guest(who) : now.Alive.Now(who, now.Told, Lies(), now.Ground, world, HourAboard(world), AboardShown.LineSung, AboardShown.EveningNow);
+    }
+
     float nextLook, nextTell, nextShown;
     bool changed;
     int seed = int.MinValue;
@@ -59,6 +67,30 @@ public sealed class AboardInPlay : MonoBehaviour
 
     void Arrived(string text) => arrived = text;
 
+    ShoreLineShown rope;
+
+    bool RopeOut(double world)
+    {
+        if (!Told.land.there || Ground?.landed == null || Ship == null) return false;
+        if (ComingAshore) return true;
+        foreach (var p in Told.people)
+            if (p.where == CarriedAt.Home && world < p.gate + RopeStays) return true;
+        return false;
+    }
+
+    void Rope()
+    {
+        var shore = World.InScene(Told.land.shore);
+        if (!RopeOut(GameClock.World) || (shore - new Vector2(Ship.transform.position.x, Ship.transform.position.z)).magnitude > AshoreWay.Farthest + ShipPlan.Length)
+        {
+            if (rope != null) Destroy(rope.gameObject);
+            rope = null;
+            return;
+        }
+        rope ??= ShoreLineShown.Begin(transform);
+        rope.Lay(Lies().World(ShoreLine.AtTheBow), shore, Told.land.inland, Ground.sea, Height);
+    }
+
     static Boat Ship => CityBoats.Ship is { Stowed: false } ship && ship.gameObject.activeInHierarchy ? ship : null;
 
     public static ShipNow Lies() => Ship is { } s ? new ShipNow { there = true, at = s.transform.position, turn = s.transform.rotation } : default;
@@ -74,7 +106,7 @@ public sealed class AboardInPlay : MonoBehaviour
             else
             {
                 village = making.Result.plan;
-                Ground = new CarryGround { beach = making.Result.beach, beachTurn = making.Result.turn, landed = new Vector3[CarryPlan.People], landedTurn = new float[CarryPlan.People], height = Height };
+                Ground = new CarryGround { beach = making.Result.beach, beachTurn = making.Result.turn, landed = new Vector3[CarryPlan.Everybody], landedTurn = new float[CarryPlan.Everybody], height = Height };
             }
             making = null;
         }
@@ -98,6 +130,7 @@ public sealed class AboardInPlay : MonoBehaviour
         if (Shared.Keeper && Ground != null && Alive != null) Decide();
         VillagePeople.Elsewhere = Told.begun;
         Weigh();
+        Rope();
     }
 
     public static float HourAboard(double world)
@@ -120,8 +153,8 @@ public sealed class AboardInPlay : MonoBehaviour
             var island = IslandPlan.Home(world);
             var plan = HomeVillageLaid.PlanOf(island);
             var ruin = HomeVillageRuin.Of(plan, new HomeRuinStorm { way = -plan.site.toSea, wind = RuiningStorm.WindSpeed });
-            var at = new Vector3[CarryPlan.People];
-            var turn = new float[CarryPlan.People];
+            var at = new Vector3[CarryPlan.Everybody];
+            var turn = new float[CarryPlan.Everybody];
             AshoreWay.Beach(plan, ruin.people, at, turn);
             return (plan, at, turn);
         });
@@ -138,7 +171,7 @@ public sealed class AboardInPlay : MonoBehaviour
             Ground.gangwayHead = gangway.Head;
             Ground.toTheGangway = AshoreWay.ToTheGangway(village, pier.from, pier.way, pier.length, gangway.Foot);
         }
-        if (!Told.land.there || Told.land.shore == laidFor.shore && World.By == laidBy) return;
+        if (!Told.land.there || Told.land.shore == laidFor.shore && World.By == laidBy || Height(World.InScene(Told.land.shore)) < Unraised) return;
         (laidFor, laidBy) = (Told.land, World.By);
         var here = Told.land;
         here.shore = World.InScene(here.shore);
@@ -149,7 +182,7 @@ public sealed class AboardInPlay : MonoBehaviour
     {
         int nearest = -1;
         float least = Reach;
-        for (int i = 0; Stand != null && i < Stand.Length; i++)
+        for (int i = 0; Stand != null && i < CarryPlan.People; i++)
         {
             if (Told.people[i].where != (aboard ? CarriedAt.Aboard : CarriedAt.Ashore)) continue;
             float off = (Stand[i] + Vector3.up - eyes).magnitude;
@@ -190,6 +223,7 @@ public sealed class AboardInPlay : MonoBehaviour
         {
             world = world, hour = HourAboard(world), day = (int)TalkSettings.Default.Day(world, World.HomeCentre), raisedTo = asked,
             gangway = Gangway.Instance != null && Gangway.Instance.Down && Gangway.Instance.Ship == ship && ship != null && Ground.toTheGangway != null ? Ground.gangwaySide : 0,
+            singers = SingersShown.AtHomeNow, newHome = NewHomeKept.Lands != null, foot = ship != null ? Ladder(ship) : default, bow = ship != null ? World.Of(AboardAlive.Bow(Lies())) : default,
             lively = ship != null && felt.Lively, heavy = ship != null && felt.Heavy, sighted = ship != null ? Sighted(ship) : null, land = Landing(ship),
             toTheGangway = i => Alive.GangwayMetres(i, Ground), toTheirPlace = i => Alive.DeckMetres(i, Ground.gangwaySide, Told.now), toTheSide = i => Alive.DeckMetres(i, Told.land.side, Told.now), toTheShore = i => Alive.ShoreSeconds(i, Told, Lies(), Ground),
         };
@@ -197,6 +231,7 @@ public sealed class AboardInPlay : MonoBehaviour
         {
             changed = true;
             Debug.Log("ABOARD " + Told.Text());
+            if (Told.Handed != 0) NewHomeKept.Land(world, Told.Handed);
             if (Told.Count(CarriedAt.Aboard) > 0 && OwnRafts.Instance != null && OwnRafts.Instance.Story is { LastNight: false } story) story.BeforeTheLastVoyage(true);
         }
         if (!Shared.Together || !changed && !GameClock.Reached(nextTell)) return;
@@ -204,6 +239,23 @@ public sealed class AboardInPlay : MonoBehaviour
         nextTell = GameClock.Next(TellsEvery);
         Shared.Send.AboardText(Told.Text());
     }
+
+    Vector2 Ladder(Boat ship)
+    {
+        var foot = ship.transform.TransformPoint(AboardAlive.Outside(Told.land.side < 0 ? -1 : 1));
+        return World.Of(new Vector2(foot.x, foot.z));
+    }
+
+    public bool Placed => Ground?.landed != null && Ground.landed[CarryPlan.OldOne] != Vector3.zero;
+
+    public void AllHome(double landed)
+    {
+        if (!Told.begun) return;
+        Moment(CarriedAt.Home);
+        for (int i = 0; i < CarryPlan.People; i++) (Told.people[i].at, Told.people[i].gate) = (landed, landed);
+    }
+
+    public bool ComingAshore => Told.begun && Told.Count(CarriedAt.Landing) + Told.Count(CarriedAt.Landed) > 0;
 
     LandedBy Landing(Boat ship)
     {
@@ -247,7 +299,7 @@ public sealed class AboardInPlay : MonoBehaviour
         var ship = CityBoats.Ship;
         if (ship == null) return;
         ship.Passengers.Clear();
-        if (Told.begun) ship.Passengers.AddRange(CarryPlan.Loads(Told.InTheShip, Told.now));
+        if (Told.begun) ship.Passengers.AddRange(CarryPlan.Loads(Told.InTheShip, Told.now, Told.singers));
     }
 
     void Moment(CarriedAt where)
@@ -256,6 +308,7 @@ public sealed class AboardInPlay : MonoBehaviour
         var fresh = new PeopleCarried();
         fresh.AllOf(where, world);
         fresh.BeginsAgain();
+        fresh.singers = SingersShown.AtHomeNow;
         fresh.gathered = world - PeopleCarried.MovesTake - 5.0;
         if (where == CarriedAt.Aboard) fresh.sailedOn = (int)TalkSettings.Default.Day(world, World.HomeCentre) - 1;
         Told = fresh;

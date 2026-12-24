@@ -69,8 +69,33 @@ public sealed class FolkLaid
         return alive;
     }
 
+    static FolkLaid Landing(NewVillageScene village, float[] seconds, Vector3 eye)
+    {
+        var way = village.way;
+        var laid = new FolkLaid();
+        double from = way.world;
+        LiveNow At(int who, float t)
+        {
+            way.Show(from + t);
+            return way.Now(who);
+        }
+        laid.Lay(way.alive.life, 0f, seconds, eye, _ => false, (p, t) => At(p.index, t), (p, t) => null);
+        for (int f = 0; f < seconds.Length; f++)
+        {
+            way.Show(from + seconds[f]);
+            for (int i = 0; i < CarryPlan.People; i++)
+                if (way.Lies(i, out var thing, out var at, out var turn)) laid.Lies(f, thing, at, turn);
+            for (int k = 0; k < VillageRising.ShipSails; k++)
+                if (way.RollLies(k, out var rolled, out var by)) laid.Lies(f, PersonThing.SailRoll, rolled, by);
+        }
+        way.Show(from + seconds[0]);
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "landing: {0:0.0} s after they are the new home's, {1:0.00} o'clock; seen: {2}", way.world - way.HandedAt, way.HourNow, string.Join("; ", Enumerable.Range(0, CarryPlan.People).Select(i => $"{HomeCast.All[i].is_} {way.Now(i).act?.name} {way.Now(i).at - new Vector3(village.shift.x, 0f, village.shift.y)}"))));
+        return laid;
+    }
+
     public static FolkLaid NewHome(NewVillageScene village, float[] seconds, Vector3 eye)
     {
+        if (village.way != null) return Landing(village, seconds, eye);
         var alive = new NewHomeAlive(village.laid.Plan, village.rising.deeds, village.Dawn, village.shift, Rows, Frames, 50f);
         var laid = new FolkLaid();
         var fire = new FireSung(alive.life, alive.Flames(village.hour), 1631);
@@ -199,7 +224,8 @@ public sealed class FolkLaid
         for (int f = 0; f < shape.Triangles; f++)
         {
             if (!hat && shape.parts[f] is PersonPiece.Hat or PersonPiece.Band) continue;
-            var uv = Uv(Rows.Recoloured(body.who.row, shape.parts[f], shape.colours[f]));
+            var own = Rows.Recoloured(body.who.row, shape.parts[f], shape.colours[f]);
+            var uv = Uv(n.wet ? PeopleRows.Wet(shape.parts[f], own) : own);
             Vector3 P(int k) => n.at + turn * laid[shape.corners[f * 3 + k]];
             Vector3 N(int k) => turn * normals[f * 3 + k];
             Face(to, P(0), P(1), P(2), N(0), N(1), N(2), uv);
