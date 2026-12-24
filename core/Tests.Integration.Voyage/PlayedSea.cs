@@ -103,6 +103,7 @@ public sealed class PlayedSea
         foreach (var p in placed)
             if (World.Distance(q, p.centre) < p.recipe.Reach)
                 most = Mathf.Max(most, shapes.GetOrAdd(p.key, _ => new Lazy<IslandShape>(() => IslandMaker.Fitted(p.recipe, out var _))).Value.Height(q - p.centre));
+        if (EveningDoorPlace.Off(q) < EveningDoorPlace.Half) most = Mathf.Max(most, PlayedVoyage.Laid.Ground(q - EveningDoorPlace.Centre));
         return most;
     }
 }

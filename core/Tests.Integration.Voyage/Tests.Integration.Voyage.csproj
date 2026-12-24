@@ -6,7 +6,7 @@
   <ItemGroup>
     <Compile Include="../Tests/SeededIslands.cs" Link="Tests/%(Filename)%(Extension)" />
     <Compile Include="../Islands/WholeWay.cs" Link="Tools/%(Filename)%(Extension)" />
-    <Compile Include="PlayedVoyage.cs;PlayedSea.cs;PlayedVoyageShip.cs;PlayedVoyageSong.cs" />
+    <Compile Include="PlayedVoyage.cs;PlayedSea.cs;PlayedVoyageShip.cs;PlayedVoyageSong.cs;PlayedVoyageHome.cs" />
     <BoatModule Include="world;landplan;patches;citykindfaces;citykind;islandmaker;air;far;sky;sea;look;boatplan;land;boats;player;city;talk;goals" />
     <BoatModule Include="measure;editor" />
     <BoatModule Include="materials" />
