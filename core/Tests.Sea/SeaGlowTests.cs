@@ -32,6 +32,15 @@ public class SeaGlowTests
     }
 
     [Test]
+    public void WhereNobodySaysHowThickTheyAreTheSeaShinesByNightAndIsNotStainedByDay()
+    {
+        Assert.That(SeaGlow.Thickness, Is.Null);
+        Assert.That(SeaGlow.Shown(1f, null).x, Is.EqualTo(1f));
+        Assert.That(SeaGlow.Shown(0.3f, null).x, Is.EqualTo(0.3f));
+        Assert.That(SeaGlow.Shown(1f, null).z, Is.EqualTo(0f));
+    }
+
+    [Test]
     public void AStirsLightIsGoneInAboutASecondAtAnyFrameRate()
     {
         float slow = 1f, fast = 1f;
