@@ -145,7 +145,7 @@ public sealed class RaftDressed
     public float daysAfloat, matDays;
     public float cargo = 1f;
     public bool blindDown;
-    public float boom = 75f, fill = 0.75f, helm = 0f;
+    public float boom = 75f, fill = 0.75f, helm = 0f, tuck;
     public int mark, fish = 9;
     public float seaOverDeck, waterline = RaftSea.Waterline(0f);
 

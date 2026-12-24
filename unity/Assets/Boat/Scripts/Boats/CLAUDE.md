@@ -223,6 +223,9 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   room in her plan, with nothing there to take) was rowed by taking each oar or paddle with its own hand, looking at each.
   `node tools/measure/boats/rowing-place.mjs [--times 10] [--old] [--film <folder>]`; the scripted run's
   `-tour-row-hands` rows the first crossing by the rowing place after the mast breaks, in place of the helm's oars.
+- **The raft's sail tucked up (`-sail-tucked`, on; compiled, not seen in Unity):** the middle of its foot is hauled up 1.7 m by a line
+  from the yard (`SailShape.Hang.tuck`, `BoatSails.ShowTuck`), the clews staying at their sheets, so that whoever steers sees ahead
+  under it. Its drive is not lessened.
 - **The raft's mast forward of her rowing place (B322, the user: rowing "moves you into the mast"):** the raft's mast is
   stepped 1.4 m forward of her middle on her fore cross beam (`BoatDesign.Raft`'s `mastForward`, 0.3 before), her
   anchor's post at her bow's end (`BoatDesign.AnchorPostForward`: 0.45 of an awash boat's length, 0.38 of every other

@@ -34,6 +34,7 @@ public static class AllNew
         new("hand-first", "somebody at the dock raises a hand first and holds it until you raise yours"),
         new("hand-shown", "a log is carried where one sees it and goes in from two steps farther, and the raft's empty places stay marked"),
         new("helm-shown", "the steering oar's mark shows how far over it lies, and the oars are shown when the mast is gone"),
+        new("sail-tucked", "the raft's sail tucked up at the middle of its foot, so that one sees ahead under it"),
         new("trade", "the ask board, the stall and the coins"),
         new("made-islands", "the made islands"),
         new("broken-cliffs", "the islands' cliffs in broken rock"),

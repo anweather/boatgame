@@ -130,6 +130,7 @@ public sealed class BoatRig
         bool shape = SailSeen();
         if (shape) Sails.Shape(0, boat.Sail, Main, sailOwed);
         flag.Show(Main.pennant);
+        Sails.ShowTuck(Main);
         FollowRigs(shape ? sailOwed : -1f);
         if (shape) sailOwed = 0f;
         SailsShaped += shape ? 1 : 0;
@@ -231,7 +232,11 @@ public sealed class BoatRig
 
     internal void ShowSheets() => sheets.Show();
 
-    internal void BuildLines(Transform look, float half, float beamHalf, float floor) => sheets.Build(look, half, beamHalf, floor);
+    internal void BuildLines(Transform look, float half, float beamHalf, float floor)
+    {
+        sheets.Build(look, half, beamHalf, floor);
+        Sails.BuildTuck(look, boat.RopeLook);
+    }
 
     internal void Build(Transform look)
     {
