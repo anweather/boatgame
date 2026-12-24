@@ -55,4 +55,29 @@ public class RaftBuildingTests
             Assert.AreEqual(PartInHands.Carried.z, Vector3.Dot(PartInHands.At(eyes, yaw) - eyes, ahead), 1e-5f);
         }
     }
+
+    [Test]
+    public void WhatIsMissingIsMarkedWhileOneCarriesAndForANewcomerAfterTheFirstLogToo()
+    {
+        var raft = new RaftBuilding();
+        Assert.IsTrue(raft.ShowsWhatIsMissing(true, false, 2));
+        Assert.IsFalse(raft.ShowsWhatIsMissing(false, true, 2), "before the first log nothing is given away");
+        raft.Lay(LooseKind.Log);
+        Assert.IsFalse(raft.ShowsWhatIsMissing(false, false, 2), "as it always was");
+        Assert.IsTrue(raft.ShowsWhatIsMissing(false, true, 2));
+        raft.Set(RaftBuilding.Logs, false);
+        Assert.IsFalse(raft.ShowsWhatIsMissing(true, false, 2), "as it always was, the mast's foot is not marked");
+        Assert.IsTrue(raft.ShowsWhatIsMissing(false, true, 2));
+        raft.Lay(LooseKind.Mast);
+        Assert.IsFalse(raft.ShowsWhatIsMissing(true, true, 2));
+    }
+
+    [Test]
+    public void ALogGoesInFromTwoStepsFartherOnlyWhereThatIsAsked()
+    {
+        Vector3 site = Vector3.zero, crew = new Vector3(0f, 0f, -5f), eye = new Vector3(0f, 1.6f, -5f);
+        Assert.IsFalse(CastawayPlaces.Lays(true, crew, site, site, eye, Vector3.up, 2f));
+        Assert.IsTrue(CastawayPlaces.Lays(true, crew, site, site, eye, Vector3.up, 2f, true));
+        Assert.IsFalse(CastawayPlaces.Lays(true, crew * 1.2f, site, site, eye, Vector3.up, 2f, true));
+    }
 }

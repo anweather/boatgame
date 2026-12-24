@@ -359,7 +359,7 @@ public class HelmHud : MonoBehaviour
         var cast = Castaway.Instance;
         bool show = cast != null && cam != null && cast.ShowsEmptyPlaces(s);
         placesShown = Mathf.MoveTowards(placesShown, show ? 1f : 0f, dt * (show ? 4f : 6f));
-        if (placesShown <= 0.01f || cast == null || cam == null || cast.LogsPlaced >= Castaway.Logs) return;
+        if (placesShown <= 0.01f || cast == null || cam == null) return;
         float size = Mathf.Round(Screen.height * 0.036f) * 0.7f;
         var carried = LooseThings.Instance != null ? LooseThings.Instance.HeldPart : null;
         for (int i = cast.LogsPlaced; i < Castaway.Logs; i++)
@@ -371,6 +371,7 @@ public class HelmHud : MonoBehaviour
                 if (seen.z <= 0f || BehindCarried(cam.transform.position, place, carried)) continue;
                 Ring(new Vector2(seen.x, Screen.height - seen.y), size, 0.65f * placesShown);
             }
+        if (cast.LogsPlaced >= Castaway.Logs && !cast.MastPlaced && ThirdPersonView.Seen(cam, cast.Socket) is { z: > 0f } foot) Ring(new Vector2(foot.x, Screen.height - foot.y), size * 1.4f, 0.65f * placesShown);
         GUI.color = Color.white;
     }
 

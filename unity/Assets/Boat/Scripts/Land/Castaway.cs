@@ -117,6 +117,8 @@ public class Castaway : MonoBehaviour
 
     public const float LogsLaidWithin = CastawayPlaces.LogsLaidWithin, MastSteppedWithin = CastawayPlaces.MastSteppedWithin, LooksWithin = CastawayPlaces.LooksWithin, PlacesShownWithin = 25f, CrossingOff = CastawayPlaces.CrossingOff;
 
+    public static readonly bool HandShown = CommandLine.Has("-hand-shown");
+
     public Vector3 LogPlace(int i) => laid != null ? laid[i].position : Site;
     public Vector3 LogPlace(int i, float along) => LogPlace(i) + (frame != null ? frame.forward : Vector3.forward) * (along * logLength);
     public Vector3 Socket => frame != null ? frame.TransformPoint(RaftBuilding.SocketAt(logThick, mastForward)) : Site;
@@ -128,12 +130,12 @@ public class Castaway : MonoBehaviour
         bool log = kind == LooseKind.Log;
         if (!raftBuilt.Takes(kind)) return false;
         at = log ? LogPlace(LogsPlaced) : Socket;
-        return CastawayPlaces.Lays(log, s.transform.position, Site, at, eye.position, eye.forward, s.ArmsReach);
+        return CastawayPlaces.Lays(log, s.transform.position, Site, at, eye.position, eye.forward, s.ArmsReach, HandShown);
     }
 
     public bool ShowsEmptyPlaces(ILandCrew s)
     {
-        if (!Begun || Waiting || Done || laid == null || s == null || s.Carrying == 0 || LogsPlaced >= Logs) return false;
+        if (!Begun || Waiting || Done || laid == null || s == null || !raftBuilt.ShowsWhatIsMissing(s.Carrying != 0, HandShown, AtStart)) return false;
         return CastawayPlaces.Within(s.transform.position, Site, PlacesShownWithin);
     }
 

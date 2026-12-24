@@ -24,7 +24,8 @@ public sealed class Beach
     public readonly float[] said;
     public Func<float, float, float> groundAt;
     public int looked = -1, held = -1, tooEarly;
-    public bool lays;
+    public bool lays, mended;
+    readonly int atFirst;
     public Vector3 on;
     readonly Vector3 site;
     readonly float thick, length, mastForward;
@@ -33,6 +34,7 @@ public sealed class Beach
     public Beach(int laid, float siteX, float siteZ, float thick, float length, float mastForward, float[] lie)
     {
         raft = new RaftBuilding(laid);
+        atFirst = laid;
         site = new Vector3(siteX, 0f, siteZ);
         this.thick = thick;
         this.length = length;
@@ -58,9 +60,11 @@ public sealed class Beach
 
     public Vector3 PlaceOf(int log, float along) => new Vector3(site.x + RaftBuilding.Across(log, thick), level, site.z + along * length);
 
+    public Vector3 Foot => Place(LooseKind.Mast);
+
     Vector3 Place(LooseKind kind) => kind == LooseKind.Log ? PlaceOf(raft.LogsPlaced, 0f) : new Vector3(site.x, level, site.z) + RaftBuilding.SocketAt(thick, mastForward);
 
-    public bool ShowsGaps(float x, float z) => held >= 0 && !raft.LogsAllIn && CastawayPlaces.Within(new Vector3(x, 0f, z), site, 25f);
+    public bool ShowsGaps(float x, float z) => raft.ShowsWhatIsMissing(held >= 0, mended, atFirst) && CastawayPlaces.Within(new Vector3(x, 0f, z), site, 25f);
 
     public void Step(float eyeX, float eyeY, float eyeZ, float sightX, float sightY, float sightZ, float yaw, bool closes, bool holds, bool free, float sea, float dt)
     {
@@ -101,13 +105,13 @@ public sealed class Beach
     void Carries(Vector3 eye, Vector3 sight, float yaw, bool holds)
     {
         var x = things[held];
-        x.at = PartInHands.At(eye, yaw);
+        x.at = mended ? PartInHands.InSightAt(eye, Quaternion.LookRotation(sight, Vector3.up)) : PartInHands.At(eye, yaw);
         x.turn = PartInHands.Across(yaw);
         bool log = x.kind == LooseKind.Log;
         if (raft.Takes(x.kind))
         {
             on = Place(x.kind);
-            lays = CastawayPlaces.Lays(log, new Vector3(eye.x, 0f, eye.z), site, on, eye, sight, ArmsReach);
+            lays = CastawayPlaces.Lays(log, new Vector3(eye.x, 0f, eye.z), site, on, eye, sight, ArmsReach, mended);
         }
         if (holds) return;
         x.held = false;

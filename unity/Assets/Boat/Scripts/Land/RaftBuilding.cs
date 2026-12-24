@@ -18,6 +18,8 @@ public sealed class RaftBuilding
 
     public static Vector3 SocketAt(float thick, float mastForward) => new Vector3(0f, thick * 0.5f, mastForward);
 
+    public bool ShowsWhatIsMissing(bool carries, bool fromTheFirstLog, int laidAtFirst) => !Whole && (carries ? !LogsAllIn || fromTheFirstLog : fromTheFirstLog && LogsPlaced > laidAtFirst);
+
     public bool Takes(LooseKind kind) => kind == LooseKind.Log ? !LogsAllIn : kind == LooseKind.Mast && LogsAllIn;
 
     public bool Lay(LooseKind kind)

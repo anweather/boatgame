@@ -23,6 +23,7 @@ export class Morning {
     Object.assign(this, { voyage, state: voyage.page.state, touch: voyage.page.touch, cay, told, raft: hers, ring: new Ring(), watched: new Watched(), hand: null, closes: false, whole: false, stands: null, broke: null, rows: false, greets: -1, met: null, walked: 0, gone: 0, up: false, wavesWas: voyage.page.state.waves });
     this.beach = Beach$.make(told.laid, told.site[0], told.site[1], told.thick, told.length, told.mastForward, Float32Array.from(told.lie));
     this.beach.groundAt = (x, z) => cay.town.heightAt(x, z);
+    this.beach.mended = Mended;
     this.greeter = Greeter$.make();
     this.seen = new BeachSeen(cay.drawn.gl, hers, told);
     this.hoursWere = cay.town.facts.hours;
@@ -154,7 +155,7 @@ export class Morning {
     }
     if (this.whole || this.voyage.on) return null;
     if (this.hand) {
-      if (!this.touch || state.stick) return null;
+      if (!this.touch || state.stick || (Mended && t.x >= innerWidth / 2)) return null;
       state.stick = { id: t.id, x0: t.x, y0: t.y, x: t.x, y: t.y };
       return 'hand';
     }
@@ -278,6 +279,10 @@ export class Morning {
         const p = beach.PlaceOf(i, k * 0.18);
         gaps.push(this.screen([p.x, p.y, p.z]));
       }
+    if (beach.raft.LogsAllIn && gaps.length === 0 && beach.ShowsGaps(this.body.at[0], this.body.at[2])) {
+      const { x, y, z } = beach.Foot;
+      gaps.push(...[0, 0.35, 0.7, 1.05].map((up) => this.screen([x, y + up, z])));
+    }
     this.ring.gaps(gaps);
   }
 

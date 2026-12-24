@@ -1,10 +1,14 @@
 using UnityEngine;
 
-// What two hands do with a log or the raft's mast, as plain sums (cut from LooseThings, so that the page of the first ten minutes asks the same file): which way it is carried before the eyes, and how far off the line of sight a long thing lies, by which a hand finds it.
+// What two hands do with a log or the raft's mast, as plain sums (cut from LooseThings, so that the page of the first ten minutes asks the same file): which way it is carried before the eyes (or, behind -hand-shown, where one sees it: strangers on a phone did not know that they held it), and how far off the line of sight a long thing lies, by which a hand finds it.
 public static class PartInHands
 {
     public static readonly Vector3 Carried = new Vector3(0f, -0.5f, 0.12f);
     public const float TakenWithin = 0.3f, TakenPastReach = 1.2f;
+
+    public static readonly Vector3 InSight = new Vector3(0f, -0.6f, 0.85f);
+
+    public static Vector3 InSightAt(Vector3 eyes, Quaternion look) => eyes + look * InSight;
 
     public static Vector3 At(Vector3 eyes, float yaw) => eyes + Quaternion.Euler(0f, yaw, 0f) * Carried;
 

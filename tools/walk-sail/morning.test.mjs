@@ -15,6 +15,7 @@ const beach = async () => {
   begins(file);
   const { Beach$ } = await import(file), b = Beach$.make(told.laid, told.site[0], told.site[1], told.thick, told.length, told.mastForward, Float32Array.from(told.lie));
   b.groundAt = () => 0.6;
+  b.mended = true;
   const at = (p, to, closes, holds) => {
     const d = to.map((v, k) => v - p[k]), l = Math.hypot(...d);
     b.Step(...p, ...d.map((v) => v / l), (Math.atan2(d[0], d[2]) * 180) / Math.PI, closes, holds, true, 0, 0.05);

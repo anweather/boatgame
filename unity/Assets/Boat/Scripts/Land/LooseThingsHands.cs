@@ -6,12 +6,12 @@ public partial class LooseThings
 {
     public static readonly Vector3 PartCarried = PartInHands.Carried, TorchCarried = new(0.28f, -0.62f, -0.05f), OneCarried = new(0.26f, -0.64f, -0.1f);
 
-    static void Carry(Loose x, Vector3 eyes, Quaternion look)
+    static void Carry(Loose x, Vector3 eyes, Quaternion look, bool own = false)
     {
         var upright = Quaternion.Euler(0f, look.eulerAngles.y, 0f);
         if (x.Part)
         {
-            var at = PartInHands.At(eyes, look.eulerAngles.y);
+            var at = own && Castaway.HandShown ? PartInHands.InSightAt(eyes, look) : PartInHands.At(eyes, look.eulerAngles.y);
             var across = PartInHands.Across(look.eulerAngles.y);
             x.transform.SetPositionAndRotation(at, x.Kind == LooseKind.Log ? across * Quaternion.Euler(90f, 0f, 0f) : across);
             return;
@@ -44,7 +44,7 @@ public partial class LooseThings
         {
             var x = mine[h];
             if (x == null || x.IsTimber || x.State != LooseState.Held || (h == 1 && mine[0] == x)) continue;
-            Carry(x, eyes, look);
+            Carry(x, eyes, look, true);
         }
     }
 
