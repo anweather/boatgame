@@ -79,4 +79,19 @@ public class SlipPayTests
         Assert.AreEqual((was.standing, was.rising, was.building), (now.standing, now.rising, now.building));
         Assert.AreEqual(0.5f, now.rising, 0.01f);
     }
+
+    [Test]
+    public void TheGameKeepingItselfWritesTheCoinsGivenBackAndLeavesThemLying()
+    {
+        var asks = Begun(3000, 500);
+        string before = AsksSaved.Write(asks);
+        var pay = new SlipPay(asks);
+        pay.Lay(Bo, 40, 9.0);
+        Assert.AreEqual(SlipPay.Answer.Taken, pay.Lay(Ann, 3000, 10.0));
+        Assert.AreEqual(before, pay.AsIfGivenBack(() => AsksSaved.Write(asks)), "no coin only on a bench");
+        Assert.AreEqual((3040, 0, 460), (pay.Laid, asks.Purse(Ann).coins, asks.Purse(Bo).coins), "and nobody noticed");
+        int asked = KeepSoon.Asked;
+        Assert.AreEqual(SlipPay.Answer.Cut, pay.Step(10.1 + SlipPay.Takes + SlipPay.Cuts), "the bargain goes on");
+        Assert.Greater(KeepSoon.Asked, asked, "a piece paid is worth keeping at once");
+    }
 }

@@ -1,9 +1,0 @@
-// The clouds' trace as a compute job, several places of a ray asked for at once (CloudsTogether.hlsl; CloudTrace.compute goes a step at a time, #1647): with every look drawn and the eye under
-// the clouds, as CloudsLight.Together says.
-#pragma only_renderers metal
-#pragma kernel Trace
-#pragma multi_compile _ SKY_FLASH
-
-#define SKY_ALL
-#define CLOUDS_TOGETHER
-#include "Assets/Boat/Scripts/Sky/Shaders/TracedJob.hlsl"

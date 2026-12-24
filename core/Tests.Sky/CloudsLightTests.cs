@@ -80,27 +80,4 @@ public class CloudsLightTests
             (CloudsLight.Asked, CloudsLight.Chosen) = was;
         }
     }
-
-    [Test]
-    public void SeveralPlacesAreAskedForAtOnceOnlyUnderTheCloudsWithEveryLookDrawn()
-    {
-        const float unsaid = CloudsLight.ForTheLight;
-        Assert.That(CloudsLight.TogetherFor, Is.EqualTo(unsaid));
-        Assert.That(CloudsLight.Together(unsaid, true, SkyLooks.All, 2f, 900f), Is.True);
-        Assert.That(CloudsLight.Together(unsaid, false, SkyLooks.All, 2f, 900f), Is.False, "the full clouds keep their march until asked");
-        Assert.That(CloudsLight.Together(unsaid, true, SkyLooks.Mixed, 2f, 900f), Is.False);
-        Assert.That(CloudsLight.Together(unsaid, true, SkyLooks.All, 900f, 900f), Is.False);
-        Assert.That(CloudsLight.Together(CloudsLight.ForNone, true, SkyLooks.All, 2f, 900f), Is.False);
-        Assert.That(CloudsLight.Together(CloudsLight.ForBoth, false, SkyLooks.All, 2f, 900f), Is.True);
-    }
-
-    [Test]
-    public void TheLongerStepsAreTheNewMarchsAloneAndTheSwitchPutsTheShorterOnesBack()
-    {
-        Assert.That(CloudsLight.StepsAsked, Is.EqualTo(CloudsLight.Few.most));
-        Assert.That(CloudsLight.Taken(CloudsLight.Few.most, true, true), Is.EqualTo(CloudsLight.Few));
-        Assert.That(CloudsLight.Taken(CloudsLight.Few.most, true, false), Is.EqualTo(CloudsLight.Many), "a step at a time is as it was");
-        Assert.That(CloudsLight.Taken(CloudsLight.Few.most, false, true), Is.EqualTo(CloudsLight.Full));
-        Assert.That(CloudsLight.Taken(CloudsLight.Many.most, true, true), Is.EqualTo(CloudsLight.Many));
-    }
 }

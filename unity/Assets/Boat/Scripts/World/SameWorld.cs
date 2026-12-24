@@ -84,7 +84,7 @@ public static class SameWorld
 
     public static readonly string[] Picture =
     {
-        "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "clouds-steps", "clouds-together", "evening-light", "far-sights", "fish-flick",
+        "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "evening-light", "far-sights", "fish-flick",
         "foam-torn", "fog-drifts", "leaf-light", "many-stars", "moon-silver", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "song", "sound-2", "sound-3", "ears", "ears-voices", "sunset-blue", "town-nights",
         "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
         "no-small-standins", "no-tree-standins", "no-village-standins", "no-windows",
@@ -93,7 +93,7 @@ public static class SameWorld
     public static readonly string[] MyOwn =
     {
         "hand-shown", "helm-shown", "one-body", "cap-town-start", "door-start", "town-start", "sail-in", "sail-in-ship", "new-game", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
-        "gc-slice", "pso-started-again", "no-island-cache", "notice-picture", "update-line", "city-heap", "city-weigh",
+        "gc-slice", "pso-started-again", "no-island-cache", "notice-picture", "update-line", "keeps-itself", "city-heap", "city-weigh",
     };
 
     public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" };

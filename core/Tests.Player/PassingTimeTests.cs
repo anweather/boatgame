@@ -253,4 +253,15 @@ public class PassingTimeTests
         }
         PassingTime.ForgetTold();
     }
+
+    [Test]
+    public void ANightSleptIsWorthKeepingAtOnceAndASitIsNot([Values(false, true)] bool inBed)
+    {
+        var rule = new PassingTime();
+        double world = 0.0;
+        int asked = KeepSoon.Asked;
+        for (int i = 0; i < 4000 && rule.Stopped != PassingTime.Why.Light; i++) world = rule.Step(2, 2, inBed ? 2 : 1, 0, None, Frame, 30f, world, 200.0);
+        Assert.AreEqual(PassingTime.Why.Light, rule.Stopped);
+        Assert.AreEqual(asked + (inBed ? 1 : 0), KeepSoon.Asked);
+    }
 }

@@ -988,7 +988,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         CloudShadowsShown.Here(shadowHere);
     }
 
-    const int ShadowPass = 2, DiscPass = 12, DiscDots = 32;
+    const int ShadowPass = 2, DiscPass = 10, DiscDots = 32;
     static readonly int DiscId = Shader.PropertyToID("_CloudDiscTex");
 
     void SunsDiscThroughClouds()

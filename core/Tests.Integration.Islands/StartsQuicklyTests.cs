@@ -7,14 +7,14 @@ using System.Security.Cryptography;
 using NUnit.Framework;
 using UnityEngine;
 
-// The start kept short (#1708), on the jungle of world 1 with its cliffs broken and its woods planted: only the far rock is made with the island and the near rock after it stands; the rock and the woods are to the bit what they were when last looked at (Rock, taken again as the jungle became a huge island, D63, and its cliffs got their fresh scars, #1661), whether worked out or read from the files kept of them, and a file that is cut short is as good as none; and what the making uses up (memory passed through, and in the long set its time beside a plain sum's) grows by less than a tenth. The time is a coarse guard: its median of seven was 61 of 57.7 to 66 with other tests running beside it, which the limit stands on; the memory and the counts are exact to a hundredth. What a whole start costs: `dotnet run --project core/Islands -c Release -- start-cost home`.
+// The start kept short (#1708), on a jungle of world 1, 281 m in radius, with its cliffs broken and its woods planted: only the far rock is made with the island and the near rock after it stands; the rock and the woods are to the bit what they were before the making was made quicker (Rock, taken at 779fde2d6), whether worked out or read from the files kept of them, and a file that is cut short is as good as none; and what the making uses up (memory passed through, and in the long set its time beside a plain sum's) grows by less than a tenth. The time is a coarse guard: its median of seven has been seen from 14.6 to 15.6 and its slowest at 17, which the limit stands on; the memory and the counts are exact to a hundredth. What a whole start costs: `dotnet run --project core/Islands -c Release -- start-cost home`.
 [NonParallelizable, Property("Alone", "turns the broken cliffs and the islands' own plants on for every island made while it runs, puts its own islands' world in place and counts all the memory the process asks for")]
 public class StartsQuicklyTests
 {
-    const int Jungle = 537591792;
-    const string Rock = "756f387d15cd3a4b";
-    const double MegabytesThrough = 3868, TimesThePlainSum = 61;
-    const int BlocksFathomed = 17952, TilesHeld = 4157;
+    const int Jungle = 537460720;
+    const string Rock = "a969f9e407625220";
+    const double MegabytesThrough = 381, TimesThePlainSum = 16;
+    const int BlocksFathomed = 3693, TilesHeld = 933;
 
     IslandWorld before;
     bool plants;
@@ -36,7 +36,7 @@ public class StartsQuicklyTests
     public void AsItWas()
     {
         WorkKept.CodeFrom(null);
-        RockKept.Folder = null;
+        RockKept.Folder = RockKept.Shipped = null;
         BrokenCliffsStep.On = false;
         BrokenCliffsStep.Folder = null;
         CliffsHanded.AnsweredBy(null);
@@ -127,6 +127,11 @@ public class StartsQuicklyTests
         var second = Raised(plan);
         Assert.IsTrue(second.Of<BrokenCliffsStep.Made>().read);
         Assert.AreEqual(Rock, PrintOf(second), "read from its files");
+        RockKept.Folder = folder + "-new";
+        RockKept.Shipped = folder;
+        Assert.IsTrue(Raised(plan).Of<BrokenCliffsStep.Made>().read, "read from the files that came with the game");
+        Assert.IsFalse(Directory.Exists(RockKept.Folder));
+        (RockKept.Folder, RockKept.Shipped) = (folder, null);
         foreach (string file in files) File.WriteAllBytes(file, File.ReadAllBytes(file).Take(5000).ToArray());
         var third = Raised(plan);
         Assert.IsFalse(third.Of<BrokenCliffsStep.Made>().read);

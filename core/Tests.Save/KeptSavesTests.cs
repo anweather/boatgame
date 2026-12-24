@@ -1,0 +1,163 @@
+using System;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+
+// The saves the game keeps by itself (#1730) beside the player's own: never over it, three deep, the newest of all gone on from, a spoiled one passed over, a newer game's never read past nor pushed out; every field of a save in the kept one; what Load says of each; and the writing on a worker, whose failures come back as one line's worth.
+public class KeptSavesTests
+{
+    const string Own = "save.json";
+    static readonly ISaveFormat Json = new SaveJson();
+    static readonly DateTime Now = new(2026, 12, 24, 15, 0, 0);
+
+    static string Of(double minutesAgo, double world = 1.0) => Json.Write(new SaveGame { when = Now.AddMinutes(-minutesAgo).ToString("s"), world = world });
+
+    static double Read(ISaveStore store, out string said) => KeptSaves.Read(store, Own, Json, out said)?.world ?? -1.0;
+
+    [Test]
+    public void TheKeptOnesAreThreeAndThePlayersOwnIsNotTouched()
+    {
+        var store = new MemorySaveStore();
+        string own = Of(500, 7);
+        store.Put(Own, own);
+        for (int k = 1; k <= 6; k++) KeptSaves.Keep(store, Of(60 - k * 5, 100 + k));
+        Assert.AreEqual(own, store.Text(Own));
+        CollectionAssert.AreEquivalent(KeptSaves.Names.Append(Own), store.Texts.Keys);
+        CollectionAssert.AreEqual(new[] { 106.0, 105.0, 104.0 }, KeptSaves.Names.Select(n => Json.Read(store.Text(n)).world));
+        Assert.AreEqual(106.0, Read(store, out string said));
+        Assert.IsNull(said);
+        SaveGame.Write(store, Own, new SaveGame { when = Now.ToString("s"), world = 200 }, Json);
+        Assert.AreEqual(200.0, Read(store, out _), "the player's own is the newest now");
+        Assert.AreEqual(105.0, KeptSaves.Read(store, Own, Json, KeptSaves.Names[1], out _).world, "and an older one when it is asked for");
+    }
+
+    [Test]
+    public void ASpoiledOneFallsBackToTheOneBeforeAndSaysSo()
+    {
+        var store = new MemorySaveStore();
+        store.Put(Own, Of(90, 1));
+        KeptSaves.Keep(store, Of(20, 2));
+        KeptSaves.Keep(store, Of(10, 3));
+        store.Put(KeptSaves.Names[0], store.Text(KeptSaves.Names[0]).Substring(0, 200));
+        Assert.AreEqual(2.0, Read(store, out string said));
+        Assert.AreEqual(SaveGame.Broken, said);
+        Assert.IsNull(KeptSaves.Refused(store, Own, Json, "0.0.14"), "the game goes on, so nothing is refused at the start");
+        store.Put(KeptSaves.Names[0], "");
+        store.Put(KeptSaves.Names[1], "");
+        Assert.AreEqual(1.0, Read(store, out said));
+        store.Put(Own, "{ not a save");
+        Assert.AreEqual(-1.0, Read(store, out said));
+        Assert.AreEqual(SaveGame.WillNotRead, said);
+        StringAssert.StartsWith(SaveGame.WillNotRead, KeptSaves.Refused(store, Own, Json, "0.0.14"));
+    }
+
+    [Test]
+    public void ANewerGamesSaveIsNeitherReadPastNorPushedOut()
+    {
+        string newer = Of(5).Replace("\"version\": " + SaveGame.Version, "\"version\": " + (SaveGame.Version + 1));
+        var store = new MemorySaveStore();
+        store.Put(Own, Of(90, 1));
+        store.Put(KeptSaves.Names[0], newer);
+        Assert.AreEqual(-1.0, Read(store, out string said));
+        Assert.AreEqual(SaveGame.Newer, said);
+        StringAssert.Contains("a newer Boat than this one (0.0.14)", KeptSaves.Refused(store, Own, Json, "0.0.14"));
+        for (int k = 0; k < 5; k++) KeptSaves.Keep(store, Of(4 - k * 0.5, 10 + k));
+        Assert.AreEqual(newer, store.Text("kept.newer.json"));
+        Assert.AreEqual(14.0, Read(store, out _));
+    }
+
+    [Test]
+    public void WithNothingKeptTheStartIsAsItWas()
+    {
+        var store = new MemorySaveStore();
+        Assert.IsFalse(KeptSaves.Any(store, Own));
+        Assert.AreEqual(-1.0, Read(store, out string said));
+        Assert.AreEqual(SaveGame.NothingSaved, said);
+        Assert.IsNull(KeptSaves.Refused(store, Own, Json, "0.0.14"));
+        store.Put(Own, "{\"version\": 1, \"world\": 5.0}");
+        Assert.AreEqual(5.0, Read(store, out said));
+        store.Put(SaveGame.BackupOf(Own), Of(100, 4));
+        store.Put(Own, "{");
+        Assert.AreEqual(4.0, Read(store, out said));
+        Assert.AreEqual(SaveGame.Broken, said);
+        Assert.AreEqual(1, KeptSaves.All(new MemorySaveStore { Texts = { [SaveGame.BackupOf(Own)] = Of(100) } }, Own).Count, "a backup alone can be loaded");
+    }
+
+    [Test]
+    public void EveryFieldOfASaveIsInTheKeptOne()
+    {
+        var save = EverySaveField.Filled();
+        var store = new MemorySaveStore();
+        var writing = new KeptWriting();
+        writing.Begin(store, () => Json.Write(save));
+        Assert.IsTrue(writing.Finish(20000));
+        Assert.IsTrue(writing.Ended(out var failed));
+        Assert.IsNull(failed);
+        var read = KeptSaves.Read(store, Own, Json, KeptSaves.Names[0], out string said);
+        Assert.IsNull(said);
+        CollectionAssert.IsEmpty(EverySaveField.AtDefault(read));
+        Assert.AreEqual(Json.Write(EverySaveField.Filled()), Json.Write(read));
+    }
+
+    [Test]
+    public void LoadSaysWhatThereIs()
+    {
+        var store = new MemorySaveStore();
+        store.Put(Own, Json.Write(new SaveGame { when = "2026-12-24T09:14:00" }));
+        KeptSaves.Keep(store, Of(4));
+        CollectionAssert.AreEqual(new[] { "As it was 4 minutes ago", "Your own save, from this morning" }, KeptSaves.Rows(KeptSaves.All(store, Own), Now).Select(r => r.words));
+        CollectionAssert.AreEqual(new[] { KeptSaves.Names[0], Own }, KeptSaves.Rows(KeptSaves.All(store, Own), Now).Select(r => r.name));
+        KeptSaves.Keep(store, Json.Write(new SaveGame { when = "2026-12-23T21:09:00" }));
+        KeptSaves.Keep(store, Json.Write(new SaveGame { when = "2026-12-23T21:14:00" }));
+        CollectionAssert.AreEqual(new[] { "As it was 4 minutes ago", "Your own save, from this morning", "As it was yesterday evening, 21:14", "As it was yesterday evening, 21:09" }, KeptSaves.Rows(KeptSaves.All(store, Own), Now).Select(r => r.words));
+    }
+
+    [Test]
+    public void WithOneSaveLoadStaysOneRow() => Assert.AreEqual("Load: your own save, from this morning", KeptSaves.OneRow("Your own save, from this morning"));
+
+    [TestCase("2026-12-24T14:59:30", "a moment ago")]
+    [TestCase("2026-12-24T14:58:30", "a minute ago")]
+    [TestCase("2026-12-24T14:01:00", "59 minutes ago")]
+    [TestCase("2026-12-24T13:30:00", "this afternoon")]
+    [TestCase("2026-12-24T01:30:00", "last night")]
+    [TestCase("2026-12-23T09:00:00", "yesterday morning")]
+    [TestCase("2026-12-12T09:00:00", "12 December")]
+    [TestCase("2025-12-12T09:00:00", "12 December 2025")]
+    [TestCase("2026-12-24T16:00:00", "24 December")]
+    public void HowLongAgoInPlainWords(string at, string words) => Assert.AreEqual(words, KeptSaves.Ago(KeptSaves.AtSaid(at), Now));
+
+    [Test]
+    public void AFolderThatIsGoneIsHandedBackAndTheNextOneIsWritten()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "boat-kept-" + Guid.NewGuid().ToString("N"));
+        var store = new FileSaveStore(folder);
+        var writing = new KeptWriting();
+        try
+        {
+            writing.Begin(store, () => Of(1));
+            Assert.IsTrue(writing.Busy);
+            Assert.Throws<InvalidOperationException>(() => writing.Begin(store, () => Of(1)));
+            Assert.IsTrue(writing.Finish(20000));
+            Assert.IsTrue(writing.Ended(out var failed));
+            Assert.IsInstanceOf<IOException>(failed);
+            StringAssert.Contains(folder, SaveGame.NotKept(folder));
+            Assert.IsFalse(writing.Ended(out _), "told once");
+            Directory.CreateDirectory(folder);
+            for (int k = 2; k <= 5; k++)
+            {
+                int world = k;
+                writing.Begin(store, () => Of(-world, world));
+                writing.Finish(20000);
+                Assert.IsTrue(writing.Ended(out failed));
+                Assert.IsNull(failed);
+            }
+            Assert.AreEqual(5.0, Read(store, out _));
+            CollectionAssert.AreEquivalent(KeptSaves.Names, Directory.GetFiles(folder).Select(Path.GetFileName));
+            Assert.AreEqual((byte)'{', File.ReadAllBytes(store.PathOf(KeptSaves.Names[0]))[0], "no mark before the text, as before");
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        }
+    }
+}

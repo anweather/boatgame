@@ -99,6 +99,8 @@ public class CrewChart : MonoBehaviour
 
     public static string SaveText() => Instance != null ? Instance.Written() : "";
 
+    public static string TextNow() => Instance == null ? "" : Instance.toWrite ? Instance.Written() : Instance.Text;
+
     public static void Load(string text)
     {
         if (Instance == null) return;

@@ -10,7 +10,6 @@
 #define TEXTURE3D(name) Texture3D name
 #define SAMPLER(name) SamplerState name
 static float BenchReads = 0.0, BenchSteps = 0.0, BenchLooks = 0.0;
-float StillAsked(float4 colour) { return 1e-20 * saturate(dot(colour, 1.0)); }
 #ifdef BENCH_COUNT
 #define BENCH_READ BenchReads++,
 #else
