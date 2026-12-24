@@ -134,6 +134,9 @@ in vec3 at, local, n, tint;
 in vec2 more;
 out vec4 colour;
 void main() {
+#ifdef ROCK
+  if (more.y > 9.0 && more.y < 11.08) discard;
+#endif
   vec3 m = normalize(n), to = normalize(eye - at), own = tint;
   float far = distance(eye, at);
   if (dot(m, to) < 0.0) m = -m;
@@ -141,8 +144,13 @@ void main() {
   own *= 0.85 + 0.3 * noise(local.xz * 9.0 + local.y * 7.0);
 #endif
 #ifdef ROCK
-  float beds = noise(vec2(at.y * 0.55 + 1.3 * noise(at.xz * 0.045), dot(at.xz, vec2(0.021, 0.017)))), stain = noise(vec2(dot(at.xz, vec2(0.7, 0.5)) * 0.5, at.y * 0.05));
-  own *= grained(at * 0.45, m, far * 0.45, 90.0) * (0.72 + 0.42 * beds) * (0.8 + 0.34 * stain);
+  float patches = noise(at.xz * 0.21) * 0.6 + noise(at.xz * 0.83) * 0.4, beds = noise(vec2(at.y * 0.55 + 1.3 * noise(at.xz * 0.045), dot(at.xz, vec2(0.021, 0.017)))), stain = noise(vec2(dot(at.xz, vec2(0.7, 0.5)) * 0.5, at.y * 0.05));
+  vec3 plain = normalize(cross(dFdx(at), dFdy(at)));
+  if (dot(plain, m) < 0.0) plain = -plain;
+  plain = normalize(mix(m, plain, 0.7));
+  own *= grained(at * 0.8, m, far, 110.0) * (0.8 + 0.3 * beds) * mix(1.0, 0.8 + 0.34 * stain, clamp(1.3 - far / 70.0, 0.0, 1.0));
+  m = normalize(mix(plain, m, 0.55));
+  own *= 0.78 + 0.44 * patches;
   float wet = smoothstep(1.7, 0.2, at.y + 0.6 * noise(at.xz * 0.8));
   own *= mix(1.0, 0.4, wet);
   float shine = mix(0.08, 0.5, wet);
@@ -157,7 +165,7 @@ void main() {
     float d2 = dot(t, t);
     light += vec3(1.0, 0.5, 0.19) * torch.w * (0.25 + 0.75 * clamp(dot(m, t / sqrt(d2 + 1e-4)), 0.0, 1.0)) / (d2 + 1.1);
   }
-  vec3 c = surfaced(own, shine, at, m, openSky(1.0, m) * more.x, light, more.y > 0.01 ? sunned(at, m) * more.y : 0.0);
+  vec3 c = surfaced(own, shine, at, m, openSky(1.0, m) * more.x, light, more.y > 0.01 ? sunned(at, m) * min(more.y, 1.0) : 0.0);
 #ifdef TWOSIDED
   c += own * vec3(0.9, 1.0, 0.5) * sunLight * clamp(-dot(m, sunWay), 0.0, 1.0) * 0.45 * more.x;
 #endif

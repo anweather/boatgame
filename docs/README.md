@@ -31,6 +31,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/worn-gorge/` | One gorge made whole on the pine island nearest home: the stream, the falls and the cave behind them, the way up, the rope bridge: `-worn-gorges` (#203) |
 | `design/studies/the-whole-voyage.md` | The whole story played by a program from the first morning to the last lamp: the chapters, their hours, what one sees first in each, the three dullest stretches, what stood in the way |
 | `design/studies/three-cities-in-the-voyage.md` | Where the peak, the hollow and the deep would stand in a world and in the story (D67, proposed): a chart of six worlds, how one hears of each, what each is for, the voyage played with them two ways, what the user decides |
+| `design/studies/three-rumours/` | How one would hear of the peak, the hollow and the deep and half believe it: three moments of two minutes to play on a page, their pictures round by round, what strangers said |
 | `design/studies/village-weather/` | The home village dry, at the first drops, in rain, after it, in fog and with the storm sail up, its people living each: `-village-weather` |
 | `research/weather/storm-shape/` | The great storm's shape with its still eye (#1648): minute by minute, from the side for a painter, the island at seven moments |
 | `research/sound/song-and-storm/` | The old song's tune, its score and how it is met, and the great storm from the beach and from a hut, to listen to (#1628) |

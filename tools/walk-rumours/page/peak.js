@@ -34,9 +34,9 @@ out vec4 colour;
 void main() {
   vec3 w = normalize(way), sky = skyOf(w), m = normalize(n);
   float lit_ = clamp(dot(m, normalize(vec3(sunWay.x, max(sunWay.y, 0.05), sunWay.z))), 0.0, 1.0);
-  vec3 rock = mix(vec3(0.30, 0.27, 0.24), vec3(0.42, 0.39, 0.36), smoothstep(1700.0, 2500.0, high_)), c = rock * (firstSun * lit_ * 2.6 + ownSky);
+  vec3 rock = mix(vec3(0.30, 0.27, 0.24), vec3(0.42, 0.39, 0.36), smoothstep(1700.0, 2500.0, high_)), c = rock * (firstSun * (0.12 + lit_) * 3.4 + ownSky);
   float stands = shown * smoothstep(900.0, 1850.0, high_);
-  colour = toned(mix(sky, c, stands * 0.62)) + (hash(gl_FragCoord.xy) - 0.5) / 255.0;
+  colour = toned(mix(sky, c, stands * 0.7)) + (hash(gl_FragCoord.xy) - 0.5) / 255.0;
 }`;
 
 export class FarPeak {
@@ -64,7 +64,7 @@ export class FarPeak {
     if (this.shown <= 0.002) return;
     const { gl, s } = this;
     gl.useProgram(s.p);
-    told(gl, s, { ...all, lies: this.lies, shown: this.shown, firstSun: [1.0, 0.56, 0.36], ownSky: all.skyMean.map((v) => v * 0.8) });
+    told(gl, s, { ...all, lies: this.lies, shown: this.shown, firstSun: [1.0, 0.5, 0.33], ownSky: all.skyMean.map((v) => v * 0.8) });
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.CULL_FACE);
     gl.bindVertexArray(this.vao);
@@ -77,7 +77,7 @@ export class FarPeak {
 
 const Bark = [0.17, 0.125, 0.085], Leaves = [[0.055, 0.12, 0.022], [0.075, 0.15, 0.03], [0.04, 0.09, 0.02], [0.12, 0.17, 0.035]], Wood = [0.3, 0.2, 0.11], Cord = [0.4, 0.31, 0.18];
 
-export function breadfruit([x, y, z], { high = 21, stage = 10.2, toward = 0, small = false } = {}) {
+export function breadfruit([x, y, z], { high = 26, stage = 14, toward = 0, small = false } = {}) {
   const r = scatter(77), wood = new Shape(), leaves = new Shape(), solid = new Shape(), lean = (h) => [x + 0.35 * Math.sin(h * 0.13) + 0.12 * Math.sin(h * 0.5), y + h, z + 0.3 * Math.sin(h * 0.1 + 1) - 0.25], trunk = Array.from({ length: 16 }, (_, i) => lean((i / 15) * high * 0.86 - 0.3)), round = (u, a) => (0.46 * (1 - 0.72 * u) + 0.34 * Math.exp(-u * 26) * (1 + 0.4 * Math.sin(a * 5))) * (1 + 0.05 * Math.sin(a * 3 + u * 9));
   wood.tube(trunk, round, (u, a) => Bark.map((c) => c * (0.8 + 0.35 * Math.abs(Math.sin(a * 2.5 + u * 40)))), 12);
   solid.tube(trunk.slice(0, 11), 0.42, Bark, 7);
@@ -87,8 +87,8 @@ export function breadfruit([x, y, z], { high = 21, stage = 10.2, toward = 0, sma
       leaves.leaf(add(at, [r() - 0.5, r() - 0.5, r() - 0.5], 0.7), out, [0, 1, 0], long, long * 0.62, Leaves[Math.floor(r() * 4)].map((c) => c * (0.8 + 0.5 * r())), open);
     }
   };
-  for (let k = 0; k < 23; k++) {
-    const u = 0.4 + 0.6 * (k / 22), h = u * high * 0.86, a = k * 2.399 + 0.5, far = (4.6 * Math.sin(Math.PI * Math.min(1, (u - 0.24) * 1.12)) + 1.3) * (0.85 + 0.3 * r()), from = lean(h), way = [Math.cos(a), 0.34 + 0.4 * u, Math.sin(a)];
+  for (let k = 0; k < 27; k++) {
+    const u = 0.36 + 0.64 * (k / 26), h = u * high * 0.86, a = k * 2.399 + 0.5, far = (4.6 * Math.sin(Math.PI * Math.min(1, (u - 0.24) * 1.12)) + 1.3) * (0.85 + 0.3 * r()), from = lean(h), way = [Math.cos(a), 0.34 + 0.4 * u, Math.sin(a)];
     if (h > stage - 2.4 && h < stage + 3.6 && Math.cos(a + toward - Math.PI / 2) > -0.1) continue;
     if (h > stage - 4 && h < stage + 2.6 && Math.cos(a - toward) > 0.3) continue;
     const limb = Array.from({ length: 7 }, (_, i) => add(add(from, way, (i / 6) * far), [0, 1, 0], 0.5 * (i / 6) ** 2 * far * 0.3));

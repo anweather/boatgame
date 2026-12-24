@@ -60,6 +60,7 @@ public sealed class Afloat
         public Vector2 steering;
         public Vector2 Steering(int seed) => steering;
         public LaneEnds Lane(int seed) => new LaneEnds(Vector2.zero, Vector2.zero, false);
+        public Vector2 ToTheVillage(int seed) => steering;
     }
 
     public static Afloat Told(float[] t)

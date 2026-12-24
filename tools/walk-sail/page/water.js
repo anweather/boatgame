@@ -113,13 +113,13 @@ void main() {
   vec3 body = mix(shallow, deepest, 1.0 - exp(-2.3 * deep / clearTo)) * (sunLight * sun * 0.62 + low * 0.45);
   body += shallow * sunLight * through * 0.16;
 #ifdef CAVED
-  float within_ = smoothstep(caveAt.z, caveAt.z + 11.0, at.z) * smoothstep(caveAt.w + 3.0, caveAt.w, abs(at.x - caveAt.x));
+  float within_ = smoothstep(caveAt.z, caveAt.z + 16.0, at.z) * smoothstep(caveAt.w + 3.0, caveAt.w, abs(at.x - caveAt.x));
   mirrored *= mix(1.0, 0.012, within_);
   body *= mix(1.0, 0.03, within_);
   if (torch.w > 0.0) {
     vec3 t = torch.xyz - at;
     float near_ = dot(t, t);
-    body += shallow * vec3(1.0, 0.5, 0.19) * torch.w * 0.5 / (near_ + 1.5);
+    body += vec3(0.05, 0.042, 0.026) * torch.w * 0.5 / (near_ + 1.5);
     mirrored += vec3(1.0, 0.45, 0.14) * torch.w * (0.02 + 2.6 * pow(max(dot(flipped, t / sqrt(near_)), 0.0), 60.0)) / (1.0 + near_ * 0.06);
   }
 #endif
@@ -155,6 +155,12 @@ void main() {
   white = max(white, shore * smoothstep(0.45, 0.7, lace + 0.1));
 #ifdef SQUALL
   white = max(white, dark * smoothstep(0.56, 0.72, fbm(vec2(dot(wet, vec2(-wind.y, wind.x)) * 0.5, dot(wet, wind) * 1.4 - clock * 1.6))));
+#endif
+#ifdef CALM
+  white *= 0.12 + 0.5 * hullWay.x;
+#endif
+#ifdef CAVED
+  white *= 1.0 - 0.95 * within_;
 #endif
   vec3 foam = vec3(0.84, 0.89, 0.9) * (skyLight(vec3(0.0, 1.0, 0.0)) + sunLight * (0.2 + 0.5 * clamp(sunWay.y, 0.0, 1.0)));
   c = mix(c, foam, clamp(white, 0.0, 1.0) * 0.85);

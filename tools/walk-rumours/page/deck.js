@@ -90,9 +90,9 @@ export class Deck {
 }
 
 export class Aboard extends Friend {
-  constructor(folk, who, deck) {
+  constructor(folk, who, deck, origin) {
     super(folk, who);
-    this.deck = deck;
+    Object.assign(this, { deck, origin });
   }
 
   step(now, dt) {
@@ -100,7 +100,7 @@ export class Aboard extends Friend {
     if (!super.step(now, dt)) return false;
     this.own = this.at;
     const { deck } = this;
-    this.at = deck.pose ? deck.pose.out([this.own[0], this.own[1], this.own[2]]) : this.own;
+    this.at = deck.pose ? deck.pose.out(this.own.map((v, k) => v - this.origin[k])) : this.own;
     this.figure.at = [...this.at];
     return true;
   }

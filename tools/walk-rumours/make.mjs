@@ -63,9 +63,9 @@ function sea(place, home) {
     put(`${g}-heights`, heights);
     put(`${g}-colours`, Buffer.alloc(n * 4));
   }
-  for (const name of ['heads', 'names', 'low0', 'low1', 'low2', 'high0', 'high1', 'high2', 'lampseen']) put(name, Buffer.alloc(0));
+  for (const name of ['heads', 'names', 'low0', 'low1', 'low2', 'high0', 'high1', 'high2']) put(name, Buffer.alloc(0));
   const none = Object.fromEntries(['late', 'parts', 'flocks', 'lamps', 'canopies', 'rooms', 'smokes', 'shines', 'names', 'shapes', 'shadeAt'].map((k) => [k, []])), { glows, who } = home.facts;
-  const facts = { key: place.key, size: Wide * Step, water: 0, looks: [[0.3, 0.3, 0.3, 0.1, 0, 0]], lookNames: ['none'], cell: 24, open: true, land: ['fine', 'coarse'].map((name) => ({ name, x: 0, z: 0, step: Step, wide: Wide, deep: Wide, high: 0.01, shades: 63 })), ...none, glows, sections, life: null };
+  const facts = { key: place.key, size: Wide * Step, water: 0, looks: [[0.3, 0.3, 0.3, 0.1, 0, 0]], lookNames: ['none'], cell: 24, open: true, land: [['fine', place.rumour.at[0] - (Wide - 1) / 2, place.rumour.at[1] - (Wide - 1) / 2, 1], ['coarse', 0, 0, Step]].map(([name, x, z, step]) => ({ name, x, z, step, wide: Wide, deep: Wide, high: 0.01, shades: 63 })), ...none, lamps: place.rumour.lamps ?? [], glows, sections, life: null };
   dressed(facts, place, home.facts.hours);
   if (place.rumour.singer) {
     const singer = [{ k: 2, n: place.rumour.singer, l: 1, at: [place.rumour.at[0], 0, place.rumour.at[1]], t: 0, c: 0, a: ['hands in the lap, on the ground', 'arms round the knees, knees up', 'hands in the lap, on the ground'] }];

@@ -122,7 +122,7 @@ class Dawn extends Moment {
     this.scrap[0].smooth = 0.45;
     this.tree = tree;
     this.also = [this.peak, wood, leaves, ...this.scrap];
-    const kas = tree.on(1.55, -0.45);
+    const kas = tree.on(1.92, -0.35);
     for (const h of ['noon', 'dusk']) for (const p of town.facts.life[h]) if (p.n === said.climber) p.at = kas;
     return this;
   }
@@ -131,9 +131,9 @@ class Dawn extends Moment {
     const { said, second, clock, drawn: { town } } = this, [a, b] = said.fades, [x, z] = said.scrap.at, [dx, dz] = said.scrap.sea;
     this.peak.shown = soft((second + 6) / 6) * (1 - soft((second - a) / (b - a)));
     const wash = 0.5 + 0.5 * Math.sin(clock * 0.82), far = 0.55 * wash, px = x + dx * far, pz = z + dz * far, y = Math.max(town.heightAt(px, pz), town.facts.water + 0.02 + 0.03 * Math.sin(clock * 1.7)) + 0.012;
-    for (const [i, t] of this.scrap.entries()) {
+    for (const t of this.scrap) {
       t.shows = second > said.scrap.from;
-      t.body = placedAt([px, y, pz], Math.atan2(dx, dz) + 0.5 + 0.16 * Math.sin(clock * 0.82 + 1 + i * 0.2), 0.05);
+      t.body = placedAt([px, y, pz], Math.atan2(dx, dz) + 0.5 + 0.16 * Math.sin(clock * 0.82 + 1), 0.05);
     }
     return super.shows();
   }
@@ -143,8 +143,9 @@ class AtSea extends Moment {
   aboard = true;
 
   launched(more) {
+    this.origin = [this.said.at[0], 0, this.said.at[1]];
     this.deck = new Deck({ drawn: this.drawn, small: this.small, at: this.said.at, ...more });
-    this.together.makes = (folk, who) => new Aboard(folk, who, this.deck);
+    this.together.makes = (folk, who) => new Aboard(folk, who, this.deck, this.origin);
   }
 
   before(dt) {
@@ -174,7 +175,7 @@ class AtSea extends Moment {
   }
 
   tells() {
-    return { ...super.tells(), at: this.deck.feet.map((v) => Math.round(v * 1000) / 1000) };
+    return { ...super.tells(), at: this.deck.feet.map((v, k) => Math.round((v + this.origin[k]) * 1000) / 1000) };
   }
 
   shows(eye, way) {
@@ -242,11 +243,11 @@ class Night extends AtSea {
     this.launched({ told: await json('raft.json'), waves: wavesOf(0.8, 1.1), calm: 0.42, kinds: ['LAMPED'], lantern: true, turn: -14 });
     lamp.turned([0, 0, 0], [[0.02, 0], [0.075, 0.01], [0.085, 0.05], [0.05, 0.085], [0.02, 0.09]], [0.32, 0.17, 0.08], 10);
     lamp.turned([0, 0.09, 0], [[0.004, 0], [0.013, 0.014], [0.009, 0.036], [0.001, 0.058]], [9, 4.6, 1.3], 7);
-    line.tube(Array.from({ length: 16 }, (_, i) => [0.02 * Math.sin(i * 0.8), 0.62 - i * 0.075 - 0.012 * i * i, i * 0.1]), 0.013, [0.42, 0.33, 0.2], 6);
+    line.tube(Array.from({ length: 16 }, (_, i) => [0.02 * Math.sin(i * 0.8), 0.66 - i * 0.03 - 0.0105 * i * i, i * 0.19]), 0.013, [0.42, 0.33, 0.2], 6);
     line.tube(Array.from({ length: 34 }, (_, i) => [0.075 * Math.cos(i * 0.62) * 0.62, 0.6 - i * 0.0042, 0.075 * 0.62 * Math.sin(i * 0.62)]), 0.012, [0.42, 0.33, 0.2], 5);
     line.tube([[0, -0.1, 0], [0, 0.3, 0], [0.01, 0.72, 0]], (u) => 0.036 - 0.004 * u, [0.3, 0.2, 0.11], 7);
     Object.assign(this, { lamp: new Thing(gl, lamp), line: new Thing(gl, line), pail: [new Thing(gl, pail), new Thing(gl, bow, 'TWOSIDED')] });
-    this.pail[1].smooth = 0.4;
+    this.pail[1].smooth = 0.05;
     this.also = [this.lamp, this.line, ...this.pail];
     return this;
   }
@@ -277,7 +278,7 @@ class Night extends AtSea {
     const { second, deck } = this, { pose } = deck;
     this.lights = lampsAt(second, this.held, this.left);
     this.sees(eye, way);
-    const shine = this.left === null ? 1 : 1 - soft((second - this.left - Goes - 6) / 6), at = pose.out(this.said.lamp), light = [at[0], at[1] + 0.13, at[2], 0.5 * shine * (0.94 + 0.06 * Math.sin(this.clock * 8.3) * Math.sin(this.clock * 3.1))], deep = new Float32Array(28), swings = 0.05 * Math.sin(this.clock * 1.3), bowAt = pose.out([0.5, 0, 1.92]);
+    const shine = this.left === null ? 1 : 1 - soft((second - this.left - Goes - 6) / 6), at = pose.out(this.said.lamp), light = [at[0], at[1] + 0.13, at[2], 0.5 * shine * (0.94 + 0.06 * Math.sin(this.clock * 8.3) * Math.sin(this.clock * 3.1))], deep = new Float32Array(28), swings = 0.05 * Math.sin(this.clock * 1.3), bowAt = pose.out([0.6, 0, 1.76]);
     this.lights.forEach(({ at: p, much }, i) => deep.set([p[0] + deck.at[0], p[1], p[2] + deck.at[1], much * 1.5], i * 4));
     deck.water.more = { calm: 0.42, deepLamps: deep };
     deck.raft.near = { lantern: light, covered: 1 };
@@ -286,7 +287,7 @@ class Night extends AtSea {
     this.line.torch = this.lamp.torch = light;
     for (const t of this.pail) {
       t.shows = this.left !== null && second > this.left + Goes + 3;
-      t.body = placedAt([bowAt[0], bowAt[1] - 0.18, bowAt[2] + 0.44], 2.6 + swings, swings);
+      t.body = placedAt([bowAt[0], bowAt[1] + 0.02, bowAt[2] + 0.5], 2.6 + swings, swings);
     }
     return super.shows(eye, way);
   }
