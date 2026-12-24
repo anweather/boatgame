@@ -4,7 +4,7 @@ import { Drawing } from './draw.js';
 import { burns, named, passes } from './hours.js';
 import { Lives } from './lives.js';
 import { Ride } from './ride.js';
-import { Heard } from './sound.js';
+import { Heard } from './ear/heard.js';
 import { Folk } from './reef.js';
 import { Swimmer } from './swim.js';
 import { Voice } from './voice.js';
@@ -59,12 +59,12 @@ const wished = () => {
 
 async function begins() {
   const { parts } = await (await fetch('deep.json')).json(), [deep, folk, lines, own] = await Promise.all([fetched('deep', parts, (s) => (by('share').firstChild.style.width = `${s * 100}%`)), Folk.fetched('people/'), fetch('lines.json').then((r) => r.json()), fetch('says.json').then((r) => r.json())]), voice = new Hums(), said = new Map();
-  const canvas = by('view'), drawn = new Drawing(canvas, deep, folk, { phone }), lives = new Lives(deep, folk), ride = new Ride(deep, location.hash.includes('down') ? 99 : 0), body = new Swimmer(deep.solid, ride.seat), heard = new Heard(deep);
+  const canvas = by('view'), drawn = new Drawing(canvas, deep, folk, { phone }), lives = new Lives(deep, folk), ride = new Ride(deep, location.hash.includes('down') ? 99 : 0), body = new Swimmer(deep.solid, ride.seat), heard = new Heard(deep, 'ear/');
   for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => (heard.begins(), voice.begun()));
   drawn.hour(state.h);
   drawn.timed = debug;
   by('hour').value = state.h;
-  Object.assign(window, { deep: { deep, drawn, lives, body, state, ride, burns } });
+  Object.assign(window, { deep: { deep, drawn, lives, body, state, ride, burns, heard } });
   by('hour').addEventListener('input', (e) => drawn.hour((state.h = Number(e.target.value))));
   listens(canvas);
   let was = performance.now(), slow = 16, home = null, line = -1;
@@ -76,6 +76,7 @@ async function begins() {
     state.time += dt;
     if (!state.held) state.h = passes(state.h, dt);
     drawn.hour(state.h, true);
+    heard.hour = 12 + 12 * state.h;
     if (state.frames % 40 === 0) {
       by('hour').value = state.h;
       by('named').textContent = named(state.h);

@@ -283,3 +283,6 @@ what grows within 40 m and the wind there make it, from where most of it stands.
 
 `WhaleRecipes`: the blow, the breath drawn, the tail's water, the old one's song and the same song as a raft's logs give it back. Asked for by name; names, loudness and
 how late a sound comes are `World/WhaleHeard`. Nobody has judged them by ear. `soundrender` writes them (`whale-*.wav`), the blow at four distances.
+
+**The deep by ear (brief 336, nothing in the game plays it yet):** `DeepHearing` says what is left of each sound at a depth, an hour and a distance, `DeepRecipes` makes the sounds no free recording was found for, `ReefSpeaks`
+the reef people's sayings as notes for `ReefHum`. `docs/design/cities/deep/sound.md` says what plays where; `node tools/deep-by-ear/rules.mjs` after a change to `DeepHearing`.
