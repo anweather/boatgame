@@ -88,6 +88,7 @@ public static class CommandLine
         new("-cloud-gold", "sky", "on (D65); -not cloud-gold: the clouds lit in a low sun as the air gives it (a number after it: the strength)"),
         new("-cloud-rim", "sky", "on (D65); -not cloud-rim: no rim on the clouds' thin edges toward a low sun beyond what the light gives (a number after it: the strength)"),
         new("-cloud-sea", "sky", "on (D65); -not cloud-sea: no cloud drawn below the horizon, even from above the clouds (a number after it: the strength)"),
+        new("-clouds-drawn", "measure", "off: on Metal the clouds' trace is a compute job (CloudsComputed)"),
         new("-clouds-light", "sky", "off but at the menu's low detail and, at its middle one, on a weak graphics card (CloudsChoice): the clouds traced in full"),
         new("-day-minutes", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-deck-voice", "boats", "on (D66); -not deck-voice: a voice gone at 26 m everywhere"),

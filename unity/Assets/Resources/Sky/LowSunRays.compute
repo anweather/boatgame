@@ -1,0 +1,16 @@
+// A low sun's rays at each dot of the clouds' traced picture as a compute job (CloudsComputed.cs, #1647): marched before the clouds' own (CloudTrace.compute), which lays them into the picture.
+#pragma only_renderers metal
+#pragma kernel Rays
+#pragma multi_compile SKY_ALL SKY_MIXED
+
+#include "Assets/Boat/Scripts/Sky/Shaders/SkyCommon.hlsl"
+#include "Assets/Boat/Scripts/Sky/Shaders/CloudTraced.hlsl"
+
+RWTexture2D<float> _RaysComputed;
+
+[numthreads(8, 4, 1)]
+void Rays(uint3 id : SV_DispatchThreadID)
+{
+    if (any((float2)id.xy >= TracedSize())) return;
+    _RaysComputed[id.xy] = LowSunRaysTraced(id.xy);
+}
