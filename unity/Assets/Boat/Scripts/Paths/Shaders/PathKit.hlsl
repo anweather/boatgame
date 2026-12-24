@@ -78,7 +78,8 @@ float PathEarthFar(PathHere here, float3 verge, float far, float4 look)
     return lerp(PathEarth(verge), band, smoothstep(look.x, look.y, far));
 }
 
-static const float PathOwnGround = 0.45, PathFaintFrom = 0.54, PathFaintWhole = 0.22, PathSlopeFrom = 0.93, PathSlopeWhole = 0.76, PathSlopeOwn = 0.8, PathSlopeDark = 0.86, PathCutDark = 0.5, PathLipPale = 0.16, PathSlopeFadesFrom = 18.0, PathSlopeFaded = 75.0, PathSlopeLeft = 0.3;
+static const float PathOwnGround = 0.45, PathFaintFrom = 0.54, PathFaintWhole = 0.22, PathSlopeFrom = 0.93, PathSlopeWhole = 0.76, PathSlopeOwn = 0.8,
+    PathSlopeDark = 0.86, PathCutDark = 0.5, PathLipPale = 0.16, PathSlopeFadesFrom = 18.0, PathSlopeFaded = 75.0, PathSlopeLeft = 0.3;
 
 float PathOnASlope(PathHere here, float upright)
 {

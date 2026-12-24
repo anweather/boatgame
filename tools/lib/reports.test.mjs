@@ -438,6 +438,26 @@ test('pennant: the moments while a pennant swings round to a wind that turned ar
   assert.equal(reports.pennant(host, never).ok, false);
 });
 
+test("pennant: a host's pennant that jumps between two of its rows is not known closer than those two, and the joiner's is held to what lies between", () => {
+  const was = { yaw: 44.5, droop: 0 }, then = { yaw: 24.9, droop: 0 };
+  assert.ok(reports.pennantFrom(was, then, 0.52, { yaw: 44.3, droop: 0 }) < 1, 'the canoe slid off the beach a moment later on the joiner\'s machine');
+  assert.ok(reports.pennantFrom(was, then, 0.52, { yaw: 60, droop: 0 }) > 15, 'one that points past both is still apart');
+  assert.ok(Math.abs(reports.pennantFrom({ yaw: 30, droop: 0 }, { yaw: 34, droop: 0 }, 0.5, { yaw: 40, droop: 0 }) - 8) < 1e-6, 'a pennant that lies quiet is held to the moment');
+});
+
+test('pennant: the moments held to what lies between two rows are counted, and more than one in twenty of them fails the run (the curator, 2026-12-24)', () => {
+  const row = (who, clock, pennant) => `t=1.0 ${who} listening=True clients=2 clock=${clock} world=1 hour=1 times=1.0 | Log raft at (1.00,0.00,2.00) water=0.00 heading=10 rudder=0 roll=0.0 blade=0.0 pennant=${pennant}/0.0 | wind toward 30.00 at 3.000 breeze none`;
+  const run = (turnsAt) => {
+    const yaw = (c) => (turnsAt.filter((t) => c > t).length % 2 ? 20 : 0), clocks = Array.from({ length: 60 }, (_, k) => 10 + k);
+    return reports.pennant(clocks.map((c) => row('host', `${c}.00`, yaw(c).toFixed(1))).join('\n'), clocks.map((c) => row('client', `${c}.50`, yaw(c).toFixed(1))).join('\n'));
+  };
+  const once = run([30]), often = run([15, 25, 35, 45, 55]);
+  assert.equal(once.ok, true);
+  assert.match(once.lines[0], /; 1 where the host's own pennant turned over 10 degrees between two of its rows held to what lies between them/);
+  assert.equal(often.ok, false);
+  assert.match(often.lines[0], /; 5 where .*\(FAIL, more than one in 20\)/);
+});
+
 test('pennant: moments with the two players far apart are left out, each feeling the wind at its own place (T160)', () => {
   const row = (who, clock, pennant, x) => `t=1.0 ${who} listening=True clients=2 clock=${clock} world=1 hour=1 times=1.0 | Log raft at (1.00,0.00,2.00) water=0.00 heading=10 rudder=0 roll=0.0 blade=0.0 pennant=${pennant} | wind toward 90.00 at 3.000 breeze none | player ${who === 'host' ? 0 : 1} (me) at (${x},1.00,0.00) on Log raft`;
   const host = ['9.00', '10.00', '11.00', '12.00', '13.00'].map((c) => row('host', c, '170.0/5.0', '0.00')).join('\n');

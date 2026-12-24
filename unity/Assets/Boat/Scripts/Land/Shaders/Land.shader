@@ -539,7 +539,8 @@ Shader "Boat/Land"
                 madeGround *= lerp(1.0, CliffGrain(q, p.y), (1.0 - stone) * (1.0 - smoothstep(0.6, 0.8, upright)) * (1.0 - saturate(input.made.a - 1.0)));
                 color = lerp(color, madeGround, saturate(input.made.a) * (1.0 - water));
                 color = lerp(color, input.made.rgb * lerp(0.9, 1.05, Noise(q * 0.5)), water);
-                float scrub = max(green, saturate(input.made.a - 1.0) * step(0.5, input.made.a)) * (1.0 - stone) * (1.0 - water) * smoothstep(ScrubGentle, ScrubSteep, upright) * smoothstep(ScrubFrom, ScrubWhole, distance(p, _WorldSpaceCameraPos));
+                float scrub = max(green, saturate(input.made.a - 1.0) * step(0.5, input.made.a)) * (1.0 - stone) * (1.0 - water) * smoothstep(ScrubGentle, ScrubSteep,
+                    upright) * smoothstep(ScrubFrom, ScrubWhole, distance(p, _WorldSpaceCameraPos));
                 [branch] if (scrub > 0.01) color = HillScrub(color, q, upright, scrub);
                 float hillside = (1.0 - stone) * (1.0 - water) * smoothstep(1.6, 3.2, p.y) * step(upright, HillFrom);
                 [branch] if (hillside > 0.0) color = HillWorn(color, q, p.y, n, upright, hillside);
