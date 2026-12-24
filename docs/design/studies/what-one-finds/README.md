@@ -79,7 +79,7 @@ From three seats after dark, in clear air (`night` below):
 | the finds of a world dealt | 57 ms, once |
 | a find | 40 to 2,946 triangles (the sail), drawn within 60 m |
 
-Frames were not measured.
+Frames were not measured, for nothing here was run in Unity.
 
 ## What strangers said
 
