@@ -398,6 +398,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         weather = own;
     }
 
+    public int TornWaves(Vector4[] longer, Vector4[] shortWay, Vector4[] shortFold) => FoamTorn.Waves(waveA, waveB, Waves.drawn, weather.windToward, longer, shortWay, shortFold);
+
     void Publish()
     {
         var w = Waves;
@@ -473,7 +475,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
     void LooksDrawn(string asked)
     {
         bool air = AirLooks.Drawn(Sky.FogDriftsStrength, UnderwaterClear.Shown);
-        string keyword = SeaLooks.For(asked, BeachLook.Shown > 0f || air, Sky.DuskSteady, manyStars: ManyStars.Switched);
+        string keyword = SeaLooks.For(asked, BeachLook.Shown > 0f || air, Sky.DuskSteady, manyStars: ManyStars.Switched, low: Settings.Detail <= 0);
         Shader.SetKeyword(CompiledIn.AirLooksDrawn, air);
         if (looksDrawn == keyword) return;
         if (AllLooks.DrawnByTheMix(asked, keyword) is string said) Debug.Log(said);

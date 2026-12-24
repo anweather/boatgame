@@ -7,7 +7,7 @@ import { seenFromSun } from '../kit-bench/lib.mjs';
 
 export const beaches = ['home', 'village', 'coral', 'black', 'cay'];
 const ShadowSide = 2048, NearSpan = 22, FarSpan = 170, WetSide = 512, WetTexel = 0.3, WetLongest = 1000;
-const Dries = 75, ShineLasts = 5;
+const Dries = 75, ShineLasts = 5, DryBy = Dries * 1.35, CellTexels = 4, WetCells = WetSide / CellTexels;
 
 export function beachMade(run, t, dll, build, place, seed, stood = {}) {
   const more = place === 'cay' ? [stood.stage ?? 'woken', String(Math.round(stood.along + 4 * Math.sin((stood.face * Math.PI) / 180))), String(Math.round(stood.inland + 4 * Math.cos((stood.face * Math.PI) / 180)))] : [];
@@ -27,6 +27,14 @@ export const benchStands = {
   'wreck-beach': { stood: () => ({ along: 0, inland: 22, up: 1.6, face: 0 }), pitch: 2 },
   surf: { stood: (beach) => ({ along: beach.dock[0] - 6, inland: beach.dock[1], up: 1.2, face: 90 }), pitch: -4 },
 };
+
+function cellsOf(file) {
+  const bytes = readFileSync(file), since = new Float32Array(new Uint8Array(bytes).buffer), cells = new Float32Array(WetCells * WetCells);
+  since.forEach((s, i) => {
+    if (s >= 0 && s < DryBy) cells[Math.floor(Math.floor(i / WetSide) / CellTexels) * WetCells + Math.floor((i % WetSide) / CellTexels)] = 1;
+  });
+  return cells.map((_, i) => Math.max(...[-1, 0, 1].flatMap((j) => [-1, 0, 1].map((k) => cells[(Math.floor(i / WetCells) + j) * WetCells + (i % WetCells) + k] ?? 0))));
+}
 
 export function standing(beach, { along, inland, up, face }) {
   if (beach.place === 'cay') {
@@ -67,7 +75,8 @@ export function compileBeach({ dxc, reflect, out, here, scripts, seaShaders, ref
   dxc(own, 'vs', 'CastVert', 'cast.vert.spv', []);
   dxc(own, 'ps', 'CastFrag', 'cast.frag.spv', []);
   dxc(join(seaShaders, 'WetSand.compute'), 'cs', 'Step', 'wet.comp.spv', ['-fspv-use-unknown-image-format']);
-  for (const name of ['grown', 'wet']) reflects[name] = reflect(`${name}.${name === 'wet' ? 'comp' : 'frag'}.spv`);
+  dxc(join(seaShaders, 'WetSand.compute'), 'cs', 'Round', 'round.comp.spv', ['-fspv-use-unknown-image-format']);
+  for (const name of ['grown.frag', 'wet.comp', 'round.comp']) reflects[name.split('.')[0]] = reflect(`${name}.spv`);
   reflects.cast = reflect('cast.vert.spv');
 }
 
@@ -114,19 +123,22 @@ export function beachIn(seq, beach, { sun, eye, forward, afloat, look, under }) 
       const key = createHash('sha1').update(JSON.stringify([corner, beach.folder, washed.moments.at(0), washed.moments.at(-1), g._SeaWaveSetA, g._SeaHs, g._SeaStormsRect])).update(readFileSync(join(seq.compiled, 'wet.comp.spv'))).digest('hex').slice(0, 16);
       const kept = keptFile(key);
       if (existsSync(kept)) {
+        seq.texture('wetKeptCells', { dims: 2, width: WetCells, height: WetCells, depth: 1, mips: 1, channels: 1, wrap: 'clamp', filter: 'linear', data: cellsOf(kept) });
         seq.texture('wetKept', { dims: 2, width: WetSide, height: WetSide, depth: 1, mips: 1, channels: 1, wrap: 'clamp', filter: 'linear', path: kept });
-        return { name: 'wetKept' };
+        return { name: 'wetKept', cells: 'wetKeptCells' };
       }
       for (const n of ['A', 'B']) seq.lines.push(`storage wet${n} ${WetSide} ${WetSide} 1 1 1 clamp linear`);
+      for (const n of ['wetCells', 'wetRound']) seq.lines.push(`storage ${n} ${WetCells} ${WetCells} 1 1 1 clamp nearest`);
       let [now, next] = ['wetA', 'wetB'];
       washed.moments.forEach((moment, n) => {
         seq.compute('wet', reflects.wet, {
-          globals: { ...g, ...beach.globals, ...moment, _Window: [corner[0], corner[1], WetTexel, WetSide], _Moved: [n ? 0 : WetSide, n ? 0 : WetSide, washed.step, WetLongest] },
-          images: { _Prev: now, _Next: next }, groups: [WetSide / 8, WetSide / 8, 1],
+          globals: { ...g, ...beach.globals, ...moment, _Window: [corner[0], corner[1], WetTexel, WetSide], _Moved: [n ? 0 : WetSide, n ? 0 : WetSide, washed.step, WetLongest], _DryBy: DryBy },
+          images: { _Prev: now, _Next: next, _NextCells: 'wetCells' }, groups: [WetSide / 8, WetSide / 8, 1],
         });
         [now, next] = [next, now];
       });
-      return { name: now, kept };
+      seq.compute('round', reflects.round, { globals: {}, images: { _Cells: 'wetCells', _NextCells: 'wetRound' }, groups: [WetCells / 8, WetCells / 8, 1] });
+      return { name: now, cells: 'wetRound', kept };
     },
     draw(reflects, g, into, deep, images) {
       const all = { ...shadows, ...images, ...Object.fromEntries(['_PathNear', '_PathKinds', '_TroddenMap', '_VillageGround'].map((n) => [n, beach.textures[n] ? n : n === '_VillageGround' ? 'black' : 'white'])) };

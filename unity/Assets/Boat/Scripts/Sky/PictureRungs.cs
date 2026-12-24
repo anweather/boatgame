@@ -43,5 +43,7 @@ public static class PictureRungs
         return new Drawn(chosen != PictureSizes.ByItself ? chosen : SizeOf(rung), samples ? Samples : 1, edges == EdgeSmoothing.ByItself && !samples);
     }
 
+    public static bool Sharpened(int size, int detail) => size < PictureSizes.Whole && detail > 0;
+
     public static int SizeOf(int rung) => PictureSizes.Steps[Math.Clamp(rung - Filtered, 0, PictureSizes.Steps.Length - 1)];
 }

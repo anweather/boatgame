@@ -143,13 +143,23 @@ public class CloudWildsTests
     }
 
     [Test]
-    public void WhatWasThereBeforeIsKeptBesideWhatComes()
+    public void WhileOneMapGivesWayToTheNextTheBoundsOfBothHold([Values(0.25f, 0.5f, 0.75f)] float share)
     {
         var one = Baked(1, 2400.0, Vector2.zero);
         var two = Baked(7, 65400.0, Vector2.zero);
-        var both = (float[])one.wilds.Clone();
-        new CloudWilds().Fill(two.drawn, two.sheets, Map, both, true);
-        for (int k = 0; k < both.Length; k++) Assert.That(both[k], Is.EqualTo(Mathf.Max(one.wilds[k], two.wilds[k])));
+        uint[] weather = new uint[N * N], sheets = new uint[N * N];
+        for (int k = 0; k < N * N; k++)
+        {
+            weather[k] = WeatherMapBlend.Mix(one.drawn[k], two.drawn[k], (uint)(share * 256f));
+            sheets[k] = WeatherMapBlend.Mix(one.sheets[k], two.sheets[k], (uint)(share * 256f));
+        }
+        float[] between = new float[one.wilds.Length], both = new float[one.wilds.Length];
+        var mixed = new CloudWilds();
+        mixed.Fill(weather, sheets, Map);
+        mixed.Into(between);
+        one.wild.And(two.wild);
+        one.wild.Into(both);
+        for (int k = 0; k < both.Length; k++) Assert.That(both[k], Is.GreaterThanOrEqualTo(between[k] - 1e-4f), $"square {k / 4 % Cells}, {k / 4 / Cells}, number {k % 4}");
     }
 
     [Test]

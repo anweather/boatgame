@@ -185,6 +185,14 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   `WakeWaves` (#1605), for the shader to take in #1606.
 - `WindLines`: pale lines in the air round the view that ride the wind, more
   and faster the harder it blows (`WindLine.shader`). Not drawn inside the ship's hull, as the sea is not (B413, `SeaKeptOut.hlsl`, shared with `Sea.shader`): one crossing her lower deck read as a thin line of sea on its floor.
+- **Laying the torn foam was dearer than drawing it (#1647).** `StepTorn` asked all 64 waves at each of a million texels every frame, wherever foam lay: 5,636 sums a texel on a fair sea, 5,900 million a
+  frame, more than the whole sea's dots on half a picture of 1920x1080 (4,700 million); the older foam's `Step` takes 2,548. Now 784, 820 million: what a wave weighs is worked out once a frame
+  (`FoamTorn.Waves`); waves from 16 m (`LongFrom`) and every swell, with the wind's lee, are summed on a square of 2 m by `TornLongWaves` and read between; what boards a hull is asked within 110 m alone.
+  The square needs as much on a coast as at sea and by night as by day, and nothing of it shows in a count of the sea's dots.
+  A step waits till 1/75 s has gone by since the last (`FoamTorn.StepDue`, the time handed on whole; sooner when the eye has moved 4 m): at 60 frames a second each frame lays it, at 240 one in four.
+- **The torn foam is drawn where foam can be seen (#1647, `TornLies`, `TornWhitens`):** four dots in five of a fair sea held a trace of old bubbles too thin for one step of 255. The far caps
+  (`FoamCaps.hlsl`) ask a cell first for its own number against the most it could need, and for the clumps' noises only if it may hold a cap, then whether the cap can
+  reach the dot, is gone by its age, or is dimmer than one found already; the specks only from where they are drawn.
 - **What the torn foam replaces is not worked out (#1647).** With `_FoamTorn` whole, the older foam and the slow detail under it (`oldFoam`, `detailed` in `Sea.shader`'s Frag) are skipped, and the lace's holes are asked for only where surf, a wash, a wake,
   a whale or a whirlpool wants them (`foams`): a dot of fair sea reads 35 textures for 57. A texture read inside such a branch is given its slopes (`_GRAD`), taken outside it. Counted with `tools/sea-bench/bench.mjs draw ... --count`.
   Timed in a build at low detail, 2560x1440, a look left out at a time (RTX 4080 SUPER, 2026-12-24): of 4.4 to 5.3 ms of the card's the torn foam takes 0.8 to 1.4, on a sea with hardly any foam too, and is the first place to look; the beach 0.1 to 0.5, clear water
@@ -336,8 +344,8 @@ there is one; `_CloudRegionRect` and `_SeaBedRect` the same):
 - `SeaFoam.compute`: `_Window` the square's corner from the mesh's place, a texel (m), texels a side; `_Moved` texels
   moved since `_Prev`; `_Foaming` as `_SeaFoamFold`, z how much a full fold lays a step, w what is left of old foam;
   `_SmallAt` 1 over the small square's side, the mesh's place in its repeat, how steep the small waves are. `StepTorn`: `_TornLaid` the
-  Jacobian a crest breaks under, then what a step leaves of the foam, of what breaks now, of the bubbles; `_TornShort` how much long and
-  short waves count, the wavenumbers between; `_TornNear` how much sooner it breaks near the eye, whole and gone at (m); `_TornSpread`
+  Jacobian a crest breaks under, then what a step leaves of the foam, of what breaks now, of the bubbles; `_TornWaves` a wave each (`FoamTorn.Waves`, worked out once a frame and no longer at every texel): how it
+  squeezes the water, then how much it counts, long waves less than short; `_TornNear` how much sooner it breaks near the eye, whole and gone at (m); `_TornSpread`
   the wind's way, the spread along it, the bubbles' spread round. `_FoamTorn` (`Sea.shader`) the strength, the far caps' share.
 - `SmallWaves.compute`: `_KLow`, `_KHigh` each square's wavenumbers (rad/m); `_Wind` the way (unit), z the least
   wavenumber of all, w the norm; `_SmallTime` the clock within its loop (s); `_Omega0` 2 pi over the loop.
