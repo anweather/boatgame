@@ -284,6 +284,15 @@ The board, the stall and the first coin: the list step by step is in `docs/desig
 5. Save in the signs, in the storm and after, and load each. A friend who joins the morning after sees the same ruin.
 6. Known: the dock's open deck still holds a body on its old planks. The hour of gong and shutters goes over into the way up the hill: watch the moment the first household sets out, when the ruin's drawing takes over from the weather's; nothing may open, jump or blink.
 
+## The game keeps itself (`-keeps-itself`, in `-all-new`, #1730; seen in no running game yet)
+
+1. Play past five minutes with a grown world (the ship laid, many things about), then read the log: `KEPT gathered in ... ms` is what the frame paid. Over 2 ms is a fault: say the number and what was about. About 1 ms in the core, whose loose things and boats cost nothing to ask.
+2. End Boat by force (Task Manager) some minutes after a `KEPT written` and start it again: it goes on from there, the menu says "Boat stopped by itself last time. It goes on from ...", `notes` holds the log of that run, and Load is a page of rows in plain words. Start it once more after quitting by the menu: no such line.
+3. Two players: end the host's game by force, start it, host again, let the friend join: they stand where they were kept some two seconds after they come in, on the raft and ashore both. Put coins on the wright's bench and wait for a keeping: they must not move.
+
+Left as it was: leaving the game still writes over the player's own save, once one was made or loaded in that run. Proved in the core: a played hour ended at every minute (at most five minutes lost, up to eight only
+when no moment was quiet), a save cut off at every step of its writing, a 0.0.13 save beside kept ones. `Save/KeptSaves`, `KeptWriting` and `RunMark` are in `tools/crossing/cannot.txt`: files, a worker's thread and a process.
+
 ## In the branch, but nothing to look at yet
 
 - **Behind no switch:** once the great storm that ruins the village begins, it has its new shape for everybody (#1648: its wall, pushes, still eye and second wall). Until it begins the weather is as it was. The weather's settings are
