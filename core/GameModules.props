@@ -424,6 +424,12 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/CapRoomPlan.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapStemStair.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapThings.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkCityFronts.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkCityHouses.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkCityParts.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkCityPieces.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkCityShops.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ChalkCityWorks.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkKit.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkHall.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkQuarter/ChalkHorse.cs"          Module="islandmaker" />
