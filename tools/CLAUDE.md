@@ -548,7 +548,8 @@ shows what changed.
 - **What costs the main thread:** every Update, LateUpdate, FixedUpdate and
   OnGUI of ours opens with `using var cost = Cost.Of("Class.Method");`
   (`Scripts/World/Cost.cs`); the benchmark writes each view's costs beside its
-  table (`<name>.costs.txt`). Give a new component's updates the same line.
+  table (`<name>.costs.txt`). Give a new component's updates the same line. `node tools/measure/dearest.mjs <name>.costs.txt [20]`
+  prints the dearest over all the views; bench with `-all-new`, or it is the game of before that is timed.
 - **A flicker or a hitch:** `node tools/views/film.mjs <folder> [seconds, default 10]`
   films Play mode (small pictures thirty times a second and `frames.csv`,
   `FrameMeter.Record`) and prints where the picture jumped and came straight
