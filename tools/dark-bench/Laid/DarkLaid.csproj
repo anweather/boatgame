@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>darklaid</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Optimize>true</Optimize>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS1591;CS0649;CS0414;CS0436</NoWarn>
+    <Game>../../../unity/Assets/Boat/Scripts/</Game>
+    <Maker>../../hollow-page/Maker/</Maker>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../core/UnityMath/*.cs" Link="UnityMath/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Gorge/GorgeNoise.cs" Link="Game/GorgeNoise.cs" />
+    <Compile Include="$(Game)LandPlan/Hollow/*.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/LowWork.cs;$(Game)World/RayTree.cs;$(Game)World/SunBeam.cs;$(Game)World/LaidLight.cs;$(Game)World/LaidSum.cs;$(Game)World/LaidCorner.cs;$(Game)World/DarkBox.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Maker)Town.cs;$(Maker)Shapes.cs;$(Maker)House.cs;$(Maker)Things.cs;$(Maker)Look.cs;$(Maker)Loose.cs" Link="Maker/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

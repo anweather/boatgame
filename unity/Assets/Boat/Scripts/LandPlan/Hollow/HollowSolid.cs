@@ -179,23 +179,25 @@ public sealed class HollowSolid
         return n.normalized;
     }
 
+    float Met(in Column c, float x, float y, float z)
+    {
+        float a = y + 0.12f, b = y;
+        for (int i = 0; i < 7; i++)
+        {
+            float m = (a + b) * 0.5f;
+            if (Rock(c, x, m, z) > 0f) b = m;
+            else a = m;
+        }
+        return b;
+    }
+
     public float Ground(float x, float z, float from)
     {
         var c = At(x, z);
         float y = from;
         for (int k = 0; k < 600 && y > -14f; k++)
         {
-            if (Rock(c, x, y, z) > 0f)
-            {
-                float a = y + 0.12f, b = y;
-                for (int i = 0; i < 7; i++)
-                {
-                    float m = (a + b) * 0.5f;
-                    if (Rock(c, x, m, z) > 0f) b = m;
-                    else a = m;
-                }
-                return b;
-            }
+            if (Rock(c, x, y, z) > 0f) return Met(c, x, y, z);
             y -= 0.12f;
         }
         return y;

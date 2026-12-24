@@ -53,4 +53,49 @@ half3 SampleSH(half3 n)
     return max(c, 0.0);
 }
 
+#ifdef DARK_PLACES
+#define USE_CLUSTER_LIGHT_LOOP 1
+#define ADDITIONAL_LIGHT_CALCULATE_SHADOWS 1
+#define URP_FP_DIRECTIONAL_LIGHTS_COUNT 0
+struct ClusterIterator { int next; };
+float4 _AdditionalLightsPosition[1];
+float4x4 _BenchLampTo[6];
+TEXTURE2D(_BenchLamp0);
+TEXTURE2D(_BenchLamp1);
+TEXTURE2D(_BenchLamp2);
+TEXTURE2D(_BenchLamp3);
+TEXTURE2D(_BenchLamp4);
+TEXTURE2D(_BenchLamp5);
+
+ClusterIterator ClusterInit(float2 uv, float3 p, int kind)
+{
+    ClusterIterator it;
+    it.next = 0;
+    return it;
+}
+
+bool ClusterNext(inout ClusterIterator it, out uint index)
+{
+    index = 0u;
+    return it.next++ < 1;
+}
+
+float BenchLampLit(Texture2D map, int face, float3 p)
+{
+    float4 at = mul(_BenchLampTo[face], float4(p, 1.0));
+    float lit = 0.0;
+    for (int y = -1; y <= 1; y++)
+        for (int x = -1; x <= 1; x++) lit += map.SampleCmpLevelZero(sampler_BenchCompare, at.xy / at.w * 0.5 + 0.5 + float2(x, y) * 0.0012, at.z / at.w * 1.03);
+    return lit / 9.0;
+}
+
+half AdditionalLightRealtimeShadow(uint index, float3 p, half3 toward)
+{
+    float3 way = p - _AdditionalLightsPosition[0].xyz, a = abs(way);
+    if (a.x >= a.y && a.x >= a.z) return way.x > 0.0 ? BenchLampLit(_BenchLamp0, 0, p) : BenchLampLit(_BenchLamp1, 1, p);
+    if (a.y >= a.z) return way.y > 0.0 ? BenchLampLit(_BenchLamp2, 2, p) : BenchLampLit(_BenchLamp3, 3, p);
+    return way.z > 0.0 ? BenchLampLit(_BenchLamp4, 4, p) : BenchLampLit(_BenchLamp5, 5, p);
+}
+#endif
+
 #endif

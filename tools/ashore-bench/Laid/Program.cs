@@ -54,6 +54,7 @@ public static class Program
             return 0;
         }
         GorgeSwitch.On = args.Contains("--gorge");
+        GorgeLaid.Dark = args.Contains("--dark");
         GorgesAnswered.Fill();
         CliffsAnswered.Fill();
         BrokenCliffsStep.On = args.Contains("--cliffs");

@@ -488,6 +488,18 @@
     <Compile Include="$(Game)Sky/Afterglow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/ShadeKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LeafLight.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/RayTree.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/SunBeam.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/EyeOpens.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/HandLamps.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/LaidLight.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/LaidSum.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/LaidCorner.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/DarkBox.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/DarkRoom.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/DarkPlaces.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Gorge/GorgeDark.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/ShipMadeDark.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/EveningLight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/MoonSilver.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/StormsAfar.cs" Link="Game/%(Filename)%(Extension)" />

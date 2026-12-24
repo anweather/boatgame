@@ -33,28 +33,7 @@ public sealed class HollowSkin
         var corner = new float[8];
         for (int k = 0; k < nz - 1; k++)
             for (int j = 0; j < ny - 1; j++)
-                for (int i = 0; i < nx - 1; i++)
-                {
-                    int o = (k * ny + j) * nx + i, inside = 0;
-                    for (int c = 0; c < 8; c++)
-                    {
-                        corner[c] = solid[o + (c & 1) + (c >> 1 & 1) * nx + (c >> 2) * nx * ny];
-                        if (corner[c] > 0f) inside++;
-                    }
-                    if (inside == 0 || inside == 8) continue;
-                    var sum = Vector3.zero;
-                    int count = 0;
-                    for (int e = 0; e < 12; e++)
-                    {
-                        float a = corner[EdgeA[e]], b = corner[EdgeB[e]];
-                        if (a > 0f == b > 0f) continue;
-                        sum += Vector3.Lerp(Corner(EdgeA[e]), Corner(EdgeB[e]), a / (a - b));
-                        count++;
-                    }
-                    sum /= count;
-                    place[o] = skin.at.Count;
-                    skin.at.Add(new Vector3(Mathf.Lerp(xs[i], xs[i + 1], sum.x), Mathf.Lerp(ys[j], ys[j + 1], sum.y), Mathf.Lerp(zs[k], zs[k + 1], sum.z)));
-                }
+                for (int i = 0; i < nx - 1; i++) skin.Point(place, corner, solid, xs, ys, zs, i, j, k);
         for (int k = 1; k < nz - 1; k++)
             for (int j = 1; j < ny - 1; j++)
                 for (int i = 1; i < nx - 1; i++)
@@ -66,6 +45,30 @@ public sealed class HollowSkin
                     skin.Edge(place, here, solid[o + nx * ny], o, 1, nx);
                 }
         return skin;
+    }
+
+    void Point(Dictionary<int, int> place, float[] corner, float[] solid, float[] xs, float[] ys, float[] zs, int i, int j, int k)
+    {
+        int nx = xs.Length, ny = ys.Length;
+        int o = (k * ny + j) * nx + i, inside = 0;
+        for (int c = 0; c < 8; c++)
+        {
+            corner[c] = solid[o + (c & 1) + (c >> 1 & 1) * nx + (c >> 2) * nx * ny];
+            if (corner[c] > 0f) inside++;
+        }
+        if (inside == 0 || inside == 8) return;
+        var sum = Vector3.zero;
+        int count = 0;
+        for (int e = 0; e < 12; e++)
+        {
+            float a = corner[EdgeA[e]], b = corner[EdgeB[e]];
+            if (a > 0f == b > 0f) continue;
+            sum += Vector3.Lerp(Corner(EdgeA[e]), Corner(EdgeB[e]), a / (a - b));
+            count++;
+        }
+        sum /= count;
+        place[o] = at.Count;
+        at.Add(new Vector3(Mathf.Lerp(xs[i], xs[i + 1], sum.x), Mathf.Lerp(ys[j], ys[j + 1], sum.y), Mathf.Lerp(zs[k], zs[k + 1], sum.z)));
     }
 
     static Vector3 Corner(int c) => new(c & 1, c >> 1 & 1, c >> 2);
