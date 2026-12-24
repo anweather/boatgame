@@ -58,7 +58,15 @@ export function capOnScreen(pass) {
     [/Varyings Vert\(float4 positionOS : POSITION\)/, 'Varyings Vert(uint corner : SV_VertexID)', "the cap's box"],
     [/o\.trueWS = TransformObjectToWorld\([^;]+;/, corner, "the cap's corners"],
     [/o\.positionCS = TransformWorldToHClip\([^;]+;/, 'o.positionCS = float4(uv, 0.5, 1.0);', "the cap's place on the screen"],
-    [/float whole, cast = CastShare\([^;]+;/, 'float cast = 0.0;', "the overcast over the cap"],
+    [/o\.cast = CapUnderCast\(\);/, 'o.cast = 0.0;', "the overcast over the cap"],
+  ].reduce((text, [from, to, what]) => swapped(text, from, to, what), pass);
+}
+
+export function capInPixels(pass) {
+  return [
+    [/out float depth : SV_Depth/, 'out float depth : SV_Target1', "the cap's depth"],
+    [/depth = front\.z \/ front\.w;/, 'depth = begins > 0.0 ? begins : end;', 'where the cap begins'],
+    [/Silver = _MoonSilver;/, '$& i.cast = CapUnderCast();', "the cap's shade"],
   ].reduce((text, [from, to, what]) => swapped(text, from, to, what), pass);
 }
 
