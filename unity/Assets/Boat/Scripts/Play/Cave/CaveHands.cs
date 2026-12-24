@@ -4,7 +4,7 @@ using UnityEngine;
 // Two hands in a cave. A closed hand takes what one looks at if it can be held and reached; one that holds, holds, and one looks about; with both closed one goes where one looks, hand over hand: up, down, along. Both open is falling. At the top one is over the edge, at the foot one stands. An edge at one's feet, looked down on and taken, lets one over it to hang. A torch stays in its hand while the other goes up alone, a hold at a time and only where a foot finds one too; close the torch's own hand on a hold and the torch goes between the teeth.
 public sealed class CaveHands
 {
-    public const float Arm = 0.98f, Hung = 1.86f, Pulled = 1.28f, Off = 0.21f, Reaching = 0.44f, Looks = 0.34f, HoldsBack = 1.25f, Tops = 0.62f, Trembles = 0.6f;
+    public const float Arm = 0.98f, Hung = 1.86f, Pulled = 1.28f, Pressed = 0.82f, Off = 0.34f, Reaching = 0.44f, Looks = 0.34f, HoldsBack = 1.25f, Tops = 0.62f, Trembles = 0.6f;
 
     public sealed class Hand
     {
@@ -25,7 +25,7 @@ public sealed class CaveHands
     public bool climbs, teeth, laden;
     public int torchHand;
     public float tired;
-    float still, over, onFoot;
+    float still, over, onFoot, nextTry;
     Vector3 speed;
 
     public CaveHands(CaveBody body, CaveBodyNumbers n, int who)
@@ -72,6 +72,7 @@ public sealed class CaveHands
         climbs = true;
         if (both || lone && along.sqrMagnitude > 0f) Reaches(dt, along, lone);
         else still = 0f;
+        if (still <= 0f) nextTry = 0.12f;
         if (OnRope) Swings(dt, wish, along);
         else Climbs(dt, along, both);
         body.Hangs(dt);
@@ -130,7 +131,7 @@ public sealed class CaveHands
             for (float far = 0.4f; far < 2.3f; far += 0.3f)
             {
                 var p = g.Nearest(eye + look * far);
-                float score = Scores(p, eye, look, h);
+                float score = Scores(p, eye, look, h, g.side);
                 if (score >= best) continue;
                 best = score;
                 grip = g;
@@ -144,7 +145,7 @@ public sealed class CaveHands
                 float s = r.Nearest(eye + look * far);
                 if (s < r.Laid + 0.05f) continue;
                 var p = r.At(r.Snapped(s));
-                float score = Scores(p, eye, look, h);
+                float score = Scores(p, eye, look, h, Vector3.zero);
                 if (score >= best) continue;
                 best = score;
                 rope = r;
@@ -155,29 +156,32 @@ public sealed class CaveHands
         Goes(h, grip, rope, at, 0.16f);
     }
 
-    float Scores(Vector3 p, Vector3 eye, Vector3 look, Hand h)
+    float Scores(Vector3 p, Vector3 eye, Vector3 look, Hand h, Vector3 side)
     {
         var d = p - eye;
         float far = d.magnitude;
-        if (far > 1e-3f && Vector3.Dot(d / far, look) < 0.87f && far > 0.3f) return 9f;
-        if (!Reached(p)) return 9f;
+        if (far > 1e-3f && Vector3.Dot(d / far, look) < 0.78f && far > 0.3f) return 9f;
+        if (!Reached(p, side)) return 9f;
         var o = Other(h);
         if (o.closed && (o.to - p).magnitude < 0.06f) return 9f;
         return (far > 1e-3f ? 1f - Vector3.Dot(d / far, look) : 0f) * 3f + far * 0.1f;
     }
 
-    bool Reached(Vector3 p)
+    bool Open(Vector3 from, Vector3 to, float less)
+    {
+        var d = to - from;
+        float far = d.magnitude;
+        return far < 0.2f || body.skin.Free(from, d / far, far - less) > far - less - 0.01f;
+    }
+
+    bool Reached(Vector3 p, Vector3 side)
     {
         var s = Shoulder;
         float flat = Mathf.Sqrt((p.x - s.x) * (p.x - s.x) + (p.z - s.z) * (p.z - s.z)), reach = climbs ? Arm : Arm - 0.06f;
         float low = climbs || !body.stands ? s.y : Mathf.Max(body.at.y + 0.45f, Mathf.Min(s.y, p.y + 0.3f));
         if (flat * flat + (p.y - low) * (p.y - low) > reach * reach) return false;
         var from = new Vector3(s.x, low, s.z);
-        var d = p - from;
-        float far = d.magnitude;
-        bool open = far < 0.2f || body.skin.Free(from, d / far, far - 0.14f) > far - 0.15f;
-        body.Forget();
-        return open;
+        return Open(from, p, 0.14f) || Open(from, p + side * 0.14f + Vector3.up * 0.09f, 0.02f);
     }
 
     void Goes(Hand h, CaveGrip grip, CaveRope rope, Vector3 to, float takes)
@@ -274,7 +278,7 @@ public sealed class CaveHands
         if (!holds.closed || lone && !Feet() && along.y > 0f)
         {
             still += dt;
-            if (still > 0.12f && along.y > 0.3f && TopsOut()) still = 0f;
+            if (Over(along)) still = 0f;
             return;
         }
         float takes = lone ? n.alone : n.handOverHand;
@@ -283,7 +287,7 @@ public sealed class CaveHands
             var rope = holds.rope ?? goes.rope;
             float step = rope.knotted ? CaveRope.Knot : 0.3f, want = rope.Snapped((holds.rope == null ? rope.Nearest(holds.to) : holds.along) - along.y * step);
             var at = rope.At(want);
-            if (Mathf.Abs(want - goes.along) > 0.1f && (along.y < 0f || want < Highest() - 0.05f) && Reached(at))
+            if (Mathf.Abs(want - goes.along) > 0.1f && (along.y < 0f || want < Highest() - 0.05f) && Reached(at, Vector3.zero))
             {
                 Goes(goes, null, rope, at, rope.knotted ? takes : takes * 1.25f);
                 still = 0f;
@@ -292,7 +296,7 @@ public sealed class CaveHands
         }
         if (Next(goes, holds, along, lone, takes)) still = 0f;
         else still += dt;
-        if (still > 0.12f && along.y > 0.3f && TopsOut()) still = 0f;
+        if (Over(along)) still = 0f;
     }
 
     float Highest()
@@ -315,7 +319,7 @@ public sealed class CaveHands
             if (!g.offered || side.sqrMagnitude > 0.5f && g.side.sqrMagnitude > 0.5f && Vector3.Dot(side, g.side) < -0.2f) continue;
             var p = g.Nearest(ideal);
             float gains = Vector3.Dot(p - holds.to, along), off = (p - ideal).magnitude;
-            if (gains < 0.1f || off >= best || (p - goes.to).magnitude < 0.05f || !Reached(p)) continue;
+            if (gains < 0.1f || off >= best || (p - goes.to).magnitude < 0.05f || !Reached(p, g.side)) continue;
             best = off;
             to = g;
             at = p;
@@ -332,7 +336,7 @@ public sealed class CaveHands
             float s = r.Nearest(holds.to + along * Reaching);
             if (s < r.Laid + 0.05f) continue;
             var p = r.At(r.Snapped(s));
-            if (Vector3.Dot(p - holds.to, along) < 0.1f || (p - holds.to).magnitude > 0.9f || !Reached(p)) continue;
+            if (Vector3.Dot(p - holds.to, along) < 0.1f || (p - holds.to).magnitude > 0.9f || !Reached(p, Vector3.zero)) continue;
             Goes(goes, null, r, p, takes);
             return true;
         }
@@ -347,7 +351,7 @@ public sealed class CaveHands
         var mid = (la + lb) * 0.5f;
         var firm = a.reaching ? b : b.reaching ? a : a.to.y < b.to.y ? a : b;
         var side = Side();
-        float under = both && along.y > 0.3f ? Pulled : both && along.y < -0.3f ? Hung : Mathf.Clamp(firm.to.y - body.at.y, 1.45f, Hung);
+        float under = both && along.y > 0.3f ? Mathf.Lerp(Pulled, Pressed, Mathf.Clamp01((still - 0.1f) / 0.7f)) : both && along.y < -0.3f ? Hung : Mathf.Clamp(firm.to.y - body.at.y, 1.45f, Hung);
         var to = new Vector3(mid.x, firm.to.y - under, mid.z) + side * (CaveBody.Round + Off - 0.1f);
         var d = to - body.at;
         float pace = (laden ? n.lonePace : n.ladderPace) * 1.5f, far = d.magnitude;
@@ -395,6 +399,13 @@ public sealed class CaveHands
         var h = left.Holds && (!right.Holds || (left.to - s).sqrMagnitude > (right.to - s).sqrMagnitude) ? left : right;
         Opens(h);
         h.slipped = true;
+    }
+
+    bool Over(Vector3 along)
+    {
+        if (still < nextTry || along.y <= 0.3f) return false;
+        nextTry = still + 0.3f;
+        return TopsOut();
     }
 
     bool TopsOut()

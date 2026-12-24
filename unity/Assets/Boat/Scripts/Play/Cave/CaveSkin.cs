@@ -13,6 +13,7 @@ public sealed class CaveSkin
     readonly float x0, y0, z0;
     readonly int wide, high, deep;
     readonly List<int> near = new();
+    readonly List<float> close = new();
     int now;
 
     public float outX, outY, outZ, hitX, hitY, hitZ;
@@ -83,9 +84,12 @@ public sealed class CaveSkin
                 }
     }
 
+    public int Gathered => now;
+
     public int Gather(float ax, float ay, float az, float bx, float by, float bz)
     {
         near.Clear();
+        close.Clear();
         now++;
         int i0 = Mathf.Max(0, Mathf.FloorToInt((ax - x0) / Box)), i1 = Mathf.Min(wide - 1, Mathf.FloorToInt((bx - x0) / Box));
         int j0 = Mathf.Max(0, Mathf.FloorToInt((ay - y0) / Box)), j1 = Mathf.Min(high - 1, Mathf.FloorToInt((by - y0) / Box));
@@ -100,7 +104,13 @@ public sealed class CaveSkin
                         int t = held[h];
                         if (stamp[t] == now) continue;
                         stamp[t] = now;
+                        float r = round[t * 4 + 3];
+                        if (round[t * 4] + r < ax || round[t * 4] - r > bx || round[t * 4 + 2] + r < az || round[t * 4 + 2] - r > bz || round[t * 4 + 1] + r < ay || round[t * 4 + 1] - r > by) continue;
                         near.Add(t);
+                        close.Add(round[t * 4]);
+                        close.Add(round[t * 4 + 1]);
+                        close.Add(round[t * 4 + 2]);
+                        close.Add(r);
                     }
                 }
         return near.Count;
@@ -118,9 +128,12 @@ public sealed class CaveSkin
         float mid = (lo + hi) * 0.5f, half = (hi - lo) * 0.5f;
         for (int n = 0; n < near.Count; n++)
         {
+            int c = n * 4;
+            float cx = close[c] - x, cz = close[c + 2] - z, reach = close[c + 3] + r - most, off = cx * cx + cz * cz;
+            if (off > reach * reach) continue;
+            float cy = Mathf.Max(0f, Mathf.Abs(close[c + 1] - mid) - half);
+            if (off + cy * cy > reach * reach) continue;
             int f = near[n] * 4;
-            float cx = round[f] - x, cz = round[f + 2] - z, reach = round[f + 3] + r - most, cy = Mathf.Max(0f, Mathf.Abs(round[f + 1] - mid) - half);
-            if (cx * cx + cy * cy + cz * cz > reach * reach) continue;
             float level = flat[f] * x + flat[f + 2] * z - flat[f + 3], a = level + flat[f + 1] * lo, b = level + flat[f + 1] * hi;
             if (a >= r - most && b >= r - most || a <= most - r && b <= most - r) continue;
             Column(near[n] * 9, f, x, lo, hi, z, r, a, b);
@@ -226,6 +239,31 @@ public sealed class CaveSkin
             if (Inside(near[n] * 9, f, ax + dx * k, ay + dy * k, az + dz * k)) best = k;
         }
         return best;
+    }
+
+    public float Floor(float x, float y, float z, float r, float far)
+    {
+        float best = y - far, least = best;
+        for (int n = 0; n < near.Count; n++)
+        {
+            int c = n * 4;
+            float cx = close[c] - x, cz = close[c + 2] - z, reach = close[c + 3] + r;
+            if (cx * cx + cz * cz > reach * reach || close[c + 1] + close[c + 3] <= best) continue;
+            int f = near[n] * 4;
+            float up = flat[f + 1];
+            if (Mathf.Abs(up) < 1e-4f) continue;
+            int t = near[n] * 9;
+            float ax = all[t], az = all[t + 2], ux = all[t + 3] - ax, uz = all[t + 5] - az, vx = all[t + 6] - ax, vz = all[t + 8] - az, area = ux * vz - uz * vx;
+            for (int k = 0; k < 5; k++)
+            {
+                float px = x + (k == 1 ? r : k == 2 ? -r : 0f), pz = z + (k == 3 ? r : k == 4 ? -r : 0f);
+                float a = ((px - ax) * vz - (pz - az) * vx) / area, b = ((pz - az) * ux - (px - ax) * uz) / area;
+                if (a < -1e-4f || b < -1e-4f || a + b > 1.0001f) continue;
+                float at = (flat[f + 3] - flat[f] * px - flat[f + 2] * pz) / up;
+                if (at > best && at <= y) best = at;
+            }
+        }
+        return best > least ? best : float.NegativeInfinity;
     }
 
     bool Inside(int t, int f, float x, float y, float z)

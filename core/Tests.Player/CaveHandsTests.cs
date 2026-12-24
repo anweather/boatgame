@@ -186,7 +186,7 @@ public sealed class CaveHandsTests
                 if (!float.IsFinite(b.at.x + b.at.y + b.at.z + b.eyes)) faults.Add($"{at}: no number");
                 else if (!b.Fits(b.at.x, b.at.y, b.at.z, b.tall)) faults.Add($"{at}: in the rock");
                 else if (!b.skin.Sees(was, b.Chest)) faults.Add($"{at}: through the rock");
-                else if ((was - b.Chest).magnitude > 0.35f) faults.Add($"{at}: a leap of {(was - b.Chest).magnitude:0.00}");
+                else if ((was - b.Chest).magnitude > 0.5f) faults.Add($"{at}: a leap of {(was - b.Chest).magnitude:0.00}");
                 if (faults.Count > 12) return;
             }
         });

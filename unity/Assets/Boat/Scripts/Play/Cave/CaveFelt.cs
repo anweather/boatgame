@@ -35,7 +35,6 @@ public sealed class CaveFelt
         flat = flat.normalized;
         var side = new Vector3(flat.z, 0f, -flat.x);
         float most = 0f;
-        b.Forget();
         for (int i = 1; i <= 2; i++)
         {
             var from = b.Chest;
@@ -45,7 +44,6 @@ public sealed class CaveFelt
             float wide = b.skin.Free(p, side, 0.8f) + b.skin.Free(p, new Vector3(-side.x, 0f, -side.z), 0.8f), high = b.skin.Free(p, Vector3.up, 1.2f) + b.skin.Free(p, Vector3.down, 1.4f);
             most = Mathf.Max(most, Mathf.Max(Mathf.Clamp01((1.1f - wide) / 0.75f), Mathf.Clamp01((1.7f - high) / 1.3f)));
         }
-        b.Forget();
         return most;
     }
 }

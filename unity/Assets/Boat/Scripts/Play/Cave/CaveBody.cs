@@ -17,6 +17,7 @@ public sealed class CaveBody
     readonly List<Vector3> goes = new();
     float gone, goesIn, goesTall;
     Vector3 gatheredAt = new(1e6f, 0f, 0f);
+    int mine = -1;
 
     public CaveBody(CaveSkin skin, CaveBodyNumbers n)
     {
@@ -35,12 +36,11 @@ public sealed class CaveBody
 
     void Near(float x, float lo, float hi, float z)
     {
-        if (Mathf.Abs(x - gatheredAt.x) < 0.3f && Mathf.Abs(z - gatheredAt.z) < 0.3f && lo - Round > gatheredAt.y - Tallness && hi + Round < gatheredAt.y + Tallness) return;
+        if (mine == skin.Gathered && Mathf.Abs(x - gatheredAt.x) < 0.3f && Mathf.Abs(z - gatheredAt.z) < 0.3f && lo - Round > gatheredAt.y - Tallness && hi + Round < gatheredAt.y + Tallness) return;
         gatheredAt = new Vector3(x, (lo + hi) * 0.5f, z);
         skin.Gather(x - 0.55f, gatheredAt.y - Tallness, z - 0.55f, x + 0.55f, gatheredAt.y + Tallness, z + 0.55f);
+        mine = skin.Gathered;
     }
-
-    public void Forget() => gatheredAt = new Vector3(1e6f, 0f, 0f);
 
     public bool Fits(float x, float y, float z, float t)
     {
@@ -49,19 +49,10 @@ public sealed class CaveBody
         return skin.Deep(x, from, to, z, Round) <= Tight;
     }
 
-    float Down(float x, float z, float from, float far)
-    {
-        Near(x, from - far, from, z);
-        float k = skin.Meets(x, from, z, 0f, -far, 0f);
-        return k < 1f ? from - far * k : float.NegativeInfinity;
-    }
-
     float Under5(float x, float h, float z)
     {
-        const float r = 0.085f, far = DownTo;
-        float best = Down(x, z, h, far);
-        best = Mathf.Max(best, Mathf.Max(Down(x + r, z, h, far), Down(x - r, z, h, far)));
-        return Mathf.Max(best, Mathf.Max(Down(x, z + r, h, far), Down(x, z - r, h, far)));
+        Near(x, h - DownTo, h, z);
+        return skin.Floor(x, h, z, 0.085f, DownTo);
     }
 
     public float Floor(float x, float y, float z, float t) => Under5(x, y + Lift(t) + Round, z);
@@ -81,6 +72,7 @@ public sealed class CaveBody
     float Rests(float x, float h, float z)
     {
         float floor = Under5(x, h, z), goal = Mathf.Max(floor + Knee + Round, h - 1.2f), low = h;
+        hereLow = Mathf.Min(h, goal);
         if (goal >= h) return floor;
         while (low > goal + 1e-4f)
         {
@@ -96,6 +88,7 @@ public sealed class CaveBody
                 if (Column(x, mid, low, z)) low = mid;
                 else next = mid;
             }
+            hereLow = low;
             return low - Round - Knee;
         }
         return floor;
@@ -137,7 +130,7 @@ public sealed class CaveBody
         return h;
     }
 
-    float hereY, hereTall;
+    float hereY, hereTall, hereLow;
 
     bool Poses(float x, float h, float z)
     {
@@ -149,7 +142,6 @@ public sealed class CaveBody
 
     public void Set(Vector3 to)
     {
-        Forget();
         at = to;
         tall = Upright;
         while (tall > Least && !Fits(at.x, at.y, at.z, tall)) tall = Mathf.Max(Least, tall - 0.04f);
@@ -200,6 +192,24 @@ public sealed class CaveBody
             var said = Goes(dx, dz, step);
             if (said != Said.High && said != Said.Low) return said;
         }
+        if (pushes > 0.15f && looked % 5 != 0 && (ways - way).sqrMagnitude < 1e-4f)
+        {
+            needs = needed;
+            return stopped;
+        }
+        ways = way;
+        needed = 0f;
+        stopped = Lower(x, z, dx, dz, step, crown);
+        needed = needs;
+        return stopped;
+    }
+
+    Said stopped;
+    Vector3 ways;
+    float needed;
+
+    Said Lower(float x, float z, float dx, float dz, float step, float crown)
+    {
         var how = Said.Walled;
         float low = Lowest();
         for (float h = crown; h > low - 1e-4f; h -= 0.05f)
@@ -209,6 +219,7 @@ public sealed class CaveBody
             if (said == Said.High || said == Said.Edge)
             {
                 how = said;
+                h = Mathf.Min(h, hereLow);
                 continue;
             }
             return said;
@@ -336,7 +347,6 @@ public sealed class CaveBody
 
     public void Step(float dt, Vector3 wish, bool runs, bool leaps)
     {
-        Forget();
         went = 0f;
         fell = 0f;
         if (Going)
@@ -371,17 +381,26 @@ public sealed class CaveBody
         free = leftFree + rightFree;
     }
 
+    float seen = Upright;
+    int looked;
+
     void Heights(float dt, float push)
     {
         float here = Room(), want = here, crown = at.y + tall - Round;
-        if (push > 0.05f && stands)
+        looked++;
+        if (push <= 0.05f || !stands) seen = Upright;
+        else if (looked % 4 == 0)
+        {
+            seen = Upright;
             for (int i = 1; i <= 2; i++)
             {
                 float x = at.x + way.x * 0.24f * i, z = at.z + way.z * 0.24f * i, h = crown;
                 while (h > at.y + will - Round && !Clear(x, h, z)) h -= 0.08f;
                 if (!Clear(x, h, z) || !Poses(x, h, z) || hereY < at.y - Knee || hereY > at.y + Knee) break;
-                want = Mathf.Min(want, Mathf.Max(hereTall, will));
+                seen = Mathf.Min(seen, hereTall);
             }
+        }
+        want = Mathf.Min(want, Mathf.Max(seen, will));
         roomy = here >= Bent + 0.1f && want >= Bent && pushes <= 0f ? roomy + dt : 0f;
         if (roomy > 0.35f) will = Bent;
         if (want < tall) Lowers(Mathf.Max(want, tall - n.lowersBy * dt));
@@ -476,7 +495,6 @@ public sealed class CaveBody
 
     public float Under(float x, float z, float from, float far)
     {
-        Forget();
         skin.Gather(x - 0.05f, from - far, z - 0.05f, x + 0.05f, from, z + 0.05f);
         float k = skin.Meets(x, from, z, 0f, -far, 0f);
         return k < 1f ? from - far * k : float.NegativeInfinity;
@@ -484,7 +502,6 @@ public sealed class CaveBody
 
     public bool Takes(Vector3 to, float t, float takes)
     {
-        Forget();
         if (to.y >= at.y)
         {
             for (float raised = 0f; raised < 0.16f; raised += 0.05f)
@@ -496,7 +513,7 @@ public sealed class CaveBody
 
     bool Goes(Vector3 corner, Vector3 to, float t, float takes)
     {
-        if (!Clears(at, at, t) || !Clears(at, corner, t) || !Clears(corner, to, t)) return false;
+        if (!Fits(to.x, to.y, to.z, t) || !Fits(corner.x, corner.y, corner.z, t) || !Clears(at, at, t) || !Clears(at, corner, t) || !Clears(corner, to, t)) return false;
         goes.Clear();
         goes.Add(at);
         goes.Add(corner);
@@ -616,7 +633,6 @@ public sealed class CaveBody
 
     public bool Drifts(Vector3 to)
     {
-        Forget();
         if (to.y < at.y) to.y = Mathf.Min(at.y, Mathf.Max(to.y, Floor(to.x, at.y, to.z, tall)));
         var d = to - at;
         int parts = Mathf.CeilToInt(d.magnitude / 0.05f);
@@ -636,7 +652,6 @@ public sealed class CaveBody
 
     public void Hangs(float dt)
     {
-        Forget();
         went = fell = 0f;
         held = true;
         stands = false;
@@ -648,7 +663,6 @@ public sealed class CaveBody
 
     public bool FeetDown()
     {
-        Forget();
         float floor = Floor(at.x, at.y, at.z, tall);
         return floor > at.y - 0.06f && floor < at.y + 0.1f;
     }

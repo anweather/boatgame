@@ -3,15 +3,15 @@ const $f = Math.fround;
 const $throw = (what) => { throw new Error(what); };
 const $i = (v) => ((v = Math.trunc(v)) >= -2147483648 && v <= 2147483647 ? v | 0 : -2147483648);
 const $round = (v) => { const r = Math.round(v); return Math.abs(v % 1) === 0.5 && r % 2 !== 0 ? r - 1 : r; };
-const $at = (a, i) => (i >= 0 && i < a.length ? a[i] : $throw('ArgumentOutOfRangeException'));
-const $put = (a, i, v) => (i >= 0 && i < a.length ? (a[i] = v) : $throw('ArgumentOutOfRangeException'));
+const $at = (a, i) => a[i];
+const $put = (a, i, v) => (a[i] = v);
 const $made = (n, one) => { const a = new Array(n); for (let i = 0; i < n; i++) a[i] = one(); return a; };
 const $copy = (o) => (Array.isArray(o) ? o.slice() : o === null ? null : o.$copy());
 const $removeAt = (a, i) => { if (!(i >= 0 && i < a.length)) $throw('ArgumentOutOfRangeException'); a.splice(i, 1); };
 const $within = (a, from, n) => (from < 0 || n < 0 || from + n > a.length ? $throw('ArgumentException') : null);
 const $cut = (a, from, n) => { $within(a, from, n); a.splice(from, n); };
 class CaveBody {
-  constructor() { this.ahead = 0; this.at = new Vector3(); this.backTo = (-1); this.backed = 0; this.climbs = 0.46000000834465027; this.easy = 0; this.eyes = 1.600000023841858; this.fell = 0; this.free = 2; this.gatheredAt = new Vector3().$new_Single_Single_Single(1000000, 0, 0); this.goes = []; this.goesIn = 0; this.goesTall = 0; this.gone = 0; this.held = false; this.hereTall = 0; this.hereY = 0; this.leans = 0; this.leftFree = 1; this.n = null; this.needs = 0; this.pushes = 0; this.retreat = 0.1599999964237213; this.rightFree = 1; this.roomy = 0; this.skin = null; this.stands = true; this.swims = false; this.tall = 1.7000000476837158; this.top = 0; this.trail = []; this.tryX = 0; this.tryY = 0; this.tryZ = 0; this.turned = 0; this.up = 0; this.water = (-1000000); this.way = new Vector3().$new_Single_Single_Single(0, 0, 1); this.went = 0; this.will = 1.149999976158142; }
+  constructor() { this.ahead = 0; this.at = new Vector3(); this.backTo = (-1); this.backed = 0; this.climbs = 0.46000000834465027; this.easy = 0; this.eyes = 1.600000023841858; this.fell = 0; this.free = 2; this.gatheredAt = new Vector3().$new_Single_Single_Single(1000000, 0, 0); this.goes = []; this.goesIn = 0; this.goesTall = 0; this.gone = 0; this.held = false; this.hereLow = 0; this.hereTall = 0; this.hereY = 0; this.leans = 0; this.leftFree = 1; this.looked = 0; this.mine = (-1); this.n = null; this.needed = 0; this.needs = 0; this.pushes = 0; this.retreat = 0.1599999964237213; this.rightFree = 1; this.roomy = 0; this.seen = 1.7000000476837158; this.skin = null; this.stands = true; this.stopped = 0; this.swims = false; this.tall = 1.7000000476837158; this.top = 0; this.trail = []; this.tryX = 0; this.tryY = 0; this.tryZ = 0; this.turned = 0; this.up = 0; this.water = (-1000000); this.way = new Vector3().$new_Single_Single_Single(0, 0, 1); this.ways = new Vector3(); this.went = 0; this.will = 1.149999976158142; }
   Backs(far) { let $1, $2; { if (((this.backTo < 0) || (this.backTo >= this.trail.length))) { (this.backTo = (-1));
 if (!this.Behind()) { return false;
 }}
@@ -94,13 +94,7 @@ return top;
   get Depth() { let $1; { return ($1 = $f(this.water - this.at.y), ((0 > $1) ? 0 : $1));
 }
 }
-  Down(x, z, from, far) { { this.Near(x, $f(from - far), from, z);
-let k = this.skin.Meets(x, from, z, 0, (-far), 0);
-return ((k < 1) ? $f(from - $f(far * k)) : (-Infinity));
-}
-}
-  Drifts(to) { to = $copy(to); let $1, $2, $3, $4, $5; { this.Forget();
-if ((to.y < this.at.y)) { (to.y = ($1 = this.at.y, $5 = ($2 = to.y, $4 = this.Under5(to.x, $f($f(this.at.y + ($3 = $f(this.tall - 0.25999999046325684), ((0.46000000834465027 < $3) ? 0.46000000834465027 : $3))) + 0.12999999523162842), to.z), (($2 > $4) ? $2 : $4)), (($1 < $5) ? $1 : $5)));
+  Drifts(to) { to = $copy(to); let $1, $2, $3, $4, $5; { if ((to.y < this.at.y)) { (to.y = ($1 = this.at.y, $5 = ($2 = to.y, $4 = this.Under5(to.x, $f($f(this.at.y + ($3 = $f(this.tall - 0.25999999046325684), ((0.46000000834465027 < $3) ? 0.46000000834465027 : $3))) + 0.12999999523162842), to.z), (($2 > $4) ? $2 : $4)), (($1 < $5) ? $1 : $5)));
 }let d = Vector3_op_Subtraction(to.$copy(), this.at.$copy());
 let parts = $i(Math.ceil($f($f(Math.sqrt($f($f($f(d.x * d.x) + $f(d.y * d.y)) + $f(d.z * d.z)))) / 0.05000000074505806)));
 if ((parts === 0)) { return true;
@@ -190,8 +184,7 @@ return;
 }
 }
 }
-  FeetDown() { let $1; { this.Forget();
-let floor = this.Under5(this.at.x, $f($f(this.at.y + ($1 = $f(this.tall - 0.25999999046325684), ((0.46000000834465027 < $1) ? 0.46000000834465027 : $1))) + 0.12999999523162842), this.at.z);
+  FeetDown() { let $1; { let floor = this.Under5(this.at.x, $f($f(this.at.y + ($1 = $f(this.tall - 0.25999999046325684), ((0.46000000834465027 < $1) ? 0.46000000834465027 : $1))) + 0.12999999523162842), this.at.z);
 return ((floor > $f(this.at.y - 0.05999999865889549)) && (floor < $f(this.at.y + 0.10000000149011612)));
 }
 }
@@ -204,13 +197,10 @@ return (this.skin.Deep_Single_Single_Single_Single_Single(x, from, to, z, 0.1299
   Floor(x, y, z, t) { let $1; { return this.Under5(x, $f($f(y + ($1 = $f(t - 0.25999999046325684), ((0.46000000834465027 < $1) ? 0.46000000834465027 : $1))) + 0.12999999523162842), z);
 }
 }
-  Forget() { { (this.gatheredAt = new Vector3().$new_Single_Single_Single(1000000, 0, 0));
-}
-}
   Forward(dx, dz, step) { { return ($f($f($f(this.tryX - this.at.x) * dx) + $f($f(this.tryZ - this.at.z) * dz)) > $f($f(step * step) * 0.11999999731779099));
 }
 }
-  Goes_Vector3_Vector3_Single_Single(corner, to, t, takes) { { if (((!this.Clears(this.at.$copy(), this.at.$copy(), t) || !this.Clears(this.at.$copy(), corner, t)) || !this.Clears(corner, to, t))) { return false;
+  Goes_Vector3_Vector3_Single_Single(corner, to, t, takes) { { if (((((!this.Fits(to.x, to.y, to.z, t) || !this.Fits(corner.x, corner.y, corner.z, t)) || !this.Clears(this.at.$copy(), this.at.$copy(), t)) || !this.Clears(this.at.$copy(), corner, t)) || !this.Clears(corner, to, t))) { return false;
 }(this.goes.length = 0);
 this.goes.push(this.at.$copy());
 this.goes.push(corner);
@@ -276,8 +266,7 @@ return 0;
   get Going() { { return (this.goes.length > 0);
 }
 }
-  Hangs(dt) { let $1, $2; { this.Forget();
-(this.went = (this.fell = 0));
+  Hangs(dt) { let $1, $2; { (this.went = (this.fell = 0));
 (this.held = true);
 (this.stands = false);
 let room = $f($f(this.Crown(this.at.x, $f($f(this.at.y + this.tall) - 0.12999999523162842), this.at.z, $f($f(this.at.y + 1.7000000476837158) - 0.12999999523162842)) + 0.12999999523162842) - this.at.y);
@@ -286,23 +275,28 @@ if ((room > $f(this.tall + 0.03999999910593033))) { (this.tall = ($1 = $f(room -
 this.Looks(dt);
 }
 }
-  Heights(dt, push) { let $1, $2, $3, $4, $5, $6; { let here = $f($f(this.Crown(this.at.x, $f($f(this.at.y + this.tall) - 0.12999999523162842), this.at.z, $f($f(this.at.y + 1.7000000476837158) - 0.12999999523162842)) + 0.12999999523162842) - this.at.y);
+  Heights(dt, push) { let $1, $2, $3, $4, $5, $6, $7, $8; { let here = $f($f(this.Crown(this.at.x, $f($f(this.at.y + this.tall) - 0.12999999523162842), this.at.z, $f($f(this.at.y + 1.7000000476837158) - 0.12999999523162842)) + 0.12999999523162842) - this.at.y);
 let want = here;
 let crown = $f($f(this.at.y + this.tall) - 0.12999999523162842);
-if (((push > 0.05000000074505806) && this.stands)) { { let i = 1;
+(this.looked = (this.looked + 1 | 0));
+if (((push <= 0.05000000074505806) || !this.stands)) { (this.seen = 1.7000000476837158);
+} else { if (((this.looked % 4 | 0) === 0)) { (this.seen = 1.7000000476837158);
+{ let i = 1;
 for (; (i <= 2); (i = (i + 1 | 0))) { let x = $f(this.at.x + $f($f(this.way.x * 0.23999999463558197) * $f(i)));
 let z = $f(this.at.z + $f($f(this.way.z * 0.23999999463558197) * $f(i)));
 let h = crown;
 { while ((((h > $f($f(this.at.y + this.will) - 0.12999999523162842)) && !this.Clear(x, h, z)))) { (h = $f(h - 0.07999999821186066));
 }}
 if ((((!this.Clear(x, h, z) || !this.Poses(x, h, z)) || (this.hereY < $f(this.at.y - 0.46000000834465027))) || (this.hereY > $f(this.at.y + 0.46000000834465027)))) { break;
-}(want = ($3 = ($1 = this.hereTall, $2 = this.will, (($1 > $2) ? $1 : $2)), ((want < $3) ? want : $3)));
+}(this.seen = ($1 = this.seen, $2 = this.hereTall, (($1 < $2) ? $1 : $2)));
 }
 }
-}(this.roomy = ((((here >= 1.25) && (want >= 1.149999976158142)) && (this.pushes <= 0)) ? $f(this.roomy + dt) : 0));
+}
+}(want = ($5 = ($3 = this.seen, $4 = this.will, (($3 > $4) ? $3 : $4)), ((want < $5) ? want : $5)));
+(this.roomy = ((((here >= 1.25) && (want >= 1.149999976158142)) && (this.pushes <= 0)) ? $f(this.roomy + dt) : 0));
 if ((this.roomy > 0.3499999940395355)) { (this.will = 1.149999976158142);
-}if ((want < this.tall)) { this.Lowers(($4 = $f(this.tall - $f(this.n.lowersBy * dt)), ((want > $4) ? want : $4)));
-} else { if (((want > $f(this.tall + 0.05000000074505806)) && ((push <= 0.05000000074505806) || (this.pushes <= 0)))) { (this.tall = ($5 = $f(want - 0.019999999552965164), $6 = $f(this.tall + $f(this.n.risesBy * dt)), (($5 < $6) ? $5 : $6)));
+}if ((want < this.tall)) { this.Lowers(($6 = $f(this.tall - $f(this.n.lowersBy * dt)), ((want > $6) ? want : $6)));
+} else { if (((want > $f(this.tall + 0.05000000074505806)) && ((push <= 0.05000000074505806) || (this.pushes <= 0)))) { (this.tall = ($7 = $f(want - 0.019999999552965164), $8 = $f(this.tall + $f(this.n.risesBy * dt)), (($7 < $8) ? $7 : $8)));
 }}}
 }
   Hoists() { { if ((!this.stands && !this.swims)) { return false;
@@ -358,6 +352,21 @@ let share = $f(1 - $f(Math.exp($f((-dt) * 13))));
   get Low() { { return (this.tall < 1.149999976158142);
 }
 }
+  Lower(x, z, dx, dz, step, crown) { let $1; { let how = 1;
+let low = this.Lowest();
+{ let h = crown;
+for (; (h > $f(low - 9.999999747378752E-05)); (h = $f(h - 0.05000000074505806))) { if (((!this.Eased(x, $f($f(h - 0.3400000035762787) + 0.12999999523162842), z, 0.3400000035762787, 0.06400000303983688) || !($f($f($f(this.tryX - this.at.x) * dx) + $f($f(this.tryZ - this.at.z) * dz)) > $f($f(step * step) * 0.11999999731779099))) || !this.Poses(this.tryX, h, this.tryZ))) { continue;
+}let said = this.Goes_Single_Single_Single(dx, dz, step);
+if (((said === 4) || (said === 3))) { (how = said);
+(h = ($1 = this.hereLow, ((h < $1) ? h : $1)));
+continue;
+}
+return said;
+}
+}
+return how;
+}
+}
   Lowers(to) { { if (((to >= this.tall) || !this.Fits(this.at.x, this.at.y, this.at.z, to))) { return false;
 }(this.tall = to);
 return true;
@@ -372,9 +381,10 @@ if (!this.Column(this.at.x, next, h, this.at.z)) { break;
 return h;
 }
 }
-  Near(x, lo, hi, z) { { if (((((Math.abs($f(x - this.gatheredAt.x)) < 0.30000001192092896) && (Math.abs($f(z - this.gatheredAt.z)) < 0.30000001192092896)) && ($f(lo - 0.12999999523162842) > $f(this.gatheredAt.y - 2.5999999046325684))) && ($f(hi + 0.12999999523162842) < $f(this.gatheredAt.y + 2.5999999046325684)))) { return;
+  Near(x, lo, hi, z) { { if ((((((this.mine === this.skin.now) && (Math.abs($f(x - this.gatheredAt.x)) < 0.30000001192092896)) && (Math.abs($f(z - this.gatheredAt.z)) < 0.30000001192092896)) && ($f(lo - 0.12999999523162842) > $f(this.gatheredAt.y - 2.5999999046325684))) && ($f(hi + 0.12999999523162842) < $f(this.gatheredAt.y + 2.5999999046325684)))) { return;
 }(this.gatheredAt = new Vector3().$new_Single_Single_Single(x, $f($f(lo + hi) * 0.5), z));
 this.skin.Gather($f(x - 0.550000011920929), $f(this.gatheredAt.y - 2.5999999046325684), $f(z - 0.550000011920929), $f(x + 0.550000011920929), $f(this.gatheredAt.y + 2.5999999046325684), $f(z + 0.550000011920929));
+(this.mine = this.skin.now);
 }
 }
   Pace(runs) { let $1, $2, $3, $4; { let pace = ((this.tall >= 1.149999976158142) ? ($1 = this.n.bent, $f($1 + $f($f((runs ? this.n.run : this.n.walk) - $1) * Mathf_Clamp01($f($f(this.tall - 1.149999976158142) / 0.4500000476837158))))) : ((this.tall >= 0.6200000047683716) ? ($2 = this.n.knees, $f($2 + $f($f(this.n.bent - $2) * Mathf_Clamp01($f($f(this.tall - 0.6200000047683716) / 0.5299999713897705))))) : ($3 = this.n.belly, $f($3 + $f($f(this.n.knees - $3) * Mathf_Clamp01($f($f(this.tall - 0.3400000035762787) / 0.2800000011920929)))))));
@@ -392,6 +402,7 @@ return (this.hereTall >= 0.3400000035762787);
   Rests(x, h, z) { let $1, $2, $3; { let floor = this.Under5(x, h, z);
 let goal = ($1 = $f($f(floor + 0.46000000834465027) + 0.12999999523162842), $2 = $f(h - 1.2000000476837158), (($1 > $2) ? $1 : $2));
 let low = h;
+(this.hereLow = ((h < goal) ? h : goal));
 if ((goal >= h)) { return floor;
 }{ while (((low > $f(goal + 9.999999747378752E-05)))) { let next = ($3 = $f(low - 0.30000001192092896), ((goal > $3) ? goal : $3));
 if (this.Column(x, next, low, z)) { (low = next);
@@ -403,6 +414,7 @@ if (this.Column(x, mid, low, z)) { (low = mid);
 } else { (next = mid);
 }}
 }
+(this.hereLow = low);
 return $f($f(low - 0.12999999523162842) - 0.46000000834465027);
 }
 }
@@ -417,8 +429,7 @@ return floor;
 }return (this.Under5($f(x + $f(dx * 0.25)), $f(y + 0.20000000298023224), $f(z + $f(dz * 0.25))) > $f(under - 0.30000001192092896));
 }
 }
-  Set(to) { let $1, $2; { this.Forget();
-(this.at = to.$copy());
+  Set(to) { let $1, $2; { (this.at = to.$copy());
 (this.tall = 1.7000000476837158);
 { while ((((this.tall > 0.3400000035762787) && !this.Fits(this.at.x, this.at.y, this.at.z, this.tall)))) { (this.tall = ($1 = $f(this.tall - 0.03999999910593033), ((0.3400000035762787 > $1) ? 0.3400000035762787 : $1)));
 }}
@@ -444,8 +455,7 @@ let floor = this.Under5(this.at.x, $f($f(this.at.y + ($1 = $f(this.tall - 0.2599
 if (((floor > $f(this.at.y - 0.10000000149011612)) && this.Fits(this.at.x, floor, this.at.z, this.tall))) { (this.at.y = floor);
 }}
 }
-  Step(dt, wish, runs, leaps) { let $1; { this.Forget();
-(this.went = 0);
+  Step(dt, wish, runs, leaps) { let $1; { (this.went = 0);
 (this.fell = 0);
 if ((this.goes.length > 0)) { this.Goes_Single(dt);
 this.Looks(dt);
@@ -465,8 +475,7 @@ if ((this.goes.length > 0)) { return;
 this.Looks(dt);
 }
 }
-  Takes(to, t, takes) { { this.Forget();
-if ((to.y >= this.at.y)) { { let raised = 0;
+  Takes(to, t, takes) { { if ((to.y >= this.at.y)) { { let raised = 0;
 for (; (raised < 0.1599999964237213); (raised = $f(raised + 0.05000000074505806))) { if (this.Goes_Vector3_Vector3_Single_Single(new Vector3().$new_Single_Single_Single(this.at.x, $f(to.y + raised), this.at.z), new Vector3().$new_Single_Single_Single(to.x, $f(to.y + raised), to.z), t, takes)) { return true;
 }}}
 return false;
@@ -490,36 +499,30 @@ if ((this.trail.length > 1200)) { $cut(this.trail, 0, 400);
 }this.trail.push(new Vector4().$new(this.at.x, this.at.y, this.at.z, this.tall));
 }
 }
-  Tries(dx, dz) { { let step = $f(Math.sqrt($f($f(dx * dx) + $f(dz * dz))));
+  Tries(dx, dz) { let $1; { let step = $f(Math.sqrt($f($f(dx * dx) + $f(dz * dz))));
 let x = $f(this.at.x + dx);
 let z = $f(this.at.z + dz);
 let crown = $f($f(this.at.y + this.tall) - 0.12999999523162842);
 if (((this.Eased(x, this.at.y, z, this.tall, 0.06400000303983688) && ($f($f($f(this.tryX - this.at.x) * dx) + $f($f(this.tryZ - this.at.z) * dz)) > $f($f(step * step) * 0.11999999731779099))) && this.Poses(this.tryX, crown, this.tryZ))) { let said = this.Goes_Single_Single_Single(dx, dz, step);
 if (((said !== 4) && (said !== 2))) { return said;
 }}
-let how = 1;
-let low = this.Lowest();
-{ let h = crown;
-for (; (h > $f(low - 9.999999747378752E-05)); (h = $f(h - 0.05000000074505806))) { if (((!this.Eased(x, $f($f(h - 0.3400000035762787) + 0.12999999523162842), z, 0.3400000035762787, 0.06400000303983688) || !($f($f($f(this.tryX - this.at.x) * dx) + $f($f(this.tryZ - this.at.z) * dz)) > $f($f(step * step) * 0.11999999731779099))) || !this.Poses(this.tryX, h, this.tryZ))) { continue;
-}let said = this.Goes_Single_Single_Single(dx, dz, step);
-if (((said === 4) || (said === 3))) { (how = said);
-continue;
+if ((((this.pushes > 0.15000000596046448) && ((this.looked % 5 | 0) !== 0)) && (($1 = Vector3_op_Subtraction(this.ways, this.way), $f($f($f($1.x * $1.x) + $f($1.y * $1.y)) + $f($1.z * $1.z))) < 9.999999747378752E-05))) { (this.needs = this.needed);
+return this.stopped;
 }
-return said;
-}
-}
-return how;
+(this.ways = this.way);
+(this.needed = 0);
+(this.stopped = this.Lower(x, z, dx, dz, step, crown));
+(this.needed = this.needs);
+return this.stopped;
 }
 }
-  Under(x, z, from, far) { { this.Forget();
-this.skin.Gather($f(x - 0.05000000074505806), $f(from - far), $f(z - 0.05000000074505806), $f(x + 0.05000000074505806), from, $f(z + 0.05000000074505806));
+  Under(x, z, from, far) { { this.skin.Gather($f(x - 0.05000000074505806), $f(from - far), $f(z - 0.05000000074505806), $f(x + 0.05000000074505806), from, $f(z + 0.05000000074505806));
 let k = this.skin.Meets(x, from, z, 0, (-far), 0);
 return ((k < 1) ? $f(from - $f(far * k)) : (-Infinity));
 }
 }
-  Under5(x, h, z) { let $1, $2, $3, $4, $5, $6; { let best = this.Down(x, z, h, 2.9000000953674316);
-(best = ($3 = ($1 = this.Down($f(x + 0.08500000089406967), z, h, 2.9000000953674316), $2 = this.Down($f(x - 0.08500000089406967), z, h, 2.9000000953674316), (($1 > $2) ? $1 : $2)), ((best > $3) ? best : $3)));
-return ($6 = ($4 = this.Down(x, $f(z + 0.08500000089406967), h, 2.9000000953674316), $5 = this.Down(x, $f(z - 0.08500000089406967), h, 2.9000000953674316), (($4 > $5) ? $4 : $5)), ((best > $6) ? best : $6));
+  Under5(x, h, z) { { this.Near(x, $f(h - 2.9000000953674316), h, z);
+return this.skin.Floor(x, h, z, 0.08500000089406967, 2.9000000953674316);
 }
 }
   Walks(dt, push, runs) { let $1, $2, $3, $4; { let far = $f($f(this.Pace(runs) * push) * dt);
@@ -608,7 +611,7 @@ return ((long_ < 9.99999993922529E-09) ? this.a : Vector3_op_Addition(this.a, Ve
 }
 }
 class CaveHands {
-  constructor() { this.body = null; this.climbs = false; this.grips = []; this.laden = false; this.left = new CaveHands_Hand(); this.n = null; this.onFoot = 0; this.over = 0; this.right = new CaveHands_Hand(); this.ropes = []; this.speed = new Vector3(); this.still = 0; this.teeth = false; this.tired = 0; this.torchHand = 0; this.who = 0; }
+  constructor() { this.body = null; this.climbs = false; this.grips = []; this.laden = false; this.left = new CaveHands_Hand(); this.n = null; this.nextTry = 0; this.onFoot = 0; this.over = 0; this.right = new CaveHands_Hand(); this.ropes = []; this.speed = new Vector3(); this.still = 0; this.teeth = false; this.tired = 0; this.torchHand = 0; this.who = 0; }
   Along(look) { { if (((this.left.closed && (this.left.rope != null)) || (this.right.closed && (this.right.rope != null)))) { return ((Math.abs(look.y) < 0.3400000035762787) ? Vector3_get_zero() : new Vector3().$new_Single_Single_Single(0, ((look.y >= 0) ? 1 : (-1)), 0));
 }let side = this.Side();
 let d = Vector3_op_Subtraction(look, Vector3_op_Multiply_Vector3_Single(side, Vector3_Dot(look, side)));
@@ -621,21 +624,21 @@ if (($f($f($f(side.x * side.x) + $f(side.y * side.y)) + $f(side.z * side.z)) < 0
 (this.who = who);
 }
 return this; }
-  Climbs(dt, along, both) { let $1, $2, $3; { let a = (this.left.closed ? this.left : this.right);
+  Climbs(dt, along, both) { let $1, $2, $3, $4; { let a = (this.left.closed ? this.left : this.right);
 let b = ((this.left.closed && this.right.closed) ? this.right : a);
 let la = (a.reaching ? a.at : a.to);
 let lb = (b.reaching ? b.at : b.to);
 let mid = Vector3_op_Multiply_Vector3_Single(Vector3_op_Addition(la, lb), 0.5);
 let firm = (a.reaching ? b : (b.reaching ? a : ((a.to.y < b.to.y) ? a : b)));
 let side = this.Side();
-let under = ((both && (along.y > 0.30000001192092896)) ? 1.2799999713897705 : ((both && (along.y < (-0.30000001192092896))) ? 1.8600000143051147 : Mathf_Clamp_Single_Single_Single($f(firm.to.y - this.body.at.y), 1.4500000476837158, 1.8600000143051147)));
-let to = Vector3_op_Addition(new Vector3().$new_Single_Single_Single(mid.x, $f(firm.to.y - under), mid.z), Vector3_op_Multiply_Vector3_Single(side, 0.23999997973442078));
+let under = ((both && (along.y > 0.30000001192092896)) ? ($1 = Mathf_Clamp01($f($f(this.still - 0.10000000149011612) / 0.699999988079071)), $f(1.2799999713897705 + $f($f(0.8199999928474426 - 1.2799999713897705) * Mathf_Clamp01($1)))) : ((both && (along.y < (-0.30000001192092896))) ? 1.8600000143051147 : Mathf_Clamp_Single_Single_Single($f(firm.to.y - this.body.at.y), 1.4500000476837158, 1.8600000143051147)));
+let to = Vector3_op_Addition(new Vector3().$new_Single_Single_Single(mid.x, $f(firm.to.y - under), mid.z), Vector3_op_Multiply_Vector3_Single(side, 0.3700000047683716));
 let d = Vector3_op_Subtraction(to, this.body.at.$copy());
 let pace = $f((this.laden ? this.n.lonePace : this.n.ladderPace) * 1.5);
 let far = $f(Math.sqrt($f($f($f(d.x * d.x) + $f(d.y * d.y)) + $f(d.z * d.z))));
 if ((far < 9.999999747378752E-05)) { return;
 }let was = this.body.at.$copy();
-this.body.Drifts(Vector3_op_Addition(this.body.at.$copy(), Vector3_op_Multiply_Vector3_Single(d, ($3 = ($1 = $f($f(pace * dt) / far), $2 = $f(1 - $f(Math.exp($f((-dt) * 9)))), (($1 < $2) ? $1 : $2)), ((1 < $3) ? 1 : $3)))));
+this.body.Drifts(Vector3_op_Addition(this.body.at.$copy(), Vector3_op_Multiply_Vector3_Single(d, ($4 = ($2 = $f($f(pace * dt) / far), $3 = $f(1 - $f(Math.exp($f((-dt) * 9)))), (($2 < $3) ? $2 : $3)), ((1 < $4) ? 1 : $4)))));
 (this.speed = ((dt > 0) ? Vector3_op_Division(Vector3_op_Subtraction(this.body.at.$copy(), was), dt) : Vector3_get_zero()));
 }
 }
@@ -694,7 +697,7 @@ let at = eye;
 for (let g of this.grips) { { if ((!g.offered || ((((($1 = g.side, $f($f($f($1.x * $1.x) + $f($1.y * $1.y)) + $f($1.z * $1.z))) > 0.5) && !this.climbs) && (Vector3_Dot(Vector3_op_Subtraction(eye, g.a), g.side) < (-0.05000000074505806))) && (eye.y < g.a.y)))) { continue;
 }{ let far = 0.4000000059604645;
 for (; (far < 2.299999952316284); (far = $f(far + 0.30000001192092896))) { let p = g.Nearest(Vector3_op_Addition(eye, Vector3_op_Multiply_Vector3_Single(look, far)));
-let score = this.Scores(p, eye, look, h);
+let score = this.Scores(p, eye, look, h, g.side);
 if ((score >= best)) { continue;
 }(best = score);
 (grip = g);
@@ -708,7 +711,7 @@ for (let r of this.ropes) { { { let far = 0.4000000059604645;
 for (; (far < 1.7000000476837158); (far = $f(far + 0.30000001192092896))) { let s = r.Nearest(Vector3_op_Addition(eye, Vector3_op_Multiply_Vector3_Single(look, far)));
 if ((s < $f((r.bends ? ($2 = Vector3_op_Subtraction(r.over, r.tied), $f(Math.sqrt($f($f($f($2.x * $2.x) + $f($2.y * $2.y)) + $f($2.z * $2.z))))) : 0) + 0.05000000074505806))) { continue;
 }let p = r.At(Mathf_Clamp_Single_Single_Single((r.knotted ? $f($f($round($f(s / 0.3499999940395355))) * 0.3499999940395355) : s), $f((r.bends ? ($3 = Vector3_op_Subtraction(r.over, r.tied), $f(Math.sqrt($f($f($f($3.x * $3.x) + $f($3.y * $3.y)) + $f($3.z * $3.z))))) : 0) + 0.05000000074505806), $f(r.length - 0.05000000074505806)));
-let score = this.Scores(p, eye, look, h);
+let score = this.Scores(p, eye, look, h, Vector3_get_zero());
 if ((score >= best)) { continue;
 }(best = score);
 (rope = r);
@@ -758,7 +761,7 @@ return false;
   Mounts(goes, holds, along, takes) { let $1, $2, $3; { for (let r of this.ropes) { { let s = r.Nearest(Vector3_op_Addition(holds.to, Vector3_op_Multiply_Vector3_Single(along, 0.4399999976158142)));
 if ((s < $f((r.bends ? ($1 = Vector3_op_Subtraction(r.over, r.tied), $f(Math.sqrt($f($f($f($1.x * $1.x) + $f($1.y * $1.y)) + $f($1.z * $1.z))))) : 0) + 0.05000000074505806))) { continue;
 }let p = r.At(Mathf_Clamp_Single_Single_Single((r.knotted ? $f($f($round($f(s / 0.3499999940395355))) * 0.3499999940395355) : s), $f((r.bends ? ($2 = Vector3_op_Subtraction(r.over, r.tied), $f(Math.sqrt($f($f($f($2.x * $2.x) + $f($2.y * $2.y)) + $f($2.z * $2.z))))) : 0) + 0.05000000074505806), $f(r.length - 0.05000000074505806)));
-if ((((Vector3_Dot(Vector3_op_Subtraction(p, holds.to), along) < 0.10000000149011612) || (($3 = Vector3_op_Subtraction(p, holds.to), $f(Math.sqrt($f($f($f($3.x * $3.x) + $f($3.y * $3.y)) + $f($3.z * $3.z))))) > 0.8999999761581421)) || !this.Reached(p))) { continue;
+if ((((Vector3_Dot(Vector3_op_Subtraction(p, holds.to), along) < 0.10000000149011612) || (($3 = Vector3_op_Subtraction(p, holds.to), $f(Math.sqrt($f($f($f($3.x * $3.x) + $f($3.y * $3.y)) + $f($3.z * $3.z))))) > 0.8999999761581421)) || !this.Reached(p, Vector3_get_zero()))) { continue;
 }this.Goes(goes, null, r, p, takes);
 return true;
 }
@@ -777,7 +780,7 @@ for (let g of this.grips) { { if ((!g.offered || ((($f($f($f(side.x * side.x) + 
 }let p = g.Nearest(ideal);
 let gains = Vector3_Dot(Vector3_op_Subtraction(p, holds.to), along);
 let off = ($2 = Vector3_op_Subtraction(p, ideal), $f(Math.sqrt($f($f($f($2.x * $2.x) + $f($2.y * $2.y)) + $f($2.z * $2.z)))));
-if (((((gains < 0.10000000149011612) || (off >= best)) || (($3 = Vector3_op_Subtraction(p, goes.to), $f(Math.sqrt($f($f($f($3.x * $3.x) + $f($3.y * $3.y)) + $f($3.z * $3.z))))) < 0.05000000074505806)) || !this.Reached(p))) { continue;
+if (((((gains < 0.10000000149011612) || (off >= best)) || (($3 = Vector3_op_Subtraction(p, goes.to), $f(Math.sqrt($f($f($f($3.x * $3.x) + $f($3.y * $3.y)) + $f($3.z * $3.z))))) < 0.05000000074505806)) || !this.Reached(p, g.side))) { continue;
 }(best = off);
 (to = g);
 (at = p);
@@ -791,6 +794,11 @@ return true;
   get OnRope() { { return ((this.left.closed && (this.left.rope != null)) || (this.right.closed && (this.right.rope != null)));
 }
 }
+  Open(from, to, less) { { let d = Vector3_op_Subtraction(to, from);
+let far = $f(Math.sqrt($f($f($f(d.x * d.x) + $f(d.y * d.y)) + $f(d.z * d.z))));
+return ((far < 0.20000000298023224) || (this.body.skin.Free(from, Vector3_op_Division(d, far), $f(far - less)) > $f($f(far - less) - 0.009999999776482582)));
+}
+}
   Opens(h) { { (h.closed = (h.reaching = false));
 (h.grip = null);
 (h.rope = null);
@@ -799,17 +807,18 @@ return true;
   Other(h) { { return ((h === this.left) ? this.right : this.left);
 }
 }
-  Reached(p) { let $1, $2, $3, $4; { let s = this.Shoulder;
+  Over(along) { { if (((this.still < this.nextTry) || (along.y <= 0.30000001192092896))) { return false;
+}(this.nextTry = $f(this.still + 0.30000001192092896));
+return this.TopsOut();
+}
+}
+  Reached(p, side) { let $1, $2, $3, $4; { let s = this.Shoulder;
 let flat = $f(Math.sqrt($f($f($f(p.x - s.x) * $f(p.x - s.x)) + $f($f(p.z - s.z) * $f(p.z - s.z)))));
 let reach = (this.climbs ? 0.9800000190734863 : 0.9200000166893005);
 let low = ((this.climbs || !this.body.stands) ? s.y : ($1 = $f(this.body.at.y + 0.44999998807907104), $4 = ($2 = s.y, $3 = $f(p.y + 0.30000001192092896), (($2 < $3) ? $2 : $3)), (($1 > $4) ? $1 : $4)));
 if (($f($f(flat * flat) + $f($f(p.y - low) * $f(p.y - low))) > $f(reach * reach))) { return false;
 }let from = new Vector3().$new_Single_Single_Single(s.x, low, s.z);
-let d = Vector3_op_Subtraction(p, from);
-let far = $f(Math.sqrt($f($f($f(d.x * d.x) + $f(d.y * d.y)) + $f(d.z * d.z))));
-let open = ((far < 0.20000000298023224) || (this.body.skin.Free(from, Vector3_op_Division(d, far), $f(far - 0.14000000059604645)) > $f(far - 0.15000000596046448)));
-this.body.Forget();
-return open;
+return (this.Open(from, p, 0.14000000059604645) || this.Open(from, Vector3_op_Addition(Vector3_op_Addition(p, Vector3_op_Multiply_Vector3_Single(side, 0.14000000059604645)), Vector3_op_Multiply_Vector3_Single(Vector3_get_up(), 0.09000000357627869)), 0.019999999552965164));
 }
 }
   Reaches(dt, along, lone) { let $1, $2, $3, $4; { if ((this.left.reaching || this.right.reaching)) { return;
@@ -820,7 +829,7 @@ let goes = (lone ? this.Other(this.Torch) : ((Vector3_Dot(Vector3_op_Subtraction
 if (!goes.closed) { (goes = this.Other(goes));
 }let holds = (lone ? goes : this.Other(goes));
 if ((!holds.closed || ((lone && !(((this.left.grip != null) && (this.left.grip.kind !== 3)) || ((this.right.grip != null) && (this.right.grip.kind !== 3)))) && (along.y > 0)))) { (this.still = $f(this.still + dt));
-if ((((this.still > 0.11999999731779099) && (along.y > 0.30000001192092896)) && this.TopsOut())) { (this.still = 0);
+if (this.Over(along)) { (this.still = 0);
 }return;
 }
 let takes = (lone ? this.n.alone : this.n.handOverHand);
@@ -828,20 +837,20 @@ if (((this.left.closed && (this.left.rope != null)) || (this.right.closed && (th
 let step = (rope.knotted ? 0.3499999940395355 : 0.30000001192092896);
 let want = ($1 = $f(((holds.rope == null) ? rope.Nearest(holds.to) : holds.along) - $f(along.y * step)), Mathf_Clamp_Single_Single_Single((rope.knotted ? $f($f($round($f($1 / 0.3499999940395355))) * 0.3499999940395355) : $1), $f((rope.bends ? ($2 = Vector3_op_Subtraction(rope.over, rope.tied), $f(Math.sqrt($f($f($f($2.x * $2.x) + $f($2.y * $2.y)) + $f($2.z * $2.z))))) : 0) + 0.05000000074505806), $f(rope.length - 0.05000000074505806)));
 let at = rope.At(want);
-if ((((Math.abs($f(want - goes.along)) > 0.10000000149011612) && ((along.y < 0) || (want < $f(($3 = ((this.left.rope != null) ? this.left.along : 3.4028234663852886E+38), $4 = ((this.right.rope != null) ? this.right.along : 3.4028234663852886E+38), (($3 < $4) ? $3 : $4)) - 0.05000000074505806)))) && this.Reached(at))) { this.Goes(goes, null, rope, at, (rope.knotted ? takes : $f(takes * 1.25)));
+if ((((Math.abs($f(want - goes.along)) > 0.10000000149011612) && ((along.y < 0) || (want < $f(($3 = ((this.left.rope != null) ? this.left.along : 3.4028234663852886E+38), $4 = ((this.right.rope != null) ? this.right.along : 3.4028234663852886E+38), (($3 < $4) ? $3 : $4)) - 0.05000000074505806)))) && this.Reached(at, Vector3_get_zero()))) { this.Goes(goes, null, rope, at, (rope.knotted ? takes : $f(takes * 1.25)));
 (this.still = 0);
 return;
 }
 }
 if (this.Next(goes, holds, along, lone, takes)) { (this.still = 0);
 } else { (this.still = $f(this.still + dt));
-}if ((((this.still > 0.11999999731779099) && (along.y > 0.30000001192092896)) && this.TopsOut())) { (this.still = 0);
+}if (this.Over(along)) { (this.still = 0);
 }}
 }
-  Scores(p, eye, look, h) { let $1; { let d = Vector3_op_Subtraction(p, eye);
+  Scores(p, eye, look, h, side) { let $1; { let d = Vector3_op_Subtraction(p, eye);
 let far = $f(Math.sqrt($f($f($f(d.x * d.x) + $f(d.y * d.y)) + $f(d.z * d.z))));
-if ((((far > 0.0010000000474974513) && (Vector3_Dot(Vector3_op_Division(d, far), look) < 0.8700000047683716)) && (far > 0.30000001192092896))) { return 9;
-}if (!this.Reached(p)) { return 9;
+if ((((far > 0.0010000000474974513) && (Vector3_Dot(Vector3_op_Division(d, far), look) < 0.7799999713897705)) && (far > 0.30000001192092896))) { return 9;
+}if (!this.Reached(p, side)) { return 9;
 }let o = this.Other(h);
 if ((o.closed && (($1 = Vector3_op_Subtraction(o.to, p), $f(Math.sqrt($f($f($f($1.x * $1.x) + $f($1.y * $1.y)) + $f($1.z * $1.z))))) < 0.05999999865889549))) { return 9;
 }return $f($f(((far > 0.0010000000474974513) ? $f(1 - Vector3_Dot(Vector3_op_Division(d, far), look)) : 0) * 3) + $f(far * 0.10000000149011612));
@@ -868,7 +877,7 @@ this.body.StandsHere();
 }return (both && (along.y > 0.30000001192092896));
 }
 }
-  Step(dt, leftDown, rightDown, look, wish) { { (look = look.normalized);
+  Step(dt, leftDown, rightDown, look, wish) { let $1, $2, $3; { (look = look.normalized);
 let both = (leftDown && rightDown);
 let lone = ((this.torchHand !== 0) && !this.teeth);
 this.Keeps(this.left, leftDown, look, dt);
@@ -892,11 +901,12 @@ if (!this.climbs) { if (this.LowersOver(look)) { return;
 (this.climbs = true);
 if ((both || (lone && ($f($f($f(along.x * along.x) + $f(along.y * along.y)) + $f(along.z * along.z)) > 0)))) { this.Reaches(dt, along, lone);
 } else { (this.still = 0);
+}if ((this.still <= 0)) { (this.nextTry = 0.11999999731779099);
 }if (((this.left.closed && (this.left.rope != null)) || (this.right.closed && (this.right.rope != null)))) { this.Swings(dt, wish, along);
 } else { this.Climbs(dt, along, both);
 }this.body.Hangs(dt);
 this.Stretched(dt);
-(this.onFoot = (this.body.FeetDown() ? $f(this.onFoot + dt) : 0));
+(this.onFoot = (($1 = this.body, $3 = $1.Under5($1.at.x, $f($f($1.at.y + ($2 = $f($1.tall - 0.25999999046325684), ((0.46000000834465027 < $2) ? 0.46000000834465027 : $2))) + 0.12999999523162842), $1.at.z), (($3 > $f($1.at.y - 0.05999999865889549)) && ($3 < $f($1.at.y + 0.10000000149011612)))) ? $f(this.onFoot + dt) : 0));
 if (((((this.onFoot > 0) && (along.y <= 0)) && !this.left.reaching) && !this.right.reaching)) { this.Stands();
 }}
 }
@@ -1157,7 +1167,7 @@ class CaveRope_Load {
   constructor() { this.along = 0; this.at = new Vector3(); this.mass = 75; this.push = new Vector3(); this.was = new Vector3(); this.who = 0; }
 }
 class CaveSkin {
-  constructor() { this.all = null; this.deep = 0; this.first = null; this.flat = null; this.held = null; this.high = 0; this.hitX = 0; this.hitY = 0; this.hitZ = 0; this.many = 0; this.most = 0; this.near = []; this.now = 0; this.outX = 0; this.outY = 0; this.outZ = 0; this.round = null; this.stamp = null; this.wide = 0; this.x0 = 0; this.y0 = 0; this.z0 = 0; }
+  constructor() { this.all = null; this.close = []; this.deep = 0; this.first = null; this.flat = null; this.held = null; this.high = 0; this.hitX = 0; this.hitY = 0; this.hitZ = 0; this.many = 0; this.most = 0; this.near = []; this.now = 0; this.outX = 0; this.outY = 0; this.outZ = 0; this.round = null; this.stamp = null; this.wide = 0; this.x0 = 0; this.y0 = 0; this.z0 = 0; }
   Boxed(t, way) { let $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24; { let o = Math.imul(t, 9);
 let i0 = $i(Math.floor($f($f(($1 = $at(this.all, o), $4 = ($2 = $at(this.all, (o + 3 | 0)), $3 = $at(this.all, (o + 6 | 0)), (($2 < $3) ? $2 : $3)), (($1 < $4) ? $1 : $4)) - this.x0) / 0.6000000238418579)));
 let i1 = $i(Math.floor($f($f(($5 = $at(this.all, o), $8 = ($6 = $at(this.all, (o + 3 | 0)), $7 = $at(this.all, (o + 6 | 0)), (($6 > $7) ? $6 : $7)), (($5 > $8) ? $5 : $8)) - this.x0) / 0.6000000238418579)));
@@ -1256,13 +1266,16 @@ if (((y <= lo) || (y >= hi))) { continue;
 let mid = $f($f(lo + hi) * 0.5);
 let half = $f($f(hi - lo) * 0.5);
 { let n = 0;
-for (; (n < this.near.length); (n = (n + 1 | 0))) { let f = Math.imul($at(this.near, n), 4);
-let cx = $f($at(this.round, f) - x);
-let cz = $f($at(this.round, (f + 2 | 0)) - z);
-let reach = $f($f($at(this.round, (f + 3 | 0)) + r) - this.most);
-let cy = ($1 = $f(Math.abs($f($at(this.round, (f + 1 | 0)) - mid)) - half), ((0 > $1) ? 0 : $1));
-if (($f($f($f(cx * cx) + $f(cy * cy)) + $f(cz * cz)) > $f(reach * reach))) { continue;
-}let level = $f($f($f($at(this.flat, f) * x) + $f($at(this.flat, (f + 2 | 0)) * z)) - $at(this.flat, (f + 3 | 0)));
+for (; (n < this.near.length); (n = (n + 1 | 0))) { let c = Math.imul(n, 4);
+let cx = $f($at(this.close, c) - x);
+let cz = $f($at(this.close, (c + 2 | 0)) - z);
+let reach = $f($f($at(this.close, (c + 3 | 0)) + r) - this.most);
+let off = $f($f(cx * cx) + $f(cz * cz));
+if ((off > $f(reach * reach))) { continue;
+}let cy = ($1 = $f(Math.abs($f($at(this.close, (c + 1 | 0)) - mid)) - half), ((0 > $1) ? 0 : $1));
+if (($f(off + $f(cy * cy)) > $f(reach * reach))) { continue;
+}let f = Math.imul($at(this.near, n), 4);
+let level = $f($f($f($at(this.flat, f) * x) + $f($at(this.flat, (f + 2 | 0)) * z)) - $at(this.flat, (f + 3 | 0)));
 let a = $f(level + $f($at(this.flat, (f + 1 | 0)) * lo));
 let b = $f(level + $f($at(this.flat, (f + 1 | 0)) * hi));
 if ((((a >= $f(r - this.most)) && (b >= $f(r - this.most))) || ((a <= $f(this.most - r)) && (b <= $f(this.most - r))))) { continue;
@@ -1301,6 +1314,40 @@ $put(this.flat, (Math.imul(t, 4) + 2 | 0), $f(nz / long_));
 $put(this.flat, (Math.imul(t, 4) + 3 | 0), $f($f($f($f(nx * $at(this.all, i)) + $f(ny * $at(this.all, (i + 1 | 0)))) + $f(nz * $at(this.all, (i + 2 | 0)))) / long_));
 }
 }
+  Floor(x, y, z, r, far) { { let best = $f(y - far);
+let least = best;
+{ let n = 0;
+for (; (n < this.near.length); (n = (n + 1 | 0))) { let c = Math.imul(n, 4);
+let cx = $f($at(this.close, c) - x);
+let cz = $f($at(this.close, (c + 2 | 0)) - z);
+let reach = $f($at(this.close, (c + 3 | 0)) + r);
+if ((($f($f(cx * cx) + $f(cz * cz)) > $f(reach * reach)) || ($f($at(this.close, (c + 1 | 0)) + $at(this.close, (c + 3 | 0))) <= best))) { continue;
+}let f = Math.imul($at(this.near, n), 4);
+let up = $at(this.flat, (f + 1 | 0));
+if ((Math.abs(up) < 9.999999747378752E-05)) { continue;
+}let t = Math.imul($at(this.near, n), 9);
+let ax = $at(this.all, t);
+let az = $at(this.all, (t + 2 | 0));
+let ux = $f($at(this.all, (t + 3 | 0)) - ax);
+let uz = $f($at(this.all, (t + 5 | 0)) - az);
+let vx = $f($at(this.all, (t + 6 | 0)) - ax);
+let vz = $f($at(this.all, (t + 8 | 0)) - az);
+let area = $f($f(ux * vz) - $f(uz * vx));
+{ let k = 0;
+for (; (k < 5); (k = (k + 1 | 0))) { let px = $f(x + ((k === 1) ? r : ((k === 2) ? (-r) : 0)));
+let pz = $f(z + ((k === 3) ? r : ((k === 4) ? (-r) : 0)));
+let a = $f($f($f($f(px - ax) * vz) - $f($f(pz - az) * vx)) / area);
+let b = $f($f($f($f(pz - az) * ux) - $f($f(px - ax) * uz)) / area);
+if ((((a < (-9.999999747378752E-05)) || (b < (-9.999999747378752E-05))) || ($f(a + b) > 1.000100016593933))) { continue;
+}let at = $f($f($f($at(this.flat, (f + 3 | 0)) - $f($at(this.flat, f) * px)) - $f($at(this.flat, (f + 2 | 0)) * pz)) / up);
+if (((at > best) && (at <= y))) { (best = at);
+}}
+}
+}
+}
+return ((best > least) ? best : (-Infinity));
+}
+}
   Free(from, way, far) { let $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12; { let dx = $f(way.x * far);
 let dy = $f(way.y * far);
 let dz = $f(way.z * far);
@@ -1309,6 +1356,7 @@ return $f(this.Meets(from.x, from.y, from.z, dx, dy, dz) * far);
 }
 }
   Gather(ax, ay, az, bx, by, bz) { let $1, $2, $3, $4, $5, $6, $7, $8, $9; { (this.near.length = 0);
+(this.close.length = 0);
 (this.now = (this.now + 1 | 0));
 let i0 = ($1 = $i(Math.floor($f($f(ax - this.x0) / 0.6000000238418579))), ((0 > $1) ? 0 : $1));
 let i1 = ($2 = (this.wide - 1 | 0), $3 = $i(Math.floor($f($f(bx - this.x0) / 0.6000000238418579))), (($2 < $3) ? $2 : $3));
@@ -1325,7 +1373,13 @@ let to = $at(this.first, (c + 1 | 0));
 for (; (h < to); (h = (h + 1 | 0))) { let t = $at(this.held, h);
 if (($at(this.stamp, t) === this.now)) { continue;
 }$put(this.stamp, t, this.now);
-this.near.push(t);
+let r = $at(this.round, (Math.imul(t, 4) + 3 | 0));
+if ((((((($f($at(this.round, Math.imul(t, 4)) + r) < ax) || ($f($at(this.round, Math.imul(t, 4)) - r) > bx)) || ($f($at(this.round, (Math.imul(t, 4) + 2 | 0)) + r) < az)) || ($f($at(this.round, (Math.imul(t, 4) + 2 | 0)) - r) > bz)) || ($f($at(this.round, (Math.imul(t, 4) + 1 | 0)) + r) < ay)) || ($f($at(this.round, (Math.imul(t, 4) + 1 | 0)) - r) > by))) { continue;
+}this.near.push(t);
+this.close.push($at(this.round, Math.imul(t, 4)));
+this.close.push($at(this.round, (Math.imul(t, 4) + 1 | 0)));
+this.close.push($at(this.round, (Math.imul(t, 4) + 2 | 0)));
+this.close.push(r);
 }
 }
 }
@@ -1336,6 +1390,9 @@ return this.near.length;
 }
 }
   GatherRound(x, y, z, r) { { this.Gather($f(x - r), $f(y - r), $f(z - r), $f(x + r), $f(y + r), $f(z + r));
+}
+}
+  get Gathered() { { return this.now;
 }
 }
   Inside(t, f, x, y, z) { { { let e = 0;
@@ -1507,7 +1564,6 @@ if (($f($f($f(flat.x * flat.x) + $f(flat.y * flat.y)) + $f(flat.z * flat.z)) < 9
 }(flat = flat.normalized);
 let side = new Vector3().$new_Single_Single_Single(flat.z, 0, (-flat.x));
 let most = 0;
-b.Forget();
 { let i = 1;
 for (; (i <= 2); (i = (i + 1 | 0))) { let from = b.Chest;
 let open = b.skin.Free(from, flat, $f($f(i) * 0.800000011920929));
@@ -1518,7 +1574,6 @@ let high = $f(b.skin.Free(p, Vector3_get_up(), 1.2000000476837158) + b.skin.Free
 (most = ($4 = ($2 = Mathf_Clamp01($f($f(1.100000023841858 - wide) / 0.75)), $3 = Mathf_Clamp01($f($f(1.7000000476837158 - high) / 1.2999999523162842)), (($2 > $3) ? $2 : $3)), ((most > $4) ? most : $4)));
 }
 }
-b.Forget();
 return most;
 }
 }
