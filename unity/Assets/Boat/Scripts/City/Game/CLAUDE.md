@@ -236,3 +236,12 @@ one's and the chair's. `Land/CarriedElse` holds the hands, pulls the feet and pu
 
 `Deep/ThirdInPlay` is the thin component: one's closed empty hand hums (`ThirdHum`), `ThirdKeeping` (`../../LandPlan/Deep/`) says who is answered, `ThirdSung` what each throat hums by the world's clock, `ThirdFolk` who is seen. The host decides and tells a line of numbers (`Shared.Send.ThirdText`); each says how high they hum (`ThirdHummed`).
 **Gotchas:** a turn of one of the three is said `Ahead` of its moment, or a friend hears the chord late; a field added to `ThirdKeeping` goes into `Text` and `Read`; a new move goes into `tools/third-note/page/acts.js` and `folk.mjs`, and the people's file is made again. Builder's page and pictures: `docs/design/studies/390-the-third-note-in-the-game/`.
+
+## The way up to the city above the clouds (`-the-way-up` with `-town peak-hanging`, off; compiled, never seen in Unity)
+
+- **`Peak/WayUpInPlay`** lays the harbour, the two landings and the stair's squares as kept towns of their own (`PeakStops`, `Towns/peak-*.town`) when one comes near, hands the sky the rain and the grey by the eye's height
+  (`WayUpAir`), and says to `TownInWorld` where one begins (`Begins`) and that one is not fallen from the town's edge (`Bears`). Of several laid towns the nearest shows its lamps (`TownLaid.Shows`).
+- **`Peak/BasketsInPlay`** is Unity's half of `BasketRides`: the hands, the solids, the ropes, the sounds, and the telling (`ISharedWorld.BasketSaid`, `BasketHand`). It steps before the sailor (-60). A friend in a basket is drawn in this
+  machine's basket: `Shared.Rides`, asked by `NetSailor`.
+- **The mountain is cut for them:** `PeakSeats.Made` is the ground with the shelves and the stair in it, `PeakMountain.Height` the isle's, sunk under every place that has a finer one.
+- **Prove a change:** `BasketRideTests`, `PeakPitchesTests`, `PeakStopsTests`, `WayUpAirTests`. The page: `docs/design/studies/411-the-way-up-in-the-game/README.md`.

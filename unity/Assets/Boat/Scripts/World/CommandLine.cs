@@ -367,6 +367,7 @@ public static class CommandLine
         new("-the-deep-try", "measure", "unset: no scripted player"),
         new("-town", "city", "unset: no town of the list stands on the sea (its place in the list, PlaceList)"),
         new("-town-hands", "city", "on (D66); -not town-hands: a town's doors stand open, its ladders are not climbed and nothing in it can be sat on, struck or taken"),
+        new("-the-way-up", "city", "off: the city above the clouds has no harbour, no landings and no basket one can ride both ways (with -town peak-hanging); one arrives by its lift"),
         new("-town-start", "city", "off: a new game begins wrecked on the small island"),
         new("-town-storm", "city", "unset: no storm held; <km>@<bearing>:<size> stands one that far from the town, with -town-start"),
         new("-town-try", "measure", "unset: no scripted player"),

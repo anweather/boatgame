@@ -52,6 +52,7 @@ public static class SameWorld
         new("town-hands", "what hands can do in a town"),
         new("town", "a town in the sea", true),
         new("town-storm", "the storm held beside a town", true),
+        new("the-way-up", "the harbour and the baskets up to the city above the clouds"),
         new("cap-town", "the town in the caps"),
         new("hollow", "the city in the cave"),
         new("the-deep", "the city under the sea"),

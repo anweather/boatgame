@@ -3427,3 +3427,7 @@ and the sailing word follows once in brackets.
   are uncovered, **lids down** the time to sleep. A **wink** is a word said with a lamp's lid.
 
   To **hum back** (brief 351, proposed) is a hand closed on nothing over one's own breastbone; two tones that nearly agree **beat**, and stand still when the note is in (`ThirdNote`).
+
+**Basket**, **barrel**, **pitch**, **landing** and **brake** (of the lift to the city above the clouds)
+: A **basket** goes up when water is let into the **barrel** at the other end of its rope, and down when it is let out. A **pitch** is one basket's rope, from its foot to its head; three lead from the harbour to the town. A **landing**
+  here is the shelf in the wall where one pitch ends and the next begins (not a quay landing). The **brake** is the lever in the basket: no hand lets it run, one slows it, both stop it (`BasketRide`).

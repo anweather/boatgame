@@ -65,3 +65,13 @@ LandPlan/Deep/ThirdKeeping.cs asks the slow sun for the hour (SlowSun), which cl
 LandPlan/Deep/ThirdKeepingTold.cs tells itself to a friend's machine as a line, built and read by .NET's StringBuilder and number formats
 City/Game/Deep/ThirdFolk.cs shows what ThirdKeeping holds, which does not cross
 City/Game/Hollow/HollowLaying.cs shares its people out by where they stand with LINQ's groups, which the turner has not
+IslandMaker/City/Grounds/WayUpRock.cs fills its table on many threads at once (LowWork), when first asked (Lazy)
+IslandMaker/City/Villages/WayUp.cs hands over a settlement plan of kit recipes, on which the turner falls over
+IslandMaker/City/WayUpHarbour.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
+IslandMaker/City/WayUpTrees.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
+IslandMaker/City/WayUpWorks.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
+IslandMaker/City/Grounds/PeakStopGround.cs is the harbour's and the landings' line in the list of places, whose buildings and works are kit recipes, on which the turner falls over
+IslandMaker/City/Villages/PeakStops.cs hands over a settlement plan of kit recipes, on which the turner falls over
+IslandMaker/City/PeakStopWorks.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
+IslandMaker/City/PeakStairWorks.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
+IslandMaker/City/Grounds/PeakStair.cs keeps the way it finds until it is asked again (Lazy), under a key of a square, which the turner does not know

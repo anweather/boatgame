@@ -142,6 +142,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void RopeHand(int hands) => RopeHandRpc(hands);
     public void ThirdText(string text) => ThirdTextRpc(text);
     public void ThirdHummed(int hand, float ratio, float loud, double since) => ThirdHummedRpc(hand, ratio, loud, since);
+    public void BasketSaid(float[] told) => BasketSaidRpc(told);
+    public void BasketHand(int basket, int hands) => BasketHandRpc(basket, hands);
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
@@ -234,6 +236,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.NotServer)]
     public void WhaleStruckRpc(long group, double at) => Shared.WhaleStruckTold?.Invoke(group, at);
+
+    [Rpc(SendTo.NotServer)]
+    public void BasketSaidRpc(float[] told) => Shared.BasketTold?.Invoke(told);
+
+    [Rpc(SendTo.Server)]
+    public void BasketHandRpc(int basket, int hands, RpcParams rpc = default) => Shared.BasketAsked?.Invoke((int)rpc.Receive.SenderClientId, basket, hands);
 
     [Rpc(SendTo.NotServer)]
     public void ShoresTextRpc(string text) => Shared.ShoresTold?.Invoke(text);
