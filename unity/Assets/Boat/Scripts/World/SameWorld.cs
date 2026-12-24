@@ -64,6 +64,7 @@ public static class SameWorld
         new("dinosaurs", "the island of dinosaurs"),
         new("village-weather", "what the villages do in rain and storm"),
         new("people-make-way", "people who step aside"),
+        new("a-ship-that-stops", "a ship the oars can turn"),
     };
 
     public static readonly string[] TheHosts =

@@ -112,6 +112,13 @@ public sealed class BoatHelm
                 Peg(false, "the tiller taken");
                 return;
             }
+        if (PegPlan.OarsTakeIt)
+            foreach (var c in boat.Crew)
+                if (PegPlan.SteeredFromTheOars(c.OarPort, c.OarStarboard))
+                {
+                    Peg(false, "steered from the oars");
+                    return;
+                }
         var here = boat.transform;
         if (!pegByWheel && GameClock.Time >= pegLookAt)
         {

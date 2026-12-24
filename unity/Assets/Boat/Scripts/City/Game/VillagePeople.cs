@@ -82,6 +82,7 @@ public class VillagePeople : MonoBehaviour
 
     void Start()
     {
+        gameObject.AddComponent<WaterCallsShown>().letters = talkLetters;
         if (!Wanted)
         {
             enabled = false;

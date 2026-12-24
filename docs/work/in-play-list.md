@@ -144,6 +144,8 @@ sea's, trees' and grass's shaders are develop's to the instruction and the land'
 7. One takes a slip, the other lays the nuts, either is paid; both close a hand on the stall at once, ten times: ten sales. A purse is one player's.
 8. In an online session (voices need it), with `-deck-voice` on (it is in `-all-new`): one at the ship's wheel, one in her bow. A call is heard on a
    still and a fair day and lost in a great storm; from the cabin it is as it was.
+9. A mate over the ship's side (`-a-ship-that-stops`, not in `-all-new`): sail down and the wheel hard over at once, then the oars,
+   backing if they are astern. Is the call heard at 100 m, are its words read at 50, is the arm seen on the crest? (#1693)
 
 ## Coins (`-trade`, in `-all-new`; with it the raft begins bare and earns its steps)
 

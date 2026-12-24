@@ -1202,6 +1202,7 @@
     <GameModuleFile Include="$(Game)Land/VillagePatchesPlan.cs"                           Module="land" />
     <GameModuleFile Include="$(Game)Land/VillageStandInsPlan.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/WashUpPlan.cs"                                   Module="land" />
+    <GameModuleFile Include="$(Game)Land/WaterCalls.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreFliers.cs"                          Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreGround.cs"                          Module="life" />
     <GameModuleFile Include="$(Game)Life/Ashore/AshoreHeld.cs"                            Module="life" />
@@ -1410,6 +1411,7 @@
     <GameModuleFile Include="$(Game)City/Scene/TownNear.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownPacked.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)Asks/Drawn/VillageTrade.cs"                           Module="trade" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/MateRescue.cs"              Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/PassageStudy.cs"            Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRun.cs"                Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunCrests.cs"          Module="player" />
