@@ -87,7 +87,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public static void Ahead(RaisedIsland island)
     {
         var plan = island.plan;
-        if (On && Folder != null) LowWork.Run(() =>
+        if (plan.planted?.home != null) LowWork.Run(() =>
         {
             plan.planted?.home?.Ready();
             plan.WornPaths();
@@ -106,9 +106,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         var plan = island.plan;
         var print = WorkKept.Print("broken rock", plan);
         print.Add(island.worldSeed);
-        print.Add(island.heights);
-        print.Add(island.looks);
-        print.Add(island.overs);
+        print.Add(island.n);
         g.print = print.Said();
         RockWorked worked = null;
         CliffsAsked asked = null;

@@ -137,9 +137,9 @@ public sealed class HomePlanted
     {
         if (!WorkKept.On) return null;
         var print = WorkKept.Print("home's shares", plan);
-        print.Add(planted.lines.ToArray());
-        print.Add(new[] { walk.top, walk.village, groveAt, oldTree ?? Vector2.zero, planted.weatherFrom });
-        print.Add(walk.bends.ToArray());
+        print.Add(planted.lines.Count);
+        print.Add(walk.bends.Count);
+        foreach (var at in new[] { walk.top, walk.village, groveAt, oldTree ?? Vector2.zero }) print.Near(at);
         return print.Said();
     }
 
