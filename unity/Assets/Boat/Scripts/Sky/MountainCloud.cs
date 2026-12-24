@@ -1,12 +1,12 @@
 using System;
 using UnityEngine;
 
-// A mountain that stands higher than the clouds' floor, as the sky sees it, and the clouds of its own that it wears by the weather there: the belt on its slopes (damp air driven up them; thick to the weather side, poured over and torn on the lee), the banner from its top in a wind, and the rain that begins under the belt.
+// A mountain that stands higher than the clouds' floor, as the sky sees it, and the clouds of its own that it wears by the weather there: the belt on its slopes (damp air driven up them: a flat sheet, wider when it is damper, torn away to the lee), a cap on its top in a strong damp wind, the banner from it in a strong dry one, and the rain that begins under the belt.
 // Of fits the plain round shape the shaders know it by (RoundAt: how far out its slope is at a height) to the ground it is given. The numbers go to Shaders/MountainCloud.hlsl; CloudsBeforeLand.cs says when they are drawn at all.
 public sealed class MountainCloud
 {
-    public const float BeltOver = 590f, WatersOver = 2000f, HoldsOver = 650f;
-    public const float BannerFrom = 4f, BannerFull = 11f, DampLeast = 0.2f, DampFull = 0.5f, StillBelt = 0.6f, BeltWind = 6f, RainFrom = 0.55f, RainFull = 0.85f, StormFrom = 0.35f, StormGone = 0.7f;
+    public const float BeltOver = 340f, WatersOver = 1300f, BeltLee = 3300f, HoldsOver = 650f;
+    public const float BannerFrom = 8f, BannerFull = 13f, CapFrom = 10f, CapFull = 13f, DampReach = 1.5f, DampLeast = 0.2f, DampFull = 0.5f, StillBelt = 0.6f, BeltWind = 6f, RainFrom = 0.55f, RainFull = 0.85f, StormFrom = 0.35f, StormGone = 0.7f;
     public const float SightInside = 10f, CloudThickness = 0.03f;
     public const int GroundTexels = 192, Bearings = 48;
     public const float GroundSpan = 6400f;
@@ -68,15 +68,17 @@ public sealed class MountainCloud
 
     public float HoldsTo => summit + HoldsOver;
 
-    public float Waters(float cloudBase) => RoundAt(cloudBase - 300f) + 330f + WatersOver;
+    public float Waters(float cloudBase) => RoundAt(cloudBase - 300f) + WatersOver + BeltLee * DampReach;
 
     public readonly struct Worn
     {
-        public readonly float belt, banner, rain;
+        public readonly float belt, banner, rain, cap, reach;
         public readonly Vector2 wind;
 
-        public Worn(float belt, float banner, float rain, Vector2 wind)
+        public Worn(float belt, float banner, float rain, Vector2 wind, float cap, float reach)
         {
+            this.cap = cap;
+            this.reach = reach;
             this.belt = belt;
             this.banner = banner;
             this.rain = rain;
@@ -88,8 +90,10 @@ public sealed class MountainCloud
     {
         float speed = wind.magnitude, mine = 1f - Smooth(StormFrom, StormGone, storm), damp = Smooth(DampLeast, DampFull, humidity);
         float belt = damp * Mathf.Lerp(StillBelt, 1f, Mathf.Clamp01(speed / BeltWind));
+        float cap = Smooth(CapFrom, CapFull, speed) * Smooth(0.3f, 0.45f, humidity) * (1f - Smooth(0.6f, 0.75f, humidity)) * mine;
+        belt *= 1f - 0.75f * cap;
         var way = speed > 0.1f ? wind / speed : Vector2.right;
-        return new Worn(belt, Smooth(BannerFrom, BannerFull, speed) * Mathf.Lerp(0.5f, 1f, damp) * mine, Mathf.Max(Smooth(RainFrom, RainFull, humidity) * belt, Smooth(0.3f, 0.8f, rainSheet)), way);
+        return new Worn(belt, Smooth(BannerFrom, BannerFull, speed) * (1f - Smooth(0.3f, 0.45f, humidity)) * mine, Mathf.Max(Smooth(RainFrom, RainFull, humidity) * belt, Smooth(0.3f, 0.8f, rainSheet)), way, cap, Mathf.Lerp(1f, DampReach, Smooth(0.6f, 0.85f, humidity)));
     }
 
     public static float NearThick => 3.912f / (SightInside * CloudThickness);

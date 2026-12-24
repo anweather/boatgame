@@ -5,6 +5,7 @@ IslandMaker/City/Grounds/PeakHangingGround.cs reads the kit recipes the place is
 IslandMaker/City/Grounds/VillageSeats.cs reads the kit recipes a village is drawn from (KitMesh.Gathered), kept by thread, on which the turner falls over
 IslandMaker/City/PeakHangingKit.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/PeakHangingWorks.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
+IslandMaker/City/PeakPiecesOnTheLedges.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/PeakParts.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 IslandMaker/City/Villages/PeakHanging.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)
 Kit/PaintingFile.cs reads and writes files, and a page has none of its own

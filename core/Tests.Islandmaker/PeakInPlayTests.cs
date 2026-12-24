@@ -32,7 +32,42 @@ public class PeakInPlayTests
             for (float b = -spot.rim; b <= spot.size + spot.rim; b += 10f) top = Mathf.Max(top, mountain.Height(a, b));
         }
         Assert.Less(edge, PeakMountain.Sea - 1f, "the isle's rim is dry");
-        Assert.That(top, Is.InRange(120f, 260f));
+        Assert.That(top, Is.InRange(900f, 1100f));
+    }
+
+    static float Across(float level, float from)
+    {
+        var right = new Vector2(-Mathf.Cos(from * Mathf.Deg2Rad), Mathf.Sin(from * Mathf.Deg2Rad));
+        float lo = float.MaxValue, hi = float.MinValue;
+        for (float x = -spot.rim; x <= spot.size + spot.rim; x += 40f)
+            for (float z = -spot.rim; z <= spot.size + spot.rim; z += 40f)
+                if (mountain.Height(x, z) - PeakMountain.Sea >= level) (lo, hi) = (Mathf.Min(lo, Vector2.Dot(new Vector2(x, z), right)), Mathf.Max(hi, Vector2.Dot(new Vector2(x, z), right)));
+        return hi - lo;
+    }
+
+    [Test]
+    public void FromEverySideItIsAMountainAndNoStem([Values(20f, 65f, 110f, 155f, 200f, 245f, 290f, 335f)] float from)
+    {
+        float foot = Across(1f, from);
+        Assert.Greater(Across(1500f, from), 0.45f * foot, "narrow where the clouds lie");
+        Assert.Greater(Across(1900f, from), 0.3f * foot, "narrow over the clouds");
+        Assert.Greater(Across(2300f, from), 0.12f * foot);
+    }
+
+    [Test]
+    public void TheLandIsNoWiderThanItsSeatInTheVoyage()
+    {
+        for (float x = -spot.rim; x <= spot.size + spot.rim; x += 20f)
+            for (float z = -spot.rim; z <= spot.size + spot.rim; z += 20f)
+                if (mountain.Height(x, z) > PeakMountain.Sea) Assert.LessOrEqual((new Vector2(x, z) - PeakMountain.Middle).magnitude, 2850f, $"{x} {z}");
+    }
+
+    [Test]
+    public void AThirdOfItStandsOverTheBelt()
+    {
+        var m = InClouds();
+        Assert.Greater((m.summit - m.BeltTop(1500f)) / m.summit, 0.33f);
+        Assert.That(m.BeltTop(1500f) - 1500f, Is.InRange(200f, 400f));
     }
 
     [Test]
@@ -108,7 +143,7 @@ public class PeakInPlayTests
         var m = InClouds();
         Assert.IsTrue(CloudsBeforeLand.LooksRound(m, 1500f, spot.centre));
         Assert.Less(m.BeltTop(1500f), PeakRock.LiftHigh - PeakMountain.Sea - 40f, "the lift's head is in the belt");
-        Assert.That(m.summit, Is.InRange(2300f, 2600f));
+        Assert.That(m.summit, Is.InRange(3100f, 3300f));
         Assert.IsNull(PlaceRocks.Mountain(TownSpots.Of("fjord-town").Value));
     }
 

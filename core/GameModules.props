@@ -885,6 +885,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/VillageRising.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakHangingKit.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakHangingWorks.cs"                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/PeakPiecesOnTheLedges.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/PeakParts.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneFolk.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneGreat.cs"               Module="islandmaker" />

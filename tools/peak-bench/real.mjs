@@ -1,8 +1,9 @@
-// The mountain the game itself holds (its slopes, its rock, its town), seen from a raft under the game's own clouds before land (brief 379): node tools/peak-bench/real.mjs <folder> [--only sea-8.noon,sea-2] [--part 0/3] [--size 1600x900] [--frames 24]; --only market.noon a place in the town: the mountain, the cloud and the weather by the sea bench, laid behind the town by the kit bench (--town: that half alone). The rock and the town are the kit bench's scene of the place, joined to the slopes by core/Experiments/CloudPeak/RealPeak.cs; both are made once and kept in build/real until the code changes.
-import { execFileSync } from 'node:child_process';
+// The mountain the game itself holds (its slopes, its rock, its town), seen from a raft under the game's own clouds before land (brief 379): node tools/peak-bench/real.mjs <folder> [--only sea-8.noon,sea-2] [--part 0/3] [--size 1600x900] [--frames 24]; --only market.noon a place in the town: the mountain, the cloud and the weather by the sea bench, laid behind the town by the kit bench (--town: that half alone). The rock and the town are the kit bench's scene of the place, joined to the slopes by core/Experiments/CloudPeak/RealPeak.cs; both are made at the start and kept in build/real (--built: draw what is kept there, for several side by side).
+import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { build as builtCore, dotnet } from '../lib/core.mjs';
 import { draw, options } from '../sea-bench/bench.mjs';
 
@@ -28,16 +29,17 @@ export function townBefore(name, v, { out, size, fine = '2' }) {
     { stdio: 'inherit', env: { ...process.env, BENCH_ROCK_OVER: String(v.over ?? -70) } });
 }
 
-export function landMade() {
+const run = promisify(execFile);
+
+export async function landMade(ashore = true) {
   builtCore(project);
   rmSync(kept, { recursive: true, force: true });
   const meshes = join(root, 'tools/kit-bench/Meshes'), into = join(here, 'build/kitmeshes'), scene = join(kept, 'scene');
   execFileSync(dotnet(), ['build', meshes, '-c', 'Release', '-o', into], { stdio: 'ignore' });
   mkdirSync(scene, { recursive: true });
   execFileSync(dotnet(), [join(into, 'kitmeshes.dll'), scene, `scene:${place}`, 'eye=61.6,28.3,68.6', 'at=112,11,92', 'reach=3000', 'whole=0', 'plain=3000', 'hour=12'], { stdio: 'ignore' });
-  execFileSync(dotnet(), [tool, 'real', join(kept, 'land'), scene, ...at.map(String)], { stdio: 'inherit' });
-  execFileSync(dotnet(), [tool, 'real', join(kept, 'bare'), scene, ...at.map(String), '-1'], { stdio: 'inherit' });
-  for (const [name, { star = 0 }] of Object.entries(home)) execFileSync(dotnet(), [tool, 'real', join(kept, name), scene, ...fromHome.at.map(String), String(star)], { stdio: 'inherit' });
+  const lands = [['land', at], ['bare', at, '-1'], ...(ashore ? Object.entries(home).map(([name, { star = 0 }]) => [name, fromHome.at, String(star)]) : [])];
+  await Promise.all(lands.map(([name, where, star = '0']) => run(dotnet(), [tool, 'real', join(kept, name), scene, ...where.map(String), star])));
 }
 
 export function drawn(v, { out, size, frames }) {
@@ -62,8 +64,9 @@ export function drawn(v, { out, size, frames }) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), value = (name, otherwise) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : otherwise);
-  if (!args.includes('--built') || !existsSync(join(kept, 'land'))) landMade();
-  const [part, parts] = value('part', '0/1').split('/').map(Number), only = value('only', '').split(',').filter(Boolean);
+  const only = value('only', '').split(',').filter(Boolean);
+  if (!args.includes('--built') || !existsSync(join(kept, 'land'))) await landMade(!only.length || only.some((o) => o.startsWith('home')));
+  const [part, parts] = value('part', '0/1').split('/').map(Number);
   const mine = views().filter((v) => !only.length || only.some((o) => v.name === o || v.name.startsWith(`${o}.`))).filter((_, i) => i % parts === part);
   const size = value('size', '1600x900'), frames = value('frames', '24'), out = resolve(args[0]);
   for (const [name, v] of Object.entries(stands).filter(([n]) => only.some((o) => n === o || n.startsWith(`${o}.`)))) {

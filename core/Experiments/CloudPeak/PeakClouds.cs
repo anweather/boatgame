@@ -16,7 +16,7 @@ public static class PeakClouds
     {
         var shown = CloudsBeforeLand.For(m, MountainCloud.Wears(v[0], 0f, 0f, new Vector2(v[1], v[2])), CloudBase, Vector2.zero, new Vector2(v[3], v[4]), true);
         string Of(Vector4 a) => $"[{a.x:R},{a.y:R},{a.z:R},{a.w:R}]";
-        Console.WriteLine($"{{\"_MountainAt\":{Of(shown.at)},\"_MountainForm\":{Of(shown.form)},\"_MountainWind\":{Of(shown.wind)},\"_MountainBelt\":{Of(shown.belt)},\"_MountainLid\":{Of(shown.lid)},\"_MountainGroundAt\":{Of(shown.groundAt)},\"_CloudRoof\":[{m.HoldsTo:R}]}}");
+        Console.WriteLine($"{{\"_MountainAt\":{Of(shown.at)},\"_MountainForm\":{Of(shown.form)},\"_MountainWind\":{Of(shown.wind)},\"_MountainBelt\":{Of(shown.belt)},\"_MountainLid\":{Of(shown.lid)},\"_MountainGroundAt\":{Of(shown.groundAt)},\"_MountainDay\":{Of(shown.day)},\"_CloudRoof\":[{m.HoldsTo:R}]}}");
         var ground = m.Ground();
         File.WriteAllBytes(file, ground.SelectMany(h => new[] { h, 0f, 0f, 1f }).SelectMany(BitConverter.GetBytes).ToArray());
         return 0;
