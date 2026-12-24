@@ -18,7 +18,7 @@ test('every view is one the bench can draw, before and after', () => {
   for (const v of views) for (const which of ['before', 'after']) {
     const asked = options(argsOf(v, which, '/x.png').slice(1));
     assert.equal(asked.under, true);
-    assert.equal(asked.more.clear, which === 'after' ? '1' : undefined);
+    assert.equal(asked.more.clear, which === 'after' ? '1' : '0');
   }
 });
 

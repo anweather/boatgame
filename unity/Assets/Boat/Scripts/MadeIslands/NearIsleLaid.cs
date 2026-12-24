@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // The near isle as a game world holds it (#1571, D61): its ground on the plan's own grid (NearIsleHanded.Ground) with the near village as it is made laid on that very ground (NearVillageMade.Lay on the grid's heights, so a thing stands on what is drawn and walked), in the isle's own frame, metres round its middle, x east and z north. It hands the islands' plan its trodden ground, worn ways, palms and bare places (ILaidLand). Nothing is worked out before somebody asks: handing it in makes the isle's shape and no more.
@@ -15,7 +16,7 @@ public sealed class NearIsleLaid : IMadeGround, ILaidLand
     public readonly MadeGround ground = NearIsleHanded.Ground();
     readonly Lazy<HomeVillagePlan> plan;
     readonly Lazy<VillageGroundMap> trodden;
-    readonly Lazy<KeptGround> bare;
+    readonly Lazy<(KeptGround all, KeptGround built)> bare;
     readonly object gate = new();
     List<PalmGroves.Palm> palms;
     int palmsOf = int.MinValue;
@@ -24,7 +25,7 @@ public sealed class NearIsleLaid : IMadeGround, ILaidLand
     {
         plan = new Lazy<HomeVillagePlan>(() => NearVillageMade.Lay(new OnTheGrid(ground)));
         trodden = new Lazy<VillageGroundMap>(MakeTrodden);
-        bare = new Lazy<KeptGround>(MakeBare);
+        bare = new Lazy<(KeptGround, KeptGround)>(() => (MakeBare(true), MakeBare(false)));
     }
 
     public HomeVillagePlan Plan => plan.Value;
@@ -76,7 +77,7 @@ public sealed class NearIsleLaid : IMadeGround, ILaidLand
         return false;
     }
 
-    KeptGround MakeBare()
+    KeptGround MakeBare(bool ways)
     {
         float reach = NearIsle.Radius * NearIsle.Stretch * 1.5f;
         var kept = new KeptGround(Vector2.one * -reach, Vector2.one * reach, BareCell);
@@ -89,7 +90,7 @@ public sealed class NearIsleLaid : IMadeGround, ILaidLand
                     if ((kept.from + new Vector2(x, z) * BareCell - at).sqrMagnitude <= r * r) kept.cells[z * kept.wide + x] = 255;
         }
         var site = Plan.site;
-        foreach (var w in Plan.ways)
+        foreach (var w in Plan.ways.Where(_ => ways))
             for (int i = 1; i < w.line.Length; i++)
             {
                 int n = Mathf.Max(1, Mathf.CeilToInt((w.line[i] - w.line[i - 1]).magnitude / BareCell));
@@ -117,7 +118,9 @@ public sealed class NearIsleLaid : IMadeGround, ILaidLand
 
     public VillageGroundMap Trodden => trodden.Value;
 
-    public bool Bare(Vector2 local) => bare.Value.Kept(local);
+    public bool Bare(Vector2 local) => bare.Value.all.Kept(local);
+
+    public bool Grassless(Vector2 local) => bare.Value.built.Kept(local);
 
     public IReadOnlyList<PalmGroves.Palm> Palms(int worldSeed)
     {

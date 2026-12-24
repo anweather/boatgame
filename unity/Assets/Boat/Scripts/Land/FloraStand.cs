@@ -4,7 +4,7 @@ using UnityEngine;
 // The island flora's new kinds in the scene (F60): ShoreFlora's and GardenFlora's plants in squares of the island, drawn many at a time with Boat/Forest Tree from a buffer of their places as PlantStand's are, each kind and shape in a whole level near and a plain one further, cross-fading over TreeLevels.FadeSeconds: shrubs whole within ShrubWholeTo and plain to ShrubFarTo, casting no shadow; trees whole within TreeWholeTo and plain to TreeFarTo, with shadows; the plants standing are listed for the views to find (Standing); each kind's hue range and leaf undersides from the flora palette, its leaves flicked over in a strong wind.
 public sealed partial class FloraStand
 {
-    static readonly int TreesId = Shader.PropertyToID("_Trees"), TintId = Shader.PropertyToID("_Tint"), UndersidesId = Shader.PropertyToID("_Undersides"), LeafFlashId = Shader.PropertyToID("_LeafFlash");
+    static readonly int TreesId = Shader.PropertyToID("_Trees"), TintId = Shader.PropertyToID("_Tint"), UndersidesId = Shader.PropertyToID("_Undersides"), LeafFlashId = Shader.PropertyToID("_LeafFlash"), LitAlikeId = Shader.PropertyToID("_LitAlike"), FootLightId = Shader.PropertyToID("_FootLight");
     sealed class Level
     {
         public Mesh mesh;
@@ -192,6 +192,8 @@ public sealed partial class FloraStand
         block.SetBuffer(TreesId, level.buffer);
         block.SetVector(TintId, FloraPalette.ShaderTint(slot.kind));
         block.SetFloat(UndersidesId, 1f);
+        block.SetFloat(LitAlikeId, 1f);
+        block.SetFloat(FootLightId, FootLight(slot.kind));
         block.SetVector(LeafFlashId, PlantStand.Flash);
         LeafGrowthShown.Put(block, shapes[SlotOf(slot.kind, slot.shape)].whole, LeafGrowth.Of(slot.kind));
         var shadows = IsTree(slot.kind) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;

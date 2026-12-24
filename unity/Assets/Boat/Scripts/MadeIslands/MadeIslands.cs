@@ -73,7 +73,8 @@ public sealed class MadeGround : IMadeGround
         lock (stones)
         {
             if (stones.TryGetValue(kind, out var known)) return known;
-            var c = RockOf(Natures.Of(shape.recipe.biome.id), kind)?.colour ?? Look(MadeLook.Cliff);
+            var rock = RockOf(Natures.Of(shape.recipe.biome.id), kind);
+            var c = rock == null ? Look(MadeLook.Cliff) : rock.kind is Boulders or Slabs or Scree ? Weathered(rock.colour) : rock.colour;
             stones[kind] = c;
             return c;
         }
@@ -83,6 +84,18 @@ public sealed class MadeGround : IMadeGround
 
     const StonePlace Beach = StonePlace.Beach, River = StonePlace.River, CliffPlace = StonePlace.Cliff, High = StonePlace.High, Low = StonePlace.Low, Anywhere = StonePlace.Everywhere;
     const StoneKind Shingle = StoneKind.Shingle, Pebbles = StoneKind.Pebbles, Boulders = StoneKind.Boulders, Slabs = StoneKind.Slabs, Columns = StoneKind.Columns, Scree = StoneKind.Scree, Crust = StoneKind.Crust, Crystals = StoneKind.Crystals, Glass = StoneKind.Glass, Bone = StoneKind.Bone, Ice = StoneKind.Ice;
+
+    public const float WeatheredShare = 0.8f, WeatheredLight = 0.17f;
+    static readonly Color OldCrust = new(0.5f, 0.465f, 0.41f);
+
+    public static Color Weathered(Color stone)
+    {
+        var l = stone.linear;
+        float light = 0.2126f * l.r + 0.7152f * l.g + 0.0722f * l.b;
+        var c = Color.Lerp(l, OldCrust.linear, WeatheredShare * Mathf.Clamp01(1f - light / WeatheredLight)).gamma;
+        c.a = stone.a;
+        return c;
+    }
 
     public static Stone RockOf(Nature nature, IslandRocks.Kind kind) => kind switch
     {

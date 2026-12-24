@@ -106,7 +106,7 @@ public static class Scene
             Map("_VillageGround", village.width, village.height, village.rgba, 4);
             Global("_VillageGroundRect", village.Rect.x, village.Rect.y, village.Rect.z, village.Rect.w);
         }
-        var p = plan.made != null ? GroundPalette.Of(plan.made) : HomeScene.Palette(plan);
+        var p = plan.made != null ? GroundPalette.Of(plan.made) : plan.cay != null ? GroundPalette.Cay : HomeScene.Palette(plan);
         foreach (var (name, c) in new[] { ("_Sand", p.sand), ("_Grass", p.grass), ("_Lush", p.lush), ("_Dry", p.dry), ("_Earth", p.earth), ("_Rock", p.rock), ("_Worn", p.worn), ("_Litter", p.litter) }) Paint(name, c);
         Paint("_Reef", new Color(0.42f, 0.33f, 0.24f));
         Global("_Wet", p.wet);
@@ -211,7 +211,7 @@ public static class Scene
                     drawn.Add($"{{\"shape\":\"{s}-{l}\",\"count\":{lists[l].Count}}}");
                 }
             }
-            var patch = GrassPlan.Near(plan, island.heights, island.colorBytes, n, island.step, plan.centre + new Vector2(eye.x, eye.z), GrassPlan.Reach + 2f);
+            var patch = GrassPlan.Near(plan, island.heights, island.colorBytes, n, island.step, plan.centre + new Vector2(eye.x, eye.z), GrassPlan.Reach + 2f, island.Of<RocksStep.Made>().sheltered);
             var blades = new List<float>();
             for (int k = 0; k < patch.verts.Length; k++)
             {

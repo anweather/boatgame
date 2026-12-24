@@ -225,6 +225,36 @@ Shader "Boat/Land"
             return lerp(smoothstep(size, size - 0.05, d), amount * 0.25, sharp);
         }
 
+        float StoneNoise(float3 p, float3 w)
+        {
+            return Noise(p.zy + 3.0) * w.x + Noise(p.xz + 11.0) * w.y + Noise(p.xy + 23.0) * w.z;
+        }
+
+        half3 StoneWorn(half3 rock, float3 p, inout float3 n)
+        {
+            float3 w = n * n * n * n;
+            w /= w.x + w.y + w.z;
+            float broad = StoneNoise(p * 0.9, w), middle = StoneNoise(p * 3.7, w), near = saturate(1.6 - 60.0 * length(fwidth(p)));
+            float fine = lerp(0.5, StoneNoise(p * 24.0, w), near), crack = abs(StoneNoise(p * 1.9 + 7.0, w) - 0.5);
+            rock *= (0.62 + 0.5 * broad + 0.3 * middle) * (0.8 + 0.4 * fine);
+            rock = lerp(rock, rock * half3(1.16, 0.98, 0.76), smoothstep(0.45, 0.75, broad * 0.6 + middle * 0.4));
+            rock *= 1.0 - 0.4 * smoothstep(0.03, 0.008, crack) * smoothstep(0.4, 0.6, middle);
+            float high = 0.16 * StoneNoise(p * 2.3, w) + 0.05 * StoneNoise(p * 7.0, w) * near;
+            float3 across = ddx(p), up = ddy(p), r1 = cross(up, n), r2 = cross(n, across);
+            float area = dot(across, r1);
+            n = normalize(abs(area) * n - sign(area) * (ddx(high) * r1 + ddy(high) * r2));
+            return rock;
+        }
+
+        half3 StoneFoot(half3 rock, float3 p, float3 n, float above, half3 ground, float grassy)
+        {
+            float around = dot(p.xz, normalize(float2(-n.z, n.x) + 1e-4));
+            float tuft = Noise(float2(around * 2.3, 4.0)), blade = abs(frac(around * 19.0 + 0.6 * Noise(p.xz * 5.0) + above * (Hash(floor(around * 19.0)) - 0.5) * 3.0) - 0.5) * 2.0;
+            float tall = lerp(0.04 + 0.08 * tuft, (0.1 + 0.42 * tuft) * (1.0 - 0.75 * blade), grassy);
+            half3 shaded = rock * lerp(0.55, 1.0, smoothstep(0.0, 0.45, above));
+            return lerp(shaded, ground * lerp(0.6, 1.25, saturate(above * 3.0)), smoothstep(0.0, 0.025, tall - above));
+        }
+
         half3 Lichened(half3 rock, float3 p, float3 n, float2 crust)
         {
             float3 w = abs(n);
@@ -307,7 +337,7 @@ Shader "Boat/Land"
                 float4 made : TEXCOORD5;
                 float4 over : TEXCOORD6;
                 float2 local : TEXCOORD3;
-                float2 lichen : TEXCOORD7;
+                float4 lichen : TEXCOORD7;
             };
 
             Varyings Vert(Attributes input)
@@ -326,7 +356,7 @@ Shader "Boat/Land"
                 o.color = input.color;
                 o.made = input.made * _MadeLook;
                 o.over = input.over * _MadeLook;
-                o.lichen = input.lichen.xy;
+                o.lichen = input.lichen;
                 o.bend = GrassWindAt(o.local, o.positionWS.xz).bend;
                 return o;
             }
@@ -342,7 +372,8 @@ Shader "Boat/Land"
                 float3 n = normalize(input.normalWS);
                 float3 faceN = normalize(cross(ddy(input.fromEye), ddx(input.fromEye)));
                 faceN *= sign(dot(faceN, n) + 1e-4);
-                n = normalize(lerp(n, faceN, 1.0 - smoothstep(0.35, 0.6, abs(faceN.y))));
+                float stone = input.lichen.z;
+                n = normalize(lerp(n, faceN, (1.0 - smoothstep(0.35, 0.6, abs(faceN.y))) * (1.0 - stone)));
                 SandCut(p);
                 #if defined(_SAND_OVERLAY)
                 SandOverlayCut(p.xz);
@@ -407,10 +438,12 @@ Shader "Boat/Land"
                 color = lerp(color, color * (0.55 + 1.0 * Hash(floor(jointed))) * (1.0 - 0.8 * joint), face);
                 float water = (1.0 - input.color.a) * _MadeLook;
                 half3 madeGround = MadeOver(input.made.rgb, input.over, q) * (0.84 + 0.32 * rough) * lerp(0.92, 1.08, patchy) * lerp(1.0, 0.75, wet);
-                madeGround *= lerp(1.0, CliffGrain(q, p.y), (1.0 - smoothstep(0.6, 0.8, upright)) * (1.0 - saturate(input.made.a - 1.0)));
+                madeGround *= lerp(1.0, CliffGrain(q, p.y), (1.0 - stone) * (1.0 - smoothstep(0.6, 0.8, upright)) * (1.0 - saturate(input.made.a - 1.0)));
                 color = lerp(color, madeGround, saturate(input.made.a) * (1.0 - water));
                 color = lerp(color, input.made.rgb * lerp(0.9, 1.05, Noise(q * 0.5)), water);
-                [branch] if (input.lichen.x > 0.004) color = Lichened(color, p, faceN, input.lichen);
+                [branch] if (stone > 0.5) color = StoneWorn(color, p, n);
+                [branch] if (input.lichen.x > 0.004) color = Lichened(color, p, stone > 0.5 ? n : faceN, input.lichen.xy);
+                [branch] if (stone > 0.5 && input.lichen.w < 0.7) color = StoneFoot(color, p, n, input.lichen.w, lerp(_Sand.rgb, lerp(_Grass.rgb, _Dry.rgb, 0.4), smoothstep(1.7, 2.6, p.y)), smoothstep(1.7, 2.6, p.y));
                 float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);
                 PathHere pathHere = PathAt(qm, _PathNearRect);
                 float3 verge = PathVergeAt(qm, pathHere);
