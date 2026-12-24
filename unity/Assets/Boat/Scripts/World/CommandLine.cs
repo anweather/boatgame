@@ -149,6 +149,7 @@ public static class CommandLine
         new("-legends", "islandmaker", "on (D66); -not legends: no giant bird's shadow and no tracks that glow (on, with -made-islands and -island-plants)"),
         new("-ground-underfoot", "world", "on (D66); -not ground-underfoot: the ground near the eye a smooth painted floor, as before (not at low detail)"),
         new("-loose-many", "measure", "off"),
+        new("-low-haze", "air", "off: the haze pales a mountain's head as much as its foot; on, it lies low over the sea and a high head stands clear (in a build made with --low-haze)", "#1746"),
         new("-made-islands", "islandmaker", "on (D66); -not made-islands: without it"),
         new("-many-stars", "sky", "on (D66); -not many-stars: the night's stars all much alike and no evening star"),
         new("-moon-silver", "sky", "on (D65); -not moon-silver: a moonlit night as before (a number after it: the strength from 0 to 1)"),

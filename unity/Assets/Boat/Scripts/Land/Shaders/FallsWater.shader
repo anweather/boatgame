@@ -17,6 +17,7 @@ Shader "Boat/Falls Water"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
@@ -92,7 +93,7 @@ Shader "Boat/Falls Water"
                     half3 albedo = lerp(half3(0.42, 0.47, 0.47), half3(0.9, 0.93, 0.94), lerp(0.75, white, seen));
                     half3 c = Lit(albedo, normalize(i.normal)) + _MainLightColor.rgb * through * (0.25 + 0.5 * (1.0 - body));
                     float a = i.color.a * thick;
-                    return half4(AiredBy(c, far), a);
+                    return half4(AiredByAt(c, i.world), a);
                 }
                 float facing = saturate(-view.y);
                 float glance = pow(1.0 - facing, 4.0);
@@ -133,7 +134,7 @@ Shader "Boat/Falls Water"
                 water += _MainLightColor.rgb * pow(saturate(dot(bounced, sun)), 180.0) * 1.5;
                 half3 c = lerp(water, Lit(half3(0.9, 0.93, 0.94), float3(0, 1, 0)), foam);
                 float a = i.color.a * lerp(0.9 + 0.08 * glance, 0.97, foam);
-                return half4(AiredBy(c, far), a);
+                return half4(AiredByAt(c, i.world), a);
             }
             ENDHLSL
         }

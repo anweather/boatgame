@@ -23,6 +23,7 @@ Shader "Boat/Ground Marks"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -130,7 +131,7 @@ Shader "Boat/Ground Marks"
                 half3 tint = lerp(half3(0.13, 0.66, 0.64), half3(0.62, 1.0, 0.9), saturate(inside * (0.35 + 0.65 * deep) * sqrt(glow)));
                 half3 lit = tint * (light * glow * _HoofLight.x / pow(grown, 0.7));
                 float pressed = inside * 0.5 * saturate(glow * 6.0) / grown;
-                return half4(lit * AirSeen(length(input.positionWS - _WorldSpaceCameraPos)), 1.0 - pressed);
+                return half4(lit * AirSeenAt(input.positionWS), 1.0 - pressed);
             }
 
             half4 RingFrag(Varyings input)
@@ -164,7 +165,7 @@ Shader "Boat/Ground Marks"
             {
                 float out_ = length(input.uv - 0.5) * 2.0;
                 float soft = saturate(1.0 - out_);
-                float seen = input.mark.y * _MarkNight * soft * soft * AirSeen(length(input.positionWS - _WorldSpaceCameraPos));
+                float seen = input.mark.y * _MarkNight * soft * soft * AirSeenAt(input.positionWS);
                 return half4(half3(0.12, 0.6, 0.58) * (seen * _HoofLight.x * 0.055), 1.0);
             }
 

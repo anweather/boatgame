@@ -151,6 +151,7 @@ Shader "Boat/Cut Leaf"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile_local _ CUT_STOOD CUT_PALM
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #include "../../World/Shaders/FireLight.hlsl"

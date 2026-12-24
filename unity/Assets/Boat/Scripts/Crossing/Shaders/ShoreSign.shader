@@ -19,6 +19,7 @@ Shader "Boat/Shore Sign"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
@@ -155,7 +156,7 @@ Shader "Boat/Shore Sign"
                 float body = saturate(1.0 - dot(d, d)), away = length(input.world - _WorldSpaceCameraPos);
                 Light sun = GetMainLight();
                 half3 haze = HazeToward(input.world - _WorldSpaceCameraPos);
-                float seen = AirSeen(away);
+                float seen = AirSeenAt(input.world);
                 if (input.kind.x > 1.5)
                 {
                     float star = saturate(1.0 - abs(d.x)) * saturate(1.0 - abs(d.y) * 9.0) + saturate(1.0 - abs(d.y)) * saturate(1.0 - abs(d.x) * 9.0);

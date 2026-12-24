@@ -22,6 +22,7 @@ Shader "Boat/Far Specks"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -79,7 +80,7 @@ Shader "Boat/Far Specks"
                 half3 lit = light.color * saturate(light.direction.y) + SampleSH(half3(0.0, 1.0, 0.0));
                 half3 colour = AiredToward(input.color.rgb * lit, input.trueWS);
                 half shown = soft * input.look.x;
-                half3 glow = _Glow.rgb * (GlowBright * soft * soft * input.look.y * AirSeen(length(input.trueWS - _WorldSpaceCameraPos)));
+                half3 glow = _Glow.rgb * (GlowBright * soft * soft * input.look.y * AirSeenAt(input.trueWS));
                 return half4(colour * shown + glow, shown);
             }
             ENDHLSL

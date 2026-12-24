@@ -72,6 +72,7 @@ Shader "Boat/Crowd Person"
             #pragma target 3.5
             #pragma vertex CrowdForwardVertex
             #pragma fragment CrowdForwardFragment
+            #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
             #pragma multi_compile_fragment _ DARK_PLACES
             #pragma shader_feature_local _NORMALMAP

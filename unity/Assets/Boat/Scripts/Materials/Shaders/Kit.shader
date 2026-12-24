@@ -100,6 +100,7 @@ Shader "Boat/Kit"
 
             #pragma vertex KitForwardVertex
             #pragma fragment KitPassFragment
+            #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
             #pragma multi_compile _ DARK_PLACES
 

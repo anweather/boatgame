@@ -20,6 +20,7 @@ Shader "Boat/Black Water"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #pragma target 4.5
             #define DARK_PLACES
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"

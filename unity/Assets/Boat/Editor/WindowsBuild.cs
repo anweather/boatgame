@@ -9,11 +9,13 @@ public static class WindowsBuild
     public const string Exe = "Builds/Windows/Boat.exe";
     public const string MacApp = "Builds/Mac/Boat.app";
     public const string Version = "0.0.13";
-    public const string SingleLooksDefine = "BOAT_SINGLE_LOOKS", SingleLooksAsked = "Boat.SingleLooks", SingleLooksBuilt = "Boat.SingleLooksBuilt", DevelopmentAsked = "Boat.DevelopmentAsked", MountainAsked = "Boat.Mountain";
+    public const string SingleLooksDefine = "BOAT_SINGLE_LOOKS", SingleLooksAsked = "Boat.SingleLooks", SingleLooksBuilt = "Boat.SingleLooksBuilt", DevelopmentAsked = "Boat.DevelopmentAsked", MountainAsked = "Boat.Mountain", LowHazeAsked = "Boat.LowHaze";
 
     public static bool SingleLooks { get; private set; }
 
     public static bool Mountain { get; private set; }
+
+    public static bool LowHaze { get; private set; }
 
     [MenuItem("Boat/Build Windows")]
     public static void Build() => Build("Windows", Exe, BuildTarget.StandaloneWindows64);
@@ -46,7 +48,9 @@ public static class WindowsBuild
         SessionState.EraseBool(DevelopmentAsked);
         Mountain = SessionState.GetBool(MountainAsked, false);
         SessionState.EraseBool(MountainAsked);
-        string looks = (SingleLooks ? "single" : "whole") + (Mountain ? ", a mountain" : "");
+        LowHaze = SessionState.GetBool(LowHazeAsked, false);
+        SessionState.EraseBool(LowHazeAsked);
+        string looks = (SingleLooks ? "single" : "whole") + (Mountain ? ", a mountain" : "") + (LowHaze ? ", low haze" : "");
         if (EditorUserSettings.GetConfigValue(SingleLooksBuilt) != looks) extra |= BuildOptions.CleanBuildCache;
         EditorUserSettings.SetConfigValue(SingleLooksBuilt, looks);
         VariantsMet.Kept = VariantsMet.LeftOut = 0;
@@ -56,7 +60,7 @@ public static class WindowsBuild
             locationPathName = path,
             target = target,
             options = extra,
-            extraScriptingDefines = System.Array.FindAll(new[] { SingleLooks ? SingleLooksDefine : null, Mountain ? CloudsBeforeLand.Define : null }, d => d != null),
+            extraScriptingDefines = System.Array.FindAll(new[] { SingleLooks ? SingleLooksDefine : null, Mountain ? CloudsBeforeLand.Define : null, LowHaze ? global::LowHaze.Define : null }, d => d != null),
         };
         VariantsMet.Kept = VariantsMet.LeftOut = 0;
         VariantsTold.Begin();
@@ -64,7 +68,7 @@ public static class WindowsBuild
         var s = report.summary;
         string told = $"Builds/shader-forms-{machine.ToLowerInvariant()}.txt";
         VariantsTold.Write(told);
-        Debug.Log($"{machine} looks: {(SingleLooks ? "each by itself too (--single-looks)" : "none, all or mixed")}{(Mountain ? ", with the clouds before a mountain (--mountain)" : "")}; {VariantsMet.Kept} shader variants asked for, {VariantsMet.LeftOut} no player meets left out, by keyword in {told}");
+        Debug.Log($"{machine} looks: {(SingleLooks ? "each by itself too (--single-looks)" : "none, all or mixed")}{(Mountain ? ", with the clouds before a mountain (--mountain)" : "")}{(LowHaze ? ", with haze that lies low (--low-haze)" : "")}; {VariantsMet.Kept} shader variants asked for, {VariantsMet.LeftOut} no player meets left out, by keyword in {told}");
         Debug.Log($"{machine} build: {s.result}, {s.totalSize / (1024 * 1024)} MB, {s.totalTime.TotalSeconds:0} s, {s.totalErrors} errors");
     }
 }

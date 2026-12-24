@@ -101,6 +101,7 @@ Scripts/Far/AirInPlay.cs         far
 Scripts/Air/AirShown.cs          far
 Scripts/Far/IAirMaker.cs         far
 Scripts/Air/CloudShadowsShown.cs shared
+Scripts/Air/LowHaze.cs           far
 Scripts/Air/GreatShadowNumbers.cs                near middle
 Scripts/Air/GreatShadowShown.cs                  near middle
 Scripts/Air/RocOutline.cs                        near middle

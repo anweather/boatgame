@@ -1565,6 +1565,7 @@
     <GameModuleFile Include="$(Game)Air/Atmosphere.cs"                                    Module="air" />
     <GameModuleFile Include="$(Game)Air/FarHaze.cs"                                       Module="air" />
     <GameModuleFile Include="$(Game)Air/GreatShadowNumbers.cs"                            Module="air" />
+    <GameModuleFile Include="$(Game)Air/LowHaze.cs"                                       Module="air" />
     <GameModuleFile Include="$(Game)Air/RocOutline.cs"                                    Module="air" />
     <GameModuleFile Include="$(Game)Air/RocSquare.cs"                                     Module="air" />
     <GameModuleFile Include="$(Game)Far/FarGrown.cs"                                      Module="far" />

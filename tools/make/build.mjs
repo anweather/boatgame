@@ -16,12 +16,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { lacking, shadersForMany } from '../lib/many-in-one-draw.mjs';
 
-const usage = `node tools/make/build.mjs [--single-looks] [--mountain] [--development]     (here: ${here.menu}, into ${here.folder})
+const usage = `node tools/make/build.mjs [--single-looks] [--mountain] [--low-haze] [--development]     (here: ${here.menu}, into ${here.folder})
     --single-looks: with the shaders that draw one new look of the sky or the sea without the others (-cloud-fluff alone) at its own cost; a build without them draws every mix of them too, by the shader that holds them all
     --mountain: with the clouds that pass in front of a mountain and lie round it, for the city above the clouds (tools/make/three-cities.mjs); a build without them has no shader for it
+    --low-haze: with the shaders that let the haze lie low (-low-haze), some twice as many of all that is drawn through the air; a build without them has none
     --development: a development build, the only kind that can record the shaders' forms (tools/measure/play/forms.mjs record); no release can ship it`;
 if (process.argv.includes('--help') || process.argv.includes('-h')) { console.log(usage); process.exit(0); }
-const single = process.argv.includes('--single-looks'), mountain = process.argv.includes('--mountain'), development = process.argv.includes('--development');
+const single = process.argv.includes('--single-looks'), mountain = process.argv.includes('--mountain'), lowHaze = process.argv.includes('--low-haze'), development = process.argv.includes('--development');
 onExit('build.mjs', 'build');
 
 claim('build.mjs');
@@ -39,12 +40,12 @@ try {
   const counts = new Map();
   for (const m of await editor.errors()) { const k = m.slice(0, 300); counts.set(k, (counts.get(k) ?? 0) + 1); }
   for (const [m, n] of [...counts].sort().slice(0, 5)) console.log(`${String(n).padStart(7)} ${m}`);
-  const stamp = { ...stampOf(root), looks: single ? 'each by itself too' : 'none, all or mixed', ...(development ? { development } : {}), ...(mountain ? { mountain } : {}) };
+  const stamp = { ...stampOf(root), looks: single ? 'each by itself too' : 'none, all or mixed', ...(development ? { development } : {}), ...(mountain ? { mountain } : {}), ...(lowHaze ? { lowHaze } : {}) };
   clearStamp(here.folder);
   const mark = buildMark(Date.now());
   await editor.evaluate(`UnityEngine.Debug.Log("${mark}"); return 1;`);
   const log = editor.text(await editor.evaluate('return UnityEngine.Application.consoleLogPath;')), pid = Number(await editor.evaluate('return System.Diagnostics.Process.GetCurrentProcess().Id;')), from = logSize(log);
-  await editor.evaluate(`UnityEditor.SessionState.SetBool(WindowsBuild.SingleLooksAsked, ${single}); UnityEditor.SessionState.SetBool(WindowsBuild.DevelopmentAsked, ${development}); UnityEditor.SessionState.SetBool(WindowsBuild.MountainAsked, ${mountain}); return 1;`);
+  await editor.evaluate(`UnityEditor.SessionState.SetBool(WindowsBuild.SingleLooksAsked, ${single}); UnityEditor.SessionState.SetBool(WindowsBuild.DevelopmentAsked, ${development}); UnityEditor.SessionState.SetBool(WindowsBuild.MountainAsked, ${mountain}); UnityEditor.SessionState.SetBool(WindowsBuild.LowHazeAsked, ${lowHaze}); return 1;`);
   let returned = false;
   const menu = editor.menu(here.menu, 900).then(() => { returned = true; });
   await builtOrQuiet({ ready: async () => returned && await editor.tryEvaluate('return 1;', { timeoutSeconds: 20 }) === 1, log: () => logSince(log, from), alive: () => alive(pid) });

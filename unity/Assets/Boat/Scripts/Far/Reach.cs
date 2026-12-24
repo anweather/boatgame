@@ -45,9 +45,16 @@ public static class Reach
         return (-a + Mathf.Sqrt(a * a + 4f * g * g * most)) / (2f * g * g);
     }
 
+    public static float AirSeenTo(Air air, float eye, float top)
+    {
+        if (!LowHaze.Asked || air.under || air.reach <= 0f) return AirSeenTo(air);
+        air.reach = 1f / LowHaze.LinearTo(air, eye, Mathf.Max(top, 0f), 0f, 0f);
+        return AirSeenTo(air);
+    }
+
     public static float MostSeen(IslandSeen plan) => plan.Tall || plan.Grown ? TallSeenTo : LowSeenTo;
 
-    public static float SeenTo(IslandSeen plan, Air air, float eye, float top) => Mathf.Min(Mathf.Min(MostSeen(plan), OverHorizon(eye, top)), AirSeenTo(air));
+    public static float SeenTo(IslandSeen plan, Air air, float eye, float top) => Mathf.Min(Mathf.Min(MostSeen(plan), OverHorizon(eye, top)), AirSeenTo(air, eye, top));
 
     public static float Tallest(IslandSeen plan) => plan.Tall ? plan.TallHighest + 40f : Mathf.Max(plan.Extent.peak, 4f) + PalmsTallest + (FarSights.SmokeShown ? FarSights.MostOver(plan) : 0f);
 

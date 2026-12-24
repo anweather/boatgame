@@ -18,6 +18,7 @@ Shader "Boat/Reef"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
             #pragma multi_compile_fragment _ GREAT_SHADOW
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -169,7 +170,7 @@ Shader "Boat/Reef"
                 lit *= lerp(0.16, 1.0, smoothstep(-0.7, 0.25, n.y));
                 half3 color = input.color.rgb * lit;
                 if (under)
-                    return half4(lerp(UnderWater(normalize(p - _WorldSpaceCameraPos), _EffectTime), color, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
+                    return half4(lerp(UnderWater(normalize(p - _WorldSpaceCameraPos), _EffectTime), color, AirSeenAt(p)), 1.0);
                 return half4(Aired(color, p), 1.0);
             }
             ENDHLSL

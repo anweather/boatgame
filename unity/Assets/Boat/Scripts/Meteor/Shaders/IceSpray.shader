@@ -13,6 +13,7 @@ Shader "Boat/IceSpray"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
@@ -88,7 +89,7 @@ Shader "Boat/IceSpray"
                 half3 lit = i.color.rgb * (sky * lerp(1.0, 0.62, under) + sun.color * (facing * 0.55 + through));
                 lit = lerp(lit, lit * half3(0.86, 0.94, 1.0), 1.0 - density);
                 lit = min(lit, 0.92);
-                return half4(AiredBy(lit, distance(i.world, _WorldSpaceCameraPos)), i.color.a * edge * density * 0.6);
+                return half4(AiredByAt(lit, i.world), i.color.a * edge * density * 0.6);
             }
             ENDHLSL
         }

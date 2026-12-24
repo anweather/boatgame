@@ -33,6 +33,7 @@ Shader "Boat/Ashore"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ LOW_HAZE
             #include "../../World/Shaders/FireLight.hlsl"
 
             struct Attributes
