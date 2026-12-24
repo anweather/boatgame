@@ -56,7 +56,15 @@ public static class RunBoats
         LayFloating(boat, at, turn);
     }
 
-    public static void MoveStopped(Boat boat, Vector3 at, Quaternion turn)
+    public static void Steer(Boat raft, float offWind)
+    {
+        var pilot = raft.GetComponent<Autopilot>();
+        if (pilot == null) pilot = raft.gameObject.AddComponent<Autopilot>();
+        pilot.offWind = offWind;
+        pilot.enabled = true;
+    }
+
+    static void MoveStopped(Boat boat, Vector3 at, Quaternion turn)
     {
         Move(boat, at, turn);
         Stop(boat);

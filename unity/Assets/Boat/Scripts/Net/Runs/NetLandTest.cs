@@ -41,7 +41,7 @@ public class NetLandTest : NetRun
     Vector3 Beach(Village village, float side)
     {
         var home = IslandPlan.Home(village.seed);
-        var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;
+        var way = RunPlaces.Seaward(village.seed);
         var across = Vector3.Cross(Vector3.up, way);
         var at = new Vector3(home.dockFrom.x, 0f, home.dockFrom.y) - way * 6f + across * side;
         at.y = home.Height(new Vector2(at.x, at.z)) + 0.6f;
@@ -71,8 +71,7 @@ public class NetLandTest : NetRun
         }
         if (step == 2 && raft != null)
         {
-            var home = IslandPlan.Home(village.seed);
-            Lay(raft, village.DockHead + new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized * 6000f);
+            Lay(raft, village.DockHead + RunPlaces.Seaward(village.seed) * 6000f);
             Debug.Log("NET LAND the host lays the raft 6 km off the village's dock");
             step = 20;
             return;
@@ -120,8 +119,7 @@ public class NetLandTest : NetRun
         }
         if (step == 5 && t > 68.0 && raft != null)
         {
-            var home = IslandPlan.Home(village.seed);
-            Lay(raft, village.DockHead + new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized * 250f);
+            Lay(raft, village.DockHead + RunPlaces.Seaward(village.seed) * 250f);
             Debug.Log("NET LAND the host lays the raft back 250 m off the village's dock");
             step = 6;
             return;

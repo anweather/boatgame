@@ -12,7 +12,7 @@ public static class CityDoorsFilm
     public static readonly string[] DuskKinds = { "rib house 1" };
     public const float DuskHour = 18.6f, LaneDoorsWithin = 12f, LaneLookFor = 6f, LaneLooksAlong = 60f;
     public const float FilmHour = 10.5f, StuckUnder = 0.3f, StuckFor = 3f, Settles = 0.5f;
-    public const float Before = 5f, Reach = 0.25f, WalkFor = 15f, LookFor = 1.2f, SaysEvery = 2f, TestAfter = 40f, InTheDoor = 0.25f;
+    public const float Reach = 0.25f, WalkFor = 15f, LookFor = 1.2f, SaysEvery = 2f, TestAfter = 40f, InTheDoor = 0.25f;
 
     public static string said = "";
     public static bool filming;

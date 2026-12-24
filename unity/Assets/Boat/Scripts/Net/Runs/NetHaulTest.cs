@@ -292,8 +292,7 @@ public class NetHaulTest : NetSteps
 
     static void Shore(Village village, out Vector3 beach, out Vector3 way, out Vector3 side)
     {
-        var home = IslandPlan.Home(village.seed);
-        way = new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;
+        way = RunPlaces.Seaward(village.seed);
         side = Vector3.Cross(Vector3.up, way);
         beach = village.Hearth + side * 22f;
     }

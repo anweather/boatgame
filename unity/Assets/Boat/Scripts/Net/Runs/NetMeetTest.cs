@@ -47,7 +47,7 @@ public class NetMeetTest : NetRun
             case Stage.Laying:
                 if (Net.ConnectedClientsIds.Count < 2 || t < LayFrom) return;
                 stage = Stage.Waiting;
-                s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
+                s.Strand(RunPlaces.OnTheDock, 0f);
                 if (!RunPlaces.OpenWater(Out, DeepUnder, 2500f, out var at, out _))
                 {
                     Debug.Log("NET MEET FAIL no open water found to lay the raft in");

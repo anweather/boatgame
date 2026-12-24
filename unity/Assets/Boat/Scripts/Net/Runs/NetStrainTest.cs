@@ -43,10 +43,7 @@ public class NetStrainTest : NetRun
             at.y = 0.2f;
             c.Place(raft, at, Quaternion.LookRotation(Vector3.Cross(toSea, Vector3.up), Vector3.up));
             raft.Sail.set = 1f;
-            var pilot = raft.GetComponent<Autopilot>();
-            if (pilot == null) pilot = raft.gameObject.AddComponent<Autopilot>();
-            pilot.offWind = 90f;
-            pilot.enabled = true;
+            RunBoats.Steer(raft, 90f);
             Debug.Log("NET STRAIN the host lays the raft 400 m off the dock, both aboard, her sail set, on a beam reach");
         }
         float t = (float)(GameClock.World - laidAt);
@@ -54,13 +51,7 @@ public class NetStrainTest : NetRun
         for (int i = 0; i < Winds.Length; i++) if (t >= Winds[i].from) phase = i;
         if (phase == windAt) return;
         windAt = phase;
-        if (theSky.Here) theSky.InScene.driveSea = false;
-        var sea = theSea.InScene;
-        var w = sea.weather;
-        w.windStrength = Winds[phase].wind;
-        w.windToward = new Vector2(toSea.x, toSea.z);
-        w.gusts = 0f;
-        sea.weather = w;
+        SetWind(theSky, theSea, Winds[phase].wind, new Vector2(toSea.x, toSea.z));
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET STRAIN the host sets the wind to level {0:0} at {1:0.0} s", Winds[phase].wind, t));
     }
 

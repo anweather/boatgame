@@ -1,4 +1,3 @@
-using System.Globalization;
 using UnityEngine;
 
 // A player standing still (-net-test-still, with other runs): this player looks nowhere in particular, its view not moved by the test after.

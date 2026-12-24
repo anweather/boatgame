@@ -81,7 +81,7 @@ public class NetFarTest : NetRun
         {
             settled = true;
             if (stormy) s.TestTake(Grip.Tiller, Vector2.zero);
-            else if (Village.Instance != null) s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
+            else if (Village.Instance != null) s.Strand(RunPlaces.OnTheDock, 0f);
             Debug.Log($"NET FAR {Named(host)} {(stormy ? "holds on aboard in the storm" : "stands on the village's dock")}");
             nextLog = System.Math.Ceiling(GameClock.World / Every) * Every;
         }

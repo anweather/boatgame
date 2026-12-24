@@ -43,14 +43,14 @@ public class NetTorchTest : NetSteps
         }
         if (host)
         {
-            Host(village);
+            Host();
             return;
         }
         if (GameClock.Time < stepAt || !Net.IsConnectedClient) return;
         Joiner(s, village, raft);
     }
 
-    void Host(Village village)
+    void Host()
     {
         if (Net.ConnectedClientsIds.Count < 2 || GameClock.Time < stepAt) return;
         var sky = theSky;

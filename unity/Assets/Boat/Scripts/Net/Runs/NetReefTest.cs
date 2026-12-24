@@ -112,7 +112,7 @@ public class NetReefTest : NetRun
                 ship.Afloat.Stir();
                 var out45 = at - inward * Short;
                 RunBoats.LayAwake(ship, new Vector3(out45.x, 0f, out45.y), Quaternion.LookRotation(new Vector3(inward.x, 0f, inward.y)));
-                s.Strand(dock + Vector3.up * 0.2f, 0f);
+                s.Strand(RunPlaces.OnTheDock, 0f);
                 Next(Step.Waiting, string.Format(CultureInfo.InvariantCulture, "the host lays the ship {0:0} m short of the reef at ({1:0}, {2:0}), {3:0} m from the village's dock, and stays on the dock", Short, at.x, at.y, (at - new Vector2(dock.x, dock.z)).magnitude));
                 return;
             case Step.Waiting:

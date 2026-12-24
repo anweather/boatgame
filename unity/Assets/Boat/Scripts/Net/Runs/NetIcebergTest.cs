@@ -61,7 +61,7 @@ public class NetIcebergTest : NetRun
         }
         if (step <= 2 && (!host || step == 2) && !ship.Stowed && GameClock.Time > (host ? 17f : 24f))
         {
-            s.Board(ship, ship.transform.TransformPoint(ShipPlan.Helm + new Vector3(host ? -1f : 1f, 0f, 2f)));
+            BoardByTheHelm(s, ship, host);
             s.TestMove(Vector2.zero);
             step = 3;
             return;
@@ -120,7 +120,7 @@ public class NetIcebergTest : NetRun
         if (rammed == 1 && host && GameClock.Time > LeaveAt && Village.Instance != null)
         {
             rammed = 2;
-            s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
+            s.Strand(RunPlaces.OnTheDock, 0f);
             Debug.Log($"NET ICEBERG the host leaves the ship for the village's dock, {Vector3.Distance(Village.Instance.DockHead, ship.transform.position):0} m off");
             return;
         }

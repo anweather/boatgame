@@ -39,10 +39,12 @@ GameObjects, one player hosting.
   feet, in the water, the deck they stand on). So the land and the boats name no type of this folder.
 - **Every boat** (`Every<Boat>.All`, `../World/Every.cs`): each boat joins in `OnEnable` and leaves in `OnDisable`;
   ordered by instance id, and a change makes a new list, so a list held is a snapshot and a loop over it never
-  breaks. It replaces the scene searches for boats (`FindObjectsByType<Boat>`) everywhere but `NetSession` (kept
+  breaks. It replaces the scene searches for boats (`FindObjectsByType<Boat>`) everywhere but `NetReport` (kept
   clear of R03).
 - `NetSession`: host or join, by address or by a Relay join code; the debug
   panel's buttons, and command-line flags for tests.
+- `NetReport`: the line a second each machine writes of what it sees (`-net-report`), a method a part of it, which
+  `tools/lib/reports.mjs` reads: change the two together.
 - **A slow joiner is waited for** (B505, `JoinWait.cs`, plain, `core/Tests.Net/JoinWaitTests.cs`): `NetSession.Prepare`
   sets the approval's wait (`ClientConnectionBufferTimeout`, 90 s; the scene's 10 s dropped a joiner growing the home
   island near a great city for 27 s, "ClosedByRemote") and the transport's silence (`DisconnectTimeoutMS`, 60 s; 30 s left 3 to spare).

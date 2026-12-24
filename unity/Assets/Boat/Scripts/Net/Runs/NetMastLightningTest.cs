@@ -49,7 +49,7 @@ public class NetMastLightningTest : NetRun
         if (!boarded && !ship.Stowed && (!host || moved) && GameClock.Time > (host ? 16f : 22f))
         {
             boarded = true;
-            s.Board(ship, ship.transform.TransformPoint(ShipPlan.Helm + new Vector3(host ? -1f : 1f, 0f, 2f)));
+            BoardByTheHelm(s, ship, host);
             s.TestMove(Vector2.zero);
             Debug.Log($"NET MASTGLOW {Named(host)} boards the ship");
             return;

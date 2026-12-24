@@ -42,7 +42,7 @@ public class NetLightningTest : NetRun
         }
         if (step <= 1 && !ship.Stowed && ps != null && GameClock.Time > (host ? 16f : 22f))
         {
-            s.Board(ship, ship.transform.TransformPoint(ShipPlan.Helm + new Vector3(host ? -1f : 1f, 0f, 2f)));
+            BoardByTheHelm(s, ship, host);
             s.TestMove(Vector2.zero);
             step = 2;
             return;

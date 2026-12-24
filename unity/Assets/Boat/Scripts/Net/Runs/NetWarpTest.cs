@@ -1,4 +1,3 @@
-using System.Globalization;
 using UnityEngine;
 
 // Jumps and hurried time with two players (net.mjs warp, -net-test-warp): once both are in, the host jumps to the village, hurries the game, then jumps to the storm, logging NET WARP and NET FASTER.

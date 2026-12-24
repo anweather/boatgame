@@ -1,4 +1,3 @@
-using System.Globalization;
 using UnityEngine;
 
 // The joiner taking the tiller (net.mjs, the plain run, -net-test-tiller): 8 s in, the joiner takes the raft's tiller and puts it hard over.

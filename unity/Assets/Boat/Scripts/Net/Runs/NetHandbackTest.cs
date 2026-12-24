@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
@@ -185,7 +184,7 @@ public class NetHandbackTest : NetRun
 
     static void Ashore(Sailor s)
     {
-        s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
+        s.Strand(RunPlaces.OnTheDock, 0f);
         Debug.Log("NET HANDBACK the host goes to the village's dock, so the joiner's machine runs the ship");
     }
 

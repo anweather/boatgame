@@ -37,6 +37,19 @@ public abstract class NetRun : MonoBehaviour
         return null;
     }
 
+    protected static void BoardByTheHelm(Sailor s, Boat ship, bool host) =>
+        s.Board(ship, ship.transform.TransformPoint(ShipPlan.Helm + new Vector3(host ? -1f : 1f, 0f, 2f)));
+
+    protected static void SetWind(ISky sky, ISea sea, float strength, Vector2 toward)
+    {
+        if (sky.Here) sky.InScene.driveSea = false;
+        var weather = sea.InScene.weather;
+        weather.windStrength = strength;
+        weather.windToward = toward;
+        weather.gusts = 0f;
+        sea.InScene.weather = weather;
+    }
+
     protected static bool Due(ref double next, double every)
     {
         if (GameClock.Now < next) return false;

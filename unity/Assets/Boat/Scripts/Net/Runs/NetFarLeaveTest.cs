@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
@@ -103,7 +102,7 @@ public class NetFarLeaveTest : NetRun
     {
         if (raft == null || Net.ConnectedClientsIds.Count < 2 || GameClock.Time < LayFrom) return;
         laid = true;
-        s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
+        s.Strand(RunPlaces.OnTheDock, 0f);
         if (!RunPlaces.OpenWater(Out, DeepUnder, 2000f, out var at, out var way))
         {
             Debug.Log("NET FARLEAVE no open water found to lay the raft in");

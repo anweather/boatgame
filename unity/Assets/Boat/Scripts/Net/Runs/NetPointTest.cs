@@ -13,7 +13,7 @@ public class NetPointTest : NetRun
     int measured = -1, stood = -1;
     Transform fin, reef;
 
-    static Vector3 Seaward() => IslandPlan.Home(Village.Instance.seed) is var home ? new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized : Vector3.forward;
+    static Vector3 Seaward() => RunPlaces.Seaward(Village.Instance.seed);
 
     static Vector3 Off(Boat raft, float turn, float range)
     {

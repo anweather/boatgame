@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
@@ -70,7 +69,7 @@ public class NetHandoverTest : NetRun
                 }
                 if (GameClock.Time - hereSince < HoldFor) return;
                 stage = Stage.Back;
-                s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
+                s.Strand(RunPlaces.OnTheDock, 0f);
                 Debug.Log("NET HANDOVER the host goes back to the village's dock");
                 return;
             case Stage.Back:
@@ -95,7 +94,7 @@ public class NetHandoverTest : NetRun
     {
         if (Net.ConnectedClientsIds.Count < 2 || GameClock.Time < LayFrom) return;
         stage = Stage.Waiting;
-        s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
+        s.Strand(RunPlaces.OnTheDock, 0f);
         if (!RunPlaces.OpenWater(Out, DeepUnder, 2500f, out var at, out _))
         {
             Debug.Log("NET HANDOVER FAIL no open water found to lay the raft in");

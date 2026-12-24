@@ -83,7 +83,7 @@ public class NetAgroundTest : NetRun
         if (host && laid < phase)
         {
             laid = phase;
-            if (phase == 0 && !BothAboard) s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
+            if (phase == 0 && !BothAboard) s.Strand(RunPlaces.OnTheDock, 0f);
             bool found = phase == 0 ? Reef(out var at, out var way) : Floe(out at, out way);
             if (!found)
             {

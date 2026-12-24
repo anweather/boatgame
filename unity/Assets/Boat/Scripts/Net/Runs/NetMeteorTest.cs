@@ -87,7 +87,7 @@ public class NetMeteorTest : NetRun
         }
         if (step == 30 && !ship.Stowed && ps != null && t > (host ? 54.0 : 58.0))
         {
-            s.Board(ship, ship.transform.TransformPoint(ShipPlan.Helm + new Vector3(host ? -1f : 1f, 0f, 2f)));
+            BoardByTheHelm(s, ship, host);
             s.TestMove(Vector2.zero);
             step = 31;
             return;

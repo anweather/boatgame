@@ -64,8 +64,7 @@ public class NetChafeTest : NetRun
 
     static Vector3 ToSea(Village village)
     {
-        var plan = IslandPlan.Home(village.seed);
-        return new Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized;
+        return RunPlaces.Seaward(village.seed);
     }
 
     void Lay(Boat raft)
@@ -86,13 +85,7 @@ public class NetChafeTest : NetRun
 
     void Steady(Boat raft, Vector3 toSea)
     {
-        var sea = theSea.InScene;
-        if (theSky.Here) theSky.InScene.driveSea = false;
-        var w = sea.weather;
-        w.windStrength = Wind;
-        w.windToward = new Vector2(toSea.x, toSea.z);
-        w.gusts = 0f;
-        sea.weather = w;
+        SetWind(theSky, theSea, Wind, new Vector2(toSea.x, toSea.z));
         var pilot = raft.GetComponent<Autopilot>();
         if (pilot == null) pilot = raft.gameObject.AddComponent<Autopilot>();
         pilot.offWind = 90f;

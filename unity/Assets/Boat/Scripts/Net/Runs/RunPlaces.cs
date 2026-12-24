@@ -14,6 +14,8 @@ public static class RunPlaces
         return new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;
     }
 
+    public static Vector3 OnTheDock => Village.Instance.DockHead + Vector3.up * 0.2f;
+
     public static bool OpenWater(float off, float deepUnder, float plansWithin, out Vector3 at, out Vector3 way)
     {
         var dock = Village.Instance.DockHead;

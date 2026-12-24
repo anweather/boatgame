@@ -86,18 +86,11 @@ public class NetOwnRaftTest : NetRun
     {
         if (step == 1 && GameClock.Time > 28f && !a.Stowed && !b.Stowed && own.Book.OwnerOf(own.IndexOf(b)) != null && (moored || own.Book.OwnerOf(0) != null))
         {
-            if (theSky.Here) theSky.InScene.driveSea = false;
-            var sea = theSea.InScene;
-            var w = sea.weather;
-            w.windStrength = Wind;
-            w.windToward = new Vector2(0f, -1f);
-            w.gusts = 0f;
-            sea.weather = w;
+            SetWind(theSky, theSea, Wind, new Vector2(0f, -1f));
             if (moored)
             {
                 var village = Village.Instance;
-                var plan = IslandPlan.Home(village.seed);
-                var way = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized;
+                var way = RunPlaces.Seaward(village.seed);
                 own.Lay(b, village.DockHead + way * 30f, Quaternion.LookRotation(way, Vector3.up));
                 Debug.Log("NET OWN the host tows the joiner's raft clear of the dock, 30 m off its head");
             }
@@ -213,10 +206,7 @@ public class NetOwnRaftTest : NetRun
 
     static void Sail(Boat raft, float offWind)
     {
-        var pilot = raft.GetComponent<Autopilot>();
-        if (pilot == null) pilot = raft.gameObject.AddComponent<Autopilot>();
-        pilot.offWind = offWind;
-        pilot.enabled = true;
+        RunBoats.Steer(raft, offWind);
         if (raft.Sail != null) raft.Sail.set = 1f;
     }
 
