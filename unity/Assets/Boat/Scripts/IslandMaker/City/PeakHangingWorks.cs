@@ -239,8 +239,9 @@ public static class PeakHangingWorks
         foreach (float x in new[] { -H, H })
             foreach (float z in new[] { -H, H })
             {
-                PeakParts.Pole(g, At(x, -0.15f, z), At(x, 1.12f, z), 0.05f);
-                PeakParts.Line(g, At(x, 1.05f, z), At(0f, 3.4f, 0f), 0f, 0.03f);
+                PeakParts.Knotted(g, At(x, -0.15f, z), At(x, 1.12f, z), 0.042f, 4);
+                PeakParts.Line(g, At(x, 1.05f, z), At(0f, 3.4f, 0f), 0f, 0.016f);
+                foreach (float y in new[] { 0.42f, 0.9f, 1.05f }) PeakParts.Lashed(g, At(x, y, z), 0.058f, 0.09f);
             }
         foreach (float y in new[] { 0.18f, 0.36f, 0.54f, 0.72f, 0.9f })
         {
@@ -464,6 +465,12 @@ public static class PeakHangingWorks
     static void Ledges(Action<string, Vector3, Action<Vector3>> put)
     {
         const float High = PeakRock.HomesHigh;
+        put("the reader's bench", PeakHanging.ReadersBench, at =>
+        {
+            var turn = Quaternion.Euler(0f, 67f, 0f);
+            r.near.Add(new KitSolid(SolidShape.Box, PeakParts.Pale, -1, at + Vector3.up * 0.43f, new Vector3(2.1f, 0.07f, 0.44f), turn, 0));
+            foreach (float x in new[] { -0.75f, 0.75f }) PeakParts.Rock(g, at + turn * new Vector3(x, 0.2f, 0f), 0.25f, x > 0f ? 5 : 9);
+        });
         put("bean baskets", new Vector3(86.4f, High, 90.9f), at =>
         {
             for (int k = 0; k < 9; k++)

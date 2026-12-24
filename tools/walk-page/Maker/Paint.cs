@@ -118,7 +118,7 @@ public static class Paint
             float N(int k) => float.Parse(f[k], System.Globalization.CultureInfo.InvariantCulture);
             var from = KitPaintings.Of("kit." + f[1]) ?? throw new ArgumentException($"no painting {f[1]}");
             foreach (var (name, i) in looks.Where(l => System.Text.RegularExpressions.Regex.IsMatch(l.Key, "^(" + f[0] + ")$")))
-                if (!lies.ContainsKey(i)) lies[i] = new { look = i, painting = Of(from), across = N(2), up = N(3), walls = f.Contains("walls"), much = f.Length > 4 && float.TryParse(f[4], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float much) ? much : 1f };
+                if (!lies.ContainsKey(i) || f.Contains("along")) lies[i] = new { look = i, painting = Of(KitPaintings.Of(name) ?? from), across = N(2), up = N(3), walls = f.Contains("walls"), along = f.Contains("along"), much = f.Length > 4 && float.TryParse(f[4], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float much) ? much : 1f };
         }
         string file = Path.Combine(folder, "sheet.rgb");
         if (File.Exists(file)) File.Delete(file);

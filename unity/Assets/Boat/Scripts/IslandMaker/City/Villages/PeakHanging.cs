@@ -109,6 +109,8 @@ public static class PeakHanging
         new(0.085f, new(161.4f, 7.3f, 98.4f), new(160.7f, 6.35f, 83.2f)),
     };
 
+    public static readonly Vector3 ReadersBench = new(63f, 26.94f, 69.2f);
+
     public static readonly (Vector3 a, Vector3 b, float drop)[] Nets =
     {
         (new(76f, 47.5f, 104.5f), new(86f, 48.4f, 105f), 5.6f), (new(87f, 48.6f, 105.2f), new(97.4f, 49.2f, 106f), 5.8f), (new(98.6f, 49.4f, 106.2f), new(109f, 48.8f, 106.4f), 5.6f), (new(125f, 48f, 104.6f), new(136f, 48.8f, 104f), 5.8f), (new(137f, 48.8f, 104f), new(148f, 47.6f, 104.6f), 5.6f),

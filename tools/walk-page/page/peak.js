@@ -188,7 +188,7 @@ out vec4 colour;
 void main() {
   float s = more.x - clock * (0.7 + 1.1 * more.z), fast = more.z;
   float a = noise(vec2(s * 5.0, more.y * 2.2 + 3.0)), b = noise(vec2(s * 13.0, more.y * 5.0)), c = noise(vec2(s * 5.4, more.y * 2.2 + 3.0));
-  vec3 way = normalize(cross(dFdx(at), dFdy(at)));
+  vec3 way = normalize(cross(dFdx(at), dFdy(at)) + vec3(0.0, 1e-9, 0.0));
   if (way.y < 0.0) way = -way;
   vec3 n = normalize(way + vec3((a - 0.5) * 0.7 + (b - 0.5) * 0.5, 0.0, (a - c) * 2.0 + (b - 0.5) * 0.5)), ray = normalize(at - eye), back_ = reflect(ray, n);
   back_.y = abs(back_.y);
@@ -247,7 +247,7 @@ uniform float trail;
 in vec3 at, part;
 out vec4 colour;
 void main() {
-  vec3 n = normalize(cross(dFdx(at), dFdy(at)));
+  vec3 n = normalize(cross(dFdx(at), dFdy(at)) + vec3(0.0, 1e-9, 0.0));
   if (dot(n, eye - at) < 0.0) n = -n;
   float through = clamp(-dot(n, sunWay), 0.0, 1.0), rib = trail > 0.5 ? 0.0 : max(smoothstep(0.03, 0.012, abs(part.x)), smoothstep(0.035, 0.015, abs(part.y - 0.18)));
   vec3 own = mix(tint, vec3(0.16, 0.12, 0.08), rib * 0.8);
@@ -263,7 +263,7 @@ layout(location=0) in vec3 place;
 layout(location=1) in vec4 other;
 out vec3 at;
 void main() {
-  vec3 way = normalize(other.xyz - place + 1e-5), side = normalize(cross(way, eye - place)), p = place + side * other.w * max(0.012, distance(eye, place) * 0.00055);
+  vec3 way = normalize(other.xyz - place + 1e-5), side = normalize(cross(way, eye - place) + vec3(0.0, 1e-6, 0.0)), p = place + side * other.w * max(0.012, distance(eye, place) * 0.00055);
   at = p;
   gl_Position = seen * vec4(p, 1.0);
 }`,
@@ -314,7 +314,7 @@ function buffered(gl, data, sizes, use = gl.STATIC_DRAW) {
 
 export class Clouds {
   constructor(gl, small) {
-    Object.assign(this, { gl, small, data: billows(), marched: linked(gl, program(gl, marched)), laid: linked(gl, program(gl, laid)), empty: gl.createVertexArray(), tips: [[-6200, 5600, -170, 0.95], [-11800, 1900, 60, 0.72], [-7900, -8800, -240, 0.9], [2900, -9900, -90, 0.86], [12800, -11800, 190, 0.62], [14500, 2600, 20, 0.8], [-19500, -6900, 320, 0.55]] });
+    Object.assign(this, { gl, small, data: billows(), soon: program(gl, marched), told: gl.getExtension('KHR_parallel_shader_compile'), laid: linked(gl, program(gl, laid)), empty: gl.createVertexArray(), tips: [[-6200, 5600, -170, 0.95], [-11800, 1900, 60, 0.72], [-7900, -8800, -240, 0.9], [2900, -9900, -90, 0.86], [12800, -11800, 190, 0.62], [14500, 2600, 20, 0.8], [-19500, -6900, 320, 0.55]] });
     const t = (this.picture = gl.createTexture());
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, Wide, Wide, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.data);
@@ -358,7 +358,15 @@ export class Clouds {
     return [beat(0), beat(1)];
   }
 
+  ready() {
+    if (this.marched) return true;
+    if (this.told && !this.gl.getProgramParameter(this.soon, this.told.COMPLETION_STATUS_KHR)) return false;
+    this.marched = linked(this.gl, this.soon);
+    return true;
+  }
+
   draw(all, [wide, deep], counted, { swells, night }) {
+    if (!this.ready()) return;
     const { gl } = this, share = this.small ? 0.42 : 0.5, [one, two] = this.strikes(all.clock, night);
     if (all.inCloud > 0.985) return;
     this.into(Math.round(wide * share), Math.round(deep * share));
@@ -388,7 +396,7 @@ export class Clouds {
     const { gl } = this;
     for (const t of [this.picture, this.made]) gl.deleteTexture(t);
     gl.deleteFramebuffer(this.frame);
-    for (const s of [this.marched, this.laid]) gl.deleteProgram(s.p);
+    for (const p of [this.soon, this.laid.p]) gl.deleteProgram(p);
   }
 }
 
@@ -408,7 +416,8 @@ export class Peak {
     this.inCloud = deep;
     this.top = top;
     if (deep <= 0) return h;
-    const lit = [0, 1, 2].map((c) => (h.mean[c] * 0.62 + h.sunLight[c] * 0.13) * light), gold = Smooth((y - (top - 60)) / 60);
+    const lit = [0, 1, 2].map((c) => h.mean[c] * 0.79 * light), gold = Smooth((y - (top - 60)) / 60);
+    this.grey = lit.map((v, c) => v + gold * h.sunLight[c] * 0.12);
     for (const k of ['high', 'low']) h[k] = h[k].map((v, c) => mix(v, lit[c] + gold * h.sunLight[c] * 0.12, deep));
     h.glow = h.glow.map((v) => mix(v, v * 0.35 * gold, deep));
     h.sunLight = h.sunLight.map((v) => v * mix(1, 0.05 + 0.3 * gold, deep));
@@ -419,7 +428,7 @@ export class Peak {
   }
 
   given(all) {
-    const lit = [0, 1, 2].map((c) => 0.93 * (all.skyMean[c] * 0.85 + all.sunLight[c] * 0.3));
+    const lit = [0, 1, 2].map((c) => mix(0.93 * (all.skyMean[c] * 0.85 + all.sunLight[c] * 0.3), this.grey?.[c] ?? 0, this.inCloud));
     Object.assign(all, { inCloud: this.inCloud, cloudTop: this.top, cloudLit: lit });
   }
 
@@ -492,6 +501,8 @@ export class Peak {
 
 export const Rise = 742, Lasts = 74, Grey = 26;
 
+export const Outward = [Math.atan2(-94, -42), 0.1], turnsTo = (left) => Smooth((7 - left) / 6);
+
 export class Lift {
   constructor(said) {
     Object.assign(this, { said, s: 0, away: false });
@@ -504,6 +515,10 @@ export class Lift {
 
   get there() {
     return this.s >= Lasts;
+  }
+
+  get left() {
+    return Lasts - this.s;
   }
 
   step(dt, body, [vx, vz]) {

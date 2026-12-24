@@ -10,7 +10,7 @@ import { Firm, Slides } from './manners.js';
 import { Marks } from './marks.js';
 import { Finds } from './finds.js';
 import { Evening, goneAt } from './evening.js';
-import { Falls, Lift } from './peak.js';
+import { Falls, Lift, Outward, turnsTo } from './peak.js';
 import { Sits } from './sits.js';
 import './sound.js';
 import './talk.js';
@@ -142,6 +142,11 @@ async function enter(place, from = null, skips = false) {
     state.evening = sets ? new Evening(sets, Date.now() / 1000) : null;
     state.nights = !!(sets || town.facts.nights || town.facts.hours.after);
     drawn.lift = town.facts.peak && !from ? new Lift(town.facts.peak) : null;
+    state.rides = null;
+    if (drawn.lift) {
+      state.rides = { yaw: state.yaw, pitch: state.pitch };
+      Object.assign(state, { yaw: Outward[0], pitch: Outward[1] });
+    }
     state.falls = null;
     const dawns = !!town.facts.hours.before;
     $('hour-said').replaceChildren(...[...(dawns ? ['Dawn'] : []), 'Noon', 'Low sun', 'Dusk', ...(state.nights ? ['Night'] : [])].map((n) => Object.assign(document.createElement('span'), { textContent: n })));
@@ -266,6 +271,7 @@ function wish() {
   if (state.keys.has('KeyS') || state.keys.has('ArrowDown')) z--;
   if (state.keys.has('KeyD')) x++;
   if (state.keys.has('KeyA')) x--;
+  if (state.keys.has('ArrowLeft') || state.keys.has('ArrowRight')) state.rides = null;
   if (state.keys.has('ArrowLeft')) state.yaw -= 0.03;
   if (state.keys.has('ArrowRight')) state.yaw += 0.03;
   let much = x || z ? 1 : 0;
@@ -443,6 +449,12 @@ function fell(begins) {
 
 function lifted_(dt, vx, vz) {
   drawn.lift.step(dt, body, [vx, vz]);
+  const { rides } = state;
+  if (rides) {
+    const was = rides.u ?? 0, u = (rides.u = turnsTo(drawn.lift.left)), part = u < 1 ? (u - was) / (1 - was) : 1, off = Math.atan2(Math.sin(rides.yaw - state.yaw), Math.cos(rides.yaw - state.yaw));
+    state.yaw += off * part;
+    state.pitch += (rides.pitch - state.pitch) * part;
+  }
   state.high = body.at[1];
   if (!drawn.lift.there) return;
   drawn.lift = null;
@@ -537,6 +549,7 @@ together.eveningSaid = (said) => {
 };
 
 function turnBy(dx, dy, k) {
+  state.rides = null;
   state.yaw += dx * k;
   state.pitch = Math.max(-1.45, Math.min(1.45, state.pitch - dy * k));
 }

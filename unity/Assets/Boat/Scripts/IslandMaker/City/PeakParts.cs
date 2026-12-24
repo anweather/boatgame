@@ -35,6 +35,19 @@ public static class PeakParts
 
     public static void Pole(Grown g, Vector3 a, Vector3 b, float thick, string look = Cane, int sides = 6) => g.Tube(new[] { a, b }, t => thick * (1.04f - 0.12f * t), sides, (_, _) => look);
 
+    public static void Knotted(Grown g, Vector3 a, Vector3 b, float thick, int knots, string look = Cane)
+    {
+        var along = new List<(float t, float by)> { (0f, 1f) };
+        for (int k = 1; k <= knots; k++)
+        {
+            float t = k / (knots + 1f) + 0.03f * (U(k, knots, 9761) - 0.5f);
+            along.AddRange(new[] { (t - 0.012f, 1f), (t, 1.24f), (t + 0.012f, 1f) });
+        }
+        along.Add((1f, 0.94f));
+        var by = along.Select(p => p.by).ToArray();
+        g.Tube(along.Select(p => Vector3.Lerp(a, b, p.t)).ToArray(), t => thick * by[Mathf.Clamp(Mathf.RoundToInt(t * (by.Length - 1)), 0, by.Length - 1)], 7, (_, _) => look);
+    }
+
     public static void Line(Grown g, Vector3 a, Vector3 b, float sag, float thick = 0.022f, int parts = 5, string look = Rope)
     {
         if (sag <= 0f) parts = 1;
