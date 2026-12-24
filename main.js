@@ -6,7 +6,7 @@ import { Body, Eye, Ladder, Run, Solid, Walk } from './body.js';
 import { Folk } from './people.js';
 import { Together, Who } from './friends.js';
 import { Life } from './life.js';
-import { Firm, Slides } from './manners.js';
+import { Slides } from './manners.js';
 import { Marks } from './marks.js';
 import { Finds } from './finds.js';
 import { Evening, goneAt } from './evening.js';
@@ -20,7 +20,7 @@ const state = { t: 0.5, want: 0.5, yaw: 0, pitch: 0, keys: new Set(), stick: nul
 const canvas = $('view');
 const together = new Together({ onChange: () => company() }), marks = new Marks($('marks')), finds = new Finds($('birds'), $('house')), sits = new Sits($('sits'), touch), DayLasts = 1200;
 sits.markOf = (who) => Who[who].mark;
-let slides = new Slides(), firm = new Firm(), drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, key = null, first = null, voyage = null, setsOut = null;
+let slides = new Slides(), drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, key = null, first = null, voyage = null, setsOut = null;
 const Crossing = { 'the-cay': 'the-crossing', 'home-village': 'the-crossing' }, ByTheRaft = { eye: [161.2, 183.4], look: [160, 191.2] };
 
 const shown = (id, on) => $(id).classList.toggle('on', on);
@@ -122,7 +122,11 @@ async function enter(place, from = null, skips = false) {
     const here = { key: place.key, place, town, drawn, solid, body };
     if (Crossing[place.key] && (voyage || place.key === 'the-cay' || place.key === setsOut)) await sails(here, told, skips);
     people ??= Folk.fetched(state.people).catch(() => null);
-    people.then(() => town.follows?.()).then((bytes) => bytes && drawn.town === town && drawn.comes(bytes)).catch((e) => console.error(e));
+    people.then(() => town.follows?.()).then((bytes) => {
+      if (!bytes || drawn.town !== town) return;
+      drawn.comes(bytes);
+      here.solid.gathers();
+    }).catch((e) => console.error(e));
     peoples(here).then((came) => came && drawn.town === town && lived(here, came));
     Object.assign(state, { sat: null, climb: null, ladder: null, hourTurn: 0, wakes: skips ? null : town.facts.wakes });
     key = place.key;
@@ -283,6 +287,7 @@ function frame(now) {
   const at = body.at;
   voyage?.before(dt, now);
   for (const c of solid.near(at[0], at[2], 2.5)) if (!c.solid) drawn.near(c, solid);
+  drawn.town.gorge?.hangs((Date.now() / 1000) % 86400, [body.at, ...[...together.friends.values()].flatMap((f) => (f.at ? [f.at] : []))], dt);
   if (!state.held) moved(dt);
   jumped = false;
   timeRuns(dt);
@@ -395,11 +400,16 @@ function moved(dt) {
     return;
   }
   if (voyage?.moves(dt, vx, vz, jumped, body, state.high)) return;
+  const { gorge } = drawn.town;
+  if (gorge) body.water = gorge.water(body.at[0], body.at[2]) ?? drawn.town.facts.water;
+  if (gorge?.walks(dt, vx, vz, jumped, body)) {
+    state.air = body.stands ? 0 : state.air + dt;
+    state.high += (body.at[1] - state.high) * (1 - Math.exp(-dt * 16));
+    return;
+  }
   const was = [...body.at], high = state.high;
   const [gx, gz] = life && body.stands ? slides.bent(body, state.low, [vx, vz], dt, life.all) : [vx, vz];
   body.step(dt, gx * dt, gz * dt, jumped);
-  if (life && body.stands) firm.holds(body, was, life.all, [vx, vz], dt);
-  voyage?.keepsOff(body);
   const up = body.at[1] - was[1], far = Math.hypot(body.at[0] - was[0], body.at[2] - was[2]);
   if (up > 0.5 && up < 3 && far < 1.2) state.climb = { from: [was[0], high, was[2]], u: 0 };
   state.air = body.stands || body.swims ? 0 : state.air + dt;

@@ -6,9 +6,7 @@ const Marks = {
   puts: '<path d="M0 -11V-5M-3 -8H3"/><circle cy="3" r="4.5" class="full"/><circle cy="3" class="taps" r="8"/>',
   tiller: '<path d="M-8 6L4 -4"/><circle cx="6" cy="-6" r="3" class="full"/>',
   sail: '<path d="M0 9V-9M-7 -8H7M-6 -8V4H6V-8"/>',
-  oars: '<g class="strokes"><path d="M-2 -9L-6 2M2 -9L6 2"/><path class="wide" d="M-6 3L-8 9M6 3L8 9"/></g>',
-  rises: '<circle cx="0" cy="-7" r="2.6" class="full"/><path d="M0 -4V4M0 4L-3 11M0 4L3 11M-4 0L0 -2L4 0"/><path class="pushes" d="M9 6V-8M6 -5L9 -8L12 -5"/>',
-  eye: '<path d="M-10 0Q0 -9 10 0Q0 9 -10 0Z"/><circle r="3" class="full"/>',
+  oars: '<path d="M-2 -9L-6 2M2 -9L6 2"/><path class="wide" d="M-6 3L-8 9M6 3L8 9"/>',
   hand: '<path d="M-6 9V-1M-6 -1L-8 -5M-3 -1V-9M0 -1V-10M3 -1V-9M6 1V-6M-6 9H6V1"/>',
 };
 const Ways = { side: '<path d="M-30 0L-23 -6M-30 0L-23 6M30 0L23 -6M30 0L23 6"/>', up: '<path d="M0 -30L-6 -23M0 -30L6 -23M0 30L-6 23M0 30L6 23"/>' };

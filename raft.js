@@ -1,4 +1,4 @@
-// The raft drawn: her logs, mast and oars as the kit made them (raft.json), the steering oar about its pivot, the yard and the cloth as the rules shaped it this frame, the two sheets, the pennant at her masthead and the ribbon on her mast at the eye's height, which tells of a squall (the game's SquallSigns). Her own shadow is the sail's alone, worked out where the sun's ray meets the cloth.
+// The raft drawn: her logs, mast and oars as the kit made them (raft.json), the steering oar about its pivot, the yard and the cloth as the rules shaped it this frame, the two sheets, the pennant at her masthead. Her own shadow is the sail's alone, worked out where the sun's ray meets the cloth.
 import { linked, program, told } from './gl.js';
 import { Ropes } from './ropes.js';
 import { shared } from './shaders.js';
@@ -75,7 +75,7 @@ void main() {
 }`,
 };
 
-const RibbonHigh = 1.3, RibbonLong = 0.8, still = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+const still = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
 export class Raft {
   constructor(gl, told_) {
@@ -86,8 +86,8 @@ export class Raft {
       const a = j * (across + 1) + i, b = a + across + 1;
       tri.push(a, b, a + 1, a + 1, b, b + 1);
     }
-    for (const from of [many, many + 14]) for (let i = 0; i < 6; i++) tri.push(...[0, 1, 2, 2, 1, 3].map((k) => from + i * 2 + k));
-    this.data = new Float32Array((many + 28) * 9);
+    for (let i = 0; i < 6; i++) tri.push(...[0, 1, 2, 2, 1, 3].map((k) => many + i * 2 + k));
+    this.data = new Float32Array((many + 14) * 9);
     Object.assign(this, { many, clothCount: tri.length, clothVao: gl.createVertexArray(), clothBuffer: gl.createBuffer() });
     gl.bindVertexArray(this.clothVao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.clothBuffer);
@@ -114,7 +114,7 @@ export class Raft {
     return { vao, count: corners };
   }
 
-  shaped({ pose, points, turn, ahead, helm, blows, ribbon, now, hand }) {
+  shaped({ pose, points, turn, ahead, helm, blows, now, hand }) {
     const { data, told: t, many } = this, a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), wide = t.across + 1, lies = this.fallen ?? 0, fc = Math.cos(lies), fs = Math.sin(lies), falls = ([x, y, z]) => [x * fc - y * fs, x * fs + y * fc, z], out = (k) => falls([points[k * 3] * c + points[k * 3 + 2] * s, points[k * 3 + 1], points[k * 3 + 2] * c - points[k * 3] * s + t.mast[2]]);
     for (let k = 0; k < many; k++) data.set(out(k), k * 9);
     const at = (k) => [data[k * 9], data[k * 9 + 1], data[k * 9 + 2]];
@@ -127,18 +127,13 @@ export class Raft {
       const u = i / 6, far = 0.62 * u, waves = Math.sin(u * 8 - now * (5 + strong)) * 0.06 * u;
       for (let e = 0; e < 2; e++) data.set([...falls([way[0] * far * (1 - limp) - way[1] * waves, t.top - 0.03 - e * (0.16 - 0.1 * u) - far * limp + waves * 0.3, t.mast[2] + way[1] * far * (1 - limp) + way[0] * waves]), -way[1], 0.15, way[0], u, e, 1], (many + i * 2 + e) * 9);
     }
-    const pulled = ribbon?.pulled ?? Math.min(1, Math.max(0, (strong - 0.5) / 8.5)), swings = Math.PI * (ribbon?.back ?? 0) + (0.07 + 0.25 * pulled) * Math.sin(now * (3 + 15 * pulled)), rc = Math.cos(swings), rs = Math.sin(swings), to = [way[0] * rc + way[1] * rs, way[1] * rc - way[0] * rs], hangs = 1.45 * (1 - pulled);
-    for (let i = 0; i < 7; i++) {
-      const u = i / 6, bent = Math.min(1.5, hangs * (0.5 + 0.8 * u)), waves = Math.sin(u * 7 - now * (4 + 14 * pulled)) * (0.02 + 0.07 * pulled) * u, flat = 0.06 + RibbonLong * u * Math.cos(bent), low = RibbonLong * u * Math.sin(bent);
-      for (let e = 0; e < 2; e++) data.set([...falls([0.05 + to[0] * flat - to[1] * waves, RibbonHigh - e * 0.12 * (1 - 0.4 * u) - low + waves * 0.3, t.mast[2] + to[1] * flat + to[0] * waves]), -to[1], 0.15, to[0], u, e, 1], (many + 14 + i * 2 + e) * 9);
-    }
     const h = (helm * Math.PI) / 180, k = [Math.cos(h), Math.sin(h)], [x, y, z] = t.pivot;
     Object.assign(this, {
       pose, body: pose.matrix(), turn: [s, c],
       helmAt: new Float32Array([k[0], 0, -k[1], 0, 0, 1, 0, 0, k[1], 0, k[0], 0, x, y, z, 1]),
       yardAt: new Float32Array([...falls([c * ahead, 0, -s * ahead]), 0, -fs, fc, 0, 0, ...falls([s, 0, c]), 0, ...t.mast, 1]),
       poleAt: new Float32Array([fc, fs, 0, 0, -fs, fc, 0, 0, 0, 0, 1, 0, ...t.mast, 1]),
-      clews: [out(0), out(t.across)], tucked: [out(t.across >> 1), out(t.up * wide + (t.across >> 1))], hand,
+      clews: [out(0), out(t.across)], hand,
     });
   }
 
@@ -149,7 +144,7 @@ export class Raft {
   lines() {
     const { clews: [a, b], told: t, pose, hand } = this, [port, starboard] = a[0] < b[0] ? [a, b] : [b, a], from = pose.out(t.cleats[1]), to = pose.out(starboard);
     const held = hand && hand[0] < 0 ? 0 : 1, trail = this.trailing ? [{ from: pose.out([0.9, 0.1, -1.95]), to: this.trailing, sag: 0.25, wide: 0.012 }] : [];
-    return [...trail, { from: pose.out(this.tucked[1]), to: pose.out(this.tucked[0]), sag: 0, wide: 0.012 }, ...[[pose.out(t.cleats[0]), pose.out(port)], [from, to]].flatMap(([a, b], side) => (hand && side === held ? [{ from: a, to: pose.out(hand), sag: 0.02, wide: 0.011 }, { from: pose.out(hand), to: b, sag: 0.01, wide: 0.011 }] : [{ from: a, to: b, sag: 0.03, wide: 0.011 }]))];
+    return [...trail, ...[[pose.out(t.cleats[0]), pose.out(port)], [from, to]].flatMap(([a, b], side) => (hand && side === held ? [{ from: a, to: pose.out(hand), sag: 0.02, wide: 0.011 }, { from: pose.out(hand), to: b, sag: 0.01, wide: 0.011 }] : [{ from: a, to: b, sag: 0.03, wide: 0.011 }]))];
   }
 
   draw(all, counted) {

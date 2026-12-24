@@ -123,5 +123,3 @@ body.morning #birds, body.morning #house { display: none; }
 @keyframes taps { 0%, 40% { opacity: 0; } 50%, 70% { opacity: 1; } 100% { opacity: 0; } }
 #rings u kbd:first-child:nth-last-child(4) { display: block; width: 32px; margin: 2px auto; }
 #rings u span:has(kbd:nth-child(4)) { margin: 0 -20px; }
-body.rowing #rings .strokes { animation: strokes 2.4s infinite ease-in-out; }
-@keyframes strokes { 0%, 100% { transform: translateY(-5px) scaleY(0.8); } 45% { transform: translateY(5px) scaleY(1.1); } }

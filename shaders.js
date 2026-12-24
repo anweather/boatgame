@@ -392,6 +392,11 @@ void main() {
 }`,
 };
 
+export const holedGround = {
+  vert: ground.vert,
+  frag: ground.frag.replace('void main() {', 'uniform highp sampler2D holes;\nuniform vec3 holeAt;\nvoid main() {\n  if (texelFetch(holes, ivec2(floor((at.xz - holeAt.xy) / holeAt.z)), 0).r > 0.5) discard;'),
+};
+
 export const grass = {
   vert: `${heights}${heaved}
 uniform mat4 seen;
@@ -601,7 +606,6 @@ export const smoke = {
   vert: `
 uniform mat4 seen;
 uniform vec3 across, upward;
-uniform vec2 smokeWay;
 uniform float clock;
 layout(location=0) in vec4 foot;
 layout(location=1) in vec4 form;
@@ -614,7 +618,7 @@ void main() {
   float slow = 2.6 / (form.x + 6.0), t = fract(puff.x + clock * slow * 0.16), up = t * form.x, spread = 0.75 + 2.1 * t;
   uv = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2.0 - 1.0;
   float round = foot.w * spread * (0.85 + 0.5 * puff.y);
-  vec3 middle = foot.xyz + vec3(smokeWay.x * form.y * up * (0.35 + 0.65 * t), up, smokeWay.y * form.y * up * t) + foot.w * 0.45 * spread * vec3(sin(puff.y * 40.0), 0.6 * sin(puff.z * 33.0), cos(puff.z * 40.0));
+  vec3 middle = foot.xyz + vec3(form.y * up * (0.35 + 0.65 * t), up, 0.25 * form.y * up * t) + foot.w * 0.45 * spread * vec3(sin(puff.y * 40.0), 0.6 * sin(puff.z * 33.0), cos(puff.z * 40.0));
   at = middle + (across * uv.x + upward * uv.y) * round;
   own = vec4(form.z, form.w * exp(-up / (foot.w * 3.2)), smoothstep(0.0, 0.05, t) * pow(1.0 - t, 1.2), foot.w > 5.0 ? 0.62 : 0.8);
   salt = puff.z * 37.0 + puff.y * 11.0;

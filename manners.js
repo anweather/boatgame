@@ -1,4 +1,4 @@
-// How near people come to the eye that looks at them, between the page and the game's own rules (SolidFolk.cs and FolkManners.cs, D50, out of rules.js): who walks slows and stands before they are upon somebody, who stands gives half a step, and the one who looks is stopped by nobody and slides round them, at an arm's length where there is room and closer where there is not. Here is what hands the page's people and its ground over to them, how near a head is no longer drawn, and whether there is a way beyond, which only the page's own ground can say. Whoever stays where they are, seated above all, is solid besides (Firm): their seat and their knees are walked round, and only somebody shut in for some seconds is let past.
+// How near people come to the eye that looks at them, between the page and the game's own rules (SolidFolk.cs and FolkManners.cs, D50, out of rules.js): who walks slows and stands before they are upon somebody, who stands gives half a step, and the one who looks is stopped by nobody and slides round them, at an arm's length where there is room and closer where there is not. Here is what hands the page's people and its ground over to them, how near a head is no longer drawn, and whether there is a way beyond, which only the page's own ground can say.
 import { FolkManners$, SolidWalk$ } from './rules.js';
 import { at3, faceIs } from './words.js';
 
@@ -21,41 +21,6 @@ export function opens(body, way) {
     up = on;
   }
   return true;
-}
-
-const Knees = { sit: [0.46, 0.28], floor: [0.5, 0.3], squat: [0.2, 0.34], work: [0.2, 0.34] };
-
-export class Firm {
-  static Round = 0.36;
-  static Waits = 2.5;
-
-  rounds(v) {
-    const [x, , z] = v.last, legs = Knees[v.kind], yaw = v.figure.yaw;
-    return [[x, z, Firm.Round], ...(legs ? [[x + Math.sin(yaw) * legs[0], z + Math.cos(yaw) * legs[0], legs[1]]] : [])];
-  }
-
-  holds(body, was, people, wish, dt) {
-    const [, y] = body.at, long = Math.hypot(...wish), dir = long ? [wish[0] / long, wish[1] / long] : [0, 0];
-    let met = false;
-    for (const v of people) {
-      if (v.way || !v.last || v.kind === 'swim' || Math.abs(v.last[1] - y) > 1.2 || Math.hypot(v.last[0] - body.at[0], v.last[2] - body.at[2]) > 1.3) continue;
-      if (this.past === v) {
-        met = true;
-        continue;
-      }
-      for (const [x, z, round] of this.rounds(v)) {
-        const dx = body.at[0] - x, dz = body.at[2] - z, d = Math.hypot(dx, dz);
-        if (d >= round) continue;
-        const out = d > 1e-3 ? [dx / d, dz / d] : [-dir[0], -dir[1]], side = (this.side ??= Math.sign(out[1] * dir[0] - out[0] * dir[1]) || 1), slides = long ? Math.max(0, -(out[0] * dir[0] + out[1] * dir[1])) * long * dt * side : 0, by = Math.min(round - d, 3 * dt);
-        if (!body.move(out[0] * by + out[1] * slides, out[1] * by - out[0] * slides)) this.side = -side;
-        [met, this.last] = [true, v];
-      }
-    }
-    if (!met) return void Object.assign(this, { side: undefined, past: null, shut: 0 });
-    const went = (body.at[0] - was[0]) * dir[0] + (body.at[2] - was[2]) * dir[1];
-    this.shut = long && Math.hypot(body.at[0] - was[0], body.at[2] - was[2]) < 0.2 * long * dt && went < 0.2 * long * dt ? (this.shut ?? 0) + dt : Math.max(0, (this.shut ?? 0) - dt);
-    if (this.shut > Firm.Waits) [this.past, this.shut] = [this.last, 0];
-  }
 }
 
 export class Slides {

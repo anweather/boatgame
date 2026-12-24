@@ -1,4 +1,4 @@
-// What one hears at sea, made from noise in the browser: the wind in one's ears by how hard it is felt, the water along the logs by her way, the cloth when it shakes, a knock when a sea stops her, and a squall's rush over the water before it is there (coming, by the game's SquallSigns). Silent until somebody has touched the page.
+// What one hears at sea, made from noise in the browser: the wind in one's ears by how hard it is felt, the water along the logs by her way, the cloth when it shakes, a knock when a sea stops her. Silent until somebody has touched the page.
 export class Heard {
   begins() {
     if (this.on) return;
@@ -30,12 +30,12 @@ export class Heard {
 
   step({ felt, speed, shakes, slam, aboard, near: by = 1, now }) {
     if (!this.on || this.on.state === 'suspended') return void this.on?.resume?.();
-    const comes = this.coming ?? 0, t = this.on.currentTime, soft = (p, v) => p.setTargetAtTime(v, t, 0.12), near = aboard ? 1 : 0.35 * by;
-    soft(this.wind.g.gain, Math.min(0.5, felt * 0.032) * (aboard ? 1 : 0.2 + 0.4 * by) + 0.45 * comes);
-    soft(this.wind.f.frequency, 300 + felt * 34 + 60 * Math.sin(now * 0.7) + 500 * comes);
+    const t = this.on.currentTime, soft = (p, v) => p.setTargetAtTime(v, t, 0.12), near = aboard ? 1 : 0.35 * by;
+    soft(this.wind.g.gain, Math.min(0.5, felt * 0.032) * (aboard ? 1 : 0.2 + 0.4 * by));
+    soft(this.wind.f.frequency, 300 + felt * 34 + 60 * Math.sin(now * 0.7));
     soft(this.water.g.gain, near * (0.1 + Math.min(0.5, speed * 0.13) + 0.07 * Math.sin(now * 1.3)));
     soft(this.water.f.frequency, 380 + speed * 210);
-    soft(this.hiss.g.gain, near * Math.min(0.11, speed * 0.025) * (0.7 + 0.3 * Math.sin(now * 2.1)) + 0.2 * comes);
+    soft(this.hiss.g.gain, near * Math.min(0.11, speed * 0.025) * (0.7 + 0.3 * Math.sin(now * 2.1)));
     soft(this.cloth.g.gain, near * shakes * (0.35 + 0.35 * Math.max(0, Math.sin(now * 23) * Math.sin(now * 7.3))));
     if (slam > 0.25) this.water.g.gain.setTargetAtTime(Math.min(1, 0.4 + slam), t, 0.02);
   }

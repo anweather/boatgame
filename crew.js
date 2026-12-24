@@ -134,103 +134,121 @@ function Deck_HoldsTheRope(t) { { return (((Math.abs(t.x) < 1.149999976158142) &
 function Deck_Kept(t) { { return new Vector2().$new(Mathf_Clamp_Single_Single_Single(t.x, (-1.0199999809265137), 1.0199999809265137), Mathf_Clamp_Single_Single_Single(t.y, (-1.8200000524520874), 1.8200000524520874));
 }
 }
-function Deck_Leaning(D, G, E) { let $1; { return (((G.x === 0) && (G.y === 0)) ? ($1 = $f(D - $f(E * 2)), ((0 > $1) ? 0 : $1)) : $f(D + E));
+function Deck_LeanFor(G, H, I, J, K, L) { { let M = $f(Math.sin($f(J * 0.01745329238474369)));
+let o = $f(Math.cos($f(J * 0.01745329238474369)));
+let N = new Vector2().$new($f(I.x - $f(M * K)), $f(I.y - $f(o * K)));
+let O = new Vector2().$new($f(I.x + $f(M * K)), $f(I.y + $f(o * K)));
+if ((N.x > O.x)) { let p = N;
+(N = O);
+(O = p);
+}
+let P = Deck_Past(G, H, O, 1);
+let Q = Deck_Past(G, H, N, (-1));
+if (((P <= 0) || (Q >= 0))) { return 0;
+}let R = ((L > 0.05000000074505806) ? (P < $f((-Q) + 1.2000000476837158)) : ((L < (-0.05000000074505806)) ? (P < $f((-Q) - 1.2000000476837158)) : (P <= (-Q))));
+return Mathf_Clamp_Single_Single_Single((R ? P : Q), (-1.399999976158142), 1.399999976158142);
 }
 }
-function Deck_LooksAhead(H, I, J, K, E) { { if ((K < 2.200000047683716)) { return H;
-}let L = $f(I + $f(0.10000000149011612 * Mathf_Clamp_Single_Single_Single(J, (-1), 1)));
-return $f(L + $f($f(H - L) * $f(Math.exp($f((-1.7999999523162842) * E)))));
+function Deck_Leaning(D, S, E) { let $1; { return (((S.x === 0) && (S.y === 0)) ? ($1 = $f(D - $f(E * 2)), ((0 > $1) ? 0 : $1)) : $f(D + E));
+}
+}
+function Deck_LooksAhead(T, H, U, V, E) { { if ((V < 2.200000047683716)) { return T;
+}let W = $f(H + $f(0.10000000149011612 * Mathf_Clamp_Single_Single_Single(U, (-1), 1)));
+return $f(W + $f($f(T - W) * $f(Math.exp($f((-1.7999999523162842) * E)))));
 }
 }
 function Deck_NearTheOar(t) { let $1, $2; { return ((($1 = Vector2_op_Subtraction(t, new Vector2().$new(0.6000000238418579, (-1.4199999570846558))), $f(Math.sqrt($f($f($1.x * $1.x) + $f($1.y * $1.y))))) < 1.899999976158142) || (($2 = Vector2_op_Subtraction(t, new Vector2().$new((-0.6200000047683716), (-1.4199999570846558))), $f(Math.sqrt($f($f($2.x * $2.x) + $f($2.y * $2.y))))) < 1.899999976158142));
 }
 }
 function Deck_Over(t) { { let q = $f(Math.abs(t.x) - 1.0199999809265137);
-let M = $f(Math.abs(t.y) - 1.8200000524520874);
-return new Vector2().$new(((q > 0.004000000189989805) ? ((t.x >= 0) ? 1 : (-1)) : 0), ((M > 0.004000000189989805) ? ((t.y >= 0) ? 1 : (-1)) : 0));
+let X = $f(Math.abs(t.y) - 1.8200000524520874);
+return new Vector2().$new(((q > 0.004000000189989805) ? ((t.x >= 0) ? 1 : (-1)) : 0), ((X > 0.004000000189989805) ? ((t.y >= 0) ? 1 : (-1)) : 0));
 }
 }
-function Deck_SeatOf(N) { { return new Vector2().$new((N ? 0.6000000238418579 : (-0.6200000047683716)), (-1.4199999570846558));
+function Deck_Past(G, H, Y, Z) { { let v = $f(Y.y - G.y);
+if (((v < 0.05000000074505806) || (H.y < 0.05000000074505806))) { return 0;
+}let aa = $f($f(Y.x + $f(Z * 0.05000000074505806)) - $f(v * $f($f(H.x / H.y) - $f(Z * 0.12999999523162842))));
+return $f(aa - G.x);
 }
 }
-function Deck_StepsAcross(t, w, x) { { let y = $f(Math.sqrt($f($f(w.x * w.x) + $f(w.y * w.y))));
-if (((((y < 9.999999747378752E-06) || (Deck_Gap(t) > 2.5999999046325684)) || (x < (-1.5))) || (x > 0.4000000059604645))) { return false;
-}let L = Vector2_op_Subtraction(Vector2_op_Multiply_Vector2_Single(Deck_Kept(t), 0.8999999761581421), t);
-return ($f($f(w.x * L.x) + $f(w.y * L.y)) > $f($f(0.699999988079071 * y) * $f(Math.sqrt($f($f(L.x * L.x) + $f(L.y * L.y))))));
+function Deck_SeatOf(ab) { { return new Vector2().$new((ab ? 0.6000000238418579 : (-0.6200000047683716)), (-1.4199999570846558));
 }
 }
-function Deck_Walked(O, w) { { let L = Vector2_op_Addition(O, w);
-let P = new Vector2().$new(L.x, $f(L.y - 1.399999976158142));
-let v = $f(Math.sqrt($f($f(P.x * P.x) + $f(P.y * P.y))));
-if ((v < 0.23999999463558197)) { (L = Vector2_op_Addition(new Vector2().$new(0, 1.399999976158142), Vector2_op_Multiply_Vector2_Single(P, $f(0.23999999463558197 / ((v > 9.999999747378752E-05) ? v : 9.999999747378752E-05)))));
-}return L;
+function Deck_Walked(ac, w) { { let W = Vector2_op_Addition(ac, w);
+let I = new Vector2().$new(W.x, $f(W.y - 1.399999976158142));
+let v = $f(Math.sqrt($f($f(I.x * I.x) + $f(I.y * I.y))));
+if ((v < 0.23999999463558197)) { (W = Vector2_op_Addition(new Vector2().$new(0, 1.399999976158142), Vector2_op_Multiply_Vector2_Single(I, $f(0.23999999463558197 / ((v > 9.999999747378752E-05) ? v : 9.999999747378752E-05)))));
+}return W;
 }
 }
 function Deck_WashesUp(t) { { return (Deck_Gap(t) > 140);
 }
 }
-function HerWord_Sound(Q) { { if ((((Q == null) || (Q.length !== 26)) || ($at(Q, 0) < 0))) { return false;
-}{ let R = 0;
-for (; (R < 3); (R = (R + 1 | 0))) { if ((Math.abs($at(Q, (1 + R | 0))) > ((R === 1) ? 60000 : 20000000))) { return false;
-}if ((((Math.abs($at(Q, (4 + R | 0))) > 10000) || (Math.abs($at(Q, (7 + R | 0))) > 20000)) || (Math.abs($at(Q, (10 + R | 0))) > 20000))) { return false;
+function HerWord_Sound(ad) { { if ((((ad == null) || (ad.length !== 26)) || ($at(ad, 0) < 0))) { return false;
+}{ let ae = 0;
+for (; (ae < 3); (ae = (ae + 1 | 0))) { if ((Math.abs($at(ad, (1 + ae | 0))) > ((ae === 1) ? 60000 : 20000000))) { return false;
+}if ((((Math.abs($at(ad, (4 + ae | 0))) > 10000) || (Math.abs($at(ad, (7 + ae | 0))) > 20000)) || (Math.abs($at(ad, (10 + ae | 0))) > 20000))) { return false;
 }}
 }
-if ((((((Math.abs($at(Q, 13)) > 350) || (Math.abs($at(Q, 14)) > 350)) || ($at(Q, 15) < 0)) || ($at(Q, 15) > 900)) || (Math.abs($at(Q, 16)) > 900))) { return false;
-}if ((((((((Math.abs($at(Q, 17)) > 100) || (Math.abs($at(Q, 18)) > 100)) || ($at(Q, 19) < 0)) || ($at(Q, 19) > 15)) || ($at(Q, 20) < 0)) || ($at(Q, 20) > 1)) || ($at(Q, 21) < (-1)))) { return false;
-}return (((((Math.abs($at(Q, 22)) <= 20000000) && (Math.abs($at(Q, 23)) <= 20000000)) && ($at(Q, 24) >= 0)) && ($at(Q, 24) <= 20000)) && (Math.abs($at(Q, 25)) <= 20000));
+if ((((((Math.abs($at(ad, 13)) > 350) || (Math.abs($at(ad, 14)) > 350)) || ($at(ad, 15) < 0)) || ($at(ad, 15) > 900)) || (Math.abs($at(ad, 16)) > 900))) { return false;
+}if ((((((((Math.abs($at(ad, 17)) > 100) || (Math.abs($at(ad, 18)) > 100)) || ($at(ad, 19) < 0)) || ($at(ad, 19) > 15)) || ($at(ad, 20) < 0)) || ($at(ad, 20) > 1)) || ($at(ad, 21) < (-1)))) { return false;
+}return (((((Math.abs($at(ad, 22)) <= 20000000) && (Math.abs($at(ad, 23)) <= 20000000)) && ($at(ad, 24) >= 0)) && ($at(ad, 24) <= 20000)) && (Math.abs($at(ad, 25)) <= 20000));
 }
 }
-function Mathf_Abs_Single(S) { { return Math.abs(S);
+function Mathf_Abs_Single(af) { { return Math.abs(af);
 }
 }
-function Mathf_Abs_Int32(T) { { return Math.abs(T);
+function Mathf_Abs_Int32(ag) { { return Math.abs(ag);
 }
 }
-function Mathf_Clamp_Single_Single_Single(T, U, V) { { if ((T < U)) { (T = U);
-} else { if ((T > V)) { (T = V);
-}}return T;
+function Mathf_Clamp_Single_Single_Single(ag, ah, ai) { { if ((ag < ah)) { (ag = ah);
+} else { if ((ag > ai)) { (ag = ai);
+}}return ag;
 }
 }
-function Mathf_Exp(W) { { return $f(Math.exp(W));
+function Mathf_Cos(af) { { return $f(Math.cos(af));
 }
 }
-function Mathf_Max_Single_Single(X, Y) { { return ((X > Y) ? X : Y);
+function Mathf_Exp(aj) { { return $f(Math.exp(aj));
 }
 }
-function Mathf_Min_Single_Single(X, Y) { { return ((X < Y) ? X : Y);
+function Mathf_Max_Single_Single(ak, al) { { return ((ak > al) ? ak : al);
 }
 }
-function Mathf_MoveTowards(Z, aa, ab) { { return ((Math.abs($f(aa - Z)) <= ab) ? aa : $f(Z + $f((($f(aa - Z) >= 0) ? 1 : (-1)) * ab)));
+function Mathf_Min_Single_Single(ak, al) { { return ((ak < al) ? ak : al);
 }
 }
-function Mathf_Sign(S) { { return ((S >= 0) ? 1 : (-1));
+function Mathf_MoveTowards(am, an, ao) { { return ((Math.abs($f(an - am)) <= ao) ? an : $f(am + $f((($f(an - am) >= 0) ? 1 : (-1)) * ao)));
 }
 }
-function Mathf_Sqrt(S) { { return $f(Math.sqrt(S));
+function Mathf_Sign(af) { { return ((af >= 0) ? 1 : (-1));
 }
 }
-function Vector2_Dot(ac, ad) { { return $f($f(ac.x * ad.x) + $f(ac.y * ad.y));
+function Mathf_Sin(af) { { return $f(Math.sin(af));
 }
 }
-function Vector2_op_Multiply_Vector2_Single(X, ae) { { return new Vector2().$new($f(X.x * ae), $f(X.y * ae));
+function Vector2_Dot(ap, aq) { { return $f($f(ap.x * aq.x) + $f(ap.y * aq.y));
 }
 }
-function Vector2_op_Addition(X, Y) { { return new Vector2().$new($f(X.x + Y.x), $f(X.y + Y.y));
+function Vector2_op_Multiply_Vector2_Single(ak, ar) { { return new Vector2().$new($f(ak.x * ar), $f(ak.y * ar));
 }
 }
-function Vector2_op_Subtraction(X, Y) { { return new Vector2().$new($f(X.x - Y.x), $f(X.y - Y.y));
+function Vector2_op_Addition(ak, al) { { return new Vector2().$new($f(ak.x + al.x), $f(ak.y + al.y));
 }
 }
-function Which_Another(af) { { return (af > 40);
+function Vector2_op_Subtraction(ak, al) { { return new Vector2().$new($f(ak.x - al.x), $f(ak.y - al.y));
 }
 }
-function Which_Of(ag, ah, ai, aj) { { if (ag) { return 0;
-}if (((aj < 60) && (!ah || (ai > 60)))) { return 1;
-}return ((ah && (ai > 60)) ? 2 : 0);
+function Which_Another(as_) { { return (as_ > 40);
+}
+}
+function Which_Of(at, au, av, aw) { { if (at) { return 0;
+}if (((aw < 60) && (!au || (av > 60)))) { return 1;
+}return ((au && (av > 60)) ? 2 : 0);
 }
 }
 export const Crew$ = { Quiet: 3.5999999046325684, fresh: () => new Crew() };
-export const Deck$ = { HalfWide: 1.0199999809265137, HalfLong: 1.8200000524520874, MastZ: 1.399999976158142, MastRound: 0.23999999463558197, SeatX: 0.6000000238418579, SeatZ: (-1.4199999570846558), MateX: (-0.6200000047683716), BeamX: 0.949999988079071, BeamZ: 1.1200000047683716, SeatNear: 1.899999976158142, Edge: 0.800000011920929, Reach: 0.8500000238418579, Swims: 1.5, Carried: 1.2999999523162842, Rope: 7, RopeWide: 1.149999976158142, RopeHauls: 0.8999999761581421, Climbs: 1.600000023841858, Pulls: 0.699999988079071, PullReach: 2.0999999046325684, PullStands: 1.600000023841858, Washed: 140, Elbow: 0.5, TiedReach: 2.5999999046325684, TiedAim: 0.699999988079071, LooksBackAfter: 2.200000047683716, LooksBack: 1.7999999523162842, LooksOpen: 0.10000000149011612, make: (...a) => new Deck().$new(...a), NearTheOar: Deck_NearTheOar, SeatOf: Deck_SeatOf, Forward: Deck_Forward, BeamOf: Deck_BeamOf, Kept: Deck_Kept, Walked: Deck_Walked, Aside: Deck_Aside, Over: Deck_Over, Leaning: Deck_Leaning, FallsIn: Deck_FallsIn, Boards: Deck_Boards, StepsAcross: Deck_StepsAcross, BoardsAt: Deck_BoardsAt, Hauls: Deck_Hauls, ClimbsOut: Deck_ClimbsOut, HoldsTheRope: Deck_HoldsTheRope, Hauled: Deck_Hauled, AtTheStern: Deck_AtTheStern, CanPull: Deck_CanPull, WashesUp: Deck_WashesUp, LooksAhead: Deck_LooksAhead };
+export const Deck$ = { HalfWide: 1.0199999809265137, HalfLong: 1.8200000524520874, MastZ: 1.399999976158142, MastRound: 0.23999999463558197, SeatX: 0.6000000238418579, SeatZ: (-1.4199999570846558), MateX: (-0.6200000047683716), BeamX: 0.949999988079071, BeamZ: 1.1200000047683716, SeatNear: 1.899999976158142, Edge: 0.800000011920929, Reach: 0.8500000238418579, Swims: 1.5, Carried: 1.2999999523162842, Rope: 7, RopeWide: 1.149999976158142, RopeHauls: 0.8999999761581421, Climbs: 1.600000023841858, Pulls: 0.699999988079071, PullReach: 2.0999999046325684, PullStands: 1.600000023841858, Washed: 140, Elbow: 0.5, LeansMost: 1.399999976158142, LooksPast: 0.12999999523162842, LooksBackAfter: 2.200000047683716, LooksBack: 1.7999999523162842, LooksOpen: 0.10000000149011612, make: (...a) => new Deck().$new(...a), NearTheOar: Deck_NearTheOar, SeatOf: Deck_SeatOf, Forward: Deck_Forward, BeamOf: Deck_BeamOf, Kept: Deck_Kept, Walked: Deck_Walked, Aside: Deck_Aside, Over: Deck_Over, Leaning: Deck_Leaning, FallsIn: Deck_FallsIn, Boards: Deck_Boards, BoardsAt: Deck_BoardsAt, Hauls: Deck_Hauls, ClimbsOut: Deck_ClimbsOut, HoldsTheRope: Deck_HoldsTheRope, Hauled: Deck_Hauled, AtTheStern: Deck_AtTheStern, CanPull: Deck_CanPull, WashesUp: Deck_WashesUp, LooksAhead: Deck_LooksAhead, LeanFor: Deck_LeanFor };
 export const HerWord$ = { Long: 26, At: 1, Turn: 4, Goes: 7, Oar: 14, Sheet: 15, Boom: 16, Is: 19, Leg: 20, Over: 25, Sound: HerWord_Sound };
 export const Which$ = { Near: 60, Same: 40, Stays: 0, Joins: 1, Fresh: 2, Of: Which_Of, Another: Which_Another };
 export const Vector2$ = { fresh: () => new Vector2() };

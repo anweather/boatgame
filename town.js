@@ -1,5 +1,6 @@
 // A town as it was sent, read back: fetches its files, opens the gzip, and gives its facts and its shapes; then lays the shapes that stand in one square of the town into corners ready to be drawn, with their normals worked out here (soft over a curved skin, hard at an edge) and each corner's place on its painting, sent or laid by the metre. No drawing here: the page and its tests both use it.
 import { Plants } from './flora.js';
+import { GorgeKept } from './gorge.js';
 
 const Curved = 1, Indoors = 2, Painted = 4, Rails = 3;
 const Band = 50, Large = 17, Small = 2.6, Bulges = 0.75, Bends = 0.985;
@@ -50,6 +51,7 @@ export class Town {
     this.cells = this.squares();
     this.wide = this.widened();
     this.flora = this.facts.flora ? new Plants(this) : null;
+    this.gorge = this.facts.gorge ? new GorgeKept(this) : null;
   }
 
   section(name) {
@@ -63,6 +65,8 @@ export class Town {
     this.restAt = at;
     this.read((name) => rest.subarray(at[name][0], at[name][0] + at[name][1]), late, this.facts.feet ? [0, Rails] : [0], [0, 1, Rails]);
     for (const s of late) Object.assign(s, { late: false, far: false, cuts: undefined, weight: undefined, lo: undefined, hi: undefined });
+    this.gorge?.takes(3);
+    this.gorge?.squared();
     const parts = new Set(this.facts.parts.flatMap((p, i) => (late.includes(this.shapes[p[0]]) ? [i] : [])));
     const cells = this.cells.filter((c) => c.parts.some((i) => parts.has(i)));
     for (const c of cells) {
@@ -150,6 +154,10 @@ export class Town {
   }
 
   heightAt(x, z) {
+    return this.gorge?.open(x, z) ? -90 : this.landAt(x, z);
+  }
+
+  landAt(x, z) {
     for (const g of this.grids) {
       const u = (x - g.x) / g.step, v = (z - g.z) / g.step;
       if (u < 0 || v < 0 || u >= g.wide - 1 || v >= g.deep - 1) continue;
@@ -218,7 +226,7 @@ export class Town {
   }
 
   lay(cell, level, within = false, rounds = false) {
-    if (cell.flora) return null;
+    if (cell.flora || cell.rock) return null;
     const out = new Laid(cell.from);
     for (const i of cell.parts) {
       const roomed = i < this.facts.names.length, p = this.facts.parts[i];
@@ -230,7 +238,7 @@ export class Town {
   }
 
   trodden(cell) {
-    if (cell.flora) return null;
+    if (cell.flora || cell.rock) return null;
     if (!this.facts.feet) return [this.lay(cell, 0), this.lay(cell, 0, true)];
     const out = new Laid(cell.from, this.gives), within = new Laid(cell.from, this.gives);
     for (const i of cell.parts) {

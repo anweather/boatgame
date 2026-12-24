@@ -11,7 +11,7 @@
    "parts": 1,
    "later": 1,
    "sound": true,
-   "bytes": 241568,
+   "bytes": 237588,
    "picture": "the-cay.jpg"
   },
   {
@@ -89,6 +89,18 @@
    "folk": "home",
    "folks": 1,
    "picture": "near-village.jpg"
+  },
+  {
+   "key": "the-gorge",
+   "name": "The Gorge",
+   "line": "Nobody lives here. Somebody built a bridge, for two at most.",
+   "tale": "Three white stones on a beach, then three more. Follow them up the stream, round the bend, and behind the water.",
+   "leg": "Off to one side of the way, where a white thread hangs over the pines",
+   "parts": 6,
+   "later": 4,
+   "sound": true,
+   "bytes": 8806632,
+   "picture": "the-gorge.jpg"
   },
   {
    "key": "chalk-quarter",
