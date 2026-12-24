@@ -1,0 +1,28 @@
+:root { color-scheme: dark; --ink: #04141c; --sea: #0c3947; --pale: #e9e2cc; --dim: #93a3a0; --ember: #e9a25a; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ink); color: var(--pale); font: 18px/1.55 Georgia, 'Times New Roman', serif; }
+main, #after { max-width: 40rem; margin: 0 auto; padding: max(2.5rem, 9vh) 1.4rem 3rem; }
+h1 { font-weight: 400; font-size: clamp(2.1rem, 8vw, 3.4rem); line-height: 1.08; margin: 0 0 1.2rem; text-wrap: balance; }
+h2 { font-weight: 400; font-size: 1.5rem; margin: 2.4rem 0 .6rem; }
+#after h2:first-child { margin-top: 0; }
+.lead { font-size: 1.2rem; }
+.small, #credits { color: var(--dim); font-size: 1rem; }
+#told { min-height: 3.2em; }
+button { font: inherit; color: var(--pale); background: #0a2833; border: 1px solid #245262; border-radius: 4px; padding: .5rem 1rem; min-height: 44px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--ember); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+button:disabled { color: var(--dim); cursor: default; }
+button.on { border-color: var(--ember); color: var(--ember); }
+#go:not(:disabled) { background: var(--ember); border-color: var(--ember); color: #1a1208; font-size: 1.15rem; padding: .7rem 1.6rem; }
+#during { position: fixed; inset: 0; background: #000; }
+#where { position: absolute; inset: 42% 1.6rem auto; margin: 0; text-align: center; color: #566a6c; opacity: 0; transition: opacity 1.6s; }
+#where.on { opacity: 1; }
+#leave { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(1.2rem + env(safe-area-inset-bottom)); background: #000; color: #5d6e70; border-color: #1c2b2e; }
+#wall { position: relative; height: 34rem; border-radius: 4px; overflow: hidden; }
+#water { position: absolute; inset: 0; width: 100%; height: 100%; }
+#stands button { position: absolute; background: rgba(4, 20, 28, .72); max-width: 60%; text-align: left; line-height: 1.2; padding: .45rem .8rem; }
+#time { display: flex; align-items: center; gap: .7rem; margin: 1rem 0 .4rem; }
+#time input { flex: 1; accent-color: var(--ember); min-height: 32px; }
+#says { display: flex; flex-wrap: wrap; gap: .5rem; }
+details { margin-top: 2rem; }
