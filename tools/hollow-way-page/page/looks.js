@@ -46,7 +46,8 @@ vec3 torchlight(vec3 p, vec3 n, vec3 look, vec3 own, float open, float rough, fl
 vec3 fogged(vec3 c, float d) { return mix(fogTint, c, exp(-d * fog.x)); }
 vec3 seenBy(vec3 c) {
   c *= exposure;
-  c = c * (1.0 + c * 0.12) / (1.0 + c);
+  c = min(c, 60.0);
+  c = c * (1.0 + c * 0.004) / (1.0 + c * 1.12);
   c = pow(max(c, 0.0), vec3(1.0 / 2.2));
   return c + (grainOf(gl_FragCoord.xy + fract(clock) * 61.0) - 0.5) * 0.014;
 }`;
@@ -111,7 +112,9 @@ Relief reliefOf(vec2 uv, vec2 x, vec2 y, vec3 kinds, float near, float floor_, f
   if (floor_ > 0.02) { vec4 t = laid(hollows, uv.yx, x.yx, y.yx, Cobbles); r.slope -= (t.gr - 0.5) * 2.2 * floor_; r.high += (1.0 - t.b) * 0.04 * floor_; r.paint += t.a * floor_; }
   if (mud > 0.02) { vec4 t = laid(broken, uv.yx, x.yx, y.yx, Clods); r.slope += (t.gr - 0.5) * 0.55 * mud; r.high += t.b * 0.02 * mud; r.paint += (0.3 + 0.4 * t.a) * mud; }
   vec4 t = laid(grit, uv, x, y, Grain), g = laid(grit, uv.yx + 0.37, x.yx, y.yx, Grain * 4.3);
-  r.slope += (t.rg - 0.5) * 1.1 * near + (g.rg - 0.5) * 0.9;
+  r.slope += (t.rg - 0.5) * 1.1 * near + (g.rg - 0.5) * (0.9 + 0.9 * near);
+  float nose = clamp((near - 0.66) * 4.0, 0.0, 1.0);
+  if (nose > 0.01) { vec4 q = laid(grit, uv + 0.19, x, y, Grain * 0.23); r.slope += (q.rg - 0.5) * 1.1 * nose; t.b = mix(t.b, q.b, 0.45 * nose); t.a = mix(t.a, q.a, 0.3 * nose); }
   r.fine = t.b * 0.6 + g.b * 0.4;
   r.vein = mix(g.a, t.a, 0.4 * near);
   return r;
@@ -256,7 +259,9 @@ void main() {
   gl_Position = seen * vec4(at, 1.0);
 }`,
   frag: `
+precision highp sampler3D;
 ${light}
+uniform sampler3D noises;
 uniform vec4 lit;
 uniform float under, held;
 in vec3 at, normal;
@@ -268,7 +273,9 @@ void main() {
   float far = length(toEye);
   vec3 n = normalize(normal), way = toEye / far;
   if (dot(n, way) > 0.0) n = -n;
-  vec3 paint = own.rgb * (0.86 + 0.28 * grainOf(floor(at.xy * 90.0) + floor(at.z * 70.0)));
+  vec4 grain = texture(noises, at * 5.0), stain = texture(noises, at * 0.9);
+  n = normalize(n + (grain.rgb - 0.5) * 0.5);
+  vec3 paint = own.rgb * (0.62 + 0.72 * grain.a) * (0.6 + 0.75 * stain.a);
   vec3 c = torchlight(at, n, way, paint, 0.8, 24.0, own.a) * mix(1.0, 0.13, held);
   c += paint * (dayTint * lit.x + glowTint * lit.y) * (0.6 + 0.4 * n.y);
   c += paint * touch * exp(-far * 1.5) * vec3(0.5, 0.62, 0.8);
@@ -517,7 +524,7 @@ void main() {
   vec3 c = torchlight(at, n, way, paint, mark.x, 22.0, gloss) * (kind > 2.5 ? 0.1 : 0.42);
   if (kind > 2.5) {
     float up = smoothstep(0.33, 0.43, own.y), crack = smoothstep(0.42, 0.62, grain.a) * smoothstep(0.35, 0.6, fold.a);
-    c += min(strong, 6.0) * (vec3(0.22, 0.042, 0.005) * crack * mix(0.2, 1.0, up) + vec3(0.035, 0.008, 0.001) * up);
+    c += min(strong, 6.0) * (vec3(0.05, 0.009, 0.001) * crack * mix(0.2, 1.0, up) + vec3(0.006, 0.0013, 0.0002) * up);
   }
   c += paint * (dayTint * lit.x + glowTint * lit.y) * (0.6 + 0.4 * n.y) + paint * touch * exp(-far * 1.5) * vec3(0.5, 0.62, 0.8);
   colour = vec4(seenBy(c), 1.0);

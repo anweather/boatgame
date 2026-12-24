@@ -74,7 +74,7 @@ export class Shapes {
   }
 }
 
-const Wood = [0.24, 0.15, 0.08, 0.05], Tar = [0.075, 0.05, 0.035, 0.2], Hemp = [0.27, 0.215, 0.135, 0.05], Stone = [0.24, 0.215, 0.185, 0.3], Bone = [0.62, 0.55, 0.42, 0.15];
+const Wood = [0.24, 0.15, 0.08, 0.05], Tar = [0.075, 0.05, 0.035, 0.2], Hemp = [0.27, 0.215, 0.135, 0.05], Stone = [0.24, 0.215, 0.185, 0.3], Bone = [0.4, 0.345, 0.25, 0.15];
 
 function bent(points, parts) {
   const out = [];
@@ -134,24 +134,39 @@ export function cairn(s, at) {
 }
 
 export function oldOne(s, at) {
-  const [x, y, z] = at, spine = Array.from({ length: 15 }, (_, i) => [x - 4.2 + i * 0.52, y + 0.72 + Math.sin(i * 0.23) * 0.6, z + 0.5 + Math.sin(i * 0.4) * 0.35]);
+  const [x, y0, z] = at, y = y0 - 0.34, gone = new Set([4, 11]), spine = Array.from({ length: 19 }, (_, i) => [x - 4.4 + i * 0.41, y + 0.8 + Math.sin(i * 0.2) * 0.42 - (i > 12 ? (i - 12) * 0.03 : 0) + (luck(i, 61) - 0.5) * 0.05, z + 0.5 + Math.sin(i * 0.32) * 0.35 + (luck(i, 62) - 0.5) * 0.07]);
   spine.forEach((p, i) => {
-    s.tube([add(p, [-0.235, 0, 0]), p, add(p, [0.235, 0, 0])], [0.1, 0.085, 0.11].map((r) => r * (1.25 - Math.abs(i - 6) * 0.06)), Bone, 8);
-    s.tube([p, add(p, [-0.08, 0.38, 0])], [0.055, 0.02], Bone, 6);
+    if (gone.has(i)) return;
+    const big = 1.15 - Math.abs(i - 7) * 0.05, lean = (luck(i, 63) - 0.5) * 0.12;
+    s.tube([add(p, [-0.16, 0, lean]), add(p, [-0.12, 0, lean]), p, add(p, [0.12, 0, -lean]), add(p, [0.16, 0, -lean])], [0.1, 0.125, 0.085, 0.125, 0.1].map((r) => r * big), Bone, 11);
+    if (luck(i, 64) > 0.2) s.tube([p, add(p, [-0.05, 0.2 * big, lean * 0.5]), add(p, [-0.15, 0.4 * big * (0.6 + 0.4 * luck(i, 65)), lean])], [0.06, 0.036, 0.02], Bone, 7, 0.55);
+    for (const m of [-1, 1]) s.tube([p, add(p, [-0.03, 0.02, 0.24 * m * big])], [0.045, 0.02], Bone, 6);
   });
-  for (let i = 2; i < 12; i++) for (const m of [-1, 1]) {
-    const p = spine[i], r = 0.98 - Math.abs(i - 6) * 0.06, broken = luck(i, m) > 0.78 ? 0.55 : 1;
-    s.tube(Array.from({ length: 9 }, (_, k) => {
-      const a = (k / 8) * 2.75 * broken;
-      return [p[0] - 0.05 * k, p[1] + r * (Math.cos(a) - 1) * 0.86, p[2] + m * r * Math.sin(a)];
-    }), [0.055, 0.052, 0.05, 0.048, 0.045, 0.04, 0.035, 0.03, 0.02], Bone, 7);
+  for (let i = 2; i < 15; i++) for (const m of [-1, 1]) {
+    if (gone.has(i) || (i === 7 && m > 0) || luck(i, m + 70) > 0.87) continue;
+    const p = spine[i], r = 1.08 - Math.abs(i - 7) * 0.075, ends = luck(i, m + 66) > 0.68 ? 0.4 + 0.25 * luck(i, 67) : 1, falls = (luck(i, m + 68) - 0.5) * 0.3;
+    s.tube(Array.from({ length: 11 }, (_, k) => {
+      const a = (k / 10) * 2.6 * ends;
+      return [p[0] - 0.05 * k - falls * (k / 10) ** 2, p[1] + r * (Math.cos(a) - 1) * 0.9, p[2] + m * r * (Math.sin(a) * 0.95 + 0.06)];
+    }), Array.from({ length: 11 }, (_, k) => (k === 0 ? 0.075 : 0.052 - 0.0022 * k) * (0.9 + 0.2 * luck(i * 11 + k, 69))), Bone, 8, 0.7);
   }
-  const h = [x + 3.7, y + 0.75, z + 0.7];
-  s.tube([add(h, [-0.7, 0.45, 0]), add(h, [-0.25, 0.5, 0]), add(h, [0.5, 0.32, 0]), add(h, [1.4, 0.06, 0]), add(h, [2.5, -0.1, 0])], [0.3, 0.5, 0.42, 0.24, 0.07], Bone, 12, 0.72);
+  s.tube([[x - 0.6, y0 + 0.05, z - 0.95], [x - 0.1, y0 + 0.07, z - 1.12], [x + 0.35, y0 + 0.02, z - 1.05]], [0.045, 0.04, 0.02], Bone, 8, 0.7);
+  const h = [x + 3.75, y0 + 0.32, z + 0.75];
+  s.tube([add(h, [-0.78, 0.4, 0]), add(h, [-0.62, 0.52, 0]), add(h, [-0.2, 0.52, 0]), add(h, [0.25, 0.42, 0]), add(h, [0.6, 0.25, 0]), add(h, [1.2, 0.09, 0]), add(h, [1.9, -0.02, 0]), add(h, [2.45, -0.07, 0]), add(h, [2.6, -0.11, 0])], [0.2, 0.36, 0.4, 0.42, 0.29, 0.21, 0.155, 0.12, 0.05], Bone, 18, 0.62);
+  s.tube([add(h, [-0.6, 0.76, 0]), add(h, [-0.1, 0.8, 0]), add(h, [0.5, 0.52, 0])], [0.05, 0.075, 0.03], Bone, 8);
+  const hole = [0.004, 0.0035, 0.003, 0];
   for (const m of [-1, 1]) {
-    s.tube([add(h, [-0.5, 0.05, 0.42 * m]), add(h, [0.5, -0.36, 0.4 * m]), add(h, [1.6, -0.5, 0.18 * m]), add(h, [2.35, -0.48, 0.04 * m])], [0.09, 0.1, 0.075, 0.045], Bone, 8);
-    s.ball(add(h, [0.02, 0.5, 0.4 * m]), [0.19, 0.15, 0.07], [0.015, 0.012, 0.01, 0], 0, 0, 8);
-    for (let k = 0; k < 16; k++) s.tube([add(h, [0.75 + k * 0.1, -0.02 - k * 0.012, m * (0.27 - k * 0.015)]), add(h, [0.77 + k * 0.1, -0.15 - k * 0.01, m * (0.26 - k * 0.015)])], [0.022, 0.004], [0.75, 0.7, 0.58, 0.4], 5);
+    s.tube([add(h, [-0.62, 0.3, 0.38 * m]), add(h, [-0.15, 0.12, 0.47 * m]), add(h, [0.35, 0.12, 0.4 * m]), add(h, [0.75, 0.1, 0.25 * m])], [0.07, 0.055, 0.06, 0.05], Bone, 9);
+    s.ball(add(h, [0.2, 0.44, 0.33 * m]), [0.17, 0.12, 0.1], hole, 0, 0, 10);
+    s.tube(Array.from({ length: 13 }, (_, k) => add(h, [0.2 + 0.19 * Math.cos(k * 0.5236), 0.45 + 0.13 * Math.sin(k * 0.5236), (0.415 - 0.03 * Math.cos(k * 0.5236)) * m])), 0.034, Bone, 7);
+    s.ball(add(h, [-0.38, 0.42, 0.31 * m]), [0.17, 0.13, 0.09], hole, 0, 0, 9);
+    s.ball(add(h, [2.05, 0.05, 0.075 * m]), [0.1, 0.035, 0.05], hole, 0, 0, 7);
+    s.tube([add(h, [-0.62, 0.1, 0.42 * m]), add(h, [-0.35, 0, 0.44 * m]), add(h, [0.2, -0.17, 0.4 * m]), add(h, [0.9, -0.28, 0.28 * m]), add(h, [1.7, -0.33, 0.14 * m]), add(h, [2.4, -0.32, 0.05 * m])], [0.06, 0.1, 0.1, 0.08, 0.062, 0.04], Bone, 10);
+    for (let k = 0; k < 19; k++) for (const low of [0, 1]) {
+      if (luck(k, 71 + m + low * 3) > 0.8) continue;
+      const on = 0.62 + k * 0.098 + low * 0.045, wide = 0.255 - k * 0.0095, tall = (0.075 + 0.07 * luck(k, 74 + low)) * (1 - k * 0.018), root = low ? -0.235 - k * 0.0035 : 0.02 - k * 0.0065, way = low ? 1 : -1;
+      s.tube([add(h, [on, root, m * wide]), add(h, [on + 0.01, root + way * tall * 0.55, m * (wide + 0.012)]), add(h, [on - 0.02, root + way * tall, m * wide])], [0.021, 0.015, 0.002], [0.5, 0.44, 0.33, 0.5], 6);
+    }
   }
   return s;
 }

@@ -42,6 +42,12 @@ test('a torch is taken by walking up to it', left, async () => {
   assert.ok((await goes(one.page, 3, 'KeyW')).torch > 600);
 });
 
+test('whoever only walks on from the first step comes up in the grey hall', left, async () => {
+  await put(one.page, [3.5, 1.4, 0.2], 1.45);
+  const end = await goes(one.page, 45, 'KeyW');
+  assert.ok(end.at[0] > 43 && end.washed === 0, JSON.stringify(end));
+});
+
 test('the pit is climbed down by looking down and going on, and one lands on one\'s feet', left, async () => {
   await put(one.page, [135.5, 9.1, 58.3], 2.0, -0.9, 600);
   const end = await goes(one.page, 24, 'KeyW');
@@ -77,7 +83,7 @@ test('a stone comes loose in the pit once, and falls to its foot', left, async (
 test('out of the crack one stands on the town\'s own ledge at any speed, does not fall through it, and can go back into the crack', { skip: made && existsSync(join(here, 'out/town')) ? false : 'the town is not in it' }, async () => {
   const { opened } = await import('./look.mjs'), all = await opened({ size: [160, 90], town: true });
   try {
-    for (const dt of [0.004, 0.016, 0.05]) {
+    for (const dt of [0.004, 0.007, 0.016, 0.05]) {
       const went = await all.page.evaluate((step) => {
         const h = window.hollow, { state, body, v3 } = h, town = h.town.all, drawn = town.hall.draw;
         Object.assign(body, { at: v3([306, 30.1, 49.2]), vel: v3([0, 0, 0]) });
@@ -90,7 +96,7 @@ test('out of the crack one stands on the town\'s own ledge at any speed, does no
         state.keys.clear();
         const out = h.town.inside;
         town.hall.draw = () => {};
-        for (let t = 0; t < 6; t += step) town.frame(step);
+        for (let t = 0; t < 10; t += step) town.frame(step);
         const stood = [...town.body.at];
         town.goes([-109.6, 30, -59.6], [-0.7, 0, -0.7]);
         h.frame(step);
