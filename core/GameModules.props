@@ -1541,6 +1541,7 @@
     <GameModuleFile Include="$(Game)Sound/PlainJson.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RecordedParts.cs"                               Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RecordedPieces.cs"                              Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/ReefHum.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SeaRecipes.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SongPlayers.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SongRecipes.cs"                                 Module="sound" />

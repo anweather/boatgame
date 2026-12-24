@@ -3194,3 +3194,7 @@ and the sailing word follows once in brackets.
   lights it, whoever's it is. The **mark on the brow** (`HomesBrow`) is the one tall thing a farmstead that lies behind its hill raises where
   the sea sees it: the bone people's two ribs with a red hide, the chalk people's white pillar with a black head, the lashed ships' mast
   and old sail.
+**People of the reef**, their **pattern**, **reef hum** (of the city under the sea, `deep`; brief 317)
+: The **people of the reef** live in the city under the sea: our height, two legs, long hands and feet with skin between, a crest. Their
+  **pattern** is their family's, on the skin, made from its seed; what they feel runs over it. The **reef hum** (`ReefHum`) is the other half of how they speak:
+  low beats on steps, near and wide. A **bell of air** is what they fill for us to breathe in; the diving bell is ours.
