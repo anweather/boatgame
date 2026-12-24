@@ -464,6 +464,7 @@
     <Compile Include="$(Game)Sky/SkyDeep.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/CloudFluff.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/CloudSea.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/CloudPour.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/CloudGold.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/BoltShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/SkyLooks.cs" Link="Game/%(Filename)%(Extension)" />

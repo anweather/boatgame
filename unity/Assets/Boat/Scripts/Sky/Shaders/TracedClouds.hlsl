@@ -19,7 +19,7 @@ struct Traced
     float2 rays : SV_Target1;
 };
 
-static const float CloudsUnderTheHorizon = 0.02;
+static const float CloudsUnderTheHorizon = 0.02, CloudsLeftLeast = 0.004;
 
 float EvenlyScattered(float2 block)
 {
@@ -48,10 +48,10 @@ Traced TracedAt(float2 uv)
     DeckOnRay over;
     float3 air = UnderDeck(d, Atmosphere(d, sun), sun, false, over);
     float4 clouds = MARCHED(d, sun, whole + 0.5, jitter, air, over.deck, over.breaks);
-    [branch] if (!below)
+    [branch] if (!below && (clouds.a > CloudsLeftLeast || !SeaOfCloudSeen()))
     {
         float4 rain = RAINED(d, jitter, air);
-        clouds = float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
+        clouds = SeaOfCloudSeen() ? float4(clouds.rgb + clouds.a * rain.rgb, rain.a * clouds.a) : float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
         clouds = BeforeStormsAfar(clouds, d, sun, air, over.deck);
     }
     o.clouds = clouds;

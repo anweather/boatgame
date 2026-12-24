@@ -1,11 +1,12 @@
 // The game's own clouds in the browser, live: the sky's shaders as clouds.mjs turned them, a part of a small picture marched each frame and kept as the eye turns, laid over any place's picture by its depth. Given where the eye is, the hour, the weather and the moon; a ladder of three steps keeps it as light as the machine needs.
-import { Behind, Curved, Far, Layer, Plain, Shown, Slices, Veil, Veiling } from './cloudlayer.js';
+import { Behind, Coming, Curved, Far, Layer, Plain, Shown, Slices, Veil, Veiling } from './cloudlayer.js';
 
 export const Ladder = [
   { name: 'fine', shown: 1, kept: 1 / 2, most: 56, scale: 0.7 },
   { name: 'middle', shown: 0.8, kept: 0.4, most: 40, scale: 0.6 },
   { name: 'light', shown: 0.6, kept: 1 / 3, most: 28, scale: 0.5 },
 ];
+const FloorWhole = 690, ComesIn = 48;
 const Sparse = 4, Order = [0, 10, 2, 8, 5, 15, 7, 13, 1, 11, 3, 9, 4, 14, 6, 12], Blend = 0.2, RaysBlend = 0.15, Untraced = 0.1;
 const SlowOver = 27, QuickUnder = 11, JudgedFor = 45, JudgedWithin = 1500, TallMost = 1080, CloudChurn = 1.5, KeptLeast = 200, HoldsDrift = 24000;
 const Spell = 2.4, FlashTint = [0.72, 0.82, 1], StormAt = [14000, 0], StormWide = 2600, FlashesOf = 0.4, Tone = { _ToneKnee: [0.75], _ToneWhiteSpread: [0.6] };
@@ -22,10 +23,14 @@ const unzipped = async (base, files) => {
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = (v) => v.map((x) => x / Math.hypot(...v));
 
+export const kindFor = (weather, high, base = 1500) => `march-${weather}-${high >= base + FloorWhole ? 'above' : high > base ? 'within' : 'under'}`;
+const endsFor = (march) => (march.startsWith('march-storm') ? 'ends-storm' : 'ends-fair');
+
 export class Clouds {
   constructor(gl, base = 'clouds/') {
-    Object.assign(this, { gl, base, programs: {}, pictures: {}, weathers: {}, step: 0, frame: 0, forced: null, drift: 0, times: [], valid: false, spent: {}, mountain: null });
-    if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('This screen cannot keep a picture of light');
+    Object.assign(this, { gl, base, programs: {}, pictures: {}, weathers: {}, step: 0, frame: 0, forced: null, drift: 0, times: [], valid: false, spent: {}, mountain: null, come: 0 });
+    this.fine = Boolean(gl.getExtension('EXT_color_buffer_float'));
+    if (!this.fine && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('This screen cannot keep a picture of light');
     this.aniso = gl.getExtension('EXT_texture_filter_anisotropic');
     this.parallel = gl.getExtension('KHR_parallel_shader_compile');
     this.timer = gl.getExtension('EXT_disjoint_timer_query_webgl2');
@@ -38,13 +43,25 @@ export class Clouds {
     const got = async (f) => (await fetch(this.base + f)).json();
     const [shaders, light] = await Promise.all([got('shaders.json'), got('light.json')]);
     Object.assign(this, { shaders, light });
-    const plain = ['fields', 'wander', 'warp', 'push', 'table', 'tone', 'sky', 'resolve', 'trace'];
+    const plain = ['fields', 'wander', 'warp', 'push', 'table', 'tone', 'sky', 'resolve', 'airs'];
     onStep('the shaders');
-    await Promise.all([this.taken(light.pictures), this.weather(weather, moon), ...plain.map((n) => this.program(n))]);
-    const own = { layer: [Plain, Layer], far: [Plain, Far], shown: [Plain, Shown], behind: [Behind, Shown], veil: [Veiling, Veil] };
+    const own = { layer: [Plain, Layer], far: [Plain, Far], coming: [Plain, Coming], shown: [Plain, Shown], behind: [Behind, Shown], veil: [Veiling, Veil] };
     for (const [name, [vert, frag]] of Object.entries(own)) this.programs[name] = this.linking(name, vert, frag);
-    await Promise.all(Object.keys(own).map((n) => this.ready(n)));
+    await Promise.all([this.taken(light.pictures), this.weather(weather, moon), ...plain.map((n) => this.program(n)), ...Object.keys(own).map((n) => this.ready(n))]);
     this.fieldsMade();
+  }
+
+  marching(high, weather = this.now.weather) {
+    const march = kindFor(weather, high, this.file.still._CloudBase[0]);
+    return Promise.all([endsFor(march), march].map((n) => this.program(n)));
+  }
+
+  marches(high) {
+    const wanted = kindFor(this.now.weather, high, this.file.still._CloudBase[0]), made = (n) => this.programs[n]?.p && !this.programs[n].loading, ready = (n) => made(n) && made(endsFor(n));
+    if (!this.programs[wanted]) this.marching(high).catch((e) => console.warn(`the clouds stay away: ${e.message}`));
+    if (ready(wanted)) return (this.marched = wanted);
+    const near = Object.keys(this.programs).filter((n) => n.startsWith('march-') && ready(n)), sky = wanted.slice(0, wanted.lastIndexOf('-'));
+    return near.find((n) => n === `${sky}-within`) ?? near.find((n) => n.startsWith(sky)) ?? near.find((n) => n === this.marched) ?? near[0] ?? null;
   }
 
   linking(name, vert, frag) {
@@ -173,13 +190,13 @@ export class Clouds {
       kept.pictures.forEach((t) => gl.deleteTexture(t));
       gl.deleteFramebuffer(kept.into);
     }
-    const into = gl.createFramebuffer(), Kinds = { four: [gl.RGBA16F, gl.RGBA], two: [gl.RG16F, gl.RG], one: [gl.R16F, gl.RED] };
+    const into = gl.createFramebuffer(), Kinds = { whole: this.fine ? [gl.RGBA32F, gl.RGBA, gl.FLOAT, gl.NEAREST] : [gl.RGBA16F, gl.RGBA], four: [gl.RGBA16F, gl.RGBA], two: [gl.RG16F, gl.RG], one: [gl.R16F, gl.RED] };
     gl.bindFramebuffer(gl.FRAMEBUFFER, into);
     const pictures = kinds.map((k, i) => {
-      const t = gl.createTexture(), [inside, format] = Kinds[k];
+      const t = gl.createTexture(), [inside, format, type = gl.HALF_FLOAT, filter = gl.LINEAR] = Kinds[k];
       gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texImage2D(gl.TEXTURE_2D, 0, inside, wide, deep, 0, format, gl.HALF_FLOAT, null);
-      for (const f of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, f, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, inside, wide, deep, 0, format, type, null);
+      for (const f of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, f, filter);
       for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, wrap ?? gl.CLAMP_TO_EDGE);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0);
       return t;
@@ -375,16 +392,31 @@ export class Clouds {
       _CloudTexel: [1 / w, 1 / h, w, h], _CloudStepScale: [rung.scale], _CloudStepsMost: [rung.most], _CloudBlend: [Blend], _CloudRaysBlend: [RaysBlend], _CloudHistoryValid: [this.valid ? 1 : 0], _CloudFreshSoft: [1],
     };
     const pictures = { _SkyTable: table.pictures[0], _CloudTraced: traced.pictures[0], _CloudRaysTraced: traced.pictures[1], _CloudHistory: was.pictures[0], _CloudRaysHistory: was.pictures[1] };
-    this.pass('trace', traced, frame, pictures);
-    this.pass('resolve', next, frame, pictures);
-    this.pass('far', farNext, { valid: frame._CloudHistoryValid }, { traced: traced.pictures[1], was: farWas.pictures[0] });
-    if (!now.quiet) this.finished(told, frame, pictures, next, farNext, now, [wide, deep]);
+    const march = this.marches(now.eye[1]);
+    if (march) {
+      const airs = this.target('airs', tw, th, ['whole', 'whole']), marched = this.target('marched', tw, th, ['whole', 'whole', 'whole']);
+      Object.assign(pictures, { _CloudAirs: airs.pictures[0], _CloudBreaks: airs.pictures[1], _CloudLightMet: marched.pictures[0], _CloudRimMet: marched.pictures[1], _CloudWhereMet: marched.pictures[2] });
+      this.pass('airs', airs, frame, pictures);
+      this.pass(march, marched, frame, pictures);
+      this.pass(endsFor(march), traced, frame, pictures);
+      this.pass('resolve', next, frame, pictures);
+      this.pass('far', farNext, { valid: frame._CloudHistoryValid }, { traced: traced.pictures[1], was: farWas.pictures[0] });
+      this.come = Math.min(1, this.come + 1 / ComesIn);
+    }
+    const shown = this.come < 1 ? this.coming(next, w, h) : next;
+    if (!now.quiet) this.finished(told, frame, pictures, shown, farNext, now, [wide, deep]);
     this.write = 1 - (this.write ?? 1);
     this.frame++;
-    this.valid = true;
+    this.valid = Boolean(march);
     this.before = now;
-    this.seen = { clouds: next.pictures[0], far: farNext.pictures[0] };
+    this.seen = { clouds: shown.pictures[0], far: farNext.pictures[0] };
     this.reads = { traced: tw * th, kept: [w, h], shown: [wide, deep] };
+  }
+
+  coming(next, w, h) {
+    const into = this.target('coming', w, h, ['four', 'one']);
+    this.pass('coming', into, { come: [this.come * this.come * (3 - 2 * this.come)] }, { clouds: next.pictures[0], rays: next.pictures[1] });
+    return into;
   }
 
   finished(told, frame, pictures, next, farNext, now, [wide, deep]) {

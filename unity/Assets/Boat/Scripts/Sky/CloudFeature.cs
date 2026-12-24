@@ -55,8 +55,10 @@ public class CloudFeature : ScriptableRendererFeature
             pass.material = material;
             pass.scale = scale;
             pass.light = CloudsLight.On;
-            pass.together = CloudsLight.Together(CloudsLight.TogetherFor, pass.light, SkyLooks.Shown, renderingData.cameraData.camera.transform.position.y, theSky.CloudBase);
-            pass.blend = CloudFluff.Blended(pass.light ? CloudsLight.Blend : blend);
+            float eye = renderingData.cameraData.camera.transform.position.y;
+            pass.together = CloudsLight.Together(CloudsLight.TogetherFor, pass.light, SkyLooks.Shown, eye, theSky.CloudBase);
+            pass.untraced = CloudSea.Untraced(pass.light, CloudSea.SeenFrom(eye, theSky.CloudBase));
+            pass.blend = CloudSea.Blend(pass.light, CloudSea.SeenFrom(eye, theSky.CloudBase), CloudFluff.Blended(pass.light ? CloudsLight.Blend : blend));
             pass.raysBlend = raysBlend;
             pass.traces = Application.isPlaying ? 1 : TracesInEditor;
             pass.quarter = quarter && !FullDetail;
@@ -146,7 +148,7 @@ public class CloudFeature : ScriptableRendererFeature
     {
         static readonly string[] CloudsKept = { "Clouds kept 0", "Clouds kept 1" }, RaysKept = { "Rays kept 0", "Rays kept 1" };
         public Material material;
-        public float scale, blend, raysBlend;
+        public float scale, blend, raysBlend, untraced;
         public bool quarter, light, together;
         public int traces = 1;
         static readonly Vector2[] Turns = { new(0f, 0f), new(1f, 1f), new(1f, 0f), new(0f, 1f) };
@@ -227,7 +229,7 @@ public class CloudFeature : ScriptableRendererFeature
                 Sized(write, desc, raysDesc);
                 var turn = quarter ? Turns[(GameClock.Frame + t) % 4] : Vector2.zero;
                 if (light) (turn.x, turn.y) = CloudsLight.Turn(GameClock.Frame + t);
-                var sparse = new Vector4(turn.x, turn.y, step, light ? CloudsLight.UntracedShare : 0f);
+                var sparse = new Vector4(turn.x, turn.y, step, untraced);
                 var traced = UniversalRenderer.CreateRenderGraphTexture(renderGraph, tracedDesc, "Clouds traced", false, FilterMode.Bilinear);
                 var kept = renderGraph.ImportTexture(history[1 - write]);
                 var next = renderGraph.ImportTexture(history[write]);

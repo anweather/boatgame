@@ -36,6 +36,16 @@ void main() {
   made = vec4(valid > 0.5 ? mix(before, here, 0.12) : here, 0.0, 1.0);
 }`;
 
+export const Coming = `${Head}
+uniform sampler2D clouds, rays;
+uniform float come;
+layout(location = 0) out vec4 made;
+layout(location = 1) out float shade;
+void main() {
+  made = come > 0.0 ? mix(vec4(0.0, 0.0, 0.0, 1.0), texture(clouds, uv), come) : vec4(0.0, 0.0, 0.0, 1.0);
+  shade = come > 0.0 ? mix(1.0, texture(rays, uv).r, come) : 1.0;
+}`;
+
 export const FarAt = `
 float farAt(sampler2D far, vec2 at) {
   vec2 kept = textureLod(far, at, 0.0).rg;
@@ -67,12 +77,13 @@ vec3 seaSeen(vec3 d, float t, vec3 haze, float open) {
   vec3 n = normalize(vec3((grain(at / 2100.0) + 0.7 * grain(at.yx / 830.0 + 0.3)) * 0.05 * fine, 1.0, (grain(at.yx / 1900.0 + 0.6) + 0.7 * grain(at / 770.0)) * 0.05 * fine));
   float c = max(dot(-d, n), 0.0), fresnel = 0.02 + 0.98 * pow(1.0 - c, 5.0) * 0.62;
   vec3 low = _SunColor * exp(-vec3(0.05, 0.12, 0.26) / (max(_SunDirection.y, 0.0) + 0.06));
-  vec3 water = vec3(0.022, 0.052, 0.082) * (_AmbientTop + _SunColor * max(_SunDirection.y, 0.0) * 0.55 * open);
+  float day = clamp(dot(_AmbientTop, vec3(0.2126, 0.7152, 0.0722)) * 6.0, 0.0, 1.0);
+  vec3 water = vec3(0.012, 0.075, 0.15) * day * smoothstep(-0.16, 0.25, _SunDirection.y) * mix(0.45, 1.0, open);
   vec3 h = normalize(_SunDirection - d);
   float rough = 0.045, k = max(dot(n, h), 0.0), e = (1.0 - k * k) / (k * k) / rough;
   vec3 glitter = low * open * exp(-e) / (rough * 3.14 * 4.0 * max(k * k * k * k, 0.1)) * (0.02 + 0.98 * pow(1.0 - max(dot(-d, h), 0.0), 5.0)) * smoothstep(-0.02, 0.05, _SunDirection.y);
-  vec3 seen = water + mix(_AmbientTop * 0.55, haze, 0.35) * fresnel + min(glitter, vec3(3.0) * low);
-  return mix(haze, seen, exp(-t / 26000.0));
+  vec3 seen = mix(water, mix(_AmbientTop, haze, 0.35), fresnel) + min(glitter, vec3(3.0) * low);
+  return mix(haze, seen, exp(-t / 60000.0));
 }
 
 float shadowed(vec3 p) {
@@ -90,7 +101,7 @@ float shadowed(vec3 p) {
       soft = 25.0 + 0.0047 * u;
     }
   }
-  return 1.0 - 0.72 * smoothstep(-soft, soft, best);
+  return 1.0 - mix(0.42, 0.72, smoothstep(0.03, 0.3, s.y)) * smoothstep(-soft, soft, best);
 }
 
 vec3 ringed(float away) {
@@ -111,9 +122,9 @@ void main() {
     vec3 p = d * t;
     p.y += eye.y + Falls * dot(p.xz, p.xz);
     float shade = shadowed(p);
-    float away = acos(clamp(dot(d, -_SunDirection), -1.0, 1.0)), lit = (shade - 0.28) / 0.72;
+    float away = acos(clamp(dot(d, -_SunDirection), -1.0, 1.0)), lit = clamp((shade - 0.28) / 0.72, 0.0, 1.0);
     c.rgb = c.rgb * mix(vec3(1.0), vec3(0.78, 0.9, 1.12), 1.0 - shade) * shade;
-    if (away < 0.16) c.rgb += thick * ringed(away) * _SunColor * 0.16 * (0.25 + 0.75 * lit) * smoothstep(0.02, 0.12, _SunDirection.y + 0.06) * smoothstep(25000.0, 4000.0, t);
+    if (away < 0.16) c.rgb += thick * ringed(away) * _SunColor * exp(-vec3(0.05, 0.12, 0.26) / (max(_SunDirection.y, 0.0) + 0.06)) * 0.22 * (0.25 + 0.75 * lit) * smoothstep(0.02, 0.12, _SunDirection.y + 0.06) * smoothstep(25000.0, 4000.0, t);
   }
   vec3 glow = vec3(0.0);
   if (flash.r > 0.0 && thick > 0.0) {

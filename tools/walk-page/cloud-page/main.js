@@ -5,7 +5,7 @@ import { Platform, Wide, Deep } from './platform.js';
 const $ = (id) => document.getElementById(id), Eyes = 1.62, High = 2250, Pace = 1.3, Off = 0.42;
 const asked = Object.fromEntries(location.hash.slice(1).split(',').filter(Boolean).map((x) => x.split('=')).map(([k, v]) => [k, v ?? true])), number = (k, other) => (k in asked ? Number(asked[k]) : other);
 const canvas = $('view'), gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: 'bare' in asked });
-const state = { yaw: (number('yaw', 262) * Math.PI) / 180, pitch: (number('pitch', -7) * Math.PI) / 180, at: [-1.9, 0.5], hour: number('hour', 17.35), weather: asked.weather ?? 'broken', moon: asked.moon ?? 'full', keys: new Set(), eye: number('eye', High), fov: number('fov', 0) };
+const state = { yaw: (number('yaw', 262) * Math.PI) / 180, pitch: (number('pitch', -7) * Math.PI) / 180, at: [-1.9, 0.5], hour: number('hour', 17.83), weather: asked.weather ?? 'whole', moon: asked.moon ?? 'full', keys: new Set(), eye: number('eye', High), fov: number('fov', 0) };
 let clouds, platform, last = 0, began = performance.now(), busy = false, worst = [];
 
 const clock = (h) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
@@ -62,7 +62,7 @@ function told() {
   worst = [];
   if (!('debug' in asked)) return;
   const card = gl.getExtension('WEBGL_debug_renderer_info');
-  $('debug').textContent = [`${middle.toFixed(1)} ms a frame, the slowest of 60: ${sorted[59].toFixed(1)}`, `the card's own time: ${clouds.gpu ? `${clouds.gpu.toFixed(2)} ms` : 'not told by this browser'}`, `step: ${Ladder[clouds.step].name} (${clouds.step + 1} of ${Ladder.length})`, `rays a frame ${r.traced}, kept ${r.kept.join(' x ')}, shown ${r.shown.join(' x ')}`, `made ready in ${(clouds.took / 1000).toFixed(1)} s; the march's shader in ${(clouds.spent.trace / 1000).toFixed(1)} s`, card ? gl.getParameter(card.UNMASKED_RENDERER_WEBGL) : ''].join('\n');
+  $('debug').textContent = [`${middle.toFixed(1)} ms a frame, the slowest of 60: ${sorted[59].toFixed(1)}`, `the card's own time: ${clouds.gpu ? `${clouds.gpu.toFixed(2)} ms` : 'not told by this browser'}`, `step: ${Ladder[clouds.step].name} (${clouds.step + 1} of ${Ladder.length})`, `rays a frame ${r.traced}, kept ${r.kept.join(' x ')}, shown ${r.shown.join(' x ')}`, `the sky stood in ${(clouds.took / 1000).toFixed(1)} s; shaders over half a second: ${Object.entries(clouds.spent).filter(([, t]) => t > 500).map(([n, t]) => `${n} ${(t / 1000).toFixed(1)} s`).join(', ') || 'none'}${clouds.come ? '' : '; the clouds are on their way'}`, card ? gl.getParameter(card.UNMASKED_RENDERER_WEBGL) : ''].join('\n');
 }
 
 let held = null;
@@ -98,6 +98,7 @@ async function starts() {
   platform = new Platform(gl);
   await clouds.begins(state.weather, state.moon);
   clouds.took = performance.now() - began;
+  if (asked.settle) await clouds.marching(state.eye + Eyes);
   if ('step' in asked) clouds.forced = Number(asked.step);
   window.held = state;
   if (asked.settle) {

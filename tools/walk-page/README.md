@@ -228,12 +228,15 @@ those), `stones`, `laid` and `stonesto` (the smallest loose and laid stones kept
 ```sh
 node tools/walk-page/clouds.mjs            # after a sky shader changes (`shaders` alone: 2 s); needs what the sky bench needs
 node --test tools/walk-page/clouds.test.mjs
+node tools/walk-page/fxc.mjs               # how long each program takes Windows' compiler (its first line says what it needs); after every change to a shader
 node tools/walk-page/cloud-page.mjs look out-folder "sunset=hour=17.5,weather=whole,yaw=262"   # pictures of the platform's page; make lays it, publish puts it on pages/clouds
 ```
 
 - **In a place of the walking page:** `"heaven": {"weather": "whole", "moon": "full", "lift": 2250, "mountain": {"at": [x, z], "top": 0, "slope": 1.15}}` in `places.json`, or `&clouds=whole,2250` after its
   name in the address. `weather` is `whole`, `broken` or `storm` (which stands 14 km east of the clouds' own north, turned with the sun); `lift` is how high the place's zero lies over the sea: the clouds' floor is at 1,500 m, their tops at about 2,200.
-  `morning` true takes the sun before noon. The clouds turn until their sun stands where the place's does. Over 300 m the place's own sea is not drawn. Until they are ready, and where they cannot run, the painted sky stays.
+  `morning` true takes the sun before noon. The clouds turn until their sun stands where the place's does. Over 300 m the place's own sea is not drawn. The sky with its sun and stars comes first and the clouds softly after it; before that, and where they cannot run, the painted sky stays.
 - **On a page of one's own:** `const c = new Clouds(gl, 'clouds/'); await c.begins('whole', 'full')`, then each frame `c.draw({ eye, way, fov, hour, clock, wide, deep, ms })` before anything else (the whole
   picture, sea and all). Or `c.makes(...)` first, one's own things, `c.behind()` where a sky would be drawn, and `c.veils({ eye, way, seen })` last, so that far things go grey in the cloud and near ones do not. x is east, y up, z north, in metres.
+- `begins` is done when the sky stands; `await c.marching(high)` waits for the clouds too (a picture's maker wants that), and `c.come` goes from 0 to 1 as they come. Each weather has a program for the eye above, within and under
+  the clouds, asked for when it is met; another stands in until it is ready.
 - `c.mountain = { at, top, slope }` lays its shadow on the cloud with the ring of light at its tip. `c.before.told` has the hour's light (`_SunDirection`, `_SunColor`, `_AmbientTop`, `_AmbientBottom`).

@@ -4,7 +4,7 @@
 #ifndef BOAT_OVERCAST_FLOOR
 #define BOAT_OVERCAST_FLOOR
 
-static const float FloorNoonSun = 0.957, FloorNoonSky = 0.15, FloorLowSky = 0.085, FloorBigSize = 12000.0, FloorMidSize = 5000.0, FloorSmallSize = 1500.0;
+static const float FloorNoonSky = 0.15, FloorLowSky = 0.085, FloorBigSize = 12000.0, FloorMidSize = 5000.0, FloorSmallSize = 1500.0;
 static const float FloorLowest = 190.0, FloorTall = 580.0, FloorSoft = 25.0, FloorMid = 0.18, FloorSmall = 0.07, FloorDense = 1.6, FloorRoundTill = 4000.0;
 static const float FloorPuffs = 190.0, FloorLevelFrom = 18000.0, FloorLevelTo = 42000.0, FloorPuffTiny = 150.0, FloorBulge = 260.0, FloorBulgeSize = 2400.0;
 static const float FloorBulgeTurns = 0.011, FloorPuffBig = 1200.0, FloorPuffSmall = 400.0, FloorFarFrom = 3000.0, FloorFarTo = 20000.0, FloorPuffsFar = 0.35;
@@ -12,6 +12,13 @@ static const float FloorMidFrom = 25000.0, FloorMidTo = 60000.0, FloorMeltsFrom 
 static const float FloorHoleSpan = 0.13, FloorEyeRise = 690.0, FloorSmallFrom = 4000.0, FloorSmallTo = 10000.0;
 
 static const float FloorShadeMost = 0.03, FloorHollowLit = 0.4;
+
+static const float3 FloorSunWhite = float3(1.02, 0.94, 0.80), FloorSkyBlue = float3(0.14, 0.215, 0.35);
+static const float3 FloorSunWarm = float3(1.06, 0.9, 0.72);
+static const float FloorReliefTurns = 0.9, FloorSeepsRound = 0.25, FloorSunLeast = 0.35, FloorShadowLit = 0.4, FloorHollowSees = 0.28, FloorPuffOpens = 0.9, FloorBounced = 0.75, FloorBlueDeep = 0.7;
+
+static const float3 FloorNightTint = float3(0.55, 0.95, 1.9);
+static const float FloorNightFrom = -0.06, FloorNightWhole = -0.125, FloorFlashThin = 1.0, FloorFlashDeep = 0.8;
 
 static float FloorSunk = 0.0;
 
@@ -125,6 +132,11 @@ FloorForm FloorSeen(float3 q, float up, float dist, float3 sun)
     return form;
 }
 
+float FloorFlash(FloorForm form)
+{
+    return saturate(FloorFlashThin - FloorFlashDeep * smoothstep(0.1, 0.9, form.high + form.puff * 0.8)) * (1.0 + form.relief);
+}
+
 float FloorGilt(FloorForm form)
 {
     return saturate(smoothstep(-0.12, 0.62, form.facing + form.relief * 0.7) * lerp(0.35, 1.0, form.open) + form.puff * 0.55 - 0.03);
@@ -140,15 +152,15 @@ float FloorShaded(FloorForm form)
 float3 FloorLight(FloorForm form, float3 sun)
 {
     float facing = form.facing, puff = form.puff, relief = form.relief, high = form.high;
-    float noon = smoothstep(0.15, 0.4, LightStands(sun));
-    float faces = facing + max(FloorNoonSun - sun.y, 0.0) * 0.92;
-    float lit = saturate(smoothstep(0.2, 0.8, high) * smoothstep(0.4, 0.95, faces) * 0.95 + relief * 0.5 + puff * 0.35);
-    float crown = smoothstep(0.55, 0.85, high + puff * 0.4) * smoothstep(0.8, 0.97, faces + relief * 0.25) * saturate(0.55 + puff * 1.6 + relief * 2.4);
-    float3 day = FloorSteps(float3(0.035, 0.05, 0.088), float3(0.092, 0.115, 0.157), float3(0.25, 0.283, 0.335), lit) * (1.0 + 0.8 * puff + 0.5 * relief) + crown * float3(0.7, 0.68, 0.63);
+    float noon = smoothstep(0.1, 0.32, LightStands(sun));
+    float falls = saturate((facing + relief * FloorReliefTurns + FloorSeepsRound) / (max(sun.y, FloorSunLeast) + FloorSeepsRound)) * lerp(FloorShadowLit, 1.0, form.open);
+    float sees = saturate(FloorHollowSees + (1.0 - FloorHollowSees) * smoothstep(0.0, 0.8, high + puff * FloorPuffOpens));
+    float3 day = FloorSunWhite * lerp(FloorSunWarm, 1.0, smoothstep(0.12, 0.5, sun.y)) * (falls * sees * lerp(FloorBounced, 1.0, sees)) + FloorSkyBlue * lerp(FloorBlueDeep, 1.0, sees);
     float gilt = FloorGilt(form) * smoothstep(-0.07, 0.01, sun.y);
     float3 shade = lerp(float3(0.045, 0.04, 0.065), float3(0.1, 0.085, 0.125), saturate(high + puff * 0.8));
     float3 ember = lerp(float3(1.06, 0.93, 0.83), 1.0, smoothstep(0.02, 0.11, sun.y));
     float3 low = FloorSteps(shade, float3(0.27, 0.18, 0.13) * ember, float3(0.8, 0.53, 0.27) * ember, gilt) * (1.0 + 0.7 * puff + 0.6 * relief);
+    low *= lerp(FloorNightTint, 1.0, smoothstep(FloorNightWhole, FloorNightFrom, sun.y));
     float skyLight = dot(_AmbientTop, Luminance709);
     return lerp(low * saturate(skyLight / FloorLowSky), day * saturate(skyLight / FloorNoonSky), noon);
 }

@@ -7,9 +7,38 @@ ring round one's own head](flash-and-shadow.jpg); [in the walking page, from the
 ## How it is made
 
 `node tools/walk-page/clouds.mjs` turns the shaders (dxc to SPIR-V, spirv-cross to WebGL2; 2 s) and writes what they read (about 1.5 min). Text replacement, as `hlsl.mjs` does for the gorge, does not reach
-a march of 70 KB. `clouds.test.mjs` fails when a sky shader has changed since. 3.8 MB, 29 files.
+a march of 70 KB. `clouds.test.mjs` fails when a sky shader has changed since.
 
 From above the game's quick march (`CloudsTogether.hlsl`) does not run (it leaves out all that lies under the horizon), so the page uses the light march a step at a time, 56 steps that count at most.
+
+## Opening at once on Windows
+
+On the user's PC (Windows, Edge, NVIDIA 4080) the march's one program took **202.7 s** to be made ready: a browser there turns the page into Direct3D's language and Microsoft's old compiler reads it, in a time that
+grows with about the cube of what is written. With three small programs the curator timed there **4.5 s** (the broken sky), **3.6 s** (the whole overcast), 2.0 s (the far storms), the sky itself standing after 1.1 s. The one loop below came
+after that and is not timed there yet. [Before and after, ten views](opens-at-once.jpg): no pixel differs by more than 1 of 255.
+
+| program | bench, before | bench, now |
+|---|---|---|
+| the march, broken sky: above, within, under | 285 s | 8, 8, 10 s |
+| the march, whole overcast | the same program | 5, 7, 7 s |
+| the march, storm | the same program | 16, 15, 19 s |
+| the haze, rain and far storms after it | in the march | 0.3 s, with a storm 2.3 s |
+| the sky | 1.5 s | 1.1 s |
+
+The bench (`tools/walk-page/fxc.mjs`) is the browser's own translator and Microsoft's own compiler, under Wine; one shader's times differ by up to a third from run to run. The PC took 0.71 of its seconds for the old program and about half for the new ones.
+A frame of the march costs 3 to 15% less than before (five views, a processor drawing).
+
+What did it, for the game's own shaders too (each kept the picture):
+
+- **Numbers that never change written in** (`cloudkinds.mjs`), and what a weather's map does not hold left out: 285 s to about 16 in one step, with the two below. The test holds every such number to `light.json` and to the maps.
+- **Loops with a small counted end kept as loops** (the tufts' nine cells, the deck's six places): the compiler had written each out. A quarter to a half of the time.
+- **Functions kept as functions** (`-fcgl`): put in line by dxc, each early return becomes a loop of its own. About a third.
+- **No `isnan`** (`--relax-nan-checks`): spirv-cross asks it round every `min`, `max` and `clamp`; one `isnan` anywhere makes a browser ask for strict sums. 150 KB of program to 106 and fewer branches to draw; the compile itself took as long.
+- **What comes before and after the ray in passes of their own** (`cloudpasses.shader`: the air behind, the ray, the haze and the rain). A fifth to a third.
+- **One loop with a state** in place of the light's loop inside the ray's: a fifth for the storm.
+- Tried and left: `a ? b : c` as a `mix` (nothing), the clear air's strides in the main loop (nothing), maps read with no branch (nothing). The light kept in a volume was not needed, and would have changed the picture.
+
+A change to `TracedClouds.hlsl` goes into `cloudpasses.shader` too; a test says so.
 
 ## What a frame costs
 
