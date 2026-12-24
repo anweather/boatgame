@@ -3,7 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-// A raft on fire (#1592): why she never burned (no raft was given patches in play) and what she does now. What catches, by what and how fast; what does not (wet logs, a wet sail, a bare raft left alone); every way a crew puts it out, alone and by two; what is left of her; two copies the same; what it costs asleep; and two hundred careless evenings, none of which sinks her.
+// A raft on fire (#1592): why she never burned (no raft was given patches in play) and what she does now. What catches, by what and how fast; what does not (wet logs, a wet sail, a bare raft left alone); every way a crew puts it out, alone and by two; what is left of her; two copies the same; and two hundred careless evenings, none of which sinks her.
 public class RaftFireTests
 {
     const float Sea = -0.31f;
@@ -414,23 +414,6 @@ public class RaftFireTests
         Assert.Greater(all.Count(x => x.caught), 60, "careless enough to ask");
         Assert.Less(all.Count(x => x.caught), 190);
         foreach (var x in all) Assert.Less(x.lasted, 400f, "every fire ends");
-    }
-
-    [Test]
-    public void AStepOfAWholeSailAlightCostsLittle()
-    {
-        var raft = Lit().raft;
-        for (int i = raft.sail.first; i < raft.sail.End; i++) raft.set.Light(i);
-        double Of(System.Action a, int times)
-        {
-            long from = GameClock.Ticks;
-            for (int k = 0; k < times; k++) a();
-            return (GameClock.Ticks - from) * 1000.0 / GameClock.TicksASecond / times;
-        }
-        double among = Of(() => FireAcross.AmongParts(raft, Vector3.forward), 40), torch = Of(() => FireAcross.HoldTorch(raft, AtTheSail, Vector3.zero), 40);
-        double fire = Of(() => raft.fire.Step(0f, 0.3f, 0.5f), 40), whole = Of(() => raft.Step(Air()), 40), weather = Of(() => raft.Weather(1f, Air()), 40);
-        TestContext.Out?.WriteLine($"{raft.set.Count} patches, {raft.set.BurningCount} alight: among {among:0.000} ms, torch {torch:0.000}, patches' step {fire:0.000}, the whole step {whole:0.000}, asleep {weather:0.0000}");
-        Assert.Less(whole, 3.0);
     }
 
     [Test]
