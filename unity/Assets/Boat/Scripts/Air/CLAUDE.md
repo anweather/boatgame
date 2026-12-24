@@ -15,11 +15,14 @@ weather: the sky writes the air's inputs, every shader reads the air through `Ai
   horizon-black horizon-flat horizon-haze horizon-near horizon-block`).
 - **Gotchas:** a rename or move of `Air.hlsl` breaks every include of it; a shader that will not compile draws magenta and
   says nothing (ask `ShaderUtil.GetShaderMessages`); a number typed in both the haze and the sky's shaders fails
-  the lint (F25: the haze is the sky's own sum, never a copy).
+  the lint (F25: the haze is the sky's own sum, never a copy). **A line changed in `Air.hlsl` makes a build compile some
+  2,000 forms again,** 45 minutes on the Mac with every core busy (2026-12-24): what one shader alone asks goes in that
+  shader's own include.
 - **The atmosphere's tables (`Atmosphere`):** heights in km; the transmittance in Bruneton's parametrisation (fine near
   the horizon), multiple scattering as Hillaire's (eq. 5-10: second-order light from every direction, taken as isotropic,
   summed as a geometric series) over a Fibonacci lattice of directions (fixed, no chance).
 - **The haze looking down (#1503):** the far haze's ring is the horizon's colour on each bearing, so a shape seen steeply below the eye is hazed toward the air's mean colour instead (`HazeToward`: the ring from `RingSteepFrom` below level, the mean by `RingSteepTo`); else from a few km up every bearing's horizon cloud ran down the sea to the point under the eye as a stripe. The skybox under the horizon draws the same.
+- **The line as a wide eye sees it (`FarHaze.Widen`, `FarHazeWide`):** each way of the ring carries in its fourth number the light's mean over 31 degrees to each side. What is held to "how bright the sky is there" asks this and not the one bearing: the sea by night was held to its own bearing (`BlueByNight`, #1712), and a far storm's column of rain, two degrees wide, laid a dark stripe from the line to one's feet.
 - **The clouds' shadows (`CloudShadow.hlsl`):** `Sky.cs` keeps the picture (how much of the sun gets through the clouds
   to each place round the view, traced toward the sun), `_CloudShadowHere` that share over the view. The scene's sun is
   already dimmed by the cloud over the view, so a place is lit by its own share against the view's (1 the same); past

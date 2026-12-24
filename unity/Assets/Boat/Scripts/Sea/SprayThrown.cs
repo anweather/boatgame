@@ -29,6 +29,18 @@ public struct SprayScatter
         return (scatter >> 8) / 16777216f;
     }
 
+    public static uint Mixed(uint seed, int step, int look)
+    {
+        unchecked
+        {
+            uint u = seed ^ (uint)step * 2654435761u ^ (uint)look * 2246822519u;
+            u = (u ^ (u >> 16)) * 2246822507u;
+            u = (u ^ (u >> 13)) * 3266489909u;
+            u ^= u >> 16;
+            return u == 0u ? 2891336453u : u;
+        }
+    }
+
     public static uint StillScatter(double now, Vector3 eye)
     {
         unchecked
