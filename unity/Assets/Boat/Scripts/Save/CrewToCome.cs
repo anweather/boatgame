@@ -46,6 +46,8 @@ public sealed class CrewToCome
 
     public void Saw(string who, Vector3 at) => seen[who] = at;
 
+    public static bool Heard(Vector3 at, bool aboard) => aboard || at != Vector3.zero;
+
     public bool ComesToTheHost(string who, Vector3 at, bool aboardNothing, Vector3 host)
     {
         if (aboardNothing) return true;

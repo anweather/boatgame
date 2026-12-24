@@ -29,6 +29,7 @@ function standIn() {
     writeFileSync(file, `public static class WindowsBuild\n{\n    public const string Version = "${v}";\n}\n`);
   };
   const commit = (file, text, message) => {
+    mkdirSync(path.dirname(path.join(clone, file)), { recursive: true });
     writeFileSync(path.join(clone, file), text);
     git(clone, 'add', '-A');
     git(clone, 'commit', '--quiet', '-m', message);
@@ -80,12 +81,27 @@ test('a build of develop passes on main after a merge that changed no file, with
   } finally { s.done(); }
 });
 
+test('notes and pictures that came after the build leave it fit to go out, a line of the game does not', () => {
+  const s = standIn();
+  try {
+    s.stampHere();
+    s.commit('docs/play/next-release.md', 'a picture out of this build\n', 'pictures');
+    git(s.clone, 'push', '--quiet', 'origin', 'main');
+    const r = s.check();
+    assert.deepEqual(r.refusals, []);
+    assert.ok(r.notes.some((n) => /nothing changed that a build is made from/.test(n)));
+    s.commit('unity/Assets/Boat/Scripts/Sea/SeaGlow.cs', 'another sea\n', 'the sea');
+    git(s.clone, 'push', '--quiet', 'origin', 'main');
+    assert.match(s.check().refusals.join(), /the build is of .*, not HEAD/);
+  } finally { s.done(); }
+});
+
 test('an old build is refused: the stamp names a commit before HEAD whose files differ', () => {
   const s = standIn();
   try {
     s.stampHere();
     const before = readStamp(s.build).commit;
-    s.commit('README.md', 'boat, changed\n', 'a change after the build');
+    s.commit('unity/Assets/Boat/Scripts/Raft.cs', 'a raft, changed\n', 'a change after the build');
     git(s.clone, 'push', '--quiet', 'origin', 'main');
     const r = s.check();
     refused(r, new RegExp(`the build is of ${before.slice(0, 9)}, not HEAD .*node tools/make/build.mjs first`));
