@@ -92,6 +92,7 @@ public static class CommandLine
         new("-clouds-light", "sky", "off but at the menu's low detail and, at its middle one, on a weak graphics card (CloudsChoice): the clouds traced in full"),
         new("-dark-nights", "sky", "off: a night with no moon lit about ten times brighter than its sky (D60, #1632)"),
         new("-day-minutes", "sky", "unset: pace.json, else PaceSettings.Default"),
+        new("-dark-places", "world", "off: the cave behind the falls, a home and the ship's hold are lit as before; on, the sky's light, the sun and the haze go down by how much of the sky a place sees, the eye opens slowly, and a torch throws a shadow"),
         new("-deck-voice", "boats", "on (D66); -not deck-voice: a voice gone at 26 m everywhere"),
         new("-detail", "world", "unset: the saved detail, and at the middle one the clouds the graphics card can draw (given, the same picture on every machine)"),
         new("-door-start", "city", "off: a new game begins wrecked on the small island (on, with -evening-door-rock: aboard the ship a few minutes west of the Evening Door)"),

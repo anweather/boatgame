@@ -1,0 +1,38 @@
+// Makes the hollow's page into out/: runs the maker (Maker/, plain C#) unless told not to, packs its streams as base64 files of under 900,000 bytes, and lays the page's own files beside the parts of the walking page it uses. Usage: node tools/hollow-page/make.mjs [--shapes <folder already made>] [--quick] [--page (the page's files alone)].
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
+
+const here = dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2), given = args.includes('--shapes') ? args[args.indexOf('--shapes') + 1] : null, out = join(here, 'out'), walk = join(here, '../walk-page'), made = given ?? join(tmpdir(), 'hollow-made');
+mkdirSync(join(out, 'people/chalk'), { recursive: true });
+if (!args.includes('--page')) {
+  if (!given) {
+    const bin = join(tmpdir(), 'hollow-bin');
+    execFileSync('dotnet', ['build', join(here, 'Maker'), '-c', 'Release', '-o', bin, '-v', 'q', '--nologo'], { stdio: 'inherit' });
+    execFileSync('dotnet', [join(bin, 'hollowmaker.dll'), made, ...(args.includes('--quick') ? ['--quick'] : [])], { stdio: 'inherit' });
+  }
+  for (const f of readdirSync(out)) if (/^(shapes|loose|air)-\d+\.json$/.test(f)) rmSync(join(out, f));
+  const sent = {};
+  for (const name of ['shapes', 'loose', 'air']) {
+    const packed = gzipSync(readFileSync(join(made, `${name}.bin`)), { level: 9 }), each = 660000;
+    sent[name] = Math.ceil(packed.length / each);
+    for (let i = 0; i < sent[name]; i++) writeFileSync(join(out, `${name}-${i}.json`), JSON.stringify(packed.subarray(i * each, (i + 1) * each).toString('base64')));
+  }
+  writeFileSync(join(out, 'told.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(made, 'told.json'), 'utf8')), sent }));
+}
+for (const f of readdirSync(join(here, 'page'))) cpSync(join(here, 'page', f), join(out, f));
+for (const f of ['gl.js', 'people.js', 'manners.js', 'words.js', 'rules.js', 'shaders.js']) cpSync(join(walk, 'page', f), join(out, f));
+writeFileSync(join(out, 'body.js'), readFileSync(join(walk, 'page/body.js'), 'utf8').replace("import { Stride, Unit } from './town.js';", 'const Stride = 16, Unit = 0.002;'));
+const folk = {};
+for (const who of ['', 'chalk']) {
+  const from = join(walk, 'people', who), whole = Buffer.concat(readdirSync(from).filter((f) => f.endsWith('.json')).sort().map((f) => Buffer.from(JSON.parse(readFileSync(join(from, f), 'utf8')), 'base64'))), each = 660000;
+  folk[who || 'all'] = Math.ceil(whole.length / each);
+  for (let i = 0; i * each < whole.length; i++) writeFileSync(join(out, 'people', who, `${i}.json`), JSON.stringify(whole.subarray(i * each, (i + 1) * each).toString('base64')));
+}
+writeFileSync(join(out, 'folk.json'), JSON.stringify(folk));
+const files = readdirSync(out, { recursive: true }).map((f) => join(out, f)).filter((f) => statSync(f).isFile()), sizes = files.map((f) => statSync(f).size);
+if (Math.max(...sizes) > 940000 || files.length > 250) throw new Error(`too large: ${files[sizes.indexOf(Math.max(...sizes))]}, ${files.length} files`);
+console.log(`hollow: ${files.length} files, ${(sizes.reduce((a, b) => a + b, 0) / 1e6).toFixed(1)} MB in ${out}${existsSync(join(out, 'index.html')) ? '' : ' (no page)'}`);
