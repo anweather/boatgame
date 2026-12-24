@@ -70,3 +70,7 @@ is compiled in by `SEA_RUN_OFF`, on only while a stain is within 5 km; it double
 
 Again: `dotnet run --project core/Experiments/E1748 -c Release -- falls 1`; pictures: `node tools/ashore-bench/bench.mjs draw 1 537591792 out/ --eyes off4000:200~near --rained 18 --since 10`;
 the stain: `--fans`, and falls on a `--land` of the sea bench: `--run-off` (both in `tools/sea-bench/README.md`).
+
+**Tests:** the whole suites of the sea, the world, the sound, the materials and the land pass; the islands' plan has two failures
+(`TheWallBesideItIsTheRingsRock`, `TheRockIsWetWhereTheWaterFalls`) that the base, `stack/1224-after`, has just so. The sky's whole suite was
+not through in the time given: its new and its nearest tests pass.
