@@ -5,11 +5,12 @@ import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFile
 import path from 'node:path';
 import { builtHere, here, root } from '../lib/machine.mjs';
 import { releaseGuards, stampName, versionIn } from '../lib/release-guards.mjs';
-import { licenceRefusals } from '../lib/licences.mjs';
 import { notesFor } from '../lib/release-notes.mjs';
 import * as updates from '../lib/updates.mjs';
 import { filesIn, paintingsIn, shippedIn } from './island-files.mjs';
-import { scan } from '../check/private.mjs';
+import { kept, scan } from '../check/private.mjs';
+import { faultsIn, fileName as licencesFile } from './licences.mjs';
+import { faultsIn as termsFaults } from './terms.mjs';
 import { releaseLines, readRows as owedPrototypes } from '../work/prototypes.mjs';
 
 const usage = `node tools/make/release.mjs [alpha] [--channel stable|nightly] [--dry-run [--feed <folder>]] [--build <folder>] [--version <v>]
@@ -55,10 +56,12 @@ if (!rehearsal) {
   const tag = channel === 'stable' ? `v${name}` : null;
   const checked = releaseGuards({ repo: root, build, channel, version, stampVersion: channel === 'nightly' ? gameVersion : version, tag, online: !dryRun });
   if (notesRefused) checked.refusals.push(notesRefused);
-  checked.refusals.push(...licenceRefusals(root, build));
   for (const n of checked.notes) console.log(`  note: ${n}`);
   if (!filesIn(shippedIn(build, 'win32')).length) console.log('  note: the build has no island files, so a player\'s first start works everything out: node tools/make/island-files.mjs after the build');
   if (!filesIn(paintingsIn(shippedIn(build, 'win32'))).length) checked.refusals.push('the build has no paintings, so each wall holds the game up as it is first seen: node tools/make/island-files.mjs after the build');
+  if (!existsSync(path.join(build, licencesFile))) checked.refusals.push(`the build has no ${licencesFile} naming others' work in it: node tools/make/licences.mjs`);
+  else checked.refusals.push(...faultsIn(build));
+  checked.refusals.push(...termsFaults(build));
   if (existsSync(build)) checked.refusals.push(...scan(build).found.filter((f) => f.fails).map((f) => `${f.file} holds ${f.kind}, ${f.text}: node tools/check/private.mjs`));
   if (checked.refusals.length) {
     console.log(`${dryRun ? 'this release would be refused' : 'not released'}: ${checked.refusals.length} thing${checked.refusals.length === 1 ? '' : 's'} to put right first`);
@@ -82,7 +85,8 @@ if (channel === 'stable') console.log(`before the user approves this release: no
 const work = path.join(root, '.cache', 'update', `release-${name}-${channel}`);
 rmSync(work, { recursive: true, force: true });
 const staged = path.join(work, 'game');
-cpSync(build, staged, { recursive: true, filter: (from) => !/DoNotShip/.test(path.basename(from)) && !['.tour-built', stampName].includes(path.basename(from)) });
+cpSync(build, staged, { recursive: true, filter: (from) => kept(path.basename(from)) });
+if (!rehearsal) for (const f of termsFaults(staged)) stop(f);
 updates.addLauncher(staged, dryRun ? feedFolder : `https://github.com/${updates.feedRepo}`);
 const notes = path.join(work, 'release-notes.md');
 writeFileSync(notes, notesSaid);

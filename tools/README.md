@@ -13,7 +13,6 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | `views/` | the game's own pictures, films and contact sheets; the lists of views by layer: `views/near/`, `views/far/`, `views/sky/` |
 | `measure/` | the frame rate and its kept lines; the checks in play of one area each: `measure/sea/`, `measure/weather/`, `measure/boats/`, `measure/land/`, `measure/play/` (the player's body, eyes and hands), `measure/sound/` |
 | `lib/` | what the tools share: driving the Editor, the graphics lock, the machine, the reports |
-| `licences/` | what the game is made with and whose it is: the rows (`made-with.json`) and each licence's text as read at its source, for `licences.txt` beside `Boat.exe` |
 | `sealook/` | the storm sea's look without Unity, and its bench in a browser |
 | `sky-bench/` | the sky's pictures without Unity: the game's own sky shaders compiled to SPIR-V and drawn on a software Vulkan driver, set beside the golden views (#1547) |
 | `ashore-bench/` | an ordinary island's pictures from where a player stands, without Unity: raised by the game's own raising steps, drawn by its own shaders on a software Vulkan driver; and what its plants cost to draw beside home's |

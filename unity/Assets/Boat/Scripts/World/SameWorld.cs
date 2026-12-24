@@ -80,6 +80,7 @@ public static class SameWorld
         new("first-squall-warns", "the first squall's signs"),
         new("first-day-waits", "the first day that waits for the raft"),
         new("undrawn", "the marks for what no city has drawn yet"),
+        new("first-day-waits", "the first day that waits for the raft"),
     };
 
     public static readonly string[] TheHosts =
@@ -140,6 +141,8 @@ public static class SameWorld
     static string[] Words(string text) => (text ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
     public static string Of(string[] given) => Text(Read(given));
+
+    public static string Sent(string[] given) => InShort(Started(given, true));
 
     public static string Read(string text) => Of(AllNew.Given(Words(text)));
 

@@ -223,4 +223,27 @@ public class RuiningStormTests
         foreach (var spoilt in new[] { "ruin1", "ruin2;1;3;", "ruin1;x;3;", "ruin1;NaN;3;", "ruin1;-1;3;" }) Assert.IsFalse(RuinSaved.TryRead(spoilt, out _), spoilt);
         Assert.AreEqual(pace, RuiningStorm.Begin(pace, 99999.0), "once: begun again it keeps its first moment");
     }
+
+    [Test]
+    public void AnEveningBeforeTheGreatStormHasNoneOfItWhenItIsLoadedNorAFriendsWorldThatHasNone()
+    {
+        var was = Pace.Settings;
+        try
+        {
+            Pace.UseOfAnotherWorld(PaceSettings.Default);
+            var before = Pace.Settings;
+            Assert.IsFalse(RuiningStorm.Begun(before));
+            Pace.Use(RuiningStorm.BeginAfterAny(1, before, 9000.0));
+            var stormy = Pace.Settings;
+            Assert.IsTrue(RuiningStorm.Begun(stormy));
+            Pace.UseOfAnotherWorld(PaceSettings.Of(before.Record, before.Kept()));
+            Assert.IsFalse(RuiningStorm.Begun(Pace.Settings), "the save of the evening before it");
+            Assert.AreEqual(before, Pace.Settings);
+            Pace.UseOfAnotherWorld(stormy);
+            Assert.AreEqual(stormy, Pace.Settings, "a world with the storm in it brings it");
+            Pace.UseOfAnotherWorld(before);
+            Assert.AreEqual(before, Pace.Settings, "the host's world is the friend's, to the number");
+        }
+        finally { Pace.UseOfAnotherWorld(was); }
+    }
 }

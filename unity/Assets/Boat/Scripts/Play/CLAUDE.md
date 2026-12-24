@@ -435,7 +435,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   carried or dug, not hanging on, pulling or swimming) and nothing aimed at (`Sailor.AimsAtSomething`: no aim ring),
   each arm answers only its own side's buttons (B319, the user: "L1 and L2 should be with the left arm, and R1 and R2
   should move the right arm"): a hand's trigger (the left or right mouse button) holds its arm out ahead, its bumper
-  (`SailorIntent.upLeft`, `upRight`: the mouse's back side button for the left, the middle or forward side button for
+  (`SailorIntent.upLeft`, `upRight`: the mouse's back side button for the left, the middle or forward side button, or E, for
   the right) holds it above the head, and both together out to the side; let go and it falls back. Each arm's pose is
   its own (`ArmPoses`). Each hand goes to arm's length from its shoulder (`FreeHands.Hand`); held out ahead it lies
   along the look, in yaw and pitch, not the body's turn, so a crewmate's arm points where they look (B444, experiment
@@ -755,7 +755,7 @@ On a machine that has never chosen, `PictureGrows` comes first: it begins at 67%
 as the view turns or after 6 s; `-picture-grows` lets a tool's run, with a folder of its own, do so too.
 
 **Low detail (#1647)** draws the light clouds, 75% of each side, four layers of grass out to 16 m, half the far sea's waves, no soft shade in
-corners and two rings of the sun's shadow for four, at seven tenths of their reach and half their picture's side (`ShadeByDetail`, Menu). `-shade-light` leaves out the first two alone, at any detail.
+corners and two rings of the sun's shadow for four, at seven tenths of their reach and half their picture's side (`ShadeByDetail`, Menu). A weak card at middle detail goes without the first two alone (`ShadeChoice`), and `-shade-light` does so at any detail.
 Whatever has a plainer form takes it at 0.55 of the distance (`StandIns.To`, `Settings.LowDetail`: plants, trees, small things, boats,
 houses and their shade); two of a village's people are whole bodies for ten, and those past 14 m throw no shade (`CrowdCost`). A build holds no shader without the soft shade (URP strips
 them: every renderer has it), so switching URP's feature off alone would lose the materials; the shaders are handed a white picture.

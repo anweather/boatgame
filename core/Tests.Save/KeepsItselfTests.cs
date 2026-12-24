@@ -240,9 +240,78 @@ public class KeepsItselfTests
     }
 
     [Test]
+    public void AFriendWhoJoinsFromTheirOwnGameComesToTheHostWhereverTheyStoodInIt()
+    {
+        var host = new Vector3(120f, 2f, -40f);
+        var ownSave = new Vector3(-3100f, 4f, 6900f);
+        var toCome = new CrewToCome();
+        Assert.IsTrue(toCome.ComesToTheHost("Wren", ownSave, false, host), "ashore seven kilometres off, as their own save left them");
+        Assert.IsFalse(toCome.ComesToTheHost("Wren", host + Vector3.right * 30f, false, host), "already here");
+        Assert.IsTrue(toCome.ComesToTheHost("Wren", host, true, host), "aboard a ship this world has not launched");
+        var ownRaft = new Vector3(2400f, 1f, 0f);
+        toCome.Saw("Wren", ownRaft);
+        Assert.IsFalse(toCome.ComesToTheHost("Wren", ownRaft + Vector3.forward * 90f, false, host), "the line fell and they are back where they were sailing");
+        Assert.IsTrue(toCome.ComesToTheHost("Wren", ownSave, false, host), "their game was started again and stands at its own save");
+        Assert.IsTrue(toCome.ComesToTheHost("Ash", ownRaft, false, host), "another friend was never there");
+    }
+
+    [Test]
+    public void AFriendPutAshoreIsHeldUntilTheLandStandsOnTheirMachine()
+    {
+        Assert.IsTrue(CrewToCome.WaitsForTheLand(solidHere: false, landHigh: 6f, waited: 0f), "let go now they would swim under the hill for good");
+        Assert.IsFalse(CrewToCome.WaitsForTheLand(solidHere: true, landHigh: 6f, waited: 3f));
+        Assert.IsFalse(CrewToCome.WaitsForTheLand(solidHere: false, landHigh: float.NegativeInfinity, waited: 0f), "the host swims at sea");
+        Assert.IsFalse(CrewToCome.WaitsForTheLand(solidHere: false, landHigh: -4f, waited: 0f));
+        Assert.IsFalse(CrewToCome.WaitsForTheLand(solidHere: false, landHigh: 6f, waited: CrewToCome.LandWaitedFor));
+    }
+
+    [Test]
     public void AFriendIsPutBackOnlyWhereTheHostStillIs()
     {
         Assert.IsTrue(CrewToCome.StillNear(new Vector3(300f, 90f, 0f), Vector3.zero));
         Assert.IsFalse(CrewToCome.StillNear(new Vector3(3000f, 0f, 0f), Vector3.zero));
+    }
+
+    static WorldToSave Playing => new() { savesHere = true };
+
+    [Test]
+    public void AGameLeftWhileItsSaveIsStillWaitedForIsNotSavedOver()
+    {
+        var disk = new Disk();
+        KeptSaves.Keep(disk, Json.Write(Now(3000f, false)));
+        var fresh = Playing;
+        fresh.waitsToGoOn = true;
+        fresh.ownThere = SaveGame.Saved(disk, Own);
+        Assert.IsFalse(fresh.ownThere, "a player who never pressed Save");
+        if (fresh.ByQuit) SaveGame.Write(disk, Own, Now(3010f, false), Json);
+        Assert.AreEqual(3000.0, KeptSaves.Read(disk, Own, Json, out _).world, "Quit from the menu, or the cross, in the first seconds of the next evening");
+        Assert.AreEqual(WorldToSave.StillLoading, fresh.Refused, "nor by the menu's Save");
+        Assert.IsFalse(fresh.AsItIsLeft);
+        fresh.waitsToGoOn = false;
+        fresh.loading = true;
+        Assert.AreEqual(WorldToSave.StillLoading, fresh.Refused);
+        Assert.IsFalse(fresh.ByQuit);
+    }
+
+    [Test]
+    public void AFirstEveningLeftByTheWindowsCrossIsSavedAsItIsLeft()
+    {
+        var world = Playing;
+        Assert.IsFalse(world.AsItIsLeft, "a look of a minute leaves no save");
+        Assert.IsTrue(world.ByQuit, "but by the menu's Quit it does, as before");
+        world.keptItself = true;
+        Assert.IsTrue(world.AsItIsLeft, "minutes past the last keeping are not lost");
+        world.ownThere = true;
+        Assert.IsFalse(world.AsItIsLeft, "a save that was refused at the start is not written over unasked");
+        world.asked = true;
+        Assert.IsTrue(world.AsItIsLeft);
+        world.leftAlready = true;
+        Assert.IsFalse(world.AsItIsLeft, "nor twice, nor over the new game that has begun");
+        world.leftAlready = false;
+        world.friends = true;
+        Assert.IsFalse(world.AsItIsLeft);
+        Assert.IsFalse(world.ByQuit);
+        Assert.AreEqual(WorldToSave.FriendsWorld, world.Refused);
+        Assert.AreEqual(WorldToSave.NotSavedHere, new WorldToSave().Refused);
     }
 }

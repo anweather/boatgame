@@ -196,6 +196,29 @@ public class ChartTracksTests
             Assert.Less(sailed[track.of].Take(sailed[track.of].Count - 40).Max(p => Off(track.legs.Single(), p)), 500f, track.of + "'s line still goes where she went");
     }
 
+    [Test]
+    public void TheChartOfTwoFriendsWhoSailedApartStillReachesTheSecondOne()
+    {
+        var chart = new Chart(Seed);
+        var crew = new ChartCrew(new KnownInSight { knownFrom = Charted.Glimpsed });
+        CrewEye Eye(int b, float gone)
+        {
+            float leg = Mathf.Floor(gone / 25000f), along = gone - leg * 25000f, turn = (b == 0 ? 0.4f : 3.3f) + leg * 1.1f;
+            var at = IslandPlan.Home(Seed).centre;
+            for (int k = 0; k <= leg; k++) at += new Vector2(Mathf.Sin((b == 0 ? 0.4f : 3.3f) + k * 1.1f), Mathf.Cos((b == 0 ? 0.4f : 3.3f) + k * 1.1f)) * (k < leg ? 25000f : along);
+            return new CrewEye { who = "1234567" + b, boat = Names[b], kind = Kinds[b], at = at, eye = at, eyeHeight = 3f, clear = 20000f, hour = 12f, heading = turn };
+        }
+        for (float gone = 0f; gone < 200000f; gone += 100f) crew.Step(chart, new[] { Eye(0, gone), Eye(1, gone) }, 15f);
+        var written = new System.Text.StringBuilder(ChartSaved.Write(chart));
+        ChartCrewSaved.Into(crew, written);
+        string text = written.ToString();
+        var packed = TextPacked.Pack(text);
+        TestContext.Out.WriteLine($"{text.Length} letters, {text.Length * 2} bytes as letters, {packed.Length} packed");
+        Assert.Greater(text.Length * 2, TextPacked.CarriedAtMost, "more than one call of the network carries as letters");
+        Assert.Less(packed.Length, TextPacked.CarriedAtMost / 2);
+        Assert.AreEqual(text, TextPacked.Open(packed));
+    }
+
     static float Off(List<Vector2Int> line, Vector2 p)
     {
         float least = float.MaxValue;

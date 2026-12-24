@@ -1196,6 +1196,7 @@ Net/HandoverEase.cs
 Net/HostClockFollow.cs
 Net/JoinWait.cs
 Net/TalkPacked.cs
+Net/TextPacked.cs
 Patches/PatchChanges.cs
 Patches/PatchFire.cs
 Patches/PatchGrip.cs
@@ -1297,12 +1298,14 @@ Play/Voyage.cs
 Play/WarmPace.cs
 Save/CrewToCome.cs
 Save/FlaxPull.cs
+Save/HeldFile.cs
 Save/ISaveFormat.cs
 Save/ISaveStore.cs
 Save/KeepingTime.cs
 Save/LooseSaved.cs
 Save/MemorySaveStore.cs
 Save/UpdateLine.cs
+Save/WorldToSave.cs
 Sea/BeachLook.cs
 Sea/Breakers.cs
 Sea/FoamTorn.cs

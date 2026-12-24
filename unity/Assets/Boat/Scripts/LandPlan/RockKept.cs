@@ -144,6 +144,7 @@ public static class RockKept
         }
         catch (Exception e)
         {
+            LetGo(part);
             Refuse(e);
         }
     }

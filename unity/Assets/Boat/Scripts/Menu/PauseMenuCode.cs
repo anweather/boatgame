@@ -26,6 +26,7 @@ public partial class PauseMenu
     {
         var net = Peers.Session;
         if (net == null || joinCode.Length != CodeLength) return;
+        SaveBeforeGoing();
         net.JoinOnline(joinCode);
         page = Page.Together;
         chosen = 0;

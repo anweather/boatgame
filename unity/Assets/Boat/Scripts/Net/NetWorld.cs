@@ -114,7 +114,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void PostDeed(int post, int deed, double stamp) => PostDeedRpc(post, deed, stamp);
     public void PostState(int post, string state) => PostStateRpc(post, state);
     public void BellTolls(int tolls) => BellTollsRpc(tolls);
-    public void ChartText(string text) => ChartTextRpc(text);
+    public void ChartText(string text) => ChartTextRpc(TextPacked.Pack(text));
     public void SongText(string text) => SongTextRpc(text);
     public void NewHomeText(string text) => NewHomeTextRpc(text);
     public void AboardText(string text) => AboardTextRpc(text);
@@ -146,7 +146,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void Deed(int deed, float hour, Vector2 place) => DeedRpc(deed, hour, place);
     public void Door(Vector2 city, int doorway, bool open, int under) => DoorRpc(city, doorway, open, under);
     public void Talk(int village, int person, int to, int kind, int about, bool read, double at) => TalkRpc(TalkPacked.Pack(village, person, to, kind, about, read), at);
-    public void AsksText(string text) => AsksTextRpc(text);
+    public void AsksText(string text) => AsksTextRpc(TextPacked.Pack(text));
     public void TradeDeed(string deed) => TradeDeedRpc(deed);
     public void DoorSwung(Vector2 city, int doorway, bool open, int under) => DoorSwungRpc(city, doorway, open, under);
 
@@ -165,7 +165,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void TalkRpc(ulong told, double at) => Shared.TalkSaid?.Invoke(TalkPacked.Open(told), at);
 
     [Rpc(SendTo.NotServer)]
-    public void AsksTextRpc(string text) => Shared.AsksTold?.Invoke(text);
+    public void AsksTextRpc(byte[] told) => Shared.AsksTold?.Invoke(TextPacked.Open(told));
 
     [Rpc(SendTo.Server)]
     public void TradeDeedRpc(string deed, RpcParams rpc = default) => Shared.TradeAsked?.Invoke((int)rpc.Receive.SenderClientId, deed);
@@ -276,9 +276,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void RuinTextRpc(string text) => RuinKept.Told?.Invoke(text);
 
     [Rpc(SendTo.NotServer)]
-    public void ChartTextRpc(string text)
+    public void ChartTextRpc(byte[] told)
     {
-        if (CrewChart.Instance != null) CrewChart.Instance.Take(text, false);
+        if (CrewChart.Instance != null) CrewChart.Instance.Take(TextPacked.Open(told), false);
     }
 
     [Rpc(SendTo.Everyone)]
@@ -710,7 +710,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         if (CanoeYard.Instance != null) CanoeYard.Instance.Follow(canoeHave.Value & 15, canoeHave.Value >> 4, canoeLogsAt.Value, canoeLumpsAt.Value);
         GameClock.AskSpeed(TheHost, GameClock.Rank.Network, 1f);
         if (joinPlanned) GameClock.AskAhead(TheHost, GameClock.Rank.Network, worldAhead.Value);
-        if (!Pace.Settings.Equals(pace.Value.Value)) Pace.Use(pace.Value.Value);
+        if (!Pace.Settings.Equals(pace.Value.Value)) Pace.UseOfAnotherWorld(pace.Value.Value);
         if (!HostRules.HeardFromHost || HostRules.PlayersHurtPlayers != playersHurt.Value) HostRules.Heard(playersHurt.Value);
         if (GameClock.Multiplier != hostClock.Value.times) GameClock.SetMultiplier(hostClock.Value.times);
         if (sky != null)

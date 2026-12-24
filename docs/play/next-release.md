@@ -129,9 +129,11 @@ You wake on your back on a small island, with a crab looking at you and a thread
 **Together**
 - **Esc**, then Play together. **Host** gives a join code; a friend opens the same page, chooses **Join with a code**, types it and presses Enter. You both need this version, and both are told if one of you does not have it. Windows may ask the host about the network: allow it.
 - In a session the save is the host's, and the host's game keeps itself too. If it stops, the host starts again, hosts again, and each of you finds your place as you join.
-- Voices carry as far as a voice does (online only). M mutes you. The speaking horn on each boat, held in a hand, carries much further.
+- Voices carry as far as a voice does (online only). Your microphone is open from the moment you host or join with a code until you leave; M mutes you. The speaking horn on each boat, held in a hand, carries much further.
 
 **When something looks wrong,** press **F10**. It saves a picture and a line about where you were, in `%USERPROFILE%\AppData\LocalLow\anweather\Boat\notes`. Send us that folder. If Boat ever stops by itself, the next start says so in the menu and puts that run's log in the same folder; nothing is sent unless you send it. If there is a folder `%TEMP%\anweather\Boat\Crashes`, send us the newest thing in it too.
+
+**What you agree to** by playing is thirteen plain lines in `terms.txt`, beside the game (installed: in `%LOCALAPPDATA%\Boat\current`): what goes to Unity when you play together, among them.
 
 Everything here is a first pass, and much of it has not been played by a person yet. The first crossing takes some four minutes under sail; F7 skips it.
 <!-- /both -->

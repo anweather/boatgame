@@ -349,7 +349,7 @@ public sealed class TradeInPlay : MonoBehaviour
     {
         double now = GameClock.World;
         var things = LooseThings.Instance;
-        stands.TryGetValue(deed.place, out var stand);
+        if (!stands.TryGetValue(deed.place, out var stand) && deed.NeedsItsStall) return;
         var at = deed.act == TradeAct.Coins ? Asks.hoards.Pile(deed.count)?.at ?? transform.position : stand == null ? transform.position : deed.act == TradeAct.Token && stand.board is { } b ? b.Point(TradePlaces.Dish) : stand.stall.Point(TradePlaces.OfferAt(deed.what, stand.trading).coins);
         var parcel = deed.act == TradeAct.Token ? ParcelBy(things, at) : null;
         bool noneYet = Asks.jobs == 0;
