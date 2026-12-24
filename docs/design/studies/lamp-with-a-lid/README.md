@@ -88,3 +88,9 @@ A lamp in a save loaded without the switch is there and burns, but its lid does 
 1. May one wink a lamp that hangs on the mast? *Mine: yes, later; today one takes it down first.*
 2. Are two on the dock right, or should somebody give them? *Mine: they stand there; a gift would explain them.*
 3. Should the shade throw its light one way, so that one can point? *Mine: no. Not being able to is what made the two find their signs.*
+
+## Proved, and not
+
+- All 68 assemblies compile as Unity compiles them; no shader was touched. The lamp's 16 tests, those of the things it touches (saves, switches, the animals, the hands' places) and the page's own pass; the lint ends "no errors". The whole core was not run.
+- `tools/crossing/crossing.test.mjs` fails over ten files that no longer run in the browser (`Boats/PegPlan`, `Sound/HumRoom` and eight more). None is the lamp's, and the same ten fail on `stack/1224-next` without it.
+- Brief 325's branch (`feature/nights-one-can-play`) was not pushed when this was made, so the raft's own lamp there and this one do not know of each other.
