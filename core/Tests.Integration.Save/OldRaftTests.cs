@@ -111,6 +111,30 @@ public class OldRaftTests
     }
 
     [Test]
+    public void ARaftHalfBuiltHasItsLogsOnTheBeachOfTheIslandAsItIsNow([Values(1, 2, 3)] int seed)
+    {
+        var was = new IslandWorld(new IslandOptions()).Wreck(seed);
+        var world = new IslandWorld(new IslandOptions(cayMade: true));
+        var now = world.Wreck(seed);
+        OldWorld before = null;
+        int intoTheSea = 0;
+        for (int bearing = 0; bearing < 360; bearing += 5)
+        {
+            if (bearing % 50 == 0) before = OldWorld.For(20, seed, world);
+            var way = IslandPlan.Compass(bearing);
+            float r = 2f;
+            while (r < was.radius * 2f && was.Height(was.centre + way * r) > 0.6f) r += 0.5f;
+            var log = was.centre + way * r;
+            if (now.Height(log) < 0f) intoTheSea++;
+            var at = before.Person(new Vector3(log.x, was.Height(log) + 0.17f, log.y));
+            Assert.Greater(now.Height(Flat(at)), 0f, $"a log {bearing} degrees round the old beach is on land");
+            Assert.Less((Flat(at) - now.dockFrom).magnitude, 200f, "on the island where the raft is built");
+        }
+        TestContext.Out?.WriteLine($"seed {seed}: {intoTheSea} of 72 places on the old beach are sea now");
+        Assert.Greater(intoTheSea, 0);
+    }
+
+    [Test]
     public void ASaveSinceTheForestIslandMovedIsLeftAlone()
     {
         var world = new IslandWorld(new IslandOptions());
