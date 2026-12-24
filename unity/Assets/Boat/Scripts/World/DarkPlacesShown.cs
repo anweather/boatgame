@@ -146,7 +146,8 @@ public class DarkPlacesShown : MonoBehaviour
         Shader.SetGlobalMatrix(ToBoxId, to);
         Shader.SetGlobalVector(CellId, new Vector4(PushedBy * box.size.x / box.across, PushedBy * box.size.y / box.up, PushedBy * box.size.z / box.deep, 1f));
         Shader.SetGlobalVector(HazeId, air);
-        Shader.SetGlobalVector(WarmId, box.Warm);
+        var warm = box.Warm;
+        Shader.SetGlobalVector(WarmId, new Vector4(warm.x, warm.y, warm.z, box.ByTheDoor));
         Shader.SetGlobalVectorArray(GroupsId, groups);
     }
 

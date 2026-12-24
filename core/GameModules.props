@@ -74,6 +74,7 @@
     <GameModuleFile Include="$(Game)World/LadderWalk.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/LaidCorner.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/LaidLight.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/LaidPlace.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/LaidSum.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/LaneFaces.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/LeafLight.cs"                                   Module="world" />

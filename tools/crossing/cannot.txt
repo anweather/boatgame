@@ -10,3 +10,4 @@ Save/KeptWriting.cs writes a save on a worker's thread (LowWork, Task.Wait) and 
 Save/RunMark.cs the mark of a program's run and its log copied from a folder: a process and files, which a page has not
 World/DarkPlaces.cs has each dark place's light laid by a worker in the background (LowWork, Task) and looks every frame whether it is done, and a page has one thread
 Boats/ShipMadeDark.cs lays the light into the ship as her kit recipes build her (ShipLaid, KitMesh), kept by thread, on which the turner falls over
+City/Game/HouseDark.cs reads a house by the city's rooms (CityIndoors), furnished from the kit recipes kept by thread, on which the turner falls over

@@ -101,7 +101,8 @@ public class DarkSumsTests
         Assert.AreEqual(EyeOpens.MostAtHome, wanted, 1e-3f);
         for (int k = 0; k < 120; k++) eye.Step(wanted, 1f / 60f, 1f, 1f);
         Assert.Greater(eye.Gain, 0.9f * EyeOpens.MostAtHome);
-        Assert.AreEqual(1.1f, EyeOpens.Wanted(1f, 1f, 0f, 1f), 1e-3f);
+        Assert.Less(EyeOpens.Wanted(1f, 0.5f, 0f, 1f), 1.7f, "half closed by the open door");
+        Assert.AreEqual(1f, EyeOpens.Wanted(1f, 1f, 0f, 1f), 1e-3f);
     }
 
     [Test]

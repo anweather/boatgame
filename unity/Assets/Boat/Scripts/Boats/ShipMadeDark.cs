@@ -17,7 +17,7 @@ public static class ShipMadeDark
         foreach (var w in ShipRooms.Ways) place.Open(w.at, w.outward, w.wide, w.high);
         foreach (var o in ShipPlan.SternWindows) place.Open(o.middle, Vector3.back, o.wide, o.high);
         place.indoors = Within;
-        place.sunlit = Water;
+        (place.sunlit, place.dayBounces) = (Water, 4);
         return place;
     }
 

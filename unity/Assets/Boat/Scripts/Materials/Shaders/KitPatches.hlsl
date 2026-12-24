@@ -237,7 +237,7 @@ void KitPassFragment(
     if (dark.here > 0.5)
     {
         indoorSky = dark.sky;
-        indoorLit = dark.lamps + (indoors ? kitRoomFires : half3(0.0, 0.0, 0.0));
+        indoorLit = dark.lamps + (indoors ? kitRoomFires + kitRoomDay * _DarkWarm.w : half3(0.0, 0.0, 0.0));
         darkSunKept = dark.sun;
         inputData.bakedGI *= DarkWarmed(dark.sky);
         indoors = true;

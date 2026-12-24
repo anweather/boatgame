@@ -17,7 +17,7 @@ public static class DarkKept
         Colours(Path.Combine(folder, "dark-light.bin"), box.light);
         Colours(Path.Combine(folder, "dark-way.bin"), box.way);
         var seen = new Vector3(eye[0], eye[1], eye[2]);
-        Console.WriteLine(FormattableString.Invariant($"{{\"low\":[{box.low.x},{box.low.y},{box.low.z}],\"size\":[{box.size.x},{box.size.y},{box.size.z}],\"cells\":[{box.across},{box.up},{box.deep}],\"sky\":{Sky(box, seen):0.0000},\"opens\":{Wanted(box, seen, eye[3], day):0.00},\"warm\":[{box.Warm.x:0.000},{box.Warm.y:0.000},{box.Warm.z:0.000}],\"walked\":[{string.Join(",", Walked(box, asked[2], eye[3], day).Select(g => g.ToString("0.000", CultureInfo.InvariantCulture)))}],\"seconds\":{clock.Elapsed.TotalSeconds:0.00}}}"));
+        Console.WriteLine(FormattableString.Invariant($"{{\"low\":[{box.low.x},{box.low.y},{box.low.z}],\"size\":[{box.size.x},{box.size.y},{box.size.z}],\"cells\":[{box.across},{box.up},{box.deep}],\"sky\":{Sky(box, seen):0.0000},\"opens\":{Wanted(box, seen, eye[3], day):0.00},\"warm\":[{box.Warm.x:0.000},{box.Warm.y:0.000},{box.Warm.z:0.000},{box.ByTheDoor:0.00}],\"walked\":[{string.Join(",", Walked(box, asked[2], eye[3], day).Select(g => g.ToString("0.000", CultureInfo.InvariantCulture)))}],\"seconds\":{clock.Elapsed.TotalSeconds:0.00}}}"));
         return 0;
     }
 

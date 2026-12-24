@@ -293,6 +293,85 @@
    "dark": "home",
    "lamplight": 0.25,
    "day": 0
+  },
+  {
+   "name": "house-back-day-before",
+   "key": "chalk-quarter",
+   "eye": [
+    6.0,
+    1.6,
+    6.6
+   ],
+   "at": [
+    2.0,
+    0.9,
+    0.5
+   ],
+   "fov": 74,
+   "light": "c-inday",
+   "reach": 120,
+   "whole": 30,
+   "in": "the carter's",
+   "indoors": "0,0,1,0"
+  },
+  {
+   "name": "house-back-day-after",
+   "key": "chalk-quarter",
+   "eye": [
+    6.0,
+    1.6,
+    6.6
+   ],
+   "at": [
+    2.0,
+    0.9,
+    0.5
+   ],
+   "fov": 74,
+   "light": "c-inday",
+   "reach": 120,
+   "whole": 30,
+   "in": "the carter's",
+   "indoors": "0,0,1,0",
+   "dark": "home",
+   "lamplight": 0
+  },
+  {
+   "name": "lower-deck-fore-before",
+   "key": "ship-oars-below",
+   "light": "s-inside",
+   "eye": [
+    -1.1,
+    -1.2,
+    -3.0
+   ],
+   "at": [
+    0.5,
+    -1.7,
+    5.0
+   ],
+   "fov": 80,
+   "lit": 0,
+   "indoors": "0,0,1,0"
+  },
+  {
+   "name": "lower-deck-fore-after",
+   "key": "ship-oars-below",
+   "light": "s-inside",
+   "eye": [
+    -1.1,
+    -1.2,
+    -3.0
+   ],
+   "at": [
+    0.5,
+    -1.7,
+    5.0
+   ],
+   "fov": 80,
+   "dark": "ship",
+   "lit": 0,
+   "indoors": "0,0,1,0"
   }
  ]
 }

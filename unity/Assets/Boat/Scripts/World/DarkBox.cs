@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class DarkBox
 {
     public const int BytesACell = 12, EvenedInRock = 3;
-    public const float LooksInto = 0.52f, OfTheWalls = 0.35f;
+    public const float LooksInto = 0.46f, OfTheWalls = 0.35f;
 
     public readonly Vector3 low, size;
     public readonly int across, up, deep;
@@ -87,6 +87,8 @@ public sealed class DarkBox
     float Seen(int i) => lived[i] && Day > 0f ? Mathf.Lerp(cells[i].sky, SeenByDay(cells[i].day), Day) : cells[i].sky;
 
     public Vector3 Warm => walls * Day;
+
+    public float ByTheDoor => shell ? Day : 0f;
 
     public bool Lived(Vector3 p)
     {

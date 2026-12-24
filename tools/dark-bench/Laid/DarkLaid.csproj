@@ -18,7 +18,7 @@
     <Compile Include="../../../core/UnityMath/*.cs" Link="UnityMath/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeNoise.cs" Link="Game/GorgeNoise.cs" />
     <Compile Include="$(Game)LandPlan/Hollow/*.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/LowWork.cs;$(Game)World/RayTree.cs;$(Game)World/SunBeam.cs;$(Game)World/LaidLight.cs;$(Game)World/LaidSum.cs;$(Game)World/LaidCorner.cs;$(Game)World/DarkBox.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/LowWork.cs;$(Game)World/RayTree.cs;$(Game)World/SunBeam.cs;$(Game)World/LaidLight.cs;$(Game)World/LaidPlace.cs;$(Game)World/LaidSum.cs;$(Game)World/LaidCorner.cs;$(Game)World/DarkBox.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Maker)Town.cs;$(Maker)Shapes.cs;$(Maker)House.cs;$(Maker)Things.cs;$(Maker)Look.cs;$(Maker)Loose.cs" Link="Maker/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
