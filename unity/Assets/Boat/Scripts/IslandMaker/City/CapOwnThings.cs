@@ -13,19 +13,7 @@ public static class CapOwnThings
     static readonly Dictionary<string, Action<CapCraft>> owns = new()
     {
         ["a ship's bell"] = CapOwnSeaThings.ShipsBell,
-        ["a rope ladder to nowhere"] = CapOwnSeaThings.LadderToNowhere,
-        ["a boat no longer than a hand"] = CapOwnSeaThings.HandBoat,
-        ["a row of worn scrapers"] = CapOwnTradeThings.WornScrapers,
-        ["a knot nobody can undo"] = CapOwnSeaThings.Knot,
-        ["a purple hand on the wall"] = CapOwnTradeThings.PurpleHand,
-        ["a stone with a hole"] = CapOwnSeaThings.HoledStone,
-        ["a jar of black spores"] = CapOwnTradeThings.SporeJar,
         ["a puffball with a face"] = CapOwnHomeThings.FacedPuffball,
-        ["a net for catching birds"] = CapOwnTradeThings.BirdNet,
-        ["a trap for one small eel"] = CapOwnSeaThings.OneEelTrap,
-        ["a stick notched by tides"] = CapOwnSeaThings.TideStick,
-        ["a first lantern, gone brown"] = CapOwnTradeThings.FirstLantern,
-        ["a pair of long shears"] = CapOwnTradeThings.LongShears,
         ["a rope ladder rolled up"] = CapOwnSeaThings.RolledLadder,
         ["a stuffed eel"] = CapOwnSeaThings.StuffedEel,
         ["glass floats"] = CapOwnSeaThings.GlassFloats,
@@ -78,5 +66,5 @@ public static class CapOwnThings
         ["a moth on a pin"] = CapOwnHomeThings.PinnedMoth,
     };
 
-    public static CapThing Own(CapHousehold h) => new(h.own, 0.62f, 0.5f, h.own is "a rope ladder to nowhere" or "glass floats" ? 1.8f : 0.95f, owns.TryGetValue(h.own, out var draw) ? draw : CapOwnHomeThings.SpoonRow);
+    public static CapThing Own(CapHousehold h) => new(h.own, 0.62f, 0.5f, h.own == "glass floats" ? 1.8f : 0.95f, owns.TryGetValue(h.own, out var draw) ? draw : CapOwnHomeThings.SpoonRow);
 }

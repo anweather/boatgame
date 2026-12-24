@@ -5,60 +5,6 @@ using static CapCraft;
 // Households' own things that tell of their trade (CapOwnThings): the worn tool, the first piece made, the sample wall.
 public static class CapOwnTradeThings
 {
-    internal static void WornScrapers(CapCraft c)
-    {
-        c.Stick(c.OnWall(-0.26f, 1.02f, 0.03f), c.OnWall(0.26f, 1.02f, 0.03f), 0.016f);
-        for (int k = 0; k < 5; k++)
-        {
-            float x = -0.2f + 0.1f * k, long_ = 0.34f - 0.045f * k;
-            c.Stick(c.OnWall(x, 1.01f, 0.05f), c.OnWall(x, 1.01f - long_, 0.05f), 0.011f);
-            c.Turned(c.OnWall(x, 0.95f - long_, 0.05f), CityLooks.Tarred, 8, (0.03f, 0f), (0.034f, 0.02f), (0.012f, 0.06f));
-        }
-    }
-
-    internal static void PurpleHand(CapCraft c)
-    {
-        CapGrowth.Puffball(c.g, c.OnWall(0f, 0.86f, 0.004f), 0.05f, 1, CapGrowth.Dye);
-        for (int k = 0; k < 5; k++)
-        {
-            float a = (k == 0 ? 158f : 118f - 19f * k) * Mathf.Deg2Rad, long_ = k == 0 ? 0.075f : 0.1f - 0.012f * Mathf.Abs(k - 2.4f);
-            c.Stick(c.OnWall(0.035f * Mathf.Cos(a), 0.86f + 0.035f * Mathf.Sin(a), 0.004f), c.OnWall(long_ * Mathf.Cos(a), 0.86f + long_ * Mathf.Sin(a), 0.004f), 0.011f, CapGrowth.Dye);
-        }
-    }
-
-    internal static void SporeJar(CapCraft c)
-    {
-        CapOwnThings.Plinth(c, 0.42f);
-        c.Jar(CapOwnThings.OnPlinth, 0.09f, 0.2f, CapGrowth.Puff);
-        CapGrowth.Puffball(c.g, CapOwnThings.OnPlinth + V(0f, 0.19f, 0f), 0.062f, 2, CityLooks.Soot);
-        CapGrowth.Little(c.g, V(0.2f, 0f, 0.3f), 0.16f, 0.07f, c.number);
-    }
-
-    internal static void BirdNet(CapCraft c)
-    {
-        c.Stick(V(-0.2f, 0f, 0.1f), c.OnWall(0.1f, 0.94f, 0.05f), 0.014f);
-        c.g.Tube(Enumerable.Range(0, 13).Select(i => c.OnWall(0.1f + 0.15f * Mathf.Cos(CapCraft.Round * i / 12f), 0.78f + 0.13f * Mathf.Sin(CapCraft.Round * i / 12f), 0.06f)).ToList(), _ => 0.009f, 5, (_, _) => Shelf);
-        c.Net(c.OnWall(-0.03f, 0.79f, 0.08f), c.OnWall(0.23f, 0.79f, 0.08f), 0.34f, 7, 7, CityLooks.Net);
-    }
-
-    internal static void FirstLantern(CapCraft c)
-    {
-        c.Stick(c.OnWall(0f, 0.92f, -0.03f), c.OnWall(0f, 0.94f, 0.2f), 0.014f);
-        c.Rope(c.OnWall(0f, 0.93f, 0.19f), c.OnWall(0f, 0.8f, 0.19f), 0f, 0.012f, 1);
-        c.g.at += c.g.turn * c.OnWall(0f, 0.66f, 0.19f);
-        CapGrowth.Cap(c.g, new CapForm { at = Vector3.zero, reach = 0.15f, high = 0.13f, inner = 0.03f, droop = 0.02f, number = c.number, sides = 12, rings = 4, skin = CityLooks.CapBrown, crown = CityLooks.CapBrown, rim = CityLooks.CapFoot });
-    }
-
-    internal static void LongShears(CapCraft c)
-    {
-        foreach (float s in new[] { -1f, 1f })
-        {
-            c.Stick(c.OnWall(0.07f * s, 0.93f, 0.04f), c.OnWall(-0.02f * s, 0.68f, 0.04f), 0.013f, CityLooks.Tarred);
-            c.Stick(c.OnWall(-0.02f * s, 0.68f, 0.045f), c.OnWall(-0.012f * s, 0.4f, 0.045f), 0.009f, CityLooks.Linen);
-        }
-        c.Stick(c.OnWall(0f, 0.95f, -0.03f), c.OnWall(0f, 0.96f, 0.09f), 0.012f);
-    }
-
     internal static void PairOfScales(CapCraft c)
     {
         CapOwnThings.Plinth(c, 0.4f);

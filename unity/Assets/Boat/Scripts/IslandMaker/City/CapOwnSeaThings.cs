@@ -1,4 +1,3 @@
-using System.Linq;
 using UnityEngine;
 using static CapCraft;
 
@@ -14,52 +13,6 @@ public static class CapOwnSeaThings
         });
         c.Rope(V(0f, 0.88f, 0.22f), V(0f, 0.75f, 0.22f), 0f, 0.02f, 1);
         c.Rope(V(0f, 0.44f, 0.22f), V(0.02f, 0.26f, 0.24f), 0f, 0.02f, 1);
-    }
-
-    internal static void LadderToNowhere(CapCraft c)
-    {
-        c.Stick(c.OnWall(0f, 1.68f, -0.04f), c.OnWall(0f, 1.76f, 0.17f), 0.024f);
-        CapGrowth.Puffball(c.g, c.OnWall(0f, 1.77f, 0.18f), 0.036f, 3, CityLooks.CapSkin);
-        foreach (var (proud, round, drop) in new[] { (0.05f, 0.21f, 0.02f), (0.09f, 0.24f, 0f), (0.13f, 0.2f, 0.03f), (0.16f, 0.23f, 0.01f) })
-            c.g.Tube(Enumerable.Range(0, 17).Select(i => c.OnWall(0.8f * round * Mathf.Sin(CapCraft.Round * i / 16f), 1.7f - drop - 1.25f * round * (1f - Mathf.Cos(CapCraft.Round * i / 16f)), proud + 0.012f * Mathf.Sin(2.3f * i))).ToList(), _ => 0.016f, 5, (_, _) => CityLooks.Rope);
-        for (int k = 0; k < 7; k++)
-        {
-            float a = CapCraft.Round * (0.24f + 0.09f * k), x = 0.18f * Mathf.Sin(a), y = 1.69f - 0.29f * (1f - Mathf.Cos(a));
-            c.Stick(c.OnWall(x, y, 0.03f), c.OnWall(x + 0.015f * (k % 2), y, 0.2f), 0.014f);
-        }
-    }
-
-    internal static void HandBoat(CapCraft c)
-    {
-        CapOwnThings.Plinth(c, 0.42f);
-        c.g.Sheet(10, 3, (i, j) => CapOwnThings.OnPlinth + V(Mathf.Cos(CapCraft.Round * i / 10f) * (0.05f + 0.04f * j), 0.02f + 0.02f * j, Mathf.Sin(CapCraft.Round * i / 10f) * (0.012f + 0.01f * j)), (_, _) => CityLooks.CapSkin, true);
-        c.Stick(CapOwnThings.OnPlinth + V(0f, 0.03f, 0f), CapOwnThings.OnPlinth + V(0f, 0.16f, 0f), 0.004f);
-        c.g.Leaf(2, 2, (i, j) => CapOwnThings.OnPlinth + V(0.045f * i * (1f - 0.5f * j), 0.06f + 0.045f * j, 0.004f), CityLooks.Linen);
-    }
-
-    internal static void Knot(CapCraft c)
-    {
-        CapOwnThings.Plinth(c, 0.42f);
-        c.g.Tube(Enumerable.Range(0, 46).Select(i => { float a = CapCraft.Round * i / 45f; return CapOwnThings.OnPlinth + V(0.1f * Mathf.Sin(3f * a) + 0.05f * Mathf.Sin(2f * a), 0.13f + 0.09f * Mathf.Cos(2f * a) + 0.03f * Mathf.Sin(7f * a), 0.08f * Mathf.Cos(3f * a)); }).ToList(), _ => 0.021f, 6, (_, _) => CityLooks.Rope);
-    }
-
-    internal static void HoledStone(CapCraft c)
-    {
-        CapOwnThings.Plinth(c, 0.42f);
-        c.g.Tube(Enumerable.Range(0, 15).Select(i => CapOwnThings.OnPlinth + V(0.095f * Mathf.Cos(CapCraft.Round * i / 14f), 0.13f + 0.1f * Mathf.Sin(CapCraft.Round * i / 14f), 0f)).ToList(), s => 0.05f + 0.012f * Mathf.Sin(9f * s), 9, (_, _) => Tuff);
-    }
-
-    internal static void OneEelTrap(CapCraft c)
-    {
-        CapOwnThings.Plinth(c, 0.42f);
-        foreach (float x in new[] { -0.1f, -0.03f, 0.04f, 0.11f }) c.g.Tube(Enumerable.Range(0, 11).Select(i => CapOwnThings.OnPlinth + V(x, 0.07f + 0.055f * Mathf.Sin(CapCraft.Round * i / 10f), 0.055f * Mathf.Cos(CapCraft.Round * i / 10f))).ToList(), _ => 0.005f, 4, (_, _) => Shelf);
-        for (int k = 0; k < 7; k++) c.Stick(CapOwnThings.OnPlinth + V(-0.12f, 0.07f + 0.055f * Mathf.Sin(0.9f * k), 0.055f * Mathf.Cos(0.9f * k)), CapOwnThings.OnPlinth + V(0.14f, 0.07f + 0.03f * Mathf.Sin(0.9f * k), 0.03f * Mathf.Cos(0.9f * k)), 0.004f);
-    }
-
-    internal static void TideStick(CapCraft c)
-    {
-        c.Stick(V(-0.05f, 0f, 0.14f), c.OnWall(0.05f, 0.93f, 0.04f), 0.02f);
-        for (int k = 0; k < 9; k++) c.Stick(Vector3.Lerp(V(-0.05f, 0f, 0.14f), c.OnWall(0.05f, 0.93f, 0.04f), 0.18f + 0.085f * k) + V(-0.026f, 0f, 0.012f), Vector3.Lerp(V(-0.05f, 0f, 0.14f), c.OnWall(0.05f, 0.93f, 0.04f), 0.18f + 0.085f * k) + V(0.026f, 0f, 0.012f), 0.006f, k % 3 == 0 ? CapGrowth.Dye : CityLooks.Soot);
     }
 
     internal static void RolledLadder(CapCraft c)
