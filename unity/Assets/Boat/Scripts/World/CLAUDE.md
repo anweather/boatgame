@@ -116,3 +116,8 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   `Grass`, `Land` for the meadow past the blades, `Kit` for the flame tree). What it adds is nothing at all looking away from the sun by day. `Shaders/LeafShadow.hlsl` keeps the shadow URP's
   lighting looked up, so a leaf URP lights never reads the shadow map twice: include it before URP's lighting. Why plants were black at dusk: once the sun is down a face turned down gets a tenth of the
   sky's light a face turned up does, and nothing came through; and `_FootLight`, the shade under a wood by day, cut it again. A leaf now takes the sky behind it and `LeafSkyShare`, from the sun 3 degrees up to 2 under.
+
+## Whoever is saved where nothing will be (`FairPlace`)
+
+A place that is not there when the save is opened (a basket on its way, a beam, the bell) says where they stand instead: `FairPlace.Knows`, asked by the save for everybody ashore; `Loaded` says a save was opened.
+**What friends see together goes by `GameClock.Now`** (the host's), never `GameClock.Time` (this game's own since it began): alone they are the same number, so only two machines show the fault.

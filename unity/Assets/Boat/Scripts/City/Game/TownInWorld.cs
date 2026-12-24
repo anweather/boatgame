@@ -197,6 +197,7 @@ public sealed class TownInWorld : MonoBehaviour
             lift = new GameObject("The lift").AddComponent<TownLift>();
             lift.transform.SetParent(transform, false);
             lift.Begin(o.lift);
+            FairPlace.Knows(Fair);
         }
         TownUpon.Begin(transform);
         if (o.wings != null) (wings = gameObject.AddComponent<WingsInPlay>()).Begin(o.place.wings, PlaceRocks.Mountain(TownSpots.Of(o.place.key).Value), middle, land.size * 0.5f, o.wings);
@@ -211,9 +212,12 @@ public sealed class TownInWorld : MonoBehaviour
         if (Instance != this) return;
         Instance = null;
         (TownWalk.Here, TownWalk.Ground) = (null, null);
+        FairPlace.Forgets(Fair);
         if (Sounds.LandBetween == LandBetween) Sounds.LandBetween = null;
         TownInEarshot.Gone(heard);
     }
+
+    Vector3? Fair(int who, Vector3 feet) => opening.Result.lift.lift.OnItsWay(feet - Corner) ? Corner + start.stand : null;
 
     static float LandBetween(Vector3 ear, Vector3 from) => InTown(ear) ? Instance.land.LandBetween(ear - Instance.Corner, from - Instance.Corner, Sounds.ShelterStep) : 0f;
 

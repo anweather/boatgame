@@ -46,7 +46,7 @@ public sealed partial class RopeInPlay : MonoBehaviour
     Vector3 tiedFrom;
     RopeStage said = (RopeStage)(-1);
     bool pointed, tells, wasOut, palm;
-    int tubs;
+    int tubs, mine;
 
     static Vector3 Corner => TownInWorld.Instance.Corner;
 
@@ -68,6 +68,7 @@ public sealed partial class RopeInPlay : MonoBehaviour
         keeping = new RopeKeeping(Today);
         Shared.RopeAsked = (who, hands) => keeping.Hand(who, (RopeHands)hands);
         Shared.RopeTold = told => arrived = told;
+        FairPlace.Knows(Fair);
         var carried = CarriedElse.Now;
         carried.Holds(Grip);
         (carried.Steps, carried.Wears) = (Steps, Wears);
@@ -83,6 +84,7 @@ public sealed partial class RopeInPlay : MonoBehaviour
     {
         Shared.RopeAsked = null;
         Shared.RopeTold = null;
+        FairPlace.Forgets(Fair);
         if (palm && LandCrew.Mine is { } me) me.PurseHand = -1;
         CarriedElse.Now.Lets(Grip);
         CarriedElse.Now.Unties();
@@ -199,6 +201,8 @@ public sealed partial class RopeInPlay : MonoBehaviour
         ShowsTheWrist(s);
     }
 
+    Vector3? Fair(int who, Vector3 feet) => keeping.Out(who) ? Corner + RopeGround.Inside : null;
+
     void Out(ILandCrew s, bool outThere)
     {
         if (outThere && !wasOut) tiedFrom = s.transform.position - Corner;
@@ -211,7 +215,7 @@ public sealed partial class RopeInPlay : MonoBehaviour
         else if (wasOut)
         {
             CarriedElse.Now.stands = null;
-            s.Strand(Corner + RopeGround.Town(0.85f, 0.05f, 1.1f), s.Yaw);
+            s.Strand(Corner + RopeGround.Inside, s.Yaw);
         }
         wasOut = outThere;
     }
@@ -278,6 +282,7 @@ public sealed partial class RopeInPlay : MonoBehaviour
         if (made == null || TownInWorld.Instance == null) return;
         float dt = GameClock.Step;
         clock += dt;
+        if (mine != Shared.Me) keeping.Becomes(mine, mine = Shared.Me);
         Crew();
         if (arrived != null && Shared.Crew && !keeping.Hears(arrived)) Debug.LogError($"ROPE what the host told would not be heard: {arrived.Length} numbers");
         arrived = null;

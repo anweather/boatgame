@@ -157,6 +157,30 @@ public sealed class RopeKeeping
         }
     }
 
+    public void Becomes(int me, int now)
+    {
+        gone.Clear();
+        foreach (var h in round.holders)
+            if (h.id != me) gone.Add(h.id);
+        if (round.outer >= 0 && round.outer != me) gone.Add(round.outer);
+        foreach (int who in gone) round.Leaves(who);
+        if (round.Holder(me) is { } mine) mine.id = now;
+        if (round.outer == me) round.outer = now;
+        Only(threads, me, now);
+        Only(had, me, now);
+        bool held = hands.TryGetValue(me, out var closed);
+        hands.Clear();
+        was.Clear();
+        if (held) hands[now] = was[now] = closed;
+    }
+
+    static void Only(HashSet<int> of, int me, int now)
+    {
+        bool mine = of.Contains(me);
+        of.Clear();
+        if (mine) of.Add(now);
+    }
+
     bool AtRest => Hung && round.stage == RopeStage.Done || round.stage is RopeStage.Ties or RopeStage.Sits or RopeStage.Tomorrow || round.stage == RopeStage.Offers && round.holders.Count == 0;
 
     void Morning(int today)

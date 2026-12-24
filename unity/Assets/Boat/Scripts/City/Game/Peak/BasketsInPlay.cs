@@ -50,6 +50,7 @@ public sealed class BasketsInPlay : MonoBehaviour
         Shared.BasketAsked = (who, basket_, hands) => asked[who] = (Mathf.Clamp(basket_, -1, drawn.Length - 1), Mathf.Clamp(hands, 0, 2));
         Shared.BasketTold = told => arrived = told;
         Shared.Rides = Ridden;
+        FairPlace.Knows(Fair);
         Stand();
     }
 
@@ -58,9 +59,12 @@ public sealed class BasketsInPlay : MonoBehaviour
         Shared.BasketAsked = null;
         Shared.BasketTold = null;
         Shared.Rides = null;
+        FairPlace.Forgets(Fair);
         if (pointed && LandCrew.Mine is { } me) me.LooseAt = null;
         foreach (var o in made) if (o != null) Destroy(o);
     }
+
+    Vector3? Fair(int who, Vector3 feet) => TownInWorld.Instance != null && rides.NearestLanding(feet - Corner) is { } at ? Corner + at : null;
 
     static KitMesh Shape(KitRecipe recipe)
     {

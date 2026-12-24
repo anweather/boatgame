@@ -23,6 +23,7 @@ public sealed class WingsInPlay : MonoBehaviour
     Vector2 middle;
     float half, nextLook, nextWeather, nextTold, nextFlap;
     bool pointed;
+    int me;
     string arrived;
     Vector3 caught;
 
@@ -109,6 +110,7 @@ public sealed class WingsInPlay : MonoBehaviour
 
     void Reads()
     {
+        if (me != Shared.Me) keeping.Becomes(me, me = Shared.Me);
         if (WingHeld.Loaded != null)
         {
             keeping.Hears(WingHeld.Loaded);

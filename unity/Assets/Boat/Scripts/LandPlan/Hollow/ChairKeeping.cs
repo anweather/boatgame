@@ -100,6 +100,22 @@ public sealed class ChairKeeping
         if (Has(who)) PutDown();
     }
 
+    static bool Another(int who, int me) => who >= 0 && who != me;
+
+    public void Becomes(int me, int now)
+    {
+        if (Another(bearer, me) || Another(other, me)) PutDown();
+        if (Another(sleeve, me)) (sleeve, chair.holds) = (Nobody, false);
+        if (Another(asked, me)) asked = Nobody;
+        if (Another(sitter, me))
+        {
+            sitter = Nobody;
+            chair.StandsUp();
+        }
+        int Mine(int who) => who == me ? now : who;
+        (bearer, other, sleeve, asked, sitter) = (Mine(bearer), Mine(other), Mine(sleeve), Mine(asked), Mine(sitter));
+    }
+
     void PutDown()
     {
         if (cleared) (chair.x, chair.z, chair.yaw) = (clear.x, clear.z, clearYaw);

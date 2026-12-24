@@ -37,7 +37,7 @@ public sealed class ChairInPlay : MonoBehaviour
     float nextTell, spokeFor = -1f, told = -1f;
     bool pointed, changed;
     Vector3 lastFeet;
-    int day = int.MinValue;
+    int day = int.MinValue, mineIs;
 
     static Vector3 Middle => HollowLaying.Middle;
 
@@ -201,6 +201,7 @@ public sealed class ChairInPlay : MonoBehaviour
         }
         if (made == null || HollowInWorld.Instance is not { Laid: true }) return;
         float seconds = Seconds, dt = GameClock.Step;
+        if (mineIs != Shared.Me) keeping.Becomes(mineIs, mineIs = Shared.Me);
         Crew();
         if (arrived != null && Shared.Crew && !keeping.Read(arrived)) Debug.LogError("CHAIR what the host told would not read: " + arrived);
         arrived = null;

@@ -432,4 +432,23 @@ public class RopePlayedTests
         TestContext.Out?.WriteLine($"told {s.sent} numbers at most");
         Assert.Less(s.sent, 80);
     }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void WhoeverTheLineBreaksForIsNotOnTheHostsEndOfTheRope(bool friendOut)
+    {
+        const int host = 0, friend = 1, alone = 0;
+        var k = new RopeKeeping(0);
+        k.round.stage = RopeStage.Goes;
+        k.round.outBy = 2f;
+        k.round.outer = friendOut ? friend : host;
+        k.round.holders.Add(new RopeHolder { id = friendOut ? host : friend, left = true, right = true });
+        k.threads.Add(host);
+        k.Becomes(friend, alone);
+        Assert.AreEqual(friendOut, k.Out(alone), "out on the beam only if one was");
+        Assert.AreEqual(!friendOut, k.Holds(alone), "the rope in one's hands only if it was");
+        Assert.IsEmpty(k.threads, "the host's thread");
+        k.Step(Dt, 0, Noon, new List<RopeOne> { new() { who = alone, back = 1.4f, yaw = Mathf.PI } });
+        Assert.LessOrEqual(k.round.holders.Count, 1);
+    }
 }
