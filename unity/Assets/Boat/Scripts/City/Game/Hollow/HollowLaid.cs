@@ -199,7 +199,7 @@ public sealed class HollowLaid : MonoBehaviour
         Levels(within, (small.ToArray(), HollowLaying.SmallTo));
     }
 
-    Renderer Glowing(Transform at, KitMesh.Skin s) => shapes.Glowing(at, s, new Vector2(HollowLook.Said(s.look).glows, 0f));
+    Renderer Glowing(Transform at, KitMesh.Skin s) => shapes.Glowing(at, s, new Vector2(HollowLookPaint.Said(s.look).glows, 0f));
 
     static void Levels(Transform at, params (Renderer[] shown, float to)[] levels)
     {

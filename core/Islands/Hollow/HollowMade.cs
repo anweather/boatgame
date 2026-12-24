@@ -111,7 +111,7 @@ public sealed class HollowMade
             var part = far ? TownPart.Plain : kind == HollowKind.Glow ? TownPart.Glows : small ? TownPart.Rooms : TownPart.Near;
             if (!skins.TryGetValue((cell, part, look), out var into))
             {
-                skins[(cell, part, look)] = into = (new KitMesh.Skin(HollowLook.All[look].Id, null, cell.at), new Dictionary<int, int>(), new Dictionary<int, int>());
+                skins[(cell, part, look)] = into = (new KitMesh.Skin(HollowLookPaint.Id(HollowLook.All[look]), null, cell.at), new Dictionary<int, int>(), new Dictionary<int, int>());
                 cell.Of(part).Add(into.skin);
             }
             bool turned = Vector3.Dot(Vector3.Cross(q - p, r - p), m.way[a] + m.way[b] + m.way[c]) < 0f;
@@ -185,7 +185,7 @@ public sealed class HollowMade
         foreach (var l in lamps)
         {
             var cell = Of(l.at);
-            string look = HollowLook.All[HollowLook.Of(l.g > l.r ? "green lamp" : "flame")].Id;
+            string look = HollowLookPaint.Id(HollowLook.All[HollowLook.Of(l.g > l.r ? "green lamp" : "flame")]);
             if (!by.TryGetValue((cell, look), out var s)) cell.Of(TownPart.FarGlows).Add(by[(cell, look)] = s = new KitMesh.Skin(look, null, cell.at));
             int first = s.vertices.Count;
             foreach (var p in Stone)

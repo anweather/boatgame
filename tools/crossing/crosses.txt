@@ -764,6 +764,7 @@ World/LadderPace.cs
 World/LadderWalk.cs
 World/LaidCorner.cs
 World/LaidLight.cs
+World/LaidSoft.cs
 World/LaidSum.cs
 World/LaneFaces.cs
 World/NewHomeKept.cs

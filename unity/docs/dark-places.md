@@ -5,7 +5,7 @@ How the game gets dark indoors, how lamps that stand still light a hall, what a 
 
 ## What there was before
 
-- **No sea cave is raised in the game.** `HomeCave` and the island maker's caves are plans and names. The one cave a player can stand in is behind the falls of a worn gorge, lit as an open rock face.
+- **No sea cave was raised in the game** (the city in the cave is now, behind `-hollow`: `hollow.md`). `HomeCave` and the island maker's caves are plans and names. The one cave a player can stand in is behind the falls of a worn gorge, lit as an open rock face.
 - **Rooms** had a shade by how far the doorway is (`KitIndoors.hlsl`; a town's rooms down to a fortieth of the sky), worked out from the doorway alone, with walls that throw no shade; the haze and the sun knew nothing of it.
 - **A torch** gave no light by day, and at night had no shadow; the ground took three of them at most.
 
@@ -23,13 +23,13 @@ How the game gets dark indoors, how lamps that stand still light a hall, what a 
 | The beam | `World/SunBeam`, `Air/Shaders/DarkBeam.shader` | which places it lights, its soft edge, and the dust in it worked out at once along each line of sight, not marched |
 | Handing over | `World/DarkPlaces`, `DarkPlacesShown` | the nearest place within 25 m of the eye; one at a time |
 
-Three places give themselves: the gorge's cave (`LandPlan/Gorge/GorgeDark`), the home village's rooms (`World/DarkRoom`, from each room's plan) and the ship made as a home (`Boats/ShipMadeDark`, in her own frame, so the dark sails with her).
+Four places give themselves: the city in the cave (`City/Game/Hollow/HollowInWorld`), the gorge's cave (`LandPlan/Gorge/GorgeDark`), the home village's rooms (`World/DarkRoom`, from each room's plan) and the ship made as a home (`Boats/ShipMadeDark`, in her own frame, so the dark sails with her).
 
 ### A new dark place
 
 `DarkPlaces.Give(key, () => box, intoItsFrame, beam)` when it is raised, `DarkPlaces.Take(key)` when it goes. The first function runs on a worker.
 A place that moves may have no lamps laid in it: the way their light comes is kept in the place's own frame. `place.Burns(group, 0 to 1)` dims a group.
-A town's rock and houses take their corners from `LaidLight.OfSolid` or `Of`, packed by `LaidCorner.Of`. **Nobody hands them to a mesh yet**: give them as a second stream (`MeshRenderer.additionalVertexStreams`), in the struct's order.
+A town's rock and houses take their corners from `LaidLight.OfSolid` or `Of`, packed by `LaidCorner.Of`, and handed over as the mesh's own second stream by `TownDrawn.Lit` (`City/Scene/`), in the struct's order; `LaidKept` keeps them in a file. `LaidPlace.softened` evens the light far from any lamp (`LaidSoft`): a hall needs it, a room does not.
 Group 0 is everybody's: where many lamps mix it holds their sum and is as bright as they are together. Never put a lamp in it.
 
 ## What it costs
@@ -77,7 +77,7 @@ Start with `node tools/make/compile.mjs`, then a build by `node tools/make/build
 7. **Two and more friends with torches:** `node tools/make/net.mjs <folder> 60 --game -dark-places`. The shadow must not leap from one to the next.
 8. **A person's hands and face indoors,** beside the wall they stand at: equally dark?
 9. **The shaders' first use:** a hitch the first time one nears a dark place?
-10. **The beam** has no place in the game yet. Give one to try it: `DarkPlaces.Give` with a `SunBeam`.
+10. **The beam** stands in the city in the cave at noon: `hollow.md`.
 
 Numbers to set by eye: `EyeOpens.Most`, `OpensIn` and `ClosesIn`; `DarkPlacesShown.DustThick` and `DustDrifts`.
 
