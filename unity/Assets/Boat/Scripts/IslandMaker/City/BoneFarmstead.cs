@@ -24,11 +24,10 @@ public readonly struct FarmPart
 
 public static class BoneFarmstead
 {
-    public const string Name = "farmstead", City = "bone";
+    public const string Name = "farmstead";
     public const int Layouts = 4, Row = 0, Ell = 1, Court = 2, Apart = 3;
     public const float Wide = 26f, Deep = 28f, HouseWide = 5f, HouseDeep = 9f, HutWide = 4f, HutDeep = 6f;
     public const float WallLongest = 4f, Gate = 3f, WallClear = 0.6f, RyeApart = 0.7f, RowsApart = 1.1f, BedIn = 0.5f;
-    public static readonly string[] LayoutNames = { "house and store side by side behind the yard", "the house end-on to the yard's side, the store at its back, the garden behind the house", "a walled court, the house at its back, the store by the gate", "garden by the road, the yard behind it" };
 
     public static bool Fits(int blueprint, float frontage, float depth) => true;
 

@@ -115,8 +115,6 @@ public sealed class ChalkQuarterPlan
         return (best, out_);
     }
 
-    public static bool OutOfDoors(ChalkRank rank) => rank == ChalkRank.Path;
-
     public float Worked(float x, float z, float bare)
     {
         if (x < 0f || z < 0f || x > ChalkQuarterGround.Span || z > ChalkQuarterGround.Span || bare < -0.02f) return bare;

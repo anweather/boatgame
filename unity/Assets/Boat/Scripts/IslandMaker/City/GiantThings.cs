@@ -6,7 +6,7 @@ using UnityEngine;
 // What stands in the giant landing's rooms (docs/design/studies/city-from-ground/quarters/giant/inside.md), and nothing stands: a floor that rises and falls lets nothing keep its feet, so every piece hangs from the roof or is tied to the wall. Each is drawn in its own frame, x along the wall it belongs to, z out from it into the room, y up from the floor: the hammock, the fire basket over its tray, the hung table and its sling seats, the breath bell (its tongue so light that a breath carries bell and tongue together and says nothing, and a stir rings it), the net store, the tied shelf, each household's work (GiantWork) and the one thing that is only theirs, by the home's name.
 public sealed partial class GiantThings
 {
-    public const string Weed = GiantGrowth.Weed, WornWeed = GiantGrowth.WornWeed, Scale = GiantGrowth.Scale, Thicket = GiantGrowth.Thicket, WornThicket = GiantGrowth.WornThicket, Barnacle = GiantGrowth.Barnacle, Pearl = GiantGrowth.Pearl, Dulse = CityLooks.Dulse, Great = CityLooks.GreatRope, Lit = CityLooks.PearlLit;
+    public const string WornWeed = GiantGrowth.WornWeed, Scale = GiantGrowth.Scale, Thicket = GiantGrowth.Thicket, WornThicket = GiantGrowth.WornThicket, Barnacle = GiantGrowth.Barnacle, Pearl = GiantGrowth.Pearl, Dulse = CityLooks.Dulse, Great = CityLooks.GreatRope, Lit = CityLooks.PearlLit;
     const float Round = 2f * Mathf.PI;
 
     public readonly KitRecipe r;
@@ -86,12 +86,6 @@ public sealed partial class GiantThings
         g.Tube(new[] { V(x, y, z), V(x, y + 0.3f * size, z), V(x, y + 0.62f * size, z), V(x, y + 0.85f * size, z), V(x, y + size, z) }, t => size * (0.08f + 0.24f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.2f + 0.74f * t))), 9, (_, _) => look ?? CityLooks.OldWeed);
         GiantGrowth.Turns(g, V(x, y + 0.93f * size, z), Vector3.up, 0.07f * size, 2, 0.012f, Dulse);
         Hook(x, y + size, z);
-    }
-
-    public void Bundle(Vector3 at, Vector3 size, string look, bool tied = true)
-    {
-        CapGrowth.Boulder(g, at, size, 40f * U(3), number, look);
-        if (tied) GiantGrowth.Turns(g, at + Vector3.up * size.y * 0.1f, Vector3.right, Mathf.Max(size.y, size.z) * 0.94f, 1, 0.014f);
     }
 
     public void Cloth(Vector3 a, Vector3 b, float drop, string look) => CapLandingKit.Cloth(g, a, b, drop, look, number);

@@ -4,7 +4,7 @@ using UnityEngine;
 // The flagship of the hulk landing from inside (docs/design/studies/city-from-ground/quarters/hulks/inside/): her great cabin behind the red door, where berths are given out; a broad stair down through its floor into the hall of the harbour court, the whole hold of a great ship open from her keel to the beams under the market, her ribs showing, the mainmast standing through it, a gallery along either side at the upper gunports, the figureheads of the ships that were lost standing under it and looking in, a lamp hung for each, the name of each on a board over her head, and at the mast's foot the court's round table under the great knot; and above, under the poop, the cabin of the one who keeps the court's book.
 public static class HulkHall
 {
-    const string Plank = RigShapes.Plank, OldPlank = RigShapes.OldPlank, Fresh = RigShapes.Fresh, Tar = RigShapes.Tar, OldTar = RigShapes.OldTar, Brown = RigShapes.Brown, Iron = RigShapes.Iron, Red = RigShapes.Red, Bleached = RigShapes.Bleached, Gilt = RigShapes.Gilt;
+    const string Plank = RigShapes.Plank, OldPlank = RigShapes.OldPlank, Fresh = RigShapes.Fresh, OldTar = RigShapes.OldTar, Brown = RigShapes.Brown, Red = RigShapes.Red, Bleached = RigShapes.Bleached, Gilt = RigShapes.Gilt;
     public const float Floor = -4.5f, Gallery = -2.28f, From = 11.6f, To = 41f, StairWide = 1.5f, StairHead = 40f, StairFoot = 34.2f, GalleryFrom = 14f, GalleryTo = 31f;
     const float GalleryWide = 1.35f, Low = 5.6f;
 

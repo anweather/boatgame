@@ -58,18 +58,6 @@ public static class HulkThings
         c.Box(Red, V(-0.55f, high > 2 ? 0.36f : 0.5f, 0.62f), V(0.13f, 0.1f, 0.05f));
     });
 
-    public static HulkThing CaskBed(string cover) => new("a bed in half a cask", 1.95f, 1.2f, 0.9f, c =>
-    {
-        for (int k = 0; k < 9; k++)
-        {
-            float a = Mathf.PI * (0.06f + 0.11f * k), y = 0.62f - 0.6f * Mathf.Sin(a), z = 0.6f - 0.62f * Mathf.Cos(a);
-            c.Box(k % 3 == 0 ? OldPlank : Plank, V(0f, y, z), V(1.9f, 0.04f, 0.22f), Quaternion.Euler(-a * Mathf.Rad2Deg + 90f, 0f, 0f) * Quaternion.Euler(-90f, 0f, 0f) * Quaternion.Euler(90f, 0f, 0f));
-        }
-        foreach (float x in new[] { -0.8f, 0f, 0.8f }) c.g.Tube(Enumerable.Range(0, 11).Select(k => V(x, 0.62f - 0.635f * Mathf.Sin(Mathf.PI * k / 10f), 0.6f - 0.64f * Mathf.Cos(Mathf.PI * k / 10f))).ToArray(), _ => 0.022f, 5, (_, _) => Iron, null, false);
-        c.Bedding(cover, Linen, -0.9f, 0.9f, 0.1f, 1.1f, 0.46f, 2);
-        c.Seat(V(0f, 0.56f, 0.6f), 90f, true, 2);
-    });
-
     public static HulkThing Pallet(string cover, int sleepers) => new(sleepers > 1 ? "a pallet bed shared" : "a pallet bed", 1.84f, sleepers > 2 ? 1.3f : sleepers > 1 ? 1.1f : 0.74f, 0.42f, c =>
     {
         float d = sleepers > 2 ? 1.3f : sleepers > 1 ? 1.1f : 0.74f;

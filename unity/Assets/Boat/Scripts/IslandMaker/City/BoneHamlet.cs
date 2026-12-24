@@ -24,11 +24,10 @@ public readonly struct HamletPart
 
 public static class BoneHamlet
 {
-    public const string Name = "fishing hamlet", City = "bone";
+    public const string Name = "fishing hamlet";
     public const int Layouts = 4, Row = 0, Ring = 1, Lane = 2, Stepped = 3, FewestHuts = 3, MostHuts = 5, HutsFrom = 9400;
     public const float Wide = 40f, Deep = 34f, Beach = 13f, HutWide = 4f, HutDeep = 6f, LandingWide = 6f, LandingDeep = 12f;
     public const float RackWide = 5.6f, RackDeep = 1.6f, LineWide = 3.6f, LineDeep = 0.4f, DugoutLong = 5.5f, DugoutWide = 2.6f;
-    public static readonly string[] LayoutNames = { "the huts in a row along the top of the beach, the landing below their middle", "the huts in a ring round the landing's head", "the huts either side of a lane up from the landing, the racks beside them", "the huts stepped up the slope, the landing at one end and the racks at the other" };
 
     public static int HutsOf(int seed) => FewestHuts + Mathf.FloorToInt(Seeded.Unit(seed, HutsFrom) * (MostHuts - FewestHuts + 0.999f));
 

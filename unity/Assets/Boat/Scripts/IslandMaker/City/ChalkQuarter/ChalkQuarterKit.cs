@@ -10,8 +10,6 @@ public static class ChalkQuarterKit
     public const string Id = "chalk", House = "flint house", Cottage = "row cottage", Store = "wool store", Works = "cloth works", Hall = "great wool hall", Loft = "mould loft", Shed = "yard shed", Mill = "post mill", Tower = "watch tower";
     public static readonly string[] Kinds = { House, Cottage, Store, Works, Hall, Loft, Shed, Mill, Tower };
 
-    public static bool Has(string kind) => Array.IndexOf(Kinds, kind) >= 0;
-
     static readonly System.Collections.Concurrent.ConcurrentDictionary<string, KitRecipe> made = new();
 
     public static KitRecipe Make(SettlementBuilding h, Func<Vector2, float> below = null)

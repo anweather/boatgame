@@ -63,8 +63,6 @@ public readonly struct YardHome
 
     public Vector2 Across => new(-front.y, front.x);
 
-    public float Turn => YardSite.Bearing(-front);
-
     public Vector2 Wall(int side) => side switch
     {
         0 => front,

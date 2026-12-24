@@ -42,11 +42,10 @@ public sealed class VillagePlan
 
 public static class BoneVillage
 {
-    public const string Name = "village", City = "bone", Sand = "bone.bonesand";
+    public const string Name = "village", Sand = "bone.bonesand";
     public const int Layouts = 4, BothSides = 0, OneSide = 1, GreenAtTheFoot = 2, Alternate = 3, FewestHouses = 8, MostHouses = 15, HousesFrom = 9600, FormsFrom = 9610;
-    public const float Wide = 90f, Deep = 110f, SpineHalf = 3f, LaneHalf = 1.2f, RibEvery = 24f, RibLong = 26f, RibBack = 6f, SetBack = 1.5f, Apart = 1.2f, HutShare = 0.3f;
+    public const float Wide = 90f, Deep = 110f, SpineHalf = 3f, LaneHalf = 1.2f, RibLong = 26f, RibBack = 6f, SetBack = 1.5f, Apart = 1.2f, HutShare = 0.3f;
     public const float GreenWide = 16f, GreenDeep = 12f, FenceLong = 4f, MiddenOff = 9f, RackOff = 7f, HutWide = 4f, HutDeep = 6f;
-    public static readonly string[] LayoutNames = { "a spine with rib lanes both sides, the green at its middle", "rib lanes on one side, a row of houses on the other, the green at the spine's head", "the green by the road where it comes in, the spine and rib lanes beyond it", "rib lanes off alternate sides, the green between the first two" };
     static readonly string[] PlayThings = { "sand ring", "rib swing", "vertebra stepping stones" };
 
     public static int HousesOf(int seed) => FewestHouses + Mathf.FloorToInt(Seeded.Unit(seed, HousesFrom) * (MostHouses - FewestHouses + 0.999f));

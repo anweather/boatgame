@@ -90,8 +90,6 @@ public static class SaltParts
             Quad(look, centre - u - v, centre - u + v, centre - f + k + o, centre - f - k + o, outward - along);
             Quad(look, centre + u - v, centre + u + v, centre + f + k + o, centre + f - k + o, outward + along);
         }
-
-        public Grown Grown => g;
     }
 
     public static void Bar(KitRecipe r, string look, Vector3 a, Vector3 b, float thick, SolidShape shape = SolidShape.Round)

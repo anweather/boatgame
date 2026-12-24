@@ -6,7 +6,7 @@ using static BoneHumps;
 // The parts the bone city's landing quarter is built of, as plan shapes over the building kit's: a hump, the pointed curve two whale ribs make when they lean together and cross; a rib along any run of points, thick at its foot; a pair of ribs on their vertebrae with their tips crossed proud of the ridge; kelp laid over a hump in ragged courses to the ground and tied down with cords weighted by hung bones; an end closed by baleen plates over a rye mat; a door of baleen, rye or bought planks in a frame of ribs; a wall of whole vertebrae, their round ends out; awnings, pots, stools and the rest that several kinds share.
 public static class BoneParts
 {
-    public const string Rib = "bone.rib", Vertebra = "bone.vertebra", Sand = "bone.bonesand", Shingle = "bone.shingle", Baleen = "bone.baleen", Kelp = "bone.kelp", Rye = "bone.rye", SplitFish = "bone.fish", Soot = "bone.soot";
+    public const string Rib = "bone.rib", Vertebra = "bone.vertebra", Shingle = "bone.shingle", Baleen = "bone.baleen", Kelp = "bone.kelp", Rye = "bone.rye", SplitFish = "bone.fish", Soot = "bone.soot";
     public const string OldKelp = Kelp + KitMesh.Worn, NewKelp = Kelp + KitMesh.Fine, OldBone = Vertebra + KitMesh.Worn, OldRib = Rib + KitMesh.Worn, Oiled = Rib + KitMesh.Fine, OldRye = Rye + KitMesh.Worn, OldBaleen = Baleen + KitMesh.Worn;
     public const float Floor = 0.02f, Sunk = 0.18f, DoorWide = 0.92f, DoorHigh = 1.98f;
 
@@ -70,16 +70,6 @@ public static class BoneParts
     {
         r.Begin(KitPart.Footing, look);
         r.near.Add(new KitSolid(SolidShape.Round, look, r.parts.Count - 1, at, new Vector3(across, across, deep), turn, 44, 0f, BoneForm.AlongZ));
-    }
-
-    public static void Canal(KitRecipe r, Vector3 at, float across, Quaternion turn)
-    {
-        var back = turn * Vector3.back;
-        var lie = turn * Quaternion.Euler(90f, 0f, 0f);
-        r.Begin(KitPart.Footing, OldBone);
-        r.Add(SolidShape.Smooth, OldBone, at + back * 0.05f, new Vector3(across * 0.62f, 0.12f, across * 0.62f), lie);
-        r.Add(SolidShape.Smooth, Vertebra, at + back * 0.08f, new Vector3(across * 0.46f, 0.12f, across * 0.46f), lie);
-        r.Add(SolidShape.Smooth, CityLooks.Opening, at + back * 0.1f + turn * Vector3.up * across * 0.06f, new Vector3(across * 0.15f, 0.12f, across * 0.15f), lie);
     }
 
     public static void Doorway(KitRecipe r, float door, float z, float roomFrom, BoneDoors.Stuff stuff, Standing standing, float wide = DoorWide, float high = DoorHigh, float face = float.NaN, bool crossed = true)
@@ -249,16 +239,6 @@ public static class BoneParts
             var by = Quaternion.Euler(0f, turn, 0f);
             r.Add(SolidShape.Box, look ?? KelpOf(seed, i, standing), p + by * new Vector3(0f, -l * 0.5f, 0.05f * (i % 2 == 0 ? 1f : -1f)), new Vector3(wide, l, 0.03f), by * Quaternion.Euler(3f * (i % 2 == 0 ? 1f : -1f), 24f * (U(seed, i, 7199) - 0.5f), 8f * (U(seed, i, 7201) - 0.5f)));
         }
-    }
-
-    public static void Lamp(KitRecipe r, Vector3 foot, float turn, float high = 2.5f, bool lit = true)
-    {
-        var by = Quaternion.Euler(0f, turn, 0f);
-        Drum(r, Vertebra, foot - Vector3.up * Sunk, 0.44f, 0.3f + Sunk, turn, true);
-        var line = new List<Vector3> { new(0f, 0.2f, 0f), new(-0.08f, high * 0.5f, 0f), new(0f, high * 0.86f, 0f), new(0.26f, high, 0f), new(0.56f, high - 0.06f, 0f) };
-        for (int i = 0; i < line.Count; i++) line[i] = foot + by * line[i];
-        Along(r, Rib, line, 0.075f, 0.03f, KitPart.Post);
-        Hung(r, foot + by * new Vector3(0.5f, high - 0.06f, 0f), 0.42f, lit);
     }
 
     public static void Hung(KitRecipe r, Vector3 from, float drop, bool lit = true)

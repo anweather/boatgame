@@ -19,8 +19,6 @@ public static class HulkCityHulls
         new[] { 0f, 0.607f, 0.85f, 0.968f, 1f, 0.968f, 0.85f, 0.607f, 0f },
         new[] { 0.325f, 0.402f, 0.456f, 0.489f, 0.5f, 0.489f, 0.456f, 0.402f, 0.325f });
 
-    public static readonly KitHullLines[] Lines = { Ship, Longship, MotorCanoe };
-
     public static float Hull(KitRecipe r, KitHullLines h, float xc, float z0, float cut, bool flip = false, float lift = 0f, int brokenAft = -1, int from = 0, int strakes = Strakes, int gapAt = -1, bool rail = true, bool alongZ = true)
     {
         float Y(float y) => flip ? lift - y : y + h.depth + lift;

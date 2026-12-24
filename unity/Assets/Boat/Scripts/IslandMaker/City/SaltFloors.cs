@@ -6,7 +6,7 @@ using UnityEngine;
 public static class SaltFloors
 {
     public const float Under = 0.18f;
-    public const string Block = SaltParts.Block, Pillar = SaltParts.Pillar, Sand = SaltParts.Sand, Palm = SaltParts.Palm, Grey = SaltParts.GreyPalm, Old = SaltParts.Old, Rose = SaltParts.Rose, Pink = SaltParts.Pink, Deep = SaltParts.Deep, Blue = SaltParts.Blue, Bush = SaltParts.Bush, Frond = SaltParts.Frond, Glass = SaltParts.Glass;
+    public const string Glass = SaltParts.Glass, Block = SaltParts.Block, Pillar = SaltParts.Pillar, Sand = SaltParts.Sand, Palm = SaltParts.Palm, Grey = SaltParts.GreyPalm, Old = SaltParts.Old, Rose = SaltParts.Rose, Pink = SaltParts.Pink, Deep = SaltParts.Deep, Blue = SaltParts.Blue, Bush = SaltParts.Bush, Frond = SaltParts.Frond;
 
     public static float U(int seed, int k, int salt) => SaltParts.U(seed, k, salt);
 

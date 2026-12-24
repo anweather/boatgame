@@ -5,7 +5,7 @@ using UnityEngine;
 // The hulk landing from inside (docs/design/studies/city-from-ground/quarters/hulks/inside/): the rooms a dead ship has to give (a gun deck behind a ship's side, a hold with her ribs showing, a stern cabin under its windows, a deckhouse, the space under a sail or a hull turned over), each floor laid out for who lives there (HulkHousehold, HulkRoom, HulkThings) and joined to the next by a ship's ladder with treads, through a hatch with a rail to it; the lining, the ribs, the beams and the lamps where people sit. Drawn only within. What a hull could not hold is in left, which the tests hold empty.
 public static class HulkInside
 {
-    public const string Plank = RigShapes.Plank, OldPlank = RigShapes.OldPlank, Fresh = RigShapes.Fresh, Tar = RigShapes.Tar, OldTar = RigShapes.OldTar, Brown = RigShapes.Brown, Weed = RigShapes.Weed, Red = RigShapes.Red;
+    public const string Plank = RigShapes.Plank, OldPlank = RigShapes.OldPlank, Fresh = RigShapes.Fresh, OldTar = RigShapes.OldTar, Brown = RigShapes.Brown, Weed = RigShapes.Weed, Red = RigShapes.Red;
 
     public static float U(int seed, int k, int salt) => RigShapes.U(seed, k, salt);
 

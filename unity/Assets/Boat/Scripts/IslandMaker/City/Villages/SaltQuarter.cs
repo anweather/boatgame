@@ -76,8 +76,6 @@ public sealed class SaltQuarterPlan
     public readonly List<(string name, Vector2 at)> plays = new();
     public readonly List<SaltFolk.One> folk = new();
 
-    public SaltWay Way(string name) => ways.Find(w => w.name == name) ?? throw new KeyNotFoundException($"the salt quarter has no way {name}");
-
     public SettlementBuilding Named(string name) => buildings.Find(b => b.building.household.name == name).building;
 
     public int People => buildings.Sum(b => b.people);

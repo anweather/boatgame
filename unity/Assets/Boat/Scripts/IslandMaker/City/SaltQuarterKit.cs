@@ -12,8 +12,6 @@ public static class SaltQuarterKit
     public const string Salting = "salting house", Boiling = "boiling house", GlassHouse = "glass house", Barn = "salt barn", SeaGate = "sea gate", LandGate = "land gate";
     public const float Ceiling = 3f, Roof = 3.3f;
 
-    public static bool Has(string kit) => Array.IndexOf(Kinds, kit) >= 0;
-
     public static bool Tall(SettlementBuilding h) => h.eaves > 4f;
 
     public static KitRecipe Make(SettlementBuilding h, Func<Vector2, float> below = null)
@@ -45,8 +43,6 @@ public static class SaltQuarterKit
     }
 
     public static string Said(SettlementBuilding h) => h.kit is House or Shop ? $"{h.household.name}: {(Tall(h) ? "an upper floor over the back" : "a sleeping roof")}, {h.wide:0.0} by {h.deep:0.0} m" : h.household.name;
-
-    public const float CisternDeep = 0.8f;
 
     public static void Leaf(KitRecipe r, float mid, float wide, float high, float wall, bool pair = false) => SaltFloors.Leaf(r, mid, wide, high, wall, pair);
 

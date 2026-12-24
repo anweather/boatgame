@@ -10,8 +10,6 @@ public static class GiantLandingKit
     public static readonly string[] Kinds = { GirthHouse, FlankHut, BrowHouse, WellHouse, Inn, Store };
     public const float FloorTop = 0.02f, LeafHigh = 1.99f, DoorHigh = 2.08f;
 
-    public static bool Has(string kit) => Array.IndexOf(Kinds, kit) >= 0;
-
     public static int Form(SettlementBuilding h) => (h.lean ? 1 : 0) + (h.chimney ? 2 : 0);
 
     public static KitRecipe Make(SettlementBuilding h, Func<Vector2, float> below = null)

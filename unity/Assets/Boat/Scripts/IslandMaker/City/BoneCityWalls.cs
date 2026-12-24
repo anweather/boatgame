@@ -75,8 +75,6 @@ public static class BoneCityWalls
         }
     }
 
-    static void CoursedFace(KitRecipe r, Vector3 lo, bool alongX, float length, float high, float outward, int seed, params Vector4[] gaps) => CoursedFace(r, lo, alongX, length, high, outward, seed, CourseLong, gaps);
-
     public static void CoursedFace(KitRecipe r, Vector3 lo, bool alongX, float length, float high, float outward, int seed, float block, params Vector4[] gaps)
     {
         r.Begin(KitPart.Wall, Vertebra);

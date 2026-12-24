@@ -23,8 +23,6 @@ public static class SaltThings
 
     public static void Box(KitRecipe k, string look, float x0, float y0, float z0, float x1, float y1, float z1) => k.Box(look, new Vector3(x0, y0, z0), new Vector3(x1, y1, z1));
 
-    public const float BedWide = 1.95f, BedDeep = 0.92f;
-
     public static Action<KitRecipe> StringBed(string cover, int sleeps = 1) => k =>
     {
         k.Begin(KitPart.Beam, Palm);

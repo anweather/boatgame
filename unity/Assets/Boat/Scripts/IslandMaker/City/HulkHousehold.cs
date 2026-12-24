@@ -6,7 +6,7 @@ public enum HulkTrade { Lamps, Oars, Sails, Chandlery, Charts, Carving, Nets, Ca
 
 public sealed class HulkHousehold
 {
-    public const string Home = "home", Island = "the island", Court = HulkLanding.Flag;
+    public const string Home = "home";
 
     public readonly string home, own, cover, second;
     public readonly string[] works;

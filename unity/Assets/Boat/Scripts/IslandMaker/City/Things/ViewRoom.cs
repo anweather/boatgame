@@ -27,8 +27,6 @@ public sealed class ViewRoom
         }
     }
 
-    public int Things => things.Count;
-
     public bool FellBack { get; private set; }
 
     public bool Stands(Vector2 p, int home)

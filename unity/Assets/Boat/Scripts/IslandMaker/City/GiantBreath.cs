@@ -39,8 +39,6 @@ public static class GiantBreath
 
     public static float Lift(float x, float z, float time) => Rise * Share(x, z) * Level(time);
 
-    public static float FastestRise => Rise * 1.5f / In;
-
     public static float TiltAt(float x, float z, float across = 6f) => Mathf.Atan2(Rise * new Vector2(Share(x + across * 0.5f, z) - Share(x - across * 0.5f, z), Share(x, z + across * 0.5f) - Share(x, z - across * 0.5f)).magnitude, across) * Mathf.Rad2Deg;
 
     public static float Stretch(IReadOnlyList<Vector2> rope)

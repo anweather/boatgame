@@ -118,8 +118,6 @@ public static class BoneRooms
 
     public static int LayoutCount(string type) => LayoutsOf(type)?.Length ?? 0;
 
-    public static string LayoutName(string type, int k) => LayoutsOf(type) is { } l ? l[((k % l.Length) + l.Length) % l.Length].name : "";
-
     public static readonly Dictionary<string, string> CraftPieces = new()
     {
         ["net"] = BoneFurnitureParts.NetFrame,
