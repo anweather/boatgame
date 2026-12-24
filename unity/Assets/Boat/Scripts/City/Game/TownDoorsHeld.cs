@@ -9,6 +9,7 @@ public sealed class TownDoorsHeld
 
     public readonly List<TownDoor> doors;
     readonly Dictionary<int, (bool open, int under)> swung = new();
+    readonly List<int> fallen = new();
     readonly float[] share, alone;
 
     public int Part { get; private set; } = -1;
@@ -116,19 +117,19 @@ public sealed class TownDoorsHeld
 
     bool Caught(int i, float next, IReadOnlyList<Vector3> bodies)
     {
-        foreach (var b in bodies)
-            if (Off(i, next, b) < Body + Clear) return true;
+        for (int k = 0; k < bodies.Count; k++)
+            if (Off(i, next, bodies[k]) < Body + Clear) return true;
         return false;
     }
 
     public List<int> Fallen(float dt, IReadOnlyList<Vector3> bodies)
     {
-        var fallen = new List<int>();
-        foreach (int i in new List<int>(swung.Keys))
+        fallen.Clear();
+        for (int i = 0; i < doors.Count; i++)
         {
-            if (!Open(i) || !doors[i].FallsTo || Stands(doors[i], Part)) continue;
+            if (!swung.ContainsKey(i) || !Open(i) || !doors[i].FallsTo || Stands(doors[i], Part)) continue;
             bool by = false;
-            foreach (var b in bodies) by |= (b - doors[i].Middle(0f)).magnitude < NobodyBy + doors[i].wide * 0.5f;
+            for (int k = 0; k < bodies.Count; k++) by |= (bodies[k] - doors[i].Middle(0f)).magnitude < NobodyBy + doors[i].wide * 0.5f;
             alone[i] = by ? 0f : alone[i] + dt;
             if (alone[i] < FallsAfter) continue;
             Told(i, false, Part);

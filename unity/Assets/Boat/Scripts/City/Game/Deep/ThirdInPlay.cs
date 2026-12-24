@@ -7,7 +7,7 @@ public sealed class ThirdInPlay : MonoBehaviour
 {
     public const string Flag = "-the-third-note";
     public const float Hums = 12f, Silent = 1f, TellsNear = 0.5f, TellsFar = 3f, Hears = 90f, TownMadeFrom = 14f, EyeHigh = DeepInWorld.EyeHigh, PaceOver = 0.25f, FistRound = 0.012f;
-    public const int Rows = 156;
+    public const int Rows = 165;
 
     public static readonly Vector3 Bone = new(0.03f, -0.37f, -0.08f);
 

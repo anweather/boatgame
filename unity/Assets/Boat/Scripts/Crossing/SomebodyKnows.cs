@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class SomebodyKnows : MonoBehaviour
 {
     public const float LooksEvery = 1f, SendsEvery = 10f, Lands = 700f, Meets = 130f, WhaleMeets = 1500f, HomeWithin = 90f, RaftReach = 25f, ShipReach = 60f, SeesFrom = 12000f;
-    public const int HalfWayRows = 155;
+    public const int HalfWayRows = 167;
     public const float ShortOf = 600f;
     public const string RumasCanoe = "That is Ruma's. See the knot.";
 

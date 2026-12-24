@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed partial class RopeInPlay : MonoBehaviour
 {
     public const string Flag = "-hold-the-rope", Folder = "PeakFolk/";
-    public const int Rows = 155;
+    public const int Rows = 164;
     public const float TellsOut = 0.1f, TellsNear = 0.4f, TellsFar = 3f, NearTo = 60f, Mouth = 1.35f, HoldsUpFrom = 2.4f, HoldsUpTo = 1.6f, SeesNets = 160f;
 
     public static readonly Vector3 Stand = new(118.9f, 12.1f, 93.4f);
@@ -56,11 +56,13 @@ public sealed partial class RopeInPlay : MonoBehaviour
 
     float Hour => theSky.Here ? theSky.Hour : 12f;
 
-    public static RopeInPlay Begin(Transform town)
+    public static RopeInPlay Begin(Transform town, float[] kept)
     {
         var go = new GameObject("Hold the rope");
         go.transform.SetParent(town, false);
-        return go.AddComponent<RopeInPlay>();
+        var rope = go.AddComponent<RopeInPlay>();
+        if (kept != null) rope.keeping.Hears(kept);
+        return rope;
     }
 
     void Awake()
@@ -89,6 +91,8 @@ public sealed partial class RopeInPlay : MonoBehaviour
         people?.Dispose();
         speaks.Dispose();
         if (netMesh != null) Destroy(netMesh);
+        KitDrawn.Gone(gutter);
+        KitDrawn.Gone(kite);
     }
 
     void Start()

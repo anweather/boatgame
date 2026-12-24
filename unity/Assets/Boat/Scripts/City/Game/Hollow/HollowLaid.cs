@@ -67,6 +67,8 @@ public sealed class HollowLaid : MonoBehaviour
             if (ahead.ContainsKey(c)) Solid(c, c.town.foot);
             foreach (int _ in Cell(c)) yield return 3;
         }
+        town.rock.Clear();
+        town.cells.Clear();
         Lake();
         yield return 4;
         while (coming != null)
@@ -153,7 +155,7 @@ public sealed class HollowLaid : MonoBehaviour
     static (Mesh, Task) Cooking(Mesh mesh)
     {
         var id = mesh.GetEntityId();
-        return (mesh, Task.Run(() => Physics.BakeMesh(id, false)));
+        return (mesh, LowWork.Run(() => Physics.BakeMesh(id, false)));
     }
 
     void Solid(object what, Vector3 foot)
@@ -287,13 +289,27 @@ public sealed class HollowLaid : MonoBehaviour
     {
         if (hour == Hour) return;
         Hour = hour;
-        Destroy(next);
+        DropNext();
         coming = Folk(hour).GetEnumerator();
+    }
+
+    void DropNext()
+    {
+        if (next == null) return;
+        foreach (var shown in next.GetComponentsInChildren<TownFolkShown>(true)) shown.Gone();
+        Destroy(next);
+        next = null;
     }
 
     void OnDestroy()
     {
-        foreach (var (mesh, _) in ahead.Values) Destroy(mesh);
+        DropNext();
+        foreach (var (_, _, cooked) in cooking) cooked.Wait();
+        foreach (var (mesh, cooked) in ahead.Values)
+        {
+            cooked.Wait();
+            Destroy(mesh);
+        }
         if (rock != null) Destroy(rock);
         shapes.Drop();
     }

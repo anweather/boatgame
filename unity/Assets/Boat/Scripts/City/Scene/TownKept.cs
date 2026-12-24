@@ -23,6 +23,13 @@ public sealed class TownKept
     public TownHands hands = new();
     public TownLeaves leaves;
 
+    public void WithoutItsShapes()
+    {
+        cells.Clear();
+        ground.Clear();
+        leaves = null;
+    }
+
     public void Write(string file)
     {
         var looks = cells.SelectMany(c => c.parts).SelectMany(p => p).Select(s => s.look).Distinct().OrderBy(l => l, StringComparer.Ordinal).ToList();

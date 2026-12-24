@@ -36,6 +36,8 @@ public sealed class WaysPiece
 
     public void Readied() => (nearCorners, farCorners, stood) = (near.Corners(), far.Corners(), Stood());
 
+    public void Handed() => (near, far, bed, nearCorners, farCorners, stood) = (new(), new(), new(), null, null, default);
+
     public (Vector3[] at, int[] tris) Stood()
     {
         var at = new Vector3[near.at.Length + bed.at.Length];
