@@ -107,13 +107,19 @@ test('a whole number is packed as one, not as a float', () => {
 });
 
 test('a look gives its hour and weather, and what is asked beside it wins', () => {
-  const v = options(['--look', 'gale', '--hour', '9', '--set', '_Ripple=2', '--size', '640x360']);
+  const v = options(['--look', 'gale', '--hour', '9', '--set', '_Ripple=2', '--looks', 'none', '--size', '640x360']);
   assert.equal(v.weather, looks.gale.weather);
   assert.equal(v.hour, '9');
   assert.deepEqual(v.sets, { _Ripple: [2] });
   assert.equal(v.width, 640);
   assert.throws(() => options(['--look', 'none']), /no look none/);
   assert.throws(() => options(['--wave', '3']), /no option/);
+});
+
+test('with no word the looks are the game\'s own, and none is the sea of before', () => {
+  const now = options([]), before = options(['--looks', 'none']);
+  assert.deepEqual([now.shadeKept, now.sets, now.more], [0, { _SeaBlue: [1] }, { torn: '1', glow: '1' }]);
+  assert.deepEqual([before.looks, before.shadeKept, before.sets, before.more], ['', 1, {}, {}]);
 });
 
 test('the foam is counted as tools/measure/sea/foam.cs counts it', () => {

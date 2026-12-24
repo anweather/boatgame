@@ -30,8 +30,8 @@ export function countedTrace(pass) {
 export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow'], duskAlone = 'slow-sun';
 
 export function looksOf(text) {
-  const asked = text.split(',').filter(Boolean).flatMap((l) => (l === 'all' ? [...skyLooks, ...seaLooks] : [l])), strange = asked.filter((l) => ![...skyLooks, ...seaLooks, duskAlone].includes(l));
-  if (strange.length) throw new Error(`no look ${strange.join(', ')}: one of all, ${[...skyLooks, ...seaLooks, duskAlone].join(', ')}`);
+  const asked = text.split(',').filter((l) => l && l !== 'none').flatMap((l) => (l === 'all' ? [...skyLooks, ...seaLooks] : [l])), strange = asked.filter((l) => ![...skyLooks, ...seaLooks, duskAlone].includes(l));
+  if (strange.length) throw new Error(`no look ${strange.join(', ')}: one of all, none, ${[...skyLooks, ...seaLooks, duskAlone].join(', ')}`);
   return { sky: [...skyLooks, duskAlone].filter((l) => asked.includes(l)).join(','), sea: seaLooks.filter((l) => asked.includes(l)) };
 }
 

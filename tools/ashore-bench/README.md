@@ -25,7 +25,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   the far shape is drawn), `path<metres>`, `bend1` to `bend5`, `last`, `top`, `topgap`, `rest` (behind the seat), `grove`, `gardens`, `gardens2`, `wood`,
   `woodway`, `onward`, `stream`, `lee`, `weather`, `shore`, `farside`, `farsea`, `dock`, `behind`. At most about nine eyes at a time. `home <seed> [--plants]`: its
   counts at six places; `home-map <seed> <file.ppm>`: where everything is.
-- `--leaf 1`: with `-leaf-light`; `--beside` draws each eye without and with it (`_was`, `_now`). `--looks a,b` as the sky bench's, and `shade-kept` and `evening-light` for the land. `--month 0.03` holds the moon.
+- The light through a leaf is on as in the game (`--leaf 0` without it); `--beside` draws each eye without and with it (`_was`, `_now`). `--looks` is `all` of itself: the sky bench's, and `shade-kept` and `evening-light` for the land; `none`, or a few by name. `--month 0.03` holds the moon.
 - `--laid <folder>` keeps the island laid between runs, so a round on a shader alone takes seconds; empty it when the C# changes.
 - `--plants`: the island with `-island-plants` on. Without it, as the game raises it today.
 - `--animals life` (#246): the island's animals too, stepped by the clock with the eye for its crew; add `fish`, `hush`, `coming` (weather),

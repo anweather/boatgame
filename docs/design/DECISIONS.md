@@ -56,3 +56,4 @@
 | D60 | [A moonless night is as dark as its sky](adr/0060-a-moonless-night-is-as-dark-as-its-sky.md) | Accepted |
 | D61 | [A near village on an isle of its own, fixed from home, the first other village a crew reaches](adr/0061-a-near-village-fixed-from-home.md) | Accepted |
 | D64 | [The story ends on the Evening Door, one island fixed from home in every world](adr/0064-the-story-ends-on-the-evening-door.md) | Accepted |
+| D65 | [The new sky and sea are the game's own, with light clouds on weaker machines](adr/0065-the-new-sky-and-sea-are-the-games-own.md) | Accepted |

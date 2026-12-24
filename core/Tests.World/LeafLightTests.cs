@@ -11,9 +11,10 @@ public class LeafLightTests
     static float Up(float degrees) => Mathf.Sin(degrees * Mathf.Deg2Rad);
 
     [Test]
-    public void NothingUnlessAskedFor()
+    public void OnWithNoSwitchAndNothingWhenLeftOut()
     {
-        Assert.That(LeafLight.Asked(new[] { "Boat.exe" }), Is.EqualTo(0f));
+        Assert.That(LeafLight.Asked(new[] { "Boat.exe" }), Is.EqualTo(1f));
+        Assert.That(LeafLight.Asked(new[] { "Boat.exe", "-not", "leaf-light" }), Is.EqualTo(0f));
         Assert.That(LeafLight.Asked(new[] { "Boat.exe", "-leaf-light" }), Is.EqualTo(1f));
         Assert.That(LeafLight.Asked(new[] { "Boat.exe", "-leaf-light", "0.5" }), Is.EqualTo(0.5f));
         foreach (float degrees in new[] { 75f, 7f, -6f, -40f }) Assert.That(LeafLight.Shown(0f, Up(degrees)), Is.EqualTo(Vector4.zero), $"the sun at {degrees}");
