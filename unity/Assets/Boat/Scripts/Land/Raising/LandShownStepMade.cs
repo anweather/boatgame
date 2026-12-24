@@ -21,6 +21,6 @@ public sealed partial class LandShownStep : RaisingStep
         var rock = island.Of<BrokenCliffsStep.Made>().rock;
         System.Func<int, int, bool> cut = CliffsStep.RockOf(island) is { } forest ? forest.Holds : null;
         System.Func<int, int, bool> hole = fine == null && rock == null && cut == null ? null : (i, j) => fine != null && fine.Holds(i, j) || rock != null && rock.Hole(i, j) || cut != null && cut(i, j);
-        island.Of<Made>().hills = new HillsSeen(new HillGround(island.heights, island.n, island.step, plan.half, hole), HillsSeen.Every(FarEvery, island.heights, island.n, island.step, plan.half, hole), island.Centre, SmallLevels.RocksNearTo);
+        island.Of<Made>().hills = new HillsSeen(new HillGround(island.heights, island.n, island.step, plan.half, hole), HillsSeen.Every(FarEvery, island.heights, island.n, island.step, plan.half, hole), island.Centre, SmallLevels.GroundNearTo(plan.half));
     }
 }

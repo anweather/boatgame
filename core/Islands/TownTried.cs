@@ -1,4 +1,4 @@
-// Every door, stair, ladder, gangway, bridge and way of a town tried by itself, close up: the triangles of the very town TownWalked walks, cut to a small patch round each and laid into columns 3 cm wide, on which a body of the player's own size (TownStride's round and its skin, 1.7 m tall) goes from before it to past it and back again by no long way round, and then one with a log on its shoulder, 0.6 m across from 1.15 m up; a ladder has a place before its foot as wide as a person with a bundle, room for the body on every rung, a floor to step off to and something to hold over its head; what fails says what stands there. `dotnet run --project core/Islands -c Release -- tried <settlement key> [...]` prints the table and each that fails.
+// Every door, stair, ladder, gangway, bridge and way of a town tried by itself, close up: the triangles of the very town TownWalked walks, cut to a small patch round each and laid into columns 3 cm wide, on which a body of the player's own size (TownStride's round and its skin, 1.7 m tall) goes from before it to past it and back again by no long way round, and then one with a log on its shoulder, 0.6 m across from 1.15 m up; a ladder has a place before its foot as wide as a person with a bundle, room for the body on every rung, a floor to step off to and something to hold over its head (but for a ladder to a sleeping shelf, a bed under the roof that nobody can stand on: its people lie there, a player does not get up); what fails says what stands there. `dotnet run --project core/Islands -c Release -- tried <settlement key> [...]` prints the table and each that fails.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -192,6 +192,7 @@ public sealed class TownTried
         {
             if (had.Exists(o => o.on == c.on && Vector3.Distance(o.Foot, c.Foot) < 0.75f && Vector3.Distance(o.Head, c.Head) < 0.75f)) continue;
             had.Add(c);
+            if (c.name.EndsWith(FjordHomes.ShelfLadder)) continue;
             Vector3 lo = c.treads.Aggregate(Vector3.Min) - new Vector3(1.6f, 1f, 1.6f), hi = c.treads.Aggregate(Vector3.Max) + new Vector3(1.6f, 2.6f, 1.6f);
             yield return new Try { kind = ByHand(c) ? "ladder" : c.kind, who = c.on.name, what = FormattableString.Invariant($"{c.name}, {c.Rise:0.0} m up"), at = c.Foot, lo = lo, hi = hi, byHand = ByHand(c), goes = (patch, load) => ByHand(c) ? ByHand(patch, c) : OnFoot(patch, c) };
         }

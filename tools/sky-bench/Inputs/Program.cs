@@ -19,6 +19,7 @@ public static class Program
 
     static string keptIn;
     static bool duskSteady;
+    static PaceSettings moonOf;
 
     public static int Main(string[] args)
     {
@@ -152,8 +153,9 @@ public static class Program
         TheSameEveryTime();
 
         var pace = PaceSettings.Default;
-        pace[FairStart.Minutes] = 0f;
-        pace[Fog.FogDays] = 1f;
+        if (Environment.GetEnvironmentVariable("BENCH_AS_PLAYED") != "1") (pace[FairStart.Minutes], pace[Fog.FogDays]) = (0f, 1f);
+        pace[MoonStart.Days] = Environment.GetEnvironmentVariable("BENCH_MOON_START") is { Length: > 0 } moonStart ? Number(moonStart) : 0f;
+        moonOf = pace;
         double now = pace.Weather(world);
         var toward = WeatherCells.Steering(seed) * 8f;
         var drift = new Vector2((float)(toward.x * Drift * now), (float)(toward.y * Drift * now));
@@ -205,7 +207,7 @@ public static class Program
         Global("_SunDim", Mathf.Lerp(1f, 0.85f, seen.high) * Mathf.Lerp(1f, 0.35f, seen.mid) * Mathf.Lerp(1f, 0.5f, seen.rainSheet));
         float gloom = Mathf.Max(Mathf.Max(seen.Dark, seen.overcast * 0.6f), Mathf.Max(seen.rainSheet * 0.8f, seen.stratus * 0.7f));
         Vector4[] storms = new Vector4[StormsAfar.Most], stormsLife = new Vector4[StormsAfar.Most];
-        int stormsFar = Look("cloud-fluff") > 0f && weather.Everywhere == null ? StormsAfar.Find(systems, at, Vector2.zero, storms, stormsLife, StormsAfar.GoneAt(trueSun.y)) : 0;
+        int stormsFar = Look("cloud-fluff") > 0f && weather.Everywhere == null ? StormsAfar.Find(systems, at, Vector2.zero, storms, stormsLife, StormsAfar.GoneAt(trueSun.y), Look("storm-on-the-sea") > 0f) : 0;
         Global("_StormAfar", storms.SelectMany(v => new[] { v.x, v.y, v.z, v.w }).ToArray());
         Global("_StormAfarLife", stormsLife.SelectMany(v => new[] { v.x, v.y, v.z, v.w }).ToArray());
         Four("_StormAfarWay", StormsAfar.Way(WeatherCells.Steering(seed), Sky.DefaultCloudBase, Sky.DefaultCloudTop, stormsFar));
@@ -213,10 +215,22 @@ public static class Program
         LandClouds(at, hour, here.storm, pace, weather.Everywhere != null);
         Global("_SunDirection", sun.x, sun.y, sun.z);
         OnTheLand(sun, trueSun.y, sunLight, seen);
+        CoveredNight(seen);
 
         File.WriteAllText(Path.Combine(folder, "inputs.json"), Json(seed, world, now, hour, at, eye, here));
         Console.WriteLine($"skyinputs: seed {seed}, world {world} s, weather {now:0} s, hour {hour}, at {at.x},{at.y}: humidity {seen.humidity:0.00}, overcast {seen.overcast:0.00}, tops {seen.tops:0.00}, storm {seen.storm:0.00}, cirrus {here.cirrus:0.00}");
         return 0;
+    }
+
+    static float nightNow, moonNow, keptNow;
+
+    static void CoveredNight(WeatherCells.Local seen)
+    {
+        float closed = Environment.GetEnvironmentVariable("BENCH_CLOUD_GLOW") == "0" ? 0f : NightClouds.Closed(seen), used = Environment.GetEnvironmentVariable("BENCH_USED_TO_THE_DARK") is { Length: > 0 } u ? Number(u) : 1f, eye = used * closed * nightNow * (1f - moonNow);
+        var glow = NightClouds.Glow(closed, nightNow, moonNow, eye, 1f);
+        Global("_CloudGlow", glow.x, glow.y, glow.z);
+        Global("_BenchNightKept", keptNow * NightClouds.Sees(eye));
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "skyinputs: the sky {0:0.00} closed, its cloud glows {1:0.0000}", closed, glow.y));
     }
 
     const float MonthDays = 8f, SmallMoonDays = 2.6f, MoonBright = 0.02f, MoonRadius = 1.1f;
@@ -224,10 +238,12 @@ public static class Program
 
     static Vector3 NightSky(Vector3 sun, float hour, float latitude, double days, float monthHeld, int seed, out Vector3 light, out Vector3 glow)
     {
-        float month = float.IsNaN(monthHeld) ? (float)(days / MonthDays % 1.0) : monthHeld;
+        float month = float.IsNaN(monthHeld) ? MoonStart.Month(days, MonthDays, moonOf) : monthHeld;
         var moon = Sky.SunDirection(hour - 12f - month * 24f, latitude + 14f * Mathf.Sin(month * 2f * Mathf.PI * 1.07f + 1f));
         float lit = 0.5f * (1f - Vector3.Dot(moon, sun));
         float night = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.04f, -0.2f, sun.y));
+
+        (nightNow, moonNow) = (night, DarkNights.Moon(lit, moon.y));
 
         float round = (float)(days / SmallMoonDays % 1.0) * 2f * Mathf.PI, r = MoonRadius * Mathf.Deg2Rad;
         var side = Vector3.Cross(moon, Vector3.up).normalized;
@@ -241,7 +257,8 @@ public static class Program
         var figure = NightStars.Plan(seed);
         Global("_PoleStar", Star(figure.pole));
         for (int i = 0; i < 3; i++) Global($"_StarPointer{i}", i < figure.pointers.Length ? Star(figure.pointers[i]) : new float[4]);
-        Global("_Night", night, 1f - 0.5f * lit * Mathf.Clamp01(moon.y * 4f), seed, 0f);
+        Global("_Night", night, 1f - 0.5f * lit * Mathf.Clamp01(moon.y * 4f), seed, DarkNights.Moon(lit, moon.y));
+        keptNow = DarkNights.Kept(night, lit, moon.y);
         ManyStarsLaid(seed, night, lit, moon.y, sun, EveningStar.Direction(seed, days, hour, latitude), EveningStar.Shown(seed, days, sun.y));
         var over = NightGlow * (1f + 2f * lit * Mathf.Clamp01(moon.y * 3f));
         Global("_NightGlow", over.r, over.g, over.b);

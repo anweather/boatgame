@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The places home's asks may name, read from the islands' plan (#1554): home by its dock, the wreck cay, the forest island and the valley isle by a number each, any other island by its square's and, where several share a square (the island maker's world), its order among them, so it is the same however it is reached, with what a hand can bring from there today: coconuts and fish at home, resin on the forest island, flax wherever the land says it grows (handed in, since the land is above this module). No timber: the canoe yard takes the first logs landed.
+// The places home's asks may name, read from the islands' plan (#1554): home by its dock, the wreck cay, the forest island and the valley isle by a number each, any other island by its square's and, where several share a square (the island maker's world), its order among them, so it is the same however it is reached, with what a hand can bring from there today: coconuts and fish at home, resin on the forest island, flax wherever the land says it grows (handed in, since the land is above this module); and the near village, which has people, flax to give and fish off its reef (its salt is no thing in a hand yet, so nobody is asked to bring it). No timber: the canoe yard takes the first logs landed.
 public static class AskPlaces
 {
     public const int Home = HomeSea.Home, Wreck = 2, Forest = 3, Valley = 4, Near = 5;
@@ -55,9 +55,9 @@ public static class AskPlaces
             if (key == Home) continue;
             var goods = new List<string>();
             if (key == Forest) goods.Add(ResinGood);
-            if (key == Near) goods.AddRange(Settlement.NearVillageGoods);
+            if (key == Near) goods.Add(FlaxGood);
             else if (flaxGrows != null && flaxGrows(plan)) goods.Add(FlaxGood);
-            places.Add(new AskPlace(key, plan.centre, goods.ToArray(), null, island));
+            places.Add(new AskPlace(key, plan.centre, goods.ToArray(), key == Near ? new[] { FishGood } : null, island, key == Near, plan.radius * Mathf.Max(1f, plan.stretch)));
         }
         return places;
     }

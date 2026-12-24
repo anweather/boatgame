@@ -36,7 +36,8 @@ public partial class Sea
         pastFrom = theSky.InScene;
         past = now.drivesSea ? pastWeather ??= PastWeather : null;
         double t = double.IsNaN(now.firstBreeze.gustStrikes) ? double.NegativeInfinity : now.world - now.firstBreeze.gustStrikes;
-        if (!Application.isPlaying || !now.drivesSea || t < -0.1 || t > StartingWind.Holds + StartingWind.Rises + 1.0) return;
+        bool warned = now.firstBreeze.warns && (t > -SquallSigns.LullFrom - 0.5 || SquallSigns.GustSeen(now.world, now.firstBreeze.Told));
+        if (!Application.isPlaying || !now.drivesSea || t < -0.1 && !warned || t > StartingWind.Holds + StartingWind.Rises + 1.0) return;
         var w = weather;
         var felt = WeatherHere.Breeze(ownWeather, now.world, now.firstBreeze);
         w.windStrength = felt.windStrength;

@@ -9,10 +9,7 @@
 #ifndef BOAT_STORM_AFAR
 #define BOAT_STORM_AFAR
 
-static const int StormsAfarMost = 4;
-float4 _StormAfar[4];
-float4 _StormAfarLife[4];
-float4 _StormAfarWay;
+#include "StormShade.hlsl"
 
 static const float AfarFrom = 15000.0;
 static const float AfarWhole = 17000.0;
@@ -59,13 +56,9 @@ static const float DayRainSides = 0.15, DayRainRags = 0.45, DayRainWide = 1.2, D
 static const float3 DayAirTakes = float3(0.8, 1.0, 1.22), DayRainSlate = float3(0.78, 0.95, 1.16);
 static const float AfarFlashReach = 1700.0, AfarFlashWide = 0.05;
 static const float AfarFlashGain = 0.9;
-static const float AfarShowerHigh = 0.4;
-static const float AfarYoungHigh = 0.45;
 static const float AfarLumpsSmall = 0.6;
 static const float StormAirAway = 52000.0;
 static const float StormAirHigh = 9000.0;
-static const float AfarShowerWide = 1900.0;
-static const float AfarTowerWide = 3000.0;
 static bool StormsAfarSeen = true;
 static float AfarSeenAt = 1.0e7;
 
@@ -137,8 +130,7 @@ AfarStorm AfarStormOf(int k)
     s.full = max(AfarFull(length(_StormAfar[k].xy - _WorldSpaceCameraPos.xz)), DayFullLeast * s.day);
     s.radius = _StormAfar[k].z;
     s.way = _StormAfarWay.xy;
-    s.top = _CloudBase + (_StormAfarWay.z - _CloudBase) * lerp(AfarShowerHigh, 1.0, smoothstep(AfarShowerWide, AfarTowerWide, s.radius)) * lerp(1.0, 0.94, s.full)
-        * lerp(AfarYoungHigh, 1.0, _StormAfarLife[k].x);
+    s.top = _CloudBase + StormTall(k) * lerp(1.0, 0.94, s.full);
     s.iced = _StormAfarLife[k].z;
     s.rains = _StormAfarLife[k].y;
     s.slice = frac(dot(_StormAfar[k].xy, float2(1.3e-6, 2.1e-6)) + k * 0.37);

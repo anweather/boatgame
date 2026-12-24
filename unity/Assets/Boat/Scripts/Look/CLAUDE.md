@@ -27,6 +27,8 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
   they all share: 200 to 660 triangles within 22 m (a firefly 8), about two thirds past it. Colours in linear light, alpha how much it shines (`Ashore.shader`, `_Shines`).
   Birds and small animals are drawn 1.2 to 2 times life size, as the sea birds are 1.7. A stride is one turn of the feet over
   `StrideOf` metres: hand it metres walked, or the feet slide.
+- **The animals people keep (#99):** `AshoreShapesYard`: dog, cat, pig and sheep from one builder whose two ends go down and up by themselves (`AshorePose.fore`, `hind`,
+  0 standing, 1 down; `rest` is the goat's and the birds'); hen, cock, duck and flamingo as rows of the birds' builder; the snail.
 - **The plant kit (F60):** `PlantRecipe` (a flora kind's crown, trunk, branching, leaf, habit,
   height range, zone and band; `PlantShape`, one variation of it), `PlantKit` (the 35 recipes and `Make(kind, variation)`:
   young, old, flowering, wind-combed), `FloraZones.At(plan, xz)` (the flora zone of a place, from the island's plan alone)
@@ -49,7 +51,7 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
   `node tools/make/fire-bake.mjs [names] [--preview]` (`core/FireBake`, about five minutes for all four with the film)
   into `Assets/Resources/Fire/Fire <name>.png` and `Fire <name> motion.png` (the torch and the bonfire 4096 px, 512 a
   frame, for drawing near on two to four big cards; the meadow and the ship 2048 px, 256 a frame; linear, clamped, the
-  motion at high quality; their `.meta` rewritten each bake, guid from the name); `--preview` writes
+  motion at high quality and taken into the game at half its size, #1726, `docs/design/studies/fires-packing/`; their `.meta` rewritten each bake, guid from the name); `--preview` writes
   `unity/Builds/pictures/X37/preview-<name>.png` (the sheet and four frames coloured by `World/FireHeat`'s ramp as the
   flipbook's shader does, clipped onto black) and, with ffmpeg on the path, a GIF and an MP4 of the loop. X41 made the
   bodies bolder: a heat `Contrast` (an S-curve about the middle) so a body reads near-solid with crisp edges, hotter
@@ -65,3 +67,12 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
 - **How a plant lets light through (#1122):** `LeafGrowth`: a new kind gets its line there (`lets`, `wax`; the default is a tree's leaf). Its crown is measured from the vertices the wind moves by themselves (`sway.y`
   over 0), so a shape's wood must keep `sway.y` 0. Tree-sized crowns (`LeafStands`, by the size as it stands, for home's shapes are a metre wide and scaled) let some sun by their own lumps and have gaps in their
   shadow (`LeafGap`), so the sun lies in spots under them and the spots sway with the tree. `core/Tests.Land/LeafGrowthTests`.
+- **Leaves with a drawn edge** (#1709, `-cut-leaves`, on in `-all-new`; low detail keeps the plants as they were): `World/CutLeaves.cs` (the switch, the pictures' names, eight to a sheet, which stand alone, a corner's two
+  packed numbers), `World/CutPieces.cs` (the faces: `Spray`, `Strip`, `Hanging`, `Patch`), the sheets `Kit/SprayPaint*.cs`, the shader `Shaders/CutLeaf.shader`, its materials `Kit/Drawn/CutLeavesDrawn.cs`. A plant:
+  `b.cut.Spray(...)` then `b.Lay(picture, tint, looseness)`; stems and trunks are stroked as ever, `Done` puts the leaves' faces last (`Shape.CutFrom`) and `Land/CutLeavesStood` draws the two parts with their two
+  materials. All of one shape's leaves come from **one** sheet. Home's are in `IslandPlantShapesCrowns.cs` (`Head`, `FarCrown`, ferns) and `IslandPlantShapesGarden.cs` (bushes, canes, the flora's kinds).
+- **The palms cut from the sheet** (#1709): `PalmCut` (trunk, nuts, feathers; `Shape.grew` says which way a frond grew), drawn by `PalmStand.Shapes.OfCut` with the trees' material and `CutLeaf.shader` under `CUT_PALM`; the lilies, orchids, creepers and the beach's own in
+  `IslandPlantShapesPetals`; the fourth sheet, `Kit/SprayPaintPalms.cs`, stands alone from its first picture.
+- **Another sheet of leaves:** eight more names at the end of `LeafSpray`, its number in `CutLeaves.AloneFrom` (the first of its pictures that stands alone), its painter as a `partial` of `SprayPaint` in a file of its own, named in
+  `Whole`'s switch, and a look in `CityLooks.CutSheets` in the same order (the kit's). A twig is one `TwigLook`. `CutLeavesDrawn.Paints` paints every sheet as the game starts: a sheet only some islands use should be left out there and
+  asked for (`Painted`) before its island is raised. `SprayPaintTests` holds each picture's share of leaf; `core/Tests.Land/CutPlantsTests` a plant's size and triangles.

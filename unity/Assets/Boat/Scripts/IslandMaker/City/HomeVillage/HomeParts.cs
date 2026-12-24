@@ -87,6 +87,11 @@ public static class HomeParts
         for (int k = 0; k < n; k++)
         {
             float a = 360f * (k + 0.5f * U(seed, k, 7703)) / n, up = 0.5f + 0.95f * U(seed, k, 7705);
+            if (CutLeaves.On)
+            {
+                HomeSprays.Banana(r, top, Way(a) + Vector3.up * up, high * (0.55f + 0.22f * U(seed, k, 7709)), high * 0.19f, 0.42f + 0.3f * U(seed, k, 7711), seed * 16 + k);
+                continue;
+            }
             Blade(g, U(seed, k, 7707) < 0.5f ? CityLooks.LeafLight : CityLooks.Leaf, top, Way(a) + Vector3.up * up, high * (0.5f + 0.22f * U(seed, k, 7709)), high * 0.15f, 0.42f + 0.3f * U(seed, k, 7711), 6);
         }
         if (U(seed, 2, 7701) < 0.55f)
@@ -100,7 +105,8 @@ public static class HomeParts
     public static void Taro(KitRecipe r, Vector3 foot, float high, int seed)
     {
         var g = new Grown(r) { shown = GrownShown.Whole };
-        Puff(r, foot + Vector3.up * (high * 0.5f), new Vector3(1.3f, 1f, 1.3f) * high, CityLooks.Leaf, seed);
+        var cut = CutLeaves.On ? new Grown(r).Of(CityLooks.CutSpray) : null;
+        if (cut == null) Puff(r, foot + Vector3.up * (high * 0.5f), new Vector3(1.3f, 1f, 1.3f) * high, CityLooks.Leaf, seed);
         r.Begin(KitPart.Post, CityLooks.LeafLight);
         for (int k = 0; k < 6; k++)
         {
@@ -108,12 +114,22 @@ public static class HomeParts
             float h = high * (0.6f + 0.4f * U(seed, k, 7723));
             var top = foot + way * (0.24f * high + 0.12f) + Vector3.up * h;
             Bar(r, CityLooks.LeafLight, foot, top, 0.03f, SolidShape.Box);
+            if (cut != null)
+            {
+                HomeSprays.Taro(cut, top, way + Vector3.down * (0.25f + 0.75f * U(seed, k, 7729)), high * (0.56f + 0.16f * U(seed, k, 7731)), 0.7f * (U(seed, k, 7727) - 0.5f), seed + k);
+                continue;
+            }
             Blade(g, U(seed, k, 7725) < 0.35f ? CityLooks.LeafLight : U(seed, k, 7725) < 0.8f ? CityLooks.Leaf : CityLooks.LeafDeep, top - way * (0.16f * high), way + Vector3.down * 0.55f, high * 0.72f, high * 0.52f, 0.2f, 4);
         }
     }
 
     public static void Fern(KitRecipe r, Vector3 foot, float high, int seed, string look = null)
     {
+        if (CutLeaves.On && (look == null || look == CityLooks.LeafLight))
+        {
+            HomeSprays.Fern(r, foot, high, seed);
+            return;
+        }
         var g = new Grown(r) { shown = GrownShown.Whole };
         Puff(r, foot + Vector3.up * (high * 0.3f), new Vector3(1.6f, 0.8f, 1.6f) * high, look ?? CityLooks.Leaf, seed);
         for (int k = 0; k < 9; k++)
@@ -125,6 +141,11 @@ public static class HomeParts
         r.Begin(KitPart.Post, CityLooks.TreeBark);
         var top = foot + Vector3.up * (high * 0.5f) + Way(360f * U(seed, 1, 7741)) * 0.08f;
         Bar(r, CityLooks.TreeBark, foot, top, 0.05f);
+        if (CutLeaves.On)
+        {
+            HomeSprays.Ti(r, top, high, seed);
+            return;
+        }
         var g = new Grown(r) { shown = GrownShown.Whole };
         Puff(r, top, new Vector3(0.9f, 0.7f, 0.9f) * high, CityLooks.FlameDeep, seed);
         for (int k = 0; k < 11; k++)
@@ -134,16 +155,20 @@ public static class HomeParts
     public static void Bush(KitRecipe r, Vector3 foot, Vector3 size, string flower, int seed)
     {
         var g = new Grown(r) { shown = GrownShown.Whole };
-        Puff(r, foot + Vector3.up * (size.y * 0.42f), size * 1.1f, CityLooks.Leaf, seed);
-        int n = Mathf.RoundToInt(90f * Mathf.Max(0.6f, size.x * size.y));
+        bool cut = CutLeaves.On;
+        if (cut && HomeSprays.Bush(r, foot, size, flower, seed)) return;
+        if (!cut) Puff(r, foot + Vector3.up * (size.y * 0.42f), size * 1.1f, CityLooks.Leaf, seed);
+        int n = Mathf.RoundToInt(112f * Mathf.Max(0.6f, size.x * size.y));
         for (int k = 0; k < n; k++)
         {
             float a = 6.283f * U(seed, k, 7751), up = Mathf.Lerp(-0.25f, 1f, U(seed, k, 7753)), c = Mathf.Sqrt(Mathf.Max(0f, 1f - up * up)), deep = 0.7f + 0.35f * U(seed, k, 7755);
             var way = new Vector3(Mathf.Cos(a) * c, up, Mathf.Sin(a) * c);
             var at = foot + Vector3.up * (size.y * 0.42f) + Vector3.Scale(way, new Vector3(size.x * 0.5f, size.y * 0.55f, size.z * 0.5f)) * deep;
             if (at.y < foot.y) at.y = foot.y + 0.03f;
-            float leaf = 0.2f + 0.1f * U(seed, k, 7757);
-            string look = flower != null && deep > 0.92f && U(seed, k, 7759) < 0.55f ? flower : U(seed, k, 7761) < 0.45f ? CityLooks.LeafDeep : U(seed, k, 7761) < 0.85f ? CityLooks.Leaf : CityLooks.LeafLight;
+            float leaf = 0.17f + 0.09f * U(seed, k, 7757);
+            bool blooms = flower != null && deep > 0.92f && U(seed, k, 7759) < 0.55f;
+            if (cut && !blooms) continue;
+            string look = blooms ? flower : U(seed, k, 7761) < 0.45f ? CityLooks.LeafDeep : U(seed, k, 7761) < 0.85f ? CityLooks.Leaf : CityLooks.LeafLight;
             Card(g.Of(look), at, (way + Vector3.up * 0.35f).normalized, look == flower ? leaf * 0.75f : leaf, seed * 31 + k);
         }
     }
@@ -151,9 +176,10 @@ public static class HomeParts
     public static void Card(GrownSkin s, Vector3 at, Vector3 n, float size, int k)
     {
         var turn = Quaternion.Euler(360f * U(k, 1, 7771), 360f * U(k, 2, 7771), 360f * U(k, 3, 7771));
-        Vector3 u = turn * Vector3.right * (size * 0.5f), v = turn * Vector3.forward * (size * 0.34f);
-        Face(s, at - u, at + v, at + u, n);
-        Face(s, at - u, at + u, at - v, n);
+        Vector3 u = turn * Vector3.right * (size * 0.6f), v = turn * Vector3.forward * (size * 0.3f), out_ = u * -0.12f, fold = Vector3.Cross(v, u).normalized * (size * 0.07f), lean = v.normalized * 0.42f;
+        if (Vector3.Dot(fold, n) < 0f) fold = -fold;
+        Face(s, at - u, at + out_ + v + fold, at + u, (n - lean).normalized);
+        Face(s, at - u, at + u, at + out_ - v + fold, (n + lean).normalized);
     }
 
     public static void Lamp(KitRecipe r, Vector3 hook, float drop, int seed, float size = 1f)
@@ -333,6 +359,8 @@ public static class HomeParts
             }
     }
 
+    const float Sunk = 0.12f;
+
     public static void Boulders(KitRecipe r, Func<float, Vector3> at, float length, float size, int seed, string look = null)
     {
         r.Begin(KitPart.Footing, CityLooks.Coral);
@@ -341,10 +369,12 @@ public static class HomeParts
         {
             float wide = size * (0.7f + 0.6f * U(seed, k, 7861));
             var p = at(s + wide * 0.5f);
-            Boulder(r, p, new Vector3(wide * 0.56f, size * (0.42f + 0.25f * U(seed, k, 7863)), size * 0.42f), 360f * U(seed, k, 7865), seed * 17 + k, look ?? (U(seed, k, 7867) < 0.6f ? CityLooks.Coral : CityLooks.OldCoral));
+            Boulder(r, p + Vector3.down * (size * Sunk), new Vector3(wide * 0.56f, size * (0.42f + 0.25f * U(seed, k, 7863)), size * 0.42f), 360f * U(seed, k, 7865), seed * 17 + k, look ?? (U(seed, k, 7867) < 0.6f ? CityLooks.Coral : CityLooks.OldCoral));
             s += wide;
         }
     }
+
+    const int Tongues = 20;
 
     public static void Fire(KitRecipe r, Vector3 at, float wide, int seed, bool burning = true, float flames = 1f)
     {
@@ -357,13 +387,26 @@ public static class HomeParts
             Bar(r, k % 2 == 0 ? CityLooks.Soot : CityLooks.TreeBark, at + way * (wide * 0.44f) + Vector3.up * 0.1f, at + way * 0.04f + Vector3.up * (wide * 0.34f), wide * 0.09f);
         }
         if (!burning) return;
-        var g = new Grown(r);
-        for (int k = 0; k < 15; k++)
+        if (HearthFlames.On)
         {
-            float a = 137f * k, high = flames * wide * (0.45f + 0.5f * U(seed, k, 7873)) * (k == 0 ? 1.25f : 1f);
-            var foot = at + Way(a) * (wide * 0.055f * Mathf.Sqrt(k) * (k == 0 ? 0f : 1f)) + Vector3.up * 0.08f;
-            var bend = Way(a + 70f) * (wide * 0.12f);
-            g.Tube(new[] { foot, foot + Vector3.up * (high * 0.35f) + bend * 0.4f, foot + Vector3.up * (high * 0.7f) - bend * 0.3f, foot + Vector3.up * high + bend * 0.5f }, t => wide * 0.095f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.25f + 0.75f * t)) + 0.004f, 8, (_, j) => j < 2 ? CityLooks.HomeFlameLow : CityLooks.HomeFlameHigh);
+            r.Glow(SolidShape.Round, CityLooks.HomeFlameHigh, at + Vector3.up * (wide * 0.6f + 0.55f), Vector3.one * (wide * 1.5f), Quaternion.identity);
+            return;
+        }
+        var g = new Grown(r);
+        for (int k = 0; k < Tongues; k++)
+        {
+            float a = 137f * k, out_ = wide * 0.058f * Mathf.Sqrt(k), high = flames * wide * (0.5f + 0.6f * U(seed, k, 7873)) * (1.25f - 0.038f * k), fat = wide * (0.055f + 0.025f * U(seed, k, 7875));
+            var foot = at + Way(a) * out_ + Vector3.up * 0.06f;
+            var bend = Way(a + 70f + 60f * U(seed, k, 7877)) * (wide * 0.13f);
+            var path = new Vector3[6];
+            for (int j = 0; j < 6; j++)
+            {
+                float t = j / 5f;
+                path[j] = foot + Vector3.up * (high * t) - Way(a) * (out_ * 0.7f * t) + bend * (t * Mathf.Sin(4.4f * t + 2f * k));
+            }
+            g.painted = (i, j) => new Vector2(i / 5f + 0.21f * k, Mathf.Clamp(j - 1, 0, 5) / 5f * 0.97f + 0.015f);
+            g.Tube(path, t => fat * Mathf.Pow(1f - t, 0.75f) * (0.55f + 1.5f * t * (1f - t) * 1.6f) + 0.002f, 5, (_, _) => CityLooks.HomeFire);
+            g.painted = null;
         }
         r.Glow(SolidShape.Round, CityLooks.HomeFlameHigh, at + Vector3.up * (wide * 0.6f + 0.55f), Vector3.one * (wide * 1.5f), Quaternion.identity);
     }

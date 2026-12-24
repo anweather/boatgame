@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class GorgeWater
 {
     public const int SheetRows = 44, SheetAcross = 12, Layers = 2;
-    public const float LipWide = 2.2f, FootWide = 7.4f, Across = 0.7f, Leaps = 7.2f, Fastest = 15f;
+    public const float LipWide = 2.2f, FootWide = 7.4f, Across = 0.7f, Leaps = 7.2f, Fastest = 15f, Bank = 0.55f, Widest = 5f, Parts = 0.28f;
 
     public readonly FallsShape.Piece sheet = new(), stream = new(), mist = new();
     public readonly Vector3 lip, foot;
@@ -71,25 +71,36 @@ public sealed class GorgeWater
         var line = rock.line;
         int rows = Mathf.CeilToInt((line.Length - 2f + 11f) / Across), cols = Mathf.CeilToInt(26f / Across);
         var placed = new int[(rows + 1) * (cols + 1)];
+        var deeps = new float[cols + 1];
         for (int r = 0; r <= rows; r++)
         {
             float s = -11f + r * Across;
+            bool above = s < 0.4f;
             for (int c = 0; c <= cols; c++)
             {
                 float n = -13f + c * Across;
                 placed[r * (cols + 1) + c] = -1;
-                bool above = s < 0.4f;
+                deeps[c] = float.MinValue;
                 if (above && Mathf.Abs(n) > 3.2f || s < 0.4f && s > -0.3f) continue;
                 var at = Flat(line, s, n);
-                float level = above ? line.lipHigh + Mathf.Max(0f, -s) * 0.12f : line.Water(s), bed = above ? rock.solid.Ground(at.x, at.z) : Bed(rock, at, level);
-                float deep = level - bed;
-                if (deep < -0.55f) continue;
+                float level = above ? line.lipHigh + Mathf.Max(0f, -s) * 0.12f : line.Water(s);
+                deeps[c] = level - (above ? rock.solid.Ground(at.x, at.z) : Bed(rock, at, level));
+            }
+            var here = line.steps[Mathf.Clamp((int)s, 0, line.Length - 1)];
+            bool pool = s < GorgeLine.PoolAt + GorgeLine.PoolRound + 2f;
+            int first = Mathf.Clamp(Mathf.RoundToInt((13f + (pool ? 0f : here.channel)) / Across), 0, cols);
+            for (int c = 0; c <= cols; c++)
+            {
+                float n = -13f + c * Across;
+                if (deeps[c] < -Bank || !pool && Mathf.Abs(n - here.channel) > here.half + Widest || !Reached(deeps, first, c)) continue;
+                float level = above ? line.lipHigh + Mathf.Max(0f, -s) * 0.12f : line.Water(s);
+                var at = Flat(line, s, n);
                 float drop = above ? 0.25f : Mathf.Clamp01((line.Water(s - 1f) - line.Water(s + 1f)) * 1.5f - 0.16f);
                 float ds = s - GorgeLine.PoolAt, still = Mathf.Max(Mathf.Clamp01(1.4f - Mathf.Sqrt(ds * ds + n * n) / 11f), GorgeLine.Hump(s, line.LowerFrom - 3f, line.LowerTo + 3f));
                 placed[r * (cols + 1) + c] = stream.at.Count;
                 stream.at.Add(new Vector3(at.x, level - 0.015f, at.z));
                 stream.uv.Add(new Vector2(n, s));
-                stream.more.Add(new Vector4(drop, deep, still, 0f));
+                stream.more.Add(new Vector4(drop, deeps[c], still, above ? 0f : Broken(rock.boulders, new Vector3(at.x, level, at.z), line.steps[Mathf.Clamp((int)s, 0, line.Length - 1)].down)));
                 stream.tint.Add(new Color(1f, 1f, 1f, 1f));
             }
         }
@@ -100,6 +111,32 @@ public sealed class GorgeWater
                 if (a < 0 || b < 0 || d < 0 || e < 0) continue;
                 stream.tris.AddRange(new[] { a, d, b, b, d, e });
             }
+    }
+
+    static float Broken(GorgeStones stones, Vector3 at, Vector2 down)
+    {
+        float most = 0f;
+        foreach (var stone in stones.all)
+        {
+            var off = new Vector2(at.x - stone.at.x, at.z - stone.at.z);
+            float size = stone.size.x;
+            if (stone.cairn || size < Parts || off.sqrMagnitude > 25f || stone.at.y + stone.size.y < at.y || stone.at.y - stone.size.y > at.y) continue;
+            float along = Vector2.Dot(off, down), aside = Mathf.Abs(off.x * down.y - off.y * down.x), wake = along > 0f ? along / (size * 4.5f) : -along / (size * 1.5f);
+            most = Mathf.Max(most, 1f - Mathf.Sqrt(wake * wake + aside * aside / (size * size * 1.9f)));
+        }
+        return Mathf.Clamp01(most);
+    }
+
+    static bool Reached(float[] deeps, int from, int c)
+    {
+        int way = c > from ? 1 : -1;
+        bool left = false;
+        for (int k = from; k != c; k += way)
+        {
+            left |= deeps[k] > 0f;
+            if (left && deeps[k] < -Bank) return false;
+        }
+        return true;
     }
 
     static Vector3 Flat(GorgeLine line, float s, float n)

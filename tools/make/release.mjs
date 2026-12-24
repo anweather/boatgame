@@ -5,6 +5,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFile
 import path from 'node:path';
 import { builtHere, here, root } from '../lib/machine.mjs';
 import { releaseGuards, stampName, versionIn } from '../lib/release-guards.mjs';
+import { licenceRefusals } from '../lib/licences.mjs';
 import { notesFor } from '../lib/release-notes.mjs';
 import * as updates from '../lib/updates.mjs';
 import { filesIn, paintingsIn, shippedIn } from './island-files.mjs';
@@ -20,7 +21,7 @@ const usage = `node tools/make/release.mjs [alpha] [--channel stable|nightly] [-
   --build <folder>         the game's folder (default ${builtHere ? path.relative(root, here.folder) : "this machine's, none here"}); it is copied, never changed
   --version <v>            the package's version (default WindowsBuild.Version, or the nightly's from it)
 Before it publishes: the build's ${stampName} (written by build.mjs) names HEAD, or a commit with HEAD's very files, and the
-version released; nothing uncommitted; HEAD on origin's copy of its branch; for stable the branch is main (D54) and the tag new.
+version released; its licences.txt names everything in it; nothing uncommitted; HEAD on origin's copy of its branch; for stable the branch is main (D54) and the tag new.
 The feed repository is ${updates.feedRepo} (tools/lib/updates.mjs, feedRepo): players' copies read its releases.`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
@@ -53,6 +54,7 @@ if (!rehearsal) {
   const tag = channel === 'stable' ? `v${name}` : null;
   const checked = releaseGuards({ repo: root, build, channel, version, stampVersion: channel === 'nightly' ? gameVersion : version, tag, online: !dryRun });
   if (notesRefused) checked.refusals.push(notesRefused);
+  checked.refusals.push(...licenceRefusals(root, build));
   for (const n of checked.notes) console.log(`  note: ${n}`);
   if (!filesIn(shippedIn(build, 'win32')).length) console.log('  note: the build has no island files, so a player\'s first start works everything out: node tools/make/island-files.mjs after the build');
   if (!filesIn(paintingsIn(shippedIn(build, 'win32'))).length) checked.refusals.push('the build has no paintings, so each wall holds the game up as it is first seen: node tools/make/island-files.mjs after the build');

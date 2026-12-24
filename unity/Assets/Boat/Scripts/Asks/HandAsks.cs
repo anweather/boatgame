@@ -33,7 +33,7 @@ public sealed class HandAsks
 
     public bool Lay(int today, IEnumerable<Ask> wanted)
     {
-        if (today <= day) return false;
+        if (today <= day || asks.still) return false;
         day = today;
         all.RemoveAll(a => a.state is not (AskState.Taken or AskState.Done));
         foreach (var ask in wanted)
@@ -62,8 +62,10 @@ public sealed class HandAsks
     public bool Take(Ask ask, string player, double now)
     {
         if (ask == null || !all.Contains(ask) || ask.state != AskState.Offered || now > ask.until) return false;
+        (ask.until, ask.offered) = (Math.Max(now, ask.offered) + ask.until - ask.offered, Math.Max(now, ask.offered));
         ask.state = AskState.Taken;
         asks.takers[ask.id] = player ?? "";
+        asks.shore.Took(ask);
         return true;
     }
 
@@ -80,7 +82,8 @@ public sealed class HandAsks
     public bool Give(int person, string good, double gotAt, double now)
     {
         if (!Wants(person, good, now) || Goods.Spoiled(good, gotAt, now)) return false;
-        if (!Of(person).Take(new Deed(DeedKind.Gave, good, HomeSea.Home, 1, now))) return false;
+        var job = Of(person);
+        if (!job.Take(new Deed(DeedKind.Gave, good, job.steps.Find(x => x.what == good && !x.Done).where, 1, now))) return false;
         if (Array.IndexOf(HomeStall.Takes, good) >= 0) asks.Home.chest.Add(good, 1);
         return true;
     }
@@ -101,7 +104,7 @@ public sealed class HandAsks
         all.Remove(ask);
         asks.takers.Remove(ask.id);
         asks.journal.Stands(HomeSea.Home, Standing);
-        asks.jobs++;
+        asks.shore.Paid(asks.jobs++ == 0);
         KeepSoon.Ask("a job paid");
         return ask.reward.coins;
     }

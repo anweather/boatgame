@@ -126,19 +126,47 @@ public sealed partial class GroundStep : RaisingStep
         return mesh;
     }
 
-    static JoinedDrawn<T> Joined<T>(Made g, System.Func<DrawnTile, T[]> cornersOf, VertexAttributeDescriptor[] layout, List<int[]> pieces) where T : struct
+    static (LandLevels of, DrawnTile[] tile) DrawnOf(GroundPoints points, int k)
     {
-        var joined = new JoinedDrawn<T>(JoinedSquare, layout);
-        for (int k = 0; k < g.drawn.Length; k++)
+        var square = points.SquareOf(k);
+        if (square == null) return default;
+        var bounds = new Bounds((square.of.lo + square.of.hi) * 0.5f, square.of.hi - square.of.lo);
+        var tile = square.of.levels.ConvertAll(piece => new DrawnTile
         {
-            var of = g.squares[k];
-            var own = new int[g.drawn[k].Length];
-            for (int l = 0; l < own.Length; l++) own[l] = l < OwnShapes || g.drawn[k][l].tris.Length == 0 ? -1 : joined.Add(of.lo, of.hi, cornersOf(g.drawn[k][l]), g.drawn[k][l].tris);
-            pieces.Add(own);
+            tris = piece.tris,
+            bounds = bounds,
+            packedLooks = points.Looked ? System.Array.ConvertAll(piece.corners, c => LookedAt(square.points[c])) : null,
+            packed = points.Looked ? null : System.Array.ConvertAll(piece.corners, c => new Packed { position = square.points[c].position, normal = square.points[c].normal, color = square.points[c].color }),
+        }).ToArray();
+        square.of.levels.Clear();
+        return (square.of, tile);
+    }
+
+    static PackedLooks LookedAt(GroundPoints.Point p) => new() { position = p.position, normal = p.normal, color = p.color, look = p.look, over = p.over };
+
+    interface IFarShapes
+    {
+        int Add(LandLevels of, DrawnTile tile);
+        IJoinedDrawn Drawn { get; }
+        IEnumerable Raise(RaisedIsland island, Made g);
+    }
+
+    sealed class FarShapesOf<T> : IFarShapes where T : struct
+    {
+        readonly JoinedDrawn<T> joined;
+        readonly System.Func<DrawnTile, T[]> cornersOf;
+
+        public FarShapesOf(System.Func<DrawnTile, T[]> cornersOf, VertexAttributeDescriptor[] layout) => (joined, this.cornersOf) = (new JoinedDrawn<T>(JoinedSquare, layout), cornersOf);
+
+        public IJoinedDrawn Drawn => joined;
+
+        public int Add(LandLevels of, DrawnTile tile) => tile.tris.Length == 0 ? -1 : joined.Add(of.lo, of.hi, cornersOf(tile), tile.tris);
+
+        public IEnumerable Raise(RaisedIsland island, Made g)
+        {
+            g.letJoinedGo = joined.Drop;
+            return JoinedInParts(island, g, joined);
         }
-        g.joined = joined;
-        g.letJoinedGo = joined.Drop;
-        return joined;
     }
 
     static IEnumerable JoinedInParts<T>(RaisedIsland island, Made g, JoinedDrawn<T> joined) where T : struct
@@ -151,13 +179,17 @@ public sealed partial class GroundStep : RaisingStep
         }
     }
 
+    public const int SquaresAhead = 6, TilesAhead = 2;
+
     public override IEnumerable RaiseInParts(RaisedIsland island)
     {
         var g = island.Of<Made>();
         var material = island.owner.material;
         var turn = InParts.Turn();
-        if (g.drawn == null) g.mesh = PackedMesh("Island", g);
-        int cut = g.tiles?.Length ?? 0;
+        if (g.points != null) g.bounds = new Bounds(new Vector3(0f, (g.points.low + g.points.high) * 0.5f, 0f), new Vector3(2f * island.plan.half, g.points.high - g.points.low, 2f * island.plan.half));
+        else if (g.drawn == null) g.mesh = PackedMesh("Island", g);
+        int cut = g.points?.Tiles ?? g.tiles?.Length ?? 0;
+        var tiles = g.points != null ? new MadeAhead<GroundTiles.Tile>(cut, TilesAhead, g.points.TileOf) : null;
         g.solids = new Mesh[(cut > 0 ? cut : 1) + (g.skin != null ? 1 : 0)];
         if (cut == 0) g.solids[0] = g.mesh;
         for (int k = 0; k < cut; k++)
@@ -167,9 +199,11 @@ public sealed partial class GroundStep : RaisingStep
                 yield return null;
                 turn.Again();
             }
+            while (tiles is { Ready: false }) yield return null;
+            var cutHere = tiles != null ? tiles.Take() : g.tiles[k];
             var solid = g.solids[k] = new Mesh { name = $"Island, tile {k + 1} of {cut}", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
-            solid.SetVertices(g.tiles[k].verts);
-            foreach (var _ in InParts.Indexed(solid, g.tiles[k].tris, g.bounds, turn)) yield return null;
+            solid.SetVertices(cutHere.verts);
+            foreach (var _ in InParts.Indexed(solid, cutHere.tris, g.bounds, turn)) yield return null;
         }
         g.tiles = null;
         if (g.skin != null)
@@ -191,32 +225,37 @@ public sealed partial class GroundStep : RaisingStep
         }
         g.packed = null;
         g.packedLooks = null;
-        if (g.drawn != null)
+        if (g.points != null || g.drawn != null)
         {
             var shown = island.Of<LandShownStep.Made>();
-            var pieces = new List<int[]>();
-            var raising = g.drawn[0].Length <= OwnShapes ? null
-                : g.drawn[0][0].packedLooks != null ? JoinedInParts(island, g, Joined(g, t => t.packedLooks, LayoutWithLooks, pieces))
-                : JoinedInParts(island, g, Joined(g, t => t.packed, Layout, pieces));
-            for (int k = 0; k < g.drawn.Length; k++)
+            int count = g.points?.Squares ?? g.drawn.Length;
+            var ahead = g.points != null ? new MadeAhead<(LandLevels of, DrawnTile[] tile)>(count, SquaresAhead, k => DrawnOf(g.points, k)) : null;
+            bool looked = g.points?.Looked ?? g.drawn[0][0].packedLooks != null;
+            IFarShapes far = looked ? new FarShapesOf<PackedLooks>(t => t.packedLooks, LayoutWithLooks) : new FarShapesOf<Packed>(t => t.packed, Layout);
+            g.joined = far.Drawn;
+            for (int k = 0; k < count; k++)
             {
                 if (turn.Spent)
                 {
                     yield return null;
                     turn.Again();
                 }
-                var tile = g.drawn[k];
+                while (ahead is { Ready: false }) yield return null;
+                var (of, tile) = ahead != null ? ahead.Take() : (g.squares[k], g.drawn[k]);
+                if (tile == null) continue;
                 var meshes = new Mesh[Mathf.Min(tile.Length, OwnShapes)];
-                for (int l = 0; l < meshes.Length; l++) meshes[l] = PackedMesh($"Island, square {k + 1} of {g.drawn.Length}, {l}", tile[l].packed, tile[l].packedLooks, tile[l].tris, tile[l].bounds);
+                for (int l = 0; l < meshes.Length; l++) meshes[l] = PackedMesh($"Island, square {k + 1} of {count}, {l}", tile[l].packed, tile[l].packedLooks, tile[l].tris, tile[l].bounds);
+                var pieces = new int[tile.Length];
+                for (int l = 0; l < pieces.Length; l++) pieces[l] = l < OwnShapes ? -1 : far.Add(of, tile[l]);
                 var part = RaisedIsland.Part(island.root.transform, $"Ground {k + 1}", meshes[0], material);
                 if (DrawnGround.Flat(tile[0].bounds.size.y)) part.shadowCastingMode = ShadowCastingMode.Off;
                 if (island.ground == null) island.ground = part;
                 island.near.Add(part);
                 g.squareParts.Add(part);
-                shown.Add(g.squares[k], part, meshes, g.joined, raising != null ? pieces[k] : null, true);
+                shown.Add(of, part, meshes, g.joined, pieces, true);
             }
-            if (raising != null)
-                foreach (var wait in raising) yield return wait;
+            foreach (var wait in far.Raise(island, g)) yield return wait;
+            g.points = null;
             g.drawn = null;
         }
         else

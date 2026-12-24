@@ -7,19 +7,30 @@ work: Rake toward you. Never toward the wind.
 work: White is ready. Blue is only sea with hopes.
 work: I was told to hurry once. That pan is still blue.
 evening: Salt in the hair, salt in the soup.
+evening: A pan is ready when it is loud under the rake. Tonight they are all quiet.
 noon: Do not look at the pans now. They look back.
-rain: A month's work, and it is soup. I am quite calm, stand further off.
+rain: The white ones are covered. The blue ones can drink what they like.
 wind: A drying wind, the best kind. Do not tell the sailors I said so.
-storm: Cover the white ones. The blue ones can look after themselves.
+storm: Stones on the covers, all four corners. The blue ones can look after themselves.
 fog: Wet air. The salt drinks, and I watch it.
 any: My sister makes sails and never finishes. I make salt, and it finishes itself.
 any: My mother says I have my father's back. She means I left on it.
+any: Salt for the fish, salt for the journey, salt for the tears. We do the first two.
 often: White is ready.
 once >blue-mat: My sister weaves at home. Tell her I still have the blue mat.
 once >teeth: Tell my mother the girls are well. She has all her teeth but four, I believe.
 +blue-answer since once: She knows where the mistake is? So do I, I have had my hand on it for years.
 +teeth-answer since once: Another tooth? She said not to tell me, then I do not know it, thank you.
 +near: You found us once. Now you have to keep doing it.
++back: You again, and the pans are white. You have learned when to come.
++nosail: No mast? Sit, there is nothing you can hurry now.
++sail-word since once: Nearly done, she says? She said that the year I left.
++swell: The pans shiver, and there is no wind. My sister will say it is nothing.
++ruin: It went over the weaver's roof, and not over mine. Say she is well, and say it first.
++parcel-sent: For the weaver, who will say it is badly tied. It is.
++parcel: My sister sent that? Then she has finished something, sit down.
++parcel-wet: It is wet. I put the sea out to dry every day, I can dry this.
++parcel-lost: Then it is salt by now. We all come to it.
 
 == 1 Tovi
 @who: He lifts the sea into the pans with the dip. Nobody of his is at home.
@@ -29,15 +40,22 @@ bye: Go well. I am here, I am always here.
 work: I lift the sea. A little at a time.
 work: Seven rows down, and it is salt. The sea never notices.
 evening: The crabs are nearly red. So am I.
+evening: My arms go on lifting after I sit down. Hold this cup, will you.
 noon: I could put my head in the sea, it is right here. There.
 rain: The sky is doing my job, and badly. It forgets the salt.
 storm: Now it wants to lift itself. All right, show me.
 after: It is all full. I shall sit down until somebody notices.
 any: Nobody of mine is at home. All of mine is here.
 any: {Vaea} says when, and I say how much. We married over it.
+any: Do not ask for today's count. I have stopped counting, nearly.
 often: A little at a time.
 once: I came to help for one summer. She said the pans were nearly ready.
 +back: Still floating? Good, I left you some.
++near: A new boat through the gap. I nearly let go of the pole.
++brought: I heard it being opened, from the pans. A coconut has a voice.
++nosail: You lost a mast, I hear. Take a pole, we are good with poles.
++swell: The sea comes up by itself today. I did not ask it to.
++ruin: I have lifted that sea for years. I did not know it could stand up.
 
 == 2 Lise
 @who: Nine. She guards the white pans from the birds, and hangs crystals in the light.
@@ -56,6 +74,11 @@ any: No, {Pono} isn't helping. He's standing on it.
 often: No, shoo!
 once: No, I let the small one in, he only takes a bit. He says it with his head.
 +back: No, I made you this, it was a boat. It's very good salt.
++near: No, nobody new ever comes! And you came.
++brought: No, I'm keeping the shell. It's for the small bird.
++nosail: No, where is the tall bit? Did you eat it?
++swell: No, the birds are gone, all of them. I didn't shoo that hard.
++ruin: No, is Grandmother wet? She can have my crystal.
 
 == 3 Pono
 @who: Five. He helps.
@@ -73,6 +96,11 @@ any: No, {Lise} is the boss of birds. I'm the boss of under the house.
 often: No. I'm helping.
 once: No... which way is where Grandmother is? Does she know I'm five?
 +back: No, I helped you come back. I did this with my arms.
++near: No, I don't know you. Are you staying?
++brought: No, I drank all of mine. And some of {Lise}'s.
++nosail: No, it's broken! I didn't do it.
++swell: No, the sea is breathing. I can hear it under the house.
++ruin: No, it was all black over Grandmother. Has she got her roof?
 
 == 4 Hano
 @who: He sows, pulls and stooks the flax. The one who sings at home is his younger brother.
@@ -83,16 +111,27 @@ work: Flax flowers in the morning. By noon it has changed its mind.
 work: Pull it, never cut it. The length is in the root.
 work: A field of this and you have one sail. Then they lose it.
 night: It is very quiet here at night. That is why I came.
+evening: Keep the sparks off me. I am mostly straw by now.
 rain: It will lie down, then it will get up. I know a brother like that.
 wind: Look at it go. That is the only sea I trust.
 after: Half of it stood up again. I took my hat off to that half.
 any: Two brothers, and one has the voice. We never found out which.
 any: {Keo} ties everything. I had to be cut out of my own hat.
 any: Blue flowers all the way up the hill, for one morning. Nobody asked them to.
+any: The wind goes along this beach, hardly ever onto it. Flax cannot stand a wind in the face.
 often: Pull it, never cut it.
 once >brother-song: My brother fishes at home. If he still sings, stop him.
 +brother-answer since once: Up at the end? It never did, ...does it, hm, hm-hm-hm.
 +guest since: So now they come from other places, and you carry them home. Good.
++near: You come from over there? My brother is over there, fishing, loudly.
++back: Twice, now. That is no longer an accident.
++nosail: So the sea kept your mast. It has never given my brother one back.
++swell: That is a long sea, from far off. My brother will be out in it, singing.
++ruin: I listened for him all night, which is foolish at this distance. Does he still sing?
++parcel-sent: For my brother. Do not let him open it by singing at it.
++parcel: From my brother. Put it down gently, it may start.
++parcel-wet: Flax stands in water for a week before it is any use. So can this.
++parcel-lost: Then it went down quietly. That is more than he ever did.
 
 == 5 Meri
 @who: She dries, breaks and combs the flax, and grows what they eat.
@@ -103,6 +142,7 @@ work: Dry it, break it, comb it. Then it is soft, and so am I.
 work: Blue flowers, pale thread. I have never found out where the blue goes.
 work: I hit it for a week and then I stroke it. Do not read anything into that.
 evening: The taro is for eating. The flax only looks like food.
+evening: Sit on this side. The smoke likes {Tovi}.
 rain: In, in, every stalk! ...Hello, in!
 storm: It is under the beds, we sleep on the harvest. It crackles.
 after: Two racks gone. Somebody on the next island is very well dressed.
@@ -112,6 +152,11 @@ any: Sit by me and say a name. Any name, from anywhere, I will do the rest.
 often: Have you any news?
 once: All these palms, and we have no coconuts. I look up, and I take it personally.
 +catch: They say you sell fish. Do you sell anything that is not from the sea?
++near: Somebody new! Sit, eat, and start from the beginning.
++back: You came back, so there is more to tell. Go on.
++brought: That was the first coconut in a month. I kept the shell, look.
++swell: Nobody has any news, and the sea is full of it. I do not like that.
++ruin: For once, do not start from the beginning. Are they all there?
 
 == 6 Keo
 @who: Seven, and wants to be a raft's crew. Yours.
@@ -128,9 +173,12 @@ storm: No, she's fine, I tied her twice more. I've been out to look.
 any: No, my uncle has a boat at home. I will have two.
 often: No, I'm coming.
 once: No, I know, not yet. But you could say which bit would be mine.
-+near: No, is that the same one? Did you bring my place?
++near: No, you're new! Is there a place on her?
++back: No, is that the same one? Did you bring my place?
 +nosail: No, you lost it? If you'd had me, I'd have been holding it.
 +ship: No, a ship, and how many crew? Is that with me or before me?
++swell: No, look, big ones and no wind! That's when a crew doesn't go.
++ruin: No, I had the rope ready, for going to get them. {Maru} said not yet.
 
 == 7 Ruma
 @who: The rope-maker, who walks backward for a living. The old net-mender at home is an uncle.
@@ -142,6 +190,7 @@ work: One red strand in every rope. Then the sea knows whose it is.
 work: Three weak things, and you twist them until they are one strong one. Like dinner here.
 noon: I walk it in the shade of my own trees. I planted them where I used to bump.
 evening: Splicing. It is an argument between two ends, and I win it.
+evening: Give me any two ends, and I will not hear a word you say.
 night: I dream forward. It is very alarming.
 rain: Wet rope shrinks. So does the day.
 wind: Listen to it hum. That is a rope being glad.
@@ -149,8 +198,14 @@ storm: Somewhere tonight a thing of mine is holding on. That is what I think abo
 after: Bring me the end that broke. I want to see its face.
 any: My father turns the wheel. He says it was he who moved, and I who stood still.
 any: I have never once seen where I am going. It has worked so far.
+any: My rope has been to more places than I have. It tells me nothing.
 often: Mind behind me.
 once >red-strand: My uncle mends nets at home. Tell him the red strand held.
++near: I heard you land. I will see you when I get to the other end.
++back: You came back. I can tell without turning round.
++nosail: A mast went, and what held it? Not one of mine, I hope.
++swell: I have doubled every line on this beach. Nobody asked, and nobody laughed.
++ruin: I turned round for that one. Did my uncle's roof hold?
 
 == 8 Isako
 @who: He turns the wheel and ties the knots nobody else can. The old net-mender at home is his brother.
@@ -162,6 +217,7 @@ work: There is a knot only I know. I am waiting to be asked.
 work: Never step on a rope. It remembers.
 evening: I was on the first raft. It was smaller each time I tell it.
 evening: You have heard this? Good, then you can help me with the end.
+evening: Twenty years backward, and {Ruma} has never once fallen. I say so every evening.
 night: At this time he will be telling it. He will have got to the eye.
 rain: My hands say it rained this morning. They are a little slow.
 wind: Knots, now. This is when you hear which of them lied.
@@ -172,6 +228,16 @@ often: I am waiting to be asked.
 once: There were two of us in that canoe. When he tells it, does he say two?
 +strand-answer since once: He said he was right, and I was wrong? Then he is well.
 +strand-answer since once: It was a log. I said log, he said whale, and that was forty years.
++lids evening night since once: We had a lamp each, with lids. What we said with them is nobody's business.
++near: You come from the other side. Is there an old man there, talking?
++back: Still afloat. Then somebody over there can tie.
++nosail: A mast is a tree that trusted somebody. Which knot was it?
++swell: I have seen the sea do this once. I was in a canoe, and so was he.
++ruin: We wave at evening, and I waved. Go and see if he did.
++parcel-sent: For the old one with the nets. Let him try that knot, I have all day.
++parcel: He sent it himself? Turn it over, I want to see how he tied it.
++parcel-wet: A wet knot only holds harder. You did nothing wrong by it.
++parcel-lost: I have lost more than that to her, and a canoe. Sit on the coil, go on.
 
 == 9 Sina
 @who: She walks the reef, and sees every sail first. Her sister fishes the other reef, at home.
@@ -187,11 +253,22 @@ wind: White on the outer heads. Whoever is out, wants to be in.
 fog: Stand still and listen where it breaks. That is the edge, and all you need.
 any: I grew up on the other reef, at home. This one has better crabs.
 any: A sail comes up like a tooth, first one and then the rest. I like the first.
+any: When the high cloud looks combed, there is weather the day after.
+any: Home is straight off this beach, through the gap and on. I look that way while I work.
 any: {Fetu} walks behind me on the reef. He says it is to carry the pots.
 often: Slide the foot.
 once >crabs: Tell my sister the crabs are better here. Then watch her face for me.
 +crabs-answer since once: Bring one? She wants me to come, that is how she says it.
 +swam: You swam it, over the heads? My sister will want to marry you to somebody.
++near: I saw you before you had made up your mind. The whole beach knew.
++back: The same boat, the same hands. I told them before you were through the gap.
++nosail: I saw no sail, only you. I told them it was a log, sorry.
++swell: They come long and far apart, and the birds are out. That is not for us, it is for home.
++ruin: I saw it stand on home all night, lit from inside. Is my sister on her feet?
++parcel-sent: For my sister, on the other reef. Slide the foot, if you carry it ashore.
++parcel: I saw you had something for me, by the way you steered. Put it there.
++parcel-wet: So it has been swimming. Things from home do.
++parcel-lost: I saw you come in with empty hands, and all your fingers. Good.
 
 == 10 Fetu
 @who: He walks the reef by day, and at dusk he lights the red fish that brings boats in.
@@ -202,7 +279,10 @@ work: Pots down, pots up. The crabs think I am the weather.
 work: I trim the wick by day. You cannot see what is wrong with a light at night.
 evening: I light the fish at dusk. Someone may still be out.
 evening: Two lamps at the gap, one under the fish. Keep them in a row.
+evening: Going home in the dark? Keep the fish at your back, and a low fire will come up.
 night: Home has lit its fire, look, low on the water. I dip mine to it.
+night: The oil is fish and the wick is {Hano}'s flax. Only the light is mine.
+night: Somebody told me it looks like a red star that wants company.
 rain: It spits, but it stays in. I made it a hat.
 storm: Tonight I hold the lamp and {Sina} holds me.
 fog: Twice the oil. It makes a small gold room, and that is all it does.
@@ -213,11 +293,16 @@ often: Keep them in a row.
 once: One year no boat came at all, and I lit it. You get used to asking a question.
 +lamp: You have one of your own now! I saw it answer.
 +back: You came in straight as a string. I felt that in my hand.
++near: You found the gap. That is all I ever ask of anybody.
++nosail: No mast, so you came in slowly. I like to have time to look.
++swell: First a ring round the moon, and then this sea. I have filled the lamp twice.
++ruin: Home did not light its fire that night. I kept mine up, and looked.
 
 == 11 Maru
 @who: Maru keeps the stall, the board and the hammocks, and came in through the gap alone on a raft nobody here built.
 @never: From where.
 hello: Down the beach, and in time. Welcome. | You look like news, or like dinner. Sit.
+bye: Go well. The hammock forgets you, I do not.
 work: Salt, flax, rope. For coconuts, or for news.
 work: A knot for what you owe, a knot for what I owe. Look, it is nearly a net.
 work: The sea lends. We write it down in shells.
@@ -230,8 +315,16 @@ storm: You do not leave in this. I have seen how that goes.
 after: I walk the beach first, after one of these. In case somebody is on it.
 any: Twelve of us. It is enough for a song.
 any: I came in through the gap alone. Nobody has asked me from where.
+any: Salt we have, flax we have, rope we have. Look up, and guess what we have not.
+any: They smoke their fish, at home. When the wind is kind I pretend.
 often: You may choose.
 once: They never asked me from where, they asked had I eaten. So I stayed.
 +swam: So did I, the last of it. Nobody here knows that.
 +guest: You bring people in too? Then you know what to ask first.
++near: Have you eaten? That comes first here, and then the rest.
++back: The end one still creaks. I kept it for you.
++brought: Coconuts, by hand, over all that water. I have tied a good knot for it.
++nosail: No mast. Then you will stay, and eat.
 +door since: I have heard that arch, in the dark. I took it for the sea breathing.
++swell: There is room under my roof for a whole boat. Do not argue with that sea.
++ruin: I walked our beach at first light, and found nobody. That is good, I think.

@@ -197,4 +197,11 @@ public class ErrandsTests
         TestContext.Out?.WriteLine(ask);
         StringAssert.StartsWith("Two bundles of flax", ask);
     }
+
+    [Test]
+    public void AFarJobIsThereLongEnoughForARaftToTheEndOfHerReachAndBack()
+    {
+        double there = AskPace.Default.raftReachKm * 1000.0 / BoatPace.Raft;
+        Assert.Less(2.0 * there + 600.0, Errands.FarDays * GameDay.Seconds, "at the raft's own fair pace, with ten minutes ashore");
+    }
 }

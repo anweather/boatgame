@@ -78,7 +78,8 @@ public sealed partial class Writer
     static string Needed(string text)
     {
         using var said = new StreamReader(typeof(Writer).Assembly.GetManifestResourceStream("runtime.js"));
-        var parts = Regex.Split(said.ReadToEnd().Trim(), @"\n+(?=(?:const|class) \$)").Select(p => (name: Regex.Match(p, @"\$\w+").Value, text: p)).ToArray();
+        using var waves = new StreamReader(typeof(Writer).Assembly.GetManifestResourceStream("waves.js"));
+        var parts = Regex.Split(waves.ReadToEnd().Trim() + "\n" + said.ReadToEnd().Trim(), @"\n+(?=(?:const|class) \$)").Select(p => (name: Regex.Match(p, @"\$\w+").Value, text: p)).ToArray();
         var wanted = new HashSet<string>();
         void Read(string from)
         {
@@ -125,8 +126,14 @@ public sealed partial class Writer
             var type = f is IFieldSymbol a ? a.Type : ((IPropertySymbol)f).Type;
             first.Append($"this.{f.Name} = {(reached.bodies.TryGetValue(f, out var body) ? Value(((ISymbolInitializerOperation)body).Value, f) : Default(type, f.DeclaringSyntaxReferences[0].GetSyntax()))}; ");
         }
-        into.Append($"  constructor() {{ {(up == null ? "" : "super(); ")}{Temps(temps.Pop())}{first}}}\n");
-        if (t.IsValueType)
+        if (Flat(t) is { } flat)
+        {
+            into.Append($"  constructor({string.Join(", ", flat.Select(n => n + " = 0"))}) {{ {string.Concat(flat.Select(n => $"this.{n} = {n}; "))}}}\n");
+            into.Append($"  $copy() {{ return new {name}({string.Join(", ", flat.Select(n => "this." + n))}); }}\n  $set(o) {{ {string.Concat(flat.Select(n => $"this.{n} = o.{n}; "))}}}\n");
+            temps.Pop();
+        }
+        else into.Append($"  constructor() {{ {(up == null ? "" : "super(); ")}{Temps(temps.Pop())}{first}}}\n");
+        if (t.IsValueType && Flat(t) == null)
         {
             string Each(string from, string o) => string.Concat(held.Select(f => $"{o}.{f.Name} = {(Plain(f is IFieldSymbol a ? a.Type : ((IPropertySymbol)f).Type) ? $"{from}.{f.Name}" : $"$copy({from}.{f.Name})")}; "));
             into.Append($"  $copy() {{ const o = new {name}(); {Each("this", "o")}return o; }}\n  $set(o) {{ {Each("o", "this")}}}\n");
@@ -141,7 +148,7 @@ public sealed partial class Writer
         into.Append("}\n");
     }
 
-    static bool Plain(ITypeSymbol t) => t is ITypeParameterSymbol ? Generics.Now.Of(t) is { Length: > 0 } all && all.All(Plain) : !t.IsValueType || t.SpecialType != SpecialType.None || t.TypeKind == TypeKind.Enum || t is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } n && Plain(n.TypeArguments[0]);
+    static bool Plain(ITypeSymbol t) => t is ITypeParameterSymbol ? Generics.Now.Of(t) is { Length: > 0 } all && all.All(Plain) : !t.IsValueType || IsSpan(t) || t.SpecialType != SpecialType.None || t.TypeKind == TypeKind.Enum || t is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } n && Plain(n.TypeArguments[0]);
 
     public static bool Lent(ITypeSymbol t) => t is { IsValueType: true, IsTupleType: false } && !Plain(t) && Reached.Ours(t);
 
@@ -161,7 +168,20 @@ public sealed partial class Writer
     void Function(string head, IMethodSymbol m, string end)
     {
         if (!reached.bodies.TryGetValue(m, out var body)) return;
+        if (Loose(m))
+        {
+            into.Append($"{head}({Parameters(m.Parameters)}) {{ {Shim(m)}}}\n");
+            Written(head.StartsWith("function ") ? "function " + LooseName(m) : "  " + LooseName(m), m, end, body, true);
+        }
+        else Written(head, m, end, body, false);
+    }
+
+    void Written(string head, IMethodSymbol m, string end, IOperation body, bool loose)
+    {
         temp = 0;
+        Spread(body);
+        string opens = "", given = loose ? LooseHead(m, out opens) : Parameters(m.Parameters);
+        within = loose && Flat(m.ReturnType) != null ? m : null;
         temps.Push(new());
         string before = "", inside = "";
         switch (body)
@@ -175,7 +195,9 @@ public sealed partial class Writer
             case IBlockOperation b: inside = Statement(b); break;
             default: refused.Say(m, $"a body of the kind {body.Kind}"); break;
         }
-        into.Append($"{head}({Parameters(m.Parameters)}) {{ {Copied(m.Parameters)}{Temps(temps.Pop())}{before}{inside}{end}}}\n");
+        if (quick.TryGetValue(m.ToDisplayString().Split('(')[0], out var known)) before = $"const $quick = {known.by}(this, {Parameters(m.Parameters)}, {known.more}); if ($quick !== undefined) return $quick; {before}";
+        within = null;
+        into.Append($"{head}({given}) {{ {opens}{(loose ? "" : Copied(m.Parameters))}{Temps(temps.Pop())}{before}{inside}{end}}}\n");
     }
 
     void Statics()

@@ -474,8 +474,8 @@ public static class Fog
         var sun = pace.Sun;
         float After(float dawnHours) => sun.ClockHoursBetween(DawnHour, DawnHour + dawnHours);
         float opens = sun.On ? After(DawnFrom) : DawnFrom, shuts = sun.On ? After(DawnFrom + DawnSpan) : DawnFrom + DawnSpan;
-        double east = Warmth.DaysEast(site.x), dayFrom = (pace.startHour + hourShift) / 24.0;
-        double dawn = (System.Math.Ceiling(lo / pace.DaySeconds + dayFrom + east - DawnHour / 24.0 - opens / 24.0) + DawnHour / 24.0 - dayFrom - east) * pace.DaySeconds;
+        double east = Warmth.DaysEast(site.x), dayFrom = (pace.startHour + hourShift) / 24.0, sunrise = sun.ClockHour(DawnHour) / 24.0;
+        double dawn = (System.Math.Ceiling(lo / pace.DaySeconds + dayFrom + east - sunrise - opens / 24.0) + sunrise - dayFrom - east) * pace.DaySeconds;
         int dawns = Mathf.Max(0, (int)System.Math.Ceiling((hi - dawn - opens * hour) / pace.DaySeconds)), first = (int)(Seeded.Fog(seed, i, j, g, 0, 15) * dawns);
         double earliest = dawn;
         for (int d = 0; d < dawns; d++)

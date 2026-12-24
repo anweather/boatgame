@@ -73,3 +73,11 @@ rook, an iceberg". The last pass (foot lost in haze, wider ice, softer rain) ans
 Their guesses of distance are far too short: 8 to 15 km for 43, 2 to 5 for 25.
 
 **Against it still:** under a grey deck, 43 km off, it is only a faint darkening on the line, hard to point at (nothing before); the mushroom ("bomb", "volcano", for a second); rain in flat strips; the storm crisper than the heaps beside it; and from all four, **the sea before a storm stays a sunny blue**, which is not this branch's.
+
+## 7. Merged with the round (2026-12-24)
+
+![The sheets as judged, their code drawn again, the merged branch](merged.jpg)
+
+The seven after pictures (25, 43 and 80 km and the seed's own sky; 80, 43, 25, 20, 17 and 12 km) drawn at 1280 by 720 from the judged code and from the merge with `stack/1224-after`: not one pixel differs. The sheets'
+own cameras were not written down: here all look level, where the sheets' at 20, 17 and 12 km tip up a little, and the sea's moment is another. Drawn by `sea-bench draw --hour 12 --foam-seconds 4 --yaw 124 --weather storm=<km>@124:0.8,humidity=0.3,wind=2`; the seed's with `--yaw 100 --eye 60` and no weather.
+With the round's `--storm-sea` as well (on for everybody) the storm is the same at 43 and 12 km, with the round's slate water and pale foot under the near one.

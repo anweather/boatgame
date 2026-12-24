@@ -3,6 +3,8 @@
 In the game behind `-new-home` (with `-evening-door-rock`; `-all-new` turns both on). Off, nothing of it is made. Every picture here is the
 kit bench's: the game's own things, people, places and rules, but a painted ground and a plain sky, never the running game.
 
+**What came after:** [the new home goes on living](../new-home-lives/README.md).
+
 **See first:** [the film, forty days in forty seconds](forty-days.mp4), then the evening of day 14.
 
 | | |

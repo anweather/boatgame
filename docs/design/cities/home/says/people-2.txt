@@ -36,6 +36,7 @@ often: No, I'm a shark.
 +ruin: No, I'm not throwing any. I think I hit it too hard.
 once: No, listen, I say sorry to each one. Then I throw it.
 once: No... if I stop, will it still come in?
++roofs since: No, the stones were always nine.
 
 == 11 Kal
 @who: Eight, the lookout. He lives at the end of the dock and has seen everything first.
@@ -76,6 +77,7 @@ often: No. Look there.
 +ruin: No, I looked all night, it was too dark. Is everybody here?
 once: No, don't tell. When you're out I say your names, so I don't mix you up.
 once: No, I looked away once. And that's when you came round.
++ashore: No, I saw the beach first.
 
 == 12 Sugon
 @who: Four and a half. He has a small canoe and few words, and he spends them carefully.
@@ -116,6 +118,7 @@ often: No. Shh.
 +ruin: No. He floated.
 once: His name is Moralik.
 once: No. You can hold him.
++roofs since: No. We always sit here.
 
 == 13 Rar
 @who: The younger canoe fisher. He sings. He is the only one who does not know how.
@@ -156,9 +159,14 @@ often: I will sing you out.
 +ruin: The cradle held, it was up the hill with us. I have no verse for it yet.
 once: It is a cradle. Everybody knew, and how long have they known?
 once: What if he is like me, and cannot sing? Oh, he will be loved.
++roof: A roof has an echo.
 ?coconut: one coconut, for the second verse
 ?resin: one lump of resin, she weeps at the bow
 paid: Yes, all of that is yours. It has a verse in it now.
++parcel-sent: For my brother, and it rattles. That is the tune in it.
++parcel: From him? He has put flax in it, and a line of my own song!
++parcel-wet: It drips in time, listen. That is better than dry.
++parcel-lost: Gone? Then there is a verse in it, and you are in the verse.
 
 == 14 Niloth
 @who: She dries nets by the shore and is expecting, which nobody has mentioned to anybody.
@@ -200,6 +208,7 @@ often: Something sour.
 +ruin: Listen. That is only the sea, and it has nothing left to say.
 once: If it comes when you are here, get {Zer}. If {Rar} sings, take him away.
 once: He cannot sing. There, I said it to one person, and do not ever.
++roofs: Now he can come any day.
 ?coconut*2: two coconuts, and not a word to anybody
 ?flax: one bundle of flax, for a very small net
 paid: Thank you. I was only hungry, and you saw nothing.
@@ -244,6 +253,8 @@ often: What did you hit?
 +ruin: That post I set myself, and it stands. The rest I would do again.
 once: I called one good, out loud, and she was on the reef by dusk. So I say no.
 once: She will not leak. If you ever say I said so, I will build you a bad one.
++roof: No, it leans. Good enough.
+evening +quiet since: She will not leak. The house.
 ?resin*2: two lumps of resin, I found a seam
 ?torch: a torch, I want to see what I did
 paid: No complaint. From my purse, not the yard's.
@@ -277,6 +288,7 @@ often: You would do.
 often: Hold, push. Stop.
 +nosail: A mast is only a tree with a job. We have trees, so take that end.
 +swam: Then she is on the bottom, and what did we learn? Good, soon.
++resin: That is resin enough. Boats wait for it, and then it waits for boats.
 +ship: Yes, soon. This time I do not know what I mean by it either.
 +afloat: Did you see her go? Everybody pushed, and I pushed first.
 +guest: The new one took the other end without being asked. Marry that one to somebody.
@@ -284,6 +296,8 @@ often: Hold, push. Stop.
 +ruin: Good wood, all of it, and none of it where I left it. Take that end.
 once: Every morning I draw one below the tide line. None of them ever leaked.
 once: He said no when I asked him to marry me. Then he checked something, and came back.
++roof: One roof. Seven more, soon.
+evening +quiet since: Nothing to build. I drew one.
 ?resin: one lump of resin, soon
 ?coconut*2: two coconuts, he forgets to eat
 paid: You came sooner than soon. Mine, not his.
@@ -323,6 +337,7 @@ often: No. Go and look.
 +ruin: No, but where do the houses go, after?
 once: No, but when {Zer} counts the canoes, what does she do if it's not enough?
 once: No. I don't want to know that one.
++ashore: No, but whose sand is it?
 
 == 18 Neth
 @who: The oldest. He plaits leaf, built or did not build the first canoe, and falls asleep in the middle.
@@ -363,6 +378,8 @@ often: Mm. Go on.
 +ruin: That canoe over the gate, now. She came in, and she only wanted to... lie down.
 once: The rest of it? The rest is that they got tired, and it was nice here.
 once: I am not asleep at all, mostly. You hear better things.
++roof: I built that. The... door.
+evening +quiet since: Nothing left to do. Mm, good.
 ?torch: a torch by the bench, to see who is who, or was
 ?coconut: one coconut for {Zer}, who knows which
 paid: I had it in my hand a moment... there.
@@ -398,7 +415,7 @@ any: {Sukir} goes down to pat them at night. We are not to know.
 often: He means the wind.
 often: I heard.
 often: Come back dry.
-+lamp: That is a better light than ours, from my bed. I happened to look.
++lamp: That lamp on your pole is ours: I count you at night, and a dark raft counts as none.
 +back: There. That is all of them, then.
 +back: Two days. I looked at the view a good deal.
 +nosail: I counted you before I saw there was no sail. That is the right order.
@@ -410,6 +427,8 @@ often: Come back dry.
 +ruin: Twenty-four, and I counted twice. The canoes I will count tomorrow.
 once: One evening I counted four. I do not play shells on that day.
 once: When he does wake, he looks for me first. Then he asks where we are.
++ashore: So this is where we stop.
++roofs since: The old bench creaked. This will.
 ?coconut*2: two coconuts, I have the grater out
 ?torch: a torch, he will not find his bed
 paid: Count it. I did, and I cheat.
@@ -453,9 +472,14 @@ often: I walk.
 +ruin: The reef is where it was. We will eat.
 once: When I was small our roof burned. That is all, I sit where I can see.
 once: At low sun I race her still, and I say who won. It is always very close.
++roofs: It does not burn. I looked.
 ?resin: one lump of resin, the spear's head turns
 ?flax: one bundle of flax, for a net one can walk with
 paid: You walked, good. This is mine to give.
++parcel-sent: Give this to my sister. If she says hers are better, say nothing.
++parcel: Crabs, I can hear them. Stand back from it.
++parcel-wet: Wet is how we like it. It came out of the sea in the first place.
++parcel-lost: The sea gave it, and the sea has it back. You came home, that will do.
 
 == 21 Viri
 @who: He keeps the stall, more or less, and carries the small one at the fire. Zenogok's husband.
@@ -487,6 +511,8 @@ often: Business is very good.
 often: Look with your hands.
 often: That is the tax.
 +catch: Your first sale, and did they come back? Mine are bound to.
++resin: Resin, resin, I have it on my elbows! Bring me no more, somebody else wants something.
++flax: Flax to the roof! That will do us, and there is always somebody short of something else.
 +ship: A whole ship, for trade! I shall need a second shell.
 +guest: Your new one bought something! And looked at it afterward!
 +door since: A bay with nobody in it, and no customers. ...No other stall.
@@ -494,6 +520,7 @@ often: That is the tax.
 +ruin: Has anybody seen the gull? No, never mind the stall.
 once: I buy the children's things myself, at a good price. Do not tell {Pono}.
 once: I feed him, all right? He has one leg, it is a very small tax.
++roofs: The last is best. They know.
 
 == 22 Pono
 @who: Eight, and the best trader on the beach. Her price is two shells.
@@ -527,6 +554,7 @@ often: No, that's not a price.
 +ruin: No, take it, take two. Nobody owes anybody today.
 once: No, not that one, my aunt sent me that one. It isn't for sale to anybody.
 once: No, here, take it. ...No, I don't want two shells.
++roofs since: No, it always costs two shells.
 
 == 23 Potath
 @who: Nine, with a house of leaves, a door of leaves, and standards.
@@ -561,3 +589,4 @@ often: No, that's the good leaf.
 +ruin: No, it's everywhere. Everybody's is, so it isn't only mine.
 once: No, it was me that asked for the arm. He'd have put me down.
 once: No, stay a bit. You don't have to be the baby, you can just sit.
++quiet since: No, this was always my house.

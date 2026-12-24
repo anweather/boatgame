@@ -34,6 +34,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public const float BreezeFades = WeatherHere.BreezeFades;
     public double gustStrikes = double.NaN;
     public Vector2 gustPlace;
+    public double smallGust = double.NaN;
+    public Vector2 smallGustPlace;
+    public static readonly bool SquallWarns = CommandLine.Has(SquallSigns.Flag);
     public float gustStrength, gustLeaves = 1f;
     public const float GustWarns = StartingWind.Warns, GustHolds = StartingWind.Holds, GustRises = StartingWind.Rises, GustRuns = WeatherHereNow.GustRuns, GustWide = WeatherHereNow.GustWide;
 
@@ -90,7 +93,11 @@ public partial class Sky : MonoBehaviour, IAirMaker
         shiftAt = at;
     }
 
-    public double Days => Pace.Settings.Days(GameClock.World, Shift);
+    public static readonly bool FirstDayWaiting = CommandLine.Has(FirstDayWaits.Asked);
+
+    public float DayWaits { get; set; }
+
+    public double Days => Pace.Settings.Days(GameClock.World, Shift + DayWaits);
 
     public Vector2 PlaceHere => World.InScene(placeHere);
 
@@ -130,14 +137,14 @@ public partial class Sky : MonoBehaviour, IAirMaker
     static readonly int NightId = Shader.PropertyToID("_Night"), StarXId = Shader.PropertyToID("_StarTurnX"), StarYId = Shader.PropertyToID("_StarTurnY"),
         StarZId = Shader.PropertyToID("_StarTurnZ"), PoleStarId = Shader.PropertyToID("_PoleStar"), NightGlowId = Shader.PropertyToID("_NightGlow"),
         TrueSunId = Shader.PropertyToID("_TrueSun"), MoonDirId = Shader.PropertyToID("_MoonDir"), MoonSmallId = Shader.PropertyToID("_MoonSmall"),
-        MoonLightId = Shader.PropertyToID("_MoonLight"), SunDiscId = Shader.PropertyToID("_SunDisc"), MoonSilverId = Shader.PropertyToID("_MoonSilver"), FogDriftsId = Shader.PropertyToID("_FogDrifts"), DuskSteadyId = Shader.PropertyToID("_DuskSteady");
+        MoonLightId = Shader.PropertyToID("_MoonLight"), SunDiscId = Shader.PropertyToID("_SunDisc"), MoonSilverId = Shader.PropertyToID("_MoonSilver"), FogDriftsId = Shader.PropertyToID("_FogDrifts"), DuskSteadyId = Shader.PropertyToID("_DuskSteady"), CloudGlowId = Shader.PropertyToID("_CloudGlow");
     static readonly int[] PointerIds = { Shader.PropertyToID("_StarPointer0"), Shader.PropertyToID("_StarPointer1"), Shader.PropertyToID("_StarPointer2") };
     static readonly Color MoonTint = new(0.62f, 0.74f, 1f), NightGlow = new(0.010f, 0.014f, 0.026f);
 
     Vector3 NightSky(Vector3 sunDir, float baseIntensity, out Vector4 light)
     {
         double days = Days;
-        float month = (float)(days / monthDays % 1.0), hourHere = HourHere, latitudeHere = Latitude;
+        float month = MoonStart.Month(days, monthDays, Pace.Settings), hourHere = HourHere, latitudeHere = Latitude;
         MoonDirection = SunDirection(hourHere - 12f - month * 24f, latitudeHere + 14f * Mathf.Sin(month * 2f * Mathf.PI * 1.07f + 1f));
         MoonLit = 0.5f * (1f - Vector3.Dot(MoonDirection, sunDir));
         Night = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.04f, -0.2f, sunDir.y));
@@ -157,7 +164,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (ManyStars.Switched) ManyStarsShown.Set(seed, Night, MoonLit, MoonDirection.y, windHere.magnitude, GameClock.Now, EveningStar.Direction(seed, days, hourHere, latitudeHere), EveningStar.Shown(seed, days, sunDir.y));
         var seen = Here.Seen;
         float gloom = Mathf.Max(Mathf.Max(seen.Dark, seen.overcast), Mathf.Max(seen.rainSheet, seen.stratus));
-        SetV(NightId, new Vector4(Night, 1f - 0.5f * MoonLit * Mathf.Clamp01(MoonDirection.y * 4f), seed, 0f));
+        SetV(NightId, new Vector4(Night, 1f - 0.5f * MoonLit * Mathf.Clamp01(MoonDirection.y * 4f), seed, DarkNights.Moon(MoonLit, MoonDirection.y)));
         SetV(NightGlowId, (Vector4)(NightGlow * (1f + 2f * MoonLit * Mathf.Clamp01(MoonDirection.y * 3f))));
         SetV(TrueSunId, sunDir);
         SetV(MoonDirId, new Vector4(MoonDirection.x, MoonDirection.y, MoonDirection.z, r));
@@ -477,7 +484,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public WeatherHere.FirstBreeze FirstBreezeNow => new WeatherHere.FirstBreeze
     {
-        toward = breezeToward, strength = breezeStrength, until = breezeUntil, gustStrikes = gustStrikes, gustStrength = gustStrength, gustLeaves = gustLeaves,
+        toward = breezeToward, strength = breezeStrength, until = breezeUntil, gustStrikes = gustStrikes, gustStrength = gustStrength, gustLeaves = gustLeaves, warns = SquallWarns, smallGust = smallGust,
     };
 
     void FillTable()
@@ -567,6 +574,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         hereLookKnown = true;
         SetF(CirrusId, hereLook.x);
 
+        if (FirstDayWaiting && Application.isPlaying) SlowSun.Use(new SlowSun(Pace.Settings[SunPace.Slow], (Shift + DayWaits) / 24.0, Pace.Settings[SunPace.Nights]));
         if (dayByClock && Application.isPlaying) hour = Warmth.LocalHour((float)(Days % 1.0 * 24.0), at.x);
         this.now.hourByHand = !(dayByClock && Application.isPlaying);
         float baseIntensity = sun != null ? (sunIntensity >= 0f ? sunIntensity : sun.intensity) : 1f;
@@ -586,12 +594,13 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (GameClock.Reached(nextAir) || Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour)) Air(dir, sunUp, lightNow);
         var eye = Camera.main;
         FireDim = Application.isPlaying && eye != null ? FireDims(FireLights.AtEye(eye.transform.position), SunDirection(HourHere, Latitude).y) : 1f;
+        CloudsGlow(bakeSmooth);
         float shadeLost = ambient != null ? ambient.ShadeLost : 1f;
         landRaised = EveningLight.Sun(sunUp);
         float shadeRaised = EveningLight.Shade(shadeLost, sunUp);
         LowSunLight.Set(landRaised, EveningLight.SunThrough(sunUp), EveningLight.ThroughFrom, EveningLight.ThroughWhole, EveningLight.BladesCatch(sunUp));
         LeafLightShown.Set(sunUp);
-        ambient?.Dimmed(FireDim * shadeRaised, EveningLight.ShadeTint(sunUp));
+        ambient?.Dimmed(FireDim * shadeRaised * DarkNights.Shown(Night, MoonLit, MoonDirection.y) * NightClouds.Sees(usedToTheDark), EveningLight.ShadeTint(sunUp));
         IndoorLight.Lifted(shadeLost / shadeRaised);
         var sunLight = lightNow * (adapt * FireDim);
         SetF(SunDimId, hereLook.y);
@@ -654,6 +663,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         Shader.DisableKeyword(SkyParts.KeptRays);
         Shader.DisableKeyword(SkyParts.KeptStars);
         Shader.DisableKeyword(SkyParts.KeptRaysStars);
+        if (DarkNights.Switched) Shader.EnableKeyword(SkyParts.StarsHeld);
     }
 
     [System.NonSerialized] string looksDrawn;
@@ -708,6 +718,16 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public static float FireDims(float fireAtEye, float sunHigh = -1f) => 1f / (1f + FireTakesTheEye * Mathf.Sqrt(Mathf.Max(fireAtEye, 0f)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(FireFeltTill, FireOutshoneBy, sunHigh))));
 
     public float FireDim { get; private set; } = 1f;
+
+    float closedHere, usedToTheDark;
+
+    void CloudsGlow(bool smooth)
+    {
+        float wanted = NightClouds.Closed(Here.Seen), moon = DarkNights.Moon(MoonLit, MoonDirection.y);
+        closedHere = smooth ? Mathf.Lerp(closedHere, wanted, 1f - Mathf.Exp(-GameClock.Step / HereFollows)) : wanted;
+        usedToTheDark = Application.isPlaying ? NightClouds.Eye(usedToTheDark, closedHere, Night, moon, FireDim, GameClock.Step) : closedHere * Night * (1f - moon);
+        SetV(CloudGlowId, NightClouds.Glow(closedHere, Night, moon, usedToTheDark, FireDim));
+    }
 
     public static float Gloom(WeatherCells.Local l) => Mathf.Max(Mathf.Max(l.Dark, l.overcast * GloomOvercast), Mathf.Max(l.rainSheet * GloomRainSheet, l.stratus * GloomStratus));
 
@@ -798,7 +818,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         Felt?.Invoke(now);
     }
 
-    static readonly int SquallId = Shader.PropertyToID("_SeaSquall"), SquallWayId = Shader.PropertyToID("_SeaSquallWay");
+    static readonly int SquallId = Shader.PropertyToID("_SeaSquall"), SquallWayId = Shader.PropertyToID("_SeaSquallWay"), SquallCrestsId = Shader.PropertyToID("_SeaSquallCrests");
+
 
     void Gust()
     {
@@ -808,7 +829,11 @@ public partial class Sky : MonoBehaviour, IAirMaker
         now.firstBreeze = FirstBreezeNow;
         now.gustComing = GustComing;
         now.gustWarning = GustWarning;
-        now.squall = WeatherHereNow.SquallOf(now.world, now.firstBreeze, gustPlace);
+        bool small = SquallWarns && SquallSigns.GustSeen(now.world, now.firstBreeze.Told);
+        now.squall = small ? SquallSigns.SmallGust(now.world, now.firstBreeze.Told, smallGustPlace, breezeToward) : WeatherHereNow.SquallOf(now.world, now.firstBreeze, gustPlace);
+        bool crests = SquallWarns && now.squall.at.w > 0f;
+        LooksCompiled.Squall(crests);
+        Shader.SetGlobalFloat(SquallCrestsId, crests ? 1f : 0f);
         Shader.SetGlobalVector(SquallId, Scene(now.squall.at));
         Shader.SetGlobalVector(SquallWayId, now.squall.way);
         Framed?.Invoke(now);
@@ -817,7 +842,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public SeaWeather PastAt(SeaWeather seaNow, double time) =>
         WeatherHere.Past(seaNow, time, seed, placeHere, drift, force, held, pastSystems ??= new WeatherCells.Systems(), Pace.Settings, FirstBreezeNow);
 
-    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift) : SlowSun.Now.LocalHour(hour, -Warmth.HoursEast(placeHere.x));
+    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift + DayWaits) : SlowSun.Now.LocalHour(hour, -Warmth.HoursEast(placeHere.x));
 
     public float HourAt(double world, Vector2 place) => Warmth.LocalHour(HourAt(world), World.Of(place).x);
 
@@ -847,14 +872,16 @@ public partial class Sky : MonoBehaviour, IAirMaker
     readonly System.Collections.Generic.List<IslandSeen> lands = new();
     readonly Vector4[] landClouds = new Vector4[4];
     static readonly int StormAfarId = Shader.PropertyToID("_StormAfar"), StormAfarWayId = Shader.PropertyToID("_StormAfarWay"), StormAfarLifeId = Shader.PropertyToID("_StormAfarLife");
+    readonly StormOnTheSeaShown stormOnTheSea = new();
     readonly Vector4[] stormsAfar = new Vector4[StormsAfar.Most], stormsLife = new Vector4[StormsAfar.Most];
 
     void StormsOut(Vector2 at, Vector2 toward)
     {
-        int count = CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar, stormsLife, StormsAfar.GoneAt(SunDirection(HourHere, Latitude).y)) : 0;
+        int count = CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar, stormsLife, StormsAfar.GoneAt(SunDirection(HourHere, Latitude).y), StormOnTheSeaShown.Switched) : 0;
         Shader.SetGlobalVectorArray(StormAfarId, stormsAfar);
         Shader.SetGlobalVectorArray(StormAfarLifeId, stormsLife);
         SetV(StormAfarWayId, StormsAfar.Way(toward, cloudBase, cloudTop, count));
+        stormOnTheSea.Set(systems, at, World.By, stormsAfar, count);
     }
 
     static readonly int LandId = Shader.PropertyToID("_CloudLand4");

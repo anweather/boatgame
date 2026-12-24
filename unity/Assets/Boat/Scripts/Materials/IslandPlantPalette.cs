@@ -98,4 +98,6 @@ public static partial class IslandPlantPalette
         CrackTurf = new Color(0.46f, 0.6f, 0.3f), BlackCinder = new Color(0.24f, 0.21f, 0.21f), RustCinder = new Color(0.5f, 0.28f, 0.2f),
         AshPale = new Color(0.62f, 0.59f, 0.55f), FernGround = new Color(0.3f, 0.44f, 0.2f), MoorHeather = new Color(0.48f, 0.36f, 0.42f),
         PeatDark = new Color(0.3f, 0.24f, 0.17f), MoorGrass = new Color(0.58f, 0.58f, 0.34f);
+
+    public static readonly Color PalmPale = new(0.27f, 0.205f, 0.13f, 0f), PalmScar = new(0.155f, 0.112f, 0.068f, 0f), CocoGreen = new(0.17f, 0.23f, 0.035f, 0f), CocoBrown = new(0.3f, 0.14f, 0.035f, 0f);
 }

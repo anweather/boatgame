@@ -29,6 +29,8 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   village, part by part: out of view, behind a hill, under two pixels, seen, and what goes into each of the sun's four shadow squares. Half a minute.
 - `--shown`: the ground, rocks and stones in the shapes the game shows the first eye, without what a hill hides (one eye at a time).
 - The light through a leaf is on as in the game (`--leaf 0` without it); `--beside` draws each eye without and with it (`_was`, `_now`). `--looks` is `all` of itself: the sky bench's, and `shade-kept` and `evening-light` for the land; `none`, or a few by name. `--month 0.03` holds the moon.
+- Home's fall made again (#1709) and the cut leaves are on, as in the game; `--no-home-fall`, `--no-cut-leaves` without; `--flow 0.6` how full it runs. Its eyes: `fall`, `fallnear`, `fallpool`, `swim`, `rainbow`, `fallmid`, `streamwood`, `streamshore`, `mouth`, `steps`; the plants': `palms`, `palms300`, `palms1000`, `palmunder`, `lilies`, `orchids`, `glory`, `tuft`, `weed`.
+- From the sea (#1709, `Laid/FarScene.cs`): the eyes `off<metres>[:<bearing>]` stand so far from any island's middle; after any eye `~near` draws the island itself however far, `~far` its far shape by `FarIsland.shader` however near, `~none` neither. With `--laid`, `--refar` works out only the far shape anew. `alike.py <folder>/<name> off1500 off2000` puts a number on how alike they are.
 - `--laid <folder>` keeps the island laid between runs, so a round on a shader alone takes seconds; empty it when the C# changes.
 - `--gorge`: with `-worn-gorges`, and the eyes `g<along>:<aside>:<up>>...` (docs/design/studies/worn-gorge); `--cliffs`: with `-broken-cliffs`, drawn only where a gorge is.
 - `--plants`: the island with `-island-plants` on. Without it, as the game raises it today.
@@ -46,6 +48,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   with its village. Their eyes: `side:ahead:up>side:ahead:up` in the cay's own metres or the village's; `rock<nth biggest>:<metres>:<bearing>`; `by<Plant>:<which>:<metres>:<bearing>`.
   The cay's painted looks (`KitPaintings`) are drawn by cutting their faces fine, so its `Strewn` triangles are the bench's, not the game's. The village is in plain colours.
 - `ashorelaid.dll flora <seed> <how many>`: the nearest islands with the flora, their tree heliotropes and stones.
+- `--world <seconds> --spot x,z --weather ''`: the sky the seed gives at that second and place. `draw <seed> forest <folder>`: the high forest island, its eyes `x:z:up>x:z:up`; its cave and falls are not drawn.
 - `--size`, `--fov`, `--hour`, `--weather` (as the sky bench's), `--wind` (m/s), `--clock` (s), `--set _Name=a,b,c`, `--keep`.
 - Beside the pictures a `.json` says what stands on the island, each picture's triangles of plants near (30 m), middle (300 m) and far,
   and every number the shaders read that nothing set.

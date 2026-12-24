@@ -34,7 +34,7 @@ public sealed class NearVillageShown : MonoBehaviour
     Light fireLight;
     ParticleSystem flames, licks;
     NearPeople people;
-    Transform lid;
+    Transform lid, flax, covers;
     float nextHiss;
 
     public bool Ready => made != null && !pending && seen.Any && laid >= made.solids.Count;
@@ -77,20 +77,20 @@ public sealed class NearVillageShown : MonoBehaviour
         }
         block = new Piece { name = "Far block", skins = town.block, middle = (town.lo + town.hi) * 0.5f };
         var at = transform.position;
-        HomeVillageLamps.Hang(drawn, made.lamps.ConvertAll(l => (l.at + at, l.wide)));
+        var lamps = made.lamps.ConvertAll(l => (l.at + at, l.wide));
+        HomeVillageLamps.Hang(drawn, lamps);
+        WindowLamps.Hang(drawn, lamps, transform.TransformPoint(made.PostAt(0)), true);
         Posts();
         var mesh = new KitMesh();
         mesh.Add(made.raft, new Vector3(-NearIsleFinds.ReefRaft.x, 0f, -NearIsleFinds.ReefRaft.y), Quaternion.identity);
         raft = KitDrawn.Draw(transform, "The gleaners' raft", mesh, false);
+        if (TrailsToViews.On)
+        {
+            var (lies, turned) = NearIsleTrail.SailLies(made.plan);
+            FindsLying.Here?.Lay(this, FoundThings.IslandKey(IslandPlan.NearIsleCentre), Find.MarusSail, TrailFinds.ByTrail, transform.position + lies, turned);
+        }
         if (bodies == null) return;
-        var go = new GameObject("Near village's people");
-        go.SetActive(false);
-        go.transform.SetParent(transform, false);
-        people = go.AddComponent<NearPeople>();
-        people.Like(bodies);
-        people.plan = made.plan;
-        people.at = new Vector2(at.x, at.z);
-        go.SetActive(true);
+        people = NearPeople.Begin(transform, made.plan, new Vector2(at.x, at.z), bodies);
         if (!VillageDay.On) return;
         var (plan, off) = (made.plan, people.at);
         VillageWetShown.Begin(transform, Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed, plan.site.middle + off, (x, z) => plan.Ground(new Vector2(x, z) - off), System.Array.Empty<(Vector3, float)>());
@@ -123,6 +123,7 @@ public sealed class NearVillageShown : MonoBehaviour
         if (made == null) return;
         LaySolids();
         Fire();
+        InTheRain();
         if (people != null && people.Now != null)
         {
             var (at, turn) = people.Now.RaftAt(people.Time);
@@ -275,6 +276,26 @@ public sealed class NearVillageShown : MonoBehaviour
         FireLights.ShadowFrom(FireLights.VillageFire, fireLight);
     }
 
+    void InTheRain()
+    {
+        if (made.hung == null || people == null || people.Now?.weather == null) return;
+        bool near = drawn.gameObject.activeSelf && !seen.Block;
+        Stand(ref flax, "The hung flax", made.hung.Value, near && people.Now.weather.Put(HomeStorm.FlaxHung, people.Time) < 0.5f);
+        Stand(ref covers, "The white pans' covers", made.covers.Value, near && people.Now.PansCovered(people.Time) > 0.5f);
+    }
+
+    void Stand(ref Transform root, string name, (KitRecipe recipe, Vector3 corner, float turn) piece, bool stands)
+    {
+        if (root == null)
+        {
+            if (!stands) return;
+            var mesh = KitMesh.Made();
+            mesh.Add(piece.recipe, piece.corner, Quaternion.Euler(0f, piece.turn, 0f));
+            root = KitDrawn.Draw(drawn, name, mesh, false);
+        }
+        if (root.gameObject.activeSelf != stands) root.gameObject.SetActive(stands);
+    }
+
     void Lid(float covered)
     {
         if (covered <= 0.5f)
@@ -297,6 +318,7 @@ public sealed class NearVillageShown : MonoBehaviour
     void OnDestroy()
     {
         SeatsLaid.Take(this);
+        FindsLying.Here?.Take(this);
         Village.FireHeldElsewhere = false;
         foreach (var f in GetComponentsInChildren<MeshFilter>(true))
             if (f.sharedMesh != null) Destroy(f.sharedMesh);

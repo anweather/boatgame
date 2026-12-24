@@ -4,7 +4,8 @@ using UnityEngine;
 
 public sealed class DoorScars
 {
-    const int OneIn = 14, Each = 110;
+    const int OneIn = 14, Each = 1900;
+    const float HeapPast = 9f;
     const float LooksAt = 24f, WaysOff = 34f, ArchOff = 104f;
 
     readonly DoorField field;
@@ -82,13 +83,14 @@ public sealed class DoorScars
             for (int k = 0; k < Each; k++)
             {
                 var s = found.all[n];
-                int key = 70000000 + n * 1000 + k, shape = DoorStones.Shape(key);
+                int key = 70000000 + n * 10000 + k, shape = DoorStones.Shape(key);
                 float U(int what) => Seeded.Unit(DoorBake.Seed, 17400 + what, key);
-                float outside = 1f + (FreshScar.BlocksTo - 2f) * U(0), along = (U(1) - 0.5f) * (s.wide + 0.6f * outside), big = U(2) * U(2);
+                bool heaped = k % 7 != 0;
+                float outside = 1f + (heaped ? s.HeapOut + 1f : FreshScar.BlocksTo - 2f) * U(0), along = (U(1) - 0.5f) * (heaped ? s.wide + HeapPast : s.wide + 0.6f * outside), big = U(2) * U(2);
                 var at = s.foot + s.outward * outside + new Vector3(-s.outward.z, 0f, s.outward.x) * along;
                 float level = Mathf.Max(Heap(at.x, at.z), field.big.Height(at.x, at.z));
                 if (level < -8f) continue;
-                var p = DoorStones.Of(shape, 0.3f + (2f + 0.45f * outside) * big);
+                var p = DoorStones.Of(shape, heaped ? 0.1f + (0.4f + 0.11f * outside) * big * U(7) : 0.3f + (2f + 0.45f * outside) * big);
                 (p.leaf, p.winter, p.at) = (shape, 40, new Vector3(at.x, level + 0.4f * p.round, at.z));
                 p.turn = Quaternion.AngleAxis(360f * U(3), new Vector3(U(4) - 0.5f, U(5) - 0.5f, U(6) - 0.5f).normalized);
                 some.Add(p);

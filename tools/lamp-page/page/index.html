@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>A lamp with a lid</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#04070c;color:#e9dcc0;font:17px/1.45 Georgia,'Iowan Old Style',serif;touch-action:none;-webkit-user-select:none;user-select:none}
+#see{position:fixed;inset:0;width:100%;height:100%;display:block}
+.off{display:none!important}
+#begin,#end{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+#begin{background:radial-gradient(circle at 50% 40%,#5a34123d,transparent 34%),linear-gradient(#070d18,#04070c 58%,#070c12)}
+#end{background:#04070c66}
+h1{font-weight:400;font-size:clamp(34px,7vw,58px);margin:0}
+p{margin:0;max-width:29em}
+button{font:inherit;color:#20160b;background:#e0a95c;border:0;border-radius:4px;padding:12px 22px;min-width:220px;cursor:pointer}
+button:hover,button:focus-visible{background:#f3c27a;outline:none}
+#lid{display:none;position:fixed;right:24px;bottom:max(30px,env(safe-area-inset-bottom));width:104px;height:104px;min-width:0;padding:0;border-radius:50%;background:#e0a95c26;border:2px solid #e0a95c88;color:#f3dfb8}
+#lid:active{background:#e0a95c77}
+body.touch #lid{display:block}
+#waits,#trouble{position:fixed;left:0;right:0;bottom:24px;text-align:center;opacity:.75;pointer-events:none}
+small{opacity:.72;font-size:15px}
+</style>
+</head>
+<body>
+<canvas id="see"></canvas>
+<button id="lid" aria-label="the hand on the lid">lid</button>
+<div id="begin"><h1>A lamp with a lid</h1><p>Somebody is out there, a kilometre off, too far to hear you. Find each other.</p>
+<button data-mode="friends" id="friends" class="off">With a friend</button><button data-mode="alone">Alone</button>
+<p><small id="how">Look with the mouse, row with W A S D. Hold the button to put your hand on the lid.</small></p></div>
+<div id="waits" class="off">Nobody is out there yet.</div>
+<div id="end" class="off"><p id="told"></p><button id="again">Another night</button></div>
+<div id="trouble"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

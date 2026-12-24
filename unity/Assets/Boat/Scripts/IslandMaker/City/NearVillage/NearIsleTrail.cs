@@ -16,6 +16,18 @@ public sealed class NearIsleTrail : VillageLayer
 
     NearIsleTrail(HomeVillagePlan plan) : base(plan) { }
 
+    const float RaftUp = 0.55f, RaftHeel = 9f;
+
+    static float RaftTurn => Faces + 42f;
+
+    public static (Vector3 at, Quaternion turn) SailLies(HomeVillagePlan plan)
+    {
+        var corner = plan.site.At(RaftAt.x, RaftAt.y);
+        var facing = Quaternion.Euler(0f, plan.site.Facing, 0f);
+        var (at, turn) = FindPieces.OnRaft(Find.MarusSail, new Vector3(0f, plan.Ground(corner) + RaftUp, 0f), RaftTurn, RaftHeel);
+        return (new Vector3(corner.x, 0f, corner.y) + facing * at, facing * turn);
+    }
+
     public static float Faces => Mathf.Atan2(RaftAt.x - Seat.x, RaftAt.y - Seat.y) * Mathf.Rad2Deg;
 
     public static bool Bare(Vector2 at, float lean)
@@ -88,7 +100,7 @@ public sealed class NearIsleTrail : VillageLayer
                 foreach (var p in patch) TrailPieces.Growth(r, on, p, Seed + ++grown);
             });
         t.Piece(TrailPieces.View, Seat, (r, on) => TrailPieces.Seat(r, on, Seat, Faces, Seed, CityLooks.HullBleached, CityLooks.OldCoral));
-        t.Piece(TrailPieces.Wreck, RaftAt, (r, on) => TrailPieces.Raft(r, on(RaftAt.x, RaftAt.y, 0.55f), Faces + 42f, 9f, Faces - 80f, Seed, CityLooks.Saffron));
+        t.Piece(TrailPieces.Wreck, RaftAt, (r, on) => TrailPieces.Raft(r, on(RaftAt.x, RaftAt.y, RaftUp), RaftTurn, RaftHeel, Faces - 80f, Seed, CityLooks.Saffron));
         return t.all;
     }
 }

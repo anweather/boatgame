@@ -1341,6 +1341,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     return float4(light, transmit);
 }
 
+#include "StormWayOut.hlsl"
 #include "StormRain.hlsl"
 
 float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
@@ -1444,8 +1445,8 @@ float3 Veils(float3 d, float3 sun, float3 sky)
 
     float2 xz = camera.xz + d.xz * ((9000.0 - camera.y) / d.y);
     float fair = FairVeils(d, camera);
-    float4 w = Region2Soft(xz);
-    w.r *= lerp(1.0, FairHighKept, fair);
+    float4 w = Region2Soft(xz + StormVeilRags(xz));
+    w.r *= lerp(1.0, FairHighKept, fair) * StormVeilThick(xz);
     float2 dr = xz + _CloudWind.xz * 2.0 + _CloudBy.xz;
     float3 lit = SunAt(9000.0, sun);
     float3 white = lit * 0.75 * (0.6 + 0.4 * Phase(mu, 0.5)) + _AmbientTop * 0.5;

@@ -23,7 +23,10 @@ public sealed partial class PathStonesStep : RaisingStep
     public sealed partial class Made
     {
         public List<Piece> pieces;
+        public NearSquares<Piece> near { get; set; }
     }
+
+    public const float NearWide = 48f, NearWithin = 185f, NearTill = 235f;
 
     public override int MakeOrder => 60;
     public override int RaiseOrder => 20;
@@ -32,8 +35,11 @@ public sealed partial class PathStonesStep : RaisingStep
     {
         var plan = island.plan;
         var fine = island.fine;
-        System.Func<Vector2, float> groundAt = local => fine != null && fine.HeightAt(local, out float h) ? h : IslandRocks.GroundAt(island.heights, island.n, island.step, plan.half, local);
-        var stones = PathStones.Of(plan.WornPaths(), groundAt, plan.centre);
+        var groundAt = GroundOf(island);
+        var paths = plan.WornPaths();
+        bool near = GroundStep.Big(plan);
+        if (near && paths is { Count: > 0 }) island.Of<Made>().near = new NearSquares<Piece>(NearWide, NearWithin, NearTill, plan.half, (x, z) => In(paths, groundAt, plan.centre, x, z));
+        var stones = near ? null : PathStones.Of(paths, groundAt, plan.centre);
         if (fine != null)
         {
             stones ??= new PathStones();
@@ -43,15 +49,39 @@ public sealed partial class PathStonesStep : RaisingStep
         g.pieces = stones == null || stones.verts.Count == 0 ? null : Cut(stones);
     }
 
+    static System.Func<Vector2, float> GroundOf(RaisedIsland island)
+    {
+        var (fine, heights, n, step, half) = (island.fine, island.heights, island.n, island.step, island.plan.half);
+        return local => fine != null && fine.HeightAt(local, out float h) ? h : IslandRocks.GroundAt(heights, n, step, half, local);
+    }
+
+    public static void Whole(RaisedIsland island)
+    {
+        var g = island.Of<Made>();
+        if (g.near == null) return;
+        var stones = PathStones.Of(island.plan.WornPaths(), GroundOf(island), island.plan.centre);
+        if (stones == null || stones.verts.Count == 0) return;
+        (g.pieces ??= new List<Piece>()).AddRange(Cut(stones));
+        g.near = null;
+    }
+
+    public static Piece In(IReadOnlyList<WornPath> paths, System.Func<Vector2, float> groundAt, Vector2 centre, int x, int z)
+    {
+        var stones = PathStones.In(paths, groundAt, centre, new Vector2(x, z) * NearWide, NearWide);
+        return stones.verts.Count == 0 ? null : Of(stones, LandLevels.Whole(stones.verts, stones.tris, From, Least));
+    }
+
     public static List<Piece> Cut(PathStones stones)
     {
         var pieces = new List<Piece>();
-        foreach (var square in LandLevels.BySize(stones.verts, stones.tris, Square, From, Least))
-        {
-            var piece = new Piece { square = square };
-            foreach (var level in square.levels) piece.levels.Add(new Level { verts = CornerPiece.Taken(stones.verts, level.corners), normals = CornerPiece.Taken(stones.normals, level.corners), colors = CornerPiece.Taken(stones.colors, level.corners), tris = level.tris });
-            pieces.Add(piece);
-        }
+        foreach (var square in LandLevels.BySize(stones.verts, stones.tris, Square, From, Least)) pieces.Add(Of(stones, square));
         return pieces;
+    }
+
+    static Piece Of(PathStones stones, LandLevels square)
+    {
+        var piece = new Piece { square = square };
+        foreach (var level in square.levels) piece.levels.Add(new Level { verts = CornerPiece.Taken(stones.verts, level.corners), normals = CornerPiece.Taken(stones.normals, level.corners), colors = CornerPiece.Taken(stones.colors, level.corners), tris = level.tris });
+        return piece;
     }
 }

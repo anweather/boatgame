@@ -1659,5 +1659,20 @@
    "moon",
    "night"
   ]
+ },
+ {
+  "issue": 1731,
+  "theme": "land",
+  "question": "would dry sand running ankle-deep over a beach in a strong wind (thin snakes about a step apart, more of them in each gust, none where the sand is wet) show someone ashore how hard it blows, from where, and a gust coming, where now our sand lies still in any wind?",
+  "where": "outside",
+  "batch": "",
+  "status": "needs-unity",
+  "verdict": "Take it",
+  "result": "From stills of bare sand alone, two strangers (agents told nothing) each read the wind's direction within about half an hour of the clock, put the films in the right order of strength and saw a gust a second or two before it came; from today's sand they could tell nothing. The ground's own shader does it alone: soft cards at the ankle changed 1 to 4% of the picture. Behind -running-sand, off; its cost on a graphics card, the hiss and the moving footprints wait for Unity, and grass tufts that stand still beside it now look wrong.",
+  "path": "docs/research/experiments/1731-sand-that-runs/README.md",
+  "tags": [
+   "blown-sand",
+   "seeing-the-wind"
+  ]
  }
 ]

@@ -69,7 +69,13 @@ public sealed partial class Writer
 
     string Converted(IConversionOperation c)
     {
+        if (c.OperatorMethod is { } span && IsSpan(c.Type) && c.Operand.Type is IArrayTypeSymbol) return $"$span({Expression(c.Operand)})";
         if (c.OperatorMethod is { } own) return Reached.Ours(own) ? $"{MethodName(own)}({Expression(c.Operand)})" : Say(c, own.ToDisplayString());
+        if (c.IsTryCast && c.Type.TypeKind == TypeKind.Interface && Reached.Ours(c.Type) && !c.Operand.Type.IsValueType)
+        {
+            string t = Temp();
+            return $"({t} = {Expression(c.Operand)}, {Keeps(t, c.Type)} ? {t} : null)";
+        }
         if (c.IsTryCast) return Say(c, "as");
         return Cast(Expression(c.Operand), c.Operand.Type, c.Type, c);
     }

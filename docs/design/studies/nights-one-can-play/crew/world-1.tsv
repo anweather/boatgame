@@ -1,0 +1,961 @@
+minute	world	x	z	doing
+0.0	20.0	559	895	looking round the cay
+0.5	40.0	559	895	looking round the cay
+1.0	60.0	559	895	looking round the cay
+1.5	100.0	559	895	looking round the cay
+2.0	120.0	559	895	looking round the cay
+2.5	160.0	559	895	looking round the cay
+3.0	180.0	559	895	looking round the cay
+3.5	220.0	559	895	looking round the cay
+4.0	240.0	559	895	looking round the cay
+4.5	280.0	559	895	gathering planks and laying the raft
+5.0	300.0	559	895	gathering planks and laying the raft
+5.5	340.0	559	895	gathering planks and laying the raft
+6.0	360.0	559	895	gathering planks and laying the raft
+6.5	400.0	559	895	gathering planks and laying the raft
+7.0	420.0	559	895	gathering planks and laying the raft
+7.5	460.0	559	895	gathering planks and laying the raft
+8.0	480.0	559	895	gathering planks and laying the raft
+8.5	520.0	559	895	gathering planks and laying the raft
+9.0	540.0	559	895	gathering planks and laying the raft
+9.5	580.0	559	895	gathering planks and laying the raft
+10.0	600.0	559	895	gathering planks and laying the raft
+10.5	640.0	559	895	gathering planks and laying the raft
+11.0	660.0	559	895	gathering planks and laying the raft
+11.5	700.0	559	895	gathering planks and laying the raft
+12.0	720.0	559	895	gathering planks and laying the raft
+12.5	760.0	559	895	stepping the mast
+13.0	780.0	559	895	stepping the mast
+13.5	820.0	559	895	stepping the mast
+14.0	840.0	559	895	stepping the mast
+14.5	880.0	559	895	stepping the mast
+15.0	900.0	559	895	stepping the mast
+15.5	1020.0	346	592	sailing to the smoke
+16.0	1130.0	160	326	sailing to the smoke
+16.5	1180.2	159	325	landing
+17.0	1200.2	159	325	landing
+17.5	1240.2	159	325	reading the board
+18.0	1260.2	159	325	reading the board
+18.5	1301.2	201	212	sailing to the island of the resin
+19.0	1421.2	356	-215	sailing to the island of the resin
+19.5	1521.2	439	-443	sailing to the island of the resin
+20.0	1631.2	534	-703	sailing to the island of the resin
+20.5	1751.2	629	-965	sailing to the island of the resin
+21.0	1851.2	707	-1178	sailing to the island of the resin
+21.5	1971.2	858	-1594	sailing to the island of the resin
+22.0	2081.2	1040	-2094	sailing to the island of the resin
+22.5	2201.2	1183	-2487	sailing to the island of the resin
+23.0	2321.2	1295	-2793	sailing to the island of the resin
+23.5	2441.2	1398	-3078	sailing to the island of the resin
+24.0	2561.2	1505	-3372	sailing to the island of the resin
+24.5	2681.2	1618	-3681	sailing to the island of the resin
+25.0	2781.2	1701	-3911	sailing to the island of the resin
+25.5	2891.2	1815	-4222	sailing to the island of the resin
+26.0	3011.2	1931	-4541	sailing to the island of the resin
+26.5	3117.9	2006	-4749	landing
+27.0	3137.9	2006	-4749	landing
+27.5	3177.9	2006	-4749	gathering resin
+28.0	3197.9	2006	-4749	gathering resin
+28.5	3237.9	2006	-4749	gathering resin
+29.0	3257.9	2006	-4749	gathering resin
+29.5	3297.9	2006	-4749	gathering resin
+30.0	3317.9	2006	-4749	gathering resin
+30.5	3352.9	2006	-4749	gathering resin
+31.0	3432.9	1879	-4519	sailing to home
+31.5	3532.9	1745	-4276	sailing to home
+32.0	3642.9	1550	-3923	sailing to home
+32.5	3762.9	1389	-3633	sailing to home
+33.0	3862.9	1266	-3411	sailing to home
+33.5	3982.9	1098	-3107	sailing to home
+34.0	4092.9	930	-2802	sailing to home
+34.5	4222.9	760	-2496	sailing to home
+35.0	4332.9	591	-2189	sailing to home
+35.5	4452.9	443	-1921	sailing to home
+36.0	4552.9	354	-1760	sailing to home
+36.5	4662.9	243	-1560	sailing to home
+37.0	4782.9	136	-1366	sailing to home
+37.5	4882.9	51	-1214	sailing to home
+38.0	4992.9	-79	-978	sailing to home
+38.5	5067.2	-142	-863	landing
+39.0	5107.2	-142	-863	landing
+39.5	5127.2	-142	-863	listening to somebody
+40.0	5167.2	-142	-863	laying it on the mat
+40.5	5187.2	-142	-863	laying it on the mat
+41.0	5218.2	-142	-863	making a torch at the fire
+41.5	5243.2	-142	-863	making a torch at the fire
+42.0	5283.2	-142	-863	making a torch at the fire
+42.5	5308.2	-142	-863	making a torch at the fire
+43.0	5333.2	-142	-863	making a torch at the fire
+43.5	5371.2	-142	-863	selling at the stall
+44.0	5411.2	-142	-863	reading the board
+44.5	5431.2	-142	-863	reading the board
+45.0	5452.2	-142	-863	taking a token
+45.5	5572.2	8	-1148	sailing to the island of the resin
+46.0	5682.2	241	-1588	sailing to the island of the resin
+46.5	5802.2	453	-1989	sailing to the island of the resin
+47.0	5902.2	562	-2194	sailing to the island of the resin
+47.5	6012.2	717	-2488	sailing to the island of the resin
+48.0	6132.2	880	-2795	sailing to the island of the resin
+48.5	6252.2	1043	-3104	sailing to the island of the resin
+49.0	6372.2	1203	-3406	sailing to the island of the resin
+49.5	6472.2	1316	-3620	sailing to the island of the resin
+50.0	6582.2	1468	-3908	sailing to the island of the resin
+50.5	6702.2	1619	-4193	sailing to the island of the resin
+51.0	6822.2	1833	-4597	sailing to the island of the resin
+51.5	6899.9	1931	-4783	landing
+52.0	6919.9	1931	-4783	landing
+52.5	6959.9	1931	-4783	gathering resin
+53.0	6979.9	1931	-4783	gathering resin
+53.5	7019.9	1931	-4783	gathering resin
+54.0	7039.9	1931	-4783	gathering resin
+54.5	7079.9	1931	-4783	gathering resin
+55.0	7099.9	1931	-4783	gathering resin
+55.5	7169.9	1815	-4566	sailing to home
+56.0	7269.9	1633	-4225	sailing to home
+56.5	7379.9	1435	-3853	sailing to home
+57.0	7499.9	1274	-3553	sailing to home
+57.5	7599.9	1155	-3330	sailing to home
+58.0	7709.9	1003	-3045	sailing to home
+58.5	7839.9	850	-2758	sailing to home
+59.0	7979.9	666	-2414	sailing to home
+59.5	8079.9	573	-2241	sailing to home
+60.0	8189.9	463	-2033	sailing to home
+60.5	8309.9	360	-1841	sailing to home
+61.0	8409.9	284	-1699	sailing to home
+61.5	8519.9	174	-1492	sailing to home
+62.0	8639.9	18	-1200	sailing to home
+62.5	8759.9	-141	-904	sailing to home
+63.0	8802.5	-158	-872	landing
+63.5	8842.5	-158	-872	landing
+64.0	8862.5	-158	-872	laying it on the mat
+64.5	8893.5	-158	-872	laying it on the mat
+65.0	8933.5	-158	-872	making a torch at the fire
+65.5	8958.5	-158	-872	making a torch at the fire
+66.0	8983.5	-158	-872	making a torch at the fire
+66.5	9021.5	-158	-872	selling at the stall
+67.0	9101.5	-187	-1133	sailing to the island of the flax
+67.5	9221.5	-226	-1482	sailing to the island of the flax
+68.0	9321.5	-256	-1743	sailing to the island of the flax
+68.5	9431.5	-318	-2296	sailing to the island of the flax
+69.0	9551.5	-378	-2835	sailing to the island of the flax
+69.5	9671.5	-411	-3127	sailing to the island of the flax
+70.0	9761.5	-425	-3252	half way, looking at what lies there
+70.5	9801.5	-425	-3252	half way, looking at what lies there
+71.0	9821.5	-425	-3252	half way, looking at what lies there
+71.5	9891.5	-443	-3412	sailing to the island of the flax
+72.0	10011.5	-490	-3830	sailing to the island of the flax
+72.5	10121.5	-541	-4278	sailing to the island of the flax
+73.0	10241.5	-580	-4628	sailing to the island of the flax
+73.5	10341.5	-606	-4856	sailing to the island of the flax
+74.0	10451.5	-634	-5110	sailing to the island of the flax
+74.5	10571.5	-661	-5349	sailing to the island of the flax
+75.0	10691.5	-687	-5586	sailing to the island of the flax
+75.5	10734.2	-690	-5611	landing
+76.0	10774.2	-690	-5611	landing
+76.5	10794.2	-690	-5611	gathering flax
+77.0	10834.2	-690	-5611	gathering flax
+77.5	10854.2	-690	-5611	gathering flax
+78.0	10894.2	-690	-5611	gathering flax
+78.5	10914.2	-690	-5611	gathering flax
+79.0	10954.2	-690	-5611	gathering flax
+79.5	10996.2	-691	-5515	sailing to home
+80.0	11106.2	-693	-5204	sailing to home
+80.5	11226.2	-695	-4932	sailing to home
+81.0	11326.2	-696	-4728	sailing to home
+81.5	11436.2	-698	-4433	sailing to home
+82.0	11556.2	-700	-4093	sailing to home
+82.5	11676.2	-703	-3571	sailing to home
+83.0	11776.2	-705	-3162	sailing to home
+83.5	11886.2	-708	-2775	sailing to home
+84.0	12006.2	-709	-2526	sailing to home
+84.5	12126.2	-711	-2277	sailing to home
+85.0	12226.2	-712	-2057	sailing to home
+85.5	12336.2	-714	-1679	sailing to home
+86.0	12456.2	-716	-1359	sailing to home
+86.5	12556.2	-718	-1099	sailing to home
+87.0	12625.2	-719	-1014	landing
+87.5	12645.2	-719	-1014	landing
+88.0	12685.2	-719	-1014	listening to somebody
+88.5	12705.2	-719	-1014	reading the board
+89.0	12745.2	-719	-1014	reading the board
+89.5	12760.2	-719	-1014	reading the board
+90.0	12846.2	-719	-1343	sailing to the island of the flax
+90.5	12966.2	-719	-1881	sailing to the island of the flax
+91.0	13066.2	-720	-2299	sailing to the island of the flax
+91.5	13176.2	-720	-2703	sailing to the island of the flax
+92.0	13296.2	-721	-3038	sailing to the island of the flax
+92.5	13416.2	-721	-3370	sailing to the island of the flax
+93.0	13536.2	-721	-3743	sailing to the island of the flax
+93.5	13656.2	-722	-4224	sailing to the island of the flax
+94.0	13776.2	-722	-4661	sailing to the island of the flax
+94.5	13876.2	-723	-4908	sailing to the island of the flax
+95.0	13986.2	-723	-5201	sailing to the island of the flax
+95.5	14106.2	-723	-5446	sailing to the island of the flax
+96.0	14213.6	-723	-5609	landing
+96.5	14233.6	-723	-5609	landing
+97.0	14273.6	-723	-5609	gathering flax
+97.5	14293.6	-723	-5609	gathering flax
+98.0	14333.6	-723	-5609	gathering flax
+98.5	14353.6	-723	-5609	gathering flax
+99.0	14393.6	-723	-5609	gathering flax
+99.5	14413.6	-723	-5609	gathering flax
+100.0	14453.6	-723	-5528	sailing to home
+100.5	14553.6	-723	-5283	sailing to home
+101.0	14663.6	-724	-4943	sailing to home
+101.5	14783.6	-724	-4659	sailing to home
+102.0	14903.6	-724	-4377	sailing to home
+102.5	15003.6	-724	-4145	sailing to home
+103.0	15113.6	-724	-3813	sailing to home
+103.5	15233.6	-724	-3483	sailing to home
+104.0	15353.6	-724	-3050	sailing to home
+104.5	15473.6	-725	-2707	sailing to home
+105.0	15573.6	-725	-2521	sailing to home
+105.5	15683.6	-725	-2276	sailing to home
+106.0	15803.6	-725	-1989	sailing to home
+106.5	15923.6	-725	-1531	sailing to home
+107.0	16023.6	-725	-1134	sailing to home
+107.5	16090.8	-725	-1014	landing
+108.0	16110.8	-725	-1014	landing
+108.5	16150.8	-725	-1014	laying it on the mat
+109.0	16161.8	-725	-1014	laying it on the mat
+109.5	16201.8	-725	-1014	making a torch at the fire
+110.0	16226.8	-725	-1014	making a torch at the fire
+110.5	16251.8	-725	-1014	making a torch at the fire
+111.0	16289.8	-725	-1014	selling at the stall
+111.5	16329.8	-725	-1014	reading the board
+112.0	16349.8	-725	-1014	reading the board
+112.5	16390.8	-677	-1085	sailing to the island of the resin
+113.0	16490.8	-473	-1383	sailing to the island of the resin
+113.5	16600.8	-224	-1748	sailing to the island of the resin
+114.0	16720.8	-50	-2003	sailing to the island of the resin
+114.5	16820.8	81	-2194	sailing to the island of the resin
+115.0	16930.8	268	-2468	sailing to the island of the resin
+115.5	17050.8	464	-2755	sailing to the island of the resin
+116.0	17170.8	660	-3043	sailing to the island of the resin
+116.5	17290.8	854	-3326	sailing to the island of the resin
+117.0	17410.8	1045	-3606	sailing to the island of the resin
+117.5	17510.8	1185	-3810	sailing to the island of the resin
+118.0	17620.8	1424	-4160	sailing to the island of the resin
+118.5	17740.8	1714	-4585	sailing to the island of the resin
+119.0	17831.7	1873	-4817	landing
+119.5	17851.7	1873	-4817	landing
+120.0	17891.7	1873	-4817	gathering resin
+120.5	17911.7	1873	-4817	gathering resin
+121.0	17951.7	1873	-4817	gathering resin
+121.5	17971.7	1873	-4817	gathering resin
+122.0	18011.7	1873	-4817	gathering resin
+122.5	18031.7	1873	-4817	gathering resin
+123.0	18066.7	1873	-4817	gathering resin
+123.5	18156.7	1706	-4495	sailing to home
+124.0	18266.7	1536	-4168	sailing to home
+124.5	18386.7	1395	-3895	sailing to home
+125.0	18486.7	1292	-3698	sailing to home
+125.5	18596.7	1147	-3417	sailing to home
+126.0	18716.7	997	-3129	sailing to home
+126.5	18816.7	834	-2815	sailing to home
+127.0	18936.7	677	-2512	sailing to home
+127.5	19056.7	533	-2235	sailing to home
+128.0	19166.7	391	-1962	sailing to home
+128.5	19286.7	248	-1686	sailing to home
+129.0	19386.7	136	-1469	sailing to home
+129.5	19496.7	-15	-1179	sailing to home
+130.0	19621.3	-171	-878	landing
+130.5	19641.3	-171	-878	landing
+131.0	19681.3	-171	-878	laying it on the mat
+131.5	19701.3	-171	-878	laying it on the mat
+132.0	19732.3	-171	-878	making a torch at the fire
+132.5	19752.3	-171	-878	making a torch at the fire
+133.0	19797.3	-171	-878	making a torch at the fire
+133.5	19822.3	-171	-878	making a torch at the fire
+134.0	19842.3	-171	-878	making a torch at the fire
+134.5	19885.3	-171	-878	selling at the stall
+135.0	19965.3	76	-827	sailing to a jungle island
+135.5	20065.3	436	-751	sailing to a jungle island
+136.0	20175.3	997	-632	sailing to a jungle island
+136.5	20295.3	1592	-507	sailing to a jungle island
+137.0	20395.3	2036	-413	sailing to a jungle island
+137.5	20505.3	2615	-291	sailing to a jungle island
+138.0	20595.3	2876	-236	half way, looking at what lies there
+138.5	20635.3	2876	-236	half way, looking at what lies there
+139.0	20655.3	2876	-236	half way, looking at what lies there
+139.5	20715.3	3036	-202	sailing to a jungle island
+140.0	20875.3	3452	-115	sailing to a jungle island
+140.5	21015.3	3880	-24	sailing to a jungle island
+141.0	21135.3	4223	48	sailing to a jungle island
+141.5	21255.3	4564	120	sailing to a jungle island
+142.0	21355.3	4803	170	sailing to a jungle island
+142.5	21465.3	5085	230	sailing to a jungle island
+143.0	21585.3	5370	290	sailing to a jungle island
+143.5	21685.3	5562	331	sailing to a jungle island
+144.0	21795.3	5862	394	sailing to a jungle island
+144.5	21858.2	5909	404	landing
+145.0	21878.2	5909	404	landing
+145.5	21918.2	5909	404	walking the new island to its view
+146.0	21938.2	5909	404	walking the new island to its view
+146.5	21978.2	5909	404	walking the new island to its view
+147.0	21998.2	5909	404	walking the new island to its view
+147.5	22038.2	5909	404	walking the new island to its view
+148.0	22058.2	5909	404	walking the new island to its view
+148.5	22098.2	5909	404	walking the new island to its view
+149.0	22118.2	5909	404	walking the new island to its view
+149.5	22158.2	5909	404	walking the new island to its view
+150.0	22178.2	5909	404	walking the new island to its view
+150.5	22218.2	5909	404	walking the new island to its view
+151.0	22238.2	5909	404	walking the new island to its view
+151.5	22278.2	5909	404	walking the new island to its view
+152.0	22298.2	5909	404	walking the new island to its view
+152.5	22338.2	5909	404	walking the new island to its view
+153.0	22358.2	5909	404	walking the new island to its view
+153.5	22448.2	5909	737	sailing to a mangrove island
+154.0	22558.2	5910	1291	sailing to a mangrove island
+154.5	22678.2	5910	1876	sailing to a mangrove island
+155.0	22778.2	5910	2316	sailing to a mangrove island
+155.5	22888.2	5910	2875	sailing to a mangrove island
+156.0	22978.2	5910	3119	half way, looking at what lies there
+156.5	23018.2	5910	3119	half way, looking at what lies there
+157.0	23038.2	5910	3119	half way, looking at what lies there
+157.5	23108.2	5910	3267	sailing to a mangrove island
+158.0	23258.2	5910	3657	sailing to a mangrove island
+158.5	23378.2	5911	4029	sailing to a mangrove island
+159.0	23488.2	5911	4362	sailing to a mangrove island
+159.5	23608.2	5911	4694	sailing to a mangrove island
+160.0	23708.2	5911	4938	sailing to a mangrove island
+160.5	23818.2	5911	5256	sailing to a mangrove island
+161.0	23938.2	5911	5573	sailing to a mangrove island
+161.5	24052.7	5911	5810	landing
+162.0	24072.7	5911	5810	landing
+162.5	24112.7	5911	5810	walking the new island to its view
+163.0	24132.7	5911	5810	walking the new island to its view
+163.5	24172.7	5911	5810	walking the new island to its view
+164.0	24192.7	5911	5810	walking the new island to its view
+164.5	24232.7	5911	5810	walking the new island to its view
+165.0	24252.7	5911	5810	walking the new island to its view
+165.5	24292.7	5911	5810	walking the new island to its view
+166.0	24312.7	5911	5810	walking the new island to its view
+166.5	24352.7	5911	5810	walking the new island to its view
+167.0	24372.7	5911	5810	walking the new island to its view
+167.5	24412.7	5911	5810	walking the new island to its view
+168.0	24432.7	5911	5810	walking the new island to its view
+168.5	24472.7	5911	5810	walking the new island to its view
+169.0	24492.7	5911	5810	walking the new island to its view
+169.5	24532.7	5911	5810	walking the new island to its view
+170.0	24552.7	5911	5810	walking the new island to its view
+170.5	24592.7	5844	5753	sailing to home
+171.0	24692.7	5665	5602	sailing to home
+171.5	24802.7	5412	5388	sailing to home
+172.0	24922.7	5156	5171	sailing to home
+172.5	25022.7	4959	5004	sailing to home
+173.0	25132.7	4696	4782	sailing to home
+173.5	25252.7	4434	4559	sailing to home
+174.0	25372.7	4171	4337	sailing to home
+174.5	25502.7	3918	4123	sailing to home
+175.0	25682.7	3598	3852	sailing to home
+175.5	25882.7	3211	3524	sailing to home
+176.0	26102.7	2869	3235	sailing to home
+176.5	26302.7	2580	2991	sailing to home
+177.0	26492.7	2339	2786	sailing to home
+177.5	26642.7	2090	2576	sailing to home
+178.0	26762.7	1842	2366	sailing to home
+178.5	26872.7	1583	2147	sailing to home
+179.0	26992.7	1317	1921	sailing to home
+179.5	27092.7	1116	1751	sailing to home
+180.0	27212.7	849	1525	sailing to home
+180.5	27322.7	664	1369	sailing to home
+181.0	27442.7	438	1177	sailing to home
+181.5	27542.7	255	1022	sailing to home
+182.0	27612.2	195	971	landing
+182.5	27632.2	195	971	landing
+183.0	27672.2	195	971	listening to somebody
+183.5	27692.2	195	971	reading the board
+184.0	27732.2	195	971	reading the board
+184.5	27747.2	195	971	reading the board
+185.0	27773.2	195	971	pushing off to fish
+185.5	27813.2	195	971	pushing off to fish
+186.0	27833.2	195	971	fishing off the reef
+186.5	27873.2	195	971	fishing off the reef
+187.0	27893.2	195	971	fishing off the reef
+187.5	27933.2	195	971	fishing off the reef
+188.0	27953.2	195	971	fishing off the reef
+188.5	27993.2	195	971	fishing off the reef
+189.0	28013.2	195	971	fishing off the reef
+189.5	28058.2	195	971	fishing off the reef
+190.0	28078.2	195	971	fishing off the reef
+190.5	28118.2	195	971	fishing off the reef
+191.0	28138.2	195	971	fishing off the reef
+191.5	28178.2	195	971	fishing off the reef
+192.0	28198.2	195	971	fishing off the reef
+192.5	28238.2	195	971	fishing off the reef
+193.0	28258.2	195	971	fishing off the reef
+193.5	28283.2	195	971	fishing off the reef
+194.0	28323.2	195	971	fishing off the reef
+194.5	28343.2	195	971	fishing off the reef
+195.0	28383.2	195	971	fishing off the reef
+195.5	28403.2	195	971	fishing off the reef
+196.0	28443.2	195	971	fishing off the reef
+196.5	28463.2	195	971	fishing off the reef
+197.0	28508.2	195	971	fishing off the reef
+197.5	28528.2	195	971	fishing off the reef
+198.0	28568.2	195	971	fishing off the reef
+198.5	28588.2	195	971	fishing off the reef
+199.0	28628.2	195	971	fishing off the reef
+199.5	28648.2	195	971	fishing off the reef
+200.0	28688.2	195	971	fishing off the reef
+200.5	28708.2	195	971	fishing off the reef
+201.0	28733.2	195	971	coming in with the fish
+201.5	28773.2	195	971	coming in with the fish
+202.0	28793.2	195	971	laying it on the mat
+202.5	28824.2	195	971	laying it on the mat
+203.0	28864.2	195	971	making a torch at the fire
+203.5	28889.2	195	971	making a torch at the fire
+204.0	28914.2	195	971	making a torch at the fire
+204.5	28952.2	195	971	selling at the stall
+205.0	29032.2	60	795	sailing to a jungle island
+205.5	29152.2	-135	539	sailing to a jungle island
+206.0	29252.2	-297	327	sailing to a jungle island
+206.5	29362.2	-500	60	sailing to a jungle island
+207.0	29482.2	-686	-184	sailing to a jungle island
+207.5	29602.2	-892	-453	sailing to a jungle island
+208.0	29702.2	-1050	-661	sailing to a jungle island
+208.5	29812.2	-1263	-940	sailing to a jungle island
+209.0	29932.2	-1476	-1218	sailing to a jungle island
+209.5	30032.2	-1635	-1428	sailing to a jungle island
+210.0	30142.2	-1842	-1698	sailing to a jungle island
+210.5	30262.2	-2039	-1957	sailing to a jungle island
+211.0	30362.2	-2157	-2112	sailing to a jungle island
+211.5	30472.2	-2309	-2311	sailing to a jungle island
+212.0	30602.2	-2467	-2518	sailing to a jungle island
+212.5	30742.2	-2702	-2826	sailing to a jungle island
+213.0	30892.2	-2934	-3131	sailing to a jungle island
+213.5	31082.2	-3170	-3439	sailing to a jungle island
+214.0	31282.2	-3461	-3821	sailing to a jungle island
+214.5	31462.2	-3820	-4291	sailing to a jungle island
+215.0	31562.2	-4086	-4641	sailing to a jungle island
+215.5	31672.2	-4379	-5024	sailing to a jungle island
+216.0	31792.2	-4651	-5380	sailing to a jungle island
+216.5	31912.2	-4842	-5632	sailing to a jungle island
+217.0	32012.2	-4972	-5802	sailing to a jungle island
+217.5	32122.2	-5121	-5997	sailing to a jungle island
+218.0	32242.2	-5282	-6208	sailing to a jungle island
+218.5	32302.3	-5328	-6268	landing
+219.0	32342.3	-5328	-6268	landing
+219.5	32362.3	-5328	-6268	walking the new island to its view
+220.0	32402.3	-5328	-6268	walking the new island to its view
+220.5	32422.3	-5328	-6268	walking the new island to its view
+221.0	32462.3	-5328	-6268	walking the new island to its view
+221.5	32482.3	-5328	-6268	walking the new island to its view
+222.0	32522.3	-5328	-6268	walking the new island to its view
+222.5	32542.3	-5328	-6268	walking the new island to its view
+223.0	32582.3	-5328	-6268	walking the new island to its view
+223.5	32602.3	-5328	-6268	walking the new island to its view
+224.0	32642.3	-5328	-6268	walking the new island to its view
+224.5	32662.3	-5328	-6268	walking the new island to its view
+225.0	32702.3	-5328	-6268	walking the new island to its view
+225.5	32722.3	-5328	-6268	walking the new island to its view
+226.0	32762.3	-5328	-6268	walking the new island to its view
+226.5	32782.3	-5328	-6268	walking the new island to its view
+227.0	32822.3	-5328	-6268	walking the new island to its view
+227.5	32882.3	-5222	-6393	sailing to a mangrove island
+228.0	32992.3	-5031	-6617	sailing to a mangrove island
+228.5	33112.3	-4825	-6860	sailing to a mangrove island
+229.0	33212.3	-4612	-7111	sailing to a mangrove island
+229.5	33282.3	-4521	-7218	riding out a storm
+230.0	33302.3	-4521	-7218	riding out a storm
+230.5	33342.3	-4521	-7218	riding out a storm
+231.0	33362.3	-4521	-7218	riding out a storm
+231.5	33402.3	-4521	-7218	riding out a storm
+232.0	33422.3	-4521	-7218	riding out a storm
+232.5	33462.3	-4521	-7218	riding out a storm
+233.0	33482.3	-4521	-7218	riding out a storm
+233.5	33522.3	-4521	-7218	riding out a storm
+234.0	33542.3	-4521	-7218	riding out a storm
+234.5	33582.3	-4521	-7218	riding out a storm
+235.0	33602.3	-4521	-7218	riding out a storm
+235.5	33642.3	-4521	-7218	riding out a storm
+236.0	33662.3	-4521	-7218	riding out a storm
+236.5	33702.3	-4521	-7218	riding out a storm
+237.0	33722.3	-4521	-7218	riding out a storm
+237.5	33802.3	-4261	-7524	sailing to a mangrove island
+238.0	33922.3	-4045	-7778	sailing to a mangrove island
+238.5	34042.3	-3857	-8000	sailing to a mangrove island
+239.0	34192.3	-3617	-8283	sailing to a mangrove island
+239.5	34352.3	-3364	-8581	sailing to a mangrove island
+240.0	34532.3	-3010	-8997	sailing to a mangrove island
+240.5	34712.3	-2536	-9555	sailing to a mangrove island
+241.0	34912.3	-2039	-10141	sailing to a mangrove island
+241.5	35132.3	-1682	-10562	sailing to a mangrove island
+242.0	35362.3	-1278	-11037	sailing to a mangrove island
+242.5	35572.3	-892	-11492	sailing to a mangrove island
+243.0	35792.3	-519	-11931	sailing to a mangrove island
+243.5	36022.3	-82	-12445	sailing to a mangrove island
+244.0	36232.3	294	-12889	sailing to a mangrove island
+244.5	36452.3	655	-13314	sailing to a mangrove island
+245.0	36682.3	1084	-13819	sailing to a mangrove island
+245.5	36892.3	1464	-14267	sailing to a mangrove island
+246.0	37102.3	1860	-14732	sailing to a mangrove island
+246.5	37322.3	2244	-15185	sailing to a mangrove island
+247.0	37532.3	2706	-15729	sailing to a mangrove island
+247.5	37682.3	3114	-16210	sailing to a mangrove island
+248.0	37822.3	3508	-16674	sailing to a mangrove island
+248.5	37922.3	3704	-16904	sailing to a mangrove island
+249.0	38042.3	3869	-17099	sailing to a mangrove island
+249.5	38162.3	4016	-17272	sailing to a mangrove island
+250.0	38272.3	4150	-17429	sailing to a mangrove island
+250.5	38392.3	4283	-17587	sailing to a mangrove island
+251.0	38492.3	4420	-17748	sailing to a mangrove island
+251.5	38602.3	4591	-17948	sailing to a mangrove island
+252.0	38722.3	4786	-18179	sailing to a mangrove island
+252.5	38823.6	4915	-18330	landing
+253.0	38843.6	4915	-18330	landing
+253.5	38883.6	4915	-18330	walking the new island to its view
+254.0	38903.6	4915	-18330	walking the new island to its view
+254.5	38943.6	4915	-18330	walking the new island to its view
+255.0	38963.6	4915	-18330	walking the new island to its view
+255.5	39003.6	4915	-18330	walking the new island to its view
+256.0	39023.6	4915	-18330	walking the new island to its view
+256.5	39063.6	4915	-18330	walking the new island to its view
+257.0	39083.6	4915	-18330	walking the new island to its view
+257.5	39123.6	4915	-18330	walking the new island to its view
+258.0	39143.6	4915	-18330	walking the new island to its view
+258.5	39183.6	4915	-18330	walking the new island to its view
+259.0	39203.6	4915	-18330	walking the new island to its view
+259.5	39243.6	4915	-18330	walking the new island to its view
+260.0	39263.6	4915	-18330	walking the new island to its view
+260.5	39303.6	4915	-18330	walking the new island to its view
+261.0	39323.6	4915	-18330	walking the new island to its view
+261.5	39363.6	4872	-18190	sailing to home
+262.0	39483.6	4703	-17635	sailing to home
+262.5	39583.6	4578	-17223	sailing to home
+263.0	39693.6	4410	-16672	sailing to home
+263.5	39813.6	4264	-16192	sailing to home
+264.0	39963.6	4156	-15837	sailing to home
+264.5	40113.6	4043	-15466	sailing to home
+265.0	40303.6	3897	-14987	sailing to home
+265.5	40513.6	3701	-14346	sailing to home
+266.0	40743.6	3465	-13569	sailing to home
+266.5	40953.6	3295	-13011	sailing to home
+267.0	41163.6	3125	-12452	sailing to home
+267.5	41383.6	2954	-11891	sailing to home
+268.0	41613.6	2762	-11260	sailing to home
+268.5	41823.6	2590	-10698	sailing to home
+269.0	42043.6	2420	-10137	sailing to home
+269.5	42273.6	2218	-9476	sailing to home
+270.0	42463.6	2070	-8989	sailing to home
+270.5	42633.6	1922	-8502	sailing to home
+271.0	42783.6	1806	-8124	sailing to home
+271.5	42913.6	1712	-7813	sailing to home
+272.0	43033.6	1618	-7505	sailing to home
+272.5	43143.6	1521	-7188	sailing to home
+273.0	43263.6	1421	-6857	sailing to home
+273.5	43363.6	1342	-6599	sailing to home
+274.0	43473.6	1246	-6285	sailing to home
+274.5	43593.6	1123	-5880	sailing to home
+275.0	43713.6	1003	-5485	sailing to home
+275.5	43813.6	932	-5251	sailing to home
+276.0	43923.6	833	-4928	sailing to home
+276.5	44043.6	682	-4433	sailing to home
+277.0	44143.6	555	-4015	sailing to home
+277.5	44253.6	400	-3505	sailing to home
+278.0	44373.6	296	-3164	sailing to home
+278.5	44503.6	186	-2804	sailing to home
+279.0	44613.6	93	-2498	sailing to home
+279.5	44733.6	-34	-2081	sailing to home
+280.0	44853.6	-185	-1583	sailing to home
+280.5	44953.6	-297	-1216	sailing to home
+281.0	45045.5	-375	-962	landing
+281.5	45065.5	-375	-962	landing
+282.0	45105.5	-375	-962	listening to somebody
+282.5	45125.5	-375	-962	listening to somebody
+283.0	45165.5	-375	-962	reading the board
+283.5	45185.5	-375	-962	reading the board
+284.0	45236.5	-383	-1082	sailing to the island of the flax
+284.5	45346.5	-420	-1609	sailing to the island of the flax
+285.0	45466.5	-448	-1999	sailing to the island of the flax
+285.5	45566.5	-464	-2233	sailing to the island of the flax
+286.0	45686.5	-487	-2547	sailing to the island of the flax
+286.5	45796.5	-510	-2881	sailing to the island of the flax
+287.0	45916.5	-534	-3222	sailing to the island of the flax
+287.5	46036.5	-560	-3590	sailing to the island of the flax
+288.0	46156.5	-583	-3915	sailing to the island of the flax
+288.5	46276.5	-606	-4247	sailing to the island of the flax
+289.0	46376.5	-624	-4495	sailing to the island of the flax
+289.5	46486.5	-645	-4794	sailing to the island of the flax
+290.0	46606.5	-666	-5088	sailing to the island of the flax
+290.5	46706.5	-680	-5296	sailing to the island of the flax
+291.0	46826.5	-699	-5552	sailing to the island of the flax
+291.5	46890.3	-703	-5610	landing
+292.0	46910.3	-703	-5610	landing
+292.5	46950.3	-703	-5610	gathering flax
+293.0	46970.3	-703	-5610	gathering flax
+293.5	47010.3	-703	-5610	gathering flax
+294.0	47030.3	-703	-5610	gathering flax
+294.5	47070.3	-703	-5610	gathering flax
+295.0	47090.3	-703	-5610	gathering flax
+295.5	47126.3	-703	-5610	gathering flax
+296.0	47186.3	-703	-5436	sailing to home
+296.5	47296.3	-705	-5141	sailing to home
+297.0	47416.3	-706	-4846	sailing to home
+297.5	47516.3	-707	-4611	sailing to home
+298.0	47626.3	-709	-4144	sailing to home
+298.5	47746.3	-711	-3594	sailing to home
+299.0	47866.3	-713	-3037	sailing to home
+299.5	47966.3	-714	-2769	sailing to home
+300.0	48076.3	-715	-2511	sailing to home
+300.5	48196.3	-716	-2229	sailing to home
+301.0	48316.3	-718	-1797	sailing to home
+301.5	48416.3	-720	-1403	sailing to home
+302.0	48524.9	-721	-1014	landing
+302.5	48544.9	-721	-1014	landing
+303.0	48584.9	-721	-1014	laying it on the mat
+303.5	48604.9	-721	-1014	laying it on the mat
+304.0	48635.9	-721	-1014	making a torch at the fire
+304.5	48660.9	-721	-1014	making a torch at the fire
+305.0	48700.9	-721	-1014	making a torch at the fire
+305.5	48725.9	-721	-1014	making a torch at the fire
+306.0	48750.9	-721	-1014	making a torch at the fire
+306.5	48788.9	-721	-1014	selling at the stall
+307.0	48868.9	-704	-810	sailing to a downs island
+307.5	48988.9	-684	-564	sailing to a downs island
+308.0	49088.9	-668	-377	sailing to a downs island
+308.5	49198.9	-646	-117	sailing to a downs island
+309.0	49318.9	-623	161	sailing to a downs island
+309.5	49418.9	-602	418	sailing to a downs island
+310.0	49528.9	-574	750	sailing to a downs island
+310.5	49648.9	-546	1089	sailing to a downs island
+311.0	49768.9	-516	1439	sailing to a downs island
+311.5	49868.9	-495	1701	sailing to a downs island
+312.0	49978.9	-465	2050	sailing to a downs island
+312.5	50098.9	-432	2446	sailing to a downs island
+313.0	50198.9	-397	2872	sailing to a downs island
+313.5	50308.9	-349	3442	sailing to a downs island
+314.0	50428.9	-302	4010	sailing to a downs island
+314.5	50548.9	-257	4545	sailing to a downs island
+315.0	50738.9	-214	5065	sailing to a downs island
+315.5	50968.9	-159	5720	sailing to a downs island
+316.0	51178.9	-111	6301	sailing to a downs island
+316.5	51398.9	-66	6833	sailing to a downs island
+317.0	51628.9	-22	7362	sailing to a downs island
+317.5	51838.9	21	7874	sailing to a downs island
+318.0	52058.9	67	8426	sailing to a downs island
+318.5	52258.9	113	8980	sailing to a downs island
+319.0	52418.9	143	9337	sailing to a downs island
+319.5	52568.9	172	9690	sailing to a downs island
+320.0	52688.9	196	9976	sailing to a downs island
+320.5	52808.9	220	10262	sailing to a downs island
+321.0	52918.9	245	10558	sailing to a downs island
+321.5	53038.9	272	10882	sailing to a downs island
+322.0	53138.9	293	11137	sailing to a downs island
+322.5	53248.9	321	11472	sailing to a downs island
+323.0	53359.5	344	11751	sailing to a downs island
+323.5	53399.5	344	11751	landing
+324.0	53419.5	344	11751	landing
+324.5	53459.5	344	11751	walking the new island to its view
+325.0	53479.5	344	11751	walking the new island to its view
+325.5	53519.5	344	11751	walking the new island to its view
+326.0	53539.5	344	11751	walking the new island to its view
+326.5	53579.5	344	11751	walking the new island to its view
+327.0	53599.5	344	11751	walking the new island to its view
+327.5	53639.5	344	11751	walking the new island to its view
+328.0	53659.5	344	11751	walking the new island to its view
+328.5	53699.5	344	11751	walking the new island to its view
+329.0	53719.5	344	11751	walking the new island to its view
+329.5	53759.5	344	11751	walking the new island to its view
+330.0	53779.5	344	11751	walking the new island to its view
+330.5	53819.5	344	11751	walking the new island to its view
+331.0	53839.5	344	11751	walking the new island to its view
+331.5	53879.5	344	11751	walking the new island to its view
+332.0	53899.5	344	11751	walking the new island to its view
+332.5	54009.5	73	11914	sailing to Rik
+333.0	54129.5	-202	12079	sailing to Rik
+333.5	54229.5	-416	12208	sailing to Rik
+334.0	54339.5	-706	12382	sailing to Rik
+334.5	54459.5	-992	12555	sailing to Rik
+335.0	54579.5	-1282	12729	sailing to Rik
+335.5	54679.5	-1503	12862	sailing to Rik
+336.0	54789.5	-1788	13033	sailing to Rik
+336.5	54909.5	-2134	13241	sailing to Rik
+337.0	55029.5	-2600	13522	sailing to Rik
+337.5	55149.5	-3065	13801	sailing to Rik
+338.0	55329.5	-3726	14199	sailing to Rik
+338.5	55539.5	-4254	14517	sailing to Rik
+339.0	55759.5	-4752	14816	sailing to Rik
+339.5	55989.5	-5344	15173	sailing to Rik
+340.0	56199.5	-5831	15465	sailing to Rik
+340.5	56419.5	-6347	15776	sailing to Rik
+341.0	56629.5	-6863	16086	sailing to Rik
+341.5	56809.5	-7294	16346	sailing to Rik
+342.0	56979.5	-7717	16600	sailing to Rik
+342.5	57099.5	-8000	16770	sailing to Rik
+343.0	57219.5	-8287	16943	sailing to Rik
+343.5	57339.5	-8553	17103	sailing to Rik
+344.0	57439.5	-8744	17218	sailing to Rik
+344.5	57549.5	-8998	17370	sailing to Rik
+345.0	57669.5	-9236	17514	sailing to Rik
+345.5	57769.5	-9444	17639	sailing to Rik
+346.0	57879.5	-9669	17774	landing
+346.5	57899.5	-9669	17774	landing
+347.0	57939.5	-9669	17774	listening to somebody
+347.5	57959.5	-9669	17774	listening to somebody
+348.0	57999.5	-9669	17774	walking the new island to its view
+348.5	58019.5	-9669	17774	walking the new island to its view
+349.0	58059.5	-9669	17774	walking the new island to its view
+349.5	58079.5	-9669	17774	walking the new island to its view
+350.0	58119.5	-9669	17774	walking the new island to its view
+350.5	58139.5	-9669	17774	walking the new island to its view
+351.0	58179.5	-9669	17774	walking the new island to its view
+351.5	58199.5	-9669	17774	walking the new island to its view
+352.0	58239.5	-9669	17774	walking the new island to its view
+352.5	58259.5	-9669	17774	walking the new island to its view
+353.0	58299.5	-9669	17774	walking the new island to its view
+353.5	58319.5	-9669	17774	walking the new island to its view
+354.0	58359.5	-9669	17774	walking the new island to its view
+354.5	58379.5	-9669	17774	walking the new island to its view
+355.0	58419.5	-9669	17774	walking the new island to its view
+355.5	58439.5	-9669	17774	walking the new island to its view
+356.0	58549.5	-9512	17467	sailing to home
+356.5	58649.5	-9405	17255	sailing to home
+357.0	58759.5	-9254	16959	sailing to home
+357.5	58879.5	-9113	16682	sailing to home
+358.0	58979.5	-9005	16469	sailing to home
+358.5	59089.5	-8858	16181	sailing to home
+359.0	59209.5	-8721	15911	sailing to home
+359.5	59329.5	-8584	15641	sailing to home
+360.0	59479.5	-8397	15274	sailing to home
+360.5	59629.5	-8208	14903	sailing to home
+361.0	59819.5	-7982	14458	sailing to home
+361.5	60049.5	-7688	13880	sailing to home
+362.0	60259.5	-7417	13348	sailing to home
+362.5	60479.5	-7140	12802	sailing to home
+363.0	60709.5	-6894	12320	sailing to home
+363.5	60919.5	-6692	11921	sailing to home
+364.0	61139.5	-6405	11357	sailing to home
+364.5	61369.5	-6000	10561	sailing to home
+365.0	61579.5	-5806	10181	sailing to home
+365.5	61789.5	-5565	9706	sailing to home
+366.0	62009.5	-5296	9176	sailing to home
+366.5	62239.5	-4984	8563	sailing to home
+367.0	62449.5	-4706	8016	sailing to home
+367.5	62669.5	-4427	7469	sailing to home
+368.0	62899.5	-4115	6856	sailing to home
+368.5	63109.5	-3868	6369	sailing to home
+369.0	63329.5	-3608	5858	sailing to home
+369.5	63559.5	-3319	5290	sailing to home
+370.0	63769.5	-3074	4809	sailing to home
+370.5	63979.5	-2808	4286	sailing to home
+371.0	64169.5	-2573	3823	sailing to home
+371.5	64339.5	-2340	3366	sailing to home
+372.0	64489.5	-2190	3070	sailing to home
+372.5	64609.5	-2081	2857	sailing to home
+373.0	64729.5	-1971	2640	sailing to home
+373.5	64849.5	-1861	2423	sailing to home
+374.0	64949.5	-1780	2264	sailing to home
+374.5	65059.5	-1646	2001	sailing to home
+375.0	65179.5	-1476	1666	sailing to home
+375.5	65299.5	-1274	1269	sailing to home
+376.0	65350.4	-1273	1267	landing
+376.5	65370.4	-1273	1267	landing
+377.0	65410.4	-1273	1267	listening to somebody
+377.5	65430.4	-1273	1267	reading the board
+378.0	65470.4	-1273	1267	reading the board
+378.5	65485.4	-1273	1267	reading the board
+379.0	65531.4	-1273	1267	pushing off to fish
+379.5	65551.4	-1273	1267	pushing off to fish
+380.0	65591.4	-1273	1267	fishing off the reef
+380.5	65611.4	-1273	1267	fishing off the reef
+381.0	65651.4	-1273	1267	fishing off the reef
+381.5	65671.4	-1273	1267	fishing off the reef
+382.0	65711.4	-1273	1267	fishing off the reef
+382.5	65731.4	-1273	1267	fishing off the reef
+383.0	65771.4	-1273	1267	fishing off the reef
+383.5	65796.4	-1273	1267	fishing off the reef
+384.0	65816.4	-1273	1267	fishing off the reef
+384.5	65856.4	-1273	1267	fishing off the reef
+385.0	65876.4	-1273	1267	fishing off the reef
+385.5	65916.4	-1273	1267	fishing off the reef
+386.0	65936.4	-1273	1267	fishing off the reef
+386.5	65976.4	-1273	1267	fishing off the reef
+387.0	65996.4	-1273	1267	fishing off the reef
+387.5	66041.4	-1273	1267	fishing off the reef
+388.0	66061.4	-1273	1267	fishing off the reef
+388.5	66101.4	-1273	1267	fishing off the reef
+389.0	66121.4	-1273	1267	fishing off the reef
+389.5	66161.4	-1273	1267	fishing off the reef
+390.0	66181.4	-1273	1267	fishing off the reef
+390.5	66221.4	-1273	1267	fishing off the reef
+391.0	66246.4	-1273	1267	fishing off the reef
+391.5	66266.4	-1273	1267	fishing off the reef
+392.0	66306.4	-1273	1267	fishing off the reef
+392.5	66326.4	-1273	1267	fishing off the reef
+393.0	66366.4	-1273	1267	fishing off the reef
+393.5	66386.4	-1273	1267	fishing off the reef
+394.0	66426.4	-1273	1267	fishing off the reef
+394.5	66446.4	-1273	1267	fishing off the reef
+395.0	66491.4	-1273	1267	coming in with the fish
+395.5	66511.4	-1273	1267	coming in with the fish
+396.0	66551.4	-1273	1267	laying it on the mat
+396.5	66562.4	-1273	1267	laying it on the mat
+397.0	66602.4	-1273	1267	making a torch at the fire
+397.5	66627.4	-1273	1267	making a torch at the fire
+398.0	66652.4	-1273	1267	making a torch at the fire
+398.5	66690.4	-1273	1267	selling at the stall
+399.0	66730.4	-1273	1267	reading the board
+399.5	66750.4	-1273	1267	reading the board
+400.0	66791.4	-1244	1213	sailing to the island of the resin
+400.5	66891.4	-1158	1051	sailing to the island of the resin
+401.0	67001.4	-1031	810	sailing to the island of the resin
+401.5	67121.4	-894	551	sailing to the island of the resin
+402.0	67221.4	-791	356	sailing to the island of the resin
+402.5	67331.4	-634	60	sailing to the island of the resin
+403.0	67451.4	-475	-240	sailing to the island of the resin
+403.5	67551.4	-368	-441	sailing to the island of the resin
+404.0	67671.4	-247	-670	sailing to the island of the resin
+404.5	67781.4	-121	-908	sailing to the island of the resin
+405.0	67901.4	22	-1179	sailing to the island of the resin
+405.5	68001.4	154	-1427	sailing to the island of the resin
+406.0	68111.4	401	-1894	sailing to the island of the resin
+406.5	68231.4	657	-2378	sailing to the island of the resin
+407.0	68331.4	834	-2712	sailing to the island of the resin
+407.5	68451.4	1006	-3036	sailing to the island of the resin
+408.0	68571.4	1180	-3365	sailing to the island of the resin
+408.5	68681.4	1336	-3659	sailing to the island of the resin
+409.0	68801.4	1488	-3947	sailing to the island of the resin
+409.5	68901.4	1606	-4170	sailing to the island of the resin
+410.0	69011.4	1758	-4456	sailing to the island of the resin
+410.5	69131.4	1918	-4758	sailing to the island of the resin
+411.0	69188.6	1931	-4783	landing
+411.5	69208.6	1931	-4783	landing
+412.0	69248.6	1931	-4783	gathering resin
+412.5	69268.6	1931	-4783	gathering resin
+413.0	69308.6	1931	-4783	gathering resin
+413.5	69328.6	1931	-4783	gathering resin
+414.0	69368.6	1931	-4783	gathering resin
+414.5	69388.6	1931	-4783	gathering resin
+415.0	69433.6	1891	-4709	sailing to home
+415.5	69543.6	1725	-4398	sailing to home
+416.0	69663.6	1558	-4085	sailing to home
+416.5	69763.6	1446	-3874	sailing to home
+417.0	69873.6	1286	-3575	sailing to home
+417.5	69993.6	1124	-3272	sailing to home
+418.0	70113.6	966	-2977	sailing to home
+418.5	70233.6	809	-2683	sailing to home
+419.0	70353.6	659	-2401	sailing to home
+419.5	70473.6	530	-2159	sailing to home
+420.0	70573.6	444	-1999	sailing to home
+420.5	70683.6	337	-1799	sailing to home
+421.0	70803.6	233	-1603	sailing to home
+421.5	70903.6	149	-1446	sailing to home
+422.0	71013.6	10	-1186	sailing to home
+422.5	71133.6	-146	-895	sailing to home
+423.0	71192.7	-158	-872	landing
+423.5	71212.7	-158	-872	landing
+424.0	71252.7	-158	-872	laying it on the mat
+424.5	71283.7	-158	-872	making a torch at the fire
+425.0	71303.7	-158	-872	making a torch at the fire
+425.5	71328.7	-158	-872	selling at the stall
+426.0	71376.7	-201	-796	sailing to Rik
+426.5	71486.7	-376	-492	sailing to Rik
+427.0	71606.7	-526	-230	sailing to Rik
+427.5	71706.7	-622	-63	sailing to Rik
+428.0	71826.7	-760	179	sailing to Rik
+428.5	71936.7	-978	559	sailing to Rik
+429.0	72056.7	-1268	1065	sailing to Rik
+429.5	72156.7	-1474	1423	sailing to Rik
+430.0	72266.7	-1665	1757	sailing to Rik
+430.5	72386.7	-1804	1999	sailing to Rik
+431.0	72486.7	-1903	2172	sailing to Rik
+431.5	72596.7	-2043	2416	sailing to Rik
+432.0	72716.7	-2197	2685	sailing to Rik
+432.5	72816.7	-2350	2951	sailing to Rik
+433.0	72936.7	-2605	3396	sailing to Rik
+433.5	73076.7	-2917	3941	sailing to Rik
+434.0	73256.7	-3177	4394	sailing to Rik
+434.5	73466.7	-3480	4921	sailing to Rik
+435.0	73686.7	-3782	5448	sailing to Rik
+435.5	73916.7	-4120	6038	sailing to Rik
+436.0	74126.7	-4419	6560	sailing to Rik
+436.5	74346.7	-4717	7079	sailing to Rik
+437.0	74576.7	-5056	7671	sailing to Rik
+437.5	74786.7	-5352	8187	sailing to Rik
+438.0	74996.7	-5647	8702	sailing to Rik
+438.5	75216.7	-5942	9216	sailing to Rik
+439.0	75446.7	-6275	9796	sailing to Rik
+439.5	75656.7	-6578	10325	sailing to Rik
+440.0	75876.7	-6883	10857	sailing to Rik
+440.5	76106.7	-7229	11461	sailing to Rik
+441.0	76316.7	-7524	11974	sailing to Rik
+441.5	76536.7	-7818	12488	sailing to Rik
+442.0	76766.7	-8155	13076	sailing to Rik
+442.5	76976.7	-8454	13597	sailing to Rik
+443.0	77186.7	-8739	14094	sailing to Rik
+443.5	77376.7	-8996	14543	sailing to Rik
+444.0	77546.7	-9258	14999	sailing to Rik
+444.5	77676.7	-9412	15267	sailing to Rik
+445.0	77816.7	-9577	15554	sailing to Rik
+445.5	77916.7	-9685	15743	sailing to Rik
+446.0	78026.7	-9827	15991	sailing to Rik
+446.5	78146.7	-9961	16225	sailing to Rik
+447.0	78246.7	-10067	16410	sailing to Rik
+447.5	78356.7	-10309	16832	sailing to Rik
+448.0	78437.3	-10425	17033	landing
+448.5	78477.3	-10425	17033	landing
+449.0	78493.4	-10425	17033	watching her cut the tally
+449.5	78613.4	-10425	17033	watching the yard at work
+450.0	78733.4	-10425	17033	watching the yard at work
+450.5	78761.5	-10425	17033	watching her cut the tally
+451.0	78881.5	-10425	17033	watching the yard at work
+451.5	79001.5	-10425	17033	watching the yard at work
+452.0	79111.5	-10599	16765	sailing to a downs island
+452.5	79231.5	-10782	16483	sailing to a downs island
+453.0	79331.5	-10924	16264	sailing to a downs island
+453.5	79451.5	-11115	15970	sailing to a downs island
+454.0	79561.5	-11306	15676	sailing to a downs island
+454.5	79681.5	-11497	15382	sailing to a downs island
+455.0	79781.5	-11639	15163	sailing to a downs island
+455.5	79891.5	-11815	14890	sailing to a downs island
+456.0	80011.5	-11999	14608	sailing to a downs island
+456.5	80141.5	-12179	14330	sailing to a downs island
+457.0	80311.5	-12446	13919	sailing to a downs island
+457.5	80491.5	-12716	13502	sailing to a downs island
+458.0	80701.5	-13036	13010	sailing to a downs island
+458.5	80921.5	-13359	12511	sailing to a downs island
+459.0	81151.5	-13740	11925	sailing to a downs island
+459.5	81361.5	-14074	11410	sailing to a downs island
+460.0	81571.5	-14388	10926	sailing to a downs island
+460.5	81791.5	-14698	10448	sailing to a downs island
+461.0	82021.5	-15053	9901	sailing to a downs island
+461.5	82201.5	-15335	9467	sailing to a downs island
+462.0	82331.5	-15617	9031	sailing to a downs island
+462.5	82471.5	-15858	8660	sailing to a downs island
+463.0	82571.5	-15975	8480	sailing to a downs island
+463.5	82681.5	-16125	8250	sailing to a downs island
+464.0	82801.5	-16261	8039	sailing to a downs island
+464.5	82921.5	-16395	7833	sailing to a downs island
+465.0	83021.5	-16507	7661	sailing to a downs island
+465.5	83131.5	-16712	7345	sailing to a downs island
+466.0	83229.1	-16873	7096	landing
+466.5	83249.1	-16873	7096	landing
+467.0	83289.1	-16873	7096	walking the new island to its view
+467.5	83309.1	-16873	7096	walking the new island to its view
+468.0	83349.1	-16873	7096	walking the new island to its view
+468.5	83369.1	-16873	7096	walking the new island to its view
+469.0	83409.1	-16873	7096	walking the new island to its view
+469.5	83429.1	-16873	7096	walking the new island to its view
+470.0	83469.1	-16873	7096	walking the new island to its view
+470.5	83489.1	-16873	7096	walking the new island to its view
+471.0	83529.1	-16873	7096	walking the new island to its view
+471.5	83549.1	-16873	7096	walking the new island to its view
+472.0	83589.1	-16873	7096	walking the new island to its view
+472.5	83609.1	-16873	7096	walking the new island to its view
+473.0	83649.1	-16873	7096	walking the new island to its view
+473.5	83669.1	-16873	7096	walking the new island to its view
+474.0	83709.1	-16873	7096	walking the new island to its view
+474.5	83729.1	-16873	7096	walking the new island to its view
+475.0	83779.1	-16786	7059	sailing to home
+475.5	83889.1	-16461	6920	sailing to home
+476.0	84009.1	-16166	6794	sailing to home
+476.5	84109.1	-15947	6700	sailing to home
+477.0	84229.1	-15646	6572	sailing to home
+477.5	84339.1	-15336	6439	sailing to home
+478.0	84459.1	-15041	6313	sailing to home
+478.5	84559.1	-14849	6231	sailing to home
+479.0	84679.1	-14568	6111	sailing to home
+479.5	84819.1	-14171	5941	sailing to home

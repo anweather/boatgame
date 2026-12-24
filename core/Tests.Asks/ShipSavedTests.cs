@@ -67,4 +67,58 @@ public class ShipSavedTests
         var asks = Begun();
         Assert.AreEqual(AsksSaved.Read.WillNotRead, AsksSaved.Parse(AsksSaved.Write(asks), 1, asks.sea, out _, null, new ShipCity(12, null, null)));
     }
+
+    [Test]
+    public void AGoodWordFromHomeCountsAtTheWrightsBench()
+    {
+        var asks = new CrewAsks(1, HomeBoardTests.SeaOf(1), null, City);
+        asks.Purse(Ann).coins = 900;
+        var pay = new SlipPay(asks);
+        Assert.AreEqual(SlipPay.Answer.StandingLow, pay.Lay(Ann, 900, 1.0), "a crew nobody knows");
+        pay.GiveBack();
+        asks.journal.Stands(HomeSea.Home, 1);
+        Assert.AreEqual(SlipPay.Answer.Taken, pay.Lay(Ann, pay.Price, 2.0));
+        Assert.AreEqual(0, asks.journal.Standing(City.place), "it is home's word, and hers is still to be won");
+    }
+
+    [Test]
+    public void ATradeShipBringsHomeCoinsAndHersAreInTheSave()
+    {
+        var asks = new CrewAsks(1, HomeBoardTests.SeaOf(1), null, City);
+        long all = asks.Coins;
+        int earned = 0, bare = 0;
+        for (int day = 0; day < 30; day++)
+        {
+            double now = HomeBoardTests.At(day);
+            asks.Advance(now);
+            bare += asks.board.Count == 0 ? 1 : 0;
+            foreach (var a in asks.board.ToArray())
+            {
+                asks.Take(a, Ann, now);
+                foreach (var s in a.steps)
+                    for (int k = 0; k < s.need; k++) asks.Give(s.what, now, now, UnityEngine.Vector3.zero, 0f);
+                earned += System.Math.Max(0, asks.Collect(a, Ann));
+            }
+            Assert.AreEqual(all, asks.Coins, "no coin made or lost");
+        }
+        Assert.Greater(earned, asks.yard.Quote(asks.economy, City.place, asks.journal, null, 5).Total, "home can pay a crew the price of a ship in a month");
+        Assert.AreEqual(0, bare, "and always has something to ask");
+        var back = Reread(asks);
+        Assert.AreEqual((asks.economy.traders[0].strongbox.coins, all), (back.economy.traders[0].strongbox.coins, back.Coins));
+    }
+
+    [Test]
+    public void NothingIsAskedWhileTheBoardIsStill()
+    {
+        var asks = new CrewAsks(1, HomeBoardTests.SeaOf(1), null, City);
+        asks.Advance(HomeBoardTests.At(0));
+        Assert.Greater(asks.Hanging().Count, 0);
+        asks.still = true;
+        Assert.AreEqual(0, asks.Hanging().Count);
+        asks.Advance(HomeBoardTests.At(1));
+        Assert.AreEqual(0, asks.board.Count);
+        asks.still = false;
+        asks.Advance(HomeBoardTests.At(2));
+        Assert.Greater(asks.board.Count, 0);
+    }
 }

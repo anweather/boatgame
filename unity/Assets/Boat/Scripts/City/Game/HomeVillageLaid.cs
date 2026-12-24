@@ -1,14 +1,15 @@
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
-// The starting village's plan as play lays it (C149), plain, so the core can test it: the island maker's plan (HomeVillage.Lay) on the home island's own ground, kept a plan per island and laid only once the island's plan is finished (its hill path found, IslandPlan.finished), never against a path still being tried; the old folk's pad worked into the island's height (IslandPlan.VillageWorks) and drawn round in the ground's fine skin (IslandPlan.FineAreasOf, FineGround), whose ground behind a retaining wall is the slope's own from the pad's edge, under the wall's solid stones, never a step drawn in front of them (VillageWorksDrawnFine) and the village's ground handed to it (IslandPlan.VillageGroundOf), both filled by Fill as the game's assemblies load.
+// The starting village's plan as play lays it (C149), plain, so the core can test it: the island maker's plan (HomeVillage.Lay) on the home island's own ground, kept a plan per island (and one for the village as made, one for it as before) and laid only once the island's plan is finished (its hill path found, IslandPlan.finished), never against a path still being tried; the old folk's pad worked into the island's height (IslandPlan.VillageWorks) and drawn round in the ground's fine skin (IslandPlan.FineAreasOf, FineGround), whose ground behind a retaining wall is the slope's own from the pad's edge, under the wall's solid stones, never a step drawn in front of them (VillageWorksDrawnFine) and the village's ground handed to it (IslandPlan.VillageGroundOf), both filled by Fill as the game's assemblies load.
 public static class HomeVillageLaid
 {
     static readonly object gate = new();
-    static readonly ConditionalWeakTable<IslandPlan, HomeVillagePlan> laid = new();
+    static readonly ConditionalWeakTable<IslandPlan, HomeVillagePlan> laidAsMade = new(), laidAsBefore = new();
     [System.ThreadStatic] static bool laying;
     [System.ThreadStatic] static IslandPlan lastIsland;
     [System.ThreadStatic] static HomeVillagePlan lastPlan;
+    [System.ThreadStatic] static bool lastMade;
 
     public const float Reach = 80f;
 
@@ -20,8 +21,10 @@ public static class HomeVillageLaid
         IslandPlan.VillageWorksDrawnFine = WorkedDrawnFine;
         IslandPlan.VillageReachOf = ReachOf;
         HomeVillageWorks.Traded = Trades;
+        HomesLaying.BeastsGoAbout = VillageAnimals.On;
         Coconuts.Gathered = Trades;
         IslandPlan.VillageStandsOn = Made ? StandsOn : null;
+        IslandPlan.VillageRoofsOf = Made ? Roofs : null;
     }
 
     public const float ReachEaves = 1.5f, PlantsOff = 0.7f, TreeRoom = 8f;
@@ -34,6 +37,22 @@ public static class HomeVillageLaid
         foreach (var h in plan.huts)
             if (h.Outside(xz) < PlantsOff) return true;
         return Trades && OnATrade(plan, xz);
+    }
+
+    static System.Collections.Generic.List<VillageRoof> Roofs(IslandPlan island)
+    {
+        var roofs = new System.Collections.Generic.List<VillageRoof>();
+        if (!Ready(island)) return roofs;
+        var plan = PlanOf(island);
+        var straw = KitMesh.ColourOf(CityLooks.HomeStraw).linear * 0.72f;
+        foreach (var h in plan.huts)
+            if (h.form != HomeForm.Shed) roofs.Add(new VillageRoof { at = h.at, turn = h.doorTo * Mathf.Deg2Rad, wide = h.wide + ReachEaves, deep = h.deep + ReachEaves, foot = h.groundLow, eaves = h.floor + h.eaves, top = h.floor + h.peak, colour = straw });
+        var tree = plan.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y);
+        float foot = plan.Ground(tree);
+        var flower = KitMesh.ColourOf(CityLooks.Flame).linear * 0.32f;
+        roofs.Add(new VillageRoof { at = tree, foot = foot, eaves = foot, top = foot + HomeFlameTree.High - 3f, wide = HomeFlameTree.TrunkRound * 1.8f });
+        foreach (var c in HomeFlameTree.Crown()) roofs.Add(new VillageRoof { at = tree + new Vector2(c.at.x, c.at.z), foot = foot, eaves = foot + c.at.y - c.size.y, top = foot + c.at.y + c.size.y * 0.6f, wide = c.size.x * 1.1f, colour = flower });
+        return roofs;
     }
 
     static bool OnATrade(HomeVillagePlan plan, Vector2 xz)
@@ -81,14 +100,16 @@ public static class HomeVillageLaid
 
     public static HomeVillagePlan PlanOf(IslandPlan island)
     {
-        if (ReferenceEquals(island, lastIsland)) return lastPlan;
+        if (ReferenceEquals(island, lastIsland) && lastMade == Made) return lastPlan;
         HomeVillagePlan plan;
+        bool made = Made;
+        var laid = made ? laidAsMade : laidAsBefore;
         lock (gate)
         {
             if (!laid.TryGetValue(island, out plan))
             {
                 laying = true;
-                try { plan = HomeVillage.Lay(Site(island), Made ? HomeVillageLayout.Made : HomeVillageLayout.Home); }
+                try { plan = HomeVillage.Lay(Site(island), made ? HomeVillageLayout.Made : HomeVillageLayout.Home); }
                 finally { laying = false; }
                 laid.Add(island, plan);
             }
@@ -97,6 +118,7 @@ public static class HomeVillageLaid
         {
             lastIsland = island;
             lastPlan = plan;
+            lastMade = made;
         }
         return plan;
     }

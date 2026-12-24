@@ -21,5 +21,6 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" />
     <EmbeddedResource Include="runtime.js" LogicalName="runtime.js" />
+    <EmbeddedResource Include="waves.js" LogicalName="waves.js" />
   </ItemGroup>
 </Project>

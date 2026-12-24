@@ -6,7 +6,7 @@ using UnityEngine;
 
 public sealed class DoorLaid
 {
-    const float Sea = -9f, Wide = 12f;
+    const float Sea = -9f, Wide = 12f, Course = 1.2f;
     const int Tries = 3;
 
     readonly Func<float, float, float, float> bed;
@@ -28,6 +28,22 @@ public sealed class DoorLaid
     public DoorLaid(Func<float, float, float, float> bed) => this.bed = bed;
 
     readonly Dictionary<(int, int), List<RestingStone>> near = new();
+
+    public void Already(IEnumerable<RestingStone> stones)
+    {
+        foreach (var s in stones)
+        {
+            s.Stand();
+            Beside(s);
+        }
+    }
+
+    void Beside(RestingStone s)
+    {
+        var key = (Mathf.FloorToInt(s.at.x / Wide), Mathf.FloorToInt(s.at.z / Wide));
+        if (!near.TryGetValue(key, out var there)) near[key] = there = new List<RestingStone>();
+        there.Add(s);
+    }
 
     string Fate(RockPiece p, int again, Func<RockPiece, Vector3, bool> mayLie, out RestingStone s)
     {
@@ -59,10 +75,10 @@ public sealed class DoorLaid
 
     const string Lies = "lie";
 
-    public List<RockPiece> Lay(IEnumerable<RockPiece> pieces, Func<RockPiece, Vector3, bool> mayLie)
+    public List<RockPiece> Lay(IEnumerable<RockPiece> pieces, Func<RockPiece, Vector3, bool> mayLie, bool fromBelow = false)
     {
         var laid = new List<RockPiece>();
-        foreach (var p in pieces.OrderByDescending(p => p.volume).ThenBy(p => p.at.x).ThenBy(p => p.at.z))
+        foreach (var p in pieces.OrderBy(p => fromBelow ? Mathf.Floor(p.at.y / Course) : 0f).ThenByDescending(p => p.volume).ThenBy(p => p.at.x).ThenBy(p => p.at.z))
         {
             RestingStone s = null;
             string fate = null;
@@ -74,9 +90,7 @@ public sealed class DoorLaid
             s.Stand();
             p.at = s.at;
             p.turn = Quaternion.LookRotation(s.ahead, s.up);
-            var key = (Mathf.FloorToInt(s.at.x / Wide), Mathf.FloorToInt(s.at.z / Wide));
-            if (!near.TryGetValue(key, out var there)) near[key] = there = new List<RestingStone>();
-            there.Add(s);
+            Beside(s);
             standing[p] = s;
             laid.Add(p);
         }

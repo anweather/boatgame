@@ -25,7 +25,7 @@
 4. **The signs** (`ShoreSignsShown`, `ShoreSignCards`): drawn over the seven nearest shores that give one now, by the world's clock alone. A sign nobody
    can see (a smell) has no row in `ShoreSigns` and is never promised. A new sign: a row there, a look here, a picture.
 5. **The six** (`HalfWayShown`, `HalfWayShapes`, `SealsAt`, `SeaBirds`): seals, a mast, a cask, a canoe, gulls; the sixth, a whale, is
-   the whales' own and only with `-whales`. What a hand does goes to the keeper (`SomebodyKnows.Hand`, `ShoreDeed`).
+   the whales' own and only with `-whales` (on with `-all-new`). The cask gives a length of cloth (`LooseKind.Cloth`), a third of a sail. What a hand does goes to the keeper (`SomebodyKnows.Hand`, `ShoreDeed`).
 
 ## Gotchas
 
@@ -33,3 +33,4 @@
 - Everything is in the world's metres in the book and in the scene's on the screen (`World.InScene`, `World.Near`).
 - The wreck has no bank under it: the sea's bed there is as deep as anywhere, and past the hull there is only blue.
 - A canoe in tow does not slow its boat: it follows on a line each machine works out for itself.
+- The Debug page: "Sail to what lies half way: ..." puts the raft 600 m short of the next thing not met yet; the row is there once a shore has been told (home tells one as a crew comes near).

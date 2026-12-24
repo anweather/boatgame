@@ -332,6 +332,13 @@ All in `IslandMaker/City/Quarters/`.
   with blades along its edges only.
 - Three board paints among the shared looks: `RedBoard`, `OchreBoard`, `WhiteBoard`; and `GreyLog`, a log weathered silver. Tests: `FjordTownKitTests`; sheets:
   `docs/design/studies/city-from-ground/towns/fjord/kinds.md`.
+- **Its homes (#1709):** `FjordHousehold.Of(name)` says who lives in each of its 53 homes, by the trade the plan gives it: one of eight
+  livings (`FjordLiving`), what is only theirs (`Owns`), their paint and dyes, no two of five neighbours the same. `FjordHomes.Lay` splits a house into its
+  rooms (a hall, the warm room, a work room, a loft or a sleeping shelf up a ladder), lines them, opens true windows and stands `FjordThings` in
+  them by the households' rule (`HulkRoom`: nothing before a door, a window or a stair, every place reached). A thing before a window shutters it.
+  `FjordFolk.At(hour)` is who is at home, `FjordFolk.Heard()` where a fire, a clock and a room sound. A new thing is a `HulkThing` in
+  `FjordThings`; its name is what `r.placedAt` and the tests call it. Tool `fjord-homes [name]`; `FjordHomesTests`, `FjordTownSoundTests`,
+  and `walked fjord-town` walks every door, stair and ladder. Pictures: `docs/design/studies/what-gives-it-away/towns/fjord-rooms/`.
 
 ## The stilt quarter's kinds (2026-12-23, plain C# in the core)
 
@@ -405,7 +412,7 @@ Made for the lashed ships' hulls (`docs/design/studies/city-from-ground/quarters
   On a sheet it lies at half size when the sheet would stand over 8192 rows, and what finds no room is a swatch. A skin with no places (`Painted` false) is drawn as it was.
 - **There are:** ships' sides in four tones and their decks (`HullPaint`); street boards, casks, rope, lit panes (`StreetPaint`); boards, leaf roofs, tide
   posts, lime and mud walls, plait (`TidePaint`); lapped and stood boards, logs, slates, dry stone (`TimberPaint`); gills, tuff, scales, weave, laid rope,
-  a tree's crown (`GrownPaint`); blocks, flags, beds of rock (`RockPaint`). Pictured: `docs/design/studies/city-from-ground/painted/`.
+  a tree's crown (`GrownPaint`); blocks, flags, rock close to (`RockPaint`). A painting that needs a place's own plan is handed in by that place (`KitPaintings.Hand`): the bird cliffs' whole face, each metre once (`RookeryFacePaint`, `RookeryWall`; `docs/design/studies/bird-cliffs/`). A recipe may carry its own shape for the sea and far levels (`KitRecipe.afar`), laid as given. Pictured: `docs/design/studies/city-from-ground/painted/`.
 
 ## Underfoot: what feet and hands meet (plain C# in the core)
 

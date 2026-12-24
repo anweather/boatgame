@@ -11,6 +11,7 @@ public sealed class CountryCaps : CountryHand
     const string Flesh = CapGrowth.Flesh, Lantern = CapGrowth.Lantern, Tuff = CapGrowth.Tuff, WornTuff = CapGrowth.WornTuff, Shelf = CapGrowth.Shelf, Puff = CapGrowth.Puff, Dye = CapGrowth.Dye;
 
     public override string People => "caps";
+    public override string Keeps => "Snail";
     public override string Country => "the people of the town in the caps";
     public override (string name, string shown)[] Goods { get; } = new[] { ("lantern caps", "0"), ("purple cloth", "1"), ("spore flour", "2"), ("dried caps", "3") };
     static readonly string[] makers = { "lantern grower", "purple dyer", "spore miller", "cap drier" };

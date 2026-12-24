@@ -209,6 +209,13 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   on to the stream), `HomeGardens` (the taro, the tall breadfruit), `HomePlanted` (how much of each of the six places a spot is, what
   nothing is laid on, which palms stay, the far crowns), `PlantRulesHome`; worked out from the plan alone (`Ready`), so any thread or
   order gives the same. Tests `core/Tests.Landplan/HomeWalkTests`, `core/Tests.Integration.Islands/HomePlantedTests`.
+- **A big island held round the eye** (#1727; 400 m in radius or more, `PlantedIsland.bySquares`): `PlantSquares` (its plants a square by itself),
+  `NearSquares` (which squares are held, from where the eye is: made on workers, nearest first, given back past a farther line),
+  `PiecesBySquare` (its trunks by square), `MadeAhead` (the ground's squares made just before the frame takes them), `RareGrid` (a grid
+  nearly all one number, the broken cliffs'). Nothing per point or per plant may be kept for the whole of such an island without
+  counting it: 2 million points, 1.3 million plants. No lock where every point or plant asks (Unity's Mono: `MadeGround`'s was three
+  quarters of the plants' time). Measure under Mono: `core/Islands big-islands cost <key|broad|vastest> [seed] [held]`.
+  Tests `PlantSquaresTests`, `NearSquaresTests`, `MadeAheadTests`, `core/Tests.Integration.Islands/BigIslandTests`.
 - **An ordinary island planted** (#202): `PlantRules` (a list of `PlantRule` a kind, trees first), `IslandPlanting` (lays them),
   `PlantBeaches` (what lies on every kind's beaches, thick to the weather) and `PlantBanks` (what holds past 1.3, to 2.3),
   `IslandRests` (the great thing and the seat at the view, the hearth in the lee), `PathMarks` (cairns, step logs, laid branches), `WoodVoices` (how it sounds), told of the island by `PlantedIsland`;
