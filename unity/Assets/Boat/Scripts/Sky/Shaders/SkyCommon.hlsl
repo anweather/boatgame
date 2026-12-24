@@ -1332,8 +1332,12 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     return float4(light, transmit);
 }
 
+#include "StormRain.hlsl"
+
 float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
 {
+    float3 sun = normalize(_SunDirection);
+    float mu = dot(d, sun);
     float3 camera = _WorldSpaceCameraPos;
     float3 fall = _RainFall.y < -0.1 ? _RainFall.xyz : float3(0.0, -8.0, 0.0);
     float2 slant = fall.xz / -fall.y;
@@ -1349,11 +1353,20 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
         CeilingsAt(p.xz);
         [branch] if (!FairHere && !PlainHere)
         {
-            float2 stray = StrayOver(p.xz + _CloudWind.xz + _CloudBy.xz, RainRaggedWide) * RainRagged;
-            rainAbove = Region(p.xz + stray);
-            sheetAbove = Region2(p.xz + stray).b;
+            float2 lands = _CloudFluff > 0.0 ? RainLandsAt(p) : p.xz;
+            lands += StrayOver(lands + _CloudWind.xz + _CloudBy.xz, RainRaggedWide) * RainRagged;
+            rainAbove = Region(lands);
+            sheetAbove = Region2(lands).b;
             shaft = saturate(max(rainAbove.g, rainAbove.b) * 2.5);
-            rain = max(saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft) * StormMarched(p.xz), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
+            float marched = StormMarched(p.xz);
+            rain = max(_CloudFluff > 0.0 ? 0.0 : saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft) * marched, saturate(sheetAbove * 2.2 - 1.0) * 0.5);
+            [branch] if (_CloudFluff > 0.0 && rainAbove.b > RainMapFrom && marched > 0.0)
+            {
+                StormRain storm = StormRainAt(p, rainAbove, lands);
+                float tr = exp(-storm.thick * marched * ds);
+                light += transmit * (StormRainLight(storm, p, t, mu, sun, air) + FlashGlow(p) * RainFlash) * (1.0 - tr);
+                transmit *= tr;
+            }
         }
         if (rain > 0.0)
         {

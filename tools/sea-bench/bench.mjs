@@ -113,7 +113,7 @@ export function seaProgram(t, out, keyword, shore = false, high = false) {
 
 const samplers = {
   sampler_LinearClamp: 'clamp linear', sampler_PointClamp: 'clamp nearest', sampler_LinearRepeat: 'repeat linear', sampler_SeaBed: 'clamp linear', sampler_CloudShadowTex: 'clamp linear',
-  sampler_LinearClampCompare: 'clamp linear compare',
+  sampler_LinearClampCompare: 'clamp linear compare', sampler_GreatShadowTex: 'clamp linear',
   sampler_SeaDetail: 'repeat linear slanted', sampler_SeaSmall0: 'repeat linear slanted', sampler_BlitTexture: 'clamp linear',
 };
 
