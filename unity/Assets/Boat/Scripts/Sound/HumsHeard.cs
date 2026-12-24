@@ -38,7 +38,7 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer, SungHere.IAnswer
     {
         foreach (var p in all)
             if (p.who == line.mouth.seed && !p.sung) p.ends = true;
-        all.Add(new Playing { who = line.mouth.seed, mouth = mouth, since = since, asked = GameClock.Time, making = Task.Run(() => HumMade.Of(line)) });
+        all.Add(new Playing { who = line.mouth.seed, mouth = mouth, since = since, asked = GameClock.Time, making = Task.Run(() => VoicesMade.Of(line)) });
     }
 
     public void Sings(SungLine line, System.Func<Vector3> from, float since) =>
@@ -68,7 +68,7 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer, SungHere.IAnswer
         p.loud = Mathf.MoveTowards(p.loud, p.ends ? 0f : p.wantLoud, GameClock.Step / Eases * 0.5f);
         p.cut = Mathf.Lerp(p.cut, p.wantCut, 1f - Mathf.Exp(-GameClock.Step / Eases));
         p.source.transform.position = p.mouth();
-        p.source.volume = p.volume * p.loud;
+        p.source.volume = LoudNow(p);
         p.dull.cutoffFrequency = p.cut;
         if (GameClock.Reached(p.looks)) Look(p);
         if (p.source.isPlaying && !(p.ends && p.loud <= 0f)) return true;
@@ -76,6 +76,8 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer, SungHere.IAnswer
         Destroy(p.source.gameObject);
         return false;
     }
+
+    static float LoudNow(Playing p) => p.volume * p.loud * Truly.Share(p.sung ? "Song" : "Murmur");
 
     static float Late(Playing p) => p.since + GameClock.Time - p.asked;
 
@@ -97,11 +99,12 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer, SungHere.IAnswer
         p.source.minDistance = p.near;
         p.source.maxDistance = p.far;
         p.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(p.near, p.far));
+        if (NewSounds.Ears) Voices.Placed(p.source, p.near, p.far);
         Look(p);
         p.loud = p.wantLoud;
         p.cut = p.wantCut;
         p.dull.cutoffFrequency = p.cut;
-        p.source.volume = p.volume * p.loud;
+        p.source.volume = LoudNow(p);
         if (late > 0.05f) p.source.time = late;
         p.source.Play();
         return true;
@@ -111,7 +114,7 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer, SungHere.IAnswer
     {
         p.looks = GameClock.Next(Looks);
         var ear = Camera.main;
-        if (ear == null) return;
+        if (ear == null || NewSounds.Ears) return;
         bool behind = Physics.Linecast(ear.transform.position, p.source.transform.position, out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && (hit.point - ear.transform.position).magnitude > 0.5f && (hit.point - p.source.transform.position).magnitude > 0.45f;
         p.wantLoud = behind ? BehindLoud : 1f;
         p.wantCut = behind ? Behind : Open;

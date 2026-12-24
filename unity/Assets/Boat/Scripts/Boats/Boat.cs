@@ -296,8 +296,14 @@ public class Boat : MonoBehaviour, ILandBoat
         Afloat.RestWhenStill();
     }
 
-    void OnCollisionEnter(Collision hit) => Afloat.Touch(hit);
-    void OnCollisionStay(Collision hit) => Afloat.Touch(hit);
+    void OnCollisionEnter(Collision hit) => Touched(hit);
+    void OnCollisionStay(Collision hit) => Touched(hit);
+
+    void Touched(Collision hit)
+    {
+        HullTouched.Say(this, hit);
+        Afloat.Touch(hit);
+    }
 
     void Update()
     {

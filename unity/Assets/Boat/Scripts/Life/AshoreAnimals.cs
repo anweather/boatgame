@@ -31,6 +31,8 @@ public class AshoreAnimals : MonoBehaviour
         public float storm, coming;
         public long comingAt = long.MinValue;
         public readonly List<AshoreTold> told = new();
+        public readonly List<HeardThing> heard = new();
+        public double heardTo = double.MaxValue;
     }
 
     readonly Dictionary<long, Isle> isles = new();
@@ -200,6 +202,7 @@ public class AshoreAnimals : MonoBehaviour
         using var cost = Cost.Of(Putting);
         if (isle.drawing.IsFaulted) Debug.LogException(isle.drawing.Exception);
         isle.drawing = null;
+        if (Camera.main is { } ears) HeardHere.Play(isle.heard, isle.island.Centre, ears.transform.position);
         (isle.written, isle.shown) = (isle.shown, isle.written);
         var b = isle.shown;
         if (isle.mesh == null)
@@ -288,10 +291,14 @@ public class AshoreAnimals : MonoBehaviour
         float tall = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), wide = tall * cam.aspect, cos = 1f / Mathf.Sqrt(1f + tall * tall + wide * wide) - 0.05f, reach = Crews.Here?.ArmsReach ?? 1f;
         var body = isle.written;
         var crew = isle.crew;
+        double heardFrom = isle.heardTo;
+        isle.heardTo = clock;
+        isle.heard.Clear();
         isle.drawing = LowWork.Run(() =>
         {
             body.Clear();
             life.Step(now, crew);
+            AshoreHeard.Hear(life, from, heardFrom, now, isle.heard);
             isle.seen = life.Draw(body, from, looks, cos, now, crew);
             isle.touches = life.Within(from, looks, reach, now, crew, out isle.touched);
         });

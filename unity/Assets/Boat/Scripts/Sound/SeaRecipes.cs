@@ -213,11 +213,11 @@ public static class SeaRecipes
 
     public const float GustLead = 1.5f;
 
-    public static float WindLoud(float air) => NewSounds.On ? WindFloor2 + Mathf.Pow(Mathf.Clamp01(air / 30f), WindRise2) * WindTop2 : WindFloor + Mathf.Pow(Mathf.Clamp01(air / 30f), 1.4f) * WindTop;
+    public static float WindLoud(float air) => NewSounds.Ears ? Truly.AtSea("wind", Truly.Wind(air)) : NewSounds.On ? WindFloor2 + Mathf.Pow(Mathf.Clamp01(air / 30f), WindRise2) * WindTop2 : WindFloor + Mathf.Pow(Mathf.Clamp01(air / 30f), 1.4f) * WindTop;
 
     public static float WindPitch(float air) => NewSounds.On ? 0.75f + air / 50f : 0.6f + air / 28f;
 
-    public static float GustShare(float gust) => NewSounds.On ? Mathf.Pow(gust, GustShares) : 1f;
+    public static float GustShare(float gust) => NewSounds.Ears ? Mathf.Pow(gust, Truly.GustShares) : NewSounds.On ? Mathf.Pow(gust, GustShares) : 1f;
 
     public static Vector3 GustHeardAt(Vector3 ear, Vector2 drift)
     {
@@ -229,17 +229,17 @@ public static class SeaRecipes
 
     public static float Ashore(float deep) => Mathf.Lerp(AshoreShare, 1f, Mathf.InverseLerp(0.3f, 2.5f, deep));
 
-    public static float WashLoud(float hs, float breaking, float ashore) => Mathf.Clamp01(WashFloor + hs * 0.07f + breaking * 0.3f) * ashore;
+    public static float WashLoud(float hs, float breaking, float ashore) => NewSounds.Ears ? Truly.AtSea("sea", Truly.Wash(hs, breaking)) * ashore : Mathf.Clamp01(WashFloor + hs * 0.07f + breaking * 0.3f) * ashore;
 
     public static float WashPitch(float breaking) => 0.8f + breaking * 0.35f;
 
     public static float RainLoud(float falling) => falling * 0.65f;
 
-    public static float RainLightLoud(float falling) => TwoRains ? Mathf.Clamp01(falling * 0.65f * OldRainRms / LightRms * Mathf.Sqrt(Mathf.Max(0f, 1f - HeavyShare(falling)))) : RainLoud(falling);
+    public static float RainLightLoud(float falling) => NewSounds.Ears ? Truly.AtSea("rain-light", Truly.Rain(falling)) * Mathf.Sqrt(1f - HeavyShare(falling)) : TwoRains ? Mathf.Clamp01(falling * 0.65f * OldRainRms / LightRms * Mathf.Sqrt(Mathf.Max(0f, 1f - HeavyShare(falling)))) : RainLoud(falling);
 
-    public static float RainHeavyLoud(float falling) => TwoRains ? Mathf.Clamp01(falling * 0.65f * OldRainRms / HeavyRms * Mathf.Sqrt(HeavyShare(falling))) : 0f;
+    public static float RainHeavyLoud(float falling) => NewSounds.Ears ? Truly.AtSea("rain-heavy", Truly.Rain(falling)) * Mathf.Sqrt(HeavyShare(falling)) : TwoRains ? Mathf.Clamp01(falling * 0.65f * OldRainRms / HeavyRms * Mathf.Sqrt(HeavyShare(falling))) : 0f;
 
-    public static float HullLoud(float through) => Mathf.Clamp01(through / 9f) * 0.6f;
+    public static float HullLoud(float through) => NewSounds.Ears ? Truly.AtSea("Hull", Truly.Hull(through)) : Mathf.Clamp01(through / 9f) * 0.6f;
 
     public static float HullPitch(float through) => 0.7f + through / 14f;
 }

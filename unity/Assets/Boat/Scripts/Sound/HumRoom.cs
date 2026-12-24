@@ -7,7 +7,7 @@ public static class HumRoom
 
     public static float Step(float softened, bool talkedTo, float dt) => Mathf.MoveTowards(softened, talkedTo ? 1f : 0f, dt / (talkedTo ? GoesDown : ComesBack));
 
-    public static float Share(float softened) => Mathf.Pow(10f, -SofterDb * softened / 20f);
+    public static float Share(float softened) => NewSounds.Ears ? 1f : Mathf.Pow(10f, -SofterDb * softened / 20f);
 
     public static float VoiceDb(float volume, float near, float metres) => 20f * Mathf.Log10(volume * (metres <= near ? 1f : near / metres));
 }

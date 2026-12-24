@@ -37,6 +37,7 @@ public static class AllNew
         new("deck-voice", "a call heard along the deck of one's own boat"),
         new("legends", "the giant bird's shadow and the tracks that glow"),
         new("dinosaurs", "the island of dinosaurs"),
+        new("ears", "the new sound: the sea, wind, rain and fire from real recordings, each thing as loud as it truly is, and nothing round twice, dulled by walls and woods, with the boat, the towns and the hands heard"),
         new("song-in-pieces", "the old song, kept by people in five cities, and the fire that falls silent"),
     };
 

@@ -13,7 +13,8 @@ public class WorldSound : MonoBehaviour
     public const float FallsLevel = WorldRecipes.FallsLevel, FallsNear = WorldRecipes.FallsNear, FallsFar = WorldRecipes.FallsFar, FallsSteep = WorldRecipes.FallsSteep, StreamLevel = WorldRecipes.StreamLevel, StreamNear = WorldRecipes.StreamNear, StreamFar = WorldRecipes.StreamFar;
 
     readonly List<Voice> fires = new();
-    Voice surf, surfRun, falls, stream;
+    Voice surf, surfRun, falls, stream, rookery;
+    System.Threading.Tasks.Task<float[]> rookeryMade;
     TallLand fallsOf;
     readonly List<IslandPlan> nearFalls = new();
     float nextFalls;
@@ -34,6 +35,11 @@ public class WorldSound : MonoBehaviour
 
     void OnEnable()
     {
+        if (NewSounds.Ears)
+        {
+            Eared();
+            return;
+        }
         surf = Voices.Loop("Surf", RecordedSounds.Loop(RecordedParts.Surf, WorldRecipes.SurfPlayed), transform, true, 10f, 450f);
         surfRun = NewSounds.On && !NewSounds.Recorded ? Voices.Loop("Surf", Noise.Loop(WorldRecipes.SurfRun), transform, true, 10f, 450f) : null;
         falls = Voices.Loop("Falls", RecordedSounds.Loop(RecordedParts.Falls, WorldRecipes.FallsPlayed), transform, true, FallsNear, FallsFar);
@@ -41,6 +47,30 @@ public class WorldSound : MonoBehaviour
         falls.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(FallsNear, FallsFar, FallsSteep));
         stream = Voices.Loop("Stream", RecordedSounds.Loop(RecordedParts.Stream, WorldRecipes.StreamPlayed), transform, true, StreamNear, StreamFar);
         cries = System.Array.ConvertAll(WorldRecipes.CriesPlayed, r => Noise.Once(r));
+    }
+
+    void Eared()
+    {
+        falls = Voices.Loop("Falls", null, transform, true, FallsNear, FallsFar);
+        falls.fall = d => Voices.Fall(FallsNear, FallsFar, d, FallsSteep);
+        stream = Voices.Loop("Stream", null, transform, true, StreamNear, StreamFar);
+    }
+
+    bool fallsAsked;
+
+    void FallsComeNear()
+    {
+        if (!NewSounds.Ears || fallsAsked) return;
+        fallsAsked = true;
+        LoopsHeld.Into(falls, RecordedParts.Falls, RecordedParts.Folder, 25);
+        LoopsHeld.Into(stream, RecordedParts.Stream, RecordedParts.Folder, 26);
+    }
+
+    Voice Fire(int i, float size)
+    {
+        var v = Voices.Loop("Fire", null, transform, false, 1.5f * Mathf.Max(size, 0.4f), 70f * Mathf.Max(size, 0.4f));
+        LoopsHeld.Into(v, RecordedParts.Fire, RecordedParts.Folder, i + 1);
+        return v;
     }
 
     void OnDisable()
@@ -55,13 +85,14 @@ public class WorldSound : MonoBehaviour
             wood[v] = null;
         }
         woodMade = null;
-        foreach (var v in new[] { falls, stream, surfRun })
+        foreach (var v in new[] { falls, stream, surfRun, rookery })
         {
             if (v == null) continue;
             if (v.source != null && v.source.clip != null) Destroy(v.source.clip);
             Voices.Forget(v);
         }
-        falls = stream = surfRun = null;
+        falls = stream = surfRun = rookery = null;
+        rookeryMade = null;
         if (surf != null)
         {
             if (surf.source != null && surf.source.clip != null) Destroy(surf.source.clip);
@@ -75,13 +106,14 @@ public class WorldSound : MonoBehaviour
     {
         using var cost = Cost.Of("WorldSound.Update");
         var cam = Camera.main;
-        if (cam == null || surf == null) return;
+        if (cam == null || falls == null) return;
         var ear = cam.transform.position;
         Fires();
-        Surfing(ear);
+        if (!NewSounds.Ears) Surfing(ear);
         Falls(ear);
         Birds(ear);
-        Wood(ear);
+        Rookery(ear);
+        if (!NewSounds.Ears) Wood(ear);
     }
 
     void Fires()
@@ -93,6 +125,11 @@ public class WorldSound : MonoBehaviour
         {
             int i = fires.Count;
             var (at, size) = village.FireAt(i);
+            if (NewSounds.Ears)
+            {
+                fires.Add(Fire(i, size));
+                continue;
+            }
             bool shared = NewSounds.On || NewSounds.Recorded;
             if (shared && fireShared == null) fireShared = RecordedSounds.Loop(RecordedParts.Fire, WorldRecipes.Fire2);
             var clip = shared ? fireShared : Noise.Loop(WorldRecipes.Fire(i));
@@ -110,7 +147,7 @@ public class WorldSound : MonoBehaviour
             }
             var (at, size) = village.FireAt(i);
             fires[i].source.transform.position = at;
-            fires[i].source.volume = FireLevel * size * (i >= village.Hearths || village.Lit ? 1f : BankedShare) * (i == 0 ? Mathf.Lerp(1f, Village.LidHush, Village.Lid) : 1f);
+            fires[i].source.volume = FireLevel * size * (i >= village.Hearths || village.Lit ? 1f : BankedShare) * (i == 0 ? Mathf.Lerp(1f, Village.LidHush, Village.Lid) : 1f) * Truly.Share("Fire");
         }
     }
 
@@ -191,12 +228,43 @@ public class WorldSound : MonoBehaviour
             stream.source.volume = Mathf.Lerp(stream.source.volume, 0f, k);
             return;
         }
+        FallsComeNear();
         var t = fallsOf;
         falls.source.transform.position = new Vector3(t.Pool.x, t.poolLevel + 3f, t.Pool.y);
-        falls.source.volume = Mathf.Lerp(falls.source.volume, FallsLevel, k);
+        falls.source.volume = Mathf.Lerp(falls.source.volume, FallsLevel * Truly.Share("Falls"), k);
         var near = FallsHeard.NearestOnStream(t, xz, out float level);
         stream.source.transform.position = new Vector3(near.x, level + 0.2f, near.y);
-        stream.source.volume = Mathf.Lerp(stream.source.volume, (near - xz).magnitude < StreamFar ? StreamLevel : 0f, k);
+        stream.source.volume = Mathf.Lerp(stream.source.volume, (near - xz).magnitude < StreamFar ? StreamLevel * Truly.Share("Stream") : 0f, k);
+    }
+
+    void Rookery(Vector3 ear)
+    {
+        Colony crowd = null;
+        float least = BirdsMurmur.Far;
+        foreach (var colony in colonies)
+            if (colony.crowd > 1 && (colony.roost - ear).magnitude is var off && off < least) (crowd, least) = (colony, off);
+        if (crowd == null && rookery == null) return;
+        using var cost = Cost.Of("WorldSound.Rookery");
+        if (NewSounds.Ears && rookery == null)
+        {
+            rookery = Voices.Loop("Birds", null, transform, true, BirdsMurmur.Near, BirdsMurmur.Far);
+            LoopsHeld.Into(rookery, HereRecipes.Rookery, 27);
+        }
+        if (!NewSounds.Ears) rookeryMade ??= System.Threading.Tasks.Task.Run(() => HereRecipes.Rookery.Looped());
+        if (rookery == null)
+        {
+            if (!rookeryMade.IsCompletedSuccessfully) return;
+            rookery = Voices.Loop("Birds", Noise.Clip(HereRecipes.Rookery.name, rookeryMade.Result), transform, true, BirdsMurmur.Near, BirdsMurmur.Far);
+        }
+        double clock = GameClock.World;
+        float want = 0f;
+        if (crowd != null)
+        {
+            float storm = theSky.Here ? theSky.StormAt(new Vector2(crowd.roost.x, crowd.roost.z)) : 0f;
+            want = BirdsMurmur.Now(global::Birds.Hour, Hushes.Over(crowd.island, clock), clock, storm) * HumsHeard.Room * NewSounds.Unlifted * EarLevels.Of("Birds");
+            rookery.source.transform.position = BirdsMurmur.From(crowd.roost, ear);
+        }
+        rookery.source.volume = Mathf.Lerp(rookery.source.volume, want, 1f - Mathf.Exp(-GameClock.Step / 0.12f));
     }
 
     void Wood(Vector3 ear)
@@ -217,7 +285,8 @@ public class WorldSound : MonoBehaviour
             if (wood[v] == null)
             {
                 if (!woodMade[v].IsCompletedSuccessfully) continue;
-                wood[v] = Voices.Loop("Wood", Noise.Clip(WoodRecipes.Of((WoodVoices.Voice)v).name, woodMade[v].Result), transform, true, WoodVoices.HeardWithin, WoodVoices.HeardWithin * 3f);
+                string named = WoodRecipes.Of((WoodVoices.Voice)v).name;
+                wood[v] = Voices.Loop("Wood", Noise.Clip(named, woodMade[v].Result), transform, true, WoodVoices.HeardWithin, WoodVoices.HeardWithin * 3f);
                 wood[v].source.volume = 0f;
             }
             float want = near != null ? woodHeard[v].loud * WoodRecipes.Level * HumsHeard.Room : 0f;
@@ -229,7 +298,7 @@ public class WorldSound : MonoBehaviour
         }
     }
 
-    static SurfBed Holding(List<SurfBed> beds, Vector2 at)
+    public static SurfBed Holding(List<SurfBed> beds, Vector2 at)
     {
         foreach (var bed in beds)
         {
@@ -254,7 +323,7 @@ public class WorldSound : MonoBehaviour
         }
     }
 
-    static bool Breaks(SurfBed bed, Vector2 p, float level, float open)
+    public static bool Breaks(SurfBed bed, Vector2 p, float level, float open)
     {
         var w = new Unity.Mathematics.float2(p.x, p.y);
         float depth = level - bed.At(w).x;
@@ -298,7 +367,8 @@ public class WorldSound : MonoBehaviour
                 if (at.doing != BirdDoing.Alarmed && (h >> 20) % 3u == beat % 3) continue;
                 int kind = colony.kind.name.Contains("frigate") || colony.kind.hunter ? 2 : colony.kind.name.Contains("booby") ? 1 : 0;
                 float pitch = 0.9f + 0.2f * ((h >> 4) % 100u) / 100f;
-                Voices.Play("Birds", cries[kind], at.at, CryLevel, pitch, 4f, CriesWithin);
+                if (NewSounds.Ears) OneShots.Play("Birds", WorldRecipes.CriesPlayed[kind], at.at, CryLevel, pitch, 4f, CriesWithin);
+                else Voices.Play("Birds", cries[kind], at.at, CryLevel, pitch, 4f, CriesWithin);
             }
         }
     }

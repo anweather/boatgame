@@ -69,6 +69,15 @@
     <Compile Include="$(Game)World/ChancesInPlay.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/FreakWaves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/GreatBacks.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/Sounds.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/HeardHere.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/Uneven.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/VoiceRoom.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/AfloatHeard.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/BirdsMurmur.cs" Link="Game/Life/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Ashore/AshoreHeard.cs" Link="Game/Life/Ashore/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/AboardHeard.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/HereRecipes.cs" Link="Game/Sound/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/WhaleHeard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChafeSaved.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherCells.cs" Link="Game/%(Filename)%(Extension)" />
@@ -635,15 +644,65 @@
     <Compile Include="$(Game)Sound/SurfHeard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/TownHearing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/LoopPitch.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/Loudness.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SoftCeiling.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/WhichPlays.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/NeverTwice.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/EndlessRun.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/HeldSamples.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/OneShotSizes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/Truly.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/Maker.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/HumMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/Living.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/LivingDeeds.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/LivingHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/NightSingers.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/TownOrLiving.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/LivingBeds.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/LivingClips.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SpokenBits.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SpokenNonsense.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/VoicesMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/HumRoom.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/PartsMixer.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/PlainJson.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/RecordedParts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/RecordedPieces.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/EarLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/SeaRecipes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/HullHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/TimbersHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SailHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/OpenSeaHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/BoatFelt.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SeaByEar.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SeaTakes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SeaPieces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/DeedRecipes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/EarPath.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/EarPlace.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/EarWants.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/EchoBack.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/Farness.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/Groves.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/PlacePieces.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/PlaceParts.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/RainOn.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/RoomEcho.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/Stuffs.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SurfLine.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/TouchPieces.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/StepsGait.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/HandStuffs.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/TouchLevels.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/TouchMixer.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/Touches.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/StepsHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/RowingHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/HullsHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/BodyHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/WalkersHeard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/WoodRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/WhaleRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/LegendRecipes.cs" Link="Game/%(Filename)%(Extension)" />
@@ -799,6 +858,9 @@
     <Compile Include="$(Game)City/Game/HomesAlive.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomesTalk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeVillageAlive.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/LivingVillage.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/LivingTalk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/LivingCity.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/IslandHomesHanded.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeStormFolk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeStormComes.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

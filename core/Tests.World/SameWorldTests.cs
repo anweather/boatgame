@@ -30,7 +30,7 @@ public class SameWorldTests
     [Test]
     public void EveryNewPartButALookOrTheHostsMustBeTheSame()
     {
-        var free = new[] { "-slow-sun", "-beach", "-trodden-ground", "-made-islands", "-town-nights" };
+        var free = new[] { "-slow-sun", "-beach", "-trodden-ground", "-made-islands", "-town-nights", "-ears" };
         CollectionAssert.AreEquivalent(free, AllNew.Parts.Select(p => p.flag).Where(f => SameWorld.Same.All(s => s.flag != f)));
     }
 

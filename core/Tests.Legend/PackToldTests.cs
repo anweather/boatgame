@@ -137,12 +137,42 @@ public class PackToldTests
             voices.Told(t, heard);
             if (t.clicker >= 0)
             {
-                Assert.AreEqual(1, heard.Count);
+                Assert.AreEqual(2, heard.Count);
+                Assert.AreEqual(HeardHere.Ferns, heard[1].name);
+                Assert.That(heard[1].late, Is.InRange(DinosaurVoices.FernsAfter, DinosaurVoices.FernsAfter + DinosaurVoices.FernsMore), "the ferns move after the click");
+                Assert.IsTrue(Enumerable.Range(0, RaptorPack.Count).Any(k => k != t.clicker && (new Vector2(heard[1].at.x, heard[1].at.z) - t.At(k)).magnitude < 0.01f), "where another of them is");
                 Assert.AreEqual(DinosaurVoices.Click, heard[0].name);
                 Assert.Less((new Vector2(heard[0].at.x, heard[0].at.z) - t.At(t.clicker)).magnitude, 0.01f);
             }
             else if (t.doing == PackDoing.Silent) Assert.AreEqual(0, heard.Count);
         }
+    }
+
+    [Test]
+    public void ATreadIsFeltThroughTheRockBeforeItIsHeard()
+    {
+        var isle = Isle;
+        var voices = new DinosaurVoices(new DinosaurShow(isle));
+        var leg = isle.herds.RoundsOf(0, 0, 4).legs[0];
+        double from = isle.range.WorldAt(4.0) + leg.leaves + 8.0;
+        var walker = isle.herds.At(0, 0, from + 5.0).at;
+        List<DinosaurVoices.Heard> At(float metres)
+        {
+            var heard = new List<DinosaurVoices.Heard>();
+            for (double t = from; t < from + 10.0; t += 0.05) voices.Between(t, t + 0.05, walker + new Vector2(metres, 0f), 0f, heard);
+            return heard;
+        }
+        var near = At(80f);
+        var steps = near.Where(h => h.name == DinosaurVoices.Step && h.near > 10f).ToList();
+        Assert.Greater(steps.Count, 5);
+        foreach (var s in steps)
+        {
+            var tread = near.First(h => h.name == HeardHere.Tread && (h.at - s.at).magnitude < 0.01f);
+            Assert.Less(tread.late, s.late, "felt first");
+        }
+        var far = At(270f).Where(h => (new Vector2(h.at.x, h.at.z) - walker).magnitude < 30f).ToList();
+        Assert.IsTrue(far.Any(h => h.name == HeardHere.Tread), "far off the ground alone tells of it");
+        Assert.IsFalse(far.Any(h => h.name == DinosaurVoices.Step));
     }
 
     [Test]

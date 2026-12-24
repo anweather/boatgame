@@ -1,0 +1,122 @@
+[
+ {
+  "id": "oar",
+  "title": "Steering, an hour out, a breeze",
+  "stands": "At the oar, the wind over the left shoulder",
+  "listen": "Water or static? Does something knock near the end?",
+  "files": [
+   "oar-now.mp3",
+   "oar-second.mp3",
+   "oar-ears.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "the second recipes (-sound-2)",
+   "from real recordings (-sound-3, and -sound-2 for the rest)"
+  ]
+ },
+ {
+  "id": "beach",
+  "title": "The beach at dawn",
+  "stands": "On the sand, 14 m from the breaking waves",
+  "listen": "Do waves come and go? Anything besides surf?",
+  "files": [
+   "beach-now.mp3",
+   "beach-second.mp3",
+   "beach-ears.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "the second recipes (-sound-2)",
+   "from real recordings (-sound-3, and -sound-2 for the rest)"
+  ]
+ },
+ {
+  "id": "fire",
+  "title": "Home by the fire",
+  "stands": "Two steps from the fire, the shore 45 m off",
+  "listen": "Can you hear the fire, or only the sea?",
+  "files": [
+   "fire-now.mp3",
+   "fire-ears.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "from real recordings (-sound-3, and -sound-2 for the rest)"
+  ]
+ },
+ {
+  "id": "roof",
+  "title": "Rain on the roof",
+  "stands": "Inside a home, the door shut, by the hearth",
+  "listen": "Is it raining here, or is that the sea?",
+  "files": [
+   "roof-now.mp3",
+   "roof-ears.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "from real recordings (-sound-3, and -sound-2 for the rest)"
+  ]
+ },
+ {
+  "id": "storm",
+  "title": "The great storm",
+  "stands": "On deck at the mast, heavy rain, lightning about",
+  "listen": "Rain, wind and sea: three things, or one roar?",
+  "files": [
+   "storm-now.mp3",
+   "storm-second.mp3",
+   "storm-ears.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "the second recipes (-sound-2)",
+   "from real recordings (-sound-3, and -sound-2 for the rest)"
+  ]
+ },
+ {
+  "id": "anchor",
+  "title": "At anchor, a still night",
+  "stands": "On the deck, the land 300 m off",
+  "listen": "Is it still? Does the raft itself sound?",
+  "files": [
+   "anchor-now.mp3",
+   "anchor-ears.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "from real recordings (-sound-3, and -sound-2 for the rest)"
+  ]
+ },
+ {
+  "id": "market",
+  "title": "The market at noon",
+  "stands": "Between the stalls of the town in the caps",
+  "listen": "Are there people round you, or behind a door?",
+  "files": [
+   "market-now.mp3",
+   "market-ears.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "from real recordings (-sound-3, and -sound-2 for the rest)"
+  ]
+ },
+ {
+  "id": "stream",
+  "title": "A stream",
+  "stands": "Beside it, at arm's length",
+  "listen": "Which is water, and which is noise?",
+  "files": [
+   "stream-now.mp3",
+   "stream-second.mp3",
+   "stream-ears.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "the second recipes (-sound-2)",
+   "from real recordings (-sound-3, and -sound-2 for the rest)"
+  ]
+ }
+]
