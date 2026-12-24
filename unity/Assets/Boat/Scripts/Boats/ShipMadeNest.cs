@@ -15,7 +15,7 @@ public static class ShipMadeNest
         var c = Middle;
         Floor(w, c, r);
         Sides(w, m, r);
-        w.Bent(CityLooks.ShipTar, new List<int>(System.Linq.Enumerable.Range(0, Round + 1)).ConvertAll(k => At(k, -0.1f, -0.06f)), _ => 0.06f, _ => 0.1f, Vector3.up, false);
+        w.Bent(CityLooks.ShipTar, new List<int>(System.Linq.Enumerable.Range(0, Round / 2 + 1)).ConvertAll(k => At(2 * k, -0.1f, -0.06f)), _ => 0.06f, _ => 0.1f, Vector3.up, false);
         for (int k = 0; k < 7; k++)
         {
             float a = 2f * Mathf.PI * k / 7f + 0.2f;
@@ -41,7 +41,7 @@ public static class ShipMadeNest
     static void Side(ShipWright w, List<int> run, float r)
     {
         float first = run[0] - 0.5f, last = run[^1] + 0.5f;
-        int staves = Mathf.RoundToInt((last - first) * 1.15f);
+        int staves = Mathf.RoundToInt((last - first));
         for (int n = 0; n < staves; n++)
         {
             float k = Mathf.Lerp(first, last, (n + 0.5f) / staves), foot = -0.12f - 0.05f * ShipWright.U(n + run[0], 61), off = 0.006f * (n % 2);
@@ -53,9 +53,9 @@ public static class ShipMadeNest
         foreach (float up in new[] { 0.16f, 0.68f })
             w.g.Sheet(ring.Count - 1, up > 0.5f ? 2 : 1, (i, j) => Stave(ring[i], up + (j == 0 ? -0.032f : 0.032f), j == 2 ? 0.01f : 0.034f), (_, _) => CityLooks.Soot);
         w.Bent(CityLooks.DeckWoodTrod, ring.ConvertAll(k => Stave(k, ShipPlan.Rail - 0.01f, 0.01f)), _ => 0.15f, _ => 0.05f, Vector3.up);
-        for (int n = 1; n < 4; n++)
+        for (int n = 1; n < 3; n++)
         {
-            float k = Mathf.Lerp(first, last, n / 4f);
+            float k = Mathf.Lerp(first, last, n / 3f);
             var way = (Stave(k + 0.1f, 0f, 0f) - Stave(k - 0.1f, 0f, 0f)).normalized;
             for (int turn = -1; turn <= 1; turn++) ShipMadeRig.Served(w, Stave(k, ShipPlan.Rail - 0.01f, 0.01f) + way * (0.03f * turn), way);
         }
