@@ -12,6 +12,7 @@ public static class AllNew
         new("slow-sun", "the slow sun at dusk and dawn"),
         new("beach", "the beach and the shallows"),
         new("raft-made", "the raft made a home"),
+        new("pulled-up", "a raft heaved up the sand stays, and one left half in the water is found further round the shore"),
         new("left-safe", "a raft lost off an island washes up on it"),
         new("ship-made", "the crew's ship as a home"),
         new("home-village-made", "the home village as made"),

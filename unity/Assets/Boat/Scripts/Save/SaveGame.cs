@@ -36,6 +36,7 @@ public class SaveGame
     public float anchorOut;
     public Vector3 anchorStone;
     public bool anchorOnBed;
+    public byte raftSand;
     public List<CrewPlace> crew = new();
     public int tiedTo = -1;
     public float tieLength;
@@ -127,6 +128,7 @@ public class SaveGame
         public float anchorOut;
         public Vector3 anchorStone;
         public bool anchorOnBed;
+        public byte sand;
     }
 
     [System.Serializable]

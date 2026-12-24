@@ -1,0 +1,175 @@
+// A raft on the sand (#1705, -pulled-up): heaved by one or two up a plain beach she comes in tugs, drops, and lies still through anything until hands take her down; left half in the water she knocks and slips a hand's breadth a wave for a minute before the sea has her, dry or on the waking cay never; and round every wild island of three worlds the way she goes stays off the land, ends on dry sand that can be walked to, and is short enough.
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+public class PulledUpTests
+{
+    const float Dt = 0.02f, Slope = 1f / 6f;
+    static readonly BoatDesign raft = BoatDesign.Raft;
+    static float time;
+
+    static float Beach(Vector2 p) => p.y * Slope;
+
+    static PulledUp.Sand Calm(float waves = 0f, System.Func<Vector2, bool> blocked = null) =>
+        new(Beach, p => Mathf.Max(waves * Mathf.Sin(time * 2f * Mathf.PI / 5f), -5f), 0f, raft.depth - 0.09f, blocked);
+
+    static Vector3 Landed(float middle = 0f) => new(0f, Mathf.Max(Beach(new Vector2(0f, middle)), -0.09f) + raft.depth, middle);
+
+    static (float seconds, float metres, PulledUp rules) Heave(int people, Vector2 way, PulledUp rules, Vector3 from, float most = 60f)
+    {
+        time = 0f;
+        var at = from;
+        for (float t = 0f; t < most; t += Dt, time += Dt)
+        {
+            rules.Step(at, Quaternion.identity, people, way, Calm(), Dt);
+            if (!rules.Kinematic) return (t, (at - from).magnitude, rules);
+            at = rules.At;
+            if (rules.Now == PulledUp.Lies.Up && rules.Thuds > 0 && way.y > 0f) return (t, (at - from).magnitude, rules);
+        }
+        return (-1f, (at - from).magnitude, rules);
+    }
+
+    [Test]
+    public void OneHeavesHerUpInAFewSecondsAndTwoInHalfTheTime()
+    {
+        var one = Heave(1, Vector2.up, new PulledUp(raft), Landed());
+        var two = Heave(2, Vector2.up, new PulledUp(raft), Landed());
+        TestContext.Out?.WriteLine($"one {one.seconds:0.0} s, {one.metres:0.0} m, {one.rules.Tugs} tugs; two {two.seconds:0.0} s");
+        Assert.That(one.seconds, Is.InRange(4f, 14f));
+        Assert.That(two.seconds / one.seconds, Is.InRange(0.35f, 0.7f));
+        Assert.AreEqual(1, one.rules.Thuds, "she drops once and the hands let go");
+        Assert.Greater(Beach(new Vector2(0f, one.rules.At.z - 2f)), PulledUp.Clear - 0.01f, "her lower end is clear of the wash");
+    }
+
+    [Test]
+    public void PulledUpSheDoesNotMoveInAnySeaUntilHandsTakeHerDown()
+    {
+        var up = Heave(1, Vector2.up, new PulledUp(raft), Landed()).rules;
+        var lay = (up.At, up.Turned);
+        for (int i = 0; i < 20000; i++, time += Dt) up.Step(up.At, up.Turned, 0, Vector2.zero, Calm(4f), Dt);
+        Assert.AreEqual(lay, (up.At, up.Turned));
+        Assert.Less(up.Wet, 0.5f, "her logs dry");
+        int before = up.Tugs;
+        var down = Heave(1, Vector2.down, up, up.At);
+        Assert.AreEqual(PulledUp.Lies.Free, up.Now, "she floats, and the sea has her as any boat");
+        Assert.Greater(down.seconds, 0f);
+        Assert.Less(up.Tugs - before, 12);
+    }
+
+    [Test]
+    public void SavedAndLoadedSheLiesWhereSheLay()
+    {
+        var up = Heave(1, Vector2.up, new PulledUp(raft), Landed()).rules;
+        var loaded = new PulledUp(raft);
+        loaded.Lay(up.Now, up.At, up.Turned);
+        for (int i = 0; i < 500; i++) loaded.Step(loaded.At, loaded.Turned, 0, Vector2.zero, Calm(3f), Dt);
+        Assert.AreEqual((up.At, up.Turned, PulledUp.Lies.Up), (loaded.At, loaded.Turned, loaded.Now));
+    }
+
+    [Test]
+    public void WetLogsAreHeavierDownhillIsEasierAndATreeStopsHer()
+    {
+        Assert.Less(PulledUp.StrideFor(1, 1f, 0.15f), PulledUp.StrideFor(1, 0f, 0.15f));
+        Assert.Greater(PulledUp.StrideFor(1, 1f, -0.15f), PulledUp.StrideFor(1, 1f, 0.15f) * 1.5f);
+        Assert.AreEqual(PulledUp.StrideFor(2, 0f, 0f), PulledUp.StrideFor(5, 0f, 0f), "no more than two find room for their hands");
+        var rules = new PulledUp(raft);
+        for (int i = 0; i < 200; i++) rules.Step(Landed(), Quaternion.identity, 1, Vector2.up, Calm(0f, _ => true), Dt);
+        Assert.AreEqual(0, rules.Tugs);
+        Assert.IsFalse(PulledUp.Can(BoatDesign.Ship) || PulledUp.Can(BoatDesign.Canoe));
+    }
+
+    static (float knock, float taken, float slipped, int knocks) Left(float waves, bool never, float minutes)
+    {
+        var rules = new PulledUp(raft);
+        var at = Landed(0.5f);
+        var from = at;
+        var going = Vector3.zero;
+        time = 0f;
+        float knock = -1f;
+        for (; time < minutes * 60f; time += Dt)
+        {
+            rules.Step(at, Quaternion.identity, 0, Vector2.zero, Calm(waves), Dt);
+            var (push, _) = rules.HalfIn(at, Quaternion.identity, going, 0f, true, true, never, Calm(waves), Dt);
+            if (knock < 0f && rules.Knocks > 0) knock = time;
+            if (rules.Now == PulledUp.Lies.Taken) return (knock, time, (at - from).magnitude, rules.Knocks);
+            going += push * Dt;
+            at += going * Dt;
+        }
+        return (knock, -1f, (at - from).magnitude, rules.Knocks);
+    }
+
+    [Test]
+    public void HalfInTheWaterSheWarnsForAMinuteBeforeTheSeaHasHer()
+    {
+        var left = Left(0.3f, false, 10f);
+        TestContext.Out?.WriteLine($"first knock {left.knock:0} s, taken {left.taken:0} s, slipped {left.slipped:0.0} m in {left.knocks} knocks");
+        Assert.That(left.knock, Is.InRange(0f, 10f));
+        Assert.GreaterOrEqual(left.taken - left.knock, PulledUp.WarnsFor - 0.1f);
+        Assert.GreaterOrEqual(left.knocks, PulledUp.WarnsWaves);
+        Assert.That(left.slipped / left.knocks, Is.InRange(0.05f, 0.13f), "a hand's breadth a wave");
+    }
+
+    [Test]
+    public void DryOrOnTheWakingCayTheSeaNeverHasHer()
+    {
+        Assert.AreEqual((-1f, -1f, 0), (Left(0f, false, 5f).knock, Left(0f, false, 5f).taken, Left(0f, false, 5f).knocks));
+        var cay = Left(0.3f, true, 20f);
+        Assert.Less(cay.taken, 0f);
+        Assert.Greater(cay.knocks, 100, "it is seen and heard there");
+        Assert.Less(cay.slipped, PulledUp.NeverPast + 0.15f);
+    }
+
+    [Test]
+    public void TheHandsTellAHeaveFromAClimbAboard()
+    {
+        var two = new TwoHandsOn();
+        Assert.AreEqual(TwoHandsOn.Does.Nothing, two.Step(true, false, true, true, 0.02f));
+        Assert.AreEqual(TwoHandsOn.Does.Heaves, two.Step(true, true, true, true, 0.1f));
+        two.Spend();
+        Assert.AreEqual(TwoHandsOn.Does.Nothing, two.Step(true, true, false, true, 1f), "both must open first");
+        two.Step(false, false, false, true, 0.02f);
+        two.Step(false, true, true, true, 0.02f);
+        Assert.AreEqual(TwoHandsOn.Does.Boards, two.Step(false, false, false, true, 0.02f), "a tap climbs aboard");
+        two.Step(false, false, false, true, 0.02f);
+        two.Step(false, true, true, true, 0.02f);
+        Assert.AreEqual(TwoHandsOn.Does.Boards, two.Step(false, true, false, true, TwoHandsOn.Together), "so does one hand held");
+        two.Step(false, false, false, true, 0.02f);
+        Assert.AreEqual(TwoHandsOn.Does.Nothing, two.Step(true, true, true, false, 0.02f), "not looking at her");
+    }
+
+    [Test]
+    public void RoundEveryWildIslandSheComesToSandThatCanBeWalkedTo([Values(1, 2, 3)] int seed)
+    {
+        var plans = new List<IslandPlan>();
+        IslandPlan.Near(seed, World.HomeCentre, 30000f, plans);
+        plans = plans.Where(p => p.kind is IslandKind.High or IslandKind.Cay).Take(16).ToList();
+        int asked = 0, elsewhere = 0, dry = 0;
+        float longest = 0f;
+        foreach (var plan in plans)
+        {
+            var shore = RaftRound.ShoreOf(plan, 0f);
+            for (int k = 0; k < shore.Length; k += 60)
+            {
+                if (!shore[k].sand) continue;
+                var from = shore[k].edge + shore[k].way * 12f;
+                var round = RaftRound.From(plan, from, Vector2.zero);
+                asked++;
+                longest = Mathf.Max(longest, round.Takes);
+                if (round.Walk > 0f) elsewhere++;
+                if (plan.Height(round.Ends) > 0.6f) dry++;
+                Assert.Less((round.After(0f).at - from).magnitude, 0.01f, "from where she was");
+                Assert.IsTrue(round.After(round.Takes).there && round.After(round.Takes).at == round.Ends);
+                for (float t = 0f; t < round.Takes; t += 2f)
+                    Assert.Less((round.After(t + 2f).at - round.After(t).at).magnitude, 6f, "she goes, she does not jump");
+                for (float t = 0f; t < round.Takes * 0.8f; t += 5f) Assert.Less(plan.Height(round.After(t).at), 2f);
+            }
+        }
+        TestContext.Out?.WriteLine($"seed {seed}: {asked} asked, {elsewhere} elsewhere, {dry} dry, longest {longest:0} s");
+        Assert.Greater(asked, 10);
+        Assert.AreEqual(asked, dry);
+        Assert.LessOrEqual(longest, RaftRound.MostTime);
+        Assert.Greater(elsewhere, asked * 6 / 10);
+    }
+}

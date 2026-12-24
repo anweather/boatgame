@@ -32,7 +32,8 @@ public sealed class BoatAfloat
         shovesDone.Clear();
     }
 
-    public bool Resting { get; private set; }
+    public bool Settled { get; private set; }
+    public bool Resting => Settled || boat.OnSand.Still;
     public const float RestAfter = 15f, RestStill = 0.3f;
     Vector3 restAt;
     float restYaw, restAfloat, stillSince = -1f;
@@ -43,7 +44,7 @@ public sealed class BoatAfloat
 
     internal void Unrested()
     {
-        Resting = false;
+        Settled = false;
         stillSince = -1f;
     }
 
@@ -52,7 +53,7 @@ public sealed class BoatAfloat
         var body = boat.Body;
         if (boat.Stowed || boat.remote || boat.LashedTo != null || body == null) return;
         Weigh();
-        Resting = true;
+        Settled = true;
         restAt = boat.transform.position;
         restYaw = boat.transform.eulerAngles.y;
         restAfloat = boat.Hull != null && boat.Hull.Water.Loaded ? boat.Hull.Water.Afloat(body.mass) : 0f;
@@ -72,8 +73,8 @@ public sealed class BoatAfloat
     public void Stir()
     {
         stillSince = -1f;
-        if (!Resting) return;
-        Resting = false;
+        if (!Settled) return;
+        Settled = false;
         wakeAsked = false;
         if (boat.Hull != null) boat.Hull.enabled = true;
         var body = boat.Body;
@@ -268,7 +269,11 @@ public sealed class BoatAfloat
         Jumped();
     }
 
-    public void Jumped() => boat.Lashing.Jumped();
+    public void Jumped()
+    {
+        boat.OnSand.Forget();
+        boat.Lashing.Jumped();
+    }
 
     public Vector3 Floating(ISeaLevel sea, Vector3 at)
     {

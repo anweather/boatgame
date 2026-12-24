@@ -94,6 +94,7 @@ public partial class PauseMenu
                 save.tiedTo = OwnRafts.PostNumber(raft.Afloat.TiedTo);
                 save.tieLength = raft.Afloat.TieLength;
             }
+            if (raft != null) save.raftSand = raft.OnSand.Told;
             if (raft != null && raft.Bilge != null) save.raftWater = raft.Bilge.Water;
             if (raft != null && raft.Anchor != null)
             {

@@ -84,7 +84,7 @@ public class OwnRafts : MonoBehaviour
                 From(c.Feet);
                 swims |= c.InWater;
             }
-        bool leftAlone = !afloat && !swims && raft.Afloat.TiedTo == null && !raft.Anchor.Holding && GroundAt(new Vector2(at.x, at.z)) < -RaftAshore.DeepUnder;
+        bool leftAlone = !afloat && !swims && raft.Afloat.TiedTo == null && !raft.Anchor.Holding && !raft.OnSand.Still && GroundAt(new Vector2(at.x, at.z)) < -RaftAshore.DeepUnder;
         if (!ashore.Step(leftAlone, nearest, GameClock.Step)) return;
         int seed = Islands.Instance != null ? Islands.Instance.seed : 1;
         IslandPlan.Near(seed, new Vector2(ear.x, ear.z), 50f, near);
@@ -412,7 +412,7 @@ public class OwnRafts : MonoBehaviour
             if (r == null || r.Stowed) continue;
             list.Add(new SaveGame.OwnRaft { owner = Book.OwnerOf(i) ?? "", raft = i, at = r.transform.position, turn = r.transform.rotation, tiedTo = PostNumber(r.Afloat.TiedTo), tieLength = r.Afloat.TieLength, water = r.Bilge != null ? r.Bilge.Water : 0f,
                 cloth = (int)r.Rig.Cloth, mastBroken = r.Rig.NeedsAMast, sailSet = r.Sail != null ? r.Sail.set : 0f, sheet = r.Sail != null ? r.Sail.sheet : 0f, rudder = r.Rudder != null ? r.Rudder.set : 0f,
-                anchorOut = r.Anchor != null && !r.Gear.ConeOnLine ? r.Anchor.Out : 0f, anchorStone = r.Anchor != null ? r.Anchor.Stone : Vector3.zero, anchorOnBed = r.Anchor != null && r.Anchor.OnBed });
+                anchorOut = r.Anchor != null && !r.Gear.ConeOnLine ? r.Anchor.Out : 0f, anchorStone = r.Anchor != null ? r.Anchor.Stone : Vector3.zero, anchorOnBed = r.Anchor != null && r.Anchor.OnBed, sand = r.OnSand.Told });
         }
         return list;
     }
@@ -511,6 +511,7 @@ public class OwnRafts : MonoBehaviour
                 if (owner != o.owner) Debug.Log($"OWN RAFT {o.raft + 1} saved as {(string.IsNullOrEmpty(o.owner) ? "no one's" : o.owner + "'s")}: now {(owner == null ? "no one's, for the bell to bring" : owner + "'s")}");
                 Book.Set(o.raft, owner);
                 Lay(rafts[o.raft], o.at, o.turn);
+                rafts[o.raft].OnSand.LayAsSaved(o.sand, o.at, o.turn);
                 var r = rafts[o.raft];
                 r.Afloat.Flood(o.water);
                 r.Afloat.ShowTie(o.tiedTo == TiedToHerMooring ? null : PostNumbered(o.tiedTo), o.tieLength);

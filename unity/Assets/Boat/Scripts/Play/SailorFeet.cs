@@ -138,6 +138,7 @@ public partial class Sailor
             Board(gangway.Ship, gangway.Ship.transform.TransformPoint(gangway.InboardLocal));
             return;
         }
+        if (PulledUp.On && HeaveRaft(heading, hand, ref took, dt)) return;
         if (ShoveBoat(heading)) heading = Vector3.zero;
         Going = Swimming || InAir ? 1f : GoingAt(heading, ground, look, underfoot);
         float speed = SailorSums.AfootSpeed(Swimming, Hauls, swimSpeed, Running && Carrying == 0, swimsHard, WashUp.Slowest, Weary, landSpeed, RunsBy, Going, Rest.Pace(Pose), wadeSpeed, depth);
@@ -309,9 +310,9 @@ public partial class Sailor
         return on;
     }
 
-    Vector3? GripAfoot(int i, Vector3 head, Quaternion turned) => Digging ? sandAt[i] : HangingOn != null && held[i]
+    Vector3? GripAfoot(int i, Vector3 head, Quaternion turned) => HeaveHand(i) ?? (Digging ? sandAt[i] : HangingOn != null && held[i]
         ? SailorDeeds.HangHand(HangingOn.transform.TransformPoint(HangAt), turned, i)
-        : Swimming ? null : HeldAfoot(i, head, turned) ?? Touching(i, head, Quaternion.Euler(0f, Body, 0f)) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f), Quaternion.Euler(pitch, yaw, 0f));
+        : Swimming ? null : HeldAfoot(i, head, turned) ?? Touching(i, head, Quaternion.Euler(0f, Body, 0f)) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f), Quaternion.Euler(pitch, yaw, 0f)));
 
     sealed class OnItsFeet : WayOfBeing
     {

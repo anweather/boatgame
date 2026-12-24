@@ -90,6 +90,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         if (here && Boat.Body != null && !Boat.Stowed && Boat.LashedTo == null) TakeOver();
         if (here) ease.Stop();
         else if (Boat.Body != null && !Boat.Stowed && Boat.LashedTo == null) GiveUp();
+        if (!here) Boat.OnSand.GivenAway();
         HoldStillWhenRunElsewhere();
         if (here && keepings.Value.written)
         {
@@ -440,6 +441,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         if (k.slams != heardSlams) Boat.Afloat.HeardSlam(k.slam);
         heardStrikes = k.strikes;
         heardSlams = k.slams;
+        Boat.OnSand.Hear(k);
     }
 
     void HeardAll()

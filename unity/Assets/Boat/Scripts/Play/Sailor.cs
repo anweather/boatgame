@@ -273,6 +273,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public void Board(Boat b)
     {
         for (int i = 0; i < 2; i++) LetGo(i);
+        LetGoOfRaft();
         if (boat != null) boat.Crew.Remove(this);
         Flying = false;
         Climbing = -1;
@@ -651,7 +652,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     {
         float up = boat != null ? EyesAboard : standHeight, settles = SailorDeeds.Settles(GameClock.StepAtMost(0.05f));
         restLowered = up - Rest.Eyes(Pose, boat != null, up);
-        lowered = Mathf.Lerp(lowered, restLowered + (boat != null ? lean : 0f), settles);
+        lowered = Mathf.Lerp(lowered, restLowered + (boat != null || Heaving ? lean : 0f), settles);
         backBy = Mathf.Lerp(backBy, Rest.Back(Pose), settles);
         var headBack = SailorDeeds.HeadBack(BodyYaw, backBy);
         foreach (var way in Ways)

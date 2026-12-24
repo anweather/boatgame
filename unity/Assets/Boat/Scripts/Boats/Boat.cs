@@ -49,6 +49,7 @@ public class Boat : MonoBehaviour, ILandBoat
     BoatLook look;
     BoatGear gear;
     BoatHarpoon harpoon;
+    BoatOnSand onSand;
 
     public BoatAfloat Afloat => afloat ??= new BoatAfloat(this);
     public BoatLashing Lashing => lashing ??= new BoatLashing(this);
@@ -59,6 +60,7 @@ public class Boat : MonoBehaviour, ILandBoat
     public BoatLook Look => look ??= new BoatLook(this);
     public BoatGear Gear => gear ??= new BoatGear(this);
     public BoatHarpoon Harpoon => harpoon ??= new BoatHarpoon(this);
+    public BoatOnSand OnSand => onSand ??= new BoatOnSand(this);
 
     public BoatStep Step { get; private set; }
     public Sail Sail => Step?.Sail;
@@ -85,6 +87,7 @@ public class Boat : MonoBehaviour, ILandBoat
         {
             var k = BoatKeepings.Of(Step, Helm.PegHeading, Helm.PegByWheel, Body != null ? Body.linearVelocity : Vector3.zero, Body != null ? Body.angularVelocity : Vector3.zero);
             if (Harpoon.Fitted) Harpoon.Into(ref k);
+            if (OnSand.Able) OnSand.Into(ref k);
             return k;
         }
     }
@@ -94,6 +97,8 @@ public class Boat : MonoBehaviour, ILandBoat
         kept.Into(Step);
         Helm.KeepPeg(kept.pegHeading, kept.pegByWheel);
         if (Harpoon.Fitted) Harpoon.Keep(kept);
+        OnSand.Hear(kept);
+        OnSand.Lay(kept.sand, transform.position, transform.rotation);
         if (Body == null || Body.isKinematic) return;
         Body.linearVelocity = kept.going;
         Body.angularVelocity = kept.spin;
@@ -140,6 +145,7 @@ public class Boat : MonoBehaviour, ILandBoat
     {
         if (stow == stowed) return;
         Afloat.Unrested();
+        OnSand.Forget();
         stowed = stow;
         if (stow)
         {
@@ -242,7 +248,9 @@ public class Boat : MonoBehaviour, ILandBoat
         }
         Harpoon.Step(dt, sea);
         if (WheelOrders.SailsFrom(design)) Helm.WorkTheWheel(dt);
-        if (Afloat.Resting)
+        if (islands == null) islands = FindFirstObjectByType<Islands>();
+        if (LashedTo == null && OnSand.Step(sea, dt)) return;
+        if (Afloat.Settled)
         {
             if (!Afloat.Roused)
             {
@@ -302,6 +310,7 @@ public class Boat : MonoBehaviour, ILandBoat
     {
         using var cost = Cost.Of("Boat.Update");
         if (Stowed) return;
+        OnSand.Sound();
         Rowing.KeepPace();
         Gear.ShowTiller();
         Rowing.ShowOars();
@@ -313,7 +322,7 @@ public class Boat : MonoBehaviour, ILandBoat
         using var cost = Cost.Of("Boat.LateUpdate");
         if (Stowed) return;
         Harpoon.Show();
-        if (Afloat.Resting && !remote && Afloat.restShown++ > 5)
+        if (Afloat.Settled && !remote && Afloat.restShown++ > 5)
         {
             Gear.ShowPainter();
             if (Bilge != null && Bilge.Floored)
