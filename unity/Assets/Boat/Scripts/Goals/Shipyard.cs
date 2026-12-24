@@ -39,7 +39,6 @@ public enum ShipOrderState
 
 public sealed class Shipyard
 {
-    public const int JobsForAWord = 2;
     public const int AnHour = 3, LeastBoatwrights = 1, RaftSize = 1, CanoeSize = 1, ShipSize = 3;
     public const string NoShipsBuilt = "this yard builds no ships", NotOffered = "not done at this yard";
 
@@ -75,7 +74,7 @@ public sealed class Shipyard
             foreach (var (good, count) in YardOffers.HulksStock) salvage.Add(good, count);
     }
 
-    public int Stands(Journal journal) => journal.Standing(city) + (wordFrom >= 0 ? journal.Standing(wordFrom) / JobsForAWord : 0);
+    public int Stands(Journal journal) => journal.Standing(city) + (wordFrom >= 0 ? journal.Standing(wordFrom) : 0);
 
     public ShipOrderState state => paidAt.Count > 0 ? ShipOrderState.Building : launched > 0 ? ShipOrderState.Launched : ShipOrderState.None;
 
