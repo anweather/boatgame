@@ -110,7 +110,7 @@ public static class LevelTool
                 if (turn > EndTurn && (i == 1 || i + 2 == p.Count)) { endsBack++; if (said.Count < 6) said.Add($"{Name(s)} its end {turn:0} deg back at {Where(plan, at)}"); }
             }
         }
-        var corners = CityJoins.CornersOutside(plan);
+        var corners = CityCornersInside.CornersOutside(plan);
         if (plan.wall != null)
             foreach (var s in plan.streets)
                 if (!s.island && s.rank == RoadRank.Major)

@@ -88,7 +88,7 @@ public static class CityWalls
             bool took = false;
             foreach (var loop in CityWallLoops.OutAndBackIn(plan, wall, false))
             {
-                if (loop.length <= CityJoins.OutsideMost) continue;
+                if (loop.length <= CityCornersInside.OutsideMost) continue;
                 var trial = new List<WallPoint>(taken);
                 trial.AddRange(loop.points);
                 if (!TookIn(site, beyond, outer, trial)) continue;

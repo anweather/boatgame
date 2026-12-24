@@ -200,13 +200,13 @@ public static class CityLayouts
         plan.doorQuays = CityYard.DoorQuays(shape, plan);
         CityRowFill.MainMarked(w);
         plan.wall = CityWalls.Lay(shape, plan, line => w.Lay(line, CityStreetKind.Lane, RoadRank.Lane, null));
-        CityJoins.InsideTheWall(w);
+        CityCornersInside.InsideTheWall(w);
         plan.offTheWall = CityRehoused.OffTheWall(w);
         plan.places.gates = CityPlaces.GateYards(w);
         CityWords.GateSigns(w);
         CityFurnishing.Furnish(w);
         CityRehoused.OffCliffsAtTheEnd(w);
-        CityJoins.Unhook(w);
+        CityHooks.Unhook(w);
         plan.offTheStreets = CityRehoused.OffTheStreets(w);
         if (CityFronting.Fronting(w, FrontingTries) > 0) CityWords.NameAll(w);
         plan.offTheStreets += CityRehoused.HousedElsewhere(w, p => !CityFronting.Fronts(plan, p), "no street", q => CityFronting.Fronts(plan, q));
