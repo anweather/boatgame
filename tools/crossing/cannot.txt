@@ -15,3 +15,4 @@ Land/Raising/GroundPoints.cs cuts the squares of an island that is raised, by th
 Land/Raising/MadeWhole.cs fills an island by its raising steps, which a page does not have
 Kit/PaintingFile.cs reads and writes files, and a page has none of its own
 City/Game/HomeVillageShapes.cs is begun on a worker's thread as the game starts (LowWork) and waited for, and a page has one thread
+City/Game/ThreeCities.cs lays the whole world's islands and cities out to hand them to the rule, which asks the grown home island's ground (GrownHome), made ahead by workers

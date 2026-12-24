@@ -15,7 +15,7 @@ test.after(() => rmSync(folder, { recursive: true }));
 const x64 = process.arch === 'arm64' ? 'an ARM processor casts a number too large to the nearest whole one, and an x64, the players\' own, to the least: held on the PC and in the cloud' : skip;
 
 test('a thousand steps, the corners of C# and the page\'s rules are .NET\'s to the bit', { skip: x64 }, () => {
-  const net = join(folder, 'net.bin'), with_ = ['Thousand', 'Corners', 'Learnt', 'Rules', 'OwnBodyRun', 'SittingRun'];
+  const net = join(folder, 'net.bin'), with_ = ['Thousand', 'Corners', 'Learnt', 'Rules', 'OwnBodyRun', 'SittingRun', 'ThreeRun'];
   const made = spawnSync('dotnet', ['build', join(here, 'Same'), '-c', 'Release', '-o', join(here, 'build/same'), '-v', 'q', '--nologo'], { encoding: 'utf8' });
   assert.equal(made.status, 0, made.stdout);
   assert.equal(spawnSync('dotnet', [join(here, 'build/same/same.dll'), net]).status, 0);

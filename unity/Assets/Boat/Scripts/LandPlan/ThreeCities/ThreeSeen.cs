@@ -1,4 +1,4 @@
-// What a crew can see of the three cities before it has been there, as plain answers to "is it seen from here now?" (D67, proposed): the peak's foot, its top floating over the sea's edge, or by night a star too low that does not move; the thread of smoke over the hollow's hill; the lamps under a raft over the bank of the deep. The world is a ball, so the sea's edge hides what is far (radius in metres, 0 for a flat one); the air, the clouds and the wind are handed in (ThreeSky). No chance in it: the same place at the same moment always answers the same. In the browser's subset.
+// What a crew can see of the three cities before it has been there, as plain answers to "is it seen from here now?" (D67, proposed): the peak's foot, its top floating over the sea's edge, or by night a star too low that does not move; the thread of smoke over the hollow's hill; the lamps under a raft over the bank of the deep. The world is a ball, so the sea's edge hides what is far: how far off that edge is and how much is lost behind it is handed in by whoever knows the world's shape (ThreeCurve), and so are the air, the clouds and the wind (ThreeSky). No chance in it: the same place at the same moment always answers the same. In the browser's subset.
 using UnityEngine;
 
 public enum PeakAs
@@ -21,28 +21,26 @@ public sealed class ThreeSky
     public float hour = 12f, sunHigh = 45f, air = 60000f, cloudsHere, cloudsHalfWay, storm, wind, sea;
 }
 
+public sealed class ThreeCurve
+{
+    public System.Func<float, float> horizon, drop;
+
+    public float Hidden(float away, float eye) => drop(Mathf.Max(0f, away - horizon(eye)));
+
+    public float SeenTo(float top, float eye) => horizon(eye) + horizon(top);
+
+    public float Degrees(float top, float away, float eye) => Mathf.Atan2(top - Hidden(away, eye), away) * Mathf.Rad2Deg;
+}
+
 public static class ThreeSeen
 {
-    public static float SeaEdge(float height, float radius) => radius <= 0f ? float.PositiveInfinity : Mathf.Sqrt(2f * radius * Mathf.Max(0f, height));
+    static float AirLeaves(float away, float air) => air <= 0f ? 0f : Mathf.Exp(-away / air);
 
-    public static float Hidden(float away, float eye, float radius)
+    static bool Dark(ThreeSky sky) => sky.sunHigh < ThreeNumbers.DarkBelow;
+
+    public static PeakAs Peak(ThreeSite peak, Vector2 eye, float height, ThreeCurve curve, ThreeSky sky)
     {
-        if (radius <= 0f) return 0f;
-        float past = Mathf.Max(0f, away - SeaEdge(eye, radius));
-        return past * past / (2f * radius);
-    }
-
-    public static float SeenTo(float top, float eye, float radius) => SeaEdge(eye, radius) + SeaEdge(top, radius);
-
-    public static float Degrees(float top, float away, float eye, float radius) => Mathf.Atan2(top - Hidden(away, eye, radius), away) * Mathf.Rad2Deg;
-
-    public static float AirLeaves(float away, float air) => air <= 0f ? 0f : Mathf.Exp(-away / air);
-
-    public static bool Dark(ThreeSky sky) => sky.sunHigh < ThreeNumbers.DarkBelow;
-
-    public static PeakAs Peak(ThreeSite peak, Vector2 eye, float height, float radius, ThreeSky sky)
-    {
-        float away = World.Distance(eye, peak.at), hidden = Hidden(away, height, radius), left = AirLeaves(away, sky.air);
+        float away = World.Distance(eye, peak.at), hidden = curve.Hidden(away, height), left = AirLeaves(away, sky.air);
         bool clear = sky.cloudsHere < ThreeNumbers.FewClouds && (away < ThreeNumbers.NearUnderCloud || sky.cloudsHalfWay < ThreeNumbers.FewClouds) && sky.storm < ThreeNumbers.FewClouds;
         if (Dark(sky)) return clear && left >= ThreeNumbers.StarNoticed && ThreeNumbers.PeakTown > hidden ? PeakAs.Star : PeakAs.Nothing;
         if (sky.sunHigh < ThreeNumbers.SunIsUp) return PeakAs.Nothing;
@@ -52,13 +50,13 @@ public static class ThreeSeen
         return ThreeNumbers.PeakFoot > hidden && away < ThreeNumbers.NearUnderCloud ? PeakAs.Foot : PeakAs.Nothing;
     }
 
-    public static float SmokeStands(float wind) => ThreeNumbers.SmokeOver * Mathf.Clamp01(1f - wind / ThreeNumbers.SmokeStandsBelow);
+    static float SmokeStands(float wind) => ThreeNumbers.SmokeOver * Mathf.Clamp01(1f - wind / ThreeNumbers.SmokeStandsBelow);
 
-    public static bool Smoke(ThreeSite hollow, Vector2 eye, float height, float radius, ThreeSky sky)
+    public static bool Smoke(ThreeSite hollow, Vector2 eye, float height, ThreeCurve curve, ThreeSky sky)
     {
         float away = World.Distance(eye, hollow.at), stands = SmokeStands(sky.wind);
         if (stands < ThreeNumbers.SmokeOver * 0.25f || sky.sunHigh < ThreeNumbers.SunIsUp || sky.storm >= ThreeNumbers.SmokeRain) return false;
-        return away <= ThreeNumbers.SmokeSeenTo && AirLeaves(away, sky.air) >= ThreeNumbers.Noticed && ThreeNumbers.HollowHill + stands > Hidden(away, height, radius);
+        return away <= ThreeNumbers.SmokeSeenTo && AirLeaves(away, sky.air) >= ThreeNumbers.Noticed && ThreeNumbers.HollowHill + stands > curve.Hidden(away, height);
     }
 
     public static LampsAs Lamps(ThreeSite deep, Vector2 boat, float pace, ThreeSky sky)

@@ -185,6 +185,7 @@ public static class Rules
         all.AddRange(Lived());
         OwnBodyRun.Go(all);
         SittingRun.Go(all);
+        ThreeRun.Go(all);
         return all;
     }
 }

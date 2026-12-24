@@ -27,6 +27,8 @@ public static class ThreeCities
         }
     }
 
+    public static ThreeCurve Curve => new() { horizon = WorldShapes.Now.Horizon, drop = away => WorldShapes.Now.Drop(away, 0f) };
+
     public static ThreeWorld WorldOf(int worldSeed, PaceSettings pace)
     {
         var handMade = IslandWorld.Current.HandMade(worldSeed);
@@ -77,9 +79,9 @@ public static class ThreeCities
         };
     }
 
-    public static PeakAs PeakNow(int worldSeed, ThreeSites sites, Vector2 eye, float height, double world, PaceSettings pace, WeatherCells.Systems systems) => ThreeSeen.Peak(sites.peak, eye, height, WorldShapes.Now.Radius, SkyAt(worldSeed, eye, sites.peak.at, world, pace, systems));
+    public static PeakAs PeakNow(int worldSeed, ThreeSites sites, Vector2 eye, float height, double world, PaceSettings pace, WeatherCells.Systems systems) => ThreeSeen.Peak(sites.peak, eye, height, Curve, SkyAt(worldSeed, eye, sites.peak.at, world, pace, systems));
 
-    public static bool SmokeNow(int worldSeed, ThreeSites sites, Vector2 eye, float height, double world, PaceSettings pace, WeatherCells.Systems systems) => ThreeSeen.Smoke(sites.hollow, eye, height, WorldShapes.Now.Radius, SkyAt(worldSeed, eye, sites.hollow.at, world, pace, systems));
+    public static bool SmokeNow(int worldSeed, ThreeSites sites, Vector2 eye, float height, double world, PaceSettings pace, WeatherCells.Systems systems) => ThreeSeen.Smoke(sites.hollow, eye, height, Curve, SkyAt(worldSeed, eye, sites.hollow.at, world, pace, systems));
 
     public static LampsAs LampsNow(int worldSeed, ThreeSites sites, Vector2 boat, float boatPace, double world, PaceSettings pace, WeatherCells.Systems systems) => ThreeSeen.Lamps(sites.deep, boat, boatPace, SkyAt(worldSeed, boat, sites.deep.at, world, pace, systems));
 }

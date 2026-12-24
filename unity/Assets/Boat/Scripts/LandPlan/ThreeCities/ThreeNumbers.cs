@@ -14,7 +14,7 @@ public static class ThreeNumbers
 
     public const float OffALane = 400f, Apart = 250f;
 
-    public const float Noticed = 0.3f, HighSunLeaves = 0.7f, LowSun = 8f, SunIsUp = -1f, DarkBelow = -6f, StarNoticed = 0.12f, FewClouds = 0.35f, NearUnderCloud = 14000f;
-    public const float SmokeOver = 200f, SmokeSeenTo = 9000f, SmokeStandsBelow = 1f, SmokeRain = 0.35f;
+    public const float Noticed = 0.2f, HighSunLeaves = 0.7f, LowSun = 8f, SunIsUp = -1f, DarkBelow = -6f, StarNoticed = 0.12f, FewClouds = 0.35f, NearUnderCloud = 14000f;
+    public const float SmokeOver = 200f, SmokeSeenTo = 9000f, SmokeStandsBelow = 2f, SmokeRain = 0.35f;
     public const float LampsRoam = 2500f, LampsFrom = 20f, LampsUntil = 5f, LampsSeaBelow = 3f, AtAnchorBelow = 0.4f;
 }

@@ -17,7 +17,7 @@ public enum ThreeEased
 public sealed class ThreeSite
 {
     public Vector2 at;
-    public float reach, faces, way;
+    public float reach, top, faces, way;
     public int insteadOf = -1, by = -1;
     public ThreeEased eased;
 
@@ -122,7 +122,7 @@ public sealed class ThreeSites
             float worth = PeakWorth(i.at, turn);
             if (by < 0 || turn >= mostTurn || worth >= least || !PeakMayStand(i.at, i.key, From, To)) continue;
             least = worth;
-            best = new ThreeSite { at = i.at, reach = ThreeNumbers.PeakReach, way = turn, by = by, insteadOf = i.key, faces = Bearing(i.at, Home) };
+            best = new ThreeSite { at = i.at, reach = ThreeNumbers.PeakReach, top = ThreeNumbers.PeakTop, way = turn, by = by, insteadOf = i.key, faces = Bearing(i.at, Home) };
         }
         return best;
     }
@@ -139,7 +139,7 @@ public sealed class ThreeSites
                 float worth = PeakWorth(at, turn);
                 if (by < 0 || turn >= mostTurn || worth >= least || !PeakMayStand(at, -1, from, to)) continue;
                 least = worth;
-                best = new ThreeSite { at = at, reach = ThreeNumbers.PeakReach, way = turn, by = by, eased = eased, faces = Bearing(at, Home) };
+                best = new ThreeSite { at = at, reach = ThreeNumbers.PeakReach, top = ThreeNumbers.PeakTop, way = turn, by = by, eased = eased, faces = Bearing(at, Home) };
             }
         return best;
     }
@@ -165,7 +165,7 @@ public sealed class ThreeSites
                     float worth = aside + Mathf.Abs(along - 0.5f) * way.magnitude * 0.5f;
                     if (worth >= least || world.Shore(at, -1) < ThreeNumbers.HollowReach + clear || world.Lane(at) < ThreeNumbers.HollowReach + ThreeNumbers.OffALane) continue;
                     least = worth;
-                    best = new ThreeSite { at = at, reach = ThreeNumbers.HollowReach, way = Turn(world.yard, at, Home), eased = eased, faces = Bearing(at, World.Wrap(on)) };
+                    best = new ThreeSite { at = at, reach = ThreeNumbers.HollowReach, top = ThreeNumbers.HollowHill, way = Turn(world.yard, at, Home), eased = eased, faces = Bearing(at, World.Wrap(on)) };
                 }
         return best;
     }
@@ -183,7 +183,7 @@ public sealed class ThreeSites
                 float worth = back + Mathf.Abs(aside);
                 if (worth >= least || world.Shore(at, -1) < ThreeNumbers.DeepReach + noLand) continue;
                 least = worth;
-                best = new ThreeSite { at = at, reach = ThreeNumbers.DeepReach, way = Turn(EveningDoorPlace.Centre, at, Home), eased = eased, faces = Drop(at) };
+                best = new ThreeSite { at = at, reach = ThreeNumbers.DeepReach, top = -ThreeNumbers.DeepTop, way = Turn(EveningDoorPlace.Centre, at, Home), eased = eased, faces = Drop(at) };
             }
         return best;
     }
