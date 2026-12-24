@@ -545,6 +545,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   each call, and the sky's maps copied by `SetPixelData`.
 - **Quitting by the menu in a build (T95, `QuitByMenuTest`):** `-quit-by-menu <seconds>` quits that many seconds after the
   start as the pause menu's Quit does (`PauseMenu.QuitNow`), alone, as a host or as a guest, with a `QUIT BY MENU` line.
+- **The shaders made ready ahead (`-warm-ahead`, off; `WarmAhead`, `WarmPace`, `ShaderForm`)** and each stop told (`StopsSaid`):
+  `unity/docs/first-met.md`.
 - **The graphics API (T115, T116, the user):** the Windows build starts under Direct3D 11, with Direct3D 12 as the
   fallback (`ProjectSettings.asset`, `WindowsStandaloneSupport`: `0200000012000000`, not automatic); the Editor follows
   the list's first and runs under 11 too. T115 measured 11 6.4% faster in the bench's middle view, its slowest frames

@@ -174,10 +174,11 @@ test('release.mjs --dry-run stops on a build whose stamp names another commit, a
     mkdirSync(build, { recursive: true });
     writeFileSync(path.join(build, 'Boat.exe'), 'a stand-in game');
     const version = versionIn(path.join(tools, '..'));
-    writeStamp(build, { commit: '0'.repeat(40), version, dirty: false, made: new Date(0).toISOString() });
+    writeStamp(build, { commit: '0'.repeat(40), development: true, version, dirty: false, made: new Date(0).toISOString() });
     const run = spawnSync(process.execPath, [path.join(tools, 'make', 'release.mjs'), 'alpha', '--dry-run', '--build', build, '--version', version], { encoding: 'utf8' });
     assert.equal(run.status, 1, run.stdout + run.stderr);
     assert.match(run.stdout, /this release would be refused/);
+    assert.match(run.stdout, /the build is a development build/);
     assert.match(run.stdout, /the build is of 000000000, not HEAD [0-9a-f]{9}: node tools\/make\/build\.mjs first/);
     assert.doesNotMatch(run.stdout, /the checks pass|would tag/);
     assert.deepEqual(readStamp(build).commit, '0'.repeat(40), 'the build folder is left as it was');

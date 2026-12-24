@@ -480,6 +480,7 @@ Materials/TintRatio.cs
 Materials/WetStuff.cs
 Materials/WetWeather.cs
 Materials/WreckPalette.cs
+Measure/FormChapters.cs
 Measure/PassageHelm.cs
 Menu/HandsLearnt.cs
 Menu/HelmShown.cs
@@ -558,16 +559,19 @@ Play/Rest.cs
 Play/SailorIntent.cs
 Play/SailorStates.cs
 Play/ScriptedIntent.cs
+Play/ShaderForm.cs
 Play/SitAsked.cs
 Play/SitTogether.cs
 Play/SitWords.cs
 Play/SittingAsks.cs
+Play/StopLines.cs
 Play/StormOnFoot.cs
 Play/ThirdPerson.cs
 Play/TownStride.cs
 Play/TwoHandsOn.cs
 Play/ViewClear.cs
 Play/Voyage.cs
+Play/WarmPace.cs
 Save/CrewToCome.cs
 Save/FlaxPull.cs
 Save/ISaveFormat.cs

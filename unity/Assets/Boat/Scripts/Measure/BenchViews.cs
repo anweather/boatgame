@@ -146,8 +146,24 @@ public static class BenchViews
         var inv = CultureInfo.InvariantCulture;
         foreach (var hour in hours)
             foreach (var km in offs.Split(','))
-                asked.Add(new BenchView { name = $"city-{km}km-h{hour}", clock = 2400, hour = float.Parse(hour, inv), city = float.Parse(km, inv) * 1000f, weather = Fair });
+                asked.Add(CityView($"city-{km}km-h{hour}", float.Parse(km, inv) * 1000f, float.Parse(hour, inv)));
         return asked;
+    }
+
+    public static BenchView CityView(string name, float off, float hour) => new() { name = name, clock = 2400, hour = hour, city = off, weather = Fair };
+
+    const float NearIsleOff = 150f, NearIsleOver = 2f;
+
+    public static BenchView? NearIsleView(string name, int seed)
+    {
+        if (name != "near-isle" && name != "near-isle-ashore") return null;
+        var isle = IslandPlan.NearIsle(seed);
+        if (isle == null) return null;
+        var home = (World.HomeCentre - isle.centre).normalized;
+        bool ashore = name == "near-isle-ashore";
+        var at = ashore ? isle.centre : isle.centre + home * (isle.half + NearIsleOff);
+        var toward = ashore ? home : -home;
+        return new BenchView { name = name, clock = 2400, hour = 15.5f, at = new Vector3(at.x, ashore ? Mathf.Max(0f, isle.Height(at)) + NearIsleOver : 3f, at.y), yaw = Mathf.Atan2(toward.x, toward.y) * Mathf.Rad2Deg, named = true, weather = Fair };
     }
 
     static int citySeed = int.MinValue;
