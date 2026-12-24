@@ -210,8 +210,6 @@ public sealed class PatchFire
         weather.Step(rain, sun, wind);
     }
 
-    public int Pools => pools.Count;
-
     public Sign SignOf(int i) =>
         set.Burning(i) ? Sign.Flame
         : set.Steams(i) ? Sign.Steam

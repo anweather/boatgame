@@ -107,7 +107,7 @@ public static class IslandRocks
                 if (kind == Kind.Column) Beside(plan, index, rock, made, stems, Ground, verts, tris);
             }
             if (plan.path != null) BesideThePath(plan, made, stems, Ground, verts, tris);
-            if (plan.kind == IslandKind.Tall && plan.tall != null) InTheStream(plan, made, stems, Ground, verts, tris);
+            if (plan.kind == IslandKind.Tall && plan.tall != null) InTheStream(plan, made, Ground, verts, tris);
             if (plan.villageRound > 0f) OnTheHeadlands(plan, made, stems, Ground, verts, tris);
             Weathered(plan, made, Ground, peak, weatherFrom.normalized);
             if (laid.moved)
@@ -310,7 +310,7 @@ public static class IslandRocks
             && (world - t.landingWater).magnitude > LandingClear && (world - t.streamMouth).magnitude > MouthClear;
     }
 
-    static void InTheStream(IslandPlan plan, Made made, WithinReach<Vector2> clearOf, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
+    static void InTheStream(IslandPlan plan, Made made, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
     {
         var t = plan.tall;
         float next = 0f, along = 0f;

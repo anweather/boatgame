@@ -7,8 +7,6 @@ public static class CapTownShown
     static CapTownLight light;
     static Vector3 place;
 
-    public static CapTownLight Light => light;
-
     public static void Show(CapTownLight town, Vector3 at)
     {
         light = town;

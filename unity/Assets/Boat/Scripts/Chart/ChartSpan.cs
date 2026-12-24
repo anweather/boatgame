@@ -16,8 +16,6 @@ public sealed class ChartSpan
 
     public float Height(ChartSettings s) => Width(s) / s.aspect;
 
-    public bool Easing(ChartSettings s) => since < s.easeSeconds;
-
     public void Fit(Chart chart)
     {
         var s = chart.settings;

@@ -212,8 +212,6 @@ public sealed class ValleyChemistry
 
     public Part Coming => !Busy ? Part.Plan : Uphill.Climbing ? Part.Climb : unpackAt < unpacks.Count ? Part.Unpack : Hourly.Waiting > 0 ? Part.Grass : world.CatchUpPending ? Part.CatchUp : switchAt < switches.Count ? Part.Switch : world.TickInProgress ? Part.Slice : Part.Begin;
 
-    public int Waking => unpacks.Count - unpackAt + switches.Count - switchAt;
-
     public bool StepOne(IReadOnlyList<Vector2> players)
     {
         switch (Coming)

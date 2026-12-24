@@ -27,14 +27,6 @@ public static class PalmPlan
         public byte[] rg;
 
         public Vector2 Per => new Vector2(1f / (texel * width), 1f / (texel * height));
-
-        public Vector2 At(Vector2 local)
-        {
-            float x = (local.x - corner.x) / texel - 0.5f, y = (local.y - corner.y) / texel - 0.5f;
-            int i = Mathf.Clamp(Mathf.RoundToInt(x), 0, width - 1), j = Mathf.Clamp(Mathf.RoundToInt(y), 0, height - 1);
-            int k = (j * width + i) * 2;
-            return new Vector2(rg[k] / 255f, rg[k + 1] / 255f);
-        }
     }
 
     public static float Height(int shape) => Mathf.Lerp(5.5f, 9.5f, shape / (float)(Shapes - 1));

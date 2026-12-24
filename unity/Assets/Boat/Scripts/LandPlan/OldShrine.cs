@@ -72,9 +72,6 @@ public sealed class OldShrine
     public Vector2 at, outward, readerRight;
     public float level;
 
-    public Vector3 Front => Local(at + outward * 3.2f, level + 1.6f);
-    public Vector3 Middle => Local(at - outward * Back, level + PlinthHigh + PanelHigh * 0.5f);
-
     Vector2 centre;
 
     Vector3 Local(Vector2 xz, float y) => new(xz.x - centre.x, y, xz.y - centre.y);

@@ -108,7 +108,7 @@ public static class ForestTrees
                 } * Tops(plan, t, xz, h, index, kind, c);
                 float girth = height * Mathf.Lerp(0.085f, 0.12f, U(plan, index, 11)) * (kind == Kind.Aspen ? 0.6f : kind == Kind.Spruce ? 0.8f : 1f);
                 float lean = Mathf.Lerp(0f, 1.5f, U(plan, index, 12)) + slope * 1.5f;
-                Add(plan, t, kind, xz, height, girth, lean, index, near, trees, n, step, drawn, c);
+                Add(plan, kind, xz, height, girth, lean, index, near, trees, n, step, drawn, c);
             }
 
         AddWindfalls(plan, t, trees, n, step, drawn, c);
@@ -116,8 +116,6 @@ public static class ForestTrees
         c.groundSquares = drawn.Count;
         return trees;
     }
-
-    public static float Tops(IslandPlan plan, TallLand t, Vector2 xz, float here, int index, Kind kind) => Tops(plan, t, xz, here, index, kind, new Tally());
 
     static float Tops(IslandPlan plan, TallLand t, Vector2 xz, float here, int index, Kind kind, Tally c)
     {
@@ -205,7 +203,7 @@ public static class ForestTrees
                 var kind = pick < (valley ? 0.6f : 0.4f) ? Kind.Fern : pick < 0.82f ? Kind.Bush : Kind.Sapling;
                 float grow = U(plan, index, 44);
                 float height = kind == Kind.Fern ? Mathf.Lerp(0.55f, 1.1f, grow) : kind == Kind.Bush ? Mathf.Lerp(0.8f, 1.9f, grow) : Mathf.Lerp(2f, 5.5f, grow);
-                Add(plan, t, kind, xz, height, height * 0.1f, Mathf.Lerp(0f, 4f, U(plan, index, 45)), index, near, trees, n, step, drawn, c);
+                Add(plan, kind, xz, height, height * 0.1f, Mathf.Lerp(0f, 4f, U(plan, index, 45)), index, near, trees, n, step, drawn, c);
                 added++;
             }
     }
@@ -336,10 +334,10 @@ public static class ForestTrees
         float height = Mathf.Lerp(ResinShortest, ResinTallest, U(plan, index, 20));
         float girth = Mathf.Lerp(3.5f, 6f, U(plan, index, 21));
         float lean = Mathf.Lerp(3f, 10f, U(plan, index, 22)) + slope * 3f;
-        Add(plan, t, Kind.Resin, xz, height, girth, lean, index, near, trees, n, step, drawn, c);
+        Add(plan, Kind.Resin, xz, height, girth, lean, index, near, trees, n, step, drawn, c);
     }
 
-    static void Add(IslandPlan plan, TallLand t, Kind kind, Vector2 xz, float height, float girth, float lean, int index, Dictionary<long, List<int>> near, List<Tree> trees, int n, float step, Dictionary<int, float> drawn, Tally c)
+    static void Add(IslandPlan plan, Kind kind, Vector2 xz, float height, float girth, float lean, int index, Dictionary<long, List<int>> near, List<Tree> trees, int n, float step, Dictionary<int, float> drawn, Tally c)
     {
         var downhill = new Vector2(Ground(plan, xz - new Vector2(2f, 0f), c) - Ground(plan, xz + new Vector2(2f, 0f), c), Ground(plan, xz - new Vector2(0f, 2f), c) - Ground(plan, xz + new Vector2(0f, 2f), c));
         float any = U(plan, index, 30) * 360f;

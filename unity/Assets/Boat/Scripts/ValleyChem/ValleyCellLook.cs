@@ -38,8 +38,6 @@ public sealed class ValleyCellLook
 
     public int SmokingCount { get; private set; }
 
-    public IReadOnlyList<(int cx, int cy)> Changed => changed;
-
     public int Kept => kept.Count;
 
     int Key(int cx, int cy) => cy * side + cx;

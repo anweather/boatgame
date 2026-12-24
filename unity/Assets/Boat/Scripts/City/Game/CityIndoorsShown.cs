@@ -735,8 +735,6 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         wasClosed = closed;
     }
 
-    public int DoorwayAt(Collider c) => c != null && leafOf.TryGetValue(c, out int d) ? d : -1;
-
     public bool Push(int doorway, Vector3 feetWorld)
     {
         var s = shown[doorway];
@@ -807,14 +805,6 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         var s = shown[doorway];
         if (s.open != open) Swung(s, open);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY DOOR {0} swung {1} by the host", doorway, open ? "open" : "shut"));
-    }
-
-    public DoorNow UnderOf(int doorway) => shown[doorway].under;
-
-    public void ReadAll()
-    {
-        int day = (CityFaces.People as CityPeopleFace)?.DayNow ?? 0;
-        foreach (var s in shown) Read(s, day, CityFaces.Hour);
     }
 
     public bool EmptyInnNow(int doorway) => Indoors.EmptyInn(shown[doorway].doorway, (CityFaces.People as CityPeopleFace)?.DayNow ?? 0, CityFaces.Hour);

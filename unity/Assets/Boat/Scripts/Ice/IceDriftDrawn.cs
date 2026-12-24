@@ -8,7 +8,7 @@ public class IceDriftDrawn : MonoBehaviour
 {
     public Shader shader;
 
-    public const float Every = 90f, MoveBy = 300f, SolidWithin = IceSolidNear.DriftWithin, SolidEvery = 1f, RideWithin = 360f, RideFade = 80f;
+    public const float Every = 90f, MoveBy = 300f, SolidEvery = 1f, RideWithin = 360f, RideFade = 80f;
     public const int RideMost = 512;
 
     static readonly int SinceId = Shader.PropertyToID("_IceDriftSince");
@@ -98,8 +98,6 @@ public class IceDriftDrawn : MonoBehaviour
 
     public const int Parts = 6;
 
-    public int Pieces => drawn?.pieces.Count ?? 0;
-
     public int Broken
     {
         get
@@ -114,16 +112,6 @@ public class IceDriftDrawn : MonoBehaviour
     {
         if (drawn != null) foreach (var p in drawn.pieces) if (IceBreaks.KeyOf(p) == key) return true;
         return false;
-    }
-
-    public int Vertices
-    {
-        get
-        {
-            int n = 0;
-            if (drawn != null) foreach (var v in drawn.vertices) n += v?.Length ?? 0;
-            return n;
-        }
     }
 
     public int Solids { get; private set; }

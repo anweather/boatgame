@@ -30,7 +30,7 @@ public static class CityHamlets
         foreach (var place in places)
         {
             if (place.kind != HinterlandPlaceKind.Hamlet) continue;
-            var front = Seaward(place.at, ground, sea);
+            var front = Seaward(place.at, ground);
             if (!WaterAlong(place.at, front, ground, sea, out var water))
             {
                 said.noWater++;
@@ -105,7 +105,7 @@ public static class CityHamlets
         return said;
     }
 
-    public static Vector2 Seaward(Vector2 at, System.Func<Vector2, float> ground, float sea)
+    public static Vector2 Seaward(Vector2 at, System.Func<Vector2, float> ground)
     {
         var best = Vector2.up;
         float lowest = float.MaxValue;

@@ -8,8 +8,6 @@ public static class StandInLooks
     static readonly Dictionary<(Texture, int), Color> means = new();
     static readonly HashSet<(Texture, int)> reading = new();
 
-    public static bool Known(Texture tex, int side) => tex == null || means.ContainsKey((tex, side));
-
     public static void Warm(Texture tex, int side)
     {
         if (tex == null || means.ContainsKey((tex, side)) || reading.Contains((tex, side))) return;

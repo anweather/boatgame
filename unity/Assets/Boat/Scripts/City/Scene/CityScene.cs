@@ -239,7 +239,7 @@ public class CityScene : MonoBehaviour
 
     public Vector3 World(Vector3 local) => new Vector3(local.x + Centre.x, local.y, local.z + Centre.y);
 
-    public const string LayStreets = "CityScene.Lay streets", LayGround = "CityScene.Lay ground drawn", LayQuay = "CityScene.Lay quay", LayPlots = "CityScene.Lay plots", LayFronts = "CityScene.Lay market, paths and fronts", LayBuildings = "CityScene.Lay buildings drawn", LaySigns = "CityScene.Lay signs", LayFurniture = "CityScene.Lay furniture, lamps and smoke", LayPeople = "CityScene.Lay people begun";
+    public const string LayGround = "CityScene.Lay ground drawn", LayQuay = "CityScene.Lay quay", LayBuildings = "CityScene.Lay buildings drawn", LaySigns = "CityScene.Lay signs", LayFurniture = "CityScene.Lay furniture, lamps and smoke", LayPeople = "CityScene.Lay people begun";
 
     Cost.Scope step;
     bool stepping;
