@@ -195,13 +195,16 @@ Shader "Boat/Sky"
                 SkyAir a = SkyAirAt(d, sun, _SunDisc);
                 float4 c;
                 float bands = 1.0;
-                [branch] if (CloudsFromPass)
+                if (CloudsFromPass)
                 {
                     bool inside;
                     float2 uv = saturate(ViewUV(d, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside));
                     Silver = _MoonSilver;
                     c = SAMPLE_TEXTURE2D_LOD(_CloudsTex, sampler_CloudsTex, uv, 0);
-                    [branch] if (RaysInIt && (c.a > 0.0 || a.breaks > 0.0)) bands = RaysAgainstAround(d, SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r);
+                    if (RaysInIt)
+                    {
+                        [branch] if (max(c.a, a.breaks) > 0.0) bands = RaysAgainstAround(d, SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r);
+                    }
                     c.a *= bands;
                 }
                 else
