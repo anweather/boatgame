@@ -6,7 +6,7 @@ In this order, a line a branch: its commit, what to mind.
 
 1. chore/start-in-five-seconds 531de935e and chore/start-second (034bd8461 and what it pushes later): the Mac takes them into stack/1224-next too; merge that first whenever it moves.
 1b. chore/an-icon-for-boat 7051fa770 (it holds chore/release-lacks 1b79d2302): the licences beside the game, notes that are true today, the raft for an icon, 60 MB less on the disk. It touches docs/play and docs/work/in-play-list.md, which your other merges touch too: keep its corrections.
-2. look/1661-old-scars f89105c53: old scars, few fresh ones. If rock.bin conflicts take this one's. On for everybody (the user's word: mostly old, a few fresh). Touches BrokenRock.hlsl, RockColumns.hlsl, BrokenCliffs, BrokenSkin, CliffPiece, CliffStones, DoorRock, DoorCliffs, IBrokenRock.
+2. look/1661-the-middle-size e157e7bc1 (it holds look/1661-old-scars f89105c53): old scars, few fresh ones, and between the great blocks and the grain now courses, joints and bitten edges. If rock.bin conflicts take this one's. On for everybody. Touches BrokenRock.hlsl, RockColumns.hlsl, RockMiddle.hlsl, BrokenCliffs, BrokenSkin, CliffPiece, BrokenCliffsStep, CliffStones, ScarStones, DoorRock, DoorCliffs, IBrokenRock. Its limit of big solid stones at the Door (6,600) is right.
 3. look/1709-bird-cliffs 07de76f7a: the bird cliffs are one grey rock. Its paintings are made anew: a town kept in a file is kept again (say so for the builder with Unity).
 4. feature/walk-page-second 1789e4efd: the squall tells of itself, the tucked sail, a gamepad's oars.
 5. feature/walk-the-gorge 3edcce127: the gorge mended in the game, and its page's tools.
