@@ -91,6 +91,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid #e9b66a; outline-
 #front input { accent-color: #e9b66a; }
 #day-said { position: fixed; left: 0; right: 0; bottom: max(44px, env(safe-area-inset-bottom)); text-align: center; padding: 0 24px; font-size: 22px; text-shadow: 0 0 3px #000c, 0 1px 12px #000b; opacity: 0; transition: opacity 0.9s; pointer-events: none; }
 #day-said.on { opacity: 1; }
-#others, #back, #who-said, #who { display: none; }
+#others, #back, #who-said, #who, #birds { display: none !important; }
 body.still { cursor: none; }
 body.still #bar { opacity: 0; transition: opacity 1.2s; }

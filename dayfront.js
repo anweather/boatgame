@@ -13,7 +13,7 @@ export async function fronted({ state, enter, place, $, shown, touch }) {
   front.classList.add('on');
   let wants = false;
   const begins = () => {
-    if (!wants || !day.whole) return;
+    if (!wants || !day.whole || !day.waits) return;
     front.classList.add('gone');
     setTimeout(() => front.classList.remove('on'), 2600);
     day.waits = false;
@@ -28,7 +28,7 @@ export async function fronted({ state, enter, place, $, shown, touch }) {
   const watch = setInterval(() => {
     const { mountain } = window.walk;
     if (mountain?.heaven && day.waits) mountain.heaven.much = 1;
-    day.whole = day.ready && !!mountain.heaven?.stands && state.left < 40;
+    day.whole = day.ready && state.left < 40;
     if (day.whole) begins();
     if (!day.waits) clearInterval(watch);
   }, 120);

@@ -236,7 +236,9 @@ function listens() {
     next = context.currentTime + Every;
     const ear = [at[0], at[1] + 1.6, at[2]], clock = Date.now() / 1000 % 86400, hour = w.state.day?.leads ? ((w.state.day.plan.hour % 24) + 24) % 24 : hourOf(t);
     if (ears.town.wind) learns((town.reach ??= reachOf(w.solid)), w.solid, w.drawn, at);
-    ears.hear(ear, [Math.sin(yaw), 0, Math.cos(yaw)], { ...(ears.town.wind ? airAt(ears.town.wind, ear, town.reach, hour, clock) : {}), clock, hour, wet: w.drawn?.peak?.rains ?? 0, gone: w.state.gone ?? null, jumps: w.state.evening?.jumps ?? 0, stirred: w.drawn?.terns?.stirred ?? w.drawn?.peak?.out ?? 0 });
+    const day = w.state.day?.leads ? w.state.day : null, looks = day?.sits ? day.eye(0).yaw : yaw, blows = ears.town.wind ? airAt(ears.town.wind, ear, town.reach, hour, clock) : {};
+    if (day && blows.air) blows.air *= day.plan.airs;
+    ears.hear(ear, [Math.sin(looks), 0, Math.cos(looks)], { ...blows, clock, hour, wet: w.drawn?.peak?.rains ?? 0, gone: w.state.gone ?? null, jumps: w.state.evening?.jumps ?? 0, stirred: w.drawn?.terns?.stirred ?? w.drawn?.peak?.out ?? 0 });
   };
   round();
   window.townSound = { get ears() { return ears; }, get context() { return context; } };

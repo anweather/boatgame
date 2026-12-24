@@ -159,9 +159,11 @@ float thick(vec3 p, bool fine) {
   vec3 q = vec3(run - clock * 2.3, p.y * 0.8 + 0.25 * run, z) / 26.0;
   float lump = texture(mist, q).r;
   float small = fine ? texture(mist, q * 3.1 + vec3(0.0, clock * 0.012, 0.3)).g : 0.5;
-  float edge = 1.5 + 0.09 * past, high = top + (lump - 0.5) * (3.2 + 0.07 * past) + (small - 0.5) * 1.5;
+  float edge = 2.6 + 0.09 * past + 0.05 * over, swells = texture(mist, vec3(run - clock * 1.1, 7.0, z) / 71.0).r - 0.5, high = top + (lump - 0.5) * (5.2 + 0.07 * past + 0.06 * over) + (small - 0.5) * 2.2 + swells * (3.0 + 0.16 * over);
   float d = smoothstep(0.0, edge, high - p.y) * smoothstep(0.0, edge * 1.6, p.y - (high - body)) * (1.0 - smoothstep(half_ - 5.0, half_ + 4.0, abs(z) + (lump - 0.5) * 8.0));
   d *= smoothstep(0.12 + 0.0062 * past, 0.52 + 0.005 * past, lump * 0.62 + small * 0.38 + 0.2);
+  vec3 in_ = min(p - boxLo, boxHi - p);
+  d *= smoothstep(0.0, 14.0, min(in_.x, in_.z)) * smoothstep(0.0, 26.0, p.y - boxLo.y);
   return d * (1.0 - smoothstep(48.0, 84.0, past)) * smoothstep(0.45, 0.9, rise);
 }
 void main() {
