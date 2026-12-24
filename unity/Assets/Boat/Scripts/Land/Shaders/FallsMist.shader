@@ -50,11 +50,16 @@ Shader "Boat/Falls Mist"
                 float3 centre = home + float3(0, rise * sqrt(age), 0);
                 float grown = size * (0.45 + 0.9 * age);
                 #if defined(_HOME_FALL)
-                centre += float3(_SeaWind.x, 0.0, _SeaWind.y) * (min(_SeaWind.w, 14.0) * 0.16 * life * age * age);
+                centre += float3(_SeaWind.x, 0.0, _SeaWind.y) * (min(_SeaWind.w, 14.0) * 0.09 * life * age * age);
                 #endif
                 float3 right = UNITY_MATRIX_V[0].xyz, up = UNITY_MATRIX_V[1].xyz;
                 o.world = centre + (right * v.uv.x + up * v.uv.y) * grown;
                 o.positionCS = TransformWorldToHClip(WorldBent(o.world));
+                #if defined(_HOME_FALL)
+                float3 toEye = _WorldSpaceCameraPos - o.world;
+                float4 nearer = TransformWorldToHClip(WorldBent(o.world + toEye * min(0.5, 1.1 * grown / max(length(toEye), 0.1))));
+                o.positionCS.z = nearer.z / nearer.w * o.positionCS.w;
+                #endif
                 o.color = v.color;
                 o.above = SkyLightBy(SampleSH(half3(0, 1, 0)) * 1.1, 1.0, o.world, _Night.x);
                 o.color.a *= sin(age * PI) * saturate(age * 6.0);
@@ -89,6 +94,9 @@ Shader "Boat/Falls Mist"
                 float band = smoothstep(39.4, 40.4, fromAway) * (1.0 - smoothstep(42.2, 43.2, fromAway));
                 float bright = saturate(dot(_MainLightColor.rgb, half3(0.3, 0.5, 0.2)) * 0.8) * smoothstep(-0.02, 0.06, sun.y);
                 half3 bow = Bow(t) * band * bright;
+                #if defined(_HOME_FALL)
+                bow *= 0.45;
+                #endif
                 float through = pow(saturate(dot(view, sun)), 5.0) * saturate(sun.y * 4.0 + 0.2);
                 half3 c = lit + _MainLightColor.rgb * through * 0.35 + bow * 1.6;
                 float a = i.color.a * puff * (1.0 + 1.5 * band * bright) * smoothstep(1.5, 6.0, far);

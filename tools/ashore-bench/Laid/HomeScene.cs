@@ -106,7 +106,8 @@ public static class HomeScene
                 Vector3 a = p.at[i], n = p.normal[i];
                 var c = p.tint[i];
                 var m = p.more[i];
-                v.AddRange(new[] { a.x, a.y, a.z, n.x, n.y, n.z, c.r, c.g, c.b, c.a, p.uv[i].x, p.uv[i].y, m.x, m.y, m.z, m.w });
+                v.AddRange(name == "mist" ? new[] { a.x, a.y, a.z } : new[] { a.x, a.y, a.z, n.x, n.y, n.z });
+                v.AddRange(new[] { c.r, c.g, c.b, c.a, p.uv[i].x, p.uv[i].y, m.x, m.y, m.z, m.w });
             }
             Bytes.Write(System.IO.Path.Combine(folder, $"fall-{name}.bin"), v);
             Bytes.Write(System.IO.Path.Combine(folder, $"fall-{name}-tris.bin"), p.tris);
@@ -131,7 +132,8 @@ public static class HomeScene
             {
                 Vector3 a = p.at[i], n = normals[i].normalized;
                 var c = p.tint[i];
-                v.AddRange(new[] { a.x, a.y, a.z, n.x, n.y, n.z, c.r, c.g, c.b, c.a, p.uv[i].x, p.uv[i].y, p.more[i].x, p.more[i].y, p.more[i].z, p.more[i].w });
+                v.AddRange(name == "mist" ? new[] { a.x, a.y, a.z } : new[] { a.x, a.y, a.z, n.x, n.y, n.z });
+                v.AddRange(new[] { c.r, c.g, c.b, c.a, p.uv[i].x, p.uv[i].y, p.more[i].x, p.more[i].y, p.more[i].z, p.more[i].w });
             }
             Bytes.Write(System.IO.Path.Combine(folder, $"fall-{name}.bin"), v);
             Bytes.Write(System.IO.Path.Combine(folder, $"fall-{name}-tris.bin"), p.tris);
@@ -259,9 +261,9 @@ public static class HomeScene
             var from = falls.at[lipAt] - plan.centre;
             var down = (falls.at[lipAt + 1] - falls.at[lipAt]).normalized;
             float level = falls.bed[lipAt + 1] + FallsShape.GrownWater - HomeFallShape.PoolUnder;
-            var at = from + down * 17f + new Vector2(-down.y, down.x) * 3.6f;
+            var at = from + down * 20.5f + new Vector2(-down.y, down.x) * 3f;
             var to = from + down * 6f;
-            return (new Vector3(at.x, level + 2f, at.y), new Vector3(to.x, level + 9f, to.y));
+            return (new Vector3(at.x, level + 2.4f, at.y), new Vector3(to.x, level + 4.5f, to.y));
         }
         (Vector3, Vector3) StreamEye(float metres, float aside)
         {
@@ -335,6 +337,8 @@ public static class HomeScene
             "streamwood" => StreamEye(330f, 2.6f),
             "streamshore" => StreamEye(500f, -4.5f),
             "mouth" => MouthEye(),
+            "rainbow" => FallEye(26f, -14f, 9f, 0.1f),
+            "streammouth" => StreamEye(790f, 3.4f),
             "palms" => Palms(34f, 1.65f),
             "palms300" => Palms(300f, 2.2f),
             "palms1000" => Palms(1000f, 2.2f),

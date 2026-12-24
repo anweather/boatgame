@@ -54,7 +54,7 @@ public sealed partial class SprayPaint
     void Feather(float middle, float young, float old, float torn)
     {
         const int Leaflets = 47;
-        Vector2 Rib(float t) => new(T * (middle + 0.008f * Mathf.Sin(3.1f * t)), T * Mathf.Lerp(0.012f, 0.965f, t));
+        Vector2 Rib(float t) => new(T * (middle + 0.008f * Mathf.Sin(3.1f * t)), T * Mathf.Lerp(0.012f, 0.93f, t));
         foreach (float s in new[] { -1f, 1f })
         {
             int gone = 0;
@@ -66,8 +66,14 @@ public sealed partial class SprayPaint
                     gone = gone > 0 ? gone - 1 : (int)U(0f, 3f);
                     continue;
                 }
-                float open = Mathf.Lerp(1.12f, 0.3f, Mathf.Pow(t, 1.2f)) + U(-0.07f, 0.07f), out_ = T * 0.232f * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.11f + 0.84f * t)), 0.55f) * U(0.86f, 1f), length = Mathf.Min(out_ / Mathf.Sin(open), T * (1.1f - t) * 0.5f + 22f);
+                float open = Mathf.Lerp(1.12f, 0.3f, Mathf.Pow(t, 1.2f)) + U(-0.07f, 0.07f), out_ = T * 0.232f * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.11f + 0.84f * t)), 0.55f) * U(0.86f, 1f), length = Mathf.Min(out_ / Mathf.Sin(open), T * (0.985f - Mathf.Lerp(0.012f, 0.93f, t)) / Mathf.Cos(open));
                 if (U() < torn) length *= U(0.4f, 0.75f);
+                for (int i = 0; i < 24; i++)
+                {
+                    float up = Rib(t).y / T + Mathf.Cos(open) * length / T, room = T * 0.226f * Mathf.Pow(Mathf.Clamp01((1.01f - up) / 0.36f), 0.62f);
+                    if (Mathf.Sin(open) * length <= room) break;
+                    length *= 0.93f;
+                }
                 float age = Mathf.Clamp01(Mathf.Lerp(young, old, U()) + (U() < 0.04f ? 0.25f : 0f));
                 var c = FrondColours.At(age, 0.5f).linear * U(0.8f, 1.2f);
                 var tip = FrondColours.At(Mathf.Clamp01(age + 0.05f), 0.6f).linear * U(0.95f, 1.2f);
@@ -83,13 +89,13 @@ public sealed partial class SprayPaint
         var heart = new Vector2(T * 0.75f, T * (high - 0.03f));
         Color white = LilyWhite, shade = Color.Lerp(LilyWhite, LilyLit, 0.25f) * 0.86f;
         Stroke(new Vector2(T * 0.75f, T * (high - 0.245f)), heart, 4.2f, 4.6f, LilyLit * 0.8f);
-        for (int f = 0; f < 9; f++)
+        for (int f = 0; f < 6; f++)
         {
-            float a = Mathf.PI * (0.02f + 0.96f * ((f * 4 % 9 + 0.5f) / 9f)), far = U(38f, 66f);
+            float a = Mathf.PI * (0.02f + 0.96f * ((f * 5 % 6 + 0.5f) / 6f)), far = U(38f, 66f);
             var at = heart + new Vector2(Mathf.Cos(a) * far, Mathf.Sin(a) * far * 0.85f + 8f);
             Stroke(heart, at, 2f, 2.6f, Color.Lerp(LilyLit, LilyWhite, 0.45f) * 0.8f);
             float turned = U(0f, 1f);
-            for (int p = 0; p < 6; p++) Bowed(at, turned + p * 1.0472f + U(-0.12f, 0.12f), (p % 2 == 0 ? 1f : -1f) * U(0.5f, 1.15f), U(46f, 64f), 5f, 2.4f, shade, white * U(0.92f, 1.06f), 6, 0.8f);
+            for (int p = 0; p < 6; p++) Bowed(at, turned + p * 1.0472f + U(-0.12f, 0.12f), (p % 2 == 0 ? 1f : -1f) * U(0.5f, 1.15f), U(48f, 68f), 4.2f, 1.9f, shade, white * U(0.92f, 1.06f), 6, 0.8f);
             for (int p = 0; p < 5; p++)
             {
                 float own = turned + 0.4f + p * 1.2566f;

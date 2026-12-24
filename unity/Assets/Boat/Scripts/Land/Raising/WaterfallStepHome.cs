@@ -15,6 +15,9 @@ public sealed partial class WaterfallStep
     Material homeFalls, homeWater, homeSpray, homeRock;
     float flow = -1f;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void AsTheDetailAllows() => HomeFall.On = HomeFall.Chosen(HomeFall.On, Settings.DetailAsked(CommandLine.Given).detail);
+
     static Material Look(string name)
     {
         var from = Resources.Load<Material>("HomeFall/" + name);

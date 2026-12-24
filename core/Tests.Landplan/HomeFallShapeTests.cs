@@ -9,7 +9,13 @@ public class HomeFallShapeTests
     static readonly HomeFallShape fall = new(plan, plan.Height);
 
     [Test]
-    public void ItIsOffUnlessAskedFor() => Assert.IsFalse(HomeFall.On);
+    public void ItIsOffUnlessAskedForAndAtLowDetail()
+    {
+        Assert.IsFalse(HomeFall.On);
+        Assert.IsFalse(HomeFall.Chosen(true, 0));
+        Assert.IsTrue(HomeFall.Chosen(true, 1));
+        Assert.IsFalse(HomeFall.Chosen(false, 2));
+    }
 
     [Test]
     public void TheWaterFallsOverTwoLedgesIntoItsPool()

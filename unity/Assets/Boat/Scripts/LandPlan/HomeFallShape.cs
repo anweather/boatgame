@@ -25,8 +25,8 @@ public sealed class HomeFallShape
         public float aside, half, salt, ahead, strong;
     }
 
-    public const float Gravity = 9.81f, Fastest = 15f, LeavesAt = 2.4f, Water = FallsShape.GrownWater, PoolRound = 3.9f, PoolAlong = 11f, PoolUnder = 2.6f, Rim = 1.5f, StreamHalf = 2.3f, Deepest = 0.55f;
-    public const int Rows = 16, Across = 8, StreamAcross = 6, PoolCells = 18, DamCells = 34, Ferns = 74, Flung = 46, Veil = 26, Broken = 14;
+    public const float Gravity = 9.81f, Fastest = 15f, LeavesAt = 2.4f, Water = FallsShape.GrownWater, PoolRound = 3.9f, PoolAlong = 13.8f, PoolUnder = 3.5f, Rim = 1.5f, StreamHalf = 2.3f, Deepest = 0.55f;
+    public const int Rows = 16, Across = 8, StreamAcross = 6, PoolCells = 18, DamCells = 34, Ferns = 105, Flung = 46, Veil = 26, Broken = 14;
     public const float WallHalf = 20f, WallNear = 0.8f, WallFar = 3.2f, WallOver = 2.5f, WallUnder = 2.5f;
 
     public readonly CutPieces green = new();
@@ -54,8 +54,8 @@ public sealed class HomeFallShape
         {
             new Stop { along = 0.2f, high = top, aside = 0f, half = 1.25f },
             new Stop { along = 3.5f, high = top - drop * 0.36f, aside = 0.9f, half = 1.9f },
-            new Stop { along = 6.6f, high = top - drop * 0.67f, aside = -0.5f, half = 2.6f },
-            new Stop { along = 10.2f, high = level, aside = -0.7f, half = 3.4f },
+            new Stop { along = 7f, high = top - drop * 0.67f, aside = -0.5f, half = 2.6f },
+            new Stop { along = 12.2f, high = level, aside = -0.7f, half = 3.4f },
         };
         lip = Place(stops[0].along, 0f, top);
         foot = Place(stops[3].along, stops[3].aside, level);
@@ -201,10 +201,10 @@ public sealed class HomeFallShape
             {
                 float aside = Mathf.Lerp(-WallHalf, WallHalf, (float)c / columns), high = highs[r];
                 float face = Face(aside, high), steep = Mathf.Clamp01((5.2f - (Face(aside, high - 1.5f) - Face(aside, high + 1.5f))) / 1.8f);
-                float shown = steep * Mathf.Clamp01((WallHalf - 1f - 6f * Noise(aside > 0f ? 3f : 11f, high * 0.13f, 21) - 2f * Noise(aside * 0.5f, high * 0.45f, 22) - Mathf.Abs(aside)) / 3f) * Mathf.Clamp01((stops[0].high + 0.7f - 2.6f * Noise(aside * 0.28f, 1f, 23) * Mathf.Clamp01(Mathf.Abs(aside) / 3f) - high) / 1.4f);
-                
+                float shown = steep * Mathf.Clamp01((WallHalf - 1f - 6f * Noise(aside > 0f ? 3f : 11f, high * 0.13f, 21) - 2f * Noise(aside * 0.5f, high * 0.45f, 22) - Mathf.Abs(aside)) / 5f) * Mathf.Clamp01((stops[0].high + 0.7f - 2.6f * Noise(aside * 0.28f, 1f, 23) * Mathf.Clamp01(Mathf.Abs(aside) / 3f) - high) / 1.4f);
                 WaterAt(high, out float middle, out float half, out float along);
                 shown = Mathf.Max(shown, Mathf.Clamp01((8.5f - 2f * Noise(aside, high * 0.4f, 28) - Mathf.Abs(aside - middle)) / 1.5f) * Mathf.Clamp01(stops[0].high + 0.4f - high));
+                shown *= Mathf.Clamp01((13f + 3f * Noise(aside * 0.5f, 5f, 29) - face) / 4f);
                 float stands = Mathf.Min(face, 16f) + Mathf.Lerp(-0.9f, 0.25f + Bedded(aside, high, out _), shown);
                 float off = Mathf.Abs(aside - middle);
                 float shelf = 0f;
@@ -215,6 +215,8 @@ public sealed class HomeFallShape
                 }
                 stands = Mathf.Max(stands, shelf);
                 if (off < half + 1.4f && high < stops[0].high - 0.5f && high > stops[3].high + 0.3f && shelf <= 0f) stands = Mathf.Min(stands, Mathf.Max(along - 0.45f, face + 0.15f));
+                float open = PoolRound * PoolRound - (aside - stops[3].aside) * (aside - stops[3].aside);
+                if (high < stops[3].high + 2.5f && open > 0f) stands = Mathf.Min(stands, Mathf.Max(face + 0.12f, PoolAlong - Mathf.Sqrt(open) - 0.4f * (high - stops[3].high)));
                 edges[r * (columns + 1) + c] = 1f - shown;
                 outs[r * (columns + 1) + c] = stands;
             }
@@ -230,7 +232,7 @@ public sealed class HomeFallShape
                 float off = Mathf.Max(0f, Mathf.Abs(aside - middle) - half), wet = Mathf.Exp(-off / Mathf.Lerp(3.4f, 7.5f, Mathf.InverseLerp(stops[0].high, stops[3].high, high)));
                 wall.at.Add(Place(outs[r * (columns + 1) + c], aside, high));
                 wall.normal.Add(n);
-                wall.uv.Add(new Vector2(aside, high));
+                wall.uv.Add(new Vector2(aside, high - 0.45f * outs[r * (columns + 1) + c]));
                 wall.more.Add(new Vector4(wet, Mathf.Clamp01(-slopeUp * 0.5f), edges[r * (columns + 1) + c], 0f));
                 wall.tint.Add(Color.white);
             }
@@ -297,11 +299,13 @@ public sealed class HomeFallShape
             float high = wall.at[at].y;
             WaterAt(high, out float middle, out float half, out _);
             float off = Mathf.Abs(wall.uv[at].x - middle) - half;
-            if (wall.more[at].z > 0.35f || off < 1f || off > 11f || n.y + 0.5f * wall.more[at].y < 0.18f + 0.3f * Hash(k, 3, 40)) continue;
+            float rim = wall.more[at].z;
+            bool edge = rim > 0.25f && rim < 0.85f && set % 3 != 0;
+            if (!edge && (rim > 0.35f || off < 1f || off > 11f || n.y + 0.5f * wall.more[at].y < 0.18f + 0.3f * Hash(k, 3, 40))) continue;
             set++;
             var out_ = new Vector3(n.x, 0f, n.z).normalized;
-            float size = 0.8f + 1.3f * Hash(k, 4, 40);
-            int fronds = 4 + (int)(3f * Hash(k, 5, 40));
+            float size = (0.7f + 1.3f * Hash(k, 4, 40)) * (edge ? 1.5f : 1f);
+            int fronds = 6 + (int)(3.9f * Hash(k, 5, 40));
             for (int f = 0; f < fronds; f++)
             {
                 float turn = (f + 0.5f) / fronds * 200f - 100f + 24f * (Hash(k, 10 + f, 41) - 0.5f);
@@ -321,8 +325,8 @@ public sealed class HomeFallShape
             {
                 float u = 2f * i / PoolCells - 1f, v = 2f * j / PoolCells - 1f, round = Mathf.Sqrt(u * u + v * v), box = Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)), by = round > 1e-4f ? box / round : 0f;
                 float aside = u * by * (PoolRound + 0.9f), along = v * by * (PoolRound + 0.9f), rim = 1f - box;
-                float under = level - Mathf.Max(ground(Plan(ahead + along, stops[3].aside + aside)), level - 0.25f - 2.2f * rim);
-                Wet(Place(ahead + along, stops[3].aside + aside, level), new Vector2(aside, along), new Vector4(0f, under, Mathf.Clamp01(0.3f + rim * 2f), 0f));
+                float under = level - Mathf.Max(ground(Plan(ahead + along, stops[3].aside + aside)), DamAt(ahead + along, stops[3].aside + aside));
+                Wet(Place(ahead + along, stops[3].aside + aside, level), new Vector2(aside, along), new Vector4(0f, Mathf.Clamp(under - 0.03f, -0.2f, 2.2f), Mathf.Clamp01(0.3f + rim * 2f), 0f));
             }
         Grid(stream, first, PoolCells, PoolCells);
     }
@@ -333,7 +337,8 @@ public sealed class HomeFallShape
         stream.normal.Add(Vector3.up);
         stream.uv.Add(uv);
         stream.more.Add(more);
-        stream.tint.Add(Color.white);
+        float open = Mathf.Clamp01((6f - at.y) / 3.5f);
+        stream.tint.Add(new Color(open, open, open, 1f));
     }
 
     void Stream(GrownStream s, int lipOf)
@@ -350,7 +355,9 @@ public sealed class HomeFallShape
                 var way = (Bend(s.at, k, t + 0.1f) - Bend(s.at, k, t - 0.1f)).normalized;
                 float length = (s.at[k + 1] - s.at[k]).magnitude, level = Mathf.Lerp(s.bed[k], s.bed[k + 1], t) + Water, steep = Mathf.Max(0f, s.bed[k] - s.bed[k + 1]) / Mathf.Max(length, 0.01f);
                 along += length / Cut;
-                bool over = k == lipOf, poolHere = lipOf >= 0 && k > lipOf && Vector2.Dot(at - pool, down) < PoolRound + 0.2f;
+                if (lipOf >= 0 && k < lipOf) steep *= 0.3f;
+                bool over = k == lipOf, spills = false;
+                bool poolHere = lipOf >= 0 && k > lipOf && Vector2.Dot(at - pool, down) < PoolRound + 0.2f;
                 if (over)
                 {
                     if (i > 0)
@@ -360,11 +367,11 @@ public sealed class HomeFallShape
                     }
                     steep = 0.3f;
                 }
-                if (lipOf >= 0 && k > lipOf && k < lipOf + 5)
+                if (lipOf >= 0 && k > lipOf && k < lipOf + 6)
                 {
                     var off_ = at - pool;
                     float over_ = DamAt(PoolAlong + Vector2.Dot(off_, down), stops[3].aside + Vector2.Dot(off_, across)) + 0.1f;
-                    if (over_ > level) (level, steep) = (over_, 0.8f);
+                    if (over_ > level) (level, steep, spills) = (over_, 0.8f, true);
                 }
                 if (poolHere || level < 0.02f)
                 {
@@ -373,12 +380,13 @@ public sealed class HomeFallShape
                 }
                 var side = new Vector2(-way.y, way.x);
                 int first = stream.at.Count, seedAt = Mathf.RoundToInt(at.x * 3f);
-                float drop = Mathf.Clamp01(steep * 1.7f - 0.1f), wide = StreamHalf * (0.82f + 0.36f * Noise(along * 0.13f, 1f, 17)), middle = 0.5f * (Noise(along * 0.21f, 7f, 18) - 0.5f);
+                float drop = Mathf.Clamp01(steep * 1.7f - 0.1f), wide = (spills ? 1.25f : StreamHalf) * (0.82f + 0.36f * Noise(along * 0.13f, 1f, 17)), middle = 0.5f * (Noise(along * 0.21f, 7f, 18) - 0.5f);
                 for (int c = 0; c <= StreamAcross; c++)
                 {
                     float e = 2f * c / StreamAcross - 1f, aside = e * wide;
                     var xz = at + side * aside;
-                    float bank = ground(xz), y = Mathf.Min(Mathf.Max(level, bank + 0.06f), level + 0.45f), off = e - middle * (1f - e * e), deep = Deepest * (1f - off * off) - 0.02f;
+                    float bank = ground(xz), y = Mathf.Min(Mathf.Max(level, bank + 0.1f), level + 0.45f), off = e - middle * (1f - e * e), deep = Deepest * (1f - off * off) - 0.02f;
+                    if (spills) y = Mathf.Max(bank, DamAt(PoolAlong + Vector2.Dot(xz - pool, down), stops[3].aside + Vector2.Dot(xz - pool, across))) + 0.09f;
                     var p = xz - centre;
                     float parted = drop > 0.1f && Mathf.Abs(e) < 0.9f ? Mathf.Clamp01((Hash(seedAt, c, 19) - 0.62f) * 3f) : 0f;
                     Wet(new Vector3(p.x, y, p.y), new Vector2(aside, along), new Vector4(drop, c is 0 or StreamAcross ? -0.03f : deep, Mathf.Clamp01(0.55f - steep * 8f), parted));
@@ -404,7 +412,7 @@ public sealed class HomeFallShape
         for (int k = 0; k < Flung; k++)
         {
             float r = 3.4f * Mathf.Sqrt(Hash(k, 1, 30)), a = Hash(k, 2, 30) * 6.2831853f;
-            Puff(foot + Way(Mathf.Sin(a) * r, Mathf.Cos(a) * r, 0.3f), Hash(k, 3, 30), 1.2f + 1.8f * Hash(k, 4, 30), 2.2f + 1.4f * Hash(k, 5, 30), 3f + 5f * Hash(k, 6, 30), 0.13f + 0.14f * Hash(k, 7, 30));
+            Puff(foot + Way(Mathf.Sin(a) * r, Mathf.Cos(a) * r, 0.3f), Hash(k, 3, 30), 1.2f + 1.8f * Hash(k, 4, 30), 2.2f + 1.4f * Hash(k, 5, 30), 1.4f + 2.6f * Hash(k, 6, 30), 0.13f + 0.14f * Hash(k, 7, 30));
         }
         for (int k = 0; k < Veil; k++)
         {

@@ -34,19 +34,19 @@ public static class PalmCut
         for (int i = 0; i <= rings; i++)
             for (int half = 0; half < (i == rings ? 1 : each); half++)
             {
-                float t = Mathf.Min(1f, (i + 0.22f * half) / rings), own = Seeded.Short(seed + 71, i);
+                float own = Seeded.Short(seed + 71, i), t = Mathf.Min(1f, (i + 0.22f * half + (each > 1 && i > 0 && i < rings ? 0.75f * (own - 0.5f) : 0f)) / rings);
                 var at = PalmPlan.Spine(seed, height, t) + (i == 0 && half == 0 ? Vector3.down * 0.25f : Vector3.zero);
                 var along = (PalmPlan.Spine(seed, height, Mathf.Min(t + 0.02f, 1f)) - PalmPlan.Spine(seed, height, Mathf.Max(t - 0.02f, 0f))).normalized;
                 var side = Vector3.Cross(along, Vector3.Cross(lean, Vector3.up)).normalized;
                 var other = Vector3.Cross(along, side);
-                float swell = each == 1 ? 1f : half == 0 ? 0.965f : 1.035f, radius = (Mathf.Lerp(0.17f, 0.095f, t) * (height / 7f + 0.4f) + 0.16f * Mathf.Exp(-t * 13f) + 0.05f * Mathf.Clamp01((t - 0.94f) * 16f)) * swell;
-                var colour = Color.Lerp(each == 1 ? Color.Lerp(PalmScar, PalmPale, 0.75f) : half == 0 ? PalmScar : PalmPale, PalmScar, 0.25f * own) * Mathf.Lerp(0.62f, 1f, PalmPlan.TrunkShade(t * height));
+                float swell = each == 1 ? 1f : half == 0 ? 0.985f - 0.03f * own : 1.015f + 0.025f * own, radius = (Mathf.Lerp(0.17f, 0.095f, t) * (height / 7f + 0.4f) + 0.16f * Mathf.Exp(-t * 13f) + 0.05f * Mathf.Clamp01((t - 0.94f) * 16f)) * swell;
+                var colour = Color.Lerp(each == 1 ? Color.Lerp(PalmScar, PalmPale, 0.75f) : half == 0 ? Color.Lerp(PalmScar, PalmPale, 0.55f * own) : PalmPale, PalmScar, 0.35f * Seeded.Short(seed + 79, i)) * Mathf.Lerp(0.62f, 1f, PalmPlan.TrunkShade(t * height));
                 int first = s.verts.Count;
                 for (int j = 0; j < sides; j++)
                 {
                     float a = j * 2f * Mathf.PI / sides;
                     var n = side * Mathf.Cos(a) + other * Mathf.Sin(a);
-                    s.verts.Add(at + n * radius + along * (each == 1 ? 0f : 0.03f * Mathf.Sin(a + 5f * own)));
+                    s.verts.Add(at + n * radius + along * (each == 1 ? 0f : 0.05f * own * Mathf.Sin(a + 6f * own)));
                     s.normals.Add((n + along * (half == 0 ? -0.18f : 0.16f)).normalized);
                     s.colors.Add(colour * (0.88f + 0.24f * Seeded.Short(seed + 83, i * 16 + j)));
                     s.sway.Add(SwayPlan.Vertex(t * height, height, 0f, 0f, 0f));

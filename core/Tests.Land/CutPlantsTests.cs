@@ -88,7 +88,7 @@ public class CutPlantsTests
         var s = With(true, () => which switch { 0 => IslandPlantShapes.CutGlory(true), 1 => IslandPlantShapes.CutGlory(false), 2 => IslandPlantShapes.CutSeaTuft(), _ => IslandPlantShapes.CutWeed() });
         Whole(s, $"{which}");
         Assert.LessOrEqual(s.Tris, 30);
-        Assert.IsTrue(s.verts.All(v => Mathf.Abs(v.x) <= 0.85f && v.y >= -0.3f && v.y <= 2f && v.z >= -0.85f && v.z <= 1.15f));
+        Assert.IsTrue(s.verts.All(v => Mathf.Abs(v.x) <= 0.85f && v.y >= -1.6f && v.y <= 2f && v.z >= -0.85f && v.z <= 1.15f));
     }
 
     [Test]

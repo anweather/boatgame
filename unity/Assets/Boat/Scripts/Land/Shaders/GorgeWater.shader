@@ -23,7 +23,11 @@ Shader "Boat/Gorge Water"
             #include "../../Air/Shaders/Air.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 color : COLOR; float2 uv : TEXCOORD0; float4 more : TEXCOORD1; };
-            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float4 more : TEXCOORD1; float3 world : TEXCOORD2; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float4 more : TEXCOORD1; float3 world : TEXCOORD2;
+                #if defined(_HOME_FALL)
+                float open : TEXCOORD3;
+                #endif
+            };
 
             float _FallsClock;
             float4 _FallsFoot, _SunDirection;
@@ -44,6 +48,9 @@ Shader "Boat/Gorge Water"
                 o.positionCS = TransformWorldToHClip(WorldBent(o.world));
                 o.uv = v.uv;
                 o.more = v.more;
+                #if defined(_HOME_FALL)
+                o.open = v.color.r;
+                #endif
                 return o;
             }
 
@@ -61,7 +68,11 @@ Shader "Boat/Gorge Water"
                 float3 view = (i.world - _WorldSpaceCameraPos) / max(far, 1e-3), sun = normalize(_SunDirection.xyz);
                 float drop = i.more.x, parted = i.more.w, still = i.more.z, deep = i.more.y + (0.13 + 0.3 * saturate(i.more.x)) * (Noise(i.uv * 3.1) - 0.5) + 0.07 * (Noise(i.uv * 9.7) - 0.5);
                 float2 off = i.world.xz - _FallsFoot.xy;
-                float from = length(off), churn = exp(-from * from / 11.0);
+                float from = length(off);
+                #if defined(_HOME_FALL)
+                from *= 1.55;
+                #endif
+                float churn = exp(-from * from / 11.0);
                 float footprint = length(fwidth(i.uv)), fine = saturate(1.4 - footprint * 5.0);
                 float rough = lerp(0.1, 0.035, still) + 0.22 * churn + 0.25 * drop + 0.05 * exp(-from / 5.0);
                 #if defined(_HOME_FALL)
@@ -80,18 +91,21 @@ Shader "Boat/Gorge Water"
                 body = lerp(body, half3(0.034, 0.052, 0.042) * (sky + light.color * lit * 0.5), 0.8 * quick);
                 float hides = 1.0 - exp(-through * lerp(0.5, 0.22, quick));
                 #if defined(_HOME_FALL)
-                hides = lerp(1.0 - exp(-max(deep, 0.0) * 1.5), hides, max(quick, saturate(deep - 0.8)));
+                hides = lerp(1.0 - exp(-max(deep, 0.0) * 0.85), hides, max(quick, saturate(deep - 0.8)));
                 #endif
                 float3 bounced = reflect(view, n);
                 bounced.y = abs(bounced.y);
                 float fresnel = (0.02 + 0.98 * pow(1.0 - saturate(dot(-view, n)), 5.0)) * lerp(1.0, 0.45, quick);
                 float seesSky = lerp(smoothstep(0.35, 0.85, bounced.y), 0.4 + 0.25 * bounced.y, 0.8 * quick);
                 #if defined(_HOME_FALL)
-                seesSky = lerp(0.2 + 0.8 * smoothstep(0.08, 0.6, bounced.y), seesSky, 0.5 * quick);
-                fresnel = min(fresnel, 0.42);
-                body = lerp(body, half3(0.075, 0.105, 0.062) * (sky + light.color * lit * 0.5), 0.55 * (1.0 - quick) * saturate(1.4 - deep));
+                seesSky = lerp(lerp(0.15 + 0.85 * smoothstep(0.1, 0.7, bounced.y), 0.55 + 0.45 * smoothstep(0.02, 0.4, bounced.y), i.open), seesSky, 0.5 * quick);
+                fresnel = min(fresnel, 0.5);
+                body = lerp(body, lerp(half3(0.045, 0.07, 0.045), half3(0.1, 0.19, 0.165), i.open) * (sky + light.color * lit * 0.5), 0.7 * (1.0 - quick) * saturate(1.4 - deep));
                 #endif
                 half3 mirrored = lerp(half3(0.035, 0.04, 0.03) * (sky + 0.1), SampleSH(bounced) * 0.85, seesSky);
+                #if defined(_HOME_FALL)
+                mirrored *= lerp(0.7, 1.35, lit);
+                #endif
                 float gleam = pow(saturate(dot(bounced, sun)), 220.0) * lit * 3.0;
 
                 float t = _FallsClock;
@@ -109,8 +123,8 @@ Shader "Boat/Gorge Water"
                 white = lerp(saturate(white + drift + rim) * lerp(0.6, 0.38 + 0.44 * bubbles, saturate(1.4 - footprint * 6.0)), saturate(white + 0.2 * rim), quick);
                 white = saturate(white + 0.75 * smoothstep(0.45, 0.8, parted * (0.6 + 0.5 * threads) + 0.35 * lace * parted) * saturate(0.25 + drop * 2.0));
                 #if defined(_HOME_FALL)
-                float lines = Noise(float2(sway * 2.6 + 11.0, down * 0.42)) * 0.62 + Noise(float2(sway * 7.3, down * 1.6)) * 0.38;
-                white = saturate(white + (1.0 - quick) * (1.0 - 0.6 * still) * smoothstep(0.62, 0.8, lines) * (0.25 + 0.75 * lace) * 0.55);
+                float lines = Noise(float2(sway * 3.4 + 11.0, down * 0.6)) * 0.55 + Noise(float2(sway * 11.0, down * 2.2)) * 0.45;
+                white = saturate(white + (1.0 - quick) * (1.0 - 0.6 * still) * smoothstep(0.62, 0.8, lines) * (0.15 + 0.85 * lace) * 0.4);
                 #endif
                 half3 foam = half3(0.86, 0.9, 0.9) * (sky * 0.95 + light.color * lit * 0.6);
 

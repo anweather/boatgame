@@ -54,8 +54,8 @@ Shader "Boat/Fall Rock"
             {
                 float2 q = p + float2(0.6 * Noise(p * 0.4), 0.5 * Noise(p.yx * 0.35 + 9.0)) + 60.0;
                 float beds = Noise(float2(q.x * 0.35, q.y * 1.9)), blocks = Noise(float2(q.x * 1.6, q.y * 0.8 + 4.0));
-                float crack = smoothstep(0.0, 0.09, abs(Noise(float2(q.x * 0.9, q.y * 0.33)) - 0.5)) * smoothstep(0.0, 0.07, abs(Noise(float2(q.x * 0.21 + 7.0, q.y * 0.85)) - 0.5));
-                return 0.4 * beds + 0.32 * blocks + 0.3 * crack + fine * (0.2 * Noise(q * 5.3) + 0.1 * Noise(q * 13.0));
+                float crack = smoothstep(-0.03, 0.17, abs(Noise(float2(q.x * 0.9, q.y * 0.33)) - 0.5)) * smoothstep(-0.03, 0.15, abs(Noise(float2(q.x * 0.21 + 7.0, q.y * 0.85)) - 0.5));
+                return 0.42 * beds + 0.34 * blocks + 0.24 * crack + fine * (0.2 * Noise(q * 5.3) + 0.1 * Noise(q * 13.0));
             }
 
             half4 Frag(Varyings i) : SV_Target

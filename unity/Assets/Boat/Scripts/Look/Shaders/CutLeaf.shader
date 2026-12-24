@@ -153,7 +153,7 @@ Shader "Boat/Cut Leaf"
 
             static const float CutWrap = 0.28, CutThrough = 0.3, CutToward = 0.3, CutSoft = 0.3, CutLets = 0.6, CutLeastSky = 0.32, CutLeastDusk = 0.75, CutDuskFrom = 0.3, CutLeastSun = 0.1, CutLitThrough = 0.5, CutSkyThrough = 0.6;
             #if defined(CUT_PALM)
-            static const float CutComb = 0.17;
+            static const float CutComb = 0.13;
             #endif
 
             struct Varyings
@@ -230,7 +230,7 @@ Shader "Boat/Cut Leaf"
                 #if defined(CUT_PALM)
                 float3 between = normalize(light.direction + view);
                 half comb = saturate(dot(leaf.rgb, half3(1.6, 2.2, 0.5)) * 2.0);
-                lit += sun * (CutComb * comb * open * pow(saturate(dot(n, between)), 14.0)) + SampleSH(reflect(-view, n)) * (0.06 * comb * open);
+                lit += sun * (CutComb * comb * open * pow(saturate(dot(n, between)), 14.0)) + SampleSH(reflect(-view, n)) * (0.025 * comb * open);
                 #endif
                 lit /= 1.0 + CutSoft * max(max(lit.r, lit.g), lit.b);
                 half3 rgb = Aired(lit, p);

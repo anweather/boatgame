@@ -96,6 +96,8 @@ public sealed class CutPieces
         Faces(first, Plain);
     }
 
+    public static float FeatherKept(float t) => t < 0.34f ? Mathf.Lerp(0.28f, 0.95f, t / 0.34f) : t < 0.66f ? 0.95f : Mathf.Lerp(0.95f, 0.36f, (t - 0.66f) / 0.34f);
+
     public void Feather(LeafSpray spray, float from, float to, Vector3 root, Vector3 way, float length, float wide, float droop, int parts, float held, float hangs, float rolled, float open, float loose)
     {
         way = way.normalized;
@@ -105,14 +107,14 @@ public sealed class CutPieces
         var on = root;
         for (int i = 0; i <= parts; i++)
         {
-            float t = i / (float)parts, bow = Mathf.Lerp(held, -hangs, Mathf.Clamp01(t * 1.6f)), roll = rolled * t;
+            float t = i / (float)parts, bow = Mathf.Lerp(held, -hangs, Mathf.Clamp01(t * 1.6f)), roll = rolled * t, kept = FeatherKept(t);
             var over = Vector3.Cross(way, flat).normalized;
             var side = (flat * Mathf.Cos(roll) + over * Mathf.Sin(roll)).normalized;
             var up = Vector3.Cross(way, side).normalized;
             for (int k = -1; k <= 1; k++)
             {
                 var out_ = side * (k * Mathf.Cos(bow)) + up * (Mathf.Abs(k) * Mathf.Sin(bow));
-                Corner(on + out_ * (0.5f * wide), (up + side * (k * 0.55f) + Vector3.up * 0.35f).normalized, CutLeaves.Corner(spray, Mathf.Lerp(from, to, 0.5f + 0.5f * k), t, open * Mathf.Lerp(0.45f, 1f, Mathf.Clamp01(t * 1.6f)), loose * t));
+                Corner(on + out_ * (0.5f * wide * kept), (up + side * (k * 0.55f) + Vector3.up * 0.35f).normalized, CutLeaves.Corner(spray, Mathf.Lerp(from, to, 0.5f + 0.5f * k * kept), t, open * Mathf.Lerp(0.45f, 1f, Mathf.Clamp01(t * 1.6f)), loose * t));
             }
             for (int s = 0; s < 3 && i < parts; s++)
             {

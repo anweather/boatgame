@@ -10,15 +10,15 @@ public static partial class IslandPlantShapes
         int leaves = By(level, 10, 7, 5);
         for (int k = 0; k < leaves; k++)
         {
-            float from = 0.004f + 0.166f * (int)(b.U() * 2.99f), to = from + 0.158f, up = Mathf.Lerp(1.25f, 0.35f, (k + 0.5f) / leaves);
+            float from = 0.004f + 0.166f * (int)(b.U() * 2.99f), to = from + 0.158f, up = Mathf.Lerp(1.3f, 0.6f, (k + 0.5f) / leaves);
             if (b.U() < 0.5f) (from, to) = (to, from);
-            b.cut.Strip(LeafSpray.Lily, from, to, PlantBrush.Way(k * 2.4f, 0f) * 0.06f - V(0f, 0.02f, 0f), PlantBrush.Way(k * 2.39996f + shape, up), b.U(0.55f, 0.8f), 0.105f, b.U(0.45f, 0.75f), By(level, 2, 1, 1), 0.2f, Mathf.Lerp(1f, 0.6f, (float)k / leaves), 0.5f);
+            b.cut.Strip(LeafSpray.Lily, from, to, PlantBrush.Way(k * 2.4f, 0f) * 0.02f - V(0f, 0.05f, 0f), PlantBrush.Way(k * 2.39996f + shape, up), b.U(0.55f, 0.8f), 0.085f, b.U(0.45f, 0.75f), By(level, 2, 1, 1), 0.2f, Mathf.Lerp(1f, 0.6f, (float)k / leaves), 0.5f);
             b.Lay(LeafSpray.Lily, Toned(b, Color.white), 0.35f);
         }
         int stalks = shape == 0 ? 2 : 3;
         for (int s = 0; s < stalks; s++)
         {
-            float a = s * 2.4f + 1f, high = b.U(0.5f, 0.68f), wide = 0.42f;
+            float a = s * 2.4f + 1f, high = b.U(0.5f, 0.68f), wide = 0.36f;
             var top = V(Mathf.Sin(a) * 0.2f, high, Mathf.Cos(a) * 0.2f);
             b.Stem(V(0f, 0f, 0f), top, By(level, 8, 10, 14) * 0.001f, LilyLit * 0.8f, 0.8f, 0.2f);
             int cards = By(level, 3, 2, 1);
@@ -60,10 +60,10 @@ public static partial class IslandPlantShapes
         Vector3 On(float t) => from + V(swing * t * t, -drop * t, aside * t * t);
         for (int k = 0; k < parts; k++)
         {
-            float t = k / (float)parts, turn = b.U() * 6.28f, wide = Mathf.Lerp(0.42f, 0.17f, t);
+            float t = k / (float)parts, turn = b.U() * 6.28f, wide = Mathf.Lerp(0.3f, 0.13f, t) * b.U(0.7f, 1.2f);
             var down = (On(t + 1f / parts) - On(t)) * 1.12f;
             float low = b.U(0.1f, 0.3f);
-            b.cut.Card(LeafSpray.GreatLeaf, new Vector4(b.U(0.28f, 0.4f), low, 0.3f, 0.62f), On(t), V(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * wide, down, V(0f, 0.7f, 0f) + V(Mathf.Sin(turn), 0f, Mathf.Cos(turn)) * 0.6f, 0.45f, 0.8f);
+            b.cut.Card(LeafSpray.GreatLeaf, new Vector4(b.U(0.24f, 0.5f), low, 0.24f, 0.62f), On(t), V(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * wide, down, V(0f, 0.7f, 0f) + V(Mathf.Sin(turn), 0f, Mathf.Cos(turn)) * 0.6f, 0.45f, 0.8f);
             b.Lay(LeafSpray.GreatLeaf, Toned(b, new Color(0.72f, 0.8f, 0.6f)), 0.6f);
         }
     }
@@ -80,7 +80,7 @@ public static partial class IslandPlantShapes
             for (int i = 0; i < Parts; i++)
             {
                 float from = i / (float)Parts;
-                float Up(float x, float t) => 0.35f + 0.55f * Mathf.Abs(Mathf.Sin(x * 5f + k * 1.9f + t * 4f)) * (i % 2 == 0 ? 1f : 0.55f);
+                float Up(float x, float t) => 0.35f - 1.7f * Mathf.Pow(Mathf.Clamp01((z + t / Lengths - 0.75f) / 0.25f), 2f) + 0.55f * Mathf.Abs(Mathf.Sin(x * 5f + k * 1.9f + t * 4f)) * (i % 2 == 0 ? 1f : 0.55f);
                 var foot = V(aside, Up(0f, from), z + (from - 0.06f) / Lengths);
                 b.cut.Card(LeafSpray.Glory, new Vector4(turned ? u + 0.492f : u, v + 0.492f * from, turned ? -0.492f : 0.492f, 0.492f / Parts), foot, V(wide, 0.5f * (b.U() - 0.5f), 0f), V(0f, Up(0f, from + 1f / Parts) - Up(0f, from), 1.12f / Lengths / Parts), V(b.U(-0.2f, 0.2f), 1f, b.U(-0.2f, 0.2f)), 0.95f, 0.1f);
                 b.Lay(LeafSpray.Glory, Toned(b, Color.white), 0.05f);
