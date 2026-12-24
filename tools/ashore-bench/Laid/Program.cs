@@ -58,6 +58,15 @@ public static class Program
             Film.Found(args.Skip(1).Select(int.Parse));
             return 0;
         }
+        if (args[0] == "grounded")
+        {
+            CliffsAnswered.Fill();
+            BrokenCliffsStep.On = true;
+            BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
+            int from = int.Parse(args[1]), to = int.Parse(args[2]);
+            Grounded.Said(Enumerable.Range(from, to - from + 1), (int)Number(args, "made", 2f));
+            return 0;
+        }
         GorgeSwitch.On = args.Contains("--gorge");
         GorgesAnswered.Fill();
         CliffsAnswered.Fill();

@@ -121,16 +121,16 @@ public static class CliffHeadland
         }
     }
 
-    public static BrokenCliffs Made(string rock = "basalt", float tall = 38f, float wide = 9f)
+    public static BrokenCliffs Made(string rock = "basalt", float tall = 38f, float wide = 9f, int seed = 7)
     {
         var h = new float[N * N];
         for (int j = 0; j < N; j++)
             for (int i = 0; i < N; i++)
             {
-                float x = i * Step - Half, z = j * Step - Half, inland = 60f + 6f * BrokenCliffs.Noise(x / 30f, z / 30f, 9) - Mathf.Sqrt(x * x + z * z);
+                float x = i * Step - Half, z = j * Step - Half, inland = 60f + 6f * BrokenCliffs.Noise(x / 30f, z / 30f, 2 + seed) - Mathf.Sqrt(x * x + z * z);
                 h[j * N + i] = inland < 0f ? Mathf.Max(-12f, inland * 0.12f) : 0.5f + tall * Mathf.Clamp01((inland - 6f) / wide) + 0.04f * inland;
             }
-        return new BrokenCliffs(h, N, Step, Half, 7, WallSets.Of(Folder, rock));
+        return new BrokenCliffs(h, N, Step, Half, seed, WallSets.Of(Folder, rock));
     }
 
     public static CliffStream Stream(BrokenCliffs of)

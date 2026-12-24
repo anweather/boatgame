@@ -62,8 +62,9 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   `CliffStones` (an island's stones sunk till their middle stands between the corners that touch), `SkinBed` (the first top under a place).
   **Gotchas:** `BrokenCliffs.At` is the rock before anything fell: ask `Top`, `Hold(cell).Stands` or the skin. A way or site over a hollow is
   propped (`KeptRound.propped`); a tree over one lets go, and `CliffTrees.Now` says it stands lower or is `Gone`. One fineness asks the next, so
-  nothing in `CliffHold` may hold a thread's scratch array while it asks for rock. Proof: `core/Tests.Landplan/NoStoneInTheAirTests` (seed 1
-  plain, 2 to 20 long), `RockHoldTests`; numbers and pictures `core/Experiments/E1660Stands`.
+  nothing in `CliffHold` may hold a thread's scratch array while it asks for rock. `NoHeap` is a mark, not a height: never blend it (`LaidBetween`).
+  Proof: `core/Tests.Landplan/NoStoneInTheAirTests` (two headlands
+  and seed 1 plain, 2 to 20 long), `RockHoldTests`; numbers and pictures `core/Experiments/E1660Stands`.
 - **The worn gorge** (#203, behind `-worn-gorges`, off): `Gorge/`, a rock worked out as it is asked for and streamed as the cliffs are (`GorgeRock`, `IBrokenRock`); the bridge's rule
   `RopeBridge`. `GorgeWornTests` walks it from the sea to the bridge. **Gotchas:** only + - x / and roots in `GorgeSolid`; the deep pool lies under the bridge (`LowerHalf`), or who falls lands on
   stones; `Drawn` is the old cut's ground. `../../../../../docs/design/studies/worn-gorge/README.md`.

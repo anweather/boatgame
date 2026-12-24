@@ -1,27 +1,48 @@
-// What of an island's broken cliffs has fallen for want of a hold (#1660), at one fineness of its skin: the rock as the broken walls leave it, kept as bits a tile of 32 cubes at a time, and what of each tile falls, asked by RockHold of the tile with half a tile round it, and once more where something round it has fallen; the 2 m rock is asked for the whole island at once, over and over until nothing moves (Settle), so that a sheet of rock wider than a tile falls as one. A coarser rock is asked first, the 2 m for all and the 1 m for the finest: a great piece that falls there is gone in the finer too, and it trusts its broad cubes with less, for a neck of stone looks thicker in them than it is. The ground of a way or a site, and the prop under it, never fall. A tile is worked out when it is first asked for, on any thread, and always the same.
+// What of an island's broken cliffs has fallen for want of a hold (#1660), at one fineness of its skin: the rock as the broken walls leave it, kept as bits a tile of 32 cubes at a time, and what of each tile falls, asked by RockHold of the tile with the 26 round it, for a shelf may hang on a neck two dozen metres from its tip, and told which columns have rock under them all the way to the ground (Footed), for a wall may be undercut by the sea far below the tile, and twice more where something in any of the 26 has fallen since, for a stone lies across tiles and what one lets go another's stone may have hung on; the 2 m rock is asked for the whole island at once, over and over until nothing moves (Settle), so that a sheet of rock wider than a tile falls as one. A coarser rock is asked first, the 2 m for all and the 1 m for the finest: a great piece that falls there is gone in the finer too, and it trusts its broad cubes with less, for a neck of stone looks thicker in them than it is. The ground of a way or a site, and the prop under it, never fall. A tile is worked out when it is first asked for, on any thread, and always the same.
 using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class CliffHold
 {
-    public const int Side = 32, Round = 16, Wide = Side + 2 * Round;
-    public const float Trusted = 0.7f, TrustedFine = 0.9f;
+    public const int Side = 32, Wide = 3 * Side, Tall = 128;
+    public const float Trusted = 0.7f, TrustedFine = 0.8f;
     static readonly uint[] None = new uint[0], Full = new uint[0];
 
     readonly BrokenCliffs of;
-    readonly KnownTiles<uint[]> rock = new(), once = new(), fell = new();
+    readonly KnownTiles<uint[]> rock = new(), footings = new(), fell = new();
+    readonly KnownTiles<uint[]>[] after;
     public readonly float cell;
     readonly int one;
     readonly CliffHold first;
 
-    [System.ThreadStatic] static RockHold asks;
-    [System.ThreadStatic] static ulong[] box;
+    [System.ThreadStatic] static Asking asking;
     [System.ThreadStatic] static uint[] mine;
+
+    sealed class Asking
+    {
+        public readonly RockHold hold = new(Wide, Tall, Wide);
+        public readonly ulong[] box = new ulong[Wide * Wide * 2];
+        public readonly bool[] hangs = new bool[Wide * Wide];
+
+        public void Fill(int a, int b, uint[] foot, uint[] low, uint[] middle, uint[] high, uint[] lost, uint[] less, uint[] least)
+        {
+            for (int c = 0; c < Side * Side; c++)
+            {
+                int o = (b * Side + c / Side) * Wide + a * Side + c % Side;
+                hangs[o] = (Column(foot, c / Side) >> c % Side & 1u) == 0u;
+                box[2 * o] = Column(low, c) & ~Column(lost, c) | (ulong)(Column(middle, c) & ~Column(less, c)) << 32;
+                box[2 * o + 1] = Column(high, c) & ~Column(least, c);
+            }
+        }
+
+        public uint Left(int c) => (uint)(box[2 * ((c / Side + Side) * Wide + c % Side + Side)] >> 32);
+    }
 
     public CliffHold(BrokenCliffs of, float cell, CliffHold first = null)
     {
         (this.of, this.cell, this.first) = (of, cell, first);
         one = Mathf.RoundToInt(cell * BrokenCliffs.Unit);
+        after = new[] { new KnownTiles<uint[]>(), new KnownTiles<uint[]>(), fell };
     }
 
     public int Tiles => rock.Count;
@@ -110,7 +131,7 @@ public sealed class CliffHold
     {
         if (fell.Has(x, y, z, out var known)) return known;
         if (settled || !Juts(x, y, z, x0, x1, z0, z1, asked, seen)) return None;
-        return fell.Put(x, y, z, Again(x, y, z, seen));
+        return After(after.Length - 1, x, y, z, seen);
     }
 
     const int MostPasses = 16;
@@ -193,36 +214,50 @@ public sealed class CliffHold
     {
         var own = Rock(x, y, z, seen);
         if (own == None) return false;
-        var low = Rock(x, y - 1, z, seen);
-        if (own == Full && low == Full) return false;
+        if (own == Full && Rock(x, y - 1, z, seen) == Full) return false;
+        var footed = Footed(x, y, z, seen);
         for (int k = z0; k < z1; k++)
             for (int i = x0; i < x1; i++)
             {
                 int c = k * Side + i;
                 uint bits = Column(own, c);
                 if ((bits & asked) == 0u) continue;
-                uint stands = Column(low, c) >> 16 == 0xffffu ? bits == uint.MaxValue ? bits : bits & ~(bits + 1u) : 0u;
+                uint stands = (Column(footed, k) >> i & 1u) == 0u ? 0u : bits == uint.MaxValue ? bits : bits & ~(bits + 1u);
                 if ((bits & asked & ~stands) != 0u) return true;
             }
         return false;
     }
 
-    uint[] Once(int x, int y, int z, BrokenCliffs.Seen seen)
+    uint[] Footed(int x, int y, int z, BrokenCliffs.Seen seen)
     {
-        return once.Has(x, y, z, out var known) ? known : once.Put(x, y, z, Juts(x, y, z, 0, Side, 0, Side, uint.MaxValue, seen) ? Falls(x, y, z, null, seen) : None);
+        if (footings.Has(x, y, z, out var known)) return known;
+        var low = Rock(x, y - 1, z, seen);
+        if (low == Full || low == None) return footings.Put(x, y, z, low);
+        var under = Footed(x, y - 1, z, seen);
+        var footed = new uint[Side];
+        for (int c = 0; c < Side * Side; c++)
+            if (Column(low, c) == uint.MaxValue) footed[c / Side] |= Column(under, c / Side) & 1u << c % Side;
+        return footings.Put(x, y, z, footed);
     }
 
-    uint[] Again(int x, int y, int z, BrokenCliffs.Seen seen)
+    uint[] After(int turn, int x, int y, int z, BrokenCliffs.Seen seen)
+    {
+        if (turn < 0) return None;
+        if (after[turn].Has(x, y, z, out var known)) return known;
+        return after[turn].Put(x, y, z, !Juts(x, y, z, 0, Side, 0, Side, uint.MaxValue, seen) ? None : turn == 0 ? Falls(x, y, z, null, seen) : Again(turn, x, y, z, seen));
+    }
+
+    uint[] Again(int turn, int x, int y, int z, BrokenCliffs.Seen seen)
     {
         var gone = new uint[27][];
-        bool any = false;
+        bool moved = false;
         for (int t = 0; t < gone.Length; t++)
         {
-            int a = t % 3 - 1, b = t / 9 - 1, c = t / 3 % 3 - 1;
-            gone[t] = a * a + b * b + c * c > 1 ? None : Once(x + a, y + b, z + c, seen);
-            any |= gone[t] != None;
+            int a = x + t % 3 - 1, b = y + t / 9 - 1, c = z + t / 3 % 3 - 1;
+            gone[t] = After(turn - 1, a, b, c, seen);
+            moved |= gone[t] != After(turn - 2, a, b, c, seen);
         }
-        return any ? With(x, y, z, gone, seen) : None;
+        return moved ? With(x, y, z, gone, seen) : gone[13];
     }
 
     uint[] With(int x, int y, int z, uint[][] gone, BrokenCliffs.Seen seen)
@@ -250,30 +285,18 @@ public sealed class CliffHold
         if (own == None) return None;
         var near = new uint[27][];
         for (int t = 0; t < near.Length; t++) near[t] = Rock(x + t % 3 - 1, y + t / 9 - 1, z + t / 3 % 3 - 1, seen);
-        box ??= new ulong[Wide * Wide];
-        System.Array.Clear(box, 0, box.Length);
-        for (int b = -1; b <= 1; b++)
-            for (int a = -1; a <= 1; a++)
-            {
-                int t = (b + 1) * 3 + a + 1;
-                uint[] low = near[t], middle = near[t + 9], high = near[t + 18], lost = gone?[t] ?? None, less = gone?[t + 9] ?? None, least = gone?[t + 18] ?? None;
-                int i0 = a < 0 ? Round : 0, i1 = a > 0 ? Round : Side, k0 = b < 0 ? Round : 0, k1 = b > 0 ? Round : Side;
-                for (int k = k0; k < k1; k++)
-                    for (int i = i0; i < i1; i++)
-                    {
-                        int c = k * Side + i;
-                        box[(b * Side + k + Round) * Wide + a * Side + i + Round] = (Column(low, c) & ~Column(lost, c)) >> 16 | (ulong)(Column(middle, c) & ~Column(less, c)) << 16 | (ulong)(Column(high, c) & ~Column(least, c) & 0xffffu) << 48;
-                    }
-            }
-        asks ??= new RockHold(Wide, 64, Wide);
-        if (asks.Fall(box, cell, cell < 1f ? TrustedFine : Trusted) == 0) return None;
+        var foot = new uint[9][];
+        for (int t = 0; t < foot.Length; t++) foot[t] = Footed(x + t % 3 - 1, y - 1, z + t / 3 - 1, seen);
+        var on = asking ??= new Asking();
+        uint[] Lost(int t) => gone?[t] ?? None;
+        for (int t = 0; t < 9; t++) on.Fill(t % 3, t / 3, foot[t], near[t], near[t + 9], near[t + 18], Lost(t), Lost(t + 9), Lost(t + 18));
+        if (on.hold.Fall(on.box, cell, cell < 1f ? TrustedFine : Trusted, on.hangs) == 0) return None;
         uint[] went = null;
-        for (int k = 0; k < Side; k++)
-            for (int i = 0; i < Side; i++)
-            {
-                uint was = Column(own, k * Side + i) & (gone == null ? uint.MaxValue : ~Column(gone[13], k * Side + i)), lets = was & ~(uint)(box[(k + Round) * Wide + i + Round] >> 16);
-                if (lets != 0u && (lets = NotPropped(lets, x * Side + i, y * Side, z * Side + k)) != 0u) (went ??= new uint[Side * Side])[k * Side + i] = lets;
-            }
+        for (int c = 0; c < Side * Side; c++)
+        {
+            uint lets = Column(own, c) & ~Column(Lost(13), c) & ~on.Left(c);
+            if (lets != 0u && (lets = NotPropped(lets, x * Side + c % Side, y * Side, z * Side + c / Side)) != 0u) (went ??= new uint[Side * Side])[c] = lets;
+        }
         return went ?? None;
     }
 
