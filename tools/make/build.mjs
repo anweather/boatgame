@@ -51,6 +51,12 @@ try {
   if (looks) console.log(looks);
   console.log(done ? done.slice(0, 200) : `no "${here.name} build" line in the console since this build began: the build did not finish`);
   if (!buildWorked(done)) process.exit(1);
+  const refused = [...new Set([...logSince(log, from).matchAll(/Shader error in '([^']+)': (.*)/g)].map((m) => `${m[1]}: ${m[2]}`))];
+  if (refused.length) {
+    for (const r of refused.slice(0, 8)) console.log(`shader error: ${r.slice(0, 240)}`);
+    console.log(`NOT built: ${refused.length} shader error${refused.length === 1 ? '' : 's'}, and what it draws would be missing (above)`);
+    process.exit(1);
+  }
   const forms = path.join(root, 'unity', 'Builds', `shader-forms-${here.name.toLowerCase()}.txt`), unseen = existsSync(forms) ? lacking(readFileSync(forms, 'utf8'), shadersForMany(root)) : null;
   if (unseen?.length) {
     console.log(`the build cannot draw what ${unseen.join(' and ')} draw${unseen.length === 1 ? 's' : ''} many at once, and it would not be there: tools/lib/many-in-one-draw.mjs`);
