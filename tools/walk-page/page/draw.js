@@ -630,7 +630,7 @@ export class Drawn {
     return (this.glass = { wide, deep, picture, into, depth });
   }
 
-  frame({ eye, way, fov, t, clock, still, figures = [], shared = clock, gone = null, roll = null, deep = null, also = [], skyTurn = [0, 0] }) {
+  frame({ eye, way, fov, t, clock, still, figures = [], shared = clock, gone = null, roll = null, deep = null, also = [], skyTurn = [0, 0], flight = null }) {
     const gl = this.gl, town = this.town, f = town.facts, h = dimmed(hourAt(f.hours, t), this.dims), fete = this.flying.much(clock), own = this.flying.fete, { width, height } = this.canvas;
     if (fete && own.lamps) h.lit = Math.max(h.lit, h.lit + (own.lamps - Math.min(h.lit, own.lamps) * 0.5) * fete);
     this.heave.deep = 1 + 0.6 * (own.eye ? fete : 0);
@@ -642,8 +642,8 @@ export class Drawn {
     if (this.small) this.eased();
     this.counted = { triangles: 0, draws: 0 };
     if (this.box && gone !== null) this.kindles(gone);
-    if (!this.sunWas || h.sunLight[0] > 0.004) this.shades(h, eye, still);
-    const cam = eyeMatrix(eye, way, fov, width / height, 0.07, 1600, up);
+    if (!(flight && this.peak.under) && (!this.sunWas || h.sunLight[0] > 0.004)) this.shades(h, eye, still);
+    const under = !!flight && !!this.peak?.under, cam = eyeMatrix(eye, way, fov, width / height, under ? 0.5 : 0.07, under ? 42000 : 1600, up);
     this.seen = cam.seen;
     this.basis = { eye, f: cam.f, r: cam.r, u: cam.u };
     const folks = this.crowd && figures.length > 0;
@@ -667,7 +667,7 @@ export class Drawn {
     let shore = 1e9;
     for (const p of this.patches) if (p.lo[1] + 1.5 < f.water && within(cam.seen, p.lo, p.hi)) [sea, shore] = [true, Math.min(shore, away(p, eye))];
     if (f.open) [sea, shore] = [true, Math.min(shore, 40)];
-    sea = sea && eye[1] > f.water;
+    sea = sea && eye[1] > f.water && !under;
     const glassy = sea && !deep && (!this.small || (shore < 45 && this.bySea(eye)));
     if (glassy) {
       const wide = Math.round(width * this.can.mirror), deep = Math.round(height * this.can.mirror), glass = this.mirror(wide, deep), seen = mirrored(cam.seen, f.water);
@@ -687,23 +687,29 @@ export class Drawn {
     gl.viewport(0, 0, width, height);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     all.seen = cam.seen;
-    this.stood(all, cam.seen, eye, h, 0);
-    this.gorge?.draw(all, eye, cam.seen, this.counted, this.tight);
+    if (!under) this.stood(all, cam.seen, eye, h, 0);
+    if (!under) this.gorge?.draw(all, eye, cam.seen, this.counted, this.tight);
     this.flora?.draw(all, this.counted);
     this.snails?.draw(all, eye, cam.seen, shared, Math.min(0.1, Math.max(0, clock - (this.clockWas ?? clock))), this.counted);
     this.clockWas = clock;
     this.whale?.draw(all, cam.seen, shared, this.counted);
     this.terns?.draw(all, cam.seen, shared, this.counted);
-    this.roomed(all, cam.seen, eye, h);
-    this.grounded(all, cam.seen, eye, 0);
+    if (!under) this.roomed(all, cam.seen, eye, h);
+    if (!under) this.grounded(all, cam.seen, eye, 0);
     this.snails?.left(all, eye, this.counted);
-    this.shone(all);
+    if (!under) this.shone(all);
     for (const o of also) o.draw(all, this.counted, this);
     if (folks) this.crowd.under(all, this.counted);
     if (folks) this.crowd.draw('person', all, (o) => o.f.inView, this.counted);
     const held = figures.flatMap((f) => (f.rope && f.hands ? [{ from: f.hands[1], to: f.hands[0], sag: 0.02 }, { from: f.hands[f.rope.hand ?? 0], to: f.rope.to, sag: f.rope.sag ?? 0.1 }, ...(f.rope.falls ? [{ from: f.hands[1], to: f.rope.falls, sag: -0.06 }] : [])] : []));
     if (f.strings && Math.hypot(f.strings[0][0][0] - eye[0], f.strings[0][0][2] - eye[2]) < 40) f.strings.forEach(([from, to], i) => held.push({ from, to, wide: 0.004, sag: 0.006 * Math.sin(clock * (31 + 7 * i)) * (0.5 + 0.5 * Math.sin(clock * 0.26 + i)) }));
     if (held.length) this.ropes.draw(all, eye, held, this.counted);
+    if (under) {
+      this.peak.below.draw(all, this.peak, this.counted, flight);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      this.flown(all, flight, eye, way, fov, width / height, up);
+      return h;
+    }
     this.grassed(all, cam.seen, eye);
     this.vista?.draw(all, eye, this.counted);
     const s = this.programs.sky;
@@ -748,7 +754,12 @@ export class Drawn {
       gl.disable(gl.BLEND);
       this.counted.draws++;
     }
+    if (flight) this.flown(all, flight, eye, way, fov, width / height, up);
     return h;
+  }
+
+  flown(all, flight, eye, way, fov, aspect, up) {
+    flight.draws({ ...all, seen: eyeMatrix(eye, way, fov, aspect, 0.07, 1600, up).seen }, this.counted, flight.friends ?? []);
   }
 
   stands(c) {

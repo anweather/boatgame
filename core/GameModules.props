@@ -28,6 +28,7 @@
     <GameModuleFile Include="$(Game)World/ChancesInPlay.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/CityNames.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/ClimbLine.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/ClothWing.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/CommandLine.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Cost.cs"                                        Module="world" />
     <GameModuleFile Include="$(Game)World/EffectClock.cs"                                 Module="world" />
@@ -88,6 +89,7 @@
     <GameModuleFile Include="$(Game)World/Warmth.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/WaterFaces.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/WhaleHeard.cs"                                  Module="world" />
+    <GameModuleFile Include="$(Game)World/WingAir.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/WordsKept.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/World.cs"                                       Module="world" />
     <GameModuleFile Include="$(Game)Strike/LightningStrike.cs"                            Module="strike" />

@@ -9,8 +9,9 @@ export const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here
 export const Asked = [
   'Murmur:Beats,Seconds,Syllables,Salt', 'TownHearing:Heard,Strokes,ShareAt,Fall,Cutoff,Luck,CapOver,OffLine,Most,Salted', 'TownShape+Room:Holds,new5',
   'SittingAsks:Answers,Rouses,Step,Asks,Roused', 'SitTogether:new0,Seats,StepAshore,passing', 'PassingTime:Pace,FastestByDefault', 'SitAsked:Answered,WalkWaits,Step,Now,About,Much,Told', 'SitAsked+Mate:id,asks,told', 'SitWords:SitsDown,GotUp,LookedUp,StillUp,WasAsked,Nobody,Code,Asks,Told,Roused',
-  'WordsLaid:Several,CapitalAt,Lasts,Darkest,Against,LightOf,Sizes,Contrast,LineHigh,CapitalLeast,CapitalMost', 'WordsLaid+Line:words', 'WordsRoom:PlaceLine,Hang,Sides,block,side,em,Face,FaceMore', 'WordsView:Box,new6', 'WordsBox:In,Over', 'PersonTurns:Soft', 'FaceNear', 'SolidWalk:Stand,Step,Given,FaceKept', 'WalkedLine:At', 'FolkManners:GoesOn,GivesTo,Clears,Gives,Back', 'UnityEngine.Color:r', 'UnityEngine.Vector3:x,new3',
+  'WordsLaid:Several,CapitalAt,Lasts,Darkest,Against,LightOf,Sizes,Contrast,LineHigh,CapitalLeast,CapitalMost', 'WordsLaid+Line:words', 'WordsRoom:PlaceLine,Hang,Sides,block,side,em,Face,FaceMore', 'WordsView:Box,new6', 'WordsBox:In,Over', 'PersonTurns:Soft', 'FaceNear', 'SolidWalk:Stand,Step,Given,FaceKept', 'WalkedLine:At', 'FolkManners:GoesOn,GivesTo,Clears,Gives,Back', 'UnityEngine.Color:r', 'UnityEngine.Vector3:x,new3', 'UnityEngine.Vector2:x,new2',
   'RopeBridge:Until,Place,Over,Holds,KeptBetweenTheRopes,Pose,new3', 'BridgeCrew:Begin,Take,End,loads,new0',
+  'ClothWing:new2,Runs,Flies,Meets,Stalled,Flutters,DropsRun,RibbonTo,Carried,OverGround,SteadySpeed,SteadySink,Glide,at,stage,end,fast,climb,heading,bank,slip,steep,sinks,steps,foot,lent', 'WingAir:new0,Blows,breath,wall,At,Tilts,Within,ByHeight,ground,thick,top,wind,sea,floor,seed',
 ];
 const Head = '// The rules of the game this page runs on, made from the game\'s C# by tools/walk-code/make.mjs and never changed here.\n';
 

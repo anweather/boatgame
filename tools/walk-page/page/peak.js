@@ -1,6 +1,7 @@
 // The city above the clouds on the page (the place `peak-hanging`): the sea of cloud under it, marched at half the picture's size and laid where nothing nearer stands, with other peaks' tips in it and a storm lit from inside at night; the grey when the eye itself is in the cloud; the water in the split-bamboo gutters, the nets that comb the cloud, the kites on their lines; and the lift: a basket that rises while a barrel of cloud water sinks. The clouds here are the page's own until the game's come (brief 311, look/clouds-in-the-browser): Clouds is the one class to change for them, asked only high(x, z), take(all) and draw(all, screen, counted). The rock is page/gorge.js's.
 import { linked, program, told } from './gl.js';
 import { shared } from './shaders.js';
+import { Base } from './below.js';
 
 const Wide = 512, Smooth = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), mix = (a, b, t) => a + (b - a) * t;
 export const Top = -665, Falls = 9;
@@ -70,7 +71,7 @@ void main() {
   frag: `${shared.air}${heights}
 uniform vec4 flash, flashToo;
 uniform vec4 tips[7];
-uniform float steps, night;
+uniform float steps, night, glory;
 in vec3 way;
 out vec4 colour;
 const vec3 White = vec3(0.93, 0.945, 0.97);
@@ -152,6 +153,14 @@ void main() {
     if (T > 0.0 && ray.y < -0.004) {
       sum += T * mix(airOf(vec3(ray.x, 0.015, ray.z)), White * (skyMean + sunLight * 0.3), exp(-t / 24000.0));
       T = 0.0;
+    }
+  }
+  if (glory > 0.0 && T < 0.5) {
+    float off = acos(clamp(dot(ray, -sunWay), -1.0, 1.0)) * 57.2958;
+    if (off < 9.0) {
+      vec3 rings = vec3(0.0);
+      for (int k = 0; k < 3; k++) rings += vec3(exp(-pow((off - 2.9 - 2.5 * float(k)) / 0.42, 2.0)), exp(-pow((off - 2.5 - 2.3 * float(k)) / 0.42, 2.0)), exp(-pow((off - 2.1 - 2.1 * float(k)) / 0.42, 2.0))) / (1.0 + 1.6 * float(k));
+      sum += rings * 0.3 * glory * sunLight.g + glory * 0.14 * exp(-off * off * 0.5);
     }
   }
   float a = 1.0 - T;
@@ -314,7 +323,7 @@ function buffered(gl, data, sizes, use = gl.STATIC_DRAW) {
 
 export class Clouds {
   constructor(gl, small) {
-    Object.assign(this, { gl, small, data: billows(), marched: linked(gl, program(gl, marched)), laid: linked(gl, program(gl, laid)), empty: gl.createVertexArray(), tips: [[-6200, 5600, -170, 0.95], [-11800, 1900, 60, 0.72], [-7900, -8800, -240, 0.9], [2900, -9900, -90, 0.86], [12800, -11800, 190, 0.62], [14500, 2600, 20, 0.8], [-19500, -6900, 320, 0.55]] });
+    Object.assign(this, { gl, small, drift: Drift, data: billows(), marched: linked(gl, program(gl, marched)), laid: linked(gl, program(gl, laid)), empty: gl.createVertexArray(), tips: [[-6200, 5600, -170, 0.95], [-11800, 1900, 60, 0.72], [-7900, -8800, -240, 0.9], [2900, -9900, -90, 0.86], [12800, -11800, 190, 0.62], [14500, 2600, 20, 0.8], [-19500, -6900, 320, 0.55]] });
     const t = (this.picture = gl.createTexture());
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, Wide, Wide, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.data);
@@ -327,8 +336,12 @@ export class Clouds {
     return mix(mix(at(i, j), at(i + 1, j), a), mix(at(i, j + 1), at(i + 1, j + 1), a), b);
   }
 
+  blown(clock) {
+    return this.drift.map((v) => v * clock);
+  }
+
   high(x, z, clock, swells) {
-    const qx = x + Drift[0] * clock, qz = z + Drift[1] * clock, broad = this.read(qx, qz, Spans[0], 2), heads = this.read(qx, qz, Spans[1], 0), puffs = this.read(qx, qz, Spans[2], 1);
+    const qx = x + this.drift[0] * clock, qz = z + this.drift[1] * clock, broad = this.read(qx, qz, Spans[0], 2), heads = this.read(qx, qz, Spans[1], 0), puffs = this.read(qx, qz, Spans[2], 1);
     return Top - Highs[0] + Highs[0] * broad + Highs[1] * swells * heads * heads * (0.16 + 1.25 * Smooth((broad - 0.25) / 0.55)) + Highs[2] * puffs * (0.35 + 0.8 * heads) + Highs[3] * 0.5;
   }
 
@@ -367,7 +380,7 @@ export class Clouds {
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
     gl.useProgram(this.marched.p);
-    told(gl, this.marched, { ...all, billows: this.picture, blown: [Drift[0] * all.clock, Drift[1] * all.clock], stormAt: [Storm[0], Storm[1], Storm[2], Storm[3] * (0.3 + 0.7 * swells)], swells, flash: one, flashToo: two, tips: this.tips.flat(), steps: this.small ? 38 : 64, night });
+    told(gl, this.marched, { ...all, billows: this.picture, blown: this.blown(all.clock), glory: this.glory ?? 0, stormAt: [Storm[0], Storm[1], Storm[2], Storm[3] * (0.3 + 0.7 * swells)], swells, flash: one, flashToo: two, tips: this.tips.flat(), steps: this.small ? 38 : 64, night });
     gl.bindVertexArray(this.empty);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -404,10 +417,13 @@ export class Peak {
     const [x, y, z] = eye;
     this.swells = 0.62 + 0.5 * Smooth(t * 1.4) - 0.25 * Smooth((t - 1.2) / 0.6);
     this.night = Smooth((t - 1) / 0.7);
-    const top = this.clouds.high(x, z, clock, this.swells), deep = Smooth((top + 26 - y) / 62), light = 0.52 + 0.48 * Smooth((y - (top - 78)) / 72);
+    const top = this.clouds.high(x, z, clock, this.swells), floor = this.below ? Smooth((y - (Base - 46 + 22 * Math.sin(x / 31 + z / 47))) / 78) : 1, deep = Smooth((top + 26 - y) / 62) * floor, light = 0.52 + 0.48 * Smooth((y - (top - 78)) / 72);
     this.inCloud = deep;
     this.top = top;
+    this.under = !!this.below && y < Math.min(Base + 60, top);
+    if (this.under) this.below.light(h);
     if (deep <= 0) return h;
+    if (this.below) return this.whites(h, deep, Smooth((y - Base) / Math.max(120, top - Base)), x, y, z, clock);
     const lit = [0, 1, 2].map((c) => (h.mean[c] * 0.62 + h.sunLight[c] * 0.13) * light), gold = Smooth((y - (top - 60)) / 60);
     for (const k of ['high', 'low']) h[k] = h[k].map((v, c) => mix(v, lit[c] + gold * h.sunLight[c] * 0.12, deep));
     h.glow = h.glow.map((v) => mix(v, v * 0.35 * gold, deep));
@@ -418,9 +434,28 @@ export class Peak {
     return h;
   }
 
+  whites(h, deep, up, x, y, z, clock) {
+    const rolls = 0.5 + 0.28 * Math.sin(x / 17 + z / 23 + y / 9) + 0.22 * Math.sin(x / 7.3 - y / 5.1 + clock * 0.4), gold = up ** 3, low = [0.4 + 0.42 * up + 0.16 * gold, 0.43 + 0.41 * up + 0.05 * gold, 0.47 + 0.4 * up - 0.08 * gold].map((v) => v * (0.9 + 0.12 * rolls)), high = low.map((v, c) => v * [1.32, 1.3, 1.27][c] + 0.03);
+    for (const [k, to] of [['high', high], ['low', low]]) h[k] = h[k].map((v, c) => mix(v, to[c], deep));
+    h.glow = h.glow.map((v, c) => mix(v, [0.3, 0.24, 0.15][c] * (0.25 + up), deep));
+    h.mean = h.mean.map((v, c) => mix(v, low[c] * 0.62, deep));
+    h.sunLight = h.sunLight.map((v) => v * mix(1, 0.05 + 0.3 * gold, deep));
+    h.haze = [mix(h.haze[0], 7 + 13 * rolls + 30 * gold, Math.sqrt(deep)), mix(h.haze[1], 1.5, deep)];
+    h.clouds = [h.clouds[0] * (1 - deep), ...h.clouds.slice(1)];
+    if (h.stars) h.stars = h.stars.map((v) => v * (1 - deep));
+    return h;
+  }
+
+  flying(below) {
+    this.below = below;
+    this.clouds.drift = [-6.4, -1.1];
+    this.clouds.glory = 1;
+    this.said = { ...this.said, kites: [] };
+  }
+
   given(all) {
     const lit = [0, 1, 2].map((c) => 0.93 * (all.skyMean[c] * 0.85 + all.sunLight[c] * 0.3));
-    Object.assign(all, { inCloud: this.inCloud, cloudTop: this.top, cloudLit: lit });
+    Object.assign(all, { ...(this.below && this.inCloud > 0.25 ? { disc: 0 } : {}), inCloud: this.inCloud, cloudTop: this.top, cloudLit: lit });
   }
 
   shifts(from, kind) {
@@ -452,6 +487,7 @@ export class Peak {
   }
 
   flies(all, eye, counted) {
+    if (!this.said.kites.length) return;
     const { gl, said } = this, clock = all.clock, lines = [], placed = said.kites.map((k, i) => {
       const a = Math.sin(clock * 0.31 + i * 2.1), b = Math.sin(clock * 0.53 + i * 1.3), c = Math.sin(clock * 1.9 + i), way = [k.way[0] + 0.13 * a, k.way[1] + 0.08 * b, k.way[2] + 0.1 * b * a], far = Math.hypot(...way), at = k.from.map((v, q) => v + (way[q] / far) * k.length), along = way.map((v) => v / far), side0 = [along[2], 0, -along[0]], l = Math.hypot(...side0), roll = 0.22 * a + 0.1 * c, side = side0.map((v) => v / l), up0 = [along[1] * side[2] - along[2] * side[1], along[2] * side[0] - along[0] * side[2], along[0] * side[1] - along[1] * side[0]], up = up0[1] < 0 ? up0.map((v) => -v) : up0, sideways = side.map((v, q) => v * Math.cos(roll) + up[q] * Math.sin(roll)), high = up.map((v, q) => v * Math.cos(roll) - side[q] * Math.sin(roll)), upward = high.map((v, q) => v * 0.8 - along[q] * 0.6), P = (u) => k.from.map((v, q) => mix(v, at[q], u) - (q === 1 ? k.length * 0.1 * 4 * u * (1 - u) : 0));
       const put = (p, q) => {
