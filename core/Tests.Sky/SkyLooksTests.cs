@@ -7,6 +7,17 @@ using NUnit.Framework;
 public class SkyLooksTests
 {
     [Test]
+    public void ABuildDrawsAnyMixWithTheVariantThatHoldsEveryLook()
+    {
+        foreach (string drawn in SkyLooks.Every.Append(SkyLooks.None))
+        {
+            Assert.That(SkyLooks.Held(drawn, true), Is.EqualTo(drawn), "the Editor has every variant");
+            Assert.That(SkyLooks.Held(drawn, false), Is.EqualTo(drawn == SkyLooks.None ? SkyLooks.None : SkyLooks.All));
+        }
+        Assert.That(SkyLooks.EditorsOwn.Append(SkyLooks.All), Is.EquivalentTo(SkyLooks.Every));
+    }
+
+    [Test]
     public void ASteadyDuskWithNoLookIsDrawnByTheMixAndNothingAskedByNone()
     {
         Assert.That(SkyLooks.For(SkyLooks.None, false), Is.EqualTo(SkyLooks.None));

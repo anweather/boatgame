@@ -5,6 +5,10 @@ public static class SkyLooks
 
     public static readonly string[] Every = { Fluff, LowSun, CloudSeaAlone, Combed, Glow, Heaps, All, Mixed };
 
+    public static readonly string[] EditorsOwn = { Fluff, LowSun, CloudSeaAlone, Combed, Glow, Heaps, Mixed };
+
+    public static string Held(string drawn, bool everyVariant) => everyVariant || drawn == None ? drawn : All;
+
     public static string For(string asked, bool steadyDusk) => asked == None && steadyDusk ? Mixed : asked;
 
     public static string Drawn(float fluff, float gold, float rim, float sea, bool combed, float glow, float silver, float fog)
