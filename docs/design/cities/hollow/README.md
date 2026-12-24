@@ -77,6 +77,6 @@ the terraces to the school, the homes and the lane nobody lights. South, over th
 ## The files
 
 - [plan.md](plan.md), [architecture.md](architecture.md), [materials.md](materials.md): how it lies and how it is built.
-- [people.md](people.md), [goods.md](goods.md): who lives there, their day, what they trade.
+- [people.md](people.md), [voice.md](voice.md) (its data `voice.json`, its lines `says.txt`), [goods.md](goods.md): who lives there, how they speak, what they trade.
 - [open-questions.md](open-questions.md): what the owner decides.
 - The study with its pictures and rounds: `docs/design/studies/city-from-ground/quarters/hollow/`.

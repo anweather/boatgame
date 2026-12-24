@@ -259,9 +259,11 @@ class Voices {
   }
 }
 
+const JustCome = 240e3;
+
 class Talking {
   constructor(life, town, drawn, data) {
-    Object.assign(this, { life, town, drawn, data, mine: null, theirs: new Map(), waves: null, words: new Lettering(drawn, data.voice), voices: new Voices(), making: [], real: 0 });
+    Object.assign(this, { life, town, drawn, data, mine: null, theirs: new Map(), waves: null, words: new Lettering(drawn, data.voice), voices: new Voices(), making: [], real: 0, met: false, began: performance.now() });
     this.size = { noon: data.noon.length, dusk: data.dusk.length, lines: data.lines.length };
     this.hangs();
     this.warms();
@@ -390,6 +392,10 @@ class Talking {
     const p = this.own(v), says = p[4], sleeps = v.talk.sleeps && p[3] >= 0 && m.count < 2;
     if (v.talk.sleeps && !sleeps) v.talk.sleeps = false;
     if (sleeps) return this.speaks(m, p[3], undefined, 0.5);
+    if (this.data.came && !v.child && !this.met && performance.now() - this.began < JustCome) {
+      this.met = true;
+      return this.speaks(m, this.data.came[v.n % this.data.came.length]);
+    }
     v.told = v.told === undefined ? 0 : v.told + 1 < says.length ? v.told + 1 : 1;
     const s = says[v.told];
     Array.isArray(s) ? this.speaks(m, s[0], (s[1] * Math.PI) / 180) : this.speaks(m, s);
