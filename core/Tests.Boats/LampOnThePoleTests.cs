@@ -108,6 +108,7 @@ public class LampOnThePoleTests
     {
         Assert.That((RaftMade.LampHook - RaftMade.LampAt).magnitude, Is.EqualTo(FirstLamp.High).Within(0.01f));
         Assert.IsFalse(FirstLamp.On, "off with no switch");
+        Assert.That(FirstLamp.Id, Is.InRange(64, 69), "between the moulds' numbers (60 to 63) and the timber's (from 70)");
         Assert.IsFalse(FirstLamp.HasLeft(Vector3.one, Vector3.one));
         Assert.IsTrue(FirstLamp.HasLeft(Vector3.one, Vector3.one + Vector3.right * 0.3f));
     }

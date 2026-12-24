@@ -2862,6 +2862,10 @@ and the sailing word follows once in brackets.
   time with a teammate's counts half as much again, and hauling fast tires you. The rag past a stake wins it for
   that side; a side letting go all at once tumbles the other back; after 90 s the side the rag is nearer wins.
 
+**Camp's lamp**
+: A lamp left hanging on a stick at the camp on the island one wakes on (`-first-lamp`, `LandPlan/FirstLamp`), a loose thing for one hand: cold while it hangs there, burning by night once somebody has taken it. Let go at the bare
+  pole at the raft's stern, it is the raft's lamp. A crew that comes home without it is lent one, as before.
+
 **Torch**
 : A stick with a burning head, a loose thing for one hand (B83). Two stand
   on the village's dock head, lit from dusk to dawn while they stand there,
