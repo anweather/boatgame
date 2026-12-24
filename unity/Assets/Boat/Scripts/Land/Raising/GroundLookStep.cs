@@ -8,7 +8,7 @@ public sealed partial class GroundLookStep : RaisingStep
         public GroundPalette palette;
         public Texture2D layers, shade, village, path, kinds, trodden;
         public Vector4 layersRect, shadeRect, villageRect, pathRect, grownLook;
-        public float greenAnywhere, taller = 1f;
+        public float greenAnywhere, taller = 1f, covers = 1f;
         public UnderfootFloor floor;
     }
 
@@ -31,7 +31,7 @@ public sealed partial class GroundLookStep : RaisingStep
         if (BeachLook.Shown > 0f) shading.SetColor(SandId, BeachSands.For(plan));
         g.greenAnywhere = IslandPlantsStep.Plants(plan) && !IslandPlantsStep.Home(plan) ? 1f : 0f;
         shading.SetFloat(WaysWornId, g.greenAnywhere);
-        if (g.greenAnywhere > 0f) g.taller = PlantRules.GrassTall(plan.planted.biome);
+        if (g.greenAnywhere > 0f) (g.taller, g.covers) = (PlantRules.GrassTall(plan.planted.biome), PlantRules.GrassCover(plan.planted.biome));
         if (UnderfootLook.On) Floored(shading, g.floor = UnderfootFloor.Of(plan));
         var layers = island.layers;
         g.layers = RaisedIsland.Map("Ground's layers", layers.width, layers.height, TextureFormat.RGBA32);
@@ -120,7 +120,7 @@ public sealed partial class GroundLookStep : RaisingStep
         if (g.palette != null)
         {
             Colour(block, g.palette, false);
-            block.SetVector(GrassLookId, new Vector4(g.palette.grassTall * g.taller, g.palette.grassCover, g.greenAnywhere, 0f));
+            block.SetVector(GrassLookId, new Vector4(g.palette.grassTall * g.taller, g.palette.grassCover * g.covers, g.greenAnywhere, 0f));
         }
     }
 

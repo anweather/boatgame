@@ -292,6 +292,7 @@ Shader "Boat/Land"
             return lerp(earth, sand, sandy);
         }
 
+        static const float ReefWhole = 0.95;
         static float floorRavel = 0.0, floorSand = -1.0;
         static const float ScrubGentle = 0.93, ScrubSteep = 0.8, ScrubFrom = 45.0, ScrubWhole = 120.0, ScrubDark = 0.64, ScrubBright = 1.22, ScrubBare = 0.55;
 
@@ -615,7 +616,9 @@ Shader "Boat/Land"
                     half3 before = color;
                     [branch] if (grown > 0.01)
                     {
-                        FloorHere f = FloorGrown(floorAt, before, leafy, floorSums, given);
+                        FloorHere f;
+                        [branch] if (_FloorOpen.z > ReefWhole) f = FloorReef(floorAt, before, _Sand.rgb, floorSums, given);
+                        else f = FloorGrown(floorAt, before, leafy, floorSums, given);
                         float share = grown * floorSums.fade;
                         color = lerp(color, f.color, share);
                         floorLean += f.lean * share;

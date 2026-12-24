@@ -164,7 +164,7 @@ public static class Scene
         Global("_WaysWorn", own && plan.made != null ? 1f : 0f);
         Global("_LitterShare", p.litterShare);
         Global("_LitterUnder", p.litterUnder);
-        Global("_GrassLook", p.grassTall * (own ? PlantRules.GrassTall(plan.planted.biome) : 1f), p.grassCover, own && plan.made != null ? 1f : 0f, 0f);
+        Global("_GrassLook", p.grassTall * (own ? PlantRules.GrassTall(plan.planted.biome) : 1f), p.grassCover * (own ? PlantRules.GrassCover(plan.planted.biome) : 1f), own && plan.made != null ? 1f : 0f, 0f);
         var lichen = FloraPalette.Of(FloraKind.Lichen);
         Plain("_Lichen", lichen.mid);
         Plain("_LichenPale", lichen.sunlit);
