@@ -9,6 +9,7 @@ uniform vec4 beam;
 uniform float clock, dims, under, coveDay;
 uniform vec4 hand[4], handTint[4];
 uniform float momentOf[5];
+vec3 sure_(vec3 v) { float l = dot(v, v); return l > 1e-12 && l < 1e12 ? v / sqrt(l) : vec3(0.0, 1.0, 0.0); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float hash3(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float noise(vec2 p) {
@@ -27,7 +28,7 @@ vec2 offBeam(vec3 p) {
   return q.xz - mouth.xz;
 }
 float rimmed(vec2 q) {
-  float a = atan(q.y, q.x);
+  float a = atan(q.y, abs(q.x) + abs(q.y) < 1e-4 ? 1e-4 : q.x);
   return beam.x * (1.0 + 0.05 * sin(a * 3.0 + 1.0) + 0.035 * sin(a * 7.0 + 4.0) + 0.02 * sin(a * 13.0));
 }
 float inBeam(vec3 p) {
@@ -39,10 +40,10 @@ float inBeam(vec3 p) {
 vec3 dust(vec3 at) {
   if (beam.y <= 0.0) return vec3(0.0);
   vec3 way = at - eye;
-  float far = length(way);
+  float far = max(length(way), 1e-4);
   way /= far;
   vec2 a = offBeam(eye), b = way.xz - sunWay.xz * (way.y / sunWay.y);
-  float k = dot(b, b), h = dot(a, b), d = h * h - k * (dot(a, a) - beam.x * beam.x);
+  float k = max(dot(b, b), 1e-7), h = dot(a, b), d = h * h - k * (dot(a, a) - beam.x * beam.x);
   if (d <= 0.0) return vec3(0.0);
   d = sqrt(d);
   float t0 = max((-h - d) / k, eye.y < 0.0 ? -eye.y / max(way.y, 1e-4) : 0.0), t1 = min((-h + d) / k, far);
@@ -63,7 +64,7 @@ vec3 handed(vec3 p, vec3 n) {
   for (int i = 0; i < 4; i++) {
     if (hand[i].w <= 0.0) continue;
     vec3 d = hand[i].xyz - p;
-    float two = dot(d, d);
+    float two = max(dot(d, d), 1e-5);
     sum += handTint[i].rgb * (hand[i].w * (0.94 + 0.06 * sin(clock * 11.0 + float(i) * 2.0) * sin(clock * 6.3)) * clamp(dot(n, d) / sqrt(two) * 0.85 + 0.15, 0.0, 1.0) / (two + 0.12));
   }
   return sum;
@@ -73,7 +74,7 @@ uniform vec3 airFrom, airSize;
 uniform float misty;
 vec3 mist(vec3 at) {
   vec3 way = at - eye, sum = vec3(0.0);
-  float far = length(way), most = min(far, 230.0);
+  float far = max(length(way), 1e-4), most = min(far, 230.0);
   way *= most / far;
   float off = 0.38 + 0.24 * hash(gl_FragCoord.xy);
   for (int i = 0; i < 10; i++) {
@@ -106,8 +107,8 @@ layout(location=9) in float spotB;`;
 
 export const hall = {
   vert: `${sums.replace('gl_FragCoord.xy', 'vec2(0.0)')}${town}
-out vec3 at, normal, lampLit, lampWay, along;
-out vec4 more;
+centroid out vec3 at, normal, lampLit, lampWay, along;
+centroid out vec4 more;
 flat out vec4 own;
 flat out vec4 is;
 void main() {
@@ -125,8 +126,8 @@ void main() {
   frag: `${sums}
 uniform highp sampler2DShadow shade;
 uniform mat4 shadeAt;
-in vec3 at, normal, lampLit, lampWay, along;
-in vec4 more;
+centroid in vec3 at, normal, lampLit, lampWay, along;
+centroid in vec4 more;
 flat in vec4 own;
 flat in vec4 is;
 out vec4 colour;
@@ -160,8 +161,8 @@ vec3 flagged(vec2 k, out float stone, float seen_) {
 }
 void main() {
   if (at.y < under) discard;
-  vec3 n = normalize(normal), to = eye - at;
-  float far = length(to);
+  vec3 n = sure_(normal), to = eye - at;
+  float far = max(length(to), 1e-3);
   vec3 v = to / far;
   int kind = int(is.x + 0.5);
   float smooth_ = is.y, h = 0.0, near = clamp(1.0 - far / 38.0, 0.0, 1.0), close = clamp(1.0 - far / 9.0, 0.0, 1.0);
@@ -223,7 +224,7 @@ void main() {
     c = mix(c, c * vec3(0.62, 0.55, 0.47), smoothstep(0.55, 0.9, noise3(at * vec3(0.8, 0.5, 0.8) + 4.0)) * 0.6);
     h = s * 0.022 + f * 0.004 * near + m * 0.02;
   } else if (kind == 4) {
-    vec3 g = normalize(along + 1e-4), e1 = normalize(abs(g.y) > 0.9 ? cross(g, vec3(1.0, 0.0, 0.0)) : cross(g, vec3(0.0, 1.0, 0.0))), e2 = cross(g, e1);
+    vec3 g = sure_(along + 1e-4), e1 = normalize(abs(g.y) > 0.9 ? cross(g, vec3(1.0, 0.0, 0.0)) : cross(g, vec3(0.0, 1.0, 0.0))), e2 = cross(g, e1);
     float a = dot(at, g), p = dot(at, e1), q = dot(at, e2), wave = noise(vec2(a * 1.4 + tint * 40.0, (p + q) * 5.0)), line_ = noise(vec2(a * 1.1 + tint * 90.0, (p + q * 1.3) * 62.0 + 3.0 * wave)), wide = noise(vec2(a * 0.6 + tint * 17.0, (p + q) * 17.0));
     c *= (0.68 + 0.64 * tint) * mix(1.0, 0.62 + 0.76 * line_, near) * (0.8 + 0.4 * wide);
     c = mix(c, c * vec3(1.1, 0.95, 0.82), wave * 0.5);
@@ -247,11 +248,11 @@ void main() {
     if (kind == 8 || kind == 11) c *= 0.86 + 0.28 * noise3(at * 9.0);
   }
   vec3 b = h != 0.0 ? bent(n, h, far) : n;
-  if (dot(b, v) < 0.0) b = normalize(b - v * dot(b, v) * 1.02);
+  if (dot(b, v) < 0.0) b = sure_(b - v * dot(b, v) * 1.02);
   float sure = length(lampWay);
   vec3 way = sure > 1e-3 ? lampWay / sure : n;
   float turned = mix(1.0, clamp((max(dot(b, way), 0.0) + 0.12) / (max(dot(n, way), 0.0) + 0.12), 0.08, 2.4), clamp(sure, 0.0, 1.0)), hollow = mix(0.55, 1.0, more.x);
-  vec3 lamps_ = lampLit * dims, light = lamps_ * turned;
+  vec3 lamps_ = max(lampLit, 0.0) * dims, light = lamps_ * turned;
   light += handed(at, b) * hollow;
   light += skyTint * more.y * (0.75 + 0.25 * dot(b, vec3(0.0, 1.0, 0.0)));
   light += sunTint * more.z * (0.8 + 0.2 * dot(b, n));
@@ -262,11 +263,11 @@ void main() {
   if (outdoors > 0.0) light += outdoors * coveDay * vec3(1.0, 0.96, 0.86) * (max(dot(b, normalize(vec3(0.35, 0.8, -0.45))), 0.0) * 0.7 + 0.55) * (0.1 + 4.2 * min(more.y, 0.45));
   if (at.y > 64.0) light += skyTint * 0.2 * pow((at.y - 64.0) / 86.0, 2.0) * more.x;
   vec3 lit = c * light;
-  float tight = exp2(3.0 + 6.0 * smooth_), away = pow(1.0 - max(dot(b, v), 0.0), 4.0), glint = smooth_ * smooth_ * (0.05 + 0.6 * away) * (tight + 8.0) * 0.045;
+  float tight = exp2(3.0 + 6.0 * smooth_), away = pow(1.0 - clamp(dot(b, v), 0.0, 1.0), 4.0), glint = smooth_ * smooth_ * (0.05 + 0.6 * away) * (tight + 8.0) * 0.045;
   if (kind < 2) glint *= smoothstep(0.35, 0.8, noise3(at * 4.3)) * (0.06 + 0.94 * clamp(1.0 - far / 45.0, 0.0, 1.0));
   if (glint > 0.001) {
-    lit += lamps_ * sure * glint * pow(max(dot(b, normalize(way + v)), 0.0), tight) * (kind == 7 ? own.rgb * 9.0 : vec3(1.0));
-    lit += sunTint * direct * glint * 0.6 * pow(max(dot(b, normalize(sunWay + v)), 0.0), tight);
+    lit += lamps_ * sure * glint * pow(max(dot(b, sure_(way + v)), 0.0), tight) * (kind == 7 ? own.rgb * 9.0 : vec3(1.0));
+    lit += sunTint * direct * glint * 0.6 * pow(max(dot(b, sure_(sunWay + v)), 0.0), tight);
     lit += (lamps_ + sunTint * more.z) * smooth_ * away * (kind < 2 ? 0.05 : 0.18);
     if (kind == 7) lit += own.rgb * (lamps_ + sunTint * more.z) * 0.5 * (0.4 + 0.6 * away);
   }
@@ -275,7 +276,7 @@ void main() {
     lit = own.rgb * own.rgb * is.z * burns * (is.z > 2.0 ? 1.0 : dims) * (1.25 + 1.6 * max(dot(n, v), 0.0));
   }
   colour = vec4(aired(min(lit, vec3(80.0)), at), 1.0);
-  if (any(isnan(colour))) colour = vec4(0.0, 0.0, 0.0, 1.0);
+  if (!(dot(colour, colour) < 1e9)) colour = vec4(0.0, 0.0, 0.0, 1.0);
 }`,
 };
 
@@ -320,16 +321,17 @@ in float burns;
 out vec4 colour;
 void main() {
   if (at.y < under) discard;
-  vec3 n = normalize(normal), v = normalize(eye - at);
+  vec3 n = sure_(normal), v = sure_(eye - at);
   if (dot(n, v) < 0.0) n = -n;
   vec3 worn = own;
   vec3 light = airLight(at, n);
   if (coveDay > 0.0 && at.z < -138.0) light += vec3(coveDay * (0.6 + 0.5 * max(n.y, 0.0)));
   float direct = sunned(at, n);
   light += sunTint * direct * max(dot(n, sunWay), 0.0);
-  vec3 c = worn * light + worn * light * 0.25 * pow(1.0 - max(dot(n, v), 0.0), 3.0);
+  vec3 c = worn * light + worn * light * 0.25 * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0);
   c = mix(c, vec3(1.0, 0.6, 0.3) * 1.9 * dims, burns);
   colour = vec4(aired(c, at), 1.0);
+  if (!(dot(colour, colour) < 1e9)) colour = vec4(0.0, 0.0, 0.0, 1.0);
 }`,
 };
 
@@ -363,7 +365,7 @@ flat in vec4 own, is;
 out vec4 colour;
 void main() {
   if (at.y < under) discard;
-  vec3 n = normalize(normal), v = normalize(eye - at), c = own.rgb * (0.72 + 0.56 * own.a);
+  vec3 n = sure_(normal), v = sure_(eye - at), c = own.rgb * (0.72 + 0.56 * own.a);
   if (dot(n, v) < 0.0) n = -n;
   if (is.x == 4.0) c *= 0.72 + 0.56 * noise(vec2(own_.x * 3.0, (own_.y + own_.z) * 45.0));
   if (is.z > 0.0) {
@@ -373,6 +375,7 @@ void main() {
   float direct = sunned(at, n), face = dot(n, sunWay);
   vec3 light = airLight(at, n) + sunTint * direct * (max(face, 0.0) + (is.x == 5.0 ? 0.42 * max(-face, 0.0) : 0.0));
   colour = vec4(aired(c * light, at), 1.0);
+  if (!(dot(colour, colour) < 1e9)) colour = vec4(0.0, 0.0, 0.0, 1.0);
 }`,
 };
 
@@ -398,10 +401,11 @@ in vec3 at, normal;
 out vec4 colour;
 void main() {
   if (at.y < under) discard;
-  vec3 n = normalize(normal), v = normalize(eye - at), c = vec3(0.78, 0.74, 0.64) * (0.92 + 0.16 * noise(at.xz * 60.0));
+  vec3 n = sure_(normal), v = sure_(eye - at), c = vec3(0.78, 0.74, 0.64) * (0.92 + 0.16 * noise(at.xz * 60.0));
   float side = dot(n, v) < 0.0 ? -1.0 : 1.0, direct = sunned(at, vec3(0.0, 0.4, 0.0));
   vec3 light = airLight(at, n * side) + sunTint * direct * (side * n.y > 0.0 ? abs(dot(n, sunWay)) : 0.5);
   colour = vec4(aired(c * light, at), 1.0);
+  if (!(dot(colour, colour) < 1e9)) colour = vec4(0.0, 0.0, 0.0, 1.0);
 }`,
 };
 
@@ -458,6 +462,7 @@ void main() {
   vec3 flipped = reflect(ray, n);
   c += sunTint * direct * pow(max(dot(flipped, sunWay), 0.0), 260.0) * 2.0;
   colour = vec4(aired(c, at), 1.0);
+  if (!(dot(colour, colour) < 1e9)) colour = vec4(0.0, 0.0, 0.0, 1.0);
 }`,
 };
 
@@ -482,6 +487,7 @@ void main() {
   float cloud = smoothstep(0.5, 0.75, noise(w.xz / max(w.y, 0.1) * 2.0) * 0.7 + 0.3 * noise(w.xz / max(w.y, 0.1) * 6.0));
   vec3 c = skySeen * mix(vec3(1.0), vec3(1.6, 1.5, 1.4), cloud * 0.6) + beam.y * vec3(30.0, 26.0, 20.0) * smoothstep(0.9975, 0.9995, dot(w, sunWay));
   colour = vec4(aired(c, eye + w * 260.0), 1.0);
+  if (!(dot(colour, colour) < 1e9)) colour = vec4(0.0, 0.0, 0.0, 1.0);
 }`,
 };
 
@@ -543,6 +549,7 @@ void main() {
   float a = thick * (1.0 - d) * (0.5 + 1.0 * noise(uv * 2.5 + at.y * 0.3));
   vec3 fire = vec3(1.0, 0.4, 0.12) * 5.0 / (4.0 + pow(at.y - 11.0, 2.0));
   colour = vec4((airLight(at, vec3(0.0, 1.0, 0.0)) * 0.8 + fire + sunTint * inBeam(at) * 0.6 + skyTint * 0.0006 * smoothstep(60.0, 100.0, at.y)) * a, a);
+  if (!(dot(colour, colour) < 1e9)) colour = vec4(0.0);
 }`,
 };
 
@@ -561,7 +568,7 @@ uniform sampler2D picture;
 uniform vec2 dot_;
 uniform float first;
 out vec4 colour;
-vec3 at(vec2 o) { vec3 c = texture(picture, uv + o * dot_).rgb; if (any(isnan(c))) c = vec3(0.0); return first > 0.5 ? min(c, vec3(60.0)) / (1.0 + 0.04 * max(c.r, c.g)) : c; }
+vec3 at(vec2 o) { vec3 c = texture(picture, uv + o * dot_).rgb; if (!(dot(c, c) < 1e9)) c = vec3(0.0); return first > 0.5 ? min(c, vec3(60.0)) / (1.0 + 0.04 * max(c.r, c.g)) : c; }
 void main() {
   vec3 c = at(vec2(0.0)) * 4.0 + at(vec2(-1.0, -1.0)) + at(vec2(1.0, -1.0)) + at(vec2(-1.0, 1.0)) + at(vec2(1.0, 1.0));
   colour = vec4(c / 8.0, 1.0);
@@ -596,10 +603,12 @@ void main() {
   float sum = 0.0;
   for (int j = 0; j < 9; j++) for (int i = 0; i < 16; i++) {
     vec3 c = textureLod(picture, vec2((float(i) + 0.5) / 16.0, (float(j) + 0.5) / 9.0), 0.0).rgb;
+    if (!(dot(c, c) < 1e9)) c = vec3(0.0);
     float l = dot(c, vec3(0.3, 0.6, 0.1));
     sum += log2(clamp(l, 0.0015, 6.0));
   }
   float now = sum / 144.0, was = texelFetch(before, ivec2(0), 0).r;
+  if (!(abs(was) < 99.0)) was = now;
   colour = vec4(share >= 1.0 ? now : mix(was, now, share), 0.0, 0.0, 1.0);
 }`,
 };
@@ -615,7 +624,9 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 vec3 filmed(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 void main() {
   float mean = exp2(texelFetch(measure, ivec2(0), 0).r), open_ = clamp(0.125 / (mean + 0.022), 0.3, 3.6) * opens;
-  vec3 c = mix(texture(picture, uv).rgb, texture(bloom, uv).rgb, 0.085) * open_;
+  vec3 own = texture(picture, uv).rgb;
+  if (!(dot(own, own) < 1e9)) own = vec3(0.0);
+  vec3 c = mix(own, texture(bloom, uv).rgb, 0.085) * open_;
   float m = max(c.r, max(c.g, c.b));
   c = mix(c, vec3(dot(c, vec3(0.35, 0.5, 0.15))), smoothstep(1.2, 9.0, m) * 0.55);
   vec2 q = uv - 0.5;

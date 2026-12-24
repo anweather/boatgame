@@ -23,6 +23,23 @@ for (const [name, more] of [['computer', { viewport: { width: 640, height: 360 }
   const now = await page.evaluate(() => [...window.hollow.body.at]), went = Math.hypot(now[0] - was[0], now[2] - was[2]);
   if (!(await page.evaluate(() => window.hollow.state.ears?.rooms.length === 7))) said.push('nothing is heard');
   if (folder) await page.screenshot({ path: join(folder, `open-${name}.png`), timeout: 60000 });
+  const broken = await page.evaluate(async () => {
+    const { hall, state } = window.hollow, gl = hall.gl, { Spots } = await import('./spots.js'), { frame } = await import('./main.js'), out = [];
+    state.keys.clear();
+    for (const [name, at, way] of Spots) {
+      state.held = { eye: [at[0], at[1] + 1.6, at[2]], way, fov: 66 };
+      frame(0.01, true);
+      const { wide, high, frame: from } = hall.main, d = new Float32Array(wide * high * 4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, from);
+      gl.readPixels(0, 0, wide, high, gl.RGBA, gl.FLOAT, d);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      const bad = d.reduce((n, v) => n + (Number.isFinite(v) ? 0 : 1), 0);
+      if (bad) out.push(`${name}: ${bad} values are not numbers`);
+    }
+    state.held = null;
+    return out;
+  });
+  said.push(...broken);
   await page.evaluate(() => {
     const w = window.hollow;
     w.state.keys.clear();

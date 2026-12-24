@@ -18,6 +18,23 @@ else {
     b.set(x, y + 0.3, z);
     return b;
   }, fills = (x, z) => solid.near(x, z, 4).forEach((c) => c.solid || solid.binned(c, solidOf(c, facts.looks)));
+  if (!process.env.HOUSES) test('one stands where one is set down, at any pace of frames', async () => {
+    const { Spots } = await import(join(out, 'spots.js')), wrong = [];
+    for (const [name, [x, y, z]] of Spots)
+      for (const dt of [0.004, 0.007, 0.016, 0.05, 0.2]) {
+        const b = new Body(solid, 0);
+        solid.near(x, z, 9).forEach((c) => c.solid || solid.binned(c, solidOf(c, facts.looks)));
+        b.set(x, y + 0.4, z);
+        const from = [...b.at];
+        let least = from[1];
+        for (let t = 0; t < 10; t += dt) {
+          b.step(dt, 0, 0, false);
+          least = Math.min(least, b.at[1]);
+        }
+        if (Math.abs(from[1] - y) > 0.6 || from[1] - least > 0.05 || b.swims) wrong.push(`${name}, steps of ${dt * 1000} ms: set down at ${from[1].toFixed(2)}, fell to ${least.toFixed(2)}`);
+      }
+    assert.deepEqual(wrong, []);
+  });
   const goes = (b, to, near = 0.7, most = 900) => {
     let least = Infinity, since = 0;
     for (let i = 0; i < most; i++) {
@@ -32,6 +49,14 @@ else {
     }
     return `stuck at ${b.at.map((v) => v.toFixed(1))}, ${least.toFixed(1)} m from ${to}`;
   };
+  if (!process.env.HOUSES) test('from the dark way one comes out on the ledge, on ground all the way', () => {
+    const b = at(-120.6, 30, -87), wrong = [];
+    for (const p of [[-120.4, 30, -80], [-119.4, 30, -73.4], [-114, 30, -66], [-108, 30, -58]]) {
+      const r = goes(b, p);
+      if (r) wrong.push(r);
+    }
+    assert.deepEqual(wrong, []);
+  });
   if (!process.env.HOUSES) test('every way can be walked, there and back', () => {
     const wrong = [];
     for (const w of facts.ways)
