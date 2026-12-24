@@ -36,7 +36,7 @@ public static class KitDrawn
         m.RecalculateBounds();
         go.AddComponent<MeshFilter>().sharedMesh = m;
         var drawn = go.AddComponent<MeshRenderer>();
-        drawn.sharedMaterial = Material(k.look);
+        drawn.sharedMaterial = k.Painted && KitGrain.Of(k.look) is { } grain ? Grained(k.look, grain) : Material(k.look);
         Layered(drawn, k.look);
         if (solid) go.AddComponent<MeshCollider>().sharedMesh = m;
         return drawn;
@@ -65,7 +65,11 @@ public static class KitDrawn
 
     static Texture2D Painting(string look)
     {
-        if (KitPaintings.Of(look) is not { } p) return null;
+        return KitPaintings.Of(look) is { } p ? Painting(p) : null;
+    }
+
+    static Texture2D Painting(KitPainting p)
+    {
         if (paintings.TryGetValue(p.name, out var known) && known != null) return known;
         var made = new Texture2D(p.width, p.height, TextureFormat.RGB24, true) { name = p.name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 8 };
         made.SetPixels(p.Pixels());
@@ -254,6 +258,21 @@ public static class KitDrawn
         t.localScale = new Vector3(thick, d.magnitude * 0.5f, thick);
         if (material != null) go.GetComponent<MeshRenderer>().sharedMaterial = material;
         return t;
+    }
+
+    static readonly Dictionary<string, Material> grained = new();
+
+    static Material Grained(string look, KitPainting grain)
+    {
+        look = KitMesh.Outdoors(look);
+        if (grained.TryGetValue(look, out var known) && known != null) return known;
+        if (materials.Count == 0) Indoors();
+        var paint = System.Enum.TryParse<KitLook>(KitMesh.PaintOf(look), out var l) && Paint(l) != null ? l : KitLook.Stone;
+        var from = Paint(paint);
+        if (from == null) return null;
+        var mat = MaterialFaces.Materials.Averaging(paint, Painting(grain), grain.Mean, MeanSide, from.name + " (" + grain.name + ")");
+        if (RainyTowns.On && mat != null) TownRain.Stuff(mat, KitWetLooks.Of(look));
+        return grained[look] = mat;
     }
 
     public static Material Paint(KitLook look) => MaterialFaces.Materials.For(look, KitTheme.Home, false);

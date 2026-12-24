@@ -402,9 +402,11 @@
     <GameModuleFile Include="$(Game)Kit/CityLooks.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/CloverKnot.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/GabledThatch.cs"                                  Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/GrainPaint.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/GrownPaint.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/HullPaint.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitCollapse.cs"                                   Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitGrain.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitGrown.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitHidden.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitHome.cs"                                       Module="kit" />

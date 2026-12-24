@@ -217,7 +217,7 @@ public static class KitPaintings
     {
         int plain = 0, sheet = 0;
         foreach (var k in skins)
-            if (near && Of(k.look) == null) plain++;
+            if (near && Of(k.look) == null && KitGrain.Of(k.look) == null) plain++;
             else sheet = 1;
         return plain + sheet;
     }

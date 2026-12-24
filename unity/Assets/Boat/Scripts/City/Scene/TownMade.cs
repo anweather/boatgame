@@ -110,6 +110,7 @@ public sealed class TownMade
         {
             var (cell, part, look) = gathered[i].Key;
             whole[i] = Gathered(look, cell, gathered[i].Value);
+            if (part is (int)TownPart.Near or (int)TownPart.Rooms or (int)TownPart.Glows) whole[i] = KitGrain.Laid(whole[i]);
             if (part == TownCell.Parts) Welded(cell, whole[i], ground, place.tall);
         });
         for (int i = 0; i < whole.Length; i++)

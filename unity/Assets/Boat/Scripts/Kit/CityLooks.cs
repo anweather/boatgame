@@ -32,6 +32,7 @@ public sealed class CityLook
     public AgedTint? WornTint { get; private set; }
     public AgedTint? FineTint { get; private set; }
     public WetStuff Stuff { get; private set; }
+    public KitStuff Grain { get; private set; }
     Swatch? swatch;
 
     public CityLook(string city, string name, string biome, LookSource source, string entry, string paint, SubstanceKind kind = null, TintRatio? layer = null)
@@ -69,6 +70,12 @@ public sealed class CityLook
     public CityLook Wets(WetStuff stuff)
     {
         Stuff = stuff;
+        return this;
+    }
+
+    public CityLook Grained(KitStuff grain)
+    {
+        Grain = grain;
         return this;
     }
 
@@ -373,38 +380,38 @@ public static class CityLooks
 
     public static readonly CityLook[] All =
     {
-        L("chalk", "flint", "downs", St, "flint nodules", "Stone", Flint),
-        L("chalk", "chalk", "downs", St, "chalk", "Stone", Chalk),
-        L("chalk", "sarsen", "downs", St, "sarsen stones", "Stone", Sarsen),
-        L("chalk", "oak", "downs", Pl, "oak", "FreshPlank", Oak),
-        L("chalk", "ash", "downs", Pl, "ash", "Pole", Ash, T(0.9090909, 0.9545454, 1)),
-        L("chalk", "straw", "downs", Gr, "wheat", "Thatch", null, T(1.0810811, 1.0967742, 0.9444444)),
+        L("chalk", "flint", "downs", St, "flint nodules", "Stone", Flint).Grained(GrainPaint.Stone),
+        L("chalk", "chalk", "downs", St, "chalk", "Stone", Chalk).Grained(GrainPaint.Chalk),
+        L("chalk", "sarsen", "downs", St, "sarsen stones", "Stone", Sarsen).Grained(GrainPaint.Stone),
+        L("chalk", "oak", "downs", Pl, "oak", "FreshPlank", Oak).Grained(GrainPaint.Timber),
+        L("chalk", "ash", "downs", Pl, "ash", "Pole", Ash, T(0.9090909, 0.9545454, 1)).Grained(GrainPaint.Timber),
+        L("chalk", "straw", "downs", Gr, "wheat", "Thatch", null, T(1.0810811, 1.0967742, 0.9444444)).Grained(GrainPaint.Straw),
         L("chalk", "wool", "downs", Gd, "wool", "Cloth", Wool),
         L("chalk", "hedge", "downs", Gr, "meadow", "Thatch", null, T(0.54054054, 0.9354838, 0.6111111)),
         L("chalk", "greens", "downs", Gr, "green crop", "Thatch", null, T(0.4864865, 0.8709678, 0.55555554)),
 
-        L("cone", "lava", "cone", St, "ropy lava", "Stone", null, T(0.57894737, 0.54054054, 0.5714286)),
-        L("cone", "clinker", "cone", St, "clinker lava", "Stone", null, T(0.7894737, 0.64864863, 0.62857144)),
-        L("cone", "pumice", "cone", St, "pumice", "Stone", null, T(1.8421053, 1.8378378, 1.8285714)),
-        L("cone", "ohia", "cone", Pl, "ohia", "FreshPlank", null, T(1, 0.6428572, 0.62500002)),
-        L("cone", "treefern", "cone", Pl, "tree fern", "Log", null, T(0.7142858, 0.66666664, 0.62500004)),
+        L("cone", "lava", "cone", St, "ropy lava", "Stone", null, T(0.57894737, 0.54054054, 0.5714286)).Grained(GrainPaint.Lava),
+        L("cone", "clinker", "cone", St, "clinker lava", "Stone", null, T(0.7894737, 0.64864863, 0.62857144)).Grained(GrainPaint.Lava),
+        L("cone", "pumice", "cone", St, "pumice", "Stone", null, T(1.8421053, 1.8378378, 1.8285714)).Grained(GrainPaint.Lava),
+        L("cone", "ohia", "cone", Pl, "ohia", "FreshPlank", null, T(1, 0.6428572, 0.62500002)).Grained(GrainPaint.Timber),
+        L("cone", "treefern", "cone", Pl, "tree fern", "Log", null, T(0.7142858, 0.66666664, 0.62500004)).Grained(GrainPaint.Bark),
         L("cone", "fern", "cone", Pl, "pioneer fern", "Thatch", null, T(0.75675675, 0.6935484, 0.6944444)),
         L("cone", "sulphur", "cone", St, "sulphur crust", "Resin", null, T(1.1282052, 1.7777779, 3.7500002)),
         L("cone", "obsidian", "cone", Gd, "obsidian", "Shell", null, T(0.0860215, 0.09090909, 0.125)),
 
-        L("salt", "saltblock", "salt", St, "salt crust", "Stone", null, T(2.4210527, 2.4324323, 2.5714285)),
-        L("salt", "pillar", "salt", St, "salt pillars", "Stone", null, T(2.5, 2.5405405, 2.6857143)),
+        L("salt", "saltblock", "salt", St, "salt crust", "Stone", null, T(2.4210527, 2.4324323, 2.5714285)).Grained(GrainPaint.Salt),
+        L("salt", "pillar", "salt", St, "salt pillars", "Stone", null, T(2.5, 2.5405405, 2.6857143)).Grained(GrainPaint.Salt),
         L("salt", "gypsum", "salt", St, "gypsum crystals", "Shell", null, T(0.94623655, 1, 1.15)),
-        L("salt", "saltsand", "salt", St, "white salt sand", "Earth", null, T(1.5666666, 1.84, 2.4444443)).Wets(WetStuff.Sand),
-        L("salt", "datepalm", "salt", Pl, "date palm", "Log", Palm, T(1.2765958, 1.175, 0.967742)),
+        L("salt", "saltsand", "salt", St, "white salt sand", "Earth", null, T(1.5666666, 1.84, 2.4444443)).Wets(WetStuff.Sand).Grained(GrainPaint.Plaster),
+        L("salt", "datepalm", "salt", Pl, "date palm", "Log", Palm, T(1.2765958, 1.175, 0.967742)).Grained(GrainPaint.Timber),
         L("salt", "saltbush", "salt", Pl, "saltbush", "Mat", null, T(1, 1.28, 1.6969696)),
-        L("salt", "pink", "salt", Gd, "pink pigment", "Cloth", null, T(0.9247312, 0.52873564, 0.75675675)),
-        L("salt", "oldblock", "salt", Md, "weathered salt block", "Stone", null, T(2.05, 2.05, 2.24)),
-        L("salt", "roseblock", "salt", Md, "salt block stained by brine", "Stone", null, T(2.3, 1.86, 1.98)),
+        L("salt", "pink", "salt", Gd, "pink pigment", "Cloth", null, T(0.9247312, 0.52873564, 0.75675675)).Grained(GrainPaint.Cloth),
+        L("salt", "oldblock", "salt", Md, "weathered salt block", "Stone", null, T(2.05, 2.05, 2.24)).Grained(GrainPaint.Salt),
+        L("salt", "roseblock", "salt", Md, "salt block stained by brine", "Stone", null, T(2.3, 1.86, 1.98)).Grained(GrainPaint.Salt),
         L("salt", "blueglaze", "salt", Md, "blue glazed tile", "Shell", null, T(0.075, 0.27, 0.78)),
-        L("salt", "greypalm", "salt", Md, "weathered palm wood", "Log", null, T(1.13, 1.2, 1.35)),
-        L("salt", "dryfrond", "salt", Md, "dry palm fronds", "Mat", null, T(1.12, 1.12, 1.1)),
-        L("salt", "deeppink", "salt", Md, "cloth twice dyed in the pink", "Cloth", null, T(0.76, 0.24, 0.46)),
+        L("salt", "greypalm", "salt", Md, "weathered palm wood", "Log", null, T(1.13, 1.2, 1.35)).Grained(GrainPaint.Timber),
+        L("salt", "dryfrond", "salt", Md, "dry palm fronds", "Mat", null, T(1.12, 1.12, 1.1)).Grained(GrainPaint.Straw),
+        L("salt", "deeppink", "salt", Md, "cloth twice dyed in the pink", "Cloth", null, T(0.76, 0.24, 0.46)).Grained(GrainPaint.Cloth),
         L("salt", "glass", "salt", Md, "glass of glasswort ash", "Shell", null, T(0.6, 0.86, 0.94)),
         L("salt", "brinepale", "salt", Md, "new brine", "Shell", null, T(0.98, 0.8, 0.86)),
         L("salt", "brinerose", "salt", Md, "rose brine", "Shell", null, T(0.97, 0.64, 0.75)),
@@ -412,33 +419,33 @@ public static class CityLooks
         L("salt", "brinedeep", "salt", Md, "old brine", "Shell", null, T(0.9, 0.36, 0.54)),
         L("salt", "sweetwater", "salt", Md, "sweet water over blue tile", "Shell", null, T(0.16, 0.5, 0.95)),
 
-        L("bone", "rib", "whalefall", St, "rib arches", "Shell", null, T(0.9032258, 0.9318182, 0.925)).DrawnAs(KitMesh.Bone.Rib).Fine(AgedTint.Times(0.97f, 0.84f, 0.6f)),
-        L("bone", "vertebra", "whalefall", St, "vertebra boulders", "Stone", null, T(2.1052632, 2.108108, 2)).DrawnAs(KitMesh.Bone.Vertebra).Fine(AgedTint.Times(0.97f, 0.84f, 0.6f)),
+        L("bone", "rib", "whalefall", St, "rib arches", "Shell", null, T(0.9032258, 0.9318182, 0.925)).DrawnAs(KitMesh.Bone.Rib).Fine(AgedTint.Times(0.97f, 0.84f, 0.6f)).Grained(GrainPaint.Bone),
+        L("bone", "vertebra", "whalefall", St, "vertebra boulders", "Stone", null, T(2.1052632, 2.108108, 2)).DrawnAs(KitMesh.Bone.Vertebra).Fine(AgedTint.Times(0.97f, 0.84f, 0.6f)).Grained(GrainPaint.Bone),
         L("bone", "bonesand", "whalefall", St, "bone sand", "Earth", null, T(1.4666666, 1.72, 2.1666665)).Wets(WetStuff.Sand),
         L("bone", "shingle", "whalefall", St, "grey shingle", "Stone", null, T(1.5789475, 1.5675675, 1.5428572)),
-        L("bone", "baleen", "whalefall", Gd, "baleen", "Mat", null, T(0.23333333, 0.26, 0.36363634)).Worn(AgedTint.To(0.34f, 0.32f, 0.3f)).Fine(AgedTint.To(0.05f, 0.05f, 0.06f)),
-        L("bone", "kelp", "whalefall", Pl, "kelp forest", "Thatch", null, T(0.4864865, 0.516129, 0.4444444)).Fine(AgedTint.Times(0.8f, 0.85f, 0.7f)),
-        L("bone", "rye", "whalefall", Pl, "beach rye", "Mat", null, T(1.21666665, 1.34, 1.3636363)).Fine(AgedTint.To(0.5f, 0.27f, 0.15f)),
+        L("bone", "baleen", "whalefall", Gd, "baleen", "Mat", null, T(0.23333333, 0.26, 0.36363634)).Worn(AgedTint.To(0.34f, 0.32f, 0.3f)).Fine(AgedTint.To(0.05f, 0.05f, 0.06f)).Grained(GrainPaint.Bone),
+        L("bone", "kelp", "whalefall", Pl, "kelp forest", "Thatch", null, T(0.4864865, 0.516129, 0.4444444)).Fine(AgedTint.Times(0.8f, 0.85f, 0.7f)).Grained(GrainPaint.Straw),
+        L("bone", "rye", "whalefall", Pl, "beach rye", "Mat", null, T(1.21666665, 1.34, 1.3636363)).Fine(AgedTint.To(0.5f, 0.27f, 0.15f)).Grained(GrainPaint.Straw),
         L("bone", "fish", "whalefall", Md, "split drying fish", "Shell", null, T(0.7956989, 0.86363636, 0.95)),
         L("bone", "soot", "whalefall", Md, "soot", "Earth", null, T(0.08333333, 0.1, 0.13888889)),
 
         L("giant", "scale", "giant", Gd, "giant's scale", "Shell", null, T(0.6236559, 0.7159091, 0.7625)),
         L("giant", "pearl", "giant", Gd, "barnacle pearl", "Shell", null, T(0.97849464, 1.0113636, 1.0625)),
         L("giant", "weed", "giant", Pl, "weed meadow", "Mat", null, T(0.56666665, 0.86, 0.8181818)),
-        L("giant", "thicket", "giant", Pl, "back thicket", "Pole", null, T(0.7636363, 0.81818186, 0.8125)),
-        L("giant", "barnacle", "giant", St, "barnacle shore", "Stone", null, T(1.5789475, 1.5675675, 1.4857143)),
+        L("giant", "thicket", "giant", Pl, "back thicket", "Pole", null, T(0.7636363, 0.81818186, 0.8125)).Grained(GrainPaint.Bark),
+        L("giant", "barnacle", "giant", St, "barnacle shore", "Stone", null, T(1.5789475, 1.5675675, 1.4857143)).Grained(GrainPaint.Stone),
 
-        L("stilt", "mangrove", "mangrove", Pl, "red mangrove", "Log", null, T(1.2380952, 0.8787878, 0.83333336)),
-        L("stilt", "blackwood", "mangrove", Pl, "black mangrove", "WornPlank", null, T(0.5178571, 0.46938775, 0.475)),
+        L("stilt", "mangrove", "mangrove", Pl, "red mangrove", "Log", null, T(1.2380952, 0.8787878, 0.83333336)).Grained(GrainPaint.Timber),
+        L("stilt", "blackwood", "mangrove", Pl, "black mangrove", "WornPlank", null, T(0.5178571, 0.46938775, 0.475)).Grained(GrainPaint.Timber),
         L("stilt", "nipa", "mangrove", Pl, "nipa palm", "Thatch", null, T(0.8243243, 0.8548387, 0.9166667)),
         L("stilt", "greynipa", "mangrove", Md, "weathered nipa thatch", "Thatch", null, T(0.63513514, 0.67741933, 0.8611111)),
         L("stilt", "oldnipa", "mangrove", Md, "old nipa thatch", "Thatch", null, T(0.51351351, 0.54032258, 0.69444444)),
-        L("stilt", "greypole", "mangrove", Md, "weathered mangrove poles", "Log", null, T(0.95238099, 1, 1.12500006)),
+        L("stilt", "greypole", "mangrove", Md, "weathered mangrove poles", "Log", null, T(0.95238099, 1, 1.12500006)).Grained(GrainPaint.Timber),
         L("stilt", "leaf", "mangrove", Md, "garden leaf", "Cloth", null, T(0.22580644, 0.41379312, 0.18918918)).Wets(WetStuff.Leaf),
         L("stilt", "youngleaf", "mangrove", Md, "young garden leaf", "Cloth", null, T(0.4516129, 0.6551724, 0.33783785)).Wets(WetStuff.Leaf),
-        L("stilt", "mud", "mangrove", St, "grey mud", "Earth", null, T(0.66666665, 0.76, 0.8888888)),
+        L("stilt", "mud", "mangrove", St, "grey mud", "Earth", null, T(0.66666665, 0.76, 0.8888888)).Grained(GrainPaint.Plaster),
         L("stilt", "shell", "mangrove", St, "shell banks", "Shell", null, T(0.8817204, 0.8863636, 0.875)),
-        L("stilt", "tannin", "mangrove", Gd, "tannin bark", "Cloth", null, T(0.48387095, 0.27586206, 0.18918919)),
+        L("stilt", "tannin", "mangrove", Gd, "tannin bark", "Cloth", null, T(0.48387095, 0.27586206, 0.18918919)).Grained(GrainPaint.Cloth),
         L("stilt", "wax", "mangrove", Gd, "honey", "Resin", null, T(1.1153847, 1.4444444, 3.125)),
 
         L("cap", "capflesh", "fungus", Pl, "giant cap", "Earth", null, T(1.3333333, 1.4, 1.611111)).Wets(WetStuff.CapFlesh),
@@ -450,11 +457,11 @@ public static class CityLooks
         L("cap", "dye", "fungus", Gd, "dye", "Cloth", null, T(0.50537634, 0.28735632, 0.7162162)),
         L("cap", "lantern", "fungus", Gd, "lantern cap", "Shell", null, T(1, 0.80681816, 0.4625)),
 
-        L("rookery", "guano", "birdmount", St, "guano-white rock", "Stone", null, T(2.368421, 2.3783783, 2.2857144)),
-        L("rookery", "basalt", "birdmount", St, "basalt boulders", "Stone", null, T(0.7894737, 0.8108108, 0.9142857)),
-        L("rookery", "burrow", "birdmount", St, "burrow earth", "Earth", null, T(0.9, 1, 1.1111111)),
-        L("rookery", "tussock", "birdmount", Pl, "tussock grass", "Thatch", null, T(0.9054054, 0.983871, 1.08333325)),
-        L("rookery", "scrub", "birdmount", Pl, "low scrub", "Pole", null, T(0.7454545, 0.8409091, 0.84375005)),
+        L("rookery", "guano", "birdmount", St, "guano-white rock", "Stone", null, T(2.368421, 2.3783783, 2.2857144)).Grained(GrainPaint.Chalk),
+        L("rookery", "basalt", "birdmount", St, "basalt boulders", "Stone", null, T(0.7894737, 0.8108108, 0.9142857)).Grained(GrainPaint.Stone),
+        L("rookery", "burrow", "birdmount", St, "burrow earth", "Earth", null, T(0.9, 1, 1.1111111)).Grained(GrainPaint.Plaster),
+        L("rookery", "tussock", "birdmount", Pl, "tussock grass", "Thatch", null, T(0.9054054, 0.983871, 1.08333325)).Grained(GrainPaint.Straw),
+        L("rookery", "scrub", "birdmount", Pl, "low scrub", "Pole", null, T(0.7454545, 0.8409091, 0.84375005)).Grained(GrainPaint.Timber),
         L("rookery", "feather", "birdmount", Gd, "feathers", "Cloth", null, T(1.02150536, 1.091954, 1.25675675)),
         L("rookery", "egg", "birdmount", Gd, "seabird egg", "Shell", null, T(0.8817204, 0.9545454, 0.925)),
     };

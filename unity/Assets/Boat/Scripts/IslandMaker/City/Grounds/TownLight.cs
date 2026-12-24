@@ -175,25 +175,25 @@ public sealed class TownLight
             foreach (var k in made[i, 0].shut.all) Put(In(h.shut, k.look), k, corner, turn, across);
             homes.Add(h);
         }
-        void Sheeted(List<KitMesh.Skin> skins)
+        void Sheeted(List<KitMesh.Skin> skins, bool near)
         {
             for (int k = 0; k < skins.Count; k++)
             {
-                skins[k] = KitSheet.Cut(skins[k]);
+                skins[k] = KitSheet.Cut(near ? KitGrain.Laid(skins[k]) : KitGrain.AsPlain(skins[k]));
                 looks.Add(skins[k].look);
             }
         }
         foreach (var g in groups.Concat(wider))
         {
-            foreach (var level in g.levels) Sheeted(level);
-            Sheeted(g.alone);
+            for (int l = 0; l < count; l++) Sheeted(g.levels[l], l < WiderFrom);
+            Sheeted(g.alone, false);
         }
         foreach (var h in homes)
         {
-            Sheeted(h.rooms);
-            Sheeted(h.shut);
+            Sheeted(h.rooms, true);
+            Sheeted(h.shut, true);
         }
-        Sheeted(block);
+        Sheeted(block, false);
         foreach (var g in wider) Bound(g, Wider);
         foreach (var g in groups)
         {
