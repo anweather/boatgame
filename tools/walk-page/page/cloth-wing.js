@@ -25,16 +25,20 @@ void main() {
   gl_Position = seen * vec4(at, 1.0);
 }`,
   frag: `${shared.air}
-uniform float wet, own_;
+uniform float wet, own_, quick;
 uniform vec2 runs;
 uniform vec3 upward;
 in vec3 at;
 in vec4 on;
 out vec4 colour;
 float drops(vec2 p, float cell, float keep, out float shine) {
+  float tail = clamp(quick * 1.6, -0.34, 0.34);
   vec2 i = floor(p / cell), f = p / cell - i;
   float pick = hash(i + 3.7), size = 0.07 + 0.11 * hash(i + 9.1);
-  vec2 c = vec2(0.3 + 0.4 * hash(i), 0.3 + 0.4 * hash(i + 5.0)), d = f - c;
+  vec2 c = vec2(0.36 + 0.28 * hash(i), 0.3 + 0.4 * hash(i + 5.0)), d = f - c;
+  float along = clamp(d.x / (abs(tail) < 0.01 ? 1.0 : -tail), 0.0, 1.0) * step(0.01, abs(tail));
+  d.x += tail * along;
+  size *= 1.0 - 0.75 * along;
   float there = step(pick, keep), r = length(d);
   shine = there * smoothstep(0.5, 0.0, length(d - vec2(0.3, -0.3) * size) / size);
   return there * smoothstep(size, size * 0.75, r);
@@ -53,7 +57,8 @@ void main() {
   if (wet > 0.02 && own_ > 0.5) {
     float s1, s2, far = length(at - eye);
     vec2 p = vec2(on.x, on.y);
-    float a = drops(p - vec2(runs.x, -runs.y) * 1.0, 0.085, wet * 0.62, s1), b = drops(p * vec2(1.0, 1.0) - vec2(runs.x, -runs.y) * 1.7 + 0.31, 0.15, wet * 0.5, s2), much = clamp(a + b, 0.0, 1.0);
+    float gathers = clamp(1.0 + quick * on.x * 2.2, 0.12, 1.7);
+    float a = drops(p - vec2(runs.x, -runs.y) * 1.0, 0.085, wet * 0.62 * gathers, s1), b = drops(p * vec2(1.0, 1.0) - vec2(runs.x, -runs.y) * 1.7 + 0.31, 0.15, wet * 0.5 * gathers, s2), much = clamp(a + b, 0.0, 1.0);
     c = mix(c, c * 0.62 + airOf(vec3(0.0, 1.0, 0.0)) * 0.12, much);
     c += (s1 + s2) * (airOf(vec3(0.0, 1.0, 0.0)) * 0.75 + sunLight * 0.12);
   }
@@ -111,7 +116,7 @@ void main() {
   float a = shell(ray, 9.0, 5.5), b = shell(ray, 24.0, 15.0), c = shell(ray, 60.0, 41.0), thick = 0.22 * a + 0.38 * b + 0.4 * c;
   float up = 0.5 + 0.5 * ray.y, light = mix(0.66, 1.06, smoothstep(0.12, 0.95, up)) + 0.3 * (thick - 0.5);
   vec3 white = mix(vec3(0.5, 0.54, 0.59), vec3(0.93, 0.93, 0.92), bright) * light + vec3(0.36, 0.24, 0.1) * bright * bright * pow(max(dot(ray, sunWay), 0.0), 3.0);
-  colour = vec4(toned(white).rgb, clamp(deep * (0.55 + 1.0 * thick), 0.0, 1.0));
+  colour = vec4(toned(white).rgb, clamp(deep * (1.0 + 1.0 * thick), 0.0, 1.0));
 }`,
 };
 
@@ -177,7 +182,7 @@ export class Cloth {
   }
 
   strung(w, clock) {
-    const { at, r, u, f } = w, L = ([x, y, z]) => at.map((c, i) => c + r[i] * x + u[i] * y + f[i] * z), bar = w.bar ?? 0, z = 0.98 - 0.3 * bar, y = -0.46 - 0.04 * Math.abs(bar), shift = -(w.lean ?? 0) * 0.16;
+    const { at, r, u, f } = w, L = ([x, y, z]) => at.map((c, i) => c + r[i] * x + u[i] * y + f[i] * z), bar = w.bar ?? 0, z = 0.98 - (bar > 0 ? 0.13 : 0.24) * bar, y = -0.46 + 0.03 * Math.max(0, bar) - 0.05 * Math.max(0, -bar), shift = -(w.lean ?? 0) * 0.16;
     const Bar = (x) => L([x + shift, y, z]), top = L([0, 1.2, 0.3]);
     this.tube(L(Nose), L(Tail), 0.032, poles[0]);
     for (const side of [-1, 1]) {
@@ -208,6 +213,7 @@ export class Cloth {
     for (let i = 0; i < 9; i++) {
       const wave = 0.16 * Math.sin(clock * 13 - i * 0.9) * (0.3 + 0.1 * i), way = [Math.sin(a) + wave * 0.6, -0.25 - 0.8 * (1 - fast) + 0.12 * Math.sin(clock * 9 - i * 0.8), -Math.cos(a) * 0.75], l = Math.hypot(...way), n = p.map((c, k) => c + ((r[k] * way[0] + u[k] * way[1] + f[k] * way[2]) / l) * 0.085), h = 0.022;
       for (const [q, s, t] of [[p, 1, 1], [n, 1, 1], [n, -1, 1], [p, 1, 1], [n, -1, 1], [p, -1, 1]]) this.put(q.map((c, k) => c + u[k] * h * s), f.map((c) => -c), Blue);
+      for (const [q, s] of [[p, 1], [n, 1], [n, -1], [p, 1], [n, -1], [p, -1]]) this.put(q.map((c, k) => c + (r[k] * 0.75 + u[k] * 0.5) * h * s), f.map((c) => -c), Blue);
       p = n;
     }
     if (w.own) this.hands(w, Bar, L);
@@ -215,7 +221,7 @@ export class Cloth {
       const run = w.runs[0];
       for (let i = 0; i < 26; i++) {
         const h = ((i * 0.618) % 1), slid = run * (0.7 + 0.6 * ((i * 0.37) % 1)), u01 = (((h + slid / 1.44) % 1) + 1) % 1, size = 0.0085 + 0.006 * ((i * 0.77) % 1);
-        if ((i * 0.29) % 1 > w.wet) continue;
+        if ((i * 0.29) % 1 > w.wet * Math.max(0.15, Math.min(1.6, 1 + (w.quick ?? 0) * (u01 - 0.5) * 6))) continue;
         this.ball(Bar(-0.7 + 1.4 * u01).map((c, k) => c - (k === 1 ? 0.019 + size * 0.7 : 0)), size, [1, 1, 1], 1, 1.35);
       }
     }
@@ -225,10 +231,13 @@ export class Cloth {
     const { who } = w, skin = who.skin.map((v) => (v / 255) ** 2.2), sleeve = who.look.map((v) => (v / 255) ** 2.2 * 0.55 + 0.03), point = w.point ?? 0;
     for (const side of [-1, 1]) {
       const p = side > 0 ? point : 0, on = Bar(side * 0.4), out = w.at.map((c, i) => c + w.look[i] * 0.95 + w.r[i] * 0.16 - w.u[i] * 0.12), hand = lerp(on, out, p), elbow = lerp(L([side * 0.5 - (w.lean ?? 0) * 0.05, -0.62, 0.42 - 0.12 * (w.bar ?? 0)]), L([0.4, -0.42, 0.42]), p), wrist = lerp(elbow, hand, 0.84), shoulder = L([side * 0.3, -0.5, -0.05]);
-      this.tube(shoulder, elbow, 0.062, sleeve, { r2: 0.054, sides: 9, caps: true });
-      this.tube(elbow, lerp(elbow, wrist, 0.72), 0.052, sleeve, { r2: 0.043, sides: 9, caps: true });
-      this.tube(lerp(elbow, wrist, 0.65), wrist, 0.034, skin, { r2: 0.027, sides: 9 });
-      this.ball(lerp(wrist, hand, 0.55), 0.044, skin, 0, 0.85);
+      this.tube(shoulder, elbow, 0.062, sleeve, { r2: 0.054, sides: 14, caps: true });
+      this.tube(elbow, lerp(elbow, wrist, 0.72), 0.053, sleeve, { r2: 0.044, sides: 14, caps: true });
+      this.tube(lerp(elbow, wrist, 0.69), lerp(elbow, wrist, 0.735), 0.049, sleeve.map((v) => v * 0.7), { sides: 14, caps: true });
+      this.tube(lerp(elbow, wrist, 0.65), wrist, 0.034, skin, { r2: 0.027, sides: 12 });
+      const back_ = p > 0.5 ? hand : hand.map((c, i) => c + w.u[i] * 0.022 - w.f[i] * 0.014);
+      for (const k of [-0.021, 0, 0.021]) this.tube(wrist.map((c, i) => c + w.r[i] * k * 0.7), back_.map((c, i) => c + w.r[i] * k * 1.35), 0.02, skin, { r2: 0.0165, sides: 8, caps: true });
+      if (p <= 0.5) this.tube(lerp(wrist, hand, 0.45).map((c, i) => c - w.r[i] * side * 0.03), hand.map((c, i) => c - w.r[i] * side * 0.05 - w.u[i] * 0.024 + w.f[i] * 0.01), 0.013, skin, { r2: 0.011, sides: 7, caps: true });
       if (p > 0.5) this.tube(hand, hand.map((c, i) => c + w.look[i] * 0.1), 0.011, skin, { sides: 6, caps: true });
       else for (let k = 0; k < 4; k++) {
         const b = Bar(side * 0.4 + (k - 1.5) * 0.024), a = w.u, f = w.f;
@@ -252,14 +261,15 @@ export class Cloth {
     counted.draws++;
   }
 
-  draw(all, list, counted, { oar = null } = {}) {
-    if (!list.length && !oar) return;
+  draw(all, list, counted, { oar = null, spray = [] } = {}) {
+    if (!list.length && !oar && !spray.length) return;
     const { gl } = this;
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.CULL_FACE);
     gl.disable(gl.BLEND);
     this.k = 0;
     for (const w of list) this.strung(w, all.clock);
+    for (const [x, y, z, r] of spray) this.ball([x, y, z], r, [0.75, 0.8, 0.84]);
     if (oar) {
       const { from, to } = oar, way = to.map((v, i) => v - from[i]), l = Math.hypot(...way), d = way.map((v) => v / l), end = from.map((v, i) => v + d[i] * Math.min(l, 3.3)), start = from.map((v, i) => v - d[i] * 0.5);
       this.tube(start, end, 0.03, poles[0]);
@@ -275,7 +285,7 @@ export class Cloth {
     told(gl, this.s, all);
     gl.bindVertexArray(this.sheet.vao);
     for (const w of list) {
-      told(gl, this.s, { base: w.at, right: w.r, upward: w.u, ahead: w.f, flutter: w.flutter ?? 0, wet: w.wet ?? 0, own_: w.own ? 1 : 0, runs: w.runs ?? [0, 0] });
+      told(gl, this.s, { base: w.at, right: w.r, upward: w.u, ahead: w.f, flutter: w.flutter ?? 0, wet: w.wet ?? 0, own_: w.own ? 1 : 0, runs: w.runs ?? [0, 0], quick: w.quick ?? 0 });
       gl.drawArrays(gl.TRIANGLES, 0, this.n);
     }
     gl.bindVertexArray(null);

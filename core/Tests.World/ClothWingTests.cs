@@ -9,11 +9,11 @@ public class ClothWingTests
 
     static ClothWing Aloft(float fast = 11f) => new(new Vector3(0f, 1000f, 0f), 0f) { stage = WingStage.Aloft, fast = fast };
 
-    static void Fly(ClothWing w, float seconds, float pull = 0f, float lean = 0f, int hands = 2, float tilts = 0f, float look = 0f, Action each = null)
+    static void Fly(ClothWing w, float seconds, float pull = 0f, float lean = 0f, int hands = 2, float tilts = 0f, float look = 0f, float sees = 0f, Action each = null)
     {
         for (int i = 0; i < seconds / Dt; i++)
         {
-            w.Flies(Dt, pull, lean, look, hands, Vector3.zero, tilts, 1000f, 1000f);
+            w.Flies(Dt, pull, lean, look, hands, Vector3.zero, tilts, sees, 1000f, 1000f);
             each?.Invoke();
         }
     }
@@ -112,9 +112,9 @@ public class ClothWingTests
         for (int i = 0; i < 90f / Dt; i++)
         {
             lost.at.y = trusts.at.y = Mathf.Lerp(1750f, 1540f, i * Dt / 90f);
-            lost.Flies(Dt, 0f, 0f, 0f, 2, air.At(lost.at), air.Tilts(lost.at), 1000f, 1000f);
+            lost.Flies(Dt, 0f, 0f, 0f, 2, air.At(lost.at), air.Tilts(lost.at), 0f, 1000f, 1000f);
             if (i % 30 == 0) lean = Mathf.Abs(trusts.DropsRun) < 0.008f ? 0f : -Mathf.Sign(trusts.DropsRun) * 0.35f;
-            trusts.Flies(Dt, 0f, lean, 0f, 2, air.At(trusts.at), air.Tilts(trusts.at), 1000f, 1000f);
+            trusts.Flies(Dt, 0f, lean, 0f, 2, air.At(trusts.at), air.Tilts(trusts.at), 0f, 1000f, 1000f);
         }
         Assert.That(Mathf.Abs(lost.heading), Is.GreaterThan(1.2f));
         Assert.That(Mathf.Abs(trusts.heading), Is.LessThan(0.35f * Mathf.Abs(lost.heading)));
@@ -151,7 +151,7 @@ public class ClothWingTests
         float low = 0f, from = w.at.y;
         for (int i = 0; i < 6f / Dt; i++)
         {
-            w.Flies(Dt, 0f, 0f, 0f, 2, air, 0f, 700f, 2250f);
+            w.Flies(Dt, 0f, 0f, 0f, 2, air, 0f, 1f, 700f, 2250f);
             low = Mathf.Min(low, w.at.y - from + 2.2f * i * Dt);
         }
         Assert.That(low, Is.GreaterThan(-8f));
@@ -173,7 +173,7 @@ public class ClothWingTests
         for (int i = 0; i < 60f / Dt && w.stage != WingStage.Down; i++)
         {
             float over = w.at.y - ClothWing.Head;
-            if (w.stage == WingStage.Aloft) w.Flies(Dt, over < 2.2f ? -flare : pull, 0f, 0f, 2, Vector3.zero, 0f, over, over);
+            if (w.stage == WingStage.Aloft) w.Flies(Dt, over < 2.2f ? -flare : pull, 0f, 0f, 2, Vector3.zero, 0f, 1f, over, over);
             w.Meets(Dt, 0f, water, trees, Vector3.zero);
         }
         return w;
@@ -227,6 +227,16 @@ public class ClothWingTests
         air.breath = new Vector2(3f, 0f);
         Assert.That(air.Blows(new Vector3(20f, 1500f, 0f)).x, Is.EqualTo(3f).Within(1e-3f));
         Assert.That(air.Blows(new Vector3(-600f, 1500f, 0f)).x, Is.EqualTo(0f).Within(1e-3f));
+    }
+
+    [Test]
+    public void WhoSeesTheHorizonComesLevelWhenTheHandsAskForNothing()
+    {
+        var w = Aloft();
+        Fly(w, 2.5f, lean: 1f, sees: 1f);
+        Assert.That(w.bank, Is.GreaterThan(0.4f));
+        Fly(w, 9f, sees: 1f);
+        Assert.That(Mathf.Abs(w.bank), Is.LessThan(0.04f));
     }
 
     [Test]

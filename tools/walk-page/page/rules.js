@@ -190,66 +190,68 @@ Ends(p){{(this.stage=3);
 (this.lent=(p===1));
 }
 }
-Flies(e,q,r,s,t,u,v,w,m){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17;{let x=((t>=2)?1:0.4000000059604645);
+Flies(e,q,r,s,t,u,v,w,x,m){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19;{let y=((t>=2)?1:0.4000000059604645);
 (this.steep=$f(this.steep + $f($f(($1=$f(q*((t>=2)?1:0.6000000238418579)),(($1>=0)?($2=_2t($1),$f(10 + $f($f(3.5 - 10)*_2t($2)))):($3=_2t((-$1)),$f(10 + $f($f(26 - 10)*_2t($3))))))- this.steep)*$f(1 - $f(Math.exp($f((-e)/ 0.44999998807907104)))))));
-let y=$f($f($f($f($f(0.5*$f(1.225000023841858*$f(Math.exp($f((-((0>m)?0:m))/ 9300)))))*this.fast)*this.fast)*17)/ $f(this.load + 24));
-let z=$f(y*($4=this.steep,($5=$f(0.06199999898672104*$f($4 -(-3))),$f($5 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*$4)*0.01745329238474369))))- $5)*_2t(($6=_2t($f($f($4 - 15)/ $f(23 - 15))),$f($f($6*$6)*$f(3 - $f(2*$6))))))))));
-let A=$f(y*($7=this.steep,$10=($8=$f(0.06199999898672104*$f($7 -(-3))),$f($8 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*$7)*0.01745329238474369))))- $8)*_2t(($9=_2t($f($f($7 - 15)/ $f(23 - 15))),$f($f($9*$9)*$f(3 - $f(2*$9)))))))),$11=$f(Math.sin($f($7*0.01745329238474369))),$f($f(0.11500000208616257 + $f($f($f(0.08799999952316284*$10)*$10)*($13=$f(($12=$f($f(w + 1.5)+ 0.8999999761581421),((0>$12)?0:$12))/ 9.199999809265137),$f(1 - _2t($f($f(1 - $f(1.3200000524520874*$13))/ $f(1.0499999523162842 + $f(7.400000095367432*$13))))))))+ $f(($14=_2t($f($f($7 - 15)/ $f(23 - 15))),$f($f($14*$14)*$f(3 - $f(2*$14))))*$f($f($f(1.149999976158142*$11)*$11)+ 0.10000000149011612)))));
-let B=_2r($f(0.44999998807907104 + $f(0.054999999701976776*this.fast)),0.44999998807907104,1.2999999523162842);
-let C=$f(_2r($f(r + $f(0.11999999731779099*s)),(-1),1)*x);
-if((t===1)){(C=$f(C - 0.14000000059604645));
-}let D=$f($f($f(0.41999998688697815*C)*B)*$f(1 - $f(0.6000000238418579*($15=_2t($f($f(this.steep - 15)/ $f(23 - 15))),$f($f($15*$15)*$f(3 - $f(2*$15)))))));
-let E=_2t($f($f(1.0499999523162842 - Math.abs(this.bank))/ 0.30000001192092896));
-if(($f(D*this.bank)>0)){(D=$f(D*E));
-}(this.bank=_2r($f(this.bank + $f($f($f(D + $f($f(0.07500000298023224*this.bank)*_2t($f($f(0.3199999928474426 - Math.abs(this.bank))/ 0.15000000596046448))))+ v)*e)),(-1.0499999523162842),1.0499999523162842));
-(this.slip=$f(this.slip + $f($f($f(0.30000001192092896*$f(Math.sin(this.bank)))- this.slip)*$f(1 - $f(Math.exp($f((-e)/ 1.600000023841858)))))));
-let F=($16=this.fast,(($16>3)?$16:3));
-(this.fast=_2r($f(this.fast - $f($f(A + $f(9.8100004196167*$f(Math.sin(this.climb))))*e)),1,32));
-(this.climb=_2r($f(this.climb + $f($f($f($f(z*$f(Math.cos(this.bank)))- $f(9.8100004196167*$f(Math.cos(this.climb))))/ F)*e)),(-1.350000023841858),0.8999999761581421));
-(this.heading=$f(this.heading + $f($f($f(z*$f(Math.sin(this.bank)))/ $f(F*($17=$f(Math.cos(this.climb)),((0.30000001192092896>$17)?0.30000001192092896:$17))))*e)));
-let G=_3m(_3l(this.Way,this.fast),u);
-(this.sinks=(-G.y));
-(this.at=_3m(this.at,_3l(G,e)));
+let z=$f($f($f($f($f(0.5*$f(1.225000023841858*$f(Math.exp($f((-((0>m)?0:m))/ 9300)))))*this.fast)*this.fast)*17)/ $f(this.load + 24));
+let A=$f(z*($4=this.steep,($5=$f(0.06199999898672104*$f($4 -(-3))),$f($5 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*$4)*0.01745329238474369))))- $5)*_2t(($6=_2t($f($f($4 - 15)/ $f(23 - 15))),$f($f($6*$6)*$f(3 - $f(2*$6))))))))));
+let B=$f(z*($7=this.steep,$10=($8=$f(0.06199999898672104*$f($7 -(-3))),$f($8 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*$7)*0.01745329238474369))))- $8)*_2t(($9=_2t($f($f($7 - 15)/ $f(23 - 15))),$f($f($9*$9)*$f(3 - $f(2*$9)))))))),$11=$f(Math.sin($f($7*0.01745329238474369))),$f($f(0.11500000208616257 + $f($f($f(0.08799999952316284*$10)*$10)*($13=$f(($12=$f($f(x + 1.5)+ 0.8999999761581421),((0>$12)?0:$12))/ 9.199999809265137),$f(1 - _2t($f($f(1 - $f(1.3200000524520874*$13))/ $f(1.0499999523162842 + $f(7.400000095367432*$13))))))))+ $f(($14=_2t($f($f($7 - 15)/ $f(23 - 15))),$f($f($14*$14)*$f(3 - $f(2*$14))))*$f($f($f(1.149999976158142*$11)*$11)+ 0.10000000149011612)))));
+let C=_2r($f(0.44999998807907104 + $f(0.054999999701976776*this.fast)),0.44999998807907104,1.2999999523162842);
+let D=$f(_2r($f(r + $f(0.11999999731779099*s)),(-1),1)*y);
+if((t===1)){(D=$f(D - 0.14000000059604645));
+}let E=$f($f($f(0.41999998688697815*D)*C)*$f(1 - $f(0.6000000238418579*($15=_2t($f($f(this.steep - 15)/ $f(23 - 15))),$f($f($15*$15)*$f(3 - $f(2*$15)))))));
+let F=_2t($f($f(0.8500000238418579 - Math.abs(this.bank))/ 0.30000001192092896));
+if(($f(E*this.bank)>0)){(E=$f(E*F));
+}let G=$f(1 - _2t($f(Math.abs(r)/ 0.25)));
+let H=($16=$f(0.07500000298023224*_2t($f($f(0.3199999928474426 - Math.abs(this.bank))/ 0.15000000596046448))),$17=$f((-0.3799999952316284)*G),$f($16 + $f($f($17 - $16)*_2t(w))));
+(this.bank=_2r($f(this.bank + $f($f($f(E + $f(H*this.bank))+ v)*e)),(-0.8500000238418579),0.8500000238418579));
+(this.slip=$f(this.slip + $f($f($f(0.3199999928474426*$f(Math.sin(this.bank)))- this.slip)*$f(1 - $f(Math.exp($f((-e)/ 1.100000023841858)))))));
+let I=($18=this.fast,(($18>3)?$18:3));
+(this.fast=_2r($f(this.fast - $f($f(B + $f(9.8100004196167*$f(Math.sin(this.climb))))*e)),1,32));
+(this.climb=_2r($f(this.climb + $f($f($f($f(A*$f(Math.cos(this.bank)))- $f(9.8100004196167*$f(Math.cos(this.climb))))/ I)*e)),(-1.350000023841858),0.8999999761581421));
+(this.heading=$f(this.heading + $f($f($f(A*$f(Math.sin(this.bank)))/ $f(I*($19=$f(Math.cos(this.climb)),((0.30000001192092896>$19)?0.30000001192092896:$19))))*e)));
+let J=_3m(_3l(this.Way,this.fast),u);
+(this.sinks=(-J.y));
+(this.at=_3m(this.at,_3l(J,e)));
 }
 }
 get Flutters(){let $1,$2;{return((this.stage===1)?_2t($f(($1=_2t($f($f(this.steep - 15)/ $f(23 - 15))),$f($f($1*$1)*$f(3 - $f(2*$1))))+ $f(0.6000000238418579*($2=_2t($f($f(this.fast - 13)/ $f(20 - 13))),$f($f($2*$2)*$f(3 - $f(2*$2))))))):0);
 }
 }
-Meets(e,H,I,J,u){let $1;{if((this.stage===2)){(this.fast=($1=$f(this.fast - $f(3*e)),((0>$1)?0:$1)));
+Meets(e,K,L,M,u){let $1;{if((this.stage===2)){(this.fast=($1=$f(this.fast - $f(3*e)),((0>$1)?0:$1)));
 (this.bank=$f(this.bank*$f(Math.exp($f((-e)*3)))));
 (this.climb=0);
-let K=_3m(_3l(this.Way,this.fast),new _t().$new_Single_Single_Single(u.x,0,u.z));
-(this.at=_3m(this.at,_3l(K,e)));
-(this.at.y=$f($f(H + 1.5)- 0.11999999731779099));
-(this.steps=$f(this.steps + $f($f($f(Math.sqrt($f($f($f(K.x*K.x)+ $f(K.y*K.y))+ $f(K.z*K.z))))*e)/ 0.8999999761581421)));
-if((new _s().$new(K.x,K.z).magnitude<4.199999809265137)){this.Ends(2);
+let N=_3m(_3l(this.Way,this.fast),new _t().$new_Single_Single_Single(u.x,0,u.z));
+(this.at=_3m(this.at,_3l(N,e)));
+(this.at.y=$f($f(K + 1.5)- 0.11999999731779099));
+(this.steps=$f(this.steps + $f($f($f(Math.sqrt($f($f($f(N.x*N.x)+ $f(N.y*N.y))+ $f(N.z*N.z))))*e)/ 0.8999999761581421)));
+if((new _s().$new(N.x,N.z).magnitude<4.199999809265137)){this.Ends(2);
 }return;
 }
-if(((this.stage !==1)||($f(this.at.y - 1.5)>H))){return;
-}(this.at.y=$f(H + 1.5));
-let w=this.OverGround(u);
-if(J){this.Ends(4);
-}else{if((((this.sinks>1.899999976158142)||(Math.abs(this.bank)>0.5))||(I?(w>13.5):(w>11)))){this.Ends((I?3:4));
-}else{if(I){(this.stage=2);
+if(((this.stage !==1)||($f(this.at.y - 1.5)>K))){return;
+}(this.at.y=$f(K + 1.5));
+let x=this.OverGround(u);
+if(M){this.Ends(4);
+}else{if((((this.sinks>1.899999976158142)||(Math.abs(this.bank)>0.5))||(L?(x>13.5):(x>11)))){this.Ends((L?3:4));
+}else{if(L){(this.stage=2);
 }else{this.Ends(1);
 }}}}
 }
-OverGround(u){{let G=_3m(_3l(this.Way,this.fast),u);
-return $f(Math.sqrt($f($f(G.x*G.x)+ $f(G.z*G.z))));
+OverGround(u){{let J=_3m(_3l(this.Way,this.fast),u);
+return $f(Math.sqrt($f($f(J.x*J.x)+ $f(J.z*J.z))));
 }
 }
 get RibbonTo(){{return(-this.slip);
 }
 }
-Runs(e,L,g,M,N,u,m){let $1;{let O=(-$f($f(u.x*$f(Math.sin(this.heading)))+ $f(u.z*$f(Math.cos(this.heading)))));
-(this.foot=$f(this.foot + _2r($f($f(L*6.400000095367432)- this.foot),$f((-9)*e),$f(4.199999809265137*e))));
+Runs(e,O,g,P,Q,u,m){let $1;{let R=(-$f($f(u.x*$f(Math.sin(this.heading)))+ $f(u.z*$f(Math.cos(this.heading)))));
+(this.foot=$f(this.foot + _2r($f($f(O*6.400000095367432)- this.foot),$f((-9)*e),$f(4.199999809265137*e))));
 (this.at=_3m(this.at,_3l(new _t().$new_Single_Single_Single($f($f($f(Math.sin(this.heading))*this.foot)+ $f($f(Math.cos(this.heading))*g)),0,$f($f($f(Math.cos(this.heading))*this.foot)- $f($f(Math.sin(this.heading))*g))),e)));
 (this.steps=$f(this.steps + $f($f(Math.abs(this.foot)*e)/ 0.800000011920929)));
-(this.fast=($1=$f(this.foot + O),((0>$1)?0:$1)));
+(this.fast=($1=$f(this.foot + R),((0>$1)?0:$1)));
 (this.climb=0);
 (this.steep=10);
-(this.at.y=$f(M + 1.5));
-if(N){return;
+(this.at.y=$f(P + 1.5));
+if(Q){return;
 }(this.stage=1);
 }
 }
@@ -279,25 +281,25 @@ get End(){{return $f(this.at + this.seconds);
 }
 class _a{
 constructor(){this.Held=false;this.Moved=0;this.Pace=1;this.Stopped=0;}
-Step(P,Q,R,S,T,U,V,W,X,Y){let $1;{let Z=_1n(P,Q,R,S,V,Y);
-(U=((0>U)?0:U));
-if((Z<=1)){if((this.Pace>1)){(this.Stopped=(((S>0)&&(Q>=P))?2:1));
+Step(S,T,U,V,W,X,Y,Z,aa,ab){let $1;{let ac=_1n(S,T,U,V,Y,ab);
+(X=((0>X)?0:X));
+if((ac<=1)){if((this.Pace>1)){(this.Stopped=(((V>0)&&(T>=S))?2:1));
 }(this.Held=false);
 (this.Pace=1);
 }
-else{if((this.Held||(T !==0))){if(!this.Held){(this.Stopped=T);
+else{if((this.Held||(W !==0))){if(!this.Held){(this.Stopped=W);
 }(this.Held=true);
 (this.Pace=1);
 }
-else{(this.Pace=($1=$f(this.Pace + $f($f($f(Z - 1)*U)/ 3)),((Z<$1)?Z:$1)));
-}}let aa=(W +(this.Pace*U));
-if(((this.Pace>1)&&(aa>=X))){(aa=X);
+else{(this.Pace=($1=$f(this.Pace + $f($f($f(ac - 1)*X)/ 3)),((ac<$1)?ac:$1)));
+}}let ad=(Z +(this.Pace*X));
+if(((this.Pace>1)&&(ad>=aa))){(ad=aa);
 (this.Stopped=5);
 (this.Held=true);
 (this.Pace=1);
 }
-(this.Moved=(aa - W));
-return aa;
+(this.Moved=(ad - Z));
+return ad;
 }
 }
 }
@@ -309,29 +311,29 @@ Holds(f,g){let $1,$2;{return((((Math.abs(g)<=0.6200000047683716)&&!(($2=$f($at(t
 KeptBetweenTheRopes(g){{return _2r(g,(-0.41999998688697815),0.41999998688697815);
 }
 }
-Over(ab,f,g){{let ac=$f(ab.x - this.a.x);
-let ad=$f(ab.z - this.a.z);
-(f.v=$f($f(ac*this.way.x)+ $f(ad*this.way.y)));
-(g.v=$f($f(ac*this.across.x)+ $f(ad*this.across.y)));
+Over(ae,f,g){{let af=$f(ae.x - this.a.x);
+let ag=$f(ae.z - this.a.z);
+(f.v=$f($f(af*this.way.x)+ $f(ag*this.way.y)));
+(g.v=$f($f(af*this.across.x)+ $f(ag*this.across.y)));
 if(((f.v<0)||(f.v>this.length))){return false;
-}let ae=this.Place_Single_Single_Single(f.v,0,0);
-(g.v=$f(g.v - $f($f($f(ae.x - this.a.x)*this.across.x)+ $f($f(ae.z - this.a.z)*this.across.y))));
-return((Math.abs(g.v)<0.8700000047683716)&&(Math.abs($f(ab.y - ae.y))<2.200000047683716));
+}let ah=this.Place_Single_Single_Single(f.v,0,0);
+(g.v=$f(g.v - $f($f($f(ah.x - this.a.x)*this.across.x)+ $f($f(ah.z - this.a.z)*this.across.y))));
+return((Math.abs(g.v)<0.8700000047683716)&&(Math.abs($f(ae.y - ah.y))<2.200000047683716));
 }
 }
-Place_Single_Single_Single(f,g,af){{return this.Place_BridgePose_Single_Single_Single(this.Pose,f,g,af);
+Place_Single_Single_Single(f,g,ai){{return this.Place_BridgePose_Single_Single_Single(this.Pose,f,g,ai);
 }
 }
-Place_BridgePose_Single_Single_Single(ag,f,g,af){let $1;{let ah=_2t($f(f / this.length));
-let ai=$f(Math.sin($f(3.1415927410125732*ah)));
-let aj=$f(Math.sin($f(6.2831854820251465*ah)));
-let ak=$f(Math.sin($f(9.42477798461914*ah)));
-let al=$f($f(ag.swing1*ai)+ $f(ag.swing2*aj));
-let am=$f($f(ag.twist*ai)- $f(0.2199999988079071*al));
-let an=$f(Math.cos(am));
-let ao=$f(Math.sin(am));
-let l=$f($f($f(g*an)- $f(af*ao))+ al);
-let h=$f($f($f($f($f($f($f(($1=this.a.y,$f($1 + $f($f(this.b.y - $1)*_2t(ah))))- $f($f(6.800000190734863*ah)*$f(1 - ah)))+ $f(ag.give1*ai))+ $f(ag.give2*aj))+ $f(ag.give3*ak))+ $f($f(0.18000000715255737*al)*al))+ $f(g*ao))+ $f(af*an));
+Place_BridgePose_Single_Single_Single(aj,f,g,ai){let $1;{let ak=_2t($f(f / this.length));
+let al=$f(Math.sin($f(3.1415927410125732*ak)));
+let am=$f(Math.sin($f(6.2831854820251465*ak)));
+let an=$f(Math.sin($f(9.42477798461914*ak)));
+let ao=$f($f(aj.swing1*al)+ $f(aj.swing2*am));
+let ap=$f($f(aj.twist*al)- $f(0.2199999988079071*ao));
+let aq=$f(Math.cos(ap));
+let ar=$f(Math.sin(ap));
+let l=$f($f($f(g*aq)- $f(ai*ar))+ ao);
+let h=$f($f($f($f($f($f($f(($1=this.a.y,$f($1 + $f($f(this.b.y - $1)*_2t(ak))))- $f($f(6.800000190734863*ak)*$f(1 - ak)))+ $f(aj.give1*al))+ $f(aj.give2*am))+ $f(aj.give3*an))+ $f($f(0.18000000715255737*ao)*ao))+ $f(g*ar))+ $f(ai*aq));
 return new _t().$new_Single_Single_Single($f($f(this.a.x + $f(this.way.x*f))+ $f(this.across.x*l)),h,$f($f(this.a.z + $f(this.way.y*f))+ $f(this.across.y*l)));
 }
 }
@@ -341,45 +343,45 @@ PlankAt(f){{return $i(Math.floor($f(f / 0.3400000035762787)));
 get Pose(){let $1;{return($1=new _3(),($1.give1=$at(this.at,0)),($1.give2=$at(this.at,1)),($1.give3=$at(this.at,2)),($1.swing1=$at(this.at,3)),($1.swing2=$at(this.at,4)),($1.twist=$at(this.at,5)),$1);
 }
 }
-$new(ap,aq,ar){let $1;{(this.a=ap);
-(this.b=aq);
-let as_=new _s().$new($f(aq.x - ap.x),$f(aq.z - ap.z));
-(this.length=as_.magnitude);
-(this.way=_3h(as_,this.length));
+$new(as_,at,au){let $1;{(this.a=as_);
+(this.b=at);
+let av=new _s().$new($f(at.x - as_.x),$f(at.z - as_.z));
+(this.length=av.magnitude);
+(this.way=_3h(av,this.length));
 (this.across=new _s().$new((-this.way.y),this.way.x));
 (this.planks=$i(Math.floor($f(this.length / 0.3400000035762787))));
-(this.gone=($1=$f($f(this.planks)*$f(0.5600000023841858 + $f(0.07999999821186066*_1g(1,2,3,(ar + 141|0))))),$i($round($1))));
+(this.gone=($1=$f($f(this.planks)*$f(0.5600000023841858 + $f(0.07999999821186066*_1g(1,2,3,(au + 141|0))))),$i($round($1))));
 }
 return this;}
-Step(at,K,au){{{let av=0;
-for(;(av<6);(av=(av + 1|0))){$put(this.push,av,0);
+Step(aw,N,ax){{{let ay=0;
+for(;(ay<6);(ay=(ay + 1|0))){$put(this.push,ay,0);
 }}
-let aw=$f($lf($ldiv(at,216000n,true))*0.01666666753590107);
-let ax=$f(0.6000000238418579 + $f($f(0.4000000059604645*$f(Math.sin($f(aw*0.4099999964237213))))*$f(Math.sin($f($f(aw*0.17299999296665192)+ 1)))));
-$put(this.push,3,$f($f($f(0.05000000074505806*au)*ax)*$f(0.6000000238418579 + $f(0.4000000059604645*$f(Math.sin($f(aw*1.899999976158142)))))));
-$put(this.push,4,$f($f(0.015000000596046448*au)*$f(Math.sin($f($f(aw*1.1299999952316284)+ 2)))));
-{let av=0;
-for(;(av<K.length);(av=(av + 1|0))){let ay=$at(K,av);
-let ah=_2t($f(ay.along / this.length));
-let ai=$f(Math.sin($f(3.1415927410125732*ah)));
-let aj=$f(Math.sin($f(6.2831854820251465*ah)));
-let ak=$f(Math.sin($f(9.42477798461914*ah)));
-let az=$f(0.20000000298023224*(ay.lands?11.399999618530273:1));
-$put(this.push,0,$f($at(this.push,0)- $f($f($f($at(_4a,0)*$at(_4a,0))*az)*ai)));
-$put(this.push,1,$f($at(this.push,1)- $f($f($f($f($at(_4a,1)*$at(_4a,1))*az)*0.4000000059604645)*aj)));
-$put(this.push,2,$f($at(this.push,2)- $f($f($f($f($at(_4a,2)*$at(_4a,2))*az)*0.20000000298023224)*ak)));
-let aA=$f(Math.sin($f($f(3.1415927410125732*ay.along)/ 0.7200000286102295)));
-let r=_2r($f(ay.side / 0.41999998688697815),(-1),1);
-let aB=$f($f($f($f(1*r)*0.3499999940395355)+ $f(0.5*ay.sideways))+ $f(0.25*aA));
-$put(this.push,3,$f($at(this.push,3)+ $f(aB*ai)));
-$put(this.push,4,$f($at(this.push,4)+ $f($f(aB*0.699999988079071)*aj)));
-$put(this.push,5,$f($at(this.push,5)+ $f($f($f(0.8999999761581421*r)+ $f(0.25*aA))*ai)));
+let az=$f($lf($ldiv(aw,216000n,true))*0.01666666753590107);
+let aA=$f(0.6000000238418579 + $f($f(0.4000000059604645*$f(Math.sin($f(az*0.4099999964237213))))*$f(Math.sin($f($f(az*0.17299999296665192)+ 1)))));
+$put(this.push,3,$f($f($f(0.05000000074505806*ax)*aA)*$f(0.6000000238418579 + $f(0.4000000059604645*$f(Math.sin($f(az*1.899999976158142)))))));
+$put(this.push,4,$f($f(0.015000000596046448*ax)*$f(Math.sin($f($f(az*1.1299999952316284)+ 2)))));
+{let ay=0;
+for(;(ay<N.length);(ay=(ay + 1|0))){let aB=$at(N,ay);
+let ak=_2t($f(aB.along / this.length));
+let al=$f(Math.sin($f(3.1415927410125732*ak)));
+let am=$f(Math.sin($f(6.2831854820251465*ak)));
+let an=$f(Math.sin($f(9.42477798461914*ak)));
+let aC=$f(0.20000000298023224*(aB.lands?11.399999618530273:1));
+$put(this.push,0,$f($at(this.push,0)- $f($f($f($at(_4a,0)*$at(_4a,0))*aC)*al)));
+$put(this.push,1,$f($at(this.push,1)- $f($f($f($f($at(_4a,1)*$at(_4a,1))*aC)*0.4000000059604645)*am)));
+$put(this.push,2,$f($at(this.push,2)- $f($f($f($f($at(_4a,2)*$at(_4a,2))*aC)*0.20000000298023224)*an)));
+let aD=$f(Math.sin($f($f(3.1415927410125732*aB.along)/ 0.7200000286102295)));
+let r=_2r($f(aB.side / 0.41999998688697815),(-1),1);
+let aE=$f($f($f($f(1*r)*0.3499999940395355)+ $f(0.5*aB.sideways))+ $f(0.25*aD));
+$put(this.push,3,$f($at(this.push,3)+ $f(aE*al)));
+$put(this.push,4,$f($at(this.push,4)+ $f($f(aE*0.699999988079071)*am)));
+$put(this.push,5,$f($at(this.push,5)+ $f($f($f(0.8999999761581421*r)+ $f(0.25*aD))*al)));
 }
 }
-if((K.length>2)){$put(this.push,5,$f($at(this.push,5)+ $f($f($f($f($f(1.100000023841858*$at(_4a,5))*$at(_4a,5))*(($at(this.at,5)>=0)?1:(-1)))*$f((K.length - 2|0)))*0.699999988079071)));
-}{let av=0;
-for(;(av<6);(av=(av + 1|0))){$put(this.going,av,$f($at(this.going,av)+ $f($f($f($at(this.push,av)- $f($f($at(_4a,av)*$at(_4a,av))*$at(this.at,av)))- $f($f($f(2*$at(_4b,av))*$at(_4a,av))*$at(this.going,av)))*0.01666666753590107)));
-$put(this.at,av,_2r($f($at(this.at,av)+ $f($at(this.going,av)*0.01666666753590107)),(-1.600000023841858),1.600000023841858));
+if((N.length>2)){$put(this.push,5,$f($at(this.push,5)+ $f($f($f($f($f(1.100000023841858*$at(_4a,5))*$at(_4a,5))*(($at(this.at,5)>=0)?1:(-1)))*$f((N.length - 2|0)))*0.699999988079071)));
+}{let ay=0;
+for(;(ay<6);(ay=(ay + 1|0))){$put(this.going,ay,$f($at(this.going,ay)+ $f($f($f($at(this.push,ay)- $f($f($at(_4a,ay)*$at(_4a,ay))*$at(this.at,ay)))- $f($f($f(2*$at(_4b,ay))*$at(_4a,ay))*$at(this.going,ay)))*0.01666666753590107)));
+$put(this.at,ay,_2r($f($at(this.at,ay)+ $f($at(this.going,ay)*0.01666666753590107)),(-1.600000023841858),1.600000023841858));
 }
 }
 }
@@ -387,77 +389,77 @@ $put(this.at,av,_2r($f($at(this.at,av)+ $f($at(this.going,av)*0.0166666675359010
 Tipped(f){let $1,$2;{return(($2=$f($at(this.at,5)*($1=$f(3.1415927410125732*_2t($f(f / this.length))),$f(Math.sin($1)))),Math.abs($2))>0.6200000047683716);
 }
 }
-Until(aC,K,au){{let at=_1q(aC);
-if((((this.tick===(-9223372036854775808n))||($l(at - this.tick)>240n))||(at<$l(this.tick - 240n)))){(this.tick=$l(at - 240n));
-}{for(;(this.tick<at);(this.tick=$l(this.tick + 1n))){this.Step(this.tick,K,au);
+Until(aF,N,ax){{let aw=_1q(aF);
+if((((this.tick===(-9223372036854775808n))||($l(aw - this.tick)>240n))||(aw<$l(this.tick - 240n)))){(this.tick=$l(aw - 240n));
+}{for(;(this.tick<aw);(this.tick=$l(this.tick + 1n))){this.Step(this.tick,N,ax);
 }}
 }
 }
 }
 class _c{
 constructor(){this.About=(-1);this.Much=0;this.Now=0;this.Told=false;this.asked=[];this.holds=0;this.left=0;this.sat=[];this.sinceAsked=60;this.upWas=0;}
-Answered(aD){{if(((!aD||(this.Now !==1))||(this.left<=0))){return false;
+Answered(aG){{if(((!aG||(this.Now !==1))||(this.left<=0))){return false;
 }(this.left=0);
 (this.holds=1);
 return true;
 }
 }
-Forgets(aE){{{let aF=(this.asked.length - 1|0);
-for(;(aF>=0);(aF=(aF - 1|0))){if(($at(this.asked,aF)===aE)){$removeAt(this.asked,aF);
+Forgets(aH){{{let aI=(this.asked.length - 1|0);
+for(;(aI>=0);(aI=(aI - 1|0))){if(($at(this.asked,aI)===aH)){$removeAt(this.asked,aI);
 }}}
 }
 }
-KnowsAll(){{for(let aE of this.sat){{if(!this.asked.includes(aE)){this.asked.push(aE);
+KnowsAll(){{for(let aH of this.sat){{if(!this.asked.includes(aH)){this.asked.push(aH);
 }}}
 }
 }
-Shows(aG,aH,aw){{(this.Now=aG);
-(this.About=aH);
-(this.left=aw);
+Shows(aJ,aK,az){{(this.Now=aJ);
+(this.About=aK);
+(this.left=az);
 }
 }
-Sits(aI,af){{this.KnowsAll();
+Sits(aL,ai){{this.KnowsAll();
 if((this.Now===1)){(this.left=0);
-}if((aI>=0)){this.Shows(3,aI,4);
-}else{if(((af===0)&&(this.Now===2))){(this.left=0);
-}else{if((((af>0)&&(af !==this.upWas))&&!((this.Now===3)&&(this.left>0)))){this.Shows(2,(-1),((this.upWas===0)?8:4));
+}if((aL>=0)){this.Shows(3,aL,4);
+}else{if(((ai===0)&&(this.Now===2))){(this.left=0);
+}else{if((((ai>0)&&(ai !==this.upWas))&&!((this.Now===3)&&(this.left>0)))){this.Shows(2,(-1),((this.upWas===0)?8:4));
 }}}}
 }
-Stands(aJ,aK,aL){{if(((((this.Now===1)&&(aJ||!_1r(aL,this.About)))||(this.Now===2))||(this.Now===3))){(this.left=0);
-}if(((aJ||(aK<0))||(this.sinceAsked<60))){return;
-}this.Shows(1,aK,8);
+Stands(aM,aN,aO){{if(((((this.Now===1)&&(aM||!_1r(aO,this.About)))||(this.Now===2))||(this.Now===3))){(this.left=0);
+}if(((aM||(aN<0))||(this.sinceAsked<60))){return;
+}this.Shows(1,aN,8);
 (this.sinceAsked=0);
 this.KnowsAll();
 }
 }
-Step(aM,aJ,aL,U){let $1,$2,$3,$4;{(U=((0>U)?0:U));
-(this.sinceAsked=$f(this.sinceAsked + U));
-let aI=(-1);
-let aK=(-1);
-let af=0;
-{let aF=(this.sat.length - 1|0);
-for(;(aF>=0);(aF=(aF - 1|0))){if(!_1r(aL,$at(this.sat,aF))){if(_1s(aL,$at(this.sat,aF))){(aI=$at(this.sat,aF));
-}this.Forgets($at(this.sat,aF));
-$removeAt(this.sat,aF);
+Step(aP,aM,aO,X){let $1,$2,$3,$4;{(X=((0>X)?0:X));
+(this.sinceAsked=$f(this.sinceAsked + X));
+let aL=(-1);
+let aN=(-1);
+let ai=0;
+{let aI=(this.sat.length - 1|0);
+for(;(aI>=0);(aI=(aI - 1|0))){if(!_1r(aO,$at(this.sat,aI))){if(_1s(aO,$at(this.sat,aI))){(aL=$at(this.sat,aI));
+}this.Forgets($at(this.sat,aI));
+$removeAt(this.sat,aI);
 }
 }}
-for(let aN of aL){{if(!aN.asks){(af=(af +(aN.told?101:100)|0));
+for(let aQ of aO){{if(!aQ.asks){(ai=(ai +(aQ.told?101:100)|0));
 continue;
 }
-if(!this.sat.includes(aN.id)){this.sat.push(aN.id);
-}if(((aK<0)&&!this.asked.includes(aN.id))){(aK=aN.id);
+if(!this.sat.includes(aQ.id)){this.sat.push(aQ.id);
+}if(((aN<0)&&!this.asked.includes(aQ.id))){(aN=aQ.id);
 }}
 }
-if(aM){this.Sits(aI,af);
-}else{this.Stands(aJ,aK,aL);
-}(this.Told=((!aM&&(this.sat.length>0))&&(aK<0)));
-(this.upWas=(aM?af:0));
-(this.left=($1=$f(this.left - U),((0>$1)?0:$1)));
-(this.Much=($2=this.Much,$3=((this.left>0)?1:0),$4=$f(U / 0.4000000059604645),((Math.abs($f($3 - $2))<=$4)?$3:$f($2 + $f((($f($3 - $2)>=0)?1:(-1))*$4)))));
+if(aP){this.Sits(aL,ai);
+}else{this.Stands(aM,aN,aO);
+}(this.Told=((!aP&&(this.sat.length>0))&&(aN<0)));
+(this.upWas=(aP?ai:0));
+(this.left=($1=$f(this.left - X),((0>$1)?0:$1)));
+(this.Much=($2=this.Much,$3=((this.left>0)?1:0),$4=$f(X / 0.4000000059604645),((Math.abs($f($3 - $2))<=$4)?$3:$f($2 + $f((($f($3 - $2)>=0)?1:(-1))*$4)))));
 if(((this.Much<=0)&&(this.left<=0))){(this.Now=0);
 }}
 }
-WalkWaits(aO,U){let $1;{(this.holds=(aO?($1=$f(this.holds - U),((0>$1)?0:$1)):0));
+WalkWaits(aR,X){let $1;{(this.holds=(aR?($1=$f(this.holds - X),((0>$1)?0:$1)):0));
 return(this.holds>0);
 }
 }
@@ -469,21 +471,21 @@ $set(o){this.asks=o.asks;this.id=o.id;this.told=o.told;}
 }
 class _e{
 constructor(){this.AtSea=false;this.Everybody=false;this.SatFor=0;this.hurry=null;this.passing=null;}
-Seats(P,aP,S,U){{let aQ=((P>0)&&(aP>=P));
-if((aQ&&!this.Everybody)){(this.AtSea=(S>0));
-}if(!aQ){(this.AtSea=false);
-}(this.SatFor=(aQ?$f(this.SatFor +((0>U)?0:U)):0));
-(this.Everybody=aQ);
+Seats(S,aS,V,X){{let aT=((S>0)&&(aS>=S));
+if((aT&&!this.Everybody)){(this.AtSea=(V>0));
+}if(!aT){(this.AtSea=false);
+}(this.SatFor=(aT?$f(this.SatFor +((0>X)?0:X)):0));
+(this.Everybody=aT);
 }
 }
 $new(){this.$new_Hurry_PassingTime(new _7(),new _a());
 {}
 return this;}
-$new_Hurry_PassingTime(aR,aS){{(this.hurry=aR);
-(this.passing=aS);
+$new_Hurry_PassingTime(aU,aV){{(this.hurry=aU);
+(this.passing=aV);
 }
 return this;}
-StepAshore(P,aP,R,S,T,U,V,W,X){{return this.passing.Step(P,((this.AtSea||(this.hurry.Times>1))?0:aP),R,S,T,U,V,W,X,$f(4 + $f($f(8 - 4)*_2t($f($f(this.SatFor - 15)/ 15)))));
+StepAshore(S,aS,U,V,W,X,Y,Z,aa){{return this.passing.Step(S,((this.AtSea||(this.hurry.Times>1))?0:aS),U,V,W,X,Y,Z,aa,$f(4 + $f($f(8 - 4)*_2t($f($f(this.SatFor - 15)/ 15)))));
 }
 }
 }
@@ -497,32 +499,32 @@ Rouses(){{if(!this.Asks){return;
 (this.Roused=true);
 }
 }
-Step(aT,aU,aV,aW,U){let $1,$2,$3;{(U=((0>U)?0:U));
-let aX=(this.answered>0);
-(this.answered=($1=$f(this.answered - U),((0>$1)?0:$1)));
-if(!aT){(this.Asks=(this.sat=(this.answers=(this.Roused=false))));
+Step(aW,aX,aY,aZ,X){let $1,$2,$3;{(X=((0>X)?0:X));
+let ba=(this.answered>0);
+(this.answered=($1=$f(this.answered - X),((0>$1)?0:$1)));
+if(!aW){(this.Asks=(this.sat=(this.answers=(this.Roused=false))));
 (this.Still=(this.asked=0));
 (this.wants=5);
 return false;
 }
-let aY=((!this.sat||(($2=_2v(this.yaw,aV),Math.abs($2))>8))||(Math.abs($f(this.pitch - aW))>8));
-if(aY){(this.yaw=aV);
-(this.pitch=aW);
+let bb=((!this.sat||(($2=_2v(this.yaw,aY),Math.abs($2))>8))||(Math.abs($f(this.pitch - aZ))>8));
+if(bb){(this.yaw=aY);
+(this.pitch=aZ);
 }
 (this.sat=true);
 if(this.Roused){return false;
-}if(aX){(this.answered=0);
+}if(ba){(this.answered=0);
 (this.Asks=(this.answers=true));
 }
-if(this.Asks){(this.asked=$f(this.asked + U));
-if((((!aY||aU)||this.answers)||(this.asked>=3))){return true;
+if(this.Asks){(this.asked=$f(this.asked + X));
+if((((!bb||aX)||this.answers)||(this.asked>=3))){return true;
 }(this.Asks=false);
 (this.Still=(this.asked=0));
 (this.wants=($3=$f(this.wants*2),((20<$3)?20:$3)));
 return false;
 }
-(this.Still=((aY&&!aU)?0:$f(this.Still + U)));
-if((this.Still<(aU?1.5:this.wants))){return false;
+(this.Still=((bb&&!aX)?0:$f(this.Still + X)));
+if((this.Still<(aX?1.5:this.wants))){return false;
 }(this.asked=0);
 return(this.Asks=true);
 }
@@ -530,51 +532,51 @@ return(this.Asks=true);
 }
 class _g{
 constructor(){this.before=new _t();this.stand=new $Table();this.stepped=false;this.wished=new _t();}
-Given(aZ){let $1,$2,$3;{let ba;let bb=0;
-if(($2=this.stand.read(aZ,($1={v:null}),null),(ba=$1.v),$2)){{let aF=0;
-for(;(aF<ba.at.length);(aF=(aF + 1|0))){(bb=($3=$at(ba.room,aF).given,((bb>$3)?bb:$3)));
+Given(bc){let $1,$2,$3;{let bd;let be=0;
+if(($2=this.stand.read(bc,($1={v:null}),null),(bd=$1.v),$2)){{let aI=0;
+for(;(aI<bd.at.length);(aI=(aI + 1|0))){(be=($3=$at(bd.room,aI).given,((be>$3)?be:$3)));
 }}
-}return bb;
+}return be;
 }
 }
-Stand(aZ,n,bc){let $1,$2;{let ba;if(((n==null)||(n.length===0))){this.stand.delete(aZ);
+Stand(bc,n,bf){let $1,$2;{let bd;if(((n==null)||(n.length===0))){this.stand.delete(bc);
 return;
 }
-if(!($2=this.stand.read(aZ,($1={v:null}),null),(ba=$1.v),$2)){this.stand.set(aZ,(ba=new _i()));
-}(ba.at=n);
-(ba.faces=bc);
-if((ba.room.length<n.length)){(ba.room=$sized(ba.room,n.length,()=>new _h(),true));
+if(!($2=this.stand.read(bc,($1={v:null}),null),(bd=$1.v),$2)){this.stand.set(bc,(bd=new _i()));
+}(bd.at=n);
+(bd.faces=bf);
+if((bd.room.length<n.length)){(bd.room=$sized(bd.room,n.length,()=>new _h(),true));
 }}
 }
-Step(n,aA,e,bd,be){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13;{if((this.stand.size===0)){return aA;
-}let L=new _s().$new(aA.x,aA.z).magnitude;
-let bf=((this.stepped&&(L>9.999999747378752E-06))&&(new _s().$new($f(n.x - this.before.x),$f(n.z - this.before.z)).magnitude<$f(0.30000001192092896*new _s().$new(this.wished.x,this.wished.z).magnitude)));
-let bg=null;
-for(let ba of this.stand.values()){{{let aF=0;
-for(;(aF<ba.at.length);(aF=(aF + 1|0))){let bh=$at(ba.room,aF);
-if((bh.met&&bf)){(bh.stuck=$f(bh.stuck + e));
-if(((bh.stuck>0.10000000149011612)&&!bh.turned)){($1=[true,(-bh.side|0),0],(bh.turned=$1[0]),(bh.side=$1[1]),(bh.stuck=$1[2]));
-}else{if((bh.turned&&((bg??(bg=((be==null)||be(_3o(aA,L)))))===true))){(bh.given=($2=$f(bh.given + $f(e /((bh.given<1)?0.1599999964237213:0.09600000083446503))),((2<$2)?2:$2)));
+Step(n,aD,e,bg,bh){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13;{if((this.stand.size===0)){return aD;
+}let O=new _s().$new(aD.x,aD.z).magnitude;
+let bi=((this.stepped&&(O>9.999999747378752E-06))&&(new _s().$new($f(n.x - this.before.x),$f(n.z - this.before.z)).magnitude<$f(0.30000001192092896*new _s().$new(this.wished.x,this.wished.z).magnitude)));
+let bj=null;
+for(let bd of this.stand.values()){{{let aI=0;
+for(;(aI<bd.at.length);(aI=(aI + 1|0))){let bk=$at(bd.room,aI);
+if((bk.met&&bi)){(bk.stuck=$f(bk.stuck + e));
+if(((bk.stuck>0.10000000149011612)&&!bk.turned)){($1=[true,(-bk.side|0),0],(bk.turned=$1[0]),(bk.side=$1[1]),(bk.stuck=$1[2]));
+}else{if((bk.turned&&((bj??(bj=((bh==null)||bh(_3o(aD,O)))))===true))){(bk.given=($2=$f(bk.given + $f(e /((bk.given<1)?0.1599999964237213:0.09600000083446503))),((2<$2)?2:$2)));
 }}}
-else{if(!bh.met){($3=[($4=$f(bh.given - $f(e / 1.2000000476837158)),((0>$4)?0:$4)),0,(bh.turned&&(bh.given>0))],(bh.given=$3[0]),(bh.stuck=$3[1]),(bh.turned=$3[2]));
-}}(bh.met=false);
+else{if(!bk.met){($3=[($4=$f(bk.given - $f(e / 1.2000000476837158)),((0>$4)?0:$4)),0,(bk.turned&&(bk.given>0))],(bk.given=$3[0]),(bk.stuck=$3[1]),(bk.turned=$3[2]));
+}}(bk.met=false);
 }
 }
 }}
-($5=[n,aA,true],(this.before=$5[0]),(this.wished=$5[1]),(this.stepped=$5[2]));
-{let am=0;
-for(;(am<2);(am=(am + 1|0))){for(let ba of this.stand.values()){{{let aF=0;
-for(;(aF<ba.at.length);(aF=(aF + 1|0))){let bh=$at(ba.room,aF);
-if((Math.abs($f($at(ba.at,aF).y - n.y))>1.399999976158142)){continue;
-}if((ba.faces !=null)){let bi=$at(ba.faces,aF);
-(aA=_1y(n,aA,bi.at,($6=$f($f(bi.at.y - n.y)- bd),$7=bh.given,$9=$f(Math.sqrt(($8=$f(0.5625 - $f($6*$6)),((0>$8)?0:$8)))),$11=$f(0.5600000023841858*($10=$f($9 / 0.75),((1<$10)?1:$10))),(($7<=1)?($12=$f($f($9 + 0.11999999731779099)+ 0.03999999910593033),$f($12 + $f($f($11 - $12)*_2t($7)))):$f($11*($13=$f(2 - $7),((0>$13)?0:$13))))),$f(2*e),bh));
+($5=[n,aD,true],(this.before=$5[0]),(this.wished=$5[1]),(this.stepped=$5[2]));
+{let ap=0;
+for(;(ap<2);(ap=(ap + 1|0))){for(let bd of this.stand.values()){{{let aI=0;
+for(;(aI<bd.at.length);(aI=(aI + 1|0))){let bk=$at(bd.room,aI);
+if((Math.abs($f($at(bd.at,aI).y - n.y))>1.399999976158142)){continue;
+}if((bd.faces !=null)){let bl=$at(bd.faces,aI);
+(aD=_1y(n,aD,bl.at,($6=$f($f(bl.at.y - n.y)- bg),$7=bk.given,$9=$f(Math.sqrt(($8=$f(0.5625 - $f($6*$6)),((0>$8)?0:$8)))),$11=$f(0.5600000023841858*($10=$f($9 / 0.75),((1<$10)?1:$10))),(($7<=1)?($12=$f($f($9 + 0.11999999731779099)+ 0.03999999910593033),$f($12 + $f($f($11 - $12)*_2t($7)))):$f($11*($13=$f(2 - $7),((0>$13)?0:$13))))),$f(2*e),bk));
 }
-(aA=_1y(n,aA,$at(ba.at,aF),$f(0.46000000834465027*_2t($f(2 - bh.given))),$f(2*e),bh));
+(aD=_1y(n,aD,$at(bd.at,aI),$f(0.46000000834465027*_2t($f(2 - bk.given))),$f(2*e),bk));
 }
 }
 }}
 }}
-return aA;
+return aD;
 }
 }
 }
@@ -598,20 +600,20 @@ class _l{
 constructor(){this.at=null;this.cos=0;this.doors=null;this.sin=0;this.size=null;}
 $copy(){const o=new _l();o.at=this.at;o.cos=this.cos;o.doors=this.doors;o.sin=this.sin;o.size=this.size;return o;}
 $set(o){this.at=o.at;this.cos=o.cos;this.doors=o.doors;this.sin=o.sin;this.size=o.size;}
-Holds(ab){{let y=this.Inside(ab);
-return((((Math.abs($at(y,0))<=$at(this.size,0))&&(Math.abs($at(y,2))<=$at(this.size,2)))&&($at(y,1)>=(-0.3)))&&($at(y,1)<=$at(this.size,1)));
+Holds(ae){{let z=this.Inside(ae);
+return((((Math.abs($at(z,0))<=$at(this.size,0))&&(Math.abs($at(z,2))<=$at(this.size,2)))&&($at(z,1)>=(-0.3)))&&($at(z,1)<=$at(this.size,1)));
 }
 }
-Inside(ab){{let ac=($at(ab,0)- $at(this.at,0));
-let ad=($at(ab,2)- $at(this.at,2));
-return [((ac*this.cos)-(ad*this.sin)),($at(ab,1)- $at(this.at,1)),((ac*this.sin)+(ad*this.cos))];
+Inside(ae){{let af=($at(ae,0)- $at(this.at,0));
+let ag=($at(ae,2)- $at(this.at,2));
+return [((af*this.cos)-(ag*this.sin)),($at(ae,1)- $at(this.at,1)),((af*this.sin)+(ag*this.cos))];
 }
 }
-$new(n,bj,bk,bl,bm){{(this.at=n);
-(this.size=bj);
-(this.sin=bk);
-(this.cos=bl);
-(this.doors=bm);
+$new(n,bm,bn,bo,bp){{(this.at=n);
+(this.size=bm);
+(this.sin=bn);
+(this.cos=bo);
+(this.doors=bp);
 }
 return this;}
 }
@@ -647,10 +649,10 @@ class _r{
 constructor(){this.a=0;this.b=0;this.g=0;this.r=0;}
 $copy(){const o=new _r();o.a=this.a;o.b=this.b;o.g=this.g;o.r=this.r;return o;}
 $set(o){this.a=o.a;this.b=o.b;this.g=o.g;this.r=o.r;}
-$new_Single_Single_Single_Single(bh,bn,aq,ap){{(this.r=bh);
-(this.g=bn);
-(this.b=aq);
-(this.a=ap);
+$new_Single_Single_Single_Single(bk,bq,at,as_){{(this.r=bk);
+(this.g=bq);
+(this.b=at);
+(this.a=as_);
 }
 return this;}
 get linear(){let $1,$2,$3;{return new _r().$new_Single_Single_Single_Single(($1=this.r,(($1<=0.040449999272823334)?$f($1 / 12.920000076293945):$f(Math.pow($f($f($1 + 0.054999999701976776)/ 1.0549999475479126),2.4000000953674316)))),($2=this.g,(($2<=0.040449999272823334)?$f($2 / 12.920000076293945):$f(Math.pow($f($f($2 + 0.054999999701976776)/ 1.0549999475479126),2.4000000953674316)))),($3=this.b,(($3<=0.040449999272823334)?$f($3 / 12.920000076293945):$f(Math.pow($f($f($3 + 0.054999999701976776)/ 1.0549999475479126),2.4000000953674316)))),this.a);
@@ -661,21 +663,21 @@ class _s{
 constructor(){this.x=0;this.y=0;}
 $copy(){const o=new _s();o.x=this.x;o.y=this.y;return o;}
 $set(o){this.x=o.x;this.y=o.y;}
-Normalize(){{let bo=this.magnitude;
-if((bo>9.999999747378752E-06)){this.$set(_3h(this.$copy(),bo));
+Normalize(){{let br=this.magnitude;
+if((br>9.999999747378752E-06)){this.$set(_3h(this.$copy(),br));
 }else{this.$set(_3i());
 }}
 }
-$new(ac,bp){{(this.x=ac);
-(this.y=bp);
+$new(af,bs){{(this.x=af);
+(this.y=bs);
 }
 return this;}
 get magnitude(){{return $f(Math.sqrt($f($f(this.x*this.x)+ $f(this.y*this.y))));
 }
 }
-get normalized(){{let bq=new _s().$new(this.x,this.y);
-bq.Normalize();
-return bq;
+get normalized(){{let bt=new _s().$new(this.x,this.y);
+bt.Normalize();
+return bt;
 }
 }
 get sqrMagnitude(){{return $f($f(this.x*this.x)+ $f(this.y*this.y));
@@ -686,9 +688,9 @@ class _t{
 constructor(){this.x=0;this.y=0;this.z=0;}
 $copy(){const o=new _t();o.x=this.x;o.y=this.y;o.z=this.z;return o;}
 $set(o){this.x=o.x;this.y=o.y;this.z=o.z;}
-$new_Single_Single_Single(ac,bp,ad){{(this.x=ac);
-(this.y=bp);
-(this.z=ad);
+$new_Single_Single_Single(af,bs,ag){{(this.x=af);
+(this.y=bs);
+(this.z=ag);
 }
 return this;}
 get magnitude(){{return $f(Math.sqrt($f($f($f(this.x*this.x)+ $f(this.y*this.y))+ $f(this.z*this.z))));
@@ -702,49 +704,49 @@ $set(o){this.open=o.open;this.over=o.over;this.speed=o.speed;this.squeezed=o.squ
 }
 class _v{
 constructor(){this.breath=new _s();this.floor=0;this.ground=null;this.sea=0;this.seed=0;this.thick=null;this.top=null;this.wall=new _s();this.wind=new _s();}
-At(ab){{let u=this.Blows(ab);
-return new _t().$new_Single_Single_Single(u.x,$f(this.SlopeAt(ab,u)+ this.CloudAt(ab)),u.y);
+At(ae){{let u=this.Blows(ae);
+return new _t().$new_Single_Single_Single(u.x,$f(this.SlopeAt(ae,u)+ this.CloudAt(ae)),u.y);
 }
 }
-Blows(ab){let $1,$2;{let br=($1=$f(_2r($f(ab.y - this.sea),2,600)/ 10),$f(Math.pow($1,0.14300000667572021)));
-let bs=$f(ab.x - this.wall.x);
-let bt=$f(ab.z - this.wall.y);
-let bu=$f(1 -($2=_2t($f($f($f(Math.sqrt($f($f(bs*bs)+ $f(bt*bt))))- 90)/ $f(420 - 90))),$f($f($2*$2)*$f(3 - $f(2*$2)))));
-return new _s().$new($f($f(this.wind.x*br)+ $f(this.breath.x*bu)),$f($f(this.wind.y*br)+ $f(this.breath.y*bu)));
+Blows(ae){let $1,$2;{let bu=($1=$f(_2r($f(ae.y - this.sea),2,600)/ 10),$f(Math.pow($1,0.14300000667572021)));
+let bv=$f(ae.x - this.wall.x);
+let bw=$f(ae.z - this.wall.y);
+let bx=$f(1 -($2=_2t($f($f($f(Math.sqrt($f($f(bv*bv)+ $f(bw*bw))))- 90)/ $f(420 - 90))),$f($f($2*$2)*$f(3 - $f(2*$2)))));
+return new _s().$new($f($f(this.wind.x*bu)+ $f(this.breath.x*bx)),$f($f(this.wind.y*bu)+ $f(this.breath.y*bx)));
 }
 }
-CloudAt(ab){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10;{let bv=this.thick(ab.x,ab.z);
-let h=this.top(ab.x,ab.z);
-let bw=($1=$f(this.floor - 420),$2=_2t($f($f(ab.y - $1)/ $f(this.floor - $1))),$f($f($2*$2)*$f(3 - $f(2*$2))));
-let w=($3=$f(h - 60),$4=_2t($f($f(ab.y - $3)/ $f($f(h + 60)- $3))),$f($f($4*$4)*$f(3 - $f(2*$4))));
-let bx=$f($f(1.899999976158142*($5=_2t($f($f(bv - 0.5)/ $f(0.8999999761581421 - 0.5))),$f($f($5*$5)*$f(3 - $f(2*$5)))))- $f(0.8999999761581421*$f(1 -($6=_2t($f($f(bv - 0.15000000596046448)/ $f(0.5 - 0.15000000596046448))),$f($f($6*$6)*$f(3 - $f(2*$6)))))));
-let by=$f($f(1.5*$f(bv - 0.3499999940395355))- 1.100000023841858);
-return($10=($7=$f(bx*bw),$f($7 + $f($f(by - $7)*_2t(($8=this.floor,$9=_2t($f($f(ab.y - $8)/ $f($f(this.floor + 80)- $8))),$f($f($9*$9)*$f(3 - $f(2*$9)))))))),$f($10 + $f($f((-0.25)- $10)*_2t(w))));
+CloudAt(ae){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10;{let by=this.thick(ae.x,ae.z);
+let h=this.top(ae.x,ae.z);
+let bz=($1=$f(this.floor - 420),$2=_2t($f($f(ae.y - $1)/ $f(this.floor - $1))),$f($f($2*$2)*$f(3 - $f(2*$2))));
+let x=($3=$f(h - 60),$4=_2t($f($f(ae.y - $3)/ $f($f(h + 60)- $3))),$f($f($4*$4)*$f(3 - $f(2*$4))));
+let bA=$f($f(1.899999976158142*($5=_2t($f($f(by - 0.5)/ $f(0.8999999761581421 - 0.5))),$f($f($5*$5)*$f(3 - $f(2*$5)))))- $f(0.8999999761581421*$f(1 -($6=_2t($f($f(by - 0.15000000596046448)/ $f(0.5 - 0.15000000596046448))),$f($f($6*$6)*$f(3 - $f(2*$6)))))));
+let bB=$f($f(1.5*$f(by - 0.3499999940395355))- 1.100000023841858);
+return($10=($7=$f(bA*bz),$f($7 + $f($f(bB - $7)*_2t(($8=this.floor,$9=_2t($f($f(ae.y - $8)/ $f($f(this.floor + 80)- $8))),$f($f($9*$9)*$f(3 - $f(2*$9)))))))),$f($10 + $f($f((-0.25)- $10)*_2t(x))));
 }
 }
-SlopeAt(ab,u){let $1,$2;{let bz=u.magnitude;
-if((bz<0.009999999776482582)){return 0;
-}let bA=$f(u.x / bz);
-let bB=$f(u.y / bz);
-let af=0;
-let bC=0;
-for(let bD of _4g){{let bu=$f(1 - $f(bD / 190));
-(af=($1=$f(bu*_2t($f($f($f(this.ground($f(ab.x + $f(bA*bD)),$f(ab.z + $f(bB*bD)))- ab.y)+ 50)/ 100))),((af>$1)?af:$1)));
-(bC=($2=$f(bu*_2t($f($f($f(this.ground($f(ab.x - $f(bA*bD)),$f(ab.z - $f(bB*bD)))- ab.y)+ 50)/ 100))),((bC>$2)?bC:$2)));
+SlopeAt(ae,u){let $1,$2;{let bC=u.magnitude;
+if((bC<0.009999999776482582)){return 0;
+}let bD=$f(u.x / bC);
+let bE=$f(u.y / bC);
+let ai=0;
+let bF=0;
+for(let bG of _4g){{let bx=$f(1 - $f(bG / 190));
+(ai=($1=$f(bx*_2t($f($f($f(this.ground($f(ae.x + $f(bD*bG)),$f(ae.z + $f(bE*bG)))- ae.y)+ 50)/ 100))),((ai>$1)?ai:$1)));
+(bF=($2=$f(bx*_2t($f($f($f(this.ground($f(ae.x - $f(bD*bG)),$f(ae.z - $f(bE*bG)))- ae.y)+ 50)/ 100))),((bF>$2)?bF:$2)));
 }
 }
-return $f(bz*$f($f(0.6200000047683716*af)- $f(0.44999998807907104*bC)));
+return $f(bC*$f($f(0.6200000047683716*ai)- $f(0.44999998807907104*bF)));
 }
 }
-Tilts(ab){let $1,$2;{let by=this.Within(ab);
-let bw=$f($f(($1=$f(this.floor - 420),$2=_2t($f($f(ab.y - $1)/ $f(this.floor - $1))),$f($f($2*$2)*$f(3 - $f(2*$2))))*$f(1 - by))*((ab.y<this.floor)?1:0));
-let ap=$f($f(this.seed)*0.3700000047683716);
-let bE=$f($f($f(0.5*$f(Math.sin($f($f($f(ab.x / 61)+ $f(ab.z / 83))+ ap))))+ $f(0.30000001192092896*$f(Math.sin($f($f($f(ab.z / 29)- $f(ab.y / 23))+ $f(ap*2.0999999046325684))))))+ $f(0.20000000298023224*$f(Math.sin($f($f($f(ab.x / 13)+ $f(ab.y / 17))+ $f(ap*3.700000047683716))))));
-return $f(bE*$f($f(0.08500000089406967*by)+ $f(0.02199999988079071*bw)));
+Tilts(ae){let $1,$2;{let bB=this.Within(ae);
+let bz=$f($f(($1=$f(this.floor - 420),$2=_2t($f($f(ae.y - $1)/ $f(this.floor - $1))),$f($f($2*$2)*$f(3 - $f(2*$2))))*$f(1 - bB))*((ae.y<this.floor)?1:0));
+let as_=$f($f(this.seed)*0.3700000047683716);
+let bH=$f($f($f(0.5*$f(Math.sin($f($f($f(ae.x / 61)+ $f(ae.z / 83))+ as_))))+ $f(0.30000001192092896*$f(Math.sin($f($f($f(ae.z / 29)- $f(ae.y / 23))+ $f(as_*2.0999999046325684))))))+ $f(0.20000000298023224*$f(Math.sin($f($f($f(ae.x / 13)+ $f(ae.y / 17))+ $f(as_*3.700000047683716))))));
+return $f(bH*$f($f(0.08500000089406967*bB)+ $f(0.02199999988079071*bz)));
 }
 }
-Within(ab){let $1,$2,$3,$4;{let h=this.top(ab.x,ab.z);
-return $f(($1=$f(this.floor - 25),$2=_2t($f($f(ab.y - $1)/ $f($f(this.floor + 30)- $1))),$f($f($2*$2)*$f(3 - $f(2*$2))))*$f(1 -($3=$f(h - 20),$4=_2t($f($f(ab.y - $3)/ $f($f(h + 25)- $3))),$f($f($4*$4)*$f(3 - $f(2*$4))))));
+Within(ae){let $1,$2,$3,$4;{let h=this.top(ae.x,ae.z);
+return $f(($1=$f(this.floor - 25),$2=_2t($f($f(ae.y - $1)/ $f($f(this.floor + 30)- $1))),$f($f($2*$2)*$f(3 - $f(2*$2))))*$f(1 -($3=$f(h - 20),$4=_2t($f($f(ae.y - $3)/ $f($f(h + 25)- $3))),$f($f($4*$4)*$f(3 - $f(2*$4))))));
 }
 }
 }
@@ -752,15 +754,15 @@ class _w{
 constructor(){this.ahead=0;this.far=0;this.h=0;this.much=0;this.w=0;this.x=0;this.y=0;}
 $copy(){const o=new _w();o.ahead=this.ahead;o.far=this.far;o.h=this.h;o.much=this.much;o.w=this.w;o.x=this.x;o.y=this.y;return o;}
 $set(o){this.ahead=o.ahead;this.far=o.far;this.h=o.h;this.much=o.much;this.w=o.w;this.x=o.x;this.y=o.y;}
-Apart(bF){let $1,$2;{let ap=($1=$f($f(Math.abs($f(this.x - bF.x))- this.w)- bF.w),((0>$1)?0:$1));
-let aq=($2=$f($f(Math.abs($f(this.y - bF.y))- this.h)- bF.h),((0>$2)?0:$2));
-return $f(Math.sqrt($f($f(ap*ap)+ $f(aq*aq))));
+Apart(bI){let $1,$2;{let as_=($1=$f($f(Math.abs($f(this.x - bI.x))- this.w)- bI.w),((0>$1)?0:$1));
+let at=($2=$f($f(Math.abs($f(this.y - bI.y))- this.h)- bI.h),((0>$2)?0:$2));
+return $f(Math.sqrt($f($f(as_*as_)+ $f(at*at))));
 }
 }
-In(bG){{return(($f(Math.abs(this.x)- this.w)<$f(bG*0.5))&&($f(Math.abs(this.y)- this.h)<0.5));
+In(bJ){{return(($f(Math.abs(this.x)- this.w)<$f(bJ*0.5))&&($f(Math.abs(this.y)- this.h)<0.5));
 }
 }
-Over(bF){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10;{return $f(($5=$f(($1=$f(this.x + this.w),$2=$f(bF.x + bF.w),(($1<$2)?$1:$2))-($3=$f(this.x - this.w),$4=$f(bF.x - bF.w),(($3>$4)?$3:$4))),((0>$5)?0:$5))*($10=$f(($6=$f(this.y + this.h),$7=$f(bF.y + bF.h),(($6<$7)?$6:$7))-($8=$f(this.y - this.h),$9=$f(bF.y - bF.h),(($8>$9)?$8:$9))),((0>$10)?0:$10)));
+Over(bI){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10;{return $f(($5=$f(($1=$f(this.x + this.w),$2=$f(bI.x + bI.w),(($1<$2)?$1:$2))-($3=$f(this.x - this.w),$4=$f(bI.x - bI.w),(($3>$4)?$3:$4))),((0>$5)?0:$5))*($10=$f(($6=$f(this.y + this.h),$7=$f(bI.y + bI.h),(($6<$7)?$6:$7))-($8=$f(this.y - this.h),$9=$f(bI.y - bI.h),(($8>$9)?$8:$9))),((0>$10)?0:$10)));
 }
 }
 }
@@ -785,116 +787,116 @@ $set(o){this.from=o.from;this.row=o.row;this.to=o.to;this.word=o.word;}
 }
 class _11{
 constructor(){this.aspect=0;this.block=null;this.em=0;this.head=new _t();this.hem=0;this.placed=false;this.pos=new _s();this.share=0;this.side=0;this.size=(-1);this.x=new _12();this.xs=[];this.y=new _12();this.ys=[];}
-Best(aQ,bH,aJ){let $1,$2,$3,$4;{$sorts(aQ,((ap,aq)=>{{return $less(ap[0],aq[0]);
+Best(aT,bK,aM){let $1,$2,$3,$4;{$sorts(aT,((as_,at)=>{{return $less(as_[0],at[0]);
 }
 }));
-let bI=Infinity;
-{let aF=0;
-for(;((aF<aQ.length)&&(aF<10));(aF=(aF + 1|0))){let n,aq,av,ao;let bJ=$f($at(aQ,aF)[0] +((($1=aJ)==null?null:$1($at(aQ,aF)[1]))??0));
-if((bJ>=bI)){continue;
-}(bI=bJ);
-($2=$at(aQ,aF),(n=$2[1]),(aq=$2[2]),(av=$2[3]),(ao=$2[4]));
-($3=[aq,av,ao],(this.block=$3[0]),(this.share=$3[1]),(this.side=$3[2]));
-($4=[_48(n.x,n.w,bH.x,bH.w),_48(n.y,n.h,bH.y,bH.h)],(this.x=$4[0]),(this.y=$4[1]));
+let bL=Infinity;
+{let aI=0;
+for(;((aI<aT.length)&&(aI<10));(aI=(aI + 1|0))){let n,at,ay,ar;let bM=$f($at(aT,aI)[0] +((($1=aM)==null?null:$1($at(aT,aI)[1]))??0));
+if((bM>=bL)){continue;
+}(bL=bM);
+($2=$at(aT,aI),(n=$2[1]),(at=$2[2]),(ay=$2[3]),(ar=$2[4]));
+($3=[at,ay,ar],(this.block=$3[0]),(this.share=$3[1]),(this.side=$3[2]));
+($4=[_48(n.x,n.w,bK.x,bK.w),_48(n.y,n.h,bK.y,bK.h)],(this.x=$4[0]),(this.y=$4[1]));
 }
 }
 (this.placed=false);
 }
 }
-Choose(aG,h,bK,bH,bL,bM,aJ){let $1;{let aQ=[];
-for(let aq of _45(aG,$f($f($f($f(bK.aspect - 0.07999999821186066)*h)/ 0.026000000536441803)- $f(2*this.hem)))){{for(let av of _4m){{let ba,bN;if(((av<1)&&($f(bM*av)<0.025974001735448837))){continue;
-}($1=this.Sized(aq,bM,av,h,bK.aspect),(ba=$1[0]),(bN=$1[1]));
-this.Weigh(aQ,aq,ba,bN,av,bH,bL,bK.aspect);
+Choose(aJ,h,bN,bK,bO,bP,aM){let $1;{let aT=[];
+for(let at of _45(aJ,$f($f($f($f(bN.aspect - 0.07999999821186066)*h)/ 0.026000000536441803)- $f(2*this.hem)))){{for(let ay of _4m){{let bd,bQ;if(((ay<1)&&($f(bP*ay)<0.025974001735448837))){continue;
+}($1=this.Sized(at,bP,ay,h,bN.aspect),(bd=$1[0]),(bQ=$1[1]));
+this.Weigh(aT,at,bd,bQ,ay,bK,bO,bN.aspect);
 }
 }
 }}
-this.Best(aQ,bH,aJ);
+this.Best(aT,bK,aM);
 }
 }
-Hang(ba,bN,bK,bO,bc,e){let $1,$2,$3,$4,$5,$6,$7;{let bH=bK.Box(bO.at,_4l,bO.size);
-if((!this.placed||(this.aspect !==bK.aspect))){let aQ=[];
-this.Weigh(aQ,null,ba,bN,1,bH,bc,bK.aspect);
-if((aQ.length===0)){return null;
-}this.Best(aQ,bH,null);
-(this.aspect=bK.aspect);
+Hang(bd,bQ,bN,bR,bf,e){let $1,$2,$3,$4,$5,$6,$7;{let bK=bN.Box(bR.at,_4l,bR.size);
+if((!this.placed||(this.aspect !==bN.aspect))){let aT=[];
+this.Weigh(aT,null,bd,bQ,1,bK,bf,bN.aspect);
+if((aT.length===0)){return null;
+}this.Best(aT,bK,null);
+(this.aspect=bN.aspect);
 }
-let bP=this.Keep(new _s().$new(($1=this.x,$2=bH.x,$3=bH.w,(($1.s !==0)?$f($2 + $f($f($1.s)*$f($f($3 + ba)+ $1.gap))):$f($2 + $f($1.gap*$3)))),($4=this.y,$5=bH.y,$6=bH.h,(($4.s !==0)?$f($5 + $f($f($4.s)*$f($f($6 + bN)+ $4.gap))):$f($5 + $f($4.gap*$6))))),ba,bN,bH,bc,bK.aspect);
-(this.pos=(this.placed?_3c(this.pos,bP,$f(1 - $f(Math.exp($f((-5)*e))))):bP));
+let bS=this.Keep(new _s().$new(($1=this.x,$2=bK.x,$3=bK.w,(($1.s !==0)?$f($2 + $f($f($1.s)*$f($f($3 + bd)+ $1.gap))):$f($2 + $f($1.gap*$3)))),($4=this.y,$5=bK.y,$6=bK.h,(($4.s !==0)?$f($5 + $f($f($4.s)*$f($f($6 + bQ)+ $4.gap))):$f($5 + $f($4.gap*$6))))),bd,bQ,bK,bf,bN.aspect);
+(this.pos=(this.placed?_3c(this.pos,bS,$f(1 - $f(Math.exp($f((-5)*e))))):bS));
 (this.placed=true);
-let n=this.Keep(this.pos,ba,bN,bH,bc,bK.aspect);
-return($7=new _w(),($7.x=n.x),($7.y=n.y),($7.w=ba),($7.h=bN),($7.ahead=bH.ahead),($7.far=bH.far),($7.much=1),$7);
+let n=this.Keep(this.pos,bd,bQ,bK,bf,bN.aspect);
+return($7=new _w(),($7.x=n.x),($7.y=n.y),($7.w=bd),($7.h=bQ),($7.ahead=bK.ahead),($7.far=bK.far),($7.much=1),$7);
 }
 }
-Keep(bP,ba,bN,bH,bL,bG){let $1,$2,$3,$4,$5;{let bQ=($1=$f($f($f(bG*0.5)- 0.03999999910593033)- ba),((0>$1)?0:$1));
-let bR=($2=$f(0.46000000834465027 - bN),((0>$2)?0:$2));
-let bu=($3=new _w(),($3.x=_2r(bP.x,(-bQ),bQ)),($3.y=_2r(bP.y,(-bR),bR)),($3.w=ba),($3.h=bN),$3);
-if((_47(bu,bL)<=0)){return new _s().$new(bu.x,bu.y);
-}this.Rooms(ba,bN,bH,bL,bG,bu);
-let bI=Infinity;
-let bS=new _s().$new(bu.x,bu.y);
-for(let bT of this.xs){{for(let bU of this.ys){{let bV=_47(($4=new _w(),($4.x=bT),($4.y=bU),($4.w=ba),($4.h=bN),$4),bL);
-let bJ=$f($f($f(bV*4000)+((bV>0)?60:0))+ new _s().$new($f(bT - bu.x),$f(bU - bu.y)).magnitude);
-if((bJ<bI)){($5=[bJ,new _s().$new(bT,bU)],(bI=$5[0]),(bS=$5[1]));
+Keep(bS,bd,bQ,bK,bO,bJ){let $1,$2,$3,$4,$5;{let bT=($1=$f($f($f(bJ*0.5)- 0.03999999910593033)- bd),((0>$1)?0:$1));
+let bU=($2=$f(0.46000000834465027 - bQ),((0>$2)?0:$2));
+let bx=($3=new _w(),($3.x=_2r(bS.x,(-bT),bT)),($3.y=_2r(bS.y,(-bU),bU)),($3.w=bd),($3.h=bQ),$3);
+if((_47(bx,bO)<=0)){return new _s().$new(bx.x,bx.y);
+}this.Rooms(bd,bQ,bK,bO,bJ,bx);
+let bL=Infinity;
+let bV=new _s().$new(bx.x,bx.y);
+for(let bW of this.xs){{for(let bX of this.ys){{let bY=_47(($4=new _w(),($4.x=bW),($4.y=bX),($4.w=bd),($4.h=bQ),$4),bO);
+let bM=$f($f($f(bY*4000)+((bY>0)?60:0))+ new _s().$new($f(bW - bx.x),$f(bX - bx.y)).magnitude);
+if((bM<bL)){($5=[bM,new _s().$new(bW,bX)],(bL=$5[0]),(bV=$5[1]));
 }}
 }
 }}
-return bS;
+return bV;
 }
 }
-PlaceLine(aG,h,bK,bO,bc,bj,e,aJ){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13;{let ba,bN,bW;(this.head=((this.placed&&(($1=_3n(bO.at,this.head),$f(Math.sqrt($f($f($f($1.x*$1.x)+ $f($1.y*$1.y))+ $f($1.z*$1.z)))))<1))?_3k(this.head,bO.at,$f(1 - $f(Math.exp($f((-9)*e))))):bO.at));
-let bH=bK.Box(this.head,_4l,bO.size);
-let bL=bc;
-let bX=bK.Box(bO.at,_4k,$f(bO.size*1.1200000047683716));
-(bX.much=3);
-if((($f(Math.abs(bX.x)- bX.w)<$f(bK.aspect*0.5))&&($f(Math.abs(bX.y)- bX.h)<0.5))){bL.push(bX.$copy());
-}let bM=($2=$at(_4h,_2s(bj,0,(_4h.length - 1|0))),_2r($f($f(0.05999999865889549*$2)/ $f($f(2*($3=bH.far,(($3>0.10000000149011612)?$3:0.10000000149011612)))*bK.tall)),($4=$f(0.026000000536441803*$2),(($4<0.05000000074505806)?$4:0.05000000074505806)),0.05000000074505806));
-if((((this.block==null)||(this.aspect !==bK.aspect))||(this.size !==bj))){this.Choose(aG,h,bK,bH,bL,bM,aJ);
-}($5=[bj,bK.aspect],(this.size=$5[0]),(this.aspect=$5[1]));
+PlaceLine(aJ,h,bN,bR,bf,bm,e,aM){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13;{let bd,bQ,bZ;(this.head=((this.placed&&(($1=_3n(bR.at,this.head),$f(Math.sqrt($f($f($f($1.x*$1.x)+ $f($1.y*$1.y))+ $f($1.z*$1.z)))))<1))?_3k(this.head,bR.at,$f(1 - $f(Math.exp($f((-9)*e))))):bR.at));
+let bK=bN.Box(this.head,_4l,bR.size);
+let bO=bf;
+let H=bN.Box(bR.at,_4k,$f(bR.size*1.1200000047683716));
+(H.much=3);
+if((($f(Math.abs(H.x)- H.w)<$f(bN.aspect*0.5))&&($f(Math.abs(H.y)- H.h)<0.5))){bO.push(H.$copy());
+}let bP=($2=$at(_4h,_2s(bm,0,(_4h.length - 1|0))),_2r($f($f(0.05999999865889549*$2)/ $f($f(2*($3=bK.far,(($3>0.10000000149011612)?$3:0.10000000149011612)))*bN.tall)),($4=$f(0.026000000536441803*$2),(($4<0.05000000074505806)?$4:0.05000000074505806)),0.05000000074505806));
+if((((this.block==null)||(this.aspect !==bN.aspect))||(this.size !==bm))){this.Choose(aJ,h,bN,bK,bO,bP,aM);
+}($5=[bm,bN.aspect],(this.size=$5[0]),(this.aspect=$5[1]));
 if((this.block==null)){return null;
-}($6=this.Sized(this.block,bM,this.share,h,bK.aspect),(ba=$6[0]),(bN=$6[1]),(bW=$6[2]));
-(this.em=bW);
-let bP=this.Keep(new _s().$new(($7=this.x,$8=bH.x,$9=bH.w,(($7.s !==0)?$f($8 + $f($f($7.s)*$f($f($9 + ba)+ $7.gap))):$f($8 + $f($7.gap*$9)))),($10=this.y,$11=bH.y,$12=bH.h,(($10.s !==0)?$f($11 + $f($f($10.s)*$f($f($12 + bN)+ $10.gap))):$f($11 + $f($10.gap*$12))))),ba,bN,bH,bL,bK.aspect);
-if(!this.placed){(this.pos=bP);
+}($6=this.Sized(this.block,bP,this.share,h,bN.aspect),(bd=$6[0]),(bQ=$6[1]),(bZ=$6[2]));
+(this.em=bZ);
+let bS=this.Keep(new _s().$new(($7=this.x,$8=bK.x,$9=bK.w,(($7.s !==0)?$f($8 + $f($f($7.s)*$f($f($9 + bd)+ $7.gap))):$f($8 + $f($7.gap*$9)))),($10=this.y,$11=bK.y,$12=bK.h,(($10.s !==0)?$f($11 + $f($f($10.s)*$f($f($12 + bQ)+ $10.gap))):$f($11 + $f($10.gap*$12))))),bd,bQ,bK,bO,bN.aspect);
+if(!this.placed){(this.pos=bS);
 }(this.placed=true);
-let bY=((_3g(bP,this.pos).magnitude<0.029999999329447746)?bP:_3c(this.pos,bP,$f(1 - $f(Math.exp($f((-14)*e))))));
-(this.pos=this.Keep(bY,ba,bN,bH,bL,bK.aspect));
-return($13=new _w(),($13.x=this.pos.x),($13.y=this.pos.y),($13.w=ba),($13.h=bN),($13.ahead=bH.ahead),($13.far=bH.far),($13.much=1),$13);
+let ca=((_3g(bS,this.pos).magnitude<0.029999999329447746)?bS:_3c(this.pos,bS,$f(1 - $f(Math.exp($f((-14)*e))))));
+(this.pos=this.Keep(ca,bd,bQ,bK,bO,bN.aspect));
+return($13=new _w(),($13.x=this.pos.x),($13.y=this.pos.y),($13.w=bd),($13.h=bQ),($13.ahead=bK.ahead),($13.far=bK.far),($13.much=1),$13);
 }
 }
-Rooms(ba,bN,bH,bL,bG,br){let $1;{let aN;const bZ=(bq)=>{{this.xs.push(_2r(bq,(-bQ),bQ));
+Rooms(bd,bQ,bK,bO,bJ,bu){let $1;{let aQ;const cb=(bt)=>{{this.xs.push(_2r(bt,(-bT),bT));
 return;
 }
 };
-const ca=(bq)=>{{this.ys.push(_2r(bq,(-bR),bR));
+const cc=(bt)=>{{this.ys.push(_2r(bt,(-bU),bU));
 return;
 }
 };
-const cb=(aq)=>{{{let ao=(-1);
-for(;(ao<2);(ao=(ao + 2|0))){bZ($f(aq.x + $f($f(ao)*$f($f(aq.w + ba)+ 0.012000000104308128))));
-ca($f(aq.y + $f($f(ao)*$f($f(aq.h + bN)+ 0.012000000104308128))));
+const cd=(at)=>{{{let ar=(-1);
+for(;(ar<2);(ar=(ar + 2|0))){cb($f(at.x + $f($f(ar)*$f($f(at.w + bd)+ 0.012000000104308128))));
+cc($f(at.y + $f($f(ar)*$f($f(at.h + bQ)+ 0.012000000104308128))));
 }
 }
 return;
 }
 };
-let bQ=$f($f($f(bG*0.5)- 0.03999999910593033)- ba);
-let bR=$f(0.46000000834465027 - bN);
+let bT=$f($f($f(bJ*0.5)- 0.03999999910593033)- bd);
+let bU=$f(0.46000000834465027 - bQ);
 (this.xs.length=0);
 (this.ys.length=0);
-if(((bQ<0)||(bR<0))){return;
-}cb(bH);
-bZ(bH.x);
-ca($f(bH.y - $f(0.6000000238418579*bH.h)));
-ca(bH.y);
-ca($f(bH.y + $f(0.5*bH.h)));
-for(let aq of bL){{cb(aq);
+if(((bT<0)||(bU<0))){return;
+}cd(bK);
+cb(bK.x);
+cc($f(bK.y - $f(0.6000000238418579*bK.h)));
+cc(bK.y);
+cc($f(bK.y + $f(0.5*bK.h)));
+for(let at of bO){{cd(at);
 }}
-if(($1=br,($1 !=null&&((aN=$1),true)))){bZ(aN.x);
-ca(aN.y);
+if(($1=bu,($1 !=null&&((aQ=$1),true)))){cb(aQ.x);
+cc(aQ.y);
 }
-{let av=(-2);
-for(;(av<3);(av=(av + 1|0))){bZ($f($f($f(av)*0.5)*bQ));
-ca($f($f($f(av)*0.5)*bR));
+{let ay=(-2);
+for(;(ay<3);(ay=(ay + 1|0))){cb($f($f($f(ay)*0.5)*bT));
+cc($f($f($f(ay)*0.5)*bU));
 }
 }
 }
@@ -902,18 +904,18 @@ ca($f($f($f(av)*0.5)*bR));
 get Sides(){{return(Math.imul(this.x.s,3)+ this.y.s|0);
 }
 }
-Sized(aq,bM,av,h,bG){let $1,$2,$3;{let bW=$f(($3=($1=$f(bM*av),$2=$f($f($f(bG - 0.07999999821186066)/ $f(aq.wide + $f(2*this.hem)))*h),(($1<$2)?$1:$2)),(($3>0.026000000536441803)?$3:0.026000000536441803))/ h);
-return [$f($f($f(aq.wide*0.5)+ this.hem)*bW),$f($f($f($f($f(aq.lines)*1.2400000095367432)*0.5)+ this.hem)*bW),bW];
+Sized(at,bP,ay,h,bJ){let $1,$2,$3;{let bZ=$f(($3=($1=$f(bP*ay),$2=$f($f($f(bJ - 0.07999999821186066)/ $f(at.wide + $f(2*this.hem)))*h),(($1<$2)?$1:$2)),(($3>0.026000000536441803)?$3:0.026000000536441803))/ h);
+return [$f($f($f(at.wide*0.5)+ this.hem)*bZ),$f($f($f($f($f(at.lines)*1.2400000095367432)*0.5)+ this.hem)*bZ),bZ];
 }
 }
-Weigh(aQ,aq,ba,bN,av,bH,bL,bG){let $1,$2,$3;{this.Rooms(ba,bN,bH,bL,bG,null);
-for(let bT of this.xs){{for(let bU of this.ys){{let n=($1=new _w(),($1.x=bT),($1.y=bU),($1.w=ba),($1.h=bN),($1.ahead=bH.ahead),($1.far=bH.far),$1);
-let bV=_47(n,bL);
-let ao=(($f(bT - ba)>=$f(bH.x + bH.w))?1:(($f(bT + ba)<=$f(bH.x - bH.w))?(-1):0));
-let bx=($f(bU + bN)<=$f(bH.y - $f(bH.h*0.5)));
-let bu=(bH.far<1.7000000476837158);
-let bJ=$f($f($f($f($f($f($f($f($f($f($f(bV*4000)+((bV>0)?60:0))+ $f(n.Apart(bH)*7))+ $f(($2=$f($f(2*ba)- $f(bG*0.6200000047683716)),((0>$2)?0:$2))*1.5))+((aq==null)?0:$f($f($f(($3=(aq.lines - 3|0),((0>$3)?0:$3)))*0.11999999731779099)+ $f(aq.uneven*0.30000001192092896))))+ $f($f(1 - av)*3))+((ao !==0)?$f(Math.abs($f(bU - bH.y))*0.800000011920929):(bx?0.1599999964237213:0.10000000149011612)))+(((bu&&(ao===0))&&!bx)?6:0))+(((bu&&(ao !==0))&&($f(bU - bN)>bH.y))?2:0))-(((ao !==0)&&(((bH.x>0)?(-1):1)===ao))?0.05000000074505806:0))+ $f(Math.abs(bT)*0.05000000074505806));
-aQ.push([bJ,n,aq,av,ao]);
+Weigh(aT,at,bd,bQ,ay,bK,bO,bJ){let $1,$2,$3;{this.Rooms(bd,bQ,bK,bO,bJ,null);
+for(let bW of this.xs){{for(let bX of this.ys){{let n=($1=new _w(),($1.x=bW),($1.y=bX),($1.w=bd),($1.h=bQ),($1.ahead=bK.ahead),($1.far=bK.far),$1);
+let bY=_47(n,bO);
+let ar=(($f(bW - bd)>=$f(bK.x + bK.w))?1:(($f(bW + bd)<=$f(bK.x - bK.w))?(-1):0));
+let bA=($f(bX + bQ)<=$f(bK.y - $f(bK.h*0.5)));
+let bx=(bK.far<1.7000000476837158);
+let bM=$f($f($f($f($f($f($f($f($f($f($f(bY*4000)+((bY>0)?60:0))+ $f(n.Apart(bK)*7))+ $f(($2=$f($f(2*bd)- $f(bJ*0.6200000047683716)),((0>$2)?0:$2))*1.5))+((at==null)?0:$f($f($f(($3=(at.lines - 3|0),((0>$3)?0:$3)))*0.11999999731779099)+ $f(at.uneven*0.30000001192092896))))+ $f($f(1 - ay)*3))+((ar !==0)?$f(Math.abs($f(bX - bK.y))*0.800000011920929):(bA?0.1599999964237213:0.10000000149011612)))+(((bx&&(ar===0))&&!bA)?6:0))+(((bx&&(ar !==0))&&($f(bX - bQ)>bK.y))?2:0))-(((ar !==0)&&(((bK.x>0)?(-1):1)===ar))?0.05000000074505806:0))+ $f(Math.abs(bW)*0.05000000074505806));
+aT.push([bM,n,at,ay,ar]);
 }
 }
 }}
@@ -924,7 +926,7 @@ class _12{
 constructor(){this.gap=0;this.s=0;}
 $copy(){const o=new _12();o.gap=this.gap;o.s=this.s;return o;}
 $set(o){this.gap=o.gap;this.s=o.s;}
-At(cc,aq,cd){{return((this.s !==0)?$f(aq + $f($f(this.s)*$f($f(cd + cc)+ this.gap))):$f(aq + $f(this.gap*cd)));
+At(ce,at,cf){{return((this.s !==0)?$f(at + $f($f(this.s)*$f($f(cf + ce)+ this.gap))):$f(at + $f(this.gap*cf)));
 }
 }
 }
@@ -932,787 +934,787 @@ class _13{
 constructor(){this.ahead=new _t();this.aspect=0;this.eye=new _t();this.right=new _t();this.tall=0;this.up=new _t();}
 $copy(){const o=new _13();o.ahead=$copy(this.ahead);o.aspect=this.aspect;o.eye=$copy(this.eye);o.right=$copy(this.right);o.tall=this.tall;o.up=$copy(this.up);return o;}
 $set(o){this.ahead=$copy(o.ahead);this.aspect=o.aspect;this.eye=$copy(o.eye);this.right=$copy(o.right);this.tall=o.tall;this.up=$copy(o.up);}
-Box(n,cc,bj){let $1,$2,$3,$4,$5;{let bD=_3n(n,this.eye);
-let K=_3j(bD,this.ahead);
-let ac=_3j(bD,this.right);
-let bp=_3j(bD,this.up);
-let av=$f(bj / $f($f(2*this.tall)*($1=$f(K - 0.09000000357627869),(($1>0.10000000149011612)?$1:0.10000000149011612))));
-let aq=($2=new _w(),($2.w=$f(cc.x*av)),($2.h=$f(cc.y*av)),($2.ahead=K),($2.far=$f(Math.sqrt($f($f($f(bD.x*bD.x)+ $f(bD.y*bD.y))+ $f(bD.z*bD.z))))),($2.much=1),$2);
-if((K>0.11999999731779099)){($3=[$f(ac / $f($f(K*2)*this.tall)),$f(bp / $f($f(K*2)*this.tall))],(aq.x=$3[0]),(aq.y=$3[1]));
-}else{($4=[((ac<0)?(-9):9),_2r($f(bp / $f($f(($5=Math.abs(ac),(($5>0.30000001192092896)?$5:0.30000001192092896))*2)*this.tall)),(-0.4000000059604645),0.4000000059604645)],(aq.x=$4[0]),(aq.y=$4[1]));
-}return aq;
+Box(n,ce,bm){let $1,$2,$3,$4,$5;{let bG=_3n(n,this.eye);
+let N=_3j(bG,this.ahead);
+let af=_3j(bG,this.right);
+let bs=_3j(bG,this.up);
+let ay=$f(bm / $f($f(2*this.tall)*($1=$f(N - 0.09000000357627869),(($1>0.10000000149011612)?$1:0.10000000149011612))));
+let at=($2=new _w(),($2.w=$f(ce.x*ay)),($2.h=$f(ce.y*ay)),($2.ahead=N),($2.far=$f(Math.sqrt($f($f($f(bG.x*bG.x)+ $f(bG.y*bG.y))+ $f(bG.z*bG.z))))),($2.much=1),$2);
+if((N>0.11999999731779099)){($3=[$f(af / $f($f(N*2)*this.tall)),$f(bs / $f($f(N*2)*this.tall))],(at.x=$3[0]),(at.y=$3[1]));
+}else{($4=[((af<0)?(-9):9),_2r($f(bs / $f($f(($5=Math.abs(af),(($5>0.30000001192092896)?$5:0.30000001192092896))*2)*this.tall)),(-0.4000000059604645),0.4000000059604645)],(at.x=$4[0]),(at.y=$4[1]));
+}return at;
 }
 }
-$new_Vector3_Vector3_Vector3_Vector3_Single_Single(ce,cf,cg,af,ch,bG){let $1;{($1=[ce,cf,cg,af,ch,bG],(this.eye=$1[0]),(this.ahead=$1[1]),(this.right=$1[2]),(this.up=$1[3]),(this.tall=$1[4]),(this.aspect=$1[5]));
+$new_Vector3_Vector3_Vector3_Vector3_Single_Single(cg,ch,ci,ai,cj,bJ){let $1;{($1=[cg,ch,ci,ai,cj,bJ],(this.eye=$1[0]),(this.ahead=$1[1]),(this.right=$1[2]),(this.up=$1[3]),(this.tall=$1[4]),(this.aspect=$1[5]));
 }
 return this;}
 }
 function _14(m){{return $f(1.225000023841858*$f(Math.exp($f((-((0>m)?0:m))/ 9300))));
 }
 }
-function _15(ci,w){let $1,$2,$3,$4;{let z=($1=$f(0.06199999898672104*$f(ci -(-3))),$f($1 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ci)*0.01745329238474369))))- $1)*_2t(($2=_2t($f($f(ci - 15)/ $f(23 - 15))),$f($f($2*$2)*$f(3 - $f(2*$2))))))));
-let ao=$f(Math.sin($f(ci*0.01745329238474369)));
-return $f($f(0.11500000208616257 + $f($f($f(0.08799999952316284*z)*z)*($3=$f(((0>w)?0:w)/ 9.199999809265137),$f(1 - _2t($f($f(1 - $f(1.3200000524520874*$3))/ $f(1.0499999523162842 + $f(7.400000095367432*$3))))))))+ $f(($4=_2t($f($f(ci - 15)/ $f(23 - 15))),$f($f($4*$4)*$f(3 - $f(2*$4))))*$f($f($f(1.149999976158142*ao)*ao)+ 0.10000000149011612)));
+function _15(ck,x){let $1,$2,$3,$4;{let A=($1=$f(0.06199999898672104*$f(ck -(-3))),$f($1 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ck)*0.01745329238474369))))- $1)*_2t(($2=_2t($f($f(ck - 15)/ $f(23 - 15))),$f($f($2*$2)*$f(3 - $f(2*$2))))))));
+let ar=$f(Math.sin($f(ck*0.01745329238474369)));
+return $f($f(0.11500000208616257 + $f($f($f(0.08799999952316284*A)*A)*($3=$f(((0>x)?0:x)/ 9.199999809265137),$f(1 - _2t($f($f(1 - $f(1.3200000524520874*$3))/ $f(1.0499999523162842 + $f(7.400000095367432*$3))))))))+ $f(($4=_2t($f($f(ck - 15)/ $f(23 - 15))),$f($f($4*$4)*$f(3 - $f(2*$4))))*$f($f($f(1.149999976158142*ar)*ar)+ 0.10000000149011612)));
 }
 }
-function _16(ci){let $1,$2,$3,$4,$5,$6,$7,$8;{return $f(($1=$f(0.06199999898672104*$f(ci -(-3))),$f($1 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ci)*0.01745329238474369))))- $1)*_2t(($2=_2t($f($f(ci - 15)/ $f(23 - 15))),$f($f($2*$2)*$f(3 - $f(2*$2))))))))/($5=($3=$f(0.06199999898672104*$f(ci -(-3))),$f($3 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ci)*0.01745329238474369))))- $3)*_2t(($4=_2t($f($f(ci - 15)/ $f(23 - 15))),$f($f($4*$4)*$f(3 - $f(2*$4)))))))),$6=$f(Math.sin($f(ci*0.01745329238474369))),$f($f(0.11500000208616257 + $f($f($f(0.08799999952316284*$5)*$5)*($7=$f(((0>1000)?0:1000)/ 9.199999809265137),$f(1 - _2t($f($f(1 - $f(1.3200000524520874*$7))/ $f(1.0499999523162842 + $f(7.400000095367432*$7))))))))+ $f(($8=_2t($f($f(ci - 15)/ $f(23 - 15))),$f($f($8*$8)*$f(3 - $f(2*$8))))*$f($f($f(1.149999976158142*$6)*$6)+ 0.10000000149011612)))));
+function _16(ck){let $1,$2,$3,$4,$5,$6,$7,$8;{return $f(($1=$f(0.06199999898672104*$f(ck -(-3))),$f($1 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ck)*0.01745329238474369))))- $1)*_2t(($2=_2t($f($f(ck - 15)/ $f(23 - 15))),$f($f($2*$2)*$f(3 - $f(2*$2))))))))/($5=($3=$f(0.06199999898672104*$f(ck -(-3))),$f($3 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ck)*0.01745329238474369))))- $3)*_2t(($4=_2t($f($f(ck - 15)/ $f(23 - 15))),$f($f($4*$4)*$f(3 - $f(2*$4)))))))),$6=$f(Math.sin($f(ck*0.01745329238474369))),$f($f(0.11500000208616257 + $f($f($f(0.08799999952316284*$5)*$5)*($7=$f(((0>1000)?0:1000)/ 9.199999809265137),$f(1 - _2t($f($f(1 - $f(1.3200000524520874*$7))/ $f(1.0499999523162842 + $f(7.400000095367432*$7))))))))+ $f(($8=_2t($f($f(ck - 15)/ $f(23 - 15))),$f($f($8*$8)*$f(3 - $f(2*$8))))*$f($f($f(1.149999976158142*$6)*$6)+ 0.10000000149011612)))));
 }
 }
-function _17(ci){let $1,$2;{return($1=$f(0.06199999898672104*$f(ci -(-3))),$f($1 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ci)*0.01745329238474369))))- $1)*_2t(($2=_2t($f($f(ci - 15)/ $f(23 - 15))),$f($f($2*$2)*$f(3 - $f(2*$2))))))));
+function _17(ck){let $1,$2;{return($1=$f(0.06199999898672104*$f(ck -(-3))),$f($1 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ck)*0.01745329238474369))))- $1)*_2t(($2=_2t($f($f(ck - 15)/ $f(23 - 15))),$f($f($2*$2)*$f(3 - $f(2*$2))))))));
 }
 }
-function _18(w){{let bN=$f(((0>w)?0:w)/ 9.199999809265137);
-return $f(1 - _2t($f($f(1 - $f(1.3200000524520874*bN))/ $f(1.0499999523162842 + $f(7.400000095367432*bN)))));
+function _18(x){{let bQ=$f(((0>x)?0:x)/ 9.199999809265137);
+return $f(1 - _2t($f($f(1 - $f(1.3200000524520874*bQ))/ $f(1.0499999523162842 + $f(7.400000095367432*bQ)))));
 }
 }
-function _19(cj,aa,ac){{let ck=_2t($f($f(ac - cj)/ $f(aa - cj)));
-return $f($f(ck*ck)*$f(3 - $f(2*ck)));
+function _19(cl,ad,af){{let cm=_2t($f($f(af - cl)/ $f(ad - cl)));
+return $f($f(cm*cm)*$f(3 - $f(2*cm)));
 }
 }
-function _1a(ci){let $1;{return($1=_2t($f($f(ci - 15)/ $f(23 - 15))),$f($f($1*$1)*$f(3 - $f(2*$1))));
+function _1a(ck){let $1;{return($1=_2t($f($f(ck - 15)/ $f(23 - 15))),$f($f($1*$1)*$f(3 - $f(2*$1))));
 }
 }
-function _1b(ci,cl,m){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18;{let z=($1=$f(0.06199999898672104*$f(ci -(-3))),$f($1 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ci)*0.01745329238474369))))- $1)*_2t(($2=_2t($f($f(ci - 15)/ $f(23 - 15))),$f($f($2*$2)*$f(3 - $f(2*$2))))))));
-let A=($5=($3=$f(0.06199999898672104*$f(ci -(-3))),$f($3 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ci)*0.01745329238474369))))- $3)*_2t(($4=_2t($f($f(ci - 15)/ $f(23 - 15))),$f($f($4*$4)*$f(3 - $f(2*$4)))))))),$6=$f(Math.sin($f(ci*0.01745329238474369))),$f($f(0.11500000208616257 + $f($f($f(0.08799999952316284*$5)*$5)*($7=$f(((0>1000)?0:1000)/ 9.199999809265137),$f(1 - _2t($f($f(1 - $f(1.3200000524520874*$7))/ $f(1.0499999523162842 + $f(7.400000095367432*$7))))))))+ $f(($8=_2t($f($f(ci - 15)/ $f(23 - 15))),$f($f($8*$8)*$f(3 - $f(2*$8))))*$f($f($f(1.149999976158142*$6)*$6)+ 0.10000000149011612))));
-return $f($f(($11=($9=$f(0.06199999898672104*$f(ci -(-3))),$f($9 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ci)*0.01745329238474369))))- $9)*_2t(($10=_2t($f($f(ci - 15)/ $f(23 - 15))),$f($f($10*$10)*$f(3 - $f(2*$10)))))))),$18=($14=($12=$f(0.06199999898672104*$f(ci -(-3))),$f($12 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ci)*0.01745329238474369))))- $12)*_2t(($13=_2t($f($f(ci - 15)/ $f(23 - 15))),$f($f($13*$13)*$f(3 - $f(2*$13)))))))),$15=$f(Math.sin($f(ci*0.01745329238474369))),$f($f(0.11500000208616257 + $f($f($f(0.08799999952316284*$14)*$14)*($16=$f(((0>1000)?0:1000)/ 9.199999809265137),$f(1 - _2t($f($f(1 - $f(1.3200000524520874*$16))/ $f(1.0499999523162842 + $f(7.400000095367432*$16))))))))+ $f(($17=_2t($f($f(ci - 15)/ $f(23 - 15))),$f($f($17*$17)*$f(3 - $f(2*$17))))*$f($f($f(1.149999976158142*$15)*$15)+ 0.10000000149011612)))),$f(Math.sqrt($f($f($f(2*$f(cl + 24))*9.8100004196167)/ $f($f($f(1.225000023841858*$f(Math.exp($f((-((0>m)?0:m))/ 9300))))*17)*$f(Math.sqrt($f($f($11*$11)+ $f($18*$18)))))))))*A)/ $f(Math.sqrt($f($f(z*z)+ $f(A*A)))));
+function _1b(ck,cn,m){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18;{let A=($1=$f(0.06199999898672104*$f(ck -(-3))),$f($1 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ck)*0.01745329238474369))))- $1)*_2t(($2=_2t($f($f(ck - 15)/ $f(23 - 15))),$f($f($2*$2)*$f(3 - $f(2*$2))))))));
+let B=($5=($3=$f(0.06199999898672104*$f(ck -(-3))),$f($3 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ck)*0.01745329238474369))))- $3)*_2t(($4=_2t($f($f(ck - 15)/ $f(23 - 15))),$f($f($4*$4)*$f(3 - $f(2*$4)))))))),$6=$f(Math.sin($f(ck*0.01745329238474369))),$f($f(0.11500000208616257 + $f($f($f(0.08799999952316284*$5)*$5)*($7=$f(((0>1000)?0:1000)/ 9.199999809265137),$f(1 - _2t($f($f(1 - $f(1.3200000524520874*$7))/ $f(1.0499999523162842 + $f(7.400000095367432*$7))))))))+ $f(($8=_2t($f($f(ck - 15)/ $f(23 - 15))),$f($f($8*$8)*$f(3 - $f(2*$8))))*$f($f($f(1.149999976158142*$6)*$6)+ 0.10000000149011612))));
+return $f($f(($11=($9=$f(0.06199999898672104*$f(ck -(-3))),$f($9 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ck)*0.01745329238474369))))- $9)*_2t(($10=_2t($f($f(ck - 15)/ $f(23 - 15))),$f($f($10*$10)*$f(3 - $f(2*$10)))))))),$18=($14=($12=$f(0.06199999898672104*$f(ck -(-3))),$f($12 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ck)*0.01745329238474369))))- $12)*_2t(($13=_2t($f($f(ck - 15)/ $f(23 - 15))),$f($f($13*$13)*$f(3 - $f(2*$13)))))))),$15=$f(Math.sin($f(ck*0.01745329238474369))),$f($f(0.11500000208616257 + $f($f($f(0.08799999952316284*$14)*$14)*($16=$f(((0>1000)?0:1000)/ 9.199999809265137),$f(1 - _2t($f($f(1 - $f(1.3200000524520874*$16))/ $f(1.0499999523162842 + $f(7.400000095367432*$16))))))))+ $f(($17=_2t($f($f(ck - 15)/ $f(23 - 15))),$f($f($17*$17)*$f(3 - $f(2*$17))))*$f($f($f(1.149999976158142*$15)*$15)+ 0.10000000149011612)))),$f(Math.sqrt($f($f($f(2*$f(cn + 24))*9.8100004196167)/ $f($f($f(1.225000023841858*$f(Math.exp($f((-((0>m)?0:m))/ 9300))))*17)*$f(Math.sqrt($f($f($11*$11)+ $f($18*$18)))))))))*B)/ $f(Math.sqrt($f($f(A*A)+ $f(B*B)))));
 }
 }
-function _1c(ci,cl,m){let $1,$2,$3,$4,$5,$6,$7,$8;{let z=($1=$f(0.06199999898672104*$f(ci -(-3))),$f($1 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ci)*0.01745329238474369))))- $1)*_2t(($2=_2t($f($f(ci - 15)/ $f(23 - 15))),$f($f($2*$2)*$f(3 - $f(2*$2))))))));
-let A=($5=($3=$f(0.06199999898672104*$f(ci -(-3))),$f($3 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ci)*0.01745329238474369))))- $3)*_2t(($4=_2t($f($f(ci - 15)/ $f(23 - 15))),$f($f($4*$4)*$f(3 - $f(2*$4)))))))),$6=$f(Math.sin($f(ci*0.01745329238474369))),$f($f(0.11500000208616257 + $f($f($f(0.08799999952316284*$5)*$5)*($7=$f(((0>1000)?0:1000)/ 9.199999809265137),$f(1 - _2t($f($f(1 - $f(1.3200000524520874*$7))/ $f(1.0499999523162842 + $f(7.400000095367432*$7))))))))+ $f(($8=_2t($f($f(ci - 15)/ $f(23 - 15))),$f($f($8*$8)*$f(3 - $f(2*$8))))*$f($f($f(1.149999976158142*$6)*$6)+ 0.10000000149011612))));
-return $f(Math.sqrt($f($f($f(2*$f(cl + 24))*9.8100004196167)/ $f($f($f(1.225000023841858*$f(Math.exp($f((-((0>m)?0:m))/ 9300))))*17)*$f(Math.sqrt($f($f(z*z)+ $f(A*A))))))));
+function _1c(ck,cn,m){let $1,$2,$3,$4,$5,$6,$7,$8;{let A=($1=$f(0.06199999898672104*$f(ck -(-3))),$f($1 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ck)*0.01745329238474369))))- $1)*_2t(($2=_2t($f($f(ck - 15)/ $f(23 - 15))),$f($f($2*$2)*$f(3 - $f(2*$2))))))));
+let B=($5=($3=$f(0.06199999898672104*$f(ck -(-3))),$f($3 + $f($f($f(0.949999988079071*$f(Math.sin($f($f(2*ck)*0.01745329238474369))))- $3)*_2t(($4=_2t($f($f(ck - 15)/ $f(23 - 15))),$f($f($4*$4)*$f(3 - $f(2*$4)))))))),$6=$f(Math.sin($f(ck*0.01745329238474369))),$f($f(0.11500000208616257 + $f($f($f(0.08799999952316284*$5)*$5)*($7=$f(((0>1000)?0:1000)/ 9.199999809265137),$f(1 - _2t($f($f(1 - $f(1.3200000524520874*$7))/ $f(1.0499999523162842 + $f(7.400000095367432*$7))))))))+ $f(($8=_2t($f($f(ck - 15)/ $f(23 - 15))),$f($f($8*$8)*$f(3 - $f(2*$8))))*$f($f($f(1.149999976158142*$6)*$6)+ 0.10000000149011612))));
+return $f(Math.sqrt($f($f($f(2*$f(cn + 24))*9.8100004196167)/ $f($f($f(1.225000023841858*$f(Math.exp($f((-((0>m)?0:m))/ 9300))))*17)*$f(Math.sqrt($f($f(A*A)+ $f(B*B))))))));
 }
 }
 function _1d(q){let $1,$2;{return((q>=0)?($1=_2t(q),$f(10 + $f($f(3.5 - 10)*_2t($1)))):($2=_2t((-q)),$f(10 + $f($f(26 - 10)*_2t($2)))));
 }
 }
-function _1e(n,cm,cn){{let cj=new _s().$new($f(n.x - cm.x),$f(n.z - cm.z));
-let co=$f(Math.atan2(cj.x,cj.y));
-let bI=$f(cj.magnitude + 0.03999999910593033);
-{let av=0;
-for(;(av<2);(av=(av + 1|0))){for(let ap of _49){{let bH=_3d(new _s().$new($f(Math.sin($f(co + ap))),$f(Math.cos($f(co + ap)))),((av===0)?0.44999998807907104:0.30000001192092896));
-if((((_3e(cj,bH).magnitude>bI)&&cn($f(n.x + $f(bH.x*0.5)),$f(n.z + $f(bH.y*0.5))))&&cn($f(n.x + bH.x),$f(n.z + bH.y)))){return bH;
+function _1e(n,co,cp){{let cl=new _s().$new($f(n.x - co.x),$f(n.z - co.z));
+let cq=$f(Math.atan2(cl.x,cl.y));
+let bL=$f(cl.magnitude + 0.03999999910593033);
+{let ay=0;
+for(;(ay<2);(ay=(ay + 1|0))){for(let as_ of _49){{let bK=_3d(new _s().$new($f(Math.sin($f(cq + as_))),$f(Math.cos($f(cq + as_)))),((ay===0)?0.44999998807907104:0.30000001192092896));
+if((((_3e(cl,bK).magnitude>bL)&&cp($f(n.x + $f(bK.x*0.5)),$f(n.z + $f(bK.y*0.5))))&&cp($f(n.x + bK.x),$f(n.z + bK.y)))){return bK;
 }}
 }
 }}
 return null;
 }
 }
-function _1f(n,cp,cq,cm){{let aa=new _s().$new($f(cm.x - n.x),$f(cm.z - n.z));
-let cr=aa.magnitude;
-if(((((cr>2.3499999046325684)||(Math.abs($f(cm.y - n.y))>1.600000023841858))||(_3b(aa,cp)<=0))||(Math.abs($f($f(aa.x*cp.y)- $f(aa.y*cp.x)))>=0.8999999761581421))){return 1;
-}return _2t($f($f($f(cr - 1.2000000476837158)- $f(cq*0.029999999329447746))/ 0.5499999523162842));
+function _1f(n,cr,cs,co){{let ad=new _s().$new($f(co.x - n.x),$f(co.z - n.z));
+let ct=ad.magnitude;
+if(((((ct>2.3499999046325684)||(Math.abs($f(co.y - n.y))>1.600000023841858))||(_3b(ad,cr)<=0))||(Math.abs($f($f(ad.x*cr.y)- $f(ad.y*cr.x)))>=0.8999999761581421))){return 1;
+}return _2t($f($f($f(ct - 1.2000000476837158)- $f(cs*0.029999999329447746))/ 0.5499999523162842));
 }
 }
-function _1g(ac,bp,ad,cs){{{let bN=((((Math.imul((ac>>>0),374761393)>>>0)+(Math.imul((bp>>>0),668265263)>>>0)>>>0)+(Math.imul((ad>>>0),2147483647)>>>0)>>>0)+(Math.imul((cs>>>0),2246822519)>>>0)>>>0);
-(bN=(Math.imul(((bN ^(bN>>>13))>>>0),1274126177)>>>0));
-(bN=((bN ^(bN>>>16))>>>0));
-(bN=(Math.imul(((bN ^(bN>>>15))>>>0),2246822519)>>>0));
-(bN=((bN ^(bN>>>13))>>>0));
-return $f($f(((bN&16777215)>>>0))/ 16777215);
+function _1g(af,bs,ag,cu){{{let bQ=((((Math.imul((af>>>0),374761393)>>>0)+(Math.imul((bs>>>0),668265263)>>>0)>>>0)+(Math.imul((ag>>>0),2147483647)>>>0)>>>0)+(Math.imul((cu>>>0),2246822519)>>>0)>>>0);
+(bQ=(Math.imul(((bQ ^(bQ>>>13))>>>0),1274126177)>>>0));
+(bQ=((bQ ^(bQ>>>16))>>>0));
+(bQ=(Math.imul(((bQ ^(bQ>>>15))>>>0),2246822519)>>>0));
+(bQ=((bQ ^(bQ>>>13))>>>0));
+return $f($f(((bQ&16777215)>>>0))/ 16777215);
 }
 }
 }
-function _1h(ct,aN,cu,cv){let $2,$3,$4;{const cw=()=>{let $1;{return $f(aN.syllable*$f(1 + $f(aN.spread*$f($f(2*cv(($1=cx,(cx=($1 + 1|0)),$1)))- 1))));
+function _1h(cv,aQ,cw,cx){let $2,$3,$4;{const cy=()=>{let $1;{return $f(aQ.syllable*$f(1 + $f(aQ.spread*$f($f(2*cx(($1=cz,(cz=($1 + 1|0)),$1)))- 1))));
 }
 };
-let cy=[];
-let ck=aN.before;
-let cx=0;
-{let av=0;
-for(;(av<$i(aN.lead));(av=(av + 1|0))){let cz=cw();
-cy.push(($2=new _9(),($2.at=ck),($2.seconds=cz),($2.pitch=cu),($2.loud=$f(aN.loud*0.5)),$2));
-(ck=$f(ck + cz));
+let cA=[];
+let cm=aQ.before;
+let cz=0;
+{let ay=0;
+for(;(ay<$i(aQ.lead));(ay=(ay + 1|0))){let cB=cy();
+cA.push(($2=new _9(),($2.at=cm),($2.seconds=cB),($2.pitch=cw),($2.loud=$f(aQ.loud*0.5)),$2));
+(cm=$f(cm + cB));
 }
 }
-if((aN.lead>0)){(ck=$f(ck + aN.leadGap));
-}let cA=_1k(ct);
-let cB=0;
-{let cC=0;
-for(;(cC<cA.length);(cC=(cC + 1|0))){let cD,cE;($3=$at(cA,cC),(cD=$3[0]),(cE=$3[1]));
-let cF=0;
-for(let ba of cD){{(cF=(cF + _1m(ba)|0));
+if((aQ.lead>0)){(cm=$f(cm + aQ.leadGap));
+}let cC=_1k(cv);
+let cD=0;
+{let cE=0;
+for(;(cE<cC.length);(cE=(cE + 1|0))){let cF,cG;($3=$at(cC,cE),(cF=$3[0]),(cG=$3[1]));
+let cH=0;
+for(let bd of cF){{(cH=(cH + _1m(bd)|0));
 }}
 let n=0;
-{let cG=0;
-for(;(cG<cD.length);(cG=(cG + 1|0))){let cH=_1m($at(cD,cG));
-let cI=_1l($at(cD,cG));
-let cJ=((cH===1)&&_1i($at(cD,cG)));
-{let av=0;
-for(;(av<cH);(av=(av + 1|0)),(n=(n + 1|0))){let cz=cw();
-let cK=((aN.stress==="first")?(av===0):((aN.stress==="last")?(av===(cH - 1|0)):false));
-let cL=((cF - 1|0)- n|0);
-let cM=cu;
-if((cE&&(cL<2))){(cM=$f(cM + $f($f(aN.question*$f((2 - cL|0)))/ 2)));
-}else{if((!cE&&(cL<3))){(cM=$f(cM + $f($f(aN.fall*$f((3 - cL|0)))/ 3)));
-}}let cN=$f($f(aN.loud*((cK||(aN.stress==="even"))?1:0.75))*((Math.imul(n,2)>=cF)?aN.second:1));
-cy.push(($4=new _9(),($4.at=ck),($4.seconds=cz),($4.pitch=cM),($4.loud=cN),($4.stressed=cK),($4.small=cJ),($4.ends=(cL===0)),($4.word=cB),($4.sentence=cC),($4.onset=$at(cI,av)[0]),($4.vowel=$at(cI,av)[1]),$4));
-(ck=$f(ck + cz));
+{let cI=0;
+for(;(cI<cF.length);(cI=(cI + 1|0))){let cJ=_1m($at(cF,cI));
+let cK=_1l($at(cF,cI));
+let cL=((cJ===1)&&_1i($at(cF,cI)));
+{let ay=0;
+for(;(ay<cJ);(ay=(ay + 1|0)),(n=(n + 1|0))){let cB=cy();
+let cM=((aQ.stress==="first")?(ay===0):((aQ.stress==="last")?(ay===(cJ - 1|0)):false));
+let cN=((cH - 1|0)- n|0);
+let cO=cw;
+if((cG&&(cN<2))){(cO=$f(cO + $f($f(aQ.question*$f((2 - cN|0)))/ 2)));
+}else{if((!cG&&(cN<3))){(cO=$f(cO + $f($f(aQ.fall*$f((3 - cN|0)))/ 3)));
+}}let cP=$f($f(aQ.loud*((cM||(aQ.stress==="even"))?1:0.75))*((Math.imul(n,2)>=cH)?aQ.second:1));
+cA.push(($4=new _9(),($4.at=cm),($4.seconds=cB),($4.pitch=cO),($4.loud=cP),($4.stressed=cM),($4.small=cL),($4.ends=(cN===0)),($4.word=cD),($4.sentence=cE),($4.onset=$at(cK,ay)[0]),($4.vowel=$at(cK,ay)[1]),$4));
+(cm=$f(cm + cB));
 }
 }
-(cB=(cB + 1|0));
-if((cG<(cD.length - 1|0))){(ck=$f(ck + aN.wordGap));
-if(_21($at(cD,cG))){(ck=$f(ck + aN.afterNumber));
+(cD=(cD + 1|0));
+if((cI<(cF.length - 1|0))){(cm=$f(cm + aQ.wordGap));
+if(_21($at(cF,cI))){(cm=$f(cm + aQ.afterNumber));
 }}
 }
 }
-if((cC<(cA.length - 1|0))){(ck=$f(ck + aN.sentenceGap));
+if((cE<(cC.length - 1|0))){(cm=$f(cm + aQ.sentenceGap));
 }}
 }
-return cy;
+return cA;
 }
 }
-function _1i(cO){{return Murmur_smallWords.has($trim($lower(cO),[46,44,63,33,59,58,39]));
+function _1i(cQ){{return Murmur_smallWords.has($trim($lower(cQ),[46,44,63,33,59,58,39]));
 }
 }
-function _1j(cy){let $1;{return((cy.length===0)?0:($1=$at(cy,(cy.length - 1|0)),$f($1.at + $1.seconds)));
+function _1j(cA){let $1;{return((cA.length===0)?0:($1=$at(cA,(cA.length - 1|0)),$f($1.at + $1.seconds)));
 }
 }
-function _1k(cP){{let aQ=[];
-let ct=[];
-for(let cQ of cP.split($char(32))){{if((cQ.length===0)){continue;
-}if((_1m(cQ)>0)){ct.push(cQ);
-}let cR=$code(cQ,(cQ.length - 1|0));
-if((((cR===46)||(cR===63))||(cR===33))){if((ct.length>0)){aQ.push([ct,(cR===63)]);
-}(ct=[]);
+function _1k(cR){{let aT=[];
+let cv=[];
+for(let cS of cR.split($char(32))){{if((cS.length===0)){continue;
+}if((_1m(cS)>0)){cv.push(cS);
+}let cT=$code(cS,(cS.length - 1|0));
+if((((cT===46)||(cT===63))||(cT===33))){if((cv.length>0)){aT.push([cv,(cT===63)]);
+}(cv=[]);
 }
 }
 }
-if((ct.length>0)){aQ.push([ct,false]);
-}return aQ;
+if((cv.length>0)){aT.push([cv,false]);
+}return aT;
 }
 }
-function _1l(cO){{let aQ=[];
-for(let cS of $lower(cO).split($char(45))){{let bP=_1m(cS);
-let cj=aQ.length;
-let cT=32;
-let cU=32;
-for(let an of $chars(cS)){{if(!$letter(an)){continue;
-}if(("aeiouy".indexOf($char(an))<0)){(cT=an);
-}else{if(("aeiouy".indexOf($char(cU))<0)){if(((aQ.length - cj|0)<bP)){aQ.push([cT,an]);
-}(cT=32);
+function _1l(cQ){{let aT=[];
+for(let cU of $lower(cQ).split($char(45))){{let bS=_1m(cU);
+let cl=aT.length;
+let cV=32;
+let cW=32;
+for(let aq of $chars(cU)){{if(!$letter(aq)){continue;
+}if(("aeiouy".indexOf($char(aq))<0)){(cV=aq);
+}else{if(("aeiouy".indexOf($char(cW))<0)){if(((aT.length - cl|0)<bS)){aT.push([cV,aq]);
+}(cV=32);
 }
-}(cU=an);
+}(cW=aq);
 }
 }
-{while((((aQ.length - cj|0)<bP))){aQ.push([cT,101]);
+{while((((aT.length - cl|0)<bS))){aT.push([cV,101]);
 }}
 }
 }
-return aQ;
+return aT;
 }
 }
-function _1m(cO){{let cx=0;
-for(let cS of $lower(cO).split($char(45))){{let cV=0;
-let cW=0;
-let cX=false;
-for(let an of $chars(cS)){{if(!$letter(an)){continue;
-}(cW=(cW + 1|0));
-let bq=("aeiouy".indexOf($char(an))>=0);
-if((bq&&!cX)){(cV=(cV + 1|0));
-}(cX=bq);
+function _1m(cQ){{let cz=0;
+for(let cU of $lower(cQ).split($char(45))){{let cX=0;
+let cY=0;
+let cZ=false;
+for(let aq of $chars(cU)){{if(!$letter(aq)){continue;
+}(cY=(cY + 1|0));
+let bt=("aeiouy".indexOf($char(aq))>=0);
+if((bt&&!cZ)){(cX=(cX + 1|0));
+}(cZ=bt);
 }
 }
-if((cW===0)){continue;
-}let cY=$text($chars(cS).filter((v)=>$letter(v)));
-if((((cV>1)&&cY.endsWith("e"))&&!cY.endsWith("le"))){(cV=(cV - 1|0));
-}(cx=(cx + Math.max(1,cV)|0));
+if((cY===0)){continue;
+}let da=$text($chars(cU).filter((v)=>$letter(v)));
+if((((cX>1)&&da.endsWith("e"))&&!da.endsWith("le"))){(cX=(cX - 1|0));
+}(cz=(cz + Math.max(1,cX)|0));
 }
 }
-return cx;
+return cz;
 }
 }
-function _1n(P,Q,R,S,V,Y){{if((((P<=0)||(Q<P))||(S>0))){return 1;
-}return((R>=P)?(Number.isNaN(V)?30:_2r(V,4,60)):Y);
+function _1n(S,T,U,V,Y,ab){{if((((S<=0)||(T<S))||(V>0))){return 1;
+}return((U>=S)?(Number.isNaN(Y)?30:_2r(Y,4,60)):ab);
 }
 }
-function _1o(cE){{return(Number.isNaN(cE)?30:_2r(cE,4,60));
+function _1o(cG){{return(Number.isNaN(cG)?30:_2r(cG,4,60));
 }
 }
-function _1p(ac){{(ac=_2t(ac));
-return $f($f(ac*ac)*$f(3 - $f(2*ac)));
+function _1p(af){{(af=_2t(af));
+return $f($f(af*af)*$f(3 - $f(2*af)));
 }
 }
-function _1q(aC){{return $dl(Math.floor((aC*60)));
+function _1q(aF){{return $dl(Math.floor((aF*60)));
 }
 }
-function _1r(aL,aE){{for(let aN of aL){{if((aN.id===aE)){return aN.asks;
+function _1r(aO,aH){{for(let aQ of aO){{if((aQ.id===aH)){return aQ.asks;
 }}}
 return false;
 }
 }
-function _1s(aL,aE){{for(let aN of aL){{if((aN.id===aE)){return true;
+function _1s(aO,aH){{for(let aQ of aO){{if((aQ.id===aH)){return true;
 }}}
 return false;
 }
 }
-function _1t(cZ){{return $f(4 + $f($f(8 - 4)*_2t($f($f(cZ - 15)/ 15))));
+function _1t(db){{return $f(4 + $f($f(8 - 4)*_2t($f($f(db - 15)/ 15))));
 }
 }
-function _1u(da){{return((da&8)!==0);
+function _1u(dc){{return((dc&8)!==0);
 }
 }
-function _1v(db,aM,dc,dd){{return(((db|(aM?8:0))|(dc?16:0))|(dd?32:0));
+function _1v(dd,aP,de,df){{return(((dd|(aP?8:0))|(de?16:0))|(df?32:0));
 }
 }
-function _1w(da){{return((da&32)!==0);
+function _1w(dc){{return((dc&32)!==0);
 }
 }
-function _1x(da){{return((da&16)!==0);
+function _1x(dc){{return((dc&16)!==0);
 }
 }
-function _1y(n,aA,de,df,dg,bh){let $1,$2;{let cj=new _s().$new($f(n.x - de.x),$f(n.z - de.z));
-let bH=new _s().$new(aA.x,aA.z);
-let b=cj.magnitude;
-let f=bH.sqrMagnitude;
-if((((df<=0)||(f<1.000000013351432E-10))||(_3b(cj,bH)>=0))){return aA;
-}let ah=_2t($f((-_3b(cj,bH))/ f));
-let bI=_3e(cj,_3d(bH,ah)).magnitude;
-let dh=($1=$f(b + dg),((df<$1)?df:$1));
-if((bI>=$f(dh - 9.999999747378752E-06))){return aA;
-}(bh.met=true);
-let co=((b>9.999999747378752E-05)?_3h(cj,b):_3f(bH.normalized));
-let g=new _s().$new(co.y,(-co.x));
-let cq=bH.magnitude;
-let di=_3b(bH,g);
-if(((bh.side===0)||(!bh.turned&&(Math.abs(di)>$f(0.30000001192092896*cq))))){(bh.side=((di<0)?(-1):1));
-}if(($f(di*$f(bh.side))<$f(0.800000011920929*cq))){(di=$f($f(0.800000011920929*cq)*$f(bh.side)));
-}let aa=_3e(cj,_3d(g,di));
-if((aa.magnitude<dh)){(aa=_3d(aa.normalized,dh));
-}let dj=_3g(aa,cj);
-let bb=($2=((b<df)?dg:0),((cq>$2)?cq:$2));
-if((dj.magnitude>bb)){(dj=_3d(dj.normalized,bb));
-}return new _t().$new_Single_Single_Single(dj.x,aA.y,dj.y);
+function _1y(n,aD,dg,dh,di,bk){let $1,$2;{let cl=new _s().$new($f(n.x - dg.x),$f(n.z - dg.z));
+let bK=new _s().$new(aD.x,aD.z);
+let b=cl.magnitude;
+let f=bK.sqrMagnitude;
+if((((dh<=0)||(f<1.000000013351432E-10))||(_3b(cl,bK)>=0))){return aD;
+}let ak=_2t($f((-_3b(cl,bK))/ f));
+let bL=_3e(cl,_3d(bK,ak)).magnitude;
+let dj=($1=$f(b + di),((dh<$1)?dh:$1));
+if((bL>=$f(dj - 9.999999747378752E-06))){return aD;
+}(bk.met=true);
+let cq=((b>9.999999747378752E-05)?_3h(cl,b):_3f(bK.normalized));
+let g=new _s().$new(cq.y,(-cq.x));
+let cs=bK.magnitude;
+let dk=_3b(bK,g);
+if(((bk.side===0)||(!bk.turned&&(Math.abs(dk)>$f(0.30000001192092896*cs))))){(bk.side=((dk<0)?(-1):1));
+}if(($f(dk*$f(bk.side))<$f(0.800000011920929*cs))){(dk=$f($f(0.800000011920929*cs)*$f(bk.side)));
+}let ad=_3e(cl,_3d(g,dk));
+if((ad.magnitude<dj)){(ad=_3d(ad.normalized,dj));
+}let dl=_3g(ad,cl);
+let be=($2=((b<dh)?di:0),((cs>$2)?cs:$2));
+if((dl.magnitude>be)){(dl=_3d(dl.normalized,be));
+}return new _t().$new_Single_Single_Single(dl.x,aD.y,dl.y);
 }
 }
-function _1z(dk){{return $f(0.46000000834465027*_2t($f(2 - dk)));
+function _1z(dm){{return $f(0.46000000834465027*_2t($f(2 - dm)));
 }
 }
-function _20(af,dk){let $1,$2,$3,$4;{let as_=$f(Math.sqrt(($1=$f(0.5625 - $f(af*af)),((0>$1)?0:$1))));
-let dl=$f(0.5600000023841858*($2=$f(as_ / 0.75),((1<$2)?1:$2)));
-return((dk<=1)?($3=$f($f(as_ + 0.11999999731779099)+ 0.03999999910593033),$f($3 + $f($f(dl - $3)*_2t(dk)))):$f(dl*($4=$f(2 - dk),((0>$4)?0:$4))));
+function _20(ai,dm){let $1,$2,$3,$4;{let av=$f(Math.sqrt(($1=$f(0.5625 - $f(ai*ai)),((0>$1)?0:$1))));
+let dn=$f(0.5600000023841858*($2=$f(av / 0.75),((1<$2)?1:$2)));
+return((dm<=1)?($3=$f($f(av + 0.11999999731779099)+ 0.03999999910593033),$f($3 + $f($f(dn - $3)*_2t(dm)))):$f(dn*($4=$f(2 - dm),((0>$4)?0:$4))));
 }
 }
-function _21(cO){{let ba=$lower($trim(cO,[46,44,63,33,59,58]));
-for(let cS of ba.split($char(45))){{if(((cS.length>0)&&((((_4c.indexOf(cS)>0)||(_4d.indexOf(cS)>1))||(cS==="hundred"))||(cS==="thousand")))){return true;
+function _21(cQ){{let bd=$lower($trim(cQ,[46,44,63,33,59,58]));
+for(let cU of bd.split($char(45))){{if(((cU.length>0)&&((((_4c.indexOf(cU)>0)||(_4d.indexOf(cU)>1))||(cU==="hundred"))||(cU==="thousand")))){return true;
 }}}
 return false;
 }
 }
-function _22(dm,n){{if((n<=$at($at(dm,0),0))){return $at($at(dm,0),1);
-}{let aF=1;
-for(;(aF<dm.length);(aF=(aF + 1|0))){let ap=$at(dm,(aF - 1|0));
-let aq=$at(dm,aF);
-if((n<$at(aq,0))){return($at(ap,1)+((($at(aq,1)- $at(ap,1))*(n - $at(ap,0)))/($at(aq,0)- $at(ap,0))));
+function _22(do_,n){{if((n<=$at($at(do_,0),0))){return $at($at(do_,0),1);
+}{let aI=1;
+for(;(aI<do_.length);(aI=(aI + 1|0))){let as_=$at(do_,(aI - 1|0));
+let at=$at(do_,aI);
+if((n<$at(at,0))){return($at(as_,1)+((($at(at,1)- $at(as_,1))*(n - $at(as_,0)))/($at(at,0)- $at(as_,0))));
 }}
 }
-return $at($at(dm,(dm.length - 1|0)),1);
+return $at($at(do_,(do_.length - 1|0)),1);
 }
 }
-function _23(ao,at){let $1;{let ap;let dn=(ao.over?at.over:1);
-if((ao.air==null)){return dn;
-}let u=(($1=at.air,($1 !=null&&((ap=$1),true)))?ap:0.5);
-return(dn*Math.max(0,Math.min(1,((u - $at(ao.air,0))/($at(ao.air,1)- $at(ao.air,0))))));
+function _23(ar,aw){let $1;{let as_;let dp=(ar.over?aw.over:1);
+if((ar.air==null)){return dp;
+}let u=(($1=aw.air,($1 !=null&&((as_=$1),true)))?as_:0.5);
+return(dp*Math.max(0,Math.min(1,((u - $at(ar.air,0))/($at(ar.air,1)- $at(ar.air,0))))));
 }
 }
-function _24(do_,dp){let $1,$2,$3;{let bS=(-1);
-let bw=0;
-{let aF=0;
-for(;(aF<do_.canopies.length);(aF=(aF + 1|0))){let an=$at(do_.canopies,aF);
-if(($at(an,1)<($at(dp,1)+ 1))){continue;
-}let dn=Math.max(0,Math.min(1,((1.25 -(($1=($at(an,0)- $at(dp,0)),$2=($at(an,2)- $at(dp,2)),Math.sqrt((($1*$1)+($2*$2))))/ $at(an,3)))/ 0.65)));
-if((dn>bw)){($3=[aF,dn],(bS=$3[0]),(bw=$3[1]));
+function _24(dq,dr){let $1,$2,$3;{let bV=(-1);
+let bz=0;
+{let aI=0;
+for(;(aI<dq.canopies.length);(aI=(aI + 1|0))){let aq=$at(dq.canopies,aI);
+if(($at(aq,1)<($at(dr,1)+ 1))){continue;
+}let dp=Math.max(0,Math.min(1,((1.25 -(($1=($at(aq,0)- $at(dr,0)),$2=($at(aq,2)- $at(dr,2)),Math.sqrt((($1*$1)+($2*$2))))/ $at(aq,3)))/ 0.65)));
+if((dp>bz)){($3=[aI,dp],(bV=$3[0]),(bz=$3[1]));
 }}
 }
-return [bS,bw];
+return [bV,bz];
 }
 }
-function _25(bq){{return Math.max(0,Math.min(1,bq));
+function _25(bt){{return Math.max(0,Math.min(1,bt));
 }
 }
-function _26(bh,ap,aq,dq,dr){let $1;{let ab=bh.Inside(ap);
-let y=bh.Inside(aq);
-($1=[0,1],(dq.v=$1[0]),(dr.v=$1[1]));
-{let aF=0;
-for(;(aF<3);(aF=(aF + 1|0))){let ds=((aF===1)?(-0.3):(-$at(bh.size,aF)));
-let dt=$at(bh.size,aF);
-let bD=($at(y,aF)- $at(ab,aF));
-if((Math.abs(bD)<1E-06)){if((($at(ab,aF)<ds)||($at(ab,aF)>dt))){return false;
+function _26(bk,as_,at,ds,dt){let $1;{let ae=bk.Inside(as_);
+let z=bk.Inside(at);
+($1=[0,1],(ds.v=$1[0]),(dt.v=$1[1]));
+{let aI=0;
+for(;(aI<3);(aI=(aI + 1|0))){let du=((aI===1)?(-0.3):(-$at(bk.size,aI)));
+let dv=$at(bk.size,aI);
+let bG=($at(z,aI)- $at(ae,aI));
+if((Math.abs(bG)<1E-06)){if((($at(ae,aI)<du)||($at(ae,aI)>dv))){return false;
 }continue;
 }
-let ao=((ds - $at(ab,aF))/ bD);
-let ck=((dt - $at(ab,aF))/ bD);
-(dq.v=Math.max(dq.v,Math.min(ao,ck)));
-(dr.v=Math.min(dr.v,Math.max(ao,ck)));
+let ar=((du - $at(ae,aI))/ bG);
+let cm=((dv - $at(ae,aI))/ bG);
+(ds.v=Math.max(ds.v,Math.min(ar,cm)));
+(dt.v=Math.min(dt.v,Math.max(ar,cm)));
 }
 }
-return(dq.v<dr.v);
+return(ds.v<dt.v);
 }
 }
-function _27(du){{return(16000*Math.pow(0.02812499925494194,du));
+function _27(dw){{return(16000*Math.pow(0.02812499925494194,dw));
 }
 }
-function _28(bh,ab){{let bS=9;
-for(let bD of bh.doors){{(bS=Math.min(bS,_2b(bD,ab)));
+function _28(bk,ae){{let bV=9;
+for(let bG of bk.doors){{(bV=Math.min(bV,_2b(bG,ae)));
 }}
-return bS;
+return bV;
 }
 }
-function _29(do_,dp,n){let $1,$2,$3;{let dv=0;
-for(let bh of do_.rooms){{let dq,dr;if(!($3=_26(bh,dp,n,($1={v:null}),($2={v:null})),(dq=$1.v),(dr=$2.v),$3)){continue;
-}for(let ck of [dq,dr]){{if(((ck<=0)||(ck>=1))){continue;
-}let dw=_28(bh,[($at(dp,0)+(($at(n,0)- $at(dp,0))*ck)),($at(dp,1)+(($at(n,1)- $at(dp,1))*ck)),($at(dp,2)+(($at(n,2)- $at(dp,2))*ck))]);
-if(bh.Holds(dp)){(dw=Math.min(dw,_28(bh,dp)));
-}(dv=(dv +(0.35 +(0.65*Math.max(0,Math.min(1,((dw - 0.8)/ 2.6)))))));
+function _29(dq,dr,n){let $1,$2,$3;{let dx=0;
+for(let bk of dq.rooms){{let ds,dt;if(!($3=_26(bk,dr,n,($1={v:null}),($2={v:null})),(ds=$1.v),(dt=$2.v),$3)){continue;
+}for(let cm of [ds,dt]){{if(((cm<=0)||(cm>=1))){continue;
+}let dy=_28(bk,[($at(dr,0)+(($at(n,0)- $at(dr,0))*cm)),($at(dr,1)+(($at(n,1)- $at(dr,1))*cm)),($at(dr,2)+(($at(n,2)- $at(dr,2))*cm))]);
+if(bk.Holds(dr)){(dy=Math.min(dy,_28(bk,dr)));
+}(dx=(dx +(0.35 +(0.65*Math.max(0,Math.min(1,((dy - 0.8)/ 2.6)))))));
 }
 }
-if(((dv*0.75)>=1)){return 1;
+if(((dx*0.75)>=1)){return 1;
 }}
 }
-return(dv*0.75);
+return(dx*0.75);
 }
 }
-function _2a(bu,cr,bD,ci){{if((bD>=cr)){return 0;
-}let dx=Math.max(0,Math.min(1,((bD -(cr*0.6))/(cr*0.4))));
-return(((bD<=bu)?1:Math.pow((bu / bD),ci))*(1 -((dx*dx)*(3 -(2*dx)))));
+function _2a(bx,ct,bG,ck){{if((bG>=ct)){return 0;
+}let dz=Math.max(0,Math.min(1,((bG -(ct*0.6))/(ct*0.4))));
+return(((bG<=bx)?1:Math.pow((bx / bG),ck))*(1 -((dz*dz)*(3 -(2*dz)))));
 }
 }
-function _2b(ap,aq){{return Math.sqrt((((($at(ap,0)- $at(aq,0))*($at(ap,0)- $at(aq,0)))+(($at(ap,1)- $at(aq,1))*($at(ap,1)- $at(aq,1))))+(($at(ap,2)- $at(aq,2))*($at(ap,2)- $at(aq,2)))));
+function _2b(as_,at){{return Math.sqrt((((($at(as_,0)- $at(at,0))*($at(as_,0)- $at(at,0)))+(($at(as_,1)- $at(at,1))*($at(as_,1)- $at(at,1))))+(($at(as_,2)- $at(at,2))*($at(as_,2)- $at(at,2)))));
 }
 }
-function _2c(ac,ad){{return Math.sqrt(((ac*ac)+(ad*ad)));
+function _2c(af,ag){{return Math.sqrt(((af*af)+(ag*ag)));
 }
 }
-function _2d(du){{return Math.pow(10,(((-12)*du)/ 20));
+function _2d(dw){{return Math.pow(10,(((-12)*dw)/ 20));
 }
 }
-function _2e(dy,do_,dp,at){let $10,$11,$12,$13,$14;{let dz,bw;const dA=(aF,dC,dD,dn)=>{let $1,$2,$3,$4,$5,$6,$7,$8,$9;{let ao=$at(dy.sounds,aF);
-let df=(ao.place==="round");
-let dB=(df||(ao.place==="canopy"));
-let n=(df?_2j(dy,ao,BigInt((Math.imul(aF,97)+ dC|0)),dD,dp,at):_2i(dy,ao,dC,(dD??new _p()),dp,dz,do_));
+function _2e(dA,dq,dr,aw){let $10,$11,$12,$13,$14;{let dB,bz;const dC=(aI,dE,dF,dp)=>{let $1,$2,$3,$4,$5,$6,$7,$8,$9;{let ar=$at(dA.sounds,aI);
+let dh=(ar.place==="round");
+let dD=(dh||(ar.place==="canopy"));
+let n=(dh?_2j(dA,ar,BigInt((Math.imul(aI,97)+ dE|0)),dF,dr,aw):_2i(dA,ar,dE,(dF??new _p()),dr,dB,dq));
 if((n==null)){return;
-}let cN=(((((ao.level*dn)*((($1=dD)==null?null:$1.loud)??1))*(dB?(df?1:bw):_2a(ao.near,ao.far,_2b(n,dp),ao.steep)))*(ao.wind?($2=at.clock,((0.62 +(0.24*Math.sin((($2*0.19)+(1.7*Math.sin(($2*0.037)))))))+(0.14*Math.sin((($2*0.43)+ 2))))):1))*_23(ao,at));
-if((cN<0.004)){return;
-}let du=(dB?(dE?0.75:0):_29(do_,dp,n));
-let dF=(((!dE&&(dz>=0))&&!dB)&&(($3=($at(n,0)- $at($at(do_.canopies,dz),0)),$4=($at(n,2)- $at($at(do_.canopies,dz),2)),Math.sqrt((($3*$3)+($4*$4))))<$at($at(do_.canopies,dz),3)));
-(cN=(cN*(Math.pow(10,(((-12)*du)/ 20))*(dF?(1 +(0.25*bw)):1))));
-if((cN<0.004)){return;
-}let dG=(dB?0:(dE?0.12:(0.06 +((dF?0.3:0.1)*bw))));
-aQ.push(($5=new _q(),($5.sound=aF),($5.spot=dC),($5.k=((($6=dD)==null?null:$6.k)??0n)),($5.stroke=(dD !=null)),($5.clip=ao.clip),($5.at=n),($5.loud=cN),($5.dull=du),($5.wet=dG),($5.start=((($7=dD)==null?null:$7.start)??0)),($5.pitch=((($8=dD)==null?null:$8.pitch)??1)),($5.take=((($9=dD)==null?null:$9.take)??0)),$5));
+}let cP=(((((ar.level*dp)*((($1=dF)==null?null:$1.loud)??1))*(dD?(dh?1:bz):_2a(ar.near,ar.far,_2b(n,dr),ar.steep)))*(ar.wind?($2=aw.clock,((0.62 +(0.24*Math.sin((($2*0.19)+(1.7*Math.sin(($2*0.037)))))))+(0.14*Math.sin((($2*0.43)+ 2))))):1))*_23(ar,aw));
+if((cP<0.004)){return;
+}let dw=(dD?(dG?0.75:0):_29(dq,dr,n));
+let dH=(((!dG&&(dB>=0))&&!dD)&&(($3=($at(n,0)- $at($at(dq.canopies,dB),0)),$4=($at(n,2)- $at($at(dq.canopies,dB),2)),Math.sqrt((($3*$3)+($4*$4))))<$at($at(dq.canopies,dB),3)));
+(cP=(cP*(Math.pow(10,(((-12)*dw)/ 20))*(dH?(1 +(0.25*bz)):1))));
+if((cP<0.004)){return;
+}let dI=(dD?0:(dG?0.12:(0.06 +((dH?0.3:0.1)*bz))));
+aT.push(($5=new _q(),($5.sound=aI),($5.spot=dE),($5.k=((($6=dF)==null?null:$6.k)??0n)),($5.stroke=(dF !=null)),($5.clip=ar.clip),($5.at=n),($5.loud=cP),($5.dull=dw),($5.wet=dI),($5.start=((($7=dF)==null?null:$7.start)??0)),($5.pitch=((($8=dF)==null?null:$8.pitch)??1)),($5.take=((($9=dF)==null?null:$9.take)??0)),$5));
 return;
 }
 };
-($10=_24(do_,dp),(dz=$10[0]),(bw=$10[1]));
-let dE=$list(do_.rooms).some((v)=>((bh)=>{{return bh.Holds(dp);
+($10=_24(dq,dr),(dB=$10[0]),(bz=$10[1]));
+let dG=$list(dq.rooms).some((v)=>((bk)=>{{return bk.Holds(dr);
 }
 })(v));
-let aQ=[];
-{let aF=0;
-for(;(aF<dy.sounds.length);(aF=(aF + 1|0))){let ao=$at(dy.sounds,aF);
-if((ao.walks !=null)){continue;
-}let dH=dy.clips.get(ao.clip);
-if(!Number.isNaN(ao.when)){let dI;let O=(($11=at.evening,($11 !=null&&((dI=$11),true)))?(dI - ao.when):(-Infinity));
-if(((O>(-0.25))&&(O<$at($at(dH.takes,0),1)))){dA(aF,0,($12=new _p(),($12.k=BigInt(at.jumps)),($12.start=(at.clock - O)),($12.pitch=1),($12.loud=1),$12),1);
+let aT=[];
+{let aI=0;
+for(;(aI<dA.sounds.length);(aI=(aI + 1|0))){let ar=$at(dA.sounds,aI);
+if((ar.walks !=null)){continue;
+}let dJ=dA.clips.get(ar.clip);
+if(!Number.isNaN(ar.when)){let dK;let R=(($11=aw.evening,($11 !=null&&((dK=$11),true)))?(dK - ar.when):(-Infinity));
+if(((R>(-0.25))&&(R<$at($at(dJ.takes,0),1)))){dC(aI,0,($12=new _p(),($12.k=BigInt(aw.jumps)),($12.start=(aw.clock - R)),($12.pitch=1),($12.loud=1),$12),1);
 }continue;
 }
-let dJ=((ao.high !=null)?_22(ao.high,$at(dp,1)):1);
-if((dJ<=0)){continue;
-}{let dC=0;
-for(;(dC<((($13=ao.at)==null?null:$13.length)??((($14=ao.paths)==null?null:$14.length)??1)));(dC=(dC + 1|0))){if((dH.takes==null)){dA(aF,dC,null,((_2k(ao.hours,at.hour)*((ao.wet !=null)?($at(ao.wet,0)+(($at(ao.wet,1)- $at(ao.wet,0))*at.wet)):1))*dJ));
+let dL=((ar.high !=null)?_22(ar.high,$at(dr,1)):1);
+if((dL<=0)){continue;
+}{let dE=0;
+for(;(dE<((($13=ar.at)==null?null:$13.length)??((($14=ar.paths)==null?null:$14.length)??1)));(dE=(dE + 1|0))){if((dJ.takes==null)){dC(aI,dE,null,((_2k(ar.hours,aw.hour)*((ar.wet !=null)?($at(ar.wet,0)+(($at(ar.wet,1)- $at(ar.wet,0))*aw.wet)):1))*dL));
 continue;
 }
-let dK=($most($list(dH.takes),((ck)=>{{return $at(ck,1);
+let dM=($most($list(dJ.takes),((cm)=>{{return $at(cm,1);
 }
 }))*1.3);
-for(let av of _2l(dy,aF,dC,(at.clock - dK),(at.clock + 0.25),at,dJ)){{if(((av.start +($at($at(dH.takes,av.take),1)/ av.pitch))>at.clock)){dA(aF,dC,av,1);
+for(let ay of _2l(dA,aI,dE,(aw.clock - dM),(aw.clock + 0.25),aw,dL)){{if(((ay.start +($at($at(dJ.takes,ay.take),1)/ ay.pitch))>aw.clock)){dC(aI,dE,ay,1);
 }}}
 }
 }
 }
 }
-return $list($list($then($order(aQ,((bq)=>{{return bq.loud;
+return $list($list($then($order(aT,((bt)=>{{return bt.loud;
 }
-}),-1),((bq)=>{{return bq.Key;
+}),-1),((bt)=>{{return bt.Key;
 }
 }),1)).slice(0,Math.max(0,12))).slice().map($copy);
 }
 }
-function _2f(ar,ap,aq,cs){{{let bN=(((((((Math.imul((ar>>>0),374761393)>>>0)^(Math.imul((ap>>>0),668265263)>>>0))>>>0)^(Math.imul((aq>>>0),1274126177)>>>0))>>>0)^(Math.imul((cs>>>0),1103515245)>>>0))>>>0);
-(bN=(Math.imul(((bN ^(bN>>>15))>>>0),2246822519)>>>0));
-(bN=(Math.imul(((bN ^(bN>>>13))>>>0),3266489917)>>>0));
-return(((bN ^(bN>>>16))>>>0)/ 4294967296);
+function _2f(au,as_,at,cu){{{let bQ=(((((((Math.imul((au>>>0),374761393)>>>0)^(Math.imul((as_>>>0),668265263)>>>0))>>>0)^(Math.imul((at>>>0),1274126177)>>>0))>>>0)^(Math.imul((cu>>>0),1103515245)>>>0))>>>0);
+(bQ=(Math.imul(((bQ ^(bQ>>>15))>>>0),2246822519)>>>0));
+(bQ=(Math.imul(((bQ ^(bQ>>>13))>>>0),3266489917)>>>0));
+return(((bQ ^(bQ>>>16))>>>0)/ 4294967296);
 }
 }
 }
-function _2g(aG,ab){let $1;{let bS=$at(aG,0);
-let bI=Infinity;
-{let aF=1;
-for(;(aF<aG.length);(aF=(aF + 1|0))){let ap=$at(aG,(aF - 1|0));
-let aq=$at(aG,aF);
-let ac=($at(aq,0)- $at(ap,0));
-let bp=($at(aq,1)- $at(ap,1));
-let ad=($at(aq,2)- $at(ap,2));
-let dL=((ac*ac)+(ad*ad));
-let ck=Math.max(0,Math.min(1,(((($at(ab,0)- $at(ap,0))*ac)+(($at(ab,2)- $at(ap,2))*ad))/((dL===0)?1:dL))));
-let y=[($at(ap,0)+(ac*ck)),($at(ap,1)+(bp*ck)),($at(ap,2)+(ad*ck))];
-let dM=_2b(y,ab);
-if((dM<bI)){($1=[y,dM],(bS=$1[0]),(bI=$1[1]));
+function _2g(aJ,ae){let $1;{let bV=$at(aJ,0);
+let bL=Infinity;
+{let aI=1;
+for(;(aI<aJ.length);(aI=(aI + 1|0))){let as_=$at(aJ,(aI - 1|0));
+let at=$at(aJ,aI);
+let af=($at(at,0)- $at(as_,0));
+let bs=($at(at,1)- $at(as_,1));
+let ag=($at(at,2)- $at(as_,2));
+let dN=((af*af)+(ag*ag));
+let cm=Math.max(0,Math.min(1,(((($at(ae,0)- $at(as_,0))*af)+(($at(ae,2)- $at(as_,2))*ag))/((dN===0)?1:dN))));
+let z=[($at(as_,0)+(af*cm)),($at(as_,1)+(bs*cm)),($at(as_,2)+(ag*cm))];
+let dO=_2b(z,ae);
+if((dO<bL)){($1=[z,dO],(bV=$1[0]),(bL=$1[1]));
 }}
 }
-return bS;
+return bV;
 }
 }
-function _2h(aG,ab){{return _2b(_2g(aG,ab),ab);
+function _2h(aJ,ae){{return _2b(_2g(aJ,ae),ae);
 }
 }
-function _2i(dy,ao,dC,dN,dp,dz,do_){{if((ao.at !=null)){return $at(ao.at,dC);
-}if((ao.line !=null)){return _2g(ao.line,dp);
-}if((ao.paths !=null)){let ap=$at($at(ao.paths,dC),0);
-let aq=$at($at(ao.paths,dC),1);
-return [($at(ap,0)+(($at(aq,0)- $at(ap,0))*dN.along)),($at(ap,1)+(($at(aq,1)- $at(ap,1))*dN.along)),($at(ap,2)+(($at(aq,2)- $at(ap,2))*dN.along))];
+function _2i(dA,ar,dE,dP,dr,dB,dq){{if((ar.at !=null)){return $at(ar.at,dE);
+}if((ar.line !=null)){return _2g(ar.line,dr);
+}if((ar.paths !=null)){let as_=$at($at(ar.paths,dE),0);
+let at=$at($at(ar.paths,dE),1);
+return [($at(as_,0)+(($at(at,0)- $at(as_,0))*dP.along)),($at(as_,1)+(($at(at,1)- $at(as_,1))*dP.along)),($at(as_,2)+(($at(at,2)- $at(as_,2))*dP.along))];
 }
-if((dz<0)){return null;
-}let an=$at(do_.canopies,dz);
-if((ao.place !=="rim")){return [($at(an,0)+(($at(dp,0)- $at(an,0))*0.6)),$at(an,1),($at(an,2)+(($at(dp,2)- $at(an,2))*0.6))];
-}let cp=(Math.atan2(($at(dp,2)- $at(an,2)),($at(dp,0)- $at(an,0)))+(2.4*(_2m(dy.seed,BigInt(dz),dN.k,9)- 0.5)));
-return [($at(an,0)+(Math.cos(cp)*$at(an,3))),($at(dp,1)- 1.4),($at(an,2)+(Math.sin(cp)*$at(an,3)))];
-}
-}
-function _2j(dy,ao,bX,dD,dp,at){let $1;{let av;if(((ao.scattered>0)&&($1=dD,($1 !=null&&((av=$1),true))))){let cp=(6.283185307179586*_2m(dy.seed,bX,av.k,9));
-let dM=(ao.scattered*(1 +(1.5*_2m(dy.seed,bX,av.k,11))));
-return [($at(dp,0)+(Math.sin(cp)*dM)),($at(dp,1)+(dM*((0.9*_2m(dy.seed,bX,av.k,12))- 0.35))),($at(dp,2)+(Math.cos(cp)*dM))];
-}
-return(((ao.air==null)||(at.from==null))?dp:[($at(dp,0)+($at(at.from,0)*2)),($at(dp,1)+($at(at.from,1)*2)),($at(dp,2)+($at(at.from,2)*2))]);
+if((dB<0)){return null;
+}let aq=$at(dq.canopies,dB);
+if((ar.place !=="rim")){return [($at(aq,0)+(($at(dr,0)- $at(aq,0))*0.6)),$at(aq,1),($at(aq,2)+(($at(dr,2)- $at(aq,2))*0.6))];
+}let cr=(Math.atan2(($at(dr,2)- $at(aq,2)),($at(dr,0)- $at(aq,0)))+(2.4*(_2m(dA.seed,BigInt(dB),dP.k,9)- 0.5)));
+return [($at(aq,0)+(Math.cos(cr)*$at(aq,3))),($at(dr,1)- 1.4),($at(aq,2)+(Math.sin(cr)*$at(aq,3)))];
 }
 }
-function _2k(dO,dP){{if((dO==null)){return 1;
-}let bN=(((dP % 24)+ 24)% 24);
-{let aF=0;
-for(;(aF<dO.length);(aF=(aF + 1|0))){let ap=$at(dO,aF);
-let aq=$at(dO,$rem((aF + 1|0),dO.length));
-let dK=((($at(aq,0)- $at(ap,0))+ 24)% 24);
-let dI=(((bN - $at(ap,0))+ 24)% 24);
-if((dK===0)){(dK=24);
-}if((dI<=dK)){return($at(ap,1)+((($at(aq,1)- $at(ap,1))*dI)/ dK));
+function _2j(dA,ar,H,dF,dr,aw){let $1;{let ay;if(((ar.scattered>0)&&($1=dF,($1 !=null&&((ay=$1),true))))){let cr=(6.283185307179586*_2m(dA.seed,H,ay.k,9));
+let dO=(ar.scattered*(1 +(1.5*_2m(dA.seed,H,ay.k,11))));
+return [($at(dr,0)+(Math.sin(cr)*dO)),($at(dr,1)+(dO*((0.9*_2m(dA.seed,H,ay.k,12))- 0.35))),($at(dr,2)+(Math.cos(cr)*dO))];
+}
+return(((ar.air==null)||(aw.from==null))?dr:[($at(dr,0)+($at(aw.from,0)*2)),($at(dr,1)+($at(aw.from,1)*2)),($at(dr,2)+($at(aw.from,2)*2))]);
+}
+}
+function _2k(dQ,dR){{if((dQ==null)){return 1;
+}let bQ=(((dR % 24)+ 24)% 24);
+{let aI=0;
+for(;(aI<dQ.length);(aI=(aI + 1|0))){let as_=$at(dQ,aI);
+let at=$at(dQ,$rem((aI + 1|0),dQ.length));
+let dM=((($at(at,0)- $at(as_,0))+ 24)% 24);
+let dK=(((bQ - $at(as_,0))+ 24)% 24);
+if((dM===0)){(dM=24);
+}if((dK<=dM)){return($at(as_,1)+((($at(at,1)- $at(as_,1))*dK)/ dM));
 }}
 }
 return 0;
 }
 }
-function _2l(dy,aF,dC,cj,aa,at,dJ){let $1,$2;{let ao=$at(dy.sounds,aF);
-let dQ=[];
-let bX=BigInt((Math.imul(aF,97)+ dC|0));
-let dR=(($1=ao.paths)==null?null:$at($1,dC));
-let K=((dR !=null)?(_2b($at(dR,0),$at(dR,1))/ ao.pace):((ao.bout !=null)?$at(ao.bout,0):0));
-let df=((K>0)?(K +((ao.rests>=0)?ao.rests:$at(ao.bout,1))):0);
-let dn=(((_2k(ao.hours,at.hour)*((ao.wet !=null)?($at(ao.wet,0)+(($at(ao.wet,1)- $at(ao.wet,0))*at.wet)):1))*(ao.stirred?at.stirred:1))*dJ);
-let cc=(dy.clips.get(ao.clip).takes.length>>1);
-let dS=((ao.pitch !=null)?$at(ao.pitch,0):0.95);
-let h=((ao.pitch !=null)?$at(ao.pitch,1):1.06);
-{let av=$l($dl(Math.floor((cj / ao.every)))- 1n);
-for(;((Number(av)*ao.every)<=aa);(av=$l(av + 1n))){let dT=((Number(av)+(ao.loose*_2m(dy.seed,bX,av,1)))*ao.every);
-if(((dT<cj)||(dT>aa))){continue;
+function _2l(dA,aI,dE,cl,ad,aw,dL){let $1,$2;{let ar=$at(dA.sounds,aI);
+let dS=[];
+let H=BigInt((Math.imul(aI,97)+ dE|0));
+let dT=(($1=ar.paths)==null?null:$at($1,dE));
+let N=((dT !=null)?(_2b($at(dT,0),$at(dT,1))/ ar.pace):((ar.bout !=null)?$at(ar.bout,0):0));
+let dh=((N>0)?(N +((ar.rests>=0)?ar.rests:$at(ar.bout,1))):0);
+let dp=(((_2k(ar.hours,aw.hour)*((ar.wet !=null)?($at(ar.wet,0)+(($at(ar.wet,1)- $at(ar.wet,0))*aw.wet)):1))*(ar.stirred?aw.stirred:1))*dL);
+let ce=(dA.clips.get(ar.clip).takes.length>>1);
+let dU=((ar.pitch !=null)?$at(ar.pitch,0):0.95);
+let h=((ar.pitch !=null)?$at(ar.pitch,1):1.06);
+{let ay=$l($dl(Math.floor((cl / ar.every)))- 1n);
+for(;((Number(ay)*ar.every)<=ad);(ay=$l(ay + 1n))){let dV=((Number(ay)+(ar.loose*_2m(dA.seed,H,ay,1)))*ar.every);
+if(((dV<cl)||(dV>ad))){continue;
 }let f=0;
-let dU=_2m(dy.seed,bX,av,2);
-if((df>0)){let dV=(dT +(df*_2m(dy.seed,bX,0n,3)));
-let dW=$dl(Math.floor((dV / df)));
-(f=((dV -(Number(dW)*df))/ K));
+let dW=_2m(dA.seed,H,ay,2);
+if((dh>0)){let dX=(dV +(dh*_2m(dA.seed,H,0n,3)));
+let dY=$dl(Math.floor((dX / dh)));
+(f=((dX -(Number(dY)*dh))/ N));
 if((f>1)){continue;
-}if((_2m(dy.seed,bX,dW,4)<0.5)){(f=(1 - f));
-}(dU=_2m(dy.seed,bX,dW,5));
+}if((_2m(dA.seed,H,dY,4)<0.5)){(f=(1 - f));
+}(dW=_2m(dA.seed,H,dY,5));
 }
-if((dU>=dn)){continue;
-}dQ.push(($2=new _p(),($2.spot=dC),($2.k=av),($2.start=dT),($2.along=f),($2.take=((cc>0)?(Math.imul(Number(BigInt.asIntN(32,(av&1n))),cc)+ $i(Math.floor((_2m(dy.seed,bX,av,6)*cc)))|0):0)),($2.pitch=(dS +((h - dS)*_2m(dy.seed,bX,av,7)))),($2.loud=(0.72 +(0.28*_2m(dy.seed,bX,av,8)))),$2));
+if((dW>=dp)){continue;
+}dS.push(($2=new _p(),($2.spot=dE),($2.k=ay),($2.start=dV),($2.along=f),($2.take=((ce>0)?(Math.imul(Number(BigInt.asIntN(32,(ay&1n))),ce)+ $i(Math.floor((_2m(dA.seed,H,ay,6)*ce)))|0):0)),($2.pitch=(dU +((h - dU)*_2m(dA.seed,H,ay,7)))),($2.loud=(0.72 +(0.28*_2m(dA.seed,H,ay,8)))),$2));
 }
 }
-return dQ;
+return dS;
 }
 }
-function _2m(ar,ap,aq,cs){{return _2f(ar,Number(BigInt.asIntN(32,ap)),Number(BigInt.asIntN(32,aq)),cs);
+function _2m(au,as_,at,cu){{return _2f(au,Number(BigInt.asIntN(32,as_)),Number(BigInt.asIntN(32,at)),cu);
 }
 }
-function _2n(aC){{return((0.62 +(0.24*Math.sin(((aC*0.19)+(1.7*Math.sin((aC*0.037)))))))+(0.14*Math.sin(((aC*0.43)+ 2))));
+function _2n(aF){{return((0.62 +(0.24*Math.sin(((aF*0.19)+(1.7*Math.sin((aF*0.037)))))))+(0.14*Math.sin(((aF*0.43)+ 2))));
 }
 }
-function _2o(bi){{return Math.abs(bi);
+function _2o(bl){{return Math.abs(bl);
 }
 }
-function _2p(bp,ac){{return $f(Math.atan2(bp,ac));
+function _2p(bs,af){{return $f(Math.atan2(bs,af));
 }
 }
-function _2q(bi){{return $f(Math.ceil(bi));
+function _2q(bl){{return $f(Math.ceil(bl));
 }
 }
-function _2r(dX,dY,dZ){{if((dX<dY)){(dX=dY);
-}else{if((dX>dZ)){(dX=dZ);
-}}return dX;
+function _2r(dZ,ea,eb){{if((dZ<ea)){(dZ=ea);
+}else{if((dZ>eb)){(dZ=eb);
+}}return dZ;
 }
 }
-function _2s(dX,dY,dZ){{if((dX<dY)){(dX=dY);
-}else{if((dX>dZ)){(dX=dZ);
-}}return dX;
+function _2s(dZ,ea,eb){{if((dZ<ea)){(dZ=ea);
+}else{if((dZ>eb)){(dZ=eb);
+}}return dZ;
 }
 }
-function _2t(dX){{if((dX<0)){return 0;
-}if((dX>1)){return 1;
-}return dX;
+function _2t(dZ){{if((dZ<0)){return 0;
+}if((dZ>1)){return 1;
+}return dZ;
 }
 }
-function _2u(bi){{return $f(Math.cos(bi));
+function _2u(bl){{return $f(Math.cos(bl));
 }
 }
-function _2v(ea,eb){let $1;{let ec=($1=$f(eb - ea),_2r($f($1 - $f($f(Math.floor($f($1 / 360)))*360)),0,360));
-if((ec>180)){(ec=$f(ec - 360));
-}return ec;
+function _2v(ec,ed){let $1;{let ee=($1=$f(ed - ec),_2r($f($1 - $f($f(Math.floor($f($1 / 360)))*360)),0,360));
+if((ee>180)){(ee=$f(ee - 360));
+}return ee;
 }
 }
-function _2w(ed){{return $f(Math.exp(ed));
+function _2w(ef){{return $f(Math.exp(ef));
 }
 }
-function _2x(bi){{return $f(Math.floor(bi));
+function _2x(bl){{return $f(Math.floor(bl));
 }
 }
-function _2y(bi){{return $i(Math.floor(bi));
+function _2y(bl){{return $i(Math.floor(bl));
 }
 }
-function _2z(dX){{return((dX<=0.040449999272823334)?$f(dX / 12.920000076293945):$f(Math.pow($f($f(dX + 0.054999999701976776)/ 1.0549999475479126),2.4000000953674316)));
+function _2z(dZ){{return((dZ<=0.040449999272823334)?$f(dZ / 12.920000076293945):$f(Math.pow($f($f(dZ + 0.054999999701976776)/ 1.0549999475479126),2.4000000953674316)));
 }
 }
-function _30(ap,aq,ck){{return $f(ap + $f($f(aq - ap)*_2t(ck)));
+function _30(as_,at,cm){{return $f(as_ + $f($f(at - as_)*_2t(cm)));
 }
 }
-function _31(ap,aq){{return((ap>aq)?ap:aq);
+function _31(as_,at){{return((as_>at)?as_:at);
 }
 }
-function _32(ap,aq){{return((ap>aq)?ap:aq);
+function _32(as_,at){{return((as_>at)?as_:at);
 }
 }
-function _33(ap,aq){{return((ap<aq)?ap:aq);
+function _33(as_,at){{return((as_<at)?as_:at);
 }
 }
-function _34(ea,eb,ee){{return((Math.abs($f(eb - ea))<=ee)?eb:$f(ea + $f((($f(eb - ea)>=0)?1:(-1))*ee)));
+function _34(ec,ed,eg){{return((Math.abs($f(ed - ec))<=eg)?ed:$f(ec + $f((($f(ed - ec)>=0)?1:(-1))*eg)));
 }
 }
-function _35(bi,ab){{return $f(Math.pow(bi,ab));
+function _35(bl,ae){{return $f(Math.pow(bl,ae));
 }
 }
-function _36(ck,ef){{return _2r($f(ck - $f($f(Math.floor($f(ck / ef)))*ef)),0,ef);
+function _36(cm,eh){{return _2r($f(cm - $f($f(Math.floor($f(cm / eh)))*eh)),0,eh);
 }
 }
-function _37(bi){{return $i($round(bi));
+function _37(bl){{return $i($round(bl));
 }
 }
-function _38(bi){{return((bi>=0)?1:(-1));
+function _38(bl){{return((bl>=0)?1:(-1));
 }
 }
-function _39(bi){{return $f(Math.sin(bi));
+function _39(bl){{return $f(Math.sin(bl));
 }
 }
-function _3a(bi){{return $f(Math.sqrt(bi));
+function _3a(bl){{return $f(Math.sqrt(bl));
 }
 }
-function _3b(eg,eh){{return $f($f(eg.x*eh.x)+ $f(eg.y*eh.y));
+function _3b(ei,ej){{return $f($f(ei.x*ej.x)+ $f(ei.y*ej.y));
 }
 }
-function _3c(ap,aq,ck){{(ck=_2t(ck));
-return new _s().$new($f(ap.x + $f($f(aq.x - ap.x)*ck)),$f(ap.y + $f($f(aq.y - ap.y)*ck)));
+function _3c(as_,at,cm){{(cm=_2t(cm));
+return new _s().$new($f(as_.x + $f($f(at.x - as_.x)*cm)),$f(as_.y + $f($f(at.y - as_.y)*cm)));
 }
 }
-function _3d(ap,bD){{return new _s().$new($f(ap.x*bD),$f(ap.y*bD));
+function _3d(as_,bG){{return new _s().$new($f(as_.x*bG),$f(as_.y*bG));
 }
 }
-function _3e(ap,aq){{return new _s().$new($f(ap.x + aq.x),$f(ap.y + aq.y));
+function _3e(as_,at){{return new _s().$new($f(as_.x + at.x),$f(as_.y + at.y));
 }
 }
-function _3f(ap){{return new _s().$new((-ap.x),(-ap.y));
+function _3f(as_){{return new _s().$new((-as_.x),(-as_.y));
 }
 }
-function _3g(ap,aq){{return new _s().$new($f(ap.x - aq.x),$f(ap.y - aq.y));
+function _3g(as_,at){{return new _s().$new($f(as_.x - at.x),$f(as_.y - at.y));
 }
 }
-function _3h(ap,bD){{return new _s().$new($f(ap.x / bD),$f(ap.y / bD));
+function _3h(as_,bG){{return new _s().$new($f(as_.x / bG),$f(as_.y / bG));
 }
 }
 function _3i(){{return new _s().$new(0,0);
 }
 }
-function _3j(eg,eh){{return $f($f($f(eg.x*eh.x)+ $f(eg.y*eh.y))+ $f(eg.z*eh.z));
+function _3j(ei,ej){{return $f($f($f(ei.x*ej.x)+ $f(ei.y*ej.y))+ $f(ei.z*ej.z));
 }
 }
-function _3k(ap,aq,ck){{(ck=_2t(ck));
-return new _t().$new_Single_Single_Single($f(ap.x + $f($f(aq.x - ap.x)*ck)),$f(ap.y + $f($f(aq.y - ap.y)*ck)),$f(ap.z + $f($f(aq.z - ap.z)*ck)));
+function _3k(as_,at,cm){{(cm=_2t(cm));
+return new _t().$new_Single_Single_Single($f(as_.x + $f($f(at.x - as_.x)*cm)),$f(as_.y + $f($f(at.y - as_.y)*cm)),$f(as_.z + $f($f(at.z - as_.z)*cm)));
 }
 }
-function _3l(ap,bD){{return new _t().$new_Single_Single_Single($f(ap.x*bD),$f(ap.y*bD),$f(ap.z*bD));
+function _3l(as_,bG){{return new _t().$new_Single_Single_Single($f(as_.x*bG),$f(as_.y*bG),$f(as_.z*bG));
 }
 }
-function _3m(ap,aq){{return new _t().$new_Single_Single_Single($f(ap.x + aq.x),$f(ap.y + aq.y),$f(ap.z + aq.z));
+function _3m(as_,at){{return new _t().$new_Single_Single_Single($f(as_.x + at.x),$f(as_.y + at.y),$f(as_.z + at.z));
 }
 }
-function _3n(ap,aq){{return new _t().$new_Single_Single_Single($f(ap.x - aq.x),$f(ap.y - aq.y),$f(ap.z - aq.z));
+function _3n(as_,at){{return new _t().$new_Single_Single_Single($f(as_.x - at.x),$f(as_.y - at.y),$f(as_.z - at.z));
 }
 }
-function _3o(ap,bD){{return new _t().$new_Single_Single_Single($f(ap.x / bD),$f(ap.y / bD),$f(ap.z / bD));
+function _3o(as_,bG){{return new _t().$new_Single_Single_Single($f(as_.x / bG),$f(as_.y / bG),$f(as_.z / bG));
 }
 }
-function _3p(f,ei){{let ds=0;
-let dt=(f.length - 1|0);
-{while((((dt - ds|0)>1))){let ej=((ds + dt|0)/ 2|0);
-if(($at(f,ej)<=ei)){(ds=ej);
-}else{(dt=ej);
+function _3p(f,ek){{let du=0;
+let dv=(f.length - 1|0);
+{while((((dv - du|0)>1))){let el=((du + dv|0)/ 2|0);
+if(($at(f,el)<=ek)){(du=el);
+}else{(dv=el);
 }}
 }
-let cz=$f($at(f,dt)- $at(f,ds));
-return [ds,((cz>9.999999747378752E-06)?$f($f(ei - $at(f,ds))/ cz):0)];
+let cB=$f($at(f,dv)- $at(f,du));
+return [du,((cB>9.999999747378752E-06)?$f($f(ek - $at(f,du))/ cB):0)];
 }
 }
-function _3q(dp,cj,ek){let $1,$2,$3,$4,$5,$6;{let dS=0;
+function _3q(dr,cl,em){let $1,$2,$3,$4,$5,$6;{let dU=0;
 let h=0;
-let dL=0;
-for(let el of _4e){{let em=Math.cos(el);
-(dS=(dS +(em*($1=_3r(dp,_3v(cj,el,0.05999999865889549),45,ek),$2=Math.max(0,Math.min(1,$1)),(($2*$2)*(3 -(2*$2)))))));
-(h=(h +(em*($3=_3r(dp,_3v(cj,el,0.5),45,ek),$4=Math.max(0,Math.min(1,$3)),(($4*$4)*(3 -(2*$4)))))));
-(dL=(dL + em));
+let dN=0;
+for(let en of _4e){{let eo=Math.cos(en);
+(dU=(dU +(eo*($1=_3r(dr,_3v(cl,en,0.05999999865889549),45,em),$2=Math.max(0,Math.min(1,$1)),(($2*$2)*(3 -(2*$2)))))));
+(h=(h +(eo*($3=_3r(dr,_3v(cl,en,0.5),45,em),$4=Math.max(0,Math.min(1,$3)),(($4*$4)*(3 -(2*$4)))))));
+(dN=(dN + eo));
 }
 }
-let dB=(((dS*0.6200000047683716)+(h*0.3799999952316284))/ dL);
-let co=_3r(dp,_3v(cj,3.141592653589793,0.05999999865889549),9,ek);
-let en=((Math.sqrt((_3u(dp,cj,1.5707963267948966,ek)*_3u(dp,cj,(-1.5707963267948966),ek)))*dB)*($5=Math.max(0,Math.min(1,co)),(($5*$5)*(3 -(2*$5)))));
-let cU=_3s(dp,_3v(cj,0,0),ek);
-let w=cU;
-{let av=1;
-for(;(av<4);(av=(av + 1|0))){(w=(w + _3s(dp,_3v(cj,((av*0.5)*3.141592653589793),0),ek)));
+let dD=(((dU*0.6200000047683716)+(h*0.3799999952316284))/ dN);
+let cq=_3r(dr,_3v(cl,3.141592653589793,0.05999999865889549),9,em);
+let ep=((Math.sqrt((_3u(dr,cl,1.5707963267948966,em)*_3u(dr,cl,(-1.5707963267948966),em)))*dD)*($5=Math.max(0,Math.min(1,cq)),(($5*$5)*(3 -(2*$5)))));
+let cW=_3s(dr,_3v(cl,0,0),em);
+let x=cW;
+{let ay=1;
+for(;(ay<4);(ay=(ay + 1|0))){(x=(x + _3s(dr,_3v(cl,((ay*0.5)*3.141592653589793),0),em)));
 }}
-return($6=new _u(),($6.open=dB),($6.squeezed=en),($6.over=(w / 4)),($6.speed=((((0.07000000029802322 +(0.9299999997019768*dB))*(1 +(0.75*en)))*(1 +((0.3499999940395355*cU)*dB)))*(1 -((0.5*(1 - co))*dB)))),$6);
+return($6=new _u(),($6.open=dD),($6.squeezed=ep),($6.over=(x / 4)),($6.speed=((((0.07000000029802322 +(0.9299999997019768*dD))*(1 +(0.75*ep)))*(1 +((0.3499999940395355*cW)*dD)))*(1 -((0.5*(1 - cq))*dD)))),$6);
 }
 }
-function _3r(dp,cp,bb,ek){{return(Math.min(bb,ek(dp,cp,bb))/ bb);
+function _3r(dr,cr,be,em){{return(Math.min(be,em(dr,cr,be))/ be);
 }
 }
-function _3s(dp,cp,ek){let $1,$2;{if((ek(dp,cp,3)<3)){return 0;
-}let bg=[($at(dp,0)+($at(cp,0)*3)),($at(dp,1)+($at(cp,1)*3)),($at(dp,2)+($at(cp,2)*3))];
-return($1=_3r(bg,[0,(-1),0],40,ek),$2=Math.max(0,Math.min(1,$1)),(($2*$2)*(3 -(2*$2))));
+function _3s(dr,cr,em){let $1,$2;{if((em(dr,cr,3)<3)){return 0;
+}let bj=[($at(dr,0)+($at(cr,0)*3)),($at(dr,1)+($at(cr,1)*3)),($at(dr,2)+($at(cr,2)*3))];
+return($1=_3r(bj,[0,(-1),0],40,em),$2=Math.max(0,Math.min(1,$1)),(($2*$2)*(3 -(2*$2))));
 }
 }
-function _3t(bq){{let an=Math.max(0,Math.min(1,bq));
-return((an*an)*(3 -(2*an)));
+function _3t(bt){{let aq=Math.max(0,Math.min(1,bt));
+return((aq*aq)*(3 -(2*aq)));
 }
 }
-function _3u(dp,cj,el,ek){let $1;{let eo=0;
-for(let dM of _4f){{(eo=(eo +(1 - _3r(dp,_3v(cj,(el + dM),0),24,ek))));
+function _3u(dr,cl,en,em){let $1;{let eq=0;
+for(let dO of _4f){{(eq=(eq +(1 - _3r(dr,_3v(cl,(en + dO),0),24,em))));
 }}
-return($1=Math.max(0,Math.min(1,((eo / _4f.length)*1.5))),(($1*$1)*(3 -(2*$1))));
+return($1=Math.max(0,Math.min(1,((eq / _4f.length)*1.5))),(($1*$1)*(3 -(2*$1))));
 }
 }
-function _3v(cj,el,af){{let ao=Math.sin(el);
-let an=Math.cos(el);
-let as_=Math.cos(af);
-return [((($at(cj,0)*an)+($at(cj,2)*ao))*as_),Math.sin(af),((($at(cj,2)*an)-($at(cj,0)*ao))*as_)];
+function _3v(cl,en,ai){{let ar=Math.sin(en);
+let aq=Math.cos(en);
+let av=Math.cos(ai);
+return [((($at(cl,0)*aq)+($at(cl,2)*ar))*av),Math.sin(ai),((($at(cl,2)*aq)-($at(cl,0)*ar))*av)];
 }
 }
-function _3w(w){let $1;{return($1=$f(_2r(w,2,600)/ 10),$f(Math.pow($1,0.14300000667572021)));
+function _3w(x){let $1;{return($1=$f(_2r(x,2,600)/ 10),$f(Math.pow($1,0.14300000667572021)));
 }
 }
-function _3x(ap,aq){{return $f($f(((ap>aq)?ap:aq)+ 0.05000000074505806)/ $f(((ap<aq)?ap:aq)+ 0.05000000074505806));
+function _3x(as_,at){{return $f($f(((as_>at)?as_:at)+ 0.05000000074505806)/ $f(((as_<at)?as_:at)+ 0.05000000074505806));
 }
 }
-function _3y(aG,ep){let $1,$2,$3,$4,$5;{let eq=new _x();
-let aQ=aG.words;
-let er=aG.wide;
-let es=aG.space;
-let et=(-es);
-for(let eu of er){{(et=$f(et + $f(eu + es)));
+function _3y(aJ,er){let $1,$2,$3,$4,$5;{let es=new _x();
+let aT=aJ.words;
+let et=aJ.wide;
+let eu=aJ.space;
+let ev=(-eu);
+for(let ew of et){{(ev=$f(ev + $f(ew + eu)));
 }}
-let ac=0;
-let ev=(-1);
-let cO=0;
-let ew=0;
-let ex=0;
+let af=0;
+let ex=(-1);
+let cQ=0;
 let ey=0;
-{let aF=0;
-for(;(aF<aQ.length);(aF=(aF + 1|0))){let ez=((aF>0)&&_41($at(aQ,(aF - 1|0))));
-if(ez){(ew=(ew + 1|0));
-}if((((ev<0)||($f($f(ac + es)+ $at(er,aF))>ep))||((ez&&(ac>$f(ep*0.44999998807907104)))&&(et>$f(ep*0.30000001192092896))))){if(((ev>=0)&&ez)){(ex=(ex + 1|0));
-}(ev=(ev + 1|0));
-eq.rows.push(0);
-(ac=(-es));
-(ey=0);
+let ez=0;
+let eA=0;
+{let aI=0;
+for(;(aI<aT.length);(aI=(aI + 1|0))){let eB=((aI>0)&&_41($at(aT,(aI - 1|0))));
+if(eB){(ey=(ey + 1|0));
+}if((((ex<0)||($f($f(af + eu)+ $at(et,aI))>er))||((eB&&(af>$f(er*0.44999998807907104)))&&(ev>$f(er*0.30000001192092896))))){if(((ex>=0)&&eB)){(ez=(ez + 1|0));
+}(ex=(ex + 1|0));
+es.rows.push(0);
+(af=(-eu));
+(eA=0);
 }
-(ac=$f(ac + es));
-let eA=((_1m($at(aQ,aF))>0)?cO:($1=(cO - 1|0),((0>$1)?0:$1)));
-eq.parts.push(($2=new _10(),($2.row=ev),($2.word=eA),($2.from=ac),($2.to=$f(ac + $at(er,aF))),$2));
-if((aG.advance==null)){(ac=$f(ac + $at(er,aF)));
-}else{for(let an of $chars($at(aQ,aF))){{eq.letters.push(($3=new _y(),($3.c=an),($3.x=ac),($3.row=ev),($3.word=eA),($3.part=aF),$3));
-(ac=$f(ac + aG.advance(an)));
+(af=$f(af + eu));
+let eC=((_1m($at(aT,aI))>0)?cQ:($1=(cQ - 1|0),((0>$1)?0:$1)));
+es.parts.push(($2=new _10(),($2.row=ex),($2.word=eC),($2.from=af),($2.to=$f(af + $at(et,aI))),$2));
+if((aJ.advance==null)){(af=$f(af + $at(et,aI)));
+}else{for(let aq of $chars($at(aT,aI))){{es.letters.push(($3=new _y(),($3.c=aq),($3.x=af),($3.row=ex),($3.word=eC),($3.part=aI),$3));
+(af=$f(af + aJ.advance(aq)));
 }
 }
-}$put(eq.rows,ev,ac);
-(et=$f(et - $f($at(er,aF)+ es)));
-(ey=(ey + 1|0));
-if((_1m($at(aQ,aF))>0)){(cO=(cO + 1|0));
+}$put(es.rows,ex,af);
+(ev=$f(ev - $f($at(et,aI)+ eu)));
+(eA=(eA + 1|0));
+if((_1m($at(aT,aI))>0)){(cQ=(cQ + 1|0));
 }}
 }
-(eq.lines=eq.rows.length);
-for(let bh of eq.rows){{(eq.wide=($4=eq.wide,(($4>bh)?$4:bh)));
+(es.lines=es.rows.length);
+for(let bk of es.rows){{(es.wide=($4=es.wide,(($4>bk)?$4:bk)));
 }}
-if((eq.lines>1)){(eq.uneven=$f($f(($5=$f(0.550000011920929 - $f($back(eq.rows,1,$at)/ eq.wide)),((0>$5)?0:$5))+((ey<2)?0.30000001192092896:0))+(((ew>0)&&(ex===0))?0.25:0)));
-}return eq;
+if((es.lines>1)){(es.uneven=$f($f(($5=$f(0.550000011920929 - $f($back(es.rows,1,$at)/ es.wide)),((0>$5)?0:$5))+((eA<2)?0.30000001192092896:0))+(((ey>0)&&(ez===0))?0.25:0)));
+}return es;
 }
 }
-function _3z(ei,ch,bj){let $1;{let av=$at(_4h,_2s(bj,0,(_4h.length - 1|0)));
-return _2r($f($f(0.05999999865889549*av)/ $f($f(2*((ei>0.10000000149011612)?ei:0.10000000149011612))*ch)),($1=$f(0.026000000536441803*av),(($1<0.05000000074505806)?$1:0.05000000074505806)),0.05000000074505806);
+function _3z(ek,cj,bm){let $1;{let ay=$at(_4h,_2s(bm,0,(_4h.length - 1|0)));
+return _2r($f($f(0.05999999865889549*ay)/ $f($f(2*((ek>0.10000000149011612)?ek:0.10000000149011612))*cj)),($1=$f(0.026000000536441803*ay),(($1<0.05000000074505806)?$1:0.05000000074505806)),0.05000000074505806);
 }
 }
-function _40(eB,eC){let $1;{return($1=$f($f($f(eB + 0.05000000074505806)/ $at(_4i,_2s(eC,0,(_4i.length - 1|0))))- 0.05000000074505806),((0.004000000189989805>$1)?0.004000000189989805:$1));
+function _40(eD,eE){let $1;{return($1=$f($f($f(eD + 0.05000000074505806)/ $at(_4i,_2s(eE,0,(_4i.length - 1|0))))- 0.05000000074505806),((0.004000000189989805>$1)?0.004000000189989805:$1));
 }
 }
-function _41(cO){let $1;{return($1=$back(cO,1,$code),(($1===46||$1===63)||$1===33));
+function _41(cQ){let $1;{return($1=$back(cQ,1,$code),(($1===46||$1===63)||$1===33));
 }
 }
-function _42(ct,aw){{return $f($f(aw + $f($f(ct.split($char(32)).filter((v)=>v).length)*0.3333333432674408))+ 1);
+function _42(cv,az){{return $f($f(az + $f($f(cv.split($char(32)).filter((v)=>v).length)*0.3333333432674408))+ 1);
 }
 }
-function _43(an){{return $f($f($f(0.2125999927520752*an.linear.r)+ $f(0.7152000069618225*an.linear.g))+ $f(0.0722000002861023*an.linear.b));
+function _43(aq){{return $f($f($f(0.2125999927520752*aq.linear.r)+ $f(0.7152000069618225*aq.linear.g))+ $f(0.0722000002861023*aq.linear.b));
 }
 }
-function _44(cD,eD){let $1;{let eu=($1=new _z(),($1.words=cD.split($char(32)).filter((v)=>v)),($1.space=$f(eD(32)*1.100000023841858)),($1.advance=eD),$1);
-(eu.wide=$made(eu.words.length,()=>0));
-{let aF=0;
-for(;(aF<eu.words.length);(aF=(aF + 1|0))){for(let an of $chars($at(eu.words,aF))){{$put(eu.wide,aF,$f($at(eu.wide,aF)+ eD(an)));
+function _44(cF,eF){let $1;{let ew=($1=new _z(),($1.words=cF.split($char(32)).filter((v)=>v)),($1.space=$f(eF(32)*1.100000023841858)),($1.advance=eF),$1);
+(ew.wide=$made(ew.words.length,()=>0));
+{let aI=0;
+for(;(aI<ew.words.length);(aI=(aI + 1|0))){for(let aq of $chars($at(ew.words,aI))){{$put(ew.wide,aI,$f($at(ew.wide,aI)+ eF(aq)));
 }}
 }}
-return eu;
+return ew;
 }
 }
-function _45(aG,bb){let $1,$2,$3;{const dA=(ep)=>{{let aq=_3y(aG,ep);
-if(((aq.wide<=$f(((bb>eE)?bb:eE)+ 9.999999747378752E-05))&&!aQ.some((v)=>((bF)=>{{return((bF.lines===aq.lines)&&(Math.abs($f(bF.wide - aq.wide))<0.0010000000474974513));
+function _45(aJ,be){let $1,$2,$3;{const dC=(er)=>{{let at=_3y(aJ,er);
+if(((at.wide<=$f(((be>eG)?be:eG)+ 9.999999747378752E-05))&&!aT.some((v)=>((bI)=>{{return((bI.lines===at.lines)&&(Math.abs($f(bI.wide - at.wide))<0.0010000000474974513));
 }
-})(v)))){aQ.push(aq);
+})(v)))){aT.push(at);
 }return;
 }
 };
-let aQ=[];
-let eE=0;
-let dL=_3y(aG,1000000).wide;
-for(let eu of aG.wide){{(eE=((eE>eu)?eE:eu));
+let aT=[];
+let eG=0;
+let dN=_3y(aJ,1000000).wide;
+for(let ew of aJ.wide){{(eG=((eG>ew)?eG:ew));
 }}
-for(let Z of _4j){{let eF=($1=((Z<bb)?Z:bb),((eE>$1)?eE:$1));
-dA($f(eF + 0.0010000000474974513));
-dA($f(($3=($2=$f($f(dL / $f(Math.ceil($f(dL / eF))))*1.1200000047683716),((eF<$2)?eF:$2)),((eE>$3)?eE:$3))+ 0.0010000000474974513));
+for(let ac of _4j){{let eH=($1=((ac<be)?ac:be),((eG>$1)?eG:$1));
+dC($f(eH + 0.0010000000474974513));
+dC($f(($3=($2=$f($f(dN / $f(Math.ceil($f(dN / eH))))*1.1200000047683716),((eH<$2)?eH:$2)),((eG>$3)?eG:$3))+ 0.0010000000474974513));
 }
 }
-return aQ;
+return aT;
 }
 }
-function _46(ct,bb,eD){{return _45(_44(ct,eD),bb);
+function _46(cv,be,eF){{return _45(_44(cv,eF),be);
 }
 }
-function _47(ap,bL){{let ao=0;
-for(let aq of bL){{if(((Math.abs($f(ap.x - aq.x))<$f($f(ap.w + aq.w)- 9.999999974752427E-07))&&(Math.abs($f(ap.y - aq.y))<$f($f(ap.h + aq.h)- 9.999999974752427E-07)))){(ao=$f(ao + $f($f(ap.Over(aq)*aq.much)+ 9.999999974752427E-07)));
+function _47(as_,bO){{let ar=0;
+for(let at of bO){{if(((Math.abs($f(as_.x - at.x))<$f($f(as_.w + at.w)- 9.999999974752427E-07))&&(Math.abs($f(as_.y - at.y))<$f($f(as_.h + at.h)- 9.999999974752427E-07)))){(ar=$f(ar + $f($f(as_.Over(at)*at.much)+ 9.999999974752427E-07)));
 }}}
-return ao;
+return ar;
 }
 }
-function _48(ap,ba,aq,cd){let $1,$2,$3,$4,$5;{return(($f(ap - ba)>=$f($f(aq + cd)- 9.999999747378752E-06))?($1=new _12(),($1.s=1),($1.gap=($2=$f($f($f(ap - ba)- aq)- cd),((0>$2)?0:$2))),$1):(($f(ap + ba)<=$f($f(aq - cd)+ 9.999999747378752E-06))?($3=new _12(),($3.s=(-1)),($3.gap=($4=$f($f($f(aq - cd)- ap)- ba),((0>$4)?0:$4))),$3):($5=new _12(),($5.gap=$f($f(ap - aq)/ cd)),$5)));
+function _48(as_,bd,at,cf){let $1,$2,$3,$4,$5;{return(($f(as_ - bd)>=$f($f(at + cf)- 9.999999747378752E-06))?($1=new _12(),($1.s=1),($1.gap=($2=$f($f($f(as_ - bd)- at)- cf),((0>$2)?0:$2))),$1):(($f(as_ + bd)<=$f($f(at - cf)+ 9.999999747378752E-06))?($3=new _12(),($3.s=(-1)),($3.gap=($4=$f($f($f(at - cf)- as_)- bd),((0>$4)?0:$4))),$3):($5=new _12(),($5.gap=$f($f(as_ - at)/ cf)),$5)));
 }
 }
 let _49=[0,0.6000000238418579,(-0.6000000238418579),1.149999976158142,(-1.149999976158142),1.600000023841858,(-1.600000023841858)];

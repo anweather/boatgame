@@ -71,9 +71,10 @@ export class Wing {
 
   begins() {
     this.w = ClothWing$.make(V3(Lip.x, Lip.y + 1.5, Lip.z), Lip.heading);
-    Object.assign(this, { bar: 0, lean: 0, swum: null, wet: 0, spent: 0, over: 0, second: null, mind: {}, dark: 0, raft: { at: [Raft[0], Raft[1]], yaw: 0.5, comes: 0 }, ended: 0, told: new Set(), track: [] });
+    Object.assign(this, { bar: 0, lean: 0, swum: null, wet: 0, spent: 0, over: 0, second: null, mind: { over: 0 }, dark: 0, raft: { at: [Raft[0], Raft[1]], yaw: 0.5, comes: 0 }, ended: 0, told: new Set(), track: [] });
     Object.assign(this.state, { yaw: Lip.heading, pitch: -0.03, sat: null, climb: null, falls: null });
-    this.says('begins', this.state.touch ? 'Left thumb forward: run, off the end. Then it is the bar: back is slow, forward is fast, sideways leans.' : 'W: run, off the end. In the air W pulls the bar in, S pushes it out, A and D lean.', 9);
+    this.second = this.goesFirst();
+    this.says('begins', this.state.touch ? 'Left thumb forward: run, off the end.' : 'W: run, off the end.', 7);
     this.follows();
   }
 
@@ -132,13 +133,17 @@ export class Wing {
     }
     this.spent += dt;
     const under = Math.max(Sea, this.surface(at.x, at.z)), over = at.y - 1.5 - under, begun = soft((this.clock - this.off - 0.6) / 1.6), look = clamp(turnTo(w.heading, this.state.yaw) / 1.2, -1, 1);
-    if (w.stage === Stage.Aloft) w.Flies(dt, this.bar > 0 ? this.bar * begun : this.bar, this.lean, look, this.hands, wind, this.air.rule.Tilts(at), over, high);
+    if (w.stage === Stage.Aloft) w.Flies(dt, this.bar > 0 ? this.bar * begun : this.bar, this.lean, look, this.hands, wind, this.air.rule.Tilts(at), this.sees, over, high);
     this.state.yaw += w.heading - was;
     if (this.meetsRock(at)) return;
     const wet = under <= Sea + 0.05;
     w.Meets(dt, under, wet, !wet && this.wooded(at.x, at.z), wind);
     if (w.stage === Stage.Down) this.lands();
     if (Math.floor(this.spent) !== Math.floor(this.spent - dt)) this.track.push([Math.round(at.x), Math.round(at.y - Sea), Math.round(at.z), Math.round(w.fast * 10) / 10, Math.round(w.sinks * 10) / 10]);
+  }
+
+  get sees() {
+    return 1 - soft((this.within ?? 0) * 1.6);
   }
 
   surface(x, z) {
@@ -224,18 +229,33 @@ export class Wing {
     this.begins();
   }
 
+  goesFirst() {
+    if (this.lonely) return null;
+    const o = ClothWing$.make(V3(25.6, Lip.y + 1.5, Lip.z), Lip.heading);
+    this.mind = { over: 0, since: 0 };
+    return o;
+  }
+
+  leads(o) {
+    const { w } = this, p = o.at, gap = Math.hypot(p.x - w.at.x, p.z - w.at.z), raft = [this.raft.at[0] + 25, this.raft.at[1] - 20];
+    if (w.stage === Stage.Afoot && this.mind.since < 75) return [-95 + 70 * Math.sin(this.mind.since * 0.16), Lip.z - 70 + 70 * Math.cos(this.mind.since * 0.16)];
+    if (w.stage !== Stage.Aloft || p.y < Base + 60 || gap < 70 || gap > 420) return raft;
+    return [w.at.x + Math.sin(w.heading) * 48 + Math.cos(w.heading) * 14, w.at.z + Math.cos(w.heading) * 48 - Math.sin(w.heading) * 14];
+  }
+
   seconds(dt) {
-    const { w } = this;
-    if (!this.second && this.aloft && this.clock - this.off > 3.5 && !this.lonely) {
-      this.second = ClothWing$.make(V3(Lip.x - 6, Lip.y + 1.5, Lip.z), Lip.heading);
-      Object.assign(this.second, { stage: Stage.Aloft, fast: 10.5 });
-      this.mind = { over: 0 };
-    }
-    const o = this.second;
+    const o = this.second, { w, mind } = this;
     if (!o || o.stage === Stage.Down) return;
-    for (this.mind.over += dt; this.mind.over >= Step; this.mind.over -= Step) {
-      const p = o.at, wind = this.air.at(p), under = Math.max(Sea, this.surface(p.x, p.z)), beside = [w.at.x + Math.cos(w.heading) * -34 + Math.sin(w.heading) * 40, w.at.z + Math.sin(w.heading) * 34 + Math.cos(w.heading) * 40], [pull, lean] = steers(o, p.y > Base + 260 && w.stage === Stage.Aloft ? beside : [this.raft.at[0] + 25, this.raft.at[1] - 20], this.air, Step, this.mind);
-      if (o.stage === Stage.Aloft) o.Flies(Step, p.y > Base + 260 ? clamp((p.y - w.at.y - 4) / 40, -0.12, 0.5) : pull, lean, 0, 2, wind, this.air.rule.Tilts(p), p.y - 1.5 - under, p.y - Sea);
+    for (mind.over += dt; mind.over >= Step; mind.over -= Step) {
+      const p = o.at, wind = this.air.at(p);
+      mind.since += Step;
+      if (o.stage === Stage.Afoot) {
+        o.Runs(Step, mind.since > 1.6 ? 1 : 0, 0, Lip.y, p.x > Lip.ends, wind, p.y - Sea + 1000);
+        continue;
+      }
+      const under = Math.max(Sea, this.surface(p.x, p.z)), [pull, lean] = steers(o, this.leads(o), this.air, Step, mind), high = p.y > Base + 60;
+      if (o.stage === Stage.Aloft) o.Flies(Step, high ? clamp((p.y - w.at.y + 3) / 45, -0.14, 0.45) : pull, lean, 0, 2, wind, this.air.rule.Tilts(p), 0, p.y - 1.5 - under, p.y - Sea);
+      if (p.y > -300 && this.air.ground(p.x, p.z) > 0) return void (this.second = null);
       o.Meets(Step, under, under <= Sea + 0.05, under > Sea + 0.05 && this.wooded(p.x, p.z), wind);
     }
   }
@@ -243,11 +263,17 @@ export class Wing {
   feels(dt) {
     const { w } = this, within = (this.within = this.aloft ? this.air.rule.Within(w.at) : 0);
     this.wet = clamp(this.wet + dt * (within > 0.4 ? 0.16 : -0.02), 0, 1);
-    this.runs[0] = this.runs[0] + clamp(w.DropsRun * 9, -0.9, 0.9) * dt;
+    this.quick = clamp(w.DropsRun * 9, -0.9, 0.9);
+    this.runs[0] += this.quick * dt;
     this.runs[1] = this.runs[1] + 0.05 * dt;
     this.rolled += (soft(within * 1.4) - this.rolled) * ease(dt, 0.9);
-    if (this.aloft && within > 0.5) this.says('drops', 'The drops run to the low side.', 6);
-    if (this.aloft && w.at.y < Base - 40) this.says('below', '', 0.01);
+    if (w.stage !== Stage.Aloft) return;
+    const since = this.clock - this.off;
+    if (since > 1.2) this.says('bar', this.state.touch ? 'Thumb forward pulls the bar in, back pushes it out. Sideways leans.' : 'W pulls the bar in, S pushes it out. A and D lean.', 7);
+    if (since > 14 && within < 0.05) this.says('first', 'She goes first. She knows where the raft is.', 6);
+    if (within > 0.5) this.says('drops', 'The drops run to the low side. The ribbon blows to the high one.', 8);
+    if (w.at.y < Base - 60 && within < 0.05) this.says('below', 'Your raft lies off the smoke. It flies a blue pennant.', 8);
+    if (w.at.y - Sea < 24 && w.at.y - Sea > 6 && this.below.high(w.at.x, w.at.z) < 0) this.says('flare', this.state.touch ? 'Near the water: thumb back, gently.' : 'Near the water: S, gently.', 5);
   }
 
   follows() {
@@ -309,12 +335,13 @@ export class Wing {
     const o = this.second;
     if (o && o.stage !== Stage.Down) {
       const f = this.frame(o);
-      flies.does('swimming');
-      flies.floats = true;
-      flies.time = 0.4;
+      const foot = o.stage === Stage.Afoot;
+      flies.does(foot ? (o.foot > 0.5 ? 'chasing' : 'standing easy') : 'swimming');
+      flies.floats = !foot;
+      flies.time = foot ? o.steps * 0.36 : 0.4;
       flies.share = 1;
       flies.yaw = o.heading;
-      flies.at = f.at.map((v, i) => v - f.u[i] * 0.35 - f.f[i] * 0.4);
+      flies.at = foot ? [f.at[0], Lip.y, f.at[2]] : f.at.map((v, i) => v - f.u[i] * 0.35 - f.f[i] * 0.4);
       out.push(flies);
     }
     return out;
@@ -331,6 +358,17 @@ export class Wing {
     return out;
   }
 
+  sprays() {
+    const { w } = this, s = this.swum, runs = w.stage === Stage.Skims, since = s ? s.s : 0, out = [];
+    if (!runs && !(s && since < 1.3)) return out;
+    const size = runs ? 1 : w.end === End.Plunged ? 2.4 : 1.5, [x, z] = s ? s.wing.at : [w.at.x, w.at.z], f = [Math.sin(w.heading), Math.cos(w.heading)];
+    for (let i = 0; i < 46; i++) {
+      const own = (n) => ((i + 1) * n) % 1, step = Math.floor(w.steps) - (i % 2), age = runs ? (w.steps - step) * 0.32 + own(0.37) * 0.1 : since * (0.8 + 0.4 * own(0.71)), a = own(0.618) * 6.2832, out_ = (0.5 + 1.6 * own(0.29)) * size, up = (1.6 + 2.2 * own(0.83)) * (0.7 + 0.5 * size), y = up * age - 4.9 * age * age, back = runs ? 0.9 - w.fast * age * 0.75 : 1.2, side = (i % 2 ? 0.2 : -0.2) + Math.sin(a) * out_ * age;
+      if (y > -0.05) out.push([x + f[0] * (back + Math.cos(a) * out_ * age) + f[1] * side, Sea + y, z + f[1] * (back + Math.cos(a) * out_ * age) - f[0] * side, (0.012 + 0.03 * own(0.47)) * (0.8 + 0.3 * size)]);
+    }
+    return out;
+  }
+
   reach(s) {
     const from = this.raftAt([0.9, 1.35, 0.5]), dx = from[0] - s.at[0], dz = from[2] - s.at[1], far = Math.hypot(dx, dz) || 1, short = Math.min(0.9, far * 0.4);
     return [s.at[0] + (dx / far) * short + (dz / far) * 0.45, Sea + 0.1 + this.heave(...s.at), s.at[1] + (dz / far) * short - (dx / far) * 0.45];
@@ -343,7 +381,7 @@ export class Wing {
 
   draws(all, counted, friends) {
     const { w } = this, s = this.swum, list = [];
-    if (w.stage !== Stage.Down) list.push({ ...this.frame(), own: true, bar: this.bar, lean: this.lean, flutter: w.stage === Stage.Afoot ? 0.25 : w.Flutters, wet: this.wet, runs: this.runs, ribbon: w.RibbonTo, fast: w.fast, point: this.point, look: [Math.sin(this.state.yaw) * Math.cos(this.state.pitch), Math.sin(this.state.pitch), Math.cos(this.state.yaw) * Math.cos(this.state.pitch)], who: Who[this.state.who] });
+    if (w.stage !== Stage.Down) list.push({ ...this.frame(), own: true, bar: this.bar, lean: this.lean, flutter: w.stage === Stage.Afoot ? 0.25 : w.Flutters, wet: this.wet, runs: this.runs, quick: this.quick, ribbon: w.RibbonTo, fast: w.fast, point: this.point, look: [Math.sin(this.state.yaw) * Math.cos(this.state.pitch), Math.sin(this.state.pitch), Math.cos(this.state.yaw) * Math.cos(this.state.pitch)], who: Who[this.state.who] });
     else if (s || w.end) {
       const age = s ? s.s : 0, h = s ? s.wing.heading : w.heading, x = s ? s.wing.at[0] : w.at.x, z = s ? s.wing.at[1] : w.at.z, f = frameOf({ heading: h, bank: s ? 0.12 * Math.sin(this.clock * 0.7) : 0.5, nose: s ? -0.12 : -0.35 });
       list.push({ ...f, at: [x + Math.sin(h) * 4.5, (s ? Sea - 1.0 - Math.min(1.4, age * 0.03) : w.at.y - 0.6) + this.heave(x, z), z + Math.cos(h) * 4.5], bar: 0, flutter: 0.05, wet: 1, runs: this.runs, lies: true });
@@ -353,7 +391,7 @@ export class Wing {
     const beside = s && !s.aboard && this.mates && Math.hypot(this.raft.at[0] - s.at[0], this.raft.at[1] - s.at[1]) < 9;
     const oar = beside || (s && s.aboard && s.aboard < 1) ? { from: this.raftAt([0.9, 1.35, 0.5]), to: this.reach(s) } : null;
     if ((this.within ?? 0) > 0.02 && !s) this.cloth.rags(all, this.within, w.at.y > Base ? Math.min(1, (w.at.y - Base) / 260) : 0, counted);
-    this.cloth.draw(all, list, counted, { oar });
+    this.cloth.draw(all, list, counted, { oar, spray: this.sprays() });
   }
 
   hears() {

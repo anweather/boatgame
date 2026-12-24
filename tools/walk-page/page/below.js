@@ -9,6 +9,7 @@ const chance = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647
 const roof = `
 uniform highp sampler2D billows;
 uniform vec2 blown;
+uniform vec4 wingAt;
 float thickOf(vec2 p, float lod) {
   vec2 q = p + blown;
   float broad = textureLod(billows, q / 15500.0, max(lod - 3.8, 0.0)).b, heads = textureLod(billows, q / 4700.0, max(lod - 2.0, 0.0)).r;
@@ -62,7 +63,9 @@ vec3 seaOf(vec3 ray, float t, vec3 bed, float shoal) {
   float toward = max(dot(off, normalize(vec3(sunWay.x, 0.07, sunWay.z))), 0.0);
   seen_ += vec3(1.0, 0.68, 0.34) * (pow(toward, 90.0) * 0.8 + pow(toward, 14.0) * 0.1) + vec3(1.0, 0.8, 0.5) * pool * (0.1 + 0.6 * pow(max(dot(off, sunWay), 0.0), 30.0));
   vec2 along = vec2(dot(q, w1), dot(q, vec2(w1.y, -w1.x)));
-  float gusts = smoothstep(0.45, 0.8, noise(q / 210.0 + T * 0.01)), caps = smoothstep(0.86, 0.95, noise(vec2(along.x / 1.9 - T * 0.5, along.y / 6.5)) * 0.55 + noise(vec2(along.x / 7.0 - T * 0.16, along.y / 19.0)) * 0.55) * exp(-t / 1100.0) * (0.25 + 0.75 * gusts) * (1.0 - shoal);
+  float gusts = smoothstep(0.45, 0.8, noise(q / 210.0 + T * 0.01)), caps = smoothstep(0.86, 0.95, noise(vec2(along.x / 1.9 - T * 0.5, along.y / 6.5)) * 0.55 + noise(vec2(along.x / 7.0 - T * 0.16, along.y / 19.0)) * 0.55) * exp(-t / 1100.0) * smoothstep(5.0, 30.0, t) * (0.25 + 0.75 * gusts) * (1.0 - shoal);
+  vec2 off_ = q - wingAt.xy, own_ = vec2(dot(off_, vec2(cos(wingAt.w), -sin(wingAt.w))) / (4.2 + 0.35 * wingAt.z), dot(off_, vec2(sin(wingAt.w), cos(wingAt.w))) / (1.6 + 0.35 * wingAt.z));
+  seen_ *= 1.0 - 0.62 * exp(-dot(own_, own_)) * smoothstep(34.0, 2.0, wingAt.z);
   return misty(mix(seen_, vec3(0.6, 0.66, 0.7), caps * 0.7), at);
 }
 vec3 ambient(vec3 n) { return vec3(0.25, 0.3, 0.36) * (0.72 + 0.28 * n.y) + rimOf(n) * 0.16 * clamp(1.0 - abs(n.y), 0.0, 1.0); }`;
@@ -117,6 +120,8 @@ void main() {
   vec2 lean = vec2(noise((q + e) / 7.0) - noise((q - e) / 7.0), noise((q + e.yx) / 7.0) - noise((q - e.yx) / 7.0));
   n = normalize(n - vec3(lean.x, 0.0, lean.y) * 1.5 * green * mid);
   vec3 c = own * mix(1.0, 0.45 + 1.05 * crowns * (0.6 + 0.8 * stands), max(green, 0.25) * max(mid, 0.25));
+  float strata = noise(vec2((q.x + q.y) / 21.0, at.y / 3.2 + noise(q / 26.0) * 3.0)), crack = noise(vec2((q.x - q.y) / 3.5, (q.x + q.y) / 3.5 + at.y / 9.0));
+  c *= mix(1.0, (0.62 + 0.55 * strata) * (0.72 + 0.5 * crack), (1.0 - green) * smoothstep(5.0, 30.0, high) * max(mid, 0.2));
   vec3 lit_ = ambient(n) * (0.72 + 0.4 * n.y) + vec3(0.95, 0.66, 0.36) * clamp(dot(n, normalize(vec3(sunWay.x, 0.16, sunWay.z))), 0.0, 1.0) * 0.34;
   float pool = poolAt(q);
   lit_ += vec3(1.5, 1.1, 0.62) * pool * clamp(dot(n, sunWay) * 0.8 + 0.2, 0.0, 1.0);
@@ -268,15 +273,45 @@ function tree() {
   return s;
 }
 
+function plume() {
+  const s = new Shapes();
+  s.quad([-1, 0, 0], [1, 0, 0], [1, 1, 0], [-1, 1, 0], [0.5, 0.5, 0.5]);
+  return s;
+}
+
+const smoke = {
+  vert: `uniform mat4 seen;
+uniform vec3 from, across;
+uniform vec2 leans;
+layout(location=0) in vec3 place;
+out vec3 at;
+out vec2 on;
+void main() {
+  float up = place.y * 210.0;
+  at = from + across * place.x * (2.6 + 24.0 * place.y) + vec3(leans.x, 0.0, leans.y) * up * (0.25 + 0.5 * place.y) + vec3(0.0, up, 0.0);
+  on = place.xy;
+  gl_Position = seen * vec4(at, 1.0);
+}`,
+  frag: `${shared.air}${roof}
+in vec3 at;
+in vec2 on;
+out vec4 colour;
+void main() {
+  float n = noise(vec2(on.x * 1.6, on.y * 13.0 - clock * 0.22)) * 0.6 + noise(vec2(on.x * 3.5 + 7.0, on.y * 31.0 - clock * 0.4)) * 0.4, side = max(0.0, 1.0 - abs(on.x + 0.5 * (noise(vec2(on.y * 7.0 - clock * 0.15, 3.0)) - 0.5)));
+  colour = vec4(toned(misty(vec3(0.42, 0.45, 0.48), at)).rgb, side * smoothstep(0.25, 0.7, n) * 0.62 * smoothstep(1.0, 0.45, on.y) * smoothstep(0.0, 0.03, on.y));
+}`,
+};
+
 export class Below {
   constructor(gl, { isles, bay, bytes }, small) {
-    Object.assign(this, { gl, small, isles: [], bay, s: linked(gl, program(gl, heavens)), land: linked(gl, program(gl, land)), thing: linked(gl, program(gl, thing)), empty: gl.createVertexArray(), kept: [] });
+    Object.assign(this, { gl, small, isles: [], bay, s: linked(gl, program(gl, heavens)), land: linked(gl, program(gl, land)), thing: linked(gl, program(gl, thing)), puffs: linked(gl, program(gl, smoke)), empty: gl.createVertexArray(), kept: [] });
     isles.forEach((o, n) => this.isles.push(this.isle(o, bytes[n])));
     const { s, roofs } = harbour(this, bay);
     this.roofs = roofs;
     this.harbour = this.laid(s);
     this.raft = this.laid(raft());
-    this.trees = this.laid(tree(), this.stands());
+    this.trees = this.laid(tree(), []);
+    this.smoke = this.laid(plume());
   }
 
   isle({ x, z, half, wide, step }, b) {
@@ -320,6 +355,7 @@ export class Below {
   }
 
   laid(shapes, stands = null) {
+    let placed = null;
     const { gl } = this, vao = gl.createVertexArray(), put = (data) => {
       const buffer = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -334,22 +370,39 @@ export class Below {
     });
     if (stands) {
       put(new Float32Array(stands));
+      placed = this.kept.at(-1);
       gl.enableVertexAttribArray(3);
       gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 0, 0);
       gl.vertexAttribDivisor(3, 1);
     }
     gl.bindVertexArray(null);
-    return { vao, n: shapes.at.length / 3, many: stands ? stands.length / 4 : 0 };
+    return { vao, n: shapes.at.length / 3, many: stands ? stands.length / 4 : 0, placed };
   }
 
-  stands() {
-    const out = [], U = chance(1234), [bx, bz] = this.bay, most = this.small ? 1100 : 3600;
-    for (let k = 0; k < 60000 && out.length < most * 4; k++) {
-      const near = k % 5, x = near ? bx + 60 + U() * 620 : this.isles[1].x + (U() - 0.5) * 520, z = near ? bz + (U() - 0.5) * 1100 : this.isles[1].z + (U() - 0.5) * 520, h = this.high(x, z);
-      if (h < 4 || h > 260 || Math.hypot(x - bx - 185, z - bz) < 70 || !this.wooded(x, z)) continue;
-      out.push(x, Sea + h - 0.4, z, 0.75 + 0.8 * U());
-    }
+  stands(x0, z0) {
+    const out = [], apart = this.small ? 14 : 9, reach = this.small ? 330 : 620, [bx, bz] = this.bay, own = (i, j, n) => {
+      const v = Math.sin(i * 127.1 + j * 311.7 + n * 74.7) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    for (let i = Math.floor((x0 - reach) / apart); i * apart < x0 + reach; i++)
+      for (let j = Math.floor((z0 - reach) / apart); j * apart < z0 + reach; j++) {
+        const x = (i + own(i, j, 1)) * apart, z = (j + own(i, j, 2)) * apart, far = Math.hypot(x - x0, z - z0);
+        if (far > reach || (far > reach * 0.45 && own(i, j, 3) < (far / reach - 0.45) * 1.7) || Math.hypot(x - bx - 185, z - bz) < 74) continue;
+        const h = this.high(x, z);
+        if (h < 4 || h > Base - Sea - 60 || !this.wooded(x, z)) continue;
+        out.push(x, Sea + h - 0.4, z, (0.75 + 0.8 * own(i, j, 4)) * (far > reach * 0.45 ? 1.25 : 1));
+      }
     return out;
+  }
+
+  plants(eye) {
+    if (eye[1] > Sea + 520) return;
+    if (this.planted && Math.hypot(eye[0] - this.planted[0], eye[2] - this.planted[1]) < 90) return;
+    this.planted = [eye[0], eye[2]];
+    const out = this.stands(eye[0], eye[2]), { gl } = this;
+    this.trees.many = out.length / 4;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.trees.placed);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.DYNAMIC_DRAW);
   }
 
   over(x, z) {
@@ -385,7 +438,8 @@ export class Below {
   }
 
   draw(all, peak, counted, wing) {
-    const { gl } = this, more = { ...all, billows: peak.clouds.picture, blown: peak.clouds.blown(all.clock) };
+    const { gl } = this, more = { ...all, billows: peak.clouds.picture, blown: peak.clouds.blown(all.clock), wingAt: [wing.w.at.x, wing.w.at.z, wing.swum || wing.w.stage === 3 ? 99 : Math.max(0, wing.w.at.y - 1 - Sea), wing.w.heading] };
+    this.plants(all.eye);
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.CULL_FACE);
     gl.disable(gl.BLEND);
@@ -418,10 +472,23 @@ export class Below {
     gl.bindVertexArray(this.empty);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     counted.draws++;
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.useProgram(this.puffs.p);
+    gl.bindVertexArray(this.smoke.vao);
+    const [bx, bz] = this.bay, dx = all.eye[0] - bx - 170, dz = all.eye[2] - bz, l = Math.hypot(dx, dz) || 1;
+    told(gl, this.puffs, { ...more, across: [dz / l, 0, -dx / l], leans: [0.5, 0.75] });
+    for (const [x, z] of [[163, -39], [167, 23], [191, -8]]) {
+      told(gl, this.puffs, { from: [bx + x, Sea + 8, bz + z] });
+      gl.drawArrays(gl.TRIANGLES, 0, this.smoke.n);
+    }
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
   }
 
   gone() {
     for (const b of this.kept) this.gl.deleteBuffer(b);
-    for (const s of [this.s, this.land, this.thing]) this.gl.deleteProgram(s.p);
+    for (const s of [this.s, this.land, this.thing, this.puffs]) this.gl.deleteProgram(s.p);
   }
 }

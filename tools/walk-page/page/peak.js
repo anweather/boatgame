@@ -458,7 +458,7 @@ export class Peak {
 
   given(all) {
     const lit = [0, 1, 2].map((c) => 0.93 * (all.skyMean[c] * 0.85 + all.sunLight[c] * 0.3));
-    Object.assign(all, { ...(this.below && this.inCloud > 0.25 ? { disc: 0 } : {}), inCloud: this.inCloud, cloudTop: this.top, cloudLit: lit });
+    Object.assign(all, { ...(this.below && this.inCloud > 0.25 ? { disc: 0 } : {}), inCloud: this.inCloud, cloudTop: this.top, cloudLit: this.below ? [0, 1, 2].map((c) => mix(0.93 * (all.skyMean[c] * 0.7 + all.sunLight[c] * 0.28), all.low[c], Math.min(1, this.inCloud * 3))) : lit });
   }
 
   shifts(from, kind) {

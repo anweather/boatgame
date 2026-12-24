@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A wing of sailcloth and bamboo that one person hangs under (brief 334, docs/design/studies/334-a-wing-of-sailcloth/README.md): a true polar (lift and drag by how steep the cloth meets the air, the stall, the ground's help close over water), a body that hangs below and shifts, and nothing else to steer by: two hands on a bar, pulled in is steep and fast, pushed out is slow, a lean to a side banks it. It slides a little into every turn, so drops run across the cloth to the low side and a ribbon streams to the high one, which is all one has within a cloud. It never kills: too slow is a mush down into water or trees. Metres, seconds and radians, but for how steep the cloth meets the air, in degrees.
+// A wing of sailcloth and bamboo that one person hangs under (brief 334, docs/design/studies/334-a-wing-of-sailcloth/README.md): a true polar (lift and drag by how steep the cloth meets the air, the stall, the ground's help close over water), a body that hangs below and shifts, and nothing else to steer by: two hands on a bar, pulled in is steep and fast, pushed out is slow, a lean to a side banks it. Whoever sees the horizon comes level again without thinking of it, as soon as the hands ask for nothing (sees, 1); within a cloud nobody does, and the least lean winds itself in. It slides a little into every turn, so drops run across the cloth to the low side and a ribbon streams to the high one, which is all one has within a cloud. It never kills: too slow is a mush down into water or trees. Metres, seconds and radians, but for how steep the cloth meets the air, in degrees.
 public enum WingStage { Afoot, Aloft, Skims, Down }
 
 public enum WingEnd { None, Stood, RanTheWaves, Plunged, InTheTrees }
@@ -12,8 +12,8 @@ public sealed class ClothWing
     public const float LiftEach = 0.062f, NoLift = -3f, StallFrom = 15f, StallTo = 23f, Flat = 0.95f;
     public const float Bare = 0.115f, Induced = 0.088f, Torn = 1.15f, TornBare = 0.1f;
     public const float Pulled = 3.5f, Eased = 10f, Pushed = 26f, Answers = 0.45f;
-    public const float Rolls = 0.42f, Leans = 0.4f, Winds = 0.075f, WindsTo = 0.32f, MostBank = 1.05f, OneHand = 0.4f, OneHandPulls = 0.14f, LookLeans = 0.12f;
-    public const float Slides = 0.3f, SlidesIn = 1.6f, Holds = 3.4f;
+    public const float Rolls = 0.42f, Leans = 0.4f, Winds = 0.075f, WindsTo = 0.32f, Levels = 0.38f, MostBank = 0.85f, OneHand = 0.4f, OneHandPulls = 0.14f, LookLeans = 0.12f;
+    public const float Slides = 0.32f, SlidesIn = 1.1f, Holds = 3.4f;
     public const float RunMost = 6.4f, RunGathers = 4.2f, Head = 1.5f, WingOverHead = 0.9f;
     public const float SoftSink = 1.9f, SoftFast = 9.5f, SkimSlows = 3f, SkimEnds = 4.2f, StandsFast = 11f;
 
@@ -96,7 +96,7 @@ public sealed class ClothWing
         stage = WingStage.Aloft;
     }
 
-    public void Flies(float dt, float pull, float lean, float look, int hands, Vector3 air, float tilts, float over, float overSea)
+    public void Flies(float dt, float pull, float lean, float look, int hands, Vector3 air, float tilts, float sees, float over, float overSea)
     {
         float firm = hands >= 2 ? 1f : OneHand;
         steep += (SteepFor(pull * (hands >= 2 ? 1f : 0.6f)) - steep) * (1f - Mathf.Exp(-dt / Answers));
@@ -105,7 +105,8 @@ public sealed class ClothWing
         if (hands == 1) wants -= OneHandPulls;
         float rolls = Rolls * wants * quick * (1f - 0.6f * Stalled(steep)), room = Mathf.Clamp01((MostBank - Mathf.Abs(bank)) / 0.3f);
         if (rolls * bank > 0f) rolls *= room;
-        bank = Mathf.Clamp(bank + (rolls + Winds * bank * Mathf.Clamp01((WindsTo - Mathf.Abs(bank)) / 0.15f) + tilts) * dt, -MostBank, MostBank);
+        float still = 1f - Mathf.Clamp01(Mathf.Abs(lean) / 0.25f), own = Mathf.Lerp(Winds * Mathf.Clamp01((WindsTo - Mathf.Abs(bank)) / 0.15f), -Levels * still, sees);
+        bank = Mathf.Clamp(bank + (rolls + own * bank + tilts) * dt, -MostBank, MostBank);
         slip += (Slides * Mathf.Sin(bank) - slip) * (1f - Mathf.Exp(-dt / SlidesIn));
         float speed = Mathf.Max(fast, 3f);
         fast = Mathf.Clamp(fast - (drag + G * Mathf.Sin(climb)) * dt, 1f, 32f);

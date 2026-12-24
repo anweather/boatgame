@@ -33,7 +33,7 @@ export function flies({ below, air }, hands, most = 1500) {
     }
     if (p.y > -300 && air.ground(p.x, p.z) > 0) return { ...s, rock: true };
     const [pull, lean] = hands(w, dt, s), within = air.rule.Within(p) > 0.3, was = w.heading;
-    if (w.stage === Stage.Aloft) w.Flies(dt, pull, lean, 0, 2, wind, air.rule.Tilts(p), p.y - 1.5 - ground, p.y - Sea);
+    if (w.stage === Stage.Aloft) w.Flies(dt, pull, lean, 0, 2, wind, air.rule.Tilts(p), 1 - Math.min(1, air.rule.Within(p) * 1.6), p.y - 1.5 - ground, p.y - Sea);
     w.Meets(dt, ground, ground <= Sea + 0.05, ground > Sea + 0.05 && below.roof(p.x, p.z) < 1 && below.wooded(p.x, p.z), wind);
     if (within) (s.within += dt), (s.turned += w.heading - was);
     else if (p.y > Base + 60) s.above += dt;

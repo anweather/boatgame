@@ -7,15 +7,16 @@ import { opened } from '../walk-page/look.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2), flag = (n) => args.includes(`--${n}`) && args.splice(args.indexOf(`--${n}`), 1).length > 0, taken = (n) => (args.includes(`--${n}`) ? args.splice(args.indexOf(`--${n}`), 2)[1] : undefined);
 export const Views = {
-  lip: '30.4,1421.5,111.2:-90,0,0,-4:foot=1', steps: '24.5,1421.5,111.2:-90,0,-12,-14:foot=1;run=5', silence: '-160,1402,105:-90,0,24,-3', bank: '-700,1150,-150:-128,28,10,-8', down: '-1200,900,-80:-100,0,0,-38', back: '-210,1330,-130:-120,6,150,-4', two: '-900,1080,-120:-100,-6,14,-6:second=16', flare: '-2352,3.4,372:45,0,0,2:wet=0.1;bar=-0.4', edge: '-1500,730,150:-95,8,0,-5', white: '-1700,790,250:-95,0,0,2:wet=1', slides: '-1700,790,250:-95,24,0,2:wet=1;slip=0.12', cloth: '-1700,790,250:-95,0,0,34:wet=1', out: '-1800,455,330:-140,0,30,-12:wet=1', blue: '-1450,390,-200:-60,0,0,-16:wet=0.7', harbour: '-2700,150,250:62,-8,0,-10:wet=0.3', low: '-2430,9,300:47,0,0,-5:wet=0.1', isle: '-4300,230,-1100:-115,0,0,-8', swims: 'swims:14:50,0', raft: 'raft::95,9',
+  lip: '30.4,1421.5,111.2:-90,0,0,-4:foot=1;first=1', steps: '24.5,1421.5,111.2:-90,0,-12,-14:foot=1;run=5', silence: '-160,1402,105:-90,0,24,-3', bank: '-700,1150,-150:-128,28,10,-8', down: '-1200,900,-80:-100,0,0,-38', back: '-210,1330,-130:-120,6,150,-4', two: '-900,1080,-120:-100,-6,14,-6:second=16', flare: '-2352,3.4,372:45,0,0,2:wet=0.1;bar=-0.4', edge: '-1500,730,150:-95,8,0,-5', white: '-1700,790,250:-95,0,0,2:wet=1', slides: '-1700,790,250:-95,24,0,2:wet=1;slip=0.12', cloth: '-1700,790,250:-95,0,0,34:wet=1', out: '-1800,455,330:-140,0,30,-12:wet=1', blue: '-1450,390,-200:-60,0,0,-16:wet=0.7', harbour: '-2700,150,250:62,-8,0,-10:wet=0.3', low: '-2430,9,300:47,0,0,-5:wet=0.1', isle: '-4300,230,-1100:-115,0,0,-8', swims: 'swims:14:50,0', raft: 'raft::95,9',
 };
 
 export async function still(page, name, said) {
   return page.evaluate(async ([name, said]) => {
     const w = window.walk, g = w.wing, turn = () => new Promise((r) => requestAnimationFrame(r)), { ClothWing$, Vector3$ } = await import('./rules.js'), rad = (v) => (Number(v) * Math.PI) / 180, [place, way, more = ''] = said.split(':'), set = Object.fromEntries(more.split(';').filter((v) => v.includes('=')).map((v) => v.split('=').map((o, i) => (i ? Number(o) : o))));
+    g.lonely = !set.first;
     g.begins();
     g.stilled = true;
-    g.lonely = !set.second;
+    g.quick = Math.max(-0.9, Math.min(0.9, ((set.slip ?? 0) * 3.4 * 9) / 9.81));
     g.clock = 40;
     if (place === 'swims' || place === 'raft') {
       const [yaw, pitch] = (more || '0,0').split(',').map(rad), at = g.raft.at;
