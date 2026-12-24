@@ -44,6 +44,9 @@ public static class PeopleLines
                 "+door since once: I will go. I will sit in the middle, and hold a taro.",
                 "once: I was in a canoe when it turned over. I was small, and the sea was not.",
                 "once: Ask me to look up when {1} climbs. No, do not.",
+                "?fish: one fish, and no story with it",
+                "?torch: a torch to weed by",
+                "paid: That grew on taro, all of it mine. Go and eat.",
             },
             new[]
             {
@@ -81,6 +84,9 @@ public static class PeopleLines
                 "+door since once: I will take one seedling, in the hat.",
                 "once: I go up when you are out. There is fruit lower down.",
                 "once: Up there is the only place I am quiet. Do not tell them.",
+                "?flax: one bundle of flax, the hat has lost its strap",
+                "?torch: a torch, something moved up there",
+                "paid: Out of my own purse. I did not drop one.",
             },
             new[]
             {
@@ -115,6 +121,9 @@ public static class PeopleLines
                 "+door since once: The pot goes first, then me. Then the rest of you, in any order.",
                 "once: Watch their faces for me, when they eat. My tongue is not what it was.",
                 "once: I lay one bowl too many, every night. One night it will be right.",
+                "?fish*2: two fish, the pot is mostly water",
+                "?coconut*2: two coconuts {19} has not touched",
+                "paid: My own coins, and a bowl. The bowl is not a question.",
             },
             new[]
             {
@@ -214,6 +223,9 @@ public static class PeopleLines
                 "+blue-answer once: My sister, still raking? She has our mother's back and nobody's patience.",
                 "once: A canoe went out under a sail of mine, once. That is why I look twice.",
                 "once: You wear it better than it is made. That is my whole compliment.",
+                "?flax*2: two bundles of flax, the sail is short a hand",
+                "?torch: a torch, I lost count in the dark",
+                "paid: That is the edge done, nearly. Here.",
             },
             new[]
             {
@@ -251,6 +263,9 @@ public static class PeopleLines
                 "+teeth since once >teeth-answer: She told you my teeth, all but four? It is five now, do not say.",
                 "once: If you go where the salt is, look at her hands for me. Say if they are cracked.",
                 "once: He did ask me to dance, and I had waited all day. Then he snored.",
+                "?coconut: one coconut, a young one, like me",
+                "?flax: one bundle of flax, if your arms are not too tired",
+                "paid: Mine, and counted. You were almost quick.",
             },
             new[]
             {
@@ -288,6 +303,9 @@ public static class PeopleLines
                 "+strand-answer once: We were two in that canoe, and I leave him out. He knows why, and he is right.",
                 "once: You want to know how it ends? So do I, it looked at me, and it went.",
                 "once: Leave a net torn at my door now and then. I should like the company.",
+                "?flax*2: two bundles of flax, for the hole beside the hole",
+                "?torch: a torch, the whale is better by one",
+                "paid: Take it. The whale would have got the same.",
             },
             new[]
             {
@@ -321,6 +339,9 @@ public static class PeopleLines
                 "once: One day I came in empty, and {12} looked in the canoe, and then at me.",
                 "once: I tear them on the reef, I go in too close. That is where the fish are.",
                 "once: When you are out, I say it will stay fine. I say it a lot.",
+                "?coconut*2: two coconuts, shouting is dry work",
+                "?flax: one bundle of flax, the line broke on one this big",
+                "paid: There! And {9} need not hear how much.",
             },
             new[]
             {
@@ -359,6 +380,9 @@ public static class PeopleLines
                 "+door since once: I want to count them off her at the other end. Then I will sit down.",
                 "once: I once counted two. It was only for a moment, and I still count.",
                 "once: He is a good man, and the weather is not his fault. I have never told him.",
+                "?flax*2: two bundles of flax, he tore it again",
+                "?torch: a torch, I count them in at dusk",
+                "paid: I counted it twice. It is right.",
             },
             new[]
             {
@@ -496,6 +520,9 @@ public static class PeopleLines
                 "+brother-song since once >brother-answer: Stop him, he said? He taught me, and tell him it goes up at the end!",
                 "once: It is a cradle. Everybody knew, and how long have they known?",
                 "once: What if he is like me, and cannot sing? Oh, he will be loved.",
+                "?coconut: one coconut, for the second verse",
+                "?resin: one lump of resin, she weeps at the bow",
+                "paid: Yes, all of that is yours. It has a verse in it now.",
             },
             new[]
             {
@@ -531,6 +558,9 @@ public static class PeopleLines
                 "+door since once: He will be born here, or there, or in between. I have told him it is all the same sea.",
                 "once: If it comes when you are here, get {19}. If {13} sings, take him away.",
                 "once: He cannot sing. There, I said it to one person, and do not ever.",
+                "?coconut*2: two coconuts, and not a word to anybody",
+                "?flax: one bundle of flax, for a very small net",
+                "paid: Thank you. I was only hungry, and you saw nothing.",
             },
             new[]
             {
@@ -566,6 +596,9 @@ public static class PeopleLines
                 "+door since once: All of us, in one hull of mine. No, ...yes, I will check every peg.",
                 "once: I called one good, out loud, and she was on the reef by dusk. So I say no.",
                 "once: She will not leak. If you ever say I said so, I will build you a bad one.",
+                "?resin*2: two lumps of resin, I found a seam",
+                "?torch: a torch, I want to see what I did",
+                "paid: No complaint. From my purse, not the yard's.",
             },
             new[]
             {
@@ -598,6 +631,9 @@ public static class PeopleLines
                 "+door since once: {18} on the left, {2} on the right. No, the other way, or she would list.",
                 "once: Every morning I draw one below the tide line. None of them ever leaked.",
                 "once: He said no when I asked him to marry me. Then he checked something, and came back.",
+                "?resin: one lump of resin, soon",
+                "?coconut*2: two coconuts, he forgets to eat",
+                "paid: You came sooner than soon. Mine, not his.",
             },
             new[]
             {
@@ -662,6 +698,9 @@ public static class PeopleLines
                 "+door since once: That is where they set out for, the first ones. They stopped here for the night.",
                 "once: The rest of it? The rest is that they got tired, and it was nice here.",
                 "once: I am not asleep at all, mostly. You hear better things.",
+                "?torch: a torch by the bench, to see who is who, or was",
+                "?coconut: one coconut for {19}, who knows which",
+                "paid: I had it in my hand a moment... there.",
             },
             new[]
             {
@@ -699,6 +738,9 @@ public static class PeopleLines
                 "+door since once: Then we never arrived. All this time, and it was only the night between.",
                 "once: One evening I counted four. I do not play shells on that day.",
                 "once: When he does wake, he looks for me first. Then he asks where we are.",
+                "?coconut*2: two coconuts, I have the grater out",
+                "?torch: a torch, he will not find his bed",
+                "paid: Count it. I did, and I cheat.",
             },
             new[]
             {
@@ -734,6 +776,9 @@ public static class PeopleLines
                 "+crabs-answer once: My sister would wade it, if I dared her. Do not dare her.",
                 "once: When I was small our roof burned. That is all, I sit where I can see.",
                 "once: At low sun I race her still, and I say who won. It is always very close.",
+                "?resin: one lump of resin, the spear's head turns",
+                "?flax: one bundle of flax, for a net one can walk with",
+                "paid: You walked, good. This is mine to give.",
             },
             new[]
             {

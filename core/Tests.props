@@ -190,6 +190,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/NearIsleMadeTests.cs" Project="integration.islands" Why="the near village (islandmaker) as the city's game side makes it (city) on the near isle (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageLaidTests.cs" Project="integration.islands" Why="the starting village (islandmaker) laid on the home island (landplan) as the city's game side lays it in play (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageTalksTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) talking (talk) with its people's bodies (people), as the city's game side joins them (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ErrandsTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) asking (talk) what the crew's asks keep (asks)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HoardPlacesTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan), where the crew's own chest stands (trade)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/VillageTradeTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) talking (talk) with its people's bodies (people), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/FireSungTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) singing (goals) with its people's bodies (people), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeGuestsTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) with the old song's singers (goals, talk) in it as bodies (people), as the city's game side joins them (city)" />
@@ -579,6 +581,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipMadeTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipInPlayTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/StoresAboardTests.cs" Project="boats" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/StrongboxAboardTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/BoatLevelsTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipOarsTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipPartsTests.cs" Project="boats" />
@@ -697,6 +700,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/NearStallTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/HomesStallTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/TradeRoundTests.cs" Project="asks" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/HandAsksTests.cs" Project="asks" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/PassedByHandTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/HomeBoardTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/CrewAsksTests.cs" Project="asks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Asks/AsksSavedTests.cs" Project="asks" />

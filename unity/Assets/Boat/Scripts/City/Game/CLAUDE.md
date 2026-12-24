@@ -112,3 +112,8 @@ it is, shows it and says what is not proved.
 - **An arm's length:** `World/SolidFolk` bends the player's step (75 cm from a face with room, 46 from middle to middle with none, through at the last);
   `Scene/FolkSolid` tells it a kept town's people; `VillagerShown` leaves out a head the eye is in. The kept towns' people cannot step back: one mesh.
 - **Prove a change:** `WordsInAirTests`, `WalkedUpToTests` (`core/Tests.Integration.Islands`), `SolidFolkTests` (`core/Tests.World`).
+
+## Hands held out (#1567)
+
+`VillageHands` is where the talk and the trade meet: the trade fills `Asked`, the talk fills `Folk`, `Stands` and, each frame, the palms held out (`Out`, from the
+whole bodies only). `TalkShown.Offers` holds a hand out while its owner asks or pays (`PersonActs` "holding it out"), whatever they were at.

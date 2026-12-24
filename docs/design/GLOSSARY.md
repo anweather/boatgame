@@ -1783,6 +1783,14 @@ and the sailing word follows once in brackets.
   chest** stands at home and is safe. The **village's chest** is not the crew's: it holds the village's own coins and
   stock, pays its asks and is paid at its **stall**. "Chest" alone is the crew's.
 
+**Open palm**
+: A purse brought out and lying open in its owner's hand (#1563): an empty hand held on the purse at the hip. While it is held a friend's hand closed on it takes a
+  handful; let go over a chest, a price or a villager's hand the coins go there; let go anywhere else it is away.
+
+**Ask from the hand**, **their mat**
+: What somebody of home asks from their own hand (#1567), not on the ask board: they say what they lack when a hand is raised to them, hold out its token, and
+  pay from their own purse when it is laid in their hand or on **their mat**, the small one that lies by their door while they wait.
+
 **Handful** (of coins)
 : What an empty hand closed on an open purse, the crew's chest or the strongbox takes (#1561): a gold's worth, or all
   there is when there is less.

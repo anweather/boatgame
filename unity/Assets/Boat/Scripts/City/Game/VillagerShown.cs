@@ -105,6 +105,16 @@ public sealed class VillagerShown
 
     public Vector3 Mouth => body.transform.position + body.transform.rotation * live.pose.EyesAt;
 
+    public (Vector3 at, Vector3 up, Vector3 ahead) Palm
+    {
+        get
+        {
+            var hand = live.pose.whole[PersonBones.Hand(1)];
+            var turn = body.transform.rotation;
+            return (body.transform.position + turn * live.pose.PalmAt(1), turn * (hand * live.pose.frame.faces[1]), turn * (hand * live.pose.frame.points[1]));
+        }
+    }
+
     public void Step(LiveNow now, float t, float dt, Vector3 player, bool hat, float? voice = null, WayAside aside = default, Vector3? child = null)
     {
         if (!live.Step(now, t, dt, player, voice, aside, child)) return;

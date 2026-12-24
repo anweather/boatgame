@@ -404,6 +404,7 @@ public class VillagePeople : MonoBehaviour
         shownWhole = shownBaked = shownPlain = 0;
         wasWhole.Clear();
         drawn.Begin();
+        made.talk?.NobodysHands();
         for (int i = 0; i < people.Count; i++)
         {
             bool near = now[i].seen && levels[i] == CrowdLevel.Whole;
@@ -418,6 +419,7 @@ public class VillagePeople : MonoBehaviour
                 body.Step(now[i], t, GameClock.Step, eye, hat, made.talk != null && made.talk.shown.Speaking(i, t) ? made.talk.shown.Voice(i, t) : made.sings != null ? made.sings.Voice(i, t) : Voice(i, t), made.way == null ? default : made.way.Of(i), ChildBy(i));
                 made.talk?.MouthIs(i, body.Mouth);
                 MouthIs(i, body.Mouth);
+                made.talk?.HandIs(i, body);
                 drawn.Shadow(i, now[i], hat);
                 drawn.Things(body.Now, body.Pose);
             }

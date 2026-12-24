@@ -26,7 +26,7 @@ public partial class Sailor
         for (int i = 0; i < 2; i++)
         {
             if (gun >= 0 && i != gun) continue;
-            if (hand[i] && Holding[i] == null && !Laden[i] && !Reaching && Free(LookingAt))
+            if (hand[i] && Holding[i] == null && !Laden[i] && !AtPurse(i) && !Reaching && Free(LookingAt))
             {
                 if (LookingAt.grip == Grip.Rowing && !boat.design.crewedOars) TakeTheOars(i);
                 else Grab(i, LookingAt);
@@ -46,7 +46,7 @@ public partial class Sailor
 
         FindCrewMateInWater();
         HelpDowned(hand);
-        bool pulls = CouldHelp != null && (hand[0] && Holding[0] == null && !Laden[0] || hand[1] && Holding[1] == null && !Laden[1]);
+        bool pulls = CouldHelp != null && (hand[0] && Holding[0] == null && !Laden[0] && !AtPurse(0) || hand[1] && Holding[1] == null && !Laden[1] && !AtPurse(1));
         Pulling = pulls ? CouldHelp : null;
         pulled = pulls ? pulled + GameClock.Step : 0f;
         if (pulls && pulled >= pullFor)
@@ -162,7 +162,7 @@ public partial class Sailor
     readonly Vector3[] handsAboard = new Vector3[2];
     readonly bool[] looseAboard = new bool[2];
 
-    Vector3? HandAboard(int i, Vector3 eyes, float heading) => Holding[i] != null || looseAboard[i] ? handsAboard[i] : Pulling != null && held[i] ? AboardSums.Lent(Pulling.Eyes) : FreeHand(i, eyes, Quaternion.Euler(0f, heading + Body, 0f), Quaternion.Euler(pitch, heading + yaw, 0f));
+    Vector3? HandAboard(int i, Vector3 eyes, float heading) => Holding[i] != null || looseAboard[i] ? handsAboard[i] : Pulling != null && held[i] ? AboardSums.Lent(Pulling.Eyes) : PurseHeld(i, eyes, Quaternion.Euler(0f, heading + Body, 0f)) ?? FreeHand(i, eyes, Quaternion.Euler(0f, heading + Body, 0f), Quaternion.Euler(pitch, heading + yaw, 0f));
 
     sealed class AboardNow : WayOfBeing
     {

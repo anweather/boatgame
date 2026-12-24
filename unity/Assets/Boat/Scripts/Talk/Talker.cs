@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How talk starts and ends with no button and no prompt (D50, as the owner answered on 2026-11-26, K32): a player opens talk by waving at a person within reach (an open hand raised toward them; the nearest waver, the lower number on a tie) and ends it by waving again, or by walking off; a look alone gets at most a nod. Talked to, a person greets them once a game day and nods after, then says what is on their mind (a warning first when the weather shows a danger, then their ask with its token held out, which stays out while they are talked to, then what they heard, then where they live); an empty hand held out toward a place asks the way to it (to the market when it points at nothing); a hand that closes on the held-out token takes the ask, and walking off with it not taken refuses it; the token given back with the ask done is thanked and paid from the town's chest into the player's purse, the thanks naming what the chest paid (#1364), a delivery's token sent on by its giver to where it pays and taken there by anyone, and a token already paid thanked without the pay. Unasked, a person calls out a warning or their ask to the nearest player within call, and now and then says why they are about as they pass a player. Every player within hearing hears the murmur; only the player spoken to reads the words (a reason said in passing, only when they pass close). In play (TalkSettings.handHolds, #1567) the hand kept up is the talk: lowered, it ends once the line is out; a child and somebody laden end it themselves after a line or two; a hand held out toward an island none of the town's places stands before asks the way over the sea. A crew that has never talked is met first (hails, chosen by TalkRound): the person raises their own open hand, says the one line that knows what the crew lacks for a canoe (CrewLacks), and leaves the talk open a while for a hand raised in answer; a crew that raises its hand before that hears the same line after the greeting. Nothing repeats to the same player within TalkSettings.repeatSeconds but the way, asked again; a reason's words are kept for each player across every person (TalkMemory).
+// How talk starts and ends with no button and no prompt (D50, as the owner answered on 2026-11-26, K32): a player opens talk by waving at a person within reach (an open hand raised toward them; the nearest waver, the lower number on a tie) and ends it by waving again, or by walking off; a look alone gets at most a nod. Talked to, a person greets them once a game day and nods after, then says what is on their mind (a warning first when the weather shows a danger, then their ask with its token held out, which stays out while they are talked to, then what they heard, then where they live); an empty hand held out toward a place asks the way to it (to the market when it points at nothing); a hand that closes on the held-out token takes the ask, and walking off with it not taken refuses it; the token given back with the ask done is thanked and paid from the town's chest into the player's purse, the thanks naming what the chest paid (#1364), a delivery's token sent on by its giver to where it pays and taken there by anyone, and a token already paid thanked without the pay. Unasked, a person calls out a warning or their ask to the nearest player within call, and now and then says why they are about as they pass a player. Every player within hearing hears the murmur; only the player spoken to reads the words (a reason said in passing, only when they pass close). In play (TalkSettings.handHolds, #1567) the hand kept up is the talk: lowered, it ends once the line is out, but for a token or a pay held out, which waits offerSeconds or until the player walks off; a child and somebody laden end it themselves after a line or two; a hand held out toward an island none of the town's places stands before asks the way over the sea. A crew that has never talked is met first (hails, chosen by TalkRound): the person raises their own open hand, says the one line that knows what the crew lacks for a canoe (CrewLacks), and leaves the talk open a while for a hand raised in answer; a crew that raises its hand before that hears the same line after the greeting. Nothing repeats to the same player within TalkSettings.repeatSeconds but the way, asked again; a reason's words are kept for each player across every person (TalkMemory).
 public sealed class Hearer
 {
     public int id;
@@ -50,7 +50,7 @@ public sealed class Talker
     public string reason;
     public TalkMemory memory = new();
     public TalkMood mood = TalkMood.Free;
-    public bool mayCall = true;
+    public bool mayCall = true, fromTheHand;
     public SpokenBook book;
     public SpokenWhen when;
     public CrewLacks lacks;
@@ -61,6 +61,8 @@ public sealed class Talker
     public double talkSince, offerUntil = double.NegativeInfinity;
     public bool tokenOut;
     public int paid = -1;
+    public bool HoldsOut => tokenOut || Pays;
+    bool Pays => fromTheHand && ask != null && ask.state == AskState.Done;
     readonly Dictionary<int, double> lookSince = new(), greetedDay = new(), noddedAt = new();
     readonly Dictionary<(int hearer, TalkKind kind), double> last = new();
     double lastCall = double.NegativeInfinity, lastWarning = double.NegativeInfinity, lastAsk = double.NegativeInfinity, lastReason = double.NegativeInfinity;
@@ -163,7 +165,7 @@ public sealed class Talker
             bool gone = h == null || Far(h) > (hailed ? s.firstLeaveMetres : s.leaveMetres);
             if (s.handHolds && !gone)
             {
-                if (h.waving || h.handOut)
+                if (h.waving || h.handOut || HoldsOut && now < offerUntil)
                 {
                     heldAt = now;
                     hailed = false;
@@ -186,7 +188,7 @@ public sealed class Talker
 
         if (talkingTo < 0 && waver != null)
         {
-            Opens(waver.id, now);
+            Opens(waver.id, now, s);
             if (s.handHolds) noddedAt[waver.id] = now;
             double day = s.Day(now);
             bool greeted = greetedDay.TryGetValue(waver.id, out var d) && d == day;
@@ -197,7 +199,7 @@ public sealed class Talker
 
         if (talkingTo < 0 && hails >= 0 && Find(hearers, hails) is { } came)
         {
-            Opens(came.id, now);
+            Opens(came.id, now, s);
             hailed = true;
             noddedAt[came.id] = now;
             greetedDay[came.id] = s.Day(now);
@@ -298,10 +300,11 @@ public sealed class Talker
         return out_;
     }
 
-    void Opens(int to, double now)
+    void Opens(int to, double now, TalkSettings s)
     {
         talkingTo = to;
         talkSince = heldAt = now;
+        if (Pays) offerUntil = now + s.offerSeconds;
         linesSaid = 0;
         ownSaid = 0;
         owesFirst = neverTalked;
@@ -358,6 +361,33 @@ public sealed class Talker
             best = n;
         }
         return best;
+    }
+
+    public void HoldsPayTo(int hearer, double now, TalkSettings s)
+    {
+        if (talkingTo >= 0 && talkingTo != hearer) return;
+        if (talkingTo < 0)
+        {
+            linesSaid = ownSaid = 0;
+            saidAll = false;
+            talkSince = now;
+        }
+        talkingTo = hearer;
+        heldAt = now;
+        offerUntil = now + s.offerSeconds;
+    }
+
+    public void TokenGone()
+    {
+        tokenOut = false;
+        saidAll = false;
+    }
+
+    public void Says(TalkLine line, double now, TalkSettings s)
+    {
+        if (talkingTo < 0) return;
+        busyUntil = now + Murmur.Seconds(Murmur.Said(line)) + s.breathSeconds;
+        heldAt = System.Math.Max(heldAt, now);
     }
 
     public void Broken()

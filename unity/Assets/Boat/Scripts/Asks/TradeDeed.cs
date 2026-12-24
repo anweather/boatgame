@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-// What a hand closed on at a board, a stall or a heap of fallen coins, as one short text from a player's machine to the host (#1560, #1564), with what the hand saw (StallOffer), and what the host does with it (TradeRound): a token taken, given back or paid; a thing for sale bought, which the hand then holds; an answer's coins taken and the things sold; a heap of coins picked up. Whatever cannot be done does nothing, so a hand that closed too late closes on nothing.
-public enum TradeAct { Token = 1, Buy = 2, Sell = 3, Coins = 4 }
+// What a hand closed on at a board, a stall or a heap of fallen coins, as one short text from a player's machine to the host (#1560, #1564), with what the hand saw (StallOffer), and what the host does with it (TradeRound): a token taken, given back or paid; a thing for sale bought, which the hand then holds; an answer's coins taken and the things sold; a heap of coins picked up; a chest's lid lifted, a handful taken out of it, an open purse poured into it, a handful taken out of a friend's open palm, a price paid out of one's own and a handful given to a villager (#1563); a villager's token taken or given back and their pay taken from their hand (#1567). Whatever cannot be done does nothing, so a hand that closed too late closes on nothing.
+public enum TradeAct { Token = 1, Buy = 2, Sell = 3, Coins = 4, Lid = 5, Fill = 6, Pour = 7, FromPalm = 8, BuyFromPalm = 9, Gift = 10, Hand = 11 }
 
 public readonly struct TradeDeed
 {
@@ -34,7 +34,7 @@ public readonly struct TradeDeed
         var n = new int[6];
         for (int k = 0; k < n.Length; k++)
             if (!int.TryParse(w[k], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out n[k])) return false;
-        if (n[0] < (int)TradeAct.Token || n[0] > (int)TradeAct.Coins || n[5] is < 0 or > 1) return false;
+        if (n[0] < (int)TradeAct.Token || n[0] > (int)TradeAct.Hand || n[5] is < 0 or > 1) return false;
         deed = new TradeDeed((TradeAct)n[0], n[1], Uri.UnescapeDataString(w[6]), n[2], n[3], n[4], n[5]);
         return true;
     }
@@ -43,7 +43,7 @@ public readonly struct TradeDeed
 public sealed class TradeDone
 {
     public bool done;
-    public int coins;
+    public int coins, person = -1;
     public string bought, handed, said;
     public readonly List<int> gone = new();
 }
@@ -59,6 +59,7 @@ public static class TradeRound
                 Token(asks, asks.Find(deed.what), player, now, did);
                 break;
             case TradeAct.Buy:
+            case TradeAct.BuyFromPalm:
                 if (!asks.stalls.TryGetValue(deed.place, out var shop)) break;
                 var offer = shop.ForSale().Find(o => o.good == deed.what);
                 if (offer.good == null || offer.coins != deed.coins || offer.trade != deed.trade || !shop.Buy(offer, player)) break;
@@ -81,8 +82,54 @@ public static class TradeRound
                 did.done = did.coins > 0;
                 did.said = $"picked up {Coins.Say(did.coins)}";
                 break;
+            case TradeAct.Lid:
+                did.done = asks.hoards.Lid(deed.place, true);
+                did.said = $"lifted the lid of box {deed.place}";
+                break;
+            case TradeAct.Fill:
+                Moved(did, asks.hoards.FromBox(deed.place, player), $"took out of box {deed.place}");
+                break;
+            case TradeAct.Pour:
+                Moved(did, asks.hoards.IntoBox(deed.place, player), $"poured into box {deed.place}");
+                break;
+            case TradeAct.FromPalm:
+                Moved(did, asks.hoards.FromPalm(deed.what, player), $"took out of {deed.what}'s palm");
+                break;
+            case TradeAct.Gift:
+                Moved(did, asks.hands.Gift(deed.count, player), $"gave villager {deed.count}");
+                break;
+            case TradeAct.Hand:
+                Hand(asks, asks.hands.Find(deed.what), player, now, did);
+                break;
         }
         return did;
+    }
+
+    static void Moved(TradeDone did, int coins, string said)
+    {
+        did.coins = coins;
+        did.done = coins > 0;
+        did.said = $"{said}: {Coins.Say(coins)}";
+    }
+
+    static void Hand(CrewAsks asks, Ask job, string player, double now, TradeDone did)
+    {
+        if (job == null) return;
+        did.person = HandAsks.PersonOf(job);
+        switch (job.state)
+        {
+            case AskState.Offered:
+                did.done = asks.hands.Take(job, player, now);
+                did.said = $"took from villager {did.person}'s hand {job}";
+                break;
+            case AskState.Taken:
+                did.done = asks.hands.GiveUp(job);
+                did.said = $"gave back to villager {did.person} {job}";
+                break;
+            case AskState.Done:
+                Moved(did, asks.hands.Pay(job, player), $"was paid by villager {did.person}");
+                break;
+        }
     }
 
     static void Token(CrewAsks asks, Ask ask, string player, double now, TradeDone did)

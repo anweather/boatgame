@@ -150,6 +150,9 @@ often: I will sing you out.
 +brother-song since once >brother-answer: Stop him, he said? He taught me, and tell him it goes up at the end!
 once: It is a cradle. Everybody knew, and how long have they known?
 once: What if he is like me, and cannot sing? Oh, he will be loved.
+?coconut: one coconut, for the second verse
+?resin: one lump of resin, she weeps at the bow
+paid: Yes, all of that is yours. It has a verse in it now.
 
 == 14 Niloth
 @who: She dries nets by the shore and is expecting, which nobody has mentioned to anybody.
@@ -189,6 +192,9 @@ often: Something sour.
 +door since once: He will be born here, or there, or in between. I have told him it is all the same sea.
 once: If it comes when you are here, get {Zer}. If {Rar} sings, take him away.
 once: He cannot sing. There, I said it to one person, and do not ever.
+?coconut*2: two coconuts, and not a word to anybody
+?flax: one bundle of flax, for a very small net
+paid: Thank you. I was only hungry, and you saw nothing.
 
 == 15 Sukir
 @who: The boatwright. He shaves hulls and says no.
@@ -228,6 +234,9 @@ often: What did you hit?
 +door since once: All of us, in one hull of mine. No, ...yes, I will check every peg.
 once: I called one good, out loud, and she was on the reef by dusk. So I say no.
 once: She will not leak. If you ever say I said so, I will build you a bad one.
+?resin*2: two lumps of resin, I found a seam
+?torch: a torch, I want to see what I did
+paid: No complaint. From my purse, not the yard's.
 
 == 16 Loth
 @who: She builds the canoes and Sukir's wife. She measures with her feet and answers "soon".
@@ -264,6 +273,9 @@ often: Hold, push. Stop.
 +door since once: {Neth} on the left, {Ratasen} on the right. No, the other way, or she would list.
 once: Every morning I draw one below the tide line. None of them ever leaked.
 once: He said no when I asked him to marry me. Then he checked something, and came back.
+?resin: one lump of resin, soon
+?coconut*2: two coconuts, he forgets to eat
+paid: You came sooner than soon. Mine, not his.
 
 == 17 Kemu
 @who: Five, the boatwrights' own. He builds boats that sink and would like to know why, and why that.
@@ -336,6 +348,9 @@ often: Mm. Go on.
 +door since once: That is where they set out for, the first ones. They stopped here for the night.
 once: The rest of it? The rest is that they got tired, and it was nice here.
 once: I am not asleep at all, mostly. You hear better things.
+?torch: a torch by the bench, to see who is who, or was
+?coconut: one coconut for {Zer}, who knows which
+paid: I had it in my hand a moment... there.
 
 == 19 Zer
 @who: Neth's wife. She grates the coconut, finishes his sentences, and cheats at shells.
@@ -377,6 +392,9 @@ often: Come back dry.
 +door since once: Then we never arrived. All this time, and it was only the night between.
 once: One evening I counted four. I do not play shells on that day.
 once: When he does wake, he looks for me first. Then he asks where we are.
+?coconut*2: two coconuts, I have the grater out
+?torch: a torch, he will not find his bed
+paid: Count it. I did, and I cheat.
 
 == 20 Zenogok
 @who: The reef fisher: strong, barefoot, Pono and Potath's mother. She walks to work.
@@ -416,6 +434,9 @@ often: I walk.
 +crabs-answer once: My sister would wade it, if I dared her. Do not dare her.
 once: When I was small our roof burned. That is all, I sit where I can see.
 once: At low sun I race her still, and I say who won. It is always very close.
+?resin: one lump of resin, the spear's head turns
+?flax: one bundle of flax, for a net one can walk with
+paid: You walked, good. This is mine to give.
 
 == 21 Viri
 @who: He keeps the stall, more or less, and carries the small one at the fire. Zenogok's husband.
