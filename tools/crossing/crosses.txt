@@ -1181,6 +1181,7 @@ Measure/PassageHelm.cs
 Measure/WalkerReach.cs
 Menu/HandsLearnt.cs
 Menu/HelmShown.cs
+Menu/MicShell.cs
 Menu/ShadeChoice.cs
 Meteor/CalvingBlockFaces.cs
 Meteor/CalvingSlab.cs
@@ -1537,6 +1538,8 @@ World/NewHomeKept.cs
 World/NewSounds.cs
 World/OldSong.cs
 World/OpenPalm.cs
+World/PicturePace.cs
+World/PlacesSeen.cs
 World/PlacesTold.cs
 World/PlantFields.cs
 World/PlayerHarm.cs

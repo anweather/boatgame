@@ -7,5 +7,7 @@ public static class SharedRoles
 
     public static bool Keeper(bool joined, bool host) => !joined || host;
 
-    public static bool MaySkipAhead(bool keeper, bool raftRunHere) => keeper && raftRunHere;
+    public static bool MaySkipAhead(bool keeper) => keeper;
+
+    public static bool TakesTheRaftBackFirst(bool keeper, bool raftRunHere) => MaySkipAhead(keeper) && !raftRunHere;
 }

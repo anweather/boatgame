@@ -22,6 +22,8 @@ What differs on a friend's computer from the two the game has been seen on, read
 | **The light clouds stay after one slow evening,** also on a faster card later: that choice is kept without the card's name (`CloudsKeptLight`) | a laptop that changes cards | left. Say: "move Detail to high, or away and back" |
 | **A town's own sounds stay silent after the headset** | only with `-town`, which no friend types | left |
 
+(Since then the pictures a second, the card without a time, the French letters and the light clouds are mended: `whoever-is-there.md`.)
+
 ## Not measured, and it could matter tonight
 
 - **8 GB of memory.** The last figures are of 2026-12-16, before this morning's pieces: 2.1 GB at home, 4.3 GB at a great city's quay. With half of 8 GB taken that is tight at a city. Say: "close the browser".

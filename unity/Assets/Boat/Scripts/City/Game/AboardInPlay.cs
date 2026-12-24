@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 // The village's people carried over the sea in the sailing world (#1627, #1631; behind -everybody-aboard, off: without it nothing here is made, loaded or sent). From when the great storm is past over home they are on the beach; the machine that decides looks five times a second at the raised hands, the ship's gangway, how she rolls, the hour and the land about her, and PeopleCarried makes of it what it makes; what is told goes to the others whenever it changes and every few seconds besides, and is saved. AboardShown draws them, and their weight is the ship's (Boat.Passengers). The Debug page sets each moment: the beach with the ship at her pier, everybody aboard, and everybody aboard off the new home.
-public sealed class AboardInPlay : MonoBehaviour
+public sealed partial class AboardInPlay : MonoBehaviour
 {
     public const float LooksEvery = 0.2f, TellsEvery = 3f, Reach = 7f, StillUnder = 0.7f, EyesUp = 1.6f, SeesOver = 1.12f, HerEye = 6f, Unraised = -50f, RopeStays = 330f;
     public const int Rows = 716;
@@ -128,6 +128,7 @@ public sealed class AboardInPlay : MonoBehaviour
             AboardShown.Begin();
         }
         if (Shared.Keeper && Ground != null && Alive != null) Decide();
+        if (Shared.Crew && Ground != null) TellTheShore();
         GoesDown();
         VillagePeople.Elsewhere = Shows;
         Weigh();
@@ -172,7 +173,14 @@ public sealed class AboardInPlay : MonoBehaviour
             Ground.gangwayHead = gangway.Head;
             Ground.toTheGangway = AshoreWay.ToTheGangway(village, pier.from, pier.way, pier.length, gangway.Foot);
         }
-        if (!Told.land.there || Told.land.shore == laidFor.shore && World.By == laidBy || Height(World.InScene(Told.land.shore)) < Unraised) return;
+        if (!Told.land.there || Told.land.shore == laidFor.shore && World.By == laidBy) return;
+        if (Height(World.InScene(Told.land.shore)) < Unraised)
+        {
+            if (ToldShore() is not { } told || !told.Is(Told.land)) return;
+            (Ground.landed, Ground.landedTurn) = (told.at, told.turn);
+            (laidFor, laidBy) = (Told.land, World.By);
+            return;
+        }
         (laidFor, laidBy) = (Told.land, World.By);
         var here = Told.land;
         here.shore = World.InScene(here.shore);
@@ -269,7 +277,7 @@ public sealed class AboardInPlay : MonoBehaviour
             if (Told.Handed != 0) NewHomeKept.Land(world, Told.Handed);
             if (Told.Count(CarriedAt.Aboard) > 0 && OwnRafts.Instance != null && OwnRafts.Instance.Story is { LastNight: false } story)
             {
-                story.BeforeTheLastVoyage(true);
+                OwnRafts.Instance.ship.Sharing.Deed(StoryDeed.LastNight);
                 KeepSoon.Ask("the village aboard for the last voyage");
             }
         }
@@ -301,28 +309,7 @@ public sealed class AboardInPlay : MonoBehaviour
     float noShoreTurned;
     double noShoreUntil;
 
-    LandedBy Landing(Boat ship)
-    {
-        if (ship == null || Told.Count(CarriedAt.Aboard) + Told.Count(CarriedAt.Landing) == 0 || ship.Afloat.Alongside || !ship.Afloat.Resting && ship.Body.linearVelocity.magnitude > StillUnder) return default;
-        var at = ship.transform.position;
-        if (EveningDoorPlace.Off(World.Of(new Vector2(at.x, at.z))) > EveningDoorPlace.Half) return default;
-        var off = World.InScene(Told.land.shore) - new Vector2(at.x, at.z);
-        if (Told.land.there && off.magnitude < AshoreWay.Farthest)
-        {
-            var same = Told.land;
-            same.side = Vector2.Dot(off, new Vector2(ship.transform.right.x, ship.transform.right.z)) >= 0f ? 1 : -1;
-            return same;
-        }
-        float turned = ship.transform.eulerAngles.y;
-        if ((at - noShoreFrom).sqrMagnitude < 1f && Mathf.Abs(Mathf.DeltaAngle(turned, noShoreTurned)) < 2f && GameClock.World < noShoreUntil) return default;
-        if (!AshoreWay.Find(at, turned, Height, out var land))
-        {
-            (noShoreFrom, noShoreTurned, noShoreUntil) = (at, turned, GameClock.World + NoShoreFor);
-            return default;
-        }
-        land.shore = World.Of(land.shore);
-        return land;
-    }
+    LandingTold ToldShore() => LandingTold.Heard(Shared.Places, seed);
 
     Vector2? Sighted(Boat ship)
     {

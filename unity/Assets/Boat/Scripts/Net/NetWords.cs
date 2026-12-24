@@ -98,7 +98,7 @@ public static class NetWords
 
     public static string Voices(bool muted, IReadOnlyList<string> talking)
     {
-        string line = muted ? "Your voice is <b>muted</b>: M to talk." : "Voices on: M mutes yours.";
+        string line = muted ? "Your microphone is <b>muted</b>: M opens it." : "Your microphone is open: M mutes you.";
         return talking != null && talking.Count > 0 ? line + " Talking: " + string.Join(", ", talking) + "." : line;
     }
 

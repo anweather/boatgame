@@ -113,11 +113,15 @@ public class SettingsTests
         {
             Settings.Reset();
             Settings.CloudsKeptLight = true;
+            Settings.CloudsKeptFor = "A card";
+            Settings.Pictures = 90;
             Settings.Save();
             Settings.Reset();
             Assert.IsFalse(Settings.CloudsKeptLight);
             Settings.Load();
-            Assert.IsTrue(Settings.CloudsKeptLight);
+            Assert.IsTrue(Settings.CloudsLightOn("A card"));
+            Assert.IsFalse(Settings.CloudsLightOn("A faster card"));
+            Assert.AreEqual(90, Settings.Pictures);
             Assert.IsFalse(Settings.DetailGiven, "nobody gave this run a detail");
         }
         finally { PutBack(kept); }

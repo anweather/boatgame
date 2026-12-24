@@ -285,9 +285,11 @@ public partial class PauseMenu : MonoBehaviour
 
     static string PressAgain(string label, float asked) => GameClock.RealFrameTime - asked < PressedAgainWithin ? label + ": press again" : label;
 
+    static string Moves() => Keyboard.current is { } kb ? MenuWords.Moving(kb.wKey.displayName, kb.aKey.displayName, kb.sKey.displayName, kb.dKey.displayName) : MenuWords.Moving(null, null, null, null);
+
     void AddKeys()
     {
-        GUILayout.Label(MenuWords.Keys(byPad), note);
+        GUILayout.Label(MenuWords.Keys(byPad, Moves()), note);
         GUILayout.Space(10f);
         AddBack();
     }

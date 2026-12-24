@@ -55,7 +55,7 @@ public partial class PauseMenu
 
     WorldToSave InPlay => new()
     {
-        friends = friendsWorld || Crew, waitsToGoOn = continuing, loading = loading, savesHere = SavesHere,
+        friends = friendsWorld || Crew, waitsToGoOn = continuing, loading = loading || halfBack, savesHere = SavesHere,
         asked = keeping, keptItself = keptItself, ownThere = SaveGame.Saved(Store, SaveName), leftAlready = left,
     };
 

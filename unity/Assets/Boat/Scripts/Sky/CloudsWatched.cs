@@ -28,6 +28,7 @@ public sealed class CloudsWatched : MonoBehaviour
         float card = FrameTimingManager.GetLatestTimings(1, timing) > 0 ? (float)timing[0].gpuFrameTime * 0.001f : 0f;
         if (!pictures.Took(GameClock.FrameTookSeconds, card)) return;
         Settings.CloudsKeptLight = true;
+        Settings.CloudsKeptFor = SystemInfo.graphicsDeviceName;
         Settings.Save();
         CloudsLight.Choose(Settings.Detail, Settings.DetailGiven, true, SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
         Debug.Log($"CLOUDS light from now on: with the full clouds the graphics card stayed over {SlowPictures.CardSlow * 1000f:0} ms a picture for {SlowPictures.ForSeconds:0} s");

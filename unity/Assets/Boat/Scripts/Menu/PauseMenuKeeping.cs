@@ -29,7 +29,7 @@ public partial class PauseMenu
         }
     }
 
-    bool MayKeep => SavesHere && !loading && !continuing && !friendsWorld && !Crew && !writing.Busy && Sailor.Mine != null;
+    bool MayKeep => SavesHere && !loading && !halfBack && !continuing && !friendsWorld && !Crew && !writing.Busy && Sailor.Mine != null;
 
     void KeepItself()
     {
@@ -183,6 +183,8 @@ public partial class PauseMenu
         try
         {
             string mine = Mine;
+            another = RunMark.Another(Store, mine, Runs);
+            if (another != null) StartCoroutine(TwoAtOnce(another));
             bool stopped = RunMark.Left(Store, mine, Runs);
             RunMark.Begin(Store, mine);
             if (!stopped) return null;
@@ -197,6 +199,17 @@ public partial class PauseMenu
             Debug.LogWarning("RUN not marked: " + e.Message);
             return null;
         }
+    }
+
+    string another;
+
+    System.Collections.IEnumerator TwoAtOnce(string other)
+    {
+        yield return GameClock.WaitReal(RunMark.GoesWithin);
+        if (!RunMark.StillThere(other, Runs)) yield break;
+        notice = string.IsNullOrEmpty(notice) ? RunMark.Twice : RunMark.Twice + "\n" + notice;
+        Debug.Log("RUN another copy of the game is open: " + other);
+        if (!Open) Show(true);
     }
 
     static void KeepTheLog()

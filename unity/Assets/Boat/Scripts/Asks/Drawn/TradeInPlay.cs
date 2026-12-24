@@ -145,6 +145,7 @@ public sealed class TradeInPlay : MonoBehaviour
         {
             if (second && Asks.Advance(now)) Log("the board is laid", 0);
             if (second) LayTheHands(now);
+            if (look) AtTheBench(now);
             Palms();
             if (look) LookAtTheMats(now);
             if (look) LookAtTheHands(now);
@@ -268,6 +269,13 @@ public sealed class TradeInPlay : MonoBehaviour
         return nearest;
     }
 
+    static float NearestOfTheCrew(Vector3 to)
+    {
+        float nearest = float.PositiveInfinity;
+        foreach (var (_, _, feet) in Everybody()) nearest = Mathf.Min(nearest, new Vector2(feet.x - to.x, feet.z - to.z).magnitude);
+        return nearest;
+    }
+
     void Take(CrewAsks asks)
     {
         if (Asks != null && Asks != asks && Shared.Keeper) purses.Forget();
@@ -388,6 +396,22 @@ public sealed class TradeInPlay : MonoBehaviour
     readonly List<TradeHands.On> prices = new();
     readonly HashSet<int> heldNow = new();
     readonly Dictionary<int, float> letGoAt = new();
+
+    void AtTheBench(double now)
+    {
+        var bench = Asks.bench;
+        if (bench.Laid == 0) return;
+        if (bench.Step(now) is SlipPay.Answer.Cut or SlipPay.Answer.Settled or SlipPay.Answer.Refused)
+        {
+            Log("the wright's knife is through: " + CrewBook.Here.PiecesPaid + " pieces of the ship are paid for", 0);
+            return;
+        }
+        if (bench.Bargained || SlipInPlay.Lies() is not { } slip || NearestOfTheCrew(slip.Bench) < BenchMindedWithin) return;
+        bench.GiveBack();
+        Log("the coins on the wright's bench go back to whose they were, for nobody is there", 0);
+    }
+
+    const float BenchMindedWithin = 90f, BenchRound = 0.4f;
 
     void LayTheHands(double now)
     {
@@ -684,6 +708,9 @@ public sealed class TradeInPlay : MonoBehaviour
             Show(place, stand, stall, now);
         }
         Piles(cam.transform.position);
+        if (SlipInPlay.Bench(Asks) is not { } bench || (bench - cam.transform.position).magnitude > PaysWithin) return;
+        hands.all.Add(new TradeHands.On(bench, BenchRound, new TradeDeed(TradeAct.Bench, 0, "", 0, 0, 0, 0)));
+        if (purses.Hand >= 0) prices.Add(new TradeHands.On(bench, BenchRound, new TradeDeed(TradeAct.BenchFromPalm, 0, "", 0, 0, 0, 0)));
     }
 
     void Show(int place, TradeStand stand, IStall stall, double now)
@@ -750,9 +777,9 @@ public sealed class TradeInPlay : MonoBehaviour
 
     static int DyeOf(string key)
     {
-        foreach (var (who, k, _) in Everybody())
-            if (k == key) return who;
-        return key.Length;
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.Key == key) return c.Look;
+        return key == OwnRafts.MyKey ? 0 : key.Length;
     }
 
     void Piles(Vector3 eye)

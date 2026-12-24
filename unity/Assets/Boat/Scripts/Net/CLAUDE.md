@@ -106,6 +106,9 @@ GameObjects, one player hosting.
   on one boat fades out at 40 m (`DeckVoice.Between`, from the two `NetSailor`s' boat and place). The settings for
   the curve are those numbers, `Steep` and `LoudDb`; `tools/measure/sound/sound.mjs voice`
   prints what they give (`../Sound/CLAUDE.md`).
+- **The microphone:** `NetSession.Mic` and `ToggleMute` (`IPlayTogether`), muted before the session too; `../Menu/MicShell` is its sign.
+- **What a player wears** (colour, face) is `IShared.Look`, given by the host by who they are (`../BoatPlan/CrewLooks`, kept with the host's settings), never the client number.
+- **`Shared.TellPlace`:** what a place is like, to a host who is not there: `../City/Game/CLAUDE.md`, "Whoever is there looks".
 - `VoiceMeter` (its own file): on each voice's tap: who, speaking, the
   horn, the level arriving (before `LoudDb`), for `make/net.mjs online`.
 - The project is linked to Unity Cloud, with Relay and Vivox on.
