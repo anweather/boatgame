@@ -110,6 +110,16 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   boat; dragged into water deeper than its line it hangs. The line runs out freely but comes in only as slack is there
   to take (the crew hauls the boat up to its anchor; hauling never lifts her pull), and the stone breaks out once the
   line is up and down (within 0.6 m of the depth). Lengths in metres, the pull and `Holds` in newtons.
+- **A stone that drags says so (#1697):** `AnchorSign` (plain, `core/Tests.Boats/AnchorDragsTests`; `boat.Gear.StoneSays`, stepped
+  each frame on every machine) reads nothing but where the stone lies, so a friend's copy needs nothing sent: `Scrape` (how hard it
+  slides on the bed just now) is heard at the bow as the stone's grumble and the post's groan (`DeedRecipes.StoneDrags`, to 60 m)
+  and seen as a shiver of the line; `Adrift` (over 1 m gone lately) stops a hurry (`Hurry.Why.Adrift`) and passing time
+  (`PassingTime.Why.Adrift`), so whoever sleeps wakes to it. A stone that lies still gives none of it.
+- **Left ashore (#1694):** run up on the sand an empty raft has only her bow aground, and on a beach steeper than 1 in 6 the wash
+  takes about half of them, most within minutes; with her stone let go at her bow first (a hand on the line, half a second) none
+  in 240 went (`docs/research/experiments/1694-is-she-still-there/README.md`). **`-left-safe` (off):** `RaftAshore` (plain,
+  `RaftAshoreTests`): the crew's raft afloat, empty, held by nothing and 500 m from everyone for a minute with the whole crew
+  ashore is found high on the sand of the island they are on, on the side she went (`OwnRafts.LostRaft`, the host's).
 - `Bilge` (m3): water comes in over each stretch of gunwale under the sea as over a sharp-crested weir
   (Q = Cd (2/3) sqrt(2g) b h^1.5, Cd 0.62) and through the seams, and goes out a bucket at a time on a steady stroke
   (D2), never a puddle; capsized, it pours out. For 3 s after a boat is put in the water (or put back) nothing counts as
@@ -117,7 +127,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   so it climbs the low side as a weight hung from the gunwale would swing: a little water makes a boat tippier), at its
   own sloshing rate, against gravity less the boat's acceleration. `holed` is litres a second, added by `Boat.Strike`.
 - The rudder (or a steering oar) turns a boat only with water flowing past it: a boat needs way on to steer, and at a
-  standstill you row. A sail nobody holds the sheet of (`Sail.Spilled`) stays set but luffs and drives nothing; a
+  standstill you row. A sail nobody holds the sheet of (`Sail.Spilled`) stays set but luffs and drives nothing; with nobody aboard it flaps down the wind with a tenth of its area (`Sail.Flaps`) and the wind finds her hull whole, so a boat left with her sail up goes sooner than with it down (#1698); a
   lowered square sail's yard stays across the boat, never fore and aft. `Sail`'s angles are degrees, + to starboard
   (`sheet` from the centreline, `AngleOfAttack` 0 luffing), `set` 1 full to 0 furled, `ApparentWind` local m/s, `Force`
   world newtons; `Motor.throttle` and `Oars` -1 astern to 1 ahead, the rudder's angle + turning the bow to starboard. A crew's `ICrew.Place` is where its weight

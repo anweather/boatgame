@@ -49,7 +49,65 @@ public class OwnRafts : MonoBehaviour
             Book.Set(i, key);
             Debug.Log($"OWN RAFT {i + 1} cast off from the berth by {key}: theirs");
         }
+        if (RaftAshore.On && Shared.Keeper) LostRaft();
     }
+
+    readonly RaftAshore ashore = new();
+
+    void LostRaft()
+    {
+        Boat raft = null;
+        bool afloat = false;
+        foreach (var b in Every<Boat>.All)
+        {
+            if (b == null || b.Stowed) continue;
+            afloat |= b.Crew.Count > 0;
+            if (b.IsTheRaft && !b.remote) raft = b;
+        }
+        var me = Crews.Here;
+        if (raft == null || me == null || raft.LashedTo != null || raft.Lashing.Lashed.Count > 0 || BoatRope.RopedTo(raft) != null) return;
+        var at = raft.transform.position;
+        float nearest = float.MaxValue;
+        var ear = me.transform.position;
+        bool swims = me.Swimming;
+        void From(Vector3 feet)
+        {
+            float d = new Vector2(feet.x - at.x, feet.z - at.z).magnitude;
+            if (d >= nearest) return;
+            nearest = d;
+            ear = feet;
+        }
+        From(me.transform.position);
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner)
+            {
+                From(c.Feet);
+                swims |= c.InWater;
+            }
+        bool leftAlone = !afloat && !swims && raft.Afloat.TiedTo == null && !raft.Anchor.Holding && GroundAt(new Vector2(at.x, at.z)) < -RaftAshore.DeepUnder;
+        if (!ashore.Step(leftAlone, nearest, GameClock.Step)) return;
+        int seed = Islands.Instance != null ? Islands.Instance.seed : 1;
+        IslandPlan.Near(seed, new Vector2(ear.x, ear.z), 50f, near);
+        var island = IslandPlan.GroundUnder(near, p => p, new Vector2(ear.x, ear.z));
+        if (island == null || RaftAshore.Where(island, new Vector2(at.x, at.z), raft.design.depth, TakenBy(raft)) is not { } lies) return;
+        var turned = Quaternion.LookRotation(new Vector3(lies.inland.x, lies.slope, lies.inland.y), Vector3.up);
+        raft.Gear.TakeInAnchors();
+        raft.SetSails(0f);
+        raft.Body.position = lies.at;
+        raft.Body.rotation = turned;
+        raft.transform.SetPositionAndRotation(lies.at, turned);
+        raft.Sharing.Jump(lies.at, turned);
+        raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
+        raft.Afloat.Jumped();
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "RAFT lost off ({0:0}, {1:0}) washed up at ({2:0.0}, {3:0.0})", at.x, at.z, lies.at.x, lies.at.z));
+    }
+
+    System.Func<Vector2, bool> TakenBy(Boat raft) => spot =>
+    {
+        foreach (var b in Every<Boat>.All)
+            if (b != raft && !b.Stowed && (new Vector2(b.transform.position.x, b.transform.position.z) - spot).magnitude < RaftAshore.Clear) return true;
+        return false;
+    };
 
     static string KeyOfCrew(ICrew c) => c is IShared n ? n.Key : MyKey;
 

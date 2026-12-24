@@ -7,7 +7,7 @@ public class DeedSound : MonoBehaviour
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
     public const float HalyardShare = DeedRecipes.HalyardShare, SandShare = DeedRecipes.SandShare, CreakShare = DeedRecipes.CreakShare;
-    public const float StepLevel = DeedRecipes.StepLevel, WaterLevel = DeedRecipes.WaterLevel, StrokeLevel = DeedRecipes.StrokeLevel, UnderLevel = DeedRecipes.UnderLevel, BubbleLevel = DeedRecipes.BubbleLevel, SailLevel = DeedRecipes.SailLevel, OarLevel = DeedRecipes.OarLevel, AnchorLevel = DeedRecipes.AnchorLevel, LogLevel = DeedRecipes.LogLevel;
+    public const float StepLevel = DeedRecipes.StepLevel, WaterLevel = DeedRecipes.WaterLevel, StrokeLevel = DeedRecipes.StrokeLevel, UnderLevel = DeedRecipes.UnderLevel, BubbleLevel = DeedRecipes.BubbleLevel, SailLevel = DeedRecipes.SailLevel, OarLevel = DeedRecipes.OarLevel, AnchorLevel = DeedRecipes.AnchorLevel, DragLevel = DeedRecipes.DragLevel, LogLevel = DeedRecipes.LogLevel;
     public const float WadeShallow = DeedRecipes.WadeShallow, WadeDeep = DeedRecipes.WadeDeep, WadeKnee = DeedRecipes.WadeKnee, WadeWaist = DeedRecipes.WadeWaist, WadeAgain = DeedRecipes.WadeAgain;
     public const float HumShare = DeedRecipes.HumShare;
     public const float Stride = DeedRecipes.Stride, RunStride = DeedRecipes.RunStride, SwimStroke = DeedRecipes.SwimStroke;
@@ -16,7 +16,7 @@ public class DeedSound : MonoBehaviour
     AudioClip[][] wade;
     AudioClip[] bubbles;
     AudioClip into, outOf, stroke, fill, dip, pull, plunge, thud, knock, splash;
-    Voice under, flap, halyard, line;
+    Voice under, flap, halyard, line, drags;
 
     Vector3 stepFrom;
     Boat stepOn;
@@ -55,6 +55,7 @@ public class DeedSound : MonoBehaviour
         flap = Voices.Loop("Sail", Noise.Loop(DeedRecipes.FlapPlayed), transform, true, 2f, 80f);
         halyard = Voices.Loop("Sail", Noise.Loop(DeedRecipes.Halyard), transform, false, 1.5f, 50f);
         line = Voices.Loop("Anchor", Noise.Loop(DeedRecipes.Line), transform, false, 1.5f, 50f);
+        drags = Voices.Loop("Anchor", Noise.Loop(DeedRecipes.StoneDrags), transform, false, 4f, AnchorSign.HeardWithin);
         known = false;
     }
 
@@ -69,7 +70,7 @@ public class DeedSound : MonoBehaviour
 
     void OnDisable()
     {
-        foreach (var v in new[] { under, flap, halyard, line })
+        foreach (var v in new[] { under, flap, halyard, line, drags })
             if (v != null)
             {
                 if (v.source != null && v.source.clip != null) Destroy(v.source.clip);
@@ -229,6 +230,7 @@ public class DeedSound : MonoBehaviour
             Fade(flap, 0f, dt);
             Fade(halyard, 0f, dt);
             Fade(line, 0f, dt);
+            Fade(drags, 0f, dt);
             return;
         }
         var t = boat.transform;
@@ -297,8 +299,16 @@ public class DeedSound : MonoBehaviour
             line.source.pitch = 0.8f + Mathf.Clamp01(running / 5f) * 0.4f;
             outBefore = anchor.Out;
             stoneBefore = stone;
+            float scrapes = boat.Gear.StoneSays.Scrape;
+            drags.source.transform.position = line.source.transform.position;
+            Fade(drags, DragLevel * scrapes, dt);
+            drags.source.pitch = 0.85f + 0.25f * scrapes;
         }
-        else Fade(line, 0f, dt);
+        else
+        {
+            Fade(line, 0f, dt);
+            Fade(drags, 0f, dt);
+        }
     }
 
     void Logs(float dt)
