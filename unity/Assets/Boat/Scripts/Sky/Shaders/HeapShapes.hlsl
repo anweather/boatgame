@@ -48,34 +48,23 @@ float FluffRead(float3 at, float stepLong, float size, float shown, bool detail)
     return lerp(0.5, n, shown);
 }
 
-struct FluffLumps
-{
-    float mass, big, small, tiny;
-};
-
-float FluffEaten(FluffLumps l, float v, float heaped, float dist)
-{
-    float nearDetail = dist < 0.0 ? 0.0 : 1.0 - smoothstep(FluffNestNear, FluffNestFar, dist);
-    float massShare = dist < 0.0 ? FluffMassShare : lerp(FluffMassShare, FluffMassFar, smoothstep(FluffNestNear, FluffNestFar * 3.0, dist));
-    float3 weights = lerp(float3(0.78, 0.17, 0.05), FluffNestNearWeights, nearDetail);
-    float billows = l.mass * massShare + (l.big * weights.x + l.small * weights.y + l.tiny * weights.z) * (1.0 - massShare);
-    float reach = dist < 0.0 ? 1.0 : 1.0 - smoothstep(FluffBigTill * 0.6, FluffBigTill, dist);
-    float eats = dist < 0.0 ? FluffEats : lerp(FluffEats, FluffEatsFar, smoothstep(FluffEatsNear, FluffEatsFarFrom, dist));
-    return (FluffBulge - billows) * eats * _CloudFluff * heaped * reach * (1.0 - saturate(v * FluffInside));
-}
-
 float Fluff(float3 fq, float v, float heaped, float dist)
 {
     if (heaped <= 0.0) return 0.0;
     float stepLong = dist < 0.0 ? FluffLightStep : 25.0 + dist * 0.006;
-    FluffLumps l;
-    l.mass = FluffRead(fq + 580.0, stepLong, FluffMass, FluffShown(stepLong, FluffMass), false);
-    l.big = FluffRead(fq + 568.0, stepLong, FluffBig, FluffShown(stepLong, FluffBig), false);
+    float mass = FluffRead(fq + 580.0, stepLong, FluffMass, FluffShown(stepLong, FluffMass), false);
+    float big = FluffRead(fq + 568.0, stepLong, FluffBig, FluffShown(stepLong, FluffBig), false);
     float near = dist < 0.0 ? 0.0 : 1.0 - smoothstep(FluffSmallTill * 0.5, FluffSmallTill, dist);
-    l.small = near > 0.0 ? FluffRead(fq + 39.0, stepLong, FluffSmall, FluffShown(stepLong, FluffSmall) * near, true) : 0.5;
+    float small = near > 0.0 ? FluffRead(fq + 39.0, stepLong, FluffSmall, FluffShown(stepLong, FluffSmall) * near, true) : 0.5;
     float close = dist < 0.0 ? 0.0 : 1.0 - smoothstep(FluffTinyTill * 0.5, FluffTinyTill, dist);
-    l.tiny = close > 0.0 ? FluffRead(fq + 77.0, stepLong, FluffTiny, FluffShown(stepLong, FluffTiny) * close, true) : 0.5;
-    return FluffEaten(l, v, heaped, dist);
+    float tiny = close > 0.0 ? FluffRead(fq + 77.0, stepLong, FluffTiny, FluffShown(stepLong, FluffTiny) * close, true) : 0.5;
+    float nearDetail = dist < 0.0 ? 0.0 : 1.0 - smoothstep(FluffNestNear, FluffNestFar, dist);
+    float massShare = dist < 0.0 ? FluffMassShare : lerp(FluffMassShare, FluffMassFar, smoothstep(FluffNestNear, FluffNestFar * 3.0, dist));
+    float3 weights = lerp(float3(0.78, 0.17, 0.05), FluffNestNearWeights, nearDetail);
+    float billows = mass * massShare + (big * weights.x + small * weights.y + tiny * weights.z) * (1.0 - massShare);
+    float reach = dist < 0.0 ? 1.0 : 1.0 - smoothstep(FluffBigTill * 0.6, FluffBigTill, dist);
+    float eats = dist < 0.0 ? FluffEats : lerp(FluffEats, FluffEatsFar, smoothstep(FluffEatsNear, FluffEatsFarFrom, dist));
+    return (FluffBulge - billows) * eats * _CloudFluff * heaped * reach * (1.0 - saturate(v * FluffInside));
 }
 
 float NoiseBroad(float2 xz, float slice, float texels, float lod)

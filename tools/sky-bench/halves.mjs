@@ -50,7 +50,7 @@ export function written(out, how = 'march') {
   if (how === 'none') return;
   change('CloudGold.hlsl', halved);
   change('SkyCommon.hlsl', (text) => {
-    const lit = within(text, 'void CloudLit(', 'float4 CloudsEnded(').replace(/^float HeapSunlit.*$/m, signature);
+    const lit = within(text, '            float od = floorHere', '            castSeen = max(castSeen, cast);').replace(/^float HeapSunlit.*$/m, signature);
     return how === 'light' ? lit : within(lit, 'float Density(float3 p', 'float LandTops(');
   });
   if (how === 'march') for (const file of ['HeapsDensity.hlsl', 'PlainHeaps.hlsl', 'HeapShapes.hlsl']) change(file, halved);
