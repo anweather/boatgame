@@ -69,8 +69,10 @@ public sealed partial class PlayedVoyage
         var points = way.ToList();
         var s = sea.Sail(points, boat, world, weather);
         if (!s.arrived) Fault($"{boat} never comes {to}");
+        double left = world;
         double real = pace.sits ? s.hurriedMinutes * 60.0 : s.plainMinutes * 60.0;
         Runs("sailing", real, s.worldSeconds);
+        Passed(to, real / 60.0, left);
         Say($"{boat} {to}: {Passage.LengthOf(points) / 1000f:0.0} km in {real / 60.0:0} min, wind {s.levelLeast:0.0} to {s.levelMost:0.0}");
         return s.arrived;
     }
@@ -270,7 +272,7 @@ public sealed partial class PlayedVoyage
             if (!Sails(way, AskBoat.Raft, $"to {sea.Name(city)}")) return;
             PaysForWhatTheyCan(city);
             if (Asks.yard.Left == 0) break;
-            if (!Sails(Enumerable.Reverse(way), AskBoat.Raft, "home")) return;
+            if (!HomeByTheHollow(Enumerable.Reverse(way).ToList())) return;
         }
         Launches();
     }

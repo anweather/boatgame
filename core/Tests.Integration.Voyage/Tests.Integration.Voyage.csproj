@@ -5,8 +5,8 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <Compile Include="../Tests/SeededIslands.cs" Link="Tests/%(Filename)%(Extension)" />
-    <Compile Include="../Islands/WholeWay.cs" Link="Tools/%(Filename)%(Extension)" />
-    <Compile Include="PlayedVoyage.cs;PlayedSea.cs;PlayedVoyageShip.cs;PlayedVoyageSong.cs;PlayedVoyageHome.cs;PlayedVoyageSave.cs" />
+    <Compile Include="../Islands/WholeWay.cs;../Islands/Voyage/ThreeVisits.cs" Link="Tools/%(Filename)%(Extension)" />
+    <Compile Include="PlayedVoyage.cs;PlayedSea.cs;PlayedVoyageShip.cs;PlayedVoyageSong.cs;PlayedVoyageHome.cs;PlayedVoyageSave.cs;PlayedVoyageThree.cs" />
     <BoatModule Include="world;landplan;patches;citykindfaces;citykind;islandmaker;air;far;sky;sea;look;boatplan;land;boats;player;city;talk;goals" />
     <BoatModule Include="measure;editor;save" />
     <BoatModule Include="materials" />
