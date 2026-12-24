@@ -659,6 +659,9 @@
     <Compile Include="$(Game)Land/SandcastleBook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/SandPatchPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/SandHands.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/RunningSand.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/SandShelter.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/RunningSandStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/DockDeck.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Moulds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Torches.cs" Link="Game/%(Filename)%(Extension)" />
