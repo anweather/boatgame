@@ -59,6 +59,10 @@ Lines 8 to 10 are from the code (`NetSession.SignIn`, `NetVoice`, `unity/Assets/
 
 Of the rest that only the old game used, nothing is others' work but recordings in the public domain or CC0.
 
+## How the sounds were checked
+
+Each of the 254 recordings' own pages on freesound was read once by a program, on 2026-12-24, for its licence and its author; all say CC0 1.0. The site asks programs to stay away (`docs/research/sound/cap-town.md`), which was not known to this work then: it is not to be done again. A name still missing later is left open, or taken from FSD50K's published list. The 27 from archive.org were read by its public interface.
+
 ## What the scan cannot see
 
 `tools/check/private.mjs` reads files as they lie: not inside packed ones (a picture, a sound, the launcher, which is packed small). It was tried on the published 0.0.13 and on our 51 code files compiled here without Unity; the PC's new build is the first whole one.
