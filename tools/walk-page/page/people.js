@@ -115,8 +115,8 @@ export class Folk {
     const b = this.builds[build], own = b.wears, [skin, hair, upper, lower, iris, dye, crew] = wears, out = new Uint8Array(b.painted.length * 4);
     const by = { 1: [own[0], skin], 2: [own[1], hair], 3: [own[2] ?? own[6], upper ?? dye ?? crew], 4: [own[3] ?? own[6], lower ?? dye ?? crew], 5: [own[4], iris], 6: [own[6], dye ?? crew], 8: [own[6], dye ?? crew] };
     b.painted.forEach(([r, g, bl, part], i) => {
-      const c = [r, g, bl], turned = by[part];
-      for (let k = 0; k < 3; k++) out[i * 4 + k] = turned && turned[0][k] ? Math.min(255, (c[k] * turned[1][k]) / turned[0][k]) : c[k];
+      const c = [r, g, bl], turned = by[part], even = wears.even && part > 2 && turned?.[0] && turned[1] ? Math.min(1.3, (r + g + bl) / Math.max(1, turned[0][0] + turned[0][1] + turned[0][2])) : 0;
+      for (let k = 0; k < 3; k++) out[i * 4 + k] = even ? Math.min(255, turned[1][k] * even) : turned && turned[0][k] ? Math.min(255, (c[k] * turned[1][k]) / turned[0][k]) : c[k];
       out[i * 4 + 3] = part;
     });
     return out;

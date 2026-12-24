@@ -11,6 +11,7 @@ import { Firm, Slides } from './manners.js';
 import { Marks } from './marks.js';
 import { Finds } from './finds.js';
 import { Evening, goneAt } from './evening.js';
+import { Falls, Lift } from './peak.js';
 import { Sits } from './sits.js';
 import './sound.js';
 import './talk.js';
@@ -36,7 +37,7 @@ function kept(name, value) {
   }
 }
 
-const slid = (t) => (state.evening && t > 1 ? 1 + (t - 1) / 2 : t), hourOf = (v) => (state.evening && v > 1 ? 1 + (v - 1) * 2 : v);
+const slid = (t) => (state.nights && t > 1 ? 1 + (t - 1) / 2 : t), hourOf = (v) => (state.nights && v > 1 ? 1 + (v - 1) * 2 : v);
 
 async function choose() {
   state.walking = false;
@@ -140,8 +141,11 @@ async function enter(place, from = null, skips = false) {
     state.t = state.want = from ? Math.min(1, hourWas) : town.facts.hour ?? Number(kept('hour') ?? 0.5);
     const sets = town.facts.sets;
     state.evening = sets ? new Evening(sets, Date.now() / 1000) : null;
-    $('hour-said').replaceChildren(...['Noon', 'Low sun', 'Dusk', ...(sets ? ['Night'] : [])].map((n) => Object.assign(document.createElement('span'), { textContent: n })));
-    $('hour').max = sets ? 1.5 : 1;
+    state.nights = !!(sets || town.facts.nights);
+    drawn.lift = town.facts.peak && !from ? new Lift(town.facts.peak) : null;
+    state.falls = null;
+    $('hour-said').replaceChildren(...['Noon', 'Low sun', 'Dusk', ...(state.nights ? ['Night'] : [])].map((n) => Object.assign(document.createElement('span'), { textContent: n })));
+    $('hour').max = state.nights ? 1.5 : 1;
     $('hour').value = slid(state.t);
     state.joins = joined(place);
     state.walking = true;
@@ -318,6 +322,7 @@ function frame(now) {
     noted(finds.step(stood), now / 1000);
     finds.enters(stood, now);
   }
+  if (drawn.peak) drawn.peak.down = state.held ? (state.held.down ?? 0) : (drawn.lift?.down ?? 0);
   drawn.terns?.step([...(state.held ? [eye] : [stood]), ...others.map((f) => f.at)], dt);
   drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64) + (voyage?.wide ?? 0), ...(sea ?? {}), roll: state.held ? null : (seen?.roll ?? null), t: state.t, clock: now / 1000, shared: (Date.now() / 1000 + sits.ahead) % 86400, still: !(evening && state.gone > 0 && state.want < 2) && Math.abs(state.want - state.t) < 1e-3, gone: state.gone, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
   marks.step(others, { eye, seen: drawn.seen, solid, now });
@@ -404,6 +409,8 @@ function moved(dt) {
     return;
   }
   if (voyage?.moves(dt, vx * DeckWalk, vz * DeckWalk, jumped, body, state.high)) return;
+  if (drawn.lift) return lifted_(dt, vx, vz);
+  if (state.falls || (drawn.peak && body.at[1] < -Falls)) return falls(dt);
   const { gorge } = drawn.town;
   if (gorge) body.water = gorge.water(body.at[0], body.at[2]) ?? drawn.town.facts.water;
   if (gorge?.walks(dt, vx * (runs ? DeckRun : DeckWalk), vz * (runs ? DeckRun : DeckWalk), jumped, body)) {
@@ -421,6 +428,38 @@ function moved(dt) {
   state.air = body.stands || body.swims ? 0 : state.air + dt;
   state.steep = (state.steep ?? 0) * Math.exp(-dt * 6) + (up > 0 && far < up * 0.8 && body.stands ? dt * 6 : 0);
   if (!state.climb) state.high = body.shown;
+}
+
+function lifted_(dt, vx, vz) {
+  drawn.lift.step(dt, body, [vx, vz]);
+  state.high = body.at[1];
+  if (!drawn.lift.there) return;
+  drawn.lift = null;
+  drawn.peak.down = 0;
+  hints(touch ? 'Left thumb walks, right thumb looks' : 'W A S D to walk, drag or click to look', 6);
+}
+
+function falls(dt) {
+  const f = (state.falls ??= { s: 0, up: body.up });
+  f.s += dt;
+  f.up = Math.max(-46, f.up - 9 * dt);
+  body.at[1] += f.up * dt * (f.s < 2.6 ? 1 : 0);
+  Object.assign(body, { stands: false, swims: false, up: f.up });
+  state.high = body.at[1];
+  $('dark').style.opacity = f.s < 2.7 ? Math.min(1, Math.max(0, (f.s - 0.7) / 1.5)) : Math.max(0, 1 - (f.s - 2.9) / 1.6);
+  if (f.s < 2.7) return;
+  if (!f.back) {
+    f.back = true;
+    const { again, faces } = drawn.town.facts.peak;
+    body.back(again);
+    state.high = body.at[1];
+    state.yaw = Math.atan2(faces[0] - again[0], faces[2] - again[2]);
+    state.pitch = 0.02;
+  }
+  body.at = [...drawn.town.facts.peak.again];
+  if (f.s < 4.4) return;
+  state.falls = null;
+  $('dark').style.opacity = 0;
 }
 
 function rising(dt) {
@@ -606,7 +645,8 @@ for (const name of ['size', 'glow', 'under']) {
 }
 $('same').addEventListener('change', (e) => (state.same = e.target.checked));
 $('back').addEventListener('click', () => {
-  Object.assign(state, { sat: null, climb: null, ladder: null, wakes: null, rises: null });
+  Object.assign(state, { sat: null, climb: null, ladder: null, wakes: null, rises: null, falls: null });
+  drawn.lift = null;
   voyage?.away();
   body.back();
   state.high = body.at[1];
