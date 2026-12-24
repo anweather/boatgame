@@ -31,6 +31,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - What is dry on a raft burns: the sail, the ropes, the mat. The logs do not. There is a jar by the bow; use it early.
 - The big ship is built where you can watch. You pay a great city's shipwright for her, a piece at a time, and she grows on the slip until she goes down it into the water.
 - She is a home, with a carved goose at her bow, a cabin and a galley, and lanterns in the stern windows at night. The whole village can sail in her, and call to you along the deck.
+- One of you up in the crow's nest sees a reef long before the one at the wheel does. Call down; at the wheel, sails in, hold S and the oars back her off.
 
 *Beyond home*
 - Islands come in all sizes now, a few of them vast. Each has its own woods, plants and footpaths, and on some there are farms and small villages. Children run down to meet a boat, and somebody will tell you one true thing.
