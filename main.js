@@ -108,8 +108,14 @@ function seen(at) {
   return (d[0] * w[0] + d[1] * w[1] + d[2] * w[2]) / Math.hypot(...d) > 0.7;
 }
 
+const Again = 18;
+function waits() {
+  if (game.mode !== 'below' || game.place !== Place.Bell || game.r.rope.paid > 0.3) return (game.waited = game.r.now, false);
+  return game.r.now > Lines.above[1][0] + 7.5 && (game.r.now - Math.max(game.waited ?? 0, 1.5)) % Again < 7.5;
+}
+
 function words() {
-  const warns = warned() ?? praised(), at = warns ? warns[0] : game.mode === 'above' && game.r.now > 7.9 ? scene.at92h : game.mode === 'above' ? [...game.bellAt.map((v, k) => v + [0, 1.6, 0][k])] : scene.at90h, line = warns ? [0, warns[1]] : said.find(([t], k) => game.r.now > t && game.r.now < (Math.min(said[k + 1]?.[0] ?? 99, t + 7.5))), el = $('says');
+  const warns = warned() ?? praised() ?? (waits() && scene.at90h ? [scene.at90h, Lines.above[0][1]] : null), at = warns ? warns[0] : game.mode === 'above' && game.r.now > 7.9 ? scene.at92h : game.mode === 'above' ? [...game.bellAt.map((v, k) => v + [0, 1.6, 0][k])] : scene.at90h, line = warns ? [0, warns[1]] : said.find(([t], k) => game.r.now > t && game.r.now < (Math.min(said[k + 1]?.[0] ?? 99, t + 7.5))), el = $('says');
   const show = line && at && game.place !== Place.Water && (warns || game.r.now < 22 && seen(at));
   el.classList.toggle('off', !show);
   if (!show) return;
