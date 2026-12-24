@@ -110,15 +110,41 @@ public sealed class TownMade
         {
             var (cell, part, look) = gathered[i].Key;
             whole[i] = Gathered(look, cell, gathered[i].Value);
-            if (part is (int)TownPart.Near or (int)TownPart.Rooms or (int)TownPart.Glows) whole[i] = KitGrain.Laid(whole[i]);
+            if (part == (int)TownPart.Glows) whole[i] = KitGrain.Laid(whole[i]);
             if (part == TownCell.Parts) Welded(cell, whole[i], ground, place.tall);
         });
         for (int i = 0; i < whole.Length; i++)
             if (gathered[i].Key.part < TownCell.Parts) gathered[i].Key.cell.parts[gathered[i].Key.part].Add(whole[i]);
+        LowWork.For(0, cells.Count, i =>
+        {
+            Grained(cells[i].Of(TownPart.Near));
+            Grained(cells[i].Of(TownPart.Rooms));
+        });
         Sparks(lamps, Of);
         cells.Sort((a, b) => a.at.y != b.at.y ? a.at.y.CompareTo(b.at.y) : a.at.x.CompareTo(b.at.x));
         Took("cells");
         took = string.Join(", ", said);
+    }
+
+    public const int GrainedMost = 3;
+    public const float GrainedLeast = 0.05f;
+
+    public static void Grained(List<KitMesh.Skin> skins)
+    {
+        var wide = skins.Select(Area).ToArray();
+        float all = wide.Sum();
+        foreach (int i in Enumerable.Range(0, skins.Count).Where(i => wide[i] >= GrainedLeast * all && KitGrain.StuffOf(skins[i].look) != null).OrderByDescending(i => wide[i]).Take(GrainedMost).ToList()) skins[i] = KitGrain.Laid(skins[i]);
+    }
+
+    static float Area(KitMesh.Skin k)
+    {
+        float sum = 0f;
+        for (int t = 0; t + 2 < k.triangles.Count; t += 3)
+        {
+            var a = k.vertices[k.triangles[t]];
+            sum += 0.5f * Vector3.Cross(k.vertices[k.triangles[t + 1]] - a, k.vertices[k.triangles[t + 2]] - a).magnitude;
+        }
+        return sum;
     }
 
     static Vector2Int Coarser(Vector2Int fine) => KitMesh.CellAt(new Vector3((fine.x + 0.5f) * QuarterPieces.FineCell, 0f, (fine.y + 0.5f) * QuarterPieces.FineCell), QuarterPieces.Cell);

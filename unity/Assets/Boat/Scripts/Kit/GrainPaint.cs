@@ -87,16 +87,16 @@ public static class GrainPaint
 
     public static readonly KitStuff Flint = new("flint", GrainWay.Standing, 2.56f, 1.28f, 0, 1024, 512, (u, v) =>
     {
-        const int rows = 14, across = 22;
-        float y = v * rows + 0.3f * (W(u, v, 13, rows, 9401) - 0.5f), row = Mathf.Floor(y);
+        const int rows = 9, across = 13;
+        float y = v * rows + 0.75f * (W(u, v, 11, rows, 9401) - 0.5f), row = Mathf.Floor(y);
         int r = ((int)row % rows + rows) % rows;
-        float x = Mathf.Repeat(u + U(r, 0, 9402), 1f) * across + 0.4f * (W(u, v, across, rows, 9403) - 0.5f);
+        float x = Mathf.Repeat(u + U(r, 0, 9402), 1f) * across + 0.8f * (W(u, v, across, rows, 9403) - 0.5f);
         int k = (Mathf.FloorToInt(x) % across + across) % across;
-        float fx = x - Mathf.Floor(x) - 0.5f - 0.12f * (U(r, k, 9404) - 0.5f), fy = y - row - 0.5f, wide = 0.42f + 0.09f * U(r, k, 9405), high = 0.4f + 0.08f * U(r, k, 9406);
-        float round = Mathf.Sqrt(fx * fx / (wide * wide) + fy * fy / (high * high)) + 0.16f * (W(u, v, across * 3, rows * 3, 9407) - 0.5f), stone = Ease(1.06f, 0.94f, round);
+        float fx = x - Mathf.Floor(x) - 0.5f - 0.12f * (U(r, k, 9404) - 0.5f), fy = y - row - 0.5f, wide = 0.36f + 0.18f * U(r, k, 9405), high = 0.34f + 0.17f * U(r, k, 9406);
+        float round = Mathf.Sqrt(fx * fx / (wide * wide) + fy * fy / (high * high)) + 0.42f * (W(u, v, across * 3, rows * 3, 9407) - 0.5f), stone = Ease(1.06f, 0.94f, round);
         float chip = W(u + 0.3f * v, v, across * 4, rows * 3, 9408), grain = W(u, v, 256, 200, 9409);
         float dark = (0.5f + 0.55f * U(r, k, 9410) * U(r, k, 9410)) * (0.72f + 0.6f * Ease(0.45f, 0.75f, chip)) + 0.6f * Ease(0.8f, 0.97f, round);
-        float lime = 2.1f + 0.5f * grain;
+        float lime = 1.45f + 0.45f * grain + 0.3f * chip;
         return Color.Lerp(new Color(lime * 1.05f, lime, lime * 0.86f, 1f), new Color(dark * 0.98f, dark, dark * 1.06f, 1f), stone);
     });
 
