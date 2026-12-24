@@ -17,7 +17,7 @@ struct ClearAir
 {
     float room, from, to, damp;
     float2 at, cell;
-    bool asked;
+    bool asked, fine;
 };
 
 float2 CeilingCell(float2 xz)
@@ -76,6 +76,7 @@ ClearAir OverHead(float3 p)
     air.cell = CeilingCell(p.xz);
     air.at = 0.0;
     air.asked = false;
+    air.fine = false;
     air.from = p.y > roof.r ? roof.r : max(roof.g, p.y > SheetTo ? SheetTo : 0.0);
     air.to = p.y < SheetFrom && p.y <= roof.r ? SheetFrom : AnyHeight;
     bool over = OverTheRoof(p.y, roof);
@@ -122,10 +123,14 @@ ClearAir BetweenHeaps(float3 p, ClearAir air)
     [branch] if (_CloudNeedsLook.x <= 0.0 || (CastShareNow > 0.0 && !overCast)) return air;
     float4 wild = 0.0;
 #ifdef LOOK_FLUFF
-    wild = SAMPLE_TEXTURE2D_LOD(_CloudWilds, sampler_CloudCeilings, (column - _CloudRegionRect.xy) * _CloudRegionRect.z, 0);
-    air.cell = WildCell(column);
-    air.damp = wild.x >= 1.0 ? wild.z : AnyHeight;
-    wild.x -= 1.0;
+    [branch] if (!PlainHere)
+    {
+        wild = SAMPLE_TEXTURE2D_LOD(_CloudWilds, sampler_CloudCeilings, (column - _CloudRegionRect.xy) * _CloudRegionRect.z, 0);
+        air.cell = WildCell(column);
+        air.fine = true;
+        air.damp = wild.x >= 1.0 ? wild.z : AnyHeight;
+        wild.x -= 1.0;
+    }
     bool stands = false;
     [branch] if (LandNear) stands = LandTops(p) > 0.0;
     [branch] if (BodiesMarched && !stands) stands = BodyNear(p.xz);
@@ -165,7 +170,7 @@ bool StillClear(float3 p, ClearAir air)
     bool clear = p.y > air.from && p.y < air.to && (air.room >= AnyRoom || max(off.x, off.y) < air.room);
     [branch] if (!clear) return false;
 #ifdef LOOK_FLUFF
-    clear = all((air.asked ? WildCell(column) : CeilingCell(p.xz)) == air.cell);
+    clear = all((air.fine ? WildCell(column) : CeilingCell(p.xz)) == air.cell);
     [branch] if (BodiesMarched && clear && air.asked) clear = !BodyNear(p.xz);
     [branch] if (clear && LandCloudNear(p.xz)) clear = air.asked && LandTops(p) <= 0.0;
     return clear;
