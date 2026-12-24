@@ -300,6 +300,24 @@ public sealed class NearVillageAlive : LiveVillage
         return best.index;
     }
 
+    public const float HandedWithin = 2.8f;
+
+    public bool Takes(int who, float t, Vector3 thing)
+    {
+        var n = life.Now(life.people[who], t);
+        return n.seen && !n.walks && Awake(who, t) && (n.at + Vector3.up - thing).magnitude < HandedWithin;
+    }
+
+    public void Answers(int who, float t, Vector3 ear)
+    {
+        lastSaid = t;
+        var one = life.people[who];
+        var stay = life.Now(one, t).stay;
+        if (stay.Walks || stay.post.posture != Posture.Stand || stay.to < t + TellsFor + Settles) return;
+        shore = null;
+        Telling(one, stay, t, ear, TellsFor, "what was brought");
+    }
+
     public const float GapHalf = NearIsleFinds.GapHalf + 4f, ComesFrom = 175f, StaysWithin = 34f;
 
     public bool ComesIn(Vector2 boat)

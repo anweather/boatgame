@@ -68,6 +68,13 @@ public static class TrailsTool
         return 0;
     }
 
+    static LitHomes Homes(int seed, PlacedIsland o, WorldSites ws)
+    {
+        if (ws.GrantOf(o) == SiteGrant.City) return null;
+        var (shape, sites) = IslandsKeptInTheCore.Settled(seed, o, ws);
+        return LitHomes.Of(seed, o, ws, shape, sites);
+    }
+
     static Row Look(int seed, PlacedIsland p, WorldSites ws, List<FarIsle> far, List<PlacedIsland> placed)
     {
         var (shape, sites) = IslandsKeptInTheCore.Settled(seed, p, ws);
@@ -91,11 +98,11 @@ public static class TrailsTool
         float Trees(Vector2 q) => shape.GroundAt(q) is IslandGround.Low or IslandGround.Mid ? canopy : 0f;
         if (sites.views != null)
             r.sight = sites.views.sights.Exists(s => s.type.place != SightPlace.Sky && new Vector2(s.top.x - t.eye.x, s.top.z - t.eye.z).magnitude < Views.SeenMetres(s.type) && sites.views.Sees(shape, t.eye, s.top));
-        var given = ViewTrails.Of(seed, p, ws, placed, shape, growth, o => ws.GrantOf(o) == SiteGrant.City ? ws.cityKeys.Contains(o.key) : IslandsKeptInTheCore.Settled(seed, o, ws).sites.sites.Exists(x => IslandHomes.KindOf(x) != null), null);
+        var given = ViewTrails.Of(seed, p, ws, placed, shape, growth, o => Homes(seed, o, ws), null);
         foreach (TrailGoal only in Enum.GetValues(typeof(TrailGoal)))
         {
             var why = new HashSet<string>();
-            var one = ViewTrails.With(only, seed, p, ws, placed, shape, growth, o => ws.GrantOf(o) == SiteGrant.City || IslandsKeptInTheCore.Settled(seed, o, ws).sites.sites.Exists(x => IslandHomes.KindOf(x) != null), null, x => why.Add(x));
+            var one = ViewTrails.With(only, seed, p, ws, placed, shape, growth, o => Homes(seed, o, ws), null, x => why.Add(x));
             r.could += $" {only}:{(one != null ? "yes" : why.Count == 0 ? "nothing there" : string.Join("+", why.OrderBy(x => x)))};";
         }
         r.given = given?.goal;

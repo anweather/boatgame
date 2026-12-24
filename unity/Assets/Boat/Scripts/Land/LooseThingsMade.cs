@@ -83,9 +83,9 @@ public partial class LooseThings
 
     public Loose MakeNew(LooseKind kind, Vector3 at, Quaternion turn) => MakeThing(kind, nextId++, at, turn);
 
-    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : kind is LooseKind.Hook or LooseKind.Oar ? MakePole(kind, id, at, turn) : kind == LooseKind.Coconut ? MakeCoconut(id, at, turn) : kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll ? MakeRaftStep(kind, id, at, turn) : kind == LooseKind.GuestsBundle ? MakeGuestsBundle(id, at, turn) : MakeSail(kind, id, at, turn);
+    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : kind is LooseKind.Hook or LooseKind.Oar ? MakePole(kind, id, at, turn) : kind == LooseKind.Coconut ? MakeCoconut(id, at, turn) : kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll ? MakeRaftStep(kind, id, at, turn) : kind == LooseKind.GuestsBundle ? MakeGuestsBundle(id, at, turn) : FoundThings.Is(kind) ? MakeFound(kind, id, at, turn) : MakeSail(kind, id, at, turn);
 
-    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish || kind == (int)LooseKind.Hook || kind == (int)LooseKind.Oar || kind >= (int)LooseKind.Coconut && kind <= (int)LooseKind.GuestsBundle;
+    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish || kind == (int)LooseKind.Hook || kind == (int)LooseKind.Oar || kind >= (int)LooseKind.Coconut && kind <= (int)LooseKind.KnottedWay;
 
     static Material Wood()
     {
@@ -279,8 +279,9 @@ public partial class LooseThings
     public Loose Gather(long island, int tree, Vector3 at, int who, int hand)
     {
         int stand = Haul.ResinStand(tree);
-        if (Flax.Left(island, stand) <= 0) return null;
+        if (Flax.Left(island, stand) <= 0 || FoundThings.Kept(stand) && !FoundThings.Known(stand)) return null;
         Flax.Pulls.Add(new FlaxPull { island = island, stand = stand, at = GameClock.World });
+        if (FoundThings.IsFind(stand)) return TakeFind(island, FoundThings.FindAt(stand), at, who, hand);
         bool nut = Haul.IsNut(stand);
         var x = nut ? MakeCoconut(nextId++, at, Quaternion.identity) : MakeResin(nextId++, at, Quaternion.identity);
         x.State = LooseState.Held;
@@ -289,6 +290,38 @@ public partial class LooseThings
         if (x.Solid != null) x.Solid.enabled = false;
         x.Body.isKinematic = true;
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, nut ? "NUT gathered coconut {0}, lying place {1}, at {2:0.0} s of the world's clock by player {3}, {4} left" : "RESIN gathered lump {0} from resin tree {1} at {2:0.0} s of the world's clock by player {3}, {4} left", x.Id, nut ? stand - Haul.NutFirst : tree, GameClock.World, who, Flax.Left(island, stand)));
+        return x;
+    }
+
+    public static System.Action<long, Find, Vector3> Found;
+
+    Loose TakeFind(long island, Find find, Vector3 at, int who, int hand)
+    {
+        var x = MakeNew(FoundThings.KindOf(find), at, Quaternion.identity);
+        x.State = LooseState.Held;
+        x.Who = who;
+        x.Hand = hand;
+        x.Moved = true;
+        if (x.Solid != null) x.Solid.enabled = false;
+        x.Body.isKinematic = true;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "FOUND {0}, thing {1}, at {2:0.0} s of the world's clock by player {3}", Finds.Of(find).what, x.Id, GameClock.World, who));
+        Found?.Invoke(island, find, at);
+        return x;
+    }
+
+    public Loose MakeFound(LooseKind kind, int id, Vector3 at, Quaternion turn)
+    {
+        var (length, thick, mass) = FoundThings.Size(kind);
+        var go = new GameObject("Found thing: " + kind);
+        go.transform.SetPositionAndRotation(at, turn);
+        var solid = go.AddComponent<CapsuleCollider>();
+        solid.direction = 2;
+        solid.radius = thick * 0.5f;
+        solid.height = length;
+        FindsLying.Draws?.Invoke(go.transform, FoundThings.FindOf(kind));
+        var x = Add(go.transform, kind, mass, thick * 0.5f, id);
+        x.Moved = true;
+        nextId = Mathf.Max(nextId, id + 1);
         return x;
     }
 

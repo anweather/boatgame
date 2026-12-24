@@ -315,7 +315,7 @@ public sealed class Chart
     {
         if (whole) return false;
         var at = new Vector2(NearKnown(where.x), where.y);
-        if (what != SeenFar.Mast && Under(at, settings.nameWithin) is { } plan)
+        if (what is (SeenFar.Smoke or SeenFar.Isle) && Under(at, settings.nameWithin) is { } plan)
         {
             var island = Island(plan, at);
             if (island.Best == Charted.Unseen) Raise(island, World.Offset(plan.centre, new Vector2(crewX, at.y)), settings.deckFacing, Charted.Glimpsed);

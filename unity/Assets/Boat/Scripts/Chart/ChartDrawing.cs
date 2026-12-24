@@ -728,6 +728,12 @@ public static class ChartDrawing
             }
             else if (s.what == SeenFar.Smoke)
                 for (int k = 0; k < 18; k++) cv.Dot(x + g * 0.35f * Mathf.Sin(k * 0.55f) + 0.02f * g * k, y - g * (0.6f + 0.16f * k), 0.9f + 0.05f * k, 0.75f);
+            else if (s.what == SeenFar.Whirl)
+                for (int k = 0; k < 40; k++)
+                {
+                    float a = k * 0.36f, b = a + 0.36f, near = g * (0.25f + 0.055f * k), far = g * (0.25f + 0.055f * (k + 1));
+                    cv.Line(x + near * Mathf.Cos(a), y + near * Mathf.Sin(a) * 0.8f, x + far * Mathf.Cos(b), y + far * Mathf.Sin(b) * 0.8f, 1.6f, 0.9f);
+                }
             else
                 for (int k = 0; k < 3; k++) cv.Line(x + g * (k - 1f) * 0.8f, y - g * 1.4f, x + g * (k - 1f) * 1.2f, y - g * 2.1f, 1.3f, 0.8f);
         }

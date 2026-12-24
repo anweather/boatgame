@@ -82,6 +82,11 @@ public sealed class NearVillageShown : MonoBehaviour
         var mesh = new KitMesh();
         mesh.Add(made.raft, new Vector3(-NearIsleFinds.ReefRaft.x, 0f, -NearIsleFinds.ReefRaft.y), Quaternion.identity);
         raft = KitDrawn.Draw(transform, "The gleaners' raft", mesh, false);
+        if (TrailsToViews.On)
+        {
+            var (lies, turned) = NearIsleTrail.SailLies(made.plan);
+            FindsLying.Lay(this, FoundThings.IslandKey(IslandPlan.NearIsleCentre), Find.MarusSail, TrailFinds.Trail, transform.position + lies, turned);
+        }
         if (bodies == null) return;
         var go = new GameObject("Near village's people");
         go.SetActive(false);
@@ -297,6 +302,7 @@ public sealed class NearVillageShown : MonoBehaviour
     void OnDestroy()
     {
         SeatsLaid.Take(this);
+        FindsLying.Take(this);
         Village.FireHeldElsewhere = false;
         foreach (var f in GetComponentsInChildren<MeshFilter>(true))
             if (f.sharedMesh != null) Destroy(f.sharedMesh);

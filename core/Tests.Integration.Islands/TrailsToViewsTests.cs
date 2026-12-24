@@ -28,7 +28,7 @@ public class TrailsToViewsTests
         {
             var (shape, on) = IslandsKeptInTheCore.Settled(1, p, sites);
             var growth = IslandGrowth.For(shape, on, 1, WorldSites.WeatherFrom(1));
-            var trail = ViewTrails.Of(1, p, sites, placed, shape, growth, _ => false, null);
+            var trail = ViewTrails.Of(1, p, sites, placed, shape, growth, _ => null, null);
             return (p, shape, growth, trail);
         }).ToList();
     }

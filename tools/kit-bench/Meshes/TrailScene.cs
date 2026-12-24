@@ -16,7 +16,7 @@ public static class TrailScene
         var p = placed.Find(o => o.key == said[1]);
         var (shape, on) = IslandHomes.Settled(said[0], p, sites);
         var growth = IslandGrowth.For(shape, on, said[0], WorldSites.WeatherFrom(said[0]));
-        var t = ViewTrails.Of(said[0], p, sites, placed, shape, growth, o => IslandHomes.On(said[0], o).Any(), null) ?? throw new InvalidOperationException($"{key} has no trail to a view");
+        var t = ViewTrails.Of(said[0], p, sites, placed, shape, growth, o => LitHomes.Of(said[0], o, sites, IslandHomes.Settled(said[0], o, sites).shape, IslandHomes.Settled(said[0], o, sites).sites), null) ?? throw new InvalidOperationException($"{key} has no trail to a view");
         var home = new IslandHome { worldSeed = said[0], island = p, shape = shape, sites = on, site = new IslandSite { at = t.seat }, people = "chalk", name = "trail" };
         var ground = new IslandHomeGround(home, key, growth.Height);
         var by = -ground.Corner;

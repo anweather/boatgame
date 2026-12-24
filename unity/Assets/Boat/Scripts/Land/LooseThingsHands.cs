@@ -512,6 +512,11 @@ public partial class LooseThings
             tree = nut;
             return null;
         }
+        if (FindsLying.Looked(eye, s.ArmsReach + 1f, out var left, out at))
+        {
+            tree = left;
+            return null;
+        }
         float bestAngle = 25f;
         foreach (var r in ResinTree.All)
         {

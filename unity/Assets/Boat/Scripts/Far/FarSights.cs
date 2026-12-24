@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What stands high over an island and is seen before it (#1672): the smoke of a village, a city or a smoking cone, standing where and as high and wide as the island maker's signs of land say (LandSigns, handed over as FarSmoke) from the far shape's own ground, and the wheel of birds over a bird mountain, by the island's own height and width; and at a time, in a wind and by day or by night the soft round specks each is drawn as. Smoke rises quickly and then lies over downwind, ash grey by day, a cone's dark by night but for the fire at its foot, a village's and a city's gone by night; a storm hides them all; the birds turn round the top on their own rings, a speck a knot of them, and are down by night. The same time and wind give the same specks on every machine. Drawn by nothing in the game without -far-sights.
+// What stands high over an island and is seen before it (#1672): the smoke of a village, a city or a smoking cone, standing where and as high and wide as the island maker's signs of land say (LandSigns, handed over as FarSmoke) from the far shape's own ground, and the wheel of birds over a bird mountain, by the island's own height and width; and at a time, in a wind and by day or by night the soft round specks each is drawn as. Smoke rises quickly and then lies over downwind, ash grey by day, a cone's dark by night but for the fire at its foot, a village's and a city's gone by night; a storm hides them all; the birds turn round the top on their own rings, a speck a knot of them, and are down by night. The same time and wind give the same specks on every machine. Drawn by nothing in the game without -far-sights, but the smoke also where trails lead to a view of somebody's homes (Homes).
 public enum FarSightKind
 {
     None,
@@ -37,6 +37,8 @@ public static class FarSights
 {
     public const string Flag = "-far-sights";
     public static bool On = CommandLine.Has(Flag);
+    public static bool Homes;
+    public static bool SmokeShown => On || Homes;
 
     public const int Puffs = 96, FewestKnots = 50, MostKnots = 180;
     public const float SmokeLeast = 60f, SmokeWide = 0.22f, SmokeLives = 3.8f, SmokeClimbs = 45f, SmokeRises = 9f, SmokeThick = 0.5f, WindCarries = 0.8f, FootLit = 0.05f;
@@ -50,7 +52,9 @@ public static class FarSights
         return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(DawnFrom, DawnTo, hour)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(DuskFrom, DuskTo, hour)));
     }
 
-    public static float MostOver(IslandSeen plan) => Mathf.Max(plan.Smoke.top - plan.Extent.peak, plan.BirdsWheel ? BirdsHighest : 0f, 0f);
+    public static float MostOver(IslandSeen plan) => Mathf.Max(plan.Smoke.top - plan.Extent.peak, On && plan.BirdsWheel ? BirdsHighest : 0f, 0f);
+
+    public static bool Idle(FarSight sight, float day) => day <= 0f && (sight.kind == FarSightKind.Birds || sight.kind == FarSightKind.Smoke && !sight.burns);
 
     public static float LeftByStorm(FarSight sight, float storm) => 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(sight.stormHides * 0.7f, sight.stormHides, storm));
 

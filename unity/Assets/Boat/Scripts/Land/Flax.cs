@@ -9,6 +9,16 @@ public static partial class Flax
 
     public static bool Hidden { get; set; }
 
+    public static bool Counts(FlaxPull p, double now, double day) => FoundThings.Kept(p.stand) || now - p.at < day;
+
+    public static int LeftBy(List<FlaxPull> pulls, long island, int stand, double now, double day)
+    {
+        int left = Haul.Lumps(stand, Bundles);
+        foreach (var p in pulls)
+            if (p.island == island && p.stand == stand && Counts(p, now, day)) left--;
+        return Mathf.Max(left, 0);
+    }
+
     public static long Island(IslandPlan p) => ((long)Mathf.RoundToInt(p.centre.x) << 32) ^ (uint)Mathf.RoundToInt(p.centre.y);
 
     public static bool Grows(IslandPlan p) => p != null && p.kind == IslandKind.High && p.villageRound <= 0f && p.radius > 0f;

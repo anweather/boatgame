@@ -21,9 +21,10 @@ public class Loose : MonoBehaviour
     public float LetGoAt { get; set; } = -100f;
     public float Mass { get; set; }
 
-    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould || IsResin || IsFish || IsPole || IsCoconut || IsRaftStep || IsGuests;
+    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould || IsResin || IsFish || IsPole || IsCoconut || IsRaftStep || IsGuests || IsFound;
     public bool Part => Kind == LooseKind.Log || Kind == LooseKind.Mast;
-    public bool IsSail => Kind == LooseKind.OldSail || Kind == LooseKind.WovenSail;
+    public bool IsSail => Kind is LooseKind.OldSail or LooseKind.WovenSail or LooseKind.MarusSail;
+    public bool IsFound => FoundThings.Is(Kind);
     public bool IsTorch => Kind == LooseKind.Torch;
     public bool IsMould => Kind == LooseKind.Mould;
     public bool IsTimber => Kind == LooseKind.Timber;
@@ -35,8 +36,8 @@ public class Loose : MonoBehaviour
     public bool IsRaftStep => Kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll;
     public double GotAt { get; set; }
     public HeldPole Pole => IsPole ? Poles.Of(Kind) : null;
-    public SailCloth Cloth => Kind == LooseKind.WovenSail ? SailCloth.Woven : SailCloth.Own;
-    public float Length => IsSail ? LooseThings.RolledSailLength : IsTorch ? Torches.Length : IsMould ? Moulds.Width : IsResin ? Haul.ResinSize : IsFish ? Haul.FishLength : IsPole ? Pole.length : IsGuests ? GuestsBundle.Wide : IsTimber ? Haul.TimberLength : IsCoconut ? CarriedParts.NutSize : Kind == LooseKind.RaftMat ? CarriedParts.MatLong : IsRaftStep ? CarriedParts.BundleLong : Flax.BundleLength;
+    public SailCloth Cloth => Kind is LooseKind.WovenSail or LooseKind.MarusSail ? SailCloth.Woven : SailCloth.Own;
+    public float Length => IsSail ? LooseThings.RolledSailLength : IsTorch ? Torches.Length : IsMould ? Moulds.Width : IsResin ? Haul.ResinSize : IsFish ? Haul.FishLength : IsPole ? Pole.length : IsGuests ? GuestsBundle.Wide : IsTimber ? Haul.TimberLength : IsCoconut ? CarriedParts.NutSize : IsFound ? FoundThings.Size(Kind).length : Kind == LooseKind.RaftMat ? CarriedParts.MatLong : IsRaftStep ? CarriedParts.BundleLong : Flax.BundleLength;
 
     (float length, float radius) Held => Kind switch
     {
@@ -51,6 +52,7 @@ public class Loose : MonoBehaviour
         LooseKind.GuestsBundle => (GuestsBundle.Wide * 0.7f, GuestsBundle.High * 0.4f),
         LooseKind.Flax => (Flax.BundleLength, Flax.BundleThick * 0.4f),
         LooseKind.Coconut => (0f, CarriedParts.NutSize * 0.45f),
+        >= LooseKind.MarusSail and <= LooseKind.KnottedWay => (FoundThings.Size(Kind).length * 0.8f, FoundThings.Size(Kind).thick * 0.5f),
         LooseKind.RaftMat => (CarriedParts.MatLong, CarriedParts.MatThick * 0.5f),
         LooseKind.RackPoles or LooseKind.ShelterRoll => (CarriedParts.BundleLong, CarriedParts.BundleThick * 0.4f),
         _ => (LooseThings.RolledSailLength, LooseThings.RolledSailThick * 0.5f),
