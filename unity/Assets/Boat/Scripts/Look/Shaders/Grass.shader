@@ -10,6 +10,7 @@
 // The mat of lying grass under the blades (F63) only where the ground is a lawn (dense cover, green ground, not dry or earthy: lawn); on sand, dry ground and thin cover the gaps between blades are the ground.
 // At a worn path (the path kit, C172) each blade decided whole at its root: whether it grows by the verge, how tall its tuft is and how thin it is (thinner toward the edge, so a short blade at the edge never fills its cell to a square), and, within 8 m of the eye (GrassFourCellsWithin), looked for in the four cells nearest, so a blade leaning or seen low past its own cell is drawn whole and no tuft is cut square where the verge stops; farther off, where a cell is a pixel or less, in its own cell only (B421: four everywhere cost fog-night about a tenth of its frame).
 // Its yellowed stems few, pale and gathered in clumps (a slow noise over the lawn), never spread evenly as specks.
+// A shell higher than the tallest blade its tuft can grow, or where none grows, is left before any blade is looked for (#1647).
 // Its sky light cut by how much of the sky each place sees where its island's map is set (experiment #1536, SkyOpen.hlsl, -sky-openness).
 Shader "Boat/Grass"
 {
@@ -264,6 +265,9 @@ Shader "Boat/Grass"
                 float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(lerp(0.2, 0.85, input.lawn), 1.0, tussock), input.grow.w * 1.333) * lerp(lerp(0.3, 1.0, clump), 1.0, input.lawn) * lerp(1.0, 0.55, smoothstep(0.1, 0.6, off) * _GrassOffRagged);
                 float sprout = smoothstep(0.46, 0.66, GroundNoise(asToday * 3.3 + 5.0) * 0.6 + GroundNoise(asToday * 7.9 + 2.0) * 0.4);
                 grow = lerp(min(grow * 4.0, 0.8) * sprout, grow, input.lawn);
+                float reached = min(tuft * (nearPath ? GrassVergeTuftMost : 1.0) - (h - slab), grow);
+                clip(reached);
+                [branch] if (NothingRound(reached)) return half4(0.0, 0.0, 0.0, 1.0);
                 GrassTip best;
                 best.inside = -1.0;
                 best.s = 0.0;
