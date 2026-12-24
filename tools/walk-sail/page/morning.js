@@ -5,7 +5,7 @@ import { atHour, dayOf, hourOf } from './day.js';
 import { Ring } from './ring.js';
 import { Watched } from './watched.js';
 
-const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7, Lifts = 0.3;
+const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7;
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), Mended = !was, RowSeat = [0, -0.45], Oars = [[-1.05, 0.25, -0.5], [1.05, 0.25, -0.5]], Grip = [0.12, 0.45, -1.5];
 const Line = 'It takes everybody\u2019s first mast.';
 
@@ -170,7 +170,7 @@ export class Morning {
       return 'hand';
     }
     if (this.touch && !this.under(at)) return null;
-    this.hand = { id: t.id, at, x: t.x, y: t.y, from: this.gone };
+    this.hand = { id: t.id, at, x: t.x, y: t.y };
     this.closes = true;
     return taken;
   }
@@ -232,7 +232,7 @@ export class Morning {
       return true;
     }
     if (this.hand?.id !== id) return false;
-    this.hand = Mended && this.touch && this.carries && this.gone - this.hand.from > Lifts ? { stays: true } : null;
+    this.hand = Mended && this.touch && (this.carries || this.closes) ? { stays: true, at: this.hand.at } : null;
     return this.touch;
   }
 
@@ -281,6 +281,7 @@ export class Morning {
     const { beach, watched, state, voyage } = this, afoot = !voyage.on && !down, { eye, way } = this.ray(this.carries ? [innerWidth / 2, innerHeight / 2] : this.aims()), level = Math.max(-0.12, voyage.pose.at[1] - 0.05), logs = beach.raft.LogsPlaced, early = beach.tooEarly, held = beach.held;
     beach.Step(...eye, ...way, (state.yaw * 180) / Math.PI, this.closes, !!this.hand, afoot, level, dt);
     this.closes = false;
+    if (this.hand?.stays && !this.carries) this.hand = null;
     if (beach.looked >= 0) watched.did('near');
     if (held < 0 && beach.held >= 0) {
       watched.did('closed');
@@ -303,16 +304,22 @@ export class Morning {
     const v = beach.on, shown = beach.looked >= 0 || (this.carries && beach.lays), gaps = [];
     this.placeAt = shown && this.carries ? this.screen([v.x, v.y, v.z]) : null;
     this.ring.on(shown ? this.screen([v.x, v.y, v.z]) : null, this.carries ? (Mended && this.touch ? 'puts' : 'plus') : Mended && !beach.hand.Knows ? (this.touch ? 'finger' : 'mouse') : null);
-    if (beach.ShowsGaps(this.body.at[0], this.body.at[2]))
+    const missing = beach.ShowsGaps(this.body.at[0], this.body.at[2]);
+    Object.assign(this.seen, { ghosts: Mended && missing, now: this.gone });
+    if (missing && !Mended)
       for (let i = beach.raft.LogsPlaced; i < 6; i++) for (let k = -2; k <= 2; k++) {
         const p = beach.PlaceOf(i, k * 0.18);
         gaps.push(this.screen([p.x, p.y, p.z]));
       }
-    if (beach.raft.LogsAllIn && gaps.length === 0 && beach.ShowsGaps(this.body.at[0], this.body.at[2])) {
-      const { x, y, z } = beach.Foot;
-      gaps.push(...[0, 0.35, 0.7, 1.05].map((up) => this.screen([x, y + up, z])));
-    }
     this.ring.gaps(gaps);
+    if (Mended && !down) this.keepsOut();
+  }
+
+  keepsOut() {
+    const { body, told: { site: [x, z] } } = this, dx = body.at[0] - x, dz = body.at[2] - z, wide = 1.5, long = 2.3;
+    if (Math.abs(dx) >= wide || Math.abs(dz) >= long) return;
+    if (wide - Math.abs(dx) < long - Math.abs(dz)) body.at[0] = x + (Math.sign(dx) || 1) * wide;
+    else body.at[2] = z + (Math.sign(dz) || -1) * long;
   }
 
   aboards(dt) {

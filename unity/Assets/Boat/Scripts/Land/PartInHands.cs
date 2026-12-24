@@ -6,7 +6,7 @@ public static class PartInHands
     public static readonly Vector3 Carried = new Vector3(0f, -0.5f, 0.12f);
     public const float TakenWithin = 0.3f, TakenPastReach = 1.2f;
 
-    public static readonly Vector3 InSight = new Vector3(0f, -0.6f, 0.85f);
+    public static readonly Vector3 InSight = new Vector3(0f, -0.64f, 0.85f);
 
     public static Vector3 InSightAt(Vector3 eyes, Quaternion look) => eyes + look * InSight;
 

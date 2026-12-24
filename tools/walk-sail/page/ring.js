@@ -1,7 +1,7 @@
 // The marks over the picture: the game's ring on what a hand can take, with what is inside it (a mouse with one button down, a finger that stays, a plus where a thing goes in), the small rings along the empty places of the raft, and the sign of what the hands have hold of with the ways it moves. Lines only, no words. It is told each frame where they are; it decides nothing.
 const Marks = {
   mouse: '<path class="stays" d="M-7 13.5H7"/><path class="pushes" d="M-3.5 -20V-13M-6.5 -16L-3.5 -13L-0.5 -16"/><g><rect x="-7" y="-10" width="14" height="20" rx="7"/><path d="M-7 -2H7M0 -10V-2"/><path class="full" d="M-7 -2V-3A7 7 0 0 1 0 -10V-2Z"/></g>',
-  finger: '<circle r="4.5" class="full"/><circle class="whole" r="10.5"/>',
+  finger: '<circle r="4.5" class="full"/><circle class="taps" r="10"/>',
   plus: '<path d="M-7 0H7M0 -7V7"/>',
   puts: '<path d="M0 -11V-5M-3 -8H3"/><circle cy="3" r="4.5" class="full"/><circle cy="3" class="taps" r="8"/>',
   tiller: '<path d="M-8 6L4 -4"/><circle cx="6" cy="-6" r="3" class="full"/>',

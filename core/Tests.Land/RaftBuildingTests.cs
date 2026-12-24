@@ -78,6 +78,9 @@ public class RaftBuildingTests
         Vector3 site = Vector3.zero, crew = new Vector3(0f, 0f, -5f), eye = new Vector3(0f, 1.6f, -5f);
         Assert.IsFalse(CastawayPlaces.Lays(true, crew, site, site, eye, Vector3.up, 2f));
         Assert.IsTrue(CastawayPlaces.Lays(true, crew, site, site, eye, Vector3.up, 2f, true));
+        var foot = new Vector3(0f, 0.2f, 1.4f);
+        Assert.IsFalse(CastawayPlaces.Lays(false, crew, site, foot, eye, Vector3.up, 2f));
+        Assert.IsTrue(CastawayPlaces.Lays(false, crew, site, foot, eye, Vector3.up, 2f, true), "the mast from the same place as the logs");
         Assert.IsFalse(CastawayPlaces.Lays(true, crew * 1.2f, site, site, eye, Vector3.up, 2f, true));
     }
 }

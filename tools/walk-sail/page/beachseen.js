@@ -1,8 +1,8 @@
-// The raft before she is one, drawn: the logs in her frame with their beams and lashings, and the logs and the mast wherever hands have them. The shapes are the game's (begins.json) and the drawing is the raft's own; a part that lies has a soft shade on the sand under it.
+// The raft before she is one, drawn: the logs in her frame with their beams and lashings, and the logs and the mast wherever hands have them. The shapes are the game's (begins.json) and the drawing is the raft's own; what is still missing shows as a pale ghost of itself where it goes; a part that lies has a soft shade on the sand under it.
 import { linked, program, told } from './gl.js';
 import { shared } from './shaders.js';
 
-const Up = 4, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, Up, 0, 1]);
+const Pale = new Float32Array(48).fill(1).map((_, i) => [0.85, 0.74, 0.5][i % 3]), Up = 4, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, Up, 0, 1]);
 const under = {
   vert: `
 uniform mat4 seen;
@@ -41,6 +41,19 @@ export class BeachSeen {
     gl.bindVertexArray(null);
   }
 
+  ghost(put, at, bare) {
+    const { gl, told: t } = this, [sx, sz] = t.site, deep = 0.55 + 0.2 * Math.sin(this.now * 3.2);
+    if (this.logs < 6) told(gl, this.raft.solid, { looks_: Pale });
+    gl.enable(gl.BLEND);
+    gl.blendColor(0, 0, 0, deep);
+    gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+    gl.depthMask(this.logs >= 6);
+    if (this.logs < 6) for (let i = this.logs; i < 6; i++) put(this.log, at(i), bare);
+    else put(this.mast, matrix([sx, this.level + 2.1, sz + t.mastForward, -Math.SQRT1_2, 0, 0, Math.SQRT1_2]), bare);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+  }
+
   draw(all, counted) {
     const { gl, raft: { solid: s }, told: t } = this, looks_ = new Float32Array(48), put = (part, body, own = Whole) => {
       told(gl, s, { body, own });
@@ -77,6 +90,7 @@ export class BeachSeen {
       put(this.lashed, at(i), bare);
     }
     put(this.beams, at(-1), bare);
+    if (this.ghosts) this.ghost(put, at, bare);
     gl.bindVertexArray(null);
   }
 }

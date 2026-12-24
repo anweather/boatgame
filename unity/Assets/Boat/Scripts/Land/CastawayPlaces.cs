@@ -8,7 +8,7 @@ public static class CastawayPlaces
 
     public static bool Lays(bool log, Vector3 crew, Vector3 site, Vector3 at, Vector3 eye, Vector3 forward, float armsReach, bool fromFarther = false)
     {
-        var flat = crew - (log ? site : at);
+        var flat = crew - (log || fromFarther ? site : at);
         flat.y = 0f;
         var to = at - eye;
         bool looked = to.magnitude < armsReach + 2.5f && Vector3.Angle(forward, to) < LooksWithin;
