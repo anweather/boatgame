@@ -6,7 +6,6 @@ public interface IBrokenRock
 {
     RockChunks Chunks { get; }
     CliffPiece Piece(CliffKey key, out CliffSolid solid);
-    CliffPiece.Part Core(CliffKey key);
     IReadOnlyList<(CliffKey key, CliffSolid solid)> Standing();
     LooseStones Stones { get; }
     bool Hole(int i, int j);
@@ -40,10 +39,10 @@ public sealed class IslandCliffs : IBrokenRock
     {
         var skin = CliffPiece.Skin(cliffs, key, out int raw);
         solid = key.level is CliffKey.Feet or CliffKey.Near ? CliffSolid.Of(cliffs, key, skin.at, skin.tris) : null;
-        return CliffPiece.Made(cliffs, open, key, skin, raw);
+        var piece = CliffPiece.Made(cliffs, open, key, skin, raw);
+        if (key.level == CliffKey.Coarsest) piece.core = CliffPiece.Core(cliffs, skin.at, skin.tris);
+        return piece;
     }
-
-    public CliffPiece.Part Core(CliffKey key) => CliffPiece.Core(cliffs, key);
 
     public IReadOnlyList<(CliffKey key, CliffSolid solid)> Standing() => None;
 

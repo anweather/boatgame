@@ -50,6 +50,7 @@ public sealed partial class GroundStep : RaisingStep
         var made = plan.made;
         System.Func<IslandPlan, System.Collections.Generic.List<FineArea>> areasOf = plan.laid is IWorkedLand worked ? p => worked.Fine(p.centre) : IslandPlan.FineAreasOf;
         var laying = areasOf == null ? null : LowWork.Run(() => areasOf(plan));
+        BrokenCliffsStep.Ahead(island);
         island.looks = made != null ? new Vector4[n * n] : null;
         island.overs = made != null ? new Vector4[n * n] : null;
         void Row(int j)

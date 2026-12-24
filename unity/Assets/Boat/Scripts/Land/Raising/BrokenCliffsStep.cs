@@ -15,6 +15,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         public GameObject stones;
         public readonly List<MeshCollider> stoneSolids = new();
         public int stonesLaid;
+        public System.Threading.Tasks.Task baking;
     }
 
     public sealed partial class Made
@@ -29,6 +30,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         internal Material rockLook, stoneLook;
         internal MaterialPropertyBlock turfBlock, bandBlock;
         internal bool drawnNear = true;
+        internal IEnumerator arriving;
         internal Mesh[] stones;
         internal List<Matrix4x4>[] stonesSeen;
         internal Vector3 stonesFrom = Vector3.one * float.MaxValue;
@@ -178,6 +180,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             yield return null;
             from = GameClock.WorkerSeconds;
         }
+        g.later?.Begin();
         g.kept = null;
         g.cores = null;
         g.feet = null;
@@ -310,6 +313,11 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             var g = island.Of<Made>();
             if (g.stream == null || g.root == null) continue;
             ShowWithTheIsland(island, g);
+            if (g.later != null)
+            {
+                Arrives(island, g);
+                continue;
+            }
             Taken(g);
             Fades(g);
             var from = eye.transform.position - island.root.transform.position;
@@ -321,6 +329,61 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         }
         if (nearest != null) Work(nearest, nearest.Of<Made>(), eye.transform.position - nearest.root.transform.position);
     }
+
+    static void Arrives(RaisedIsland island, Made g)
+    {
+        if (!FrameShare.Now.Begin("BrokenCliffsStep.Work", GameClock.Frame, GameClock.WorkerSeconds)) return;
+        g.arriving ??= Arriving(island, g).GetEnumerator();
+        if (!g.arriving.MoveNext()) g.arriving = null;
+        FrameShare.Now.End(GameClock.WorkerSeconds);
+    }
+
+    static IEnumerable Arriving(RaisedIsland island, Made g)
+    {
+        var baking = new Queue<(CliffKey key, Shown shown)>();
+        double from = GameClock.WorkerSeconds;
+        while (g.later.Left > 0 || baking.Count > 0)
+        {
+            if (baking.Count > 0 && baking.Peek().shown.baking is null or { IsCompleted: true })
+            {
+                var (key, shown) = baking.Dequeue();
+                shown.baking = null;
+                if (shown.solidMesh != null) Harden(island, g, shown, true);
+                g.stream.Standing(key);
+            }
+            else if (g.later.Take(out var piece))
+            {
+                var shown = DrawnAs(island, g, piece);
+                g.shown[piece.key] = shown;
+                if (!piece.solid.Empty)
+                {
+                    shown.solidMesh = SolidOf(piece.solid);
+                    var id = shown.solidMesh.GetEntityId();
+                    shown.baking = LowWork.Run(() => Physics.BakeMesh(id, false));
+                }
+                baking.Enqueue((piece.key, shown));
+            }
+            else if (g.later.Failed)
+            {
+                Debug.LogException(g.later.Why);
+                g.stream = null;
+                g.later = null;
+                yield break;
+            }
+            else
+            {
+                yield return null;
+                from = GameClock.WorkerSeconds;
+                continue;
+            }
+            if (Spent(from) < SliceMs) continue;
+            yield return null;
+            from = GameClock.WorkerSeconds;
+        }
+        g.later = null;
+    }
+
+    public override bool SolidAt(RaisedIsland island, Vector2 local) => island.Of<Made>() is not { later: not null, rock: { } rock } || !rock.InHole(local.x, local.y);
 
     static void ShowWithTheIsland(RaisedIsland island, Made g)
     {
@@ -514,6 +577,9 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     {
         var g = island.Of<Made>();
         if (g.rock != null) island.plan.Break(null);
+        g.later?.Stop();
+        g.later = null;
+        g.arriving = null;
         foreach (var shown in g.shown.Values) Meshes(shown);
         foreach (var mesh in g.darkMeshes) RaisedIsland.Destroy(mesh);
         g.shown.Clear();
