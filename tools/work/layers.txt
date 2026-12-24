@@ -84,6 +84,10 @@ Scripts/Far/AirInPlay.cs         far
 Scripts/Air/AirShown.cs          far
 Scripts/Far/IAirMaker.cs         far
 Scripts/Air/CloudShadowsShown.cs shared
+Scripts/Air/GreatShadowNumbers.cs                near middle
+Scripts/Air/GreatShadowShown.cs                  near middle
+Scripts/Air/RocOutline.cs                        near middle
+Scripts/Air/RocSquare.cs                         near middle
 Scripts/Air/Atmosphere.cs        sky
 Scripts/Air/AtmosphereTables.cs  sky
 Scripts/World/ChanceBook.cs        shared
@@ -92,6 +96,10 @@ Scripts/Sky/CloudFeature.cs      sky
 Scripts/Sky/CirrusCombed.cs       sky
 Scripts/Sky/CirrusGrid.cs        sky
 Scripts/Sky/CirrusWisps.cs       sky
+Scripts/Sky/CirrusWispsShown.cs                  sky
+Scripts/Sky/CloudsChoice.cs                      sky
+Scripts/Sky/CloudsWatched.cs                     sky
+Scripts/Sky/SlowPictures.cs                      sky
 Scripts/Sky/CloudFields.cs       sky
 Scripts/Sky/CloudFluff.cs        sky
 Scripts/Sky/CloudGold.cs         sky
@@ -139,6 +147,7 @@ Scripts/Sea/FoamTorn.cs                      near far
 Scripts/Sea/SeaBlue.cs                       near far
 Scripts/Sea/BeachLook.cs                     near middle
 Scripts/Sea/SeaGlow.cs                       near
+Scripts/Sea/SeaBodies.cs                         near middle
 Scripts/Sea/UnderTeal.cs                     near
 Scripts/Sea/SeaRings.cs          far
 Scripts/Sea/FarWaves.cs          far
@@ -227,6 +236,8 @@ Scripts/Sea/SeaWeatherFelt.cs    shared
 Scripts/Sky/ISky.cs              shared
 Scripts/Sky/SkyInScene.cs        shared
 Scripts/Sky/StormLine.cs         shared
+Scripts/Sky/RuiningStorm.cs                      shared
+Scripts/Sky/LastVoyage.cs                        shared
 Scripts/Sky/WeatherKind.cs       shared
 Scripts/Sky/WeatherMapBake.cs    shared
 Scripts/Sky/WeatherMapBlend.cs   shared
@@ -254,6 +265,7 @@ Scripts/Sky/Shaders/Bolt.shader              sky
 Scripts/Sky/Shaders/CloudPass.shader         sky
 Scripts/Sky/Shaders/PeakCap.shader           far
 Scripts/Air/Shaders/CloudShadow.hlsl         sky
+Scripts/Air/Shaders/GreatShadow.hlsl             near middle
 Scripts/Far/Shaders/FarCap.shader            far
 Scripts/Far/Shaders/FarIsland.shader         far middle
 Scripts/City/Game/Shaders/FarLights.shader far
@@ -287,6 +299,7 @@ Scripts/Sea/Shaders/FoamTorn.hlsl            near far
 Scripts/Sea/Shaders/SeaBlue.hlsl             near far
 Scripts/Sea/Shaders/SeaShallows.hlsl         near
 Scripts/Sea/Shaders/SeaGlow.hlsl             near
+Scripts/Sea/Shaders/SeaWhale.hlsl                near middle
 Scripts/Sea/Shaders/SeaGust.hlsl             near,far
 Scripts/Sea/Shaders/SeaNear.hlsl             near
 Scripts/Sea/Shaders/SeaWaves.hlsl            shared
