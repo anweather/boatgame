@@ -24,7 +24,7 @@ public class SprayPaintTests
     }
 
     [Test]
-    public void ASprayLiesInsideThePieceItIsLaidOn([Values(LeafSpray.Flowers, LeafSpray.FlowersGold, LeafSpray.Fronds, LeafSpray.Broad, LeafSpray.BroadGold, LeafSpray.BroadCoral, LeafSpray.Breadfruit, LeafSpray.Candlenut, LeafSpray.HillLeaf, LeafSpray.CloudLeaf, LeafSpray.GreatLeaf)] LeafSpray spray)
+    public void ASprayLiesInsideThePieceItIsLaidOn([Values(LeafSpray.Flowers, LeafSpray.FlowersGold, LeafSpray.Fronds, LeafSpray.Broad, LeafSpray.BroadGold, LeafSpray.BroadCoral, LeafSpray.Breadfruit, LeafSpray.Candlenut, LeafSpray.HillLeaf, LeafSpray.CloudLeaf, LeafSpray.GreatLeaf, LeafSpray.CaneLeaf, LeafSpray.CrotonLeaf, LeafSpray.SilverLeaf, LeafSpray.Rosettes)] LeafSpray spray)
     {
         var all = SprayPaint.Sheet(CutLeaves.SheetOf(spray))[0];
         int k = (int)spray % CutLeaves.Each, leaf = 0, cut = 0;
@@ -36,7 +36,7 @@ public class SprayPaintTests
                 float v = (y + 0.5f) / CutLeaves.Tile, half = v < 0.5f ? Mathf.Lerp(CutLeaves.HalfWide[0], CutLeaves.HalfWide[1], v * 2f) : Mathf.Lerp(CutLeaves.HalfWide[1], CutLeaves.HalfWide[2], v * 2f - 1f);
                 if (Mathf.Abs((x + 0.5f) / CutLeaves.Tile - 0.5f) > half) cut++;
             }
-        Assert.Less(cut / (float)leaf, 0.06f);
+        Assert.Less(cut / (float)leaf, CutLeaves.SheetOf(spray) == 0 ? 0.06f : 0.012f);
     }
 
     [Test]

@@ -134,7 +134,7 @@ Shader "Boat/Cut Leaf"
             #include "../../World/Shaders/FireLight.hlsl"
             #include "../../World/Shaders/LeafLight.hlsl"
 
-            static const float CutWrap = 0.28, CutThrough = 0.3, CutToward = 0.3, CutSoft = 0.3, CutLets = 0.6, CutLeastSky = 0.62, CutLeastSun = 0.2, CutLitThrough = 0.5, CutSkyThrough = 0.6;
+            static const float CutWrap = 0.28, CutThrough = 0.3, CutToward = 0.3, CutSoft = 0.3, CutLets = 0.6, CutLeastSky = 0.32, CutLeastDusk = 0.75, CutDuskFrom = 0.3, CutLeastSun = 0.1, CutLitThrough = 0.5, CutSkyThrough = 0.6;
 
             struct Varyings
             {
@@ -194,7 +194,7 @@ Shader "Boat/Cut Leaf"
                 half face = saturate((toSun + CutWrap) / (1.0 + CutWrap));
                 half through = saturate(0.35 - 0.65 * toSun) * CutThrough;
                 half3 behind = half3(0.0, 0.0, 0.0);
-                float share = lerp(CutLeastSky, 1.0, open);
+                float low = saturate(1.0 - light.direction.y / CutDuskFrom), share = lerp(lerp(CutLeastSky, CutLeastDusk, low), 1.0, open);
                 [branch] if (LeafLit())
                 {
                     share = LeafSkyShare(share);
@@ -206,7 +206,7 @@ Shader "Boat/Cut Leaf"
                 half most = max(max(albedo.r, albedo.g), max(albedo.b, 0.02));
                 half3 glows = albedo * albedo / most;
                 half3 sky = SampleSH(n) * share;
-                half3 lit = albedo * (sun * (face * lerp(CutLeastSun, 1.0, open)) + sky + CutLamps(p, n, input.positionCS) + FireLightOn(p, n, 0.5, _EffectTime)) + glows * sun * (through * lerp(0.35, 1.0, open)) + behind + glows * SampleSH(-n) * (CutSkyThrough * open);
+                half3 lit = albedo * (sun * (face * lerp(CutLeastSun, 1.0, open)) + sky + CutLamps(p, n, input.positionCS) + FireLightOn(p, n, 0.5, _EffectTime)) + glows * sun * (through * lerp(0.35, 1.0, open)) + behind + glows * SampleSH(-n) * (CutSkyThrough * open * low);
                 lit /= 1.0 + CutSoft * max(max(lit.r, lit.g), lit.b);
                 half3 rgb = Aired(lit, p);
                 return half4(rgb, cover);

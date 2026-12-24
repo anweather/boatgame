@@ -21,7 +21,7 @@ public static partial class IslandPlantShapes
             own = V(own.x / r, own.y / (r * flat.y), own.z / r);
             var whole = V(p.x - fork.x, 0f, p.z - fork.z) / reach;
             float high = Mathf.Clamp01(0.5f + 0.5f * own.y), rim = Mathf.Clamp01(whole.magnitude);
-            return ((whole * 0.7f + own * 0.55f + Vector3.up * 0.5f).normalized, Mathf.Clamp01(0.42f * high + 0.38f * Mathf.Clamp01(own.magnitude - 0.2f) + 0.22f * rim));
+            return ((whole * 0.7f + own * 0.55f + Vector3.up * 0.5f).normalized, Mathf.Clamp01(0.72f * high * high + 0.3f * Mathf.Clamp01(own.magnitude - 0.35f) + 0.12f * rim - 0.06f));
         }
         int count = level == Level.Whole ? l.sprays : Mathf.Max(3, l.sprays * 4 / 10);
         float turned = b.U() * 6.28f, longer = level == Level.Whole ? 1f : 1.16f;

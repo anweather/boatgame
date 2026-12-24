@@ -203,7 +203,7 @@ public static partial class IslandPlantShapes
         {
             float a = k * 2.39996f + shape, reach = k == 0 ? 0f : b.U(2.4f, 4.2f), up = high * b.U(0.76f, 0.94f);
             var at = V(Mathf.Sin(a) * reach + 0.2f, k == 0 ? high * 0.97f : up, Mathf.Cos(a) * reach);
-            if (reach > 0f && level != Level.Far) b.Stem(V(0.2f, high * 0.62f, 0f), at, By(level, 140, 160, 0) * 0.001f, GiantBark);
+            if (reach > 0f && level != Level.Far) b.Stem(V(0.2f, high * 0.62f, 0f), at, By(level, 140, 160, 0) * 0.001f, CutLeaves.On ? GiantBark * 0.55f : GiantBark);
             var size = V(1f, 0.52f, 1f) * b.U(2.2f, 3f);
             var leaves = new Leafage { flat = 0.6f, sprays = 11, spray = LeafSpray.GreatLeaf, fork = V(0.2f, high * 0.7f, 0f), reach = 6.4f };
             if (CutHere(leaves, level)) Head(b, at, size.x * 1.05f, leaves, level);

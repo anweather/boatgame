@@ -87,8 +87,9 @@ public static partial class IslandPlantShapes
         for (int i = 0; i < count; i++)
         {
             float t = i * 2.4f + at.x * 3f;
-            float out_ = CutLeaves.On ? 0.62f : 1.02f, big = CutLeaves.On ? 0.75f : 1f;
-            var hang = at + V(Mathf.Sin(t) * r * out_, -r * (CutLeaves.On ? 0.42f : 0.32f), Mathf.Cos(t) * r * out_);
+            float out_ = CutLeaves.On ? 0.5f : 1.02f, big = CutLeaves.On ? 0.75f : 1f;
+            var hang = at + V(Mathf.Sin(t) * r * out_, -r * (CutLeaves.On ? 0.34f : 0.32f), Mathf.Cos(t) * r * out_);
+            if (CutLeaves.On) b.Stem(at, hang, 0.025f, BreadBark * 0.7f);
             b.Lump(hang, V(0.17f, 0.2f, 0.17f) * big * By(level, 100, 130, 0) * 0.01f, By(level, 6, 4, 0), By(level, 4, 2, 0), BreadFruit * 0.5f, BreadFruit * 0.8f, 0.05f, 0.3f);
         }
     }
