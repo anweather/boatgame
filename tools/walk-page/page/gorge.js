@@ -86,7 +86,7 @@ in vec2 damp_;
 flat in float kind_;
 flat in vec3 look_;
 out vec4 colour;
-${high ? 'uniform float cloudTop;\nuniform vec3 cloudLit;\n' : ''}${high ? paint.rock.replace(/float sea = [^;]*;/, 'float sea = 0.0;').replace(/float splits = [^;]*;/, 'float splits = 0.0;').replace(/mix\(0\.115, 0\.055, soaked\)/, 'mix(0.115, 0.055, soaked) * (1.0 - 0.8 * smoothstep(0.55, 0.9, n.y))') : paint.rock}
+${high ? 'uniform float cloudTop, melts;\nuniform vec3 cloudLit;\n' : ''}${high ? paint.rock.replace(/float sea = [^;]*;/, 'float sea = 0.0;').replace(/float splits = [^;]*;/, 'float splits = 0.0;').replace(/mix\(0\.115, 0\.055, soaked\)/, 'mix(0.115, 0.055, soaked) * (1.0 - 0.8 * smoothstep(0.55, 0.9, n.y))') : paint.rock}
 ${high ? Beds : ''}vec3 turfed(vec3 own) {
   vec3 n = normalize(normal_);
   float far = length(at_ - eye), fine = noise(at_.xz / 0.09), mid = noise(at_.xz / 0.35), wide = noise(at_.xz / 3.0);
@@ -110,7 +110,7 @@ ${high ? '  float beds = bedded(at_, v.normalWS, look_.b);\n' : ''}  v.kind = lo
   v.damp = damp_;
   v.shares = share_;
   vec3 seen_ = Frag(v, gl_FrontFacing).rgb;
-${high ? '  seen_ = seen_ * beds + lampsAt(at_, normalize(normal_)).rgb * lamps * vec3(0.3, 0.255, 0.19) * beds;\n  seen_ = mix(seen_, cloudLit, smoothstep(cloudTop + 95.0, cloudTop - 20.0, at_.y + 70.0 * (noise(at_.xy / 60.0) + noise(at_.zy / 23.0) - 1.0)));\n' : ''}  colour = toned(seen_);
+${high ? '  seen_ = seen_ * beds + lampsAt(at_, normalize(normal_)).rgb * lamps * vec3(0.3, 0.255, 0.19) * beds;\n  float sunk = smoothstep(cloudTop + 95.0, cloudTop - 20.0, at_.y + 70.0 * (noise(at_.xy / 60.0) + noise(at_.zy / 23.0) - 1.0));\n  if (melts > 0.5 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) < sunk * 1.02) discard;\n  seen_ = mix(seen_, cloudLit, sunk);\n' : ''}  colour = toned(seen_);
 }`,
 });
 

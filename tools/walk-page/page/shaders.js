@@ -128,7 +128,8 @@ float still(vec3 p, vec3 n) {
   vec2 edge = abs(at.xy - 0.5);
   if (max(edge.x, edge.y) < 0.49 && at.z < 1.0) return sampled(nearShade, at, shadeStep.x);
   at = (farSun * vec4(p + n * (0.08 + 0.2 * lean) + sunWay * 0.12, 1.0)).xyz * 0.5 + 0.5;
-  return at.z >= 1.0 ? 1.0 : sampled(farShade, at, shadeStep.y);
+  edge = abs(at.xy - 0.5);
+  return at.z >= 1.0 || max(edge.x, edge.y) > 0.499 ? 1.0 : sampled(farShade, at, shadeStep.y);
 }
 float ring(vec3 p, vec3 n) {
   if (ringed < 0.5) return 1.0;
