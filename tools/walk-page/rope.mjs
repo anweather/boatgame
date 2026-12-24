@@ -118,7 +118,13 @@ export class Player {
     if (!near) return;
     if (stage === 3 && drop <= 0 && slack < 0.3 && (tugs > (this.tugs ?? 0) || slack < 0.05)) this.gives = true;
     if (slack > 1.1 || stage !== 3) this.gives = false;
+    const answers = stage === 3 && tugs > (this.tugs ?? tugs) && !this.gives;
     this.tugs = tugs;
+    if (answers) {
+      await this.key('KeyQ', false);
+      this.answers = true;
+      return;
+    }
     await this.key('KeyQ', stage < 11);
     await this.key('KeyE', stage < 11 && !this.gives);
     await this.key('KeyS', stage === 4 || stage === 5 || stage === 6);

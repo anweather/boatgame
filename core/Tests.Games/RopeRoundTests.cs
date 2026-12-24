@@ -255,7 +255,7 @@ public class RopeRoundTests
             hand.Plays(r, h, Dt);
             r.crouches = r.gust.Coming;
             r.go = r.stage == RopeStage.Returns ? -1f : 1f;
-            r.reaches = r.handsOn = r.stage is RopeStage.Goes or RopeStage.Leans && !r.gust.Coming;
+            r.handsOn = r.stage is RopeStage.Goes or RopeStage.Leans && !r.gust.Coming;
             if (r.stage == RopeStage.Goes && r.Slack < 0.05f && r.word != 2) r.Pulls(2);
             r.Step(Dt);
             if (h != null) h.back = Math.Max(0.35f, h.back - h.slides * Dt);

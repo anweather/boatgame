@@ -91,10 +91,11 @@ void main() {
   float body_ = a * 0.6 + b * 0.35 + c_ * 0.2, edge = abs(on.x) + 0.35 * (b - 0.5) + 0.25 * (c_ - 0.5);
   float much = smoothstep(1.0, 0.25, edge) * mix(0.62 + 0.3 * b, smoothstep(0.42, 0.78, body_), beads) * (1.0 - smoothstep(38.0, 70.0, on.y));
   much *= mix(1.0, 0.35 + 1.1 * noise(vec2(on.x * 19.0 + b * 2.0, s * 1.3)) * noise(vec2(on.x * 7.0, s * 3.1 + 4.0)) * 1.9, smoothstep(9.0, 2.0, length(at - eye)));
+  much *= max(0.0, 1.0 - on.x * on.x * on.x * on.x);
   if (falls.w > 0.5) much = smoothstep(1.0, 0.3, abs(on.x)) * smoothstep(0.62, 0.8, noise(vec2(falls.w * 7.0, time * 9.0 - clock * 9.0))) * (1.0 - smoothstep(0.7, 1.0, on.y / falls.x));
   float lit_ = sunned(at, vec3(0.0, 1.0, 0.0)), toward = pow(max(dot(normalize(at - eye), sunWay), 0.0), 6.0);
   vec3 c = vec3(0.86, 0.9, 0.93) * (skyLight(vec3(0.0, 0.6, 0.0)) * 0.8 + sunLight * lit_ * (0.35 + 1.2 * toward)) * (0.62 + 0.6 * b * b + 0.35 * c_);
-  colour = vec4(toned(hazed(c, at)).rgb, clamp(much, 0.0, 0.95));
+  colour = vec4(toned(hazed(c, at)).rgb, clamp(much, 0.0, 0.95) * mix(1.0, smoothstep(0.25, 1.6, length(at - eye)), 0.85));
 }`,
 };
 

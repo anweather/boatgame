@@ -366,7 +366,7 @@ if((this.back<=0.41999998688697815)){if(((this.slides>0)&&!this.leans)){(this.si
 }
 }
 class _d{
-constructor(){this.asideWas=0;this.asks=0;this.backWas=0;this.blown=0;this.burst=false;this.creaks=0;this.crouches=false;this.drop=0;this.dropped=0;this.falling=0;this.friends=0;this.go=0;this.gust=new _a();this.handsOn=false;this.hauling=0;this.held=false;this.holders=[];this.hung=0;this.inHands=0;this.lean=0;this.lies=false;this.lift=0;this.lifts=0;this.load=0;this.low=0;this.nextPull=0;this.now=0;this.outBy=(-0.8999999761581421);this.outer=(-1);this.paid=2.5999999046325684;this.pathWas=(-1);this.pulling=0;this.reaches=false;this.runs=0;this.shaken=0;this.since=0;this.slips=0;this.stage=0;this.still=0;this.tested=0;this.tries=0;this.tugs=0;this.water=0;this.word=0;this.wound=0;}
+constructor(){this.asideWas=0;this.asks=0;this.backWas=0;this.blown=0;this.burst=false;this.creaks=0;this.crouches=false;this.drop=0;this.dropped=0;this.falling=0;this.friends=0;this.go=0;this.gust=new _a();this.handsOn=false;this.hauling=0;this.held=false;this.holders=[];this.hung=0;this.inHands=0;this.lean=0;this.lies=false;this.lift=0;this.lifts=0;this.load=0;this.low=0;this.nextPull=0;this.now=0;this.outBy=(-0.8999999761581421);this.outer=(-1);this.paid=2.5999999046325684;this.pathWas=(-1);this.pulling=0;this.runs=0;this.shaken=0;this.since=0;this.slips=0;this.stage=0;this.still=0;this.tested=0;this.tries=0;this.tugs=0;this.water=0;this.word=0;this.wound=0;}
 Asked(e){{(this.asks=$f(this.asks + e));
 if((this.asks<2.5)){return;
 }this.Pulls(1);
@@ -378,16 +378,16 @@ Asks(){{if((this.stage !==17)){return false;
 return true;
 }
 }
-Climbs(e){let $1,$2,$3,$4;{let ag=$f(0.5 + $f(0.5*$f(Math.sin($f(this.since*2.4000000953674316)))));
+Climbs(e){let $1,$2,$3,$4,$5;{let ag=$f(0.5 + $f(0.5*$f(Math.sin($f(this.since*2.4000000953674316)))));
 let ah=$f(0.6000000238418579*ag);
 if((((this.Closed()===0)&&(this.since>0.4000000059604645))&&(this.drop>0.800000011920929))){(this.falling=0);
 this.Turns(5);
 (this.since=1.5);
 return;
 }
-let D=((this.outer>=0)?($1=this.go,((0>$1)?0:$1)):1);
-(this.drop=($2=$f(this.drop - $f($f($f(D*(((((this.holders.length===0)||this.lies)?15:$f(this.paid - this.Path))<0.3499999940395355)?0.4000000059604645:0.20000000298023224))*$f(1.2999999523162842 - ag))*e)),((0>$2)?0:$2)));
-(this.paid=($3=this.paid,$4=$f(this.Path - $f($f($f(ah*60)*9.8100004196167)/ 6000)),(($3>$4)?$3:$4)));
+let D=((this.outer>=0)?($1=this.go,$2=(this.handsOn?0.8999999761581421:0),(($1>$2)?$1:$2)):1);
+(this.drop=($3=$f(this.drop - $f($f($f(D*(((((this.holders.length===0)||this.lies)?15:$f(this.paid - this.Path))<0.3499999940395355)?0.4000000059604645:0.20000000298023224))*$f(1.2999999523162842 - ag))*e)),((0>$3)?0:$3)));
+(this.paid=($4=this.paid,$5=$f(this.Path - $f($f($f(ah*60)*9.8100004196167)/ 6000)),(($4>$5)?$4:$5)));
 if(((((this.holders.length===0)||this.lies)?15:$f(this.paid - this.Path))<0.11999999731779099)){(this.paid=$f(this.Path - $f($f($f(ah*60)*9.8100004196167)/ 6000)));
 }if((this.drop>0)){return;
 }(this.falling=0);
@@ -481,15 +481,18 @@ get First(){{for(let aj of this.holders){{if((((aj.left?1:0)+(aj.right?1:0)|0)>0
 return((this.holders.length>0)?$at(this.holders,0):null);
 }
 }
-Goes(e){let $1,$2,$3,$4,$5,$6,$7;{(this.lean=($1=this.lean,((Math.abs($f(0 - $1))<=e)?0:$f($1 + $f((($f(0 - $1)>=0)?1:(-1))*e)))));
+Goes(e){let $1,$2,$3,$4,$5,$6,$7,$8;{(this.lean=($1=this.lean,((Math.abs($f(0 - $1))<=e)?0:$f($1 + $f((($f(0 - $1)>=0)?1:(-1))*e)))));
 if(((this.outBy>1.2999999523162842)&&(this.gust.many===0))){this.gust.Begin();
-}if((this.outer>=0)){let al=((this.blown>0)?0:$f(this.go*((this.low>0.5)?0.2800000011920929:0.6200000047683716)));
+}if((this.outer>=0)){if(((this.gust.many===0)&&(this.since<4))){return;
+}let al=((this.blown>0)?0:$f(this.go*((this.low>0.5)?0.2800000011920929:0.6200000047683716)));
 if(((al>0)&&((((this.holders.length===0)||this.lies)?15:$f(this.paid - this.Path))<0.03999999910593033))){(al=0);
 }(this.outBy=_2p($f(this.outBy + $f(al*e)),(-0.8999999761581421),4.25));
-if((((this.outBy>=4.230000019073486)&&this.reaches)&&this.handsOn)){this.Turns(4);
-}return;
+if(((((this.outBy>=3.9000000953674316)&&this.handsOn)&&(this.go>=0))&&(this.low<0.5))){(this.outBy=($2=this.outBy,((Math.abs($f(4.25 - $2))<=e)?4.25:$f($2 + $f((($f(4.25 - $2)>=0)?1:(-1))*e)))));
+if((this.outBy>=4.25)){this.Turns(4);
+}}
+return;
 }
-if((($2=this.gust,((($2.front<47)&&($2.front>(-13)))&&($2.front<28)))||(this.blown>0))){if((($3=this.gust,((($3.front<47)&&($3.front>(-13)))&&($3.front<28)))&&(this.tries !==this.gust.many))){(this.tries=this.gust.many);
+if((($3=this.gust,((($3.front<47)&&($3.front>(-13)))&&($3.front<28)))||(this.blown>0))){if((($4=this.gust,((($4.front<47)&&($4.front>(-13)))&&($4.front<28)))&&(this.tries !==this.gust.many))){(this.tries=this.gust.many);
 this.Pulls(1);
 }
 return;
@@ -497,8 +500,8 @@ return;
 if(this.Waits(e,0.25)){return;
 }let am=$f($f(this.outBy -(-0.8999999761581421))% 1.4500000476837158);
 let an=((am<0.11999999731779099)?0.05999999865889549:0.36000001430511475);
-(this.outBy=($5=$f(4.25 - $f(0.4000000059604645*$f(($4=(2 - this.lifts|0),((0>$4)?0:$4))))),$6=$f(this.outBy + $f(an*e)),(($5<$6)?$5:$6)));
-if(((this.outBy>=$f(4.25 - $f(0.4000000059604645*$f(($7=(2 - this.lifts|0),((0>$7)?0:$7))))))&&(this.since>2))){this.Turns(4);
+(this.outBy=($6=$f(4.25 - $f(0.4000000059604645*$f(($5=(2 - this.lifts|0),((0>$5)?0:$5))))),$7=$f(this.outBy + $f(an*e)),(($6<$7)?$6:$7)));
+if(((this.outBy>=$f(4.25 - $f(0.4000000059604645*$f(($8=(2 - this.lifts|0),((0>$8)?0:$8))))))&&(this.since>2))){this.Turns(4);
 }}
 }
 GoesOut(ao){{if(((((this.outer>=0)||(this.stage !==2))||(this.holders.length===0))||((this.Holder(ao)!=null)&&(this.holders.length<2)))){return false;
@@ -517,7 +520,7 @@ if(!this.lies){for(let aj of this.holders){{(ap=$f(ap +((((aj.left?1:0)+(aj.righ
 Hangs(e){{this.Drops(e);
 if((this.stage !==6)){return;
 }(this.held=(this.since>1));
-if(((this.outer>=0)?((this.go>0)&&(this.since>1)):(this.since>3.4000000953674316))){this.Turns(7);
+if(((this.outer>=0)?(((this.go>0)||this.handsOn)&&(this.since>1.399999976158142)):(this.since>3.4000000953674316))){this.Turns(7);
 }}
 }
 Hears(aq){let $1,$2,$3,$4;{(this.stage=$i($at(aq,0)));
@@ -538,7 +541,7 @@ return null;
 }
 }
 Leans(e){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19;{if(((this.lifts===1)&&(this.gust.many===1))){this.gust.Begin();
-}let ar=((this.outer>=0)?(this.reaches&&this.handsOn):(this.since>1.600000023841858));
+}let ar=((this.outer>=0)?((this.handsOn&&(this.go>=0))&&(this.low<0.5)):(this.since>1.600000023841858));
 if(((this.outer<0)&&(($1=this.gust,((($1.front<47)&&($1.front>(-13)))&&($1.front<28)))||(this.blown>0)))){if((($2=this.gust,((($2.front<47)&&($2.front>(-13)))&&($2.front<28)))&&(this.tries !==this.gust.many))){(this.tries=this.gust.many);
 this.Pulls(1);
 }
@@ -591,7 +594,7 @@ for(;(as_>=0);(as_=(as_ - 1|0))){if(($at(this.holders,as_).id===ao)){$removeAt(t
 if((this.outer !==ao)){return;
 }(this.outer=(-1));
 (this.go=0);
-(this.crouches=(this.reaches=(this.handsOn=false)));
+(this.crouches=(this.handsOn=false));
 }
 }
 Looks(e){{if(((this.Closed()===0)&&(this.since>1))){(this.asks=$f(this.asks + e));
@@ -730,7 +733,8 @@ if(((Math.abs(this.falling)<0.1599999964237213)&&(this.load>200))){(this.asks=$f
 }}
 }
 Step(e){let $1;{for(let aj of this.holders){{aj.Counts(e);
-if(((aj.overHand&&!this.lies)&&(this.inHands<288))){(this.hauling=($1=$f(this.hauling + 0.41999998688697815),(($1<1)?$1:1)));
+if(((((aj.overHand&&!this.lies)&&(this.outer>=0))&&((((this.holders.length===0)||this.lies)?15:$f(this.paid - this.Path))<0.4000000059604645))&&(this.drop<=0))){(this.tugs=(this.tugs + 1|0));
+}if(((aj.overHand&&!this.lies)&&(this.inHands<288))){(this.hauling=($1=$f(this.hauling + 0.41999998688697815),(($1<1)?$1:1)));
 }}
 }
 let aB=_2q($i($round($f(e / 0.008333333767950535))),1,24);

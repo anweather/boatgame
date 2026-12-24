@@ -82,7 +82,8 @@ export class Tied {
   }
 
   get out() {
-    return this.round.outer >= 0 && this.round.outer === this.me;
+    const { outer, stage } = this.round;
+    return outer >= 0 && outer === this.me && (stage < Stage.Thread || stage === Stage.Caught || stage === Stage.Alone);
   }
 
   get mine() {
@@ -175,7 +176,7 @@ export class Tied {
     if (wants === 3 && r.stage === Stage.Sits) r.Asks();
     if (r.outer === id) {
       if (wants !== 2 && this.together.friends.size === 0 && id !== this.me) r.Leaves(id);
-      Object.assign(r, { go, crouches: !!(bits & 16), reaches: go > 0.3, handsOn: (bits & 3) === 3 });
+      Object.assign(r, { go, crouches: !!(bits & 16), handsOn: (bits & 3) === 3 });
       return;
     }
     if (wants === 2 && r.stage === Stage.Looks) return void r.GoesOut(id);
@@ -255,7 +256,7 @@ export class Tied {
     if (r.tugs !== this.tugs) {
       if (r.tugs > this.tugs) {
         this.jerk = Math.min(1.6, this.jerk + 1);
-        this.sound.tug(this.holds ? 1 : 0.4);
+        this.sound.tug(this.holds || this.out ? 1 : 0.4);
         this.tuggedAt = this.clock;
       }
       this.tugs = r.tugs;
@@ -352,19 +353,17 @@ export class Tied {
   outMoves(dt, vz) {
     const s = Math.cos(this.state.yaw), keys = this.state.ahead ?? 0;
     this.go = Math.abs(keys) > 0.1 ? (s < 0 ? keys : -keys) : 0;
-    if (this.closed > (this.outWas ?? 0) && this.round.stage === Stage.Goes) this.jerks++;
+    if (this.closed > (this.outWas ?? 0) && this.round.stage === Stage.Goes && (this.closed === 1 || this.round.outBy < 3.8)) this.jerks++;
     this.outWas = this.closed;
     if (this.keeps && this.jerks !== this.jerked) {
       if (this.jerked !== undefined) this.round.tugs += this.jerks - this.jerked;
       this.jerked = this.jerks;
     }
-    const at = this.feet();
+    this.had = true;
+    const stands = this.feet(), r = this.round, tying = r.stage === Stage.Goes && r.gust.many === 0 && r.since < 4, at = tying ? lerp((this.stoodTied ??= [...this.body.at]), stands, soft((r.since - 2.6) / 1.4)) : stands;
+    if (!tying) this.stoodTied = null;
     this.body.at = at;
     Object.assign(this.body, { up: 0, stands: true, swims: false });
-    if (this.round.stage >= Stage.Thread && this.round.stage < Stage.Caught || this.round.stage > Stage.Alone) {
-      this.wants = 0;
-      if (this.keeps) this.freed = this.round.outer;
-    }
     return 'out';
   }
 
@@ -427,6 +426,7 @@ export class Tied {
 
   whom() {
     const h = this.round.First;
+    if (this.had) return this.body.at;
     if (h && h.id !== this.me) for (const [peer, f] of this.together.friends) if (idOf(peer) === h.id && f.at) return f.at;
     return h || !this.near ? this.body.at : this.body.at;
   }
@@ -440,10 +440,27 @@ export class Tied {
     let at = this.feet(), yaw = Math.atan2(whom[0] - at[0], whom[2] - at[2]), look = eyes, name = 'standing easy', turnBy = 5;
     const water = [edge[0], edge[1] + 3 + 2 * Math.sin(this.clock * 0.4), hook[2]];
     if (friend) {
+      const tied = this.outAt(true), tying = tied && st === S.Goes && r.gust.many === 0 && r.since < 4;
       at = [edge[0] - 1.35, edge[1], edge[2] + 0.55];
       yaw = Math.PI;
+      if (tying) {
+        const from = (this.tyingFrom ??= [...f.at]), d = unit([from[0] - tied[0], 0, from[2] - tied[2]]), by = [tied[0] + d[0] * 0.62, edge[1], tied[2] + d[2] * 0.62];
+        at = lerp(lerp(from, by, soft(r.since / 0.9)), at, soft((r.since - 2.9) / 1.1));
+        at[1] = edge[1];
+      } else this.tyingFrom = null;
       look = st === S.Thread || st === S.Done ? eyes : this.outAt() ?? water;
       name = st === S.Slips || st === S.Hangs ? 'hands on the hips, standing' : 'standing easy';
+      if (tying && r.since < 2.9) {
+        yaw = Math.atan2(tied[0] - at[0], tied[2] - at[2]);
+        look = [tied[0], tied[1] + 0.95, tied[2]];
+        turnBy = 9;
+        const w = r.since * 6, d = [Math.sin(yaw), Math.cos(yaw)];
+        f.reaches = [[tied[0] - d[0] * 0.18 + d[1] * 0.17 * Math.cos(w), tied[1] + 1 + 0.05 * Math.sin(w), tied[2] - d[1] * 0.18 - d[0] * 0.17 * Math.cos(w)], [tied[0] - d[0] * 0.18 - d[1] * 0.17 * Math.cos(w), tied[1] + 1 - 0.05 * Math.sin(w), tied[2] - d[1] * 0.18 + d[0] * 0.17 * Math.cos(w)]];
+      } else if (st === S.Goes && r.outBy > 3.6 && r.low < 0.3) {
+        this.idles = (this.idles ?? 0) + dt;
+        if (this.idles > 1.5) name = 'pointing the way, standing';
+        if (this.idles > 2 && !this.showed) this.showed = this.says('Both hands. Fish it up.', 0.2);
+      }
       const o = this.out ? null : this.others().find((q) => q.at && idOf([...this.together.friends].find(([, p]) => p === q)[0]) === r.outer);
       if (o && st >= S.Goes && st <= S.Returns) {
         const g = o.figure, bal = 0.55, c = Math.cos(g.yaw), n = Math.sin(g.yaw);
@@ -645,9 +662,9 @@ export class Tied {
     }
   }
 
-  outAt() {
-    if (this.out) return [this.body.at[0], this.body.at[1] + 1, this.body.at[2]];
-    for (const [peer, f] of this.together.friends) if (idOf(peer) === this.round.outer && f.at) return [f.at[0], f.at[1] + 1, f.at[2]];
+  outAt(feet = false) {
+    if (this.out) return [this.body.at[0], this.body.at[1] + (feet ? 0 : 1), this.body.at[2]];
+    for (const [peer, f] of this.together.friends) if (idOf(peer) === this.round.outer && f.at) return [f.at[0], f.at[1] + (feet ? 0 : 1), f.at[2]];
     return null;
   }
 
@@ -714,7 +731,7 @@ export class Tied {
     const f = this.own, r = this.round, e = this.eyeAt ?? [stood[0], stood[1] + 1.6, stood[2]], scratch = (this.scratch ??= new Float32Array(this.folk.bones * 12)), had = [f.reaches, f.tilt, f.wrists, f.hands];
     Object.assign(f, { at: [...stood], reaches: null, tilt: null });
     f.lay(scratch, 0);
-    const h = f.head, face = f.yaw, at = [stood[0] + clamp(e[0] - Math.sin(face) * 0.11 - h[0], -0.7, 0.7), stood[1] + clamp(e[1] - 0.03 - h[1], -0.45, 0), stood[2] + clamp(e[2] - Math.cos(face) * 0.11 - h[2], -0.7, 0.7)], next = this.out ? this.toHolder() : this.nextPoint(), way = Math.atan2(next[0] - at[0], next[2] - at[2]), on = this.holds || this.out;
+    const h = f.head, face = f.yaw, at = [stood[0] + clamp(e[0] - Math.sin(face) * (this.out ? 0.2 : 0.11) - h[0], -0.7, 0.7), stood[1] + clamp(e[1] - (this.out ? 0.12 : 0.03) - h[1], -0.6, 0), stood[2] + clamp(e[2] - Math.cos(face) * (this.out ? 0.2 : 0.11) - h[2], -0.7, 0.7)], next = this.out ? this.toHolder() : this.nextPoint(), way = Math.atan2(next[0] - at[0], next[2] - at[2]), on = this.holds || this.out;
     this.headHigh = h[1] - stood[1];
     [f.reaches, f.tilt, f.wrists, f.hands] = had;
     f.at = at;
@@ -722,7 +739,6 @@ export class Tied {
     this.goes(f, this.sat ? 'hands in the lap, on the ground' : this.low ? 'hands on the knees, on the heels' : 'standing easy', dt);
     f.share = 1;
     f.tilt = this.leaning > 0.02 && !this.sat && !this.out ? { pivot: [at[0], at[1] + 1.5, at[2]], axis: [1, 0, 0], by: 0.2 * this.leaning } : null;
-    if (this.out && r.lean > 0) f.tilt = { pivot: at, axis: [-1, 0, 0], by: 0.72 * soft((r.lean / 0.75) * 1.25) };
     const hands = [this.hands.left, this.hands.right], kept = (this.keptHands ??= { was: [false, false], pulls: [0, 0] }), pulls = this.reached(hands, dt, kept);
     this.shows = null;
     const jerk = this.jerk * 0.09, d = unit(next.map((v, i) => v - at[i] - (i === 1 ? 1.2 : 0)));
@@ -738,7 +754,7 @@ export class Tied {
 const g = [stood[0] + Math.sin(s) * 0.5 - Math.cos(s) * 0.09, stood[1] + mix(0.95, 1.36, up), stood[2] + Math.cos(s) * 0.5 + Math.sin(s) * 0.09], arm = this.arms?.[0];
       this.shows = g;
       f.reaches = [arm ? g.map((v, k) => v - arm[k] * 0.12) : g, null];
-    } else f.reaches = null;
+    } else f.reaches = this.out && this.poleAt ? [null, this.poleAt] : null;
     this.fists(f, hands, next);
     f.headYaw = clamp(turnTo(f.yaw, this.state.yaw), -1.3, 1.3);
     f.headPitch = clamp(this.state.pitch, -0.7, 0.7);
@@ -829,6 +845,11 @@ const g = [stood[0] + Math.sin(s) * 0.5 - Math.cos(s) * 0.09, stood[1] + mix(0.9
     }
     if (this.gripped && (this.holds || this.sat || this.out || this.wears || st === S.Thread)) for (const g of this.gripped) if (g) k.hand(g, this.own.wears[0], this.heat ?? 0);
 
+    if (r.outer >= 0 && (st === S.Goes && (r.gust.many > 0 || r.since > 2.9) || st === S.Leans && r.lean < 0.02 || st === S.Rests) && r.low < 0.4) {
+      const a = this.outAt(true) ?? this.feet(), side = this.out ? this.state.yaw : this.others().find((f) => f.at && far(f.at, a) < 0.1)?.figure.yaw ?? Math.PI, h = [a[0] - Math.cos(side) * 0.34 + Math.sin(side) * 0.3, a[1] + 1.05, a[2] + Math.sin(side) * 0.34 + Math.cos(side) * 0.3];
+      if (this.out) this.poleAt = h;
+      k.tube([[h[0], h[1] - 0.95, h[2]], [h[0] + 0.05, h[1] + 0.9, h[2]]], 0.015, Cane, { sides: 6, twists: false });
+    } else this.poleAt = null;
     this.main(dt, tip);
     for (const f of [this.wears > 0 && this.own.hands ? this.own : null, ...this.others().filter((o) => o.rope?.[7] === 1).map((o) => o.figure)]) if (f?.hands) this.thread(f, f === this.own ? this.wears : 1);
     if (this.own.hands && st === S.Thread && !this.wears) this.thread(this.own, 0);

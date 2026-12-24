@@ -6,7 +6,7 @@ public enum RopeStage { Ties, Offers, Looks, Goes, Leans, Slips, Hangs, Climbs, 
 
 public sealed class RopeRound
 {
-    public const float Her = 60f, BeamEnd = 4.25f, Boards = -0.9f, Second = 4.7f, Tick = 1f / 120f, LeanLoad = 190f, LeanMost = 0.75f, LiftTakes = 5.5f, CreaksFor = 1.5f, WaterRuns = 2.1f, Little = 0.25f, Much = 2.1f, Offered = 2.6f, StepsOn = 0.4f, WaitsForFriend = 11f, TugEvery = 0.38f, Shaken = 2.6f;
+    public const float Her = 60f, BeamEnd = 4.25f, Boards = -0.9f, Second = 4.7f, Tick = 1f / 120f, LeanLoad = 190f, LeanMost = 0.75f, LiftTakes = 5.5f, CreaksFor = 1.5f, WaterRuns = 2.1f, Little = 0.25f, Much = 2.1f, Offered = 2.6f, StepsOn = 0.4f, WaitsForFriend = 11f, TugEvery = 0.38f, Shaken = 2.6f, TiedOn = 4f, AtTheEnd = 0.35f;
     public const int Forgiven = 2;
 
     public readonly List<RopeHolder> holders = new List<RopeHolder>();
@@ -16,7 +16,7 @@ public sealed class RopeRound
     public int lifts, slips, tugs, word, creaks, friends, outer = -1, dropped;
     public bool lies, held, burst;
     public float go;
-    public bool crouches, reaches, handsOn;
+    public bool crouches, handsOn;
     int pulling, tested, tries;
     float nextPull, asks, pathWas = -1f, backWas, asideWas;
 
@@ -59,7 +59,7 @@ public sealed class RopeRound
         if (outer != id) return;
         outer = -1;
         go = 0f;
-        crouches = reaches = handsOn = false;
+        crouches = handsOn = false;
     }
 
     public bool GoesOut(int id)
@@ -123,6 +123,7 @@ public sealed class RopeRound
         foreach (var h in holders)
         {
             h.Counts(dt);
+            if (h.overHand && !lies && outer >= 0 && Slack < 0.4f && drop <= 0f) tugs++;
             if (h.overHand && !lies && inHands < HeldRope.TwoHold * 0.6f) hauling = Mathf.Min(hauling + HeldRope.Arm, 1f);
         }
         int parts = Mathf.Clamp(Mathf.RoundToInt(dt / Tick), 1, 24);
@@ -361,10 +362,15 @@ public sealed class RopeRound
         if (outBy > 1.3f && gust.many == 0) gust.Begin();
         if (outer >= 0)
         {
+            if (gust.many == 0 && since < TiedOn) return;
             float by = blown > 0f ? 0f : go * (low > 0.5f ? 0.28f : 0.62f);
             if (by > 0f && Slack < 0.04f) by = 0f;
             outBy = Mathf.Clamp(outBy + by * dt, Boards, BeamEnd);
-            if (outBy >= BeamEnd - 0.02f && reaches && handsOn) Turns(RopeStage.Leans);
+            if (outBy >= BeamEnd - AtTheEnd && handsOn && go >= 0f && low < 0.5f)
+            {
+                outBy = Mathf.MoveTowards(outBy, BeamEnd, dt);
+                if (outBy >= BeamEnd) Turns(RopeStage.Leans);
+            }
             return;
         }
         if (gust.Coming || blown > 0f)
@@ -394,7 +400,7 @@ public sealed class RopeRound
     void Leans(float dt)
     {
         if (lifts == 1 && gust.many == 1) gust.Begin();
-        bool ready = outer >= 0 ? reaches && handsOn : since > 1.6f;
+        bool ready = outer >= 0 ? handsOn && go >= 0f && low < 0.5f : since > 1.6f;
         if (outer < 0 && (gust.Coming || blown > 0f))
         {
             if (gust.Coming && tries != gust.many)
@@ -492,7 +498,7 @@ public sealed class RopeRound
         Drops(dt);
         if (stage != RopeStage.Hangs) return;
         held = since > 1f;
-        if (outer >= 0 ? go > 0f && since > 1f : since > 3.4f) Turns(RopeStage.Climbs);
+        if (outer >= 0 ? (go > 0f || handsOn) && since > 1.4f : since > 3.4f) Turns(RopeStage.Climbs);
     }
 
     void Climbs(float dt)
@@ -505,7 +511,7 @@ public sealed class RopeRound
             since = CreaksFor;
             return;
         }
-        float up = outer >= 0 ? Mathf.Max(0f, go) : 1f;
+        float up = outer >= 0 ? Mathf.Max(go, handsOn ? 0.9f : 0f) : 1f;
         drop = Mathf.Max(0f, drop - up * (Slack < 0.35f ? 0.4f : 0.2f) * (1.3f - beat) * dt);
         paid = Mathf.Max(paid, Path - share * Her * HeldRope.Gravity / HeldRope.Stretches);
         if (Slack < 0.12f) paid = Path - share * Her * HeldRope.Gravity / HeldRope.Stretches;
