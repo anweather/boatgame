@@ -13,6 +13,18 @@ namespace UnityEngine
             this.w = w;
         }
 
+        public float this[int index]
+        {
+            get => index == 0 ? x : index == 1 ? y : index == 2 ? z : w;
+            set
+            {
+                if (index == 0) x = value;
+                else if (index == 1) y = value;
+                else if (index == 2) z = value;
+                else w = value;
+            }
+        }
+
         public static Vector4 zero => new Vector4(0f, 0f, 0f, 0f);
     }
 }

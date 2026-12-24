@@ -2,8 +2,44 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public static class Airward
+public static class DeepAirward
 {
+    sealed class Nearest
+    {
+        readonly List<(int i, float d)> all = new();
+
+        public void Add(int i, float d)
+        {
+            int at = all.Count;
+            all.Add((i, d));
+            while (at > 0 && all[(at - 1) / 2].d > d)
+            {
+                all[at] = all[(at - 1) / 2];
+                at = (at - 1) / 2;
+            }
+            all[at] = (i, d);
+        }
+
+        public bool Take(out int i, out float d)
+        {
+            (i, d) = all.Count > 0 ? all[0] : (0, 0f);
+            if (all.Count == 0) return false;
+            var last = all[^1];
+            all.RemoveAt(all.Count - 1);
+            int at = 0;
+            while (at * 2 + 1 < all.Count)
+            {
+                int c = at * 2 + 1;
+                if (c + 1 < all.Count && all[c + 1].d < all[c].d) c++;
+                if (all[c].d >= last.d) break;
+                all[at] = all[c];
+                at = c;
+            }
+            if (all.Count > 0) all[at] = last;
+            return true;
+        }
+    }
+
     static bool Fits(DeepField field, Vector3 from, Vector3 way, float most)
     {
         for (float t = 0f; t < most;)
@@ -19,13 +55,13 @@ public static class Airward
     {
         var far = new float[n.x * n.y * n.z];
         System.Array.Fill(far, 1e6f);
-        var next = new PriorityQueue<int, float>();
+        var next = new Nearest();
         Vector3 At(int i) => DeepRock.Lo + new Vector3(i % n.x + 0.5f, i / n.x % n.y + 0.5f, i / n.x / n.y + 0.5f) * cell;
         void Reach(int i, float d)
         {
             if (d >= far[i]) return;
             far[i] = d;
-            next.Enqueue(i, d);
+            next.Add(i, d);
         }
         var bells = new List<Vector3>();
         foreach (bool upper in new[] { true, false }) bells.Add(DeepRock.BellAt(upper));
@@ -37,7 +73,7 @@ public static class Airward
             foreach (var b in bells) if ((b + Vector3.down * 0.9f - p).magnitude < cell && field.Off(p) > 0.3f) Reach(i, (b - p).magnitude);
         }
         most = 0f;
-        while (next.TryDequeue(out int i, out float d))
+        while (next.Take(out int i, out float d))
         {
             if (d > far[i]) continue;
             most = Mathf.Max(most, d);

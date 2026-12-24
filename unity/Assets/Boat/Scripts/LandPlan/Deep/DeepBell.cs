@@ -1,8 +1,8 @@
-// The diving bell one comes down in (brief 329) and the ship's bottom above it, for the page alone: dark staves in iron hoops, a round bench, a lamp on a hook, a cord with a wooden grip, a thick glass in the crown, and the rope; in metres from the middle of its rim, lit by its own lamp and by the water that shines in from below.
+// The diving bell one comes down in (brief 329; it hangs over the town, brief 361) and the ship's bottom above it: dark staves in iron hoops, a round bench, a lamp on a hook, a cord with a wooden grip, a thick glass in the crown, and the rope; in metres from the middle of its rim, lit by its own lamp and by the water that shines in from below.
 using System.Collections.Generic;
 using UnityEngine;
 
-public static class DivingBell
+public static class DeepBell
 {
     public const float Rim = 1.32f, High = 2.45f, Bench = 0.62f;
     public static readonly Vector3 Lamp = new(-0.48f, 1.62f, 0.38f);
@@ -117,5 +117,38 @@ public static class DivingBell
         float body = Mathf.Max(Mathf.Max(Mathf.Abs(p.z) - across, -deep - p.y), Mathf.Abs(p.x) - 8.2f) * 0.75f;
         float keel = Mathf.Max(Mathf.Max(Mathf.Abs(p.z) - 0.13f, -deep - 0.28f - p.y), Mathf.Abs(p.x + 0.4f) - 7.4f), rudder = Mathf.Max(Mathf.Max(Mathf.Abs(p.z) - 0.09f, Mathf.Abs(p.x + 8.5f) - 0.55f), -1.5f - p.y);
         return Mathf.Min(body, Mathf.Min(keel, rudder));
+    }
+
+    public static DeepMesh Made()
+    {
+        var m = new DeepMesh { part = DeepPart.Bell, name = "divingbell" };
+        var light = new List<Color>();
+        foreach (var part in Parts())
+        {
+            for (int i = 0; i < part.shape.at.Count; i++) light.Add(LightOn(part.shape.at[i], part.shape.out_[i], part.inside));
+            var c = part.colour;
+            c.a = part.inside ? 0f : 1f;
+            m.Takes(part.shape, c, part.stuff);
+        }
+        m.light = light.ToArray();
+        return m;
+    }
+
+    public static DeepMesh Ship()
+    {
+        var m = new DeepMesh { part = DeepPart.Ship, name = "ship" };
+        var skin = DeepSkin.Of(Hull, new Vector3(-9.6f, -2.6f, -3f), new Vector3Int32(80, 14, 26), 0.24f);
+        m.light = new Color[skin.at.Count];
+        for (int i = 0; i < skin.at.Count; i++)
+        {
+            float weed = DeepSums.Eased(0f, 0.5f, DeepSums.Mottle(skin.at[i], 0.9f, 33001));
+            m.at.Add(skin.at[i]);
+            m.out_.Add(skin.out_[i]);
+            m.colour.Add(Color.Lerp(new Color(0.4f, 0.27f, 0.17f), new Color(0.3f, 0.36f, 0.2f), weed * 0.7f));
+            m.stuff.Add(((byte)DeepStuff.Oak, 0));
+            m.light[i] = new Color(0.42f + 0.2f * skin.out_[i].y, 0f, 0f, 0f);
+        }
+        m.faces.AddRange(skin.faces);
+        return m;
     }
 }

@@ -1,17 +1,16 @@
-// What can be seen from where in the city under the sea (brief 329), so that the page never draws what rock hides: the quarter cut into boxes of eight metres, and for every box one can be in, a bit for every box that holds something, set when any of a few lines between them goes clear of the rock (worn down a little, so that a crack never hides a thing), with the boxes beside it told too.
+// What can be seen from where in the city under the sea (brief 329), so that neither the game nor its page draws what rock hides: the quarter cut into boxes of eight metres, and for every box one can be in, a bit for every box that holds something, set when any of a few lines between them goes clear of the rock (worn down a little, so that a crack never hides a thing), with the boxes beside it told too.
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using UnityEngine;
 
-public sealed class Sight
+public sealed class DeepSight
 {
     public const float Box = 8f, Reach = 84f;
     public readonly int nx, ny, nz;
     readonly DeepField field;
     public readonly bool[] held;
 
-    public Sight(DeepField field)
+    public DeepSight(DeepField field)
     {
         this.field = field;
         var size = DeepRock.Hi - DeepRock.Lo;
@@ -63,13 +62,13 @@ public sealed class Sight
         int n = nx * ny * nz, wide = (n + 7) / 8;
         var places = new List<Vector3>[n];
         var goals = new List<Vector3>[n];
-        Parallel.For(0, n, i =>
+        LowWork.For(0, n, i =>
         {
             places[i] = Places(i, true);
             goals[i] = held[i] ? Places(i, false) : new List<Vector3>();
         });
         var seen = new bool[n][];
-        Parallel.For(0, n, a =>
+        LowWork.For(0, n, a =>
         {
             seen[a] = new bool[n];
             if (places[a].Count == 0) return;
