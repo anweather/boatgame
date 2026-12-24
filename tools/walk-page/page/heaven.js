@@ -1,28 +1,46 @@
-// The game's clouds over a place one walks in (clouds.js): begun beside the place so that nobody waits for them, turned so that their sun stands where the place's own does, laid where its painted sky was, and drawn before whatever stands behind them. A place asks for them with `heaven` in places.json: the weather, the moon and how high above the sea its zero lies.
+// The game's clouds over a place one walks in (clouds.js): begun beside the place so that nobody waits for them, turned so that their sun stands where the place's own does, laid where its painted sky was, and drawn before whatever stands behind them. A place asks for them with `heaven` in places.json: the weather, the moon and how high above the sea its zero lies; `nights`, where its hours go on past dusk into a night under the moon. `#own` in the address keeps the place's own sky.
 import { Clouds } from './clouds.js';
 
+const Evening = [[1, null], [1.6, 18.25], [1.8, 18.5], [2, 20.5]], WholeAt = 0.98, InCloud = 1600;
+
+export function eveningHour(t, dusk) {
+  const i = Math.max(1, Evening.findIndex(([at]) => at >= t)), [[from, a], [till, b]] = [Evening[i - 1], Evening[i]];
+  return (a ?? dusk) + ((b - (a ?? dusk)) * (t - from)) / (till - from);
+}
+
 export const askedFor = (facts, hash) => {
+  if (/[#&]own\b/.test(hash)) return null;
   const [, weather, lift] = /clouds=(\w+)(?:,(\d+))?/.exec(hash) ?? [];
   return weather ? { ...facts.heaven, weather, lift: Number(lift ?? facts.heaven?.lift ?? 0) } : facts.heaven;
 };
 
 export class Heaven {
-  constructor(gl, { weather = 'broken', moon = 'full', lift = 0, mountain = null, morning = false }) {
-    Object.assign(this, { lift, morning, ready: false, wants: { weather, moon }, clouds: new Clouds(gl) });
+  constructor(gl, { weather = 'broken', moon = 'full', lift = 0, mountain = null, morning = false, nights = false }) {
+    Object.assign(this, { lift, morning, nights, ready: false, wants: { weather, moon }, clouds: new Clouds(gl) });
     if (mountain) this.clouds.mountain = { ...mountain, top: mountain.top + lift };
     this.begun = this.clouds.begins(weather, moon).then(() => (this.ready = true), (e) => console.warn(`the clouds stay painted: ${e.message}`));
   }
 
-  makes({ eye, way, up, fov, clock, wide, deep, sun }) {
+  get stands() {
+    return this.ready && this.clouds.come > WholeAt;
+  }
+
+  hourOf(sun, t, dusk) {
+    if (!this.nights || t <= 1) return this.clouds.like(sun, this.morning);
+    const last = this.clouds.like(dusk, this.morning);
+    return { hour: eveningHour(Math.min(t, 2), last.hour), turn: last.turn };
+  }
+
+  makes({ eye, way, up, fov, clock, wide, deep, sun, t = 0, dusk = sun }) {
     if (!this.ready) return;
-    const now = performance.now(), key = sun.map((v) => v.toFixed(3)).join();
-    if (this.sunWas !== key) Object.assign(this, { sunWas: key, as: this.clouds.like(sun, this.morning) });
-    this.clouds.makes({ eye: [eye[0], eye[1] + this.lift, eye[2]], way, up, fov, clock, wide, deep, hour: this.as.hour, turn: this.as.turn, ms: this.last ? now - this.last : 0 });
+    const now = performance.now(), key = [...sun, t].map((v) => v.toFixed(3)).join();
+    if (this.sunWas !== key) Object.assign(this, { sunWas: key, as: this.hourOf(sun, t, dusk) });
+    this.clouds.makes({ eye: [eye[0], this.lift > InCloud ? Math.max(InCloud, eye[1] + this.lift) : eye[1] + this.lift, eye[2]], way, up, fov, clock, wide, deep, hour: this.as.hour, turn: this.as.turn, ms: this.last ? now - this.last : 0 });
     this.last = now;
   }
 
-  behind() {
-    if (this.ready) this.clouds.behind();
+  behind(much = 1) {
+    if (this.ready) this.clouds.behind(much);
     return this.ready;
   }
 

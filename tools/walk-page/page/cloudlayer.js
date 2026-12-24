@@ -117,7 +117,8 @@ void main() {
   vec4 c = texture(clouds, uv);
   float thick = 1.0 - c.a, t = farAt(far, uv), line = met(d, eye.y);
   float dip = sqrt(4.0 * Falls * max(eye.y, 0.0)), under = step(-0.004, -d.y - dip);
-  if (line > 0.0) seen = seaSeen(d, line, seen, 0.75);
+  float clear_ = 1.0 - smoothstep(1450.0, 1550.0, eye.y) * (1.0 - smoothstep(1950.0, 2100.0, eye.y));
+  if (line > 0.0 && clear_ > 0.0) seen = mix(seen, seaSeen(d, line, seen, 0.75), clear_);
   if (thick > 0.0 && t < 60000.0) {
     vec3 p = d * t;
     p.y += eye.y + Falls * dot(p.xz, p.xz);
@@ -137,6 +138,7 @@ void main() {
   }
   c.rgb += glow;
   seen = under > 0.5 ? c.rgb + seen * c.a : seen + glow;
+  seen = mix(seen, c.rgb / max(thick, 0.02), (1.0 - clear_) * smoothstep(0.02, 0.2, thick));
   made = vec4(seen, 1.0);
 }`;
 
@@ -178,6 +180,7 @@ export const Veil = `${Head}${FarAt}
 uniform sampler2D toned, clouds, far;
 uniform vec3 forward, right, over, eye;
 uniform vec2 tans;
+uniform float much;
 uniform mat4 seen;
 flat in int slice;
 out vec4 made;
@@ -198,5 +201,5 @@ void main() {
   gl_FragDepth = clamp(0.5 + 0.5 * at.z / at.w, 0.0, 1.0);
   if (gl_FragDepth >= 0.9999999) discard;
   vec3 c = clamp(texture(toned, uv).rgb, 0.0, 1.0);
-  made = vec4(mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)), share);
+  made = vec4(mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)), share * much);
 }`;

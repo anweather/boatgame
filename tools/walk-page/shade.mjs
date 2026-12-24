@@ -132,7 +132,7 @@ function cornersOf(town, s) {
 function lampsSeen(town, from, to) {
   const body = groundIn(town), lamps = town.facts.lamps.slice(from, to), out = [];
   for (const lamp of lamps) {
-    const at = [], seen = new Map(), key = (i, j, k) => i * 1048576 + j * 1024 + k, reach = 4 + 7 * Math.min(lamp.size, 3), own = 0.16 + 0.55 * lamp.size;
+    const at = [], seen = new Map(), key = (i, j, k) => i * 1048576 + j * 1024 + k, reach = lamp.wide ?? 4 + 7 * Math.min(lamp.size, 3), own = 0.16 + 0.55 * lamp.size;
     for (let x = lamp.at[0] - reach; x <= lamp.at[0] + reach + 4; x += 4) for (let z = lamp.at[2] - reach; z <= lamp.at[2] + reach + 4; z += 4) body.ready(x, z);
     lampSquares(town, lamp, (i, j, k, x, y, z, d) => {
       const off = Math.min(own, d * 0.8) / (d || 1), a = [lamp.at[0] + (x - lamp.at[0]) * off, lamp.at[1] + (y - lamp.at[1]) * off, lamp.at[2] + (z - lamp.at[2]) * off];
@@ -165,7 +165,7 @@ if (!isMainThread) {
 }
 
 export async function shaded(packet, later, kept) {
-  const f = new Town(packet).facts, from = Math.min(...Object.values(f.sections).map((x) => x[0])), mark = createHash('sha1').update(later).update(packet.subarray(4 + packet.readUInt32LE(0) + from)).update(JSON.stringify([f.parts, f.shapes, f.names, f.lookNames, f.water, f.canopies, f.lamps.map((l) => [l.at, l.size])])).update(readFileSync(fileURLToPath(import.meta.url))).digest('hex'), file = kept && join(kept, 'shade.kept');
+  const f = new Town(packet).facts, from = Math.min(...Object.values(f.sections).map((x) => x[0])), mark = createHash('sha1').update(later).update(packet.subarray(4 + packet.readUInt32LE(0) + from)).update(JSON.stringify([f.parts, f.shapes, f.names, f.lookNames, f.water, f.canopies, f.lamps.map((l) => (l.wide ? [l.at, l.size, l.wide] : [l.at, l.size]))])).update(readFileSync(fileURLToPath(import.meta.url))).digest('hex'), file = kept && join(kept, 'shade.kept');
   if (file && existsSync(file)) {
     const was = deserialize(readFileSync(file));
     if (was.mark === mark) return was;

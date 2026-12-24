@@ -154,6 +154,40 @@ Rare colour: amber. By night: lantern cap, amber, and a jar of glow moss.
 | **Elder** (old) | Hats go pale with age, as caps do, and a white one gets the seat by the lamp. |
 | **Child** (child) | A closed bud, that opens into a brim at twelve; and a jar of moss, so they can be found. |
 
+## The city above the clouds
+
+Everybody is tied to somebody, so the harness is the first thing put on in the morning and the last taken off: a band over each shoulder, crossed at the breast, with a ring in the middle. Clothes are goat's felt, short and close, wide in the chest for people who breathe deep. From the crown of every cap flies a strip of cloud cloth, the tell: it says where the wind is, to its wearer's neighbours before its wearer, and it is sewn on with one thread, so that it tears before it pulls. The blue is only for what must be found again.
+
+Rare colour: deep blue. By night: a clay lamp in a cage of split bamboo, behind oiled cloud cloth.
+
+| Who | Why so |
+|---|---|
+| **Cloud watcher** (honoured) | Looks down at tomorrow. The tell is blue and long, for at night, when somebody must know, the watcher is who they look for. |
+| **Carrier** (worker) | The weight hangs from the brow and both hands stay on the rope. The only ones with no cap: the band is where it would be, and it has worn a pale line there. |
+| **Net keeper** (worker) | Goes along the ridge in the cloud before light, and comes home wetter than the net: pale all over, so that whoever holds the other end can see where they are. |
+| **Brake hand** (worker) | Leans on the lift's brake with the whole body: hide from breast to knee, black where the rope has run over it. |
+| **Kite maker** (trader) | Blue at the wrists from the dye pot. Never carries a kite in the hand: a hand with a kite in it is not holding on. |
+| **Goat keeper** (worker) | The fleece is worn as it came off, wool out. The goats are not tied, and look down on everybody who is. |
+| **Elder** (old) | The harness is as old as they are, and mended so often that no part of it is the first. The spindle goes all day, also during what you are telling them. |
+| **Child** (child) | Blue cap, blue harness, blue line: what must be found again. At twelve they may choose whose line they take, and it is talked of for weeks. |
+
+## The town in the hollow
+
+Where there is no sun, one dresses to be seen and to hear. Cloth is pale, and quilted upright so that a drip runs down the seam. Behind the head stands the shell, a stiff white collar: it throws the shoulder lamp's light on its wearer's face, so that one can be read, and brings a whisper round to the ears. The lamp sits on the shoulder and leaves both hands free; its hood comes down over the flame when somebody sleeps. What goes into the wet is waxed hide. Green is the colour of the sun, and few may wear it.
+
+Rare colour: green. By night: a hooded lamp of tin with a warm flame, on the shoulder.
+
+| Who | Why so |
+|---|---|
+| **Keeper of the Light** (honoured) | Goes before the sun's spot with a lamp and says, low, where it will be next. The tallest shell, and a green hem that has been let down for five keepers. |
+| **Cress grower** (trader) | Their beds lie where the Light goes, forty minutes a day. People stop to look at the apron and buy cress they did not want. |
+| **Mushroom grower** (worker) | Works by one small lamp in the warm side hall, and hums there, which nobody mentions. |
+| **Lake hand** (worker) | Rows, sets lines for blind fish, and fetches in whoever comes by the dark. The cape is waxed hide, and there is always a dry cloth at the belt, for them and not for the boat. |
+| **Crystal cutter** (worker) | The thickest cap in the town and three dents in it. Taps, and listens, and taps: they cut by ear. |
+| **Smith** (worker) | Bare arms, no shell and no lamp: the fire is lamp enough, and there is nothing in there that wants hearing. The one trade that is let be loud, by day. |
+| **Elder** (old) | Wears the chair, so as to be sitting in the Light before the young ones have finished standing about in it. |
+| **Child** (child) | As pale as can be, and a cord with a knot for every passage they have been let into. They show each other the knots. |
+
 ## Home
 
 Plain cloth, plain cut, a sash in the colour of the boat you sail with and a straw hat: made at the one loom under the one roof, and good for anything.

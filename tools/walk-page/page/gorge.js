@@ -29,7 +29,26 @@ layout(location=0) in uvec4 place;
 layout(location=1) in vec3 facing;
 layout(location=2) in vec4 look;`;
 
-const rockShader = (small) => ({
+const Beds = `float laidIn(vec3 p, float across, float each, float wide, float salt, float seen, inout vec3 n, float far) {
+  float bent = 1.3 * each * (noise(vec2(across / (each * 6.0) + salt, p.y / (each * 5.0))) - 0.5) + 0.25 * each * noise(vec2(across / (each * 0.9), salt)), q = (p.y + 0.09 * p.x + bent) / each, whole = floor(q), cut = 0.3 + 0.4 * hash(vec2(whole, salt + 1.0)), part_ = step(cut, q - whole), bed = whole * 2.0 + part_, f = part_ > 0.5 ? (q - whole - cut) / (1.0 - cut) : (q - whole) / cut, own = hash(vec2(bed, salt));
+  float runs = smoothstep(0.32, 0.62, noise(vec2(across / (each * 3.4) + bed * 7.7, bed + salt)) * 0.75 + 0.3 * own), c = across / (wide * (0.5 + 1.3 * own)) + own * 9.0 + 0.16 * noise(vec2(p.y / (each * 0.3), bed)), block = floor(c), g = c - block, tone = hash(vec2(block + bed * 17.0, salt + 3.0)), ragged = noise(vec2(across / (each * 0.3), p.y / (each * 0.3) + salt));
+  float under = smoothstep(0.2 * ragged, 0.0, f) * runs, beside = smoothstep(0.05 * ragged, 0.0, min(g, 1.0 - g)) * smoothstep(0.55, 0.8, tone) * smoothstep(0.35, 0.6, ragged);
+  n = normalize(n + vec3(0.0, seen * runs * (0.8 * smoothstep(0.75, 1.0, f) - 0.6 * smoothstep(0.26, 0.0, f)), 0.0) + vec3(-n.z, 0.0, n.x) * (tone - 0.5) * 0.36 * seen);
+  return mix(1.0, (0.86 + 0.26 * mix(own, tone, 0.4)) * (1.0 - 0.42 * under) * (1.0 - 0.3 * beside), seen);
+}
+float bedded(vec3 p, inout vec3 n, float kind) {
+  vec3 w = normalize(n);
+  float steep = 1.0 - smoothstep(0.5, 0.85, abs(w.y));
+  if (steep <= 0.0 || kind > 0.1) return 1.0;
+  float far = distance(p, eye), across = abs(w.z) > abs(w.x) ? p.x : p.z, much = 1.0;
+  much *= laidIn(p, across, 5.3, 9.0, 1.0, steep * smoothstep(1600.0, 500.0, far), n, far);
+  much *= laidIn(p, across, 1.55, 3.1, 5.0, steep * smoothstep(420.0, 90.0, far), n, far);
+  if (far < 70.0) much *= laidIn(p, across, 0.42, 1.1, 9.0, steep * 0.6 * smoothstep(70.0, 16.0, far), n, far);
+  return much;
+}
+`;
+
+const rockShader = (small, high) => ({
   vert: `${placed}
 out vec3 at_, normal_, share_, turf_;
 out float open_;
@@ -67,8 +86,8 @@ in vec2 damp_;
 flat in float kind_;
 flat in vec3 look_;
 out vec4 colour;
-${paint.rock}
-vec3 turfed(vec3 own) {
+${high ? 'uniform float cloudTop;\nuniform vec3 cloudLit;\n' : ''}${high ? paint.rock.replace(/float sea = [^;]*;/, 'float sea = 0.0;').replace(/float splits = [^;]*;/, 'float splits = 0.0;').replace(/mix\(0\.115, 0\.055, soaked\)/, 'mix(0.115, 0.055, soaked) * (1.0 - 0.8 * smoothstep(0.55, 0.9, n.y))') : paint.rock}
+${high ? Beds : ''}vec3 turfed(vec3 own) {
   vec3 n = normalize(normal_);
   float far = length(at_ - eye), fine = noise(at_.xz / 0.09), mid = noise(at_.xz / 0.35), wide = noise(at_.xz / 3.0);
   own = pow(max(own * (1.0 + 0.14 * (wide - 0.5) + 0.16 * (mid - 0.5) + 0.12 * (fine - 0.5) * clamp(1.0 - far / 40.0, 0.0, 1.0)), 0.0), vec3(2.2));
@@ -76,7 +95,7 @@ vec3 turfed(vec3 own) {
 }
 void main() {
   if (at_.y < under) discard;
-  shadedBy = normalize(normal_);
+  shadedBy = normalize(normal_)${high ? ' * 2.6' : ''};
   if (kind_ > 1.5) {
     colour = toned(turfed(turf_));
     return;
@@ -85,12 +104,13 @@ void main() {
   v.positionCS = gl_FragCoord;
   v.positionWS = v.local = at_;
   v.normalWS = normal_;
-  v.kind = look_;
+${high ? '  float beds = bedded(at_, v.normalWS, look_.b);\n' : ''}  v.kind = look_;
   v.open = open_;
   v.plain = kind_;
   v.damp = damp_;
   v.shares = share_;
-  colour = toned(Frag(v, gl_FrontFacing).rgb);
+  vec3 seen_ = Frag(v, gl_FrontFacing).rgb;
+${high ? '  seen_ = seen_ * beds + lampsAt(at_, normalize(normal_)).rgb * lamps * vec3(0.3, 0.255, 0.19) * beds;\n  seen_ = mix(seen_, cloudLit, smoothstep(cloudTop + 95.0, cloudTop - 20.0, at_.y + 70.0 * (noise(at_.xy / 60.0) + noise(at_.zy / 23.0) - 1.0)));\n' : ''}  colour = toned(seen_);
 }`,
 });
 
@@ -230,10 +250,12 @@ export class GorgeKept {
     this.chunks = new Map();
     this.cells = [];
     const b = this.said.bridge;
-    this.bridge = RopeBridge$.make(vec(b.a), vec(b.b), b.seed);
-    this.crew = BridgeCrew$.fresh();
-    this.hole = town.section('gorge-hole');
-    this.levels = town.section('gorge-level');
+    if (b) {
+      this.bridge = RopeBridge$.make(vec(b.a), vec(b.b), b.seed);
+      this.crew = BridgeCrew$.fresh();
+      this.hole = town.section('gorge-hole');
+      this.levels = town.section('gorge-level');
+    }
     for (const l of [0, 1, 2]) this.takes(l);
     this.squared();
   }
@@ -294,17 +316,20 @@ export class GorgeKept {
   }
 
   open(x, z) {
+    if (!this.hole) return false;
     const { wide, step, x: x0, z: z0 } = this.said.hole, i = Math.floor((x - x0) / step), j = Math.floor((z - z0) / step);
     return i >= 0 && j >= 0 && i < wide && j < wide && this.hole[j * wide + i] > 0;
   }
 
   underfoot([x, , z]) {
+    if (!this.hole) return null;
     if (this.on) return 'boards';
     const g = this.town.grids[0], i = Math.round((x - g.x) / g.step), j = Math.round((z - g.z) / g.step);
     return this.open(x, z) && !(g.colours[(j * g.wide + i) * 4 + 3] > 60) ? 'tuff' : null;
   }
 
   water(x, z) {
+    if (!this.hole) return null;
     const { wide, deep, x: x0, z: z0 } = this.said.level, i = Math.round(x - x0), j = Math.round(z - z0), k = (j * wide + i) * 2;
     if (i < 0 || j < 0 || i >= wide || j >= deep) return null;
     const v = this.levels[k] | (this.levels[k + 1] << 8);
@@ -321,6 +346,7 @@ export class GorgeKept {
   }
 
   hangs(clock, feet, dt) {
+    if (!this.bridge) return;
     this.crew.Begin();
     feet.forEach((f, i) => this.crew.Take(this.bridge, i, vec(f), dt));
     this.crew.End();
@@ -329,6 +355,7 @@ export class GorgeKept {
 
   walks(dt, vx, vz, leaps, body) {
     const b = this.bridge, was = this.on;
+    if (!b) return false;
     if (!was) {
       const met = this.over(body.at);
       if (!met || (!body.stands && body.up > 0) || Math.abs(body.at[1] - this.place(met.along, met.side)[1]) > 0.4 || !b.Holds(met.along, met.side)) return false;
@@ -361,10 +388,12 @@ const columns = [['place', 3], ['uv', 2], ['more', 4], ['tint', 4]];
 export class Gorge {
   constructor(gl, town, small) {
     const kept = town.gorge, g = kept.said;
-    Object.assign(this, { gl, kept, small, reach: small ? Few : Within, buffers: [], made: new Map(), rocky: linked(gl, program(gl, rockShader(small))), casts_: linked(gl, program(gl, rockCast)), flows: linked(gl, program(gl, flowing(paint.water, small))), falls: linked(gl, program(gl, flowing(paint.falls, small))), spray: linked(gl, program(gl, mistShader)), wood: linked(gl, program(gl, thingsShader)), woodCast: linked(gl, program(gl, thingsCast)) });
+    const c = (v) => [...v, 1], stone = { _RockOld: c(g.stone.old), _RockDark: c(g.stone.dark), _RockFresh: c(g.stone.pale), _RockSoft: c(g.stone.rust), _RockTurf: c(g.stone.turf) };
+    Object.assign(this, { gl, kept, small, reach: (small ? Few : Within).map((r) => r * (small ? (g.bridge ? 1 : 0.8) : g.nearer ?? 1)), buffers: [], made: new Map(), rocky: linked(gl, program(gl, rockShader(small, !g.bridge))), casts_: linked(gl, program(gl, rockCast)), own: stone });
+    if (!g.bridge) return;
+    Object.assign(this, { flows: linked(gl, program(gl, flowing(paint.water, small))), falls: linked(gl, program(gl, flowing(paint.falls, small))), spray: linked(gl, program(gl, mistShader)), wood: linked(gl, program(gl, thingsShader)), woodCast: linked(gl, program(gl, thingsCast)) });
     for (const name of ['stream', 'sheet', 'mist', 'things']) this[name] = this.piece(town.section(`gorge-${name}`), g.pieces[name]);
-    const c = (v) => [...v, 1];
-    this.own = { _RockOld: c(g.stone.old), _RockDark: c(g.stone.dark), _RockFresh: c(g.stone.pale), _RockSoft: c(g.stone.rust), _RockTurf: c(g.stone.turf), _FallsFoot: [g.foot[0], g.foot[2], g.white, g.foot[1]], _CaveAt: [...g.slab, g.caveDeep] };
+    this.own = { ...stone, _FallsFoot: [g.foot[0], g.foot[2], g.white, g.foot[1]], _CaveAt: [...g.slab, g.caveDeep] };
   }
 
   piece(bytes, { corners, tris }) {
@@ -409,8 +438,8 @@ export class Gorge {
 
   gone() {
     for (const b of this.buffers) this.gl.deleteBuffer(b);
-    for (const v of [...this.made.values(), ...['stream', 'sheet', 'mist', 'things'].map((n) => this[n].vao)]) this.gl.deleteVertexArray(v);
-    for (const s of [this.rocky, this.casts_, this.flows, this.falls, this.spray, this.wood, this.woodCast]) this.gl.deleteProgram(s.p);
+    for (const v of [...this.made.values(), ...['stream', 'sheet', 'mist', 'things'].flatMap((n) => (this[n] ? [this[n].vao] : []))]) this.gl.deleteVertexArray(v);
+    for (const s of [this.rocky, this.casts_, this.flows, this.falls, this.spray, this.wood, this.woodCast]) if (s) this.gl.deleteProgram(s.p);
   }
 
   forgets() {
@@ -455,7 +484,7 @@ export class Gorge {
     gl.useProgram(this.casts_.p);
     told(gl, this.casts_, { seen });
     this.rocks(this.casts_, this.kept.picked(middle, near ? this.reach : this.small ? [Infinity, 200, 0, 0] : [Infinity, 380, 120, 0]), seen, counted);
-    if (near) {
+    if (near && this.wood) {
       gl.useProgram(this.woodCast.p);
       told(gl, this.woodCast, { seen, ...this.pose() });
       this.whole(this.things, counted);
@@ -469,7 +498,7 @@ export class Gorge {
     gl.useProgram(this.rocky.p);
     told(gl, this.rocky, { ...all, ...this.own });
     this.rocks(this.rocky, this.picks(eye, tight), seen, counted);
-    if (Math.hypot(...this.kept.said.bridge.a.map((v, i) => v - eye[i])) < (this.small ? 150 : 420)) {
+    if (this.wood && Math.hypot(...this.kept.said.bridge.a.map((v, i) => v - eye[i])) < (this.small ? 150 : 420)) {
       gl.useProgram(this.wood.p);
       told(gl, this.wood, { ...all, ...this.own, ...this.pose() });
       this.whole(this.things, counted);
@@ -479,6 +508,7 @@ export class Gorge {
 
   runs(all, cam, counted) {
     const { gl } = this;
+    if (!this.flows) return;
     gl.disable(gl.CULL_FACE);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);

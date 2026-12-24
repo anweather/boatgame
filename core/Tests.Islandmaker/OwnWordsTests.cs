@@ -40,7 +40,7 @@ public class OwnWordsTests
         return Townsfolk.Of(t);
     }
 
-    static IEnumerable<Person> Everybody() => Home().Concat(NearVillage()).Concat(CityVoices.All.SelectMany(v => OfCity(v.id)));
+    static IEnumerable<Person> Everybody() => Home().Concat(NearVillage()).Concat(CityVoices.All.Concat(CityVoices.Proposed).SelectMany(v => OfCity(v.id)));
 
     static SpokenWhen When(SpokenPart part, TalkSign sign, int evening = 10, bool after = false) => new() { part = part, sign = sign, evening = evening, after = after };
 
@@ -82,7 +82,7 @@ public class OwnWordsTests
     {
         foreach (var p in NearVillage())
             foreach (var l in OwnWords.Of(p)) Plain(OwnWords.Words(p, l), p.name);
-        foreach (var v in CityVoices.All)
+        foreach (var v in CityVoices.All.Concat(CityVoices.Proposed))
             foreach (var l in OwnWords.Read(v.says))
             {
                 Plain(l.words, v.id);
@@ -98,7 +98,7 @@ public class OwnWordsTests
             var twice = all.SelectMany(p => OwnWords.Of(p).Where(l => !l.hello && l.words.Length > 12).Select(l => l.words)).GroupBy(w => w).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
             Assert.IsEmpty(twice, string.Join("\n", twice));
         }
-        foreach (var v in CityVoices.All) Assert.AreEqual(v.says.Length, v.says.Distinct().Count(), v.id);
+        foreach (var v in CityVoices.All.Concat(CityVoices.Proposed)) Assert.AreEqual(v.says.Length, v.says.Distinct().Count(), v.id);
     }
 
     [Test]
@@ -147,6 +147,24 @@ public class OwnWordsTests
         foreach (var d in asked) Assert.IsTrue(CrewWatched.Deeds.Contains(d) || gives.Contains(d), d);
         foreach (var g in gives) CollectionAssert.Contains(asked, g, "every word given is answered");
         foreach (var d in CrewWatched.Deeds) Assert.GreaterOrEqual(Home().Concat(NearVillage()).Count(p => OwnWords.Of(p).Any(l => l.done.Contains(d))), 2, d);
+    }
+
+    [Test]
+    public void ACityWrittenBeforeItsCodeHasFortyLinesForEveryWeatherAndWhoeverHasJustCome()
+    {
+        foreach (var (city, came) in new[] { ("peak", "basket"), ("hollow", "dark") })
+        {
+            var lines = OwnWords.Read(CityVoice.Of(city).says);
+            Assert.GreaterOrEqual(lines.Length, 40, city);
+            foreach (var sign in Signs.Where(s => s != TalkSign.Fair)) Assert.IsTrue(lines.Any(l => l.signs.Count == 1 && l.signs.Contains(sign)), $"{city} in {sign}");
+            foreach (var part in new[] { SpokenPart.Noon, SpokenPart.Evening, SpokenPart.Night }) Assert.IsTrue(lines.Any(l => l.parts.Contains(part)), $"{city} at {part}");
+            Assert.GreaterOrEqual(lines.Count(l => l.done.Contains(came)), 3, $"{city} to somebody who has just come");
+            var crowd = OfCity(city).Where(p => p.age != AgeBand.Child).ToList();
+            var book = new SpokenBook();
+            book.Done(came, 10);
+            var one = crowd.First();
+            CollectionAssert.Contains(OwnWords.Pick(one, When(SpokenPart.Work, TalkSign.Fair), book).done, came, $"{city}: that comes first");
+        }
     }
 
     static IEnumerable<Person> PeopleOf() => Home().Concat(NearVillage());

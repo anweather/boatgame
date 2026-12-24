@@ -1,0 +1,55 @@
+hello: You're up. Stand a moment, everybody does.
+hello: Breathe first. The talk will still be here.
+hello: Is that knot yours, or did somebody help?
+day: Rain on the harbour till noon. They don't know it yet.
+day: See that dent in the cloud? That's wind, and it's tomorrow's.
+day: Two ships under there, and one of them is lost. The other is following it.
+day weaver: This cloth weighs less than the talk about it.
+day fisher: Forty jars off one net. The cloud hasn't missed it.
+day grower: I carried that soil up. I know every bean by its weight.
+day boatwright: Blue for the tail. I mean to see this one again.
+day gatherer: Going down it's my knees, coming up it's my neck. I alternate.
+day cook: Water boils early up here, and beans take all day. They've an agreement.
+evening: Look down. That gold one is somebody's wet breakfast.
+evening: Tomorrow, wind from the cold side after noon. Tell the harbour, they never look up.
+evening: The cloud's coming up to sleep. Take the washing in, or drink it.
+evening: There goes the sun, under us. We get it last and give it back late.
+night: That flash was under your boots. Now count, the thunder has to climb.
+night: Tie the door. It isn't thieves, it's the door.
+rain: That's not rain. That's the inside of it.
+rain: The gutters are running over. Bring a pot, bring two.
+wind: Watch my cap, not the sky. The cap knows first.
+wind: Kites down, goats in, children on the short line.
+storm: It's below us, all of it. Come and look at its back.
+storm: They're running about down there. It ends at dawn, somebody ought to tell them.
+fog: One hand on the gutter. Water always knows the way home.
+fog: Say your name at the corners. It's manners, and the planks are narrow.
+calm: Every tell hanging straight down. We look like wet hens.
+after: It all went by underneath. We had soup.
+after: The air's washed. You can see where you came from, if you care to.
+any: The brake hand has never been down. Somebody has to hold it, she says.
+any: He married a woman from the sea. She still looks up for the weather.
+any: That goat has stood on every roof but mine. I'm a little hurt.
+any: Two houses quarrel over one gutter. The water has heard both sides, and runs.
+any: That old rope is called Aunt. We change her in spring, and everybody cries.
+any: I do feel for them below. All that weather, and nobody tells them.
+any: He's afraid of nothing in the world but a granny knot. Well, he's right.
+often: It holds. Look anyway.
+often: Tie first, talk after.
+often: Nobody runs. Ask the ones who did.
+old: My mother carried this plank up on her brow. I have the plank, and the brow.
+old: I've watched so much weather go by. None of it ever looked up.
+old night: I sleep with the line in my hand. It isn't fear, it's company.
+child: No. I'm tied to the post, you come here.
+child: No, that's my knot. Don't help.
+child: No. I can see your whole boat from here.
+child: No, the goat did it.
+child night: No, I'm not asleep. I'm counting lightning.
++basket: A whole hour in the grey? You've still got hold of the rope, dear.
++basket: First time out of the cloud? Everybody's mouth does that.
++basket: You came up lighter than a goat. She'll hear about that.
++lip: You stood right out on the Lip, and you only held my sleeve twice.
++lip: So you've seen its back. Now you'll never be cross with a storm again.
++fell: The cloud gave you back, did it? It does that, it has no use for us.
++rode: You were in that one? We watched it from on top, you looked very small and very stubborn.
++afloat: So that new sail was yours. I said so, and nobody would bet.

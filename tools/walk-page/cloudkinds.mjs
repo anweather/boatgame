@@ -2,12 +2,12 @@
 import { cpSync, readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const Skies = { whole: ['whole'], broken: ['broken'], storm: ['storm'] };
+export const Skies = { whole: ['whole'], broken: ['broken'], storm: ['storm', 'storm-west'] };
 export const Places = ['above', 'within', 'under'];
 export const kindsOf = () => Object.keys(Skies).flatMap((sky) => Places.map((place) => ({ name: `march-${sky}-${place}`, sky, place })));
 
 const Always = ['_CloudFluff', '_CloudSea', '_CirrusCombed', '_FogDrifts', '_SunDim', '_CloudRegionRect', '_CloudBase', '_CloudTop', '_CloudCoverage', '_CloudDensity', '_CloudLight', '_CirrusCover', '_WorldShape', '_CloudBy', '_CloudRoof'];
-const Stormless = ['_CloudLand4', '_StormAfar', '_StormAfarLife', '_StormAfarWay'], BySky = { whole: Stormless, broken: Stormless, storm: ['_StormAfar', '_StormAfarLife', '_StormAfarWay'] };
+const Stormless = ['_CloudLand4', '_StormAfar', '_StormAfarLife', '_StormAfarWay'], BySky = { whole: Stormless, broken: Stormless, storm: ['_StormAfarLife', '_StormAfarWay'] };
 export const NeverTold = ['_StormMurk', '_RaysFaded', '_GreenFlash', '_SeaLevel', '_Air', '_AirAloft', '_FogLook', '_FlashPlace'];
 export const Named = [...Always, ...new Set(Object.values(BySky).flat())];
 

@@ -32,6 +32,7 @@ export const Weathers = {
   whole: 'humidity=0.6,overcast=0.95',
   broken: 'humidity=0.8,overcast=0.5',
   storm: 'storm=14@90:0.7,humidity=0.8,overcast=0.5',
+  'storm-west': 'storm=14@298:0.7,humidity=0.8,overcast=0.5',
 };
 export const Moons = { full: 0.02, none: 0.5 };
 const Seed = 1, World = 1000, Eye = 2250, Place = [60000, 0];

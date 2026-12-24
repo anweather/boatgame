@@ -13,6 +13,7 @@ import { Snails } from './snails.js';
 import { Whale } from './whale.js';
 import { Terns } from './terns.js';
 import { Ropes } from './ropes.js';
+import { Peak } from './peak.js';
 import * as shaders from './shaders.js';
 import { airBox, hourAt, linear, rekindled, roomsOf } from './light.js';
 import { kindledIn } from './evening.js';
@@ -20,7 +21,7 @@ import { Stride } from './town.js';
 
 const PhoneMost = [245e3, 92], PaintsIn = 0.7;
 const NearHalf = 34, FolkHalf = 20;
-const away = (cell, eye) => Math.hypot(...[0, 1, 2].map((c) => Math.max(cell.lo[c] - eye[c], 0, eye[c] - cell.hi[c])));
+const away = (cell, eye) => (cell.moves ? 0 : 1) * Math.hypot(...[0, 1, 2].map((c) => Math.max(cell.lo[c] - eye[c], 0, eye[c] - cell.hi[c])));
 
 function dimmed(h, by) {
   if (!(by < 1)) return h;
@@ -70,7 +71,7 @@ export class Drawn {
     this.town = town;
     this.own = [];
     const painted = [...f.looks, [0.42, 0.075, 0.03, 0.45, 0, 0], [0.7, 0.42, 0.12, 0.4, 0, 0], [0.01, 0.01, 0.01, 0.6, 0, 0]], Wide = f.paint ? 5 : 3, each = Wide * 4, data = new Float32Array(painted.length * each);
-    painted.forEach((l, i) => data.set([l[0], l[1], l[2], l[3], l[4], l[5], 0, 0, ...(f.nightly?.[i] ?? l.slice(0, 3)), /^(rock|stone)/.test(f.lookNames[i] ?? '') ? 1 : 0], i * each));
+    painted.forEach((l, i) => data.set([l[0], l[1], l[2], l[3], l[4], l[5], 0, 0, ...(f.nightly?.[i] ?? l.slice(0, 3)), /^(rock|stone)/.test(f.lookNames[i] ?? '') || (f.grains && new RegExp(`^(${f.grains})$`).test(f.lookNames[i] ?? '')) ? 1 : 0], i * each));
     for (const { look, painting, much = 0 } of f.paint?.looks ?? []) {
       const { x, y, wide, deep, mean } = f.paint.paintings[painting], own = painted[look];
       data.set([x / f.paint.wide, y / f.paint.deep, wide / f.paint.wide, deep / f.paint.deep, ...mean.map((m, c) => own[c] / Math.max(m, 1e-4)), much], look * each + 12);
@@ -112,6 +113,7 @@ export class Drawn {
     this.flora = town.flora ? new Flora(gl, town, this.can) : null;
     this.gorge = town.gorge ? new Gorge(gl, town, this.small) : null;
     this.holed(town, kept);
+    this.peak = f.peak ? new Peak(gl, town, this.small) : null;
     this.heat = f.heat ? new Heat(gl, f.heat) : null;
     this.snails = f.snails ? new Snails(gl, town, f.snails, this.small) : null;
     this.motes = f.motes ? new Motes(gl, f.motes) : null;
@@ -135,7 +137,7 @@ export class Drawn {
 
   holed({ gorge }, kept) {
     const { gl, programs } = this;
-    if (!gorge) return;
+    if (!gorge?.hole) return;
     const { wide, step, x, z } = gorge.said.hole;
     programs.holed ??= linked(gl, program(gl, shaders.holedGround));
     this.holes = { holes: kept(texture(gl, { wide, deep: wide, inside: gl.R8, format: gl.RED, type: gl.UNSIGNED_BYTE, data: gorge.hole.map((v) => v * 255), filter: gl.NEAREST })), holeAt: [x, z, step] };
@@ -168,6 +170,8 @@ export class Drawn {
     this.flora = null;
     this.gorge?.gone();
     this.gorge = null;
+    this.peak?.gone();
+    this.peak = null;
     this.drop(this.lamps);
     this.drop(this.smokes);
     this.drop(this.shines);
@@ -348,7 +352,7 @@ export class Drawn {
   smokeLaid(town) {
     const gl = this.gl, data = [];
     for (const [x, y, z, reach, rise, lean, dark, glow] of town.facts.smokes) {
-      const n = Math.round(Math.min(this.small ? 70 : 150, 16 + reach * (this.small ? 2.4 : 3)));
+      const n = Math.round(Math.min(this.small ? 70 : 150, (town.facts.peak ? 58 : 16) + reach * (this.small ? 2.4 : 3)));
       for (let i = 0; i < n; i++) data.push(x, y, z, reach, rise, lean, dark, glow, i / n, Math.random(), Math.random());
     }
     if (!data.length) return null;
@@ -556,7 +560,7 @@ export class Drawn {
         if (c.hour && !this.stands(c)) continue;
         if (!within(map.seen, c.lo, c.hi)) continue;
         const m = c.made?.[level] ?? c.made?.[1];
-        if (!m) continue;
+        if (!m || (c.moves && this.peak.down > 0.01)) continue;
         told(gl, s, { from: m.from });
         this.call(m);
       }
@@ -638,6 +642,8 @@ export class Drawn {
     const keel = this.heave.keel(shared), aboard = this.heave.said?.lean ? this.heave.much(eye[0], eye[2]) : 0, up = aboard ? this.heave.turned([0, 1, 0], aboard, keel) : roll ?? [0, 1, 0];
     eye = this.heave.moves(eye, shared);
     if (aboard) way = this.heave.turned(way, aboard, keel);
+    if (this.peak) this.peak.great = !!this.heaven?.stands;
+    this.peak?.greys(h, eye, shared % 7200, t);
     if (this.small) this.eased();
     this.counted = { triangles: 0, draws: 0 };
     if (this.box && gone !== null) this.kindles(gone);
@@ -657,6 +663,10 @@ export class Drawn {
       heaveMap: this.heaveMap, heaveAt: this.heave.at, heave: this.heave.now(shared), keelAt: keel.at, keelLean: [...keel.way, keel.s, keel.c],
       ...this.air, lamps: h.lit, lit: h.lit, turned: turns(h.lit), least: h.shade, plainly: this.small ? 1 : 0, looks: this.looks, sheet: this.paint ?? this.looks, painted: this.paint ? Math.min(1, (clock - this.paintedAt) / PaintsIn) : 0, sheetSize: this.town.facts.paint ? [this.town.facts.paint.wide, this.town.facts.paint.deep] : [1, 1], water: f.water, level: f.water, under: -1e4, back: cam.back,
     };
+    if (this.peak) {
+      this.peak.given(all);
+      all.clock = shared % 7200;
+    }
     this.flora?.picks(eye, cam, { seen: eyeMatrix(eye, way, Math.min(fov + 22, 120), width / height, 0.07, 1600, up).seen, key: `${fov}${width}` });
     let sea = false;
     let shore = 1e9;
@@ -679,7 +689,7 @@ export class Drawn {
       gl.frontFace(gl.CW);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
-    this.heaven?.makes({ eye, way, up, fov, clock, wide: width, deep: height, sun: h.sun });
+    this.heaven?.makes({ eye, way, up, fov, clock, wide: width, deep: height, sun: h.sun, t, dusk: hourAt(f.hours, 1).sun });
     gl.viewport(0, 0, width, height);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     all.seen = cam.seen;
@@ -702,13 +712,15 @@ export class Drawn {
     if (held.length) this.ropes.draw(all, eye, held, this.counted);
     this.grassed(all, cam.seen, eye);
     this.vista?.draw(all, eye, this.counted);
-    if (!this.heaven?.behind()) {
+    const grey = this.peak?.inCloud ?? 0, great = this.peak ? this.peak.great : this.heaven?.ready;
+    if (!great || grey > 0) {
       const s = this.programs.sky;
       gl.useProgram(s.p);
       gl.bindVertexArray(this.empty ??= gl.createVertexArray());
       told(gl, s, all);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
+    if (great && grey < 1) this.heaven.behind(1 - grey);
     if (deep) deep.draw({ ...all, heights: this.grids[1].heights, grid: this.grids[1].grid, gridSize: this.grids[1].gridSize }, this.counted);
     else if (sea) {
       const w = this.programs.water, g = this.grids[1];
@@ -722,6 +734,8 @@ export class Drawn {
       gl.disable(gl.BLEND);
       this.counted.draws++;
     }
+    this.peak?.draw(all, [width, height], this.counted);
+    this.peak?.runs(all, eye, this.counted);
     this.surf?.draw(all, this.counted);
     this.fall?.draw(all, this.counted);
     this.brook?.draw(all, cam.seen, this.counted);
@@ -729,7 +743,7 @@ export class Drawn {
     this.heat?.draw(all, eye, cam.seen, [width, height], this.counted);
     this.whale?.blows(all, cam, this.counted);
     this.smoked(all, cam);
-    this.heaven?.veils({ eye, way, up, seen: cam.seen });
+    if (great && grey < 1) this.heaven.veils({ eye, way, up, seen: cam.seen, much: 1 - grey });
     this.motes?.draw(all, cam, h.lit, this.counted);
     this.flying.draw(all, clock, shared, this.counted);
     if (h.lit > 0.4) {
@@ -765,9 +779,14 @@ export class Drawn {
     }
     for (const c of this.town.cells) {
       if (rough || (c.hour && !this.stands(c))) continue;
+      if (c.moves && this.peak.down > 0.01) {
+        const m = c.made?.[0] ?? c.made?.[1], from = this.peak.shifts([0, 0, 0], c.moves);
+        if (m) list.push([0, { ...m, from: m.from.map((v, i) => v + from[i]) }]);
+        continue;
+      }
       if (!within(seen, c.lo, c.hi)) continue;
       const far = away(c, eye);
-      if (c.hour ? false : c.wide.far) continue;
+      if (c.hour || c.moves ? false : c.wide.far) continue;
       const m = c.made?.[Math.max(least, c.near ? 0 : 1)] ?? c.made?.[1] ?? c.made?.[0];
       if (m && c.hour === 'open') m.wakes = true;
       if (m) list.push([far, m]);
@@ -821,9 +840,9 @@ export class Drawn {
   }
 
   grounded(all, seen, eye, rough) {
-    const gl = this.gl, s = this.gorge ? this.programs.holed : this.programs.ground, fine = this.grids[0];
+    const gl = this.gl, s = this.holes && this.gorge?.kept.hole ? this.programs.holed : this.programs.ground, fine = this.grids[0];
     gl.useProgram(s.p);
-    if (this.gorge) told(gl, s, this.holes);
+    if (s === this.programs.holed) told(gl, s, this.holes);
     let was = -1;
     for (const p of this.patches) {
       if (!within(seen, p.lo, p.hi)) continue;

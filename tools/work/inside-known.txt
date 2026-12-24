@@ -20,7 +20,7 @@ games                0       3       0       1       1
 talk                 7      29       7       0       0
 citykindfaces        0       0       0       0       0
 kit                  7      19       9       1       3
-islandmaker         53     358      56      19     122
+islandmaker         54     364      58      21     122
 legend               1      29       2       6      10
 citykind             0       0       0       0       0
 chart                1       6       2       2       2

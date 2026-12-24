@@ -11,6 +11,7 @@ public interface ITestGround
     float WaterAt(float x, float z);
     TestPalette Palette { get; }
     float Height(float x, float z);
+    float Stands(float x, float z) => Height(x, z);
     TestLook Look(float x, float z, float height, float slope, float hollow);
     float Folded(float v);
     float FoldBand => BiomeGrounds.FoldBand;

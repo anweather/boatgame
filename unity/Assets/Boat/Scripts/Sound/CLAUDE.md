@@ -164,6 +164,10 @@ into one of 26 clips that go round (`TouchSounds`; 3.4 MB, and the bank 11 MB as
 `soundrender hands-and-feet <folder> <banks> [bare]` writes nine places three ways; the rounds and the numbers are in
 `../../../../../docs/research/sound/223.md`; `core/Tests.Sound/HandsAndFeetTests`. Nobody has judged it by ear.
 
+**A place that knows its wind:** `WindByShape` (plain) says from the shape round one how hard it blows there; `TownNow.air`, `over` and `from` carry it, and a town's
+sound may come with it (`air`), with the drop (`over`), by the height one stands at (`high`), or fall round one (`scattered`). A town that says none of it is as before. Only the
+walking page hands a wind over so far: `../../../../../docs/design/cities/peak/sound.md`; `core/Tests.Sound/WindByShapeTests`.
+
 ## As a module (R25)
 
 - **Is:** `Boat.Sound` (R22): every sound, the voices, the sea's, the deeds', the world's, under water. Not the ears'

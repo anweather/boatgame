@@ -179,6 +179,7 @@ IslandMaker/City/Grounds/HandWords.cs
 IslandMaker/City/Grounds/MountainLine.cs
 IslandMaker/City/Grounds/MountainLook.cs
 IslandMaker/City/Grounds/MountainMoraines.cs
+IslandMaker/City/Grounds/PeakWays.cs
 IslandMaker/City/Grounds/PlaceMoment.cs
 IslandMaker/City/Grounds/PlacePeople.cs
 IslandMaker/City/Grounds/QuarterWear.cs
@@ -650,6 +651,7 @@ Sound/TownOrLiving.cs
 Sound/WalkersHeard.cs
 Sound/WhaleRecipes.cs
 Sound/WhichPlays.cs
+Sound/WindByShape.cs
 Sound/WoodRecipes.cs
 Strike/LightningStrike.cs
 Strike/StrikeTargets.cs
