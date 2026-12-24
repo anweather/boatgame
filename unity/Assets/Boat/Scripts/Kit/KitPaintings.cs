@@ -127,7 +127,7 @@ public sealed class KitPainting
 
 public static class KitPaintings
 {
-    static readonly Dictionary<string, KitPainting> byLook = new()
+    static Dictionary<string, KitPainting> byLook = new()
     {
         { CityLooks.HullSkinTar, HullPaint.Side("hull-tarred", RigShapes.Tar) },
         { CityLooks.HullSkinOldTar, HullPaint.Side("hull-old-tar", RigShapes.OldTar) },
@@ -173,10 +173,7 @@ public static class KitPaintings
         { CityLooks.ShelfBoards, TidePaint.Boards("shelf-boards", CityLooks.In("fungus", "shelf") + KitMesh.Worn, CityLooks.In("fungus", "shelf"), 0.2f, CityLooks.OldPlank, 0.2f, 0.28f) },
         { CityLooks.WhiteBlocks, RockPaint.WhiteBlocks("white-blocks") },
         { CityLooks.Flagstones, RockPaint.Flagged("flagstones") },
-        { CityLooks.BedsWhite, RockPaint.Bedded("beds-white", CityLooks.In("birdmount", "guano"), 0.55f) },
-        { CityLooks.BedsStreak, RockPaint.Bedded("beds-streak", CityLooks.CliffStreak, 0.2f) },
-        { CityLooks.BedsBare, RockPaint.Bedded("beds-bare", CityLooks.CliffBare, 0.35f) },
-        { CityLooks.BedsDeep, RockPaint.Bedded("beds-deep", CityLooks.CliffDeep, 0.2f) },
+        { CityLooks.CliffRock, RockPaint.Close("cliff-rock") },
         { CityLooks.HomeStrands, TidePaint.Leafed("home-strands", CityLooks.HomeStraw, CityLooks.HomeThatch, CityLooks.HomeGrey, 128, CityLooks.HomeStraw, 0.76f) },
         { CityLooks.HomeBands, TidePaint.Banded("home-bands", CityLooks.Plait, CityLooks.Pandanus, CityLooks.OldPlait, CityLooks.Pandanus) },
         { CityLooks.DriftBoards, TidePaint.Boards("drift-boards", CityLooks.Drift, CityLooks.WornPlank, 0.18f, CityLooks.HomeGrey, 0.12f, 0.34f) },
@@ -212,6 +209,8 @@ public static class KitPaintings
     }
 
     public static IEnumerable<string> Looks => byLook.Keys;
+
+    public static void Hand(string look, KitPainting painting) => byLook = new Dictionary<string, KitPainting>(byLook) { [look] = painting };
 
     public static int Draws(IEnumerable<KitMesh.Skin> skins, bool near)
     {
