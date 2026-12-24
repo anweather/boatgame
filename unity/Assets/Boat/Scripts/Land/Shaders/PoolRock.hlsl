@@ -8,6 +8,7 @@
 
 static const float DryStone = 0.2;
 static const float3 NewStone = float3(0.86, 0.835, 0.77), CreamStone = float3(0.76, 0.655, 0.49), OchreStone = float3(0.54, 0.31, 0.105);
+static const float3 UnderRim = float3(0.66, 0.84, 1.1);
 static const float3 RustStone = float3(0.3, 0.125, 0.045), GreyStone = float3(0.34, 0.32, 0.28), StainedStone = float3(0.13, 0.12, 0.1);
 
 float PoolHash(float3 p)
@@ -68,6 +69,11 @@ float PoolHigh(float3 p, float hangs, float slopes, float footprint)
     return PoolFolds(p, footprint) * hangs + PoolRims(p, footprint) * slopes + PoolGrain(p, footprint);
 }
 
+float PoolFlash(float3 n, float3 toSun, float3 toEye)
+{
+    return 0.4 * pow(saturate(dot(n, normalize(toSun + toEye))), 14.0) * saturate(toSun.y * 6.0);
+}
+
 float3 PoolColour(float old)
 {
     float3 c = lerp(NewStone, CreamStone, smoothstep(0.12, 0.42, old));
@@ -77,7 +83,10 @@ float3 PoolColour(float old)
 
 BrokenRock PoolRockOf(BrokenStone stone, float3 local, float3 n, float wet, float old, float part, float lies, float footprint)
 {
-    BrokenRock rock = (BrokenRock)0;
+    BrokenRock rock;
+    rock.colour = half3(0.0, 0.0, 0.0);
+    rock.bump = float3(0.0, 0.0, 0.0);
+    rock.wet = 0.0;
     bool crag = part > 2.5;
     float steep = 1.0 - smoothstep(0.45, 0.85, n.y), hangs = crag ? 0.0 : steep, slopes = crag ? 0.0 : part > 1.5 ? 1.0 : part > 0.5 ? 0.25 : 0.55 * smoothstep(0.28, 0.5, n.y);
     float e = max(0.03, footprint * 0.6), here = PoolHigh(local, hangs, slopes, footprint);
@@ -104,7 +113,9 @@ BrokenRock PoolRockOf(BrokenStone stone, float3 local, float3 n, float wet, floa
     grey = lerp(grey, float3(0.16, 0.17, 0.07), 0.55 * smoothstep(0.1, 0.55, broad) * smoothstep(0.6, 0.9, n.y));
     rock.colour = lerp(laid, grey, dry) * (1.0 - 0.35 * saturate(0.03 - here) / 0.1 * hangs);
     float film = (1.0 - dry) * saturate(0.35 + 0.9 * wet + 0.5 * runs);
-    rock.colour *= lerp(1.0, 0.86, film * steep);
+    float under = steep * smoothstep(0.985, 0.8, lies) * (1.0 - dry), threads = smoothstep(0.25, 0.75, runs + 0.4 * small) * steep * (1.0 - dry);
+    rock.colour = lerp(rock.colour, rock.colour * UnderRim, under * 0.75);
+    rock.colour = lerp(rock.colour, NewStone * 1.04, 0.55 * threads * smoothstep(0.7, 0.2, aged));
     rock.wet = lerp(0.12, 1.6, film * lerp(0.5, 1.0, steep));
     return rock;
 }

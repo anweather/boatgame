@@ -1,6 +1,6 @@
 {
   "at": [-108000, -30000],
-  "eyes": ["8", "3", "1", "landing", "half", "spot", "back", "up"],
+  "eyes": ["8", "3", "1", "landing", "half", "spot", "back", "up", "beach"],
   "lights": {
     "day": { "hour": 14.2, "weather": "humidity=0.55,wind=2.2" },
     "evening": { "hour": 17.6, "weather": "humidity=0.5,wind=1.6" }

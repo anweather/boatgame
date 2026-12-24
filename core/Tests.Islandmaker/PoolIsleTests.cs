@@ -121,14 +121,16 @@ public class PoolIsleTests
     public void ItsWaterStandsInItsBasins()
     {
         var rock = Raised(419);
-        Assert.AreEqual(20, Marshal.SizeOf<PoolWaterCorner>());
+        Assert.AreEqual(28, Marshal.SizeOf<PoolWaterCorner>());
         var waters = rock.Waters();
         Assert.Greater(waters.Count, 10);
         foreach (var piece in waters)
         {
             Assert.AreEqual(0, piece.tris.Count(t => t < 0 || t >= piece.corners.Length));
-            foreach (var c in piece.corners) Assert.That(c.deep, Is.InRange(-0.1f, 2.6f));
+            foreach (var c in piece.corners) Assert.That(c.fallen < 0f ? c.deep : 0f, Is.InRange(-0.1f, 2.6f));
         }
+        Assert.Greater(waters.Where(w => w.runs).Sum(w => w.tris.Length), 30000, "no water runs over the rims");
+        TestContext.Out?.WriteLine($"water {waters.Where(w => !w.runs).Sum(w => w.tris.Length) / 3} faces, running {waters.Where(w => w.runs).Sum(w => w.tris.Length) / 3}");
         var pool = rock.isle.last;
         Assert.IsTrue(rock.WaterAt(new Vector3(pool.at.x, pool.level - 0.5f, pool.at.y), out float level));
         Assert.AreEqual(pool.level, level, 0.01f);

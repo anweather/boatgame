@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The stone of an island of pools as shapes (brief 419), in four finenesses: a basin whole (Basin: its floor, its thin rim and the wall that hangs under it in folds, as far down as it is seen) and a tile of the slope between the basins (Cloth), each a body of its own that reaches into what it stands on, so that no two need to meet at an edge. Every corner says how wet its stone is, how old it looks (0 new and white, 1 rust; dry stone is grey), which part of the stone it is and how open it lies. And the water in a basin (Water), a flat face whose corners carry its depth.
+// The stone of an island of pools as shapes (brief 419), in four finenesses: a basin whole (Basin: its floor, its thin rim and the wall that hangs under it in folds, as far down as it is seen) and a tile of the slope between the basins (Cloth), each a body of its own that reaches into what it stands on, so that no two need to meet at an edge. Every corner says how wet its stone is, how old it looks (0 new and white, 1 rust; dry stone is grey), which part of the stone it is and how open it lies. And the water in a basin (Water), a flat face whose corners carry its depth, the few flat stones somebody left on the highest rim (Cairn), and the thin sheets that run over its rim and down its wall (Veils), whose corners carry how far along the rim they are and how far they have fallen (under nought: no sheet).
 public struct PoolCorner
 {
     public Vector3 at, way;
-    public float wet, old, open;
+    public float wet, old, open, across, fallen;
     public byte part;
 }
 
@@ -63,6 +63,13 @@ public sealed class PoolStone
         return PoolBasin.WallReach * steep;
     }
 
+    static float Hangs(PoolIsle isle, PoolBasin b, float arc, float fallen, float steep)
+    {
+        float folds = isle.Noise(arc * 0.75f + b.salt, fallen * 0.07f, 3f, 533) * 0.3f + isle.Noise(arc * 2.1f + b.salt, fallen * 0.1f, 7f, 534) * 0.13f;
+        float under = 0.16f * Mathf.Exp(-(fallen - 0.7f) * (fallen - 0.7f) * 3f) * Mathf.Clamp01(steep / 5f - 0.4f);
+        return fallen / steep + folds * Mathf.Clamp01(fallen * 1.2f) - under + 0.05f * Mathf.Clamp01(1f - fallen * 3f);
+    }
+
     public void Basin(PoolIsle isle, PoolBasin b, int fine)
     {
         int fromCorner = corners.Count, fromTri = tris.Count, n = Parts(b, fine), rows = Rows[fine], insets = fine < 2 ? 2 : Insets.Length;
@@ -91,9 +98,7 @@ public sealed class PoolStone
             for (int r = 1; r <= rows; r++)
             {
                 float share = r / (float)rows, fallen = down * (rows > 3 ? Mathf.Pow(share, 1.5f) : share);
-                float folds = isle.Noise(arc * 0.75f + b.salt, fallen * 0.07f, 3f, 533) * 0.3f + isle.Noise(arc * 2.1f + b.salt, fallen * 0.1f, 7f, 534) * 0.13f;
-                float under = 0.16f * Mathf.Exp(-(fallen - 0.7f) * (fallen - 0.7f) * 3f) * Mathf.Clamp01(steep / 5f - 0.4f);
-                float out1 = fallen / steep + folds * Mathf.Clamp01(fallen * 1.2f) - under + 0.05f * Mathf.Clamp01(1f - fallen * 3f);
+                float out1 = Hangs(isle, b, arc, fallen, steep);
                 float open = Mathf.Lerp(1f, 0.74f, Mathf.Clamp01(fallen / 1.2f)) * Mathf.Lerp(1f, 0.7f, share * share);
                 Put(Lifted(b.at + to[k] * (edge[k] + out1), b.Rim - fallen), PoolStone.Wall, b.wet, b.old, open);
             }
@@ -147,7 +152,7 @@ public sealed class PoolStone
     public void Water(PoolIsle isle, PoolBasin b, int fine)
     {
         if (!b.Wet) return;
-        int n = Parts(b, fine), first = corners.Count, rings = fine < 2 ? 2 : 5;
+        int n = Parts(b, fine), first = corners.Count, rings = fine == 0 ? 2 : 5;
         for (int k = 0; k < n; k++)
         {
             float turned = 2f * Mathf.PI * k / n - Mathf.PI, edge = b.Edge(turned);
@@ -155,10 +160,10 @@ public sealed class PoolStone
             for (int r = 0; r < rings; r++)
             {
                 float inset = r == 0 ? 0.12f : rings == 2 ? 0.45f * edge : edge * new[] { 0f, 0.08f, 0.2f, 0.42f, 0.7f }[r];
-                corners.Add(new PoolCorner { at = Lifted(b.at + to * (edge - inset), b.level), way = Vector3.up, wet = b.level - b.Floor(inset), old = b.old, open = 1f });
+                corners.Add(new PoolCorner { at = Lifted(b.at + to * (edge - inset), b.level), way = Vector3.up, wet = b.level - b.Floor(inset), old = b.old, open = 1f, fallen = -1f });
             }
         }
-        corners.Add(new PoolCorner { at = Lifted(b.at, b.level), way = Vector3.up, wet = b.deep, old = b.old, open = 1f });
+        corners.Add(new PoolCorner { at = Lifted(b.at, b.level), way = Vector3.up, wet = b.deep, old = b.old, open = 1f, fallen = -1f });
         int middle = corners.Count - 1;
         for (int k = 0; k < n; k++)
         {
@@ -166,6 +171,60 @@ public sealed class PoolStone
             for (int r = 0; r < rings - 1; r++)
                 if (!Buried(isle, b, corners[o + r + 1].at) || !Buried(isle, b, corners[p + r].at)) Four(o + r + 1, o + r, p + r, p + r + 1);
             tris.AddRange(new[] { middle, o + rings - 1, p + rings - 1 });
+        }
+    }
+
+    public void Cairn(PoolIsle isle)
+    {
+        int fromCorner = corners.Count, fromTri = tris.Count;
+        var b = isle.last;
+        float turned = Mathf.DeltaAngle(b.facing * Mathf.Rad2Deg, isle.facing) * Mathf.Deg2Rad - 0.5f, high = b.Rim;
+        var at = b.at + b.Way(turned) * (b.Edge(turned) - 0.1f);
+        for (int stone = 0; stone < 4; stone++)
+        {
+            float round = 0.24f - 0.045f * stone, tall = 0.11f - 0.012f * stone;
+            int first = corners.Count;
+            for (int ring = 0; ring < 4; ring++)
+                for (int k = 0; k < 9; k++)
+                {
+                    float a = 2f * Mathf.PI * k / 9f + stone, out1 = round * (ring is 0 or 3 ? 0.72f : 1f) * (1f + 0.16f * isle.Noise(k * 0.9f, stone, 3f, 536));
+                    Put(Lifted(at + new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.8f) * out1, high + tall * (ring == 0 ? 0f : ring == 1 ? 0.3f : ring == 2 ? 0.75f : 1f)), Crag, 0f, 0.4f + 0.12f * stone, 0.9f);
+                }
+            for (int ring = 0; ring < 3; ring++)
+                for (int k = 0; k < 9; k++) Four(first + ring * 9 + k, first + ring * 9 + 9 + k, first + ring * 9 + 9 + (k + 1) % 9, first + ring * 9 + (k + 1) % 9);
+            for (int k = 1; k < 8; k++) tris.AddRange(new[] { first + 27, first + 27 + k + 1, first + 27 + k });
+            high += tall * 0.96f;
+        }
+        Ways(fromCorner, fromTri);
+    }
+
+    public const float RunsOver = -0.04f, LeastFall = 0.45f, Proud = 0.21f;
+    const int VeilRows = 6;
+
+    public void Veils(PoolIsle isle, PoolBasin b, int fine)
+    {
+        if (!b.Wet) return;
+        int n = Parts(b, fine);
+        var was = new int[VeilRows + 2];
+        bool ran = false;
+        for (int k = 0; k <= n; k++)
+        {
+            float turned = 2f * Mathf.PI * k / n - Mathf.PI, arc = turned * b.round * b.broad;
+            bool runs = isle.Noise(arc * 0.42f + b.salt * 3f, 5f, b.salt, 535) + 0.5f * (b.wet - 0.6f) > RunsOver;
+            float steep = b.Steep(turned), edge = b.Edge(turned);
+            var to = b.Way(turned);
+            float drop = runs ? Foot(isle, b, b.at + to * edge, to, steep) : 0f;
+            runs &= drop > LeastFall;
+            for (int r = 0; runs && r < was.Length; r++)
+            {
+                float fallen = r < 2 ? 0f : (drop + 0.25f) * (r - 1) / VeilRows, out1 = r == 0 ? -0.35f : r == 1 ? 0.02f : Hangs(isle, b, arc, fallen, steep) + Proud;
+                corners.Add(new PoolCorner { at = Lifted(b.at + to * (edge + out1), r == 0 ? b.level + 0.01f : b.Rim + 0.035f - fallen), way = new Vector3(to.x, 0.25f, to.y).normalized, wet = b.wet, old = b.old, open = 1f, across = arc + 17f * b.salt, fallen = r == 0 ? 0f : fallen + 0.35f });
+                int here = corners.Count - 1;
+                if (ran && r > 0) Four(was[r - 1], was[r], here, here - 1);
+                if (r > 0) was[r - 1] = here - 1;
+                if (r == was.Length - 1) was[r] = here;
+            }
+            ran = runs;
         }
     }
 }

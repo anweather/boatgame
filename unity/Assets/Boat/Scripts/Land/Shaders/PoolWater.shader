@@ -24,8 +24,8 @@ Shader "Boat/Pool Water"
             #include "PoolRock.hlsl"
             #include "PoolWater.hlsl"
 
-            struct Attributes { float4 positionOS : POSITION; float2 water : TEXCOORD0; };
-            struct Varyings { float4 positionCS : SV_POSITION; float3 world : TEXCOORD0; float2 water : TEXCOORD1; float2 local : TEXCOORD2; };
+            struct Attributes { float4 positionOS : POSITION; float4 water : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 world : TEXCOORD0; float4 water : TEXCOORD1; float2 local : TEXCOORD2; };
 
             float _FallsClock;
 
@@ -46,7 +46,15 @@ Shader "Boat/Pool Water"
                 float3 v = off / max(far, 1e-3), n = PoolFace(i.local, _FallsClock, footprint);
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.world));
                 float seen = light.shadowAttenuation * CloudShadow(i.world.xz), glancing = 0.02 + 0.98 * pow(1.0 - saturate(dot(n, v)), 5.0);
-                float3 body = PoolBody(i.water.x, i.water.y) * (SampleSH(float3(0, 1, 0)) * 0.95 + light.color * (0.95 * saturate(light.direction.y) * lerp(0.25, 1.0, seen)));
+                float3 above = SampleSH(float3(0, 1, 0));
+                [branch] if (i.water.w > -0.5)
+                {
+                    float2 veil = PoolVeil(i.water.z, max(i.water.w, 0.0), _FallsClock, max(fwidth(i.water.z), fwidth(i.water.w)));
+                    clip(veil.x - VeilFrom);
+                    float3 run = lerp(VeilDeep, VeilTint, veil.y) * (above * 0.9 + light.color * (0.6 * lerp(0.2, 1.0, seen)));
+                    return half4(AiredBy(run, far), 1.0);
+                }
+                float3 body = PoolAt(i.local, i.water.x, i.water.y, _FallsClock, footprint) * (above * 0.95 + light.color * (0.95 * saturate(light.direction.y) * lerp(0.25, 1.0, seen)));
                 float3 mirrored = GlossyEnvironmentReflection(reflect(-v, n), i.world, 0.05, 1.0);
                 float3 c = lerp(body, mirrored, glancing) + light.color * (pow(saturate(dot(reflect(-v, n), light.direction)), 400.0) * seen * 4.0);
                 return half4(AiredBy(c, far), 1.0);

@@ -14,7 +14,7 @@ public sealed class PoolIslesHanded : ISpiresStood
         public Isle(PoolPlace place)
         {
             this.place = place;
-            shape = new System.Lazy<PoolIsle>(() => new PoolIsle(place.seed));
+            shape = new System.Lazy<PoolIsle>(() => PoolIsle.Climbed(place.seed));
             ground = new System.Lazy<MadeGround>(() => new MadeGround(PoolLand.Shape(Shape), Shape.half, PoolLand.Step(Shape)));
         }
 

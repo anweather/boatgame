@@ -1,4 +1,4 @@
-// The way up an island of pools (brief 419): of many seeds a body that lands on its beach walks, wades and scrambles from basin to basin, by the sailor's own steps (WalkerReach), up to the cleft the warm water comes out of, and reaches most of the pools; the water is nowhere too deep to be a pool.
+// The way up an island of pools (brief 419): of many seeds a body that lands on its beach walks, wades and scrambles from basin to basin, and not round by the wood,, by the sailor's own steps (WalkerReach), up to the cleft the warm water comes out of, and reaches most of the pools; the water is nowhere too deep to be a pool.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -37,7 +37,7 @@ public class PoolIsleWalkedTests
         var isle = Of(seed);
         var rock = Raised(seed);
         for (float d = 60f; d < 300f; d += 10f) Assert.Less(isle.Top(isle.landing + isle.landing.normalized * d), -1.5f, $"no water for a boat {d} m off");
-        var w = WalkerReach.Quickest(p => isle.AnyCrag(p) && isle.Crag(new Vector3(p.x, isle.Top(p) + 1f, p.y)) > 0f ? 900f : rock.TopAt(p.x, p.y), isle.reach + 10f, isle.landing, 1.4f);
+        var w = WalkerReach.Quickest(rock.ByThePools, isle.reach + 10f, isle.landing, 1.4f);
         var cleft = isle.source - isle.way * 14f;
         var way = w.WayTo(cleft);
         int reached = isle.basins.Count(b => b.Wet && !b.hangs && w.state[w.CellOf(b.at + b.Way(0f) * (0.5f * b.Edge(0f)))] == WalkerReach.Reached), wet = isle.basins.Count(b => b.Wet && !b.hangs);
@@ -64,7 +64,7 @@ public class PoolIsleWalkedTests
         {
             if (stood.TryGetValue(c, out float known)) return known;
             var p = At(c);
-            float y = rock.TopAt(p.x, p.y);
+            float y = rock.ByThePools(p);
             if (isle.AnyCrag(p))
                 for (float over = 0.5f; over < 1.8f; over += 0.4f) if (isle.Crag(new Vector3(p.x, y + over, p.y)) > 0f) y = 900f;
             return stood[c] = y;
@@ -96,5 +96,20 @@ public class PoolIsleWalkedTests
         float steepest = way.Zip(way.Skip(1), (b, a) => (High(b) - High(a)) / (At(b) - At(a)).magnitude).Max(), wades = way.Select(c => isle.Water(At(c), out float level) ? level - High(c) : 0f).Max();
         TestContext.Out?.WriteLine($"seed {seed}: up to {High(there.Value):0} m by {way.Count} steps of a quarter metre, the steepest {steepest:0.00} up for 1 along, the deepest water {wades:0.0} m; {from.Count} places tried");
         Assert.Less(High(there.Value), isle.head + 2f);
+    }
+
+    [Test, Category("Long")]
+    public void AndSoItIsOnFortyMore()
+    {
+        var shut = new List<int>();
+        int again = 0;
+        LowWork.For(0, 40, k =>
+        {
+            var isle = PoolIsle.Climbed(k == 0 ? 187137 : 5000 + 7919 * k);
+            if (isle.laidAgain > 0) System.Threading.Interlocked.Increment(ref again);
+            if (isle.climb == null) lock (shut) shut.Add(isle.seed);
+        });
+        TestContext.Out?.WriteLine($"{again} of 40 laid their basins again");
+        Assert.IsEmpty(shut, "no way up to the cleft");
     }
 }

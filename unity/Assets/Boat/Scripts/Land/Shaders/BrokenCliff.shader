@@ -200,6 +200,9 @@ Shader "Boat/Broken Cliff"
                 #else
                 half3 glint = light.color * gleam + SampleSH(reflect(-view, bent)) * (glance * open);
                 #endif
+                #ifdef _ROCK_POOLS
+                glint += light.color * (PoolFlash(bent, light.direction, view) * sunHere);
+                #endif
                 half3 colour = (rock.colour * lit + glint * rock.wet) * inside;
                 if (_SeaUnder > 0.5)
                 {

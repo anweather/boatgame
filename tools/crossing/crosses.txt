@@ -328,6 +328,7 @@ IslandMaker/Pools/PoolIsle.cs
 IslandMaker/Pools/PoolPlaces.cs
 IslandMaker/Pools/PoolStone.cs
 IslandMaker/Pools/PoolSwitch.cs
+IslandMaker/Pools/PoolWay.cs
 IslandMaker/SeaLane.cs
 IslandMaker/SeaWay.cs
 IslandMaker/Sights.cs

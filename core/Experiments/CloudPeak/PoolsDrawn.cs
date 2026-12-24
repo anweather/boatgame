@@ -11,7 +11,7 @@ using UnityEngine;
 public sealed class PoolsDrawn
 {
     const int Cells = 1024, Bed = 512;
-    const float StoneKind = 13f, WaterKind = 14f;
+    const float StoneKind = 13f, WaterKind = 14f, VeilKind = 15f;
 
     readonly PoolIsle isle;
     readonly MadeGround ground;
@@ -121,6 +121,19 @@ public sealed class PoolsDrawn
         {
             uint first = (uint)(vertices.Count / 8);
             foreach (var c in w.corners) Vertex(c.at, Vector3.up, 8f * Mathf.Round(15f * c.old) + Mathf.Clamp(c.wet, 0f, 7f), WaterKind);
+            foreach (int t in w.tris) triangles.Add(first + (uint)t);
+        }
+        var veils = new PoolStone[isle.basins.Count];
+        LowWork.For(0, veils.Length, k =>
+        {
+            var b = isle.basins[k];
+            veils[k] = new PoolStone();
+            veils[k].Veils(isle, b, (new Vector3(b.at.x, b.level, b.at.y) - eye).magnitude < 130f * finer ? 2 : 1);
+        });
+        foreach (var w in veils)
+        {
+            uint first = (uint)(vertices.Count / 8);
+            foreach (var c in w.corners) Vertex(c.at, new Vector3(0f, c.fallen, 0f), c.across, VeilKind);
             foreach (int t in w.tris) triangles.Add(first + (uint)t);
         }
     }
@@ -297,6 +310,19 @@ public sealed class PoolsDrawn
             var b = isle.basins.Where(b => b.Wet && b.round > 8f).OrderBy(b => Mathf.Abs(b.level - 0.45f * isle.head) + 0.1f * Mathf.Abs(Vector2.Dot(b.at - isle.source, isle.across))).First();
             var at = b.at + b.Way(-0.9f) * (b.Edge(-0.9f) - 0.1f);
             return (new Vector3(at.x, b.level + 1.7f, at.y), b.facing * Mathf.Rad2Deg + 62f, -13f, 76f);
+        }
+        if (which == "beach")
+        {
+            var b = isle.basins.First(b => b.salt == 12);
+            var over = isle.basins.First(b => b.salt == 14);
+            var at = over.at - over.Way(0f) * 1.5f;
+            return (new Vector3(at.x, over.level + 1.75f, at.y), Toward(at, b.at), -16f, 78f);
+        }
+        if (which == "wall")
+        {
+            var b = isle.basins.Where(b => b.Wet && b.round > 9f && !b.hangs && b.level < 0.75f * isle.head && b.level > 0.2f * isle.head).OrderBy(b => -isle.Wet(b.at + b.Way(3.1f) * 14f)).First();
+            var at = b.at + b.Way(0f) * (b.Edge(0f) - 0.5f);
+            return (new Vector3(at.x, b.level + 1.5f, at.y), b.facing * Mathf.Rad2Deg + 180f, 9f, 74f);
         }
         if (which == "spot")
         {

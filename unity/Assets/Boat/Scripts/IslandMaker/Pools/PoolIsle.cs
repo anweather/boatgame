@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The island of pools (brief 419), a kind of the island maker's own, made from a seed: a wooded limestone hill, a cleft in it out of which warm water comes, and below the cleft the stone the water has laid down, a fan that hangs over the slope like a cloth, in hundreds of basins (PoolBasin), each a half moon with a thin rim, no two at one height, great ones where the slope lies easier and small ones under their lips, pale where the water runs, ochre where it runs slowly, grey and dry where it has gone elsewhere. Land is the hill, Cloth the stone's own slope between the basins, Crag the rock round the cleft as a solid, Top what one stands on, Height the ground a height map can hold, under the stone everywhere. Metres from the island's middle, x east, z north, heights from the sea. A pure function of the seed; any thread.
+// The island of pools (brief 419), a kind of the island maker's own, made from a seed: a wooded limestone hill, a cleft in it out of which warm water comes, and below the cleft the stone the water has laid down, a fan that hangs over the slope like a cloth, in hundreds of basins (PoolBasin), each a half moon with a thin rim, no two at one height, great ones where the slope lies easier and small ones under their lips, pale where the water runs, ochre where it runs slowly, grey and dry where it has gone elsewhere. Land is the hill, Cloth the stone's own slope between the basins, Crag the rock round the cleft as a solid, Top what one stands on, climb the way up from the landing (PoolWay; the basins are laid again when there is none, and Climbed takes the next seed until there is one), Height the ground a height map can hold, under the stone everywhere. Metres from the island's middle, x east, z north, heights from the sea. A pure function of the seed; any thread.
 public sealed class PoolIsle
 {
-    public const float Deep = 34f, SeaFalls = 0.17f, EdgeOver = 90f, Edge = 12f, Under = 2.6f, Cell = 16f, HeadRound = 26f, CleftWide = 2.6f, CleftDeep = 34f, NoRock = -30f, Gentle = 0.42f, HighestStep = 4.8f, Hangs = 0.62f, LandingClear = 46f;
-    const int Mouth = 7;
+    public const float Deep = 34f, SeaFalls = 0.17f, EdgeOver = 90f, Edge = 12f, Under = 2.6f, Cell = 16f, HeadRound = 26f, CleftWide = 2.6f, CleftDeep = 34f, NoRock = -30f, Gentle = 0.42f, HighestStep = 4.8f, Hangs = 0.62f, LandingClear = 40f, LandingOff = 34f;
+    const float StoneAlone = 12f;
+    static readonly float[] BeachRounds = { 6.5f, 4.6f, 7.5f, 5.2f }, BeachOff = { 15f, 22f, 29f, 34f }, BeachIn = { -7f, 1f, 6f, 15f }, BeachHigh = { 0.22f, 0.7f, 1.15f, 1.9f };
+    const int Mouth = 7, MostLaid = 3, NextSeed = 1000003;
     static readonly float[] Rounds = { 23f, 16.5f, 12f, 8.4f, 6f, 4.3f, 3f };
     static readonly float[] Shares = { 0.6f, 0.65f, 0.8f, 0.9f, 1f, 1f, 0.35f };
 
@@ -14,6 +16,8 @@ public sealed class PoolIsle
     public readonly Vector2 way, across, source, middle, landing;
     public readonly List<PoolBasin> basins = new();
     public readonly PoolBasin last;
+    public readonly List<Vector2> climb;
+    public readonly int laidAgain;
 
     readonly (float bearing, float high, float length, float falls, float steep, float saddle)[] ridges;
     readonly Vector2 noiseAt;
@@ -31,8 +35,9 @@ public sealed class PoolIsle
         spread = Mathf.Lerp(24f, 46f, U(5));
         dry = Mathf.Lerp(0.12f, 0.42f, U(6));
         rust = U(7);
-        slim = Mathf.Lerp(0.66f, 0.98f, U(14));
-        lies = facing + (U(15) < 0.5f ? 90f : 0f) + 50f * (U(16) - 0.5f);
+        bool broad = U(15) < 0.5f;
+        slim = Mathf.Lerp(broad ? 0.86f : 0.66f, 0.98f, U(14));
+        lies = facing + (broad ? 90f : 0f) + 50f * (U(16) - 0.5f);
         noiseAt = new Vector2(U(8) * 900f, U(9) * 900f);
         way = IslandShape.Compass(facing);
         across = new Vector2(way.y, -way.x);
@@ -40,11 +45,32 @@ public sealed class PoolIsle
         middle = source - way * Mathf.Lerp(95f, 150f, U(11)) + across * (90f * (U(12) - 0.5f));
         half = Mathf.Ceil((reach * 1.08f + EdgeOver) / 8f) * 8f;
         float side = U(13) < 0.5f ? -1f : 1f;
-        landingBearing = facing + side * (spread * 0.86f + 9f);
+        landingBearing = LandingFrom(side);
         landing = IslandShape.Compass(landingBearing) * (ShoreAt(landingBearing) - 14f);
         ridges = RidgesOf(side);
-        last = new PoolBasin(this, source + way * 15f, head, 17f, 0f, 1f, 0.02f, 1);
-        Lay();
+        last = new PoolBasin(this, source + way * 15f, head, 17f, facing * Mathf.Deg2Rad, 1f, 0.02f, 1);
+        do
+        {
+            basins.Clear();
+            near.Clear();
+            Lay();
+            climb = PoolWay.Find(this);
+        }
+        while (climb == null && ++laidAgain < MostLaid);
+    }
+
+    public static PoolIsle Climbed(int seed)
+    {
+        var isle = new PoolIsle(seed);
+        while (isle.climb == null) isle = new PoolIsle(isle.seed + NextSeed);
+        return isle;
+    }
+
+    float LandingFrom(float side)
+    {
+        float aside = 0f;
+        while (aside < 120f && Spread(IslandShape.Compass(facing + side * aside) * (Shore(facing + side * aside) - 14f)) > -LandingOff) aside += 0.5f;
+        return facing + side * aside;
     }
 
     (float, float, float, float, float, float)[] RidgesOf(float side)
@@ -64,11 +90,13 @@ public sealed class PoolIsle
 
     static float Off(float bearing, float from) => Mathf.Abs(Mathf.DeltaAngle(bearing, from));
 
-    public float ShoreAt(float bearing)
+    public float ShoreAt(float bearing) => Shore(bearing) - 0.12f * reach * Bump(Off(bearing, landingBearing) / 7f);
+
+    float Shore(float bearing)
     {
         var to = IslandShape.Compass(bearing);
         float bends = 0.83f + 0.13f * Noise(to.x * 1.6f, 1f, to.y * 1.6f, 501) + 0.06f * Noise(to.x * 4.6f, 2f, to.y * 4.6f, 502) + 0.022f * Noise(to.x * 13f, 3f, to.y * 13f, 503);
-        bends += 0.05f * Bump(Off(bearing, facing) / 24f) - 0.12f * Bump(Off(bearing, landingBearing) / 7f);
+        bends += 0.05f * Bump(Off(bearing, facing) / 24f);
         float along = Mathf.Cos((bearing - lies) * Mathf.Deg2Rad);
         return reach * Mathf.Min(bends * Mathf.Lerp(slim, 1.12f, along * along), 1f);
     }
@@ -109,16 +137,16 @@ public sealed class PoolIsle
         return Mathf.Max(high, 1.2f + 0.045f * inland);
     }
 
-    public float Fan(Vector2 p)
+    public float Fan(Vector2 p) => Mathf.Max(HeadRound - (p - source).magnitude, Mathf.Min(Spread(p), (p - IslandShape.Compass(landingBearing) * ShoreAt(landingBearing)).magnitude - LandingClear));
+
+    float Spread(Vector2 p)
     {
         var q = p - source;
-        float d = q.magnitude, head1 = HeadRound - d;
-        if (d < 1f) return head1;
+        float d = q.magnitude;
+        if (d < 1f) return -d;
         float turned = Mathf.DeltaAngle(facing, IslandShape.Bearing(q)), side = turned < 0f ? -1f : 1f;
         float wide = spread * (1f + 0.3f * Noise(d / 130f, side * 3f, 0f, 508) + 0.16f * Noise(d / 41f, side * 5f, 0f, 509));
-        float arc = Mathf.Abs(turned) < 100f ? (wide - Mathf.Abs(turned)) * Mathf.Deg2Rad * d + 24f * Mathf.Exp(-d / 70f) : -d;
-        arc = Mathf.Min(arc, (p - IslandShape.Compass(landingBearing) * ShoreAt(landingBearing)).magnitude - LandingClear);
-        return Mathf.Max(head1, arc);
+        return Mathf.Abs(turned) < 100f ? (wide - Mathf.Abs(turned)) * Mathf.Deg2Rad * d + 24f * Mathf.Exp(-d / 70f) : -d;
     }
 
     public float Down(Vector2 p, out float t)
@@ -138,9 +166,11 @@ public sealed class PoolIsle
         return (head + 1.2f) * Mathf.Pow(Mathf.Clamp01(1f - bent), 1.12f);
     }
 
-    public float Cloth(Vector2 p)
+    public float Cloth(Vector2 p) => Cloth(p, Fan(p));
+
+    float Cloth(Vector2 p, float edge)
     {
-        float edge = Fan(p), thick = 7f * Smooth(-3f, 34f, edge) - 5f * Smooth(6f, -6f, edge);
+        float thick = 7f * Smooth(-3f, 34f, edge) - 5f * Smooth(6f, -6f, edge);
         return Slope(p) - 7f + thick + 0.6f * Mathf.Min(Inland(p) - 1f, 0f) + 0.16f * Noise(p.x / 2.3f, 3f, p.y / 2.3f, 514) + 0.3f * Noise(p.x / 7f, 4f, p.y / 7f, 515);
     }
 
@@ -169,7 +199,8 @@ public sealed class PoolIsle
         float d = q.magnitude, by = Mathf.Atan2(Vector2.Dot(q, across), Vector2.Dot(q, way)), edge = Fan(p);
         float runs = 0.5f + 0.75f * Noise(by * 6.5f, d / 210f, 5f, 516) + 0.3f * Noise(p.x / 34f, 6f, p.y / 34f, 517);
         runs = Mathf.Lerp(runs, 1f, Smooth(90f, 20f, d));
-        return Mathf.Clamp01(runs + 0.55f - 1.15f * dry - 0.9f * Smooth(30f, 2f, edge));
+        float lands = Smooth(230f, 60f, (p - landing).magnitude);
+        return Mathf.Clamp01(runs + 0.55f - 1.15f * dry + 0.7f * lands - 0.9f * (1f - 0.8f * lands) * Smooth(30f, 2f, edge));
     }
 
     void Lay()
@@ -181,6 +212,7 @@ public sealed class PoolIsle
             basins.Add(new PoolBasin(this, source - way * back + across * CleftBends(back), head + 0.22f * (k + 1), k == 0 ? 9f : k == 1 ? 6f : 4.4f, facing * Mathf.Deg2Rad, 1f, 0.05f + 0.05f * k, 3 + k));
             Keep(basins[^1]);
         }
+        OnTheBeach();
         for (int size = 0; size < Rounds.Length; size++)
         {
             float apart = Rounds[size] * 1.02f;
@@ -191,9 +223,21 @@ public sealed class PoolIsle
         HangSmallOnes();
     }
 
+    void OnTheBeach()
+    {
+        var foot = source + IslandShape.Compass(facing + Mathf.DeltaAngle(facing, IslandShape.Bearing(landing - source)) * 0.55f) * (landing - source).magnitude;
+        var along = (foot - landing).normalized;
+        for (int k = 0; k < BeachRounds.Length; k++)
+        {
+            var p = landing + along * BeachOff[k] - landing.normalized * BeachIn[k];
+            basins.Add(new PoolBasin(this, p, BeachHigh[k], BeachRounds[k], IslandShape.Bearing(landing) * Mathf.Deg2Rad, 0.95f, 0.06f + 0.05f * k, 11 + k));
+            Keep(basins[^1]);
+        }
+    }
+
     void Try(int size, int i, int j, float apart)
     {
-        float V(int k) => Seeded.Unit(seed, i + 1000, j + 1000, 41900 + size * 31 + k);
+        float V(int k) => Seeded.Unit(seed, i + 1000, j + 1000, 41900 + size * 31 + k + 977 * laidAgain);
         var p = new Vector2(i + 0.9f * (V(1) - 0.5f), j + 0.9f * (V(2) - 0.5f)) * apart;
         if (Fan(p) < 1.5f + 0.35f * Rounds[size] || Inland(p) < -2f) return;
         float zone = 0.5f + 0.9f * Noise(p.x / 85f, 7f, p.y / 85f, 518), share = Shares[size] * (size < 3 ? Mathf.Clamp01(1.5f * zone) : size == Rounds.Length - 1 ? Mathf.Clamp01(1.6f - 1.4f * zone) : 1f);
@@ -215,7 +259,7 @@ public sealed class PoolIsle
         {
             var b = basins[k];
             if (b.round < 5f) continue;
-            float V(int c) => Seeded.Unit(seed, k + 1, c + 1, 41990);
+            float V(int c) => Seeded.Unit(seed, k + 1, c + 1, 41990 + laidAgain);
             int n = 0;
             for (float turned = -1.35f + 0.3f * V(0); turned < 1.35f; n += 5)
             {
@@ -225,7 +269,7 @@ public sealed class PoolIsle
                 float drop = b.level - Top(p + to * 0.8f, b);
                 float at = turned;
                 turned += own * Mathf.Lerp(1.5f, 3.2f, V(n + 2)) / edge;
-                if (drop < 1.5f || V(n + 3) > Hangs) continue;
+                if (drop < 1.5f || V(n + 3) > Hangs || b.OnAnApron(at, own + 1.6f)) continue;
                 float high = b.level - Mathf.Lerp(0.55f, drop - 0.5f, V(n + 4));
                 basins.Add(new PoolBasin(this, p, high, own, b.facing + at, b.wet, Mathf.Clamp01(b.old + 0.12f * (V(n + 5) - 0.3f)), 9 + basins.Count * 13, true));
                 Keep(basins[^1]);
@@ -269,13 +313,13 @@ public sealed class PoolIsle
             }
     }
 
-    public bool OnStone(Vector2 p) => Fan(p) > -8f;
+    public bool OnStone(Vector2 p) => Fan(p) > -8f || NearTo(p).Count > 0;
 
     public float Top(Vector2 p, PoolBasin but = null)
     {
-        float top = Fan(p) > -8f ? Mathf.Max(Cloth(p), Land(p)) : Land(p);
+        float edge = Fan(p), top = edge > StoneAlone ? Cloth(p, edge) : edge > -8f ? Mathf.Max(Cloth(p, edge), Land(p)) : Land(p);
         foreach (var b in NearTo(p))
-            if (b != but) top = Mathf.Max(top, b.High(p));
+            if (b != but && b.AtMost(p) > top) top = Mathf.Max(top, b.High(p));
         return top;
     }
 

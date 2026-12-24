@@ -187,6 +187,7 @@ float3 PoolStoneLit(LandSeen i, float3 local, float3 p, float3 n, float3 v, floa
     float3 bounce = sun * (0.3 * saturate(0.65 - n.y * 0.7) * saturate(toSun.y) * lerp(0.3, 1.0, lies)) * float3(1.0, 0.93, 0.82);
     float3 lit = sun * (saturate(dot(bent, toSun)) * saturate(dot(n, toSun) * 6.0 + 0.3) * seen) + SampleSH(bent) * sky + bounce;
     float3 glint = sun * (pow(saturate(dot(bent, normalize(toSun + v))), 60.0) * seen * 0.5) + SampleSH(reflect(-v, smooth)) * ((0.03 + 0.3 * pow(1.0 - saturate(dot(smooth, v)), 5.0)) * sky);
+    glint += sun * (PoolFlash(bent, toSun, v) * seen);
     return (rock.colour * lit + glint * rock.wet) * (front || mark > 767.0 ? 1.0 : 0.3);
 }
 
@@ -195,9 +196,16 @@ float3 PoolWaterLit(LandSeen i, float3 local, float3 p, float3 v, float footprin
     float old = floor(i.flatMore.x / 8.0) / 15.0, deep = i.more - 8.0 * floor(i.flatMore.x / 8.0);
     float3 n = PoolFace(local.xz, 40.0, footprint);
     float seen = SunSeen(p, float3(0, 1, 0)), glancing = 0.02 + 0.98 * pow(1.0 - saturate(dot(n, v)), 5.0);
-    float3 body = PoolBody(deep, old) * (SampleSH(float3(0, 1, 0)) * 0.95 + sun * (0.95 * saturate(toSun.y) * lerp(0.25, 1.0, seen)));
+    float3 body = PoolAt(local.xz, deep, old, 40.0, footprint) * (SampleSH(float3(0, 1, 0)) * 0.95 + sun * (0.95 * saturate(toSun.y) * lerp(0.25, 1.0, seen)));
     float3 mirrored = GlossyEnvironmentReflection(reflect(-v, n), p, 0.05, 1.0, 0.0);
     return lerp(body, mirrored, glancing) + sun * (pow(saturate(dot(reflect(-v, n), toSun)), 400.0) * seen * 4.0);
+}
+
+float3 PoolVeilLit(LandSeen i, float3 p, float3 sun)
+{
+    float2 veil = PoolVeil(i.more, i.normalWS.y, 40.0, max(fwidth(i.more), fwidth(i.normalWS.y)));
+    if (veil.x < VeilFrom) discard;
+    return lerp(VeilDeep, VeilTint, veil.y) * (SampleSH(float3(0, 1, 0)) * 0.9 + sun * (0.6 * lerp(0.2, 1.0, SunSeen(p, _MainLightPosition.xyz))));
 }
 
 float4 LandFrag(LandSeen i, bool front : SV_IsFrontFace) : SV_Target
@@ -217,6 +225,7 @@ float4 LandFrag(LandSeen i, bool front : SV_IsFrontFace) : SV_Target
     float3 color;
     float seenOpen = soft.a;
 
+    [branch] if (kind > 14.5) return float4(AiredToward(PoolVeilLit(i, p, sun), p), 1.0);
     [branch] if (kind > 13.5) return float4(AiredToward(PoolWaterLit(i, local, p, v, footprint, sun, toSun), p), 1.0);
     [branch] if (kind > 12.5) return float4(AiredToward(PoolStoneLit(i, local, p, n, v, footprint, sun, toSun, front), p), 1.0);
     if (kind > 11.5) return float4(lerp(float3(0.0, 0.0, 0.0), float3(1.0, 0.72, 0.42), exp(-away / 60000.0)) * 0.5, 1.0);

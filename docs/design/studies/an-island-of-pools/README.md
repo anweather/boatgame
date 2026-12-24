@@ -18,9 +18,9 @@ turquoise? 3. sailing in from 5 km: does the pale slope jump where the far shape
 
 **What can go wrong**
 - *No water:* its look is `Resources/Pool water.mat`. If that is not found, the basins are dry and nothing else breaks.
-- *The climb out of the water:* the sailor swims where it is deep. No basin is deeper than 1.4 m, but the game's own rule for when a wader swims was only read, not tried here.
+- *The climb out of the water:* the sailor swims where it is deep. On the way up it is 0.7 to 1.4 m deep, but the game's own rule for when a wader swims was only read, not tried here.
 - *A crew must start alike,* or somebody sails through the island.
-- *Seconds to make:* the shape 0.7 s; all its stone at 4 m and 2 m some 6 s on four cores without Unity.
+- *Seconds to make:* the shape 1.3 s on average, now and then far longer (29 s for one of 80); all its stone at 4 m and 2 m some 6 s on four cores without Unity.
 
 ## The kind
 
@@ -29,8 +29,8 @@ turquoise? 3. sailing in from 5 km: does the pale slope jump where the far shape
 | The hill | Limestone, wooded, 290 to 580 m high, 600 to 780 m from its middle to the shore |
 | The cleft | A split in a cliff of 62 m, 105 to 205 m over the sea. The warm water comes out here |
 | The slope below it | A fan 48 to 92 degrees wide, laid over the hillside like a cloth, 7 m thick, down into the sea |
-| Its basins | 1,000 to 2,000 half moons 4 to 40 m across, and as many small ones that hang under the lips of the great. Every one at its own height |
-| A step | 0.3 to 5 m. Its rim a hand's breadth over the water, its wall in folds, in one place lying back so that one climbs it |
+| Its basins | 1,400 to 3,200 half moons 3 to 53 m across, great ones and the small that hang under their lips. Every one at its own height |
+| A step | 0.3 to 5 m. Its rim a hand's breadth over the water, its wall in folds, in two places lying back so that one climbs it |
 | Colour | White where the water runs, cream, ochre and rust where it is slow, grey where it has gone elsewhere (12 to 42 in a hundred of the slope) |
 | How many a world | 3, at 22 to 60 km from home. `PoolPlaces.Asked` is the line to change |
 
@@ -44,20 +44,24 @@ dry and how rusty it is all come from the seed.
 
 ## The way up
 
-From the beach over the dry grey edge to the first basins, then from pool to pool, wading and climbing over rims, to the highest pool, and through it into the cleft.
+From the raft over the sand to the foot of the stone, then from pool to pool, wading and climbing over rims, to the highest pool, and through it into the cleft.
 From the highest pool one looks over its rim straight onto the sea: a test holds that nothing stands in that view, 14 degrees to either side.
+
+**Put right:** the first round's page said "from pool to pool", but on some seeds the way it had proved went up through the wood beside the stone. The walker is now kept out of
+the wood, and the island finds its own way while it is made (`PoolWay`). If there is none it lays its basins again, and after three times it takes the next seed: so
+every island of the game has one. Of 80 seeds one needed the next.
 
 Proved on five seeds with the walker the other islands are proved with (`WalkerReach`, the sailor's own steps), and again in steps of a quarter of a metre, body height kept free:
 
 | Seed | The way | Pools waded through | Deepest water on it |
 |---|---|---|---|
-| 1 | 366 m, 5 minutes | 15 | 1.0 m |
-| 7 | 371 m, 6 minutes | 15 | 1.3 m |
-| 12 | 409 m, 5 minutes | 7 | 1.6 m |
-| 419 | 515 m, 7 minutes | 8 | 0.6 m |
-| 90210 | 321 m, 5 minutes | 8 | 0.8 m |
+| 1 | 332 m, 5 minutes | 49 | 1.1 m |
+| 7 | 386 m, 6 minutes | 61 | 1.4 m |
+| 12 | 499 m, 7 minutes | 55 | 1.4 m |
+| 419 | 581 m, 8 minutes | 54 | 0.9 m |
+| 90210 | 409 m, 6 minutes | 38 | 0.7 m |
 
-The minutes are at 1.4 m a second. Nearly every pool can be reached, not only those on the way (1,541 of 1,547 on seed 419). The steepest stretches are 1.8 m up for 1 m along: the
+The minutes are at 1.4 m a second. Nearly every pool can be reached (1,413 of 1,426 on seed 1). The steepest stretches are 1.8 m up for 1 m along: the
 sailor's scramble with hands and feet.
 
 ## Beside the real ones
@@ -66,12 +70,24 @@ sailor's scramble with hands and feet.
 |---|---|---|
 | Whole height | Pamukkale: about [160 m](https://en.wikivoyage.org/wiki/Pamukkale) above the valley by one count, [some 200 m](https://earthobservatory.nasa.gov/images/149127/turkeys-cotton-castle) by others | 105 to 205 m |
 | A step | Pamukkale: [under 1 m to 6 m](https://worldheritageoutlook.iucn.org/node/1111) | 0.3 to 5 m |
-| How many basins | Huanglong: [over 3,000](https://en.wikipedia.org/wiki/Huanglong_Scenic_and_Historic_Interest_Area) along 3.6 km | 1,000 to 2,000 great ones, as many small |
-| The water | Pamukkale: [35 degrees](https://yichuans.github.io/datasheet/output/site/hierapolis-pamukkale) and hotter | warm; it does not steam yet |
+| How many basins | Huanglong: [over 3,000](https://en.wikipedia.org/wiki/Huanglong_Scenic_and_Historic_Interest_Area) along 3.6 km | 1,400 to 3,200 |
+| The water | Pamukkale: [35 degrees](https://yichuans.github.io/datasheet/output/site/hierapolis-pamukkale) and hotter | warm; it steams in the cool of the morning (built, not in these pictures) |
 
 I found no trustworthy figure for how wide the real pools are; the 3 to 40 m are the brief's. The colours of Mammoth and Badab-e Surt are from the brief as well, not looked up.
 
-**What ours lacks beside them:** the film that runs over every rim is a shine on the stone and does not move; no real falls; no steam; no dead trees standing in the dry terraces.
+**What ours lacks beside them:** dead trees standing in the dry terraces; the film over the rims lies on the stone as sheets with torn edges, best from some way off.
+
+## The second round
+
+| The curator asked | Now |
+|---|---|
+| The fronts tell it from the sea | White rims, a blue shade under each, streaks straight down, grey at the dry side: from 3 km the slope is in white and blue bands. It flashes only where the stone itself is drawn (2 km and nearer), not in the far shape |
+| The water runs | Sheets that slide over the wet rims and down the walls, with threads in the folds. Five places roar, near and far, by the game's own water sound |
+| The lowest pools lie on the beach | Four rounds of basins from the sand down into the sea |
+| In the pools | Milky at the rims, a deeper blue where one could swim, nets of light on the floor. **No floating leaf** |
+| Something left on the highest rim | A small cairn |
+| Real leaves (`look/1709-leaves-elsewhere`) | **Not here:** they are not in this branch's base. The pictures' trees are the bench's |
+| Warm water takes the cold out of a wet crew; two who sit let time run by | **Not built.** The game has no cold body to warm: its warmth is the air's and the sea's. A rule to decide first, then a small thing to add |
 
 ## How the game carries it
 
@@ -80,32 +96,33 @@ I found no trustworthy figure for how wide the real pools are; the 3 to 40 m are
 | The stone | A shape of its own a basin and a tile of the slope (`PoolStone`), not cut from a grid of cells: so the thin rims stay sharp. Four finenesses, streamed as every broken cliff is (`PoolCliffs`) |
 | The cliff with the cleft | A solid, skinned as the city's rock |
 | Its paint | `PoolRock.hlsl`, a keyword of its own (`_ROCK_POOLS`): not compiled into what others are drawn with |
-| The water | One flat face a basin, milky, so nothing is drawn through it (`PoolWaterStep`, `PoolWater.shader`); its level is what a wader stands in |
+| The water | A face a basin, and sheets where it runs over the rims, drawn within 220 m (`PoolWaterStep`, `PoolWater.shader`); its level is what a wader stands in |
 | The ground | The island maker's height map, under the stone everywhere |
 | Trees | The island maker's own wood, some 19,000, none on the stone or the landing: the way of the island of spires |
-| From afar | `PoolFar`: a pale sheet and the cliff, 3,600 to 5,300 triangles, as far off as every island is seen (40 km) |
+| From afar | `PoolFar`: a pale sheet, the fronts of its basins and the cliff, 36,000 to 54,000 triangles, as far off as every island is seen (40 km) |
 
-**What it costs to draw:** the whole slope at its coarsest is 0.23 to 0.36 million triangles. All of it at 2 m would be 1.0 million, but only what lies within 380 m is drawn so.
-Half way up, with 1 m and half-metre stone round the eye, it is more than that. I have not measured the sum the game would draw there, nor a frame.
+**What it costs to draw:** the whole slope at its coarsest is 0.27 to 0.39 million triangles, at 2 m 0.56 to 0.81 million, and only what lies within 380 m is drawn so.
+The water is 0.31 million more and the sheets 0.30 million if all of them were drawn (seed 419). Half way up, with 1 m and half-metre stone round the eye, the stone is
+more than its 2 m sum. I have not measured what the game would draw there, nor a frame, so the million of the great spire island is **not proved to be kept**.
 
 ## What strangers said
 
-Three (AI readers, not people), told nothing, shown six of the day's pictures.
+Three new ones (AI readers, not people), told nothing, shown six of this round's day pictures.
 
 | | First | Second | Third |
 |---|---|---|---|
-| From 8 and 1 km | a landslide or sand fan; rubble | sand pouring from a hole; a quarry tip | a sand spill; rubble or a shanty town |
-| After all six | "mineral terraces, like Pamukkale" | "hot-spring terraces, like Pamukkale" | "warm spring pools stepping down to the sea" |
-| Built? | nobody: the rims curve irregularly | nobody: "no stairs, tools or straight lines" | nobody, though the landing "looks like a ruined ziggurat" |
-| How high, the pale part and the island (really 204 and 496 m) | 50 and 110 m | 90 and 200 m | 65 and 145 m |
-| Where to | up pool by pool, to the dark slot in the cliff | the highest pool's rim, then the slot | up pool by pool, to the slot: "I'd want to look inside" |
+| From 8 to 1 km | rubble, then "a huge waterfall or scree", then a quarry's tip | the same island three times | scree or a frozen waterfall, "perhaps travertine", then quarry waste or a white town |
+| After all six | "a great white staircase of hot-spring pools" | "a Pamukkale-style mineral terrace shelf" | "mineral springs have built a giant staircase" |
+| Built? | natural; the cairn says somebody was here | "generated": the patterns repeat | nobody: "irregular rims look water-made"; the cairn says visitors |
+| How high, the pale part and the island (really 173 and 471 m) | 100 and 250 m | would not say | 100 and 250 m |
+| Where to | the dark notch, "possibly a way inside" | the beach, then the pools | the top pool, to find the spring |
 
-This morning all three took the Steps for the work of hands; now none does, and all three want to reach the cleft. What they agree is wrong:
-1. **From far off it is sand and not pools:** nothing blue shows before one is up there.
-2. **The water does not move:** nothing runs over a rim, the cleft is dry, nothing steams.
-3. **The landing** shows the grey dry edge and no water: "looks like a different place".
-4. **Its height is guessed at a third to two fifths** by trees they take for 8 to 10 m high (they are 8 to 15). The raft is nearer than the island and helps nobody.
-5. The ripples on the stone look stamped, and the bench's reflection has a hard edge.
+What they agree is wrong:
+1. **The landing is worst:** the lowest walls hang over the sand with cut-off edges, "like broken mesh". True. It is mended next.
+2. **The running water** looks like torn grey film that floats off the rock near by.
+3. **From afar it is still rubble before it is pools,** though two now also think of falling water. No turquoise can be seen from below.
+4. The ripples on the stone are stretched and repeat.
+5. The height is guessed at little more than half: better than the first round's third, not good.
 
 ## What is weak
 
@@ -113,7 +130,7 @@ This morning all three took the Steps for the work of hands; now none does, and 
 - The layered cliffs of `look/1660-every-cliff-in-flows` are not merged: the cliff with the cleft has beds of its own.
 - Haze that lies low is brief 422's; these pictures have today's.
 
-**Next:** the water that moves over the rims and a few real falls (the game's `FallingWater`), steam in the cool of the morning, dead trees in the dry terraces, then a page to walk it.
+**Next:** the page to walk it, then the landing's walls, the leaf, dead trees in the dry terraces.
 
 ## Made again
 

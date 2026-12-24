@@ -79,24 +79,63 @@ public sealed class PoolCliffs : IBrokenRock, IPooledRock
     }
 
     public const float WaterSquare = 96f;
+    public const int RoarsMost = 5;
 
     public List<PoolWaterPiece> Waters()
     {
         var squares = isle.basins.Where(b => b.Wet).GroupBy(b => (Mathf.FloorToInt(b.at.x / WaterSquare), Mathf.FloorToInt(b.at.y / WaterSquare))).Select(g => g.ToArray()).ToArray();
-        var pieces = new PoolWaterPiece[squares.Length];
-        LowWork.For(0, squares.Length, k =>
-        {
-            var stone = new PoolStone();
-            foreach (var b in squares[k]) stone.Water(isle, b, CliffKey.Near);
-            var piece = pieces[k] = new PoolWaterPiece { corners = new PoolWaterCorner[stone.corners.Count], tris = stone.tris.ToArray(), lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue };
-            for (int c = 0; c < piece.corners.Length; c++)
-            {
-                var corner = stone.corners[c];
-                piece.corners[c] = new PoolWaterCorner { at = corner.at, deep = corner.wet, old = corner.old };
-                (piece.lo, piece.hi) = (Vector3.Min(piece.lo, corner.at), Vector3.Max(piece.hi, corner.at));
-            }
-        });
+        var pieces = new PoolWaterPiece[2 * squares.Length];
+        LowWork.For(0, pieces.Length, k => pieces[k] = Laid(squares[k / 2], k % 2 == 1));
         return new List<PoolWaterPiece>(pieces);
+    }
+
+    PoolWaterPiece Laid(PoolBasin[] square, bool runs)
+    {
+        var stone = new PoolStone();
+        foreach (var b in square)
+            if (runs) stone.Veils(isle, b, CliffKey.Feet);
+            else stone.Water(isle, b, CliffKey.Feet);
+        var piece = new PoolWaterPiece { runs = runs, corners = new PoolWaterCorner[stone.corners.Count], tris = stone.tris.ToArray(), lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue };
+        for (int c = 0; c < piece.corners.Length; c++)
+        {
+            var corner = stone.corners[c];
+            piece.corners[c] = new PoolWaterCorner { at = corner.at, deep = corner.wet, old = corner.old, across = corner.across, fallen = corner.fallen };
+            (piece.lo, piece.hi) = (Vector3.Min(piece.lo, corner.at), Vector3.Max(piece.hi, corner.at));
+        }
+        return piece;
+    }
+
+    public Vector3[] Roars()
+    {
+        float Drop(PoolBasin b) => b.level - isle.Top(b.at + b.Way(0f) * (b.Edge(0f) + 1.5f), b);
+        return isle.basins.Where(b => b.Wet && !b.hangs && b.round > 6f).OrderByDescending(Drop).Take(RoarsMost).Select(b => new Vector3(b.at.x, b.level - 0.5f * Drop(b), b.at.y)).ToArray();
+    }
+
+    public FallsShape.Piece Steam()
+    {
+        var piece = new FallsShape.Piece();
+        foreach (var b in isle.basins)
+        {
+            float from = (b.at - isle.source).magnitude;
+            if (!b.Wet || b.round < 3f) continue;
+            int many = Mathf.RoundToInt(b.round * (from < 60f ? 1.1f : 0.28f));
+            for (int k = 0; k < many; k++)
+            {
+                float U(int c) => Seeded.Unit(isle.seed, b.salt, k + 1, 41950 + c);
+                var p = b.at + b.Way(6.28f * U(1)) * (b.round * 0.8f * Mathf.Sqrt(U(2)));
+                if (isle.Top(p) > b.level) continue;
+                int first = piece.at.Count;
+                for (int c = 0; c < 4; c++)
+                {
+                    piece.at.Add(new Vector3(p.x, b.level + 0.2f, p.y));
+                    piece.uv.Add(new Vector2(c is 0 or 3 ? -1f : 1f, c < 2 ? -1f : 1f));
+                    piece.more.Add(new Vector4(U(3), 2.2f + 3.4f * U(4), 7f + 8f * U(5), 3.5f + 7f * U(6)));
+                    piece.tint.Add(new Color(1f, 1f, 1f, (from < 60f ? 0.075f : 0.045f) * (0.6f + 0.8f * U(7))));
+                }
+                piece.tris.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });
+            }
+        }
+        return piece;
     }
 
     public bool WaterAt(Vector3 at, out float level)
@@ -105,6 +144,14 @@ public sealed class PoolCliffs : IBrokenRock, IPooledRock
         if (isle.OnStone(p)) return isle.Water(p, out level) && at.y > level - 4f;
         level = 0f;
         return false;
+    }
+
+    public const float Closed = 900f;
+
+    public float ByThePools(Vector2 p)
+    {
+        bool shut = isle.AnyCrag(p) && isle.Crag(new Vector3(p.x, isle.Top(p) + 1f, p.y)) > 0f || PoolWay.InTheWood(isle, p);
+        return shut ? Closed : TopAt(p.x, p.y);
     }
 
     static byte Whole(float v) => (byte)Mathf.RoundToInt(255f * Mathf.Clamp01(v));
@@ -146,6 +193,7 @@ public sealed class PoolCliffs : IBrokenRock, IPooledRock
             foreach (var (x, z) in some.tiles) stone.Cloth(isle, x, z, key.level);
             foreach (var b in some.basins)
                 if (key.level > 0 || !b.hangs) stone.Basin(isle, b, key.level);
+            if (key.level > CliffKey.Feet && some.basins.Contains(isle.last)) stone.Cairn(isle);
             foreach (var c in stone.corners) part.corners.Add(new CliffPiece.Corner { at = c.at, way = CliffPiece.Packed(c.way), look = new Color32(Whole(c.wet), Whole(c.old), (byte)(64 * c.part), Whole(c.open)) });
             part.tris.AddRange(stone.tris);
         }
