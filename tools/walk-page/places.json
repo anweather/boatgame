@@ -756,6 +756,8 @@
     "thin": 1.6,
     "small": 1.3,
     "rooms": 1,
+    "slanted": 2,
+    "drops": 0.3,
     "first": 60,
     "wood": 400
    },

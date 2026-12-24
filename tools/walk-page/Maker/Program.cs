@@ -48,7 +48,7 @@ public static partial class Program
     }
 
     static readonly HashSet<int> glowing = new();
-    static bool shipped, inside, painted, slanted;
+    static bool shipped, inside, painted, slanted, slantedFar;
     static float villageThin = 1f;
 
     public static IEnumerable<PlaceGlow> GlowsOf => PlaceList.All.SelectMany(p => p.glows).Concat(ShipScene.Glows);
@@ -92,7 +92,7 @@ public static partial class Program
         HashSet<int> glows, leaves;
         lock (lookOf) (glows, leaves) = (new HashSet<int>(glowing), lookOf.Where(l => Leafy.IsMatch(l.Key)).Select(l => l.Value).ToHashSet());
         var plain = slanted ? Outside(near, plainDrops) : Thinner.Thinned(Panels.Of(near, plainDrops, leaves.Contains, glows.Contains), PlainShare, PlainLeast, PlainMost);
-        var far = slanted ? plain : Thinner.Thinned(Panels.Of(near, FarDrops, leaves.Contains, glows.Contains, true), FarShare, FarLeast, FarMost);
+        var far = slantedFar ? plain : Thinner.Thinned(Panels.Of(near, FarDrops, leaves.Contains, glows.Contains, true), FarShare, FarLeast, FarMost);
         return new[] { near.Split(t => Shaded(near, t)), plain, far };
     }
 
@@ -196,6 +196,7 @@ public static partial class Program
         thinRooms = Said("rooms", 1f);
         plainDrops = Said("drops", PlainDrops);
         slanted = Said("slanted", 0f) > 0f;
+        slantedFar = Said("slanted", 0f) == 1f;
         var clock = Stopwatch.StartNew();
         void Took(string what) => Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "maker: {0}, {1:0.0} s", what, clock.Elapsed.TotalSeconds));
         string key = args[0], folder = args[1];

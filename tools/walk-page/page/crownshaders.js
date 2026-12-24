@@ -10,8 +10,9 @@ const float Base = -960.0, Tall = 400.0;
 float topOf(vec2 p, float lod) {
   vec2 q = p + vec2(clock * 3.2, clock * 1.1);
   vec4 broad = textureLod(puffs, q / 9100.0, max(0.0, lod - 4.0)), mid = textureLod(puffs, q / 2300.0 + 0.31, max(0.0, lod - 2.0));
-  float open = smoothstep(0.2, 0.62, broad.a), swell = broad.r * broad.r * 1.15, lump = swell * 0.62 + mid.g * mid.g * mix(0.2, 0.62, open);
-  float fine = lod > 7.0 ? 0.5 : textureLod(puffs, q / 640.0 + vec2(0.7, 0.2), lod).g;
+  float open = smoothstep(0.2, 0.62, broad.a), swell = broad.r * broad.r * 1.15, heap = mid.g * (2.0 - mid.g), lump = swell * 0.62 + (heap * heap - 0.2) * mix(0.2, 0.62, open);
+  float fine = lod > 7.0 ? 0.5 : textureLod(puffs, q / 640.0 + vec2(0.7, 0.2), lod + 1.2).g;
+  fine = fine * (2.0 - fine) - 0.18;
   lump += (fine - 0.55) * mix(0.1, 0.27, open);
   if (lod < 4.0) lump += (textureLod(puffs, q / 190.0, lod + 1.0).b - 0.5) * 0.05 * open;
   float h = Base + Tall * (lump * 1.25 - 0.08);
@@ -102,7 +103,7 @@ void main() {
   if (flash > 0.0) {
     vec2 off = (p.xz - storm.xy) / storm.z;
     float round = exp(-dot(off, off)), core = exp(-dot(off, off) * 6.0);
-    c += vec3(0.6, 0.7, 1.0) * flash * (round * (0.12 + 0.9 * deep * deep) + core * (0.5 + 2.2 * deep));
+    c += vec3(0.6, 0.7, 1.0) * flash * (round * (0.1 + 0.4 * deep * deep) + core * (0.2 + 0.55 * deep));
   }
   float away = 1.0 - exp(-max(t - 1500.0, 0.0) / 21000.0);
   c = mix(c, cloudAir(d), away);

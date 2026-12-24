@@ -119,7 +119,9 @@ public static class PeakKit
         for (int k = 0; k < 4; k++)
         {
             float a = (k - 1.5f) * 34f;
-            CrownParts.Pole(g, CrownParts.Round(m, a, Bulge(a, 0f) + 0.24f, -0.14f), CrownParts.Round(m, a * 0.7f, R * 0.25f, -deep * 0.92f) + new Vector3(0f, 0f, -R * 0.7f), 0.085f);
+            Vector3 Under(float v) => m + new Vector3(0f, 0f, -R * 0.62f * v * v) + CrownParts.Round(Vector3.zero, a, Bulge(a, -0.1f) * Mathf.Sqrt(1f - Mathf.Pow(v, 1.7f)) + 0.1f, -0.1f - deep * v);
+            g.Tube(new[] { CrownParts.Round(m, a, Bulge(a, 0f) + 0.24f, -0.14f), Under(0.2f), Under(0.42f), m + new Vector3(0.45f * R * Mathf.Sin(a * Mathf.Deg2Rad), -deep - 2.3f, -R * 1.15f) }, t => 0.13f - 0.03f * t, 7, (_, _) => CrownParts.Timber);
+            CrownParts.Lashed(g, Under(0.42f), 0.15f);
             CrownParts.Pole(g, CrownParts.Round(m, a, Bulge(a, 0f) + 0.34f, -0.12f), CrownParts.Round(m, a, 0.4f, -0.16f), 0.075f);
         }
         CrownParts.Shingles(r, g, m, high - 0.1f, h.rise, R + 0.42f, seed);

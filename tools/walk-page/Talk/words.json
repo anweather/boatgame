@@ -4366,7 +4366,10 @@
    "The first line over was a kite's. Then came the rope, then the grandmothers.",
    "The storm is under the floor. It knocks at night."
   ],
-  "bird": {},
+  "bird": {
+   "2": "A wooden bird sits by the green's wall. It has never once been called in.",
+   "4": "Somebody left a bird behind the mast. It is always looking the right way."
+  },
   "way": "Go {legs}. That's {place}.",
   "side": "Look {side}."
  },
