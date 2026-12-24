@@ -242,6 +242,17 @@ half MainLightRealtimeShadow(float3 positionWS)
     return lit / 16.0;
 }
 
+Light GetMainLight()
+{
+    Light light;
+    light.direction = _BenchSunWay.xyz;
+    light.color = _BenchSunLight.rgb;
+    light.distanceAttenuation = 1.0;
+    light.shadowAttenuation = 1.0;
+    light.layerMask = (uint)_BenchSunLight.w;
+    return light;
+}
+
 Light GetMainLight(InputData i, half4 shadowMask, AmbientOcclusionFactor ao)
 {
     Light light;
