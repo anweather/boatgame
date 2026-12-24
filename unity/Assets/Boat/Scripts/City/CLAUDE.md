@@ -1112,7 +1112,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
     part took (`GameClock.WorkerSeconds`). The ground is drawn once at the end (before C78 the square's skin was drawn
     twice: once before the market's floor was added to it).
   - **Made a few a frame (C79):** once the island is raised the meshes, colliders and objects are made as jobs within
-    `BudgetMs` (4 ms) a frame (`GameClock.RealSeconds`; at least one a frame), in phases, each nearest the eye first:
+    `BudgetMs` (2 ms since #1647, 4 when measured below) a frame (`GameClock.RealSeconds`; at least one a frame), in phases, each nearest the eye first:
     the ground's tiles, the quay, the waterfront and each building tile's far shape (its LOD the far mesh alone, which
     stands in until the near parts are made); then the near meshes (a tile's near renderers turned on and its two LODs
     set once its last is made); then the shells' and blocks' box colliders, the walked-into buildings' solid meshes (a

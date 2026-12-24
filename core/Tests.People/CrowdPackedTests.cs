@@ -7,8 +7,6 @@ using UnityEngine;
 
 public class CrowdPackedTests
 {
-    static double Now => System.Environment.TickCount64 / 1000.0;
-
     static PeopleRows Rows => new(File.ReadAllText(PeopleFiles.Shipped("people.txt")), File.ReadAllText(PeopleFiles.Shipped("parts.txt")));
 
     [Test]
@@ -39,27 +37,5 @@ public class CrowdPackedTests
             }
         }
         Assert.That(seen, Is.EquivalentTo(Enumerable.Range(0, people.Count)));
-    }
-
-    [Test]
-    public void WhatTheFrameNoLongerWorksOut()
-    {
-        var rows = Rows;
-        var people = rows.All.Where(p => PeopleFiles.Frames.ContainsKey(p.model)).ToList();
-        var models = people.Select(p => p.model).Distinct().ToList();
-        var far = models.ToDictionary(m => m, PeopleFiles.Shape);
-        var near = models.ToDictionary(m => m, m => new PersonShape(m, File.ReadAllBytes(PeopleFiles.Shipped("Whole", m + ".bytes"))));
-        double Took(System.Action work)
-        {
-            work();
-            double from = Now;
-            for (int k = 0; k < 20; k++) work();
-            return (Now - from) * 50.0;
-        }
-        double crowd = Took(() => CrowdPacked.All(far, rows, people));
-        var wholes = models.Select(m => Took(() => new PersonWhole(near[m]))).ToList();
-        int most = near.Values.Max(s => new PersonWhole(s).parts.Max(p => p.points.Length)), moves = near.Values.Max(s => new PersonWhole(s).parts[0].shapes.Count);
-        TestContext.Out?.WriteLine($"{models.Count} builds: the crowd {crowd:0.0} ms, a near body {wholes.Average():0.0} ms, {wholes.Max():0.0} at most; its largest piece {most} points, {moves} shapes of the face");
-        Assert.That(models.Count, Is.GreaterThan(3));
     }
 }

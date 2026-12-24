@@ -258,7 +258,7 @@ public class CityScene : MonoBehaviour
     }
 
     public const string LaySums = "CityScene.Lay sums on a worker", LayColliders = "CityScene.Lay colliders baked", LaySaid = "CityScene.Lay said", LayLetting = "CityScene.Lay copies to let go";
-    public const float BudgetMs = 4f, LoadingBudgetMs = 50f;
+    public const float BudgetMs = 2f, LoadingBudgetMs = 50f;
     public const int CollidersAFrame = 8;
     public const int BlocksAJob = 16;
 

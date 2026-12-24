@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// The valley isle's chemistry in play, drawn (I26b, D41): made when a player first comes within WakeBeyond of the isle (its file and the game's rules read from StreamingAssets), then stepped TicksASecond times a second of the game clock with the players' places as its characters (and a measurer's Watched place), a tick a part at a time (the plan, a chunk woken, a slice) within StepBudgetMs a frame, or StepShare of the last frame's time when frames are slow (I26c), never more than StepMostMs (I32: the valley's worst frame inside its budget, at the cost of its pace when frames are slow) ( at most MostOwedTicks owed, the rest dropped), none while Held; a part starts only if the dearest of its kind's last Remembered (a slice's kind its stage) fits what is left of the budget, or nothing has run yet this frame (I32); only on the host or a lone player (a joiner makes, steps and draws nothing, and drops a world it made alone; sharing is I27); after each step the chunks that may have changed are marked and packed (ValleyCellLook) a chunk at a time in what the step left of the budget (at least LookLeastMs), and only the changed chunks sent, SentAFrame a frame, into a texture of the whole isle's cells that the ground and its grass read (GroundCells, ValleyCells.hlsl, with the isle's place); flames and smoke at the burning and smoking cells near the eye, a few at a time every EmitsEvery, standing on the isle file's heights (the cells carry none), and one light at the fire's middle (the flame's and smoke's looks from FireLooks). The Debug page lights a fire here, wets the ground here and douses every fire (MenuRows.Debug, alone only). One a scene, made as the scene loads, wherever the valley isle is handed in.
+// The valley isle's chemistry in play, drawn (I26b, D41): made on a worker when a player first comes within MakesBeyond of the isle (its file and the game's rules read from StreamingAssets; #1647) and begun within WakeBeyond, then stepped TicksASecond times a second of the game clock with the players' places as its characters (and a measurer's Watched place), a tick a part at a time (the plan, a chunk woken, a slice) within StepBudgetMs a frame, or StepShare of the last frame's time when frames are slow (I26c), never more than StepMostMs (I32: the valley's worst frame inside its budget, at the cost of its pace when frames are slow) ( at most MostOwedTicks owed, the rest dropped), none while Held; a part starts only if the dearest of its kind's last Remembered (a slice's kind its stage) fits what is left of the budget, or nothing has run yet this frame (I32); only on the host or a lone player (a joiner makes, steps and draws nothing, and drops a world it made alone; sharing is I27); after each step the chunks that may have changed are marked and packed (ValleyCellLook) a chunk at a time in what the step left of the budget (at least LookLeastMs), and only the changed chunks sent, SentAFrame a frame, into a texture of the whole isle's cells that the ground and its grass read (GroundCells, ValleyCells.hlsl, with the isle's place); flames and smoke at the burning and smoking cells near the eye, a few at a time every EmitsEvery, standing on the isle file's heights (the cells carry none), and one light at the fire's middle (the flame's and smoke's looks from FireLooks). The Debug page lights a fire here, wets the ground here and douses every fire (MenuRows.Debug, alone only). One a scene, made as the scene loads, wherever the valley isle is handed in.
 public class ValleyChemShown : MonoBehaviour
 {
-    public const float TicksASecond = 6f, EmitsEvery = 0.1f, FlamesWithin = 300f, WakeBeyond = 600f, HereAhead = 5f;
+    public const float TicksASecond = 6f, EmitsEvery = 0.1f, FlamesWithin = 300f, WakeBeyond = 600f, MakesBeyond = 1800f, HereAhead = 5f;
     public const double StepBudgetMs = 3.0, StepMostMs = 4.0, StepShare = 0.15, LongestFrameMs = 200.0, LookLeastMs = 0.5;
     public const int Remembered = 16, Stages = 11, MostOwedTicks = 2, FiveMinutes = 1800, FlamesAtOnce = 70, SmokesAtOnce = 5, SentAFrame = 24, WetReach = 5, WetPower = 6;
 
@@ -108,10 +109,10 @@ public class ValleyChemShown : MonoBehaviour
         Valley.HomeHour = Warmth.HomeHour;
     }
 
-    bool AnyNear()
+    bool AnyNear(float beyond)
     {
         foreach (var p in places)
-            if ((p - IslandPlan.ValleyCentre).magnitude < IslandPlan.ValleyReach + WakeBeyond) return true;
+            if ((p - IslandPlan.ValleyCentre).magnitude < IslandPlan.ValleyReach + beyond) return true;
         return false;
     }
 
@@ -126,8 +127,8 @@ public class ValleyChemShown : MonoBehaviour
         Gather();
         if (Valley == null)
         {
-            if (!AnyNear()) return;
-            Make();
+            if (!AnyNear(MakesBeyond) || !MadeAhead() || !AnyNear(WakeBeyond)) return;
+            Begun();
         }
         if (!Held) Slices();
         Looks();
@@ -247,35 +248,111 @@ public class ValleyChemShown : MonoBehaviour
         if (Valley.Finish()) Stepped();
     }
 
+    sealed class Worked
+    {
+        public ValleyChemistry valley;
+        public ValleyCellLook look;
+        public byte[] blank;
+        public double seconds;
+    }
+
+    Task<Worked> working;
+    Worked worked;
+    int laid;
+
+    static Worked Work(string rules, string isle)
+    {
+        double began = GameClock.WorkerSeconds;
+        var o = new Worked { valley = ValleyChemistry.Read(rules, isle) };
+        o.look = new ValleyCellLook(o.valley);
+        o.blank = new byte[o.valley.cells.W * o.valley.cells.H * ValleyCellLook.Channels];
+        o.seconds = GameClock.WorkerSeconds - began;
+        return o;
+    }
+
+    static string Rules => Path.Combine(Application.streamingAssetsPath, "Chemistry");
+
+    static string Isle => Path.Combine(Application.streamingAssetsPath, "ValleyIsle");
+
+    bool MadeAhead()
+    {
+        if (worked == null)
+        {
+            if (working == null)
+            {
+                string rules = Rules, isle = Isle;
+                working = LowWork.Run(() => Work(rules, isle));
+            }
+            if (GameClock.Scripted) working.Wait();
+            if (!working.IsCompleted) return false;
+            worked = working.GetAwaiter().GetResult();
+            working = null;
+            laid = 0;
+        }
+        do
+            if (Lay()) return true;
+        while (GameClock.Scripted);
+        return false;
+    }
+
+    bool Lay()
+    {
+        if (laid >= 3) return true;
+        using var cost = Cost.Of("ValleyChemShown.Lay");
+        switch (laid++)
+        {
+            case 0:
+                if (cells != null) break;
+                int w = worked.valley.cells.W, h = worked.valley.cells.H;
+                cells = new Texture2D(w, h, TextureFormat.RGBA32, false, true) { name = "Valley cells", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+                cells.SetPixelData(worked.blank, 0);
+                unsent = true;
+                break;
+            case 1:
+                if (unsent) cells.Apply(false, true);
+                else Graphics.CopyTexture(Blank(cells.width, cells.height), cells);
+                unsent = false;
+                break;
+            default:
+                if (flames == null) Parts();
+                break;
+        }
+        return false;
+    }
+
+    bool unsent;
+
     public void Make()
     {
         using var cost = Cost.Of("ValleyChemShown.Make");
-        double began = GameClock.WorkerSeconds;
-        Valley = ValleyChemistry.Read(Path.Combine(Application.streamingAssetsPath, "Chemistry"), Path.Combine(Application.streamingAssetsPath, "ValleyIsle"));
-        Look = new ValleyCellLook(Valley);
+        working = null;
+        worked = Work(Rules, Isle);
+        laid = 0;
+        while (!Lay()) { }
+        Begun();
+    }
+
+    void Begun()
+    {
+        Valley = worked.valley;
+        Look = worked.look;
+        MadeSeconds = worked.seconds;
+        worked = null;
+        Gather();
         int w = Valley.cells.W, h = Valley.cells.H;
-        if (cells == null)
-        {
-            cells = new Texture2D(w, h, TextureFormat.RGBA32, false, true) { name = "Valley cells", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
-            cells.SetPixelData(new byte[w * h * ValleyCellLook.Channels], 0);
-            cells.Apply(false, true);
-        }
-        else Graphics.CopyTexture(Blank(w, h), cells);
         owed.Clear();
         owing.Clear();
         float m = Valley.CellMetres;
         var west = IslandPlan.ValleyCentre.x - w * m * 0.5f;
         var north = IslandPlan.ValleyCentre.y + h * m * 0.5f;
         GroundCells.Show(cells, west, north, w * m, h * m);
-        if (flames == null) Parts();
         flames.Clear();
         blaze.Clear();
         smoke.Clear();
         columns.Clear();
-        MadeSeconds = GameClock.WorkerSeconds - began;
         Steps = 0;
         due = 0f;
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "VALLEY CHEM made: {0} x {1} cells, {2} chunks, in {3:0.00} s; copy texture {4}", w, h, Valley.world.ChunkCoords.Count, MadeSeconds, SystemInfo.copyTextureSupport));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "VALLEY CHEM made: {0} x {1} cells, {2} chunks, in {3:0.00} s on a worker; copy texture {4}", w, h, Valley.world.ChunkCoords.Count, MadeSeconds, SystemInfo.copyTextureSupport));
     }
 
     static Texture2D Blank(int w, int h)

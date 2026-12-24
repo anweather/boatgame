@@ -1,8 +1,9 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// An island's ground (T79): its heights, colours and looks worked out off the main thread with its vertices packed there as the mesh holds them, so raising it on the main thread is one copy into the mesh.
+// An island's ground (T79): its heights, colours and looks worked out off the main thread with its vertices packed there as the mesh holds them, so raising it on the main thread is one copy into each mesh, as many a frame as InParts.PartMs holds (#1647).
 public sealed partial class GroundStep : RaisingStep
 {
     public sealed partial class Made
@@ -141,14 +142,34 @@ public sealed partial class GroundStep : RaisingStep
         return mesh;
     }
 
-    public override void Raise(RaisedIsland island)
+    public override IEnumerable RaiseInParts(RaisedIsland island)
     {
         var g = island.Of<Made>();
         var material = island.owner.material;
+        var turn = InParts.Turn();
         if (g.drawn == null) g.mesh = PackedMesh("Island", g);
-        g.solids = Tiles(g);
+        int cut = g.tiles?.Length ?? 0;
+        g.solids = new Mesh[(cut > 0 ? cut : 1) + (g.skin != null ? 1 : 0)];
+        if (cut == 0) g.solids[0] = g.mesh;
+        for (int k = 0; k < cut; k++)
+        {
+            if (turn.Spent)
+            {
+                yield return null;
+                turn.Again();
+            }
+            var solid = g.solids[k] = new Mesh { name = $"Island, tile {k + 1} of {cut}", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
+            solid.SetVertices(g.tiles[k].verts);
+            foreach (var _ in InParts.Indexed(solid, g.tiles[k].tris, g.bounds, turn)) yield return null;
+        }
+        g.tiles = null;
         if (g.skin != null)
         {
+            if (turn.Spent)
+            {
+                yield return null;
+                turn.Again();
+            }
             g.fine = RaisedIsland.MakeMesh("Island, fine", g.skin.verts, g.skin.normals, g.skin.colors, g.skin.tris);
             if (g.skinLooks != null)
             {
@@ -157,18 +178,20 @@ public sealed partial class GroundStep : RaisingStep
             }
             g.fine.RecalculateBounds();
             island.near.Add(RaisedIsland.Part(island.root.transform, "Ground, fine", g.fine, material));
-            var solids = new Mesh[g.solids.Length + 1];
-            System.Array.Copy(g.solids, solids, g.solids.Length);
-            solids[^1] = g.fine;
-            g.solids = solids;
+            g.solids[^1] = g.fine;
         }
         g.packed = null;
         g.packedLooks = null;
         if (g.drawn != null)
         {
             g.drawnMeshes = new Mesh[g.drawn.Length];
-            for (int k = 0; k < g.drawn.Length; k++)
+            for (int k = 0; k < g.drawnMeshes.Length; k++)
             {
+                if (turn.Spent)
+                {
+                    yield return null;
+                    turn.Again();
+                }
                 var t = g.drawn[k];
                 g.drawnMeshes[k] = PackedMesh($"Island, drawn {k + 1} of {g.drawn.Length}", t.packed, t.packedLooks, t.tris, t.bounds);
                 var part = RaisedIsland.Part(island.root.transform, $"Ground {k + 1}", g.drawnMeshes[k], material);
@@ -190,10 +213,23 @@ public sealed partial class GroundStep : RaisingStep
         g.tris = null;
     }
 
-    public static void RaiseFar(RaisedIsland island)
+    public static IEnumerable FarInParts(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        g.far = RaisedIsland.MakeMesh("Island, far", g.farVerts, g.farNormals, g.farColors, g.farTris, g.farLooks, g.farOvers);
+        var turn = InParts.Turn();
+        g.far = new Mesh { name = "Island, far", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
+        g.far.SetVertices(g.farVerts);
+        var hands = new System.Action[] { () => g.far.SetNormals(g.farNormals), () => g.far.SetColors(g.farColors), () => { if (g.farLooks != null) g.far.SetUVs(1, g.farLooks); }, () => { if (g.farOvers != null) g.far.SetUVs(2, g.farOvers); } };
+        foreach (var hand in hands)
+        {
+            if (turn.Spent)
+            {
+                yield return null;
+                turn.Again();
+            }
+            hand();
+        }
+        foreach (var _ in InParts.Indexed(g.far, g.farTris, Round(g.farVerts), turn)) yield return null;
         var farGround = RaisedIsland.Part(island.root.transform, "Ground, far", g.far, island.owner.material);
         island.far.Add(farGround);
         g.farPart = farGround;
@@ -203,25 +239,20 @@ public sealed partial class GroundStep : RaisingStep
         g.farLooks = g.farOvers = null;
     }
 
-    static Mesh[] Tiles(Made g)
+    static Bounds Round(Vector3[] points)
     {
-        if (g.tiles == null) return new[] { g.mesh };
-        var solids = new Mesh[g.tiles.Length];
-        for (int k = 0; k < solids.Length; k++)
+        Vector3 low = points[0], high = points[0];
+        foreach (var p in points)
         {
-            var t = g.tiles[k];
-            solids[k] = new Mesh { name = $"Island, tile {k + 1} of {solids.Length}", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
-            solids[k].SetVertices(t.verts);
-            solids[k].SetIndices(t.tris, MeshTopology.Triangles, 0, false);
-            solids[k].bounds = g.bounds;
+            low = Vector3.Min(low, p);
+            high = Vector3.Max(high, p);
         }
-        g.tiles = null;
-        return solids;
+        return new Bounds((low + high) * 0.5f, high - low);
     }
 
     public override IEnumerable<Mesh> Solids(RaisedIsland island) => island.Of<Made>().solids;
 
-    public override void Collide(RaisedIsland island)
+    public override IEnumerable CollideInParts(RaisedIsland island)
     {
         island.colliders.Clear();
         var solids = island.Of<Made>().solids;
@@ -231,8 +262,14 @@ public sealed partial class GroundStep : RaisingStep
             on = new GameObject("Ground, solid") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
             on.transform.SetParent(island.ground.transform, false);
         }
+        var turn = InParts.Turn();
         foreach (var solid in solids)
         {
+            if (turn.Spent)
+            {
+                yield return null;
+                turn.Again();
+            }
             var c = on.AddComponent<MeshCollider>();
             c.sharedMesh = solid;
             island.colliders.Add(c);

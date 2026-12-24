@@ -30,8 +30,8 @@ body holds (the world's `IceBody`, `IceMelt`), nor the far view's islands.
   (`_IceWall`, read by `Sea/Shaders/Sea.shader`: the sea greys and cools from 30 km).
 - **The wall made off the frame's thread (T181):** each time the eye has sailed `IceWall.MoveBy` along it, the wall's
   strip, shelter, dents, normals, brash, surge and mist are worked out by `IceWallMake` (plain, in the core) on a worker
-  from a copy of what they read; `IceWallDrawn` hands the finished lists to the meshes when it lands (4 to 6 ms) and
-  draws the old wall until then. Only a scripted run waits for the first make, and a new seed for its own.
+  from a copy of what they read; `IceWallDrawn` hands the finished lists to spare meshes a list a frame (`Hands`, #1647; at once they took
+  4 to 6 ms) and draws the old wall until the last, when all are swapped together. Only a scripted run waits for the first make, and a new seed for its own.
 - **Gathered by hand (W24, plain, not in play yet):** `IceGather`: which piece or face a hand reaches (`Reaches`, `FaceAt`), the
   blows a block takes by what is held (`Blows`: drift 6, the face 4, a face cracking or fresh from a fall 2 with a point; twice that with a
   blunt thing; below 0 it cannot) and the block (`FromDrift`, `FromFace`); small brash is lifted whole. `IceTaken` counts the blocks each piece has given;

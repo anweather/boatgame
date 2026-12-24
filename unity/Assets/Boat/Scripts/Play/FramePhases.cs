@@ -15,7 +15,8 @@ public static partial class FramePhases
     public static long Began { get; private set; }
     public static double Ms { get; private set; }
     public static string Dearest { get; private set; } = "";
-    public static double LongerThan = 10.0;
+    public static double LongerThan = 10.0, LongestSoFar;
+    static bool measured;
 
     public static double Phase(int i) => last[i];
 
@@ -71,7 +72,7 @@ public static partial class FramePhases
             Ms = (now - frameStart) * tick;
             Steps = steps;
             Began = frameStart;
-            Dearest = Cost.InAFrame(ref costsAt, 4, 0.5, Ms > LongerThan);
+            Dearest = Cost.InAFrame(ref costsAt, 4, 0.5, Ms > (measured ? LongerThan : System.Math.Max(LongerThan, LongestSoFar)));
             if (stallCounting > 0 && --stallCounting == 0)
             {
                 StepsAfterStall = Steps;

@@ -94,7 +94,7 @@ public static class CommandLine
         new("-fog-drifts", "sky", "on (D65); -not fog-drifts: the inside of a fog one flat grey, as before (a number after it: the strength from 0 to 1)"),
         new("-foam-torn", "sea", "on (D65); -not foam-torn: the foam as before (a number after it: the strength)"),
         new("-fog-in", "sky", "unset: the weather's own"),
-        new("-frame-watch", "measure", "off: no FRAME SLOW lines", "#1288"),
+        new("-frame-watch", "measure", "off: no FRAME SLOW lines (a number after it, 0.02: the seconds a frame is slow from, 0.3 when none)", "#1288"),
         new("-gc-slice", "player", "1 ms (Collector.SliceMs)"),
         new("-glow-held", "world", "off: a glow on the mast in each lit spell of the clock, each its own sign", "#1343"),
         new("-gust-spares-lowered", "land", "1: on"),
