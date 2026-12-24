@@ -34,7 +34,7 @@ public static class HollowLaying
     public static IReadOnlyList<TownPerson>[] Parted(IReadOnlyList<TownPerson> folk)
     {
         var parts = new List<IReadOnlyList<TownPerson>> { folk.Where(p => p.Walks).ToArray() };
-        foreach (var cell in folk.Where(p => !p.Walks).GroupBy(p => (Mathf.FloorToInt(p.who.at.x / FolkCell), Mathf.FloorToInt(p.who.at.z / FolkCell))).OrderBy(g => g.Key))
+        foreach (var cell in folk.Where(p => !p.Walks).GroupBy(p => (Mathf.FloorToInt(p.who.at.x / FolkCell), Mathf.FloorToInt(p.who.at.z / FolkCell))).OrderBy(g => g.Key.Item1).ThenBy(g => g.Key.Item2))
             foreach (var part in cell.Select((p, i) => (p, i)).GroupBy(c => c.i / FolkInAPart)) parts.Add(part.Select(c => c.p).ToArray());
         return parts.ToArray();
     }
