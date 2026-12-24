@@ -503,7 +503,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         var hand = handNow;
         hand[0] = intent.left;
         hand[1] = intent.right;
-        FreeArms = FreeHands.Open(testFree ?? FreeHands.From(intent.left, intent.upLeft, intent.right, intent.upRight), Holding[0] == null && Holding[1] == null && Carrying == 0 && !CarriedElse.Now.Both && !Digging && HangingOn == null && Pulling == null && !Swimming, AimsAtSomething);
+        FreeArms = FreeHands.Open(testFree ?? FreeHands.From(intent.left, intent.upLeft, intent.right, intent.upRight), Holding[0] == null && Holding[1] == null && Carrying == 0 && !CarriedElse.Now.Both && !Digging && HangingOn == null && Pulling == null && (!Swimming || SwumPlace.Now != null), AimsAtSomething);
+        if (Swimming) FreeArms = FreeHands.OnlyRaised(FreeArms);
         FreeArms = FreeHands.Without(FreeArms, PurseHand);
         bool jump = intent.jump, rest = intent.rest;
         rest = SittingTogether.TakesTheKey(rest, Rest.Seated(Pose), ref move);

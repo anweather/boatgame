@@ -1213,6 +1213,7 @@
     <Compile Include="$(Game)City/Game/Deep/DeepCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Deep/DeepFishes.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Deep/DeepFolk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Deep/DeepHands.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Deep/DeepFolkKept.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Deep/DeepFolkTold.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Deep/ThirdFolk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

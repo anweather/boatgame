@@ -13,8 +13,17 @@ const page = JSON.parse(read('tools/walk-page/Talk/words.json'));
 export const books = [
   { id: 'peak', title: 'The city above the clouds', says: 'peak/says/hanging.txt', from: ['peak-hanging', 'peak'], lead: 'Thirty-two people of the hanging side. A hand is held out at ten edges before anybody speaks.' },
   { id: 'hollow', title: 'The city in the cave', says: 'hollow/says/town.txt', from: ['hollow'], lead: 'They speak low, and ask for your light. No day comes in: they live by the drip and by the one beam.' },
-  { id: 'deep', title: 'The city under the sea', says: 'deep/says/hands.txt', from: ['deep'], lead: 'Nobody speaks here. What stands below is what their hands do.' },
 ];
+
+const kinds = { '': 'Anybody', herder: 'A herder', 'gossip-round': 'Semma, who knows it first', 'gossip-long': 'Ilu, who knows it better', child: 'A child', elder: 'An old one', deepling: 'One born in the deep', grower: 'A grower of houses', keeper: 'One who carries air down', father: 'A father', small: 'The smallest' };
+const acts = { Points: 'points', Shrugs: 'lifts the shoulders', Hears: 'listens', Lights: 'throws both arms up', Heart: 'a hand on the breastbone', Over: 'turns upside down', Leans: 'leans back on the water', Darts: 'darts off and back', Shakes: 'shakes out a cloth', 'DeepFolk.Bell': 'holds out a bell of air', 'DeepFolk.Still': 'hangs quite still' };
+const feels = { Calm: 'calm', Glad: 'glad, the skin lights', Afraid: 'afraid, the skin goes pale', Angry: 'angry, the skin goes dark', Joke: 'a joke, lights hop up it' }, hours = { Day: 'by day', Dusk: 'at dusk', Storm: 'in a storm' };
+
+export function hands() {
+  const code = read('unity/Assets/Boat/Scripts/City/Game/Deep/DeepHands.cs'), all = [...code.matchAll(/new\((Everybody|"[\w-]+"), ([\w.]+), DeepFeeling\.(\w+), "([^"]+)"(?:, When\.(\w+))?/g)].map(([, who, act, feel, means, at]) => ({ who: who === 'Everybody' ? '' : who.slice(1, -1), act: acts[act], feel: feels[feel], means, at: hours[at] }));
+  const by = Object.entries(kinds).map(([kind, name]) => `<article><h3>${name}</h3><ul>${all.filter((s) => s.who === kind).map((s) => `<li class=new>${h(s.means)} <i>${[s.act, s.feel, s.at].filter(Boolean).join('; ')}</i></li>`).join('\n')}</ul></article>`).join('');
+  return { count: all.length, body: `<h2 id=deep>The city under the sea</h2><p class=lead>Nobody speaks here, and no words are shown. A raised hand is half of their own greeting: they answer with the whole of it, both hands open, and go on in signs while yours stays up. Each line below is only what the sign means; the small words are what one sees.</p>${by}` };
+}
 
 const words = { dawn: 'before light', work: 'at work', noon: 'noon', evening: 'evening', night: 'night', day: 'by day', wind: 'wind rising', storm: 'storm', fog: 'fog', rain: 'rain', calm: 'no wind', after: 'after a storm', hello: 'when you come', bye: 'as you go', often: 'often', old: 'the old', child: 'a child', any: '' };
 const came = { basket: 'you came up by the basket', lip: 'you stood on the Lip', fell: 'you fell off', rode: 'you sat out a storm', afloat: 'your ship is afloat', dark: 'you came through the dark', gate: 'you found the water gate', shout: 'you shouted in the Shout' };
@@ -45,6 +54,10 @@ export function book() {
     }
     count += all.length;
   }
+  const signs = hands();
+  body += signs.body;
+  count += signs.count;
+  fresh += signs.count;
   const html = `<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width"><title>What the three cities say</title>
 <style>body{font:17px/1.5 Georgia,serif;background:#f6f3ec;color:#2b2925;margin:0 auto;max-width:72rem;padding:1.5rem}h1{font-size:2rem;margin:.2em 0}h2{margin:2.2em 0 .2em;border-top:1px solid #cfc7b6;padding-top:1em}article{break-inside:avoid;margin:0 0 1.6em}h3{margin:0}.who{margin:.1em 0 .5em;color:#6b6456;font-size:.92em}ul{margin:0;padding:0;list-style:none}li{margin:.28em 0;padding-left:.8em;border-left:3px solid transparent}li.new{border-left-color:#4a6fa5}i{color:#7d7565;font-size:.82em;margin-left:.35em}.lead{max-width:46rem}@media(min-width:60rem){main{columns:2;column-gap:3rem}h2,.lead{column-span:all}}</style>
 <h1>What the three cities say</h1><p class=lead>Every line somebody can say to you in the game, by city and person; the small words tell when. A <span style="border-left:3px solid #4a6fa5;padding-left:.5em">blue edge</span> marks a line written since the web pages: a draft for you to strike or keep. The others are the pages' own, word for word.</p><main>${body}</main></html>\n`;

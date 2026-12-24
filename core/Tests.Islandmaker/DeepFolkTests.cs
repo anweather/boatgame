@@ -6,7 +6,7 @@ using UnityEngine;
 // The people of the city under the sea in the game (DeepFolk, brief 361), on a small cast made by hand: by day at their work, by night in their beds, and never put elsewhere while one looks.
 public class DeepFolkTests
 {
-    static readonly string[] Acts = { DeepFolk.Still, DeepFolk.Asleep, DeepFolk.Greeting, DeepFolk.Swimming, DeepFolk.Bell, DeepFolk.Load, "taking it badly", "shouting, arms flung", "shouting, pointing at it", "leading by the wrist" };
+    static readonly string[] Acts = { DeepFolk.Still, DeepFolk.Asleep, DeepFolk.Greeting, DeepFolk.Swimming, DeepFolk.Bell, DeepFolk.Load, "taking it badly", "shouting, arms flung", "shouting, pointing at it", "leading by the wrist", DeepHands.Points, DeepHands.Shrugs, DeepHands.Hears, DeepHands.Lights, DeepHands.Heart, DeepHands.Over, DeepHands.Leans, DeepHands.Darts, DeepHands.Shakes };
 
     static DeepPerson One(int number, Vector3 at) => new() { number = number, day = new DeepLying { at = at } };
 
@@ -15,7 +15,7 @@ public class DeepFolkTests
         cast = new DeepCast { souls = souls, carried = new DeepPerson[0], playing = new DeepPerson[0], walking = new DeepPerson[0], feeder = One(90, Vector3.zero), driver = One(91, Vector3.zero), helper = One(92, Vector3.zero), bows = new DeepBow[0], pens = new Vector4[0] };
         var build = new DeepFolkKept.Build { name = "one", height = 1.7f, eyeHigh = 1.6f, clips = Acts.Select((a, i) => new DeepFolkKept.Clip { act = a, row = i * 2, frames = 2, loops = true, seconds = 1f }).ToArray(), rows = Acts.Length * 2 };
         build.bones = new ushort[build.rows * 27 * 8];
-        return new DeepFolk(new DeepFolkKept { bones = 27, builds = new[] { build }, cast = cast }, new DeepSolid { lines = new Vector3[0][] });
+        return new DeepFolk(new DeepFolkKept { bones = 27, builds = new[] { build }, cast = cast }, new DeepSolid { lines = new Vector3[0][] }, (_, _) => true);
     }
 
     static readonly Vector3 Far = new(0f, 0f, -20f), Toward = Vector3.forward;
@@ -106,5 +106,92 @@ public class DeepFolkTests
         }
         Assert.That(Acts[cast.helper.act], Is.EqualTo("leading by the wrist"));
         Assert.That(Vector3.Distance(cast.helper.now.at, hand.eye), Is.LessThan(1.2f));
+    }
+
+    static DeepFolk Raised(DeepPerson[] souls, Vector3 eye, Vector3 way, float seconds, float h, bool storm, List<string> signs, int evening = 3, bool raised = true)
+    {
+        var folk = Town(out _, souls);
+        folk.Goes(0f, 0.1f, h, eye, way);
+        string last = null;
+        for (float t = 0.1f; t < seconds; t += 0.1f)
+        {
+            folk.Raises(raised, evening, h, storm, eye, way, 0.1f);
+            folk.Goes(t, 0.1f, h, eye, way);
+            string now = folk.Hands.Greets ? "greets" : folk.Hands.Says?.means;
+            if (now != null && now != last) signs.Add(now);
+            last = now;
+        }
+        return folk;
+    }
+
+    [Test]
+    public void ARaisedHandIsAnsweredWithBothAndThenInSignsNoneTwice()
+    {
+        var p = One(0, new Vector3(0f, 0f, 6f));
+        var signs = new List<string>();
+        var folk = Raised(new[] { p }, new Vector3(0f, 1f, 0f), Vector3.forward, 60f, 0f, false, signs);
+        Assert.That(signs[0], Is.EqualTo("greets"));
+        Assert.That(signs.Count, Is.GreaterThan(3));
+        CollectionAssert.AllItemsAreUnique(signs);
+        Assert.That(folk.Met, Is.SameAs(p), "six metres off, and it is they who answer");
+        Assert.That(p.now.yaw, Is.EqualTo(Mathf.PI).Within(0.1f).Or.EqualTo(-Mathf.PI).Within(0.1f));
+    }
+
+    [Test]
+    public void NobodyAnswersAHandThatIsNotUpNorInTheirSleepNorBehindOne()
+    {
+        var signs = new List<string>();
+        Raised(new[] { One(0, new Vector3(0f, 0f, 6f)) }, new Vector3(0f, 1f, 0f), Vector3.forward, 5f, 0f, false, signs, raised: false);
+        Raised(new[] { One(0, new Vector3(0f, 0f, 6f)) }, new Vector3(0f, 1f, 0f), Vector3.back, 5f, 0f, false, signs);
+        var sleeps = One(0, new Vector3(0f, 0f, 6f));
+        (sleeps.hasBed, sleeps.bed, sleeps.asleep, sleeps.away) = (true, sleeps.day, false, false);
+        var folk = Town(out _, sleeps);
+        folk.Goes(0f, 0.1f, 0.95f, Far, Vector3.back);
+        folk.Goes(1f, 0.1f, 0.95f, Far, Vector3.back);
+        Assert.That(sleeps.asleep, Is.True);
+        folk.Raises(true, 3, 0.95f, false, new Vector3(0f, 1f, 0f), Vector3.forward, 0.1f);
+        Assert.That(folk.Hands.Whom, Is.Null);
+        Assert.That(signs, Is.Empty);
+    }
+
+    [Test]
+    public void WhatHandsSayFitsTheHourAndTheWaterOverhead()
+    {
+        List<string> By(float h, bool storm)
+        {
+            var signs = new List<string>();
+            Raised(new[] { One(0, new Vector3(0f, 0f, 6f)) }, new Vector3(0f, 1f, 0f), Vector3.forward, 40f, h, storm, signs);
+            return signs;
+        }
+        Assert.That(By(0f, true)[1], Does.StartWith("The big water"));
+        Assert.That(By(0f, false), Has.None.StartsWith("The big water").And.None.StartsWith("The lamps"));
+        Assert.That(By(0.5f, false)[1], Does.StartWith("The lamps"));
+    }
+
+    [Test]
+    public void EveryKindOfPersonHasThreeSignsOfTheirOwnAndNoneIsLikeAnother()
+    {
+        foreach (var kind in new[] { "herder", "gossip-round", "gossip-long", "child", "elder", "deepling", "grower", "keeper", "father", "small" }) Assert.That(DeepHands.All.Count(s => s.who == kind), Is.EqualTo(3), kind);
+        CollectionAssert.AllItemsAreUnique(DeepHands.All.Select(s => s.means));
+        foreach (var s in DeepHands.All) Assert.That(System.Text.RegularExpressions.Regex.Matches(s.means, @"[.?!]+(\s|$)").Count, Is.InRange(1, 2), s.means);
+    }
+
+    [Test]
+    public void WhoIsAngryIsLeftAloneAndLoweringTheHandEndsIt()
+    {
+        var p = One(0, new Vector3(0f, 0f, 6f));
+        p.usual = DeepFeeling.Angry;
+        var signs = new List<string>();
+        Raised(new[] { p }, new Vector3(0f, 1f, 0f), Vector3.forward, 6f, 0f, false, signs);
+        Assert.That(signs, Is.Empty);
+        var q = One(0, new Vector3(0f, 0f, 6f));
+        var folk = Raised(new[] { q }, new Vector3(0f, 1f, 0f), Vector3.forward, 6f, 0f, false, signs);
+        for (float t = 6f; t < 14f; t += 0.1f)
+        {
+            folk.Raises(false, 3, 0f, false, new Vector3(0f, 1f, 0f), Vector3.forward, 0.1f);
+            folk.Goes(t, 0.1f, 0f, new Vector3(0f, 1f, 0f), Vector3.forward);
+        }
+        Assert.That(folk.Hands.Whom, Is.Null);
+        Assert.That(Acts[q.act], Is.EqualTo(DeepFolk.Still));
     }
 }

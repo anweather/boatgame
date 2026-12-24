@@ -208,6 +208,9 @@ chair, the line and the last seat). The host decides and tells a line of numbers
 - **Floors:** a town that hangs has people over each other's heads: `TalkSettings.Apart` puts anybody more than 2.6 m up or down out of reach. Give `high` to every `Hearer` and `TalkStand` of such a town.
 - **The mountain's weather** (`PeakTold.OverTheClouds`): rain and fog at sea are fair up there. So its lines for rain and fog are not said until something tells the talk that cloud is in the street.
 
+- **The city in the cave** (`Hollow/HollowTold.cs`): the named twenty-four are whoever stands nearest their place in the kept file; everybody else gets a number and the city's lines. A `stranger:` line of `says.txt` is what is asked at an edge.
+- **Under the sea nobody speaks** (`Deep/DeepHands.cs`): a raised hand is answered in signs, an act and a feeling. A new act must be in `Says` of `tools/deep-page/folk.mjs` and the people's file made again; one the file lacks is not done, and nothing breaks.
+
 ## Hold the rope in the city above the clouds (`-hold-the-rope` beside `-town peak-hanging`, off; brief 389)
 
 `Games/RopeRound` (the rope, her, the fall) and `Games/RopeKeeping` (who of the crew holds, who is out, the next days) decide; `Peak/RopeInPlay` is the one component. Shown by plain sums: `RopeFolk` (her, three children, on `RopeBody`), `RopeLines` (every rope as

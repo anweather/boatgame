@@ -122,7 +122,7 @@ export async function made() {
   return { deep, folk, lives: new Lives(deep, folk), Round, Errands, by: { ...moves, ...turns, Open: reef.Open, Person: reef.Person } };
 }
 
-const Asleep = 'asleep, wrapped in a leaf', Always = ['hanging still', 'greeting'], Moves = ['swimming', 'darting', 'turning', 'holding out a bell', 'carrying a load'], Quarrel = ['shouting, pointing at it', 'shouting, arms flung', 'taking it badly'];
+const Asleep = 'asleep, wrapped in a leaf', Always = ['hanging still', 'greeting'], Says = ['pointing the way, standing', 'shrugging, standing', 'listening', 'glad, all of it', 'a hand on the breastbone', 'upside down, not noticing', 'sitting in a current'], Moves = ['swimming', 'darting', 'turning', 'holding out a bell', 'carrying a load'], Quarrel = ['shouting, pointing at it', 'shouting, arms flung', 'taking it badly'];
 
 function thirds(folk, by) {
   const one = (name, act, more) => Object.assign(new by.Person(folk, name, more), { act, rests: act, at: [0, 0, 0], yaw: 0, tilt: 0, pose: '' });
@@ -135,7 +135,7 @@ export function written({ deep, folk, lives, Round, Errands, by }) {
   const to = new Told(), helper = new by.Person(folk, 'gossip-long', { off: 1 }), all = [...lives.souls, ...lives.carried, ...lives.playing, ...lives.walking, lives.feeder, lives.driver, helper], third = thirds(folk, by), acts = folk.builds.map(() => new Set());
   const does = (p, ...a) => a.forEach((x) => acts[p.build].add(x));
   for (const p of all) does(p, p.act, p.rests ?? p.act);
-  for (const p of lives.souls) if (!p.b.ours) does(p, ...Always);
+  for (const p of lives.souls) if (!p.b.ours) does(p, ...Always, ...Says);
   for (const p of lives.souls) if (p.bed) does(p, Asleep);
   for (const p of lives.souls) if (p.errand) does(p, 'carrying a load', 'holding out a bell', 'swimming');
   for (const p of lives.souls) if (p.pose.startsWith('quarrels')) does(p, ...Quarrel);

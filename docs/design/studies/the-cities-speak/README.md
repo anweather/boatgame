@@ -1,4 +1,4 @@
-# The people of the three cities speak in the game
+# The people of the three cities in the game: two speak, one has hands
 
 Brief 415. **Every line to read, by city and person: [book.html](book.html)**, about ten minutes. A blue edge marks a line written since the web pages: a draft, to strike or keep.
 
@@ -27,6 +27,22 @@ Start: `-city-in-the-cave`. All 457 whom its file holds answer. Twenty-four of t
 
 Those who gather round the chair in the Light are of another making (`ChairFolk`) and still say nothing but the old one's sentence.
 
+## The city under the sea
+
+Start: `-city-under-the-sea`. **Its people's file must be made again** for the new signs (`node tools/make/deep.mjs file`, two minutes; 13.8 MB, 1.3 more than before). With the old file they still answer, with the greeting and the colour of the skin.
+
+Nobody speaks and no words are shown. In play a hand can now be raised under water; before, a swimmer had no free hands.
+
+| What to do | What must be there |
+|---|---|
+| look at somebody within nine metres and raise a hand | they turn to you and give the whole greeting: both hands open, the skin lit |
+| keep it up | every four seconds another sign: a hand on the breastbone, a finger toward the surface, lifted shoulders with lights hopping up the skin. None twice |
+| keep it up until they have no more | they hang there and look at you |
+| the same at dusk; under a storm | first the sign that the lamps are tired; first the one that listens, gone pale |
+| the two who quarrel; a sleeper | no answer |
+
+What each sign means stands in the book. **One question for the user:** the people's paper has thirty spoken lines, learnt from sailors ("You are dry inside? And you all just live with that?"). The brief says that nobody speaks there, so they are not used. They could be heard in one place only: in the grottos with air, where both kinds sit together. Our answer: yes, there, and nowhere else.
+
 ## What it costs, and what may be wrong
 
 **What it costs** (counted here, without a graphics card): on the mountain 0.04 ms a step with four players, five steps a second; one or two more things drawn while somebody speaks; 1 ms once as a talk begins and ends, to take one person out of the crowd's shape; 11 MB for the mountain's seven parts of the day. In the cave one part of the day is laid at a time, as before; the fourth, after lids down, takes the workers about 0.2 s more as the game loads.
@@ -38,4 +54,6 @@ The town's people are not drawn by the shader that went missing in builds this w
 3. Somebody does not answer who plainly stands there: a ray from the eye to their mouth decides who can be spoken to, so that nobody answers through a wall (`TownTalkInPlay.Reached`); it may stop at a rail or a cloth.
 4. Nobody answers at all: the log says `TOWN TALK peak-hanging: 32 people` or `TOWN TALK hollow: 457 people` when the town is laid; without it the town's file was not read or `-not talk` is given.
 
-**Left open:** two finds of the page (small wooden birds) are not spoken of, for the birds are not in the game's town. The lines for rain and fog are written and not heard yet: nothing tells the talk when cloud is in the street. The page's crown, with its bridges, does not stand in the game, so its people do not either. On a friend's machine a walker may stand a little elsewhere than on the host's, and is spoken to where the host has them.
+Under the sea nothing more is drawn; choosing who answers is one look along a line for each person within nine metres, once as the hand goes up.
+
+**Left open:** each machine under the sea answers its own player: a friend sees your hand up, and not the answer to it. two finds of the page (small wooden birds) are not spoken of, for the birds are not in the game's town. The lines for rain and fog are written and not heard yet: nothing tells the talk when cloud is in the street. The page's crown, with its bridges, does not stand in the game, so its people do not either. On a friend's machine a walker may stand a little elsewhere than on the host's, and is spoken to where the host has them.

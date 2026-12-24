@@ -155,6 +155,7 @@ City/Game/Deep/DeepEyes.cs
 City/Game/Deep/DeepFishes.cs
 City/Game/Deep/DeepFolk.cs
 City/Game/Deep/DeepFolkTold.cs
+City/Game/Deep/DeepHands.cs
 City/Game/Deep/DeepLights.cs
 City/Game/Deep/DeepPicked.cs
 City/Game/Deep/DeepSwum.cs

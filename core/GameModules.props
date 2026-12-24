@@ -2124,6 +2124,7 @@
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepFolk.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepFolkKept.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepFolkTold.cs"                       Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/DeepHands.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepKept.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepLights.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepOpened.cs"                         Module="city" />
