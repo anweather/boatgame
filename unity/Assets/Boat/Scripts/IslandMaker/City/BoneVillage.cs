@@ -138,7 +138,7 @@ public static class BoneVillage
             h.piece = VillagePiece.Hut;
             h.frontage = HutWide;
             h.depth = HutDeep;
-            h.form = BoneKit.SingleHut;
+            h.form = BoneCityHuts.SingleHut;
         }
         for (int k = 0; k < homes.Count; k++) taken[taken.Count - homes.Count + k] = (homes[k].at, homes[k].front, homes[k].frontage, homes[k].depth);
         plan.parts.AddRange(homes);
@@ -276,7 +276,7 @@ public static class BoneVillage
         switch (p.piece)
         {
             case VillagePiece.House: return Home(city, BuildingRole.House, p, s, p.form);
-            case VillagePiece.Hut: return Home(city, BuildingRole.PoorHouse, p, s, BoneKit.SingleHut);
+            case VillagePiece.Hut: return Home(city, BuildingRole.PoorHouse, p, s, BoneCityHuts.SingleHut);
             case VillagePiece.Play: return KitBuildings.Play(city, p.thing, p.frontage, p.depth);
             case VillagePiece.Fence: return KitBuildings.Settlement(city, SettlementRole.Fence, p.frontage, p.depth, s);
             case VillagePiece.Midden: return KitBuildings.Settlement(city, SettlementRole.Midden, p.frontage, p.depth, s);

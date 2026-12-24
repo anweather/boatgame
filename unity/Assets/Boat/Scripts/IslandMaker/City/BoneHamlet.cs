@@ -137,7 +137,7 @@ public static class BoneHamlet
         if (p.piece == HamletPiece.Hut)
         {
             var hut = KitBuildings.HomeOf(city, BuildingRole.PoorHouse);
-            return hut != null ? KitBlueprints.Make(city, hut, p.frontage, p.depth, s, BoneKit.SingleHut) : null;
+            return hut != null ? KitBlueprints.Make(city, hut, p.frontage, p.depth, s, BoneCityHuts.SingleHut) : null;
         }
         return Roles.TryGetValue(p.piece, out var role) ? KitBuildings.Settlement(city, role, p.frontage, p.depth, s) : null;
     }

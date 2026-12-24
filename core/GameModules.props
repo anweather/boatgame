@@ -387,6 +387,18 @@
     <GameModuleFile Include="$(Game)IslandMaker/BiomeChoice.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Biomes.cs"                                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CaveMouth.cs"                             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneCityCandidates.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneCityFronts.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneCityGreat.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneCityHouses.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneCityHuts.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneCityParts.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneCityPieces.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneCityShops.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneCitySlip.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneCityStairs.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneCityWalls.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneCityWorks.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneDoors.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneFace.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneFarmstead.cs"                    Module="islandmaker" />

@@ -166,8 +166,8 @@ public static class BoneFarmstead
         int s = seed * 31 + Mathf.RoundToInt(p.at.x * 7f) * 131 + Mathf.RoundToInt(p.at.y * 7f);
         switch (p.piece)
         {
-            case FarmPiece.House: return Home(city, BuildingRole.House, p, seed, BoneKit.Loft);
-            case FarmPiece.Store: return Home(city, BuildingRole.PoorHouse, p, seed + 1, BoneKit.SingleHut);
+            case FarmPiece.House: return Home(city, BuildingRole.House, p, seed, BoneCityHouses.Loft);
+            case FarmPiece.Store: return Home(city, BuildingRole.PoorHouse, p, seed + 1, BoneCityHuts.SingleHut);
             case FarmPiece.Wall: return KitBuildings.Settlement(city, SettlementRole.YardWall, p.frontage, p.depth, s);
             case FarmPiece.Rye: return KitBuildings.Settlement(city, SettlementRole.Crop, 0.6f, 0.6f, s);
             case FarmPiece.Kale: return KitBuildings.Settlement(city, SettlementRole.Greens, 0.9f, 0.9f, s);

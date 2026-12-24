@@ -35,10 +35,10 @@ public static class BoneFace
         };
         c.doorLamp = "oil lamp";
         c.people = new KitPeople("bone.vertebra", new[] { new KitCloth("bone.kelp"), new KitCloth("bone.kelp", 0.7f) }, "bone.baleen", "bone.vertebra");
-        c.glow = new KitGlow(BoneKit.SidesLow, BoneKit.SidesTop);
+        c.glow = new KitGlow(BoneCityHouses.SidesLow, BoneCityHouses.SidesTop);
         c.rooms = new KitRooms(BoneRooms.Furnished, BoneRooms.Home, BoneRooms.Furnish);
         c.doorStuff = BoneDoors.WordOf;
-        c.stair = KitStair.Laid((f, seed) => BoneKit.Flight(f.steps, seed, f.head, f.foot, f.rail), (l, seed) => BoneKit.Landing(l.wide, l.deep, seed, l.rail));
+        c.stair = KitStair.Laid((f, seed) => BoneCityStairs.Flight(f.steps, seed, f.head, f.foot, f.rail), (l, seed) => BoneCityStairs.Landing(l.wide, l.deep, seed, l.rail));
         c.settlementPieces = new System.Collections.Generic.Dictionary<SettlementRole, string>
         {
             [SettlementRole.Landing] = "fish landing",
