@@ -203,4 +203,39 @@ public class DeepStandsTests
         for (int i = 0; i < 20 * 8; i++) eye = body.Goes(eye, new SwumWish { up = 0.3f }, 0.05f).eye;
         Assert.That(body.breath.left, Is.EqualTo(1f));
     }
+
+    static float ToTheSun(Vector3 p, Vector3 way)
+    {
+        float t = 0f;
+        while (t < DeepSunReach.Whole && (p + way * t).y < 0f)
+        {
+            float d = kept.solid.Off(p + way * t);
+            if (d < 0.05f) return d;
+            t += Mathf.Max(d * 0.8f, 0.1f);
+        }
+        return 1f;
+    }
+
+    [Test]
+    public void TheSunsReachSaysWhatALineTowardTheSunSays([Values(0.27f, 0.7f)] float leans)
+    {
+        var way = DeepSunReach.Bent(new Vector3(0.2f, 0f, 1f).normalized * Mathf.Sin(leans) + Vector3.up * Mathf.Cos(leans));
+        var reach = new DeepSunReach().Works(kept.solid, way);
+        int asked = 0, wrong = 0, lit = 0;
+        for (int i = 0; i < 6000; i++)
+        {
+            var p = new Vector3(-100f + 200f * (i * 0.754877f % 1f), -10f - 45f * (i * 0.569840f % 1f), -60f + 90f * (i * 0.362437f % 1f));
+            if (kept.solid.Off(p) < 0.8f) continue;
+            asked++;
+            bool sees = ToTheSun(p, way) > 0.5f;
+            float said = reach.Lit(p);
+            if (sees) lit++;
+            if (Mathf.Abs(said - (sees ? 1f : 0f)) > 0.8f) wrong++;
+        }
+        Assert.That(asked, Is.GreaterThan(1500));
+        Assert.That(lit, Is.InRange(asked / 10, asked * 19 / 20));
+        Assert.That(wrong / (float)asked, Is.LessThan(0.03f));
+        Assert.That(reach.Holds(way), Is.True);
+        Assert.That(reach.Holds(DeepSunReach.Bent(new Vector3(0f, 0.5f, 0.8f).normalized)), Is.False);
+    }
 }

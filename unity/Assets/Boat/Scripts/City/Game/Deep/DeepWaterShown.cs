@@ -21,11 +21,13 @@ public sealed class DeepWaterShown : MonoBehaviour
     Mesh halos, disc;
     Texture3D air;
     Transform sheet;
+    DeepSunShown reach;
     float opened;
 
     public void Begin(DeepKept kept, DeepSwum body)
     {
         (this.kept, this.body) = (kept, body);
+        reach = new DeepSunShown(kept.solid);
         air = new Texture3D(kept.airs[0], kept.airs[1], kept.airs[2], TextureFormat.RGBA32, false) { name = "The deep's water", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
         air.SetPixelData(kept.air, 0);
         air.Apply(false, true);
@@ -129,6 +131,7 @@ public sealed class DeepWaterShown : MonoBehaviour
         if (!under) return;
         RenderSettings.ambientProbe.Evaluate(upward, sky);
         var sun = RenderSettings.sun;
+        if (sun != null) reach.Follows(-sun.transform.forward);
         float wants = DeepLights.Opens(kept, eye, DeepTurned.Way(cam.transform.forward), sky[0], sun != null ? sun.color.linear * sun.intensity : Color.black, body.Dry, out var whites);
         opened = opened == 0f ? wants : DeepEye.Followed(opened, wants, GameClock.FrameTookSeconds);
         var told = DeepLights.Of(opened, whites, hour, body.Dry, transform.position.y + body.Air.at.y);
@@ -154,6 +157,7 @@ public sealed class DeepWaterShown : MonoBehaviour
     void OnDestroy()
     {
         Veils(false);
+        reach?.Gone();
         foreach (Object o in new Object[] { veil, halo, air, halos, disc, sheet != null ? sheet.gameObject : null }) if (o != null) Destroy(o);
     }
 }

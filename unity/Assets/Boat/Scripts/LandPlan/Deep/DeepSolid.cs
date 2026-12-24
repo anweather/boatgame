@@ -78,6 +78,39 @@ public sealed class DeepSolid
         return Between(h.d, h.nx, h.ny, a, b, c) / HomeSaid;
     }
 
+    float Rock(Vector3 p)
+    {
+        float y = (p.y - lo.y) / cell;
+        return y >= ny - 1 ? Mathf.Max((p.y - lo.y) - (ny - 1) * cell, 0.2f) : Between(rock, nx, ny, Mathf.Clamp((p.x - lo.x) / cell, 0f, nx - 1.01f), Mathf.Clamp(y, 0f, ny - 1.01f), Mathf.Clamp((p.z - lo.z) / cell, 0f, nz - 1.01f)) / RockSaid;
+    }
+
+    public float RockAlong(Vector3 from, Vector3 way, float t, float whole)
+    {
+        while (t < whole)
+        {
+            float d = Rock(from + way * t);
+            if (d < 0.05f) return t;
+            t += Mathf.Max(d * 0.9f, 0.15f);
+        }
+        return whole;
+    }
+
+    public float HouseAlong(int i, Vector3 from, Vector3 way, float whole)
+    {
+        var h = homes[i];
+        var to = h.at - from;
+        float mid = Vector3.Dot(to, way), aside = h.round * h.round - (to - way * mid).sqrMagnitude;
+        if (aside <= 0f) return whole;
+        float half = Mathf.Sqrt(aside), t = Mathf.Max(mid - half, 0f), end = Mathf.Min(mid + half, whole);
+        while (t < end)
+        {
+            float d = OffHouse(h, from + way * t);
+            if (d < 0.05f) return t;
+            t += Mathf.Clamp(d * 0.9f, 0.12f, 0.6f);
+        }
+        return whole;
+    }
+
     float OffTheBell(Vector3 p)
     {
         float x = p.x - hangs.x, y = p.y - hangs.y, z = p.z - hangs.z, r = Mathf.Sqrt(x * x + z * z);

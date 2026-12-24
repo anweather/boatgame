@@ -8,12 +8,14 @@ public static class DeepWater
 
     public static readonly (string name, float value)[] Told =
     {
-        (nameof(Clearer), Clearer), ("SeenTo", 110f),
+        (nameof(Clearer), Clearer), ("SeenTo", 110f), ("AirEnds", 14f),
         ("SkyGain", 1.7f), ("SkyLeast", 0.08f), ("SkyMost", 1.4f), ("SkyCurve", 0.72f), ("SkyFromBelow", 0.76f), ("SunFades", 60f), ("LampGain", 4f),
         ("ShaftsFrom", 12f), ("ShaftsWhole", 26f), ("ShaftsLeast", 0.6f), ("ShaftsMost", 1.5f),
+        ("SunRed", 2.6f), ("SunGreen", 2.8f), ("SunBlue", 3.7f), ("ShaftsSharp", 2.65f), ("ShaftsRare", 3.3f), ("ShaftsTo", 5f), ("ReachUnit", 0.0125f), ("ReachSpread", 0.25f),
         ("ShineSun", 1.6f), ("ShineRound", 0.35f), ("ShineSharp", 40f),
         ("VeilMuch", 1.5f), ("VeilSkyLeast", 0.03f), ("VeilSun", 0.5f), ("VeilShafts", 0.85f), ("VeilUnderRock", 4.5f), ("VeilOpenFrom", 0.1f), ("VeilOpenWhole", 0.6f), ("VeilLamps", 4.1f), ("VeilLampRed", 0.0105f), ("VeilLampGreen", 0.0165f), ("VeilLampBlue", 0.0195f),
-        ("GlowLevel", 1.6f), ("GlowToward", 1.8f), ("HaloMuch", 0.55f), ("HaloWide", 1.2f), ("HaloGrows", 0.07f),
+        ("FaceWindow", 0.6614f), ("FaceLeans", 0.13f), ("FaceSky", 1.15f), ("FaceSun", 0.16f), ("FaceMirrors", 0.12f),
+        ("GlowLevel", 1.6f), ("GlowToward", 1.8f), ("HaloMuch", 0.55f), ("HaloWide", 1.2f), ("HaloGrows", 0.07f), ("BallWide", 1.35f), ("BallMuch", 1.1f),
         ("FedFrom", -34.5f), ("FedWhole", -38.5f), ("FedNear", 0.12f),
     };
 

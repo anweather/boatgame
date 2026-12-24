@@ -200,4 +200,5 @@ whole bodies only). `TalkShown.Offers` holds a hand out while its owner asks or 
 - **It lies turned half about** (`DeepTurned`), so that its wall looks to the noon sun: go through `Own` and `World`, never add the corner.
 - **People:** `DeepFolk` (who is where, plain), `DeepFolkTold` and `DeepHeld` (what the shader is told, what hands hold), `DeepFishes`. Change who they are in the page's `lives.js`.
 - **Shaders** `Shaders/Deep*`: everything is lit and seen by `DeepLit.hlsl`. `DeepNumbers.hlsl` and `DeepSkin.hlsl` are written by tools: change `DeepWater.cs` or the page's text.
+- **The sun:** `DeepSunReach` (plain, `LandPlan/Deep`) says how deep it reaches, `DeepSunShown` hands it over; rock and houses throw no shade in the game's own shadow picture.
 - **See a change** in seconds, no Unity: `node tools/deep-bench/bench.mjs` (its README). **Prove it:** `DeepStandsTests`, `DeepFolkTests` (`core/Tests.Islandmaker`), `DeepBreathTests` (`core/Tests.Landplan`).

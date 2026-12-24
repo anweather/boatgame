@@ -28,7 +28,6 @@ Shader "Boat/Deep Veil"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma target 3.5
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
             #include "DeepAirAt.hlsl"
@@ -50,20 +49,14 @@ Shader "Boat/Deep Veil"
                 return o;
             }
 
-            float SunHere(float3 p, float open)
+            float3 FaceFromBelow(float3 p, float3 w, float3 sky, float3 sun, float3 sunWay)
             {
-                float4 at = TransformWorldToShadowCoord(p);
-                float kept = max(GetMainLightShadowFade(p), smoothstep(12.0, 42.0, distance(p, _WorldSpaceCameraPos)));
-                return lerp(MainLightRealtimeShadow(at), smoothstep(0.25, 0.75, open), kept);
-            }
-
-            float3 FaceFromBelow(float3 p, float3 w, float3 sky, float3 sun)
-            {
-                float2 leans = SAMPLE_TEXTURE2D_LOD(_SeaSmall0, sampler_SeaSmall0, p.xz / 37.0, 1.0).xy + 0.6 * SAMPLE_TEXTURE2D_LOD(_SeaSmall0, sampler_SeaSmall0, p.zx / 61.0, 1.0).xy;
-                float facing = dot(w, normalize(float3(-leans.x * 0.13, 1.0, -leans.y * 0.13)));
-                float window = smoothstep(0.62, 0.72, facing), bright = 0.75 + 0.35 * leans.x;
-                float glitter = saturate(leans.y * 1.5 - 0.6);
-                return lerp(sky * (0.12 * bright + 0.4 * glitter), (sky * 1.5 + sun * 0.12) * lerp(1.0, bright, 0.5) + sun * 0.35 * pow(saturate(facing), 24.0), window);
+                float2 leans = SAMPLE_TEXTURE2D_LOD(_SeaSmall0, sampler_SeaSmall0, p.xz / 61.0, 1.0).xy + 0.6 * SAMPLE_TEXTURE2D_LOD(_SeaSmall0, sampler_SeaSmall0, p.zx / 97.0, 1.0).xy;
+                float3 n = normalize(float3(-leans.x * DeepFaceLeans, 1.0, -leans.y * DeepFaceLeans));
+                float facing = dot(w, n), window = smoothstep(DeepFaceWindow - 0.05, DeepFaceWindow + 0.05, facing), bright = 1.0 + 0.16 * leans.x;
+                float broken = saturate(dot(normalize(w + float3(leans.x, 0.0, leans.y) * 0.05), sunWay));
+                float3 through = sky * (DeepFaceSky * bright) + sun * (DeepFaceSun * pow(broken, 50.0) + 0.02);
+                return lerp(sky * (DeepFaceMirrors * (0.8 + 0.6 * saturate(leans.y))), through, window);
             }
 
             half4 Frag(Varyings input) : SV_Target
@@ -94,14 +87,14 @@ Shader "Boat/Deep Veil"
                     float4 air = DeepAirAt(p);
                     float open = air.a;
                     float3 left = DeepLeft(_SeaLevel - p.y);
-                    float shafts = lerp(1.0, DeepShafts(p, sunWay), DeepVeilShafts) * SunHere(p, open);
+                    float shafts = lerp(1.0, DeepShafts(p, sunWay), DeepVeilShafts) * DeepReached(p);
                     float under = lerp(DeepVeilUnderRock, 1.0, smoothstep(DeepVeilOpenFrom, DeepVeilOpenWhole, open));
                     float3 back = sky * (SkySent * spread * (DeepVeilSkyLeast + (1.0 - DeepVeilSkyLeast) * open * open))
                         + sun * (DeepVeilSun * spread * open * open + (DeepVeilSun + glow) * under * shafts);
                     sum += (back * left * scatters + air.rgb * air.rgb * lampBack * (DeepVeilLamps * DeepFedAt(p))) * DeepThrough(mid) * step_;
                 }
                 float over = skyward ? smoothstep(3.0, 7.0, _SeaLevel - eye.y) : 0.0;
-                float3 face = over > 0.0 ? FaceFromBelow(eye + w * toSky, w, sky, sun) * DeepThrough(wet) : 0.0;
+                float3 face = over > 0.0 ? FaceFromBelow(eye + w * toSky, w, sky, sun, sunWay) * DeepThrough(toSky - dry) : 0.0;
                 return half4((sum * (skyward ? over : 1.0) + face * over) * _DeepGain.rgb, skyward ? 1.0 - over : 1.0);
             }
             ENDHLSL
@@ -138,11 +131,11 @@ Shader "Boat/Deep Veil"
             {
                 Varyings o;
                 float3 at = TransformObjectToWorld(input.positionOS.xyz), toEye = _WorldSpaceCameraPos - at;
-                float away = max(length(toEye), 1e-3), wide = min(DeepHaloWide + DeepHaloGrows * away, away * 0.7);
+                float away = max(length(toEye), 1e-3), wide = min((DeepHaloWide + DeepHaloGrows * away) * DeepBallWide, away * 0.7);
                 at += toEye / away * min(0.25, away * 0.5);
                 float3 aside = (UNITY_MATRIX_V[0].xyz * input.corner.x + UNITY_MATRIX_V[1].xyz * input.corner.y) * wide;
                 o.positionCS = TransformWorldToHClip(WorldBent(at + aside));
-                o.light = input.colour.rgb * DeepThrough(away) * (0.16 + 0.84 * smoothstep(3.0, 16.0, away)) * smoothstep(0.3, 1.4, away);
+                o.light = input.colour.rgb * DeepThrough(away) * (0.22 + 0.78 * smoothstep(3.0, 16.0, away)) * smoothstep(0.3, 1.4, away);
                 o.corner = input.corner;
                 o.at = at;
                 return o;
@@ -151,8 +144,8 @@ Shader "Boat/Deep Veil"
             half4 Frag(Varyings input) : SV_Target
             {
                 float r = length(input.corner), soft = saturate(1.0 - r);
-                float bright = soft * soft * 0.1 / (0.03 + r * r * 2.0);
-                return half4(input.light * (bright * DeepHaloMuch * DeepFedAt(input.at) / (1.0 + 0.12 * _DeepGain.w)) * _DeepGain.rgb, 0.0);
+                float bright = soft * soft * (0.1 / (0.03 + r * r * 2.0) + 0.12 * soft);
+                return half4(input.light * (bright * DeepHaloMuch * DeepBallMuch * DeepFedAt(input.at) / (1.0 + 0.04 * _DeepGain.w * _DeepGain.w)) * _DeepGain.rgb, 0.0);
             }
             ENDHLSL
         }

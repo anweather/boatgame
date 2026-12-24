@@ -164,6 +164,12 @@ public static class DeepLightsTool
             var l = DeepLights.Of(opens, whites, float.Parse(args[2], CultureInfo.InvariantCulture), dry, bell.at.y);
             return new { e.name, gain = new[] { l.gain.x, l.gain.y, l.gain.z, l.gain.w }, fed = new[] { l.fed.x, l.fed.y, l.fed.z, l.fed.w } };
         }).ToArray();
+        if (args.Length > 7)
+        {
+            var at = args[6].Split(',').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+            var reach = new DeepSunReach().Works(kept.solid, DeepTurned.Way(DeepSunReach.Bent(new Vector3(at[0], at[1], at[2]))));
+            DeepBenchTool.Write(args[7], Enumerable.Range(0, DeepSunReach.Wide * DeepSunReach.Long).SelectMany(i => new[] { reach.told[i * 2], reach.told[i * 2 + 1], 0f, 0f }));
+        }
         Console.Error.WriteLine($"sky {sky.r:0.00} {sky.g:0.00} {sky.b:0.00}");
         Console.WriteLine(JsonSerializer.Serialize(told));
         return 0;

@@ -9,8 +9,8 @@ float4 _DeepAirLo, _DeepAirSize;
 float4 DeepAirAt(float3 p)
 {
     float3 q = (DeepOwn(p) - _DeepAirLo.xyz) / _DeepAirSize.xyz;
-    float outside = step(1.0, q.z) + step(q.x, 0.0) + step(1.0, q.x);
-    return outside > 0.0 ? float4(0.0, 0.0, 0.0, 1.0) : SAMPLE_TEXTURE3D_LOD(_DeepAir, sampler_DeepAir, saturate(q), 0);
+    float inside = min(min(q.x, 1.0 - q.x) * _DeepAirSize.x, (1.0 - q.z) * _DeepAirSize.z);
+    return lerp(float4(0.0, 0.0, 0.0, 1.0), SAMPLE_TEXTURE3D_LOD(_DeepAir, sampler_DeepAir, saturate(q), 0), saturate(inside / DeepAirEnds));
 }
 
 #endif

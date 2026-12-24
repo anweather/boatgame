@@ -30,7 +30,7 @@ public static class DeepPicked
         };
     }
 
-    public static bool Shades(DeepPart part, float off) => off < ShadeTo && part is DeepPart.RockFar or DeepPart.HomeFar or DeepPart.Cloth or DeepPart.Rods or DeepPart.Ship;
+    public static bool Shades(DeepPart part, float off) => off < ShadeTo && part is DeepPart.Cloth or DeepPart.Rods or DeepPart.Ship;
 
     public static bool Kelp(string shape) => shape == "kelp";
 

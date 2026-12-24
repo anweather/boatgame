@@ -396,6 +396,7 @@ LandPlan/Deep/DeepShapesMade.cs
 LandPlan/Deep/DeepSkin.cs
 LandPlan/Deep/DeepSolid.cs
 LandPlan/Deep/DeepSums.cs
+LandPlan/Deep/DeepSunReach.cs
 LandPlan/Deep/DeepSwim.cs
 LandPlan/Deep/DeepTown.cs
 LandPlan/Deep/DeepTownHomes.cs

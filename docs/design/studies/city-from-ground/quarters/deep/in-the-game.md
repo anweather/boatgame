@@ -57,14 +57,32 @@ Counted as the great cities' own table is ([kept-towns](../../../kept-towns/READ
 | the door of house 29, pipes | 526 k | 176 | 67 | 185 k | 20 |
 | **the caps' landing, the dearest great city** | **2,585 k** | **462** | not counted | | |
 
-The six dearest of 69 eyes; the middle one is 548 k with its people. The shade is 221 to 357 k triangles more, in 209 to 292 draws, each time the sun's
-picture is drawn. `deep-cost` in `core/Islands` prints it again.
+The six dearest of 69 eyes; the middle one is 548 k with its people. The shade is 43 to 92 k triangles more, in 46 to 76 draws, each time the sun's
+picture is drawn (221 to 357 k and 209 to 292 before: rock and houses no longer throw theirs there, see **The sun**). `deep-cost` in `core/Islands` prints it again.
 
 - **Memory:** 53 MB on the card for rock, houses and cloths; the solid 28 MB, the table of sight 4 MB, the small things 2.5 MB, the people 12 MB.
 - **Files:** 22.3 MB the city, 12.4 MB the people; made in half a minute and a minute and a half; the city read in 0.2 s on a worker.
 - **Raising it:** at most 3 ms a frame by the code's own clock (20 while one waits in the bell). **Look:** `DEEP laid in ... s` in the log, and
   whether one part takes longer than its turn. The whole is laid at once, not as one comes near.
 - **Off:** no file read, no component, no shader of it drawn, nothing asked at any dot. The page's hazes and lamps are in the deep's shaders alone.
+
+## The sun
+
+The beams and the pools they make on the grotto's floor come from one small picture of how deep the sun reaches under each half metre of the sea's face
+(`DeepSunReach`, 600 by 368 dots, 1.8 MB), worked out on the workers in about a third of a second, again when the sun has moved half a metre at the deepest street. It knows how the
+water bends the sun; the game's own shade does not, so rock and houses are left out of that and only people, small things, cloths and rods still throw theirs. The pattern in the
+beams is the sea's own small waves. The window overhead is 97 degrees wide and wavers with the same waves, and each lamp has a soft ball of light.
+
+What a dot asks, by Mesa's compiler for an AMD card (cycles, more or less, never timed):
+
+| What draws | before | now |
+|---|---|---|
+| the veil, 14 steps, at every dot | 9,956 | 7,332 |
+| rock | 5,254 | 5,309 |
+| houses | 2,099 | 2,178 |
+| people | 27,553 | 27,599 |
+
+The kept towns' dearest city was not counted this way. **A look for the builder:** the pool on the grotto's floor at nine, noon and four, and that nothing jumps as the sun goes on.
 
 ## How it follows the great cities, and where it does not
 
@@ -97,8 +115,8 @@ houses and the broken cliffs do not**: any great city's wall seen from under wat
 | What they say | they turn, are glad and greet, and say nothing | 6 h with the towns' talk |
 | The bell | hangs still; you begin in it | its own branch, `feature/the-diving-bell` |
 | The two guests in the bell | the same man twice, sitting as the page has them | 2 h |
-| Beams | softer than the page's: the game's sun is higher, and its shade is not bent by the water | 6 h |
-| The veil's cost | 14 steps at every dot of the screen, not measured | **look** first; at half size 5 h |
+| Beams | steeper than the page's: the game's sun stands at 75 degrees at noon and the page's at 47; at ten and at two they slant | nothing |
+| The veil's cost | 14 steps at every dot of the screen, counted above and not timed | **look** first; at half size 5 h |
 | The far city | the rock ends in blue; the page's far lights are not here | 4 h, two draws |
 
 ## What strangers said

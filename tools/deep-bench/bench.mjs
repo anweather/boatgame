@@ -91,11 +91,12 @@ mkdirSync(build, { recursive: true });
 if (!existsSync(Small)) writeFileSync(Small, waves());
 try {
   run(t.dotnet, [join(root, 'core/Islands/bin/Release/net8.0/islands.dll'), 'deep-bench', resolve(town), folder, eyes ?? '', hour], t.env);
-  const reflects = compiled(t), sky = skyOf(t, { seed: 1, hour, weather, looks: '' }), scene = JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8')), sh = harmonics(sky), numbers = JSON.parse(run(t.dotnet, [join(root, 'core/Islands/bin/Release/net8.0/islands.dll'), 'deep-lights', resolve(town), hour, JSON.stringify(sh.map((c) => c.slice(0, 3)).flat()), sky.landSun.join(','), eyes ?? ''], t.env).split('\n').find((l) => l.startsWith('[')));
+  const reflects = compiled(t), sky = skyOf(t, { seed: 1, hour, weather, looks: '' }), scene = JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8')), sh = harmonics(sky), numbers = JSON.parse(run(t.dotnet, [join(root, 'core/Islands/bin/Release/net8.0/islands.dll'), 'deep-lights', resolve(town), hour, JSON.stringify(sh.map((c) => c.slice(0, 3)).flat()), sky.landSun.join(','), eyes ?? '', sky.sun.join(','), join(folder, 'sunreach.f32')], t.env).split('\n').find((l) => l.startsWith('[')));
   const seq = new Pictures(folder), [w, h] = size.map((v) => v * fine), texture = (name, width, height, filter, more) => seq.texture(name, { dims: 2, width, height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter, ...more });
   texture('black', 1, 1, 'nearest', { data: new Float32Array(4) });
   seq.texture('black3d', { dims: 3, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'nearest', data: new Float32Array(4) });
   seq.texture('deepair', { dims: 3, width: scene.airs[0], height: scene.airs[1], depth: scene.airs[2], mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', path: join(folder, 'air.f32') });
+  texture('reach', 600, 368, 'linear', { path: join(folder, 'sunreach.f32') });
   const wide = 256;
   texture('small0', wide, wide, 'linear', { wrap: 'repeat', mips: 9, path: Small });
   for (const s of scene.shapes) seq.lines.push(`mesh ${s} ${s}.bin ${s}-tris.bin 3,3,4`);
@@ -108,13 +109,14 @@ try {
   }
   seq.target('lit', w, h);
   seq.lines.push(`depth deep ${w} ${h}`, `depth shadow ${ShadowSize} ${ShadowSize}`);
-  const tone = toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8')), images = { _SeaSmall0: 'small0', _DeepAir: 'deepair', _BenchShadow: 'shadow', _CameraDepthTexture: 'deep' };
+  const tone = toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8')), images = { _SeaSmall0: 'small0', _DeepAir: 'deepair', _DeepReach: 'reach', _BenchShadow: 'shadow', _CameraDepthTexture: 'deep' };
+  const down = Math.sqrt(1 - (sky.sun[0] ** 2 + sky.sun[2] ** 2) / 1.333 ** 2);
   for (const [n, e] of scene.eyes.entries()) {
     const view = { eye: e.eye, at: e.at, fov: 74, width: w, height: h, near: Near }, seen = seenFrom(view), { forward, right, up } = basis(e.eye, e.at), [lo, hi] = shadowBox(e.eye, forward, reach), sun = seenFromSun(sky.sun, lo, hi, ShadowSize), tall = Math.tan((74 * Math.PI) / 360), across = (tall * w) / h, l = numbers[n];
     const globals = {
       _Air: [1 / 40000, 0, 0, 0], _WorldShape: [0, 0, 0, 0], unity_FogColor: sky.fog, _SeaLevel: 0, _SeaUnder: 1, _BenchSunWay: [...sky.sun, 0], _BenchSunLight: [...sky.landSun, 1], _BenchHarmonics: sh.flat(), unity_MatrixVP: seen.clip, _WorldSpaceCameraPos: e.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h],
       _BenchToShadow: sun.map, _BenchShadowTo: [reach * 0.84, reach, 1 / ShadowSize, (1.5 * sun.texel) / (hi[0] - lo[0])], _Time: [time / 20, time, time * 2, time * 3], _EffectTime: time, _UnderClear: [1, -e.eye[1], 1, 0], _UnderBed: [100, 0, 0, 0], _DeepGain: l.gain, _DeepFed: l.fed, _DeepPlace: [0, 0, 0, -1], _DeepAirLo: [...scene.airLo, 0], _DeepAirSize: [...scene.airSize, 0],
-      _DeepAirPocket: [0, e.bell, 0, e.dry ? 1 : 0], _DeepSteps: 14, _ZBufferParams: [Near, 0, 0, 0], _BenchForward: [...forward, 0], _BenchRight: [...right.map((v) => v * across), 0], _BenchUp: [...up.map((v) => v * tall), 0], _RockBand: [0, 1, 0, 0], unity_MatrixV: [0, 1, 2].flatMap((c) => [right[c], up[c], -forward[c], 0]).concat([0, 0, 0, 1]), ...sets,
+      _DeepAirPocket: [0, e.bell, 0, e.dry ? 1 : 0], _DeepSteps: 14, _DeepReachWay: [-sky.sun[0] / 1.333 / down, -sky.sun[2] / 1.333 / down, 0, 0], _DeepReachLies: [-158, -92, 1 / 300, 1 / 184], _ZBufferParams: [Near, 0, 0, 0], _BenchForward: [...forward, 0], _BenchRight: [...right.map((v) => v * across), 0], _BenchUp: [...up.map((v) => v * tall), 0], _RockBand: [0, 1, 0, 0], unity_MatrixV: [0, 1, 2].flatMap((c) => [right[c], up[c], -forward[c], 0]).concat([0, 0, 0, 1]), ...sets,
     };
     const cast = { ...globals, unity_MatrixVP: sun.clip, _LightDirection: sky.sun };
     seq.lines.push(`mesh ${e.id}rock ${e.id}-rock.bin ${e.id}-rock-tris.bin 3,4,4,4,4`, `mesh ${e.id}house ${e.id}-house.bin ${e.id}-house-tris.bin 3,3,4,4,4`, `mesh ${e.id}cloth ${e.id}-cloth.bin ${e.id}-cloth-tris.bin 3,3,4,4,4`, `mesh ${e.id}shade ${e.id}-shade.bin ${e.id}-shade-tris.bin 3`);
@@ -138,6 +140,7 @@ try {
   }
   seq.run(t);
   for (const e of scene.eyes) writeFileSync(join(out, `${e.name}.png`), png(...size, linearToRgb(seq.read(`${e.id}.f32`), ...size)));
+  console.log(`the sun ${(Math.asin(sky.sun[1]) * 180 / Math.PI).toFixed(0)} degrees up, its light ${sky.landSun.map((v) => v.toFixed(2))}, the sky's ${[0, 1, 2].map((c) => (sh[0][c] + sh[1][c] - sh[6][c] - sh[8][c]).toFixed(2))}`);
   console.log(`deep-bench: ${scene.eyes.length} pictures in ${((Date.now() - began) / 1000).toFixed(0)} s; unset: ${[...seq.unset].sort().join(', ')}`);
 } finally {
   if (process.env.DEEP_BENCH_KEEP) console.log(`deep-bench: the run is kept in ${folder}`);

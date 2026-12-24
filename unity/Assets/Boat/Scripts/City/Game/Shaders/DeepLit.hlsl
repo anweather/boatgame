@@ -16,6 +16,8 @@ TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
 float4 _DeepGain;
 float4 _DeepFed;
 float4 _DeepPlace;
+float4 _DeepReachWay, _DeepReachLies;
+TEXTURE2D(_DeepReach); SAMPLER(sampler_DeepReach);
 
 float3 DeepLeft(float depth)
 {
@@ -39,17 +41,26 @@ float DeepFedAt(float3 p)
     return lerp(1.0, lerp(_DeepFed.y, 1.0 + _DeepFed.z * exp(-abs(own.x - _DeepFed.x) * DeepFedNear), done), street) * _DeepFed.w;
 }
 
+float DeepReached(float3 p)
+{
+    float3 own = DeepOwn(p);
+    float2 uv = (own.xz - _DeepReachWay.xy * own.y - _DeepReachLies.xy) * _DeepReachLies.zw;
+    float2 kept = SAMPLE_TEXTURE2D_LOD(_DeepReach, sampler_DeepReach, uv, 0).rg;
+    float past = max(-own.y * DeepReachUnit - kept.x, 0.0), apart = max(kept.y - kept.x * kept.x, DeepReachSpread * DeepReachUnit * DeepReachUnit);
+    float lit = saturate((apart / (apart + past * past) - 0.25) / 0.75);
+    return any(abs(uv - 0.5) > 0.5) ? 1.0 : lit;
+}
+
 float DeepShafts(float3 p, float3 sunWay)
 {
     float2 q = p.xz + sunWay.xz / sunWay.y * (_SeaLevel - p.y);
-    float broad = SAMPLE_TEXTURE2D_LOD(_SeaSmall0, sampler_SeaSmall0, q / 34.0, 2.0).a, close = SAMPLE_TEXTURE2D_LOD(_SeaSmall0, sampler_SeaSmall0, q.yx / 23.0 + 0.37, 2.0).a;
-    float through = max(1.0 + 1.9 * broad + 1.5 * close, 0.0);
-    return min(through * through * through * 0.9, 4.0);
+    float broad = SAMPLE_TEXTURE2D_LOD(_SeaSmall0, sampler_SeaSmall0, q / 61.0, 1.5).a, close = SAMPLE_TEXTURE2D_LOD(_SeaSmall0, sampler_SeaSmall0, q.yx / 43.0 + 0.37, 1.5).a;
+    return min(exp(DeepShaftsSharp * (1.9 * broad + 1.5 * close) - DeepShaftsRare), DeepShaftsTo);
 }
 
 float3 DeepSun(Light light)
 {
-    return UnderSunLight(light) / max(saturate(light.direction.y), 0.2);
+    return UnderSunLight(light) * float3(DeepSunRed, DeepSunGreen, DeepSunBlue) / max(saturate(light.direction.y), 0.2);
 }
 
 struct DeepSurface
@@ -65,7 +76,7 @@ float3 DeepLitThing(DeepSurface s)
     float3 sunWay = UnderSunWay(light.direction), left = DeepLeft(depth) * SkyEnters;
     float facing = dot(s.n, sunWay), face = max(facing, 0.0) + s.gives * max(-facing, 0.0), sun = 0.0;
     [branch] if (s.sunHere * face > 0.001)
-        sun = s.sunHere * face * lerp(1.0, DeepShaftsLeast + DeepShaftsMost * 0.5 * DeepShafts(s.p, sunWay), smoothstep(DeepShaftsFrom, DeepShaftsWhole, depth))
+        sun = s.sunHere * DeepReached(s.p + s.n * 0.34) * face * lerp(1.0, DeepShaftsLeast + DeepShaftsMost * DeepShafts(s.p, sunWay), smoothstep(DeepShaftsFrom, DeepShaftsWhole, depth))
             * UnderGathered(s.p.xz, depth, sunWay.xz / sunWay.y, s.pixel);
     float3 direct = DeepSun(light) * left * (exp(-depth / DeepSunFades) * sun);
     float above = DeepSkyFromBelow + (1.0 - DeepSkyFromBelow) * lerp(s.n.y, 1.0, s.gives), sees = DeepSkyLeast + DeepSkyMost * pow(max(s.sky, 0.0), DeepSkyCurve);
