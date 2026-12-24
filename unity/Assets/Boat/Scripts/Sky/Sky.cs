@@ -154,6 +154,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         var figure = Figure();
         SetV(PoleStarId, Star(figure.pole));
         for (int i = 0; i < PointerIds.Length; i++) SetV(PointerIds[i], i < figure.pointers.Length ? Star(figure.pointers[i]) : Vector4.zero);
+        if (ManyStars.Switched) ManyStarsShown.Set(seed, Night, MoonLit, MoonDirection.y, windHere.magnitude, GameClock.Now, EveningStar.Direction(seed, days, hourHere, latitudeHere), EveningStar.Shown(seed, days, sunDir.y));
         var seen = Here.Seen;
         float gloom = Mathf.Max(Mathf.Max(seen.Dark, seen.overcast), Mathf.Max(seen.rainSheet, seen.stratus));
         SetV(NightId, new Vector4(Night, 1f - 0.5f * MoonLit * Mathf.Clamp01(MoonDirection.y * 4f), seed, 0f));
@@ -655,6 +656,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
     {
         Shader.DisableKeyword(SkyParts.Kept);
         Shader.DisableKeyword(SkyParts.KeptRays);
+        Shader.DisableKeyword(SkyParts.KeptStars);
+        Shader.DisableKeyword(SkyParts.KeptRaysStars);
     }
 
     [System.NonSerialized] string looksDrawn;

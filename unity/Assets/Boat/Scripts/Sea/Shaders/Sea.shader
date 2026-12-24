@@ -40,13 +40,14 @@ Shader "Boat/Sea"
             #pragma multi_compile_fragment _ SEA_KEPT_OUT
             #pragma multi_compile_fragment _ SEA_FROM_HIGH
             #pragma multi_compile _ SEA_LEE
-            #pragma multi_compile_fragment _ SEA_BLUE SEA_TORN SEA_GLOW SEA_SILVER SEA_ALL
+            #pragma multi_compile_fragment _ SEA_BLUE SEA_TORN SEA_GLOW SEA_SILVER SEA_ALL SEA_ALL_STARS
             #pragma multi_compile _ SEA_MET
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #define SEA_LEE_COMPILED
+            #include "SeaLooks.hlsl"
             #if defined(SEA_ALL)
             #define AIR_LOOKS
             #endif
@@ -62,7 +63,6 @@ Shader "Boat/Sea"
             #include "../../Air/Shaders/Air.hlsl"
             #include "../../World/Shaders/LowSun.hlsl"
             #include "SeaKeptOut.hlsl"
-            #include "SeaLooks.hlsl"
 
             float4 _IceWall;
 

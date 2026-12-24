@@ -241,6 +241,7 @@ public static class Program
         Global("_PoleStar", Star(figure.pole));
         for (int i = 0; i < 3; i++) Global($"_StarPointer{i}", i < figure.pointers.Length ? Star(figure.pointers[i]) : new float[4]);
         Global("_Night", night, 1f - 0.5f * lit * Mathf.Clamp01(moon.y * 4f), seed, 0f);
+        ManyStarsLaid(seed, night, lit, moon.y, sun, EveningStar.Direction(seed, days, hour, latitude), EveningStar.Shown(seed, days, sun.y));
         var over = NightGlow * (1f + 2f * lit * Mathf.Clamp01(moon.y * 3f));
         Global("_NightGlow", over.r, over.g, over.b);
         Global("_TrueSun", sun.x, sun.y, sun.z);
@@ -261,6 +262,19 @@ public static class Program
     }
 
     static float[] Three(Vector3 v) => new[] { v.x, v.y, v.z };
+
+    static void ManyStarsLaid(int seed, float night, float moonLit, float moonUp, Vector3 sun, Vector3 evening, float eveningLight)
+    {
+        string kept = Environment.GetEnvironmentVariable("SKY_BENCH_STARS");
+        var table = new StarTable(string.IsNullOrEmpty(kept) ? ManyStars.All(seed) : StarsRead(kept));
+        Texture("_StarTable", 2, StarTable.Width, table.height, 1, 1, 4, "clamp", "nearest", table.texels);
+        Global("_StarLook", ManyStars.PutOut(night, moonLit, moonUp), ManyStars.HighFlicker(2f), 0f, 0f);
+        Global("_EveningStar", evening.x, evening.y, evening.z, eveningLight);
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "skyinputs: stars listed {0}, the fullest cell {1}, empty cells {2} of {3}; the evening star {4:0.0} up on bearing {5:0.0}, light {6:0.0}", table.listed, table.fullest, table.empty, StarTable.Cells * StarTable.Cells * 6, NightStars.Altitude(evening), NightStars.Bearing(evening), eveningLight));
+    }
+
+    static List<ManyStars.Lit> StarsRead(string file) => File.ReadLines(file).Select(l => l.Split(' ').Select(Number).ToArray())
+        .Select(n => new ManyStars.Lit { place = new Vector3(n[0], n[1], n[2]).normalized, magnitude = n[3], tint = new Vector3(n[4], n[5], n[6]), phase = n[7] }).ToList();
 
     static float[] Star(NightStars.Star s) => new[] { s.place.x, s.place.y, s.place.z, s.peak };
 

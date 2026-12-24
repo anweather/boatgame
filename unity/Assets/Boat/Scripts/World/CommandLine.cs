@@ -116,6 +116,7 @@ public static class CommandLine
         new("-legends", "islandmaker", "off: no giant bird's shadow and no tracks that glow (on, with -made-islands and -island-plants)", "#1633"),
         new("-loose-many", "measure", "off"),
         new("-made-islands", "islandmaker", "off"),
+        new("-many-stars", "sky", "off: the night's stars all much alike and no evening star", "#1713"),
         new("-moon-silver", "sky", "on (D65); -not moon-silver: a moonlit night as before (a number after it: the strength from 0 to 1)"),
         new("-net-film", "measure", "unset: no film"),
         new("-net-raft-log", "measure", "unset: no log"),

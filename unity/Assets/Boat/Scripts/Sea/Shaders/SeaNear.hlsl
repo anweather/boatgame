@@ -136,12 +136,33 @@ half3 StarSpot(float3 star, float3 s, float3 sx, float3 sy, float pixel, float r
     return StarOnScreen(FromStars(star), flip, StarAside * radius) * glow;
 }
 
+#ifdef STARS_MANY
+half3 StarsInCell(float3 s, float3 sx, float3 sy, float pixel, bool flip)
+{
+    float2 uv;
+    float face;
+    StarFace(s, uv, face);
+    int2 near = StarsNear(uv, face);
+    half3 seen = 0.0;
+    [loop] for (int k = 0; k < near.y; k++)
+    {
+        float4 star = StarTexel(near.x + k * 2);
+        seen += StarSpot(star.xyz, s, sx, sy, pixel, StarMirroredWide * StarWide(star.w, pixel) / pixel, flip);
+    }
+    [branch] if (_EveningStar.w > 0.0) seen += StarSpot(ToStars(_EveningStar.xyz), s, sx, sy, pixel, StarMirroredWide * StarWide(_EveningStar.w, pixel) / pixel, flip);
+    return seen;
+}
+#endif
+
 half3 StarsInWater(float3 ray, float3 rayDx, float3 rayDy, bool flip, float pixel)
 {
     float3 s = ToStars(ray), sx = ToStars(rayDx), sy = ToStars(rayDy);
     float spread = sqrt(max(dot(sx, sx), dot(sy, sy))) / pixel;
     float kept = 1.0 - smoothstep(StarsKeptTo, StarsGoneAt, spread);
     if (kept <= 0.0) return 0.0;
+#ifdef STARS_MANY
+    return StarsInCell(s, sx, sy, pixel, flip) * kept;
+#else
     float2 uv;
     float face;
     StarFace(s, uv, face);
@@ -166,6 +187,7 @@ half3 StarsInWater(float3 ray, float3 rayDx, float3 rayDy, bool flip, float pixe
     seen += StarSpot(_StarPointer1.xyz, s, sx, sy, pixel, size * StarFigureWidth, flip);
     seen += StarSpot(_StarPointer2.xyz, s, sx, sy, pixel, size * StarFigureWidth, flip);
     return seen * kept;
+#endif
 }
 
 half3 SeenThrough(half3 color, float2 screen, float here, float3 v, half3 n, Light light, float shade, half3 absorbed, float rain, float squeeze, float stirred, half3 soft, out float along)

@@ -31,7 +31,7 @@ Shader "Boat/Sky"
             #pragma fragment Frag
             #pragma target 3.5
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
-            #pragma multi_compile_fragment _ SKY_KEPT SKY_KEPT_RAYS
+            #pragma multi_compile_fragment _ SKY_KEPT SKY_KEPT_RAYS SKY_KEPT_STARS SKY_KEPT_RAYS_STARS
 
             #include "SkyCommon.hlsl"
             #include "StarField.hlsl"
@@ -73,7 +73,7 @@ Shader "Boat/Sky"
                 return tint * (bright * (0.12 + 0.88 * pow(1.0 - how, 5.0)) * glow);
             }
 
-            static const float WayBright = 0.13, WayWide = 0.035, WayHeart = 0.006, WayDust = 0.8;
+            static const float WayBright = 0.13, WayWide = 0.035, WayHeart = 0.006, WayDust = 0.8, WayPutOut = 2.0;
 
             float InStars(float3 s, float often, float apart)
             {
@@ -89,19 +89,25 @@ Shader "Boat/Sky"
                 return lerp(float3(0.62, 0.72, 1.0), float3(1.0, 0.88, 0.75), saturate(exp(-band * band / 0.008) * cloudy)) * WayBright * glow;
             }
 
+            static const float3 WayAxis = normalize(float3(0.45, 0.35, 0.82));
+
             float3 Stars(float3 d)
             {
                 float3 s = ToStars(d);
+#ifdef STARS_MANY
+                return ManyStars(s, d.y, max(length(ddx(d)), length(ddy(d)))) + MilkyWay(s, dot(s, WayAxis)) * (StarThroughAir(d.y).g * exp(-WayPutOut * _StarLook.x));
+#else
                 float2 uv;
                 float face;
                 StarFace(s, uv, face);
                 float size = max(StarSmallest, length(fwidth(d)) * 1.2);
                 float3 col = StarSheet(uv, face, StarCellsCoarse, StarShareCoarse, 3.0, size * StarCoarseLarger) + StarSheet(uv, face, StarCellsFine, StarShareFine, 0.7, size);
-                float band = dot(s, normalize(float3(0.45, 0.35, 0.82)));
+                float band = dot(s, WayAxis);
                 [branch] if (_CloudFluff > 0.0) return col + MilkyWay(s, band) + FigureStars(s, size);
                 col += float3(0.6, 0.7, 1.0) * 0.05 * exp(-band * band / 0.025) * (0.35 + 0.65 * Noise2(s.xz * 7.0 + s.y * 3.0, 0.37));
                 col += FigureStars(s, size);
                 return col;
+#endif
             }
 
             float4 Body(float3 d, float3 m, float r, float3 sun, float mottle)
@@ -137,8 +143,14 @@ Shader "Boat/Sky"
                 moon.a *= bodiesShown;
                 small.a *= bodiesShown;
                 float3 col = sky;
+#ifdef STARS_MANY
+                float open = bodiesShown * (1.0 - bodies);
+                [branch] if (_Night.x > 0.001) col = SilverSky(d, normalize(_SunDirection), col + NightGlowAt(d)) + SilverStars(d, Stars(d), clear) * (open * _Night.y * _Night.x);
+                [branch] if (_EveningStar.w > 0.0) col += EveningStarSeen(d, max(length(ddx(d)), length(ddy(d)))) * open;
+#else
                 if (_Night.x > 0.001) col = SilverSky(d, normalize(_SunDirection), col + NightGlowAt(d)) + SilverStars(d, Stars(d), clear) * bodiesShown * _Night.y
                     * saturate(d.y * 6.0 + 0.1) * (1.0 - bodies) * _Night.x;
+#endif
                 col += (moon.rgb * moon.a + small.rgb * float3(1.0, 0.85, 0.75) * small.a) * _MoonLight;
                 return col;
             }

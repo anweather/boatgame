@@ -139,6 +139,10 @@ Scripts/Sky/BoltShape.cs         sky
 Scripts/Sky/Lightning.cs         sky
 Scripts/Sky/NightStars.cs        sky
 Scripts/Sky/StarCompass.cs       sky
+Scripts/Sky/ManyStars.cs         sky
+Scripts/Sky/ManyStarsShown.cs    sky
+Scripts/Sky/StarTable.cs         sky
+Scripts/Sky/EveningStar.cs       sky
 Scripts/Land/PalmStand.cs         middle
 Scripts/Land/PlantStand.cs        middle
 Scripts/Far/Reach.cs             far
@@ -346,6 +350,7 @@ Scripts/Land/Shaders/Smoke.shader             middle
 Scripts/Sea/Shaders/Spray.shader             near
 Scripts/Look/Shaders/StandIn.hlsl             middle
 Scripts/Sky/Shaders/StarField.hlsl           sky
+Scripts/Sky/Shaders/ManyStars.hlsl           sky
 Scripts/Look/Shaders/Sway.hlsl                middle
 Scripts/Sea/Shaders/Underwater.hlsl          near
 Scripts/Sea/Shaders/Underwater.shader        near
