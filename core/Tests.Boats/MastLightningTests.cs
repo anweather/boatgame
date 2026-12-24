@@ -274,7 +274,11 @@ public class MastLightningTests
         foreach (var s in b.step.Sails) sum += s.Force.magnitude;
         return sum;
     }
+}
 
+[NonParallelizable, Property("Alone", "moves the world's origin under the scene, which every sea and every sky asks")]
+public class MastLightningInACitysSceneTests
+{
     [TearDown]
     public void Unshift() => World.ShiftTo(Vector2.zero);
 
