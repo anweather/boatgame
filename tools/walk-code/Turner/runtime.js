@@ -204,6 +204,7 @@ class $Weak {
   add(k, v) { if (this.has(k)) $throw('ArgumentException'); this.held.set(k, v); }
   delete(k) { return this.held.delete(k ?? $throw('ArgumentNullException')); }
 }
+const $labs = (v) => (v === -9223372036854775808n ? $throw('OverflowException') : v < 0n ? -v : v);
 const $ordinal = (a, b) => (a === b || (a == null && b == null) ? 0 : a == null ? -1 : b == null ? 1 : a < b ? -1 : 1);
 const $list = (a) => (Array.isArray(a) ? a : a.$sorted ? a.$sorted() : [...$each(a)]);
 const $most = (a, by, way = 1) => { if (!a.length) $throw('InvalidOperationException'); let most = by(a[0]); for (let i = 1; i < a.length; i++) { const v = by(a[i]); if ($less(v, most) * way > 0) most = v; } return most; };
@@ -420,7 +421,7 @@ const $alike = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 const $joined = (set, a) => { for (const v of $each(a)) set.joins(v); return set; };
 const $tabled = (table, a, key, value) => { for (const v of $each(a)) table.add(key(v), value(v)); return table; };
 const $ids = { of: new WeakMap(), next: 0 };
-const $together = (k) => (Array.isArray(k) ? `(${k.map($together).join()})` : k !== null && typeof k === 'object' ? `#${$ids.of.get(k) ?? ($ids.of.set(k, ++$ids.next), $ids.next)}` : typeof k === 'bigint' ? `${k}n` : JSON.stringify(k ?? null));
+const $together = (k) => (Array.isArray(k) ? `(${k.map($together).join()})` : k !== null && typeof k === 'object' ? `#${$ids.of.get(k) ?? ($ids.of.set(k, ++$ids.next), $ids.next)}` : typeof k === 'bigint' ? `${k}n` : typeof k === 'number' ? String(k) : JSON.stringify(k ?? null));
 
 const $slice = (a, from, to) => (from < 0 || to < from || to > a.length ? $throw('ArgumentOutOfRangeException') : a.slice(from, to));
 const $larger = (a, b) => (a > b ? a : b);

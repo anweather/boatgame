@@ -34,16 +34,22 @@ public sealed partial class Writer
         return all.Length == 0 || all.Contains(null) ? null : string.Join(" && ", all);
     }
 
+    static IEnumerable<string> Paths(ITypeSymbol of, string at)
+    {
+        if (Kind(of) is SpecialType.System_Single or SpecialType.System_Double || of is not INamedTypeSymbol { IsTupleType: true } && InPair(of)) return new[] { at };
+        if (of is INamedTypeSymbol { IsTupleType: true } pair) return pair.TupleElements.SelectMany((e, k) => Paths(e.Type, $"{at}[{k}]"));
+        if (of is not INamedTypeSymbol { TypeKind: TypeKind.Struct, IsGenericType: false } own || !Reached.Ours(own) || own.Name is not ("Vector2" or "Vector3" or "Vector2Int" or "Vector3Int") && own.GetMembers("Equals").Any()) return new string[] { null };
+        return own.GetMembers().OfType<IFieldSymbol>().Where(f => !f.IsStatic && !f.IsConst).SelectMany(f => f.AssociatedSymbol != null ? new string[] { null } : Paths(f.Type, $"{at}.{f.Name}")).DefaultIfEmpty();
+    }
+
     static string Keyer(ITypeSymbol of)
     {
-        if (KeyFine(of)) return "";
-        if (of is INamedTypeSymbol { IsValueType: true, IsTupleType: false, IsGenericType: false } own && Reached.Ours(own) && (own.Name is "Vector2Int" or "Vector3Int" || !own.GetMembers("Equals").Any()))
-        {
-            var parts = own.GetMembers().OfType<IFieldSymbol>().Where(f => !f.IsStatic).ToArray();
-            return parts.Length > 0 && parts.All(f => f.AssociatedSymbol == null && InPair(f.Type)) ? $"(k) => $together([{string.Join(", ", parts.Select(f => "k." + f.Name))}])" : null;
-        }
-        if (of is not INamedTypeSymbol { IsTupleType: true } pair) return null;
-        return pair.TupleElements.All(e => e.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String) ? "JSON.stringify" : InPair(pair) ? "$together" : null;
+        if (KeyFine(of) || Kind(of) is SpecialType.System_Single or SpecialType.System_Double) return "";
+        if (of is not INamedTypeSymbol { IsValueType: true } key) return null;
+        if (key.IsTupleType && key.TupleElements.All(e => e.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String)) return "JSON.stringify";
+        if (key.IsTupleType && InPair(key)) return "$together";
+        var all = Paths(key, "k").ToArray();
+        return all.Contains(null) ? null : $"(k) => $together([{string.Join(", ", all)}])";
     }
 
     string Shared(string row, ITypeSymbol of) => Plain(of) ? row : $"{row}.map($copy)";
@@ -139,7 +145,7 @@ public sealed partial class Writer
                 case ("Append", 2): return $"$chained({Said(0)}, [{Said(1)}])";
                 case ("Prepend", 2): return $"$chained([{Said(1)}], {Said(0)})";
                 case ("Reverse", 1): return $"$backward({Said(0)})";
-                case ("Distinct", 1) when (Kind(of) is SpecialType.System_Single or SpecialType.System_Double ? "" : Keyer(of)) is { } by: return $"$distinct({Said(0)}, () => new $Set({by}))";
+                case ("Distinct", 1) when Keyer(of) is { } by: return $"$distinct({Said(0)}, () => new $Set({by}))";
                 case ("ToHashSet", 1) when Keyer(of) is { } by: return $"$joined(new $Set({by}), {Said(0)})";
                 case ("ToDictionary", 2 or 3) when Asks(1) && (given.Length == 2 || Asks(2)) && Keyer(m.TypeArguments[1]) is { } by: return $"$tabled(new $Table({by}), {Said(0)}, {Said(1)}, {(given.Length == 3 ? Said(2) : shares ? "$copy" : "(v) => v")})";
                 case ("OrderBy" or "OrderByDescending" or "ThenBy" or "ThenByDescending", 2 or 3) when Orders(m.TypeArguments[1], given): return $"${(m.Name[0] == 'O' ? "order" : "then")}({Said(0)}, {Said(1)}, {(m.Name.EndsWith("Descending") ? -1 : 1)})";

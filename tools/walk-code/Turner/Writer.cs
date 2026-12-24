@@ -136,7 +136,8 @@ public sealed partial class Writer
         foreach (var f in held)
         {
             var type = f is IFieldSymbol a ? a.Type : ((IPropertySymbol)f).Type;
-            first.Append($"this.{f.Name} = {(reached.bodies.TryGetValue(f, out var body) ? Value(((ISymbolInitializerOperation)body).Value, f) : Default(type, f.DeclaringSyntaxReferences[0].GetSyntax()))}; ");
+            string begun = reached.bodies.TryGetValue(f, out var body) ? Value(((ISymbolInitializerOperation)body).Value, f) : Default(type, f.DeclaringSyntaxReferences[0].GetSyntax());
+            first.Append(f is IPropertySymbol { OverriddenProperty.IsAbstract: false } ? $"Object.defineProperty(this, '{f.Name}', {{ value: {begun}, writable: true, enumerable: true, configurable: true }}); " : $"this.{f.Name} = {begun}; ");
         }
         if (Flat(t) is { } flat)
         {
@@ -150,7 +151,7 @@ public sealed partial class Writer
             string Each(string from, string o) => string.Concat(held.Select(f => $"{o}.{f.Name} = {(Plain(f is IFieldSymbol a ? a.Type : ((IPropertySymbol)f).Type) ? $"{from}.{f.Name}" : $"$copy({from}.{f.Name})")}; "));
             into.Append($"  $copy() {{ const o = new {name}(); {Each("this", "o")}return o; }}\n  $set(o) {{ {Each("o", "this")}}}\n");
         }
-        if (reached.twins && !t.IsValueType) into.Append($"  $twin() {{ const o = {(up == null ? "Object.assign(Object.create(Object.getPrototypeOf(this)), this)" : "super.$twin()")}; {string.Concat(held.Where(f => !Plain(f is IFieldSymbol a ? a.Type : ((IPropertySymbol)f).Type)).Select(f => $"o.{f.Name} = $copy(this.{f.Name}); "))}return o; }}\n");
+        if (reached.twins && !t.IsValueType) into.Append($"  $twin() {{ const o = {(up == null ? "Object.create(Object.getPrototypeOf(this), Object.getOwnPropertyDescriptors(this))" : "super.$twin()")}; {string.Concat(held.Where(f => !Plain(f is IFieldSymbol a ? a.Type : ((IPropertySymbol)f).Type)).Select(f => $"o.{f.Name} = $copy(this.{f.Name}); "))}return o; }}\n");
         foreach (var asked in InOrder(reached.questioned.Where(q => q.TypeKind == TypeKind.Interface && t.AllInterfaces.Contains(q, SymbolEqualityComparer.Default)))) into.Append($"  get $is_{TypeName(asked)}() {{ return true; }}\n");
         foreach (var m in InOrder(methodsOf[t].Where(m => !m.IsStatic).Concat(reached.lentBy.TryGetValue(t, out var lent) ? lent : Enumerable.Empty<IMethodSymbol>())))
         {

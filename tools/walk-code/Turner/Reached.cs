@@ -213,7 +213,7 @@ public sealed class Reached
             case IPropertySymbol p:
                 if (p.OverriddenProperty is { } was)
                 {
-                    if (!was.IsAbstract && (Auto(p) || Auto(was))) { refused.Say(p, "a kept property in place of another's"); return; }
+                    if (!was.IsAbstract && Auto(was)) { refused.Say(p, "a kept property in place of another's"); return; }
                     if (p.GetMethod == null != (was.GetMethod == null) || p.SetMethod == null != (was.SetMethod == null)) { refused.Say(p, "half a property in place of another's"); return; }
                 }
                 if ((p.IsVirtual || p.IsAbstract || p.IsOverride) && p.ContainingType.TypeKind != TypeKind.Interface)

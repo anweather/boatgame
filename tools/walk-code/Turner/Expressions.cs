@@ -212,10 +212,12 @@ public sealed partial class Writer
         return $"({begin}, {one} == null || {two} == null ? {missing} : {now})";
     }
 
+    static readonly Dictionary<string, string> handed = new() { ["char.IsLetter(char)"] = "$letter", ["string.CompareOrdinal(string, string)"] = "$ordinal", ["float.IsNaN(float)"] = "Number.isNaN", ["double.IsNaN(double)"] = "Number.isNaN" };
+
     string Handed(IMethodReferenceOperation r)
     {
         if (r.Method.MethodKind == MethodKind.LocalFunction) return Local(r.Method.Name);
-        if (!Reached.Ours(r.Method)) return r.Method.ToDisplayString() == "char.IsLetter(char)" ? "$letter" : r.Method.ContainingType.ToDisplayString() == "System.MathF" && r.Method.Parameters.Length == 1 && sums.Contains(r.Method.Name) ? $"((v) => $f(Math.{r.Method.Name.ToLowerInvariant()}(v)))" : Say(r, $"{r.Method.ToDisplayString()} handed on");
+        if (!Reached.Ours(r.Method)) return handed.TryGetValue(r.Method.ToDisplayString().Replace("?", ""), out var ready) ? ready : r.Method.ContainingType.ToDisplayString() == "System.MathF" && r.Method.Parameters.Length == 1 && sums.Contains(r.Method.Name) ? $"((v) => $f(Math.{r.Method.Name.ToLowerInvariant()}(v)))" : Say(r, $"{r.Method.ToDisplayString()} handed on");
         if (r.Method.IsStatic) return MethodName(r.Method);
         string t = Temp();
         return $"({t} = {Expression(r.Instance)}, {t}.{MethodName(r.Method)}.bind({t}))";
@@ -248,13 +250,14 @@ public sealed partial class Writer
             case IDeclarationExpressionOperation d: return Assign(d.Expression, value);
             case IDiscardOperation: return value;
             case IArrayElementReferenceOperation e when InGrid(e): return $"$gridPut({Place(e)}, {value})";
+            case IImplicitIndexerReferenceOperation { Argument: IUnaryOperation { OperatorKind: UnaryOperatorKind.Hat } behind } x when Whose(x.Instance.Type) == "List" && to.Parent is ISimpleAssignmentOperation: return $"$back({Expression(x.Instance)}, {Expression(behind.Operand)}, (a, i) => $put(a, i, {value}))";
             case IArrayElementReferenceOperation { Type: ITypeParameterSymbol } g when Generics.Now.Of(g.Type).Any(t => reached.lent.Contains(reached.all.CreateArrayTypeSymbol(t))): return Say(to, "a generic's row of things lent elsewhere");
             case IArrayElementReferenceOperation { Indices.Length: 1 } e when e.Indices[0] is IUnaryOperation { OperatorKind: UnaryOperatorKind.Hat } back && to.Parent is ISimpleAssignmentOperation: return $"$back({Expression(e.ArrayReference)}, {Expression(back.Operand)}, (a, i) => $put(a, i, {value}))";
             case IArrayElementReferenceOperation { Indices.Length: 1 } e when e.Indices[0].Type.SpecialType == SpecialType.System_Int32: return $"$put({Expression(e.ArrayReference)}, {Expression(e.Indices[0])}, {value})";
             case IPropertyReferenceOperation p:
                 if (!Reached.Ours(p.Property)) return PutElsewhere(p, value);
                 if (Reached.Auto(p.Property)) return p.Property.IsStatic ? $"({StaticField(p.Property)} = {value})" : $"({Expression(p.Instance)}.{p.Property.Name} = {value})";
-                if (p.Property.IsIndexer) return to.Parent is IAssignmentOperation or IIncrementOrDecrementOperation && to.Parent.Parent is IExpressionStatementOperation && p.Arguments.All(a => Simple(a.Value)) ? $"{Expression(p.Instance)}.{MethodName(p.Property.SetMethod)}({string.Join(", ", p.Arguments.Select(a => Value(a.Value, null)))}, {value})" : Say(to, "an indexer of its own written to");
+                if (p.Property.IsIndexer) return to.Parent is IAssignmentOperation or IIncrementOrDecrementOperation && to.Parent.Parent is IExpressionStatementOperation && (to.Parent is ISimpleAssignmentOperation || p.Arguments.All(a => Simple(a.Value))) ? $"{Expression(p.Instance)}.{MethodName(p.Property.SetMethod)}({string.Join(", ", p.Arguments.Select(a => Value(a.Value, null)))}, {value})" : Say(to, "an indexer of its own written to");
                 return p.Property.IsStatic ? $"{MethodName(p.Property.SetMethod)}({value})" : $"({Expression(p.Instance)}.{p.Property.Name} = {value})";
             default: return Say(to, $"written to: {to.Kind}");
         }

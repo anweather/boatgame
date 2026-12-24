@@ -209,6 +209,7 @@ public sealed partial class Writer
             var k = Kind(m.ReturnType);
             if (name == "Clamp" && Long(k)) return $"$clamp({string.Join(", ", given)})";
             if (name is "Max" or "Min" && Long(k)) return $"${(name == "Max" ? "larger" : "smaller")}({given[0]}, {given[1]})";
+            if (name == "Abs" && k == SpecialType.System_Int64) return $"$labs({given[0]})";
             if (k is not (SpecialType.System_Double or SpecialType.System_Single or SpecialType.System_Int32) && !(name is "Max" or "Min" && (Small(k) || k == SpecialType.System_UInt32))) return Say(i, m.ToDisplayString());
             if (name == "Clamp") return $"$clamp({string.Join(", ", given)})";
             if (name is "Max" or "Min" or "Clamp" && i.Arguments.Any(a => Long(Kind(a.Value.Type)))) return Say(i, m.ToDisplayString());
@@ -232,6 +233,7 @@ public sealed partial class Writer
         if (whose == "string" && m.IsStatic && name == "IsNullOrEmpty") return $"!{Expression(i.Arguments[0].Value)}";
         if (whose == "char" && name == "IsLetter" && i.Arguments.Length == 1) return $"$letter({Expression(i.Arguments[0].Value)})";
         if (whose == "char" && i.Arguments.Length == 1 && name is "IsDigit" or "ToUpperInvariant" or "ToLowerInvariant") return name == "IsDigit" ? $"$digit({Expression(i.Arguments[0].Value)})" : $"${(name == "ToUpperInvariant" ? "upperOne" : "lowerOne")}({Expression(i.Arguments[0].Value)})";
+        if (whose == "string" && name == "Concat" && i.Arguments.Length == 1 && Of(i.Arguments[0].Value)?.SpecialType == SpecialType.System_String) return $"$list({Expression(i.Arguments[0].Value)}).join('')";
         if (whose == "string" && name == "Join" && i.Arguments.Length == 2 && m.Parameters[0].Type.SpecialType == SpecialType.System_String && Of(i.Arguments[1].Value)?.SpecialType == SpecialType.System_String) return $"$list({Expression(i.Arguments[1].Value)}).map((s) => s ?? '').join({Expression(i.Arguments[0].Value)} ?? '')";
         if (name == "ToString" && i.Instance?.Type is { IsValueType: true } && i.Arguments.Length > 0 && Everywhere(i.Arguments[^1].Value) && (i.Arguments.Length == 1 || i.Arguments.Length == 2 && i.Arguments[0].Value.ConstantValue is { HasValue: true, Value: string }))
             return Written(i.Instance, i.Arguments.Length == 1 ? null : (string)i.Arguments[0].Value.ConstantValue.Value, i);
@@ -282,10 +284,14 @@ public sealed partial class Writer
             ("List", "AddRange", _) when Whose(i.Arguments[0].Value is IConversionOperation c ? c.Operand.Type : i.Arguments[0].Value.Type) is "List" or "Array" => $"$addAll({at}, {by[0]}{(plain ? "" : ".map($copy)")})",
             ("List", "AddRange", _) => $"$addAll({at}, $list({by[0]}){(plain ? "" : ".map($copy)")})",
             ("List", "Sort", "") when i.Instance.Type is INamedTypeSymbol sorted && Numbered(sorted.TypeArguments[0]) => $"$sorts({at}, $less)",
+            ("List", "Sort", "") when i.Instance.Type is INamedTypeSymbol { TypeArguments: { Length: 1 } pairs } && pairs[0].IsTupleType && Ranks(pairs[0]) => $"$sorts({at}, $ranks)",
             ("List", "Remove", _) when plain && Generics.All(((INamedTypeSymbol)i.Instance.Type).TypeArguments[0], KeyFine) => $"$removes({at}, {by[0]})",
             ("List", "IndexOf", _) when plain && by.Length == 1 && Generics.All(((INamedTypeSymbol)i.Instance.Type).TypeArguments[0], KeyFine) => $"{at}.indexOf({by[0]})",
             ("List", "IndexOf", _) when !plain && by.Length == 1 && Alike(((INamedTypeSymbol)i.Instance.Type).TypeArguments[0], "v", "$w") is { } alike => $"(($w) => {at}.findIndex((v) => {alike}))({by[0]})",
             ("Collection", "CopyTo", _) when Of(i.Instance) is { } side => $"$copies($list({at}), 0, {by[0]}, {by[1]}, {at}.size, {(Plain(side) ? "false" : "true")})",
+            ("List", "Remove", _) when !plain && Alike(((INamedTypeSymbol)i.Instance.Type).TypeArguments[0], "v", "$w") is { } alike => $"(($w, $a) => {{ const i = $a.findIndex((v) => {alike}); if (i >= 0) $a.splice(i, 1); return i >= 0; }})({by[0]}, {at})",
+            ("List", "CopyTo", _) when by.Length is 1 or 2 => $"(($a) => $copies($a, 0, {by[0]}, {(by.Length == 2 ? by[1] : "0")}, $a.length, {(plain ? "false" : "true")}))({at})",
+            ("HashSet", "UnionWith", _) => $"$joined({at}, {by[0]})",
             ("List", "GetRange", _) => $"$ranged({at}, {by[0]}, {by[1]}){(plain ? "" : ".map($copy)")}",
             ("string", "TrimEnd" or "TrimStart", "char" or "other" or "") => $"$trim({at}, {(by.Length == 0 ? "null" : kinds == "char" ? $"[{by[0]}]" : by[0])}, {(name == "TrimEnd" ? "false, true" : "true, false")})",
             ("string", "IndexOf", "char int") => $"$indexFrom({at}, $char({by[0]}), {by[1]})",

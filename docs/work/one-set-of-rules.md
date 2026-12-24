@@ -42,14 +42,14 @@ The turner says the file and the line and changes nothing. It knows most of C# 9
 
 | Refused | Write |
 |---|---|
-| a record; a name used again by a class built on another; a kept property in place of another's | a plain class; another name; a method |
+| a record; a name used again by a class built on another; a kept property in place of another kept one | a plain class; another name; a method |
 | a generic whose empty value is told (`default`, a field, a new row) and that is given both numbers and things; a generic's own static for two kinds | one generic a kind |
 | `object` asked what it is, a generic type asked for (`is List<int>`), `typeof` but for an enum's names, reflection | the type itself, or an enum that says which; `is`, `as` and a cast to one of the game's own classes or interfaces are known |
 | `decimal`, a `checked` sum | `float`, `int`, `long` |
 | the rarer of Linq (`GroupBy`, `Join`, `DefaultIfEmpty`), a `SortedSet` or `SortedDictionary` of one's own type or of words without `StringComparer.Ordinal` | a `foreach`; most of the rest is known, and is worked out only as it is walked, as in C# |
 | a number written to a format the reader's own way (`{v:0.0}`: a comma in some lands; `$"{v}"` of a `float` is let through and written the invariant way, so say `Invariant` there too), `double` as words with no format | `FormattableString.Invariant($"{v:0.0}")` or `v.ToString("0.0", CultureInfo.InvariantCulture)`: the same words in every land |
 | a `Span` of things with parts, or a slice of one (a `ReadOnlySpan` of either is known, but for a `foreach`), `async`, `catch` | a plain array; nothing |
-| a list or table compared or keyed by floats or by one's own type | keys of whole numbers, strings, or a pair of them |
+| a table keyed by one's own type that has its own `Equals` (but Unity's vectors), or holds a list or a row | keys of numbers, strings, vectors, pairs or small structs of them |
 | files, `Resources`, `Debug`, the clock | the caller reads, and hands over what was read |
 
 Threads are not refused: `LowWork.For`, `LowWork.Run`, `Parallel.For` and `Task.Run` do the work at once, a `lock` is walked through.

@@ -9,6 +9,19 @@ using UnityEngine;
 // What the page's turner was taught so that the towns' kit, the grass and the drift run in a browser, each at the corners where C# and JavaScript part: rows of two ways; a thing worked out the first time it is asked; an enum's names; patterns over pairs and parts; the question what something is; an interface's own method; sequences walked anew each time and only as far as they are asked; queues, stacks and sets; numbers that may be missing; numbers cut to small ones or written the same way in every land. Each answer is a number, held against .NET's.
 public static class Taught
 {
+    class Hand
+    {
+        public virtual string Brow => null;
+        public virtual int Many => 3;
+        public int Told => (Brow?.Length ?? -1) + Many * 10;
+    }
+
+    sealed class Cap : Hand
+    {
+        public override string Brow { get; } = "the cap";
+        public override int Many { get; } = 7;
+    }
+
     struct Room
     {
         public Vector3 lo;
@@ -459,6 +472,31 @@ public static class Taught
         all.Add(words.Select(s => s.Length).Sum() + words.ToList()[1][0] * 10);
         var numbers = new SortedSet<int> { 5, 2, 9, 4 };
         all.Add(numbers.RemoveWhere(v => v % 2 == 0) * 10 + numbers.Count + System.Threading.Interlocked.Increment(ref stepped) * 100 + System.Threading.Interlocked.Decrement(ref stepped) * 1000);
+        var pairs = new List<(float, float)> { (2f, 1f), (0.5f, 9f), (2f, -1f), (float.NaN, 0f), (0.5f, 3f) };
+        pairs.Sort();
+        foreach (var (a, b) in pairs) all.Add((float.IsNaN(a) ? 77f : a) + b * 100f);
+        var by = new Dictionary<(float, float), int> { [(0f, 1f)] = 1, [(0.1f, float.PositiveInfinity)] = 2, [(0.1f, float.NaN)] = 3 };
+        all.Add(by[(-0f, 1f)] + by[(0.1f, float.PositiveInfinity)] * 10 + by[(0.1f, float.NaN)] * 100 + (by.ContainsKey((0.1f, float.NegativeInfinity)) ? 1000 : 0));
+        var places2 = new Dictionary<(Vector3, Vector3), int> { [(new Vector3(1f, 2f, 3f), new Vector3(4f, 5f, 6f))] = 7 };
+        all.Add(places2.TryGetValue((new Vector3(1f, 2f, 3f), new Vector3(4f, 5f, 6f)), out int seven) ? seven : -1f);
+        all.Add(new HashSet<Room> { new Room { face = 1f }, new Room { face = 1f }, new Room { walled = true, face = 1f }, rooms[1], rooms[1] }.Count + new HashSet<float> { 0f, -0f, float.NaN, float.NaN, 1f }.Count * 10);
+        foreach (var hand in new[] { new Hand(), new Cap() }) all.Add(hand.Told + (hand.Brow == null ? 1000 : 0));
+        var keys = new List<string> { "b", "a", "B", "ab" };
+        keys.Sort(string.CompareOrdinal);
+        keys[^1] = keys[^2] + "!";
+        Says(all, string.Concat(keys) + string.Concat(new[] { "x", null, "y" }));
+        all.Add((rooms.Remove(rooms[2]) ? 1 : 0) + rooms.Count * 10 + (rooms.Remove(new Room { face = 5f }) ? 100 : 0));
+        var laid = new float[6];
+        new List<float> { 1f, 2f, 3f }.CopyTo(laid);
+        new List<float> { 7f, 8f }.CopyTo(laid, 4);
+        foreach (float v in laid) all.Add(v);
+        var union = new HashSet<int> { 3, 1 };
+        union.UnionWith(new[] { 4, 1, 5 });
+        foreach (int v in union) all.Add(v);
+        all.Add((int)Math.Abs(-5000000000L / 1000L) + Throws(() => all.Add(Math.Abs(long.MinValue + coins[0]))));
+        var shelf = new Shelf();
+        shelf[places2.Count] = 3f;
+        all.Add(shelf[1]);
         var weak = new System.Runtime.CompilerServices.ConditionalWeakTable<int[], Skin>();
         int makes = 0;
         for (int i = 0; i < 2; i++) all.Add(weak.GetValue(many, k => new Skin { n = ++makes + k.Length }).n);

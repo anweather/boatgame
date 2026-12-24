@@ -11,7 +11,8 @@ var wanted = args.Skip(2).ToHashSet();
 var clock = Stopwatch.StartNew();
 string scripts = Path.GetFullPath(Path.Combine(root, "unity/Assets/Boat/Scripts/")), core = Path.GetFullPath(Path.Combine(root, "core/"));
 var files = Regex.Matches(File.ReadAllText(Path.Combine(core, "GameModules.props")), "Include=\"\\$\\((Game|MSBuildThisFileDirectory)\\)([^\"]+)\"")
-    .Select(m => Path.GetFullPath(Path.Combine(m.Groups[1].Value == "Game" ? scripts : core, m.Groups[2].Value))).Where(File.Exists).Distinct().ToArray();
+    .Select(m => Path.GetFullPath(Path.Combine(m.Groups[1].Value == "Game" ? scripts : core, m.Groups[2].Value))).Where(File.Exists).Distinct().Where(f => !OnlyNet(f)).ToArray();
+bool OnlyNet(string f) => f.StartsWith(Path.Combine(core, "World/")) && File.ReadAllText(f).Contains("using System.Numerics;");
 var reads = new CSharpParseOptions(LanguageVersion.CSharp9, DocumentationMode.None);
 var trees = files.AsParallel().AsOrdered().Select(f => CSharpSyntaxTree.ParseText(Microsoft.CodeAnalysis.Text.SourceText.From(File.ReadAllText(f), Encoding.UTF8), reads, f)).ToArray();
 var place = Path.GetDirectoryName(typeof(object).Assembly.Location);
