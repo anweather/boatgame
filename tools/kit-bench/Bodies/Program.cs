@@ -145,4 +145,6 @@ public sealed class YardGround
     public System.Collections.Generic.List<Vector2> Way(Vector2 from, Vector2 to) => new() { from, to };
 
     public Vector3 On(Vector2 p) => new(p.x, 0f, p.y);
+
+    public float height(Vector2 p) => 0f;
 }
