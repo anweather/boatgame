@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What a boat's burnt patches do to her, after their warning (X16, D24, D38): it watches when each patch first smokes, and a patch burnt through harms her only HarmAfter after that (a broken one at once): her hull's holes leak into the bilge while the sea is over them, a sail's burnt share is taken from its area, and a mast burnt through all round at any height falls. Run by BoatFire in the core and on her own patches in play (PatchesShown), every machine on its copy. Plain C#, built in the core.
+// What a boat's burnt patches do to her, after their warning (X16, D24, D38): it watches when each patch first smokes, and a patch burnt through harms her only HarmAfter after that (a broken one at once): her hull's holes leak into the bilge while the sea is over them, a sail's burnt share is taken from its area, and a mast burnt through all round at any height falls. Run by BoatFire in the core and on her own patches in play (PatchesShown), every machine on its copy, the water let in by the machine that runs her (Seen, #1575, #1362). Plain C#, built in the core.
 public sealed class FireHarm
 {
     public readonly Patches set;
@@ -68,6 +68,12 @@ public sealed class FireHarm
     public void Harm(Bilge bilge, System.Func<Vector3, float> seaAt) => Take(bilge, BoatFire.Leak(set, hull, Harms, seaAt));
 
     public void HarmUnder(Bilge bilge, SeaOverHoles sea) => Take(bilge, BoatFire.LeakUnder(set, sea.Holes, sea.Over));
+
+    public void Seen(bool runsHer, Bilge bilge, SeaOverHoles sea)
+    {
+        if (runsHer) HarmUnder(bilge, sea);
+        else Rig();
+    }
 
     void Take(Bilge bilge, (int holes, int leaks, float litres) leak)
     {

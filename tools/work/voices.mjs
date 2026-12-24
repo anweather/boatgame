@@ -9,7 +9,7 @@ export const voicesFile = 'unity/Assets/Boat/Scripts/Talk/CityVoices.cs';
 export const ownFile = 'unity/Assets/Boat/Scripts/Talk/PeopleLines.cs';
 export const ownSays = { home: ['home/says/people-1.txt', 'home/says/people-2.txt'], near: ['home/says/near.txt'] };
 const lists = ['greetings', 'leaveTakings', 'yes', 'no', 'thanks', 'oaths', 'sayings', 'neverSaid'];
-const talkWords = ['token', 'nod', 'left', 'right', 'sides', 'leg', 'legEnd', 'then', 'askAgain'];
+const talkWords = ['token', 'nod', 'left', 'right', 'sides', 'leg', 'legEnd', 'then', 'askAgain', 'shore', 'shoreWaits', 'shoreEcho', 'cloth'];
 const talkMaps = ['jobs', 'places', 'toward', 'by'];
 const talkLists = ['whereILive', 'arrive', 'here', 'wayFar', 'unknown', 'ask', 'taken', 'refused', 'done', 'never'];
 const talkBooks = ['weather', 'heard'];
@@ -32,6 +32,7 @@ export function voiceSource(id, plan, v) {
   const lines = [`id = ${s(id)}`, `plan = ${s(plan)}`, `name = ${s(v.name)}`, `rhythm = ${s(v.rhythm)}`, `murmur = ${murmur(v.murmur)}`];
   if (v.says) lines.push(`says = ${arr(v.says)}`);
   for (const k of lists) lines.push(`${k} = ${arr(v[k])}`);
+  if (v.mind) lines.push(`mind = ${arr(v.mind)}`);
   for (const k of talkWords) lines.push(`${k} = ${s(t[k])}`);
   for (const k of talkMaps) lines.push(`${k} = ${map(t[k])}`);
   for (const k of talkLists) lines.push(`${k} = ${arr(t[k])}`);

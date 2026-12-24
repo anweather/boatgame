@@ -54,6 +54,7 @@ public sealed class HumLine
     public IReadOnlyList<HumNote> notes;
     public HumMouth mouth;
     public int moment;
+    public float carries = 1f;
 
     public float Seconds => notes == null || notes.Count == 0 ? 0f : notes[notes.Count - 1].End;
 }
@@ -67,7 +68,15 @@ public static class Hums
 
     static IAnswer answer;
 
-    public static bool TalkedTo { get; set; }
+    static readonly HashSet<object> talking = new();
+
+    public static bool TalkedTo => talking.Count > 0;
+
+    public static void TalksTo(object whose, bool talks)
+    {
+        if (talks) talking.Add(whose);
+        else talking.Remove(whose);
+    }
 
     public static void AnsweredBy(IAnswer by) => answer = by;
 

@@ -80,6 +80,18 @@ public sealed class RockHoldTests
         Assert.That(Fallen(rock), Is.Empty);
     }
 
+    [Test]
+    public void AWallCutOffBelowTheBoxHoldsNothing()
+    {
+        static bool Slab(int x, int y, int z) => x >= 30 && x < 34 && z >= 20 && z < 24;
+        Assert.That(new RockHold(N, Tall, N).Fall(Rock((x, y, z) => Wall(x, y, z) || Slab(x, y, z)), 1f), Is.Zero, "to the box's floor it stands");
+        var hangs = new bool[N * N];
+        for (int c = 0; c < hangs.Length; c++) hangs[c] = Slab(c % N, 0, c / N);
+        var hold = new RockHold(N, Tall, N);
+        hold.Fall(Rock((x, y, z) => Wall(x, y, z) || Slab(x, y, z)), 1f, 1f, hangs);
+        Assert.That(hold.fell.Sum(f => f.cubes), Is.EqualTo(4 * 4 * Tall), "told that it hangs, it falls whole");
+    }
+
     [TestCase(0f)]
     [TestCase(0.5f)]
     [TestCase(-1f)]
@@ -97,7 +109,7 @@ public sealed class RockHoldTests
             s.Tip(new Vector3(U(2) - 0.5f, U(3) - 0.5f, U(4) - 0.5f).normalized, 6f * U(5));
             s.at = new Vector3(6f * (U(6) - 0.5f), 0f, 12f * k);
             s.at.y = Bed(s.at.x, s.at.z, 0f) + s.round;
-            if (!new StoneRest(Bed).Rest(s, 2f * s.round)) continue;
+            if (!new StoneRest(Bed).Settle(s, 2f * s.round)) continue;
             StoneRest.Press(s);
             lies++;
             laid.Add(s);
@@ -119,7 +131,7 @@ public sealed class RockHoldTests
             rock.Volume(out var middle);
             var s = RestingStone.Of(rock, middle, 1.4f - 0.08f * k);
             s.at = new Vector3(0.6f * (k % 3), 3f, 0.7f * (k / 3));
-            if (!rest.Rest(s, 1f)) continue;
+            if (!rest.Settle(s, 1f)) continue;
             StoneRest.Press(s);
             s.Stand();
             rest.near.Add(s);

@@ -77,64 +77,79 @@ public abstract class CountryHand : HomesHand
         string biome = laid.home.island.recipe.biome.id;
         bool farm = laid.home.kind == HomesKind.Farmstead, village = laid.home.kind == HomesKind.Village;
         Vector2 shore = laid.landing, sea = laid.seaward, along = new(-sea.y, sea.x);
-        Action<KitRecipe, int> Ours(Action<KitRecipe, int> make) => (r, s) =>
+        Func<Action<KitRecipe, int>, Action<KitRecipe, int>> ours = make => (r, s) =>
         {
             make(r, s);
             Restuffed(r, biome);
         };
         l.taken.Add((laid.well, 1.6f, "the well", 0f));
-        l.Put("the well", laid.well, HomesLaying.Heading(laid.well - laid.middle), Ours(Well));
+        l.Put("the well", laid.well, HomesLaying.Heading(laid.well - laid.middle), ours(Well));
         if (laid.odd != null)
         {
             l.taken.Add((laid.oddAt, laid.odd.reach, laid.odd.name, 0f));
-            l.Put(laid.odd.name, laid.oddAt, HomesLaying.Heading(laid.odd.place == HomesPlace.Heart ? laid.oddAt - laid.middle : -sea), Ours(laid.odd.make));
+            l.Put(laid.odd.name, laid.oddAt, HomesLaying.Heading(laid.odd.place == HomesPlace.Heart ? laid.oddAt - laid.middle : -sea), ours(laid.odd.make));
         }
-        if (!farm && Gate is { } gate) GateLaid(l, Ours((r, s) => GateMade(r, s, gate.half, village ? gate.high : gate.high * 0.82f)), gate.half);
-        l.Loose("the landing's lamp", shore - sea * 6.5f + along * 2.6f, HomesLaying.Heading(sea) - 90f, 0.8f, Ours((r, s) => Lamp(r, s, 4.6f)), false, true, 60);
+        if (!farm && Gate is { } gate) GateLaid(l, ours((r, s) => GateMade(r, s, gate.half, village ? gate.high : gate.high * 0.82f)), gate.half);
+        l.Loose("the landing's lamp", shore - sea * 6.5f + along * 2.6f, HomesLaying.Heading(sea) - 90f, 0.8f, ours((r, s) => Lamp(r, s, 4.6f)), false, true, 60);
+        Boats(l, farm, village, shore, sea, along, ours, seed);
+        FireAndBenches(l, laid, farm, village, ours);
+        string goods = HomesReason.Of(laid).good.shown;
+        var market = farm ? laid.middle + (laid.byTheShore ? (shore - laid.middle).normalized : sea) * 7f : shore - sea * 15f + along * -3f;
+        l.Loose("the stall", market, HomesLaying.Heading(farm ? laid.middle - market : sea) + (farm ? 180f : 0f), 1.5f, ours((r, s) => Stall(r, s, goods)), false, true, 60, 0.8f);
+        for (int k = 0; k < (farm ? 1 : village ? 4 : 2); k++)
+        {
+            float length = village ? 5.2f : 3.4f;
+            var at = farm ? laid.houses[0].Spot(-laid.houses[0].lot.wide, -2f) : shore - sea * (9f + 3f * (k % 2)) + along * (k % 2 == 0 ? 1f : -1f) * (7f + 4.5f * (k / 2));
+            l.Long(k % 2 == 0 ? "a fish rack" : "a kelp rack", at, HomesLaying.Heading(along), length, 1f, ours((r, s) => Rack(r, s, length)));
+        }
+        Beds(l, laid, ours);
+        Own(l, ours);
+        for (int k = 0; k < Herd; k++) l.Loose(Beast, laid.middle + IslandShape.Compass(137.5f * k + seed % 360) * (5f + 1.6f * k), 77f * k + seed % 97, 0.55f, ours(Animal), true, true, 12, 1f);
+        foreach (var h in laid.houses) Beside(l, h, ours);
+        var last = laid.houses.OrderByDescending(h => Vector2.Distance(h.at, laid.landing)).First();
+        l.Loose("the thing to find", last.Spot(last.lot.wide * 0.4f, -last.lot.deep * 0.5f - 1.6f), 40f, 0.5f, ours(Find), true, false, 60);
+        if (village) HomesJetty.Lay(l, Planks[0], Planks[1], Planks[2], r => Restuffed(r, biome));
+    }
+
+    void Boats(HomesLaying l, bool farm, bool village, Vector2 shore, Vector2 sea, Vector2 along, Func<Action<KitRecipe, int>, Action<KitRecipe, int>> ours, int seed)
+    {
         int boats = farm ? 1 : village ? 4 : 2 + (int)(1.9f * U(seed, 31, 11011));
         for (int k = 0; k < boats; k++)
         {
             float off = (k % 2 == 0 ? 1f : -1f) * (3.6f + 3.1f * (k / 2) + 0.8f * U(seed, k, 11013));
-            l.Loose("a boat", shore - sea * (3.6f + 2.2f * U(seed, k, 11015)) + along * off, HomesLaying.Heading(sea) + 16f * KitNoise.Hash(seed, k, 11017), BoatReach, Ours(Boat), false, BoatNearWays, 40, 0.25f);
+            l.Loose("a boat", shore - sea * (3.6f + 2.2f * U(seed, k, 11015)) + along * off, HomesLaying.Heading(sea) + 16f * KitNoise.Hash(seed, k, 11017), BoatReach, ours(Boat), false, BoatNearWays, 40, 0.25f);
         }
+    }
+
+    void FireAndBenches(HomesLaying l, HomesLaid laid, bool farm, bool village, Func<Action<KitRecipe, int>, Action<KitRecipe, int>> ours)
+    {
         if (!farm)
         {
-            l.Loose("the common fire", laid.middle + (laid.middle - laid.well).normalized * 1.4f, 0f, 1.1f, Ours(Fire), false, false, 60);
+            l.Loose("the common fire", laid.middle + (laid.middle - laid.well).normalized * 1.4f, 0f, 1.1f, ours(Fire), false, false, 60);
             var hearth = l.taken.LastOrDefault(t => t.what == "the common fire");
             if (hearth.what != null)
                 for (int k = 0; k < (village ? 4 : 3); k++)
                 {
                     float a = HomesLaying.Heading(laid.ground.Weather) + 75f * (k - 1);
-                    l.Loose("a bench", hearth.at + IslandShape.Compass(a) * 2.8f, a, 0.75f, Ours(Bench));
+                    l.Loose("a bench", hearth.at + IslandShape.Compass(a) * 2.8f, a, 0.75f, ours(Bench));
                 }
         }
         else
         {
             var h = laid.houses[0];
             float away = DoorOff(h) > 0f ? -1f : 1f;
-            l.Loose("a bench", h.Door(this) + h.Across * (2.2f * away) + h.front * 0.7f, HomesLaying.Heading(h.front), 0.6f, Ours(Bench));
+            l.Loose("a bench", h.Door(this) + h.Across * (2.2f * away) + h.front * 0.7f, HomesLaying.Heading(h.front), 0.6f, ours(Bench));
         }
-        string goods = HomesReason.Of(laid).good.shown;
-        var market = farm ? laid.middle + (laid.byTheShore ? (shore - laid.middle).normalized : sea) * 7f : shore - sea * 15f + along * -3f;
-        l.Loose("the stall", market, HomesLaying.Heading(farm ? laid.middle - market : sea) + (farm ? 180f : 0f), 1.5f, Ours((r, s) => Stall(r, s, goods)), false, true, 60, 0.8f);
-        for (int k = 0; k < (farm ? 1 : village ? 4 : 2); k++)
-        {
-            float length = village ? 5.2f : 3.4f;
-            var at = farm ? laid.houses[0].Spot(-laid.houses[0].lot.wide, -2f) : shore - sea * (9f + 3f * (k % 2)) + along * (k % 2 == 0 ? 1f : -1f) * (7f + 4.5f * (k / 2));
-            l.Long(k % 2 == 0 ? "a fish rack" : "a kelp rack", at, HomesLaying.Heading(along), length, 1f, Ours((r, s) => Rack(r, s, length)));
-        }
+    }
+
+    void Beds(HomesLaying l, HomesLaid laid, Func<Action<KitRecipe, int>, Action<KitRecipe, int>> ours)
+    {
         foreach (var bed in laid.beds)
         {
-            for (float b = -bed.deep * 0.5f + 0.6f; b < bed.deep * 0.5f - 0.3f; b += 0.95f) l.Put("a garden row", bed.Spot(0f, b), HomesLaying.Heading(bed.Up), Ours((r, s) => Row(r, s, bed.wide - 0.8f, bed.crop % 3)), level: bed.floor, near: true);
+            for (float b = -bed.deep * 0.5f + 0.6f; b < bed.deep * 0.5f - 0.3f; b += 0.95f) l.Put("a garden row", bed.Spot(0f, b), HomesLaying.Heading(bed.Up), ours((r, s) => Row(r, s, bed.wide - 0.8f, bed.crop % 3)), level: bed.floor, near: true);
             Vector2 c0 = bed.Spot(-bed.wide * 0.5f - 0.35f, -bed.deep * 0.5f - 0.35f), c1 = bed.Spot(bed.wide * 0.5f + 0.35f, -bed.deep * 0.5f - 0.35f), c2 = bed.Spot(bed.wide * 0.5f + 0.35f, bed.deep * 0.5f + 0.35f), c3 = bed.Spot(-bed.wide * 0.5f - 0.35f, bed.deep * 0.5f + 0.35f);
-            foreach (var (a, b) in new[] { (c0, Vector2.Lerp(c0, c1, 0.35f)), (Vector2.Lerp(c0, c1, 0.5f), c1), (c1, c2), (c2, c3), (c3, c0) }) l.Run(Edging, a, b, 1.9f, (r, s, to) => Ours((q, t) => Edge(q, t, to))(r, s));
+            foreach (var (a, b) in new[] { (c0, Vector2.Lerp(c0, c1, 0.35f)), (Vector2.Lerp(c0, c1, 0.5f), c1), (c1, c2), (c2, c3), (c3, c0) }) l.Run(Edging, a, b, 1.9f, (r, s, to) => ours((q, t) => Edge(q, t, to))(r, s));
         }
-        Own(l, Ours);
-        for (int k = 0; k < Herd; k++) l.Loose(Beast, laid.middle + IslandShape.Compass(137.5f * k + seed % 360) * (5f + 1.6f * k), 77f * k + seed % 97, 0.55f, Ours(Animal), true, true, 12, 1f);
-        foreach (var h in laid.houses) Beside(l, h, Ours);
-        var last = laid.houses.OrderByDescending(h => Vector2.Distance(h.at, laid.landing)).First();
-        l.Loose("the thing to find", last.Spot(last.lot.wide * 0.4f, -last.lot.deep * 0.5f - 1.6f), 40f, 0.5f, Ours(Find), true, false, 60);
-        if (village) HomesJetty.Lay(l, Planks[0], Planks[1], Planks[2], r => Restuffed(r, biome));
     }
 
     void Beside(HomesLaying l, HomesHouse h, Func<Action<KitRecipe, int>, Action<KitRecipe, int>> own)

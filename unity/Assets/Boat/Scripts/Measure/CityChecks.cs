@@ -96,52 +96,9 @@ public static class CityChecks
             var k = indoors.kits[d.kit];
             Keep(k.recipe, d, outFront, out var lo, out var hi);
             var said = new List<string>();
-            var mid = k.Placed(d.middle, d.face);
-            for (int o = 0; o < c.Blocks.kits.Count; o++)
-            {
-                var other = c.Blocks.kits[o];
-                if (SameAs(other, k)) continue;
-                if ((new Vector2(other.corner.x, other.corner.z) - mid).sqrMagnitude > NearBy * NearBy) continue;
-                var ofront = new Vector2(-(other.turn * Vector3.forward).x, -(other.turn * Vector3.forward).z);
-                foreach (var s in other.recipe.near)
-                {
-                    s.Bounds(out var slo, out var shi);
-                    if (shi.y - slo.y < 0.01f) continue;
-                    float y0 = other.corner.y + slo.y - k.corner.y, y1 = other.corner.y + shi.y - k.corner.y;
-                    if (y1 < lo.y || y0 > hi.y) continue;
-                    var quad = new Vector2[4];
-                    for (int q = 0; q < 4; q++)
-                    {
-                        var w = CityBlocks.Placed(other.recipe, other.corner, ofront, other.mirrored, q == 0 || q == 3 ? slo.x : shi.x, q < 2 ? slo.z : shi.z);
-                        var l = k.Local(new Vector3(w.x, 0f, w.y));
-                        quad[q] = new Vector2(l.x, l.z);
-                    }
-                    if (!Overlaps(quad, lo, hi)) continue;
-                    said.Add(other.recipe.type);
-                    break;
-                }
-            }
-            foreach (var (from, to) in c.Paving.paths)
-            {
-                var own = k.Local(new Vector3(from.x, 0f, from.y));
-                if (Mathf.Abs(own.x - d.middle) < 1f && Mathf.Abs(own.z - d.face) < 1.5f) continue;
-                var along = to - from;
-                if (along.sqrMagnitude < 1e-4f) continue;
-                var side = new Vector2(-along.y, along.x).normalized * (CityPaving.PathWide * 0.5f);
-                var quad = new Vector2[4];
-                var ends = new[] { from - side, to - side, to + side, from + side };
-                for (int q = 0; q < 4; q++)
-                {
-                    var l = k.Local(new Vector3(ends[q].x, 0f, ends[q].y));
-                    quad[q] = new Vector2(l.x, l.z);
-                }
-                if (Overlaps(quad, lo, hi)) said.Add("another door's path");
-            }
-            foreach (var p in c.Furniture.placed)
-            {
-                var l = k.Local(new Vector3(p.at.x, 0f, p.at.y));
-                if (l.x > lo.x - 0.3f && l.x < hi.x + 0.3f && l.z > lo.z - 0.3f && l.z < hi.z + 0.3f) said.Add("a street thing");
-            }
+            said.AddRange(BuildingsBefore(c, k, d, lo, hi));
+            for (int n = PathsBefore(c, k, d, lo, hi); n > 0; n--) said.Add("another door's path");
+            for (int n = StreetThingsBefore(c, k, lo, hi); n > 0; n--) said.Add("a street thing");
             if (said.Count == 0) continue;
             crossed++;
             foreach (var s in said)
@@ -156,7 +113,59 @@ public static class CityChecks
         return string.Format(System.Globalization.CultureInfo.InvariantCulture, "doorways crossed within {4:0.0} m before them: {0} of {1}{2}{3}", crossed, indoors.doorways.Count, by.Count > 0 ? " (" + string.Join(", ", by) + ")" : "", first.Count > 0 ? "; " + string.Join("; ", first) : "", outFront);
     }
 
-    static bool SameAs(CityBlocks.Laid a, CityIndoors.Kit k) => a.recipe == k.recipe;
+    static List<string> BuildingsBefore(CityScene c, CityIndoors.Kit k, CityIndoors.Doorway d, Vector3 lo, Vector3 hi)
+    {
+        var said = new List<string>();
+        var mid = k.Placed(d.middle, d.face);
+        foreach (var other in c.Blocks.kits)
+        {
+            if (other.recipe == k.recipe || (new Vector2(other.corner.x, other.corner.z) - mid).sqrMagnitude > NearBy * NearBy) continue;
+            var front = new Vector2(-(other.turn * Vector3.forward).x, -(other.turn * Vector3.forward).z);
+            foreach (var s in other.recipe.near)
+            {
+                s.Bounds(out var slo, out var shi);
+                if (shi.y - slo.y < 0.01f || other.corner.y + shi.y - k.corner.y < lo.y || other.corner.y + slo.y - k.corner.y > hi.y) continue;
+                Vector2 Corner(float x, float z) => InTheKit(k, CityBlocks.Placed(other.recipe, other.corner, front, other.mirrored, x, z));
+                if (!Overlaps(new[] { Corner(slo.x, slo.z), Corner(shi.x, slo.z), Corner(shi.x, shi.z), Corner(slo.x, shi.z) }, lo, hi)) continue;
+                said.Add(other.recipe.type);
+                break;
+            }
+        }
+        return said;
+    }
+
+    static Vector2 InTheKit(CityIndoors.Kit k, Vector2 at)
+    {
+        var l = k.Local(new Vector3(at.x, 0f, at.y));
+        return new Vector2(l.x, l.z);
+    }
+
+    static int PathsBefore(CityScene c, CityIndoors.Kit k, CityIndoors.Doorway d, Vector3 lo, Vector3 hi)
+    {
+        int n = 0;
+        foreach (var (from, to) in c.Paving.paths)
+        {
+            var own = InTheKit(k, from);
+            if (Mathf.Abs(own.x - d.middle) < 1f && Mathf.Abs(own.y - d.face) < 1.5f) continue;
+            var along = to - from;
+            if (along.sqrMagnitude < 1e-4f) continue;
+            var side = new Vector2(-along.y, along.x).normalized * (CityPaving.PathWide * 0.5f);
+            if (Overlaps(new[] { InTheKit(k, from - side), InTheKit(k, to - side), InTheKit(k, to + side), InTheKit(k, from + side) }, lo, hi)) n++;
+        }
+        return n;
+    }
+
+    static int StreetThingsBefore(CityScene c, CityIndoors.Kit k, Vector3 lo, Vector3 hi)
+    {
+        const float round = 0.3f;
+        int n = 0;
+        foreach (var p in c.Furniture.placed)
+        {
+            var l = InTheKit(k, p.at);
+            if (l.x > lo.x - round && l.x < hi.x + round && l.y > lo.z - round && l.y < hi.z + round) n++;
+        }
+        return n;
+    }
 
     public static void Keep(KitRecipe r, CityIndoors.Doorway d, float outFront, out Vector3 lo, out Vector3 hi)
     {

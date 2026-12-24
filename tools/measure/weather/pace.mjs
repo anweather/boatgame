@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
-import { here, startGame, stopGames, clearEditorSaves } from '../../lib/machine.mjs';
+import { here, startGame, stopGames, clearEditorSaves, oldGame, playing } from '../../lib/machine.mjs';
 import { take } from '../../lib/lock.mjs';
 
 const usage = `node tools/measure/weather/pace.mjs day [--times 4]
@@ -704,10 +704,10 @@ async function net() {
   const games = [];
   try {
     const stormIn = flag('--storm-in', NaN), calmIn = flag('--calm-in', NaN), fogIn = flag('--fog-in', NaN), stormDays = flag('--storm-days', NaN), homeShare = flag('--home-share', NaN);
-    games.push(startGame([...common, '-host-local', '-day-minutes', '10', '-weather-pace', '2', ...(Number.isFinite(stormIn) ? ['-storm-in', String(stormIn)] : []), ...(Number.isFinite(calmIn) ? ['-calm-in', String(calmIn)] : []), ...(Number.isFinite(fogIn) ? ['-fog-in', String(fogIn)] : []),
-      ...(Number.isFinite(stormDays) ? ['-storm-days', String(stormDays)] : []), ...(Number.isFinite(homeShare) ? ['-home-share', String(homeShare)] : []), '-net-report', at('host.txt'), '-logFile', at('host.log')]));
+    games.push(startGame(playing(oldGame, [...common, '-host-local', '-day-minutes', '10', '-weather-pace', '2', ...(Number.isFinite(stormIn) ? ['-storm-in', String(stormIn)] : []), ...(Number.isFinite(calmIn) ? ['-calm-in', String(calmIn)] : []), ...(Number.isFinite(fogIn) ? ['-fog-in', String(fogIn)] : []),
+      ...(Number.isFinite(stormDays) ? ['-storm-days', String(stormDays)] : []), ...(Number.isFinite(homeShare) ? ['-home-share', String(homeShare)] : []), '-net-report', at('host.txt'), '-logFile', at('host.log')])));
     await wait(6000);
-    games.push(startGame([...common, '-join-address', '127.0.0.1', '-net-report', at('client.txt'), '-logFile', at('client.log')]));
+    games.push(startGame(playing(oldGame, [...common, '-join-address', '127.0.0.1', '-net-report', at('client.txt'), '-logFile', at('client.log')])));
     await wait(run * 1000);
   } finally {
     stopGames(games);

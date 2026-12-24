@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The sky's face on the sea above it (R19): the sea's level, where lightning strikes and the fog's wall stands, and how far the eye sees through the ice wall's mist (MistSee, R38: the ice's own sums, handed in from above the sea; nothing hidden while unfilled). The game fills it once its assemblies load, before any scene (Play/SeaFacesFilled); each play session begins unfilled (R31), and the sea read unfilled throws. Its face on the world's plan (Plan, R40, filled by Play/PlanFacesFilled): the weather's steady drift for a seed and the calm lane's two ends (LaneEnds), read unfilled it throws too. The sky names nothing above itself.
+// The sky's face on the sea above it (R19): the sea's level, where lightning strikes and the fog's wall stands, and how far the eye sees through the ice wall's mist (MistSee, R38: the ice's own sums, handed in from above the sea; nothing hidden while unfilled). The game fills it once its assemblies load, before any scene (Play/SeaFacesFilled); each play session begins unfilled (R31), and the sea read unfilled throws. Its face on the world's plan (Plan, R40, filled by Play/PlanFacesFilled): the weather's steady drift for a seed, the way from the starting island to the village and the calm lane's two ends (LaneEnds), read unfilled it throws too. The sky names nothing above itself.
 public static class SkyFaces
 {
     static ISkySea sea;
@@ -41,6 +41,7 @@ public interface ISkySea
 public interface ISkyPlan
 {
     Vector2 Steering(int seed);
+    Vector2 ToTheVillage(int seed);
     LaneEnds Lane(int seed);
 }
 

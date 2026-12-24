@@ -1,4 +1,4 @@
-// The Evening Door in broken rock (#1660), a look at a time: `e1660door look <kept folder> <step> <out folder> <eyes: name,name> [--wide 1200] [--light noon,low] [--grey]` bakes the squares those eyes see (falls and all kept in the folder) and draws them with the experiment's ray tracer; `make <kept folder> <step> <out folder> <the island's folder in StreamingAssets>` bakes the whole ring, lets fall what has no hold, lays the stones and writes rock.bin; `draft <kept folder> <step> <out folder> [--upto <the last square east>] [--near 1]` a quick look: nothing falls, no stones lie, and without --near nothing is as fine as from close by; `strew <kept folder> <step> <out folder> <the island's folder>` lays more of the fresh scars' stones on a rock.bin already made; `weigh <folder of rock.bin>` says how many faces each eye is shown; `holes <folder of rock.bin>` says from each eye how much of the rock's inside is seen through its skin and where; `fallen <folder of rock.bin>` the largest stones that would have no hold as drawn; `from <folder of rock.bin> <out folder> <name:eye x,y,z,look x,y,z,lens[:light]/...>` draws a file already made. Through ../E1661/run.mjs's way (run.mjs here) each step says its seconds.
+// The Evening Door in broken rock (#1660), a look at a time: `e1660door look <kept folder> <step> <out folder> <eyes: name,name> [--wide 1200] [--light noon,low] [--grey]` bakes the squares those eyes see (falls and all kept in the folder) and draws them with the experiment's ray tracer; `make <kept folder> <step> <out folder> <the island's folder in StreamingAssets>` bakes the whole ring, lets fall what has no hold, lays the stones and writes rock.bin; `draft <kept folder> <step> <out folder> [--upto <the last square east>] [--near 1]` a quick look: nothing falls, no stones lie, and without --near nothing is as fine as from close by; `strew <kept folder> <step> <out folder> <the island's folder>` lays more of the fresh scars' stones on a rock.bin already made; `graft <kept folder> <step> <out folder> <folder of rock.bin> [--only 1,1/1,2]` the squares named made anew and set into a rock.bin already made (DoorGraft); `weigh <folder of rock.bin>` says how many faces each eye is shown; `holes <folder of rock.bin>` says from each eye how much of the rock's inside is seen through its skin and where; `fallen <folder of rock.bin>` the largest stones that would have no hold as drawn; `from <folder of rock.bin> <out folder> <name:eye x,y,z,look x,y,z,lens[:light]/...>` draws a file already made. Through ../E1661/run.mjs's way (run.mjs here) each step says its seconds.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -69,6 +69,7 @@ public static class E1660Program
         }
         var tiles = bake.Tiles().ToList();
         Say($"{tiles.Count} squares of rock");
+        if (args[0] == "graft") tiles = Given("--only", "0,1/1,1/2,1/0,2/1,2/2,2").Split('/').Select(t => t.Split(',')).Select(t => (int.Parse(t[0]), int.Parse(t[1]))).Where(tiles.Contains).ToList();
         bake.Falls(Path.Combine(args[1], "falls.bin"), tiles, Say);
         float step = Number(args[2]);
         foreach (var s in bake.scars.found.all) Say($"a fresh scar {s.wide:0} by {s.tall:0} m, {s.deep:0.0} deep, at {s.middle}, foot {s.foot}, outward {s.outward}, one of {bake.scars.found.stretches} stretches");
@@ -80,6 +81,17 @@ public static class E1660Program
         if (args[0] == "caves")
         {
             bake.caves.Asked((x, z) => bake.Body(Mathf.FloorToInt(x / DoorBake.Tile), Mathf.FloorToInt(z / DoorBake.Tile)), Say);
+            return 0;
+        }
+        if (args[0] == "graft")
+        {
+            var own = new DoorPiece[tiles.Count];
+            var bare = new DoorPiece[tiles.Count];
+            var broadly = new DoorPiece[tiles.Count];
+            Parallel.For(0, 3 * tiles.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, k => new[] { own, bare, broadly }[k % 3][k / 3] = bake.Kept(args[1], tiles[k / 3].i, tiles[k / 3].j, step, false, k % 3 > 0, k % 3 == 2));
+            Say($"skinned, {own.Sum(p => (long)p.look.Length)} triangles");
+            var fresh = DoorRock.Of(new DoorLight(own, bare, broadly, Say).Packed(field.big, new List<RockPiece>(), bake.scars.found.all));
+            File.WriteAllBytes(Path.Combine(args[3], DoorRock.FileName), DoorGraft.Set(DoorRock.Read(args[4]), fresh, tiles));
             return 0;
         }
         if (args[0] == "draft")

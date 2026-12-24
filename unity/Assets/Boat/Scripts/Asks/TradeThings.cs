@@ -62,6 +62,16 @@ public static class TradeThings
         }
     }
 
+    public const float InHandSize = 0.8f;
+
+    public static void InAPalm(KitRecipe r, AskToken token)
+    {
+        var laid = Quaternion.Euler(-90f, 0f, 0f);
+        var at = laid * (Vector3.up * ((AskToken.Drop + AskToken.High * 0.5f) * InHandSize));
+        foreach (var part in token.parts) Lay(r, new[] { part }, at, laid, part.look == KitLook.FreshPlank ? CityLooks.OldBone : null, InHandSize);
+        foreach (var d in token.discs) Lay(r, new[] { d.part }, at, laid, LookOf(d.metal), InHandSize);
+    }
+
     public static void Ribbon(KitRecipe r, Vector3 peg, string look)
     {
         r.Add(SolidShape.Box, look, peg + new Vector3(0f, -0.012f, 0.012f), new Vector3(0.05f, 0.026f, 0.022f), Quaternion.identity);
@@ -100,6 +110,7 @@ public static class TradeThings
         AskPlaces.CoconutGood => CarriedParts.Coconut(NutSize),
         AskPlaces.FlaxGood => CarriedParts.FlaxBundle(FlaxThick, FlaxThick * 0.8f, FlaxLong),
         AskPlaces.ResinGood => CarriedParts.ResinLump(0.14f),
+        Parcels.Good => CarriedParts.Parcel(),
         _ => CarriedParts.Fish(FishLong, FishThick),
     };
 
@@ -112,6 +123,7 @@ public static class TradeThings
         AskPlaces.FlaxGood => FlaxThick * 0.42f,
         AskPlaces.ResinGood => 0.05f,
         AskPlaces.FishGood => FishThick * 0.3f,
+        Parcels.Good => CarriedParts.ParcelHigh * 0.5f,
         _ => 0.1f,
     };
 

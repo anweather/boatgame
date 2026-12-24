@@ -31,6 +31,8 @@ public class AshoreAnimals : MonoBehaviour
         public float storm, coming;
         public long comingAt = long.MinValue;
         public readonly List<AshoreTold> told = new();
+        public readonly List<HeardThing> heard = new();
+        public double heardTo = double.MaxValue;
     }
 
     readonly Dictionary<long, Isle> isles = new();
@@ -200,6 +202,7 @@ public class AshoreAnimals : MonoBehaviour
         using var cost = Cost.Of(Putting);
         if (isle.drawing.IsFaulted) Debug.LogException(isle.drawing.Exception);
         isle.drawing = null;
+        if (Camera.main is { } ears) HeardHere.Play(isle.heard, isle.island.Centre, ears.transform.position);
         (isle.written, isle.shown) = (isle.shown, isle.written);
         var b = isle.shown;
         if (isle.mesh == null)
@@ -222,6 +225,7 @@ public class AshoreAnimals : MonoBehaviour
         if (isle.mesh == null || isle.shown.indices == 0) return;
         var centre = isle.island.Centre;
         var rp = new RenderParams(material) { shadowCastingMode = ShadowCastingMode.On, receiveShadows = true, worldBounds = new Bounds(centre, isle.mesh.bounds.size) };
+        DrawsTold.Tell("animals ashore", rp, isle.mesh, 0, 1);
         Graphics.RenderMesh(rp, isle.mesh, 0, Matrix4x4.Translate(centre));
     }
 
@@ -288,19 +292,25 @@ public class AshoreAnimals : MonoBehaviour
         float tall = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), wide = tall * cam.aspect, cos = 1f / Mathf.Sqrt(1f + tall * tall + wide * wide) - 0.05f, reach = Crews.Here?.ArmsReach ?? 1f;
         var body = isle.written;
         var crew = isle.crew;
+        double heardFrom = isle.heardTo;
+        isle.heardTo = clock;
+        isle.heard.Clear();
         isle.drawing = LowWork.Run(() =>
         {
             body.Clear();
             life.Step(now, crew);
+            AshoreHeard.Hear(life, from, heardFrom, now, isle.heard);
             isle.seen = life.Draw(body, from, looks, cos, now, crew);
             isle.touches = life.Within(from, looks, reach, now, crew, out isle.touched);
         });
     }
 
+    static float SeenAs(int who) => LidLamps.HeldBy(who, out var lamp) && SkyInScene.Handed.Here ? LampSeen.SeenFromAsFar(1f, lamp.Shows, Torches.Daylight(SkyInScene.Handed.Hour)) : 1f;
+
     static void Crew(Isle isle, long tick, bool ticks, int who, Vector3 feet, Vector3 eyes, float yaw, Vector2 centre)
     {
         if (who < 0 || who >= AshoreTrack.MostCrew) return;
-        if (ticks) isle.crew.Put(tick, who, new Vector2(feet.x, feet.z) - centre);
+        if (ticks) isle.crew.Put(tick, who, new Vector2(feet.x, feet.z) - centre, SeenAs(who));
         float turn = yaw * Mathf.Deg2Rad;
         var ahead = new Vector3(Mathf.Sin(turn), 0f, Mathf.Cos(turn));
         isle.life.hands[who] = eyes - new Vector3(centre.x, 0f, centre.y) + ahead * 0.5f + Vector3.down * 0.42f + new Vector3(ahead.z, 0f, -ahead.x) * 0.18f;

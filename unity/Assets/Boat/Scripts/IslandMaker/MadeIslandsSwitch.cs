@@ -7,6 +7,7 @@ public static class MadeIslandsSwitch
     public static bool On(string[] args, bool kept)
     {
         if (System.Array.IndexOf(args, Asked) >= 0) return true;
+        if (AllNew.LeftOut(args).Contains(Asked)) return false;
         foreach (var d in driven)
             if (System.Array.IndexOf(args, d) >= 0) return false;
         return kept;

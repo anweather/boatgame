@@ -12,12 +12,21 @@ public sealed class SprayFlecks
 
     public SprayScatter scatter = new(2463534242u);
     float tornShare, rainOwed, sheetOwed;
+    uint laidFrom;
+    int laidStep;
     Vector3[] lookAt, lookFlow;
     float[] lookHeight;
 
     public float Next() => scatter.Next();
 
     public void Forget() => rainOwed = sheetOwed = 0f;
+
+    public void LaidFrom(uint seed) => (laidFrom, laidStep) = (seed, 0);
+
+    void EachItsOwn(int look)
+    {
+        if (laidFrom != 0u) scatter = new SprayScatter(SprayScatter.Mixed(laidFrom, laidStep, look));
+    }
 
     public void Thrown(ISprayDrawn drawn, Vector3 at, Vector3 velocity, float life, float size, float alpha)
     {
@@ -40,6 +49,8 @@ public sealed class SprayFlecks
             lookHeight = new float[lookAt.Length];
             lookFlow = new Vector3[lookAt.Length];
         }
+        laidStep++;
+        EachItsOwn(0);
         for (int i = 0; i < looks; i++)
         {
             float a = Next() * Mathf.PI * 2f, r = Mathf.Sqrt(Next()) * reach;
@@ -54,6 +65,7 @@ public sealed class SprayFlecks
             float h = lookHeight[i] - sea.UndrawnHeight(at);
             var water = lookFlow[i];
             if (h - level < least) continue;
+            EachItsOwn(1 + i);
             at.y = h + 0.1f;
             float far = new Vector2(at.x - eye.x, at.z - eye.z).magnitude;
             if (Next() < Mathf.InverseLerp(mistFrom, mistAll, far))

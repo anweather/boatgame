@@ -1,0 +1,250 @@
+using System.Text;
+using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Operations;
+
+// Writes what was reached as JavaScript: a struct or a class as a class, a static method as a function, every float sum rounded as the game rounds it (Math.fround), whole numbers held to 32 bits. The types asked for are handed out by name.
+public sealed partial class Writer
+{
+    readonly Reached reached;
+    readonly Refused refused;
+    readonly StringBuilder into = new();
+    readonly Stack<List<string>> temps = new();
+    int temp;
+
+    public Writer(Reached reached, Refused refused) => (this.reached, this.refused) = (reached, refused);
+
+    static readonly HashSet<string> taken = new("let function delete export import with yield await var arguments eval typeof super debugger instanceof package implements extends of async enum void Math Map Set Array Number String Object Error Infinity NaN undefined window document".Split(' '));
+
+    public static bool Shortly;
+
+    static readonly Dictionary<string, string> shorts = new();
+
+    static string Local(string name)
+    {
+        if (!Shortly) return taken.Contains(name) ? name + "_" : name;
+        if (shorts.TryGetValue(name, out var had)) return had;
+        const string all = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        int n = shorts.Count;
+        string made = n < all.Length ? all[n].ToString() : $"{all[n / all.Length - 1]}{all[n % all.Length]}";
+        return shorts[name] = made is "do" or "if" or "in" or "of" or "as" ? made + "_" : made;
+    }
+
+    static string TypeName(INamedTypeSymbol t) => (t.ContainingType == null ? "" : TypeName(t.ContainingType) + "_") + t.Name + (t.Arity == 0 ? "" : "_of" + t.Arity);
+
+    static string Short(ITypeSymbol t) => t switch
+    {
+        IArrayTypeSymbol a => Short(a.ElementType) + "s",
+        INamedTypeSymbol { TypeArguments.Length: > 0 } g => g.Name + "Of" + string.Concat(g.TypeArguments.Select(Short)),
+        _ => t.Name,
+    };
+
+    static string Kinds(IMethodSymbol m)
+    {
+        int others = 0;
+        for (var t = m.ContainingType; t != null && Reached.Ours(t); t = m.MethodKind == MethodKind.Constructor || m.IsStatic ? null : t.BaseType) others += t.GetMembers(m.Name).OfType<IMethodSymbol>().Count(o => !o.IsImplicitlyDeclared && !(o.IsOverride && !t.IsValueType));
+        bool alone = others <= 1;
+        return alone ? "" : string.Concat(m.Parameters.Select(p => "_" + Short(p.Type))) + (m.Arity == 0 ? "" : "_of" + m.Arity) + (m.MethodKind == MethodKind.Conversion ? "_to_" + Short(m.ReturnType) : "");
+    }
+
+    public static string MethodName(IMethodSymbol m) => (m = m.OriginalDefinition).MethodKind == MethodKind.Constructor ? "$new" + Kinds(m) : (m.IsStatic ? TypeName(m.ContainingType) + "_" : "") + m.Name + Kinds(m.IsOverride && Reached.Ours(Reached.First(m)) ? Reached.First(m) : m);
+
+    static string StaticField(ISymbol f) => TypeName(f.ContainingType) + "_" + f.Name;
+
+    static IEnumerable<T> InOrder<T>(IEnumerable<T> all) where T : ISymbol => all.OrderBy(s => s.ToDisplayString(), StringComparer.Ordinal);
+
+    public string Whole(INamedTypeSymbol[] asked, string[] said)
+    {
+        shorts.Clear();
+        var classes = new List<INamedTypeSymbol>();
+        void Class(INamedTypeSymbol t)
+        {
+            if (classes.Contains(t, SymbolEqualityComparer.Default)) return;
+            if (t.BaseType != null && Reached.Ours(t.BaseType)) Class(t.BaseType.OriginalDefinition);
+            classes.Add(t);
+        }
+        foreach (var t in InOrder(reached.types)) if (!t.IsStatic && t.TypeKind != TypeKind.Interface) Class(t);
+        foreach (var t in classes) Body(t);
+        foreach (var m in InOrder(reached.methods.Where(m => m.IsStatic))) Function("function " + MethodName(m), m, "");
+        Statics();
+        for (int i = 0; i < asked.Length; i++) Handed(asked[i], said[i].Contains(':') ? said[i].Split(':')[1].Split(',') : null);
+        foreach (var t in InOrder(reached.types)) if (!t.IsStatic && t.TypeKind != TypeKind.Interface && !asked.Contains(t, SymbolEqualityComparer.Default)) Handed(t, null);
+        if (!Shortly) into.Append($"export const $classes = {{ {string.Join(", ", classes.Select(TypeName))} }};\n");
+        string text = into.ToString();
+        return Needed(text) + text;
+    }
+
+    static string Needed(string text)
+    {
+        using var said = new StreamReader(typeof(Writer).Assembly.GetManifestResourceStream("runtime.js"));
+        using var waves = new StreamReader(typeof(Writer).Assembly.GetManifestResourceStream("waves.js"));
+        var parts = Regex.Split(waves.ReadToEnd().Trim() + "\n" + said.ReadToEnd().Trim(), @"\n+(?=(?:const|class) \$)").Select(p => (name: Regex.Match(p, @"\$\w+").Value, text: p)).ToArray();
+        var wanted = new HashSet<string>();
+        void Read(string from)
+        {
+            foreach (var p in parts) if (!wanted.Contains(p.name) && Regex.IsMatch(from, Regex.Escape(p.name) + @"(?!\w)") && wanted.Add(p.name)) Read(p.text);
+        }
+        Read(text);
+        return string.Concat(parts.Where(p => wanted.Contains(p.name)).Select(p => p.text + "\n"));
+    }
+
+    void Handed(INamedTypeSymbol t, string[] only)
+    {
+        var parts = new List<string>();
+        foreach (var f in t.GetMembers().OfType<IFieldSymbol>())
+            if (f.IsConst && f.DeclaredAccessibility == Accessibility.Public && (only == null || only.Contains(f.Name)) && !NotHeld(f.Type)) parts.Add($"{f.Name}: {Constant(f.ConstantValue, f.Type, f.DeclaringSyntaxReferences[0].GetSyntax())}");
+        foreach (var f in reached.fields)
+            if (f.IsStatic && f.DeclaredAccessibility == Accessibility.Public && Same(f.ContainingType, t)) parts.Add($"get {f.Name}() {{ return {StaticField(f)}; }}");
+        foreach (var p in reached.kept)
+            if (p.IsStatic && Same(p.ContainingType, t)) parts.Add($"get {p.Name}() {{ return {StaticField(p)}; }}");
+        foreach (var m in reached.methods)
+        {
+            if (!Same(m.ContainingType, t) || (m.MethodKind == MethodKind.Constructor ? m.DeclaredAccessibility : (m.AssociatedSymbol ?? m).DeclaredAccessibility) != Accessibility.Public) continue;
+            if (only != null && !only.Contains(m.MethodKind == MethodKind.Constructor ? "new" + m.Parameters.Length : (m.AssociatedSymbol ?? m).Name)) continue;
+            if (m.MethodKind == MethodKind.Constructor) parts.Add($"make{Kinds(m)}: (...a) => new {TypeName(t)}().{MethodName(m)}(...a)");
+            else if (m.MethodKind == MethodKind.PropertyGet && m.IsStatic) parts.Add($"get {m.AssociatedSymbol.Name}() {{ return {MethodName(m)}(); }}");
+            else if (m.IsStatic && m.MethodKind == MethodKind.Ordinary) parts.Add($"{m.Name + Kinds(m)}: {MethodName(m)}");
+        }
+        if (!t.IsStatic) parts.Add($"fresh: () => new {TypeName(t)}()");
+        into.Append($"export const {TypeName(t)}$ = {{ {string.Join(", ", parts)} }};\n");
+    }
+
+    static bool NotHeld(ITypeSymbol t) => t.SpecialType is SpecialType.System_Decimal;
+
+    static bool Same(ISymbol a, ISymbol b) => Generics.ByDefinition.Same.Equals(a, b);
+
+    void Body(INamedTypeSymbol t)
+    {
+        string name = TypeName(t), up = t.BaseType != null && Reached.Ours(t.BaseType) ? TypeName(t.BaseType) : null;
+        var held = InOrder(reached.fields.Where(f => !f.IsStatic && Same(f.ContainingType, t)).Cast<ISymbol>().Concat(reached.kept.Where(p => !p.IsStatic && Same(p.ContainingType, t)))).ToArray();
+        into.Append($"class {name}{(up == null ? "" : " extends " + up)} {{\n");
+        temps.Push(new());
+        var first = new StringBuilder();
+        foreach (var f in held)
+        {
+            var type = f is IFieldSymbol a ? a.Type : ((IPropertySymbol)f).Type;
+            first.Append($"this.{f.Name} = {(reached.bodies.TryGetValue(f, out var body) ? Value(((ISymbolInitializerOperation)body).Value, f) : Default(type, f.DeclaringSyntaxReferences[0].GetSyntax()))}; ");
+        }
+        if (Flat(t) is { } flat)
+        {
+            into.Append($"  constructor({string.Join(", ", flat.Select(n => n + " = 0"))}) {{ {string.Concat(flat.Select(n => $"this.{n} = {n}; "))}}}\n");
+            into.Append($"  $copy() {{ return new {name}({string.Join(", ", flat.Select(n => "this." + n))}); }}\n  $set(o) {{ {string.Concat(flat.Select(n => $"this.{n} = o.{n}; "))}}}\n");
+            temps.Pop();
+        }
+        else into.Append($"  constructor() {{ {(up == null ? "" : "super(); ")}{Temps(temps.Pop())}{first}}}\n");
+        if (t.IsValueType && Flat(t) == null)
+        {
+            string Each(string from, string o) => string.Concat(held.Select(f => $"{o}.{f.Name} = {(Plain(f is IFieldSymbol a ? a.Type : ((IPropertySymbol)f).Type) ? $"{from}.{f.Name}" : $"$copy({from}.{f.Name})")}; "));
+            into.Append($"  $copy() {{ const o = new {name}(); {Each("this", "o")}return o; }}\n  $set(o) {{ {Each("o", "this")}}}\n");
+        }
+        foreach (var m in InOrder(reached.methods.Where(m => !m.IsStatic && Same(m.ContainingType, t))))
+        {
+            bool whole = m.AssociatedSymbol is IPropertySymbol { IsIndexer: false };
+            if (m.MethodKind == MethodKind.Constructor) Function("  " + MethodName(m), m, "return this; ");
+            else if (whole) Function($"  {(m.MethodKind == MethodKind.PropertyGet ? "get" : "set")} {m.AssociatedSymbol.Name}", m, "");
+            else Function("  " + MethodName(m), m, "");
+        }
+        into.Append("}\n");
+    }
+
+    static bool Plain(ITypeSymbol t) => t is ITypeParameterSymbol ? Generics.Now.Of(t) is { Length: > 0 } all && all.All(Plain) : !t.IsValueType || IsSpan(t) || t.SpecialType != SpecialType.None || t.TypeKind == TypeKind.Enum || t is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } n && Plain(n.TypeArguments[0]);
+
+    public static bool Lent(ITypeSymbol t) => t is { IsValueType: true, IsTupleType: false } && !Plain(t) && Reached.Ours(t);
+
+    static string Temps(List<string> all) => all.Count == 0 ? "" : $"let {string.Join(", ", all)}; ";
+
+    string Temp()
+    {
+        string t = "$" + ++temp;
+        temps.Peek().Add(t);
+        return t;
+    }
+
+    string Parameters(IEnumerable<IParameterSymbol> all) => string.Join(", ", all.Select(p => Local(p.Name)));
+
+    string Copied(IEnumerable<IParameterSymbol> all) => string.Concat(all.Where(p => p.RefKind == RefKind.None && reached.changed.Contains(p) && !Plain(p.Type)).Select(p => $"{Local(p.Name)} = $copy({Local(p.Name)}); "));
+
+    void Function(string head, IMethodSymbol m, string end)
+    {
+        if (!reached.bodies.TryGetValue(m, out var body)) return;
+        if (Loose(m))
+        {
+            into.Append($"{head}({Parameters(m.Parameters)}) {{ {Shim(m)}}}\n");
+            Written(head.StartsWith("function ") ? "function " + LooseName(m) : "  " + LooseName(m), m, end, body, true);
+        }
+        else Written(head, m, end, body, false);
+    }
+
+    void Written(string head, IMethodSymbol m, string end, IOperation body, bool loose)
+    {
+        temp = 0;
+        Spread(body);
+        string opens = "", given = loose ? LooseHead(m, out opens) : Parameters(m.Parameters);
+        within = loose && Flat(m.ReturnType) != null ? m : null;
+        temps.Push(new());
+        string before = "", inside = "";
+        switch (body)
+        {
+            case IMethodBodyOperation b: inside = Statement(b.BlockBody ?? b.ExpressionBody); break;
+            case IConstructorBodyOperation c:
+                if (c.Initializer is IExpressionStatementOperation { Operation: IInvocationOperation { TargetMethod: { IsImplicitlyDeclared: false } first } } && Reached.Ours(first)) before = Statement(c.Initializer);
+                else if (c.Initializer is null or IExpressionStatementOperation { IsImplicit: true } && m.ContainingType.BaseType is { } up && Reached.Ours(up) && Reached.Begins(up) is { } begins) before = $"super.{MethodName(begins)}();\n";
+                inside = Statement(c.BlockBody ?? c.ExpressionBody);
+                break;
+            case IBlockOperation b: inside = Statement(b); break;
+            default: refused.Say(m, $"a body of the kind {body.Kind}"); break;
+        }
+        if (quick.TryGetValue(m.ToDisplayString().Split('(')[0], out var known)) before = $"const $quick = {known.by}(this, {Parameters(m.Parameters)}, {known.more}); if ($quick !== undefined) return $quick; {before}";
+        within = null;
+        into.Append($"{head}({given}) {{ {opens}{(loose ? "" : Copied(m.Parameters))}{Temps(temps.Pop())}{before}{inside}{end}}}\n");
+    }
+
+    void Statics()
+    {
+        temp = 0;
+        var all = reached.fields.Where(f => f.IsStatic).Cast<ISymbol>().Concat(reached.kept.Where(p => p.IsStatic)).ToArray();
+        var done = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
+        var doing = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
+        IEnumerable<ISymbol> Touched(IOperation body, HashSet<ISymbol> had)
+        {
+            foreach (var o in body.DescendantsAndSelf())
+            {
+                if (o is IFieldReferenceOperation { Field: { IsStatic: true, IsConst: false } f } && Reached.Ours(f)) yield return f.ContainingType;
+                ISymbol goes = o switch { IInvocationOperation i => i.TargetMethod, IObjectCreationOperation c => c.Constructor, IBinaryOperation b => b.OperatorMethod, IPropertyReferenceOperation p => p.Property.GetMethod, IMethodReferenceOperation r => r.Method, _ => null };
+                if (o is IPropertyReferenceOperation { Property.IsStatic: true } q && Reached.Ours(q.Property) && Reached.Auto(q.Property)) yield return q.Property.ContainingType;
+                if (goes != null && had.Add(goes) && reached.bodies.TryGetValue(goes, out var next)) foreach (var t in Touched(next, had)) yield return t;
+            }
+        }
+        void Type(ISymbol t)
+        {
+            if (done.Contains(t)) return;
+            if (!doing.Add(t)) { refused.Say(t, "statics that wait for each other"); return; }
+            var mine = all.Where(f => Same(f.ContainingType, t)).OrderBy(f => f.DeclaringSyntaxReferences[0].SyntaxTree.FilePath, StringComparer.Ordinal).ThenBy(f => f.DeclaringSyntaxReferences[0].Span.Start).ToArray();
+            var begin = reached.begins.GetValueOrDefault((INamedTypeSymbol)t);
+            foreach (var f in begin == null ? mine : mine.Append(begin)) if (reached.bodies.TryGetValue(f, out var body)) foreach (var o in Touched(body, new(SymbolEqualityComparer.Default)).ToArray()) if (!Same(o, t)) Type(o);
+            foreach (var f in mine)
+            {
+                temps.Push(new());
+                var type = f is IFieldSymbol a ? a.Type : ((IPropertySymbol)f).Type;
+                string value = reached.bodies.TryGetValue(f, out var body) ? Value(((ISymbolInitializerOperation)body).Value, f) : Default(type, f.DeclaringSyntaxReferences[0].GetSyntax());
+                into.Append($"{Temps(temps.Pop())}let {StaticField(f)} = {value};\n");
+            }
+            if (begin != null)
+            {
+                temps.Push(new());
+                string inside = Statement(((IConstructorBodyOperation)reached.bodies[begin]).BlockBody ?? ((IConstructorBodyOperation)reached.bodies[begin]).ExpressionBody);
+                into.Append($"{{ {Temps(temps.Pop())}{inside}}}\n");
+            }
+            done.Add(t);
+        }
+        foreach (var f in InOrder(all)) Type(f.ContainingType);
+        foreach (var t in InOrder(reached.begins.Keys)) Type(t);
+    }
+
+    string Say(IOperation o, string what)
+    {
+        refused.Say(o.Syntax, what);
+        return "null";
+    }
+}

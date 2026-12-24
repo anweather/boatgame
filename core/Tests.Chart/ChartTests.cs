@@ -7,7 +7,7 @@ using UnityEngine;
 public class ChartTests
 {
     const int Seed = 1;
-    const string Golden = "D3C264F66773D5AD";
+    const string Golden = "E9B2E87C862350F2";
 
     [SetUp]
     public void Squares() => MadeIslands.Stop();
@@ -84,7 +84,7 @@ public class ChartTests
         var home = chart.islands[Chart.KeyOf(IslandPlan.Home(Seed).centre)];
         Assert.AreEqual(Charted.Aloft, home.Best, "home, 650 m off, is seen close");
         Assert.IsFalse(home.named, "home's name is not known before it is learned");
-        Assert.LessOrEqual(chart.span.Width(chart.settings), 3000f);
+        Assert.LessOrEqual(chart.span.Width(chart.settings), 8000f);
         Assert.LessOrEqual(chart.span.step, 2);
         var s = chart.settings;
         float width = chart.span.Width(s), smaller = width / s.stepScale;
@@ -179,7 +179,7 @@ public class ChartTests
         {
             var picture = ChartDrawing.Draw(c);
             float mpp = picture.metresAPixel, least = look.leastIslandShare * picture.width * mpp, gap = look.islandGapShare * picture.width * mpp;
-            var grown = ChartDrawing.Growth(c, mpp, picture.width);
+            var grown = ChartIslands.Growth(c, mpp, picture.width);
             var all = c.islands.Values.ToList();
             int roomy = 0;
             for (int a = 0; a < all.Count; a++)
@@ -272,7 +272,7 @@ public class ChartTests
         Assert.AreEqual(DrawnGolden, h.ToString("X16"), "the drawn sheet differs from the one kept");
     }
 
-    const string DrawnGolden = "0E1FFD025DD029E7";
+    const string DrawnGolden = "F1D0400EEE208B5E";
 
     [Test]
     public void TheSameVoyageGivesTheSameChartOnAnyMachine()

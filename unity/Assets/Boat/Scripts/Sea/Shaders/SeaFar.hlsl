@@ -16,7 +16,7 @@ float FarWavesShare()
     return _SeaFarWaves.w * smoothstep(_SeaFarWaves.y, _SeaFarWaves.z, _WorldSpaceCameraPos.y - _SeaLevel);
 }
 
-float2 FarWaves(float2 rest, float2 dx, float2 dy, float3 look, out float crest, out float drawnSlopes)
+float2 FarWaves(float2 rest, float2 dx, float2 dy, float3 look, float low, out float crest, out float drawnSlopes)
 {
     crest = 0.0;
     drawnSlopes = 0.0;
@@ -37,7 +37,7 @@ float2 FarWaves(float2 rest, float2 dx, float2 dy, float3 look, out float crest,
         float2 along = A.x * dxk + A.y * dyk;
         float drawn = saturate((B.y * rsqrt(max(dot(along, along), 1e-6)) - _SeaFarPixels.x) * _SeaFarPixels.y) - saturate((B.y / spacing - 2.0) * 0.5);
         if (drawn <= 0.0) continue;
-        float a = A.w * drawn * (B.z > 0.5 ? swells : 1.0);
+        float a = A.w * drawn * (B.z > 0.5 ? swells : low);
         float t = frac(A.z * dot(A.xy, rest) * 0.15915494 - B.x * 0.15915494);
         float2 x = float2(t, frac(t + 0.25)) * 2.0 - 1.0;
         float2 y = 4.0 * x * (1.0 - abs(x));

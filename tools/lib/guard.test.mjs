@@ -52,6 +52,10 @@ test("the build's log: exceptions of ours counted, the Render Graph's and the ro
   assert.equal(exceptions(log).length, 1);
 });
 
+test("a job of the graphics card's that did not run for want of a picture is an error of ours", () => {
+  assert.equal(exceptions('CLOUDS light: detail 1\nCompute shader (CloudTrace): Property (_CloudNeeds) at kernel index (0) is not set\nPASSING stopped').length, 1);
+});
+
 test("the wrapped tools' numbers read from their lines", () => {
   const hands = Array.from({ length: 7 }, (_, i) => `raft h${i}: the hands at most 0.0${i} m from their grips; each hand moved`).join('\n');
   assert.equal(worstGap(hands).value, 0.06);

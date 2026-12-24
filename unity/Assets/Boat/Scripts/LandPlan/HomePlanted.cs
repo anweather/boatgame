@@ -116,6 +116,8 @@ public sealed class HomePlanted
         if (RoostsOf != null)
             foreach (var r in RoostsOf(plan)) roosts.Add(r - plan.centre);
         m = Mathf.CeilToInt(plan.half * 2f / Coarse) + 1;
+        string print = PrintOfShares();
+        if (WorkKept.Read(print, r => (shares, ashore, stream) = (r.Take<HomeShares>(), r.Take<float>(), r.Take<float>())) && stream?.Length == m * m) return;
         shares = new HomeShares[m * m];
         ashore = new float[m * m];
         stream = new float[m * m];
@@ -123,6 +125,22 @@ public sealed class HomePlanted
         {
             for (int i = 0; i < m; i++) shares[j * m + i] = SharesAt(new Vector2(-plan.half + i * Coarse, -plan.half + j * Coarse), out ashore[j * m + i], out stream[j * m + i]);
         });
+        WorkKept.Write(print, w =>
+        {
+            w.Put(shares);
+            w.Put(ashore);
+            w.Put(stream);
+        });
+    }
+
+    string PrintOfShares()
+    {
+        if (!WorkKept.On) return null;
+        var print = WorkKept.Print("home's shares", plan);
+        print.Add(planted.lines.Count);
+        print.Add(walk.bends.Count);
+        foreach (var at in new[] { walk.top, walk.village, groveAt, oldTree ?? Vector2.zero }) print.Near(at);
+        return print.Said();
     }
 
     public static System.Func<IslandPlan, List<Vector2>> RoostsOf;
@@ -134,10 +152,10 @@ public sealed class HomePlanted
         var s = new HomeShares();
         streamAt = 999f;
         ashoreAt = -999f;
-        float h = Height(p);
-        if (h < -1.5f) return s;
         var world = plan.centre + p;
-        plan.Shape(world, out _, out _, out ashoreAt);
+        float h = plan.Shape(world, out _, out _, out float ashore);
+        if (h < -1.5f) return s;
+        ashoreAt = ashore;
         streamAt = plan.Grown.StreamDistance(world);
         const float broad = 14f;
         var down = new Vector2(Height(p - new Vector2(broad, 0f)) - Height(p + new Vector2(broad, 0f)), Height(p - new Vector2(0f, broad)) - Height(p + new Vector2(0f, broad))) / (2f * broad);
@@ -255,15 +273,15 @@ public sealed class HomePlanted
 
     static Color Leaf(IslandPlant kind) => kind switch
     {
-        IslandPlant.Breadfruit or IslandPlant.TallBreadfruit => new Color(0.07f, 0.17f, 0.04f, 1f),
-        IslandPlant.Candlenut => new Color(0.26f, 0.38f, 0.2f, 1f),
+        IslandPlant.Breadfruit or IslandPlant.TallBreadfruit => new Color(0.09f, 0.21f, 0.03f, 1f),
+        IslandPlant.Candlenut => new Color(0.245f, 0.335f, 0.155f, 1f),
         IslandPlant.Bamboo => new Color(0.25f, 0.33f, 0.06f, 1f),
         IslandPlant.Ironwood => new Color(0.12f, 0.17f, 0.11f, 1f),
-        IslandPlant.ButtressTree or IslandPlant.UncutTree => new Color(0.05f, 0.13f, 0.035f, 1f),
-        _ => new Color(0.075f, 0.15f, 0.04f, 1f),
+        IslandPlant.ButtressTree or IslandPlant.UncutTree => new Color(0.08f, 0.14f, 0.03f, 1f),
+        _ => new Color(0.1f, 0.17f, 0.034f, 1f),
     };
 
-    List<FarCrown> crowns;
+    volatile List<FarCrown> crowns;
 
     public void Crowned(List<PlantedPiece> pieces)
     {
@@ -273,6 +291,8 @@ public sealed class HomePlanted
                 if (p.kind == rule.kind && rule.crown > 2f && p.shape >= rule.firstShape && p.shape < rule.firstShape + rule.shapes) made.Add(new FarCrown { at = p.Local, foot = p.at.y, high = rule.tall * p.high, crown = rule.crown * p.size, leaf = Leaf(p.kind) });
         crowns = made;
     }
+
+    public static bool WoodsKnown(IslandPlan plan) => plan.planted?.home is not { crowns: null };
 
     public static List<FarCrown> FarCrowns(IslandPlan plan)
     {

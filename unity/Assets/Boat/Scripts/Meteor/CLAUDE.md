@@ -58,10 +58,10 @@ point below.
     (`MeteorTargets.PatchesOf`); a boat with none only counts it (`StrikeTally`). `PatchedBoat`: a boat with patches
     as the strike sees her (`IStruckBoat`).
 - **Unity, thin:** `Meteors` (the one MonoBehaviour: casts, the rocks, the landings, the blow on a hull's
-  rigidbody, the rogue waves and their crests aboard, `METEOR` and `ROGUE` log lines), `MeteorTargets` (`IStrikeTargets` over `Every<Boat>` and `Islands`: the ship as her `PatchesShown` patches, any other boat as a 0.5 m grid of points), `RingInSea`
+  rigidbody, `METEOR` log lines), `RoguesInPlay` (the rogue waves and their crests aboard, `ROGUE` log lines), `MeteorGround` (the sea and the ground under a look or a ring), `MeteorTargets` (`IStrikeTargets` over `Every<Boat>` and `Islands`: the ship as her `PatchesShown` patches, any other boat as a 0.5 m grid of points), `RingInSea`
   (a wave group as an `ISeaHeightSource`, taken down in the shallows: under `shallowShare` of its length, to nothing at
   the shore, so it never stands on land), `MeteorLooks` (the rock, the splash column, the steam, the burst, with the
-  village's flame and smoke shaders), `SpellCharm` (every charm in a hand, X28: held, gathered, cast, dropped, thrown), `CharmGlow` (a gather seen),
+  village's flame and smoke shaders), `SpellCharm` (every charm in a hand, X28: held, gathered, cast, dropped, thrown), `CharmAim` (where it would strike and its ring), `CharmIcon`, `CharmGlow` (a gather seen),
   `CharmShelf` and `CharmHands` (below), `Editor/MeteorDev` (the
   dev cast below).
 - **Plain C# too:** `CharmCasting` (X28), the gather's stages, the tap and the throw, the hand's icon
@@ -74,7 +74,7 @@ point below.
   its spur piece, piece middles, growlers and its pieces parting as it sinks; from `IcebergBody`), `IcebergsPlan` (the berg's
   codes and times, the wind rounded for its legs, a boat's ends, a strike's closing speed and bounce, the strike's line and
   the deck watched for a sudden stop; from `Icebergs`), `CalvingSlab` and `CalvingShown` (a calving's near list with the
-  bites, its slab's span, drop, front and each block's facets; from `IceCalvings`, which keeps the pieces, sounds and looks),
+  bites, its slab's span, drop and front; `CalvingBlockFaces`, each block's facets; from `IceCalvings`, which keeps the pieces, sounds and looks),
   `MeteorRules` (the rules read and warmed, the casts' methods compiled ahead, a running rogue's line, the landings due;
   from `Meteors`), `CharmHeld` (a charm's name, colour, aim ring, rest, the charm looked at, the rumble, the icon's disc and
   the glow's sizes; from `SpellCharm`, `CharmHands`, `CharmGlow` and `MeteorLooks`), `StormsInPlay` (the rogues' watch,
@@ -100,7 +100,7 @@ this folder, the way the dock's bell is struck: look and close a hand.
   world's physics, and it is never saved.
 - **Holding it (X28, `../../../../docs/charms.md`):** it stays in that hand's palm with the button let go (`ILandCrew.Palm`,
   from the body's own hand bones, `RobotBody.PalmAt`), so it moves with the hand, until it is dropped or thrown; the
-  hand's icon (`SpellCharm.OnGUI`, `CharmCasting.Icon`: the charm's symbol) shows low on that hand's side. Its own
+  hand's icon (`CharmIcon`, `CharmCasting.Icon`: the charm's symbol) shows low on that hand's side. Its own
   hand's button, once let up after the take: a tap (`CharmCasting.TapSeconds`, 0.25 s) drops it under the hand on a
   deck or the ground, where looking at it and closing a free hand takes it again (no copy made); left there it fades
   after `CharmShelfPlan.LaidLasts` (2 minutes); over the water it sinks and is gone. Held longer and let go it is
@@ -139,12 +139,12 @@ this folder, the way the dock's bell is struck: look and close a hand.
   line of white along its crests, white water where it breaks, and the shallows' cut by the depth it draws over.
 - **The patches (D38):** on the keeper, every half second, where the breaking crest stands at the ship's gunwale
   (seven stations a side at her deck) it comes aboard: `PatchWeather.Crest` soaks her patches round it, which puts
-  out what burns there (`Meteors.CrestAboard`, `ROGUE crest aboard` lines). On every peer the break there throws
+  out what burns there (`RoguesInPlay.CrestAboard`, `ROGUE crest aboard` lines). On every peer the break there throws
   spray up at the gunwale where it breaks hardest (`MeteorLooks.Splash`, the rules' `deckSpray` by how hard; `Sprays`). Green water on her deck soaks it as the sea
   does (`PatchesShown`'s `SoakUnder`). Only the ship has patches.
 - **A resting boat's guard** (`BoatAfloat.SeaRisesAtMost`) leaves the sources' rise out of the jump it judges.
 - **Casting:** the wave charm (below), or `Meteors.Here.CastWave(from, aim)`. A focus on land raises nothing
-  (`Meteors.RogueAllowedAt`, each peer alike).
+  (`RoguesInPlay.AllowedAt`, each peer alike).
 - **Checks:** `dotnet test core/Tests.Chemistry --filter RogueWaveTests`; `node tools/measure/meteor/rogue.mjs [--film
   <folder>]` (the ship beam-on and the raft riding it against its height, her heel and the water in her, the crest
   aboard putting out a fire, a meteor dropped into a rogue's path, the wave charm cast; films from the ship's deck,
@@ -201,7 +201,7 @@ this folder, the way the dock's bell is struck: look and close a hand.
   its middle or waterline has less water than its keel; a leg heard late redoes the steps after it); its life
   (`RiseShare`, `Cracking`, `Calved`, `SinkShare`, `Gone`, `CalveAt` for the fourth at once); `BrokenPatches` (a strike's
   leak over one broken patch's, rounded, none under half); `ThrowsDown`. Numbers: `strikes.json`'s `iceberg` block.
-- **Unity:** `Icebergs` (the one MonoBehaviour: casts, the refusal, the keeper's check and wind legs, the rise's glow,
+- **Unity:** `IcebergStrikes` (a boat striking a berg), `IcebergDeck` (the player thrown down by it) and `Icebergs` (the one MonoBehaviour: casts, the refusal, the keeper's check and wind legs, the rise's glow,
   groan, splashes and ring, the cracking and calving rings, the strike's harm and the thrown check; `ICEBERG` log
   lines), `IcebergBody` (one berg: its pieces, levels, colliders on a kinematic body moved each physics step, heave
   and tilt from nine sea heights, the calving's parting and sinking, the growlers), `IcebergShape` (the meshes: whole
@@ -331,14 +331,14 @@ should resolve it; today that is the host.
   dearest costs, the collections and the bytes made, from the take to 3 s after each cast. What it found
   (`docs/design/reports/charm-casts-aboard-2026-12-07.md`): a meteor landing within about 90 m of the ship took 85 ms
   in one frame making her patches' view for the strike (`MeteorTargets.Of`: `BoatPatches.RoleOf`'s culture-aware
-  string tests over her 15,708 patches; ordinal since T153, 3 ms); and a held charm's aim (`SpellCharm.Aim`,
+  string tests over her 15,708 patches; ordinal since T153, 3 ms); and a held charm's aim (`CharmAim.Aim`,
   `MeteorAim.Point`'s 0.5 m steps of the sea's height) costs 3 to 7 ms a frame looking 60 m off and about 19 ms when
   the look meets no sea within 400 m (at or over the horizon, as a rocking deck lifts it). Since B387 the aim asks the
-  sea's height a batch of steps at once on the worker threads (`MeteorAim.SeaAlong`, `Meteors.SeaAlong`: 64 steps, then
+  sea's height a batch of steps at once on the worker threads (`MeteorAim.SeaAlong`, `MeteorGround.SeaAlong`: 64 steps, then
   128, 256, the rest, sampled 64 at a time by `Sea.SampleMany`), one at a time only for its last centimetres, and the
-  ring's 48 heights in one batch (`Meteors.GroundYsAt`). Since B388 the thunder's rumble and crack are made on a worker
+  ring's 48 heights in one batch (`MeteorGround.YsAt`). Since B388 the thunder's rumble and crack are made on a worker
   when the sky starts and when a lightning charm is taken (`Sounds.Ready`, `ThunderSound.RumbleSamples`), and the hand's
-  icon is worked out on a worker at the start (`SpellCharm.IconsAhead`) and put in its texture at the take.
+  icon is worked out on a worker at the start (`CharmIcon.Ahead`) and put in its texture at the take.
 - `node tools/measure/boats/hull-holes.mjs <folder> --only meteor`: the ship struck mid-deck and near her rail in
   Play mode, what each broke, charred and lit, her leak and her bilge 25 s on, stills from her deck, alongside at 5 m
   and at 30 m, and a contact sheet.

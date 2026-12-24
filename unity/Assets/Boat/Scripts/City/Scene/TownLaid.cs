@@ -114,7 +114,7 @@ public sealed class TownLaid : MonoBehaviour
         ground = new Material(Resources.Load<Material>(GroundLook)) { name = "The town's ground" };
         ground.SetTexture(LookId, look);
         blades = Resources.Load<Material>(BladesLook);
-        straw = TestGroundScattered.Straw();
+        straw = StrawPicture.Made();
         made.Add(look);
         made.Add(ground);
         made.Add(straw);
@@ -287,7 +287,7 @@ public sealed class TownLaid : MonoBehaviour
 
     Renderer Glowing(Transform at, KitMesh.Skin s)
     {
-        var r = KitDrawn.Skin(at, "Town", s, false);
+        var r = KitDrawn.Skin(at, "Town", s, false, homely: false);
         if (r == null) return null;
         var block = new MaterialPropertyBlock();
         block.SetVector(GlowId, lamps.GlowOf(s.look));
@@ -298,7 +298,7 @@ public sealed class TownLaid : MonoBehaviour
     void Palette(List<string> looks)
     {
         palette = new Texture2D(TownLot.MostLooks, 1, TextureFormat.RGBA32, false) { name = "The town's colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-        for (int i = 0; i < palette.width; i++) palette.SetPixel(i, 0, i < looks.Count ? KitMesh.ColourOf(looks[i]) : Color.black);
+        for (int i = 0; i < palette.width; i++) palette.SetPixel(i, 0, i < looks.Count ? KitGrain.ColourOf(looks[i]) : Color.black);
         palette.Apply(false);
         made.Add(palette);
         KitDrawn.Material(CityLooks.Stone);
@@ -316,7 +316,7 @@ public sealed class TownLaid : MonoBehaviour
     Renderer Lot(Transform at, TownLot lot, bool shades)
     {
         if (lot == null) return null;
-        if (lot.colours.Count == 0) return KitDrawn.Skin(at, "Town", lot.shape, false) is { } own ? Kept(own, shades) : null;
+        if (lot.colours.Count == 0) return KitDrawn.Skin(at, "Town", lot.shape, false, homely: false) is { } own ? Kept(own, shades) : null;
         var go = new GameObject("Town, " + TownLot.PaintOf(lot.shape.look), typeof(MeshFilter), typeof(MeshRenderer));
         go.transform.SetParent(at, false);
         var uvs = new List<Vector2>(lot.colours.Count);

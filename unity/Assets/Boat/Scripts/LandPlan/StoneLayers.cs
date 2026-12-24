@@ -23,7 +23,7 @@ public sealed class LayerPage
     {
         name = "basalt flows", rock = "basalt", like = "Skaros on Santorini, the Faroes",
         thick = 15f, uneven = 0.8f, dip = 0.045f, dipEast = 0.6f, dipNorth = 0.8f, swell = 1.6f,
-        softLeast = 0.9f, softMost = 2.4f, softBack = 1.6f,
+        softLeast = 0.9f, softMost = 2.4f, softBack = 1.6f, turfToTheRim = true,
         breaks = LayerBreak.Columns, wide = 1.6f, standing = 0.55f, relief = 0.75f, stubs = 0f,
         upright = 0.5f, ledge = 2.6f, climbs = 0.5f, nose = 3f, noseWide = 27f, gully = 3.6f, gullyWide = 0.15f, worn = 1.5f, notch = 0.8f,
         lineEvery = 0f, lineWide = 0f, lineDark = 0f, stripes = 0.34f, runs = 0.8f, threads = 1f, birds = 0f, plants = 1f,
@@ -78,7 +78,12 @@ public sealed class LayerPage
 
     public static readonly LayerPage[] All = { BasaltFlows, ChalkWithFlints, SandstoneLedges, JointedGranite, OrganPipes };
 
-    public static LayerPage Of(string name) => System.Array.Find(All, p => p.name == name);
+    public static LayerPage Of(string name)
+    {
+        foreach (var p in All)
+            if (p.name == name) return p;
+        return null;
+    }
 
     public const float WholeSize = 70f, LeastSize = 0.45f, MostSize = 1.2f;
 

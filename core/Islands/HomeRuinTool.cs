@@ -24,7 +24,6 @@ public static class HomeRuinTool
     {
         string folder = args.Length > 1 ? args[1] : "home-ruin";
         int seed = args.Length > 2 ? int.Parse(args[2], CultureInfo.InvariantCulture) : 1;
-        IslandWorld.Current.GrowHome(true);
         Directory.CreateDirectory(folder);
         var ruin = Ruin(seed, out _, out var palms);
         Say(ruin, seed);
@@ -52,7 +51,7 @@ public static class HomeRuinTool
         string When(float t) => float.IsInfinity(t) ? "" : (t / 60f).ToString("0.0", c);
         foreach (var b in r.buildings)
             Console.WriteLine(string.Format(c, "| {0} | {1}, {2} | {3:0.00} | {4:0} m/s | {5:0.00} | {6} | {7} | {8} | {9:0} m/s, {10:0.00} | {11} | {12} |", b.hut.name, b.hut.walls.ToString().ToLowerInvariant(), b.hut.raise.ToString().ToLowerInvariant(), b.hut.age, b.felt * r.storm.wind, b.Strain, b.wet > 0f ? b.wet.ToString("0.0 m", c) : "dry", b.first.ToString().ToLowerInvariant() + (b.racked ? ", leaning" : ""), When(b.goesAt), b.feltBack * r.storm.wind, b.strainBack, b.left.ToString().ToLowerInvariant(), When(b.worseAt)));
-        if (r.late != null) Console.WriteLine(string.Format(c, "late: one old, in {0}; {1:0} m from the far lee, {2:0.00} m/s by themselves, {3:0} s to get out; fetched with an arm under theirs in {4:0} s of the eye's {5:0}, at their own pace {6:0}, by themselves {7:0}", r.late.home.hut.name, HomeVillageRuin.Length(r.late.back), r.late.pace, r.late.getsOut, r.late.Helped - r.late.eyeFrom, r.late.eyeTo - r.late.eyeFrom, r.late.AtTheirOwnPace - r.late.eyeFrom, r.late.Alone - r.late.eyeFrom));
+        if (r.late != null) Console.WriteLine(string.Format(c, "late: one old, in {0}; {1:0} m from the far lee, {2:0.00} m/s by themselves, {3:0} s to get out; fetched with an arm under theirs in {4:0} s of the eye's {5:0}, at their own pace {6:0}, by themselves {7:0}", r.late.home.hut.name, HomeVillage.Length(r.late.back), r.late.pace, r.late.getsOut, r.late.Helped - r.late.eyeFrom, r.late.eyeTo - r.late.eyeFrom, r.late.AtTheirOwnPace - r.late.eyeFrom, r.late.Alone - r.late.eyeFrom));
         Console.WriteLine(string.Format(c, "in the eye the others go {0:0} m, to a place {1:0.00} in the lee of the wind back", (r.across - r.refuge).magnitude, r.acrossLee));
         Console.WriteLine(string.Format(c, "the refuge {0:0} m from the fire, {1:0} m up, {2:0.00} in the hill's lee", (r.refuge - r.plan.site.middle).magnitude, r.plan.Ground(r.refuge), r.refugeLee));
         Console.WriteLine("| from | who | leaves, min before | in the lee, min before | comes down, min after it is overhead | on the beach |");

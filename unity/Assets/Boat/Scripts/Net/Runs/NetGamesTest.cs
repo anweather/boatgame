@@ -1,9 +1,8 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of the game post and the race to the bell with two players (G2, G3; tools/make/net.mjs <folder> 170 local games), on both copies (-net-test-games; it adds itself). At the village's game post at fixed moments of the shared clock (the same on both), both strike (two ribbons), both hold (the count-in's three knocks and the round in play), let go and hold again (three falling knocks, called off). Then at the race stake both strike and hold; on the third knock the joiner runs for the dock's bell and the host walks after it, filming from its own eyes (race-*.png in its film folder, five a second); each strikes the bell on reaching it. Each copy logs the posts' state each half second (NET GAMES) and its steps. With -net-test-games-leave (net.mjs games --leave, B434) the joiner leaves the session while the round at the game post is in play, and the host, still holding, logs the round, the ribbons left on the post and whether the crew may rest the time away.
-public class NetGamesTest : MonoBehaviour
+public class NetGamesTest : NetRun
 {
     double nextLog, tappedAt;
     const int TapFrames = 2;
@@ -15,29 +14,23 @@ public class NetGamesTest : MonoBehaviour
     const double LeaveBy = 52.0;
     static readonly bool Leaves = CommandLine.Has("-net-test-games-leave");
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (!CommandLine.Has("-net-test-games")) return;
-        var go = new GameObject("Net games test");
-        DontDestroyOnLoad(go);
-        go.AddComponent<NetGamesTest>();
+        if (CommandLine.Has("-net-test-games")) StartAlone<NetGamesTest>("Net games test");
     }
 
     void Update()
     {
         using var cost = Cost.Of("NetGamesTest.Update");
         var s = Sailor.Mine;
-        if (Net == null || !Net.IsListening || s == null || Village.Instance == null || GamePost.All.Count < 2 || DockBell.Instance == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2 && !met) return;
+        if (!InSession || s == null || Village.Instance == null || GamePost.All.Count < 2 || DockBell.Instance == null || HostAlone && !met) return;
         met = true;
         bool host = Net.IsServer;
-        if (GameClock.Now >= nextLog && GameClock.Time > 8f)
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
-            nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             var bell = DockBell.Instance;
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET GAMES clock={0:0.0} {1} rung={2} flat={3} tolled={4} | {5}", System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", bell.Rung, bell.Flat, bell.Tolled, GamePost.Said()));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET GAMES clock={0:0.0} {1} rung={2} flat={3} tolled={4} | {5}", ToHalfSecond, Named(host), bell.Rung, bell.Flat, bell.Tolled, GamePost.Said()));
         }
         if (releaseIn > 0 && --releaseIn == 0)
         {
@@ -45,6 +38,11 @@ public class NetGamesTest : MonoBehaviour
             Say(string.Format(CultureInfo.InvariantCulture, "taps for {0:0.00} s of the clock (a strike is under {1:0.00})", GameClock.Now - tappedAt, GamePost.StrikeWithin));
         }
         if (raced && host && GameClock.Time > nextShot && shots < 400) Shot("race-" + shots.ToString("000", CultureInfo.InvariantCulture));
+        Steps(s, host);
+    }
+
+    void Steps(Sailor s, bool host)
+    {
         var post = GamePost.Of(0);
         var stake = GamePost.Of(1);
         double now = GameClock.Now;
@@ -183,8 +181,7 @@ public class NetGamesTest : MonoBehaviour
     {
         nextShot = GameClock.Time + 0.2f;
         shots++;
-        var film = Film();
-        if (film != null) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(film, name + ".png"));
+        RunFilm.Take(name + ".png");
     }
 
     void Tap(Sailor s)
@@ -194,7 +191,7 @@ public class NetGamesTest : MonoBehaviour
         releaseIn = TapFrames;
     }
 
-    void Say(string what) => Debug.Log("NET GAMES the " + (Net.IsServer ? "host" : "joiner") + " " + what);
+    void Say(string what) => Debug.Log("NET GAMES the " + Copy + " " + what);
 
     static void StandBy(Sailor s, GamePost p, bool host)
     {
@@ -208,12 +205,5 @@ public class NetGamesTest : MonoBehaviour
         s.TestMove(Vector2.zero);
         var look = p.Top - Vector3.up * 0.1f;
         s.TestLook(() => look);
-    }
-
-    static string Film()
-    {
-        var args = CommandLine.Given;
-        int i = System.Array.IndexOf(args, "-net-film");
-        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }
 }

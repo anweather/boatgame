@@ -50,9 +50,7 @@ public sealed class CapTownLight
         return Vector2.zero;
     }
 
-    static float Linear(float c) => c <= 0.04045f ? c / 12.92f : Mathf.Pow((c + 0.055f) / 1.055f, 2.4f);
-
-    static Vector3 Linear(Color c) => new(Linear(c.r), Linear(c.g), Linear(c.b));
+    static Vector3 Linear(Color c) => new(TownLamps.Linear(c.r), TownLamps.Linear(c.g), TownLamps.Linear(c.b));
 
     static Vector3 Burning(string look, float share, float base_, float times) => (Linear(KitMesh.ColourOf(look)) * share + Vector3.one * base_) * times;
 

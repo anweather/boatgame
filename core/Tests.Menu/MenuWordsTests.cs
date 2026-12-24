@@ -40,6 +40,8 @@ public class MenuWordsTests
             string keys = MenuWords.Keys(pad);
             StringAssert.Contains("Look", keys);
             StringAssert.Contains("To throw", keys);
+            StringAssert.Contains("hold one down to take hold with that hand", keys);
+            StringAssert.Contains("Raise an open hand", keys);
             StringAssert.Contains("Menu", keys);
             StringAssert.Contains("notes folder", keys);
             StringAssert.DoesNotContain("F2", keys);
@@ -48,6 +50,8 @@ public class MenuWordsTests
         StringAssert.Contains("<b>Esc</b>", MenuWords.Keys(false));
         StringAssert.Contains("<b>Start</b>", MenuWords.Keys(true));
         StringAssert.Contains("triggers", MenuWords.Keys(true));
+        StringAssert.Contains("bumper", MenuWords.Keys(true));
+        StringAssert.Contains("middle mouse", MenuWords.Keys(false));
         StringAssert.DoesNotContain("WASD", MenuWords.Keys(true));
     }
 
@@ -65,6 +69,23 @@ public class MenuWordsTests
         Assert.AreEqual("low", MenuWords.Detail(0f));
         Assert.AreEqual("middle", MenuWords.Detail(1f));
         Assert.AreEqual("high", MenuWords.Detail(2f));
+        Assert.AreEqual("by itself", MenuWords.PictureSize(0));
+        Assert.AreEqual("100%", MenuWords.PictureSize(100));
+        Assert.AreEqual("67%", MenuWords.PictureSize(67));
+        Assert.AreEqual("on", MenuWords.Edges(EdgeSmoothing.On, false));
+        Assert.AreEqual("off", MenuWords.Edges(EdgeSmoothing.Off, false));
+        Assert.AreEqual("by itself: full", MenuWords.Edges(EdgeSmoothing.ByItself, false));
+        Assert.AreEqual("by itself: lighter", MenuWords.Edges(EdgeSmoothing.ByItself, true));
         Assert.AreEqual("75°", MenuWords.Degrees(75f));
+    }
+
+    [Test]
+    public void TheMenuSaysWhenTheMachineChoseTheLighterSmoothingAndOnlyThen()
+    {
+        StringAssert.Contains("The game chose", MenuWords.EdgesAbout(EdgeSmoothing.ByItself, true));
+        StringAssert.Contains("Set it to on", MenuWords.EdgesAbout(EdgeSmoothing.ByItself, true));
+        Assert.AreEqual("", MenuWords.EdgesAbout(EdgeSmoothing.ByItself, false));
+        Assert.AreEqual("", MenuWords.EdgesAbout(EdgeSmoothing.On, false));
+        Assert.AreEqual("", MenuWords.EdgesAbout(EdgeSmoothing.Off, false));
     }
 }

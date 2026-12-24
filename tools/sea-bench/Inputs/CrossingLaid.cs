@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+// What a crew meets on a crossing as the sea bench draws it: a shore's sign over the far island it belongs to (ShoreSignCards; the nearest of that kind on the seed, its outline as the game draws it far off), at a distance and a bearing from the eye, with the birds that fly home to it; or one of the six things half way (HalfWayShapes, SeaBirds) at so many metres, set in the sea there. Birds are plain wings here, the game's own in the game.
+public sealed class CrossingLaid
+{
+    readonly List<float> corners = new();
+    readonly List<int> triangles = new();
+    readonly List<string> signs = new();
+    int cards = 1;
+
+    static string F(float v) => v.ToString("G7", CultureInfo.InvariantCulture);
+
+    static string Four(Vector4 v) => $"[{F(v.x)}, {F(v.y)}, {F(v.z)}, {F(v.w)}]";
+
+    static float Packed(Color c)
+    {
+        float B(float v) => Mathf.Round(Mathf.Clamp01(Mathf.Sqrt(Mathf.Max(0f, v))) * 255f);
+        return B(c.r) + B(c.g) * 256f + B(c.b) * 65536f;
+    }
+
+    void Lay(IReadOnlyList<Vector3> points, IReadOnlyList<Vector3> normals, Func<int, Color> colour, IEnumerable<int> tris, Func<Vector3, Vector3> put, Quaternion turn, float far = 0f)
+    {
+        int first = corners.Count / 8;
+        for (int i = 0; i < points.Count; i++)
+        {
+            Vector3 p = put(points[i]), n = turn * normals[i];
+            corners.AddRange(new[] { p.x, p.y, p.z, n.x, n.y, n.z, Packed(colour(i)), far });
+        }
+        foreach (int t in tris) triangles.Add(first + t);
+    }
+
+    void Recipe(KitRecipe r, Vector3 at, Quaternion turn)
+    {
+        foreach (var skin in KitMesh.Of(r).skins)
+        {
+            var colour = KitMesh.ColourOf(skin.look).linear;
+            Lay(skin.vertices, skin.normals, _ => colour, skin.triangles, p => at + turn * p, turn);
+        }
+    }
+
+    void Bird(SeaBirds.One b, Vector3 from, float span, Color colour, int number, double world)
+    {
+        var way = Quaternion.LookRotation(b.going.sqrMagnitude > 1e-4f ? b.going : Vector3.forward);
+        float beat = Mathf.Sin((float)(world * 2.8 % 1.0) * Mathf.PI * 2f + number * 1.7f) * 0.34f * b.beats + 0.05f;
+        var p = new[] { new Vector3(0f, 0f, 0.24f), new Vector3(0f, 0f, -0.24f), new Vector3(-0.27f, 0.27f * beat, 0.05f), new Vector3(-0.5f, 0.6f * beat, -0.09f), new Vector3(0.27f, 0.27f * beat, 0.05f), new Vector3(0.5f, 0.6f * beat, -0.09f), new Vector3(0f, 0.045f, 0f), new Vector3(0f, -0.045f, 0f) };
+        var n = p.Select(_ => Vector3.up).ToArray();
+        int[] t = { 0, 2, 1, 2, 3, 1, 0, 1, 4, 4, 1, 5, 0, 6, 1, 0, 1, 7 };
+        Lay(p, n, _ => colour, t.Concat(t.Reverse()), v => from + b.at + way * (v * span), way);
+    }
+
+    public CrossingLaid(int seed, Vector3 eye, Vector3 wind, double world, float hour, float pixels, float fov, Func<Vector2, float> sea, Func<string, string, string> given)
+    {
+        float Number(string name, float otherwise) => float.Parse(given(name, otherwise.ToString(CultureInfo.InvariantCulture)), CultureInfo.InvariantCulture);
+        float bearing = Number("crossing-bearing", 0f) * Mathf.Deg2Rad, metres = Number("crossing-metres", 200f), turned = Number("crossing-turn", 30f);
+        var out_ = new Vector3(Mathf.Sin(bearing), 0f, Mathf.Cos(bearing));
+        var spot = new Vector3(eye.x, 0f, eye.z) + out_ * metres;
+        float Level(Vector3 p) => sea(new Vector2(p.x, p.z));
+        Quaternion Lies(Vector3 p, float turn, float reach)
+        {
+            var q = Quaternion.Euler(0f, turn, 0f);
+            Vector3 f = q * Vector3.forward * reach, s = q * Vector3.right * reach;
+            var along = new Vector3(f.x * 2f, Level(p + f) - Level(p - f), f.z * 2f);
+            var across = new Vector3(s.x * 2f, Level(p + s) - Level(p - s), s.z * 2f);
+            return Quaternion.LookRotation(along.normalized, Vector3.Cross(along, across).normalized);
+        }
+        foreach (string isle in given("isles", "").Split('+', StringSplitOptions.RemoveEmptyEntries)) Isle(seed, isle, new Vector2(eye.x, eye.z));
+        string what = given("crossing", "");
+        if (ShoreSigns.Of(what) is { } sign) Sign(seed, sign, spot, new Vector3(eye.x, 0f, eye.z), wind, world, hour, pixels, fov);
+        else if (what == HalfWay.Seals)
+        {
+            Recipe(HalfWayShapes.Rock(seed), spot, Quaternion.Euler(0f, turned, 0f));
+            var rock = Quaternion.Euler(0f, turned, 0f);
+            foreach (var (at, turn, lifts, kind) in SealsAt.OnTheRock(seed, metres, world)) Recipe(HalfWayShapes.Seal(kind, lifts), spot + rock * at, rock * turn);
+        }
+        else if (what == HalfWay.Mast) Recipe(HalfWayShapes.Wreck(seed), spot, Quaternion.Euler(0f, turned, 0f));
+        else if (what == HalfWay.Cask) Recipe(HalfWayShapes.Cask(seed, given("crossing-opened", "0") == "1"), spot + Vector3.up * Level(spot), Lies(spot, turned, 0.5f));
+        else if (what == HalfWay.Canoe) Recipe(HalfWayShapes.Canoe(seed), spot + Vector3.up * Level(spot), Lies(spot, turned, 1.4f));
+        if (what is HalfWay.Seals or HalfWay.Mast or HalfWay.Cask or HalfWay.Canoe)
+            for (int b = 0; b < SeaBirds.Company; b++) Bird(SeaBirds.Keeps(seed, b, world, what == HalfWay.Mast ? 4f : 0f), spot, 1.35f * 1.7f * SeaBirds.Larger(metres), new Color(0.86f, 0.87f, 0.88f), b, world);
+        if (what == HalfWay.Gulls)
+        {
+            for (int b = 0; b < SeaBirds.Workers; b++) Bird(SeaBirds.Working(seed, b, world), spot, 1.35f * 1.7f * SeaBirds.Larger(metres), new Color(0.86f, 0.87f, 0.88f), b, world);
+            for (int f = 0; f < 60; f++)
+            {
+                var (at, going, _) = SeaBirds.Fish(seed, f, world);
+                Bird(new SeaBirds.One(at + Vector3.up * Level(spot + at), going, 0f), spot, 0.45f, new Color(0.5f, 0.58f, 0.62f), f, 0.0);
+            }
+        }
+    }
+
+    void Isle(int seed, string name, Vector2 eye)
+    {
+        var plan = name switch
+        {
+            "home" => IslandPlan.Home(seed),
+            "forest" => IslandPlan.Forest(seed),
+            "wreck" => IslandPlan.Wreck(seed),
+            _ => MadeIslands.Outline(IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(name, CultureInfo.InvariantCulture))),
+        };
+        var far = IslandFar.For(new IslandSeen(plan), seed);
+        var off = World.Offset(eye, plan.centre);
+        Lay(far.verts, far.normals, k => far.colors[k], far.tris, p => new Vector3(eye.x + off.x, 0f, eye.y + off.y) + p, Quaternion.identity, 1f);
+    }
+
+    void Sign(int seed, ShoreSign sign, Vector3 spot, Vector3 eye, Vector3 wind, double world, float hour, float pixels, float fov)
+    {
+        bool Has(PlacedIsland p) => p.recipe.biome.signs.Contains(sign.sign);
+        var isle = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).Where(Has).OrderBy(p => World.Distance(p.centre, World.HomeCentre)).First();
+        var plan = MadeIslands.Outline(isle);
+        var biome = isle.recipe.biome;
+        const int n = 90;
+        float side = plan.half * 2f, step = side / (n - 1);
+        var points = new List<Vector3>();
+        var normals = new List<Vector3>();
+        var colours = new List<Color>();
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+            {
+                var at = new Vector2(-plan.half + i * step, -plan.half + j * step);
+                float h = plan.Height(plan.centre + at), dx = plan.Height(plan.centre + at + Vector2.right * step) - h, dz = plan.Height(plan.centre + at + Vector2.up * step) - h;
+                points.Add(new Vector3(at.x, h, at.y));
+                normals.Add(new Vector3(-dx, step, -dz).normalized);
+                float up = h / Mathf.Max(1f, plan.peak);
+                colours.Add((h < 3f ? biome.beach.colour : Color.Lerp(biome.low.colour, biome.mid.colour, Mathf.Clamp01(up * 1.6f))).linear);
+            }
+        var tris = new List<int>();
+        for (int j = 0; j + 1 < n; j++)
+            for (int i = 0; i + 1 < n; i++)
+            {
+                int k = j * n + i;
+                if (Mathf.Max(Mathf.Max(points[k].y, points[k + 1].y), Mathf.Max(points[k + n].y, points[k + n + 1].y)) < 0f) continue;
+                tris.AddRange(new[] { k, k + n, k + 1, k + 1, k + n, k + n + 1 });
+            }
+        Lay(points, normals, k => colours[k], tris, p => spot + p, Quaternion.identity, 1f);
+        long shore = isle.key;
+        if (sign.look == ShoreLook.Birds)
+        {
+            var birds = new List<SeaBirds.One>();
+            SeaBirds.Home(shore, new Vector2(eye.x - spot.x, eye.z - spot.z), plan.half, world, birds);
+            for (int b = 0; b < birds.Count; b++) Bird(birds[b], spot, SeaBirds.Span * 1.7f * SeaBirds.Larger((spot + birds[b].at - eye).magnitude), sign.sign.StartsWith("noddies") ? new Color(0.06f, 0.05f, 0.05f) : new Color(0.3f, 0.3f, 0.32f), b, world);
+        }
+        if (!ShoreSignCards.Drawn(sign.look)) return;
+        var look = ShoreSignCards.Of(sign);
+        float share = ShoreSignCards.Share(sign, hour, (spot - eye).magnitude), pixel = 2f * Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) / pixels;
+        cards = look.cards;
+        var foot = spot + Vector3.up * ShoreSignCards.FootUp(sign, plan.peak);
+        signs.Add($"{{ \"share\": {F(share)}, \"globals\": {{ \"_SignAt\": {Four(new Vector4(foot.x, foot.y, foot.z, plan.half * 0.7f))}, \"_SignKind\": {Four(ShoreSignCards.Kind(sign, plan.peak, plan.half, pixel))}, \"_SignWind\": {Four(new Vector4(wind.x / 6f, 0f, wind.z / 6f, share))}, \"_SignColour\": {Four(new Vector4(look.colour.r, look.colour.g, look.colour.b, look.colour.a))}, \"_SignClock\": {Four(ShoreSignCards.Clock(sign, shore, world))} }} }}");
+    }
+
+    static void Raw(string folder, string name, float[] corners, int[] triangles)
+    {
+        var bytes = new byte[corners.Length * 4];
+        Buffer.BlockCopy(corners, 0, bytes, 0, bytes.Length);
+        File.WriteAllBytes(Path.Combine(folder, name + "-vertices.bin"), bytes);
+        bytes = new byte[triangles.Length * 4];
+        Buffer.BlockCopy(triangles, 0, bytes, 0, bytes.Length);
+        File.WriteAllBytes(Path.Combine(folder, name + "-triangles.bin"), bytes);
+    }
+
+    public void Write(string folder)
+    {
+        if (triangles.Count == 0)
+        {
+            corners.AddRange(new float[24]);
+            triangles.AddRange(new[] { 0, 1, 2 });
+        }
+        Raw(folder, "met", corners.ToArray(), triangles.ToArray());
+        var (own, more, corner, tris) = ShoreSignCards.Cards(cards);
+        var c = new List<float>();
+        for (int i = 0; i < own.Count; i++) c.AddRange(new[] { own[i].x, own[i].y, own[i].z, more[i].x, more[i].y, more[i].z, corner[i].x, corner[i].y });
+        Raw(folder, "sign", c.ToArray(), tris.ToArray());
+        File.WriteAllText(Path.Combine(folder, "crossing.json"), $"{{ \"met\": {triangles.Count}, \"cards\": {tris.Count}, \"signs\": [{string.Join(", ", signs)}] }}");
+    }
+}

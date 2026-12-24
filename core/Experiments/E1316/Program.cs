@@ -23,7 +23,7 @@ public static class Program
         said.Add("|---|---|---|---|---|---|---|---|");
         for (int seed = 1; seed <= seeds; seed++)
         {
-            var plan = IslandPlan.MakeForest(seed, IslandPlan.MakeHome(seed));
+            var plan = IslandPlan.MakeForest(seed, IslandPlan.MakeKeptHome(seed));
             var t = plan.tall;
             var cliffs = ForestCliffs.Of(plan);
             var beds = cliffs.beds;

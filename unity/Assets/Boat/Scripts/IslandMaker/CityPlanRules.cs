@@ -124,10 +124,10 @@ public sealed class CityPlanRules
 
     public static readonly CityPlanRules[] All =
     {
-        new CityPlanRules(CityLayout.StreetAndPlots, terrace: 10f, innFire: true, wall: CityWalls.Chalk, laneHalf: Chalk.LaneHalf, squareArms: Chalk.SquareArms, squareRank: RoadRank.Minor, squareArm: Chalk.SquareArm, tallFloors: Chalk.TallFloors, tallDepth: Chalk.TallDepth, tallMiddleOnly: true, edgeTrades: true, mostHouseholds: Chalk.MostHouseholds, buildingLine: Chalk.BuildingLine, doorStep: Chalk.DoorStep, squareRise: Chalk.SquareRise, squareStep: Chalk.SquareStep, rowCore: Chalk.RowCore, blockEvery: Chalk.BlockEvery, blockLong: Chalk.BlockLong, order: Chalk.Order, quarters: Chalk.Quarters, edgeStep: Chalk.Step, landmarks: new[] { "windmill", "shipyard slip" }),
+        new CityPlanRules(CityLayout.StreetAndPlots, terrace: 10f, innFire: true, wall: CityWallStyles.Chalk, laneHalf: Chalk.LaneHalf, squareArms: Chalk.SquareArms, squareRank: RoadRank.Minor, squareArm: Chalk.SquareArm, tallFloors: Chalk.TallFloors, tallDepth: Chalk.TallDepth, tallMiddleOnly: true, edgeTrades: true, mostHouseholds: Chalk.MostHouseholds, buildingLine: Chalk.BuildingLine, doorStep: Chalk.DoorStep, squareRise: Chalk.SquareRise, squareStep: Chalk.SquareStep, rowCore: Chalk.RowCore, blockEvery: Chalk.BlockEvery, blockLong: Chalk.BlockLong, order: Chalk.Order, quarters: Chalk.Quarters, edgeStep: Chalk.Step, landmarks: new[] { "windmill", "shipyard slip" }),
         new CityPlanRules(CityLayout.ContourTerraces, terrace: 4.5f, landmarks: new[] { "plume watchtower" }, second: "plume watchtower"),
         new CityPlanRules(CityLayout.DikesAndPans, landmarks: new[] { "glass kiln", "brine boiler", "cistern tower" }, second: "cistern tower"),
-        new CityPlanRules(CityLayout.SpineAndRibs, terrace: 3f, wellShrine: true, gateYards: true, wall: CityWalls.Bone, landmarks: new[] { "spine slip", "try-works" }),
+        new CityPlanRules(CityLayout.SpineAndRibs, terrace: 3f, wellShrine: true, gateYards: true, wall: CityWallStyles.Bone, landmarks: new[] { "spine slip", "try-works" }),
         new CityPlanRules(CityLayout.Girths, landmarks: new[] { "blowhole well-house", "scale-curing racks", "goat pen", "sea-burial stair" }),
         new CityPlanRules(CityLayout.StiltRings, innFire: true, landmarks: new[] { "smokehouse", "canoe yards", "burial island", "spoke bell" }, second: "spoke bell"),
         new CityPlanRules(CityLayout.CapsAndBridges, landmarks: new[] { "cap tower" }, second: "cap tower"),

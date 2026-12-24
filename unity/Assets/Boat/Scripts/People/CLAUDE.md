@@ -32,12 +32,35 @@ as the move bends them from standing at ease.
 How it lives, what it costs, and what a builder with Unity does next: `docs/design/studies/149-villages-alive/README.md`.
 
 - **What somebody does** is an **act** (`PersonActs`, a row each: how they sit or stand, what each hand is at, what it holds), laid on a body by
-  `PersonActing`, its fingers closed by `PersonHands`, its things from `PersonThings`. A new act is a row; look at it with `making/acts_shown.py`.
+  `PersonActing` (acts that move the same bones the same way are baked once), its fingers closed by `PersonHands`, its things from `PersonThings`. A new act is a row; look at it with `making/acts_shown.py`.
 - **Who does which, when:** `VillageLife`, from each one's stays and walks. Six-second **beats** shared by a place; a matching gives no two the same act;
   one of a **circle** speaks and the others look at them. A town with no posts of its own goes by `TownAlive`. `LiveBody` adds the face, the eyes and the greeting.
 - **What is drawn:** `CrowdCost` says whole, baked or plain by distance; `PersonWhole` (two pieces and a hat), `CrowdMesh` (one a build), `CrowdBake`
   (each act's bones as numbers a shader reads) and `CrowdDrawn` (a row a person). The numbers are held by `CrowdBakeTests` and `HomeVillageAliveTests`.
 - **Gotcha:** seat height is the floor's, not the bone's; an idle arm on a low seat goes through it unless the act `KeepsLow`.
+
+- **On a rolling deck** (#1631): a `LiveNow` with `tipped` set stands by that turn and not by its `turn` alone, and `bends` is its back's lean (near bodies only).
+  `mood` and `feels` lay a feeling over the act's own look (near bodies only), `wet` draws them in dark clothes where the drawer has a wet row (`VillagePeople.GetsWet`).
+  An act's `stride`, `stoops` and `leans` are its gait: whoever walks it divides the metres by `stride` too, or the feet slide.
+  The crossing's acts are rows of their own (`ActsAboard`, hands `HandsAboard`), in `PersonActs.Of` but not in `All`.
+## Making way
+
+Behind `-people-make-way`; the study, its film and what a builder does next: `docs/design/studies/149-make-way/README.md`.
+
+- **`PeopleMakeWay`** is given everybody's place by the clock (`IWayPeople`, `LiveWay` for a `VillageLife`), the players and a frame's time; `Of(i)`
+  says where person i is drawn (`WayAside`). A person's own time runs `behind` the clock when they waited, so the walk, its feet and its turns
+  are the clock's at that second; what they stepped aside is a plain offset. With nobody within 8 m it is exactly the clock's.
+- **Order of a frame:** `Ask` (who is near), `Placed`, `Neighbours`, then each in turn `Notices` (seen, met, a sign), `Goes` (which side, wait, call),
+  `Chosen` (a few ways tried when the wished one runs into something), `Held` (never nearer, never into a wall), `Shown`.
+- **`WaySigns.All`** is the table of signs: a new one is a row, and a case in `WayBody.Lay` if the body does it.
+- **`WayGround`** of the caps and the stilts is a file (`Assets/Resources/Ways/`, made by `make-way grounds` of `core/Islands`: make it again when the
+  town changes); the home village's is made at the start on a worker (`City/Game/TownWayGround`).
+- **Prove a change:** `dotnet test core/Tests.People` (`PeopleMakeWayTests`, `WayBodyTests`), `MakeWayWalksTests` in `core/Tests.Integration.Islands` (500 walks, 30 s);
+  `make-way walks 100 caps` lists what went wrong and when, `make-way one caps <seed> <person>` follows one person through it.
+- **Gotcha:** the clock itself walks some people through each other and through a few things; near a player they part, farther off they do not,
+  but in a village with `-village-weather`: there `NoneThrough.Settle` parts them in the day itself (a bend, a wait, a step aside and back, a seat come to once it is left, 0.5 m between any two), all but a child in a lap.
+  Where the ground is too narrow for that it gives up under half a metre (`Left`, `left`), but where two would touch (`Touches`) it tries again with one of them well sooner or later.
+- **Gotcha:** sliding along a wall can turn a step back toward the player it was held off: `OffThePlayers` has the last word on a step, after `Held`.
 
 ## Across machines
 

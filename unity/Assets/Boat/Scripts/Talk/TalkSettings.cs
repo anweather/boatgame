@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Every number the talk's rules use (D50), as fields, so play, the tests and the tool can each set their own: how near a wave opens talk and how near and how long a look earns a nod, how near and how often a person passing says why they are about, how far a voice carries, how long before a person says the same thing again, the hours of a person's day, and how directions are found and said. InPlay is how the game plays it (#1567): a talk lasts as long as the hand is up (handHolds), a line is finished before the next, a child and somebody laden say only a little.
+// Every number the talk's rules use (D50), as fields, so play, the tests and the tool can each set their own: how near a wave opens talk and how near and how long a look earns a nod, how near and how often a person passing says why they are about, how far a voice carries, how long before a person says the same thing again, the hours of a person's day, and how directions are found and said. InPlay is how the game plays it (#1567): a talk lasts as long as the hand is up (handHolds), a line is finished before the next, a child and somebody laden say only a little; how near a crew that has never talked is met first (firstMetres), and how long the hand raised to them is left for an answer (firstWaitsSeconds).
 public sealed class TalkSettings
 {
     public float addressMetres = 3f, lookDegrees = 20f, lookSeconds = 0.6f;
@@ -29,6 +29,8 @@ public sealed class TalkSettings
     public bool handHolds;
     public double lowerSeconds = 1.2, breathSeconds = 0.7;
     public int childLines = 2, ladenLines = 3, ownLines = 2;
+    public float firstMetres = 6f, firstLeaveMetres = 10f;
+    public double firstWaitsSeconds = 6.0;
     public float farPointDegrees = 9f, farMostKm = 60f;
 
     public static readonly TalkSettings Default = new();
@@ -37,7 +39,7 @@ public sealed class TalkSettings
 
     public long Moment(double now) => (long)System.Math.Floor(now / momentSeconds);
 
-    public double Day(double now) => System.Math.Floor(now / daySeconds + startHour / 24.0);
+    public double Day(double now) => System.Math.Floor(now / daySeconds + startHour / 24.0 + SlowSun.Now.behind);
 
     public double Here(double now, Vector2 place) => now + Warmth.DaysEast(place.x) * daySeconds;
 
@@ -47,9 +49,9 @@ public sealed class TalkSettings
 
     public float HourAt(double now)
     {
-        double d = SlowSun.Now.SkyDays(now / daySeconds + startHour / 24.0);
+        double d = SlowSun.Now.SkyDays(now / daySeconds + startHour / 24.0 + SlowSun.Now.behind);
         return (float)((d - System.Math.Floor(d)) * 24.0);
     }
 
-    public double TimeOf(double day, float hour) => (SlowSun.Now.ClockDays(day + hour / 24.0) - startHour / 24.0) * daySeconds;
+    public double TimeOf(double day, float hour) => (SlowSun.Now.ClockDays(day + hour / 24.0) - startHour / 24.0 - SlowSun.Now.behind) * daySeconds;
 }

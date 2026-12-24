@@ -29,7 +29,7 @@ public class VariedSoundsTests
     [Test]
     public void TheSurfsHissRunsUpAfterTheCrashFadesAndDrawsBack()
     {
-        Assert.AreEqual(0f, SurfHeard.RunLoud(0.1f));
+        Assert.AreEqual(0f, SurfHeard.RunLoud(0.1f, NewSounds.On));
         NewSounds.On = true;
         Assert.AreEqual(0f, SurfHeard.Run(-0.02f));
         float most = 0f, mostAt = 0f;
@@ -43,7 +43,7 @@ public class VariedSoundsTests
         Assert.Less(SurfHeard.Run(0.3f), most * 0.5f);
         Assert.Greater(SurfHeard.Run(0.3f), most * 0.1f);
         Assert.Less(SurfHeard.Run(SurfHeard.DrawAt), 0.05f);
-        Assert.Greater(SurfHeard.RunLoud(SurfHeard.DrawAt), SurfHeard.RunLoud(SurfHeard.RunGone - 0.05f));
+        Assert.Greater(SurfHeard.RunLoud(SurfHeard.DrawAt, NewSounds.On), SurfHeard.RunLoud(SurfHeard.RunGone - 0.05f, NewSounds.On));
         Assert.Less(SurfHeard.RunPitch(SurfHeard.DrawAt), SurfHeard.RunPitch(0.1f));
         var run = WorldRecipes.SurfRun.Looped();
         Assert.Greater(NewSoundsTests.Share(run, 1000f, 11025f), 0.5f);

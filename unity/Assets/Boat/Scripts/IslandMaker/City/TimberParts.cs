@@ -59,8 +59,8 @@ public enum TimberCladding { Lapped, Standing }
 
 public static class TimberParts
 {
-    public const float Thick = 0.14f, Course = 0.2f, LapOver = 0.025f, Lean = 7f, Casing = 0.12f, CasingProud = 0.075f, Glazing = 0.035f, GlassIn = 0.055f, CornerWide = 0.17f, CornerProud = 0.06f;
-    public const float LeafThick = 0.045f, Verge = 0.35f, Eave = 0.38f, UnderRoof = 0.06f, SlateCourse = 0.36f, LogHigh = 0.26f, LogPast = 0.24f;
+    public const float Thick = 0.14f, Lean = 7f, Casing = 0.12f, CasingProud = 0.075f, Glazing = 0.035f, GlassIn = 0.055f, CornerWide = 0.17f, CornerProud = 0.06f;
+    public const float LeafThick = 0.045f, Verge = 0.35f, Eave = 0.38f, UnderRoof = 0.06f, LogHigh = 0.26f, LogPast = 0.24f;
 
     static float U(int seed, int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(seed, k, salt);
 
@@ -94,44 +94,93 @@ public static class TimberParts
         if (rise > 0.05f) r.Plain(SolidShape.Prism, look, f.At(f.length * 0.5f, eaves + rise * 0.5f, Thick * 0.5f), new Vector3(f.length, rise, Thick), f.turn);
     }
 
+    static string PaintedAs(string look, TimberCladding cladding) => (look, cladding) switch
+    {
+        (CityLooks.WhiteBoard, TimberCladding.Lapped) => CityLooks.LappedWhite,
+        (CityLooks.RedBoard, TimberCladding.Lapped) => CityLooks.LappedRed,
+        (CityLooks.OchreBoard, TimberCladding.Lapped) => CityLooks.LappedOchre,
+        (CityLooks.Tarred, TimberCladding.Lapped) => CityLooks.LappedTar,
+        (CityLooks.WornPlank, TimberCladding.Lapped) => CityLooks.LappedWorn,
+        _ => StoodAs(look),
+    };
+
+    public static string StoodAs(string look) => look switch
+    {
+        CityLooks.WhiteBoard => CityLooks.StoodWhite,
+        CityLooks.RedBoard => CityLooks.StoodRed,
+        CityLooks.OchreBoard => CityLooks.StoodOchre,
+        CityLooks.Tarred => CityLooks.StoodTar,
+        CityLooks.WornPlank => CityLooks.StoodWorn,
+        CityLooks.OldPlank => CityLooks.StoodOld,
+        _ => look,
+    };
+
+    static string LogsAs(string look) => look switch
+    {
+        CityLooks.Log => CityLooks.LogWallFresh,
+        CityLooks.OldLog => CityLooks.LogWallOld,
+        CityLooks.GreyLog => CityLooks.LogWallGrey,
+        _ => look,
+    };
+
     static void CladFine(KitRecipe r, TimberFace f, string look, TimberCladding cladding, float foot, float eaves, float rise, IReadOnlyList<TimberHole> holes, int seed)
     {
         r.Begin(KitPart.Plank, look);
+        look = PaintedAs(look, cladding);
+        const float back = Thick - 0.03f;
         float half = f.length * 0.5f;
-        if (rise > 0f) r.Add(SolidShape.Prism, look, f.At(half, eaves + rise * 0.5f - 0.03f, Thick - 0.02f), new Vector3(f.length - 0.06f, rise - 0.06f, 0.04f), f.turn);
-        if (cladding == TimberCladding.Lapped)
+        void Between(float low, float high, bool raked)
         {
-            float top = eaves + rise;
-            int row = 0;
-            for (float y = foot; y < top - 0.05f; y += Course, row++)
-            {
-                float y1 = Mathf.Min(top, y + Course), inset = rise > 0f && y1 > eaves ? (y1 - eaves) * half / rise : 0f;
-                if (y1 > eaves && rise <= 0f) y1 = eaves;
-                foreach (var (a, b) in Clear(inset, f.length - inset, y, y1, holes))
-                    f.Box(r, look, a, b, y, y1 + LapOver, 0f, Thick - 0.03f, Lean * (0.85f + 0.3f * U(seed, row, 3101)));
-            }
-            return;
-        }
-        int k = 0;
-        for (float x = 0f; x < f.length - 0.02f; k++)
-        {
-            float x1 = Mathf.Min(f.length, x + 0.17f + 0.09f * U(seed, k, 3103));
-            if (f.length - x1 < 0.08f) x1 = f.length;
-            float High(float at) => eaves + (rise > 0f ? (half - Mathf.Abs(at - half)) * rise / half : 0f);
-            float top = Mathf.Max(eaves, Mathf.Min(High(x), High(x1))), y = foot, proud = k % 2 == 0 ? 0.03f : 0f;
-            var cuts = new List<TimberHole>();
+            var at = new List<float> { 0f, f.length };
+            if (raked) at.Add(half);
             foreach (var h in holes)
-                if (x1 > h.x + 0.01f && x < h.Right - 0.01f) cuts.Add(h);
-            cuts.Sort((p, q) => p.y.CompareTo(q.y));
-            foreach (var h in cuts)
+                if (h.y < high && h.Top > low)
+                    foreach (float x in new[] { h.x, h.Right })
+                        if (x > 0.01f && x < f.length - 0.01f) at.Add(x);
+            at.Sort();
+            float Roof(float x) => raked ? eaves + (half - Mathf.Abs(x - half)) * rise / half : high;
+            for (int i = 1; i < at.Count; i++)
             {
-                f.Box(r, look, x + 0.003f, x1 - 0.003f, y, h.y, -proud, Thick - 0.03f);
-                if (x < h.x - 0.01f) f.Box(r, look, x + 0.003f, h.x, h.y, h.Top, -proud, Thick - 0.03f);
-                if (x1 > h.Right + 0.01f) f.Box(r, look, h.Right, x1 - 0.003f, h.y, h.Top, -proud, Thick - 0.03f);
-                y = h.Top;
+                float a = at[i - 1], b = at[i], m = (a + b) * 0.5f, y = low;
+                if (b - a < 0.004f) continue;
+                var over = new List<TimberHole>();
+                foreach (var h in holes)
+                    if (m > h.x && m < h.Right && h.Top > low && h.y < high) over.Add(h);
+                over.Sort((p, q) => p.y.CompareTo(q.y));
+                foreach (var h in over)
+                {
+                    Piece(a, b, y, Mathf.Min(h.y, Roof(a)), Mathf.Min(h.y, Roof(b)), raked);
+                    y = Mathf.Max(y, h.Top);
+                }
+                Piece(a, b, y, Roof(a), Roof(b), raked);
             }
-            f.Box(r, look, x + 0.003f, x1 - 0.003f, y, top, -proud, Thick - 0.03f);
-            x = x1;
+        }
+        void Piece(float a, float b, float y, float ya, float yb, bool raked)
+        {
+            if (!raked)
+            {
+                f.Box(r, look, a, b, y, ya, 0f, back);
+                return;
+            }
+            if (Mathf.Max(ya, yb) - y < 0.01f) return;
+            Raked(r, f, look, a, b, y, Mathf.Max(y, ya), Mathf.Max(y, yb), 0f, back);
+        }
+        Between(foot, eaves, false);
+        if (rise > 0f) Between(eaves, eaves + rise, true);
+    }
+
+    static void Raked(KitRecipe r, TimberFace f, string look, float a, float b, float y, float ya, float yb, float front, float back)
+    {
+        var skin = new Grown(r) { within = r.Within }.Of(look);
+        var laying = KitPaintings.Of(look)?.laying ?? default;
+        foreach (float z in new[] { front, back })
+        {
+            var way = f.turn * (z == front ? Vector3.back : Vector3.forward);
+            var p = new[,] { { f.At(a, y, z), f.At(a, ya, z) }, { f.At(b, y, z), f.At(b, yb, z) } };
+            var uv = new Vector2[2, 2];
+            for (int i = 0; i < 2; i++)
+                for (int j = 0; j < 2; j++) uv[i, j] = laying.ByTheMetre ? laying.On(p[i, j], way, f.turn, r.seed) : Vector2.zero;
+            skin.Painted(p, new[,] { { way, way }, { way, way } }, uv);
         }
     }
 
@@ -166,21 +215,24 @@ public static class TimberParts
         foreach (var (a, b) in Clear(-past, f.length + past, y, y + high, cut is { } hole ? new[] { hole } : System.Array.Empty<TimberHole>())) f.Box(r, look, a, b, y, y + high, -proud, 0.03f);
     }
 
-    public static void Window(KitRecipe r, TimberFace f, TimberHole h, string trim, int across = 2, int up = 3)
+    public static void Window(KitRecipe r, TimberFace f, TimberHole h, string trim, int across = 2, int up = 3, bool open = false)
     {
         r.Fine();
-        WindowFine(r, f, h, trim, across, up);
+        WindowFine(r, f, h, trim, across, up, open);
         r.FineTo();
         f.PlainBox(r, trim, h.x - Casing, h.Right + Casing, h.y - Casing * 0.7f, h.Top + Casing, -0.03f, 0.02f);
         f.PlainBox(r, CityLooks.Opening, h.x + 0.02f, h.Right - 0.02f, h.y + 0.02f, h.Top - 0.02f, -0.05f, 0f);
     }
 
-    static void WindowFine(KitRecipe r, TimberFace f, TimberHole h, string trim, int across, int up)
+    static void WindowFine(KitRecipe r, TimberFace f, TimberHole h, string trim, int across, int up, bool open)
     {
         r.Begin(KitPart.Screen, trim);
-        f.Box(r, CityLooks.Opening, h.x, h.Right, h.y, h.Top, GlassIn, GlassIn + 0.03f);
-        Vector3 a = f.At(h.x, h.y, GlassIn - KitParts.WindowProud), b = f.At(h.Right, h.Top, GlassIn + 0.03f);
-        r.Window(Vector3.Min(a, b), Vector3.Max(a, b));
+        if (!open)
+        {
+            f.Box(r, CityLooks.Opening, h.x, h.Right, h.y, h.Top, GlassIn, GlassIn + 0.03f);
+            Vector3 a = f.At(h.x, h.y, GlassIn - KitParts.WindowProud), b = f.At(h.Right, h.Top, GlassIn + 0.03f);
+            r.Window(Vector3.Min(a, b), Vector3.Max(a, b));
+        }
         for (int i = 1; i < across; i++)
         {
             float x = h.x + h.wide * i / across, half = i * 2 == across ? Glazing : Glazing * 0.5f;
@@ -271,8 +323,6 @@ public static class TimberParts
         r.Hang(choice);
     }
 
-    static readonly string[] Stones = { CityLooks.Dulled, CityLooks.Damp, CityLooks.Rubble, CityLooks.Dulled };
-
     public static void Stone(KitRecipe r, TimberFace f, float x0, float x1, float y0, float y1, float thick, int seed, float course = 0.22f, float proud = 0.04f)
     {
         r.Fine();
@@ -285,50 +335,52 @@ public static class TimberParts
     {
         if (y1 - y0 < 0.03f) return;
         r.Begin(KitPart.Wall, CityLooks.Dulled);
-        int rows = Mathf.Max(1, Mathf.RoundToInt((y1 - y0) / course)), n = 0;
-        float each = (y1 - y0) / rows;
-        f.Box(r, CityLooks.Damp, x0, x1, y0, y1 - 0.02f, 0.03f, thick - 0.03f);
-        for (int j = 0; j < rows; j++)
-            for (float x = x0; x < x1 - 0.02f; n++)
-            {
-                float next = Mathf.Min(x1, x + course * (0.9f + 1.9f * U(seed, n, 3121) * U(seed, n, 3122)));
-                if (x1 - next < course * 0.6f) next = x1;
-                float outBy = proud * (U(seed, n, 3123) - 0.4f), sag = course * 0.13f * (U(seed, n, 3124) - 0.5f), tip = 3.4f * (U(seed, n, 3126) - 0.5f);
-                f.Box(r, Stones[Mathf.Min(3, (int)(4f * U(seed, n, 3125)))], x + 0.008f, next - 0.008f, y0 + j * each + (j > 0 ? 0.006f + sag : 0f), y0 + (j + 1) * each + (j < rows - 1 ? sag : -0.004f), -outBy, thick + (thick > 0.4f ? proud * (U(seed, n, 3127) - 0.4f) : 0f), 2f * tip, j > 0 && j < rows - 1 ? tip : 0f);
-                x = next;
-            }
+        f.Box(r, CityLooks.DryStone, x0, x1, y0, y1, -proud * 0.4f, thick);
     }
 
-    public static void Logs(KitRecipe r, float x0, float z0, float x1, float z1, float foot, float top, string look, IReadOnlyList<TimberHole> front, int seed)
+    public static void Logs(KitRecipe r, float x0, float z0, float x1, float z1, float foot, float top, string look, IReadOnlyList<TimberHole> front, int seed, IReadOnlyList<TimberHole>[] around = null)
     {
         r.Fine();
-        LogsFine(r, x0, z0, x1, z1, foot, top, look, front, seed);
+        LogsFine(r, x0, z0, x1, z1, foot, top, look, front, seed, around);
         r.FineTo();
         foreach (var f in TimberFace.Round(x0, z0, x1, z1)) f.PlainBox(r, look, -0.05f, f.length + 0.05f, foot, top, -0.06f, Thick);
     }
 
-    static void LogsFine(KitRecipe r, float x0, float z0, float x1, float z1, float foot, float top, string look, IReadOnlyList<TimberHole> front, int seed)
+    static void LogsFine(KitRecipe r, float x0, float z0, float x1, float z1, float foot, float top, string look, IReadOnlyList<TimberHole> front, int seed, IReadOnlyList<TimberHole>[] around)
     {
         r.Begin(KitPart.Wall, look);
         var faces = TimberFace.Round(x0, z0, x1, z1);
+        string wall = LogsAs(look);
         int rows = Mathf.Max(1, Mathf.RoundToInt((top - foot) / LogHigh));
         float each = (top - foot) / rows;
-        var none = new List<TimberHole>();
-        foreach (int side in new[] { 1, 3 })
+        const float proud = 0.05f;
+        for (int side = 0; side < 4; side++)
         {
-            faces[side].Box(r, look, 0f, faces[side].length, foot - 0.02f, foot + each * 0.62f, 0.01f, Thick);
-            faces[side].Box(r, look, 0f, faces[side].length, top - each * 0.62f, top + 0.02f, 0.01f, Thick);
-        }
-        for (int row = 0; row < rows; row++)
-            for (int side = 0; side < 4; side++)
+            var f = faces[side];
+            var at = new List<float> { side % 2 == 0 ? -proud : 0f, f.length + (side % 2 == 0 ? proud : 0f) };
+            var holes = around != null ? around[side] : side == 0 ? front : System.Array.Empty<TimberHole>();
+            foreach (var h in holes) at.AddRange(new[] { h.x, h.Right });
+            at.Sort();
+            for (int i = 1; i < at.Count; i++)
             {
-                var f = faces[side];
-                float y = foot + row * each + (side % 2 == 0 ? 0f : each * 0.5f), d = each * (1.04f + 0.08f * U(seed, row * 4 + side, 3131));
-                if (y + each > top + 0.01f) d = Mathf.Max(0.05f, top - y);
-                float past = LogPast * (0.8f + 0.4f * U(seed, row * 4 + side, 3133));
-                foreach (var (a, b) in Clear(-past, f.length + past, y, y + d, side == 0 ? front : none))
-                    r.Add(SolidShape.Smooth, look, f.At((a + b) * 0.5f, y + d * 0.5f, Thick * 0.5f), new Vector3(d, b - a, Mathf.Min(d, 0.24f)), f.turn * Quaternion.Euler(0f, 0f, 90f));
+                float a = at[i - 1], b = at[i], y = foot - 0.02f;
+                foreach (var h in holes)
+                    if ((a + b) * 0.5f > h.x && (a + b) * 0.5f < h.Right)
+                    {
+                        f.Box(r, wall, a, b, y, h.y, -proud, Thick);
+                        y = h.Top;
+                    }
+                f.Box(r, wall, a, b, y, top + 0.02f, -proud, Thick);
             }
+            var g = new Grown(r);
+            for (int row = 0; row < rows; row++)
+                foreach (float end in new[] { 0f, 1f })
+                {
+                    float y = foot + (row + (side % 2 == 0 ? 0.5f : 1f)) * each, past = LogPast * (0.8f + 0.4f * U(seed, row * 4 + side, 3133)), out_ = 2f * end - 1f;
+                    if (y + each * 0.4f > top + 0.06f) continue;
+                    g.Tube(new[] { f.At(end * f.length + out_ * past, y, Thick * 0.5f), f.At(end * f.length - out_ * 0.02f, y, Thick * 0.5f) }, _ => each * 0.47f, 6, (_, j) => j == 0 ? CityLooks.FreshPlank : look);
+                }
+        }
     }
 
     public static void Roof(KitRecipe r, string look, string trim, float x0, float z0, float x1, float z1, float eaves, float rise, bool ridgeAlongZ, int seed, float vergeLow = Verge, float vergeHigh = Verge, float eave = Eave)
@@ -360,32 +412,7 @@ public static class TimberParts
             void Lay(string l, float u0, float u1, float v0, float v1, float w0, float w1, float lift = 0f) =>
                 r.Add(SolidShape.Box, l, from + along * ((u0 + u1) * 0.5f) + down * ((v0 + v1) * 0.5f) + outward * ((w0 + w1) * 0.5f), new Vector3(u1 - u0, w1 - w0, v1 - v0), turn * Quaternion.Euler(lift, 0f, 0f));
             Lay(CityLooks.OldPlank, 0.02f, run - 0.02f, 0f, slope - 0.03f, 0f, UnderRoof);
-            int salt = seed * 3 + s;
-            if (look == CityLooks.Slate)
-            {
-                int rows = Mathf.Max(2, Mathf.RoundToInt(slope / SlateCourse)), n = 0;
-                float each = slope / rows;
-                for (int j = 0; j < rows; j++)
-                    for (float u = 0f; u < run - 0.02f; n++)
-                    {
-                        float next = Mathf.Min(run, u + 0.5f + 0.75f * U(salt, n, 3141));
-                        if (run - next < 0.25f) next = run;
-                        Lay(look, u + 0.004f, next - 0.004f, j * each - (j > 0 ? 0.05f : 0f), (j + 1) * each + 0.015f * U(salt, n, 3143), UnderRoof + 0.01f, UnderRoof + 0.035f + 0.012f * U(salt, n, 3145), -2.2f);
-                        u = next;
-                    }
-            }
-            else
-            {
-                int k = 0;
-                for (float u = 0f; u < run - 0.02f; k++)
-                {
-                    float next = Mathf.Min(run, u + 0.2f + 0.08f * U(salt, k, 3147));
-                    if (run - next < 0.1f) next = run;
-                    float up = k % 2 == 0 ? 0.035f : 0f;
-                    Lay(look, u + 0.003f, next - 0.003f, 0f, slope + 0.05f * U(salt, k, 3149), UnderRoof, UnderRoof + 0.03f + up);
-                    u = next;
-                }
-            }
+            Lay(look == CityLooks.Slate ? CityLooks.SlateRoof : StoodAs(look), 0f, run, 0f, slope + 0.03f, UnderRoof, UnderRoof + 0.045f);
             if (trim != null)
             {
                 Lay(trim, -0.045f, 0f, 0f, slope, -0.17f, UnderRoof + 0.05f);

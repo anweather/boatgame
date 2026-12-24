@@ -11,7 +11,7 @@ public sealed partial class CliffAirStep : RaisingStep
 
     public const float OutFrom = 5f, OutTo = 19.2f, Settles = 0.8f, StormKeepsIn = 0.45f, TallestWave = 40f;
 
-    public static bool NoBirds = CommandLine.Has("-no-cliff-birds");
+    public static readonly bool NoBirds = CommandLine.Has("-no-cliff-birds");
 
     public override int MakeOrder => 26;
     public override int RaiseOrder => 56;

@@ -25,7 +25,7 @@ public sealed class RaptorActs
         return Mathf.Lerp(To(k - 1), To(k), S(0f, over, into));
     }
 
-    public void Act(in Now a, double world, int own, Gait gait, float turnOver, float size, LongNeckActs.Ground ground)
+    public void Act(in Now a, double world, int own, Gait gait, float turnOver, float size, LongNeckActs.GroundUnderfoot ground)
     {
         var p = pose;
         float turn = Mathf.Atan2(a.heading.x, a.heading.y), here = ground(a.at);

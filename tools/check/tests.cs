@@ -99,7 +99,7 @@ string Why(System.Exception e)
 bool Passed(System.Exception e)
 {
     while (e is System.Reflection.TargetInvocationException && e.InnerException != null) e = e.InnerException;
-    return e is NUnit.Framework.SuccessException;
+    return e is NUnit.Framework.SuccessException || e is NUnit.Framework.IgnoreException;
 }
 string Call(System.Collections.Generic.List<System.Reflection.MethodInfo> ms, object on)
 {
@@ -148,7 +148,7 @@ foreach (var type in types)
                         {
                             try { m.Invoke(fixture, args); }
                             catch (System.Exception e) when (!Passed(e)) { why = Why(e); }
-                            catch (System.Exception) { }
+                            catch (System.Exception e) { string said = Why(e); if (said.Length > 0) r.Append("left out " + type.Name + "." + name + ": " + said + "\n"); }
                         }
                     }
                     finally

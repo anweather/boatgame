@@ -213,8 +213,6 @@ public sealed class DoorCliffs : IBrokenRock
         return piece;
     }
 
-    public CliffPiece.Part Core(CliffKey key) => null;
-
     public IReadOnlyList<(CliffKey key, CliffSolid solid)> Standing()
     {
         var all = new List<(CliffKey, CliffSolid)>();

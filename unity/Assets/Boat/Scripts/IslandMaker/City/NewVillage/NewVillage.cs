@@ -2,13 +2,14 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The village the island people raise on their new island (S09, D8): the same households as the starting village's (HomeVillageData: who, their trade, the size and make of their home) laid by the starting village's own maker (HomeVillage) from a layout found on the ground it is handed, which it knows only by its marks: the fire's place, the landing, and what is taken there already (the island's sites and its own footpaths). In order: the hearth on the levellest ground by the fire's mark; the way to the landing kept open; the board, the stall and the loom's shelter by the hearth; each home as near as may be to where it stood round the old fire, where the ground is level enough and its door need cross no wall, all over the storm's reach; then the shore: the camp, the canoe yard, the shed, the canoes and racks; and a place for each of the village's works, a way worn only to those that were paid for. Then it is walked (Faults) and laid again without the place at fault. What finds no room is in leftOut.
+// The village the island people raise on their new island (S09, D8): the same households as the starting village's (HomeVillageData: who, their trade, the size and make of their home) laid by the starting village's own maker (HomeVillage) from a layout found on the ground it is handed, which it knows only by its marks: the fire's place, the landing, and what is taken there already (the island's sites and its own footpaths). In order: the hearth on the levellest ground by the fire's mark; the way to the landing kept open; the board, the stall and the loom's shelter by the hearth; each home as near as may be to where it stood round the old fire, where the ground is level enough and its door need cross no wall, all over the storm's reach; then the shore: the camp, the canoe yard, the shed, the canoes and racks; and a place for each of the village's works, a way worn only to those that were paid for. The first homes are raised in haste and a little smaller than what was lost, the last a little bigger (Size). Then it is walked (Faults) and laid again without the place at fault. What finds no room is in leftOut.
 public sealed class NewVillagePlan
 {
     public HomeVillagePlan village;
     public NewCamp camp;
     public IReadOnlyList<HomeHutPlace> places;
     public int works, tries;
+    public Vector2? seenFrom;
     public readonly List<string> leftOut = new(), faults = new();
 
     public SettlementPlan Settlement => NearVillage.Settlement(village, NewVillage.Key);
@@ -20,13 +21,23 @@ public static class NewVillage
     public const float KeepWithin = NewHomeRules.VillageRound, HearthWithin = 24f, HearthRound = 9f, LowestHome = NewHomeRules.LowestGround, ShoreWithin = 78f, LandingClear = 4f, WayHalf = 1.4f;
     public const float HomesApart = 2.6f, RingRound = 7.4f, MostStep = 0.3f, MostCut = 0.5f, MostWall = 1.2f, SteepestWay = 0.7f;
     public const int MostTries = 60, Shed = HomeVillageData.Shed, Works = 6;
+    public const float CampBanned = 4f, CampBannedCosts = 1000f;
     public const float ClimbsEasy = 0.35f, ClimbCosts = 12f;
+    public const float Nearer = 0.8f;
     public const float QuayLong = 24f, QuayHalfWide = 2f, HeadlandFrom = 60f, HeadlandTo = 520f, HeadlandSea = 90f;
     public const float PathEvery = 4f;
     public const int HeadlandOpen = 3;
 
     static readonly HomePieceKind[] works = { HomePieceKind.Smokehouse, HomePieceKind.LoomHouse, HomePieceKind.SignalFire, HomePieceKind.Longhouse, HomePieceKind.ShipwrightsShed, HomePieceKind.Quay };
     static readonly float[] turns = { 0f, 25f, -25f, 50f, -50f, 75f, -75f, 100f, -100f };
+
+    public const float First = 0.9f, Last = 1.06f;
+
+    public static float Size(int hut)
+    {
+        var order = VillageRising.Order(HomeVillageData.Huts);
+        return Mathf.Lerp(First, Last, order.IndexOf(hut) / (order.Count - 1f));
+    }
 
     public static HomePieceKind WorkPiece(int work) => works[work];
 
@@ -72,7 +83,7 @@ public static class NewVillage
 
     public static NewVillagePlan Lay(ISettlementGround ground, int paidWorks = 0)
     {
-        var banned = new List<Vector2>[HomeVillageData.Huts.Length];
+        var banned = new List<Vector2>[HomeVillageData.Huts.Length + 1];
         for (int i = 0; i < banned.Length; i++) banned[i] = new List<Vector2>();
         NewVillagePlan best = null;
         for (int tries = 1; tries <= MostTries; tries++)
@@ -82,11 +93,14 @@ public static class NewVillage
             if (best == null || plan.faults.Count < best.faults.Count) best = plan;
             if (plan.faults.Count == 0) break;
             int at = AtFault(plan);
-            if (at < 0) break;
-            banned[at].Add(plan.village.huts[at].at);
+            if (at >= 0) banned[at].Add(plan.village.huts[at].at);
+            else if (ThroughTheCamp(plan) != null) banned[^1].Add(plan.camp.fire);
+            else break;
         }
         return best;
     }
+
+    static string ThroughTheCamp(NewVillagePlan plan) => plan.village.ways.Find(w => w.kind != HomeWayKind.Shore && w.Distance(plan.camp.fire) <= NewCamp.SailsOut)?.name;
 
     static int AtFault(NewVillagePlan plan)
     {
@@ -192,6 +206,7 @@ public static class NewVillage
                 if (kind == ThingKind.SleepingMat) plan.faults.Add($"no room for a mat in {plan.village.huts[hut].name}");
                 else plan.leftOut.Add($"{why} ({plan.village.huts[hut].name})");
             foreach (var (_, what) in Walked(plan.village)) plan.faults.Add(what);
+            if (ThroughTheCamp(plan) is { } name) plan.faults.Add($"{name}: through the camp");
             return plan;
         }
 
@@ -222,7 +237,7 @@ public static class NewVillage
             Put(HomePieceKind.Landing, "the landing", landing + (site.middle - landing).normalized * 2f, new Vector2(1.5f, 1.5f), f, 0f);
             Near(HomePieceKind.Shelter, "the loom's shelter", -site.toSea * 9f, new Vector2(HomeVillageSite.ShelterHalfAcross + 0.4f, HomeVillageSite.ShelterHalfAlong + 0.4f), 0.8f, 3.4f);
             if (Has(HomePieceKind.Shelter, out var shelter)) Put(HomePieceKind.Loom, "the loom", shelter.at, new Vector2(0.9f, 0.5f), shelter.turn, 0.4f);
-            Near(HomePieceKind.AskBoard, "the ask board", site.toSea * 12f - site.Side * 4.5f, new Vector2(0.8f, 0.15f), 0.8f, 2f);
+            Near(HomePieceKind.AskBoard, "the ask board", site.toSea * 12f - site.Side * 8.5f, new Vector2(0.8f, 0.15f), 0.8f, 2f);
             Near(HomePieceKind.Stall, "the stall", site.toSea * 12.5f + site.Side * 5.5f, new Vector2(1.5f, 0.9f), 0.8f, 2.7f);
         }
 
@@ -251,7 +266,7 @@ public static class NewVillage
                 var h = huts[i];
                 if (i == HomeVillageData.Kept) h = new HomeHutPlace("the growers' hut", h.form, h.walls, 15f, 11f, 7f, 7f, 0f, h.trade, h.grown, h.old, h.children, h.who);
                 float round = Mathf.Max(h.wide, h.deep) * 0.5f + HomeVillage.Apron, turn = 0f;
-                var wish = site.At(h.u, h.v);
+                var wish = site.At(h.u * Nearer, h.v * Nearer);
                 bool found = false;
                 var at = Vector2.zero;
                 for (int loose = 0; loose < 3 && !found; loose++)
@@ -268,7 +283,8 @@ public static class NewVillage
                 }
                 Door(h, i, at, out turn);
                 var l = site.Local(at);
-                huts[i] = new HomeHutPlace(h.name, h.form, h.walls, l.x, l.y, h.wide, h.deep, turn, h.trade, h.grown, h.old, h.children, h.who);
+                float size = Size(i);
+                huts[i] = new HomeHutPlace(h.name, h.form, h.walls, l.x, l.y, h.wide * size, h.deep * size, turn, h.trade, h.grown, h.old, h.children, h.who);
                 spots.Hold(at, round);
             }
             return huts;
@@ -413,7 +429,7 @@ public static class NewVillage
             bool found = false;
             var at = landing;
             for (int loose = 0; loose < 4 && !found; loose++)
-                found = Spot(landing - site.toSea * 14f - site.Side * 16f, landing, NewCamp.Round, 0.3f, 0f, ShoreWithin + 10f * loose, NewCamp.TideLine, 1.6f + 1.2f * loose, out at);
+                found = Spot(landing - site.toSea * 14f - site.Side * 16f, landing, NewCamp.Round, 0.3f, 0f, ShoreWithin + 10f * loose, NewCamp.TideLine, 1.6f + 1.2f * loose, out at, also: p => banned[^1].Exists(b => (b - p).magnitude < CampBanned) ? CampBannedCosts : 0f);
             if (!found)
             {
                 plan.faults.Add("no ground for the camp by the landing");

@@ -13,7 +13,7 @@ float3 _StarTurnX, _StarTurnY, _StarTurnZ;
 float4 _PoleStar, _StarPointer0, _StarPointer1, _StarPointer2;
 
 static const float StarCellsCoarse = 11.0, StarShareCoarse = 0.5, StarCellsFine = 42.0, StarShareFine = 0.55;
-static const float StarSmallest = 0.0016, StarCoarseLarger = 1.3, StarFigureWidth = 1.3;
+static const float StarSmallest = 0.0016, StarCoarseLarger = 1.3, StarFigureWidth = 1.3, StarSeenWide = 0.0027;
 
 float3 StarHash(float2 cell, float face)
 {
@@ -70,5 +70,9 @@ float3 FigureStars(float3 s, float size)
 {
     return FigureStar(s, _PoleStar, size) + FigureStar(s, _StarPointer0, size) + FigureStar(s, _StarPointer1, size) + FigureStar(s, _StarPointer2, size);
 }
+
+#ifdef STARS_MANY
+#include "ManyStars.hlsl"
+#endif
 
 #endif

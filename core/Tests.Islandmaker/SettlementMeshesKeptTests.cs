@@ -1,4 +1,4 @@
-// Every test-ground village's and the fishing quarter's drawn kit and scatter kept by a digest taken before their plans became one type (C163): the meshes built from a settlement plan are the meshes built from each village's own plan, vertex for vertex. The quarter's was retaken when its hill ways were worn (#1616).
+// Every test-ground village's and the fishing quarter's drawn kit and scatter kept by a digest taken before their plans became one type (C163): the meshes built from a settlement plan are the meshes built from each village's own plan, vertex for vertex. The quarter's was retaken when its hill ways were worn (#1616). Where a picture lies on a skin (its uvs) is not part of the number: the shapes are held here, the paint in its own tests.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -53,11 +53,12 @@ public static class MeshDigest
         h.AppendData(System.Text.Encoding.UTF8.GetBytes(s));
     }
 
-    static bool AddedSinceAndUnused(FieldInfo f, object held) =>
-        held == null && (f.FieldType == typeof(List<KitStorey>) || f.Name == nameof(KitMesh.gathered)) ||
-        held is false && (f.Name is nameof(KitMesh.grownWhole) or "underLids") ||
-        held is System.Collections.ICollection { Count: 0 } && f.Name == nameof(KitMesh.Skin.soft) ||
-        held is List<Vector2> { Count: 0 } && f.Name == "uvs" && (f.DeclaringType == typeof(KitMesh.Skin) || f.DeclaringType == typeof(GrownSkin));
+    static bool AddedSinceOrPaint(FieldInfo f, object held) =>
+        held == null && (f.FieldType == typeof(List<KitStorey>) || f.Name is nameof(KitMesh.gathered) or "followed") ||
+        held is false && (f.Name is nameof(KitMesh.grownWhole) or "underLids" or "soft") ||
+        held is System.Collections.ICollection { Count: 0 } && f.Name is nameof(KitMesh.Skin.soft) or "rails" ||
+        f.Name == "sown" && f.DeclaringType == typeof(KitMesh) ||
+        held is List<Vector2> && f.Name == "uvs" && (f.DeclaringType == typeof(KitMesh.Skin) || f.DeclaringType == typeof(GrownSkin));
 
     static void Walk(object o, IncrementalHash h, Dictionary<object, int> seen, int depth)
     {
@@ -108,7 +109,7 @@ public static class MeshDigest
             Int(h, n);
             return;
         }
-        foreach (var f in t.GetFields(Fields).Where(f => !typeof(Delegate).IsAssignableFrom(f.FieldType) && !f.FieldType.IsInterface && !AddedSinceAndUnused(f, f.GetValue(o))).OrderBy(f => f.Name, StringComparer.Ordinal))
+        foreach (var f in t.GetFields(Fields).Where(f => !typeof(Delegate).IsAssignableFrom(f.FieldType) && !f.FieldType.IsInterface && !AddedSinceOrPaint(f, f.GetValue(o))).OrderBy(f => f.Name, StringComparer.Ordinal))
             Walk(f.GetValue(o), h, seen, depth + 1);
     }
 }

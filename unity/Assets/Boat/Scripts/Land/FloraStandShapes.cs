@@ -13,11 +13,13 @@ public sealed partial class FloraStand
         FloraKind.BirdsNestFern, FloraKind.Ginger, FloraKind.Heliconia, FloraKind.BeachHibiscus, FloraKind.DwarfOhia, FloraKind.Amau, FloraKind.Lichen,
     };
 
+    public static float FootLight(FloraKind k) => ShoreShapes.Covers(k) ? PlantStand.OpenSkyFoot : IslandPlantStand.FootLight;
+
     public static bool IsTree(FloraKind k) => ShoreFlora.IsTree(k) || GardenShapes.IsTree(k) || ZoneShapes.IsTree(k);
 
     public static int ShapesOf(FloraKind k) => ZoneShapes.Covers(k) ? ZoneShapes.ShapesOf(k) : GardenShapes.Grows(k) ? GardenShapes.ShapesOf(k) : ShoreShapes.ShapesOf(k);
 
-    public static ForestShapes.Shape Make(FloraKind k, int shape, bool whole) => ZoneShapes.Covers(k) ? ZoneShapes.Make(k, shape, whole) : GardenShapes.Grows(k) ? GardenShapes.Make(k, shape, whole) : ShoreShapes.Make(k, shape, whole);
+    public static ForestShapes.Shape Make(FloraKind k, int shape, bool whole) => CutLeaves.On && IslandPlantShapes.Cuts(k) ? IslandPlantShapes.CutFlora(k, shape, whole) : ZoneShapes.Covers(k) ? ZoneShapes.Make(k, shape, whole) : GardenShapes.Grows(k) ? GardenShapes.Make(k, shape, whole) : ShoreShapes.Make(k, shape, whole);
 
     public static float WholeTo(FloraKind k) => IsTree(k) ? TreeWholeTo : ShrubWholeTo;
 

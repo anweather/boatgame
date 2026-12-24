@@ -227,6 +227,24 @@
   4 minutes before: the wind falling light (it eases the wind to 0.4, through the same stillness as a calm), a haze, a
   grey wall. Numbers only; the look is B66. At home 0.80 of the set rate, 94% at dawn or after rain; in stormy waters
   0.34 to 0.58, as for calm.
+- **As built (#1612, #1608, #1601, a front's wind and a storm's, 2026-12-23):** every squall now gives a warning that needs
+  no eyes. A cold front's: the wind gets up in two steps and turns gusty five to eight minutes before it, then backs round,
+  held under what a raft's mast stands. A storm's: its gust front, the wind turning to blow
+  out from it a minute and a half or more before its rain, under a storm growing overhead too. Between a low's fronts
+  and behind the cold one the wind belts give way, so the wind goes round and stays round. The home waters keep the wind
+  they had, but for a cold front's warning. Numbers: `unity/docs/weather-and-storms.md`.
+- **As built (a better mix of weather, 2026-12-23):** a world no longer begins under a low of its own: its first half hour is
+  fair on every seed, with a steady wind to the village and one storm far off (`FairStart`, `fairMinutes`; 0 brings the old
+  start back), and a fog comes every third day (`fogDays` 3, 1 before), on a dawn the seed picks. Grey, fog and rain fall
+  from 36% of a first evening to 15%. `docs/research/a-better-mix-of-weather/README.md`.
+- **As built (showers, 2026-12-23):** the fair start left a first evening 1.5% rain, one evening in four with none. On most fair
+  afternoons some heaps over the sea now grow and rain two to five minutes on a patch one sees coming and can sail round
+  (`Showers`; `showers` 0 takes them away). Fixed by the seed, their sign the tall heap, no gale or lightning in them.
+  `docs/research/a-sunset-one-can-watch/README.md`.
+- **Amended (the user, 2026-12-23, #1706): ordinary storms come over home now and then.** This ends B55's word that none does. Every few
+  evenings one of the fronts the weather already sends brings one: signs from twenty minutes before, six to eight minutes over the village
+  between 17:30 and 21:30, never two evenings running, no house lost. It costs what was left lying low on the beach. The great storm that
+  ruins the village stays apart from its first sign (`StormsAtHome`, `unity/docs/weather-and-storms.md`).
 - **Reopen if:** ten minutes is too short to plan round or too long to wait
   for; the wind turning with a system makes sailing a chore; the sky is
   grey too much of the time to be a pleasure.

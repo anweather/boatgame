@@ -24,16 +24,17 @@ public class IslandFarTests
         var (s, palms) = Shape(home);
         var plan = Plan(home);
         int over = 0;
+        var tips = new HashSet<Vector3>(s.verts);
         foreach (var p in palms)
         {
             var c = p.Crown;
             int i = Mathf.RoundToInt((c.x + plan.half) / s.step), j = Mathf.RoundToInt((c.y + plan.half) / s.step);
-            if (s.verts[j * s.n + i].y > p.at.y + p.height * 0.7f) over++;
+            if (s.things == null ? s.verts[j * s.n + i].y > p.at.y + p.height * 0.7f : tips.Contains(new Vector3(c.x, p.at.y + p.height, c.y))) over++;
         }
         TestContext.Out?.WriteLine($"{(home ? "home" : "wreck")}: {over} of {palms.Count} palms' crowns stand on the far shape; highest {s.highest:0.0} m (the ground's {plan.peak:0.0}); {s.verts.Length} points, {s.tris.Length / 3} triangles");
         Assert.That(palms.Count, Is.GreaterThan(0));
         Assert.That(over, Is.GreaterThan(palms.Count * 0.9f));
-        Assert.That(s.tris.Length / 3, Is.LessThan(60000));
+        Assert.That(s.tris.Length / 3, Is.LessThan(home ? 180000 : 60000));
     }
 
     [TestCase(true)]
@@ -41,11 +42,11 @@ public class IslandFarTests
     public void SandAtTheShoreGreenInlandNothingUnderTheSea(bool home)
     {
         var (s, _) = Shape(home);
-        int sand = 0, green = 0, palms = 0;
+        int sand = 0, green = 0, palms = (s.things?.Length ?? 0) / 3;
         foreach (var c in s.colors)
         {
             if (c.Equals(IslandFar.Sand)) sand++;
-            else if (c.g > c.r && c.g >= IslandFar.Palms.g - 1e-4f && c.r <= IslandFar.PalmsLit.r + 1e-4f) palms++;
+            else if (s.things == null && Mathf.Abs(c.r / c.g - IslandFar.Fronds.r / IslandFar.Fronds.g) < 1e-3f) palms++;
             else if (c.g > c.b) green++;
         }
         foreach (var v in s.verts) Assert.That(v.y, Is.GreaterThanOrEqualTo(ForestFar.Under));

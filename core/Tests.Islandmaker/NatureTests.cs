@@ -157,20 +157,15 @@ public class NatureTests
     [Test]
     public void NoIslandIsDealtACreatureOfMythButTheGiantItsOwn()
     {
-        int giants = 0;
         foreach (var b in Biomes.All)
             foreach (SiteSize size in System.Enum.GetValues(typeof(SiteSize)))
                 for (int k = 0; k < 20; k++)
                 {
                     var r = IslandRecipe.Of(b, 77 + k * 53);
                     r.strangeness = 1f;
-                    foreach (var a in IslandNature.For(r, size).animals.Where(a => a.role == LifeRole.Myth))
-                    {
-                        Assert.AreEqual(Natures.Giant, a.name, $"{b.id} {size}");
-                        Assert.AreEqual(WorldSites.GiantBiome, b.id);
-                        giants++;
-                    }
+                    var dealt = IslandNature.For(r, size).animals.Where(a => a.role == LifeRole.Myth).Select(a => a.name);
+                    var its = b.id == WorldSites.GiantBiome && size >= SiteSize.Large ? new[] { Natures.Giant } : System.Array.Empty<string>();
+                    CollectionAssert.AreEqual(its, dealt, $"{b.id} {size}: one giant on a sleeping giant large or larger, and no other creature of myth anywhere");
                 }
-        Assert.AreEqual(20, giants, "every large sleeping giant is one");
     }
 }

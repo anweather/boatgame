@@ -1,4 +1,4 @@
-// The stand-ins for Unity's maths (T08) keep Unity's own formulas where they are easy to get wrong: Lerp and Clamp01 clamp, Repeat stays in range, DeltaAngle wraps, SmoothStep is Unity's polynomial, a tiny vector normalises to zero, and == is Unity's near-equality; a colour of three numbers is opaque and its Lerp clamps; Euler turns as Unity does and ProjectOnPlane flattens; a matrix from a place and a turn moves a point as the turn and the place do.
+// The stand-ins for Unity's maths (T08) keep Unity's own formulas where they are easy to get wrong: Lerp and Clamp01 clamp, MoveTowards stops where it was going, Repeat stays in range, DeltaAngle wraps, SmoothStep is Unity's polynomial, a tiny vector normalises to zero, and == is Unity's near-equality; a colour of three numbers is opaque and its Lerp clamps; Euler turns as Unity does and ProjectOnPlane flattens; a matrix from a place and a turn moves a point as the turn and the place do.
 using NUnit.Framework;
 using UnityEngine;
 
@@ -10,6 +10,15 @@ public class UnityMathTests
         Assert.AreEqual(2f, Mathf.Lerp(0f, 2f, 3f));
         Assert.AreEqual(0f, Mathf.Lerp(0f, 2f, -1f));
         Assert.AreEqual(6f, Mathf.LerpUnclamped(0f, 2f, 3f));
+    }
+
+    [Test]
+    public void APlaceMovesTowardsAnotherAndNeverPastIt()
+    {
+        Assert.AreEqual(new Vector3(0f, 3f, 4f).normalized.z * 2f, Vector3.MoveTowards(Vector3.zero, new Vector3(0f, 3f, 4f), 2f).z, 1e-6f);
+        Assert.AreEqual(4f, Vector3.MoveTowards(Vector3.zero, new Vector3(0f, 3f, 4f), 9f).z);
+        Assert.AreEqual(1f, Vector3.MoveTowards(Vector3.one, Vector3.one, 0f).x);
+        Assert.AreEqual(-1f, Vector3.MoveTowards(Vector3.zero, Vector3.up, -1f).y);
     }
 
     [Test]

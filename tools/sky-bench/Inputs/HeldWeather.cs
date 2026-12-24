@@ -8,8 +8,8 @@ public sealed class HeldWeather
     const float BackgroundHumidity = 0.4f;
 
     readonly Dictionary<string, float> sky = new();
-    bool storm;
-    float stormKm, stormBearing, stormSize;
+    bool storm, ruins;
+    float stormKm, stormBearing, stormSize, stormRains = 1f, stormTowers = 1f;
 
     public float? Wind { get; private set; }
 
@@ -27,6 +27,12 @@ public sealed class HeldWeather
             string name = part.Substring(0, equals), value = part.Substring(equals + 1);
             if (name == "loose") continue;
             if (name == "wind") held.Wind = Number(value);
+            else if (name == "ruin")
+            {
+                held.storm = held.ruins = true;
+                held.stormKm = Number(value.Substring(0, value.IndexOf('@')));
+                held.stormBearing = Number(value.Substring(value.IndexOf('@') + 1));
+            }
             else if (name == "storm" && !float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
             {
                 int at = value.IndexOf('@'), colon = value.IndexOf(':');
@@ -34,7 +40,10 @@ public sealed class HeldWeather
                 held.storm = true;
                 held.stormKm = Number(value.Substring(0, at));
                 held.stormBearing = Number(value.Substring(at + 1, colon - at - 1));
-                held.stormSize = Number(value.Substring(colon + 1));
+                var life = value.Substring(colon + 1).Split(':');
+                held.stormSize = Number(life[0]);
+                if (life.Length > 1) held.stormRains = Number(life[1]);
+                if (life.Length > 2) held.stormTowers = Number(life[2]);
             }
             else
             {
@@ -62,7 +71,22 @@ public sealed class HeldWeather
         return (_, into) =>
         {
             WeatherCells.Hold(seed, eye, Local(BackgroundHumidity), into);
+            if (ruins)
+            {
+                var way = (eye - from).normalized;
+                into.ruin = new RuiningStorm.Now
+                {
+                    on = true, way = way, shape = RuiningStorm.ShapeOf(PaceSettings.Default),
+                    disc = new Storms.Disc { at = from, from = from - way, to = from + way, size = RuiningStorm.Size, storm = 1f, cirrus = 1f, high = 1f, mid = 1f, towers = 1f },
+                };
+                return;
+            }
             Storms.Hold(seed, from, stormSize, into, true);
+            for (int i = 0; i < into.sites.Length; i++)
+            {
+                into.sites[i].storm *= stormRains;
+                into.sites[i].towers *= stormTowers;
+            }
         };
     }
 

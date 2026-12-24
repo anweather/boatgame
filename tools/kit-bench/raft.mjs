@@ -36,8 +36,11 @@ export function picture(name, view, out, fine = 2) {
     texture('white', { width: 1, height: 1, mips: 1, data: new Float32Array([1, 1, 1, 1]) });
     seq.texture('black3d', { dims: 3, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: new Float32Array(4) });
     const paintings = {};
+    const afar = (skin) => view.afar && skin.paint !== 'Mat' && skin.look !== 'kit.sail';
     const paintingOf = (skin) => {
-      if (skin.painting === 'none') return null;
+      if (skin.painting === 'none' || afar(skin)) return null;
+      const own = made.paintings[skin.painting];
+      if (own) return (paintings[skin.painting] ??= Object.assign(painting({ ...own, rgb: readFileSync(join(folder, own.file)) }, { firstRowOnTop: false }), { name: `painting${Object.keys(paintings).length}` }));
       const key = skin.painting === 'plait' ? 'plait' : (laid[skin.paint] ?? laid.Stone).picture;
       if (!key) return null;
       return (paintings[key] ??= Object.assign(key === 'plait' ? painting({ ...made.plait, rgb: readFileSync(join(folder, 'plait.rgb')) }, { firstRowOnTop: false }) : painting(readPng(readFileSync(key)), { firstRowOnTop: true }), { name: `painting${Object.keys(paintings).length}` }));
@@ -47,7 +50,7 @@ export function picture(name, view, out, fine = 2) {
       const p = paintingOf(skin), own = p ? under(skin.colour, p.mean) : skin.colour.map(linear), glow = skin.look === 'kit.lampglass' ? 0.85 * lit : skin.look === 'kit.caprim' ? 0.35 * lit : skin.look === 'rain' ? 0.3 : skin.look === 'spray' ? 0.12 : 0;
       return {
         look: skin.look, draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: false }, twoSided: skin.twoSided, base: p?.name ?? 'white',
-        globals: { _BaseColor: [...own, 1], _Smoothness: skin.smoothness >= 0 ? skin.smoothness : (laid[skin.paint] ?? laid.Stone).smoothness, _BenchLayer: 1, _BenchThrough: through[skin.look] ?? [0, 0, 0, skin.twoSided ? 0.01 : 0], _BenchEmission: [...own.map((c, i) => c * glow * (skin.look === 'kit.lampglass' ? [1, 0.6, 0.22][i] : 1)), 0] },
+        globals: { _BaseColor: [...own, 1], _Smoothness: afar(skin) ? laid.Stone.smoothness : skin.smoothness >= 0 ? skin.smoothness : (laid[skin.paint] ?? laid.Stone).smoothness, _BenchLayer: 1, _BenchThrough: through[skin.look] ?? [0, 0, 0, skin.twoSided ? 0.01 : 0], _BenchEmission: [...own.map((c, i) => c * glow * (skin.look === 'kit.lampglass' ? [1, 0.6, 0.22][i] : 1)), 0] },
       };
     });
     const solid = skins.filter((s) => s.look !== 'rain');

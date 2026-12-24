@@ -56,7 +56,24 @@ public sealed class HillLake
         }
         lo -= new Vector2(margin, margin);
         hi += new Vector2(margin, margin);
-        int wide = Mathf.CeilToInt((hi.x - lo.x) / Fine) + 1, tall = Mathf.CeilToInt((hi.y - lo.y) / Fine) + 1, n = wide * tall;
+        int wide = Mathf.CeilToInt((hi.x - lo.x) / Fine) + 1, tall = Mathf.CeilToInt((hi.y - lo.y) / Fine) + 1;
+        var (ground, filled, flow) = Flooded(flood, height, lo, wide, tall);
+        var middle = flood.At(deep) - lo;
+        int start = Mathf.RoundToInt(middle.y / Fine) * wide + Mathf.RoundToInt(middle.x / Fine);
+        float surface = filled[start];
+        if (ground[start] >= surface) return null;
+        var off = Pool(ground, filled, start, wide, tall, out int wet, out float deepest);
+        cramped = off == null;
+        if (cramped) return null;
+        int spill = start;
+        while (off[spill] == 0f) spill = flow[spill];
+        Spread(off, wide, tall);
+        return new HillLake(lo, wide, tall, off, flow, surface, spill, wet, deepest);
+    }
+
+    static (float[] ground, float[] filled, int[] flow) Flooded(Flood flood, System.Func<Vector2, float> height, Vector2 lo, int wide, int tall)
+    {
+        int n = wide * tall;
         var ground = new float[n];
         var filled = new float[n];
         var flow = new int[n];
@@ -74,29 +91,28 @@ public sealed class HillLake
             open.Push(filled[c], c);
         }
         Flood.Run(wide, tall, ground, filled, flow, done, open);
-        var middle = flood.At(deep) - lo;
-        int start = Mathf.RoundToInt(middle.y / Fine) * wide + Mathf.RoundToInt(middle.x / Fine);
+        return (ground, filled, flow);
+    }
+
+    static float[] Pool(float[] ground, float[] filled, int start, int wide, int tall, out int wet, out float deepest)
+    {
+        int n = wide * tall;
         float surface = filled[start];
-        if (ground[start] >= surface) return null;
+        wet = 0;
+        deepest = 0f;
         var off = new float[n];
         for (int c = 0; c < n; c++) off[c] = float.MaxValue;
         int room = Mathf.CeilToInt(Clear / Fine);
         var stack = new Stack<int>();
         off[start] = 0f;
         stack.Push(start);
-        int wet = 0;
-        float deepest = 0f;
         while (stack.Count > 0)
         {
             int c = stack.Pop();
             wet++;
             deepest = Mathf.Max(deepest, surface - ground[c]);
             int x = c % wide, y = c / wide;
-            if (x < room || y < room || x >= wide - room || y >= tall - room)
-            {
-                cramped = true;
-                return null;
-            }
+            if (x < room || y < room || x >= wide - room || y >= tall - room) return null;
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++)
                 {
@@ -106,10 +122,7 @@ public sealed class HillLake
                     stack.Push(o);
                 }
         }
-        int spill = start;
-        while (off[spill] == 0f) spill = flow[spill];
-        Spread(off, wide, tall);
-        return new HillLake(lo, wide, tall, off, flow, surface, spill, wet, deepest);
+        return off;
     }
 
     static void Spread(float[] off, int wide, int tall)

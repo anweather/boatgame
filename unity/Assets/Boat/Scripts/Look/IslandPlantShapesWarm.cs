@@ -44,6 +44,7 @@ public static partial class IslandPlantShapes
 
     static ForestShapes.Shape Hibiscus(int shape, Level level)
     {
+        if (CutLeaves.On) return CutHibiscus(shape, level);
         var b = new PlantBrush(20500 + shape * 41);
         Color bloom = shape == 0 ? HibiscusRed : HibiscusGold;
         for (int k = 0; k < By(level, 5, 3, 0); k++) b.Stem(V(0f, 0f, 0f), V(Mathf.Sin(k * 1.4f) * 0.5f, 1f, Mathf.Cos(k * 1.4f) * 0.5f), 0.03f, HibiscusWood);
@@ -80,6 +81,23 @@ public static partial class IslandPlantShapes
             var side = V(w.z, 0f, -w.x);
             var n = (w * 0.55f + Vector3.up).normalized;
             float s = b.U(0.32f, 0.46f), beat = b.U() * 6.28f;
+            if (b.Near)
+            {
+                foreach (float d in new[] { 1f, -1f })
+                {
+                    var folded = (n + side * (d * 0.42f)).normalized;
+                    Vector3 On(float out_, float down, float lift) => top + side * (d * s * out_) + tipWay * (s * down) + n * (s * lift);
+                    int rib = b.Corner(top, folded, TaroRib, 0.4f, 0.35f, beat), end = b.Corner(On(0f, 1.3f, 0f), folded, TaroLit * (d > 0f ? 1f : 0.82f), 1f, 0.35f, beat), was = b.Corner(On(0.04f, -0.12f, 0.02f), folded, TaroRib, 0.4f, 0.35f, beat);
+                    foreach (var (out_, down, lift, deep) in new[] { (0.26f, -0.4f, 0.03f, 0.9f), (0.52f, -0.14f, 0.1f, 0.6f), (0.54f, 0.3f, 0.12f, 0.35f), (0.34f, 0.78f, 0.07f, 0.15f) })
+                    {
+                        int next = b.Corner(On(out_, down, lift), folded, Color.Lerp(TaroLit, TaroDeep, deep) * (d > 0f ? 1f : 0.82f), 0.7f, 0.35f, beat);
+                        b.Tri(rib, was, next);
+                        was = next;
+                    }
+                    b.Tri(rib, was, end);
+                }
+                continue;
+            }
             var mid = b.Corner(top, n, TaroRib, 0.4f, 0.35f, beat);
             var tip = b.Corner(top + tipWay * s * 1.25f, n, TaroLit, 1f, 0.35f, beat);
             foreach (float d in new[] { 1f, -1f })
@@ -94,6 +112,7 @@ public static partial class IslandPlantShapes
 
     static ForestShapes.Shape SpiderLily(int shape, Level level)
     {
+        if (CutLeaves.On) return CutLily(shape, level);
         var b = new PlantBrush(21300 + shape * 47);
         for (int k = 0; k < By(level, 9, 6, 4); k++) b.Blade(V(0f, 0f, 0f) + PlantBrush.Way(k * 2.4f, 0f) * 0.08f, PlantBrush.Way(k * 2.39996f, b.U(0.6f, 1.2f)), 0.52f, By(level, 45, 60, 95) * 0.001f, 0.9f, LilyDeep, LilyLit, By(level, 3, 2, 1));
         int stalks = shape == 0 ? 2 : 3;
@@ -176,19 +195,31 @@ public static partial class IslandPlantShapes
                 }
             }
         }
+        if (CutLeaves.On && level == Level.Far)
+        {
+            FarCrown(b, V(0.2f, high * 0.66f, 0f), V(6.2f, high * 0.36f, 6.2f), new Leafage { spray = LeafSpray.GreatLeaf });
+            return b.Done(0.22f);
+        }
         for (int k = 0; k < 8; k++)
         {
             float a = k * 2.39996f + shape, reach = k == 0 ? 0f : b.U(2.4f, 4.2f), up = high * b.U(0.76f, 0.94f);
             var at = V(Mathf.Sin(a) * reach + 0.2f, k == 0 ? high * 0.97f : up, Mathf.Cos(a) * reach);
-            if (reach > 0f && level != Level.Far) b.Stem(V(0.2f, high * 0.62f, 0f), at, By(level, 140, 160, 0) * 0.001f, GiantBark);
+            if (reach > 0f && level != Level.Far) b.Stem(V(0.2f, high * 0.62f, 0f), at, By(level, 140, 160, 0) * 0.001f, CutLeaves.On ? GiantBark * 0.55f : GiantBark);
             var size = V(1f, 0.52f, 1f) * b.U(2.2f, 3f);
-            b.Lump(at, size * (level == Level.Far ? 1.05f : 0.76f), By(level, 6, 6, 5), By(level, 3, 2, 2), GiantDeep, level == Level.Far ? Color.Lerp(GiantDeep, GiantLit, 0.6f) : GiantDeep, 0.5f, 0.2f, 0.45f);
-            if (level != Level.Far) b.Leaves(at, size, By(level, 74, 24, 0), By(level, 72, 125, 0) * 0.01f, By(level, 34, 72, 0) * 0.01f, GiantDeep, GiantLit, 0.2f);
+            var leaves = new Leafage { flat = 0.6f, sprays = 11, spray = LeafSpray.GreatLeaf, fork = V(0.2f, high * 0.7f, 0f), reach = 6.4f };
+            if (CutHere(leaves, level)) Head(b, at, size.x * 1.05f, leaves, level);
+            else b.Lump(at, size * (level == Level.Far ? 1.05f : 0.76f), By(level, 6, 6, 5), By(level, 3, 2, 2), GiantDeep, level == Level.Far ? Color.Lerp(GiantDeep, GiantLit, 0.6f) : GiantDeep, 0.5f, 0.2f, 0.45f);
+            if (level != Level.Far && !CutLeaves.On) b.Leaves(at, size, By(level, 74, 24, 0), By(level, 72, 125, 0) * 0.01f, By(level, 34, 72, 0) * 0.01f, GiantDeep, GiantLit, 0.2f);
             if (level == Level.Far || k == 0) continue;
             for (int i = 0; i < By(level, 3, 1, 0); i++)
             {
                 var from = at + V(b.U(-1.4f, 1.4f), -size.y * 0.5f, b.U(-1.4f, 1.4f));
                 float drop = b.U(4f, 9f);
+                if (CutLeaves.On)
+                {
+                    Creeper(b, from, drop);
+                    continue;
+                }
                 b.Stem(from, from + V(b.U(-0.4f, 0.4f), -drop, b.U(-0.4f, 0.4f)), 0.035f, GiantVine, 1f, 0.6f);
                 for (int v = 1; v < By(level, 6, 0, 0); v++) b.Kite(from + V(0f, -drop * v / 6f, 0f), V(b.U(-1f, 1f), -0.6f, b.U(-1f, 1f)), V(b.U(-1f, 1f), 1f, b.U(-1f, 1f)).normalized, 0.34f, 0.18f, GiantDeep, GiantVineLit, 0.7f, 0.1f);
             }
@@ -271,7 +302,8 @@ public static partial class IslandPlantShapes
         var crown = V(lean, high, 0f);
         if (level == Level.Far) b.Stem(V(0f, 0f, 0f), crown, 0.12f, FernTrunk);
         else b.Tube(new[] { V(0f, -0.1f, 0f), V(lean * 0.25f, high * 0.5f, 0f), crown }, new[] { 0.19f, 0.12f, 0.14f }, By(level, 7, 4, 3), FernTrunk * 0.7f, FernTrunk, 0.25f);
-        int fronds = By(level, 11, 9, 7), parts = By(level, 6, 3, 2);
+        if (CutLeaves.On) CutTreeFern(b, crown, level);
+        int fronds = CutLeaves.On ? 0 : By(level, 11, 9, 7), parts = By(level, 6, 3, 2);
         for (int f = 0; f < fronds; f++)
         {
             float a = f * 2.39996f, lng = b.U(1.7f, 2.2f), up = f < fronds / 3 ? 1f : 0.55f;
@@ -306,6 +338,7 @@ public static partial class IslandPlantShapes
 
     static ForestShapes.Shape Orchid(int shape, Level level)
     {
+        if (CutLeaves.On) return CutOrchid(shape, level);
         var b = new PlantBrush(23300 + shape * 71);
         Color bloom = shape == 0 ? OrchidViolet : OrchidGold;
         for (int k = 0; k < By(level, 5, 3, 2); k++) b.Blade(V(0f, 0f, 0f), PlantBrush.Way(k * 2.4f, 0.75f), 0.34f, By(level, 55, 75, 110) * 0.001f, 0.8f, TaroDeep, TaroLit, By(level, 2, 1, 1));
@@ -339,7 +372,8 @@ public static partial class IslandPlantShapes
         if (level == Level.Whole) b.Tube(bow, thick, 5, HarpWood * 0.7f, HarpWood);
         else for (int k = 0; k < parts; k++) b.Stem(bow[k], bow[k + 1], thick[k] * 1.2f, HarpWood);
         for (int k = 0; k < By(level, 4, 3, 2); k++) b.Kite(bow[0] + V(0f, 0.02f, 0f), PlantBrush.Way(k * 1.6f, 0.55f), Vector3.up, 0.5f, 0.17f, HarpLeaf, HarpLeafLit, 0.1f, 0.3f);
-        int strings = By(level, 17, 9, 5);
+        int strings = By(level, 17, 7, 4);
+        var thread = Color.Lerp(HarpThread, HarpLeaf, By(level, 0, 55, 80) * 0.01f);
         for (int s = 0; s < strings; s++)
         {
             float x = Mathf.Lerp(0.16f, 0.96f, s / (strings - 1f)) * parts;
@@ -348,12 +382,12 @@ public static partial class IslandPlantShapes
             float drop = Mathf.Min(from.y - 0.14f, high * b.U(0.62f, 0.86f));
             if (drop < 0.15f) continue;
             var to = from - V(0f, drop, 0f);
-            float w = By(level, 5, 11, 24) * 0.001f;
+            float w = By(level, 5, 16, 40) * 0.001f;
             float beat = s * 0.6f;
             foreach (var side in new[] { V(w, 0f, 0f), V(0f, 0f, w) })
             {
                 var n = V(side.z, 0.6f, side.x).normalized;
-                int p = b.Corner(from - side, n, HarpThread, 0f, 0.4f, beat), q = b.Corner(from + side, n, HarpThread, 0f, 0.4f, beat), r = b.Corner(to + side, n, HarpThread, 0.8f, 0.4f, beat), t = b.Corner(to - side, n, HarpThread, 0.8f, 0.4f, beat);
+                int p = b.Corner(from - side, n, thread, 0f, 0.4f, beat), q = b.Corner(from + side, n, thread, 0f, 0.4f, beat), r = b.Corner(to + side, n, thread, 0.8f, 0.4f, beat), t = b.Corner(to - side, n, thread, 0.8f, 0.4f, beat);
                 b.Tri(p, q, r);
                 b.Tri(p, r, t);
             }

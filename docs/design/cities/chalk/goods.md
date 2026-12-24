@@ -10,7 +10,7 @@ between a quarter and four times the worth.
 Wool, grain, cheese, flax and cider (the biome's goods). In the Goals module grain and cheese are food that keeps (5 and
 2 kg a unit), flax is worth 3 bronze a unit at 8 kg, and wool and cider have no entry of their own (worth the default 4).
 Woven cloth from the loom hall. Mackerel and bass from the fish landing. Ships: the ship and a second one after her are
-ordered at the nearest great city's yard (6 gold, 10 timber, 6 resin, 3 woven sails, standing 5 there), launched a game
+ordered at the nearest great city's yard (8 gold, 10 timber, 6 resin, 3 woven sails, standing 5 there), launched a game
 day after.
 
 ## What it needs

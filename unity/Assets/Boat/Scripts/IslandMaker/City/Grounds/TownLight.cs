@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // A settlement laid light, level by level (docs/building-kit.md, "Thinned"): the whole of it made from its own recipes by the kit's general step (KitThin) at five levels, each first seen from the distance at which what it leaves out is a few dots on a screen of 1440 lines (near, plain, middle, skyline, sea), and one far block of the whole town past that. The ground is cut in cells, coarser for the two far levels, and each thing broader than a cell is a group of its own. A home's rooms are drawn by KitHome's rule only. InSight counts what a player at an eye looking one way is drawn; DrawnIn brings the lines nearer round a place where that would pass the budget; where even the nearest lines would (DrawnInLast), a cell past the plain level's line is drawn at the skyline's level by itself, before the whole wide cell round it is far.
@@ -121,7 +122,7 @@ public sealed class TownLight
                     if (thin == null || Drawn[l].plain && !Drawn[l - 1].plain && KitThin.PlainIsAlike(r)) thin = new KitThin(r, Drawn[l].plain, Under);
                     made[order[i], l] = thin.At(Drawn[l], shapes[l][n]);
                 }
-                thinner[order[i]] = thin;
+                thinner[order[i]] = r.afar != null ? new KitThin(r.afar, true) { Afar = true } : thin.Crowned ? new KitThin(r, true, Under) : thin;
             }
         });
         var sea = Fitted(thinner, Drawn[count - 1], SeaLevelMost * sightMost / SightMost, lots, order, shapes[count - 1]);
@@ -141,7 +142,7 @@ public sealed class TownLight
             float across = mirrored ? r.frontage : float.NaN;
             for (int l = 0; l < count; l++)
             {
-                if (l > 1 && (part == QuarterPieces.Furniture || part == QuarterPieces.Yards)) continue;
+                if (l > 1 && (part == QuarterPieces.Furniture || part == QuarterPieces.Yards) || l > 0 && r.nearOnly) continue;
                 foreach (var (middle, great, high, skins) in made[i, l].outside)
                 {
                     var key = great ? (high ? 2 * i + 2 : 2 * i + 1, default(Vector2Int)) : (0, KitMesh.CellAt(corner + turn * (mirrored ? new Vector3(across - middle.x, middle.y, middle.z) : middle), Cell));
@@ -174,6 +175,26 @@ public sealed class TownLight
             foreach (var k in made[i, 0].shut.all) Put(In(h.shut, k.look), k, corner, turn, across);
             homes.Add(h);
         }
+        void Sheeted(List<KitMesh.Skin> skins, bool near)
+        {
+            for (int k = 0; k < skins.Count; k++)
+            {
+                skins[k] = skins[k].Painted ? KitSheet.Cut(skins[k]) : near ? KitGrain.Laid(skins[k]) : KitGrain.AsPlain(skins[k]);
+                string look = KitMesh.Outdoors(skins[k].look);
+                looks[look] = looks.GetValueOrDefault(look) + skins[k].Triangles;
+            }
+        }
+        foreach (var g in groups.Concat(wider))
+        {
+            for (int l = 0; l < count; l++) Sheeted(g.levels[l], l < WiderFrom);
+            Sheeted(g.alone, false);
+        }
+        foreach (var h in homes)
+        {
+            Sheeted(h.rooms, true);
+            Sheeted(h.shut, true);
+        }
+        Sheeted(block, false);
         foreach (var g in wider) Bound(g, Wider);
         foreach (var g in groups)
         {
@@ -182,6 +203,11 @@ public sealed class TownLight
             hi = Vector3.Max(hi, g.high);
         }
     }
+
+    readonly Dictionary<string, float> looks = new();
+    KitSheet sheet;
+
+    public KitSheet Sheet => sheet ??= new KitSheet(looks.Keys, l => looks[l]);
 
     public readonly List<KitMesh.Skin> block = new();
     public Vector3 lo = new(float.MaxValue, float.MaxValue, float.MaxValue), hi = new(float.MinValue, float.MinValue, float.MinValue);
@@ -203,13 +229,14 @@ public sealed class TownLight
     static KitThinned[] Fitted(KitThin[] thinner, KitThinning by, int most, List<(int from, int to)> lots, List<int> order, List<KitShapes> shapes)
     {
         var made = new KitThinned[thinner.Length];
+        var asGiven = by.Looser(1f);
         for (int tries = 0; tries < 24; tries++, by = by.Looser(Loosened))
         {
             var now = by;
             LowWork.For(0, lots.Count, n =>
             {
                 shapes[n] = new KitShapes();
-                for (int i = lots[n].from; i < lots[n].to; i++) made[order[i]] = thinner[order[i]].At(now, shapes[n]);
+                for (int i = lots[n].from; i < lots[n].to; i++) made[order[i]] = thinner[order[i]].At(thinner[order[i]].Afar ? asGiven : now, shapes[n]);
             });
             int count = 0;
             foreach (var m in made) count += m.Outside;
@@ -339,7 +366,7 @@ public sealed class TownLight
             around += n;
             if (!InView(g.middle, g.round + about, eye, way)) return;
             seen += n;
-            draws += level == 0 ? g.levels[0].Count : KitPaintings.Draws(g.Laid(level));
+            draws += KitPaintings.Draws(g.Laid(level), level == 0);
         }
         foreach (var g in groups)
             if (!g.Whole(eye, drawnIn, about)) Count(g, g.LevelFrom(eye, drawnIn, about));
@@ -353,7 +380,7 @@ public sealed class TownLight
             around += n;
             if (!h.Within(eye) && !InView(h.Middle, h.Round + about, eye, way)) continue;
             seen += n;
-            draws += open ? h.rooms.Count : 1;
+            draws += KitPaintings.Draws(open ? h.rooms : h.shut, open);
         }
         return new Sight(seen, around, draws);
     }

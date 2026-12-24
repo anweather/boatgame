@@ -1,6 +1,5 @@
 using UnityEngine;
 using Hole = SaltParts.Hole;
-using HoleKind = SaltParts.HoleKind;
 
 // The great salt store of the white city (docs/design/studies/city-from-ground/quarters/salt/kinds.md): a stepped white hill of cut salt 44 m square, its stairs worn by baskets, and on it a wind tower four times any house's, which is open from top to bottom: the light falls down it 30 m into the hall under the steps, on to the heap that is the city's year. The hall is roofed by stepping each course in over the last, for salt will not span. One climbs outside, terrace by terrace, then round the inside of the shaft to the look-out.
 public static class SaltStore
@@ -19,7 +18,7 @@ public static class SaltStore
     {
         var c = Middle;
         int seed = h.seed;
-        Step(r, c, HalfOne, -SaltQuarterKit.Under, One, 0, seed);
+        Step(r, c, HalfOne, -SaltFloors.Under, One, 0, seed);
         Step(r, c, HalfTwo, One, Two, 1, seed + 10);
         Step(r, c, HalfThree, Two, Three, 2, seed + 20);
         Terrace(r, c, HalfOne - 0.4f, HalfTwo - 0.6f, One, seed);
@@ -29,8 +28,8 @@ public static class SaltStore
         Hall(r, c, seed);
         Tower(r, c, seed);
         r.Begin(KitPart.Floor, Sand);
-        r.Box(Sand, c + V(-HalfOne + 0.1f, -SaltQuarterKit.Under, -HalfOne + 0.1f), c + V(HalfOne - 0.1f, 0f, HalfOne - 0.1f));
-        r.Box(Old, V(1f, -SaltQuarterKit.Under - 0.1f, 0f), V(Wide - 1f, 0f, Out + 0.2f));
+        r.Box(Sand, c + V(-HalfOne + 0.1f, -SaltFloors.Under, -HalfOne + 0.1f), c + V(HalfOne - 0.1f, 0f, HalfOne - 0.1f));
+        r.Box(Old, V(1f, -SaltFloors.Under - 0.1f, 0f), V(Wide - 1f, 0f, Out + 0.2f));
         r.Door(c.x, 4.4f, 4.6f, Out, 0f);
         r.Threshold(V(c.x - 0.8f, 0f, Out), V(c.x + 0.8f, 2.5f, c.z - 15f), Out);
         r.Room(c + V(-14.6f, 0f, -14.6f), c + V(14.6f, 2.2f, -9.6f), false);
@@ -50,13 +49,13 @@ public static class SaltStore
             Vector3 p = c + o * half - a * half, q = c + o * half + a * half;
             var f = new SaltWalling { seed = seed + side, thick = 1f, batter = 0.055f, crust = step == 0 ? 0.5f : 0.3f, proud = 0.035f, outside = Block, stain = step == 0 ? 1.4f : 0f };
             if (Gate(step, side)) f.With(new Hole(half, y0, side == 0 ? 4.4f : 3.2f, side == 0 ? 5f : 4f, side == 0 ? 2.1f : 1.8f));
-            SaltParts.Wall(r, V(p.x, 0f, p.z), V(q.x, 0f, q.z), y0, y1 + 0.02f, o, f);
+            SaltWalls.Wall(r, V(p.x, 0f, p.z), V(q.x, 0f, q.z), y0, y1 + 0.02f, o, f);
             float inset = half - 0.055f * (y1 - y0);
             Vector3 lp = c + o * inset - a * inset, lq = c + o * inset + a * inset;
             void Lip(float from, float to)
             {
                 var lip = new SaltWalling { seed = seed + 5 + side, thick = 0.5f, batter = 0f, crust = 0f, outside = Pillar };
-                SaltParts.Wall(r, lp + a * from, lp + a * to, y1, y1 + 0.95f, o, lip);
+                SaltWalls.Wall(r, lp + a * from, lp + a * to, y1, y1 + 0.95f, o, lip);
             }
             float length = (lq - lp).magnitude, open = Landing(step, side, length);
             if (float.IsNaN(open)) Lip(0f, length);
@@ -182,7 +181,7 @@ public static class SaltStore
                     s.Quad(Pillar, c + o * reach + a * u, c + o * (HalfOne - 0.9f) + a * u, c + o * (HalfOne - 0.9f) + a * u + Vector3.up * high, c + o * reach + a * u + Vector3.up * high, -a * e);
                 }
             }
-            SaltParts.Wall(r, c + o * reach - a * reach, c + o * reach + a * reach, 0f, Corbel[0].y, o, f);
+            SaltWalls.Wall(r, c + o * reach - a * reach, c + o * reach + a * reach, 0f, Corbel[0].y, o, f);
             for (int k = 0; k + 1 < Corbel.Length; k++)
             {
                 var (h0, y0) = Corbel[k];
@@ -204,15 +203,15 @@ public static class SaltStore
             }
         }
         r.Within = false;
-        SaltQuarterKit.Paved(r, c.x - reach, c.z - reach, c.x + reach, c.z + reach, 0f, seed, Block, Pillar, 1.5f);
-        Heap(r, c, seed);
+        SaltFloors.Paved(r, c.x - reach, c.z - reach, c.x + reach, c.z + reach, 0f, seed, Block, Pillar, 1.5f);
+        Heap(r, c);
         Beam(r, c, seed);
         r.Within = true;
         foreach (var (x, z, look, reach2) in new[] { (-12f, 12f, Rose, 2.6f), (12f, 12f, Old, 2.7f), (12f, -3.5f, Block, 2.2f), (12f, 4.5f, Pillar, 2.5f) }) SaltParts.Heap(r, c + V(x, 0f, z), reach2, reach2 * 0.72f, look, seed + (int)(x + z), true, 16);
         for (int k = 0; k < 14; k++) SaltParts.Barrel(r, c + V(9.3f + 0.72f * (k % 6), k > 11 ? 0.88f : 0f, -13.6f + 0.72f * (k > 11 ? 0.5f : k / 6)), 0.66f, 0.88f, k == 3 || k == 7);
         for (int k = 0; k < 9; k++) r.Add(SolidShape.Smooth, k % 2 == 0 ? CityLooks.OldPlait : CityLooks.Plait, c + V(-14f + 0.8f * (k % 3), 0.36f + 0.6f * (k / 6), -3f + 0.8f * (k / 3 % 2)), V(0.72f, 0.72f, 0.72f), Quaternion.identity);
         SaltThings.Put(r, "weigher's desk", c.x - 8.6f, 0f, c.z - 12.6f, 0f, SaltThings.Bench(2.4f, Pillar, seed));
-        SaltThings.Put(r, "weigher's weights", c.x - 11.6f, 0f, c.z - 12.8f, 0f, SaltThings.Trade("weights", seed));
+        SaltThings.Put(r, "weigher's weights", c.x - 11.6f, 0f, c.z - 12.8f, 0f, SaltTradeThings.Trade("weights", seed));
         SaltThings.Put(r, "tally cords", c.x - 9.2f, 3.4f, c.z - reach + 0.06f, 0f, SaltThings.Hanging(Rose, DeepPink, seed, 3.4f, 2f));
         SaltThings.Put(r, "tally cords", c.x + 9.2f, 3.4f, c.z - reach + 0.06f, 0f, SaltThings.Hanging(DeepPink, CityLooks.Linen, seed + 3, 3.4f, 2f));
         r.Within = false;
@@ -220,7 +219,7 @@ public static class SaltStore
 
     public static float HeapAt(float d) => HeapHigh * Mathf.Clamp01(1f - d / HeapReach) * (1f - 0.12f * Mathf.Clamp01(1f - d / 1.6f));
 
-    static void Heap(KitRecipe r, Vector3 c, int seed)
+    static void Heap(KitRecipe r, Vector3 c)
     {
         var g = new Grown(r);
         const int n = 40, rings = 12;
@@ -264,13 +263,42 @@ public static class SaltStore
     static void Tower(KitRecipe r, Vector3 c, int seed)
     {
         float half = HalfTower, t = 0.55f, sill = LookOut + 0.95f, head = Top - 1.5f, wide = 1.12f, size = 2f * (half - t);
+        TowerWalls(r, c, seed, half, t, sill, head);
+        float x0 = c.x - half + t, z0 = c.z - half + t;
+        r.Begin(KitPart.Floor, Sand);
+        void Ring(float y)
+        {
+            r.Box(Sand, V(x0, y - 0.3f, z0), V(x0 + size, y, z0 + wide));
+            r.Box(Sand, V(x0 + size - wide, y - 0.3f, z0 + wide), V(x0 + size, y, z0 + size));
+            r.Box(Sand, V(x0, y - 0.3f, z0 + size - wide), V(x0 + size - wide, y, z0 + size));
+            r.Box(Sand, V(x0, y - 0.3f, z0 + size - wide - 2f), V(x0 + wide, y, z0 + size - wide));
+            r.Box(Pillar, V(x0, y - 0.3f, z0 + size - wide - 2.12f), V(x0 + wide, y + 0.95f, z0 + size - wide - 2f));
+            float rail = 0.95f, th = 0.16f;
+            r.Box(Pillar, V(x0 + wide - th, y - 0.3f, z0 + wide - th), V(x0 + size - wide + th, y + rail, z0 + wide));
+            r.Box(Pillar, V(x0 + wide - th, y - 0.3f, z0 + size - wide), V(x0 + size - wide + th, y + rail, z0 + size - wide + th));
+            r.Box(Pillar, V(x0 + size - wide, y - 0.3f, z0 + wide), V(x0 + size - wide + th, y + rail, z0 + size - wide));
+            r.Box(Pillar, V(x0 + wide - th, y - 0.3f, z0 + wide), V(x0 + wide, y + rail, z0 + size - wide));
+        }
+        r.Box(Sand, V(x0, Three - 0.3f, z0), V(x0 + size, Three, z0 + wide));
+        r.Box(Sand, V(x0 + size - wide, Three - 0.3f, z0 + wide), V(x0 + size, Three, z0 + size));
+        r.Box(Sand, V(x0, Three - 0.3f, z0 + size - wide), V(x0 + size - wide, Three, z0 + size));
+        r.Box(Sand, V(x0, Three - 0.3f, z0 + wide), V(x0 + wide, Three, z0 + size - wide));
+        foreach (var (ax, az, bx, bz) in new[] { (wide - 0.16f, wide - 0.16f, size - wide + 0.16f, wide), (wide - 0.16f, size - wide, size - wide + 0.16f, size - wide + 0.16f), (size - wide, wide, size - wide + 0.16f, size - wide), (wide - 0.16f, wide, wide, size - wide) })
+            r.Box(Pillar, V(x0 + ax, Three - 0.3f, z0 + az), V(x0 + bx, Three + 0.95f, z0 + bz));
+        SaltWorkhouses.Wound(r, x0, z0, size, wide, Three, LookOut, Block, false);
+        r.Begin(KitPart.Floor, Sand);
+        Ring(LookOut);
+    }
+
+    static void TowerWalls(KitRecipe r, Vector3 c, int seed, float half, float t, float sill, float head)
+    {
         for (int side = 0; side < 4; side++)
         {
             var (o, a) = Sides[side];
             var f = new SaltWalling { seed = seed + 60 + side, thick = t, batter = 0f, crust = 0.3f, proud = 0.05f };
             if (side == 0) f.With(new Hole(1.16f, Three, 1.02f, 2.5f, 1.6f));
             for (int k = 0; k < 3; k++) f.With(new Hole(half, Three + 4.9f + 3.2f * k, 0.36f, 1.3f, 0.7f));
-            SaltParts.Wall(r, c + o * half - a * half, c + o * half + a * half, Three, sill, o, f);
+            SaltWalls.Wall(r, c + o * half - a * half, c + o * half + a * half, Three, sill, o, f);
             r.Begin(KitPart.Tower, Block);
             foreach (float u in new[] { -half + 0.45f, -half / 3f, half / 3f, half - 0.45f })
                 r.Add(SolidShape.Box, Block, c + o * (half - 0.45f) + a * u + Vector3.up * ((sill + head) * 0.5f), Around(a, Mathf.Abs(u) > 3f ? 0.9f : 0.5f, head - sill, 0.8f), Quaternion.identity);
@@ -301,29 +329,5 @@ public static class SaltStore
         SaltParts.Bar(r, CityLooks.Rope, c + Vector3.up * (Top - 0.5f), c + Vector3.up * (LookOut + 4.2f), 0.05f);
         SaltParts.Lantern(r, c + Vector3.up * (LookOut + 3.4f), 1.1f, false);
         r.Glow(SolidShape.Round, CityLooks.Glow, c + Vector3.up * (LookOut + 3.4f), Vector3.one * 1.8f, Quaternion.identity);
-        float x0 = c.x - half + t, z0 = c.z - half + t;
-        r.Begin(KitPart.Floor, Sand);
-        void Ring(float y)
-        {
-            r.Box(Sand, V(x0, y - 0.3f, z0), V(x0 + size, y, z0 + wide));
-            r.Box(Sand, V(x0 + size - wide, y - 0.3f, z0 + wide), V(x0 + size, y, z0 + size));
-            r.Box(Sand, V(x0, y - 0.3f, z0 + size - wide), V(x0 + size - wide, y, z0 + size));
-            r.Box(Sand, V(x0, y - 0.3f, z0 + size - wide - 2f), V(x0 + wide, y, z0 + size - wide));
-            r.Box(Pillar, V(x0, y - 0.3f, z0 + size - wide - 2.12f), V(x0 + wide, y + 0.95f, z0 + size - wide - 2f));
-            float rail = 0.95f, th = 0.16f;
-            r.Box(Pillar, V(x0 + wide - th, y - 0.3f, z0 + wide - th), V(x0 + size - wide + th, y + rail, z0 + wide));
-            r.Box(Pillar, V(x0 + wide - th, y - 0.3f, z0 + size - wide), V(x0 + size - wide + th, y + rail, z0 + size - wide + th));
-            r.Box(Pillar, V(x0 + size - wide, y - 0.3f, z0 + wide), V(x0 + size - wide + th, y + rail, z0 + size - wide));
-            r.Box(Pillar, V(x0 + wide - th, y - 0.3f, z0 + wide), V(x0 + wide, y + rail, z0 + size - wide));
-        }
-        r.Box(Sand, V(x0, Three - 0.3f, z0), V(x0 + size, Three, z0 + wide));
-        r.Box(Sand, V(x0 + size - wide, Three - 0.3f, z0 + wide), V(x0 + size, Three, z0 + size));
-        r.Box(Sand, V(x0, Three - 0.3f, z0 + size - wide), V(x0 + size - wide, Three, z0 + size));
-        r.Box(Sand, V(x0, Three - 0.3f, z0 + wide), V(x0 + wide, Three, z0 + size - wide));
-        foreach (var (ax, az, bx, bz) in new[] { (wide - 0.16f, wide - 0.16f, size - wide + 0.16f, wide), (wide - 0.16f, size - wide, size - wide + 0.16f, size - wide + 0.16f), (size - wide, wide, size - wide + 0.16f, size - wide), (wide - 0.16f, wide, wide, size - wide) })
-            r.Box(Pillar, V(x0 + ax, Three - 0.3f, z0 + az), V(x0 + bx, Three + 0.95f, z0 + bz));
-        SaltQuarterKit.Wound(r, x0, z0, size, wide, Three, LookOut, Block, false);
-        r.Begin(KitPart.Floor, Sand);
-        Ring(LookOut);
     }
 }

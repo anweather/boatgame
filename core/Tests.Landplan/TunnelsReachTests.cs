@@ -8,7 +8,7 @@ public class TunnelsReachTests
     public void NoPlaceATunnelCutsIsMissed()
     {
         foreach (int seed in new[] { 1, 6, 13 })
-            foreach (var plan in new[] { IslandPlan.MakeHome(seed), IslandPlan.MakeGrownHome(seed) })
+            foreach (var plan in new[] { IslandPlan.MakeKeptHome(seed), IslandPlan.MakeHome(seed) })
             {
                 var old = plan.Grown != null ? plan.Grown.old : plan;
                 int cut = 0, reached = 0, places = 0;

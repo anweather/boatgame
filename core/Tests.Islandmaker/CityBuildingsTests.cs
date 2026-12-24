@@ -464,7 +464,7 @@ public class CityBuildingsTests
     [Test]
     public void TheHulksAreTheBoatsOwnHulls()
     {
-        foreach (var (lines, design) in new[] { (HulkKit.Ship, BoatDesign.Ship), (HulkKit.Longship, BoatDesign.Longship), (HulkKit.MotorCanoe, BoatDesign.MotorCanoe) })
+        foreach (var (lines, design) in new[] { (HulkKit.Ship, BoatDesign.Ship), (HulkCityHulls.Longship, BoatDesign.Longship), (HulkCityHulls.MotorCanoe, BoatDesign.MotorCanoe) })
         {
             Assert.AreEqual(design.length, lines.length, 1e-3f, lines.name);
             Assert.AreEqual(design.beam, lines.beam, 1e-3f, lines.name);

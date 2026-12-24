@@ -2,6 +2,19 @@
 
 Two friends who have never seen the game open it with everything new on (list B). Worked out from the code, the tests and the studies' pictures (`docs/design/studies/the-cay/`,
 `docs/design/studies/149-villages-alive/`); nobody has watched two strangers do it, and this has not been run in Unity. Read it as a guess to check with two real people.
+It was worked out before the four mends of `bugfix/a-strangers-first-minutes`; what is there now, minute by minute:
+
+| Minute | What a stranger meets now |
+|---|---|
+| 0 | A dark picture (not the palm yet: the picture was always dark while they are held), *The islands are being made.* at its foot, and a thin line that grows as they are. It ends when there is ground to lie on. Then the palm |
+| 1 | A log with a ring on it, and in the ring a mouse with its left button down. After three metres with it, never again; the right button the first time the left hand is full |
+| 2 | Play together: a friend whose game was started another way is told what differs, and one choice starts theirs again the same way and joins |
+| 10 | At the village (with `-people -talk`) the first grown one with free hands raises an open hand and says, in their own words, that logs and resin for a canoe are under the cloud that stays |
+
+The table below is as it was before.
+
+**Since then** these minutes can be played on a page, by a link, and six strangers that are agents have played them:
+`docs/research/experiments/1692-sail-on-the-page/the-morning/README.md` says where they stood still and what mended it. No person has yet.
 
 | Minute | What they see | What they are told | Stuck? |
 |---|---|---|---|

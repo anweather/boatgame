@@ -1,0 +1,5 @@
+/* The crossing's own: a faint mark where a thumb has hold of the oar or the sheet, and its hints. */
+.thumb { position: fixed; width: 96px; height: 96px; margin: -48px; border-radius: 50%; border: 1.5px solid #fff5; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.thumb::after { content: ''; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: #fff4; transform: translate(var(--x, 0), var(--y, 0)); }
+.thumb.on { opacity: 1; }
+#hint b { font-weight: 500; color: #ffd796; }

@@ -1,15 +1,13 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of the ship sailed by two players (B247, B256; tools/make/net.mjs <folder> 400 local ship), on both copies (-net-test-ship; NetSession adds it). Both begin aboard the raft off the village. Once the joiner is in, the host lays the ship alongside her pier as the Debug page does, boards her and pours 20 m3 into her, heels her 15 degrees (Boat.RestHeel) and rights and empties her again, 10 s each, each copy picturing her lower deck and main deck upright and heeled (B330: the joiner's sheet of water on her lower deck, as the host's) and logging the water's sheet in every NET SHIP line; each copy logs a NET SHIP POSTS line, its posts' count, the ship's post's number and place and the sum of every post's place (B329: the pier, its post and the gangway are built on the joiner too); the joiner, once she is righted and empty again, put on the dock's head, takes a picture of her alongside and walks out along the pier, up the gangway, across her main deck and up the stair to her wheel five times (NET SHIP WALK lines: at her wheel or not, dry or in the water), then stays at her wheel. When the host has seen the joiner aboard for AboardDone seconds it casts her off. Each then raises a sail by its own mast's halyard, by hand: the host the middle mast's, the joiner the fore mast's; the aft one stays furled. Then the host holds it across the wind (Autopilot, 100 degrees off it). The joiner then stands on the lower deck at the rowers' place (B261), the host on the wheel deck where boarding put them; then the joiner takes the main mast's port ladder 3 m up and holds on with both hands (B312), and the host stands on the main deck 4 m aft of it, looks at it and logs a NET SHIP LADDER line twice a second, how far each wrist of the body it sees is from its rung, and saves a picture of it. Twice a second of the shared clock each copy logs a NET SHIP line: whether it is laid, who is aboard, where it is, its speed, each mast's sail and each crew member's eyes' height in the ship's frame as this copy has them (levels), and whether she is alongside.
-public class NetShipTest : MonoBehaviour
+public class NetShipTest : NetSteps
 {
+    protected override string Says => "NET SHIP host ";
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-ship", go => go.AddComponent<NetShipTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-ship", go => go.AddComponent<NetShipTest>());
 
     public const float OffWind = 100f;
 
@@ -25,35 +23,31 @@ public class NetShipTest : MonoBehaviour
     static readonly float[] LegSeconds = { 40f, 10f, 20f, 25f, 25f, 25f };
 
     double nextLog;
-    float stepAt;
-    int step, joinerStep;
+    int joinerStep;
 
     int walks, walkLeg;
     float legUntil, walkFrom, joinerAboardSince = -1f, castOffBy;
     bool walking, walkWet, postsSaid, pierPictured;
     string missed = "";
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     void Update()
     {
         using var cost = Cost.Of("NetShipTest.Update");
         var berth = OwnRafts.Instance;
         var s = Sailor.Mine;
-        if (Net == null || !Net.IsListening || berth == null || berth.ship == null || s == null) return;
-        if (Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        if (!InSession || berth == null || berth.ship == null || s == null) return;
+        if (HostAlone) return;
         bool host = Net.IsServer;
         var ship = berth.ship;
-        if (GameClock.Now >= nextLog && GameClock.Time > 8f)
+        if (GameClock.Time > 8f && Due(ref nextLog, EachHalfSecond))
         {
-            nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             int crew = 0;
             foreach (var o in NetSailor.All) if (o != null && o.OnBoat == ship) crew++;
             var at = ship.transform.position;
             var v = ship.Body != null ? ship.Body.linearVelocity : Vector3.zero;
             v.y = 0f;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIP clock={0:0.0} {1} ship={2} mine={3} crew={4} at=({5:0.0},{6:0.0}) speed={7:0.00} set={8:0.00} heading={9:0} sets={10} levels={11} alongside={12} water={13:0.0} sheet={14:0.000} heel={15:0.0}",
-                System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", ship.Stowed ? "stowed" : "laid", s.boat == ship ? "aboard" : "not", crew, at.x, at.z, v.magnitude, ship.Sail != null ? ship.Sail.set : 0f, ship.transform.eulerAngles.y, Sets(ship), Levels(ship), ship.Afloat.Alongside ? 1 : 0, ship.Bilge.Water, ship.Look.WaterSheet, Heel(ship)));
+                ToHalfSecond, Named(host), ship.Stowed ? "stowed" : "laid", s.boat == ship ? "aboard" : "not", crew, at.x, at.z, v.magnitude, ship.Sail != null ? ship.Sail.set : 0f, ship.transform.eulerAngles.y, Sets(ship), Levels(ship), ship.Afloat.Alongside ? 1 : 0, ship.Bilge.Water, ship.Look.WaterSheet, Heel(ship)));
         }
         if (!postsSaid && !ship.Stowed && berth.ShipMooring != null)
         {
@@ -65,6 +59,11 @@ public class NetShipTest : MonoBehaviour
             Joiner(s, ship);
             return;
         }
+        Host(s, ship, berth);
+    }
+
+    void Host(Sailor s, Boat ship, OwnRafts berth)
+    {
         SeeTheLadder(s);
         if (GameClock.Time < stepAt || GameClock.Time < 14f) return;
         switch (step)
@@ -154,7 +153,7 @@ public class NetShipTest : MonoBehaviour
 
     static void Shot(Boat ship, Vector3 eye, Vector3 at, string name)
     {
-        string path = FilmPath(name);
+        string path = RunFilm.PathOf(name);
         var main = Camera.main;
         if (path == null || main == null) return;
         System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
@@ -210,6 +209,11 @@ public class NetShipTest : MonoBehaviour
             }
             return;
         }
+        JoinerSails(s, ship);
+    }
+
+    void JoinerSails(Sailor s, Boat ship)
+    {
         if (walks < Walks) return;
         if (!ship.Stowed && s.boat != ship && GameClock.Time >= stepAt)
         {
@@ -279,7 +283,7 @@ public class NetShipTest : MonoBehaviour
             if (!pierPictured && GameClock.Time >= walkFrom - 0.5f)
             {
                 pierPictured = true;
-                Film("joiner-sees-the-pier.png");
+                RunFilm.Take("joiner-sees-the-pier.png");
             }
             return;
         }
@@ -319,19 +323,6 @@ public class NetShipTest : MonoBehaviour
         return string.Format(CultureInfo.InvariantCulture, "count={0} mooring={1} at=({2:0.00},{3:0.00}) sum=({4:0.0},{5:0.0})", Bollard.All.Count, mooring.Index, m.x, m.z, sx, sz);
     }
 
-    static string FilmPath(string name)
-    {
-        var args = CommandLine.Given;
-        int i = System.Array.IndexOf(args, "-net-film");
-        return i >= 0 && i + 1 < args.Length ? System.IO.Path.Combine(args[i + 1], name) : null;
-    }
-
-    static void Film(string name)
-    {
-        string path = FilmPath(name);
-        if (path != null) ScreenCapture.CaptureScreenshot(path);
-    }
-
     static string Levels(Boat ship)
     {
         var sb = new System.Text.StringBuilder();
@@ -346,13 +337,6 @@ public class NetShipTest : MonoBehaviour
         var sb = new System.Text.StringBuilder();
         for (int m = 0; m < ship.MastCount; m++) sb.Append(m > 0 ? "/" : "").Append(ship.SailOf(m).set.ToString("0.00", CultureInfo.InvariantCulture));
         return sb.ToString();
-    }
-
-    void Next(float seconds, string what)
-    {
-        step++;
-        stepAt = GameClock.Time + seconds;
-        Debug.Log("NET SHIP host " + what);
     }
 
     double nextLadderLog;
@@ -376,14 +360,13 @@ public class NetShipTest : MonoBehaviour
             s.TestLook(() => o.Eyes - Vector3.up * 0.3f);
             return;
         }
-        if (GameClock.Now >= nextLadderLog)
+        if (Due(ref nextLadderLog, EachHalfSecond))
         {
-            nextLadderLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIP LADDER host sees the joiner on a ladder: wrists {0:0.000} {1:0.000} m from their rungs", (o.Robot.HandAt(0) - o.HandsOnRungs[0]).magnitude, (o.Robot.HandAt(1) - o.HandsOnRungs[1]).magnitude));
         }
         if (pictured || GameClock.Time - onLadderSince < 3f) return;
         pictured = true;
-        Film("host-sees-the-joiner-on-a-ladder.png");
+        RunFilm.Take("host-sees-the-joiner-on-a-ladder.png");
         Debug.Log("NET SHIP LADDER a picture");
     }
 }

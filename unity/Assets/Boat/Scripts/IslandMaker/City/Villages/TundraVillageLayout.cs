@@ -5,7 +5,7 @@ public static partial class TundraVillage
 {
     const float Margin = 0.6f;
 
-    static TundraPad Dug(string name, float x, float z, float length, float depth, float turn, float sunk) => new(name, TundraPadKind.Building, new TundraRect(x, z, length + 2f * Margin, depth + 2f * Margin, turn), 0f, sunk);
+    static TundraPad Dug(string name, float x, float z, float length, float depth, float turn, float sunk) => new(name, TundraPadKind.Building, new VillageRect(x, z, length + 2f * Margin, depth + 2f * Margin, turn), 0f, sunk);
 
     public static readonly TundraPad[] PadPlan =
     {
@@ -16,19 +16,19 @@ public static partial class TundraVillage
         Dug("first sealer", 197.5f, 207.8f, 7f, 5f, 4f, 0.5f),
         Dug("second sealer", 206f, 208.2f, 6f, 4.6f, 84f, 0.5f),
         Dug("widow", 214f, 206.7f, 5f, 4.2f, -8f, 0.5f),
-        new("fish shed", TundraPadKind.Posts, new TundraRect(221.5f, 203.5f, 6.5f + 2f * Margin, 3.5f + 2f * Margin, 30f), 0.6f),
+        new("fish shed", TundraPadKind.Posts, new VillageRect(221.5f, 203.5f, 6.5f + 2f * Margin, 3.5f + 2f * Margin, 30f), 0.6f),
     };
 
     public static readonly TundraBuilding[] Buildings =
     {
-        new("the headman's house", TundraUse.House, "headman", "headman", new TundraRect(159f, 219.5f, 9f, 5.5f, -18f), 2.1f, TundraRoof.Gable, 28f, TundraCovering.Turf, TundraWalling.TurfOnStone, 70, TundraState.Kept),
-        new("the headman's store", TundraUse.Store, "headman store", "headman", new TundraRect(149.5f, 222.5f, 4.5f, 3.5f, 70f), 1.9f, TundraRoof.Gable, 28f, TundraCovering.Turf, TundraWalling.Turf, 40, TundraState.Worn),
-        new("the west herder's house", TundraUse.House, "west herder", "west herder", new TundraRect(175f, 215.7f, 8f, 5.5f, -8f), 2f, TundraRoof.Gable, 26f, TundraCovering.Turf, TundraWalling.Turf, 110, TundraState.Patched),
-        new("the east herder's house", TundraUse.House, "east herder", "east herder", new TundraRect(186f, 211.4f, 7f, 5f, -15f), 1.95f, TundraRoof.Gable, 26f, TundraCovering.Turf, TundraWalling.Turf, 90, TundraState.Worn),
-        new("the first sealer's hut", TundraUse.Cottage, "first sealer", "sealers", new TundraRect(197.5f, 207.8f, 7f, 5f, 4f), 1.9f, TundraRoof.Gable, 25f, TundraCovering.Turf, TundraWalling.Turf, 60, TundraState.Patched),
-        new("the second sealer's hut", TundraUse.Cottage, "second sealer", "sealers", new TundraRect(206f, 208.2f, 6f, 4.6f, 84f), 1.9f, TundraRoof.Gable, 25f, TundraCovering.Turf, TundraWalling.Turf, 45, TundraState.Worn),
-        new("the sealer widow's hut", TundraUse.Cottage, "widow", "sealers", new TundraRect(214f, 206.7f, 5f, 4.2f, -8f), 1.9f, TundraRoof.Gable, 24f, TundraCovering.Turf, TundraWalling.Turf, 80, TundraState.Sagging),
-        new("the fish-drying shed", TundraUse.FishShed, "fish shed", "fish shed", new TundraRect(221.5f, 203.5f, 6.5f, 3.5f, 30f), 2f, TundraRoof.Gable, 30f, TundraCovering.Plank, TundraWalling.Driftwood, 25, TundraState.Worn),
+        new("the headman's house", TundraUse.House, "headman", "headman", new VillageRect(159f, 219.5f, 9f, 5.5f, -18f), 2.1f, TundraRoof.Gable, 28f, TundraCovering.Turf, TundraWalling.TurfOnStone, 70, TundraState.Kept),
+        new("the headman's store", TundraUse.Store, "headman store", "headman", new VillageRect(149.5f, 222.5f, 4.5f, 3.5f, 70f), 1.9f, TundraRoof.Gable, 28f, TundraCovering.Turf, TundraWalling.Turf, 40, TundraState.Worn),
+        new("the west herder's house", TundraUse.House, "west herder", "west herder", new VillageRect(175f, 215.7f, 8f, 5.5f, -8f), 2f, TundraRoof.Gable, 26f, TundraCovering.Turf, TundraWalling.Turf, 110, TundraState.Patched),
+        new("the east herder's house", TundraUse.House, "east herder", "east herder", new VillageRect(186f, 211.4f, 7f, 5f, -15f), 1.95f, TundraRoof.Gable, 26f, TundraCovering.Turf, TundraWalling.Turf, 90, TundraState.Worn),
+        new("the first sealer's hut", TundraUse.Cottage, "first sealer", "sealers", new VillageRect(197.5f, 207.8f, 7f, 5f, 4f), 1.9f, TundraRoof.Gable, 25f, TundraCovering.Turf, TundraWalling.Turf, 60, TundraState.Patched),
+        new("the second sealer's hut", TundraUse.Cottage, "second sealer", "sealers", new VillageRect(206f, 208.2f, 6f, 4.6f, 84f), 1.9f, TundraRoof.Gable, 25f, TundraCovering.Turf, TundraWalling.Turf, 45, TundraState.Worn),
+        new("the sealer widow's hut", TundraUse.Cottage, "widow", "sealers", new VillageRect(214f, 206.7f, 5f, 4.2f, -8f), 1.9f, TundraRoof.Gable, 24f, TundraCovering.Turf, TundraWalling.Turf, 80, TundraState.Sagging),
+        new("the fish-drying shed", TundraUse.FishShed, "fish shed", "fish shed", new VillageRect(221.5f, 203.5f, 6.5f, 3.5f, 30f), 2f, TundraRoof.Gable, 30f, TundraCovering.Plank, TundraWalling.Driftwood, 25, TundraState.Worn),
     };
 
     public static readonly TundraLane[] Lanes =

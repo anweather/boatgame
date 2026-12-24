@@ -117,6 +117,32 @@ public class SprayThrownTests
         Assert.That(few.summed, Is.LessThan(all.summed));
     }
 
+    static float ShareMoved(bool laid)
+    {
+        RoughSea one = new(4.6f, true), other = new(4.6002f, true);
+        Drawn first = new(), second = new();
+        foreach (var (sea, drawn, strength) in new[] { (one, first, 4.6f), (other, second, 4.6002f) })
+        {
+            var flecks = new SprayFlecks { tornNear = true };
+            if (laid) flecks.LaidFrom(77u);
+            sea.At(3.0);
+            for (int step = 0; step < 60; step++) flecks.Crests(sea, drawn, 0f, new Vector3(4f, 3f, -7f), new Vector3(18f, 0f, 9f), strength, sea.Hs, 0.05f);
+        }
+        int near = 0;
+        foreach (var a in first.specks) if (second.specks.Exists(b => (b.at - a.at).sqrMagnitude < 0.01f)) near++;
+        Assert.That(first.specks.Count, Is.GreaterThan(200));
+        return 1f - near / (float)first.specks.Count;
+    }
+
+    [Test]
+    public void LaidStillASeaAHairOtherwiseMovesNoSpeckButThoseOnItsEdge()
+    {
+        float laid = ShareMoved(true), running = ShareMoved(false);
+        TestContext.Out?.WriteLine($"of the specks {laid:P1} lie elsewhere in a sea a hair stronger when they are laid still, {running:P1} when they run on");
+        Assert.That(laid, Is.LessThan(0.03f));
+        Assert.That(running, Is.GreaterThan(0.2f), "one crest more or less moves every speck thrown after it");
+    }
+
     [Test]
     public void TornSprayIsSmallDropsAndThinRagsSoonGone()
     {
@@ -195,5 +221,30 @@ public class SprayThrownTests
         Assert.That(line.alive, Is.False);
         flight.LayFrom(5u);
         Assert.That(flight.Living, Is.EqualTo(0));
+    }
+
+    [TestCase(3f), TestCase(6f), TestCase(9f), TestCase(14f)]
+    public void NoWindLineIsDrawnAcrossTheSky(float blows)
+    {
+        const float Reach = 45f, Step = 1f / 60f;
+        var flight = new WindLinesFlight();
+        flight.NewLines(30);
+        Vector3 eye = new(0f, 2.6f, 0f), wind = new(blows, 0f, 0f);
+        int shown = 0;
+        for (int k = 0; k < 60 * 60; k++)
+        {
+            flight.Launches(eye, wind, Step, 30, 1.5f, 16f, Reach);
+            foreach (var l in flight.lines)
+            {
+                if (!l.alive || WindLinesFlight.Dies(l, eye, Step, Reach)) continue;
+                float fade = WindLinesFlight.Fly(l, wind, 0f, Step, eye, 0.7f, 0.45f, Reach);
+                if (l.laid < WindLinesFlight.Points || fade < 0.02f) continue;
+                shown++;
+                Assert.That(Vector3.Angle(l.trail[0] - eye, l.trail[l.laid - 1] - eye), Is.LessThan(WindLinesFlight.LongestSeen));
+                foreach (var p in l.trail) Assert.That(90f - Vector3.Angle(Vector3.up, p - eye), Is.LessThan(WindLinesFlight.HighestSeen));
+            }
+        }
+        TestContext.Out?.WriteLine($"WIND LINES at {blows} m/s: {shown / 3600f:0.0} seen at once, low over the water");
+        Assert.That(shown, Is.GreaterThan(0), "the wind is still to be seen");
     }
 }

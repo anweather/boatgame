@@ -451,7 +451,7 @@ Transform:
   m_GameObject: {fileID: 1373699223124000}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: 146.00781, y: 0, z: 1623.511}
+  m_LocalPosition: {x: 146.00781, y: 0, z: 2348.9521}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1045,7 +1045,7 @@ Transform:
   m_GameObject: {fileID: 2931826120511000}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 146.00781, y: 1, z: 1623.511}
+  m_LocalPosition: {x: 146.00781, y: 1, z: 2348.9521}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1067,40 +1067,14 @@ MonoBehaviour:
   view: {fileID: 6647060028159002}
   handMaterial: {fileID: 2100000, guid: f28998dcc4821d0438fdc9ce33cee419, type: 2}
   sleeveMaterial: {fileID: 2100000, guid: becc6e3afcd40dd42a3b0e009622f1c1, type: 2}
-  eyeHeight: 1
-  walkSpeed: 1.5
   reach: 2
   mouseLook: 0.12
   padLook: 140
   rideShare: 0.3
   joltBy: 0.22
   widenBy: 0.9
-  standHeight: 1.6
-  landSpeed: 3.2
-  wadeSpeed: 1.2
-  swimSpeed: 1.2
-  runs: 1.75
-  swimsHard: 1.35
-  jumpSpeed: 4.4
-  carriedRuns: 0.8
-  swimDepth: 1.25
-  swimMargin: 0.2
-  waterSettles: 2.5
-  headAbove: 0.16
-  swimCalm: 0.5
-  carried: 0.6
-  breathFor: 30
-  deepest: 25
-  climbRaft: 2.5
-  climbHull: 5
   pullFor: 0.7
-  diveOut: 3.6
-  diveUp: 3.1
-  jumpOut: 2.6
   jumpReach: 3.5
-  scramble: 0.45
-  slipRaft: 0.34
-  slipHull: 0.5
   surefooted: 0
 --- !u!1 &3293181329649000
 GameObject:
@@ -3776,6 +3750,9 @@ MonoBehaviour:
   seed: 1
   brokenCliff: {fileID: 2100000, guid: b3101a9eabc4844498c0ec4ec649482b, type: 2}
   cliffRock: {fileID: 2100000, guid: 05ef51c1fde709443925e2959c83ebe2, type: 2}
+  gorgeFalls: {fileID: 2100000, guid: 0593b2139636940bfb6cf92294d8101f, type: 2}
+  gorgeWater: {fileID: 2100000, guid: 5dd53a06ec25a4d79a9cfcdf85e5dfc1, type: 2}
+  gorgeThings: {fileID: 2100000, guid: afc0a44a0049147dab1686619ef1e554, type: 2}
   fallsWater: {fileID: 2100000, guid: 7a7d69f30ebd04b468673fd97a03b451, type: 2}
   fallsMist: {fileID: 2100000, guid: 6d72963b1bcc045268761860fe907ee6, type: 2}
   cliffBirds: {fileID: 2100000, guid: d60b2ba6b164f89f4feb7e8fe4c3ff5e, type: 2}

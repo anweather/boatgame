@@ -96,12 +96,17 @@ public sealed class BoatStep
 
     public bool CrewRowing => Mathf.Abs(CrewStroke) > 0.01f;
 
-    public bool HearTheWheel(float dt)
+    public bool HearTheWheel(BoatDesign design, float dt)
     {
+        float lever = 0f;
         foreach (var s in Crew)
-            if (s.HasTiller) return Orders.Hear(s.Throttle, Sails, dt);
-        Orders.Hear(0f, Sails, dt);
-        return false;
+            if (s.HasTiller)
+            {
+                lever = s.Throttle;
+                break;
+            }
+        bool sail = Orders.Hear(lever, Sails, dt), oars = Orders.HearTheOars(WheelOrders.OrdersTheOars(design) && !tied ? lever : 0f, dt);
+        return sail || oars;
     }
 
     public void SetAll(float set)
@@ -126,57 +131,24 @@ public sealed class BoatStep
         ConeOnLine = BendsOnTheCone(design, body.TransformPoint(Anchor.cleat));
     }
 
+    struct Hands
+    {
+        public float tiller, lever, port, starboard, anchoring;
+        public int buckets;
+        public bool held, backs;
+    }
+
     public bool Step(BoatDesign design, float row, float throttle, float steer, int bailing, bool manned, float dt)
     {
         var wind = windAt(body.Position);
         if (WheelOrders.SailsFrom(design)) Orders.Work(Sails, SailHeld, dt);
-        float tiller = 0f, lever = 0f, portHands = 0f, starboardHands = 0f;
-        bool held = false;
-        int buckets = 0;
-        float anchoring = 0f;
-        foreach (var s in Crew)
-        {
-            anchoring += s.Anchoring;
-            if (s.HasTiller) { held = true; tiller += s.Steer; lever = s.Throttle; }
-            portHands += s.OarPort;
-            starboardHands += s.OarStarboard;
-            if (s.Bailing) buckets++;
-        }
-        float perSide = Mathf.Max(1f, design.rowers * 0.5f), helm = steer;
+        var hands = HandsAtWork();
+        bool blades = Oars.Bladed, wheelBacks = Orders.OarsBack && hands.held && Mathf.Abs(hands.port) + Mathf.Abs(hands.starboard) < 0.01f;
+        if (wheelBacks) (hands.port, hands.starboard) = WheelOrders.Backed(hands.tiller);
+        hands.backs = wheelBacks;
+        SteerAndRow(design, hands, blades, row, steer, dt);
 
-        bool blades = Oars.Bladed;
-        if (blades || design.crewedOars)
-        {
-            int pullers = 0;
-            foreach (var s in Crew)
-                if (Mathf.Abs(s.OarPort) + Mathf.Abs(s.OarStarboard) > 0.01f) pullers++;
-            bool rowing = Mathf.Abs(row) > 0.01f;
-            Oars.manned = pullers > 0 || rowing;
-            perSide = Mathf.Max(1, pullers);
-            if (blades && !rowing) steer = 0f;
-        }
-        CrewStroke = 0f;
-        float oarTurn = 0f;
-        if (design.crewedOars)
-        {
-            CrewStroke = Mathf.Clamp((portHands + starboardHands) * 0.5f / perSide, -1f, 1f);
-            oarTurn = Mathf.Clamp((portHands - starboardHands) * 0.5f / perSide, -1f, 1f);
-        }
-
-        if (held) Rudder.Turn(tiller, dt);
-        else if (Mathf.Abs(oarTurn) > 0.01f) Rudder.Turn(oarTurn, dt);
-        Rudder.angle = Mathf.MoveTowards(Rudder.angle, Mathf.Clamp(Rudder.set + helm * Rudder.Most, -Rudder.Most, Rudder.Most), 90f * dt);
-        Oars.port = Mathf.Clamp(row + steer * 0.6f + portHands / perSide, -1f, 1f);
-        Oars.starboard = Mathf.Clamp(row - steer * 0.6f + starboardHands / perSide, -1f, 1f);
-        if (!blades && Mathf.Abs(row) < 0.01f && Mathf.Abs(steer) > 0.01f && body.Velocity.magnitude < 0.6f)
-        {
-            Oars.port = steer * 0.7f;
-            Oars.starboard = -steer * 0.7f;
-        }
-        if ((blades && design.wheel || CrewRowing && design.crewedOars) && Oars.manned)
-            Oars.SteerBy(Rudder.angle / Rudder.Most, Mathf.Abs(Vector3.Dot(body.Velocity - hull.WaterVelocity, body.Forward)), !blades);
-
-        Bilge.bailers = bailing + buckets + (CrewBail(design) ? 1 : 0);
+        Bilge.bailers = bailing + hands.buckets + (CrewBail(design) ? 1 : 0);
         Bilge.ported = Ports(design, dt);
         if (design.awash) DampedInTheWater(body, design, hull.SteadyFlow);
         Bilge.Step(body, hull, dt);
@@ -187,22 +159,92 @@ public sealed class BoatStep
         Rudder.Apply(body, hull.WaterVelocity);
         if (design.fins != null)
             foreach (var f in design.fins) f.Apply(body, hull.WaterVelocity, seaHeightAt);
-        BendOn(design, anchoring);
-        if (ConeOnLine) SeaAnchor.Step(body, Mathf.Clamp(anchoring, -1f, 1f), seaHeightAt, dt);
-        else Anchor.Step(body, Mathf.Clamp(anchoring, -1f, 1f), bedAt, dt);
+        BendOn(design, hands.anchoring);
+        if (ConeOnLine) SeaAnchor.Step(body, Mathf.Clamp(hands.anchoring, -1f, 1f), seaHeightAt, dt);
+        else Anchor.Step(body, Mathf.Clamp(hands.anchoring, -1f, 1f), bedAt, dt);
         Moor();
-        Motor.throttle = Mathf.Clamp(throttle + lever, -1f, 1f);
+        Motor.throttle = Mathf.Clamp(throttle + hands.lever, -1f, 1f);
         Motor.Apply(body, seaHeightAt, Rudder.angle);
-        Windage(design, wind);
+        foreach (var s in Sails) s.Spilled = !manned || s.SheetParted;
+        Windage(design, wind, manned);
         Oars.HoldFloor(body, WaterlineOf(design), hull.WaterVelocity, wind, dt);
+        return MastGives(design, PushedBySails(wind, manned, dt), dt);
+    }
+
+    Hands HandsAtWork()
+    {
+        var hands = new Hands();
+        foreach (var s in Crew)
+        {
+            hands.anchoring += s.Anchoring;
+            if (s.HasTiller)
+            {
+                hands.held = true;
+                hands.tiller += s.Steer;
+                hands.lever = s.Throttle;
+            }
+            hands.port += s.OarPort;
+            hands.starboard += s.OarStarboard;
+            if (s.Bailing) hands.buckets++;
+        }
+        return hands;
+    }
+
+    int Pullers()
+    {
+        int pullers = 0;
+        foreach (var s in Crew)
+            if (Mathf.Abs(s.OarPort) + Mathf.Abs(s.OarStarboard) > 0.01f) pullers++;
+        return pullers;
+    }
+
+    void SteerAndRow(BoatDesign design, in Hands hands, bool blades, float row, float steer, float dt)
+    {
+        float perSide = Mathf.Max(1f, design.rowers * 0.5f), helm = steer;
+        if (blades || design.crewedOars)
+        {
+            int pullers = Pullers();
+            bool rowing = Mathf.Abs(row) > 0.01f;
+            Oars.manned = pullers > 0 || rowing || hands.backs;
+            perSide = Mathf.Max(1, pullers);
+            if (blades && !rowing) steer = 0f;
+        }
+        CrewStroke = 0f;
+        float oarTurn = 0f;
+        if (design.crewedOars)
+        {
+            CrewStroke = Mathf.Clamp((hands.port + hands.starboard) * 0.5f / perSide, -1f, 1f);
+            oarTurn = Mathf.Clamp((hands.port - hands.starboard) * 0.5f / perSide, -1f, 1f);
+        }
+
+        if (hands.held) Rudder.Turn(hands.tiller, dt);
+        else if (Mathf.Abs(oarTurn) > 0.01f) Rudder.Turn(oarTurn, dt);
+        Rudder.angle = Mathf.MoveTowards(Rudder.angle, Mathf.Clamp(Rudder.set + helm * Rudder.Most, -Rudder.Most, Rudder.Most), 90f * dt);
+        Oars.port = Mathf.Clamp(row + steer * 0.6f + hands.port / perSide, -1f, 1f);
+        Oars.starboard = Mathf.Clamp(row - steer * 0.6f + hands.starboard / perSide, -1f, 1f);
+        if (!blades && Mathf.Abs(row) < 0.01f && Mathf.Abs(steer) > 0.01f && body.Velocity.magnitude < 0.6f)
+        {
+            Oars.port = steer * 0.7f;
+            Oars.starboard = -steer * 0.7f;
+        }
+        if ((blades && design.wheel || CrewRowing && design.crewedOars) && Oars.manned && !hands.backs)
+            Oars.SteerBy(Rudder.angle / Rudder.Most, Mathf.Abs(Vector3.Dot(body.Velocity - hull.WaterVelocity, body.Forward)), !blades);
+    }
+
+    float PushedBySails(Vector3 wind, bool manned, float dt)
+    {
         float pushed = 0f;
         foreach (var s in Sails)
         {
-            s.Spilled = !manned || s.SheetParted;
+            s.Flaps = !manned;
             s.Apply(body, wind, dt);
             pushed = Mathf.Max(pushed, s.Carried.magnitude);
         }
+        return pushed;
+    }
 
+    bool MastGives(BoatDesign design, float pushed, float dt)
+    {
         float bending = MastBroken ? 0f : pushed * design.MastArm;
         mastLoad = Mathf.Lerp(mastLoad, bending, Mathf.Clamp01(dt / 0.4f));
         MastStrain = MastStrength > 0f ? mastLoad / MastStrength : 0f;
@@ -212,11 +254,11 @@ public sealed class BoatStep
     public const float AirDensity = 1.225f;
     public Vector3 WindageForce { get; private set; }
 
-    void Windage(BoatDesign d, Vector3 wind)
+    void Windage(BoatDesign d, Vector3 wind, bool manned)
     {
         float set = 0f;
         foreach (var s in Sails)
-            if (s.area > 0f) set = Mathf.Max(set, s.set);
+            if (manned && s.area > 0f) set = Mathf.Max(set, s.set);
         var apparent = wind - body.Velocity;
         apparent.y = 0f;
         var ahead = Vector3.ProjectOnPlane(body.Forward, Vector3.up);

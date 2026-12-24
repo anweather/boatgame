@@ -61,9 +61,9 @@ public class NetVoice : MonoBehaviour
         }
     }
 
-    public static void Configure(AudioSource source, bool horn)
+    public static void Configure(AudioSource source, bool horn, float reach = Far, float full = Near)
     {
-        float near = horn ? HornNear : Near, far = horn ? HornFar : Far;
+        float near = horn ? HornNear : full, far = horn ? HornFar : reach;
         source.spatialBlend = 1f;
         source.dopplerLevel = 0f;
         source.spread = 60f;
@@ -71,7 +71,7 @@ public class NetVoice : MonoBehaviour
         source.rolloffMode = AudioRolloffMode.Custom;
         source.minDistance = near;
         source.maxDistance = far;
-        source.volume = Settings.Voices;
+        source.volume = Settings.Voices * NewSounds.Unlifted;
         source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, horn ? HornCurve() : Voices.Curve(near, far, Steep));
     }
 
@@ -166,11 +166,24 @@ public class NetVoice : MonoBehaviour
         else VivoxService.Instance.UnmuteInputDevice();
     }
 
+    static float Reach(NetSailor ear, NetSailor speaker, out float full)
+    {
+        full = Near;
+        var boat = ear != null ? ear.Aboard : null;
+        if (boat == null) return Far;
+        bool rooms = ShipWalk.Walks(boat.design);
+        float reach = DeckVoice.Between(DeckVoice.On, boat, ear.Place, speaker.Aboard, speaker.Place, rooms);
+        full = DeckVoice.NearOf(reach, ear.Place, speaker.Place, rooms);
+        return reach;
+    }
+
     void Match()
     {
         var bodies = new Dictionary<string, NetSailor>();
+        NetSailor ear = null;
         foreach (var p in FindObjectsByType<NetSailor>(FindObjectsSortMode.None))
-            if (!p.IsOwner && p.IsSpawned && !string.IsNullOrEmpty(p.SignInId)) bodies[p.SignInId] = p;
+            if (p.IsOwner) ear = p;
+            else if (p.IsSpawned && !string.IsNullOrEmpty(p.SignInId)) bodies[p.SignInId] = p;
 
         int others = 0, placed = 0;
         foreach (var person in People().ToList())
@@ -187,19 +200,24 @@ public class NetVoice : MonoBehaviour
                 }
                 continue;
             }
+            float reach = Reach(ear, body, out float full);
             if (meter == null)
             {
                 var tap = person.CreateVivoxParticipantTap("Voice");
                 if (tap == null) continue;
-                Configure(tap.GetComponent<AudioSource>(), body.Horn);
+                Configure(tap.GetComponent<AudioSource>(), body.Horn, reach, full);
                 meter = tap.AddComponent<VoiceMeter>();
                 meter.horn = body.Horn;
+                meter.reach = reach;
+                meter.full = full;
                 taps[person.PlayerId] = meter;
             }
-            if (meter.horn != body.Horn)
+            if (meter.horn != body.Horn || meter.reach != reach || meter.full != full)
             {
                 meter.horn = body.Horn;
-                Configure(meter.GetComponent<AudioSource>(), body.Horn);
+                meter.reach = reach;
+                meter.full = full;
+                Configure(meter.GetComponent<AudioSource>(), body.Horn, reach, full);
             }
             var anchor = body.VoiceAnchor;
             if (meter.transform.parent != anchor)
@@ -208,7 +226,8 @@ public class NetVoice : MonoBehaviour
                 meter.transform.localPosition = Vector3.zero;
             }
             var heard = meter.GetComponent<AudioSource>();
-            if (heard != null && heard.volume != Settings.Voices) heard.volume = Settings.Voices;
+            float loud = Settings.Voices * NewSounds.Unlifted;
+            if (heard != null && heard.volume != loud) heard.volume = loud;
             meter.Speaking = person.SpeechDetected;
             meter.Who = NetWords.Talker(body.OwnerClientId, Unity.Netcode.NetworkManager.ServerClientId);
             placed++;

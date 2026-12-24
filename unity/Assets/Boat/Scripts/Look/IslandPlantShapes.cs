@@ -15,9 +15,12 @@ public static partial class IslandPlantShapes
 
     static readonly Levels Tree = new Levels { whole = 24f, low = 210f, far = 1500f, shadow = true };
     static readonly Levels Wood = new Levels { whole = 20f, low = 130f, far = 2600f, shadow = true };
+    static readonly Levels CutTree = new Levels { whole = 24f, low = 100f, far = 1500f, shadow = true };
+    static readonly Levels CutWood = new Levels { whole = 20f, low = 90f, far = 2600f, shadow = true };
     static readonly Levels Great = new Levels { whole = 45f, low = 260f, far = 2600f, shadow = true };
     static readonly Levels Small = new Levels { whole = 26f, low = 170f, far = 900f, shadow = true };
     static readonly Levels Shrub = new Levels { whole = 22f, low = 120f, far = 520f, shadow = true };
+    static readonly Levels Harp = new Levels { whole = 10f, low = 70f, far = 520f, shadow = true };
     static readonly Levels Herb = new Levels { whole = 13f, low = 60f, far = 260f };
     static readonly Levels Carpet = new Levels { whole = 9f, low = 40f, far = 170f };
     static readonly Levels Sheet = new Levels { whole = 9f, low = 42f, far = 230f };
@@ -35,10 +38,10 @@ public static partial class IslandPlantShapes
         IslandPlant.Hibiscus => new Levels { whole = 14f, low = 110f, far = 520f, shadow = true },
         IslandPlant.Taro => Herb,
         IslandPlant.Raincup => Herb,
-        IslandPlant.ButtressTree => Tree,
+        IslandPlant.ButtressTree => CutLeaves.On ? CutTree : Tree,
         IslandPlant.BrowsedTree => Tree,
         IslandPlant.TreeFern => new Levels { whole = 11f, low = 110f, far = 900f, shadow = true },
-        IslandPlant.CloudHarp => Shrub,
+        IslandPlant.CloudHarp => Harp,
         IslandPlant.StiltTree => Tree,
         IslandPlant.Nipa => Small,
         IslandPlant.TideLily => Herb,
@@ -65,10 +68,10 @@ public static partial class IslandPlantShapes
         IslandPlant.Aloe => Herb,
         IslandPlant.Tumbleweed => Herb,
         IslandPlant.Vane => new Levels { whole = 24f, low = 80f, far = 260f, shadow = true },
-        IslandPlant.Breadfruit => Wood,
+        IslandPlant.Breadfruit => CutLeaves.On ? CutWood : Wood,
         IslandPlant.TallBreadfruit => Great,
-        IslandPlant.Candlenut => Wood,
-        IslandPlant.HillTree => Wood,
+        IslandPlant.Candlenut => CutLeaves.On ? CutWood : Wood,
+        IslandPlant.HillTree => CutLeaves.On ? CutWood : Wood,
         IslandPlant.UncutTree => Great,
         IslandPlant.Ironwood => new Levels { whole = 22f, low = 130f, far = 2600f, shadow = true },
         IslandPlant.Pandanus => new Levels { whole = 18f, low = 110f, far = 1400f, shadow = true },
@@ -76,6 +79,7 @@ public static partial class IslandPlantShapes
         IslandPlant.HillBush => new Levels { whole = 12f, low = 70f, far = 420f, shadow = true },
         IslandPlant.SwordGrass => new Levels { whole = 10f, low = 50f, far = 240f },
         IslandPlant.WoodFern => new Levels { whole = 9f, low = 42f, far = 120f },
+        IslandPlant.WallFern => new Levels { whole = 7f, low = 38f, far = 150f },
         IslandPlant.Ginger => new Levels { whole = 11f, low = 50f, far = 150f },
         IslandPlant.SeatStone => Stone,
         IslandPlant.PickingPole => Shrub,
@@ -174,6 +178,7 @@ public static partial class IslandPlantShapes
         IslandPlant.HillBush => 3,
         IslandPlant.SwordGrass => 3,
         IslandPlant.WoodFern => 3,
+        IslandPlant.WallFern => 3,
         IslandPlant.VergeFlower => 3,
         IslandPlant.TallBreadfruit => 1,
         IslandPlant.UncutTree => 1,
@@ -182,7 +187,12 @@ public static partial class IslandPlantShapes
         _ => 2,
     };
 
-    public static ForestShapes.Shape Make(IslandPlant k, int shape, Level level) => k switch
+    public static bool Barked(IslandPlant k) => k is IslandPlant.Oak or IslandPlant.Hawthorn or IslandPlant.FanTree or IslandPlant.ButtressTree or IslandPlant.BrowsedTree or IslandPlant.StiltTree or IslandPlant.TreeMallow or IslandPlant.RedPine
+        or IslandPlant.UmbrellaThorn or IslandPlant.JarTree or IslandPlant.DeadThorn or IslandPlant.Breadfruit or IslandPlant.TallBreadfruit or IslandPlant.Candlenut or IslandPlant.HillTree or IslandPlant.UncutTree or IslandPlant.Ironwood or IslandPlant.Pandanus or IslandPlant.Hibiscus;
+
+    public static ForestShapes.Shape Make(IslandPlant k, int shape, Level level) => PlantBrush.Drawn(level == Level.Whole, () => Made(k, shape, level));
+
+    static ForestShapes.Shape Made(IslandPlant k, int shape, Level level) => k switch
     {
         IslandPlant.Oak => Oak(shape, level),
         IslandPlant.Hawthorn => Hawthorn(shape, level),
@@ -200,7 +210,7 @@ public static partial class IslandPlantShapes
         IslandPlant.Marram => Marram(shape, level),
         IslandPlant.FanTree => FanTree(shape, level),
         IslandPlant.Hibiscus => Hibiscus(shape, level),
-        IslandPlant.Taro => Taro(shape, level),
+        IslandPlant.Taro => CutLeaves.On ? CutTaro(shape, level) : Taro(shape, level),
         IslandPlant.SpiderLily => SpiderLily(shape, level),
         IslandPlant.Husks => Husks(shape, level),
         IslandPlant.Raincup => Raincup(shape, level),
@@ -257,6 +267,7 @@ public static partial class IslandPlantShapes
         IslandPlant.HillBush => HillBush(shape, level),
         IslandPlant.SwordGrass => SwordGrass(shape, level),
         IslandPlant.WoodFern => WoodFern(shape, level),
+        IslandPlant.WallFern => WallFern(shape, level),
         IslandPlant.Ginger => Ginger(shape, level),
         IslandPlant.VergeFlower => VergeFlower(shape, level),
         IslandPlant.SeatStone => SeatStone(shape, level),

@@ -26,36 +26,49 @@ herd, its stands as dots, its water blue; the pack and its lair red; landings wh
 
 1: a third of the way. 2: just gone, the bright end the way it went. 3: two and a half minutes later. 4: ten prints close.
 
+## In play (#1633, #1635, behind `-legends`)
+
+Filmed on the ashore bench (`tools/ashore-bench/README.md`, "The legends filmed") from a sailor's eyes: the game's own
+shaders and sums; the sea, the deck, the mate and the birds' paint are the bench's stand-ins.
+
+![the shadow over a hump, over a sailor and up the hill, over a deck, and the white streak](shadow-in-play.jpg)
+
+Films: `film-hill.mp4`, `film-beach.mp4`, `film-deck.mp4` (800 m off: over the island, then half a minute later over you).
+
+![the prints close, by the sea, by the stream, under the lantern trees, from beside, and where it lay](tracks-in-play.jpg)
+
+Films: `film-found.mp4` (they come one after another), `film-follow.mp4` (to the stream, along it and up over the hill).
+
 ## What each world holds, seeds 1 to 20
 
 The first island named for the shadow and the tracks is the nearest to home. A night is a game day of 20 minutes.
 
 | seed | islands with the shadow | nearest, km | passes there in 60 h | islands of tracks | nearest, km | of its 30 nights | dinosaurs, km | land, ha | made | the ship's row, m |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 5 | 54 | 11 | 4 | 60 | 1 4 8 11 14 17 18 22 26 28 | 71 | 54 |  | 96 |
-| 2 | 9 | 56 | 16 | 5 | 78 | 2 3 8 10 12 17 20 23 24 29 30 | 86 | 32 |  | 106 |
-| 3 | 0 |  |  | 1 | 76 | 5 7 9 14 17 18 21 25 29 | 120 | 77 |  | 172 |
-| 4 | 1 | 111 | 8 | 3 | 98 | 2 3 7 9 12 16 20 23 26 29 30 | 101 | 97 | made | 92 |
-| 5 | 1 | 106 | 24 | 1 | 123 | 2 3 7 11 12 16 18 23 26 28 30 | 73 | 60 |  | 188 |
-| 6 | 2 | 73 | 16 | 5 | 95 | 4 8 11 14 16 19 23 25 28 30 | 51 | 79 |  | 100 |
-| 7 | 8 | 78 | 15 | 27 | 99 | 4 7 10 13 15 19 23 24 28 | 65 | 144 |  | 94 |
-| 8 | 0 |  |  | 3 | 73 | 2 4 6 10 12 16 18 22 26 27 | 108 | 174 | made | 170 |
-| 9 | 0 |  |  | 2 | 90 | 4 6 10 14 17 18 23 25 29 | 77 | 51 |  | 124 |
-| 10 | 0 |  |  | 7 | 61 | 5 7 10 13 17 19 21 24 29 | 120 | 104 |  | 98 |
-| 11 | 0 |  |  | 2 | 118 | 4 6 10 13 17 20 23 24 27 | 89 | 125 | made | 100 |
-| 12 | 1 | 72 | 9 | 7 | 68 | 2 4 7 9 13 16 19 21 25 28 | 116 | 79 | made | 190 |
-| 13 | 0 |  |  | 3 | 86 | 2 5 8 10 14 16 18 23 26 29 | 65 | 57 |  | 94 |
-| 14 | 4 | 114 | 14 | 11 | 78 | 5 7 10 13 17 19 23 25 28 | 104 | 165 | made | 150 |
-| 15 | 0 |  |  | 3 | 63 | 4 8 10 13 17 20 22 25 29 30 | 50 | 38 | made | 134 |
-| 16 | 16 | 47 | 18 | 2 | 77 | 1 4 7 10 14 15 18 22 25 29 30 | 72 | 26 | made | 78 |
-| 17 | 0 |  |  | 11 | 99 | 4 6 11 13 16 19 21 24 28 | 75 | 37 |  | 202 |
-| 18 | 1 | 61 | 10 | 9 | 84 | 1 5 6 11 14 16 20 22 25 28 30 | 102 | 91 |  | 162 |
-| 19 | 2 | 48 | 21 | 2 | 93 | 4 8 10 12 17 18 23 26 28 | 91 | 61 | made | 112 |
-| 20 | 0 |  |  | 0 |  |  | 74 | 85 | made | 188 |
+| 1 | 5 | 54 | 26 | 4 | 60 | 1 4 8 11 14 17 18 22 26 28 | 71 | 54 |  | 96 |
+| 2 | 9 | 56 | 21 | 5 | 78 | 2 3 8 10 12 17 20 23 24 29 30 | 86 | 32 |  | 106 |
+| 3 | 1 | 72 | 16 | 1 | 76 | 5 7 9 14 17 18 21 25 29 | 120 | 77 |  | 172 |
+| 4 | 1 | 111 | 10 | 3 | 98 | 2 3 7 9 12 16 20 23 26 29 30 | 101 | 97 | made | 92 |
+| 5 | 1 | 106 | 29 | 1 | 123 | 2 3 7 11 12 16 18 23 26 28 30 | 73 | 60 |  | 188 |
+| 6 | 2 | 73 | 29 | 5 | 95 | 4 8 11 14 16 19 23 25 28 30 | 51 | 79 |  | 100 |
+| 7 | 8 | 78 | 26 | 27 | 99 | 4 7 10 13 15 19 23 24 28 | 65 | 144 |  | 94 |
+| 8 | 1 | 86 | 44 | 3 | 73 | 2 4 6 10 12 16 18 22 26 27 | 108 | 174 | made | 170 |
+| 9 | 1 | 47 | 28 | 2 | 90 | 4 6 10 14 17 18 23 25 29 | 77 | 51 |  | 124 |
+| 10 | 1 | 91 | 27 | 7 | 61 | 5 7 10 13 17 19 21 24 29 | 120 | 104 |  | 98 |
+| 11 | 1 | 43 | 10 | 2 | 118 | 4 6 10 13 17 20 23 24 27 | 89 | 125 | made | 100 |
+| 12 | 1 | 72 | 12 | 7 | 68 | 2 4 7 9 13 16 19 21 25 28 | 116 | 79 | made | 190 |
+| 13 | 1 | 97 | 26 | 3 | 86 | 2 5 8 10 14 16 18 23 26 29 | 65 | 57 |  | 94 |
+| 14 | 4 | 114 | 16 | 10 | 78 | 7 10 13 17 19 23 25 28 | 104 | 165 | made | 150 |
+| 15 | 1 | 38 | 13 | 3 | 63 | 4 8 10 13 17 20 22 25 29 30 | 50 | 38 | made | 134 |
+| 16 | 16 | 47 | 54 | 2 | 77 | 1 4 7 10 14 15 18 22 25 29 30 | 72 | 26 | made | 78 |
+| 17 | 1 | 50 | 3 | 11 | 99 | 4 6 11 13 16 19 21 24 28 | 75 | 37 |  | 202 |
+| 18 | 1 | 61 | 23 | 9 | 84 | 1 5 6 11 14 16 20 22 25 28 30 | 102 | 91 |  | 162 |
+| 19 | 2 | 48 | 44 | 2 | 93 | 4 8 10 12 17 18 23 26 28 | 91 | 61 | made | 112 |
+| 20 | 1 | 55 | 49 | 0 |  |  | 74 | 85 | made | 188 |
 
-- **The shadow** is in 11 worlds of 20: in the other nine no bird mountain is strange enough (0.55). It passes the nearest
-  one once in 4.1 hours of play, not two: half the hours of the day are under a deck of cloud, and it needs two minutes of
-  sun. Asking every half hour instead of every hour only brought it to 3.1.
+- **The shadow** is in every world since #1633: where no bird mountain is strange enough (0.55) it passes the strangest one.
+  Half of a game's day is a stretch, and it passes once in 2.4 hours of play on the mean of the twenty; seed 17's island lies
+  under cloud and has it once in 20.
 - **The tracks** are in 19 worlds of 20, always by a stream: no lantern moss island in them has a tarn.
 - **The dinosaurs** are in all of them.
 

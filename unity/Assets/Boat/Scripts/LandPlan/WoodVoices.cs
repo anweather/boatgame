@@ -10,6 +10,7 @@ public sealed class WoodVoices
     public const float Cell = 8f, HeardWithin = 40f, Near = 9f, Fills = 14f, Stirs = 0.8f, Full = 11f;
 
     readonly Dictionary<long, float[]> cells = new();
+    readonly Dictionary<long, WoodVoices> beside = new();
 
     public struct Heard
     {
@@ -60,6 +61,7 @@ public sealed class WoodVoices
         IslandPlant.BrushTree => (Voice.Leaves, 1.4f),
         IslandPlant.BackThicket => (Voice.Leaves, 0.8f),
         IslandPlant.TeaBush => (Voice.Leaves, 0.3f),
+        IslandPlant.WallFern => (Voice.Fronds, 0.2f),
         IslandPlant.LightningTree => (Voice.Needles, 1f),
         IslandPlant.GlassPipes => (Voice.Needles, 0.6f),
         IslandPlant.CrustedThorn => (Voice.Needles, 0.6f),
@@ -91,6 +93,16 @@ public sealed class WoodVoices
         return w;
     }
 
+    public void Beside(int x, int z, WoodVoices low)
+    {
+        if (low == null) beside.Remove(Key(x, z));
+        else beside[Key(x, z)] = low;
+    }
+
+    static readonly float[] none = new float[Count];
+
+    float[] LowAt(int i, int j) => beside.TryGetValue(Key(Mathf.FloorToInt(i * Cell / PlantSquares.Wide), Mathf.FloorToInt(j * Cell / PlantSquares.Wide)), out var low) && low.cells.TryGetValue(Key(i, j), out var held) ? held : none;
+
     public static float Worked(Voice voice, float wind) => PlantFields.Step(stirsFrom[(int)voice] * Stirs, Full, wind);
 
     public void At(Vector2 local, float wind, Heard[] into)
@@ -100,14 +112,16 @@ public sealed class WoodVoices
         for (int j = j0 - reach; j <= j0 + reach; j++)
             for (int i = i0 - reach; i <= i0 + reach; i++)
             {
-                if (!cells.TryGetValue(Key(i, j), out var held)) continue;
+                var low = beside.Count == 0 ? none : LowAt(i, j);
+                if (!cells.TryGetValue(Key(i, j), out var held)) held = none;
+                if (held == none && low == none) continue;
                 var middle = new Vector2((i + 0.5f) * Cell, (j + 0.5f) * Cell);
                 float away = (middle - local).magnitude;
                 if (away >= HeardWithin) continue;
                 float share = (1f - away / HeardWithin) / (1f + away * away / (Near * Near));
                 for (int v = 0; v < Count; v++)
                 {
-                    float here = held[v] * share;
+                    float here = (held[v] + low[v]) * share;
                     into[v].loud += here;
                     into[v].from += middle * here;
                 }

@@ -33,4 +33,29 @@ public class GrassBuilderTests
         Assert.AreEqual(whole.tris, b.tris.ToArray());
         Assert.Less(keptBytes, 4096, "no garbage once the lists have grown");
     }
+
+    [Test]
+    public void OnlyGroundWhereNoBladeCanGrowIsLeftOut()
+    {
+        var plan = IslandPlan.Home(1);
+        int n = plan.GridPoints(out float step);
+        var heights = new float[n * n];
+        var colors = new Color32[n * n];
+        for (int k = 0; k < n * n; k++) heights[k] = 1f + 3f * (k % n % 9) / 8f;
+        var eye = plan.village + new Vector2(30f, 25f);
+        var some = GrassPlan.Near(plan, heights, colors, n, step, eye, 20f);
+        for (int k = 0; k < n * n; k++) heights[k] += 6f;
+        var all = GrassPlan.Near(plan, heights, colors, n, step, eye, 20f);
+        var kept = new System.Collections.Generic.HashSet<(float, float)>();
+        foreach (var v in some.verts) kept.Add((v.x, v.z));
+        var today = plan.Grown == null ? Vector2.zero : plan.AnchorShift;
+        int left = 0;
+        foreach (var v in all.verts)
+        {
+            if (kept.Contains((v.x, v.z))) continue;
+            left++;
+            Assert.LessOrEqual(LandLook.GreenAt(new Vector2(v.x, v.z) - today, v.y - 6f, 1f), GrassPlan.GreenFrom, "a blade could stand there");
+        }
+        Assert.Greater(left, 20);
+    }
 }

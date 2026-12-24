@@ -23,7 +23,7 @@ public class ShipInPlayTests
         }
     }
 
-    static string Shape(ShipStory s) => $"{s.Age} {s.Name} [{string.Join(",", s.Gifts)}] {s.Paid} {s.Yard}";
+    static string Shape(ShipStory s) => $"{s.Age} {s.Name} [{string.Join(",", s.Gifts)}]";
 
     [Test]
     public void HerStoryRunsFromNewToLivedInToTheLastNightAndIsKept()
@@ -54,7 +54,7 @@ public class ShipInPlayTests
         var s = ShipStory.Parse(text);
         Assert.AreEqual(ShipStory.FirstName, s.Name);
         if (text == null || !text.StartsWith("1;G")) Assert.AreEqual(Shape(new ShipStory()), Shape(s));
-        else Assert.AreEqual("LivedIn GREYLAG [bells] 5 bone", Shape(s));
+        else Assert.AreEqual("LivedIn GREYLAG [bells]", Shape(s));
     }
 
     [Test]
@@ -74,26 +74,21 @@ public class ShipInPlayTests
         foreach (var k in ShipMade.Keepsakes) s.CallAt(k.gift);
         s.Call("WWWWWWWWWWWWWWWWWWWW");
         s.BeforeTheLastVoyage(true);
-        for (int i = 0; i < 9; i++) s.PayAPiece("chalk");
         Assert.LessOrEqual(System.Text.Encoding.UTF8.GetByteCount(s.Text), 125);
         Assert.AreEqual(Shape(s), Shape(ShipStory.Parse(s.Text)));
     }
 
     [Test]
-    public void EachPiecePaidForAtOneYardStandsOnItsSlip()
+    public void EachPiecePaidForStandsOnTheSlipAndHerStoryKeepsNoCountOfThem()
     {
         var s = new ShipStory();
-        Assert.IsFalse(s.OnTheSlip);
-        for (int i = 0; i < ShipStory.PiecesInAll; i++)
-        {
-            Assert.IsTrue(s.PayAPiece("bone"));
-            Assert.IsFalse(s.PayAPiece("chalk"), "half a ship in each of two yards");
-            Assert.AreEqual((ShipStage)i, s.SlipDress().stage);
-        }
-        Assert.IsFalse(s.PayAPiece("bone"), "a sixth piece");
-        s.LeaveTheSlip();
-        Assert.IsFalse(s.OnTheSlip);
+        for (int paid = 1; paid <= 5; paid++) Assert.AreEqual((ShipStage)(paid - 1), s.SlipDress(paid).stage);
+        Assert.IsTrue(s.SlipDress(5).sailsSet);
+        Assert.AreEqual("2;GREYLAG;;0", s.Text);
     }
+
+    [Test]
+    public void AnOlderStoryIsReadButForItsCountOfPieces() => Assert.AreEqual("LivedIn GREYLAG [bells,knot]", Shape(ShipStory.Parse("1;GREYLAG;bells,knot;0;3;bone")));
 
     [Test]
     public void SheLiesOnTheSlipBowUpItWithHerKeelBlocksOnTheGround()
@@ -258,7 +253,7 @@ public class ShipInPlayTests
         return false;
     }
 
-    static readonly string[] Boards = { CityLooks.ShipTrodden, CityLooks.ShipBoard, CityLooks.OldPlank };
+    static readonly string[] Boards = { CityLooks.DeckWood, CityLooks.DeckWoodTrod, CityLooks.ShipTrodden, CityLooks.ShipBoard, CityLooks.OldPlank };
 
     [Test]
     public void FireWetAndHolesLieOnHerNewPlanks()
@@ -281,7 +276,7 @@ public class ShipInPlayTests
         foreach (var (what, y, aft, fore) in new[] { ("the main deck", ShipPlan.MainDeck, -8.4f, 8.3f), ("the wheel deck", ShipPlan.WheelDeck, -13.7f, -8.6f), ("the fore deck", ShipPlan.ForeDeck, 8.5f, 13f) })
             Met(what, boards.Where(p => Mathf.Abs(p.y - y) < 0.05f && p.z > aft && p.z < fore));
         Met("the lower deck", l.parts.Find(p => p.room == ShipRooms.Lower && !p.shut).skins.Where(k => Boards.Contains(k.look)).SelectMany(k => Points(k, 0.25f)).Where(p => Mathf.Abs(p.y - ShipPlan.LowerDeck) < 0.05f));
-        foreach (var m in ShipPlan.Masts) Met(m.name, l.parts.Find(p => p.name == $"mast {m.index}" && !p.far).skins.Where(k => k.look == CityLooks.Pole).SelectMany(k => Points(k, 0.3f)));
+        foreach (var m in ShipPlan.Masts) Met(m.name, l.parts.Find(p => p.name == $"mast {m.index}" && !p.far).skins.Where(k => k.look == CityLooks.RaftPole).SelectMany(k => Points(k, 0.3f)));
         var side = new List<Vector3>();
         for (float z = -13.2f; z < 13f; z += 0.23f)
             for (float y = HullPlan.BottomAt(ShipPlan.Lines, z) + 0.15f; y < ShipParts.SideTop(z) - 0.1f; y += 0.19f)

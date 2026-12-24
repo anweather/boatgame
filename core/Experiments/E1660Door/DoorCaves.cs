@@ -49,7 +49,7 @@ public sealed class DoorCaves
     public float Hollow(Vector3 p)
     {
         if (p.y > 36f || p.y < Floor) return -9f;
-        float most = -9f;
+        float most = DoorFall.Hollow(p);
         foreach (var c in all)
         {
             float x = p.x - c.at.x, z = p.z - c.at.y;
@@ -63,7 +63,7 @@ public sealed class DoorCaves
         return most;
     }
 
-    public bool Within(Vector3 p, float reach) => p.y < 35f + reach && all.Any(c => new Vector2(p.x - c.at.x, p.z - c.at.y).magnitude < 21f + reach);
+    public bool Within(Vector3 p, float reach) => p.y < 35f + reach && (DoorFall.Hollow(p) > -9f || all.Any(c => new Vector2(p.x - c.at.x, p.z - c.at.y).magnitude < 21f + reach));
 
     public void Asked(System.Func<float, float, DoorBody> body, System.Action<string> say)
     {

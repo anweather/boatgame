@@ -26,6 +26,15 @@ public static class WallSets
         }
     }
 
+    public static string PrintOf(string folder)
+    {
+        var print = RockKept.Print.New();
+        var files = Directory.GetFiles(folder, "*.walls");
+        System.Array.Sort(files, System.StringComparer.Ordinal);
+        foreach (string file in files) print.Add(File.ReadAllBytes(file));
+        return print.Said();
+    }
+
     public static WallPiece[] Read(Stream packed)
     {
         using var open = new GZipStream(packed, CompressionMode.Decompress);

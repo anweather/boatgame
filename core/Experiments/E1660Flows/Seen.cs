@@ -26,6 +26,7 @@ public static class Seen
         stand.y = Mathf.Max(0.6f, of.TopAt(stand.x, stand.z)) + Standing;
         var all = new List<(string, Vector3, Vector3)> { ("far", Raft(600f, 80f), middle), ("mid", Raft(200f, 35f), middle), ("near", Raft(40f, 8f), foot + Vector3.up * (0.45f * tall)), ("foot", stand, foot + side * 4f - o * 10f + Vector3.up * (0.42f * tall)), ("close", foot + o * 20f + Vector3.up * 5f, foot + Vector3.up * 7f), ("beside", foot + o * 14f + side * 22f + Vector3.up * 6f, foot + side * 16f + Vector3.up * 8f) };
         all.Add(("sixty", Raft(60f, 10f), middle));
+        all.Add(("four", Raft(400f, 60f), middle));
         for (int k = 0; k < Frames; k++) all.Add(($"walk{k:00}", Raft(600f - 500f * k / (Frames - 1), 30f), middle));
         return all;
     }
@@ -35,7 +36,7 @@ public static class Seen
         var bench = new IsleBench(isle, of);
         foreach (var (name, eye, at) in Eyes(isle, of))
         {
-            if (only == "all" && name is "close" or "beside" or "sixty" || only == "all" && name.StartsWith("walk") || only != "all" && !only.Split(',').Contains(name)) continue;
+            if (only == "all" && name is "close" or "beside" or "sixty" or "four" || only == "all" && name.StartsWith("walk") || only != "all" && !only.Split(',').Contains(name)) continue;
             bench.Lay(eye);
             bench.Write(Path.Combine(folder, name), eye, at);
             var milk = default(Vector4);

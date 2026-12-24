@@ -40,13 +40,9 @@ public class Footprints : MonoBehaviour
     Vector3[] places = new Vector3[0];
     float[] heights = new float[0];
     Vector3[] velocities = new Vector3[0];
-    readonly List<Vector3> verts = new();
-    readonly List<Vector2> uvs = new();
-    readonly List<Color> colors = new();
-    readonly List<Vector2> times = new();
-    static readonly int NowId = Shader.PropertyToID("_PrintNow"), LifeId = Shader.PropertyToID("_PrintLife"), FadesId = Shader.PropertyToID("_PrintFades"), WashesId = Shader.PropertyToID("_PrintWashes");
+    readonly PrintQuads quads = new();
+    static readonly int NowId = Shader.PropertyToID("_PrintNow"), LifeId = Shader.PropertyToID("_PrintLife"), FadesId = Shader.PropertyToID("_PrintFades"), WashesId = Shader.PropertyToID("_PrintWashes"), BlownId = Shader.PropertyToID("_PrintBlown"), SmoothedId = Shader.PropertyToID("_PrintSmoothedIn");
     public int Rebuilt { get; private set; }
-    readonly List<int> tris = new();
 
     void OnEnable()
     {
@@ -72,6 +68,8 @@ public class Footprints : MonoBehaviour
         Book.most = most;
         float now = GameClock.Time;
         float dt = GameClock.Step;
+        var wind = theSea.InScene;
+        if (RunningSandStep.On && wind != null) Book.blown += RunningSand.Running(wind.weather.WindSpeed) * dt;
         seen.Clear();
         var me = Crews.Here;
         if (me != null) Walk(Mine, me.transform.position, !me.Aboard && !me.Swimming && !me.InAir && !me.Diving, now, dt);
@@ -98,7 +96,10 @@ public class Footprints : MonoBehaviour
             material.SetFloat(LifeId, life);
             material.SetFloat(FadesId, fades);
             material.SetFloat(WashesId, washes);
+            material.SetFloat(BlownId, Book.blown);
+            material.SetFloat(SmoothedId, RunningSand.SmoothedIn);
             var rp = new RenderParams(material) { worldBounds = mesh.bounds, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false, layer = gameObject.layer };
+            DrawsTold.Tell("footprints", rp, mesh, 0, 1);
             Graphics.RenderMesh(rp, mesh, 0, Matrix4x4.identity);
         }
     }
@@ -175,46 +176,19 @@ public class Footprints : MonoBehaviour
 
     void Rebuild(float now)
     {
-        verts.Clear();
-        uvs.Clear();
-        colors.Clear();
-        times.Clear();
-        tris.Clear();
+        quads.Clear();
         Rebuilt++;
         var soft = SandPatch.Instance;
         foreach (var p in Book.prints)
         {
             if (p.sand <= 0f || soft != null && soft.Shows(p.at)) continue;
-            var right = Vector3.Cross(p.up, p.forward).normalized;
-            var lift = p.up * 0.012f;
-            var back = p.at - p.forward * (length * 0.5f) + lift;
-            var front = p.at + p.forward * (length * 0.5f) + lift;
-            var side = right * (width * 0.5f);
-            int k = verts.Count;
-            verts.Add(back - side);
-            verts.Add(back + side);
-            verts.Add(front + side);
-            verts.Add(front - side);
-            float l = p.left ? 1f : 0f, r = 1f - l;
-            uvs.Add(new Vector2(l, 0f));
-            uvs.Add(new Vector2(r, 0f));
-            uvs.Add(new Vector2(r, 1f));
-            uvs.Add(new Vector2(l, 1f));
-            var c = new Color(1f, 1f, 1f, p.sand);
-            var t = new Vector2(p.made, float.IsNaN(p.taken) ? -1f : p.taken);
-            for (int j = 0; j < 4; j++)
-            {
-                colors.Add(c);
-                times.Add(t);
-            }
-            tris.Add(k); tris.Add(k + 2); tris.Add(k + 1);
-            tris.Add(k); tris.Add(k + 3); tris.Add(k + 2);
+            quads.Add(p.at, p.forward, p.up, length, width, 0.012f, p.left, new Color(p.blown, 1f, 1f, p.sand), new Vector2(p.made, float.IsNaN(p.taken) ? -1f : p.taken));
         }
         mesh.Clear();
-        mesh.SetVertices(verts);
-        mesh.SetUVs(0, uvs);
-        mesh.SetColors(colors);
-        mesh.SetUVs(1, times);
-        mesh.SetTriangles(tris, 0, true);
+        mesh.SetVertices(quads.verts);
+        mesh.SetUVs(0, quads.uvs);
+        mesh.SetColors(quads.colors);
+        mesh.SetUVs(1, quads.times);
+        mesh.SetTriangles(quads.tris, 0, true);
     }
 }

@@ -84,7 +84,12 @@ public sealed class ShipMadeShown
         wanted = true;
     }
 
-    static Work Worked(ShipDress d) => new() { laid = ShipLaid.Of(d), sails = System.Array.ConvertAll(ShipPlan.Masts, m => ShipSailPaint.Picture(d, m)) };
+    static Work Worked(ShipDress d)
+    {
+        var laid = ShipLaid.Of(d);
+        foreach (var p in laid.parts) KitPaintings.Ahead(p.skins.ConvertAll(k => k.look).FindAll(look => !PaintingKept.Has(look)));
+        return new() { laid = laid, sails = System.Array.ConvertAll(ShipPlan.Masts, m => ShipSailPaint.Picture(d, m)) };
+    }
 
     void Make()
     {
@@ -128,7 +133,7 @@ public sealed class ShipMadeShown
         }
         if (skin < p.skins.Count)
         {
-            var r = KitDrawn.Skin(into.root.transform, p.name, p.skins[skin], false);
+            var r = KitDrawn.Skin(into.root.transform, p.name, p.skins[skin], false, homely: false);
             if (r != null)
             {
                 r.forceRenderingOff = true;

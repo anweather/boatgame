@@ -2,14 +2,19 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum StandBy { Other, Palms, Forest, Plants, Flora, Own }
+
 public sealed class Stand
 {
     public string name;
     public readonly List<(ForestShapes.Shape shape, float to)> levels = new();
     public Vector4 tint = FloraPalette.ShaderTint(null);
     public float undersides, foot = 0.35f;
-    public bool shadow, alike, farOnly;
+    public bool shadow, alike, barked;
+    public StandBy by;
+    public int trunk;
     public (float lets, float wax, bool twoFaced) leaves;
+    public Vector4? palm;
     public readonly List<Matrix4x4> places = new();
 
     public Stand(string name, params (ForestShapes.Shape shape, float to)[] levels)

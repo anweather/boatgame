@@ -12,9 +12,9 @@ public static class EveningDoorTool
 
     static (System.Collections.Generic.List<PlacedIsland> placed, System.Collections.Generic.List<Vector3> handMade, WorldSites sites) WorldOf(int seed)
     {
-        var handMade = new IslandWorld(IslandWorld.Current.Options.WithEveningDoor(true)).HandMade(seed);
+        var handMade = IslandWorld.Current.HandMade(seed);
         var placed = IslandLayout.All(seed, handMade);
-        var sites = WorldSites.Make(seed, placed, eveningDoor: true);
+        var sites = WorldSites.Make(seed, placed);
         sites.LayWays(handMade);
         return (placed, handMade, sites);
     }
@@ -26,7 +26,6 @@ public static class EveningDoorTool
             Console.WriteLine("evening-door place <from seed> <to seed> | evening-door chart <folder> <seed> ...");
             return 1;
         }
-        IslandWorld.Current.GrowHome(true);
         if (args[1] == "chart")
         {
             Directory.CreateDirectory(args[2]);

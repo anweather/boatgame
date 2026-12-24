@@ -1,0 +1,257 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UnityEngine;
+
+// The crew's book of shores in play (-somebody-knows; KnownShores), kept by the machine that keeps the world and sent whole to every other as it changes and every ResendsEvery seconds, so one who joins later has it too; in the save through ShoresKept. As anybody of the crew comes within Lands of an island's shore, that island's people, or the seat at its view, are given the nearest shore the crew's chart does not say it has walked (KnownIsles, on a low worker), and half way to it one of six things is laid (HalfWay). It answers the talk (KnownHere). It marks a thing met when somebody of the crew is within Meets of it, and does what a hand does to one (Does): the cask opened, the hatch reached, a fish taken, the canoe taken in tow and brought home, where they know whose it is.
+public sealed class SomebodyKnows : MonoBehaviour
+{
+    public const float LooksEvery = 1f, SendsEvery = 10f, Lands = 700f, Meets = 130f, WhaleMeets = 1500f, HomeWithin = 90f, RaftReach = 25f, ShipReach = 60f, SeesFrom = 12000f;
+    public const int HalfWayRows = 155;
+    public const float ShortOf = 600f;
+    public const string RumasCanoe = "That is Ruma's. See the knot.";
+
+    public static SomebodyKnows Instance { get; private set; }
+
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    public readonly KnownShores book = new();
+    public KnownIsles Isles { get; private set; }
+
+    Task<KnownIsles> laying;
+    Task<(ShoreTold told, string thing, Vector2 at, float turn)> asking;
+    readonly List<Vector2> crew = new();
+    readonly HashSet<long> walked = new();
+    float nextLook, nextSend;
+    int sent = -1;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Forget()
+    {
+        Shared.ShoresTold = null;
+        Shared.ShoreDone = null;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Begin()
+    {
+        if (!SomebodyKnowsSwitch.On || Instance != null) return;
+        var go = new GameObject("Somebody knows");
+        go.AddComponent<SomebodyKnows>();
+        go.AddComponent<HalfWayShown>();
+        go.AddComponent<SeatsAtViews>();
+        Debug.Log("SHORES somebody always knows one, and something lies half way");
+        MenuRows.Place(HalfWayRows, true, add =>
+        {
+            if (Instance == null || Castaway.Instance == null || !Castaway.Instance.CanSkip || Instance.NextThing() is not { } thing) return;
+            add($"Sail to what lies half way: {HalfWay.Things[thing.thing]}", () => Instance.SailTo(thing));
+        });
+    }
+
+    ThingMet NextThing()
+    {
+        if (Isles == null) return null;
+        foreach (var m in book.Things)
+            if (m.stage == ThingMet.Lies) return m;
+        return null;
+    }
+
+    void SailTo(ThingMet thing)
+    {
+        var from = Isles.Of(thing.from)?.centre ?? World.HomeCentre;
+        var way = World.Offset(from, thing.at).normalized;
+        var start = World.InScene(World.Wrap(thing.at - way * ShortOf));
+        Castaway.Instance.SkipTo(new Vector3(start.x, 0.2f, start.y), Quaternion.LookRotation(new Vector3(way.x, 0f, way.y), Vector3.up), true);
+    }
+
+    void Awake()
+    {
+        Instance = this;
+        ShoresKept.Text = book.Text;
+        Shared.ShoresTold = text =>
+        {
+            if (!Shared.Keeper) book.Take(text);
+        };
+        Shared.ShoreDone = Does;
+        KnownHere.From = From;
+        KnownHere.Numbered = book.Numbered;
+        KnownHere.Overheard = () => book.Overheard;
+        KnownHere.Overhears = evening =>
+        {
+            book.Overheard = evening;
+            book.Changed();
+        };
+        KnownHere.Whose = Whose;
+    }
+
+    void OnDestroy()
+    {
+        if (Instance != this) return;
+        Instance = null;
+        ShoresKept.Text = null;
+        Shared.ShoresTold = null;
+        Shared.ShoreDone = null;
+        KnownHere.Reset();
+    }
+
+    ShoreTold From(Vector2 world) => Isles?.Nearest(world, Lands) is { } isle ? book.From(isle.key) : null;
+
+    string Whose(Vector2 world)
+    {
+        var canoe = book.Thing(System.Array.IndexOf(HalfWay.Things, HalfWay.Canoe));
+        return canoe is { stage: ThingMet.Done } && World.Distance(world, World.HomeCentre) < 900f ? RumasCanoe : null;
+    }
+
+    static int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+
+    void Update()
+    {
+        using var cost = Cost.Of("SomebodyKnows.Update");
+        if (Isles == null)
+        {
+            Lay();
+            return;
+        }
+        if (Isles.seed != Seed)
+        {
+            Isles = null;
+            return;
+        }
+        if (!Shared.Keeper) return;
+        if (ShoresKept.Loaded != null)
+        {
+            var read = book.Take(ShoresKept.Loaded);
+            ShoresKept.Loaded = null;
+            if (read is KnownShores.ReadAs.Newer or KnownShores.ReadAs.WillNotRead) Debug.Log($"SAVE the shores told would not read ({read}): forgotten");
+        }
+        if (GameClock.Reached(nextLook))
+        {
+            nextLook = GameClock.Next(LooksEvery);
+            Look();
+        }
+        if (!Shared.Together || !Shared.Joined || book.Changes == sent && !GameClock.Reached(nextSend)) return;
+        sent = book.Changes;
+        nextSend = GameClock.Next(SendsEvery);
+        Shared.Send.ShoresText(book.Text());
+    }
+
+    void Lay()
+    {
+        if (laying == null)
+        {
+            int seed = Seed;
+            var pace = Pace.Settings;
+            if (!MadeIslandsInPlay.On) return;
+            laying = LowWork.OutOfSight(() => new KnownIsles(seed, pace));
+        }
+        if (!laying.IsCompleted) return;
+        if (laying.IsFaulted)
+        {
+            Debug.LogException(laying.Exception);
+            enabled = false;
+            return;
+        }
+        Isles = laying.Result;
+        laying = null;
+    }
+
+    void Look()
+    {
+        crew.Clear();
+        if (Crews.Here != null) crew.Add(Flat(Crews.Here.transform.position));
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) crew.Add(Flat(c.Feet));
+        foreach (var m in book.Things)
+        {
+            float within = HalfWay.Things[m.thing] == HalfWay.Whale ? WhaleMeets : Meets;
+            foreach (var at in crew)
+                if (World.Distance(at, m.at) < within && book.Comes(m, ThingMet.Met)) Debug.Log($"SHORES half way: {HalfWay.Things[m.thing]}");
+        }
+        if (asking != null)
+        {
+            if (!asking.IsCompleted) return;
+            if (asking.IsFaulted) Debug.LogException(asking.Exception);
+            else Hear(asking.Result);
+            asking = null;
+            return;
+        }
+        foreach (var at in crew)
+            if (Isles.Nearest(at, Lands) is { } isle && Ask(isle)) return;
+    }
+
+    static Vector2 Flat(Vector3 scene) => World.Wrap(World.Of(new Vector2(scene.x, scene.z)));
+
+    bool Ask(KnownIsles.Isle isle)
+    {
+        var chart = CrewChart.Instance != null ? CrewChart.Instance.Chart : null;
+        if (chart == null) return false;
+        walked.Clear();
+        foreach (var c in chart.islands)
+            if (c.Value.Best >= Charted.Landed) walked.Add(c.Key);
+        var known = book.From(isle.key);
+        if (known != null && !walked.Contains(known.to)) return false;
+        var isles = Isles;
+        var been = new HashSet<long>(walked);
+        var given = book.Given();
+        var boat = CrewChart.Slowest();
+        float hour = theSky.Here ? theSky.HourAt(GameClock.World, World.InScene(isle.centre)) : 12f, reach = boat == AskBoat.Ship ? ShipReach : RaftReach;
+        bool whales = WhalesSwitch.On;
+        asking = LowWork.Run(() =>
+        {
+            var told = isles.Next(isle, been, boat, reach, hour, TalkSettings.Default);
+            if (told == null) return (null, null, Vector2.zero, 0f);
+            var (thing, at, turn) = isles.Way(told, given, whales);
+            return (told, thing, at, turn);
+        });
+        return true;
+    }
+
+    void Hear((ShoreTold told, string thing, Vector2 at, float turn) next)
+    {
+        if (next.told == null) return;
+        if (book.From(next.told.from) is { } known && known.to == next.told.to) return;
+        var told = book.Hears(next.told);
+        if (next.thing != null) book.Lays(told, System.Array.IndexOf(HalfWay.Things, next.thing), next.at, next.turn);
+        Debug.Log($"SHORES told: {KnownHere.Words("home", told)} Half way {next.thing ?? "only the sea"}");
+    }
+
+    public void Hand(int thing, string boat, Vector3 scene)
+    {
+        if (Shared.Crew) Shared.Send.ShoreDeed(thing, boat, World.Of(scene));
+        else Does(thing, boat, World.Of(scene));
+    }
+
+    void Does(int thing, string boat, Vector3 world)
+    {
+        if (!Shared.Keeper || book.Thing(thing) is not { } m) return;
+        string what = HalfWay.Things[thing];
+        if (what == HalfWay.Canoe)
+        {
+            if (m.stage >= ThingMet.Done) return;
+            m.at = World.Wrap(new Vector2(world.x, world.z));
+            m.boat = m.boat == boat ? "" : boat;
+            book.Comes(m, ThingMet.Used);
+            book.Changed();
+            Debug.Log($"SHORES the canoe is {(m.boat.Length > 0 ? "in tow" : "let go")}");
+            return;
+        }
+        if (what is HalfWay.Whale or HalfWay.Seals || !book.Comes(m, ThingMet.Used)) return;
+        var things = LooseThings.Instance;
+        if (things == null) return;
+        var kind = what == HalfWay.Cask ? LooseKind.Cloth : what == HalfWay.Mast ? LooseKind.Mould : LooseKind.Fish;
+        var at = World.InScene(world);
+        var turn = Quaternion.Euler(0f, m.turn, 0f);
+        things.DropAt(things.MakeNew(kind, at, turn), at, turn, Vector3.zero);
+        Debug.Log($"SHORES a hand took something from {what}");
+    }
+
+    public void Towed(ThingMet m, Vector3 scene)
+    {
+        if (!Shared.Keeper) return;
+        m.at = World.Wrap(World.Of(new Vector2(scene.x, scene.z)));
+        var home = IslandPlan.Home(Seed);
+        if (World.Distance(m.at, home.DockHead) > HomeWithin) return;
+        m.boat = "";
+        book.Comes(m, ThingMet.Done);
+        Debug.Log("SHORES the canoe is home");
+    }
+}

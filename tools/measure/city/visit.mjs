@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { startGame, stopGames } from '../../lib/machine.mjs';
+import { startGame, stopGames, oldGame, playing } from '../../lib/machine.mjs';
 import { take } from '../../lib/lock.mjs';
 
 const usage = 'node tools/measure/city/visit.mjs <folder> [--size 2560x1440] [--minutes 60] [--at <theme>:<seed>] [--sail-in <theme>:<seed> [--ship] [--film] [--hurry]] [--night <h>] [--no-windows]';
@@ -23,7 +23,7 @@ mkdirSync(folder, { recursive: true });
 rmSync(log, { force: true });
 await take('visit.mjs');
 const asked = sailIn ? ['-sail-in', sailIn, '-sail-in-measure', folder, ...(ship ? ['-sail-in-ship'] : []), ...(film ? ['-sail-in-film'] : []), ...(hurry ? ['-sail-in-hurry'] : [])] : ['-city-visit', folder, '-city-weigh', ...(at ? ['-city-visit-at', at] : []), ...(flag('--night', '') ? ['-city-visit-night', flag('--night', '')] : []), ...(args.includes('--no-windows') ? ['-no-windows'] : [])];
-const child = startGame(['-made-islands', '-aboard', ...asked, '-logFile', log, '-screen-width', width, '-screen-height', height, '-screen-fullscreen', '0'], { saves: 'visit' });
+const child = startGame(playing(oldGame, ['-made-islands', '-aboard', ...asked, '-logFile', log, '-screen-width', width, '-screen-height', height, '-screen-fullscreen', '0']), { saves: 'visit' });
 const began = Date.now();
 let text = '';
 while (Date.now() - began < minutes * 60000) {

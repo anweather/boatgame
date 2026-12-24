@@ -31,7 +31,13 @@ public partial class LooseThings : MonoBehaviour
     public Loose Hauling => hauling;
     public bool Landed(int id) => landed.Contains(id);
 
-    void Awake() => Instance = this;
+    [System.NonSerialized] public FindsLying finds;
+
+    void Awake()
+    {
+        Instance = this;
+        finds = gameObject.AddComponent<FindsLying>();
+    }
 
     void OnDestroy()
     {
@@ -274,6 +280,12 @@ public partial class LooseThings : MonoBehaviour
         PlaceStill(x, at, turn);
     }
 
+    public void LaidByTheSea(Loose x, Vector3 at, float yaw)
+    {
+        var turn = Quaternion.Euler(0f, yaw, 0f);
+        LieStill(x, at + Vector3.up * (Lies(x) + 0.03f), x.Kind == LooseKind.Log ? turn * Quaternion.Euler(90f, 0f, 0f) : turn);
+    }
+
     public void LetGoOfAll()
     {
         mine[0] = mine[1] = null;
@@ -364,13 +376,17 @@ public partial class LooseThings : MonoBehaviour
         LooseKind.Mast => 0.13f,
         LooseKind.Flax => Flax.BundleThick * 0.4f,
         LooseKind.Torch => Torches.HeadThick * 0.5f,
+        LooseKind.LidLamp => LidLampShape.High * 0.5f,
         LooseKind.Mould => Moulds.Height * 0.5f,
         LooseKind.Resin => Haul.ResinSize * 0.375f,
         LooseKind.Fish => Haul.FishThick * 0.4f,
         LooseKind.Timber => Haul.TimberRadius,
         LooseKind.Coconut => CarriedParts.NutSize * 0.44f,
+        LooseKind.Parcel => CarriedParts.ParcelHigh * 0.5f,
         LooseKind.RaftMat => CarriedParts.MatThick * 0.5f,
         LooseKind.RackPoles or LooseKind.ShelterRoll => CarriedParts.BundleThick * 0.4f,
+        LooseKind.Cloth => CarriedParts.ClothThick * 0.5f,
+        >= LooseKind.MarusSail and <= LooseKind.KnottedWay => FoundThings.Size(x.Kind).thick * 0.5f,
         _ => RolledSailThick * 0.5f,
     };
 
@@ -493,12 +509,26 @@ public partial class LooseThings : MonoBehaviour
             if (holder != null) Carry(x, holder.Eyes, Quaternion.Euler(0f, holder.LookYaw + (x.OneHanded && holder.Deck != null ? Heading(holder.Deck) : 0f), 0f));
             else if (keeper) DropAt(x, x.transform.position, x.transform.rotation, Vector3.zero);
         }
-        if (keeper) Burn();
+        if (keeper) FireAndWater();
         if (s == null) return;
         if (building) PartHands(s, cam, keeper);
         TimberHands(s, cam, keeper);
         FlaxHands(s, cam, keeper);
+        Ladens(s, cam);
+    }
+
+    void Ladens(ILandCrew s, Camera cam)
+    {
         for (int h = 0; h < 2; h++) s.Laden[h] = mine[h] != null && mine[h].OneHanded;
+        if (cam != null) LidLamps.Hands(this, s, cam.transform);
+    }
+
+    void FireAndWater()
+    {
+        Burn();
+        if (!theSea.Here) return;
+        foreach (var x in All)
+            if (x != null && x.IsParcel && !x.Wet) x.Wet = x.transform.position.y < theSea.HeightAt(x.transform.position);
     }
 
     void Burn()
@@ -534,7 +564,7 @@ public partial class LooseThings : MonoBehaviour
                 {
                     t.RainNext = GameClock.Now + Torches.RainLooks;
                     var l = sky.WeatherAt(new Vector2(head.x, head.z));
-                    t.Rain = Mathf.Max(l.Rain, l.rainSheet);
+                    t.Rain = Mathf.Max(FallingWaterStep.WetAt(head), Mathf.Max(l.Rain, l.rainSheet));
                 }
                 t.Flame = Torches.Rained(t.Flame, t.Rain, GameClock.Step);
                 if (t.Flame <= 0f) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TORCH {0} died in the rain ({1:0.00}) at {2:0.0} s of the world's clock", x.Id, t.Rain, GameClock.World));

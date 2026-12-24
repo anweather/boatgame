@@ -84,6 +84,7 @@ public sealed class SmallPlaceShown : MonoBehaviour
         Hang(place.doors, DoorsWithin);
         Hang(place.rooms, RoomsWithin);
         foreach (var lamp in place.landing) Tie(lamp.at);
+        SeatsLaid.Lay(this, place.rests, transform.localToWorldMatrix);
     }
 
     void Hang(List<SmallPlace.Lamp> lamps, float within)
@@ -91,7 +92,7 @@ public sealed class SmallPlaceShown : MonoBehaviour
         if (lamps.Count == 0) return;
         var hung = HomeVillageLamps.Hang(drawn, lamps.ConvertAll(l => (transform.TransformPoint(l.at), l.wide)));
         hung.within = within;
-        hung.lit = () => Lit(hour());
+        hung.litBy = () => Lit(hour());
     }
 
     void Tie(Vector3 lamp)
@@ -205,7 +206,7 @@ public sealed class SmallPlaceShown : MonoBehaviour
         p.go = root.gameObject;
         p.go.SetActive(false);
         if (p.painted)
-            foreach (var k in p.skins) KitDrawn.Skin(root, p.name, k, false);
+            KitDrawn.Skins(root, p.name, p.skins, false);
         else
         {
             var mesh = new KitMesh();
@@ -270,6 +271,7 @@ public sealed class SmallPlaceShown : MonoBehaviour
 
     void OnDestroy()
     {
+        SeatsLaid.Take(this);
         LetFireGo();
         foreach (var c in upper) HighFloors.Drop(c);
         foreach (var f in GetComponentsInChildren<MeshFilter>(true))

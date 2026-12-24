@@ -1,5 +1,6 @@
 global _Afterglow vec4 1
 global _Air vec4 1
+global _AirAloft vec4 1
 global _AmbientBottom vec3 1
 global _AmbientTop vec3 1
 global _CirrusCombed float 1
@@ -12,6 +13,7 @@ global _CloudCoverage float 1
 global _CloudDensity float 1
 global _CloudFluff float 1
 global _CloudFrame float 1
+global _CloudFreshSoft float 1
 global _CloudGold vec4 1
 global _CloudHistoryValid float 1
 global _CloudLand4 vec4 4
@@ -34,7 +36,6 @@ global _CloudViewTan vec2 1
 global _CloudViewUp vec3 1
 global _CloudWind vec4 1
 global _CloudWindDir vec2 1
-global _CloudsFromPass float 1
 global _FarHaze vec4 256
 global _FlashColor vec4 1
 global _FlashPlace vec4 1
@@ -53,6 +54,7 @@ global _Night vec4 1
 global _NightGlow vec3 1
 global _PeakCap vec4 1
 global _PeakCapAt vec4 1
+global _PeakCapGroundAt vec4 1
 global _PeakCapReach vec4 1
 global _PeakCapWay vec4 1
 global _PoleStar vec4 1
@@ -76,6 +78,8 @@ global _StarPointer2 vec4 1
 global _StarTurnX vec3 1
 global _StarTurnY vec3 1
 global _StarTurnZ vec3 1
+global _StormAfar vec4 3
+global _StormAfarWay vec4 1
 global _StormMurk float 1
 global _SunColor vec3 1
 global _SunDim float 1
@@ -96,6 +100,7 @@ global unity_MatrixVP mat4 1
 texture _AtmoMulti 2d
 texture _AtmoTransmittance 2d
 texture _BenchCap 2d
+texture _BenchCapBegins 2d
 texture _BenchClouds 2d
 texture _BenchSky 2d
 texture _BlitTexture 2d
@@ -117,4 +122,5 @@ texture _CloudTraced 2d
 texture _CloudWander 2d
 texture _CloudWarp 2d
 texture _CloudsTex 2d
+texture _PeakCapGround 2d
 texture _SkyTable 2d

@@ -6,7 +6,7 @@ using UnityEngine;
 public struct Way
 {
     public string name;
-    public bool fire, torch, horn, answered, nearer, hurry, mark, straight, quick;
+    public bool fire, torch, horn, answered, nearer, hurry, mark, straight, quick, sits, staysUp;
     public float againstTheWind, wrongGuess;
 }
 
@@ -35,6 +35,7 @@ public static class Searching
     public const float OffShore = 100f, Evening = 60f, Step = 2f, Pixel = BeachFire.Pixel, PixelsSeen = 3f;
     public const float Sailor = 1.8f, SeenPerMetreByNight = 44f, VoiceHeard = 20f, HornHeard = 170f, Together = 26f, Runs = 5.6f;
     public const float Lost = WashUpPlan.LostAfter + WashUpPlan.DarkFor + WashUpPlan.LightFor, LooksInTheWater = 120f, FireMade = 150f, FogClears = Fog.Clears, FogSees = 40f;
+    public const float SitsAgain = 5f + SittingAsks.StillFor, Eases = (Hurry.Rises + Hurry.Falls) * 0.5f;
     public const float DaySeconds = GameDay.Minutes * 60f, HourSeconds = DaySeconds / 24f, DarkFrom = 18.5f, DarkTo = 5.5f;
 
     public static readonly Air Clear = Air.Of(Air.Clear, 0f, 0f, 0.5f, 0f, 0f, 0f, 0f, Color.white);
@@ -81,6 +82,8 @@ public static class Searching
         float aimHeld = 0f;
         bool aimed = false, seen = false, clear = false;
         int step = 0;
+        bool landTold = false;
+        float standsUntil = Lost + FireMade + SitsAgain + Eases;
         while (real < Evening * 60f)
         {
             float hourNow = Mathf.Repeat(hour + world / HourSeconds, 24f);
@@ -106,7 +109,16 @@ public static class Searching
             if (way.hurry && stage < 2 && (waited <= 0f || stage == 1) && far > Hurry.Ahead(pace))
             {
                 if (step % LooksEvery == 1 || landNear < 2f * Hurry.Ahead(pace)) landNear = LandNear(p.coasts, boatAt);
-                if (landNear > Hurry.Ahead(pace)) times = HurryAshore.TopFor(way.quick, 1, landNear, float.PositiveInfinity, pace);
+                if (way.sits)
+                {
+                    if (landNear > SitTogether.LandLeft) landTold = false;
+                    if (!landTold && landNear <= SitTogether.Landfall)
+                    {
+                        if (real >= standsUntil) standsUntil = way.staysUp ? float.PositiveInfinity : real + SitsAgain + Eases;
+                        landTold = true;
+                    }
+                }
+                if (landNear > Hurry.Ahead(pace) && !(way.sits && real < standsUntil)) times = HurryAshore.TopFor(way.quick, 1, landNear, float.PositiveInfinity, pace);
             }
             float dt = Step * times;
             if (!crewKnows && !castawayKnows && !seen) nothing += Step;

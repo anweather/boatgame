@@ -4,10 +4,7 @@ using System.Collections.Generic;
 public sealed class Goofspiel : IGameBoard
 {
     public const int PlayersLeast = 2, PlayersMost = 3, Turns = Cards.Ranks;
-    public const Suit PrizeSuit = Suit.Star;
     public const int Header = 4, EachPlayer = 4;
-
-    static readonly Suit[] HandSuits = { Suit.Fish, Suit.Shell, Suit.Bird };
 
     readonly int[] prizes;
     readonly int[] held;
@@ -40,8 +37,6 @@ public sealed class Goofspiel : IGameBoard
             shown[p] = Cards.NoTally;
         }
     }
-
-    public static Suit HandSuitOf(int player) => HandSuits[player];
 
     public static int[] Ascending()
     {

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using UnityEngine;
 
 // The meteors and the rogue waves in play (D41, X23): made the first time one is cast (Meteors.Here), so nothing of it runs in a game where none is. A cast (Cast, or CastAtLook from the eyes, D7: where the look meets the sea or the ground) falls for the spell's fall (MeteorFall, seen: D24) and lands as MeteorPlay resolves it against what lies there now (MeteorTargets): into the sea a splash, steam and a ring wave the hulls ride (SeaHeightSources); onto a boat the blow on her hull at its point and a smaller ring; on land the burst alone, the chemistry cells' CellsCast waiting until the cells are in play. On the keeper the strike's harm goes to the struck boats' patches (StrikePatches over MeteorTargets.PatchesOf): it tears the deck where it lands and her side where it reaches over the rail, and its heat chars or lights the wood round it, by the patch rules; the patches' changes go to every peer as theirs do (X17), and a broken hull patch under the sea leaks (B373). Playing together (D19) a cast goes to every peer (Shared.Send.Charm) and each draws its fall; the keeper, the domain's wave master, alone resolves it and sends what it landed on and the boat's id, from which every other peer rebuilds the same strike (MeteorPlay.Rebuilt); the blow is the keeper's, who runs the boats. A rogue wave (CastWave, X23) is a wave group raised on the sea from the cast alone (RogueWave): every peer that hears the cast raises the same one, none raised with its focus on land, and puts it on the sea's list of dangers (SeaDangers, R46: its focus, as far as it rises beyond it and a wave's length more, until it is over) for a hurried passage to slow for; where its crest breaks at the ship's gunwale it throws spray up there on every peer (the rules' deckSpray, by how hard it breaks) and, on the keeper, comes aboard and soaks her patches round it, putting out what burns there (CrestAboard, PatchWeather.Crest). A meteor landing on the ice wall or a piece of drifting ice bites or shatters it on every peer alike (IceStrikes, W07). Playing together every charm's cast is one message, Shared.Send.Charm(kind, ...); a lightning charm's is Lightnings' (X24), an iceberg charm's Icebergs' (X25). METEOR and ROGUE lines in the log.
@@ -15,16 +14,13 @@ public class Meteors : MonoBehaviour
     public MeteorStrike LastStrike { get; private set; }
     public int Landed { get; private set; }
     public readonly List<MeteorStrike> Strikes = new();
-    public readonly List<WaveGroup> Rogues = new();
-    readonly Dictionary<WaveGroup, (Vector3 from, Vector3 aim, long tick, int on, ulong fate)> raisedBy = new();
-    public int CrestsAboard { get; private set; }
-    public int SoakedByCrests { get; private set; }
-    public int FiresOutByCrests { get; private set; }
-    public int Sprays { get; private set; }
-
-    public const float CrestEvery = StormsInPlay.CrestEvery, CrestReach = StormsInPlay.CrestReach, CrestBreaks = StormsInPlay.CrestBreaks;
-    public const int CrestStations = StormsInPlay.CrestStations;
-    float nextCrest;
+    RoguesInPlay waves;
+    public List<WaveGroup> Rogues => waves.Raised;
+    public int CrestsAboard => waves.CrestsAboard;
+    public int SoakedByCrests => waves.SoakedByCrests;
+    public int FiresOutByCrests => waves.FiresOutByCrests;
+    public int Sprays => waves.Sprays;
+    public int Freaks => waves.Freaks;
 
     readonly Dictionary<MeteorFlight, GameObject> rocks = new();
 
@@ -77,60 +73,15 @@ public class Meteors : MonoBehaviour
         var (spell, rules) = RulesRead();
         Patches = new StrikePatches(MeteorTargets.PatchesOf);
         Play = new MeteorPlay(spell, rules, Patches);
+        waves = new RoguesInPlay(this);
     }
 
     void OnDestroy()
     {
         if (Instance == this) Instance = null;
-        foreach (var w in Rogues) SeaDangers.Remove(w);
+        waves.Clear();
         SeaHeightSources.Clear();
         SeaHeightSources.Draw(GameClock.World);
-    }
-
-    public static float SeaAt(double x, double z) => SeaInScene.Handed.Here ? SeaInScene.Handed.HeightAt(new Vector3((float)x, 0f, (float)z)) : 0f;
-
-    public static double GroundYAt(double x, double z) => MeteorTargets.OverLand(x, z, out float ground) ? ground : SeaAt(x, z);
-
-    public const int AlongAtOnce = 64;
-    public static readonly System.Func<double, double, double> SeaHeight = (x, z) => SeaAt(x, z);
-    public static readonly MeteorAim.SeaAlong SeasAlong = SeaAlong;
-    static readonly Vector3[] alongAt = new Vector3[AlongAtOnce];
-    static readonly float[] alongHeight = new float[AlongAtOnce];
-    static readonly Vector3[] alongFlow = new Vector3[AlongAtOnce];
-
-    public static void SeaAlong(double[] x, double[] z, int n, double[] heights)
-    {
-        if (!SeaInScene.Handed.Here)
-        {
-            System.Array.Clear(heights, 0, n);
-            return;
-        }
-        for (int from = 0; from < n; from += AlongAtOnce)
-        {
-            int m = Mathf.Min(AlongAtOnce, n - from);
-            for (int i = 0; i < m; i++) alongAt[i] = new Vector3((float)x[from + i], 0f, (float)z[from + i]);
-            SeaInScene.Handed.SampleMany(alongAt, m, alongHeight, alongFlow);
-            for (int i = 0; i < m; i++) heights[from + i] = alongHeight[i];
-        }
-    }
-
-    public static void GroundYsAt(Vector3[] places, int n)
-    {
-        for (int from = 0; from < n; from += AlongAtOnce)
-        {
-            int m = Mathf.Min(AlongAtOnce, n - from);
-            if (SeaInScene.Handed.Here)
-            {
-                for (int i = 0; i < m; i++) alongAt[i] = new Vector3(places[from + i].x, 0f, places[from + i].z);
-                SeaInScene.Handed.SampleMany(alongAt, m, alongHeight, alongFlow);
-            }
-            else System.Array.Clear(alongHeight, 0, m);
-            for (int i = 0; i < m; i++)
-            {
-                var p = places[from + i];
-                places[from + i].y = MeteorTargets.OverLand(p.x, p.z, out float ground) ? ground : alongHeight[i];
-            }
-        }
     }
 
     public const int CastSent = -1, GatherBegun = -20, GatherCast = -21, GatherCancelled = -22, StormRogueSent = -30, FreakSent = -31;
@@ -167,13 +118,13 @@ public class Meteors : MonoBehaviour
         var cast = new MeteorCast(from.x, from.z, aim.x, aim.z, tick);
         if (kind == CharmKind.Wave && (on == StormRogueSent || on == FreakSent))
         {
-            Here.RaiseStorm(from, aim, tick, on == FreakSent ? FreakFate.Unpacked(boat, tick / (double)Here.TicksPerSecond) : null);
+            Here.waves.RaiseStorm(from, aim, tick, on == FreakSent ? FreakFate.Unpacked(boat, tick / (double)Here.TicksPerSecond) : null);
             return;
         }
         if (kind == CharmKind.Wave)
         {
             Here.Heards++;
-            Here.Raise(cast);
+            Here.waves.Raise(cast);
             return;
         }
         if (kind == CharmKind.Lightning)
@@ -199,7 +150,7 @@ public class Meteors : MonoBehaviour
             Debug.Log($"ROGUE cast at tick {tick} from ({from.x:0.0}, {from.z:0.0}) at ({aim.x:0.0}, {aim.z:0.0}): sent to every peer");
             return true;
         }
-        return Raise(new MeteorCast(from.x, from.z, aim.x, aim.z, tick)) != null;
+        return waves.Raise(new MeteorCast(from.x, from.z, aim.x, aim.z, tick)) != null;
     }
 
     public bool StormRogue(Vector3 focus, Vector2 wind, float hs, long risesAt, FreakFate? fate = null)
@@ -213,35 +164,12 @@ public class Meteors : MonoBehaviour
             Debug.Log($"ROGUE storm{(freak ? " freak" : "")} at ({focus.x:0.0}, {focus.z:0.0}) rising at tick {risesAt}: sent to every peer");
             return true;
         }
-        return RaiseStorm(from, way, risesAt, fate) != null;
+        return waves.RaiseStorm(from, way, risesAt, fate) != null;
     }
-
-    public static DeckBreak FreakDeck(StrikeRules r) => new(BreakingWater.Inflow, FreakWaves.ReachTimes * BreakingWater.Reach, BreakingWater.Surge, (float)r.RogueDeckSpray);
 
     public long TickNow => Play.TickAt(GameClock.World);
 
     public int TicksPerSecond => Play.Spell.TicksPerSecond;
-
-    WaveGroup RaiseStorm(Vector3 from, Vector3 way, long risesAt, FreakFate? fate = null)
-    {
-        bool freak = fate != null;
-        if (!RogueAllowedAt(from.x, from.z))
-        {
-            Debug.Log($"ROGUE storm at ({from.x:0.0}, {from.z:0.0}): its place is on land, no wave");
-            return null;
-        }
-        var wave = StormRogues.At(from.x, from.z, risesAt, way.x, way.z, from.y, Play.Spell.TicksPerSecond);
-        var r = Play.Rules;
-        var deck = freak ? FreakDeck(r) : new DeckBreak((float)r.RogueDeckInflow, (float)r.RogueDeckReach, (float)r.RogueDeckSurge, (float)r.RogueDeckSpray);
-        SeaHeightSources.Add(new RingInSea(new RingRise(wave), r.RogueShallowShare, deck, fate));
-        Rogues.Add(wave);
-        raisedBy[wave] = (from, way, risesAt, freak ? FreakSent : StormRogueSent, fate?.Packed ?? 0UL);
-        if (freak) Freaks++;
-        Debug.Log($"ROGUE storm{(freak ? " freak" : "")} raised at tick {risesAt} at ({wave.X:0.0}, {wave.Z:0.0}), the sea {from.y:0.0} m: {wave.Length:0} m long, rising {wave.StartRadius:0} m upwind, peaking {StormRogues.Height(from.y):0.0} m over the sea {StormRogues.SecondsToPeak(from.y):0} s after it rises{(fate is { } f ? $", its crest {(f.breaks ? "breaks" : "rolls under")} (odds {f.odds:0.00}), settled {f.settles - f.began:0} s after it rises" : "")}");
-        return wave;
-    }
-
-    public int Freaks { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
     static void RunningKeptInTheSave()
@@ -250,16 +178,7 @@ public class Meteors : MonoBehaviour
         FreakWaves.RaiseAgain = text => Debug.Log($"SAVE the rogue waves running read, {TakeRunning(text)} raised");
     }
 
-    public static string Running()
-    {
-        if (Instance == null) return "";
-        long now = Instance.Play.TickAt(GameClock.World);
-        var lines = new List<string>();
-        foreach (var w in Instance.Rogues)
-            if (!w.Over(now) && Instance.raisedBy.TryGetValue(w, out var r))
-                lines.Add(MeteorRules.RunningLine(r.from, r.aim, r.tick, r.on, r.fate));
-        return string.Join("\n", lines);
-    }
+    public static string Running() => Instance != null ? Instance.waves.Running(Instance.TickNow) : "";
 
     public static int TakeRunning(string text)
     {
@@ -268,77 +187,16 @@ public class Meteors : MonoBehaviour
         foreach (var line in text.Split('\n'))
         {
             if (!MeteorRules.RunningOf(line, out var from, out var aim, out long tick, out int on, out ulong fate)) continue;
-            if (Instance != null && Instance.raisedBy.Values.Any(r => r.tick == tick && r.on == on && r.from == from && r.aim == aim)) continue;
+            if (Instance != null && Instance.waves.Runs(from, aim, tick, on)) continue;
             Heard(CharmKind.Wave, from, aim, tick, on, fate);
             raised++;
         }
         return raised;
     }
 
-    static bool Gone(WaveGroup wave, long tick)
-    {
-        if (!wave.Over(tick)) return false;
-        SeaDangers.Remove(wave);
-        return true;
-    }
+    public static float SeaAt(double x, double z) => MeteorGround.SeaAt(x, z);
 
-    public static bool RogueAllowedAt(double x, double z) => !MeteorTargets.OverLand(x, z, out _);
-
-    WaveGroup Raise(MeteorCast cast)
-    {
-        var (x, z, isShort) = RogueWave.Focus(cast, Play.Rules);
-        if (!RogueAllowedAt(x, z))
-        {
-            Debug.Log($"ROGUE cast at tick {cast.Tick} at ({x:0.0}, {z:0.0}): its focus is on land, no wave");
-            return null;
-        }
-        var wave = RogueWave.Of(cast, Play.Rules, Play.Spell.TicksPerSecond);
-        var r = Play.Rules;
-        SeaHeightSources.Add(new RingInSea(new RingRise(wave), r.RogueShallowShare, new DeckBreak((float)r.RogueDeckInflow, (float)r.RogueDeckReach, (float)r.RogueDeckSurge, (float)r.RogueDeckSpray)));
-        Rogues.Add(wave);
-        raisedBy[wave] = (new Vector3((float)cast.FromX, 0f, (float)cast.FromZ), new Vector3((float)cast.AimX, 0f, (float)cast.AimZ), cast.Tick, CastSent, 0UL);
-        SeaDangers.Put(wave, new SeaDangers.Danger(SeaDangers.Kind.Wave, new Vector2((float)wave.X, (float)wave.Z), (float)wave.DangerReach, wave.EndSeconds));
-        Debug.Log($"ROGUE raised at tick {cast.Tick} from ({cast.FromX:0.0}, {cast.FromZ:0.0}): its focus ({wave.X:0.0}, {wave.Z:0.0}){(isShort ? ", short" : "")}, rising {wave.StartRadius:0} m beyond it {wave.Height * 2:0.00} m trough to crest, peaking at tick {wave.PeakTick:0} ({wave.PeakSeconds:0.0} s), over at tick {wave.EndTick}");
-        return wave;
-    }
-
-    void CrestAboard(double world)
-    {
-        var shown = PatchesShown.Instance;
-        if (shown == null || shown.Weather == null || !SeaHeightSources.CanBreak || !theSea.Here) return;
-        var ship = shown.GetComponent<Boat>();
-        if (ship == null || ship.Stowed) return;
-        var d = ship.design;
-        bool keeper = Shared.Keeper;
-        int soaked = 0, burning = shown.Burning, came = 0;
-        float hardest = 0f;
-        var hardestAt = Vector3.zero;
-        for (int s = 0; s < CrestStations; s++)
-            for (int side = -1; side <= 1; side += 2)
-            {
-                var local = StormsInPlay.Station(d.beam, d.depth, d.length, s, side);
-                var at = ship.transform.TransformPoint(local);
-                float breaking = SeaHeightSources.BreakingAt(at, world);
-                if (breaking < CrestBreaks) continue;
-                came++;
-                if (breaking > hardest)
-                {
-                    hardest = breaking;
-                    hardestAt = at;
-                }
-                if (keeper) soaked += shown.Weather.Crest(local, CrestReach * (1f + breaking));
-            }
-        if (came == 0) return;
-        float spray = SeaHeightSources.Deck.Spray * hardest;
-        if (spray > 0.5f) MeteorLooks.Splash(hardestAt, d.beam * 0.5f, spray, CrestEvery * 3f);
-        Sprays++;
-        if (!keeper) return;
-        CrestsAboard++;
-        SoakedByCrests += soaked;
-        int outed = Mathf.Max(0, burning - shown.Burning);
-        FiresOutByCrests += outed;
-        Debug.Log($"ROGUE crest aboard {ship.name} at {came} of her gunwale's points (breaking {hardest:0.00}): {soaked} patches soaked, {outed} fires put out");
-    }
+    public static double GroundYAt(double x, double z) => MeteorGround.YAt(x, z);
 
     void Hear(MeteorCast cast, int on, ulong boat)
     {
@@ -362,21 +220,13 @@ public class Meteors : MonoBehaviour
         if (eyes == null) return null;
         var from = eyes.transform.position;
         var look = eyes.transform.forward;
-        double groundAlong = GroundAlong(from, look);
-        if (!MeteorAim.Point((from.x, from.y, from.z), (look.x, look.y, look.z), SeaHeight, SeasAlong, groundAlong, out var point, out _))
+        double groundAlong = MeteorGround.Along(from, look);
+        if (!MeteorAim.Point((from.x, from.y, from.z), (look.x, look.y, look.z), MeteorGround.SeaHeight, MeteorGround.SeasAlong, groundAlong, out var point, out _))
         {
             Debug.Log("METEOR the look meets neither the sea nor the ground: no cast");
             return null;
         }
         return Cast(from, new Vector3((float)point.x, (float)point.y, (float)point.z));
-    }
-
-    public static double GroundAlong(Vector3 from, Vector3 look)
-    {
-        double along = double.NaN;
-        foreach (var hit in Physics.RaycastAll(from, look, (float)MeteorAim.Farthest, ~0, QueryTriggerInteraction.Ignore))
-            if (hit.distance > 0.6f && (double.IsNaN(along) || hit.distance < along) && hit.collider.GetComponentInParent<Boat>() == null && (Crews.Here == null || !hit.transform.IsChildOf(Crews.Here.transform))) along = hit.distance;
-        return along;
     }
 
     void Place(MeteorFlight flight, double tick)
@@ -392,49 +242,47 @@ public class Meteors : MonoBehaviour
         double world = GameClock.World;
         double tick = world * Play.Spell.TicksPerSecond;
         Looks();
-        if (rocks.Count > Play.Flying.Count)
-            using (Cost.Of("Meteors.Rocks"))
-                foreach (var gone in new List<MeteorFlight>(rocks.Keys))
-                {
-                    if (MeteorRules.Contains(Play.Flying, gone)) continue;
-                    if (rocks[gone] != null) Destroy(rocks[gone]);
-                    rocks.Remove(gone);
-                }
+        if (rocks.Count > Play.Flying.Count) DropRocks();
         using (Cost.Of("Meteors.Place"))
             foreach (var flight in Play.Flying) Place(flight, tick);
-        if (Play.Flying.Count > 0 && Shared.Keeper && Landing(Play.TickAt(world)))
-        {
-            var targets = MeteorTargets.Near(landings);
-            List<MeteorStrike> landed;
-            using (Cost.Of("Meteors.Land"))
-                landed = Play.Land(Play.TickAt(world), targets);
-            for (int i = 0; i < landed.Count; i++)
-            {
-                Show(landed[i], targets);
-                if (!Shared.Together) continue;
-                var cast = Play.LandedCasts[i];
-                var struck = landed[i].On == StrikeOn.Boat ? targets.BoatOf(landed[i].Boat) : null;
-                ulong id = struck != null && struck.Sharing.Shared != null ? struck.Sharing.Shared.Id : 0;
-                Shared.Send.Charm((int)CharmKind.Meteor, new Vector3((float)cast.FromX, 0f, (float)cast.FromZ), new Vector3((float)cast.AimX, 0f, (float)cast.AimZ), cast.Tick, (int)landed[i].On, id);
-            }
-        }
-        if (GameClock.Reached(nextCrest))
-        {
-            nextCrest = GameClock.Next(CrestEvery);
-            CrestAboard(world);
-        }
-        if (Rogues.Count > 0 && Rogues.RemoveAll(w => Gone(w, Play.TickAt(world))) > 0)
-            foreach (var w in raisedBy.Keys.Where(k => !Rogues.Contains(k)).ToList()) raisedBy.Remove(w);
+        if (Play.Flying.Count > 0 && Shared.Keeper && MeteorRules.Landings(Play, Play.TickAt(world), landings)) Land(world);
+        waves.Step(world);
         SeaHeightSources.DropOver(world);
         SeaHeightSources.Draw(world);
     }
 
-    readonly List<(double x, double z, double reach)> landings = new();
-
-    bool Landing(long tick)
+    void DropRocks()
     {
-        return MeteorRules.Landings(Play, tick, landings);
+        using var cost = Cost.Of("Meteors.Rocks");
+        foreach (var gone in new List<MeteorFlight>(rocks.Keys))
+        {
+            if (MeteorRules.Contains(Play.Flying, gone)) continue;
+            if (rocks[gone] != null) Destroy(rocks[gone]);
+            rocks.Remove(gone);
+        }
     }
+
+    void Land(double world)
+    {
+        var targets = MeteorTargets.Near(landings);
+        List<MeteorStrike> landed;
+        using (Cost.Of("Meteors.Land"))
+            landed = Play.Land(Play.TickAt(world), targets);
+        for (int i = 0; i < landed.Count; i++)
+        {
+            Show(landed[i], targets);
+            if (Shared.Together) Tell(landed[i], Play.LandedCasts[i], targets);
+        }
+    }
+
+    static void Tell(MeteorStrike strike, MeteorCast cast, MeteorTargets targets)
+    {
+        var struck = strike.On == StrikeOn.Boat ? targets.BoatOf(strike.Boat) : null;
+        ulong id = struck != null && struck.Sharing.Shared != null ? struck.Sharing.Shared.Id : 0;
+        Shared.Send.Charm((int)CharmKind.Meteor, new Vector3((float)cast.FromX, 0f, (float)cast.FromZ), new Vector3((float)cast.AimX, 0f, (float)cast.AimZ), cast.Tick, (int)strike.On, id);
+    }
+
+    readonly List<(double x, double z, double reach)> landings = new();
 
     readonly List<(MeteorStrike strike, Vector3 at)> unseen = new();
 

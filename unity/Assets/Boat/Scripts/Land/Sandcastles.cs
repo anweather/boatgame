@@ -45,7 +45,6 @@ public class Sandcastles : MonoBehaviour
     bool underChanged;
 
     public const int LooksAtOnce = 4;
-    public int Slumped { get; private set; }
 
     void OnEnable()
     {
@@ -287,7 +286,6 @@ public class Sandcastles : MonoBehaviour
         if (!LooseThings.Keeper) return;
         bool first = settled.Add(id);
         if (!Book.Settle(i, high, !first, out bool slumped) || !slumped) return;
-        Slumped++;
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SANDCASTLE castle {0} slumped, the sand under it taken away, at {1:0.0} s of the world's clock", id, GameClock.World));
     }
 

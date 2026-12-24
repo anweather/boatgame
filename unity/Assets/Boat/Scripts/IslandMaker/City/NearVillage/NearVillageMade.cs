@@ -25,13 +25,18 @@ public static class NearVillageMade
         {
             ready = () => ground != null, sightMost = SightMost, people = () => Plan.huts.Sum(h => h.household.People), folk = hour => NearVillageFolk.Placed(Plan, hour), still = NearVillageWorks.Waters,
             ways = () => Plan.ways.Select(w => (w.name, w.line, w.wide * 0.5f)).Append(("round the isle by the beach", NearIsleFinds.Round(Plan), 0.6f)), surf = () => surf(), afar = () => afar(),
-            glows = new PlaceGlow[] { new(CityLooks.HomeFlameLow, 1.15f, burns: true), new(CityLooks.HomeFlameHigh, 0.95f, burns: true) },
+            glows = new PlaceGlow[] { new(CityLooks.HomeFlameLow, 1.15f, burns: true), new(CityLooks.HomeFlameHigh, 0.95f, burns: true), new(CityLooks.HomeFire, 10f * FlamePaint.Burns, burns: true) },
         },
     };
 
     public static bool On => CommandLine.Has(Flag);
 
     public static HomeVillagePlan Plan => plan ??= from?.Invoke() ?? throw new InvalidOperationException("the near village has been handed no plan: NearIsleGround.Fill first");
+
+    public static void Handed(HomeVillagePlan p)
+    {
+        if (plan == null && from == null) plan = p;
+    }
 
     public static void Hand(Func<HomeVillagePlan> laid, ITestGround drawn, Func<IEnumerable<(Vector2[] line, float wide)>> breaks, Func<IEnumerable<(Vector3 a, Vector3 b, Vector3 c, Color colour)>> beyond)
     {
@@ -57,6 +62,7 @@ public static class NearVillageMade
         Line(p, HomeWayKind.Work, "the rope walk", 1.5f, new(WalkFrom, WalkV), new(-24f, WalkV), new(-10f, WalkV), new(6f, WalkV), new(12f, WalkV + 0.2f), new(17.6f, -27.7f), new(24.3f, -27.4f));
         Line(p, HomeWayKind.Work, "the pans' middle way", 1.1f, new(-25.6f, 20f), new(-31f, 19.4f), new(PansWay, 18.8f), new(PansWay, 4f), new(PansWay, -13.4f), new(PansWay, -21f), new(PansWay, WalkV));
         Line(p, HomeWayKind.Work, HillWay, 0.8f, HillPath);
+        if (TrailsToViews.On) Line(p, HomeWayKind.Work, NearIsleTrail.Way, NearIsleTrail.Wide, NearIsleTrail.Path);
         Line(p, HomeWayKind.Work, "the way to the far flax", 0.8f, new(23.2f, -11.4f), new(28f, -10.1f), new(40.6f, -9.8f), new(41.4f, -14f), new(41.6f, -24f));
         return p;
     }
@@ -99,6 +105,7 @@ public static class NearVillageMade
         foreach (var w in p.ways) s.ways.Add((w.line, w.wide * 0.5f));
         s.pieces.AddRange(NearVillageWorks.Of(p));
         s.pieces.AddRange(NearIsleFinds.Of(p));
+        if (TrailsToViews.On) s.pieces.AddRange(NearIsleTrail.Of(p));
         return s;
     }
 }

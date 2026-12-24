@@ -12,6 +12,7 @@ public sealed class CountryStilt : CountryHand
     const string Mangrove = StiltParts.Mangrove, Black = StiltParts.Black, Nipa = StiltParts.Nipa, Shell = StiltParts.Shell, Tannin = StiltParts.Tannin, Wax = StiltParts.Wax, Grey = StiltParts.GreyPole, Mat = StiltParts.Mat, Pale = StiltParts.Pale, Rope = CityLooks.Rope;
 
     public override string People => "stilt";
+    public override string Keeps => "Duck";
     public override string Country => "the people of the stilt city";
     public override (string name, string shown)[] Goods { get; } = new[] { ("wax candles", "0"), ("crab pots", "1"), ("nets", "2"), ("carved paddles", "3") };
     static readonly string[] makers = { "candle maker", "pot hauler", "net maker", "paddle carver" };

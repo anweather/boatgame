@@ -17,8 +17,11 @@ public sealed partial class RaisedIsland
     public MaterialPropertyBlock Shading => shading ??= new();
     public readonly List<IslandLods> lods = new();
     public Renderer[] parts;
-    public bool shown = true;
+    public bool shown = true, comesUnseen;
     public IEnumerator later, raising, colliding;
+
+    public int WorkDone => madeSteps.Count + raisedSteps + collided;
+    public static int WorkInAll => RaisingStep.ByMake.Length + 2 * RaisingStep.ByRaise.Length;
 
     public static Mesh MakeMesh(string name, Vector3[] verts, Vector3[] normals, Color[] colors, int[] tris, Vector4[] looks = null, Vector4[] overs = null, Vector4[] lichens = null)
     {

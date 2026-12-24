@@ -95,10 +95,4 @@ public static class ShipAccess
             if (a.close) return a;
         return all.Count > 0 ? all[0] : null;
     }
-
-    public static bool ForSmallBoatsOnly(IslandShape shape)
-    {
-        var best = Best(shape);
-        return best == null || (!best.close && best.row > LongestRow);
-    }
 }

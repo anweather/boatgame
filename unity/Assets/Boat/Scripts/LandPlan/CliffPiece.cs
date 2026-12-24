@@ -32,7 +32,7 @@ public sealed class CliffPiece
     static readonly float[] Slack = { 0.45f, 0.16f, 0.06f, 0.025f };
 
     public CliffKey key;
-    public Part rock, ground;
+    public Part rock, ground, core;
     public Vector3 lo, hi;
     public int raw;
 
@@ -51,7 +51,7 @@ public sealed class CliffPiece
         var tris = skin.tris.ToArray();
         var at = skin.at.ToArray();
         var edge = Edge(tris, at.Length);
-        if (of.layers != null && of.layers.page.turfToTheRim) EndTurfAtTheRim(of, skin.at, skin.tris, skin.faces, 0.25f + 0.15f * key.Cell);
+        if (of.layers != null && of.layers.page.turfToTheRim) RimTurf.EndAtTheRim(of, skin.at, skin.tris, skin.faces, 0.25f + 0.15f * key.Cell);
         for (int f = 0; f < skin.faces.Count; f++)
         {
             if (!Turf(skin.faces[f], Way(at, tris, f).normalized)) continue;
@@ -62,68 +62,8 @@ public sealed class CliffPiece
         var (some, own) = light.Now(out var from);
         var faces = new StoneFace[from.Length];
         for (int k = 0; k < from.Length; k++) faces[k] = skin.faces[from[k]];
-        if (of.layers != null && of.layers.page.turfToTheRim) EndTurfAtTheRim(of, some, own, faces, 0.25f + 0.15f * key.Cell);
+        if (of.layers != null && of.layers.page.turfToTheRim) RimTurf.EndAtTheRim(of, some, own, faces, 0.25f + 0.15f * key.Cell);
         return (some, own, faces);
-    }
-
-    const float FootMost = 4.5f, LeastTurf = 40f;
-
-    static void EndTurfAtTheRim(BrokenCliffs of, IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, IList<StoneFace> faces, float slack)
-    {
-        var low = new bool[at.Count];
-        for (int k = 0; k < low.Length; k++) low[k] = at[k].y < of.Drawn(at[k].x, at[k].z) - slack;
-        for (int f = 0; f < faces.Count; f++)
-        {
-            var face = faces[f];
-            if (face.side != RockSide.Ground || !low[tris[3 * f]] && !low[tris[3 * f + 1]] && !low[tris[3 * f + 2]]) continue;
-            face.side = RockSide.Wall;
-            faces[f] = face;
-        }
-        BareTheFoot(of, at, tris, faces);
-        DropTheSpecks(at, tris, faces);
-    }
-
-    static void BareTheFoot(BrokenCliffs of, IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, IList<StoneFace> faces)
-    {
-        for (int f = 0; f < faces.Count; f++)
-        {
-            var face = faces[f];
-            var p = (at[tris[3 * f]] + at[tris[3 * f + 1]] + at[tris[3 * f + 2]]) / 3f;
-            if (face.side != RockSide.Ground || p.y > FootMost || of.Spare(p.x, p.z).Holds(p.y) > 0.3f) continue;
-            face.side = RockSide.Heap;
-            faces[f] = face;
-        }
-    }
-
-    static void DropTheSpecks(IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, IList<StoneFace> faces)
-    {
-        var up = new int[at.Count];
-        for (int k = 0; k < up.Length; k++) up[k] = k;
-        int Root(int k)
-        {
-            while (up[k] != k) k = up[k] = up[up[k]];
-            return k;
-        }
-        for (int f = 0; f < faces.Count; f++)
-        {
-            if (faces[f].side != RockSide.Ground) continue;
-            up[Root(tris[3 * f + 1])] = Root(tris[3 * f]);
-            up[Root(tris[3 * f + 2])] = Root(tris[3 * f]);
-        }
-        var wide = new float[up.Length];
-        for (int f = 0; f < faces.Count; f++)
-            if (faces[f].side == RockSide.Ground) wide[Root(tris[3 * f])] += 0.5f * Vector3.Cross(at[tris[3 * f + 1]] - at[tris[3 * f]], at[tris[3 * f + 2]] - at[tris[3 * f]]).magnitude;
-        var seam = new bool[up.Length];
-        var all = new int[tris.Count];
-        for (int k = 0; k < all.Length; k++) all[k] = tris[k];
-        foreach (var (a, b) in Open(all).Keys) seam[Root(a)] = seam[Root(b)] = true;
-        for (int f = 0; f < faces.Count; f++)
-        {
-            var face = faces[f];
-            if (face.side != RockSide.Ground || wide[Root(tris[3 * f])] >= (seam[Root(tris[3 * f])] ? 0.5f * LeastTurf : LeastTurf)) continue;
-            face.side = RockSide.Wall;
-            faces[f] = face;
-        }
     }
 
     public const float TurfFrom = 0.7f;
@@ -139,7 +79,7 @@ public sealed class CliffPiece
         return edge;
     }
 
-    static Dictionary<(int, int), int> Open(int[] tris)
+    internal static Dictionary<(int, int), int> Open(int[] tris)
     {
         var open = new Dictionary<(int, int), int>();
         for (int k = 0; k < tris.Length; k++)
@@ -294,6 +234,11 @@ public sealed class CliffPiece
     public static Part Core(BrokenCliffs of, CliffKey key)
     {
         var (at, tris, _) = Skin(of, key, out _);
+        return Core(of, at, tris);
+    }
+
+    public static Part Core(BrokenCliffs of, Vector3[] at, int[] tris)
+    {
         var way = new Vector3[at.Length];
         for (int t = 0; t < tris.Length; t += 3)
         {

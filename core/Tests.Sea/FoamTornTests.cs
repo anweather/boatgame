@@ -5,9 +5,10 @@ using UnityEngine;
 public class FoamTornTests
 {
     [Test]
-    public void OffUnlessAsked()
+    public void OnWithNoSwitchAndLeftOutByItsName()
     {
-        Assert.That(FoamTorn.Strength(new[] { "Boat.exe" }), Is.EqualTo(0f));
+        Assert.That(FoamTorn.Strength(new[] { "Boat.exe" }), Is.EqualTo(1f));
+        Assert.That(FoamTorn.Strength(new[] { "Boat.exe", "-not", "foam-torn" }), Is.EqualTo(0f));
         Assert.That(FoamTorn.Strength(new[] { "Boat.exe", "-foam-torn" }), Is.EqualTo(1f));
         Assert.That(FoamTorn.Strength(new[] { "Boat.exe", "-foam-torn", "0.5" }), Is.EqualTo(0.5f));
         Assert.That(FoamTorn.Shown(0f).x, Is.EqualTo(0f));

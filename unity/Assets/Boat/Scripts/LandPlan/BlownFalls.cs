@@ -49,22 +49,24 @@ public static class BlownFalls
         {
             var s = c.levels[1];
             for (int k = 0; k < s.tris.Length; k += 3)
-            {
-                Vector3 a = Turned(s.at[s.tris[k]], t, aside), b = Turned(s.at[s.tris[k + 1]], t, aside), d = Turned(s.at[s.tris[k + 2]], t, aside);
-                if (Mathf.Min(a.x, Mathf.Min(b.x, d.x)) > 0f || Mathf.Max(a.x, Mathf.Max(b.x, d.x)) < 0f) continue;
-                float low = Mathf.Min(a.y, Mathf.Min(b.y, d.y)), high = Mathf.Max(a.y, Mathf.Max(b.y, d.y));
-                float ux = b.x - a.x, uy = b.y - a.y, vx = d.x - a.x, vy = d.y - a.y, det = ux * vy - vx * uy;
-                if (Mathf.Abs(det) < 1e-6f) continue;
-                for (int y = Mathf.Max(0, Mathf.CeilToInt(low / Look)); y < face.Length && y * Look <= high; y++)
-                {
-                    float px = -a.x, py = y * Look - a.y, u = (px * vy - vx * py) / det, v = (ux * py - px * uy) / det;
-                    if (u < 0f || v < 0f || u + v > 1f) continue;
-                    float off = a.z + (b.z - a.z) * u + (d.z - a.z) * v;
-                    if (Mathf.Abs(off) < WithinReach) face[y] = Mathf.Max(face[y], off);
-                }
-            }
+                Cut(face, Turned(s.at[s.tris[k]], t, aside), Turned(s.at[s.tris[k + 1]], t, aside), Turned(s.at[s.tris[k + 2]], t, aside));
         }
         return face;
+    }
+
+    static void Cut(float[] face, Vector3 a, Vector3 b, Vector3 d)
+    {
+        if (Mathf.Min(a.x, Mathf.Min(b.x, d.x)) > 0f || Mathf.Max(a.x, Mathf.Max(b.x, d.x)) < 0f) return;
+        float low = Mathf.Min(a.y, Mathf.Min(b.y, d.y)), high = Mathf.Max(a.y, Mathf.Max(b.y, d.y));
+        float ux = b.x - a.x, uy = b.y - a.y, vx = d.x - a.x, vy = d.y - a.y, det = ux * vy - vx * uy;
+        if (Mathf.Abs(det) < 1e-6f) return;
+        for (int y = Mathf.Max(0, Mathf.CeilToInt(low / Look)); y < face.Length && y * Look <= high; y++)
+        {
+            float px = -a.x, py = y * Look - a.y, u = (px * vy - vx * py) / det, v = (ux * py - px * uy) / det;
+            if (u < 0f || v < 0f || u + v > 1f) continue;
+            float off = a.z + (b.z - a.z) * u + (d.z - a.z) * v;
+            if (Mathf.Abs(off) < WithinReach) face[y] = Mathf.Max(face[y], off);
+        }
     }
 
     static Vector3 Turned(Vector3 p, in Thread t, Vector2 aside)

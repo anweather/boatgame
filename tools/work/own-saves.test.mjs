@@ -70,3 +70,13 @@ export function gameStarters(root = tools) {
 test('every tool that starts the build does it through startGame or runGame, which give it a save folder of its own (T121)', () => {
   assert.deepEqual(gameStarters(), []);
 });
+
+test('every tool that starts the build says which game it wants: everybody\'s, or the one of before that it compares with (D66)', () => {
+  const silent = [];
+  for (const file of files(tools)) {
+    const rel = path.relative(tools, file).split(path.sep).join('/');
+    if (rel === 'lib/machine.mjs' || rel.endsWith('.test.mjs')) continue;
+    readFileSync(file, 'utf8').split('\n').forEach((line, i) => { if (/(?<![\w.])(?:startGame|runGame)\((?!playing\((?:oldGame|normalGame), )/.test(line) && !(rel === 'check/guards/errors.mjs' && line.includes('...more]'))) silent.push(`${rel}:${i + 1}`); });
+  }
+  assert.deepEqual(silent, []);
+});

@@ -52,6 +52,7 @@ public class ShipLook : MonoBehaviour
     public bool CalledAt(string city, string gift)
     {
         if (!Story.CallAt(gift)) return false;
+        KeepSoon.Ask("the ship called at a city");
         foreach (var k in ShipMade.Keepsakes)
             if (k.gift == gift) boat.Tell($"{city} gives the ship {k.what}. It hangs {k.where}.");
         Debug.Log($"SHIP called at {city}: {gift} aboard");
@@ -247,7 +248,7 @@ public class ShipLook : MonoBehaviour
         }
     }
 
-    static Material[] HandLooks()
+    public static Material[] HandLooks()
     {
         var cloth = BuildingKit.Of(KitLook.Cloth, KitTheme.Home, false);
         var skin = BuildingKit.Of(KitLook.Mat, KitTheme.Home, false);
@@ -266,7 +267,7 @@ public class ShipLook : MonoBehaviour
         return looks;
     }
 
-    static Mesh HandPose(PeopleShapes.Frame frame, int step)
+    public static Mesh HandPose(PeopleShapes.Frame frame, int step)
     {
         if (handPoses.TryGetValue((frame, step), out var m) && m != null) return m;
         int steps = frame == PeopleShapes.Frame.Walk ? PeopleShapes.WalkFrames : frame == PeopleShapes.Frame.Work ? PeopleShapes.WorkFrames * 2 : 1;
@@ -543,7 +544,7 @@ public class ShipLook : MonoBehaviour
         if (boat.Stowed) SeaKeptOut.Off();
         else SeaKeptOut.Lies(transform.worldToLocalMatrix, d.length, ShipMesh.HullBottom(d), ShipMesh.HullTop(d));
         foreach (var (m, drawn) in furled)
-            if (drawn != null && m < boat.MastCount) drawn.enabled = !boat.Stowed && boat.SailOf(m).set < FurledBelow;
+            if (drawn != null && m < boat.MastCount) drawn.enabled = !boat.Stowed && boat.SailOf(m).set < FurledBelow && !boat.YardBare(m);
         ShowSetSails();
         BraceYards();
         Fall();

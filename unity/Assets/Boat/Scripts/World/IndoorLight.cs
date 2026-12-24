@@ -33,8 +33,6 @@ public static class IndoorLight
         Shader.SetGlobalFloat(PanesId, 1f);
     }
 
-    public static void NoWindows() => Shader.SetGlobalFloat(PanesId, 0f);
-
     public static void Lifted(float by) => Shader.SetGlobalFloat(LiftedId, by);
 
     public static void None() => Shader.SetGlobalFloat(CountId, 0f);

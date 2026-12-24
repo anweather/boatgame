@@ -1,16 +1,73 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look in the kit's paint for it (Paint: the kit look's material from the material library's face, M04, in place of the scene's copy KitPaints; by KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (made by the library, MaterialFaces' Averaging: its colour divided by the texture's mean, in linear light, measured by StandInLooks: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; a look drawn indoors (C66) in its own colour, its renderer carrying its shade in its rendering layers (IndoorLayer) for the kit's shader to light it as its room is (KitIndoors.hlsl), the indoor globals' reaches set with the first material; solid gives each skin a mesh collider (static), else none; Paletted (F47, a city's plain and block levels) a KitMesh as one mesh in one material, each look's corners pointing at its colour (KitMesh.ColourOf) in a palette texture a texel a look (the kit's stone with no maps, StandInLooks.Paletted, PaletteSize looks), so a tile at distance is one draw, its colours the averages the near looks are drawn to; a skin in the missing look (C109, CityLooks.Missing) drawn in the library's one missing material, its corners given the checker's UVs face by face (Checked: each face's least corner starts a magenta check, Swatches.MissingCheck a check); a limewashed or cob wall's renderer carrying Washed in its rendering layers, for the kit's shader to weather it, and a hollow cottage's inner lining and every look drawn sheltered (KitMesh.Sheltered, Sooted: the things indoors) Sheltered, for it to leave it clean of the ground's stain (KitGround.hlsl); Post a round post from a foot to a top in a paint (T114: the city's piers, bollards and sign posts, in place of the game's kit's); the plaited look (CityLooks.Plait, C149) given UVs by the metre on each face's own plane (Metred) and drawn in Paint's plaited frond, so a woven wall's strips run on across its panels.
+// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look (the plain looks of one paint together, their colours in a small table, KitTogether, #1647) in the kit's paint for it (Paint: the kit look's material from the material library's face, M04, in place of the scene's copy KitPaints; by KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (made by the library, MaterialFaces' Averaging: its colour divided by the texture's mean, in linear light, measured by StandInLooks: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; a look drawn indoors (C66) in its own colour, its renderer carrying its shade in its rendering layers (IndoorLayer) for the kit's shader to light it as its room is (KitIndoors.hlsl), the indoor globals' reaches set with the first material; solid gives each skin a mesh collider (static), else none; Paletted (F47, a city's plain and block levels) a KitMesh as one mesh in one material, each look's corners pointing at its colour (KitMesh.ColourOf) in a palette texture a texel a look (the kit's stone with no maps, StandInLooks.Paletted, PaletteSize looks), so a tile at distance is one draw, its colours the averages the near looks are drawn to; Sheeted a town's skins, painted and plain, in its one sheet (KitSheet), one mesh and one draw; a skin in the missing look (C109, CityLooks.Missing) drawn in the library's one missing material, its corners given the checker's UVs face by face (Checked: each face's least corner starts a magenta check, Swatches.MissingCheck a check); a limewashed or cob wall's renderer carrying Washed in its rendering layers, for the kit's shader to weather it, and a hollow cottage's inner lining and every look drawn sheltered (KitMesh.Sheltered, Sooted: the things indoors) Sheltered, for it to leave it clean of the ground's stain (KitGround.hlsl); Post a round post from a foot to a top in a paint (T114: the city's piers, bollards and sign posts, in place of the game's kit's); the plaited look (CityLooks.Plait, C149) given UVs by the metre on each face's own plane (Metred) and drawn in Paint's plaited frond, so a woven wall's strips run on across its panels.
 public static class KitDrawn
 {
     static readonly Dictionary<string, Material> materials = new();
-    static readonly int LeafLetsId = Shader.PropertyToID("_ClearCoatMask");
+    static readonly int LeafLetsId = Shader.PropertyToID("_DetailNormalMapScale");
+
+    public static void Skins(Transform root, string name, IEnumerable<KitMesh.Skin> skins, bool solid)
+    {
+        foreach (var group in KitTogether.Of(System.Linq.Enumerable.Select(skins, HomeGrain.Laid), RainyTowns.On))
+            if (group.skins.Count == 1 || Coloured(group.key) is not { } look) foreach (var k in group.skins) Skin(root, name, k, solid);
+            else Together(root, name, group, look, solid);
+    }
+
+    static readonly Dictionary<KitTogether.Key, ColourTable> tables = new();
+
+    static ColourTable Coloured(KitTogether.Key key)
+    {
+        if (tables.TryGetValue(key, out var known) && known.look != null) return known;
+        if (Paint(key.paint) is not { } from) return null;
+        if (materials.Count == 0) Indoors();
+        var table = new ColourTable(from, $"{from.name} (many colours{(key.indoors ? KitMesh.Indoors : "")})");
+        if (key.lets > 0f) table.look.SetFloat(LeafLetsId, 1f + key.lets);
+        if (RainyTowns.On) TownRain.Stuff(table.look, key.porous, key.shine);
+        return tables[key] = table;
+    }
+
+    static MeshRenderer Together(Transform root, string name, KitTogether.Group group, ColourTable table, bool solid)
+    {
+        int count = 0, indices = 0;
+        foreach (var k in group.skins)
+        {
+            count += k.vertices.Count;
+            indices += k.triangles.Count;
+        }
+        var vertices = new List<Vector3>(count);
+        var normals = new List<Vector3>(count);
+        var uvs = new List<Vector2>(count);
+        var triangles = new List<int>(indices);
+        foreach (var k in group.skins)
+        {
+            int first = vertices.Count;
+            var at = table.At(KitMesh.Outdoors(k.look), Material(k.look));
+            vertices.AddRange(k.vertices);
+            normals.AddRange(k.normals);
+            for (int i = 0; i < k.vertices.Count; i++) uvs.Add(at);
+            foreach (int t in k.triangles) triangles.Add(first + t);
+        }
+        var go = new GameObject($"{group.Look} and {group.skins.Count - 1} more");
+        go.transform.SetParent(root, false);
+        var m = new Mesh { name = name + ", " + go.name, indexFormat = count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+        m.SetVertices(vertices);
+        m.SetNormals(normals);
+        m.SetUVs(0, uvs);
+        m.SetTriangles(triangles, 0);
+        m.RecalculateBounds();
+        go.AddComponent<MeshFilter>().sharedMesh = m;
+        var drawn = go.AddComponent<MeshRenderer>();
+        drawn.sharedMaterial = table.look;
+        Layered(drawn, group.Look);
+        if (solid) go.AddComponent<MeshCollider>().sharedMesh = m;
+        return drawn;
+    }
 
     public static Transform Draw(Transform parent, string name, KitMesh mesh, bool solid)
     {
         var root = Root(parent, name);
-        foreach (var k in mesh.skins) Skin(root, name, k, solid);
+        Skins(root, name, mesh.skins, solid);
         return root;
     }
 
@@ -21,9 +78,10 @@ public static class KitDrawn
         return root;
     }
 
-    public static MeshRenderer Skin(Transform root, string name, KitMesh.Skin k, bool solid)
+    public static MeshRenderer Skin(Transform root, string name, KitMesh.Skin k, bool solid, bool homely = true)
     {
         if (k.vertices.Count == 0) return null;
+        if (homely) k = HomeGrain.Laid(k);
         var go = new GameObject(k.look);
         go.transform.SetParent(root, false);
         var m = new Mesh { name = name + ", " + k.look, indexFormat = k.vertices.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
@@ -36,10 +94,21 @@ public static class KitDrawn
         m.RecalculateBounds();
         go.AddComponent<MeshFilter>().sharedMesh = m;
         var drawn = go.AddComponent<MeshRenderer>();
-        drawn.sharedMaterial = Material(k.look);
+        drawn.sharedMaterial = k.Painted && k.grain is { } grain ? Grained(k.look, grain) : Material(KitTogether.DrawnIn(k.look));
         Layered(drawn, k.look);
-        if (solid) go.AddComponent<MeshCollider>().sharedMesh = m;
+        if (FlamePaint.Is(k.look)) Burning(drawn);
+        if (solid && !CutLeavesDrawn.Is(k.look)) go.AddComponent<MeshCollider>().sharedMesh = m;
         return drawn;
+    }
+
+    static readonly int GlowId = Shader.PropertyToID("_KitGlow");
+    static MaterialPropertyBlock burning;
+
+    static void Burning(MeshRenderer drawn)
+    {
+        burning ??= new MaterialPropertyBlock();
+        burning.SetVector(GlowId, new Vector4(0f, FlamePaint.Burns, 0f, 0f));
+        drawn.SetPropertyBlock(burning);
     }
 
     public static void Layered(MeshRenderer drawn, string look)
@@ -55,23 +124,23 @@ public static class KitDrawn
     public static void WarmLooks()
     {
         foreach (KitLook l in System.Enum.GetValues(typeof(KitLook)))
-            if (Paint(l) is { } m && m.HasProperty("_BaseMap")) StandInLooks.Warm(m.GetTexture("_BaseMap"), MeanSide);
+            if (Paint(l) is { } m && m.HasProperty("_BaseMap"))
+            {
+                StandInLooks.Warm(m.GetTexture("_BaseMap"), MeanSide);
+                StandInLooks.FirstDot(m.GetTexture("_BaseMap"), m.GetTextureOffset("_BaseMap"));
+            }
         if (plait == null) plait = global::Paint.Plait();
         StandInLooks.Warm(plait, MeanSide);
-        foreach (string look in KitPaintings.Looks) StandInLooks.Warm(Painting(look), MeanSide);
     }
 
     static readonly Dictionary<string, Texture2D> paintings = new();
 
-    static Texture2D Painting(string look)
+    static Texture2D Painting(string look) => KitPaintings.Of(look) is { } p ? Painting(p) : null;
+
+    static Texture2D Painting(KitPainting p)
     {
-        if (KitPaintings.Of(look) is not { } p) return null;
         if (paintings.TryGetValue(p.name, out var known) && known != null) return known;
-        var made = new Texture2D(p.width, p.height, TextureFormat.RGB24, true) { name = p.name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 8 };
-        made.SetPixels(p.Pixels());
-        made.Apply(true);
-        made.Compress(true);
-        return paintings[p.name] = made;
+        return paintings[p.name] = PaintingKept.Of(p, MeanSide);
     }
 
     public static bool Plaited(string look) => KitMesh.Outdoors(look) is CityLooks.Plait or CityLooks.OldPlait;
@@ -170,12 +239,14 @@ public static class KitDrawn
         return (i + 0.5f) / PaletteSize;
     }
 
+    static bool Apart(string look) => KitPaintings.Of(look) != null || CutLeavesDrawn.Is(look);
+
     public static MeshRenderer Paletted(Transform parent, string name, KitMesh mesh)
     {
         int count = 0, indices = 0;
-        var plain = mesh.skins.FindAll(k => KitPaintings.Of(k.look) == null);
+        var plain = mesh.skins.FindAll(k => !Apart(k.look));
         foreach (var k in mesh.skins)
-            if (KitPaintings.Of(k.look) != null) Skin(parent, name, k, false);
+            if (Apart(k.look)) Skin(parent, name, k, false);
         foreach (var k in plain)
         {
             count += k.vertices.Count;
@@ -210,6 +281,39 @@ public static class KitDrawn
         return drawn;
     }
 
+    static readonly Dictionary<KitSheet, Material> sheets = new();
+
+    static Material Sheet(KitSheet sheet)
+    {
+        if (sheets.TryGetValue(sheet, out var known) && known != null) return known;
+        var from = Paint(KitLook.Stone);
+        if (from == null) return null;
+        var laid = new Texture2D(KitSheet.Width, sheet.height, TextureFormat.RGB24, true) { name = "a town's sheet", wrapModeU = TextureWrapMode.Repeat, wrapModeV = TextureWrapMode.Clamp, anisoLevel = 8 };
+        laid.SetPixels(sheet.Pixels());
+        laid.Apply(true);
+        laid.Compress(true);
+        return sheets[sheet] = StandInLooks.Paletted(from, laid, from.name + " (a town's sheet)");
+    }
+
+    public static MeshRenderer Sheeted(Transform parent, string name, IEnumerable<KitMesh.Skin> skins, KitSheet sheet)
+    {
+        var k = sheet.Laid(skins);
+        var material = Sheet(sheet);
+        if (k.vertices.Count == 0 || material == null) return null;
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        var m = new Mesh { name = name, indexFormat = k.vertices.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+        m.SetVertices(k.vertices);
+        m.SetNormals(k.normals);
+        m.SetUVs(0, k.uvs);
+        m.SetTriangles(k.triangles, 0);
+        m.RecalculateBounds();
+        go.AddComponent<MeshFilter>().sharedMesh = m;
+        var drawn = go.AddComponent<MeshRenderer>();
+        drawn.sharedMaterial = material;
+        return drawn;
+    }
+
     public static Transform Post(Transform parent, Vector3 foot, Vector3 top, float thick, Material material)
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -223,6 +327,24 @@ public static class KitDrawn
         return t;
     }
 
+    static readonly Dictionary<string, Material> grained = new();
+
+    static Material Grained(string look, KitPainting grain)
+    {
+        look = KitMesh.Outdoors(look);
+        string key = grain.name + " " + look;
+        if (grained.TryGetValue(key, out var known) && known != null) return known;
+        if (materials.Count == 0) Indoors();
+        var paint = System.Enum.TryParse<KitLook>(KitMesh.PaintOf(look), out var l) && Paint(l) != null ? l : KitLook.Stone;
+        var from = Paint(paint);
+        if (from == null) return null;
+        bool towns = KitGrain.Of(look) == grain;
+        var mat = MaterialFaces.Materials.Averaging(paint, Painting(towns ? KitGrain.TonesOf(KitGrain.StuffOf(look)) : grain), towns ? grain.Mean : KitPaintings.Seen(look), MeanSide, from.name + " (" + grain.name + ")");
+        if (RainyTowns.On && mat != null) TownRain.Stuff(mat, KitWetLooks.Of(look));
+        if (mat != null && KitLeaves.Lets(look) is > 0f and var lets) mat.SetFloat(LeafLetsId, 1f + lets);
+        return grained[key] = mat;
+    }
+
     public static Material Paint(KitLook look) => MaterialFaces.Materials.For(look, KitTheme.Home, false);
 
     public static Material Paint(string look) => System.Enum.TryParse<KitLook>(look, out var l) ? Paint(l) : null;
@@ -230,6 +352,7 @@ public static class KitDrawn
     public static Material Material(string look)
     {
         if (look == CityLooks.Missing) return MaterialFaces.Materials.Missing;
+        if (CutLeavesDrawn.Is(look)) return CutLeavesDrawn.Laid(look);
         if (materials.TryGetValue(look, out var known) && known != null) return known;
         var paint = System.Enum.TryParse<KitLook>(KitMesh.PaintOf(look), out var l) && Paint(l) != null ? l : KitLook.Stone;
         var from = Paint(paint);
@@ -240,7 +363,8 @@ public static class KitDrawn
         var mat = painting != null
             ? MaterialFaces.Materials.Averaging(paint, painting, KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")")
             : MaterialFaces.Materials.Averaging(paint, KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")");
-        if (mat != null && KitLeaves.Lets(look) is > 0f and var lets) mat.SetFloat(LeafLetsId, lets);
+        if (mat != null && KitLeaves.Lets(look) is > 0f and var lets) mat.SetFloat(LeafLetsId, 1f + lets);
+        if (RainyTowns.On && mat != null) TownRain.Stuff(mat, KitWetLooks.Of(look));
         materials[look] = mat;
         return mat;
     }

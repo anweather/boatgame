@@ -34,7 +34,7 @@ public static class AboveTool
             foreach (var spot in spots)
                 foreach (var s in surface.streets)
                 {
-                    var l = CityStreetSurface.Line(s);
+                    var l = CityStreetCrossings.Line(s);
                     foreach (var e in new[] { l[0], l[l.Count - 1] })
                         if ((e - plan.market - spot).magnitude < 15f) Console.WriteLine($"  near {spot.x:0},{spot.y:0}: {Name(s)} ({s.rank}, {s.kind}{(s.cut ? ", cut" : "")}{(s.island ? ", island" : "")}) ends at {e.x - plan.market.x:0},{e.y - plan.market.y:0}, {s.Length:0} m long");
                 }

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>folkmaker</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RollForward>Major</RollForward>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <NoWarn>$(NoWarn);CS1591;CS0649;CS0414;CS0436</NoWarn>
+    <Alive Condition="'$(Alive)' == ''">../../..</Alive>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(Alive)/core/World/World.csproj" />
+  </ItemGroup>
+</Project>

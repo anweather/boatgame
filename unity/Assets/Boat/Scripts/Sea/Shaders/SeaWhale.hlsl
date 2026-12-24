@@ -1,6 +1,6 @@
 // A whale in the sea (#1502; WhaleWater hands her over, and has the same sums for the hulls that float on it): the water heaped over her back and before her nose, the wash
 // that runs along her where she breaks the skin of the sea, and the smooth water left where her tail beat or her back went under. Nothing where no whale is, and compiled in
-// (SEA_WHALE, SeaBodies) only while one is near.
+// (SEA_MET, LooksCompiled) only while one is near.
 #ifndef BOAT_SEA_WHALE
 #define BOAT_SEA_WHALE
 
@@ -16,7 +16,7 @@ float4 _SeaWhales;
 
 bool SeaHasWhales()
 {
-#ifdef SEA_WHALE
+#ifdef SEA_MET
     return true;
 #else
     return false;

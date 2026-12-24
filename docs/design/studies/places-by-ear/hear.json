@@ -1,0 +1,91 @@
+[
+ {
+  "id": "wood-in-a-gust",
+  "title": "Palms, then the hill's wood, when a gust comes",
+  "where one stands": "Among beach palms, wind force 4; at 20 s you walk up into the leafy wood and stand there from 44 s.",
+  "files": [
+   "wood-in-a-gust-now.mp3",
+   "wood-in-a-gust-before.mp3",
+   "wood-in-a-gust-new.mp3"
+  ],
+  "what to listen for": "Does the gust come through the trees before it reaches you?"
+ },
+ {
+  "id": "quay-lane-hall",
+  "title": "From the quay down a lane into a stone hall",
+  "where one stands": "On a windy quay; at 12 s you walk into a narrow lane, from 36 s you are in a hall. Somebody knocks in the market all the while.",
+  "files": [
+   "quay-lane-hall-now.mp3",
+   "quay-lane-hall-before.mp3",
+   "quay-lane-hall-new.mp3"
+  ],
+  "what to listen for": "Shut your eyes: when are you in the lane, when inside?"
+ },
+ {
+  "id": "rain-on-the-roof",
+  "title": "Rain on the thatch, on your hat, on the palms, and the drip",
+  "where one stands": "In a hut by its fire; out of the door at 18 s, under palms at 38 s, the rain stops at 45 s, back in at 52 s.",
+  "files": [
+   "rain-on-the-roof-now.mp3",
+   "rain-on-the-roof-before.mp3",
+   "rain-on-the-roof-new.mp3"
+  ],
+  "what to listen for": "Roof, hat, leaves, drip: four sounds, or one rain?"
+ },
+ {
+  "id": "under-the-arch",
+  "title": "In under the arch of the Evening Door",
+  "where one stands": "On the open beach; you walk in under the arch and stand there from 28 s. Knocks at 1, 31 and 35 s, a bell at 40 s.",
+  "files": [
+   "under-the-arch-now.mp3",
+   "under-the-arch-before.mp3",
+   "under-the-arch-new.mp3"
+  ],
+  "what to listen for": "Do the knocks say something huge stands over you?"
+ },
+ {
+  "id": "over-the-hill",
+  "title": "Up over a hill in the wind and down behind it",
+  "where one stands": "On the beach, wind force 5; at the top from 26 to 36 s, behind the hill from 50 s. The climb goes quicker than anyone walks.",
+  "files": [
+   "over-the-hill-now.mp3",
+   "over-the-hill-before.mp3",
+   "over-the-hill-new.mp3"
+  ],
+  "what to listen for": "Is the top high and windy, and behind it truly still?"
+ },
+ {
+  "id": "a-knock-in-fog",
+  "title": "A bell struck in fog, near a cliff and near a beach",
+  "where one stands": "On the raft in a calm: a cliff 300 m ahead, at 16 s it is 100 m ahead, at 32 s a low beach is.",
+  "files": [
+   "a-knock-in-fog-now.mp3",
+   "a-knock-in-fog-before.mp3",
+   "a-knock-in-fog-new.mp3"
+  ],
+  "what to listen for": "Does the cliff answer, and sooner when nearer? The beach never."
+ },
+ {
+  "id": "a-bell-near-and-far",
+  "title": "A bell and a knock at 20, 100 and 400 m",
+  "where one stands": "On calm water, looking ahead; each pair comes from the same side, ahead and to the right.",
+  "files": [
+   "a-bell-near-and-far-now.mp3",
+   "a-bell-near-and-far-before.mp3",
+   "a-bell-near-and-far-new.mp3"
+  ],
+  "what to listen for": "Far, or only turned down? Duller, softer at the edges."
+ },
+ {
+  "id": "turning-on-the-beach",
+  "title": "Turning round on the beach, then walking along it",
+  "where one stands": "The sea behind you; from 6 to 24 s you turn once round, at 30 s you walk along toward a bay. The last file is for speakers.",
+  "files": [
+   "turning-on-the-beach-now.mp3",
+   "turning-on-the-beach-before.mp3",
+   "turning-on-the-beach-new.mp3",
+   "turning-on-the-beach-new-speakers.mp3"
+  ],
+  "what to listen for": "Does the sea stay put while you turn, and never leap?"
+ }
+]

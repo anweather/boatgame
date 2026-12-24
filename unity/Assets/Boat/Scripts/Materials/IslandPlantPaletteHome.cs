@@ -4,8 +4,7 @@ using UnityEngine;
 public static partial class IslandPlantPalette
 {
     public static readonly Color
-        BreadBark = C(0x8E8472), BreadBarkTop = C(0xAFA48C), BreadDeep = C(0x25562A), BreadLit = C(0x7DB044),
-        BreadRib = C(0xB9CC6A), BreadFruit = C(0xBFD05E), BreadFruitOld = C(0x9C8A3E), NutBark = C(0x9A9486),
+        BreadBark = C(0x8E8472), BreadBarkTop = C(0xAFA48C), BreadDeep = C(0x25562A), BreadLit = C(0x7DB044), BreadFruit = C(0xBFD05E), BreadFruitOld = C(0x9C8A3E), NutBark = C(0x9A9486),
         NutDeep = C(0x6E9470), NutLit = C(0xBCD09A), NutBloom = C(0xF4F2DC), HillBark = C(0x6E6250),
         HillBarkTop = C(0x8E8068), HillDeep = C(0x274F2C), HillLit = C(0x76A23E), HillNew = C(0xC2C65A),
         CloudDeep = C(0x3C5838), CloudLit = C(0x93A860), CloudMoss = C(0xA8B85A), UncutBark = C(0x7C6E5C),
@@ -18,5 +17,5 @@ public static partial class IslandPlantPalette
         FrondLit = C(0x96C84E), GingerDeep = C(0x2F6E38), GingerLit = C(0x8EC45C), GingerWhite = C(0xFFFFF4),
         GingerThroat = C(0xF8E49A), VergeLeaf = C(0x4E8A38), VergeYellow = C(0xF8D83A), VergeWhite = C(0xF8F6EC),
         SeatLow = C(0x6A665E), SeatHigh = C(0x9A958A), SeatWorn = C(0xC6BFAE), PoleCane = C(0xC2A35E),
-        PoleNet = C(0xD8CBA8), RowMud = C(0x4A3C2C), RowPool = C(0x35474A), RowSky = C(0x6C8890);
+        PoleNet = C(0xD8CBA8), RowPool = C(0x35474A), RowSky = C(0x6C8890);
 }

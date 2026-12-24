@@ -208,7 +208,7 @@ public class TerraceFlightsTests
             var right = f.Turn * Vector3.right;
             Assert.Greater(f.rail * right.x, 0f, "the rail on the side away from the face");
             var r = BoneKit.Flight(f.steps, 1, f.head, f.foot, f.rail);
-            Assert.That(r.near.Any(x => x.look == "bone.rib" && Mathf.Abs(x.at.x - (f.rail > 0 ? r.frontage - BoneKit.RailIn : BoneKit.RailIn)) < 0.01f), "rib posts along that side");
+            Assert.That(r.near.Any(x => x.look == "bone.rib" && Mathf.Abs(x.at.x - (f.rail > 0 ? r.frontage - BoneCityStairs.RailIn : BoneCityStairs.RailIn)) < 0.01f), "rib posts along that side");
         }
         Assert.That(w.flights.Skip(1).All(f => f.rail != 0), "the lower flights stand high over the ground below the cliff and are railed");
         Assert.That(w.landings.Skip(1).All(l => l.rail), "and so are their landings");

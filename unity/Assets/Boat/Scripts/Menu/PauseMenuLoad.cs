@@ -6,20 +6,26 @@ using UnityEngine;
 // The save put back into the world: the clock, the weather, the raft, the boats, the loose things and the crew where they were (SaveGame, PauseMenu).
 public partial class PauseMenu
 {
-    void AskLoad()
+    string loadAskedOf;
+
+    void AskLoad(string name)
     {
-        if (GameClock.RealFrameTime - loadAsked < 3f) { loadAsked = -10f; LoadNow(); }
+        if (loadAskedOf == name && GameClock.RealFrameTime - loadAsked < 3f) { loadAsked = -10f; LoadNow(name); }
         else
         {
+            loadAskedOf = name;
             loadAsked = GameClock.RealFrameTime;
             Say("Load: press again");
         }
     }
 
-    public void LoadNow()
+    public void LoadNow() => LoadNow(null);
+
+    void LoadNow(string name)
     {
         if (loading || !SavesHere) return;
-        var save = SaveGame.Read(Store, SaveName, Format, out string said);
+        writing.Finish(WritingWaitedFor);
+        var save = KeptSaves.Read(Store, SaveName, Format, name, out string said);
         if (save == null) { Say(said ?? SaveGame.NothingSaved); return; }
         Peers.Net.TakeBoatsBack();
         Show(false);
@@ -28,6 +34,17 @@ public partial class PauseMenu
         friendsWorld = false;
         Debug.Log("SAVE loaded" + (said != null ? ": " + said : ""));
         StartCoroutine(Loading(save));
+    }
+
+    static Boat BoatUnder(SaveGame.CrewPlace at, Boat raft) =>
+        at.onShip && OwnRafts.Instance != null && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship : at.ownRaft >= 0 && OwnRafts.Instance != null ? OwnRafts.Instance.Laid(at.ownRaft) : BoatOf(at.boat) ?? raft;
+
+    void LoadDone()
+    {
+        if (!loading) return;
+        loading = false;
+        keepingTime.Saved();
+        Peers.Net.LetBoatsGo();
     }
 
     static void LetEveryLashingGo()
@@ -56,6 +73,7 @@ public partial class PauseMenu
             var keep = BoatOf(l.keep);
             var join = BoatOf(l.join);
             if (keep == null || join == null || keep.remote) continue;
+            if (join.TryGetComponent(out LashedAtStart outrigger) && outrigger.to == keep) join.transform.position = keep.transform.TransformPoint(LashPlan.OutriggerAt(keep.design));
             if (!BoatLashing.Restore(keep, join, l.beams)) Debug.Log($"SAVE the {join.name} could not be lashed back to the {keep.name}");
         }
     }
@@ -89,7 +107,7 @@ public partial class PauseMenu
         var lift = HomeLift.For(Islands.Instance.seed, save.homeGrown, IslandWorld.Current);
         if (lift == null) return;
         int moved = save.Lifted(lift.Onto);
-        Debug.Log("SAVE made on " + (save.homeGrown ? "the grown" : "today's") + " home island: " + moved + " places lifted onto the ground");
+        Debug.Log("SAVE made on the smaller home island: " + moved + " places lifted onto the ground");
     }
 
     IEnumerator Loading(SaveGame save)
@@ -97,7 +115,7 @@ public partial class PauseMenu
         loading = true;
         var cast = Castaway.Instance;
         if (cast != null && save.castaway != null && save.castaway.begun && !cast.Begun) cast.Begin();
-        for (float waited = 0f; cast != null && cast.Begun && cast.Waiting && waited < 40f; waited += GameClock.FrameTookSeconds) yield return null;
+        while (cast != null && cast.Begun && cast.Waiting) yield return null;
         yield return AtTheCity(save);
         if (ArrivingDark > 0f) StartCoroutine(Lifting());
         LiftOntoTheHome(save);
@@ -108,14 +126,19 @@ public partial class PauseMenu
         foreach (var c in save.crew) landing.Add(LeapPlanned.Flat(c.aboard ? c.feet : c.standing));
         yield return LeapPlanned.Until(LeapPlanned.Plan(save.world, landing, new[] { landing[0] }, save.hourShift), "loading a save");
         GameClock.MoveWorldTo(save.world);
-        if (theSky.Here) theSky.InScene.HourShift = save.hourShift;
+        if (theSky.Here) (theSky.InScene.HourShift, theSky.InScene.DayWaits) = (save.hourShift, 0f);
         if (save.ChartKept) CrewChart.Load(save.chart);
         ChancesInPlay.Load(save.chance, GameClock.World);
         ChancesInPlay.Freaks.Load(save.freakWaves);
         if (save.RoguesKept) FreakWaves.RaiseAgain(save.rogues);
+        HandsLearnt.Mine.Take(save.HandsKnown);
         WordsKept.Loaded = save.spoken;
         AsksKept.Loaded = save.asks;
         SongKept.Loaded = save.song;
+        NewHomeKept.Loaded = save.newHome;
+        AboardKept.Loaded = save.carried;
+        RuinKept.Loaded = save.ruin;
+        ShoresKept.Loaded = save.shores;
         ChafedSheets.Load(save.chafedLines);
         if (!IceBreaks.Read(save.IceKept ? save.ice : "")) Debug.Log("SAVE the broken ice would not read: none kept");
         else if (save.IceKept && save.ice.Length > 0) Debug.Log($"SAVE the broken ice read: {IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered");
@@ -145,6 +168,7 @@ public partial class PauseMenu
             if (raft.Anchor != null && save.anchorOut > 0f) raft.Anchor.Restore(save.anchorStone, save.anchorOut, save.anchorOnBed);
             raft.Afloat.Flood(save.raftWater);
             raft.Afloat.ShowTie(save.tiedTo == OwnRafts.TiedToHerMooring ? null : OwnRafts.PostNumbered(save.tiedTo), save.tieLength);
+            raft.OnSand.LayAsSaved(save.raftSand, save.raftAt, save.raftTurn);
         }
         if (VillageMast.Instance != null) VillageMast.Instance.Load(save.newMastUsed, save.newMastMoved, save.newMastAt, save.newMastTurn);
         foreach (var why in PatchThings.Load(name => save.PatchesOf(name) is { } p ? new PatchThings.Saved(p.thing, p.state, p.dials) : null)) Debug.Log("SAVE patches read as new, " + why);
@@ -170,13 +194,14 @@ public partial class PauseMenu
             else if (BoatOf(save.aboardBoat) is Boat other) { s.Strand(other.transform.position, save.yaw); s.Board(other, other.transform.TransformPoint(save.feet), save.yaw); }
             else s.Strand(save.standing, save.yaw);
         }
+        crewToCome.Expect(save.crew);
         if (Peers.Net.Hosting && save.crew.Count > 0)
         {
             yield return GameClock.WaitReal(1.5f);
             foreach (var c in Crews.Shared)
             {
                 if (!Crews.Alive(c) || c is not IMate o || o.IsOwner) continue;
-                var at = save.crew.Find(c => o.IsCrewPlace(c.id));
+                var at = crewToCome.Come(o.IsCrewPlace);
                 if (at == null)
                 {
                     Debug.Log($"LOAD crew {o.CrewId}: no place saved for them (saved: {string.Join(", ", save.crew.ConvertAll(k => k.id))}), put beside the host");
@@ -184,11 +209,12 @@ public partial class PauseMenu
                     continue;
                 }
                 Debug.Log($"LOAD crew {o.CrewId}: put back where {at.id} was saved{MenuWords.WhereSaved(at.aboard, at.onShip, at.ownRaft)}");
-                var on = at.onShip && OwnRafts.Instance != null && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship : at.ownRaft >= 0 && OwnRafts.Instance != null ? OwnRafts.Instance.Laid(at.ownRaft) : BoatOf(at.boat) ?? raft;
-                o.PutBack(at.aboard ? on : null, at.aboard ? at.feet : at.standing, at.yaw);
+                o.PutBack(at.aboard ? BoatUnder(at, raft) : null, at.aboard ? at.feet : at.standing, at.yaw);
+                settled[o] = Settled;
             }
         }
+        if (!KeepsItself) crewToCome.Expect(null);
         CrewChart.GiveTheOldTrack();
-        loading = false;
+        LoadDone();
     }
 }

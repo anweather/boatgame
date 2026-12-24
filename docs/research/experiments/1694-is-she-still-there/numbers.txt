@@ -1,0 +1,38 @@
+Sand, today, aground when left: of 66, over 60 m off after 5 minutes 23, 15 minutes 31, 30 minutes 31, a night (11 minutes) 29; over 90 degrees 0; most of her mast's strength used 0.00
+Sand, today, never lay still in the surf, left all the same: of 54, over 60 m off after 5 minutes 16, 15 minutes 22, 30 minutes 22, a night (11 minutes) 21; over 90 degrees 0; most of her mast's strength used 0.00
+Sand, the tide, aground when left: of 61, over 60 m off after 5 minutes 17, 15 minutes 26, 30 minutes 26, a night (11 minutes) 26; over 90 degrees 0; most of her mast's strength used 0.00
+Sand, the tide, never lay still in the surf, left all the same: of 59, over 60 m off after 5 minutes 23, 15 minutes 33, 30 minutes 35, a night (11 minutes) 31; over 90 degrees 0; most of her mast's strength used 0.00
+SandSailBefore, today, aground when left: of 20, over 60 m off after 5 minutes 0, 15 minutes 2, 30 minutes 2, a night (11 minutes) 1; over 90 degrees 0; most of her mast's strength used 0.00
+SandSailBefore, today, never lay still in the surf, left all the same: of 20, over 60 m off after 5 minutes 4, 15 minutes 6, 30 minutes 5, a night (11 minutes) 6; over 90 degrees 0; most of her mast's strength used 0.00
+SandSail, today, aground when left: of 45, over 60 m off after 5 minutes 18, 15 minutes 28, 30 minutes 30, a night (11 minutes) 27; over 90 degrees 0; most of her mast's strength used 0.19
+SandSail, today, never lay still in the surf, left all the same: of 35, over 60 m off after 5 minutes 11, 15 minutes 14, 30 minutes 18, a night (11 minutes) 16; over 90 degrees 1; most of her mast's strength used 0.16
+High, the tide, aground when left: of 37, over 60 m off after 5 minutes 2, 15 minutes 3, 30 minutes 3, a night (11 minutes) 2; over 90 degrees 0; most of her mast's strength used 0.00
+High, the tide, never lay still in the surf, left all the same: of 43, over 60 m off after 5 minutes 17, 15 minutes 24, 30 minutes 26, a night (11 minutes) 22; over 90 degrees 0; most of her mast's strength used 0.00
+SandStone, today, aground when left: of 65, over 60 m off after 5 minutes 0, 15 minutes 0, 30 minutes 0, a night (11 minutes) 0; over 90 degrees 0; most of her mast's strength used 0.00
+SandStone, today, never lay still in the surf, left all the same: of 55, over 60 m off after 5 minutes 0, 15 minutes 0, 30 minutes 0, a night (11 minutes) 0; over 90 degrees 0; most of her mast's strength used 0.00
+SandStone, the tide, aground when left: of 59, over 60 m off after 5 minutes 0, 15 minutes 0, 30 minutes 0, a night (11 minutes) 0; over 90 degrees 0; most of her mast's strength used 0.00
+SandStone, the tide, never lay still in the surf, left all the same: of 61, over 60 m off after 5 minutes 0, 15 minutes 0, 30 minutes 0, a night (11 minutes) 0; over 90 degrees 0; most of her mast's strength used 0.00
+WashedUp, today, aground when left: of 120, over 60 m off after 5 minutes 0, 15 minutes 7, 30 minutes 7, a night (11 minutes) 5; over 90 degrees 0; most of her mast's strength used 0.00
+WashedUp, the tide, aground when left: of 120, over 60 m off after 5 minutes 0, 15 minutes 8, 30 minutes 8, a night (11 minutes) 6; over 90 degrees 0; most of her mast's strength used 0.00
+Stone, today, on her stone in 3 m: of 80, over 60 m off after 5 minutes 0, 15 minutes 1, 30 minutes 3, a night (11 minutes) 1; over 90 degrees 3; most of her mast's strength used 0.00
+
+Sand, today, aground, any: of 20, over 60 m off after 5 minutes 5, 15 minutes 8, 30 minutes 8, a night (11 minutes) 8; over 90 degrees 0; most of her mast's strength used 0.00
+Sand, today, aground, night: of 21, over 60 m off after 5 minutes 9, 15 minutes 9, 30 minutes 9, a night (11 minutes) 9; over 90 degrees 0; most of her mast's strength used 0.00
+Sand, today, aground, blow: of 25, over 60 m off after 5 minutes 9, 15 minutes 14, 30 minutes 14, a night (11 minutes) 12; over 90 degrees 0; most of her mast's strength used 0.00
+Stone, any, lee side: of 20, over 60 m off after 5 minutes 0, 15 minutes 0, 30 minutes 0, a night (11 minutes) 0; over 90 degrees 0; most of her mast's strength used 0.00
+Stone, any, open side: of 20, over 60 m off after 5 minutes 0, 15 minutes 0, 30 minutes 0, a night (11 minutes) 0; over 90 degrees 0; most of her mast's strength used 0.00
+Stone, blow, lee side: of 20, over 60 m off after 5 minutes 0, 15 minutes 1, 30 minutes 2, a night (11 minutes) 1; over 90 degrees 2; most of her mast's strength used 0.00
+Stone, blow, open side: of 20, over 60 m off after 5 minutes 0, 15 minutes 0, 30 minutes 1, a night (11 minutes) 0; over 90 degrees 1; most of her mast's strength used 0.00
+
+today and with the tide, beach steeper than 1 in 6: gone 54 of 94
+beach gentler than that: gone 3 of 33
+the wash under her for over 3 s of the first minute: gone 51 of 78
+dry under her in the first minute: gone 6 of 49
+behind a reef: gone 37 of 94
+no reef: gone 20 of 33
+the lee side: gone 37 of 77
+the weather side: gone 20 of 50
+wind off the land over 6 m/s: gone 13 of 17
+wind onto it over 6 m/s: gone 4 of 12
+stone walked over 5 m: 10 of 80 ; farthest 406.81
+60 m off after (s), a quarter, half, three quarters of those that go: 96.03 189.5 332.98

@@ -99,7 +99,7 @@ public static class E1495Program
         float best = float.MaxValue;
         for (int i = 0; i < plan.nodes.Count; i++)
         {
-            float d = Vector2.Distance(plan.nodes[i].at, FjordIsland.VillageSlipHead);
+            float d = Vector2.Distance(plan.nodes[i].at, FjordSurvey.VillageSlipHead);
             if (d < best)
             {
                 best = d;

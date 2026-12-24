@@ -14,6 +14,8 @@ public static class CharmHeld
 
     public static bool Gives(string kind) => kind == "meteor" || kind == "wave" || kind == "lightning" || kind == "iceberg";
 
+    public static bool Castable(string kind, bool onLand, string refused) => !(kind == "wave" && onLand) && !(kind == "iceberg" && refused != null);
+
     public static Color Colour(string kind) => kind switch
     {
         "wave" => new Color(0.25f, 0.6f, 1f, 0.9f),

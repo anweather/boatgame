@@ -34,6 +34,26 @@ public class SailShapeTests
     }
 
     [Test]
+    public void TuckedUpItsFootStandsHighAtTheMiddleAndTheClewsAndTheHeadStay()
+    {
+        Vector3[] Hung(float tuck)
+        {
+            var points = new Vector3[SailShape.Points];
+            var hang = new SailShape.Hang().Even(Wide, Tall, Foot, 0.3f);
+            hang.tuck = tuck;
+            SailShape.Shape(points, true, 1f, 0f, 0f, 12.5f, hang, false);
+            return points;
+        }
+        var plain = Hung(0f);
+        var tucked = Hung(SailShape.TuckedUp);
+        int middle = SailShape.Across / 2;
+        Assert.That(At(tucked, middle, 0).y - At(plain, middle, 0).y, Is.EqualTo(SailShape.TuckedUp).Within(1e-4f));
+        foreach (int i in new[] { 0, SailShape.Across }) Assert.That(At(tucked, i, 0), Is.EqualTo(At(plain, i, 0)));
+        for (int i = 0; i <= SailShape.Across; i++) Assert.That(At(tucked, i, SailShape.Up), Is.EqualTo(At(plain, i, SailShape.Up)));
+        for (int j = 1; j <= SailShape.Up; j++) Assert.That(At(tucked, middle, j).y, Is.GreaterThan(At(tucked, middle, j - 1).y), "no part of the cloth folds back over another");
+    }
+
+    [Test]
     public void AbackASquareSailLiesOnItsMastDownItsMiddle()
     {
         const float clear = -0.1f;
@@ -72,7 +92,7 @@ public class SailShapeTests
     }
 
     [Test]
-    public void TheShipsSailHangsBeforeHerMastYardsAndNestFromCourseToTopsail()
+    public void TheShipsSailHangsBeforeHerMastAndYardsFromCourseToTopsailUnderTheNest()
     {
         var h = new SailShape.Hang();
         foreach (var m in ShipPlan.Masts)
@@ -87,12 +107,29 @@ public class SailShapeTests
             for (int j = 0; j <= SailShape.Up; j++)
             {
                 Assert.That(h.clear[j], Is.GreaterThan(m.diameter * 0.5f + yard), $"the {m.name}'s cloth before its yards");
-                if (m == ShipPlan.MainMast && Mathf.Abs(h.y[j] - ShipPlan.NestFloor) < 0.3f) Assert.That(h.clear[j], Is.GreaterThan(ShipPlan.NestRadius + SailShape.NestRim));
+                Assert.That(h.y[j], Is.LessThan(ShipPlan.NestFloor - 0.5f), "all her cloth under the nest");
             }
             SailShape.ShipHang(h, m, 0.5f, yard);
             Assert.That(h.y[SailShape.Up], Is.EqualTo(m.yards[1].high).Within(1e-4f), "brailed up toward her top yard");
         }
         Assert.That(SailShape.ShipFoot(ShipPlan.Masts[1]), Is.GreaterThan(ShipPlan.ForeDeck + ShipPlan.Rail), "the fore course clears the forecastle's rail");
+    }
+
+    [Test]
+    public void EachCoursesFootIsDrawnUpInItsMiddleOverTheEyeAtHerWheelAndItsCornersStay()
+    {
+        var h = new SailShape.Hang();
+        var points = new Vector3[SailShape.Points];
+        foreach (var m in ShipPlan.Masts)
+        {
+            SailShape.ShipHang(h, m, 1f, m.diameter * 0.45f);
+            SailShape.Shape(points, true, 0f, 0f, 0f, 0f, h, false);
+            Assert.That(points[0].y, Is.EqualTo(SailShape.ShipFoot(m)).Within(1e-3f), m.name);
+            for (int i = 0; i <= SailShape.Across; i++)
+                if (Mathf.Abs(2f * i / SailShape.Across - 1f) <= 0.5f) Assert.That(points[i].y, Is.GreaterThan(ShipPlan.HelmEye.y + 0.2f), $"the {m.name}'s foot, even slack");
+            Assert.That(points[SailShape.Up * (SailShape.Across + 1) + SailShape.Across / 2].y, Is.EqualTo(m.yards[1].high).Within(1e-3f), "its head on its yard");
+        }
+        Assert.That(new SailShape.Hang().Even(4f, 5f, 1f, 0.2f).arch, Is.EqualTo(0f), "no other boat's");
     }
 
     [Test]

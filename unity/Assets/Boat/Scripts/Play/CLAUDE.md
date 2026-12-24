@@ -43,6 +43,11 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   rope ladders (B264), `SailorEase.cs` the view eased over a step that would snap it (B312), `SailorKnocked.cs` and
   `SailorSand.cs` (below). One class (`partial`). What
   reaches another module (the network's crew mates, the settings, the menu) stays in `Sailor.cs`.
+- **One's own body is plain rules** (`docs/work/one-set-of-rules.md`): each way it goes is a file with no Unity in it, `OwnWalk`, `TownStride`,
+  `OwnRungs` (and `World/LadderWalk`), `OwnSwim`, `OwnDive`, `OwnFall`, `OwnRest`, `OwnDeck`, `OwnHang`, over one `BodyState` (`Sailor`'s `own`; its
+  `at`, `rise`, `yaw` and the rest are doors on to it) by the numbers of `BodyNumbers`; `-one-body` (off) plays `BodyFelt`'s in their place. A part of
+  the Sailor reads the ground, the walls, the water and moves the transform; a new sum goes in the rule, a new number at nothing in `BodyNumbers`.
+  `OwnBodyAsItWasTests` holds each to the sums it came from, to the bit.
 - **What the player means, as data** (B170): each frame `Sailor.Update` reads one `SailorIntent` (move, look, each
   hand, jump, rest, running held or toggled, and from a test a thing to take and a place to look at). The keyboard,
   mouse and gamepad give it (`DeviceIntent`, an `IIntentSource`, with the settings and invert-Y); a test's or the
@@ -325,7 +330,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   hand over hand (the sheet, the halyard, the anchor's line), so the hands stay on their grips at the plain pace; the
   oars' dip and pull sounds come from the shown stroke and the bucket's dip from `BoatRowing.ShownBailClock` (B225); the bucket's dip as drawn is `BoatRowing.BailDip`, on one's own body and on another player's as every machine sees it (`NetSailor`, B230; `make/net.mjs <folder> 160 local hands` counts its dips a second on both; since #1369 it fails a hand over 0.08 m from its grip a second after taking hold, on either copy, as the one-player `hands` guard does, a hold of `reports.handsRun`'s not held a second on both copies, and a joiner that never logged "lets go: done"). The
   tiller and the sheet's length follow the boat as the hold needs. Once anyone stands the shown strokes catch up with
-  the live ones over `Hurry.CatchesUp` (0.5 s of real time), with no jump; another player's body steadies its eyes as
+  the live ones over `CrewSums.CatchesUp` (0.5 s of real time), with no jump; another player's body steadies its eyes as
   one's own (`NetSailor`, `Rest.Steady`). The handles are laid in `Boat.Update`, before the hands are put on them.
   `node tools/measure/play/hurried-deeds.mjs [--times 4] [--as-before]` counts the dip sounds to each stroke drawn and the bucket's
   dips a second (B225).
@@ -336,6 +341,16 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - **A mate waiting ashore (#1662, `HurryAshore`, `-hurry-ashore`, off; plain rules only, `Hurrying` does not read it yet):** a mate
   who sits on a beach counts as one who sits aboard, and the passage keeps the open sea's top until land is 1 km off
   (`core/Tests.Player/HurryAshoreTests`).
+
+- **Sitting together (#1667, `-sit-together`, off, on `-all-new`'s list):** everybody sits, wherever each is, and time runs. The rules
+  are plain and run on the walking page too: `SittingAsks` (who only sits and looks: 5 s with the look still, or lying back; looking
+  about in the first 3 s takes it back and doubles the wait), `SitTogether` (which clock runs, how fast, the landfall), `SitAsked` (the
+  one line at the foot, once a sitting, a minute apart, waiting while the hands are full in a blow), `SitWords` (the words, and the
+  bits beside `Rest.Code` in `NetSailor`'s `rest`: asks, was asked, roused). In play: `SittingTogether` (one's own machine: asks, draws the
+  line, takes C as the answer), `CrewSeated` (the host: counts everybody, looks after each boat under way by a `HurryBoat`, a storm
+  where each one sits), `Hurrying` sets the pace it gives. `HurryBoat` is what `Hurrying` looked at round its one boat, moved out.
+  `World/SeatsLaid` holds the seats of the villages standing now. `core/Tests.Player/SitTogetherTests`,
+  `docs/research/experiments/1667-sit-together/README.md`.
 
 - **Down at the sand** (B216, `SailorSand`, a part of `Sailor`): crouched or sitting looking down at sand, the
   sticks move the hands over it instead of the feet and the eyes, and the hands dig, carry, pour, push and pat it:
@@ -352,7 +367,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   each upper arm in the player's own colour, `RobotBody.Dye`, and a straw hat on the others; the cloth wrap round
   the legs is gone). One's own body is made before the game knows who you are (dye 0); `NetSailor` dyes it to the
   client id's colour when you join, the one the others see you in.
-- **The people in the robot's place (#149, `-people`, off by default):** a player is one of the grown people of
+- **The people in the robot's place (#149, `-people`, on since D66):** a player is one of the grown people of
   `Assets/Boat/People/people.txt`, picked by the world's seed and the player's number (`PlayerFigures`, `PeoplePicked`;
   `-people Ice-cutter` makes the first player that one), on the same Humanoid bones and motions. `RobotKit.people` are the sixteen
   models; a person is the nearest model with its face moved and its 32 by 32 picture painted in their own colours (`RobotKit.ColoursOf`;
@@ -441,10 +456,10 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 
 ### What the screen shows
 
-- The aim ring on what a hand can take, with its grab icon (`HelmHud.Dot`,
+- The aim ring on what a hand can take, with its grab icon (`AimRing`,
   `Marks`, B08): the only thing the game draws, but for the held mark low in the view
   (`Marks.Keys`), a held charm's icon (X28) and the small faint rings on the raft frame's empty log places while a log or the mast is carried
-  near it (`HelmHud.EmptyPlaces`, B75; `../Land/CLAUDE.md`).
+  near it (`AimRing.DrawEmptyPlaces`, B75; `../Land/CLAUDE.md`).
 - The debug panel (F2) and frame times (F3, `FrameMeter`) are shut until
   asked for. No words on the screen outside the menu and the debug panel.
 - The menu (`PauseMenu`, Esc or Start; mouse, keys or pad, B15): play
@@ -571,6 +586,11 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
   Quit saves when the run has a save to keep (made, loaded or continued, `keeping`) or when there is no save yet; a game
   started with `-new-game` (every tool's start, `tools/lib/machine.mjs` `startGame`; `-continue` asks for the continue)
   and quit leaves the save as it was. The Editor never continues by itself.
+- **The game keeps itself (#1730, `-keeps-itself`; `Menu/PauseMenuKeeping.cs`, `../Save/CLAUDE.md`):** every few minutes, beside
+  `save.json`, only alone or as the host. The start goes on from the newest of them all; the menu's Load is one row
+  while there is one save ("Load: as it was 4 minutes ago") and a page of them otherwise. Off in the Editor and in
+  every tool's run (`-nothing-new`). A host who starts again finds each friend's place as they join, if it is within
+  400 m of them. The log: `KEPT gathered in ...`, `KEPT written ...`, `RUN the one before did not end: ...`.
 - **No save while a load is under way (B446):** `SaveNow` refuses ("Not saved: your game is still loading."), so the
   menu's Save and Quit and leaving the game write nothing until the load is done.
 - **No save from a test scene (B447):** a scene with no wreck start (`Castaway`, so the city of bone's own scene from the
@@ -667,8 +687,8 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     waits only for the island's raising and the city (7.8 s). `SAVE at a city` now also says when the island was asked,
     shaped and made with its parts' seconds (`MadeIslands.TookSaid`), the island maker's worker's jobs meanwhile
     (`JobsSaid`, by world seed) and its ground's making (`RaisedIsland.makingFrom`).
-  - 25: whether the home island was the grown one (C160, `homeGrown`, `IslandWorld.Current.Options.homeGrown` when it
-    was saved; every older save was made on today's). A save loaded on the other shape (a run with `-home-today`, or a save from before C174) has
+  - 25: whether the home island was the grown one (C160, `homeGrown`, true in every save made now;
+    every older save was made on the smaller one). A save from before C174 has
     each place it holds of a body in the world (the raft, the player, the crew ashore, the loose things not aboard, the
     raft's parts, the new mast, the own rafts, the ship, the canoe and their anchors and cone; `SaveGame.Lifted`) lifted
     by `HomeLift` (`../LandPlan/`) to `Clear` (0.5 m) above the ground it loads on, where that ground rose more than
@@ -718,10 +738,30 @@ the menu. Pushing them to where they act (the listener's volume, the screen, the
 detail) is the menu's `SettingsApplied.Apply` (`SettingsApplied.cs`), called by `PauseMenu` after a change and by
 the views (`ViewTaker`).
 
+**The ladder for a slow graphics card (#1647):** two rows of the menu are "by itself" until the player sets them, "Edge smoothing"
+(by itself, on, off: `EdgeSmoothing`) and "Picture size" (by itself, 100, 85, 75, 67% of each side: `PictureSizes`); what is set
+stands for good, each by itself. By themselves both follow one ladder (`PictureRungs`, plain, `core/Tests.Sky/PictureRungsTests.cs`): four samples a pixel; one
+sample and URP's edge filter (FXAA); then that at 85, 75 and 67%. A weak card (`CloudsChoice.LightOn`, every Apple one) begins on the second
+rung, low detail at 75%, high detail and a detail given on the command line on the first. `PictureWatched` (Menu) asks
+`PictureStepped` each frame: a rung down after 15 s on end over 22 ms of the card's own time, a rung up after two minutes under
+12 ms (under 6.5 for the samples, which nearly double an Apple card's frame), never in a session in which it came down. The rung is kept with the card's name
+(`Settings.PictureRung`, `PictureKeptFor`); another card begins anew, and so does a change of the detail. It watches only
+in a player's own game (`GameFolder.PlayersOwn`) with the light clouds: a tool's run has a folder of its own, so no measurement changes midway.
+The log says each rung (`PICTURE drawn at`) and what is drawn (`EDGES smoothed`); the menu says "by itself: lighter" and why. Under 100 URP spreads the picture with its FSR filter and sharpens it; at 100 the
+filter is back on Auto, since FSR chosen there still runs both its passes. OnGUI (the menu, the ring, the marks) is drawn after, at the screen's size.
+
+**Low detail (#1647)** draws the light clouds, 75% of each side, four layers of grass out to 16 m, half the far sea's waves, no soft shade in
+corners and two rings of the sun's shadow for four (`ShadeByDetail`, Menu). A build holds no shader without the soft shade (URP strips
+them: every renderer has it), so switching URP's feature off alone would lose the materials; the shaders are handed a white picture.
+
+**What counts pixels:** `_ScreenParams` and a camera's `pixelHeight` are the screen's; the picture's own are `_ScaledScreenParams`
+or `_ScreenSize` in a shader and `PictureDrawn.Rows(camera)` in C#. A thing that must be so many pixels wide not to
+twinkle asks the picture's; `WorldToScreenPoint` with OnGUI wants the screen's.
+
 ### Playtest notes
 
 In a build, F10 saves a picture of the view and a line of where it was and
-what was going on (`HelmHud.Note`): `notes.txt` and a png each, in
+what was going on (`PlaytestNote`): `notes.txt` and a png each, in
 `%USERPROFILE%/AppData/LocalLow/anweather/Boat/notes` on the PC and
 `~/Library/Application Support/anweather/Boat/notes` on the Mac. Read the
 lines first; open a picture only where a line doesn't say enough.
@@ -734,3 +774,8 @@ lines first; open a picture only where a line doesn't say enough.
   unscripted one ran down the beach by itself).
 - `node tools/measure/land/landing.mjs save`, `tools/measure/land/flax.mjs`, `tools/measure/land/loom.mjs` and
   `tools/measure/weather/pace.mjs save` each save and load what they made.
+
+## The hand with the purse (#1563)
+
+`Sailor.PurseHand` (-1 none) and `PurseReach` are the trade's to set: that hand is laid by `World/OpenPalm` (`RobotBody.OpensPalm`), is no arm held up (`FreeHands.Without`)
+and takes hold of no handle. `Hips` and `Palm` say where a body's hip and palm are, for this player (`IHere`) and a friend (`IShared`).

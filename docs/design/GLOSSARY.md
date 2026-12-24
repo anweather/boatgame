@@ -19,7 +19,8 @@ and the sailing word follows once in brackets.
 **Anchor**
 : A stone on a rope tied to the boat's bow; a hand on the rope drops it and
   hauls it in. It holds best with three times the water's depth of rope out,
-  and drags when the pull is more than it can hold.
+  and drags when the pull is more than it can hold. A dragging stone is told by its grumble up the rope, the post's
+  groan, the rope's shiver and the marks ashore coming out of line (#1697); one that holds is silent.
 
 **Anchorage**, **deep landing** and **quay**
 : Where the ship can lie off an island (D34): an anchorage is water 4.5 m deep with room to swing; a deep landing
@@ -61,6 +62,11 @@ and the sailing word follows once in brackets.
   `docs/design/studies/city-kind/`): one short record naming its seven parts by their ids, its plan, kit, ground,
   hinterland, people, night and voice, each part's data in its own module. Two kinds may share a plan or a ground, nothing
   else. A kind's id is its city theme's.
+
+**Land signs**
+: What an island gives of itself past where it can be seen (`LandSigns`, only the smoke drawn, behind `-far-sights`, off): the
+  **standing cloud** over a high island while the others drift, the **lagoon's green** on a cloud's belly, and a lived-in or
+  burning island's smoke by day and **glow** by night. Only ever over land; none proves nothing.
 
 **Night look**
 : The colours a great city's night is lit in (C111, `NightLook`, its data in `CityNights`): its windows' light, its lamps'
@@ -107,6 +113,10 @@ and the sailing word follows once in brackets.
   (greeting, hauling, dozing: `PersonMove`), with the look that goes with it. What a body **says by itself** is the look, the move and the
   gaze the game gives it for what happens to it, with no button (`BodySays`, #149).
 
+**Spray** (of leaves)
+: A twig's worth of leaves and flowers drawn as one picture and cut out along its edge, laid on one bent piece; a crown
+  is many of them (`-cut-leaves`, #1709). Not the sea's spray.
+
 **Voice** (a people's)
 : How the people of one city speak (C34, a city's `voice.md` and `voice.json`): the rhythm of their sentences, their
   greetings, yes and no, oaths, sayings, own words, tics and the landmarks they give directions by. Words that belong to
@@ -132,9 +142,18 @@ and the sailing word follows once in brackets.
   throat, how much breath, how rough, how far through the nose; theirs for life). Heard by everyone within hearing; the words are read only by
   the player spoken to.
 
+**Shower**
+: Rain from one heaped cloud on a fair afternoon (`Showers`): the heap grows tall, then a grey veil hangs under it for two
+  to five minutes over a patch 1.8 to 3 km wide that drifts downwind, seen coming over the water and sailed round. Not a
+  **storm**: no gale, no lightning. Fixed by the seed.
+
 **Slow sun**
 : The sun lingering near the horizon (`SlowSun`, `-slow-sun`): a third of its pace within 7.5 degrees of the line, at dawn
   and dusk, noon and night a little quicker, the day still 20 minutes. Everything that lives by the hour lives by it.
+
+**Short nights** (`-short-nights`, off, the user's to choose)
+: The deep night going 1.6 times as fast as the deep day (`SlowSun`), so that of a day's twenty minutes six are dark and not nearly eight; dusk and
+  dawn as long as with the slow sun, noon and midnight where they were, the sun up earlier by the clock and down later.
 
 **Stroll**
 : The pace a settlement's people walk at (K32): two thirds of the player's, 2.13 m/s, 107 m a game hour. A person's
@@ -161,6 +180,10 @@ and the sailing word follows once in brackets.
 **Trading mat** and the **stall's answer**
 : The mat before a stall (#1564): a thing let go on it is answered within a second by coins laid beside it, for all of that kind lying there.
   A hand closed on the coins sells it; the thing taken back takes the coins away.
+
+**Parcel**
+: What one village sends the other (#1728, `Parcels`): a token on the board that puts a wrapped thing in the hand that takes it, given by laying it on the other
+  village's giving mat, where it is paid (pay on delivery). It goes between two of one family. Wet, it is paid all the same; lost, it is owned up to by closing on its token, and nobody scolds.
 
 **The gull's tax**
 : The one fish a day a gull takes at home's stall (#1564), circling in plain sight first; a fish somebody stands by is left alone.
@@ -326,6 +349,11 @@ and the sailing word follows once in brackets.
 : Read off a made island's outline (I40, `IslandShore`): a place's stand is how far it stands out of the chord across
   its neighbours on the shore; a point stands out, a bay is as far in, the rest is straight. With the recipe's
   beaches in bays the beaches lie in the bays, the biggest first, and the cliffs on the points.
+
+**Mark** (an island's)
+: The one thing on a made island's skyline to know it by from the sea (#1274, `IslandMark`; off, an experiment): a tooth
+  of rock, three fingers, two horns, a table top, a hill broken off to a cliff, a stack, a row of stacks, an arch, a
+  stand of tall trees or one great tree. Not a **site mark**, nor a **landmark** a city's people give directions by.
 
 **Beach fire** (proposed)
 : A fire a washed-up sailor makes on a beach (#1662, `BeachFire`; plain rules only, off): three pieces of driftwood laid
@@ -615,6 +643,22 @@ and the sailing word follows once in brackets.
   their own island's stuff. A people's **hand** (`HomesHand`) is what its houses, beds, wares and odd things are; the rules that
   lay them are one for all. The **odd thing** is the one a place is remembered by (a tally rib, a promise stone, a crow's nest). Its
   **reason** (`HomesReason`) is why to stop: what it sells, lacks and knows, and one thing to find.
+**A town in the rain** (#1110), its **stuffs**, **rain's roof**, **wet ground** and **wet mirror**
+: What rain does to a town, behind `-towns-in-the-rain` (`docs/design/studies/towns-in-the-rain/`). A **stuff** is what a look is to the rain (thatch, raw wood, stone, mushroom skin): how
+  porous, how smooth when wet (`WetStuff`). The **rain's roof** is the town's depth seen from the rain's side: what lies open to it. The **wet ground** is where water stands and
+  runs (`WetGround`). The **wet mirror** is the step that lays the picture upside down in puddles and wet ways.
+**Storm ready** (#1153), its **deeds**, the **storm sail**, **fronds and trunks** and **high and dry**
+: The home village's state by the seconds to the next storm (`HomeStorm`). It is made of deeds (`HomeStormDeeds`), each one person's, at a place, for so
+  many seconds before the first gust, and undone after. The storm sail is the great sail in broad bands of black and white let down over the flame tree: up, come home; down, it is too late.
+  Fronds and trunks are the palm fronds and banana trunks laid on the roofs to hold them. A boat is high and dry where the storm's sea does not come.
+**An ordinary storm at home** (#1706, `-storms-at-home`) and its **company**
+: One of the storms that come over the home waters every few evenings, each with a front the weather sends (`StormsAtHome`), as against the
+  great storm of the story. Its company is the three who sit it out in the sail house, with room for the crew (`HomeStormFolk.SailHouse`).
+**The village's weather** (`-village-weather`), its **sky**, a **shower**'s **first drops**, the **fog watch**, the **lid** and a **lent hand**
+: A village's people living their own day's weather (`VillageDay`). Its sky (`VillageSky`) is the day's showers and fogs read ahead from the
+  seed, the same on every machine. At the first drops people look up; by the time it rains in earnest they go under a roof (`VillageRain`). The
+  fog watch (`VillageFog`) is whoever stands at the landing's end with a lamp, by day, while the fog is thick. The lid keeps the rain off the
+  fire. A lent hand (`HomeStormGrips`) is a player's hand on a rope or a canoe's side while the village hauls its boats before a storm.
 
 **The home village as made** (2026-12-23), its **flame tree**, **home light**, **canoe gate**, **sail walk**, **sail house**, **Net Lane**, **children's green** and **look-out**
 : The starting village drawn anew on its own plan (`IslandMaker/City/HomeVillage/`, ground key `home-village`; `docs/design/studies/home-village-made/`).
@@ -622,6 +666,13 @@ and the sailing word follows once in brackets.
   its top; the **look-out** a floor in its limbs. The **canoe gate** at the dock's foot is the village's first canoe laid across two carved posts; the **sail
   walk** the way up from it, under worn-out sails. The **sail house** is the open house over the loom. **Net Lane** is the narrow way between the net-mender's hut
   and the fishers' long house. The **children's green** is the open ground under the tree.
+
+**The near village as made** (2026-12-23), its **tern**, **red fish**, **web**, **rope walk**, **dip**, **far flax**, **hammock house**, **stakes at the gap**, and the isle's **first raft**, **wind's shells**, **sweet clam** and **lone hammock**
+: The near isle's village drawn as a place on D61's own plan (`IslandMaker/City/NearVillage/`, ground key `near-village`, behind `-near-village-made`;
+  `docs/design/studies/near-village-made/`). The **tern** is the white bird 36 m high on the isle's top, the **red fish** the one on crossed spars over the beach: seen one under the other they
+  show a raft the way through the reef. The **web** is the shade net knotted over the fire. The **rope walk** is the level run under palms where rope is twisted, one end at a wheel. The **dip** is the
+  long lever that lifts the sea into the pans. The **far flax** is the field past the plot. The **hammock house** is where a crew sleeps. The **stakes at the gap** are the two lamp posts on the reef. The
+  **first raft**, the **wind's shells** (conches on a rope), the **sweet clam** (a shell that fresh water drips into) and the **lone hammock** are found by walking round the isle.
 
 **The cone's landing quarter** (2026-12-23), its **stair house**, **bubble hut**, **furnace vault**, **kiln house**, **drying loft**, **spring domes**, **plume tower**, **stair gate**, **Look-up**, **Needle Steps** and **lip**
 : The smoking cone's quarter laid fresh on its own mountain (`IslandMaker/City/Cone/`, ground key `cone-landing`; `docs/design/studies/city-from-ground/quarters/cone/`).
@@ -724,8 +775,9 @@ and the sailing word follows once in brackets.
 
 **Painted look** and **footing** (the building kit's)
 : A look whose skin says where on a painting each of its corners lies, so one closed skin shows a ship's planks, a cask's staves or a
-  rope's strands (`KitPaintings`); past its own distance it is laid in the painting's mean colour. A town's footing is what feet and hands
-  meet of it: its shapes thinned as one stuff (`TownFooting`).
+  rope's strands (`KitPaintings`); past its own distance it is laid in the painting's mean colour. A town's paintings lie on one sheet
+  (`KitSheet`), one picture for the whole town. A town's footing is what feet and hands meet of it: its shapes thinned as one stuff, its
+  hand rails an upright face that stops a body (`TownFooting`).
 
 **Grown skin** and **canopy** (a building kit recipe's)
 : A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
@@ -762,6 +814,10 @@ and the sailing word follows once in brackets.
   between pairs of uprights; a **stile** is a way over a field wall for a person, not a beast; **steps through a wall**
   are flags built into a retaining wall. A way crosses a wall or fence only at a gap, gate, stile or steps
   (RULINGS 2026-12-10).
+**Grain** and **stuff** (the building kit's)
+: A **stuff** is what a plain look is made of as an eye sees it close to (timber, flint, plaster, straw); its **grain** is that stuff's painting, laid on the
+  finished shapes by the metre, along a board, down a roof, from a flame's foot to its tip (`KitGrain`, `GrainPaint`).
+
 **Sheet joints**, **water streaks**, the **water's mark** and a **wind-cut mat** (a biome test ground's)
 : How a bare rock face is drawn on a test ground (C143's overnight rounds, `TestGroundSurface.hlsl`, `TestGrounds.FaceShade`).
   Granite (the fjord's and the mountain's walls, `ITestGround.Granite`) splits in **sheet joints**, cracks curving along
@@ -772,7 +828,7 @@ and the sailing word follows once in brackets.
 
 **Cliff relief**, **bed**, **joint**, **cleft**, **ledge**, **flow top** and **fallen block** (C171)
 : A cliff's **relief** is how far its face lies in and out of the height map's face, a few metres either way, cut into
-  the rock rather than painted on it (`CliffRelief`). Sediment lies in level **beds** a metre or two thick; upright
+  the rock rather than painted on it. Sediment lies in level **beds** a metre or two thick; upright
   **joints** (cracks) break a run of beds into blocks, and granite's sheet joints curve across its face. A **cleft** is
   a deep upright slot cut a few metres back into the face, in shade; a **ledge** is a hard bed standing out of it, its
   top lit. Basalt stands in columns, each flow of them ending at a **flow top**, a set-back band of broken rock. A
@@ -1002,6 +1058,12 @@ and the sailing word follows once in brackets.
   stroke and her small picture at its end; one who is aboard no boat leaves footprints of their own. A **leg** is a
   stretch of it drawn without lifting the pen. The arrow at an end is the way of whoever holds the chart. Not a storm track.
 
+**Last sure place**, and a **company** (on the chart)
+: With `-no-arrow-at-sea` (#1670, `ChartCrew`): the players near each other are a company, and it is **sure** of its place
+  while one of them sees land the chart knows, or stands ashore. Else the chart keeps its last sure place, small and
+  pale, with the hour and the heading, and what they sail and see is **held back** until they are sure again. The loop
+  drawn round the island that told them is the **known-again loop**. Not a goods-carrying company.
+
 **Chart's span** and its **redrawing**
 : How much of the world the chart's cloth shows (H10, H12, `ChartSpan`): a whole number of **steps** across, each twice
   the last, the first a few of the home island's lengths. When what is known outgrows the cloth it is **redrawn**: each
@@ -1125,7 +1187,8 @@ and the sailing word follows once in brackets.
   and kelp and birds gathered along it. Not the **tide**.
 
 **Crow's nest**
-: The small platform high on the ship's middle mast, reached by the rope ladders (D21). The highest eye on a boat.
+: The small platform high on the ship's middle mast, over her topsail, reached by the rope ladders (D21, #1711). The highest eye on a boat: it looks over
+  every sail, so whoever is **aloft** sees a reef sooner than the one at the wheel, and calls it down.
 
 **Development line** (`develop`), **release line** (`main`) and a **work branch**
 : The repository's branches by git flow (D54, T137, `tools/lib/branches.mjs`). The **development line**, `develop`, is
@@ -1175,6 +1238,15 @@ and the sailing word follows once in brackets.
   unlocked and drawn in when its people sleep; the **bar**, a rib laid across the doorway outside when it is locked
   with nobody in.
 
+**The first day waits**
+: `-first-day-waits`, off. In a new game the sun eases toward an hour past noon and hardly moves there until the raft
+  is under way (or an hour has been played); then the day goes on as ever, and the dock is reached at sunset.
+
+**Fair start**
+: A new world's first half hour (`FairStart`, the pace's `fairMinutes`): blue sky with heaped clouds, a steady wind from
+  the starting island to the village, no fog, calm or front, and one storm going by far off on the horizon. Then the
+  seed's own weather takes over in a quarter of an hour. Not the **quiet start**, which only keeps storms away.
+
 **Far air**
 : The haze between the eye and anything far off (B148, B164, B167, `Air.hlsl`): clear dry air keeps an island in sight for tens of kilometres, damp air less, rain and a fog bank hide it. The islands' ground, their far shapes and the sea all take it, so land and water at the same distance look equally hazed.
 
@@ -1196,6 +1268,9 @@ and the sailing word follows once in brackets.
   cooled by the seed, and baked into a flipbook, a looping sheet of 64 frames (8 by 8) of heat and soot with a second
   sheet of each frame's motion, which a flame's few big particles play (`tools/make/fire-bake.mjs`).
 
+**First hand** (raised)
+: The open hand the first grown villager raises to a crew that has never talked, before any of the crew has raised one (`TalkRound.MeetsFirst`), with the one line that says what the crew lacks for a canoe, once in a save; and, for each newcomer who has not raised theirs yet, the hand that same villager, or the nearest who is free within 5 m, then holds up until one is raised back (`-hand-first`, `Talk/HandFirst.cs`).
+
 **First trip's gust**
 : The one scripted event in the game (B39). The first time the raft comes
   within 120 m of the village's dock with the starting wind still blowing, a
@@ -1204,6 +1279,10 @@ and the sailing word follows once in brackets.
   4 s and breaks the mast if its sail is up. After it the starting wind
   blows at half strength and the crew rows in to the new mast; it is the
   same every game, and the same warning a real squall gives.
+  Behind `-first-squall-warns` (`Sky/SquallSigns.cs`) more tells of it: a **small gust** passes first, 240 m from the
+  dock, black water with white crests that shoves the sail and is seen running on ahead; before the squall itself the
+  light goes, the wind drops so that the sail hangs, and it is heard coming over the water. The **ribbon** on the
+  raft's mast, at the height of a seated eye, says that it is wind: it streams, falls limp and lifts back toward one.
 
 **Field ground** (a biome test ground), its **headland**, **tramlines**, **ridge and furrow** and **sunken lane**
 : The worked farmland's test ground (C143's biome test grounds, `FieldGround`, `FieldGroundScatter`): old enclosed
@@ -1339,7 +1418,7 @@ and the sailing word follows once in brackets.
 
 **Fog**
 : Cloud lying on the sea (B60, `Fog`): you see a few dozen metres (`fogSee`,
-  40 m at its thickest). About once a day at a place in the home waters
+  40 m at its thickest). About every third day at a place, half as often in the home waters
   (`fogDays`), for 3 to 10 minutes (`fogLeast`, `fogMost`), mostly in the hour
   round dawn and after rain; only in a light wind, never with a storm or in
   rain; fewer in stormy waters. It comes in **banks** a few kilometres
@@ -1351,6 +1430,10 @@ and the sailing word follows once in brackets.
   distance the fog gives, all in a flat grey; the sun a pale disc; the
   village's fire and torches glow through it further than shapes are seen;
   and before it comes the **grey wall**, the bank standing on the water.
+
+**White pan**, the **covers**, the **dip**, the **red strand**
+: The near village's own words (`docs/design/cities/near/voice.md`): a pan that is **white** is ready to be raked; its plaited **covers** go on every night and before rain; the dip is the pole that
+  lifts the sea into the pans; the red strand is the one red thread in every rope made there.
 
 **Near isle**, the **near village** and its **salt pans**, **flax plot** and **stall**
 : The **near isle** is a small palm isle 7.4 km from home at 335 degrees, the same in every world (D61, #1571;
@@ -1419,7 +1502,18 @@ and the sailing word follows once in brackets.
 : The edge where one mass of air meets another. A **warm front** comes
   slowly: high streaks, a veil, then steady rain. A **cold front** comes
   fast: a wall of towers and storms, a squall, a sudden turn of the wind,
-  then clear air (D11).
+  then clear air (D11). At each the wind goes round and stays round: from a
+  little before the warm front to 30 km behind the cold one the steady wind
+  belts give way to it, and behind the cold front it is gusty (`FrontWind`).
+
+**Front squall**
+: The hard wind at a cold front's line, a kind of weather of its own
+  (`FrontSqualls`). Its sign needs no eyes, so it holds in the dark and in
+  fog: five to eight minutes before it the wind gets up in two steps and turns
+  gusty, never past what a raft's mast stands; then it backs round too (turns
+  against the clock). Never a lull, which is a
+  calm's sign and a fog's. The pace's `frontGetsUp`. Not the **first trip's
+  gust** nor a storm's **gust front**.
 
 **Full of water** and **flipped over** (swamped, capsized)
 : A boat full of water cannot sail; a flipped-over boat is upside down.
@@ -1551,6 +1645,20 @@ and the sailing word follows once in brackets.
   or an include of a module above it. `node tools/work/modules.mjs` lists them; the lint fails a new one, and the old ones
   (`tools/work/modules-known.txt`) may only fall. Not the drawing distances of `Reach.cs`.
 
+**Cargo rack**
+: A frame lashed to the raft, sold once by home's stall (#1656, `RaftThings.Rack`): with it she carries 420 kg, not 150, so
+  seven logs and not two.
+
+**Piece of the ship**
+: One of the five the ship is paid for and built in (#1655, `ShipPieces`): her **keel**, her **ribs**, her **planks**, her **deck
+  and masts**, her **sails and name**. Each is paid for in order, wants a little more standing than the last, and stands on the
+  **slip** when the crew comes back. What a crew brings for a later one lies **by the slip**.
+
+**Raft shelter**
+: A low roof with a water cask, lashed to the raft, sold once by home's stall for coins and six flax (#1656,
+  `RaftThings.Shelter`): its crew can be out longer, so she crosses 14 km between landings, not 8. The rain does not reach who
+  sits in it.
+
 **Road rank**: **major road**, **minor street**, **lane**
 : A city's ways by their part (C30): the major roads (12 m, 1 in 12) join the quay, the market and the great building in a
   shape held in the head; the minor streets (8 m, 1 in 8) serve the plots; the lanes (4 m, 1 in 5) are the alleys, stairs
@@ -1660,10 +1768,28 @@ and the sailing word follows once in brackets.
 : A sight is a thing worth seeing; a vantage, the place it is seen from; the approach, how it is reached (a trail, a
   track, or wild); the tell, the sign that gives it away from further than it is seen (D36).
 
+**Tale**, **sign** and **half way** (`-somebody-knows`; `docs/research/second-evenings/`)
+: A tale is the one shore not walked yet that anybody you land among can tell you of: its way by the sun, in hands, and the sign it gives (`Tales`).
+  A shore's sign is what is seen of it from the sea at that hour: a smoke, a still cloud, birds going home (`ShoreSigns`).
+  Half way is the one of six small things a crew meets in the middle of the crossing there, each once (`HalfWay`).
+
+**Village's gift** and **on their word** (`-trade` with `-somebody-knows`; `docs/design/studies/1655-the-village-gives/`)
+: The gift is a cloth with small coins in it, five from everybody, hung on home's ask board of an evening when a crew has gone long without paying
+  for a piece of the ship; once in a game, twice at most (`VillageGift`). A crew the village has given to is vouched for: when it cannot pay, the
+  wright begins the next piece **on their word** and says what she wants for it, one piece at a time (`Shipyard.BeginOnTheirWord`).
+
 **Gorge**, **falls**, **rope bridge** and **rim walk**
 : A gorge is a river cut deep below its falls (D35); a rope bridge spans it rim to rim, and from its middle the
   falls' lip is above you and the river twice as far below; the rim walk is the trail along the gorge's edge to the
   bridge.
+
+**Gust front**
+: A storm's cold wind running out ahead of its rain (`GustFront`, experiment
+  #1142): its edge stands 600 m ahead on the side the storm drifts to, so the
+  wind turns to blow out from the storm and is at its full strength a minute
+  and a half to two and a half before the rain. A storm that grows right
+  overhead sends it out while its towers still build. Kept off the village's
+  waters. The pace's `gustFront`.
 
 **Gust** and **lull**
 : The wind blowing harder or lighter than usual for a few seconds, in
@@ -1788,6 +1914,18 @@ and the sailing word follows once in brackets.
   chest** stands at home and is safe. The **village's chest** is not the crew's: it holds the village's own coins and
   stock, pays its asks and is paid at its **stall**. "Chest" alone is the crew's.
 
+**Open palm**
+: A purse brought out and lying open in its owner's hand (#1563): an empty hand held on the purse at the hip. While it is held a friend's hand closed on it takes a
+  handful; let go over a chest, a price or a villager's hand the coins go there; let go anywhere else it is away.
+
+**The day's shore**
+: The one shore over the water that all of home's jobs lie on that day, on the board and from people's hands (`NextShore`, `docs/design/studies/first-evenings-jobs/`), so that two
+  jobs are one way there and back. It is never the shore the crew was on last.
+
+**Ask from the hand**, **their mat**
+: What somebody of home asks from their own hand (#1567), not on the ask board: they say what they lack when a hand is raised to them, hold out its token, and
+  pay from their own purse when it is laid in their hand or on **their mat**, the small one that lies by their door while they wait.
+
 **Handful** (of coins)
 : What an empty hand closed on an open purse, the crew's chest or the strongbox takes (#1561): a gold's worth, or all
   there is when there is less.
@@ -1895,12 +2033,14 @@ and the sailing word follows once in brackets.
 
 **Island maker** and **island recipe**
 : The island maker (D26, the `islandmaker` module) shapes an island from its **recipe**: biome, **landform** (dome,
-  ridge, caldera, mesa, spires, twins, crescent, shelf), size, stretch, peak, beaches, cliffs and reef. It checks
+  ridge, caldera, mesa, spires, twins, crescent, shelf, rolling, valleys), size, stretch, peak, beaches, cliffs and reef. It checks
   every island has a **landing** and shapes again until it does. `core/Islands` draws them.
 
-**Island scale**: **islet**, **small**, **medium**, **large**, **huge**
-: How big an island is (D30), drawn apart from its biome: an islet is 25 to 60 m across its radius, a huge island
-  560 to 900 m. Not to be confused with **Islet**, D13's old kind of steep rock.
+**Island scale**: **islet**, **small**, **medium**, **large**, **huge**, **broad**, **vast**
+: How big an island is (D30, D63), drawn apart from its biome: an islet is 25 to 60 m across its radius, a huge island
+  560 to 900 m, a broad one 950 to 1,350 m (2 to 6 km2 of land), a vast one 1,450 to 1,850 m (5 to 11 km2, an evening on
+  foot). Broad and vast islands are the **big islands**: of the **valleys** landform, many hills and streams that join.
+  **Big lands** are the seascape where each square holds one large, huge, broad or vast island. Not to be confused with **Islet**, D13's old kind of steep rock.
 
 **Islet**
 : A steep rock standing out of deep water, with no beach or reef and rocks
@@ -2042,7 +2182,12 @@ and the sailing word follows once in brackets.
 
 **Moon** and **small moon**
 : The moon goes round in a month of 8 days and shows its phase. It has a
-  small moon of its own that goes round it in 2.6 days (D15).
+  small moon of its own that goes round it in 2.6 days (D15). A new game begins with a moon near full over its first evening (`MoonStart`), and
+  each save keeps its own.
+
+**Covered night**
+: A night under a closed sky (`NightClouds`): never black. The cloud glows a little, evenly, twice as much with the moon behind it; with no moon it
+  is the darkest there is, and after half a minute without a light near the eye is **used to the dark** and finds the lines of land, sea and sky.
 
 **Moonless night**
 : A night, or the part of one, with no moon up (D60): as dark as its sky. The beach is nearly black, the deck and the
@@ -2074,6 +2219,11 @@ and the sailing word follows once in brackets.
   storm let into the **home waters**. The **carrying** is taking the village's people, and what they save, to the new
   home in the ship.
 
+**The morning after**, **what lies** and **the lee**
+: Of the **ruining storm** (S10). **The morning after** is home from first light, when its people come down. **What lies** is
+  every torn thing about the village: each came from a house one knew, and lies where the wind or the sea left it. **The
+  lee** is the place behind the hill where all twenty-four sit out the wind.
+
 **New mast**
 : A pole with a sail rolled round it, standing in the sand at the land end of
   the village's dock in every game (B39). Carried to a raft with a broken
@@ -2104,11 +2254,22 @@ and the sailing word follows once in brackets.
 **Paddle**
 : The village canoe's oar (B155): held in a hand over the side, it drives the canoe as an oar does a raft (W/S;
   one in each hand, A/D turn). No new button (D7): the hand that holds it paddles. Paddled, the canoe makes the
-  crossing to the forest island against the wind of the first hours, where the raft cannot.
+  crossing to the forest island against the wind; since 2026-12-23 the raft may make it too (D34).
 
 **Passing** (the giant bird's), and the **hush**
 : The giant bird's shadow coming in from the sea, over an island's top and out again (K43). The hush is its sign: the
   island's birds fall silent, then lie flat where they are until it has gone.
+
+**Sitting together** (`-sit-together`, #1667)
+: Everybody in the crew sits, wherever each one is, and time runs by for all of them. Sitting still (or lying back) is **asking**
+  for it; one who looks about has not asked. With a boat of theirs under way it is hurrying a passage, with none it is passing
+  time. Whoever is on their feet is asked once, at the foot of the picture. A **landfall** is land that comes within a
+  kilometre: it ends the hurry once, and sitting down again goes on, slower.
+
+**The game keeps itself**, a **kept save** and a **quiet moment** (`-keeps-itself`, #1730)
+: Every five minutes of play or so the game writes a save by itself, a kept save, beside the player's **own save** (the one
+  Save makes and leaving writes) and never over it; the two before it are held. It waits for a quiet moment: nobody falling,
+  down, adrift or under a wave, no squall's hit, no island being raised. The start goes on from the newest of them all.
 
 **Passing time** (while resting)
 : When every player in the game is resting (sitting or lying, ashore or aboard a boat made fast; L16,
@@ -2151,6 +2312,13 @@ and the sailing word follows once in brackets.
   trees, so a player reads that there is no way there. The **prevailing weather** is part of the ground its maker is
   handed (`ISettlementGround.Weather`, the way it comes from).
 
+**Trail to a view** (`-trails-to-views`), its **seat**, its **stop** and its **goal**
+: A footpath that ends at a bench facing one thing, the goal, that the island hides from the landing and the way in: a raft on a reef, a canoe on a shore no path goes to, an island behind, homes on
+  another shore (D35, D36). The stop is what is worth a look half way. A **giveaway** is what shows a far place from there: its smoke, its lamps, its skyline.
+
+**Find**
+: A thing somebody left where a view pointed, taken once by any hand: to use, to give to the one it was for, or to know (it marks the crew's chart). Fixed by the world's seed (`Finds`, `TrailFinds`).
+
 **Trodden ground**, a **work**, a **bit**
 : A place's ground as what is done there leaves it (`-trodden-ground`): each well, fire, door, rack or landing is a **work** that marks the
   ground about it through one small map; a **bit** is a loose thing lying there (a chip, a float, a black end, a tuft at a wall).
@@ -2161,6 +2329,10 @@ and the sailing word follows once in brackets.
   it crosses and a seed; a **trodden area** (a doorstep, a fire's ground, a yard) as one point and its reach. From that
   alone it gives the near map, the **verge** (the grass brought to the earth's ragged edge), the earth by its ground,
   the stones, and the path's far look as one worn line. The hill path is the first made by it.
+
+**Dry things** (a raft's)
+: What burns on a raft (#1592, `RaftFire`, `DryCargo`): her sail, her halyard and sheets, a mat, and dry cargo. Her logs and mast are wet: they
+  blacken and never burn, and the black on the logs wears off. The **bailer** is the jar she carries to throw water with.
 
 **Patch** and **skin** (a boat's, a building's)
 : A small square of one material on a thing's surface (D38): about 25 cm on wood, 50 cm on a sail. Each is dry,
@@ -2248,8 +2420,8 @@ and the sailing word follows once in brackets.
 **Quiet start**
 : The first day of a world's weather (the pace's `quietDays`, 1 unless set;
   B48, B50), when no storm comes overhead anywhere, so a new crew gets calm
-  water while they find their feet. The one tower 30 km off still storms, as
-  the warning sign.
+  water while they find their feet. The **fair start**'s one storm, 22 km off, still storms, as
+  something to watch.
 
 **Prize row**
 : In Goofspiel, the thirteen prize tallies of the star suit laid face up in a row, smallest first or in the order
@@ -2270,7 +2442,8 @@ and the sailing word follows once in brackets.
 **Resting place**
 : A place the village lays that a player can sit or lie on (L16, `RestingPlaces`): the four logs round the
   fire (two sitters on each), the bench by the shelter (three), the three sleeping mats in each hut (a bed: one
-  lying), the dock's edges and its head's end (one each, legs over the edge), and a boat's thwarts (one each).
+  lying), the dock's edges and its head's end (one each, legs over the edge), the flat stones by the fire and on the
+  beach (one each), and a boat's thwarts (one each).
   Each says where it is, which way one faces on it, sitting or lying, and how many it takes; the same for the
   same seed. An empty hand on one in reach settles you on its nearest free spot (no new button, D7); moving the
   feet stands you up, as any **rest** does.
@@ -2389,7 +2562,7 @@ and the sailing word follows once in brackets.
 : The ship drawn as the place her crew lives in (#1655, `docs/design/studies/ship-made/`), on the same plan. Her **dress** (`ShipDress`)
   is which ship she is: new, lived in or on the night before the last voyage; how far built on the slip; her name; whose berth is whose.
   A **keepsake** is the one thing a great city gives a ship that has called there (`CityKind.keepsake`), hung at its own place aboard.
-  Her **story** (`ShipStory`) is what has become of her in this crew's game: name, keepsakes, the last night, pieces paid for. Her
+  Her **story** (`ShipStory`) is what has become of her in this crew's game: name, keepsakes, the last night; what is paid for of her is in the crew's asks (`CrewBook`). Her
   **ways** in are the door, the hatch and the ports one sees a room through (`ShipRooms`); her **ground tackle** is what she lies at anchor
   by, worked at the **windlass** on the fore deck, the stone hanging from the **cathead**, a beam out over the bow (`ShipGround`).
 
@@ -2484,6 +2657,17 @@ and the sailing word follows once in brackets.
   A singer who comes sits by the boat on their **guest's bundle**: a hand that lays it aboard brings them, and one that takes it off
   again leaves them.
 
+**Everybody aboard**, the **fire's pot**, the **heap**
+: The village's twenty-four carried over the sea to the new home in the crew's ship (`PeopleCarried`, `CarryPlan`, `AboardAlive`; behind a
+  switch, off; `docs/design/studies/everybody-aboard/README.md`). A raised hand brings a **household**. The **fire's pot** is the
+  village's fire, carried, always in somebody's hands and first ashore. The **heap** is how they sleep on deck on a fair night, the
+  children on a sail in the middle.
+
+**Handed over** (the village's people), and **bare yards**
+: The one step in which the people who came over in the ship become the new home's (`PeopleCarried.HandsOver`, `NewHomeKept.Land`): when
+  the last of them is on the sand inside the Evening Door. From there `Landfall` has them up to the camp. **Bare yards**: the ship's
+  three yards with no sail on them, for her sails are the camp's roofs until the homes under them are thatched (`VillageRising.YardBare`).
+
 **Sheer**
 : The line of the top of a hull's side seen from the side (B268, `ShipParts.Sheer`): the ship's sweeps up from her
   waist toward the bow and the stern, and her planks follow it.
@@ -2532,6 +2716,11 @@ and the sailing word follows once in brackets.
   group is told by its shape (a star alone, a pair, three in a row, a tight cluster) and its colour (white, amber or
   red); no two in a world are alike. The seed says which group has which place. Not the **pointers**, which are the pole
   star's own.
+
+**Evening star**
+: The one light of the night sky that wanders (#1715, `EveningStar`, with `-many-stars`): brighter than any star, never flickering,
+  always near the sun. In a world's first weeks it stands in the west after sunset; then it is lost for some days and stands in the east
+  before dawn, once round in 30 days. The home village calls it **the Lamplighter**: it is lit before the lamps are.
 
 **Starting island**
 : The low cay every new game begins on, 650 m north-east of the village's
@@ -2713,6 +2902,10 @@ and the sailing word follows once in brackets.
   goes out at once in water and dies down in rain, and is lit again held to
   the village's fire or to another burning torch (`Land/Torches`).
 
+**Lidded lamp** (`-a-lamp-with-a-lid`)
+: A clay lamp with a pane of horn and a lid, held in one hand while the other is on the lid (`Land/LidLamp`). It burns by itself, in rain too; water
+  puts it out. A **wink** is its lid turned over and back. Nobody gives a code for it: crews make their own.
+
 **The shy** (the coconut shy)
 : Five coconuts sitting in cups on posts 1.2 m high on the village's beach, 8 m from a throw log (G11,
   `Games/CoconutShy`). In a round each player throws three, in turn in the order their ribbons were tied; most
@@ -2817,6 +3010,13 @@ and the sailing word follows once in brackets.
 : A thing a hand holds to fight with (D24): a boat hook, an oar, a harpoon, a
   club. Holding it decides what the hand does, as with any held thing (D7).
 
+**Heave**, **pulled up** and **half in the water**
+: A raft on the sand (#1705, behind `-pulled-up`). Two hands on her and a walk heave her: she comes in tugs, the sand
+  hissing, a groove behind her, quicker with two and slower with wet logs. Pulled up is when her lower end lies clear
+  of the wash: she drops into place with a thud, the hands come off, and only hands move her again. Half in the water,
+  each wave that lifts her knocks her logs and slips her a hand's breadth, a minute at least before the sea has her;
+  then she goes **round** the island's shore to sand one can walk to, her sail loose.
+
 **Harpoon gun**
 : The ship's mounted weapon (D24, B297): a big crossbow on a swivel at her bow, taken by a hand as the wheel is
   and turned by where its holder looks. The other hand closed fires its harpoon (5 kg at 40 m/s, falling as a
@@ -2896,6 +3096,12 @@ and the sailing word follows once in brackets.
 : What the people of one great city wear: a **wardrobe** is its seven or eight **outfits** (one for a trade or an age: cut,
   colours, hat, feet, what hangs at the belt and what is carried), in `wardrobes.json` of #149's figures. The **rare colour** is the
   one few there wear. **Blown** is the shape of a skirt, a cape or a plume in a wind from the front, as **seated** is its shape on a seat.
+**Making way**: **aside**, **behind**, a **sign**, the **way's ground** (#149)
+: What a town's people do for a player who comes near (`PeopleMakeWay`), worked out by each machine for its own eye and laid over the
+  clock's place for them. **Aside** is how far they have stepped off their way; **behind** is how many seconds they are late on it, having
+  waited, and they walk a little faster until they are not. A **sign** is what they show of having seen you (a glance, a nod, a look back,
+  a hand on a child's head, a lamp lifted, a call), a few at a time in a whole place (`WaySigns`). The **way's ground** is where they can
+  stand to do it: the town's ground in small squares, each knowing how far the nearest wall or edge is (`WayGround`).
 
 **Village works**
 : The ladder of six things home builds when a crew pays coins and goods into them, each after the one below (K27,
@@ -3023,10 +3229,15 @@ and the sailing word follows once in brackets.
   4 gale, 5 storm, 6 hurricane. A storm's sea stands as high as a house
   (7.5 m), a hurricane's as high as a mast (13 m).
 
-**Wind shadow** (proposed, P15, #1183)
-: The **lee** of the wind behind a tall island: downwind of its high ground the wind falls away (to about a third
-  within 5 to 10 island-heights, back by 20 to 30), gusty and turning at the shadow's edges, and the water in it
-  smooth, with no ruffle. Not the **swell's lee**, which is the swell's.
+**Wind shadow** (experiment #1183, `-wind-shadow`, off by default)
+: The **lee** of the wind behind a tall island (`WindShadow`): downwind of its high ground the wind falls away (to about
+  a third within 5 to 10 island-heights, back by 26), gusty and turning at the shadow's edges, and the water in it
+  smooth and pale, dark **cat's paws** (a gust's ruffled patch) along its edges. Beside the hill and through a gap
+  between two the wind is squeezed and stronger. Not the **swell's lee**, which is the swell's.
+
+**Falling gust**
+: A single gust that drops down a steep lee side in a strong wind (#1183): its dark fan on the water runs out from under
+  the cliff at 11 m/s, so it is seen before it is felt. One at a time from each hill, about one in 50 s.
 
 **Windfall**
 : A timber tree lying fallen on the forest island's logs' slope above the cove (B150, `ForestTrees`; 3 to 5 from the seed): the logs carried home for the canoe (B152).
@@ -3050,6 +3261,11 @@ and the sailing word follows once in brackets.
   island and 123 km west of it. North to south the world is 120 km (20
   squares), an ice wall at its northern edge (W03: a towering ice cliff about 56 km north of
   home, the sea colder and a mist toward it; `IceWall`) and a sand coast at its southern (W04, not built yet).
+**Yard's quote**
+: What a great city's yard asks for the ship (#1654, `YardQuote`): the coins for the building, and a line for each good she
+  needs, saying how many the crew brings and how many the yard sells from its **store** (timber, resin and sailcloth kept
+  for ships, never out). What the crew brings comes off the sum, and the yard says how much.
+
 **Zone**
 : What a city plot is for and so where it goes (C30): waterfront, market, craft (by its trade), dwelling (by standing:
   high, middle, low), civic or sacred, store, garden or field.
@@ -3131,6 +3347,10 @@ and the sailing word follows once in brackets.
   rabbit, puffin, fruit bat, frog, firefly, lark, deer and seal. Each tells a crew something (its **sign**), has one way to
   safety it flees by, and lives in a **company** (a herd, a warren, a tree of bats) at one place by the hour.
 - **Hush:** all at once nothing sings: a hunter is moving near. Built, and made by nothing until the hunters come.
+- **Village animals:** the ones people keep (#99, `-village-animals`, off by default): at home the old yellow dog, hens and a cock, two
+  goats on ropes, the growers' pig and nobody's cat; on the farms of the nine peoples one kind each.
+- **Errand:** what calls one of them from its day a while (a fish laid down, a hand letting it go) and brings it back to it.
+- **The dog's visits:** how often somebody of the crew has come near the old dog after being right away; from the fourth he gets up for them.
 - **Roped goat:** the one goat of a herd with a rope's end round its neck, which a hand can take and lead.
 - **Home planted:** the home island's hill and woods as **six places** (#202, `-home-planted`, off by default): the shore, the
   **grove** (breadfruit behind the huts), the **gardens** (two beds, forty-two rows of taro), the **old wood** (where the stream
@@ -3151,3 +3371,12 @@ and the sailing word follows once in brackets.
   lights it, whoever's it is. The **mark on the brow** (`HomesBrow`) is the one tall thing a farmstead that lies behind its hill raises where
   the sea sees it: the bone people's two ribs with a red hide, the chalk people's white pillar with a black head, the lashed ships' mast
   and old sail.
+- **One's own body, its felt numbers** (`-one-body`, off by default): how the player's own body walks, jumps, climbs, swims, dives, rests and hangs
+  on, by one rule in the game and on the walking page (`Play/OwnWalk` and its kin). `BodyNumbers` are the game's as they are, `BodyFelt` those felt out
+  by walking with them. A **late jump** is one asked for a moment past the edge, an **early** one a moment before landing.
+- **The ship on the slip** (`-ship-on-the-slip`, #1655): the crew's ship seen growing in the city's yard. A **day's work** is an
+  eighth of the way from one piece to the next, shown only when nobody has been looking. The **props** are the poles under the turn of her
+  sides, her **cradle** the timbers she goes down on, the **legs** the yard's crane of two spars, the **loft's floor** the black boards with her
+  frames chalked on them in their true size.
+- **Tally:** one of the five split sticks on the wright's bench, a notch for a gold and a nick for a silver; paid, it is cut through.
+- **The launch:** her going down the slip, once. The **last wedge** is what held her; the wright gives it to the crew.

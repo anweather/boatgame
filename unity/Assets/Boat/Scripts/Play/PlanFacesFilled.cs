@@ -9,6 +9,8 @@ public static class PlanFacesFilled
     {
         IslandsSeen.Fill(new PlanSeen());
         SkyFaces.FillPlan(new SkyPlan());
+        IslandPlan.SeenFromAfar = Reach.LooksTo;
+        IslandPlan.AsksWhoSmokes |= FarSights.On;
     }
 
     static IslandPlan Of(IslandSeen island) => (IslandPlan)island.plan;
@@ -69,6 +71,19 @@ public static class PlanFacesFilled
         public float ReefAt(IslandSeen island) => Of(island).reefAt;
         public bool Outline(IslandSeen island) => Of(island).outline;
         public int Detail(IslandSeen island) => Of(island).Detail;
+        public int FarPoints(IslandSeen island) => Of(island).farPoints;
+        public int FarDetail(IslandSeen island) => Of(island).FarDetail;
+        public const float HomeSmokeTop = 260f, HomeSmokeWide = 90f, HomeSmokeStorm = 0.45f;
+
+        public FarSmoke Smoke(IslandSeen island)
+        {
+            var s = Of(island).smoke;
+            if (!s.Any && OwnGround(island)) return new FarSmoke { at = Of(island).village - Of(island).centre, top = HomeSmokeTop, wide = HomeSmokeWide, stormHides = HomeSmokeStorm };
+            return new FarSmoke { at = s.at, foot = s.foot, top = s.top, wide = s.wide, stormHides = s.stormHides, burns = s.burns };
+        }
+
+        public bool BirdsWheel(IslandSeen island) => Of(island).birdsWheel;
+        public IslandSeen AsSeenFromAfar(IslandSeen island) => Seen(Of(island).AsSeenFromAfar);
         public bool Made(IslandSeen island) => Of(island).made != null;
         public bool Tall(IslandSeen island) => Of(island).tall != null;
         public float TallHighest(IslandSeen island) => Of(island).tall.highest;
@@ -77,6 +92,7 @@ public static class PlanFacesFilled
         public bool Grown(IslandSeen island) => Of(island).Grown != null;
         public Vector2 GrownHighestAt(IslandSeen island) => Of(island).Grown.HighestAt;
         public float GrownHighest(IslandSeen island) => Of(island).Grown.Highest;
+        public bool WoodsKnown(IslandSeen island) => HomePlanted.WoodsKnown(Of(island));
         public float CapBase(IslandSeen island) => GrownHome.CapBase;
         public Vector2 DockHead(IslandSeen island) => Of(island).DockHead;
         public Vector2 Anchor(IslandSeen island) => Of(island).Anchor;
@@ -95,6 +111,18 @@ public static class PlanFacesFilled
         public IslandSeen Moved(IslandSeen island, Vector2 by) => Seen(Of(island).Moved(by));
         public Color MadeFar(IslandSeen island, Vector2 local, float mottle) => MadeLooks.Far(Of(island).made, local, mottle);
 
+        public bool OwnGround(IslandSeen island) => Of(island).planted?.home != null;
+
+        public Color[] GroundColours(IslandSeen island, int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step) => GroundFar.Home(Of(island), worldSeed, heights, rock, cover, n, step);
+
+        public List<IslandSeen.Roof> Roofs(IslandSeen island)
+        {
+            var seen = new List<IslandSeen.Roof>();
+            if (IslandPlan.VillageRoofsOf?.Invoke(Of(island)) is not { } roofs) return seen;
+            foreach (var r in roofs) seen.Add(new IslandSeen.Roof { at = r.at - Of(island).centre, turn = r.turn, wide = r.wide, deep = r.deep, foot = r.foot, eaves = r.eaves, top = r.top, colour = r.colour });
+            return seen;
+        }
+
         public List<IslandSeen.Tree> Trees(IslandSeen island)
         {
             var trees = ForestTrees.Place(Of(island));
@@ -105,6 +133,7 @@ public static class PlanFacesFilled
 
         public List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed)
         {
+            if (LowWork.InTheDark && !WoodsKnown(island)) return new List<IslandSeen.Palm>();
             var palms = PalmGroves.Place(Of(island), worldSeed);
             HomePlanted.Thinned(Of(island), palms);
             var seen = new List<IslandSeen.Palm>(palms.Count);
@@ -117,6 +146,8 @@ public static class PlanFacesFilled
     sealed class SkyPlan : ISkyPlan
     {
         public Vector2 Steering(int seed) => WeatherSteering.Of(seed);
+
+        public Vector2 ToTheVillage(int seed) => -IslandPlan.Compass(IslandPlan.WreckBearing);
 
         public LaneEnds Lane(int seed)
         {

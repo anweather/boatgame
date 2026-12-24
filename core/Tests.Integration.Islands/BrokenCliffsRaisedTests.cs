@@ -30,18 +30,18 @@ public class BrokenCliffsRaisedTests
     {
         var (works, ground, areas, fine, reach) = (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf);
         asWere = () => (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf) = (works, ground, areas, fine, reach);
-        before = IslandWorld.Use(new IslandWorld(new IslandOptions(homeGrown: true)));
+        before = IslandWorld.Use(new IslandWorld());
         HomeVillageLaid.Fill();
         CliffsAnswered.Fill();
         BrokenCliffsStep.Folder = Folder();
         BrokenCliffsStep.On = true;
-        BrokenCliffsStep.InLayers = inLayers;
+        CliffLayersSwitch.On = inLayers;
     }
 
     [OneTimeTearDown]
     public void AsItWas()
     {
-        BrokenCliffsStep.InLayers = false;
+        CliffLayersSwitch.On = false;
         BrokenCliffsStep.On = false;
         BrokenCliffsStep.Folder = null;
         CliffsHanded.AnsweredBy(null);
@@ -62,16 +62,19 @@ public class BrokenCliffsRaisedTests
 
     static BrokenCliffs Cliffs(BrokenCliffsStep.Made g) => ((IslandCliffs)g.rock).cliffs;
 
-    static IEnumerable<BrokenCliffsStep.Handed> At(BrokenCliffsStep.Made g, int level) => g.kept.Where(p => p.key.level == level);
+    static IEnumerable<BrokenCliffsStep.Handed> At(BrokenCliffsStep.Made g, int level) => Whole(g).Where(p => p.key.level == level);
+
+    static IEnumerable<BrokenCliffsStep.Handed> Whole(BrokenCliffsStep.Made g) => g.kept.Concat(g.later.Whole());
 
     static RaisedIsland Raised(string which)
     {
         if (raised.TryGetValue(which, out var had)) return had;
         var island = new RaisedIsland(which == "home" ? IslandPlan.Home(1) : Plan(int.Parse(which)), 1);
         foreach (var step in RaisingStep.ByMake) step.Make(island);
+        MadeWhole.Fill(island);
         var g = island.Of<BrokenCliffsStep.Made>();
-        long bytes = g.kept.Sum(p => (long)p.Bytes) + g.cores.Sum(c => (long)c.Bytes), solids = g.feet.Sum(f => 12L * f.solid.at.Length + 2L * f.solid.tris.Length);
-        TestContext.Out.WriteLine($"{which}: {Cliffs(g).holes} squares of ground left out, {g.kept.Count(p => p.key.level == 0)} chunks at 4 m, {g.kept.Count(p => p.key.level == 1)} at 2 m, {bytes / 1e6:0.0} MB drawn and {solids / 1e6:0.0} MB solid kept");
+        long bytes = Whole(g).Sum(p => (long)p.Bytes) + g.cores.Sum(c => (long)c.Bytes), solids = At(g, 1).Sum(p => 12L * p.solid.at.Length + 2L * p.solid.tris.Length);
+        TestContext.Out.WriteLine($"{which}: {Cliffs(g).holes} squares of ground left out, {At(g, 0).Count()} chunks at 4 m, {At(g, 1).Count()} at 2 m, {bytes / 1e6:0.0} MB drawn and {solids / 1e6:0.0} MB solid kept");
         return raised[which] = island;
     }
 
@@ -184,7 +187,7 @@ public class BrokenCliffsRaisedTests
         var island = Raised(Jungle);
         var cliffs = Cliffs(island.Of<BrokenCliffsStep.Made>());
         var colonies = new List<Colony>();
-        Colony.Of(island.plan, colonies);
+        Colony.Make(island.plan, colonies);
         int sitting = 0, ledges = 0;
         foreach (var c in colonies)
             for (int b = 0; b < c.count; b++)
@@ -332,7 +335,7 @@ public class BrokenCliffsRaisedTests
         double each = made.Average(m => (double)m.Bytes);
         TestContext.Out.WriteLine($"a minute's walk, {frames * 0.07f:0} m: {bytes.Count} chunks made, {frames - idle} of {frames} frames with a piece of work, {held} chunks held at most ({held * each / 1e6:0.0} MB); a chunk {each / 1024:0} KB, the most {most / 1024} KB; the most made with the island {g.kept.Max(p => p.Bytes) / 1024} KB");
         Assert.Less(most, MostBytesAFrame);
-        Assert.Less(g.kept.Max(p => p.Bytes), 2 * MostBytesAFrame);
+        Assert.Less(Whole(g).Max(p => p.Bytes), 2 * MostBytesAFrame);
         Assert.Greater(idle, frames / 4);
     }
 

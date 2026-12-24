@@ -23,8 +23,6 @@ public partial class Sky
 
     public float SunThroughFog { get; private set; } = 1f;
 
-    public Color FogGrey { get; private set; }
-
     public global::Air AirHere { get; private set; }
 
     float fogShare;
@@ -56,14 +54,13 @@ public partial class Sky
         FogSeen = SeenAt(FogLook, clearSee, thick);
         FogDensity = FogLook > 0f ? Told / FogSeen : 0f;
         FogAdded = global::Air.Beyond(FogDensity, clear);
-        FogGrey = global::Air.Grey(seen);
         Shader.SetGlobalFloat(FogWallHazedId, WallHazed);
         Shader.SetGlobalFloat(FogWallBrightId, Mathf.GammaToLinearSpace(WallBright));
         float depth = SkyDepthInFog * FogLook * FogLook * FogLook;
         SunThroughFog = Mathf.Exp(-depth / Mathf.Max(toSun.y, SunLowest));
         AirHere = global::Air.Of(clear, Here.Dark, Here.rainSheet, Here.humidity, FogDensity, FogLook, depth, hereLook.w, seen).ClearNear(ClearNearest * StormGradeHere);
         if (!Application.isPlaying) return;
-        if (sun != null && sunFelt >= 0f) sun.intensity = sunFelt * SunThroughFog * FireDim;
+        if (sun != null && sunFelt >= 0f) sun.intensity = sunFelt * SunThroughFog * FireDim * (SquallWarns ? SquallSigns.Light(GameClock.World, FirstBreezeNow.Told) : 1f);
     }
 
     public float GlowThrough(float far, out float size)

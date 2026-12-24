@@ -9,24 +9,23 @@ public class Icebergs : MonoBehaviour
     public static Icebergs Instance { get; private set; }
 
     public const int Risen = IcebergsPlan.Risen, Refused = IcebergsPlan.Refused, Leg = IcebergsPlan.Leg;
-    public const float LegEvery = IcebergsPlan.LegEvery, ThrownWithin = IcebergsPlan.ThrownWithin, ThrownNear = IcebergsPlan.ThrownNear, ThrownFor = IcebergsPlan.ThrownFor, StruckAgainAfter = IcebergsPlan.StruckAgainAfter, GroanPitch = IcebergsPlan.GroanPitch;
+    public const float LegEvery = IcebergsPlan.LegEvery, GroanPitch = IcebergsPlan.GroanPitch;
 
     public readonly List<IcebergBody> Bergs = new();
-    public readonly List<string> StrikeLines = new();
+    public List<string> StrikeLines => strikes.Lines;
     public int Heards { get; private set; }
     public int Raised { get; private set; }
     public int Refusals { get; private set; }
-    public int Thrown { get; private set; }
     public string LastRefusal { get; private set; } = "";
     public IcebergBody Last { get; private set; }
-    public IcebergsPlan.StruckLine LastStrike { get; private set; }
+    public IcebergsPlan.StruckLine LastStrike => strikes.Last;
+    public int Thrown => deck.Thrown;
+
+    IcebergStrikes strikes;
+    IcebergDeck deck;
 
     readonly Dictionary<IcebergBody, (bool risen, int calved, GameObject glow)> shown = new();
-    readonly Dictionary<Boat, float> struckAt = new();
-    readonly IcebergsPlan.DeckWatch deck = new();
-    Component deckOf;
-    public const float CopySpeedOver = IcebergsPlan.CopySpeedOver;
-    float nextLeg, thrownAt = -100f;
+    float nextLeg;
 
     public static Icebergs Here
     {
@@ -54,7 +53,12 @@ public class Icebergs : MonoBehaviour
         return level - islands.HeightAt(new Vector2((float)x, (float)z));
     }
 
-    void Awake() => Instance = this;
+    void Awake()
+    {
+        Instance = this;
+        strikes = new IcebergStrikes(this);
+        deck = new IcebergDeck(this);
+    }
 
     void OnDestroy()
     {
@@ -250,7 +254,7 @@ public class Icebergs : MonoBehaviour
             Bergs.RemoveAt(i);
         }
         using (Cost.Of("Icebergs.WatchDeck"))
-            WatchDeck();
+            deck.Watch();
     }
 
     readonly List<IcebergBody> unlit = new();
@@ -284,15 +288,9 @@ public class Icebergs : MonoBehaviour
         if (!shown.TryGetValue(berg, out var s)) s = (false, 0, null);
         if (!s.risen && plan.Risen(tick))
         {
-            s.risen = true;
             if (s.glow != null) Destroy(s.glow);
-            s.glow = null;
-            var at = berg.Place;
-            Ring(at.x, at.z, plan.RisenAt, Rules.IcebergRingHeight, plan.Width * 0.5);
-            foreach (var (x, z) in plan.Outline(at.x, at.z, 2.0, 10)) splashes.Add(new Vector3((float)x, 0f, (float)z));
-            using var said = Cost.Of("Icebergs.RisenSaid");
-            var drawn = berg.Drawn();
-            Debug.Log($"ICEBERG of tick {plan.Cast.Tick} risen at tick {plan.RisenAt} at ({at.x:0.0}, {at.z:0.0}): its ring {Rules.IcebergRingHeight:0.0} m high, {Rules.IcebergRingLength:0} m long; drawn {drawn.size.x:0.0} by {drawn.size.z:0.0} m in the world's axes, its top {drawn.max.y - IcebergBody.SeaAt(at.x, at.z):0.0} m over the sea");
+            s = (true, s.calved, null);
+            Rise(berg);
         }
         if (s.calved == 0 && plan.Cracking(tick))
         {
@@ -301,18 +299,35 @@ public class Icebergs : MonoBehaviour
             Debug.Log($"ICEBERG of tick {plan.Cast.Tick} cracking at tick {(long)tick}: it groans, cracks down its faces");
         }
         int pieces = (int)Rules.IcebergPieces;
-        while (s.calved >= -1 && s.calved < pieces && plan.Calved(tick) && tick >= plan.CalvesAt + System.Math.Max(0, s.calved) * 2 * Tps)
+        while (s.calved >= -1 && s.calved < pieces && plan.Calved(tick) && tick >= IcebergsPlan.PieceFallsAt(plan, System.Math.Max(0, s.calved)))
         {
             int p = System.Math.Max(0, s.calved);
-            var at = berg.Place;
-            var (ox, oz) = IcebergsPlan.PieceOff(plan, p, pieces);
-            Ring(at.x + ox, at.z + oz, plan.CalvesAt + p * 2 * Tps, Rules.IcebergCalveHeight, plan.Width * 0.3);
-            MeteorLooks.Splash(new Vector3(at.x + (float)ox, at.y, at.z + (float)oz), 10f, 12f, 3f);
-            if (p == 0) Groan(at);
-            Debug.Log($"ICEBERG of tick {plan.Cast.Tick} calving: piece {p + 1} of {pieces} falls at tick {(long)tick}, a ring {Rules.IcebergCalveHeight:0.0} m high");
+            Calve(berg, p, pieces, tick);
             s.calved = p + 1;
         }
         shown[berg] = s;
+    }
+
+    void Rise(IcebergBody berg)
+    {
+        var plan = berg.Plan;
+        var at = berg.Place;
+        Ring(at.x, at.z, plan.RisenAt, Rules.IcebergRingHeight, plan.Width * 0.5);
+        foreach (var (x, z) in plan.Outline(at.x, at.z, 2.0, 10)) splashes.Add(new Vector3((float)x, 0f, (float)z));
+        using var said = Cost.Of("Icebergs.RisenSaid");
+        var drawn = berg.Drawn();
+        Debug.Log($"ICEBERG of tick {plan.Cast.Tick} risen at tick {plan.RisenAt} at ({at.x:0.0}, {at.z:0.0}): its ring {Rules.IcebergRingHeight:0.0} m high, {Rules.IcebergRingLength:0} m long; drawn {drawn.size.x:0.0} by {drawn.size.z:0.0} m in the world's axes, its top {drawn.max.y - IcebergBody.SeaAt(at.x, at.z):0.0} m over the sea");
+    }
+
+    void Calve(IcebergBody berg, int p, int pieces, double tick)
+    {
+        var plan = berg.Plan;
+        var at = berg.Place;
+        var (ox, oz) = IcebergsPlan.PieceOff(plan, p, pieces);
+        Ring(at.x + ox, at.z + oz, IcebergsPlan.PieceFallsAt(plan, p), Rules.IcebergCalveHeight, plan.Width * 0.3);
+        MeteorLooks.Splash(new Vector3(at.x + (float)ox, at.y, at.z + (float)oz), 10f, 12f, 3f);
+        if (p == 0) Groan(at);
+        Debug.Log($"ICEBERG of tick {plan.Cast.Tick} calving: piece {p + 1} of {pieces} falls at tick {(long)tick}, a ring {Rules.IcebergCalveHeight:0.0} m high");
     }
 
     public const string GroanSound = "Gong";
@@ -340,64 +355,21 @@ public class Icebergs : MonoBehaviour
         Sounds.Ready(GroanSound);
         if (!Application.isPlaying) return;
         _ = EqualityComparer<IcebergBody>.Default;
-        Here.WatchDeck();
+        Here.deck.Watch();
         IcebergShape.Materials(false);
         IcebergShape.Materials(true);
     }
 
-    void Ring(double x, double z, long tick, double height, double radius)
-    {
-        var r = Rules;
-        var group = new WaveGroup(x, z, tick, Tps, height, r.IcebergRingLength, radius, r.WaveRingLengths, r.WaveFadeSeconds, r.WaveEndsBelow);
-        SeaHeightSources.Add(new RingInSea(new RingRise(group), r.WaveShallowShare));
-    }
-
-    public static bool StruckSince(Boat boat, float since) => Instance != null && Instance.struckAt.TryGetValue(boat, out float at) && at >= since;
+    public static bool StruckSince(Boat boat, float since) => Instance != null && Instance.strikes.Since(boat, since);
 
     public static void Struck(IcebergBody berg, Collision hit)
     {
-        if (Instance == null || hit.rigidbody == null || hit.contactCount == 0) return;
-        var boat = hit.rigidbody.GetComponent<Boat>();
-        if (boat == null || boat.remote) return;
-        var here = Instance;
-        if (here.struckAt.TryGetValue(boat, out float last) && GameClock.Time - last < StruckAgainAfter) return;
-        here.struckAt[boat] = GameClock.Time;
-        var contact = hit.GetContact(0);
-        var going = hit.relativeVelocity;
-        float closing = IcebergsPlan.Closing(going, berg.Place - contact.point);
-        if (boat.Body != null && closing > Bilge.HullHolds)
-            boat.Body.AddForce(IcebergsPlan.Bounce(contact.normal, going, boat.transform.position - contact.point, boat.Body.linearVelocity, closing, Rules.IcebergBounce), ForceMode.VelocityChange);
-        if (Shared.Keeper) Harmed(boat, berg, closing, contact.point);
-        else if (boat.Sharing.Shared is { IsSpawned: true } runner) runner.TellIcebergStruck(contact.point, closing);
+        if (Instance != null) Instance.strikes.Struck(berg, hit);
     }
 
     public static void HeardStruck(Boat boat, Vector3 at, float closing)
     {
-        if (Instance == null || boat == null) return;
-        IcebergBody nearest = null;
-        float best = float.MaxValue;
-        foreach (var b in Instance.Bergs)
-        {
-            if (b == null) continue;
-            float d = (b.Place - at).sqrMagnitude;
-            if (d < best) { best = d; nearest = b; }
-        }
-        if (nearest != null) Harmed(boat, nearest, closing, at);
-    }
-
-    static void Harmed(Boat boat, IcebergBody berg, float closing, Vector3 at)
-    {
-        float litres = Bilge.HoledBy(closing);
-        int broken = 0;
-        var shownPatches = boat.GetComponent<PatchesShown>();
-        if (litres > 0f && shownPatches != null && shownPatches.Set != null)
-            broken = BoatPatches.BreakNearest(shownPatches.Set, boat.transform.InverseTransformPoint(at), Iceberg.BrokenPatches(litres, Bilge.HoledBy(BoatFire.HoleIsABlowOf)));
-        if (litres > 0f && boat.Bilge != null && (shownPatches == null || shownPatches.Set == null)) boat.Bilge.Fought(litres);
-        berg.Strikes++;
-        float beam = boat.design.beam;
-        if (Shared.Together) Shared.Send.IcebergKnock(at, closing, beam);
-        else Knocked(at, closing, beam);
-        Instance.StartCoroutine(Instance.After(boat, berg, closing, litres, broken, at));
+        if (Instance != null) Instance.strikes.Heard(boat, at, closing);
     }
 
     public static void Knocked(Vector3 at, float closing, float beam)
@@ -407,63 +379,12 @@ public class Icebergs : MonoBehaviour
         Debug.Log($"ICEBERG knock heard at ({at.x:0.0}, {at.y:0.0}, {at.z:0.0}), the hull closing at {closing:0.00} m/s");
     }
 
-    System.Collections.IEnumerator After(Boat boat, IcebergBody berg, float closing, float litres, int broken, Vector3 at)
-    {
-        float until = GameClock.Time + 1.2f, after = 0f;
-        while (GameClock.Time < until)
-        {
-            yield return null;
-            if (boat == null || boat.Body == null) yield break;
-            var v = boat.Body.linearVelocity;
-            var away = new Vector3(boat.transform.position.x - berg.Place.x, 0f, boat.transform.position.z - berg.Place.z).normalized;
-            after = Mathf.Max(after, Vector3.Dot(new Vector3(v.x, 0f, v.z), away));
-        }
-        LastStrike = new IcebergsPlan.StruckLine(boat.name, closing, litres, broken, at, after);
-        string line = $"ICEBERG struck by {boat.name} at {closing * 1.944f:0.0} knots ({closing:0.00} m/s) at ({at.x:0.0}, {at.y:0.0}, {at.z:0.0}): {litres:0.00} L/s, {broken} patches broken, her holes now leaking {Leaking(boat):0.00} L/s; she comes off it at {after:0.00} m/s";
-        StrikeLines.Add(line);
-        Debug.Log(line);
-    }
+    public static float Leaking(Boat boat) => IcebergStrikes.Leaking(boat);
 
-    public static float Leaking(Boat boat)
+    void Ring(double x, double z, long tick, double height, double radius)
     {
-        if (boat == null || boat.Bilge == null) return 0f;
-        var shown = boat.GetComponent<PatchesShown>();
-        return boat.Bilge.fought + (shown != null ? shown.LeakLitres : 0f);
-    }
-
-    void WatchDeck()
-    {
-        var me = LandCrew.Mine;
-        var on = me != null ? me.Deck : null;
-        var boat = on != null ? on.GetComponentInParent<Boat>() : null;
-        if (boat == null || boat.Body == null || me.Swimming)
-        {
-            deck.Clear();
-            deckOf = null;
-            return;
-        }
-        float now = GameClock.Time;
-        if (deckOf != boat) deck.Clear();
-        deckOf = boat;
-        float speed;
-        if (!boat.remote)
-        {
-            var v = boat.Body.linearVelocity;
-            speed = new Vector2(v.x, v.z).magnitude;
-        }
-        else if (!deck.CopiedSpeed(now, boat.transform.position, out speed)) return;
-        float most = deck.Lost(now, speed);
-        if (now - thrownAt < ThrownFor || !Iceberg.ThrowsDown(most - speed, Rules) || !NearABerg(boat.transform.position)) return;
-        thrownAt = now;
-        Thrown++;
-        me.Shock.Knock(ThrownFor);
-        Debug.Log($"ICEBERG thrown down on {boat.name}: her deck lost {most - speed:0.00} m/s in {ThrownWithin:0.0} s against the berg");
-    }
-
-    bool NearABerg(Vector3 at)
-    {
-        foreach (var b in Bergs)
-            if (b != null && !b.PiecesFell && b.Plan.Covers(at.x, at.z, b.Place.x, b.Place.z, ThrownNear)) return true;
-        return false;
+        var r = Rules;
+        var group = new WaveGroup(x, z, tick, Tps, height, r.IcebergRingLength, radius, r.WaveRingLengths, r.WaveFadeSeconds, r.WaveEndsBelow);
+        SeaHeightSources.Add(new RingInSea(new RingRise(group), r.WaveShallowShare));
     }
 }

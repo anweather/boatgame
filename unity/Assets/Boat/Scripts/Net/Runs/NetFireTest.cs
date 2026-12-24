@@ -1,23 +1,17 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of the ship's patches with two players (X17; tools/make/net.mjs <folder> 180 local fire), on both copies (-net-test-fire; it adds itself). The host lays the ship at her pier; both board her near her wheel; the guest lights a fire on her deck (its deed goes to the host); each copy logs each second the patches' hash, how many burn and the bytes sent or taken, and the hash at every 40th patch step it holds (NET FIRE step=), the same step on both being the same patches; 90 s into the fire the guest drops its patches and asks for the whole set, as one joining would; at 97 s both board her 4 m aft of her deck's middle and look at it, and at 100 s each takes a picture (fire-host.png, fire-joiner.png in its film folder).
-public class NetFireTest : MonoBehaviour
+public class NetFireTest : NetRun
 {
     double nextLog, litAt = double.NaN;
     long stepLogged = -1;
     int step;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (!CommandLine.Has("-net-test-fire")) return;
-        var go = new GameObject("Net fire test");
-        DontDestroyOnLoad(go);
-        go.AddComponent<NetFireTest>();
+        if (CommandLine.Has("-net-test-fire")) StartAlone<NetFireTest>("Net fire test");
     }
 
     void Update()
@@ -25,22 +19,26 @@ public class NetFireTest : MonoBehaviour
         using var cost = Cost.Of("NetFireTest.Update");
         var s = Sailor.Mine;
         var berth = OwnRafts.Instance;
-        if (Net == null || !Net.IsListening || s == null || berth == null || berth.ship == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        if (!InSession || s == null || berth == null || berth.ship == null || HostAlone) return;
         bool host = Net.IsServer;
         var ship = berth.ship;
         var ps = PatchesShown.Instance;
-        if (ps != null && ps.Set != null && GameClock.Now >= nextLog && GameClock.Time > 8f)
+        if (ps != null && ps.Set != null && GameClock.Time > 8f && Due(ref nextLog, EachSecond))
         {
-            nextLog = System.Math.Floor(GameClock.Now + 1.0);
             var share = ps.Share as HostPatchShare;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET FIRE clock={0:0} {1} hash={2:X16} burning={3} sent={4} taken={5} fire={6:0}",
-                System.Math.Round(GameClock.Now), host ? "host" : "joiner", ps.Set.Hash(), ps.Burning, share != null ? share.BytesSent : 0, ps.BytesTaken, double.IsNaN(litAt) ? -1.0 : GameClock.Now - litAt));
+                ToSecond, Named(host), ps.Set.Hash(), ps.Burning, share != null ? share.BytesSent : 0, ps.BytesTaken, double.IsNaN(litAt) ? -1.0 : GameClock.Now - litAt));
         }
         if (ps != null && ps.Set != null && ps.Set.Steps != stepLogged && ps.Set.Steps % 40 == 0 && ps.Set.Steps > 0)
         {
             stepLogged = ps.Set.Steps;
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET FIRE step={0} {1} hash={2:X16} burning={3}", ps.Set.Steps, host ? "host" : "joiner", ps.Set.Hash(), ps.Burning));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET FIRE step={0} {1} hash={2:X16} burning={3}", ps.Set.Steps, Named(host), ps.Set.Hash(), ps.Burning));
         }
+        Steps(s, berth, ship, ps, host);
+    }
+
+    void Steps(Sailor s, OwnRafts berth, Boat ship, PatchesShown ps, bool host)
+    {
         if (step == 0 && host && GameClock.Time > 12f)
         {
             berth.LayShip();
@@ -49,7 +47,7 @@ public class NetFireTest : MonoBehaviour
         }
         if (step <= 1 && !ship.Stowed && ps != null && GameClock.Time > (host ? 16f : 22f))
         {
-            s.Board(ship, ship.transform.TransformPoint(ShipPlan.Helm + new Vector3(host ? -1f : 1f, 0f, 2f)));
+            BoardByTheHelm(s, ship, host);
             s.TestMove(Vector2.zero);
             step = 2;
             return;
@@ -84,17 +82,9 @@ public class NetFireTest : MonoBehaviour
         }
         if (step == 5 && into > 100.0)
         {
-            var film = Film();
-            if (film != null) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(film, host ? "fire-host.png" : "fire-joiner.png"));
-            Debug.Log("NET FIRE the " + (host ? "host" : "joiner") + " pictures her deck 100 s into the fire");
+            RunFilm.Take(host ? "fire-host.png" : "fire-joiner.png");
+            Debug.Log("NET FIRE the " + Named(host) + " pictures her deck 100 s into the fire");
             step = 6;
         }
-    }
-
-    static string Film()
-    {
-        var args = CommandLine.Given;
-        int i = System.Array.IndexOf(args, "-net-film");
-        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }
 }

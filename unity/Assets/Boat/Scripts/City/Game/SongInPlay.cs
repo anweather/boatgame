@@ -8,6 +8,8 @@ public sealed class SongInPlay : MonoBehaviour
 {
     public const float LooksEvery = 0.2f, TellsEvery = 3f, NearTheFire = 90f, AshoreWithin = 260f, FarFrom = 1500f, EyesUp = 1.6f;
 
+    public const int SongRows = 158;
+
     public static SongInPlay Instance { get; private set; }
 
     public List<SongCity> Cities { get; private set; }
@@ -29,6 +31,19 @@ public sealed class SongInPlay : MonoBehaviour
         if (!SongPieces.InPlay || Instance != null || Islands.Instance == null) return;
         Instance = new GameObject("The old song").AddComponent<SongInPlay>();
         DontDestroyOnLoad(Instance.gameObject);
+        MenuRows.Place(SongRows, true, add =>
+        {
+            if (!Shared.Keeper || Instance == null || Instance.Told is not { } told) return;
+            int line = told.story.NextUnknown();
+            if (line < SongPieces.Lines) add($"The old song: line {line + 1} of {SongPieces.Lines} comes home", () => Instance.ComesHome(line));
+        });
+    }
+
+    void ComesHome(int line)
+    {
+        Told.story.LearnsAtHome(line);
+        changed = true;
+        Debug.Log("SONG " + Told.Text().Replace('\n', '|'));
     }
 
     void Awake()
@@ -57,7 +72,7 @@ public sealed class SongInPlay : MonoBehaviour
             int seed = Seed;
             Cities = null;
             Keeping = null;
-            finding = Task.Run(() => SongCities.Of(seed));
+            finding = LowWork.OutOfSight(() => SongCities.Of(seed));
         }
         if (finding is { IsCompleted: true })
         {
@@ -100,12 +115,14 @@ public sealed class SongInPlay : MonoBehaviour
     {
         if (!GameClock.Reached(nextLook)) return;
         nextLook = GameClock.Next(LooksEvery);
+        int chapters = Told.story.Chapters;
         if (Keeping.Step(AtTheQuay(Seen())))
         {
+            if (Told.story.Chapters > chapters) KeepSoon.Ask("a chapter of the old song");
             changed = true;
             Debug.Log("SONG " + Told.Text().Replace('\n', '|'));
         }
-        if (Told.story.StormGivenAt > 0.0 && !RuiningStorm.Begun(Pace.Settings)) Pace.Use(RuiningStorm.Begin(Pace.Settings, Told.story.StormGivenAt));
+        if (Told.story.StormGivenAt > 0.0 && !RuiningStorm.Begun(Pace.Settings)) Pace.Use(RuiningStorm.BeginAfterAny(Islands.Instance != null ? Islands.Instance.seed : 1, Pace.Settings, Told.story.StormGivenAt));
         if (!Shared.Together || !changed && !GameClock.Reached(nextTell)) return;
         changed = false;
         nextTell = GameClock.Next(TellsEvery);

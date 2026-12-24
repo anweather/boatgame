@@ -7,6 +7,7 @@ Shader "Boat/Forest Tree"
         _Tint ("A place's hue turn from, to (degrees), brightness from, to", Vector) = (0, 0, 0.8, 1.2)
         _Undersides ("Leaves show their own undersides", Float) = 0
         _LeafFlash ("The wind's share of flicked leaves, and its phase", Vector) = (0, 0, 0, 0)
+        _Barked ("Its stem is a trunk, furrowed as bark", Float) = 0
         _LitAlike ("Lit alike from both sides, as leaves are", Float) = 0
         _Porous ("A low sun comes through it", Float) = 1
         _LeafCrown ("Its crown's middle and half width", Vector) = (0, 0, 0, 1)
@@ -21,6 +22,7 @@ Shader "Boat/Forest Tree"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
+        #include "../../Air/Shaders/GreatShadow.hlsl"
         #include "../../Air/Shaders/Air.hlsl"
         #include "Sway.hlsl"
         #include "StandIn.hlsl"
@@ -35,6 +37,7 @@ Shader "Boat/Forest Tree"
         float4 _LeafFlash;
         float _Porous;
         float _LitAlike;
+        float _Barked;
         float4 _LeafCrown, _LeafLets;
 
         half3 HueTurned(half3 c, float degrees)
@@ -76,6 +79,28 @@ Shader "Boat/Forest Tree"
             return pow(LeafCrown((positionWS - TreePoint(_LeafCrown.xyz, id)) / size, _MainLightPosition.xyz / size), lerp(LeafBushDense, 1.0, LeafStands(size.x)));
         }
 
+        float BarkHash(float2 p)
+        {
+            p = frac(p * float2(0.1031, 0.1030));
+            p += dot(p, p.yx + 33.33);
+            return frac((p.x + p.y) * p.y);
+        }
+
+        float BarkNoise(float2 p)
+        {
+            float2 i = floor(p), f = frac(p), u = f * f * (3.0 - 2.0 * f);
+            return lerp(lerp(BarkHash(i), BarkHash(i + float2(1, 0)), u.x), lerp(BarkHash(i + float2(0, 1)), BarkHash(i + float2(1, 1)), u.x), u.y);
+        }
+
+        half3 BarkFurrows(float3 fromFoot, float3 n)
+        {
+            float across = abs(n.x) > abs(n.z) ? fromFoot.z : fromFoot.x, seen = saturate(1.5 - 60.0 * fwidth(across));
+            float2 at = float2(across + 0.05 * BarkNoise(fromFoot.yy * 3.0 + across), fromFoot.y) + 50.0;
+            float furrow = BarkNoise(at * float2(62.0, 6.5)), plate = BarkNoise(at * float2(24.0, 9.0)), broad = BarkNoise(at * float2(4.0, 1.7));
+            half3 worn = lerp(half3(0.82, 0.74, 0.62), half3(1.18, 1.16, 1.1), broad);
+            return worn * (1.0 - seen * (0.36 * smoothstep(0.55, 0.15, furrow) + 0.2 * smoothstep(0.5, 0.2, plate)));
+        }
+
         float3 TreeNormal(float3 n, uint id)
         {
             return normalize(mul((float3x3)_Trees[id], n));
@@ -90,8 +115,10 @@ Shader "Boat/Forest Tree"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_local_fragment _ STAND_IN_FADES
+            #pragma multi_compile_fragment _ AIR_LOOKS
                         #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile _ LEAF_LIT
+            #pragma multi_compile_fragment _ GROUND_NEW
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "../../World/Shaders/FireLight.hlsl"
 
@@ -115,6 +142,7 @@ Shader "Boat/Forest Tree"
                 half3 underside : TEXCOORD4;
                 float flash : TEXCOORD5;
                 float3 leaf : TEXCOORD6;
+                float4 bark : TEXCOORD7;
             };
 
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
@@ -134,8 +162,10 @@ Shader "Boat/Forest Tree"
                 float windy = _LeafFlash.x;
                 float flick = sin(_LeafFlash.y * 1.7 + input.sway.z * 5.0 + 9.0 * input.sway.y + root.x * 0.37 + root.z * 0.21);
                 o.flash = _Undersides * windy * saturate((flick - 1.0 + 0.9 * windy) * 3.0) * step(0.001, input.sway.y);
-                o.under = saturate(input.positionOS.y / 18.0);
+                o.under = saturate((TreePoint(input.positionOS.xyz, id).y - root.y) / 18.0);
                 o.band = StandInBand(_Trees[id]);
+                float3 fromFoot = o.positionWS - root;
+                o.bark = float4(fromFoot, max(_Undersides, _Barked) * step(input.sway.y, 0.0));
                 bool leafy = LeafLit() && _LeafLets.x > 0.0 && input.sway.y > 0.0;
                 o.leaf = leafy ? float3(1.0, LeafCrownAt(o.positionWS, id), LeafOwnShade(_LeafLets.w, LeafWide(id))) : float3(0.0, 1.0, 0.0);
                 return o;
@@ -147,7 +177,7 @@ Shader "Boat/Forest Tree"
                 float3 p = input.positionWS;
                 float3 n = normalize(input.normalWS) * (front || _LitAlike > 0.5 ? 1.0 : -1.0);
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                float sunHere = CloudShadow(p.xz);
+                float sunHere = CloudShadow(p.xz) * GreatShadow(p);
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 half3 sun = light.color * light.shadowAttenuation * sunHere;
                 half roomSky;
@@ -157,6 +187,7 @@ Shader "Boat/Forest Tree"
                 half3 glint = sun * pow(saturate(dot(n, normalize(light.direction + view))), 40.0) * input.color.a * 1.5;
                 float back = dot(normalize(input.normalWS), view) < 0.0 ? 1.0 : input.flash;
                 half3 albedo = lerp(input.color.rgb, input.underside, back);
+                [branch] if (input.bark.w > 0.99) albedo *= BarkFurrows(input.bark.xyz, n);
                 half3 through = half3(0.0, 0.0, 0.0);
                 [branch] if (LeafLit() && input.leaf.x > 0.0 && LeafSeen(view, light.direction))
                 {
@@ -180,8 +211,8 @@ Shader "Boat/Forest Tree"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
-            #pragma multi_compile _ LEAF_LIT
             #pragma fragment Frag
+            #pragma multi_compile_local_fragment _ STAND_IN_FADES
                         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float3 _LightDirection;
@@ -243,6 +274,7 @@ Shader "Boat/Forest Tree"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_local_fragment _ STAND_IN_FADES
             
             struct Attributes
             {
@@ -281,6 +313,7 @@ Shader "Boat/Forest Tree"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_local_fragment _ STAND_IN_FADES
             
             struct Attributes
             {

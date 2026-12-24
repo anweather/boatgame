@@ -58,7 +58,9 @@ public sealed class ForestStep : RaisingStep
     public override void Draw(RaisedIsland island, Camera eye)
     {
         if (!island.shown) return;
-        island.Of<Made>().stand?.Draw(eye);
+        if (island.Of<Made>().stand is not { } stand) return;
+        stand.hills = island.Of<LandShownStep.Made>().hills;
+        stand.Draw(eye);
     }
 
     public override void Drop(RaisedIsland island)

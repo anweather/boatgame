@@ -22,7 +22,7 @@ public static class WorldDeeds
         {
             var cam = Camera.main;
             if (cam == null || !SkyInScene.Handed.Here) return;
-            var here = new Vector2(cam.transform.position.x, cam.transform.position.z);
+            var here = World.Of(new Vector2(cam.transform.position.x, cam.transform.position.z));
             add("A storm in 10 minutes", () => Do(Deed.Storm, 0f, here));
             add("Send the storm on", () => Do(Deed.Calm, 0f, here));
         });

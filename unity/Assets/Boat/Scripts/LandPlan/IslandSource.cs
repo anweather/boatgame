@@ -44,6 +44,32 @@ public interface IMadeGround
     IReadOnlyList<WornPath> WornPaths(int seed);
 }
 
+public readonly struct IslandSmoke
+{
+    public readonly Vector2 at;
+    public readonly float foot, top, wide, stormHides;
+    public readonly bool burns;
+    public readonly Vector3[] lamps;
+
+    public IslandSmoke(Vector2 at, float foot, float top, float wide, float stormHides, bool burns, Vector3[] lamps = null)
+    {
+        this.at = at;
+        this.foot = foot;
+        this.top = top;
+        this.wide = wide;
+        this.stormHides = stormHides;
+        this.burns = burns;
+        this.lamps = lamps;
+    }
+
+    public bool Any => top > 0f;
+}
+
+public interface IDarkFromAfar
+{
+    Color Darkened(Vector2 local, Color look);
+}
+
 public static class MadeLooks
 {
     public const float FarShade = 0.9f;
@@ -70,6 +96,15 @@ public static class MadeLooks
         return new Color((luma + (c.r - luma) * TonedColour) * TonedBright, (luma + (c.g - luma) * TonedColour) * TonedBright, (luma + (c.b - luma) * TonedColour) * TonedBright, c.a);
     }
 
+    public const float TurfLush = 0.3f, TurfDry = 0.22f, TurfGreen = 0.28f, TurfLit = 1.24f;
+
+    public static Color Turfed(Color toned)
+    {
+        float r = toned.r * Mathf.Lerp(1f, 0.62f, TurfLush) * Mathf.Lerp(1f, 1.3f, TurfDry), g = toned.g * Mathf.Lerp(1f, 0.8f, TurfLush) * Mathf.Lerp(1f, 1.12f, TurfDry), b = toned.b * Mathf.Lerp(1f, 0.72f, TurfLush) * Mathf.Lerp(1f, 0.62f, TurfDry);
+        float grey = 0.3f * r + 0.59f * g + 0.11f * b;
+        return new Color(Mathf.Lerp(r, grey * 0.8f, TurfGreen) * TurfLit, Mathf.Lerp(g, grey * 1.32f, TurfGreen) * TurfLit, Mathf.Lerp(b, grey * 0.4f, TurfGreen) * TurfLit, toned.a);
+    }
+
     static float Luma(Color c) => 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
 
     public static Color Drawn(IMadeGround ground, Vector2 local, out bool water, out Vector4 over)
@@ -89,7 +124,9 @@ public static class MadeLooks
     {
         var look = ground.GroundAt(local);
         var colour = ground.Look(look, local);
-        var c = (Grained(look, colour) ? Toned(colour) : colour.linear) * (FarShade * mottle);
+        var c = Grained(look, colour) ? Turfed(Toned(colour)) : colour.linear;
+        if (ground is IDarkFromAfar dark && !Water(look) && look != MadeLook.Sea) c = dark.Darkened(local, c);
+        c *= FarShade * mottle;
         c.a = 1f;
         return c;
     }

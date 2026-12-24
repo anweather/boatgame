@@ -33,7 +33,7 @@ public static class EdgesTool
                 Console.WriteLine($"  cut back {t.street.name} at ({t.top.x:0.0}, {t.top.z:0.0}) {t.top.y:0.0} m: {TerraceStairFit.Why(plan, t, shape.Height)}; along the edge: {why}");
             }
             foreach (var m in plan.toTheQuay) Console.WriteLine($"  landing moved from ({m.from.x:0.0}, {m.from.y:0.0}) to the quay at ({m.to.x:0.0}, {m.to.y:0.0}), {(m.to - m.from).magnitude:0} m");
-            foreach (var m in plan.landingsOff) Console.WriteLine($"  landing at ({m.from.x:0.0}, {m.from.y:0.0}) taken off with its bollards: the nearest point of the quay, ({m.nearest.x:0.0}, {m.nearest.y:0.0}) {(m.nearest - m.from).magnitude:0} m off, is {plan.quayLandings.Select(l => (l - m.nearest).magnitude).Append((plan.quay - m.nearest).magnitude).Min():0} m from the city's quay or another landing (under {CityLayouts.LandingApart:0})");
+            foreach (var m in plan.landingsOff) Console.WriteLine($"  landing at ({m.from.x:0.0}, {m.from.y:0.0}) taken off with its bollards: the nearest point of the quay, ({m.nearest.x:0.0}, {m.nearest.y:0.0}) {(m.nearest - m.from).magnitude:0} m off, is {plan.quayLandings.Select(l => (l - m.nearest).magnitude).Append((plan.quay - m.nearest).magnitude).Min():0} m from the city's quay or another landing (under {CityLandings.LandingApart:0})");
             if (folder != null) Draw(folder, $"{plan.theme.id}-seed{seed}-{plan.name.ToLowerInvariant()}", shape, plan);
         }
         return 0;

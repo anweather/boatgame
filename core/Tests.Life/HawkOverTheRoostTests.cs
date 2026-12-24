@@ -22,7 +22,7 @@ public class HawkOverTheRoostTests
     static (Colony hawks, Colony roost) Found(int seed, bool grown)
     {
         var all = new List<Colony>();
-        Colony.Of(grown ? IslandPlan.MakeGrownHome(seed) : IslandPlan.MakeHome(seed), all);
+        Colony.Of(grown ? IslandPlan.MakeHome(seed) : IslandPlan.MakeKeptHome(seed), all);
         var hawks = all.Find(c => c.kind.hunter);
         return (hawks, hawks.quarry);
     }

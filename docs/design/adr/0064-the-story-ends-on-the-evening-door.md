@@ -35,5 +35,8 @@ yet. Its cliffs' look is #1660.
 - **Reopen if:** the arch cannot be drawn or walked well; its light is missed because a day is twenty minutes (the sun
   stands in the arch for 12 seconds of play from 8 km and 25 from 1 km; from the beach 43); a world in play has a city
   moved by it that matters.
+- **The first canoes were bound for it (the user, 2026-12-23).** The people of home did not set out for home: their first canoes were bound
+  for the Evening Door and only stopped here, for water and to wait out the wind, and stayed. So the song leads on, not back, and whoever
+  raises the new home there ends that voyage. Nobody says it outright before the song is whole.
 - **Amends:** D8 (where the song leads), D26, D55 and D61 (the islands not made from the seed now also name this one),
   D29 and D33 (cities, great sites and lanes keep off its quiet water).

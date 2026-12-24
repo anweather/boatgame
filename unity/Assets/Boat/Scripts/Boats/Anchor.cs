@@ -19,6 +19,7 @@ public class Anchor
     public float Pull { get; private set; }
     public float Holds { get; private set; }
     public bool Dragging { get; private set; }
+    public bool DugIn { get; set; }
     public bool Holding => OnBed && Out > 0f;
 
     public static float Grip(float mass) => Mathf.Max(1200f, mass * 5f);
@@ -87,7 +88,7 @@ public class Anchor
         Holds = Grip(body.Mass) * Mathf.Lerp(0.3f, 1f, Mathf.InverseLerp(1.2f, 3f, Out / depth));
         var flat = new Vector3(along.x, 0f, along.z);
         float level = pull * flat.magnitude;
-        if (level > Holds)
+        if (level > Holds && !DugIn)
         {
             Dragging = true;
             float slip = Mathf.Min((level - Holds) / k, 3f * dt);

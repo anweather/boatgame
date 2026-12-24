@@ -35,6 +35,7 @@ export function runFaults(text) {
   const start = text.split('\n').find((l) => l.startsWith('0 the start aboard'));
   if (!start) faults.push('the start aboard: its game wrote no line (line 0)');
   else if (!/\| upright$/.test(start)) faults.push('the start aboard: the raft did NOT stay upright (line 0)');
+  for (const l of text.split('\n')) if (/^\d+ [^|]*: 0 s \|/.test(l)) faults.push(`over before it began, and nothing measured: ${l.slice(0, l.indexOf(':'))}`);
   return faults;
 }
 
@@ -75,11 +76,15 @@ export function changedSince(dir, since, kinds = ['.cs', '.shader', '.hlsl', '.c
 
 export const buildMark = (n) => `the build begun, ${n}`;
 
-export function buildSaid(logs, mark, name) {
+function saidSince(logs, mark, words) {
   let from = -1;
   logs.forEach((m, i) => { if (m.includes(mark)) from = i; });
-  return logs.slice(from + 1).filter((m) => m.includes(`${name} build`)).pop() ?? null;
+  return logs.slice(from + 1).filter((m) => m.includes(words)).pop() ?? null;
 }
+
+export const buildSaid = (logs, mark, name) => saidSince(logs, mark, `${name} build`);
+
+export const buildLooks = (logs, mark, name) => saidSince(logs, mark, `${name} looks: `)?.split('\n')[0] ?? null;
 
 export const buildWorked = (said) => typeof said === 'string' && said.includes(' build: Succeeded');
 

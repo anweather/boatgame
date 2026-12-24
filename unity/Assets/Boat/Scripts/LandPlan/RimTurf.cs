@@ -1,0 +1,66 @@
+// The turf at the rim of an island's broken cliffs where the rock is in layers (#1660, LayerPage.turfToTheRim): only what lies on the old ground is turf, so it ends at the rim; none at the foot by the sea, and none left in specks.
+using System.Collections.Generic;
+using UnityEngine;
+
+public static class RimTurf
+{
+    const float FootMost = 4.5f, LeastTurf = 40f;
+
+    public static void EndAtTheRim(BrokenCliffs of, IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, IList<StoneFace> faces, float slack)
+    {
+        var low = new bool[at.Count];
+        for (int k = 0; k < low.Length; k++) low[k] = at[k].y < of.Drawn(at[k].x, at[k].z) - slack;
+        for (int f = 0; f < faces.Count; f++)
+        {
+            var face = faces[f];
+            if (face.side != RockSide.Ground || !low[tris[3 * f]] && !low[tris[3 * f + 1]] && !low[tris[3 * f + 2]]) continue;
+            face.side = RockSide.Wall;
+            faces[f] = face;
+        }
+        BareTheFoot(of, at, tris, faces);
+        DropTheSpecks(at, tris, faces);
+    }
+
+    static void BareTheFoot(BrokenCliffs of, IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, IList<StoneFace> faces)
+    {
+        for (int f = 0; f < faces.Count; f++)
+        {
+            var face = faces[f];
+            var p = (at[tris[3 * f]] + at[tris[3 * f + 1]] + at[tris[3 * f + 2]]) / 3f;
+            if (face.side != RockSide.Ground || p.y > FootMost || of.Spare(p.x, p.z).Holds(p.y) > 0.3f) continue;
+            face.side = RockSide.Heap;
+            faces[f] = face;
+        }
+    }
+
+    static void DropTheSpecks(IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, IList<StoneFace> faces)
+    {
+        var up = new int[at.Count];
+        for (int k = 0; k < up.Length; k++) up[k] = k;
+        int Root(int k)
+        {
+            while (up[k] != k) k = up[k] = up[up[k]];
+            return k;
+        }
+        for (int f = 0; f < faces.Count; f++)
+        {
+            if (faces[f].side != RockSide.Ground) continue;
+            up[Root(tris[3 * f + 1])] = Root(tris[3 * f]);
+            up[Root(tris[3 * f + 2])] = Root(tris[3 * f]);
+        }
+        var wide = new float[up.Length];
+        for (int f = 0; f < faces.Count; f++)
+            if (faces[f].side == RockSide.Ground) wide[Root(tris[3 * f])] += 0.5f * Vector3.Cross(at[tris[3 * f + 1]] - at[tris[3 * f]], at[tris[3 * f + 2]] - at[tris[3 * f]]).magnitude;
+        var seam = new bool[up.Length];
+        var all = new int[tris.Count];
+        for (int k = 0; k < all.Length; k++) all[k] = tris[k];
+        foreach (var (a, b) in CliffPiece.Open(all).Keys) seam[Root(a)] = seam[Root(b)] = true;
+        for (int f = 0; f < faces.Count; f++)
+        {
+            var face = faces[f];
+            if (face.side != RockSide.Ground || wide[Root(tris[3 * f])] >= (seam[Root(tris[3 * f])] ? 0.5f * LeastTurf : LeastTurf)) continue;
+            face.side = RockSide.Wall;
+            faces[f] = face;
+        }
+    }
+}

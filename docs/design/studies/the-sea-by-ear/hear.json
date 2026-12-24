@@ -1,0 +1,98 @@
+[
+ {
+  "id": "sea-oar",
+  "title": "A breeze, an hour out",
+  "stands": "at the steering oar of the raft, looking ahead",
+  "listen": "Is it a raft on water? Do single slaps come from sides?",
+  "files": [
+   "oar-now.mp3",
+   "oar-before.mp3",
+   "oar-new.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "with -sound-2 and -sound-3",
+   "the sea by ear (-ears)"
+  ]
+ },
+ {
+  "id": "sea-luff",
+  "title": "Pointed too high, and back",
+  "stands": "at the steering oar; the raft turns up into the wind, then away",
+  "listen": "Can you tell when the sail begins to lift, and fills?",
+  "files": [
+   "luff-now.mp3",
+   "luff-before.mp3",
+   "luff-new.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "with -sound-2 and -sound-3",
+   "the sea by ear (-ears)"
+  ]
+ },
+ {
+  "id": "sea-night",
+  "title": "At anchor, a still night (made much louder here)",
+  "stands": "sitting on the raft at anchor; in the game some 28 dB quieter than the gale",
+  "listen": "Laps, a drip, a rope: does any sound like a game blip?",
+  "files": [
+   "night-now.mp3",
+   "night-before.mp3",
+   "night-new.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "with -sound-2 and -sound-3",
+   "the sea by ear (-ears)"
+  ]
+ },
+ {
+  "id": "sea-gale",
+  "title": "The raft in a gale",
+  "stands": "at the steering oar, a gust striking",
+  "listen": "Does the gust come? Is the wind thin, the moan too much?",
+  "files": [
+   "gale-now.mp3",
+   "gale-before.mp3",
+   "gale-new.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "with -sound-2 and -sound-3",
+   "the sea by ear (-ears)"
+  ]
+ },
+ {
+  "id": "sea-storm",
+  "title": "The great storm",
+  "stands": "at the ship's wheel, no sail set",
+  "listen": "Another sea than the gale, or only louder? Do crests break?",
+  "files": [
+   "storm-now.mp3",
+   "storm-before.mp3",
+   "storm-new.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "with -sound-2 and -sound-3",
+   "the sea by ear (-ears)"
+  ]
+ },
+ {
+  "id": "sea-below",
+  "title": "Below the ship's deck at night",
+  "stands": "lying in the ship's lower deck, a fresh breeze",
+  "listen": "Does the wood work round you, or is it doors creaking?",
+  "files": [
+   "below-now.mp3",
+   "below-before.mp3",
+   "below-new.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "with -sound-2 and -sound-3",
+   "the sea by ear (-ears)"
+  ]
+ }
+]

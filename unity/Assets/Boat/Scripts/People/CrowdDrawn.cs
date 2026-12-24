@@ -66,7 +66,7 @@ public static class CrowdDrawn
         one.was = n.was == null ? one.now : b.At(n.was, n.wasTime);
         if (n.looks is { } to)
         {
-            var d = Quaternion.Euler(0f, -n.turn, 0f) * (to - eyes);
+            var d = Quaternion.Inverse(n.Turned) * (to - n.at - n.Turned * eyes);
             one.headTurn = Mathf.Clamp(Mathf.Atan2(d.x, d.z), -PersonLife.MostWay, PersonLife.MostWay) * PersonLife.HeadShare;
         }
         return one;

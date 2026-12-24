@@ -1,4 +1,4 @@
-# The grass at the settings menu's Detail low (F64: four shells in place of eight) beside today's: the hill path's grass, the lawn and the grown home's ridge (with --game -home-grown), at noon and in low sun
+# The grass at the settings menu's Detail low (F64: four shells in place of eight) beside today's: the hill path's grass, the lawn and the grown home's ridge, at noon and in low sun
 # node tools/views/views.mjs tools/views/near/f64-grass-settings-views.txt <folder> [--game -detail --game 0]
 # name             hour  place                    yaw    pitch fov weather with near
 g-path-3m          12    xyz:47.0,9.9,350.0       321    -20   65  -       -    -

@@ -1,5 +1,4 @@
 // How open to the sky and the light a place on an island's broken cliffs lies (#1660): the rock as a grid of 2 m, a block made when it is first asked, looked through in a few set ways from the place, so a gully, a roof and the foot of a block are darker. The same at every fineness of the skin, so a chunk that changes its fineness does not change its light.
-using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class CliffOpen
@@ -9,7 +8,7 @@ public sealed class CliffOpen
     static readonly float[] Steps = { 2.6f, 5.2f, 9f };
 
     readonly BrokenCliffs of;
-    readonly Dictionary<(int, int, int), ulong[]> blocks = new();
+    readonly KnownTiles<ulong[]> blocks = new();
     static readonly Vector3[] ways = Spread();
 
     public CliffOpen(BrokenCliffs of) => this.of = of;
@@ -27,8 +26,7 @@ public sealed class CliffOpen
 
     ulong[] Block(int x, int y, int z)
     {
-        lock (blocks)
-            if (blocks.TryGetValue((x, y, z), out var known)) return known;
+        if (blocks.Has(x, y, z, out var known)) return known;
         var made = new ulong[Side * Side * Side / 64];
         var seen = new BrokenCliffs.Seen();
         int unit = Mathf.RoundToInt(Cell * BrokenCliffs.Unit);
@@ -47,8 +45,7 @@ public sealed class CliffOpen
                     made[bit >> 6] |= 1ul << (bit & 63);
                 }
             }
-        lock (blocks) blocks[(x, y, z)] = made;
-        return made;
+        return blocks.Put(x, y, z, made);
     }
 
     public sealed class Eye
@@ -88,13 +85,5 @@ public sealed class CliffOpen
             sum += weight * seen;
         }
         return all > 0f ? Mathf.Max(Least, sum / all) : 1f;
-    }
-
-    public int Held
-    {
-        get
-        {
-            lock (blocks) return blocks.Count * Side * Side * Side / 8;
-        }
     }
 }

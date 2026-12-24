@@ -4,16 +4,15 @@ using UnityEngine;
 // The loose things in the hands: carried in front of the holder, looked at, taken, and let go where they go (a deck, a mast, the rack, a shelf, a torch's place) (LooseThings).
 public partial class LooseThings
 {
-    public static readonly Vector3 PartCarried = new(0f, -0.5f, 0.12f), TorchCarried = new(0.28f, -0.62f, -0.05f), OneCarried = new(0.26f, -0.64f, -0.1f);
+    public static readonly Vector3 PartCarried = PartInHands.Carried, TorchCarried = new(0.28f, -0.62f, -0.05f), OneCarried = new(0.26f, -0.64f, -0.1f);
 
-    static void Carry(Loose x, Vector3 eyes, Quaternion look)
+    static void Carry(Loose x, Vector3 eyes, Quaternion look, bool own = false)
     {
         var upright = Quaternion.Euler(0f, look.eulerAngles.y, 0f);
-        var flat = upright * Vector3.forward;
         if (x.Part)
         {
-            var at = eyes + upright * PartCarried;
-            var across = Quaternion.LookRotation(Vector3.Cross(Vector3.up, flat), Vector3.up);
+            var at = own && Castaway.HandShown ? PartInHands.InSightAt(eyes, look) : PartInHands.At(eyes, look.eulerAngles.y);
+            var across = PartInHands.Across(look.eulerAngles.y);
             x.transform.SetPositionAndRotation(at, x.Kind == LooseKind.Log ? across * Quaternion.Euler(90f, 0f, 0f) : across);
             return;
         }
@@ -31,6 +30,11 @@ public partial class LooseThings
             x.transform.SetPositionAndRotation(eyes + upright * Vector3.Scale(TorchCarried, new Vector3(side, 1f, 1f)), upright * Quaternion.Euler(-35f, side * 8f, 0f));
             return;
         }
+        if (x.IsLidLamp)
+        {
+            x.transform.SetPositionAndRotation(eyes + upright * Vector3.Scale(LidLamps.Carried, new Vector3(side, 1f, 1f)), upright);
+            return;
+        }
         x.transform.SetPositionAndRotation(eyes + upright * Vector3.Scale(OneCarried, new Vector3(side, 1f, 1f)), upright * Quaternion.Euler(x.IsMould ? 0f : -20f, side * 6f, 0f));
     }
 
@@ -45,7 +49,7 @@ public partial class LooseThings
         {
             var x = mine[h];
             if (x == null || x.IsTimber || x.State != LooseState.Held || (h == 1 && mine[0] == x)) continue;
-            Carry(x, eyes, look);
+            Carry(x, eyes, look, true);
         }
     }
 
@@ -83,6 +87,8 @@ public partial class LooseThings
 
     public bool HandOn(int who, int hand, Vector3 from, out Vector3 on)
     {
+        on = from;
+        if (LidLamps.HandOnLid(who, hand, out on)) return true;
         on = from;
         var held = HeldOf(who, hand);
         if (held != null)
@@ -126,7 +132,7 @@ public partial class LooseThings
         }
         if (afoot && cam != null && part == null && mine[0] == null && mine[1] == null)
         {
-            int n = Physics.SphereCastNonAlloc(cam.transform.position, 0.3f, cam.transform.forward, hits, s.ArmsReach + 1.2f, ~0, QueryTriggerInteraction.Ignore);
+            int n = Physics.SphereCastNonAlloc(cam.transform.position, PartInHands.TakenWithin, cam.transform.forward, hits, s.ArmsReach + PartInHands.TakenPastReach, ~0, QueryTriggerInteraction.Ignore);
             float nearest = float.MaxValue;
             Loose looked = null;
             for (int h = 0; h < n; h++)
@@ -210,6 +216,7 @@ public partial class LooseThings
             int place = TorchPlaceLooked(s, eye);
             if (place >= 0) return new Put { goes = Goes.Stands, slot = place, at = Torches.PlaceAt(place), turn = Torches.PlaceTurn(place) };
         }
+        if (x.IsLidLamp && MastForALamp(s, eye) is { } lampMast) return HungOn(lampMast);
         var rack = FlaxRack.Instance;
         if (rack != null && x.Kind == LooseKind.Flax)
         {
@@ -241,13 +248,13 @@ public partial class LooseThings
         if (!LandFaces.Gone(deck))
         {
             var local = deck.transform.InverseTransformPoint(point);
-            local.y = deck.Floor + (x.IsTorch ? Torches.Length * 0.5f - Torches.SunkIn : Flax.BundleThick * 0.45f);
+            local.y = deck.Floor + StandsOver(x);
             var turn = Quaternion.Inverse(deck.transform.rotation) * flat;
             float yaw = turn.eulerAngles.y;
             return new Put { goes = Goes.Aboard, boat = deck, local = Inside(deck.design, local), turn = x.IsTorch ? Torches.Upright(yaw) : Quaternion.Euler(0f, yaw, 0f), at = deck.transform.TransformPoint(local) };
         }
-        if (x.IsTorch && nearest < float.MaxValue && normal.y > 0.6f && theSea.Here && point.y > theSea.HeightAt(point) + 0.05f)
-            return new Put { goes = Goes.Stands, slot = -1, at = point + Vector3.up * (Torches.Length * 0.5f - Torches.SunkIn), turn = Torches.Upright(eye.eulerAngles.y) };
+        if ((x.IsTorch || x.IsLidLamp) && nearest < float.MaxValue && normal.y > 0.6f && theSea.Here && point.y > theSea.HeightAt(point) + 0.05f)
+            return new Put { goes = Goes.Stands, slot = -1, at = point + Vector3.up * StandsOver(x), turn = x.IsTorch ? Torches.Upright(eye.eulerAngles.y) : flat };
         return new Put { goes = Goes.Falls, at = toss };
     }
 
@@ -311,6 +318,27 @@ public partial class LooseThings
             }
         }
         return best;
+    }
+
+    static float StandsOver(Loose x) => x.IsTorch ? Torches.Length * 0.5f - Torches.SunkIn : x.IsLidLamp ? LidLampShape.High * 0.5f : Flax.BundleThick * 0.45f;
+
+    static Put HungOn(ILandBoat b)
+    {
+        var hook = b.MastFoot + b.transform.up * LampHooks + b.transform.forward * LampOffMast;
+        return new Put { goes = Goes.Aboard, boat = b, local = b.transform.InverseTransformPoint(hook), turn = Quaternion.identity, at = hook };
+    }
+
+    const float LampHooks = 1.75f, LampOffMast = 0.16f, HookWithin = 20f;
+
+    static ILandBoat MastForALamp(ILandCrew s, Transform eye)
+    {
+        foreach (var b in LandFaces.BoatsHere)
+        {
+            if (LandFaces.Gone(b) || b.Stowed || b.MastBroken) continue;
+            var to = b.MastFoot + b.transform.up * LampHooks - eye.position;
+            if (to.magnitude < s.ArmsReach + FitWithin && Vector3.Angle(eye.forward, to) < HookWithin) return b;
+        }
+        return null;
     }
 
     static ILandBoat MastLooked(ILandCrew s, Transform eye, SailCloth cloth)
@@ -484,6 +512,14 @@ public partial class LooseThings
         DropAt(x, beside, Quaternion.Euler(0f, yaw, 0f), Vector3.zero);
     }
 
+    bool LyingLooked(Transform eye, float reach, out IGathered lying, out Vector3 at)
+    {
+        lying = null;
+        if (CoconutsLying.Looked(eye, reach, out var nut, out at)) lying = nut;
+        else if (finds != null && finds.Looked(eye, reach, out var left, out at)) lying = left;
+        return lying != null;
+    }
+
     Loose Looked(ILandCrew s, Transform eye, out FlaxStand stand, out IGathered tree, out Vector3 at)
     {
         stand = null;
@@ -508,11 +544,7 @@ public partial class LooseThings
             return null;
         }
         if (best != null) return best;
-        if (CoconutsLying.Looked(eye, s.ArmsReach + 1f, out var nut, out at))
-        {
-            tree = nut;
-            return null;
-        }
+        if (LyingLooked(eye, s.ArmsReach + 1f, out tree, out at)) return null;
         float bestAngle = 25f;
         foreach (var r in ResinTree.All)
         {
@@ -543,18 +575,6 @@ public partial class LooseThings
         return null;
     }
 
-    public static bool Toward(Transform eye, Vector3 a, Vector3 b, float reach, out Vector3 point, out float off)
-    {
-        var axis = b - a;
-        float length = axis.magnitude;
-        axis = length > 1e-4f ? axis / length : Vector3.forward;
-        var w = eye.position - a;
-        float d = Vector3.Dot(axis, eye.forward), e = Vector3.Dot(axis, w), f = Vector3.Dot(eye.forward, w);
-        float under = 1f - d * d;
-        float u = under > 1e-4f ? Mathf.Clamp((e - d * f) / under, 0f, length) : 0f;
-        point = a + axis * u;
-        float t = Vector3.Dot(point - eye.position, eye.forward);
-        off = (eye.position + eye.forward * Mathf.Max(t, 0f) - point).magnitude;
-        return t > 0f && t < reach;
-    }
+    public static bool Toward(Transform eye, Vector3 a, Vector3 b, float reach, out Vector3 point, out float off) =>
+        PartInHands.Toward(eye.position, eye.forward, a, b, reach, out point, out off);
 }

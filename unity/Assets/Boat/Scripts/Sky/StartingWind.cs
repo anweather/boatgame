@@ -4,6 +4,10 @@ public static class StartingWind
     public const float Warns = 8f, Holds = 4f, Rises = 0.5f;
     public const float GustAt = 120f, GustStrength = 5f, GustLeaves = 0.5f;
 
+    public static bool Comes(float fromTheDock) => fromTheDock < GustAt;
+
+    public static UnityEngine.Vector2 StrikesAt(UnityEngine.Vector2 raft, UnityEngine.Vector2 going) => raft + going * Warns;
+
     public static float Strength(double time, double strikes, float breeze, float gust, float leaves, bool felt)
     {
         if (double.IsNaN(strikes) || time < strikes) return breeze;

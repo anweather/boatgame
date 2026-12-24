@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Lightning on the mast in play (B511, D23, the core's MastLightnings): laid after the scene loads, as the charm hands are. Once a second of the world's clock every peer reads each boat afloat's flash near her from the weather where she is (WeatherCells, MastLightning.FlashNear); the keeper (the host, or alone) steps the masts of every crewed boat on the game's one book (ChancesInPlay), which shares the waiting moment with the others, and a strike goes to Lightnings.StormStrike, shown and sent as a cast bolt's mast strike. While a lightning moment waits, every peer finds its boat by her name's place and draws St Elmo's fire on her tallest whole masthead, brighter with the sign, with the rigging's hum; LIGHTNING lines when the glow comes and goes.
+// Lightning on the mast in play (B511, D23, the core's MastLightnings): laid after the scene loads, as the charm hands are. Once a second of the world's clock every peer reads each boat afloat's flash near her from the weather where she is in the world, not in a shifted scene (MastLightning.FlashOver, #1583); the keeper (the host, or alone) steps the masts of every crewed boat on the game's one book (ChancesInPlay), which shares the waiting moment with the others, and a strike goes to Lightnings.StormStrike, shown and sent as a cast bolt's mast strike. While a lightning moment waits, every peer finds its boat by her name's place and draws St Elmo's fire on her tallest whole masthead, brighter with the sign, with the rigging's hum; LIGHTNING lines when the glow comes and goes.
 public class MastLightningInPlay : MonoBehaviour
 {
     public static MastLightningInPlay Instance { get; private set; }
@@ -75,9 +75,7 @@ public class MastLightningInPlay : MonoBehaviour
         {
             if (b == null || b.Stowed || b.Step == null) continue;
             var at = b.transform.position;
-            var xz = new Vector2(at.x, at.z);
-            WeatherCells.Now(sky.seed, weather, pace, xz, systems, GatherWithin, sky.HourShift);
-            var r = new MastLightnings.Rigged(b.name, b.design, b.Step.Sails, MastLightning.FlashNear(systems, xz));
+            var r = new MastLightnings.Rigged(b.name, b.design, b.Step.Sails, MastLightning.FlashOver(sky.seed, weather, pace, new Vector2(at.x, at.z), systems, GatherWithin, sky.HourShift));
             afloat.Add(b);
             names.Add(b.name);
             rigged.Add(r);
@@ -128,7 +126,7 @@ public class MastLightningInPlay : MonoBehaviour
             var emission = specks.emission;
             emission.rateOverTime = 70f * shown;
         }
-        if (hum != null) hum.volume = HumLoudest * shown;
+        if (hum != null) hum.volume = HumLoudest * shown * NewSounds.Unlifted;
     }
 
     void Place()

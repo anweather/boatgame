@@ -61,7 +61,7 @@ public sealed class DoorLaid
             if (near.TryGetValue((i + c % 5 - 2, k + c / 5 - 2), out var some))
                 foreach (var o in some)
                     if (new Vector2(o.at.x - s.at.x, o.at.z - s.at.z).magnitude < o.round + 6f * s.round) rest.near.Add(o);
-        return !rest.Rest(s, 0.4f + 0.5f * s.round) || !AsKept(s, rest) ? "found no rest" : s.at.y < Sea ? "sank" : !mayLie(p, s.at) ? "in the way" : Lies;
+        return !rest.Settle(s, 0.4f + 0.5f * s.round) || !AsKept(s, rest) ? "found no rest" : s.at.y < Sea ? "sank" : !mayLie(p, s.at) ? "in the way" : Lies;
     }
 
     static bool AsKept(RestingStone s, StoneRest rest)

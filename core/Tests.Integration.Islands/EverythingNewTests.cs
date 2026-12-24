@@ -23,7 +23,7 @@ public class EverythingNewTests
             (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn) = (works, ground, areas, fine, reach, stands);
             (HomeVillageLaid.Made, IslandPlantsSwitch.On, HomesLand.On, TroddenLook.Shown) = (made, plants, homes, trodden);
         };
-        before = IslandWorld.Use(new IslandWorld(new IslandOptions(homeGrown: true, homePlanted: true)));
+        before = IslandWorld.Use(new IslandWorld(new IslandOptions(homePlanted: true)));
         HomeVillageLaid.Made = true;
         HomeVillageLaid.Fill();
         IslandPlantsSwitch.On = true;
@@ -249,6 +249,42 @@ public class EverythingNewTests
         finally
         {
             (DinosaurSwitch.On, WildWoods.Settles) = (on, settles);
+        }
+    }
+
+    [TestCase(1, 538116080)]
+    [TestCase(1, 538116176)]
+    public void WhatALegendLeavesLiesOnTheBrokenRock(int world, int key)
+    {
+        var source = MadeIslands.Use(IslandWorld.Current);
+        MadeIslands.Planted = LegendIsle.KeepTheLedge;
+        try
+        {
+            source.Only = key;
+            var placed = IslandLayout.All(world, IslandWorld.Current.HandMade(world));
+            var there = placed.First(q => q.key == key);
+            var found = new List<IslandPlan>();
+            source.In(world, there.i, there.j, found);
+            var island = Raised(found[0]);
+            var cliffs = Cliffs(island);
+            var isle = LegendIsle.Of(world, there, ((MadeGround)found[0].made).shape, source.SitesOf(world, key), island, PaceSettings.Default, 0f, LegendSettings.Default);
+            var drawn = LegendIsle.Drawn(island);
+            if (isle.signs != null)
+            {
+                var streak = GroundMarks.Of(isle.signs, drawn);
+                float off = streak.verts.Max(v => Mathf.Abs(v.y - cliffs.TopAt(v.x, v.z)));
+                TestContext.Out.WriteLine($"the streak: {streak.verts.Count} points, {streak.verts.Count(v => cliffs.Changed(v.x, v.z))} on broken rock, at most {off:0.00} m off it; the ledge {(cliffs.Changed(isle.signs.ledge.x, isle.signs.ledge.y) ? "broken" : "whole")}");
+                Assert.IsNotEmpty(streak.verts);
+            }
+            if (isle.unicorn == null) return;
+            var tracks = Enumerable.Range(1, 9).Select(k => isle.unicorn.On(k)).Where(t => t != null).ToList();
+            Assert.IsNotEmpty(tracks);
+            foreach (var t in tracks) Assert.IsEmpty(t.prints.Where(q => cliffs.Changed(q.at.x, q.at.y)).Select(q => $"a hoofprint at {q.at}"));
+            TestContext.Out.WriteLine($"{tracks.Sum(t => t.prints.Count)} hoofprints in {tracks.Count} nights, none on broken rock");
+        }
+        finally
+        {
+            MadeIslands.Planted = null;
         }
     }
 

@@ -52,6 +52,7 @@ public class Handle : MonoBehaviour
     public Vector3 HandAt(Vector3 shoulder, float reach = Grips.Reach, bool atRest = false, bool ropeToTheHand = false)
     {
         if (Boat == null) return transform.position;
+        if (grip == Grip.Tiller && Boat.design.wheel) return Boat.Gear.WheelHeld(shoulder);
         var (a, b, worked) = Boat.Gear.GripLine(this, atRest);
         return Grips.Hand(Grips.Of(grip), a, b, shoulder, worked, reach, ropeToTheHand);
     }
@@ -85,12 +86,13 @@ public class Handle : MonoBehaviour
 
     public string Use => grip switch
     {
-        Grip.Tiller when Wheel => "A/D steer (the wheel stays where you leave it), hold W for more sail / S for less, all the way back furls her; the oars are at her oar place; let go and her crew hold her course",
-        Grip.Tiller when SailsFrom => "A/D move the tiller (it stays where you leave it), hold W for more sail / S for less, all the way back furls her; let go and she holds her course",
+        Grip.Tiller when Wheel => "A/D steer (the wheel stays where you leave it), hold W for more sail / S for less, all the way back furls her, and S held on backs her oars (with A/D one side against the other); rowing ahead is at her oar place; let go and her crew hold her course",
+        Grip.Tiller when SailsFrom => (Boat.design.crewedOars ? "hold S on once she is furled and her crew back water; " : "") + "A/D move the tiller (it stays where you leave it), hold W for more sail / S for less, all the way back furls her; let go and she holds her course",
         Grip.Tiller => motor ? "A/D move the tiller (it stays where you leave it), W/S the motor ahead / astern" : "A/D move the tiller (it stays where you leave it)",
         Grip.Oar => (paddle ? "W/S paddle (a paddle in each hand: A/D turn)" : "W/S row (an oar in each hand: A/D turn)") + StillSet,
         Grip.Sheet => "W ease out / S haul in",
         Grip.Halyard => "W raise / S lower the sail",
+        Grip.Bucket when Boat != null && Boat.design.awash => "W/S throw water from it on a fire near you",
         Grip.Bucket => "W/S bail",
         Grip.Spar => "let go on a boat alongside to lash it on, or on a broken mast's step",
         Grip.Horn => "in hand, your voice carries several times as far",

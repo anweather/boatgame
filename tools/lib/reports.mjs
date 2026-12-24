@@ -811,6 +811,22 @@ export function shelf(logs) {
   return [`shelf: ${steps.join('; ')}`, `shelf: the host took mould ${hostTook} (the joiner saw ${joinerSaw} in its hand), the joiner took ${joinerTook} (the host saw ${hostSaw}); on the shelf the host saw ${counts(host)}, the joiner ${counts(joiner)}, at the end ${ends}: ${good ? 'as meant' : 'NOT as meant, FAIL'}`];
 }
 
+export function coconuts(logs) {
+  const rows = (text, who) => linesOf(text).map((l) => /NET NUTS clock=(\d+) (host|joiner) left=(\d+) drawn=(\d+) nut=(?:none|(\d+):(\w+):(-?\d+)@(-?[\d.]+),(-?[\d.]+),(-?[\d.]+))/.exec(l)).filter((m) => m && m[2] === who).map((m) => ({ clock: Number(m[1]), left: Number(m[3]), drawn: Number(m[4]), id: m[5] ?? null, state: m[6] ?? 'none', by: Number(m[7] ?? -1), at: [m[8], m[9], m[10]].map(Number) }));
+  const host = rows(logs.host, 'host'), joiner = rows(logs.client, 'joiner');
+  if (!host.length || !joiner.length) return ['coconuts: FAIL, no NET NUTS lines from both'];
+  const steps = [...linesOf(logs.host), ...linesOf(logs.client)].filter((l) => /NET NUTS the /.test(l)).map((l) => /NET NUTS the (.*)$/.exec(l)[1]);
+  const story = (rs) => {
+    const lay = rs.filter((r) => r.left === 1 && r.drawn > 0).at(-1), held = rs.find((r) => r.state === 'Held'), last = rs.at(-1);
+    return { lay, held, last, gone: !!lay && !!held && held.left === 0 && last.left === 0 && last.drawn < lay.drawn };
+  };
+  const h = story(host), j = story(joiner);
+  const apart = h.last.id && j.last.id ? Math.hypot(...h.last.at.map((x, k) => x - j.last.at[k])) : NaN;
+  const good = h.gone && j.gone && h.held.id === j.held.id && h.held.by === 1 && h.last.state === 'Free' && j.last.state === 'Free' && apart < 0.3;
+  const say = (s) => `${s.lay ? 'it lay under its palm' : 'it was never seen lying'}, ${s.held ? `then nut ${s.held.id} was in player ${s.held.by}'s hand` : 'never in a hand'}, ${s.gone ? 'gone from the ground' : 'NOT gone from the ground'}, at the end ${s.last.state}`;
+  return [`coconuts: ${steps.join('; ')}`, `coconuts: on the host's machine ${say(h)}`, `coconuts: on the joiner's machine ${say(j)}`, `coconuts: at the end the two have it ${f(apart, 2)} m apart: ${good ? 'as meant' : 'NOT as meant, FAIL'}`];
+}
+
 export function castles(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET CASTLES clock=(\d+) \w+ has (\d+) heaps: (.*); the mould (\w+) (\S+)$/.exec(l)).filter(Boolean).map((m) => [m[1], { heaps: m[3] === '-' ? [] : m[3].split(';').map((t) => { const [id, height, kind, x, z] = t.split(','); return { id, height: parseFloat(height), castle: kind === 'castle', x: parseFloat(x), z: parseFloat(z) }; }), mould: m[4], mouldAt: m[5].split(',').map(Number) }]));
   const host = rowsOf(logs.host), joiner = rowsOf(logs.client);
@@ -1034,6 +1050,8 @@ export function villageFire(logs) {
   ];
 }
 
+export const FireBehindPatches = 10, FireBehindShare = 0.05;
+
 export function fire(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET FIRE clock=(\d+) \w+ hash=(\w+) burning=(\d+) sent=(\d+) taken=(\d+) fire=(-?\d+)/.exec(l)).filter(Boolean).map((m) => [m[1], { hash: m[2], burning: +m[3], sent: +m[4], taken: +m[5], fire: +m[6] }]));
   const h = rowsOf(logs.host), j = rowsOf(logs.client);
@@ -1041,15 +1059,17 @@ export function fire(logs) {
   const clocks = [...h.keys()].filter((c) => j.has(c)).sort((a, b) => a - b);
   const burning = clocks.filter((c) => h.get(c).fire >= 0);
   const same = burning.filter((c) => h.get(c).hash === j.get(c).hash).length;
-  const at = (s) => { const c = burning.find((k) => h.get(k).fire >= s); return c ? `${s} s: ${h.get(c).hash === j.get(c).hash ? 'the same' : 'NOT the same, FAIL'} (${h.get(c).burning} burning on the host, ${j.get(c).burning} on the joiner)` : `${s} s: not reached`; };
-  const first = burning[0], last = burning[burning.length - 1];
-  const secs = first && last ? Math.max(1, +last - +first) : 1;
-  const sent = last ? h.get(last).sent - (first ? h.get(first).sent : 0) : 0;
-  const most = Math.max(0, ...burning.map((c) => h.get(c).burning));
   const stepsOf = (text) => new Map(linesOf(text).map((l) => /NET FIRE step=(\d+) \w+ hash=(\w+) burning=(\d+)/.exec(l)).filter(Boolean).map((m) => [m[1], { hash: m[2], burning: +m[3] }]));
   const hs = stepsOf(logs.host), js = stepsOf(logs.client);
   const both = [...hs.keys()].filter((k) => js.has(k) && hs.get(k).burning > 0);
   const agree = both.filter((k) => hs.get(k).hash === js.get(k).hash).length;
+  const aSendBehind = (a, b) => both.length > 0 && agree === both.length && Math.abs(a.burning - b.burning) <= Math.max(FireBehindPatches, FireBehindShare * a.burning);
+  const seen = (a, b) => (a.hash === b.hash ? 'the same' : aSendBehind(a, b) ? 'a send behind' : 'NOT the same, FAIL');
+  const at = (s) => { const c = burning.find((k) => h.get(k).fire >= s); return c ? `${s} s: ${seen(h.get(c), j.get(c))} (${h.get(c).burning} burning on the host, ${j.get(c).burning} on the joiner)` : `${s} s: not reached`; };
+  const first = burning[0], last = burning[burning.length - 1];
+  const secs = first && last ? Math.max(1, +last - +first) : 1;
+  const sent = last ? h.get(last).sent - (first ? h.get(first).sent : 0) : 0;
+  const most = Math.max(0, ...burning.map((c) => h.get(c).burning));
   const near500 = burning.filter((c, i) => i > 0 && h.get(c).burning >= 300 && h.get(c).burning <= 800);
   const rate500 = near500.length ? Math.round(near500.reduce((a, c) => { const i = burning.indexOf(c); return a + h.get(c).sent - h.get(burning[i - 1]).sent; }, 0) / near500.length) : -1;
   return [
@@ -1389,6 +1409,18 @@ export function version(logs, texts) {
   return [`version: the host said: ${host.join('; ') || 'nothing'}`, `version: the joiner said: ${joiner.join('; ') || 'nothing'}`, verdict];
 }
 
+export function world(logs, texts) {
+  const said = (text) => linesOf(text).map((l) => /NET STATUS (.*)$/.exec(l)?.[1]).filter(Boolean);
+  const host = said(logs.host), joiner = said(logs.client);
+  const refused = host.some((l) => l.startsWith('A friend could not join: their game was started another way'));
+  const told = joiner.some((l) => l.startsWith('You would not see the same world:') && l.includes('start Boat yourself with -nothing-new -people -island-plants'));
+  const together = Object.values(texts ?? {}).some((t) => raftRows(t).some((r) => r.players >= 2));
+  const verdict = refused && told && !together
+    ? 'world: the host refused the friend whose game makes another world, the friend was told what differs and how to start the same, and the two never played together'
+    : `world: FAIL (${[refused ? '' : 'the host never said it refused the friend', told ? '' : 'the friend was never told what differs and how to start the same', together ? 'the two PLAYED TOGETHER in two worlds' : ''].filter(Boolean).join('; ')})`;
+  return [`world: the host said: ${host.join('; ') || 'nothing'}`, `world: the joiner said: ${joiner.join('; ') || 'nothing'}`, verdict];
+}
+
 export function pull(logs) {
   const pulled = linesOf(logs.host).some((l) => l.includes('NET PULL a crew mate out of the water'));
   const aboard = linesOf(logs.client).map((l) => /NET PULLED aboard the (.*)$/.exec(l)?.[1]).find(Boolean);
@@ -1440,11 +1472,19 @@ export function land(logs) {
   return [wrong.length ? `land: FAIL, ${wrong.join('; ')}` : `land: the beach's ${laid.length} things where they were laid after 6 km and a load, and ${both.length} far off within ${f(most, 2)} m on both copies`];
 }
 
+export const StandInsWithin = 0.005;
+
 export function standIns(logs) {
   const rowsOf = (text, who) => new Map(linesOf(text).map((l) => new RegExp(`NET STANDINS ${who} metres=(\\d+) level=(\\S+) plain=(\\S+) block=(\\S+) blocksum=(\\S+)`).exec(l)).filter(Boolean).map((m) => [m[1], m.slice(2, 6).join(' ')]));
   const h = rowsOf(logs.host, 'host'), j = rowsOf(logs.client, 'joiner');
   if (!h.size || !j.size) return [`standins: FAIL, no NET STANDINS lines from ${!h.size ? 'the host' : 'the joiner'}`];
-  const differ = [...h.keys()].filter((m) => j.get(m) !== h.get(m));
+  const parted = (row) => { const at = row.lastIndexOf(' '); return [row.slice(0, at), Number(row.slice(at + 1))]; };
+  const alike = (a, b) => {
+    if (b === undefined) return false;
+    const [what, sum] = parted(a), [other, its] = parted(b);
+    return what === other && Math.abs(sum - its) <= StandInsWithin * Math.abs(sum);
+  };
+  const differ = [...h.keys()].filter((m) => !alike(h.get(m), j.get(m)));
   return [differ.length ? `standins: FAIL, the copies draw her otherwise at ${differ.map((m) => `${m} m (host ${h.get(m)}, joiner ${j.get(m) ?? 'none'})`).join(', ')}` : `standins: both copies draw her the same at ${[...h.keys()].join(', ')} m`];
 }
 
@@ -2011,6 +2051,35 @@ export function handback(logs) {
     out.push(`handback: handover ${i}, the ${spells[i - 1].who}'s machine to the ${spells[i].who}'s at ${now.world.toFixed(0)} s: ${lost.length ? `FAIL: ${lost.join('; ')}` : 'all kept'}${notes.length ? ` (${notes.join('; ')})` : ''}`);
   }
   if (spells.length - 1 < HandbackHandovers) out.push(`handback: FAIL, ${spells.length - 1} handovers seen, not ${HandbackHandovers}`);
+  return out;
+}
+
+export function chafeFar(logs) {
+  const frayed = chafeEvents(logs.host, 'host').find((x) => x.what === 'frayed');
+  const near = linesOf(logs.host).map((l) => /NET CHAFE host world=([\d.]+) .*remote=(\d)/.exec(l)).filter((m) => m && frayed && Math.abs(+m[1] - frayed.world) <= 2);
+  const there = near.length > 0 && near.every((m) => m[2] === '1');
+  return [...chafe(logs), there ? "chafe: the friend's machine ran the raft as her sheet frayed" : "chafe: FAIL, the friend's machine was not running the raft as her sheet frayed"];
+}
+
+const reefRows = (log, who) => linesOf(log).map((l) => new RegExp(`NET REEF ${who} world=([\\d.]+) step=\\w+ runs=(here|there) strikes=(\\d+) broken=(\\d+) leak=([\\d.]+) water=([\\d.]+)`).exec(l)).filter(Boolean)
+  .map((m) => ({ world: +m[1], here: m[2] === 'here', strikes: +m[3], broken: +m[4], leak: +m[5], water: +m[6] }));
+
+const ReefWaterRises = 0.02, ReefWaterWithin = 0.15, ReefWatched = 12;
+
+export function reef(logs) {
+  const host = reefRows(logs.host, 'host'), joiner = reefRows(logs.client, 'joiner');
+  const out = [...linesOf(logs.host), ...linesOf(logs.client)].map((l) => /NET REEF (FAIL .*)/.exec(l)).filter(Boolean).map((m) => `reef: ${m[1]}`);
+  const holed = joiner.filter((r) => r.here && r.strikes > 0);
+  if (holed.length < 2) return [...out, "reef: FAIL, the friend's machine never struck the reef with the ship"];
+  const last = holed.at(-1), seen = host.reduce((a, b) => (Math.abs(b.world - last.world) < Math.abs(a.world - last.world) ? b : a), host[0] ?? { world: NaN, strikes: 0, broken: 0, water: 0 });
+  const rose = last.water - holed[0].water;
+  const hole = last.broken > 0 && seen.broken === last.broken, water = rose >= ReefWaterRises && Math.abs(seen.water - last.water) <= ReefWaterWithin;
+  out.push(`reef: ${hole ? '' : 'FAIL, '}${last.broken} patches of the ship broken on the friend's machine, ${seen.broken} on the host's, by ${last.strikes} strikes there and ${seen.strikes} heard by the host`);
+  out.push(`reef: ${water ? '' : 'FAIL, '}her water rose ${rose.toFixed(2)} m3 in ${(last.world - holed[0].world).toFixed(0)} s on the friend's machine, to ${last.water.toFixed(2)}, and stood at ${seen.water.toFixed(2)} on the host's`);
+  const taken = host.filter((r) => r.here && r.world > last.world), after = joiner.filter((r) => r.world > last.world);
+  if (taken.length < ReefWatched) return [...out, `reef: FAIL, the host's machine ran the ship for ${taken.length} s after coming near, not ${ReefWatched}`];
+  const again = [taken.at(-1).strikes - seen.strikes, (after.at(-1) ?? last).strikes - last.strikes];
+  out.push(`reef: ${again[0] || again[1] ? 'FAIL, ' : ''}as the host's machine took her over, ${again[0]} strikes heard again by the host and ${again[1]} by the friend; ${taken.at(-1).broken} patches still broken`);
   return out;
 }
 

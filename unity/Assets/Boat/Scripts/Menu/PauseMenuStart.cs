@@ -9,18 +9,19 @@ public partial class PauseMenu
     IEnumerator Start()
     {
         var args = CommandLine.Given;
-        var start = StartNotice.Of(Store, SaveName, Format, Application.version, args);
+        var start = StartNotice.Of(Store, SaveName, Format, Application.version, args, MarksTheRun(args));
         notice = start.Text;
         updateLine = start.Update;
         if (!start.SaveRefused) MakeTheSavedCityAhead();
         if (start.SaveRefused) Debug.Log("SAVE refused at the start: " + start.Refused);
         if (start.Update != null) Debug.Log("UPDATE the launcher's line at the start: " + start.Update);
         if (System.Array.IndexOf(args, StartedNew) >= 0) keeping = true;
-        if (!start.SaveRefused && ContinuesOnLaunch(args)) StartCoroutine(Continuing());
+        continuing = !start.SaveRefused && ContinuesOnLaunch(args);
+        if (continuing) StartCoroutine(Continuing());
         if (start.OpensTheMenu(args))
         {
             float waited = 0f;
-            while (waited < 60f && (waited < 6f || Islands.Instance != null && !Islands.Instance.Ready))
+            while (waited < 60f && (waited < 6f || Islands.Instance != null && !Islands.Instance.Standing))
             {
                 waited += GameClock.FrameTookSeconds;
                 yield return null;
@@ -44,6 +45,8 @@ public partial class PauseMenu
     void Leaving()
     {
         if (keeping && !Crew && !friendsWorld) SaveNow();
+        writing.Finish(WritingWaitedFor);
+        UnmarksTheRun();
     }
 
     public const string FriendsWorldNotSaved = "Not saved: this world is your friend's. Your own save is kept as it was.";
@@ -60,15 +63,21 @@ public partial class PauseMenu
 
     public static bool SavesHere => Castaway.Instance != null;
 
-    bool ContinuesOnLaunch(string[] args) => !Application.isEditor && SavesHere && !Crew && System.Array.IndexOf(args, NewGame) < 0 && System.Array.IndexOf(args, StartedNew) < 0 && SaveGame.Saved(Store, SaveName);
+    bool ContinuesOnLaunch(string[] args) => !Application.isEditor && SavesHere && !Crew && System.Array.IndexOf(args, NewGame) < 0 && System.Array.IndexOf(args, StartedNew) < 0 && KeptSaves.Any(Store, SaveName);
 
     IEnumerator Continuing()
     {
         float waited = 0f;
-        while (waited < 60f && (waited < 1f || Sailor.Mine == null || Islands.Instance != null && !Islands.Instance.Ready))
+        while (waited < 60f && (waited < 1f || Sailor.Mine == null || Islands.Instance != null && !Islands.Instance.Standing))
         {
             waited += GameClock.FrameTookSeconds;
             yield return null;
+        }
+        continuing = false;
+        if (Crew)
+        {
+            Debug.Log("SAVE not continued: in a friend's game by now");
+            yield break;
         }
         Debug.Log("SAVE continued on launch");
         LoadNow();
@@ -78,7 +87,7 @@ public partial class PauseMenu
 
     void AskNewGame()
     {
-        if (!SaveGame.Saved(Store, SaveName) || GameClock.RealFrameTime - newAsked < 3f) StartNew();
+        if (!KeptSaves.Any(Store, SaveName) || GameClock.RealFrameTime - newAsked < 3f) StartNew();
         else
         {
             newAsked = GameClock.RealFrameTime;
@@ -96,10 +105,28 @@ public partial class PauseMenu
         var args = new List<string>();
         var given = CommandLine.Given;
         for (int i = 1; i < given.Length; i++)
-            if (given[i] != NewGame && given[i] != StartedNew) args.Add(given[i].Contains(" ") ? "\"" + given[i] + "\"" : given[i]);
+            if (given[i] != NewGame && given[i] != StartedNew) args.Add(given[i]);
         args.Add(StartedNew);
         Debug.Log("SAVE a new game asked: starting again over the saved one");
-        System.Diagnostics.Process.Start(given[0], string.Join(" ", args));
+        StartAgain(args);
+    }
+
+    void StartLike(string hosts, string joining)
+    {
+        if (Application.isEditor)
+        {
+            Say("A game starts again from a build, not the Editor");
+            return;
+        }
+        if (keeping && !Crew && !friendsWorld) SaveNow();
+        var args = SameWorld.StartedLike(CommandLine.Given, hosts, joining, MenuWords.IsAddress(joining));
+        Debug.Log("START again as the friend's game was started: " + string.Join(" ", args));
+        StartAgain(args);
+    }
+
+    void StartAgain(List<string> args)
+    {
+        System.Diagnostics.Process.Start(CommandLine.Given[0], string.Join(" ", args.ConvertAll(a => a.Contains(" ") ? "\"" + a + "\"" : a)));
         keeping = false;
         Application.Quit();
     }

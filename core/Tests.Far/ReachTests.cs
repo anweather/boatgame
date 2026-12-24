@@ -19,7 +19,7 @@ public class ReachTests
         foreach (var p in near)
         {
             float within = Reach.NearWithin(p);
-            Assert.AreEqual(p.Tall ? Reach.TallNear : Reach.LowNear, within, $"{p.kind} at {p.centre}");
+            Assert.AreEqual(p.Tall ? Reach.TallNear : Mathf.Max(Reach.LowNear, p.half + Reach.PastTheShore), within, $"{p.kind} at {p.centre}");
             float from = Reach.ShownFrom(p);
             Assert.That(from - p.half, Is.LessThan(Reach.BuildWithin), $"{p.kind} at {p.centre}: built before its hand-over");
             Assert.That(from + p.half, Is.LessThan(Reach.DropBeyond + p.half), $"{p.kind} at {p.centre}: dropped past it");
@@ -33,6 +33,25 @@ public class ReachTests
         Assert.AreEqual(Reach.TallNear, Reach.NearWithin(IslandsSeen.Forest(Seed)));
         Assert.AreEqual(Reach.LowNear, Reach.NearWithin(IslandsSeen.Home(Seed)));
         Assert.AreEqual(Reach.LowNear, Reach.NearWithin(new IslandSeen(IslandPlan.Wreck(Seed))));
+    }
+
+    [Test]
+    public void StraightAboveAnIslandItHandsOverAtTheSameDistanceAsAcrossTheSea()
+    {
+        foreach (var p in new[] { IslandsSeen.Home(Seed), IslandsSeen.Forest(Seed) })
+        {
+            float within = Reach.NearWithin(p), from = Reach.ShownFrom(p);
+            foreach (float up in new[] { 0f, 30f, 60f, 90f })
+            {
+                float a = up * Mathf.Deg2Rad;
+                float At(float away) => Reach.Away(p.centre, p.centre + new Vector2(Mathf.Cos(a) * away, 0f), Mathf.Sin(a) * away);
+                Assert.IsTrue(Reach.ShownNear(p, At(from - 1f)), $"{p.kind} from {up} degrees up");
+                Assert.IsFalse(Reach.ShownNear(p, At(from + 1f)), $"{p.kind} from {up} degrees up");
+                Assert.AreEqual(0.5f, Reach.FarLeft(p, At((within + from) * 0.5f)), 1e-3f);
+            }
+            var deck = p.centre + new Vector2(within, 0f);
+            Assert.AreEqual(within, Reach.Away(p.centre, deck, 15f), 0.1f, "from a deck or a mast it is where it was");
+        }
     }
 
     [Test]

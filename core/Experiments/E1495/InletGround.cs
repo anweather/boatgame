@@ -33,7 +33,7 @@ public sealed class InletGround : ISettlementGround
             for (int i = 0; i < watersAcross; i++)
             {
                 var p = from + new Vector2(i, j) * WaterStep;
-                water[j * watersAcross + i] = Height(p.x, p.y) < 0f || island.Cover(island.site.ToIsland(p)) == FjordCover.Water;
+                water[j * watersAcross + i] = Height(p.x, p.y) < 0f || FjordCovers.Cover(island, island.site.ToIsland(p)) == FjordCover.Water;
             }
         });
         Chamfer();

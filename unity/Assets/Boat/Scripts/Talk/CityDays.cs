@@ -155,6 +155,11 @@ public static class CityDays
                 new DayCustom { why = "gather", where = "great", from = 18f, to = 19.5f, bands = new[] { AgeBand.Child } },
             },
         },
+        new CityDay
+        {
+            id = "near", wake = 5.5f, sleep = 21.8f, work = new[] { S(6.5f, 11.8f), S(14f, 17f) }, market = new DaySpan[0], rest = S(12f, 13.8f), oldWorkTo = 16.6f,
+            duskFrom = 17.6f, duskTo = 21.5f, duskShare = 1f, duskWhere = "great", outOfDoors = true, fetchesWater = false,
+        },
     };
 
     public static CityDay Of(string voice)

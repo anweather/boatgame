@@ -115,7 +115,7 @@ public class TalkAsLivedTests
         return new Folk(town);
     }
 
-    static Need Hunger(Folk folk, Person p, Settlement s) => Needs.Of(folk, p, 3, DaySky.Fair(), s).Find(n => n.kind == NeedKind.Hungry);
+    static Need Hunger(Folk folk, Person p, Settlement s) => Needs.Of(folk, p, DaySky.Fair(), s).Find(n => n.kind == NeedKind.Hungry);
 
     [Test]
     public void UnderADaysFoodThePoorGoHungryFirstAndUnderHalfOfItEveryone()
@@ -142,7 +142,7 @@ public class TalkAsLivedTests
     {
         var folk = Townspeople();
         var weaver = folk.people.First(p => p.job == Job.Weaver && p.age != AgeBand.Child);
-        Need Short(int flax) => Needs.Of(folk, weaver, 3, DaySky.Fair(), Stocked(500, 500, flax)).Find(n => n.kind == NeedKind.Short);
+        Need Short(int flax) => Needs.Of(folk, weaver, DaySky.Fair(), Stocked(500, 500, flax)).Find(n => n.kind == NeedKind.Short);
         int week = Market.NeedAWeek(Stocked(0, 0), "flax");
         Assert.Greater(week, 20);
         Assert.IsNull(Short(week / 2 + 1), "over half a week's flax: they manage");

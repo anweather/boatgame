@@ -1,10 +1,12 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -83,6 +85,7 @@ public class SaveGameTests
     const double ChanceSettles = 1265.0;
     const string ShipPatches = "AQGEegAAAAAAAAAA_patches-as-PatchPack-writes-them";
     const string CrewChart = "chart 2\ncrew 120.5 0 0 0\nspan 2 100 -50 0 1 2040\ntrack\n";
+    const string ShoresTold = "shores 1\ntold 1 3 9 0 0 4000 100 4 1 0 downs smoke from farm chimneys\nthing 4 1 3 9 2000 50 12 \n";
     const string HerStory = "1;GREYLAG;bells,knot;0;0;";
     const string AsksSaid = "asks 3\nday 2\nplace 1 311 0 0\npurse 'ann 21\njobs 1 2 0\n";
     const double GotAt = 1234.5;
@@ -94,6 +97,7 @@ public class SaveGameTests
     static readonly Quaternion RaftTurn = new(0f, 0.3420201f, 0f, 0.9396926f), NewMastTurn = new(0f, 0.7071068f, 0f, 0.7071068f);
     static readonly Quaternion[] PartTurn = { new(0.1f, 0.2f, 0.3f, 0.9273618f), new(0f, 0f, 0f, 1f) };
     static readonly Vector2 GustPlace = new(12.5f, -7f);
+    const int LiesUp = 2;
     static readonly Vector3 OwnRaftAt = new(310.5f, 0.25f, -42f);
     static readonly Vector3 ShipAt = new(120.25f, 0.5f, 380.75f);
     static readonly Vector3 ShipCone = new(150.5f, -2f, 410.25f);
@@ -162,6 +166,7 @@ public class SaveGameTests
                 if (version >= 9) l.Add("flame", 0.25f * i);
                 if (version >= 19) l.Add("boat", i == 1 ? "Village canoe" : "");
                 if (version >= 38) l.Add("gotAt", GotAt + i);
+                if (version >= 46) l.Add("wet", i == 1);
                 loose.Add(l);
             }
             n.Add("loose", loose.ToArray()).Add("pulls", new object[] { new Node().Add("island", Island).Add("stand", 3).Add("at", PulledAt) });
@@ -174,6 +179,7 @@ public class SaveGameTests
             if (version >= 16) own.Add("tiedTo", 3).Add("tieLength", 4.5f);
             if (version >= 18) own.Add("water", 0.25f);
             if (version >= 19) own.Add("cloth", 1).Add("mastBroken", true).Add("sailSet", 0.75f).Add("sheet", 30f).Add("rudder", -8f).Add("anchorOut", 6.5f).Add("anchorStone", V3(AnchorStone)).Add("anchorOnBed", true);
+            if (version >= 45) own.Add("sand", LiesUp);
             n.Add("ownRafts", new object[] { own });
         }
         if (version >= 14) n.Add("rudder", 12.5f);
@@ -211,10 +217,16 @@ public class SaveGameTests
             n.Add("iceTaken", new object[] { new Node().Add("piece", IcePiece).Add("blocks", 2) });
         }
         if (version >= 35) n.Add("rogues", RoguesRunning);
-        if (version >= 36) n.Add("spoken", SpokenLines);
-        if (version >= 37) n.Add("shipStory", HerStory);
+        if (version >= 36) n.Add("shipStory", HerStory);
+        if (version >= 37) n.Add("handsLearnt", 1);
         if (version >= 38) n.Add("asks", AsksSaid);
-        if (version >= 39) n.Add("song", TheSong);
+        if (version >= 39) n.Add("spoken", SpokenLines);
+        if (version >= 40) n.Add("song", TheSong);
+        if (version >= 41) n.Add("newHome", TheNewHome);
+        if (version >= 42) n.Add("carried", TheCarried);
+        if (version >= 43) n.Add("ruin", TheRuin);
+        if (version >= 44) n.Add("shores", ShoresTold);
+        if (version >= 45) n.Add("raftSand", LiesUp);
         return Text(n);
     }
 
@@ -277,7 +289,7 @@ public class SaveGameTests
         if (version >= 6)
         {
             for (int i = 0; i < LooseKinds.Length; i++)
-                e.loose.Add(new LooseSaved { kind = version >= 10 && i == 2 ? 7 : LooseKinds[i], state = i, slot = i == 1 ? 5 : -1, moved = version < 7 || i != 2, at = LooseAt[i], turn = PartTurn[i % 2], flame = version >= 9 ? 0.25f * i : 0f, gotAt = version >= 38 ? GotAt + i : 0.0 });
+                e.loose.Add(new LooseSaved { kind = version >= 10 && i == 2 ? 7 : LooseKinds[i], state = i, slot = i == 1 ? 5 : -1, moved = version < 7 || i != 2, at = LooseAt[i], turn = PartTurn[i % 2], flame = version >= 9 ? 0.25f * i : 0f, gotAt = version >= 38 ? GotAt + i : 0.0, wet = version >= 46 && i == 1 });
             e.pulls.Add(new FlaxPull { island = Island, stand = 3, at = PulledAt });
         }
         if (version >= 7)
@@ -364,10 +376,16 @@ public class SaveGameTests
             e.iceTaken = new List<IceTakenSaved> { new IceTakenSaved { piece = IcePiece, blocks = 2 } };
         }
         if (version >= 35) e.rogues = RoguesRunning;
-        if (version >= 36) e.spoken = SpokenLines;
-        if (version >= 37) e.shipStory = HerStory;
+        if (version >= 36) e.shipStory = HerStory;
+        if (version >= 37) e.handsLearnt = 1;
         if (version >= 38) e.asks = AsksSaid;
-        if (version >= 39) e.song = TheSong;
+        if (version >= 39) e.spoken = SpokenLines;
+        if (version >= 40) e.song = TheSong;
+        if (version >= 41) e.newHome = TheNewHome;
+        if (version >= 42) e.carried = TheCarried;
+        if (version >= 43) e.ruin = TheRuin;
+        if (version >= 44) e.shores = ShoresTold;
+        if (version >= 45) e.raftSand = e.ownRafts[0].sand = LiesUp;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -430,18 +448,46 @@ public class SaveGameTests
         return r.ToString();
     }
 
-    const string TheSong = "song1;2 3@17;;-1;0;0;4;1";
+    [Test]
+    public void TheNewHomesDeedsAreKeptWordForWord()
+    {
+        const string deeds = TheNewHome;
+        var kept = SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, newHome = deeds }), Json, out _);
+        Assert.AreEqual(deeds, kept.newHome);
+        Assert.IsTrue(RisingDeeds.TryRead(kept.newHome, out var read));
+        Assert.AreEqual(deeds, read.Text);
+    }
+
+    const string TheNewHome = "rising1;0;-1;5000:-1;6200.25:4,7400:1";
+
+    const string TheCarried = "aboard1;0,0,2,2,2,1:100.25:160.5,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0;0,0,77.25,1,9;1,0,1234.5;42000,300,50.5;-1,41000.5,20,1,0";
+    const string TheSong = "song1;2 3@17;;-1;0;0;4;1", TheRuin = "v1:030333300";
 
     [Test]
     public void TheOldSongIsKeptAndACrewWithNoneOfItHasTheSaveItHadBefore()
     {
         var kept = SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, song = TheSong }), Json, out _);
         Assert.AreEqual(TheSong, kept.song);
-        StringAssert.Contains(TheSong, SaveGame.WithNoSong(Json.Write(kept)));
-        string none = Json.Write(new SaveGame { world = 5.0 }), plain = SaveGame.WithNoSong(none);
+        StringAssert.Contains(TheSong, Json.Write(kept));
+        string whole = SaveJson.Text(new SaveGame { world = 5.0 }), plain = Json.Write(new SaveGame { world = 5.0 });
         StringAssert.DoesNotContain("song", plain);
-        Assert.AreEqual(none.Length, plain.Length + System.Text.RegularExpressions.Regex.Match(none, ",\\s*\"song\":\\s*\"\"").Length);
+        StringAssert.DoesNotContain("newHome", plain);
+        StringAssert.DoesNotContain("carried", plain);
+        Assert.AreEqual(TheCarried, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, carried = TheCarried }), Json, out _).carried);
+        Assert.AreEqual(whole.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(whole, ",\\s*\"(song|newHome|carried|shores|ruin)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
         Assert.AreEqual("", SaveGame.Parse(plain, Json, out _).song, "an older save's crew has heard nothing");
+        Assert.AreEqual(plain, Json.Write(SaveGame.Parse(plain, Json, out _)));
+    }
+
+    [Test]
+    public void TheRuinIsKeptAndACrewWhoseStormNeverCameHasTheSaveItHadBefore()
+    {
+        var kept = SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, ruin = TheRuin }), Json, out _);
+        Assert.AreEqual(TheRuin, kept.ruin);
+        StringAssert.Contains(TheRuin, SaveGame.WithNoRuin(Json.Write(kept)));
+        string none = Json.Write(new SaveGame { world = 5.0 }), plain = SaveGame.WithNoRuin(none);
+        StringAssert.DoesNotContain("ruin\"", plain);
+        Assert.AreEqual("", SaveGame.Parse(plain, Json, out _).ruin, "an older save's home stands");
         Assert.AreEqual(none, Json.Write(SaveGame.Parse(plain, Json, out _)));
     }
 
@@ -507,6 +553,18 @@ public class SaveGameTests
         Assert.AreEqual(9, again.iceAboard[0].wraps);
         Assert.AreEqual(IcePiece, again.iceTaken[0].piece);
         Assert.AreEqual(2, again.iceTaken[0].blocks);
+    }
+
+    [TestCase(35, "", "", "")]
+    [TestCase(36, HerStory, "", "")]
+    [TestCase(38, HerStory, AsksSaid, "")]
+    [TestCase(39, HerStory, AsksSaid, SpokenLines)]
+    public void TheShipsStoryTheAsksAndTheWordsAreKeptEachFromItsOwnNumberOn(int version, string story, string asks, string spoken)
+    {
+        var older = SaveGame.Parse(OldSave(version), Json, out _);
+        Assert.AreEqual((story != "", story, asks, spoken), (older.ShipStoryKept, older.shipStory, older.asks, older.spoken));
+        var again = SaveGame.Parse(Json.Write(SaveGame.Parse(OldSave(SaveGame.Version), Json, out _)), Json, out _);
+        Assert.AreEqual((true, HerStory, AsksSaid, SpokenLines), (again.ShipStoryKept, again.shipStory, again.asks, again.spoken));
     }
 
     const float ChafeWorn = 0.75f, FreakSign = 1.25f;

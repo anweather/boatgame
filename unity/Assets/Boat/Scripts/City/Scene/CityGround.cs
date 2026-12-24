@@ -158,23 +158,6 @@ public static class CityGround
         return go.transform;
     }
 
-    public static Transform Draw(Transform root, CityPaving.Skin skin, string theme = null)
-    {
-        var go = new GameObject("City ground, " + skin.surface.ToString().ToLowerInvariant());
-        go.transform.SetParent(root, false);
-        var mesh = new Mesh { name = go.name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-        mesh.SetVertices(skin.vertices);
-        mesh.SetUVs(0, skin.uvs);
-        mesh.SetTriangles(skin.triangles, 0);
-        mesh.RecalculateNormals();
-        mesh.RecalculateBounds();
-        go.AddComponent<MeshFilter>().sharedMesh = mesh;
-        var r = go.AddComponent<MeshRenderer>();
-        r.sharedMaterial = MaterialOf(LooksOf(theme), skin.surface, theme);
-        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        return go.transform;
-    }
-
     public static Transform Quay(Transform root, CityPlan plan, float seaLevel, System.Func<Vector2, float> ground)
     {
         var (from, to) = CityPaving.QuayLine(plan);

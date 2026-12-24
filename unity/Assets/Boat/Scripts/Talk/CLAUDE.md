@@ -12,7 +12,7 @@ there (`core/Tests.Islandmaker/TalkTests.cs` and `PeopleTests.cs`, quick; `core/
 on seed 1's cities; `core/Tests.Islandmaker/CrowdTests.cs`, quick on a little town with its ground, long on seed 13's bone city, seed 1's bone city Rik and seed 6's chalk city Tonos, chalk's worked example since C67 made Rik bone). It
 uses only the `world` module (`Seeded`, `GameDay`, the world's syllables in `CityNames`) and the `goals` module (`Ask`,
 `Journal`, `Settlement` and its stock, `Market`, `Goods`, `Job`, `Coins`, `AskPace`). In the game the great city draws its crowd (`CityCrowd`, `City/Game/CityPeopleFace.cs`) and its doors' state
-(`CityDoors`, `City/Game/CityIndoors.cs`) from it; the talk itself is in play for the home village behind `-talk` (#1567: `TalkRound` over a `Talker` each, `TalkSettings.InPlay`; `../City/Game/CLAUDE.md`).
+(`CityDoors`, `City/Game/CityIndoors.cs`) from it; the talk itself is in play for the home village and the near one behind `-talk` (#1567: `TalkRound` over a `Talker` each, `TalkSettings.InPlay`; `../City/Game/CLAUDE.md`).
 
 The owner's rule (2026-11-26, `docs/work/RULINGS.md`): city folks and villagers talk and may say where they live; words
 that fit in the world are fine; no interface text ("press X to row"); show, don't tell; not too many words. So: no
@@ -27,6 +27,7 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   `neighbours` (`TalkNeighbour`: another island's name, where it lies in metres east and north, whether people live
   there). The game (or a tool) fills it; the talk knows nothing else of the world. `City/Game/TalkTowns.cs` (built in the core too) makes one
   from a great city's `CityPlan` and reads the weather here and now as a sign (`TalkTowns.Sign`).
+- **`WayCalls`**: what somebody with a load calls to a player in the way, by the town's voice (#149, `PeopleMakeWay`); nothing says it aloud yet.
 - **`CityVoice`** and **`CityVoices.All`**: each city's voice, the same words as its `voice.json` in the city compendium
   (`docs/design/cities/<id>/`), its `talk` block the grammar's frames, its `murmur` block the rhythm's numbers (K32). **Never edit `CityVoices.cs`**: change the compendium
   and run `node tools/work/voices.mjs` (`--check` fails when they differ). A village speaks in the voice of the city its
@@ -115,6 +116,11 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   (eight bearings by the sunrise, the sunset and the noon sun), `Past` (a nearer island within `pastDegrees` 12 of the
   way, the seamark) and `Sail` (days in the slowest boat that can reach it, `AskPace.SlowestThatCan`, a game day being
   20 minutes of play).
+- **`Tales.Next(places, boat, reachKm, hour, settings)`** (`-somebody-knows`; `../Crossing/`, `docs/research/second-evenings/`): the nearest shore the
+  crew has not walked, outside the stormy seas, with the sign it shows at that hour. `TaleWords.Say` puts it in a people's own words (`shore`, `shoreWaits`
+  and `shoreEcho` in each city's `voice.json`; two sentences at most): the way in hands, a fist at arm's length, from where the sun comes up, stands or goes
+  down. `KnownHere` is the face that hands it to whoever speaks: a raised hand (`TalkKind.Shore`), and two at the fire, once an evening, when a player is
+  near enough to overhear (`TalkRound.ByTheFire`; after the crew's first pay at home the first grown one near says it with nobody asking, `VillageHands.TellTheShore`; the one spoken to is `KnownHere.Neighbour` + their number). Never the Evening Door's.
 - **`SpokenAsk`**: an ask said aloud: what is wanted from its steps (how many, of what, where), by when (`byKey`: the
   latest of today's noon or dusk, the next market, whole days, that is not past the ask's `until`; `soon` when none is;
   `none` with no deadline), and what it pays (`TalkWords.Reward`).
@@ -129,6 +135,7 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   `loud`, `second` (the second half of a sentence's loudness), `lead` and `leadGap` (the bone city's soft echo first),
   `afterNumber` (the salt city's pause), `stress` first, last or even) and the speaker's pitch (`PitchOf`: children
   +5, the old -2, each ±1.5 their own). A gesture is silent. Seeded by the person and the moment.
+- **The first line** (`first-wood:`, `first-resin:` in `says/`; `TalkKind.First`, `OwnWords.First`): what a grown one of home says to a crew that has never talked, said at no other time; it names the logs or the resin and the cloud that stays over the forest island.
 - **`TalkRound`** (#1567): a whole place's talks: whom a raised hand is meant for (`Meant`), a `Talker` each, one voice at a time calling out, and
   `TalkSent`, from which any machine makes the same line (`Said`). `Murmur.Said` is how a line is played: `Of`'s beats leaned (stress longer, small words
   shorter, a sentence's last drawn out) in the same time.
@@ -138,7 +145,7 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   `often` (the three everybody knows), `once` (ever), `+hut` (only when the crew has, within 3 evenings; `since`, for good), `>blue-mat` (gives the crew a word to carry), and in a
   city `child old` or a job. A name is `{Nel}`, by the person's place in the village, since the seed names them. `OwnWords.Pick` chooses (its head says how), a talk has at most
   `TalkSettings.ownLines` (2), and `TalkKind.Own` sends the line's number. `SpokenBook` remembers (in the save, `SaveGame.spoken`, by `World/WordsKept`); `CrewWatched` turns what
-  is seen of the crew into deeds. `TalkTown.cast` says whose lines a town's people have. A new deed goes in `CrewWatched.Deeds` first. Tests: `OwnWordsTests`; to read them all:
+  is seen of the crew into deeds. `TalkTown.cast` says whose lines a town's people have. A new deed goes in `CrewWatched.Deeds` first; one a village must have seen for itself also in `seenThere`. Tests: `OwnWordsTests`; to read them all:
   `dotnet run --project core/Islands -c Release -- spoken-book` (`docs/design/studies/their-own-words/book.html`).
 - **`TalkWords`**: numbers and coins as words, a frame's `{slots}` filled, sentences begun with a capital and counted.
 - **`TalkSettings`**: every number (`TalkSettings.Default`).
@@ -434,3 +441,10 @@ cities, under a minute; K35's crews and home share, `TheBigWorksTakeCrewsTheRest
 `dotnet run --project core/Islands -c Release -- talk 1 docs/design/studies/talk-D50` (the walk through seed 1's chalk
 and giant's cities); `dotnet test core --filter "FullyQualifiedName~CrowdTests" --settings core/Tests/long.runsettings`
 (the crowd, about four minutes with the two cities); `dotnet run --project core/Islands -c Release -- crowd` (K33's study); `node tools/work/voices.mjs --check`; `node tools/work/cities.mjs` (every voice's `murmur` block).
+## What they ask from their own hands (#1567)
+
+`Errands.Of(folk, day, ...)`: two or three asks a day, each from a line of the asker's own tagged `?good` or `?good*2` (`SpokenLine.lacks`), never of a good the
+board asks for. They pay with their line tagged `paid` (`Speech.Paid`). Both tags are written in `docs/design/cities/home/says/` and read by `tools/work/voices.mjs`;
+no such line is said in a common talk. `TalkRound.asked` hands each `Talker` its ask; `Tells(person, to, kind)` says what a hand's deed came to. A token or a pay
+held out keeps the talk open `offerSeconds` after the raised hand is lowered, or nobody could reach for it.
+

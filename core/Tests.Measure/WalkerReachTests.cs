@@ -1,10 +1,8 @@
 // How much of a made island a walker reaches from its beaches (#1475, WalkerReach): a ramp is walked to its top and a wall is not, the scramble is the sailor's own, and for the islands of seeds 1 to 50 the table of land reached, the top, the pieces left and where walks straight uphill stop.
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -55,13 +53,7 @@ public class WalkerReachTests
     [Test]
     public void TheScrambleIsTheSailors()
     {
-        var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
-        string Sailor(DirectoryInfo at) => Path.Combine(at.FullName, "unity", "Assets", "Boat", "Scripts", "Play", "Sailor.cs");
-        while (d != null && !File.Exists(Sailor(d))) d = d.Parent;
-        Assert.That(d, Is.Not.Null);
-        var m = Regex.Match(File.ReadAllText(Sailor(d)), @"public float scramble = ([\d.]+)f;");
-        Assert.That(m.Success, "Sailor.cs names its scramble");
-        Assert.That(float.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), Is.EqualTo(WalkerReach.Scramble));
+        Assert.That(OneBody.Numbers(false).scrambleUp, Is.EqualTo(WalkerReach.Scramble));
     }
 
     [Test, Category("Long")]

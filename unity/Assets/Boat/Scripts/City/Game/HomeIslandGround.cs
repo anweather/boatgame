@@ -23,10 +23,50 @@ public sealed class HomeIslandGround : ITestGround
     public static void Fill()
     {
         if (made != null) return;
-        IslandWorld.Current.GrowHome(true);
         HomeVillageLaid.Fill();
         made = new HomeIslandGround(IslandPlan.Home(1));
         HomeVillageMade.Hand(() => made.plan, made);
+        var after = new AfterTheStorm(made, false);
+        HomeVillageAfter.Hand(after.Village, after, new AfterTheStorm(made, true));
+    }
+
+    sealed class AfterTheStorm : ITestGround
+    {
+        readonly HomeIslandGround was;
+        readonly List<TestTree> palms;
+
+        readonly bool inTheEye;
+
+        public AfterTheStorm(HomeIslandGround was, bool inTheEye)
+        {
+            this.was = was;
+            this.inTheEye = inTheEye;
+            palms = was.Scatter().trees.FindAll(t => t.species == TestSpecies.Palm);
+        }
+
+        public HomeVillageAfter Village(bool eye)
+        {
+            var standing = palms.ConvertAll(t => (new Vector2(t.foot.x, t.foot.z), t.height));
+            var ruin = HomeVillageRuin.Of(was.plan, new HomeRuinStorm { way = RuiningStorm.Way(1), wind = RuiningStorm.WindSpeed }, standing);
+            return HomeVillageAfter.Of(was.plan, ruin, eye, standing);
+        }
+
+        public string Key => inTheEye ? HomeVillageAfter.EyeKey : HomeVillageAfter.Key;
+        public float Size => was.Size;
+        public float Water => was.Water;
+        public float WaterAt(float x, float z) => was.WaterAt(x, z);
+        public float Folded(float v) => v;
+        public TestPalette Palette => was.Palette;
+        public float Height(float x, float z) => was.Height(x, z);
+        public TestLook Look(float x, float z, float height, float slope, float hollow) => was.Look(x, z, height, slope, hollow);
+
+        public TestGroundScatter Scatter()
+        {
+            var s = was.Scatter();
+            var down = (inTheEye ? HomeVillageAfter.Eye : HomeVillageAfter.Morning).ruin.palms.FindAll(p => !inTheEye || !p.second);
+            s.trees.RemoveAll(t => t.species == TestSpecies.Palm && down.Exists(p => (p.foot - new Vector2(t.foot.x, t.foot.z)).sqrMagnitude < 0.01f));
+            return s;
+        }
     }
 
     public static HomeIslandGround Made

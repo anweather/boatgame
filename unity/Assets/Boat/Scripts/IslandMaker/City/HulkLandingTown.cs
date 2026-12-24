@@ -139,10 +139,10 @@ public static class HulkLandingTown
         HulkSkin.Sides(g, h, 0f, length, _ => -0.6f, h.Rail, skin, 0f, 6f, 0f, holes);
         HulkSkin.Lip(g, h, holes, 0.11f, OldPlank);
         HulkSkin.Lining(g, h, 0f, length, _ => up - 0.3f, h.Rail, 0.1f, holes);
-        HulkSkin.Stern(g, h, -0.4f, h.Rail(length), skin, 0f, 6f, 0f);
+        HulkSkin.Stern(g, h, -0.4f, up, skin, 0f, 6f, 0f);
         g.shown = GrownShown.Plain;
         HulkSkin.Sides(g, h, 0f, length, _ => -0.5f, h.Rail, skin, 0f, 6f, 0f, null, 2.4f, 9f);
-        HulkSkin.Stern(g, h, -0.4f, h.Rail(length), skin, 0f, 6f, 0f);
+        HulkSkin.Stern(g, h, -0.4f, up, skin, 0f, 6f, 0f);
         g.shown = GrownShown.Always;
         HulkShapes.Ribbon(g, h, 0f, length, h.Rail, 0.09f, 0.07f, Plank, holes, 1.8f, 0.16f);
         HulkShapes.Stem(g, h, OldTar, 0.5f);

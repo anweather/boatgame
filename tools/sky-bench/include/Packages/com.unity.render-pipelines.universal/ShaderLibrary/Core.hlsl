@@ -16,6 +16,7 @@ static float BenchReads = 0.0, BenchSteps = 0.0, BenchLooks = 0.0;
 #define BENCH_READ
 #endif
 #define SAMPLE_TEXTURE2D(tex, smp, uv) tex.Sample(smp, uv)
+#define LOAD_TEXTURE2D(tex, texel) (BENCH_READ tex.Load(int3(texel, 0)))
 #define SAMPLE_TEXTURE2D_LOD(tex, smp, uv, lod) (BENCH_READ tex.SampleLevel(smp, uv, lod))
 #define SAMPLE_TEXTURE2D_GRAD(tex, smp, uv, dx, dy) (BENCH_READ tex.SampleGrad(smp, uv, dx, dy))
 #define SAMPLE_TEXTURE2D_ARRAY_GRAD(tex, smp, uv, slice, dx, dy) (BENCH_READ tex.SampleGrad(smp, float3(uv, slice), dx, dy))

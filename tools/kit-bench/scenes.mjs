@@ -4,16 +4,18 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tools } from '../sky-bench/bench.mjs';
+import { meshesBuilt } from './bench.mjs';
 
-const usage = 'usage: node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540] [--fine 1] [--thin] [--trodden]';
-const own = ['name', 'light', 'lights', 'key', 'eye', 'at', 'figures', 'at-once', 'title'];
+const usage = 'usage: node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540] [--fine 1] [--thin] [--shade-light] [--trodden]';
+const own = ['name', 'seconds', 'light', 'lights', 'key', 'eye', 'at', 'figures', 'at-once', 'title'];
 
 export function shotsOf(set, only) {
   const words = (o) => Object.entries(o).filter(([k, v]) => !own.includes(k) && v !== undefined && v !== false).flatMap(([k, v]) => [`--${k}`, ...(v === true ? [] : [String(v)])]);
   const shots = set.views.flatMap((v) => (v.lights ?? [v.light]).map((light) => {
     if (!set.lights[light]) throw new Error(`${v.name}: no light ${light}: one of ${Object.keys(set.lights).join(', ')}`);
     const { lights: _, ...said } = { size: set.size, reach: 260, ...set.lights[light], ...v }, key = v.key ?? set.key;
-    return { name: v.lights ? `${v.name}-${light}` : v.name, key, args: ['--eye', String(v.eye), '--at', String(v.at), ...words(said), ...(v.figures ?? []).flatMap((f) => ['--figure', String(f)])] };
+    return { name: v.lights ? `${v.name}-${light}` : v.name, key, look: `${v.eye}:${v.at}`, args: ['--eye', String(v.eye), '--at', String(v.at), ...words(said), ...(v.figures ?? []).flatMap((f) => ['--figure', String(f)])] };
   }));
   return shots.filter((s) => !only || only.some((o) => s.name.startsWith(o)));
 }
@@ -32,12 +34,14 @@ async function main() {
     const i = args.indexOf(`--${name}`);
     return i < 0 ? undefined : args.splice(i, 2)[1];
   };
+  if (args.includes('--shade-light')) more.push(...args.splice(args.indexOf('--shade-light'), 1));
   if (args.includes('--thin')) more.push(...args.splice(args.indexOf('--thin'), 1));
-  if (args.includes('--trodden')) more.push(...args.splice(args.indexOf('--trodden'), 1));
-  const only = taken('only')?.split(','), size = taken('size'), fine = taken('fine'), [list, folder] = args;
+  for (const word of ['--trodden', '--cut-leaves']) if (args.includes(word)) more.push(...args.splice(args.indexOf(word), 1));
+  const only = taken('only')?.split(','), size = taken('size'), fine = taken('fine'), flames = taken('flames'), [list, folder] = args;
   if (!list || !folder || args.length > 2) throw new Error(usage);
   const set = JSON.parse(readFileSync(list, 'utf8'));
   if (fine) more.push('--fine', fine);
+  if (flames) more.push('--flames', flames);
   const waiting = shotsOf({ ...set, size: size ?? set.size }, only);
   if (!waiting.length) throw new Error(`no view of ${list} is asked for`);
   mkdirSync(folder, { recursive: true });
@@ -58,6 +62,11 @@ async function main() {
   const worker = async () => {
     for (let s = waiting.shift(); s; s = waiting.shift()) await shoot(s);
   };
+  if (more.includes('--thin')) {
+    const t = tools(), dll = meshesBuilt(t);
+    process.env.BENCH_THIN = work;
+    for (const key of new Set(waiting.map((s) => s.key))) await run(t.dotnet, [dll, work, `thin:${key}`, ...new Set(waiting.filter((s) => s.key === key).map((s) => s.look))]);
+  }
   await shoot(waiting.shift());
   await Promise.all([worker(), worker(), worker()]);
   rmSync(work, { recursive: true });

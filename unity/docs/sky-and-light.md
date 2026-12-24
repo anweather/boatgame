@@ -13,7 +13,7 @@ shaders in each one's `Shaders/`. The day and the night: D15,
   texels a kilometre across round the camera, baked every 0.5 s of game time
   (`Sky.RowsAFrame`, 4 rows a frame, since B71: at 16 a frame each bake frame cost 8 ms of the seed's weather at
   the village, so most frames there with the weather in play took 18 to 20 ms; under the scripted clock 16, as before,
-  `ScriptedRowsAFrame`; `Sky.Region` in the costs). A bake is never shown at once (B129, `WeatherMapBlend`,
+  `ScriptedRowsAFrame`; `Sky.Region` in the costs). The weather's systems themselves are gathered on a worker first (`WeatherGathered`, #1647: five to nine ms on the main thread twice a second before) and land a frame or two later, of the moment they were begun for; the bake's worker also works out the damp and the overcast of the clouds' ceilings. A sky a tool holds is baked on the worker too, unless its frames are fixed. A bake is never shown at once (B129, `WeatherMapBlend`,
   plain C#, `WeatherMapBlendTests`): the maps the clouds, the cloud shadows
   and the sea's colour read (`_CloudRegion`, `_CloudRegion2`) go from what
   was shown to the new bake over the next 0.5 s (`BakesBlendOver`), the old
@@ -51,6 +51,7 @@ shaders in each one's `Shaders/`. The day and the night: D15,
   reads Unity's Perlin noise and passes it in) and the breeze's log line.
   The clouds' noise tables are `CloudNoise` (plain arrays; `Sky` only puts
   them in the textures). Change either in the core, with its tests.
+- With `-many-stars` (off) the stars are `ManyStars`' and not the two sheets below (`Assets/Boat/Scripts/Sky/CLAUDE.md`); the pole star's and the groups' places are the same.
 - The sky to steer by (H03; `NightStars.cs` and `SkyFigures.cs`, proved by `NightSkyTests` in the core): `NightStars.Plan(seed)`
   gives the pole star (0.4 degrees off the pole, the way off from the seed:
   it drifts 0.8 degrees over a night; 1.25 times the shine of the brightest of
@@ -256,6 +257,8 @@ shaders in each one's `Shaders/`. The day and the night: D15,
     seeping through it are dimmed to `LowSunBody` (0.35), the light
     straight from the sun not: bodies greyer, the edges toward the sun
     bright. Noon draws as before.
+  - By night a see-through thing takes the haze's light, not the sky's light the ground is given (`SkyLightBy` in `Air.hlsl`, asked at the corners, #1689): the smoke, a peak's cap and
+    its rain (the night handed by `ForestBeacon` in `_FarCap.w`, `_FarRain.z`), the waterfall's mist; `Spray.shader` has its own. The ice's mist and spray are lit as the wall behind them.
   - `Flame.shader` (a fire's specks) and `Smoke.shader` (its smoke, lit by
     the sky as it is).
 - The storm's sky and lightning: `weather-and-storms.md`.
@@ -438,6 +441,8 @@ so from its heart the low deck ends 15 to 20 degrees up and the fair sky beyond 
   back (the open sky there as before).
 
 ## A storm's own light (B159)
+
+**The frame's passes and the samples (#1647).** Every step that draws somewhere else between two that draw the picture makes the card store and load all samples of colour and depth, which is dear on Apple's. So the clouds' trace, resolve and haze line run before anything solid (`BeforeRenderingPrePasses`: they read nothing of the picture), and the storm grade and the tone curve write one sample a pixel. What is left with four samples: solid things and sky in one, the copy of colour the sea reads, then the sea and all see-through things with the clouds over them.
 
 The glow is the game's only URP post-processing (B420), so a storm's grade is a screen pass of its own: `StormGradeFeature` (`Sky/`, on each URP
 renderer, laid by `CloudsPart`), its shader `Hidden/Boat/Storm Grade` (`Sky/Shaders/StormGrade.shader`). It runs on the game
@@ -729,11 +734,11 @@ glows. The glow round a rising or setting sun in the air is calmer than before.
 
 **The clear sky deepened upward (#1519, on by default since 2026-12-22, the user's choice; `-sky-flat` turns it off, `-sky-deep <s>` sets its strength).** Measured against the reference video, our clear sky had its hue (about 215) but was brighter everywhere and flat from mid sky up (0.62 to 0.70 in sRGB, palest straight up) where the reference deepens and saturates upward. The air's sums are not the cause: at noon the top is about half as bright as the line, as it should be; drawn straight (linear, then sRGB) a fall of 2 to 1 shows only as 0.95 to 0.70. `SkyDeep` gives the sky the contrast an eye or a camera set for the bright line gives it: a colour darker than the mean horizon is taken down by its share of the horizon's brightness to the power `Darkening` and its channels spread apart by `Richening` as it falls, so the band on the line stays and the top goes a deeper, richer blue (fair noon, high in the frame, 0.63 to 0.42 brightness, 0.48 to 0.62 saturation). Since it is done in `Atmosphere()` the reflection probe, and with it the scene's light from the sky, moves with it, and `Sky.Air` deepens the clouds' light from the sky the same way, so the sea and the land darken only by as much as the sky's own light (the sea at noon 0.52 to 0.46). It fades out with the sun below the line. Sheet: `unity/Builds/pictures/1519/round1.jpg`.
 
-**Every new look at once (#1518):** `-all-looks` turns on every look below and the sea's three (`-sea-blue`, `-foam-torn`, `-sea-glow`), `-afterglow`, `-moon-silver`, `-fog-drifts`, `-evening-light` and `-shade-kept 0`,
-each at the strength it was judged at; a look's own switch and number still win (`-all-looks -sea-glow 0`). Where two of them meet and what was done there: `../Assets/Boat/Scripts/Sky/CLAUDE.md`, "Where two looks meet".
+**The looks are the game's own (D65, the user, 2026-12-23):** every look below, the sea's four (`-sea-blue`, `-foam-torn`, `-sea-glow`, `-under-clear`), `-afterglow`, `-moon-silver`, `-fog-drifts`, `-evening-light`, `-leaf-light` and `-shade-kept 0` are drawn with no switch,
+each at the strength it was judged at; a look's own switch and number still win (`-sea-glow 0`), `-not sea-glow` leaves one out and `-not all-looks` gives the sky and the sea of before. Where two of them meet and what was done there: `../Assets/Boat/Scripts/Sky/CLAUDE.md`, "Where two looks meet".
 The sheets: `docs/research/looks/all-looks/` (`sheet.jpg` fourteen views and `most-seen.jpg` eighteen common ones, before and after the common skies were opened; `an-evening.jpg` ten skies as an evening gives them, all off over all on; `views.txt`); drawn again with no Unity by `--looks all` of `tools/sky-bench` and `tools/sea-bench`.
 
-**The reference video's clouds, experiments behind switches (all off by default; the detail and the constants in `../Assets/Boat/Scripts/Sky/CLAUDE.md`).** Each is judged on a sheet beside the user's reference frames (kept on the PC only, never in the repository) and comes in only by the user's word. `-cloud-fluff` (#1518): fewer, larger heaps cut into cauliflower lumps, lit on top and grey under; round three took out the blocky steps and the slats on far heaps (the billows faded by the march's step, the empty air strided 1.5 steps, not 2.5) and holds the frame-to-frame jump within 1.3 times of off by keeping more of the last frame. `-cirrus-combed` (#1491): the high cirrus as soft broad bands along the wind aloft, bent by a slow curl so they bow and fan rather than meet at one point, some hooked, with a thin veil between. `-cloud-gold` (#1526): the clouds orange-gold in a sun under about 7 degrees, fading out by 20, the lit tops held under white so they stay gold, not cream; storms keep their grey. `-cloud-rim` (#1492): looking toward a low sun, the heaps' thin edges rimmed bright and their bodies dark; gold-white under `-cloud-gold`. `-cloud-sea` (#1490): from above the clouds' base the clouds below the horizon are drawn over the sea, so a flight over a broken deck shows a sea of cloud (golden under `-cloud-gold`); without it they are not drawn below the line at all.
+**The reference video's clouds, made as experiments behind switches and on by themselves since D65 (the detail and the constants in `../Assets/Boat/Scripts/Sky/CLAUDE.md`).** Each is judged on a sheet beside the user's reference frames (kept on the PC only, never in the repository) and came in by the user's word. `-cloud-fluff` (#1518): fewer, larger heaps cut into cauliflower lumps, lit on top and grey under; round three took out the blocky steps and the slats on far heaps (the billows faded by the march's step, the empty air strided 1.5 steps, not 2.5) and holds the frame-to-frame jump within 1.3 times of off by keeping more of the last frame. `-cirrus-combed` (#1491, drawn anew in #1518, on since D66): the high thin cloud as fields of fine curved threads in one or two loose bands, none on a fair day, a veil the day before a front. `-cloud-gold` (#1526): the clouds orange-gold in a sun under about 7 degrees, fading out by 20, the lit tops held under white so they stay gold, not cream; storms keep their grey. `-cloud-rim` (#1492): looking toward a low sun, the heaps' thin edges rimmed bright and their bodies dark; gold-white under `-cloud-gold`. `-cloud-sea` (#1490): from above the clouds' base the clouds below the horizon are drawn over the sea, so a flight over a broken deck shows a sea of cloud (golden under `-cloud-gold`); without it they are not drawn below the line at all.
 
 **The clouds take the sky's light as the sky is drawn (B428).** The sky is drawn brightened by `adapt` twice (in
 `_SkyExposure` and in `_SunColor`), and the clouds' light from the sky (`_AmbientTop`, `_AmbientBottom`, `Sky.Air`) now

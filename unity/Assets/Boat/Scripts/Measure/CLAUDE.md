@@ -9,6 +9,29 @@ workbench's eye and fault counts (`WorkbenchRun`, `WorkbenchEye`, `WorkbenchFaul
 the start in a module's own small scene (`StartScene`, `-scene <name>`). Each
 tool's use is in `../../../../../tools/CLAUDE.md`.
 
+**Which file (a file is one thing; its top comment says what):**
+
+- **The scripted run:** `TourRunner` starts it and writes its lines, `TourLegs` has its legs in their order, `FirstCrossing`,
+  `SailsCompared` and `SeamLeg` the three that judge something of their own. **The measurer:** `Probe` is the stretch;
+  what it follows is made anew each stretch (`RaftWatched`, `ViewClear`, `SwimmerWatched`), it steers by `ProbeHelm`, and
+  each stretch it plays by itself is an `OwnStretch` (`BodyStretch`, `OverboardStretch`, `MooringStretch`, `TyingUpStretch`,
+  `NewMastStretch`, `WashedUpStretch`). `TourShots` and `SeaTransect` give its pictures and its SEA lines.
+- **The bench:** `BenchRun` measures a view after the other; `BenchViews` is the table (a view a `BenchView`, its weather a
+  `ViewWeather`), `BenchPlaces` where a named place stands, `BenchScene` sets a view out, `BenchSail` the way toward an
+  island, `BenchCast` a charm, `BenchProfile`, `BenchMemory`, `BenchFiles` what is written beside the table;
+  `FrameTally`, `FrameHitches` and `RenderCounts` count. `FrameMeter` is the F3 line, starts what the command line asks
+  and hosts `FrameFilm`.
+- **A great city:** `CityWalkAsked` says which switch starts what: `CityWalk` (the walker; the tools call the others
+  through it), `CityStandMeasured`, `CityAbove`, `CitySailRound`; `CityWalkIn` with `KitWalkedIn` (one house),
+  `LockedDoorTried` and `CityDoorHand`; `CityVisit` with `CityPictured`; `CitySailIn` with `QuayStep` and `SailInFilm`;
+  `CityPassage` starts `PassageVoyage` (sailed by `PassageSailing`), `PassageRate` or `PassageFilm`; two players' doors
+  are `CityDoorsTwo`, `CityDoorsAway` and `CityHomeDoors`.
+- **What all of them use:** `SwitchValue` (what stands after a switch), `MeasurerWait`, `MeasuredEnd`, `MeasuredRaft`.
+
+**A step of a coroutine that is a method of its own** is gone through by its caller, `for (var step = Step(); step.MoveNext();)
+yield return step.Current;`, so it takes the frames it took written out; `yield return Step()` hands it to Unity as a
+coroutine of its own. Two runs must take the same steps (B400), so don't change one into the other in passing.
+
 ## As a module (R25)
 
 - **Is:** `Boat.Measure` (R23): it may name every assembly of the game, the city's sealed ones too
@@ -16,12 +39,12 @@ tool's use is in `../../../../../tools/CLAUDE.md`.
   Not the network (`../Net/`): it sees other machines' players only through `Crews.Shared`; a measurer that must name
   the network is a two-player run.
 - **Faces:** it adds itself: the helm's scene part (`Editor/HelmPart.cs`) puts the frame meter and the measurer on the
-  helm, the frame meter starts the bench, the scripted run, the views and the ship's check from the command line and
+  helm, the frame meter starts the bench (`BenchRun`), the scripted run, the views and the ship's check from the command line and
   puts its row on the Debug page (`MenuRows.Advanced`), the ears' meter goes on the listener (`SeaSound.EarFound`), and
   the two-player film (`-net-film`, twenty seconds in) is the frame meter's. **May reference:** every game assembly;
   the Input System, Collections and URP's core.
 - **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Measure.Tests`: `BenchViewTests`, `ViewSeaTests`; its core tests in
-  `core/Tests.Measure/` (`ViewListTests`, `IslandSurveyTests`, `PassageTests`, `PassageHelmTests`).
+  `core/Tests.Measure/` (`ViewListTests`, `IslandSurveyTests`, `PassageTests`, `PassageHelmTests`, `WalkerReachTests`).
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`, `node tools/check/tour.mjs quick`
   (its hash), and the tool that drives what changed.
 - **Gotchas:** the analyzers check it: real time only through `GameClock` (`RealSeconds`, `RealFrameTime`,
@@ -72,4 +95,4 @@ tool's use is in `../../../../../tools/CLAUDE.md`.
   counted it before crew were weighed where they stand, B27); it settles, then measures over the last third, the
   speed made good over the whole measure (the waves' orbits swing a boat about each wave).
 - **`FrameMeter`:** F3 opens its panel.
-- **`FrameWatch` (`-frame-watch`, B504):** every frame over 0.3 s logs `FRAME SLOW <seconds> {before:..._<phase>:<ms>[<our dearest costs>]}|<engine markers>| world= gc= making=` (`FramePhases`); `make/net.mjs`'s `far` and `farswap` pass it and their report lists each machine's.
+- **`FrameWatch` (`-frame-watch`, B504):** every frame over 0.3 s (`-frame-watch 0.02`: over 20 ms) logs `FRAME SLOW <seconds> {before:..._<phase>:<ms>[<our dearest costs>]}|<engine markers>| world= gc= making=` (`FramePhases`); `make/net.mjs`'s `far` and `farswap` pass it and their report lists each machine's.

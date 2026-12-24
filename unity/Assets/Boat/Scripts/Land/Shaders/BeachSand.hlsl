@@ -14,6 +14,9 @@ struct BeachGround
     float2 rise;
     float film;
     float still;
+    #ifdef SAND_RUNS
+    float dry;
+    #endif
 };
 
 float3 BeachRise(float2 p)
@@ -122,34 +125,41 @@ void BeachLay(inout BeachGround g, BeachBit bit, half3 colour, float high)
     g.rise = lerp(g.rise, -bit.rise * high, bit.cover);
 }
 
+void BeachDrop(inout BeachGround g, BeachBit bit, BeachBit cast, half3 colour, float high)
+{
+    g.color *= 1.0 - 0.5 * cast.cover * (1.0 - bit.cover);
+    BeachLay(g, bit, colour, high);
+}
+
+half3 WeedColour(float r, float age)
+{
+    half3 dark = lerp(half3(0.06, 0.04, 0.022), half3(0.13, 0.085, 0.04), saturate(r * 2.2)), pale = lerp(half3(0.2, 0.15, 0.075), half3(0.34, 0.28, 0.17), saturate(r * 2.5 - 1.5));
+    return lerp(dark, pale, saturate(step(0.62, r) + 0.45 * age));
+}
+
 void BeachWrack(inout BeachGround g, float2 q, float above, float2 fall, float line_, float pixel, float2 toSun, float amount, float age)
 {
     float steep = max(length(fall), 0.03);
     float at = line_ - 0.55 * BeachScallops(q, 71.0 + 30.0 * age), away = (above - at) / steep;
     [branch] if (abs(away) > 1.7) return;
-    float clump = smoothstep(0.2, 0.75, 0.6 * Noise(q * 0.45 + 9.0 + age * 31.0) + 0.4 * Noise(q * 1.9 + 3.0));
-    float wide = lerp(0.1, 0.34, clump), core = exp(-away * away / (wide * wide)), strewn = exp(-away * away / 0.55);
-    float thick = amount * core * lerp(0.35, 1.0, clump);
-    float2 along = float2(-fall.y, fall.x) / steep;
-    float torn = Noise(q * 23.0) * 0.6 + Noise(q * 57.0) * 0.4;
-    float mat = smoothstep(0.62, 0.8, thick * 0.75 + torn * 0.5);
-    half3 weed = lerp(half3(0.03, 0.022, 0.012), half3(0.085, 0.066, 0.04), Noise(q * 31.0 + 5.0)) * lerp(1.0, 1.7, age);
-    float2 lit = BeachRise(q * 40.0).yz;
-    g.color = lerp(g.color, weed, mat * 0.92);
-    g.rise = lerp(g.rise, lit * 0.45, mat);
-    float shade = 0.0;
-    float2 dropped = q + toSun * 0.012;
-    [unroll] for (int k = 0; k < 3; k++)
+    float reach = Noise(q * 0.33 + 9.0 + age * 31.0), heap = Noise(q * 1.3 + 3.0 + age * 17.0), torn = Noise(q * 4.7 + 13.0);
+    float left = smoothstep(0.3, 0.6, reach * 0.62 + heap * 0.38), wander = away + 0.5 * (Noise(q * 0.8 + 27.0) - 0.5) + 0.22 * (torn - 0.5);
+    float wide = lerp(0.16, 0.6, heap * left), core = exp(-wander * wander / (wide * wide)), strewn = exp(-away * away / 0.55);
+    float thick = amount * saturate(core * left * (0.5 + 1.3 * torn)), few = amount * strewn * lerp(0.03, 0.12, reach);
+    g.color *= 1.0 - 0.3 * thick * thick;
+    float2 along = float2(-fall.y, fall.x) / steep, across = fall / steep;
+    float2 frayed = q + 0.03 * (float2(Noise(q * 41.0), Noise(q * 41.0 + 7.0)) - 0.5) + 0.012 * (float2(Noise(q * 130.0), Noise(q * 130.0 + 7.0)) - 0.5);
+    BeachBit dust = BeachLump(frayed + 2.3, 0.017, saturate(thick * 1.3 - 0.1), 0.2, 0.42, pixel, 29.0 + age);
+    BeachLay(g, dust, WeedColour(Hash(dust.cell + 3.0), age) * 1.2, 0.4);
+    BeachBit crumb = BeachLump(frayed + 5.1, 0.034, saturate(thick * 0.95 + few * 0.35), 0.1, 0.32, pixel, 23.0 + age);
+    BeachLay(g, crumb, WeedColour(Hash(crumb.cell + 7.0), age), 0.5);
+    [unroll] for (int k = 0; k < 4; k++)
     {
-        float size = k == 0 ? 0.42 : k == 1 ? 0.21 : 0.12, share = saturate(k == 0 ? thick * 0.75 + strewn * amount * 0.05 : thick * 0.9 + strewn * amount * 0.12);
-        float2 turned = float2(q.x * 0.8 - q.y * 0.6, q.x * 0.6 + q.y * 0.8) * (k == 1 ? 1.0 : 0.0) + q * (k == 1 ? 0.0 : 1.0);
-        float2 heading = k == 1 ? float2(along.x * 0.8 - along.y * 0.6, along.x * 0.6 + along.y * 0.8) : along;
-        BeachBit stick = BeachStick(turned, heading, size, share, pixel, 11.0 * k + age * 57.0);
-        if (k == 1) stick.rise = float2(stick.rise.x * 0.8 + stick.rise.y * 0.6, stick.rise.y * 0.8 - stick.rise.x * 0.6);
-        if (k == 0) shade = BeachStick(dropped, along, size, share, max(pixel, 0.006), age * 57.0).cover;
-        g.color *= 1.0 - 0.45 * shade * (1.0 - stick.cover) * (k == 0 ? 1.0 : 0.0);
-        half3 wood = lerp(half3(0.055, 0.036, 0.02), half3(0.26, 0.225, 0.18), Hash(stick.cell + 21.0) * lerp(0.6, 1.0, age));
-        BeachLay(g, stick, wood * lerp(0.75, 1.15, Noise(turned * 190.0)), 0.8);
+        float size = k == 0 ? 0.42 : k == 1 ? 0.24 : k == 2 ? 0.15 : 0.09, share = saturate(k == 0 ? thick * 0.75 + few * 0.7 : thick * 1.05 + few);
+        float2 heading = k == 1 ? across : normalize(along + across * (k == 0 ? 0.35 : k == 2 ? -0.9 : 1.6));
+        float2 from = lerp(q, frayed, 0.5) + 0.31 * k, castFrom = lerp(q, frayed, 0.5) + 0.31 * k + toSun * 0.011;
+        BeachBit strand = BeachStick(from, heading, size, share, pixel, 11.0 * k + age * 57.0), strandCast = BeachStick(castFrom, heading, size, share, max(pixel, 0.005), 11.0 * k + age * 57.0);
+        BeachDrop(g, strand, strandCast, WeedColour(Hash(strand.cell + 21.0), age) * lerp(0.75, 1.2, Noise(from * 190.0)), 0.8);
     }
     BeachBit shell = BeachLump(q + 3.7, 0.16, strewn * 0.2 * amount, 0.05, 0.13, pixel, 5.0);
     float kind = Hash(shell.cell + 31.0);
@@ -254,6 +264,9 @@ BeachGround BeachAt(half3 sand, float2 q, float above, float3 n, float reef, flo
     g.rise = 0.0;
     g.film = film;
     g.still = 0.0;
+    #ifdef SAND_RUNS
+    g.dry = 0.0;
+    #endif
     [branch] if (above < 0.0)
     {
         g.color = lerp(drenched * 1.1, g.color, smoothstep(0.0, 0.5, -above));
@@ -262,6 +275,9 @@ BeachGround BeachAt(half3 sand, float2 q, float above, float3 n, float reef, flo
         return g;
     }
     float dry = smoothstep(-0.05, 0.1, above - line_ + BeachScallops(q, 71.0) * 0.55) * (1.0 - wet), firm = 1.0 - dry;
+    #ifdef SAND_RUNS
+    g.dry = dry;
+    #endif
     [branch] if (dry > 0.0)
     {
         float3 large = BeachRise(q / 0.95), hand = BeachFolds(q / 0.42 + 9.0), finger = BeachFolds(q / 0.17 + 21.0), grit = BeachRise(q / 0.045);

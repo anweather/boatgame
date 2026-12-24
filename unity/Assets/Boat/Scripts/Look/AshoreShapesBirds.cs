@@ -6,6 +6,7 @@ public static partial class AshoreShapes
     sealed class Fowl
     {
         public float length, girth, tilt, leg, neck, neckThick, neckUp, head, bill, billDeep, half, chord, tail, sweep, stride;
+        public float comb, plumes;
         public Color back, belly, crown, face, collar, bill1, bill2, legs, wing, tip;
     }
 
@@ -54,6 +55,7 @@ public static partial class AshoreShapes
         b.Tube(5, fine ? 8 : 5);
         float spread = Mathf.Lerp(0.35f, 1f, air);
         b.Kite(V(0f, g * 0.2f, -l * 0.42f), V(-k.tail * 0.42f * spread, g * 0.12f, -l * 0.5f - k.tail * 0.8f), V(0f, g * 0.15f, -l * 0.5f - k.tail), V(k.tail * 0.42f * spread, g * 0.12f, -l * 0.5f - k.tail * 0.8f), k == Gull ? k.belly : k.back, k == Gull ? k.belly : k.tip);
+        if (k.plumes > 0f) Plumes(b, k, fine);
 
         for (int s = -1; s <= 1; s += 2)
         {
@@ -89,7 +91,7 @@ public static partial class AshoreShapes
         float up = Mathf.Lerp(Mathf.Lerp(Mathf.Lerp(k.neckUp * (1f - 0.15f * sit), Mathf.Min(k.neckUp + 0.3f, 1.5f), alert), -needs, feed), 0.02f + p.climb, air);
         up = Mathf.Lerp(up, 0.08f, scold);
         float long_ = k.neck * (1f + 0.18f * alert + 0.15f * scold) * (1f - 0.35f * sit * (k == Goose ? 0.8f : 0.5f));
-        float bobs = walk * 0.05f * k.neck * Mathf.Sin(p.stride * Mathf.PI * 4f);
+        float bobs = walk * (k.comb > 0f ? 0.3f : 0.05f) * k.neck * Mathf.Sin(p.stride * Mathf.PI * 4f);
         var way = V(Mathf.Sin(p.look * 0.4f) * Mathf.Cos(up), Mathf.Sin(up), Mathf.Cos(p.look * 0.4f) * Mathf.Cos(up));
         var end2 = fromHere + way * long_ + V(0f, 0f, bobs);
         float curve = ground * (1f - scold) * (1f - feed) * 0.16f * k.neck;
@@ -97,7 +99,7 @@ public static partial class AshoreShapes
         b.rings[1] = new AshoreBody.Ring(fromHere + way * (long_ * 0.38f) + V(0f, 0f, curve), k.neckThick, k.neckThick * 1.05f, k.collar, k == Goose ? k.collar : k.belly);
         b.rings[2] = new AshoreBody.Ring(fromHere + way * (long_ * 0.75f) - V(0f, 0f, curve * 0.6f), k.neckThick * 0.82f, k.neckThick * 0.86f, k.crown, k == Goose ? k.collar : k.face);
         b.rings[3] = new AshoreBody.Ring(end2, k.head * 0.8f, k.head * 0.8f, k.crown, k.face);
-        b.Tube(4, fine ? 7 : 5);
+        b.Tube(4, fine ? 7 : 5, false, false);
         float nose = Mathf.Lerp(Mathf.Lerp(-0.08f + 0.1f * alert, -1.15f, feed), p.climb, air) - 0.05f * scold;
         if (k == Gull) nose += p.own * 0.75f * ground;
         b.frame = root.At(end2, p.look, nose);
@@ -109,7 +111,7 @@ public static partial class AshoreShapes
         if (k == Puffin)
             for (int s = -1; s <= 1; s += 2)
                 b.Kite(V(s * r * 0.55f, r * 0.2f, r * 0.9f), V(s * r * 0.99f, r * 0.85f, r * 0.15f), V(s * r * 0.8f, r * 0.3f, -r * 0.8f), V(s * r * 1.0f, -r * 0.35f, r * 0.1f), k.face, k.face * 0.8f);
-        float gape = (k == Gull || k == Goose ? p.own : 0f) * k.billDeep * 0.9f, d = k.billDeep;
+        float gape = (k == Gull || k == Goose || k.comb > 0f ? p.own : 0f) * k.billDeep * 0.9f, d = k.billDeep;
         Vector3 base_ = V(0f, r * 0.1f, r * 1.05f), point = V(0f, r * 0.02f - d * 0.25f, r * 1.05f + k.bill);
         for (int s = -1; s <= 1; s += 2)
         {
@@ -117,6 +119,7 @@ public static partial class AshoreShapes
             b.Face(base_ + V(s * d * 0.45f, 0f, 0f), base_ - V(0f, d, 0f), point - V(0f, gape, 0f), k.bill1, k.bill1, k.bill2);
             if (fine) b.Bead(V(s * r * 0.93f, r * 0.42f, r * 0.12f), r * 0.17f, Dark);
         }
+        if (k.comb > 0f) Comb(b, k, r, fine);
         if (k == Lark) b.Kite(V(0f, r * 1.1f, r * 0.2f), V(-r * 0.3f, r * 1.3f, -r * 0.6f), V(0f, r * 1.9f, -r * 1.1f), V(r * 0.3f, r * 1.3f, -r * 0.6f), k.crown, k.back);
         if (k == Puffin && p.own > 0.5f)
             for (int s = -1; s <= 1; s += 2)
@@ -143,9 +146,9 @@ public static partial class AshoreShapes
             var hip = V(across, Mathf.Max(hipY, k.leg * 0.7f), at);
             var foot = V(across * 0.9f, lift * walk + 0.004f, at + put * walk);
             var knee = Vector3.Lerp(hip, foot, 0.45f) - V(0f, 0f, k.leg * 0.16f);
-            float thin = k.leg * 0.055f + 0.002f;
+            float thin = Mathf.Min(k.leg, 0.2f) * 0.055f + 0.002f, web = Mathf.Min(k.leg, 0.2f);
             b.Limb(hip, knee, foot, thin * 2f, thin * 1.1f, thin, fine ? 4 : 3, k.legs, k.legs);
-            b.Face(foot, foot + V(-k.leg * 0.2f - 0.006f, 0f, k.leg * 0.32f + 0.012f), foot + V(k.leg * 0.2f + 0.006f, 0f, k.leg * 0.32f + 0.012f), k.legs, k.legs, k.legs);
+            b.Face(foot, foot + V(-web * 0.2f - 0.006f, 0f, web * 0.32f + 0.012f), foot + V(web * 0.2f + 0.006f, 0f, web * 0.32f + 0.012f), k.legs, k.legs, k.legs);
         }
     }
 

@@ -7,7 +7,7 @@ using UnityEngine;
 public class HomeVillageRuinTests
 {
     static readonly int[] Seeds = { 1, 2, 3, 4, 5 };
-    static readonly IslandWorld Grown = new(new IslandOptions(homeGrown: true));
+    static readonly IslandWorld Grown = new();
 
     static HomeVillagePlan Plan(int seed, out IslandPlan island)
     {
@@ -197,7 +197,7 @@ public class HomeVillageRuinTests
         Assert.Less((late.who.At(late.who.comesDown) - late.who.across).magnitude, 0.1f, "and in it before the end, whoever came (D24)");
         Assert.Less((late.who.beach - late.who.At(late.who.back + 1f)).magnitude, 0.01f);
         Assert.Less((late.who.beach - late.AtFetched(late.who.back + 60f)).magnitude, 0.01f);
-        TestContext.Out?.WriteLine($"seed {seed}: late in {late.home.hut.name}, {late.home.first.ToString().ToLowerInvariant()} at {late.home.goesAt / 60f:0.0} min; {HomeVillageRuin.Length(late.back):0} m from the far lee at {late.pace:0.00} m/s; helped in {late.Helped - late.eyeFrom:0} s of the eye, at their own pace {late.AtTheirOwnPace - late.eyeFrom:0}, by themselves {late.Alone - late.eyeFrom:0}; the others cross {(r.across - r.refuge).magnitude:0} m");
+        TestContext.Out?.WriteLine($"seed {seed}: late in {late.home.hut.name}, {late.home.first.ToString().ToLowerInvariant()} at {late.home.goesAt / 60f:0.0} min; {HomeVillage.Length(late.back):0} m from the far lee at {late.pace:0.00} m/s; helped in {late.Helped - late.eyeFrom:0} s of the eye, at their own pace {late.AtTheirOwnPace - late.eyeFrom:0}, by themselves {late.Alone - late.eyeFrom:0}; the others cross {(r.across - r.refuge).magnitude:0} m");
     }
 
     [Test]

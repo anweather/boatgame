@@ -6,7 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// Experiment #1662: a thousand partings over ten worlds (a hundred places a world within 37 km of home where the game would wash a sailor up), by day, by night and in fog, on the raft and on the ship, as it is and with each thing that might bring friends together; two boats that lose each other; how much driftwood lies where they wake; and a map of one parting. Run with a folder to write in, and a number of places a world.
+// Experiment #1662: a thousand partings over ten worlds (a hundred places a world within 37 km of home where the game would wash a sailor up), by day, by night and in fog, on the raft and on the ship, as it is and with each thing that might bring friends together; two boats that lose each other; how much driftwood lies where they wake; and a map of one parting. Run with a folder to write in, and a number of places a world; with "sits" after them only the thousand partings where everybody sits down together (#1667).
 public static class Program
 {
     static readonly Way[] Ways =
@@ -42,10 +42,14 @@ public static class Program
         string folder = args.Length > 0 ? args[0] : "e1662";
         int places = args.Length > 1 ? int.Parse(args[1]) : 100;
         Directory.CreateDirectory(folder);
+        if (args.Contains("sits"))
+        {
+            Sits(folder, places);
+            return;
+        }
         using var file = new StreamWriter(Path.Combine(folder, "measure.txt")) { NewLine = "\n" };
         void Say(string s) { Console.WriteLine(s); file.WriteLine(s); }
 
-        IslandWorld.Current.GrowHome(true);
         var all = Places(places);
         var ways = all.Select(p => (p.on.shore[p.at] - p.lostAt).magnitude).ToArray();
         Say($"{all.Count} partings, ten worlds, seeds 1 to 10. From where they went under to the beach they wake on, metres: middle {Of(ways, 0.5f):0}, nine in ten within {Of(ways, 0.9f):0}, furthest {ways.Max():0}");
@@ -88,6 +92,28 @@ public static class Program
         Driftwood(all, Say);
         MapSheet.Draw(Path.Combine(folder, "map.png"), all, Ways[0], Ways[8], Say);
     }
+
+    static void Sits(string folder, int places)
+    {
+        IslandWorld.Current.GrowHome(true);
+        var all = Places(places);
+        using var file = new StreamWriter(Path.Combine(folder, "sit-together.txt")) { NewLine = "\n" };
+        void Say(string s) { Console.WriteLine(s); file.WriteLine(s); }
+        Say($"{all.Count} partings again, everybody sitting (#1667): the one ashore rubs a fire alight ({Searching.FireMade:0} s) and only then sits; land {SitTogether.Landfall:0} m off stops it, and {Searching.SitsAgain + Searching.Eases:0.0} s go before they have got up, sat down again and it runs");
+        foreach (var (name, boat, light) in Cases)
+        {
+            Say($"{name}: minutes apart (middle, nine in ten, more than 8, never in {Searching.Evening:0} min); minutes with nothing to go by (middle)");
+            foreach (var way in SittingWays) Say(Row(way, Run(all, boat, light, way)));
+        }
+    }
+
+    static readonly Way[] SittingWays =
+    {
+        new() { name = "as it is" },
+        new() { name = "they sit, turn back first", fire = true, hurry = true, quick = true, sits = true },
+        new() { name = "they sit, go straight there", fire = true, hurry = true, quick = true, sits = true, straight = true },
+        new() { name = "straight, up from land's sight on", fire = true, hurry = true, quick = true, sits = true, straight = true, staysUp = true },
+    };
 
     static string Row(Way way, Outcome[] found)
     {

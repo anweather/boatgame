@@ -36,14 +36,11 @@ public sealed partial class TroddenBitsStep : RaisingStep
     }
 
     static readonly int WetId = Shader.PropertyToID("_TroddenWet");
-    static readonly UnityEngine.Rendering.GlobalKeyword Ground = UnityEngine.Rendering.GlobalKeyword.Create("TRODDEN_GROUND");
-
-    static bool compiledIn;
 
     public override void EveryFrame(Islands islands)
     {
-        if (compiledIn != TroddenLook.Shown) Shader.SetKeyword(Ground, compiledIn = TroddenLook.Shown);
-        if (compiledIn) Shader.SetGlobalVector(WetId, new Vector4(TroddenLook.Wet.x, TroddenLook.Wet.y, TroddenLook.Wet.z, 1f));
+        LooksCompiled.Trodden(TroddenLook.Shown);
+        if (TroddenLook.Shown) Shader.SetGlobalVector(WetId, new Vector4(TroddenLook.Wet.x, TroddenLook.Wet.y, TroddenLook.Wet.z, 1f));
     }
 
     public override void Draw(RaisedIsland island, Camera eye)

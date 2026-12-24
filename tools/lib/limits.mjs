@@ -1,2 +1,2 @@
-// The golden limits (T43): a region of a picture moves past a mean CIE76 delta E of 3.5 or a 95th percentile of 14, times a view's loose=; shared by the golden views (tools/check/golden.mjs) and any two takes of a views file (tools/views/views.mjs compare).
-export const limits = { mean: 3.5, p95: 14 };
+// The golden limits (T43): a region of a picture moves past a mean CIE76 delta E of 3.5 or a 95th percentile of 14, times a view's loose=; and coarser, when its fine detail (a grey picture less itself softened, in levels of 255) is that share under the approved one's, where that had at least `grained` levels. Shared by the golden views (tools/check/golden.mjs) and any two takes of a views file (tools/views/views.mjs compare).
+export const limits = { mean: 3.5, p95: 14, coarser: 0.035, grained: 2 };

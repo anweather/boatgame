@@ -13,6 +13,7 @@ public sealed class CountryHulks : HomesHand
     const string Tar = RigShapes.Tar, OldTar = RigShapes.OldTar, Brown = RigShapes.Brown, Pale = RigShapes.Bleached, Weed = RigShapes.Weed, Red = RigShapes.Red, Plank = CityLooks.WornPlank, OldPlank = CityLooks.OldPlank, Rope = CityLooks.Rope;
 
     public override string People => "hulks";
+    public override string Keeps => "Hen";
     public override string Country => "the people of the lashed ships";
     public override (string name, string shown)[] Goods { get; } = new[] { ("caulking tar", "casks"), ("old nails", "teeth"), ("patched sailcloth", "cloth"), ("dried cod", "fish"), ("mended blocks", "combs"), ("rope", "ropes") };
     public override string[] Finds { get; } = new[] { "a ship's name board, face down for a step", "a figurehead's hand nailed over a door, a ring on it", "a bottle walled in by the hearth stack, with a bearing in it" };

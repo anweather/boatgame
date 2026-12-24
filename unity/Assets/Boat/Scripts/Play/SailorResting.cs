@@ -9,7 +9,7 @@ public partial class Sailor
     readonly List<Vector3> othersFeet = new();
     bool pointedPlace;
 
-    public int RestingAt { get; private set; } = -1;
+    public int RestingAt => own.restingAt;
 
     static readonly List<RestingPlaces.Place> noPlaces = new();
     static System.Threading.Tasks.Task<List<RestingPlaces.Place>> placesMaking;
@@ -44,12 +44,7 @@ public partial class Sailor
         return pose == Rest.Pose.Lying && SailorSums.InBed(VillagePlaces, feet, pose);
     }
 
-    void StandUp()
-    {
-        Pose = Rest.Pose.Up;
-        OnEdge = false;
-        RestingAt = -1;
-    }
+    void StandUp() => OwnRest.StandsUp(Numbers, own);
 
     public const float WakesLooking = -30f;
 
@@ -76,18 +71,14 @@ public partial class Sailor
         if (!RestingPlaces.Meets(places, eye.position, eye.forward, othersFeet, out var seat))
         {
             places = TownPlaces(at);
+            if (places.Count == 0 && SittingTogether.On) places = LaidPlaces(at);
             if (places.Count == 0 || !RestingPlaces.Meets(places, eye.position, eye.forward, othersFeet, out seat)) return false;
         }
         LooseAt = seat.at;
         pointedPlace = true;
         if (!closed) return false;
         at = seat.at;
-        BodyYaw = seat.facing;
-        yaw = seat.facing;
-        Pose = seat.pose;
-        OnEdge = seat.edge;
-        RestingAt = places == VillagePlaces ? seat.place : -1;
-        if (Pose == Rest.Pose.Lying) pitch = Mathf.Min(pitch, Rest.LieLooks);
+        OwnRest.Takes(Numbers, own, seat.facing, seat.pose, seat.edge, places == VillagePlaces ? seat.place : -1);
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "REST took the {0} at ({1:0.00}, {2:0.00}, {3:0.00}), {4}", places[seat.place].kind, at.x, at.y, at.z, Pose));
         return true;
@@ -95,21 +86,7 @@ public partial class Sailor
 
     void Settle(bool pressed, bool walking, bool free, System.Func<bool> sitHere, System.Func<bool> lieHere)
     {
-        bool canLie = Pose == Rest.Pose.Lying || pressed && Pose == Rest.Pose.Sitting && lieHere();
-        var next = Knocked.Next(Pose, pressed, walking, Running, free, Carrying == 0, canLie);
-        if (next == Pose) return;
-        if (next == Rest.Pose.Sitting && !Rest.Seated(Pose))
-        {
-            BodyYaw = yaw;
-            OnEdge = sitHere();
-        }
-        if (next == Rest.Pose.Lying) pitch = Mathf.Min(pitch, Rest.LieLooks);
-        Pose = next;
-        if (!Rest.Seated(Pose))
-        {
-            OnEdge = false;
-            RestingAt = -1;
-        }
+        OwnRest.Settles(Numbers, own, Knocked, pressed, walking, Running, free, Carrying == 0, sitHere, lieHere);
     }
 
     Vector3 Way => Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;

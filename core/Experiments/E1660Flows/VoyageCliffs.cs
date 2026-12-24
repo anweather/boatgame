@@ -19,7 +19,7 @@ public static class VoyageCliffs
     public static int Main(int seed)
     {
         var source = MadeIslands.Use();
-        var home = IslandPlan.MakeGrownHome(seed);
+        var home = IslandPlan.Home(seed);
         var at = IslandPlan.Wreck(seed).centre;
         var track = new List<(Vector2 at, int hop)>();
         var landed = new HashSet<Vector2>();

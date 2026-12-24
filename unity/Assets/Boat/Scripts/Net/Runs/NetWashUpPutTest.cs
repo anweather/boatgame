@@ -1,21 +1,15 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // The joiner put in the sea for the wash-up runs (net.mjs washup and washupfar, -net-test-washup, -net-test-washup-far): 12 s in, the joiner is put in the sea 900 m off its boat (with -far, its wash-up reach cut to 1 m), logging NET WASHUP.
-public class NetWashUpPutTest : MonoBehaviour
+public class NetWashUpPutTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-washup", go => go.AddComponent<NetWashUpPutTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-washup", go => go.AddComponent<NetWashUpPutTest>());
 
     static readonly bool Far = CommandLine.Has("-net-test-washup-far");
 
     bool on = true;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     void Update()
     {

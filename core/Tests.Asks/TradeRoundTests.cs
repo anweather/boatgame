@@ -52,18 +52,18 @@ public class TradeRoundTests
         int need = asks.Find(id).steps[0].need, pay = asks.Find(id).reward.coins;
         for (int k = 0; k < need; k++)
         {
-            Assert.IsTrue(asks.Wants("coconut", now));
+            Assert.IsTrue(asks.HomesAsks.Wants("coconut", now));
             Assert.IsTrue(asks.Give("coconut", now, now, new Vector3(k, 1f, 2f), 30f));
             if (savedBetween) asks = Reread(asks, true);
         }
-        Assert.IsFalse(asks.Wants("coconut", now), "one more just lies there");
-        Assert.AreEqual(need, asks.given.Count);
+        Assert.IsFalse(asks.HomesAsks.Wants("coconut", now), "one more just lies there");
+        Assert.AreEqual(need, asks.HomesAsks.given.Count);
         var paid = Closes(Bo);
         Assert.AreEqual((pay, RaftEarned.MatGood), (paid.coins, paid.handed));
         Assert.AreEqual((pay, 0, 1), (asks.Purse(Bo).coins, asks.Purse(Ann).coins, asks.jobs));
         Assert.IsFalse(Closes(Bo).done);
         asks.Advance(At(1));
-        Assert.IsEmpty(asks.given, "taken in as the day turns");
+        Assert.IsEmpty(asks.HomesAsks.given, "taken in as the day turns");
     }
 
     [Test]
@@ -154,6 +154,18 @@ public class TradeRoundTests
     }
 
     [Test]
+    public void HomeLendsItsLampTheFirstDarkEveningAshoreAndOnlyOnce()
+    {
+        var raft = new RaftEarned();
+        Assert.IsFalse(raft.AtHome(false), "not by day");
+        Assert.IsTrue(raft.AtHome(true));
+        Assert.IsTrue(raft.Has(RaftEarned.Lamp));
+        Assert.IsFalse(raft.AtHome(true));
+        Assert.IsFalse(raft.Landed(5, true), "nobody elsewhere hangs a second");
+        Assert.AreEqual(0, raft.Landings(HomeSea.Home), "an evening at home is no landing a carver counts");
+    }
+
+    [Test]
     public void TheNearStallTradesByTheSameLines()
     {
         var asks = Begun();
@@ -203,7 +215,7 @@ public class TradeRoundTests
         var deed = new TradeDeed(TradeAct.Sell, 1, "woven sail", 2, 48, 3, 1);
         Assert.IsTrue(TradeDeed.Open(deed.Pack(), out var back));
         Assert.AreEqual(deed, back);
-        foreach (string broken in new[] { null, "", "9 1 1 1 1 0 x", "2 1 1 1 1 5 x", "2 1 one 1 1 0 x", "2 1" }) Assert.IsFalse(TradeDeed.Open(broken, out _), broken);
+        foreach (string broken in new[] { null, "", "99 1 1 1 1 0 x", "2 1 1 1 1 5 x", "2 1 one 1 1 0 x", "2 1" }) Assert.IsFalse(TradeDeed.Open(broken, out _), broken);
     }
 
     [Test]

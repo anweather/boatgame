@@ -45,6 +45,11 @@ public class FreeOfThePlanTests
         public float ReefAt(IslandSeen island) => 0f;
         public bool Outline(IslandSeen island) => false;
         public int Detail(IslandSeen island) => 0;
+        public int FarPoints(IslandSeen island) => 0;
+        public int FarDetail(IslandSeen island) => 0;
+        public FarSmoke Smoke(IslandSeen island) => default;
+        public bool BirdsWheel(IslandSeen island) => false;
+        public IslandSeen AsSeenFromAfar(IslandSeen island) => island;
         public bool Made(IslandSeen island) => false;
         public bool Tall(IslandSeen island) => false;
         public float TallHighest(IslandSeen island) => 0f;
@@ -53,6 +58,7 @@ public class FreeOfThePlanTests
         public bool Grown(IslandSeen island) => false;
         public Vector2 GrownHighestAt(IslandSeen island) => mound.centre;
         public float GrownHighest(IslandSeen island) => mound.peak;
+        public bool WoodsKnown(IslandSeen island) => true;
         public float CapBase(IslandSeen island) => 0f;
         public Vector2 DockHead(IslandSeen island) => mound.centre + new Vector2(mound.radius, 0f);
         public Vector2 Anchor(IslandSeen island) => DockHead(island);
@@ -73,6 +79,9 @@ public class FreeOfThePlanTests
 
         public IslandSeen Moved(IslandSeen island, Vector2 by) => island;
         public Color MadeFar(IslandSeen island, Vector2 local, float mottle) => Color.white;
+        public bool OwnGround(IslandSeen island) => false;
+        public Color[] GroundColours(IslandSeen island, int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step) => null;
+        public List<IslandSeen.Roof> Roofs(IslandSeen island) => new();
         public List<IslandSeen.Tree> Trees(IslandSeen island) => new();
         public List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed) => new();
     }
@@ -80,6 +89,7 @@ public class FreeOfThePlanTests
     sealed class NoLane : ISkyPlan
     {
         public Vector2 Steering(int seed) => new(1f, 0f);
+        public Vector2 ToTheVillage(int seed) => new(0f, -1f);
         public LaneEnds Lane(int seed) => new(Vector2.zero, Vector2.zero, false);
     }
 

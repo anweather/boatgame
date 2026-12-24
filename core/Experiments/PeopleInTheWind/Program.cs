@@ -26,7 +26,6 @@ public static class Program
     {
         string folder = args.Length > 0 ? args[0] : "people-in-the-wind", drawn = Path.Combine(folder, "drawn");
         Directory.CreateDirectory(drawn);
-        IslandWorld.Current.GrowHome(true);
         island = IslandPlan.Home(Seed);
         palms = PalmGroves.Place(island, Seed).Select(p => (island.centre + p.Foot, p.height)).ToList();
         plan = HomeInTheStorm.Village(island, Seed);
@@ -190,7 +189,7 @@ public static class Program
                 text.Append('\n');
             }
             var late = each[0].storm.ruin.late;
-            text.Append($"\nThe old one is late in {late.home.hut.name}, which is {late.home.first.ToString().ToLowerInvariant()} from minute {N(late.home.goesAt / 60f, "0.0")}: {N(HomeVillageRuin.Length(late.back))} m from the far lee, {N(late.pace, "0.00")} m/s by themselves.\n");
+            text.Append($"\nThe old one is late in {late.home.hut.name}, which is {late.home.first.ToString().ToLowerInvariant()} from minute {N(late.home.goesAt / 60f, "0.0")}: {N(HomeVillage.Length(late.back))} m from the far lee, {N(late.pace, "0.00")} m/s by themselves.\n");
         }
     }
 

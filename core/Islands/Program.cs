@@ -61,7 +61,6 @@ public static class Program
         if (what == "near-isle") return NearIsleTool.Run(args);
         if (what == "near-isle-place") return NearIslePlaceTool.Run(args);
         if (what == "fjord-island") return FjordIslandTool.Run(args);
-        if (what == "cliff-relief") return CliffReliefTool.Run(args);
         if (what == "forest-cliffs") return ForestCliffsTool.Run(args);
         if (what == "forest-rock") return ForestRockTool.Run(args);
         if (what == "cave") return CaveTool.Run(args);
@@ -78,6 +77,7 @@ public static class Program
         if (what == "people" && args.Length > 1 && args[1] == "home") return HomePeopleTool.Run(args.Length > 2 ? int.Parse(args[2]) : 1, args.Length > 3 ? args[3] : "docs/design/studies/home-people");
         if (what == "spoken-book") return SpokenBookTool.Run(args.Length > 1 ? args[1] : "docs/design/studies/their-own-words");
         if (what == "home-board") return HomeBoardTool.Run(args);
+        if (what == "voyage") return VoyageTool.Run(args);
         if (what == "first-hour") return FirstHourTool.Run(args);
         if (what == "village-ways") return VillageWaysTool.Run(args);
         if (what == "village-laid") return VillageLaidTool.Run(args);
@@ -85,6 +85,7 @@ public static class Program
         if (what == "new-village") return NewVillageTool.Run(args);
         if (what == "home-ruin") return HomeRuinTool.Run(args);
         if (what == "flora") return FloraTool.Run(args);
+        if (what == "sizes") return SizesTool.Run(args);
         if (what == "home-island") return HomeIslandTool.Run(args);
         if (what == "home-places") return HomePlacesTool.Run(args);
         if (what == "legend") return LegendTool.Run(args);

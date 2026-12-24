@@ -1,7 +1,7 @@
 using Unity.Netcode;
 using UnityEngine;
 
-// A boat, shared (D1, D19 amended): the master of the domain she is in runs her (her hull in the water, her sail, her oars, her strikes on the ground and ice raised round that master's player; NetDomains hands her over), and every other machine has a copy that is only moved (a NetworkTransform, her runner's) and shown: the sail's trim and how much of it is set, the boom, the rudder, the oars, the water in her. What a crew member on another machine does to her goes to her runner: their steering, rowing and bailing with their own sailor (NetSailor), and the sheet and the halyard from here while they have them in hand. A crewless boat in no domain sleeps where she lies, the host's, run by no one.
+// A boat, shared (D1, D19 amended): the master of the domain she is in runs her (her hull in the water, her sail, her oars, her strikes on the ground and ice raised round that master's player; NetDomains hands her over), and every other machine has a copy that is only moved (a NetworkTransform, her runner's) and shown: the sail's trim and how much of it is set, the boom, how hard the wind pulls each sail (her sheets chafe by it on the host, #1579), the rudder, the oars, the water in her. What a crew member on another machine does to her goes to her runner: their steering, rowing and bailing with their own sailor (NetSailor), and the sheet and the halyard from here while they have them in hand. A crewless boat in no domain sleeps where she lies, the host's, run by no one.
 [RequireComponent(typeof(Boat))]
 public class NetBoat : NetworkBehaviour, ISharedBoat
 {
@@ -17,8 +17,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<bool> pegged = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<bool> battened = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<int> orders = new(-1, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
-    Unity.Collections.FixedString128Bytes storyShown;
-    readonly NetworkVariable<Unity.Collections.FixedString128Bytes> story = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    Unity.Collections.FixedString512Bytes storyShown;
+    readonly NetworkVariable<Unity.Collections.FixedString512Bytes> story = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector4> anchor = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector4> cone = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector3> rig2 = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner), rig3 = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -31,16 +31,15 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<Vector4> harpoon = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector2> harpoonAim = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<NetKeepings> keepings = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    readonly NetworkVariable<Vector3> haul = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    readonly HaulsTold hauls = new();
     float motionKeptAt = -100f;
     public const float MotionKeptEvery = 0.5f;
 
     Boat boat;
     public static BoatKeepings.Pieces ForgetOnTakeOver;
 
-    float struckSent = -100f, slamSentAt = -100f;
-    ushort strikes, slams, heardStrikes, heardSlams;
-    float struckBy, slamBy;
-    public const float SlamSentOver = 0.8f, SlamSentEvery = 0.35f;
+    readonly BoatKnocks knocks = new();
     readonly float[] sentSheet = { float.NaN, float.NaN, float.NaN }, sentSet = { float.NaN, float.NaN, float.NaN };
 
     public Boat Boat => boat != null ? boat : boat = GetComponent<Boat>();
@@ -90,6 +89,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         if (here && Boat.Body != null && !Boat.Stowed && Boat.LashedTo == null) TakeOver();
         if (here) ease.Stop();
         else if (Boat.Body != null && !Boat.Stowed && Boat.LashedTo == null) GiveUp();
+        if (!here) Boat.OnSand.GivenAway();
         HoldStillWhenRunElsewhere();
         if (here && keepings.Value.written)
         {
@@ -117,11 +117,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     void Kept(Boat b)
     {
         if (b.remote) return;
-        var now = b.Keepings;
-        now.strikes = strikes;
-        now.slams = slams;
-        now.struckBy = struckBy;
-        now.slam = slamBy;
+        var now = knocks.Into(b.Keepings);
         var was = keepings.Value;
         bool moment = !was.written || !now.SameButMotion(was.kept);
         if (!moment && (GameClock.Time - motionKeptAt < MotionKeptEvery || now.Equals(was.kept))) return;
@@ -186,7 +182,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         if (Boat.Body != null && !Boat.Stowed && Boat.LashedTo == null)
         {
             if (asleep) Boat.Body.linearVelocity = Boat.Body.angularVelocity = Vector3.zero;
-            Boat.Body.isKinematic = asleep;
+            Boat.Body.isKinematic = Boat.remote;
         }
         if (!asleep && IsOwner && keepings.Value.written) Boat.Keep(keepings.Value.kept.Without(ForgetOnTakeOver));
         Debug.Log($"NET BOAT the {Boat.design.name} at ({transform.position.x:0}, {transform.position.z:0}) {(asleep ? "sleeps where she lies: no player within reach" : "wakes: a player came within reach")}");
@@ -216,18 +212,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         if (IsOwner)
         {
             Kept(b);
-            if (b.Afloat.StruckAt > struckSent)
-            {
-                struckSent = b.Afloat.StruckAt;
-                strikes++;
-                struckBy = b.Afloat.StruckBy;
-            }
-            if (b.Afloat.Slam > SlamSentOver && GameClock.Time - slamSentAt > SlamSentEvery)
-            {
-                slamSentAt = GameClock.Time;
-                slams++;
-                slamBy = b.Afloat.Slam;
-            }
+            knocks.Ran(b.Afloat.StruckAt, b.Afloat.StruckBy, b.Afloat.Slam, GameClock.Time);
+            Haul(b);
             var r = new Vector4(b.Sail.sheet, b.Sail.set, b.Sail.Boom, b.Rudder.angle);
             if ((r - rig.Value).sqrMagnitude > 1e-4f) rig.Value = r;
             for (int k = 1; k < Mathf.Min(3, b.MastCount); k++)
@@ -301,6 +287,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
                 own.set = shown.y;
             }
             own.Show(shown.z);
+            own.HeardHaul = m == 0 ? haul.Value.x : m == 1 ? haul.Value.y : haul.Value.z;
         }
         b.Rudder.angle = rig.Value.w;
         b.Oars.port = hull.Value.x;
@@ -436,19 +423,18 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     void Hear()
     {
         var k = keepings.Value.kept;
-        if (k.strikes != heardStrikes) Boat.Afloat.HeardStruck(k.struckBy);
-        if (k.slams != heardSlams) Boat.Afloat.HeardSlam(k.slam);
-        heardStrikes = k.strikes;
-        heardSlams = k.slams;
+        var (struck, slammed) = knocks.Heard(k);
+        if (struck) Boat.Afloat.HeardStruck(k.struckBy);
+        if (slammed) Boat.Afloat.HeardSlam(k.slam);
+        Boat.OnSand.Hear(k);
     }
 
-    void HeardAll()
+    void HeardAll() => knocks.Begin(keepings.Value.kept, Boat.Afloat.StruckAt, GameClock.Time);
+
+    void Haul(Boat b)
     {
-        var k = keepings.Value.kept;
-        strikes = heardStrikes = k.strikes;
-        slams = heardSlams = k.slams;
-        struckBy = k.struckBy;
-        slamBy = k.slam;
+        var now = new Vector3(b.SailOf(0).Force.magnitude, b.MastCount > 1 ? b.SailOf(1).Force.magnitude : 0f, b.MastCount > 2 ? b.SailOf(2).Force.magnitude : 0f);
+        if (hauls.Due(haul.Value, now, GameClock.Time)) haul.Value = now;
     }
 
     public void TellIcebergStruck(Vector3 at, float closing) => IcebergStruckRpc(at, closing);

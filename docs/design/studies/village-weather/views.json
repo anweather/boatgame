@@ -1,0 +1,23 @@
+{
+ "size": "1600x900",
+ "key": "home-village",
+ "lights": {
+  "dry": {"sun": "40,215", "sun-strength": 1.75, "low": "0.70,0.82,0.90", "high": "0.20,0.44,0.75", "haze": 3200, "shade": 0.5, "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4", "lit": 0.25},
+  "drops": {"sun": "34,225", "sun-colour": "0.86,0.9,1", "sun-strength": 0.5, "sky": "0.50,0.55,0.62", "side": "0.44,0.47,0.51", "ground": "0.27,0.26,0.25", "low": "0.56,0.60,0.64", "high": "0.27,0.31,0.38", "haze": 1100, "shade": 0.5, "sea": "0.30,0.50,0.50,0.07,0.20,0.27,3.4", "lit": 0.6, "rain": "0.3,1.6,0.8", "rained": "16,0.25"},
+  "rain": {"sun": "30,225", "sun-colour": "0.7,0.75,0.9", "sun-strength": 0.25, "sky": "0.42,0.47,0.54", "side": "0.36,0.39,0.44", "ground": "0.22,0.21,0.21", "low": "0.46,0.50,0.55", "high": "0.24,0.28,0.34", "haze": "420,20", "shade": 0.5, "sea": "0.26,0.42,0.43,0.06,0.17,0.23,3.4", "lit": 0.9, "rain": "1,2.6,1.4", "rained": "90,1"},
+  "after": {"sun": "13,236", "sun-colour": "1,0.72,0.42", "sun-strength": 2.2, "sky": "0.42,0.47,0.58", "side": "0.44,0.41,0.40", "ground": "0.24,0.2,0.16", "low": "0.86,0.70,0.54", "high": "0.27,0.38,0.56", "haze": "900,40", "shade": 0.5, "sea": "0.30,0.70,0.66,0.03,0.22,0.33,3.4", "lit": 0.5, "rained": "140,1,60,0.5,3"},
+  "fog": {"sun": "28,150", "sun-colour": "0.8,0.82,0.86", "sun-strength": 0.2, "sky": "0.50,0.54,0.58", "side": "0.45,0.48,0.52", "ground": "0.27,0.27,0.27", "low": "0.56,0.59,0.62", "high": "0.50,0.54,0.58", "haze": "85,5", "shade": 0.5, "sea": "0.40,0.52,0.53,0.16,0.28,0.32,3.4", "lit": 1.3, "lamps": 5, "lamp-air": 0.06},
+  "storm": {"sun": "38,140", "sun-strength": 0.55, "sun-colour": "0.92,0.95,1", "low": "0.60,0.64,0.66", "high": "0.27,0.31,0.37", "haze": 2600, "sky": "0.60,0.65,0.70", "side": "0.52,0.55,0.57", "ground": "0.30,0.29,0.26", "shade": 0.5, "lit": 0.9, "lamps": 2, "sea": "0.30,0.46,0.46,0.08,0.19,0.24,3.4", "wind": "-5.5,1.5"}
+ },
+ "views": [
+  {"name": "1-dry", "title": "The square at three, dry", "eye": [1294.02, 1.65, 866.54], "at": [1282.07, 1.9, 867.79], "fov": 72, "light": "dry", "hour": 14.6, "weather": "dry", "trodden": true},
+  {"name": "2-first-drops", "title": "The first drops", "eye": [1294.02, 1.65, 866.54], "at": [1282.07, 1.9, 867.79], "fov": 72, "light": "drops", "hour": 14.6, "weather": "shower,-12.4", "trodden": true},
+  {"name": "3-rain", "title": "It rains", "eye": [1294.02, 1.65, 866.54], "at": [1282.07, 1.9, 867.79], "fov": 72, "light": "rain", "hour": 15.2, "weather": "shower,60", "trodden": true},
+  {"name": "4-after", "title": "After it, a low sun", "eye": [1294.02, 1.65, 866.54], "at": [1282.07, 1.9, 867.79], "fov": 72, "light": "after", "hour": 16.4, "weather": "shower,185", "trodden": true},
+  {"name": "5-fog", "title": "Fog", "eye": [1294.02, 1.65, 866.54], "at": [1282.07, 1.9, 867.79], "fov": 72, "light": "fog", "hour": 9.5, "weather": "fog", "trodden": true},
+  {"name": "6-signal", "title": "The signal sail up", "eye": [1321.89, 2.0, 878.54], "at": [1294.34, 6.2, 867.09], "fov": 62, "light": "storm", "hour": 15.5, "storm": "-560", "weather": "dry", "trodden": true},
+  {"name": "9-faces-up", "title": "Faces up at the first drops", "eye": [1290.6, 1.5, 867.6], "at": [1285.2, 1.0, 866.2], "fov": 58, "light": "drops", "hour": 14.6, "weather": "shower,-12.4", "trodden": true},
+  {"name": "7-dock-in-fog", "title": "The lamp at the dock's end, by day", "eye": [1342.9, 2.4, 878.6], "at": [1339.3, 2.2, 873.2], "fov": 58, "light": "fog", "hour": 9.5, "weather": "fog"},
+  {"name": "8-under-the-roof", "title": "Under the roof while it rains", "eye": [1278.6, 1.6, 870.2], "at": [1290, 1.3, 867.6], "fov": 70, "light": "rain", "hour": 15.2, "weather": "shower,40", "trodden": true}
+ ]
+}

@@ -1,0 +1,210 @@
+# Walk in a town in the browser
+
+A page of the game's towns that anybody can walk in, on a computer or a phone, with no Unity and no build. Made from the same
+plain code as the kit bench's pictures (`tools/kit-bench/`), lit by the bench's own sums, so a place can be judged by walking in it
+the minute it is drawn. The made page is on the branch `pages/walk`, one commit, never merged.
+
+## Use
+
+```sh
+node tools/walk-page/make.mjs --build                      # every place in places.json, into out/ (needs .NET 8)
+node tools/walk-page/make.mjs --only cap-landing --again   # one place, made anew, about 20 s
+node tools/walk-page/look.mjs cap-landing out-folder --only market-dusk,landing-low   # beside the study's kept pictures
+node tools/walk-page/rooms.mjs cap-landing out-folder 0.5 0,12                          # inside its rooms (0 noon, 0.5 low sun, 1 dusk)
+node tools/walk-page/route.mjs cap-landing homes           # can a body walk to every room?
+node --test tools/walk-page/*.test.mjs                     # the walks, the friends and the people held (left out where the page is not made)
+node tools/walk-page/trials.mjs folder                       # one's own body put through eleven trials by keys, by today's numbers and the felt ones; trials-film.mjs draws them
+ONLY=cap-wood node --test tools/walk-page/opens.test.mjs   # opens every place (or those) as a phone does: no error, and within the budget
+node tools/walk-page/standin/serve.mjs                     # the page with a stand-in room: two tabs of one browser are two friends (--slow: a bad line)
+node tools/walk-page/together.mjs cap-landing out-folder   # films friends walking together, and says how far their feet slid (--rate, --lost)
+node tools/walk-page/count.mjs cap-landing                 # what a phone draws and holds at the town's eyes
+node tools/walk-page/birds.mjs cap-landing                 # hides its five carved birds anew, after its shapes have changed; then make.mjs
+node tools/walk-page/folk.mjs <a clone with Scripts/People and People/Cities> --near <folder> [--only cap] [--shared]  # makes the people anew: each city's own, and the ten builds of every town; then talk.mjs, who.mjs
+node tools/walk-page/meet.mjs cap-landing out-folder       # six people from 3 m, noon and dusk, in one sheet
+node tools/walk-page/dress.mjs cap sheet.jpg [--face]      # a city's outfits alone, at their three levels
+node tools/walk-page/publish.mjs "what changed"            # out/ on to pages/walk, by force, that branch only
+```
+
+An address ending in `#debug` shows frames a second, triangles, draws, what was sent and how long until one could walk;
+`#cap-landing` opens that place at once.
+
+## What people say, and how near they come
+
+The rules are in `docs/design/adr/0050-words-belong-to-the-world.md`. The game's own files have the sums (`docs/work/one-set-of-rules.md`; size, rows, the place beside the head, the
+glow's darkness), `page/letters.js` draws by them over the finished picture, `page/cloth.js` is the song's cloth at the Evening Door, and
+`page/moments.js` is the one place that says which moments are on a cloth. Each people's letters are `page/letters-<people>.json`, made by
+`tools/words/letters.py`. How near people come and how one slides round them is the game's too (`page/manners.js` hands it over).
+
+```sh
+node tools/walk-page/talks.mjs                                   # 400 talks as sums, 20 s: what is hidden, covered, cut off (--before: as it was)
+node tools/walk-page/arm.mjs                                     # 2,000 ways of coming up to people, 80 s: the nearest face, who stood stuck
+node tools/walk-page/said.mjs fjord-town folder near:29:1.5:0:0  # somebody saying their first line, from 1.5 m, at noon; and the light measured in the picture
+```
+
+## Friends
+
+The page asks `window.claude.use('room')` for the live room an artifact is offered (the capability `room`, `{}`, declared on the server) and is
+whole without it. Each town is a room of its own; each page says where its own body is (presence only, no topics), and what arrives is believed
+only if it is finite, inside the town and one of the known words (`page/friends.js`, `believed`). The lobby holds which town each is in, so that
+the first page can say where somebody walks. No names travel.
+
+## What is sent and drawn
+
+At 10 Mbit/s the first step comes after 2.4 to 4.8 s (four towns measured): the shapes round the start and every far shape first, the people next,
+the rest of the near shapes last (`later-*.json`). A phone is held to a budget of triangles, the nearest first (`page/draw.js`, `picks`). The voyage's five places,
+counted at 390 x 844: the cay at most 86,000 triangles and 44 draws, home 192,000 and 91, the landfall 158,000 and 88, the ship 202,000 and 88, the
+Door 216,000 and 88, under 26 MB each; the other towns were last counted on 90 eyes, 87 of them under 250,000 triangles, all under 111 draws. How fast that runs on a real phone is not known.
+
+## Whose clothes
+
+`people/` holds the ten builds everybody shares, with what they can be seen doing; `people/<city>/` a city's own seven or eight outfits (#149's
+wardrobes), under 1.1 MB, sent after one can walk. An outfit has no moves of its own: it moves as the build nearest to it. The near figures come from
+that study's `city_game.py near <folder> <cities>` (Python 3.13, `pip install bpy`), about 40 s a city, and are not kept. `page/nights.js` gives each
+town's lamps their colour after dusk.
+
+The ships, the giant, the cliffs and the fjord town once came from `chore/walked-three`; they are made from this branch now, as every other town is.
+`walked-three.patch` is what that needed before, kept until the curator says otherwise.
+
+## Seen from some way off
+
+A shape has three levels. The two for far off cannot send each board, slate and leaf, and leaving them out took the walls off a board house 20 m
+away and the crown off a tree. `Maker/Panels.cs` finds the planes the strips lie in and sends each as a few flat panels, windows left open; of
+leaves one in five (in fourteen, farther) is kept and grown. It costs fewer triangles than the boards that used to be kept.
+
+## Its paint
+
+Six towns, the ships and home are painted, not built (`docs/design/studies/city-from-ground/painted/`). With `"paint": 1` in `made`, `Maker/Paint.cs`
+lays every recipe that has a painted skin by the kit's own thinner (`KitThin`), which carries each corner's place on its painting; the page keeps it
+through `Packed`, `town.js` and the vertex (`place`, 16 bytes a corner). The town's paintings lie on one picture, `out/<key>/paint.webp`, 1,040 dots
+wide and under 245 KB (`paint.py`; Pillow), fetched after the first step; until it comes a painted look is its painting's mean. `shaders.js`, `paintOn`:
+the picture's smaller steps go down to an eighth, past that the paint fades into the mean, so nothing glitters; a dark joint takes less sky, lamp and shine.
+
+| In `places.json` | What it does |
+|---|---|
+| `made.seen` | 1: colours as the game draws them (a plank shows its texture's dark corner); 0: as they are said to be, as this page had them |
+| `made.nearer`, `made.plainer` | how much looser the near and the middle level are laid, times the usual |
+| `made.second` | past how many metres from the start the middle level too comes only after the first step (100) |
+| `borrows` | a look with no painting of its own (`a pattern of its name`) borrows one: `painting,metres across,metres up,how much[,walls]`; its colour stays |
+| `softens` | how much of a town's own painting is taken back towards its mean |
+
+The body meets the near level as it is drawn, with the recipes' hand rails, and what gives way (leaves, cloth, nets) left out. The towns' own footing
+(`TownFooting`) was tried and put aside: it may lie 6 cm off, and this page's body then reached 7 of the giant's 38 rooms, not 35.
+
+```sh
+node tools/walk-page/beside.mjs stilt-quarter sheet.jpg <the page as it was> "lane:197,3.1,175.9:189,2.2,179:0" [--phone]   # before beside after
+```
+
+## Between the towns: the strange islands, and home's hill
+
+Four places nobody lives in, planted by the game's own code from branches not merged yet. A teller reads that branch's code and writes plain
+files; the maker lays the ground, rocks and things from them, and the plants go straight to the page.
+
+```sh
+dotnet build tools/walk-page/Isle -c Release -p:Isles=<a clone of feature/202-ashore-strange> -o <bin>
+node tools/walk-page/isle.mjs <bin>/isletold.dll ash-garden        # or cap-wood, whale-bones: the seed and the box are `isle` in places.json
+dotnet build tools/walk-page/Hill -c Release -p:Isles=<a clone of feature/202-home-planted> -o <bin>
+dotnet <bin>/hilltold.dll <build>/home-hill-told 872,650,1310,990
+node tools/walk-page/make.mjs --only ash-garden --again
+dotnet build tools/walk-page/IslesHeard -c Release -p:Isles=<the first clone> -o <bin> && dotnet <bin>/islesheard.dll <wavs>   # the game's own sound recipes
+node tools/walk-page/hear.mjs <wavs> ash-garden                    # what is heard where: heard/<key>.json
+```
+
+| `page/` | What it does | in `places.json` |
+|---|---|---|
+| `flora.js` | the plants, each kind drawn at once wherever it stands, at three levels, held to a phone's budget | `glows`, `through` |
+| `heat.js` | the air that shakes over hot ground, and steam | `heats`, `steams` |
+| `snails.js` | snails on the caps they eat, their trails, their eyes drawn in when one comes near | `snails` |
+| `motes.js` | spores by day, fireflies by night | `motes` |
+| `whale.js` | the living whale offshore, by the clock; the strings between two ribs, which sound in the wind | `whale`, `strings` |
+| `terns.js` | the Cay's terns put up from their nests, by the game's own rule | |
+
+`things` are what somebody left there (`Maker/IsleThings.cs`), `stroll` and `long` the walk the tests take, `canopies` the shade under great caps.
+`joins` ties two places by walking: near `at` in one, one goes on at `eye` in the other, the hour with one (home and its hill).
+
+## Whose words and faces
+
+`theirs.mjs <a clone of feature/their-own-words>` writes `Talk/theirs.json` (home, the landfall) and `Talk/cities.json` (the nine cities' `says.txt`,
+a fair day's lines); `talk.mjs` lays the second beside `Talk/words.json`. The fjord town has no voice in the compendium: its own is `speaks` in
+`Talk/words.json` (they tell you what to do, kindly, and food comes first), with its streets, as no plan of it is on this branch. Home's and the
+landfall's faces are set by hand in `cast/who.json`; everybody else's is their own by their number (`page/life.js`). `cloths` gives a place's people
+other cloth than the outfit's own: the fjord town wears the chalk city's wool in its own dyes.
+
+## The voyage: the isle, the ship and the bay
+
+The first page is the voyage: `places.json` is in the order one would reach the places, each with a `tale` and how one gets there (`leg`).
+It begins on the starting cay, where one wakes on one's back (`wakes` in `places.json`; any step gets one up) and nobody lives (`nobody`).
+A place's people can be set by hand in `cast/<key>.json` (where, at what, a way to walk, a rope to hold; `castOf` in `ways.mjs` says what
+stands in something), each with lines of their own by number under `own` in `Talk/words.json`.
+
+- `near-village` is the near isle's own made village; home on the horizon (`Vista`) and the surf are `page/afar.js`.
+- `greylag` is the home village with the ship at anchor (`Maker/Ship.cs`): she can be climbed (`ladders`, `Ladder` in `page/body.js`), and the sea is
+  kept out of her hull (`dry`).
+- `evening-door` is made from `feature/1660-the-door-in-rock` until it is merged. With that branch checked out at `<door>` and its `rock.bin` made
+  (its study's README, nine minutes) in `<rock>`: `dotnet build tools/walk-page/Door -c Release -p:Door=<door> -o <bin>`, then
+  `dotnet <bin>/doortold.dll <door> <rock> <build>/door-told 24`, then `make.mjs --only evening-door --again` (`Maker/Door.cs`).
+
+- `the-cay` is made from `feature/the-cay` until it is merged: `dotnet build tools/walk-page/Cay -c Release -p:Cay=<clone> -o <bin>`, then
+  `dotnet <bin>/caytold.dll <build>/cay-told`, then `make.mjs --only the-cay --again` (`Maker/Cay.cs`).
+
+**The evening at the Door goes by itself** (`page/evening.js`): from the first step the seconds gone give the hour by `sets.marks` in
+`places.json`; the bell is struck at 421 s, the lamps are lit from 505 to 690 s, the people go to the fire from 560 to 690 s by
+`cast/evening-door.json`, the song begins at 822 s and its last word is sung at about 900 s; then the night stays. The hour turned by hand
+moves the evening there. Friends share the seconds gone; whoever is further along wins, until somebody turns the hour.
+
+**What it sounds like:** `heard/<key>.json` says which sound, where, how far it carries and when. `Heard/` writes the game's own sounds and
+the old song as WAVs (from `feature/1628-song-and-storm-heard` until it is merged), `hear.mjs` makes them the page's small files, and
+`listen.mjs` measures what is heard at a spot and an hour. **Their words** for home's people and the first landfall's come from
+`feature/their-own-words` by `theirs.mjs`; their faces from `cast/who.json`, side by side by `faces.mjs`.
+
+```sh
+node tools/walk-page/see.mjs evening-door sheet.jpg "fire:948,6.4,618:900,9,634:e850" --draft   # the evening's second 850, half the size
+node tools/walk-page/hear.mjs <WAVs> the-cay,greylag      # the sounds of places
+node tools/walk-page/listen.mjs evening-door "fire:905,6,634:e860:20"             # how loud, and what
+node tools/walk-page/see.mjs greylag sheet.jpg "deck:1394,4,875:1402,3,878:0.8"   # any eyes, in one sheet (--phone)
+node tools/walk-page/make.mjs --only none --looks                                 # the colours alone laid anew in the places already made
+```
+
+## The gorge
+
+`the-gorge` is one island with its worn gorge (`docs/design/studies/worn-gorge/`), told by `Isle/` with the word `gorge` (`Isle/GorgeTold.cs`; built with `-p:Isles=<this repo>`), 15 s:
+
+```sh
+node tools/walk-page/isle.mjs <bin>/isletold.dll the-gorge
+node tools/walk-page/make.mjs --only the-gorge --again
+node tools/walk-page/hlsl.mjs          # after a change to a gorge shader: page/gorgeshaders.js, the game's own sums
+node --test tools/walk-page/gorge.test.mjs   # the whole walk, the fall through the gap, the leap; and that the shaders are the game's as they stand
+```
+
+`page/gorge.js` lays the rock a chunk at a time at the game's four finenesses (nearer in on a phone), has the ground leave off where the rock begins, says how high the fresh water stands
+where the body is, and walks one over the bridge by the game's `RopeBridge` and `BridgeCrew` (`page/rules.js`), friends' feet too. `echoes` in `places.json` is where sound echoes.
+
+## A new place's page
+
+1. Its line in the list of places (`PlaceList`) and its study's `views.json` with lights, as the kit bench needs them.
+2. An entry in `places.json`: key, name, one line on who lives there, where to begin, which way to look, its `views` and `picture`.
+3. `make.mjs --only <key>`, `look.mjs`, then `made.thin` up or down until it is under 8 MB and looks right; its picture goes in `pictures/<key>.jpg`.
+
+## What is what
+
+| File | What it does |
+|---|---|
+| `Maker/` | plain C#: a place's shapes thinned to three levels (`Thinner`), its ground, lamps, rooms, people and trees, packed (`Packed`) |
+| `Folk/`, `folk.mjs`, `people/` | the game's own crowd as ten builds and their acts, once for every town |
+| `Maker/Paint.cs`, `paint.py` | the towns' paint: levels with places on a painting, one picture a town |
+| `ways.mjs` | gives every person somewhere to stand or a way to walk, tried by the page's body against what is drawn |
+| `shade.mjs` | the soft shade of rooms and which squares of air each lamp can see |
+| `page/people.js`, `life.js` | a body laid from its acts; the people who live there, by the clock, making way |
+| `page/rules.js`, `words.js`, `manners.js` | the game's own rules, made from its C# (`docs/work/one-set-of-rules.md`), and what hands the page's people and words to them |
+| `page/ropes.js`, `afar.js` | ropes in people's hands; the horizon, a ring of rock, surf and a fall |
+| `page/evening.js`, `cast/`, `heard/` | an evening that goes by itself; who is where in it; what is heard where |
+| `Door/`, `Cay/`, `Heard/` | tell a place or its sounds from a branch not merged yet, in plain files the maker reads |
+| `page/friends.js`, `marks.js` | friends: the room, their motion made smooth, their marks |
+| `page/alive.js`, `finds.js` | breath and swell, birds and lights; the carved birds and the names of houses |
+| `page/sound.js` | what a town sounds like (made by `tools/sound/town.mjs`) |
+| `make.mjs` | runs the maker, adds the lights and looks, gzips, writes base64 `.json` files of under 1 MB |
+| `page/town.js` | reads a town back; lays a square of it into corners as one comes near |
+| `page/draw.js`, `shaders.js`, `light.js`, `gl.js` | the drawing, WebGL2 by hand; the lamps' light is laid once into a box of air |
+| `page/body.js` | the body that walks, against the triangles that are drawn |
+
+`made` in `places.json`: `thin` (how far a surface may move, times the usual), `small` (more for low things), `rooms` (more or less for
+those), `stones`, `laid` and `stonesto` (the smallest loose and laid stones kept, and how far from a house), `drops` (how small a piece goes from the plain shapes), `wood` (metres out to which trees are sent). `boxes` lays plain blocks where a town's own steps are missing: `look,x,y,z,wide,high,deep`.

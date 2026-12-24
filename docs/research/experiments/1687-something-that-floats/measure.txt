@@ -1,0 +1,172 @@
+1000 places, ten worlds; the course at the fall 60 to 180 degrees off the wind, by the place. In a hundred falls: lost / aboard within 5 min / middle seconds till aboard (of those who are)
+
+How far a thing goes, thrown its hardest from the raft (hand 1.8 m up) and the ship's side; metres
+the ship's hand 6.7 m over the water
+    0.3 kg  raft  42.3  ship  46.8
+    0.6 kg  raft  42.3  ship  46.8
+    1.0 kg  raft  31.5  ship  35.8
+    1.2 kg  raft  26.5  ship  30.8
+    1.5 kg  raft  21.5  ship  25.7
+    2.0 kg  raft  16.5  ship  20.5
+    3.0 kg  raft  11.5  ship  15.2
+    5.0 kg  raft   7.5  ship  10.7
+    8.0 kg  raft   5.2  ship   8.0
+   10.0 kg  raft   4.4  ship   7.0
+   15.0 kg  raft   3.3  ship   5.5
+   18.0 kg  raft   2.9  ship   5.0
+  240.0 kg  raft   0.7  ship   1.3
+What is seen from the raft by day, metres: a head in the water 86, a float 0.4 m wide 138; by night 11 and 18
+
+raft, fresh: thrown / turned after 2, 5, 10, 20 s (by sail, 5 only)
+  nothing  Sail     0/100/ 65
+  nothing  Oars     0/100/ 31     0/100/ 39     0/100/ 57     0/100/ 91
+  nothing  Lying    0/  0/NaN     0/  0/NaN    32/  0/NaN   100/  0/NaN
+  float    Sail     0/  0/NaN
+  float    Oars     0/100/ 51     0/100/ 68     0/100/102     0/100/135
+  float    Lying    0/  0/NaN     0/  0/NaN     0/  0/NaN     0/  0/NaN
+  line     Oars     0/100/ 91     0/100/ 74     0/100/106     0/100/122
+  line     Lying    0/  0/NaN     0/  0/NaN    32/  0/NaN   100/  0/NaN
+
+raft, strong: thrown / turned after 2, 5, 10, 20 s (by sail, 5 only)
+  nothing  Sail     0/  0/NaN
+  nothing  Oars     0/100/ 32     0/100/ 47     0/100/ 64     0/100/108
+  nothing  Lying  100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+  float    Sail     0/  0/NaN
+  float    Oars     0/100/ 37     0/100/ 52     0/100/ 70     0/100/108
+  float    Lying    0/  0/NaN     0/  0/NaN     0/  0/NaN     0/  0/NaN
+  line     Oars     0/100/ 37     0/100/ 48     0/100/ 70     0/100/108
+  line     Lying  100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+
+raft, gale: thrown / turned after 2, 5, 10, 20 s (by sail, 5 only)
+  nothing  Sail   100/  0/NaN
+  nothing  Oars   100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+  nothing  Lying  100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+  float    Sail     0/  0/NaN
+  float    Oars     0/  0/NaN     0/  0/NaN     0/  0/NaN    65/  0/NaN
+  float    Lying    0/  0/NaN     0/  0/NaN     0/  0/NaN    58/  0/NaN
+  line     Oars   100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+  line     Lying  100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+
+ship, fresh: thrown / turned after 2, 5, 10, 20 s (by sail, 5 only)
+  nothing  Sail   100/  0/NaN
+  nothing  Oars   100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+  nothing  Lying  100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+  float    Sail     0/  0/NaN
+  float    Oars     0/  0/NaN     0/  0/NaN     0/ 16/195    66/  0/NaN
+  float    Lying    0/  0/NaN     0/  0/NaN     0/  0/NaN    74/  0/NaN
+  line     Oars   100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+  line     Lying  100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+
+ship, strong: thrown / turned after 2, 5, 10, 20 s (by sail, 5 only)
+  nothing  Sail   100/  0/NaN
+  nothing  Oars   100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+  nothing  Lying  100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+  float    Sail     0/  0/NaN
+  float    Oars     0/ 18/224     0/  0/NaN     0/ 49/231   100/  0/NaN
+  float    Lying    0/  0/NaN     0/  0/NaN     0/  0/NaN   100/  0/NaN
+  line     Oars   100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+  line     Lying  100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+
+ship, gale: thrown / turned after 2, 5, 10, 20 s (by sail, 5 only)
+  nothing  Sail   100/  0/NaN
+  nothing  Oars   100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+  nothing  Lying  100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+  float    Sail     0/  0/NaN
+  float    Oars     0/  0/NaN     0/  0/NaN     0/  0/NaN   100/  0/NaN
+  float    Lying    0/  0/NaN     0/  0/NaN    32/  0/NaN   100/  0/NaN
+  line     Oars   100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+  line     Lying  100/  0/NaN   100/  0/NaN   100/  0/NaN   100/  0/NaN
+
+Swimming 1.20 m/s, the three winds and four delays together: lost, aboard in 5 min, still in the water at 5 min, seconds till aboard (middle, nine in ten); minutes till together again, the lost by #1662's search, one still in the water counted as 5 (middle, nine in ten)
+  raft nothing  Oars    33.3  66.7   0.0    48   109     1.4  50.2
+  raft float    Oars     5.4  66.7  27.9    78   121     1.8   5.0
+  raft line     Oars    33.3  66.7   0.0    85   125     1.8  50.2
+  raft nothing  Lying   77.7   0.0  22.3   NaN   NaN    34.2  61.7
+  raft float    Lying    4.9   0.0  95.1   NaN   NaN     5.0   5.0
+  raft line     Lying   77.7   0.0  22.3   NaN   NaN    34.2  61.7
+  ship nothing  Oars   100.0   0.0   0.0   NaN   NaN    18.6  52.1
+  ship float    Oars    22.2   6.9  70.9   224   283     5.0  19.1
+  ship line     Oars   100.0   0.0   0.0   NaN   NaN    18.6  52.1
+  ship nothing  Lying  100.0   0.0   0.0   NaN   NaN    18.6  52.1
+  ship float    Lying   25.5   0.0  74.5   NaN   NaN     5.0  20.1
+  ship line     Lying  100.0   0.0   0.0   NaN   NaN    18.6  52.1
+
+Swimming 1.62 m/s, the three winds and four delays together: lost, aboard in 5 min, still in the water at 5 min, seconds till aboard (middle, nine in ten); minutes till together again, the lost by #1662's search, one still in the water counted as 5 (middle, nine in ten)
+  raft nothing  Oars    33.3  66.7   0.0    42    89     1.2  50.2
+  raft float    Oars     0.0  66.7  33.3    70   116     1.4   5.0
+  raft line     Oars    33.3  66.7   0.0    85   126     1.8  50.2
+  raft nothing  Lying   66.7  33.3   0.0   106   173    27.9  61.7
+  raft float    Lying    0.0   2.2  97.8    42    42     5.0   5.0
+  raft line     Lying   59.7  11.0  29.2    93   129    23.0  61.7
+  ship nothing  Oars    94.3   5.7   0.0   134   177    18.6  48.1
+  ship float    Oars    19.3   8.4  72.4   224   282     5.0  18.4
+  ship line     Oars    94.3   5.7   0.0   135   178    18.5  48.1
+  ship nothing  Lying  100.0   0.0   0.0   NaN   NaN    18.6  52.1
+  ship float    Lying   19.4   0.0  80.6   NaN   NaN     5.0  18.4
+  ship line     Lying  100.0   0.0   0.0   NaN   NaN    18.6  52.1
+
+Of the falls that end on a beach with nothing thrown, how many in a hundred the throw within 10 s has back aboard within 5 min (the issue's half), and how many it only keeps from being lost; the boat rowed back
+  raft float  fresh   lost     0 of  3000: aboard   0, still holding   0
+  raft float  strong  lost     0 of  3000: aboard   0, still holding   0
+  raft float  gale    lost  3000 of  3000: aboard   0, still holding 100
+  raft float  all     lost  3000 of  9000: aboard   0, still holding 100
+  raft line   fresh   lost     0 of  3000: aboard   0, still holding   0
+  raft line   strong  lost     0 of  3000: aboard   0, still holding   0
+  raft line   gale    lost  3000 of  3000: aboard   0, still holding   0
+  raft line   all     lost  3000 of  9000: aboard   0, still holding   0
+  ship float  fresh   lost  3000 of  3000: aboard   5, still holding  95
+  ship float  strong  lost  3000 of  3000: aboard  22, still holding  78
+  ship float  gale    lost  3000 of  3000: aboard   0, still holding 100
+  ship float  all     lost  9000 of  9000: aboard   9, still holding  91
+  ship line   fresh   lost  3000 of  3000: aboard   0, still holding   0
+  ship line   strong  lost  3000 of  3000: aboard   0, still holding   0
+  ship line   gale    lost  3000 of  3000: aboard   0, still holding   0
+  ship line   all     lost  9000 of  9000: aboard   0, still holding   0
+
+When the one holding lets go to swim for the boat (within so many metres, she going under so many m/s), thrown within 10 s, rowed back: fresh, strong, gale; swimming 1.20, then 1.62
+  raft  12 m 0.0:   0/100/ 82     0/100/ 56     0/  0/NaN     0/100/ 71     0/100/ 56     0/  0/NaN
+  raft  30 m 1.5:   0/100/ 78     0/100/ 56     0/  0/NaN     0/100/ 63     0/100/ 56     0/  0/NaN
+  raft  45 m 1.0:   0/100/ 79     0/100/ 56     0/  0/NaN     0/100/ 70     0/100/ 56     0/  0/NaN
+  raft  45 m 2.5:   0/100/ 46     0/100/ 48     0/  0/NaN     0/100/ 36     0/100/ 40     0/  0/NaN
+  raft  55 m 1.5:   0/100/ 78     0/100/ 56     0/  0/NaN     0/100/ 63     0/100/ 56     0/  0/NaN
+  raft  55 m 9.0:   0/100/ 45     0/100/ 47     0/  0/NaN     0/100/ 35     0/100/ 35     0/  0/NaN
+  ship  12 m 0.0:   0/  5/195     0/ 22/224     0/  0/NaN     0/  5/195     0/ 22/224     0/  0/NaN
+  ship  30 m 1.5:   0/  5/195     0/ 17/224     0/  0/NaN     0/  5/195     0/ 22/224     0/  0/NaN
+  ship  45 m 1.0:   0/  5/195     0/ 22/224     0/  0/NaN     0/  5/195     0/ 22/224     0/  0/NaN
+  ship  45 m 2.5:   0/  5/195     0/ 17/223     0/  0/NaN     0/  5/195     0/ 22/222     0/  0/NaN
+  ship  55 m 1.5:   0/  5/195     0/ 17/224     0/  0/NaN     0/  5/195     0/ 22/224     0/  0/NaN
+  ship  55 m 9.0:   0/  5/195     0/ 17/223     0/  0/NaN     0/  5/195     0/ 22/222     0/  0/NaN
+
+The float thrown within 10 s, the boat rowed back: in a hundred, how many she comes back within 25 m of (a second throw) in 5 min, the middle second she does; and how far off she is at 5 min from one still in the water (middle)
+  raft fresh   100    35 s    NaN m
+  raft strong  100    35 s    NaN m
+  raft gale      0   NaN s    838 m
+  ship fresh    49   170 s    107 m
+  ship strong   61   201 s    105 m
+  ship gale      0   NaN s    319 m
+
+The line by its length, made fast, the boat rowed back, thrown within 10 s: fresh, strong, gale
+  raft  10 m:   0/100/ 43     0/100/ 45   100/  0/NaN
+  raft  20 m:   0/100/ 67     0/100/ 51   100/  0/NaN
+  raft  30 m:   0/100/ 91     0/100/ 51   100/  0/NaN
+  raft  45 m:   0/100/108     0/100/ 56   100/  0/NaN
+  ship  10 m: 100/  0/NaN   100/  0/NaN   100/  0/NaN
+  ship  20 m: 100/  0/NaN   100/  0/NaN   100/  0/NaN
+  ship  30 m: 100/  0/NaN   100/  0/NaN   100/  0/NaN
+  ship  45 m: 100/  0/NaN   100/  0/NaN   100/  0/NaN
+
+The same line of 30 m held by a hand that never slips: fresh, strong, gale
+  raft      :   0/100/ 97     0/100/ 55    67/  0/NaN
+  ship      :  55/ 11/207    67/ 11/220    67/  0/NaN
+
+The float by its weight, the boat rowed back, thrown within 10 s: fresh, strong, gale
+  raft 1.0 kg:   0/100/ 82     0/100/ 56     0/  0/NaN
+  raft 1.5 kg:   0/100/ 79     0/100/ 56     0/  0/NaN
+  raft 3.5 kg:   0/100/ 69     0/100/ 55     0/  0/NaN
+  raft 5.0 kg:   0/100/ 69     0/100/ 55     0/  0/NaN
+  raft 8.0 kg:   0/100/ 64     0/100/ 54     0/  0/NaN
+  ship 1.0 kg:   0/  5/195     0/ 17/224     0/  0/NaN
+  ship 1.5 kg:   0/  5/195     0/ 22/224     0/  0/NaN
+  ship 3.5 kg:   0/  5/195    11/ 17/224    16/  0/NaN
+  ship 5.0 kg:   0/  5/195    11/ 17/224    22/  0/NaN
+  ship 8.0 kg:   0/  5/195    17/ 17/224    27/  0/NaN

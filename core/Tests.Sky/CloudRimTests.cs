@@ -7,9 +7,10 @@ public class CloudRimTests
     static float Up(float degrees) => Mathf.Sin(degrees * Mathf.Deg2Rad);
 
     [Test]
-    public void OffUnlessAskedFor()
+    public void OnWithNoSwitchAndLeftOutByItsName()
     {
-        Assert.That(CloudRim.Strength(new[] { "Boat.exe" }), Is.EqualTo(0f));
+        Assert.That(CloudRim.Strength(new[] { "Boat.exe" }), Is.EqualTo(1f));
+        Assert.That(CloudRim.Strength(new[] { "Boat.exe", "-not", "cloud-rim" }), Is.EqualTo(0f));
         Assert.That(CloudRim.Strength(new[] { "Boat.exe", "-cloud-rim" }), Is.EqualTo(1f));
         Assert.That(CloudRim.Strength(new[] { "Boat.exe", "-cloud-rim", "0.5" }), Is.EqualTo(0.5f));
         Assert.That(CloudRim.Shown(0f, Up(3f)).x, Is.EqualTo(0f));

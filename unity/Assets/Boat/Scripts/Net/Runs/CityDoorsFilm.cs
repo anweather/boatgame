@@ -12,7 +12,7 @@ public static class CityDoorsFilm
     public static readonly string[] DuskKinds = { "rib house 1" };
     public const float DuskHour = 18.6f, LaneDoorsWithin = 12f, LaneLookFor = 6f, LaneLooksAlong = 60f;
     public const float FilmHour = 10.5f, StuckUnder = 0.3f, StuckFor = 3f, Settles = 0.5f;
-    public const float Before = 5f, Reach = 0.25f, WalkFor = 15f, LookFor = 1.2f, SaysEvery = 2f, TestAfter = 40f, InTheDoor = 0.25f;
+    public const float Reach = 0.25f, WalkFor = 15f, LookFor = 1.2f, SaysEvery = 2f, TestAfter = 40f, InTheDoor = 0.25f;
 
     public static string said = "";
     public static bool filming;
@@ -313,20 +313,7 @@ public static class CityDoorsFilm
         if (doors == null || !doors.Ready) yield break;
         double at = System.Math.Ceiling((GameClock.World + TestAfter) / 30.0) * 30.0;
         while (GameClock.World < at) yield return null;
-        int chosen = -1;
-        float best = float.MaxValue;
-        foreach (var d in doors.Indoors.doorways)
-        {
-            if (d.door == null || d.door.keeping != DoorKeeping.Home) continue;
-            var now = doors.UnderNow(d.index);
-            if (now.state != DoorState.Shut || doors.Indoors.Open(d.index, now)) continue;
-            float dd = (d.at - c.Plan.market).sqrMagnitude;
-            if (dd < best)
-            {
-                best = dd;
-                chosen = d.index;
-            }
-        }
+        int chosen = NearestShutHome(doors, c.Plan.market);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY DOOR TEST chosen at {0:0} s: doorway {1} ({2}), {3}", at, chosen, chosen >= 0 ? doors.Indoors.kits[doors.Indoors.doorways[chosen].kit].recipe.type : "none", chosen >= 0 ? doors.UnderNow(chosen).ToString() : ""));
         if (chosen < 0) yield break;
         var s = Sailor.Mine;
@@ -367,5 +354,24 @@ public static class CityDoorsFilm
             float until = GameClock.Time + SaysEvery;
             while (GameClock.Time < until) yield return null;
         }
+    }
+
+    static int NearestShutHome(CityIndoorsShown doors, Vector2 market)
+    {
+        int chosen = -1;
+        float best = float.MaxValue;
+        foreach (var d in doors.Indoors.doorways)
+        {
+            if (d.door == null || d.door.keeping != DoorKeeping.Home) continue;
+            var now = doors.UnderNow(d.index);
+            if (now.state != DoorState.Shut || doors.Indoors.Open(d.index, now)) continue;
+            float dd = (d.at - market).sqrMagnitude;
+            if (dd < best)
+            {
+                best = dd;
+                chosen = d.index;
+            }
+        }
+        return chosen;
     }
 }

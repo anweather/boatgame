@@ -182,7 +182,7 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `r
 - **The workshop (C37, `KitWorkshop`):** every city's `workshop` type, open to the street under a deep awning, its back
   and sides walled, a bench at the street edge, a rack of stock along a wall and its trade's own thing by the bench; each
   city's kit gives its own looks, roof (thatch, flat, lean-to, gable or dome), sizes and thing (`WorkshopOf`), and the
-  hulks' is a longship's hull opened for work under a canvas awning with sheer legs over her bow (`HulkKit.WorkshopHull`).
+  hulks' is a longship's hull opened for work under a canvas awning with sheer legs over her bow (`HulkCityTrades.WorkshopHull`).
   Each is unlike its city's other types (`TypeBound`).
 - **`KitCityCost`**: a whole city at the ruled size reckoned (300 buildings for 1,000 people over 600 m) near, as blocks
   and far, against bars, each a setting.
@@ -208,7 +208,7 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `r
   every leaf folds flat with its rest out of the rooms' walking space, the thresholds and the plot (`RestsClear`), else
   the widest. A recipe hangs them with `KitRecipe.Hang`; `KitMesh` draws them near only, as `KitMesh.leaves` says (open
   by default). The bone city's leaves: `BoneDoors` (baleen plates on a rib frame; the kelp hut's rye mat, swung out
-  under its porch; the stores' driftwood planks, barred), hung by `BoneKit`'s `Entry` and `EnterBy` (the rolled mat
+  under its porch; the stores' driftwood planks, barred), hung by `BoneCityParts`'s `Entry` and `EnterBy` (the rolled mat
   over the lintel gone) and its two stores. `KitDoorTests` and `KitRoomTests` (each leaf open, and shut and unlocked)
   hold them; `kind <city> "<type>" --doors <folder>` (core/Islands, `DoorPicture`) pictures them; when each is open,
   shut or locked is `CityDoors`' (Talk). `docs/design/studies/C62/`.
@@ -224,6 +224,7 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `r
   placed pieces it lays in their stead (`KitRecipe.placedInside`, `dropped`); `KitRoomPlan.Faults` reads a furnished room
   back. Tests `KitFurnishTests`; pictures and tables `core/Islands rooms`, `docs/design/studies/C63/`.
 
+Every door, stair, ladder, gangway, bridge and way of a town tried close up, with a body of the player's size and with a log: `... -- tried <settlement key> [...]` (`TownTried`, `TownsTriedTests`; `docs/design/studies/192-towns-one-can-climb/`).
 A town walked by a body: `dotnet run --project core/Islands -c Release -- walked <settlement key> [folder]` (`TownWalk`, `TownWalked`) sets a person 0.30 m wide and 1.62 m tall down on its
 first way and sends it over all of the town as drawn: every home, storey, stair, ladder, bridge and way, each door leaf and window, a line and a picture a fault; `walked <key> see <eye> <at>
 <file>` draws one view, `walked <key> along <x,z> <x,z>` says what stands on a line and why a body can't. A stair drawn as a grown skin says its treads (`KitRecipe.climbs`); others are read from
@@ -331,6 +332,13 @@ All in `IslandMaker/City/Quarters/`.
   with blades along its edges only.
 - Three board paints among the shared looks: `RedBoard`, `OchreBoard`, `WhiteBoard`; and `GreyLog`, a log weathered silver. Tests: `FjordTownKitTests`; sheets:
   `docs/design/studies/city-from-ground/towns/fjord/kinds.md`.
+- **Its homes (#1709):** `FjordHousehold.Of(name)` says who lives in each of its 53 homes, by the trade the plan gives it: one of eight
+  livings (`FjordLiving`), what is only theirs (`Owns`), their paint and dyes, no two of five neighbours the same. `FjordHomes.Lay` splits a house into its
+  rooms (a hall, the warm room, a work room, a loft or a sleeping shelf up a ladder), lines them, opens true windows and stands `FjordThings` in
+  them by the households' rule (`HulkRoom`: nothing before a door, a window or a stair, every place reached). A thing before a window shutters it.
+  `FjordFolk.At(hour)` is who is at home, `FjordFolk.Heard()` where a fire, a clock and a room sound. A new thing is a `HulkThing` in
+  `FjordThings`; its name is what `r.placedAt` and the tests call it. Tool `fjord-homes [name]`; `FjordHomesTests`, `FjordTownSoundTests`,
+  and `walked fjord-town` walks every door, stair and ladder. Pictures: `docs/design/studies/what-gives-it-away/towns/fjord-rooms/`.
 
 ## The stilt quarter's kinds (2026-12-23, plain C# in the core)
 
@@ -367,6 +375,8 @@ A town's recipes are drawn light by one step, with nothing said in the recipes. 
 - **`TownLight(plan, height)`** (`IslandMaker/City/Grounds/`): a settlement at five levels in cells of 10 m (40 m for the two far ones), a thing
   broader than 10 m its own group, and one far block; painted skins keep their places on their paintings. `LevelFrom` (its skins from `Laid`, unless its wide cell is `Whole`), `DrawnIn` (the lines nearer where a place would pass the budget; `DrawnInLast` where even that is not enough),
   `InSight`, `Seen` (all an eye is drawn, as one mesh, for the bench).
+- **Loose leaves** (single cards in a leaf's or flower's look) are left fewer with the distance, each larger by as much. A crown of more than 2,000 is laid from
+  the recipe's own plain shapes for the sea and the far block (`KitThin.Crowned`).
 - **Not drawn by it:** a recipe's `thatches` (the turf and straw), left to `KitMesh`; colliders.
 - **See it:** `towns-light <key> [sight | levels | feet]` (core/Islands); `bench.mjs scene ... --thin`. **Tests:** `KitThinTests`, `TownLightTests`
   (every town with kinds of its own is held to its budget as soon as it is in `PlaceList`).
@@ -383,13 +393,34 @@ Made for the lashed ships' hulls (`docs/design/studies/city-from-ground/quarters
 - **`until`**: past that distance the look is laid in its mean colour with everything unpainted (`KitMesh.Afar`): one draw fewer for small things.
 - **Drawn by** `KitDrawn` (made once from its function when first asked for, compressed) and the kit bench. `KitDrawn.Paletted` leaves painted
   skins as draws of their own beside the one with the looks' colours. Whoever keeps or packs a `KitMesh.Skin` must keep its `uvs`.
-- **There are:** ships' sides in four tones and their decks (`HullPaint`); street boards, casks, rope, lit panes (`StreetPaint`).
+- **By the metre** (`KitLaying`): a painting with a laying finds each corner's place from where it stands, so a plain box in a painted look is boarded,
+  coursed or slated with nothing said in the recipe; past 120 m (`KitPainting.MetredTo`) it is its mean colour.
+- **`like`**: the painting is evened to another look's colour, as that look is really drawn (`KitPaintings.Seen`). A kit skin carries no place on its
+  texture, so a plank look shows its texture's one corner texel: fresh boards at 0.36 of their look's colour, worn at 0.54, tar near black.
+  Paint a thing to what is seen, not to `ColourOf`, or it comes out up to three times too bright.
+- **A curved wall** starts its painting where its door is and does not weld its two ends; rows laid one on another share one start (`CapGrowth.Stones`), else
+  a thinned face takes one corner from each and smears. What runs out from a middle (gills) is painted as a disc and laid flat from below.
+  `PaintedTownsTests.ThinnedAPaintingLaidByTheMetreStaysInMetres` measures it.
+- **Never holed:** a painted face beside one that is seen is kept, though something hangs before it.
+- **One sheet a town** (`KitSheet`): all a town's paintings one above another in one picture 2048 wide, its plain looks a swatch each, so a cell is one
+  draw however many paintings stand in it. `Laid(skins)` moves the places on to it, `Cut` splits a face that crosses a painting's top, `Pixels()` is the
+  picture. `TownLight.Sheet` is a town's; `KitDrawn.Sheeted` draws from it. Repeats across; up, each painting has its own edge of 16 rows.
+- **Grain** (`KitGrain`, `GrainPaint`, #1709): a look with no painting of its own is laid with its stuff's (timber, bark, stone, flint, lava, chalk, salt, plaster, bone,
+  straw, turf, cloth, hide, leaves, glass, a mushroom's skin, a flame), evened to the colour the look is seen in. A shared look's stuff is a line in `KitGrain`'s table, a town's
+  own look says it in the catalogue (`.Grained(GrainPaint.Timber)`). It is laid **last**, on shapes already thinned, by `TownLight` (to 55 m) and `TownMade` (near shapes,
+  rooms, what glows; in a kept town's cell only the three looks that cover most of it, for each is a draw of its own there), so it asks for no triangle; corners two faces share are parted (a third more corners near to). A new look: name its stuff, nothing else.
+  On a sheet it lies at half size when the sheet would stand over 8192 rows, and what finds no room is a swatch. A skin with no places (`Painted` false) is drawn as it was.
+- **There are:** ships' sides in four tones and their decks (`HullPaint`); street boards, casks, rope, lit panes (`StreetPaint`); boards, leaf roofs, tide
+  posts, lime and mud walls, plait (`TidePaint`); lapped and stood boards, logs, slates, dry stone (`TimberPaint`); gills, tuff, scales, weave, laid rope,
+  a tree's crown (`GrownPaint`); blocks, flags, rock close to (`RockPaint`). A painting that needs a place's own plan is handed in by that place (`KitPaintings.Hand`): the bird cliffs' whole face, each metre once (`RookeryFacePaint`, `RookeryWall`; `docs/design/studies/bird-cliffs/`). A recipe may carry its own shape for the sea and far levels (`KitRecipe.afar`), laid as given. Pictured: `docs/design/studies/city-from-ground/painted/`.
 
 ## Underfoot: what feet and hands meet (plain C# in the core)
 
 - **`TownFooting(plan, height)`**: every thing's own shapes thinned as one stuff to 6 cm, rooms with them, in cells of 20 m (`Within(at, reach)` counts).
   Rope, net, cloth, leaves and fish are left out, doors are left to their own hinges, small things are their boxes. Hand physics the cells round a player.
-- What is thinner than 21 cm across is left out too: hand rails stop nobody. **See it:** `towns-light <key> feet`. **Test:** `HulkSkinTests`.
+- What is thinner than 21 cm across is left out too. **A hand rail** is said by the recipe (`KitRecipe.Rail(from, to, high)`): one upright face to each side,
+  which stops a body. Leaves and feathers give way; what a recipe calls `soft` (undergrowth, wild caps, rock out at sea) is thinned to 25 cm, what hangs overhead more than the rest. **See it:** `towns-light <key> feet`.
+  **Tests:** `HulkSkinTests`, `PaintedTownsTests`.
 
 ## The salt quarter's kinds (2026-12-23, plain C# in the core)
 

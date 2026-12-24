@@ -1,4 +1,4 @@
-// The forest island seen from far off (B148, ForestBeacon): its coarse shape with the canopy on it, coloured by what it is (the dark forest, grey rock, black sand), lit by the sun and the sky, shaded by the clouds, sunk by the curve of the world and thinned by the air (Air.hlsl); past the camera's reach it is drawn nearer and smaller, so it looks the same from tens of kilometres. Across an island's hand-over (F40, FarShapes' handing-over material) it is drawn after the sea, blended, pulled toward the eye by _Pull of its distance so it lies over the island itself, its part under the sea left out, and faded by _FarLeft, over a great city laid there as over the rest of the island (F44). A great city's skyline beside it (FarShapes.Beside, F46) is drawn with it, from both sides (_Cull off: its crossed walls are single quads), and faded in by _FarLeft too, unpulled. A boat's block (BoatStandIns, F48) is drawn in it from 600 m in its LODGroup, cross-faded by the LoD dither (LOD_FADE_CROSSFADE), and past its LODGroup's last line by FarShapes as a far thing.
+// The forest island seen from far off (B148, ForestBeacon): its coarse shape with the canopy on it, coloured by what it is (the dark forest, grey rock, black sand), lit by the sun and the sky, shaded by the clouds, sunk by the curve of the world and thinned by the air (Air.hlsl); past the camera's reach it is drawn nearer and smaller, so it looks the same from tens of kilometres. Across an island's hand-over (F40, FarShapes' handing-over material) it is drawn after the sea, blended, pulled toward the eye by _Pull of its distance so it lies over the island itself, its part under the sea left out, and faded by _FarLeft, over a great city laid there as over the rest of the island (F44). A great city's skyline beside it (FarShapes.Beside, F46) is drawn with it, from both sides (_Cull off: its crossed walls are single quads), and faded in by _FarLeft too, unpulled. A far shape taking another's place (#1672, FarGrown) carries the old one's height and colour (TEXCOORD0) and slope (TEXCOORD1), and is drawn between the two by _StillWas, how much of the old one is left, 0 for every other. A boat's block (BoatStandIns, F48) is drawn in it from 600 m in its LODGroup, cross-faded by the LoD dither (LOD_FADE_CROSSFADE), and past its LODGroup's last line by FarShapes as a far thing.
 Shader "Boat/Far Island"
 {
     Properties
@@ -8,6 +8,7 @@ Shader "Boat/Far Island"
         [HideInInspector] _ZWrite ("", Float) = 1
         [HideInInspector] _Pull ("", Float) = 0
         [HideInInspector] _FarLeft ("", Float) = 1
+        [HideInInspector] _StillWas ("", Float) = 0
         [HideInInspector] _Cull ("", Float) = 2
     }
     SubShader
@@ -19,10 +20,16 @@ Shader "Boat/Far Island"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
         #include "../../Air/Shaders/Air.hlsl"
+        #include "../../World/Shaders/LowSun.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
 
         float _SeaLevel;
-        float _Pull, _FarLeft;
+        float _Pull, _FarLeft, _StillWas;
+
+        float3 GrownFrom(float3 positionOS, float4 was)
+        {
+            return float3(positionOS.x, lerp(positionOS.y, was.x, _StillWas), positionOS.z);
+        }
 
         float4 PulledClip(float3 trueWS)
         {
@@ -53,6 +60,7 @@ Shader "Boat/Far Island"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ AIR_LOOKS
             #pragma multi_compile _ LOD_FADE_CROSSFADE
 
             struct Attributes
@@ -60,6 +68,8 @@ Shader "Boat/Far Island"
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 half4 color : COLOR;
+                float4 was : TEXCOORD0;
+                float3 wasNormal : TEXCOORD1;
             };
 
             struct Varyings
@@ -73,11 +83,11 @@ Shader "Boat/Far Island"
             Varyings Vert(Attributes input)
             {
                 Varyings o;
-                float3 w = TransformObjectToWorld(input.positionOS.xyz);
+                float3 w = TransformObjectToWorld(GrownFrom(input.positionOS.xyz, input.was));
                 o.trueWS = w;
                 o.positionCS = PulledClip(w);
-                o.normalWS = TransformObjectToWorldNormal(input.normalOS);
-                o.color = input.color;
+                o.normalWS = TransformObjectToWorldNormal(lerp(input.normalOS, input.wasNormal, _StillWas));
+                o.color = half4(lerp(input.color.rgb, input.was.yzw, _StillWas), input.color.a);
                 return o;
             }
 
@@ -91,7 +101,7 @@ Shader "Boat/Far Island"
                 float3 n = normalize(input.normalWS);
                 Light light = GetMainLight();
                 float sunHere = CloudShadow(input.trueWS.xz);
-                half3 lit = light.color * (saturate(dot(n, light.direction)) * sunHere) + SampleSH(n);
+                half3 lit = light.color * ((saturate(dot(n, light.direction)) + LowSunGrazing(n, light.direction)) * sunHere) + SampleSH(n);
                 return half4(AiredToward(DulledFar(input.color.rgb * lit, input.trueWS, 1.0 - input.color.a), input.trueWS), _FarLeft);
             }
             ENDHLSL
@@ -115,10 +125,10 @@ Shader "Boat/Far Island"
                 float4 positionCS : SV_POSITION;
                 float3 trueWS : TEXCOORD0;
             };
-            DepthVaryings Vert(float4 positionOS : POSITION)
+            DepthVaryings Vert(float4 positionOS : POSITION, float4 was : TEXCOORD0)
             {
                 DepthVaryings o;
-                o.trueWS = TransformObjectToWorld(positionOS.xyz);
+                o.trueWS = TransformObjectToWorld(GrownFrom(positionOS.xyz, was));
                 o.positionCS = TransformWorldToHClip(EarthBent(o.trueWS));
                 return o;
             }
@@ -152,12 +162,12 @@ Shader "Boat/Far Island"
                 float3 trueWS : TEXCOORD1;
             };
 
-            Varyings Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL)
+            Varyings Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL, float4 was : TEXCOORD0, float3 wasNormal : TEXCOORD1)
             {
                 Varyings o;
-                o.trueWS = TransformObjectToWorld(positionOS.xyz);
+                o.trueWS = TransformObjectToWorld(GrownFrom(positionOS.xyz, was));
                 o.positionCS = TransformWorldToHClip(EarthBent(o.trueWS));
-                o.normalWS = TransformObjectToWorldNormal(normalOS);
+                o.normalWS = TransformObjectToWorldNormal(lerp(normalOS, wasNormal, _StillWas));
                 return o;
             }
 

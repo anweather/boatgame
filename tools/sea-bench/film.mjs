@@ -1,16 +1,22 @@
-// A film from a raft's deck, drawn without Unity by the sea bench's own passes: the sky at keys along a day (each a whole sky of the sky bench: clouds kept over many frames, probe, haze, shadows) laid one into the next, and the sea, its waves and the raft drawn anew each frame at its own moment. `node film.mjs <plan.json> <folder> keys|frames <part> <parts>`: plan { width, height, seed, x, z, yaw, pitch, fov, weather, looks, more, sets, cloudFrames, keys: [{ world, hour }], frames: [{ world, key }] }, key a number between two of the keys.
+// A film from a raft's deck, drawn without Unity by the sea bench's own passes: the sky at keys along a day (each a whole sky of the sky bench: clouds kept over many frames, probe, haze, shadows) laid one into the next, and the sea, its waves and the raft drawn anew each frame at its own moment. `node film.mjs <plan.json> <folder> keys|frames <part> <parts>`: plan { width, height, seed, x, z, yaw, pitch, fov, weather, looks (a name each, or all, which is -all-looks: the sea's looks too, and -shade-kept 0), shadeKept, more, sets, cloudFrames, keys: [{ world, hour }], frames: [{ world, key }] }, key a number between two of the keys.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { FaceSide } from './lib.mjs';
+import { FaceSide, shadeKeptBy } from './lib.mjs';
 import { drawn, seasMade, skiesBehind } from './moments.mjs';
 import { inputs as skyInputs, tools } from '../sky-bench/bench.mjs';
-import { linearToRgb, png } from '../sky-bench/lib.mjs';
+import { linearToRgb, looksOf, png } from '../sky-bench/lib.mjs';
 
 const [planFile, folderAsked, what, part = '0', parts = '1'] = process.argv.slice(2);
 const plan = JSON.parse(readFileSync(planFile, 'utf8')), folder = resolve(folderAsked), t = tools();
+plan.shadeKept ??= shadeKeptBy(plan.looks);
+const looks = looksOf(plan.looks);
+if (looks.sea.includes('sea-blue')) (plan.sets ??= {})._SeaBlue ??= [1];
+if (looks.sea.includes('foam-torn')) plan.more.torn ??= '1';
+if (looks.sea.includes('sea-glow')) plan.more.glow ??= '1';
+plan.looks = looks.sky;
 const mine = (list) => list.map((v, i) => ({ ...v, i })).filter((v) => v.i % Number(parts) === Number(part));
-const skyWeather = plan.weather.split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',');
-const skyOf = (k) => skyInputs(t, { seed: plan.seed, world: k.world.toFixed(2), hour: k.hour.toFixed(4), x: plan.x, z: plan.z, eye: '1.7', weather: skyWeather, looks: plan.looks, month: plan.month ?? '' });
+const skyWeather = (k) => (k.weather ?? plan.weather).split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',');
+const skyOf = (k) => skyInputs(t, { seed: plan.seed, world: k.world.toFixed(2), hour: k.hour.toFixed(4), x: plan.x, z: plan.z, eye: '1.7', weather: skyWeather(k), looks: plan.looks, month: plan.month ?? '' });
 
 const seaMany = (jobs, tag) => seasMade(t, plan, jobs, join(folder, `many-${tag}.txt`));
 

@@ -17,7 +17,7 @@ public class CityShoreTests
         (6, "chalk"), (2, "chalk"), (4, "chalk"), (5, "chalk"),
         (1, "hulks"), (2, "hulks"), (5, "hulks"), (6, "hulks"),
         (1, "cliff"), (2, "cliff"), (4, "cliff"), (8, "cliff"),
-        (3, "grid"), (8, "grid"), (9, "grid"), (10, "grid"),
+        (168, "grid"), (8, "grid"), (9, "grid"), (10, "grid"),
         (3, "bone"), (9, "bone"), (13, "bone"), (15, "bone"),
         (3, "caps"), (4, "caps"), (6, "caps"), (7, "caps"),
         (5, "stilt"), (7, "stilt"), (26, "stilt"), (46, "stilt"),

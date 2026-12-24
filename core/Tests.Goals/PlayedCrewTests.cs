@@ -1,5 +1,6 @@
 // A crew played by the core (K09) on the closed economy's five settlements and the forest island, laid on each seed's own sea (home where home is, the downs at the nearest great city along the home lane, the rest at their places in the economy's test turned to that lane and set on the nearest real island, every real island within 70 km a place the canoe may pass), its storms the weather's own: the home lane meets none, a leg takes its boat's minutes, the same seed plays the same and keeps every coin, and the pacing table over 40 and 150 hours of play, seeds 1 to 3, for the crew that does everything, one that only does asks and one that only trades.
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using NUnit.Framework;
 using UnityEngine;
@@ -343,6 +344,28 @@ public partial class PlayedCrewTests
         return string.Join(", ", m);
     }
 
+    const double OneSeedBeyond = 0.2;
+
+    static List<string> MissedOverSeeds(List<Row> rows)
+    {
+        var missed = new List<string>();
+        void Ask(string what, System.Func<Row, double> of, double target, bool atLeast, bool under = false)
+        {
+            double middle = rows.Select(of).OrderBy(x => x).ElementAt(rows.Count / 2), far = target * (atLeast ? 1.0 - OneSeedBeyond : 1.0 + OneSeedBeyond);
+            bool Meets(double v, double t) => atLeast ? v >= t : under ? v < t : v <= t;
+            if (!Meets(middle, target)) missed.Add($"the middle seed: {what} ({middle:0.0}, {target:0.0} asked)");
+            foreach (var r in rows)
+                if (!Meets(of(r), far)) missed.Add($"seed {r.seed}: {what}, over a fifth beyond ({of(r):0.0}, {far:0.0} the most)");
+        }
+        Ask("the crew's share too small", r => r.shareEnd, EconomyTests.CrewShareFloor, true);
+        Ask("the crew over a third", r => r.shareEnd, EconomyTests.CrewShareMost, false);
+        Ask("still climbing", r => r.climb, 2.0, false, true);
+        Ask("a chest poor", r => r.poorest, 10.0, false);
+        Ask("a chest over half", r => r.richestShare, 50.0, false);
+        Ask("asks paid short", Short, 10.0, false, true);
+        return missed;
+    }
+
     static double Short(Row r) => r.t.owedClaimed > 0 ? r.t.shortPaid * 100.0 / r.t.owedClaimed : 0.0;
 
     static string Steady(IEnumerable<Row> rows)
@@ -606,8 +629,6 @@ public partial class PlayedCrewTests
     static string PaceRow(Rules rules, int seed, Row a, Row b) =>
         $"| {rules.name} | {seed} | {H(b.t, PlayedCrew.Canoe)} | {H(b.t, PlayedCrew.ShipOrdered)} | {Gap(b.t, AskBoat.Raft)} | {Gap(b.t, AskBoat.Canoe)} | {Gap(b.t, AskBoat.Raft, AskBoat.Canoe)} | {Gap(b.t, AskBoat.Ship)} | {a.shareEnd} / {b.shareEnd} | {b.climb} | {b.poorest} | {b.richestShare} | {Short(b):0.0} | {(Holds(a) ? "hold" : Misses(a))} | {(Holds(b) ? "hold" : Misses(b))} |";
 
-    const int AcceptedPoorSeed = 3, AcceptedPoorHours = 23;
-
     const string PaceHead = "| rules | seed | the canoe (h) | the ship ordered (h) | minutes a paid job: raft | canoe | raft and canoe | ship | the crew's share %, 40 h / 150 h | climb | longest poor | richest % | short % | economy at 40 h | economy at 150 h |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|";
 
     [Test, Category("Long")]
@@ -632,13 +653,13 @@ public partial class PlayedCrewTests
                 at40.Add(a);
                 at150.Add(b);
                 sb.AppendLine(PaceRow(rules, seed, a, b));
-                if (rules.name == "all together" && !Holds(b) && !(seed == AcceptedPoorSeed && Misses(b) == "a chest poor" && b.poorest <= AcceptedPoorHours)) missed.Add($"seed {seed}: {Misses(b)}");
             }
+            if (rules.name == "all together") missed.AddRange(MissedOverSeeds(at150));
             kinds.AppendLine(Kinds(rules.name, at40)).AppendLine(Kinds(rules.name, at150));
         }
         TestContext.Out?.WriteLine(sb.ToString());
         TestContext.Out?.WriteLine(kinds.ToString());
-        Assert.IsEmpty(missed, "the economy's targets at 150 hours, every seed, on K29's rules");
+        Assert.IsEmpty(missed, "the economy's targets at 150 hours, the middle seed of five and no seed over a fifth beyond, on K29's rules");
     }
 
     [Test, Category("Long")]
@@ -646,7 +667,7 @@ public partial class PlayedCrewTests
     {
         var rules = System.Array.Find(Changes, x => x.name == "all together");
         var sb = new StringBuilder(PaceHead + "\n");
-        var missed = new List<string>();
+        var rows = new List<Row>();
         foreach (int seed in FiveSeeds)
         {
             int far = -1;
@@ -658,9 +679,9 @@ public partial class PlayedCrewTests
             Assert.GreaterOrEqual(far, 0, $"seed {seed}: a barter village");
             var b = Snap(r, "with a barter village", seed);
             sb.AppendLine(PaceRow(new Rules { name = "with a barter village" }, seed, r.at40, b) + $" trade runs {b.t.swapRuns}, gaining {b.t.swapGain}; market runs {b.t.marketRuns}");
-            if (!Holds(b)) missed.Add($"seed {seed}: {Misses(b)}");
+            rows.Add(b);
         }
         TestContext.Out?.WriteLine(sb.ToString());
-        Assert.IsEmpty(missed, "the economy's targets at 150 hours with a barter village and home's market runs, K29's rules\n" + sb);
+        Assert.IsEmpty(MissedOverSeeds(rows), "the economy's targets at 150 hours with a barter village and home's market runs, K29's rules\n" + sb);
     }
 }

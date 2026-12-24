@@ -334,15 +334,13 @@ public static class FjordTownThings
         r.Fine();
         r.Begin(KitPart.Beam, CityLooks.Log);
         foreach (float z in new[] { -0.13f, 0.13f }) r.Box(CityLooks.OldLog, new Vector3(-wide * 0.5f, -0.06f, z - 0.05f), new Vector3(wide * 0.5f, 0.06f, z + 0.05f));
-        int row = 0;
-        for (float y = 0.06f; y < high; y += 0.145f, row++)
-            for (float x = -wide * 0.5f + 0.13f + (row % 2) * 0.08f; x < wide * 0.5f - 0.1f; x += 0.17f)
-            {
-                int k = row * 47 + (int)(x * 13f + 99f);
-                float u = U(seed, k, 3551);
-                string look = u < 0.3f ? CityLooks.FreshPlank : u < 0.75f ? CityLooks.Log : CityLooks.OldLog;
-                r.Add(SolidShape.Prism, look, new Vector3(x, y + 0.075f, 0.03f * H(seed, k, 3553)), new Vector3(0.21f, 0.165f, long1), Quaternion.Euler(0f, 0f, (k % 2) * 180f + 26f * H(seed, k, 3555)));
-            }
+        r.Box(CityLooks.LogEnds, new Vector3(-wide * 0.5f + 0.05f, 0.06f, -long1 * 0.5f), new Vector3(wide * 0.5f - 0.05f, high - 0.1f, long1 * 0.5f));
+        int k = 0;
+        for (float x = -wide * 0.5f + 0.16f; x < wide * 0.5f - 0.1f; x += 0.14f + 0.05f * U(seed, k, 3557), k++)
+        {
+            float u = U(seed, k, 3551);
+            r.Add(SolidShape.Prism, u < 0.3f ? CityLooks.FreshPlank : u < 0.75f ? CityLooks.Log : CityLooks.OldLog, new Vector3(x, high - 0.075f + 0.02f * H(seed, k, 3559), 0.03f * H(seed, k, 3553)), new Vector3(0.21f, 0.165f, long1), Quaternion.Euler(0f, 0f, (k % 2) * 180f + 26f * H(seed, k, 3555)));
+        }
         r.Begin(KitPart.Post, CityLooks.Pole);
         foreach (float s in new[] { -1f, 1f }) r.Box(CityLooks.Pole, new Vector3(s * wide * 0.5f - 0.05f, -0.3f, -0.06f), new Vector3(s * wide * 0.5f + 0.05f, high + 0.12f, 0.06f));
         r.FineTo();

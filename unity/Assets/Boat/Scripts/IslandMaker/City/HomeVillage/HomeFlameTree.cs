@@ -5,6 +5,7 @@ using UnityEngine;
 public static class HomeFlameTree
 {
     public const float High = 21f, Spread = 15.5f, Fork = 4.6f, TrunkRound = 1.35f, Under = 9.5f, LookOut = 7.4f;
+    public const float FlowersKept = 0.34f;
     public const int Limbs = 7, Clumps = 78, Petals = 1500;
 
     static float U(int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(149, k, salt);
@@ -70,9 +71,10 @@ public static class HomeFlameTree
         return Vector3.Lerp(Vector3.Lerp(b.from, b.mid, t), Vector3.Lerp(b.mid, b.to, t), t);
     }
 
-    public static (KitRecipe recipe, List<(Vector3 at, float drop)> lamps) Make(System.Func<Vector2, float> ground)
+    public static (KitRecipe recipe, List<(Vector3 at, float drop)> lamps) Make(System.Func<Vector2, float> ground, HomeStorm storm = null, Vector2? stripped = null)
     {
         var r = new KitRecipe("plain", "flame tree", BuildingRole.Street, true, 1f, 1f, 149);
+        storm ??= HomeStorm.Calm;
         var crown = Crown();
         var g = new Grown(r);
         r.Begin(KitPart.Post, CityLooks.TreeBark);
@@ -101,22 +103,51 @@ public static class HomeFlameTree
         for (int c = 0; c < crown.Count; c++)
         {
             var clump = crown[c];
-            int leaves = 430;
+            if (CutLeaves.On && stripped == null)
+            {
+                HomeSprays.Clump(r, clump, c, storm);
+                continue;
+            }
+            if (CutLeaves.On)
+            {
+                HomeSprays.Stripped(r, clump, c, stripped.Value);
+                continue;
+            }
+            int leaves = 285;
+            if (stripped is { } blew)
+            {
+                float lee = 0.5f + 0.5f * Vector2.Dot(new Vector2(clump.at.x, clump.at.z).normalized, blew);
+                leaves = Mathf.RoundToInt(6f + 34f * lee * U(c, 7945));
+            }
             for (int k = 0; k < leaves; k++)
             {
                 int own = c * 1000 + k;
                 float a = 6.283f * U(own, 7931), up = Mathf.Lerp(-0.75f, 1f, Mathf.Pow(U(own, 7933), 0.8f)), round = Mathf.Sqrt(Mathf.Max(0f, 1f - up * up)), deep = 0.72f + 0.36f * U(own, 7935);
                 var way = new Vector3(Mathf.Cos(a) * round, up, Mathf.Sin(a) * round);
-                var at = clump.at + Vector3.Scale(way, clump.size) * deep;
-                bool flower = up > -0.12f && U(own, 7937) < 0.86f;
+                var at = clump.at + (stripped == null ? Vector3.Scale(way, clump.size) * deep : way * (0.18f + 0.3f * U(own, 7947)) + Vector3.down * 0.25f);
+                bool flower = up > -0.12f && U(own, 7937) < (stripped == null ? storm.Fallen > 0f ? FlowersKept : 0.86f : 0.12f);
+                if (storm.Fallen > 0f && U(own, 7943) < 0.3f) continue;
                 float pick = U(own, 7939);
                 string look = flower ? pick < 0.58f ? CityLooks.Flame : pick < 0.86f ? CityLooks.FlameDeep : CityLooks.FlameGold : pick < 0.5f ? CityLooks.LeafLight : pick < 0.88f ? CityLooks.Leaf : CityLooks.LeafDeep;
-                HomeParts.Card(whole.Of(look), at, (Vector3.Scale(way, new Vector3(0.7f, 1f, 0.7f)) + Vector3.up * 0.35f).normalized, flower ? 0.46f + 0.26f * U(own, 7941) : 0.6f, own);
+                HomeParts.Card(whole.Of(look), at, (Vector3.Scale(way, new Vector3(0.7f, 1f, 0.7f)) + Vector3.up * 0.35f).normalized, stripped != null ? 0.2f + 0.14f * U(own, 7941) : flower ? 0.57f + 0.31f * U(own, 7941) : 0.74f, own);
             }
-            Lump(plain, clump, 1.05f, 9, null, CityLooks.Leaf, c);
+            if (stripped == null) Lump(plain, clump, 1.05f, 9, c);
+        }
+        if (stripped != null)
+        {
+            HomeParts.Bar(r, CityLooks.Drift, new Vector3(0.4f, Fork, 0.2f), new Vector3(0.4f, High - 2f, 0.2f), 0.16f);
+            r.Block(SolidShape.Box, CityLooks.TreeBark, new Vector3(-0.9f, 0f, -0.9f), new Vector3(0.9f, 12f, 0.9f));
+            r.Block(SolidShape.Dome, CityLooks.TreeBark, new Vector3(-Spread * 0.5f, 10f, -Spread * 0.5f), new Vector3(Spread * 0.5f, High * 0.86f, Spread * 0.5f));
+            return (r, new());
         }
         var petals = new Grown(r) { shown = GrownShown.Whole };
-        for (int k = 0; k < Petals; k++)
+        int fallen = storm.Fallen > 0f ? Petals * 5 : Petals;
+        if (CutLeaves.On)
+        {
+            HomeSprays.Petals(r, fallen / HomeSprays.PetalsAPatch, Spread + 1.5f, ground);
+            fallen = 0;
+        }
+        for (int k = 0; k < fallen; k++)
         {
             float a = 360f * U(k, 7951), d = 2.2f + (Spread + 1.5f) * Mathf.Sqrt(U(k, 7953));
             var at = HomeParts.Way(a) * d;
@@ -125,8 +156,9 @@ public static class HomeFlameTree
             var turn = Quaternion.Euler(14f * U(k, 7957), 360f * U(k, 7959), 14f * U(k, 7961));
             Vector3 u = turn * Vector3.right * s, v = turn * Vector3.forward * (s * 0.7f);
             var skin = petals.Of(U(k, 7963) < 0.6f ? CityLooks.Flame : U(k, 7963) < 0.85f ? CityLooks.FlameDeep : CityLooks.FlameGold);
-            HomeParts.Face(skin, at - u, at + v, at + u, Vector3.up);
-            HomeParts.Face(skin, at - u, at + u, at - v, Vector3.up);
+            Vector3 broad = at + u * 0.45f, curl = Vector3.up * (s * 0.5f);
+            HomeParts.Face(skin, at - u * 1.2f, broad + v + curl, at + u * 0.95f, (Vector3.up - v * (0.4f / s)).normalized);
+            HomeParts.Face(skin, at - u * 1.2f, at + u * 0.95f, broad - v + curl, (Vector3.up + v * (0.4f / s)).normalized);
         }
         Floor(r);
         var lamps = new List<(Vector3, float)>();
@@ -138,22 +170,27 @@ public static class HomeFlameTree
             var at = Vector3.Lerp(Vector3.Lerp(b.from, b.mid, t), Vector3.Lerp(b.mid, b.to, t), t);
             lamps.Add((at, at.y - (2.7f + 3.6f * U(k, 7971))));
         }
+        for (int k = lamps.Count - 1; k >= 0; k--)
+            if (storm.Gone(HomeStorm.TreeLamps, k, lamps.Count)) lamps.RemoveAt(k);
         foreach (var (at, drop) in lamps) HomeParts.Lamp(r, at, drop, (int)(at.x * 31f + at.z * 17f), 1.25f);
         HomeParts.Bar(r, CityLooks.Drift, new Vector3(0.4f, Fork, 0.2f), new Vector3(0.4f, High + 2.6f, 0.2f), 0.16f);
-        HomeParts.Lamp(r, new Vector3(0.4f, High + 3f, 0.2f), 0.6f, 5, 4f);
+        if (!storm.Any || storm.Before > HomeStorm.SailDownBy || storm.After >= 0f && storm.Put(HomeStorm.TreeLamps) < 0.5f) HomeParts.Lamp(r, new Vector3(0.4f, High + 3f, 0.2f), 0.6f, 5, 4f);
         r.canopies.Add(new KitCanopy(new Vector3(0f, Under + 1.5f, 0f), Spread * 0.66f));
         r.Block(SolidShape.Dome, CityLooks.Flame, new Vector3(-Spread, 11f, -Spread), new Vector3(Spread, High, Spread));
         r.Block(SolidShape.Box, CityLooks.TreeBark, new Vector3(-0.9f, 0f, -0.9f), new Vector3(0.9f, 12f, 0.9f));
         return (r, lamps);
     }
 
-    static void Lump(Grown g, Clump c, float share, int sides, string top, string under, int seed)
+    static void Lump(Grown g, Clump c, float share, int sides, int seed)
     {
-        g.Sheet(sides, 5, (i, j) =>
+        Vector3 On(int i, int j)
         {
             float a = 6.283f * i / sides, up = Mathf.Lerp(-1.5708f, 1.5708f, j / 5f), s = share * (0.9f + 0.22f * U(seed * 31 + i % sides * 7 + j, 7981));
             return c.at + new Vector3(Mathf.Cos(a) * Mathf.Cos(up) * c.size.x, Mathf.Sin(up) * c.size.y, Mathf.Sin(a) * Mathf.Cos(up) * c.size.z) * s;
-        }, (i, j) => j < 2 ? under : top ?? (U(seed * 41 + i * 3 + j, 7983) < 0.55f ? CityLooks.Flame : U(seed * 41 + i * 3 + j, 7983) < 0.8f ? CityLooks.FlameDeep : CityLooks.FlameGold), true);
+        }
+        g.painted = (i, j) => On(i, j) is var p ? new Vector2((p.x + 0.7f * p.y) / GrownPaint.CrownWide, (p.z + 0.7f * p.y) / GrownPaint.CrownDeep) : default;
+        g.Sheet(sides, 5, On, (_, j) => j < 2 ? CityLooks.CrownUnder : CityLooks.CrownTop, true);
+        g.painted = null;
     }
 
     static void Floor(KitRecipe r)

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { backupOf, editorPath, editorPid, launchArgs, logFileOf, setAside, stamp, staleBackup } from './reopen.mjs';
+import { backupOf, editorPath, editorPid, launchArgs, leftPlay, logFileOf, setAside, stamp, staleBackup } from './reopen.mjs';
 
 function project() {
   const unity = mkdtempSync(path.join(tmpdir(), 'reopen-'));
@@ -54,7 +54,7 @@ test('the log file of a running Editor is kept for the next', () => {
   assert.equal(logFileOf('/A/Unity -projectPath /p/unity'), null);
   assert.deepEqual(launchArgs('/p/unity', null), ['-projectPath', '/p/unity']);
   assert.deepEqual(launchArgs('/p/unity', '/l.log'), ['-projectPath', '/p/unity', '-logFile', '/l.log']);
-  assert.deepEqual(launchArgs('/p/unity', null, ['-home-grown']), ['-projectPath', '/p/unity', '-home-grown']);
+  assert.deepEqual(launchArgs('/p/unity', null, ['-people']), ['-projectPath', '/p/unity', '-people']);
 });
 
 test('the pid of this project\'s Editor from unity status, not another clone\'s', () => {
@@ -65,4 +65,16 @@ test('the pid of this project\'s Editor from unity status, not another clone\'s'
   assert.equal(editorPid(status, '/Users/x/boatgame/unity'), 22);
   assert.equal(editorPid(status, '/Users/x/other/unity'), null);
   assert.equal(editorPid('not json', '/Users/x/boatgame/unity'), null);
+});
+
+test('an Editor is closed only out of Play mode, and one too busy to answer is asked again, not taken for stopped', async () => {
+  const run = async (answers, tries) => {
+    const said = [...answers];
+    let stops = 0, rests = 0;
+    const left = await leftPlay({ playing: async () => said.shift(), stop: async () => { stops++; }, rest: async () => { rests++; }, tries });
+    return { left, stops, rests };
+  };
+  assert.deepEqual(await run([false]), { left: true, stops: 0, rests: 0 });
+  assert.deepEqual(await run([undefined, undefined, true, true, false]), { left: true, stops: 2, rests: 4 });
+  assert.deepEqual(await run([undefined, undefined, undefined], 3), { left: false, stops: 0, rests: 3 }, 'one that never answers is given up on, and quit by its pid');
 });

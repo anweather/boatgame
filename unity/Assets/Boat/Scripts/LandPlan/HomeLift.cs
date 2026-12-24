@@ -1,4 +1,4 @@
-// A save made on the other home shape (C160): a place the save holds of a body in the world, under the ground it loads on where that ground rose above the ground it was made on, lifted to Clear above it; a place on the kept ground, or where the ground did not rise, is left where it was.
+// A save made before the home island was grown (C160): a place the save holds of a body in the world, under the ground it loads on where that ground rose above the ground it was made on, lifted to Clear above it; a place on the kept ground, or where the ground did not rise, is left where it was.
 using UnityEngine;
 
 public sealed class HomeLift
@@ -12,14 +12,13 @@ public sealed class HomeLift
     {
         this.made = made;
         this.now = now;
-        grown = now.Grown ?? made.Grown;
+        grown = now.Grown;
     }
 
     public static HomeLift For(int worldSeed, bool madeGrown, IslandWorld world)
     {
-        if (madeGrown == world.Options.homeGrown) return null;
-        var made = madeGrown ? IslandPlan.MakeGrownHome(worldSeed) : IslandPlan.MakeHome(worldSeed);
-        return new HomeLift(made, world.Home(worldSeed));
+        if (madeGrown) return null;
+        return new HomeLift(IslandPlan.MakeKeptHome(worldSeed), world.Home(worldSeed));
     }
 
     public bool OnKeptGround(Vector2 xz) => grown != null && grown.KeptBy(xz) != null;

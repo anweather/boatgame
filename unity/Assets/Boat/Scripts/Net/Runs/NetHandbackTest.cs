@@ -1,10 +1,8 @@
-using System.Collections.Generic;
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // One standing run that catches whatever a handover forgets (B520, #1407; tools/make/net.mjs <folder> 200 local handback), on both copies (-net-test-handback): the host casts the ship off Out from the village's dock heading Course, holes her, lashes the raft alongside, burns a sail, loads twelve flax bundles, lashes her tiller, lights a fire at her waterline and harpoons the first own raft laid ahead. It then hands her over four times: to the joiner (the host goes to the dock), back (it boards her), to the joiner again, and after the joiner quits, to the host as it swims back and wakes her. Every machine logs her fingerprint from her live parts each second (NET HANDBACK rows); reports.handback compares the last before each handover with the new runner's. With -net-test-handback-forget <piece> (peg, leaks, sails, gun) the machine that takes her drops that piece of her record, so the run must fail.
-public class NetHandbackTest : MonoBehaviour
+public class NetHandbackTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void RegisterRun() => NetSession.RunWhenAsked("-net-test-handback", go => go.AddComponent<NetHandbackTest>());
@@ -21,8 +19,6 @@ public class NetHandbackTest : MonoBehaviour
     int joinerSpells;
     float joinerSpellFrom = -1f;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     void Start()
     {
         var args = CommandLine.Given;
@@ -35,54 +31,13 @@ public class NetHandbackTest : MonoBehaviour
         }
     }
 
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b != null && b.IsTheRaft) return b;
-        return null;
-    }
-
-    static bool OpenWater(out Vector3 at)
-    {
-        var home = Village.Instance.DockHead;
-        var plan = IslandPlan.Home(Village.Instance.seed);
-        var plans = new List<IslandPlan>();
-        float start = Mathf.Atan2(plan.villageWay.y, plan.villageWay.x);
-        for (int i = 0; i < 24; i++)
-        {
-            float a = start + i * Mathf.PI / 12f;
-            at = home + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * Out;
-            var xz = new Vector2(at.x, at.z);
-            plans.Clear();
-            IslandPlan.Near(Village.Instance.seed, xz, 2500f, plans);
-            bool deep = true;
-            foreach (var p in plans)
-                if (p.Shape(xz, out _, out _, out _) > DeepUnder) deep = false;
-            if (deep) return true;
-        }
-        at = Vector3.zero;
-        return false;
-    }
-
-    static void Lay(Boat b, Vector3 at, Quaternion turn)
-    {
-        b.Body.isKinematic = false;
-        at = b.Afloat.Floating(SeaInScene.Handed, at);
-        b.Body.linearVelocity = b.Body.angularVelocity = Vector3.zero;
-        b.Sail.set = 0f;
-        b.Body.position = at;
-        b.Body.rotation = turn;
-        b.transform.SetPositionAndRotation(at, turn);
-        if (b.TryGetComponent(out NetBoat shared)) shared.Jump(at, turn);
-    }
-
     static Vector3 Aboard(Boat ship, float side) => ship.transform.TransformPoint(ShipPlan.Helm + new Vector3(side, 0f, 2f));
 
     static string Held(BoatHarpoon g) => g.Gun.Now != HarpoonGun.State.Holding ? "none" : g.Gun.HeldFast ? "fast" : g.Gun.Held != null ? "boat" : "none";
 
     void Row(Boat ship, Boat raft)
     {
-        string who = Net.IsServer ? "host" : "joiner";
+        string who = Copy;
         if (ship.remote)
         {
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HANDBACK {0} world={1:0.0} runs=there", who, GameClock.World));
@@ -108,9 +63,9 @@ public class NetHandbackTest : MonoBehaviour
         using var cost = Cost.Of("NetHandbackTest.Update");
         var berth = OwnRafts.Instance;
         var s = Sailor.Mine;
-        if (Net == null || !Net.IsListening || berth == null || berth.ship == null || s == null || Village.Instance == null) return;
+        if (!InSession || berth == null || berth.ship == null || s == null || Village.Instance == null) return;
         var ship = berth.ship;
-        var raft = Raft();
+        var raft = RaftEvenStowed();
         if (Net.IsServer) Host(s, ship, raft, berth);
         else Joiner(s, ship);
         if (step >= Step.Settling || !Net.IsServer && joinerBoarded)
@@ -135,36 +90,10 @@ public class NetHandbackTest : MonoBehaviour
         switch (step)
         {
             case Step.Laying:
-                if (t < LaysAt || Net.ConnectedClientsIds.Count < 2 || raft == null || own == null) return;
-                berth.LayShip();
-                ship.Afloat.MakeFast(null, 0f);
-                ship.Afloat.Stir();
-                if (!OpenWater(out var at))
-                {
-                    Next(Step.Done, "FAIL no open water found to lay the ship in");
-                    return;
-                }
-                var turn = Quaternion.Euler(0f, Course, 0f);
-                Lay(ship, at, turn);
-                Lay(raft, ship.transform.position + ship.transform.right * (ship.design.beam * 0.5f + raft.design.beam * 0.5f + 0.3f), turn);
-                berth.Lay(own, ship.transform.TransformPoint(BoatHarpoon.Swivel + Vector3.forward * Ahead), turn);
-                s.Board(ship, Aboard(ship, -1f));
-                Next(Step.Harming, string.Format(CultureInfo.InvariantCulture, "the host lays the ship at ({0:0}, {1:0}) heading {2:0}, the raft alongside and the own raft ahead, and boards her", at.x, at.z, Course));
+                LayThem(t, s, ship, raft, own, berth);
                 return;
             case Step.Harming:
-                if (held < 2f) return;
-                bool lashed = BoatLashing.Restore(ship, raft, LashPlan.MostBeams);
-                ship.Bilge.holed = Holed;
-                var sails = ship.Step?.Sails;
-                if (sails != null && sails.Length > 0) sails[0].Burn(SailBurnt);
-                ship.Helm.Peg(true);
-                var things = LooseThings.Instance;
-                if (things != null)
-                    for (int k = 0; k < Bundles; k++)
-                        things.MakeThing(LooseKind.Flax, 5000 + k, ship.transform.TransformPoint(new Vector3((k % 3 - 1) * 0.8f, 4f, -3f + (k / 3) * 0.8f)), ship.transform.rotation);
-                var ps = PatchesShown.Instance;
-                if (ps != null) ps.Deed(PatchesShown.DeedLight, ps.WaterlineAt(0f) + Vector3.up * 0.3f, 0.6f);
-                Next(Step.Firing, string.Format(CultureInfo.InvariantCulture, "the host lashes the raft alongside ({0}), holes her ({1:0.0}), burns her first sail ({2:0.0}), lashes her tiller at {3:0}, loads {4} flax bundles and lights a fire at her waterline", lashed ? "lashed" : "NOT lashed", Holed, SailBurnt, ship.Helm.PegHeading, Bundles));
+                Harm(ship, raft, held);
                 return;
             case Step.Firing:
                 if (held < 4f || own == null || own.remote || !own.TryGetComponent(out Collider hull)) return;
@@ -210,9 +139,45 @@ public class NetHandbackTest : MonoBehaviour
         }
     }
 
+    void Harm(Boat ship, Boat raft, float held)
+    {
+        if (held < 2f) return;
+        bool lashed = BoatLashing.Restore(ship, raft, LashPlan.MostBeams);
+        ship.Bilge.holed = Holed;
+        var sails = ship.Step?.Sails;
+        if (sails != null && sails.Length > 0) sails[0].Burn(SailBurnt);
+        ship.Helm.Peg(true);
+        var things = LooseThings.Instance;
+        if (things != null)
+            for (int k = 0; k < Bundles; k++)
+                things.MakeThing(LooseKind.Flax, 5000 + k, ship.transform.TransformPoint(new Vector3((k % 3 - 1) * 0.8f, 4f, -3f + (k / 3) * 0.8f)), ship.transform.rotation);
+        var ps = PatchesShown.Instance;
+        if (ps != null) ps.Deed(PatchesShown.DeedLight, ps.WaterlineAt(0f) + Vector3.up * 0.3f, 0.6f);
+        Next(Step.Firing, string.Format(CultureInfo.InvariantCulture, "the host lashes the raft alongside ({0}), holes her ({1:0.0}), burns her first sail ({2:0.0}), lashes her tiller at {3:0}, loads {4} flax bundles and lights a fire at her waterline", lashed ? "lashed" : "NOT lashed", Holed, SailBurnt, ship.Helm.PegHeading, Bundles));
+    }
+
+    void LayThem(float t, Sailor s, Boat ship, Boat raft, Boat own, OwnRafts berth)
+    {
+        if (t < LaysAt || Net.ConnectedClientsIds.Count < 2 || raft == null || own == null) return;
+        berth.LayShip();
+        ship.Afloat.MakeFast(null, 0f);
+        ship.Afloat.Stir();
+        if (!RunPlaces.OpenWater(Out, DeepUnder, 2500f, out var at, out _))
+        {
+            Next(Step.Done, "FAIL no open water found to lay the ship in");
+            return;
+        }
+        var turn = Quaternion.Euler(0f, Course, 0f);
+        RunBoats.LayAwake(ship, at, turn);
+        RunBoats.LayAwake(raft, ship.transform.position + ship.transform.right * (ship.design.beam * 0.5f + raft.design.beam * 0.5f + 0.3f), turn);
+        berth.Lay(own, ship.transform.TransformPoint(BoatHarpoon.Swivel + Vector3.forward * Ahead), turn);
+        s.Board(ship, Aboard(ship, -1f));
+        Next(Step.Harming, string.Format(CultureInfo.InvariantCulture, "the host lays the ship at ({0:0}, {1:0}) heading {2:0}, the raft alongside and the own raft ahead, and boards her", at.x, at.z, Course));
+    }
+
     static void Ashore(Sailor s)
     {
-        s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
+        s.Strand(RunPlaces.OnTheDock, 0f);
         Debug.Log("NET HANDBACK the host goes to the village's dock, so the joiner's machine runs the ship");
     }
 

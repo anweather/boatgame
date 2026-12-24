@@ -11,11 +11,11 @@ public sealed class BeastMesh
 
     public int Tris => tris.Count / 3;
 
-    public delegate void Paint(Vector3 at, Vector3 normal, out Color colour, out Vector4 mark);
+    public delegate void HidePainter(Vector3 at, Vector3 normal, out Color colour, out Vector4 mark);
 
     const int Block = 6;
 
-    public void Skin(BeastFlesh flesh, int boneCount, float cell, float soft, System.Func<Vector3, bool> keep, Paint paint, Vector3 low, Vector3 high)
+    public void Skin(BeastFlesh flesh, int boneCount, float cell, float soft, System.Func<Vector3, bool> keep, HidePainter paint, Vector3 low, Vector3 high)
     {
         low = Vector3.Max(low, flesh.low - Vector3.one * cell * 2f);
         high = Vector3.Min(high, flesh.high + Vector3.one * cell * 2f);
@@ -101,7 +101,7 @@ public sealed class BeastMesh
         else tris.AddRange(new[] { a, c, b, a, d, c });
     }
 
-    void Finished(BeastFlesh flesh, int boneCount, float cell, float soft, Paint paint, int first)
+    void Finished(BeastFlesh flesh, int boneCount, float cell, float soft, HidePainter paint, int first)
     {
         int count = verts.Count - first;
         var at = new Vector3[count];

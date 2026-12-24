@@ -570,6 +570,15 @@ quotes, then what it means.
   pass and 6 fail (the four horizon rules, ship-stays-dry, arrive at 53.8 ms then 28.8 ms with the Editor shut), golden
   views 24 of 24 against 0.0.11's, two and three players agree, the full scripted run 4440a6f458a8. Features pause for
   the user's playtest.
+- 2026-12-23, the user's answers of the evening: a sunset lasts about 70 seconds (`-slow-sun` at three times, for everybody, D66); ordinary
+  storms come over home now and then (D11, #1706); out of sight of charted land the chart has no arrow (D16, #1670); the old song is kept by
+  people in five cities who come home with you (D8); the first canoes were bound for the Evening Door and only stopped at home (D64); on a
+  raft what is dry burns and the logs do not (D38, #1592); sitting down lets time pass, together (D7, #1667); D32, D35 and D36 are accepted.
+- 2026-12-23: A raft pulled up the beach stays where she was put; one left half in the water goes, and is found again further round the shore
+  (#1705).
+- 2026-12-23: The scars on a cliff are mostly centuries old, dark and grown over; a few are fresh, and the fresh one is the sign that more may
+  come down there (#1661, D2).
+- 2026-12-23: A trade ship is not robbed. It is an idea for later, and only with consequences (#1703).
 - A release is the curator's with the user: a builder never runs `tools/make/release.sh`, tags or pushes to `main`.
 
 ## Pictures that belong to no task

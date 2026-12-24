@@ -1,0 +1,9 @@
+wind 1.6: the windward side, close in: 41:13 open, 38:43 with the lee; with oars too 38:40
+wind 1.6: the lee side, close in: 46:59 open, 58:46 with the lee; with oars too 46:44
+wind 1.6: the lee side, two kilometres off: 81:23 open, 95:39 with the lee; with oars too 79:20
+wind 2: the windward side, close in: 33:34 open, 31:20 with the lee; with oars too 31:20
+wind 2: the lee side, close in: 38:32 open, 45:34 with the lee; with oars too 40:14
+wind 2: the lee side, two kilometres off: 63:51 open, 73:25 with the lee; with oars too 66:27
+wind 3: the windward side, close in: 21:07 open, 20:43 with the lee; with oars too 20:43
+wind 3: the lee side, close in: 24:16 open, 28:49 with the lee; with oars too 28:27
+wind 3: the lee side, two kilometres off: 41:39 open, 46:34 with the lee; with oars too 45:51

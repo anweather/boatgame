@@ -8,7 +8,7 @@ public class CayMadeTests
 {
     const int RaftLogs = 6, AtStart = 2, Seeds = 12, Heaviest = 42000;
     const float EyeHigh = 1.62f;
-    static readonly IslandWorld Made = new(new IslandOptions(homeGrown: true, cayMade: true));
+    static readonly IslandWorld Made = new(new IslandOptions(cayMade: true));
 
     static RaisedIsland Raised(int seed)
     {
@@ -24,10 +24,10 @@ public class CayMadeTests
     [Test]
     public void OffTheCayIsTheSandbankOfBefore()
     {
-        var plan = new IslandWorld(new IslandOptions(homeGrown: true)).Wreck(1);
+        var plan = new IslandWorld(new IslandOptions()).Wreck(1);
         Assert.IsNull(plan.cay);
         Assert.IsFalse(new IslandOptions().cayMade);
-        Assert.IsTrue(new IslandOptions().WithCayMade(true).WithHomeGrown(true).WithRocksHidden(true).cayMade, "the switch survives the others");
+        Assert.IsTrue(new IslandOptions().WithCayMade(true).WithRocksHidden(true).cayMade, "the switch survives the others");
         Assert.IsFalse(CaySwitch.On(new[] { "Boat.exe" }));
         Assert.IsTrue(CaySwitch.On(new[] { "Boat.exe", CaySwitch.Flag }));
         var island = new RaisedIsland(plan, 1);
@@ -53,6 +53,22 @@ public class CayMadeTests
             for (float a = -50f; a <= 60f; a += 1f) top = Mathf.Max(top, cay.Height(cay.centre + cay.cay.Local(new Vector2(s, a))));
         Assert.That(top, Is.InRange(3f, 4.5f), "a cay is low");
         Assert.Greater(cay.Height(cay.cay.World(CayPlan.Top)), top - 0.7f, "the top is the top");
+    }
+
+    [Test]
+    public void TheFallenPalmIsASeatByTheRingOfTheFire([NUnit.Framework.Range(1, 3)] int seed)
+    {
+        var i = Raised(seed);
+        var seats = i.Of<CayStep.Made>().seats;
+        Assert.AreEqual(3, seats.Count);
+        var ring = i.plan.cay.Local(CayPlan.FireRing.At);
+        foreach (var s in seats)
+        {
+            var at = new Vector2(s.at.x, s.at.z);
+            Assert.Less((at - ring).magnitude, 7f);
+            Assert.That(s.at.y - High(i, at), Is.InRange(0.25f, 0.85f), "as high as one sits");
+            Assert.Greater(Vector2.Dot((ring - at).normalized, new Vector2(Mathf.Sin(s.facing * Mathf.Deg2Rad), Mathf.Cos(s.facing * Mathf.Deg2Rad))), 0.99f, "looking at the fire");
+        }
     }
 
     static bool Sees(RaisedIsland i, Vector3 from, Vector3 to, bool trunks = true)

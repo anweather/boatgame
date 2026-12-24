@@ -1,28 +1,22 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of players hurting players only when the host lets them (B299; tools/make/net.mjs <folder> 70 local strike), on both copies (-net-test-strike; NetSession adds it): both begin aboard the raft; the host, with the setting off, chops an oar through the joiner's body as its copy shows it (the pole's swing path, PolesHeld.TestSwing) hard enough to knock anyone down; then turns the setting on and chops again. Each copy says the setting and whether the joiner lies knocked down every 2 s; the joiner says each blow it takes.
-public class NetStrikeTest : MonoBehaviour
+public class NetStrikeTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-strike", go => go.AddComponent<NetStrikeTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-strike", go => go.AddComponent<NetStrikeTest>());
 
     public const float OffChopAt = 20f, TurnedOnAt = 30f, OnChopAt = 32f, SaysEvery = 2f, ChopSpeed = 12f, JoinerFrom = 16f, JoinerAfterOn = 2f;
 
     bool offChopped, turnedOn, onChopped, setOff, joinerOff, joinerOn;
     float nextSay, heardOnAt = -1f;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     void Update()
     {
         using var cost = Cost.Of("NetStrikeTest.Update");
         var s = Sailor.Mine;
-        if (Net == null || !Net.IsListening || s == null) return;
+        if (!InSession || s == null) return;
         bool host = Net.IsServer;
         float t = GameClock.Time;
         if (host)
@@ -51,7 +45,7 @@ public class NetStrikeTest : MonoBehaviour
         }
         if (t < nextSay) return;
         nextSay = t + SaysEvery;
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET STRIKE {0} at {1:0.0} s: players hurt players {2}, {3}", host ? "host" : "joiner", t, HostRules.PlayersHurtPlayers ? "on" : "off",
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET STRIKE {0} at {1:0.0} s: players hurt players {2}, {3}", Named(host), t, HostRules.PlayersHurtPlayers ? "on" : "off",
             (host ? "the joiner " + (Joiner() != null ? "here" : "not here") + ", the host " : "") + (s.Knocked.Down ? "knocked down" : "standing")));
     }
 

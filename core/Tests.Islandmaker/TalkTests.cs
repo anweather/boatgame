@@ -53,6 +53,11 @@ public class TalkTests
 
     public static IEnumerable<TalkLine> EveryKind(Person p, TalkTown t, double now)
     {
+        yield return Speech.Shore(p, new ShoreTold { number = 1, at = Vector2.zero, toward = new Vector2(3000f, 4000f), biome = "palms", sign = "a still cloud" }, now, S);
+        yield return Speech.Echo(p, now, S);
+        yield return Speech.Whose(p, "That is Ruma's.", now, S);
+        yield return Speech.Cloth(p, 1, now, S);
+        yield return Speech.Why(p, 1, now, S);
         var graph = new StreetGraph(t, S);
         var ask = SomeAsk(t.place);
         yield return Speech.Greeting(p, now, S);
@@ -154,7 +159,7 @@ public class TalkTests
                 Assert.IsTrue(line.words.Length > 0 || line.gesture != null, $"{v.id} {line.kind} said nothing");
                 kinds.Add(line.kind);
             }
-            CollectionAssert.AreEquivalent(Speech.Every, kinds, v.id);
+            CollectionAssert.AreEquivalent(Speech.Every.Where(k => k != TalkKind.First), kinds, $"{v.id}: only home meets a crew first");
             foreach (TalkSign sign in System.Enum.GetValues(typeof(TalkSign))) Assert.IsTrue(v.weather.ContainsKey(Speech.Key(sign)), $"{v.id} has no {sign}");
             foreach (var k in new[] { "noon", "dusk", "market", "days", "none", "soon" }) Assert.IsTrue(v.by.ContainsKey(k), $"{v.id} has no by {k}");
             foreach (Job j in System.Enum.GetValues(typeof(Job))) Assert.IsTrue(v.jobs.ContainsKey(j.ToString()), $"{v.id} has no word for {j}");
@@ -699,6 +704,7 @@ public class TalkTests
             CollectionAssert.AreEqual(Map(t.GetProperty("by")), v.by, v.id);
             CollectionAssert.AreEqual(List(t.GetProperty("ask")), v.ask, v.id);
             CollectionAssert.AreEqual(List(t.GetProperty("wayFar")), v.wayFar, v.id);
+            Assert.AreEqual((t.GetProperty("shore").GetString(), t.GetProperty("shoreWaits").GetString(), t.GetProperty("shoreEcho").GetString(), t.GetProperty("cloth").GetString()), (v.shore, v.shoreWaits, v.shoreEcho, v.cloth), v.id);
             CollectionAssert.AreEqual(List(t.GetProperty("never")), v.never, v.id);
             foreach (var w in t.GetProperty("weather").EnumerateObject()) CollectionAssert.AreEqual(List(w.Value), v.weather[w.Name], v.id);
             if (CityVoices.Villages.Contains(v)) continue;

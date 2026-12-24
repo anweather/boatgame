@@ -45,6 +45,12 @@ public static class CalvingSlab
 
     public static float Freshness(float since) => since >= 0f ? Mathf.Clamp01(since / 1.5f) * (1f - Mathf.Clamp01(since / Fresh)) : 0f;
 
+    public static float BurstHigh(float big, float fell) => Mathf.Min(70f, 0.6f * big + 0.45f * fell + 8f);
+
+    public static float DomeHigh(float fell) => Mathf.Min(45f, 0.4f * fell + 10f);
+
+    public static float CloudHigh(float fell) => Mathf.Min(90f, 0.6f * fell + 15f);
+
     public static void Begin(CalvingShown s, int seed, double now)
     {
         var c = s.plan;
@@ -92,96 +98,7 @@ public static class CalvingSlab
         s.splashed = new bool[s.blocks.Count];
     }
 
-    public static SlabFacets Facets(int seed, CalvingShown s, in IceCalving.Block b, float[] outward, float[] up, float[] set)
-    {
-        var c = s.plan;
-        int n = Mathf.Max(3, Mathf.RoundToInt((b.y1 - b.y0) / 5f) + 1), columns = Mathf.Max(2, Mathf.RoundToInt((b.x1 - b.x0) / Step) + 1);
-        var front = new Vector3[columns, n];
-        var back = new Vector3[columns, n];
-        var shades = new float[columns];
-        var middle = s.pivot + b.middle;
-        for (int i = 0; i < columns; i++)
-        {
-            float x = Mathf.Lerp(b.x0, b.x1, (float)i / (columns - 1));
-            float face = IceBreaks.Face(seed, x, c.at - 0.01, s.before);
-            shades[i] = IceWall.ColumnAt(seed, x, outward, up, set);
-            for (int j = 0; j < n; j++)
-            {
-                float y = Mathf.Lerp(b.y0, b.y1, (float)j / (n - 1));
-                float o = OutwardAt(outward, up, y);
-                float broken = (j == 0 && b.y0 > s.low + 0.1f) || (j == n - 1 && b.y1 < s.top - 0.1f) ? 1.2f * (Seeded.Unit(seed, i, j, 7593) - 0.5f) : 0f;
-                front[i, j] = new Vector3(x, y + broken, face - o - Proud);
-                back[i, j] = new Vector3(x, y + broken, face - o + c.thick);
-            }
-        }
-        int key = Mathf.RoundToInt(b.x0 * 4f) ^ (Mathf.RoundToInt(b.y0 * 4f) << 12);
-        float Jag(int i, int j, int salt) => Seeded.Unit(seed, key + i * 977, j, salt) - 0.5f;
-        for (int i = 0; i < columns; i++)
-            for (int j = 0; j < n; j++)
-            {
-                bool endI = i == 0 || i == columns - 1, endJ = j == 0 || j == n - 1;
-                var rim = new Vector3(endI ? Jag(i, j, 7597) * 1.8f : 0f, endJ ? Jag(i, j, 7598) * 1.6f : 0f, 0f);
-                if (endI && endJ) rim += new Vector3(i == 0 ? 0.9f : -0.9f, j == 0 ? 0.8f : -0.8f, 0f);
-                front[i, j] += rim + new Vector3(0f, 0f, -Jag(i, j, 7599) * (endI || endJ ? 0.9f : 0.45f));
-                back[i, j] += rim + new Vector3(Jag(i, j, 7600) * 0.8f, Jag(i, j, 7601) * 0.8f, Jag(i, j, 7602) * 0.45f * c.thick);
-            }
-        var points = new List<Vector3>();
-        var paint = new List<Vector3>();
-        var uv = new List<Vector2>();
-        var look = new List<Vector2>();
-        var tris = new List<int>();
-        float rowOf(float y) => Mathf.Lerp(5f, 14f, Mathf.InverseLerp(s.low, s.top, y));
-        void Band(System.Func<int, int, Vector3> at, int count, System.Func<int, int, float> row, float deep)
-        {
-            int start = points.Count;
-            for (int i = 0; i < columns; i++)
-                for (int j = 0; j < count; j++)
-                {
-                    var p = at(i, j);
-                    points.Add(p - middle);
-                    paint.Add(p);
-                    uv.Add(new Vector2(p.x, row(i, j)));
-                    look.Add(new Vector2(deep, shades[i]));
-                }
-            for (int i = 1; i < columns; i++)
-                for (int j = 0; j + 1 < count; j++)
-                {
-                    int a0 = start + (i - 1) * count + j, b0 = start + i * count + j;
-                    tris.Add(a0); tris.Add(a0 + 1); tris.Add(b0);
-                    tris.Add(b0); tris.Add(a0 + 1); tris.Add(b0 + 1);
-                }
-        }
-        bool topOfSlab = b.y1 >= s.top - 0.1f;
-        Band((i, j) => front[i, j], n, (i, j) => rowOf(front[i, j].y), 0f);
-        Band((i, j) => j == 0 ? front[i, n - 1] : back[i, n - 1], 2, (i, j) => topOfSlab ? IceWall.SnowRow + 1f : 8f, topOfSlab ? 0f : 12f);
-        Band((i, j) => back[i, n - 1 - j], n, (i, j) => 8f, 12f);
-        Band((i, j) => j == 0 ? back[i, 0] : front[i, 0], 2, (i, j) => 6f, 12f);
-        for (int side = 0; side < 2; side++)
-        {
-            int i = side == 0 ? 0 : columns - 1, start = points.Count;
-            for (int j = 0; j < n; j++) { points.Add(front[i, j] - middle); paint.Add(front[i, j]); uv.Add(new Vector2(front[i, j].x, 8f)); look.Add(new Vector2(12f, shades[i])); }
-            for (int j = n - 1; j >= 0; j--) { points.Add(back[i, j] - middle); paint.Add(back[i, j]); uv.Add(new Vector2(back[i, j].x, 8f)); look.Add(new Vector2(12f, shades[i])); }
-            for (int k = 1; k + 1 < 2 * n; k++)
-            {
-                if (side == 0) { tris.Add(start); tris.Add(start + k + 1); tris.Add(start + k); }
-                else { tris.Add(start); tris.Add(start + k); tris.Add(start + k + 1); }
-            }
-        }
-        var facets = new List<int>(tris.Count);
-        var fp = new List<Vector3>(tris.Count);
-        var fpaint = new List<Vector4>(tris.Count);
-        var fuv = new List<Vector2>(tris.Count);
-        var flook = new List<Vector2>(tris.Count);
-        foreach (int t in tris)
-        {
-            facets.Add(fp.Count);
-            fp.Add(points[t]);
-            fpaint.Add(new Vector4(paint[t].x, paint[t].y, paint[t].z, -1f));
-            fuv.Add(uv[t]);
-            flook.Add(look[t]);
-        }
-        return new SlabFacets { middle = middle, facets = facets, points = fp, paint = fpaint, uv = fuv, look = flook };
-    }
+    public static SlabFacets Facets(int seed, CalvingShown s, in IceCalving.Block b, float[] outward, float[] up, float[] set) => new CalvingBlockFaces(seed, s, b, outward, up, set).Closed();
 
     public static float OutwardAt(float[] outward, float[] up, float y)
     {

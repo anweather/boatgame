@@ -20,4 +20,4 @@ made-lower-day     12    ship:0.8,-1.2,-6.5     bow        -6   75  -          -
 made-lower-night   22    ship:0.8,-1.2,-6.5     bow        -6   75  -          -   -
 made-lower-water   12    ship:0.8,-1.2,-6.5     bow        -20  75  aboard=5   -   -
 made-hatch         12    ship:0,1.2,-5          bow        -45  70  -          -   -
-made-nest          12    ship:0.4,12,0.2        bow        -50  70  -          -   -
+made-nest          12    ship:0,19.32,1.7       bow        -50  70  -          -   -

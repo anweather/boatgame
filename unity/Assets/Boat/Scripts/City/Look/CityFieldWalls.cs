@@ -77,7 +77,7 @@ public static class CityFieldWalls
         if (recipe == null) return;
         var front = new Vector2(e.y, -e.x);
         var corner = start + front * (BoneFieldWall.Wide * 0.5f);
-        blocks.kits.Add(new CityBlocks.Laid(recipe, new Vector3(corner.x, baseY, corner.y), Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
+        blocks.kits.Add(new CityBlocks.Laid(recipe, new Vector3(corner.x, baseY, corner.y), CityBlocks.Facing(front), false));
         said.runs++;
         said.lengths += lengths;
     }

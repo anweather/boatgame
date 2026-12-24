@@ -76,6 +76,7 @@ public sealed class IslandPlan
     IslandPlan of;
     public IMadeGround made;
     public PlantedIsland planted { get; set; }
+    internal HomesPalms palmsStood;
     public ILaidLand laid;
     public System.Func<Vector2, bool> bare;
     public static System.Func<IslandPlan, Vector2, float, float> VillageWorks;
@@ -84,6 +85,8 @@ public sealed class IslandPlan
     public static System.Func<IslandPlan, Vector2, float, float> VillageWorksDrawnFine;
     public static System.Func<IslandPlan, float> VillageReachOf;
     public static System.Func<IslandPlan, Vector2, bool> VillageStandsOn;
+
+    public static System.Func<IslandPlan, System.Collections.Generic.List<VillageRoof>> VillageRoofsOf;
 
     public float VillageReach => Mathf.Max(villageRound, VillageReachOf?.Invoke(this) ?? 0f);
     [System.ThreadStatic] static bool drawingFine;
@@ -112,6 +115,10 @@ public sealed class IslandPlan
     }
     public KeptGround built;
     public bool outline, coarse;
+    public int farPoints { get; set; }
+    public IslandSmoke smoke { get; set; }
+    public bool birdsWheel { get; set; }
+    public IslandPlan own { get; private set; }
     public static IIslandSource Source
     {
         get => IslandWorld.Current.Source;
@@ -140,6 +147,16 @@ public sealed class IslandPlan
     }
 
     public const int AnySeed = IslandWorld.AnySeed;
+
+    public static float FocusHeight
+    {
+        get => IslandWorld.Current.FocusHeight;
+        set => IslandWorld.Current.FocusHeight = value;
+    }
+
+    public static System.Func<float, float, float> SeenFromAfar;
+
+    public static bool AsksWhoSmokes { get; set; }
 
     public static int FocusSeed
     {
@@ -173,6 +190,20 @@ public sealed class IslandPlan
         return p;
     }
 
+    public IslandPlan WithOwnShape(IslandPlan seenAs)
+    {
+        var p = (IslandPlan)MemberwiseClone();
+        p.own = seenAs;
+        if (seenAs != null) p.smoke = seenAs.smoke;
+        return p;
+    }
+
+    public IslandPlan AsSeenFromAfar => own == null ? this : own.Moved(centre - own.centre);
+
+    public const int FarStandIn = 0, FarOwn = 1, FarCoarse = 2, FarWhole = 3;
+
+    public int FarDetail => outline ? own == null ? FarStandIn : FarOwn : coarse ? FarCoarse : FarWhole;
+
     public IslandPlan Moved(float by) => Moved(new Vector2(by, 0f));
 
     public IslandPlan Moved(Vector2 by)
@@ -191,7 +222,7 @@ public sealed class IslandPlan
 
     public static IslandPlan Home(int worldSeed) => IslandWorld.Current.Home(worldSeed);
 
-    public static IslandPlan MakeHome(int worldSeed)
+    public static IslandPlan MakeKeptHome(int worldSeed)
     {
         {
             var p = new IslandPlan
@@ -215,9 +246,9 @@ public sealed class IslandPlan
         }
     }
 
-    public static IslandPlan MakeGrownHome(int worldSeed, bool places = false, bool planted = false)
+    public static IslandPlan MakeHome(int worldSeed, bool places = false, bool planted = false)
     {
-        var p = MakeHome(worldSeed);
+        var p = MakeKeptHome(worldSeed);
         p.Finished = false;
         var g = new GrownHome((IslandPlan)p.MemberwiseClone());
         p.Grown = g;
@@ -1213,4 +1244,11 @@ public readonly struct IslandExtent
         float ct = Mathf.Cos(turn), st = Mathf.Sin(turn);
         return new Vector2((d.x * ct + d.y * st) / stretch, -d.x * st + d.y * ct);
     }
+}
+
+public struct VillageRoof
+{
+    public Vector2 at;
+    public float turn, wide, deep, foot, eaves, top;
+    public Color colour;
 }

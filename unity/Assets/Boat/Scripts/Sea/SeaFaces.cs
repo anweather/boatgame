@@ -58,6 +58,7 @@ public interface ISwimmer
     bool isActiveAndEnabled { get; }
     Transform transform { get; }
     float Under { get; }
+    bool Aboard { get; }
 }
 
 public interface ISeaHulls

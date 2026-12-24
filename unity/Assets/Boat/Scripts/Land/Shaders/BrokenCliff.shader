@@ -17,6 +17,8 @@ Shader "Boat/Broken Cliff"
         [HideInInspector] _RockParted ("", Vector) = (0, 0, 0, 0)
         [HideInInspector] _RockLined ("", Vector) = (0, 0, 0, 0)
         [HideInInspector] _RockWatered ("", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _GorgeOld ("", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _GorgeDark ("", Vector) = (0, 0, 0, 0)
         [HideInInspector] _RockBand ("", Vector) = (0, 1, 0, 0)
         [HideInInspector] _RockPlace ("", Vector) = (0, 0, 0, 0)
     }
@@ -26,6 +28,10 @@ Shader "Boat/Broken Cliff"
         Cull Off
 
         HLSLINCLUDE
+        #ifdef _ROCK_GORGE_LAYERS
+        #define _ROCK_GORGE 1
+        #define _ROCK_LAYERS 1
+        #endif
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
@@ -37,12 +43,12 @@ Shader "Boat/Broken Cliff"
         #include "BrokenRock.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
-        float4 _RockOld, _RockDark, _RockFresh, _RockSoft, _RockTurf, _RockLaid, _RockBedded, _RockParted, _RockLined, _RockWatered, _RockBand, _RockPlace;
+        float4 _RockOld, _RockDark, _RockFresh, _RockSoft, _RockTurf, _RockLaid, _RockBedded, _RockParted, _RockLined, _RockWatered, _GorgeOld, _GorgeDark, _RockBand, _RockPlace;
         CBUFFER_END
 
         float _SeaLevel, _SeaUnder;
 
-        static const float InsideDark = 0.25, OpenLeast = 0.16, OpenMost = 1.05, UpSky = 0.3, LevelSky = 0.78, FromBelow = 0.14;
+        static const float InsideDark = 0.25, OpenLeast = 0.16, OpenMost = 1.05, UpSky = 0.3, LevelSky = 0.78, FromBelow = 0.14, GorgeLeast = 0.52, GorgeMost = 1.25;
 
         float3 WayOf(float4 way)
         {
@@ -66,6 +72,16 @@ Shader "Boat/Broken Cliff"
             return s;
         }
 
+        #ifdef _ROCK_GORGE
+        BrokenStone GorgeStone()
+        {
+            BrokenStone s = StoneHere();
+            s.old = _GorgeOld.rgb;
+            s.dark = _GorgeDark.rgb;
+            return s;
+        }
+        #endif
+
         #ifdef _ROCK_LAYERS
         RockPage PageHere()
         {
@@ -88,6 +104,8 @@ Shader "Boat/Broken Cliff"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_local_fragment _ STAND_IN_FADES
+            #pragma multi_compile_fragment _ AIR_LOOKS
             #pragma target 4.5
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
@@ -95,7 +113,7 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
-            #pragma multi_compile_local_fragment _ _ROCK_COLUMNS _ROCK_LAYERS
+            #pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_LAYERS _ROCK_GORGE _ROCK_GORGE_LAYERS
             #pragma multi_compile_fragment _ _ROCK_PLAIN
             #include "../../World/Shaders/GroundShade.hlsl"
 
@@ -115,6 +133,11 @@ Shader "Boat/Broken Cliff"
                 float3 local : TEXCOORD2;
                 nointerpolation half3 kind : TEXCOORD3;
                 half open : TEXCOORD4;
+                #ifdef _ROCK_GORGE
+                nointerpolation half plain : TEXCOORD6;
+                half2 damp : TEXCOORD5;
+                half3 shares : TEXCOORD7;
+                #endif
             };
 
             Varyings Vert(Attributes input)
@@ -127,6 +150,12 @@ Shader "Boat/Broken Cliff"
                 o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 o.kind = input.look.rgb;
                 o.open = input.look.a;
+                #ifdef _ROCK_GORGE
+                bool soil = input.look.b > 0.1 && input.look.b < 0.3;
+                o.damp = half2(input.look.r, soil ? 0.5 : input.look.g);
+                o.shares = half3(soil ? input.look.g : 0.0, input.look.b > 0.3 && input.look.b < 0.7 ? 1.0 : 0.0, input.look.b > 0.7 ? 1.0 : 0.0);
+                o.plain = input.way.w < 0.5 ? 1.0 : 0.0;
+                #endif
                 return o;
             }
 
@@ -143,6 +172,17 @@ Shader "Boat/Broken Cliff"
                 float3 at = float3(input.local.x, p.y - _SeaLevel, input.local.z);
                 #ifdef _ROCK_COLUMNS
                 BrokenRock rock = StandingRockOf(StoneHere(), input.local, at, n, look, lies, footprint);
+                #elif defined(_ROCK_GORGE)
+                BrokenRock rock;
+                [branch] if (input.plain > 0.5)
+                {
+                    #ifdef _ROCK_LAYERS
+                    rock = LayeredRockOf(StoneHere(), PageHere(), at, n, look, lies, footprint);
+                    #else
+                    rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
+                    #endif
+                }
+                else rock = GorgeRockOf(GorgeStone(), input.local, at, n, input.damp.r, input.damp.g, input.shares, lies, footprint);
                 #elif defined(_ROCK_LAYERS)
                 BrokenRock rock = LayeredRockOf(StoneHere(), PageHere(), at, n, look, lies, footprint);
                 #else
@@ -151,7 +191,12 @@ Shader "Boat/Broken Cliff"
                 float3 bent = normalize(n - (rock.bump - n * dot(rock.bump, n)));
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 float sunHere = CloudShadow(p.xz) * light.shadowAttenuation;
+                #ifdef _ROCK_GORGE
+                float open = saturate(LevelSky + UpSky * n.y) * lerp(input.plain > 0.5 ? OpenLeast : GorgeLeast, input.plain > 0.5 ? OpenMost : GorgeMost, lies);
+                open = lerp(open, max(open, 0.85), input.plain > 0.5 ? 0.0 : input.shares.z);
+                #else
                 float open = saturate(LevelSky + UpSky * n.y) * lerp(OpenLeast, OpenMost, lies);
+                #endif
                 float facing = (saturate(dot(bent, light.direction)) + LowSunGrazing(bent, light.direction)) * saturate(dot(n, light.direction) * 6.0 + 0.3);
                 float under = saturate(0.3 - n.y * 0.7) * saturate(light.direction.y) * lerp(0.4, 1.0, lies);
                 half3 fromBelow = light.color * (FromBelow * under * CloudShadow(p.xz));
@@ -160,7 +205,13 @@ Shader "Boat/Broken Cliff"
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float glance = 0.03 + 0.3 * pow(1.0 - saturate(dot(bent, view)), 5.0);
                 float gleam = pow(saturate(dot(bent, normalize(light.direction + view))), 40.0) * sunHere * 0.35;
+                #ifdef _ROCK_GORGE
+                float3 smooth = normalize(lerp(n, bent, 0.3));
+                glance = 0.03 + 0.2 * pow(1.0 - saturate(dot(smooth, view)), 5.0);
+                half3 glint = light.color * gleam + SampleSH(reflect(-view, smooth)) * (glance * open);
+                #else
                 half3 glint = light.color * gleam + SampleSH(reflect(-view, bent)) * (glance * open);
+                #endif
                 half3 colour = (rock.colour * lit + glint * rock.wet) * inside;
                 if (_SeaUnder > 0.5)
                 {
@@ -191,6 +242,7 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile_instancing
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #pragma fragment Frag
+            #pragma multi_compile_local_fragment _ STAND_IN_FADES
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float3 _LightDirection;
@@ -236,6 +288,7 @@ Shader "Boat/Broken Cliff"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_local_fragment _ STAND_IN_FADES
             #pragma multi_compile_instancing
 
             struct Attributes
@@ -267,6 +320,7 @@ Shader "Boat/Broken Cliff"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_local_fragment _ STAND_IN_FADES
             #pragma multi_compile_instancing
 
             struct Attributes

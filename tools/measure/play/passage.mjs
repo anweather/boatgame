@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { startGame, stopGames } from '../../lib/machine.mjs';
+import { startGame, stopGames, oldGame, playing } from '../../lib/machine.mjs';
 import { take } from '../../lib/lock.mjs';
 
 const usage = 'node tools/measure/play/passage.mjs <folder> [--ship] [--to <n>] [--rate | --film] [--frames <n>] [--size 1920x1080] [--minutes 200] [--game <a copy of the build exe>]';
@@ -20,7 +20,7 @@ mkdirSync(folder, { recursive: true });
 rmSync(log, { force: true });
 await take('passage.mjs');
 const asked = ['-passage', folder, ...(args.includes('--ship') ? ['-passage-ship'] : []), ...(flag('--to', '') ? ['-passage-to', flag('--to', '')] : []), ...(args.includes('--rate') ? ['-passage-rate'] : []), ...(film ? ['-passage-film'] : []), ...(frames ? ['-passage-frames', frames] : [])];
-const child = startGame(['-made-islands', '-aboard', ...asked, '-logFile', log, '-screen-width', width, '-screen-height', height, '-screen-fullscreen', '0'], { saves: args.includes('--ship') ? 'passage-ship' : 'passage', ...(flag('--game', '') ? { game: path.resolve(flag('--game', '')) } : {}) });
+const child = startGame(playing(oldGame, ['-made-islands', '-aboard', ...asked, '-logFile', log, '-screen-width', width, '-screen-height', height, '-screen-fullscreen', '0']), { saves: args.includes('--ship') ? 'passage-ship' : 'passage', ...(flag('--game', '') ? { game: path.resolve(flag('--game', '')) } : {}) });
 const began = Date.now();
 let text = '';
 let shown = 0;

@@ -308,6 +308,7 @@ public partial class RobotBody : MonoBehaviour
         }
         hands[0] = left;
         hands[1] = right;
+        for (int i = 0; i < 2; i++) (palmUp[i], palmAsked[i]) = (hands[i].HasValue ? palmAsked[i] : null, null);
         for (int i = 0; i < 2; i++) (grasped[i], asked[i]) = (hands[i].HasValue ? asked[i] : default, default);
         if (AsPerson) Settled();
         posedEyes = eyes;
@@ -317,7 +318,19 @@ public partial class RobotBody : MonoBehaviour
         laid = false;
     }
 
-    readonly Vector3?[] hands = new Vector3?[2];
+    readonly Vector3?[] hands = new Vector3?[2], palmUp = new Vector3?[2], palmAsked = new Vector3?[2];
+    readonly Quaternion[] palmBody = new Quaternion[2];
+
+    public void OpensPalm(int i, Vector3 up, Quaternion body) => (palmAsked[i], palmBody[i]) = (up, body);
+
+    bool LaysPalm(int i)
+    {
+        if (palmUp[i] is not { } up || middle[i] == null || index[i] == null || little[i] == null) return false;
+        var along = middle[i].position - hand[i].position;
+        var facing = BodyPose.PalmFacing(i, along, index[i].position - little[i].position);
+        hand[i].rotation = OpenPalm.Turned(along, facing, OpenPalm.Fingers(i, palmBody[i], up), up) * hand[i].rotation;
+        return true;
+    }
 
     readonly Vector3[] shoulderFromEyes = { new(-0.18f, -0.2f, -0.26f), new(0.18f, -0.2f, -0.26f) };
     Vector3 posedEyes;
@@ -414,6 +427,7 @@ public partial class RobotBody : MonoBehaviour
             var bend = -transform.up + transform.right * (0.6f * side) - transform.forward * 0.3f;
             if (HoldsBar(i, to.Value, bend, side)) continue;
             Reach(upperArm[i], lowerArm[i], hand[i], to.Value, bend);
+            if (LaysPalm(i)) continue;
             if (Deck != null && lowerArm[i] != null && Deck.Look.CrossBeamTopOver(lowerArm[i].position) + ElbowRound > lowerArm[i].position.y)
                 Reach(upperArm[i], lowerArm[i], hand[i], to.Value, transform.right * side + transform.up * 0.3f - transform.forward * 0.3f);
         }
@@ -431,6 +445,13 @@ public partial class RobotBody : MonoBehaviour
         if (Deck == null) return;
         var p = Deck.transform.InverseTransformPoint(transform.position);
         if (p.y < DeckFloor) transform.position = Deck.transform.TransformPoint(new Vector3(p.x, DeckFloor, p.z));
+    }
+
+    float DeckAhead(Vector3 from, int down)
+    {
+        if (Deck == null) return float.PositiveInfinity;
+        var foot = DeckUnder.InverseTransformPoint(from + posedFacing * Vector3.right * (down == 0 ? LowGrip.FootAside : -LowGrip.FootAside));
+        return AboardSums.DeckAhead(foot, DeckUnder.InverseTransformDirection(posedFacing * Vector3.forward), Deck.design.beam * 0.5f, Deck.Look.EndsAt(foot.x));
     }
 
     public const float FootOverSole = 0.11f, HeadRound = 0.12f, ChestRound = 0.14f, ShoulderRound = 0.08f, ElbowRound = 0.05f, ShinRound = 0.06f;

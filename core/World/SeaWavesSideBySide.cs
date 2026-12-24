@@ -7,7 +7,7 @@ public sealed partial class SeaWaves
 {
     partial void SampleSideBySide(UnityEngine.Vector3[] places, int n, float[] height, UnityEngine.Vector3[] velocity, float level, ref bool sampled)
     {
-        if (n == 0 || bend != null || storms != null || !Vector.IsHardwareAccelerated) return;
+        if (n == 0 || bend != null || storms != null || windShadow != null || !Vector.IsHardwareAccelerated) return;
         float seam = SeamShare(atX + places[0].x);
         for (int p = 0; p < n; p++)
         {

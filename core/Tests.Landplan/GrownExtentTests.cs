@@ -1,5 +1,6 @@
 // The size an island tells its readers (C154): every island but the grown home tells today's numbers, field for field, so nothing moves with the switch off; the grown home tells its true peak, an extent that holds all its land and reef though it is longer than wide with the village on its east point, and the bench's view under the reef lands in its lagoon, not on its ridge.
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -13,7 +14,7 @@ public class GrownExtentTests
     {
         lock (grown)
         {
-            if (!grown.TryGetValue(seed, out var plan)) grown[seed] = plan = IslandPlan.MakeGrownHome(seed);
+            if (!grown.TryGetValue(seed, out var plan)) grown[seed] = plan = IslandPlan.MakeHome(seed);
             return plan;
         }
     }
@@ -32,19 +33,19 @@ public class GrownExtentTests
     }
 
     [Test]
-    public void EveryIslandButTheGrownHomeTellsTodaysNumbers()
+    public void EveryIslandButTheHomeTellsItsFieldsNumbers()
     {
         var world = new IslandWorld();
         var near = new List<IslandPlan>();
         foreach (int seed in new[] { 1, 2, 6, 13 })
         {
-            var home = world.Home(seed);
+            var home = IslandPlan.MakeKeptHome(seed);
             SameAsItsFields(home, $"seed {seed}: home");
             SameAsItsFields(home.Moved(World.Around), $"seed {seed}: home a world away");
             SameAsItsFields(world.Wreck(seed), $"seed {seed}: the wreck cay");
             SameAsItsFields(world.Forest(seed), $"seed {seed}: the forest island");
             world.Near(seed, World.HomeCentre, 20000f, near);
-            foreach (var p in near) SameAsItsFields(p, $"seed {seed}: the island at {p.centre}");
+            foreach (var p in near.Where(p => p.Grown == null)) SameAsItsFields(p, $"seed {seed}: the island at {p.centre}");
             var e = home.Extent;
             float b = (home.gapBearing + 180f) * Mathf.Deg2Rad;
             var dir = new Vector2(Mathf.Sin(b), -Mathf.Cos(b));
