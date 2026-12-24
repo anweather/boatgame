@@ -12,7 +12,7 @@ using UnityEngine;
 public class StartsQuicklyTests
 {
     const int Jungle = 537591792;
-    const string Rock = "bcd5a4ab51c3f809";
+    const string Rock = "dfbfd79a5b12c63f";
     const double MegabytesThrough = 3868, TimesThePlainSum = 61;
     const int BlocksFathomed = 17952, TilesHeld = 4157;
 
@@ -122,7 +122,7 @@ public class StartsQuicklyTests
         Assert.IsFalse(first.Of<BrokenCliffsStep.Made>().read);
         Assert.AreEqual(Rock, PrintOf(first));
         var files = Directory.GetFiles(folder, "*" + RockKept.Extension);
-        Assert.AreEqual(2, files.Length, "the rock and the woods");
+        Assert.AreEqual(1, files.Length, "the rock; a big island's woods are made anew");
         TestContext.Out.WriteLine($"{files.Sum(f => new FileInfo(f).Length) / 1e6:0.0} MB kept");
         var second = Raised(plan);
         Assert.IsTrue(second.Of<BrokenCliffsStep.Made>().read);

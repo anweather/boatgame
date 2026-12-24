@@ -60,7 +60,7 @@ public class IslandPlantsTests
         return island;
     }
 
-    static List<PlantedPiece> PiecesOf(RaisedIsland island) => island.Of<IslandPlantsStep.Made>().planting.pieces;
+    static List<PlantedPiece> PiecesOf(RaisedIsland island) => IslandPlantsStep.Whole(island);
 
     static bool Mark(IslandPlant k) => k is IslandPlant.Cairn or IslandPlant.StepLog or IslandPlant.LaidBranch;
 
@@ -216,7 +216,7 @@ public class IslandPlantsTests
                 if (at.weather > 0.6f) toIt++;
                 if (at.weather < 0.2f) inLee++;
             }
-        foreach (var p in planting.pieces)
+        foreach (var p in PiecesOf(island))
         {
             if (p.kind is not (IslandPlant.Strewn or IslandPlant.StrewnMore or IslandPlant.StormLeft)) continue;
             float weather = planting.At(p.Local).weather;

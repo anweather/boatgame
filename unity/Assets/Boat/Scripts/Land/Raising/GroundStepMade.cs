@@ -144,7 +144,7 @@ public sealed partial class GroundStep : RaisingStep
         if (big) LetGo(island);
     }
 
-    public static bool Big(IslandPlan plan) => plan.planted is { thinned: true };
+    public static bool Big(IslandPlan plan) => plan.planted is { bySquares: true };
 
     static void LetGo(RaisedIsland island)
     {

@@ -54,7 +54,7 @@ public sealed partial class IslandPlantStand
         return Matrix4x4.TRS(p.at, turn, new Vector3(p.size, p.high, p.size));
     }
 
-    public static Laid Lay(List<PlantedPiece> pieces)
+    public static Laid Lay(List<PlantedPiece> pieces, Vector3 centre = default)
     {
         var laid = new Laid();
         var bySquare = new Dictionary<long, Patch>();
@@ -69,10 +69,18 @@ public sealed partial class IslandPlantStand
             int slot = Slot(p.kind, p.shape);
             laid.slots.Add(slot);
             if (!patch.kinds.TryGetValue(slot, out var list)) patch.kinds[slot] = list = new List<Matrix4x4>();
-            list.Add(Place(p));
+            var place = Place(p);
+            place.m03 += centre.x;
+            place.m23 += centre.z;
+            list.Add(place);
             float reach = IslandPlantShapes.ReachOf(p.kind) * p.size;
             patch.low = Vector3.Min(patch.low, p.at - new Vector3(reach, 1f, reach));
             patch.high = Vector3.Max(patch.high, p.at + new Vector3(reach, reach * 2f, reach));
+        }
+        foreach (var patch in laid.patches)
+        {
+            patch.low += centre;
+            patch.high += centre;
         }
         return laid;
     }

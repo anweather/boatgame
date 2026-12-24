@@ -5,3 +5,5 @@ LandPlan/KnownTiles.cs is read by every worker at once through ConcurrentDiction
 LandPlan/RockKept.cs keeps what was worked out in files beside the game, and a page has no files of its own
 LandPlan/WorkKept.cs names those files by the game's own assemblies, read through reflection
 LandPlan/HomesPalms.cs lets several workers wait for one that stands the palms, and reads them from files; a page has one thread and no files
+LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and a page has one thread
+LandPlan/PlantSquares.cs asks the island's planting, which reads the grown home's ground through Span<float>
