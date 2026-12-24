@@ -34,10 +34,11 @@ public sealed class Legends : MonoBehaviour
     readonly Dictionary<RaisedIsland, Here> here = new();
     readonly List<RaisedIsland> gone = new();
     readonly TreadSquare tread = new();
-    readonly byte[] cookieCells = new byte[RocCookie.Size * RocCookie.Size];
+    readonly RocCookieAhead picture = new(work => LowWork.First(work));
     Material material;
     MaterialPropertyBlock block;
     Texture2D cookie, treadShown;
+    RocPassing pictured;
     Light shaded;
     double was;
     float treadAgain;
@@ -114,6 +115,7 @@ public sealed class Legends : MonoBehaviour
             if (!Ready(h, now)) continue;
             Streak(h);
             if (h.passing != null && now > h.passing.begins && now < h.passing.ends) shadowed = h;
+            else if (shadowed == null && RocCookieAhead.Due(h.passing, now)) Picture(h, now);
             if (h.track != null && now >= h.track.begins && now < h.track.ends) trodden = h;
             Heard(h, now, eye);
         }
@@ -218,7 +220,7 @@ public sealed class Legends : MonoBehaviour
         float strength = p.Strength(now);
         GreatShadowShown.Lies(p.Numbers(now, h.plan.centre));
         var drawn = LegendIsle.Drawn(h.raised);
-        var onGround = p.CentreOnGround(now, at => Mathf.Abs(at.x) < h.plan.half && Mathf.Abs(at.y) < h.plan.half ? drawn(at) : 0f);
+        var onGround = OnGround(h, now, drawn);
         TreadShown.Rushes(h.plan.centre + onGround, strength, p.way, new Vector3(p.rushWide, p.rushAhead, p.rushBehind));
         var light = RenderSettings.sun;
         if (light == null) return;
@@ -229,13 +231,38 @@ public sealed class Legends : MonoBehaviour
             shaded = light;
         }
         var t = light.transform;
-        RocCookie.Fill(p, now, Mathf.Clamp(drawn(onGround), 0f, p.birdHigh * 0.5f), t.right, t.up, cookieCells);
-        cookie.SetPixelData(cookieCells, 0);
-        cookie.Apply(false, false);
+        if (picture.Look(p, now, SeenAt(p, drawn, onGround), t.right, t.up, GameClock.Scripted))
+        {
+            cookie.SetPixelData(picture.Cells, 0);
+            cookie.Apply(false, false);
+            pictured = p;
+        }
+        if (pictured != p)
+        {
+            light.cookie = null;
+            return;
+        }
         var data = light.GetUniversalAdditionalLightData();
         data.lightCookieSize = Vector2.one * RocCookie.Width(p);
         data.lightCookieOffset = RocCookie.Offset(new Vector3(h.plan.centre.x + atSea.x, 0f, h.plan.centre.y + atSea.y), t.position, t.right, t.up);
         light.cookie = cookie;
+    }
+
+    static Vector2 OnGround(Here h, double now, System.Func<Vector2, float> drawn) => h.passing.CentreOnGround(now, at => Mathf.Abs(at.x) < h.plan.half && Mathf.Abs(at.y) < h.plan.half ? drawn(at) : 0f);
+
+    static float SeenAt(RocPassing p, System.Func<Vector2, float> drawn, Vector2 onGround) => Mathf.Clamp(drawn(onGround), 0f, p.birdHigh * 0.5f);
+
+    void Picture(Here h, double now)
+    {
+        var light = RenderSettings.sun;
+        if (light == null) return;
+        var p = h.passing;
+        var drawn = LegendIsle.Drawn(h.raised);
+        double begins = System.Math.Max(now, p.begins);
+        if (!picture.Look(p, begins, SeenAt(p, drawn, OnGround(h, begins, drawn)), light.transform.right, light.transform.up, GameClock.Scripted)) return;
+        cookie.SetPixelData(picture.Cells, 0);
+        cookie.Apply(false, false);
+        pictured = p;
     }
 
     static void Unshaded()
