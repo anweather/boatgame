@@ -14,7 +14,7 @@ public sealed class PoolStone
     public const byte Wall = 0, Floor = 1, Slope = 2, Crag = 3;
     public const float Tile = 16f;
     static readonly float[] Arcs = { 3f, 1.8f, 0.8f, 0.42f };
-    static readonly int[] Least = { 14, 18, 26, 34 }, Rows = { 2, 2, 5, 8 }, TileParts = { 3, 5, 10, 16 };
+    static readonly int[] Least = { 9, 18, 26, 34 }, Rows = { 1, 2, 5, 8 }, TileParts = { 3, 5, 10, 16 };
     const float DryWall = 0.24f;
     static readonly float[] Insets = { 0.1f, 0.24f, 0.4f, 0.8f, 1.5f };
 
@@ -74,7 +74,7 @@ public sealed class PoolStone
 
     public void Basin(PoolIsle isle, PoolBasin b, int fine)
     {
-        int fromCorner = corners.Count, fromTri = tris.Count, n = Parts(b, fine), rows = Rows[fine], insets = fine < 2 ? 2 : Insets.Length;
+        int fromCorner = corners.Count, fromTri = tris.Count, n = Parts(b, fine), rows = Rows[fine], insets = fine == 0 ? 1 : fine == 1 ? 2 : Insets.Length;
         var drop = new float[n];
         var edge = new float[n];
         var to = new Vector2[n];

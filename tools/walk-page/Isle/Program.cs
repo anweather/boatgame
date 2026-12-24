@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using UnityEngine;
 
-// A strange island told in plain files for the walk page's maker, from a clone that plants them (feature/202-ashore-strange until it is merged): `isletold <folder> <seed> <key> [box=x0,z0,x1,z1] [way=x,z;x,z... (a path worn before anything is planted, so that all keeps off it)] [worn=... (one worn after, past what stands there: only the low things on it go)] [gorge (its worn gorge and broken cliffs too: GorgeTold)]` writes isle.json (where its landing, trail, view, hearth and shore are), ground.bin (heights a metre apart), fine.bin and wide.bin (each cell's colour, and how much grass, half a metre apart in the box one walks in and two metres apart over all of it), rocks.bin (its rocks' faces) and flora.json with flora-shapes.bin and flora-places.bin (every plant's shapes at three levels with a colour a corner, and where each stands). Every place in metres from the island's corner.
+// A strange island told in plain files for the walk page's maker, from a clone that plants them (feature/202-ashore-strange until it is merged): `isletold <folder> <seed> <key> [box=x0,z0,x1,z1] [way=x,z;x,z... (a path worn before anything is planted, so that all keeps off it)] [worn=... (one worn after, past what stands there: only the low things on it go)] [gorge (its worn gorge and broken cliffs too: GorgeTold)] [pools=<seed> (an island of pools and its stone and water instead of the world's island: PoolTold)]` writes isle.json (where its landing, trail, view, hearth and shore are), ground.bin (heights a metre apart), fine.bin and wide.bin (each cell's colour, and how much grass, half a metre apart in the box one walks in and two metres apart over all of it), rocks.bin (its rocks' faces) and flora.json with flora-shapes.bin and flora-places.bin (every plant's shapes at three levels with a colour a corner, and where each stands). Every place in metres from the island's corner.
 public static class Program
 {
     const float Step = 1f, Fine = 0.5f, Wide = 2f;
@@ -38,12 +38,17 @@ public static class Program
             BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
         }
 #endif
+        if (args.FirstOrDefault(a => a.StartsWith("pools=")) is { } pooled) return PoolTold.Isle(folder, int.Parse(pooled.Substring(6)), args, Told);
         var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == key);
         var source = MadeIslands.Use();
         source.Only = key;
         var into = new List<IslandPlan>();
         source.In(seed, placed.i, placed.j, into);
-        var plan = into[0];
+        return Told(folder, into[0], seed, key, args, worn_);
+    }
+
+    static int Told(string folder, IslandPlan plan, int seed, int key, string[] args, bool worn_)
+    {
         var island = new RaisedIsland(plan, seed);
         float edge = Mathf.Floor(plan.half / Wide) * Wide - Wide;
         List<Vector2> Asked(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?.Substring(name.Length + 1).Split(';').Select(p => p.Split(',')).Select(p => new Vector2(float.Parse(p[0]) - edge, float.Parse(p[1]) - edge)).ToList();
@@ -169,7 +174,8 @@ public static class Program
 #if GORGE
         if (worn_)
         {
-            GorgeTold.Write(folder, island, corner, size, p => { var (c, grass) = At(p, false); return (c.gamma, grass); });
+            if (island.Of<BrokenCliffsStep.Made>().rock is PoolCliffs pools_) PoolTold.Write(folder, island, pools_, corner);
+            else GorgeTold.Write(folder, island, corner, size, p => { var (c, grass) = At(p, false); return (c.gamma, grass); });
             if (args.Contains("rockonly")) return 0;
         }
 #endif

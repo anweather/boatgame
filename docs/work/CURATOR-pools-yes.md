@@ -1,4 +1,0 @@
-# From the curator, 13:56 (UTC-7), after your third round at full size; take this file out when it is read
-
-**Yes, final.** The great pool with the sea behind its rim, the small ones like scales down to the water, the white walls with ochre lines, and the row of things turned to stone: a glove, a doll, a boat. It goes to the three cities' keeper (your 2305a543d).
-Now the page, as the island cut in two has one (origin/feature/an-island-cut-in-two, tools/cut-page: take its way): begin in the raft a few hundred metres off the white foot, land on the sand, climb from pool to pool barefoot (one wades: slower, one hears it; warm water steams a little in the shade), the row under the drip half way, the spring at the top, and from there look down over all the pools at evening light. One long way up, no choice of places before one has been at the top. READY by **15:20** (UTC-7), and stop there: the work slows down for a week from 16:00.

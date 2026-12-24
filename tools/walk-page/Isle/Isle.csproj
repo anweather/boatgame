@@ -14,7 +14,7 @@
     <DefineConstants>$(DefineConstants);GORGE</DefineConstants>
   </PropertyGroup>
   <ItemGroup Condition="!Exists('$(Isles)/unity/Assets/Boat/Scripts/LandPlan/Gorge/GorgeRock.cs')">
-    <Compile Remove="GorgeTold.cs" />
+    <Compile Remove="GorgeTold.cs;PoolTold.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(Isles)/core/World/World.csproj" />

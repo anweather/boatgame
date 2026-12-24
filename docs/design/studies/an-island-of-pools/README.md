@@ -77,6 +77,18 @@ I found no trustworthy figure for how wide the real pools are; the 3 to 40 m are
 
 **What ours lacks beside them:** dead trees standing in the dry terraces; close by, a thread of water still has a hard, ragged edge.
 
+## Walk it in the browser
+
+Branch `pages/pools`: one long way up, some nine minutes. One begins on a raft 330 m off (left alone she is in after 100 s; Shift hurries), steps on to the sand, wades and climbs from pool to
+pool (water slows the feet and is heard), passes the row under the drip and comes to the spring; from the highest rim one looks down over all the pools as evening comes. Places and the hour can
+be chosen only once one has been up. The stone, the water's places and the way are the game's own; the raft, the light, the trees and the hours are the page's.
+How it is made: `tools/walk-page/README.md`, "The pools".
+
+- The page's own body walks the whole way in a test, and on the stone: that test first found holes in the drawn stone, one 30 m deep, that the game would have had too. They are closed and held by tests.
+- Every shader draws by Windows' own way of drawing (`windows.mjs`: 27 of 27). **Not tried on a real computer or phone by anybody.** On a phone it opens at 0.23 to 0.25 million triangles and
+  reaches 0.33 million looking down from the top.
+- The row hangs near the top (162 of 173 m), by the highest wall one can stand under, not half way.
+
 ## What one does there: hang something under the drip
 
 By the highest wall one can stand under, beside the way up, a pole lies on two forked posts with five pegs. A sandal, a small boat and a doll have hung there so long that they are
@@ -120,7 +132,7 @@ it ochre. The walls at the landing go down to the sand, and the lowest pools lie
 | Trees | The island maker's own wood, some 19,000, none on the stone or the landing: the way of the island of spires |
 | From afar | `PoolFar`: a pale sheet, the fronts of its basins and the cliff, 36,000 to 54,000 triangles, as far off as every island is seen (40 km) |
 
-**What it costs to draw** (seed 1): the whole slope at its coarsest is 0.34 million triangles, at 2 m 0.59 million, and only what lies within 380 m is drawn so.
+**What it costs to draw** (seed 1): the whole slope at its coarsest is 0.18 million triangles (0.26 on seed 419), at 2 m 0.59 million, and only what lies within 380 m is drawn so.
 On seed 419 the water is 0.34 million more and the threads 0.32 million if all of them were drawn. Half way up, with 1 m and half-metre stone round the eye, the stone is
 more than its 2 m sum. I have not measured what the game would draw there, nor a frame, so the million of the great spire island is **not proved to be kept**.
 
@@ -148,8 +160,9 @@ What they agree is wrong:
 - The rock of the hill above the wood is the bench's paint; in the game it is the island's own ground, which nobody has seen at these slopes.
 - The layered cliffs of `look/1660-every-cliff-in-flows` are not merged: the cliff with the cleft has beds of its own.
 - Haze that lies low is brief 422's; these pictures have today's.
+- `sheet.jpg` was drawn just before the holes were closed and the coarsest stone made lighter; from 1 km it looks the same, at the landing one gap between two walls is closed since.
 
-**Next:** the page to walk it, then hanging a thing in play, the leaf, dead trees in the dry terraces.
+**Next:** hanging a thing in play, the leaf, dead trees in the dry terraces.
 
 ## Made again
 

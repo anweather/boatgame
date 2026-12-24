@@ -138,7 +138,7 @@ public static class GorgeTold
 
     static object Said(FallsShape.Piece p) => new { corners = p.at.Count, tris = p.tris.Count / 3 };
 
-    static void Piece(string folder, string name, FallsShape.Piece p, Vector3 shift)
+    internal static void Piece(string folder, string name, FallsShape.Piece p, Vector3 shift)
     {
         using var w = new BinaryWriter(File.Create(Path.Combine(folder, $"gorge-{name}.bin")));
         var columns = new List<Func<int, float>> { k => p.at[k].x + shift.x, k => p.at[k].y, k => p.at[k].z + shift.z, k => p.uv[k].x, k => p.uv[k].y, k => p.more[k].x, k => p.more[k].y, k => p.more[k].z, k => p.more[k].w, k => p.tint[k].r, k => p.tint[k].g, k => p.tint[k].b, k => p.tint[k].a };

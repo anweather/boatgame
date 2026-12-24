@@ -185,6 +185,19 @@ node --test tools/walk-page/gorge.test.mjs   # the whole walk, the fall through 
 `page/gorge.js` lays the rock a chunk at a time at the game's four finenesses (nearer in on a phone), has the ground leave off where the rock begins, says how high the fresh water stands
 where the body is, and walks one over the bridge by the game's `RopeBridge` and `BridgeCrew` (`page/rules.js`), friends' feet too. `echoes` in `places.json` is where sound echoes.
 
+## The pools
+
+`the-pools` is an island of pools (`docs/design/studies/an-island-of-pools/`), told by the same tool with `pools=1` (`Isle/PoolTold.cs`), drawn by `page/gorge.js` with the game's `PoolRock.hlsl` and `PoolWater.hlsl`:
+
+```sh
+node tools/walk-page/isle.mjs <bin>/isletold.dll the-pools
+node tools/walk-page/make.mjs --only the-pools --again
+node --test tools/walk-page/pools.test.mjs tools/walk-page/barefoot.test.mjs   # the body goes all the way up, on the stone; the raft comes in, is held off, one steps ashore; the hours
+node tools/walk-page/pools-page.mjs                                            # the page of its own, build/pools-page/; --publish "what changed" lays it on pages/pools, that branch only
+```
+
+`page/barefoot.js` is the one long way: the raft (`raftshape.js`, from the page of the island cut in two), wading, the hour that goes with one's height, what may be chosen once one has been up.
+
 ## A new place's page
 
 1. Its line in the list of places (`PlaceList`) and its study's `views.json` with lights, as the kit bench needs them.

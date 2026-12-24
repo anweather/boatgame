@@ -1,4 +1,4 @@
-// Turns the worn gorge's shaders as the game has them (Land/Shaders: BrokenCliff with GorgeRock, GorgeWater, GorgeFalls, FallsMist, GorgeThings) into the page's own language and writes page/gorgeshaders.js: the fragment's sums word for word, with the page's sun, sky, shadow and air handed in where Unity's stood; the corners' half is page/gorge.js's own. Run it after a change to one of those files; hlsl.test.mjs says when the two are not the same. Usage: node tools/walk-page/hlsl.mjs
+// Turns the worn gorge's shaders as the game has them (Land/Shaders: BrokenCliff with GorgeRock, GorgeWater, GorgeFalls, FallsMist, GorgeThings; the islands of pools' PoolRock and PoolWater) into the page's own language and writes page/gorgeshaders.js: the fragment's sums word for word, with the page's sun, sky, shadow and air handed in where Unity's stood; the corners' half is page/gorge.js's own. Run it after a change to one of those files; hlsl.test.mjs says when the two are not the same. Usage: node tools/walk-page/hlsl.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,10 +34,11 @@ const passOf = (file, n = 0) => read(file).split('HLSLPROGRAM')[n + 1].split('EN
 export function made() {
   let cliff = passOf('BrokenCliff.shader');
   cliff = without(without(cliff, /struct Attributes/), /Varyings Vert\(/);
-  const shared = read('BrokenCliff.shader').split('HLSLINCLUDE')[1].split('ENDHLSL')[0], Consts = shared.match(/static const float InsideDark[^;]*;/)[0], stone = shared.slice(shared.indexOf('BrokenStone StoneHere()'));
+  const shared = read('BrokenCliff.shader').split('HLSLINCLUDE')[1].split('ENDHLSL')[0], Consts = shared.match(/static const float [^;]*;/g).join('\n'), stone = shared.slice(shared.indexOf('BrokenStone StoneHere()'));
   const rock = `${read('BrokenRock.hlsl').replace(/#include "GorgeRock.hlsl"/, read('GorgeRock.hlsl').replace(/\$/g, '$$$$'))}\n${Consts}\n${stone}\n${cliff}`;
+  const pooled = `${['BrokenRock', 'BrokenStone'].map((n) => read('BrokenRock.hlsl').match(new RegExp(`struct ${n}\\s*{[^}]*};`))[0]).join('\n')}\n${read('PoolRock.hlsl')}`, pools = `${pooled}\n${Consts}\n${stone}\n${cliff}`;
   const plain = (file, n) => without(without(passOf(file, n), /struct Attributes/), /Varyings Vert\(/);
-  return { rock: glsl(rock), water: glsl(plain('GorgeWater.shader')), falls: glsl(plain('GorgeFalls.shader')), mist: glsl(plain('FallsMist.shader')), things: glsl(plain('GorgeThings.shader')) };
+  return { rock: glsl(rock), water: glsl(plain('GorgeWater.shader')), falls: glsl(plain('GorgeFalls.shader')), mist: glsl(plain('FallsMist.shader')), things: glsl(plain('GorgeThings.shader')), pools: glsl(pools), poolwater: glsl(`${pooled}\n${read('PoolWater.hlsl')}\n${plain('PoolWater.shader')}`) };
 }
 
 export const written = () => `// The worn gorge's shaders as the game has them, turned by tools/walk-page/hlsl.mjs and never changed here.\n${Object.entries(made()).map(([k, v]) => `export const ${k} = ${JSON.stringify(v)};\n`).join('')}`;

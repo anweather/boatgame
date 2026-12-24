@@ -13,6 +13,7 @@ import { Finds } from './finds.js';
 import { Evening, goneAt } from './evening.js';
 import { Falls, Lift, Outward, turnsTo } from './peak.js';
 import { Sits } from './sits.js';
+import { Barefoot } from './barefoot.js';
 import './sound.js';
 import './talk.js';
 
@@ -144,6 +145,7 @@ async function enter(place, from = null, skips = false) {
     state.nights = !!(sets || town.facts.nights);
     drawn.lift = town.facts.peak && !from ? new Lift(town.facts.peak) : null;
     state.rides = null;
+    begins(town, place);
     if (drawn.lift) {
       state.rides = { yaw: state.yaw, pitch: state.pitch };
       Object.assign(state, { yaw: Outward[0], pitch: Outward[1] });
@@ -162,6 +164,7 @@ async function enter(place, from = null, skips = false) {
     if (skips) been();
     shown('been', place.key === 'the-cay' && !!voyage?.morning?.quiet && kept('been') === '1');
     if (voyage?.morning?.quiet) $('hint').textContent = '';
+    else if (state.trip) $('hint').textContent = touch ? 'The wind takes you in. Left thumb steers, forward hurries; right thumb looks' : 'The wind takes you in. A and D steer, Shift hurries, drag or click to look';
     else $('hint').textContent = state.wakes ? (touch ? 'Left thumb gets you up, right thumb looks' : 'W A S D gets you up, drag or click to look') : touch ? 'Left thumb walks, right thumb looks, two fingers wave' : 'W A S D to walk, drag or click to look, Shift to run, Space to jump, F to wave, C to sit';
     shown('hint', true);
     clearTimeout(state.hinting);
@@ -172,6 +175,49 @@ async function enter(place, from = null, skips = false) {
     shown('trouble', true);
     console.error(e);
   }
+}
+
+function begins(town) {
+  const way = town.facts.gorge?.trip, been = kept('pools top') === '1';
+  state.trip = way ? new Barefoot(town, way, { touch, been }) : null;
+  for (const id of ['others', 'company', 'same-row']) $(id).hidden = !!way;
+  $('trip').hidden = !way;
+  document.body.classList.toggle('trip', !!way && !been);
+  if (!way) return;
+  state.t = state.want = state.trip.hour(0);
+  state.yaw = state.trip.yaw;
+  state.pitch = 0.05;
+}
+
+function goesTo(name) {
+  const { trip } = state, { way } = trip, to = { row: [way.rowEye, way.row], top: [way.rim, way.rim.map((v, i) => 2 * v - way.source[i])] }[name];
+  shown('panel', false);
+  Object.assign(state, { sat: null, climb: null, ladder: null, falls: null });
+  trip.free = true;
+  if (!to) {
+    Object.assign(state, { trip: new Barefoot(drawn.town, way, { touch, been: true }) });
+    state.trip.free = true;
+    return void Object.assign(state, { yaw: state.trip.yaw, pitch: 0.05 });
+  }
+  trip.afloat = false;
+  body.set(to[0][0], to[0][1] + 0.3, to[0][2]);
+  for (const c of solid.near(to[0][0], to[0][2], 3)) drawn.near(c, solid);
+  Object.assign(state, { high: body.at[1], yaw: Math.atan2(to[1][0] - to[0][0], to[1][2] - to[0][2]), pitch: name === 'top' ? -0.35 : 0 });
+}
+
+function sailsIn(dt, vx, vz, runs) {
+  const { trip } = state, k = state.keys, side = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0) + (state.stick ? Math.max(-1, Math.min(1, (state.stick.x - state.stick.x0) / 60)) : 0), dragged = state.stick ? (state.stick.y0 - state.stick.y) / 60 : 0;
+  const ahead = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) + dragged, [bx, bz] = trip.fwd(5);
+  for (const c of solid.near(bx, bz, 3)) if (!c.solid) drawn.near(c, solid);
+  const met = trip.sails(dt, side, ahead, runs || dragged > 1.2, solid);
+  state.yaw += trip.turns;
+  if (met === 'stone') hints(touch ? 'Pull the left thumb back to back off' : 'Stone. S backs off, A and D steer', 4);
+  const from = trip.feet();
+  body.at = [...from];
+  state.high = from[1];
+  if (met !== 'ashore') return;
+  body.set(...trip.steps());
+  Object.assign(state, { climb: { from, u: 0 }, high: body.at[1], air: 0 });
 }
 
 async function peoples({ place, town, solid }) {
@@ -300,6 +346,7 @@ function frame(now) {
   for (const c of solid.near(at[0], at[2], 2.5)) if (!c.solid) drawn.near(c, solid);
   drawn.town.gorge?.hangs((Date.now() / 1000) % 86400, [body.at, ...[...together.friends.values()].flatMap((f) => (f.at ? [f.at] : []))], dt);
   if (!state.held) moved(dt);
+  climbs(dt, now);
   jumped = false;
   timeRuns(dt);
   const join = state.held || voyage?.on ? null : state.joins?.find((j) => Math.hypot(body.at[0] - j.at[0], body.at[2] - j.at[1]) < j.near);
@@ -330,7 +377,7 @@ function frame(now) {
   }
   if (drawn.peak) drawn.peak.down = state.held ? (state.held.down ?? 0) : (drawn.lift?.down ?? 0);
   drawn.terns?.step([...(state.held ? [eye] : [stood]), ...others.map((f) => f.at)], dt);
-  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64) + (voyage?.wide ?? 0), ...(sea ?? {}), roll: state.held ? null : (seen?.roll ?? null), t: state.t, clock: now / 1000, shared: (Date.now() / 1000 + sits.ahead) % 86400, still: !(evening && state.gone > 0 && state.want < 2) && Math.abs(state.want - state.t) < 1e-3, gone: state.gone, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
+  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64) + (voyage?.wide ?? 0), ...(sea ?? {}), roll: state.held ? null : (seen?.roll ?? null), t: state.t, clock: now / 1000, shared: (Date.now() / 1000 + sits.ahead) % 86400, ...(state.trip ? { also: [...(sea?.also ?? []), state.trip] } : {}), still: !(evening && state.gone > 0 && state.want < 2) && Math.abs(state.want - state.t) < 1e-3, gone: state.gone, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
   marks.step(others, { eye, seen: drawn.seen, solid, now });
   frames.push(now);
   if (frames.length > 90) frames.shift();
@@ -392,6 +439,7 @@ function moved(dt) {
     return;
   }
   if (state.rises && state.rises.u < 0.75) return;
+  if (state.trip?.afloat) return sailsIn(dt, vx, vz, runs);
   if (state.climb) {
     state.climb.u += dt / 0.6;
     if (state.climb.u >= 1) state.climb = null;
@@ -425,7 +473,7 @@ function moved(dt) {
     return;
   }
   const was = [...body.at], high = state.high;
-  const goes = body.strides(dt, [vx, vz], runs), [gx, gz] = life && body.stands ? slides.bent(body, state.low, goes, dt, life.all) : goes;
+  const slow = state.trip?.wades(body) ?? 1, goes = body.strides(dt, [vx * slow, vz * slow], runs && slow === 1), [gx, gz] = life && body.stands ? slides.bent(body, state.low, goes, dt, life.all) : goes;
   body.step(dt, gx * dt, gz * dt, leaps);
   if (life && body.stands) firm.holds(body, was, life.all, goes, dt);
   voyage?.keepsOff(body);
@@ -488,6 +536,19 @@ function shownAt() {
   if (!state.climb) return [body.at[0], state.high, body.at[2]];
   const { from, u } = state.climb, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), a = soft(u * 1.6 - 0.6), b = soft(u * 1.5);
   return [from[0] + (body.at[0] - from[0]) * a, from[1] + (body.at[1] - from[1]) * b, from[2] + (body.at[2] - from[2]) * a];
+}
+
+function climbs(dt, now) {
+  const { trip } = state;
+  if (!trip || trip.afloat || state.held) return;
+  if (trip.climbs(dt, body.at)) {
+    kept('pools top', '1');
+    document.body.classList.remove('trip');
+    hints('The water comes from here. Wade to the rim and look down.', 8);
+  }
+  if (!trip.free) state.want = trip.hour(state.want);
+  const said = trip.says(body.at);
+  if (said) hints(said, 6);
 }
 
 function doing() {
@@ -630,6 +691,7 @@ $('button').addEventListener('click', () => {
 });
 $('hour').addEventListener('input', (e) => {
   state.want = hourOf(Number(e.target.value));
+  if (state.trip) state.trip.free = true;
   e.target.blur();
   if (state.evening) return state.evening.turned(state.want, Date.now() / 1000);
   state.hourTurn++;
@@ -666,6 +728,7 @@ $('back').addEventListener('click', () => {
   shown('panel', false);
 });
 $('others').addEventListener('click', choose);
+for (const b of document.querySelectorAll('#trip button')) b.addEventListener('click', () => goesTo(b.dataset.to));
 $('again').addEventListener('click', choose);
 
 async function start() {
@@ -684,7 +747,8 @@ async function start() {
   });
   const was = Number(kept('who') ?? NaN);
   chosen(Number.isInteger(was) && was >= 0 && was < Who.length ? was : Math.floor(Math.random() * Who.length));
-  $('title').textContent = said.title;
+  document.body.classList.toggle('one', list.length === 1);
+  $('title').textContent = document.title = said.title;
   $('said').textContent = said.said;
   for (const [i, p] of list.entries()) {
     const step = document.createElement('li'), b = document.createElement('button'), words = document.createElement('div'), name = document.createElement('strong'), line = document.createElement('span');

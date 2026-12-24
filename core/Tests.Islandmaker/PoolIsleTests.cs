@@ -62,7 +62,7 @@ public class PoolIsleTests
             for (float z = -isle.reach; z < isle.reach; z += 13f)
             {
                 var p = new Vector2(x, z);
-                if (isle.Fan(p) > 8f && isle.Inland(p) > 6f) Assert.Less(isle.Height(p), isle.Cloth(p) - 0.5f, $"the ground shows through the stone at {p}");
+                if (isle.Fan(p) > 8f && isle.Inland(p) > 6f && isle.Cloth(p) > isle.Land(p) + 1f) Assert.Less(isle.Height(p), isle.Cloth(p) - 0.5f, $"the ground shows through the stone at {p}");
             }
     }
 

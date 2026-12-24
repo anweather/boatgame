@@ -4,7 +4,7 @@ import { shared } from './shaders.js';
 import * as paint from './gorgeshaders.js';
 import { BridgeCrew$, RopeBridge$, Vector3$ } from './rules.js';
 
-const Cells = 32, Within = [Infinity, 380, 120, 30], Few = [Infinity, 170, 40, 11], Corner = 16, Every = [0, 1, 2, 3, 4, 5, 6, 7];
+const Cells = 32, Within = [Infinity, 380, 120, 30], Few = [Infinity, 170, 40, 11], FewPools = [Infinity, 60, 24, 8], Corner = 16, Every = [0, 1, 2, 3, 4, 5, 6, 7];
 const High = 1.35, Leaps = 4.1, Falls = 12, LandsFor = 0.1;
 const vec = (v) => Vector3$.make_Single_Single_Single(v[0], v[1], v[2]);
 const plainly = (p) => [p.x, p.y, p.z];
@@ -111,6 +111,37 @@ ${high ? '  float beds = bedded(at_, v.normalWS, look_.b);\n' : ''}  v.kind = lo
   v.shares = share_;
   vec3 seen_ = Frag(v, gl_FrontFacing).rgb;
 ${high ? '  seen_ = seen_ * beds + lampsAt(at_, normalize(normal_)).rgb * lamps * vec3(0.3, 0.255, 0.19) * beds;\n  seen_ = mix(seen_, cloudLit, smoothstep(cloudTop + 95.0, cloudTop - 20.0, at_.y + 70.0 * (noise(at_.xy / 60.0) + noise(at_.zy / 23.0) - 1.0)));\n' : ''}  colour = toned(seen_);
+}`,
+});
+
+const poolShader = (small) => {
+  const s = rockShader(small, false);
+  return { vert: s.vert, frag: s.frag.replace('#define _ROCK_GORGE\n', '#define _ROCK_POOLS\n').replace(paint.rock, paint.pools).replace('colour = toned(seen_)', 'colour = toned(seen_ * Bright)').replace('void main() {', 'const float Bright = 0.7;\nvoid main() {').replace(/ {2}v\.(plain|damp|shares) = [^\n]*\n/g, '') };
+};
+
+const poolWater = (small) => ({
+  vert: `uniform mat4 seen;
+layout(location=0) in vec3 place;
+layout(location=1) in vec2 across_;
+layout(location=2) in vec4 told_;
+out vec3 world_;
+out vec4 water_;
+void main() {
+  world_ = place;
+  water_ = vec4(told_.xy, across_);
+  gl_Position = seen * vec4(place, 1.0);
+}`,
+  frag: `${shared.air}${shared.lit}
+${small ? '#define _ROCK_PLAIN\n' : ''}${begun}${handed('i.world')}
+#define clip(x) if ((x) < 0.0) discard
+#define GlossyEnvironmentReflection(way, p, rough, much) (airOf(way) + sunSeen(way))
+in vec3 world_;
+in vec4 water_;
+out vec4 colour;
+${wet(paint.poolwater)}
+void main() {
+  vec4 lit_ = Frag(Varyings(gl_FragCoord, world_, water_, world_.xz));
+  colour = toned(lit_.rgb * 0.8);
 }`,
 });
 
@@ -250,11 +281,13 @@ export class GorgeKept {
     this.chunks = new Map();
     this.cells = [];
     const b = this.said.bridge;
+    if (b || this.said.pools) {
+      this.hole = town.section('gorge-hole');
+      this.levels = town.section('gorge-level');
+    }
     if (b) {
       this.bridge = RopeBridge$.make(vec(b.a), vec(b.b), b.seed);
       this.crew = BridgeCrew$.fresh();
-      this.hole = town.section('gorge-hole');
-      this.levels = town.section('gorge-level');
     }
     for (const l of [0, 1, 2]) this.takes(l);
     this.squared();
@@ -305,7 +338,7 @@ export class GorgeKept {
 
   squared() {
     this.cells.length = 0;
-    for (const c of this.chunks.values()) if (c.level > 0 && !this.finer(c).length) this.cells.push({ rock: c, lo: c.lo, hi: c.hi, parts: [] });
+    for (const c of this.chunks.values()) if ((c.level > 0 || this.said.pools) && !this.finer(c).length) this.cells.push({ rock: c, lo: c.lo, hi: c.hi, parts: [] });
     return this.cells;
   }
 
@@ -323,6 +356,7 @@ export class GorgeKept {
 
   underfoot([x, , z]) {
     if (!this.hole) return null;
+    if (this.said.pools) return arguments[0][1] < (this.water(x, z) ?? 0) - 0.06 ? 'wade' : this.town.heightAt(x, z) > arguments[0][1] - 0.25 ? null : 'tuff';
     if (this.on) return 'boards';
     const g = this.town.grids[0], i = Math.round((x - g.x) / g.step), j = Math.round((z - g.z) / g.step);
     return this.open(x, z) && !(g.colours[(j * g.wide + i) * 4 + 3] > 60) ? 'tuff' : null;
@@ -389,17 +423,51 @@ export class Gorge {
   constructor(gl, town, small) {
     const kept = town.gorge, g = kept.said;
     const c = (v) => [...v, 1], stone = { _RockOld: c(g.stone.old), _RockDark: c(g.stone.dark), _RockFresh: c(g.stone.pale), _RockSoft: c(g.stone.rust), _RockTurf: c(g.stone.turf) };
-    Object.assign(this, { gl, kept, small, reach: (small ? Few : Within).map((r) => r * (small ? (g.bridge ? 1 : 0.8) : g.nearer ?? 1)), buffers: [], made: new Map(), rocky: linked(gl, program(gl, rockShader(small, !g.bridge))), casts_: linked(gl, program(gl, rockCast)), own: stone });
+    Object.assign(this, { gl, kept, small, reach: (small ? (g.pools ? FewPools : Few) : Within).map((r) => r * (small ? (g.bridge || g.pools ? 1 : 0.8) : g.nearer ?? 1)), buffers: [], made: new Map(), rocky: linked(gl, program(gl, g.pools ? poolShader(small) : rockShader(small, !g.bridge))), casts_: linked(gl, program(gl, rockCast)), own: stone });
+    if (g.pools) Object.assign(this, { still: linked(gl, program(gl, poolWater(small))), stream: this.piece(town.section('gorge-stream'), g.pieces.stream, true), spray: linked(gl, program(gl, mistShader)), mist: this.piece(town.section('gorge-mist'), g.pieces.mist) });
     if (!g.bridge) return;
     Object.assign(this, { flows: linked(gl, program(gl, flowing(paint.water, small))), falls: linked(gl, program(gl, flowing(paint.falls, small))), spray: linked(gl, program(gl, mistShader)), wood: linked(gl, program(gl, thingsShader)), woodCast: linked(gl, program(gl, thingsCast)) });
     for (const name of ['stream', 'sheet', 'mist', 'things']) this[name] = this.piece(town.section(`gorge-${name}`), g.pieces[name]);
     this.own = { ...stone, _FallsFoot: [g.foot[0], g.foot[2], g.white, g.foot[1]], _CaveAt: [...g.slab, g.caveDeep] };
   }
 
-  piece(bytes, { corners, tris }) {
+  tiled(floats, order) {
+    const Tile = 48, at = new Float32Array(floats.buffer), by = new Map(), out = new Uint32Array(order.length), tiles = [];
+    for (let t = 0; t < order.length; t += 3) {
+      const c = order[t] * 13, key = `${Math.floor(at[c] / Tile)} ${Math.floor(at[c + 2] / Tile)}`;
+      by.has(key) ? by.get(key).push(t) : by.set(key, [t]);
+    }
+    let n = 0;
+    for (const list of by.values()) {
+      const tile = { from: n, count: list.length * 3, lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] };
+      for (const t of list) for (let k = 0; k < 3; k++) {
+        const c = (out[n++] = order[t + k]) * 13;
+        for (let a = 0; a < 3; a++) {
+          tile.lo[a] = Math.min(tile.lo[a], at[c + a]);
+          tile.hi[a] = Math.max(tile.hi[a], at[c + a]);
+        }
+      }
+      tiles.push(tile);
+    }
+    return { order: out, tiles };
+  }
+
+  tiles(piece, eye, seen, counted) {
+    this.gl.bindVertexArray(piece.vao);
+    for (const t of piece.tiles) {
+      const above = eye[1] < t.lo[1] && Math.hypot(...[0, 2].map((a) => Math.max(t.lo[a] - eye[a], 0, eye[a] - t.hi[a]))) > 90;
+      if (above || !within(seen, t.lo, t.hi)) continue;
+      this.gl.drawElements(this.gl.TRIANGLES, t.count, this.gl.UNSIGNED_INT, t.from * 4);
+      counted.triangles += t.count / 3;
+      counted.draws++;
+    }
+  }
+
+  piece(bytes, { corners, tris }, apart = false) {
     const { gl } = this, floats = new Uint8Array(corners * 13 * 4), order = new Uint32Array(tris * 3), vao = gl.createVertexArray(), held = gl.createBuffer(), names = gl.createBuffer();
     for (let c = 0; c < 13; c++) for (let h = 0; h < 4; h++) for (let i = 0, o = (c * 4 + h) * corners; i < corners; i++) floats[(i * 13 + c) * 4 + h] = bytes[o + i];
     for (let t = 0, was = 0, o = corners * 52; t < order.length; t++, o += 2) order[t] = was += ((bytes[o] | (bytes[o + 1] << 8)) << 16) >> 16;
+    const cut = apart ? this.tiled(floats, order) : { order };
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, held);
     gl.bufferData(gl.ARRAY_BUFFER, floats, gl.STATIC_DRAW);
@@ -410,10 +478,10 @@ export class Gorge {
       from += size;
     });
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, names);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, order, gl.STATIC_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, cut.order, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
     this.buffers.push(held, names);
-    return { vao, count: order.length };
+    return { vao, count: order.length, tiles: cut.tiles };
   }
 
   mesh(c) {
@@ -439,7 +507,7 @@ export class Gorge {
   gone() {
     for (const b of this.buffers) this.gl.deleteBuffer(b);
     for (const v of [...this.made.values(), ...['stream', 'sheet', 'mist', 'things'].flatMap((n) => (this[n] ? [this[n].vao] : []))]) this.gl.deleteVertexArray(v);
-    for (const s of [this.rocky, this.casts_, this.flows, this.falls, this.spray, this.wood, this.woodCast]) if (s) this.gl.deleteProgram(s.p);
+    for (const s of [this.rocky, this.casts_, this.flows, this.falls, this.spray, this.wood, this.woodCast, this.still]) if (s) this.gl.deleteProgram(s.p);
   }
 
   forgets() {
@@ -498,6 +566,11 @@ export class Gorge {
     gl.useProgram(this.rocky.p);
     told(gl, this.rocky, { ...all, ...this.own });
     this.rocks(this.rocky, this.picks(eye, tight), seen, counted);
+    if (this.still) {
+      gl.useProgram(this.still.p);
+      told(gl, this.still, { ...all, clock: all.clock % 4096 });
+      this.tiles(this.stream, eye, seen, counted);
+    }
     if (this.wood && Math.hypot(...this.kept.said.bridge.a.map((v, i) => v - eye[i])) < (this.small ? 150 : 420)) {
       gl.useProgram(this.wood.p);
       told(gl, this.wood, { ...all, ...this.own, ...this.pose() });
@@ -508,12 +581,12 @@ export class Gorge {
 
   runs(all, cam, counted) {
     const { gl } = this;
-    if (!this.flows) return;
+    if (!this.spray) return;
     gl.disable(gl.CULL_FACE);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
-    for (const [s, piece] of [[this.flows, this.stream], [this.falls, this.sheet], [this.spray, this.mist]]) {
+    for (const [s, piece] of this.flows ? [[this.flows, this.stream], [this.falls, this.sheet], [this.spray, this.mist]] : [[this.spray, this.mist]]) {
       gl.useProgram(s.p);
       told(gl, s, { ...all, ...this.own, clock: all.clock % 4096, across: cam.r, upward: cam.u });
       this.whole(this.small && piece === this.mist ? { ...piece, count: Math.floor(piece.count / 6 / 2.5) * 6 } : piece, counted);
