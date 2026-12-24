@@ -9,8 +9,8 @@ float4 _MountainAt, _MountainForm, _MountainWind, _MountainBelt, _MountainLid, _
 TEXTURE2D(_MountainGround); SAMPLER(sampler_MountainGround);
 
 static const float MountainRags = 260.0, MountainNearStep = 1.5, MountainNearGrows = 0.1;
-static const float BeltSoftFoot = 60.0, BeltSoftRoof = 110.0, BeltLee = 3300.0, BeltWeather = 1300.0, BeltBeside = 1500.0, BeltThins = 190.0;
-static const float BeltHeaps = 140.0, BeltShades = 1.5, NearThickTill = 90.0, NearThickFrom = 25.0;
+static const float BeltSoftFoot = 60.0, BeltSoftRoof = 160.0, BeltLee = 3300.0, BeltWeather = 1100.0, BeltBeside = 1100.0, BeltThins = 190.0;
+static const float BeltHeaps = 100.0, BeltShades = 1.5, NearThickTill = 90.0, NearThickFrom = 25.0;
 static const float BannerFoot = 170.0, BannerLong = 3000.0, BannerWide = 55.0, BannerSpreads = 0.16;
 
 static const float LandBeyondAll = 500.0, SolidDrawnWithin = 0.94;
@@ -63,21 +63,28 @@ float BeltAt(float3 p, float2 off, bool fine, float3 drift)
     float2 lies = float2(along > 0.0 ? lee : along / (flank + BeltWeather * _MountainDay.x), beside);
     float out_ = dot(lies, lies), sheet = saturate((1.0 - out_ + 2.4 * big + (0.7 + 1.1 * lee) * mid) * 1.6);
     [branch] if (sheet <= 0.0) return 0.0;
-    float roof = _MountainBelt.x + 140.0 * mid + 90.0 * big - BeltThins * saturate(out_);
+    float roof = _MountainBelt.x + 110.0 * mid + 60.0 * big - BeltThins * saturate(out_);
     float foot = _CloudBase - 30.0 - 60.0 * saturate(mid * 2.2);
     float up = saturate((roof - p.y) / BeltSoftRoof) * saturate((p.y - foot) / BeltSoftFoot);
     [branch] if (up <= 0.0) return 0.0;
-    float torn = fine ? SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, (p + drift) / float3(1100.0, 330.0, 1100.0), 0).r : 0.62;
-    return saturate((sheet * up * 1.7 - (0.42 - mid) * (0.7 + 0.8 * lee) - (1.0 - torn) * (0.6 + 0.5 * lee)) * 0.6);
+    float torn = 0.62;
+    [branch] if (fine)
+    {
+        float streak = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, (p + drift) / float3(1300.0, 420.0, 1300.0), 0).r;
+        torn = 0.5 * streak + 0.5 * SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, (p + drift) / float3(360.0, 210.0, 360.0), 0).r;
+    }
+    return saturate((sheet * up * 1.8 - (0.42 - mid) * (1.0 + 0.7 * lee) - (1.0 - torn) * (1.15 + 0.5 * lee)) * 0.6);
 }
 
 float CapAt(float3 p, float2 off, float3 drift)
 {
-    float along = dot(off, _MountainWind.xy) - 160.0, across = off.x * _MountainWind.y - off.y * _MountainWind.x;
-    float2 lies = float2(along / (along > 0.0 ? 1150.0 : 620.0), across / 720.0);
-    float out_ = dot(lies, lies), middle = _MountainForm.x + 20.0 - 130.0 * out_, thick = 105.0 * saturate(1.0 - out_);
-    [branch] if (thick <= 1.0) return 0.0;
-    return saturate((thick - abs(p.y - middle)) / 60.0) * saturate(1.25 - (1.0 - BroadNoise(p * float3(1.0, 3.0, 1.0) + drift * 0.1, 1500.0)) * 0.9) * _MountainBelt.z;
+    float along = dot(off, _MountainWind.xy), across = off.x * _MountainWind.y - off.y * _MountainWind.x;
+    float2 lies = float2(along / (along > 0.0 ? 1500.0 : 430.0), across / 460.0);
+    float out_ = dot(lies, lies), middle = _MountainForm.x - 70.0 - 210.0 * out_;
+    [branch] if (out_ >= 1.0 || abs(p.y - middle) > 150.0) return 0.0;
+    float streak = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, float3(along / 1700.0 - drift.x / 2600.0, p.y / 240.0, across / 420.0), 0).r;
+    float veil = (1.0 - out_) * saturate(1.0 - abs(p.y - middle) / 150.0);
+    return saturate(veil * 1.5 - (1.0 - streak) * 0.9 - 0.25 * saturate(along / 1500.0)) * 0.3 * _MountainBelt.z;
 }
 
 float BannerAt(float3 p, float2 off, float3 drift)
