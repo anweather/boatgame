@@ -1,6 +1,6 @@
 # A new kind of island: the sleeping hill
 
-READY, fifth round (brief 407, 24 December 2026). A table of pale limestone a kilometre high that steps down toward a prow, with one tower alone before it, walls of layered rock near the shore, caves inside, and a cloth of cloud that tells of wind. The city in the cave lies inside the greatest one. Behind `-sleeping-hill`, off.
+READY, sixth round (brief 407, 24 December 2026). A table of pale limestone a kilometre high that steps down toward a prow, with one tower alone before it, a green skirt of scree under two walls of layered rock with a wood on the ledge between, caves inside, and a cloth of cloud that tells of wind. The city in the cave lies inside the greatest one. Behind `-sleeping-hill`, off.
 **Never seen in Unity.** It compiles as Unity would (68 assemblies), and every picture is a bench's: the game's own sea, sky and air, a stand-in for the ground and the plants, and on the walls the cliffs' own shader from `look/1660-every-cliff-in-flows`, borrowed in a scratch copy.
 How to raise it, what to look at first, what can go wrong: [`unity/docs/sleeping-hill.md`](../../../../unity/docs/sleeping-hill.md).
 
@@ -19,8 +19,8 @@ How to raise it, what to look at first, what can go wrong: [`unity/docs/sleeping
 | Inside | the city | a cave, nobody | a cave, nobody |
 
 Seeds 1, 2 and 3 give other numbers by some tenths. The rock is limestone, laid flat in thick beds. Rain takes the lime away in the cracks, so the inside is hollow and the top has a tarn but no brook: what
-sinks into the holes comes out at the foot. The first wall begins some 160 m from the shore. Where it is stepped, three stand over each other,
-200 to 300 m each, with wooded ledges between; elsewhere the ledges run out and two walls become one of over 500 m.  Gorges cut the rim, one corner has fallen, fans of scree lie at the foot, and water falls out of the upper wall. The top is flat, over 3 km² of it, and two dry valleys cut right through it, so they show as notches against the sky. The city's cape is a green forefoot under the south wall.
+sinks into the holes comes out at the foot. A green skirt with fans of scree climbs some 330 m
+inland to the first wall, about 240 m high; over it a wooded ledge, and then the second wall, about 330. Gorges cut the rim, one corner has fallen, fans of scree lie at the foot, and water falls out of the upper wall. The top is flat, over 3 km² of it, and two dry valleys cut right through it, so they show as notches against the sky. The city's cape is a green forefoot under the south wall.
 
 **Its outline from eight sides,** black on white, as from 25 km:
 
@@ -29,9 +29,9 @@ sinks into the holes comes out at the foot. The first wall begins some 160 m fro
 | From the | N | NE | E | SE | S | SW | W | NW |
 |---|---|---|---|---|---|---|---|---|
 | Wide, km | 5.1 | 4.3 | 4.0 | 4.8 | 5.2 | 4.5 | 4.1 | 4.8 |
-| Steepest from the shore | 64° | 66° | 69° | 77° | 43° | 57° | 42° | 63° |
+| Steepest from the shore | 61° | 54° | 59° | 58° | 39° | 55° | 45° | 56° |
 
-The first round had 15 degrees, the Tetons have 18. From the south one looks over the city's cape, from the west along the prow. The home island lies to the east-south-east: there the wall is nearest.
+The first round had 15 degrees, the Tetons have 18. From the south one looks over the city's cape, from the west along the prow. The home island lies to the east-south-east.
 North and south are told by the tower's side, east by the notch and the long foot on the left, west by the same turned round. North-east and south-west are the least sure.
 
 ![The middle and the small one](others.jpg)
@@ -56,7 +56,7 @@ North and south are told by the tower's side, east by the notch and the long foo
 
 | | Great | Middle | Small |
 |---|---|---|---|
-| To make, off the main thread | 8 to 10 s | 4 s | 2 s |
+| To make, off the main thread | 8 to 11 s | 4 s | 2 s |
 | Memory held | 280 MB | 60 MB | 14 MB |
 | Near ground, all of it, triangles | 1.9 million | 1.6 million | 0.9 million |
 | Far ground | 119,000 | 100,000 | 56,000 |
@@ -94,6 +94,7 @@ Programs that were told nothing, six pictures each; no person has looked.
 | 3, the mountain | walled, massive, secretive | "yes, by the flat top and stepped sides" | an eighth; near by "now a mountain" | the sea cave |
 | 4, walls near the shore | sheer, tiered, secretive | not asked | see below | the sea cave |
 | **5, a prow, a tower, rock** | **sheer, layered (banded), fortress** | **yes, both: "the lone stack beside the flat, stepped block", even from 25 km** | see below | the beach with the stream, the dark cleft behind it |
+| **6, the third round's body with all that** | **sheer, walled, lonely** | **yes: "the lone stack, the flat top, two cliff bands split by a green ledge"** | see below | **the way up: the clefts, the green ledge** |
 
 The fourth round was drawn in the open sea's usual damp air, with trees and gulls at their true size and layers of rock 4 m thick. Four strangers, two of them after the ledges were made uneven, guessed the height of 1,088 m:
 
@@ -104,11 +105,12 @@ The fourth round was drawn in the open sea's usual damp air, with trees and gull
 
 | Fifth round, from afar | 120 | 110 | 130 | 200 | 220 |
 | Fifth round, from close by | 350 | 350 | 350 | 300 | 350 |
+| **Sixth round, from afar** | 150 | 160 | 180 | 350 | 350 |
 
-**The goal of 800 m or more was reached in neither round.** The rock and the tower gave it a face, not a size.
+**The goal of 800 m or more was never reached, and is given up** (the curator's word: steeper is not higher). With the third round's body back, whoever comes from afar guesses more than the two rounds before, and wants to get up there.
 
 - **Trees do nearly all the work,** and only from 300 m: "this is where it suddenly got big". They count them, at 6 to 8 m each. From 2 km the woods read as bushes.
-- **All six call it a cliff or a table island and not a mountain:** "a mountain's size but not its shape", no peak, no slopes. A flat top is what was asked for. If the word matters, it wants a peak on the table or a broken rim, and that is a decision.
+- **All seven call it a cliff or a table island and not a mountain:** "a mountain's size but not its shape", no peak, no slopes. A flat top is what was asked for. If the word matters, it wants a peak on the table or a broken rim, and that is a decision.
 - **The rock's level bands still read as cloth** from 300 m: the bench paints the layers on smooth ground. In the game `BrokenCliffs` cuts them.
 - **The cloth of cloud looks like fur on the rock from 2 km,** with a hard lower edge and a spiky top. Both guess wind; neither guesses that it is still to come. That is for a crew to learn.
 - One could partly tell the side one came from, by the tower and the green foot.
@@ -125,10 +127,10 @@ The fourth round was drawn in the open sea's usual damp air, with trees and gull
 - The other two hills' caves are plans. Nothing of them is raised, and no opening is cut.
 - Nothing grows on it in the game yet but what grows on every island's beach; the wood and the gulls in the pictures are the bench's.
 - **The rock in layers is in the pictures and not on this branch.** `look/1660-every-cliff-in-flows` is being made one with the Evening Door until 12:15 by its own builder, one bake of the Door's rock; merging it here as well would settle the same shader twice. When it is in: `CliffsKept.PageOf` gets one more line, sandstone's page in pale stone for these hills, and the bench draws it by itself (`land.hlsl` waits for `BOAT_ROCK_LAYERS`).
-- The walls stand on a grid of 6 m, so each is six or seven steps wide. From below look for that first.
+- The walls stand on a grid of 6 m, so each is about seven steps wide. From below look for that first.
 - The dark bean on the sea in the third round's last picture is a cloud's shade, not this work: with other weather it lies elsewhere and in other shapes, and nothing of the hill lies there.
 - The cave's mouth is wider and one side has fallen in (`HollowWays.FallenSide`), so whoever plays `-hollow-ways` without the hill has it too.
 - The city's green forefoot looks like a mound pushed against the wall. The cave needs its low roof there.
-- In the fallen part of the middle hill's wall a comb of thin shadows shows, and thin spikes stand on the great one's ledges: the grid is too coarse for the smallest edges there.
+- A few thin spikes stand on the walls and rims, most in the small hill's lower wall: the grid is too coarse for the smallest edges there.
 - The lamps seen through the hole are plain sparks here; the town's own light is laid in the game.
 - The project's own lint still counts nine errors. All nine are there on a bare merge of the two city branches; none names a file of this work, though one share it holds (how much of the land's code runs in a browser) fell by a further 0.3 through one new file.

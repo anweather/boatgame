@@ -43,10 +43,9 @@ public sealed partial class SleepingHill
 {
     public const float Bed = 34f, BeachHigh = 0.35f, BeachRise = 0.05f, SeaBed = -34f, Bucket = 160f, LakeRim = 46f;
 
-    public const float WallFrom = 158f, FootHigh = 46f, FirstFall = 0.29f, SecondFall = 0.5f, CutAt = -0.4f, ProwAt = 0.84f, TowerAt = 0.95f, TowerFoot = 175f;
-    static readonly float[] FromShore = { 0f, 40f, WallFrom, 200f, 340f, 376f, 470f, 512f, 640f, 800f, 4000f };
-    static readonly float[] Heights = { 0f, 0.012f, 0.05f, 0.35f, 0.43f, 0.65f, 0.7f, 0.965f, 0.985f, 1f, 1f };
-    static readonly float[] Sheer = { 0f, 0.012f, 0.05f, 0.56f, 0.6f, 0.63f, 0.66f, 0.965f, 0.985f, 1f, 1f };
+    public const float WallFrom = 331f, FootFrom = 158f, FootHigh = 46f, FirstFall = 0.29f, SecondFall = 0.5f, CutAt = -0.4f, ProwAt = 0.84f, TowerAt = 0.95f, TowerFoot = 175f;
+    static readonly float[] FromShore = { 0f, 70f, 183f, WallFrom, 369f, 437f, 564f, 606f, 705f, 874f, 4000f };
+    static readonly float[] Heights = { 0f, 0.04f, 0.12f, 0.27f, 0.5f, 0.535f, 0.64f, 0.955f, 0.983f, 1f, 1f };
 
     public readonly int seed;
     public readonly HillSize size;
@@ -77,7 +76,7 @@ public sealed partial class SleepingHill
             HillSize.Middle => (Mathf.Lerp(1560f, 1850f, share), Mathf.Lerp(1110f, 1240f, U(2)), Mathf.Lerp(520f, 600f, U(3))),
             _ => (Mathf.Lerp(1020f, 1220f, share), Mathf.Lerp(850f, 930f, U(2)), Mathf.Lerp(350f, 420f, U(3))),
         };
-        drawn = great ? 1f : size == HillSize.Middle ? 0.8f : 0.6f;
+        drawn = halfWide / 1640f;
         turn = great ? 0.06f : (U(4) - 0.5f) * Mathf.PI;
         head = U(5) < 0.5f ? -1f : 1f;
         tower = new Vector2(head * TowerAt * halfLong, 0f);
@@ -180,14 +179,14 @@ public sealed partial class SleepingHill
         return cape == null ? share : cape.Cliffs(p, share);
     }
 
-    static float Profile(float off, float[] heights)
+    static float Profile(float off)
     {
         int k = 1;
         while (k < FromShore.Length - 1 && off > FromShore[k]) k++;
         float from = FromShore[k - 1], to = FromShore[k], t = Mathf.Clamp01((off - from) / (to - from));
-        float Slope(int i) => i <= 0 ? heights[1] / FromShore[1] : i >= FromShore.Length - 1 ? 0f : Lesser((heights[i] - heights[i - 1]) / (FromShore[i] - FromShore[i - 1]), (heights[i + 1] - heights[i]) / (FromShore[i + 1] - FromShore[i]));
+        float Slope(int i) => i <= 0 ? Heights[1] / FromShore[1] : i >= FromShore.Length - 1 ? 0f : Lesser((Heights[i] - Heights[i - 1]) / (FromShore[i] - FromShore[i - 1]), (Heights[i + 1] - Heights[i]) / (FromShore[i + 1] - FromShore[i]));
         float a = Slope(k - 1) * (to - from), b = Slope(k) * (to - from), t2 = t * t, t3 = t2 * t;
-        return heights[k - 1] * (2f * t3 - 3f * t2 + 1f) + a * (t3 - 2f * t2 + t) + heights[k] * (3f * t2 - 2f * t3) + b * (t3 - t2);
+        return Heights[k - 1] * (2f * t3 - 3f * t2 + 1f) + a * (t3 - 2f * t2 + t) + Heights[k] * (3f * t2 - 2f * t3) + b * (t3 - t2);
     }
 
     static float Lesser(float a, float b) => a + b <= 0f ? 0f : 2f * a * b / (a + b);
@@ -199,20 +198,18 @@ public sealed partial class SleepingHill
         var q = Straight(p);
         float own = cape == null || !cape.Near(p) ? inland : Mathf.Max(0f, Mathf.Min(inland, OwnInland(p)));
         float off = own + (40f * Grain(p, 620f, 31) + 16f * Grain(p, 170f, 37)) * Eased(60f, 260f, own);
-        off = Mathf.Min(off, Mathf.Max(WallFrom + (ProwAt * halfLong - q.x * head) * 0.87f - Mathf.Abs(q.y) * 0.5f, 118f));
-        bool walled = off > 90f && off < 720f;
+        off = Mathf.Min(off, Mathf.Max(WallFrom * drawn + (ProwAt * halfLong - q.x * head) * 0.87f - Mathf.Abs(q.y) * 0.5f, 180f * drawn)) / drawn;
+        bool walled = off > 200f && off < 860f;
         float great = walled ? Broken(p, 150f * drawn, 47) : 0f, less = walled ? Broken(p, 52f * drawn, 48) : 0f;
-        off += (30f * great + 13f * less) * drawn * Eased(110f, 170f, off) * (1f - Eased(520f, 700f, off));
-        off = Mathf.Min(off, WallFrom) + Mathf.Max(0f, off - WallFrom) / drawn;
-        float foot = Eased(40f, 220f, off), top = Eased(512f, 800f, off);
-        var round = q / Mathf.Max(Round(q), 0.3f);
-        float cut = Mathf.Max(0f, off - Gorge(q, own, off)), sheer = Eased(-0.3f, 0.35f, Grain(round, 1250f, 45)), fans = Eased(0.12f, 0.5f, Grain(round, 520f, 46));
-        float walls = Mathf.Lerp(Profile(cut, Heights), Profile(cut, Sheer), sheer), rubble = Mathf.Lerp(0.05f, 1f, Eased(120f, 800f, off)) + 0.02f * Grain(p, 60f, 40) + 0.03f * Grain(p, 150f, 41);
-        float h = peak * Mathf.Lerp(walls, Mathf.Min(walls + 0.06f, rubble), Eased(0.8f, 0.97f, Vector2.Dot(q.normalized, fell)) * Eased(140f, 260f, off) * (1f - Eased(560f, 780f, off)));
-        h = Mathf.Min(h, peak * (Lies(q, p) - 0.028f * (0.5f + 0.5f * less) * Eased(400f, 470f, off) * (1f - Eased(540f, 640f, off))));
-        h = Mathf.Max(h, FootHigh * Mathf.Clamp01(off / WallFrom));
-        h = Mathf.Max(h, fans * Mathf.Min(0.2f * peak, 0.78f * Mathf.Max(0f, off - 40f)));
-        if (off > 90f && off < 260f) h += 7f * Mathf.Max(0f, Broken(p, 21f, 49)) * Eased(90f, 130f, off) * (1f - Eased(190f, 260f, off));
+        off += (22f * great + 8f * less) * Eased(230f, 320f, off) * (1f - Eased(640f, 840f, off));
+        float foot = Eased(40f, 220f, off), top = Eased(606f, 846f, off);
+        float cut = Mathf.Max(0f, off - Gorge(q, own, off)), fans = Eased(0.12f, 0.5f, Grain(q / Mathf.Max(Round(q), 0.3f), 520f, 46));
+        float walls = Profile(cut), rubble = Mathf.Lerp(0.18f, 1f, Eased(240f, 874f, off)) + 0.02f * Grain(p, 60f, 40) + 0.03f * Grain(p, 150f, 41);
+        float h = peak * Mathf.Lerp(walls, Mathf.Min(walls + 0.06f, rubble), Eased(0.8f, 0.97f, Vector2.Dot(q.normalized, fell)) * Eased(197f, 338f, off) * (1f - Eased(650f, 846f, off)));
+        h = Mathf.Min(h, peak * (Lies(q, p) - 0.028f * (0.5f + 0.5f * less) * Eased(490f, 570f, off) * (1f - Eased(640f, 740f, off))));
+        h = Mathf.Max(h, FootHigh * Mathf.Clamp01(own / FootFrom));
+        h = Mathf.Max(h, fans * peak * Mathf.Min(0.34f, 0.0011f * Mathf.Max(0f, off - 60f)));
+        if (off > 180f && off < 350f) h += 8f * Mathf.Max(0f, Broken(p, 21f, 49)) * Eased(180f, 250f, off) * (1f - Eased(320f, 350f, off));
         h = Mathf.Max(h, Tower(q, p));
         h += 6f * Grain(p, 260f, 35) * top + 5f * Grain(p, 88f, 36) * foot;
         return h;
@@ -254,7 +251,7 @@ public sealed partial class SleepingHill
     {
         var way = q / Mathf.Max(Round(q), 0.3f);
         float ribs = Mathf.Abs(Grain(way.x / 900f + own / 2600f, way.y / 900f - own / 3100f, 33));
-        return 330f * (1f - Eased(0.01f, 0.085f, ribs)) * Eased(-0.25f, 0.15f, Grain(way.x / 1500f, way.y / 1500f, 39)) * Eased(150f, 330f, off) * (1f - Eased(620f, 960f, off));
+        return 330f * (1f - Eased(0.01f, 0.085f, ribs)) * Eased(-0.25f, 0.15f, Grain(way.x / 1500f, way.y / 1500f, 39)) * Eased(225f, 423f, off) * (1f - Eased(705f, 1043f, off));
     }
 
     public float Stepped(Vector2 p, float h, float inland)

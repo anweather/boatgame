@@ -42,7 +42,7 @@ public class SleepingHillTests
     }
 
     [Test]
-    public void TheFirstWallBeginsNearTheShoreAndTheTopStandsSteepOverIt()
+    public void ASkirtLeadsToTheFirstWallAndTheTopStandsSteepOverTheShore()
     {
         int near = 0, steep = 0, asked = 0;
         for (int k = 0; k < 180; k++)
@@ -59,10 +59,10 @@ public class SleepingHillTests
                 if (wall <= 0f && h > 250f) wall = shore - r;
                 if (shore - r > 60f) most = Mathf.Max(most, h / (shore - r));
             }
-            if (wall < 320f) near++;
+            if (wall > 200f && wall < 480f) near++;
             if (most > 1f) steep++;
         }
-        Assert.Greater(near, asked * 0.75f, "bearings, but at the prow and over the cape, on which one stands 250 m up within 320 m of the shore");
+        Assert.Greater(near, asked * 0.75f, "bearings, but at the prow and over the cape, on which one stands 250 m up between 200 and 480 m from the shore");
         Assert.Greater(steep, asked * 0.85f, "bearings on which something stands over 45 degrees above the shore");
     }
 
