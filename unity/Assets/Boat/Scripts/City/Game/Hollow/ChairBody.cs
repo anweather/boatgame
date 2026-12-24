@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed class ChairBody
 {
-    public const float SeatHigh = ChairShapes.SeatHigh, Asks = 9f, PointsAfter = 0.3f, PointsFor = 7f, FaceUp = 0.42f, BacksOff = 0.16f, StoopsIn = 0.55f, SleeveHigh = 1.03f, StillUnder = 0.12f, EyesOfOthers = 1.55f;
+    public const float SeatHigh = ChairShapes.SeatHigh, Asks = 9f, PointsAfter = 0.3f, PointsFor = 7f, FaceUp = 0.42f, BacksOff = 0.16f, StoopsIn = 0.55f, SleeveHigh = 1.03f, StillUnder = 0.12f, EyesOfOthers = 1.55f, Turns = 4.5f;
 
     public readonly LiveBody live;
     readonly PersonAct sits = PersonActs.Of("hands in the lap, on a seat"), stands = PersonActs.Of("listening, standing"), walks = PersonActs.Of("walking"), sulks = PersonActs.Of("chin in hand, on a seat");
@@ -12,7 +12,7 @@ public sealed class ChairBody
     readonly Vector3[] hand = new Vector3[2];
     readonly float[] palmUp = new float[2], shut = new float[2];
     PersonAct act, was;
-    float actTime, wasTime, share = 1f, stood, lids, up, metres, clock, lean;
+    float actTime, wasTime, share = 1f, stood, lids, up, metres, clock, lean, yaw, going;
     Vector3 last;
     bool begun;
 
@@ -23,6 +23,11 @@ public sealed class ChairBody
     void Does(PersonAct next)
     {
         if (next == act) return;
+        if (next == was && share < 1f)
+        {
+            (was, wasTime, act, actTime, share) = (act, actTime, was, wasTime, 1f - share);
+            return;
+        }
         (was, wasTime, share) = (act, actTime, act == null ? 1f : 0f);
         (act, actTime) = (next, 0f);
     }
@@ -54,17 +59,19 @@ public sealed class ChairBody
         var c = k.chair;
         clock += dt;
         var at = new Vector3(c.oldX, high, c.oldZ);
-        if (!begun) (last, begun) = (at, true);
+        if (!begun) (last, yaw, begun) = (at, c.oldYaw, true);
+        yaw += Mathf.Clamp(HollowChair.Turn(yaw, c.oldYaw), -Turns * dt, Turns * dt);
         float gone = Mathf.Sqrt((at.x - last.x) * (at.x - last.x) + (at.z - last.z) * (at.z - last.z));
         last = at;
         metres += gone;
+        going = Mathf.Lerp(going, dt > 0f ? gone / dt : 0f, Mathf.Min(1f, dt * 9f));
         var m = new Moment
         {
-            k = k, you = you, at = at, ahead = Ahead(c.oldYaw), right = Right(c.oldYaw), chest = at + Vector3.up * (0.76f * Frame.height), minutes = minutes, dt = dt, pace = dt > 0f ? gone / dt : 0f, mood = FaceShape.Smile, feels = 0.2f, far = 1e3f,
+            k = k, you = you, at = at, ahead = Ahead(yaw), right = Right(yaw), chest = at + Vector3.up * (0.76f * Frame.height), minutes = minutes, dt = dt, pace = going, mood = FaceShape.Smile, feels = 0.2f, far = 1e3f,
         };
         if (you is { } y)
         {
-            (m.far, m.toYou) = (y.Off(at.x, at.z), HollowChair.Turn(c.oldYaw, Mathf.Atan2(y.at.x - at.x, y.at.z - at.z)));
+            (m.far, m.toYou) = (y.Off(at.x, at.z), HollowChair.Turn(yaw, Mathf.Atan2(y.at.x - at.x, y.at.z - at.z)));
             if (m.far < Asks) m.looks = y.at + Vector3.up * EyesOfOthers;
         }
         asked[0] = asked[1] = false;
@@ -82,7 +89,7 @@ public sealed class ChairBody
         lids = Mathf.Lerp(lids, m.shut, Mathf.Min(1f, dt * 3f));
         var now = new LiveNow
         {
-            seen = true, at = at, turn = c.oldYaw * Mathf.Rad2Deg, act = act, actTime = actTime, seat = SeatHigh, was = was ?? act, wasTime = wasTime, wasSeat = SeatHigh, share = share, looks = m.looks, walks = act == walks, pace = m.pace,
+            seen = true, at = at, turn = yaw * Mathf.Rad2Deg, act = act, actTime = actTime, seat = SeatHigh, was = was ?? act, wasTime = wasTime, wasSeat = SeatHigh, share = share, looks = m.looks, walks = act == walks, pace = m.pace,
             mood = m.mood, feels = m.feels, bends = new Vector2(lean, 0f), speaks = speaks,
         };
         live.Step(now, clock, dt);
@@ -132,8 +139,8 @@ public sealed class ChairBody
     {
         float u = PersonTurns.Soft((Asks - m.far) / 1.2f) * (c.mood == ChairMood.Gone ? PersonTurns.Soft((c.dark - HollowChair.Notices) / 0.8f) : 1f);
         if (u <= 0.02f) return;
-        float a = c.oldYaw + Mathf.Clamp(m.toYou, -1.2f, 1.2f);
-        Reaches(m.Side, m.at + Ahead(a) * (0.34f + 0.32f * u) + Vector3.up * (0.7f + (0.4f + 0.03f * Mathf.Sin(clock * 2.4f)) * u), 1f, 0.12f, m.dt);
+        float a = yaw + Mathf.Clamp(m.toYou, -1.2f, 1.2f);
+        Reaches(m.Side, m.at + Ahead(a) * (0.34f + 0.32f * u) + Vector3.up * (0.7f + (0.33f + 0.03f * Mathf.Sin(clock * 2.4f)) * u), 1f, 0.12f, m.dt);
         if (c.mood != ChairMood.Gone || Mathf.Sin(clock * 1.1f) <= 0.35f) return;
         m.looks = m.minutes > HollowChair.WantsFrom ? new Vector3(HollowChair.SeatX, HollowChair.Floor + 1f, HollowChair.SeatZ) : Spot(m.minutes);
     }
@@ -142,7 +149,9 @@ public sealed class ChairBody
     {
         bool rises = c.old == ChairOld.Rises;
         float u = PersonTurns.Soft(c.since / (rises ? HollowChair.RiseTakes : HollowChair.LowerTakes));
-        (act, was, share, wasTime, stood) = rises ? (stands, sits, u, actTime, 0f) : (sits, stands, u, actTime, 0f);
+        var to = rises ? stands : sits;
+        if (act != to) (was, wasTime, act, actTime) = (act ?? to, actTime, to, 0f);
+        (share, stood) = (u, 0f);
         lean = StoopsIn * Mathf.Sin(Mathf.PI * Mathf.Min(1f, u * 1.1f));
         if (rises && m.far < 2f && m.you is { } arm) Reaches(m.Side, Sleeve(arm, m.Side), -1f, 0.7f, m.dt);
         (m.mood, m.feels) = (FaceShape.Effort, 0.35f);
@@ -160,11 +169,11 @@ public sealed class ChairBody
             Reaches(0, Sleeve(held, 0), -1f, 0.75f, m.dt);
             if (m.minutes >= 14f || stood <= PointsAfter || stood >= PointsFor) return;
             var to = Spot(m.minutes) - m.chest;
-            float turn = Mathf.Clamp(HollowChair.Turn(c.oldYaw, Mathf.Atan2(to.x, to.z)), -0.6f, 1.3f);
-            Reaches(1, m.at + Ahead(c.oldYaw + turn) * 0.62f + Vector3.up * 1.22f, 0f, 0.1f, m.dt);
+            float turn = Mathf.Clamp(HollowChair.Turn(yaw, Mathf.Atan2(to.x, to.z)), -0.6f, 1.3f);
+            Reaches(1, m.at + Ahead(yaw + turn) * 0.62f + Vector3.up * 1.22f, 0f, 0.1f, m.dt);
             if (Mathf.Sin(clock * 1.6f) < 0.4f) m.looks = Spot(m.minutes);
         }
-        else if (m.far < Asks) Reaches(1, m.at + Ahead(c.oldYaw + Mathf.Clamp(m.toYou, -0.8f, 0.8f)) * 0.5f + Vector3.up * 1.1f, 1f, 0.12f, m.dt);
+        else if (m.far < Asks) Reaches(1, m.at + Ahead(yaw + Mathf.Clamp(m.toYou, -0.8f, 0.8f)) * 0.5f + Vector3.up * 1.1f, 1f, 0.12f, m.dt);
     }
 
     void ShowsTheSeat(HollowChair c, ref Moment m)
@@ -172,7 +181,7 @@ public sealed class ChairBody
         if (m.you is not { } you) return;
         bool chair = !c.seated && Mathf.Sin(clock * 1.9f) > 0f;
         Vector3 from = m.at + Vector3.up * 1.2f, on = c.seated ? new Vector3(you.at.x, m.at.y + 1.05f, you.at.z) : chair ? new Vector3(c.x, m.at.y + 0.55f, c.z) : you.at + Vector3.up * 1.25f;
-        int side = HollowChair.Turn(c.oldYaw, Mathf.Atan2(on.x - m.at.x, on.z - m.at.z)) < 0f ? 0 : 1;
+        int side = HollowChair.Turn(yaw, Mathf.Atan2(on.x - m.at.x, on.z - m.at.z)) < 0f ? 0 : 1;
         if (!c.seated || HollowChair.Open(m.minutes) <= 0f) Reaches(side, from + Vector3.ClampMagnitude(on - from, 0.62f), c.seated ? -1f : 1f, 0.12f, m.dt);
         (m.mood, m.feels) = (FaceShape.Smile, 0.7f);
     }

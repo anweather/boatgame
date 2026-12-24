@@ -216,10 +216,10 @@ public sealed class ChairPictured
         {
             p.Until(140f);
             var k = p.keeping.chair;
-            float side = moment == "a-the-hands" ? 0.25f : 0.75f, off = moment == "a-the-hands" ? 0.95f : 1.7f;
+            float side = moment == "a-the-hands" ? -0.55f : 0.75f, off = moment == "a-the-hands" ? 1.35f : 1.7f;
             p.Walks(me, k.x + Mathf.Sin(k.yaw + side) * off, k.z + Mathf.Cos(k.yaw + side) * off, 0.05f);
             p.Until(Mathf.Max(p.clock, 151f));
-            return p.Seen(me, new Vector3(k.oldX, me.at.y + (moment == "a-the-hands" ? 0.86f : 1.02f), k.oldZ));
+            return p.Seen(me, new Vector3(k.oldX, me.at.y + (moment == "a-the-hands" ? 0.8f : 1.02f), k.oldZ));
         }
         if (moment == "5-gone")
         {
@@ -238,8 +238,8 @@ public sealed class ChairPictured
         for (int i = 0; i < 900 && p.keeping.chair.old != ChairOld.Shows; i++) p.Step();
         if (moment == "7-the-last-seat")
         {
-            p.Walks(me, HollowChair.SeatX - 2.3f, HollowChair.SeatZ - 2.2f, 0.1f);
-            p.Waits(1.2f);
+            p.Walks(me, HollowChair.SeatX - 2.5f, HollowChair.SeatZ - 1.5f, 0.1f);
+            p.Waits(2.6f);
             return p.Seen(me, new Vector3(HollowChair.SeatX + 0.3f, me.at.y + 1.25f, HollowChair.SeatZ));
         }
         var seat = p.keeping.chair;
@@ -251,9 +251,11 @@ public sealed class ChairPictured
         }
         var other = new Body { who = Friend, at = new Vector3(seat.x, HollowChair.Floor, seat.z), yaw = seat.yaw, sits = true };
         p.bodies.Add(other);
-        p.Walks(me, 19.5f, 16f, 0.2f);
+        p.Walks(me, 21.2f, 17.6f, 0.2f);
         p.Until(HollowChair.Before + HollowChair.Lasts * (18.3f - HollowChair.From) / 40f);
-        return p.Seen(me, new Vector3(HollowChair.SeatX, HollowChair.Floor + 2f, HollowChair.SeatZ));
+        var end = p.Seen(me, new Vector3(HollowChair.SeatX, HollowChair.Floor + 1.9f, HollowChair.SeatZ));
+        end.eye += Vector3.up * 0.9f;
+        return end;
     }
 
     Drawn Seen(Body me, Vector3 look)

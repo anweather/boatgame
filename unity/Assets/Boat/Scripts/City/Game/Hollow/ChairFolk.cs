@@ -97,7 +97,8 @@ public sealed class ChairFolk
     LiveNow Laid(int i, float dt, PersonAct act, Vector3 at, float yaw, float metres, float pace, Vector3? looks)
     {
         var s = seen[i];
-        if (s.act != act) (s.was, s.wasTime, s.share, s.act, s.time) = (s.act, s.time, s.act == null ? 1f : 0f, act, 0f);
+        if (s.act != act && s.was == act && s.share < 1f) (s.was, s.wasTime, s.share, s.act, s.time) = (s.act, s.time, 1f - s.share, act, s.wasTime);
+        else if (s.act != act) (s.was, s.wasTime, s.share, s.act, s.time) = (s.act, s.time, s.act == null ? 1f : 0f, act, 0f);
         bool goes = act == walks || act == runs;
         s.share = Mathf.Min(1f, s.share + dt / Eases);
         s.time = goes ? metres / ((act == runs ? VillageLife.RunMetres : VillageLife.StrideMetres) * people[i].frame.share) * act.seconds : s.time + dt;
@@ -114,7 +115,7 @@ public sealed class ChairFolk
         }
         float high = High(s, new Vector3(o.at.x, s.begun ? s.high : HollowPlan.MarketHigh, o.at.y), k);
         int turn = Mathf.FloorToInt(clock / ActFor + Seeded.Unit(o.number, 9, ChairCrowd.Salt) * 9f), pick = (int)(Seeded.Unit(o.number, turn, ChairCrowd.Salt + 1) * 97f);
-        bool still = Mathf.Abs(minutes) > 20f || minutes > HollowChair.ClosesFrom - 1.5f;
+        bool still = Mathf.Abs(minutes) > 20f || minutes > ChairCrowd.ToTheWallFrom;
         var act = o.does switch
         {
             ChairDoes.Walks => o.child ? runs : walks,

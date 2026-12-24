@@ -1,17 +1,17 @@
 #!/usr/bin/env node
-// The city in the cave made ready to be walked in (-hollow): `see <folder>` stands a scripted player at ten eyes in the build, takes a picture and the frame's time at each and prints how the city was laid (about 3 minutes, unattended); `file` writes its kept file beside the build (Towns/hollow.town, by the core's hollow-keep, about 7 minutes, for its light is laid then; `--dark` leaves the light out, 15 s, to try the walk alone), `play <folder>` makes a copy of the build in a folder of its own with a file to double-click, its own save folder and settings; `flags` prints the game's flags alone. A file that is there already is kept unless `--again` is said. Build first (tools/make/build.mjs).
+// The city in the cave made ready to be walked in (-hollow): `see <folder>` stands a scripted player at ten eyes in the build, takes a picture and the frame's time at each and prints how the city was laid (about 3 minutes, unattended); `file` writes its kept file beside the build (Towns/hollow.town, by the core's hollow-keep, about 7 minutes, for its light is laid then; `--dark` leaves the light out, 15 s, to try the walk alone), `chair <folder>` is `play` with the chair in the Light, begun by the quay a minute before the hall's noon (brief 373); `play <folder>` makes a copy of the build in a folder of its own with a file to double-click, its own save folder and settings; `flags` prints the game's flags alone. A file that is there already is kept unless `--again` is said. Build first (tools/make/build.mjs).
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { here, root, oldGame, playing } from '../lib/machine.mjs';
 
 const Eyes = [1, 2, 6, 7, 9, 15, 21, 22, 23, 4], EyeHigh = 1.62;
-const usage = 'node tools/make/hollow.mjs see <folder> | file [--dark] [--again] | play <folder> [--again] [-- <more of the game\'s own flags>] | flags';
+const usage = 'node tools/make/hollow.mjs see <folder> | file [--dark] [--again] | play <folder> [--again] | chair <folder> [--again] [-- <more of the game\'s own flags>] | flags';
 const args = process.argv.slice(2);
 const more = args.includes('--') ? args.splice(args.indexOf('--')).slice(1) : [];
 const said = (flag) => args.includes(flag) && args.splice(args.indexOf(flag), 1).length > 0;
-const dark = said('--dark'), again = said('--again') || dark, [what, folder] = args;
-const flags = playing(oldGame, ['-aboard', '-hollow', '-new-game', '-start-hour', '9.5', '-day-minutes', '96', ...more], []);
+const dark = said('--dark'), again = said('--again') || dark, [asked, folder] = args, chair = asked === 'chair', what = chair ? 'play' : asked;
+const flags = playing(oldGame, ['-aboard', '-hollow', '-new-game', '-start-hour', chair ? '10.95' : '9.5', '-day-minutes', '96', ...(chair ? ['-the-chair', '-people', '-talk'] : []), ...more], []);
 if (what === 'flags') { console.log(flags.join(' ')); process.exit(0); }
 if (what !== 'file' && !(['play', 'see'].includes(what) && folder)) { console.log(usage); process.exit(1); }
 
@@ -37,7 +37,7 @@ mkdirSync(into, { recursive: true });
 rmSync(path.join(into, 'Boat_Data'), { recursive: true, force: true });
 cpSync(built, into, { recursive: true, filter: (from) => !/DoNotShip|\.bat$|\.tour-built$|IslandCache/.test(from) && !(from.endsWith('.town') && from !== kept) });
 mkdirSync(path.join(into, 'save'), { recursive: true });
-writeFileSync(path.join(into, 'Walk in the city in the cave.cmd'), start.replace(/\n/g, '\r\n'));
+writeFileSync(path.join(into, chair ? 'Carry the chair.cmd' : 'Walk in the city in the cave.cmd'), start.replace(/\n/g, '\r\n'));
 const settings = path.join(into, 'save', 'settings.txt');
 if (!existsSync(settings)) writeFileSync(settings, 'settings.fov=66\nsettings.fullscreen=1\n');
-console.log(`${into}: double-click "Walk in the city in the cave.cmd"`);
+console.log(`${into}: double-click "${chair ? 'Carry the chair' : 'Walk in the city in the cave'}.cmd"`);

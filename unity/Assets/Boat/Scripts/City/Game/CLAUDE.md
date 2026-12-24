@@ -189,3 +189,9 @@ it is, shows it and says what is not proved.
 
 `VillageHands`, one a village (`Home`, `Near`), is where the talk and the trade meet: the trade fills `Asked`, the talk fills `Folk`, `Stands` and, each frame, the palms held out (`Out`, from the
 whole bodies only). `TalkShown.Offers` holds a hand out while its owner asks or pays (`PersonActs` "holding it out"), whatever they were at.
+
+## The chair in the hollow's Light (`-the-chair` beside `-hollow`, off; brief 373)
+
+`Hollow/ChairInPlay` is the thin component: it hands `ChairKeeping` (`../../LandPlan/Hollow/`: whose arm, who carries, the next day) where the crew stands and what hands do, and shows what `ChairFolk` makes of it (`ChairBody` the old one's bones, `ChairShapes` the
+chair, the line and the last seat). The host decides and tells a line of numbers (`Shared.Send.ChairText`), a friend asks (`ChairHand`). `Land/CarriedElse` tells the sailor both hands are full. People: `Resources/HollowFolk`, by `tools/make/hollow-folk.py`.
+**Gotchas:** a field added to `HollowChair` goes into `ChairKeeping.Text` and `Read`; a change to `HollowChair` is turned for the page again (`tools/hollow-page/make.mjs --chair`). Tests, pictures and the builder's page: `docs/design/studies/373-the-chair-in-the-game/`.

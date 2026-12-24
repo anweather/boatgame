@@ -6,6 +6,7 @@ Set up the machine as `tools/sky-bench/README.md` says; `cost.mjs` also needs `s
 dotnet build core/Islands -c Release
 dotnet core/Islands/bin/Release/net8.0/islands.dll hollow-keep hollow.town --rays 32      # the city in the hollow as the game keeps it, its light laid: 10 minutes; --dark lays none, 14 s
 node tools/dark-bench/hollow.mjs hollow.town out/ --size 1280x720 [--only 1,4]            # its 24 views by the game's rock, kit, still water and beam: a minute
+node tools/dark-bench/hollow.mjs hollow.town out/ --views tools/dark-bench/chair-views.json --size 1600x900          # the chair in the Light at its moments, played by the game's rules, with the sun's shadow
 node tools/dark-bench/cost.mjs [--before <another checkout's root>]                       # what a pixel costs, and whether it is the same out of doors
 node tools/kit-bench/scenes.mjs tools/dark-bench/views.json out/ --size 1280x720 --fine 1 # the ship and a home, before and after
 node tools/ashore-bench/bench.mjs draw 1 537460770 out/ --gorge --cliffs --looks none --dark --opens 2.4 --eyes "g-7:1:1.65>4:0:2.5,g-4:-2:1.65>-9:1.5:2"   # the cave

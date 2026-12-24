@@ -43,7 +43,7 @@ public sealed class HollowMade
         took = string.Join(", ", said);
     }
 
-    static readonly (string sells, float x, float z, float turn)[] Market = { ("bread", 12.6f, 31.6f, 195f), ("fish", -2.4f, 20.4f, 80f), ("mushroom", 22.4f, 23.6f, 285f), ("cloth", 17.8f, 29.8f, 230f), ("cress", 10.4f, 14.6f, 350f), ("clay", 2.6f, 31.2f, 160f), ("crystal", 19.4f, 14.8f, 320f) };
+    static readonly (string sells, float x, float z, float turn)[] Market = { ("bread", 12.6f, 31.6f, 195f), ("fish", -3.4f, 30.2f, 165f), ("mushroom", 24f, 29.4f, 215f), ("cloth", 17.8f, 29.8f, 230f), ("cress", 10.4f, 14.6f, 350f), ("clay", 2.6f, 31.2f, 160f), ("crystal", 19.4f, 14.8f, 320f) };
 
     static void Sledges(HollowShapes s)
     {

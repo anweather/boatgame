@@ -127,6 +127,26 @@ public class HollowCityTests
     }
 
     [Test]
+    public void TheChairIsCarriedToTheWallOnWhatABodyMeetsInTheGame()
+    {
+        var walked = new HollowWalked(city.Value);
+        var faults = new System.Collections.Generic.List<string>();
+        void Free(float x, float z, string what)
+        {
+            var p = new Vector3(x, walked.feet.Over(new Vector3(x, 0f, z), 0.5f, 5f)?.y ?? 3f, z);
+            if (!walked.feet.Been(p, 0.3f, 0.7f)) faults.Add(FormattableString.Invariant($"{what} {x:0.0} {z:0.0}: {walked.feet.Stopped(p)}"));
+        }
+        var way = ChairNeighbour.Street;
+        for (int k = 1; k < way.Length; k++)
+            for (float u = 0f; u <= 1f; u += 0.05f) Free(Mathf.Lerp(way[k - 1].x, way[k].x, u), Mathf.Lerp(way[k - 1].y, way[k].y, u), "home");
+        for (float x = -7f; x <= 23f; x += 0.5f)
+            foreach (float z in new[] { 20.2f, 21f, 22.1f, 23.2f, 24.2f }) Free(x, z, "the line");
+        Free(ChairKeeping.QuayX, ChairKeeping.QuayZ, "the quay");
+        Free(HollowChair.SeatX, HollowChair.SeatZ, "the last seat");
+        Assert.IsEmpty(faults, string.Join("\n", faults));
+    }
+
+    [Test]
     public void SomebodyIsAboutAtEveryHourAndTheLightHasItsCrowd()
     {
         var folk = city.Value.folk;

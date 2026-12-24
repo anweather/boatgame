@@ -218,9 +218,9 @@
     <GameModuleFile Include="$(Game)LandPlan/HillPathFound.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HillPathSearch.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HillsSeen.cs"                                Module="landplan" />
-    <GameModuleFile Include="$(Game)LandPlan/Hollow/ChairHour.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/ChairCrowd.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/ChairHands.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/ChairHour.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/ChairKeeping.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/ChairNeighbour.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowChair.cs"                       Module="landplan" />

@@ -7,7 +7,7 @@ public enum ChairDoes { Walks, Stands, Sits, Points, Plays }
 public sealed class ChairCrowd
 {
     public const int Salt = 37311, Children = 6;
-    public const float Hurries = 1.55f, Goes = 1.05f, Closer = 0.94f, ComesBy = 70f, LeavesAt = 23f, WestEnd = -8.4f, EastEnd = 27f, South = 12.6f, NorthMost = 35f, PartsAhead = 3.4f, PartsOne = 1.25f, PartsTwo = 1.9f, Apart = 0.52f, Halts = 0.05f, PointsTill = -14f;
+    public const float Hurries = 1.55f, Goes = 1.05f, Closer = 0.94f, ComesBy = 70f, LeavesAt = 23f, WestEnd = -8.4f, EastEnd = 27f, South = 12.6f, NorthMost = 35f, PartsAhead = 3.4f, PartsOne = 1.25f, PartsTwo = 1.9f, Apart = 0.62f, Halts = 0.05f, PointsTill = -14f, ToTheWallFrom = 12.4f;
 
     public sealed class One
     {
@@ -120,7 +120,7 @@ public sealed class ChairCrowd
         var c = k.chair;
         keeps.Add((new Vector2(c.x + Mathf.Sin(c.yaw) * 0.5f, c.z + Mathf.Cos(c.yaw) * 0.5f), 1.5f));
         keeps.Add((new Vector2(c.oldX, c.oldZ), 0.85f));
-        foreach (var o in crew) keeps.Add((new Vector2(o.at.x, o.at.z), o.sits ? 1.5f : 1.1f));
+        foreach (var o in crew) keeps.Add((new Vector2(o.at.x, o.at.z), o.sits ? 1.5f : 1.35f));
         keeps.Add((Wall, 1.5f));
     }
 
@@ -133,7 +133,7 @@ public sealed class ChairCrowd
         }
         var want = hub + o.off * Closer;
         want = new Vector2(Mathf.Clamp(want.x, WestEnd - 0.9f, EastEnd + 2.3f), Mathf.Clamp(want.y, South, NorthMost));
-        if (minutes > HollowChair.ClosesFrom - 1.5f) want = Round(want);
+        if (minutes > ToTheWallFrom) want = Round(want);
         foreach (var (at, round) in keeps)
         {
             var d = want - at;
@@ -225,7 +225,7 @@ public sealed class ChairCrowd
         o.does = o.child ? ChairDoes.Plays : o.sits ? ChairDoes.Sits : ChairDoes.Stands;
         float face = o.child ? o.yaw : Mathf.Atan2(o.hub.x - o.off.x, o.hub.y - o.off.y) + o.faces;
         if (o.parts) face = Mathf.Atan2(k.chair.x - o.at.x, k.chair.z - o.at.y);
-        else if (minutes > HollowChair.ClosesFrom - 1.5f) face = Mathf.Atan2(Wall.x - o.at.x, Wall.y - o.at.y);
+        else if (minutes > ToTheWallFrom) face = Mathf.Atan2(Wall.x - o.at.x, Wall.y - o.at.y);
         o.yaw += HollowChair.Turn(o.yaw, face) * Mathf.Min(1f, dt * 4f);
     }
 
