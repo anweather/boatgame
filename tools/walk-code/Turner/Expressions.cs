@@ -172,6 +172,8 @@ public sealed partial class Writer
                 }
             case IDeclarationExpressionOperation d: return Expression(d.Expression);
             case IDiscardOperation: return "$0";
+            case { Kind: OperationKind.None, Syntax: Microsoft.CodeAnalysis.CSharp.Syntax.StackAllocArrayCreationExpressionSyntax { Initializer: null, Type: Microsoft.CodeAnalysis.CSharp.Syntax.ArrayTypeSyntax laid } } when o.ChildOperations.Count == 1:
+                return $"$made({Expression(o.ChildOperations.First())}, () => {Default(reached.Model(o.Syntax.SyntaxTree).GetTypeInfo(laid.ElementType).Type, o.Syntax)})";
             default: return Say(o, $"an expression of the kind {o.Kind}");
         }
     }
@@ -216,7 +218,7 @@ public sealed partial class Writer
             case IPropertyReferenceOperation p:
                 if (!Reached.Ours(p.Property)) return PutElsewhere(p, value);
                 if (Reached.Auto(p.Property)) return p.Property.IsStatic ? $"({StaticField(p.Property)} = {value})" : $"({Expression(p.Instance)}.{p.Property.Name} = {value})";
-                if (p.Property.IsIndexer) return Say(to, "an indexer of its own written to");
+                if (p.Property.IsIndexer) return to.Parent?.Parent is IExpressionStatementOperation ? $"{Expression(p.Instance)}.{MethodName(p.Property.SetMethod)}({string.Join(", ", p.Arguments.Select(a => Value(a.Value, null)))}, {value})" : Say(to, "an indexer of its own written to, and its value used");
                 return p.Property.IsStatic ? $"{MethodName(p.Property.SetMethod)}({value})" : $"({Expression(p.Instance)}.{p.Property.Name} = {value})";
             default: return Say(to, $"written to: {to.Kind}");
         }

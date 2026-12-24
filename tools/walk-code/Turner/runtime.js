@@ -186,6 +186,33 @@ const $trim = (s, all) => {
   return s.slice(from, to);
 };
 const $find = (a, is, none) => { for (const v of a) if (is(v)) return v; return none(); };
+const $u = (v) => (v > -1 && v < 4294967296 ? Math.trunc(v) >>> 0 : $throw('a number too large for a uint'));
+const $h64 = { h: 0, l: 0 };
+const $high = (a, b) => {
+  const c = a & 65535, d = a >>> 16, e = b & 65535, f = b >>> 16, low = Math.imul(c, e) >>> 0, one = d * e + (low >>> 16), two = c * f + (one & 65535);
+  return (d * f + Math.floor(one / 65536) + Math.floor(two / 65536)) | 0;
+};
+const $folds = (n, h, l) => {
+  if (!Number.isSafeInteger(n)) $throw('a place in the hash too far for a page');
+  const a = n | 0, b = Math.floor(n / 4294967296) | 0;
+  $h64.l ^= Math.imul(a, l);
+  $h64.h ^= ($high(a >>> 0, l) + Math.imul(a, h) + Math.imul(b, l)) | 0;
+};
+const $stirs = (h, l) => {
+  const a = $h64.l ^ ($h64.h >>> 1), b = $h64.h;
+  $h64.l = Math.imul(a, l);
+  $h64.h = ($high(a >>> 0, l) + Math.imul(a, h) + Math.imul(b, l)) | 0;
+};
+const $wide = () => { $stirs(4283543511, 3981806797); $stirs(3301882366, 444984403); return (($h64.l ^ ($h64.h >>> 1)) & 16777215) / 16777216; };
+const $storm = (seed, i, j, g, salt) => { $h64.h = $h64.l = 0; $folds(seed, 2654435769, 2135587861); $folds(Number(i), 3266489917, 668265295); $folds(Number(j), 374761393, 2654435833); $folds(Number(g), 3605593784, 1717173651); $folds((salt + 1) | 0, 668265263, 374761413); return $wide(); };
+const $calm = (seed, i, j, g, salt) => { $h64.h = $h64.l = 0; $folds(seed, 2692095332, 2025677871); $folds(Number(i), 3875765969, 2696161499); $folds(Number(j), 2394712816, 2626209507); $folds(Number(g), 1486448076, 1966558403); $folds((salt + 1) | 0, 495865383, 3296531023); return $wide(); };
+const $fog = (seed, i, j, g, n, salt) => { $h64.h = $h64.l = 0; $folds(seed, 2654435769, 2135587861); $folds(Number(i), 3266489917, 668265295); $folds(Number(j), 374761393, 2654435833); $folds(Number(g), 668265263, 374761413); $folds(Number(n), 3605593784, 1717173651); $folds((salt + 1) | 0, 4283543511, 3981806797); return $wide(); };
+const $longMax = (a, b) => (a > b ? a : b);
+const $longMin = (a, b) => (a < b ? a : b);
+const $clamped = (v, lo, hi) => (lo > hi ? $throw('ArgumentException') : v < lo ? lo : v > hi ? hi : v);
+const $lazy = (makes) => ({ value() { if (makes) { this.kept = makes(); makes = null; } return this.kept; } });
+const $orAdds = (t, k, makes) => { if (!t.has(k)) t.set(k, makes(k)); return t.get(k); };
+const $removeAll = (a, is) => { const n = a.length, left = a.filter((v) => !is(v)); a.length = 0; for (const v of left) a.push(v); return n - left.length; };
 const $within = (a, from, n) => (from < 0 || n < 0 || from + n > a.length ? $throw('ArgumentException') : null);
 const $lay = (a, i, v) => (a[i] !== null && a[i]?.$set ? a[i].$set(v) : (a[i] = v));
 const $clear = (a, none, from = 0, n = a.length) => { $within(a, from, n); for (let i = from; i < from + n; i++) $lay(a, i, none()); };

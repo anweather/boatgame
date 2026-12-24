@@ -1,0 +1,37 @@
+{
+ "main.js": [
+  ["import { Sits } from './sits.js';", "import { Sits } from './sits.js';\nimport { Kites } from './kite.js';"],
+  ["voyage = null, setsOut = null;", "voyage = null, setsOut = null, kites = null;"],
+  ["    told(0.7);\n    await wait();\n    sized();", "    told(0.7);\n    Kites.place(town);\n    await wait();\n    sized();"],
+  ["drawn.lift = town.facts.peak && !from ? new Lift(town.facts.peak) : null;", "drawn.lift = null;\n    kites = window.kites = await Kites.begun({ state, together, body: () => body }, drawn, town);"],
+  ["    Object.assign(state, { sat: null, climb: null, ladder: null, hourTurn: 0,", "    kites = null;\n    Object.assign(state, { sat: null, climb: null, ladder: null, hourTurn: 0,"],
+  ["  timeRuns(dt);\n", "  timeRuns(dt);\n  if (!state.held || state.heldRuns) kites?.step(dt, now);\n"],
+  ["  if (more <= 0 || holds) return;", "  if (kites) return void (kites.more = more);\n  if (more <= 0 || holds) return;"],
+  ["still: !(evening", "also: kites?.also, still: kites ? kites.still : !(evening"],
+  ["hour: [state.want, state.hourTurn] }) },", "hour: null }), ...(kites ? { kite: kites.says() } : {}) },"],
+  ["  if (e.code === 'KeyE' && !e.repeat) voyage?.uses();", "  if (e.code === 'KeyE' && !e.repeat) kites?.hand();"],
+  ["  const mouse = e.pointerType === 'mouse';\n", "  const mouse = e.pointerType === 'mouse';\n  if (mouse && e.button === 0 && kites?.hand()) return;\n"],
+  ["'W A S D to walk, drag or click to look, Shift to run, Space to jump, F to wave, C to sit'", "'W A S D to walk, the mouse to look, its button for your hands, C to sit, F to wave'"]
+ ],
+ "peak.js": [
+  ["new Array(7 * 6 * 26 * said.kites.length)", "new Array(7 * 6 * 26 * (said.kites.length + 2))"],
+  ["const { gl, said } = this, clock = all.clock, lines = [], placed = said.kites.map((k, i) => {", "const { gl, said } = this, clock = (performance.now() / 1000) % 7200, lines = [], placed = [...said.kites, ...(this.more ?? [])].map((k, i) => {"],
+  ["way = [k.way[0] + 0.13 * a, k.way[1] + 0.08 * b, k.way[2] + 0.1 * b * a], far", "way = this.blown?.(k, i, clock) ?? [k.way[0] + 0.13 * a, k.way[1] + 0.08 * b, k.way[2] + 0.1 * b * a], far"],
+  ["l = Math.hypot(...side0), roll", "l = Math.hypot(...side0) || 1, roll"]
+ ],
+ "heaven.js": [
+  ["    if (this.sunWas !== key)", "    if (this.told !== undefined) this.as = { hour: this.told, turn: 0 };\n    else if (this.sunWas !== key)"]
+ ],
+ "clouds.js": [
+  ["    if (skyOf(this.now.weather) !== 'storm') return", "    if (skyOf(this.now.weather) !== 'storm' || !this.file.still._StormAfarWay[3]) return"]
+ ],
+ "wind.js": [
+  ["  const from = bearing(wind, hour), { speed, over }", "  const here = globalThis.windHere, from = here ? [-here.toward[0], 0, -here.toward[1]] : bearing(wind, hour), { speed, over }"],
+  ["air: TownHearing$.ShareAt(wind.day, hour) * speed", "air: (here ? Math.min(1.25, here.speed / 14) : TownHearing$.ShareAt(wind.day, hour)) * speed"]
+ ],
+ "index.html": [
+  ["<title>The City Above the Clouds</title>", "<title>Tomorrow's Kite</title>"],
+  ["<link rel=\"stylesheet\" href=\"page.css\">", "<link rel=\"stylesheet\" href=\"page.css\">\n<link rel=\"stylesheet\" href=\"kite.css\">\n<link rel=\"modulepreload\" href=\"kite-rules.js\">"],
+  ["<div id=\"dark\"></div>", "<div id=\"dark\"></div>\n<div id=\"ring\"></div>"]
+ ]
+}

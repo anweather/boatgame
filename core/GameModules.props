@@ -1473,6 +1473,7 @@
     <GameModuleFile Include="$(Game)Sky/SunsetBlue.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Swells.cs"                                        Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ThunderSound.cs"                                  Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/TomorrowsKite.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherAhead.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherCells.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherGathered.cs"                               Module="sky" />

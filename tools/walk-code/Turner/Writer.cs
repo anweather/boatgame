@@ -148,7 +148,7 @@ public sealed partial class Writer
         into.Append("}\n");
     }
 
-    static bool Plain(ITypeSymbol t) => t is ITypeParameterSymbol ? Generics.Now.Of(t) is { Length: > 0 } all && all.All(Plain) : !t.IsValueType || IsSpan(t) || t.SpecialType != SpecialType.None || t.TypeKind == TypeKind.Enum || t is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } n && Plain(n.TypeArguments[0]);
+    static bool Plain(ITypeSymbol t) => t is ITypeParameterSymbol ? Generics.Now.Of(t) is { Length: > 0 } all && all.All(Plain) : !t.IsValueType || IsSpan(t) || IsLaidOut(t) || t.SpecialType != SpecialType.None || t.TypeKind == TypeKind.Enum || t is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } n && Plain(n.TypeArguments[0]);
 
     public static bool Lent(ITypeSymbol t) => t is { IsValueType: true, IsTupleType: false } && !Plain(t) && Reached.Ours(t);
 
@@ -167,6 +167,7 @@ public sealed partial class Writer
 
     void Function(string head, IMethodSymbol m, string end)
     {
+        if (m.ToDisplayString() == Reached.Finder) into.Append($"{head}() {{ return [{string.Join(", ", reached.found.Select(t => $"new {TypeName(t)}(){(Reached.Begins(t) is { } own ? $".{MethodName(own)}()" : "")}"))}]; }}\n");
         if (!reached.bodies.TryGetValue(m, out var body)) return;
         if (Loose(m))
         {

@@ -31,6 +31,30 @@ public sealed class Reached
 
     public static bool Queue(ISymbol s) => (s is INamedTypeSymbol t ? t : s?.ContainingType) is { Name: "LowWork", ContainingType: null, ContainingNamespace.IsGlobalNamespace: true };
 
+    public const string Finder = "WeatherKinds.Found()";
+
+    public readonly List<INamedTypeSymbol> found = new();
+
+    public static bool Uncounted(ISymbol s)
+    {
+        var t = s as INamedTypeSymbol ?? s?.ContainingType;
+        while (t?.ContainingType != null) t = t.ContainingType;
+        return t is { Name: "Cost", ContainingNamespace.IsGlobalNamespace: true };
+    }
+
+    static IEnumerable<INamedTypeSymbol> Every(INamespaceOrTypeSymbol of) => of.GetMembers().OfType<INamespaceOrTypeSymbol>().SelectMany(m => m is INamedTypeSymbol t ? Every(t).Prepend(t) : Every(m));
+
+    void Finds(IMethodSymbol m)
+    {
+        var kind = ((INamedTypeSymbol)m.ReturnType).TypeArguments[0];
+        bool Is(INamedTypeSymbol t) => t != null && (Same(t, kind) || Is(t.BaseType));
+        foreach (var t in Every(all.Assembly.GlobalNamespace).Where(t => t.TypeKind == TypeKind.Class && !t.IsAbstract && Is(t) && t.InstanceConstructors.Any(c => c.Parameters.Length == 0 && c.DeclaredAccessibility == Accessibility.Public)).OrderBy(t => t.ToDisplayString(), StringComparer.Ordinal))
+        {
+            Add(t);
+            found.Add(t);
+        }
+    }
+
     public static bool Ours(ISymbol s) => s != null && s.OriginalDefinition.DeclaringSyntaxReferences.Length > 0;
 
     public void Ask(INamedTypeSymbol type, string[] only)
@@ -48,7 +72,7 @@ public sealed class Reached
 
     public void Add(ISymbol s)
     {
-        if (!Ours(s) || Queue(s) || s is ITypeParameterSymbol) return;
+        if (!Ours(s) || Queue(s) || Uncounted(s) || s is ITypeParameterSymbol) return;
         foreach (var by in generics.Learn(s)) Holds(by);
         if (s is IMethodSymbol { ContainingType.TypeKind: TypeKind.Interface } asks && !SymbolEqualityComparer.Default.Equals(asks, asks.OriginalDefinition)) promised.Add(asks.OriginalDefinition);
         s = Generics.Defined(s);
@@ -186,6 +210,7 @@ public sealed class Reached
                 if (m.RefKind == RefKind.Ref || m.RefKind == RefKind.RefReadOnly && !Writer.Lent(m.ReturnType)) { refused.Say(m, "a ref handed back"); return; }
                 methods.Add(m);
                 if (m.ReturnType.IsValueType) Holds(m.ReturnType);
+                if (m.ToDisplayString() == Finder) { Finds(m); break; }
                 Read(m, m.DeclaringSyntaxReferences[0].GetSyntax());
                 break;
         }

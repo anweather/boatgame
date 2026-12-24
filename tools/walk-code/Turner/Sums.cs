@@ -113,6 +113,7 @@ public sealed partial class Writer
                 case SpecialType.System_Double: return v;
                 case SpecialType.System_Single: return a == SpecialType.System_Double || a is SpecialType.System_Int32 or SpecialType.System_UInt32 ? $"$f({v})" : v;
                 case SpecialType.System_Int32: return real ? $"$i({v})" : a == SpecialType.System_UInt32 ? $"({v} | 0)" : v;
+                case SpecialType.System_UInt32 when real: return $"$u({v})";
                 case SpecialType.System_UInt32 when !real: return $"({v} >>> 0)";
                 case SpecialType.System_Char or SpecialType.System_UInt16 when !real: return $"({v} & 65535)";
                 case SpecialType.System_Byte when !real: return $"({v} & 255)";

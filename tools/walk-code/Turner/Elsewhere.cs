@@ -9,6 +9,7 @@ public sealed partial class Writer
     static readonly Dictionary<string, string> heart = new()
     {
         ["SureTrig.Sin(float)"] = "$sin", ["SureTrig.Cos(float)"] = "$cos", ["SureTrig.SinCos(float)"] = "$sinCos",
+        ["Seeded.Storm(int, long, long, long, int)"] = "$storm", ["Seeded.Calm(int, long, long, long, int)"] = "$calm", ["Seeded.Fog(int, long, long, long, long, int)"] = "$fog",
     };
 
     static readonly Dictionary<string, string> parts = new() { ["SeaWaves.SampleSideBySide"] = "$sampleSideBySide" };
@@ -20,6 +21,20 @@ public sealed partial class Writer
     public static bool NeverSaid(IMethodSymbol m) => m.IsPartialDefinition && m.PartialImplementationPart == null;
 
     public static bool IsSpan(ITypeSymbol t) => t?.OriginalDefinition.ToDisplayString() == "System.ReadOnlySpan<T>";
+
+    public static bool IsLaidOut(ITypeSymbol t) => t?.OriginalDefinition.ToDisplayString() == "System.Span<T>";
+
+    string KeyTold(ITypeSymbol t, string k, IOperation at)
+    {
+        if (t.SpecialType == SpecialType.System_String) return $"JSON.stringify({k})";
+        if (t.SpecialType != SpecialType.None && t.IsValueType && !NotHeld(t) || t.TypeKind == TypeKind.Enum) return k;
+        if (t is INamedTypeSymbol { IsTupleType: true } pair) return string.Join(" + \",\" + ", pair.TupleElements.Select((e, n) => KeyTold(e.Type, $"{k}[{n}]", at)));
+        if (!t.IsValueType || !Reached.Ours(t)) return Say(at, $"a table by {t.ToDisplayString()}");
+        var parts = t.GetMembers().OfType<IFieldSymbol>().Where(f => !f.IsStatic && !f.IsConst).ToArray();
+        var same = t.GetMembers("Equals").OfType<IMethodSymbol>().FirstOrDefault(m => Same(m.Parameters[0].Type, t))?.DeclaringSyntaxReferences[0].GetSyntax().DescendantTokens().Select(w => w.ValueText).ToHashSet();
+        if (same != null && !same.Contains("this") && parts.Any(f => !same.Contains(f.Name))) return Say(at, $"a table by {t.ToDisplayString()}, which are the same by a rule of their own");
+        return string.Join(" + \",\" + ", parts.Where(f => reached.fields.Contains(f, SymbolEqualityComparer.Default)).Select(f => KeyTold(f.Type, $"{k}.{f.Name}", at)));
+    }
 
     string Keeps(string v, ITypeSymbol promise)
     {
@@ -76,7 +91,7 @@ public sealed partial class Writer
         if (Reached.Queue(m)) return m.Name == "For" ? $"$turns({Given(i, m, after)})" : m.Name == "Run" ? $"$ran({Given(i, m, after)})" : Say(i, m.ToDisplayString());
         if (parts.TryGetValue(m.ToDisplayString().Split('(')[0], out var part)) return $"{part}({Expression(i.Instance)}, {string.Join(", ", i.Arguments.Select(a => a.Parameter.RefKind == RefKind.Ref ? Loan(a.Value) : Expression(a.Value)))})";
         if (NeverSaid(m)) return "null";
-        if (heart.TryGetValue(m.ToDisplayString(), out var known)) return $"{known}({Expression(i.Arguments[0].Value)})";
+        if (heart.TryGetValue(m.ToDisplayString(), out var known)) return $"{known}({string.Join(", ", i.Arguments.Select(a => Expression(a.Value)))})";
         if (!Reached.Ours(m)) return Known(i, m);
         if (i.Instance?.Type is ITypeParameterSymbol && !Plain(i.Instance.Type)) return Say(i, "a value of a generic asked by what it promises");
         string given = Given(i, m, after);
@@ -95,6 +110,8 @@ public sealed partial class Writer
         else if (type == "System.Collections.Generic.List<T>" && given.Length == 1 && Whose(Plainly(c.Arguments[0].Value).Type) is "List" or "Array") made0 = $"{given[0]}.slice(){(Plain(((INamedTypeSymbol)c.Type).TypeArguments[0]) ? "" : ".map($copy)")}";
         else if (type is "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && given.Length == 0 && KeyFine((INamedTypeSymbol)c.Type)) made0 = "new $Table()";
         else if (type is "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && given.Length == 0 && ((INamedTypeSymbol)c.Type).TypeArguments[0] is INamedTypeSymbol { IsTupleType: true } pair && pair.TupleElements.All(e => e.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String)) made0 = "new $Table(JSON.stringify)";
+        else if (type is "System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>" or "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && given.Length == 0) made0 = KeyFine((INamedTypeSymbol)c.Type) ? "new $Table()" : $"new $Table(($k) => \"\" + {KeyTold(((INamedTypeSymbol)c.Type).TypeArguments[0], "$k", c)})";
+        else if (type == "System.Lazy<T>" && c.Arguments.Length is 1 or 2 && c.Arguments[0].Parameter.Type.TypeKind == TypeKind.Delegate) made0 = $"$lazy({Value(c.Arguments[0].Value, null)})";
         else if (type == "System.Collections.Generic.SortedDictionary<TKey, TValue>" && c.Arguments.Length == 1 && c.Arguments[0].Value is var by && Ordinal(by) && ((INamedTypeSymbol)c.Type).TypeArguments[0].SpecialType == SpecialType.System_String) made0 = "new $Sorted()";
         else if (c.Type.SpecialType == SpecialType.System_Object) made0 = "{}";
         else if (IsSpan(c.Type) && given.Length is 1 or 3 && c.Arguments[0].Value.Type is IArrayTypeSymbol) made0 = $"$span({string.Join(", ", given)})";
@@ -121,7 +138,7 @@ public sealed partial class Writer
 
     static bool KeyFine(INamedTypeSymbol t) => Generics.All(t.TypeArguments[0], k => Plain(k) && !NotHeld(k) && Kind(k) is not (SpecialType.System_Single or SpecialType.System_Double) && !(k.IsReferenceType && k.GetMembers("Equals").OfType<IMethodSymbol>().Any(m => m.IsOverride) && k.SpecialType != SpecialType.System_String));
 
-    static string Whose(ITypeSymbol t) => t is IArrayTypeSymbol ? "Array" : t.OriginalDefinition.ToDisplayString() switch
+    static string Whose(ITypeSymbol t) => t is IArrayTypeSymbol || IsLaidOut(t) ? "Array" : t.OriginalDefinition.ToDisplayString() switch
     {
         "System.Collections.Generic.List<T>" or "System.Collections.Generic.IReadOnlyList<T>" or "System.Collections.Generic.IReadOnlyCollection<T>" => "List",
         "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>" or "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>" or "System.Collections.Generic.SortedDictionary<TKey, TValue>" => "Dictionary",
@@ -152,7 +169,8 @@ public sealed partial class Writer
             ("Span", "Length") => $"{at}.length",
             ("Span", "this[]") => $"$seen({at}, {by})",
             ("List", "Count") or ("Array", "Length") or ("string", "Length") => $"{at}.length",
-            ("List", "this[]") => $"$at({at}, {by})",
+            ("List" or "Array", "this[]") => $"$at({at}, {by})",
+            ("System.Lazy<T>", "Value") => $"{at}.value()",
             ("string", "this[]") => $"$code({at}, {by})",
             ("Dictionary", "this[]") => $"{at}.get({by})",
             ("Dictionary" or "HashSet", "Count") => $"{at}.size",
@@ -172,7 +190,7 @@ public sealed partial class Writer
         string at = Expression(p.Instance), by = Expression(p.Arguments[0].Value);
         return Whose(p.Instance.Type) switch
         {
-            "List" => $"$put({at}, {by}, {value})",
+            "List" or "Array" => $"$put({at}, {by}, {value})",
             "Dictionary" => $"{at}.set({by}, {value})",
             _ => Say(p, p.Property.ToDisplayString()),
         };
@@ -185,6 +203,8 @@ public sealed partial class Writer
         {
             var given = i.Arguments.Select(a => Expression(a.Value)).ToArray();
             var k = Kind(m.ReturnType);
+            if (name is "Max" or "Min" && k == SpecialType.System_Int64) return $"$long{name}({given[0]}, {given[1]})";
+            if (name == "Clamp" && k is SpecialType.System_Double or SpecialType.System_Single or SpecialType.System_Int32) return $"$clamped({string.Join(", ", given)})";
             if (k is not (SpecialType.System_Double or SpecialType.System_Single or SpecialType.System_Int32)) return Say(i, m.ToDisplayString());
             string call = name == "Ceiling" ? $"Math.ceil({given[0]})" : name == "Round" && given.Length == 1 ? $"$round({given[0]})" : name == "Log" && given.Length == 1 ? $"Math.log({given[0]})" : name == "Clamp" ? $"Math.min(Math.max({given[0]}, {given[1]}), {given[2]})" : sums.Contains(name) ? $"Math.{char.ToLowerInvariant(name[0])}{name[1..]}({string.Join(", ", given)})" : null;
             if (call == null) return Say(i, m.ToDisplayString());
@@ -192,6 +212,9 @@ public sealed partial class Writer
         }
         if (whose == "System.Threading.Tasks.Task" && name == "Run" && i.Arguments.Length == 1 && !(m.TypeArguments.Length == 0 && m.Parameters[0].Type.Name == "Func") && !m.TypeArguments.Any(t => t.Name == "Task")) return $"$ran({Value(i.Arguments[0].Value, null)})";
         if (whose == "System.Threading.Tasks.Task" && name == "Wait" && i.Arguments.Length == 0) return $"$result({Expression(i.Instance)})";
+        if (whose == "System.Threading.Tasks.Parallel" && name == "For" && i.Arguments.Length == 3 && Kind(m.Parameters[0].Type) == SpecialType.System_Int32 && m.TypeArguments.Length == 0) return $"$turns({string.Join(", ", i.Arguments.Select(a => Value(a.Value, null)))})";
+        if (whose == "System.Threading.Interlocked" && name == "Increment" && Kind(m.ReturnType) == SpecialType.System_Int32 && Twice(i.Arguments[0].Value)) return Assign(i.Arguments[0].Value, $"({Expression(i.Arguments[0].Value)} + 1 | 0)");
+        if (whose == "string" && m.IsStatic && name == "CompareOrdinal" && i.Arguments.Length == 2) return $"$less({Expression(i.Arguments[0].Value)} ?? '', {Expression(i.Arguments[1].Value)} ?? '')";
         if (whose == "System.Array" || whose == "System.Linq.Enumerable") return OfMany(i, m, whose == "System.Array");
         if (whose == "string" && m.IsStatic && name == "IsNullOrEmpty") return $"!{Expression(i.Arguments[0].Value)}";
         if (whose == "System.Threading.Tasks.Parallel" && name == "For" && i.Arguments.Length == 3) return $"$turns({string.Join(", ", i.Arguments.Select(a => Expression(a.Value)))})";
@@ -208,6 +231,7 @@ public sealed partial class Writer
             string key = Expression(i.Arguments[0].Value), box = Argument(i.Arguments[1], after);
             return After($"{at}.read({key}, {box}, {Default(((INamedTypeSymbol)i.Instance.Type).TypeArguments[1], i.Syntax)})", after, m.ReturnType);
         }
+        if (whose == "Dictionary" && name == "TryRemove" && i.Arguments.Length == 2 && i.Arguments[1].Value is IDiscardOperation or IDeclarationExpressionOperation { Expression: IDiscardOperation }) return $"{at}.delete({Expression(i.Arguments[0].Value)})";
         var by = i.Arguments.Select(a => Value(a.Value, null)).ToArray();
         string kinds = string.Join(" ", m.Parameters.Select(p => p.Type.SpecialType switch { SpecialType.System_Char => "char", SpecialType.System_String => "string", SpecialType.System_Int32 => "int", _ => "other" }));
         bool plain = i.Instance.Type is INamedTypeSymbol { TypeArguments.Length: > 0 } g && Plain(g.TypeArguments[0]);
@@ -218,7 +242,10 @@ public sealed partial class Writer
             ("List", "Find", _) => $"$find({at}, {by[0]}, () => {Default(((INamedTypeSymbol)i.Instance.Type).TypeArguments[0], i.Syntax)})",
             ("List", "Sort", "other") when m.Parameters[0].Type.Name == "Comparison" => $"$sorts({at}, {by[0]})",
             ("List", "RemoveRange", _) => $"$cut({at}, {by[0]}, {by[1]})",
-            ("float" or "double", "CompareTo", "other") => $"$less({at}, {by[0]})",
+            ("Dictionary", "GetOrAdd", "other other") => $"$orAdds({at}, {by[0]}, {by[1]})",
+            ("List", "ConvertAll", _) => $"{at}.map((v) => {by[0]}(v))",
+            ("List", "RemoveAll", _) => $"$removeAll({at}, {by[0]})",
+            ("float" or "double", "CompareTo", "other") or ("int", "CompareTo", "int") => $"$less({at}, {by[0]})",
             ("string", "Trim", _) => $"$trim({at}, {(by.Length == 0 ? "null" : by[0])})",
             ("List", "Clear", _) => $"({at}.length = 0)",
             ("List", "RemoveAt", _) => $"$removeAt({at}, {by[0]})",

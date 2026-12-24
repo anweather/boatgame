@@ -1,0 +1,4 @@
+#ring { position: fixed; left: 50%; top: 50%; width: 7px; height: 7px; margin: -4px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.55); pointer-events: none; opacity: 0; transition: width 0.15s, height 0.15s, margin 0.15s, opacity 0.3s; }
+#bar.on ~ #ring, #ring.on { opacity: 0.6; }
+#ring.on { width: 24px; height: 24px; margin: -13px; border-width: 2px; opacity: 0.95; }
+#birds, label[for="hour"], #hour, #same-row, #others, #back { display: none !important; }
