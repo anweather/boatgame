@@ -16,12 +16,6 @@ float4 LandCloudsReach()
     return grown > 0.0 ? rsqrt(max(wide, 1e-12)) + LandCloudReaches : 0.0;
 }
 
-float4 LandCloudsOff(float2 xz)
-{
-    float4 x = xz.x - float4(_CloudLand4[0].x, _CloudLand4[1].x, _CloudLand4[2].x, _CloudLand4[3].x), z = xz.y - float4(_CloudLand4[0].y, _CloudLand4[1].y, _CloudLand4[2].y, _CloudLand4[3].y);
-    return x * x + z * z;
-}
-
 bool LandCloudNear(float2 xz)
 {
     bool near = false;

@@ -62,20 +62,22 @@ StormHere StormBodyAt(float3 p, float dist)
         if (out_ >= AfarClearsTo) continue;
         here.kept = min(here.kept, StormKeptBy(k, out_));
         bool low = p.y < _CloudBase + 1500.0, foot = low && out_ < FootTill;
-        float marched = StormMarchedShare(k), grown = _StormAfar[k].w, shown = dist < 0.0 ? grown : exp(-BodyComesByFar * (1.0 - marched) - BodyComesByAge * (1.0 - grown));
-        if (marched <= 0.0 || grown <= 0.0) continue;
         [branch] if (StormHeldIs != k)
         {
             StormHeld = AfarStormOf(k);
             StormHeldIs = k;
         }
         AfarStorm s = StormHeld;
+        float grown = _StormAfar[k].w;
+        if (s.marched <= 0.0 || grown <= 0.0) continue;
         s.pixel = dist < 0.0 ? 90.0 : max(dist * 0.004, 15.0);
         float3 q = float3(off.x, p.y, off.y);
         float body = BodyNowhere, lumpy = AfarLumpy(s, p.y), loose = 2.0 * BodyNowhere, base = 0.0;
         bool shelf = low && out_ > 0.2 && out_ < ShelfOut + ShelfGoneBy / s.radius && dot(off, s.way) > 0.0;
         [branch] if (!clear || shelf) body = AfarBody(s, q);
         clearFor = min(clearFor, (body - AfarBareUpTo) / BodySteepest);
+        bool veiled = dist >= 0.0 && s.iced > 0.0 && abs(p.y - s.top * VeilHigh) < VeilDeep;
+        if (!foot && !shelf && !veiled && body >= AfarBareUpTo * lumpy) continue;
         float2 with_ = p.xz + _CloudWind.xz + _CloudBy.xz;
         [branch] if (foot || (low && out_ < BaseTill && body < AfarBareUpTo * lumpy)) base = BodyBase(s, off, with_);
         [branch] if (body < AfarBareUpTo * lumpy)
@@ -89,7 +91,7 @@ StormHere StormBodyAt(float3 p, float dist)
             loose = low ? max(loose, base - p.y) : loose;
         }
         float scraps = 0.0;
-        [branch] if (dist >= 0.0 && s.iced > 0.0 && abs(p.y - s.top * VeilHigh) < VeilDeep)
+        [branch] if (veiled)
         {
             float under;
             float veil = AfarIceAt(q.xz - s.way * AfarLeans, s.way, s.radius, s.slice, s.pixel * 2.0, under);
@@ -104,8 +106,9 @@ StormHere StormBodyAt(float3 p, float dist)
                     * smoothstep(base + 60.0, base - 60.0, p.y) * smoothstep(base - ScrapsHigh, base - ScrapsHigh * 0.4, p.y) * (1.0 - smoothstep(1.0, 1.5, out_));
         }
         float soft = BodySoft + max(dist, 0.0) * BodySoftAway, whole = smoothstep(soft * 0.4, -soft, loose);
-        float thick = shown * (dist < 0.0 ? max(BodyLightThick * smoothstep(120.0, -500.0, loose), low ? UnderBaseThick * smoothstep(base + 100.0, base - 100.0, p.y) * (1.0
+        float thick = (dist < 0.0 ? max(BodyLightThick * smoothstep(120.0, -500.0, loose), low ? UnderBaseThick * smoothstep(base + 100.0, base - 100.0, p.y) * (1.0
             - smoothstep(0.9, 1.3, out_)) : 0.0) : max(BodyThick * whole, scraps));
+        [branch] if (thick > 0.0) thick *= dist < 0.0 ? grown : exp(-BodyComesByFar * (1.0 - s.marched) - BodyComesByAge * (1.0 - grown));
         [branch] if (thick > here.thick)
         {
             here.thick = thick;

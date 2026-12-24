@@ -790,16 +790,23 @@ float3 UnderDeck(float3 d, float3 air, float3 sun, bool shutAsked, out DeckOnRay
 static bool LandCloudsOnRay = true, LandCloudHere = true;
 static float4 LandReachSquared = -1.0;
 
+float4 LandCloudsOff(float2 xz)
+{
+    float4 x = xz.x - float4(_CloudLand4[0].x, _CloudLand4[1].x, _CloudLand4[2].x, _CloudLand4[3].x), z = xz.y - float4(_CloudLand4[0].y, _CloudLand4[1].y, _CloudLand4[2].y, _CloudLand4[3].y);
+    return x * x + z * z;
+}
+
+float LandGrown(float4 offSquared)
+{
+    float4 within = saturate(1.0 - offSquared * float4(_CloudLand4[0].z, _CloudLand4[1].z, _CloudLand4[2].z, _CloudLand4[3].z));
+    float4 grown = float4(_CloudLand4[0].w, _CloudLand4[1].w, _CloudLand4[2].w, _CloudLand4[3].w) * within * within;
+    return max(max(max(grown.x, grown.y), max(grown.z, grown.w)), 0.0);
+}
+
 float LandAt(float2 xz)
 {
     float land = 0.0;
-    [branch] if (!LandCloudHere) return land;
-    for (int isle = 0; isle < 4; isle++)
-    {
-        float2 off = xz - _CloudLand4[isle].xy;
-        float within = saturate(1.0 - dot(off, off) * _CloudLand4[isle].z);
-        land = max(land, _CloudLand4[isle].w * within * within);
-    }
+    [branch] if (LandCloudHere) land = LandGrown(LandCloudsOff(xz));
     return land;
 }
 
@@ -887,14 +894,8 @@ float LandTops(float3 p)
     [branch] if (!LandCloudHere) return 0.0;
     float layer = saturate((p.y - _CloudBase) / (_CloudTop - _CloudBase));
     float2 lean = _CloudWindDir * layer * 2500.0;
-    float land = 0.0;
-    for (int isle = 0; isle < 4; isle++)
-    {
-        float2 off = p.xz - lean - _CloudLand4[isle].xy;
-        float apart = max(length(off) - 360.0 - TallBulge * 0.5, 0.0);
-        float within = saturate(1.0 - apart * apart * _CloudLand4[isle].z);
-        land = max(land, _CloudLand4[isle].w * within * within);
-    }
+    float4 apart = max(sqrt(LandCloudsOff(p.xz - lean)) - 360.0 - TallBulge * 0.5, 0.0);
+    float land = LandGrown(apart * apart);
     return land > 0.0 ? _CloudBase + 0.6 * smoothstep(0.0, 0.8, land) * (_CloudTop - _CloudBase) + 100.0 : 0.0;
 }
 
