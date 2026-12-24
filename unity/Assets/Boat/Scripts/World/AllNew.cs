@@ -35,6 +35,7 @@ public static class AllNew
         new("town-nights", "each great city's own night from the sea"),
         new("everybody-aboard", "the village's people carried over the sea in the ship"),
         new("storm-over-home", "the great storm over home and the village after it"),
+        new("storms-at-home", "an ordinary storm over home every few evenings"),
         new("town-hands", "what hands can do in a town (a town is asked for with -town)"),
         new("deck-voice", "a call heard along the deck of one's own boat"),
         new("legends", "the giant bird's shadow and the tracks that glow"),

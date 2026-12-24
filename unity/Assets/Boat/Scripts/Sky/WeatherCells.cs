@@ -112,6 +112,7 @@ public static class WeatherCells
         public float hourShift;
         public StormLine.Laid line;
         public RuiningStorm.Now ruin;
+        public StormsAtHome.Now home;
 
         public void CopyFrom(Systems from)
         {
@@ -142,6 +143,7 @@ public static class WeatherCells
             weatherTime = from.weatherTime;
             hourShift = from.hourShift;
             ruin = from.ruin;
+            home = from.home;
             if (from.line == null) line = null;
             else (line ??= new StormLine.Laid()).CopyFrom(from.line);
         }
@@ -155,6 +157,15 @@ public static class WeatherCells
     public static void Now(int seed, double time, PaceSettings pace, Vector2 around, Systems into, float radius = 90000f, float hourShift = 0f)
     {
         into.hourShift = hourShift;
+        Pressures(seed, time, pace, around, into, radius);
+        Storms.Gather(seed, time, pace, around, radius, into, hourShift);
+        into.ruin = RuiningStorm.At(seed, time, pace, around);
+        into.home = StormsAtHome.At(seed, time, pace, around);
+        if (into.line != null) StormLine.Settle(seed, into);
+    }
+
+    public static void Pressures(int seed, double time, PaceSettings pace, Vector2 around, Systems into, float radius)
+    {
         double quiet = Storms.QuietSeconds(pace) * pace.weatherPace;
         into.lowCount = into.highCount = into.cellCount = into.leftOut = 0;
         into.background = null;
@@ -209,9 +220,6 @@ public static class WeatherCells
             float depth = 1f - Mathf.SmoothStep(0f, 1f, (float)(time - 2400.0) / 1200f);
             AddLow(seed, into, new Low { at = at, depth = depth, wobbleWarm = 0f, wobbleCold = 0f, bendWarm = 0f, bendCold = 0f }, time, -1, 0, quiet);
         }
-        Storms.Gather(seed, time, pace, around, radius, into, hourShift);
-        into.ruin = RuiningStorm.At(seed, time, pace, around);
-        if (into.line != null) StormLine.Settle(seed, into);
     }
 
     static float Kept(float x, float homeX, bool home) =>
@@ -361,6 +369,7 @@ public static class WeatherCells
         into.homeAt = World.HomeCentre;
         into.background = background;
         into.ruin = default;
+        into.home = default;
     }
 
     static Local HeldAt(Local held, Vector2 xz, Systems s)
@@ -578,6 +587,9 @@ public static class WeatherCells
             if (sc > 0f && sc < FrontLength - 10000f && (float.IsNaN(cold) || Mathf.Abs(dc) < Mathf.Abs(cold))) cold = dc;
         }
     }
+
+    public static void Lines(Low low, Vector2 rel, Vector2 ahead, Vector2 right, out float alongWarm, out float toWarm, out float alongCold, out float toCold) =>
+        Geometry(low, rel, ahead, right, out alongWarm, out toWarm, out alongCold, out toCold);
 
     static void Geometry(Low low, Vector2 rel, Vector2 ahead, Vector2 right, out float sw, out float dw, out float sc, out float dc)
     {

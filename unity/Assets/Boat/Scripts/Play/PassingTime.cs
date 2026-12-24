@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Passing time while resting (L16; GLOSSARY: passing time; the user: "sleep on a bed in a hut and pass time"): while every player in the game is resting (sitting or lying, ashore or aboard a boat made fast), the world's time (the day, the weather, the village's work, the living things: GameClock.World) runs faster, easing up over a few seconds to Sitting (4) times, or to the fastest pace (a setting, 30 by default) when every player lies on a bed; the boats' physics and the waves keep the common pace. The moment one player is not resting it is at the common pace again, and at once for a reason: a storm's first signs coming (looked for every LooksEvery of the world's time), a hail from another player, dawn or dusk (the world stops on the very moment), a boat coming adrift, a game's round in play (G2). A reason holds it until someone gets up and every player rests again. Every part of the world is worked out from the world's time, so nothing is skipped: a night slept through ends on the same moment of dawn as a night watched, with the same world. The host decides for everyone (its players' rests, its own world's reasons, its own fastest pace) and every machine follows the host's world time. Pure arithmetic, built and tested in the core (PassingTimeTests).
+// Passing time while resting (L16; GLOSSARY: passing time; the user: "sleep on a bed in a hut and pass time"): while every player in the game is resting (sitting or lying, ashore or aboard a boat made fast), the world's time (the day, the weather, the village's work, the living things: GameClock.World) runs faster, easing up over a few seconds to Sitting (4) times, or to the fastest pace (a setting, 30 by default) when every player lies on a bed; the boats' physics and the waves keep the common pace. The moment one player is not resting it is at the common pace again, and at once for a reason: a storm's first signs coming (looked for every LooksEvery of the world's time; an ordinary one over home, StormsAtHome, once: whoever sits down again after it sits through it), a hail from another player, dawn or dusk (the world stops on the very moment), a boat coming adrift, a game's round in play (G2). A reason holds it until someone gets up and every player rests again. Every part of the world is worked out from the world's time, so nothing is skipped: a night slept through ends on the same moment of dawn as a night watched, with the same world. The host decides for everyone (its players' rests, its own world's reasons, its own fastest pace) and every machine follows the host's world time. Pure arithmetic, built and tested in the core (PassingTimeTests).
 public sealed class PassingTime
 {
     public enum Why { None, Standing, Underway, Sign, Hail, Light, Adrift, Playing }
@@ -68,8 +68,22 @@ public sealed class PassingTime
             if (!(kind is Storms.Overhead)) continue;
             float lead = Mathf.Min(kind.Lead(pace), LooksFurthest);
             if (lead <= 0f) continue;
-            if (!double.IsNaN(WeatherKinds.Next(kind, seed, at, world, 0f, pace, lead, LooksStep, hourShift))) return true;
+            if (!double.IsNaN(WeatherKinds.Next(kind, seed, at, world, 0f, pace, lead, LooksStep, hourShift))) return !AtHome(seed, world, pace, out var front) || Told(front.key);
         }
         return false;
     }
+
+    static int toldOf;
+
+    public static void ForgetTold() => toldOf = 0;
+
+    static bool Told(int key)
+    {
+        if (toldOf == key) return false;
+        toldOf = key;
+        return true;
+    }
+
+    static bool AtHome(int seed, double world, PaceSettings pace, out StormsAtHome.Front front) =>
+        StormsAtHome.Nearest(seed, pace, Storms.Clock(pace.Weather(world), pace), LooksFurthest, 0.0, out front);
 }
