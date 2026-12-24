@@ -7,7 +7,7 @@ import { seenFromSun } from '../kit-bench/lib.mjs';
 
 export const beaches = ['home', 'village', 'coral', 'black', 'cay'];
 const ShadowSide = 2048, NearSpan = 22, FarSpan = 170, WetSide = 512, WetTexel = 0.3, WetLongest = 1000;
-const Dries = 75, ShineLasts = 5, DryBy = Dries * 1.35, CellTexels = 8, WetCells = WetSide / CellTexels;
+const Dries = 75, ShineLasts = 5, DryBy = Dries * 1.35, CellTexels = 4, WetCells = WetSide / CellTexels;
 
 export function beachMade(run, t, dll, build, place, seed, stood = {}) {
   const more = place === 'cay' ? [stood.stage ?? 'woken', String(Math.round(stood.along + 4 * Math.sin((stood.face * Math.PI) / 180))), String(Math.round(stood.inland + 4 * Math.cos((stood.face * Math.PI) / 180)))] : [];
@@ -28,7 +28,7 @@ function cellsOf(file) {
   since.forEach((s, i) => {
     if (s >= 0 && s < DryBy) cells[Math.floor(Math.floor(i / WetSide) / CellTexels) * WetCells + Math.floor((i % WetSide) / CellTexels)] = 1;
   });
-  return cells;
+  return cells.map((_, i) => Math.max(...[-1, 0, 1].flatMap((j) => [-1, 0, 1].map((k) => cells[(Math.floor(i / WetCells) + j) * WetCells + (i % WetCells) + k] ?? 0))));
 }
 
 export function standing(beach, { along, inland, up, face }) {
@@ -70,7 +70,8 @@ export function compileBeach({ dxc, reflect, out, here, scripts, seaShaders, ref
   dxc(own, 'vs', 'CastVert', 'cast.vert.spv', []);
   dxc(own, 'ps', 'CastFrag', 'cast.frag.spv', []);
   dxc(join(seaShaders, 'WetSand.compute'), 'cs', 'Step', 'wet.comp.spv', ['-fspv-use-unknown-image-format']);
-  for (const name of ['grown', 'wet']) reflects[name] = reflect(`${name}.${name === 'wet' ? 'comp' : 'frag'}.spv`);
+  dxc(join(seaShaders, 'WetSand.compute'), 'cs', 'Round', 'round.comp.spv', ['-fspv-use-unknown-image-format']);
+  for (const name of ['grown.frag', 'wet.comp', 'round.comp']) reflects[name.split('.')[0]] = reflect(`${name}.spv`);
   reflects.cast = reflect('cast.vert.spv');
 }
 
@@ -122,7 +123,7 @@ export function beachIn(seq, beach, { sun, eye, forward, afloat, look, under }) 
         return { name: 'wetKept', cells: 'wetKeptCells' };
       }
       for (const n of ['A', 'B']) seq.lines.push(`storage wet${n} ${WetSide} ${WetSide} 1 1 1 clamp linear`);
-      seq.lines.push(`storage wetCells ${WetCells} ${WetCells} 1 1 1 clamp linear`);
+      for (const n of ['wetCells', 'wetRound']) seq.lines.push(`storage ${n} ${WetCells} ${WetCells} 1 1 1 clamp nearest`);
       let [now, next] = ['wetA', 'wetB'];
       washed.moments.forEach((moment, n) => {
         seq.compute('wet', reflects.wet, {
@@ -131,7 +132,8 @@ export function beachIn(seq, beach, { sun, eye, forward, afloat, look, under }) 
         });
         [now, next] = [next, now];
       });
-      return { name: now, cells: 'wetCells', kept };
+      seq.compute('round', reflects.round, { globals: {}, images: { _Cells: 'wetCells', _NextCells: 'wetRound' }, groups: [WetCells / 8, WetCells / 8, 1] });
+      return { name: now, cells: 'wetRound', kept };
     },
     draw(reflects, g, into, deep, images, ground = 'ground') {
       const all = { ...shadows, ...images, ...Object.fromEntries(['_PathNear', '_PathKinds', '_TroddenMap', '_VillageGround'].map((n) => [n, beach.textures[n] ? n : 'white'])) };

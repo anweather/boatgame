@@ -126,7 +126,7 @@ Shader "Boat/Land"
         bool WetSandLongDry(float2 xz)
         {
             float2 uv = (xz - _WetSandRect.xy) * _WetSandRect.z;
-            return max(abs(uv.x - 0.5), abs(uv.y - 0.5)) < WetKeptWhole && SAMPLE_TEXTURE2D_LOD(_WetSandCells, sampler_LinearClamp, uv, 0).r <= 0.0;
+            return max(abs(uv.x - 0.5), abs(uv.y - 0.5)) < WetKeptWhole && SAMPLE_TEXTURE2D_LOD(_WetSandCells, sampler_PointClamp, uv, 0).r <= 0.0;
         }
 
         float WetSandSince(float2 xz, out float kept)
@@ -424,13 +424,13 @@ Shader "Boat/Land"
                 }
                 #endif
                 bool walkedOn = input.color.b > 0.0 || pathHere.mapped > 0.0 || any(village > 0.004) || treads;
-                bool onlySand = green + bare + highUp + water + coral <= 0.0 && stone <= 0.5 && input.lichen.x <= 0.004 && !walkedOn;
+                bool onlySand = green + bare + highUp + water <= 0.0 && stone <= 0.5 && input.lichen.x <= 0.004 && !walkedOn;
                 bool beachHere = (_BeachLook.x > 0.0 || clearWater) && overSea < 6.0 && (clearWater || !under);
                 bool allBeach = beachHere && onlySand && (clearWater || _BeachLook.x >= 1.0);
 
                 float kept = 0.0;
                 float since = -1.0;
-                bool wetNear = WetSandNear(p.xz), longDry = false;
+                bool bedAlone = allBeach && overSea < 0.0, wetNear = !bedAlone && WetSandNear(p.xz), longDry = false;
                 [branch] if (wetNear) longDry = WetSandLongDry(p.xz);
                 [branch] if (wetNear && !longDry)
                 {
@@ -570,7 +570,7 @@ Shader "Boat/Land"
                     troddenShine = max(walked.pool * 1.4, saturate(walked.gloss - 0.2) * 0.5);
                 }
                 #endif
-                [branch] if (coral > 0.0) color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);
+                [branch] if (coral > 0.0 && !allBeach) color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);
 
                 color *= 1.0 - palmShade.r;
                 float puddle = 0.0, damp = 0.0;
