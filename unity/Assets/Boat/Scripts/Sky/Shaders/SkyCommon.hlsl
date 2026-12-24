@@ -1376,6 +1376,15 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
 
 #include "StormRain.hlsl"
 
+static const float RainReachMip = 3.0;
+
+bool RainMayLand(float3 p)
+{
+    float2 uv = ((_CloudFluff > 0.0 ? RainLed(p) : p.xz) - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    return RegionBeyond(uv) > 0.0
+        || SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, uv, RainReachMip).b + SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, RainReachMip).b > 0.0;
+}
+
 float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
 {
     float3 sun = normalize(_SunDirection);
@@ -1387,20 +1396,22 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
     float t = ds * jitter;
     float transmit = 1.0;
     float3 light = 0.0;
+    bool inRain = false;
     for (int i = 0; i < steps; i++)
     {
         float3 p = camera + d * t;
-        float rain = 0.0, shaft = 0.0, sheetAbove = 0.0;
+        float rain = 0.0, shaft = 0.0, sheetAbove = 0.0, marched = 0.0;
         float4 rainAbove = 0.0;
         CeilingsAt(p.xz);
-        [branch] if (!FairHere && !PlainHere)
+        bool may = !FairHere && !PlainHere;
+        [branch] if (may && !inRain) may = RainMayLand(p);
+        [branch] if (may)
         {
             float2 lands = _CloudFluff > 0.0 ? RainLandsAt(p) : p.xz;
             lands += StrayOver(lands + _CloudWind.xz + _CloudBy.xz, RainRaggedWide) * RainRagged;
             rainAbove = Region(lands);
             sheetAbove = Region2(lands).b;
             shaft = saturate(max(rainAbove.g, rainAbove.b) * 2.5);
-            float marched = 0.0;
             [branch] if (_CloudFluff > 0.0 && rainAbove.b > RainMapFrom) marched = StormMarched(p.xz);
             rain = max(_CloudFluff > 0.0 ? 0.0 : saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
             [branch] if (marched > 0.0)
@@ -1411,6 +1422,7 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
                 transmit *= tr;
             }
         }
+        inRain = max(rain, marched) > 0.0;
         if (rain > 0.0)
         {
             float3 r = p - fall * _RainFall.w;
