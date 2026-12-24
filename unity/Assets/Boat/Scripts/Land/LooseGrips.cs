@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Where a hand goes on a loose thing it carries (B217): every loose thing is a bar along one of its own axes with a thickness (a log or the mast of the raft, a timber log, a rolled sail, a torch, a bundle of flax, a mould stood on end) or a lump (resin); a hand takes it at the point of its surface nearest to where the hand reaches from, low in front of its shoulder.
-public enum LooseKind { Log = 1, Mast = 2, Flax = 3, OldSail = 4, WovenSail = 5, Torch = 6, Mould = 7, Timber = 8, Resin = 9, Fish = 10, Hook = 11, Oar = 12, Coconut = 13, RaftMat = 14, RackPoles = 15, ShelterRoll = 16, GuestsBundle = 17 }
+public enum LooseKind { Log = 1, Mast = 2, Flax = 3, OldSail = 4, WovenSail = 5, Torch = 6, Mould = 7, Timber = 8, Resin = 9, Fish = 10, Hook = 11, Oar = 12, Coconut = 13, RaftMat = 14, RackPoles = 15, ShelterRoll = 16, GuestsBundle = 17, LidLamp = 18 }
 
 public static class LooseGrips
 {
@@ -15,6 +15,7 @@ public static class LooseGrips
         LooseKind.OldSail => Vector3.forward,
         LooseKind.WovenSail => Vector3.forward,
         LooseKind.Torch => Vector3.forward,
+        LooseKind.LidLamp => Vector3.up,
         LooseKind.Mould => Vector3.up,
         LooseKind.Timber => Vector3.forward,
         LooseKind.Resin => Vector3.up,

@@ -1662,6 +1662,12 @@
     <GameModuleFile Include="$(Game)Land/Strewn.cs"                                       Module="land" />
     <GameModuleFile Include="$(Game)Land/SwitchPlan.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/ThatchShape.cs"                                  Module="land" />
+    <GameModuleFile Include="$(Game)Land/LampLid.cs"                                        Module="land" />
+    <GameModuleFile Include="$(Game)Land/LampSeen.cs"                                       Module="land" />
+    <GameModuleFile Include="$(Game)Land/WinkLine.cs"                                       Module="land" />
+    <GameModuleFile Include="$(Game)Land/WinkAnswer.cs"                                     Module="land" />
+    <GameModuleFile Include="$(Game)Land/LampForTheLate.cs"                                 Module="land" />
+    <GameModuleFile Include="$(Game)Land/LidLampShape.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/Torches.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/TowLine.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/TubShape.cs"                                     Module="land" />
