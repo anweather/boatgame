@@ -1,4 +1,4 @@
-// The mountain above the clouds in numbers (brief 312): `cloud-peak numbers` its ground, its way and its lift; `cloud-peak place [seed]` where it stands and what is seen from its top; `cloud-peak weather [seed]` the cloud, the wind, the lift's water and how far ahead a watcher sees; `cloud-peak breaks` what the game's own sums do with such a height; `cloud-peak land <folder> <view>` writes what the sea bench draws for one eye; `cloud-peak clouds ...` what the clouds' shaders are told of it (PeakClouds.cs); `cloud-peak real <folder> <kit bench's scene> <x> <z>` and `real-clouds` the same of the mountain the game holds, its rock and its town (RealPeak.cs); `worn` what it wears by day, a belt, a cap, a banner, nothing, a sea of cloud, on six worlds; `form <file>` its heights every 10 m, to be looked at from above and against the sky (PeakForm.cs).
+// The mountain above the clouds in numbers (brief 312): `cloud-peak numbers` its ground, its way and its lift; `cloud-peak place [seed]` where it stands and what is seen from its top; `cloud-peak weather [seed]` the cloud, the wind, the lift's water and how far ahead a watcher sees; `cloud-peak breaks` what the game's own sums do with such a height; `cloud-peak land <folder> <view>` writes what the sea bench draws for one eye; `cloud-peak clouds ...` what the clouds' shaders are told of it (PeakClouds.cs); `cloud-peak real <folder> <kit bench's scene> <x> <z>` and `real-clouds` the same of the mountain the game holds, its rock and its town (RealPeak.cs); `worn` what it wears by day, a belt, a cap, a banner, nothing, a sea of cloud, on six worlds; `form <file>` its heights every 10 m, to be looked at from above and against the sky (PeakForm.cs); `ghost <file> ...` one's shadow on the cloud for a picture (PeakGhost.cs).
 using System;
 using System.Globalization;
 using UnityEngine;
@@ -22,8 +22,11 @@ public static class CloudPeakProgram
             case "worn": PeakWeather.Worn(); return 0;
             case "form": PeakForm.Write(args[1]); return 0;
             case "breaks": PeakBreaks.All(); return 0;
+            case "ghost": return Ghost(args[1], Array.ConvertAll(args[2..], v => float.Parse(v, CultureInfo.InvariantCulture)));
         }
         Console.Error.WriteLine("cloud-peak numbers|place|weather|breaks|land");
         return 2;
     }
+
+    static int Ghost(string file, float[] v) => PeakGhost.Write(file, (int)v[0], (int)v[1], v[2], v[3], v[4], v[5], v[6], v[7]);
 }

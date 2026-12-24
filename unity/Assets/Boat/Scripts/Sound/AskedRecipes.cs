@@ -30,6 +30,11 @@ public static class AskedRecipes
         ("Animals", new SoundRecipe("Pig: asleep", 3.8f, 653u, (ref Maker m) => YardRecipes.Asleep(ref m, 1.4f, 1.9f, 0.1f, 23f))),
         ("Bell", new SoundRecipe("Bell: rung", 2.6f, 431u, (ref Maker m) =>
             Noise.Knock(m.t, 392f, 1.1f) + 0.6f * Noise.Knock(m.t, 784f * 1.01f, 0.7f) + 0.35f * Noise.Knock(m.t, 1176f * 1.03f, 0.35f) + 0.2f * Noise.Knock(m.t, 1650f, 0.15f) + 0.3f * m.White() * Noise.Decay(m.t, 0.004f))),
+        ("Shout", new SoundRecipe("Shout: up", 2.4f, 983u, (ref Maker m) =>
+        {
+            m.bank ??= SungVoice.Sing(new Singer { home = 165f, size = 1.08f, breath = 1.6f, soft = 0.2f, tremble = 12f, trembleHz = 5f, slide = 0.08f, loose = 2f, words = 0.6f, age = 0.7f, seed = 983u }, CallsUp(), 2.4f);
+            return m.bank[Mathf.Min(m.bank.Length - 1, Mathf.RoundToInt(m.t * Noise.Rate))];
+        })),
         ("Game", new SoundRecipe("Fire: hiss", 1.7f, 509u, (ref Maker m) =>
         {
             m.a += (m.White() - m.a) * 0.35f;
@@ -276,5 +281,11 @@ public static class AskedRecipes
             foreach (var r in with)
                 if (r.name == made[i].recipe.name) made[i] = (made[i].group, r);
         return made;
+    }
+
+    static Sung[] CallsUp()
+    {
+        Sung One(float at, float lasts, int degree, string on, string vowel, bool first, bool last) => new() { note = new SungNote("", degree, 1, on, vowel, ""), at = at, lasts = lasts, arc = 0.5f, line = 0, eighth = 1, first = first, last = last };
+        return new[] { One(0.05f, 0.3f, 3, "h", "o", true, false), One(0.35f, 0.75f, 8, "", "o", false, true) };
     }
 }

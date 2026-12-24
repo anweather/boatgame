@@ -48,7 +48,7 @@ export function drawn(v, { out, size, frames }) {
   mkdirSync(out, { recursive: true });
   const far = v.ashore, stands_ = far ? fromHome.at : at, stood = far ? { x: 455.7, z: 372.2 } : v.at ? stoodIn(v) : stoodAt(v), blows = v.blows ?? 7, humidity = Number(/humidity=([\d.]+)/.exec(v.weather)[1]), ground = join(kept, `ground-${process.pid}.f32`), land = join(kept, `land-${process.pid}`);
   try {
-    execFileSync('cp', ['-rl', join(kept, far ? v.name : v.at ? 'bare' : v.lit ? 'lit' : 'land'), land]);
+    execFileSync('cp', ['-rl', join(kept, far ? v.name : v.at && !v.whole ? 'bare' : v.lit ? 'lit' : 'land'), land]);
     const said = JSON.parse(readFileSync(join(land, 'land.json'), 'utf8'));
     rmSync(join(land, 'land.json'));
     writeFileSync(join(land, 'land.json'), JSON.stringify({ ...said, pitch: v.pitch, ...stood }));

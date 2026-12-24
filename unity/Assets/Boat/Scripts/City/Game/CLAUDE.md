@@ -248,7 +248,10 @@ one's and the chair's. `Land/CarriedElse` holds the hands, pulls the feet and pu
 - **`Peak/BasketsInPlay`** is Unity's half of `BasketRides`: the hands, the solids, the ropes, the sounds, and the telling (`ISharedWorld.BasketSaid`, `BasketHand`). It steps before the sailor (-60). A friend in a basket is drawn in this
   machine's basket: `Shared.Rides`, asked by `NetSailor`.
 - **The mountain is cut for them:** `PeakSeats.Made` is the ground with the shelves and the stair in it, `PeakMountain.Height` the isle's, sunk under every place that has a finer one.
-- **Prove a change:** `BasketRideTests`, `PeakPitchesTests`, `PeakStopsTests`, `WayUpAirTests`. The page: `docs/design/studies/411-the-way-up-in-the-game/README.md`.
+- **Out of the cloud is one moment** (`WayUpAir`: `Opens`, `Light`, `Wind`, `Ghost`): sun, far sight and the wind's sound at `OutAt`, together; it drives `Sky.overTheClouds` and `Sounds.Stillness`, and `Peak/CloudGhostShown` draws one's shadow on the cloud (`CloudGhost`).
+- **`Peak/WayUpHeard`**: the brake hand and the answer, the harbour's bell from below, the goat.
+- **The rock beside the stair** (`PeakStairRock`) stands before the ground: after a change to `PeakStair.Cut`, `PeakStairMetTests` says whether the ground has swallowed it.
+- **Prove a change:** `BasketRideTests`, `PeakPitchesTests`, `PeakStopsTests`, `PeakStairMetTests`, `WayUpAirTests`. The page: `docs/design/studies/411-the-way-up-in-the-game/README.md`.
 
 ## The wings of sailcloth (brief 412, `-town peak-hanging`)
 

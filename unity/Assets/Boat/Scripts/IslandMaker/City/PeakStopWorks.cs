@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 using static WayUpLooks;
 
-// What stands at the harbour in the rain and at the two landings of the lift (PeakStops), as building kit recipe pieces in each stop's own metres: the frames the basket's and the barrel's ropes are made fast to at a foot and hang from at a head, with their wheels; the low stage one steps over, the planks out over the edge; the steps between the harbour's shelves and the walls that hold them; and at a landing its kerb, its rope at the hip, its cistern, its kettle on the embers, its bench and what waits to go up. The harbour's quay, boats, washing and lamps are the way up's own (WayUpHarbour).
+// What stands at the harbour in the rain and at the two landings of the lift (PeakStops), as building kit recipe pieces in each stop's own metres: the frames the basket's and the barrel's ropes are made fast to at a foot and hang from at a head, with their wheels; the low stage one steps over, the planks out over the edge; the steps between the harbour's shelves and the walls that hold them; and at a landing its kerb, its rope at the hip, its cistern, its kettle on the embers, its bench and what waits to go up (PeakLandingWorks). The harbour's quay, boats, washing and lamps are the way up's own (WayUpHarbour).
 public static class PeakStopWorks
 {
     const float Frame = 5.6f, Step = 0.18f;
@@ -205,8 +205,9 @@ public static class PeakStopWorks
         {
             foreach (var (x, z, wide, deep) in new[] { (-1f, 0f, 0.3f, 2.3f), (1f, 0f, 0.3f, 2.3f), (0f, -1f, 2.3f, 0.3f), (0f, 1f, 2.3f, 0.3f) }) Block(r, x * z == 0f && x < 0f ? StepDark : WayUpLooks.Step, at + new Vector3(x, 0.4f, z), new Vector3(wide, 0.95f, deep), Quaternion.identity);
             Block(r, CityLooks.FreshWater, at + Vector3.up * 0.62f, new Vector3(1.8f, 0.05f, 1.8f), Quaternion.identity);
-            PeakParts.Pole(g, at + new Vector3(2.6f, 2.6f, 2.2f), at + new Vector3(0.2f, 1.3f, 0.3f), 0.06f, PeakParts.Cane);
+            PeakLandingWorks.Catches(g, at);
         });
+        PeakLandingWorks.Waits(put, At, stop.Here(PeakPitch.All[way].foot) - At(0f, 0f), dark);
         put("the kettle", At(7f, -0.6f), (r, g, at) =>
         {
             for (int k = 0; k < 7; k++) Block(r, k % 2 == 0 ? StepDark : WayUpLooks.Step, at + new Vector3(0.42f * Mathf.Cos(k * 0.9f), 0.08f, 0.42f * Mathf.Sin(k * 0.9f)), new Vector3(0.26f, 0.24f, 0.22f), Quaternion.Euler(0f, -51f * k, 0f));

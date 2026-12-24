@@ -776,6 +776,7 @@ IslandMaker/CityWatchtowers.cs
 IslandMaker/CityWorkshops.cs
 IslandMaker/CityYardHomes.cs
 IslandMaker/CloudPeak/BasketRide.cs
+IslandMaker/CloudPeak/CloudGhost.cs
 IslandMaker/CloudPeak/CloudPeakGround.cs
 IslandMaker/CloudPeak/CloudPeakLift.cs
 IslandMaker/CloudPeak/CloudPeakNets.cs

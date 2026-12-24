@@ -1023,10 +1023,12 @@ public partial class Sky : MonoBehaviour, IAirMaker
         CloudFields.Make(shadowMaterial, CloudFluff.Strength > 0f);
     }
 
+    [System.NonSerialized] public float? overTheClouds;
+
     float OverClouds()
     {
         var eye = Application.isPlaying ? Camera.main : null;
-        return eye != null ? AboveTheClouds.Share(eye.transform.position.y - SkyFaces.SeaLevel, cloudBase) : 0f;
+        return eye == null ? 0f : overTheClouds ?? AboveTheClouds.Share(eye.transform.position.y - SkyFaces.SeaLevel, cloudBase);
     }
 
     void CloudShadows(Vector2 at)

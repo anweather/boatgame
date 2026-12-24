@@ -100,3 +100,6 @@ Goals/CityBookText.cs writes and reads the crew's book as a text for the save an
 Sky/TomorrowsKite.cs asks the weather's plans, shared among workers (PaceKept: ConcurrentDictionary, ThreadLocal) and gathered by their types (WeatherKind); feature/tomorrows-kite taught its own turner them, and the two turners are to be joined
 World/WingKeeping.cs tells the crew's wings as text by World/WingText.cs, whose numbers are written by the invariant culture, which a page has none of
 World/WingText.cs writes and reads its numbers by the invariant culture, which a page has none of
+IslandMaker/City/PeakStairRock.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
+IslandMaker/City/PeakLandingWorks.cs grows kit recipes (Grown, KitRecipe), on which the turner falls over
+IslandMaker/City/Grounds/PeakStairMet.cs asks the stair for its line (PeakStair), which keeps the way it finds until it is asked again (Lazy)

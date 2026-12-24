@@ -135,7 +135,7 @@
   },
   {
    "name": "over-the-harbour",
-   "title": "A bench over the harbour",
+   "title": "The last of the harbour's bell",
    "key": "peak-stair-4",
    "light": "wood",
    "eye": "83.7,1.7,59.7",
@@ -162,6 +162,62 @@
    "light": "grey",
    "eye": "51.2,1.7,38.5",
    "at": "56.5,3.5,42",
+   "fov": 75,
+   "hour": "noon",
+   "reach": 300
+  },
+  {
+   "name": "the-goat",
+   "title": "A goat that will not move",
+   "key": "peak-stair-3",
+   "light": "rain",
+   "eye": "69.6,1.7,84.4",
+   "at": "75.6,1.1,81.1",
+   "fov": 75,
+   "hour": "noon",
+   "reach": 300,
+   "rain": "0.4"
+  },
+  {
+   "name": "the-broken-step",
+   "title": "A step that has gone",
+   "key": "peak-stair-4",
+   "light": "wood",
+   "eye": "103.4,1.75,117.7",
+   "at": "104.9,-0.1,113.2",
+   "fov": 75,
+   "hour": "noon",
+   "reach": 300
+  },
+  {
+   "name": "the-first-dry-step",
+   "title": "The first dry step",
+   "key": "peak-stair-8",
+   "light": "grey",
+   "eye": "109.7,1.7,112.5",
+   "at": "104.6,1.6,112.8",
+   "fov": 75,
+   "hour": "noon",
+   "reach": 300
+  },
+  {
+   "name": "the-names",
+   "title": "The bench with the names",
+   "key": "peak-stair-7",
+   "light": "grey",
+   "eye": "87.1,1.7,89.6",
+   "at": "86.4,0.95,92.3",
+   "fov": 75,
+   "hour": "noon",
+   "reach": 300
+  },
+  {
+   "name": "who-waits",
+   "title": "Asleep on the sacks",
+   "key": "peak-high-landing",
+   "light": "grey",
+   "eye": "46.9,1.7,58.2",
+   "at": "44.0,0.7,53.6",
    "fov": 75,
    "hour": "noon",
    "reach": 300
