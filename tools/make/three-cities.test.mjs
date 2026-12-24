@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { root } from '../lib/machine.mjs';
-import { Cities, copied, flagsOf, startOf } from './three-cities.mjs';
+import { Cities, caveLines, copied, flagsOf, startOf } from './three-cities.mjs';
 
 const world = (file) => readFileSync(path.join(root, 'unity', 'Assets', 'Boat', 'Scripts', 'World', file), 'utf8');
 
@@ -31,4 +31,10 @@ test('the files a city reads are the ones the game asks for', () => {
 test('the copy of the build leaves out what the build has of towns and what no player needs', () => {
   assert.ok(copied('C:\\b\\Boat_Data\\level0'));
   for (const f of ['C:\\b\\Towns', 'C:\\b\\Towns\\hollow.town', '/b/Towns/x.town', 'C:\\b\\IslandCache\\1', 'C:\\b\\Boat_BurstDebugInformation_DoNotShip']) assert.ok(!copied(f), f);
+});
+
+test('the cave\'s scripted player stands at ten eyes, on the floor under each', () => {
+  const lines = caveLines(JSON.parse(readFileSync(path.join(root, 'tools/dark-bench/hollow-views.json'), 'utf8')).views);
+  assert.equal(lines.filter((l) => l.startsWith('shot ')).length, 10);
+  assert.ok(lines.includes('at -105.4 30.00 -57.4'));
 });

@@ -165,7 +165,6 @@ City/Game/FindsKnown.cs
 City/Game/GuestThings.cs
 City/Game/Hollow/CavePatterns.cs
 City/Game/Hollow/CityOpened.cs
-City/Game/Hollow/HollowLaying.cs
 City/Game/Hollow/HollowRock.cs
 City/Game/Hollow/LakeSeen.cs
 City/Game/Hollow/WaysPlace.cs
@@ -1668,7 +1667,6 @@ World/LadderPace.cs
 World/LadderWalk.cs
 World/LaidCorner.cs
 World/LaidLight.cs
-World/LaidSoft.cs
 World/LaidSum.cs
 World/LaneFaces.cs
 World/LeafLight.cs
