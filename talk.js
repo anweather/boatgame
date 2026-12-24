@@ -189,7 +189,8 @@ export function loudAt(far) {
 export const dozes = (v) => v.kind === 'sit' && !v.child && unit(v.n, 77) < (v.old ? 0.45 : 0.2);
 
 class Voices {
-  constructor() {
+  constructor(loud = 1.5) {
+    this.loud = loud;
     this.all = new Set();
   }
 
@@ -250,7 +251,7 @@ class Voices {
         o.asked = now;
         o.walled = !!solid.between(ear, head);
       }
-      const loud = loudAt(Math.hypot(...head.map((x, i) => x - ear[i]))) * (o.walled ? 0.45 : 1) * 1.5, ease = (p, to, by) => (o.fresh ? p.setValueAtTime(to, at) : p.setTargetAtTime(to, at, by));
+      const loud = loudAt(Math.hypot(...head.map((x, i) => x - ear[i]))) * (o.walled ? 0.45 : 1) * this.loud, ease = (p, to, by) => (o.fresh ? p.setValueAtTime(to, at) : p.setTargetAtTime(to, at, by));
       ease(o.gain.gain, loud, 0.08);
       ease(o.dulls.frequency, o.walled ? 750 : 9000, 0.1);
       ease(o.turns.positionX, head[0], 0.05), ease(o.turns.positionY, head[1], 0.05), ease(o.turns.positionZ, -head[2], 0.05);
@@ -261,7 +262,7 @@ class Voices {
 
 class Talking {
   constructor(life, town, drawn, data) {
-    Object.assign(this, { life, town, drawn, data, mine: null, theirs: new Map(), waves: null, words: new Lettering(drawn, data.voice), voices: new Voices(), making: [], real: 0 });
+    Object.assign(this, { life, town, drawn, data, mine: null, theirs: new Map(), waves: null, words: new Lettering(drawn, data.voice), voices: new Voices(data.loud), making: [], real: 0 });
     this.size = { noon: data.noon.length, dusk: data.dusk.length, lines: data.lines.length };
     this.hangs();
     this.warms();

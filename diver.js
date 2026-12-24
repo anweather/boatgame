@@ -3,16 +3,16 @@ import { nearest } from './body.js';
 import { SailorDeeds$, SailorSums$, Vector3$ } from './underrules.js';
 
 const Deepest = 25, Stands = 1.6, Head = 0.16, Swim = 1.2, Haste = 1.9, Round = 0.32, Lost = 7, Shallow = 1.05, soft = (v) => ((v = Math.max(0, Math.min(1, v))), v * v * (3 - 2 * v));
-const near = [0, 0, 0];
+const Bubbles = [[0.08, 1.65], [1.89, 1.6], [3.65, 1.4], [5.21, 1.6], [6.97, 1.4]], near = [0, 0, 0];
 
 export class Heard {
   constructor() {
-    const c = (this.context = new AudioContext()), n = c.sampleRate * 4, noise = c.createBuffer(1, n, c.sampleRate), d = noise.getChannelData(0);
+    const c = (this.context = new AudioContext()), n = c.sampleRate * 19, noise = c.createBuffer(1, n, c.sampleRate), d = noise.getChannelData(0);
     let brown = 0;
     for (let i = 0; i < n; i++) d[i] = (brown += (Math.random() * 2 - 1 - brown) * 0.06) * 2.2;
     for (let i = 0; i < 4000; i++) d[i] = d[i] * (i / 4000) + d[n - 4000 + i] * (1 - i / 4000);
     const from = c.createBufferSource();
-    Object.assign(from, { buffer: noise, loop: true, loopEnd: 4 - 4000 / c.sampleRate });
+    Object.assign(from, { buffer: noise, loop: true, loopEnd: 19 - 4000 / c.sampleRate });
     this.dull = c.createBiquadFilter();
     this.dull.type = 'lowpass';
     this.sea = c.createGain();
@@ -20,6 +20,7 @@ export class Heard {
     this.out = c.createGain();
     from.connect(this.dull).connect(this.sea).connect(this.out).connect(c.destination);
     from.start();
+    this.fetched().catch((e) => console.error(e.message));
   }
 
   step(under, now, quiet) {
@@ -29,19 +30,21 @@ export class Heard {
     this.sea.gain.setTargetAtTime((under ? 0.3 : 0.16) * swell, t, 0.15);
   }
 
-  breath(many) {
-    const c = this.context;
-    for (let i = 0; i < many; i++) {
-      const o = c.createOscillator(), g = c.createGain(), at = c.currentTime + i * 0.05 + Math.random() * 0.04, low = 190 + Math.random() * 260;
-      o.frequency.setValueAtTime(low, at);
-      o.frequency.exponentialRampToValueAtTime(low * 1.7, at + 0.07);
-      g.gain.setValueAtTime(0, at);
-      g.gain.linearRampToValueAtTime(0.05 + 0.04 * Math.random(), at + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0004, at + 0.085);
-      o.connect(g).connect(this.out);
-      o.start(at);
-      o.stop(at + 0.1);
-    }
+  async fetched() {
+    const text = await (await fetch('clip-bubbles.json')).json();
+    this.bubbles = await this.context.decodeAudioData(Uint8Array.from(atob(text), (s) => s.charCodeAt(0)).buffer);
+  }
+
+  breath() {
+    if (!this.bubbles) return;
+    const c = this.context, s = c.createBufferSource(), dulls = c.createBiquadFilter(), g = c.createGain(), [from, long] = Bubbles[Math.floor(Math.random() * Bubbles.length)];
+    s.buffer = this.bubbles;
+    s.playbackRate.value = 0.8 + 0.3 * Math.random();
+    dulls.frequency.value = 1500;
+    g.gain.value = 0.22;
+    s.connect(dulls).connect(g).connect(this.out);
+    s.start(0, from, long);
+    s.onended = () => g.disconnect();
   }
 }
 
