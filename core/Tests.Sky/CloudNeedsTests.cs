@@ -72,7 +72,7 @@ public class CloudNeedsTests
         string folder = TestContext.CurrentContext.TestDirectory;
         while (folder != null && !Directory.Exists(Path.Combine(folder, "unity", "Assets"))) folder = Path.GetDirectoryName(folder);
         string shaders = Path.Combine(folder, "unity/Assets/Boat/Scripts/Sky/Shaders");
-        string sky = string.Concat(new[] { "OpenSkies.hlsl", "HeapShapes.hlsl", "HeapsDensity.hlsl", "PlainHeaps.hlsl" }.Select(f => File.ReadAllText(Path.Combine(shaders, f)))).Replace("\n", " ");
+        string sky = string.Concat(new[] { "OpenSkies.hlsl", "HeapShapes.hlsl", "HeapForms.hlsl", "HeapsDensity.hlsl", "PlainHeaps.hlsl" }.Select(f => File.ReadAllText(Path.Combine(shaders, f)))).Replace("\n", " ");
         while (sky.Contains("  ")) sky = sky.Replace("  ", " ");
         Assert.That(File.ReadAllText(Path.Combine(shaders, "ClearAir.hlsl")), Does.Contain("DampMargin = 0.03"));
         foreach (string line in new[]
