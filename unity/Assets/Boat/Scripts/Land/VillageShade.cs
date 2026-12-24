@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -21,7 +22,7 @@ public sealed class VillageShade : MonoBehaviour
 
     readonly List<Stood> stood = new();
     List<Renderer> casting;
-    Material material;
+    Material[] materials;
     Transform root;
     bool off;
     Vector3 looked = Vector3.one * float.MaxValue;
@@ -46,7 +47,7 @@ public sealed class VillageShade : MonoBehaviour
         foreach (var r in casting)
         {
             var mesh = r.GetComponent<MeshFilter>().sharedMesh;
-            skins.Add(new ShadeCells.Skin(mesh.vertices, mesh.triangles, r.sharedMaterial.name.EndsWith(Indoors)));
+            skins.Add(new ShadeCells.Skin(mesh.vertices, mesh.triangles, r.sharedMaterial.name.EndsWith(Indoors), r.sharedMaterial.HasProperty("_Cull") && r.sharedMaterial.GetFloat("_Cull") == (float)CullMode.Off));
             yield return null;
         }
         var making = LowWork.Run(() => new ShadeCells(skins));
@@ -59,8 +60,12 @@ public sealed class VillageShade : MonoBehaviour
         root = new GameObject("What throws the village's shade").transform;
         root.SetParent(transform, false);
         root.gameObject.SetActive(false);
-        material = new Material(casting[0].sharedMaterial) { name = "The village's shade", hideFlags = HideFlags.DontSave };
-        material.SetFloat("_Cull", (float)CullMode.Off);
+        materials = new[] { CullMode.Off, CullMode.Back }.Select(cull =>
+        {
+            var made = new Material(casting[0].sharedMaterial) { name = "The village's shade", hideFlags = HideFlags.DontSave };
+            made.SetFloat("_Cull", (float)cull);
+            return made;
+        }).ToArray();
         double from = GameClock.WorkerSeconds;
         foreach (var cell in making.Result.cells)
         {
@@ -70,7 +75,7 @@ public sealed class VillageShade : MonoBehaviour
             var one = new Stood { cell = cell, filter = go.AddComponent<MeshFilter>(), meshes = meshes };
             one.filter.sharedMesh = meshes[0];
             var drawn = go.AddComponent<MeshRenderer>();
-            drawn.sharedMaterial = material;
+            drawn.sharedMaterials = cell.shapes.Any(s => s.sheets.Length > 0) ? materials : new[] { materials[0] };
             drawn.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
             stood.Add(one);
             if ((GameClock.WorkerSeconds - from) * 1000.0 < SliceMs) continue;
@@ -83,11 +88,13 @@ public sealed class VillageShade : MonoBehaviour
 
     static Mesh MeshOf(ShadeCells.Shape shape)
     {
-        if (shape.tris.Length == 0) return null;
+        if (shape.Triangles == 0) return null;
         var mesh = new Mesh { name = "Village's shade", hideFlags = HideFlags.DontSave, indexFormat = shape.at.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
         mesh.SetVertices(shape.at);
         mesh.SetNormals(shape.ways);
+        mesh.subMeshCount = 2;
         mesh.SetTriangles(shape.tris, 0);
+        mesh.SetTriangles(shape.sheets, 1);
         mesh.RecalculateBounds();
         mesh.UploadMeshData(true);
         return mesh;
@@ -127,6 +134,7 @@ public sealed class VillageShade : MonoBehaviour
         foreach (var one in stood)
             foreach (var mesh in one.meshes)
                 if (mesh != null) Destroy(mesh);
-        if (material != null) Destroy(material);
+        if (materials == null) return;
+        foreach (var m in materials) Destroy(m);
     }
 }

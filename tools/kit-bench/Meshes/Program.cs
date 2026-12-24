@@ -331,18 +331,23 @@ public static class Program
             {
                 var shade = new ShadeCells(things[0].mesh.skins.Where(k => k.triangles.Count > 0).Select(k => new ShadeCells.Skin(k.vertices, k.triangles, k.look.EndsWith(KitMesh.Indoors))).ToList());
                 var from = shaded.Seen(shaded.ask.eye);
-                int first = indexAt;
-                foreach (var cell in shade.cells)
+                int before = indexAt;
+                foreach (bool sheets in new[] { false, true })
                 {
-                    var shape = cell.shapes[ShadeCells.LevelAt(cell.Away(from), 0)];
-                    for (int i = 0; i < shape.at.Length; i++)
-                        foreach (float f in new[] { shape.at[i].x, shape.at[i].y, shape.at[i].z, shape.ways[i].x, shape.ways[i].y, shape.ways[i].z, 0f, 0f }) vertices.Write(f);
-                    foreach (int i in shape.tris) triangles.Write(i + vertexAt);
-                    vertexAt += shape.at.Length;
-                    indexAt += shape.tris.Length;
+                    int first = indexAt;
+                    foreach (var cell in shade.cells)
+                    {
+                        var shape = cell.shapes[ShadeCells.LevelAt(cell.Away(from), 0)];
+                        for (int i = 0; i < shape.at.Length; i++)
+                            foreach (float f in new[] { shape.at[i].x, shape.at[i].y, shape.at[i].z, shape.ways[i].x, shape.ways[i].y, shape.ways[i].z, 0f, 0f }) vertices.Write(f);
+                        var own = sheets ? shape.sheets : shape.tris;
+                        foreach (int i in own) triangles.Write(i + vertexAt);
+                        vertexAt += shape.at.Length;
+                        indexAt += own.Length;
+                    }
+                    if (indexAt > first) skins.Add(new { look = "what throws the shade", caster = true, painting = "none", paint = "", colour = new[] { 1f, 1f, 1f }, layers = OnDefault, first, count = indexAt - first, smoothness = 0f, twoSided = !sheets });
                 }
-                Console.Error.WriteLine($"the village's shade: {things[0].mesh.Triangles} triangles whole, {(indexAt - first) / 3} as the game lays it for this eye");
-                skins.Add(new { look = "what throws the shade", caster = true, painting = "none", paint = "", colour = new[] { 1f, 1f, 1f }, layers = OnDefault, first, count = indexAt - first, smoothness = 0f, twoSided = true });
+                Console.Error.WriteLine($"the village's shade: {things[0].mesh.Triangles} triangles whole, {(indexAt - before) / 3} as the game lays it for this eye");
             }
             foreach (var p in scene.Plains)
             {

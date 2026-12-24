@@ -39,7 +39,7 @@ public class ShadeCellsTests
     [Test]
     public void WholeItHoldsEveryFaceOnce()
     {
-        var leaf = new ShadeCells.Skin(new[] { new Vector3(-30f, 0f, 0f), new Vector3(-29f, 0f, 0f), new Vector3(-30f, 0f, 1f) }, new[] { 0, 1, 2, 0, 2, 1 }, false);
+        var leaf = new ShadeCells.Skin(new[] { new Vector3(-30f, 0f, 0f), new Vector3(-29.7f, 0f, 0f), new Vector3(-30f, 0f, 0.3f) }, new[] { 0, 1, 2, 0, 2, 1 }, false);
         var ball = Balls(0.8f, false, Here, There);
         var cells = new ShadeCells(new[] { ball, leaf, Balls(0.5f, true, Here) }).cells;
         Assert.AreEqual(3 * ball.tris.Count / 3 / 2 + 1, cells.Sum(c => c.shapes[0].Triangles), "three balls and one side of the leaf");
@@ -73,8 +73,10 @@ public class ShadeCellsTests
         foreach (var shape in new ShadeCells(new[] { new ShadeCells.Skin(at, tris, false) }).cells.Single().shapes)
         {
             Assert.Greater(shape.Triangles, 0);
-            foreach (var p in shape.at) Assert.AreEqual(3f, p.y, 1e-4f, "an awning moved off itself would lie in its own shade");
-            Assert.IsTrue(shape.ways.All(w => w == Vector3.zero));
+            foreach (var p in shape.at) Assert.IsTrue(shape.ways[0].y > 0f ? p.y is <= 3.0001f and > 2.98f : p.y is >= 2.9999f and < 3.02f, "an awning moved toward the side it faces would lie in its own shade");
+            Assert.AreEqual(0, shape.tris.Length);
+            Assert.LessOrEqual(shape.sheets.Length, tris.Count, "laid once, for only its own side is painted");
+            Assert.IsTrue(shape.ways.All(w => Mathf.Abs(Mathf.Abs(w.y) - 1f) < 1e-4f), "and faces its own way");
         }
     }
 
@@ -88,7 +90,7 @@ public class ShadeCellsTests
             foreach (var (p, way) in shape.at.Zip(shape.ways))
             {
                 Assert.IsTrue(p.z is >= -1e-5f and <= 0.01201f, "inside the board");
-                Assert.AreEqual(way.z > 0f, p.z > 0.006f, "each side still on its own side");
+                if (Mathf.Abs(way.z) > 0.5f) Assert.AreEqual(way.z > 0f, p.z > 0.006f, "each side still on its own side");
             }
     }
 

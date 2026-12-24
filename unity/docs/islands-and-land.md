@@ -126,17 +126,24 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   making starts and taken in its turn, so the steps after it see what they saw. The same islands to the bit (the quick
   run's hash unchanged). PC build: the grown home made in 17.3 s (33.8 s before), solid 21.7 s from the start (38.2).
 - **The near ground drawn in tiles (C174):** an island whose ground needs collider tiles (`GroundTiles.Across(n) > 1`:
-  the grown home, 805 by 805 points) draws its near ground as tiles of at most `DrawnGround.Quads` (128) quads a side,
-  cut off the main thread from the packed vertices (`GroundStep.Drawn`), each its own renderer in the island's near
+  the grown home, 805 by 805 points) draws its near ground as tiles of at most `DrawnGround.Quads` (64; 128 before #1647) quads a side,
+  cut off the main thread (`GroundStep.Squares`, packed by `Drawn`), each its own renderer in the island's near
   level of detail, so a tile out of the view or past a shadow's reach is not drawn: the grown home's triangles a frame
   at the village at night 16.2 M to 9.1 M (today's island 7.6 M), looking down off the start 9.4 M to 2.2 M (1.2 M),
   6 to 9% more frames a second. `island.ground` is the first tile (the collider's holder; the sand reads only its
   place). Coarse far tiles (every 4th point, skirted) were tried and dropped: the GPU's time looking down off the start
   rose 2.3 to 3.1 ms. What is still dearer than today's island is mostly not the ground (the counts: hurricane 10.1 M
   triangles against 1.7 M): the palms and plants of the bigger island, left for a task of its own.
+- **The land at half the cost (#1647; `../../docs/design/studies/land-at-half/`):** `LandShownStep` keeps, for each island, what its own hills
+  hide from the eye (`HillsSeen`, `BehindHills`, made on a worker as the eye moves; `-no-hills-hide`) and shows each square of ground, rocks and path
+  stones in the shape its distance asks for (`LandLevels`; the ground's by `ThinGround`, its sides keeping every point so no crack opens). What is
+  hidden is left to throw its shadow (`LandShownStep.Hide`). The palms', forest's, plants' and cliffs' drawers ask the same hills. **Gotchas:** the hills
+  answer for the main camera only, so another camera sees what is hidden from it as missing; squares in a hole (fine ground, broken rock) hide nothing.
+  The village's shadows are `VillageShade`'s (`ShadeCells`), the palms' `PalmStand.Shaded`'s. A draw takes the dots' word only while something in it
+  fades (`StandInFades`): a new user of `StandInClip` must set it. Counts: `ashorelaid.dll where <seed> [-all-new]`.
 - **What the bigger island's views cost, won back (B409):** a flat tile (the sea's floor round the island,
   `DrawnGround.Flat`) casts no shadow; the rocks, one mesh for the whole island before (214k triangles on the grown
-  home, drawn into every shadow cascade from anywhere near it), are drawn in squares of `DrawnRocks.Square` (256 m, cut
+  home, drawn into every shadow cascade from anywhere near it), are drawn in squares (`RocksStep.Square`, 128 m, cut
   on the worker; the collider keeps the one mesh); together looking down off the start 2.39 M to 1.11 M triangles. The
   ground's shader works out a path's trodden colour only where the ground is worn (`worn > 0`, the cracks' `fwidth`
   taken before the branch) and the wet sand's warp only near the wet square (`WetSandNear`); the path kit's verge

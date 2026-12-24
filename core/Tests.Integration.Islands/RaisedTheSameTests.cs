@@ -1,4 +1,4 @@
-// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit; a field added to a plan since and left empty is not told (AddedSince).
+// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit; a field added to a plan since and left empty is not told (AddedSince). All were taken once more on the play stack at bcd1428e when the drawing's own cuts were left out of them (#1647, OnlyHowItIsCut: how the ground, the rocks and the path's stones are parted into squares for drawing; the ground, the rocks and every face of the stones are still in).
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -14,74 +14,74 @@ public class RaisedTheSameTests
 {
     static readonly string[] Homes =
     {
-        "ee2a4510b1975ad6",
-        "0ca8d824c12fb11f",
-        "ff1c35d32f80bc03",
-        "9e6f4ef42a6b4e72",
-        "f827634d9b8852df",
-        "3bd324a7fc3a8b1d",
-        "8c7b6fe0326271dd",
-        "87518e50f3f8e774",
-        "3af039d12ec56117",
-        "3d2f45530d842640",
-        "aaa725ab71427aee",
-        "b8e43339ee13cc9d",
-        "1821d841d13c99c0",
-        "32014c606578390c",
-        "818527f3e08f1898",
-        "ce2baaaea88bac69",
-        "134963873401c350",
-        "544f07e66f6b6fe6",
-        "fff4bf4edc17ae81",
-        "e1266086fcde6699"
+        "e0fda05cc0651344",
+        "b35ec1036ca1cca6",
+        "ea8e39b481f4a936",
+        "8d1a91c86224573e",
+        "d04def7155e0ed6a",
+        "13875b691451f40f",
+        "f8752478cd1e3eba",
+        "17b702a33b338921",
+        "9643c29041edbc60",
+        "9709e478e7bc6774",
+        "f521d3736b65ec89",
+        "3fc868aa4c0f0c77",
+        "6d9ac50ac17de458",
+        "1ce630ae729afd6f",
+        "99424d4a4fadadba",
+        "7fd3e0e89474fea1",
+        "52385e11b1fa2016",
+        "c4efb7d587975719",
+        "e3256679536d63f8",
+        "eeb2bd4d1b8b2814"
     };
 
     static readonly string[] Isles =
     {
         "a119349bc0d57f37",
-        "5c27bb7ce03ad348",
-        "78eccbb452a8909e",
-        "e2c165a28673d0c2",
-        "b2e4cc43c1481b83",
-        "1c388fb32f6568f9",
-        "657ea5d45e7a963d",
-        "fb918082642fd583",
-        "8007cfe1e6e424ea",
-        "8c84b8a9486e061f",
-        "a97c436946711fc5",
-        "7bc46baf96cc7066",
-        "698ed991b4cc2c7a",
-        "52a843e5d4c88f49",
-        "6977cfb76f4981c0",
-        "dda0ea712dfc0a8f",
-        "3f6690cbd7051a98",
-        "3e31ce62e1edf594",
-        "6587504a562198a1",
-        "f6fd3c2a9cadb81a"
+        "bb7b6defc78ef0b4",
+        "d2d41672d56cf796",
+        "d69b243e7966906f",
+        "6d3a2599fb31b3ba",
+        "8763e96966283c70",
+        "0a67900bc4c85bd4",
+        "d47c16f37cb966c0",
+        "8f14604297ebb057",
+        "40b1235f4bc0ed29",
+        "44c03f4b91a707bd",
+        "5a54c832b6585f50",
+        "b70b693ce30d0428",
+        "80b8218a477c6a15",
+        "992168443934eeb4",
+        "69f1e1309fc0a73f",
+        "5dc34c3a4a230237",
+        "87caf9de7d0adb0a",
+        "edb59ef7d6f71b32",
+        "74b4a8913ef2b8f5"
     };
 
     static readonly string[] Cities =
     {
-        "bbe64d6671aa67d8",
-        "3390d832477fd84e",
-        "cbe6031effece7b5",
-        "2d91ab1e0b458ec1",
-        "5e7f1e8d59cbe70d",
-        "182c16bdd67e244b",
-        "02cbf27b4fd2c03f",
-        "7da6103a9fa81743",
-        "afa1ddd2f8b91233",
-        "1d4523143f521579",
-        "84f32c1e3279c3b4",
-        "3453eced6b53d3c6",
-        "b507844ebecb9415",
-        "81dee40bf9d95a4a",
-        "934317bcde7730d5",
-        "cf37eee4dd908d96",
-        "81002a953c8010e5",
-        "6d922592a3b089e0",
-        "545fe59f10641d89",
-        "c2f67a4f17283856"
+        "22ce63c003ca992d",
+        "50a964591acf5c90",
+        "d51bdbfd11cde912",
+        "5c632353466ed807",
+        "82107a5266f30428",
+        "6f2a4a8b2a7c710d",
+        "96242a91fb0a3a06",
+        "9507fedce00a2363",
+        "f621b0359ca6fc09",
+        "e61ca65f8f37ea07",
+        "e5fd985749eeebdc",
+        "5e03abd7874cc35b",
+        "f6f76cecde0bda65",
+        "ddb10780ec6ae3cc",
+        "6ee76285e2ae1f75",
+        "48092bbd1138ed41",
+        "710e244d0ff82f8a",
+        "1714de084b42ee8a",
+        "18b9cee6fd37b161",
+        "2b5a8087a59ec5d6"
     };
 
     IslandWorld before;
@@ -173,11 +173,29 @@ public class RaisedTheSameTests
                      island.Of<GroundStep.Made>(), island.Of<RocksStep.Made>(), island.Of<PalmsStep.Made>(), island.Of<PlantsStep.Made>(),
                      island.Of<PathStonesStep.Made>(), island.Of<GroundLookStep.Made>(), island.Of<CliffRockStep.Made>(),
                  }) digest.Object(made);
+        digest.Object(Faces(island.Of<PathStonesStep.Made>().pieces?.Select(p => (p.levels[0].verts, p.levels[0].normals, p.levels[0].colors, p.levels[0].tris))));
         return digest.Said();
+    }
+
+    static List<int> Faces(IEnumerable<(Vector3[] at, Vector3[] ways, Color[] colours, int[] tris)> pieces)
+    {
+        var faces = new List<int>();
+        foreach (var (at, ways, colours, tris) in pieces ?? Array.Empty<(Vector3[], Vector3[], Color[], int[])>())
+            for (int t = 0; t < tris.Length; t += 3)
+            {
+                int sum = 17;
+                for (int c = 0; c < 3; c++)
+                    foreach (float f in new[] { at[tris[t + c]].x, at[tris[t + c]].y, at[tris[t + c]].z, ways[tris[t + c]].x, ways[tris[t + c]].y, ways[tris[t + c]].z, colours[tris[t + c]].r, colours[tris[t + c]].g, colours[tris[t + c]].b }) sum = unchecked(sum * 1000003 ^ BitConverter.SingleToInt32Bits(f));
+                faces.Add(sum);
+            }
+        faces.Sort();
+        return faces;
     }
 
     sealed class Digest
     {
+        static readonly (Type of, string field)[] OnlyHowItIsCut = { (typeof(GroundStep.Made), "squares"), (typeof(RocksStep.Made), "cut"), (typeof(PathStonesStep.Made), "pieces") };
+
         static readonly Dictionary<Type, FieldInfo[]> fields = new();
         readonly IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         readonly byte[] four = new byte[4];
@@ -230,7 +248,7 @@ public class RaisedTheSameTests
             bool pair = type.IsGenericType && (type.FullName.StartsWith("System.ValueTuple") || type.GetGenericTypeDefinition() == typeof(KeyValuePair<,>));
             if (!pair && type.Namespace != null && type.Namespace.StartsWith("System")) return;
             if (!fields.TryGetValue(type, out var ours))
-                fields[type] = ours = type.GetFields(BindingFlags.Public | BindingFlags.Instance | (pair ? BindingFlags.NonPublic : 0)).Where(f => !f.FieldType.IsInterface).ToArray();
+                fields[type] = ours = type.GetFields(BindingFlags.Public | BindingFlags.Instance | (pair ? BindingFlags.NonPublic : 0)).Where(f => !f.FieldType.IsInterface && !OnlyHowItIsCut.Contains((f.DeclaringType, f.Name))).ToArray();
             foreach (var f in ours)
                 if (!AddedAndEmpty(f, o)) Object(f.GetValue(o));
         }

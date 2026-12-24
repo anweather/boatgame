@@ -178,7 +178,7 @@ public sealed partial class Where
             foreach (var cell in shade.cells)
             {
                 int l = ShadeCells.LevelAt(cell.Away(eye), 0);
-                if (cell.shapes[l].tris.Length > 0) all.Add(new Batch { part = "the made village's shade " + l, corners = cell.shapes[l].at, tris = cell.shapes[l].tris, lo = cell.lo, hi = cell.hi, casts = true, shadowOnly = true });
+                if (cell.shapes[l].Triangles > 0) all.Add(new Batch { part = "the made village's shade " + l, corners = cell.shapes[l].at, tris = cell.shapes[l].tris.Concat(cell.shapes[l].sheets).ToArray(), draws = cell.shapes[l].sheets.Length > 0 ? 2 : 1, lo = cell.lo, hi = cell.hi, casts = true, shadowOnly = true });
             }
         Grass(all, eye);
         foreach (var b in all) b.hidden = b.part != "grass" && behind.Hides(b.lo, b.hi);
