@@ -888,6 +888,7 @@ float Density(float3 p, float dist, out float local, out float storm)
     CastHere = 0.0;
     CastOver = CastShareNow;
     float own = 0.0, mountain = MountainThick(p, dist);
+    [branch] if (mountain > 0.0 && SeaOfCloudSeen()) mountain *= 1.0 - saturate(CastOver) * FloorShare();
     [branch] if (p.y >= _CloudBase) own = DensityWithNoMountain(p, dist, local, storm);
     [flatten] if (mountain > own)
     {

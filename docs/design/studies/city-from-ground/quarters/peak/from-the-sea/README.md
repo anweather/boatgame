@@ -11,3 +11,10 @@ Brief 379. **Is this mountain worth a place in the voyage?** The real peak, not 
 | 2 km | [picture](sea-2-morning.jpg) | [picture](sea-2-noon.jpg) | [picture](sea-2-evening.jpg) | [picture](sea-2-grey.jpg) |
 
 The look is narrower the farther off it is taken: 30 degrees high at 25 km, 46 at 8, 74 at 2.
+
+## From the market over the edge, at noon, a storm behind it
+
+![The market](market-noon-storm.jpg)
+
+Two benches in one picture: the town by the kit's shader, laid before the mountain, the cloud and the storm (15.5 km off) by the sky's. The eye is some two metres over a standing person's.
+The light on the town is set by hand to match the sky's. The cloud close under the market is burnt nearly flat white, with none of the folds it has farther off.

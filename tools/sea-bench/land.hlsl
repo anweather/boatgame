@@ -193,6 +193,7 @@ float4 LandFrag(LandSeen i, bool front : SV_IsFrontFace) : SV_Target
     float3 color;
     float seenOpen = soft.a;
 
+    if (kind > 11.5) return float4(lerp(float3(0.0, 0.0, 0.0), float3(1.0, 0.72, 0.42), exp(-away / 60000.0)) * 0.5, 1.0);
     [branch] if (kind > 10.5) return float4(AiredToward(PeakRockLit(i.flatMore.x, local, p, n, v, away, footprint, sun, toSun, front), p), 1.0);
     if (kind > 8.5)
     {

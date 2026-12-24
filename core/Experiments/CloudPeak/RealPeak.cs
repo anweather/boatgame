@@ -125,7 +125,7 @@ public sealed class RealPeak
         var made = new RealPeak(new Vector2(x, z));
         made.Slopes();
         made.RockOf(scene);
-        made.TownOf(scene);
+        if (star >= 0f) made.TownOf(scene);
         if (star > 0f) made.Star(star);
         Directory.CreateDirectory(folder);
         PeakDrawn.Raw(Path.Combine(folder, "land-vertices.bin"), made.vertices.ToArray());

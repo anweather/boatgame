@@ -36,6 +36,7 @@ export function landMade() {
   mkdirSync(scene, { recursive: true });
   execFileSync(dotnet(), [join(into, 'kitmeshes.dll'), scene, `scene:${place}`, 'eye=61.6,28.3,68.6', 'at=112,11,92', 'reach=3000', 'whole=0', 'plain=3000', 'hour=12'], { stdio: 'ignore' });
   execFileSync(dotnet(), [tool, 'real', join(kept, 'land'), scene, ...at.map(String)], { stdio: 'inherit' });
+  execFileSync(dotnet(), [tool, 'real', join(kept, 'bare'), scene, ...at.map(String), '-1'], { stdio: 'inherit' });
   for (const [name, { star = 0 }] of Object.entries(home)) execFileSync(dotnet(), [tool, 'real', join(kept, name), scene, ...fromHome.at.map(String), String(star)], { stdio: 'inherit' });
 }
 
@@ -43,12 +44,13 @@ export function drawn(v, { out, size, frames }) {
   mkdirSync(out, { recursive: true });
   const far = v.ashore, stands_ = far ? fromHome.at : at, stood = far ? { x: 455.7, z: 372.2 } : v.at ? stoodIn(v) : stoodAt(v), blows = v.blows ?? 7, humidity = Number(/humidity=([\d.]+)/.exec(v.weather)[1]), ground = join(kept, `ground-${process.pid}.f32`), land = join(kept, `land-${process.pid}`);
   try {
-    execFileSync('cp', ['-rl', join(kept, far ? v.name : 'land'), land]);
+    execFileSync('cp', ['-rl', join(kept, far ? v.name : v.at ? 'bare' : 'land'), land]);
     const said = JSON.parse(readFileSync(join(land, 'land.json'), 'utf8'));
     rmSync(join(land, 'land.json'));
     writeFileSync(join(land, 'land.json'), JSON.stringify({ ...said, pitch: v.pitch, ...stood }));
-    const view = options(['--land', land, '--out', join(out, `${v.name}.png`), '--hour', String(v.hour), '--weather', v.weather, '--fov', String(v.fov), '--fine', String(v.fine ?? 1), '--size', size, '--frames', String(frames), '--foam', 'held', '--world', String(v.world ?? 2400), ...(v.month === undefined ? [] : ['--month', String(v.month)]), ...(far ? ['--beach', 'home', '--yaw', String(fromHome.bearing), '--pitch', String(v.pitch)] : [])]);
+    const view = options(['--land', land, '--out', join(out, `${v.name}.png`), '--hour', String(v.hour), '--weather', v.weather, '--fov', String(v.fov), '--fine', String(v.fine ?? 1), '--size', size, '--frames', String(frames), '--foam', 'held', '--world', String(v.world ?? 2400), ...(v.month === undefined ? [] : ['--month', String(v.month)]), ...(far ? ['--beach', 'home', '--seed', String(fromHome.world), '--pitch', String(v.pitch)] : [])]);
     const told = JSON.parse(execFileSync(dotnet(), [tool, 'real-clouds', ground, ...[...stands_, humidity, wind[0] * blows, wind[1] * blows, stood.x, stood.z].map(String)], { encoding: 'utf8' }));
+    if (far) view.facing = String(fromHome.bearing);
     view.mountain = { globals: { ...told, ...v.told }, ground, side };
     const r = draw(view);
     console.log(`${v.name}: ${r.seconds.all.toFixed(0)} s (sky ${r.seconds.sky.toFixed(0)}, sea ${r.seconds.sea.toFixed(0)})`);
