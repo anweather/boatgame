@@ -33,10 +33,10 @@ public static class HomePlacesTool
         int seed = args.Length > 2 ? int.Parse(args[2]) : 1;
         Directory.CreateDirectory(folder);
         var timer = System.Diagnostics.Stopwatch.StartNew();
-        var island = new Island { plan = IslandPlan.MakeGrownHome(seed) };
+        var island = new Island { plan = IslandPlan.MakeHome(seed) };
         double without = timer.Elapsed.TotalSeconds;
         timer.Restart();
-        island.plan = IslandPlan.MakeGrownHome(seed, true);
+        island.plan = IslandPlan.MakeHome(seed, true);
         Console.WriteLine($"the plan {without:0.00} s without the places, {timer.Elapsed.TotalSeconds:0.00} s with them found");
         var plan = island.plan;
         island.heights = BeachPlants.Heights(plan, out island.n, out island.step);

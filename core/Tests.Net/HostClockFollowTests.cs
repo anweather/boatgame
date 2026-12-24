@@ -31,4 +31,17 @@ public class HostClockFollowTests
         Assert.AreEqual(500.0, f.At(500.0, 100.0, 1f, 100.0, 100.0), 1e-9);
         Assert.AreEqual(30.0, f.At(30.0, 100.1, 1f, 100.1, 100.1), 1e-9);
     }
+
+    [Test]
+    public void OneWhoLeftWhileTheirPlansWereMadeDoesNotTakeUpTheHostsClock()
+    {
+        var f = new HostClockFollow();
+        int first = f.Join();
+        Assert.IsTrue(f.StillJoined(first), "in the game when the plans are ready: the host's clock is followed");
+        f.Leave();
+        Assert.IsFalse(f.StillJoined(first), "gone when they are: their own clock runs on");
+        int again = f.Join();
+        Assert.IsFalse(f.StillJoined(first), "back in the game, the old wait is still not the one to answer");
+        Assert.IsTrue(f.StillJoined(again));
+    }
 }

@@ -39,6 +39,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _TroddenMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _VillageGround:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -52,6 +56,7 @@ Material:
     - _Columns: 0
     - _FarAirOn: 0
     - _LitterShare: 0
+    - _LitterUnder: 0
     - _MadeLook: 0
     - _PathStonesHere: 0
     - _WaysWorn: 0
@@ -73,6 +78,7 @@ Material:
     - _Reef: {r: 0.41999996, g: 0.32999998, b: 0.23999995, a: 1}
     - _Rock: {r: 0.29999998, g: 0.26999995, b: 0.23999995, a: 1}
     - _Sand: {r: 0.78, g: 0.71, b: 0.53999996, a: 1}
+    - _TroddenRect: {r: 0, g: 0, b: 0, a: 0}
     - _VillageGroundRect: {r: 0, g: 0, b: 0, a: 0}
     - _Worn: {r: 0.4699999, g: 0.38999996, b: 0.28999996, a: 1}
   m_BuildTextureStacks: []

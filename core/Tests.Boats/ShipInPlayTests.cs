@@ -23,7 +23,7 @@ public class ShipInPlayTests
         }
     }
 
-    static string Shape(ShipStory s) => $"{s.Age} {s.Name} [{string.Join(",", s.Gifts)}] {s.Paid} {s.Yard}";
+    static string Shape(ShipStory s) => $"{s.Age} {s.Name} [{string.Join(",", s.Gifts)}]";
 
     [Test]
     public void HerStoryRunsFromNewToLivedInToTheLastNightAndIsKept()
@@ -54,7 +54,7 @@ public class ShipInPlayTests
         var s = ShipStory.Parse(text);
         Assert.AreEqual(ShipStory.FirstName, s.Name);
         if (text == null || !text.StartsWith("1;G")) Assert.AreEqual(Shape(new ShipStory()), Shape(s));
-        else Assert.AreEqual("LivedIn GREYLAG [bells] 5 bone", Shape(s));
+        else Assert.AreEqual("LivedIn GREYLAG [bells]", Shape(s));
     }
 
     [Test]
@@ -74,26 +74,21 @@ public class ShipInPlayTests
         foreach (var k in ShipMade.Keepsakes) s.CallAt(k.gift);
         s.Call("WWWWWWWWWWWWWWWWWWWW");
         s.BeforeTheLastVoyage(true);
-        for (int i = 0; i < 9; i++) s.PayAPiece("chalk");
         Assert.LessOrEqual(System.Text.Encoding.UTF8.GetByteCount(s.Text), 125);
         Assert.AreEqual(Shape(s), Shape(ShipStory.Parse(s.Text)));
     }
 
     [Test]
-    public void EachPiecePaidForAtOneYardStandsOnItsSlip()
+    public void EachPiecePaidForStandsOnTheSlipAndHerStoryKeepsNoCountOfThem()
     {
         var s = new ShipStory();
-        Assert.IsFalse(s.OnTheSlip);
-        for (int i = 0; i < ShipStory.PiecesInAll; i++)
-        {
-            Assert.IsTrue(s.PayAPiece("bone"));
-            Assert.IsFalse(s.PayAPiece("chalk"), "half a ship in each of two yards");
-            Assert.AreEqual((ShipStage)i, s.SlipDress().stage);
-        }
-        Assert.IsFalse(s.PayAPiece("bone"), "a sixth piece");
-        s.LeaveTheSlip();
-        Assert.IsFalse(s.OnTheSlip);
+        for (int paid = 1; paid <= 5; paid++) Assert.AreEqual((ShipStage)(paid - 1), s.SlipDress(paid).stage);
+        Assert.IsTrue(s.SlipDress(5).sailsSet);
+        Assert.AreEqual("2;GREYLAG;;0", s.Text);
     }
+
+    [Test]
+    public void AnOlderStoryIsReadButForItsCountOfPieces() => Assert.AreEqual("LivedIn GREYLAG [bells,knot]", Shape(ShipStory.Parse("1;GREYLAG;bells,knot;0;3;bone")));
 
     [Test]
     public void SheLiesOnTheSlipBowUpItWithHerKeelBlocksOnTheGround()

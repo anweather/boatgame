@@ -166,7 +166,7 @@ public class Hull : MonoBehaviour, ISeaHull
         var drawn = theSea.InScene;
         double now = GameClock.TimeAsDouble;
         if (drawn != null) HullsAhead.Wait(drawn, now);
-        IWaterSurface sea = drawn != null ? ahead : theSea;
+        IHullSea sea = drawn != null ? ahead : theSea;
         water.Parameters = Tuning;
         if (summed && ownBody)
         {

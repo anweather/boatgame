@@ -23,7 +23,7 @@ public class EverythingNewTests
             (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn) = (works, ground, areas, fine, reach, stands);
             (HomeVillageLaid.Made, IslandPlantsSwitch.On, HomesLand.On, TroddenLook.Shown) = (made, plants, homes, trodden);
         };
-        before = IslandWorld.Use(new IslandWorld(new IslandOptions(homeGrown: true, homePlanted: true)));
+        before = IslandWorld.Use(new IslandWorld(new IslandOptions(homePlanted: true)));
         HomeVillageLaid.Made = true;
         HomeVillageLaid.Fill();
         IslandPlantsSwitch.On = true;
@@ -252,7 +252,7 @@ public class EverythingNewTests
         }
     }
 
-    [TestCase(1, 538116084)]
+    [TestCase(1, 538116080)]
     [TestCase(1, 538116176)]
     public void WhatALegendLeavesLiesOnTheBrokenRock(int world, int key)
     {

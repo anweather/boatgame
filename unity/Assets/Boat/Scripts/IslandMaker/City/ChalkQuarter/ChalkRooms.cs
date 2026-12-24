@@ -46,16 +46,7 @@ public sealed class ChalkRoom
 
     static bool Meet((float x0, float z0, float x1, float z1) a, (float x0, float z0, float x1, float z1) b, float by = 0f) => a.x0 < b.x1 + by && a.x1 > b.x0 - by && a.z0 < b.z1 + by && a.z1 > b.z0 - by;
 
-    static float High(KitRecipe p)
-    {
-        float top = 0f;
-        foreach (var s in p.near)
-        {
-            s.Bounds(out _, out var hi);
-            top = Mathf.Max(top, hi.y);
-        }
-        return top;
-    }
+    static float High(KitRecipe p) => p.Extent(out _, out var hi) ? Mathf.Max(0f, hi.y) : 0f;
 
     bool Fits((float x0, float z0, float x1, float z1) a, float high, float by)
     {

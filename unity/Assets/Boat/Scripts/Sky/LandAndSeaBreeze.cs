@@ -182,6 +182,14 @@ public static class LandAndSeaBreeze
         return weather * (1f - TakesHalf * here.share * shift * k) + here.breeze * k;
     }
 
+    public static float ShareIn(Vector2 weather, float storm, Here here, float calm = 0f)
+    {
+        float k = Yields(WeatherCells.Strength(weather.magnitude)) * Stilled(storm) * (1f - calm);
+        if (k <= 0f || here.share <= 0f) return 0f;
+        float breeze = here.breeze.magnitude * k, own = weather.magnitude * (1f - TakesHalf * here.share * Mathf.Max(here.sea, here.land) * k);
+        return breeze + own > 1e-4f ? breeze / (breeze + own) : 0f;
+    }
+
     public static Vector2 Blow(int seed, Vector2 weather, float storm, Vector2 xz, float hour, PaceSettings p) =>
         Blow(weather, storm, At(seed, xz, hour, p));
 

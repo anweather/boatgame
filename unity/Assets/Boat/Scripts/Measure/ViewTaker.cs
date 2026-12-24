@@ -92,6 +92,8 @@ public class ViewTaker : MonoBehaviour
         var meter = FindFirstObjectByType<FrameMeter>();
         if (meter != null) meter.show = false;
         int detailWas = detailAsSet = Settings.Detail;
+        bool givenWas = Settings.DetailGiven;
+        Settings.DetailGiven = true;
         float fovWas = Settings.Fov;
         float kmWas = Pace.Settings[global::WorldRadius.Km];
         Say($"{views.Count} views from {file}, {Screen.width}x{Screen.height} saved as {Width}x{Height}, {(Application.isEditor ? "the Editor" : "the build")}");
@@ -104,6 +106,7 @@ public class ViewTaker : MonoBehaviour
             Say(string.Format(Inv, "  {0:0.0} s", GameClock.Time - from));
         }
         Settings.Detail = detailWas;
+        Settings.DetailGiven = givenWas;
         Settings.Fov = fovWas;
         SettingsApplied.Apply(false);
         WorldRadius(kmWas);

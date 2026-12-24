@@ -1,4 +1,4 @@
-// The process that compiles the shaders for unity-compile (shaders.mjs): it holds Microsoft's compiler open as Unity ships it, takes a variant a line, expands its includes from the project and the packages, compiles each different text once, and answers a line of JSON with its errors.
+// The process that compiles the shaders for unity-compile (shaders.mjs): it holds Microsoft's compiler open as Unity ships it, takes a variant a line, expands its includes from the project and the packages, compiles each different text once, and answers a line of JSON with its errors and the seconds it took. Asked for the older compiler (d3dcompiler_47.dll, a part of Windows and what Unity itself uses there), it gives that the same expanded text.
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -22,6 +22,7 @@ static unsafe class Shaders
         public string profile { get; set; }
         public string[] defines { get; set; }
         public string[] options { get; set; }
+        public string older { get; set; }
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -44,7 +45,10 @@ static unsafe class Shaders
     static readonly Guid UtilsClass = new("6245D6AF-66E0-48FD-80B4-4D271796748C"), UtilsFace = new("4605C4CB-2019-492A-ADA4-65F20BB7D67F");
     static readonly Guid ResultFace = new("58346CDA-DDE7-4497-9461-6F87AF5E0659"), UnknownFace = new("00000000-0000-0000-C000-000000000046"), HandlerFace = new("7f61fc7d-950d-467f-b3e3-3c02fb49187c");
     static readonly ConcurrentDictionary<string, byte[]> Files = new();
-    static readonly ConcurrentDictionary<string, Lazy<string[]>> Compiled = new();
+    static readonly ConcurrentDictionary<string, Lazy<(string[] errors, double seconds)>> Compiled = new();
+    const uint AsUnityAsks = 0x9000;
+    static delegate* unmanaged<void*, nuint, byte*, void*, void*, byte*, byte*, uint, uint, void**, void**, int> olderCompile;
+    static double longest;
     static readonly Regex WithPragmas = new(@"^([ \t]*#[ \t]*)include_with_pragmas\b", RegexOptions.Multiline | RegexOptions.Compiled);
     static readonly Regex Joined = new(@"\b(\w+)##Array\b", RegexOptions.Compiled);
     static Dictionary<string, string> packages;
@@ -169,21 +173,56 @@ static unsafe class Shaders
 
     static string[] ErrorsIn(string said, bool fine) => said.Split('\n').Where(l => l.Contains("error:") && !l.Contains("error: validation errors")).DefaultIfEmpty(fine ? null : "error: " + said.Trim()).Where(l => l != null).Distinct().ToArray();
 
-    static string[] Compile(Asked asked)
+    static (bool fine, string said) RunOlder(string text, string entry, string profile)
+    {
+        byte[] bytes = Encoding.UTF8.GetBytes(text), name = Encoding.UTF8.GetBytes("expanded.hlsl\0"), main = Encoding.UTF8.GetBytes(entry + "\0"), target = Encoding.UTF8.GetBytes(profile + "\0");
+        void* code = null, said = null;
+        fixed (byte* data = bytes, file = name, begin = main, model = target)
+        {
+            int got = olderCompile(data, (nuint)bytes.Length, file, null, null, begin, model, AsUnityAsks, 0, &code, &said);
+            Release(code);
+            string words = TextOf(said);
+            return (got == 0, got == 0 ? "" : words == "" ? $"error: the older compiler gave {got:x8}" : words);
+        }
+    }
+
+    static string[] OlderErrorsIn(string said) => said.Split('\n').Select(l => l.Trim()).Where(l => l.Contains("error ")).Select(l => Regex.Replace(l, @"^(.*?)\((\d+),(\d+)[^)]*\): error (.*)$", "$1:$2:$3: error: $4")).DefaultIfEmpty("error: " + said.Trim()).Distinct().ToArray();
+
+    static (bool ended, bool fine, string said) RunOlderWithin(string text, string entry, string profile)
+    {
+        (bool fine, string said) got = default;
+        var thread = new Thread(() => { got = RunOlder(text, entry, profile); }, 256 << 20) { IsBackground = true };
+        thread.Start();
+        return thread.Join(TimeSpan.FromSeconds(longest)) ? (true, got.fine, got.said) : (false, false, "");
+    }
+
+    static (string[] errors, double seconds) Compile(Asked asked)
     {
         string[] shape = new[] { "-T", asked.profile, "-E", asked.entry }.Concat(asked.options).ToArray();
         var expanded = Run(asked.text, new[] { asked.file }.Concat(shape).Concat(asked.defines.SelectMany(d => new[] { "-D", d })).Concat(new[] { "-P", "-Fi", "expanded.hlsl" }), true);
-        if (!expanded.fine) return ErrorsIn(expanded.said, false);
-        string key = Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(made + "\0" + string.Join("\0", shape) + "\0" + expanded.made)));
-        return Compiled.GetOrAdd(key, _ => new Lazy<string[]>(() =>
+        if (!expanded.fine) return (ErrorsIn(expanded.said, false), 0.0);
+        string key = Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(made + "\0" + string.Join("\0", shape) + "\0" + asked.older + "\0" + expanded.made)));
+        return Compiled.GetOrAdd(key, _ => new Lazy<(string[], double)>(() =>
         {
             string file = Path.Combine(kept, key + ".txt");
-            if (File.Exists(file)) { File.SetLastWriteTimeUtc(file, DateTime.UtcNow); return File.ReadAllLines(file); }
+            if (File.Exists(file)) { File.SetLastWriteTimeUtc(file, DateTime.UtcNow); string[] kept = File.ReadAllLines(file); return (kept.Skip(1).ToArray(), double.Parse(kept[0], System.Globalization.CultureInfo.InvariantCulture)); }
             Interlocked.Increment(ref compiledHere);
-            var whole = Run(expanded.made, new[] { asked.file }.Concat(shape), false);
-            string[] errors = whole.fine ? Array.Empty<string>() : ErrorsIn(whole.said, false);
-            File.WriteAllLines(file, errors);
-            return errors;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            string[] errors;
+            if (asked.older != null)
+            {
+                var (ended, fine, said) = RunOlderWithin(expanded.made, asked.entry, asked.older);
+                if (!ended) return (Array.Empty<string>(), longest);
+                errors = fine ? Array.Empty<string>() : OlderErrorsIn(said);
+            }
+            else
+            {
+                var whole = Run(expanded.made, new[] { asked.file }.Concat(shape), false);
+                errors = whole.fine ? Array.Empty<string>() : ErrorsIn(whole.said, false);
+            }
+            double seconds = Math.Round(clock.Elapsed.TotalSeconds, 1);
+            File.WriteAllLines(file, errors.Prepend(seconds.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            return (errors, seconds);
         })).Value;
     }
 
@@ -193,6 +232,9 @@ static unsafe class Shaders
         project = args[2];
         kept = args[3];
         made = args[4];
+        if (args.Length > 5 && args[5] != "")
+            olderCompile = (delegate* unmanaged<void*, nuint, byte*, void*, void*, byte*, byte*, uint, uint, void**, void**, int>)NativeLibrary.GetExport(NativeLibrary.Load(args[5]), "D3DCompile");
+        longest = args.Length > 6 ? double.Parse(args[6], System.Globalization.CultureInfo.InvariantCulture) : 600.0;
         Directory.CreateDirectory(kept);
         create = (delegate* unmanaged[Cdecl]<Guid*, Guid*, void**, int>)NativeLibrary.GetExport(NativeLibrary.Load(args[0]), "DxcCreateInstance");
         utils = Made(UtilsClass, UtilsFace);
@@ -210,9 +252,10 @@ static unsafe class Shaders
             {
                 var asked = JsonSerializer.Deserialize<Asked>(line);
                 string[] errors;
-                try { errors = Compile(asked); }
+                double seconds = 0.0;
+                try { (errors, seconds) = Compile(asked); }
                 catch (Exception e) { errors = new[] { "error: the shader compiler stopped: " + e.Message }; }
-                string answer = JsonSerializer.Serialize(new { asked.call, errors, compiled = compiledHere });
+                string answer = JsonSerializer.Serialize(new { asked.call, errors, seconds, compiled = compiledHere });
                 lock (output) output.WriteLine(answer);
             }
         }, 64 << 20)).ToArray();
@@ -220,5 +263,7 @@ static unsafe class Shaders
         for (string line; (line = Console.In.ReadLine()) != null;) asks.Add(line);
         asks.CompleteAdding();
         foreach (var w in workers) w.Join();
+        output.Flush();
+        Environment.Exit(0);
     }
 }

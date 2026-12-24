@@ -1,0 +1,45 @@
+# D65. The new sky and sea are the game's own, with light clouds on weaker machines (2026-12-23)
+
+**Status:** Accepted (the user, 2026-12-23, asked "Should the new sky and sea be on for everyone from the next version, with
+the lighter clouds on weaker machines?": "Yea do that").
+
+- **Decision:**
+  - **Fifteen looks of the sky and the sea are drawn with no switch,** each at the strength it was judged at on its sheet
+    (`AllLooks`):
+    - the clouds: fluffier heaps, golden and rimmed in a low sun, a sea of cloud seen from above;
+    - the sky: the blue kept in a sunset, the afterglow, a moonlit night in ink-blue and silver, fog with light and drifts in it;
+    - the land: shade as dark as real shade, the evening's light, light coming through a leaf;
+    - the sea: blue and seen into, foam torn from the waves, its own light at night, and the water under its surface clear and lit.
+  - **A weaker machine draws the clouds light:** one pixel in sixteen a frame, not one in four. At the menu's middle detail the
+    graphics card decides (`CloudsChoice`: light on Apple's, on one with no memory of its own or with under 6 GB). Memory alone
+    lets some slow cards through, so a card that takes over 16 ms of its own a picture for 20 seconds with the full clouds goes
+    over to the light ones by itself, once, and keeps them (`CloudsWatched`). The menu is over both: low detail is always light,
+    high always full.
+  - **A way back:** `-not all-looks` gives the sky and the sea of before, `-not` and a look's name leaves that one out. It is for
+    the tools and for a machine that chokes, and is no setting in the menu.
+  - **Not with them:** the high clouds combed by the wind (`-cirrus-combed`), whose wisps look like shuttlecocks in play and are
+    being made again (#1491); the beach (`-beach`), the slow sun (`-slow-sun`) and every other part of `-all-new` stay behind their
+    switches until the user is asked about each.
+- **Why:** the looks were each judged against the user's own reference pictures and taken together on the sheets of
+  `docs/research/looks/all-looks/`. What held them back was their cost, and the light clouds take that away. A frame on a Mac M2 Pro
+  at 1920x1080, in thousandths of a second (measured 2026-12-23, #1647):
+
+  | where one stands | two days before | with none of them | everything new, full clouds | everything new, light clouds | **as it is now:** the fourteen looks, light clouds |
+  |---|---|---|---|---|---|
+  | home from the sea, sunset | 45 | 41 | 111 | 43 | **42** |
+  | home from the sea, noon | 41 | 42 | 121 | 56 | **50** |
+  | the beach, looking inland | 48 | 48 | 93 | 55 | **47** |
+  | the beach, looking down | 26 | 28 | 33 | 33 | **29** |
+
+  "Everything new" is all of `-all-new` beside the looks, the combed high clouds among them. So on this Mac the new sky and sea
+  cost nothing at sunset and on the beach, and 8 at noon over open water. On a PC with an RTX 4080 SUPER the whole frame with
+  everything new takes 4.4 to 8.0 with the full clouds and 4.4 to 7.1 with the light ones. For sixty pictures a second in the
+  dearest place the full clouds need 45% of that card and the light ones 30%, which is where the line above comes from.
+- **What follows:**
+  - A build holds the sky's shaders in three of their nine variants: the looks that are on, none, and any other mix
+    (`SkyLooks.For`, `VariantsMet`). The Editor keeps all nine, and a build made with `--single-looks` does.
+  - The golden views are the new sky's. The Mac's are taken with the light clouds and the PC's with the full ones, so each set
+    watches over one (`cloudsMeant` in `tools/views/views.mjs`).
+  - The fourteen are out of `tools/work/prototypes.txt`: their tidy-up is done (#1541).
+- **Reopen if:** a machine the game is meant for cannot give 30 pictures a second even with the light clouds; the light ones are
+  seen to swim or smear in play; a look that was good on its sheet is wrong in a weather nobody pictured.

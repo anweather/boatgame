@@ -34,7 +34,7 @@ public class GrownDressingTests
         lock (made)
         {
             if (made.TryGetValue((seed, grown), out var d)) return d;
-            var plan = grown ? IslandPlan.MakeGrownHome(seed) : IslandPlan.MakeHome(seed);
+            var plan = grown ? IslandPlan.MakeHome(seed) : IslandPlan.MakeKeptHome(seed);
             d = new Dressed { plan = plan };
             d.heights = BeachPlants.Heights(plan, out d.n, out d.step);
             var layers = GroundLayers.Make(d.heights, d.n, d.step, plan.half, GroundLayers.WeatherFrom(seed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan));
@@ -270,11 +270,11 @@ public class GrownDressingTests
     [Test]
     public void TodaysHomeIsLaidFromItsOwnMiddle()
     {
-        var plan = IslandPlan.MakeHome(1);
+        var plan = IslandPlan.MakeKeptHome(1);
         Assert.AreEqual(plan.centre, plan.Anchor);
         Assert.AreEqual(plan.half, plan.AnchorHalf);
         Assert.AreEqual(0, plan.RaysBeyond);
-        var grown = IslandPlan.MakeGrownHome(1);
+        var grown = IslandPlan.MakeHome(1);
         Assert.AreEqual(plan.centre, grown.Anchor);
         Assert.AreEqual(plan.half, grown.AnchorHalf);
     }

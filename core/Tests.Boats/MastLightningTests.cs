@@ -275,3 +275,33 @@ public class MastLightningTests
         return sum;
     }
 }
+
+[NonParallelizable, Property("Alone", "moves the world's origin under the scene, which every sea and every sky asks")]
+public class MastLightningInACitysSceneTests
+{
+    [TearDown]
+    public void Unshift() => World.ShiftTo(Vector2.zero);
+
+    [Test]
+    public void InACitysSceneShiftedFromTheWorldTheMastFeelsTheSameStormAsInTheOpenWorld()
+    {
+        const int seed = 13;
+        var pace = PaceSettings.Default;
+        var ship = new Vector2(101146f, 24585f);
+        var by = new Vector2(101000f, 25000f);
+        var systems = new WeatherCells.Systems();
+        int flashes = 0;
+        for (int i = 0; i < 800; i++)
+        {
+            double weather = pace.Weather(i * 20.0 * pace.DaySeconds / 800.0);
+            World.ShiftTo(Vector2.zero);
+            float open = MastLightning.FlashOver(seed, weather, pace, ship, systems, 20000f, 0f);
+            World.ShiftTo(by);
+            float shifted = MastLightning.FlashOver(seed, weather, pace, World.InScene(ship), systems, 20000f, 0f);
+            if (open > 0f) flashes++;
+            Assert.AreEqual(open, shifted, 0.01f, $"look {i}");
+        }
+        TestContext.Out?.WriteLine($"lightning near the ship at the city in {flashes} of 800 looks over 20 days, in either scene");
+        Assert.Greater(flashes, 50);
+    }
+}

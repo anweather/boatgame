@@ -39,26 +39,43 @@ public static class QuarterPieces
 
     public static KitRecipe Kinds(SettlementBuilding h, Func<Vector2, float> below = null) => SettlementKinds.Make(h, below);
 
+    public const string Building = "building", Piece = "piece";
+
     public static KitMesh Village(SettlementPlan v, Func<float, float, float> height, string key = null)
     {
         var mesh = KitMesh.Made();
         var lived = key != null ? CottageInteriors.Of(key) : new List<InteriorLayout>();
         var seeds = new HashSet<int>(lived.Select(l => l.cottage.seed));
         mesh.Mark(Houses);
-        var furnished = new List<(KitRecipe recipe, Vector3 corner, Quaternion turn, bool mirrored)>();
-        void Kit(SettlementBuilding h)
+        var furnished = new List<(int building, KitRecipe recipe, Vector3 corner, Quaternion turn, bool mirrored)>();
+        void Kit(SettlementBuilding h, int i)
         {
             var r = SettlementKinds.Make(h, CottageDress.Below(h, height));
             var (corner, turn) = PlaceList.Find(v.key)?.stands(h, 0f) ?? MadePlace.Upright(h);
             mesh.Add(r, corner, turn, h.mirrored);
-            if (r.inside.Count > 0) furnished.Add((r, corner, turn, h.mirrored));
+            if (r.inside.Count > 0) furnished.Add((i, r, corner, turn, h.mirrored));
         }
-        foreach (var h in v.buildings)
-            if (h.kit != null) Kit(h);
+        for (int i = 0; i < v.buildings.Count; i++)
+        {
+            var h = v.buildings[i];
+            mesh.Owner(Building, i);
+            if (h.kit != null) Kit(h, i);
             else Dressed(mesh, h, CottageDress.Below(h, height), seeds.Contains(h.seed), v.buildings);
+        }
         mesh.Mark(Furniture);
-        if (!mesh.leavesWithin) foreach (var l in lived) ThingPieces.Inside(mesh, l, v.buildings.First(h => h.seed == l.cottage.seed).eaves);
-        foreach (var (r, corner, turn, mirrored) in furnished) mesh.AddInside(r, corner, turn, mirrored);
+        if (!mesh.leavesWithin)
+            foreach (var l in lived)
+            {
+                int i = v.buildings.FindIndex(h => h.seed == l.cottage.seed);
+                mesh.Owner(Building, i);
+                ThingPieces.Inside(mesh, l, v.buildings[i].eaves);
+            }
+        foreach (var (i, r, corner, turn, mirrored) in furnished)
+        {
+            mesh.Owner(Building, i);
+            mesh.AddInside(r, corner, turn, mirrored);
+        }
+        mesh.Owner(null);
         mesh.Mark(Yards);
         string yard = key?.Replace("-village", "");
         if (!mesh.leavesWithin && yard != null && Array.IndexOf(YardSites.All, yard) >= 0) ThingPieces.Yard(mesh, YardPlan.Lay(YardSites.Of(yard)), height, yard.Length * 7919);
@@ -74,7 +91,13 @@ public static class QuarterPieces
             }
         foreach (var (at, along, half, kind) in v.gates) Gate(mesh, at, along, half, kind, height, n++, v.bounds);
         mesh.Mark(Work);
-        foreach (var (recipe, corner, turn) in v.pieces) mesh.Add(recipe, float.IsNaN(corner.y) ? new Vector3(corner.x, height(corner.x, corner.z), corner.z) : corner, Quaternion.Euler(0f, turn, 0f));
+        for (int i = 0; i < v.pieces.Count; i++)
+        {
+            var (recipe, corner, turn) = v.pieces[i];
+            mesh.Owner(Piece, i);
+            mesh.Add(recipe, float.IsNaN(corner.y) ? new Vector3(corner.x, height(corner.x, corner.z), corner.z) : corner, Quaternion.Euler(0f, turn, 0f));
+        }
+        mesh.Owner(null);
         foreach (var (at, heading, over) in v.boats) Boat(mesh, at, heading, over, height, n++);
         foreach (var (from, to) in v.racks) Rack(mesh, from, to, height, n++, key == TundraVillage.Key);
         foreach (var (kind, at, turn) in v.things) Thing(mesh, kind, at, turn, height, n++);

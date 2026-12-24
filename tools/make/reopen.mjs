@@ -10,7 +10,7 @@ const usage = `node tools/make/reopen.mjs close|open|restart [--log <file>] [--s
     open     sets a stale Temp/__Backupscenes aside (in ${asideDir()}), starts Unity (the project's version)
              detached, and waits up to --seconds (default 900) until it answers
     restart  close, then open, on the log file the closed Editor had (or --log)
-    --with   a game flag the Editor is started with, read by its runs as a build's command line (-home-grown)`;
+    --with   a game flag the Editor is started with, read by its runs as a build's command line (-people)`;
 
 const args = process.argv.slice(2);
 const mode = args[0];

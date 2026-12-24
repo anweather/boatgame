@@ -57,7 +57,7 @@ public class PathEverySeedTests
         var failed = new List<string>();
         for (int seed = 1; seed <= Seeds; seed++)
         {
-            var plan = IslandPlan.MakeHome(seed);
+            var plan = IslandPlan.MakeKeptHome(seed);
             var path = plan.path;
             if (path == null)
             {
@@ -78,7 +78,7 @@ public class PathEverySeedTests
     [Test]
     public void SeedOnesPathIsUnchanged()
     {
-        var path = IslandPlan.MakeHome(1).path;
+        var path = IslandPlan.MakeKeptHome(1).path;
         Assert.IsNotNull(path);
         Assert.AreEqual(219, path.points.Count);
         Assert.AreEqual(0.18f, path.grade, 1e-6f);
@@ -92,7 +92,7 @@ public class PathEverySeedTests
         var sb = new System.Text.StringBuilder();
         for (int seed = from; seed <= to; seed++)
         {
-            var plan = IslandPlan.MakeHome(seed);
+            var plan = IslandPlan.MakeKeptHome(seed);
             if (plan.path == null)
             {
                 sb.AppendLine($"{seed} no path");

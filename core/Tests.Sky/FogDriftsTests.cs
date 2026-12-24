@@ -4,9 +4,10 @@ using NUnit.Framework;
 public class FogDriftsTests
 {
     [Test]
-    public void OffUnlessAskedFor()
+    public void OnWithNoSwitchAndLeftOutByItsName()
     {
-        Assert.That(FogDrifts.Strength(new[] { "Boat.exe" }), Is.EqualTo(0f));
+        Assert.That(FogDrifts.Strength(new[] { "Boat.exe" }), Is.EqualTo(1f));
+        Assert.That(FogDrifts.Strength(new[] { "Boat.exe", "-not", "fog-drifts" }), Is.EqualTo(0f));
         Assert.That(FogDrifts.Strength(new[] { "Boat.exe", "-fog-drifts" }), Is.EqualTo(1f));
         Assert.That(FogDrifts.Strength(new[] { "Boat.exe", "-fog-drifts", "0.5" }), Is.EqualTo(0.5f));
         Assert.That(FogDrifts.Strength(new[] { "Boat.exe", "-fog-drifts", "3" }), Is.EqualTo(1f));

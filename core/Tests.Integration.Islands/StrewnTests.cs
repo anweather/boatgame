@@ -95,7 +95,7 @@ public class StrewnTests
                     continue;
                 }
                 Assert.That(p.fromCameTo, Is.InRange(Strewn.Nearest - 0.01f, Strewn.Furthest + 0.01f));
-                Assert.GreaterOrEqual(p.at.y, LandLook.HighWaterAt(xz - b.plan.centre) + Strewn.AboveHighWater, "above the high water");
+                Assert.GreaterOrEqual(p.at.y, LandLook.HighWaterAt(xz - b.plan.Anchor) + Strewn.AboveHighWater, "above the high water");
                 Assert.IsTrue(Strewn.DrySand(b.plan, xz, out _, out _), "on dry sand, off the rocks");
                 for (int j = 0; j < i; j++)
                     if (places[j].onSand) Assert.GreaterOrEqual(new Vector2(places[j].at.x - p.at.x, places[j].at.z - p.at.z).magnitude, Strewn.Apart - 0.01f);

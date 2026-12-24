@@ -64,7 +64,7 @@ public class NetHandbackTest : MonoBehaviour
         return false;
     }
 
-    static void Lay(Boat b, Vector3 at, Quaternion turn)
+    internal static void Lay(Boat b, Vector3 at, Quaternion turn)
     {
         b.Body.isKinematic = false;
         at = b.Afloat.Floating(SeaInScene.Handed, at);

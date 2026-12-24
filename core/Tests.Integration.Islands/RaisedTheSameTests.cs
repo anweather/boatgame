@@ -1,4 +1,4 @@
-// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit; a field added to a plan since and left empty is not told (AddedSince). All were taken once more on the play stack at bcd1428e when the drawing's own cuts were left out of them (#1647, OnlyHowItIsCut: how the ground, the rocks and the path's stones are parted into squares for drawing; the ground, the rocks and every face of the stones are still in).
+// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit. All were taken once more on the play stack at 25a75dd0 when the drawing's own cuts were left out of them (#1647, OnlyHowItIsCut: how the ground, the rocks and the path's stones are parted into squares for drawing; the ground, the rocks and every face of the stones are still in).
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -38,50 +38,50 @@ public class RaisedTheSameTests
 
     static readonly string[] Isles =
     {
-        "a119349bc0d57f37",
-        "bb7b6defc78ef0b4",
-        "d2d41672d56cf796",
-        "d69b243e7966906f",
-        "6d3a2599fb31b3ba",
-        "8763e96966283c70",
-        "0a67900bc4c85bd4",
-        "d47c16f37cb966c0",
-        "8f14604297ebb057",
-        "40b1235f4bc0ed29",
-        "44c03f4b91a707bd",
-        "5a54c832b6585f50",
-        "b70b693ce30d0428",
-        "80b8218a477c6a15",
-        "992168443934eeb4",
-        "69f1e1309fc0a73f",
-        "5dc34c3a4a230237",
-        "87caf9de7d0adb0a",
-        "edb59ef7d6f71b32",
-        "74b4a8913ef2b8f5"
+        "e510645a27816a45",
+        "f77a002b0a9eee2f",
+        "5c697f7795a120c8",
+        "e590415f5b0031a2",
+        "bf9c8875cfb3fa57",
+        "11148d3da601ba3f",
+        "1f9ebad51ca7cdd1",
+        "f3488002a17eb7b1",
+        "ceceabff363e5ace",
+        "34cc4baf5dcddb72",
+        "89436d165d2fc741",
+        "ca8febd47881e454",
+        "2b83d9efaa6d33ca",
+        "cea852b7e082672c",
+        "ceac2ac4ebbbd07b",
+        "12cf51229ebea483",
+        "eed4df69d546473a",
+        "d043d5d7005b35fd",
+        "3e6869f908085f9b",
+        "cff8d6bc2e58d42b"
     };
 
     static readonly string[] Cities =
     {
-        "22ce63c003ca992d",
-        "50a964591acf5c90",
-        "d51bdbfd11cde912",
-        "5c632353466ed807",
-        "82107a5266f30428",
-        "6f2a4a8b2a7c710d",
-        "96242a91fb0a3a06",
-        "9507fedce00a2363",
-        "f621b0359ca6fc09",
-        "e61ca65f8f37ea07",
-        "e5fd985749eeebdc",
-        "5e03abd7874cc35b",
-        "f6f76cecde0bda65",
-        "ddb10780ec6ae3cc",
-        "6ee76285e2ae1f75",
-        "48092bbd1138ed41",
-        "710e244d0ff82f8a",
-        "1714de084b42ee8a",
-        "18b9cee6fd37b161",
-        "2b5a8087a59ec5d6"
+        "51d325adc140e32d",
+        "d225ec942c5af15e",
+        "5791c25f1f8ebb83",
+        "38178ce2a7d658b3",
+        "34e93e6a77977139",
+        "40a9266411902945",
+        "903e80b415b8118f",
+        "b86fc2a2b0a0ce49",
+        "548b270049021716",
+        "d1471f9c803f5b04",
+        "b526c9e92fd52c6f",
+        "b3ce9e3bf9c40e2e",
+        "8b2661ee7906ea62",
+        "cde083e36629992d",
+        "333d54fe09708932",
+        "b5d5c08019eee1a8",
+        "73d633e2c6be20f3",
+        "8ba40e0f3104a5ba",
+        "cfaa30ab8d63373d",
+        "a730389120dfeed0"
     };
 
     IslandWorld before;
@@ -93,7 +93,7 @@ public class RaisedTheSameTests
         var (works, ground, areas, fine, reach) = (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf);
         put.Add(() => (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf) = (works, ground, areas, fine, reach));
         HomeVillageLaid.Fill();
-        before = IslandWorld.Use(new IslandWorld(new IslandOptions(homeGrown: true)));
+        before = IslandWorld.Use(new IslandWorld());
     }
 
     [TearDown]
@@ -201,9 +201,9 @@ public class RaisedTheSameTests
         readonly byte[] four = new byte[4];
         readonly HashSet<object> seen = new(ReferenceEqualityComparer.Instance);
 
-        static readonly (Type of, string field)[] AddedSince = { (typeof(Biome), nameof(Biome.palmsBelow)) };
+        static readonly (Type of, string field)[] AddedSince = { (typeof(RaisedIsland), nameof(RaisedIsland.raisedSteps)) };
 
-        static bool AddedAndEmpty(FieldInfo f, object o) => AddedSince.Contains((f.DeclaringType, f.Name)) && f.GetValue(o) is (null or false or 0f or ICollection { Count: 0 });
+        static bool AddedAndEmpty(FieldInfo f, object o) => AddedSince.Contains((f.DeclaringType, f.Name)) && f.GetValue(o) is (null or false or 0f or 0 or ICollection { Count: 0 });
 
         void Int(int v)
         {

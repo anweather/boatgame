@@ -12,10 +12,10 @@ public class HomePlacesTests
     [Test]
     public void TheFiveStandOnTheSameGoodGround()
     {
-        var first = IslandPlan.MakeGrownHome(1, true);
+        var first = IslandPlan.MakeHome(1, true);
         foreach (int seed in Seeds)
         {
-            var plan = IslandPlan.MakeGrownHome(seed, true);
+            var plan = IslandPlan.MakeHome(seed, true);
             var g = plan.Grown;
             Assert.That(plan.Places.all.Select(p => p.kind), Is.EqualTo(HomePlaces.Kinds));
             foreach (var p in plan.Places.all)
@@ -41,7 +41,7 @@ public class HomePlacesTests
     [Test]
     public void EachIsWhereItsNameSays()
     {
-        var plan = IslandPlan.MakeGrownHome(1, true);
+        var plan = IslandPlan.MakeHome(1, true);
         var g = plan.Grown;
         Vector2 At(HomePlaceKind k) => plan.Places[k].World(plan);
         Assert.That(plan.Height(At(HomePlaceKind.LookoutCairn)), Is.GreaterThan(g.Highest - 1f), "the cairn on the summit");
@@ -58,10 +58,8 @@ public class HomePlacesTests
     [Test]
     public void TheyAreThereOnlyWhenAskedFor()
     {
-        var grown = new IslandOptions().WithHomeGrown(true);
-        Assert.IsNull(new IslandWorld(grown).Home(1).Places);
-        Assert.IsNull(new IslandWorld(new IslandOptions().WithHomePlaces(true)).Home(1).Places, "today's smaller home has none");
-        var plan = new IslandWorld(grown.WithHomePlaces(true).WithRocksHidden(true)).Home(1);
+        Assert.IsNull(new IslandWorld().Home(1).Places);
+        var plan = new IslandWorld(new IslandOptions().WithHomePlaces(true).WithRocksHidden(true)).Home(1);
         Assert.IsNotNull(plan.Places, "the option outlives the others");
         var moved = plan.Moved(1000f);
         foreach (var p in plan.Places.all) Assert.That((p.World(moved) - p.World(plan) - new Vector2(1000f, 0f)).magnitude, Is.LessThan(0.01f));
@@ -70,13 +68,13 @@ public class HomePlacesTests
     [Test]
     public void OnlyWhatStandsTooNearIsTakenOut()
     {
-        var plan = IslandPlan.MakeGrownHome(1, true);
+        var plan = IslandPlan.MakeHome(1, true);
         var tree = plan.Places[HomePlaceKind.GreatOldTree];
         var pieces = new List<Vector2> { tree.local, tree.local + new Vector2(tree.clear + 0.5f, 0f), tree.local + new Vector2(tree.clear + 1.5f, 0f), Vector2.zero };
         HomePlaces.OffThePlaces(plan, pieces, p => p, _ => 1f);
         Assert.That(pieces, Is.EqualTo(new[] { tree.local + new Vector2(tree.clear + 1.5f, 0f), Vector2.zero }));
         var kept = new List<Vector2> { tree.local };
-        HomePlaces.OffThePlaces(IslandPlan.MakeGrownHome(1), kept, p => p, _ => 1f);
+        HomePlaces.OffThePlaces(IslandPlan.MakeHome(1), kept, p => p, _ => 1f);
         Assert.That(kept.Count, Is.EqualTo(1));
         Assert.That(plan.Places.Grown(tree.local, 1.2f), Is.EqualTo(0f), "bare at its middle");
         Assert.That(plan.Places.Grown(tree.local + new Vector2(tree.trodden + 1.3f, 0f), 1.2f), Is.EqualTo(1f), "grass past the trodden ground");
@@ -88,7 +86,7 @@ public class HomePlacesTests
     [Test]
     public void ATallTreeNorthOfTheStoneIsInTheStarsWayAndALowOrAFarOneIsNot()
     {
-        var places = IslandPlan.MakeGrownHome(1, true).Places;
+        var places = IslandPlan.MakeHome(1, true).Places;
         var eye = places.starEye;
         Vector3 Foot(float east, float north) => new(eye.x + east, eye.y - HomePlaces.EyeHigh, eye.z + north);
         Assert.IsTrue(places.InTheStarsWay(Foot(0f, 25f), 10f));

@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The evening's light on the land (#1644): nothing unless asked for, nothing at noon or once the sun is well down, the most with the sun low, the hill's shadow let go before it reaches the village under it.
+// The evening's light on the land (#1644): on with no switch since D65, nothing when left out, nothing at noon or once the sun is well down, the most with the sun low, the hill's shadow let go before it reaches the village under it.
 public class EveningLightTests
 {
     static float Up(float degrees) => Mathf.Sin(degrees * Mathf.Deg2Rad);
@@ -19,9 +19,10 @@ public class EveningLightTests
     }
 
     [Test]
-    public void NothingUnlessAskedFor()
+    public void OnWithNoSwitchAndNothingWhenLeftOut()
     {
-        Assert.That(EveningLight.Asked(new[] { "Boat.exe" }), Is.EqualTo(0f));
+        Assert.That(EveningLight.Asked(new[] { "Boat.exe" }), Is.EqualTo(1f));
+        Assert.That(EveningLight.Asked(new[] { "Boat.exe", "-not", "evening-light" }), Is.EqualTo(0f));
         Assert.That(EveningLight.Asked(new[] { "Boat.exe", "-evening-light" }), Is.EqualTo(1f));
         Assert.That(EveningLight.Asked(new[] { "Boat.exe", "-evening-light", "0.5" }), Is.EqualTo(0.5f));
         foreach (float degrees in new[] { 75f, 29f, 7f, 2f, -20f }) AsItWas(degrees);

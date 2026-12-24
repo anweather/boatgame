@@ -29,6 +29,19 @@ public class SkyLooksTests
     }
 
     [Test]
+    public void ABuildDrawsNoneEveryLookOrAnyMixAndASingleLookIsTheEditorsOwn()
+    {
+        foreach (string look in SkyLooks.Every)
+        {
+            Assert.That(SkyLooks.For(look, true, true), Is.EqualTo(look), "the Editor has every variant");
+            Assert.That(SkyLooks.For(look, true, false), Is.EqualTo(look == SkyLooks.All ? look : SkyLooks.Mixed), look);
+        }
+        Assert.That(SkyLooks.For(SkyLooks.None, false, false), Is.EqualTo(SkyLooks.None));
+        Assert.That(SkyLooks.For(SkyLooks.None, true, false), Is.EqualTo(SkyLooks.Mixed));
+        Assert.That(SkyLooks.NeedSingleLooks.Append(SkyLooks.All).Append(SkyLooks.Mixed), Is.EquivalentTo(SkyLooks.Every));
+    }
+
+    [Test]
     public void NoLookNoKeyword() => Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 0f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.None));
 
     [Test]
@@ -46,7 +59,8 @@ public class SkyLooksTests
     public void AMixIsDrawnByAVariantThatHoldsEveryLookInIt()
     {
         Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 0f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.Heaps));
-        Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 1f, true, 1f, 0f, 0f), Is.EqualTo(SkyLooks.All));
+        Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 1f, false, 1f, 1f, 1f), Is.EqualTo(SkyLooks.All), "what the game draws by itself");
+        Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 1f, true, 1f, 0f, 0f), Is.EqualTo(SkyLooks.Mixed), "the combed cirrus is off for everybody, so All has not a line of it");
         Assert.That(SkyLooks.Drawn(1f, 0f, 0f, 1f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.All));
     }
 
@@ -82,6 +96,6 @@ public class SkyLooksTests
         foreach (string k in SkyLooks.Every) Assert.That(known, Does.Contain($"defined({k})"), k);
         foreach (string file in new[] { "Sky.shader", "CloudPass.shader", "PeakCap.shader" })
             foreach (Match line in Regex.Matches(File.ReadAllText(Path.Combine(shaders, file)), @"multi_compile(?:_fragment)? (.*)"))
-                Assert.That(line.Groups[1].Value.Split(' ').Where(k => k != "_"), Is.SubsetOf(SkyLooks.Every));
+                Assert.That(line.Groups[1].Value.Split(' ').Where(k => k != "_"), Is.SubsetOf(SkyLooks.Every.Concat(SkyParts.Every)));
     }
 }

@@ -1,4 +1,5 @@
 // The land the sea bench draws when it is handed one (--land, #1625): one mesh lit by the sky bench's sun and sky through the game's own air and clouds' shadows, with its own shadow map. The ground's shading here is a stand-in, not the game's Land.shader: colours and covers read from two pictures of the island, stone worked out from the place, moving water as white streaks.
+#define AIR_LOOKS
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "../../unity/Assets/Boat/Scripts/Air/Shaders/CloudShadow.hlsl"

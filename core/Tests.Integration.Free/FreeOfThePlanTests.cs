@@ -80,6 +80,7 @@ public class FreeOfThePlanTests
     sealed class NoLane : ISkyPlan
     {
         public Vector2 Steering(int seed) => new(1f, 0f);
+        public Vector2 ToTheVillage(int seed) => new(0f, -1f);
         public LaneEnds Lane(int seed) => new(Vector2.zero, Vector2.zero, false);
     }
 

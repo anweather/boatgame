@@ -10,7 +10,7 @@ public class ForestRockTests
 
     static ForestRock Make(int seed)
     {
-        var plan = IslandPlan.MakeForest(seed, IslandPlan.MakeHome(seed));
+        var plan = IslandPlan.MakeForest(seed, IslandPlan.MakeKeptHome(seed));
         var cliffs = ForestCliffs.Of(plan);
         int n = plan.GridPoints(out float step);
         var heights = new float[n * n];

@@ -10,7 +10,7 @@ public class ForestCliffsTests
     const int Seed = 1;
     static readonly Lazy<(IslandPlan plan, ForestCliffs cliffs)> Made = new(() =>
     {
-        var plan = IslandPlan.MakeForest(Seed, IslandPlan.MakeHome(Seed));
+        var plan = IslandPlan.MakeForest(Seed, IslandPlan.MakeKeptHome(Seed));
         return (plan, ForestCliffs.Of(plan));
     });
 
@@ -114,7 +114,7 @@ public class ForestCliffsTests
     public void TheSameSeedGivesTheSameField()
     {
         var first = Made.Value.cliffs;
-        var again = ForestCliffs.Of(IslandPlan.MakeForest(Seed, IslandPlan.MakeHome(Seed)));
+        var again = ForestCliffs.Of(IslandPlan.MakeForest(Seed, IslandPlan.MakeKeptHome(Seed)));
         Assert.IsTrue(first.sea.front.SequenceEqual(again.sea.front));
         Assert.IsTrue(first.sea.floor.SequenceEqual(again.sea.floor));
         Assert.IsTrue(first.falls.front.SequenceEqual(again.falls.front));
@@ -320,7 +320,7 @@ public class ForestCliffsTests
     [Test]
     public void TheCostOfMakingTheCliffsIsCounted()
     {
-        var plan = IslandPlan.MakeForest(Seed + 1, IslandPlan.MakeHome(Seed + 1));
+        var plan = IslandPlan.MakeForest(Seed + 1, IslandPlan.MakeKeptHome(Seed + 1));
         var cliffs = ForestCliffs.Of(plan);
         long work = (long)cliffs.seaSteps * cliffs.sea.ns * cliffs.sea.nz + (long)cliffs.fallsSteps * cliffs.falls.ns * cliffs.falls.nz;
         Console.WriteLine($"seed {Seed + 1}'s forest island's cliffs: the sea's {cliffs.seaSteps} steps over {cliffs.sea.ns * cliffs.sea.nz} rows, the fall's {cliffs.fallsSteps} over {cliffs.falls.ns * cliffs.falls.nz}, {work / 1e6:0} million rows stepped, {cliffs.sea.blocks.Count} blocks (the time: forest-cliffs in core/Islands)");

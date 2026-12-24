@@ -14,11 +14,11 @@ export const views = {
   'all-sunset': `--hour 17.6 ${home} --yaw sun --pitch 10 --weather humidity=0.6,overcast=0.3 --looks ${every}`,
   'all-overcast': `--hour 12 ${home} --yaw 0 --pitch 12 --weather humidity=0.5,overcast=0.6 --looks ${every}`,
   'all-above': `--hour 17.55 ${out} --eye 6000 --yaw sun --pitch -10 --fov 70 --weather humidity=0.8,overcast=0.25 --looks ${every}`,
-  storm: `--hour 12 ${home} --yaw 0 --pitch 12 --weather humidity=0.8,storm=0.8,size=0.8,tops=0.8,overcast=0.6`,
-  'noon-off': `--hour 12 ${sea} --yaw 81 --pitch 12 --weather humidity=0.5,overcast=0.2`,
-  'night-off': `--hour 23 ${home} --yaw 90 --pitch 15 --month 0.03 --weather humidity=0.6,overcast=0.3`,
+  storm: `--hour 12 ${home} --yaw 0 --pitch 12 --weather humidity=0.8,storm=0.8,size=0.8,tops=0.8,overcast=0.6 --looks none`,
+  'noon-off': `--hour 12 ${sea} --yaw 81 --pitch 12 --weather humidity=0.5,overcast=0.2 --looks none`,
+  'night-off': `--hour 23 ${home} --yaw 90 --pitch 15 --month 0.03 --weather humidity=0.6,overcast=0.3 --looks none`,
   dusk: `--hour 18.138 ${home} --yaw sun --pitch 12 --weather humidity=0.6,overcast=0.3 --looks ${every}`,
-  'sunset-off': `--hour 17.6 ${home} --yaw sun --pitch 10 --weather humidity=0.6,overcast=0.3`,
+  'sunset-off': `--hour 17.6 ${home} --yaw sun --pitch 10 --weather humidity=0.6,overcast=0.3 --looks none`,
   'storm-all': `--hour 12 ${home} --yaw 0 --pitch 12 --weather humidity=0.8,storm=0.8,size=0.8,tops=0.8,overcast=0.6 --looks ${every}`,
 };
 

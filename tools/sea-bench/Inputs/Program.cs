@@ -18,6 +18,7 @@ public static class SeaInputs
     static readonly Color SunBase = new(1f, 0.95f, 0.86f);
 
     static string folder;
+    static Vector3 sunWay;
     static readonly List<string> textures = new(), globals = new();
     static readonly Dictionary<string, string> given = new();
 
@@ -63,6 +64,8 @@ public static class SeaInputs
 
         var at2 = new Vector2(eye.x, eye.z);
         var pace = PaceSettings.Default;
+        pace[FairStart.Minutes] = 0f;
+        pace[Fog.FogDays] = 1f;
         double weatherNow = pace.Weather(world);
         var steering = WeatherCells.Steering(seed) * 8f;
         var drifted = new Vector2((float)(steering.x * weatherNow), (float)(steering.y * weatherNow));
@@ -95,6 +98,7 @@ public static class SeaInputs
         var storms = new StormSwell();
         if (drivesSea) storms.Find(seed, weatherNow, pace, at2);
         waves.storms = storms.count > 0 ? storms : null;
+        Lee(waves, seed, world, weather, at2);
         var energy = new float[SeaWaves.BankSize];
         if (drivesSea)
         {
@@ -107,7 +111,7 @@ public static class SeaInputs
         waves.Set(energy, weather);
         waves.Advance(world, ox, oz);
 
-        Waves(waves, seed, weather, ox);
+        Waves(waves, seed, weather, ox, oz);
         if (Number("surf", 0f) > 0f)
             foreach (var (name, v) in Surfs(waves)) Global(name, v);
         if (given.GetValueOrDefault("bed", "") == "home") Bed(seed, waves);
@@ -123,6 +127,12 @@ public static class SeaInputs
         else lifted = null;
         eye.y += Boat(waves, at2, ox, oz, (int)Number("wake-steps", 480f));
         if (whales != null) Whales(whales);
+        UnderWater.Laid under = null;
+        if (given.ContainsKey("depth"))
+        {
+            under = UnderWater.At(waves, at2, ox, oz, Number("depth", 0f), Number("since-up", 99f), Number("clear", 0f), Number("teal", 0f), Bedded(), Surfs(waves));
+            eye.y = under.eye;
+        }
         Global("_SeaGlow", SeaGlow.Shown(Number("glow", 0f), Number("thick", 1f)));
         Global("_WakeStep3", Mathf.Exp(-WakeStep / 1.2f), SeaGlow.WakeLeft(WakeStep), 1f, 0f);
         Mesh(eye);
@@ -137,8 +147,15 @@ public static class SeaInputs
         string foam = Foam(waves, eye, world, weather, glass, ox, oz);
         string washed = Washed(waves, world, ox, oz);
         string spray = Sprayed(seed, waves, eye, yaw, world, weather, ox, oz);
+        string puffs = Puffs(seed, eye, yaw, world, weather, drifted, systems);
         Material();
         LightAndAir(sky, held.Everywhere != null, here, hour, at2, seed, weatherNow, pace, held, first);
+        if (under != null && given.TryGetValue("afloat", out var floats))
+        {
+            var raft = Array.ConvertAll(floats.Split(','), v => float.Parse(v, CultureInfo.InvariantCulture));
+            Global("_BenchAfloatHigh", under.high(new Vector2(raft[0], raft[1])));
+        }
+        under?.Write(Global, sunWay, yaw, Number("pitch", 0f) * Mathf.Deg2Rad, Number("fov", 60f), Number("aspect", 16f / 9f));
         Global("_EffectTime", EffectClock.Wrapped(world));
         Global("_EffectLoop", (float)EffectClock.Loop);
         Global("_WorldSpaceCameraPos", eye.x, eye.y, eye.z);
@@ -149,13 +166,14 @@ public static class SeaInputs
         sb.Append($"  \"foam\": {foam},\n");
         sb.Append($"  \"washed\": {washed},\n");
         sb.Append($"  \"spray\": [{spray}],\n");
+        sb.Append($"  \"puffs\": [{puffs}],\n");
         sb.Append("  \"textures\": {\n").Append(string.Join(",\n", textures)).Append("\n  },\n");
         sb.Append("  \"globals\": {\n").Append(string.Join(",\n", globals)).Append("\n  }\n}\n");
         File.WriteAllText(Path.Combine(folder, "sea.json"), sb.ToString());
         return 0;
     }
 
-    static void Waves(SeaWaves w, int seed, SeaWeather weather, double ox)
+    static void Waves(SeaWaves w, int seed, SeaWeather weather, double ox, double oz)
     {
         Vector4[] a = new Vector4[SeaWaves.MaxDrawn], b = new Vector4[SeaWaves.MaxDrawn], seam = new Vector4[SeaWaves.MaxDrawn];
         SeaPublished.Waves(w, a, b, seam);
@@ -178,6 +196,8 @@ public static class SeaInputs
         Vector4[] farA = new Vector4[FarWaves.PickMost], farB = new Vector4[FarWaves.PickMost];
         int count = FarWaves.Pick(a, b, w.drawn, (int)Number("detail", 1f), picked);
         FarWaves.Packed(a, b, picked, count, farA, farB);
+        if (SeaFromHigh.Drawn(Number("blue", 0f), Number("eye", 1.7f))) count = SeaFromHigh.Crossed(weather.windToward, w.SignificantHeight, Number("world", 0f), ox, oz, farA, farB, count);
+        Global("_SeaFromHigh", SeaFromHigh.Packed(Number("blue", 0f), Number("eye", 1.7f)));
         Global("_SeaFarA", farA);
         Global("_SeaFarB", farB);
         Global("_SeaFarWaves", FarWaves.Packed(count, true));
@@ -186,6 +206,23 @@ public static class SeaInputs
         Global("_SeaHs", w.SignificantHeight);
         Global("_SeaMurk", SeaDrift.Murk(ClearMurk, w.SignificantHeight));
         Global("_SeaLevel", 0f);
+    }
+
+    static void Lee(SeaWaves w, int seed, double world, SeaWeather weather, Vector2 at)
+    {
+        var shadow = new WindShadow();
+        bool on = Number("lee", 0f) > 0f;
+        if (on)
+        {
+            shadow.Gather(seed, at);
+            shadow.Blow(weather.windToward, weather.windStrength, 1f, world);
+        }
+        w.windShadow = on && shadow.count > 0 ? shadow : null;
+        var hills = new Vector4[WindShadow.MostShown * WindShadow.NumbersPerHill];
+        shadow.Pack(hills);
+        Global("_SeaWindLee", shadow.Shown(w.windShadow != null));
+        Global("_SeaWindLeeWay", shadow.Way);
+        Global("_SeaWindLeeHills", hills);
     }
 
     static void Mesh(Vector3 eye)
@@ -297,7 +334,7 @@ public static class SeaInputs
     static void Bed(int seed, SeaWaves waves)
     {
         var plan = IslandPlan.Home(seed);
-        const float step = 2f;
+        float step = plan.Grown != null ? 5f : 2f;
         int n = Mathf.CeilToInt(2f * plan.half / step);
         float side = n * step, x0 = plan.centre.x - side * 0.5f, z0 = plan.centre.y - side * 0.5f;
         var heights = new float[n * n];
@@ -614,6 +651,27 @@ public static class SeaInputs
         return string.Join(", ", said);
     }
 
+    static string Puffs(int seed, Vector3 eye, float yaw, double world, SeaWeather weather, Vector2 drifted, WeatherCells.Systems systems)
+    {
+        string asked = given.GetValueOrDefault("puffs", "");
+        if (asked == "") return "";
+        float pitch = Number("pitch", 0f) * Mathf.Deg2Rad;
+        var ahead = new Vector3(Mathf.Sin(yaw) * Mathf.Cos(pitch), Mathf.Sin(pitch), Mathf.Cos(yaw) * Mathf.Cos(pitch));
+        var laid = new List<PuffsLaid.Mesh>();
+        if (asked != "smoke") laid.AddRange(PuffsLaid.Cap(seed, eye, world, drifted, systems));
+        if (asked != "cap") laid.Add(PuffsLaid.Smoke(seed, eye, ahead, weather.Wind));
+        var said = new List<string>();
+        foreach (var m in laid)
+        {
+            Raw($"{m.name}-vertices.bin", m.corners.ToArray());
+            var bytes = new byte[m.triangles.Count * 4];
+            Buffer.BlockCopy(m.triangles.ToArray(), 0, bytes, 0, bytes.Length);
+            File.WriteAllBytes(Path.Combine(folder, $"{m.name}-triangles.bin"), bytes);
+            said.Add($"{{ \"name\": \"{m.name}\", \"count\": {m.triangles.Count}, \"cap\": {List(new[] { m.cap.x, m.cap.y, m.cap.z, m.cap.w })} }}");
+        }
+        return string.Join(", ", said);
+    }
+
     static void Material()
     {
         foreach (var line in File.ReadAllLines(given["material"]))
@@ -634,6 +692,23 @@ public static class SeaInputs
         }
     }
 
+    static SurfBed Bedded()
+    {
+        if (!given.TryGetValue("bedded", out var folderOfBeach)) return default;
+        var beach = JsonDocument.Parse(File.ReadAllText(Path.Combine(folderOfBeach, "beach.json"))).RootElement;
+        var rect = beach.GetProperty("globals").GetProperty("_SeaBedRect");
+        int n = beach.GetProperty("textures").GetProperty("_SeaBed").GetProperty("width").GetInt32();
+        float side = 1f / rect[2].GetSingle();
+        Unity.Collections.NativeArray<Unity.Mathematics.float4> Read(string name)
+        {
+            var bytes = File.ReadAllBytes(Path.Combine(folderOfBeach, beach.GetProperty("textures").GetProperty(name).GetProperty("file").GetString()));
+            var cells = new Unity.Mathematics.float4[n * n];
+            for (int i = 0; i < n * n; i++) cells[i] = new Unity.Mathematics.float4(BitConverter.ToSingle(bytes, i * 16), BitConverter.ToSingle(bytes, i * 16 + 4), BitConverter.ToSingle(bytes, i * 16 + 8), BitConverter.ToSingle(bytes, i * 16 + 12));
+            return new Unity.Collections.NativeArray<Unity.Mathematics.float4>(cells);
+        }
+        return new SurfBed { cells = Read("_SeaBed"), ways = Read("_SeaShoreWay"), n = n, corner = new Unity.Mathematics.float2(rect[0].GetSingle(), rect[1].GetSingle()), step = side / n, present = true };
+    }
+
     static void LightAndAir(JsonElement sky, bool forced, WeatherCells.Local here, float hour, Vector2 at, int seed, double weatherNow, PaceSettings pace, HeldWeather held, WeatherHere.FirstBreeze first)
     {
         float adapt = sky.GetProperty("_Adapt")[0].GetSingle();
@@ -645,7 +720,7 @@ public static class SeaInputs
         var bank = forced || held.IsStorm || double.IsPositiveInfinity(first.until) ? default : Fog.At(seed, at, weatherNow, pace);
         float see = Fog.SeeFar(bank, pace), thick = Mathf.Clamp(pace[Fog.FogSee], 1f, Fog.Clear);
         float share = Mathf.Clamp01(Mathf.Log(Fog.Clear / Mathf.Clamp(see, thick, Fog.Clear)) / Mathf.Log(Fog.Clear / thick));
-        float look = Mathf.Pow(share, WeatherHereNow.FogShapeOfLook), fogSeen = Fog.DrawnSee(look, WeatherHereNow.FogTold / Air.Clear, thick);
+        float look = given.ContainsKey("fog") ? Number("fog", 0f) : Mathf.Pow(share, WeatherHereNow.FogShapeOfLook), fogSeen = Fog.DrawnSee(look, WeatherHereNow.FogTold / Air.Clear, thick);
         float density = look > 0f ? WeatherHereNow.FogTold / fogSeen : 0f, depth = WeatherHereNow.SkyDepthInFog * look * look * look;
         float throughFog = Mathf.Exp(-depth / Mathf.Max(sun.y, WeatherHereNow.SunLowest));
         var horizon = new Color(h[0].GetSingle(), h[1].GetSingle(), h[2].GetSingle()).gamma;
@@ -656,6 +731,11 @@ public static class SeaInputs
         var air = Air.Of(Air.Clear, here.Dark, here.rainSheet, here.humidity, density, look, depth, murk, fogColour).ClearNear(Sky.ClearNearest * grade);
         Global("_Air", air.Shaders);
         Global("_FogLook", air.FogLook);
+        var litBy = sky.GetProperty("_SunDirection");
+        var litFrom = new Vector3(litBy[0].GetSingle(), litBy[1].GetSingle(), litBy[2].GetSingle());
+        var line = Vector3.zero;
+        for (int i = 0; i < 8; i++) line += Atmosphere.Sky(new Vector3(Mathf.Cos(i * Mathf.PI / 4f), 0.035f, Mathf.Sin(i * Mathf.PI / 4f)).normalized, litFrom) / 8f;
+        Global("_AirAloft", FogAloft.Of(sky.GetProperty("_FogDrifts")[0].GetSingle(), air.Added, line, FogAloft.Over(litFrom, line, SkyDeep.Powers(SkyDeep.Strength(Array.Empty<string>()), litFrom.y)), Mathf.Max(Mathf.Max(seen.overcast, seen.stratus), Mathf.Max(seen.Dark, seen.rainSheet))));
         Global("_StormMurk", murk);
         Global("_StormGrade", grade);
         Global("_RaysFaded", 1f - air.RaysCaught);
@@ -679,6 +759,7 @@ public static class SeaInputs
         float strength = SunIntensity * adapt * Mathf.Lerp(1f, 0.3f, seen.Dark) * Mathf.Lerp(1f, 0.7f, seen.overcast) * veiled * Mathf.Lerp(1f, 0.4f, seen.stratus) * throughFog;
         Global("_BenchSunLight", lin.r * t.x * warm.x * strength, lin.g * t.y * warm.y * strength, lin.b * t.z * warm.z * strength, 1f);
         var shines = SunsDisc.Way(sun, duskSteady);
+        sunWay = shines;
         Global("_MainLightPosition", shines.x, shines.y, shines.z, 0f);
         float dry = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.75f, seen.humidity));
         float veil = (1f - seen.overcast) * (1f - seen.mid) * (1f - seen.rainSheet) * (1f - seen.stratus) * (1f - 0.5f * seen.high);

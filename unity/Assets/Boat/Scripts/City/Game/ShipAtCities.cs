@@ -21,13 +21,12 @@ public class ShipAtCities : MonoBehaviour
         MenuRows.Place(YardRows, true, add =>
         {
             var city = Here;
-            var story = Story;
-            if (city == null || story == null || city.Plan.slip == null || story.Paid >= ShipStory.PiecesInAll || story.Paid > 0 && story.Yard != city.theme) return;
-            add($"Pay for the ship's {Pieces[story.Paid]} at {city.Plan.name}'s yard", () => story.PayAPiece(city.theme));
+            var yard = CrewBook.Here.Yard;
+            if (!Shared.Keeper || yard == null || city == null || city.Plan.slip == null || city.theme != CrewBook.Here.YardTheme) return;
+            if (yard.Next is { } piece) add($"Pay for {piece.name} at {city.Plan.name}'s yard", () => CrewBook.Here.PayAPieceByHand(GameClock.World));
+            else add($"{city.Plan.name}'s slip empty again", yard.EmptiedByHand);
         });
     }
-
-    static readonly string[] Pieces = { "keel", "ribs", "planks", "deck and masts", "sails and name" };
 
     static CityScene Here => CitiesInWorld.Instance != null && CitiesInWorld.Instance.Laid != null && CitiesInWorld.Instance.Laid.Laid ? CitiesInWorld.Instance.Laid : null;
 
@@ -113,8 +112,9 @@ public class ShipAtCities : MonoBehaviour
     void Build(CityScene city, ShipStory story)
     {
         var bed = city.Plan.slip;
-        bool here = story.OnTheSlip && story.Yard == city.theme && bed != null && !bed.afloat;
-        string wants = here ? story.Stage + " " + story.Name : "";
+        int paid = CrewBook.Here.PiecesPaid;
+        bool here = paid > 0 && city.theme == CrewBook.Here.YardTheme && bed != null && !bed.afloat;
+        string wants = here ? ShipStory.StageOf(paid) + " " + story.Name : "";
         if (wants == laid && city == at) return;
         Clear();
         laid = wants;
@@ -123,8 +123,8 @@ public class ShipAtCities : MonoBehaviour
         var (place, turn) = ShipMadeSlip.Place(city.World(new Vector3(bed.shipFrom.x, bed.keelFrom, bed.shipFrom.y)), city.World(new Vector3(bed.shipTo.x, bed.keelTo, bed.shipTo.y)));
         slip = KitDrawn.Root(city.transform, "The ship on the slip");
         slip.SetPositionAndRotation(place, turn);
-        var dress = story.SlipDress();
+        var dress = story.SlipDress(paid);
         making = Task.Run(() => Made(dress));
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SHIP on {0}'s slip: {1} of {2} pieces, at ({3:0.0}, {4:0.0}, {5:0.0})", city.Plan.name, story.Paid, ShipStory.PiecesInAll, place.x, place.y, place.z));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SHIP on {0}'s slip: {1} of {2} pieces, at ({3:0.0}, {4:0.0}, {5:0.0})", city.Plan.name, paid, CrewBook.Here.Yard.pieces.Length, place.x, place.y, place.z));
     }
 }

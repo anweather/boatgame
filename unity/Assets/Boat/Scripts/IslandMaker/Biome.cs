@@ -28,6 +28,7 @@ public enum Landform
     Crescent,
     Shelf,
     Rolling,
+    Valleys,
 }
 
 public sealed class GroundLook

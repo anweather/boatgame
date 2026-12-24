@@ -41,6 +41,7 @@ public sealed class Evening
     public const double Length = 3 * 3600.0, Hour = 3600.0;
 
     public int seed, players;
+    public double length = Length;
     public string crew;
     public readonly List<(double played, double world, string text)> log = new();
     public readonly List<Offered> offered = new();
@@ -75,7 +76,7 @@ public sealed class Evening
             most = Math.Max(most, s.played - last);
             last = s.played;
         }
-        return Math.Max(most, Length - last);
+        return Math.Max(most, length - last);
     }
 
     public double BlockedMinutes

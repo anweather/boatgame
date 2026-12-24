@@ -13,7 +13,6 @@ public static class HomeScene
 
     static void Began(int seed, bool plants, bool made, out IslandPlan plan)
     {
-        IslandWorld.Current.GrowHome(true);
         HomePlanted.RoostsOf = Colony.RoostsOf;
         IslandWorld.Current.PlantHome(plants);
         HomeVillageLaid.Made = made;
@@ -173,7 +172,7 @@ public static class HomeScene
         var home = plan.planted?.home;
         if (home == null)
         {
-            home = IslandPlan.MakeGrownHome(plan.seed, false, true).planted.home;
+            home = IslandPlan.MakeHome(plan.seed, false, true).planted.home;
         }
         home.Ready();
         (Vector3, Vector3) Bend(int k, Vector2 to, float up)

@@ -191,7 +191,7 @@ public sealed class IslandPlan
 
     public static IslandPlan Home(int worldSeed) => IslandWorld.Current.Home(worldSeed);
 
-    public static IslandPlan MakeHome(int worldSeed)
+    public static IslandPlan MakeKeptHome(int worldSeed)
     {
         {
             var p = new IslandPlan
@@ -215,9 +215,9 @@ public sealed class IslandPlan
         }
     }
 
-    public static IslandPlan MakeGrownHome(int worldSeed, bool places = false, bool planted = false)
+    public static IslandPlan MakeHome(int worldSeed, bool places = false, bool planted = false)
     {
-        var p = MakeHome(worldSeed);
+        var p = MakeKeptHome(worldSeed);
         p.Finished = false;
         var g = new GrownHome((IslandPlan)p.MemberwiseClone());
         p.Grown = g;

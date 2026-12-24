@@ -62,4 +62,15 @@ public class SaveFieldsTests
     {
         Assert.That(NotWrittenByUnity(typeof(SaveGame)), Is.Empty);
     }
+
+    [Test]
+    public void AnOlderSavesPlayerKnowsTheirHandsOnceALogHasBeenLaid()
+    {
+        SaveGame Old(SaveGame.Beginning began, int version = 36) => new() { version = version, castaway = began };
+        Assert.AreEqual(0, Old(new() { begun = true, logs = 2 }).HandsKnown, "still at the first log");
+        Assert.AreEqual(SaveGame.BothHands, Old(new() { begun = true, logs = 3 }).HandsKnown);
+        Assert.AreEqual(SaveGame.BothHands, Old(new() { begun = true, done = true, logs = 6 }).HandsKnown);
+        Assert.AreEqual(SaveGame.BothHands, Old(null).HandsKnown);
+        Assert.AreEqual(0, Old(new() { begun = true, done = true, logs = 6 }, 37).HandsKnown, "today's says it itself");
+    }
 }

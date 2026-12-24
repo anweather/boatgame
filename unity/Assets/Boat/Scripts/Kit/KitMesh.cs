@@ -111,6 +111,11 @@ public class KitMesh
     public static KitMesh Made()
     {
         var m = gathering ? new GatheringMesh() : new KitMesh();
+        if (following)
+        {
+            m.followed = new Following();
+            m.Owner(null);
+        }
         if (laying == null) return m;
         m.cells = laying.cells;
         m.fineCells = laying.fineCells;
@@ -158,6 +163,63 @@ public class KitMesh
 
     [System.ThreadStatic] static bool gathering;
 
+    public sealed class Owned
+    {
+        public string kind;
+        public int index;
+        public KitRecipe recipe;
+        public Vector3 corner;
+        public Quaternion turn;
+        public bool mirrored;
+        public readonly List<(int skin, int from, int to)> triangles = new();
+        public readonly List<(int from, int to)> straw = new();
+    }
+
+    sealed class Following
+    {
+        public readonly List<Owned> owned = new();
+        public readonly Dictionary<(string, int), Owned> owners = new();
+        public readonly List<int> began = new();
+        public Owned owner;
+        public int strawBegan;
+    }
+
+    Following followed;
+
+    public IReadOnlyList<Owned> Parted => followed?.owned;
+
+    public static KitMesh Followed(Func<KitMesh> make)
+    {
+        following = true;
+        try
+        {
+            var m = make();
+            m.Owner(null);
+            return m;
+        }
+        finally { following = false; }
+    }
+
+    [ThreadStatic] static bool following;
+
+    public void Owner(string kind, int index = 0)
+    {
+        if (followed is not { } f) return;
+        if (f.owner != null)
+        {
+            for (int k = 0; k < skins.Count; k++)
+            {
+                int from = k < f.began.Count ? f.began[k] : 0, to = skins[k].triangles.Count;
+                if (to > from) f.owner.triangles.Add((k, from, to));
+            }
+            if (thatch.triangles.Count > f.strawBegan) f.owner.straw.Add((f.strawBegan, thatch.triangles.Count));
+        }
+        f.began.Clear();
+        foreach (var k in skins) f.began.Add(k.triangles.Count);
+        f.strawBegan = thatch.triangles.Count;
+        if (!f.owners.TryGetValue((kind ?? "", index), out f.owner)) f.owned.Add(f.owners[(kind ?? "", index)] = f.owner = new Owned { kind = kind, index = index });
+    }
+
     public void Add(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored = false)
     {
         if (gathered is { } into)
@@ -165,6 +227,7 @@ public class KitMesh
             into.Add((r, corner, turn, mirrored, marking));
             return;
         }
+        if (followed?.owner is { kind: not null, recipe: null } o) (o.recipe, o.corner, o.turn, o.mirrored) = (r, corner, turn, mirrored);
         bool was = PlaceRecipe(r, corner, turn);
         try { LaidWhole(r, corner, turn, mirrored); }
         finally { inRecipe = was; }

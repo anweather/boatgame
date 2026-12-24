@@ -12,7 +12,7 @@ public class GrownHomeSeaTests
     {
         lock (grown)
         {
-            if (!grown.TryGetValue(seed, out var plan)) grown[seed] = plan = IslandPlan.MakeGrownHome(seed);
+            if (!grown.TryGetValue(seed, out var plan)) grown[seed] = plan = IslandPlan.MakeHome(seed);
             return plan;
         }
     }
@@ -56,7 +56,7 @@ public class GrownHomeSeaTests
                 Assert.Less(Mathf.Abs(middle), 120f, $"seed {seed}: the lee behind the island's middle");
                 Assert.Less(SwellBend.Lee(island, toward, island.centre + toward * (widest + 600f)), 0.4f, $"seed {seed}: calm water behind the island");
             }
-            var today = IslandPlan.MakeHome(seed);
+            var today = IslandPlan.MakeKeptHome(seed);
             var old = SwellBend.Of(new IslandSeen(today), Vector2.right);
             Assert.AreEqual(today.centre, old.centre);
             Assert.AreEqual(Mathf.Max(today.radius * (1f + today.rough * 0.5f), today.reefAt), SwellBend.HalfWidth(new IslandSeen(today), new Vector2(0f, 1f)), 1e-3f, "today's home as it was");
@@ -75,7 +75,7 @@ public class GrownHomeSeaTests
             TestContext.Out?.WriteLine($"WHIRLPOOLS seed {seed}: the island's edge {edge:0} m, its land and reef out to {furthest:0} m");
             Assert.Greater(edge, furthest, $"seed {seed}: no whirlpool on the island's land or reef");
             Assert.Less(edge, furthest * 2f, $"seed {seed}: nor kept far off");
-            var today = IslandPlan.MakeHome(seed);
+            var today = IslandPlan.MakeKeptHome(seed);
             Assert.AreEqual((today.reefAt * 1.25f + 68f) * Mathf.Max(1f, today.stretch), Whirlpools.Edge(new IslandSeen(today)), 0f, "today's home as it was");
         }
     }
