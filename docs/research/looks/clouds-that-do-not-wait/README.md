@@ -56,3 +56,34 @@ Lit edges at five and at sunset move most (43 and 36 at one dot in a hundred); s
 5. A storm at 6 to 14 km, 1 against 3: the one sky where more reads could cost what fewer waits give.
 
 The new march draws only with every look on and the eye under the clouds' base; with one left out by `-not`, or from above, the old one does, so do not compare looks one by one with it.
+
+## Taken apart for Unity's older compiler (brief 324)
+
+As it stood, one form took that compiler (d3dcompiler_47, which every build of Unity goes through) 9 minutes 17 seconds on the Mac, and the next was given up at ten.
+
+| form | older compiler, before | older compiler, now | newer compiler, before | now |
+|---|---|---|---|---|
+TABLE
+
+Seconds of one processor on a cloud machine, under Wine. Its pace swings by more than half from one quarter of an hour to the next (the old march's trace with lightning, the same text each time, took 40 to 65 s), so read
+them beside that one: the trace now takes 1.9 times as long as it. With no storm in it at all the trace would take 0.76 of it.
+
+**What the time went on**, found with the compiler's own symbols and a debugger: it carries every sum that stands still in a loop up to the loop's top, past one `if` or loop at a time, and reads the whole shader again at
+each step. So the seconds are about such sums, times the branches over them, times the shader's length. It was not the arrays alone. What helped, the greatest first:
+
+1. The reads are written side by side, but the sums made of them stand once, in a loop over the four places (`ReadsTogether.hlsl`): the shader is a third as long (31,400 instructions, now 10,600).
+2. What hangs only on the ray, the storm or the frame is worked out before the march (`LightOnRayOf`, `StandingStill`, `AfarStormOf`). The one-step march got faster to compile by it too.
+3. A number is picked out of four by products and not by `dot`, which cost four to eight of those steps at each use.
+4. No arrays: four numbers are a `float4`, the six places toward the light two rows of one.
+5. Six forms and not ten: these marches are drawn with every look or not at all, so nothing is compiled for the others.
+
+Tried and left: the numbers the game never changes written in (nothing); a storm's own measures handed over by the game (4%); the far storms in a pass of their own (a fifth, but it reads the picture it lays them on, so it is a
+new pass in Unity and on the Mac's compute job both). The browser's clouds (`look/clouds-that-open-at-once`) go further by a program for each sky.
+
+**The same picture:** eight skies at 480x270, 32 frames each, before and now: noon, a grey day, night, under a storm, 14 and 6 km from one differ by at most 1 of 255; dusk by 2 at one dot in seventy, sunset by 6 at one in forty. The
+one-step march, whose sums were moved too, by at most 1 in thirteen skies.
+
+**Waits a ray, mean (worst), before and now:** noon 33 (99), 34 (101); sunset 52 (105), 53 (106); a grey day 43 (139), 43 (138); dusk 51 (103), 53 (106); under a storm 69 (200), 44 (139). Reads: 401 to 403, 506 to 508, 570 to 568, 502 to 503,
+680 to 655.
+
+**For the Mac to time first:** the build of the six forms; then `-clouds-together 1` against 0 at sunset and on the fair sea, drawn and computed; then a storm at 6 to 14 km. More sums stand in the march for looks that are never left out there, which the count of waits does not show.

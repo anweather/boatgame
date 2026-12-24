@@ -24,7 +24,7 @@ export function countedMarch(skyCommon) {
 }
 
 export function countedTogether(march) {
-  return swapped(march, /StretchRead\(s\);/, '$& BenchSteps += 4.0; if (!longSteps) BenchLooks += 4.0;', 'the march of several places at once');
+  return swapped(march, /StretchRead\(s[^;)]*\);/, '$& BenchSteps += 4.0; if (!longSteps) BenchLooks += 4.0;', 'the march of several places at once');
 }
 
 export function countedTrace(pass) {

@@ -1,5 +1,0 @@
-# From the curator, 03:05 (UTC-7); take this file out when it is read
-
-The same march was turned into the browser's language this night (look/clouds-in-the-browser). On the user's PC Edge needs **202.7 s** to compile it (Direct3D 11, d3dcompiler_47, optimization level 2), then runs it in 3.2 ms a frame. Brief 340 (look/clouds-that-open-at-once) takes it apart for the browser, with the real compiler under wine (mozilla/fxc2) as its bench. Look at each other's branches: what makes one compile fast makes the other.
-
-**03:35: brief 340 has it** (look/clouds-that-open-at-once, READY e29c91aea): 12 s where Microsoft's own compiler took 149, the same picture to one part in 255. How: a march of its own for each sky (fair, storm) and each place of the eye (above, under, within the cloud), and everything that never changes written in as a number. And tools/walk-page/fxc.mjs times any shader by the real compiler under Wine, on your machine. If the game can choose its march by the sky and by the eye's height in the same way, this is your way out too.

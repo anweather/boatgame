@@ -72,7 +72,7 @@ public class CloudNeedsTests
         string folder = TestContext.CurrentContext.TestDirectory;
         while (folder != null && !Directory.Exists(Path.Combine(folder, "unity", "Assets"))) folder = Path.GetDirectoryName(folder);
         string shaders = Path.Combine(folder, "unity/Assets/Boat/Scripts/Sky/Shaders");
-        string sky = string.Concat(new[] { "OpenSkies.hlsl", "HeapShapes.hlsl", "HeapsDensity.hlsl", "PlainHeaps.hlsl" }.Select(f => File.ReadAllText(Path.Combine(shaders, f)))).Replace("\n", " ");
+        string sky = string.Concat(new[] { "OpenSkies.hlsl", "HeapShapes.hlsl", "HeapForms.hlsl", "HeapsDensity.hlsl", "PlainHeaps.hlsl" }.Select(f => File.ReadAllText(Path.Combine(shaders, f)))).Replace("\n", " ");
         while (sky.Contains("  ")) sky = sky.Replace("  ", " ");
         Assert.That(File.ReadAllText(Path.Combine(shaders, "ClearAir.hlsl")), Does.Contain("DampMargin = 0.03"));
         foreach (string line in new[]
@@ -81,8 +81,8 @@ public class CloudNeedsTests
             "float sheet = saturate((m.small * 0.85 + m.cells.r * 0.15 - (1.0 - sheetAir * (1.2 + 0.3 * m.cells.g))) / 0.35);",
             "Footprints(q.xz * 4.0 + warp * 1500.0 + m.push * 2400.0, 24000.0)", "Footprints(q.xz + warp * 3000.0 + seaBend, 24000.0)",
             "float type = saturate(0.75 + (m.kind", " - 0.5) * 0.5 - smoothstep(0.5, 0.8, f.air) * 0.9 - m.rainSheet * 2.0);",
-            "lerp((0.03 + 0.06 * m.cells.g) * (0.55 + 0.45 * m.small), lerp(0.16, GatherTall * (1.0 - SplitLower * m.split) * (0.6 + 0.4 * m.heapCells.g), gather), type) * lerp(1.0, 0.015 + 0.985 * lerp(pow(heap, 1.35), 1.0 - pow(saturate(1.0 - heap), CottonDome), gather), type)",
-            "cells = lerp(field.r, field.a, split * SplitShare);", "float heap = saturate((cells - (1.0 - HeapsAir(air) * (0.8 + 0.4 * field.g) * GatherFat)) / 0.5);",
+            "lerp((0.03 + 0.06 * m.cells.g) * (0.55 + 0.45 * m.small), lerp(0.16, GatherTall * SplitLowered * (0.6 + 0.4 * m.heapCells.g), gather), type) * lerp(1.0, 0.015 + 0.985 * lerp(pow(heap, 1.35), 1.0 - pow(saturate(1.0 - heap), CottonDome), gather), type)",
+            "cells = lerp(field.r, field.a, SplitShared);", "SplitShared = SplitHere * SplitShare;", "SplitLowered = 1.0 - SplitLower * SplitHere;", "float heap = saturate((cells - (1.0 - HeapsAir(air) * (0.8 + 0.4 * field.g) * GatherFat)) / 0.5);",
             "SplitShare = 0.5, SplitLower = 0.5, SplitScale = 0.6", "SplitShift = 15000.0",
             "GatherScale = 0.2, GatherShift = 7000.0, GatherTall = 0.5", "GatherFat = 1.8", "GatherWobbleLod = 3.0, GatherWobble = 1600.0", "FluffTower = 0.5", "SwellSize = 40000.0, SwellShift = 8000.0, SwellFrom = 0.5, SwellFull = 0.95, SwellRidgeShift = 9000.0", "SeaMountain = 2.0", "SeaRidge = 0.5",
         }) Assert.That(sky, Does.Contain(line));
