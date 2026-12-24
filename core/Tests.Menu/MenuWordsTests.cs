@@ -69,6 +69,9 @@ public class MenuWordsTests
         Assert.AreEqual("low", MenuWords.Detail(0f));
         Assert.AreEqual("middle", MenuWords.Detail(1f));
         Assert.AreEqual("high", MenuWords.Detail(2f));
+        Assert.AreEqual("by itself", MenuWords.PictureSize(0));
+        Assert.AreEqual("100%", MenuWords.PictureSize(100));
+        Assert.AreEqual("67%", MenuWords.PictureSize(67));
         Assert.AreEqual("75°", MenuWords.Degrees(75f));
     }
 }

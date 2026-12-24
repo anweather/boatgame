@@ -13,6 +13,11 @@ public class SettingsTests
         {
             string key = Settings.KeyOf(k);
             if (!PlayerPrefs.HasKey(key)) continue;
+            if (k == "pictureCard")
+            {
+                kept[key] = "s" + PlayerPrefs.GetString(key);
+                continue;
+            }
             float f = PlayerPrefs.GetFloat(key, float.NaN);
             kept[key] = !float.IsNaN(f) ? "f" + f.ToString("R", System.Globalization.CultureInfo.InvariantCulture) : "i" + PlayerPrefs.GetInt(key);
         }
@@ -24,7 +29,8 @@ public class SettingsTests
         foreach (var k in Settings.Keys) PlayerPrefs.DeleteKey(Settings.KeyOf(k));
         foreach (var e in kept)
         {
-            if (e.Value[0] == 'f') PlayerPrefs.SetFloat(e.Key, float.Parse(e.Value.Substring(1), System.Globalization.CultureInfo.InvariantCulture));
+            if (e.Value[0] == 's') PlayerPrefs.SetString(e.Key, e.Value.Substring(1));
+            else if (e.Value[0] == 'f') PlayerPrefs.SetFloat(e.Key, float.Parse(e.Value.Substring(1), System.Globalization.CultureInfo.InvariantCulture));
             else PlayerPrefs.SetInt(e.Key, int.Parse(e.Value.Substring(1)));
         }
         PlayerPrefs.Save();
@@ -112,6 +118,28 @@ public class SettingsTests
             Settings.Load();
             Assert.IsTrue(Settings.CloudsKeptLight);
             Assert.IsFalse(Settings.DetailGiven, "nobody gave this run a detail");
+        }
+        finally { PutBack(kept); }
+    }
+
+    [Test]
+    public void TheSmallerPictureIsKeptWithItsCard()
+    {
+        var kept = Keep();
+        try
+        {
+            Settings.Reset();
+            Settings.PictureSize = 85;
+            Settings.PictureKept = 67;
+            Settings.PictureKeptFor = "Some Card 5";
+            Settings.Save();
+            Settings.Reset();
+            Assert.AreEqual(0, Settings.PictureSize);
+            Assert.AreEqual(100, Settings.PictureKept);
+            Settings.Load();
+            Assert.AreEqual(85, Settings.PictureSize);
+            Assert.AreEqual(67, Settings.PictureKept);
+            Assert.AreEqual("Some Card 5", Settings.PictureKeptFor);
         }
         finally { PutBack(kept); }
     }

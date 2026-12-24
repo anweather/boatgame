@@ -63,5 +63,7 @@ public static class MenuWords
         return d <= 0 ? "low" : d == 1 ? "middle" : "high";
     }
 
+    public static string PictureSize(int size) => size <= 0 ? "by itself" : size + "%";
+
     public static string Degrees(float v) => $"{System.Math.Round(v, System.MidpointRounding.AwayFromZero):0}°";
 }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// The menu's Settings page, its rows: sound, voices, the mouse and the stick, the screen, detail, edge smoothing and the view (PauseMenu).
+// The menu's Settings page, its rows: sound, voices, the mouse and the stick, the screen, detail, the picture's size, edge smoothing and the view (PauseMenu).
 public partial class PauseMenu
 {
     sealed class Row
@@ -50,7 +50,8 @@ public partial class PauseMenu
         rows.Add(new Row { key = "Invert", name = "Invert looking up and down", get = () => Settings.InvertY ? 1f : 0f, set = v => Settings.InvertY = v > 0.5f, min = 0f, max = 1f, step = 1f, toggle = true });
         rows.Add(new Row { key = "Full screen", name = "Full screen", get = () => Settings.FullScreen ? 1f : 0f, set = v => Settings.FullScreen = v > 0.5f, min = 0f, max = 1f, step = 1f, toggle = true });
         rows.Add(new Row { key = "Size", name = "Screen size", value = SizeShown, get = () => SizeIndex(), set = SetSize, min = 0f, max = Mathf.Max(0, sizes.Length - 1), step = 1f });
-        rows.Add(new Row { key = "Detail", name = "Detail", value = MenuWords.Detail, get = () => Settings.Detail, set = v => { Settings.Detail = Mathf.RoundToInt(v); Settings.CloudsKeptLight = false; }, min = 0f, max = 2f, step = 1f });
+        rows.Add(new Row { key = "Detail", name = "Detail", value = MenuWords.Detail, get = () => Settings.Detail, set = v => { Settings.Detail = Mathf.RoundToInt(v); Settings.CloudsKeptLight = false; Settings.PictureKept = PictureSizes.Whole; }, min = 0f, max = 2f, step = 1f });
+        rows.Add(new Row { key = "Picture size", name = "Picture size", value = v => MenuWords.PictureSize(PictureSizes.AtMenuPlace(Mathf.RoundToInt(v))), get = () => PictureSizes.MenuPlace(Settings.PictureSize), set = v => Settings.PictureSize = PictureSizes.AtMenuPlace(Mathf.RoundToInt(v)), min = 0f, max = PictureSizes.Steps.Length, step = 1f });
         rows.Add(new Row { key = "Smoothing", name = "Edge smoothing", get = () => Settings.Smoothing ? 1f : 0f, set = v => Settings.Smoothing = v > 0.5f, min = 0f, max = 1f, step = 1f, toggle = true });
         rows.Add(new Row { key = "View", name = "Field of view", value = MenuWords.Degrees, get = () => Settings.Fov, set = v => Settings.Fov = Mathf.Round(v), min = 60f, max = 100f, step = 5f });
         rows.Add(new Row { key = "Third person", name = "Third person", get = () => Settings.ThirdPerson ? 1f : 0f, set = v => Settings.ThirdPerson = v > 0.5f, min = 0f, max = 1f, step = 1f, toggle = true });
