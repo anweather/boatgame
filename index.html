@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A new home, on a table</title>
+<style>
+/* The look of the paper table: thick printed paper on wood, drawn on a table of 1920 by 970 that is fitted to the screen. */
+:root { --paper: #f7f1e1; --edge: #cdbf9d; --ink: #211b14; --red: #9c3322; --wood: #7c5534; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--wood); color: var(--ink); font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
+[hidden] { display: none !important; }
+#desk { position: fixed; inset: 0; overflow: auto; }
+#room { position: relative; margin: 0 auto; overflow: hidden; background-size: cover; }
+#table { position: absolute; left: 0; top: 0; width: 1920px; height: 970px; transform-origin: 0 0; font-size: 20px; line-height: 1.2; user-select: none; -webkit-user-select: none; }
+.paper { background: linear-gradient(135deg, #fbf6e9, var(--paper) 45%, #f1e8d2); box-shadow: 0 1px 0 #fffbf0 inset, 0 3px 0 var(--edge), 0 7px 14px rgba(30, 15, 5, .42); border-radius: 2px; }
+.sheet { position: absolute; }
+.ln { fill: none; stroke: var(--ink); stroke-width: .3; stroke-linejoin: round; stroke-linecap: round; }
+.solid { fill: var(--ink); }
+.heart .solid { fill: var(--red); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
+button.tab { background: linear-gradient(#fffaf0, #eadfc4); box-shadow: 0 2px 0 var(--edge), 0 4px 7px rgba(30, 15, 5, .35); border-radius: 3px; padding: .3em .7em; font-weight: 700; white-space: nowrap; }
+button.tab:hover { background: #fffdf6; }
+button.tab:active { transform: translateY(2px); box-shadow: 0 0 0 var(--edge), 0 1px 3px rgba(30, 15, 5, .4); }
+button.tab:disabled { opacity: .45; cursor: default; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid #2d6f8a; outline-offset: 2px; }
+
+#bar { left: 12px; top: 8px; width: 1004px; height: 42px; display: flex; gap: 10px; align-items: center; }
+#bar .day { color: #fff6df; font-size: 30px; font-weight: 700; min-width: 96px; text-shadow: 0 2px 3px #0008; }
+#bar .gap { flex: 1; }
+#storm { left: 12px; top: 58px; width: 1004px; height: 116px; padding: 6px 7px; }
+.tile { position: absolute; top: 6px; width: 66px; height: 104px; border: 1.5px solid var(--ink); margin-left: -1px; text-align: center; font-size: 16.5px; line-height: 1; }
+.tile b.n { position: absolute; left: 5px; top: 4px; font-size: 19px; }
+.tile svg { position: absolute; left: 8px; top: 18px; width: 50px; height: 46px; }
+.tile .words { position: absolute; left: -2px; right: -2px; bottom: 5px; height: 34px; display: flex; flex-direction: column; justify-content: center; white-space: nowrap; }
+.tile.today { background: #f0dba6; }
+#coin { position: absolute; right: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9a6, #c28f2c 60%, #865c14); box-shadow: 0 2px 3px #0007; }
+#strip { position: absolute; top: 2px; right: 2px; height: 112px; font-size: 23px; font-weight: 700; overflow: hidden; background: linear-gradient(#efe4c8, #e3d4b0); display: flex; align-items: center; justify-content: center; }
+#strip:hover { background: #f4ead2; }
+
+#ship { left: 12px; top: 182px; width: 1004px; height: 274px; }
+#ship > svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 3px 0 var(--edge)) drop-shadow(0 7px 7px rgba(30, 15, 5, .42)); }
+#ship .label { position: absolute; left: 26px; font-size: 19px; line-height: 26px; }
+#ship .right { left: auto; right: 26px; }
+#ship .deck { position: absolute; left: 22px; width: 960px; height: 96px; border: 1.5px solid var(--ink); background: repeating-linear-gradient(90deg, #fffaf0 0 78px, #b7a98a 78px 80px); }
+.lit { outline: 5px solid #d9a63c; outline-offset: -1px; }
+
+#chart { left: 12px; top: 464px; width: 656px; height: 288px; }
+#chart > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#chart h3, .slot h3 { margin: 0; position: absolute; left: 14px; top: 9px; font-size: 20px; }
+#chart text { font-size: 19px; text-anchor: middle; fill: var(--ink); }
+#chart text.mark { font-size: 25px; font-weight: 700; }
+#chart .place { fill: #fffaf0; stroke: var(--ink); stroke-width: 1.8; }
+#chart .turned { fill: #dccfae; }
+#chart .can { cursor: pointer; }
+#sailor { position: absolute; width: 104px; height: 58px; cursor: grab; touch-action: none; z-index: 5; transition: transform .12s; }
+#sailor svg { width: 100%; height: 100%; }
+#sailor.held { transform: translate(var(--dx), var(--dy)) scale(1.08) rotate(-2deg); transition: none; }
+#tow { left: 680px; top: 464px; width: 336px; height: 136px; }
+#tow .hole { position: absolute; left: 7px; top: 34px; width: 322px; height: 98px; border: 1.5px dashed #7a6d55; }
+#verse { left: 680px; top: 610px; width: 336px; height: 142px; padding: 9px 6px; font-size: 19px; line-height: 1.17; font-style: italic; text-align: center; white-space: nowrap; }
+#verse b { font-style: normal; display: block; }
+#hint { left: 680px; top: 610px; width: 336px; height: 142px; padding: 8px 14px; color: #fff6df; font-size: 20px; text-shadow: 0 1px 2px #0009; }
+.landing { top: 762px; width: 328px; height: 200px; padding: 9px 12px; text-align: left; font-size: 20px; line-height: 1.18; display: flex; flex-direction: column; justify-content: flex-start; cursor: pointer; }
+.landing b { display: block; font-size: 20px; margin-bottom: 4px; }
+.landing.turned { background: linear-gradient(135deg, #f3e6c3, #e8d6a8); }
+
+.shore { left: 1028px; width: 880px; border-radius: 26px 90px 30px 70px / 40px 30px 60px 34px; background: linear-gradient(160deg, #efe0b8, #e2cd9b); box-shadow: 0 3px 0 #b69f6b, 0 6px 12px rgba(30, 15, 5, .38), 0 0 0 1px #fff6 inset; }
+.shore h3 { position: absolute; left: 22px; top: 4px; margin: 0; font-size: 21px; }
+#home { top: 8px; height: 530px; }
+#new { top: 546px; height: 300px; }
+#sea { left: 1028px; top: 851px; width: 880px; height: 114px; border-radius: 6px; background: repeating-radial-gradient(ellipse at 50% 220%, #527f8a 0 9px, #5b8a95 9px 18px); box-shadow: 0 2px 6px #0006 inset; color: #f3f7f2; }
+#sea h3 { margin: 0; position: absolute; left: 14px; top: 42px; font-size: 21px; font-weight: 400; font-style: italic; }
+
+.piece { position: absolute; left: 0; top: 0; height: 96px; cursor: grab; touch-action: none; transition: transform .16s ease-out, box-shadow .12s; border: 1.5px solid #4d4335; }
+.piece .name { position: absolute; left: 6px; right: 4px; top: 3px; font-size: 19.5px; line-height: 1; font-weight: 700; white-space: nowrap; }
+.piece .name.two { font-size: 17px; }
+.piece.s1 .name { font-size: 18px; left: 2px; right: 2px; text-align: center; white-space: normal; }
+.piece.thing .name { text-align: center; }
+.piece.thing.s2 .name { font-size: 18.5px; }
+.piece .tick { position: absolute; bottom: 0; width: 1.5px; height: 8px; background: #7a6d55; }
+.piece svg.folk { position: absolute; left: 0; bottom: 2px; height: 50px; }
+.piece .who, .piece .pencil { pointer-events: none; }
+.piece svg.art { position: absolute; left: 50%; transform: translateX(-50%); bottom: 14px; height: 52px; width: 104px; }
+.piece.s1 svg.art { width: 60px; height: 40px; bottom: 19px; }
+.piece .days { position: absolute; right: 5px; bottom: 3px; font-size: 18px; line-height: 1; }
+.piece .heart { position: absolute; left: 4px; bottom: 3px; width: 20px; height: 20px; }
+.piece .dear { position: absolute; left: 6px; top: 23px; font-size: 18px; line-height: 1; font-style: italic; white-space: nowrap; }
+.piece .who { position: absolute; right: 4px; top: 23px; padding: 1px 5px 0; font-size: 17px; line-height: 18px; border-radius: 9px; color: #fff; max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.piece.s2 .who, .piece.s1 .who { top: auto; bottom: 3px; right: 3px; }
+.piece.s2 .who { right: 50%; transform: translateX(50%); }
+.bare #pieces, .bare #sailor { visibility: hidden; }
+.piece.s1 .dear { display: none; }
+.piece.s1.people .heart { width: 16px; height: 16px; left: 2px; }
+.piece .pencil { position: absolute; right: 8px; bottom: 26px; font: italic 700 23px Georgia, serif; color: #5b6470; transform: rotate(-9deg); text-shadow: 0 0 4px #fff, 0 0 4px #fff, 0 0 4px #fff; }
+.piece.held { cursor: grabbing; transition: box-shadow .12s; box-shadow: 0 1px 0 #fffbf0 inset, 0 4px 0 var(--edge), 0 24px 26px rgba(30, 15, 5, .5); }
+.piece.settled { transform-origin: 0 0; }
+.piece .gone { display: none; }
+.piece.sunk { width: 128px !important; height: 50px; opacity: .92; filter: saturate(.6); }
+.piece.sunk > :not(.art, .gone) { display: none; }
+.piece.sunk svg.art { left: 2px; transform: none; width: 44px; height: 38px; bottom: 5px; }
+.piece.sunk .gone { position: absolute; left: 47px; right: 0; top: 0; bottom: 0; display: flex; align-items: center; font-size: 15.5px; line-height: 1; }
+
+#cards { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 2vh 2vw; font-size: var(--read); line-height: 1.32; }
+#cards.dim { background: rgba(35, 20, 8, .45); }
+#cards:not(.dim) { pointer-events: none; align-items: flex-end; justify-content: flex-end; }
+#cards .card { pointer-events: auto; max-height: 96vh; overflow: auto; padding: 1em 1.3em 1.3em; width: min(40em, 96vw); animation: laid .16s ease-out; }
+#cards:not(.dim) .card { width: min(26em, 96vw); }
+@keyframes laid { from { transform: translateY(18px) rotate(1deg); opacity: 0; } }
+.card h2 { margin: 0 0 .35em; font-size: 1.35em; line-height: 1.15; }
+.card p, .card ul { margin: 0 0 .65em; }
+.card ul { padding-left: 1.2em; }
+.card .aloud { font-style: italic; }
+.card .small { font-size: .88em; }
+.card .row { display: flex; flex-wrap: wrap; gap: .6em; margin-top: .7em; align-items: center; }
+.card .row .far { margin-left: auto; }
+.card input, .card textarea { font: inherit; color: inherit; background: #fffdf6; border: 1.5px solid #8d7e60; border-radius: 3px; padding: .25em .45em; width: 100%; }
+.card input.n { width: 4.2em; text-align: center; }
+.card .big { display: flex; gap: .8em; align-items: center; }
+.card .big svg { width: 6em; height: 4em; flex: none; }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
+.pick { display: block; text-align: left; width: 100%; padding: .5em .8em; margin: 0 0 .5em; border: 2px solid transparent; }
+.pick.on { border-color: var(--red); }
+.share { display: grid; grid-template-columns: 1fr 1fr; gap: .5em .7em; }
+.share .pick { margin: 0; font-size: .9em; line-height: 1.22; }
+.share .pick:disabled { cursor: default; opacity: .72; }
+.who { background: #555; }
+.chip { color: #fff; padding: .05em .55em; border-radius: .8em; }
+.qs label { display: block; font-weight: 700; margin: .4em 0 .1em; line-height: 1.15; }
+.qs textarea { min-height: 1.9em; resize: none; overflow: hidden; display: block; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 .7em; }
+th, td { border: 1px solid #7a6d55; text-align: left; padding: .2em .5em; vertical-align: top; }
+#rules { position: fixed; z-index: 40; left: 0; top: 0; bottom: 0; width: min(33em, 96vw); padding: .8em 1.2em 2em; overflow: auto; font-size: var(--read); line-height: 1.3; }
+#rules h2 { font-size: 1.15em; margin: .9em 0 .25em; }
+#rules nav { position: sticky; top: -.8em; background: var(--paper); padding: .6em 0; display: flex; flex-wrap: wrap; gap: .35em; font-size: .82em; border-bottom: 1px solid var(--edge); }
+#rules ul { padding-left: 1.2em; }
+#word { position: fixed; left: 50%; top: 7vh; transform: translateX(-50%); z-index: 60; font-size: var(--read); background: #2b1d10; color: #fff6df; padding: .4em 1em; border-radius: 4px; opacity: 0; transition: opacity .25s; pointer-events: none; }
+#word.on { opacity: 1; }
+@media (max-width: 700px) { .share, .names { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.card:focus { outline: 0; }
+</style>
+</head>
+<body>
+<div id="desk"><main id="room"><div id="table"></div></main></div>
+<aside id="rules" class="paper" hidden></aside>
+<div id="cards" hidden></div>
+<div id="word" role="status"></div>
+<script type="module">
+// A table as text and back, and the clock of a play: what every kit on the paper table copies and sends.
+const clock = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const toText = (mark, game) => mark + btoa(Array.from(new TextEncoder().encode(JSON.stringify(game)), (byte) => String.fromCharCode(byte)).join(''));
+const fromText = (mark, text) => {
+  try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(text.replace(/\s+/g, '').split(mark)[1]), (c) => c.charCodeAt(0)))); } catch { return null; }
+};
+
+// What every kit's table shares: the wooden table fitted to the screen, the card that comes up, the rules at the edge, a word that fades, and text copied to send.
+const el = (id) => document.getElementById(id);
+const safe = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const svg = (box, inside, kind = '') => `<svg class="${kind}" viewBox="${box}" aria-hidden="true">${inside}</svg>`;
+
+let wordTimer = 0, finger = null;
+const tell = (text) => { el('word').textContent = text; el('word').classList.add('on'); clearTimeout(wordTimer); wordTimer = setTimeout(() => el('word').classList.remove('on'), 2600); };
+const closeCard = () => { el('cards').hidden = true; el('cards').innerHTML = ''; };
+const ok = (word = 'Back to the table') => `<button class="tab" data-close data-first>${word}</button>`;
+const show = (card) => {
+  const cards = el('cards');
+  cards.hidden = false;
+  cards.classList.toggle('dim', !card.aside);
+  cards.innerHTML = `<section class="card paper" role="dialog" tabindex="-1">${card.html}</section>`;
+  card.wire?.(cards.firstElementChild);
+  cards.querySelectorAll('[data-close]').forEach((b) => { b.onclick = closeCard; });
+  (cards.querySelector('[data-first]') ?? cards.firstElementChild).focus({ preventScroll: true });
+};
+const copyText = async (text, box) => {
+  box.value = text;
+  box.hidden = false;
+  try { await navigator.clipboard.writeText(text); tell('Copied. Paste it into a message.'); return; } catch { box.focus(); box.select(); }
+  tell(document.execCommand('copy') ? 'Copied. Paste it into a message.' : 'Select the text below and copy it yourself.');
+};
+const turnRules = (sections, note) => {
+  const rules = el('rules');
+  if (!rules.hidden) { rules.hidden = true; return; }
+  rules.innerHTML = `<nav><button class="tab" id="shut">Shut the rules</button>${sections.map(([name], i) => `<button class="tab" data-rule="${i}">${name}</button>`).join('')}</nav><p>${note}</p>${sections.map(([name, words], i) => `<h2 id="rule-${i}">${name}</h2>${words}`).join('')}`;
+  rules.hidden = false;
+  rules.style.zIndex = el('cards').hidden ? 40 : 55;
+  el('shut').onclick = () => { rules.hidden = true; };
+  rules.querySelectorAll('[data-rule]').forEach((b) => { b.onclick = () => { rules.scrollTop = el(`rule-${b.dataset.rule}`).offsetTop - rules.querySelector('nav').offsetHeight; }; });
+};
+const undoKey = (e) => { const is = (e.ctrlKey || e.metaKey) && e.key === 'z' && !/INPUT|TEXTAREA/.test(e.target.tagName); if (is) e.preventDefault(); return is; };
+
+const wood = () => {
+  const c = document.createElement('canvas'), w = (c.width = 960), h = (c.height = 485), g = c.getContext('2d'), image = g.createImageData(w, h);
+  const grain = (x, y, n) => Math.sin(y * .9 + 5 * Math.sin(x * .004 + n) + 1.4 * Math.sin(x * .017 + y * .08 + n * 3)) * .5 + Math.sin(y * 3.7 + 2 * Math.sin(x * .009 + n * 5)) * .25;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const board = Math.floor(y / 81), edge = y % 81 < 1 ? -34 : 0, k = grain(x, y * .42, board * 2.3) * 9 + ((board * 37) % 17) - 8 + edge;
+    image.data.set([126 + k, 86 + k * .85, 52 + k * .65, 255], 4 * (y * w + x));
+  }
+  g.putImageData(image, 0, 0);
+  return `url(${c.toDataURL('image/jpeg', .85)})`;
+};
+const setRoom = (wide, high) => {
+  const fitted = { scale: 1 }, room = el('room');
+  const fit = () => {
+    const whole = Math.min(innerWidth / wide, innerHeight / high);
+    fitted.scale = Math.max(.42, whole);
+    room.style.width = `${wide * fitted.scale}px`;
+    room.style.height = `${high * fitted.scale}px`;
+    el('table').style.transform = `scale(${fitted.scale})`;
+    document.documentElement.style.setProperty('--read', `${Math.max(17, Math.min(30, 25 * whole))}px`);
+  };
+  room.style.backgroundImage = wood();
+  fit();
+  addEventListener('resize', fit);
+  addEventListener('touchstart', (e) => { const t = e.touches[0], button = e.target.closest?.('button'); finger = button && e.touches.length === 1 ? { button, x: t.clientX, y: t.clientY } : null; }, { passive: true });
+  addEventListener('touchend', (e) => {
+    const t = e.changedTouches[0], down = finger;
+    finger = null;
+    if (!down || !down.button.isConnected || down.button.disabled || Math.hypot(t.clientX - down.x, t.clientY - down.y) > 12) return;
+    e.preventDefault();
+    down.button.click();
+  }, { passive: false });
+  return fitted;
+};
+
+// The kit "A new home" (docs/design/paper/P16-a-new-home.md and its print): its pieces, storms, charts, cards, drawings and words, as they are printed.
+const Heart = '<path class="solid" d="M0 1.1C-.5 .3 -1.6 -.5 -1.6 -1.5C-1.6 -2.6 -.4 -2.8 0 -1.8C.4 -2.8 1.6 -2.6 1.6 -1.5C1.6 -.5 .5 .3 0 1.1Z"/>';
+const body = '<circle class="ln" cx="0" cy="-6.6" r="1.25"/><path class="ln" d="M-1.7 0L-1.3 -4.8Q0 -5.6 1.3 -4.8L1.7 0Z"/>';
+const People = { grown: body, child: `<g transform="scale(.68)">${body}</g>`, old: `${body}<path class="ln" d="M2.8 0V-4.4Q2.8 -5.2 2 -5"/>` };
+const line = (d) => `<path class="ln" d="${d}"/>`;
+const Ship = line('M4 8.6Q15 11 26 7.6Q24 12.6 15 12.6Q6 12.6 4 8.6ZM10 9V3M15 9.6V1.8M20 9V3M8 3.6H12V7H8ZM12.6 2.4H17.4V7H12.6ZM18 3.6H22V7H18Z');
+
+const Households = [
+  { id: 'growers', name: "The grower's family", folk: ['grown', 'grown', 'old', 'child', 'child'], dear: 'nuts', dearName: 'Seed nuts', says: 'My mother planted every palm you can see. The sprouts are from hers.' },
+  { id: 'fishers', name: "The fisher's family", folk: ['grown', 'grown', 'child', 'child', 'child'], dear: 'net', dearName: 'Great net', says: 'We all knotted that net, the little ones too. It took a hundred evenings.' },
+  { id: 'reef', name: 'The reef fishers', folk: ['grown', 'grown', 'child', 'child'], dear: 'toys', dearName: 'Toy boats', says: "The children ask for one thing: the basket of toy boats. We said we'd ask." },
+  { id: 'boatwrights', name: "The boatwright's family", folk: ['grown', 'grown', 'child'], dear: 'tools', dearName: 'Tools', says: "With the tools we can make the rest again. Without them we're three people on a beach." },
+  { id: 'weavers', name: 'The weaver and her mother', short: 'Weaver and mother', folk: ['grown', 'old'], dear: 'loom', dearName: 'Loom', says: "The cloth on the loom is half done. You don't cut a cloth half done." },
+  { id: 'young', name: 'The young fishers', folk: ['grown', 'grown'], dear: 'canoe', dearName: 'Their canoe', says: "We built her ourselves. We've only had her one moon." },
+  { id: 'couple', name: 'The old couple', folk: ['old', 'old'], dear: 'post', dearName: 'Door post', says: "Every child here was measured against that door post. We'd like to go last." },
+  { id: 'mender', name: 'The net-mender', short: 'Net-mender', folk: ['old'], dear: 'oldcanoe', dearName: 'Old canoe', says: "She's upturned for mending. She has been for nine years. I won't go below, and I'd rather go with her." },
+];
+
+const Things = [
+  { id: 'nuts', name: 'The seed nuts', squares: 2, days: 3, of: 'growers', came: 'Six sprouts go in above the beach, in a row. Grandmother counts them twice.', left: 'Grandmother walks along the trees, looking for a palm she knows.', art: '<circle class="ln" cx="0" cy="1.4" r="2"/>' + line('M0 -.6Q-.4 -2.6 -2.4 -3.2M0 -.6Q.3 -3 2.4 -3.4M0 -.6V-3.6') },
+  { id: 'net', name: 'The great net', squares: 2, days: 3, of: 'fishers', came: 'The net goes out at dawn with everyone pulling, and comes in silver.', left: 'We fish with lines, one fish at a time, and talk about the knots.', art: line('M-3.4 -2.6Q0 -1.4 3.4 -2.6L2.4 2.8Q0 3.6 -2.4 2.8ZM-2 -2.1L1.2 3.1M0 -1.9L2.7 1.4M2 -2.1L-1.2 3.1M0 -1.9L-2.7 1.4') },
+  { id: 'toys', name: 'The toy boats', short: 'Toy boats', squares: 1, days: 0, of: 'reef', came: 'There is a race in the shallows before the food is cooked.', left: 'By evening there are four new boats, made of bark. One floats.', art: line('M-3 .8H3Q2 2.6 0 2.6Q-2 2.6 -3 .8ZM0 .8V-2.8L2.2 -.2H0') },
+  { id: 'tools', name: 'The tools', squares: 2, days: 4, of: 'boatwrights', came: 'There is the sound of an adze before breakfast.', left: 'The boatwright ties a sharp shell to a stick, looks at it, and starts.', art: line('M-3 3L1.6 -2.6M.4 -3.4L3.2 -1.2L1.8 -.6L-.2 -2.2ZM.6 3.2H3.4M2 3.2V.8') },
+  { id: 'loom', name: 'The loom and its cloth', squares: 3, days: 3, of: 'weavers', came: 'The loom is up before any wall. The cloth goes on from where it stopped.', left: 'The weaver sits with her mother. Their hands still move.', art: line('M-3 3.4V-3.4M3 3.4V-3.4M-3.6 -2.8H3.6M-3.6 2.8H3.6M-2 -2.8V2.8M-1 -2.8V2.8M0 -2.8V2.8M1 -2.8V2.8M2 -2.8V2.8M-2 -1.8H2M-2 -1.1H2M-2 -.4H2') },
+  { id: 'canoe', name: "The young fishers' canoe", squares: 4, days: 3, of: 'young', came: 'They paddle round the point to see what is there, and come back shouting.', left: 'The young fishers look at every tree as if there were a canoe in it.', art: line('M-9 -1.4Q-6.5 .4 0 .4Q6.5 .4 9 -1.4Q7 2.4 0 2.4Q-7 2.4 -9 -1.4Z') },
+  { id: 'post', name: 'The carved door post', squares: 3, days: 0, of: 'couple', came: 'It stands in the first house. The smallest child is put against it, and has grown.', left: 'The old couple stand each child against a new post. Eight marks, the first evening.', art: line('M-1.4 3.6V-3.4L0 -4.2L1.4 -3.4V3.6ZM-1.4 2H0M-1.4 1H-.2M-1.4 .2H0M-1.4 -1H-.2M-1.4 -2H0') },
+  { id: 'oldcanoe', name: "The net-mender's old canoe", squares: 4, days: 1, of: 'mender', came: 'She lies upturned on new sand. "Tomorrow," says the net-mender, "I\'ll mend her."', left: 'The net-mender tells the young fishers how she sailed. They ask to hear it again.', art: line('M-9 2.4Q-6.5 -1.4 0 -1.4Q6.5 -1.4 9 2.4Q7 1 0 1Q-7 1 -9 2.4ZM-2 -1.2L-1 .8M-1 -1.2L-2 .8') },
+  { id: 'food', name: 'The food', squares: 3, days: 4, came: 'Everyone eats. Then somebody sings the old song, to the end.', left: "Shellfish and coconut. The children say it's better than at home. It isn't.", art: line('M-3 -1H3L2.2 3H-2.2ZM-2.4 -1Q-2 -3 -.6 -1M-.6 -1Q.2 -3.6 1.2 -1M1 -1Q2 -2.8 2.6 -1M-2.7 .4H2.7M-2.4 1.7H2.4') },
+  { id: 'poles', name: 'Roof poles and mats', squares: 4, days: 5, came: 'The first roof is up the second night, and smells of the old smoke.', left: "We sleep under the ship's sail, and see stars at its edge.", art: line('M-9 2.4L8 1.4M-9 1L8 0M-9 -.4L8 -1.4M-5 -1V2.6M4 -1.6V2') },
+  { id: 'chest', name: "The village's chest", squares: 2, days: 1, came: 'The coins are counted. Nobody can think what to spend them on.', left: '"Nobody here is rich now," someone says, and people laugh.', art: line('M-3 -.4H3V3H-3ZM-3 -.4Q-3 -2.6 0 -2.6Q3 -2.6 3 -.4M-.5 -.4H.5V.8H-.5Z') },
+  { id: 'fire', name: 'The old fire', short: 'Old fire', squares: 1, days: 1, came: 'The new fire is lit from the old one. It has never gone out.', left: 'It takes a long time to light. Then it takes.', art: line('M-2.4 1H2.4Q2 3.4 0 3.4Q-2 3.4 -2.4 1ZM0 .6Q-1.8 -.4 -.8 -1.8Q-.2 -2.4 -.2 -3.4Q1.8 -1.8 1 -.2Q.8 .4 0 .6Z') },
+];
+
+const HomeRows = [
+  ['growers', 'fishers', 'mender'], ['reef', 'boatwrights', 'weavers', 'young'], ['couple', 'canoe', 'oldcanoe', 'toys'],
+  ['poles', 'loom', 'post', 'fire'], ['food', 'nuts', 'net', 'tools', 'chest'],
+];
+
+const Signs = {
+  swell: { tile: ['The', 'swell'], name: 'The swell', says: '<b>The swell:</b> long waves from one side, and no wind', strikes: 'The storm strikes 5 to 13 days after you first see it.', art: line('M-5 0Q-2.5 -3 0 0Q2.5 3 5 0M-5 2.4Q-2.5 -.6 0 2.4Q2.5 5.4 5 2.4') },
+  cloud: { tile: ['High', 'cloud'], name: 'High cloud', says: '<b>High cloud</b>, thicker each day', strikes: 'The storm strikes 4 to 10 days after you first see it.', art: line('M-5 -1Q0 -3 5 -1M-4 .8Q1 -1 5 .8M-5 2.6Q0 .8 4 2.6') },
+  birds: { tile: ['The birds', 'gone'], name: 'The birds gone', says: "<b>The birds</b> go out and don't come home", strikes: 'The storm strikes 3 to 7 days after you first see it.', art: line('M-4 0Q-3 -1.6 -2 0Q-1 -1.6 0 0M0 3Q1 1.4 2 3Q3 1.4 4 3') },
+  towers: { tile: ['Towers'], name: 'Towers', says: '<b>Towers</b> of cloud by day, flashes by night', strikes: 'The storm strikes 2 to 4 days after you first see it.', art: line('M-3 3.4Q-4.6 1.8 -2.8 .8Q-3.6 -1.4 -1.4 -1.6Q-.4 -3.6 1.2 -1.8Q3.6 -1.8 2.8 .6Q4.6 1.8 3 3.4ZM.4 -.6L-.6 1.2H.8L-.2 3') },
+  still: { tile: ['The', 'still'], name: 'The still', says: '<b>The still:</b> no wind, a yellow sky', strikes: 'The storm strikes the next day.', art: line('M-5 2H5') + '<circle class="ln" cx="0" cy="-.8" r="1.8"/>' },
+  storm: { tile: ['THE', 'STORM'], name: 'The storm', says: '<b>The storm</b> lasts two days. It ruins the village, and the sea is <b>foul</b> everywhere.', art: '<path class="solid" d="M-5 3Q-3 -3 3 -3Q0 -2 1 0Q3 0 4 2Q0 1 -5 3Z"/>' },
+  fair: { tile: ['Fair'], name: 'Fair', says: '<b>Fair</b>', strikes: 'After the storm every day is fair, and the people on the hill can still be fetched.', art: '<circle class="ln" cx="0" cy="0" r="1.6"/>' },
+};
+const Order = ['swell', 'cloud', 'birds', 'towers'];
+const spell = (lasts) => [...Order.flatMap((sign, i) => Array(lasts[i]).fill(sign)), 'still', 'storm', 'storm'];
+const Known = [3, 2, 2, 2];
+const Prepared = Array.from({ length: 81 }, (_, n) => [1 + Math.floor(n / 27), 1 + (Math.floor(n / 9) % 3), 1 + (Math.floor(n / 3) % 3), 1 + (n % 3)]).filter((lasts) => lasts.join() !== Known.join());
+const LastSet = 2 + Prepared.length;
+const stormOf = (set) => (set === 1 ? spell(Known) : set === 2 ? ['towers', 'still', 'storm', 'storm'] : spell(Prepared[((set - 3) * 37 + 53) % Prepared.length]));
+const signOf = (set, day) => stormOf(set)[day - 1] ?? 'fair';
+
+const Charts = {
+  one: {
+    title: "Play one's chart: each line is a day's sail.",
+    places: [{ id: 'home', x: 62, y: 120, under: 'Home' }, { id: 'sea1', x: 195, y: 120, under: 'sea' }, { id: 'sea2', x: 328, y: 120, under: 'sea' }, { id: 'AB', x: 461, y: 120, mark: 'A B', under: 'the White Beach,|or the Ledge' }, { id: 'C', x: 594, y: 120, mark: 'C', under: 'Stream Bay' }],
+    lines: ['home sea1', 'sea1 sea2', 'sea2 AB', 'AB C'],
+  },
+  two: {
+    title: "Play two's chart: each line is a day's sail. North is up.",
+    places: [{ id: 'home', x: 48, y: 142, under: 'Home' }, { id: '1', x: 190, y: 142, mark: '1' }, { id: '2', x: 312, y: 66, mark: '2' }, { id: '3', x: 344, y: 142, mark: '3' }, { id: '4', x: 312, y: 226, mark: '4' }, { id: '5', x: 454, y: 66, mark: '5', beside: 'north island' }, { id: '6', x: 500, y: 142, mark: '6', beside: 'east island' }, { id: '7', x: 454, y: 226, mark: '7', under: 'south island' }, { id: 'C', x: 594, y: 226, under: 'round the point', after: '7' }],
+    lines: ['home 1', '1 2', '1 3', '1 4', '2 3', '3 4', '2 5', '3 6', '4 7', '6 4', '7 C'],
+  },
+};
+const Numbered = {
+  1: ['Out at sea', "Dusk. Small white birds come over in twos and threes, and go on between the east and the south until you lose them. In the north hangs a smudge that isn't a cloud."],
+  2: ['The north way', 'Ash on the deck. A mountain stands ahead, smoking at the top.'],
+  3: ['The east way', 'Two brown hills ahead. The birds diving here are big dark ones. At dusk the small white birds pass by to the south of you.'],
+  4: ['The south way', 'The water has gone green. Far ahead is a cliff, and down it a white thread.'],
+  5: ['The north island', 'Black ground, warm underfoot, and no stream. The song said to pass by. Next day, sail on or home.'],
+  6: ['The east island', 'Thorn and dry grass, and a stream bed with no stream. From the hill you see a cliff to the south, with a white thread on it.'],
+  7: ['The south island', "Green water, and a cliff with a white thread falling down it: this is the song's island. The White Beach and the Ledge lie here; Stream Bay is round the point, a day's sail on."],
+};
+const Landings = {
+  A: { place: 'AB', name: 'The White Beach', far: '3 days', adds: 6, front: 'Wide white sand, easy to come in to. Old drift logs lie high up among the palms. No stream to be seen.', back: 'The sea has been up here before. Landed before the storm? On its first day the sea comes up the beach: each household ashore saves one thing, the rest are lost. Water is a long walk: ADD 6 DAYS.' },
+  B: { place: 'AB', name: 'The Ledge', far: '3 days', adds: 0, front: 'Deep water right up to a shelf of rock, so the ship lies close. Grass on top. The only way up is a climb and a rope.', back: 'High and dry, safe from any sea, and water drips from the rock. But nothing bigger than two squares goes up the rope: bigger things are lost. Add no days.' },
+  C: { place: 'C', name: 'Stream Bay', far: '4 days, round the point', adds: 0, front: 'A green gully down to the sea, with a stream, and birds going in at dusk. A headland holds the swell off.', back: 'Fresh water, flat ground, a quiet place for the ship. All you landed is safe. Add no days.' },
+};
+const Verse = ['When day goes down, go where', 'the small white birds go.', 'Pass by the mountain that breathes.', 'Where a white thread falls to green water,', 'there light the fire, and call it home.'];
+
+const Plays = {
+  one: { name: 'Play one: the island is known', words: "Use the first storm and the straight chart. It is three days' sail to the White Beach or the Ledge, four to Stream Bay." },
+  two: { name: 'Play two: the storm comes first', words: "The signs are nearly over, and nobody has found the island: you have only the song's last verse. Use the second storm and the forked chart. Each line is a day's sail. When the ship comes to a numbered place, turn its card over. The same three landings wait at the right island. Remember or note the way: it's the same going back." },
+  more: { name: 'A third play', words: `Play one again, under a storm none of you has seen. Say a number from 3 to ${LastSet}: under each lies a storm laid out beforehand by the signs' rule.` },
+};
+
+const village = '<p><b>The village</b> has eight households, 24 people. Share the households out: each player speaks for theirs. <b>One ship</b> can carry them to a new home. A great storm is coming. Decide who goes, what goes with them, and where they land.</p>';
+const stormWords = "<ul><li><b>At home</b>, every thing not on the ship is lost. The people are safe on the hill, but <b>worn</b>. Nobody can load on either day.</li><li><b>On the ship</b>, wherever she is, the lower deck is dry. Things on the open deck and a towed canoe are lost; people on the open deck are worn.</li><li>She can sail through it. After it every day is fair, and the people on the hill can still be fetched.</li><li><b>Landing on a day of the storm:</b> the sea takes its due from the open deck first, then the rest comes ashore.</li></ul>";
+const Words = { village, storm: stormWords, landing: 'Read the three landings on the table and choose one: all later crossings go there. Then turn its card over. A landing is binding once its card is turned. To look before one lands, a crew sails past: one day more, the card is turned, and they may choose again.' };
+const Rules = [
+  ['The village', village],
+  ['The ship', '<p><b>The ship</b> has two decks of 12 squares. Each person takes a square; each thing takes the squares it is drawn with. A household stays together on one deck. One canoe may be towed astern instead, and takes no room.</p>'],
+  ['Each day', "<p><b>Each day</b>, slide the strip to uncover the day and read its sign aloud. Then the ship loads, sails or waits:</p><ul><li><b>Load, at home.</b> Six jobs. A job is one household walking aboard or one thing carried aboard, whatever its size. Take turns: the player whose job it is chooses, and the others may only talk. At home, moving a thing between decks, or carrying it off again, is one job, as loading it was.</li><li><b>Sail.</b> One step along the chart. All must agree to go; if you can't, whoever did the last job decides. Nothing aboard changes place at sea.</li></ul><p>Coming in takes no extra day: on the day you arrive, everything goes ashore, and next day you may sail again. The day the ship comes home is a day at home like any other: what is left of its six jobs may be used for loading.</p>"],
+  ["The storm's signs", "<p><b>The storm's signs</b> always come in this order. The first four last one to three days each; the still lasts one.</p><table><tr><th>Sign</th><th>The storm strikes</th></tr><tr><td><b>1. The swell:</b> long waves from one side, and no wind</td><td>5 to 13 days after you first see it</td></tr><tr><td><b>2. High cloud</b>, thicker each day</td><td>4 to 10 days after</td></tr><tr><td><b>3. The birds</b> go out and don't come home</td><td>3 to 7 days after</td></tr><tr><td><b>4. Towers</b> of cloud by day, flashes by night</td><td>2 to 4 days after</td></tr><tr><td><b>5. The still:</b> no wind, a yellow sky</td><td>the next day</td></tr></table>"],
+  ['The storm', `<p>${Signs.storm.says}</p>${stormWords}`],
+  ['Landing', '<p><b>Landing.</b> Read the three landings on the table and choose one: all later crossings go there. Then turn its card over. A landing is binding once its card is turned. To look before one lands, a crew sails past: one day more, the card is turned, and they may choose again.</p>'],
+  ['Staying', '<p><b>A household may stay.</b> At the last loading its speaker may say "We\'re staying". The others get one try to change their mind; the speaker decides. Leave that household out of the sums.</p>'],
+  ['The end', "<p><b>The end</b> is the day everyone who is going has landed. Read the first fire (sheet 5) aloud. Then two numbers, which don't add up to one score:</p><ul><li><b>Dear things</b> brought over, of 8 (marked with a heart, each dear to one household).</li><li><b>The last roof's day:</b> the day of your last landing, plus 30, plus 2 for each worn household, plus what your landing adds, less the days printed on the things you brought.</li></ul>"],
+  ['The plays', `<p><b>Play one: the island is known.</b> Use the first storm and the straight chart. It is three days' sail to the White Beach or the Ledge, four to Stream Bay.</p><p><b>Play two: the storm comes first.</b> ${"The signs are nearly over, and nobody has found the island: you have only the song's last verse. Use the second storm and the forked chart. Each line is a day's sail. When the ship comes to a numbered place, turn its card over. The same three landings wait at the right island. Remember or note the way: it's the same going back."}</p>`],
+  ['Two examples', "<p><b>When will the storm come?</b> High cloud was first seen on day 3, so it strikes on day 7 at the soonest and day 13 at the latest.</p><p><b>A sum at the end,</b> from a play on another island: last landing on day 15, at a landing that adds 2 days, three households worn, the tools (4 days) and the seed nuts (3 days) brought. 15 + 30 + 6 + 2 - 7 = <b>the last roof on day 46</b>, and 2 dear things of 8.</p>"],
+];
+
+const Fire = {
+  opens: "It is the first evening. The ship lies still, and everybody has come up from the water. Somebody has cleared a ring of stones. Before the fire is lit, each of us says what is here, and what isn't.",
+  worn: '<b>Each worn household</b> says, in its own words, where it was when the storm went over.',
+  stayed: "<b>If a household stayed behind,</b> somebody asks when we're going back to see them. Say when.",
+  last: '<b>Last, together:</b> give this place a name. Now work out the two numbers.',
+};
+const OnTheLedge = {
+  opens: "It is the first evening. The ship lies close under the rock, and the last of us has come up the rope. Somebody has cleared a ring of stones in the grass. Before the fire is lit, each of us says what is here, and what isn't.",
+  nuts: { came: "Six sprouts go in where the grass is deepest, in a row. Grandmother counts them twice.", left: "Grandmother walks the grass from end to end. There is no palm on it." },
+  net: { came: "The net goes down the rock at dawn, and everyone pulls it up silver." },
+  toys: { came: "There is a race in the pool under the dripping rock before the food is cooked." },
+  canoe: { left: "The young fishers lie at the edge and look down at the water, as if there were a canoe on it." },
+  food: { left: "Fish on a line, and a gull's egg each. The children say it's better than at home. It isn't." },
+};
+const Questions = [
+  ['argued', 'Who argued, over which loading, and about what?'],
+  ['sorry', 'What were you sorriest to leave?'],
+  ['felt', 'Was it sad and hopeful, or a chore? When did you feel it, if you did?'],
+  ['real', "Were the choices of what to take real ones? Name one you'd still argue about."],
+  ['change', 'A rule you argued about, or would change?'],
+  ['again', 'Do you want to play it again, now? What would you do differently?'],
+];
+
+// What can be done on the paper table, as plain sums with no page: where each piece lies, one job after another, what the storm's hand takes away, the two numbers at the end, and the text one sends.
+
+const Square = 80, Tall = 96, Deck = 12, ShoreWide = 860;
+const Pieces = Object.fromEntries([...Households.map((h) => [h.id, { ...h, squares: h.folk.length, people: true }]), ...Things.map((t) => [t.id, { ...t, people: false }])]);
+const Ids = Object.keys(Pieces);
+const HomeSpots = Object.fromEntries(HomeRows.flatMap((row, r) => row.map((id, i) => [id, { x: row.slice(0, i).reduce((n, other) => n + Pieces[other].squares, 0) * Square, y: r * (Tall + 3) }])));
+
+const fresh = (chart, set, players) => ({
+  chart, set, players, speaks: {}, day: 1, ship: 'home', cameHome: 0, landing: null, turned: {}, worn: {}, stays: {}, loaded: [], turn: 0, lastJob: null, lastLanding: 0, crossings: 0, top: Ids.length,
+  at: Object.fromEntries(Ids.map((id, i) => [id, { zone: 'home', ...HomeSpots[id], z: i }])),
+});
+const copyOf = (state) => JSON.parse(JSON.stringify(state));
+const inZone = (state, zone) => Ids.filter((id) => state.at[id].zone === zone);
+const aboard = (state) => Ids.filter((id) => ['open', 'lower', 'tow'].includes(state.at[id].zone));
+
+const freeColumn = (state, id, deck, wanted) => {
+  const taken = new Set(inZone(state, deck).filter((other) => other !== id).flatMap((other) => Array.from({ length: Pieces[other].squares }, (_, i) => state.at[other].col + i)));
+  const size = Pieces[id].squares, columns = Array.from({ length: Deck - size + 1 }, (_, i) => i).filter((c) => Array.from({ length: size }, (_, i) => c + i).every((square) => !taken.has(square)));
+  const near = columns.sort((a, b) => Math.abs(a - wanted) - Math.abs(b - wanted))[0];
+  return near !== undefined && Math.abs(near - wanted) <= size ? near : -1;
+};
+const refusal = (state, id, to) => {
+  if ((to.zone === 'open' || to.zone === 'lower') && to.col < 0) return "It doesn't fit there: those squares are taken.";
+  if (to.zone === 'tow' && inZone(state, 'tow').some((other) => other !== id)) return 'Something is towed already.';
+  return '';
+};
+const ZoneNames = { home: 'home', open: 'the open deck', lower: 'the lower deck', tow: 'the tow', new: 'the new home', sea: 'the sea' };
+const isShip = (zone) => ['open', 'lower', 'tow'].includes(zone);
+const lay = (state, id, to) => {
+  const from = state.at[id], was = from.zone;
+  state.at[id] = { ...to, z: ++state.top };
+  if (was === to.zone) return '';
+  let job = '';
+  const loads = was === 'home' && isShip(to.zone), shifts = state.ship === 'home' && isShip(was) && isShip(to.zone), carriesOff = state.ship === 'home' && isShip(was) && to.zone === 'home' && (state.cameHome !== state.day || state.loaded.includes(id));
+  if (loads || shifts || carriesOff) {
+    state.lastJob = state.turn;
+    job = `, job ${state.loaded.push(id)} of the day (${state.players[state.turn]})`;
+    state.turn = (state.turn + 1) % state.players.length;
+  }
+  if (to.zone === 'new' && isShip(was)) state.lastLanding = state.day;
+  return `${Pieces[id].name}: from ${ZoneNames[was]} to ${ZoneNames[to.zone]}${job}`;
+};
+const rowsOf = (state, squares) => {
+  const rows = [];
+  for (const id of inZone(state, 'new').sort((a, b) => state.at[a].z - state.at[b].z)) {
+    const size = Pieces[id].squares, row = rows.find((r) => r.used + size <= squares);
+    if (row) { row.ids.push(id); row.used += size; } else rows.push({ ids: [id], used: size });
+  }
+  return rows;
+};
+const shoreLay = (state, room) => {
+  const sizes = [.9, .8, .7, .62, .55, .5].map((scale) => ({ scale, rows: rowsOf(state, Math.floor(ShoreWide / (Square * scale))) })), { scale, rows } = sizes.find((one) => one.rows.length * (Tall + 5) * one.scale <= room) ?? sizes.at(-1), at = {};
+  rows.forEach((row, r) => { let x = 0; for (const id of row.ids) { at[id] = [x, r * (Tall + 5) * scale]; x += Pieces[id].squares * Square * scale; } });
+  return { scale, at };
+};
+const ashore = (state) => {
+  const taken = signOf(state.set, state.day) === 'storm' && aboard(state).some((id) => state.at[id].zone !== 'lower' && !(Pieces[id].people && state.worn[id])) ? `${sweep(state, 'open')}. ` : '', ids = aboard(state), home = state.ship === 'home';
+  if (!home && ids.some((id) => Pieces[id].people)) state.crossings++;
+  for (const id of ids) lay(state, id, home ? { zone: 'home', ...HomeSpots[id] } : { zone: 'new' });
+  return ids.length || taken ? `${taken}Everything ashore at ${home ? 'home' : 'the new home'}: ${ids.map((id) => Pieces[id].name).join(', ') || 'nothing'}` : '';
+};
+const nextDay = (state) => {
+  state.day++;
+  state.loaded = [];
+  return `Day ${state.day}: ${Signs[signOf(state.set, state.day)].name}`;
+};
+const sweep = (state, where) => {
+  const zones = where === 'home' ? ['home'] : ['open', 'tow'], taken = [], tired = [];
+  for (const id of Ids.filter((one) => zones.includes(state.at[one].zone))) {
+    if (Pieces[id].people) { state.worn[id] = true; tired.push(id); } else { state.at[id] = { zone: 'sea', z: ++state.top }; taken.push(id); }
+  }
+  const names = (ids) => ids.map((id) => Pieces[id].name).join(', ') || 'nothing';
+  return `The storm ${where === 'home' ? 'at home' : 'on the open deck and the tow'}: lost ${names(taken)}; worn ${names(tired)}`;
+};
+const sail = (state, place) => {
+  const nameOf = (id) => { const p = Charts[state.chart].places.find((one) => one.id === id); return p.under?.replace('|', ' ') ?? p.beside ?? `place ${p.mark}`; };
+  const said = `The ship: from ${nameOf(state.ship)} to ${nameOf(place)}`;
+  state.ship = place;
+  if (place === 'home') state.cameHome = state.day;
+  return said;
+};
+const landingsAt = (place) => Object.keys(Landings).filter((k) => Landings[k].place === (place === '7' ? 'AB' : place));
+const land = (state, k) => { state.turned[k] = true; state.landing = k; return `Landing chosen, its card turned: ${Landings[k].name}`; };
+const lookPast = (state, k) => { state.turned[k] = true; return `Sailed past to look, its card turned: ${Landings[k].name}. ${nextDay(state)}`; };
+const placesOf = (state) => Charts[state.chart].places.filter((p) => !p.after || state.turned[p.after]);
+
+const numbers = (state) => {
+  const came = inZone(state, 'new').filter((id) => !Pieces[id].people), stays = Households.filter((h) => state.stays[h.id]);
+  const worn = Households.filter((h) => state.worn[h.id] && !state.stays[h.id]).length, saved = came.reduce((n, id) => n + Pieces[id].days, 0), adds = Landings[state.landing]?.adds ?? 0;
+  return { dear: came.filter((id) => Pieces[id].of && !state.stays[Pieces[id].of]).length, of: 8 - stays.length, last: state.lastLanding, worn, adds, saved, roof: state.lastLanding + 30 + 2 * worn + adds - saved, stays: stays.map((h) => h.name) };
+};
+const report = (game) => {
+  const { state, moves, notes } = game, sum = numbers(state), left = Ids.filter((id) => !Pieces[id].people && state.at[id].zone !== 'new').map((id) => Pieces[id].name);
+  const minutes = moves.length ? Math.round((moves.at(-1).t - game.began) / 60000) : 0;
+  return [
+    'A NEW HOME, the paper prototype on a table in the browser', `Laid out: ${new Date(game.began).toISOString().slice(0, 16).replace('T', ' ')} UTC`,
+    `Players: ${state.players.join(', ')}`, `Play: ${state.chart === 'two' ? 'two, the storm first' : 'one, the island known'}; storm ${state.set}; ${minutes} minutes`,
+    ...state.players.map((name, i) => `${name} spoke for: ${Households.filter((h) => state.speaks[h.id] === i).map((h) => h.name).join(', ')}`), '',
+    `The new home's name: ${notes.name || '-'}`, `Landed at: ${Landings[state.landing]?.name ?? '-'}`, `Crossings with people aboard: ${state.crossings}`,
+    `Dear things brought: ${sum.dear} of ${sum.of}`, `The last roof's day: ${sum.last} + 30 + ${2 * sum.worn} (${sum.worn} worn) + ${sum.adds} (the landing) - ${sum.saved} (the things) = ${sum.roof}`,
+    `Not brought: ${left.join(', ') || 'nothing'}`, `Stayed: ${sum.stays.join(', ') || 'nobody'}`, '',
+    ...Questions.flatMap(([key, asks], i) => [`${i + 1}. ${asks}`, `   ${(notes[key] || '-').replace(/\n/g, '\n   ')}`]), '', 'THE MOVES (minutes:seconds, the day)',
+    ...moves.filter((m) => m.text).map((m) => `${clock(m.t - game.began).padStart(6)}  day ${String(m.day).padStart(2)}  ${m.back ? '(taken back) ' : ''}${m.text}`),
+  ].join('\n');
+};
+
+const Mark = 'A-NEW-HOME-TABLE:';
+const packed = (game) => toText(Mark, { ...game, past: [] });
+const brought = (state) => {
+  const old = state.landing === undefined, south = old && state.chart === 'two' && ['AB', 'C'].includes(state.ship), landing = old ? Object.keys(Landings).find((k) => state.turned?.[k]) ?? null : state.landing;
+  return { cameHome: 0, ...state, landing, ship: old && state.chart === 'two' && state.ship === 'AB' ? '7' : state.ship, turned: { ...state.turned, ...(south || (old && landing && state.chart === 'two') ? { 7: true } : {}) } };
+};
+const believed = (game) => {
+  const s = game?.state, ok = s && Charts[s.chart] && Number.isInteger(s.set) && s.set >= 1 && s.set <= LastSet && Number.isInteger(s.day) && s.day >= 1 && Array.isArray(s.players) && s.players.length > 0 && Array.isArray(s.loaded) && Array.isArray(game.moves) && game.notes && Ids.every((id) => ZoneNames[s.at?.[id]?.zone]);
+  return ok ? { ...game, state: brought(s), past: Array.isArray(game.past) ? game.past.map(brought) : [] } : null;
+};
+const unpacked = (text) => believed(fromText(Mark, text));
+const ofTheLedge = (state) => (state.landing === 'B' ? OnTheLedge : {});
+const fireSteps = (state) => [
+  { kind: 'opens', text: ofTheLedge(state).opens ?? Fire.opens }, ...Things.map((thing) => ({ kind: 'thing', thing: { ...thing, ...ofTheLedge(state)[thing.id] }, came: state.at[thing.id].zone === 'new', reader: thing.of === undefined ? null : state.players[state.speaks[thing.of]] })),
+  ...(Object.values(state.worn).some(Boolean) ? [{ kind: 'worn', text: Fire.worn }] : []), ...(Object.values(state.stays).some(Boolean) ? [{ kind: 'stayed', text: Fire.stayed }] : []), { kind: 'last', text: Fire.last },
+];
+
+// The paper table itself: lays out the sheets, lets one mouse or a finger move the pieces, brings up the card that is read aloud, takes moves back, keeps the game, and ends in the score sheet.
+
+const Kept = 'a-new-home-table', Inks = ['#2d6f8a', '#9c5a1e', '#4e7a35', '#7b4a86'], ShoreTop = 34, ShoreRoom = 262, MostPast = 400;
+const Origin = { open: [34, 210], lower: [34, 334], tow: [688, 499], home: [1028, 42], new: [1040, 546 + ShoreTop], sea: [1106, 855] };
+const table = el('table'), rules = el('rules'), cards = el('cards');
+const heart = svg('-2 -2.9 4 4.4', Heart, 'heart');
+let game = null, keepsHere = true, held = null;
+
+const remember = () => { if (!game) return; try { localStorage.setItem(Kept, JSON.stringify(game)); keepsHere = true; } catch { keepsHere = false; } };
+const recall = () => { try { return believed(JSON.parse(localStorage.getItem(Kept))); } catch { return null; } };
+const speaker = (id) => { const p = Pieces[id], who = game.state.speaks[p.people ? id : p.of]; return who === undefined ? null : who; };
+const chip = (i) => `<span class="chip" style="background:${Inks[i]}">${safe(game.state.players[i])}</span>`;
+const act = (change) => {
+  const before = copyOf(game.state), said = change(game.state);
+  game.past.push(before);
+  if (game.past.length > MostPast) game.past.shift();
+  game.moves.push({ t: Date.now(), day: game.state.day, text: said, quiet: !said });
+  game.moves = game.moves.filter((m) => m.text || m.quiet);
+  draw();
+  remember();
+};
+const undo = () => {
+  if (!game?.past.length) return;
+  game.state = game.past.pop();
+  const last = game.moves.findLast((m) => !m.back);
+  if (last) last.back = true;
+  closeCard();
+  draw();
+  remember();
+  if (last?.text) tell(`Taken back: ${last.text}`);
+};
+
+const pieceInside = (p) => {
+  const wide = p.squares * Square, ticks = Array.from({ length: p.squares - 1 }, (_, i) => `<i class="tick" style="left:${(i + 1) * Square}px"></i>`).join('');
+  if (!p.people) return `<span class="name">${p.short ?? p.name}</span>${ticks}${svg(p.squares > 3 ? '-10 -5 20 10' : '-8.6 -5 17.2 10', p.art, 'art')}${p.of ? heart : ''}<span class="gone">${(p.short ?? p.name).replace(/^The (.)/, (_, first) => first.toUpperCase())}</span><span class="days">${p.days} ${p.days === 1 ? 'day' : 'days'}</span>`;
+  const folk = p.folk.map((kind, i) => `<g transform="translate(${7.5 + 15 * i} 9)">${People[kind]}</g>`).join('');
+  return `<span class="name ${p.squares === 2 ? 'two' : ''}">${p.short ?? p.name}</span>${ticks}${p.squares === 1 ? heart : ''}<svg class="folk" width="${wide}" viewBox="0 0 ${p.squares * 15} 9.4" aria-hidden="true">${folk}</svg><span class="dear"><span style="color:var(--red)">&hearts;</span> ${p.dearName}</span>`;
+};
+const setTable = () => {
+  const deck = (id, top) => `<div class="deck" id="${id}" style="top:${top}px"></div>`;
+  table.innerHTML = `<div id="bar" class="sheet"></div><div id="storm" class="sheet paper"></div>
+<div id="ship" class="sheet">${svg('0 0 1004 274', '<path d="M5 3Q0 160 22 252Q500 288 982 252Q1004 160 1000 -2Q960 3 900 3H106Q40 4 5 3Z" fill="#f7f1e1" stroke="#211b14" stroke-width="3.5"/>')}
+<span class="label" style="top:2px">OPEN DECK, 12 squares. In a foul sea its things are lost, its people worn.</span>${deck('open', 28)}
+<span class="label" style="top:125px">LOWER DECK, 12 squares. Always dry.</span>${deck('lower', 152)}<span class="label right" style="top:125px" id="tally"></span></div>
+<div id="chart" class="sheet paper"></div><div id="tow" class="sheet paper slot"><h3>Towed astern: one canoe</h3><div class="hole"></div></div><div id="aside"></div><div id="landings"></div>
+<div id="home" class="sheet shore"><h3>Home</h3></div><div id="new" class="sheet shore"><h3 id="newname">The new home</h3></div><div id="sea" class="sheet"><h3>Lost</h3></div>
+<div id="pieces"></div><div id="sailor" aria-label="the ship">${svg('2 0 26 14', Ship.replace('class="ln"', 'class="ln" style="fill:#fffaf0;stroke-width:.45"'))}</div>`;
+  for (const id of Ids) {
+    const p = Pieces[id], node = document.createElement('div');
+    node.id = `piece-${id}`;
+    node.className = `piece paper s${p.squares} ${p.people ? 'people' : 'thing'}`;
+    node.style.width = `${p.squares * Square}px`;
+    node.innerHTML = pieceInside(p);
+    node.title = p.name;
+    node.addEventListener('pointerdown', (e) => lift(e, id));
+    el('pieces').append(node);
+  }
+  el('sailor').addEventListener('pointerdown', liftShip);
+};
+const where = (id) => {
+  const at = game.state.at[id], [x, y] = Origin[at.zone];
+  if (at.zone === 'open' || at.zone === 'lower') return [x + at.col * Square, y];
+  if (at.zone === 'tow') return [x, y];
+  if (at.zone === 'sea') { const all = inZone(game.state, 'sea').sort((a, b) => game.state.at[a].z - game.state.at[b].z); const n = all.indexOf(id); return [x + (n % 6) * 133, y + Math.floor(n / 6) * 54]; }
+  if (at.zone === 'new') { const [across, down] = shoreLay(game.state, ShoreRoom).at[id]; return [x + across, y + down]; }
+  return [x + at.x, y + at.y];
+};
+const put = (node, x, y, more = '') => { node.style.transform = `translate(${x}px, ${y}px) ${more}`; };
+const lean = (id) => (game.state.at[id].zone === 'new' ? `scale(${shoreLay(game.state, ShoreRoom).scale})` : game.state.at[id].zone === 'home' ? `rotate(${((Ids.indexOf(id) * 7) % 5 - 2) * .18}deg)` : '');
+
+const drawPieces = () => {
+  const s = game.state;
+  for (const id of Ids) {
+    const node = el(`piece-${id}`), at = s.at[id], who = speaker(id);
+    node.style.zIndex = at.z;
+    node.classList.toggle('sunk', at.zone === 'sea');
+    node.classList.toggle('settled', at.zone === 'new');
+    node.querySelectorAll('.who, .pencil').forEach((old) => old.remove());
+    if (who !== null && Pieces[id].people && s.players.length > 1) node.insertAdjacentHTML('beforeend', `<span class="who" style="background:${Inks[who]}">${safe(Pieces[id].squares < 3 ? s.players[who].slice(0, Pieces[id].squares === 1 ? 1 : 7) : s.players[who])}</span>`);
+    if (s.stays[id] || s.worn[id]) node.insertAdjacentHTML('beforeend', `<span class="pencil">${s.stays[id] ? 'staying' : 'worn'}</span>`);
+    put(node, ...where(id), lean(id));
+  }
+};
+const drawStorm = () => {
+  const s = game.state, first = s.day <= 15 ? 1 : 15 * Math.floor((s.day - 1) / 15) + 1;
+  const tiles = Array.from({ length: 15 }, (_, i) => first + i).map((day, i) => {
+    const open = day <= s.day, sign = Signs[signOf(s.set, day)];
+    return `<div class="tile ${day === s.day ? 'today' : ''}" style="left:${8 + i * 66}px"><b class="n">${day}</b>${day === s.day ? '<span id="coin"></span>' : ''}${open ? `${svg('-6 -5 12 10', sign.art)}<span class="words">${sign.tile.map((w) => `<span>${w}</span>`).join('')}</span>` : ''}</div>`;
+  });
+  const covered = first + 14 - s.day;
+  el('storm').innerHTML = tiles.join('') + (covered ? `<button id="strip" style="width:${covered * 66 + 4}px">${covered > 6 ? 'THE STRIP: slide it one day to the right each morning' : covered > 2 ? 'THE STRIP' : ''}</button>` : '');
+  el('strip')?.addEventListener('click', morning);
+};
+const drawChart = () => {
+  const s = game.state, chart = Charts[s.chart], places = placesOf(s), at = Object.fromEntries(places.map((p) => [p.id, p]));
+  const lines = chart.lines.filter((l) => l.split(' ').every((id) => at[id])).map((l) => { const [a, b] = l.split(' ').map((id) => at[id]); return `<path class="ln" style="stroke-width:2" d="M${a.x} ${a.y}L${b.x} ${b.y}"/>`; });
+  const drawn = places.map((p) => {
+    const under = p.under ? p.under.split('|').map((w, i) => `<text x="${p.x}" y="${p.y + 52 + i * 22}">${w}</text>`).join('') : '', beside = p.beside ? `<text x="${p.x + 38}" y="${p.y + 6}" style="text-anchor:start">${p.beside}</text>` : '';
+    return `<g ${Numbered[p.id] && s.turned[p.id] ? `class="can" data-card="${p.id}"` : ''}><circle class="place ${s.turned[p.id] ? 'turned' : ''}" cx="${p.x}" cy="${p.y}" r="30"/>${p.mark ? `<text class="mark" x="${p.x}" y="${p.y + 9}">${p.mark}</text>` : ''}${under}${beside}</g>`;
+  });
+  el('chart').innerHTML = `<h3>${chart.title}</h3>${svg('0 0 656 288', lines.join('') + drawn.join(''))}${s.chart === 'one' ? '<p style="position:absolute;left:14px;bottom:0;margin:8px 0">Drag the ship along the line, one step a day.</p>' : ''}`;
+  el('chart').querySelectorAll('[data-card]').forEach((g) => g.addEventListener('click', () => show(numberedCard(g.dataset.card))));
+  const p = at[s.ship], sailor = el('sailor');
+  sailor.style.left = `${12 + p.x - 52}px`;
+  sailor.style.top = `${464 + p.y - 74}px`;
+};
+const drawLandings = () => {
+  el('landings').innerHTML = Object.entries(Landings).map(([k, l], i) => `<button class="sheet paper landing ${game.state.turned[k] ? 'turned' : ''}" data-landing="${k}" style="left:${12 + i * 338}px"><b>${k}. ${l.name}${game.state.turned[k] ? game.state.landing === k ? ', our landing' : ', looked at' : `, ${l.far}`}</b>${game.state.turned[k] ? l.back : l.front}</button>`).join('');
+  el('landings').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => show(landingCard([b.dataset.landing]))));
+};
+const drawBar = () => {
+  const s = game.state;
+  el('bar').innerHTML = `<span class="day">Day ${s.day}</span><button class="tab" id="next">Next day</button><span class="gap"></span><button class="tab" id="undo" ${game.past.length ? '' : 'disabled'}>Take back</button><button class="tab" id="showrules">Rules</button><button class="tab" id="firstfire">The first fire</button><button class="tab" id="score">Score sheet</button><button class="tab" id="keep">Keep</button>`;
+  el('next').onclick = morning; el('undo').onclick = undo; el('showrules').onclick = toggleRules; el('firstfire').onclick = askFire; el('score').onclick = () => show(scoreCard()); el('keep').onclick = () => show(keepCard());
+  const next = s.players.length > 1 ? `, next: ${safe(s.players[s.turn])}` : '';
+  el('tally').innerHTML = `${s.ship === 'home' || s.loaded.length ? `Jobs today: ${s.loaded.length}${next}` : ''}${aboard(s).length ? ' &nbsp;<button class="tab" id="ashore" style="padding:0 .5em">Everything ashore</button>' : ''}`;
+  if (el('ashore')) el('ashore').onclick = () => { act(ashore); const k = game.state.landing; if (k && game.state.ship !== 'home') show({ ...landingCard([k]), aside: true }); };
+  el('newname').textContent = game.notes.name ? `The new home: ${game.notes.name}` : 'The new home';
+  el('aside').innerHTML = s.chart === 'two' ? `<div id="verse" class="sheet paper"><b>The song's last verse</b>${Verse.join('<br>')}</div>` : '<div id="hint" class="sheet">Drag the pieces with the mouse or a finger. Tap a household to hear it again, or to pencil on it that it is worn or staying.</div>';
+};
+const draw = () => { table.classList.toggle('bare', !game); if (!game) return; drawBar(); drawStorm(); drawChart(); drawLandings(); drawPieces(); };
+
+const spot = (e) => { const r = table.getBoundingClientRect(); return [(e.clientX - r.left) / fitted.scale, (e.clientY - r.top) / fitted.scale]; };
+const inBox = (id, x, y, slack = 0) => { const r = el(id).getBoundingClientRect(), t = table.getBoundingClientRect(); return x >= (r.left - t.left) / fitted.scale - slack && x <= (r.right - t.left) / fitted.scale + slack && y >= (r.top - t.top) / fitted.scale - slack && y <= (r.bottom - t.top) / fitted.scale + slack; };
+const target = (id, x, y) => {
+  const wide = Pieces[id].squares * Square, cx = x + wide / 2, cy = y + Tall / 2;
+  for (const deck of ['open', 'lower']) if (inBox(deck, cx, cy, 13)) return { zone: deck, col: freeColumn(game.state, id, deck, Math.max(0, Math.min(12 - Pieces[id].squares, Math.round((x - Origin[deck][0]) / Square)))) };
+  if (inBox('tow', cx, cy)) return { zone: 'tow' };
+  if (inBox('sea', cx, cy)) return { zone: 'sea' };
+  for (const shore of ['home', 'new']) if (inBox(shore, cx, cy)) return shore === 'new' ? { zone: shore } : { zone: shore, x: Math.max(0, Math.min(880 - wide, x - Origin[shore][0])), y: Math.max(0, Math.min(492 - Tall, y - Origin[shore][1])) };
+  return null;
+};
+const light = (to) => { for (const zone of ['open', 'lower', 'tow', 'home', 'new', 'sea']) el(zone).classList.toggle('lit', to?.zone === zone); };
+const carry = (e, node, onMove, onDrop) => {
+  if (held || e.button) return;
+  e.preventDefault();
+  const start = spot(e);
+  held = { moved: false };
+  if (!cards.hidden) closeCard();
+  node.setPointerCapture(e.pointerId);
+  const moving = (m) => { const now = spot(m), dx = now[0] - start[0], dy = now[1] - start[1]; if (!held.moved && Math.hypot(dx, dy) < 7) return; held.moved = true; onMove(dx, dy); };
+  const done = (m) => {
+    node.removeEventListener('pointermove', moving); node.removeEventListener('pointerup', done); node.removeEventListener('pointercancel', done);
+    const moved = held.moved && m.type === 'pointerup', now = spot(m), tapped = !held.moved;
+    held = null;
+    onDrop(moved, tapped, now[0] - start[0], now[1] - start[1]);
+  };
+  node.addEventListener('pointermove', moving); node.addEventListener('pointerup', done); node.addEventListener('pointercancel', done);
+};
+const lift = (e, id) => {
+  const node = el(`piece-${id}`), [x, y] = where(id), sunk = game.state.at[id].zone === 'sea';
+  carry(e, node, (dx, dy) => { node.classList.add('held'); node.classList.remove('sunk', 'settled'); node.style.zIndex = 100000; put(node, x + dx - (sunk ? 20 : 0), y + dy - 5, 'rotate(-1.2deg) scale(1.05)'); light(target(id, x + dx, y + dy)); }, (moved, tapped, dx, dy) => {
+    node.classList.remove('held');
+    light(null);
+    if (tapped) { const p = Pieces[id]; if (p.people) show(householdCard(id)); else tell(`${p.name}: ${p.squares} ${p.squares === 1 ? 'square' : 'squares'}, saves ${p.days} ${p.days === 1 ? 'day' : 'days'}${p.of ? `, dear to ${Pieces[p.of].name.replace(/^The /, 'the ')}` : ''}`); draw(); return; }
+    const to = moved ? target(id, x + dx, y + dy) : null, no = to ? refusal(game.state, id, to) : '';
+    if (!to || no) { if (no) tell(no); draw(); return; }
+    act((state) => lay(state, id, to));
+  });
+};
+const liftShip = (e) => {
+  const node = el('sailor');
+  carry(e, node, (dx, dy) => { node.classList.add('held'); node.style.setProperty('--dx', `${dx}px`); node.style.setProperty('--dy', `${dy}px`); }, (moved, tapped, dx, dy) => {
+    node.classList.remove('held');
+    if (!moved) return;
+    const places = placesOf(game.state), from = places.find((p) => p.id === game.state.ship), near = places.map((p) => [Math.hypot(p.x - from.x - dx, p.y - from.y - dy), p.id]).sort((a, b) => a[0] - b[0])[0];
+    if (near[0] > 80 || near[1] === game.state.ship) return;
+    arrive(near[1]);
+  });
+};
+const arrive = (place) => {
+  const isNew = Numbered[place] && !game.state.turned[place];
+  act((state) => { const said = sail(state, place); if (isNew) state.turned[place] = true; return said; });
+  const here = landingsAt(place);
+  if (here.length && !game.state.landing) show(landingCard(here, true, isNew ? place : null));
+  else if (isNew) show(numberedCard(place));
+};
+const morning = () => {
+  closeCard();
+  act(nextDay);
+  show(signCard());
+};
+
+const firstSeen = (s, key) => { let day = s.day; while (day > 1 && signOf(s.set, day - 1) === key) day--; return day; };
+const signCard = (after) => {
+  const away = after ? '<button class="tab" id="after" data-first>To the landings</button>' : ok(), wireAway = () => { if (after) el('after').onclick = () => show(after()); };
+  const s = game.state, key = signOf(s.set, s.day), sign = Signs[key], second = key === 'storm' && signOf(s.set, s.day - 1) === 'storm';
+  if (key !== 'storm') return { aside: true, html: `<div class="big">${svg('-6 -5 12 10', sign.art)}<div><h2>Day ${s.day}</h2><p class="aloud">${sign.says}</p></div></div><p>${sign.strikes}${key === 'fair' ? '' : ` You first saw it on day ${firstSeen(s, key)}.`}</p><div class="row">${away}</div>`, wire: wireAway };
+  const toSweep = [['home', 'At home', ['home']], ['open', 'On the open deck and the tow', ['open', 'tow']]].filter(([, , zones]) => Ids.some((id) => zones.includes(s.at[id].zone) && !(Pieces[id].people && s.worn[id])));
+  return {
+    html: `<div class="big">${svg('-6 -5 12 10', sign.art)}<div><h2>Day ${s.day}: the storm${second ? ', the second day' : ''}</h2><p class="aloud">${sign.says}</p></div></div>${Words.storm}${toSweep.length ? '<p class="small">Your hands do it: take what is lost to the strip marked "Lost", and tap a household to pencil "worn" on it. Or let one sweep of the hand do it:</p>' : ''}<div class="row">${toSweep.map(([zone, words]) => `<button class="tab" data-sweep="${zone}">${words}</button>`).join('')}<span class="far">${away}</span></div>`,
+    wire: (card) => { wireAway(); card.querySelectorAll('[data-sweep]').forEach((b) => { b.onclick = () => { act((state) => sweep(state, b.dataset.sweep)); b.disabled = true; }; }); },
+  };
+};
+const numberedCard = (n) => ({ aside: true, html: `<h2>${n}. ${Numbered[n][0]}</h2><p class="aloud">${Numbered[n][1]}</p><div class="row">${ok()}</div>` });
+const landingCard = (keys, arrived, seen) => {
+  const s = game.state, here = landingsAt(s.ship);
+  const choices = (k) => (s.landing ? '' : `<p class="row"><button class="tab" data-land="${k}">${s.turned[k] ? 'We land here' : 'We land here: turn its card over'}</button>${s.turned[k] || !here.includes(k) ? '' : `<button class="tab" data-look="${k}">Sail past to look: one day more</button>`}</p>`);
+  return {
+    html: `${seen ? `<h2>${seen}. ${Numbered[seen][0]}</h2><p class="aloud">${Numbered[seen][1]}</p>` : ''}${arrived ? `<p><b>Landing.</b> ${Words.landing}</p>` : ''}${keys.map((k) => { const l = Landings[k], up = s.turned[k]; return `<h2>${k}. ${l.name}, ${l.far}</h2><p class="aloud">${up ? l.back : l.front}</p>${choices(k)}`; }).join('')}<div class="row">${ok(arrived ? 'Not here' : 'Back to the table')}</div>`,
+    wire: (card) => {
+      card.querySelectorAll('[data-land]').forEach((b) => { b.onclick = () => { act((state) => land(state, b.dataset.land)); show(landingCard([b.dataset.land])); }; });
+      card.querySelectorAll('[data-look]').forEach((b) => { b.onclick = () => { act((state) => lookPast(state, b.dataset.look)); show(signCard(() => landingCard(here, true))); }; });
+    },
+  };
+};
+const householdCard = (id) => {
+  const h = Pieces[id], s = game.state, who = speaker(id);
+  return {
+    html: `<h2>${h.name} ${who === null ? '' : chip(who)}</h2><p>${h.squares} ${h.squares === 1 ? 'person' : 'people'}. Dear to them: ${Pieces[h.dear].name.replace(/^The /, 'the ')}.</p><p class="aloud">&ldquo;${h.says}&rdquo;</p><div class="row"><button class="tab" data-pencil="worn">${s.worn[id] ? 'Rub out "worn"' : 'Pencil "worn"'}</button><button class="tab" data-pencil="stays">${s.stays[id] ? 'They come after all' : '"We\'re staying"'}</button><span class="far">${ok()}</span></div>`,
+    wire: (card) => card.querySelectorAll('[data-pencil]').forEach((b) => { b.onclick = () => { const key = b.dataset.pencil; act((state) => { state[key][id] = !state[key][id]; return `${h.name}: ${key === 'worn' ? 'worn' : 'staying'}${state[key][id] ? '' : ', rubbed out'}`; }); closeCard(); }; }),
+  };
+};
+
+const askFire = () => show({ html: `<h2>The first fire</h2><p>Keep this sheet face down until everyone who is going has landed.</p><div class="row">${ok('Leave it face down')}<button class="tab" id="turnfire">Turn it over</button></div>`, wire: () => { el('turnfire').onclick = () => { act(() => 'The first fire is read'); show(fireCard(0)); }; } });
+const fireCard = (at, other = false) => {
+  const steps = fireSteps(game.state), step = steps[at], nav = `<div class="row"><button class="tab" data-to="1" data-first>${at === steps.length - 1 ? 'To the two numbers' : step.kind === 'thing' ? 'It has been read: next' : 'Next'}</button>${at ? '<button class="tab" data-to="-1">Back</button>' : ''}<span class="far small">${at + 1} of ${steps.length}</span></div>`;
+  const came = step.came !== other;
+  const inside = step.kind === 'thing'
+    ? `<div class="big">${svg('-10 -5 20 10', step.thing.art)}<h2>${step.thing.name}${step.thing.of ? ' <span style="color:var(--red)">&hearts;</span>' : ''}</h2></div><p>${step.reader === null || step.reader === undefined ? "Everybody's. Whoever likes reads:" : `${safe(step.reader)} reads, for ${Pieces[step.thing.of].name.replace(/^The /, 'the ')}:`}</p><p class="aloud" style="font-size:1.25em">${safe(came ? step.thing.came : step.thing.left)}</p><p class="small">(${came ? 'It came.' : 'It was left.'} <button data-other style="text-decoration:underline">${came ? 'No, it was left' : 'No, it came'}</button>)</p>`
+    : step.kind === 'last' ? `<h2>The first fire</h2><p>${step.text}</p><input id="homename" maxlength="60" placeholder="The new home's name" value="${safe(game.notes.name ?? '')}">`
+      : `<h2>The first fire</h2>${step.kind === 'opens' ? '<p><b>Somebody reads:</b></p>' : ''}<p class="${step.kind === 'opens' ? 'aloud' : ''}">${step.text}</p>${step.kind === 'opens' ? '<p>Go round the table. For each thing, whoever speaks for its household reads one line. The last four are everybody\'s; the fire is last.</p>' : ''}${step.kind === 'worn' ? `<p>${Households.filter((h) => game.state.worn[h.id]).map((h) => h.name).join(', ')}.</p>` : ''}`;
+  return {
+    html: inside + nav,
+    wire: (card) => {
+      card.querySelectorAll('[data-to]').forEach((b) => { b.onclick = () => { const to = at + Number(b.dataset.to); show(to >= steps.length ? numbersCard() : fireCard(to)); }; });
+      const turn = card.querySelector('[data-other]');
+      if (turn) turn.onclick = () => show(fireCard(at, !other));
+      if (el('homename')) el('homename').oninput = (e) => { game.notes.name = e.target.value; remember(); drawBar(); };
+    },
+  };
+};
+const numbersCard = () => {
+  const n = numbers(game.state), field = (id, value) => `<input class="n" type="number" id="${id}" value="${value}">`;
+  return {
+    html: `<h2>Two numbers, which don't add up to one score</h2><p><b>Dear things</b> brought over, of ${n.of}: <b style="font-size:1.5em">${n.dear}</b></p><p><b>The last roof's day</b>, as the table lies. Put right what isn't:</p><table><tr><td>the day of your last landing</td><td>${field('n-last', n.last)}</td></tr><tr><td>plus 30</td><td>30</td></tr><tr><td>plus 2 for each worn household</td><td>${field('n-worn', n.worn)} &times; 2</td></tr><tr><td>plus what your landing adds</td><td>${field('n-adds', n.adds)}</td></tr><tr><td>less the days printed on the things you brought</td><td>${field('n-saved', n.saved)}</td></tr></table><p style="font-size:1.3em"><b>The last roof is on day <span id="n-roof"></span>.</b></p><div class="row"><button class="tab" id="toscore" data-first>To the score sheet</button></div>`,
+    wire: () => {
+      const value = (id) => Number(el(id).value) || 0, sum = () => { const roof = value('n-last') + 30 + 2 * value('n-worn') + value('n-adds') - value('n-saved'); el('n-roof').textContent = roof; return roof; };
+      sum();
+      ['n-last', 'n-worn', 'n-adds', 'n-saved'].forEach((id) => { el(id).oninput = () => { game.notes.roof = sum(); remember(); }; });
+      el('toscore').onclick = () => show(scoreCard());
+    },
+  };
+};
+const scoreCard = () => {
+  const n = numbers(game.state), roof = game.notes.roof ?? n.roof;
+  return {
+    html: `<h2>The score sheet</h2><p>Fill it in together. Dear things: <b>${n.dear} of ${n.of}</b>. The last roof: <b>${n.last ? `day ${roof}` : 'nobody has landed yet'}</b>.</p><div class="qs">${Questions.map(([key, asks], i) => `<label for="q-${key}">${i + 1}. ${asks}</label><textarea id="q-${key}">${safe(game.notes[key] ?? '')}</textarea>`).join('')}</div><div class="row"><button class="tab" id="copyall">Copy it all, to send</button><button class="tab" id="again">Play again</button><span class="far">${ok()}</span></div><textarea id="alltext" readonly hidden style="height:9em;margin-top:.6em"></textarea>`,
+    wire: (card) => {
+      card.scrollTop = 0;
+      const grow = (box) => { box.style.height = 'auto'; box.style.height = `${box.scrollHeight + 4}px`; };
+      Questions.forEach(([key]) => { grow(el(`q-${key}`)); el(`q-${key}`).oninput = (e) => { grow(e.target); game.notes[key] = e.target.value; remember(); }; });
+      el('copyall').onclick = () => copyText(report(game), el('alltext'));
+      el('again').onclick = () => show(clearCard());
+    },
+  };
+};
+const keepCard = () => ({
+  html: `<h2>Keep the table</h2><p>${keepsHere ? 'This browser keeps the table by itself: close the page, open it again, and it lies as you left it.' : '<b>This browser does not keep the table by itself.</b> Copy it as text before you close the page.'}</p><div class="row"><button class="tab" id="copytable" data-first>Copy the table as text</button><button class="tab" id="layout">Lay out the text below</button></div><textarea id="tabletext" style="height:7em;margin-top:.6em" placeholder="Paste a copied table here to lay it out again"></textarea><div class="row"><button class="tab" id="again">Clear the table</button><span class="far"><button class="tab" data-close>Back to the table</button></span></div>`,
+  wire: () => {
+    el('copytable').onclick = () => copyText(packed(game), el('tabletext'));
+    el('layout').onclick = () => layOut(el('tabletext').value);
+    el('again').onclick = () => show(clearCard());
+  },
+});
+const layOut = (text) => {
+  const found = unpacked(text);
+  if (!found) { tell("That text isn't a whole table."); return; }
+  begin(found);
+  tell('The table lies as it was.');
+};
+const clearCard = () => ({ html: `<h2>Clear the table?</h2><p>This play goes away, with its moves and answers. Copy the score sheet first if you want to send it.</p><div class="row">${ok('No, keep it')}<button class="tab" id="clear">Clear it and lay out a new one</button></div>`, wire: () => { el('clear').onclick = () => { const names = game.state.players; game = null; try { localStorage.removeItem(Kept); } catch { keepsHere = false; } openTable(names); }; } });
+
+const begin = (found) => { game = found; cards.hidden = true; cards.innerHTML = ''; draw(); remember(); if (Object.keys(game.state.speaks).length < Households.length) show(shareCard()); };
+const openTable = (names = []) => {
+  draw();
+  let play = 'one', number = '';
+  const card = () => ({
+    html: `<h2>A new home</h2>${Words.village}<p class="small">Two to four players, all on one side, about 25 minutes. One of you shares this screen and moves the pieces; everybody talks. There is a paper table here and no computer player: you keep the rules yourselves. The others can open this page too, to read the rules at their own pace.</p><div class="names">${[0, 1, 2, 3].map((i) => `<input id="name-${i}" maxlength="14" aria-label="Player ${i + 1}" placeholder="${i ? `Player ${i + 1}, if there is one` : 'Your name'}" value="${safe(names[i] ?? '')}">`).join('')}</div><div style="margin-top:.8em">${Object.entries(Plays).map(([key, p]) => `<button class="pick paper ${play === key ? 'on' : ''}" data-play="${key}"><b>${p.name}.</b> <span class="small">${p.words}</span></button>`).join('')}</div>${play === 'more' ? `<p>The storm's number, 3 to ${LastSet}: <input class="n" id="number" type="number" min="3" max="${LastSet}" value="${number}"></p>` : ''}<div class="row"><button class="tab" id="layit">Lay it out</button><button class="tab" id="readrules">Read the rules first</button><button class="tab" id="fromtext">From a copied table</button></div><textarea id="oldtext" hidden style="height:5em;margin-top:.6em" placeholder="Paste the copied table here"></textarea>`,
+    wire: (node) => {
+      const read = () => { names = [0, 1, 2, 3].map((i) => el(`name-${i}`).value.trim()); number = el('number')?.value ?? number; };
+      node.querySelectorAll('[data-play]').forEach((b) => { b.onclick = () => { read(); play = b.dataset.play; show(card()); }; });
+      el('readrules').onclick = toggleRules;
+      el('fromtext').onclick = () => { const box = el('oldtext'); if (box.hidden) { box.hidden = false; box.focus(); } else layOut(box.value); };
+      el('oldtext').oninput = (e) => { if (unpacked(e.target.value)) layOut(e.target.value); };
+      el('layit').onclick = () => {
+        read();
+        const set = play === 'one' ? 1 : play === 'two' ? 2 : Number(number), players = names.filter(Boolean);
+        if (!Number.isInteger(set) || (play === 'more' && (set < 3 || set > LastSet))) { tell(`Say a whole number from 3 to ${LastSet}.`); return; }
+        rules.hidden = true;
+        begin({ state: fresh(play === 'two' ? 'two' : 'one', set, players.length ? players : ['Everybody']), past: [], moves: [], notes: {}, began: Date.now() });
+      };
+    },
+  });
+  show(card());
+};
+const shareCard = (last) => {
+  const s = game.state, given = Object.keys(s.speaks).length, done = given === Households.length, now = given % s.players.length;
+  if (s.players.length === 1 && !done) { for (const h of Households) s.speaks[h.id] = 0; return shareCard(last); }
+  return {
+    html: `<h2>${done ? 'Everybody has a voice' : `Share out the households, one at a time`}</h2><p>${done ? 'Each player reads aloud what theirs say.' : `${chip(now)} chooses one to speak for, and reads aloud what they say.`}</p><div class="share">${Households.map((h) => `<button class="pick paper" data-take="${h.id}" ${s.speaks[h.id] === undefined ? '' : 'disabled'}><b>${h.name}</b>, ${h.folk.length} ${s.speaks[h.id] === undefined ? '' : chip(s.speaks[h.id])}<br><span class="aloud">&ldquo;${h.says}&rdquo;</span><br><span style="color:var(--red)">&hearts;</span> ${Pieces[h.dear].name}, ${Pieces[h.dear].squares} ${Pieces[h.dear].squares === 1 ? 'square' : 'squares'}</button>`).join('')}</div><div class="row">${done ? '<button class="tab" id="start" data-first>Uncover day 1</button>' : ''}</div>`,
+    wire: (card) => {
+      card.style.width = 'min(52em, 96vw)';
+      card.querySelectorAll('[data-take]').forEach((b) => { b.onclick = () => { s.speaks[b.dataset.take] = now; remember(); draw(); show(shareCard(b.dataset.take)); }; });
+      if (el('start')) el('start').onclick = () => { game.began = Date.now(); game.moves.push({ t: Date.now(), day: 1, text: `Day 1: ${Signs[signOf(s.set, 1)].name}` }); remember(); show(signCard()); };
+    },
+  };
+};
+
+const toggleRules = () => turnRules(Rules, "On this table the first fire (sheet 5) is the button of that name above the storm, and jobs are counted beside the lower deck. Nothing stops you doing what the rules don't allow.");
+const fitted = setRoom(1920, 970);
+addEventListener('keydown', (e) => {
+  if (undoKey(e) && game && cards.hidden) undo();
+  if (e.key === 'Escape') { if (!rules.hidden) toggleRules(); else if (game && !cards.hidden && Object.keys(game.state.speaks).length === Households.length) closeCard(); }
+});
+setTable();
+const found = recall();
+if (found) begin(found); else openTable();
+</script>
+</body>
+</html>
