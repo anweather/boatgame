@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed class BellRope
 {
-    public const float Heavy = 2.6f, OutOfWater = 0.3f, HandHeaves = 1.75f, Walks = 0.46f, RunsAt = 0.75f, HeldBack = 0.36f, Quickens = 2.2f;
+    public const float Heavy = 2.6f, OutOfWater = 0.3f, HandHeaves = 1.75f, Walks = 0.6f, RunsAt = 0.75f, HeldBack = 0.36f, Quickens = 2.2f;
     public const float Longest = 46f, WearEvery = 0.5f, WearsCalm = 0.0016f, WearsSwell = 0.013f, FraysAt = 0.4f, CracksAt = 0.75f;
 
     public float paid, going, load;

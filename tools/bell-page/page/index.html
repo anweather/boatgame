@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>The diving bell</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d2a33;color:#efe6d2;font:17px/1.45 Georgia,'Iowan Old Style',serif;touch-action:none;-webkit-user-select:none;user-select:none}
+#see{position:fixed;inset:0;width:100%;height:100%;display:block}
+.off{display:none!important}
+#dark{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,transparent 0,transparent calc(var(--in,60%)*.5),#010507 var(--in,60%))}
+#aim{position:fixed;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff8;pointer-events:none;transition:all .12s}
+#aim.can{width:22px;height:22px;margin:-11px;background:none;border:2px solid #ffe9b8cc}
+#says{position:fixed;transform:translate(-50%,-100%);max-width:min(23em,76vw);text-align:center;font-size:20px;text-shadow:0 1px 3px #000c,0 0 14px #0009;pointer-events:none}
+#begin,#end{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:linear-gradient(#17465288,#071a21ee)}
+#begin{background:linear-gradient(#7fa3a8,#2d6a74 34%,#0f3a47 60%,#04141b)}
+h1{font-weight:400;font-size:clamp(34px,7vw,58px);margin:0;letter-spacing:.01em}
+p{margin:0;max-width:30em}
+button{font:inherit;color:#1c1710;background:#e9cf97;border:0;border-radius:4px;padding:12px 22px;min-width:240px;cursor:pointer}
+button:hover,button:focus-visible{background:#f8e2b0;outline:none}
+.hand{display:none;position:fixed;bottom:max(26px,env(safe-area-inset-bottom));width:84px;height:84px;min-width:0;padding:0;border-radius:50%;background:#e9cf9733;border:2px solid #e9cf9799;color:#f3e6c6;font-size:15px}
+.hand:active{background:#e9cf9788}
+#left{right:122px}#right{right:22px;bottom:86px}
+body.touch .hand{display:block}
+#trouble{position:fixed;left:0;right:0;bottom:16px;text-align:center}
+small{opacity:.75;font-size:15px}
+</style>
+</head>
+<body>
+<canvas id="see"></canvas><div id="dark"></div><div id="aim"></div><div id="says" class="off"></div>
+<button id="left" class="hand" aria-label="left hand">left</button><button id="right" class="hand" aria-label="right hand">right</button>
+<div id="begin"><h1>The diving bell</h1><p>Two below, two at the capstan, and a cord between.</p>
+<button data-mode="below">Go down, a mate on deck</button><button data-mode="above">Stay on deck, a mate below</button><button data-mode="friends" id="friends" class="off">With friends</button>
+<p><small>Walk with W A S D and look with the mouse. The two buttons are your two hands: hold to hold.</small></p></div>
+<div id="end" class="off"><p id="told"></p><button id="again">Again</button></div>
+<div id="trouble"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

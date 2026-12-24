@@ -157,7 +157,7 @@ public sealed class BellRound
     public bool Catches(int id)
     {
         var m = Man(id);
-        if (!barrel.CanCatch(m.place == BellPlace.Bell ? Bell + new Vector3(0f, 0f, 0.5f) : m.at, Bell, now)) return false;
+        if (!barrel.CanCatch(m.place == BellPlace.Bell ? Bell + new Vector3(0f, -0.2f, 0.3f) : m.at, Bell, now)) return false;
         barrel.Catch(id);
         return true;
     }

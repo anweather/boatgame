@@ -17,7 +17,7 @@ public class BellMatesTests
             above.Step(r, Dt);
             below.Step(r, Dt);
             r.Step(Dt);
-            if (step++ % 900 == 0) TestContext.Out?.WriteLine($"{r.now:0} rim {r.rim:0.0} up {r.Inside:0.0} flame {r.air.Flame:0.00} breath {below.me.body.breath:0.00} {below.me.place} {above.does} thing {below.thing} worn {r.rope.Worn:0.00} tip {r.tip:0.00} barrel {r.barrel.depth:0.0} lamp {r.lamp.state} sent {above.sent} | {r.things[0].state} {r.things[1].state} {r.things[1].at} {r.things[2].state} asks {below.called:0}");
+            if (step++ % 300 == 0) TestContext.Out?.WriteLine($"{r.now:0} rim {r.rim:0.0} up {r.Inside:0.0} flame {r.air.Flame:0.00} breath {below.me.body.breath:0.00} {below.me.place} {above.does} thing {below.thing} worn {r.rope.Worn:0.00} tip {r.tip:0.00} barrel {r.barrel.depth:0.0} lamp {r.lamp.state} sent {above.sent} | {r.things[0].state} {r.things[1].state} {r.things[1].at} {r.things[2].state} asks {below.called:0}");
         }
         int up = 0;
         foreach (var t in r.things) if (t.state == ThingIs.OnDeck) up++;

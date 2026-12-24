@@ -157,7 +157,7 @@ public sealed class MateAbove
             sent++;
             Turn(MateDoes.Waits);
         }
-        else if (b.depth < r.rim - 0.4f) Hold(BellHold.BarrelLine, 1f);
-        else if (b.depth > r.rim + 0.5f) Hold(BellHold.BarrelLine, -1f);
+        else if (b.depth < r.rim + 0.5f) Hold(BellHold.BarrelLine, 1f);
+        else if (b.depth > r.rim + 1.2f) Hold(BellHold.BarrelLine, -1f);
     }
 }

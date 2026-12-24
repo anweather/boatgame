@@ -1,11 +1,11 @@
-// A barrel of air on a second line, weighted, its hole below: the hand on deck lets it run or hauls it; it comes down beside the bell and swings with the swell; whoever is below must catch it, bring it under the rim and tip it up, and its air goes into the bell with a rush. Tipped anywhere else its air is lost. A found thing let go beside it lies in its net and goes up with it.
+// A barrel of air on a second line, weighted, its hole below: the hand on deck lets it run or hauls it; it comes down beside the bell and swings with the swell; whoever is below must catch it, and tip it up under the rim; two lines from its hose to the bell's edge lead it in below her as it passes the rim, and its air goes into the bell with a rush. Tipped anywhere else its air is lost. A found thing let go beside it lies in its net and goes up with it.
 using UnityEngine;
 
 public enum BarrelIs { Hanging, Caught }
 
 public sealed class AirBarrel
 {
-    public const float Air = 1f, Runs = 1.7f, Hauls = 1.05f, Beside = 1f, Aside = 0.9f, Swings = 0.75f, Near = 1.25f, TipsIn = 1.1f, FillsIn = 2.5f, OnDeck = -1.9f, Deepest = 38f, TornAway = 0.9f;
+    public const float Air = 1f, Runs = 1.7f, Hauls = 1.05f, Beside = 1f, Aside = 0.9f, Swings = 0.75f, Near = 1.2f, Leads = 1.1f, LeadsTo = 0.45f, TipsIn = 1.1f, FillsIn = 2.5f, OnDeck = -1.9f, Deepest = 38f, TornAway = 0.9f;
 
     public BarrelIs state;
     public int by = -1;
@@ -14,8 +14,9 @@ public sealed class AirBarrel
 
     public Vector3 At(Vector3 bell, float now)
     {
-        float swell = BellSea.Swell(now), going = Mathf.Clamp01(depth / 4f);
-        return new Vector3(bell.x + Aside + going * Swings * swell * Mathf.Sin(now * 0.9f), -depth, bell.z + Beside + going * Swings * swell * (0.5f + 0.5f * Mathf.Sin(now * 1.17f)));
+        float swell = BellSea.Swell(now), going = Mathf.Clamp01(depth / 4f), under = depth + bell.y;
+        float led = bell.y > -1f ? 1f : Mathf.Lerp(1f, LeadsTo, Mathf.Clamp01(under / Leads));
+        return new Vector3(bell.x + Aside * led + going * Swings * swell * Mathf.Sin(now * 0.9f), -depth, bell.z + Beside * led + going * Swings * swell * (0.5f + 0.5f * Mathf.Sin(now * 1.17f)));
     }
 
     public bool CanCatch(Vector3 hand, Vector3 bell, float now) => state == BarrelIs.Hanging && (hand - At(bell, now)).magnitude <= Near;

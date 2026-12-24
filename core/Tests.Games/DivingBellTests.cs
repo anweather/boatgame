@@ -269,7 +269,9 @@ public class DivingBellTests
     {
         var r = At(20f);
         var m = Rider(r);
-        r.barrel.depth = 20f;
+        r.barrel.depth = 19f;
+        Assert.IsFalse(r.Catches(1), "it is still outside, above the rim");
+        r.barrel.depth = 20.7f;
         Assert.IsTrue(r.Catches(1));
         Run(r, 2f);
         Assert.AreEqual(AirBarrel.Air, r.barrel.air, 0.001f, "held but not tipped, it keeps its air");
