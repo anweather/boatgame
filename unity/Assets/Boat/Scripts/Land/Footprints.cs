@@ -41,7 +41,7 @@ public class Footprints : MonoBehaviour
     float[] heights = new float[0];
     Vector3[] velocities = new Vector3[0];
     readonly PrintQuads quads = new();
-    static readonly int NowId = Shader.PropertyToID("_PrintNow"), LifeId = Shader.PropertyToID("_PrintLife"), FadesId = Shader.PropertyToID("_PrintFades"), WashesId = Shader.PropertyToID("_PrintWashes");
+    static readonly int NowId = Shader.PropertyToID("_PrintNow"), LifeId = Shader.PropertyToID("_PrintLife"), FadesId = Shader.PropertyToID("_PrintFades"), WashesId = Shader.PropertyToID("_PrintWashes"), BlownId = Shader.PropertyToID("_PrintBlown"), SmoothedId = Shader.PropertyToID("_PrintSmoothedIn");
     public int Rebuilt { get; private set; }
 
     void OnEnable()
@@ -68,6 +68,8 @@ public class Footprints : MonoBehaviour
         Book.most = most;
         float now = GameClock.Time;
         float dt = GameClock.Step;
+        var wind = theSea.InScene;
+        if (RunningSandStep.On && wind != null) Book.blown += RunningSand.Running(wind.weather.WindSpeed) * dt;
         seen.Clear();
         var me = Crews.Here;
         if (me != null) Walk(Mine, me.transform.position, !me.Aboard && !me.Swimming && !me.InAir && !me.Diving, now, dt);
@@ -94,6 +96,8 @@ public class Footprints : MonoBehaviour
             material.SetFloat(LifeId, life);
             material.SetFloat(FadesId, fades);
             material.SetFloat(WashesId, washes);
+            material.SetFloat(BlownId, Book.blown);
+            material.SetFloat(SmoothedId, RunningSand.SmoothedIn);
             var rp = new RenderParams(material) { worldBounds = mesh.bounds, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false, layer = gameObject.layer };
             DrawsTold.Tell("footprints", rp, mesh, 0, 1);
             Graphics.RenderMesh(rp, mesh, 0, Matrix4x4.identity);
@@ -178,7 +182,7 @@ public class Footprints : MonoBehaviour
         foreach (var p in Book.prints)
         {
             if (p.sand <= 0f || soft != null && soft.Shows(p.at)) continue;
-            quads.Add(p.at, p.forward, p.up, length, width, 0.012f, p.left, new Color(1f, 1f, 1f, p.sand), new Vector2(p.made, float.IsNaN(p.taken) ? -1f : p.taken));
+            quads.Add(p.at, p.forward, p.up, length, width, 0.012f, p.left, new Color(p.blown, 1f, 1f, p.sand), new Vector2(p.made, float.IsNaN(p.taken) ? -1f : p.taken));
         }
         mesh.Clear();
         mesh.SetVertices(quads.verts);

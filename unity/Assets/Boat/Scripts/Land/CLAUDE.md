@@ -973,3 +973,7 @@ A making step's new code that needs Unity (a mesh, `Bounds`, a texture, `GameClo
 by squares of 32 m, three levels and a cross-fade; its trunks are `SolidTrunks` under their own number (4), so every copy of
 the game in a crew starts with the same switch. `Land.shader`'s `_WaysWorn` (0 but on these) ruts the roads and blows sand over them.
 - **Light through the leaves (#1122):** each stand hands its kind's crown and share to `Boat/Forest Tree` by `LeafGrowthShown.Put` (nothing without `-leaf-light`); a new stand must too, or its plants stay dark against the sun.
+- **Dry sand that runs in the wind (#1731, `-running-sand`, off):** the rule `RunningSand`, what shelters the sand `SandShelter` (a small map round the eye, laid from
+  `RunningSandStepMade.StandsOn`: rocks, driftwood, the cay's logs, huts), the look `Shaders/RunningSand.hlsl` in `Land.shader`'s pass under its own word `SAND_RUNS`, turned on by
+  `LooksCompiled.Sand` only while a gust passes 7 m/s and the detail is not low. Its numbers `SandFrom`, `SandWhole` and `SandWraps` are the rule's (`RunningSandTests`). Blown sand smooths
+  footprints over (`FootprintBook.blown`, `SandPatch`'s Wash) and is heard (`Sound/SandHeard`). Films: `tools/sea-bench/README.md`, `--sand`.

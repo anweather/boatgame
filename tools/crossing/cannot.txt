@@ -20,3 +20,4 @@ Kit/PaintingFile.cs reads and writes files, and a page has none of its own
 City/Game/HomeVillageShapes.cs is begun on a worker's thread as the game starts (LowWork) and waited for, and a page has one thread
 MadeIslands/LitHomes.cs asks the island maker's whole ground and its sites (LINQ over them), which has not crossed
 MadeIslands/TrailFinds.cs asks the island maker's whole ground and its growth (LINQ over them), which has not crossed
+Land/Raising/RunningSandStepMade.cs a step of raising an island: it reads what the other steps made of it (RocksStep, PlantsStep, the village's huts), none of which the turner takes yet

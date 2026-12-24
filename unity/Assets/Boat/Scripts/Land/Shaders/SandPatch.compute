@@ -1,4 +1,4 @@
-// Soft sand (SandPatch.cs, SandPatchPlan, B209): the live square of sand round a player, each texel how far the sand stands above (or below) the beach's own ground and that ground's height. Shift moves the square with the player, keeping what stays inside it and taking the rest from the lasting squares behind; Keep writes the square into a lasting square; Stamp presses one touch into it; Settle lets any slope steeper than sand stands slump (Settle into the next, then Copy back); Wash smooths what the sea stands on back toward the beach.
+// Soft sand (SandPatch.cs, SandPatchPlan, B209): the live square of sand round a player, each texel how far the sand stands above (or below) the beach's own ground and that ground's height. Shift moves the square with the player, keeping what stays inside it and taking the rest from the lasting squares behind; Keep writes the square into a lasting square; Stamp presses one touch into it; Settle lets any slope steeper than sand stands slump (Settle into the next, then Copy back); Wash smooths what the sea stands on back toward the beach, and by a strong wind the shallow marks in dry sand (#1731).
 #pragma kernel Shift
 #pragma kernel Keep
 #pragma kernel Stamp
@@ -30,6 +30,7 @@ float4 _StampA, _StampB, _StampC;
 int4 _From;
 
 float _Talus, _Flow, _Smooth;
+float4 _Blown;
 Texture2D<float> _WetSand;
 float4 _WetRect;
 
@@ -183,11 +184,11 @@ void Wash(uint3 id : SV_DispatchThreadID)
     if ((int)id.x >= n || (int)id.y >= n) return;
     float2 here = _Patch[id.xy];
     if (abs(here.x) < 1e-5) return;
-    if (_WetRect.w < 0.5) return;
     float2 uv = (WorldOf(id.xy) - _WetRect.xy) * _WetRect.z;
-    if (any(uv < 0.0) || any(uv > 1.0)) return;
-    float since = _WetSand.SampleLevel(sampler_LinearClamp, uv, 0);
-    if (since < 0.0 || since > 0.35) return;
-    here.x *= _Smooth;
+    bool mapped = _WetRect.w >= 0.5 && all(uv >= 0.0) && all(uv <= 1.0);
+    float since = mapped ? _WetSand.SampleLevel(sampler_LinearClamp, uv, 0) : -1.0;
+    bool washed = since >= 0.0 && since <= 0.35, dry = since < 0.0 || since > 60.0;
+    if (!washed && !(dry && _Blown.x < 1.0 && abs(here.x) < _Blown.y)) return;
+    here.x *= washed ? _Smooth : _Blown.x;
     _Patch[id.xy] = here;
 }

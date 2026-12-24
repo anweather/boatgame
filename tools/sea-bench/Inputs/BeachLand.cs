@@ -112,6 +112,7 @@ public static class BeachLand
         Reefs(plan, shore, inland, High);
         Bed(island, plan);
         Maps(island, plan);
+        SandLaid.Keep(folder, RunningSandStep.StandsOn(island));
         var at = plan.centre + shore;
         if (cay != null)
         {
