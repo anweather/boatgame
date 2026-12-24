@@ -14,6 +14,13 @@ The game: a co-op sailing game in Unity for the user and their friends; the user
 - What the user does: `docs/play/before-you-press-release.md`. Open: the yes after ten minutes of play, and "Punchy" (written permission for this game, and the name in the credits).
 - **"Merge it" from the user** means step 7 of `docs/play/next-release-steps.md`: the PC merges `release/0.0.14` into `main`, rehearses with `release.mjs alpha --dry-run`; then **only the user** runs `node tools/make/release.mjs alpha`. That word comes before every other work.
 
+**From the PC's final report (15:48), for whoever does step 7:**
+- **Not run on Windows for the last commits: the Editor's own tests** (last at 07:39 that day; the Mac ran all 57 classes green on the same commit). Run them once on `release/0.0.14` as part of "merge it".
+- Green: setup, start, uninstall, update, a save from 0.0.13, a friend's saves closed in every way, the first day, two friends by code with voices, five of seven two-player runs. The two red ones (joining, leave) are red only by the pennant's measure. Three planned kinds (chart, handback, skips) and the Debug page's jumps were not tried. The 24 golden views were looked at, not compared with the approved set.
+- Two tests were loosened that morning (the calf 11 m, the long neck's head 1.7 m).
+- What a friend may notice: rows of light dots on rock at a low sun far from home (mended since, not in 0.0.14), clouds beside a high sun plain white with cut edges, 23 s for the first start after setup, single long frames under heavy load.
+- On the PC 0.0.14 takes 3.3 to 4.3 ms a picture where 0.0.13 took 2.4 to 3.8 (2560x1440, two thirds of the size, and low detail).
+
 ## 2. In the Mac's test: the evening's round, 52 pieces, not green yet
 
 `develop` is 24a59c3b5 since 15:03: the friends' version and the sky by the newer compiler for good. At two thirds of the picture's size (what a weak machine draws) all twelve places on the Mac are as quick as 0.0.13 or quicker, for the first time (storm near 37.7 ms for 40.0). At full size the deck, the village and the dock by night are still slower; nobody has looked for why.
@@ -84,4 +91,6 @@ One builder at a time, Opus, a short brief that points at an issue or at this pa
 - Tasks filed today: #1751 (the world moves with the crew), #1752 (the count limits), #1753 (a friend goes ahead into a city), #1754 (three holes in the Door), #1755 (three faults of light).
 - The curator's tools and the pages' sources lie in the research clone, `.cache/curator/` (not in git): note.py writes one file onto any branch; unpack.sh, webtest.mjs and wt/line2.sh test a page on the PC's card; burn/, board/, cities/, flowpage/ build four of the pages.
 - Asked and not answered: whether to refresh the board "Where we are going" once a day; the speed of 0.0.14 (asked three times on 24 December; the numbers are good now); the other islands of the eight.
+- **On the PC, may go once the user says yes** (some tens of gigabytes; look first): unity\Builds\three-cities, three-cities-last-build and dawn; the clones boatgame-w-dev and boatgame-w-seen; %LOCALAPPDATA%\Temp\pcnext; the branches pick/next-release, pick/first-minutes, pick/far-runs, old/trial-story, chore/1647-numbers-on-the-pc. Two removals a safety check refused: unity\Builds\saves\prof1\*, and in "The game this morning" one .bat and two logs. Never the user's saves, play-0.0.14, play-the-cities or release-0.0.14-build.
+- On the PC's screen stood a Windows Security question about files Microsoft Defender would send to Microsoft: the user's alone.
 - A daily cloud task counts the backlog at 07:45 ("Backlog growth"). All jobs of the curator's own session end with it.
