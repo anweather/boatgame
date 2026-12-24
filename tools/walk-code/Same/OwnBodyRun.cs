@@ -125,6 +125,16 @@ public static class OwnBodyRun
         }
     }
 
+    static void Hangs(List<float> all, BodyNumbers n)
+    {
+        var s = new BodyState();
+        for (int i = 0; i < 900; i++)
+        {
+            all.Add((float)OwnHang.Step(n, s, new Vector3(1.2f, 0.1f * Mathf.Sin(i * 0.05f), 0.4f), new Vector3(0.1f, 0f, 0.2f), i < 450, 0.05f, 0.6f, i % 200 != 0, i % 50 > 3, 1f, 1f / 60f));
+            foreach (float v in new[] { s.at.x, s.at.y, s.at.z, s.haul, s.moving }) all.Add(v);
+        }
+    }
+
     static void Climbs(List<float> all, bool felt)
     {
         var line = new ClimbLine(new Vector3(3f, 1f, 2f), new Vector3(3.2f, 5.4f, 2.5f), new Vector3(0.3f, 0f, 1f), 0.5f, new Vector3(3f, 1f, 1.4f), new Vector3(3.2f, 5.4f, 3f));
@@ -154,6 +164,7 @@ public static class OwnBodyRun
             Dives(all, n);
             Rests(all, n);
             Slides(all, n);
+            Hangs(all, n);
         }
     }
 }

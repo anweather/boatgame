@@ -5,30 +5,21 @@ public partial class Sailor
     bool Hang(ISea sea, Vector2 move, float dt)
     {
         var on = HangingOn;
-        if (on == null || (!held[0] && !held[1]))
+        if (on == null)
         {
-            HangingOn = null;
             Climb = 0f;
             return false;
         }
         var grip = on.transform.TransformPoint(HangAt);
         float water = sea.Here ? sea.HeightAt(grip) : grip.y;
-        float need = SailorDeeds.ClimbNeeds(on.design.awash, climbRaft, climbHull, sea.Here ? sea.Weather.windStrength : 0f);
-        bool hauling = SailorDeeds.Hauling(held, move);
-        Climb = SailorDeeds.Climbed(Climb, hauling, dt, need);
-        if (Climb >= 1f)
+        var now = OwnHang.Step(Numbers, own, grip, on.transform.position, on.design.awash, water, sea.Here ? sea.Weather.windStrength : 0f, held[0], held[1], move.y, dt);
+        if (now != OwnHang.Now.Hangs)
         {
             HangingOn = null;
-            Climb = 0f;
-            Board(on, grip);
-            return true;
+            if (now == OwnHang.Now.Aboard) Board(on, grip);
+            return now == OwnHang.Now.Aboard;
         }
-        at = SailorDeeds.HangingAt(grip, SailorDeeds.Outward(grip, on.transform.position), water, headAbove, standHeight, Climb);
-        Swimming = true;
-        Under = 0f;
-        floatAt = water;
         CouldBoard = on;
-        moving = SailorDeeds.Moving(moving, hauling ? 1f : 0f, dt);
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
         return true;
     }

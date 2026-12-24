@@ -13,7 +13,7 @@ public sealed class BodyState
     public int restingAt = -1;
     public float bodyYaw, lowered, backBy, restLowered;
     public Vector3 pace;
-    public float offGround, askedJump = Long, climbedTo;
+    public float offGround, askedJump = Long, climbedTo, haul;
     public float floatAt, under, breath = 1f, settledWater;
     public bool leapt;
 

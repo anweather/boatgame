@@ -1,5 +1,5 @@
 // The body that walks: a person 0.3 m wide and 1.7 m tall against the triangles that are drawn and the ground under them. It steps up what is no higher than a knee, stops at the edge of a drop taller than itself unless it jumps, is held off by anything between knee and crown, falls where nothing holds it, swims, climbs out on to a low edge, and is set back on the last ground it stood on if it ever drops out of the world. No drawing here, so that its tests can walk it.
-import { BodyState$, ClimbLine$, LadderWalk$, OneBody$, KnockedDown$, OwnDeck$, OwnDive$, OwnFall$, OwnRest$, OwnSwim$, OwnWalk$, OwnWalk_Seen$, Rest$, SailorSums$, TownStride$, Vector2$ } from './rules.js';
+import { BodyState$, ClimbLine$, LadderWalk$, OneBody$, KnockedDown$, OwnDeck$, OwnDive$, OwnFall$, OwnHang$, OwnRest$, OwnSwim$, OwnWalk$, OwnWalk_Seen$, Rest$, SailorSums$, TownStride$, Vector2$ } from './rules.js';
 import { Unit } from './town.js';
 import { at3 } from './words.js';
 
@@ -175,7 +175,7 @@ export class Body {
     this.home = null;
     this.going = [0, 0];
     this.looks = 0;
-    this.raft = this.aboard = null;
+    this.raft = this.aboard = this.grip = null;
     this.wish = { x: 0, y: 0 };
     this.own = BodyState$.fresh();
     this.knocked = KnockedDown$.fresh();
@@ -412,6 +412,21 @@ export class Body {
     this.stride.Settled();
   }
 
+  hangs(dt, dx, dz, far, n) {
+    const { own, raft } = this, [x, , z] = raft.inside(this.at), on = [Math.max(-raft.half, Math.min(raft.half, x)), 0, Math.max(-raft.long / 2, Math.min(raft.long / 2, z))];
+    const near = Math.hypot(x - on[0], z - on[2]) < (this.grip ? 0.7 : 0.5) && own.under < 0.3, grip = raft.world(this.grip ?? on), to = [raft.middle[0] - this.at[0], raft.middle[2] - this.at[2]], pushes = far > 1e-6 && dx * to[0] + dz * to[1] > 0, away = far > 1e-6 && !pushes;
+    if (!near || away || !(this.grip || pushes)) return void (this.grip = null);
+    this.grip ??= on;
+    own.at = at3(this.at);
+    const now = OwnHang$.Step(n, own, at3(grip), at3(raft.middle), true, this.water, 0, true, true, pushes ? 1 : 0, dt);
+    this.at = [own.at.x, own.at.y, own.at.z];
+    if (now === 2) {
+      this.grip = null;
+      this.boards(raft);
+    }
+    return true;
+  }
+
   leaves(way, by) {
     const { own, aboard } = this, f = own.feet;
     this.aboard = null;
@@ -484,6 +499,7 @@ export class Body {
 
   swum(dt, dx, dz, leaps, n) {
     const { own } = this, [x0, , z0] = this.at, far = Math.hypot(dx, dz);
+    if (this.raft && this.hangs(dt, dx, dz, far, n)) return;
     if (far) this.slides(dx, dz, n.stepUp);
     const held = far && (leaps || Math.hypot(this.at[0] - x0, this.at[2] - z0) < far * 0.2);
     if (this.stride.Hauls(!!held, leaps ? 1 : dt) && this.climbs(dx, dz)) return;

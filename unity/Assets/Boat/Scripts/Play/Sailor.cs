@@ -157,8 +157,6 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public bool Aboard => boat != null;
 
     [Header("Getting aboard, and off")]
-    [Tooltip("Seconds to haul yourself aboard alone from the water: a raft (awash), and a boat with sides; each wind strength adds a quarter.")]
-    public float climbRaft = 2.5f, climbHull = 5f;
     [Tooltip("Seconds a crew mate must pull to have a swimmer aboard.")]
     public float pullFor = 0.7f;
     [Tooltip("A jump off a boat's edge toward a dock, the shore or another boat: how far ahead such a place is looked for (m).")]
@@ -166,7 +164,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public Boat HangingOn { get; private set; }
     public Vector3 HangAt { get; private set; }
-    public float Climb { get; private set; }
+    public float Climb { get => own.haul; private set => own.haul = value; }
     public bool Diving { get => own.diving; private set => own.diving = value; }
     public Vector3 DiveWay => own.diveSpeed.sqrMagnitude > 1e-4f ? own.diveSpeed.normalized : Vector3.down;
     public IMate CouldHelp { get; private set; }

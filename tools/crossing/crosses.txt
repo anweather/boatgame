@@ -334,6 +334,7 @@ Play/OneBody.cs
 Play/OwnDeck.cs
 Play/OwnDive.cs
 Play/OwnFall.cs
+Play/OwnHang.cs
 Play/OwnRest.cs
 Play/OwnRungs.cs
 Play/OwnSwim.cs

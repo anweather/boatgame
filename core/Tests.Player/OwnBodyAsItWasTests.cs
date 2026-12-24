@@ -560,4 +560,46 @@ public class OwnBodyAsItWasTests
         }
         Assert.That(Math.Min(slid / 10, over), Is.GreaterThan(10), $"slid {slid} steps, went over {over} times");
     }
+
+    [Test]
+    public void Hanging_on_to_a_boat_is_as_it_was()
+    {
+        var n = OneBody.Numbers(false);
+        var dice = new Dice(31);
+        int aboard = 0, let = 0;
+        var s = new BodyState();
+        float climb = 0f, moving = 0f, wind = 0f, forward = 0f;
+        bool awash = true, left = true, right = true;
+        for (int i = 0; i < Steps * 4; i++)
+        {
+            float dt = dice.In(0.004f, 0.05f), water = 0.3f * Mathf.Sin(i * 0.04f);
+            if (i % 150 == 0) (awash, wind, forward) = (dice.One(2), dice.In(0f, 2f), dice.In(-0.2f, 1.6f));
+            (left, right) = (!dice.One(20), !dice.One(20));
+            Vector3 boat = new(1f, 0.2f, 3f), grip = boat + new Vector3(1.2f, dice.In(-0.3f, 0.4f), 0.5f);
+            var was = OwnHang.Now.Hangs;
+            var at = s.at;
+            if (!left && !right) (was, climb) = (OwnHang.Now.LetGo, 0f);
+            else
+            {
+                float need = (awash ? 2.5f : 5f) * (1f + 0.25f * wind);
+                bool hauling = left && right && forward > 0.3f;
+                climb = hauling ? climb + dt / need : Mathf.Max(0f, climb - dt * 0.6f);
+                if (climb >= 1f) (was, climb) = (OwnHang.Now.Aboard, 0f);
+                else
+                {
+                    var outward = (new Vector3(grip.x - boat.x, 0f, grip.z - boat.z)).normalized;
+                    float eye = Mathf.Max(water + 0.16f, grip.y - 0.25f) + climb * 0.75f;
+                    at = new Vector3(grip.x, eye - 1.6f, grip.z) + outward * Mathf.Lerp(0.4f, 0.1f, climb);
+                    moving = Mathf.Lerp(moving, hauling ? 1f : 0f, 1f - Mathf.Exp(-dt / 0.25f));
+                }
+            }
+            Assert.That(OwnHang.Step(n, s, grip, boat, awash, water, wind, left, right, forward, dt), Is.EqualTo(was), $"step {i}");
+            Same(s.at, at, $"at, step {i}");
+            Same(s.haul, climb, $"the haul, step {i}");
+            Same(s.moving, moving, $"the limbs, step {i}");
+            if (was == OwnHang.Now.Aboard) aboard++;
+            if (was == OwnHang.Now.LetGo) let++;
+        }
+        Assert.That(Math.Min(aboard, let), Is.GreaterThan(3), $"aboard {aboard} times, let go {let}");
+    }
 }
