@@ -53,6 +53,7 @@ public sealed class TownInWorld : MonoBehaviour
     IEnumerator<int> laying;
     OverTheEdge edge;
     TownLift lift;
+    TownHeard heard;
     Bollard post;
     float nextLit, laidFrom, dark;
     static GUIStyle named;
@@ -179,6 +180,7 @@ public sealed class TownInWorld : MonoBehaviour
         }
         TownWalk.Here = InTown;
         TownWalk.Ground = at => land.Height(at.x - Corner.x, at.z - Corner.z) + Corner.y;
+        heard = TownInEarshot.Of(o.place.key, Corner, o.town.lamps.rooms, lift);
     }
 
     void OnDestroy()
@@ -188,6 +190,7 @@ public sealed class TownInWorld : MonoBehaviour
         TownWalk.Here = null;
         TownWalk.Ground = null;
         if (Sounds.LandBetween == LandBetween) Sounds.LandBetween = null;
+        TownInEarshot.Gone(heard);
     }
 
     static float LandBetween(Vector3 ear, Vector3 from) => InTown(ear) ? Instance.land.LandBetween(ear - Instance.Corner, from - Instance.Corner, Sounds.ShelterStep) : 0f;

@@ -93,7 +93,7 @@ public class PlacesSound : MonoBehaviour
             }
             if (surfFar != far) Voices.Reaches(surf[i], SurfLine.Near, far);
             surf[i].source.transform.position = new Vector3(p.at.x, sea.level + 0.5f, p.at.y);
-            surf[i].source.volume = Mathf.Clamp01(p.share * landBetween[i] * SurfHeard.Volume(Crash(p.at, s), open) * EarLevels.Of("Surf"));
+            surf[i].source.volume = Mathf.Clamp01(p.share * landBetween[i] * EarsHeard.Reaches.sea * SurfHeard.Volume(Crash(p.at, s), open) * EarLevels.Of("Surf"));
             surf[i].source.pitch = RecordedParts.Pitch(SurfHeard.Pitch(open));
             lows[i].cutoffFrequency = SurfHeard.LowCut(open);
         }
@@ -212,7 +212,7 @@ public class PlacesSound : MonoBehaviour
         }
         for (int k = 0; k < RainOn.Count; k++)
         {
-            float loud = Mathf.Clamp01(rainOn.loud[k] * Truly.RainOnThings * EarLevels.Of("Rain"));
+            float loud = Mathf.Clamp01(rainOn.loud[k] * EarsHeard.Reaches.sky * Truly.RainOnThings * EarLevels.Of("Rain"));
             if (rains[k] == null)
             {
                 if (loud < 0.004f) continue;

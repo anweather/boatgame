@@ -169,8 +169,14 @@ into one of 26 clips that go round (`TouchSounds`; 3.4 MB, and the bank 11 MB as
 `../../../../../docs/research/sound/223.md`; `core/Tests.Sound/HandsAndFeetTests`. Nobody has judged it by ear.
 
 **A place that knows its wind:** `WindByShape` (plain) says from the shape round one how hard it blows there; `TownNow.air`, `over` and `from` carry it, and a town's
-sound may come with it (`air`), with the drop (`over`), by the height one stands at (`high`), or fall round one (`scattered`). A town that says none of it is as before. Only the
-walking page hands a wind over so far: `../../../../../docs/design/cities/peak/sound.md`; `core/Tests.Sound/WindByShapeTests`.
+sound may come with it (`air`), with the drop (`over`), by the height one stands at (`high`), or fall round one (`scattered`). A town that says none of it is as before. The
+walking page hands a wind over (`../../../../../docs/design/cities/peak/sound.md`), and in play `City/Game/TownInEarshot`; `core/Tests.Sound/WindByShapeTests`.
+
+**The new cities in play (brief 414):** the same `TownSound`, a list a city (`Resources/TownSound/<place>.json`), laid by `node tools/sound/in-play/lay.mjs <place>` from its web page's
+clips and `tools/sound/in-play/<place>.json`, never by hand. `TownHeard` may say more than rooms: `reach`, `grey` (a cloud round one: nothing far is heard), `lit` and `light`, `gone` and
+`stirred` (the lift). A clip is held only while heard (`TownBank`), cut on a worker, streamed when a second or longer: never unpack a bank on the main thread. `TownHeard.Outside` says how much
+of the sea, the open wind and the sky reaches such a place; `TownHeard.Under` what a step falls on. Hear it with no Unity: `node tools/sound/in-play/hear.mjs [place] [spot] [--out <folder>]`;
+levels, sides, clips and memory: `node --test tools/sound/in-play/in-play.test.mjs`. What to listen for: `../../../../../docs/design/studies/414-the-cities-heard/README.md`.
 
 ## As a module (R25)
 

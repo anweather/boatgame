@@ -2,69 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// What a town sounds like to whoever stands in it (-town-sound): the town's sounds as plain data (Resources/TownSound/<town>.json: what, where, how high, at which hours, a loop or strokes and how often, how loud and how far), and which of them can be heard from where the ears are at this moment of the clock, how loud, how dull behind a wall, and which stroke of each. Plain sums on the clock and the seed, the same on every machine. A place that knows its wind (WindByShape) hands over how hard it blows where one stands, from where, and how much is nothing underfoot: a sound with `air` comes with that wind, one with `over` with the drop, one with `high` by how high one stands; strokes `scattered` round one fall about so far off. The walk page (tools/walk-page) hears by this very file, turned to JavaScript by tools/walk-code.
-public sealed class TownSounds
-{
-    public sealed class Clip
-    {
-        public string file;
-        public double loopFrom, loopLong;
-        public double[][] takes;
-        public bool Loops => takes == null;
-    }
-
-    public sealed class Sound
-    {
-        public string name, clip, place, walks;
-        public double[][] at, line, hours, high;
-        public double[][][] paths;
-        public double[] bout, pitch, wet, air;
-        public double scattered, near, far, steep = 1.0, level, every, loose, pace, rests = -1.0, when = double.NaN;
-        public bool wind, stirred, over;
-        public int Spots => at?.Length ?? paths?.Length ?? 1;
-    }
-
-    public string town;
-    public int seed;
-    public readonly Dictionary<string, Clip> clips = new();
-    public readonly List<Sound> sounds = new();
-
-    static double[] Row(object v) => ((List<object>)v).Select(Convert.ToDouble).ToArray();
-
-    static double[][] Rows(object v) => ((List<object>)v).Select(Row).ToArray();
-
-    public static TownSounds Read(string text)
-    {
-        var o = (Dictionary<string, object>)PlainJson.Read(text);
-        var t = new TownSounds { town = (string)o["town"], seed = Convert.ToInt32(o["seed"]) };
-        foreach (var kv in (Dictionary<string, object>)o["clips"])
-        {
-            var c = (Dictionary<string, object>)kv.Value;
-            var clip = new Clip { file = (string)c["file"] };
-            if (c.TryGetValue("takes", out var takes)) clip.takes = Rows(takes);
-            else (clip.loopFrom, clip.loopLong) = (Row(c["loop"])[0], Row(c["loop"])[1]);
-            t.clips[kv.Key] = clip;
-        }
-        foreach (var item in (List<object>)o["sounds"])
-        {
-            var s = (Dictionary<string, object>)item;
-            double N(string k, double usual) => s.TryGetValue(k, out var v) ? Convert.ToDouble(v) : usual;
-            string W(string k) => s.TryGetValue(k, out var v) ? (string)v : null;
-            double[] L(string k) => s.TryGetValue(k, out var v) ? Row(v) : null;
-            double[][] LL(string k) => s.TryGetValue(k, out var v) ? Rows(v) : null;
-            t.sounds.Add(new Sound
-            {
-                name = W("name"), clip = W("clip"), place = W("place"), walks = W("walks"),
-                at = LL("at"), line = LL("line"), hours = LL("hours"), high = LL("high"), paths = s.TryGetValue("paths", out var paths) ? ((List<object>)paths).Select(Rows).ToArray() : null,
-                bout = L("bout"), pitch = L("pitch"), wet = L("wet"), air = L("air"),
-                scattered = N("scattered", 0.0), near = N("near", 0.0), far = N("far", 0.0), steep = N("steep", 1.0), level = N("level", 0.0), every = N("every", 0.0), loose = N("loose", 0.0), pace = N("pace", 0.0), rests = N("rests", -1.0), when = N("when", double.NaN),
-                wind = s.ContainsKey("wind"), stirred = s.ContainsKey("stirred"), over = s.ContainsKey("over"),
-            });
-        }
-        return t;
-    }
-}
-
+// What a town sounds like to whoever stands in it (-town-sound): the town's sounds as plain data (Resources/TownSound/<town>.json: what, where, how high, at which hours, a loop or strokes and how often, how loud and how far), and which of them can be heard from where the ears are at this moment of the clock, how loud, how dull behind a wall, and which stroke of each. Plain sums on the clock and the seed, the same on every machine. A place that knows its wind (WindByShape) hands over how hard it blows where one stands, from where, and how much is nothing underfoot: a sound with `air` comes with that wind, one with `over` with the drop, one with `high` by how high one stands; strokes `scattered` round one fall about so far off. While a cloud goes through the town (`grey`) what is near is heard and nothing far, the wind is wrapped, and a sound with a `grey` of its own comes with it or goes; one with `lit` comes with the light of the day where a place has its hour of it, and one whose place is the light goes where that light lies. The walk page (tools/walk-page) hears by this very file, turned to JavaScript by tools/walk-code.
 public sealed class TownShape
 {
     public readonly struct Room
@@ -105,8 +43,8 @@ public struct TownNow
 {
     public double clock, hour, wet, stirred;
     public double? evening, air;
-    public double over;
-    public double[] from;
+    public double over, grey, lit;
+    public double[] from, light;
     public int jumps;
 }
 
@@ -132,7 +70,7 @@ public struct TownVoice
 public static class TownHearing
 {
     public const int Most = 12, Salted = 97;
-    public const double WallDulls = 0.75, DoorDulls = 0.35, Ahead = 0.25, Quietest = 0.004, AirUnknown = 0.5, WindOff = 2.0;
+    public const double WallDulls = 0.75, DoorDulls = 0.35, Ahead = 0.25, Quietest = 0.004, AirUnknown = 0.5, WindOff = 2.0, GreyFrom = 12.0, GreyTo = 38.0, GreyWraps = 0.55;
 
     static double Clamp(double v) => Math.Max(0.0, Math.Min(1.0, v));
 
@@ -174,10 +112,23 @@ public static class TownHearing
         return rows[rows.Length - 1][1];
     }
 
+    static double Eased(double v)
+    {
+        double c = Clamp(v);
+        return c * c * (3.0 - 2.0 * c);
+    }
+
+    public static double InTheGrey(double grey, double d) => 1.0 - Clamp(grey) * Eased((d - GreyFrom) / (GreyTo - GreyFrom));
+
+    static double Between(double[] ends, double at) => ends == null ? 1.0 : ends[0] + (ends[1] - ends[0]) * Clamp(at);
+
+    static double Comes(TownSounds.Sound s, TownNow now) => Between(s.wet, now.wet) * Between(s.grey, now.grey) * Between(s.lit, now.lit);
+
     static double Blown(TownSounds.Sound s, TownNow now)
     {
         double share = s.over ? now.over : 1.0;
         if (s.air == null) return share;
+        share *= 1.0 - GreyWraps * Clamp(now.grey);
         double air = now.air is { } a ? a : AirUnknown;
         return share * Clamp((air - s.air[0]) / (s.air[1] - s.air[0]));
     }
@@ -281,7 +232,7 @@ public static class TownHearing
         long own = i * Salted + spot;
         var path = s.paths?[spot];
         double on = path != null ? Far(path[0], path[1]) / s.pace : s.bout != null ? s.bout[0] : 0.0, round = on > 0.0 ? on + (s.rests >= 0.0 ? s.rests : s.bout[1]) : 0.0;
-        double share = ShareAt(s.hours, now.hour) * (s.wet != null ? s.wet[0] + (s.wet[1] - s.wet[0]) * now.wet : 1.0) * (s.stirred ? now.stirred : 1.0) * there;
+        double share = ShareAt(s.hours, now.hour) * Comes(s, now) * (s.stirred ? now.stirred : 1.0) * there;
         int half = town.clips[s.clip].takes.Length >> 1;
         double low = s.pitch != null ? s.pitch[0] : 0.95, high = s.pitch != null ? s.pitch[1] : 1.06;
         for (long k = (long)Math.Floor(from / s.every) - 1; k * s.every <= to; k++)
@@ -319,8 +270,9 @@ public static class TownHearing
         return s.air == null || now.from == null ? ear : new[] { ear[0] + now.from[0] * WindOff, ear[1] + now.from[1] * WindOff, ear[2] + now.from[2] * WindOff };
     }
 
-    static double[] PlaceOf(TownSounds town, TownSounds.Sound s, int spot, TownStroke stroke, double[] ear, int cap, TownShape shape)
+    static double[] PlaceOf(TownSounds town, TownSounds.Sound s, int spot, TownStroke stroke, double[] ear, int cap, TownShape shape, double[] light)
     {
+        if (s.place == "light") return light;
         if (s.at != null) return s.at[spot];
         if (s.line != null) return NearestOn(s.line, ear);
         if (s.paths != null)
@@ -344,9 +296,9 @@ public static class TownHearing
         {
             var s = town.sounds[i];
             bool round = s.place == "round", open = round || s.place == "canopy";
-            var at = round ? Round(town, s, i * Salted + spot, struck, ear, now) : PlaceOf(town, s, spot, struck ?? default, ear, cap, shape);
+            var at = round ? Round(town, s, i * Salted + spot, struck, ear, now) : PlaceOf(town, s, spot, struck ?? default, ear, cap, shape, now.light);
             if (at == null) return;
-            double loud = s.level * share * (struck?.loud ?? 1.0) * (open ? round ? 1.0 : under : Fall(s.near, s.far, Far(at, ear), s.steep)) * (s.wind ? WindAt(now.clock) : 1.0) * Blown(s, now);
+            double off = Far(at, ear), loud = s.level * share * (struck?.loud ?? 1.0) * (open ? round ? 1.0 : under : Fall(s.near, s.far, off, s.steep) * InTheGrey(now.grey, off)) * (s.wind ? WindAt(now.clock) : 1.0) * Blown(s, now);
             if (loud < Quietest) return;
             double dull = open ? indoors ? 0.75 : 0.0 : Dulled(shape, ear, at);
             bool together = !indoors && cap >= 0 && !open && Flat(at[0] - shape.canopies[cap][0], at[2] - shape.canopies[cap][2]) < shape.canopies[cap][3];
@@ -372,7 +324,7 @@ public static class TownHearing
             {
                 if (clip.Loops)
                 {
-                    Add(i, spot, null, ShareAt(s.hours, now.hour) * (s.wet != null ? s.wet[0] + (s.wet[1] - s.wet[0]) * now.wet : 1.0) * there);
+                    Add(i, spot, null, ShareAt(s.hours, now.hour) * Comes(s, now) * (s.stirred ? now.stirred : 1.0) * there);
                     continue;
                 }
                 double lasts = clip.takes.Max(t => t[1]) * 1.3;

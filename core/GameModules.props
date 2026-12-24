@@ -2311,8 +2311,10 @@
     <GameModuleFile Include="$(Game)Sound/TouchMixer.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TouchPieces.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Touches.cs"                                     Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/TownBank.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TownHearing.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TownOrLiving.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/TownSounds.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Truly.cs"                                       Module="sound" />
     <GameModuleFile Include="$(Game)Sound/VoicesMade.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WalkersHeard.cs"                                Module="sound" />

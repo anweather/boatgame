@@ -923,6 +923,7 @@
     <Compile Include="$(Game)Sound/Muffle.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/SurfHeard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/TownHearing.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/TownSounds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/WindByShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/CaveEcho.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/CaveRecipes.cs" Link="Game/%(Filename)%(Extension)" />
@@ -936,6 +937,7 @@
     <Compile Include="$(Game)Sound/NeverTwice.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/EndlessRun.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/HeldSamples.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/TownBank.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/OneShotSizes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/Truly.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/SamplesAhead.cs" Link="Game/%(Filename)%(Extension)" />

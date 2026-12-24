@@ -83,6 +83,23 @@ public static class PeakWays
         return best;
     }
 
+    const float StepsOff = 0.35f, Level = 0.9f;
+
+    public static bool OnBoards(Vector3 feet)
+    {
+        foreach (var d in Decks)
+            if (feet.x >= d.x0 && feet.x <= d.x1 && feet.z >= d.z0 && feet.z <= d.z1 && Mathf.Abs(feet.y - d.high) < Level) return true;
+        float best = StepsOff;
+        bool boards = false;
+        foreach (var w in All)
+        {
+            float off = Near(w, feet, out float floor) - w.half;
+            if (off >= best || Mathf.Abs(floor - feet.y) > Level) continue;
+            (best, boards) = (off, w.footing is not (PeakFooting.Rock or PeakFooting.Hewn));
+        }
+        return boards;
+    }
+
     public static float Clear(Vector3 p)
     {
         float most = -9f;

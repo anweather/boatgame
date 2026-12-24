@@ -34,6 +34,10 @@ public sealed class PlaceLift
         return Rise * (1f - (u < slow ? First * (u / slow) : First + (1f - First) * Soft((u - slow) / (1f - slow))));
     }
 
+    const float Between = 0.1f, Quickest = 20.5f;
+
+    public static float Hurries(float seconds) => Mathf.Clamp01((Down(seconds) - Down(seconds + Between)) / (Between * Quickest));
+
     public static float Sway(float seconds, float down) => Swings * Mathf.Sin(seconds * SwingsAt) * Mathf.Min(1f, down / StillAt);
 
     public Vector3 BasketAt(float seconds)

@@ -35,6 +35,22 @@ public class SoundHeldTests
         Assert.Less(most, 80.0);
     }
 
+    const double ACity = 26.0, ItsShortOnes = 5.0;
+
+    [Test, Description("A city with a list of its own (TownSound) has no sea and no living bank with it; what any one of its spots holds is measured by tools/sound/in-play/in-play.test.mjs (MostHeld).")]
+    public void ANewCityHoldsNoMoreThanATownAtItsQuay()
+    {
+        double rings = OneShotSizes.All.Sum(s => s.seconds * s.many) * Noise.Rate * 4.0 / Mb, touch = Kept(TouchPieces.Length / (double)Noise.Rate);
+        double takes = Enum.GetValues(typeof(EarSound)).Cast<EarSound>().GroupBy(s => SeaTakes.Of(s).bank).Sum(g => Kept(SeaTakes.Of(g.First()).lengths.Sum() / (double)Noise.Rate));
+        double weather = Loops(RecordedParts.RainLight, RecordedParts.RainHeavy, RecordedParts.Surf, RecordedParts.Fire), places = Loops(RecordedParts.Places) + Kept(WoodRecipes.Needles.seconds);
+        Assert.Less(rings + OneShotKept.Megabytes + touch + takes + weather + places + ACity + ItsShortOnes, 80.0);
+        foreach (string list in new[] { "peak-hanging" })
+        {
+            var town = TownSounds.Read(File.ReadAllText(Path.Combine(Root(), "TownSound", list + ".json")));
+            Assert.Less(town.clips.Values.Where(c => !c.Loops).SelectMany(c => c.takes).Where(t => t[1] < 1.0).Sum(t => t[1]) * Noise.Rate * 4.0 / Mb, ItsShortOnes + 2.5, list);
+        }
+    }
+
     [Test]
     public void TheBanksAreUnderTwentyFiveMegabytesInTheBuild()
     {

@@ -158,6 +158,16 @@ public static class Voices
         if (clip != null) Object.Destroy(clip);
     }
 
+    const float RingsOut = 4f;
+
+    public static void LetGo(AudioClip clip)
+    {
+        if (clip == null) return;
+        endless.Remove(clip);
+        data.Remove(clip);
+        Object.Destroy(clip, RingsOut);
+    }
+
     static AudioSource Free(int matter)
     {
         for (int k = 0; k < pool.Length; k++) busy[k] = pool[k].isPlaying;
