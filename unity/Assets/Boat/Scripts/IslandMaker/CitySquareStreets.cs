@@ -179,7 +179,7 @@ public static class CitySquareStreets
         {
             var q = new Vector2(p.x, p.z);
             if ((q - first).magnitude < CitySquares.ApartFromEnds || (q - last).magnitude < CitySquares.ApartFromEnds) continue;
-            if (CityStreetSurface.Nearest(line, q, out _, out _) < 2f * half) return true;
+            if (CityStreetCrossings.Nearest(line, q, out _, out _) < 2f * half) return true;
         }
         return false;
     }

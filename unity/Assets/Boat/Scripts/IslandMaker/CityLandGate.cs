@@ -84,7 +84,7 @@ internal sealed class CityLandGate
         {
             float l = (q - inside).magnitude;
             if (l >= length) continue;
-            if (!lines.TryGetValue(street, out var line)) lines[street] = line = CityStreetSurface.Line(street);
+            if (!lines.TryGetValue(street, out var line)) lines[street] = line = CityStreetCrossings.Line(street);
             var (edge, square) = SquareOff(line, street.way.halfWidth, q, inside);
             if (!Walkable(edge, square, run, i) || !Walkable(square, inside, run, i)) continue;
             length = l;
@@ -151,7 +151,7 @@ internal sealed class CityLandGate
 
     static (Vector2 edge, Vector2 square) SquareOff(List<Vector2> line, float half, Vector2 on, Vector2 toward)
     {
-        CityStreetSurface.Nearest(line, on, out int seg, out var foot);
+        CityStreetCrossings.Nearest(line, on, out int seg, out var foot);
         var along = line.Count > 1 ? (line[seg + 1] - line[seg]).normalized : Vector2.right;
         var normal = new Vector2(-along.y, along.x);
         if (Vector2.Dot(toward - foot, normal) < 0f) normal = -normal;

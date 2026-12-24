@@ -28,7 +28,7 @@ public static class CityMeetings
 
     public static List<Meeting> Find(CityPlan plan, List<CityStreet> majors)
     {
-        var lines = majors.ConvertAll(CityStreetSurface.Line);
+        var lines = majors.ConvertAll(CityStreetCrossings.Line);
         var spots = new List<Vector2>();
         for (int i = 0; i < majors.Count; i++)
             for (int j = 0; j < majors.Count; j++)
@@ -37,11 +37,11 @@ public static class CityMeetings
                 float both = majors[i].way.halfWidth + majors[j].way.halfWidth + CityRoads.JoinWithin;
                 foreach (var e in new[] { lines[i][0], lines[i][lines[i].Count - 1] })
                 {
-                    float d = CityStreetSurface.Nearest(lines[j], e, out _, out var foot);
+                    float d = CityStreetCrossings.Nearest(lines[j], e, out _, out var foot);
                     if (d <= both) spots.Add((e + foot) * 0.5f);
                 }
                 if (j > i)
-                    foreach (var (at, _) in CityStreetSurface.Crossings(lines[i], lines[j])) spots.Add(at);
+                    foreach (var (at, _) in CityStreetCrossings.Crossings(lines[i], lines[j])) spots.Add(at);
             }
         float marketReach = plan.marketRadius + CityMajors.MarketReach;
         var market = new List<Vector2>();
@@ -76,7 +76,7 @@ public static class CityMeetings
     public static Meeting MeetingAt(List<CityStreet> streets, Vector2 at)
     {
         var m = new Meeting { at = at };
-        ReadArms(m, streets, streets.ConvertAll(CityStreetSurface.Line), ArmsOut);
+        ReadArms(m, streets, streets.ConvertAll(CityStreetCrossings.Line), ArmsOut);
         return m;
     }
 
@@ -86,7 +86,7 @@ public static class CityMeetings
         for (int i = 0; i < majors.Count; i++)
         {
             var line = lines[i];
-            if (CityStreetSurface.Nearest(line, m.at, out _, out _) > m.spread + majors[i].way.halfWidth + CityRoads.JoinWithin) continue;
+            if (CityStreetCrossings.Nearest(line, m.at, out _, out _) > m.spread + majors[i].way.halfWidth + CityRoads.JoinWithin) continue;
             for (int k = 1; k < line.Count; k++)
             {
                 float d0 = (line[k - 1] - m.at).magnitude, d1 = (line[k] - m.at).magnitude;

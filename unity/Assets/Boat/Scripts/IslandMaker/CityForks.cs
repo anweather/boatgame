@@ -19,7 +19,7 @@ public static class CityForks
         {
             this.plan = plan;
             majors = CityMeetings.Majors(plan);
-            lines = majors.ConvertAll(CityStreetSurface.Line);
+            lines = majors.ConvertAll(CityStreetCrossings.Line);
             meetings = CityMeetings.Find(plan);
             market = meetings.Find(m => m.atMarket);
             if (market == null)
@@ -70,7 +70,7 @@ public static class CityForks
                     if (d.sqrMagnitude < 1f || Vector2.Dot(d.normalized, (end - before).normalized) < 0f || (end - plan.market).magnitude < apart) continue;
                     bool dead = true;
                     for (int j = 0; j < lines.Count && dead; j++)
-                        if (j != i && CityStreetSurface.Nearest(lines[j], end, out _, out _) <= majors[i].way.halfWidth + majors[j].way.halfWidth + CityRoads.JoinWithin + CityMeetings.Gather) dead = false;
+                        if (j != i && CityStreetCrossings.Nearest(lines[j], end, out _, out _) <= majors[i].way.halfWidth + majors[j].way.halfWidth + CityRoads.JoinWithin + CityMeetings.Gather) dead = false;
                     if (dead) found.Add((d.magnitude, end));
                 }
                 float run = 0f, length = 0f, next = JoinEndClear;
@@ -104,21 +104,21 @@ public static class CityForks
         {
             var seg = new List<Vector2> { from, to };
             foreach (var line in lines)
-                foreach (var (at, _) in CityStreetSurface.Crossings(seg, line))
+                foreach (var (at, _) in CityStreetCrossings.Crossings(seg, line))
                     if ((at - to).magnitude > CityMeetings.Gather) return false;
             float run = (to - from).magnitude;
             for (float t = 0f; t < run - (CityMeetings.Gather + CityMeetings.ArmsOut); t += JoinStep)
             {
                 var p = from + (to - from) * (t / run);
                 for (int i = 0; i < lines.Count; i++)
-                    if (CityStreetSurface.Nearest(lines[i], p, out _, out _) < 2f * majors[i].way.halfWidth + CityRoads.JoinWithin) return false;
+                    if (CityStreetCrossings.Nearest(lines[i], p, out _, out _) < 2f * majors[i].way.halfWidth + CityRoads.JoinWithin) return false;
             }
             return true;
         }
 
         public static bool Square(List<Vector2> line, Vector2 at, Vector2 toward)
         {
-            CityStreetSurface.Nearest(line, at, out int seg, out _);
+            CityStreetCrossings.Nearest(line, at, out int seg, out _);
             var t = (line[Mathf.Min(seg + 1, line.Count - 1)] - line[seg]).normalized;
             var d = (toward - at).normalized;
             return Mathf.Abs(Vector2.Dot(d, t)) <= Mathf.Cos(CityMeetings.SquareLeast * Mathf.Deg2Rad);

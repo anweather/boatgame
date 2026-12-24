@@ -108,7 +108,7 @@ public static class CityHooks
         {
             if (p.type.floating || p.type.role == BuildingRole.House || p.type.role == BuildingRole.PoorHouse) continue;
             var front = p.at + p.front * (p.depth * 0.5f);
-            if (CityStreetSurface.Nearest(was, front, out _, out _) > reach || CityStreetSurface.Nearest(now, front, out _, out _) <= reach) continue;
+            if (CityStreetCrossings.Nearest(was, front, out _, out _) > reach || CityStreetCrossings.Nearest(now, front, out _, out _) <= reach) continue;
             if (!plan.streets.Exists(o => o != s && o.way.Nearest(front, out _) <= o.way.halfWidth + CityRoads.FrontWithin)) return true;
         }
         return false;

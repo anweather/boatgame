@@ -99,7 +99,7 @@ internal sealed class CityMending
         var inside = new bool[points.Count];
         bool any = false;
         foreach (var b in plan.streets)
-            if (b != a && CityStreetLines.Drawn(b) && GivesWay(a, b)) any |= MarkInside(inside, points, CityStreetSurface.HalfOf(a), CityStreetLines.Flat(b), CityStreetSurface.HalfOf(b));
+            if (b != a && CityStreetLines.Drawn(b) && GivesWay(a, b)) any |= MarkInside(inside, points, CityStreetCrossings.HalfOf(a), CityStreetLines.Flat(b), CityStreetCrossings.HalfOf(b));
         if (!any) return;
         var pieces = Outside(points, corner, inside, out float metres);
         pieces.RemoveAll(p => p.Count < 2 || CityStreetLines.Length(p) < CityPlans.LeastStreet);
@@ -140,7 +140,7 @@ internal sealed class CityMending
         for (int k = 0; k < points.Count; k++)
         {
             if (inside[k] || box.Beyond(points[k], hb + ha + AlongBeside)) continue;
-            float d = CityStreetSurface.Nearest(lb, points[k], out int seg, out var foot);
+            float d = CityStreetCrossings.Nearest(lb, points[k], out int seg, out var foot);
             if (d > hb + ha + AlongBeside) continue;
             if ((foot - lb[0]).magnitude <= ha + hb || (foot - lb[lb.Count - 1]).magnitude <= ha + hb) continue;
             var dir = points[Mathf.Min(points.Count - 1, k + 1)] - points[Mathf.Max(0, k - 1)];
@@ -197,7 +197,7 @@ internal sealed class CityMending
             {
                 var b = plan.streets[j];
                 if (j == i || !CityStreetLines.Drawn(b) || !GivesWay(a, b)) continue;
-                foreach (var (at, _) in CityStreetSurface.Crossings(CityStreetLines.Flat(a), CityStreetLines.Flat(b)))
+                foreach (var (at, _) in CityStreetCrossings.Crossings(CityStreetLines.Flat(a), CityStreetLines.Flat(b)))
                     if (!InAPlace(at, a.way.halfWidth) && Split(a, b, at)) break;
             }
         }
@@ -206,7 +206,7 @@ internal sealed class CityMending
     bool Split(CityStreet a, CityStreet b, Vector2 at)
     {
         var la = CityStreetLines.Flat(a);
-        CityStreetSurface.Nearest(la, at, out int seg, out var foot);
+        CityStreetCrossings.Nearest(la, at, out int seg, out var foot);
         var first = la.GetRange(0, seg + 1);
         first.Add(foot);
         var second = new List<Vector2> { foot };
@@ -228,7 +228,7 @@ internal sealed class CityMending
 
     bool Half(CityStreet a, List<Vector2> line, CityStreet b, List<Vector2> lb, out List<Vector2> laid)
     {
-        float ha = CityStreetSurface.HalfOf(a), hb = CityStreetSurface.HalfOf(b);
+        float ha = CityStreetCrossings.HalfOf(a), hb = CityStreetCrossings.HalfOf(b);
         laid = null;
         if (CityStreetLines.Length(line) <= hb + ha + CitySquareEnds.Least) return true;
         laid = CitySquareEnds.Onto(line, lb, ha, hb, Clear, out _);
@@ -245,7 +245,7 @@ internal sealed class CityMending
         var b = EndsOn(a, e);
         if (b == null) return;
         var lb = CityStreetLines.Flat(b);
-        if (CitySquareEnds.Already(la, lb, CityStreetSurface.HalfOf(b)))
+        if (CitySquareEnds.Already(la, lb, CityStreetCrossings.HalfOf(b)))
         {
             said.already++;
             return;
@@ -264,7 +264,7 @@ internal sealed class CityMending
 
     void Squared(CityStreet a, List<Vector2> la, bool start, CityStreet b, List<Vector2> lb)
     {
-        float ha = CityStreetSurface.HalfOf(a), hb = CityStreetSurface.HalfOf(b);
+        float ha = CityStreetCrossings.HalfOf(a), hb = CityStreetCrossings.HalfOf(b);
         var laid = CitySquareEnds.Onto(la, lb, ha, hb, Clear, out bool across);
         if (laid == null)
         {
@@ -290,8 +290,8 @@ internal sealed class CityMending
         float bestOff = float.MaxValue;
         foreach (var b in plan.streets)
         {
-            if (b == a || !CityStreetLines.Drawn(b) || new LineBox(b.way.points).Beyond(e, CityStreetSurface.HalfOf(b) + CityStreetSurface.GapReach)) continue;
-            float off = CityStreetSurface.Nearest(CityStreetLines.Flat(b), e, out _, out _) - CityStreetSurface.HalfOf(b);
+            if (b == a || !CityStreetLines.Drawn(b) || new LineBox(b.way.points).Beyond(e, CityStreetCrossings.HalfOf(b) + CityStreetSurface.GapReach)) continue;
+            float off = CityStreetCrossings.Nearest(CityStreetLines.Flat(b), e, out _, out _) - CityStreetCrossings.HalfOf(b);
             if (off > CityStreetSurface.GapReach) continue;
             if (best != null && !(off < bestOff - RankSlack || off < bestOff + RankSlack && b.rank < best.rank || off < bestOff && b.rank == best.rank)) continue;
             bestOff = off;
@@ -300,12 +300,12 @@ internal sealed class CityMending
         return best;
     }
 
-    bool MeetsAt(CityStreet a, CityStreet b, Vector2 e, Vector2 itsEnd) => (itsEnd - e).magnitude <= CityStreetSurface.HalfOf(b) + CityStreetSurface.HalfOf(a) && !Between(a, b, e, itsEnd);
+    bool MeetsAt(CityStreet a, CityStreet b, Vector2 e, Vector2 itsEnd) => (itsEnd - e).magnitude <= CityStreetCrossings.HalfOf(b) + CityStreetCrossings.HalfOf(a) && !Between(a, b, e, itsEnd);
 
     bool Between(CityStreet a, CityStreet b, Vector2 p, Vector2 q)
     {
         var mid = (p + q) * 0.5f;
-        return plan.streets.Exists(c => c != a && c != b && CityStreetLines.Drawn(c) && c.way.Nearest(mid, out _) < CityStreetSurface.HalfOf(c));
+        return plan.streets.Exists(c => c != a && c != b && CityStreetLines.Drawn(c) && c.way.Nearest(mid, out _) < CityStreetCrossings.HalfOf(c));
     }
 
     bool Mitred(CityStreet a, List<Vector2> la, bool aReversed, CityStreet b, List<Vector2> lb, bool bReversed, bool both)
@@ -323,7 +323,7 @@ internal sealed class CityMending
             mid = dB;
             m = lb[0];
         }
-        float h = Mathf.Max(CityStreetSurface.HalfOf(a), CityStreetSurface.HalfOf(b));
+        float h = Mathf.Max(CityStreetCrossings.HalfOf(a), CityStreetCrossings.HalfOf(b));
         float stub = h * Mathf.Tan(Mathf.Min(bend, 80f) * 0.5f * Mathf.Deg2Rad) + CitySquareEnds.StubPast;
         if (!ToTheMitre(a, la, m, -mid, stub, out var na)) return false;
         List<Vector2> nb = null;
@@ -345,7 +345,7 @@ internal sealed class CityMending
         laid = CityStreetLines.CutFromEnd(line, stub * 2f + (line[line.Count - 1] - m).magnitude + CitySquareEnds.StubPast);
         laid.Add(m + back * stub);
         laid.Add(m);
-        float half = CityStreetSurface.HalfOf(s), length = CityStreetLines.Length(laid);
+        float half = CityStreetCrossings.HalfOf(s), length = CityStreetLines.Length(laid);
         return length >= half + CitySquareEnds.Least && Clear(laid, length - stub * 4f, half);
     }
 
@@ -354,7 +354,7 @@ internal sealed class CityMending
         said.kept++;
         string line = $"{CityStreetLines.Named(a)} at {e.x - plan.market.x:0},{e.y - plan.market.y:0} onto {CityStreetLines.Named(b)}: {why}";
         said.left.Add(line);
-        float hb = CityStreetSurface.HalfOf(b), ha = CityStreetSurface.HalfOf(a);
+        float hb = CityStreetCrossings.HalfOf(b), ha = CityStreetCrossings.HalfOf(a);
         float d = CityStreetLines.Off(lb, e, out var foot, out var n);
         var edge = foot + n * Mathf.Min(d, hb);
         stuck.Add(((e + edge) * 0.5f, Mathf.Max(ha, hb) + (e - edge).magnitude * 0.5f + CityJoins.JointPad, line));

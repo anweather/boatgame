@@ -6,7 +6,7 @@ public static class CityStreetLines
 {
     internal static bool Editable(CityStreet s) => s.kind != CityStreetKind.Bridge && !s.cut && !s.island && s.way.points.Count >= 2;
 
-    internal static bool Drawn(CityStreet s) => CityStreetSurface.Drawn(s);
+    internal static bool Drawn(CityStreet s) => CityStreetCrossings.Drawn(s);
 
     internal static List<Vector2> Flat(CityStreet s)
     {
@@ -49,7 +49,7 @@ public static class CityStreetLines
 
     internal static float Off(List<Vector2> b, Vector2 p, out Vector2 foot, out Vector2 normal)
     {
-        float d = CityStreetSurface.Nearest(b, p, out int seg, out foot);
+        float d = CityStreetCrossings.Nearest(b, p, out int seg, out foot);
         var along = (b[seg + 1] - b[seg]).normalized;
         normal = new Vector2(-along.y, along.x);
         if (Vector2.Dot(p - foot, normal) < 0f) normal = -normal;

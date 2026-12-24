@@ -92,7 +92,7 @@ public static class CitySquares
         near.Sort((a, b) => a.way.Nearest(plan.quay, out _).CompareTo(b.way.Nearest(plan.quay, out _)));
         var at = plan.quay;
         float least = float.MaxValue;
-        foreach (var p in CityStreetSurface.Line(near[0]))
+        foreach (var p in CityStreetCrossings.Line(near[0]))
             if ((p - plan.quay).magnitude < least && (p - plan.market).magnitude > plan.marketRadius + Most(plan))
             {
                 least = (p - plan.quay).magnitude;
@@ -196,11 +196,11 @@ public static class CitySquares
         if (!plan.Rules.Squares) return 0;
         plan.places ??= new CityPlaces.Said();
         var streets = Streets(plan);
-        var lines = streets.ConvertAll(CityStreetSurface.Line);
+        var lines = streets.ConvertAll(CityStreetCrossings.Line);
         int laid = 0;
         for (int i = 0; i < lines.Count; i++)
             for (int j = i + 1; j < lines.Count; j++)
-                foreach (var (at, _) in CityStreetSurface.Crossings(lines[i], lines[j]))
+                foreach (var (at, _) in CityStreetCrossings.Crossings(lines[i], lines[j]))
                 {
                     if (OnADisc(plan, at, 0f)) continue;
                     var m = CityMeetings.MeetingAt(streets, at);

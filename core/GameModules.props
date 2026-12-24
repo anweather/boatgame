@@ -757,6 +757,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/CitySquares.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityStandings.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityStreet.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityStreetCrossings.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityStreetEnds.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityStreetLevel.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityStreetLines.cs"                       Module="islandmaker" />
@@ -831,7 +832,10 @@
     <GameModuleFile Include="$(Game)IslandMaker/IslandShore.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandsKept.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/JoinedGroups.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/KeptCatalogs.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/KeptGraph.cs"                             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/KeptGraphReader.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/KeptGraphWriter.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/KeptLand.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LineBox.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/MadeIslandsSwitch.cs"                     Module="islandmaker" />

@@ -46,10 +46,10 @@ public class CitySquaresTests
             Assert.IsNotNull(held, $"the meeting of {string.Join(", ", m.arms.Select(a => a.street.name ?? a.street.rank.ToString()))} at {m.at - plan.market} is no square");
         }
         var streets = CitySquares.Streets(plan);
-        var lines = streets.ConvertAll(CityStreetSurface.Line);
+        var lines = streets.ConvertAll(CityStreetCrossings.Line);
         for (int i = 0; i < lines.Count; i++)
             for (int j = i + 1; j < lines.Count; j++)
-                foreach (var (at, _) in CityStreetSurface.Crossings(lines[i], lines[j]))
+                foreach (var (at, _) in CityStreetCrossings.Crossings(lines[i], lines[j]))
                     Assert.IsTrue(CitySquares.OnADisc(plan, at, 0f), $"{streets[i].name} crosses {streets[j].name} at {at - plan.market}, in no square");
         foreach (var q in squares)
         {
@@ -69,7 +69,7 @@ public class CitySquaresTests
         foreach (var s in plan.streets)
         {
             if (s.kind == CityStreetKind.Bridge || plan.waterfront.Exists(e => e.street == s)) continue;
-            var line = CityStreetSurface.Line(s);
+            var line = CityStreetCrossings.Line(s);
             foreach (var (at, r) in discs)
             {
                 float off = Off(line, at);

@@ -18,7 +18,7 @@ public static class CityPlaceThings
         {
             var streets = plan.streets.FindAll(s => s.kind != CityStreetKind.Bridge && s.way.points.Count > 1);
             var round = new CityMeetings.Meeting { at = place.at, spread = place.radius };
-            CityMeetings.ReadArms(round, streets, streets.ConvertAll(CityStreetSurface.Line), place.radius + 1f);
+            CityMeetings.ReadArms(round, streets, streets.ConvertAll(CityStreetCrossings.Line), place.radius + 1f);
             foreach (var a in round.arms) arms.Add(a.bearing);
         }
         arms.Sort();

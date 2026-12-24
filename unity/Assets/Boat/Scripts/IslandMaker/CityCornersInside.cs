@@ -168,7 +168,7 @@ public static class CityCornersInside
                 var dir = (lo[Mathf.Min(keepFrom + 1, lo.Count - 1)] - meet).normalized;
                 Off(whole, meet, out var along);
                 float degrees = Mathf.Min(Vector2.Angle(dir, along), Vector2.Angle(dir, -along));
-                if (degrees < MeetAngle) squares.Add((meet, CityStreetSurface.HalfOf(o) + CityStreetSurface.HalfOf(c.first) + CityJoins.JointPad, o.rank == RoadRank.Lane && c.first.rank == RoadRank.Lane ? CityJoins.LaneJoint : CityJoins.Joint, $"{CityStreetLines.Named(o)} ends on {CityStreetLines.Named(c.first)} at {degrees:0} degrees, where the corner outside the wall was cut inside it"));
+                if (degrees < MeetAngle) squares.Add((meet, CityStreetCrossings.HalfOf(o) + CityStreetCrossings.HalfOf(c.first) + CityJoins.JointPad, o.rank == RoadRank.Lane && c.first.rank == RoadRank.Lane ? CityJoins.LaneJoint : CityJoins.Joint, $"{CityStreetLines.Named(o)} ends on {CityStreetLines.Named(c.first)} at {degrees:0} degrees, where the corner outside the wall was cut inside it"));
                 if (keepFrom > 0 || meet != e)
                 {
                     var line = new List<Vector2> { meet };

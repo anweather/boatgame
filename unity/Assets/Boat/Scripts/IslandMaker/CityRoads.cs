@@ -245,7 +245,7 @@ public static class CityRoads
             float most = float.MaxValue;
             foreach (var s in groups[g])
             {
-                var line = CityStreetSurface.Line(s);
+                var line = CityStreetCrossings.Line(s);
                 for (int k = 0; k < line.Count; k += JoinEvery)
                 {
                     var p = line[k];

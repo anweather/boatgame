@@ -36,9 +36,9 @@ public static class CityJoins
                 bool sliver = m.degrees < CityStreetSurface.SquareLeast && !m.squared && !m.ends;
                 bool crossing = !m.end && !m.squared;
                 if (!sliver && !crossing) continue;
-                changed |= Lay(plan, said, m.at, CityStreetSurface.HalfOf(m.street) + CityStreetSurface.HalfOf(m.other) + JointPad, m.street.rank == RoadRank.Lane && m.other.rank == RoadRank.Lane ? LaneJoint : Joint, $"{CityStreetLines.Named(m.street)} {(m.end ? "ends on" : "crosses")} {CityStreetLines.Named(m.other)} at {m.degrees:0} degrees");
+                changed |= Lay(plan, said, m.at, CityStreetCrossings.HalfOf(m.street) + CityStreetCrossings.HalfOf(m.other) + JointPad, m.street.rank == RoadRank.Lane && m.other.rank == RoadRank.Lane ? LaneJoint : Joint, $"{CityStreetLines.Named(m.street)} {(m.end ? "ends on" : "crosses")} {CityStreetLines.Named(m.other)} at {m.degrees:0} degrees");
             }
-            foreach (var g in surface.gaps) changed |= Lay(plan, said, g.at, CityStreetSurface.HalfOf(g.street) + g.metres + JointPad, g.street.rank == RoadRank.Lane ? LaneJoint : Joint, $"{CityStreetLines.Named(g.street)} ends {g.metres:0.0} m short");
+            foreach (var g in surface.gaps) changed |= Lay(plan, said, g.at, CityStreetCrossings.HalfOf(g.street) + g.metres + JointPad, g.street.rank == RoadRank.Lane ? LaneJoint : Joint, $"{CityStreetLines.Named(g.street)} ends {g.metres:0.0} m short");
             foreach (var patch in Patches(surface.OverlapCells()))
                 foreach (var ball in Balls(patch, JointMost - JointPad)) changed |= Cover(plan, said, ball);
         }

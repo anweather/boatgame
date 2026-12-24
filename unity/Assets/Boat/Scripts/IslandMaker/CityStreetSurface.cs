@@ -4,8 +4,7 @@ using UnityEngine;
 // A city plan's streets as play lays them, seen from above (C84): each street a ribbon as wide as its way along its points sampled every Step, its sides square to its line there (CityPaving's ribbon, triangle for triangle), rasterised on a grid of Cell, the market's circle (its square, laid after the streets meet) and the small squares where they meet, the plots, open plots and greens beside them; where two streets' surfaces lie on one another by more than Seam (Overlap; the island's own paths on one another apart), each meeting of a street's end with another street or two streets crossing and its angle (a Sliver where it is under SquareLeast degrees off the other, no square is laid over it and the two do not meet end to end), and each end whose middle comes within GapReach of another street's surface, or of the street it meets at its corners, with bare ground between (a Gap; a house between is a dead end, and a wider street handing over to a narrower one end to end has shoulders, not a gap); the widths by rank as laid and as seen (the surface across a street's middle at every point, other streets' surfaces counted).
 public sealed class CityStreetSurface
 {
-    public const float Seam = 0.05f, Cell = 0.5f, Step = 2f, Margin = 20f, SquareLeast = 60f, GapReach = 10f, Touch = 0.75f, MeetReach = 1.5f;
-
+    public const float Seam = 0.05f, Cell = 0.5f, Margin = 20f, SquareLeast = 60f, GapReach = 10f, Touch = 0.75f, MeetReach = 1.5f;
     public readonly CityPlan plan;
     public readonly List<CityStreet> streets = new();
     public readonly Vector2 origin;
@@ -32,15 +31,11 @@ public sealed class CityStreetSurface
     public readonly List<Meeting> meetings = new();
     public readonly List<Gap> gaps = new();
 
-    public static bool Drawn(CityStreet s) => s.kind != CityStreetKind.Bridge && s.way.points.Count >= 2;
-
-    public static float HalfOf(CityStreet s) => Mathf.Max(0.6f, s.way.halfWidth);
-
     public CityStreetSurface(CityPlan plan)
     {
         this.plan = plan;
         foreach (var s in plan.streets)
-            if (Drawn(s)) streets.Add(s);
+            if (CityStreetCrossings.Drawn(s)) streets.Add(s);
         var lo = new Vector2(float.MaxValue, float.MaxValue);
         var hi = new Vector2(float.MinValue, float.MinValue);
         foreach (var s in streets)
@@ -73,29 +68,6 @@ public sealed class CityStreetSurface
         Meet();
     }
 
-    public static List<Vector2> Line(CityStreet s)
-    {
-        var pts = s.way.points;
-        var line = new List<Vector2> { new(pts[0].x, pts[0].z) };
-        for (int i = 1; i < pts.Count; i++)
-        {
-            var a = new Vector2(pts[i - 1].x, pts[i - 1].z);
-            var b = new Vector2(pts[i].x, pts[i].z);
-            int n = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / Step));
-            for (int j = 1; j <= n; j++) line.Add(Vector2.Lerp(a, b, j / (float)n));
-        }
-        return line;
-    }
-
-    public static (Vector2 l, Vector2 r) Sides(List<Vector2> line, int i, float half)
-    {
-        var dir = (i + 1 < line.Count ? line[i + 1] : line[i]) - (i > 0 ? line[i - 1] : line[i]);
-        if (dir.sqrMagnitude < 1e-6f) dir = Vector2.up;
-        dir.Normalize();
-        var side = new Vector2(dir.y, -dir.x);
-        return (line[i] - side * half, line[i] + side * half);
-    }
-
     public int Index(Vector2 p)
     {
         int x = Mathf.FloorToInt((p.x - origin.x) / Cell), y = Mathf.FloorToInt((p.y - origin.y) / Cell);
@@ -107,11 +79,11 @@ public sealed class CityStreetSurface
     void Lay(int id)
     {
         var s = streets[id];
-        var line = Line(s);
-        float half = HalfOf(s);
+        var line = CityStreetCrossings.Line(s);
+        float half = CityStreetCrossings.HalfOf(s);
         var l = new Vector2[line.Count];
         var r = new Vector2[line.Count];
-        for (int i = 0; i < line.Count; i++) (l[i], r[i]) = Sides(line, i, half);
+        for (int i = 0; i < line.Count; i++) (l[i], r[i]) = CityStreetCrossings.Sides(line, i, half);
         for (int i = 0; i + 1 < line.Count; i++)
         {
             Triangle(id, l[i], l[i + 1], r[i]);
@@ -179,7 +151,7 @@ public sealed class CityStreetSurface
         return k >= 0 && built[k];
     }
 
-    static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
+    internal static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
 
     public bool Covered(Vector2 p, CityStreet but = null)
     {
@@ -235,43 +207,9 @@ public sealed class CityStreetSurface
             if (m.degrees < SquareLeast && !m.squared && !m.ends) yield return m;
     }
 
-    static float Degrees(Vector2 a, Vector2 b)
-    {
-        float d = Vector2.Angle(a, b);
-        return d > 90f ? 180f - d : d;
-    }
-
-    static Vector2 DirAt(List<Vector2> line, int i)
-    {
-        var d = line[Mathf.Min(line.Count - 1, i + 1)] - line[Mathf.Max(0, i - 1)];
-        return d.sqrMagnitude > 1e-6f ? d.normalized : Vector2.up;
-    }
-
-    public static float Nearest(List<Vector2> line, Vector2 p, out int segment, out Vector2 foot)
-    {
-        float best = float.MaxValue;
-        segment = 0;
-        foot = line[0];
-        for (int i = 1; i < line.Count; i++)
-        {
-            var a = line[i - 1];
-            var ab = line[i] - a;
-            float t = ab.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
-            var q = a + ab * t;
-            float d = (q - p).magnitude;
-            if (d < best)
-            {
-                best = d;
-                segment = i - 1;
-                foot = q;
-            }
-        }
-        return best;
-    }
-
     void Meet()
     {
-        var lines = streets.ConvertAll(Line);
+        var lines = streets.ConvertAll(CityStreetCrossings.Line);
         var boxes = lines.ConvertAll(l => new LineBox(l));
         for (int i = 0; i < streets.Count; i++)
         {
@@ -283,7 +221,7 @@ public sealed class CityStreetSurface
         var drawn = lines.ConvertAll(l => new CrossingRuns(l));
         for (int i = 0; i < streets.Count; i++)
             for (int j = i + 1; j < streets.Count; j++)
-                foreach (var (at, degrees) in Crossings(drawn[i], drawn[j]))
+                foreach (var (at, degrees) in CityStreetCrossings.Crossings(drawn[i], drawn[j]))
                     if (!InMarket(at)) meetings.Add(new Meeting { street = streets[i], other = streets[j], at = at, degrees = degrees, squared = OnSquare(at) });
     }
 
@@ -294,7 +232,7 @@ public sealed class CityStreetSurface
         if (gap < 0f) return;
         if (met >= 0 && !AtItsEnd(i, p, met, lines[met]))
         {
-            var (l, r) = Sides(lines[i], at, HalfOf(streets[i]));
+            var (l, r) = CityStreetCrossings.Sides(lines[i], at, CityStreetCrossings.HalfOf(streets[i]));
             gap = Mathf.Max(gap, Mathf.Max(GapToThat(i, l, outward, met), GapToThat(i, r, outward, met)));
         }
         if (gap > Touch) gaps.Add(new Gap { street = streets[i], at = p, metres = gap });
@@ -302,7 +240,7 @@ public sealed class CityStreetSurface
 
     bool AtItsEnd(int i, Vector2 p, int other, List<Vector2> line)
     {
-        float reach = HalfOf(streets[i]) + HalfOf(streets[other]);
+        float reach = CityStreetCrossings.HalfOf(streets[i]) + CityStreetCrossings.HalfOf(streets[other]);
         return (p - line[0]).magnitude <= reach || (p - line[line.Count - 1]).magnitude <= reach;
     }
 
@@ -312,11 +250,11 @@ public sealed class CityStreetSurface
         float bestOff = float.MaxValue;
         for (int j = 0; j < streets.Count; j++)
         {
-            if (j == i || boxes[j].Beyond(p, HalfOf(streets[j]) + MeetReach)) continue;
-            float off = Nearest(lines[j], p, out int seg, out var foot) - HalfOf(streets[j]);
+            if (j == i || boxes[j].Beyond(p, CityStreetCrossings.HalfOf(streets[j]) + MeetReach)) continue;
+            float off = CityStreetCrossings.Nearest(lines[j], p, out int seg, out var foot) - CityStreetCrossings.HalfOf(streets[j]);
             if (off > MeetReach || off >= bestOff) continue;
             bestOff = off;
-            best = new Meeting { street = streets[i], other = streets[j], at = foot, end = true, ends = AtItsEnd(i, p, j, lines[j]), degrees = Degrees(outward, DirAt(lines[j], seg + 1)), squared = OnSquare(foot) };
+            best = new Meeting { street = streets[i], other = streets[j], at = foot, end = true, ends = AtItsEnd(i, p, j, lines[j]), degrees = CityStreetCrossings.Degrees(outward, CityStreetCrossings.DirAt(lines[j], seg + 1)), squared = OnSquare(foot) };
         }
         return best;
     }
@@ -351,44 +289,10 @@ public sealed class CityStreetSurface
         return -1f;
     }
 
-    public static IEnumerable<(Vector2 at, float degrees)> Crossings(List<Vector2> a, List<Vector2> b) => Crossings(new CrossingRuns(a), new CrossingRuns(b));
-
-    static List<(Vector2 at, float degrees)> Crossings(CrossingRuns of, CrossingRuns with)
-    {
-        Vector2[] a = of.line, b = with.line;
-        var found = new List<(Vector2, float)>();
-        for (int i = 1; i < a.Length; i++)
-        {
-            var p = a[i - 1];
-            var r = a[i] - p;
-            for (int run = 0; run < with.Count; run++)
-            {
-                if (with.Misses(run, p, r)) continue;
-                for (int j = with.From(run), to = with.To(run); j < to; j++)
-                {
-                    var q = b[j - 1];
-                    var s = b[j] - q;
-                    float den = Cross(r, s);
-                    if (Mathf.Abs(den) < 1e-6f) continue;
-                    float t = Cross(q - p, s) / den, u = Cross(q - p, r) / den;
-                    bool endA = (i == 1 && t < 0.02f) || (i == a.Length - 1 && t > 0.98f);
-                    bool endB = (j == 1 && u < 0.02f) || (j == b.Length - 1 && u > 0.98f);
-                    if (t < 0f || t > 1f || u < 0f || u > 1f || endA || endB) continue;
-                    var at = p + r * t;
-                    bool again = false;
-                    foreach (var (o, _) in found)
-                        if ((o - at).magnitude < 4f) again = true;
-                    if (!again) found.Add((at, Degrees(r, s)));
-                }
-            }
-        }
-        return found;
-    }
-
     public float SeenAcross(CityStreet s, Vector2 p, Vector2 dir)
     {
         var side = new Vector2(dir.y, -dir.x);
-        float half = HalfOf(s), most = half + 30f, l = 0f, r = 0f;
+        float half = CityStreetCrossings.HalfOf(s), most = half + 30f, l = 0f, r = 0f;
         for (float t = Cell * 0.5f; t <= most; t += Cell * 0.5f)
         {
             if (!Covered(p + side * t)) break;
@@ -410,11 +314,11 @@ public sealed class CityStreetSurface
         foreach (var s in streets)
         {
             if (s.island) continue;
-            var line = Line(s);
+            var line = CityStreetCrossings.Line(s);
             if (!by.TryGetValue(s.rank, out var l)) by[s.rank] = l = new List<float>();
-            laid[s.rank] = Mathf.Max(laid.TryGetValue(s.rank, out var w) ? w : 0f, HalfOf(s) * 2f);
+            laid[s.rank] = Mathf.Max(laid.TryGetValue(s.rank, out var w) ? w : 0f, CityStreetCrossings.HalfOf(s) * 2f);
             for (int i = 0; i < line.Count; i++)
-                if (!InMarket(line[i])) l.Add(SeenAcross(s, line[i], DirAt(line, i)));
+                if (!InMarket(line[i])) l.Add(SeenAcross(s, line[i], CityStreetCrossings.DirAt(line, i)));
             metres[s.rank] = (metres.TryGetValue(s.rank, out var m) ? m : 0f) + s.Length;
         }
         var result = new SortedDictionary<RoadRank, (float, float, float, float)>();
