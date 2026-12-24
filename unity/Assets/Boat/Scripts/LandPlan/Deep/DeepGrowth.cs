@@ -56,16 +56,15 @@ public sealed class DeepGrowth
         const float wide = 4.6f;
         var best = new Family { near = 0f };
         int i = Mathf.FloorToInt(p.x / wide), j = Mathf.FloorToInt(p.y / wide), k = Mathf.FloorToInt(p.z / wide);
-        for (int c = -1; c <= 1; c++)
-            for (int b = -1; b <= 1; b++)
-                for (int a = -1; a <= 1; a++)
-                {
-                    float H(int salt) => GorgeNoise.Hash(i + a, j + b, k + c, 32450 + salt);
-                    if (H(0) > 0.72f) continue;
-                    var at = new Vector3(i + a + 0.2f + 0.6f * H(1), j + b + 0.2f + 0.6f * H(2), k + c + 0.2f + 0.6f * H(3)) * wide;
-                    float near = 1f - (p - at).magnitude / (1.7f + 1.9f * H(4));
-                    if (near > best.near) best = new Family { near = near, kind = H(5), hue = H(6) };
-                }
+        for (int n = 0; n < 27; n++)
+        {
+            int a = n % 3 - 1, b = n / 3 % 3 - 1, c = n / 9 - 1;
+            float H(int salt) => GorgeNoise.Hash(i + a, j + b, k + c, 32450 + salt);
+            if (H(0) > 0.72f) continue;
+            var at = new Vector3(i + a + 0.2f + 0.6f * H(1), j + b + 0.2f + 0.6f * H(2), k + c + 0.2f + 0.6f * H(3)) * wide;
+            float near = 1f - (p - at).magnitude / (1.7f + 1.9f * H(4));
+            if (near > best.near) best = new Family { near = near, kind = H(5), hue = H(6) };
+        }
         return best;
     }
 
@@ -192,27 +191,29 @@ public sealed class DeepGrowth
     {
         foreach (var line in town.currents.lines)
             for (int i = 1; i + 1 < line.at.Length; i++)
-                for (int s = 0; s < 4; s++)
-                {
-                    var way = (line.at[i + 1] - line.at[i - 1]).normalized;
-                    var side = Vector3.Cross(Vector3.up, way);
-                    if (side.magnitude < 0.45f) continue;
-                    float u = Seeded.Unit(32430, i * 4 + s, line.name.Length), v = Seeded.Unit(32431, i * 4 + s, line.name.Length);
-                    float clump = DeepSums.Mottle(line.at[i] + side * ((s & 1) * 9f), 3.2f, 32432);
-                    if (u > 0.4f + 1.25f * clump) continue;
-                    var p = line.at[i] + side.normalized * ((s & 1) == 0 ? 1f : -1f) * (2.4f + 2.8f * v * v - 0.5f * clump) + way * (u - 0.3f) * 2.6f;
-                    float g = Ground(p + Vector3.up * 0.5f, 9f);
-                    if (float.IsNaN(g)) continue;
-                    var foot = new Vector3(p.x, g - 0.1f, p.z);
-                    if (field.Homes(foot + Vector3.up * 0.8f, out _) < 0.7f) continue;
-                    town.currents.At(foot + Vector3.up * 2f, out float off);
-                    if (off < 1.7f) continue;
-                    if (foot.z < DeepRock.Edge(foot.x) - 9f && g < -20f && u > 0.12f) continue;
-                    float high = foot.z < DeepRock.Edge(foot.x) - 9f && g < -20f ? 1.3f + v : Mathf.Min(1.2f + 3f * v + 2f * clump + (line.at[i].y - g) * 0.55f, -1.2f - g);
-                    if (field.Rock(foot + Vector3.up * high) < 0.4f) high *= 0.5f;
-                    if (high < 0.9f) continue;
-                    kelp.Add((foot, high, new Vector3(way.x, 0f, way.z).normalized * (0.55f + 0.25f * u), u * 700f));
-                }
+                for (int s = 0; s < 4; s++) Bank(line, i, s);
+    }
+
+    void Bank(DeepCurrents.Line line, int i, int s)
+    {
+        var way = (line.at[i + 1] - line.at[i - 1]).normalized;
+        var side = Vector3.Cross(Vector3.up, way);
+        if (side.magnitude < 0.45f) return;
+        float u = Seeded.Unit(32430, i * 4 + s, line.name.Length), v = Seeded.Unit(32431, i * 4 + s, line.name.Length);
+        float clump = DeepSums.Mottle(line.at[i] + side * ((s & 1) * 9f), 3.2f, 32432);
+        if (u > 0.4f + 1.25f * clump) return;
+        var p = line.at[i] + side.normalized * ((s & 1) == 0 ? 1f : -1f) * (2.4f + 2.8f * v * v - 0.5f * clump) + way * (u - 0.3f) * 2.6f;
+        float g = Ground(p + Vector3.up * 0.5f, 9f);
+        if (float.IsNaN(g)) return;
+        var foot = new Vector3(p.x, g - 0.1f, p.z);
+        if (field.Homes(foot + Vector3.up * 0.8f, out _) < 0.7f) return;
+        town.currents.At(foot + Vector3.up * 2f, out float off);
+        if (off < 1.7f) return;
+        if (foot.z < DeepRock.Edge(foot.x) - 9f && g < -20f && u > 0.12f) return;
+        float high = foot.z < DeepRock.Edge(foot.x) - 9f && g < -20f ? 1.3f + v : Mathf.Min(1.2f + 3f * v + 2f * clump + (line.at[i].y - g) * 0.55f, -1.2f - g);
+        if (field.Rock(foot + Vector3.up * high) < 0.4f) high *= 0.5f;
+        if (high < 0.9f) return;
+        kelp.Add((foot, high, new Vector3(way.x, 0f, way.z).normalized * (0.55f + 0.25f * u), u * 700f));
     }
 
     public void Gardens()

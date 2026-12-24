@@ -8,7 +8,7 @@ public delegate int CaveWall(float x, float y, float z, float up);
 
 public static class CaveWalls
 {
-    public const int Dry = 0, Wet = 1, Clay = 2, Water = 3, Open = 4, Flowstone = 5, Broken = 6;
+    public const int Dry = 0, Wet = 1, Clay = 2, Water = 3, Open = 4, Broken = 6;
 
     static readonly float[] drinks = { 0.03f, 0.05f, 0.09f, 0.03f, 0.04f, 0.07f, 0.16f, 0.34f, 0.55f, 0.008f, 0.012f, 0.02f, 1f, 1f, 1f, 0.02f, 0.03f, 0.05f, 0.3f, 0.45f, 0.6f };
     static readonly float[] scatters = { 0.45f, 0.3f, 0.7f, 0.05f, 0f, 0.12f, 0.8f };
@@ -129,99 +129,152 @@ public static class CaveEcho
     public static CaveHeard Heard(CaveHollow rock, CaveWall wall, float[] from, float[] ear, float[] way, float seconds, float outside, int rays)
     {
         var made = new CaveHeard((int)(Mathf.Min(seconds, Most) / Bin));
-        float far = made.Bins * Bin * Speed;
-        float aside = Mathf.Max(1e-4f, Mathf.Sqrt(way[0] * way[0] + way[2] * way[2])), rx = way[2] / aside, rz = -way[0] / aside;
-        float hollow = 0f, walls = 0f, lost = 0f, open = 0f;
         made.nearest = float.MaxValue;
-        var left = new float[Bands];
+        var ray = new Ray(rock, wall, ear, way, made, outside, rays);
         for (int i = 0; i < rays; i++)
         {
-            float up = 1f - 2f * (i + 0.5f) / rays, flat = Mathf.Sqrt(1f - up * up), turn = i * Golden;
-            float dx = flat * Mathf.Cos(turn), dy = up, dz = flat * Mathf.Sin(turn), x = from[0], y = from[1], z = from[2], path = 0f, since = 0f;
-            bool mirrored = false;
-            for (int b = 0; b < Bands; b++) left[b] = 1f / rays;
+            ray.Begins(i, from);
             for (int k = 0; k < Bounces; k++)
-            {
-                float gone = Reach(rock, x, y, z, dx, dy, dz, far - path);
-                float ex = ear[0] - x, ey = ear[1] - y, ez = ear[2] - z, along = Mathf.Clamp(ex * dx + ey * dy + ez * dz, 0f, gone);
-                float ox = ex - dx * along, oy = ey - dy * along, oz = ez - dz * along, off = ox * ox + oy * oy + oz * oz;
-                if (mirrored && along > 0f)
-                {
-                    float whole = since + along, spread = whole * whole * EarSpread / rays;
-                    if (off < spread) Give(made, left, path + along, 4f / Mathf.Max(spread, NearestEar * NearestEar), -(dx * rx + dz * rz));
-                }
-                if (k > 0 && off < BodyRound * BodyRound)
-                    for (int b = 0; b < Bands; b++) left[b] *= 1f - BodyDrinks;
-                x += dx * gone;
-                y += dy * gone;
-                z += dz * gone;
-                path += gone;
-                since += gone;
-                if (path >= far || path > outside && k == 0)
-                {
-                    if (k == 0) lost++;
-                    break;
-                }
-                float nx = rock(x + Touch, y, z) - rock(x - Touch, y, z), ny = rock(x, y + Touch, z) - rock(x, y - Touch, z), nz = rock(x, y, z + Touch) - rock(x, y, z - Touch), n = Mathf.Sqrt(nx * nx + ny * ny + nz * nz);
-                if (n < 1e-6f) break;
-                nx /= n;
-                ny /= n;
-                nz /= n;
-                int kind = wall(x, y, z, ny);
-                float against = Mathf.Max(0.05f, -(dx * nx + dy * ny + dz * nz));
-                if (k == 0)
-                {
-                    float seen = Mathf.Min(gone, outside);
-                    if (gone > OpenPast) open++;
-                    hollow += seen * seen * seen;
-                    walls += seen * seen / against;
-                    made.nearest = Mathf.Min(made.nearest, gone);
-                }
-                if (kind == CaveWalls.Open)
-                {
-                    if (k == 0) lost++;
-                    break;
-                }
-                for (int b = 0; b < Bands; b++) left[b] *= (1f - CaveWalls.Drinks(kind, b)) * Mathf.Exp(-AirDrinks(b) * gone);
-                x += nx * Touch * 1.5f;
-                y += ny * Touch * 1.5f;
-                z += nz * Touch * 1.5f;
-                float scatters = CaveWalls.Scatters(kind);
-                ex = ear[0] - x;
-                ey = ear[1] - y;
-                ez = ear[2] - z;
-                float to = Mathf.Sqrt(ex * ex + ey * ey + ez * ez), faces = (ex * nx + ey * ny + ez * nz) / Mathf.Max(to, 1e-4f);
-                if (faces > 0f && path + to < far && left[1] > 1e-12f && Sees(rock, x, y, z, ear[0], ear[1], ear[2]))
-                    Give(made, left, path + to, 4f * scatters * faces / Mathf.Max(to * to, NearestEar * NearestEar), -(ex * rx + ez * rz) / Mathf.Max(to, 1e-4f));
-                if (left[0] < 1e-9f) break;
-                mirrored = Luck(i, k, 1) >= scatters;
-                if (mirrored)
-                {
-                    float against2 = 2f * (dx * nx + dy * ny + dz * nz);
-                    dx -= against2 * nx;
-                    dy -= against2 * ny;
-                    dz -= against2 * nz;
-                }
-                else
-                {
-                    float ux = 2f * Luck(i, k, 2) - 1f, round = 2f * Mathf.PI * Luck(i, k, 3), ring = Mathf.Sqrt(1f - ux * ux);
-                    dx = nx + ring * Mathf.Cos(round);
-                    dy = ny + ux;
-                    dz = nz + ring * Mathf.Sin(round);
-                    since = 0f;
-                }
-                float size = Mathf.Max(1e-4f, Mathf.Sqrt(dx * dx + dy * dy + dz * dz));
-                dx /= size;
-                dy /= size;
-                dz /= size;
-            }
+                if (!ray.Goes(k)) break;
         }
-        made.hollow = hollow / rays * 4f / 3f * Mathf.PI;
-        made.wall = walls / rays * 4f * Mathf.PI;
-        made.lost = lost / rays;
-        made.open = open / rays;
+        made.hollow = ray.hollow / rays * 4f / 3f * Mathf.PI;
+        made.wall = ray.walls / rays * 4f * Mathf.PI;
+        made.lost = ray.lost / rays;
+        made.open = ray.open / rays;
         (made.singsHz, made.singsSeconds) = Sings(rock, ear);
         return made;
+    }
+
+    sealed class Ray
+    {
+        readonly CaveHollow rock;
+        readonly CaveWall wall;
+        readonly float[] ear, left = new float[Bands];
+        readonly CaveHeard made;
+        readonly float far, outside, rx, rz;
+        readonly int rays;
+        int number;
+        float x, y, z, dx, dy, dz, nx, ny, nz, path, since;
+        bool mirrored;
+        public float hollow, walls, lost, open;
+
+        public Ray(CaveHollow rock, CaveWall wall, float[] ear, float[] way, CaveHeard made, float outside, int rays)
+        {
+            (this.rock, this.wall, this.ear, this.made, this.outside, this.rays) = (rock, wall, ear, made, outside, rays);
+            far = made.Bins * Bin * Speed;
+            float aside = Mathf.Max(1e-4f, Mathf.Sqrt(way[0] * way[0] + way[2] * way[2]));
+            rx = way[2] / aside;
+            rz = -way[0] / aside;
+        }
+
+        public void Begins(int i, float[] from)
+        {
+            number = i;
+            float up = 1f - 2f * (i + 0.5f) / rays, flat = Mathf.Sqrt(1f - up * up), turn = i * Golden;
+            (dx, dy, dz) = (flat * Mathf.Cos(turn), up, flat * Mathf.Sin(turn));
+            (x, y, z) = (from[0], from[1], from[2]);
+            path = since = 0f;
+            mirrored = false;
+            for (int b = 0; b < Bands; b++) left[b] = 1f / rays;
+        }
+
+        public bool Goes(int k)
+        {
+            float gone = Reach(rock, x, y, z, dx, dy, dz, far - path);
+            Passes(k, gone);
+            x += dx * gone;
+            y += dy * gone;
+            z += dz * gone;
+            path += gone;
+            since += gone;
+            if (path >= far || path > outside && k == 0) return Lost(k);
+            if (!Faces()) return false;
+            int kind = wall(x, y, z, ny);
+            if (k == 0) Measures(gone);
+            if (kind == CaveWalls.Open) return Lost(k);
+            for (int b = 0; b < Bands; b++) left[b] *= (1f - CaveWalls.Drinks(kind, b)) * Mathf.Exp(-AirDrinks(b) * gone);
+            x += nx * Touch * 1.5f;
+            y += ny * Touch * 1.5f;
+            z += nz * Touch * 1.5f;
+            float scatters = CaveWalls.Scatters(kind);
+            Scatters(scatters);
+            if (left[0] < 1e-9f) return false;
+            Turns(k, scatters);
+            return true;
+        }
+
+        void Passes(int k, float gone)
+        {
+            float ex = ear[0] - x, ey = ear[1] - y, ez = ear[2] - z, along = Mathf.Clamp(ex * dx + ey * dy + ez * dz, 0f, gone);
+            float ox = ex - dx * along, oy = ey - dy * along, oz = ez - dz * along, off = ox * ox + oy * oy + oz * oz;
+            if (mirrored && along > 0f)
+            {
+                float whole = since + along, spread = whole * whole * EarSpread / rays;
+                if (off < spread) Give(made, left, path + along, 4f / Mathf.Max(spread, NearestEar * NearestEar), -(dx * rx + dz * rz));
+            }
+            if (k > 0 && off < BodyRound * BodyRound)
+                for (int b = 0; b < Bands; b++) left[b] *= 1f - BodyDrinks;
+        }
+
+        bool Lost(int k)
+        {
+            if (k == 0) lost++;
+            return false;
+        }
+
+        bool Faces()
+        {
+            nx = rock(x + Touch, y, z) - rock(x - Touch, y, z);
+            ny = rock(x, y + Touch, z) - rock(x, y - Touch, z);
+            nz = rock(x, y, z + Touch) - rock(x, y, z - Touch);
+            float n = Mathf.Sqrt(nx * nx + ny * ny + nz * nz);
+            if (n < 1e-6f) return false;
+            nx /= n;
+            ny /= n;
+            nz /= n;
+            return true;
+        }
+
+        void Measures(float gone)
+        {
+            float against = Mathf.Max(0.05f, -(dx * nx + dy * ny + dz * nz)), seen = Mathf.Min(gone, outside);
+            if (gone > OpenPast) open++;
+            hollow += seen * seen * seen;
+            walls += seen * seen / against;
+            made.nearest = Mathf.Min(made.nearest, gone);
+        }
+
+        void Scatters(float scatters)
+        {
+            float ex = ear[0] - x, ey = ear[1] - y, ez = ear[2] - z;
+            float to = Mathf.Sqrt(ex * ex + ey * ey + ez * ez), faces = (ex * nx + ey * ny + ez * nz) / Mathf.Max(to, 1e-4f);
+            if (faces > 0f && path + to < far && left[1] > 1e-12f && Sees(rock, x, y, z, ear[0], ear[1], ear[2]))
+                Give(made, left, path + to, 4f * scatters * faces / Mathf.Max(to * to, NearestEar * NearestEar), -(ex * rx + ez * rz) / Mathf.Max(to, 1e-4f));
+        }
+
+        void Turns(int k, float scatters)
+        {
+            mirrored = Luck(number, k, 1) >= scatters;
+            if (mirrored)
+            {
+                float into = 2f * (dx * nx + dy * ny + dz * nz);
+                dx -= into * nx;
+                dy -= into * ny;
+                dz -= into * nz;
+            }
+            else
+            {
+                float ux = 2f * Luck(number, k, 2) - 1f, round = 2f * Mathf.PI * Luck(number, k, 3), ring = Mathf.Sqrt(1f - ux * ux);
+                dx = nx + ring * Mathf.Cos(round);
+                dy = ny + ux;
+                dz = nz + ring * Mathf.Sin(round);
+                since = 0f;
+            }
+            float size = Mathf.Max(1e-4f, Mathf.Sqrt(dx * dx + dy * dy + dz * dz));
+            dx /= size;
+            dy /= size;
+            dz /= size;
+        }
     }
 
     static float AirDrinks(int band) => band == 0 ? AirDrinksLow : band == 1 ? AirDrinksMiddle : AirDrinksHigh;

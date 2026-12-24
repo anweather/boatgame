@@ -171,10 +171,14 @@
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepLight.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepLives.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepRock.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepShape.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepShapes.cs"                          Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepShapesMade.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepSkin.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepSums.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepTown.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepTownHomes.cs"                       Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepTownPlaces.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepWalk.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepWater.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/DoorChunks.cs"                               Module="landplan" />
@@ -2074,18 +2078,18 @@
     <GameModuleFile Include="$(Game)Sound/BeastTakes.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/BoatFelt.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/BodyHeard.cs"                                   Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/CaveAnswer.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/CaveEcho.cs"                                    Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/CaveRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/CliffRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/DeedRecipes.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/DeepHearing.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/DeepRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/EarLevels.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/EarPath.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/EarPlace.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/EarWants.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/EchoBack.cs"                                    Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/CaveAnswer.cs"                                  Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/CaveEcho.cs"                                    Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/CaveRecipes.cs"                                 Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/DeepHearing.cs"                                 Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/DeepRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Echoes.cs"                                      Module="sound" />
     <GameModuleFile Include="$(Game)Sound/EndlessRun.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Farness.cs"                                     Module="sound" />
@@ -2117,14 +2121,14 @@
     <GameModuleFile Include="$(Game)Sound/RainOn.cs"                                      Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RecordedParts.cs"                               Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RecordedPieces.cs"                              Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/ReefHum.cs"                                     Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/ReefSpeaks.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RoomEcho.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RowingHeard.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SailHeard.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SamplesAhead.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SeaByEar.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SeaPieces.cs"                                   Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/ReefHum.cs"                                     Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/ReefSpeaks.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SeaRecipes.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SeaTakes.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SoftCeiling.cs"                                 Module="sound" />

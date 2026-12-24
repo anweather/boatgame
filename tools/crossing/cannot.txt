@@ -10,3 +10,4 @@ Save/KeptWriting.cs writes a save on a worker's thread (LowWork, Task.Wait) and 
 Save/RunMark.cs the mark of a program's run and its log copied from a folder: a process and files, which a page has not
 LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and a page has one thread
 LandPlan/PlantSquares.cs asks the island's planting, which reads the grown home's ground through Span<float>
+LandPlan/Deep/DeepWalk.cs searches the whole quarter's water on every worker at once, through ConcurrentBag and queues, and tells what is wrong in words: a tool's work, not a page's

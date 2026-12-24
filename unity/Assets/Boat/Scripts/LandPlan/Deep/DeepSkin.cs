@@ -5,6 +5,7 @@ using UnityEngine;
 
 public sealed class DeepSkin
 {
+    const int Block = 4;
     public readonly List<Vector3> at = new(), out_ = new();
     public readonly List<int> faces = new();
 
@@ -12,18 +13,19 @@ public sealed class DeepSkin
     {
         int nx = cells.x + 1, ny = cells.y + 1, nz = cells.z + 1;
         var d = new float[nx * ny * nz];
-        const int b = 4;
-        for (int bk = 0; bk < nz; bk += b)
-            for (int bj = 0; bj < ny; bj += b)
-                for (int bi = 0; bi < nx; bi += b)
-                {
-                    float mid = off(lo + new Vector3(bi + 1.5f, bj + 1.5f, bk + 1.5f) * step);
-                    bool far = Mathf.Abs(mid) > step * b * 1.9f;
-                    for (int k = bk; k < Mathf.Min(nz, bk + b); k++)
-                        for (int j = bj; j < Mathf.Min(ny, bj + b); j++)
-                            for (int i = bi; i < Mathf.Min(nx, bi + b); i++) d[(k * ny + j) * nx + i] = far ? mid : off(lo + new Vector3(i, j, k) * step);
-                }
+        for (int bk = 0; bk < nz; bk += Block)
+            for (int bj = 0; bj < ny; bj += Block)
+                for (int bi = 0; bi < nx; bi += Block) Asked(off, lo, step, d, new Vector3Int32(nx, ny, nz), bi, bj, bk);
         return Of(d, lo, cells, step, off);
+    }
+
+    static void Asked(Func<Vector3, float> off, Vector3 lo, float step, float[] d, Vector3Int32 n, int bi, int bj, int bk)
+    {
+        float mid = off(lo + new Vector3(bi + 1.5f, bj + 1.5f, bk + 1.5f) * step);
+        bool far = Mathf.Abs(mid) > step * Block * 1.9f;
+        for (int k = bk; k < Mathf.Min(n.z, bk + Block); k++)
+            for (int j = bj; j < Mathf.Min(n.y, bj + Block); j++)
+                for (int i = bi; i < Mathf.Min(n.x, bi + Block); i++) d[(k * n.y + j) * n.x + i] = far ? mid : off(lo + new Vector3(i, j, k) * step);
     }
 
     public static DeepSkin Of(float[] d, Vector3 lo, Vector3Int32 cells, float step, Func<Vector3, float> off)
@@ -39,26 +41,10 @@ public sealed class DeepSkin
                 for (int i = 0; i < cells.x; i++)
                 {
                     int inside = 0;
-                    for (int c = 0; c < 8; c++)
-                    {
-                        corner[c] = d[At(i + (c & 1), j + ((c >> 1) & 1), k + (c >> 2))];
-                        if (corner[c] < 0f) inside++;
-                    }
+                    for (int c = 0; c < 8; c++) inside += (corner[c] = d[At(i + (c & 1), j + ((c >> 1) & 1), k + (c >> 2))]) < 0f ? 1 : 0;
                     named[Cell(i, j, k)] = -1;
                     if (inside == 0 || inside == 8) continue;
-                    var sum = Vector3.zero;
-                    int n = 0;
-                    for (int c = 0; c < 8; c++)
-                        for (int axis = 1; axis < 8; axis <<= 1)
-                        {
-                            if ((c & axis) != 0) continue;
-                            float a = corner[c], b = corner[c | axis];
-                            if (a < 0f == b < 0f) continue;
-                            float t = a / (a - b);
-                            sum += new Vector3((c & 1) + (axis == 1 ? t : 0f), ((c >> 1) & 1) + (axis == 2 ? t : 0f), (c >> 2) + (axis == 4 ? t : 0f));
-                            n++;
-                        }
-                    var p = lo + (new Vector3(i, j, k) + sum / n) * step;
+                    var p = lo + (new Vector3(i, j, k) + Middle(corner)) * step;
                     named[Cell(i, j, k)] = skin.at.Count;
                     skin.at.Add(p);
                     float e = step * 0.6f;
@@ -74,6 +60,23 @@ public sealed class DeepSkin
                     Side(skin, a, d[At(i, j, k + 1)], named[Cell(i - 1, j - 1, k)], named[Cell(i, j - 1, k)], named[Cell(i, j, k)], named[Cell(i - 1, j, k)]);
                 }
         return skin;
+    }
+
+    static Vector3 Middle(float[] corner)
+    {
+        var sum = Vector3.zero;
+        int n = 0;
+        for (int c = 0; c < 8; c++)
+            for (int axis = 1; axis < 8; axis <<= 1)
+            {
+                if ((c & axis) != 0) continue;
+                float a = corner[c], b = corner[c | axis];
+                if (a < 0f == b < 0f) continue;
+                float t = a / (a - b);
+                sum += new Vector3((c & 1) + (axis == 1 ? t : 0f), ((c >> 1) & 1) + (axis == 2 ? t : 0f), (c >> 2) + (axis == 4 ? t : 0f));
+                n++;
+            }
+        return sum / n;
     }
 
     static void Side(DeepSkin skin, float a, float b, int p, int q, int r, int s)

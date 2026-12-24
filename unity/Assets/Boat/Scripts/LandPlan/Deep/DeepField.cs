@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed class DeepField
 {
     public const float Cell = 0.5f, Fine = 0.2f, Square = 4f, Most = 6f;
+    const int Block = 8;
     public readonly DeepTown town;
     public readonly float[] rock;
     public readonly int nx, ny, nz;
@@ -34,35 +35,40 @@ public sealed class DeepField
         ny = Mathf.RoundToInt(size.y / Cell) + 1;
         nz = Mathf.RoundToInt(size.z / Cell) + 1;
         rock = new float[nx * ny * nz];
-        const int b = 8;
-        LowWork.For(0, (nz + b - 1) / b, bk =>
+        LowWork.For(0, (nz + Block - 1) / Block, bk =>
         {
-            for (int bj = 0; bj < ny; bj += b)
-                for (int bi = 0; bi < nx; bi += b)
-                {
-                    float mid = DeepRock.Off(DeepRock.Lo + new Vector3(bi + 3.5f, bj + 3.5f, bk * b + 3.5f) * Cell);
-                    bool far = Mathf.Abs(mid) > 8f;
-                    for (int k = bk * b; k < Mathf.Min(nz, bk * b + b); k++)
-                        for (int j = bj; j < Mathf.Min(ny, bj + b); j++)
-                            for (int i = bi; i < Mathf.Min(nx, bi + b); i++)
-                                rock[(k * ny + j) * nx + i] = far ? Mathf.Sign(mid) * Most : Mathf.Clamp(DeepRock.Off(DeepRock.Lo + new Vector3(i, j, k) * Cell), -Most, Most);
-                }
+            for (int bj = 0; bj < ny; bj += Block)
+                for (int bi = 0; bi < nx; bi += Block) RockIn(bi, bj, bk * Block);
         });
         homes = new Kept[town.homes.Count];
         LowWork.For(0, homes.Length, h => homes[h] = Keep(town.homes[h]));
-        for (int h = 0; h < homes.Length; h++)
-        {
-            var o = homes[h].home;
-            float r = 0f;
-            for (int c = 0; c < 4; c++) r = Mathf.Max(r, new Vector2((c & 1) == 0 ? o.lo.x : o.hi.x, c < 2 ? o.lo.z : o.hi.z).magnitude);
-            for (int k = Square_(o.at.z - r); k <= Square_(o.at.z + r); k++)
-                for (int j = Square_(o.at.y + o.lo.y); j <= Square_(o.at.y + o.hi.y); j++)
-                    for (int i = Square_(o.at.x - r); i <= Square_(o.at.x + r); i++)
-                    {
-                        if (!near.TryGetValue(Named(i, j, k), out var list)) near[Named(i, j, k)] = list = new List<int>();
-                        list.Add(h);
-                    }
-        }
+        for (int h = 0; h < homes.Length; h++) Named(h);
+    }
+
+    void RockIn(int bi, int bj, int bk)
+    {
+        float mid = DeepRock.Off(DeepRock.Lo + new Vector3(bi + 3.5f, bj + 3.5f, bk + 3.5f) * Cell);
+        bool far = Mathf.Abs(mid) > 8f;
+        for (int k = bk; k < Mathf.Min(nz, bk + Block); k++)
+            for (int j = bj; j < Mathf.Min(ny, bj + Block); j++)
+                for (int i = bi; i < Mathf.Min(nx, bi + Block); i++)
+                    rock[(k * ny + j) * nx + i] = far ? Mathf.Sign(mid) * Most : Mathf.Clamp(DeepRock.Off(DeepRock.Lo + new Vector3(i, j, k) * Cell), -Most, Most);
+    }
+
+    void Named(int h)
+    {
+        var o = homes[h].home;
+        float r = 0f;
+        for (int c = 0; c < 4; c++) r = Mathf.Max(r, new Vector2((c & 1) == 0 ? o.lo.x : o.hi.x, c < 2 ? o.lo.z : o.hi.z).magnitude);
+        for (int k = Square_(o.at.z - r); k <= Square_(o.at.z + r); k++)
+            for (int j = Square_(o.at.y + o.lo.y); j <= Square_(o.at.y + o.hi.y); j++)
+                for (int i = Square_(o.at.x - r); i <= Square_(o.at.x + r); i++) At(i, j, k).Add(h);
+    }
+
+    List<int> At(int i, int j, int k)
+    {
+        if (!near.TryGetValue(Named(i, j, k), out var list)) near[Named(i, j, k)] = list = new List<int>();
+        return list;
     }
 
     static int Square_(float v) => Mathf.FloorToInt(v / Square);

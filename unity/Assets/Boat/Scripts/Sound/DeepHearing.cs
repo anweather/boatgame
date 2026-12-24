@@ -3,7 +3,7 @@ using UnityEngine;
 // What an ear has under water and in a bell of air, by plain sums (brief 336): how much of the surface, the swell, the rain and the reef's crackle is left at a depth, an hour and a distance; how narrow left and right become, for the skull hears both sides nearly at once; how bubbles sound higher with every ten metres; how the heart comes up as the rest goes, and slows; how far a hum carries; what little gets through the water's skin into a bell, and how the water runs out of one ear and then the other. The numbers and where they are from: docs/design/cities/deep/sound.md.
 public static class DeepHearing
 {
-    public const float Sides = 0.3f, SkinDb = -29f, SkinHz = 520f, WaterSpeed = 1480f, AirSpeed = 343f;
+    public const float Sides = 0.3f, SkinDb = -29f, SkinHz = 520f;
     public const float FirstEar = 0.22f, SecondEar = 1.95f, EarShutHz = 620f, EarOpenHz = 15000f, EarSwallows = 0.045f;
     public const float Dawn = 5.7f, Dusk = 18.5f, TownAt = 18.6f;
     public const float TopOfReef = 8f, HeartFrom = 5f, HeartWhole = 34f;
