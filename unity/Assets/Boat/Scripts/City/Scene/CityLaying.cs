@@ -83,7 +83,7 @@ public sealed class CityLaying
             bool last = s == wholeSkins.Count - 1;
             jobs.Add(1, t.at, CityScene.LayBuildings, () =>
             {
-                var r = KitDrawn.Skin(wholeRoot, CityHouses.WholeLevel, skin, false);
+                var r = KitDrawn.Skin(wholeRoot, CityHouses.WholeLevel, skin, false, homely: false);
                 r.enabled = false;
                 whole.Add(r);
                 if (!last) return;
@@ -100,7 +100,7 @@ public sealed class CityLaying
             var open = KitDrawn.Root(all, "Open buildings, solid");
             foreach (var skin in t.walkedInto.skins)
             {
-                var r = KitDrawn.Skin(open, "Open buildings, solid", skin, false);
+                var r = KitDrawn.Skin(open, "Open buildings, solid", skin, false, homely: false);
                 if (r == null) continue;
                 r.enabled = false;
                 var mesh = r.GetComponent<MeshFilter>().sharedMesh;

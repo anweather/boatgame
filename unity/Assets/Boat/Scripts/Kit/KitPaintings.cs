@@ -214,6 +214,7 @@ public static class KitPaintings
         { CityLooks.DeckWoodTrod, AboardPaint.Wood("deck-wood-trod", CityLooks.WornPlank, CityLooks.OldPlank, CityLooks.GreyLog, 0.35f, 0.16f, CityLooks.ShipTrodden, 0.72f) },
         { CityLooks.QuayStone, RockPaint.DarkBlocks("quay-stone") },
         { CityLooks.WreckPlank, WreckPaint.Planks("wreck-planks") },
+        { CityLooks.HomeFire, FlamePaint.Tongue("home-fire") },
         { CityLooks.DeadCoral, WreckPaint.Coral("dead-coral") },
         { CityLooks.MarketBoards, TidePaint.Boards("market-boards", CityLooks.OldPlank, CityLooks.WornPlank, 0.06f, CityLooks.In("birdmount", "scrub"), 0.2f, 0.3f) },
         { CityLooks.CrownTop, GrownPaint.Crowned("crown-top", 0.84f, 9921, CityLooks.Flame) },

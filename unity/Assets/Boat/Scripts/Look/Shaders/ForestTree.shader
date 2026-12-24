@@ -7,6 +7,7 @@ Shader "Boat/Forest Tree"
         _Tint ("A place's hue turn from, to (degrees), brightness from, to", Vector) = (0, 0, 0.8, 1.2)
         _Undersides ("Leaves show their own undersides", Float) = 0
         _LeafFlash ("The wind's share of flicked leaves, and its phase", Vector) = (0, 0, 0, 0)
+        _Barked ("Its stem is a trunk, furrowed as bark", Float) = 0
         _LitAlike ("Lit alike from both sides, as leaves are", Float) = 0
         _Porous ("A low sun comes through it", Float) = 1
         _LeafCrown ("Its crown's middle and half width", Vector) = (0, 0, 0, 1)
@@ -36,6 +37,7 @@ Shader "Boat/Forest Tree"
         float4 _LeafFlash;
         float _Porous;
         float _LitAlike;
+        float _Barked;
         float4 _LeafCrown, _LeafLets;
 
         half3 HueTurned(half3 c, float degrees)
@@ -163,7 +165,7 @@ Shader "Boat/Forest Tree"
                 o.under = saturate((TreePoint(input.positionOS.xyz, id).y - root.y) / 18.0);
                 o.band = StandInBand(_Trees[id]);
                 float3 fromFoot = o.positionWS - root;
-                o.bark = float4(fromFoot, _Undersides * step(input.sway.y, 0.0));
+                o.bark = float4(fromFoot, max(_Undersides, _Barked) * step(input.sway.y, 0.0));
                 bool leafy = LeafLit() && _LeafLets.x > 0.0 && input.sway.y > 0.0;
                 o.leaf = leafy ? float3(1.0, LeafCrownAt(o.positionWS, id), LeafOwnShade(_LeafLets.w, LeafWide(id))) : float3(0.0, 1.0, 0.0);
                 return o;

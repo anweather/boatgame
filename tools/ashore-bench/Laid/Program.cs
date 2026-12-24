@@ -69,6 +69,16 @@ public static class Program
             Scene.Write(folder, seed, IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])), film.Asked, view, true, film);
             return 0;
         }
+        HomeFall.On = args.Contains("--home-fall");
+        CutLeaves.On = args.Contains("--cut-leaves");
+        if (CutLeaves.On)
+        {
+            for (int k = 0; k < CutLeaves.Sheets; k++)
+            {
+                using var sheet = File.Create(Path.Combine(folder, $"sprays{k}.f32"));
+                foreach (var mip in SprayPaint.Sheet(k)) sheet.Write(MemoryMarshal.AsBytes<Color>(mip));
+            }
+        }
         if (args[3] is "cay" or "near") PlaceScene.Write(folder, seed, args[3], asked, view, args.Contains("--plants"));
         else if (args[3] is "home" or "forest") HomeScene.Write(folder, seed, args[3], asked, view, args.Contains("--plants"));
         else Scene.Write(folder, seed, IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])), asked, view, args.Contains("--plants"));

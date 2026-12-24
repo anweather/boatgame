@@ -571,13 +571,19 @@ public static class StiltParts
         var d = b - a;
         float l = d.magnitude;
         var side = Vector3.Cross(Vector3.up, d / l);
-        Vector3 P(float t) => Vector3.Lerp(a, b, t) + Vector3.down * (sag * 4f * t * (1f - t));
-        for (int k = 0; k < across; k++)
+        var g = new Grown(r) { shown = GrownShown.Whole };
+        bool strip = across == 1 || l < 0.4f;
+        int wide = strip ? 2 : across + 2, down = strip ? 3 : 2;
+        float waves = wide / 3.4f, deep = strip ? 0.025f : Mathf.Min(0.07f, 0.3f * l / waves), twist = strip ? 1.1f * (U(seed, 1, 5213) - 0.5f) : 0f;
+        if (strip) g.painted = (i, j) => HomeGrain.Along(look, l * i / wide, 0.01f + drop * j / down);
+        g.Leaf(wide, down, (i, j) =>
         {
-            float t0 = (float)k / across, t1 = (k + 1f) / across, low = drop * (0.94f + 0.12f * U(seed, k, 5211)), swing = 0.07f * Mathf.Sin(k * 1.9f + seed);
-            Vector3 p = P((t0 + t1) * 0.5f), q = p + Vector3.down * low + side * swing;
-            Slat(r, look, p, q, l / across * 1.02f, 0.025f, side);
-        }
+            float t = (float)i / wide, v = (float)j / down, narrow = strip ? 1f - 0.62f * v * v : 1f - 0.05f * v;
+            float fold = Mathf.Sin(2f * Mathf.PI * waves * t + seed + 0.5f * v) * (0.35f + 0.65f * v), low = drop * (0.95f + 0.05f * Mathf.Sin(3f * t + 2f * seed) + (strip && i == 1 ? 0.07f : 0f) + 0.018f * fold);
+            float over = (t - 0.5f) * narrow, turned = twist * v;
+            var along = d * (over * Mathf.Cos(turned) + (strip ? 0.12f * v * v * (U(seed, 2, 5213) - 0.5f) : 0f)) + side * (l * over * Mathf.Sin(turned));
+            return (a + b) * 0.5f + along + Vector3.down * (sag * 4f * t * (1f - t) + low * v) + side * (deep * fold + 0.06f * v * v * Mathf.Sin(seed * 1.7f));
+        }, look);
     }
 
     public static void Canopy(KitRecipe r, Vector3 a, Vector3 b, Vector3 c, Vector3 d, float sag, string look, int seed)
@@ -585,13 +591,7 @@ public static class StiltParts
         r.Begin(KitPart.Panel, look);
         const int n = 6, m = 4;
         Vector3 P(float u, float v) => Vector3.Lerp(Vector3.Lerp(a, b, u), Vector3.Lerp(d, c, u), v) + Vector3.down * (sag * 4f * Mathf.Min(u * (1f - u), v * (1f - v)) * 2f);
-        for (int i = 0; i < n; i++)
-            for (int j = 0; j < m; j++)
-            {
-                float u0 = (float)i / n, u1 = (i + 1f) / n, v0 = (float)j / m, v1 = (j + 1f) / m;
-                Vector3 p = (P(u0, v0) + P(u1, v0)) * 0.5f, q = (P(u0, v1) + P(u1, v1)) * 0.5f, x = P(u1, (v0 + v1) * 0.5f) - P(u0, (v0 + v1) * 0.5f), y = q - p;
-                Slat(r, look, p - y * 0.02f, q + y * 0.02f, x.magnitude * 1.03f, 0.025f, Vector3.Cross(y, x));
-            }
+        new Grown(r).Leaf(n, m, (i, j) => P((float)i / n, (float)j / m) + Vector3.down * (0.03f * sag * KitNoise.Noise(i * 0.9f + seed, j * 1.1f, 5217)), look);
         foreach (var (e, f) in new[] { (a, b), (d, c) }) Line(r, e, f, 0.02f, 0.03f, 2);
     }
 

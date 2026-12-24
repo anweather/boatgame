@@ -4,10 +4,11 @@ using UnityEngine;
 public sealed partial class IslandPlantStand
 {
     static readonly int TreesId = Shader.PropertyToID("_Trees"), TintId = Shader.PropertyToID("_Tint"), UndersidesId = Shader.PropertyToID("_Undersides"), LeafFlashId = Shader.PropertyToID("_LeafFlash");
-    static readonly int LitAlikeId = Shader.PropertyToID("_LitAlike"), FootLightId = Shader.PropertyToID("_FootLight");
+    static readonly int BarkedId = Shader.PropertyToID("_Barked"), LitAlikeId = Shader.PropertyToID("_LitAlike"), FootLightId = Shader.PropertyToID("_FootLight");
 
     public const float ShadowReach = PalmStand.ShadowReach;
     const int Whole = 0, LowShading = 1, LowQuiet = 2, Far = 3, Lists = 4;
+    static readonly int[] LevelOf = { 0, 1, 1, 2 };
 
     sealed class SlotDrawn
     {
@@ -18,7 +19,7 @@ public sealed partial class IslandPlantStand
         public readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Lists];
         public readonly bool[] fades = new bool[Lists];
         public readonly List<Held> held = new();
-        public bool stale = true;
+        public bool stale = true, uploads, nears;
     }
 
     sealed class Held
@@ -144,21 +145,22 @@ public sealed partial class IslandPlantStand
                 h.distant = distant;
                 h.shades = shades;
             }
-            bool upload = slot.stale, near = false;
-            foreach (var h in slot.held) near |= h.shades && h.square.seen;
-            if (upload) Gather(slot);
-            var shapes = meshes[slot.slot];
-            Drawn(slot, Whole, shapes[0], near, upload);
-            Drawn(slot, LowShading, shapes[1], true, upload);
-            Drawn(slot, LowQuiet, shapes[1], false, upload);
-            Drawn(slot, Far, shapes[2], false, upload);
+            slot.nears = false;
+            foreach (var h in slot.held) slot.nears |= h.shades && h.square.seen;
+            slot.uploads = slot.stale;
+            if (slot.stale) Gather(slot);
         }
+        for (int which = 0; which < Lists; which++)
+            foreach (var slot in slots) Drawn(slot, which, meshes[slot.slot][LevelOf[which]], which == Whole ? slot.nears : which == LowShading, slot.uploads);
     }
+
+    static readonly System.Comparison<Held> NearestFirst = (a, b) => a.square.away.CompareTo(b.square.away);
 
     static void Gather(SlotDrawn slot)
     {
         slot.stale = false;
         foreach (var list in slot.drawn) list.Clear();
+        slot.held.Sort(NearestFirst);
         foreach (var h in slot.held)
         {
             if (!h.square.seen || h.shown <= 0f) continue;
@@ -191,13 +193,13 @@ public sealed partial class IslandPlantStand
         block.SetVector(TintId, Tint);
         block.SetFloat(UndersidesId, 0f);
         block.SetFloat(LitAlikeId, 1f);
+        block.SetFloat(BarkedId, which != Far && IslandPlantShapes.Barked(KindOf(slot.slot)) ? 1f : 0f);
         block.SetFloat(FootLightId, FootLight);
         block.SetVector(LeafFlashId, PlantStand.Flash);
         LeafGrowthShown.Put(block, ShapesOf(slot.slot)[0], LeafGrowth.Of(KindOf(slot.slot)));
         var shadows = shades ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
         var rp = new RenderParams(StandInFades.Of(material, slot.fades[which])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
-        DrawsTold.Tell("island plants", rp, mesh, 0, list.Count);
-        Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
+        CutLeavesStood.Draw("island plants", rp, mesh, ShapesOf(slot.slot)[LevelOf[which]], list.Count);
     }
 
     public void Release()

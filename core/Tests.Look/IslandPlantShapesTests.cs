@@ -62,4 +62,16 @@ public class IslandPlantShapesTests
             foreach (var rule in PlantRules.Of(biome))
                 Assert.IsTrue(PlantSquares.Stands(rule) || IslandPlantShapes.LevelsOf(rule.kind).far <= PlantSquares.Near, $"{biome}: {rule.kind} is seen from {IslandPlantShapes.LevelsOf(rule.kind).far} m");
     }
+
+    [Test]
+    public void ACutTaroIsTheSamePlantWithAPlaceOnTheSheetForEveryCorner([Values(0, 1)] int shape, [Values] IslandPlantShapes.Level level)
+    {
+        var cut = IslandPlantShapes.CutTaro(shape, level);
+        Assert.AreEqual(cut.verts.Count, cut.cut.Count);
+        Assert.AreEqual(cut.verts.Count, cut.sway.Count);
+        Assert.AreEqual(0, IslandPlantShapes.Make(IslandPlant.Taro, shape, level).cut.Count);
+        Assert.LessOrEqual(cut.Tris, level == IslandPlantShapes.Level.Whole ? 80 : 30);
+        float reach = IslandPlantShapes.ReachOf(IslandPlant.Taro);
+        foreach (var v in cut.verts) Assert.Less(v.magnitude, reach);
+    }
 }

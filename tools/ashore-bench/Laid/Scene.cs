@@ -12,6 +12,8 @@ public static class Scene
     public static bool Shown;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+    public static string Fall;
+
     public sealed class Subject
     {
         public IslandPlan plan;
@@ -163,17 +165,18 @@ public static class Scene
                 var crown = LeafGrowth.Of(stand.levels[0].shape, stand.leaves.lets, stand.leaves.wax, stand.leaves.twoFaced);
                 var shape = stand.levels[l].shape;
                 var v = new List<float>(shape.verts.Count * 18);
-                var unders = shape.Unders();
+                var second = shape.Second();
                 for (int i = 0; i < shape.verts.Count; i++)
                 {
                     Vector3 a = shape.verts[i], b = shape.normals[i];
-                    Color c = shape.colors[i], u = unders[i];
+                    Color c = shape.colors[i];
+                    var u = second[i];
                     var w = i < shape.sway.Count ? shape.sway[i] : Vector4.zero;
-                    v.AddRange(new[] { a.x, a.y, a.z, b.x, b.y, b.z, c.r, c.g, c.b, Mathf.Min(c.a, PlantStand.Glossiest), u.r, u.g, u.b, 0f, w.x, w.y, w.z, w.w });
+                    v.AddRange(new[] { a.x, a.y, a.z, b.x, b.y, b.z, c.r, c.g, c.b, Mathf.Min(c.a, PlantStand.Glossiest), u.x, u.y, u.z, 0f, w.x, w.y, w.z, w.w });
                 }
                 Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}.bin"), v);
                 Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}-tris.bin"), shape.tris);
-                shapes.Add($"{{\"id\":\"{s}-{l}\",\"name\":\"{stand.name}\",\"tris\":{shape.tris.Count},\"tint\":{N(stand.tint.x, stand.tint.y, stand.tint.z, stand.tint.w)},\"undersides\":{stand.undersides.ToString(Inv)},\"foot\":{stand.foot.ToString(Inv)},\"crown\":{N(crown.at.x, crown.at.y, crown.at.z, crown.at.w)},\"lets\":{N(crown.lets.x, crown.lets.y, crown.lets.z, crown.lets.w)},\"alike\":{(stand.alike ? 1 : 0)},\"shadow\":{(stand.shadow ? "true" : "false")}}}");
+                shapes.Add($"{{\"palm\":{(stand.palm is { } head ? N(head.x, head.y, head.z, 0f) : "null")},\"cut\":{(shape.Cut ? "true" : "false")},\"cutFrom\":{shape.CutFrom},\"sheet\":{shape.cutSheet},\"aloneFrom\":{CutLeaves.AloneOn(shape.cutSheet)},\"id\":\"{s}-{l}\",\"name\":\"{stand.name}\",\"tris\":{shape.tris.Count},\"tint\":{N(stand.tint.x, stand.tint.y, stand.tint.z, stand.tint.w)},\"undersides\":{stand.undersides.ToString(Inv)},\"foot\":{stand.foot.ToString(Inv)},\"crown\":{N(crown.at.x, crown.at.y, crown.at.z, crown.at.w)},\"lets\":{N(crown.lets.x, crown.lets.y, crown.lets.z, crown.lets.w)},\"alike\":{(stand.alike ? 1 : 0)},\"barked\":{(stand.barked && l < 2 ? 1 : 0)},\"shadow\":{(stand.shadow ? "true" : "false")}}}");
             }
 
         var seen = new List<string>();
@@ -265,6 +268,7 @@ public static class Scene
         Field("globals", "{" + string.Join(",", globals) + "}");
         Field("shapes", "[" + string.Join(",", shapes) + "]");
         Field("beasts", beasts?.Shapes ?? "[]");
+        if (Fall != null) Field("fall", Fall);
         Field("eyes", "[" + string.Join(",", seen) + "]");
         File.WriteAllText(Path.Combine(folder, "scene.json"), json.Append('}').ToString());
     }

@@ -182,6 +182,11 @@ public static partial class IslandPlantShapes
         for (int k = 0; k < leaves; k++)
         {
             float a = k * 2.39996f;
+            if (CutLeaves.On)
+            {
+                CutBanana(b, V(0.06f, high - 0.02f * k, 0.03f), PlantBrush.Way(a, Mathf.Lerp(1.4f, 0.5f, k / (float)leaves)), b.U(1.9f, 2.5f), By(level, 4, 3, 2));
+                continue;
+            }
             b.Blade(V(0.06f, high - 0.05f * k * 0.4f, 0.03f), PlantBrush.Way(a, Mathf.Lerp(1.25f, 0.45f, k / (float)leaves)), b.U(1.6f, 2.3f), 0.62f, 1.3f, BananaDeep, k % 3 == 0 ? BananaLit : Color.Lerp(BananaDeep, BananaLit, 0.55f), By(level, 6, 3, 2));
         }
         if (shape == 0 && level != Level.Far)
