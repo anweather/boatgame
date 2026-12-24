@@ -13,13 +13,22 @@
 // coordinates holds the look's colour (a: on land), and a river or a lake (the colour's a at 0) is drawn as still water.
 // Its green looks toned to the home island's and grained by its layers (F42, a over 1: MadeLooks.Toned, MadeTurf).
 // Its steep ground in a look that is not turf grained as rock, streaked down the face and banded (F39, CliffGrain), so a pale cliff such as the downs' chalk is not drawn flat white.
-// Its rocks crusted with lichen by how much each face carries (F62, the mesh's fourth uv from IslandRocks: most on the upper and weather faces of rocks on the heights and the weather shore), grey-green blots and the orange kind in the library's lichen colours.
+// Its rocks crusted with lichen by how much each face carries (F62, the mesh's fourth uv from IslandRocks: most on the upper and weather faces of rocks
+// on the heights and the weather shore), grey-green blots and the orange kind in the library's lichen colours.
 // An island's near and far ground and rocks cross-fade by the LoD dither at their line (F51, SmallLevels, LOD_FADE_CROSSFADE).
 // The valley isle's cells drawn on it (I26b, ValleyCells.hlsl): burning ground aglow, scorched charred, wet darker and glossy.
 // Lit by the fires near it, flickering (X32, FireLight.hlsl), and shadowed by what stands round a big fire where its Unity light casts shadows (X42).
-// The home village's own ground (C149, VillageGroundMap): trodden earth where its plan clears it (r), worn bare and darker down its ways and in rings at its doors and seats (g), damp at every foot (b, lusher where it is grass), shaded under and close round what is built (a: C150's baked contact shade at every wall foot, post and stilt, under a raised floor and the eaves, with the roofs' drip lines), each edge broken by noise finer than its map; the trodden earth mottled from dark packed earth to pale loose sand with darker duff and small stones, its gaps well inside it loose sand and never lush, not the island's ground; its ways and the trodden rings at its doors and seats are worn paths and trodden areas the path kit draws (C172), its earth on the lawn the kit's alone, by the ground kind, with none of the village's own trodden earth or damp over it; on the village's own trodden ground the village's earth.
+// The home village's own ground (C149, VillageGroundMap): trodden earth where its plan clears it (r), worn bare and darker down its ways and in rings at
+// its doors and seats (g), damp at every foot (b, lusher where it is grass), shaded under and close round what is built (a: C150's baked contact shade
+// at every wall foot, post and stilt, under a raised floor and the eaves, with the roofs' drip lines), each edge broken by noise finer than its map; the
+// trodden earth mottled from dark packed earth to pale loose sand with darker duff and small stones, its gaps well inside it loose sand and never lush,
+// not the island's ground; its ways and the trodden rings at its doors and seats are worn paths and trodden areas the path kit draws (C172), its earth
+// on the lawn the kit's alone, by the ground kind, with none of the village's own trodden earth or damp over it; on the village's own trodden ground the
+// village's earth.
 // Its sky light cut by how much of the sky each place sees where its island's map is set (experiment #1536, SkyOpen.hlsl, -sky-openness): at a cliff's foot, in a gully.
 // Under a town's great caps it is shaded as the town is and lit by its lamps (CanopyLight.hlsl, all nothing until a town is shown).
+// A steep green slope from some way off is scrub (HillScrub): bushes lit from the sun's side, dark between them and bare earth where it is steepest, for
+// no tree stands there and it was one smooth green face.
 Shader "Boat/Land"
 {
     Properties
@@ -281,6 +290,18 @@ Shader "Boat/Land"
             return lerp(earth, sand, sandy);
         }
 
+        static const float ScrubGentle = 0.93, ScrubSteep = 0.8, ScrubFrom = 45.0, ScrubWhole = 120.0, ScrubDark = 0.64, ScrubBright = 1.22, ScrubBare = 0.55;
+
+        half3 HillScrub(half3 ground, float2 q, float upright, float share)
+        {
+            float broad = Noise(q * 0.13 + 71.0), bush = Noise(q * 0.34 + 13.0), small = Noise(q * 0.9 + 37.0), high = broad * 0.35 + bush * 0.4 + small * 0.25;
+            float beside = broad * 0.35 + Noise((q + _MainLightPosition.xz * 1.6) * 0.34 + 13.0) * 0.4 + small * 0.25;
+            float grown = smoothstep(0.4, 0.56, high);
+            half3 leaves = ground * (lerp(ScrubDark, 1.0, grown) + (ScrubBright - 1.0) * clamp((high - beside) * 5.0, -1.0, 1.0));
+            half3 bare = lerp(leaves, _Earth.rgb * 0.6, ScrubBare * (1.0 - grown) * smoothstep(0.86, 0.68, upright));
+            return lerp(ground, bare, share);
+        }
+
         half3 MadeOver(half3 under, float4 over, float2 q)
         {
             float sandEdge = over.w - 8.0 + (Noise(q * 0.31 + 23.0) - 0.5) * 0.24 + (Noise(q * 1.3 + 5.0) - 0.5) * 0.06;
@@ -441,6 +462,9 @@ Shader "Boat/Land"
                 madeGround *= lerp(1.0, CliffGrain(q, p.y), (1.0 - stone) * (1.0 - smoothstep(0.6, 0.8, upright)) * (1.0 - saturate(input.made.a - 1.0)));
                 color = lerp(color, madeGround, saturate(input.made.a) * (1.0 - water));
                 color = lerp(color, input.made.rgb * lerp(0.9, 1.05, Noise(q * 0.5)), water);
+                float scrub = max(green, saturate(input.made.a - 1.0) * step(0.5, input.made.a)) * (1.0 - stone) * (1.0 - water) * smoothstep(ScrubGentle, ScrubSteep, upright)
+                    * smoothstep(ScrubFrom, ScrubWhole, distance(p, _WorldSpaceCameraPos));
+                [branch] if (scrub > 0.01) color = HillScrub(color, q, upright, scrub);
                 [branch] if (stone > 0.5) color = StoneWorn(color, p, n);
                 [branch] if (input.lichen.x > 0.004) color = Lichened(color, p, stone > 0.5 ? n : faceN, input.lichen.xy);
                 [branch] if (stone > 0.5 && input.lichen.w < 0.7) color = StoneFoot(color, p, n, input.lichen.w, lerp(_Sand.rgb, lerp(_Grass.rgb, _Dry.rgb, 0.4), smoothstep(1.7, 2.6,
@@ -451,6 +475,9 @@ Shader "Boat/Land"
                 float pathEarth = PathEarthFar(pathHere, verge, distance(p, _WorldSpaceCameraPos), _PathFarLook) * pathHere.mapped * (1.0 - _PathStonesHere);
                 worn = lerp(worn, PathEarthFar(pathHere, verge, distance(p, _WorldSpaceCameraPos), _PathFarLook), pathHere.mapped * (1.0 - _PathStonesHere));
                 worn *= 1.0 - stone;
+                float slopePath = PathOnASlope(pathHere, upright), ownPath = max(slopePath, PathFaint(pathHere));
+                worn *= PathSlopeSeen(ownPath, distance(p, _WorldSpaceCameraPos));
+                [branch] if (ownPath > 0.01 && worn > 0.0) worn *= PathThinsOut(pathHere, qm);
                 float crackFine = fwidth(qm.x * 3.5);
                 half3 unwalked = color;
                 float3 vergeLined = float3(verge.x, lerp(verge.y, 1.0, _TroddenWet.w * (1.0 - smoothstep(0.25, 0.7, green))), verge.z);
@@ -458,7 +485,9 @@ Shader "Boat/Land"
                 {
                     half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
                     trodden = PathEarthColour(qm, pathHere, vergeLined, trodden, _Worn.rgb, crackFine);
-                    trodden = lerp(trodden, trodden * half3(0.62, 0.5, 0.4), 1.0 - smoothstep(0.72, 0.9, upright));
+                    trodden = lerp(trodden, trodden * half3(0.62, 0.5, 0.4), (1.0 - smoothstep(0.72, 0.9, upright)) * (1.0 - pathHere.mapped));
+                    trodden = lerp(trodden, sqrt(max(trodden * unwalked, 0.0)), PathOwnGround * _MadeLook * pathHere.mapped);
+                    [branch] if (ownPath > 0.01) trodden = PathCutIn(trodden, unwalked, qm, _PathNearRect, pathHere, n.xz, ownPath);
                     color = lerp(color, trodden, worn);
                 }
                 half4 village = SAMPLE_TEXTURE2D_LOD(_VillageGround, sampler_LinearClamp, (qm - _VillageGroundRect.xy) * _VillageGroundRect.zw, 0) * (1.0 - stone);

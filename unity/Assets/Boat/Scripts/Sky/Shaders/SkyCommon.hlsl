@@ -167,9 +167,9 @@ float4 Region2(float2 xz)
     return here;
 }
 
-float4 Region2Soft(float2 xz)
+float4 Region2Soft(float2 xz, float mip = 0.0)
 {
-    const float n = 128.0;
+    float n = 128.0 * exp2(-mip);
     float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
     float beyond = RegionBeyond(uv);
     float4 mean = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, saturate(uv), RegionWhole);
@@ -180,10 +180,10 @@ float4 Region2Soft(float2 xz)
     float2 w2 = (1.0 + 3.0 * f + 3.0 * f2 - 3.0 * f3) / 6.0, w3 = f3 / 6.0;
     float2 g0 = w0 + w1, g1 = w2 + w3;
     float2 h0 = (i - 0.5 + w1 / g0) / n, h1 = (i + 1.5 + w3 / g1) / n;
-    float4 near = (SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, float2(h0.x, h0.y), 0) * g0.x
-          + SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, float2(h1.x, h0.y), 0) * g1.x) * g0.y
-         + (SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, float2(h0.x, h1.y), 0) * g0.x
-          + SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, float2(h1.x, h1.y), 0) * g1.x) * g1.y;
+    float4 near = (SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, float2(h0.x, h0.y), mip) * g0.x
+          + SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, float2(h1.x, h0.y), mip) * g1.x) * g0.y
+         + (SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, float2(h0.x, h1.y), mip) * g0.x
+          + SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, float2(h1.x, h1.y), mip) * g1.x) * g1.y;
     return lerp(near, mean, beyond);
 }
 
@@ -1391,6 +1391,7 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
         }
         t += ds;
     }
+    [branch] if (_Night.x > 0.001 && transmit < 0.999) light = RainByNight(light / (1.0 - transmit), d, sun, air) * (1.0 - transmit);
     return float4(light, transmit);
 }
 
@@ -1431,6 +1432,7 @@ float3 Cirrus(float3 d, float3 sun, float3 sky)
 }
 
 #include "LowSunRays.hlsl"
+#include "VeilsTorn.hlsl"
 
 float3 Veils(float3 d, float3 sun, float3 sky)
 {
@@ -1441,9 +1443,10 @@ float3 Veils(float3 d, float3 sun, float3 sky)
 
     float2 xz = camera.xz + d.xz * ((9000.0 - camera.y) / d.y);
     float fair = FairVeils(d, camera);
-    float4 w = Region2Soft(xz + StormVeilRags(xz));
-    w.r *= lerp(1.0, FairHighKept, fair) * StormVeilThick(xz);
     float2 dr = xz + _CloudWind.xz * 2.0 + _CloudBy.xz;
+    float4 w = SheetsBent(xz + StormVeilRags(xz), dr, HighMip);
+    w.r *= lerp(1.0, FairHighKept, fair) * StormVeilThick(xz);
+    [branch] if (w.r > 0.01) w.r *= FibresKept(w.r, dr, d);
     float3 lit = SunAt(9000.0, sun);
     float3 white = lit * 0.75 * (0.6 + 0.4 * Phase(mu, 0.5)) + _AmbientTop * 0.5;
     [branch] if (_Afterglow.x > 0.0) white = lerp(white, GlowOnHigh(d, sun, 9000.0), _Afterglow.x);
@@ -1463,14 +1466,16 @@ float3 Veils(float3 d, float3 sun, float3 sky)
     }
 
     float2 xz2 = camera.xz + d.xz * ((4500.0 - camera.y) / d.y);
-    float mid = Region2Soft(xz2).g;
+    float2 dm = xz2 + _CloudWind.xz + _CloudBy.xz;
+    float mid = SheetsBent(xz2, dm, MiddleMip).g;
     if (mid > 0.01)
     {
-        float lumps = Noise2Lod((xz2 + _CloudWind.xz + _CloudBy.xz) / 12000.0, 0.44, SheetLod(4500.0, d, 12000.0 / 64.0));
+        float lumps = Noise2Lod(dm / 12000.0, 0.44, SheetLod(4500.0, d, 12000.0 / 64.0)), whole = lerp(1.0, FairMidKept * smoothstep(FairMidFrom, FairMidTo, lumps), fair);
+        mid *= RagsKept(mid * whole, dm, d);
         float cover = saturate(mid * (0.8 + 0.4 * lumps) * 1.15);
         float3 grey = _AmbientTop * (0.45 + 0.15 * lumps) + SunAt(4500.0, sun) * (0.06 + 0.5 * pow(saturate(mu), 24.0));
         [branch] if (_Afterglow.x > 0.0) grey = lerp(grey, GlowOnHigh(d, sun, 4500.0) * lerp(GlowSheetShare, 1.0, lumps), _Afterglow.x);
-        sky = lerp(sky, grey, min(cover, 0.985) * fade * lerp(1.0, FairMidKept * smoothstep(FairMidFrom, FairMidTo, lumps), fair));
+        sky = lerp(sky, grey, min(cover, 0.985) * fade * whole);
     }
     return sky;
 }

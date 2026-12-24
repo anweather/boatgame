@@ -153,6 +153,11 @@ void SurfEnvelope(float4 bed, float h0, out float high, out float presence, out 
     high = min(shoaled, most) * lerp(1.0, 0.65, broken) * presence;
 }
 
+float SurfPastBreaking(float4 bed, float h0)
+{
+    return 1.0 - (_SeaLevel - bed.x) / max(1.99 * clamp(bed.z / 1.69, 0.0, h0), 0.05);
+}
+
 float SurfCalm(float4 bed, float h0)
 {
     float high, presence, broken;

@@ -53,11 +53,13 @@ public static class RaftKeeps
         };
     }
 
-    public static Vector3[] Sail(float boom, float fill, bool aback = false)
+    public static Vector3[] Sail(float boom, float fill, bool aback = false, float tuck = 0f)
     {
         var points = new Vector3[SailShape.Points];
         float way = boom < 0f ? -1f : 1f, clear = way * (MastWidth * 0.5f + YardRound + SailShape.ClothGap);
-        SailShape.Shape(points, true, (aback ? -way : way) * fill, 0f, 0f, 0f, new SailShape.Hang().Even(Wide, Tall, SailFoot, clear, 0f, SailShape.ClothGap * 0.5f + YardRound * 0.5f), aback, 0f);
+        var hang = new SailShape.Hang().Even(Wide, Tall, SailFoot, clear, 0f, SailShape.ClothGap * 0.5f + YardRound * 0.5f);
+        hang.tuck = tuck;
+        SailShape.Shape(points, true, (aback ? -way : way) * fill, 0f, 0f, 0f, hang, aback, 0f);
         var turn = SailTurn(boom);
         for (int i = 0; i < points.Length; i++) points[i] = turn * points[i] + new Vector3(0f, 0f, Design.mastForward);
         return points;

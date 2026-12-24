@@ -53,7 +53,44 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
         return Color.Lerp(look, MadeLooks.Toned(biome.dark.colour), Mathf.Max(foot, patch));
     }
 
+    public const float HillsideReach = 6f, HillsideFrom = 0.28f, HillsideWhole = 0.62f, HillsideNarrows = 0.5f, HillsideWear = 0.2f, BendMoves = 0.4f;
+
+    public float Hillside(Vector2 p)
+    {
+        float most = 0f;
+        for (int k = 0; k < 4; k++)
+        {
+            float turn = k * Mathf.PI * 0.25f;
+            var side = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)) * HillsideReach;
+            most = Mathf.Max(most, Mathf.Abs(shape.Height(p + side) - shape.Height(p - side)) / (2f * HillsideReach));
+        }
+        return most;
+    }
+
+    IReadOnlyList<WornPath> worn;
+    int wornOf;
+
     public IReadOnlyList<WornPath> WornPaths(int seed)
+    {
+        lock (stones)
+        {
+            if (worn != null && wornOf == seed) return worn;
+            wornOf = seed;
+            return worn = PathsWorn(seed);
+        }
+    }
+
+    void Hillsides(WornPath path)
+    {
+        for (int k = 0; k < path.line.Count; k++)
+        {
+            float on = PlantFields.Step(HillsideFrom, HillsideWhole, Hillside(path.line[k]));
+            path.halfWide[k] *= Mathf.Lerp(1f, HillsideNarrows, on);
+            path.wearAt.Add(Mathf.Lerp(path.wear, HillsideWear, on));
+        }
+    }
+
+    List<WornPath> PathsWorn(int seed)
     {
         var paths = new List<WornPath>();
         int n = 0;
@@ -66,7 +103,10 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
             var middle = line[line.Count / 2];
             var under = UnderAt(middle, out float sand);
             var ground = sand > 0.5f ? PathGround.Sand : under == MadeLook.High || under == MadeLook.Cliff ? PathGround.Rock : PathGround.Lawn;
-            paths.Add(WornPath.Along(line, Mathf.Min(w.halfWidth, PathNear.MostHalfWide), w.kind == WayKind.Path ? 0.85f : 0.55f, ground, seed * 131 + n));
+            var path = WornPath.Along(IslandPlantsHanded.Rounded(line, BendMoves), Mathf.Min(w.halfWidth, PathNear.MostHalfWide), w.kind == WayKind.Path ? 0.85f : 0.55f, ground, seed * 131 + n);
+            path.steps = true;
+            Hillsides(path);
+            paths.Add(path);
         }
         return paths;
     }
