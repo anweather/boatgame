@@ -9,13 +9,13 @@ public class ShowerWindTests
     static PaceSettings Pace(float breathes)
     {
         var pace = PaceSettings.Default;
-        pace[ShowerWind.Breathes] = breathes;
+        pace[CloudsBreathe.On] = breathes;
         return pace;
     }
 
     static Showers.Shower Shower(float since, float radius = 1200f) => new() { radius = radius, begins = 0.0, ends = 600.0, since = since, shown = 1f, grown = 1f, rain = since > 80f ? 1f : 0f };
 
-    static WeatherCells.Systems With(Showers.Shower c) => new() { showers = new[] { c }, showerCount = 1, ahead = Way, pace = Pace(1f) };
+    static WeatherCells.Systems With(Showers.Shower c) => new() { showers = new[] { c }, showerCount = 1, ahead = Way, breathes = 1f };
 
     static Vector2 Wind(Showers.Shower c, Vector2 at, Vector2 own)
     {
@@ -35,9 +35,9 @@ public class ShowerWindTests
     public void OffNothingBreathesAndTheShowersAreAsTheyWere()
     {
         var pace = PaceSettings.Default;
-        Assert.That(pace[ShowerWind.Breathes], Is.Zero);
-        Assert.That(ShowerWind.Breathes.Flag, Is.EqualTo("-clouds-breathe"));
-        Assert.That(PaceSettings.FromFlags(new[] { "-clouds-breathe" }, "-", pace, out _)[ShowerWind.Breathes], Is.EqualTo(1f));
+        Assert.That(pace[CloudsBreathe.On], Is.Zero);
+        Assert.That(CloudsBreathe.On.Flag, Is.EqualTo("-clouds-breathe"));
+        Assert.That(PaceSettings.FromFlags(new[] { "-clouds-breathe" }, "-", pace, out _)[CloudsBreathe.On], Is.EqualTo(1f));
         var s = new WeatherCells.Systems();
         bool any = false;
         for (double t = 3000.0; t < 6000.0; t += 150.0)
@@ -149,7 +149,7 @@ public class ShowerWindTests
     public void ItIsSeenTenMinutesBeforeItsGustAndTheWindElsewhereIsAsItWas()
     {
         var pace = Pace(1f);
-        Assert.That(ShowerWind.Grows(pace), Is.GreaterThanOrEqualTo(600f));
+        Assert.That(CloudsBreathe.Grows(pace), Is.GreaterThanOrEqualTo(600f));
         var s = new WeatherCells.Systems();
         var place = World.HomeCentre + new Vector2(20000f, 9000f);
         for (double t = 3300.0; t < 6000.0; t += 100.0)
@@ -177,7 +177,7 @@ public class ShowerWindTests
         Assert.That(StormsAfar.Find(s, new Vector2(5000f, 0f), Vector2.zero, at, life), Is.EqualTo(1));
         Assert.That(life[0].w, Is.EqualTo(1f), "its shelf");
         Assert.That(life[0].z, Is.Zero, "no anvil of ice");
-        s.pace = Pace(0f);
+        s.breathes = 0f;
         Assert.That(StormOnTheSea.Blows(s, Vector2.zero, Vector2.zero, at, way, force), Is.Zero);
         Assert.That(StormsAfar.Find(s, new Vector2(5000f, 0f), Vector2.zero, at, life), Is.Zero);
     }

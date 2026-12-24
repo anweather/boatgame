@@ -150,6 +150,10 @@ and the sailing word follows once in brackets.
   to five minutes over a patch 1.8 to 3 km wide that drifts downwind, seen coming over the water and sailed round. Not a
   **storm**: no gale, no lightning. Fixed by the seed.
 
+**A cloud that breathes**
+: A **shower** that draws the wind in while it grows, leaves a **light place** before its rain and blows cold wind out from
+  under it, light air behind (`ShowerWind`, `-clouds-breathe`, off; #1722). Never strong enough to break a mast.
+
 **Slow sun**
 : The sun lingering near the horizon (`SlowSun`, `-slow-sun`): a third of its pace within 7.5 degrees of the line, at dawn
   and dusk, noon and night a little quicker, the day still 20 minutes. Everything that lives by the hour lives by it.

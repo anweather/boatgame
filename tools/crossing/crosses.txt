@@ -157,8 +157,8 @@ City/Game/HomeCast.cs
 City/Game/HomePosts.cs
 City/Game/HomeStormGrips.cs
 City/Game/HomesTalk.cs
-City/Game/LiveVillage.cs
 City/Game/InTurns.cs
+City/Game/LiveVillage.cs
 City/Game/NearCast.cs
 City/Game/NearDays.cs
 City/Game/NearTold.cs
@@ -950,9 +950,9 @@ LandPlan/GroundTiles.cs
 LandPlan/GrownForest.cs
 LandPlan/GrownGroundLook.cs
 LandPlan/HeightBlocks.cs
+LandPlan/HiddenBoxes.cs
 LandPlan/HillPath.cs
 LandPlan/HillPathFound.cs
-LandPlan/HiddenBoxes.cs
 LandPlan/HillPathSearch.cs
 LandPlan/HillsSeen.cs
 LandPlan/HomeCave.cs
@@ -1312,8 +1312,8 @@ Sea/BeachLook.cs
 Sea/Breakers.cs
 Sea/FoamTorn.cs
 Sea/OverTheSeas.cs
-Sea/SeaBlue.cs
 Sea/SeaApart.cs
+Sea/SeaBlue.cs
 Sea/SeaCliffs.cs
 Sea/SeaCurrents.cs
 Sea/SeaDangers.cs
@@ -1364,12 +1364,13 @@ Sky/NightClouds.cs
 Sky/NightEye.cs
 Sky/NightStars.cs
 Sky/PaceKept.cs
-Sky/PictureRungs.cs
 Sky/PictureGrows.cs
+Sky/PictureRungs.cs
 Sky/PictureSizes.cs
 Sky/PictureStepped.cs
 Sky/SeaWeather.cs
 Sky/ShadeKept.cs
+Sky/ShowerWind.cs
 Sky/SkyDeep.cs
 Sky/SkyFaces.cs
 Sky/SkyFigures.cs

@@ -1,10 +1,8 @@
 using UnityEngine;
 
-// The wind round a shower (#1722, -clouds-breathe, off; GLOSSARY: a cloud that breathes): each shower the sky draws (Showers) draws the wind in while its heap grows, leaves a light place before its rain, and with the rain sends cold air out from under it: a gust with a hard edge that runs on ahead of the rain, weaker the farther it has run and still running some minutes after the last drop, and light air behind. So that a crew can see it in time and choose a side, a shower that breathes grows for ten minutes and not two, rains three times as long, and stands twice as far from the next. It is a push laid on the weather's own wind (Laid), so the side the wind blows to gains by it and the side the wind comes from loses. Its strength goes by the shower's width; no gust of it takes the wind past Safest, which no mast minds, for a gust may never do harm; a stronger wind is left as strong as it was. The gust's edge is a storm's (GustFront.Share), so the sea draws the dark line where the wind begins (StormOnTheSea). A shower the sky holds back (Showers.Heaped at its middle) breathes as little as it shows. A pure function of the seed, the clock, the place and the pace (D2).
+// The wind round a shower (#1722, -clouds-breathe, off; GLOSSARY: a cloud that breathes): each shower the sky draws (Showers) draws the wind in while its heap grows, leaves a light place before its rain, and with the rain sends cold air out from under it: a gust with a hard edge that runs on ahead of the rain, weaker the farther it has run and still running some minutes after the last drop, and light air behind. So that a crew can see it in time and choose a side, a shower that breathes grows for ten minutes and not two, rains three times as long, and stands twice as far from the next. It is a push laid on the weather's own wind (Laid), so the side the wind blows to gains by it and the side the wind comes from loses. Its strength goes by the shower's width; no gust of it takes the wind past Safest, which no mast minds, for a gust may never do harm; a stronger wind is left as strong as it was. The gust's edge is a storm's (GustFront.Share), so the sea draws the dark line where the wind begins (StormOnTheSea). A shower the sky holds back (Showers.Heaped at its middle) breathes as little as it shows. How hard they breathe, and how much longer such a shower lives, is CloudsBreathe's. A pure function of the showers, the place and the way they go (D2).
 public static class ShowerWind
 {
-    public static readonly WeatherSetting Breathes = new("cloudsBreathe", 0f, 0f, 2f, "how hard a shower draws the wind in before its rain and blows it out with it (0: not at all, the wind as before; 1 when no number is given)", "clouds breathe {0:0.##}", 0.5f, bare: 1f);
-
     public const float LivesLonger = 3f, GrowsLonger = 5f, StandsFarther = 2f;
     public const float Pull = 2.6f, Push = 8f, Small = 0.75f, Safest = 11f, Carried = 0.35f, OneSided = 0.3f;
     public const float RunsAhead = 2600f, RunsIn = 260f, Dies = 0.45f, Lingers = 480f;
@@ -20,17 +18,7 @@ public static class ShowerWind
         public readonly bool Any => light > 0f || push.sqrMagnitude > 0f;
     }
 
-    public static bool On(WeatherCells.Systems s) => s.pace[Breathes] > 0f && s.showerCount > 0;
-
-    public static float Longer(PaceSettings pace) => pace[Breathes] > 0f ? LivesLonger : 1f;
-
-    public static float Grows(PaceSettings pace) => Showers.Grows * (pace[Breathes] > 0f ? GrowsLonger : 1f);
-
-    public static float Farther(PaceSettings pace) => pace[Breathes] > 0f ? StandsFarther : 1f;
-
-    public static float After(PaceSettings pace) => pace[Breathes] > 0f ? Lingers : 0f;
-
-    public static float Beyond(PaceSettings pace) => pace[Breathes] > 0f ? Mathf.Max(PullReach * Showers.MostRadius, RunsAhead) : 0f;
+    public static bool On(WeatherCells.Systems s) => s.breathes > 0f && s.showerCount > 0;
 
     public static float Size(float radius) => Mathf.Lerp(Small, 1f, Mathf.InverseLerp(Showers.LeastRadius, Showers.MostRadius, radius));
 
@@ -79,17 +67,6 @@ public static class ShowerWind
         light = Mathf.Max(light, LightBehind * behind * S(BehindReach * c.radius, 1.2f * c.radius, d) * S(0.3f * c.radius, c.radius, d));
         felt.light = light * Mathf.Clamp01(blow.gale * 1.5f);
         return felt;
-    }
-
-    public static void Settle(int seed, double weather, WeatherCells.Systems s)
-    {
-        int count = s.showerCount;
-        if (s.pace[Breathes] <= 0f || count == 0) return;
-        var by = WeatherCells.Steering(seed) * Showers.Drift;
-        var drifted = new Vector2((float)(by.x * weather), (float)(by.y * weather));
-        s.showerCount = 0;
-        for (int k = 0; k < count; k++) s.showers[k].shown = Showers.Heaped(WeatherCells.At(seed, s.showers[k].at, drifted, s)) * s.pace[Breathes];
-        s.showerCount = count;
     }
 
     public static void Add(Vector2 xz, WeatherCells.Systems s, ref WeatherCells.Local l)

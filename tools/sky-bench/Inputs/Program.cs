@@ -154,7 +154,7 @@ public static class Program
 
         var pace = PaceSettings.Default;
         if (Environment.GetEnvironmentVariable("BENCH_AS_PLAYED") != "1") (pace[FairStart.Minutes], pace[Fog.FogDays]) = (0f, 1f);
-        if (Environment.GetEnvironmentVariable("BENCH_CLOUDS_BREATHE") is { Length: > 0 } breathes) pace[ShowerWind.Breathes] = float.Parse(breathes, CultureInfo.InvariantCulture);
+        if (Environment.GetEnvironmentVariable("BENCH_CLOUDS_BREATHE") is { Length: > 0 } breathes) pace[CloudsBreathe.On] = float.Parse(breathes, CultureInfo.InvariantCulture);
         pace[MoonStart.Days] = Environment.GetEnvironmentVariable("BENCH_MOON_START") is { Length: > 0 } moonStart ? Number(moonStart) : 0f;
         moonOf = pace;
         double now = pace.Weather(world);

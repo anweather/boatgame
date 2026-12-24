@@ -27,7 +27,7 @@ public static class Showers
 
         public override int Order => 45;
 
-        public override WeatherSetting[] Settings => new[] { Share, Apart, ShowerWind.Breathes };
+        public override WeatherSetting[] Settings => new[] { Share, Apart, CloudsBreathe.On };
 
         public override WeatherSign[] Signs => signs;
 
@@ -63,18 +63,19 @@ public static class Showers
         return new Vector2((float)(by.x * weather), (float)(by.y * weather));
     }
 
-    public static float Spacing(PaceSettings pace) => World.Fit(Mathf.Max(pace[Apart], Apart.least) * ShowerWind.Farther(pace) * 1000f);
+    public static float Spacing(PaceSettings pace) => World.Fit(Mathf.Max(pace[Apart], Apart.least) * CloudsBreathe.Farther(pace) * 1000f);
 
     public static bool Showery(int seed, long day) => Seeded.Storm(seed, 0, 0, DayKey + day, SaltDay) >= DryDays;
 
     public static void Gather(int seed, double weather, PaceSettings pace, Vector2 around, float radius, WeatherCells.Systems into, float hourShift)
     {
         into.showerCount = 0;
+        into.breathes = pace[CloudsBreathe.On];
         float share = pace[Share];
         if (share <= 0f || pace.weatherPace <= 0f || double.IsNaN(weather)) return;
         double clock = Storms.Clock(weather, pace);
-        if (clock < QuietMinutes * 60.0 - ShowerWind.Grows(pace)) return;
-        float longer = ShowerWind.Longer(pace), grows = ShowerWind.Grows(pace), most = longer * MostSeconds, after = Mathf.Max(Shrinks, ShowerWind.After(pace)), beyond = ShowerWind.Beyond(pace);
+        if (clock < QuietMinutes * 60.0 - CloudsBreathe.Grows(pace)) return;
+        float longer = CloudsBreathe.Longer(pace), grows = CloudsBreathe.Grows(pace), most = longer * MostSeconds, after = Mathf.Max(Shrinks, CloudsBreathe.After(pace)), beyond = CloudsBreathe.Beyond(pace);
         float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Mathf.Min(radius, SeenWithin) + beyond + MostRadius + (grows + most + after) * Drift + 0.5f * spacing;
         double dayFrom = (pace.startHour + hourShift) / 24.0 - Storms.Clock(pace.Weather(0.0), pace) / pace.DaySeconds;
         var sun = pace.Sun;

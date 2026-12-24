@@ -30,7 +30,7 @@ public static class Passing
     public static PaceSettings Pace(float breathes)
     {
         var pace = PaceSettings.Default;
-        pace[ShowerWind.Breathes] = breathes;
+        pace[CloudsBreathe.On] = breathes;
         return pace;
     }
 
@@ -98,16 +98,25 @@ public static class Passing
         return level >= 3f ? At(2) : Mathf.Lerp(At((int)level - 1), At(Mathf.Min((int)level, 2)), level - (int)level);
     }
 
+    public static bool InTheWeather;
+
+    static Vector2 Wind2(this SeaWeather w) => w.windToward.normalized * w.WindSpeed;
+
     static Vector2 Wind(Met c, Vector2 at, double world, PaceSettings pace, WeatherCells.Systems s)
     {
-        if (pace[ShowerWind.Breathes] <= 0f) return c.wind;
+        if (InTheWeather)
+        {
+            var m = WeatherAhead.At(c.seed, at, world, pace, 0f, Sky.DefaultLatitude, s);
+            return WeatherHere.Felt(SeaWeather.Default, m.wind, m.local, m.still, c.seed, m.weather, pace).Wind2();
+        }
+        if (pace[CloudsBreathe.On] <= 0f) return c.wind;
         double weather = pace.Weather(world);
         s.pace = pace;
         s.ahead = WeatherCells.Steering(c.seed);
         if (weather != s.weatherTime || (at - s.around).sqrMagnitude > 1f)
         {
             Showers.Gather(c.seed, weather, pace, at, WeatherAhead.Near, s, 0f);
-            for (int k = 0; k < s.showerCount; k++) s.showers[k].shown = pace[ShowerWind.Breathes];
+            for (int k = 0; k < s.showerCount; k++) s.showers[k].shown = pace[CloudsBreathe.On];
             s.weatherTime = weather;
             s.around = at;
         }
@@ -163,9 +172,8 @@ public static class Passing
     {
         var on = Pace(breathes);
         var off = Pace(0f);
-        var began = DateTime.Now;
         var met = Showers50(on);
-        Console.WriteLine($"found in {(DateTime.Now - began).TotalSeconds:0} s: {met.Count} showers, {met.Select(m => m.seed).Distinct().Count()} worlds, wind {Row(met.Select(m => m.wind.magnitude))} m/s, wide {Row(met.Select(m => m.radius * 2f / 1000f))} km, raining {Row(met.Select(m => m.lasts / 60f))} min; the clouds' way off the wind's {Row(met.Select(m => Vector2.Angle(m.way, m.wind)))} degrees");
+        Console.WriteLine($"{met.Count} showers, {met.Select(m => m.seed).Distinct().Count()} worlds, wind {Row(met.Select(m => m.wind.magnitude))} m/s, wide {Row(met.Select(m => m.radius * 2f / 1000f))} km, raining {Row(met.Select(m => m.lasts / 60f))} min; the clouds' way off the wind's {Row(met.Select(m => Vector2.Angle(m.way, m.wind)))} degrees");
         foreach (bool ship in new[] { false, true })
         {
             if (only != null && only != (ship ? "ship" : "raft")) continue;
@@ -177,7 +185,7 @@ public static class Passing
                 var wind = c.wind.normalized;
                 float course = Mathf.Atan2(wind.x, wind.y) * Mathf.Rad2Deg + new[] { 90f, -90f, 60f, -60f }[i % 4];
                 var ahead = new Vector2(Mathf.Sin(course * Mathf.Deg2Rad), Mathf.Cos(course * Mathf.Deg2Rad));
-                float speed = ship ? 3.2f : 1.7f, grows = ShowerWind.Grows(on), middle = 0.5f * c.lasts;
+                float speed = ship ? 3.2f : 1.7f, grows = CloudsBreathe.Grows(on), middle = 0.5f * c.lasts;
                 var meets = c.at + c.way * (Showers.Drift * middle);
                 double begins = c.begins - 0.75 * grows, until = c.begins + middle;
                 var from = meets - ahead * (speed * (float)(until - begins));
@@ -201,5 +209,29 @@ public static class Passing
             Console.WriteLine($"  on one side of its track or the other: lee wins {Row(rows.Select(r => r.givenLee))}, windward {Row(rows.Select(r => r.givenWindward))}; apart by {Row(rows.Select(r => Mathf.Abs(r.givenLee - r.givenWindward)))}, {three(rows.Select(r => r.givenLee - r.givenWindward))}; lee better in {rows.Count(r => r.givenLee > r.givenWindward)} by {Row(rows.Select(r => r.givenLee - r.givenWindward))}");
             Console.WriteLine($"  straight on: least wind {Row(rows.Select(r => r.least))}, most {Row(rows.Select(r => r.most))} m/s, turned by {Row(rows.Select(r => r.turned))} degrees; becalmed {Row(rows.Select(r => r.slack))} min, a minute or more in {rows.Count(r => r.slack >= 1f)}; without the rule {Row(rows.Select(r => r.slackNone))}, {rows.Count(r => r.slackNone >= 1f)}");
         }
+        Truth(met, on, off);
+    }
+
+    static void Truth(List<Met> met, PaceSettings on, PaceSettings off)
+    {
+        var rows = new (float own, float with, bool outward)[met.Count * 4];
+        Parallel.For(0, met.Count, i =>
+        {
+            var c = met[i];
+            var s = new WeatherCells.Systems();
+            for (int k = 0; k < 4; k++)
+            {
+                var side = new Vector2(Mathf.Cos(k * Mathf.PI / 2f), Mathf.Sin(k * Mathf.PI / 2f));
+                var at = c.at + c.way * (Showers.Drift * 200f) + side * (c.radius + 900f);
+                Vector2 Felt(double t, PaceSettings pace)
+                {
+                    var m = WeatherAhead.At(c.seed, at, t, pace, 0f, Sky.DefaultLatitude, s);
+                    return WeatherHere.Felt(SeaWeather.Default, m.wind, m.local, m.still, c.seed, m.weather, pace).Wind2();
+                }
+                Vector2 before = Felt(c.begins - 400.0, on), then = Felt(c.begins + 200.0, on), bare = Felt(c.begins + 200.0, off), was = Felt(c.begins - 400.0, off);
+                rows[i * 4 + k] = (Vector2.Angle(was, bare), Vector2.Angle(bare, then), Vector2.Dot(then - before, side) > 0f);
+            }
+        });
+        Console.WriteLine($"in the whole weather, 900 m outside its rain on four sides: in the ten minutes before, the wind turns of itself by {Row(rows.Select(r => r.own))} degrees, and by the shower {Row(rows.Select(r => r.with))}; what a crew feels change points out of the rain in {100f * rows.Count(r => r.outward) / rows.Length:0}%");
     }
 }

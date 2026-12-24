@@ -136,6 +136,7 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | `fairMinutes` | 30 | how long a new world begins fair ("The fair start"); 0: the start's own low, its rain and its grey, as before | `-fair-minutes` |
 | `showers` | 0.8 | the share of the places that have a shower on a showery afternoon ("The showers"); 0: none, the weather as before them | `-showers` |
 | `showerKm` | 3.5 | how far apart those places are, in km | `-shower-km` |
+| `cloudsBreathe` | 0 | how hard a shower draws the wind in and blows it out ("Clouds that breathe"); 0 not at all | `-clouds-breathe` (1 with no number) |
 | `slowSun` | 1 | how many times slower the sun goes near the horizon (`game-clock.md`, "The slow sun"); 1 the even sun | `-slow-sun` (3 with no number) |
 | `shortNights` | 1 | how many times as fast the deep night goes as the deep day (`game-clock.md`); 1 just as fast | `-short-nights` (1.6 with no number) |
 | `moonStart` | 6.5 | days into the moon's month of eight at the world's first midnight (`MoonStart`); 0 a full moon, 4 none; a save from before has 0 | `-moon-start` |
@@ -224,6 +225,14 @@ higher one, so no other setting moves).
   island (they may drift over one), none begun in a world's first 30 minutes; the first can come about 45 minutes in.
 - They bring no storm: no lightning, no gale, no stop for the hurry. Fogs and calms are planned without them, so no fog or calm moved.
 - `core/Tests.Sky/ShowersTests.cs`; the numbers: `docs/research/a-sunset-one-can-watch/README.md`. No rainbow is drawn; what it takes is there too.
+
+## Clouds that breathe (`ShowerWind`, `CloudsBreathe`, #1722, `-clouds-breathe`, off)
+
+- The pace's `cloudsBreathe` (0; 1 with no number): a shower draws the wind in, leaves a light place and blows out from under its rain.
+  `WeatherCells.At` lays it in `Local.breath`; `ShowerWind.Laid(wind, local)` is the wind with it, and `WeatherHere.Felt` asks it. `WeatherCells.Wind` and `Moment.wind` stay the weather's own.
+- With it a shower grows for ten minutes, rains three times as long and stands twice as far from the next (`CloudsBreathe`, asked by `Showers.Gather`).
+- The sea draws its edge by the storms' line (`StormOnTheSea.Blows`), the sky its body and shelf by the storms' (`StormsAfar.Find`, `_StormAfarLife.w` how whole the shelf is).
+- Why it is off: `docs/research/experiments/1722-clouds-that-breathe/README.md`. The benches take `BENCH_CLOUDS_BREATHE=1`.
 
 ## A storm's gust front (`GustFront`, #1601)
 

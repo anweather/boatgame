@@ -1,6 +1,7 @@
 // The rain under a storm as one sails up to it (-cloud-fluff; read by RainWithin in SkyCommon.hlsl): a veil and not a box. It lands where the weather map says it rains and hangs
 // forward from there, for the storm
-// runs ahead of its own rain; darkest in the middle of the storm and thin at its sides, in strands some of which are gone before the sea, paler low down where it is spray. A low
+// runs ahead of its own rain; darkest in the middle of the storm and thin at its sides, in strands some of which are gone before the sea (a shower that breathes is narrower
+// than a strand, so it is one), paler low down where it is spray. A low
 // sun shines through its thin side. By night any rain is a shade darker than the night sky behind it and never black (RainByNight), for nothing but that sky lights it.
 #ifndef BOAT_STORM_RAIN
 #define BOAT_STORM_RAIN
@@ -10,6 +11,8 @@ static const float RainFootSoft = 500.0, RainSprayHigh = 170.0;
 static const float RainMapFrom = 0.22, RainMapWhole = 0.72, RainStrandLeast = 0.1, RainSideLeast = 0.05, RainMiddleWide = 0.12, RainSideGone = 0.98;
 static const float RainAirAway = 90000.0, RainSpray = 0.3, RainGlows = 0.2, RainGlowForward = 0.62, RainGlowMost = 2.5;
 static const float RainNightKept = 0.6;
+static const float RainOneStrandTill = 1700.0, RainManyFrom = 1860.0, RainOneStrand = 0.85, RainOneThick = 1.6;
+static float RainOne = 0.0;
 static const float3 RainSlate = float3(0.4, 0.44, 0.52);
 
 struct StormRain
@@ -20,10 +23,13 @@ struct StormRain
 float RainMiddle(float2 lands)
 {
     float middle = -1.0;
+    RainOne = 0.0;
     [loop] for (int k = 0; k < (int)_StormAfarWay.w; k++)
     {
         float out_ = length(lands - _StormAfar[k].xy) / _StormAfar[k].z;
-        if (out_ < 1.3) middle = 1.0 - smoothstep(RainMiddleWide, RainSideGone, out_);
+        if (out_ >= 1.3) continue;
+        middle = 1.0 - smoothstep(RainMiddleWide, RainSideGone, out_);
+        RainOne = 1.0 - smoothstep(RainOneStrandTill, RainManyFrom, _StormAfar[k].z);
     }
     [branch] if (middle < 0.0) middle = smoothstep(0.05, 0.6, RegionWide(lands).b);
     return middle;
@@ -36,8 +42,10 @@ StormRain StormRainAt(float3 p, float4 above, float2 lands)
     float falls = smoothstep(RainMapFrom, RainMapWhole, above.b);
     float2 with_ = lands + _CloudWind.xz + _CloudBy.xz;
     r.strand = smoothstep(0.32, 0.68, SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(with_.x / RainStrandsWide, p.y / RainStrandsLong, with_.y / RainStrandsWide), 0).r);
+    r.strand = max(r.strand, RainOneStrand * RainOne);
     float foot = RainFootHigh * saturate(1.15 - r.strand - r.middle * falls);
-    r.thick = RainThick * falls * lerp(RainStrandLeast, 1.0, r.strand) * lerp(RainSideLeast, 1.0, r.middle) * smoothstep(foot - 2.0 * RainFootSoft, foot, p.y) + StormFootThick(p.y, r.middle) * falls;
+    float thick = RainThick * lerp(1.0, RainOneThick, RainOne) * falls;
+    r.thick = thick * lerp(RainStrandLeast, 1.0, r.strand) * lerp(RainSideLeast, 1.0, r.middle) * smoothstep(foot - 2.0 * RainFootSoft, foot, p.y) + StormFootThick(p.y, r.middle) * falls;
     return r;
 }
 
