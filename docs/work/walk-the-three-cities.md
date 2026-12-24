@@ -20,7 +20,7 @@ node tools/make/three-cities.mjs             # into unity/Builds/three-cities; e
 |---|---|---|---|
 | **Stand in the city above the clouds** | 20 s | `peak-hanging.town` 3.5 MB | `-city-above-the-clouds` |
 | **Swim in the city under the sea** | 3 min more | `the-deep.town` 22.3 MB, `the-deep.folk` 12.5 MB | `-city-under-the-sea` |
-| **Walk in the city in the cave** | 9 to 13 min more, its light is laid then | `hollow-ways.town` 14.8 MB, `hollow.town` about 35 MB | `-city-in-the-cave` |
+| **Walk in the city in the cave** | 9 to 17 min more, its light is laid then | `hollow-ways.town` 14.8 MB, `hollow.town` 33.9 MB | `-city-in-the-cave` |
 
 | **Go up to the city above the clouds from its harbour** (a fourth, for afterwards) | 1 to 2 min more | the first city's file and eleven more, 35 MB together | `-city-above-the-clouds -the-way-up` |
 
