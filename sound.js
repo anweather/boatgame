@@ -3,7 +3,7 @@ import { Hold, Place } from './game.js';
 
 export class Sound {
   constructor() {
-    const a = (this.a = new (window.AudioContext ?? window.webkitAudioContext)()), n = a.createBuffer(1, a.sampleRate * 3, a.sampleRate), d = n.getChannelData(0);
+    const a = (this.a = new (window.AudioContext ?? window.webkitAudioContext)()), n = a.createBuffer(1, a.sampleRate * 19, a.sampleRate), d = n.getChannelData(0);
     let low = 0;
     for (let i = 0; i < d.length; i++) {
       const w = Math.random() * 2 - 1;
