@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 // A town's ways as a net of points somebody walks between, a step or so apart: which points join which and how far, the point nearest a place, and from a goal how far every point is and which way it lies. Each town lays its own ways into it (CapNet, GiantNet, HulkNet). TownNets is what the towns ask of their lamps along a line.
-public abstract class TownNet<TWay> where TWay : class
+public abstract class TownNet<TWay>
 {
     public readonly List<Vector2> at = new();
     public readonly List<TWay> way = new();

@@ -3,7 +3,7 @@ using UnityEngine;
 // How worn the valley's fishing quarter is by its lanes, its hill's ways and the trodden banks of its road (FishingQuarterDrawn), stamped once on a fine grid over the quarter.
 public sealed class QuarterWear
 {
-    const float Cell = 0.25f, Reach = 3f;
+    const float Cell = 0.25f, WornReach = 3f;
     public const float LaneWear = 0.9f, LaneTrod = 0.5f;
     readonly float[] near, wears;
     readonly Vector2 lo;
@@ -16,19 +16,19 @@ public sealed class QuarterWear
         foreach (var p in plan.road) { lo = Vector2.Min(lo, p); hi = Vector2.Max(hi, p); }
         foreach (var line in plan.lanes) foreach (var p in line) { lo = Vector2.Min(lo, p); hi = Vector2.Max(hi, p); }
         foreach (var way in plan.hill) foreach (var p in way.line) { lo = Vector2.Min(lo, p); hi = Vector2.Max(hi, p); }
-        lo -= Vector2.one * (Reach + FishingQuarter.RoadWide);
-        hi += Vector2.one * (Reach + FishingQuarter.RoadWide);
+        lo -= Vector2.one * (WornReach + FishingQuarter.RoadWide);
+        hi += Vector2.one * (WornReach + FishingQuarter.RoadWide);
         wide = Mathf.CeilToInt((hi.x - lo.x) / Cell);
         deep = Mathf.CeilToInt((hi.y - lo.y) / Cell);
         near = new float[wide * deep * 2];
-        for (int k = 0; k < near.Length; k++) near[k] = Reach;
+        for (int k = 0; k < near.Length; k++) near[k] = WornReach;
         wears = new float[wide * deep];
         void Stamp(Vector2 a, Vector2 b, int layer, float less, float wear)
         {
-            int i0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(a.x, b.x) - Reach - less - lo.x) / Cell));
-            int i1 = Mathf.Min(wide - 1, Mathf.CeilToInt((Mathf.Max(a.x, b.x) + Reach + less - lo.x) / Cell));
-            int j0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(a.y, b.y) - Reach - less - lo.y) / Cell));
-            int j1 = Mathf.Min(deep - 1, Mathf.CeilToInt((Mathf.Max(a.y, b.y) + Reach + less - lo.y) / Cell));
+            int i0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(a.x, b.x) - WornReach - less - lo.x) / Cell));
+            int i1 = Mathf.Min(wide - 1, Mathf.CeilToInt((Mathf.Max(a.x, b.x) + WornReach + less - lo.x) / Cell));
+            int j0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(a.y, b.y) - WornReach - less - lo.y) / Cell));
+            int j1 = Mathf.Min(deep - 1, Mathf.CeilToInt((Mathf.Max(a.y, b.y) + WornReach + less - lo.y) / Cell));
             var ab = b - a;
             float ll = Mathf.Max(ab.sqrMagnitude, 1e-4f);
             for (int j = j0; j <= j1; j++)
@@ -57,7 +57,7 @@ public sealed class QuarterWear
         float lane = near[j * wide + i];
         float road = near[wide * deep + j * wide + i];
         float trodden = 1f - Mathf.Clamp01((lane - LaneTrod - 0.35f * TestGround.Noise(x / 2f, z / 2f, 491)) / 0.7f);
-        float bank = road > Reach - 0.01f ? 0f : (1f - Mathf.Clamp01((road + 0.3f - 0.7f * TestGround.Noise(x / 2.5f, z / 2.5f, 493)) / 1.4f)) * 0.95f;
+        float bank = road > WornReach - 0.01f ? 0f : (1f - Mathf.Clamp01((road + 0.3f - 0.7f * TestGround.Noise(x / 2.5f, z / 2.5f, 493)) / 1.4f)) * 0.95f;
         return Mathf.Max(trodden * wears[j * wide + i], bank);
     }
 }

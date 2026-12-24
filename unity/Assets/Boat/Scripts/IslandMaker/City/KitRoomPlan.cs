@@ -283,14 +283,14 @@ public static partial class KitRoomPlan
             var to = c - by * new Vector3(piece.frontage * 0.5f, 0f, piece.depth * 0.5f);
             var uses = new List<KitUse>();
             foreach (var u in BoneFurniture.UsesOf(piece, info)) uses.Add(new KitUse(to + by * u.at, to + by * u.from, u.facing + turn * 90f, u.pose, u.piece));
-            Mark(g, i, j, ni, nj, true);
+            KitRoomPlan.Mark(g, i, j, ni, nj, true);
             var seen = Reached(g, out int count, out int walkAfter);
             bool ok = count >= WalkShare * bare && walkAfter - count <= walkBefore - before + Cut;
             foreach (var p in froms) ok &= ReachedNear(g, seen, p);
             foreach (var u in uses) ok &= ReachedNear(g, seen, u.from);
             if (!ok)
             {
-                Mark(g, i, j, ni, nj, false);
+                KitRoomPlan.Mark(g, i, j, ni, nj, false);
                 continue;
             }
             foreach (var u in uses)
