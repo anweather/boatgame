@@ -111,6 +111,7 @@ public partial class PauseMenu
             Say("A new game starts from a build, not the Editor");
             return;
         }
+        KeepWhatWasBefore();
         var args = new List<string>();
         var given = CommandLine.Given;
         for (int i = 1; i < given.Length; i++)
@@ -118,6 +119,13 @@ public partial class PauseMenu
         args.Add(StartedNew);
         Debug.Log("SAVE a new game asked: starting again over the saved one");
         StartAgain(args);
+    }
+
+    void KeepWhatWasBefore()
+    {
+        writing.Finish(WritingWaitedFor);
+        try { Debug.Log("SAVE the game before the new one " + (KeptSaves.SetBefore(Store, SaveName, Format) ? "is kept beside it" : "needs no keeping")); }
+        catch (System.Exception e) { Debug.LogWarning("SAVE the game before the new one could not be kept: " + e.Message); }
     }
 
     void StartLike(string hosts, string joining)
