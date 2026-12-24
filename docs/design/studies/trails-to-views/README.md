@@ -36,7 +36,7 @@ The 40 ordinary islands nearest home in each of five worlds (`dotnet run --proje
 | all | 200 | 197 | 200 | 188 | 200 | 128 | 142 | 8 |
 
 The brief expected "nothing", and that is right for what one would notice, not for what is there. Every island has a footpath up from a landing with `-island-plants`, and it ends with the sea in view. But **on 8 of 200 does one see
-anything new that one would notice**. On 142 there is something new by the sums, 0.12 to 0.3 degrees tall: two to five dots, by nothing pointed at. Why it is always so: on this world's
+anything new that one would notice**. On 142 there is something new by the sums, 0.12 to 0.3 degrees tall: two to five dots, with nothing to point at them. Why it is always so: on this world's
 curve a hill of 25 m sees an island's top hardly better than a boat does (0.1 degree more). So height alone gives nothing away here. What works is what the island itself **hides** from the way in.
 
 The near isle's own hill path ended at the tern, which one has seen from 3 km out, and behind her stood a wall of palms.
