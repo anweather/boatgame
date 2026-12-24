@@ -302,6 +302,11 @@ export function stepsOf(clouds, few) {
   return { ...clouds, scale, most, grow: [first, grows], even };
 }
 
+const fromAbove = () => {
+  const text = readFileSync(join(shaders, '..', 'CloudSea.cs'), 'utf8'), number = (name) => Number(new RegExp(`${name} = ([\\d.]+)f`).exec(text)?.[1]);
+  return number('HeldFromAbove') ? { untraced: number('HeldFromAbove'), blend: number('BlendFromAbove') } : {};
+};
+
 const fullClouds = { grow: [1, 0.07], even: 0, sparse: 2, turns, scale: 1, most: 0, blend: cloudBlend, raysBlend: Math.min(1, raysBlend * quarterRays), untraced: 0 };
 
 function parseSets(list) {
@@ -382,7 +387,7 @@ export function wayMoved({ yaw, pitch, fov, width, height }, eye, { turned = 0, 
 export function skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown, stars = false }) {
   const viewGlobals = lookOf(cam, base._WorldSpaceCameraPos, width, height);
   const g = (more) => ({ ...base, ...viewGlobals, ...more, ...sets });
-  const how = light ?? fullClouds;
+  const how = light ?? (base._CloudSea?.[0] > 0 && base._WorldSpaceCameraPos[1] > base._CloudBase[0] ? { ...fullClouds, ...fromAbove() } : fullClouds);
   skyReady(seq, reflects, g({}));
   const parts = { ...partsIn(g({})), stars }, trace = partsName(how.together && reflects['trace-together'] ? 'trace-together' : 'trace', { flash: parts.flash }), resolved = partsName('resolve', { rays: parts.rays });
   let clouds = {};

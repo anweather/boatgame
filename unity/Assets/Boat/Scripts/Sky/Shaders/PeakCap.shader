@@ -123,7 +123,7 @@ Shader "Boat/Peak Cap"
 
             float3 CapLateLit(float3 l, float y, float3 d, float3 sun, float mu, float dist, float od, float local, float dens, float kept)
             {
-                [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, GlowOnCloud(d, sun, float3(0.0, y, 0.0), dist, od, local, 0.0, false) * kept);
+                [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, GlowOnCloud(d, sun, float3(0.0, y, 0.0), dist, od, local, 0.0) * kept);
                 [branch] if (Silver > 0.0) l = lerp(l, SilverCloud(mu, od, local, dens, SunAt(y, sun) * _CloudLight * kept), Silver);
                 return l;
             }
