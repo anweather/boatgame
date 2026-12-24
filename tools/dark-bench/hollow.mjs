@@ -100,12 +100,12 @@ export function toned(lit, beamed, width, height, opens, tone, blackness = 0) {
   return small;
 }
 
-export function draw(file, folder, lines, [width, height], given, black) {
+export function draw(file, folder, lines, [width, height], given, black, low = false) {
   const t = tools(), reflects = compiled(t), work = join(build, `run-${process.pid}`), seq = new Sequence(work, out), said = join(work, 'eyes.txt'), laid = materials(boat);
   seq.known = new Set();
   try {
     writeFileSync(said, lines.join('\n'));
-    console.log(run(t.dotnet, [join(root, 'core/Islands/bin/Release/net8.0/islands.dll'), 'hollow-pictured', resolve(file), work, said], t.env).trim());
+    console.log(run(t.dotnet, [join(root, 'core/Islands/bin/Release/net8.0/islands.dll'), 'hollow-pictured', resolve(file), work, said, ...(low ? ['--low'] : [])], t.env).trim());
     const h = JSON.parse(readFileSync(join(work, 'hollow.json'), 'utf8')), W = width * 2, H = height * 2, over = (k) => 1 / h.box.size[k], tone = toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8'));
     const one = (name, v, dims = 2) => seq.texture(name, { dims, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: new Float32Array(v) });
     one('white', [1, 1, 1, 1]);
@@ -173,10 +173,10 @@ export function draw(file, folder, lines, [width, height], given, black) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2).filter((a, i, all) => a !== '--count' && a !== '--shaders' && all[i - 1] !== '--shaders'), value = (name, usual) => { const i = args.indexOf(`--${name}`); return i < 0 ? usual : args.splice(i, 2)[1]; };
-  const only = value('only')?.split(','), size = value('size', '960x540').split('x').map(Number), opens = value('opens'), black = value('blackness'), views = value('views', join(here, 'hollow-views.json')), [file, folder] = args;
+  const only = value('only')?.split(','), size = value('size', '960x540').split('x').map(Number), opens = value('opens'), black = value('blackness'), low = value('detail') === '0', views = value('views', join(here, 'hollow-views.json')), [file, folder] = args;
   if (!file || (!folder && !counts)) {
-    console.error('usage: node tools/dark-bench/hollow.mjs <hollow.town> <folder> [--only 1,4] [--size 1280x720] [--opens 3] [--views file]');
+    console.error('usage: node tools/dark-bench/hollow.mjs <hollow.town> <folder> [--only 1,4] [--size 1280x720] [--opens 3] [--detail 0] [--views file]');
     process.exit(2);
   }
-  draw(file, folder ?? '', linesOf(JSON.parse(readFileSync(views, 'utf8')), only), size, opens ? Number(opens) : null, black ? Number(black) : null);
+  draw(file, folder ?? '', linesOf(JSON.parse(readFileSync(views, 'utf8')), only), size, opens ? Number(opens) : null, black ? Number(black) : null, low);
 }

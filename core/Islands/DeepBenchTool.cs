@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using UnityEngine;
 
-// What the game hands the card at each of the deep's eyes (DeepEyes, DeepPicked, brief 361), for tools/deep-bench: `deep-bench <the-deep.town> <folder> [eye,eye] [the hour]` writes each eye's rock, houses, cloths, small things and shade as plain numbers.
+// What the game hands the card at each of the deep's eyes (DeepEyes, DeepPicked, brief 361), for tools/deep-bench: `deep-bench <the-deep.town> <folder> [eye,eye] [the hour] [low]` writes each eye's rock, houses, cloths, small things and shade as plain numbers.
 [PlaceTool("deep-bench")]
 public static class DeepBenchTool
 {
@@ -58,11 +58,14 @@ public static class DeepBenchTool
 
     static readonly Vector3 Hung = new(27.5f, -10.9f, DeepRock.Edge(27.5f) + 9.6f);
 
+    static bool low;
+
     public static int Run(string[] args)
     {
+        low = args.Contains("low");
         var kept = BroughtDeep.Lit(DeepKept.Read(args[1], () => 0.0));
         Directory.CreateDirectory(args[2]);
-        var people = new DeepBenchFolk(args[1], kept, args[2], args.Length > 4 ? float.Parse(args[4], CultureInfo.InvariantCulture) : 12f);
+        var people = new DeepBenchFolk(args[1], kept, args[2], args.Length > 4 ? float.Parse(args[4], CultureInfo.InvariantCulture) : 12f, low);
         var shapes = DeepShapes.All().Concat(ThirdShapes.All()).ToList();
         var levels = new HashSet<string>();
         var eyes = BroughtDeep.Or(ThirdPictured.Eyes(args.Length > 3 ? args[3] : "")).Where(e => args.Length < 4 || args[3] == "" || args[3].Split(',').Any(n => e.name == n || e.name.StartsWith(n + "-"))).Select((e, i) => Eye(kept, shapes, levels, e, $"e{i}", args[2], people)).ToArray();
@@ -105,8 +108,8 @@ public static class DeepBenchTool
         {
             var foot = FootOf(p.part);
             float off = DeepPicked.Off(e.from, p.lo + foot, p.hi + foot);
-            if (DeepPicked.Shades(p.part, off)) sets["shade"].Add(p, foot, 2);
-            if (!DeepPicked.Drawn(p.part, p.alone, off) || !kept.Sees(box, p)) continue;
+            if (DeepPicked.Shades(p.part, off, low)) sets["shade"].Add(p, foot, 2);
+            if (!DeepPicked.Drawn(p.part, p.alone, off, low) || !kept.Sees(box, p)) continue;
             bool rock = DeepReady.IsRock(p.part);
             sets[rock ? "rock" : p.part == DeepPart.Cloth ? "cloth" : "house"].Add(p, foot, rock ? 0 : 1);
         }
@@ -128,12 +131,12 @@ public static class DeepBenchTool
                 for (int i = t.firsts[b]; i < t.firsts[b + 1]; i++)
                 {
                     var o = t.ones[i];
-                    int level = DeepPicked.Level(new Vector3(o.at.x, o.at.y, o.at.z) - e.from, o.at.w, i, kelp, DeepPicked.Big(t.shape));
+                    int level = DeepPicked.Level(new Vector3(o.at.x, o.at.y, o.at.z) - e.from, o.at.w, i, kelp, DeepPicked.Big(t.shape), low);
                     if (level == DeepPicked.Not) continue;
                     Laid(ones[level], DeepPicked.Stood(o, kelp), o);
                 }
             }
-            foreach (var x in people.Held.Where(x => x.shape == t.shape)) Laid(ones[!DeepPicked.Swims(x.shape) || Vector3.Distance(x.one.at, e.from) < DeepPicked.Thing ? 0 : 1], x.stood, x.one);
+            foreach (var x in people.Held.Where(x => x.shape == t.shape)) Laid(ones[!DeepPicked.Swims(x.shape) || Vector3.Distance(x.one.at, e.from) < StandIns.To(DeepPicked.Thing, low) ? 0 : 1], x.stood, x.one);
             for (int k = 0; k < 3; k++)
             {
                 if (ones[k].Count == 0) continue;

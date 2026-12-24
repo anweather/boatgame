@@ -57,6 +57,8 @@ public static class PeakRockTool
         ("the hollow", new(78f, 15.6f, 100.4f), new(60f, 15.2f, 99f)), ("the reader's bridge", new(64.6f, 27.7f, 77.6f), new(112f, 11f, 92f)), ("the reader's bench", new(61.6f, 28.3f, 68.6f), new(112f, 11f, 92f)), ("the Lip", new(36.6f, 21.6f, 112.4f), new(10f, 14f, 106f)), ("the Lip, looking back", new(26f, 21.6f, 111f), new(80f, 16f, 100f)), ("the kite maker's rock", new(98.2f, 18.8f, 66f), new(112f, 17.5f, 95f)),
     };
 
+    public static System.Collections.Generic.IEnumerable<(string name, Vector3 eye, Vector3 at)> All => Stood.Concat(CrownInPlay.Eyes.Select((e, i) => ($"crown {i + 1}", PeakWays.CrownAt + e + Vector3.up * 1.6f, PeakWays.CrownAt + new Vector3(300f, 60f, 270f))));
+
     static void Eyes(PeakCliffs rock)
     {
         TownKept Kept(string key)
@@ -70,8 +72,7 @@ public static class PeakRockTool
         TownKept town = Kept(PeakHanging.Key), crown = Kept(PeakCrown.Key);
         var made = new System.Collections.Generic.Dictionary<CliffKey, int>();
         int Tris(CliffKey key) => made.TryGetValue(key, out int known) ? known : made[key] = rock.Piece(key, out _).rock.tris.Length / 3;
-        var upThere = CrownInPlay.Eyes.Select((e, i) => ($"crown {i + 1}", PeakWays.CrownAt + e + Vector3.up * 1.6f, PeakWays.CrownAt + new Vector3(300f, 60f, 270f)));
-        foreach (var (name, eye, at) in Stood.Concat(upThere))
+        foreach (var (name, eye, at) in All)
         {
             var local = eye - rock.Off;
             var ahead = (at - eye).normalized;

@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// What of the city under the sea is drawn from an eye, and how fine (briefs 329 and 361): a piece whose boxes the table of sight says no line reaches is not drawn; rock and houses at the fineness their distance asks; a small thing near, far, as a speck, or not at all by its size. The same distances as its page's. Distances are the eye's to the piece's box, in metres.
+// What of the city under the sea is drawn from an eye, and how fine (briefs 329 and 361): a piece whose boxes the table of sight says no line reaches is not drawn; rock and houses at the fineness their distance asks; a small thing near, far, as a speck, or not at all by its size. The same distances as its page's; at low detail each line where a thing goes plainer is drawn in (StandIns), and where it is let go stays. Distances are the eye's to the piece's box, in metres.
 public static class DeepPicked
 {
-    public const float Far = 84f, RockNear = 8.5f, HomeNear = 5.6f, HomeMid = 15f, ClothTo = 52f, RodsTo = 72f, BellTo = 60f, ShadeTo = 70f, Thing = 4.2f, ThingsTo = 58.8f;
+    public const float Far = 84f, RockNear = 8.5f, HomeNear = 5.6f, HomeMid = 15f, ClothTo = 52f, RodsTo = 72f, BellTo = 60f, ShadeTo = 70f, Thing = 4.2f, ThingsTo = 58.8f, Steps = 14f, LowSteps = 10f;
     public const int Near = 0, Farther = 1, Speck = 2, Not = 3;
 
     public static float Off(Vector3 eye, Vector3 lo, Vector3 hi)
@@ -12,17 +12,18 @@ public static class DeepPicked
         return Mathf.Sqrt(x * x + y * y + z * z);
     }
 
-    public static bool Drawn(DeepPart part, bool alone, float off)
+    public static bool Drawn(DeepPart part, bool alone, float off, bool low)
     {
         if (off > Far) return false;
-        if (alone) return part == DeepPart.RockFar || part == DeepPart.HomeMid == off < HomeMid;
+        float seen = StandIns.Seen(off, low);
+        if (alone) return part == DeepPart.RockFar || part == DeepPart.HomeMid == seen < HomeMid;
         return part switch
         {
-            DeepPart.Rock => off < RockNear,
+            DeepPart.Rock => seen < RockNear,
             DeepPart.RockFar => true,
-            DeepPart.Home => off < HomeNear,
-            DeepPart.HomeMid => off >= HomeNear && off < HomeMid,
-            DeepPart.HomeFar => off >= HomeMid,
+            DeepPart.Home => seen < HomeNear,
+            DeepPart.HomeMid => seen >= HomeNear && seen < HomeMid,
+            DeepPart.HomeFar => seen >= HomeMid,
             DeepPart.Rods => off < RodsTo,
             DeepPart.Bell => off < BellTo,
             DeepPart.Ship => true,
@@ -30,7 +31,7 @@ public static class DeepPicked
         };
     }
 
-    public static bool Shades(DeepPart part, float off) => off < ShadeTo && part is DeepPart.Cloth or DeepPart.Rods or DeepPart.Ship;
+    public static bool Shades(DeepPart part, float off, bool low) => off < StandIns.To(ShadeTo, low) && part is DeepPart.Cloth or DeepPart.Rods or DeepPart.Ship;
 
     public static bool Kelp(string shape) => shape == "kelp";
 
@@ -40,12 +41,12 @@ public static class DeepPicked
 
     public static float BoxTo(float big) => Mathf.Min(ThingsTo, 12f + 67.2f * big);
 
-    public static int Level(Vector3 to, float size, int number, bool kelp, float big)
+    public static int Level(Vector3 to, float size, int number, bool kelp, float big, bool low)
     {
         float y = kelp ? Mathf.Max(0f, Mathf.Abs(to.y + size * 0.5f) - size * 0.5f) : to.y, d = Mathf.Sqrt(to.x * to.x + y * y + to.z * to.z);
         if (d > Mathf.Min(ThingsTo, 9f + size * 26f * big)) return Not;
         if (big == 1f && size < 1.3f && (number % 2 == 1 && d > 19f || number % 4 == 2 && d > 32f)) return Not;
-        float by = Thing * (0.6f + 0.4f * size) * (kelp ? 0.6f : 1f);
+        float by = StandIns.To(Thing, low) * (0.6f + 0.4f * size) * (kelp ? 0.6f : 1f);
         return d < by ? Near : d < by * (size > 1.2f ? 4.5f : 2.6f) || big > 1f ? Farther : Speck;
     }
 

@@ -73,6 +73,8 @@ public static class HollowPictured
         static string SmoothOf(string paint) => paint.StartsWith("palette|") ? paint.Substring(8) : paint is "folk" or "chair" ? "Cloth" : KitMesh.PaintOf(paint);
     }
 
+    static bool low;
+
     static Vector3 Under(Vector3 v, bool under) => under ? new Vector3(v.x, -v.y, v.z) : v;
 
     static void Rock(Pile to, HollowRockPiece p, HollowSkinPart part, bool under)
@@ -209,6 +211,7 @@ public static class HollowPictured
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var kept = HollowKept.Read(args[1], () => clock.Elapsed.TotalSeconds);
         bool opened = args.Contains("--opened");
+        low = args.Contains("--low");
         if (opened) CityOpened.Open(new HollowWays(), kept.rock);
         var brought = File.ReadAllLines(args[3]).Select(l => l.Split(' ', StringSplitOptions.RemoveEmptyEntries)).Where(w => w.Length > 9).ToDictionary(w => w[0], w => BroughtPictured.Of(w[9], "HollowFolk"));
         foreach (string look in brought.Values.SelectMany(b => b.things).Select(s => s.look).Distinct())
@@ -237,10 +240,11 @@ public static class HollowPictured
         if (chair != null) (eye, at, hour) = (chair.eye, chair.look, chair.hour);
         var turn = Quaternion.LookRotation(at - eye);
         bool lake = opened || k.lake.From(eye);
+        float near = HollowLaying.NearTo;
         Pile rock = new(Path.Combine(folder, name + "-rock.bin")), town = new(Path.Combine(folder, name + "-town.bin"));
         foreach (var p in k.rock)
         {
-            if (HollowCounted.InSight(p.foot, HollowRock.Cube * 0.87f, eye, turn, fov, 16f / 9f)) Rock(rock, p, (p.foot - eye).magnitude < HollowLaying.RockNearTo ? p.near : p.far, false);
+            if (HollowCounted.InSight(p.foot, HollowRock.Cube * 0.87f, eye, turn, fov, 16f / 9f)) Rock(rock, p, (p.foot - eye).magnitude < StandIns.To(HollowLaying.RockNearTo, low) ? p.near : p.far, false);
             if (lake && p.foot.y > 0f && HollowCounted.InSight(Under(p.foot, true), HollowRock.Cube * 0.87f, eye, turn, fov, 16f / 9f)) Rock(rock, p, p.far, true);
         }
         foreach (var c in k.cells)
@@ -248,16 +252,16 @@ public static class HollowPictured
             float away = (c.town.foot - eye).magnitude;
             if (HollowCounted.InSight(c.town.foot, 26f, eye, turn, fov, 16f / 9f))
             {
-                if (away < HollowLaying.NearTo) foreach (var (lot, light) in c.Near) Lot(town, c, lot, light, false);
+                if (away < near) foreach (var (lot, light) in c.Near) Lot(town, c, lot, light, false);
                 else Lot(town, c, c.town.plain, c.plain, false);
-                Glow(town, k, c, away < HollowLaying.NearTo ? TownPart.Glows : TownPart.FarGlows, false);
-                if (away < HollowLaying.SmallTo) foreach (var (lot, light) in c.Rooms) Lot(town, c, lot, light, false);
+                Glow(town, k, c, away < near ? TownPart.Glows : TownPart.FarGlows, false);
+                if (away < StandIns.Till(HollowLaying.SmallTo, low, true, AtLow.GoneSooner)) foreach (var (lot, light) in c.Rooms) Lot(town, c, lot, light, false);
             }
             if (!lake || c.town.foot.y <= 0f || !HollowCounted.InSight(Under(c.town.foot, true), 26f, eye, turn, fov, 16f / 9f)) continue;
             Lot(town, c, c.town.plain, c.plain, true);
             Glow(town, k, c, TownPart.FarGlows, true);
         }
-        var folk = k.folk[(int)HollowLaying.FolkAt(hour)].Where(p => p.Walks || (p.who.at - eye).magnitude < HollowLaying.FolkTo);
+        var folk = k.folk[(int)HollowLaying.FolkAt(hour)].Where(p => p.Walks || (p.who.at - eye).magnitude < StandIns.Till(HollowLaying.FolkTo, low, true, AtLow.GoneSooner));
         Folk(town, k.wardrobe.place, (chair != null ? folk.Where(p => !HollowLaying.InTheCrowd(p.who.number)) : folk).ToArray(), 40f, folder, name);
         if (chair != null) Chair(town, k.looks, chair, folder, name);
         if (brought != null) Laid(town, k.looks, brought.things.Select(s => (s, Vector3.zero, 0f)), brought.people, folder, name);
@@ -271,7 +275,7 @@ public static class HollowPictured
         var beam = HollowLaying.Beam;
         var weights = beam.Weights(toSun);
         var falls = chair?.sun ?? beam.Now(toSun);
-        var seen = HollowCounted.From(k, eye, at - eye, fov, opened: opened);
+        var seen = HollowCounted.From(k, eye, at - eye, fov, opened: opened, low: low);
         Console.WriteLine(FormattableString.Invariant($"{name}: {seen.Triangles / 1000} thousand triangles in {seen.Draws} draws ({seen.mirrored / 1000} and {seen.mirroredDraws} of them under the lake), the eye opens {opens:0.0}"));
         return FormattableString.Invariant($"{{\"name\":\"{name}\",\"eye\":{V(eye)},\"at\":{V(at)},\"fov\":{fov},\"hour\":{hour},\"burn\":{HollowLaying.Burn(hour)},\"sky\":{here.sky},\"opens\":{opens},\"lake\":{(lake ? 1 : 0)},\"toSun\":{V(toSun)},\"open\":{falls.open},\"mouth\":{V(falls.mouth)},\"radius\":{falls.radius},\"weights\":{V4(weights)},\"rock\":{rock.Said()},\"town\":{town.Said()}}}");
     }

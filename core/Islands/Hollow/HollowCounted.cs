@@ -66,7 +66,7 @@ public static class HollowCounted
         return Mathf.Abs(p.x) - round * Mathf.Sqrt(1f + w * w) < Mathf.Max(0f, p.z) * w && Mathf.Abs(p.y) - round * Mathf.Sqrt(1f + t * t) < Mathf.Max(0f, p.z) * t;
     }
 
-    public static Seen From(HollowKept k, Vector3 eye, Vector3 look, float high = 60f, float aspect = 16f / 9f, bool opened = false)
+    public static Seen From(HollowKept k, Vector3 eye, Vector3 look, float high = 60f, float aspect = 16f / 9f, bool opened = false, bool low = false)
     {
         var s = new Seen();
         var turn = Quaternion.LookRotation(look);
@@ -75,7 +75,7 @@ public static class HollowCounted
         {
             float half = HollowRock.Cube * 0.5f;
             if (!InSight(foot, half * 1.5f, eye, turn, high, aspect)) return;
-            bool near = !under && Away(foot, half, half, eye) < HollowLaying.RockNearTo;
+            bool near = !under && Away(foot, half, half, eye) < StandIns.To(HollowLaying.RockNearTo, low);
             var part = near ? p.near : p.far;
             if (part.Empty) return;
             if (under) (s.mirrored, s.mirroredDraws) = (s.mirrored + part.tris.Length / 3, s.mirroredDraws + 1);
@@ -96,7 +96,7 @@ public static class HollowCounted
             }
             s.town += c.town.near.Sum(l => l.shape.Triangles) + c.town.Of(TownPart.Glows).Sum(g => g.Triangles);
             s.draws += c.town.near.Length + c.town.Of(TownPart.Glows).Count;
-            if (away >= HollowLaying.SmallTo) return;
+            if (away >= StandIns.Till(HollowLaying.SmallTo, low, true, AtLow.GoneSooner)) return;
             s.small += c.town.rooms.Sum(l => l.shape.Triangles);
             s.draws += c.town.rooms.Length;
         }
