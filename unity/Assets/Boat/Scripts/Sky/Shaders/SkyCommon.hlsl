@@ -1062,6 +1062,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     float castSeen = 0.0, castTill = -1.0, floorKept = 0.0, stormSeen = 0.0;
     float3 roundFrom = 0.0, roundTo = 0.0, lightLast = 0.0, rimLast = 0.0;
     bool lit = false;
+    LandAlongRay(d, camera);
     CastKnown = _CloudFluff > 0.0;
     CastShareNow = 0.0;
     CastWholeNow = 0.0;
@@ -1090,6 +1091,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         ds = inFarBand ? farStride : StepAt(t, scale);
         float stride = StrideAt(ds, inFarBand, empty, jitter, i);
         float3 p = AlongRay(o, d, camera, t);
+        LandAlongAt(t);
         ClearAir air = OverHead(p);
         bool plain = PlainHere;
         [branch] if (CastKnown && t > castTill)
@@ -1110,6 +1112,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 if (i >= 219 || t > stop || (!inFarBand && t > FarBandFrom && end > FarBandFrom)) break;
                 ds = inFarBand ? farStride : StepAt(t, scale);
                 stride = StrideAt(ds, inFarBand, empty, jitter, i + 1);
+                LandAlongAt(t);
                 if (!StillClear(AlongRay(o, d, camera, t), air) || (CastKnown && air.asked && t > castTill)) break;
                 i++;
             }
@@ -1323,6 +1326,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     }
     CastKnown = false;
     PlainHere = false;
+    LandHere = true;
     float far = weight > 0.0 ? weighted / weight : start;
     CloudSeenAt = far;
     float height = weight > 0.0 ? high / weight : _CloudBase;
@@ -1370,11 +1374,13 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
     float2 slant = fall.xz / -fall.y;
     float ds = upto / steps;
     float t = ds * jitter;
+    LandAlongRay(d, camera);
     float transmit = 1.0;
     float3 light = 0.0;
     for (int i = 0; i < steps; i++)
     {
         float3 p = camera + d * t;
+        LandAlongAt(t);
         float rain = 0.0, shaft = 0.0, sheetAbove = 0.0;
         float4 rainAbove = 0.0;
         CeilingsAt(p.xz);

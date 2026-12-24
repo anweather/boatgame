@@ -12,6 +12,8 @@ float _CloudRoof;
 static const float CeilingCells = 32.0, AnyHeight = 1.0e9, AnyRoom = 1.0e9;
 static const float DampMargin = 0.03, TopMargin = 0.004, HeapLeast = 0.1, RimLeast = 0.02, DampAnywhere = 1.5;
 
+static bool LandClose = false;
+
 struct ClearAir
 {
     float room, from, to, damp;
@@ -28,6 +30,7 @@ float4 CeilingsAt(float2 xz)
 {
     float4 roof = SAMPLE_TEXTURE2D_LOD(_CloudCeilings, sampler_CloudCeilings, (xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 0);
     bool known = _CloudRegionRect.w > 0.5, land = LandCloudNear(xz);
+    LandClose = land;
     PlainHere = known && roof.g > 0.5 && !land;
     DampMost = known ? min(roof.a + DampMargin, 1.0) : 1.0;
     FairHere = _CloudFluff <= 0.0 && known && !land && roof.a < DampAnywhere;
@@ -54,7 +57,9 @@ ClearAir OverHead(float3 p)
     air.asked = false;
     air.from = p.y > roof.r ? roof.r : max(roof.g, p.y > SheetTo ? SheetTo : 0.0);
     air.to = p.y < SheetFrom && p.y <= roof.r ? SheetFrom : AnyHeight;
-    air.room = OverTheRoof(p.y, roof) && p.y > LandTops(p) ? AnyRoom : 0.0;
+    bool over = OverTheRoof(p.y, roof);
+    [branch] if (over && LandClose) over = p.y > LandTops(p);
+    air.room = over ? AnyRoom : 0.0;
     return air;
 }
 

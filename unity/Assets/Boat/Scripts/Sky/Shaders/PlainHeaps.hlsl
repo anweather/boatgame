@@ -10,16 +10,40 @@ static float2 PlainAir = 0.0;
 static float DampMost = 1.0;
 static bool SheetAlone = false;
 
+static bool LandHere = true, LandReachesKnown = false;
+static float2 LandAlong = 0.0;
+static float4 LandReaches = 0.0;
+static const float LandAside = 6000.0;
+
+#define LANDS(part) float4(_CloudLand4[0].part, _CloudLand4[1].part, _CloudLand4[2].part, _CloudLand4[3].part)
+
+float4 LandReachesOf(float more)
+{
+    float4 reach = LANDS(w) > 0.0 ? rsqrt(max(LANDS(z), 1e-12)) + LandCloudReaches + more : 0.0;
+    return reach * reach;
+}
+
 bool LandCloudNear(float2 xz)
 {
-    float close = 0.0;
-    [unroll] for (int isle = 0; isle < 4; isle++)
-    {
-        float2 off = xz - _CloudLand4[isle].xy;
-        float reach = _CloudLand4[isle].w > 0.0 ? rsqrt(max(_CloudLand4[isle].z, 1e-12)) + LandCloudReaches : 0.0;
-        close = max(close, reach * reach - dot(off, off));
-    }
-    return close > 0.0;
+    [branch] if (!LandHere) return false;
+    float4 x = xz.x - LANDS(x), z = xz.y - LANDS(y), within = (LandReachesKnown ? LandReaches : LandReachesOf(0.0)) - x * x - z * z;
+    return any(within > 0.0);
+}
+
+void LandAlongRay(float3 d, float3 camera)
+{
+    float4 x = camera.x - LANDS(x), z = camera.z - LANDS(y), wide = LandReachesOf(LandAside);
+    float flat = max(dot(d.xz, d.xz), 1e-8);
+    float4 middle = -(x * d.x + z * d.z) / flat, left = (wide - x * x - z * z) / flat + middle * middle, reach = sqrt(max(left, 0.0));
+    float4 from = wide > 0.0 && left > 0.0 ? middle - reach : 1.0e9, to = wide > 0.0 && left > 0.0 ? middle + reach : -1.0e9;
+    LandAlong = float2(min(min(from.x, from.y), min(from.z, from.w)), max(max(to.x, to.y), max(to.z, to.w)));
+    LandReaches = LandReachesOf(0.0);
+    LandReachesKnown = true;
+}
+
+void LandAlongAt(float t)
+{
+    LandHere = t >= LandAlong.x && t <= LandAlong.y;
 }
 
 float3 PlainPlace(float3 p, out float layer, out float2 lean)
