@@ -423,7 +423,7 @@ Shader "Boat/Land"
 
                 float kept = 0.0;
                 float since = -1.0;
-                [branch] if (WetSandNear(p.xz))
+                [branch] if (!(allBeach && overSea < 0.0) && WetSandNear(p.xz))
                 {
                     float2 wetWarp = float2(Noise(q * 0.9) - 0.5, Noise(q * 0.9 + 41.0) - 0.5) * 0.6
                         + float2(Noise(q * 3.1 + 7.0) - 0.5, Noise(q * 3.1 + 19.0) - 0.5) * 0.3
