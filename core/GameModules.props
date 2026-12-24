@@ -1346,6 +1346,7 @@
     <GameModuleFile Include="$(Game)Sky/CloudSea.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudsChoice.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudsLight.cs"                                   Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/EveningStar.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FairStart.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Fog.cs"                                           Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FogAloft.cs"                                      Module="sky" />
@@ -1358,6 +1359,7 @@
     <GameModuleFile Include="$(Game)Sky/GustFront.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LandAndSeaBreeze.cs"                              Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LastVoyage.cs"                                    Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/ManyStars.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/MoonSilver.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/NightStars.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceSettings.cs"                                  Module="sky" />
@@ -1375,6 +1377,7 @@
     <GameModuleFile Include="$(Game)Sky/SkyParts.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SlowPictures.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StarCompass.cs"                                   Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/StarTable.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StartingWind.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StormLine.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Storms.cs"                                        Module="sky" />

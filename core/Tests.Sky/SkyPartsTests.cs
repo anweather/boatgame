@@ -47,6 +47,16 @@ public class SkyPartsTests
     }
 
     [Test]
+    public void TheManyStarsAreInTheSkyboxOnlyWhereTheyAreAskedForAndTheCloudsAreKept()
+    {
+        Assert.That(SkyParts.Skybox(false, true, true), Is.Null);
+        Assert.That(SkyParts.Skybox(true, false, false), Is.EqualTo(SkyParts.Kept));
+        Assert.That(SkyParts.Skybox(true, true, false), Is.EqualTo(SkyParts.KeptRays));
+        Assert.That(SkyParts.Skybox(true, false, true), Is.EqualTo(SkyParts.KeptStars));
+        Assert.That(SkyParts.Skybox(true, true, true), Is.EqualTo(SkyParts.KeptRaysStars));
+    }
+
+    [Test]
     public void TheShadersNameTheKeywordsTheGameSets()
     {
         string known = File.ReadAllText(Path.Combine(Shaders(), "SkyParts.hlsl"));

@@ -2636,6 +2636,11 @@ and the sailing word follows once in brackets.
   red); no two in a world are alike. The seed says which group has which place. Not the **pointers**, which are the pole
   star's own.
 
+**Evening star**
+: The one light of the night sky that wanders (#1715, `EveningStar`, with `-many-stars`): brighter than any star, never flickering,
+  always near the sun. In a world's first weeks it stands in the west after sunset; then it is lost for some days and stands in the east
+  before dawn, once round in 30 days. The home village calls it **the Lamplighter**: it is lit before the lamps are.
+
 **Starting island**
 : The low cay every new game begins on, 650 m north-east of the village's
   dock, up the starting wind: about six minutes under sail.

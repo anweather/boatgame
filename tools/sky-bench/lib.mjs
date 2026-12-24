@@ -38,7 +38,7 @@ export function skyParts(skyPartsCs) {
   return (globals) => ({ rays: (globals._SunDisc?.[0] ?? 0) > 0.5 && globals._SunDirection[1] > from && globals._SunDirection[1] < till, flash: (globals._FlashColor?.[0] ?? 0) > 0 });
 }
 
-export const partsName = (program, { rays, flash }) => `${program}${rays ? '-rays' : ''}${flash ? '-flash' : ''}`;
+export const partsName = (program, { rays, flash, stars }) => `${program}${rays ? '-rays' : ''}${flash ? '-flash' : ''}${stars ? '-stars' : ''}`;
 
 export const seaKeyword = (blue, torn, glow, silver, beach = 0, steady = 0) => {
   if (beach > 0 || steady > 0) return 'SEA_ALL';
