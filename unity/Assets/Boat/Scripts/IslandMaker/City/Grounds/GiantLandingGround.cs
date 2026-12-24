@@ -109,35 +109,11 @@ public sealed class GiantLandingGround : ITestGround
         return Mathf.Lerp(b, a, share) + soft * share * (1f - share);
     }
 
-    static float Smooth(float v)
-    {
-        v = Mathf.Clamp01(v);
-        return v * v * (3f - 2f * v);
-    }
-
     static float Mound(Vector2 p, Vector2 at, float across, float along) => Mathf.Exp(-((p.x - at.x) * (p.x - at.x) / (across * across) + (p.y - at.y) * (p.y - at.y) / (along * along)));
 
-    static readonly Lazy<float[]> grid = new(() =>
-    {
-        int n = (int)Span + 1;
-        var h = new float[n * n];
-        LowWork.For(0, n, j =>
-        {
-            for (int i = 0; i < n; i++) h[j * n + i] = Shaped(new Vector2(i, j));
-        });
-        return h;
-    });
+    static readonly MetreGrid grid = new(Span, (x, z) => Shaped(new Vector2(x, z)));
 
-    public static float HeightAt(float x, float z)
-    {
-        int n = (int)Span + 1;
-        x = Mathf.Clamp(x, 0f, Span - 0.001f);
-        z = Mathf.Clamp(z, 0f, Span - 0.001f);
-        int i = (int)x, j = (int)z;
-        float u = x - i, v = z - j;
-        var h = grid.Value;
-        return Mathf.Lerp(Mathf.Lerp(h[j * n + i], h[j * n + i + 1], u), Mathf.Lerp(h[(j + 1) * n + i], h[(j + 1) * n + i + 1], u), v);
-    }
+    public static float HeightAt(float x, float z) => grid.At(x, z);
 
     static float Shaped(Vector2 p)
     {
@@ -146,7 +122,7 @@ public sealed class GiantLandingGround : ITestGround
         foreach (var f in fingers) hand = Mathf.Max(hand, Over(f, p));
         h = Joined(Joined(h, hand, 0.7f), Over(hind, p), 2.5f);
         if (h < -14f) return -11f;
-        float dry = Smooth((h + 1f) / 3f);
+        float dry = EasedShare.Smooth((h + 1f) / 3f);
         for (int k = 144; k < body.Length - 6; k += 5)
         {
             var l = body[k];
@@ -156,13 +132,13 @@ public sealed class GiantLandingGround : ITestGround
         h += dry * (2.6f * Mound(p, Eye + new Vector2(0f, 0.5f), 15f, 5f) + 2.6f * Ridge(browRidge, p, 3f) - 1f * Ridge(Lid, p, 1f));
         h -= dry * 1.5f * Ridge(Mouth, p, 1.5f);
         foreach (var (line, deep, half) in creases) h -= dry * deep * Ridge(line, p, half);
-        h = Mathf.Lerp(h, BrowHigh, 0.94f * Smooth(1.6f - new Vector2((p.x - Brow.x) / 19f, (p.y - Brow.y) / 8f).magnitude));
+        h = Mathf.Lerp(h, BrowHigh, 0.94f * EasedShare.Smooth(1.6f - new Vector2((p.x - Brow.x) / 19f, (p.y - Brow.y) / 8f).magnitude));
         float well = Vector2.Distance(p, Blowhole);
-        h = Mathf.Lerp(h, MarketHigh, 0.94f * Smooth((37f - well) / 24f));
-        h = Mathf.Lerp(h, HighAt(Lap), 0.85f * Smooth((10.5f - Vector2.Distance(p, Lap)) / 6f));
+        h = Mathf.Lerp(h, MarketHigh, 0.94f * EasedShare.Smooth((37f - well) / 24f));
+        h = Mathf.Lerp(h, HighAt(Lap), 0.85f * EasedShare.Smooth((10.5f - Vector2.Distance(p, Lap)) / 6f));
         float beside = SettlementSums.Nearest(Tendon, p, out float left);
-        if (beside < 14f) h = Mathf.Lerp(h, Mathf.Lerp(BrowHigh - 0.1f, MarketHigh + 0.4f, Mathf.Clamp01(left / 55f)), 0.95f * Smooth((13f - beside) / 10f));
-        h += 0.5f * Mathf.Exp(-Mathf.Pow((well - 4.2f) / 1.1f, 2f)) - 2.4f * Smooth((3.6f - well) / 1.6f);
+        if (beside < 14f) h = Mathf.Lerp(h, Mathf.Lerp(BrowHigh - 0.1f, MarketHigh + 0.4f, Mathf.Clamp01(left / 55f)), 0.95f * EasedShare.Smooth((13f - beside) / 10f));
+        h += 0.5f * Mathf.Exp(-Mathf.Pow((well - 4.2f) / 1.1f, 2f)) - 2.4f * EasedShare.Smooth((3.6f - well) / 1.6f);
         h -= dry * 2.7f * FoldDeep(p);
         return Mathf.Max(-11f, h + dry * (0.4f * TestGround.Noise(p.x / 24f, p.y / 24f, 8501) + 0.12f * TestGround.Noise(p.x / 7f, p.y / 7f, 8502)));
     }
@@ -172,7 +148,7 @@ public sealed class GiantLandingGround : ITestGround
     static float FoldDeep(Vector2 p)
     {
         float off = SettlementSums.Nearest(Fold, p, out _), ends = Mathf.Min(Vector2.Distance(p, Fold[0]), Vector2.Distance(p, Fold[^1]));
-        return off > 9f ? 0f : Mathf.Exp(-Mathf.Pow(off / 3.6f, 2.4f)) * Smooth((ends - 2f) / 12f);
+        return off > 9f ? 0f : Mathf.Exp(-Mathf.Pow(off / 3.6f, 2.4f)) * EasedShare.Smooth((ends - 2f) / 12f);
     }
 
     static float Ridge(Vector2[] line, Vector2 p, float half)
@@ -223,7 +199,7 @@ public sealed class GiantLandingGround : ITestGround
         return h < -0.5f ? h : h + 0.04f - 0.045f * Cracked(x, z, 0.9f, 8511) - 0.09f * Cracked(x, z, 4.6f, 8521);
     }
 
-    static float OnFace(float x) => Smooth((166f - x) / 14f);
+    static float OnFace(float x) => EasedShare.Smooth((166f - x) / 14f);
 
     public TestLook Look(float x, float z, float height, float slope, float hollow)
     {
@@ -235,18 +211,18 @@ public sealed class GiantLandingGround : ITestGround
         foreach (var (line, half) in Scars)
         {
             float off = SettlementSums.Nearest(line, p, out float end);
-            if (off < half * 1.6f) scar = Mathf.Max(scar, Smooth((half * (1f + 0.3f * broken) - off) / (0.45f * half)) * 0.85f);
+            if (off < half * 1.6f) scar = Mathf.Max(scar, EasedShare.Smooth((half * (1f + 0.3f * broken) - off) / (0.45f * half)) * 0.85f);
         }
         float dark = 0.95f * Ridge(Mouth, p, 0.95f) + Ridge(Lid, p, 0.7f) + 0.4f * FoldDeep(p);
         foreach (var (line, _, half) in creases) dark = Mathf.Max(dark, 0.6f * Ridge(line, p, half * 0.6f));
-        float cheek = OnFace(x) * Smooth((262f - z) / 16f);
-        float weed = Smooth(0.72f + 0.85f * broad + 0.35f * streak + 0.2f * broken - 0.95f * slope - 0.9f * cheek - 0.35f * OnFace(x)) * Smooth((height - 1.4f) / 2.5f) * (1f - scar) * (1f - Mathf.Clamp01(dark * 1.4f));
+        float cheek = OnFace(x) * EasedShare.Smooth((262f - z) / 16f);
+        float weed = EasedShare.Smooth(0.72f + 0.85f * broad + 0.35f * streak + 0.2f * broken - 0.95f * slope - 0.9f * cheek - 0.35f * OnFace(x)) * EasedShare.Smooth((height - 1.4f) / 2.5f) * (1f - scar) * (1f - Mathf.Clamp01(dark * 1.4f));
         float wear = worn == null ? 0f : Mathf.Clamp01(worn(x, z) * (1f + 0.25f * TestGround.Noise(x / 0.9f, z / 0.9f, 8535)));
         weed *= 1f - wear;
         float bare = 1f - weed, cracks = Mathf.Max(0.75f * Cracked(x, z, 0.9f, 8511) * (1f - 0.55f * wear), 0.85f * Cracked(x, z, 4.6f, 8521)) * (1f - 0.7f * scar);
         float wet = bare * Mathf.Clamp01(Mathf.Max(dark, 0.62f * cracks)), left = bare - wet;
         float sand = left * crust, pale = (left - sand) * scar, trod = (left - sand - pale) * wear * 0.85f, rest = left - sand - pale - trod, plate = rest * Mathf.Clamp01(0.45f + 0.9f * TestGround.Noise(x / 5.5f, z / 5.5f, 8536) + 0.25f * fine);
-        float lid = rest * 0.55f * Smooth(1.5f - 1.25f * new Vector2((x - Eye.x - 0.5f) / 17f, (z - Eye.y - 0.8f) / 5.2f).magnitude);
+        float lid = rest * 0.55f * EasedShare.Smooth(1.5f - 1.25f * new Vector2((x - Eye.x - 0.5f) / 17f, (z - Eye.y - 0.8f) / 5.2f).magnitude);
         plate = Mathf.Min(plate, rest - lid);
         pale += lid;
         rest -= lid;

@@ -107,7 +107,7 @@ public class ChalkWalkTests
 
     static IEnumerable<(float y, float least)> Floors(SettlementBuilding b) => b.kit switch
     {
-        ChalkQuarterKit.House => Enumerable.Range(0, ChalkQuarterKit.Floors(b)).Select(k => (k * ChalkQuarterKit.Storey, k == 0 ? 7f : 5f)),
+        ChalkQuarterKit.House => Enumerable.Range(0, ChalkHomes.Floors(b)).Select(k => (k * ChalkHomes.Storey, k == 0 ? 7f : 5f)),
         ChalkQuarterKit.Cottage => new[] { (0f, 3.5f), (2.38f, 1.8f) },
         ChalkQuarterKit.Store => new[] { (0.72f, 20f), (3.67f, 25f) },
         ChalkQuarterKit.Works => new[] { (0f, 18f), (3.1f, 16f) },

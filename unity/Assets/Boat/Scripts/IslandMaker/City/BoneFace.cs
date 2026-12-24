@@ -28,17 +28,17 @@ public static class BoneFace
         c.wallOfPieces = true;
         c.solidIndoors = new[]
         {
-            BoneFurniture.Hearth, BoneFurniture.Bed, BoneFurniture.BedForTwo, BoneFurniture.Platform, BoneFurniture.Table, BoneFurniture.Chest, BoneFurniture.Shelf,
-            BoneFurniture.NetFrame, BoneFurniture.BandLoom, BoneFurniture.TreenailBlock, BoneFurniture.Quern, BoneFurniture.CarvingBlock,
-            BoneFurniture.CarverBench, BoneFurniture.OilJars, BoneFurniture.CombBench, BoneFurniture.PlateRack, BoneFurniture.WorkBlock,
-            BoneFurniture.LongTable, BoneFurniture.InnBench, BoneFurniture.Cask, BoneFurniture.SplittingHorse, BoneFurniture.PlateStack,
+            BoneFurniture.Hearth, BoneFurniture.Bed, BoneFurniture.BedForTwo, BoneFurniture.Platform, BoneFurniture.Table, BoneFurnitureParts.Chest, BoneFurnitureParts.Shelf,
+            BoneFurnitureParts.NetFrame, BoneFurnitureParts.BandLoom, BoneFurniture.TreenailBlock, BoneFurniture.Quern, BoneFurniture.CarvingBlock,
+            BoneFurnitureParts.CarverBench, BoneFurniture.OilJars, BoneFurnitureParts.CombBench, BoneFurnitureParts.PlateRack, BoneFurnitureParts.WorkBlock,
+            BoneFurniture.LongTable, BoneFurnitureParts.InnBench, BoneFurnitureParts.Cask, BoneFurniture.SplittingHorse, BoneFurnitureParts.PlateStack,
         };
         c.doorLamp = "oil lamp";
         c.people = new KitPeople("bone.vertebra", new[] { new KitCloth("bone.kelp"), new KitCloth("bone.kelp", 0.7f) }, "bone.baleen", "bone.vertebra");
-        c.glow = new KitGlow(BoneKit.SidesLow, BoneKit.SidesTop);
+        c.glow = new KitGlow(BoneCityHouses.SidesLow, BoneCityHouses.SidesTop);
         c.rooms = new KitRooms(BoneRooms.Furnished, BoneRooms.Home, BoneRooms.Furnish);
         c.doorStuff = BoneDoors.WordOf;
-        c.stair = KitStair.Laid((f, seed) => BoneKit.Flight(f.steps, seed, f.head, f.foot, f.rail), (l, seed) => BoneKit.Landing(l.wide, l.deep, seed, l.rail));
+        c.stair = KitStair.Laid((f, seed) => BoneCityStairs.Flight(f.steps, seed, f.head, f.foot, f.rail), (l, seed) => BoneCityStairs.Landing(l.wide, l.deep, seed, l.rail));
         c.settlementPieces = new System.Collections.Generic.Dictionary<SettlementRole, string>
         {
             [SettlementRole.Landing] = "fish landing",

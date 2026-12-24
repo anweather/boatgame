@@ -486,7 +486,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
   blueprint is its variant's `tall` and `extra`, `Fits` its rule for a plot, `Pick` a street's choice (never the same
   blueprint and hand as a neighbour of its type within `Beside`, 12 m, where another fits); `CityBlocks.Recipe` lays the
   rib house so, any other recipe type mirrored by the seed. `kit.mjs --blueprints` pictures the eight and a street of
-  twenty. The kelp hut has two forms (the user, 2026-11-27): the single hut and a pair sharing one porch across both doors on a plot 7.2 m wide or more (`BoneKit.HutFits`; its `extra`), each hut of the pair its own size and height; its `tall` a taller heap, so its four blueprints are two forms by two heights.
+  twenty. The kelp hut has two forms (the user, 2026-11-27): the single hut and a pair sharing one porch across both doors on a plot 7.2 m wide or more (`BoneCityHuts.HutFits`; its `extra`), each hut of the pair its own size and height; its `tall` a taller heap, so its four blueprints are two forms by two heights.
 - **Chalk's wool hall (C124):** `FromRecipe` names it, so Tonos's great building is drawn from `ChalkKit`'s recipe (18.8 m
   high there; the names chalk shares with bone, the workshop, fishmonger, inn and fish landing, were already drawn so).
   From C121's eight eye-height spots its roof shows from three: `docs/design/studies/chalk-city/`, "The wool hall at its
@@ -586,7 +586,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
   house lane.
 
 - **The catch and the yard wall (C53):** a split fish on a drying line, the fishmonger's frame and the fish landing's
-  (`BoneKit.HungCatch`) is hung by its tail: a forked tail (two lobes in a V), a body widening down and its head, each
+  (`BoneCityParts.HungCatch`) is hung by its tail: a forked tail (two lobes in a V), a body widening down and its head, each
   its own size and sway, `FishApart` 0.19 m apart (0.28 before), so at 30 m a line of them reads as a silver line; a
   yard wall's vertebrae are short bodies (`WallBody` 0.65 of their width) `WallGap` apart, their round ends out, each
   turned a little, with a spine stood on some of the top course (C51's were drums longer than wide, which read as logs).
@@ -600,7 +600,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
   bird), the hall lit at night. **The far shape** (`CityHouses`, past a tile's quarter of the screen) leaves out the
   pieces between and before the buildings (every recipe of the furniture's role: `CityHouses.thinned` counts their
   solids, 36,956 in Mawas); `city.mjs` prints those pieces' near triangles by kind (Mawas: 1.24 million of the city's
-  3.59, the rib fence 407,060 and the yard wall 291,978 the dearest; `BoneKit.FencePostsApart` 1.3 m, 0.9 before).
+  3.59, the rib fence 407,060 and the yard wall 291,978 the dearest; `BoneCityFronts.FencePostsApart` 1.3 m, 0.9 before).
   The city: 3,598,212 triangles at C51, 4,005,964 with C50's open ground and C53's pieces before thinning, 3,588,506
   after.
 
@@ -654,7 +654,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
 - Mawas: 1,793 m in 303 stretches of the plan's 1,823 m (the gates' widths and their piers left open), 2 gates, the
   largest gap under it 0 cm; the rib wall 754,124 near triangles.
 
-- **From the sea (C54):** the rib hall's ribs 0.9 m by 0.75 m (`BoneKit.HallRib`, `HallRibDeep`; 0.5 by 0.45 before), so
+- **From the sea (C54):** the rib hall's ribs 0.9 m by 0.75 m (`BoneCityGreat.HallRib`, `HallRibDeep`; 0.5 by 0.45 before), so
   each pair reads as one broad white rib at 300 m and the hall as a row of arches, not a grey lattice; the wall a dark
   line with pale ribs along the hill behind the city. `city.mjs` views `sea-wall-300m`, `sea-wall-1km` (off the wall's
   first end, looking along it). The jaw gates stand on the island's inland side, out of sight from the sea.
@@ -759,7 +759,7 @@ is what the city does with it.
   colour), near only: no triangles, a material more a look in the near tiles. The inside pictures' mean light fell 2.3 to
   4 times (the oil seller 0.135 to 0.033; out of doors before the doors 0.19).
 - **No sky from the screen-house's or the inn's room:** the walls' rye mats run up to the roof and a mat fills each
-  gable (`BoneKit.RoofGable`); `KitRoomTests.NoSkyShowsFromAWalledRoomBetweenItsWallsAndItsRoof`.
+  gable (`BoneCityWalls.RoofGable`); `KitRoomTests.NoSkyShowsFromAWalledRoomBetweenItsWallsAndItsRoof`.
 - **The shell** cuts a room or threshold out of a wall box (`KitShell.Cut`), where trimming the whole box left a 3 cm
   slit; the city's tall kelp hut was walked through (its room 0.69 m across, the walker at its middle within 0.3 m).
 - **The inn's evening (K36's Unity half):** the bone city's inn table, bench and lamp are the kit's shoulder-blade
@@ -1139,7 +1139,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
 
 - **The window parts** (`KitRecipe.windows`, `r.Window`): every wall opening with a sill (`KitParts.Wall`: the baleen
   maker's slits, the bone store's windows, every other city's windows), the bone city's loft door
-  (`BoneKit.LoftDoor`) and, for a lived-in house or hump (`EndPlates` with its roof's rise), panes behind the baleen
+  (`BoneCityHouses.LoftDoor`) and, for a lived-in house or hump (`EndPlates` with its roof's rise), panes behind the baleen
   plates of both its ends (`StripsLit`: between the plates and the rye mat, 0.45 to 2 m up, never across the doorway),
   so the guide's "light coming through in strips" shows. Not drawn by `KitMesh`; the kelp hut has none (the guide gives
   it none: its light is its door lamp).
@@ -1177,7 +1177,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   over `ComesOnOver`; C111: its hours its people's day's, `CityDay.lit`, its colours its night look's, `CityNights`). Only the `PostLights` (4) posts nearest the eye within
   `PostLightWithin` (45 m) have a real light (`PostRange` 11 m), moved every `PostsEvery`. Two draws.
 - **The glows** (`KitRecipe.glows`, drawn by `CityWindowsShown` in the windows' mesh, so no new draw): a rib house's
-  kelp sides (`BoneKit.SidesLit`: thin panes just outside the lowest courses of its kelp, both sides, `SidesLow` 0.45
+  kelp sides (`BoneCityHouses.SidesLit`: thin panes just outside the lowest courses of its kelp, both sides, `SidesLow` 0.45
   to `SidesTop` 2 m, clear of a side-on house's doors) at `CityWindows.SidesBright` of a window at their foot, fading up
   them (`CityWindowsShown.SideWeight`); a kelp hut's smoke hole, a small cone over its point, at `HoleBright`. Lit by
   `CityWindows.Glow`: someone awake, full; all asleep, `GlowAsleep` only in the third of houses whose windows keep
@@ -1257,8 +1257,8 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
 Each plan stair (`CityPlan.stairs`: a street's end at a terrace's top and the foot of its drop) is laid as a switchback
 of the bone guide's vertebra stair (`IslandMaker/City/TerraceFlights`, core-tested in `TerraceFlightsTests`; play's half
 `Look/CityStairs`, summed in `CitySums`): a head landing at the street's end, flights of two flat vertebrae a step on a
-spine of tall ones (`BoneKit.Flight`: 0.3 m rise, 0.55 m tread, at most 18 steps, so 5.4 m over 9.9 m a flight), each
-turning back on a vertebra landing (`BoneKit.Landing`, 3 m deep) one lane (3.2 m) farther out, the steps shared evenly so
+spine of tall ones (`BoneCityStairs.Flight`: 0.3 m rise, 0.55 m tread, at most 18 steps, so 5.4 m over 9.9 m a flight), each
+turning back on a vertebra landing (`BoneCityStairs.Landing`, 3 m deep) one lane (3.2 m) farther out, the steps shared evenly so
 the last flight ends at the foot's height; a rib arch over the first head, a fan and two bone bollards at the last foot,
 a rib rail on the outer side of any flight or landing more than 2 m over the ground. Four layouts are tried (along the
 face either way, or straight off the edge with the lanes to either side) and the best kept. The head stands at the drawn

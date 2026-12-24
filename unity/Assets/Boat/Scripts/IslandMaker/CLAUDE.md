@@ -22,6 +22,12 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   furnished `CityWords`, `CityFurnishing`; meetings `CityMeetings`, `CityPlaces`, `CitySquares` (`CitySquareFit`, `CitySquareStreets`, `CitySquareFronts`); joins `CityJoins`, `CityMending`,
   `CitySquareEnds`, `CityHooks`, `CityCornersInside`; the wall `CityWalls` (its order), then `CityWall*`, `CityLandGate` and `CityWatchtowers`; the land round it `Hinterland`,
   `HinterlandMaker`, `HinterlandVillages`, `HinterlandFields`, `HinterlandShares`.
+- **Where a people's kit is** (#1699): the great city's `<People>Kit` (bone, chalk, hulks, salt, giant) is its catalog and
+  names, kind by kind, the `<People>City...` file that makes it (`BoneCityHouses`, `ChalkCityWorks`, `HulkCityHulls`); what
+  they share is `...CityParts`. Its landing quarter's `...LandingKit`/`...QuarterKit` and `...Works` call one file a subject
+  (`BoneTownQuay`, `ChalkStreets`, `SaltHill`, `GiantLandingShell`), and its things one method a trade (`HulkWorkThings`,
+  `GiantWorkThings`, `SaltTradeThings`, `BoneHomeWork`). A town's network of ways is `Grounds/TownNet`, a ground kept by the
+  metre `Grounds/MetreGrid`. The one-line forwards in `BoneKit`, `HulkInside`, `SaltParts` and the rest keep names other files use.
 - **A household's things** (C146): `City/Things/`, the furniture kit: `ThingKind` (the catalog), `ThingBody` (the one
   rule of sizes), `ThingKit.Make(kind, variation, wall)` (a `ThingRecipe` of `ThingPart`s), `ThingMesh` (its triangles);
   `ThingKitTests`, drawn by `things-kit <folder>`. The detail: `../../../../docs/building-kit.md`, "A household's things".
