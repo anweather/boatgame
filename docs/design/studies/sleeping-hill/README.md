@@ -38,7 +38,7 @@ North and south are told by the tower's side, east by the notch and the long foo
 
 ## 2. The cavern, to the metre
 
-![From the south-west, the bar of the cove, the sea cave; the water gate, down the hole, the cloth laid](places.jpg)
+![From the south-west, the bar of the cove, the sea cave; the water gate, down the hole, the cloth as it was first drawn](places.jpg)
 
 | What the city's and the ways' own files want | Here |
 |---|---|
@@ -78,7 +78,10 @@ A near place, 42 km, is tried by the same tests on worlds 1 to 6. The city's hil
 | Hard winds, and how many it told | 37, all |
 | Warning on the mean | 2.8 to 3.0 hours; half an hour and an hour after two short lulls |
 
-It is laid in dry air too, or the sign would fail who has learnt it. It is drawn by the peaks' own cloud (`PeakCap.shader`), which got a branch for a table. **The game does not draw it yet:** `ForestBeacon` must be told the hill's place and heights.
+![The cloth from 3 km on the lee side, and from the cove](cloth.jpg)
+
+It is laid in dry air too, or the sign would fail who has learnt it. It is drawn in the game with `-sleeping-hill` (`HillClothShown.cs`), from 60 km on, by the peaks' own cloud with a branch for a table, over the hill's own heights: over the whole top and every step of it, down the lee wall not quite half way.
+**Not measured:** what it costs a frame; it reads the heights up to ten times a sample, so it is dearer than the peaks' caps. A weather held by the command line shows none.
 
 Rules with tests, in `HillSigns`: cold air runs out of the lowest mouth on a hot day; mist there when it is damp; bats leave a hole as the swallows go in; a spring swells an hour and a half after rain on top.
 **Of those only the thread of smoke is drawn in the game.** Falls, gulls, the stream and the boulders are on the bench alone.
@@ -112,7 +115,7 @@ The fourth round was drawn in the open sea's usual damp air, with trees and gull
 - **Trees do nearly all the work,** and only from 300 m: "this is where it suddenly got big". They count them, at 6 to 8 m each. From 2 km the woods read as bushes.
 - **All seven call it a cliff or a table island and not a mountain:** "a mountain's size but not its shape", no peak, no slopes. A flat top is what was asked for. If the word matters, it wants a peak on the table or a broken rim, and that is a decision.
 - **The rock's level bands still read as cloth** from 300 m: the bench paints the layers on smooth ground. In the game `BrokenCliffs` cuts them.
-- **The cloth of cloud looks like fur on the rock from 2 km,** with a hard lower edge and a spiky top. Both guess wind; neither guesses that it is still to come. That is for a crew to learn.
+- **The cloth of cloud looked like fur or wool on the rock** to three of them. It has been made anew since, softer and over the whole top, and shown to nobody. They guess wind; none guesses that it is still to come. That is for a crew to learn.
 - One could partly tell the side one came from, by the tower and the green foot.
 - What tells height from afar is still missing: surf at the foot, something known beside it, cloud across it, haze that lies low (#1745, #1746).
 
@@ -126,7 +129,9 @@ The fourth round was drawn in the open sea's usual damp air, with trees and gull
 
 - The other two hills' caves are plans. Nothing of them is raised, and no opening is cut.
 - Nothing grows on it in the game yet but what grows on every island's beach; the wood and the gulls in the pictures are the bench's.
-- **The rock in layers is in the pictures and not on this branch.** `look/1660-every-cliff-in-flows` is being made one with the Evening Door until 12:15 by its own builder, one bake of the Door's rock; merging it here as well would settle the same shader twice. When it is in: `CliffsKept.PageOf` gets one more line, sandstone's page in pale stone for these hills, and the bench draws it by itself (`land.hlsl` waits for `BOAT_ROCK_LAYERS`).
+- **The rock in layers is in the pictures and not on this branch:** at 13:00 `look/1660-every-cliff-in-flows` (d9bf9d9f3) still said NOT READY YET, and the word was to merge it when it is. Tried in a copy, it clashes in 27 files, mostly lists that both grew; settled, all 68 assemblies compile.
+  Two things it needs then: the hills' ground is a `GroundWhenAsked`, which `CliffsAnswered` must see through, or their walls stay smooth; and a page of their own, sandstone's numbers in pale stone. **With that the greatest one takes 104 s to make, not 8, and holds 810 MB, not 280;** the middle one 36 s and 167 MB, the small one 19 s and 70 MB. It is made off the main thread, but whether that is too dear is the curator's to say.
+- The trees of `look/1745-true-to-size`, low and leaning on the rim, are not taken: it says "ready to judge" and is still being changed.
 - The walls stand on a grid of 6 m, so each is about seven steps wide. From below look for that first.
 - The dark bean on the sea in the third round's last picture is a cloud's shade, not this work: with other weather it lies elsewhere and in other shapes, and nothing of the hill lies there.
 - The cave's mouth is wider and one side has fallen in (`HollowWays.FallenSide`), so whoever plays `-hollow-ways` without the hill has it too.

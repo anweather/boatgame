@@ -38,6 +38,7 @@ public static class HillViews
         {
             case "sea25": return Sea(hill, 25000f - hill.halfWide, bearing, 1.2f);
             case "sea8": return Sea(hill, 8000f - hill.halfWide, bearing, 3f);
+            case "sea3": return Sea(hill, 3000f, bearing, 8f);
             case "sea2": return Sea(hill, 2000f, bearing, 6f);
             case "sea300": return Sea(hill, 300f, bearing, 14f);
             case "back":
@@ -52,6 +53,7 @@ public static class HillViews
                 var from = hill.springs[0];
                 return Toward(new Vector3(from.toSea.x, 1.9f, from.toSea.y) + new Vector3(from.toSea.x - from.at.x, 0f, from.toSea.y - from.at.y).normalized * 16f, On(hill, from.at, 3f));
             case "cove": return Toward(Ways(-235f, 3.4f, -96f), Ways(-60f, 12f, -95f));
+            case "coveup": return Toward(Ways(-300f, 3f, -110f), Ways(-60f, 100f, -40f));
             case "incove": return Toward(Ways(-150f, 6.4f, -101f), Ways(-60f, 8f, -93f));
             case "cave": return Toward(Ways(-74f, 2.6f, -7f), Ways(0f, 6f, -2f));
             case "gate": return Toward(Ways(405f, 2.6f, -300f), Ways(409f, 12f, -205f));

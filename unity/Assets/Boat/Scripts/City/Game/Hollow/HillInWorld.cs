@@ -68,6 +68,8 @@ public sealed class HillInWorld : MonoBehaviour
         var go = new GameObject("The sleeping hill");
         SceneManager.MoveGameObjectToScene(go, scene);
         go.AddComponent<HillInWorld>();
+        var cloth = go.AddComponent<HillClothShown>();
+        (cloth.centre, cloth.hill) = (isle.centre, hill);
     }
 
     void OnDestroy() => ShutIn.Now = false;

@@ -85,4 +85,19 @@ public class TableClothTests
         }
         for (double t = 7.9 * day; t > 7 * day; t -= 700.0) Assert.AreEqual(one.At(t).amount, other.At(t).amount);
     }
+
+    [Test]
+    public void ItLiesOnTheTopReachesPastTheRimAndKnowsTheGroundUnderIt()
+    {
+        const float Half = 3000f;
+        static float Table(Vector2 p) => p.magnitude < 1500f ? 1000f : 100f;
+        var middle = new Vector2(400f, -200f);
+        var ground = TableCloth.Ground(p => Table(p - middle), middle, Half);
+        int n = TableCloth.GroundTexels, row = n / 2;
+        Vector2 At(float off) => ground[row * n + Mathf.FloorToInt((off / Half + 1f) * 0.5f * n)];
+        Assert.AreEqual(new Vector2(1000f, 1000f), At(0f));
+        Assert.AreEqual(new Vector2(100f, 100f), At(2000f));
+        Assert.Greater(At(1530f).x, 700f, "past the rim it lies nearly as high as on it");
+        Assert.AreEqual(100f, At(1530f).y, "and the ground under it is the foot's");
+    }
 }
