@@ -8,6 +8,7 @@ public enum CitiesAside
     None,
     OnTheWay,
     AndBack,
+    OnPurpose,
     OneAfterTheOther,
 }
 

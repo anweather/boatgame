@@ -1,4 +1,4 @@
-// The whole voyage of a crew that goes back to the three far cities (docs/design/studies/why-one-goes-back/): what it carries there, what stands there the next time and what somebody says, all by the game's own rules (CityBook, BroughtRound, CityVisits); only the minutes a deed takes are guessed here, and which ways pass a city is TheVoyageAside's. It buys no hour with the kite or the lamp: nobody has measured one.
+// The whole voyage of a crew that goes back to the three far cities (docs/design/studies/why-one-goes-back/): what it carries there, what stands there the next time and what somebody says, all by the game's own rules (CityBook, BroughtRound, CityVisits); only the minutes a deed takes are guessed here, and which ways pass a city is TheVoyageAside's; OnPurpose also sets out twice from home with nothing else to do there, for the cave with a nut and for the mountain with the salt. It buys no hour with the kite or the lamp: nobody has measured one.
 using System;
 using System.Linq;
 using UnityEngine;
@@ -10,9 +10,9 @@ public sealed partial class TheVoyage
     public readonly CityBook brought = new();
     readonly BroughtRound handed = new();
 
-    bool GoesBack => aside == CitiesAside.AndBack;
+    bool GoesBack => aside is CitiesAside.AndBack or CitiesAside.OnPurpose;
 
-    bool ByTheWay => aside is CitiesAside.OnTheWay or CitiesAside.AndBack;
+    bool ByTheWay => aside == CitiesAside.OnTheWay || GoesBack;
 
     double DayNow => GameDay.Of(now);
 
@@ -50,6 +50,15 @@ public sealed partial class TheVoyage
             Hands(OneLine, "listening to somebody who knows one");
             book.Met(played, $"somebody in the {town} says: {line.words}");
         }
+    }
+
+    void SetsOutAgain(int voyage)
+    {
+        if (aside != CitiesAside.OnPurpose || NearestTo(at) != homeIsle) return;
+        if (voyage == 1) Hollow();
+        else if (peakCalls > 0 && brought.Of(FarTown.Peak).visits < 2 && brought.Of(FarTown.Hollow).given.ContainsKey(TownGift.SaltCake)) Peak();
+        else return;
+        Lies(homeIsle, "home");
     }
 
     void PeakOnceMore()

@@ -49,6 +49,21 @@ hold their hands out are in the pictures only (section 5).
 An empty hook, an empty dish, a box of bare earth, a shell on the water. Each city shows **one** on the first visit; the second from the second visit on; the third from the fourth.
 Lay the thing within reach of its place and let go: half a second later it is theirs, with a knock. Two and a half seconds after that the gift lies beside it.
 
+### The second and the fifth visit
+
+Whoever stands nearest speaks when you come within 4.5 m: two lines a visit at most, 22 seconds apart, each once in a world. What they say is so, by the crew's own book: nothing is drawn by chance, and nothing is said that did not happen.
+
+| Visit | On the mountain | In the cave | Under the sea |
+|---|---|---|---|
+| 1 | *Eight hooks. I dust them. Breathe first.* After the fish: *Let her stand by your own door. Look up, sleep, look again.* | *That table was a ship, and it's all the ship we have. Sit. It's only soup.* | two open hands |
+| 2 | *You again. That knot was slack last time. Show me. It holds.* *We burn what was in your fish. Did it show, from the floor?* | *I heard you on the quay. The left foot is heavier.* *It has a leaf. The little ones whisper to it, so it's shy.* | two small lamps swim round the bell |
+| 3 | *And the blue one? Early, isn't she. She can't help it.* | *One can sit under it now. So that's what they're for.* | three |
+| 5 | *You didn't wait for a hand this time. Both feet. I saw.* | *Five knots on my cord for you. Sit, that chair's been yours since the third.* | five, and never more |
+| you held the rope, or carried the old one | *You held her, the lot of you. She tells it shorter than it was.* | *You carried him out into the Light. He says you walk like a boat.* | |
+| twenty days away | *That was a grey hour and a half. I'd begun to ask the cap.* | *We counted the lamps every night, and yours was always the one missing.* | |
+
+All 25 lines are drafts, in `Goals/CityVisits`. A friend who is there alone is spoken to as well.
+
 ## 5. What is missing, plainly
 
 - **Nobody holds out their hands in the game.** The one by the hooks and the one on the quay are drawn in the pictures from the cities' own bodies; in play the cities' people are laid as they are and this adds none.
@@ -57,7 +72,7 @@ Lay the thing within reach of its place and let go: half a second later it is th
 - **The cloth and the bench do not move.** The cloth hangs still in any wind.
 - **The lamp on the post at the water gate** was placed by the plan's numbers. Nobody has looked back at it from the open sea; the bend in the channel may hide it, and then its 4.3 km are worth nothing.
 - **A wreck to be shown:** there are three kinds in the game today: your own ship, the raft's wreck on the small island, and the mast that lies half way on one crossing (`-somebody-knows`). After those the hand gets no answer.
-- **How dear it is** is reckoned, not measured: 9 to 2,900 triangles a thing, laid anew only when something changes; the kite asks the weather every two seconds on a worker.
+- **How dear it is** is reckoned, not measured: 144 to 5,000 triangles a thing, laid anew only when something changes; the kite asks the weather every two seconds on a worker.
 
 ## 6. For the builder with Unity
 

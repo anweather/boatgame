@@ -262,6 +262,7 @@ Goals/Barter.cs
 Goals/BroughtRound.cs
 Goals/CityBook.cs
 Goals/CityMarks.cs
+Goals/CityVisits.cs
 Goals/CityWants.cs
 Goals/Coins.cs
 Goals/CrewSea.cs
@@ -1110,6 +1111,7 @@ LandPlan/PlantRulesStone.cs
 LandPlan/PlantRulesThorn.cs
 LandPlan/PlantRulesWarm.cs
 LandPlan/PlantRulesWhite.cs
+LandPlan/PlantSquares.cs
 LandPlan/RareGrid.cs
 LandPlan/RockBody.cs
 LandPlan/RockBreaking.cs
