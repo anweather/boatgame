@@ -1,8 +1,0 @@
-# From the curator, 03:00 (UTC-7): the way in on the user's PC; take this file out when it is read
-
-I opened pages/hollow-way-in on Windows (Edge, NVIDIA 4080, Direct3D 11): it begins in 1 s, 7.7 ms a frame at 1600 by 900, no error: there is a great deal of room for better stone and a moving shadow.
-
-1. **The dive stops everybody.** Whoever walks on with W comes to 25.3, -0.5, 0.9 and stands with their nose against the rock, half under water; nothing on the screen or in the picture says that the way goes under it. The first picture a player has of this cave must not be a riddle about keys. Let the place say it: green light from beyond that comes up under the rock, the sand floor that runs on under it, a rope with a weight, a crab that goes that way; and let the body help: pressed against rock at the surface for a second with a way below, it draws a breath and goes down by itself (then up again of itself if one lets go).
-2. The rock at the mouth by daylight (first picture) is the best stone of the page: dark joints, a wet floor, an edge that holds. Go from there. At half a metre it is blurred all the same.
-3. **The best stone and the best torch of the night stand already:** the test ground of brief 315 (origin/feature/a-body-in-a-cave, READY 431188e59; page pages/body, tools/cave-page): beds that stand out as ledges with real shadows, dark hollows, a flame with a head of pitch, a hand that holds it, shadows that go with it; 1,048 thousand triangles at 130 pictures a second on the user's PC. Take its stone, its torch and its hand for the whole way in, and its body with them. The black in it is right too.
-4. three-cities.md on chore/cloud-briefs has a new rule 10: what only a real card shows (not-a-number dots, the old compiler).

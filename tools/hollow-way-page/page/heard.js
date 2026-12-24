@@ -98,6 +98,10 @@ export class Heard {
     this.puff(0.03, 2600 / dull, 1.1, 0.35 * loud, at, 'bandpass', 0.001);
   }
 
+  draws() {
+    this.puff(0.9, 1100, 0.7, 0.16, null, 'bandpass', 0.45);
+  }
+
   quiet(is) {
     this.all.gain.setTargetAtTime(is ? 0 : 0.8, this.c.currentTime, 0.6);
   }

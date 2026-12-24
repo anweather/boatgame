@@ -88,7 +88,7 @@ export function faceMatrix(at, [f, r, u], near = 0.05, far = 16) {
 export class Cave {
   constructor(gl, said, bytes, { shadowWide = 512, reach = 16 } = {}) {
     Object.assign(this, { gl, said, reach, shadowWide, counted: { draws: 0, triangles: 0 } });
-    this.programs = Object.fromEntries(['rock', 'deep', 'thing', 'water', 'flame', 'outside', 'hall', 'lamps', 'beam'].map((k) => [k, linked(gl, program(gl, looks[k]))]));
+    this.programs = Object.fromEntries(['rock', 'deep', 'thing', 'water', 'flame', 'outside', 'hall', 'lamps', 'beam', 'limb', 'limbDeep'].map((k) => [k, linked(gl, program(gl, looks[k]))]));
     let o = 0;
     this.chunks = said.chunks.map((c) => {
       const made = chunkOf(c, bytes, o, said.size);
@@ -183,7 +183,9 @@ export class Cave {
       const part = line.slice(i, i + 41);
       put(part[Math.floor(part.length / 2)], 15, (s) => cord(s, part));
     }
-    for (const h of this.said.holds) if (h.rope) put(h.from, 18, (s) => rope(s, [h.to[0], h.to[1] - 0.35, h.to[2] + 0.02], [h.from[0], h.from[1] - 1, h.from[2]]).tube([[0, -0.35, 0.02], [0, -0.18, 0.06], [0.01, -0.1, 0.2], [0, -0.13, 0.5], [-0.08, -0.2, 1.1], [-0.05, -0.24, 1.8], [-0.2, -0.24, 2.6]].map((d) => d.map((v, i) => v + h.to[i])), 0.016, [0.46, 0.36, 0.21, 0.05]));
+    for (let i = 0; i + 1 < this.said.line.length; i += 6) put(this.said.line[i], 22, (s) => rope(s, this.said.line.slice(i, i + 7)));
+    put(this.said.line[1], 20, (s) => s.ball(this.said.line[0], [0.09, 0.09, 0.05], [0.2, 0.17, 0.14, 0.4], 0.1, 2).ball(this.said.line[4], [0.17, 0.13, 0.17], [0.3, 0.29, 0.27, 0.2], 0.3, 5));
+    for (const h of this.said.holds) if (h.rope) put(h.from, 18, (s) => rope(s, [[h.to[0], h.to[1] - 0.35, h.to[2] + 0.02], [h.from[0], h.from[1] - 1, h.from[2]]]).tube([[0, -0.35, 0.02], [0, -0.18, 0.06], [0.01, -0.1, 0.2], [0, -0.13, 0.5], [-0.08, -0.2, 1.1], [-0.05, -0.24, 1.8], [-0.2, -0.24, 2.6]].map((d) => d.map((v, i) => v + h.to[i])), 0.016, [0.46, 0.36, 0.21, 0.05]));
     const byPlace = Map.groupBy ? Map.groupBy(this.said.straws, ([at]) => `${at[0] >> 3} ${at[2] >> 3}`) : new Map([['all', this.said.straws]]);
     for (const some of byPlace.values()) put(some[0][0], 13, (s) => some.forEach(([at, tall]) => straw(s, at, tall)));
     for (const { mark, at } of this.said.marks) put(at, 16, (s) => {
@@ -270,7 +272,7 @@ export class Cave {
     });
   }
 
-  shade(at) {
+  shade(at, crowd) {
     const gl = this.gl;
     gl.viewport(0, 0, this.shadowWide, this.shadowWide);
     gl.enable(gl.DEPTH_TEST);
@@ -289,6 +291,11 @@ export class Cave {
         gl.drawElements(gl.TRIANGLES, c.count, gl.UNSIGNED_SHORT, 0);
         this.count(c.count);
       }
+      if (this.limbs?.list.length) {
+        this.use('limbDeep', { seen });
+        this.limbs.draw(this.programs.limbDeep, (p, v) => told(gl, p, v), true, (n) => this.count(n));
+      }
+      crowd?.shade(seen);
     });
     gl.colorMask(true, true, true, true);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -351,7 +358,8 @@ export class Cave {
     const gl = this.gl, aspect = wide / high, view = { ...eyeMatrix(eye, way, fov, aspect, 0.04, 330, up), eye, aspect };
     this.counted = { draws: 0, triangles: 0 };
     const seenIn = { ...all, ...this.stone, noises: this.noises, shadow: this.shadow, shaft: [414, 4, 62, shaft] };
-    if (all.shadowed) this.shade(all.shadowAt);
+    crowd?.take(view);
+    if (all.shadowed) this.shade(all.shadowAt, crowd);
     const pools = this.water.filter((w) => w.rows && within(view.seen, w.lo, w.hi) && eye[1] > w.level + 0.05 && Math.hypot(Math.max(0, w.lo[0] - eye[0], eye[0] - w.hi[0]), Math.max(0, w.lo[2] - eye[2], eye[2] - w.hi[2])) < 14), runs = all.below[3] > 0 ? this.water.find((w) => w.ribs && within(view.seen, w.lo, w.hi) && [0, 2].every((k) => eye[k] > w.lo[k] - 1.5 && eye[k] < w.hi[k] + 1.5)) : null, pool = this.plain ? null : pools[0] ?? (runs && { level: (all.torches[1] + all.below[1]) / 2, runs });
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
@@ -385,7 +393,13 @@ export class Cave {
       this.city(view, seenIn, 0);
     }
     this.solid(view, seenIn, -99, held);
-    crowd?.(view, seenIn);
+    crowd?.draw(view, seenIn);
+    if (held && this.limbs?.list.length) {
+      gl.depthRange(0, 0.05);
+      this.use('limb', { ...seenIn, seen: view.seen, eye, strong: all.torches[3] });
+      this.limbs.draw(this.programs.limb, (p, v) => told(gl, p, v), false, (n) => this.count(n));
+      gl.depthRange(0, 1);
+    }
     gl.enable(gl.BLEND);
     gl.depthMask(false);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);

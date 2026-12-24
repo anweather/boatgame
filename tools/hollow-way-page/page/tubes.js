@@ -1,4 +1,4 @@
-// Shapes made of tubes and balls, a few numbers each: hands and sleeves, torches, cord with its knots, a rope, ledges to hold, stones, the old one's bones, and the plain houses that stand in for the city in the hall.
+// Shapes made of tubes and balls, a few numbers each: torches, cord with its knots, a rope, ledges to hold, stones, the old one's bones, and the plain houses that stand in for the city in the hall.
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = (v) => {
   const m = Math.hypot(...v) || 1;
@@ -74,24 +74,18 @@ export class Shapes {
   }
 }
 
-const Skin = [0.42, 0.27, 0.18, 0.15], Cloth = [0.2, 0.23, 0.24, 0.05], Wood = [0.24, 0.15, 0.08, 0.05], Tar = [0.075, 0.05, 0.035, 0.2], Hemp = [0.46, 0.36, 0.21, 0.05], Stone = [0.24, 0.215, 0.185, 0.3], Bone = [0.62, 0.55, 0.42, 0.15];
+const Wood = [0.24, 0.15, 0.08, 0.05], Tar = [0.075, 0.05, 0.035, 0.2], Hemp = [0.27, 0.215, 0.135, 0.05], Stone = [0.24, 0.215, 0.185, 0.3], Bone = [0.62, 0.55, 0.42, 0.15];
 
-export function handed(s, wrist, way, up, grips, mirrored = 1) {
-  const f = unit(way), r = unit(cross(up, f)), u = cross(f, r), at = (x, y, z) => add(add(add(wrist, r, x * mirrored), u, y), f, z);
-  s.tube([at(0, 0, -0.01), at(0, 0.002, 0.035), at(0, 0.002, 0.085), at(0, 0, 0.105)], [0.026, 0.036, 0.04, 0.03], Skin, 14, 0.6);
-  for (let k = 0; k < 4; k++) {
-    const x = -0.03 + k * 0.02, long = [0.062, 0.074, 0.07, 0.054][k], g = grips;
-    s.tube([at(x, 0, 0.092), at(x, -0.012 * g, 0.092 + long * (0.52 - 0.12 * g)), at(x, -0.042 * g - 0.004, 0.092 + long * (0.82 - 0.5 * g)), at(x, -0.062 * g - 0.008, 0.092 + long * (1 - 1.15 * g))], [0.0105, 0.0102, 0.0092, 0.007], Skin, 8);
+function bent(points, parts) {
+  const out = [];
+  for (let i = 0; i + 1 < points.length; i++) {
+    const [a, b, c, d] = [points[Math.max(0, i - 1)], points[i], points[i + 1], points[Math.min(points.length - 1, i + 2)]];
+    for (let k = 0; k < parts; k++) {
+      const t = k / parts;
+      out.push(b.map((v, j) => 0.5 * (2 * v + (c[j] - a[j]) * t + (2 * a[j] - 5 * v + 4 * c[j] - d[j]) * t * t + (3 * v - a[j] - 3 * c[j] + d[j]) * t * t * t)));
+    }
   }
-  s.tube([at(-0.03, -0.006, 0.025), at(-0.056, -0.018, 0.055), at(-0.05 + 0.02 * grips, -0.036 * grips - 0.012, 0.085)], [0.015, 0.0125, 0.009], Skin, 6);
-  return s;
-}
-
-export function arm(s, shoulder, wrist, way, up, grips, mirrored, thin = 1) {
-  const middle = add(shoulder.map((v, i) => (v + wrist[i]) / 2), [0, thin < 1 ? -0.16 : -0.09, 0]), cuff = add(wrist, unit(sub(middle, wrist)), 0.07), line = [0, 0.25, 0.5, 0.75, 1], bent = (a, b, c, t) => a.map((v, i) => v * (1 - t) * (1 - t) + 2 * b[i] * t * (1 - t) + c[i] * t * t);
-  s.tube([...line, 1.02].map((t) => bent(shoulder, middle, cuff, Math.min(t, 1.02))), [0.072, 0.07, 0.06, 0.059, 0.049, 0.036].map((v) => v * (thin < 1 ? 0.8 : 1)), Cloth, 14, 0.92);
-  s.tube([cuff, wrist], [0.031, 0.026], Skin, 12);
-  return handed(s, wrist, way, up, grips, mirrored);
+  return [...out, points.at(-1)];
 }
 
 export function torch(s, foot, way, left = 1) {
@@ -112,17 +106,18 @@ export function bundle(s, at, turn) {
 
 export function cord(s, points) {
   if (points.length < 2) return s;
-  for (let i = 0; i + 1 < points.length; i += 24) s.tube(points.slice(i, i + 25), 0.009, Hemp, 5);
+  const fine = bent(points, 3);
+  for (let i = 0; i + 1 < fine.length; i += 48) s.tube(fine.slice(i, i + 49), 0.008, Hemp, 5);
   points.forEach((p, i) => i % 11 === 5 && s.ball(p, [0.022, 0.018, 0.022], Hemp, 0.2, i, 5));
   const end = points.at(-1);
   for (let k = 0; k < 3; k++) s.tube([end, add(end, [0.05 * (k - 1), -0.05, 0.03 * k])], [0.004, 0.001], Hemp, 4);
   return s;
 }
 
-export function rope(s, from, to) {
-  const n = 16, points = Array.from({ length: n + 1 }, (_, i) => from.map((v, k) => v + ((to[k] - v) * i) / n));
+export function rope(s, through) {
+  const long = through.slice(1).reduce((sum, p, i) => sum + Math.hypot(...sub(p, through[i])), 0), points = bent(through, Math.max(1, Math.round(long / 0.4 / (through.length - 1))));
   s.tube(points, 0.016, Hemp, 7);
-  for (let i = 1; i < n; i += 1) s.ball(points[i], [0.032, 0.03, 0.032], Hemp, 0.15, i, 5);
+  for (let i = 1; i < points.length; i++) s.ball(points[i], [0.032, 0.03, 0.032], Hemp, 0.15, i, 5);
   return s;
 }
 

@@ -4,7 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdir
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { turner } from '../walk-code/make.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), out = join(here, 'out'), build = join(here, 'build'), Branch = 'pages/hollow-way-in', Most = 940000, Part = 900000;
@@ -38,6 +38,10 @@ function make() {
   writeFileSync(join(out, 'told.json'), JSON.stringify({ ...JSON.parse(readFileSync(join(build, 'made/told.json'), 'utf8')), rooms: JSON.parse(readFileSync(join(here, 'rooms.json'), 'utf8')).places }));
   for (const f of ['cave.js', 'sounds.js']) copyFileSync(join(root, 'tools/dark-by-ear/page', f), join(out, f === 'cave.js' ? 'hearing.js' : f));
   writeFileSync(join(out, 'sounds.js'), swapped(readFileSync(join(out, 'sounds.js'), 'utf8'), [["'./cave.js'", "'./hearing.js'"]]));
+  const limbs = join(root, 'tools/cave-page/page/shapes.json'), wanted = ['open', 'hook', 'fist', 'sleeve', 'stick', 'head'];
+  if (!existsSync(limbs)) run('node', join(root, 'tools/cave-page/shapes.mjs'));
+  const every = JSON.parse(gunzipSync(Buffer.from(JSON.parse(readFileSync(limbs, 'utf8')), 'base64')));
+  writeFileSync(join(out, 'limbs.json'), JSON.stringify(gzipSync(JSON.stringify(Object.fromEntries(wanted.map((n) => [n, every[n]])))).toString('base64')));
   const town = !flag('--alone') && townInto(join(out, 'town'));
   const people = Buffer.concat([0, 1].map((i) => Buffer.from(JSON.parse(readFileSync(join(root, `tools/walk-page/people/${i}.json`), 'utf8')), 'base64')));
   const sent = { skin: parted('skin', gzipSync(readFileSync(join(build, 'made/skin.bin')), { level: 6 })), people: town ? JSON.parse(readFileSync(join(out, 'town/folk.json'), 'utf8')).all : parted('people', people), town };

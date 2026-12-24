@@ -57,6 +57,7 @@ public static class HollowMade
         said.Append(",\"straws\":[").AppendJoin(",", Straws().Select(s => $"[{V(s.at)},{N(s.tall)}]"));
         said.Append("],\"soot\":[").AppendJoin(",", Soot().Select(V));
         said.Append("],\"cords\":[").AppendJoin(",", Cords().Select(c => $"[{string.Join(",", c.Select(V))}]"));
+        said.Append("],\"line\":[").AppendJoin(",", DiveRope().Select(V));
         said.Append("],\"rungs\":[").AppendJoin(",", Rungs());
         said.Append("],\"marks\":[").AppendJoin(",", Net.marks.Select(m => $"{{\"mark\":\"{m.mark}\",\"at\":{V(Stand(m.at))}}}"));
         said.Append("],\"holds\":[").AppendJoin(",", Net.holds.Select(h => $"{{\"name\":\"{h.name}\",\"from\":{V(h.from)},\"to\":{V(h.to)},\"outward\":{V(h.outward)},\"rope\":{(h.rope ? 1 : 0)}}}"));
@@ -188,8 +189,13 @@ public static class HollowMade
 
     static float Glow(Vector3 p, Vector3 way)
     {
-        if (p.x < 268f) return 0f;
         float sum = 0f;
+        if (p.x > 20f && p.x < 46f && p.y < 0.6f)
+        {
+            foreach (var (at, strong) in new[] { (new Vector3(28.6f, -3.2f, 1.3f), 1.1f), (new Vector3(31.8f, -2.4f, 2.1f), 1.8f), (new Vector3(36f, -3.4f, 1.6f), 1.1f), (new Vector3(41.8f, -2.2f, 0.6f), 2.2f) }) sum += From(p, way, at, strong);
+            return Mathf.Min(sum, 0.3f);
+        }
+        if (p.x < 268f) return 0f;
         if (p.x > 284f)
             for (int k = 0; k < 5; k++) sum += From(p, way, new Vector3(322f, 24f + 3f * (k % 3), 34f + 8f * k), 9f);
         return Mathf.Min(sum, 0.16f) + 0.14f * Mathf.Exp(-Mathf.Max(0f, 306f - p.x) / 7.5f) * (0.55f + 0.45f * Mathf.Clamp01(way.x + 0.5f));
@@ -299,6 +305,18 @@ public static class HollowMade
         var rill = Net.Named("the rill").points;
         for (int i = 0; i < 15; i++) black.Add(Stand(rill[i].at + new Vector3(0.2f, 0.4f, 1.6f + 0.3f * GorgeNoise.Along(i * 0.6f, 82))) + Vector3.up * 0.03f);
         yield return black;
+    }
+
+    static IEnumerable<Vector3> DiveRope()
+    {
+        yield return new Vector3(16.6f, 1.9f, -2.7f);
+        yield return new Vector3(17.6f, 1.05f, -2f);
+        var bottom = new List<Vector3> { new(19.4f, 0.4f, -1f), new(21f, -1f, -0.7f), new(23f, -2f, -0.5f) };
+        foreach (var p in Net.Named("the dive").points) bottom.Add(p.at + new Vector3(0f, 0.6f, -0.35f));
+        bottom.Add(new Vector3(43.6f, -1.6f, 0.4f));
+        bottom.Add(new Vector3(46f, 0.2f, 0.3f));
+        bottom.Add(new Vector3(48.4f, 1.2f, 0.2f));
+        foreach (var p in bottom) yield return Stand(p - Vector3.up * 0.9f) is var on && Vector3.Distance(on, p) < 3.5f ? on + Vector3.up * 0.05f : p;
     }
 
     static IEnumerable<string> Rungs()

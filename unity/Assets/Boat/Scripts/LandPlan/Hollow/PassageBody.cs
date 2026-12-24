@@ -9,15 +9,20 @@ public struct BodyAsks
 
 public sealed class PassageBody
 {
-    public const float Tall = 1.72f, Least = 0.42f, Round = 0.24f, Thin = 0.13f, StepUp = 0.45f, Walking = 1.55f, SwimPace = 1f, Breath = 32f, ArmLong = 0.95f, FromRock = 0.42f, FromRope = 0.62f, Afloat = 1.2f, EyeUnder = 0.12f, HurtFrom = 3.2f, LostFrom = 9f;
+    public const float Tall = 1.72f, Least = 0.42f, Round = 0.24f, Thin = 0.13f, StepUp = 0.45f, Walking = 1.55f, SwimPace = 1f, Breath = 32f, ArmLong = 0.95f, FromRock = 0.42f, FromRope = 0.62f, Afloat = 1.2f, EyeUnder = 0.12f, HurtFrom = 3.2f, LostFrom = 9f, PressedFor = 0.7f, Feels = 2.4f;
 
     readonly PassageRock rock;
     public Vector3 at, vel, lastAir, lastStood;
+    Vector3 pressedAt;
+    WornPassage follows;
+    int toward, onward;
     public float high = Tall, turned, breath = Breath, hurt, climbed, gone, pitch, yaw;
-    public bool grounded, swims, under, torch, teeth;
+    public bool grounded, swims, under, torch, teeth, sinks;
     public int washed;
     public CaveHold holds;
-    float along, fell, over;
+    float along, fell, over, pressed, blocked;
+    readonly Vector3[] trail = new Vector3[24];
+    int last;
     bool upward, spent;
 
     public PassageBody(PassageRock rock, Vector3 at)
@@ -25,6 +30,7 @@ public sealed class PassageBody
         this.rock = rock;
         this.at = lastAir = lastStood = at;
         fell = at.y;
+        for (int i = 0; i < trail.Length; i++) trail[i] = at;
     }
 
     public float Eye => at.y + high - EyeUnder;
@@ -49,11 +55,98 @@ public sealed class PassageBody
         else if (!Takes(asks))
         {
             float water = rock.WaterAt(at.x, at.y + 0.1f, at.z);
-            if (water > PassageRock.Dry && (swims ? water - at.y > 0.35f : water - at.y > Afloat)) Swims(dt, asks, water);
+            Presses(dt, asks, water);
+            if (sinks || water > PassageRock.Dry && (swims ? water - at.y > 0.35f : water - at.y > Afloat)) Swims(dt, asks, water);
             else Walks(dt, asks, water);
         }
         if (fell - at.y > LostFrom && holds == null) Lost(lastStood);
         Breathes(dt);
+    }
+
+    void Presses(float dt, BodyAsks asks, float water)
+    {
+        bool wades = water > PassageRock.Dry && water - at.y > 0.35f;
+        if (sinks && asks.ahead <= 0f) sinks = false;
+        float went = Mathf.Sqrt((at.x - pressedAt.x) * (at.x - pressedAt.x) + (at.z - pressedAt.z) * (at.z - pressedAt.z));
+        if (sinks || !wades && !under || asks.ahead < 0.5f || went > 0.3f)
+        {
+            pressed = 0f;
+            pressedAt = at;
+            return;
+        }
+        pressed += dt;
+        if (pressed < PressedFor) return;
+        pressed = 0f;
+        sinks = WayBelow(asks.yaw);
+    }
+
+    bool WayBelow(float yaw)
+    {
+        float least = 4.5f;
+        bool found = false;
+        foreach (var passage in rock.net.passages)
+        {
+            var points = passage.points;
+            var middle = points[points.Length / 2];
+            if (rock.WaterAt(middle.at.x, middle.at.y + 0.3f, middle.at.z) < middle.at.y + middle.high) continue;
+            for (int i = 0; i < points.Length; i++)
+            {
+                float far = Vector3.Distance(at, points[i].at + Vector3.up);
+                var along = points[Mathf.Min(i + 1, points.Length - 1)].at - points[Mathf.Max(i - 1, 0)].at;
+                float with = along.x * Mathf.Sin(yaw) + along.z * Mathf.Cos(yaw);
+                if (far >= least || Mathf.Abs(with) < 0.2f * along.magnitude) continue;
+                least = far;
+                found = true;
+                follows = passage;
+                onward = with > 0f ? 1 : -1;
+                toward = i;
+            }
+        }
+        return found;
+    }
+
+    Vector3 Follows()
+    {
+        while (true)
+        {
+            var p = follows.points[toward];
+            var to = p.at + Vector3.up * (p.high * 0.45f - high * 0.5f) - at;
+            if (to.magnitude > 0.6f) return to / to.magnitude;
+            toward += onward;
+            if (toward >= 0 && toward < follows.points.Length) continue;
+            sinks = false;
+            return to;
+        }
+    }
+
+    float Open(Vector3 from, float way, float tilt)
+    {
+        float cp = Mathf.Cos(tilt), on = 0f;
+        var to = new Vector3(Mathf.Sin(way) * cp, Mathf.Sin(tilt), Mathf.Cos(way) * cp);
+        while (on < Feels)
+        {
+            var p = from + to * on;
+            float air = rock.Air(p.x, p.y, p.z) - 0.2f;
+            if (air < 0.03f) return on;
+            on += Mathf.Max(air * 0.8f, 0.05f);
+        }
+        return Feels;
+    }
+
+    float Feeling(BodyAsks asks)
+    {
+        var from = new Vector3(at.x, at.y + high * 0.5f, at.z);
+        float best = pitch, most = -9f;
+        for (int k = -5; k <= 5; k++)
+        {
+            float tilt = pitch + k * 0.22f;
+            if (tilt < -1.3f || tilt > 1.3f) continue;
+            float open = Open(from, asks.yaw, tilt) - Mathf.Abs(k) * 0.09f;
+            if (open <= most) continue;
+            most = open;
+            best = tilt;
+        }
+        return best;
     }
 
     void Lost(Vector3 to)
@@ -62,7 +155,7 @@ public sealed class PassageBody
         fell = to.y;
         vel = Vector3.zero;
         breath = Breath;
-        swims = false;
+        swims = sinks = false;
         washed++;
     }
 
@@ -177,15 +270,20 @@ public sealed class PassageBody
             vel.y *= 0.3f;
         }
         grounded = false;
-        float cp = Mathf.Cos(pitch), sp = Mathf.Sin(pitch), sy = Mathf.Sin(yaw), cy = Mathf.Cos(yaw);
+        bool feels = asks.ahead > 0f && under && Mathf.Abs(pitch) < 0.6f;
+        float goes = feels ? Feeling(asks) : pitch, cp = Mathf.Cos(goes), sp = Mathf.Sin(goes), sy = Mathf.Sin(yaw), cy = Mathf.Cos(yaw);
         bool dives = Eye < water - 0.15f || asks.ahead > 0f && pitch < -0.35f;
-        var want = new Vector3(sy * (dives ? cp : 1f) * asks.ahead + cy * asks.side, dives ? sp * asks.ahead : 0f, cy * (dives ? cp : 1f) * asks.ahead - sy * asks.side) * SwimPace;
+        var want = new Vector3(sy * (dives ? cp : 1f) * asks.ahead + cy * asks.side, dives ? sp * asks.ahead : 0f, cy * (dives ? cp : 1f) * asks.ahead - sy * asks.side) * (feels ? SwimPace * 1.3f : SwimPace);
         if (asks.jump) want.y += 0.8f;
-        float lift = dives ? 0.12f : Mathf.Clamp((water + 0.1f - Eye) * 3f, -1f, 1f);
+        float lift = dives ? feels ? 0f : asks.ahead > 0f ? 0.12f : 0.55f : Mathf.Clamp((water + 0.1f - Eye) * 3f, -1f, 1f);
         want.y += lift;
+        if (sinks)
+        {
+            want = Follows() * SwimPace * 1.25f;
+        }
         vel = Toward(vel, want, 2.6f * dt);
         var next = at + vel * dt;
-        if (Eye + vel.y * dt > water + 0.12f) next.y = Mathf.Min(next.y, Mathf.Max(at.y, water + 0.12f - high + EyeUnder));
+        if (!sinks && Eye + vel.y * dt > water + 0.12f) next.y = Mathf.Min(next.y, Mathf.Max(at.y, water + 0.12f - high + EyeUnder));
         float mid = high * 0.5f;
         for (int turn = 0; turn < 3; turn++)
         {
@@ -196,7 +294,7 @@ public sealed class PassageBody
         gone += Vector3.Distance(at, next);
         at = next;
         fell = at.y;
-        if (Floor(at.x, at.y + 0.3f, at.z, 1.4f, out float floor) && water - floor < Afloat - 0.12f && rock.Air(at.x, floor + 1f, at.z) > 0.1f)
+        if (!sinks && Floor(at.x, at.y + 0.3f, at.z, 1.4f, out float floor) && water - floor < Afloat - 0.12f && rock.Air(at.x, floor + 1f, at.z) > 0.1f)
         {
             float eye = Eye;
             at.y = floor;
@@ -223,7 +321,35 @@ public sealed class PassageBody
         }
         var from = at;
         if (!Goes(new Vector3(at.x + vel.x * dt, at.y + vel.y * dt, at.z + vel.z * dt), dt) && !Goes(new Vector3(at.x + vel.x * dt, at.y + vel.y * dt, at.z), dt) && !Goes(new Vector3(at.x, at.y + vel.y * dt, at.z + vel.z * dt), dt) && !Goes(new Vector3(at.x, at.y + vel.y * dt, at.z), dt)) vel = Vector3.zero;
+        Frees(dt, new Vector3(sy * asks.ahead + cy * asks.side, 0f, cy * asks.ahead - sy * asks.side), speed);
         gone += Mathf.Sqrt((at.x - from.x) * (at.x - from.x) + (at.z - from.z) * (at.z - from.z));
+    }
+
+    void Frees(float dt, Vector3 want, float speed)
+    {
+        if (grounded && (at - trail[last]).magnitude > 0.25f)
+        {
+            last = (last + 1) % trail.Length;
+            trail[last] = at;
+            blocked = 0f;
+            return;
+        }
+        float asked = want.magnitude;
+        blocked = asked > 0.3f ? blocked + dt : 0f;
+        if (blocked < 1.4f) return;
+        float most = 0.25f;
+        var back = at;
+        foreach (var p in trail)
+        {
+            var to = p - at;
+            float m = to.magnitude;
+            if (m < 0.06f || m > 1.1f) continue;
+            float along = Vector3.Dot(to, want) / (m * asked);
+            if (along <= most) continue;
+            most = along;
+            back = p;
+        }
+        at = Toward(at, back, speed * 0.6f * dt);
     }
 
     bool Goes(Vector3 to, float dt)

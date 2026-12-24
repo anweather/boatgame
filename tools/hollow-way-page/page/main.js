@@ -1,9 +1,11 @@
 // The way in to the city in the cave, to go through with a torch: the body and the rock are the game's own rules (rules.js), this file is the eyes, the hands, the torches and the friends beside one.
 import { BodyAsks$, HollowWayIn$, PassageBody$, PassageRock$, PassageWalker$, Vector3$ } from './rules.js';
 import { Cave, unpacked } from './cave.js';
-import { Shapes, arm, handed, pebble, torch as stick } from './tubes.js';
+import { Shapes, pebble, torch as oldStick } from './tubes.js';
+import { Limbs } from './limbs.js';
 import { Heard } from './heard.js';
 import { Falling, runsDown } from './falling.js';
+import { Crab } from './crab.js';
 import { Edge, Sees, Town } from './town.js';
 import { person } from './looks.js';
 import * as theirs from './walk/shaders.js';
@@ -17,8 +19,9 @@ const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high
 const vec = Vector3$.make_Single_Single_Single, rock = PassageRock$.make(HollowWayIn$.Make()), body = PassageBody$.make(rock, vec(Start[0], Start[1], Start[2]));
 const state = { yaw: Start[3], pitch: Start[4], keys: new Set(), left: false, right: false, pressed: { left: false, right: false }, walking: false, auto: true, torch: 0, lean: [0, 0, 0], clock: 0, exposure: 1.4, touch: 0, carries: false, stones: [], held: null, seconds: 0, frame: 16, scale: 1, bob: 0, tilt: 0, slide: [0, 0], shaft: 0.9, washed: 0, trails: 0, yawWas: Start[3], link: null, stick: null };
 const v3 = (a) => vec(a[0], a[1], a[2]), arr = (v) => [v.x, v.y, v.z], add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const arm = (s, shoulder, wrist, way, up, grips, mirrored) => cave.limbs?.arm(shoulder, wrist, way, up, grips, mirrored), stick = (s, foot, way, left) => cave.limbs.torch(foot, way, left);
 let cave, crowd, folk, heard, together, marks, town;
-const falling = new Falling();
+const falling = new Falling(), crab = new Crab();
 
 function hint(text, long = 6) {
   $('hint').textContent = text;
@@ -123,6 +126,7 @@ function friendHeld(a) {
 }
 
 function drawnHands(eye, f, r, u, dt) {
+  cave.limbs.list = [];
   const s = new Shapes(), at = (x, y, z) => add(add(add(eye, r, x), u, y), f, z), sway = Math.sin(state.bob) * 0.03 + state.trails * 0.35 + Math.sin(state.clock * 0.9) * 0.006, low = clamp((1.25 - body.high) / 0.6, 0, 1);
   let foot = null, tip = null;
   if (state.torch > 0 && body.holds) {
@@ -193,6 +197,7 @@ function friendsNow(dt, flames, torches) {
   for (const [i, p] of state.stones.entries()) pebble(s, p, i, 1);
   falling.lies(s);
   runsDown(s, body.at, state.clock);
+  if (body.at.x < 45) crab.walks(s, cave.said.line, arr(body.at), dt);
   const all = [];
   for (const f of list) {
     const said = f.said ?? {}, fig = f.figure, sy = Math.sin(fig.yaw), cy = Math.cos(fig.yaw), at = f.at;
@@ -204,7 +209,7 @@ function friendsNow(dt, flames, torches) {
     fig.reaches = [null, said.torch > 0 && !fig.prone ? hand : null];
     all.push(fig);
     if (!(said.torch > 0)) continue;
-    const tip = stick(s, add(hand, [0, -0.06, 0]), [sy * 0.2, 1, cy * 0.2], 0.8), strong = Strong * (0.9 + 0.1 * Math.sin(state.clock * 11 + f.who * 3));
+    const tip = oldStick(s, add(hand, [0, -0.06, 0]), [sy * 0.2, 1, cy * 0.2], 0.8), strong = Strong * (0.9 + 0.1 * Math.sin(state.clock * 11 + f.who * 3));
     torches.push([...tip, strong]);
     flames.push({ foot: tip, strong, lean: leanAt(tip) });
   }
@@ -229,6 +234,8 @@ function leanAt(p) {
   return [d.x, d.y * 0.25, d.z].map((v) => clamp(v * 0.85, -1.15, 1.15) * g);
 }
 
+const lit0At = (torches) => torches[0].slice(0, 3);
+
 function lit0(torches, eye) {
   const [x, y, z, strong] = torches[0], water = strong > 0.5 ? rock.WaterAt(x, y - 0.5, z) : -999, deep = water > -900 ? water : strong > 0.5 ? rock.WaterAt(eye[0], eye[1] - 1, eye[2]) : -999;
   return deep > -900 && y > deep ? [x, 2 * deep - y, z, strong] : [0, 0, 0, 0];
@@ -239,7 +246,8 @@ function lookAt(dt) {
   const at = arr(body.at), walks = body.grounded ? Math.sin(state.bob * 2) * 0.014 : 0, eye = [at[0], body.Eye + walks, at[2]];
   state.eyeY = state.eyeY === undefined || Math.abs(state.eyeY - eye[1]) > 1.2 ? eye[1] : state.eyeY + (eye[1] - state.eyeY) * (1 - Math.exp(-dt * 14));
   eye[1] = state.eyeY;
-  return { eye, yaw: state.yaw, pitch: state.pitch, roll: body.turned * 0.09 + (body.grounded ? Math.sin(state.bob) * 0.004 : 0) };
+  const clear = clearOf(eye, 0.15);
+  return { eye: clear, yaw: state.yaw, pitch: state.pitch, roll: body.turned * 0.09 + (body.grounded ? Math.sin(state.bob) * 0.004 : 0) };
 }
 
 function step(dt) {
@@ -256,7 +264,9 @@ function step(dt) {
       state.pitch += (a.pitch + (state.nod?.(state.clock) ?? 0) - state.pitch) * (1 - Math.exp(-dt * 6));
     } else a = asked();
     friendHeld(a);
+    const sank = body.sinks;
     body.Step(dt, a);
+    if (body.sinks && !sank) heard?.draws();
     if (body.holds && !body.holds.rope) falling.loosens(body);
     if (!body.holds) state.grips = null;
     falling.step(dt, airAt, (p) => arr(rock.Out(p[0], p[1], p[2], 0.06)), (p, loud, dull) => heard?.knock(p, loud, dull));
@@ -282,28 +292,28 @@ function frame(dt) {
   const flicker = 0.93 + 0.05 * Math.sin(state.clock * 9.7) * Math.sin(state.clock * 5.1) + 0.03 * Math.sin(state.clock * 23.0), strong = state.torch > 0 ? Strong * flicker * clamp(0.25 + state.torch / Last, 0, 1) : 0;
   const torches = [], flames = [], tip = drawnHands(eye, way, r, u, dt);
   if (tip) {
-    const goal = leanAt(eye), wind = state.pose ? [0, 0, 0] : [-body.vel.x * 0.28, 0, -body.vel.z * 0.28];
+    const goal = leanAt(eye), wind = state.pose ? [0, 0, 0] : [-body.vel.x * 0.1, 0, -body.vel.z * 0.1];
     state.lean = state.lean.map((v, i) => v + (clamp(goal[i] + wind[i], -1.2, 1.2) - v) * (1 - Math.exp(-dt * 4)));
-    const flame = clearOf([tip[0] + state.lean[0] * 0.08 + Math.sin(state.clock * 13) * 0.012, tip[1] + 0.1 + Math.sin(state.clock * 8.3) * 0.008, tip[2] + state.lean[2] * 0.08 + Math.sin(state.clock * 17) * 0.012], 0.17);
+    const flame = clearOf([tip[0] + state.lean[0] * 0.08 + Math.sin(state.clock * 13) * 0.012, tip[1] + 0.1 + Math.sin(state.clock * 8.3) * 0.008, tip[2] + state.lean[2] * 0.08 + Math.sin(state.clock * 17) * 0.012], 0.27);
     torches.push([...flame, strong]);
     flames.push({ foot: tip, lean: state.lean, strong });
   } else torches.push([0, 0, 0, 0]);
   const people = friendsNow(dt, flames, torches);
   for (const m of marks) if (m.mark === 'Torches' && far(m.at, eye) < 20 && m.at[0] < 60) {
     const p = [m.at[0] + 0.42, m.at[1] + 0.08, m.at[2] + 0.1];
-    torches.push([p[0], p[1] + 0.1, p[2], 0.3 * flicker]);
-    flames.push({ foot: p, lean: [0, 0, 0], strong: 0.35 });
+    torches.push([p[0], p[1] + 0.1, p[2], 1.1 * flicker]);
+    flames.push({ foot: p, lean: [0, 0, 0], strong: 0.9 });
   }
   const day = dayAt(eye), glow = glowAt(eye), dark = strong <= 0 && torches.every((t) => t[3] < 1 || far(t, eye) > 7) && day < 0.02;
   state.touch += ((dark ? 0.16 : 0) - state.touch) * (1 - Math.exp(-dt / (dark ? 6 : 0.6)));
-  const wants = day > 0.02 ? mix(3.4, 1.05, Math.min(1, Math.sqrt(day))) : mix(1.4, 3.4, glow) * (strong > 0 ? clamp(0.3 + airAt(eye) * 0.5, 0.42, 1) : 1.8);
+  const wants = day > 0.02 ? mix(3.4, 1.05, Math.min(1, Math.sqrt(day))) : mix(1.4, 3.4, glow) * (strong > 0 ? clamp(0.3 + airAt(eye) * 0.5, 0.42, 1) * clamp(0.45 + airAt(lit0At(torches)) * 1.1, 0.6, 1) : 1.8);
   state.exposure = state.pose ? wants : state.exposure + (wants - state.exposure) * (1 - Math.exp(-dt / (wants > state.exposure ? 2.6 : 0.5)));
   const wetFloor = lit0(torches, eye);
   const soot = cave.said.soot.filter((p) => far(p, eye) < 16).sort((a, b) => far(a, eye) - far(b, eye)).slice(0, 10), lit = torches.sort((a, b) => far(a, eye) - far(b, eye)).slice(0, 4);
   while (lit.length < 4) lit.push([0, 0, 0, 0]);
   const ownHands = marks.find((m) => m.mark === 'Hands');
   const all = {
-    eye, clock: state.clock, exposure: state.exposure, touch: state.touch, torches: new Float32Array(lit.flat()), dayTint: [0.72, 0.9, 1], glowTint: [1, 0.62, 0.3], lit: [day * 0.8, glow * 0.12, 0, 0],
+    eye, clock: state.clock, exposure: state.exposure, touch: state.touch, torches: new Float32Array(lit.flat()), dayTint: [0.72, 0.9, 1], glowTint: eye[0] < 60 ? [0.36, 1.7, 1.2] : [1, 0.62, 0.3], lit: [day * 0.8, glow * 0.12, 0, 0],
     fog: [under ? 0.24 : 0.006, 0, 0, 0], fogTint: under ? [0.05, 0.24, 0.28].map((v) => v * (day + 0.01)) : [0, 0, 0], shadowed: lit[0][3] > 0.05 && !state.plain ? 1 : 0, shadowAt: lit[0].slice(0, 3),
     below: wetFloor,
     soot: new Float32Array([...soot.flatMap((p) => [...p, 1]), ...Array((10 - soot.length) * 4).fill(0)]), handsAt: ownHands ? [...ownHands.at.slice(0, 1), ownHands.at[1] + 1.5, ownHands.at[2], 1] : [0, 0, 0, 0],
@@ -313,9 +323,10 @@ function frame(dt) {
   all.ends = town ? Edge : 999;
   const drawn = cave.draw({
     eye, way, up, fov, behind, wide: canvas.width, high: canvas.height, all, flames, shaft: state.shaft, held: !state.pose || state.pose.torch,
-    crowd: people.length && crowd ? (view, seenIn) => {
-      crowd.take(people, eye, view.seen, { folkNear: 40, folkMost: 10, folkWhole: 9, wholeMost: 3 });
-      crowd.draw('person', { ...seenIn, seen: view.seen, eye }, () => true, cave.counted);
+    crowd: people.length && crowd ? {
+      take: (view) => crowd.take(people, eye, view.seen, { folkNear: 40, folkMost: 10, folkWhole: 9, wholeMost: 3 }),
+      shade: (seen) => crowd.draw('shade', { seen }, () => true, cave.counted, 1),
+      draw: (view, seenIn) => crowd.draw('person', { ...seenIn, seen: view.seen, eye }, () => true, cave.counted),
     } : null,
   });
   heard?.step(dt, { eye, way, body, room: airAt(eye), water: rock.WaterAt(eye[0], body.at.y + 0.05, eye[2]) - body.at.y, torch: strong, air: Math.hypot(...leanAt(eye)), doing: doing() });
@@ -439,6 +450,7 @@ async function open() {
   const get = (name) => fetch(name).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${name} did not come: ${r.status}`))));
   const list = await get('sent.json'), shared = list.town ? 'town/people/' : 'people-', [toldOf, ...parts] = await Promise.all([get('told.json'), ...Array.from({ length: list.skin }, (_, i) => get(`skin-${i}.json`))]);
   cave = new Cave(gl, toldOf, await unpacked(parts), { shadowWide: matchMedia('(pointer: coarse)').matches ? 256 : 512 });
+  cave.limbs = new Limbs(gl, JSON.parse(new TextDecoder().decode(await unpacked([await get('limbs.json')]))));
   marks = toldOf.marks;
   controls();
   requestAnimationFrame(turn);
@@ -455,7 +467,7 @@ async function open() {
   window.hollow.ready = true;
   if (list.town && !window.alone) Town.opened().then((t) => (town = t)).catch((e) => console.warn(e.message));
   folk = await Folk.opened(await Promise.all(Array.from({ length: list.people }, (_, i) => get(`${shared}${i}.json`))));
-  crowd = new Crowd(gl, folk, { person: linked(gl, program(gl, person(theirs.person.vert))) });
+  crowd = new Crowd(gl, folk, { person: linked(gl, program(gl, person(theirs.person.vert))), shade: linked(gl, program(gl, theirs.personShade)) });
   state.who = Math.floor(Math.random() * 8);
   together = new Together({ onChange: () => ($('friends').textContent = together.friends.size ? `${together.friends.size === 1 ? 'one friend is' : `${together.friends.size} friends are`} in here` : '') });
   together.makes = (all, who) => new Friend(all, who);

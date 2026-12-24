@@ -49,6 +49,60 @@ public class HollowWayInTests
     }
 
     [Test]
+    public void WhoeverOnlyWalksOnGoesUnderTheRockAndComesUpBehindIt()
+    {
+        foreach (float yaw in new[] { 1.45f, 1.57f, 1.7f })
+        foreach (float dt in new[] { 1f / 20f, 1f / 130f })
+        {
+            var body = new PassageBody(Rock.Value, new Vector3(3.5f, 1.4f, 0.2f));
+            float time = 0f;
+            while (body.at.x < 46f && time < 90f)
+            {
+                body.Step(dt, new BodyAsks { yaw = yaw, ahead = 1f });
+                time += dt;
+            }
+            TestContext.Out?.WriteLine($"only walks on, {yaw}: {time:0} s, {body.breath:0} s of breath left");
+            Assert.Less(time, 90f, $"at {body.at}, {yaw}");
+            Assert.AreEqual(0, body.washed);
+        }
+    }
+
+    [Test]
+    public void WhoeverLetsGoUnderWaterComesUpAgain()
+    {
+        var body = new PassageBody(Rock.Value, new Vector3(20f, 0f, 0f));
+        for (int i = 0; i < 1200 && !body.under; i++) body.Step(1f / 60f, new BodyAsks { yaw = 1.57f, ahead = 1f });
+        Assert.IsTrue(body.under);
+        for (int i = 0; i < 600 && body.under; i++) body.Step(1f / 60f, new BodyAsks { yaw = 1.57f });
+        Assert.IsFalse(body.under);
+    }
+
+    [Test]
+    public void WhoeverRunsIntoTheWallsWithoutLookingIsNeverHeldFast()
+    {
+        var net = Rock.Value.net;
+        foreach (string name in new[] { "the canyon", "the long way", "the ring", "the low arch", "the wide way", "the high way", "the breathing crack", "under the pit" })
+        {
+            var points = net.Named(name).points;
+            for (int i = 2; i < points.Length - 2; i += 3)
+                foreach (float yaw in new[] { 0.4f, 2f, 3.6f, 5.2f })
+                {
+                    var body = new PassageBody(Rock.Value, points[i].at + Vector3.up * 0.1f);
+                    for (int k = 0; k < 90; k++) body.Step(1f / 30f, new BodyAsks { yaw = yaw, ahead = 1f });
+                    var held = body.at;
+                    float far = 0f;
+                    for (int turn = 0; turn < 8; turn++)
+                        for (int k = 0; k < 75; k++)
+                        {
+                            body.Step(1f / 30f, new BodyAsks { yaw = yaw + 3.14f + turn * 0.785f, ahead = 1f });
+                            far = Math.Max(far, Vector3.Distance(held, body.at));
+                        }
+                    Assert.Greater(far, 0.6f, $"{name}: held fast at {held}, having gone {yaw}");
+                }
+        }
+    }
+
+    [Test]
     public void AndOutAgain()
     {
         var w = At(new Vector3(308f, 30.1f, 50f));

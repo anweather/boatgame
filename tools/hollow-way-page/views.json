@@ -294,6 +294,17 @@
    ],
    "yaw": 66,
    "pitch": -3
+  },
+  {
+   "name": "28-where-the-way-goes-under",
+   "eye": [
+    18.4,
+    1.75,
+    -0.9
+   ],
+   "yaw": 82,
+   "pitch": -16,
+   "torch": 0
   }
  ],
  "films": [
