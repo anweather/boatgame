@@ -221,8 +221,11 @@ export class Body {
   tried(x, z) {
     const [ox, oy, oz] = this.at, stepped = this.stands || this.swims;
     const to = this.held(x, oy, z);
-    if (to.deep > 0.02 || Math.hypot(to.x - ox, to.z - oz) > Part * 2.4) return false;
+    if (Math.hypot(to.x - ox, to.z - oz) > Part * 2.4) return false;
+    const wedged = to.deep > 0.02;
+    if (wedged && to.deep > this.held(ox, oy, oz).deep + 1e-5) return false;
     const floor = this.floor(to.x, to.z, oy + (stepped ? Knee : 0.12)), away = Math.hypot(to.x - ox, to.z - oz);
+    if (wedged && floor > oy) return false;
     const ground = this.ground(to.x, to.z);
     if (ground > oy + (stepped ? Knee : 0.12) || (away > 1e-4 && stepped && ground > floor - 0.02 && ground - this.ground(ox, oz) > Steep * away + 0.01 && ground > oy + 0.02)) return false;
     if (this.stands && oy - Math.max(floor, floor < this.water - 0.2 ? this.water - 0.6 : floor) > Dares) return false;

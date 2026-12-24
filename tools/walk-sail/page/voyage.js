@@ -17,6 +17,17 @@ const Told = 32, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, Se
 const Tour = 31, Day = 86400, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), flat = ([x, , z]) => ({ x, y: z }), wait = () => new Promise((r) => setTimeout(r, 0));
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
+const files = ['crossing.json', 'raft.json'], come = new Map();
+
+function json(f) {
+  if (!come.has(f)) come.set(f, fetch(f).then((r) => {
+    if (!r.ok) throw new Error(`${f} did not come: ${r.status}`);
+    return r.json();
+  }).catch((e) => (come.delete(f), Promise.reject(e))));
+  return come.get(f);
+}
+if (typeof document !== 'undefined') files.forEach((f) => json(f).catch(() => {}));
+
 function posts({ dockHead, dockFrom, seaWay }) {
   const all = [], [ax, az] = seaWay, side = [az, -ax], long = Math.hypot(dockHead[0] - dockFrom[0], dockHead[1] - dockFrom[1]), put = (along, across) => all.push([dockFrom[0] + ax * along + side[0] * across, dockFrom[1] + az * along + side[1] * across, 0.16]);
   for (let a = 0; a < long - 1.3; a += 1) for (const s of [-1.1, 1.1]) put(a, s);
@@ -29,12 +40,7 @@ export class Voyage {
   static room = (key) => Rooms[key];
 
   static async begun(page, first, share = () => {}, skips = false) {
-    const v = new Voyage(page), json = async (f) => {
-      const r = await fetch(f);
-      if (!r.ok) throw new Error(`${f} did not come: ${r.status}`);
-      return r.json();
-    };
-    const [crossing, told] = await Promise.all([json('crossing.json'), json('raft.json')]);
+    const v = new Voyage(page), [crossing, told] = await Promise.all(files.map((f) => json(f)));
     share(0.4);
     Object.assign(v, { crossing, told, frames: { 'the-cay': Frame.ofCay(crossing.cay), 'home-village': Frame.ofHome() } });
     await v.begins(first);

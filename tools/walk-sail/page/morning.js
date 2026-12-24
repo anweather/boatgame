@@ -154,7 +154,7 @@ export class Morning {
       if (!this.pulls?.[side]) this.pulls = { ...this.pulls, [side]: { ...t, y0: t.y, far: 0 } };
       return 'hand';
     }
-    if (this.greets >= 0 && this.handAt && Math.hypot(at[0] - this.handAt[0], at[1] - this.handAt[1]) < (this.touch ? 90 : 130)) {
+    if (this.greets >= 0 && this.handAt && Math.hypot(at[0] - this.handAt[0], at[1] - this.handAt[1]) < (this.touch ? 90 : 320)) {
       this.hand = { id: t.id, at, x: t.x, y: t.y, raises: true };
       this.voyage.page.hint('You raise your hand', 1.6);
       return 'hand';

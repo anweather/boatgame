@@ -121,6 +121,9 @@ void main() {
   white = max(white, churn * smoothstep(0.5, 0.75, fbm(wet * 4.0 - wind * clock * 0.4) + 0.2 * churn) * (hull.x == 0.0 ? 0.0 : 1.0));
   float shore = smoothstep(0.45, 0.05, deep) * (0.35 + 0.65 * sin(clock * 0.7 + 3.0 * noise(wet * 0.2)));
   white = max(white, shore * smoothstep(0.45, 0.7, lace + 0.1));
+#ifdef SQUALL
+  white = max(white, dark * smoothstep(0.56, 0.72, fbm(vec2(dot(wet, vec2(-wind.y, wind.x)) * 0.5, dot(wet, wind) * 1.4 - clock * 1.6))));
+#endif
   vec3 foam = vec3(0.84, 0.89, 0.9) * (skyLight(vec3(0.0, 1.0, 0.0)) + sunLight * (0.2 + 0.5 * clamp(sunWay.y, 0.0, 1.0)));
   c = mix(c, foam, clamp(white, 0.0, 1.0) * 0.85);
   colour = toned(hazed(c, at));
