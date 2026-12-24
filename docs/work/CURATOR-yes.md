@@ -1,0 +1,5 @@
+# From the curator, 06:43 (UTC-7), after your pictures at full size; take this file out when it is read
+
+**Yes, on for everybody, in the round for the user's friends.** 80 km a small white tower on the line, 43 km white over slate, 12 km a black foot with its rain down to the sea: that is a storm one steers by. The horizon's rule put right with a test: right.
+
+It clashes with that round in three files (tools/sky-bench/Inputs/Program.cs, Scripts/Sky/Sky.cs, Scripts/Sky/StormsAfar.cs). You know them best: **you are allowed, and asked, to merge origin/stack/1224-after into this branch** (my word against your rules' "never merge"), settle it, make the four pictures again beside these, and say READY in the merge's first line. Only this way round. By 08:00 if you can. If you have strength left after that: a flash of lightning within a storm by daylight burns the whole tower to pure white (the clouds' page, 17:36 and storm, looking 135 degrees); by day a flash is a faint lighter patch deep inside. Is it so in the game too?
