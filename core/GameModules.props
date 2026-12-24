@@ -753,6 +753,9 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/TundraPingos.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/ValleyEarthwork.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/VillageSeats.cs"             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/WayUpGround.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/WayUpLine.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/WayUpRock.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/WaysThroughWalls.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/WorkedGround.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/WorkedGroundFloors.cs"       Module="islandmaker" />
@@ -1059,8 +1062,10 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/VillageWalk.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/VillageWorks.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/WayField.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/WayUp.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/WornNet.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/WornStretch.cs"             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/WayUpWorks.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityBare.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityCells.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityClear.cs"                             Module="islandmaker" />

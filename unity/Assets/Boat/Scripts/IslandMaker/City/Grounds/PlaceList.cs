@@ -165,6 +165,7 @@ public static class PlaceList
         IslandHomePlaces.Places,
         NearVillageMade.Places,
         PeakHangingGround.Places,
+        WayUpGround.Places,
     }.SelectMany(p => p).ToArray();
 
     static readonly Dictionary<string, MadePlace> byKey = All.ToDictionary(p => p.key);

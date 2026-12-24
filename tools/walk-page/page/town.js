@@ -179,6 +179,10 @@ export class Town {
     return Object.assign(shape, { lo, hi });
   }
 
+  get banded() {
+    return !!(this.facts.coarse || this.facts.peak?.way);
+  }
+
   squares() {
     const across = this.facts.cell, by = new Map(), folk = this.facts.when ?? {};
     const hourOf = (i) => Object.keys(folk).find((h) => i >= folk[h][0] && i < folk[h][0] + folk[h][1]) ?? '';
@@ -186,8 +190,8 @@ export class Town {
       const s = this.boundsOf(this.shapes[p[0]]);
       if (s.lo[0] > s.hi[0]) return;
       const mid = placed(p, (s.lo[0] + s.hi[0]) / 2, (s.lo[1] + s.hi[1]) / 2, (s.lo[2] + s.hi[2]) / 2), hour = hourOf(i);
-      const x = Math.floor(mid[0] / across), z = Math.floor(mid[2] / across), wood = this.facts.lookNames[(this.shapes[p[0]].levels[0][0] ?? this.shapes[p[0]].levels[1][0] ?? this.shapes[p[0]].levels[2]?.[0] ?? { look: 0 }).look]?.startsWith('tree ') ? 'wood' : '', moves = this.facts.peak && [this.facts.peak.basket, this.facts.peak.barrel].indexOf(i), large = !hour && !wood && Math.hypot(s.hi[0] - s.lo[0], s.hi[2] - s.lo[2]) > Large, band = this.facts.coarse ? Math.floor(mid[1] / Band) : 0, key = moves >= 0 ? `moves ${i}` : large ? `large ${i}` : `${x},${z},${hour}${wood}${band || ''}`;
-      if (!by.has(key)) by.set(key, { x, z, hour, wood, from: large ? [mid[0] - Reach, mid[1] - Reach, mid[2] - Reach] : [(x + 0.5) * across - Reach, this.facts.coarse ? band * Band - 40 : Math.floor(this.heightAt(mid[0], mid[2])) - 40, (z + 0.5) * across - Reach], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
+      const x = Math.floor(mid[0] / across), z = Math.floor(mid[2] / across), wood = this.facts.lookNames[(this.shapes[p[0]].levels[0][0] ?? this.shapes[p[0]].levels[1][0] ?? this.shapes[p[0]].levels[2]?.[0] ?? { look: 0 }).look]?.startsWith('tree ') ? 'wood' : '', moves = this.facts.peak && [this.facts.peak.basket, this.facts.peak.barrel].indexOf(i), large = !hour && !wood && Math.hypot(s.hi[0] - s.lo[0], s.hi[2] - s.lo[2]) > Large, band = this.banded ? Math.floor(mid[1] / Band) : 0, key = moves >= 0 ? `moves ${i}` : large ? `large ${i}` : `${x},${z},${hour}${wood}${band || ''}`;
+      if (!by.has(key)) by.set(key, { x, z, hour, wood, from: large ? [mid[0] - Reach, mid[1] - Reach, mid[2] - Reach] : [(x + 0.5) * across - Reach, this.banded ? band * Band - 40 : Math.floor(this.heightAt(mid[0], mid[2])) - 40, (z + 0.5) * across - Reach], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
       const cell = by.get(key);
       if (moves >= 0) cell.moves = moves ? 'barrel' : 'basket';
       cell.parts.push(i);
@@ -212,8 +216,8 @@ export class Town {
     const across = 72, by = new Map();
     for (const c of this.cells) {
       if (c.hour || c.moves) continue;
-      const x = Math.floor((c.from[0] + Reach) / across), z = Math.floor((c.from[2] + Reach) / across), band = this.facts.coarse ? Math.floor((c.lo[1] + c.hi[1]) / 2 / Band) : 0, key = `${x},${z},${c.wood}${band || ''}`;
-      if (!by.has(key)) by.set(key, { wood: c.wood, from: [(x + 0.5) * across - Reach, this.facts.coarse ? band * Band - 40 : this.facts.water - 20, (z + 0.5) * across - Reach], cells: [], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
+      const x = Math.floor((c.from[0] + Reach) / across), z = Math.floor((c.from[2] + Reach) / across), band = this.banded ? Math.floor((c.lo[1] + c.hi[1]) / 2 / Band) : 0, key = `${x},${z},${c.wood}${band || ''}`;
+      if (!by.has(key)) by.set(key, { wood: c.wood, from: [(x + 0.5) * across - Reach, this.banded ? band * Band - 40 : this.facts.water - 20, (z + 0.5) * across - Reach], cells: [], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
       const w = by.get(key);
       w.cells.push(c);
       w.parts.push(...c.parts);

@@ -49,6 +49,7 @@ uniform vec2 _CloudViewTan;
 uniform vec3 eye;
 uniform vec4 peak, flashAt;
 uniform vec3 flash;
+uniform float paler;
 out vec4 made;
 const float Falls = 2.5e-7;
 
@@ -112,6 +113,7 @@ void main() {
     p.y += eye.y + Falls * dot(p.xz, p.xz);
     float shade = shadowed(p);
     float away = acos(clamp(dot(d, -_SunDirection), -1.0, 1.0)), lit = (shade - 0.28) / 0.72;
+    c.rgb *= 1.0 + paler;
     c.rgb = c.rgb * mix(vec3(1.0), vec3(0.78, 0.9, 1.12), 1.0 - shade) * shade;
     if (away < 0.16) c.rgb += thick * ringed(away) * _SunColor * 0.16 * (0.25 + 0.75 * lit) * smoothstep(0.02, 0.12, _SunDirection.y + 0.06) * smoothstep(25000.0, 4000.0, t);
   }

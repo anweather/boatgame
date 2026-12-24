@@ -12,6 +12,7 @@ import { Marks } from './marks.js';
 import { Finds } from './finds.js';
 import { Evening, goneAt } from './evening.js';
 import { Falls, Lift } from './peak.js';
+import { Basket } from './wayup.js';
 import { Sits } from './sits.js';
 import './sound.js';
 import './talk.js';
@@ -142,9 +143,11 @@ async function enter(place, from = null, skips = false) {
     const sets = town.facts.sets;
     state.evening = sets ? new Evening(sets, Date.now() / 1000) : null;
     state.nights = !!(sets || town.facts.nights);
-    drawn.lift = town.facts.peak && !from ? new Lift(town.facts.peak) : null;
+    drawn.lift = town.facts.peak && !town.facts.peak.way && !from ? new Lift(town.facts.peak) : null;
+    if (town.facts.peak?.way) drawn.peak.lift = new Basket(town.facts.peak);
+    state.kept = null;
     state.falls = null;
-    $('hour-said').replaceChildren(...['Noon', 'Low sun', 'Dusk', ...(state.nights ? ['Night'] : [])].map((n) => Object.assign(document.createElement('span'), { textContent: n })));
+    $('hour-said').replaceChildren(...['Noon', 'Low sun', 'Dusk', ...(state.nights ? ['Night'] : [])].map((n, i) => town.facts.hoursSaid?.[i] ?? n).map((n) => Object.assign(document.createElement('span'), { textContent: n })));
     $('hour').max = state.nights ? 1.5 : 1;
     $('hour').value = slid(state.t);
     state.joins = joined(place);
@@ -410,7 +413,8 @@ function moved(dt) {
   }
   if (voyage?.moves(dt, vx * DeckWalk, vz * DeckWalk, jumped, body, state.high)) return;
   if (drawn.lift) return lifted_(dt, vx, vz);
-  if (state.falls || (drawn.peak && body.at[1] < -Falls)) return falls(dt);
+  if (drawn.peak?.lift && ridden(dt, vx, vz)) return;
+  if (state.falls || dropped(dt) || (drawn.peak && body.at[1] < -Falls)) return falls(dt);
   const { gorge } = drawn.town;
   if (gorge) body.water = gorge.water(body.at[0], body.at[2]) ?? drawn.town.facts.water;
   if (gorge?.walks(dt, vx * (runs ? DeckRun : DeckWalk), vz * (runs ? DeckRun : DeckWalk), jumped, body)) {
@@ -437,6 +441,34 @@ function lifted_(dt, vx, vz) {
   drawn.lift = null;
   drawn.peak.down = 0;
   hints(touch ? 'Left thumb walks, right thumb looks' : 'W A S D to walk, drag or click to look', 6);
+}
+
+function ridden(dt, vx, vz) {
+  const { lift } = drawn.peak, rode = lift.rides;
+  if (!rode && !lift.takes(body.at)) {
+    lift.rests(body.at[1]);
+    return false;
+  }
+  if (!rode) hints('Stand still and it goes. Lean on the lever and it stops.', 7);
+  lift.step(dt, body, [vx, vz], state.keys.has('KeyE'));
+  state.high = body.at[1];
+  state.kept = null;
+  return true;
+}
+
+const Deadly = 7;
+
+function dropped(dt) {
+  if (!drawn.peak?.lift || body.swims) return false;
+  if (body.stands) {
+    state.keptFor = (state.keptFor ?? 0) + dt;
+    if (state.keptFor > 0.5) Object.assign(state, { kept: state.next ?? [...body.at], next: [...body.at], keptFor: 0 });
+    return false;
+  }
+  if (!state.kept || state.kept[1] - body.at[1] < Deadly) return false;
+  const [x, y, z] = state.kept;
+  Object.assign(drawn.town.facts.peak, { again: [x, y + 0.05, z], faces: [x + Math.sin(state.yaw), y, z + Math.cos(state.yaw)] });
+  return true;
 }
 
 function falls(dt) {

@@ -496,7 +496,7 @@ export class Gorge {
     const { gl } = this;
     gl.disable(gl.CULL_FACE);
     gl.useProgram(this.rocky.p);
-    told(gl, this.rocky, { ...all, ...this.own });
+    told(gl, this.rocky, { ...all, ...this.own, ...(all.turf ? { _RockTurf: [...all.turf, 1] } : {}) });
     this.rocks(this.rocky, this.picks(eye, tight), seen, counted);
     if (this.wood && Math.hypot(...this.kept.said.bridge.a.map((v, i) => v - eye[i])) < (this.small ? 150 : 420)) {
       gl.useProgram(this.wood.p);

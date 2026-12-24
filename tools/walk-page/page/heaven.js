@@ -14,19 +14,24 @@ export class Heaven {
   }
 
   makes({ eye, way, up, fov, clock, wide, deep, sun }) {
-    if (!this.ready) return;
+    if (!this.ready || this.rests) return;
+    this.clouds.paler = this.paler ?? 0;
     const now = performance.now(), key = sun.map((v) => v.toFixed(3)).join();
     if (this.sunWas !== key) Object.assign(this, { sunWas: key, as: this.clouds.like(sun, this.morning) });
     this.clouds.makes({ eye: [eye[0], eye[1] + this.lift, eye[2]], way, up, fov, clock, wide, deep, hour: this.as.hour, turn: this.as.turn, ms: this.last ? now - this.last : 0 });
     this.last = now;
   }
 
+  get shows() {
+    return this.ready && !this.rests;
+  }
+
   behind() {
-    if (this.ready) this.clouds.behind();
-    return this.ready;
+    if (this.shows) this.clouds.behind();
+    return this.shows;
   }
 
   veils(seen) {
-    if (this.ready) this.clouds.veils(seen);
+    if (this.shows && !this.bare) this.clouds.veils(seen);
   }
 }
