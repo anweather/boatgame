@@ -10,7 +10,7 @@ public sealed class FindsInPlay : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
     static void Fill()
     {
-        FindsLying.Draws = (root, find) => KitDrawn.Draw(root, "Found", KitMesh.Of(FindPieces.Of(find)), false);
+        FindsLying.Draws = (root, find) => KitDrawn.Draw(root, "Found", KitMesh.Of(FindPieces.Of(find)), false).localPosition = Vector3.down * FindPieces.Over;
         FarSights.Homes = TrailsToViews.On;
         IslandPlan.AsksWhoSmokes |= TrailsToViews.On;
     }

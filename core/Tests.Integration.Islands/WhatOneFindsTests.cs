@@ -147,7 +147,8 @@ public class WhatOneFindsTests
             Assert.That(triangles, Is.InRange(40, 3000), f.what);
             var kind = FoundThings.KindOf(f.find);
             if (FoundThings.Is(kind)) Assert.AreEqual(FoundThings.Size(kind).length, all.Max(v => v.z) - all.Min(v => v.z), 0.06f, f.what);
-            Assert.AreEqual(-FindPieces.Thick(f.find) * 0.5f, LowestOf(FindPieces.Of(f.find)), 0.03f, f.what);
+            TestContext.Out?.WriteLine($"{f.find} {triangles} triangles, {2f * (FindPieces.Over - LowestOf(FindPieces.Of(f.find))):0.000} thick");
+            Assert.AreEqual(-FindPieces.Thick(f.find) * 0.5f, LowestOf(FindPieces.Of(f.find)) - FindPieces.Over, 0.003f, f.what);
         }
     }
 

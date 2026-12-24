@@ -1,11 +1,11 @@
 using System;
 using UnityEngine;
 
-// What the things somebody left are made of (Finds, D36), each in its own frame with its length along +z and its middle at nought, the same lying and in a hand; and what they lie on: on a shore a flat stone on two others, a driftwood trunk by a cold fire or a low cairn, with a rag on a stick by it, at somebody's landing a plank or a stump with a cup on it (Left, one by the island's seed), and the place aboard a raft or in a canoe (OnRaft, InCanoe).
+// What the things somebody left are made of (Finds, D36), each in its own frame with its length along +z and its middle at nought, the same lying and in a hand (Of: held Over the recipe's own foot, for a recipe lifts what lies under it); and what they lie on: on a shore a flat stone on two others, a driftwood trunk by a cold fire or a low cairn, with a rag on a stick by it, at somebody's landing a plank or a stump with a cup on it (Left, one by the island's seed), and the place aboard a raft or in a canoe (OnRaft, InCanoe).
 public static class FindPieces
 {
     public const string LeftHere = "something left for whoever comes";
-    public const float StoneTop = 0.52f, PlankTop = 0.42f;
+    public const float StoneTop = 0.52f, PlankTop = 0.42f, Over = 0.3f;
 
     static float U(int k, int salt) => HomeParts.U(1281, k, salt);
 
@@ -13,7 +13,7 @@ public static class FindPieces
     {
         var r = KitRecipe.Made("plain", "found: " + find, 0f, 0f);
         r.Begin(KitPart.Tub, CityLooks.Drift);
-        Lay(r, find, Vector3.zero, Quaternion.identity);
+        Lay(r, find, Vector3.up * Over, Quaternion.identity);
         return r;
     }
 
@@ -96,20 +96,20 @@ public static class FindPieces
 
     static void Sail(Grown g)
     {
-        const int along = 26, round = 18;
+        const int along = 20, round = 18;
         g.Sheet(round, along, (i, j) =>
         {
             float a = 2f * Mathf.PI * i / round, z = -0.8f + 1.6f * j / along, tied = 0f;
             foreach (float t in new[] { -0.52f, 0f, 0.52f }) tied = Mathf.Max(tied, Mathf.Exp(-Mathf.Pow((z - t) / 0.05f, 2f)));
             float s = 0.112f * (1f - 0.17f * tied) + 0.006f * Mathf.Sin(3f * a + 9f * z) + 0.004f * Mathf.Sin(7f * a - 5f * z);
             return new Vector3(s * Mathf.Cos(a), s * Mathf.Sin(a) * 0.92f, z);
-        }, (i, j) => j is > 2 and < 5 || j is > 21 and < 24 ? CityLooks.Saffron : CityLooks.Linen, true, true);
+        }, (i, j) => j is 2 or 17 ? CityLooks.Saffron : CityLooks.Linen, true, true);
         foreach (float e in new[] { -1f, 1f })
         {
-            var curl = new Vector3[34];
+            var curl = new Vector3[21];
             for (int k = 0; k < curl.Length; k++)
             {
-                float t = k / 33f, a = 2f * Mathf.PI * 3.2f * t;
+                float t = k / 20f, a = 2f * Mathf.PI * 2.2f * t;
                 curl[k] = new Vector3(0.105f * t * Mathf.Cos(a), 0.097f * t * Mathf.Sin(a), e * (0.79f + 0.012f * (1f - t)));
             }
             g.Tube(curl, _ => 0.013f, 5, (_, _) => CityLooks.Linen);
@@ -286,14 +286,16 @@ public static class FindPieces
 
     public static float Thick(Find find) => find switch
     {
-        Find.MarusSail => 0.21f,
-        Find.Flax => 0.12f,
-        Find.Torch => 0.1f,
+        Find.MarusSail => 0.221f,
+        Find.Flax => 0.163f,
+        Find.Torch => 0.118f,
         Find.CarvedTern => 0.106f,
+        Find.WarningStick => 0.067f,
+        Find.RopeFid => 0.064f,
         Find.BoatHook or Find.SpareOar => 0.05f,
-        Find.RopeFid or Find.WarningStick => 0.05f,
+        Find.KnottedWay => 0.036f,
         Find.NameBoard => 0.03f,
-        _ => 0.012f,
+        _ => 0.013f,
     };
 
     public static (Vector3 at, Quaternion turn) OnRaft(Find find, Vector3 at, float turn, float heel)
@@ -301,8 +303,8 @@ public static class FindPieces
         var by = TrailPieces.RaftLies(turn, heel);
         float up = TrailPieces.RaftDeck + Thick(find) * 0.5f;
         return find == Find.BoatHook ? (at + by * new Vector3(-1.95f, up, 0.6f), by * Quaternion.Euler(0f, 4f, 0f))
-            : find == Find.MarusSail ? (at + by * new Vector3(0.05f, up, -2.5f), by * Quaternion.Euler(0f, 84f, 0f))
-            : (at + by * new Vector3(0.1f, up, -2.7f), by * Quaternion.Euler(0f, 70f, 0f));
+            : find == Find.MarusSail ? (at + by * new Vector3(0.1f, up, -2.9f), by * Quaternion.Euler(0f, 268f, 0f))
+            : (at + by * new Vector3(0.1f, up, -2.94f), by * Quaternion.Euler(0f, 70f, 0f));
     }
 
     public static (Vector3 at, Quaternion turn) InCanoe(Find find, Vector3 at, float turn)

@@ -201,7 +201,7 @@ public static class TrailPieces
     }
 
     public static void Bowl(Grown g, Vector3 at, float wide) =>
-        HomeParts.Lathe(g, at, new[] { new Vector2(0.35f, 0f), new Vector2(0.75f, 0.14f), new Vector2(1f, 0.55f), new Vector2(0.93f, 0.55f), new Vector2(0.66f, 0.2f), new Vector2(0f, 0.12f) }, wide, 18, CityLooks.DarkWood);
+        HomeParts.Lathe(g, at, new[] { new Vector2(0.35f, 0f), new Vector2(0.75f, 0.14f), new Vector2(1f, 0.55f), new Vector2(0.84f, 0.54f), new Vector2(0.6f, 0.22f), new Vector2(0f, 0.12f) }, wide, 18, CityLooks.DarkWood);
 
     static void WhoseSheWas(KitRecipe r, Grown g, Func<float, float, float, Vector3> P, Quaternion by, int seed)
     {
@@ -250,7 +250,7 @@ public static class TrailPieces
             r.Add(SolidShape.Round, CityLooks.Saffron, P(0f, 0.55f, z), new Vector3(0.36f, 0.03f, 0.36f), by * Quaternion.Euler(90f, 0f, 0f));
             HomeParts.Bar(r, CityLooks.Coral, P(-0.68f, 0.36f, z), P(0.68f, 0.36f, z), 0.05f);
         }
-        foreach (float s in new[] { -0.55f, 0.55f }) HomeParts.Bar(r, CityLooks.Drift, P(s, -0.02f, -0.75f), P(s, 1.05f, -0.03f), 0.07f);
+        foreach (float s in new[] { -0.55f, 0.55f }) HomeParts.Bar(r, CityLooks.Drift, P(s, -0.02f, 0.75f), P(s, 1.05f, 0.03f), 0.07f);
         HomeParts.Bar(r, CityLooks.Drift, P(-0.85f, 0.06f, 0.02f), P(0.85f, 0.06f, 0.02f), 0.12f);
         CloverKnot.Tie(g, P(0.62f, 1.36f, 0.08f), by, 0.12f);
         _ = seed;
