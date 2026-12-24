@@ -1125,6 +1125,10 @@ it never steers onto a shore. Only the machine that runs the boat steers (B228);
 lashing is shared (`NetBoat`'s `pegged`). `PegTests` (core); `node tools/measure/boats/peg.mjs [--minutes 5] [--film <folder>]`: the
 raft in the open sea in a fresh wind, the peg taken, the player walking the deck while the heading is read every 2 s,
 then the tiller taken, the peg worked twice, and the raft laid 60 m off the dock head (it lets go).
+With `-a-ship-that-stops` (#1693, off) hands turning her from the oars take the course from her crew
+(`PegPlan.SteeredFromTheOars`, `BoatHelm.HoldPeg`); without it a wheel let go is held against them, and one person who
+leaves it to row back for a mate rows against their own rudder. The rescue sailed whole: `core/World/MateRescue.cs`,
+`MateRescueTests`; what she does and how two do it: `docs/research/experiments/1693-a-ship-that-stops/`.
 
 ## The rudder seen (B36)
 

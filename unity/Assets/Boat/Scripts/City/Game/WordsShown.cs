@@ -54,7 +54,7 @@ public sealed class WordsShown
 
     float Advance(char c) => font.GetCharacterInfo(c, out var i, Size) ? i.advance / (float)Size : 0.5f;
 
-    public void Draw(IEnumerable<(TalkShown.Spoken said, float shown)> all, float t, System.Func<int, Vector3?> mouth, Vector3 eyes, Vector3 looks)
+    public void Draw(IEnumerable<(TalkShown.Spoken said, float shown)> all, float t, System.Func<int, Vector3?> mouth, Vector3 eyes, Vector3 looks, System.Func<float, float> grown = null)
     {
         turn++;
         foreach (var (said, shown) in all)
@@ -70,7 +70,7 @@ public sealed class WordsShown
             float since = t - said.from;
             Made(d, said, since);
             var (stands, facing) = WordsLaid.Stand(head, eyes, d.left, since);
-            var place = Matrix4x4.TRS(stands, facing, Vector3.one);
+            var place = Matrix4x4.TRS(stands, facing, Vector3.one * (grown?.Invoke((head - eyes).magnitude) ?? 1f));
             Lay(d.mesh, place, dark, 0, WordsLaid.Dark, shown * 0.8f);
             Lay(d.mesh, place, pale, 1, WordsLaid.Pale, shown);
         }

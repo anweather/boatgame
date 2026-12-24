@@ -502,6 +502,7 @@
     <Compile Include="$(Game)Land/VillagePatchesPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/GamePostPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/WashUpPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/WaterCalls.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/KitRoofs.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/HeapShared.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/VillageLights.cs" Link="Game/%(Filename)%(Extension)" />

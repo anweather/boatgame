@@ -14,7 +14,7 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer
         public Task<float[]> making;
         public AudioSource source;
         public AudioLowPassFilter dull;
-        public float since, asked, loud = 1f, cut = Open, wantLoud = 1f, wantCut = Open, looks;
+        public float since, asked, carries = 1f, loud = 1f, cut = Open, wantLoud = 1f, wantCut = Open, looks;
         public bool ends;
     }
 
@@ -34,7 +34,7 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer
     {
         foreach (var p in all)
             if (p.who == line.mouth.seed) p.ends = true;
-        all.Add(new Playing { who = line.mouth.seed, mouth = mouth, since = since, asked = GameClock.Time, making = Task.Run(() => HumMade.Of(line)) });
+        all.Add(new Playing { who = line.mouth.seed, mouth = mouth, since = since, asked = GameClock.Time, carries = line.carries, making = Task.Run(() => HumMade.Of(line)) });
     }
 
     void Update()
@@ -78,9 +78,9 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer
         p.source.dopplerLevel = 0f;
         p.source.spread = 20f;
         p.source.rolloffMode = AudioRolloffMode.Custom;
-        p.source.minDistance = Near;
-        p.source.maxDistance = Far;
-        p.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(Near, Far));
+        p.source.minDistance = Near * p.carries;
+        p.source.maxDistance = Far * p.carries;
+        p.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(Near * p.carries, Far * p.carries));
         Look(p);
         p.loud = p.wantLoud;
         p.cut = p.wantCut;

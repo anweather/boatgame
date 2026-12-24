@@ -17,6 +17,7 @@ public static class CommandLine
 
     public static readonly CommandSwitch[] Switches =
     {
+        new("-a-ship-that-stops", "boats", "off: her crew hold the course the wheel was left on, against hands turning her from the oars", "#1693"),
         new("-aboard", "land", "off"),
         new("-afterglow", "sky", "off: the sky and clouds after sunset as before (a number after it: its share, 1 when none)", "#1518"),
         new("-all-looks", "world", "off: each new look of the sky and the sea by its own switch (on, every one of them at the strength it was judged at, but for one given its own switch and number)"),

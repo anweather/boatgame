@@ -375,6 +375,15 @@ then the wind comes back as it would. `GLASS` lines in the log.
   apart the two have the wind while the starting wind blows and after it is
   let go (each report line has the wind and the starting wind).
 
+### A mate in the water calls (#1693)
+
+`WaterCalls` (plain, `core/Tests.Land/WaterCallsTests`): in open water, from 20 m off a boat that is neither tied nor at
+anchor and has somebody aboard, a swimmer calls every 4 s, slower as they tire: "Here! Come round!" while she runs off,
+"Row! Row!" while she lies with nobody at the oars, "Here! On your left!" (her crew's left) while she is rowed, "Easy!
+Easy!" to a ship coming on too fast; an arm goes up on the crests (`NetSailor`). Each machine works it out itself,
+nothing is sent (`City/Game/WaterCallsShown`: the murmur, carrying 150 m by `HumLine.carries`, the words over it within
+60 m). No switch.
+
 ### Washing up (B11)
 
 `WashUp` (on the Castaway object) watches this machine's player:

@@ -59,6 +59,7 @@ public class VillagePeople : MonoBehaviour
 
     void Start()
     {
+        gameObject.AddComponent<WaterCallsShown>().letters = talkLetters;
         if (!CommandLine.Has(PeoplePicked.Flag) || !HomeVillageLaid.Made)
         {
             enabled = false;
