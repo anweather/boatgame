@@ -13,8 +13,6 @@ public sealed class CityFronts
     CityStreetSides sides;
     CityPlants plants;
 
-    public IReadOnlyList<(Vector2 at, float radius)> Towers => wall?.Towers ?? System.Array.Empty<(Vector2, float)>();
-
     public void Lay(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> ground, float sea, List<(Vector2 from, Vector2 to)> paths = null)
     {
         string city = CityThemes.KitOf(plan.theme).id;
@@ -230,7 +228,6 @@ public sealed class CityWallLaid
             }
             var toLand = tower.facing.sqrMagnitude > 1e-6f ? -tower.facing.normalized : Vector2.up;
             WallPiece(recipe, tower.at, toLand, foot - WallSink, false);
-            towers.Add((tower.at, tower.wide * 0.5f));
             wallTowers++;
         }
     }
@@ -242,7 +239,6 @@ public sealed class CityWallLaid
             var recipe = BoneWall.Make(BoneWall.TurretName, 0f, CityPieces.SeedAt(CityFronts.SeedFrom + 34, turret.at));
             var toLand = turret.facing.sqrMagnitude > 1e-6f ? -turret.facing.normalized : Vector2.up;
             WallPiece(recipe, turret.at, toLand, turret.foot - WallSink, false);
-            towers.Add((turret.at, turret.wide * 0.5f));
             wallTurrets++;
         }
     }
@@ -254,7 +250,6 @@ public sealed class CityWallLaid
             var recipe = BoneWall.Make(BoneWall.WatchtowerName, 0f, CityPieces.SeedAt(CityFronts.SeedFrom + 35, watch.at));
             var inward = watch.facing.sqrMagnitude > 1e-6f ? -watch.facing.normalized : Vector2.up;
             WallPiece(recipe, watch.at, inward, watch.foot - WallSink, false);
-            towers.Add((watch.at, watch.wide * 0.5f));
             wallWatchtowers++;
         }
     }
@@ -341,9 +336,6 @@ public sealed class CityWallLaid
         wallEnds++;
         return BoneWall.PierWide;
     }
-
-    readonly List<(Vector2 at, float radius)> towers = new();
-    public IReadOnlyList<(Vector2 at, float radius)> Towers => towers;
 
     void Stretch(Vector2 mid, Vector2 front, float run, bool follow, float y = float.NaN)
     {
