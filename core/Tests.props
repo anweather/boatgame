@@ -436,6 +436,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Measure/LaneMeetingsTests.cs" Project="measure" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/PassageStudyTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/LongestFrameTests.cs" Project="player" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/WarmAheadTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Free/AllLooksTests.cs" Project="integration.free" Why="one switch asks the sky's and the sea's looks alike (world, sky, sea)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Free/FreeOfThePlanTests.cs" Project="integration.free" Why="the far view, the sky and the sea built and run on their faces without the islands' plan (world, air, far, sky, sea; R40)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Voyage/PlayedVoyageTests.cs" Project="integration.voyage" Why="the whole voyage played by the rules of the asks, the yard, the song, the storm, the crossing and the new home (asks, goals, boats, city, sky, islandmaker) over the world's own seas" />
@@ -684,6 +685,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitThinTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitSheetTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitGrainTests.cs" Project="kit" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/HomeGrainTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/PaintingFileTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/SmallThingsTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/CarriedPartsTests.cs" Project="kit" />
@@ -796,6 +798,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Menu/MenuWordsTests.cs" Project="menu" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Menu/HandsLearntTests.cs" Project="menu" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Measure/ViewListTests.cs" Project="measure" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Measure/FormChaptersTests.cs" Project="measure" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Measure/WalkerReachTests.cs" Project="measure" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Measure/HomePlacesWalkTests.cs" Project="measure" />
     <BoatTest Include="$(CoreTests)EditorNumbersTests.cs" Project="editor" />
@@ -900,7 +903,6 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityYardTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/KitMeshTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/HomeSpraysTests.cs" Project="islandmaker" />
-    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitGrainTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitShapesTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/SprayPaintTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/IslandSprayPaintTests.cs" Project="kit" />

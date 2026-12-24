@@ -17,6 +17,7 @@ public sealed class BenchRun
     readonly BenchFiles files;
     readonly BenchSail sail;
     readonly BenchCast casts;
+    readonly FormsRecorded forms = Object.FindFirstObjectByType<FormsRecorded>();
     readonly BenchProfile profile = new();
     readonly RenderCounts counts = new();
     readonly FrameTally tally;
@@ -53,11 +54,13 @@ public sealed class BenchRun
         var views = Asked();
         for (int n = 0; n < views.Count; n++)
             for (var view = View(views[n], n == views.Count - 1); view.MoveNext();) yield return view.Current;
+        if (forms != null) forms.End();
         Application.Quit();
     }
 
     List<BenchView> Asked()
     {
+        if (forms != null) return FormsRecorded.Views();
         var views = new List<BenchView>();
         foreach (var v in BenchViews.All)
             if (only != null ? ("," + only + ",").Contains("," + v.name + ",") : v.arrive == null && !v.ship && !v.valley && v.cast == null && !v.named) views.Add(v);
@@ -71,6 +74,7 @@ public sealed class BenchRun
     IEnumerator View(BenchView v, bool last)
     {
         Benching = v.name;
+        if (forms != null) forms.Turn(v.name);
         BenchScene.Set(v, ownWeather);
         for (var settled = Settled(v); settled.MoveNext();) yield return settled.Current;
         if (profile.WhileMeasured) meter.StartCoroutine(profile.SomeSecondsIn(v.name));

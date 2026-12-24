@@ -1469,6 +1469,10 @@ and the sailing word follows once in brackets.
   own way; the **mass** is the tangled stone over them, which breaks in **lumps** (`Lump`: blunt, many-faced, no two faces square); its **steps** the ones broken
   off low at the water, its **great gully** the cleft in the north west with a fan of stone at its foot.
 
+**Form** (of a shader)
+: One shader, one pass and the keywords that are on (Unity: a shader variant): what the graphics driver compiles the first
+  time it is drawn (`ShaderForm`, `unity/docs/first-met.md`).
+
 **Fore deck** (forecastle)
 : The ship's raised deck at the front, over the cabin, running out to the pole over the bow (the bowsprit) (D21).
 

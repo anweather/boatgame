@@ -205,7 +205,7 @@ function reached(blocks, file, place, reads) {
 
 const targetOf = (pragmas, on) => Math.max(on.has('INSTANCING_ON') || on.has('PROCEDURAL_INSTANCING_ON') ? 35 : 25, ...pragmas.filter((p) => p.words[0] === 'target' && p.words.slice(2).every((w) => on.has(w))).map((p) => Math.round(Number(p.words[1]) * 10)));
 
-function worldOf(unity, files) {
+export function worldOf(unity, files) {
   const text = (f) => readFileSync(path.join(unity, f), 'utf8'), assets = files.filter((f) => /\.(mat|unity|prefab)$/.test(f)), scripts = files.filter((f) => f.endsWith('.cs') && !/\/Tests\//.test(f));
   const texts = [...assets, ...scripts].map((f) => ({ file: f, text: text(f) })), fogModes = new Set();
   for (const t of texts) {
