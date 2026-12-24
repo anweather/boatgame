@@ -13,7 +13,7 @@ export class Heard {
     const c = context;
     Object.assign(this, { c, walked: 0, next: Drops.map((d, i) => c.currentTime + 1 + i * 0.7), breathAt: 0 });
     this.all = c.createGain();
-    this.all.gain.value = 0.8;
+    this.all.gain.value = 1.6;
     this.dull = c.createBiquadFilter();
     this.dull.frequency.value = 18000;
     this.dry = c.createGain();
@@ -103,7 +103,7 @@ export class Heard {
   }
 
   quiet(is) {
-    this.all.gain.setTargetAtTime(is ? 0 : 0.8, this.c.currentTime, 0.6);
+    this.all.gain.setTargetAtTime(is ? 0 : 1.6, this.c.currentTime, 0.6);
   }
 
   step(dt, { eye, way, body, room, water, torch, air, doing }) {
