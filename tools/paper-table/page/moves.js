@@ -1,4 +1,5 @@
 // What can be done on the paper table, as plain sums with no page: where each piece lies, one job after another, what the storm's hand takes away, the two numbers at the end, and the text one sends.
+import { clock, fromText, toText } from './text.js';
 import { Charts, Fire, HomeRows, Households, Landings, LastSet, Numbered, Questions, Signs, Things, signOf } from './kit.js';
 
 export const Square = 80, Tall = 96, Deck = 12, ShoreSquares = 11;
@@ -88,7 +89,6 @@ export const numbers = (state) => {
   const worn = Households.filter((h) => state.worn[h.id] && !state.stays[h.id]).length, saved = came.reduce((n, id) => n + Pieces[id].days, 0), adds = chosen(state).reduce((n, k) => n + Landings[k].adds, 0);
   return { dear: came.filter((id) => Pieces[id].of && !state.stays[Pieces[id].of]).length, of: 8 - stays.length, last: state.lastLanding, worn, adds, saved, roof: state.lastLanding + 30 + 2 * worn + adds - saved, stays: stays.map((h) => h.name) };
 };
-export const clock = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 export const report = (game) => {
   const { state, moves, notes } = game, sum = numbers(state), left = Ids.filter((id) => !Pieces[id].people && state.at[id].zone !== 'new').map((id) => Pieces[id].name);
   const minutes = moves.length ? Math.round((moves.at(-1).t - game.began) / 60000) : 0;
@@ -105,17 +105,12 @@ export const report = (game) => {
 };
 
 const Mark = 'A-NEW-HOME-TABLE:';
-export const packed = (game) => Mark + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ ...game, past: [] }))));
+export const packed = (game) => toText(Mark, { ...game, past: [] });
 export const believed = (game) => {
   const s = game?.state, ok = s && Charts[s.chart] && Number.isInteger(s.set) && s.set >= 1 && s.set <= LastSet && Number.isInteger(s.day) && s.day >= 1 && Array.isArray(s.players) && s.players.length > 0 && Array.isArray(s.loaded) && Array.isArray(game.moves) && game.notes && Ids.every((id) => ZoneNames[s.at?.[id]?.zone]);
   return ok ? { ...game, past: Array.isArray(game.past) ? game.past : [] } : null;
 };
-export const unpacked = (text) => {
-  try {
-    const found = text.replace(/\s+/g, '').split(Mark)[1];
-    return believed(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(found), (c) => c.charCodeAt(0)))));
-  } catch { return null; }
-};
+export const unpacked = (text) => believed(fromText(Mark, text));
 export const fireSteps = (state) => [
   { kind: 'opens', text: Fire.opens }, ...Things.map((thing) => ({ kind: 'thing', thing, came: state.at[thing.id].zone === 'new', reader: thing.of === undefined ? null : state.players[state.speaks[thing.of]] })),
   ...(Object.values(state.worn).some(Boolean) ? [{ kind: 'worn', text: Fire.worn }] : []), ...(Object.values(state.stays).some(Boolean) ? [{ kind: 'stayed', text: Fire.stayed }] : []), { kind: 'last', text: Fire.last },

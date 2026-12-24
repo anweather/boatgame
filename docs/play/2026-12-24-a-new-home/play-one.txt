@@ -1,0 +1,146 @@
+A NEW HOME, the paper prototype on a table in the browser
+Laid out: 2026-12-24 19:55 UTC
+Players: Mara, Tomas
+Play: one, the island known; storm 1; 7 minutes
+Mara spoke for: The reef fishers, The weaver and her mother, The young fishers, The net-mender
+Tomas spoke for: The grower's family, The fisher's family, The boatwright's family, The old couple
+
+The new home's name: Eight Marks
+Landed at: The Ledge
+Crossings with people aboard: 2
+Dear things brought: 4 of 8
+The last roof's day: 12 + 30 + 4 (2 worn) + 0 (the landing) - 11 (the things) = 35
+Not brought: The loom and its cloth, The young fishers' canoe, The carved door post, The net-mender's old canoe, The food, Roof poles and mats, The village's chest
+Stayed: nobody
+
+1. Who argued, over which loading, and about what?
+   Both: First loading: people or things first, whose family sails first, boatwrights or weaver plus the fire, and Ledge or Stream Bay. Second loading: who stands on the open deck; the old couple wanted to stay.
+2. What were you sorriest to leave?
+   Tomas: the door post, because I bargained for it and then drowned it. Mara: the net-mender's old canoe, towed three days and lost at the foot of the rope.
+3. Was it sad and hopeful, or a chore? When did you feel it, if you did?
+   Tomas: sad and hopeful, at the Ledge's card and when Mara talked the old couple round. Mara: the same two moments, and the line about eight marks. The sailing days with nothing to decide were a small chore.
+4. Were the choices of what to take real ones? Name one you'd still argue about.
+   Tomas: real; I'd still argue the boatwrights against the weaver and the fire. Mara: real; I'd still argue Stream Bay against the Ledge. But the second loading's things hardly were: the Ledge had settled it.
+5. A rule you argued about, or would change?
+   Tomas: the Ledge should hint louder that big things won't go up, or let us sail on after seeing it. Mara: say outright that you are bound once the card is turned, and what happens to things on deck on the day you land in the storm.
+6. Do you want to play it again, now? What would you do differently?
+   Tomas: yes, at Stream Bay, with the new canoe in tow; but the biggest surprise is spent. Mara: yes, Stream Bay too, or play two, where I don't know the way.
+
+THE MOVES (minutes:seconds, the day)
+  0:00  day  1  Day 1: The swell
+  2:32  day  1  The reef fishers: from home to the lower deck, job 1 of the day (Mara)
+  2:42  day  1  The carved door post: from home to the lower deck, job 2 of the day (Tomas)
+  2:43  day  1  The toy boats: from home to the lower deck, job 3 of the day (Mara)
+  2:52  day  1  The tools: from home to the lower deck, job 4 of the day (Tomas)
+  2:53  day  1  The net-mender's old canoe: from home to the tow, job 5 of the day (Mara)
+  3:03  day  1  The seed nuts: from home to the lower deck, job 6 of the day (Tomas)
+  3:04  day  2  Day 2: The swell
+  3:13  day  2  The net-mender: from home to the open deck, job 1 of the day (Mara)
+  3:28  day  2  The great net: from home to the open deck, job 2 of the day (Tomas)
+  3:29  day  2  The loom and its cloth: from home to the open deck, job 3 of the day (Mara)
+  3:40  day  2  The food: from home to the open deck, job 4 of the day (Tomas)
+  3:40  day  2  The weaver and her mother: from home to the open deck, job 5 of the day (Mara)
+  3:40  day  2  The old fire: from home to the open deck, job 6 of the day (Tomas)
+  3:47  day  3  Day 3: The swell
+  3:54  day  3  The ship: from Home to sea
+  3:56  day  4  Day 4: High cloud
+  4:02  day  4  The ship: from sea to sea
+  4:03  day  5  Day 5: High cloud
+  4:05  day  5  The ship: from sea to the White Beach, or the Ledge
+  4:11  day  5  Turned over: The Ledge
+  4:41  day  5  Everything ashore at the new home: The reef fishers, The weaver and her mother, The net-mender, The seed nuts, The great net, The toy boats, The tools, The loom and its cloth, The carved door post, The net-mender's old canoe, The food, The old fire
+  4:49  day  5  The loom and its cloth: from the new home to the sea
+  4:49  day  5  The carved door post: from the new home to the sea
+  4:49  day  5  The food: from the new home to the sea
+  4:50  day  5  The net-mender's old canoe: from the new home to the sea
+  4:51  day  6  Day 6: The birds gone
+  4:54  day  6  The ship: from the White Beach, or the Ledge to sea
+  4:58  day  7  Day 7: The birds gone
+  5:01  day  7  The ship: from sea to sea
+  5:01  day  8  Day 8: Towers
+  5:04  day  8  The ship: from sea to Home
+  5:16  day  9  Day 9: Towers
+  5:40  day  9  The young fishers: from home to the open deck, job 1 of the day (Mara)
+  5:41  day  9  The grower's family: from home to the lower deck, job 2 of the day (Tomas)
+  5:41  day  9  The boatwright's family: from home to the open deck, job 3 of the day (Mara)
+  5:41  day  9  The fisher's family: from home to the lower deck, job 4 of the day (Tomas)
+  5:42  day  9  The old couple: from home to the lower deck, job 5 of the day (Mara)
+  5:52  day  9  The village's chest: from home to the open deck, job 6 of the day (Tomas)
+  5:52  day 10  Day 10: The still
+  5:55  day 10  The ship: from Home to sea
+  5:59  day 11  Day 11: The storm
+  6:05  day 11  The storm at home: lost The young fishers' canoe, Roof poles and mats; worn nothing
+  6:06  day 11  The storm on the open deck and the tow: lost The village's chest; worn The boatwright's family, The young fishers
+  6:12  day 11  The ship: from sea to sea
+  6:12  day 12  Day 12: The storm
+  6:18  day 12  The ship: from sea to the White Beach, or the Ledge
+  6:20  day 12  Everything ashore at the new home: The grower's family, The fisher's family, The boatwright's family, The young fishers, The old couple
+  6:30  day 12  The first fire is read
+
+WHAT WAS SAID (UTC)
+19:54:14 Mara: Hello Tomas! Mara here. I'll take the mouse; let me have a look at the page.
+19:54:17 Tomas: Hi Mara! I can see the screen. Read it aloud or give me a second at each step, I'm only watching.
+19:54:21 Mara: Names are in, Play one, and I'm opening the rules. Read along with me.
+19:54:34 Mara: Short version: ship has open deck 12 and dry lower deck 12, a square a person, households stay together, one canoe can be towed. Loading day is six jobs, taken in turns: whoever's job it is chooses, a job is one household or one thing. Sailing is a day a step, 3 to the Beach or Ledge, 4 to Stream Bay.
+19:54:34 Mara: Storm: five signs in order, first four last 1 to 3 days each, so 5 to 13 days from the swell. It takes everything left at home and on the open deck, and wears out people who aren't on the lower deck. At the end: dear things brought, of 8, and the day of the last roof: last landing plus 30, plus 2 a worn household, less days on tools and such. Shall I lay it out?
+19:54:38 Tomas: Yes, lay it out. So the ship can go back and forth as long as the storm lets us?
+19:54:43 Mara: Yes, back and forth as we like. I choose first, and I love the net-mender: "She's upturned for mending. She has been for nine years. I won't go below, and I'd rather go with her." That's their old canoe. Your pick, Tomas, read what they say.
+19:54:46 Tomas: The old couple for me: 'Every child here was measured against that door post. We'd like to go last.' That makes me want them NOT to go last.
+19:54:49 Mara: Ha, fair. Then I take the reef fishers: "The children ask for one thing: the basket of toy boats. We said we'd ask." So, I'm asking.
+19:54:52 Tomas: The grower's family: 'My mother planted every palm you can see. The sprouts are from hers.' So the seed nuts matter to me.
+19:54:57 Mara: And I'll speak for the weaver and her mother: "The cloth on the loom is half done. You don't cut a cloth half done." So the whole loom, please. Fisher's family, boatwright's or young fishers for you.
+19:54:59 Tomas: Boatwright's family: 'With the tools we can make the rest again. Without them we're three people on a beach.' Practical people, I like them.
+19:55:02 Mara: Last for me, the young fishers: "We built her ourselves. We've only had her one moon." Their canoe. So I've got two canoes and one tow line! That leaves you the fisher's family and their great net: "We all knotted that net, the little ones too. It took a hundred evenings."
+19:55:07 Tomas: Fine, the fishers are mine. You need a tow line for two canoes, and I need the net, the nuts, the tools and that post, so we'll be haggling. Close the panel so I can see the whole table?
+19:55:36 Mara: Day 1, the swell: the storm strikes day 6 to 14. Six jobs today and I'm first. People are safe on the hill if it hits, only worn, but things left here are gone. So I lean to things first, two days of loading, and people on the second trip. My trouble: I'd be leaving the reef fishers' children on a hill in a storm, and my net-mender wants to go with the old canoe. What do you think?
+19:55:43 Tomas: I don't like it: leaving eight children on a hill so the roof poles can have a cabin. I'd take at least one family with small ones now, and they can start the new place. And do we really want two days of loading? If the storm can come on day 6, every day here costs us the second trip. Does unloading take six jobs a day too?
+19:57:31 Mara: No, unloading is free the day we arrive. And two days here is safe: the storm can't come before day 6 and we'd land at the near shores on day 5. One day only gets us six things, so I still want two. But you're right about the children. One family now, yes: my reef fishers, four squares, exactly the roof poles' room, and the poles wait. Agreed, or would you fight for one of yours?
+19:57:38 Tomas: Two days, all right, you've persuaded me. And the reef fishers can go, on one condition: my old couple's door post sails now too. It saves no days, but if it's left till last it's what gets drowned. Then I'd say nuts, net, tools, food, loom, toys; my big families wait on the hill.
+19:57:45 Mara: Done: the door post sails now, fair. My first job: the reef fishers walk aboard, on the dry lower deck. Your job, Tomas: what, and which deck? Then I'll put the toy boats by them. And help me: tow the young fishers' canoe, worth 3 days, or the net-mender's old one, worth 1, with her aboard?
+19:57:49 Tomas: Door post, lower deck, beside the fishers. As for the canoe: I'd tow the old one now with the net-mender aboard. Nine years upturned; if she's left till the storm nobody will ever go back for her, and the young ones can surely... hmm, though that's 2 days dearer if we lose the new one. Do we expect to get the second trip off before the storm? If yes, old one first.
+19:57:56 Mara: Door post is aboard, toy boats beside the children. No, I expect the storm to catch the second trip, it's day 10 before we'd sail. But you've convinced me: the old canoe in tow with the net-mender on the open deck, and I'll take the blame from the young fishers. Your job, number four.
+19:58:00 Tomas: Careful, I only said old one first IF the second trip gets off in time. But all right, the net-mender deserves it. Number four: the tools, on the lower deck. And before we sail we must talk about where we land: drift logs high up among the palms on the White Beach means the sea has been up there.
+19:58:05 Mara: Tools below, old canoe on the tow line. The beach is a trap, I agree: storm waves reach the palms and there's no water. That leaves the Ledge, a climb and a rope for old people, or Stream Bay, a day further each way with water and shelter. I'm drawn to the stream. Last job today is yours, number six.
+19:58:12 Tomas: Number six: the seed nuts, lower deck. On the landing I'm against you: Stream Bay costs a day each way, so we're home on day 10 instead of 8, with my two big families sitting on the hill waiting for you. The Ledge is a climb, yes, but it's one bad afternoon with a rope. Deep water, no waves on the houses. What do the rules say, must both trips land at the same place?
+19:58:16 Mara: Seed nuts below; the lower deck is full. Yes, the rules say all later crossings go to the same landing. And we'd reach Stream Bay on day 6, which could just be the storm, with everything on the open deck lost. But carrying water up a cliff every day, with an old mother and small children? Let's see tomorrow's sign first. Sliding the strip.
+19:58:19 Tomas: Good, tomorrow's sign first. But it's a village that has carried water before; what it hasn't done is sit in a great storm waiting for a slow ship.
+19:58:26 Mara: Day 2, still the swell. High cloud, birds and towers and the still must each take a day yet, so it can't strike before day 7 now, and we'd reach even Stream Bay dry on day 6. My job: the net-mender, on the open deck, looking back at the canoe. Yours next. I'll spend mine on the loom and one more, so tell me your three: net, food, and?
+19:58:32 Tomas: The great net, then the food. That with your loom leaves three squares: the old fire and the village's chest fit exactly. Or my boatwright's family instead, three people off the hill, with their tools already aboard... That's what I'd rather, honestly: the chest is one day, a child on that hill in a storm is two.
+19:58:42 Mara: Net is aboard, and my loom next to it. People over the chest, yes. But not the boatwrights: my weaver and her old mother take two squares, and that leaves one for the old fire, which saves a day too. Two old ones off the hill, by their loom, and we land with a fire. The chest can wait. Your job four: food, or do you want to grab those squares for the boatwrights?
+19:58:47 Tomas: Food aboard, please. But look at the deck: three of your households sail and none of mine! Fifteen of my people sit on that hill. Your sum is right, fire plus two is better than my three, so take your weaver and I'll load the fire last. In return I want the Ledge, so the ship's back for my lot on day 8, not day 10.
+19:58:53 Mara: Ouch, true: seven of mine, none of yours. Then the Ledge it is; your people paid for it by waiting, and your families are on that hill two days less. I still grumble about hauling water, and I hope those canoes go up a rope. Fire's aboard, we're full. All agreed to sail tomorrow?
+19:58:56 Tomas: A deal. Agreed, sail. Tell the old couple their post is safe below.
+19:59:07 Mara: Day 3, a third day of swell! So the high cloud must come tomorrow, and the storm is day 8 to 14. We're off, one step. Sliding on to day 4.
+19:59:15 Mara: Day 4, high cloud, as thought: storm day 8 to 14. Second step. And day 5...
+19:59:24 Mara: Day 5, still high cloud, so the storm is day 9 at the soonest. We're under the Ledge. The net-mender looks at that rope and would rather go one more day to the stream, but a deal is a deal. Turning the Ledge's card.
+19:59:27 Tomas: A deal is a deal, and the net-mender may blame me by name. What does the card say?
+19:59:33 Mara: Oh no. "High and dry, safe from any sea, and water drips from the rock. But nothing bigger than two squares goes up the rope: bigger things are lost. Add no days." That's the loom, the food, your door post and the net-mender's canoe, all lost! And the poles and the young fishers' canoe can't come either. I said I hoped canoes go up a rope. As I read it we've chosen and can't sail on to the stream. Do you read it so too?
+19:59:36 Tomas: Oh no. And you warned me: 'I hope those canoes go up a rope'. That's my fault. Before we drown the door post, open the Landing part of the rules so we both read exactly when we've chosen: is it when we turn the card, or when we go ashore? Leave it up a minute.
+19:59:42 Mara: It's up: "Read the three landings on the table and choose one: all later crossings go there. Then turn its card over." So we choose first, then see. I'd love to cheat for the canoe's sake, but choosing comes before turning. I say we're bound.
+19:59:49 Tomas: Yes, we're bound. The people climb, I take it, only things have the size limit. So net, tools, nuts, toys and fire go up; loom, food, canoe and my old couple's door post go in the water. I talked you into that, Mara, for a two day saving. I'm sorry about the canoe. Quick, home for the others: only people and the chest left, that's six jobs, one day.
+20:00:04 Mara: The page kindly put them all ashore, so I have to drown them by hand: the loom, the post, the food, the old canoe. My net-mender doesn't blame you, but isn't speaking tonight. Now home, day 6.
+20:00:11 Mara: Day 6: the birds go out and don't come home. Storm day 9 to 13. Sailing on, empty.
+20:00:14 Tomas: While we sail home, think about who goes below: twelve dry squares, and seventeen people. And I'm wondering whether my old couple want to come at all, with their post at the bottom of the sea.
+20:00:28 Mara: Day 8, home, and towers of cloud today: the storm strikes day 10, 11 or 12, so it will catch us at sea. We load tomorrow: 17 people, 12 dry squares. The cheap way is one family of five on the open deck, one household worn. But that's small children in the storm! I'd put your two big families below with the old couple, and my young fishers and the boatwrights on top: two households worn, two days dearer, but grown people mostly. What do you say?
+20:00:36 Tomas: Both big families below, agreed, two days is cheap for that. My boatwrights will stand on deck, one child between two grown-ups. But the old couple say: we're staying. The post is gone, we asked to go last, and without us your young fishers fit below in the dry. The rules give you one try to change their mind, Mara.
+20:00:40 Mara: My one try, then. The marks are lost, but you two are the only ones who know whose mark was where. Two children already on the Ledge need a new post and somebody to hold them straight against it. And my young fishers won't take a dry place that's bought by leaving you here: they'd rather be wet. You said you'd like to go last, not that you wouldn't go. So walk up last, please. What do they say?
+20:00:44 Tomas: That did it. They look at the palms a while, and then: 'A new post, then. But we walk up last.' They're coming, below, in the dry, and thank the young fishers for them.
+20:00:56 Mara: Good. Day 9, towers again, so it strikes on 11 or 12, and we're at sea on both. By turns: young fishers on the open deck, your growers below, your boatwrights on deck, your fishers below, and last of all the old couple, below. The new canoe has to be left on the sand, she'd never go up that rope, and the chest would only wash off the deck. Anything to say before we sail?
+20:01:01 Tomas: Only this: we've one job left and seven empty squares, and the chest is lost for sure if it stays. Put it on deck. If the storm's on day 12 and we land that morning, it may just make it. Then sail, Mara, and nobody look back at that canoe.
+20:01:04 Mara: The chest goes up too, on a hope. My young fishers do look back, sorry. Sailing: day 10.
+20:01:11 Mara: Day 10, the still: no wind, a yellow sky. The storm is tomorrow. One step out, and there goes the chest, I think. Day 11...
+20:01:21 Mara: Day 11, the storm. The new canoe and the poles go with the village, the chest goes off the deck, and the young fishers and your boatwrights are worn. The children are dry.
+20:01:24 Tomas: The children are dry, that's what those two days bought. Nothing for it but on through to the Ledge.
+20:01:38 Mara: Day 12, everybody ashore on the Ledge, all 24. I make it 12 plus 30, plus 4 for two worn, less 11 for net, nuts, tools and fire: last roof on day 35, and 4 dear things of 8. Now the first fire.
+20:01:41 Tomas: I get 35 as well, and four of eight. The old couple walked up last, as agreed. Read me the first fire.
+20:01:56 Mara: I'll turn the pages; read yours aloud if you want them. First: "It is the first evening. The ship lies still, and everybody has come up from the water. Somebody has cleared a ring of stones. Before the fire is lit, each of us says what is here, and what isn't." Your seed nuts: "Six sprouts go in above the beach, in a row. Grandmother counts them twice."
+20:03:42 Tomas: You're turning faster than I can read! I caught the net: 'comes in silver'. What did it say for my door post?
+20:03:46 Mara: Sorry! Your old couple: "The old couple stand each child against a new post. Eight marks, the first evening." Exactly what you made them say! My net-mender: "tells the young fishers how she sailed. They ask to hear it again." The weaver: "sits with her mother. Their hands still move." And the old fire, last: "The new fire is lit from the old one. It has never gone out."
+20:03:46 Mara: Now each worn household says where it was when the storm went over. My young fishers: we were on the open deck, holding the boatwrights' child between us, and looking back for a canoe we couldn't see any more. Your boatwrights?
+20:03:50 Tomas: We were on the open deck with the chest sliding between us. We let go of the chest and kept hold of the child. And the marks on a new post, that's lovely; the page said just what you'd argued.
+20:03:56 Mara: Last, together: we name the place. I'd say Eight Marks, or Too Big for the Rope. Yours?
+20:03:58 Tomas: Eight Marks, without a doubt. Too Big for the Rope can be the name of the bay where the loom lies. Now the score sheet: read me the six questions, or just leave it open and I'll read them.
+20:04:11 Mara: The sheet's open. One: who argued, over which loading, about what? Two: sorriest to leave? Three: sad and hopeful, or a chore, and when did you feel it? Four: real choices, name one you'd still argue about. Five: a rule you argued about or would change? Six: play again now, and what differently? Give me your six answers, short, and I'll write both of ours.
+20:04:17 Tomas: One: both of us, first loading: people or things, whose family sails first, and Ledge or Stream Bay. Two: the door post, because I'd bargained for it and then drowned it. Three: sad and hopeful; at the Ledge's card, and when you talked the old couple round.
+20:04:17 Tomas: Four: real, yes; I'd still argue the boatwrights against your weaver and the fire. Five: the Ledge should hint louder that big things won't go up, or let us sail on after seeing it. Six: yes, but at Stream Bay, and the new canoe in tow. Though knowing the landings now, the biggest surprise is spent.
+20:04:44 Mara: All six are written and copied. I'm leaving the sheet open. Thank you, Tomas, that was a good one. Goodbye from Eight Marks!

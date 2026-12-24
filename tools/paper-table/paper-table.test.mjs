@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { page } from './make.mjs';
+import { Pages, page } from './make.mjs';
 import { Fire, Households, Landings, LastSet, Numbered, Rules, Things, Verse, signOf, stormOf } from './page/kit.js';
 import { Ids, Pieces, ashore, copyOf, freeColumn, fresh, inZone, lay, nextDay, numbers, packed, refusal, report, sail, sweep, unpacked } from './page/moves.js';
 
@@ -93,7 +93,8 @@ test('a table copied as text is laid out again as it was, and other text is not'
   assert.equal(Ids.length, 20);
 });
 test('the made page asks for nothing outside itself', () => {
-  const made = page();
+  for (const made of Object.keys(Pages).map(page)) {
   assert.doesNotMatch(made, /https?:|\bsrc=|<link|^import |^export /m);
   assert.doesNotMatch(made, /Math\.random/);
+  }
 });

@@ -1,21 +1,18 @@
 // The paper table itself: lays out the sheets, lets one mouse or a finger move the pieces, brings up the card that is read aloud, takes moves back, keeps the game, and ends in the score sheet.
+import { closeCard, copyText, el, ok, safe, setRoom, show, svg, tell, turnRules, undoKey } from './common.js';
 import { Charts, Fire, Heart, Households, Landings, LastSet, Numbered, People, Plays, Questions, Rules, Ship, Signs, Verse, Words, signOf } from './kit.js';
 import { Ids, Pieces, Square, Tall, aboard, ashore, believed, chosen, copyOf, fireSteps, freeColumn, fresh, inZone, landingsAt, lay, nextDay, numbers, packed, refusal, report, sail, sweep, unpacked } from './moves.js';
 
-const Wide = 1920, High = 970, Kept = 'a-new-home-table', Inks = ['#2d6f8a', '#9c5a1e', '#4e7a35', '#7b4a86'], ShoreTop = 34, ShoreRoom = 298, MostPast = 400;
+const Kept = 'a-new-home-table', Inks = ['#2d6f8a', '#9c5a1e', '#4e7a35', '#7b4a86'], ShoreTop = 34, ShoreRoom = 298, MostPast = 400;
 const Origin = { open: [34, 210], lower: [34, 334], tow: [688, 499], home: [1028, 42], new: [1028, 546 + ShoreTop], sea: [1160, 899] };
-const el = (id) => document.getElementById(id), room = el('room'), table = el('table'), rules = el('rules'), cards = el('cards');
-const safe = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const svg = (box, inside, kind = '') => `<svg class="${kind}" viewBox="${box}" aria-hidden="true">${inside}</svg>`;
+const table = el('table'), rules = el('rules'), cards = el('cards');
 const heart = svg('-2 -2.9 4 4.4', Heart, 'heart');
-let game = null, scale = 1, waiting = [], keepsHere = true, held = null;
+let game = null, keepsHere = true, held = null;
 
 const remember = () => { if (!game) return; try { localStorage.setItem(Kept, JSON.stringify(game)); keepsHere = true; } catch { keepsHere = false; } };
 const recall = () => { try { return believed(JSON.parse(localStorage.getItem(Kept))); } catch { return null; } };
 const speaker = (id) => { const p = Pieces[id], who = game.state.speaks[p.people ? id : p.of]; return who === undefined ? null : who; };
 const chip = (i) => `<span class="chip" style="background:${Inks[i]}">${safe(game.state.players[i])}</span>`;
-let wordTimer = 0;
-const tell = (text) => { el('word').textContent = text; el('word').classList.add('on'); clearTimeout(wordTimer); wordTimer = setTimeout(() => el('word').classList.remove('on'), 2600); };
 const act = (change) => {
   const before = copyOf(game.state), said = change(game.state);
   game.past.push(before);
@@ -30,7 +27,6 @@ const undo = () => {
   game.state = game.past.pop();
   const last = game.moves.findLast((m) => !m.back);
   if (last) last.back = true;
-  waiting = [];
   closeCard();
   draw();
   remember();
@@ -118,15 +114,15 @@ const drawBar = () => {
   el('bar').innerHTML = `<span class="day">Day ${s.day}</span><button class="tab" id="next">Next day</button><span class="gap"></span><button class="tab" id="undo" ${game.past.length ? '' : 'disabled'}>Take back</button><button class="tab" id="showrules">Rules</button><button class="tab" id="firstfire">The first fire</button><button class="tab" id="score">Score sheet</button><button class="tab" id="keep">Keep</button>`;
   el('next').onclick = morning; el('undo').onclick = undo; el('showrules').onclick = toggleRules; el('firstfire').onclick = askFire; el('score').onclick = () => show(scoreCard()); el('keep').onclick = () => show(keepCard());
   const next = s.players.length > 1 ? `, next: ${safe(s.players[s.turn])}` : '';
-  el('tally').innerHTML = `Jobs today: ${s.loaded.length}${next}${aboard(s).length ? ' &nbsp;<button class="tab" id="ashore" style="padding:0 .5em">Everything ashore</button>' : ''}`;
+  el('tally').innerHTML = `${s.ship === 'home' || s.loaded.length ? `Jobs today: ${s.loaded.length}${next}` : ''}${aboard(s).length ? ' &nbsp;<button class="tab" id="ashore" style="padding:0 .5em">Everything ashore</button>' : ''}`;
   if (el('ashore')) el('ashore').onclick = () => { act((state) => ashore(state, ShoreRoom)); const [k] = chosen(game.state); if (k && game.state.ship !== 'home') show({ ...landingCard([k]), aside: true }); };
   el('newname').textContent = game.notes.name ? `The new home: ${game.notes.name}` : 'The new home';
   el('aside').innerHTML = s.chart === 'two' ? `<div id="verse" class="sheet paper"><b>The song's last verse</b>${Verse.join('<br>')}</div>` : '<div id="hint" class="sheet">Drag the pieces with the mouse or a finger. Tap a household to hear it again, or to pencil on it that it is worn or staying.</div>';
 };
 const draw = () => { table.classList.toggle('bare', !game); if (!game) return; drawBar(); drawStorm(); drawChart(); drawLandings(); drawPieces(); };
 
-const spot = (e) => { const r = table.getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale]; };
-const inBox = (id, x, y, slack = 0) => { const r = el(id).getBoundingClientRect(), t = table.getBoundingClientRect(); return x >= (r.left - t.left) / scale - slack && x <= (r.right - t.left) / scale + slack && y >= (r.top - t.top) / scale - slack && y <= (r.bottom - t.top) / scale + slack; };
+const spot = (e) => { const r = table.getBoundingClientRect(); return [(e.clientX - r.left) / fitted.scale, (e.clientY - r.top) / fitted.scale]; };
+const inBox = (id, x, y, slack = 0) => { const r = el(id).getBoundingClientRect(), t = table.getBoundingClientRect(); return x >= (r.left - t.left) / fitted.scale - slack && x <= (r.right - t.left) / fitted.scale + slack && y >= (r.top - t.top) / fitted.scale - slack && y <= (r.bottom - t.top) / fitted.scale + slack; };
 const target = (id, x, y) => {
   const wide = Pieces[id].squares * Square, cx = x + wide / 2, cy = y + Tall / 2;
   for (const deck of ['open', 'lower']) if (inBox(deck, cx, cy, 13)) return { zone: deck, col: freeColumn(game.state, id, deck, Math.max(0, Math.min(12 - Pieces[id].squares, Math.round((x - Origin[deck][0]) / Square)))) };
@@ -186,17 +182,6 @@ const morning = () => {
   show(signCard());
 };
 
-const show = (card) => {
-  cards.hidden = false;
-  cards.classList.toggle('dim', !card.aside);
-  cards.innerHTML = `<section class="card paper" role="dialog" tabindex="-1">${card.html}</section>`;
-  card.wire?.(cards.firstElementChild);
-  cards.querySelectorAll('[data-close]').forEach((b) => { b.onclick = closeCard; });
-  (cards.querySelector('[data-first]') ?? cards.firstElementChild).focus({ preventScroll: true });
-};
-const closeCard = () => { cards.hidden = true; cards.innerHTML = ''; if (waiting.length) show(waiting.shift()()); };
-const ok = (word = 'Back to the table') => `<button class="tab" data-close data-first>${word}</button>`;
-
 const firstSeen = (s, key) => { let day = s.day; while (day > 1 && signOf(s.set, day - 1) === key) day--; return day; };
 const signCard = () => {
   const s = game.state, key = signOf(s.set, s.day), sign = Signs[key], second = key === 'storm' && signOf(s.set, s.day - 1) === 'storm';
@@ -222,7 +207,7 @@ const householdCard = (id) => {
 
 const askFire = () => show({ html: `<h2>The first fire</h2><p>Keep this sheet face down until everyone who is going has landed.</p><div class="row">${ok('Leave it face down')}<button class="tab" id="turnfire">Turn it over</button></div>`, wire: () => { el('turnfire').onclick = () => { act(() => 'The first fire is read'); show(fireCard(0)); }; } });
 const fireCard = (at, other = false) => {
-  const steps = fireSteps(game.state), step = steps[at], nav = `<div class="row">${at ? '<button class="tab" data-to="-1">Back</button>' : ''}<button class="tab" data-to="1" data-first>${at === steps.length - 1 ? 'To the two numbers' : step.kind === 'thing' ? 'It has been read: next' : 'Next'}</button><span class="far small">${at + 1} of ${steps.length}</span></div>`;
+  const steps = fireSteps(game.state), step = steps[at], nav = `<div class="row"><button class="tab" data-to="1" data-first>${at === steps.length - 1 ? 'To the two numbers' : step.kind === 'thing' ? 'It has been read: next' : 'Next'}</button>${at ? '<button class="tab" data-to="-1">Back</button>' : ''}<span class="far small">${at + 1} of ${steps.length}</span></div>`;
   const came = step.came !== other;
   const inside = step.kind === 'thing'
     ? `<div class="big">${svg('-10 -5 20 10', step.thing.art)}<h2>${step.thing.name}${step.thing.of ? ' <span style="color:var(--red)">&hearts;</span>' : ''}</h2></div><p>${step.reader === null || step.reader === undefined ? "Everybody's. Whoever likes reads:" : `${safe(step.reader)} reads, for ${Pieces[step.thing.of].name.replace(/^The /, 'the ')}:`}</p><p class="aloud" style="font-size:1.25em">${safe(came ? step.thing.came : step.thing.left)}</p><p class="small">(${came ? 'It came.' : 'It was left.'} <button data-other style="text-decoration:underline">${came ? 'No, it was left' : 'No, it came'}</button>)</p>`
@@ -249,12 +234,6 @@ const numbersCard = () => {
       el('toscore').onclick = () => show(scoreCard());
     },
   };
-};
-const copyText = async (text, box) => {
-  box.value = text;
-  box.hidden = false;
-  try { await navigator.clipboard.writeText(text); tell('Copied. Paste it into a message.'); return; } catch { box.focus(); box.select(); }
-  tell(document.execCommand('copy') ? 'Copied. Paste it into a message.' : 'Select the text below and copy it yourself.');
 };
 const scoreCard = () => {
   const n = numbers(game.state), roof = game.notes.roof ?? n.roof;
@@ -285,12 +264,12 @@ const layOut = (text) => {
 };
 const clearCard = () => ({ html: `<h2>Clear the table?</h2><p>This play goes away, with its moves and answers. Copy the score sheet first if you want to send it.</p><div class="row">${ok('No, keep it')}<button class="tab" id="clear">Clear it and lay out a new one</button></div>`, wire: () => { el('clear').onclick = () => { const names = game.state.players; game = null; try { localStorage.removeItem(Kept); } catch { keepsHere = false; } openTable(names); }; } });
 
-const begin = (found) => { game = found; waiting = []; cards.hidden = true; cards.innerHTML = ''; draw(); remember(); if (Object.keys(game.state.speaks).length < Households.length) show(shareCard()); };
+const begin = (found) => { game = found; cards.hidden = true; cards.innerHTML = ''; draw(); remember(); if (Object.keys(game.state.speaks).length < Households.length) show(shareCard()); };
 const openTable = (names = []) => {
   draw();
   let play = 'one', number = '';
   const card = () => ({
-    html: `<h2>A new home</h2>${Words.village}<p class="small">Two to four players, all on one side, about 25 minutes. One of you shares this screen and moves the pieces; everybody talks. There is a paper table here and no computer player: you keep the rules yourselves.</p><div class="names">${[0, 1, 2, 3].map((i) => `<input id="name-${i}" maxlength="14" aria-label="Player ${i + 1}" placeholder="${i ? `Player ${i + 1}, if there is one` : 'Your name'}" value="${safe(names[i] ?? '')}">`).join('')}</div><div style="margin-top:.8em">${Object.entries(Plays).map(([key, p]) => `<button class="pick paper ${play === key ? 'on' : ''}" data-play="${key}"><b>${p.name}.</b> <span class="small">${p.words}</span></button>`).join('')}</div>${play === 'more' ? `<p>The storm's number, 3 to ${LastSet}: <input class="n" id="number" type="number" min="3" max="${LastSet}" value="${number}"></p>` : ''}<div class="row"><button class="tab" id="layit">Lay it out</button><button class="tab" id="readrules">Read the rules first</button><button class="tab" id="fromtext">From a copied table</button></div><textarea id="oldtext" hidden style="height:5em;margin-top:.6em" placeholder="Paste the copied table here"></textarea>`,
+    html: `<h2>A new home</h2>${Words.village}<p class="small">Two to four players, all on one side, about 25 minutes. One of you shares this screen and moves the pieces; everybody talks. There is a paper table here and no computer player: you keep the rules yourselves. The others can open this page too, to read the rules at their own pace.</p><div class="names">${[0, 1, 2, 3].map((i) => `<input id="name-${i}" maxlength="14" aria-label="Player ${i + 1}" placeholder="${i ? `Player ${i + 1}, if there is one` : 'Your name'}" value="${safe(names[i] ?? '')}">`).join('')}</div><div style="margin-top:.8em">${Object.entries(Plays).map(([key, p]) => `<button class="pick paper ${play === key ? 'on' : ''}" data-play="${key}"><b>${p.name}.</b> <span class="small">${p.words}</span></button>`).join('')}</div>${play === 'more' ? `<p>The storm's number, 3 to ${LastSet}: <input class="n" id="number" type="number" min="3" max="${LastSet}" value="${number}"></p>` : ''}<div class="row"><button class="tab" id="layit">Lay it out</button><button class="tab" id="readrules">Read the rules first</button><button class="tab" id="fromtext">From a copied table</button></div><textarea id="oldtext" hidden style="height:5em;margin-top:.6em" placeholder="Paste the copied table here"></textarea>`,
     wire: (node) => {
       const read = () => { names = [0, 1, 2, 3].map((i) => el(`name-${i}`).value.trim()); number = el('number')?.value ?? number; };
       node.querySelectorAll('[data-play]').forEach((b) => { b.onclick = () => { read(); play = b.dataset.play; show(card()); }; });
@@ -321,49 +300,12 @@ const shareCard = (last) => {
   };
 };
 
-const toggleRules = () => {
-  if (!rules.hidden) { rules.hidden = true; return; }
-  rules.innerHTML = `<nav><button class="tab" id="shut">Shut the rules</button>${Rules.map(([name], i) => `<button class="tab" data-rule="${i}">${name}</button>`).join('')}</nav><p>On this table the first fire (sheet 5) is the button of that name above the storm, and jobs are counted beside the lower deck. Nothing stops you doing what the rules don't allow.</p>${Rules.map(([name, words], i) => `<h2 id="rule-${i}">${name}</h2>${words}`).join('')}`;
-  rules.hidden = false;
-  rules.style.zIndex = cards.hidden ? 40 : 55;
-  el('shut').onclick = toggleRules;
-  rules.querySelectorAll('[data-rule]').forEach((b) => { b.onclick = () => { rules.scrollTop = el(`rule-${b.dataset.rule}`).offsetTop - rules.querySelector('nav').offsetHeight; }; });
-};
-
-const wood = () => {
-  const c = document.createElement('canvas'), w = (c.width = 960), h = (c.height = 485), g = c.getContext('2d'), image = g.createImageData(w, h);
-  const grain = (x, y, n) => Math.sin(y * .9 + 5 * Math.sin(x * .004 + n) + 1.4 * Math.sin(x * .017 + y * .08 + n * 3)) * .5 + Math.sin(y * 3.7 + 2 * Math.sin(x * .009 + n * 5)) * .25;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const board = Math.floor(y / 81), edge = y % 81 < 1 ? -34 : 0, k = grain(x, y * .42, board * 2.3) * 9 + ((board * 37) % 17) - 8 + edge, i = 4 * (y * w + x);
-    image.data.set([126 + k, 86 + k * .85, 52 + k * .65, 255], i);
-  }
-  g.putImageData(image, 0, 0);
-  room.style.backgroundImage = `url(${c.toDataURL('image/jpeg', .85)})`;
-};
-const fit = () => {
-  scale = Math.max(.42, Math.min(innerWidth / Wide, innerHeight / High));
-  room.style.width = `${Wide * scale}px`;
-  room.style.height = `${High * scale}px`;
-  table.style.transform = `scale(${scale})`;
-  document.documentElement.style.setProperty('--read', `${Math.max(17, Math.min(30, 25 * Math.min(innerWidth / Wide, innerHeight / High)))}px`);
-};
-addEventListener('resize', fit);
-let finger = null;
-addEventListener('touchstart', (e) => { const t = e.touches[0], button = e.target.closest?.('button'); finger = button && e.touches.length === 1 ? { button, x: t.clientX, y: t.clientY } : null; }, { passive: true });
-addEventListener('touchend', (e) => {
-  const t = e.changedTouches[0], down = finger;
-  finger = null;
-  if (!down || !down.button.isConnected || down.button.disabled || Math.hypot(t.clientX - down.x, t.clientY - down.y) > 12) return;
-  e.preventDefault();
-  down.button.click();
-}, { passive: false });
+const toggleRules = () => turnRules(Rules, "On this table the first fire (sheet 5) is the button of that name above the storm, and jobs are counted beside the lower deck. Nothing stops you doing what the rules don't allow.");
+const fitted = setRoom(1920, 970);
 addEventListener('keydown', (e) => {
-  const typing = /INPUT|TEXTAREA/.test(e.target.tagName);
-  if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !typing && game && cards.hidden) { e.preventDefault(); undo(); }
+  if (undoKey(e) && game && cards.hidden) undo();
   if (e.key === 'Escape') { if (!rules.hidden) toggleRules(); else if (game && !cards.hidden && Object.keys(game.state.speaks).length === Households.length) closeCard(); }
 });
-wood();
-fit();
 setTable();
 const found = recall();
 if (found) begin(found); else openTable();
