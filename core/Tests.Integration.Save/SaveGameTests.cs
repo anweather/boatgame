@@ -534,16 +534,15 @@ public class SaveGameTests
         Assert.AreEqual(2, again.iceTaken[0].blocks);
     }
 
-    [TestCase(35, "", "", "")]
-    [TestCase(36, HerStory, "", "")]
-    [TestCase(38, HerStory, AsksSaid, "")]
-    [TestCase(39, HerStory, AsksSaid, SpokenLines)]
-    public void TheShipsStoryTheAsksAndTheWordsAreKeptEachFromItsOwnNumberOn(int version, string story, string asks, string spoken)
+    [TestCase(35, false)]
+    [TestCase(36, true)]
+    [TestCase(37, true)]
+    public void TheShipsStoryTheAsksAndTheWordsAreKeptAndAnOlderSaveHasWhatItsBoatKnew(int version, bool herStory)
     {
         var older = SaveGame.Parse(OldSave(version), Json, out _);
-        Assert.AreEqual((story != "", story, asks, spoken), (older.ShipStoryKept, older.shipStory, older.asks, older.spoken));
+        Assert.AreEqual((herStory, herStory ? HerStory : "", "", ""), (older.ShipStoryKept, older.shipStory, older.asks, older.spoken));
         var again = SaveGame.Parse(Json.Write(SaveGame.Parse(OldSave(SaveGame.Version), Json, out _)), Json, out _);
-        Assert.AreEqual((true, HerStory, AsksSaid), (again.ShipStoryKept, again.shipStory, again.asks));
+        Assert.AreEqual((true, HerStory, AsksSaid, SpokenLines), (again.ShipStoryKept, again.shipStory, again.asks, again.spoken));
     }
 
     const float ChafeWorn = 0.75f, FreakSign = 1.25f;
