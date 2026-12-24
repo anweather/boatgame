@@ -48,6 +48,25 @@ Worn from the same rock without Unity: the smith's blow comes back to the market
 From the dark by ear's recordings (public domain or CC0): breath, lapping, the stream, the sea, the town's murmur. From numbers: a drop into deep water, the smith's blow (as on the page), the draught, the river's mouth, race and fall.
 **Not there:** the page's cloth on rock and torch, for the game has those of its own; a sound that is quick where one squeezes through.
 
+## The city under the sea
+
+Start: `-city-under-the-sea -new-game` (in the diving bell). **Before this nothing of it was played but the third note:** the recipes and the rules of its hearing were there (`DeepRecipes`, `DeepHearing`), and nobody asked them.
+
+| Where (the town's own metres) | Hour | One must hear | What is wrong if not |
+|---|---|---|---|
+| The bell on its rope, going down | any | drops, one's own breath; the chain and planks overhead, faintly, through the water | |
+| Out of the bell, and up into the next, 13.2, -40, 0.6 | any | going in: the water shuts over one. Coming up: it runs off one's head, **one ear clears at once and the other after two seconds**, one breathes out, then in | both ears at once: `UnderEar`'s second channel |
+| Over the edge, 20, -9, 4 | 18 | the reef's crackle along the edge, snaps, the swell going over; half as strong at noon | |
+| The pens, 56, -11, -36 | 11 | fish that bite coral, in bouts | |
+| The deep street by the net mender, -20, -22, 8 | 11 | one's own heart, slower the deeper; within a minute somebody hums and is answered. Turn round: left and right are drawn in to a third, one hardly knows from where | clear sides, or a hum as bright as in air |
+
+Also: rain from below, the current as it takes one, one's heart hurrying as the breath ends, one's bubbles higher the deeper.
+
+- **All sounds go duller by their metres** and hardly enter a bell (29 dB less), as `DeepHearing` says. In that city the game's plain dulling under water (12 dB, 450 Hz) is only a third as strong: its sounds are made as an ear has
+  them there, and would be dulled twice. **So a friend's voice is clearer under water there than elsewhere in the sea;** `DeepEars.InTheWater` is the number.
+- From 18:18 to 19:12 the houses do not hum by themselves: the whole town's one hum is then the third note's (`-the-third-note`, which the city's switch brings). Without that switch nobody hums in that hour.
+- **Not there from the page:** the first hum by somebody unseen at 19 m, the grotto's own answer, the heart growing softer after a minute, a whale.
+
 ## The levels, by the rule and not by ear
 
 RMS of both ears in dB, 30 s a spot (the basket 80 s). Not in it: the game's own echo of the room and the head's shade.
@@ -64,6 +83,11 @@ RMS of both ears in dB, 30 s a spot (the basket 80 s). Not in it: the game's own
 | the market in the Light | -22.3 | -20.6 | -24.2 | -5.1 | 7 MB |
 | the quay at night | -36.8 | -34.4 | -38.8 | -20.6 | 7 MB |
 | the river, fork to race | -28.7 | -22.8 | -35.7 | -11.9 | 6 MB |
+| over the edge at dusk | -26.0 | -19.9 | -32.5 | -5.4 | 10 MB |
+| the pens | -22.2 | -19.3 | -26.3 | -4.2 | 8 MB |
+| the deep street | -23.7 | -17.2 | -41.8 | -5.4 | 10 MB |
+| in the current | -22.2 | -19.6 | -24.5 | -10.5 | 10 MB |
+| up into a bell | -33.5 | -22.7 | -45.8 | -11.0 | 3 MB |
 
 The share of wind at each spot is the one measured on the page's quarter; in the game it is worked out there, by 25 rays when one has moved half a metre.
 

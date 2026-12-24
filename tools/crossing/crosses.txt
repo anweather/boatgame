@@ -963,6 +963,7 @@ LandPlan/ConvexRock.cs
 LandPlan/Deep/DeepAirward.cs
 LandPlan/Deep/DeepBreath.cs
 LandPlan/Deep/DeepCurrents.cs
+LandPlan/Deep/DeepEars.cs
 LandPlan/Deep/DeepEye.cs
 LandPlan/Deep/DeepField.cs
 LandPlan/Deep/DeepGrowth.cs

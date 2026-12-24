@@ -44,7 +44,7 @@ public class SoundHeldTests
         double takes = Enum.GetValues(typeof(EarSound)).Cast<EarSound>().GroupBy(s => SeaTakes.Of(s).bank).Sum(g => Kept(SeaTakes.Of(g.First()).lengths.Sum() / (double)Noise.Rate));
         double weather = Loops(RecordedParts.RainLight, RecordedParts.RainHeavy, RecordedParts.Surf, RecordedParts.Fire), places = Loops(RecordedParts.Places) + Kept(WoodRecipes.Needles.seconds);
         Assert.Less(rings + OneShotKept.Megabytes + touch + takes + weather + places + ACity + ItsShortOnes, 80.0);
-        foreach (string list in new[] { "peak-hanging", "hollow" })
+        foreach (string list in new[] { "peak-hanging", "hollow", "the-deep" })
         {
             var town = TownSounds.Read(File.ReadAllText(Path.Combine(Root(), "TownSound", list + ".json")));
             Assert.Less(town.clips.Values.Where(c => !c.Loops).SelectMany(c => c.takes).Where(t => t[1] < 1.0).Sum(t => t[1]) * Noise.Rate * 4.0 / Mb, ItsShortOnes + 2.5, list);

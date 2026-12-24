@@ -8,6 +8,15 @@ function inTheCave(name, said, rest) {
   return { said, ear: (t) => at(t).ear, close: (t) => at(t).close, wind: (t) => at(t).draught, comes: (t) => at(t).comes, ...rest };
 }
 
+// How a sound comes in the water and into a bell, as DeepEars says it (core/Tests.Landplan/DeepEarsTests holds the numbers): the look is along the world's south, the town's own z.
+const inTheDeep = (said, own, rest) => {
+  const at = (t) => {
+    const [x, y, z] = typeof own === 'function' ? own(t) : own;
+    return [-x || 0, y, -z || 0];
+  }, dry = rest.dry ?? 0;
+  return { said, ear: at, faces: rest.looks ?? 180, close: dry, wind: 0, listens: { dry }, ...rest };
+};
+
 const ride = (t) => {
   const u = Math.min(1, t / 74), slow = 26 / 74, soft = (v) => Math.max(0, Math.min(1, v)) ** 2 * (3 - 2 * Math.max(0, Math.min(1, v)));
   return 742 * (1 - (u < slow ? 0.12 * (u / slow) : 0.12 + 0.88 * soft((u - slow) / (1 - slow))));
@@ -28,5 +37,12 @@ export const spots = {
     light: inTheCave('light', 'the market as the Light goes through it', { hour: 12, lit: 1, light: [8, 3, 24], hears: ['the market in the Light', 'children in the Light', 'voices'], never: ['the smith'] }),
     lake: inTheCave('lake', 'the quay by the lake, at night', { hour: 0.5, between: [-42, -26], hears: ['the lake at its shore', 'water at the quay', 'drops far out on the lake'], never: ['the smith', 'voices'] }),
     river: inTheCave('river', 'on the raft from the fork down the quiet arm into the race', { hour: 12, seconds: 40, between: [-34, -18], hears: ['the race', "the race's own water", 'the fall'], never: ['the market'] }),
+  },
+  'the-deep': {
+    wall: inTheDeep('over the edge at dusk, eight metres down', [20, -9, 4], { hour: 18, between: [-34, -16], hears: ['the reef crackles', 'the swell overhead', 'a snap by itself', "one's heart, slow"], never: ['the air in a bell', 'the long hum asks'] }),
+    pens: inTheDeep('by the pens', [56, -11, -36], { hour: 11, between: [-38, -18], hears: ['fish that bite the coral', 'the reef crackles'], never: ['drops in a bell'] }),
+    street: inTheDeep('the deep street, by the net mender', [-20, -22, 8], { hour: 11, seconds: 80, between: [-40, -18], hears: ["one's heart, slower", 'the net mender hums, and all pull', "the water's own body"], never: ["the waves' laps overhead"] }),
+    current: inTheDeep('in the current', [30, -30, 10], { hour: 14, wind: 0.95, between: [-38, -16], hears: ['the current', "the current in one's ears"] }),
+    bell: inTheDeep('up into a bell of air', [13.2, -38.6, 0.62], { hour: 11, dry: 1, gone: (t) => t, between: [-40, -18], hears: ["the water runs off one's head", 'and in', 'the air in a bell', 'drops in a bell', "one's breath in a bell, in"], never: ['the current', "one's heart, slower"] }),
   },
 };

@@ -2407,7 +2407,7 @@ for(;(aS<fW.sounds.length);(aS=(aS + 1|0))){let an=$at(fW.sounds,aS);
 if((an.walks !=null)){continue;
 }let gi=fW.clips.get(an.clip);
 if(!Number.isNaN(an.when)){let bS;let gj=(($12=u.evening,($12 !=null&&((bS=$12),true)))?(bS - an.when):(-Infinity));
-if(((gj>(-0.25))&&(gj<$at($at(gi.takes,0),1)))){fY(aS,0,($13=new _11(),($13.k=BigInt(u.jumps)),($13.start=(u.clock - gj)),($13.pitch=1),($13.loud=1),$13),1);
+if(((gj>(-0.25))&&(gj<$at($at(gi.takes,0),1)))){fY(aS,0,($13=new _11(),($13.k=BigInt(u.jumps)),($13.start=(u.clock - gj)),($13.pitch=1),($13.loud=1),$13),_4x(an,u));
 }continue;
 }
 let gk=((an.high !=null)?_4s(an.high,$at(fO,1)):1);

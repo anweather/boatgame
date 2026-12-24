@@ -5,6 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DeepHearing$ } from '../../deep-by-ear/page/hearing.js';
 import { made } from './made.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../../..'), sounds = join(root, 'unity/Assets/Resources/TownSound'), read = (f) => JSON.parse(readFileSync(f, 'utf8'));
@@ -43,20 +44,35 @@ function pageClips(page) {
   return whole;
 }
 
-const shown = (at) => JSON.parse(execFileSync('git', ['show', at], { cwd: root, maxBuffer: 1 << 28 }).toString()), kepts = new Map();
+const shown = (at) => (at.startsWith('tools/') ? read(join(root, at)) : JSON.parse(execFileSync('git', ['show', at], { cwd: root, maxBuffer: 1 << 28 }).toString())), kepts = new Map();
 
 function keptOf(branch) {
   if (!kepts.has(branch)) {
-    const { parts, clips } = shown(`origin/${branch}:clips.json`), whole = {};
-    for (let i = 0; i < (parts ?? 2); i++) Object.assign(whole, shown(`origin/${branch}:clips-${i}.json`));
-    kepts.set(branch, { list: clips ?? shown(`origin/${branch}:clips.json`), whole });
+    const from = branch.startsWith('tools/') ? `${branch}/` : `origin/${branch}:`, { parts, clips } = shown(`${from}clips.json`), whole = {};
+    for (let i = 0; i < parts; i++) Object.assign(whole, shown(`${from}clips-${i}.json`));
+    kepts.set(branch, { list: clips, whole });
   }
   return kepts.get(branch);
 }
 
 const Diagonal = Math.SQRT1_2, inTheHall = ([x, y, z]) => [-108 + (x - 309.5 - (z - 50)) * Diagonal, y, -58 + (x - 309.5 + z - 50) * Diagonal].map((v) => +v.toFixed(2));
 
-const placed = ({ ways, ...s }) => (ways ? { ...s, ...(s.at ? { at: s.at.map(inTheHall) } : {}), ...(s.line ? { line: s.line.map(inTheHall) } : {}) } : s);
+const places = existsSync(join(here, 'the-deep-places.json')) ? read(join(here, 'the-deep-places.json')) : null, turned = ([x, y, z]) => [-x || 0, y, -z || 0], round3 = (v) => +v.toFixed(3);
+const Dusk = 18.5, heart = (from, to) => (d) => DeepHearing$.Heart(d) * Math.max(0, Math.min(1, (d - from) / 4)) * Math.max(0, Math.min(1, (to - d) / 4)), byDepth = { body: DeepHearing$.Body, swell: DeepHearing$.Swell, laps: DeepHearing$.Laps, rain: DeepHearing$.Rain, crackle: (d) => DeepHearing$.Crackle(d, Dusk, 0), 'the heart above': heart(4, 22), 'the heart below': heart(18, 200) };
+
+function deep({ homes, greets, pens, edge, ship, depth, crackles, ...s }) {
+  const lived = places.homes.filter((h) => !['Stall', 'Bell', 'Skull'].includes(h.kind)), at = homes ? homes.map((who) => places.homes.find((h) => h.who === who).at) : greets !== undefined ? lived.filter((_, i) => i % 10 === greets).map((h) => h.at) : pens ? places.pens : ship ? [places.ship] : null;
+  if (at) s.at = at.map(turned);
+  if (edge) s.line = places.edge.map(turned);
+  if (depth) s.high = [...Array.from({ length: 31 }, (_, i) => 60 - 2 * i).map((d) => [-d || 0, round3(byDepth[depth](d))]), [0.3, 0]];
+  if (s.high?.some(([, v]) => Number.isNaN(v))) throw new Error(`"${s.name}" has a depth without a share`);
+  if (crackles) s.hours = Array.from({ length: 24 }, (_, h) => [h, round3(DeepHearing$.Crackle(0, h, 0))]);
+  return s;
+}
+
+const placed = (s) => (s.deep ? deep((({ deep: _, ...rest }) => rest)(s)) : laidOut(s));
+
+const laidOut = ({ ways, ...s }) => (ways ? { ...s, ...(s.at ? { at: s.at.map(inTheHall) } : {}), ...(s.line ? { line: s.line.map(inTheHall) } : {}) } : s);
 
 function lay(place) {
   const plan = read(join(here, `${place}.json`)), work = mkdtempSync(join(tmpdir(), 'in-play-')), clips = {}, list = [], cap = read(join(sounds, 'cap-landing.json')).clips;

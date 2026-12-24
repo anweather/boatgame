@@ -47,11 +47,17 @@ const bearing = (list, hour) => {
 
 const straight = (ear, at) => [Math.hypot(...at.map((v, i) => v - ear[i])), 0.05, 1, ...at];
 
+export function deepComes(ear, faces, at, dry) {
+  const to = at.map((v, i) => v - ear[i]), metres = Math.hypot(...to), dull = dry ? 0.8 : Math.min(1, Math.max(0, Math.log((700 + 1800 * Math.exp(-metres / 25)) / 16000) / Math.log(450 / 16000))), yaw = (faces * Math.PI) / 180, side = metres > 0.05 ? (0.3 * (to[0] * Math.cos(yaw) - to[2] * Math.sin(yaw))) / metres : 0, on = Math.sqrt(1 - side * side), far = Math.max(metres, 1);
+  return [metres, dull, 10 ** ((12 * dull + (dry ? -29 : 0)) / 20), ear[0] + (Math.cos(yaw) * side + Math.sin(yaw) * on) * far, ear[1], ear[2] + (-Math.sin(yaw) * side + Math.cos(yaw) * on) * far];
+}
+
 export function nowOf(list, spot, clock, t) {
-  const { hour = 12, wet = 0, grey = 0, lit = 0, light = null, stirred = 0, gone = null, wind = null, over = 0, close = 0, comes = null } = spot, at = (v) => (typeof v === 'function' ? v(t) : v);
+  const { hour = 12, wet = 0, grey = 0, lit = 0, light = null, stirred = 0, gone = null, wind = null, over = 0, close = 0, comes = null, listens = null } = spot, at = (v) => (typeof v === 'function' ? v(t) : v);
   return Object.assign(TownNow$.fresh(), {
     clock, hour, wet, grey: at(grey), lit: at(lit), light: at(light), stirred: at(stirred), evening: at(gone), over: at(over), close: at(close),
     ...(comes ? { comes: ([x, y, z]) => at(comes)[`${x} ${y} ${z}`] ?? (light ? straight(typeof spot.ear === 'function' ? spot.ear(t) : spot.ear, [x, y, z]) : null) } : {}),
+    ...(listens ? { comes: (p) => deepComes(typeof spot.ear === 'function' ? spot.ear(t) : spot.ear, spot.faces, p, listens.dry) } : {}),
     ...(!list.wind && wind !== null ? { air: at(wind) } : {}),
     ...(list.wind && wind !== null ? { air: TownHearing$.ShareAt(list.wind.day, hour) * at(wind) * TownHearing$.WindAt(clock), from: bearing(list, hour) } : {}),
   });

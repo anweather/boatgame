@@ -18,7 +18,7 @@ public class CitiesHeardTests
 
     static TownSounds Of(string place) => TownSounds.Read(File.ReadAllText(Path.Combine(Kept, place + ".json")));
 
-    static readonly TownSounds Peak = Of("peak-hanging"), Hollow = Of("hollow");
+    static readonly TownSounds Peak = Of("peak-hanging"), Hollow = Of("hollow"), Deep = Of("the-deep");
 
     static double Loud(TownSounds town, string name, double[] ear, TownNow now) => TownHearing.Heard(town, new TownShape(), ear, now).Where(v => town.sounds[v.sound].name == name).Select(v => v.loud).DefaultIfEmpty(0.0).Max();
 
@@ -27,7 +27,7 @@ public class CitiesHeardTests
     {
         Assert.IsNotNull(Peak.windByDay);
         Assert.IsNotNull(Peak.windFrom);
-        foreach (var town in new[] { Peak, Hollow })
+        foreach (var town in new[] { Peak, Hollow, Deep })
         {
             foreach (var s in town.sounds) Assert.IsTrue(town.clips.ContainsKey(s.clip), s.name);
             foreach (var c in town.clips.Values) FileAssert.Exists(Path.Combine(Kept, c.file));
@@ -132,6 +132,28 @@ public class CitiesHeardTests
         foreach (var i in into) Assert.That(gone.Where(g => g.start > i.start).Min(g => g.start) - i.start, Is.InRange(1.2, 2.2));
         now.close = 0.0;
         Assert.IsEmpty(TownHearing.Strokes(Hollow, Of("one's own breath, in"), 0, 1000.0, 1100.0, now));
+    }
+
+    [Test]
+    public void GoingIntoABellAndOutOfItIsHeard()
+    {
+        List<string> At(double close, double? since) => TownHearing.Heard(Deep, new TownShape(), new double[] { 0, -20, 0 }, new TownNow { clock = 300.0 + (since ?? 0.0), hour = 11.0, close = close, evening = since }).Select(v => Deep.sounds[v.sound].name).ToList();
+        CollectionAssert.Contains(At(1.0, 0.1), "the water runs off one's head");
+        CollectionAssert.Contains(At(1.0, 1.2), "and in");
+        CollectionAssert.DoesNotContain(At(1.0, 0.1), "the water shuts over one");
+        CollectionAssert.Contains(At(0.0, 0.1), "the water shuts over one");
+        CollectionAssert.DoesNotContain(At(0.0, 0.1), "the water runs off one's head");
+        CollectionAssert.DoesNotContain(At(1.0, null), "the water runs off one's head");
+        CollectionAssert.Contains(At(1.0, null), "the air in a bell");
+        CollectionAssert.DoesNotContain(At(0.0, null), "the air in a bell");
+    }
+
+    [Test]
+    public void OnesHeartHurriesOnlyAsTheBreathEnds()
+    {
+        int hurried = Deep.sounds.FindIndex(s => s.name == "one's heart, when the breath ends");
+        Assert.IsEmpty(TownHearing.Strokes(Deep, hurried, 0, 100.0, 130.0, new TownNow { hour = 11.0 }));
+        Assert.Greater(TownHearing.Strokes(Deep, hurried, 0, 100.0, 130.0, new TownNow { hour = 11.0, stirred = 1.0 }).Count, 40);
     }
 
     [Test]

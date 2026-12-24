@@ -324,7 +324,7 @@ public static class TownHearing
             if (!double.IsNaN(s.when))
             {
                 double into = now.evening is { } gone ? gone - s.when : double.NegativeInfinity;
-                if (into > -Ahead && into < clip.takes[0][1]) Add(i, 0, new TownStroke { k = now.jumps, start = now.clock - into, pitch = 1.0, loud = 1.0 }, 1.0);
+                if (into > -Ahead && into < clip.takes[0][1]) Add(i, 0, new TownStroke { k = now.jumps, start = now.clock - into, pitch = 1.0, loud = 1.0 }, Comes(s, now));
                 continue;
             }
             double there = s.high != null ? Along(s.high, ear[1]) : 1.0;
