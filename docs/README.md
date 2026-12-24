@@ -47,6 +47,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/home-from-afar/` | Home and the other islands from the sea, near shape and far shape from the same eye (#1709): a number for the same island, before and after in three lights, the hand-over, what is left |
 | `design/studies/homes-fall-and-palms/` | Home's waterfall over its ledges, its pool and stream, the palms and the thin plants (#1709): before and after in four lights, what it costs by count, what strangers said |
 | `design/studies/leaves-at-home/` | Every plant of home cut from sheets of leaves with a drawn edge (#1709): before and after in four lights, what it costs by count, what strangers said |
+| `design/studies/hollow-in-the-game/` | The city in the cave by the game's own code and shaders beside its web page: what is lost and won, what it costs, what the game has none of: `-hollow` |
 | `design/studies/dark-places/` | A cave, a home and the ship's hold as dark as they are, a torch's shadow, and the hollow with its lamps and beam: `-dark-places` |
 | `design/studies/373-the-chair-in-the-game/` | The chair in the Light in the game (`-the-chair`): one command for a builder with Unity, what to look at, its moments beside the page's |
 | `design/studies/389-hold-the-rope-in-the-game/` | Hold the rope in the game (`-hold-the-rope`): one command for a builder with Unity, what to look at, its moments beside the page's |

@@ -24,6 +24,34 @@ public static class HollowCounted
         return FormattableString.Invariant($"thousands of triangles: rock {rock / 1000}, from far {far / 1000}, under the lake {bed / 1000}; town {near / 1000}, its small things {rooms / 1000}, what glows {glows / 1000}, from far {plain / 1000}, stood on {solid / 1000}; {k.rock.Count} cubes of rock, {k.cells.Count} cells; on the graphics card {Bytes(k) / 1e6:0} MB, for standing {Solid(k) / 1e6:0} MB before cooking");
     }
 
+    public const float SeenFrom = 20f / 255f, Stone = 0.3f, HalfTurned = 0.5f;
+
+    public static float Shown(DarkBox box, Vector3 foot)
+    {
+        Laid eye = box.At(foot + Vector3.up * 1.62f), ground = box.At(foot + Vector3.up * 0.8f);
+        float opens = EyeOpens.Wanted(1f, eye.sky, LaidLight.Bright(eye.Lamps) / 3f * HollowLaying.LampsWeigh, HollowLaying.EyeOpensTo);
+        return Mathf.Pow(EyeOpens.Sunk(ground.Lamps.x * HalfTurned * Stone * opens, HollowLaying.Blackness), 1f / 2.2f);
+    }
+
+    public static (int metres, int dark, string darkest) Walked(HollowKept k)
+    {
+        int metres = 0, dark = 0;
+        var worst = new Dictionary<string, int>();
+        foreach (var way in HollowPlan.Ways)
+            for (int i = 1; i < way.at.Length; i++)
+            {
+                int many = Mathf.Max(1, Mathf.RoundToInt((way.at[i] - way.at[i - 1]).magnitude));
+                for (int m = 0; m < many; m++)
+                {
+                    metres++;
+                    if (Shown(k.box, Vector3.Lerp(way.at[i - 1], way.at[i], (m + 0.5f) / many)) >= SeenFrom) continue;
+                    dark++;
+                    worst[way.name] = worst.GetValueOrDefault(way.name) + 1;
+                }
+            }
+        return (metres, dark, string.Join(", ", worst.OrderByDescending(w => w.Value).Take(5).Select(w => $"{w.Key} {w.Value}")));
+    }
+
     public static long Bytes(HollowKept k) => k.rock.Sum(p => (p.near.at.Length + p.far.at.Length) * (long)RockCorner + (p.near.tris.Length + p.far.tris.Length) * 2L) + k.cells.Sum(c => Lots(c).Sum(l => l.shape.vertices.Count * (long)KitCorner + l.shape.triangles.Count * (l.shape.vertices.Count > 65000 ? 4L : 2L))) + (k.box?.Count ?? 0) * (long)DarkBox.BytesACell;
 
     public static long Solid(HollowKept k) => k.rock.Sum(p => (p.near.at.Length + p.bed.at.Length) * 12L + (p.near.tris.Length + p.bed.tris.Length) * 2L) + k.cells.Sum(c => c.town.solid.Length * 12L + c.town.solidTriangles.Length * 4L);

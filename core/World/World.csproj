@@ -1108,7 +1108,7 @@
     <Compile Include="$(Game)City/Game/Peak/RopeLines.cs" Link="Game/City/Game/Peak/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Peak/RopeShapes.cs" Link="Game/City/Game/Peak/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Peak/RopeSpeaks.cs" Link="Game/City/Game/Peak/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)City/Game/Hollow/HollowDress.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Hollow/HollowWardrobe.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowKept.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowLaying.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowRock.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />

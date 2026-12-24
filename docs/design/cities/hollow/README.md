@@ -1,6 +1,6 @@
 # The city in the hollow (`hollow`)
 
-Describes: `LandPlan/Hollow/` (`HollowPlan`, `HollowSites`, `HollowSolid`, `HollowSun`: plain sums, nothing raises them in the game yet) and its page, `tools/hollow-page/` (brief 313). All of it is proposed, for the
+Describes: `LandPlan/Hollow/` (`HollowPlan`, `HollowSites`, `HollowSolid`, `HollowSun`: plain sums; raised in the game behind `-hollow`, `unity/docs/hollow.md`) and its page, `tools/hollow-page/` (brief 313). All of it is proposed, for the
 owner to keep or change. The way in is brief 314's, its sounds are brief 320's.
 
 ## What it is

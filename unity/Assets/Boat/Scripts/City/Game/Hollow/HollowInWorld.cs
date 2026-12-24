@@ -21,7 +21,7 @@ public sealed class HollowInWorld : MonoBehaviour
     sealed class Opened
     {
         public HollowKept city;
-        public TownFolkMade[] folk;
+        public TownFolkMade[][] folk;
     }
 
     static Task<Opened> opening;
@@ -68,7 +68,8 @@ public sealed class HollowInWorld : MonoBehaviour
     static Opened Open(string file)
     {
         var city = HollowKept.Read(file, () => GameClock.WorkerSeconds);
-        return new Opened { city = city, folk = city.folk.Select(f => new TownFolkMade(HollowDress.Place, ChairInPlay.On ? f.Where(p => !HollowLaying.InTheCrowd(p.who.number)).ToArray() : f)).ToArray() };
+        IReadOnlyList<TownPerson> There(IReadOnlyList<TownPerson> all) => ChairInPlay.On ? all.Where(p => !HollowLaying.InTheCrowd(p.who.number)).ToArray() : all;
+        return new Opened { city = city, folk = city.folk.Select(f => HollowLaying.Parted(There(f)).Select(p => new TownFolkMade(city.wardrobe.place, p)).ToArray()).ToArray() };
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -160,6 +161,7 @@ public sealed class HollowInWorld : MonoBehaviour
         if (laid == null) Raise(at);
         if (laying != null) Lay();
         laid.Cooked();
+        if (laying == null) laid.Comes();
         if (GameClock.Reached(nextLit)) Light(at - Middle);
         KitLevels.FollowTheView();
     }
@@ -171,6 +173,7 @@ public sealed class HollowInWorld : MonoBehaviour
         laidFrom = GameClock.RealFrameTime;
         ladders = city.ladders.ConvertAll(l => new ClimbLine(l.foot + Middle, l.head + Middle, l.faces, l.wide, l.before + Middle, l.past + Middle));
         dark = DarkPlaces.Give(this, () => city.box, p => p - Middle, HollowLaying.Beam);
+        if (dark != null) (dark.opensTo, dark.lampsWeigh, dark.blackness) = (HollowLaying.EyeOpensTo, HollowLaying.LampsWeigh, HollowLaying.Blackness);
         laid = new GameObject("Laid").AddComponent<HollowLaid>();
         laid.transform.SetParent(transform, false);
         laying = laid.Laying(city, opening.Result.folk, eye).GetEnumerator();

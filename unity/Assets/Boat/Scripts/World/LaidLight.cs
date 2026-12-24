@@ -1,4 +1,4 @@
-// The light laid once into a dark place when it is made, on a worker: how much of the sky each corner sees, straight and off the walls; every lamp that stands still, with the shadows of rock and house, in its group; and what the sun's beam throws back at a few moments of its way; each after two bounces; a lamp too faint for a line of sight of its own is taken as half seen, for a thousand of them together light a far wall. The solid's own corners are lit first (their first bounce with them), then any place asked for (Of) gathers from them: a finer skin of the same rock, or the cells of a DarkBox.
+// The light laid once into a dark place when it is made, on a worker: how much of the sky each corner sees, straight and off the walls; every lamp that stands still, with the shadows of rock and house, in its group; and what the sun's beam throws back at a few moments of its way; each after two bounces; a lamp or a heap of them too faint to matter is left out whole: taken as half seen, with no line of sight asked, a thousand of them were a floor of light in every place no lamp reaches. The solid's own corners are lit first (their first bounce with them), then any place asked for (Of) gathers from them (a corner in a pit of the rock may be lit from a little way out of it, LaidPlace.clear): a finer skin of the same rock, or the cells of a DarkBox.
 using System;
 using UnityEngine;
 
@@ -18,6 +18,7 @@ public sealed class LaidPlace
 {
     public Vector3[] at, way, white;
     public int[] tris;
+    public float[] clear;
     public LaidLamp[] lamps = Array.Empty<LaidLamp>();
     public LaidHole[] holes = Array.Empty<LaidHole>();
     public Func<Vector3, bool> indoors;
@@ -67,7 +68,7 @@ public struct Laid
 public sealed class LaidLight
 {
     const int Part = 256, SpotPoints = 9, HolePoints = 3;
-    public const float Dull = 1.5e-4f, FaintSeen = 0.55f, Off = 0.03f, WholeWithin = 34f, HeapWide = 11f, LampWide = 0.05f, SpotWide = 5f, BrightestBounce = 3f;
+    public const float Dull = 5e-4f, Off = 0.03f, WholeWithin = 34f, HeapWide = 11f, LampWide = 0.05f, SpotWide = 5f, BrightestBounce = 3f;
 
     sealed class Heap
     {
@@ -119,7 +120,7 @@ public sealed class LaidLight
                 sum[corner] += (middle - place.at[corner]).normalized;
             }
         }
-        for (int i = 0; i < sum.Length; i++) sum[i] = place.at[i] + (sum[i].magnitude > 0.2f ? sum[i].normalized * Off : Vector3.zero);
+        for (int i = 0; i < sum.Length; i++) sum[i] = place.at[i] + (sum[i].magnitude > 0.2f ? sum[i].normalized * Off : Vector3.zero) + place.way[i] * (place.clear?[i] ?? 0f);
         return sum;
     }
 
@@ -128,9 +129,8 @@ public sealed class LaidLight
         var twice = new Laid[place.at.Length];
         Each(twice.Length, (i, sum) => twice[i] = Gathered(starts[i], place.way[i], i, sum));
         Even(twice);
-        var soft = (Laid[])straight.Clone();
-        LaidSoft.Even(place.at, place.way, place.tris, place.lamps, place.softened, soft);
-        Each(twice.Length, (i, sum) => twice[i] = Both(soft[i], twice[i], sum));
+        Each(twice.Length, (i, sum) => twice[i] = Both(straight[i], twice[i], sum));
+        LaidSoft.Even(place.at, place.way, place.tris, place.lamps, place.softened, twice);
         return twice;
     }
 
@@ -139,8 +139,8 @@ public sealed class LaidLight
         var all = new Laid[at.Length];
         Vector3 Way(int i) => way == null ? Vector3.zero : way[i];
         Each(all.Length, (i, sum) => all[i] = Straight(at[i], Way(i), sum));
-        if (tris != null) LaidSoft.Even(at, way, tris, place.lamps, place.softened, all);
         Each(all.Length, (i, sum) => all[i] = Both(all[i], Gathered(at[i], Way(i), i, sum), sum));
+        if (tris != null) LaidSoft.Even(at, way, tris, place.lamps, place.softened, all);
         return all;
     }
 
@@ -249,13 +249,8 @@ public sealed class LaidLight
         float far2 = to.sqrMagnitude, far = Mathf.Sqrt(far2), faces = round ? 1f : Vector3.Dot(to, way) / Mathf.Max(far, 1e-4f);
         if (faces <= 0f) return;
         var lit = colour * (faces / (far2 + LampWide));
+        if (Bright(lit) < Dull) return;
         var toward = to / Mathf.Max(far, 1e-4f);
-        if (Bright(lit) < Dull)
-        {
-            sum.Add(lamp.group, lit * FaintSeen);
-            sum.way += toward * (Bright(lit) * FaintSeen);
-            return;
-        }
         if (far > lamp.clear + 0.02f && !tree.Free(from, toward, far - lamp.clear, sum.stack)) return;
         sum.Add(lamp.group, lit);
         sum.way += toward * Bright(lit);

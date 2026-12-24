@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The city in the hollow kept whole in a file for play (-hollow), so the game works nothing of it out: its rock and its town as they are drawn and stood on, the light laid on every corner of both, the box of light for what moves, from where its lake is seen, its ladders and its people; written as parts read apart on the workers, by the same writers as any kept town (TownPacked, TownCellKept, TownFile). The core's `hollow-keep <file>` writes it.
+// The city in the hollow kept whole in a file for play (-hollow), so the game works nothing of it out: its rock and its town as they are drawn and stood on, the light laid on every corner of both, the box of light for what moves, from where its lake is seen, its ladders, its people and their clothes; written as parts read apart on the workers, by the same writers as any kept town (TownPacked, TownCellKept, TownFile). The core's `hollow-keep <file>` writes it.
 public sealed class HollowCell
 {
     public TownCell town;
@@ -33,7 +33,7 @@ public sealed class HollowCell
 
 public sealed class HollowKept
 {
-    public const int Format = 1, Hours = TownKept.Hours;
+    public const int Format = 2, Hours = TownKept.Hours;
     const string Says = "boat hollow";
     const int Head = 0, Folk = 1, Box = 2, First = 3, PerRock = 5, PerCell = TownCellKept.Splits + 1;
 
@@ -42,6 +42,7 @@ public sealed class HollowKept
     public List<string> looks = new();
     public List<ClimbLine> ladders = new();
     public IReadOnlyList<TownPerson>[] folk;
+    public HollowWardrobe wardrobe;
     public DarkBox box;
     public LakeSeen lake;
     public string took;
@@ -50,11 +51,12 @@ public sealed class HollowKept
     {
         var looks = cells.SelectMany(c => c.town.parts).SelectMany(p => p).Select(s => s.look).Distinct().OrderBy(l => l, StringComparer.Ordinal).ToList();
         var number = Enumerable.Range(0, looks.Count).ToDictionary(i => looks[i]);
-        var parts = new byte[First + rock.Count * PerRock + cells.Count * PerCell][];
+        var parts = new byte[First + rock.Count * PerRock + cells.Count * PerCell + (wardrobe != null ? 1 : 0)][];
         LowWork.For(0, parts.Length, i =>
         {
             int r = i - First, c = r - rock.Count * PerRock;
-            if (c >= 0 && c % PerCell == PerCell - 1) parts[i] = LaidKept.Packed(Lights(cells[c / PerCell]).ToArray());
+            if (c == cells.Count * PerCell) parts[i] = wardrobe.Kept;
+            else if (c >= 0 && c % PerCell == PerCell - 1) parts[i] = LaidKept.Packed(Lights(cells[c / PerCell]).ToArray());
             else if (c < 0 && r >= 0 && r % PerRock >= 3) parts[i] = LaidKept.Packed((r % PerRock == 3 ? rock[r / PerRock].near : rock[r / PerRock].far).light);
             else
             {
@@ -155,7 +157,8 @@ public sealed class HollowKept
         LowWork.For(0, order.Length, k =>
         {
             int i = order[k], r = i - First, c = i - cellsFrom;
-            if (i == Folk) kept.folk = TownFolkKept.Read(Open(i));
+            if (c == kept.cells.Count * PerCell) kept.wardrobe = new HollowWardrobe(all.AsSpan(from[i], long_[i]).ToArray());
+            else if (i == Folk) kept.folk = TownFolkKept.Read(Open(i));
             else if (i == Box) kept.Boxed(Open(i));
             else if (c >= 0 && c % PerCell == PerCell - 1) lights[c / PerCell] = LaidKept.Read(all, from[i], long_[i]);
             else if (c >= 0) TownCellKept.Read(Open(i), kept.cells[c / PerCell].town, c % PerCell, looks);

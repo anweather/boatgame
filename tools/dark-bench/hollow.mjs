@@ -1,4 +1,4 @@
-// The city in the cave as the game would draw it (-hollow), without Unity: from its kept file, the meshes the game shows from an eye (core/Islands `hollow-pictured`), its rock by BrokenCliff.shader, its houses, lamps and people by Kit.shader, its lake by StillWater.shader over the hall drawn once more under it, its beam by DarkBeam.shader, all as they stand with DARK_PLACES, the picture by the game's tone curve with its eye opened as far as the game opens it. Usage: node tools/dark-bench/hollow.mjs <hollow.town> <folder> [--only 1,4] [--size 1280x720] [--opens 3] [--views tools/hollow-page/views.json]
+// The city in the cave as the game would draw it (-hollow), without Unity: from its kept file, the meshes the game shows from an eye (core/Islands `hollow-pictured`), its rock by BrokenCliff.shader, its houses, lamps and people by Kit.shader, its lake by StillWater.shader over the hall drawn once more under it, its beam by DarkBeam.shader, all as they stand with DARK_PLACES, the picture by the game's tone curve with its eye opened as far as the game opens it. Usage: node tools/dark-bench/hollow.mjs <hollow.town> <folder> [--only 1,4] [--size 1280x720] [--opens 3] [--views tools/hollow-page/views.json] [--count [--shaders <another checkout's root>]]: draws nothing and says what a dot costs, by the branches truly taken (counted.mjs)
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6,11 +6,12 @@ import { Sequence, run, tools } from '../sky-bench/bench.mjs';
 import { linearToRgb, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
 import { basis, materials, painting, seenFrom, seenFromSun } from '../kit-bench/lib.mjs';
 import { cylinder, step } from './bench.mjs';
+import { count } from './counted.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), boat = join(root, 'unity/Assets/Boat'), scripts = join(boat, 'Scripts'), build = join(here, 'build'), out = join(build, 'spv-hollow');
+const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), boat = join(root, 'unity/Assets/Boat'), other = process.argv.indexOf('--shaders'), scripts = join(other > 0 ? resolve(process.argv[other + 1]) : root, 'unity/Assets/Boat/Scripts'), counts = process.argv.includes('--count'), build = join(here, 'build'), out = join(build, `spv-hollow${counts ? '-counted' : ''}${other > 0 ? '-other' : ''}`);
 const dark = [join(here, 'include'), join(here, '../ashore-bench/include'), join(here, '../sky-bench/include'), join(scripts, 'Air/Shaders')];
 const passes = [
-  ['rock', 'Land/Shaders/BrokenCliff.shader', ['DARK_PLACES'], dark], ['lake', 'Air/Shaders/StillWater.shader', [], dark], ['beam', 'Air/Shaders/DarkBeam.shader', [], dark],
+  ['rock', 'Land/Shaders/BrokenCliff.shader', ['DARK_PLACES', '_ROCK_PAVED'], dark], ['lake', 'Air/Shaders/StillWater.shader', [], dark], ['beam', 'Air/Shaders/DarkBeam.shader', [], dark],
   ['kit', 'Materials/Shaders/Kit.shader', ['DARK_PLACES', '_LIGHT_LAYERS'], [join(here, '../kit-bench/include'), join(here, '../sky-bench/include')]],
   ['shadow', 'Materials/Shaders/Kit.shader', [], [join(here, '../kit-bench/include'), join(here, '../sky-bench/include')], 1],
 ];
@@ -20,12 +21,13 @@ function compiled(t) {
   const reflects = {};
   for (const [name, file, words, include, which] of passes) {
     const p = passProgram(readFileSync(join(scripts, file), 'utf8').replaceAll('#include_with_pragmas', '#include'), which ?? 0), src = join(out, `${name}.hlsl`);
-    writeFileSync(src, words.map((w) => `#define ${w} 1\n`).join('') + p.text);
+    writeFileSync(src, words.map((w) => `#define ${w} 1\n`).join('') + p.text.replace('half3 under = ', 'clip(RippleReach(i.positionCS.xy / _ScreenParams.xy, -view, -UNITY_MATRIX_V[2].xyz) - length(i.positionWS - _WorldSpaceCameraPos) + 0.01);\n half3 under = '));
     const dxc = (stage, entry, to) => {
       run(t.dxc, ['-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-fvk-auto-shift-bindings', '-T', `${stage}_6_0`, '-E', entry, ...[...include, dirname(join(scripts, file))].flatMap((i) => ['-I', i]), src, '-Fo', join(out, to)], t.env);
       return JSON.parse(run(t.cross, [join(out, to), '--reflect'], t.env));
     };
-    reflects[name] = { vert: dxc('vs', p.vertex, `${name}.vert.spv`), frag: dxc('ps', p.fragment, `${name}.frag.spv`) };
+    reflects[name] = { rippled: p.text.includes('RippleReach('), vert: dxc('vs', p.vertex, `${name}.vert.spv`), frag: dxc('ps', p.fragment, `${name}.frag.spv`) };
+    if (counts) count(out, name);
   }
   return reflects;
 }
@@ -37,6 +39,25 @@ const floats = (file) => { const b = readFileSync(file); return new Float32Array
 export function linesOf(set, only) {
   const views = set.views.filter((v) => !only || only.some((o) => v.name === o || v.name.split('-')[0] === o));
   return views.map((v) => [v.name, ...(v.eye ?? [0, 0, 0]), ...(v.at ?? [0, 0, 1]), v.fov ?? 62, v.moment ? 'chair' : v.hour].join(' '));
+}
+
+function overlaid(lit, laked) {
+  if (laked) for (let i = 0; i < lit.length; i += 4) if (laked[i + 3] > 0.5) for (let c = 0; c < 3; c++) lit[i + c] = laked[i + c];
+  return lit;
+}
+
+function told(v, seq) {
+  const lit = seq.read(`${v.name}-lit.f32`), laked = v.lake ? seq.read(`${v.name}-laked.f32`) : null, beamed = v.open > 0 ? seq.read(`${v.name}-beam.f32`) : null, n = lit.length / 4;
+  let sums = 0, reads = 0, lake = 0, wet = 0, most = 0;
+  for (let i = 0; i < lit.length; i += 4) {
+    const water = laked && laked[i + 3] > 0.5 ? laked[i] : 0, own = lit[i] + water + (beamed ? beamed[i] : 0);
+    sums += own;
+    reads += lit[i + 1] + (water ? laked[i + 1] : 0) + (beamed ? beamed[i + 1] : 0);
+    lake += water;
+    wet += water ? 1 : 0;
+    most = Math.max(most, own);
+  }
+  console.log(`${v.name}: ${Math.round(sums / n)} instructions and ${(reads / n).toFixed(1)} texture reads a dot, ${most} at the dearest; the lake ${wet ? Math.round(lake / wet) : 0} on each of its own dots, ${((100 * wet) / n).toFixed(0)}% of the picture`);
 }
 
 function bloomed(px, w, h) {
@@ -60,7 +81,7 @@ function bloomed(px, w, h) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) px[(y * w + x) * 4 + c] += 0.35 * soft[(Math.min(sh - 1, Math.floor(y / down)) * sw + Math.min(sw - 1, Math.floor(x / down))) * 3 + c];
 }
 
-export function draw(file, folder, lines, [width, height], given) {
+export function draw(file, folder, lines, [width, height], given, black) {
   const t = tools(), reflects = compiled(t), work = join(build, `run-${process.pid}`), seq = new Sequence(work, out), said = join(work, 'eyes.txt'), laid = materials(boat);
   seq.known = new Set();
   try {
@@ -94,7 +115,7 @@ export function draw(file, folder, lines, [width, height], given) {
       const g = {
         unity_MatrixVP: seen.clip, unity_MatrixV: [0, 1, 2].flatMap((c) => [right[c], up[c], -forward[c], 0]).concat([0, 0, 0, 1]), _WorldSpaceCameraPos: v.eye, _ScreenParams: [W, H, 1 + 1 / W, 1 + 1 / H],
         _BenchSunWay: [...v.toSun, 0], _BenchSunLight: [...sun, 1], _BenchHarmonics: [0.55, 0.75, 1, 0, ...Array(32).fill(0)], _BenchSkyMean: [0.55, 0.75, 1, 0], _BenchShadowTo: [0, 0, 0, 0], _Air: [1 / 5000, 0, 0, 0], _FarHaze: Array(1024).fill(0.6), unity_FogColor: [0.6, 0.7, 0.8, 1], _WorldShape: [0, 0, 1, 0],
-        _RockOld: h.rock.old, _RockDark: h.rock.dark, _RockFresh: h.rock.fresh, _RockSoft: h.rock.soft, _RockTurf: h.rock.turf, _RockBand: [0, 1, 0, 0], _RockPlace: [0, 0, 0, 0], _SeaLevel: -60, _SeaUnder: 0, _EffectTime: 3,
+        _RockOld: h.rock.old, _RockDark: h.rock.dark, _RockFresh: h.rock.fresh, _RockSoft: h.rock.soft, _RockTurf: h.rock.turf, _RockBand: [0, 1, 0, 0], _RockPlace: [0, 0, 0, 0], _SeaLevel: -60, _SeaUnder: 0, _EffectTime: 3, _EffectLoop: 600, _ZBufferParams: [0, 0, 0, 0],
         _DarkToBox: [over(0), 0, 0, 0, 0, over(1), 0, 0, 0, 0, over(2), 0, ...h.box.low.map((q, k) => -q * over(k)), 1], _DarkCell: [...h.box.size.map((q, k) => (0.8 * q) / h.box.cells[k]), 1], _DarkGroups: Array(128).fill(v.burn), _DarkEye: [v.sky, 0, 0, 0], _DarkHaze: [...air, 0], _DarkMoments: v.weights,
         _DarkMouth: [...v.mouth, v.radius], _DarkToSun: [...v.toSun, v.open], _BeamDust: [0.0032, 220, 0.06, 0.5], _HandLamps: 0, _BaseMap_ST: [1, 1, 0, 0], _BaseColor: [1, 1, 1, 1], _CanopyBurns: [v.burn, 0, 0, 0], _MainLightWorldToShadow: Array(80).fill(0), _BenchOcclusion: [0, 0.25, 0, 0], _BenchLayer: 1, _DetailNormalMapScale: 1, _BenchHaze: [0, 0, 0, 0],
       };
@@ -104,26 +125,33 @@ export function draw(file, folder, lines, [width, height], given) {
       seq.target(lit, W, H);
       if (shades) v.town.filter((d) => d.count && !d.glows).forEach((d, k) => step(seq, reflects, 'shadow', { globals: { ...g, unity_MatrixVP: shade.clip, _ShadowBias: [-0.012, -0.012, 0, 0] }, depth: 'shade', wipe: k ? [] : [['shade', [0, 0, 0, 0]]], draw: { mesh: `town${v.name}`, first: d.first, count: d.count } }));
       const rocks = v.rock.reduce((n, d) => n + d.count, 0);
-      step(seq, reflects, 'rock', { globals: g, images, outputs: [lit], depth: 'deep', wipe: [[lit, [0.55, 0.75, 1, 1]], ['deep', [0, 0, 0, 0]]], draw: { mesh: `rock${v.name}`, count: rocks } });
+      step(seq, reflects, 'rock', { globals: g, images, outputs: [lit], depth: 'deep', wipe: [[lit, counts ? [0, 0, 0, 1] : [0.55, 0.75, 1, 1]], ['deep', [0, 0, 0, 0]]], draw: { mesh: `rock${v.name}`, count: rocks } });
       for (const d of v.town) {
         if (!d.count) continue;
         const base = d.paint === 'folk' || d.paint === 'chair' ? `${d.paint}${v.name}` : d.paint.includes('|') ? 'palette' : painted.get(d.paint);
         step(seq, reflects, 'kit', { globals: { ...g, _Smoothness: laid[d.smooth].smoothness, _KitGlow: [d.glows, 0, 0, 0] }, images: { ...images, _BaseMap: base }, outputs: [lit], depth: 'deep', draw: { mesh: `town${v.name}`, first: d.first, count: d.count, cull: true } });
       }
-      if (v.lake) step(seq, reflects, 'lake', { globals: g, images, outputs: [lit], depth: 'deep', over: true, draw: { mesh: 'lake', count: 6 } });
+      seq.target(`${v.name}laked`, W, H);
+      if (v.lake) step(seq, reflects, 'lake', { globals: g, images: { ...images, _CameraOpaqueTexture: lit }, outputs: [`${v.name}laked`], ...(reflects.lake.rippled ? {} : { depth: 'deep' }), wipe: [[`${v.name}laked`, [0, 0, 0, 0]]], draw: { mesh: 'lake', count: 6 } });
       seq.target(`${v.name}beamed`, W, H);
       if (v.open > 0) step(seq, reflects, 'beam', { globals: g, images, outputs: [`${v.name}beamed`], wipe: [[`${v.name}beamed`, [0, 0, 0, 0]]], draw: { mesh: 'beam', count: beam } });
       seq.lines.push(`save ${lit} ${v.name}-lit.f32`);
+      if (v.lake) seq.lines.push(`save ${v.name}laked ${v.name}-laked.f32`);
       if (v.open > 0) seq.lines.push(`save ${v.name}beamed ${v.name}-beam.f32`);
     }
     seq.run(t);
+    if (counts) return h.views.map((v) => told(v, seq));
     mkdirSync(folder, { recursive: true });
     for (const v of h.views) {
-      const lit = seq.read(`${v.name}-lit.f32`), beamed = v.open > 0 ? seq.read(`${v.name}-beam.f32`) : null, small = new Float32Array(width * height * 4), opens = given ?? v.opens, knee = tone._ToneKnee ?? 0.75, spread = tone._ToneWhiteSpread ?? 0.6;
+      const lit = overlaid(seq.read(`${v.name}-lit.f32`), v.lake ? seq.read(`${v.name}-laked.f32`) : null), beamed = v.open > 0 ? seq.read(`${v.name}-beam.f32`) : null, small = new Float32Array(width * height * 4), opens = given ?? v.opens, knee = tone._ToneKnee ?? 0.75, spread = tone._ToneWhiteSpread ?? 0.6;
       for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) for (let c = 0; c < 3; c++) {
         let sum = 0;
         for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const at = ((y * 2 + j) * W + x * 2 + i) * 4 + c; sum += Math.min(lit[at] + (beamed ? beamed[at] : 0), 12); }
         small[(y * width + x) * 4 + c] = (sum / 4) * opens;
+      }
+      for (let i = 0; i < small.length; i += 4) {
+        const dim = Math.max(small[i], small[i + 1], small[i + 2]), sunk = dim / Math.max(dim + (black ?? h.blackness), 1e-5);
+        for (let c = 0; c < 3; c++) small[i + c] *= sunk;
       }
       bloomed(small, width, height);
       for (let i = 0; i < small.length; i += 4) {
@@ -139,11 +167,11 @@ export function draw(file, folder, lines, [width, height], given) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2), value = (name, usual) => { const i = args.indexOf(`--${name}`); return i < 0 ? usual : args.splice(i, 2)[1]; };
-  const only = value('only')?.split(','), size = value('size', '960x540').split('x').map(Number), opens = value('opens'), views = value('views', join(here, 'hollow-views.json')), [file, folder] = args;
-  if (!file || !folder) {
+  const args = process.argv.slice(2).filter((a, i, all) => a !== '--count' && a !== '--shaders' && all[i - 1] !== '--shaders'), value = (name, usual) => { const i = args.indexOf(`--${name}`); return i < 0 ? usual : args.splice(i, 2)[1]; };
+  const only = value('only')?.split(','), size = value('size', '960x540').split('x').map(Number), opens = value('opens'), black = value('blackness'), views = value('views', join(here, 'hollow-views.json')), [file, folder] = args;
+  if (!file || (!folder && !counts)) {
     console.error('usage: node tools/dark-bench/hollow.mjs <hollow.town> <folder> [--only 1,4] [--size 1280x720] [--opens 3] [--views file]');
     process.exit(2);
   }
-  draw(file, folder, linesOf(JSON.parse(readFileSync(views, 'utf8')), only), size, opens ? Number(opens) : null);
+  draw(file, folder ?? '', linesOf(JSON.parse(readFileSync(views, 'utf8')), only), size, opens ? Number(opens) : null, black ? Number(black) : null);
 }
