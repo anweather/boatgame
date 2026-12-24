@@ -144,40 +144,12 @@ public static class ViewList
             string key = part.Substring(0, eq), value = part.Substring(eq + 1);
             switch (key)
             {
-                case "storm":
-                {
-                    int at = value.IndexOf('@'), colon = value.IndexOf(':');
-                    if (at < 0 || colon < at) throw new System.FormatException($"{v.name}: storm=<km>@<bearing>:<size>: {value}");
-                    v.storm = true;
-                    v.stormKm = Number(value.Substring(0, at), v.name);
-                    v.stormBearing = Number(value.Substring(at + 1, colon - at - 1), v.name);
-                    v.stormSize = Number(value.Substring(colon + 1), v.name);
-                    break;
-                }
-                case "line":
-                {
-                    int at = value.IndexOf('@'), colon = value.IndexOf(':');
-                    if (at < 0 || (colon >= 0 && colon < at)) throw new System.FormatException($"{v.name}: line=<km>@<bearing>[:<strength>]: {value}");
-                    v.line = true;
-                    v.lineKm = Number(value.Substring(0, at), v.name);
-                    v.lineBearing = Number(colon < 0 ? value.Substring(at + 1) : value.Substring(at + 1, colon - at - 1), v.name);
-                    if (colon >= 0) v.lineStrength = Number(value.Substring(colon + 1), v.name);
-                    break;
-                }
+                case "storm": Storm(v, value); break;
+                case "line": Line(v, value); break;
                 case "linegap": v.lineGap = value != "0"; break;
                 case "linebare": v.lineBare = value != "0"; break;
                 case "flash":
-                case "bolt":
-                {
-                    v.flash = true;
-                    v.bolt = key == "bolt";
-                    if (value == "off") { v.flashOff = true; break; }
-                    int at = value.IndexOf('@');
-                    if (at < 0) throw new System.FormatException($"{v.name}: {key}=<km>@<bearing>|off: {value}");
-                    v.flashKm = Number(value.Substring(0, at), v.name);
-                    v.flashBearing = Number(value.Substring(at + 1), v.name);
-                    break;
-                }
+                case "bolt": Flash(v, key, value); break;
                 case "fog": v.fog = Number(value, v.name); break;
                 case "wind": v.wind = WindLevel(value, v.name); break;
                 case "windto": v.windTo = Number(value, v.name); break;
@@ -213,22 +185,58 @@ public static class ViewList
                 case "aboard": v.aboard = Number(value, v.name); break;
                 case "high": v.high = value != "0"; break;
                 case "front": v.front = Number(value, v.name); break;
-                case "cells":
-                {
-                    var p = value.Split('@');
-                    var q = p.Length == 2 ? p[1].Split(':') : null;
-                    if (q == null || q.Length != 3 || System.Array.IndexOf(ViewSpec.CellDeeds, p[0]) < 0) throw new System.FormatException($"{v.name}: cells=none|fire|wet@<east>:<north>:<seconds>: {value}");
-                    v.cells = p[0];
-                    v.cellsAt = new Vector2(Number(q[0], v.name), Number(q[1], v.name));
-                    v.cellsSeconds = Number(q[2], v.name);
-                    break;
-                }
+                case "cells": Cells(v, value); break;
                 default:
                     if (typeof(WeatherCells.Local).GetField(key) == null) throw new System.FormatException($"{v.name}: no such weather: {key}");
                     v.sky[key] = Number(value, v.name);
                     break;
             }
         }
+    }
+
+    static void Storm(ViewSpec v, string value)
+    {
+        int at = value.IndexOf('@'), colon = value.IndexOf(':');
+        if (at < 0 || colon < at) throw new System.FormatException($"{v.name}: storm=<km>@<bearing>:<size>: {value}");
+        v.storm = true;
+        v.stormKm = Number(value.Substring(0, at), v.name);
+        v.stormBearing = Number(value.Substring(at + 1, colon - at - 1), v.name);
+        v.stormSize = Number(value.Substring(colon + 1), v.name);
+    }
+
+    static void Line(ViewSpec v, string value)
+    {
+        int at = value.IndexOf('@'), colon = value.IndexOf(':');
+        if (at < 0 || (colon >= 0 && colon < at)) throw new System.FormatException($"{v.name}: line=<km>@<bearing>[:<strength>]: {value}");
+        v.line = true;
+        v.lineKm = Number(value.Substring(0, at), v.name);
+        v.lineBearing = Number(colon < 0 ? value.Substring(at + 1) : value.Substring(at + 1, colon - at - 1), v.name);
+        if (colon >= 0) v.lineStrength = Number(value.Substring(colon + 1), v.name);
+    }
+
+    static void Flash(ViewSpec v, string key, string value)
+    {
+        v.flash = true;
+        v.bolt = key == "bolt";
+        if (value == "off")
+        {
+            v.flashOff = true;
+            return;
+        }
+        int at = value.IndexOf('@');
+        if (at < 0) throw new System.FormatException($"{v.name}: {key}=<km>@<bearing>|off: {value}");
+        v.flashKm = Number(value.Substring(0, at), v.name);
+        v.flashBearing = Number(value.Substring(at + 1), v.name);
+    }
+
+    static void Cells(ViewSpec v, string value)
+    {
+        var p = value.Split('@');
+        var q = p.Length == 2 ? p[1].Split(':') : null;
+        if (q == null || q.Length != 3 || System.Array.IndexOf(ViewSpec.CellDeeds, p[0]) < 0) throw new System.FormatException($"{v.name}: cells=none|fire|wet@<east>:<north>:<seconds>: {value}");
+        v.cells = p[0];
+        v.cellsAt = new Vector2(Number(q[0], v.name), Number(q[1], v.name));
+        v.cellsSeconds = Number(q[2], v.name);
     }
 
     public static WeatherCells.Local Sky(ViewSpec v, float humidityIfNone)

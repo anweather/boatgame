@@ -64,7 +64,9 @@ Scripts/Measure/LooseManyTest.cs shared
 Scripts/Measure/CityAbove.cs     middle
 Scripts/Measure/CityChecks.cs    middle
 Scripts/Measure/CityDoorHand.cs  middle
+Scripts/Measure/CityDoorsAway.cs middle
 Scripts/Measure/CityDoorsTwo.cs  middle
+Scripts/Measure/CityHomeDoors.cs middle
 Scripts/Measure/CityPassage.cs   middle
 Scripts/Measure/CityPictured.cs  middle
 Scripts/Measure/CitySailIn.cs    middle
