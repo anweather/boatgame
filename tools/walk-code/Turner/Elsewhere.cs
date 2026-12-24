@@ -169,6 +169,7 @@ public sealed partial class Writer
         if (whose == "char" && name == "IsLetter" && i.Arguments.Length == 1) return $"$letter({Expression(i.Arguments[0].Value)})";
         if (whose == "System.Environment" && name == "GetCommandLineArgs") return "['boat']";
         if (whose is "float" or "double" && name is "IsNaN") return $"Number.isNaN({Expression(i.Arguments[0].Value)})";
+        if (whose is "float" or "double" && name is "IsInfinity") return $"(Math.abs({Expression(i.Arguments[0].Value)}) === Infinity)";
         if (i.Instance == null) return Say(i, m.ToDisplayString());
         string at = Expression(i.Instance);
         if (whose == "Dictionary" && name == "TryGetValue")

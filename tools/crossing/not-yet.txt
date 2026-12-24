@@ -1,5 +1,4 @@
 # The plain files that were here before these lists and did not cross when last tried (tools/crossing/crossing.mjs --whole tries them all again). No new file is written here; the list only grows shorter.
-Air/FarHaze.cs
 Asks/AskPlaces.cs
 Asks/AskToken.cs
 Asks/AsksSaved.cs

@@ -101,6 +101,8 @@ public struct Air
         return a;
     }
 
+    public static float LevelOf(Vector3 light) => 0.2126f * light.x + 0.7152f * light.y + 0.0722f * light.z;
+
     public Air Hazed(Color mean, FarHaze ring)
     {
         var a = this;

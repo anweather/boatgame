@@ -40,6 +40,12 @@ public class SeaByNightTests
     }
 
     [Test]
+    public void ADarkStormFarOffLaysNoStripeAcrossTheSea()
+    {
+        Assert.That(Shader("SeaBlue.hlsl"), Does.Contain("BlueNightOver * max(FarHazeWide(toward)"), "held to the line as a wide eye sees it, not to the one bearing the drop lies on");
+    }
+
+    [Test]
     public void WhatALowSunShowsFromHighUpIsCompiledForNobodyLower()
     {
         string sea = Shader("Sea.shader"), outside = Regex.Replace(sea, @"#if defined\(SEA_FROM_HIGH\).*?#e(lse|ndif)", "", RegexOptions.Singleline);

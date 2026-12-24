@@ -1,6 +1,7 @@
 # The plain files of the game that run in the browser as they stand (tools/crossing/crossing.mjs), as Scripts/<file>. Its test turns each and holds its answers against .NET's. A new plain file is added by: node tools/crossing/crossing.mjs --add <file>
 Air/Air.cs
 Air/Atmosphere.cs
+Air/FarHaze.cs
 Air/GreatShadowNumbers.cs
 Air/RocOutline.cs
 Air/RocSquare.cs
