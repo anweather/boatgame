@@ -5,6 +5,7 @@
 // The night's many stars (-many-stars, ManyStars.hlsl) come with the clouds of the pass alone, so the sky's probe, and the light it gives, keep the stars they had.
 // SKY_STARS_HELD (-dark-nights, DarkNights.cs) is that march with each star it draws wider than one sees it fainter by the same share, so its small
 // picture gives no more light than the stars do, and what they lent a moonlit night laid evenly over it instead.
+// Two more stand in passes of their own: SKY_COAST, the floor of cloud meeting a mountain (CloudPass.shader Over), and SKY_POUR, the cloud falling over a saddle (PeakCap.shader). SKY_STORM_ALOFT, in the clouds' Trace alone, is a storm seen from over the clouds (StormAloft.hlsl).
 #ifndef BOAT_SKY_PARTS
 #define BOAT_SKY_PARTS
 

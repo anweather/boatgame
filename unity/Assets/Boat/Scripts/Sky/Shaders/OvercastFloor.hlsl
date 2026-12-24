@@ -22,6 +22,11 @@ static const float FloorNightFrom = -0.06, FloorNightWhole = -0.125, FloorFlashT
 
 static float FloorSunk = 0.0;
 
+#ifdef SKY_STORM_ALOFT
+float FloorSunken(float2 with_);
+float StormShadeOnFloor(float3 p, float3 sun);
+#endif
+
 float FloorShare()
 {
     return saturate(_CloudSea) * smoothstep(_CloudBase, _CloudBase + FloorEyeRise, _WorldSpaceCameraPos.y);
@@ -79,6 +84,9 @@ float FloorPuff(float3 q, float dist)
 float FloorDensity(float3 q, float up, float far, float whole, out float local)
 {
     local = 1.0;
+#ifdef SKY_STORM_ALOFT
+    up *= FloorSunken(q.xz);
+#endif
     if (up > FloorLowest + FloorTall + FloorPuffs * 0.5) return 0.0;
     float2 bent = FloorBent(q);
     float2 broad = far < FloorRoundTill ? FootprintsRound(bent + 3000.0, FloorBigSize) : FloorBroad(bent);
@@ -100,6 +108,30 @@ float3 FloorSteps(float3 a, float3 b, float3 c, float at)
     return at < 0.5 ? lerp(a, b, at * 2.0) : lerp(b, c, at * 2.0 - 1.0);
 }
 
+static const float FloorMetSteps = 3.0, FloorMetSteep = 2.5, FloorMetFarthest = 60000.0;
+
+float FloorAway(float3 d, float height)
+{
+    float over = _WorldSpaceCameraPos.y - height, bend = WorldDrop(length(d.xz));
+    if (over <= 0.0) return 0.0;
+    float inside = d.y * d.y - 4.0 * bend * over;
+    return d.y >= 0.0 || inside < 0.0 ? FloorMetFarthest : min(2.0 * over / (sqrt(inside) - d.y), FloorMetFarthest);
+}
+
+float FloorMet(float3 d)
+{
+    float height = _CloudBase + FloorLowest + FloorTall * 0.6, away = FloorAway(d, height);
+    float steep = saturate(-d.y * FloorMetSteep), mean = height;
+    [loop] for (int k = 0; k < (int)FloorMetSteps; k++)
+    {
+        float up = height - _CloudBase;
+        float2 at = _WorldSpaceCameraPos.xz + d.xz * away + _CloudWind.xz + _CloudBy.xz - _CloudWindDir * (up / (_CloudTop - _CloudBase) * 2500.0);
+        height = lerp(mean, _CloudBase + FloorNear(FloorBent(float3(at.x, height - _CloudWind.y * 0.3, at.y)), away), steep);
+        away = FloorAway(d, height);
+    }
+    return away;
+}
+
 struct FloorForm
 {
     float facing, puff, relief, high, open, lightUp;
@@ -108,13 +140,24 @@ struct FloorForm
 FloorForm FloorSeen(float3 q, float up, float dist, float3 sun)
 {
     float2 bent = FloorBent(q);
+#ifdef SKY_STORM_ALOFT
+    float sunken = FloorSunken(q.xz), stands = up;
+    up *= sunken;
+#endif
     float flat = max(length(sun.xz), 1e-3), reach = 70.0 + dist * 0.004;
     float2 way = sun.xz / flat, aside = float2(-way.y, way.x);
+#ifdef SKY_STORM_ALOFT
+    float climbs = (FloorSunken(q.xz + way * 800.0) / sunken - 1.0) / 800.0;
+#endif
     float slope = 0.0, across = 0.0, hidden = 0.0;
     [loop] for (int k = 0; k < 6; k++)
     {
         float side = k % 2 == 0 ? 1.0 : -1.0, away = 400.0 + (k - 4) * 800.0;
-        float high = FloorNear(bent + (k < 4 ? (k < 2 ? way : aside) * (-side * reach) : way * away), dist);
+        float2 beside = k < 4 ? (k < 2 ? way : aside) * (-side * reach) : way * away;
+        float high = FloorNear(bent + beside, dist);
+#ifdef SKY_STORM_ALOFT
+        high *= 1.0 - climbs * dot(beside, way);
+#endif
         if (k < 2) slope += side * high;
         else if (k < 4) across += side * high;
         else hidden = max(hidden, (high - up) / away - sun.y / flat);
@@ -129,6 +172,11 @@ FloorForm FloorSeen(float3 q, float up, float dist, float3 sun)
     form.relief = form.puff - FloorPuff(q + sun * lerp(28.0, 80.0, smoothstep(500.0, 6000.0, dist)), dist);
     form.high = saturate((up + FloorSunk - FloorLowest) / FloorTall);
     form.open = 1.0 - smoothstep(0.0, 0.5, hidden);
+#ifdef SKY_STORM_ALOFT
+    float shade = StormShadeOnFloor(float3(q.x - _CloudWind.x - _CloudBy.x, _CloudBase + stands, q.z - _CloudWind.z - _CloudBy.z), sun) * (1.0 - 0.6 * _Afterglow.x);
+    form.open *= 1.0 - shade;
+    form.facing -= 0.7 * shade * saturate(form.facing + 0.5);
+#endif
     return form;
 }
 

@@ -7,13 +7,17 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { passProgram, looksOf, toHalf } from '../sky-bench/lib.mjs';
+import { Named, kindWritten, kindsOf, partsOf } from './cloudkinds.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), scripts = join(root, 'unity/Assets/Boat/Scripts'), sky = join(scripts, 'Sky/Shaders'), bench = join(root, 'tools/sky-bench');
 export const kept = join(here, 'page/clouds');
 const Read = [sky, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), join(bench, 'include')];
 
 export const Programs = [
-  ['trace', 'CloudPass.shader', 0, []],
+  ...kindsOf().map((kind) => [kind.name, 'cloudpasses.shader', 1, partsOf(kind), kind]),
+  ['airs', 'cloudpasses.shader', 0, [], {}],
+  ['ends-fair', 'cloudpasses.shader', 2, [], { sky: 'broken' }],
+  ['ends-storm', 'cloudpasses.shader', 2, [], { sky: 'storm' }],
   ['resolve', 'CloudPass.shader', 1, []],
   ['fields', 'CloudPass.shader', 5, []],
   ['wander', 'CloudPass.shader', 6, []],
@@ -21,7 +25,7 @@ export const Programs = [
   ['push', 'CloudPass.shader', 8, []],
   ['table', 'SkyTable.shader', 0, []],
   ['tone', 'ToneCurve.shader', 0, []],
-  ['sky', 'Sky.shader', 0, ['SKY_KEPT']],
+  ['sky', 'Sky.shader', 0, ['SKY_KEPT'], {}],
 ];
 
 export const Weathers = {
@@ -37,11 +41,22 @@ const filesUnder = (folder) => readdirSync(folder, { withFileTypes: true }).flat
 
 export function sources() {
   const sum = createHash('sha256').update(JSON.stringify(Programs));
+  sum.update(readFileSync(join(here, 'cloudkinds.mjs')));
+  sum.update(readFileSync(join(here, 'cloudpasses.shader')));
   for (const f of Read.flatMap(filesUnder)) sum.update(f.slice(root.length)).update(readFileSync(f));
   return sum.digest('hex').slice(0, 24);
 }
 
-const Named = /SPIRV_Cross_Combined(_\w+?)(?:sampler_\w+|SPIRV_Cross_DummySampler)/g;
+const Pairs = /SPIRV_Cross_Combined(_\w+?)(?:sampler_\w+|SPIRV_Cross_DummySampler)/g;
+
+const Bare = /^\s*(OpCapability (?!Shader\b)|OpExtension )/;
+
+function bared(t, run, spv) {
+  const dis = join(dirname(t.dxc), 'spirv-dis'), as = join(dirname(t.dxc), 'spirv-as'), text = `${spv}asm`;
+  writeFileSync(text, run(dis, [spv], t.env).split('\n').filter((l) => !Bare.test(l)).join('\n'));
+  run(as, ['--preserve-numeric-ids', '--target-env', 'vulkan1.1', text, '-o', spv], t.env);
+  return spv;
+}
 
 const brief = (w) => {
   const s = String(Number(Number(w).toPrecision(9)));
@@ -50,7 +65,7 @@ const brief = (w) => {
 
 export function shortened(text) {
   const names = new Map();
-  const short = text.replace(/\/\/[^\n]*/g, '').replace(Named, '$1').replace(/\btype_Globals\b/g, 'Told').replace(/\b_Globals\b/g, 'told');
+  const short = text.replace(/\/\/[^\n]*/g, '').replace(Pairs, '$1').replace(/\btype_Globals\b/g, 'Told').replace(/\b_Globals\b/g, 'told');
   return short
     .replace(/\b(_\d+|param_var_\w+|in_var_\w+)\b/g, (w) => (w.startsWith('in_var') ? w : names.get(w) ?? names.set(w, `v${names.size.toString(36)}`).get(w)))
     .replace(/(\d\.\d{7})\d+/g, (w) => brief(w))
@@ -59,21 +74,27 @@ export function shortened(text) {
     .replace(/;\n/g, ';').replace(/\{\n/g, '{').replace(/\n\}/g, '}').replace(/\}\n(?!#)/g, '}');
 }
 
-export async function shaders(into = kept) {
+const shaderText = (folder, file) => (file === 'cloudpasses.shader' ? readFileSync(join(folder, 'CloudPass.shader'), 'utf8').replace(/HLSLPROGRAM[\s\S]*?ENDHLSL/g, '') + readFileSync(join(here, file), 'utf8') : readFileSync(join(folder, file), 'utf8'));
+
+async function spirvOf(work) {
   const { tools, run, sideBySide } = await import('../sky-bench/bench.mjs');
-  const t = tools(), work = mkdtempSync(join(tmpdir(), 'clouds-'));
+  const t = tools(), lit = JSON.parse(readFileSync(join(kept, 'light.json'), 'utf8'));
+  sideBySide(Programs.map(([name, file, index, parts, kind]) => {
+    const own = kind ? kindWritten(scripts, join(work, name), lit, kind) : sky, p = passProgram(shaderText(own, file), index), src = join(work, `${name}.hlsl`);
+    writeFileSync(src, p.text);
+    return [t.dxc, '-HV', '2018', '-spirv', '-fvk-use-gl-layout', '-fspv-entrypoint-name=main', '-fcgl', '-T', 'ps_6_0', '-E', p.fragment, ...['SKY_ALL', ...parts].flatMap((d) => ['-D', `${d}=1`]), '-I', join(bench, 'include'), '-I', own, src, '-Fo', join(work, `${name}.spv`)];
+  }), t.env);
+  return { cross: (args) => run(t.cross, args, t.env), each: Programs.map(([name]) => [name, bared(t, run, join(work, `${name}.spv`))]) };
+}
+
+export async function shaders(into = kept) {
+  const work = mkdtempSync(join(tmpdir(), 'clouds-'));
   mkdirSync(into, { recursive: true });
   try {
-    const asked = Programs.map(([name, file, index, parts]) => {
-      const p = passProgram(readFileSync(join(sky, file), 'utf8'), index), src = join(work, `${name}.hlsl`);
-      writeFileSync(src, p.text);
-      return [t.dxc, '-HV', '2018', '-spirv', '-fvk-use-gl-layout', '-fspv-entrypoint-name=main', '-T', 'ps_6_0', '-E', p.fragment, ...['SKY_ALL', ...parts].flatMap((d) => ['-D', `${d}=1`]), '-I', join(bench, 'include'), '-I', sky, src, '-Fo', join(work, `${name}.spv`)];
-    });
-    sideBySide(asked, t.env);
-    const all = { from: sources(), programs: {} };
-    for (const [name] of Programs) {
-      const spv = join(work, `${name}.spv`), told = JSON.parse(run(t.cross, [spv, '--reflect'], t.env)), block = told.ubos?.[0], members = block ? told.types[block.type].members : [];
-      writeFileSync(join(into, `${name}.glsl`), shortened(run(t.cross, [spv, '--es', '--version', '300'], t.env)));
+    const all = { from: sources(), programs: {} }, { cross, each } = await spirvOf(work);
+    for (const [name, spv] of each) {
+      const told = JSON.parse(cross([spv, '--reflect'])), block = told.ubos?.[0], members = block ? told.types[block.type].members : [];
+      writeFileSync(join(into, `${name}.glsl`), shortened(cross([spv, '--es', '--version', '300', '--relax-nan-checks'])));
       all.programs[name] = { size: block?.block_size ?? 0, told: Object.fromEntries(members.map((m) => [m.name, [m.offset / 4, m.type, ...(m.array ? [m.array[0], m.array_stride / 4] : [])]])), pictures: (told.separate_images ?? []).map((i) => i.name) };
     }
     writeFileSync(join(into, 'shaders.json'), JSON.stringify(all));
@@ -123,7 +144,7 @@ export async function light(into = kept) {
   const { tools, plainBuilt } = await import('../sky-bench/bench.mjs');
   const t = tools(), dll = plainBuilt(t), work = mkdtempSync(join(tmpdir(), 'clouds-light-')), looks = looksOf('all').sky;
   mkdirSync(into, { recursive: true });
-  const wanted = new Set(Object.values(JSON.parse(readFileSync(join(into, 'shaders.json'), 'utf8')).programs).flatMap((p) => Object.keys(p.told)));
+  const wanted = new Set([...Named, ...Object.values(JSON.parse(readFileSync(join(into, 'shaders.json'), 'utf8')).programs).flatMap((p) => Object.keys(p.told))]);
   try {
     const each = Object.keys(Weathers).flatMap((weather) => Object.keys(Moons).map((moon) => ({ weather, moon })));
     const { spawn } = await import('node:child_process');

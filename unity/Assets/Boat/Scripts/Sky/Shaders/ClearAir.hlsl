@@ -58,6 +58,10 @@ ClearAir OverHead(float3 p)
 #ifdef SKY_MOUNTAIN
     if (MountainHolds(p)) air.room = 0.0;
 #endif
+#ifdef SKY_STORM_ALOFT
+    AloftHere = StormAloftNear(p);
+    air.room = AloftHere ? 0.0 : air.room;
+#endif
     return air;
 }
 
@@ -84,6 +88,9 @@ ClearAir BetweenHeaps(float3 p, ClearAir air)
 #ifdef SKY_MOUNTAIN
     if (MountainHolds(p)) return air;
 #endif
+#ifdef SKY_STORM_ALOFT
+    if (AloftHere) return air;
+#endif
     float2 column = ColumnOf(p);
     air.at = column;
     air.asked = true;
@@ -108,6 +115,9 @@ bool StillClear(float3 p, ClearAir air)
 {
 #ifdef SKY_MOUNTAIN
     if (MountainHolds(p)) return false;
+#endif
+#ifdef SKY_STORM_ALOFT
+    [branch] if (StormAloftNear(p)) return false;
 #endif
     float2 off = abs(ColumnOf(p) - air.at);
     return p.y > air.from && p.y < air.to && (air.room >= AnyRoom || max(off.x, off.y) < air.room) && all(CeilingCell(p.xz) == air.cell) && !LandCloudNear(p.xz);

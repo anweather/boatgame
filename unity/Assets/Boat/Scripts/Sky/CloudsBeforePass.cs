@@ -153,8 +153,8 @@ public class CloudsBeforePass : ScriptableRenderPass
             data.sizes = sizes;
             data.sparse = sparse;
             data.frame = GameClock.Frame % 1024;
-            data.steps = light ? CloudsLight.Many.scale : CloudsLight.Full.scale;
-            data.most = light ? CloudsLight.Many.most : CloudsLight.Full.most;
+            data.steps = light ? CloudsLight.StepScale : 1f;
+            data.most = light ? CloudsLight.StepsMost : 0f;
             builder.UseTexture(depth, AccessFlags.Read);
             builder.SetRenderAttachment(traced, 0, AccessFlags.Write);
             builder.SetRenderAttachment(tracedMet, 1, AccessFlags.Write);

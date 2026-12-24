@@ -59,8 +59,11 @@ public class CloudFeature : ScriptableRendererFeature
             float eye = renderingData.cameraData.camera.transform.position.y;
             bool round = theSky.InScene.RoundAMountain;
             pass.round = round;
-            pass.untraced = CloudSea.Untraced(pass.light, CloudSea.SeenFrom(eye, theSky.CloudBase));
-            pass.blend = CloudSea.Blend(pass.light, CloudSea.SeenFrom(eye, theSky.CloudBase), CloudFluff.Blended(pass.light ? CloudsLight.Blend : blend));
+            var sky = theSky.InScene;
+            pass.aloft = sky != null && StormAloft.Seen(eye, theSky.CloudBase, sky.StormsStand, CloudSea.Strength);
+            bool struck = pass.aloft && StormAloft.Lit(GameClock.World, sky.LastFlash);
+            pass.untraced = CloudSea.Untraced(pass.light, CloudSea.SeenFrom(eye, theSky.CloudBase), struck);
+            pass.blend = CloudSea.Blend(pass.light, CloudSea.SeenFrom(eye, theSky.CloudBase), CloudFluff.Blended(pass.light ? CloudsLight.Blend : blend), struck);
             pass.raysBlend = raysBlend;
             pass.traces = Application.isPlaying ? 1 : TracesInEditor;
             pass.quarter = quarter && !FullDetail;
@@ -72,6 +75,7 @@ public class CloudFeature : ScriptableRendererFeature
                 over.clouds = pass;
                 over.round = round;
                 over.land = land;
+                over.coast = theSky.InScene is { mountainStands: true } && !round;
                 renderer.EnqueuePass(over);
             }
         }
@@ -120,18 +124,21 @@ public class CloudFeature : ScriptableRendererFeature
 
     static class Parts
     {
-        static readonly GlobalKeyword Rays = GlobalKeyword.Create(SkyParts.Rays), Flash = GlobalKeyword.Create(SkyParts.Flash),
+        static readonly GlobalKeyword Rays = GlobalKeyword.Create(SkyParts.Rays), Flash = GlobalKeyword.Create(SkyParts.Flash), Aloft = GlobalKeyword.Create(SkyParts.Aloft),
             Kept = GlobalKeyword.Create(SkyParts.Kept), KeptRays = GlobalKeyword.Create(SkyParts.KeptRays), KeptStars = GlobalKeyword.Create(SkyParts.KeptStars), KeptRaysStars = GlobalKeyword.Create(SkyParts.KeptRaysStars), StarsHeld = GlobalKeyword.Create(SkyParts.StarsHeld);
         static readonly Rect OnePixel = new(0f, 0f, 1f, 1f);
 
-        public static void Draw(RasterCommandBuffer cmd, Material material, int pass, MaterialPropertyBlock own, bool rays, bool flash, bool everyMix)
+        public static void Draw(RasterCommandBuffer cmd, Material material, int pass, MaterialPropertyBlock own, bool rays, bool flash, bool everyMix, bool aloft = false)
         {
             if (everyMix)
             {
                 cmd.EnableScissorRect(OnePixel);
                 foreach (var mix in SkyParts.Mixes) Draw(cmd, material, pass, own, mix.rays, mix.flash, false);
+                if (pass == 0)
+                    foreach (bool flashing in new[] { true, false }) Draw(cmd, material, pass, own, false, flashing, false, true);
                 cmd.DisableScissorRect();
             }
+            cmd.SetKeyword(Aloft, aloft);
             cmd.SetKeyword(Rays, rays);
             cmd.SetKeyword(Flash, flash);
             cmd.DrawProcedural(Matrix4x4.identity, material, pass, MeshTopology.Triangles, 3, 1, own);
@@ -175,7 +182,7 @@ public class CloudFeature : ScriptableRendererFeature
         static readonly string[] CloudsKept = { "Clouds kept 0", "Clouds kept 1" }, RaysKept = { "Rays kept 0", "Rays kept 1" };
         public Material material;
         public float scale, blend, raysBlend, untraced;
-        public bool quarter, light, round;
+        public bool quarter, light, round, aloft;
         public int traces = 1;
         static readonly Vector2[] Turns = { new(0f, 0f), new(1f, 1f), new(1f, 0f), new(0f, 1f) };
         static readonly int SparseId = Shader.PropertyToID("_CloudSparse");
@@ -197,7 +204,7 @@ public class CloudFeature : ScriptableRendererFeature
 
         class TraceData
         {
-            public bool rays, flash, everyMix;
+            public bool rays, flash, everyMix, aloft;
             public Material material;
             public View view, before;
             public float frame;
@@ -277,7 +284,7 @@ public class CloudFeature : ScriptableRendererFeature
             raysTracedDesc.height = tracedDesc.height;
             if (!jobsAsked) jobs = CloudsComputed.Load();
             jobsAsked = true;
-            bool computed = jobs != null && !round && CloudsComputed.Holds(SkyLooks.Shown);
+            bool computed = jobs != null && !round && !aloft && CloudsComputed.Holds(SkyLooks.Shown);
             tracedDesc.enableRandomWrite = raysTracedDesc.enableRandomWrite = computed;
             for (int t = 0; t < traces; t++)
             {
@@ -304,7 +311,7 @@ public class CloudFeature : ScriptableRendererFeature
                     {
                         d.Look(ctx.cmd);
                         if (d.everyMix) Parts.LowSunRays(ctx.cmd, d.material, true);
-                        Parts.Draw(ctx.cmd, d.material, 0, null, d.rays, d.flash, d.everyMix);
+                        Parts.Draw(ctx.cmd, d.material, 0, null, d.rays, d.flash, d.everyMix, d.aloft);
                         if (d.rays) Parts.LowSunRays(ctx.cmd, d.material, false);
                     });
                 }
@@ -557,8 +564,9 @@ public class CloudFeature : ScriptableRendererFeature
         public Material material;
         public CloudPass clouds;
         public CloudsBeforePass land;
-        public bool round;
+        public bool round, coast;
         static readonly int OverId = Shader.PropertyToID("_CloudsOver"), MetId = Shader.PropertyToID("_CloudsBeforeMet");
+        static readonly GlobalKeyword Coast = GlobalKeyword.Create(SkyParts.Coast);
         static readonly MaterialPropertyBlock Inputs = new();
 
         class Data
@@ -566,7 +574,7 @@ public class CloudFeature : ScriptableRendererFeature
             public Material material;
             public TextureHandle clouds;
             public CloudsBeforePass land;
-            public bool round;
+            public bool round, coast;
         }
 
         public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
@@ -579,6 +587,8 @@ public class CloudFeature : ScriptableRendererFeature
             data.clouds = renderGraph.ImportTexture(latest);
             data.land = land;
             data.round = round;
+            data.coast = coast;
+            builder.AllowGlobalStateModification(true);
             builder.UseTexture(data.clouds, AccessFlags.Read);
             builder.SetRenderAttachment(resources.activeColorTexture, 0, AccessFlags.ReadWrite);
             builder.SetRenderAttachmentDepth(resources.activeDepthTexture, AccessFlags.Read);
@@ -589,6 +599,7 @@ public class CloudFeature : ScriptableRendererFeature
                 own.Clear();
                 own.SetTexture(OverId, (Texture)(RTHandle)d.clouds);
                 if (d.round) own.SetTexture(MetId, d.land?.Met is { } met ? met : Texture2D.blackTexture);
+                ctx.cmd.SetKeyword(Coast, d.coast);
                 ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, OverPassIndex, MeshTopology.Triangles, 3, 1, own);
             });
         }

@@ -613,6 +613,7 @@ Sky/AboveTheClouds.cs
 Sky/CirrusGrid.cs
 Sky/CloudLid.cs
 Sky/CloudsBeforeLand.cs
+Sky/CloudPour.cs
 Sky/EveningStar.cs
 Sky/FogWallLook.cs
 Sky/FrontSqualls.cs
@@ -632,6 +633,7 @@ Sky/SquallSigns.cs
 Sky/StarTable.cs
 Sky/StartingWind.cs
 Sky/StormOnTheSea.cs
+Sky/StormAloft.cs
 Sky/SunPace.cs
 Sky/SunsDisc.cs
 Sky/Swells.cs

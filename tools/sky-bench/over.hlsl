@@ -11,11 +11,26 @@ float3 PlainSea(float3 d, float3 seen)
 {
     float away = Enter(float3(0.0, Earth + _WorldSpaceCameraPos.y, 0.0), d, Earth);
     if (away < 0.0) return seen;
+    float3 sun = normalize(_SunDirection);
+    float2 at = _WorldSpaceCameraPos.xz + d.xz * away;
     float slant = pow(1.0 - saturate(-d.y), 5.0), least = 0.02 + 0.98 * slant * 0.5;
-    float3 up = normalize(float3(d.x, max(-d.y, 0.12), d.z)), sun = normalize(_SunDirection), half_ = normalize(sun - d), sky = Atmosphere(up, sun, 0.0);
+    float3 up = normalize(float3(d.x, max(-d.y, 0.12), d.z)), half_ = normalize(sun - d), sky = Atmosphere(up, sun, 0.0);
     float glitter = exp(-dot(half_.xz, half_.xz) / (SeaRough * max(half_.y * half_.y, 1e-3))) * smoothstep(-0.02, 0.05, sun.y);
-    float3 water = float3(0.012, 0.075, 0.15) * saturate(dot(_AmbientTop, Luminance709) * 6.0);
-    return lerp(HazeToward(d), lerp(water, sky, least) + SunAt(0.0, sun) * glitter * 0.25, exp(-away / SeaClearAir));
+    float shade = 1.0, cast = 0.0;
+    float2 toSun = at + sun.xz / max(sun.y, 0.12) * (_CloudBase + 200.0);
+    float whole, open = CastShare(toSun, whole);
+    [branch] if (open > 0.0)
+    {
+        [loop] for (int k = 0; k < 9; k++)
+        {
+            float local;
+            float2 near = toSun + (float2(k % 3, k / 3) - 1.0) * 260.0;
+            cast += FloorDensity(float3(near.x + _CloudWind.x + _CloudBy.x, _CloudBase + 220.0 - _CloudWind.y * 0.3, near.y + _CloudWind.z + _CloudBy.z), 220.0, 40000.0, whole, local) / (9.0 * FloorDense);
+        }
+        shade = 1.0 - 0.8 * cast * open;
+    }
+    float3 water = float3(0.012, 0.075, 0.15) * saturate(dot(_AmbientTop, Luminance709) * 6.0) * smoothstep(-0.16, 0.25, sun.y) * lerp(0.45, 1.0, shade);
+    return lerp(HazeToward(d), lerp(water, sky, least) + SunAt(0.0, sun) * glitter * 0.3 * shade, exp(-away / SeaClearAir));
 }
 
 float4 BenchOver(float4 at : SV_POSITION, float3 direction : TEXCOORD0) : SV_Target

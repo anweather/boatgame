@@ -58,6 +58,7 @@ float4 BenchCapOver(float4 at : SV_POSITION, float3 direction : TEXCOORD0) : SV_
         seen = AiredToward(LandGreen * (SunAt(p.y, sun) * saturate(dot(n, sun)) * _SunDim + _AmbientTop * (0.6 + 0.4 * n.y)), p);
         if (p.y < 0.0) seen = sky.rgb;
         else if (begins > met) cap = 0.0;
+        if (SeaOfCloudSeen() && d.y < 0.0 && FloorMet(d) < met) seen = sky.rgb;
     }
     return float4(cap.rgb + seen * (1.0 - cap.a), 1.0);
 }
