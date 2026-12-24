@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.Rendering;
 
-// The loose things near the eye raised (#1709, -ground-underfoot): laid round the eye on a worker, again when it has moved UnderfootBits.MovedBy, as one mesh drawn once with the plants' material and once with the island's own sheet of leaves where that is held; nothing is laid or drawn at the menu's low detail. The step also says each frame whether the ground's word is compiled in (LooksCompiled).
+// The loose things near the eye raised (#1709, -ground-underfoot): laid round the eye on a worker, again when it has moved UnderfootBits.MovedBy, as one mesh drawn once with the plants' material and once with the island's own sheet of leaves where that is held; nothing is laid or drawn at the menu's low detail. The step also says each frame whether the grass's word is compiled in (LooksCompiled), and gives the cells of the island's ground near the eye (UnderfootNear, UnderfootCells: runs of a mesh's triangles, each a part of the mesh) the material that has the ground's own word on, the rest the one without.
 public sealed partial class UnderfootStep : RaisingStep
 {
     public sealed partial class Made
@@ -12,7 +14,81 @@ public sealed partial class UnderfootStep : RaisingStep
         public Vector2 layingAt;
         public GraphicsBuffer place;
         public MaterialPropertyBlock block;
-        public bool cut, solid;
+        public bool cut, solid, asked;
+        public Vector3 looked = Vector3.one * float.MaxValue;
+        public readonly List<Piece> pieces = new();
+        public readonly HashSet<Renderer> known = new();
+    }
+
+    public sealed class Piece
+    {
+        public Renderer drawn;
+        public Mesh mesh;
+        public UnderfootCells cells;
+        public bool near;
+    }
+
+    const string Word = "LAND_UNDERFOOT";
+    static readonly Dictionary<Material, Material> nears = new();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Begins() => nears.Clear();
+
+    static Material NearOf(Material land)
+    {
+        if (nears.TryGetValue(land, out var known) && known != null) return known;
+        var near = new Material(land) { name = land.name + ", near", hideFlags = HideFlags.DontSave };
+        near.EnableKeyword(Word);
+        return nears[land] = near;
+    }
+
+    public static void Ground(RaisedIsland island, Renderer drawn, Mesh mesh = null, UnderfootCells cells = null)
+    {
+        if (!UnderfootLook.On || drawn == null) return;
+        var g = island.Of<Made>();
+        if (!g.known.Add(drawn)) return;
+        g.pieces.Add(new Piece { drawn = drawn, mesh = mesh, cells = cells });
+        g.looked = Vector3.one * float.MaxValue;
+    }
+
+    static void Look(RaisedIsland island, Made g, Vector3 eye, bool shows)
+    {
+        if (g.asked == shows && (!shows || (eye - g.looked).sqrMagnitude < UnderfootNear.LooksPast * UnderfootNear.LooksPast)) return;
+        (g.asked, g.looked) = (shows, eye);
+        var land = island.owner.material;
+        g.pieces.RemoveAll(p => p.drawn == null && g.known.Remove(p.drawn));
+        foreach (var p in g.pieces)
+            if (p.cells != null) ByCells(p, eye - island.root.transform.position, shows, land);
+            else Whole(p, eye, shows, land);
+    }
+
+    static void Whole(Piece p, Vector3 eye, bool shows, Material land)
+    {
+        var bounds = p.drawn.bounds;
+        bool near = shows && UnderfootNear.At(UnderfootNear.Away(eye, bounds.min, bounds.max), p.near);
+        if (near == p.near) return;
+        p.near = near;
+        p.drawn.sharedMaterial = near ? NearOf(land) : land;
+    }
+
+    static readonly List<Material> looks = new();
+
+    static void ByCells(Piece p, Vector3 eye, bool shows, Material land)
+    {
+        if (!p.cells.Look(eye, shows)) return;
+        const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
+        var bounds = p.mesh.bounds;
+        int corners = p.mesh.vertexCount;
+        looks.Clear();
+        p.mesh.subMeshCount = p.cells.Runs.Count;
+        for (int r = 0; r < p.cells.Runs.Count; r++)
+        {
+            var run = p.cells.Runs[r];
+            p.mesh.SetSubMesh(r, new SubMeshDescriptor(run.first, run.count, MeshTopology.Triangles) { bounds = bounds, vertexCount = corners }, quick);
+            looks.Add(run.near ? NearOf(land) : land);
+        }
+        p.mesh.bounds = bounds;
+        p.drawn.SetSharedMaterials(looks);
     }
 
     static readonly int TreesId = Shader.PropertyToID("_Trees"), TintId = Shader.PropertyToID("_Tint"), UndersidesId = Shader.PropertyToID("_Undersides"), BarkedId = Shader.PropertyToID("_Barked"), LitAlikeId = Shader.PropertyToID("_LitAlike"), FootLightId = Shader.PropertyToID("_FootLight");
@@ -23,7 +99,10 @@ public sealed partial class UnderfootStep : RaisingStep
     {
         var g = island.Of<Made>();
         var material = island.owner.forestTree;
-        if (g.bits == null || eye == null || material == null || !island.shown || !UnderfootLook.Drawn(Settings.Detail)) return;
+        if (eye == null || !island.shown) return;
+        bool shows = UnderfootLook.Drawn(Settings.Detail);
+        if (g.pieces.Count > 0) Look(island, g, eye.transform.position, shows);
+        if (g.bits == null || material == null || !shows) return;
         var origin = island.root.transform.position;
         var at = eye.transform.position - origin;
         var here = new Vector2(at.x, at.z);
@@ -69,6 +148,8 @@ public sealed partial class UnderfootStep : RaisingStep
     public override void Drop(RaisedIsland island)
     {
         var g = island.Of<Made>();
+        g.pieces.Clear();
+        g.known.Clear();
         g.laying?.Wait();
         g.laying = null;
         RaisedIsland.Destroy(g.mesh);

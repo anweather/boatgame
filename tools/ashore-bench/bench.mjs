@@ -255,8 +255,10 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
       if (g.rock) seq.step('gorge', reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: g.id, count: g.rock } });
       if (g.turf) seq.step(o.underfoot ? 'landfoot' : 'land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${g.id}t`, count: g.turf } });
     }
-    if (!e.far) seq.step(o.underfoot ? 'landfoot' : 'land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', count: scene.groundCount } });
-    if (scene.stonesCount && !e.far) seq.step(o.underfoot ? 'landfoot' : 'land', reflects, { globals: { ...eye, _MadeLook: 0, _PathStonesHere: 1 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: scene.groundCount, count: scene.stonesCount } });
+    const nearGround = o.underfoot ? scene.nearCount : 0;
+    if (nearGround && !e.far) seq.step('landfoot', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', count: nearGround } });
+    if (nearGround < scene.groundCount && !e.far) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: nearGround, count: scene.groundCount - nearGround } });
+    if (scene.stonesCount && !e.far) seq.step('land', reflects, { globals: { ...eye, _MadeLook: 0, _PathStonesHere: 1 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: scene.groundCount, count: scene.stonesCount } });
     for (const x of things) seq.step(x.s.cut ? 'cut' : 'tree', reflects, { globals: { ...eye, _AlphaToMaskAvailable: (o.fine ?? Fine) > 1 ? 1 : 0, _BenchFine: o.fine ?? Fine, _BenchSamples: (o.fine ?? Fine) > 1 ? 1 : 0, _FootLight: x.s.foot, _Tint: x.s.tint, _Undersides: x.s.undersides, _LitAlike: x.s.alike, _Barked: x.s.barked, _LeafLets: x.s.lets, _LeafCrown: x.s.crown, _CutAloneFrom: x.s.aloneFrom }, images: { ...images, _CutSheet: `_CutSheet${x.s.sheet}` }, places: x.places, outputs: ['lit'], depth: 'deep', draw: x.draw });
     if (e.ashore) seq.step('ashore', reflects, { globals: { ...eye, _Shines: 7 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}ashore`, count: e.ashore } });
     for (const b of beasts) seq.step('beast', reflects, { globals: { ...eye, ...Beast, ...b.own }, images, places: b.places, outputs: ['lit'], depth: 'deep', draw: b.draw });

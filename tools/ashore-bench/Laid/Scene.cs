@@ -85,6 +85,7 @@ public static class Scene
             }
         else tris.AddRange(island.Of<GroundStep.Made>().tris);
         int groundTris = tris.Count / 3;
+        int nearCount = NearFirst(tris, island, asked.Select(a => of.eyes(a.Split('~')[0]).eye).ToList());
         Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
         int stonesFrom = tris.Count;
         Shadeless(corners, tris, island.Of<PathStonesStep.Made>().pieces?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, (Vector4[])null, (Vector4[])null, c.tris)), out int stones);
@@ -92,6 +93,7 @@ public static class Scene
         Bytes.Write(Path.Combine(folder, "ground.bin"), corners);
         Bytes.Write(Path.Combine(folder, "ground-tris.bin"), tris);
         Field("groundCount", stonesFrom.ToString());
+        Field("nearCount", nearCount.ToString());
         Field("stonesCount", (tris.Count - stonesFrom).ToString());
         Field("rocks", rocks.ToString());
 
@@ -300,6 +302,25 @@ public static class Scene
     }
 
     const float Feet = 0.55f;
+
+    static int NearFirst(List<int> tris, RaisedIsland island, List<Vector3> eyes)
+    {
+        if (!UnderfootLook.On) return 0;
+        if (Environment.GetEnvironmentVariable("BENCH_ALL_NEAR") == "1") return tris.Count;
+        var all = tris.ToArray();
+        var cells = UnderfootCells.Sort(island.verts, all);
+        var near = new bool[all.Length / 3];
+        foreach (var eye in eyes)
+        {
+            cells.Look(eye, true);
+            foreach (var run in cells.Runs.Where(r => r.near)) Array.Fill(near, true, run.first / 3, run.count / 3);
+        }
+        var order = Enumerable.Range(0, near.Length).ToLookup(t => near[t]);
+        tris.Clear();
+        tris.AddRange(order[true].Concat(order[false]).SelectMany(t => new[] { all[t * 3], all[t * 3 + 1], all[t * 3 + 2] }));
+        Console.WriteLine($"near the eye {order[true].Count()} of {near.Length} triangles of ground");
+        return order[true].Count() * 3;
+    }
 
     static (Vector3 eye, Vector3 at) Looked(Func<string, (Vector3 eye, Vector3 at)> eyes, string name, Func<Vector2, float> ground)
     {

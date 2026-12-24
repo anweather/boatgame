@@ -214,6 +214,8 @@
     <Compile Include="$(Game)Look/GrassPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/GroundPalette.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/UnderfootFloor.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/UnderfootCells.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/UnderfootNear.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/UnderfootBits.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/UnderfootLook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/BeachPlants.cs" Link="Game/%(Filename)%(Extension)" />

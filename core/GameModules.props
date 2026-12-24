@@ -1619,7 +1619,9 @@
     <GameModuleFile Include="$(Game)Look/SwayPlan.cs"                                     Module="look" />
     <GameModuleFile Include="$(Game)Look/TreeLevels.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/UnderfootBits.cs"                                Module="look" />
+    <GameModuleFile Include="$(Game)Look/UnderfootCells.cs"                               Module="look" />
     <GameModuleFile Include="$(Game)Look/UnderfootFloor.cs"                               Module="look" />
+    <GameModuleFile Include="$(Game)Look/UnderfootNear.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/ZoneFlora.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/ZoneShapes.cs"                                   Module="look" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CoreBody.cs"                Module="boatplan" />

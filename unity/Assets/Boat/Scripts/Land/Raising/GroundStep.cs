@@ -24,6 +24,7 @@ public sealed partial class GroundStep : RaisingStep
         public PackedLooks[] packedLooks;
         public int[] tris;
         public Bounds bounds;
+        public UnderfootCells cells;
     }
 
     internal static readonly VertexAttributeDescriptor[] Layout =
@@ -87,10 +88,16 @@ public sealed partial class GroundStep : RaisingStep
                 var tile = drawn[k][l] = new DrawnTile { tris = piece.tris, bounds = bounds };
                 if (island.looks != null) tile.packedLooks = System.Array.ConvertAll(piece.corners, c => LookedAt(island, c));
                 else tile.packed = System.Array.ConvertAll(piece.corners, c => PackedAt(island, c));
+                if (l == 0) Celled(tile);
             }
             square.levels.Clear();
         });
         return drawn;
+    }
+
+    static void Celled(DrawnTile tile)
+    {
+        if (UnderfootLook.On && tile.tris.Length > 0) tile.cells = UnderfootCells.Sort(tile.packedLooks != null ? System.Array.ConvertAll(tile.packedLooks, p => p.position) : System.Array.ConvertAll(tile.packed, p => p.position), tile.tris);
     }
 
     static Packed PackedAt(RaisedIsland island, int k) => new() { position = island.verts[k], normal = island.normals[k], color = island.colors[k] };
@@ -138,6 +145,7 @@ public sealed partial class GroundStep : RaisingStep
             packedLooks = points.Looked ? System.Array.ConvertAll(piece.corners, c => LookedAt(square.points[c])) : null,
             packed = points.Looked ? null : System.Array.ConvertAll(piece.corners, c => new Packed { position = square.points[c].position, normal = square.points[c].normal, color = square.points[c].color }),
         }).ToArray();
+        Celled(tile[0]);
         square.of.levels.Clear();
         return (square.of, tile);
     }
@@ -220,7 +228,9 @@ public sealed partial class GroundStep : RaisingStep
                 g.fine.SetUVs(2, g.skinOvers);
             }
             g.fine.RecalculateBounds();
-            island.near.Add(RaisedIsland.Part(island.root.transform, "Ground, fine", g.fine, material));
+            var fine = RaisedIsland.Part(island.root.transform, "Ground, fine", g.fine, material);
+            island.near.Add(fine);
+            UnderfootStep.Ground(island, fine, g.fine, g.skinCells);
             g.solids[^1] = g.fine;
         }
         g.packed = null;
@@ -252,6 +262,7 @@ public sealed partial class GroundStep : RaisingStep
                 if (island.ground == null) island.ground = part;
                 island.near.Add(part);
                 g.squareParts.Add(part);
+                UnderfootStep.Ground(island, part, meshes[0], tile[0].cells);
                 shown.Add(of, part, meshes, g.joined, pieces, true);
             }
             foreach (var wait in far.Raise(island, g)) yield return wait;
@@ -263,6 +274,7 @@ public sealed partial class GroundStep : RaisingStep
             var ground = RaisedIsland.Part(island.root.transform, "Ground", g.mesh, material);
             island.ground = ground;
             island.near.Add(ground);
+            UnderfootStep.Ground(island, ground, g.mesh, g.cells);
         }
         island.verts = island.normals = null;
         island.colors = null;
