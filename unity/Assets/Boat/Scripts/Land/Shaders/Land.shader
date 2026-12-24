@@ -20,9 +20,10 @@
 // The home village's own ground (C149, VillageGroundMap): trodden earth where its plan clears it (r), worn bare and darker down its ways and in rings at its doors and seats (g), damp at every foot (b, lusher where it is grass), shaded under and close round what is built (a: C150's baked contact shade at every wall foot, post and stilt, under a raised floor and the eaves, with the roofs' drip lines), each edge broken by noise finer than its map; the trodden earth mottled from dark packed earth to pale loose sand with darker duff and small stones, its gaps well inside it loose sand and never lush, not the island's ground; its ways and the trodden rings at its doors and seats are worn paths and trodden areas the path kit draws (C172), its earth on the lawn the kit's alone, by the ground kind, with none of the village's own trodden earth or damp over it; on the village's own trodden ground the village's earth.
 // Its sky light cut by how much of the sky each place sees where its island's map is set (experiment #1536, SkyOpen.hlsl, -sky-openness): at a cliff's foot, in a gully.
 // Under a town's great caps it is shaded as the town is and lit by its lamps (CanopyLight.hlsl, all nothing until a town is shown).
-// Near the eye what lies on it, with ravelled edges where one ground gives over to the next (#1709, -ground-underfoot, Underfoot.hlsl, GROUND_UNDERFOOT).
-// A steep green slope from some way off is scrub (HillScrub): bushes lit from the sun's side, dark between them and bare earth where it is steepest, for no tree stands there and it was one
-// smooth green face.
+// Near the eye what lies on it, with ravelled edges where one ground gives over to the next (#1709, -ground-underfoot, Underfoot.hlsl), compiled in only for the pieces near the eye by their
+// own material (LAND_UNDERFOOT, UnderfootStep.cs).
+// A steep green slope from some way off is scrub (HillScrub): bushes lit from the sun's side and dark between them, for no tree stands there and it was one smooth green face.
+// A hillside keeps the island's own green where it was brown earth, and is grey rock where it is steepest, streaked down its fall, with grass on its ledges (HillWorn).
 Shader "Boat/Land"
 {
     Properties
@@ -293,8 +294,9 @@ Shader "Boat/Land"
             return lerp(earth, sand, sandy);
         }
 
+        static const float ReefWhole = 0.95;
         static float floorRavel = 0.0, floorSand = -1.0;
-        static const float ScrubGentle = 0.93, ScrubSteep = 0.8, ScrubFrom = 45.0, ScrubWhole = 120.0, ScrubDark = 0.64, ScrubBright = 1.22, ScrubBare = 0.55;
+        static const float ScrubGentle = 0.93, ScrubSteep = 0.8, ScrubFrom = 45.0, ScrubWhole = 120.0, ScrubDark = 0.64, ScrubBright = 1.22;
 
         half3 HillScrub(half3 ground, float2 q, float upright, float share)
         {
@@ -302,8 +304,30 @@ Shader "Boat/Land"
             float beside = broad * 0.35 + Noise((q + _MainLightPosition.xz * 1.6) * 0.34 + 13.0) * 0.4 + small * 0.25;
             float grown = smoothstep(0.4, 0.56, high);
             half3 leaves = ground * (lerp(ScrubDark, 1.0, grown) + (ScrubBright - 1.0) * clamp((high - beside) * 5.0, -1.0, 1.0));
-            half3 bare = lerp(leaves, _Earth.rgb * 0.6, ScrubBare * (1.0 - grown) * smoothstep(0.86, 0.68, upright));
-            return lerp(ground, bare, share);
+            return lerp(ground, leaves, share);
+        }
+
+        static const float HillFrom = 0.93, HillSteep = 0.84, HillRockFrom = 0.62, HillRockWhole = 0.47, HillGreens = 0.88, HillGrey = 0.62, HillRockDark = 0.15, HillRockPale = 0.6;
+
+        half3 HillWorn(half3 ground, float2 q, float y, float3 n, float upright, float share)
+        {
+            float broad = Noise(q * 0.09 + 53.0), middle = Noise(q * 0.31 + 19.0), fine = Noise(q * 1.1 + 7.0), held = upright + (middle - 0.5) * 0.16 + (broad - 0.5) * 0.12;
+            float grassy = saturate((_Grass.g - max(_Grass.r, _Grass.b)) / max(_Grass.g, 0.01) * 8.0), brown = smoothstep(-0.02, 0.1, (ground.r - ground.g) / max(ground.r, 0.01));
+            half3 turf = lerp(_Grass.rgb, _Lush.rgb, middle) * (0.58 + 0.42 * fine + 0.3 * broad);
+            half3 c = lerp(ground, turf, HillGreens * grassy * brown * smoothstep(HillFrom, HillSteep, upright));
+            float rock = smoothstep(HillRockFrom, HillRockWhole, held);
+            [branch] if (rock > 0.0)
+            {
+                float2 level = float2(-n.z, n.x) / max(length(n.xz), 0.05);
+                float bent = y + (middle - 0.5) * 5.0 + (fine - 0.5) * 1.6, along = dot(q, level) + (broad - 0.5) * 6.0 + (fine - 0.5) * 0.8;
+                float run = Noise(float2(along * 0.55 + 31.0, y * 0.07)), ledge = Noise(float2(along * 0.13 + 3.0, bent * 0.42)), split = Noise(float2(along * 1.9 + 11.0, y * 0.22 + 5.0));
+                float dull = clamp(dot(_Rock.rgb, half3(0.3, 0.59, 0.11)), HillRockDark, HillRockPale);
+                half3 stone = lerp(_Rock.rgb * dull / max(dot(_Rock.rgb, half3(0.3, 0.59, 0.11)), 0.004), dull * half3(1.05, 1.0, 0.92),
+                    HillGrey) * (0.55 + 0.6 * run + 0.35 * ledge) * (1.0 - 0.35 * smoothstep(0.62, 0.8, split));
+                stone = lerp(stone, turf, 0.6 * grassy * smoothstep(0.55, 0.78, ledge * 0.7 + fine * 0.3));
+                c = lerp(c, stone, rock);
+            }
+            return lerp(ground, c, share * grassy);
         }
 
         half3 MadeOver(half3 under, float4 over, float2 q)
@@ -331,7 +355,10 @@ Shader "Boat/Land"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ GROUND_NEW
             #pragma multi_compile _ SAND_RUNS
-            #pragma multi_compile_fragment _ GROUND_UNDERFOOT
+            #pragma multi_compile_local_fragment _ LAND_UNDERFOOT
+            #if defined(LAND_UNDERFOOT)
+            #define GROUND_UNDERFOOT
+            #endif
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
@@ -517,6 +544,8 @@ Shader "Boat/Land"
                 float scrub = max(green, saturate(input.made.a - 1.0) * step(0.5, input.made.a)) * (1.0 - stone) * (1.0 - water) * smoothstep(ScrubGentle, ScrubSteep,
                     upright) * smoothstep(ScrubFrom, ScrubWhole, distance(p, _WorldSpaceCameraPos));
                 [branch] if (scrub > 0.01) color = HillScrub(color, q, upright, scrub);
+                float hillside = (1.0 - stone) * (1.0 - water) * smoothstep(1.6, 3.2, p.y) * step(upright, HillFrom);
+                [branch] if (hillside > 0.0) color = HillWorn(color, q, p.y, n, upright, hillside);
                 [branch] if (stone > 0.5) color = StoneWorn(color, p, n);
                 [branch] if (input.lichen.x > 0.004) color = Lichened(color, p, stone > 0.5 ? n : faceN, input.lichen.xy);
                 [branch] if (stone > 0.5 && input.lichen.w < 0.7) color = StoneFoot(color, p, n, input.lichen.w, lerp(_Sand.rgb, lerp(_Grass.rgb, _Dry.rgb, 0.4), smoothstep(1.7, 2.6,
@@ -626,7 +655,9 @@ Shader "Boat/Land"
                     half3 before = color;
                     [branch] if (grown > 0.01)
                     {
-                        FloorHere f = FloorGrown(floorAt, before, leafy, floorSums, given);
+                        FloorHere f;
+                        [branch] if (_FloorOpen.z > ReefWhole) f = FloorReef(floorAt, before, _Sand.rgb, floorSums, given);
+                        else f = FloorGrown(floorAt, before, leafy, floorSums, given);
                         float share = grown * floorSums.fade;
                         color = lerp(color, f.color, share);
                         floorLean += f.lean * share;

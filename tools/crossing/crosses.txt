@@ -523,7 +523,9 @@ Look/ReefShape.cs
 Look/SwayPlan.cs
 Look/TreeLevels.cs
 Look/UnderfootBits.cs
+Look/UnderfootCells.cs
 Look/UnderfootFloor.cs
+Look/UnderfootNear.cs
 Look/ZoneFlora.cs
 MadeIslands/DoorFallWater.cs
 MadeIslands/HomeLaneFilled.cs
@@ -767,6 +769,7 @@ World/FolkManners.cs
 World/FrameShare.cs
 World/FrameTurn.cs
 World/GameDay.cs
+World/GrassByStones.cs
 World/GreatBacks.cs
 World/HandedOver.cs
 World/HeardFrom.cs

@@ -28,10 +28,15 @@ public class PlantedPathsTests
         var landing = new Vector2(0f, 100f);
         var planted = new PlantedIsland { seed = 7 };
         planted.landings.Add(new PlantedIsland.Round { at = landing, reach = PlantedIsland.LandingOut });
-        var worn = planted.Worn(Vector2.zero).Single();
+        planted.Add(new Vector2(-30f, 88f), new Vector2(30f, 90f), 0.8f);
+        var all = planted.Worn(Vector2.zero).ToList();
+        var worn = all[0];
         Assert.Greater(worn.line[0].y, landing.y + 3f, "from the shore");
-        Assert.Less(worn.line[^1].y, landing.y - 2f, "inland");
-        Assert.LessOrEqual(worn.halfWide.Max(), PathNear.MostHalfWide);
+        Assert.AreEqual(89f, worn.line[^1].y, 0.2f, "to the way that passes");
+        Assert.Greater(worn.WearAt(worn.line.Count - 1), worn.WearAt(0));
+        Assert.Greater(all.Count(p => !p.Area), 2, "more tracks than one");
+        foreach (var p in all) Assert.LessOrEqual(p.halfWide.Max(), 1.2f, "no wide smooth patch");
+        Assert.IsTrue(all.Where(p => !p.Area).Skip(1).All(p => worn.From(p.line[^1]) < 1f), "each joins the first");
         Assert.AreEqual(PlantedIsland.LandingGrass, planted.GrassLeftByLandings(landing), 1e-4f);
         Assert.AreEqual(1f, planted.GrassLeftByLandings(landing + new Vector2(PlantedIsland.LandingGrown + 1f, 0f)), 1e-4f);
         Assert.Greater(PlantedIsland.LandingGrass, 0.5f, "short grass, not none");

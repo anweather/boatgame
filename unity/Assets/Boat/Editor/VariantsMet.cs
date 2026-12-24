@@ -23,7 +23,7 @@ public class VariantsMet : IPreprocessShaders
         {
             var on = variants[i].shaderKeywordSet.GetShaderKeywords().Select(k => k.name).ToArray();
             bool met = (WindowsBuild.SingleLooks || !on.Any(SingleLooks.Contains)) && (!airAlwaysDrawn || on.Contains(AirLooks.Keyword))
-                && (!ground || RunningSand.EverDrawn(on.Contains(LooksCompiled.Runs), on.Contains(LooksCompiled.Ground), on.Contains(LooksCompiled.Floor)))
+                && (!ground || RunningSand.EverDrawn(on.Contains(LooksCompiled.Runs), on.Contains(LooksCompiled.Ground)))
                 && SandPatchPlan.EverDrawn(on.Contains(SandPatchPlan.PatchKeyword), on.Contains(SandPatchPlan.OverlayKeyword), on.Contains("LOD_FADE_CROSSFADE"), snippet.passType == PassType.ShadowCaster);
             if (met) continue;
             variants.RemoveAt(i);

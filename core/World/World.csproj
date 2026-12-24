@@ -38,6 +38,7 @@
     <Compile Include="$(Game)World/IslandsSent.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Throwing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/StandIns.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/GrassByStones.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/KeptGround.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/KeptDoors.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/KeepSoon.cs" Link="Game/%(Filename)%(Extension)" />
@@ -217,6 +218,8 @@
     <Compile Include="$(Game)LandPlan/GroundPalette.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/GroundFar.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/UnderfootFloor.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/UnderfootCells.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/UnderfootNear.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/UnderfootBits.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/UnderfootLook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/BeachPlants.cs" Link="Game/%(Filename)%(Extension)" />

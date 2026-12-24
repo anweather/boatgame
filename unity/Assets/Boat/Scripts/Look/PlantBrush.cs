@@ -159,17 +159,19 @@ public sealed partial class PlantBrush
         return at;
     }
 
-    public void Fan(Vector3 at, Vector3 n, float radius, int petals, Color middle, Color edge, float cup = 0f, float loose = 0.3f)
+    public void Fan(Vector3 at, Vector3 n, float radius, int petals, Color middle, Color edge, float cup = 0f, float loose = 0.3f, float notch = 1f)
     {
         n = n.normalized;
         var a = Across(n);
         var b = Vector3.Cross(a, n);
         float beat = U() * 6.28f, off = U() * 6.28f;
         int m = Corner(at, n, middle, 1f, loose, beat), first = shape.verts.Count;
+        if (notch < 1f) petals *= 2;
         for (int k = 0; k < petals; k++)
         {
+            float far = k % 2 == 0 ? radius : radius * notch;
             float t = off + k * 2f * Mathf.PI / petals;
-            Corner(at + (a * Mathf.Cos(t) + b * Mathf.Sin(t)) * radius + n * (cup * radius), n, edge, 1f, loose, beat);
+            Corner(at + (a * Mathf.Cos(t) + b * Mathf.Sin(t)) * far + n * (cup * far), n, notch < 1f && k % 2 == 1 ? Color.Lerp(middle, edge, 0.5f) : edge, 1f, loose, beat);
         }
         for (int k = 0; k < petals; k++) Tri(m, first + k, first + (k + 1) % petals);
     }

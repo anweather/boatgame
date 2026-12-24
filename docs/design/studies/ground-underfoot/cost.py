@@ -5,8 +5,13 @@ def timed(host, folder, times):
     lines = open(os.path.join(folder, 'manifest.kept')).read().split('\n')
     first = next(i for i, l in enumerate(lines) if l.startswith('pass '))
     at = next(i for i, l in enumerate(lines) if re.match(r'pass land(foot)?\.', l))
-    end = next(i for i in range(at + 1, len(lines)) if lines[i].startswith(('pass ', 'save ', 'tex ', 'mesh ')))
-    block = [l for l in lines[at:end] if not l.startswith('draw ')] + ['wipe lit 0 0 0 1', 'wipe deep 0 0 0 0'] + [l for l in lines[at:end] if l.startswith('draw ')]
+    end = next(i for i in range(at + 1, len(lines)) if lines[i].startswith(('save ', 'tex ', 'mesh ')) or lines[i].startswith('pass ') and not re.match(r'pass land(foot)?\.', lines[i]))
+    block, wiped = [], False
+    for l in lines[at:end]:
+        if l.startswith('draw ') and not wiped:
+            block += ['wipe lit 0 0 0 1', 'wipe deep 0 0 0 0']
+            wiped = True
+        block.append(l)
     head = [l for l in lines[:first] if not l.startswith('places ')]
     open(os.path.join(folder, 'manifest.txt'), 'w').write('\n'.join(head + block * times) + '\n')
     began = time.time()
@@ -17,5 +22,5 @@ host = sys.argv[1]
 for folder in sys.argv[2:]:
     kept = os.path.join(folder, 'manifest.kept')
     if not os.path.exists(kept): os.rename(os.path.join(folder, 'manifest.txt'), kept)
-    few, many = min(timed(host, folder, 1) for _ in range(3)), min(timed(host, folder, 13) for _ in range(2))
-    print(f'{os.path.basename(folder)}: {(many - few) / 12 * 1000:.0f} ms', flush=True)
+    few, many = min(timed(host, folder, 1) for _ in range(2)), min(timed(host, folder, 9) for _ in range(2))
+    print(f'{os.path.basename(folder)}: {(many - few) / 8 * 1000:.0f} ms', flush=True)

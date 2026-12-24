@@ -62,6 +62,8 @@ public static partial class PlantRules
         _ => 1f,
     };
 
+    public static float GrassCover(string biome) => biome == "dryreef" ? 0f : 1f;
+
     public static IEnumerable<string> Biomes
     {
         get

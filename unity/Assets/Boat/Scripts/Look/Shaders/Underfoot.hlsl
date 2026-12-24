@@ -279,6 +279,86 @@ FloorHere FloorMud(float2 q, half3 today, float above, FloorSums s, FloorGiven g
     return here;
 }
 
+float FloorCapsule(float2 p, float2 a, float2 b, float thick, out float2 off)
+{
+    float2 along = b - a;
+    float t = saturate(dot(p - a, along) / dot(along, along));
+    off = (p - a - along * t) / (thick * (1.0 - 0.35 * t));
+    return length(off);
+}
+
+float4 FloorBranch(float2 q, float size, float salt, float share, float pixel, out float tone)
+{
+    float2 p = TroddenTurned(q, float2(cos(salt), sin(salt))) / size + salt * 5.0, cell = floor(p);
+    tone = TroddenHash(cell + 2.9);
+    float turn = 6.2832 * TroddenHash(cell + 6.6), thick = 0.05 + 0.035 * frac(tone * 7.7), fork = (0.5 + 0.5 * frac(tone * 13.1)) * (frac(tone * 5.3) < 0.5 ? -1.0 : 1.0);
+    float2 way = float2(cos(turn), sin(turn)), other = float2(cos(turn + fork), sin(turn + fork)), off = frac(p) - 0.5, near, second, foot = -way * (0.2 + 0.16 * frac(tone * 3.1));
+    float from = FloorCapsule(off, foot, way * 0.36, thick, near), too = FloorCapsule(off, way * 0.02, way * 0.02 + other * (0.12 + 0.2 * frac(tone * 23.0)), thick * 0.85, second);
+    near = too < from ? second : near;
+    from = min(from, too) * (1.0 + 0.07 * sin(dot(off, way) * (38.0 + 30.0 * frac(tone * 3.9)) + tone * 40.0) + 0.09 * sin(dot(off, other) * 23.0 + tone * 90.0));
+    float there = step(TroddenHash(cell + 9.4), share), soft = max(pixel / (size * thick), 0.12), cover = there * saturate((1.0 - from) / soft + 0.5),
+        shade = there * saturate(2.1 - from) * (1.0 - cover);
+    return float4(cover, shade, TroddenTurned(near * cover, float2(cos(salt), -sin(salt))));
+}
+
+float4 FloorShard(float2 q, float size, float salt, float share, float pixel, out float tone)
+{
+    float2 p = TroddenTurned(q, float2(cos(salt), sin(salt))) / size + salt * 3.0, cell = floor(p);
+    tone = TroddenHash(cell + 4.7);
+    float turn = 6.2832 * TroddenHash(cell + 1.9), big = 0.2 + 0.16 * frac(tone * 9.1), edge = -1.0;
+    float2 off = (frac(p) - 0.5 - (float2(TroddenHash(cell + 1.3), TroddenHash(cell + 5.9)) - 0.5) * (1.0 - 2.4 * big)) / big;
+    [unroll] for (int k = 0; k < 5; k++)
+    {
+        float a = turn + k * 1.2566 + 0.7 * (frac(tone * (17.0 + 6.0 * k)) - 0.5);
+        edge = max(edge, dot(off, float2(cos(a), sin(a))) / (0.45 + 0.5 * frac(tone * (31.0 + 4.0 * k))));
+    }
+    float there = step(TroddenHash(cell + 9.4), share), soft = max(pixel / (size * big), 0.02), cover = there * saturate((1.0 - edge) / soft + 0.5),
+        shade = there * saturate(4.6 - 3.6 * edge) * (1.0 - cover);
+    float tilt = 6.2832 * frac(tone * 51.0);
+    float2 lean = float2(cos(tilt), sin(tilt)) * (0.25 + 0.5 * frac(tone * 71.0));
+    return float4(cover, shade, TroddenTurned(lean * cover, float2(cos(salt), -sin(salt))));
+}
+
+FloorHere FloorReef(float2 q, half3 today, half3 sand, FloorSums s, FloorGiven g)
+{
+    FloorHere here;
+    here.gloss = 0.0;
+    float gap = smoothstep(0.56, 0.4, s.high * 0.55 + s.broad.x * 0.45), tone, tint;
+    half lum = dot(today, half3(0.3, 0.59, 0.11));
+    half3 bleached = lerp(half3(lum, lum, lum), today, 0.7) * half3(1.05, 1.0, 0.94);
+    half3 crust = bleached * (0.5 + 0.62 * s.high) * (0.72 + 0.56 * s.grit.x);
+    crust *= lerp(half3(1.0, 1.0, 1.0), half3(0.66, 0.66, 0.64), smoothstep(0.52, 0.8, s.clump.x * 0.5 + s.middle.x * 0.5));
+    here.color = lerp(crust, sand * (0.8 + 0.16 * s.grit.x + 0.08 * s.broad.x), gap);
+    here.lean = s.lean * lerp(1.7, 0.45, gap);
+    [unroll] for (int k = 0; k < 2; k++)
+    {
+        float4 pit = TroddenPebbles(q + 0.31 * k, 0.15 - 0.07 * k, 61.0 + 17.0 * k, 0.75 * (1.0 - gap), s.pixel, tint);
+        float deep = pit.x * smoothstep(1.0, 0.45, length(pit.zw));
+        here.color *= 1.0 - 0.72 * deep;
+        here.color *= 1.0 + 0.16 * pit.y * (1.0 - pit.x);
+        here.lean = lerp(here.lean, -pit.zw * 1.2, pit.x * 0.8);
+    }
+    float heaps = smoothstep(0.32, 0.62, s.broad.x + 0.25 * (s.middle.x - 0.5));
+    [unroll] for (int j = 0; j < 3; j++)
+    {
+        float4 shard = FloorShard(q + 0.19 * j, 0.22 - 0.055 * j, 0.8 + 1.3 * j, (0.16 + 0.12 * j) + 0.42 * heaps, s.pixel, tone);
+        half3 c = lerp(g.pale, bleached, frac(tone * 3.3)) * (0.55 + 0.42 * tone) * (0.8 + 0.4 * s.grit.x);
+        here.color *= 1.0 - 0.45 * shard.y;
+        c *= 0.78 + 0.44 * smoothstep(0.35, 0.65, s.clump.x) * (0.6 + 0.8 * s.grit.x);
+        here.color = lerp(here.color, c, shard.x);
+        here.lean = lerp(here.lean, shard.zw + s.grit.yz * 0.25 + s.clump.yz * 0.1, shard.x);
+    }
+    [unroll] for (int i = 0; i < 4; i++)
+    {
+        float4 branch = FloorBranch(q + 0.23 * i, 0.27 - 0.045 * i, 0.4 + 1.1 * i, 0.12 + 0.66 * heaps, s.pixel, tone);
+        half3 c = lerp(g.pale * 1.04, lerp(g.litter, half3(0.62, 0.44, 0.39), frac(tone * 5.0)), step(0.8, frac(tone * 3.7)) * 0.75) * (0.68 + 0.34 * frac(tone * 11.0)) * (0.84 + 0.32 * s.grit.x);
+        here.color *= 1.0 - 0.55 * branch.y;
+        here.color = lerp(here.color, c, branch.x);
+        here.lean = lerp(here.lean, branch.zw * 1.25, branch.x);
+    }
+    return here;
+}
+
 FloorHere FloorRubble(float2 q, half3 today, FloorSums s, FloorGiven g)
 {
     FloorHere here;

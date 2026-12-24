@@ -150,6 +150,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             if (g.turfBlock != null) shown.turf.SetPropertyBlock(g.turfBlock);
             shown.turf.enabled = false;
             shown.turf.forceRenderingOff = !island.shown;
+            if (from.key.level >= CliffKey.Near) UnderfootStep.Ground(island, shown.turf);
         }
         return shown;
     }

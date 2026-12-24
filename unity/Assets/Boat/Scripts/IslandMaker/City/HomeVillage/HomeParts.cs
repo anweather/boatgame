@@ -364,12 +364,19 @@ public static class HomeParts
     public static void Boulders(KitRecipe r, Func<float, Vector3> at, float length, float size, int seed, string look = null)
     {
         r.Begin(KitPart.Footing, CityLooks.Coral);
+        foreach (var (along, wide, k) in BouldersAlong(length, size, seed))
+            Boulder(r, at(along) + Vector3.down * (size * Sunk), new Vector3(wide * BoulderWide, size * (0.42f + 0.25f * U(seed, k, 7863)), size * 0.42f), 360f * U(seed, k, 7865), seed * 17 + k, look ?? (U(seed, k, 7867) < 0.6f ? CityLooks.Coral : CityLooks.OldCoral));
+    }
+
+    public const float BoulderWide = 0.56f;
+
+    public static IEnumerable<(float along, float wide, int k)> BouldersAlong(float length, float size, int seed)
+    {
         int k = 0;
         for (float s = 0f; s < length; k++)
         {
             float wide = size * (0.7f + 0.6f * U(seed, k, 7861));
-            var p = at(s + wide * 0.5f);
-            Boulder(r, p + Vector3.down * (size * Sunk), new Vector3(wide * 0.56f, size * (0.42f + 0.25f * U(seed, k, 7863)), size * 0.42f), 360f * U(seed, k, 7865), seed * 17 + k, look ?? (U(seed, k, 7867) < 0.6f ? CityLooks.Coral : CityLooks.OldCoral));
+            yield return (s + wide * 0.5f, wide, k);
             s += wide;
         }
     }

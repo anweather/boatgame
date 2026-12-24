@@ -195,8 +195,9 @@ Shader "Boat/Grass"
                     float2x2 fromCell = float2x2(across.x, -across.y, across.y, across.x) / scale;
                     float2 root = mul(fromCell, id - 2.0 * salt + 0.5 + jitter * 0.55);
                     float2 rootHere = root + _GrownLook.zw;
-                    float3 verge = PathVergeAt(rootHere, PathAt(rootHere, _PathNearRect));
-                    grow *= verge.z;
+                    PathHere rootPath = PathAt(rootHere, _PathNearRect);
+                    float3 verge = PathVergeAt(rootHere, rootPath);
+                    grow *= max(verge.z, PathGrownOver(rootPath, rootHere) * 0.8);
                     tuft *= GrassVergeTuft(verge);
                     thin *= lerp(0.6, 1.0, saturate(verge.x / 0.8));
                 }
@@ -306,9 +307,10 @@ Shader "Boat/Grass"
                 float matShare = smoothstep(0.1, 0.45, grow * verge.z) * input.lawn;
                 #if defined(GROUND_UNDERFOOT)
                 clip(mat ? -1.0 : 1.0);
-                #endif
+                #else
                 [branch] if (mat && matShare < GrassMatWhole)
                     matShare -= (1.0 - smoothstep(GrassMatFrays, GrassMatWhole, matShare)) * (0.12 + 0.75 * (GroundNoise(asToday * 15.0 + 6.1) * 0.55 + GroundNoise(asToday * 38.0 + 2.7) * 0.45));
+                #endif
                 float blades = mat ? min(matShare, 1.0 - PathEarth(verge)) - 0.02 : best.inside;
                 clip(blades);
                 [branch] if (NothingRound(blades)) return half4(0.0, 0.0, 0.0, 1.0);
