@@ -24,7 +24,11 @@ public sealed partial class PlayedVoyage
 
     int Held => Asks.hoards.purses.Values.Sum(p => p.coins);
 
-    void Advances() => Asks?.Advance(world);
+    void Advances()
+    {
+        Asks?.Advance(world);
+        Sings();
+    }
 
     public void Wakes()
     {

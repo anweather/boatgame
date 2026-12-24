@@ -38,7 +38,7 @@ public sealed partial class PlayedVoyage
     public readonly PlayedPace pace;
     public readonly List<PlayedChapter> chapters = new();
     public readonly List<string> log = new(), faults = new();
-    public PaceSettings weather = PaceSettings.Default;
+    public PaceSettings weather = InPlay();
     public double world, played;
     public Action<PlayedVoyage, string> border;
 
@@ -49,6 +49,14 @@ public sealed partial class PlayedVoyage
         this.seed = seed;
         this.players = players;
         this.pace = pace;
+    }
+
+    static PaceSettings InPlay()
+    {
+        var p = PaceSettings.Default;
+        p[StormsAtHome.On] = 1f;
+        p[SunPace.Slow] = SlowSun.Asked;
+        return p;
     }
 
     public PlayedChapter Now => chapters.Count > 0 ? chapters[^1] : null;
