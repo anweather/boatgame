@@ -972,6 +972,10 @@ and the sailing word follows once in brackets.
   hillside, the **way in** the passage behind the door, bent so that past the bend only a flame shows the walls. Two metres
   of rock or more lie over all of it but the door. The home island's is by the pool under the falls (`HomeCave`).
 
+**Passage net**: **passage**, **hall**, **hold**, **draught**
+: A cave as many ways joined (`PassageNet`, brief 314): each **passage** of a kind water makes (tube, canyon, keyhole, crawl, squeeze, rift, shaft),
+  **halls** where they meet, a **hold** a line the hands can climb by, the **draught** the air that leans a flame on the way that goes through.
+
 **Cave mouth**: **cut**, **collar**, **throat**
 : Where a cave meets the ground with no gap (D29): the **cut** is the whole cells of the ground's grid taken out,
   the **collar** the one loop of the grid's own corners round the cut, at the ground's heights, and the **throat**
@@ -2860,6 +2864,10 @@ and the sailing word follows once in brackets.
   line and a stake 2 m to each side (G8, `Games/TugOfWar`). Two sides take it and haul hand over hand; a stroke in
   time with a teammate's counts half as much again, and hauling fast tires you. The rag past a stake wins it for
   that side; a side letting go all at once tumbles the other back; after 90 s the side the rag is nearer wins.
+
+**Handhold**, **palm** and **lowering over** (a body in a cave)
+: A handhold is a line a place lists as something a hand can close on: a ledge's lip, a rung, a root; a friend's held-out
+  hand is a palm. Lowering over is taking an edge at one's feet and letting oneself down to hang from it (`Play/Cave/CaveGrip`, `CaveHands`).
 
 **Torch**
 : A stick with a burning head, a loose thing for one hand (B83). Two stand

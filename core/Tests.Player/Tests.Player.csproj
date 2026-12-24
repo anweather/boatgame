@@ -17,5 +17,7 @@
     <BoatModule Include="planfaces" />
     <BoatModule Include="people" />
     <Compile Include="../PeoplePosed/GamePose.cs" Link="GamePose.cs" />
+    <Compile Include="CaveHall.cs" />
+    <Compile Include="CavePassages.cs" />
   </ItemGroup>
 </Project>
