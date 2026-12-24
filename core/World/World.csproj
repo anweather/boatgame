@@ -154,6 +154,8 @@
     <Compile Include="$(Game)LandPlan/Hollow/ICaveRock.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Hollow/PassageShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Hollow/WaysHere.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Hollow/DarkWalk.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Hollow/RiverHands.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Hollow/HollowWays.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Hollow/HollowWayIn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Hollow/PassageBody.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1046,6 +1048,11 @@
     <Compile Include="$(Game)City/Game/Hollow/HollowLaying.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowRock.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/CityOpened.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Hollow/CavePatterns.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Hollow/WaysWater.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Hollow/WaysSeen.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Hollow/WaysKept.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Hollow/WaysPlace.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/WaysRock.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/LakeSeen.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/TownCorner.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />

@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 
-// The two ways' rock made and gone through at once, with nothing kept: `hollow-ways-try` says how many cubes and triangles it is, and how each leg went on the shapes a body meets; `hollow-ways-try <word>` tries the legs with that word alone.
+// The two ways' rock made and gone through at once, with nothing kept: `hollow-ways-try` says how many cubes and triangles it is, and how each leg went on the shapes a body meets; `hollow-ways-try <word>` tries the legs with that word alone; `hollow-ways-try --shut <file>` looks for holes in the kept rock and for rock that is not shown.
 [PlaceTool("hollow-ways-try")]
 public static class WaysTryTool
 {
@@ -20,6 +20,14 @@ public static class WaysTryTool
     {
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
         var clock = Stopwatch.StartNew();
+        if (args.Length > 2 && args[1] == "--shut")
+        {
+            var kept = WaysKept.Read(args[2], () => clock.Elapsed.TotalSeconds);
+            var shut = new WaysShut(new HollowWays(), kept, 600, 1500);
+            Console.WriteLine($"{clock.Elapsed.TotalSeconds:0.0} s  {shut.looks} looks, {shut.holes} through a hole, {shut.unseen} at rock that is not shown");
+            foreach (var (from, way) in shut.where.Where((_, i) => i % 12 == 0)) Console.WriteLine($"  from {from} toward {way}");
+            return shut.holes == 0 ? 0 : 1;
+        }
         var ways = new HollowWays();
         var made = new WaysMade(ways);
         int Tris(Func<WaysPiece, WaysPart> of) => made.pieces.Sum(p => of(p).tris.Length / 3);

@@ -103,7 +103,7 @@ public sealed class WaysMade
 
     void Cut(WaysPiece piece, Vector3 lo, float cell, float size, bool near)
     {
-        float over = near ? cell * (cell > Finest * 1.5f ? 0.5f : 0f) : cell * 0.75f, grown = cell * (size + 2f * over) / size;
+        float over = cell * (near ? cell > Finest * 1.5f ? 0.5f : 0.25f : 0.75f), grown = cell * (size + 2f * over) / size;
         var skin = near ? GorgeSkin.Made(p => -ways.Air(p), lo - Vector3.one * over, grown, 1.4f) : Coarse(lo - Vector3.one * over, size + 2f * over);
         if (skin.tris.Count == 0) return;
         List<int> drawn = new(), bed = new();

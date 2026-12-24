@@ -9,7 +9,7 @@ using UnityEngine;
 [PlaceTool("hollow-pictured")]
 public static class HollowPictured
 {
-    sealed class Pile
+    public sealed class Pile
     {
         readonly BinaryWriter to;
         public int corners;
@@ -91,7 +91,7 @@ public static class HollowPictured
         to.corners += corners.Length;
     }
 
-    static void Tris(List<int> into, IReadOnlyList<int> tris, int first, bool under)
+    public static void Tris(List<int> into, IReadOnlyList<int> tris, int first, bool under)
     {
         for (int t = 0; t + 2 < tris.Count; t += 3)
         {
@@ -116,7 +116,7 @@ public static class HollowPictured
         to.corners += s.vertices.Count;
     }
 
-    static void Lot(Pile to, HollowCell c, TownLot l, LaidCorner[] light, bool under)
+    public static void Lot(Pile to, HollowCell c, TownLot l, LaidCorner[] light, bool under)
     {
         if (l == null) return;
         if (l.colours.Count > 0) Shape(to, c.town.foot, l.shape, i => new Vector2((l.colours[i] + 0.5f) / TownLot.MostLooks, 0.5f), light, "palette|" + TownLot.PaintOf(l.shape.look), 0f, under);
@@ -154,7 +154,7 @@ public static class HollowPictured
         Palette(Path.Combine(folder, name + "-folk.f32"), made.palette.Count, i => made.palette[i]);
     }
 
-    static void Palette(string file, int many, Func<int, Color> colour)
+    public static void Palette(string file, int many, Func<int, Color> colour)
     {
         using var f = new BinaryWriter(File.Create(file));
         for (int i = 0; i < many; i++)
@@ -164,7 +164,7 @@ public static class HollowPictured
         }
     }
 
-    static string V(Vector3 v) => FormattableString.Invariant($"[{v.x},{v.y},{v.z}]");
+    public static string V(Vector3 v) => FormattableString.Invariant($"[{v.x},{v.y},{v.z}]");
 
     public static int Run(string[] args)
     {
@@ -173,6 +173,7 @@ public static class HollowPictured
         Directory.CreateDirectory(folder);
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var kept = HollowKept.Read(args[1], () => clock.Elapsed.TotalSeconds);
+        if (args.Contains("--opened")) CityOpened.Open(new HollowWays(), kept.rock);
         Palette(Path.Combine(folder, "palette.f32"), TownLot.MostLooks, i => i < kept.looks.Count ? KitGrain.ColourOf(kept.looks[i]) : Color.black);
         var painted = new HashSet<string>();
         var views = new List<string>();
@@ -231,7 +232,7 @@ public static class HollowPictured
         return FormattableString.Invariant($"{{\"name\":\"{name}\",\"eye\":{V(eye)},\"at\":{V(at)},\"fov\":{fov},\"hour\":{hour},\"burn\":{HollowLaying.Burn(hour)},\"sky\":{here.sky},\"opens\":{opens},\"lake\":{(lake ? 1 : 0)},\"toSun\":{V(toSun)},\"open\":{beam.Open(toSun)},\"weights\":{V4(weights)},\"rock\":{rock.Said()},\"town\":{town.Said()}}}");
     }
 
-    static void Painting(string folder, string look)
+    public static void Painting(string folder, string look)
     {
         var p = KitGrain.Of(look);
         var px = p.Pixels();
@@ -242,7 +243,7 @@ public static class HollowPictured
             foreach (float v in new[] { c.r, c.g, c.b }) f.Write((byte)Mathf.RoundToInt(255f * Mathf.Clamp01(v)));
     }
 
-    static void Box(string folder, DarkBox box)
+    public static void Box(string folder, DarkBox box)
     {
         foreach (var (name, all) in new[] { ("light", box.light), ("way", box.way), ("thrown", box.thrown) })
         {

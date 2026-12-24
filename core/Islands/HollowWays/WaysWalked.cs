@@ -13,21 +13,7 @@ public sealed class WaysWalked
 
     public WaysWalked(HollowWays ways, IEnumerable<WaysPiece> pieces, IEnumerable<HollowRockPiece> city) => shape = Shape(ways, pieces, city);
 
-    public static PassageShape Shape(HollowWays ways, IEnumerable<WaysPiece> pieces, IEnumerable<HollowRockPiece> city)
-    {
-        var at = new List<Vector3>();
-        var tris = new List<int>();
-        void Add(Vector3 foot, (Vector3[] corners, int[] own) stood)
-        {
-            int first = at.Count;
-            foreach (var c in stood.corners) at.Add(HollowWays.ToWays(c + foot));
-            foreach (int t in stood.own) tris.Add(first + t);
-        }
-        foreach (var p in pieces) Add(p.foot, p.Stood());
-        foreach (var p in city)
-            if (HollowWays.Mouths.Any(m => (HollowWays.ToHall(m.at) - p.foot).magnitude < CityOpened.Near)) Add(p.foot, p.Stood());
-        return new PassageShape(ways.rock, at.ToArray(), tris.ToArray());
-    }
+    public static PassageShape Shape(HollowWays ways, IEnumerable<WaysPiece> pieces, IEnumerable<HollowRockPiece> city) => new WaysKept { rock = pieces.ToList() }.Shape(ways, city);
 
     PassageWalker At(Vector3 at) => new(shape, new PassageBody(shape, at) { torch = true });
 
