@@ -54,9 +54,9 @@ d3dcompiler_47 (from Microsoft's .NET desktop package) under Wine, model 4_0, fl
 | Trace | SKY_ALL, with lightning and without | compiles, 173 and 172 s (four at a time; before this work 140) |
 | Line | SKY_ALL, with lightning and without | compiles, 147 s each |
 | Trace | SKY_MIXED | compiles, 290 s |
-| Line | SKY_MIXED | **not asked of the last text**; refused (X8000) both before this work and in an earlier text of it; a Windows build leaves that form out |
+| Line | SKY_MIXED | compiles, 156 s (refused with X8000 before this work; it compiles now by luck, not by a mend) |
 | Trace, Line | no looks | compile |
-| The skybox | SKY_ALL with the clouds' pass (four forms) | compile |
+| The skybox | SKY_ALL with the clouds' pass (four forms), and marching by itself | compile |
 | The peak's cloud | all five forms | compile |
 
 **The trap:** the glare added as a colour inside the march was refused with X8000. As one number worked out before the march it is taken. So `4ceb79e4c` alone does not build for Windows;
