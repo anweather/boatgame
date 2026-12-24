@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The sea's side of the wind shadow (#1183, WindShadow; -wind-shadow, off by default): the hills round the view found as the swell's bend is, the shadow laid by the wind here with the gusts, the wind and the gust at a place under it (none of it on the first breeze, so the first trip is as it was), the waves the wind raises held lower in it, and its numbers handed to the shaders (SeaLee.hlsl). Off, the hills are never looked for, the wind and the waves are as without it, and the sea's shaders have it not compiled in (WindShadow.Keyword).
+// The sea's side of the wind shadow (#1183, WindShadow; -wind-shadow): the hills round the view found as the swell's bend is, the shadow laid by the wind here with the gusts, the wind and the gust at a place under it (none of it on the first breeze, so the first trip is as it was), the waves the wind raises held lower in it, and its numbers handed to the shaders (SeaLee.hlsl). Off, the hills are never looked for, the wind and the waves are as without it, and the sea's shaders have it not compiled in (WindShadow.Keyword).
 public partial class Sea
 {
     [System.NonSerialized] public bool windShadowOn = WindShadow.Switched;

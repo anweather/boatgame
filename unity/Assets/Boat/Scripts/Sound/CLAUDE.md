@@ -73,7 +73,7 @@ the switch the loops' pitches bend a quarter as far (`RecordedParts.Pitch`), the
 and what only the ear can settle: `../../../../../docs/research/sound/T181.md`. Cost: the banks 4.8 MB in the build;
 362 s of loops as floats (32 MB) once made. `core/Tests.Sound/PartsMixerTests`.
 
-**One sound out of seven, `-ears` (brief 235; off by default, a part of `-all-new`; the user's ear decides).** The parts below (the ears, the voyage's
+**One sound out of seven, `-ears` (brief 235; a part of `-all-new`, on since D66; the user's ear decides).** The parts below (the ears, the voyage's
 levels, places, the sea, hands and feet, the living of towns, what was silent) play as one. What holds for all of them:
 - **A new sound:** a short one by `OneShots.Play` (a bank and its cut, or a recipe: made on a worker, played when ready, laid into a clip that goes
   round), a loop by `Voices.Loop(group, null, ...)` and then `LoopsHeld.Into` (mixed on a worker, kept packed as `HeldSamples`, let go when nobody has
@@ -93,7 +93,7 @@ level of its own (`EarLevels`, by the voice's group; 1 for all without the switc
 with no Unity: `node tools/sound/hear.mjs [place]`; ask a machine what it hears: `node tools/sound/sound.mjs listen <wav>`, `critic <folder>`
 (`../../../../../docs/research/sound/ears.md`, with where it may be believed). `core/Tests.Sound/EarLevelsTests`.
 
-**Where one is, by ear, `-ears` (#1414, #1416, #1430, #1445, #1512, #1514; off by default, in `-all-new`, turns `-sound-2` and `-sound-3` on; the user's
+**Where one is, by ear, `-ears` (#1414, #1416, #1430, #1445, #1512, #1514; in `-all-new`, on since D66, turns `-sound-2` and `-sound-3` on; the user's
 ear decides):** the plain sums: `EarPlace` (93 rays round the ears, three a frame, and the ground a way off: how open, how roofed, the door, the lee,
 the height; eased over 0.5 s), `Stuffs` (what a wall swallows, gives back and lets through; guessed from a thing's or its material's name), `RoomMade`
 and `RoomEcho` (six first echoes and a tail, faded from room to room), `Farness` (the air's dulling, smeared edges, land's shadow), `EarWants` (what each
@@ -106,7 +106,7 @@ the fall to the path). Under it `WorldSound` plays no surf and no wood of its ow
 doors (`Voice.workedOut`) and take the two ears and the room. The murmurs (`HumsHeard`) go the same way (`Voices.Placed`); crew voices (`NetVoice`) still use Unity's own pan and have no room.
 Walks to listen to: `docs/design/studies/places-by-ear/`; `core/Tests.Sound/EarPlaceTests`, `EarPathTests`.
 
-**The old song and the great storm, `-song` (#1628, #1648; off by default, the user's ear decides):** the tune is data
+**The old song and the great storm, `-song` (#1628, #1648; on since D66, the user's ear decides):** the tune is data
 (`OldSong`: a note's pitch, length and syllable; `Timed` lays it in seconds), sung by `SungVoice` (a pitch that slides and
 drifts, harmonics weighed by the mouth's shape, breath; a `Singer` a voice), played by `SongPlayers` (the shell, five
 cities' instruments), in a place by `Echoes`; the clips are `SongRecipes.All`, asked for by name through
@@ -114,7 +114,8 @@ cities' instruments), in a place by `Echoes`; the clips are `SongRecipes.All`, a
 not wired to anything yet. `node tools/sound/sound.mjs song` makes the pieces to listen to, the score and the storm's
 table; `core/Tests.Sound/SongTests`, `StormHeardTests`. What each is, costs and lacks:
 `../../../../../docs/research/sound/song-and-storm/README.md`.
-**A town's own sounds, -town-sound (off by default; never compiled by Unity yet):** `TownSound` plays what `TownHearing` says
+
+**A town's own sounds, -town-sound (on since D66; never compiled by Unity yet):** `TownSound` plays what `TownHearing` says
 is heard, at most twelve, from the town's plain file and clips (`Assets/Resources/TownSound/`, public-domain recordings, credits
 in `SoundParts/CREDITS.md`), while whoever lays the town has handed over its rooms and caps (`TownHeard.Here`,
 `CapTownInWorld`). `TownHearing` is plain, and the browser hears by it too (`tools/walk-page/page/sound.js` through `rules.js`: `docs/work/one-set-of-rules.md`): after a change `node tools/walk-code/make.mjs`, then

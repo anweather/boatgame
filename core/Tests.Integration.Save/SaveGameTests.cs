@@ -557,7 +557,7 @@ public class SaveGameTests
         var older = SaveGame.Parse(OldSave(version), Json, out _);
         Assert.AreEqual((story != "", story, asks, spoken), (older.ShipStoryKept, older.shipStory, older.asks, older.spoken));
         var again = SaveGame.Parse(Json.Write(SaveGame.Parse(OldSave(SaveGame.Version), Json, out _)), Json, out _);
-        Assert.AreEqual((true, HerStory, AsksSaid), (again.ShipStoryKept, again.shipStory, again.asks));
+        Assert.AreEqual((true, HerStory, AsksSaid, SpokenLines), (again.ShipStoryKept, again.shipStory, again.asks, again.spoken));
     }
 
     const float ChafeWorn = 0.75f, FreakSign = 1.25f;

@@ -1,10 +1,16 @@
 using System;
 using System.Collections.Generic;
 
-// Everything new in one game (-all-new): the parts written behind switches of their own, each switch added to the command line as if it had been typed, so that every part reads it as it always did; -not and a part's name leaves that one out (-all-new -not beach talk), also one of the sky's and the sea's looks, on with no switch (AllLooks), and a switch typed with its own number keeps it. Without -all-new the command line is what was typed.
+// Everything new in one game, the normal game of a player's build since D66 (Started): -not and a part's name leaves that one out, -nothing-new gives the game of before, which the tools that compare ask for; the Editor and the core's tests have the game of before unless -all-new is typed. The parts written behind switches of their own, each switch added to the command line as if it had been typed, so that every part reads it as it always did; -not leaves out several by name (-not beach talk), also one of the sky's and the sea's looks, on with no switch (AllLooks), and a switch typed with its own number keeps it.
 public static class AllNew
 {
-    public const string Flag = "-all-new", Without = "-not";
+    public const string Flag = "-all-new", Without = "-not", Nothing = "-nothing-new";
+
+#if UNITY_5_3_OR_NEWER && !UNITY_EDITOR
+    public const bool TheNormalGame = true;
+#else
+    public const bool TheNormalGame = false;
+#endif
 
     const string WeatherPart = "village-weather";
 
@@ -62,6 +68,16 @@ public static class AllNew
         return names;
     }
 
+    public static string[] Started(string[] typed, bool normal = TheNormalGame)
+    {
+        bool nothing = Typed(typed, Nothing), all = Typed(typed, Flag);
+        if (nothing ? !all : all || !normal) return Given(typed);
+        var words = new List<string>(typed);
+        if (nothing) words.RemoveAll(w => w == Flag);
+        else words.Add(Flag);
+        return Given(words.ToArray());
+    }
+
     public static string[] Given(string[] typed)
     {
         if (!Typed(typed, Flag)) return Weathered(typed, typed);
@@ -87,7 +103,7 @@ public static class AllNew
         var on = new List<string>();
         var off = new List<string>();
         foreach (var p in Parts) (Typed(given, p.flag) ? on : off).Add($"{p.what} ({p.flag})");
-        if (on.Count == 0) return null;
+        if (on.Count == 0) return Typed(given, Nothing) ? $"NEW PARTS none: the game of before ({Nothing})" : null;
         string said = $"NEW PARTS on: {string.Join(", ", on)}; off: {(off.Count > 0 ? string.Join(", ", off) : "none")}";
         if (!Typed(given, Flag)) return said;
         var others = LeftOut(given).FindAll(n => Array.FindIndex(Parts, p => p.flag == n) < 0);

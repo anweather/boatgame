@@ -2,7 +2,7 @@
 // once, from the same switches). A look a variant leaves out is a constant 0 here, so the compiler drops every line that asks for it; its
 // number is read only where it is drawn. A pass that draws no look names no keyword and compiles once. The steady dusk (#1518, SunsDisc.cs)
 // comes with every look and is a constant too: asked at each sample of the march by a number, it cost 4 ms a frame at 1080p with nothing on.
-// The slow sun or the blue sunset alone draw with the mix (SkyLooks.For). SKY_ALL is what everybody draws (D65).
+// The slow sun or the blue sunset alone draw with the mix (SkyLooks.For).
 #ifndef BOAT_SKY_LOOKS
 #define BOAT_SKY_LOOKS
 

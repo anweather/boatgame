@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
-import { runGame, freshFolder, toolSaves, clearEditorSaves, editorSaves } from '../../lib/machine.mjs';
+import { runGame, freshFolder, toolSaves, clearEditorSaves, editorSaves, oldGame, playing } from '../../lib/machine.mjs';
 
 const usage = `node tools/measure/play/save-guards.mjs [--no-editor | --no-build]
     a line a check ("ok" or "NOT"), then "save guards: as meant" or "save guards: NOT as meant"
@@ -21,7 +21,7 @@ const same = (a, b) => a !== null && b !== null && Buffer.compare(a, b) === 0;
 
 async function run(name, more, seconds) {
   const log = path.join(folder, `${name}.log`);
-  const code = await runGame([...more, '-quit-by-menu', String(seconds), '-save-folder', folder, '-logFile', log], { timeoutSeconds: seconds + 240 });
+  const code = await runGame(playing(oldGame, [...more, '-quit-by-menu', String(seconds), '-save-folder', folder, '-logFile', log]), { timeoutSeconds: seconds + 240 });
   const text = existsSync(log) ? readFileSync(log, 'utf8') : '';
   return { code, text, quit: /QUIT BY MENU/.test(text), continued: /SAVE continued on launch/.test(text), loaded: /SAVE loaded/.test(text) };
 }

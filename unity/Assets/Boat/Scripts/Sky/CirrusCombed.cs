@@ -1,4 +1,4 @@
-// The cirrus combed by the wind aloft (#1491, drawn anew in #1518, on since the user looked at it on 2026-12-23, D65; -not cirrus-combed gives the old sheet): fine curved threads of ice in loose bands high over the weather, none on a fair day, more of them through the day before a front till they are a veil, and a held sky's cirrus (a view's cirrus=) shown as held. Their threads (CirrusWisps) are drawn off the main thread as the game starts; until then the old sheet shows. CombedCirrus.hlsl lays them across the sky.
+// The cirrus combed by the wind aloft (#1491, drawn anew in #1518, one of the game's own looks since D66; -not cirrus-combed leaves it out): fine curved threads of ice in loose bands high over the weather, none on a fair day, more of them through the day before a front till they are a veil, and a held sky's cirrus (a view's cirrus=) shown as held. Their threads (CirrusWisps) are drawn off the main thread as the game starts (CirrusWispsShown); until then the old sheet shows. CombedCirrus.hlsl lays them across the sky.
 public static class CirrusCombed
 {
     public const string Flag = "-cirrus-combed";

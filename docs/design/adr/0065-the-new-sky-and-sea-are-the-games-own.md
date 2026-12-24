@@ -1,7 +1,7 @@
 # D65. The new sky and sea are the game's own, with light clouds on weaker machines (2026-12-23)
 
 **Status:** Accepted (the user, 2026-12-23, asked "Should the new sky and sea be on for everyone from the next version, with
-the lighter clouds on weaker machines?": "Yea do that").
+the lighter clouds on weaker machines?": "Yea do that"). What it left off, D66 turned on the same evening: the combed high clouds drawn anew, the beach, the slow sun and every other new part.
 
 - **Decision:**
   - **Sixteen looks of the sky and the sea are drawn with no switch,** each at the strength it was judged at on its sheet
@@ -38,8 +38,8 @@ the lighter clouds on weaker machines?": "Yea do that").
   everything new takes 4.4 to 8.0 with the full clouds and 4.4 to 7.1 with the light ones. For sixty pictures a second in the
   dearest place the full clouds need 45% of that card and the light ones 30%, which is where the line above comes from.
 - **What follows:**
-  - A build holds the sky's shaders in two of their nine variants: all of these looks, and none. One left out by its name is
-    drawn by the first with that look at nought (`SkyLooks.For`, `VariantsMet`). The Editor keeps all nine, and a build made with `--single-looks` does.
+  - A build holds the sky's shaders in three of their nine variants: the looks that are on, none, and any other mix
+    (`SkyLooks.For`, `VariantsMet`). The Editor keeps all nine, and a build made with `--single-looks` does.
   - The golden views are the new sky's. The Mac's are taken with the light clouds and the PC's with the full ones, so each set
     watches over one (`cloudsMeant` in `tools/views/views.mjs`).
   - The fourteen are out of `tools/work/prototypes.txt`: their tidy-up is done (#1541).

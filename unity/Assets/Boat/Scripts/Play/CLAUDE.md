@@ -367,7 +367,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   each upper arm in the player's own colour, `RobotBody.Dye`, and a straw hat on the others; the cloth wrap round
   the legs is gone). One's own body is made before the game knows who you are (dye 0); `NetSailor` dyes it to the
   client id's colour when you join, the one the others see you in.
-- **The people in the robot's place (#149, `-people`, off by default):** a player is one of the grown people of
+- **The people in the robot's place (#149, `-people`, on since D66):** a player is one of the grown people of
   `Assets/Boat/People/people.txt`, picked by the world's seed and the player's number (`PlayerFigures`, `PeoplePicked`;
   `-people Ice-cutter` makes the first player that one), on the same Humanoid bones and motions. `RobotKit.people` are the sixteen
   models; a person is the nearest model with its face moved and its 32 by 32 picture painted in their own colours (`RobotKit.ColoursOf`;

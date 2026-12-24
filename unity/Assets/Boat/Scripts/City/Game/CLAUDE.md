@@ -51,7 +51,7 @@ houses in three states. `HomeStormTests`, `HomeStormLifeTests` (`core/Tests.Inte
 - **Prove a change:** `VillageWeatherTests`, `HomeVillageHeardTests`, `BeforeTheStormTests` (`core/Tests.Integration.Islands`); `village-weather shower|through|spells|cost` of `core/Islands`; the bench's `--weather`.
 - **Gotcha:** `HomeVillageLaid.PlanOf` lays the old houses unless `HomeVillageLaid.Made` is set: a test or a tool of the made village sets it first, and puts it back.
 
-## The village talks (#1567, `-talk` with `-people`; off by default, not compiled by Unity yet)
+## The village talks (#1567, `-talk` with `-people`; on since D66, not compiled by Unity yet)
 
 - **Who decides:** the host, five times a second (`VillageTalk`): `Talk/TalkRound` picks whom a raised hand is meant for and what is said, and
   gives `TalkSent`s: who, to whom, what kind, what about, read or not, when. Only those are sent (`Shared.Send.Talk`, `Net/TalkPacked`).

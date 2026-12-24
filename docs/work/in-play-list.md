@@ -1,4 +1,4 @@
-# Everything new, in one round: what to look at (branch stack/1223-both)
+# Everything new, in one round: what to look at (branch feature/everything-new-on)
 
 One builder with Unity, about two hours. Nothing here has been seen in Unity by the people who made it, unless it says so.
 The parts that are on and off are said in one line of the log at the start: `NEW PARTS on: ...; off: ...`.
@@ -8,14 +8,14 @@ The parts that are on and off are said in one line of the log at the start: `NEW
 ```sh
 node tools/make/compile.mjs build      # the scene is laid again: the village's letters, the cliff's, the words' and the animals' (`Ashore.mat`) materials; the new parts are "Animals ashore", "Whales", "Dinosaurs" (`Beast.mat`) and "Legends"
 node tools/make/build.mjs
-Boat.exe -all-new -aboard -start-hour 9
+Boat.exe -aboard -start-hour 9         # everything new is on by itself (D66)
 ```
 
-- Leave a part out: `-all-new -not beach`, several: `-not beach talk`. One part alone: its own switch, as before.
+- Leave a part out: `-not beach`, several: `-not beach talk`. One part alone: `-nothing-new -beach`. `-all-new` below may still be typed and changes nothing in a build; the Editor needs it.
 - **The looks of the sky and the sea need no switch** (D65). To see one against the old: `-not cloud-gold`; all of them: `-not all-looks`.
-- A player's build has the sky's shaders for all of those looks and for none: one left out by `-not` is drawn by all of them at nought. The log's line
-  `LOOKS drawn by SKY_ALL` or `SEA_ALL` says when that costs more than it need. To time one look by itself, build with `--single-looks`.
-- With nothing switched on everything is DRAWN as develop draws it but for those looks, and the story's rules are always on ("The story's rules", below): other weather, other
+- A player's build draws every mix of the looks (`-not` one of them, a look by itself, the slow sun alone); the log's line `LOOKS drawn by SKY_MIXED` or
+  `SEA_ALL` says when that costs more than it need. To time one look by itself, build with `--single-looks`.
+- With `-nothing-new` everything is DRAWN as develop draws it but for those looks, and the story's rules are always on ("The story's rules", below): other weather, other
   sizes of islands, empty sea round the Evening Door. Anything else that differs then is a fault of the joining: say so first.
 - Two players: both must start with the same switches. The planted trees, the rock and the islands are solid.
 - Find a fault's part by leaving parts out one at a time (the last column names them).
@@ -24,12 +24,16 @@ Boat.exe -all-new -aboard -start-hour 9
 
 Nobody has seen these in Unity; the rest of the round comes after them.
 
-1. A player's build, not the Editor: the console's line `looks: none or all`, how long the sky's shaders took (the slowest one should be about a minute, not twelve), then the game's log with no switch, with `-all-new`, with `-not cloud-fluff`, with `-not all-looks` and with `-not all-looks -slow-sun`. No pink, no missing sky.
-2. With no switch: the frame's time at noon and at sunset beside develop's. It should be no dearer.
+1. A player's build, not the Editor: the console's line `looks: none, all or mixed`, how long the sky's shaders took (the slowest one should be about a minute, not twelve), then the game's log with no switch, with `-nothing-new`, with `-not cloud-fluff`, with `-not all-looks` and with `-not all-looks -slow-sun`. No pink, no missing sky.
+2. With `-nothing-new`: the frame's time at noon and at sunset beside develop's. It should be no dearer.
 3. A low sun: the rays between the clouds, as the sun goes down through 20 to 6 degrees and as one turns. They are a pass of their own now.
 4. The lee behind home's hill, then a squall and the great storm in it (`-wind-shadow`).
 5. A keel paid for on the Debug page at the city the log names, with `-trade` on; the friend sees it; save, load.
 6. The white grid's hamlet (world 8) and the cliff's farmstead (world 4): new places since the islands grew.
+7. **Which game starts (D66), four starts of a build, each read in the log's first line of `NEW PARTS`:** nothing typed (all on, `off: none`); `-not people` (all but one); `-nothing-new` (`NEW PARTS none`);
+   then **New game** from the menu in each: the same line again.
+8. Two builds, one with nothing typed and one with `-nothing-new`: the joiner is told what differs; "Start again like your friend's" on it, both ways round, and they stand in one world.
+9. A save of 0.0.13 loaded with nothing typed: it is what every friend will do.
 
 ## The round, in the order a crew would sail it
 

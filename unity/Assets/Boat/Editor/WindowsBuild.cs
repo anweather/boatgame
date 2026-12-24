@@ -3,7 +3,7 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 // Builds the sailing test for Windows into unity/Builds/Windows, or for the Mac into unity/Builds/Mac (not in git):
-// the Editor's frame times mislead, so 60 frames a second is judged on a build (tools/measure/bench.mjs runs its benchmark). A build has the shaders for none of the new looks, and all of them; those of one look alone and of a mix too when SingleLooksAsked is set for it (tools/make/build.mjs --single-looks), for the next build alone; the first build after a change of mind makes its shaders' part again, for Unity keeps what it left out by the shaders alone.
+// the Editor's frame times mislead, so 60 frames a second is judged on a build (tools/measure/bench.mjs runs its benchmark). A build has the shaders for none of the new looks, all of them and any other mix; those of one look alone too when SingleLooksAsked is set for it (tools/make/build.mjs --single-looks), for the next build alone; the first build after a change of mind makes its shaders' part again, for Unity keeps what it left out by the shaders alone.
 public static class WindowsBuild
 {
     public const string Exe = "Builds/Windows/Boat.exe";
@@ -58,7 +58,7 @@ public static class WindowsBuild
         var s = report.summary;
         string told = $"Builds/shader-forms-{machine.ToLowerInvariant()}.txt";
         VariantsTold.Write(told);
-        Debug.Log($"{machine} looks: {(SingleLooks ? "each by itself too (--single-looks)" : "none or all")}; {VariantsMet.Kept} shader variants asked for, {VariantsMet.LeftOut} no player meets left out, by keyword in {told}");
+        Debug.Log($"{machine} looks: {(SingleLooks ? "each by itself too (--single-looks)" : "none, all or mixed")}; {VariantsMet.Kept} shader variants asked for, {VariantsMet.LeftOut} no player meets left out, by keyword in {told}");
         Debug.Log($"{machine} build: {s.result}, {s.totalSize / (1024 * 1024)} MB, {s.totalTime.TotalSeconds:0} s, {s.totalErrors} errors");
     }
 }

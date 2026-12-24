@@ -2,7 +2,7 @@
 // Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/make/build.mjs first.) With --three a second joiner joins too (three players). Modes: dock (three players: the rafts moored at the village dock), pull, warp, build, edge, save, tie, breeze, gust, washup, flax, sail, glass, jump, torch, prints, castles, shelf, coconuts (#1559: the joiner takes a nut from under a palm, the host sees it gone from the ground and in their hand, then let go), rest, hands, ashore, sandhands, hurry, spar, lash, land, leave, haul, canoe, ship, shiprow, shipwheel (B359, B371: a guest sails the ship from her wheel, the host sets the stroke at her oar place), boats, skips, version, washupfar, own, moored, fly, citysail (C68: both on seed 13 with generated islands, the host jumps the crew five minutes off Mawas), citytwo (C77: the host alone started with generated islands and the sail-in to Mawas, the joiner taking both from the host; at the city each pushes ten doors by hand), cityaway (C80: citytwo, then the host carried 6 km off until its city is let go while the joiner pushes ten more doors, and back), meteor (D41, 150 s: the raft, the charm shelf, each seeing the other's gather (X28), then two onto the ship that tear her; both copies must log the same rings and the same patches), rogue (X23: the joiner casts a rogue wave, the host drops a meteor into it; both copies must log the same heights), lightning (X24: on the ship, the joiner's bolt takes her main mast, the host's her soaked fore mast, the joiner's the open water; both copies must log the same bolts and the same patches), iceberg (X25: the joiner casts a berg off the ship, the host drifts it by its wind; both copies must log the same berg and the same place every half minute of its drift), ice (W07, 70 s: the joiner's meteor bites the ice wall, the host's shatters a berg; both copies must hold the same broken ice), icenear (#1380, 260 s: the host runs the joiner's raft from 800 m and 1.8 km off and pushes her onto a floe and the ice wall; she must strike both on the host's machine), icelate (W27, 120 s: the host bites the wall and shatters a berg alone, the joiner joins a minute later and must hold both, sent with the join), standins (F48: the host's ship under sail seen by each from 400 m, 1.5 and 4 km, NET STANDINS lines and pictures), meet (B229, 180 s: the joiner runs the raft 3.2 km off, an hour passes, the host flies in until the two domains meet and out until they part; no frame may move her past her going by more than 5 cm (or 1.5 times the copy's own shake), nobody off her deck, the sea under her not jumping), farleave (#1384, 120 s: the joiner, running the raft 3.2 km from the host, quits; the host must keep her, in its world and its save), hours (W21, 70 s: the joiner flies 30 km east; each must keep home's hour with the other and see its own hour where it is, three hours apart), knockashore (#1356, 110 s: the joiner knocked down on the beach by the village's dock must be helped up by the host's hand within 8 s, then come to alone), joining (#1385, 90 s: the joiner starts 45 s before the host and strikes the gong while still joining; it must play as alone, the strike working on its own machine, never sent through a shared world not yet spawned, and join after), valley (I26c: both fly to the valley isle's landing and the host lights its meadow; the host's cell hash must change as it burns, the joiner must have no world), mastlightning (B511, 240 s: the ship laid 600 m off a great storm's heart with her sails set, the chance book's own bags hurrying lightning's odds; both copies must glow and be struck on the same mast within 2 s, and nothing glow out of the storm), chafe (B512, 150 s: the raft on a beam reach in a fresh breeze, her sheet hauled hard and laid worn; both copies must see it fray, part and flog, and the joiner's empty hand knot it on the host so the sail sets again on both); "online" meets through Relay and tries the voices.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machine.mjs';
+import { freshFolder, here, startGame, stopGames, toolSaves, oldGame, playing } from '../lib/machine.mjs';
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 import { tooShort } from '../lib/netlengths.mjs';
@@ -180,7 +180,7 @@ const say = (line) => { console.log(line); if (reports.failing(line)) code = 1; 
 try {
   if (how === 'online') {
     writeFileSync(at('voice.wav'), reports.voiceWav());
-    games.push(startGame([...common, ...flags.hoster, '-host-online', '-net-voice-inject', at('voice.wav'), '-net-film', at('hostfilm'), ...raftAt('host'), '-net-report', at('host.txt'), '-logFile', at('host.log')]));
+    games.push(startGame(playing(oldGame, [...common, ...flags.hoster, '-host-online', '-net-voice-inject', at('voice.wav'), '-net-film', at('hostfilm'), ...raftAt('host'), '-net-report', at('host.txt'), '-logFile', at('host.log')])));
     let join = '';
     for (let n = 0; n <= 60 && !join; n++) { await wait(1000); join = reports.joinCode(read('host.log')); }
     if (!join) {
@@ -189,11 +189,11 @@ try {
       throw Object.assign(new Error('no join code'), { quiet: true });
     }
     console.log(`join code ${join}`);
-    games.push(startGame([...common, '-join-code', join, ...flags.joiner, '-net-film', at('clientfilm'), ...raftAt('client'), '-net-report', at('client.txt'), '-logFile', at('client.log')]));
-    if (three) { await wait(4000); games.push(startGame([...common, '-join-code', join, ...flags.joiner, '-net-film', at('client2film'), ...raftAt('client2'), '-net-report', at('client2.txt'), '-logFile', at('client2.log')])); }
+    games.push(startGame(playing(oldGame, [...common, '-join-code', join, ...flags.joiner, '-net-film', at('clientfilm'), ...raftAt('client'), '-net-report', at('client.txt'), '-logFile', at('client.log')])));
+    if (three) { await wait(4000); games.push(startGame(playing(oldGame, [...common, '-join-code', join, ...flags.joiner, '-net-film', at('client2film'), ...raftAt('client2'), '-net-report', at('client2.txt'), '-logFile', at('client2.log')]))); }
   } else {
-    const startHost = () => games.push(startGame([...common, ...flags.hoster, '-host-local', '-net-film', at('hostfilm'), ...raftAt('host'), '-net-report', at('host.txt'), '-logFile', at('host.log')]));
-    const startJoiner = () => games.push(startGame([...common, '-join-address', '127.0.0.1', ...flags.joiner, ...joinerOwn, '-net-film', at('clientfilm'), ...raftAt('client'), '-net-report', at('client.txt'), '-logFile', at('client.log')]));
+    const startHost = () => games.push(startGame(playing(oldGame, [...common, ...flags.hoster, '-host-local', '-net-film', at('hostfilm'), ...raftAt('host'), '-net-report', at('host.txt'), '-logFile', at('host.log')])));
+    const startJoiner = () => games.push(startGame(playing(oldGame, [...common, '-join-address', '127.0.0.1', ...flags.joiner, ...joinerOwn, '-net-film', at('clientfilm'), ...raftAt('client'), '-net-report', at('client.txt'), '-logFile', at('client.log')])));
     if (flags.hostAfter) {
       startJoiner();
       await wait(flags.hostAfter);
@@ -203,7 +203,7 @@ try {
       await wait(flags.joinAfter ?? 6000);
       startJoiner();
     }
-    if (three) { await wait(4000); games.push(startGame([...common, '-join-address', '127.0.0.1', ...flags.joiner, '-net-film', at('client2film'), ...raftAt('client2'), '-net-report', at('client2.txt'), '-logFile', at('client2.log')])); }
+    if (three) { await wait(4000); games.push(startGame(playing(oldGame, [...common, '-join-address', '127.0.0.1', ...flags.joiner, '-net-film', at('client2film'), ...raftAt('client2'), '-net-report', at('client2.txt'), '-logFile', at('client2.log')]))); }
   }
   await wait(run * 1000);
   stopGames(games);

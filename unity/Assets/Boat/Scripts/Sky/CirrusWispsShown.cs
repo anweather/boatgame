@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using UnityEngine;
 
-// Hands the combed cirrus (CirrusCombed) its drawings: the threads' one tile drawn once on a worker (CirrusWisps) and given to the sky's shaders, the look on only when they are there.
+// Hands the combed cirrus (CirrusCombed) its drawings: the threads' one repeating tile drawn once on a worker (CirrusWisps) and given to the sky's shaders, the look on only when they are there.
 public static class CirrusWispsShown
 {
     static readonly int Id = Shader.PropertyToID("_CirrusCombed"), WispsId = Shader.PropertyToID("_CirrusWisps");
