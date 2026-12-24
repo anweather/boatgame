@@ -5,6 +5,7 @@
 In this order, a line a branch: its commit, what to mind.
 
 1. chore/start-in-five-seconds 531de935e and chore/start-second (034bd8461 and what it pushes later): the Mac takes them into stack/1224-next too; merge that first whenever it moves.
+1b. chore/release-lacks 1b79d2302: the licences beside the game, notes that are true today, the launcher's name. Tools and words only; it touches docs/play and docs/work/in-play-list.md, which your other merges touch too: keep its corrections.
 2. look/1661-old-scars f89105c53: old scars, few fresh ones. If rock.bin conflicts take this one's. On for everybody (the user's word: mostly old, a few fresh). Touches BrokenRock.hlsl, RockColumns.hlsl, BrokenCliffs, BrokenSkin, CliffPiece, CliffStones, DoorRock, DoorCliffs, IBrokenRock.
 3. look/1709-bird-cliffs 07de76f7a: the bird cliffs are one grey rock. Its paintings are made anew: a town kept in a file is kept again (say so for the builder with Unity).
 4. feature/walk-page-second 1789e4efd: the squall tells of itself, the tucked sail, a gamepad's oars.
