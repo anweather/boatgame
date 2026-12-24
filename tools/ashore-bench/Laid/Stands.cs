@@ -39,7 +39,7 @@ public static class Stands
 
     static void Own(List<Stand> all, RaisedIsland island)
     {
-        var laid = island.Of<IslandPlantsStep.Made>().laid;
+        var laid = IslandPlantsStep.WholeLaid(island);
         if (laid == null) return;
         foreach (int slot in laid.slots)
         {

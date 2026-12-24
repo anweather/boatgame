@@ -109,6 +109,7 @@ public sealed partial class PathStonesStep : RaisingStep
         block.SetFloat(StonesHereId, 1f);
         near.drawn.SetPropertyBlock(block);
         near.square.levels.Clear();
+        piece.levels.Clear();
         return near;
     }
 

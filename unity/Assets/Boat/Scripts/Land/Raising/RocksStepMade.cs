@@ -37,27 +37,32 @@ public sealed partial class RocksStep : RaisingStep
         var g = island.Of<Made>();
         g.rocks = IslandRocks.Build(IslandWorld.Current.Options, island.plan, island.heights, island.n, island.step, island.standing, GroundLayers.WeatherFrom(island.worldSeed), BrokenCliffsStep.Changed(island));
         if (g.rocks.rocks.Count > 0) g.sheltered = GrassPlan.Sheltered(g.rocks.rocks, island.n, island.step, island.plan.half);
-        if (g.rocks.verts != null && g.rocks.tris != null) g.cut = CutOf(g.rocks);
+        if (g.rocks.verts != null && g.rocks.tris != null) g.cut = GroundStep.Big(island.plan) ? SquaresOf(g.rocks) : CutOf(g.rocks);
     }
 
-    static List<Cut> CutOf(IslandRocks.Made rocks)
+    static List<Cut> SquaresOf(IslandRocks.Made rocks) => LandLevels.BySize(rocks.verts, rocks.tris, Square, From, Least).ConvertAll(square => new Cut { square = square });
+
+    public static void Whole(RaisedIsland island)
     {
-        var cut = new List<Cut>();
-        foreach (var square in LandLevels.BySize(rocks.verts, rocks.tris, Square, From, Least))
-        {
-            var one = new Cut { square = square };
-            foreach (var level in square.levels)
-                one.levels.Add(new Level
-                {
-                    verts = CornerPiece.Taken(rocks.verts, level.corners),
-                    normals = CornerPiece.Taken(rocks.normals, level.corners),
-                    colors = CornerPiece.Taken(rocks.colors, level.corners),
-                    looks = rocks.looks != null ? CornerPiece.Taken(rocks.looks, level.corners) : null,
-                    lichens = CornerPiece.Taken(rocks.lichens, level.corners),
-                    tris = level.tris,
-                });
-            cut.Add(one);
-        }
-        return cut;
+        var g = island.Of<Made>();
+        if (GroundStep.Big(island.plan) && g.cut != null) g.cut = CutOf(g.rocks);
+    }
+
+    static List<Cut> CutOf(IslandRocks.Made rocks) => SquaresOf(rocks).ConvertAll(one => Levelled(one, rocks));
+
+    static Cut Levelled(Cut one, IslandRocks.Made rocks)
+    {
+        if (one.levels.Count > 0) return one;
+        foreach (var level in one.square.levels)
+            one.levels.Add(new Level
+            {
+                verts = CornerPiece.Taken(rocks.verts, level.corners),
+                normals = CornerPiece.Taken(rocks.normals, level.corners),
+                colors = CornerPiece.Taken(rocks.colors, level.corners),
+                looks = rocks.looks != null ? CornerPiece.Taken(rocks.looks, level.corners) : null,
+                lichens = CornerPiece.Taken(rocks.lichens, level.corners),
+                tris = level.tris,
+            });
+        return one;
     }
 }

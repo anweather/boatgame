@@ -12,7 +12,7 @@ using UnityEngine;
 public class StartsQuicklyTests
 {
     const int Jungle = 537591792;
-    const string Rock = "dfbfd79a5b12c63f";
+    const string Rock = "6a157d20277a21d1";
     const double MegabytesThrough = 3868, TimesThePlainSum = 61;
     const int BlocksFathomed = 17952, TilesHeld = 4157;
 
@@ -75,6 +75,7 @@ public class StartsQuicklyTests
 
     static string PrintOf(RaisedIsland island)
     {
+        MadeWhole.Fill(island);
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         void Bits<T>(T[] all) where T : struct
         {
