@@ -29,6 +29,10 @@ Nobody has seen these in Unity; the rest of the round comes after them.
 4. The lee behind home's hill, then a squall and the great storm in it (`-wind-shadow`).
 5. A keel paid for on the Debug page at the city the log names, with `-trade` on; the friend sees it; save, load.
 6. The white grid's hamlet (world 8) and the cliff's farmstead (world 4): new places since the islands grew.
+7. A save made by develop's Boat, loaded in this one, then saved: the log has no refusal, the raft and the chart are where they were. The save is version 39 now, so the old Boat refuses the new one and says so.
+8. A new game with no switch: one home island, one `ISLAND RAISED` for it; the first step, the dock and the village's flat stones (the Mac's small batch, below).
+9. A great storm coming in from 30 to 12 km, then the sea from the Evening Door's height in a fresh wind (`-all-looks`; "Sail to the Evening Door" on the Debug page): no hitch as it goes over, no jump between 9 and 20 m up.
+10. Under home's reef (`-all-looks`): light beneath the plates, and no shimmer in the skin as one swims; then the frame's time with no switch again.
 
 ## The round, in the order a crew would sail it
 
