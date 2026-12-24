@@ -80,6 +80,7 @@ public class VillagePeople : MonoBehaviour
     readonly WayPlayersNear near = new();
     float last = float.NaN;
     bool makesWay;
+    readonly Dictionary<int, float> struck = new();
     int seed;
     Vector2 centre;
 
@@ -415,6 +416,14 @@ public class VillagePeople : MonoBehaviour
         return n;
     }
 
+    void Strikes(int person, in LiveNow n, Vector3 eye)
+    {
+        if (!n.seen || n.act == null || n.act.thing != PersonThing.Mallet) return;
+        float was = struck.TryGetValue(person, out float then) ? then : float.MaxValue;
+        struck[person] = n.actTime;
+        if (ActsHeard.Strikes(n.act, was, n.actTime, out int nth)) HeardHere.Play(ActsHeard.Blow(seed, person, nth, n.at, n.Turned), eye);
+    }
+
     void Everybody(Vector3 eye, float t)
     {
         var people = made.alive.life.people;
@@ -425,6 +434,7 @@ public class VillagePeople : MonoBehaviour
             var n = NowOf(p, t, eye);
             now.Add(n);
             float far = n.seen ? (n.at - eye).magnitude : float.PositiveInfinity;
+            Strikes(p.index, n, eye);
             metres.Add(wasWhole.Contains(p.index) ? far - Lets : far);
         }
         MakeWay(t, people, eye);

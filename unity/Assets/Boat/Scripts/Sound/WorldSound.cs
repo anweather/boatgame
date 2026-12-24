@@ -13,7 +13,8 @@ public class WorldSound : MonoBehaviour
     public const float FallsLevel = WorldRecipes.FallsLevel, FallsNear = WorldRecipes.FallsNear, FallsFar = WorldRecipes.FallsFar, FallsSteep = WorldRecipes.FallsSteep, StreamLevel = WorldRecipes.StreamLevel, StreamNear = WorldRecipes.StreamNear, StreamFar = WorldRecipes.StreamFar;
 
     readonly List<Voice> fires = new();
-    Voice surf, surfRun, falls, stream;
+    Voice surf, surfRun, falls, stream, rookery;
+    System.Threading.Tasks.Task<float[]> rookeryMade;
     TallLand fallsOf;
     readonly List<IslandPlan> nearFalls = new();
     float nextFalls;
@@ -55,13 +56,14 @@ public class WorldSound : MonoBehaviour
             wood[v] = null;
         }
         woodMade = null;
-        foreach (var v in new[] { falls, stream, surfRun })
+        foreach (var v in new[] { falls, stream, surfRun, rookery })
         {
             if (v == null) continue;
             if (v.source != null && v.source.clip != null) Destroy(v.source.clip);
             Voices.Forget(v);
         }
-        falls = stream = surfRun = null;
+        falls = stream = surfRun = rookery = null;
+        rookeryMade = null;
         if (surf != null)
         {
             if (surf.source != null && surf.source.clip != null) Destroy(surf.source.clip);
@@ -81,6 +83,7 @@ public class WorldSound : MonoBehaviour
         Surfing(ear);
         Falls(ear);
         Birds(ear);
+        Rookery(ear);
         Wood(ear);
     }
 
@@ -197,6 +200,31 @@ public class WorldSound : MonoBehaviour
         var near = FallsHeard.NearestOnStream(t, xz, out float level);
         stream.source.transform.position = new Vector3(near.x, level + 0.2f, near.y);
         stream.source.volume = Mathf.Lerp(stream.source.volume, (near - xz).magnitude < StreamFar ? StreamLevel : 0f, k);
+    }
+
+    void Rookery(Vector3 ear)
+    {
+        Colony crowd = null;
+        float least = BirdsMurmur.Far;
+        foreach (var colony in colonies)
+            if (colony.crowd > 1 && (colony.roost - ear).magnitude is var off && off < least) (crowd, least) = (colony, off);
+        if (crowd == null && rookery == null) return;
+        using var cost = Cost.Of("WorldSound.Rookery");
+        rookeryMade ??= System.Threading.Tasks.Task.Run(() => HereRecipes.Rookery.Looped());
+        if (rookery == null)
+        {
+            if (!rookeryMade.IsCompletedSuccessfully) return;
+            rookery = Voices.Loop("Birds", Noise.Clip(HereRecipes.Rookery.name, rookeryMade.Result), transform, true, BirdsMurmur.Near, BirdsMurmur.Far);
+        }
+        double clock = GameClock.World;
+        float want = 0f;
+        if (crowd != null)
+        {
+            float storm = theSky.Here ? theSky.StormAt(new Vector2(crowd.roost.x, crowd.roost.z)) : 0f;
+            want = BirdsMurmur.Now(global::Birds.Hour, Hushes.Over(crowd.island, clock), clock, storm) * HumsHeard.Room;
+            rookery.source.transform.position = BirdsMurmur.From(crowd.roost, ear);
+        }
+        rookery.source.volume = Mathf.Lerp(rookery.source.volume, want, 1f - Mathf.Exp(-GameClock.Step / 0.12f));
     }
 
     void Wood(Vector3 ear)
