@@ -2,21 +2,18 @@
 using System;
 using System.Globalization;
 using System.IO;
-using System.Threading.Tasks;
 using UnityEngine;
 
 public static class HillCloth
 {
-    const int Side = 512;
+    const int Side = TableCloth.GroundTexels;
 
     public static void Write(string folder, SleepingHill hill, float toward, float strength)
     {
-        float half = hill.reach, step = 2f * half / (Side - 1);
+        float half = hill.reach;
+        var ground = TableCloth.Ground(hill.Height, hill.middle, half);
         var up = new float[Side * Side * 4];
-        Parallel.For(0, Side, j =>
-        {
-            for (int i = 0; i < Side; i++) up[(j * Side + i) * 4] = hill.Height(hill.middle + new Vector2(i * step - half, j * step - half));
-        });
+        for (int k = 0; k < ground.Length; k++) (up[k * 4], up[k * 4 + 1]) = (ground[k].x, ground[k].y);
         var bytes = new byte[up.Length * 4];
         Buffer.BlockCopy(up, 0, bytes, 0, bytes.Length);
         File.WriteAllBytes(Path.Combine(folder, "cloth-ground.f32"), bytes);

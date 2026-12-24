@@ -56,7 +56,7 @@ public static class ForestCap
     }
 
     public const float SoftWide = 360f, SoftTall = 190f, SoftLeast = 0.62f, SoftFalls = 1.15f, SoftStands = 1.2f, SoftBox = 1.7f, SoftRuns = 0.6f, FlowsAt = 4.5f, GroundHalf = 800f;
-    public const float ClothOf = 3f, ClothTall = 130f, ClothPast = 300f;
+    public const float ClothOf = 3f, ClothTall = 150f, ClothPast = 300f;
     public const int GroundTexels = 64;
 
     public readonly struct Soft

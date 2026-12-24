@@ -6,6 +6,26 @@ public sealed class TableCloth
     public const float Hard = 3f, FirstHours = 3f, WholeHours = 2.5f, TornFrom = 2.4f, LeastDown = 0.35f, MostDown = 0.6f, Fiercest = 5f;
     public const int AnHour = 4, Ahead = (int)(FirstHours * AnHour);
 
+    public const int GroundTexels = 128;
+    public const float GroundBlur = 55f;
+
+    public static Vector2[] Ground(System.Func<Vector2, float> height, Vector2 middle, float half)
+    {
+        var up = new Vector2[GroundTexels * GroundTexels];
+        for (int k = 0; k < up.Length; k++)
+        {
+            var at = middle + new Vector2((k % GroundTexels + 0.5f) / GroundTexels * 2f - 1f, (k / GroundTexels + 0.5f) / GroundTexels * 2f - 1f) * half;
+            float most = float.MinValue, least = float.MaxValue, sum = 0f;
+            for (int n = 0; n < 9; n++)
+            {
+                float h = height(at + new Vector2(n % 3 - 1, n / 3 - 1) * GroundBlur);
+                (most, least, sum) = (Mathf.Max(most, h), Mathf.Min(least, h), sum + h);
+            }
+            up[k] = new Vector2(Mathf.Lerp(sum / 9f, most, 0.75f), least);
+        }
+        return up;
+    }
+
     public struct Lying
     {
         public float amount, down, hours;
