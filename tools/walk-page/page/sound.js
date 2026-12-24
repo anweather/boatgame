@@ -1,4 +1,5 @@
 // What a town sounds like to whoever walks in it: which of its sounds can be heard from where the ears are at this moment of the clock, how loud, how dull behind a wall, and which stroke of each (the game's own TownHearing.cs, out of rules.js), then played through the browser's own sound. It begins with the click that chooses a place, reads the walk page's own town and hour (window.walk), and lays one small button to be quiet beside the hour's. A town without a sound file is silent.
+import { airAt, boardsUnder, reachOf } from './wind.js';
 import { TownHearing$, TownNow$, TownShape$, TownShape_Room$, TownSounds$, TownSounds_Clip$, TownSounds_Sound$ } from './rules.js';
 
 export const Every = 0.1, { Luck: unit, ShareAt: shareAt, Cutoff: cutoffOf } = TownHearing$;
@@ -9,7 +10,7 @@ const asked = new WeakMap(), once = (of, made) => asked.get(of) ?? (asked.set(of
 const townOf = (town) => once(town, () => {
   const t = Object.assign(TownSounds$.fresh(), { seed: town.seed });
   for (const [name, { takes = null, loop }] of Object.entries(town.clips)) t.clips.set(name, Object.assign(TownSounds_Clip$.fresh(), takes ? { takes } : { loopFrom: loop[0], loopLong: loop[1] }));
-  for (const s of town.sounds) t.sounds.push(Object.assign(TownSounds_Sound$.fresh(), s, { wind: !!s.wind, stirred: !!s.stirred }));
+  for (const s of town.sounds) t.sounds.push(Object.assign(TownSounds_Sound$.fresh(), s, { wind: !!s.wind, stirred: !!s.stirred, over: !!s.over }));
   return t;
 });
 
@@ -20,7 +21,7 @@ const shapeIn = (shape) => once(shape, () => {
   return s;
 });
 
-const nowIs = ({ clock = 0, hour, wet = 0, stirred = 0, gone = null, jumps = 0 }) => Object.assign(TownNow$.fresh(), { clock, hour, wet, stirred, evening: gone, jumps });
+const nowIs = ({ clock = 0, hour, wet = 0, stirred = 0, gone = null, jumps = 0, air = null, over = 0, from = null }) => Object.assign(TownNow$.fresh(), { clock, hour, wet, stirred, evening: gone, jumps, air, over, from });
 
 export const within = (r, p) => TownShape_Room$.make(r.at, r.size, ...r.turn, r.doors).Holds(p);
 export const strokesOf = (town, i, spot, from, to, now) => TownHearing$.Strokes(townOf(town), i, spot, from, to, nowIs(now));
@@ -227,12 +228,13 @@ function listens() {
     const at = [...w.body.at], { yaw, t } = w.state;
     if (last && w.body.stands) {
       const moved = Math.hypot(at[0] - last.at[0], at[2] - last.at[2]), took = (performance.now() - last.when) / 1000;
-      if (moved < 1) ears.walk(at, at[1] - town.heightAt(at[0], at[2]), moved, moved / Math.max(took, 0.001) > 2.4, town.gorge?.underfoot(at));
+      if (moved < 1) ears.walk(at, at[1] - town.heightAt(at[0], at[2]), moved, moved / Math.max(took, 0.001) > 2.4, town.gorge?.underfoot(at) ?? (ears.town.wind ? boardsUnder(w.solid, at) : null));
     }
     last = { at, when: performance.now() };
     if (context.currentTime < next && next - context.currentTime < 1) return;
     next = context.currentTime + Every;
-    ears.hear([at[0], at[1] + 1.6, at[2]], [Math.sin(yaw), 0, Math.cos(yaw)], { clock: Date.now() / 1000 % 86400, hour: hourOf(t), wet: 0, gone: w.state.gone ?? null, jumps: w.state.evening?.jumps ?? 0, stirred: w.drawn?.terns?.stirred ?? 0 });
+    const ear = [at[0], at[1] + 1.6, at[2]], clock = Date.now() / 1000 % 86400, hour = hourOf(t);
+    ears.hear(ear, [Math.sin(yaw), 0, Math.cos(yaw)], { ...(ears.town.wind ? airAt(ears.town.wind, ear, (town.reach ??= reachOf(w.solid)), hour, clock) : {}), clock, hour, wet: 0, gone: w.state.gone ?? null, jumps: w.state.evening?.jumps ?? 0, stirred: w.drawn?.terns?.stirred ?? 0 });
   };
   round();
   window.townSound = { get ears() { return ears; }, get context() { return context; } };

@@ -1,0 +1,27 @@
+{
+ "said": "The hanging side roughly, as boxes, from its guide's words (docs/design/cities/peak/README.md): the wind's rule reads it until the place itself stands. Metres; x east, y the height over 2,200 m, z north.",
+ "solid": {
+  "the mountain's wall": [[0, -400, -120], [80, 90, 110]],
+  "the homes' ledge": [[-16, -400, 15], [0, 30, 60]],
+  "the rock over the homes": [[-12, 41, 15], [0, 90, 60]],
+  "the shoulder before the homes": [[-20, -400, 8], [0, 44, 15]],
+  "a home": [[-14, 30, 20], [-8, 34, 30]],
+  "another home": [[-14, 30, 33], [-8, 34.5, 46]],
+  "the neck of the Lip": [[-8, -400, 74], [0, 45, 86]],
+  "the Lip": [[-21, 44.7, 76], [-8, 45, 84]],
+  "the south pinnacle": [[-62, -400, 98], [-36, 62, 122]],
+  "the north pinnacle": [[-62, -400, 136], [-36, 58, 160]],
+  "the bridge": [[-49.6, 37.9, 122], [-48.4, 38, 136]],
+  "the plank street": [[-4.5, 24.8, -70], [0, 25, 8]],
+  "the market's deck": [[-24, 24.7, -30], [-4.5, 25, -8]],
+  "the lift's deck": [[-12, 24.8, -84], [0, 25, -70]],
+  "the wheel's house": [[-3, 25, -80], [0, 30, -74]]
+ },
+ "places": [
+  {"key": "lift", "name": "The lift's head", "at": [-7, 26.6, -78], "turned": 200},
+  {"key": "street", "name": "The plank street", "at": [-2.5, 26.6, -40], "turned": 0},
+  {"key": "homes", "name": "Behind the homes", "at": [-4, 31.6, 33], "turned": 250},
+  {"key": "bridge", "name": "The bridge between the pinnacles", "at": [-49, 39.6, 129], "turned": 0},
+  {"key": "lip", "name": "The Lip", "at": [-19.6, 46.6, 80], "turned": 270}
+ ]
+}
