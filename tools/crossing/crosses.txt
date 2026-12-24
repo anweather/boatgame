@@ -217,6 +217,8 @@ CityKinds/Faces/NightLook.cs
 CityKinds/Faces/NightRow.cs
 Crossing/HalfWayShapes.cs
 Crossing/HeardShapes.cs
+Crossing/BetweenShapes.cs
+Crossing/GoesByItself.cs
 Crossing/HeardStar.cs
 Crossing/SeaBirds.cs
 Crossing/SealsAt.cs

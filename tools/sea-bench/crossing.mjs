@@ -56,7 +56,7 @@ export function drawMoments(view, times, folder, fine, tag) {
     const g = { ...sky.globals, ...sea.globals, ...behind.globals, _MainLightColor: sun, ...lookOf(cam, eye, wide, high), ...eyeGlobals(cam, eye, wide, high), ...tone, ...v.sets };
     smallWaves(seq, reflects, g, [0, 1, 2]);
     mesh(`sea${n}`, j.into, 'sea');
-    for (const name of ['met', 'sign']) mesh(`${name}${n}`, j.into, name);
+    for (const name of ['met', 'sign', 'path']) mesh(`${name}${n}`, j.into, name);
     const raft = sea.globals._BenchRaft?.[0] ?? 0;
     if (raft) mesh(`raft${n}`, j.into, 'raft');
     const lit = { _BenchProbe: 'probe', _CloudShadowTex: 'shadows' };
@@ -70,7 +70,7 @@ export function drawMoments(view, times, folder, fine, tag) {
       globals: g, outputs: [`lit${n}`], depth: `deep${n}`, draw: { mesh: `sea${n}`, count: sea.globals._BenchTriangles[0] },
       images: { ...lit, _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _CameraOpaqueTexture: `solid${n}`, _CameraDepthTexture: `solidDeep${n}` },
     });
-    for (const s of crossing.signs) seq.step('sign.vert.spv', 'sign', reflects.signSeen, { globals: { ...g, ...s.globals }, outputs: [`lit${n}`], depth: `deep${n}`, draw: { mesh: `sign${n}`, count: crossing.cards }, images: lit, mix: true });
+    for (const s of crossing.signs) seq.step('sign.vert.spv', 'sign', reflects.signSeen, { globals: { ...g, ...s.globals }, outputs: [`lit${n}`], depth: `deep${n}`, draw: s.mesh === 'path' ? { mesh: `path${n}`, count: crossing.path } : { mesh: `sign${n}`, count: crossing.cards }, images: lit, mix: true });
     seq.step('tone.vert.spv', 'tone', reflects.tone, { globals: g, outputs: [`toned${n}`], images: { _BlitTexture: `lit${n}` } });
     seq.lines.push(`save toned${n} toned${n}.f32`);
   });

@@ -84,7 +84,7 @@
    "light": "noon",
    "hour": "noon",
    "reach": 300,
-   "trade": "heard:TiedHouse:361.3/0.4/521/180+heard:markAboveTheClouds:355.6/0.4/523.5/250"
+   "trade": "heard:TiedHouse:361.3/0.4/521/180"
   },
   {
    "name": "5-lamp",
@@ -103,7 +103,7 @@
    "light": "dusk",
    "hour": "dusk",
    "reach": 300,
-   "trade": "heard:LampWithALid:360.5/0.4/525.9/200+heard:markInTheCave:358.7/0.4/523.4/170"
+   "trade": "heard:LampWithALid:360.5/0.4/525.9/200"
   },
   {
    "name": "6-silken-net",
@@ -122,7 +122,83 @@
    "light": "noon",
    "hour": "noon",
    "reach": 300,
-   "trade": "heard:SilkenNet:360.8/0.4/523.4/180+heard:markUnderTheSea:357.6/0.4/523.6/250"
+   "trade": "heard:SilkenNet:360.8/0.4/523.4/180"
+  },
+  {
+   "name": "mark-clouds",
+   "key": "near-village",
+   "eye": [
+    341.9,
+    2.0,
+    525.5
+   ],
+   "at": [
+    340,
+    1.0,
+    532
+   ],
+   "fov": 58,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 300,
+   "trade": "heard:markAboveTheClouds:340/0.3/530.5/0"
+  },
+  {
+   "name": "mark-cave",
+   "key": "near-village",
+   "eye": [
+    341.9,
+    2.0,
+    525.5
+   ],
+   "at": [
+    340,
+    1.0,
+    532
+   ],
+   "fov": 58,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 300,
+   "trade": "heard:markInTheCave:340/0.3/530.5/0"
+  },
+  {
+   "name": "mark-sea",
+   "key": "near-village",
+   "eye": [
+    341.9,
+    2.0,
+    525.5
+   ],
+   "at": [
+    340,
+    1.0,
+    532
+   ],
+   "fov": 58,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 300,
+   "trade": "heard:markUnderTheSea:340/0.3/530.5/0"
+  },
+  {
+   "name": "mark-seated",
+   "key": "near-village",
+   "eye": [
+    340,
+    1.62,
+    528.6
+   ],
+   "at": [
+    340,
+    1.45,
+    535
+   ],
+   "fov": 60,
+   "light": "noon",
+   "hour": "noon",
+   "reach": 300,
+   "trade": "heard:markAboveTheClouds:340/0.3/530.5/0"
   }
  ]
 }

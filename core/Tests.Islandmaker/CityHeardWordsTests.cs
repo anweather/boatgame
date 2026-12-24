@@ -21,10 +21,10 @@ public class CityHeardWordsTests
     }
 
     [Test]
-    public void WhoeverLivesWhereASignIsHasThreeOpinionsAndNobodyIsThereAtTheCity()
+    public void WhoeverLivesWhereASignIsHasThreeOpinionsAndNobodyIsThereAtTheCityOrOnTheWay()
     {
         foreach (var t in things)
-            Assert.That(CityHeardWords.Of(t).Length, t is HeardAs.FirstLight or HeardAs.StandingSmoke or HeardAs.StillSquare ? Is.EqualTo(0) : Is.GreaterThanOrEqualTo(3), $"{t}");
+            Assert.That(CityHeardWords.Of(t).Length, t is HeardAs.FirstLight or HeardAs.StandingSmoke or HeardAs.StillSquare or HeardAs.StrayKite or HeardAs.WarmRaft or HeardAs.SwimmingLine or HeardAs.FallenKite ? Is.EqualTo(0) : Is.GreaterThanOrEqualTo(3), $"{t}");
     }
 
     [Test]

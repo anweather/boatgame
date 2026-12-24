@@ -1,4 +1,4 @@
-// How a crew first hears of the three cities nobody has seen, played by the crews of the second evening for ten evenings (30 hours): `worlds <from> <to> <every>` lays each seed's whole sea into the cache; `places <from> <to>` prints where the cities and their signs are; `play <folder> <from> <to> <every> [without|signs|near|shy; near has the cities 45 to 65 km from home, shy a crew half as curious, deaf one that meets the signs and never acts on them, patient and near-patient one that acts on them only with the ship, mended and near-mended the game's own rule: where the water comes from is said only once the ship floats]` plays six crews a world and keeps a file a world; `told <folder> [sets]` sets the kept crews side by side; `story <folder> <set> <seed> <crew> <players>` prints one crew's.
+// How a crew first hears of the three cities nobody has seen, played by the crews of the second evening for ten evenings (30 hours): `worlds <from> <to> <every>` lays each seed's whole sea into the cache; `places <from> <to>` prints where the cities and their signs are; `play <folder> <from> <to> <every> [without|signs|near|shy; near has the cities 45 to 65 km from home, shy a crew half as curious, deaf one that meets the signs and never acts on them, patient and near-patient one that acts on them only with the ship, mended and near-mended the game's own rule: where the water comes from is said only once the ship floats, met and near-met the same with the fire lit only once the ship floats and one thing on each empty stretch of the way, met-eyes with a second moment in the forty minutes ashore in a city, met-told with somebody in the city who knows a shore not walked, as everywhere else, met-third with the thing a third of the way out]` plays six crews a world and keeps a file a world; `told <folder> [sets]` sets the kept crews side by side; `dull <folder> <set>` prints every evening with its longest stretch without a moment; `story <folder> <set> <seed> <crew> <players>` prints one crew's.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -37,6 +37,9 @@ public static class Program
                 break;
             case "told":
                 Told(args[1], args.Length > 2 ? args[2].Split(',') : Sets);
+                break;
+            case "dull":
+                foreach (var h in Kept(args[1], args[2])) foreach (var line in h.dull) Console.WriteLine($"{h.seed}|{h.crew}|{h.players}|{line}");
                 break;
             case "story":
                 foreach (var (played, text) in Kept(args[1], args[2]).First(h => h.seed == Arg(3, 1) && h.crew == args[4] && h.players == Arg(5, 2)).log) Console.WriteLine($"{(int)(played / 3600)}:{(int)(played / 60) % 60:00} {text}");
@@ -102,7 +105,7 @@ public static class Program
         foreach (var t in Temper.All)
             foreach (int n in new[] { 2, 1 })
             {
-                var crew = new EveningCrew(world, weather, t, n, rules.rules) { signs = set == "without" ? null : signs, heardSea = sea, shy = set == "shy", deaf = set == "deaf", waitsForTheShip = set.EndsWith("patient"), toldWithTheShip = set.EndsWith("mended"), ear = new HeardTold { seed = seed, crew = t.name, players = n } };
+                var crew = new EveningCrew(world, weather, t, n, rules.rules) { signs = set == "without" ? null : signs, heardSea = sea, shy = set == "shy", deaf = set == "deaf", waitsForTheShip = set.EndsWith("patient"), toldWithTheShip = set.EndsWith("mended") || set.Contains("met"), litWithTheShip = set.Contains("met"), metBetween = set.Contains("met"), along = set.Contains("third") ? 1f / 3f : CitiesHeard.Along, seesItsEyes = set.EndsWith("eyes"), itsPeopleKnow = set.Contains("told"), ear = new HeardTold { seed = seed, crew = t.name, players = n } };
                 for (int c = 0; c < 3; c++)
                 {
                     crew.ear.thing[c] = $"{signs[c].atHome.thing}";
@@ -110,6 +113,7 @@ public static class Program
                 }
                 var told = crew.PlayToTheShip(rules);
                 crew.Told();
+                crew.Dull(told);
                 crew.ear.worth = Judged.Later(new[] { told }).Count(x => Judged.Worth(x.w, x.n));
                 crew.ear.evenings = Judged.Later(new[] { told }).Count();
                 all.Add(crew.ear);
@@ -140,9 +144,9 @@ public static class Program
             Console.WriteLine($"\n### {set}: {all.Count} crews\n");
             if (set != "without")
             {
-                Console.WriteLine("| | first sign met | within ten hours | at hour, the middle | begin to wonder | a shore that way on purpose | half way | sail by the mark | in sight | arrive | at hour | never met a sign | met one, never went |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+                Console.WriteLine("| | first sign met | within ten hours | at hour, the middle | begin to wonder | a shore that way on purpose | half way | sail by the mark | meet what lies between | in sight | arrive | at hour | never met a sign | met one, never went |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
                 for (int c = 0; c < 3; c++)
-                    Console.WriteLine($"| {Names[c]} | {Has(all.Select(h => h.first[c]))} | {all.Count(h => h.first[c] <= 36000.0)} | {Middle(all.Select(h => h.first[c]))} | {Has(all.Select(h => h.noticed[c]))} | {Has(all.Select(h => h.went[c]))} | {Has(all.Select(h => h.half[c]))} | {Has(all.Select(h => h.sailed[c]))} | {Has(all.Select(h => h.inSight[c]))} | {Has(all.Select(h => h.arrived[c]))} | {Middle(all.Select(h => h.arrived[c]))} | {all.Count(h => double.IsNaN(h.first[c]) && double.IsNaN(h.half[c]))} | {all.Count(h => !(double.IsNaN(h.first[c]) && double.IsNaN(h.half[c])) && double.IsNaN(h.went[c]) && double.IsNaN(h.sailed[c]))} |");
+                    Console.WriteLine($"| {Names[c]} | {Has(all.Select(h => h.first[c]))} | {all.Count(h => h.first[c] <= 36000.0)} | {Middle(all.Select(h => h.first[c]))} | {Has(all.Select(h => h.noticed[c]))} | {Has(all.Select(h => h.went[c]))} | {Has(all.Select(h => h.half[c]))} | {Has(all.Select(h => h.sailed[c]))} | {Has(all.Select(h => h.met[c]))} | {Has(all.Select(h => h.inSight[c]))} | {Has(all.Select(h => h.arrived[c]))} | {Middle(all.Select(h => h.arrived[c]))} | {all.Count(h => double.IsNaN(h.first[c]) && double.IsNaN(h.half[c]))} | {all.Count(h => !(double.IsNaN(h.first[c]) && double.IsNaN(h.half[c])) && double.IsNaN(h.went[c]) && double.IsNaN(h.sailed[c]))} |");
                 Console.WriteLine($"\ncities reached by a crew: none {all.Count(h => Has(h.arrived) == 0)}, one {all.Count(h => Has(h.arrived) == 1)}, two {all.Count(h => Has(h.arrived) == 2)}, three {all.Count(h => Has(h.arrived) == 3)}");
                 foreach (var t in Temper.All) Console.WriteLine($"{t.name}: {string.Join(", ", Enumerable.Range(0, 3).Select(c => $"{Has(all.Where(h => h.crew == t.name).Select(h => h.arrived[c]))} of {all.Count(h => h.crew == t.name)} {Names[c]}"))}");
                 Console.WriteLine($"hours away looking, of the crews that went, the middle {Middle(all.Where(h => h.away > 0.0).Select(h => h.away))}, the most {Middle(all.Select(h => h.away).OrderByDescending(x => x).Take(1))}");
@@ -151,7 +155,6 @@ public static class Program
             if (set == "without" || !kept.TryGetValue("without", out var plain)) continue;
             var pairs = all.Select(h => (h, was: plain.FirstOrDefault(p => p.seed == h.seed && p.crew == h.crew && p.players == h.players))).Where(p => p.was != null).ToList();
             int lost = pairs.Count(p => !double.IsNaN(p.was.afloat) && double.IsNaN(p.h.afloat)), later = pairs.Count(p => p.h.afloat > p.was.afloat + 3600.0), sooner = pairs.Count(p => p.h.afloat < p.was.afloat - 3600.0);
-int gone = pairs.Count(p => p.was.homecomings > 0 && p.h.homecomings == 0), off = pairs.Count(p => !double.IsNaN(p.was.afloat) && !(p.h.afloat <= p.was.afloat + 7200.0) || p.was.homecomings > 0 && p.h.homecomings == 0);
             int late = pairs.Count(p => Late(p.was, p.h)), long_ = pairs.Count(p => p.h.away > TooLong), either = pairs.Count(p => Late(p.was, p.h) || p.h.away > TooLong);
             Console.WriteLine($"the story's road: {lost} crews have no ship who had one without the signs, {later} have her over an hour later, {sooner} over an hour sooner; off the road: {late} with no ship or over two hours late, {long_} over ten hours away looking, {either} of {pairs.Count} in all; at the end {all.Count(h => h.endsKm > 70f)} are over 70 km from home, without the signs {plain.Count(h => h.endsKm > 70f)} of {plain.Count}");
         }

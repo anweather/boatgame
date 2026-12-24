@@ -9,30 +9,35 @@ public sealed class HeardTold
     public int seed, players;
     public string crew;
     public double ordered = double.NaN, afloat = double.NaN, away;
+    public List<string> dull = new();
+    public List<(double began, double ended, int city)> voyages = new();
     public int shores, worth, evenings, homecomings;
     public float endsKm;
     public string[] thing = new string[3];
-    public double[] km = new double[3], first = { double.NaN, double.NaN, double.NaN }, noticed = { double.NaN, double.NaN, double.NaN }, half = { double.NaN, double.NaN, double.NaN }, sailed = { double.NaN, double.NaN, double.NaN }, went = { double.NaN, double.NaN, double.NaN }, inSight = { double.NaN, double.NaN, double.NaN }, arrived = { double.NaN, double.NaN, double.NaN }, home = { double.NaN, double.NaN, double.NaN };
+    public double[] km = new double[3], first = { double.NaN, double.NaN, double.NaN }, noticed = { double.NaN, double.NaN, double.NaN }, half = { double.NaN, double.NaN, double.NaN }, sailed = { double.NaN, double.NaN, double.NaN }, went = { double.NaN, double.NaN, double.NaN }, met = { double.NaN, double.NaN, double.NaN }, inSight = { double.NaN, double.NaN, double.NaN }, arrived = { double.NaN, double.NaN, double.NaN }, home = { double.NaN, double.NaN, double.NaN };
     public int[] times = new int[3], tries = new int[3], leans = new int[3];
     public List<(double played, string text)> log = new();
 }
 
 public sealed partial class EveningCrew
 {
-    const float Cone = 25f, SteersOff = 5f, HopKm = 20f, GoesBackKm = 30f, GivesUpKm = 90f, StarKm = 140f,  CloudHides = 0.55f, SmokeWind = 1.5f;
+    const float Cone = 25f, SteersOff = 5f, HopKm = 20f, GoesBackKm = 30f, GivesUpKm = 90f, StarKm = 140f, ToldWithinKm = 60f, CloudHides = 0.55f, SmokeWind = 1.5f;
     const int MostLeans = 6, SeenOften = 6;
-    const double Stays = 40 * 60.0, Between = 90 * 60.0;
+    const double Stays = 40 * 60.0, Between = 90 * 60.0, Halts = 4 * 60.0;
 
     public CityHeard[] signs;
     public HeardSea heardSea;
     public HeardTold ear;
-    public bool shy, deaf, waitsForTheShip, toldWithTheShip;
+    public bool shy, deaf, waitsForTheShip, toldWithTheShip, litWithTheShip, metBetween, seesItsEyes, itsPeopleKnow;
+    public float along = CitiesHeard.Along;
     readonly int[] lastTime = { -1, -1, -1 };
     readonly double[] triedAt = { double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity };
     readonly WeatherCells.Systems own = new();
     readonly Dictionary<(int, int, int), WeatherAhead.Moment> skies = new();
     int leant;
     readonly HeardSign[] marks = new HeardSign[3];
+    HeardSign[] goesThere = Array.Empty<HeardSign>();
+    readonly HashSet<HeardAs> metThere = new();
 
     WeatherAhead.Moment SkyAt(Vector2 at)
     {
@@ -75,6 +80,7 @@ public sealed partial class EveningCrew
         if (!star && (at != Home || (pos - sea.Of(Home).centre).magnitude > 1f || !CitiesHeard.HangsOn(signs[c].city, e.seed, Day))) return;
         if (star)
         {
+            if (litWithTheShip && boat != AskBoat.Ship) return;
             float eye = (pos - sea.Of(at).centre).magnitude > 1f ? DeckEye : BeachEye;
             if (!CitiesHeard.StarOver(heardSea, World.Wrap(pos), eye, signs[c].at)) return;
             var here = SkyAt(pos);
@@ -163,6 +169,7 @@ public sealed partial class EveningCrew
         double began = played;
         SailsByTheMark(c);
         ear.away += played - began;
+        ear.voyages.Add((began, played, c));
         triedAt[c] = played;
     }
 
@@ -173,7 +180,16 @@ public sealed partial class EveningCrew
         if (marks[c] != null && at != marks[c].isle && !Go((int)marks[c].isle)) return;
         HeardSays(c, marks[c] != null ? "they sail by the mark" : "they sail straight at the star");
         float toward = marks[c]?.toward ?? CitiesHeard.Bearing(World.Offset(World.Wrap(pos), signs[c].at));
-        SailsOut(toward + SteersBy(c), marks[c] != null ? GivesUpKm : StarKm, c);
+        float km = marks[c] != null ? GivesUpKm : StarKm;
+        goesThere = metBetween ? CitiesHeard.Between(signs[c], at, World.Wrap(sea.Of(at).centre), heardSea, along) : Array.Empty<HeardSign>();
+        float off = SteersBy(c);
+        SailsOut(toward + off, km, c);
+        while (Meets(c) is { } met)
+        {
+            HaltsAt(met, c);
+            if (Over || InSight(c)) break;
+            SailsOut(met.toward + (off *= 0.5f), km, c);
+        }
         if (InSight(c)) Arrives(c);
         else
         {
@@ -201,18 +217,37 @@ public sealed partial class EveningCrew
         return best;
     }
 
+    HeardSign Meets(int c)
+    {
+        if (Over) return null;
+        var there = Array.Find(goesThere, s => !metThere.Contains(s.thing) && World.Distance(World.Wrap(pos), s.at) < CitiesHeard.MetKm(s.thing, Hour) * 1000f);
+        if (there == null) return null;
+        var here = SkyAt(pos);
+        return here.fog > 0.5f || here.storm > 0.3f ? null : there;
+    }
+
+    void HaltsAt(HeardSign met, int c)
+    {
+        metThere.Add(met.thing);
+        if (double.IsNaN(ear.met[c])) ear.met[c] = played;
+        New("half way", $"{met.thing}");
+        HeardSays(c, $"half way there: {met.thing}");
+        Sail(pos + World.Offset(World.Wrap(pos), met.at), null, -1);
+        if (!Over) Pass(Halts, 1.0, "ashore");
+    }
+
     bool SailsOut(float bearing, float km, int c)
     {
         var way = new Vector2(Mathf.Sin(bearing * Mathf.Deg2Rad), Mathf.Cos(bearing * Mathf.Deg2Rad));
         if (Moored()) pos = sea.Of(at).centre + way * sea.Of(at).land;
-        return Sail(pos + way * (km * 1000f), () => InSight(c), -1);
+        return Sail(pos + way * (km * 1000f), () => InSight(c) || Meets(c) != null, -1);
     }
 
     bool InSight(int c)
     {
         var s = signs[c].inSight;
         float away = World.Distance(World.Wrap(pos), signs[c].at);
-if (away > CitiesHeard.SeenKm(signs[c].city, Hour) * 1000f) return false;
+        if (away > CitiesHeard.SeenKm(signs[c].city, Hour) * 1000f) return false;
         var here = SkyAt(pos);
         float left = Mathf.Exp(-away / Air.ReachIn(here.local.humidity));
         bool day = here.sunHeight > 0.03f, clear = here.fog < 0.5f && here.storm < 0.3f;
@@ -234,13 +269,29 @@ if (away > CitiesHeard.SeenKm(signs[c].city, Hour) * 1000f) return false;
     void Arrives(int c)
     {
         var to = pos + World.Offset(World.Wrap(pos), signs[c].at);
-        if (!Sail(to + (pos - to).normalized * 500f, null, -1) || Over) return;
+        do
+        {
+            if (Meets(c) is { } met) HaltsAt(met, c);
+            if (Over || !Sail(to + (pos - to).normalized * 500f, () => Meets(c) != null, -1) || Over) return;
+        }
+        while (Meets(c) != null);
         ear.arrived[c] = played;
         New("landed", $"{signs[c].city}");
         HeardSays(c, "they are there");
         Pass(Stays, 1.0, "ashore");
+        if (seesItsEyes && !Over) New("view", $"the last of what {signs[c].city} has to show");
+        if (itsPeopleKnow && !Over && ShoreToldThere() is { } told)
+        {
+            sea.sighted.Add(told.key);
+            HeardSays(c, $"somebody there knows a shore {World.Distance(pos, told.centre) / 1000f:0} km off");
+            Sail(told.centre + (pos - told.centre).normalized * told.land, null, told.key);
+            if (!Over) Arrive(told.key);
+            return;
+        }
         Nearest();
     }
+
+    Isle ShoreToldThere() => world.isles.Where(i => !i.HandMade && !sea.visited.Contains(i.key) && !Stormy(i) && (i.centre - pos).magnitude < ToldWithinKm * 1000f).OrderBy(i => (i.centre - pos).magnitude).FirstOrDefault();
 
     void Nearest()
     {
@@ -248,6 +299,26 @@ if (away > CitiesHeard.SeenKm(signs[c].city, Hour) * 1000f) return false;
         if (Over) return;
         Sail(near.centre + (pos - near.centre).normalized * near.land, null, near.key);
         Arrive(near.key);
+    }
+
+    public void Dull(WayTold told)
+    {
+        for (int n = 1; n < told.cuts.Count; n++)
+        {
+            if (!told.Whole(n)) continue;
+            var at = Judged.Moments(told, n);
+            var ends = at.Append(told.Ends(n)).ToList();
+            double last = told.Began(n), from = last, most = 0.0;
+            foreach (double t in ends)
+            {
+                if (t - last > most) (most, from) = (t - last, last);
+                last = t;
+            }
+            var gap = passed.Where(p => p.played >= from && p.played < from + most).ToList();
+            string doing = string.Join(", ", gap.GroupBy(p => p.what).OrderByDescending(g => g.Sum(p => p.minutes)).Select(g => $"{g.Key} {g.Sum(p => p.minutes) / 60.0:0}"));
+            float Far(Vector2 p) => World.Distance(World.Wrap(p), World.HomeCentre) / 1000f;
+            ear.dull.Add($"{n + 1}|{(Judged.Worth(told, n) ? "worth" : "dull")}|{at.Count}|{most / 60.0:0}|{Judged.Idle(told, n):0}|{(told.shipAt < from ? "ship" : "before")}|{(gap.Count > 0 ? $"{Far(gap[0].at):0} to {Far(gap[^1].at):0} km" : "")}|{doing}|{from:0}|{string.Join(" / ", told.log.Where(l => l.played >= from && l.played <= from + most + 1.0).Select(l => $"{(l.played - from) / 60.0:0}: {l.text}"))}");
+        }
     }
 
     public void Told()

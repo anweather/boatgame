@@ -1799,7 +1799,8 @@ and the sailing word follows once in brackets.
 
 **First sign**, **mark** (of a far city) and **low star** (`-hear-of-the-cities`; `docs/design/studies/how-one-hears-of-the-cities/`)
 : A first sign is the odd thing in home's waters that comes from a city nobody at home has seen: the **low star** (the fire on the mountain above the clouds, over the sea's edge until midnight),
-  a fish with no eyes, a net mended with a knot nobody ties. The mark stands on the islands half way and points at the city: a low stone and a high one in a line, or a rib that leans (`CitiesHeard`).
+  a fish with no eyes, a net mended with a knot nobody ties. The mark stands on the islands half way: a seat before a stone with a hole in it, and whoever looks through it looks at the city. On the way out a thing **goes by itself** to the city: a kite, a raft with nobody on it, a line of fish
+  (`CitiesHeard`).
   Not a shore's **sign** (`ShoreSigns`), which somebody promises, nor an island's **mark** on its skyline (`IslandMark`): nobody tells a crew what these are.
 
 **Village's gift** and **on their word** (`-trade` with `-somebody-knows`; `docs/design/studies/1655-the-village-gives/`)

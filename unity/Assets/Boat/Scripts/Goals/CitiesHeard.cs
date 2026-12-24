@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// How a crew first hears of a great city nobody at home has seen (-hear-of-the-cities): for each of the three (above the clouds, in the cave, under the sea) three signs, one in home's waters, one on the lived-in islands nearest the middle of the way (Tellers of them at most), one within sight of it, each a thing one sees, hears or holds and none a message. All are worked out from where the city stands and from the sea between (HeardSea: the islands, how far one sees over the round world, the wind that blows most, the currents), and none from a number of its own, so a city that is moved takes its signs with it. The star is the fire on the mountain's top, and only where it stands over the sea's edge from home's hill; farther off a kite's tail comes ashore instead. What the sea brings comes where the water runs most nearly from the city. The mark on each of those islands points straight at it. How far off a city gives itself away goes by the hour (SeenKm): the reef by day by the ribs that stand in the sea, at dusk by every bird that flies to them, at night by its lamps on the water; the flat mountain by its shape, and nearer by its smoke. The best way in has the wind that blows most behind it and no land across it. No dice (D2): a sum of the world, the same on every machine.
+// How a crew first hears of a great city nobody at home has seen (-hear-of-the-cities): for each of the three (above the clouds, in the cave, under the sea) three signs, one in home's waters, one on the lived-in islands nearest the middle of the way (Tellers of them at most), one within sight of it, each a thing one sees, hears or holds and none a message. All are worked out from where the city stands and from the sea between (HeardSea: the islands, how far one sees over the round world, the wind that blows most, the currents), and none from a number of its own, so a city that is moved takes its signs with it. The star is the fire on the mountain's top, and only where it stands over the sea's edge from home's hill; farther off a kite's tail comes ashore instead. What the sea brings comes where the water runs most nearly from the city. The mark on each of those islands points straight at it. How far off a city gives itself away goes by the hour (SeenKm): the reef by day by the ribs that stand in the sea, at dusk by every bird that flies to them, at night by its lamps on the water; the flat mountain by its shape, and nearer by its smoke. On the way out to it from any shore one thing goes the same way by itself (Between: the game's own rule for what lies half way, HalfWay.Where): a kite with nobody at its string, a raft with its oar lashed and its lamp still warm, a line of fish; it lies half way to where the city is first seen, for that is the empty stretch, or half way to the city for a shore already within sight, and heads for the city and does nothing else. The mountain alone is seen so far off that a second stretch lies between its first sight and its foot: there a kite is down on the water and is hauled in by its string. The best way in has the wind that blows most behind it and no land across it. No dice (D2): a sum of the world, the same on every machine.
 public enum HeardCity { AboveTheClouds, InTheCave, UnderTheSea }
 
-public enum HeardAs { LowStar, KiteTail, EyelessFish, StrangeKnot, TiedHouse, LampWithALid, SilkenNet, FirstLight, StandingSmoke, StillSquare }
+public enum HeardAs { LowStar, KiteTail, EyelessFish, StrangeKnot, TiedHouse, LampWithALid, SilkenNet, FirstLight, StandingSmoke, StillSquare, StrayKite, WarmRaft, SwimmingLine, FallenKite }
 
 public sealed class HeardIsle
 {
@@ -57,6 +57,8 @@ public static class CitiesHeard
     public const float FullRun = 0.5f, FarCounts = 0.3f, FacingCounts = 0.35f, AsideMost = 45f, CountsFarKm = 15f;
     public const float HalfWayFrom = 0.25f, HalfWayTo = 0.8f, MostAside = 0.4f;
     public const int Ways = 24, EveryDays = 4, Tellers = 6;
+    public const long CityKey = -425;
+    public const float GoesBy = 0.45f, KiteKm = 3.5f, EmptyLeastKm = 12f, Along = 0.5f, RaftKm = 2.5f, LampKm = 5f, FinsKm = 1.5f, LightsKm = 3f, LightsFrom = 17f, LightsTo = 6f;
     static readonly float[] swings = { 0f, 15f, -15f, 30f, -30f, 45f, -45f, 60f, -60f };
 
     public static CityHeard Of(HeardCity city, Vector2 at, HeardSea sea)
@@ -150,6 +152,57 @@ public static class CitiesHeard
             if (sea.lived(isle)) told.Add(isle);
         }
         return told;
+    }
+
+    public static HeardAs GoesThere(HeardCity city) => city == HeardCity.AboveTheClouds ? HeardAs.StrayKite : city == HeardCity.InTheCave ? HeardAs.WarmRaft : HeardAs.SwimmingLine;
+
+    static float FirstSeenKm(HeardCity city) => city == HeardCity.AboveTheClouds ? MountainDrawnKm : city == HeardCity.InTheCave ? FlatTopKm : RoostKm;
+
+    public static HeardSign[] Between(CityHeard heard, long from, Vector2 shore, HeardSea sea, float along = Along)
+    {
+        var way = World.Offset(shore, heard.at);
+        float km = way.magnitude / 1000f, empty = km - FirstSeenKm(heard.city);
+        var met = new List<HeardSign>();
+        void HalfWayAlong(HeardAs thing, long key, Vector2 a, Vector2 b)
+        {
+            if (!HalfWay.Where(sea.seed, key, CityKey - (int)heard.city, a, b, p => Open(World.Wrap(p), sea), out var spot)) return;
+            spot = World.Wrap(spot);
+            bool flies = thing == HeardAs.StrayKite;
+            met.Add(new HeardSign { thing = thing, at = spot, isle = from, toward = Bearing(World.Offset(spot, heard.at)), from = flies ? DayFrom : 0f, to = flies ? RoostTo : 24f, km = flies ? KiteKm : FinsKm });
+        }
+        if (km < EmptyLeastKm) return met.ToArray();
+        bool unseen = empty >= EmptyLeastKm;
+        var seen = shore + way * (unseen ? empty / km : 1f);
+        HalfWayAlong(GoesThere(heard.city), from, shore, shore + World.Offset(shore, seen) * (2f * along));
+        if (unseen && heard.city == HeardCity.AboveTheClouds) HalfWayAlong(HeardAs.FallenKite, from + 1, seen, shore + way);
+        return met.ToArray();
+    }
+
+    public static float LampsLit(float hour)
+    {
+        hour = Mathf.Repeat(hour, 24f);
+        return hour < 12f ? Mathf.Clamp01((LightsTo + 0.5f - hour) / 0.8f) : Mathf.Clamp01((hour - LightsFrom + 0.3f) / 0.8f);
+    }
+
+    public static float MetKm(HeardAs thing, float hour)
+    {
+        hour = Mathf.Repeat(hour, 24f);
+        bool lights = hour >= LightsFrom || hour < LightsTo;
+        return thing switch
+        {
+            HeardAs.StrayKite => hour >= DayFrom && hour < RoostTo ? KiteKm : 0f,
+            HeardAs.WarmRaft => lights ? LampKm : RaftKm,
+            HeardAs.SwimmingLine => lights ? LightsKm : FinsKm,
+            HeardAs.FallenKite => hour >= DayFrom && hour < RoostTo ? FinsKm : 0.3f,
+            _ => 0f,
+        };
+    }
+
+    public static Vector2 GoesTo(HeardSign sign, double world)
+    {
+        double day = world / GameDay.Seconds;
+        float gone = GoesBy * (float)((day - Math.Floor(day) - 0.5) * GameDay.Seconds), a = sign.toward * Mathf.Deg2Rad;
+        return World.Wrap(sign.at + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * gone);
     }
 
     static float StandsOff(HeardCity city) => 1000f * (city == HeardCity.AboveTheClouds ? MountainDrawnKm : city == HeardCity.InTheCave ? SmokeKm : RibsKm);

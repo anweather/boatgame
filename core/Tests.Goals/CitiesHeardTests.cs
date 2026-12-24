@@ -1,4 +1,4 @@
-// The signs of the three cities follow the place (CitiesHeard): moved to any other place in the world, each city's three signs move with it by direction, distance, wind and current; the star only where the round world lets home's hill see it; what the sea brings, from where the water runs from the city; the half-way island near the middle and its mark at the city; the way in with the wind behind and no land across; and the places the three have while each stands alone (FarPlaces), more than 100 km from home in twenty worlds.
+// The signs of the three cities follow the place (CitiesHeard): moved to any other place in the world, each city's three signs move with it by direction, distance, wind and current; the star only where the round world lets home's hill see it; what the sea brings, from where the water runs from the city; the half-way island near the middle and its mark at the city; the way in with the wind behind and no land across; and the places the three have while each stands alone (FarPlaces), more than 100 km from home in twenty worlds; and what goes there by itself lies on the empty stretch from any shore, in open water, and comes nearer to the city.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -140,5 +140,52 @@ foreach (var h in seen)
             Assert.AreEqual(10, days.Length);
         }
         Assert.IsFalse(Enumerable.Range(1, 40).Any(d => CitiesHeard.HangsOn(HeardCity.InTheCave, 1, d) && CitiesHeard.HangsOn(HeardCity.UnderTheSea, 1, d)));
+    }
+
+    [Test]
+    public void OneThingLiesOnTheEmptyWayFromAnyShoreAndHeadsForTheCity([ValueSource(nameof(cities))] HeardCity city)
+    {
+        var sea = Sea();
+        foreach (var move in moves)
+        {
+            var heard = CitiesHeard.Of(city, World.Wrap(sea.home + move), sea);
+            foreach (var isle in sea.isles.Where((_, k) => k % 23 == 0))
+            {
+                float whole = World.Distance(isle.at, heard.at);
+                var met = CitiesHeard.Between(heard, isle.key, isle.at, sea);
+                Assert.LessOrEqual(met.Length, city == HeardCity.AboveTheClouds ? 2 : 1);
+                CollectionAssert.AllItemsAreUnique(met.Select(m => m.thing));
+                foreach (var m in met)
+                {
+                    Assert.Less(World.Distance(isle.at, m.at), whole + 200f, "on the way and not past the city");
+                    Assert.Less(World.Distance(m.at, heard.at), whole + 200f);
+                    Assert.Less(Off(m.toward, CitiesHeard.Bearing(World.Offset(m.at, heard.at))), 0.01f, "it heads for the city");
+                    Assert.IsTrue(sea.isles.All(i => World.Distance(i.at, m.at) - i.reach >= HalfWay.Clear - 1f), "in open water");
+                    Vector2 early = CitiesHeard.GoesTo(m, 100.0), late = CitiesHeard.GoesTo(m, 400.0);
+                    Assert.Less(World.Distance(late, heard.at), World.Distance(early, heard.at), "and comes nearer to it");
+                }
+            }
+        }
+    }
+
+    [Test]
+    public void ItIsMetWhereNothingElseIsInSight()
+    {
+        var sea = Sea();
+        var heard = CitiesHeard.Of(HeardCity.AboveTheClouds, World.Wrap(sea.home + moves[0]), sea);
+        var met = CitiesHeard.Between(heard, 1, sea.home, sea);
+        CollectionAssert.AreEqual(new[] { HeardAs.StrayKite, HeardAs.FallenKite }, met.Select(m => m.thing));
+        Assert.Greater(World.Distance(met[0].at, heard.at), CitiesHeard.MountainDrawnKm * 1000f);
+        Assert.Less(World.Distance(met[1].at, heard.at), CitiesHeard.MountainDrawnKm * 1000f);
+    }
+
+    [Test]
+    public void TheKiteIsSeenByDayAndTheLampsFartherByNight()
+    {
+        Assert.AreEqual(CitiesHeard.KiteKm, CitiesHeard.MetKm(HeardAs.StrayKite, 12f));
+        Assert.AreEqual(0f, CitiesHeard.MetKm(HeardAs.StrayKite, 23f));
+        foreach (var thing in new[] { HeardAs.WarmRaft, HeardAs.SwimmingLine }) Assert.Greater(CitiesHeard.MetKm(thing, 21f), CitiesHeard.MetKm(thing, 12f));
+        Assert.AreEqual(1f, CitiesHeard.LampsLit(22f));
+        Assert.AreEqual(0f, CitiesHeard.LampsLit(12f));
     }
 }

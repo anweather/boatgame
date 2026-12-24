@@ -8,6 +8,7 @@ public static class CityHeardWords
         "That low one is a ship at anchor. A lazy one.",
         "The others go round. That one has a bad foot.",
         "It goes out at midnight. Stars tire, like the rest of us.",
+        "It comes with the kite wind. Every year some fool's rag blows in with it, blue as a plum.",
         "From the beach it's gone. So it's the hill that makes it.",
     };
 

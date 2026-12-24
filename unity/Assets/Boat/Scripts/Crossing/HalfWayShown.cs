@@ -27,12 +27,13 @@ public sealed class HalfWayShown : MonoBehaviour
     readonly Matrix4x4[] matrices = new Matrix4x4[Fishes];
     readonly Vector4[] beats = new Vector4[Fishes];
     MaterialPropertyBlock block;
-    Material gulls, fishes;
-    Mesh gull, fish;
+    readonly SeaCompany gulls = new();
+    Material fishes;
+    Mesh fish;
     readonly List<HeardThing> heard = new();
     bool pointed, wasClosed;
 
-    static readonly int WingsId = Shader.PropertyToID("_BirdWings"), TopId = Shader.PropertyToID("_Top"), UnderId = Shader.PropertyToID("_Under"), SwimId = Shader.PropertyToID("_FishSwim"), BackId = Shader.PropertyToID("_Back"), BellyId = Shader.PropertyToID("_Belly");
+    static readonly int SwimId = Shader.PropertyToID("_FishSwim"), BackId = Shader.PropertyToID("_Back"), BellyId = Shader.PropertyToID("_Belly");
 
     static string What(Shown s) => HalfWay.Things[s.of.thing];
 
@@ -272,47 +273,21 @@ public sealed class HalfWayShown : MonoBehaviour
         for (int i = 0; i < 8; i++) s.line.SetPosition(i, TowLine.Point(stern, bow, i, 8));
     }
 
-    void Company(Shown s, int seed, Vector3 at, double now, float away)
-    {
-        if (away > SeaBirds.KeepsTo || !Gull()) return;
-        float over = What(s) == HalfWay.Mast ? 4f : 0f;
-        for (int b = 0; b < SeaBirds.Company; b++) Winged(b, SeaBirds.Keeps(seed, b, now, over), at, now, away);
-        block.SetVectorArray(WingsId, beats);
-        Graphics.DrawMeshInstanced(gull, 0, gulls, matrices, SeaBirds.Company, block, UnityEngine.Rendering.ShadowCastingMode.Off, false);
-    }
-
-    void Winged(int b, SeaBirds.One one, Vector3 at, double now, float away)
-    {
-        matrices[b] = Matrix4x4.TRS(at + one.at, Quaternion.LookRotation(one.going), Vector3.one * (1.35f * Birds.Instance.larger * SeaBirds.Larger(away)));
-        beats[b] = new Vector4((float)(now * 2.4 % 1.0) * Mathf.PI * 2f + b * 1.7f, one.beats, 0f, 0f);
-    }
-
-    bool Gull()
-    {
-        block ??= new MaterialPropertyBlock();
-        if (Birds.Instance == null || Birds.Instance.material == null) return false;
-        if (gulls != null) return true;
-        gull = BirdShape.Build(BirdKind.Booby);
-        gulls = new Material(Birds.Instance.material) { hideFlags = HideFlags.DontSave, enableInstancing = true };
-        gulls.SetColor(TopId, new Color(0.62f, 0.66f, 0.7f));
-        gulls.SetColor(UnderId, new Color(0.97f, 0.98f, 1f));
-        return true;
-    }
+    void Company(Shown s, int seed, Vector3 at, double now, float away) => gulls.Keep(seed, at, now, away, What(s) == HalfWay.Mast ? 4f : 0f);
 
     void Birds_(Shown s, int seed, Vector3 at, double now, float away)
     {
-        if (Gull())
+        if (gulls.Ready())
         {
             for (int b = 0; b < SeaBirds.Workers; b++)
             {
                 var one = SeaBirds.Working(seed, b, now);
-                Winged(b, one, at, now, away);
+                gulls.Winged(b, one, at, now, away);
                 if (away > SplashesTo || !SeaBirds.Falling(seed, b, now, out float t) || t < SeaBirds.FallsFor * 0.45f || now - s.fell[b] < SeaBirds.FallsFor) continue;
                 s.fell[b] = now;
                 Wake.Splash(at + new Vector3(one.at.x, 0f, one.at.z), 0.5f, 0.08f);
             }
-            block.SetVectorArray(WingsId, beats);
-            Graphics.DrawMeshInstanced(gull, 0, gulls, matrices, SeaBirds.Workers, block, UnityEngine.Rendering.ShadowCastingMode.Off, false);
+            gulls.Draw(SeaBirds.Workers);
         }
         if (away > FishTo || Fish.Instance == null || Fish.Instance.material == null) return;
         if (fishes == null)
@@ -333,6 +308,7 @@ public sealed class HalfWayShown : MonoBehaviour
             matrices[f] = Matrix4x4.TRS(p, Quaternion.LookRotation(going), Vector3.one * (FishKind.Jack.length * Fish.Instance.larger));
             beats[f] = new Vector4((float)(now * 2.1 % 1.0) * Mathf.PI * 2f + f * 2.3f, 0.8f, 0f, 0f);
         }
+        block ??= new MaterialPropertyBlock();
         block.SetVectorArray(SwimId, beats);
         Graphics.DrawMeshInstanced(fish, 0, fishes, matrices, Fishes, block, UnityEngine.Rendering.ShadowCastingMode.Off, false);
     }
@@ -390,7 +366,8 @@ public sealed class HalfWayShown : MonoBehaviour
 
     void OnDestroy()
     {
-        foreach (var thing in new Object[] { gulls, fishes, gull, fish })
+        gulls.Done();
+        foreach (var thing in new Object[] { fishes, fish })
             if (thing != null) Destroy(thing);
     }
 }
