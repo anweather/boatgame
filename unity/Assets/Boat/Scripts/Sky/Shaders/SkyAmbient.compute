@@ -1,4 +1,5 @@
 // The ambient light's nine numbers a colour (spherical harmonics, order 2), from the sky's reflection probe (Sky.cs): its cube projected on the graphics card, read back later; the haze under the horizon taken at _Below of its light (the ground under a shaded wall is not as bright as the horizon), its own sum kept apart so the reader can give the whole its old strength.
+#pragma use_dxc metal
 #pragma kernel Project
 
 TextureCube<float4> _Sky;

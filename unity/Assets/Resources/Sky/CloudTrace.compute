@@ -2,6 +2,7 @@
 // the few cores with cloud to march through kept the others waiting (M2 Pro at sunset: 27 ms drawn, 10 computed). Here a core gets 32 dots at a time, wherever they lie. The dots are
 // CloudTraced.hlsl's, as drawn.
 #pragma only_renderers metal
+#pragma use_dxc metal
 #pragma kernel Trace
 #pragma multi_compile SKY_ALL SKY_MIXED
 #pragma multi_compile _ SKY_FLASH
