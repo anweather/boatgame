@@ -69,6 +69,9 @@ Nobody has seen these in Unity; the rest of the round comes after them.
 | The slip of the nearest great city whose yard builds ships (the log's line `BOOK the ship's yard stands in the ... city`) | Debug page, sail in; "Pay for her keel at ...'s yard", then on | each piece on the slip some seconds after it is paid; no row for it at any other city; save, load, still there | `-ship-made`; one book with the coins (`-trade`) |
 | Two or three great cities, 21:00, from 8, 4 and 1 km | Debug page, sail in, or by the chart | each city's own night, and no two alike; the lamps doubled in calm water stand under their lamps; the change at about 2 km | `-town-nights` |
 | The Evening Door, 15:36 | from `xyz:39000,6,0` sail to the bay; middle at 42000, 300 | the arch open from the horizon; no other island near; under the arch the ship floats | `-evening-door-rock` |
+| The top of the Evening Door, a fresh wind, noon and 17:30 | climb from the shore to the top, looking out all the way | the sea comes in as broken, crossed crests between 9 and 20 m up with no jump; no stripes from the top; gusts lie dark | `-sea-blue`, `-all-looks` |
+| A great storm coming in, any hour of the day | watch it from 30 to 12 km, from the ship and from a hill | cloud all the way, its ice a sheet over it; no moment at which it changes, and no hitch (it goes over between 22 and 15 km) | `-cloud-fluff`, `-all-looks` |
+| Home's reef, 90 m out, noon | swim under a plate and look up; put your face to a boulder; then look from the raft | dim warm green under the plates, knobs and folds in the skin, no shimmer in them as one moves; from the raft as before | `-under-clear`, `-all-looks` |
 | The Evening Door, 17:46 | walk the way up from the camp to `ground:42331,276` | the sun in the arch, ground meeting rock, no fall through | `-evening-door-rock`, `-slow-sun` |
 
 Pictures without walking: `node tools/views/views.mjs <list> <folder> --game -all-new`, the lists in `tools/views/near/`:
