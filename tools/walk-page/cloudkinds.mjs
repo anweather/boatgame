@@ -2,12 +2,12 @@
 import { cpSync, readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const Skies = { fair: ['whole', 'broken'], storm: ['storm'] };
+export const Skies = { whole: ['whole'], broken: ['broken'], storm: ['storm'] };
 export const Places = ['above', 'within', 'under'];
-export const kindsOf = () => Object.keys(Skies).flatMap((sky) => Places.map((place) => ({ name: `trace-${sky}-${place}`, sky, place })));
+export const kindsOf = () => Object.keys(Skies).flatMap((sky) => Places.map((place) => ({ name: `march-${sky}-${place}`, sky, place })));
 
 const Always = ['_CloudFluff', '_CloudSea', '_CirrusCombed', '_FogDrifts', '_SunDim', '_CloudRegionRect', '_CloudBase', '_CloudTop', '_CloudCoverage', '_CloudDensity', '_CloudLight', '_CirrusCover', '_WorldShape', '_CloudBy', '_CloudRoof'];
-const BySky = { fair: ['_CloudLand4', '_StormAfar', '_StormAfarLife', '_StormAfarWay'], storm: ['_StormAfarLife', '_StormAfarWay'] };
+const Stormless = ['_CloudLand4', '_StormAfar', '_StormAfarLife', '_StormAfarWay'], BySky = { whole: Stormless, broken: Stormless, storm: ['_StormAfarLife', '_StormAfarWay'] };
 export const NeverTold = ['_StormMurk', '_RaysFaded', '_GreenFlash', '_SeaLevel', '_Air', '_AirAloft', '_FogLook', '_FlashPlace'];
 export const Named = [...Always, ...new Set(Object.values(BySky).flat())];
 
@@ -73,6 +73,14 @@ const NoStorm = {
   'PlainHeaps.hlsl': (t) => bodyOf(t, 'bool LandCloudNear(float2 xz)', () => '    return false;'),
 };
 const Seen = 'return _CloudSea > 0.0 && _WorldSpaceCameraPos.y > _CloudBase;', Floor = 'return saturate(_CloudSea) * smoothstep(_CloudBase, _CloudBase + FloorEyeRise, _WorldSpaceCameraPos.y);';
+const Gathers = {
+  'SkyCommon.hlsl': (t) => swap(swap(t, 'float4 Clouds(float3 d, float3 sun, float2 pixel', 'static CloudsGathered GatheredOnRay;\n\nfloat4 Clouds(float3 d, float3 sun, float2 pixel'), '    return CloudsEnded(g, r, start, deckSeen);', '    GatheredOnRay = g;\n    return 0.0;'),
+};
+export const CastWhole = 0.27;
+const NoHeaps = {
+  'BrokenOvercast.hlsl': (t) => bodyOf(t, 'float CastShare(float2 xz, out float whole)', () => '    RoundIs(RoundOf(RegionAt(xz, RoundMip)));\n    whole = smoothstep(CastFull, CastWhole, RegionAt(xz, CastMip).a);\n    return 1.0;'),
+  'SkyCommon.hlsl': (t) => swap(swap(t, 'float whole = CastWholeNow, cast = CastShareNow;', 'float whole = CastWholeNow;\n    const float cast = 1.0;'), 'if (_CloudFluff > 0.0 && !CastKnown) cast = CastShare(p.xz, whole);', 'if (!CastKnown) CastShare(p.xz, whole);'),
+};
 const Standing = {
   above: { 'SkyCommon.hlsl': (t) => swap(t, Seen, 'return true;'), 'OvercastFloor.hlsl': (t) => swap(t, Floor, 'return 1.0;') },
   within: { 'SkyCommon.hlsl': (t) => swap(t, Seen, 'return true;') },
@@ -81,7 +89,7 @@ const Standing = {
 
 export function kindWritten(scripts, into, light, { sky, place } = {}) {
   const held = heldIn(light, sky), found = new Set(), folders = ['Sky/Shaders', 'Air/Shaders', 'World/Shaders'].filter((f) => existsSync(join(scripts, f)));
-  const cuts = [Lighter, NoPlain, ...(sky === 'fair' ? [NoStorm] : []), ...(place ? [Standing[place]] : [])];
+  const cuts = [Lighter, NoPlain, ...(sky && sky !== 'storm' ? [NoStorm] : []), ...(sky === 'whole' && place ? [NoHeaps] : []), ...(place ? [Standing[place], Gathers] : [])];
   for (const folder of folders) {
     cpSync(join(scripts, folder), join(into, folder), { recursive: true, filter: (f) => !f.endsWith('.meta') });
     for (const f of readdirSync(join(into, folder)).filter((n) => /\.(hlsl|shader)$/.test(n))) {

@@ -14,7 +14,10 @@ export const kept = join(here, 'page/clouds');
 const Read = [sky, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), join(bench, 'include')];
 
 export const Programs = [
-  ...kindsOf().map((kind) => [kind.name, 'CloudPass.shader', 0, [], kind]),
+  ...kindsOf().map((kind) => [kind.name, 'cloudpasses.shader', 1, [], kind]),
+  ['airs', 'cloudpasses.shader', 0, [], {}],
+  ['ends-fair', 'cloudpasses.shader', 2, [], { sky: 'broken' }],
+  ['ends-storm', 'cloudpasses.shader', 2, [], { sky: 'storm' }],
   ['resolve', 'CloudPass.shader', 1, []],
   ['fields', 'CloudPass.shader', 5, []],
   ['wander', 'CloudPass.shader', 6, []],
@@ -39,6 +42,7 @@ const filesUnder = (folder) => readdirSync(folder, { withFileTypes: true }).flat
 export function sources() {
   const sum = createHash('sha256').update(JSON.stringify(Programs));
   sum.update(readFileSync(join(here, 'cloudkinds.mjs')));
+  sum.update(readFileSync(join(here, 'cloudpasses.shader')));
   for (const f of Read.flatMap(filesUnder)) sum.update(f.slice(root.length)).update(readFileSync(f));
   return sum.digest('hex').slice(0, 24);
 }
@@ -70,11 +74,13 @@ export function shortened(text) {
     .replace(/;\n/g, ';').replace(/\{\n/g, '{').replace(/\n\}/g, '}').replace(/\}\n(?!#)/g, '}');
 }
 
+const shaderText = (folder, file) => (file === 'cloudpasses.shader' ? readFileSync(join(folder, 'CloudPass.shader'), 'utf8').replace(/HLSLPROGRAM[\s\S]*?ENDHLSL/g, '') + readFileSync(join(here, file), 'utf8') : readFileSync(join(folder, file), 'utf8'));
+
 export async function spirvOf(work, names = null) {
   const { tools, run, sideBySide } = await import('../sky-bench/bench.mjs');
   const t = tools(), lit = JSON.parse(readFileSync(join(kept, 'light.json'), 'utf8')), wanted = Programs.filter(([name]) => !names || names.includes(name));
   sideBySide(wanted.map(([name, file, index, parts, kind]) => {
-    const own = kind ? kindWritten(scripts, join(work, name), lit, kind) : sky, p = passProgram(readFileSync(join(own, file), 'utf8'), index), src = join(work, `${name}.hlsl`);
+    const own = kind ? kindWritten(scripts, join(work, name), lit, kind) : sky, p = passProgram(shaderText(own, file), index), src = join(work, `${name}.hlsl`);
     writeFileSync(src, p.text);
     return [t.dxc, '-HV', '2018', '-spirv', '-fvk-use-gl-layout', '-fspv-entrypoint-name=main', '-fcgl', '-T', 'ps_6_0', '-E', p.fragment, ...['SKY_ALL', ...parts].flatMap((d) => ['-D', `${d}=1`]), '-I', join(bench, 'include'), '-I', own, src, '-Fo', join(work, `${name}.spv`)];
   }), t.env);
@@ -88,7 +94,7 @@ export async function shaders(into = kept) {
     const all = { from: sources(), programs: {} }, { cross, each } = await spirvOf(work);
     for (const [name, spv] of each) {
       const told = JSON.parse(cross([spv, '--reflect'])), block = told.ubos?.[0], members = block ? told.types[block.type].members : [];
-      writeFileSync(join(into, `${name}.glsl`), shortened(cross([spv, '--es', '--version', '300'])));
+      writeFileSync(join(into, `${name}.glsl`), shortened(cross([spv, '--es', '--version', '300', '--relax-nan-checks'])));
       all.programs[name] = { size: block?.block_size ?? 0, told: Object.fromEntries(members.map((m) => [m.name, [m.offset / 4, m.type, ...(m.array ? [m.array[0], m.array_stride / 4] : [])]])), pictures: (told.separate_images ?? []).map((i) => i.name) };
     }
     writeFileSync(join(into, 'shaders.json'), JSON.stringify(all));

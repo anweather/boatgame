@@ -31,7 +31,7 @@ export async function timed(names) {
   const work = mkdtempSync(join(tmpdir(), 'fxc-')), told = [];
   try {
     const prefix = built(work), { cross, each } = await spirvOf(work, names);
-    for (const [name, spv] of each) writeFileSync(join(work, `${name}.d3d.hlsl`), cross([spv, '--hlsl', '--shader-model', '50']).replace(/ : register\([^)]*\)/g, '').replace(/\[(branch|loop|unroll|flatten)\]/g, ''));
+    for (const [name, spv] of each) writeFileSync(join(work, `${name}.d3d.hlsl`), cross([spv, '--hlsl', '--shader-model', '50', '--relax-nan-checks']).replace(/ : register\([^)]*\)/g, '').replace(/\[(branch|loop|unroll|flatten)\]/g, ''));
     const left = each.map(([name]) => name);
     await Promise.all(Array.from({ length: Abreast }, async () => {
       for (let name = left.shift(); name; name = left.shift()) told.push(await read(work, prefix, name));

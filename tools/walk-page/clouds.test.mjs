@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { Hours, Moons, Programs, Weathers, kept, shaders, shortened, sources } from './clouds.mjs';
-import { NeverTold, Skies, heldIn, kindsOf } from './cloudkinds.mjs';
+import { CastWhole, NeverTold, heldIn, kindsOf, Skies } from './cloudkinds.mjs';
 import { Clouds, Ladder, kindFor } from './page/clouds.js';
 import { askedFor } from './page/heaven.js';
 
@@ -45,27 +45,31 @@ test('what a sky leaves out is not on its maps', () => {
       return top;
     };
     assert.ok(most('_CloudCeilings', 1) <= 0.5, `${weather}: a plain heap's map`);
-    if (!Skies.fair.includes(weather)) continue;
+    if (Skies.storm.includes(weather)) continue;
     for (const channel of [1, 2]) assert.equal(most('_CloudRegion', channel), 0, `${weather}: a storm`);
     for (const channel of [0, 1, 2, 3]) assert.equal(most('_CloudRegion2', channel), 0, `${weather}: a sheet of rain`);
   }
   assert.equal(heldIn(light)._CloudRegionRect[3], 1);
+  const { pictures } = light.weathers.whole, raw = gunzipSync(Buffer.concat(pictures.files.map((f) => readFileSync(join(kept, f))))), p = pictures.index._CloudRegion;
+  for (let i = 3; i < p.long; i += p.channels) assert.ok(raw[p.at + i] / 255 >= CastWhole, 'a gap in the whole overcast');
 });
 
 test('every place of the eye and every weather has its march, and another stands in until it is ready', () => {
   const names = kindsOf().map((k) => k.name), at = (weather, high) => kindFor(weather, high, light.weathers.whole.moons.full.still._CloudBase[0]);
   for (const weather of Object.keys(Weathers)) for (const high of [2, 1500, 1501, 2189, 2190, 9000]) assert.ok(names.includes(at(weather, high)));
-  assert.deepEqual([1500, 1501, 2189, 2190].map((h) => at('whole', h)), ['under', 'within', 'within', 'above'].map((p) => `trace-fair-${p}`));
-  const asked = [], c = Object.assign(Object.create(Clouds.prototype), { now: { weather: 'whole' }, file: { still: { _CloudBase: [1500] } }, programs: {}, program: async (n) => void (c.programs[n] = { loading: asked.push(n) }) });
+  assert.deepEqual([1500, 1501, 2189, 2190].map((h) => at('whole', h)), ['under', 'within', 'within', 'above'].map((p) => `march-whole-${p}`));
+  const asked = [], c = Object.assign(Object.create(Clouds.prototype), { now: { weather: 'whole' }, file: { still: { _CloudBase: [1500] } }, programs: {}, program: async (n) => void (c.programs[n] ??= { p: true, loading: asked.push(n) }) }), made = (n) => (c.programs[n].loading = null);
   assert.equal(c.marches(2300), null);
-  c.programs['trace-fair-above'].loading = null;
-  assert.equal(c.marches(2300), 'trace-fair-above');
-  assert.equal(c.marches(1800), 'trace-fair-above');
+  made('march-whole-above');
+  assert.equal(c.marches(2300), null);
+  made('ends-fair');
+  assert.equal(c.marches(2300), 'march-whole-above');
+  assert.equal(c.marches(1800), 'march-whole-above');
   c.now.weather = 'storm';
-  assert.equal(c.marches(2300), 'trace-fair-above');
-  c.programs['trace-storm-above'].loading = null;
-  assert.equal(c.marches(2300), 'trace-storm-above');
-  assert.deepEqual(asked, ['trace-fair-above', 'trace-fair-within', 'trace-storm-above']);
+  assert.equal(c.marches(2300), 'march-whole-above');
+  ['march-storm-above', 'ends-storm'].forEach(made);
+  assert.equal(c.marches(2300), 'march-storm-above');
+  assert.deepEqual([...new Set(asked)], ['ends-fair', 'march-whole-above', 'march-whole-within', 'ends-storm', 'march-storm-above']);
 });
 
 test('shortening keeps every number and name apart', () => {
