@@ -21,6 +21,11 @@ export const Spots = {
 
 export const seaBy = ({ peak, crown }) => !crown && (!peak || !!peak.said.way);
 
+export function bankAt(up, off) {
+  const within = 1 - soft((off - 2) / 3);
+  return { grey: within * soft((up - 3) / 9) * (1 - soft((up - 66) / 32)), gold: soft((up - 45) / 50) };
+}
+
 const slid = ([x, y, z]) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]), less = (a, b) => a.map((v, i) => v - b[i]), plus = (a, b) => a.map((v, i) => v + b[i]);
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v));
 
@@ -180,6 +185,12 @@ export class Mountain {
     const [, y] = this.at();
     if (all.band) all.band = [all.band[0] - y, all.band[1] - y, all.band[2], all.band[3]];
     return all;
+  }
+
+  bank(eye) {
+    if (!this.hoist) return null;
+    const [x, y, z] = this.into(this.of('peak-hanging'), eye), [a, b, c] = this.hoist.o;
+    return bankAt(y - 1.6 - b + Lifts, Math.hypot(x - a, z - c));
   }
 
   get hidden() {

@@ -18,7 +18,7 @@ export function cloudOn(day, t) {
 }
 
 export const aired = (text) => text.replace(/vec3 hazed\(vec3 c, vec3 at\) \{[\s\S]*?\n\}/, `uniform vec4 band, bandDim, bandLit;
-uniform float bandFalls, bandBare;
+uniform float bandFalls, bandBare, bandGone;
 uniform highp sampler2D cloudSeen;
 uniform vec3 cloudScreen;
 float bandRamp(float y, float a, float b) {
@@ -44,7 +44,7 @@ vec3 banded(vec3 c, vec3 at, float most) {
     share = max(share, over * smoothstep(band.y + 6.0, band.y - 44.0, at.y + 34.0 * (noise(at.xz / 37.0) + noise(at.zy / 14.0) - 1.0)) * smoothstep(24.0, 110.0, away));
     if (cloudScreen.z > 0.0) cloud = mix(cloud, texture(cloudSeen, gl_FragCoord.xy / cloudScreen.xy).rgb, over * cloudScreen.z);
   }
-  return mix(c, cloud, share);
+  return mix(c, cloud, share * (1.0 - bandGone));
 }
 vec3 hazed(vec3 c, vec3 at) {
   vec3 to = at - eye;
@@ -187,7 +187,7 @@ export class WayUp extends Peak {
     const [x, y] = eye, own = cloudOn(this.day, t), waves = 0.8 * Math.sin(clock * 0.21 + x * 0.03) + 0.5 * Math.sin(clock * 0.09 + 1.7), top = own.top + waves, sun = h.sunLight, mean = h.mean, bright = (mean[0] + mean[1] + mean[2]) / 3, out = soft(top - 9, top - 1, y), under = 1 - soft(own.foot, own.foot + 60, y);
     Object.assign(this, { top, y, own, t, out, under, night: soft(1, 1.7, t), swells: 0.62 });
     const white = [0, 1, 2].map((c) => mean[c] * 0.95 + sun[c] * 0.34), grey = [0.86, 0.95, 1.05].map((k) => k * (bright * 0.36 + 0.006)), dazzled = 1 + 0.55 * Math.exp(-(((y - (top - 4)) / 5) ** 2)) * (1 - this.night);
-    this.air = { band: [own.foot, top, Thick, Rises], bandDim: [...grey.map((v, c) => v * mix(1, [1.12, 1.3, 1.04][c], soft(140, 175, y) * (1 - soft(208, 232, y)))), 0.5], bandLit: [...white.map((v) => v * dazzled), 34], bandFalls: 0.42, bandBare: own.clear && y < own.foot ? 1 : 0 };
+    this.air = { band: [own.foot, top, Thick, Rises], bandDim: [...grey.map((v, c) => v * mix(1, [1.12, 1.3, 1.04][c], soft(140, 175, y) * (1 - soft(208, 232, y)))), 0.5], bandLit: [...white.map((v) => v * dazzled), 34], bandFalls: 0.42, bandGone: 0, bandBare: own.clear && y < own.foot ? 1 : 0 };
     const clear = own.clear ? 1 : 0, wood = soft(76, 96, y) * (1 - soft(140, 175, y)), moss = soft(140, 175, y) * (1 - soft(205, 225, y)), light = Math.max(0, Math.exp(-(top - Math.min(y, top)) / 34));
     this.rains = clear ? 0 : 1;
     this.pouring = clear ? 0 : (1 - soft(8, 200, y)) * 0.8 * (1 - 0.72 * wood);
@@ -204,7 +204,8 @@ export class WayUp extends Peak {
       if (h.stars) h.stars = h.stars.map((v) => v * mix(clear * under, 1, out));
       this.discs = out > 0.5 || (clear && under > 0.5);
     } else this.discs = true;
-    this.inCloud = 1 - out;
+    this.inCloud = Math.max(1 - out, this.bank?.grey ?? 0);
+    if (this.bank?.grey > 0) this.banks(h, eye, clock, this.bank);
     if (this.heaven) {
       Object.assign(this.heaven, { rests: y < top - 16, unseen: y < top - 9, bare: true, rim: 0.92, lift: (this.trueTop ?? TrueTop) - top, morning: t < 0 });
       if (this.heaven.clouds.mountain) this.heaven.clouds.mountain.top = 610 + this.heaven.lift;
@@ -212,9 +213,21 @@ export class WayUp extends Peak {
     return h;
   }
 
+  banks(h, [x, y, z], clock, { grey, gold }) {
+    const rolls = 0.5 + 0.3 * Math.sin(y / 6.1 + clock * 0.13) + 0.2 * Math.sin(y / 2.7 - clock * 0.31 + x + z), light = 0.52 + 0.48 * gold, lit = [0, 1, 2].map((c) => h.mean[c] * 0.79 * light + gold * h.sunLight[c] * 0.12);
+    for (const k of ['high', 'low']) h[k] = mixed(h[k], lit, grey);
+    h.glow = h.glow.map((v) => mix(v, v * 0.35 * gold, grey));
+    h.sunLight = h.sunLight.map((v) => v * mix(1, 0.05 + 0.3 * gold, grey));
+    h.haze = [mix(h.haze[0], 5 + 13 * rolls ** 2 + 26 * gold, Math.sqrt(grey)), mix(h.haze[1], 0.8, grey)];
+    h.clouds = [h.clouds[0] * (1 - grey), ...h.clouds.slice(1)];
+    if (h.stars) h.stars = h.stars.map((v) => v * (1 - grey));
+    this.air.bandGone = grey;
+    if (grey > 0.25) this.discs = false;
+  }
+
   given(all) {
     const lit = [0, 1, 2].map((c) => 0.9 * (all.skyMean[c] * 0.85 + all.sunLight[c] * 0.3));
-    Object.assign(all, this.air, { turf: keyed(Turfs, this.y), inCloud: 1 - this.out, cloudTop: -4000, cloudLit: lit, ...this.seen_(all), disc: this.discs ? all.disc : 0 });
+    Object.assign(all, this.air, { turf: keyed(Turfs, this.y), inCloud: this.inCloud, cloudTop: -4000, cloudLit: lit, ...this.seen_(all), disc: this.discs ? all.disc : 0 });
   }
 
   get fades() {
@@ -269,7 +282,7 @@ export class WayUp extends Peak {
   draw(all, screen, counted, over = 0) {
     if (this.out <= 0.001 || (this.heaven?.shows && this.heaven.much >= 1)) return;
     const world = all.eye[1] + over - this.top, high = [all.eye[0], DrawnTop - 40 + world * 3.2 + 150 * soft(4, 44, world), all.eye[2]];
-    this.clouds.draw({ ...all, eye: high, inCloud: 1 - this.out, ...this.air, bandLit: [1, 1, 1, 34], band: [0, -9e5, 0, 85] }, screen, counted, this);
+    this.clouds.draw({ ...all, eye: high, inCloud: this.inCloud, ...this.air, bandLit: [1, 1, 1, 34], band: [0, -9e5, 0, 85] }, screen, counted, this);
   }
 
   whole(s, all, more, counted, instances = 0) {

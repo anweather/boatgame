@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Body, Solid } from './page/body.js';
-import { Hoist, Lifts, seaBy, Ways, Zero } from './page/mountain.js';
+import { bankAt, Hoist, Lifts, seaBy, Ways, Zero } from './page/mountain.js';
 import { opened, unzipped } from './page/town.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), Keys = ['the-way-up', 'peak-hanging', 'peak-crown'], skip = !Keys.every((k) => existsSync(join(here, 'out', k, '0.json')));
@@ -94,4 +94,12 @@ test('whoever steps into the crack where the bridge to the bench begins is haule
   let hauled = null;
   for (let s = 0; s < 2 && !hauled; s += 0.05) hauled = ways.stranded(0.05, body);
   assert.ok(hauled && hauled[1] > 26.5, `${hauled}`);
+});
+
+test('the hoist goes up through grey and comes out under the town; who stands off it is in clear air', () => {
+  const grey = (up, off = 0) => bankAt(up, off).grey;
+  assert.deepEqual([grey(0), grey(120), grey(40, 6)], [0, 0, 0]);
+  assert.ok(grey(20) === 1 && grey(60) === 1);
+  for (let up = 0; up < 120; up += 0.2) assert.ok(Math.abs(grey(up + 0.2) - grey(up)) < 0.04, `a step at ${up}`);
+  assert.ok(bankAt(80, 0).gold > bankAt(55, 0).gold);
 });

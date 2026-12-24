@@ -24,7 +24,7 @@ import { Stride } from './town.js';
 
 const Masonry = /^kit\.(rubble|pumicewarm|cob|dulled|smoked|ashstone)$/;
 const PhoneMost = [245e3, 92], PaintsIn = 0.7;
-const Clear = { band: [0, -9e5, 0, 85], bandDim: [0, 0, 0, 0], bandLit: [0, 0, 0, 34], bandFalls: 0, cloudScreen: [1, 1, 0] };
+const Clear = { band: [0, -9e5, 0, 85], bandDim: [0, 0, 0, 0], bandLit: [0, 0, 0, 34], bandFalls: 0, bandGone: 0, cloudScreen: [1, 1, 0] };
 const NearHalf = 34, FolkHalf = 20;
 const away = (cell, eye) => (cell.moves ? 0 : 1) * Math.hypot(...[0, 1, 2].map((c) => Math.max(cell.lo[c] - eye[c], 0, eye[c] - cell.hi[c])));
 
@@ -678,6 +678,7 @@ export class Drawn {
     if (aboard) way = this.heave.turned(way, aboard, keel);
     if (flight && !this.peak.under) flight.skies({ eye, way, up, fov, clock: shared % 7200, wide: width, deep: height, sun: h.sun, t, dusk: hourAt(f.hours, 1).sun });
     if (this.peak && !flight && !air.fades) this.peak.great = !!heaven?.stands;
+    if (mountain) air.bank = mountain.bank(eye);
     air?.greys(h, high(eye), shared % 7200, t);
     if (this.small) this.eased();
     this.counted = { triangles: 0, draws: 0 };
@@ -766,7 +767,7 @@ export class Drawn {
     }
     this.grassed(all, cam.seen, eye);
     if (!this.mountain) this.vista?.draw(all, eye, this.counted);
-    const grey = air?.fades ? 0 : (this.peak?.inCloud ?? 0), stands = air?.fades ? !!heaven?.shows : this.peak ? this.peak.great && !flight : heaven?.ready, share = stands ? (air?.fades ? heaven.much : 1) * (1 - grey) : 0;
+    const grey = air?.fades ? 0 : (this.peak?.inCloud ?? 0), stands = air?.fades ? !!heaven?.shows : this.peak ? this.peak.great && !flight : heaven?.ready, share = stands ? (air?.fades ? heaven.much * (1 - (air.bank?.grey ?? 0)) : 1 - grey) : 0;
     if (share < 1) {
       const s = this.programs.sky;
       gl.useProgram(s.p);
