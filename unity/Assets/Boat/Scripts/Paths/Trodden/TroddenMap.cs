@@ -1,11 +1,12 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // The one small map of a place's trodden ground, four bytes a cell, read filtered by Shaders/TroddenGround.hlsl: r how trodden (0 nobody walks, 1 smooth and bare), g its tone (the middle plain, darker toward soot and mud, paler toward ash, scales and blown sand), b how thick the fine litter lies (chips, straw, scales: the tone says which), a how hollow it is (where water stands, a keel's or a barrow's groove; past Damp it never dries).
 public sealed class TroddenMap
 {
     public const float Finest = 0.125f, Beyond = 5f, Plain = 0.5f, Damp = 0.72f, Bend = 0.32f, Strayed = 5f, Yard = 1.35f, YardWear = 0.7f;
-    public const int MostCells = 768, FewestToSplit = 4096;
+    public const int MostCells = 768;
 
     public Vector2 corner;
     public float texel;
@@ -13,6 +14,7 @@ public sealed class TroddenMap
     public byte[] rgba;
     float[] tread, tone, litter, hollow;
     int seed;
+    List<(int i0, int i1, int j0, int j1, Action<int, Vector2> cell)> laid;
 
     public Vector4 Rect => new(corner.x, corner.y, 1f / (texel * wide), 1f / (texel * deep));
 
@@ -53,11 +55,16 @@ public sealed class TroddenMap
         tone = new float[n];
         litter = new float[n];
         hollow = new float[n];
+        laid = new List<(int, int, int, int, Action<int, Vector2>)>();
         foreach (var w in site.ways) Way(w);
         foreach (var w in site.walls) Wall(w, site.windFrom);
         foreach (var m in site.marks) Mark(m);
         rgba = new byte[n * 4];
-        for (int j = 0; j < deep; j++)
+        LowWork.For(0, deep, j =>
+        {
+            foreach (var (i0, i1, j0, j1, cell) in laid)
+                if (j >= j0 && j <= j1)
+                    for (int i = i0; i <= i1; i++) cell(j * wide + i, corner + new Vector2((i + 0.5f) * texel, (j + 0.5f) * texel));
             for (int i = 0; i < wide; i++)
             {
                 int k = j * wide + i;
@@ -67,6 +74,8 @@ public sealed class TroddenMap
                 rgba[k * 4 + 2] = Byte(litter[k] * edge);
                 rgba[k * 4 + 3] = Byte(hollow[k] * edge);
             }
+        });
+        laid = null;
         tread = tone = litter = hollow = null;
     }
 
@@ -89,13 +98,7 @@ public sealed class TroddenMap
     {
         int i0 = Mathf.Max(0, Mathf.FloorToInt((lo.x - corner.x) / texel)), i1 = Mathf.Min(wide - 1, Mathf.CeilToInt((hi.x - corner.x) / texel));
         int j0 = Mathf.Max(0, Mathf.FloorToInt((lo.y - corner.y) / texel)), j1 = Mathf.Min(deep - 1, Mathf.CeilToInt((hi.y - corner.y) / texel));
-        void Row(int j)
-        {
-            for (int i = i0; i <= i1; i++) cell(j * wide + i, corner + new Vector2((i + 0.5f) * texel, (j + 0.5f) * texel));
-        }
-        if ((long)(j1 - j0 + 1) * (i1 - i0 + 1) >= FewestToSplit) LowWork.For(j0, j1 + 1, Row);
-        else
-            for (int j = j0; j <= j1; j++) Row(j);
+        laid.Add((i0, i1, j0, j1, cell));
     }
 
     static float Off(Vector2 p, Vector2 a, Vector2 b)

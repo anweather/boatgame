@@ -9,7 +9,7 @@ public sealed class CliffHold
     static readonly uint[] None = new uint[0], Full = new uint[0];
 
     readonly BrokenCliffs of;
-    readonly Dictionary<(int, int, int), uint[]> rock = new(), once = new(), fell = new();
+    readonly KnownTiles<uint[]> rock = new(), once = new(), fell = new();
     public readonly float cell;
     readonly int one;
     readonly CliffHold first;
@@ -24,13 +24,7 @@ public sealed class CliffHold
         one = Mathf.RoundToInt(cell * BrokenCliffs.Unit);
     }
 
-    public int Tiles
-    {
-        get
-        {
-            lock (rock) return rock.Count;
-        }
-    }
+    public int Tiles => rock.Count;
 
     public static bool Empty(uint[] tile) => tile == None;
 
@@ -38,10 +32,7 @@ public sealed class CliffHold
 
     public uint[] Rock(int x, int y, int z, BrokenCliffs.Seen seen)
     {
-        lock (rock)
-            if (rock.TryGetValue((x, y, z), out var known)) return known;
-        var made = Asked(x, y, z, seen);
-        lock (rock) return rock[(x, y, z)] = made;
+        return rock.Has(x, y, z, out var known) ? known : rock.Put(x, y, z, Asked(x, y, z, seen));
     }
 
     uint[] Asked(int x, int y, int z, BrokenCliffs.Seen seen)
@@ -117,11 +108,9 @@ public sealed class CliffHold
 
     public uint[] Fell(int x, int y, int z, int x0, int x1, int z0, int z1, uint asked, BrokenCliffs.Seen seen)
     {
-        lock (fell)
-            if (fell.TryGetValue((x, y, z), out var known)) return known;
+        if (fell.Has(x, y, z, out var known)) return known;
         if (settled || !Juts(x, y, z, x0, x1, z0, z1, asked, seen)) return None;
-        var made = Again(x, y, z, seen);
-        lock (fell) return fell[(x, y, z)] = made;
+        return fell.Put(x, y, z, Again(x, y, z, seen));
     }
 
     const int MostPasses = 16;
@@ -151,9 +140,10 @@ public sealed class CliffHold
                 {
                     if (made[k] == null || made[k] == None) continue;
                     moved.Add(some[k]);
-                    if (fell.TryGetValue(some[k], out var had))
+                    var (x, y, z) = some[k];
+                    if (fell.Has(x, y, z, out var had))
                         for (int c = 0; c < had.Length; c++) made[k][c] |= had[c];
-                    fell[some[k]] = made[k];
+                    fell.Put(x, y, z, made[k]);
                 }
             }
         }
@@ -162,15 +152,15 @@ public sealed class CliffHold
 
     public void Tell(RockWorked into)
     {
-        var tiles = new List<(int x, int y, int z)>(fell.Keys);
-        tiles.RemoveAll(t => fell[t] == None);
-        tiles.Sort();
+        var tiles = fell.InOrder();
+        tiles.RemoveAll(t => t.known == None);
         into.fellAt = new int[tiles.Count * 3];
         into.fell = new uint[tiles.Count * Side * Side];
         for (int k = 0; k < tiles.Count; k++)
         {
-            (into.fellAt[3 * k], into.fellAt[3 * k + 1], into.fellAt[3 * k + 2]) = tiles[k];
-            fell[tiles[k]].CopyTo(into.fell, k * Side * Side);
+            var (x, y, z, known) = tiles[k];
+            (into.fellAt[3 * k], into.fellAt[3 * k + 1], into.fellAt[3 * k + 2]) = (x, y, z);
+            known.CopyTo(into.fell, k * Side * Side);
         }
     }
 
@@ -180,7 +170,7 @@ public sealed class CliffHold
         {
             var tile = new uint[Side * Side];
             System.Array.Copy(from.fell, k * Side * Side, tile, 0, tile.Length);
-            fell[(from.fellAt[3 * k], from.fellAt[3 * k + 1], from.fellAt[3 * k + 2])] = tile;
+            fell.Put(from.fellAt[3 * k], from.fellAt[3 * k + 1], from.fellAt[3 * k + 2], tile);
         }
         settled = true;
     }
@@ -195,7 +185,7 @@ public sealed class CliffHold
     uint[][] GoneRound(int x, int y, int z)
     {
         var gone = new uint[27][];
-        for (int t = 0; t < gone.Length; t++) gone[t] = fell.TryGetValue((x + t % 3 - 1, y + t / 9 - 1, z + t / 3 % 3 - 1), out var had) ? had : None;
+        for (int t = 0; t < gone.Length; t++) gone[t] = fell.Has(x + t % 3 - 1, y + t / 9 - 1, z + t / 3 % 3 - 1, out var had) ? had : None;
         return gone;
     }
 
@@ -219,10 +209,7 @@ public sealed class CliffHold
 
     uint[] Once(int x, int y, int z, BrokenCliffs.Seen seen)
     {
-        lock (once)
-            if (once.TryGetValue((x, y, z), out var known)) return known;
-        var made = Juts(x, y, z, 0, Side, 0, Side, uint.MaxValue, seen) ? Falls(x, y, z, null, seen) : None;
-        lock (once) return once[(x, y, z)] = made;
+        return once.Has(x, y, z, out var known) ? known : once.Put(x, y, z, Juts(x, y, z, 0, Side, 0, Side, uint.MaxValue, seen) ? Falls(x, y, z, null, seen) : None);
     }
 
     uint[] Again(int x, int y, int z, BrokenCliffs.Seen seen)

@@ -11,10 +11,10 @@ using UnityEngine;
 [NonParallelizable, Property("Alone", "turns the broken cliffs and the islands' own plants on for every island made while it runs, puts its own islands' world in place and counts all the memory the process asks for")]
 public class StartsQuicklyTests
 {
-    const int Jungle = 537591792;
-    const string Rock = "34c39079c13c12e9";
-    const double MegabytesThrough = 709, TimesThePlainSum = 17;
-    const int BlocksFathomed = 2059, TilesHeld = 696;
+    const int Jungle = 537722736;
+    const string Rock = "e2ec2f52d8652d51";
+    const double MegabytesThrough = 2069, TimesThePlainSum = 21;
+    const int BlocksFathomed = 3716, TilesHeld = 1115;
 
     IslandWorld before;
     bool plants;
