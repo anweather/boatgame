@@ -492,6 +492,7 @@ async function goes(name, place) {
       return;
     }
   }
+  canvas.classList.add('drawn');
   $('bar').style.width = '0';
   placed(place);
   for (const b of $('ways').querySelectorAll('button')) b.disabled = false;
