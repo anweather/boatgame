@@ -61,6 +61,7 @@ public static class RaftScene
         d.blindDown = B("blind");
         d.boom = F("boom", 75f);
         d.fill = F("fill", 0.75f);
+        d.tuck = F("tuck", 0f);
         d.helm = F("helm", 0f);
         d.mark = (int)F("mark", 0f);
         d.seaOverDeck = F("over", -1f);

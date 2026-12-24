@@ -60,7 +60,7 @@ public static class Stands
     {
         PlantStand.Kind.Vine => ShoreShapes.Make(FloraKind.MorningGlory, 0, true),
         PlantStand.Kind.SeaGrass => PlantShapes.SeaGrass(),
-        PlantStand.Kind.Driftwood => PlantShapes.Driftwood(),
+        PlantStand.Kind.Driftwood => DriftwoodShape.Make(),
         PlantStand.Kind.Weed => PlantShapes.Weed(),
         PlantStand.Kind.Shells => PlantShapes.Shells(),
         PlantStand.Kind.Bush => PlantShapes.Bush(false),

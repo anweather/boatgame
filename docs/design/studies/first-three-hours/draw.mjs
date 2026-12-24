@@ -45,7 +45,7 @@ function drawCay(s, out, size) {
 function drawRaft(s, out, size, folder) {
   const turn = ((s.look.bearing - s.heading) * Math.PI) / 180, far = 5, at = [s.eye[0] + far * Math.sin(turn), s.eye[1] + far * Math.tan((s.look.pitch * Math.PI) / 180), s.eye[2] + far * Math.cos(turn)];
   const file = join(folder, `${s.name}.craft.json`);
-  writeFileSync(file, JSON.stringify({ boat: 'raft', heading: s.heading, speed: s.speed ?? 2.8, hour: String(s.hour), world: String(s.world), weather: '', fov: s.fov ?? 70, eye: s.eye, at, people: s.people, raft: { steps: s.steps, days: Math.max(1, Math.round(s.world / 1200)), boom: s.look.aft ? 60 : 74, fill: 0.75, mark: 0 }, more: { spray: '1' } }));
+  writeFileSync(file, JSON.stringify({ boat: 'raft', heading: s.heading, speed: s.speed ?? 2.8, hour: String(s.hour), world: String(s.world), weather: '', fov: s.fov ?? 70, eye: s.eye, at, people: s.people, raft: { steps: s.steps, days: Math.max(1, Math.round(s.world / 1200)), boom: s.look.aft ? 60 : 74, fill: 0.75, tuck: 1.7, mark: 0 }, more: { spray: '1' } }));
   const met = s.met ? ['--crossing', s.met, '--crossing-bearing', s.look.bearing - 12, '--crossing-metres', s.metres] : [];
   return bench('sea-bench', ['draw', '--craft', file, '--x', s.at[0], '--z', s.at[1], '--world', s.world, '--hour', s.hour, '--size', size, '--foam-seconds', 8, ...nights, ...(s.isles ? ['--isles', s.isles] : []), ...met, ...(s.breeze ? ['--breeze', 1, '--wind-to', 215] : []), ...(s.gust === undefined ? [] : ['--gust', s.gust]), '--out', out]);
 }

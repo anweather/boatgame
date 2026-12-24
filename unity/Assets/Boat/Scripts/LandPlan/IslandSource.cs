@@ -105,6 +105,7 @@ public static class MadeLooks
         var c = grained ? Toned(colour) : colour.linear;
         c.a = look == MadeLook.Sea ? 0f : grained ? 2f : 1f;
         var way = ground.WayAt(local);
+        if (way.z <= PlantedIsland.PathDrawnWide) way = Vector3.zero;
         over = new Vector4(way.x, way.y, way.z > 0f ? way.z + WayShown : 0f, SandShown + Mathf.Clamp(sand, -SandHeld, SandHeld));
         return c;
     }

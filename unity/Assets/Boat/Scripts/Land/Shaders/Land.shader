@@ -21,6 +21,7 @@
 // Its sky light cut by how much of the sky each place sees where its island's map is set (experiment #1536, SkyOpen.hlsl, -sky-openness): at a cliff's foot, in a gully.
 // Under a town's great caps it is shaded as the town is and lit by its lamps (CanopyLight.hlsl, all nothing until a town is shown).
 // Near the eye what lies on it, with ravelled edges where one ground gives over to the next (#1709, -ground-underfoot, Underfoot.hlsl, GROUND_UNDERFOOT).
+// A steep green slope from some way off is scrub (HillScrub): bushes lit from the sun's side, dark between them and bare earth where it is steepest, for no tree stands there and it was one smooth green face.
 Shader "Boat/Land"
 {
     Properties
@@ -292,6 +293,17 @@ Shader "Boat/Land"
         }
 
         static float floorRavel = 0.0, floorSand = -1.0;
+        static const float ScrubGentle = 0.93, ScrubSteep = 0.8, ScrubFrom = 45.0, ScrubWhole = 120.0, ScrubDark = 0.64, ScrubBright = 1.22, ScrubBare = 0.55;
+
+        half3 HillScrub(half3 ground, float2 q, float upright, float share)
+        {
+            float broad = Noise(q * 0.13 + 71.0), bush = Noise(q * 0.34 + 13.0), small = Noise(q * 0.9 + 37.0), high = broad * 0.35 + bush * 0.4 + small * 0.25;
+            float beside = broad * 0.35 + Noise((q + _MainLightPosition.xz * 1.6) * 0.34 + 13.0) * 0.4 + small * 0.25;
+            float grown = smoothstep(0.4, 0.56, high);
+            half3 leaves = ground * (lerp(ScrubDark, 1.0, grown) + (ScrubBright - 1.0) * clamp((high - beside) * 5.0, -1.0, 1.0));
+            half3 bare = lerp(leaves, _Earth.rgb * 0.6, ScrubBare * (1.0 - grown) * smoothstep(0.86, 0.68, upright));
+            return lerp(ground, bare, share);
+        }
 
         half3 MadeOver(half3 under, float4 over, float2 q)
         {
@@ -490,6 +502,8 @@ Shader "Boat/Land"
                 madeGround *= lerp(1.0, CliffGrain(q, p.y), (1.0 - stone) * (1.0 - smoothstep(0.6, 0.8, upright)) * (1.0 - saturate(input.made.a - 1.0)));
                 color = lerp(color, madeGround, saturate(input.made.a) * (1.0 - water));
                 color = lerp(color, input.made.rgb * lerp(0.9, 1.05, Noise(q * 0.5)), water);
+                float scrub = max(green, saturate(input.made.a - 1.0) * step(0.5, input.made.a)) * (1.0 - stone) * (1.0 - water) * smoothstep(ScrubGentle, ScrubSteep, upright) * smoothstep(ScrubFrom, ScrubWhole, distance(p, _WorldSpaceCameraPos));
+                [branch] if (scrub > 0.01) color = HillScrub(color, q, upright, scrub);
                 [branch] if (stone > 0.5) color = StoneWorn(color, p, n);
                 [branch] if (input.lichen.x > 0.004) color = Lichened(color, p, stone > 0.5 ? n : faceN, input.lichen.xy);
                 [branch] if (stone > 0.5 && input.lichen.w < 0.7) color = StoneFoot(color, p, n, input.lichen.w, lerp(_Sand.rgb, lerp(_Grass.rgb, _Dry.rgb, 0.4), smoothstep(1.7, 2.6,
@@ -504,6 +518,9 @@ Shader "Boat/Land"
                 float walkedOver = 0.0;
                 #endif
                 worn *= 1.0 - stone;
+                float slopePath = PathOnASlope(pathHere, upright), ownPath = max(slopePath, PathFaint(pathHere));
+                worn *= PathSlopeSeen(ownPath, distance(p, _WorldSpaceCameraPos));
+                [branch] if (ownPath > 0.01 && worn > 0.0) worn *= PathThinsOut(pathHere, qm);
                 float crackFine = fwidth(qm.x * 3.5);
                 half3 unwalked = color;
                 float3 vergeLined = float3(verge.x, lerp(verge.y, 1.0, _TroddenWet.w * (1.0 - smoothstep(0.25, 0.7, green))), verge.z);
@@ -511,7 +528,9 @@ Shader "Boat/Land"
                 {
                     half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
                     trodden = PathEarthColour(qm, pathHere, vergeLined, trodden, _Worn.rgb, crackFine);
-                    trodden = lerp(trodden, trodden * half3(0.62, 0.5, 0.4), 1.0 - smoothstep(0.72, 0.9, upright));
+                    trodden = lerp(trodden, trodden * half3(0.62, 0.5, 0.4), (1.0 - smoothstep(0.72, 0.9, upright)) * (1.0 - pathHere.mapped));
+                    trodden = lerp(trodden, sqrt(max(trodden * unwalked, 0.0)), PathOwnGround * _MadeLook * pathHere.mapped);
+                    [branch] if (ownPath > 0.01) trodden = PathCutIn(trodden, unwalked, qm, _PathNearRect, pathHere, n.xz, ownPath);
                     color = lerp(color, trodden, worn);
                 }
                 half4 village = SAMPLE_TEXTURE2D_LOD(_VillageGround, sampler_LinearClamp, (qm - _VillageGroundRect.xy) * _VillageGroundRect.zw, 0) * (1.0 - stone);

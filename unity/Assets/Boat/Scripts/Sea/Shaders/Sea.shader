@@ -504,12 +504,13 @@ Shader "Boat/Sea"
                 float2 wake = Wake(p.xz, wakeFoam);
                 float4 bedHere = SeaBedAt(p.xz);
                 float roughHere = SeaRough(p.xz);
-                float surfHigh = 0.0, surfPresence = 0.0, surfBroken = 0.0, behindA = 1.0, behindB = 1.0;
+                float surfFrom = 0.0, surfHigh = 0.0, surfPresence = 0.0, surfBroken = 0.0, behindA = 1.0, behindB = 1.0;
                 float2 surfSlope = 0.0;
                 if (_SeaSurf.w > 0.5)
                 {
                     float2 shoreward = SeaShoreWayAt(p.xz);
-                    SurfEnvelope(bedHere, SurfHeight0(roughHere) * SurfLee(shoreward) * SeaShelterAt(p.xz) * _SeaBedShown, surfHigh, surfPresence, surfBroken);
+                    surfFrom = SurfHeight0(roughHere) * SurfLee(shoreward) * SeaShelterAt(p.xz) * _SeaBedShown;
+                    SurfEnvelope(bedHere, surfFrom, surfHigh, surfPresence, surfBroken);
                     float wobble = SurfWobble(p.xz);
                     behindA = SurfBehind(bedHere.y, _SeaSurf.x, _SeaSurfPhase.x, wobble);
                     behindB = SurfBehind(bedHere.y, _SeaSurf.y, _SeaSurfPhase.y, wobble);
@@ -821,7 +822,7 @@ Shader "Boat/Sea"
 
                 float glowSurf = max(max(breaker * saturate(1.2 - 1.6 * max(lerp(behindA, behindB, _SeaSurf.z), 0.0)), washFoam * rising), 0.8 * breaking
                     * saturate((crest - 0.7) * 4.0)) * _SeaBedShown;
-                [branch] if (glowNight > 0.0) color += glowNight * GlowSeen(p.xz, still, input.local.zw, glowTorn, foam, max(glowSurf, GlowSquall * Squall(p.xz)));
+                [branch] if (glowNight > 0.0) color += glowNight * GlowSeen(p.xz, still, input.local.zw, glowTorn, foam, max(glowSurf * GlowComesIn(SurfPastBreaking(bedHere, surfFrom), still), GlowSquall * Squall(p.xz)));
 
                 float iceCold = _IceWall.y > 0.0 ? smoothstep(_IceWall.x - _IceWall.y, _IceWall.x - _IceWall.z, p.z) : 0.0;
                 color = lerp(color, dot(color, half3(0.3, 0.5, 0.2)) * half3(0.8, 0.96, 1.02), iceCold * 0.6);

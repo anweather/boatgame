@@ -112,7 +112,8 @@ public static class RaftMade
         float yard = RaftKeeps.Wide * 0.54f, high = RaftKeeps.SailFoot + RaftKeeps.Tall, ahead = (d.boom < 0f ? -1f : 1f) * (RaftKeeps.MastWidth * 0.5f + RaftKeeps.YardRound * 0.5f);
         s.Rod(CityLooks.Pole, mast + turn * new Vector3(ahead, high, -yard), mast + turn * new Vector3(ahead, high, yard), RaftKeeps.YardRound, 7);
         s.Lashed(CityLooks.Rope, mast + turn * new Vector3(ahead * 0.5f, high, 0f), Vector3.up, 0.12f, 3, 0.02f);
-        var sail = RaftKeeps.Sail(d.boom, d.fill);
+        var sail = RaftKeeps.Sail(d.boom, d.fill, false, d.tuck);
+        if (d.tuck > 0f) s.Rod(CityLooks.Rope, sail[SailShape.Across / 2], mast + turn * new Vector3(ahead, high, 0f), 0.02f, 5);
         const int across = SailShape.Across, up = SailShape.Up;
         Vector3 At(int i, int j) => sail[j * (across + 1) + i];
         s.Sheet(CityLooks.SailLook, (u, v) => At(Mathf.RoundToInt(u * across), Mathf.RoundToInt(v * up)), across, up, RaftKeeps.Wide, RaftKeeps.Tall);

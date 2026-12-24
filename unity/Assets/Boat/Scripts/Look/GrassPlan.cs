@@ -4,7 +4,7 @@ using UnityEngine;
 // The grass in the shader (B98), as numbers: the phases of the bands of light and dark that run down the wind over
 // the grass, from the game's clock; where grass may stand (not in the village, on its way to the dock (since C149 only where the village's own ground is trodden, cut by the shader through IslandPlan.VillageGround's mask), on the hill
 // path or round the shrine, nor where the island's plan says the ground is bare: a city's streets, C38; on the drawn grid, cleared a grid's diagonal wider, since the shells' grass is blended
-// between the grid's points and spilled over the path before, B245; with -ground-underfoot not wider, for there the shader ends each blade at the way itself, #1709); and the patch of the ground's grid near the view
+// between the grid's points and spilled over the path before, B245; but never beside a path the path kit draws, whose verge the shader cuts blade by blade: a made island's grid is 4 m, and seven bare metres lay on each side of its path); thin where a landing is walked on; and the patch of the ground's grid near the view
 // that the shells of grass are drawn on, each point with its generated island's look (F42, MadeLooks.Drawn) so the blades
 // take the ground's colour.
 public static class GrassPlan
@@ -14,7 +14,7 @@ public static class GrassPlan
     public const float Slab = 1f / Shells;
     public const int FewShells = 4;
     public const float FewFadeFrom = 8f, FewReach = 16f;
-    public const float FlutterEvery = 1.9f, Lowest = 0.9f, VillageOut = 1.25f, VillageFade = 0.18f, DockAlong = 60f, DockWide = 5f;
+    public const float FlutterEvery = 1.9f, Lowest = 0.9f, LowestMade = 0.45f, VillageOut = 1.25f, VillageFade = 0.18f, DockAlong = 60f, DockWide = 5f;
     public const float PathFade = 1.2f, TopOut = 1.6f, HighestEye = 120f;
     public static readonly float[] BandSpeeds = { 1.5f, 3f, 6f, 12f };
 
@@ -47,8 +47,6 @@ public static class GrassPlan
 
     public static bool GreenEnough(Vector2 asToday, float y) => LandLook.GreenAt(asToday, y, 1f) > GreenFrom - GreenSure;
 
-    static float WayAllowed(float grid) => UnderfootLook.On ? 0f : grid * GridReach;
-
     public static float Clear(IslandPlan plan, Vector2 world, float grid = 0f)
     {
         float clear = 1f;
@@ -59,8 +57,9 @@ public static class GrassPlan
             plan.made.UnderAt(local, out float sand);
             if (sand > 0f) return 0f;
             var way = plan.made.WayAt(local);
-            if (way.z > 0f) clear = Mathf.SmoothStep(0f, 1f, (new Vector2(way.x, way.y).magnitude - way.z - 0.15f - WayAllowed(grid)) / PathFade);
+            if (way.z > PlantedIsland.PathDrawnWide) clear = Mathf.SmoothStep(0f, 1f, (new Vector2(way.x, way.y).magnitude - way.z - 0.15f - grid * GridReach) / PathFade);
         }
+        if (plan.planted != null) clear *= plan.planted.GrassLeftByLandings(world - plan.centre);
         if (plan.villageRound > 0f && plan.VillageGround == null)
         {
             var v = world - plan.village;
@@ -203,7 +202,7 @@ public static class GrassPlan
             if (!clear.TryGetValue(k, out float c))
             {
                 var p = GroundPoint(heights, n, step, half, k);
-                c = p.y < Lowest || ByBare(k) ? 0f : Clear(plan, plan.centre + new Vector2(p.x, p.z), step);
+                c = p.y < (plan.made != null ? LowestMade : Lowest) || ByBare(k) ? 0f : Clear(plan, plan.centre + new Vector2(p.x, p.z), step);
                 clear[k] = c;
             }
             return c;
