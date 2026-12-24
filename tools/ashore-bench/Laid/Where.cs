@@ -80,8 +80,9 @@ public sealed partial class Where
                 return hides ? Cast(b) : b;
             }).ToArray(), own, square, hides));
         }
-        foreach (var of in g.squares) Levels(of, l => l == 0 ? "the ground, whole" : "the ground, thin " + l, of.levels.Select(l => (CornerPiece.Taken(island.verts, l.corners), l.tris)), true, 2, 768f);
-        Console.WriteLine($"the ground in {g.squares.Count} squares, at each level {string.Join(", ", Enumerable.Range(0, 4).Select(l => g.squares.Sum(q => q.Triangles(l))))}");
+        if (g.squares == null) ground.Add(Batch.Of("the ground", island.verts, g.tris, true, true));
+        else foreach (var of in g.squares) Levels(of, l => l == 0 ? "the ground, whole" : "the ground, thin " + l, of.levels.Select(l => (CornerPiece.Taken(island.verts, l.corners), l.tris)), true, 2, 768f);
+        if (g.squares != null) Console.WriteLine($"the ground in {g.squares.Count} squares, at each level {string.Join(", ", Enumerable.Range(0, 4).Select(l => g.squares.Sum(q => q.Triangles(l))))}");
         if (g.skin != null) ground.Add(Batch.Of("the ground, fine skin", g.skin.verts, g.skin.tris, true, true));
         farGround.Add(Batch.Of("the ground, far", g.farVerts, g.farTris, true, true));
         foreach (var c in island.Of<RocksStep.Made>().cut ?? new()) Levels(c.square, l => l == 0 ? "loose rocks" : "loose rocks, joined", c.levels.Select(l => (l.verts, l.tris)), false, 1, 1024f);
@@ -285,8 +286,17 @@ public sealed partial class Where
         var far = new Vector3(off.x, 2.2f, off.y);
         var sun = Sky.SunDirection(18f, Warmth.Latitude(plan.centre.y));
         var sea = dock + out2 * 1500f;
+        var cay = new IslandWorld(new IslandOptions(cayMade: true)).Wreck(IslandPlan.FocusSeed);
+        (string, Vector3, Vector3, float) FromTheCay(int which)
+        {
+            var (name, at, way) = OnTheCay(cay)[which];
+            var local = at - new Vector3(plan.centre.x, 0f, plan.centre.y);
+            return (name, local, local + way * 100f, 10f);
+        }
         return new[]
         {
+            FromTheCay(0),
+            FromTheCay(1),
             ("sea", new Vector3(sea.x, 2.2f, sea.y), new Vector3(sea.x + sun.x * 100f, 2.2f, sea.y + sun.z * 100f), 17.8f),
             ("off", far, new Vector3(village.x, 40f, village.y), 12f),
             ("beach", eye, inland, 12f),
@@ -340,6 +350,7 @@ public sealed partial class Where
             var parts = view.Of(where.At(eye, view));
             Console.WriteLine($"\n## {name}: eye {eye.x:0.0}, {eye.y:0.0}, {eye.z:0.0} toward {at.x:0.0}, {at.y:0.0}, {at.z:0.0}, hour {hour} ({clock.Elapsed.TotalSeconds:0.0} s; the hills looked along in {where.looked:0.0} ms)");
             Table(parts);
+            where.Sunk(eye, at - eye);
         }
     }
 

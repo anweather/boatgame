@@ -27,6 +27,11 @@ public static class Program
             BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
             return ForestCounted.Said(args);
         }
+        if (args[0] == "cay-where")
+        {
+            Where.Cay(int.Parse(args[1]));
+            return 0;
+        }
         if (args[0] == "where")
         {
             Where.Said(int.Parse(args[1]), args);

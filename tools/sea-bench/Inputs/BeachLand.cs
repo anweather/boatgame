@@ -192,8 +192,39 @@ public static class BeachLand
             for (int k = 0; k < cut.verts.Length; k++) mesh.Corner(cut.verts[k], cut.normals[k], cut.colors[k].r, cut.colors[k].g);
             foreach (int t in cut.tris) mesh.tris.Add(first + t);
         }
+        if (cay != null) HomeFloor(mesh, plan);
         mesh.Write("ground");
         Global("_BenchCentre", plan.centre.x, 0f, plan.centre.y, 0f);
+    }
+
+    static void HomeFloor(Built mesh, IslandPlan plan)
+    {
+        const float step = 6f, reach = 900f;
+        var home = IslandPlan.Home(IslandPlan.FocusSeed);
+        int n = Mathf.RoundToInt(2f * reach / step) + 1, first = mesh.corners.Count / 8;
+        var at = new Vector3[n * n];
+        var looks = new Vector2[n * n];
+        System.Threading.Tasks.Parallel.For(0, n * n, k =>
+        {
+            var local = new Vector2(k % n * step - reach, k / n * step - reach);
+            float h = home.Shape(plan.centre + local, out float coral, out float rock, out _);
+            at[k] = new Vector3(local.x, h, local.y);
+            looks[k] = new Vector2(coral, rock);
+        });
+        bool Within(int k) => Mathf.Abs(at[k].x + plan.centre.x - home.centre.x) < home.half && Mathf.Abs(at[k].z + plan.centre.y - home.centre.y) < home.half && at[k].y < 0f;
+        for (int k = 0; k < at.Length; k++)
+        {
+            int i = Mathf.Clamp(k % n, 1, n - 2), j = Mathf.Clamp(k / n, 1, n - 2), m = j * n + i;
+            mesh.Corner(at[k], new Vector3(at[m - 1].y - at[m + 1].y, 2f * step, at[m - n].y - at[m + n].y).normalized, looks[k].x, looks[k].y);
+        }
+        for (int j = 0; j + 1 < n; j++)
+            for (int i = 0; i + 1 < n; i++)
+            {
+                int k = j * n + i;
+                if (!Within(k) || !Within(k + 1) || !Within(k + n) || !Within(k + n + 1)) continue;
+                mesh.Face(first + k, first + k + n, first + k + 1);
+                mesh.Face(first + k + 1, first + k + n, first + k + n + 1);
+            }
     }
 
     static void Grown(RaisedIsland island, IslandPlan plan, Vector2 shore, Vector2 inland, Vector2 along, int seed, Func<Vector2, float> high)
