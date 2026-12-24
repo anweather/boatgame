@@ -12,8 +12,6 @@ public class Hurrying : MonoBehaviour
 
     public readonly Hurry hurry = new();
     public readonly PassingTime passing = new();
-    public PassingTime.Why PassingStopped { get; private set; }
-    public double PassingStoppedWhen { get; private set; } = double.NaN;
     public Vector3 StoppedAt { get; private set; }
     public double StoppedWhen { get; private set; } = double.NaN;
     public Hurry.Why Reason { get; private set; }
@@ -22,12 +20,10 @@ public class Hurrying : MonoBehaviour
     public float LandNear { get; private set; } = float.PositiveInfinity;
     public float BoatNear { get; private set; } = float.PositiveInfinity;
     public Hurry.Why LastTold { get; private set; }
-    public double ToldWhen { get; private set; } = double.NaN;
     public int Told { get; private set; }
 
     public const float LooksEvery = HurryWatch.LooksEvery, LooksStep = HurryWatch.LooksStep, LooksFurthest = HurryWatch.LooksFurthest;
     public const float LandEvery = HurryWatch.LandEvery, WindEvery = HurryWatch.WindEvery, UnderWay = HurryWatch.UnderWay;
-    public static readonly string[] ToldSounds = HurryWatch.ToldSounds;
 
     public string SaidLine { get; private set; }
     public HurryLines.Kind SaidKind { get; private set; }
@@ -134,8 +130,6 @@ public class Hurrying : MonoBehaviour
             Debug.Log(HurryWatch.PassingBegins(resting, players, inBed, sky.Here ? sky.Hour : -1f));
         if (!passing.Passing && passingWas)
         {
-            PassingStopped = passing.Stopped;
-            PassingStoppedWhen = GameClock.World;
             Debug.Log(HurryWatch.PassingStops(passing.Stopped, sky.Here ? sky.Hour : -1f, GameClock.World));
         }
         passingWas = passing.Passing;
@@ -183,7 +177,6 @@ public class Hurrying : MonoBehaviour
         SaidLine = HurryLines.Say(Islands.Instance != null ? Islands.Instance.seed : 1, SaidKind, GameClock.World);
         Debug.Log(Said("HURRY said by a crew mate: \"" + SaidLine + "\" (" + SaidKind + ")", boat));
         LastTold = told;
-        ToldWhen = GameClock.World;
         Told++;
         Sounds.Once(HurryWatch.ToldSound(told), boat.transform.position + Vector3.up * 1.5f, 0.5f, 1f, 2f, 40f);
         Debug.Log(Said(HurryWatch.ToldLine(told, windLevel, windFrom, GameClock.Multiplier), boat));
