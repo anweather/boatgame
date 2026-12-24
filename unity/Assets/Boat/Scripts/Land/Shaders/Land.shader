@@ -20,6 +20,7 @@
 // The home village's own ground (C149, VillageGroundMap): trodden earth where its plan clears it (r), worn bare and darker down its ways and in rings at its doors and seats (g), damp at every foot (b, lusher where it is grass), shaded under and close round what is built (a: C150's baked contact shade at every wall foot, post and stilt, under a raised floor and the eaves, with the roofs' drip lines), each edge broken by noise finer than its map; the trodden earth mottled from dark packed earth to pale loose sand with darker duff and small stones, its gaps well inside it loose sand and never lush, not the island's ground; its ways and the trodden rings at its doors and seats are worn paths and trodden areas the path kit draws (C172), its earth on the lawn the kit's alone, by the ground kind, with none of the village's own trodden earth or damp over it; on the village's own trodden ground the village's earth.
 // Its sky light cut by how much of the sky each place sees where its island's map is set (experiment #1536, SkyOpen.hlsl, -sky-openness): at a cliff's foot, in a gully.
 // Under a town's great caps it is shaded as the town is and lit by its lamps (CanopyLight.hlsl, all nothing until a town is shown).
+// Near the eye what lies on it, with ravelled edges where one ground gives over to the next (#1709, -ground-underfoot, Underfoot.hlsl, GROUND_UNDERFOOT).
 Shader "Boat/Land"
 {
     Properties
@@ -450,10 +451,17 @@ Shader "Boat/Land"
                 float steeper = _GrownLook.x * smoothstep(6.0, 12.0, p.y);
                 float green = GroundGreen(p.y, upright + steeper, rough, patchy);
                 #if defined(GROUND_UNDERFOOT)
-                green = FloorEdge(floorAt, green, floorSums);
-                float madeSand = smoothstep(-0.9, 0.35, input.over.w - 8.0 + (Noise(q * 0.31 + 23.0) - 0.5) * 0.24);
-                madeSand = 1.0 - FloorEdge(floorAt, 1.0 - madeSand, floorSums);
-                floorSand = floorSums.fade > 0.0 && _MadeLook > 0.5 ? lerp(step(8.0, input.over.w), madeSand, floorSums.fade) : -1.0;
+                float madeSand = 0.0;
+                [branch] if (floorSums.fade > 0.0)
+                {
+                    [branch] if (_MadeLook > 0.5)
+                    {
+                        madeSand = smoothstep(-0.9, 0.35, input.over.w - 8.0 + (Noise(q * 0.31 + 23.0) - 0.5) * 0.24);
+                        [branch] if (madeSand > 0.002 && madeSand < 0.998) madeSand = 1.0 - FloorEdge(floorAt, 1.0 - madeSand, floorSums);
+                        floorSand = lerp(step(8.0, input.over.w), madeSand, floorSums.fade);
+                    }
+                    else if (green > 0.002 && green < 0.998) green = FloorEdge(floorAt, green, floorSums);
+                }
                 #endif
                 half2 palmShade = SAMPLE_TEXTURE2D_LOD(_PalmShade, sampler_LinearClamp, (qm - _PalmShadeRect.xy) * _PalmShadeRect.zw, 0).rg;
                 GroundLayer layer = GroundLayersAt(qm, q, _GroundLayersRect, n.y + steeper, palmShade.g);

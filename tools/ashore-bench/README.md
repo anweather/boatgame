@@ -29,6 +29,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 - `sea<metres>` stands so far off the landing; `farsea<metres>` draws the far shape alone from there. `--cut-leaves` cuts the plants from their sheets (an island's own is sheet 9); `counts --cut-leaves <seed>:<key> ...` says a planted island's triangles
   without and with it, and `sheet <Fells|Jungle|...> <file>` paints one sheet.
 - `--laid <folder>` keeps the island laid between runs, so a round on a shader alone takes seconds; empty it when the C# changes.
+- `--underfoot`: with `-ground-underfoot`; `--trodden`: with `-trodden-ground`'s map (its loose bits are not drawn). Any eye with `~feet`, `~3` or `~15` after it looks down at the ground so many metres ahead. After rain: `--set _TroddenWet=1,0.7,0,1`.
 - `--plants`: the island with `-island-plants` on. Without it, as the game raises it today.
 - `--animals life` (#246): the island's animals too, stepped by the clock with the eye for its crew; add `fish`, `hush`, `coming` (weather),
   `egg`, `lead` or `crabheld` to the word (`lifefish`, `lead`) for what the hand and the sky do. The eye `see<metres>-<Kind>[-<which>]` stands so far from a

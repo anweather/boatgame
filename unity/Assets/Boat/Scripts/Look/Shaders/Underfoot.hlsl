@@ -53,8 +53,10 @@ FloorSums FloorSummed(float2 q, float pixel, float away)
 float FloorCrown(Texture2D shade, float2 at, float4 rect, float here)
 {
     static const float round = 3.4;
-    float beside = SAMPLE_TEXTURE2D_LOD(shade, sampler_LinearClamp, (at + float2(round, 1.0) - rect.xy) * rect.zw, 0).g + SAMPLE_TEXTURE2D_LOD(shade, sampler_LinearClamp, (at + float2(-round, -1.0) - rect.xy) * rect.zw, 0).g
-        + SAMPLE_TEXTURE2D_LOD(shade, sampler_LinearClamp, (at + float2(-1.0, round) - rect.xy) * rect.zw, 0).g + SAMPLE_TEXTURE2D_LOD(shade, sampler_LinearClamp, (at + float2(1.0, -round) - rect.xy) * rect.zw, 0).g;
+    float beside = SAMPLE_TEXTURE2D_LOD(shade, sampler_LinearClamp, (at + float2(round, 1.0) - rect.xy) * rect.zw,
+        0).g + SAMPLE_TEXTURE2D_LOD(shade, sampler_LinearClamp, (at + float2(-round, -1.0) - rect.xy) * rect.zw, 0).g
+        + SAMPLE_TEXTURE2D_LOD(shade, sampler_LinearClamp, (at + float2(-1.0, round) - rect.xy) * rect.zw,
+            0).g + SAMPLE_TEXTURE2D_LOD(shade, sampler_LinearClamp, (at + float2(1.0, -round) - rect.xy) * rect.zw, 0).g;
     return max(here, 0.4 * beside);
 }
 
@@ -75,7 +77,6 @@ float FloorTufts(float2 q, float size, float salt, float share, float pixel)
 
 float FloorEdge(float2 q, float share, FloorSums s)
 {
-    [branch] if (share <= 0.002 || share >= 0.998 || s.fade <= 0.0) return share;
     float whole = smoothstep(0.5, 0.57, share + (s.middle.x - 0.5) * 0.25 + (s.clump.x - 0.5) * 0.2 + (s.grit.x - 0.5) * 0.1), thin = saturate(share * 1.5);
     float tufts = max(FloorTufts(q, 0.19, 0.7, thin, s.pixel), max(FloorTufts(q + 0.37, 0.13, 2.1, thin, s.pixel), FloorTufts(q + 0.71, 0.27, 4.0, thin * thin, s.pixel)));
     float seen = TroddenSeen(0.2, s.pixel);
@@ -150,7 +151,8 @@ FloorHere FloorGrown(float2 q, half3 today, float leafy, FloorSums s, FloorGiven
     float litter = FloorGives(saturate(under * litterMost * 1.15), s), hollow = 1.0 - s.high;
     half3 soil = lerp(g.earth, today, 0.3) * (0.82 + 0.45 * s.high + 0.35 * (s.grit.x - 0.5));
     soil *= max(1.0, 0.62 * dot(today, half3(0.3, 0.59, 0.11)) / max(dot(soil, half3(0.3, 0.59, 0.11)), 0.004));
-    float dug = (s.middle.x - 0.5) * 0.6 + (s.clump.x - 0.5) * 0.5 + (s.broad.x - 0.5) * 0.35 + 0.5, fine = (s.clump.x - 0.5) * 0.75 + (s.middle.x - 0.5) * 0.25 + (s.grit.x - 0.5) * 0.3 + 0.5, bare = smoothstep(0.34, 0.27, lerp(dug, fine, leafy)) * lerp(0.85, 0.5, leafy);
+    float dug = (s.middle.x - 0.5) * 0.6 + (s.clump.x - 0.5) * 0.5 + (s.broad.x - 0.5) * 0.35 + 0.5,
+        fine = (s.clump.x - 0.5) * 0.75 + (s.middle.x - 0.5) * 0.25 + (s.grit.x - 0.5) * 0.3 + 0.5, bare = smoothstep(0.34, 0.27, lerp(dug, fine, leafy)) * lerp(0.85, 0.5, leafy);
     half3 low = lerp(today * lerp(0.66, 1.16, s.high), soil, lerp(0.75, 0.0, leafy));
     here.color = lerp(low, soil, bare);
     here.lean = s.lean;
@@ -201,7 +203,8 @@ FloorHere FloorGrown(float2 q, half3 today, float leafy, FloorSums s, FloorGiven
         here.color = lerp(here.color, rot, saturate(gathers * 1.6));
         [unroll] for (int k = 0; k < 4; k++)
         {
-            float4 leaf = FloorLeaf(q + k * 0.0917, 0.25 - 0.05 * k, 0.4 + 1.5 * k, gathers * (0.55 + 0.12 * k) * lerp(0.6, 1.25, smoothstep(0.3, 0.6, s.broad.x)), (s.clump.x - 0.5) * 2.0, s.pixel, tone, vein);
+            float4 leaf = FloorLeaf(q + k * 0.0917, 0.25 - 0.05 * k, 0.4 + 1.5 * k, gathers * (0.55 + 0.12 * k) * lerp(0.6,
+                1.25, smoothstep(0.3, 0.6, s.broad.x)), (s.clump.x - 0.5) * 2.0, s.pixel, tone, vein);
             float fresh = frac(tone * 41.0);
             half3 c = lerp(g.litter * 0.62, lerp(g.litter, g.pale, frac(tone * 19.0)), saturate(0.25 + 0.25 * k)) * (0.68 + 0.5 * tone);
             c = lerp(c, g.green * 1.2, step(0.93, fresh)) * (1.0 - 0.25 * vein) * (0.88 + 0.24 * s.clump.x);
@@ -255,7 +258,8 @@ FloorHere FloorMud(float2 q, half3 today, float above, FloorSums s, FloorGiven g
     float tone, vein, tint, tintSmall;
     [unroll] for (int k = 0; k < 2; k++)
     {
-        float4 leaf = FloorLeaf(q + 0.17 + k * 0.29, 0.2 - 0.05 * k, 0.3 + 1.1 * k, 0.05 + 0.5 * smoothstep(0.02, 0.13, g.crown) * smoothstep(0.35, 0.7, s.broad.x), (s.clump.x - 0.5) * 2.0, s.pixel, tone, vein);
+        float4 leaf = FloorLeaf(q + 0.17 + k * 0.29, 0.2 - 0.05 * k, 0.3 + 1.1 * k, 0.05 + 0.5 * smoothstep(0.02,
+            0.13, g.crown) * smoothstep(0.35, 0.7, s.broad.x), (s.clump.x - 0.5) * 2.0, s.pixel, tone, vein);
         here.color *= 1.0 - 0.4 * leaf.y;
         here.color = lerp(here.color, lerp(g.litter, g.pale, frac(tone * 19.0)) * (0.6 + 0.5 * tone) * (1.0 - 0.25 * vein), leaf.x);
         here.lean = lerp(here.lean, leaf.zw, leaf.x);
@@ -327,7 +331,8 @@ float FloorTown(float2 q, float grass, float upright, float away, float pixel, i
     {
         g.crown = 0.0;
         turf = FloorGrown(q, color, 1.0, s, g);
-        float on = FloorEdge(q, grass, s);
+        float on = grass;
+        [branch] if (grass < 0.998) on = FloorEdge(q, grass, s);
         here.color = lerp(here.color, turf.color, on);
         here.lean = lerp(here.lean, turf.lean, on);
         here.gloss *= 1.0 - on;

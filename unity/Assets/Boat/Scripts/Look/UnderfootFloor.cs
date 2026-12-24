@@ -38,11 +38,11 @@ public sealed class UnderfootFloor
         "downs" => downs,
         "moor" => moor,
         "birdmount" => birds,
-        "palms" or "bamboo" or "cone" => warm,
+        "palms" or "bamboo" or PlantFields.ConeBiome => warm,
         "thorn" or "rust" => dry,
-        "dryreef" or "whalefall" or "salt" => reef,
+        "dryreef" or "whalefall" or PlantFields.SaltBiome => reef,
         "ashgarden" or "organ" => ash,
-        "glass" or "ice" or "geode" or "giant" => stone,
+        "glass" or "ice" or "geode" or PlantFields.GiantBiome => stone,
         _ => Home,
     };
 
