@@ -1015,6 +1015,7 @@ struct LightOnRay
 {
     float3 d, sun, from, behind, underGlow;
     float stands, mu, front, phase, body, rim, rimLobe, breaks, least;
+    GlowRound glow;
 };
 
 struct CloudSpot
@@ -1043,6 +1044,12 @@ LightOnRay LightOnRayOf(float3 d, float3 sun, float3 behind, float breaks)
     r.from = sun;
     r.least = _CloudFluff > 0.0 ? LightLeastSoft : LightLeast;
     [branch] if (_Afterglow.x > 0.0) r.from = GlowWay(sun, SeaOfCloudSeen());
+    r.glow = (GlowRound)0;
+    [branch] if (_Afterglow.x > 0.0 && SeaOfCloudSeen())
+    {
+        r.glow = GlowAllRound(d, sun);
+        r.behind = lerp(behind, r.glow.edge, GlowSkyShare());
+    }
     return r;
 }
 
@@ -1145,7 +1152,7 @@ void CloudLit(LightOnRay r, inout CloudSpot s)
         float2 lean = _CloudWindDir * (p.y - _CloudBase) / (_CloudTop - _CloudBase) * 2500.0;
         float3 q = float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y);
         FloorForm form = FloorSeen(q, p.y - _CloudBase, t, r.from);
-        l = lerp(l, FloorLight(form, sun), floorHere);
+        l = lerp(l, FloorLight(form, sun) + flash * FloorFlash(form), floorHere);
         shaded = lerp(shaded, FloorShaded(form), floorHere);
         highIn = lerp(highIn, saturate(form.high + form.puff * 0.5), floorHere);
         silverIn = lerp(silverIn, form.high, floorHere);
@@ -1153,14 +1160,15 @@ void CloudLit(LightOnRay r, inout CloudSpot s)
     float3 glowing = 0.0;
     [branch] if (_Afterglow.x > 0.0)
     {
-        glowing = GlowOnCloud(d, sun, p, t, shaded, highIn, storm, SeaOfCloudSeen()) + flash;
+        [branch] if (SeaOfCloudSeen()) glowing = GlowFromAbove(r.glow, d, sun, p, t, exp(-shaded), saturate(highIn), storm) + flash;
+        else glowing = GlowOnCloud(d, sun, p, t, shaded, highIn, storm) + flash;
         l = GlowComesIn(l, glowing);
     }
     [branch] if (_Afterglow.x > 0.0 && _CloudFluff > 0.0 && !SeaOfCloudSeen()) l += BurningEdge(d, sun, p, t, castOd) * (1.0 - storm);
     [branch] if (Silver > 0.0)
     {
         float3 moonlight = sunAtIt * _CloudLight * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y));
-        l = lerp(l, SilverCloud(mu, shaded, silverIn, dens, moonlight), Silver);
+        l = lerp(l, SilverCloud(mu, shaded, silverIn, dens, moonlight) * (SeaOfCloudSeen() ? 1.0 + SilverAloft * exp(-shaded) : 1.0), Silver);
     }
     [branch] if (_CloudFluff > 0.0) l *= 1.0 + HeapsLow * HeapsSplit() * LowSunHere(sun) * (1.0 - storm) * lowLift;
     [branch] if (_CloudFluff > 0.0) l = lerp(l, TowerHeld(l), TowerShare(p.y, storm, LightStands(sun)) * (1.0 - cast));
@@ -1219,6 +1227,7 @@ float4 CloudsEnded(CloudsGathered g, LightOnRay r, float start, float deckSeen)
 float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, float deckSeen, float breaks)
 {
     CloudSeenAt = CloudSeenNowhere;
+    StormsReach = SeaOfCloudSeen() ? StormsReachAloft : AfarClearsTo;
     if (UnderTheHorizon(d) && !SeaOfCloudSeen()) return float4(0, 0, 0, 1);
     float3 camera = _WorldSpaceCameraPos;
     float3 o = float3(0.0, Earth + camera.y, 0.0);

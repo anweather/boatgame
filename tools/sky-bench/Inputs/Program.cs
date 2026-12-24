@@ -284,6 +284,11 @@ public static class Program
 
     static void PeakCap(int seed, Vector2 at, WeatherCells.Local here, Vector2 wind, Vector2 drift, WeatherCells.Systems systems, bool held)
     {
+        if (Environment.GetEnvironmentVariable("SKY_BENCH_SADDLE") is { Length: > 0 } saddle)
+        {
+            Saddle(saddle.Split(',').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray());
+            return;
+        }
         var tall = IslandsSeen.Forest(seed);
         var home = IslandsSeen.Home(seed);
         bool atHome = home.Grown && (!tall.Tall || (tall.centre - at).magnitude > ForestWithin);
@@ -301,6 +306,37 @@ public static class Program
         Four("_PeakCapReach", laid.reach);
         LandUnder(atHome ? IslandPlan.Home(seed) : IslandPlan.Forest(seed));
         Console.WriteLine($"skyinputs: the {(atHome ? "home" : "forest")} peak's cap over {c.over.x:0},{foot:0},{c.over.y:0}, the peak {(atHome ? home.GrownHighest : tall.TallHighest):0} m, amount {c.amount:0.00}, {laid.at.w:0} m downwind {c.downwind.x:0.00},{c.downwind.y:0.00}");
+    }
+
+    static void Saddle(float[] n)
+    {
+        var s = new CloudPour.Saddle(new Vector3(n[0], n[1], n[2]), new Vector2(n[3], n[4]), n[5], n[6], n[7]);
+        var laid = CloudPour.Laid(s, 1f, n.Length > 8 ? n[8] : 0f);
+        Four("_PeakCap", laid.cap);
+        Four("_PeakCapAt", laid.at);
+        Four("_PeakCapWay", laid.way);
+        Four("_PeakCapReach", laid.reach);
+        Global("_BenchPour", 1f);
+        float half = 6000f, step = 2f * half / (LandTexels - 1);
+        var up = new float[LandTexels * LandTexels * 4];
+        System.Threading.Tasks.Parallel.For(0, LandTexels, z =>
+        {
+            for (int x = 0; x < LandTexels; x++) up[(z * LandTexels + x) * 4] = Ridge(s, new Vector2(x * step - half, z * step - half));
+        });
+        Texture("_PeakCapGround", 2, LandTexels, LandTexels, 1, 1, 4, "clamp", "linear", up);
+        Global("_PeakCapGroundAt", s.at.x, s.at.z, half, 0f);
+    }
+
+    static float Ridge(CloudPour.Saddle s, Vector2 off)
+    {
+        float along = Vector2.Dot(off, s.lee), across = Mathf.Abs(off.x * s.lee.y - off.y * s.lee.x), slope = s.falls / s.runs, crags = 0f;
+        for (int k = 0; k < 5; k++)
+        {
+            float wide = 900f / (1 << k);
+            crags += (1f - 2f * Mathf.Abs(Perlin.Noise(off.x / wide + 31.7f * k, off.y / wide + 11.3f) - 0.5f) * 2f) * wide * 0.13f;
+        }
+        float shoulder = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(s.half * 0.75f, s.half * 5f, across));
+        return s.at.y + 560f * shoulder - Mathf.Max(across - s.half * 7f, 0f) * 0.75f - (Mathf.Sqrt(along * along + 8100f) - 90f) * Mathf.Lerp(slope, 1.1f, shoulder) + crags * Mathf.Lerp(0.12f, 1f, shoulder) - 40f * shoulder;
     }
 
     static void LandUnder(IslandPlan plan)

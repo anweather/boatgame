@@ -589,6 +589,7 @@ Sea/UnderSurge.cs
 Sea/WaterlinePlan.cs
 Sea/WindLinesFlight.cs
 Sky/CirrusGrid.cs
+Sky/CloudPour.cs
 Sky/EveningStar.cs
 Sky/FogWallLook.cs
 Sky/FrontSqualls.cs

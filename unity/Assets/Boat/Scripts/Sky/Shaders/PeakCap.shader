@@ -2,7 +2,7 @@
 // born on the weather slope, whole over the summit and poured down the lee side, where it tears and is gone. It is the stuff of the sky's own heaps
 // (HeapStuff) read at a seventh of their size, a real cloud's thickness (CapDense), lit by the sky's sums at a sample, against a low sun as the clouds
 // near by are, at any distance, and under an overcast the overcast's own grey. It is marched through a box of its own, so no other pixel pays for it, and ends softly
-// at the ground (_PeakCapGround, the peak's heights); nearer land hides it by the depth test (no read of the screen, D20).
+// at the ground (_PeakCapGround, the peak's heights); nearer land hides it by the depth test (no read of the screen, D20). Over a saddle it is the sea of cloud pouring down the lee side (CloudPour.cs, SKY_POUR).
 Shader "Boat/Peak Cap"
 {
     SubShader
@@ -23,6 +23,7 @@ Shader "Boat/Peak Cap"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ SKY_FLUFF SKY_HEAPS SKY_ALL SKY_MIXED
+            #pragma multi_compile_fragment _ SKY_POUR
             #include "SkyCommon.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Random.hlsl"
 
@@ -33,7 +34,7 @@ Shader "Boat/Peak Cap"
             static const float CapFine = 18.0, CapFineFar = 0.0015, CapStride = 3.0, CapSunFirst = 18.0, CapSunGrows = 2.4, CapLightLeast = 0.03, CapMeetsGround = 18.0;
             static const float CapSkyKept = 0.85, CapDeepens = 0.8, CapSeeps = 0.4, CapFootShade = 0.62,  CapPulled = 0.998;
             static const float3 CapGrey = float3(0.84, 0.98, 1.2);
-            static const float CapGreyFoot = 0.52, CapGreyCrown = 0.95;
+            static const float CapFallKept = 2.2, CapGreyFoot = 0.52, CapGreyCrown = 0.95;
             static const int CapSteps = 64, CapSunSteps = 3;
 
             TEXTURE2D(_PeakCapGround); SAMPLER(sampler_PeakCapGround);
@@ -49,7 +50,7 @@ Shader "Boat/Peak Cap"
             float CapUnderCast()
             {
                 float whole;
-                return CastShare(_PeakCapAt.xz, whole);
+                return SeaOfCloudSeen() ? 0.0 : CastShare(_PeakCapAt.xz, whole);
             }
 
             Varyings Vert(float4 positionOS : POSITION)
@@ -71,12 +72,22 @@ Shader "Boat/Peak Cap"
                 return float3(q.x + _PeakCap.w * 977.0, q.y, q.z - _PeakCap.y);
             }
 
+            float CapGroundUp(float3 q)
+            {
+                float2 xz = _PeakCapAt.xz + float2(_PeakCapWay.y, -_PeakCapWay.x) * q.x + _PeakCapWay.xy * q.z;
+                return SAMPLE_TEXTURE2D_LOD(_PeakCapGround, sampler_PeakCapGround, (xz - _PeakCapGroundAt.xy) / (2.0 * _PeakCapGroundAt.z) + 0.5, 0).r;
+            }
+
             float CapEnvelope(float3 q, out float local)
             {
                 local = 1.0;
                 float wide = _PeakCapWay.z, tall = _PeakCapWay.w, tail = saturate(q.z / _PeakCapAt.w);
                 if (q.z < -wide || q.z > _PeakCapAt.w) return 0.0;
                 float before = min(q.z, 0.0) / wide, poured = q.y + tall * (CapPours * smoothstep(0.0, CapPouredBy, tail) + 0.45 * before * before);
+#ifdef SKY_POUR
+                poured = q.y + _PeakCapAt.y - CapGroundUp(q) + tall * 0.3 * before * before;
+                tail = pow(tail, CapFallKept);
+#endif
                 if (abs(q.x) > wide * (1.0 + CapTailWide * tail) || poured > tall * CapHighest || poured < -CapUnder * tall) return 0.0;
                 float2 flowed = CapFlowed(q).xz;
                 float bend = (CapBroad(flowed, 2600.0, 0.31) - 0.5);
@@ -98,12 +109,10 @@ Shader "Boat/Peak Cap"
                 return CapDense * _CloudDensity * (1.0 - CapTailThin * tail);
             }
 
-            float CapGround(float3 q, float3 aside, float3 along)
+            float CapGround(float3 q)
             {
                 if (_PeakCapGroundAt.z <= 0.0) return 1.0;
-                float2 xz = _PeakCapAt.xz + aside.xz * q.x + along.xz * q.z;
-                float ground = SAMPLE_TEXTURE2D_LOD(_PeakCapGround, sampler_PeakCapGround, (xz - _PeakCapGroundAt.xy) / (2.0 * _PeakCapGroundAt.z) + 0.5, 0).r;
-                return saturate((q.y + _PeakCapAt.y - ground) / CapMeetsGround);
+                return saturate((q.y + _PeakCapAt.y - CapGroundUp(q)) / CapMeetsGround);
             }
 
             float CapToSun(float3 q, float3 toSun)
@@ -123,7 +132,7 @@ Shader "Boat/Peak Cap"
 
             float3 CapLateLit(float3 l, float y, float3 d, float3 sun, float mu, float dist, float od, float local, float dens, float kept)
             {
-                [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, GlowOnCloud(d, sun, float3(0.0, y, 0.0), dist, od, local, 0.0, false) * kept);
+                [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, (SeaOfCloudSeen() ? GlowFromAbove(GlowAllRound(d, sun), d, sun, float3(0.0, y, 0.0), dist, exp(-od), local, 0.0) : GlowOnCloud(d, sun, float3(0.0, y, 0.0), dist, od, local, 0.0)) * kept);
                 [branch] if (Silver > 0.0) l = lerp(l, SilverCloud(mu, od, local, dens, SunAt(y, sun) * _CloudLight * kept), Silver);
                 return l;
             }
@@ -187,7 +196,7 @@ Shader "Boat/Peak Cap"
                         continue;
                     }
                     close = (int)CapStride;
-                    float ground = CapGround(q, aside, along);
+                    float ground = CapGround(q);
                     if (ground <= 0.0) break;
                     float dens = HeapStuff(envelope, local, CapFlowed(q) * CapScale, t * CapNear) * ground;
                     [branch] if (dens > 0.001)

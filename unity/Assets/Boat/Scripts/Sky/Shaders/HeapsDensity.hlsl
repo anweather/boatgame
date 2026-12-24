@@ -7,6 +7,7 @@ TEXTURE2D(_CloudWander);
 TEXTURE2D(_CloudFields);
 static const float WanderSpan = 24000.0, FieldsSpan = 120000.0;
 static const float SheetFrom = 5000.0, SheetTo = 5350.0;
+static const float OvercastRoundFrom = 0.12, OvercastRoundWhole = 0.3;
 static bool FairHere = false;
 
 struct HeapMaps
@@ -191,7 +192,7 @@ float FluffKept(HeapBody b, float type, float local, bool light, float whole)
     return lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6)) * lerp(1.0, CottonBillows * (light ? CottonLightLumps : 1.0) * whole, b.cotton);
 }
 
-float HeapsOfMap(float3 p, float dist, float thin, float marched, out float local, out float storm)
+float HeapsOfMap(float3 p, float dist, float thin, float marched, float stormy, out float local, out float storm)
 {
     local = 0.0;
     storm = 0.0;
@@ -215,8 +216,8 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     m.warp = warp;
     [branch] if (!FairHere) m.wide = RegionWide(p.xz - lean);
     m.rg = Region(p.xz - lean + warp * 9000.0);
-    m.wide.gb *= marched;
-    m.rg *= marched;
+    m.wide.gb *= stormy;
+    m.rg *= float2(lerp(marched, stormy, smoothstep(OvercastRoundFrom, OvercastRoundWhole, m.wide.a)), stormy).xyyx;
     m.over = m.rg.a * (gather > 0.0 ? 1.0 - HeapsSplit() : 1.0);
     float2 isles = p.xz - lean + warp * 500.0;
     float landKept = gather > 0.0 ? (1.0 - CastOver) * (1.0 - gather * smoothstep(LandCapFrom, LandCapGone, m.wide.a)) : 1.0;
@@ -232,7 +233,7 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
         m.land = LandAt(isles + bulge) * landKept;
     m.towers = m.land;
     if (max(m.wide.g, m.wide.b) > 0.001)
-        m.towers = max(saturate(RegionAt(p.xz - lean + warp * StormWobble + bulge, 1.0).g * marched * TowersBroad), m.land);
+        m.towers = max(saturate(RegionAt(p.xz - lean + warp * StormWobble + bulge, 1.0).g * stormy * TowersBroad), m.land);
     m.rg.r = max(m.rg.r, m.land * 1.2);
     float4 front = 0.0;
     [branch] if (!FairHere || (p.y >= SheetFrom && p.y <= SheetTo)) front = Region2(p.xz - lean + warp * 7000.0 + StrayOver(q.xz, 6000.0) * 3000.0);
@@ -327,13 +328,14 @@ float HeapsDensity(float3 p, float dist, float thin, out float local, out float 
 {
     StormHere body = (StormHere)0;
     body.kept = 1.0;
+    body.own = 1.0;
     [branch] if (_StormAfarWay.w > 0.0 && _CloudFluff > 0.0 && !FairHere) body = StormBodyAt(p, dist);
     local = body.local;
     storm = body.storm;
     float thick = body.thick;
     [branch] if (body.kept > 0.0)
     {
-        float localOfMap, stormOfMap, map = HeapsOfMap(p, dist, thin, body.kept, localOfMap, stormOfMap);
+        float localOfMap, stormOfMap, map = HeapsOfMap(p, dist, thin, body.kept, body.own, localOfMap, stormOfMap);
         [flatten] if (map >= thick)
         {
             local = localOfMap;
