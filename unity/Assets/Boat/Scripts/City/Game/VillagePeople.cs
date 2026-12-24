@@ -47,6 +47,7 @@ public class VillagePeople : MonoBehaviour
         public IReadOnlyDictionary<string, PersonFrame> frames;
         public PeopleRows rows => files.rows;
         public int day, stamp;
+        public string took;
         public StormOverHome greatStorm;
         public List<LivePost> stools;
         public VillageTalk talk;
@@ -140,15 +141,17 @@ public class VillagePeople : MonoBehaviour
         return Task.Run(() => new PeopleRead(people, pictures, m, c, w));
     }
 
-    static Dictionary<string, CrowdBake> Baked(Dictionary<string, CrowdBake> had, LiveVillage alive, PersonActing acting, IEnumerable<PersonAct> acts)
+    static Dictionary<string, CrowdBake> Baked(Dictionary<string, CrowdBake> had, LiveVillage alive, PersonMoves moves, IEnumerable<PersonAct> acts)
     {
-        var all = had;
+        var due = new Dictionary<string, PersonFrame>();
         foreach (var p in alive.life.people)
-        {
-            if (all.ContainsKey(p.row.model)) continue;
-            if (all == had) all = new Dictionary<string, CrowdBake>(had);
-            all[p.row.model] = new CrowdBake(p.frame, acting, acts);
-        }
+            if (!had.ContainsKey(p.row.model)) due[p.row.model] = p.frame;
+        if (due.Count == 0) return had;
+        var models = new List<string>(due.Keys);
+        var made = new CrowdBake[models.Count];
+        LowWork.For(0, made.Length, k => made[k] = new CrowdBake(due[models[k]], new PersonActing(moves), acts));
+        var all = new Dictionary<string, CrowdBake>(had);
+        for (int k = 0; k < made.Length; k++) all[models[k]] = made[k];
         return all;
     }
 
@@ -217,21 +220,22 @@ public class VillagePeople : MonoBehaviour
             if (great != null && hours != null && village is HomeVillageAlive home) HomeStormLife.Lay(home, great.morning, hours);
             return village;
         }
+        double begun = GameClock.WorkerSeconds;
         Made Make()
         {
             if (talks) sky ??= TalkTowns.SkyOf(world, World.Of(HomeVillageLaid.PlanOf(IslandPlan.Home(world)).site.middle), day, TalkSettings.Default, pace);
             if (was != null)
             {
                 var known = own ? was.frames : PersonFrame.Read(frames);
-                var actor = new PersonActing(was.files.moves);
                 var again = Through(Living(world, was.rows, known, day, sky, names, storm));
-                return Packed(undrawn, wet, Weathered(world, day, pace, weather, Ways(ways, own ? was.ground : null, new Made { greatStorm = great, alive = again, files = was.files, frames = known, acting = actor, bakes = Baked(own || acts == null ? was.bakes : new(), again, actor, acts), day = day, stamp = stamp })));
+                return Packed(undrawn, wet, Weathered(world, day, pace, weather, Ways(ways, own ? was.ground : null, new Made { greatStorm = great, alive = again, files = was.files, frames = known, acting = new PersonActing(was.files.moves), bakes = Baked(own || acts == null ? was.bakes : new(), again, was.files.moves, acts), day = day, stamp = stamp })));
             }
             var o = new Made { files = files.Result, frames = PersonFrame.Read(frames), bakes = new(), day = day, stamp = stamp, greatStorm = great };
             o.acting = new PersonActing(o.files.moves);
             o.alive = Through(Living(world, o.rows, o.frames, day, sky, names, storm));
-            foreach (var p in o.alive.life.people)
-                if (!o.bakes.ContainsKey(p.row.model)) o.bakes[p.row.model] = new CrowdBake(p.frame, o.acting, acts);
+            double alive = GameClock.WorkerSeconds;
+            o.bakes = Baked(o.bakes, o.alive, o.files.moves, acts);
+            o.took = $"alive in {alive - begun:0.0} s, their moves baked in {GameClock.WorkerSeconds - alive:0.0}";
             return Packed(undrawn, wet, Weathered(world, day, pace, weather, Ways(ways, null, o)));
         }
         making = Shares ? LowWork.OutOfSight(Make) : Task.Run(Make);
@@ -454,6 +458,7 @@ public class VillagePeople : MonoBehaviour
             }
             made?.talk?.Dispose();
             made = making.Result;
+            if (made.took != null) Debug.Log($"PEOPLE {GetType().Name}: {made.alive.life.people.Count} of them, {made.took}");
             if (Talks && talkLetters != null && made.alive is HomeVillageAlive home) made.talk = new VillageTalk(home, made.acting, talkLetters, seed);
             if (Shares) shared.stock = made;
             if (SongPieces.InPlay && made.alive is HomeVillageAlive singing) made.sings = new VillageSings(singing, made.talk);
