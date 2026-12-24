@@ -90,7 +90,12 @@ public class ManyStarsTests
             var groups = StarCompass.Groups(seed);
             foreach (var g in groups)
             {
-                foreach (var star in g.stars) Assert.That(sky.Single(s => s.place == star.star.place).tint, Is.EqualTo(StarCompass.Tint(star.hue)));
+                foreach (var star in g.stars) Assert.That(sky.Count(s => s.figure && s.tint == ManyStars.GroupTint(star.hue) && NightStars.Apart(s.place, star.star.place) < 0.7f), Is.GreaterThanOrEqualTo(1), $"seed {seed}, {g.Name}");
+                var near = sky.Where(s => s.figure && NightStars.Apart(s.place, g.place) < 1.8f).ToList();
+                Assert.That(near.Count, Is.EqualTo(g.stars.Length));
+                foreach (var one in near)
+                    foreach (var other in near)
+                        if (one.place != other.place) Assert.That(NightStars.Apart(one.place, other.place), Is.GreaterThan(0.2f), $"seed {seed}, {g.Name}: two stars run together");
                 foreach (var s in sky)
                     if (!s.figure && s.magnitude < ManyStars.Marked) Assert.That(NightStars.Apart(s.place, g.place), Is.GreaterThan(3f), $"seed {seed}, {g.Name}");
             }

@@ -42,8 +42,8 @@ export function measured(t, out, frag, vert, writes, mesh) {
 
 const times = { noon: { rays: false, flash: false }, 'low sun': { rays: true, flash: false }, storm: { rays: false, flash: true } };
 
-async function programs(from, looks, sea) {
-  const out = join(here, 'build', 'cost', `${from === root ? 'now' : 'before'}${looks ? `-${looks}` : ''}`);
+async function programs(from, looks, sea, stars = '') {
+  const out = join(here, 'build', 'cost', `${from === root ? 'now' : 'before'}${looks ? `-${looks}` : ''}${stars}`);
   mkdirSync(out, { recursive: true });
   process.env.SKY_BENCH_SHADERS = join(from, scripts, 'Sky/Shaders');
   process.env.SEA_BENCH_SHADERS = join(from, scripts, 'Sea/Shaders');
@@ -53,16 +53,16 @@ async function programs(from, looks, sea) {
   const drawnBy = seaBench.seaProgram(t, out, sea);
   const of = {};
   for (const [when, parts] of Object.entries(times)) {
-    const trace = partsName('trace', { flash: parts.flash }), skybox = partsName('sky', { rays: parts.rays });
+    const trace = partsName('trace', { flash: parts.flash }), skybox = partsName('sky', { rays: parts.rays, stars: Boolean(stars) });
     of[when] = { "the clouds' trace": measured(t, out, `${trace}.frag.spv`, 'trace.vert.spv', 2), ...(parts.rays ? { "the rays' own pass": measured(t, out, 'rays.frag.spv', 'rays.vert.spv', 2) } : {}), "the player's skybox": measured(t, out, `${skybox}.frag.spv`, 'camera.vert.spv', 1),
       "the reflection's skybox": measured(t, out, 'skymarch.frag.spv', 'camera.vert.spv', 1), 'the sea': measured(t, out, `${drawnBy.name}.frag.spv`, drawnBy.vert, 1, true) };
   }
   return of;
 }
 
-function child(from, looks, sea) {
+function child(from, looks, sea, stars = '') {
   return new Promise((done, failed) => {
-    const p = spawn(process.execPath, [fileURLToPath(import.meta.url), 'one', from, looks, sea], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const p = spawn(process.execPath, [fileURLToPath(import.meta.url), 'one', from, looks, sea, stars], { stdio: ['ignore', 'pipe', 'inherit'] });
     let said = '';
     p.stdout.on('data', (d) => (said += d));
     p.on('close', (code) => (code === 0 ? done(JSON.parse(said.trim().split('\n').pop())) : failed(new Error(`${from} ${looks}: failed`))));
@@ -71,12 +71,12 @@ function child(from, looks, sea) {
 
 const [what, ...rest] = process.argv.slice(2);
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (what === 'one') console.log(JSON.stringify(await programs(rest[0], rest[1], rest[2])));
+  if (what === 'one') console.log(JSON.stringify(await programs(rest[0], rest[1], rest[2], rest[3])));
   else if (what === 'table') {
     const older = rest[0] === '--before' ? resolve(rest[1]) : null;
     console.log(`| looks | when | what draws | instructions | texture reads | registers (of 256; fewer, more pixels at once) | spilled | cycles |\n|---|---|---|---|---|---|---|---|`);
-    const asked = [['today, no look', '', ''], ['every look', 'SKY_ALL', 'SEA_ALL']];
-    const taken = await Promise.all(asked.map(([, looks, sea]) => Promise.all([older && child(older, looks, sea), child(root, looks, sea)])));
+    const asked = [['today, no look', '', ''], ['every look', 'SKY_ALL', 'SEA_ALL'], ['every look and the many stars', 'SKY_ALL', 'SEA_ALL_STARS', '-stars']];
+    const taken = await Promise.all(asked.map(([, looks, sea, stars]) => Promise.all([older && !stars && child(older, looks, sea), child(root, looks, sea, stars)])));
     for (const [i, [name]] of asked.entries()) {
       const [before, now] = taken[i];
       for (const when of Object.keys(times))

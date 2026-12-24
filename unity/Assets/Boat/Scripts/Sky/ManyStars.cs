@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The night's stars as unlike each other as real ones (#1713, -many-stars, off by default), with no engine: about six thousand from the world's seed, each thrown at random over the sphere by its own numbers, counted by brightness as the real sky's are (four brighter than magnitude 0, about three times as many of each step fainter), twice as thick along the Milky Way (Sky.shader MilkyWay lies along the same circle), four to six tight knots, and a colour in the brightest fifty alone. The pole star and its pointers (NightStars.Plan) and the sixteen steering groups (StarCompass.Groups) lie where they are and take their own places in the count, so the sky has no more bright stars for them; no brilliant star comes near the pole, and none near a group that could be taken for one of it. A star's light is how bright its middle is drawn overhead, white at 1 (Shaders/ManyStars.hlsl), and drawn a little less unlike than it is (Drawn), for a night sky on a screen is not black. StarTable lays them out for the shaders.
+// The night's stars as unlike each other as real ones (#1713, -many-stars, off by default), with no engine: about six thousand from the world's seed, each thrown at random over the sphere by its own numbers, counted by brightness as the real sky's are (four brighter than magnitude 0, about three times as many of each step fainter), twice as thick along the Milky Way (Sky.shader MilkyWay lies along the same circle), four to six tight knots, and a colour in the brightest fifty alone. The pole star and its pointers (NightStars.Plan) and the sixteen steering groups (StarCompass.Groups) lie where they are, a cluster's ring and a row no longer drawn with a compass (Loosened), and take their own places in the count, so the sky has no more bright stars for them; no brilliant star comes near the pole, and none near a group that could be taken for one of it. A star's light is how bright its middle is drawn overhead, white at 1 (Shaders/ManyStars.hlsl), and drawn a little less unlike than it is (Drawn), for a night sky on a screen is not black. StarTable lays them out for the shaders.
 public static class ManyStars
 {
     public const string Flag = "-many-stars";
@@ -17,11 +17,12 @@ public static class ManyStars
 
     public const int Most = 6300, Coloured = 50, KnotsLeast = 4, KnotsMost = 6, KnotLeast = 5, KnotMost = 7;
     public const float WhiteAt = 3.2f, Drawn = 0.8f, WayThick = 0.24f, WayTwice = 1f;
-    public const float PoleMagnitude = 1.3f, PointerMagnitude = 2.1f, PointerStep = 0.12f;
-    public const float LoneMagnitude = 1.3f, PairMagnitude = 1.8f, RowMagnitude = 2.1f, ClusterMagnitude = 3.1f, ChiefMagnitude = 2f;
+    public const float PoleMagnitude = 0.95f, PointerMagnitude = 2.1f, PointerStep = 0.12f;
+    public const float LoneMagnitude = 1.4f, PairMagnitude = 2f, RowMagnitude = 2.4f, ClusterMagnitude = 3.6f, ChiefMagnitude = 2.5f, GroupUnlike = 0.45f, RingUnlike = 0.7f;
+    public const float RingTurns = 27f, RingStrays = 0.45f, ChiefStrays = 0.45f, ChiefClear = 0.28f, RowBends = 17f, RowStrays = 0.32f, GroupPale = 0.2f;
     public const float Brilliant = 2.4f, ClearOfPole = 20f, Marked = 3.6f, ClearOfGroups = StarCompass.ClearOfBright, Plain = 4.8f, ClearOfFigures = 1.4f;
     public const float KnotChief = 3.1f, KnotChiefSpread = 0.7f, KnotFrom = 3.7f, KnotTo = 4.6f, KnotNarrow = 0.6f, KnotWide = 1.4f, KnotsApart = 25f, KnotOffPole = 25f, KnotOffFigures = 8f, KnotLowest = -50f, KnotStarsApart = 0.22f;
-    const int Salt = 20000, Draws = 64, KnotSalt = 2000000, Tries = 20;
+    const int Salt = 20000, Draws = 64, KnotSalt = 2000000, GroupSalt = 3000000, Tries = 20;
 
     public static readonly Vector3 WayAxis = new Vector3(0.45f, 0.35f, 0.82f).normalized;
     public static readonly Vector3 White = new Vector3(0.93f, 0.96f, 1f);
@@ -65,10 +66,32 @@ public static class ManyStars
         var plan = NightStars.Plan(seed);
         var all = new List<Lit> { new Lit { place = plan.pole.place, magnitude = PoleMagnitude, tint = White, figure = true } };
         for (int i = 0; i < plan.pointers.Length; i++) all.Add(new Lit { place = plan.pointers[i].place, magnitude = PointerMagnitude + PointerStep * i, tint = White, figure = true });
-        foreach (var g in StarCompass.Groups(seed))
-            for (int i = 0; i < g.stars.Length; i++)
-                all.Add(new Lit { place = g.stars[i].star.place, magnitude = GroupMagnitude(g.kind.shape, i), tint = StarCompass.Tint(g.stars[i].hue), figure = true });
+        var groups = StarCompass.Groups(seed);
+        var laid = new List<Vector3>();
+        for (int g = 0; g < groups.Length; g++)
+            for (int i = groups[g].stars.Length - 1; i >= 0; i--)
+            {
+                float Loose(int what) => Seeded.Stars(seed, GroupSalt + (g * 8 + i) * 4 + what) * 2f - 1f;
+                var shape = groups[g].kind.shape;
+                float unlike = shape == StarCompass.Shape.Lone ? 0f : shape == StarCompass.Shape.Cluster && i > 0 ? RingUnlike : GroupUnlike;
+                var place = Loosened(groups[g], i, Loose(0), Loose(1));
+                for (int t = 1; t < Tries && Near(place, laid, ChiefClear); t++) place = Loosened(groups[g], i, Seeded.Stars(seed, GroupSalt * 2 + (g * 8 + i) * 64 + t) * 2f - 1f, Loose(1));
+                laid.Add(place);
+                all.Add(new Lit { place = place, magnitude = GroupMagnitude(shape, i) + unlike * Loose(2), tint = GroupTint(groups[g].stars[i].hue), phase = 0.5f + 0.5f * Loose(3), figure = true });
+            }
         return all;
+    }
+
+    public static Vector3 GroupTint(StarCompass.Hue hue) => Vector3.Lerp(StarCompass.Tint(hue), White, GroupPale);
+
+    static Vector3 Loosened(StarCompass.Group group, int star, float round, float away)
+    {
+        var place = group.stars[star].star.place;
+        bool ring = group.kind.shape == StarCompass.Shape.Cluster;
+        if (ring && star == 0) return NightStars.Away(place, 180f * round, ChiefStrays * (0.6f + 0.4f * away));
+        if (star == 0 || !ring && group.kind.shape != StarCompass.Shape.Row) return place;
+        var turned = NightStars.Turn(place, group.place, (ring ? RingTurns : RowBends) * round);
+        return (group.place + (turned - group.place) * (1f + (ring ? RingStrays : RowStrays) * away)).normalized;
     }
 
     static float GroupMagnitude(StarCompass.Shape shape, int star) => shape switch
@@ -173,7 +196,7 @@ public static class ManyStars
         return all;
     }
 
-    public const float DuskPutsOut = 3f, MoonPutsOut = 0.05f, HighFlickerCalm = 0.04f, HighFlickerBlow = 0.3f, BlowWind = 5f, FlickerWrap = 2f * Mathf.PI * 64f;
+    public const float DuskPutsOut = 3f, MoonPutsOut = 0.05f, HighFlickerCalm = 0.04f, HighFlickerBlow = 0.24f, BlowWind = 5f, FlickerWrap = 2f * Mathf.PI * 64f;
 
     public static float PutOut(float night, float moonLit, float moonUp) => DuskPutsOut * (1f - night) * (1f - night) + MoonPutsOut * moonLit * Mathf.Clamp01(moonUp * 4f);
 

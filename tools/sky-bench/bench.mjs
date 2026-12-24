@@ -159,7 +159,7 @@ export function inputs(t, view) {
 }
 
 export function plainBuilt(t) {
-  const plain = join(here, 'build', 'skyinputs'), dll = join(plain, 'skyinputs.dll'), stale = () => !existsSync(dll) || statSync(dll).mtimeMs < newest(join(here, 'Inputs'));
+  const plain = join(here, 'build', 'skyinputs'), dll = join(plain, 'skyinputs.dll'), stale = () => !existsSync(dll) || statSync(dll).mtimeMs < Math.max(newest(join(here, 'Inputs')), newest(join(root, 'unity/Assets/Boat/Scripts/Sky')));
   if (stale()) oneAtATime(join(here, 'build', 'skyinputs.lock'), () => stale() && run(t.dotnet, ['build', join(here, 'Inputs'), '-c', 'Release', '-o', plain], t.env));
   return dll;
 }

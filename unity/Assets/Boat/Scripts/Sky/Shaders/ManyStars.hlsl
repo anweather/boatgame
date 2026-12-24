@@ -1,4 +1,4 @@
-// The night's stars as unlike as real ones (#1713, #1715, #1599; ManyStars.cs, StarTable.cs, EveningStar.cs), compiled in only where the game asks for them (STARS_MANY: SkyParts.hlsl, SeaLooks.hlsl). A pixel reads its own cell of the one table and asks only the stars listed there. The brush: a faint star is a single soft point as wide as a pixel and a half; one past white keeps its colour at its middle, grows a little wider and has a soft glow, since a screen has nothing brighter to give it. Low down the air dims and reddens it and makes it flicker; dusk and the moon put the faint ones out first. The evening star is drawn by the same brush and never flickers.
+// The night's stars as unlike as real ones (#1713, #1715, #1599; ManyStars.cs, StarTable.cs, EveningStar.cs), compiled in only where the game asks for them (STARS_MANY: SkyParts.hlsl, SeaLooks.hlsl). A pixel reads its own cell of the one table and asks only the stars listed there. The brush: a faint star is a single soft point two pixels to its edge, the width whose light stays the same wherever between the pixels it falls; one past white keeps its colour at its middle, grows a little wider and has a soft glow, since a screen has nothing brighter to give it. Low down the air dims and reddens it and makes it flicker; dusk and the moon put the faint ones out first. The evening star is drawn by the same brush and never flickers.
 #ifndef BOAT_MANY_STARS
 #define BOAT_MANY_STARS
 
@@ -6,11 +6,11 @@ TEXTURE2D(_StarTable);
 float4 _StarLook, _EveningStar;
 
 static const int StarTableCells = 64, StarTableWidth = 512;
-static const float StarSpotReach = 0.0045, StarGlowReach = 0.022;
-static const float StarPixels = 1.8, StarLeastWide = 0.0014, StarMiddleMost = 1.05, StarWidens = 0.45, StarWidensFrom = 0.25, StarWidestPlain = 1.38;
-static const float StarGlow = 0.06, StarGlowHeart = 0.0024;
+static const float StarSpotReach = 0.006, StarGlowReach = 0.022;
+static const float StarPixels = 2.0, StarLeastWide = 0.0014, StarMiddleMost = 1.05, StarWidens = 0.45, StarWidensFrom = 0.25, StarWidestPlain = 1.38;
+static const float StarGlow = 0.06, StarGlowHeld = 1.4, StarGlowHeart = 0.0024;
 static const float3 StarAir = float3(0.05, 0.08, 0.115);
-static const float StarAirLow = 0.03, StarMirroredWide = 0.8, StarLowFlicker = 0.4, StarFlickerLow = 0.12, StarFlickerHigh = 0.5;
+static const float StarAirLow = 0.03, StarMirroredWide = 0.62, StarLowFlicker = 0.28, StarFlickerLow = 0.12, StarFlickerHigh = 0.5;
 
 float4 StarTexel(int n)
 {
@@ -33,7 +33,8 @@ float StarBrush(float light, float awaySquared, float pixel)
     float wide = StarWide(light, pixel), spot = saturate(1.0 - awaySquared / (wide * wide));
     float seen = min(light, StarMiddleMost) * spot * spot;
     float glow = saturate(1.0 - awaySquared / (StarGlowReach * StarGlowReach));
-    return seen + max(light - 1.0, 0.0) * StarGlow * glow * glow / (1.0 + awaySquared / (StarGlowHeart * StarGlowHeart));
+    float spilt = StarGlow * max(light - 1.0, 0.0);
+    return seen + spilt / (1.0 + StarGlowHeld * spilt) * glow * glow / (1.0 + awaySquared / (StarGlowHeart * StarGlowHeart));
 }
 
 float3 StarThroughAir(float up)

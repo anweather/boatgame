@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class StarTable
 {
     public const int Cells = 64, Width = 512, Faces = 6, TexelsAStar = 2;
-    public const float SpotReach = 0.0045f, GlowReach = 0.022f, Spare = 1.08f;
+    public const float SpotReach = 0.006f, GlowReach = 0.022f, Spare = 1.08f;
 
     public readonly float[] texels;
     public readonly int height, listed, fullest, empty;

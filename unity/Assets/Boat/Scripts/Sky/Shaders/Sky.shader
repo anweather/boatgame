@@ -73,7 +73,7 @@ Shader "Boat/Sky"
                 return tint * (bright * (0.12 + 0.88 * pow(1.0 - how, 5.0)) * glow);
             }
 
-            static const float WayBright = 0.13, WayWide = 0.035, WayHeart = 0.006, WayDust = 0.8, WayPutOut = 2.0;
+            static const float WayBright = 0.13, WayWide = 0.035, WayHeart = 0.006, WayDust = 0.8, WayPutOut = 4.0;
 
             float InStars(float3 s, float often, float apart)
             {

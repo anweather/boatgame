@@ -266,7 +266,7 @@ public static class Program
     static void ManyStarsLaid(int seed, float night, float moonLit, float moonUp, Vector3 sun, Vector3 evening, float eveningLight)
     {
         string kept = Environment.GetEnvironmentVariable("SKY_BENCH_STARS");
-        var table = new StarTable(string.IsNullOrEmpty(kept) ? ManyStars.All(seed) : StarsRead(kept));
+        var table = new StarTable(string.IsNullOrEmpty(kept) ? ManyStars.All(seed) : kept == "no-groups" ? ManyStars.All(seed).Where((s, i) => i < 4 || !s.figure).ToList() : StarsRead(kept));
         Texture("_StarTable", 2, StarTable.Width, table.height, 1, 1, 4, "clamp", "nearest", table.texels);
         Global("_StarLook", ManyStars.PutOut(night, moonLit, moonUp), ManyStars.HighFlicker(2f), 0f, 0f);
         Global("_EveningStar", evening.x, evening.y, evening.z, eveningLight);
