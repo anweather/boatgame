@@ -72,7 +72,7 @@ float WhirlpoolFoam(float2 xz, float nearer, float2 warp, float tear, out float 
         throat = max(throat, strength * exp(-r * r / (POOL_CORE * POOL_CORE * 0.8)));
     }
     if (count <= 0) return 0.0;
-    float holes = saturate(Bubbles(turnedMost + warp, nearer) + tear);
+    float holes = saturate(Bubbles(turnedMost + warp, dx, dy, nearer) + tear);
     float patches = smoothstep(0.2, 0.6, Lumps(turnedMost * 0.35, nearer));
     float laced = saturate((max(spiralMost * (0.55 + 0.45 * patches), churnMost) * 1.4 - holes * 0.5) * 1.8) * (1.0 - 0.25 * holes);
     return lerp(laced, max(spiralMost * patches, churnMost) * 0.8, smoothstep(0.0, 1.0, (nearer - 1.0) / 9.0));

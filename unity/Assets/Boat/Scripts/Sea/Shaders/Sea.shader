@@ -160,10 +160,11 @@ Shader "Boat/Sea"
                 return sqrt(0.5 * steep);
             }
 
-            float3 Detail(float2 xz, float size, float2 turn, float2 drift)
+            float3 Detail(float2 xz, float2 dx, float2 dy, float size, float2 turn, float2 drift)
             {
                 float2 uv = float2(xz.x * turn.x - xz.y * turn.y, xz.x * turn.y + xz.y * turn.x) / size + drift;
-                float3 t = SAMPLE_TEXTURE2D(_SeaDetail, sampler_SeaDetail, uv).rgb;
+                float2 across = float2(dx.x * turn.x - dx.y * turn.y, dx.x * turn.y + dx.y * turn.x) / size, up = float2(dy.x * turn.x - dy.y * turn.y, dy.x * turn.y + dy.y * turn.x) / size;
+                float3 t = SAMPLE_TEXTURE2D_GRAD(_SeaDetail, sampler_SeaDetail, uv, across, up).rgb;
                 return float3(t.x * turn.x + t.y * turn.y, -t.x * turn.y + t.y * turn.x, t.z);
             }
 
@@ -292,12 +293,12 @@ Shader "Boat/Sea"
                 return smoothstep(0.7, 0.84, SAMPLE_TEXTURE2D(_SeaDetail, sampler_SeaDetail, uv).b) * way.z;
             }
 
-            float3 DetailFrom(float2 xz, float size, float2 turn, float2 drift, float level)
+            float3 DetailFrom(float2 xz, float2 dx, float2 dy, float size, float2 turn, float2 drift, float level)
             {
                 float whole = floor(level);
                 float bigger = pow(5.3, whole);
-                float3 near = Detail(xz, size * bigger, turn, whole < 0.5 ? drift : float2(0.21, 0.63));
-                float3 farther = Detail(xz, size * bigger * 5.3, turn, float2(0.37, 0.11));
+                float3 near = Detail(xz, dx, dy, size * bigger, turn, whole < 0.5 ? drift : float2(0.21, 0.63));
+                float3 farther = Detail(xz, dx, dy, size * bigger * 5.3, turn, float2(0.37, 0.11));
                 return lerp(near, farther, smoothstep(0.0, 1.0, level - whole));
             }
 
@@ -328,10 +329,12 @@ Shader "Boat/Sea"
             #include "SeaFromHigh.hlsl"
             #include "SeaBlue.hlsl"
 
-            float Bubbles(float2 at, float bigger)
+            float Bubbles(float2 at, float2 dx, float2 dy, float bigger)
             {
-                float big = SAMPLE_TEXTURE2D(_SeaLace, sampler_SeaDetail, at / (11.3 * bigger)).r, mid = SAMPLE_TEXTURE2D(_SeaLace, sampler_SeaDetail, at.yx / (3.7 * bigger) + 0.37).r;
-                float tiny = SAMPLE_TEXTURE2D(_SeaLace, sampler_SeaDetail, at / (1.9 * bigger) + 0.61).g;
+                float3 size = float3(11.3, 3.7, 1.9) * bigger;
+                float big = SAMPLE_TEXTURE2D_GRAD(_SeaLace, sampler_SeaDetail, at / size.x, dx / size.x, dy / size.x).r;
+                float mid = SAMPLE_TEXTURE2D_GRAD(_SeaLace, sampler_SeaDetail, at.yx / size.y + 0.37, dx.yx / size.y, dy.yx / size.y).r;
+                float tiny = SAMPLE_TEXTURE2D_GRAD(_SeaLace, sampler_SeaDetail, at / size.z + 0.61, dx / size.z, dy / size.z).g;
                 return min(big, mid + 0.25) * 0.7 + tiny * 0.2 + 0.1;
             }
 
@@ -417,7 +420,10 @@ Shader "Boat/Sea"
                 }
                 float far = saturate(input.surf.z / 400.0);
                 float squall = max(Squall(p.xz), BreezeWater(p.xz));
-                float gust = lerp(Gust(p.xz), GustsFar(p.xz), smoothstep(GustsSeenWithin, GustsGoneBy, length(_WorldSpaceCameraPos - p))) + 1.6 * squall;
+                float gustsAfar = smoothstep(GustsSeenWithin, GustsGoneBy, length(_WorldSpaceCameraPos - p)), gust = 0.0;
+                [branch] if (gustsAfar < 1.0) gust = Gust(p.xz) * (1.0 - gustsAfar);
+                [branch] if (gustsAfar > 0.0) gust += GustsFar(p.xz) * gustsAfar;
+                gust += 1.6 * squall;
                 float3 lee = SeaLeeWind(p.xz);
                 gust = SeaLeeGusted(gust, lee);
                 float wind = _SeaWind.w * gust;
@@ -439,12 +445,25 @@ Shader "Boat/Sea"
                 float foldsAt = lerp(_SeaFoldBy7[rung], _SeaFoldBy7[rung + 1], local - rung);
 
                 float level = clamp(log(max(input.surf.z, 1.0) / 40.0) / log(5.3), 0.0, 2.99);
-                float3 a0 = DetailFrom(p.xz, 9.0, float2(1.0, 0.0), _SeaDriftA.xy, level);
-                float3 a1 = DetailFrom(p.xz, 9.0, float2(0.809, 0.588), _SeaDriftA.zw, level);
-                float3 b0 = DetailFrom(p.xz, 3.7, float2(0.857, 0.515), _SeaDriftB.xy, level);
-                float3 b1 = DetailFrom(p.xz, 3.7, float2(-0.342, 0.940), _SeaDriftB.zw, level);
-                float3 c0 = Detail(p.xz, 1.3, float2(0.391, 0.921), _SeaDriftC.xy);
-                c0.z = lerp(0.5, c0.z, 1.0 - saturate(input.surf.z / 70.0));
+                bool oldFoam = _FoamTorn.x < 1.0, whalesHere = SeaHasWhales() && _SeaWhales.x + _SeaWhales.y > 0.5;
+                float3 a0 = 0.0, a1 = 0.0, b0 = 0.0, b1 = 0.0, c0 = 0.0;
+                #if defined(SEA_FROM_HIGH)
+                bool detailed = true;
+                #else
+                bool detailed = oldFoam || whalesHere;
+                #endif
+                [branch] if (detailed)
+                {
+                    a0 = DetailFrom(p.xz, calmDx, calmDy, 9.0, float2(1.0, 0.0), _SeaDriftA.xy, level);
+                    a1 = DetailFrom(p.xz, calmDx, calmDy, 9.0, float2(0.809, 0.588), _SeaDriftA.zw, level);
+                    b0 = DetailFrom(p.xz, calmDx, calmDy, 3.7, float2(0.857, 0.515), _SeaDriftB.xy, level);
+                    b1 = DetailFrom(p.xz, calmDx, calmDy, 3.7, float2(-0.342, 0.940), _SeaDriftB.zw, level);
+                }
+                [branch] if (oldFoam)
+                {
+                    c0 = Detail(p.xz, calmDx, calmDy, 1.3, float2(0.391, 0.921), _SeaDriftC.xy);
+                    c0.z = lerp(0.5, c0.z, 1.0 - saturate(input.surf.z / 70.0));
+                }
 
                 float whole = _Ripple * _Ripple * (0.003 + 0.00512 * wind) * (1.0 + 0.8 * rain) * CalmRough(glass);
                 float2 slope = 0.0, softSlope = 0.0;
@@ -484,7 +503,7 @@ Shader "Boat/Sea"
                     mss = max(mss - farSlopes * farShare * farShare, mss * FarRoughKept);
                 }
                 float whaleHoles = 0.0;
-                [branch] if (SeaHasWhales() && _SeaWhales.x + _SeaWhales.y > 0.5)
+                [branch] if (whalesHere)
                 {
                     whaleHoles = saturate(a0.z * 0.55 + b1.z * 0.45);
                     float slick = SeaWhaleSlick(p.xz, saturate(b0.z * 0.6 + a1.z * 0.4));
@@ -671,55 +690,87 @@ Shader "Boat/Sea"
                     color += _FireColor.rgb * (_FireAt[f].w * shine * 260.0 / (away * away + 120.0) * exp(-fogged * fogged));
                 }
 
-                float lace = saturate(a0.z * b1.z * 2.6 + (b0.z - 0.5) * 0.6);
                 float fold = saturate((_FoamFold - input.surf.x) / 0.35);
-                float foam = saturate(fold * (0.55 + 1.1 * lace) - (1.0 - fold) * 0.1);
-                float white = saturate((blow - 2.0) / 2.0);
-                float top = saturate(input.surf.y / max(_SeaHs * 0.5, 0.1));
-                float patch = smoothstep(0.38, 0.62, SAMPLE_TEXTURE2D(_SeaDetail, sampler_SeaDetail, p.xz / 67.0 + _SeaDriftA.xy * 0.13).b);
-                float torn = saturate(lace + (c0.z - 0.5) * 0.5 * (1.0 - saturate(input.surf.z / 45.0)));
-                foam = max(foam, white * saturate((top - 1.05 + 0.5 * white + (torn - 0.45) * 0.7) * 1.6) * (0.3 + 1.0 * torn) * lerp(1.0, 0.35 + 0.65 * patch, saturate(_SeaHs / 4.0 - 0.5)));
-                float blown = saturate((blow - 2.6) / 1.2);
-                float lines = Streaks(p.xz, _SeaStreakA) + Streaks(p.xz, _SeaStreakB);
-                foam = max(foam, blown * lines * saturate(a1.z * 2.4 - 0.7) * (0.1 + 0.9 * lace) * 0.7 * _Streaks * (1.0 - far * 0.7) * saturate(input.surf.z / 30.0));
                 float2 still = input.local.zw + _SeaOrigin.xy;
-                float3 pull = Detail(still, 23.0, float2(0.94, 0.342), 0.0), tug = Detail(still, 6.1, float2(0.5, 0.866), 0.0);
-                float2 laced = still + pull.xy * 1.6 + tug.xy * 0.35;
-                float reach = clamp(log(max(input.surf.z, 1.0) / 22.0) / log(3.3), 0.0, 2.99);
-                float nearer = pow(3.3, floor(reach));
-                float holes = lerp(Bubbles(laced, nearer), Bubbles(laced, nearer * 3.3), smoothstep(0.0, 1.0, frac(reach)));
-                holes = saturate(holes + (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4);
-                float untiled = lerp(Lumps(laced, nearer), Lumps(laced, nearer * 3.3), smoothstep(0.0, 1.0, frac(reach)));
-                float lumps = saturate(0.5 + (untiled - 0.5) * 3.2 + (a0.z - 0.5) * 0.4);
-                holes = lerp(holes, lumps, saturate((input.surf.z - 20.0) / 60.0));
-                float gain = lerp(2.2, 1.4, saturate(input.surf.z / 220.0));
+                float2 stillDx = ddx(input.local.zw), stillDy = ddy(input.local.zw);
+                float breakDepth = max(_SeaHs * 0.9, 0.35);
+                float breaking = saturate((breakDepth - depth) / breakDepth) * saturate(depth * 4.0);
+                float crest = saturate(input.surf.y / max(_SeaHs * 0.5, 0.1) + 0.6);
+                float trailA = behindA < 0.0 ? exp(-behindA * behindA / 0.004) : exp(-behindA / 0.2);
+                float trailB = behindB < 0.0 ? exp(-behindB * behindB / 0.004) : exp(-behindB / 0.2);
+                float breaker = surfBroken * surfPresence * saturate(surfHigh / 0.05) * lerp(trailA, trailB, _SeaSurf.z);
+                float washWobble = SurfWobble(p.xz);
+                float shoreNear = saturate((bedHere.x - _SeaLevel + 1.2) / 0.6) * _SeaBedShown;
+                float sheetDeep = along * saturate(v.y);
+                float fringe = 0.5;
+                [branch] if (shoreNear > 0.0) fringe = saturate(WashFringe(p.xz) * 0.75 + 0.5);
+                float edgeAt = shoreNear * (0.003 + 0.065 * fringe * fringe);
+                float wetShown = lerp(1.0, smoothstep(edgeAt, edgeAt + 0.012, sheetDeep), shoreNear);
+                float rising = WashRising(washWobble);
+                float frontLine = exp(-max(sheetDeep - edgeAt, 0.0) / lerp(0.01, 0.028, rising)) * lerp(0.4, 0.85, rising) * (0.45 + 0.55 * (1.0 - fringe));
+                float washFoam = shoreNear * max(frontLine, saturate((0.12 - sheetDeep) / 0.12) * 0.4 * rising);
+                float washEdge = shoreNear * exp(-max(sheetDeep - edgeAt, 0.0) / 0.012) * lerp(0.35, 0.95, rising);
                 float farOff = saturate((input.surf.z - 20.0) / 60.0);
-                float broken = 0.3 + 0.7 * saturate(1.3 - holes * 1.5);
-                if (_SeaFoamRect.w > 0.5)
+                float surfLeast = max(max(breaking * crest * 0.4, breaker * 0.75), washFoam) * _SeaBedShown;
+                bool netted = _FoamTorn.x > 0.0 && farOff <= 0.0 && FoamNetClose(stillDx, stillDy) >= 1.0, lacedOver = _BeachLook.x > 0.0 && surfLeast > 0.01 && input.surf.z <= LaceWhole * LaceReach;
+                bool foams = oldFoam || whalesHere || _SeaPoolCount > 0.5 || !netted && (wakeFoam > 0.0 || surfLeast > 0.0 && !lacedOver);
+                [branch] if (!detailed && breaker > 0.0) a1 = DetailFrom(p.xz, calmDx, calmDy, 9.0, float2(0.809, 0.588), _SeaDriftA.zw, level);
+                float3 pull = Detail(still, stillDx, stillDy, 23.0, float2(0.94, 0.342), 0.0), tug = Detail(still, stillDx, stillDy, 6.1, float2(0.5, 0.866), 0.0);
+                float2 laced = still + pull.xy * 1.6 + tug.xy * 0.35, lacedDx = ddx(laced), lacedDy = ddy(laced);
+                float nearer = 1.0, holes = 0.5, gain = 1.4, broken = 0.65, foam = 0.0;
+                [branch] if (foams)
                 {
-                    float2 fuv = (input.local.zw - _SeaFoamRect.xy) * _SeaFoamRect.z;
-                    float2 fe = min(fuv, 1.0 - fuv);
-                    float within = saturate(min(fe.x, fe.y) * 12.0);
-                    float2 keptAndFresh = SAMPLE_TEXTURE2D(_SeaFoamTex, sampler_LinearClamp, fuv).rg;
-                    float kept = keptAndFresh.x;
-                    kept = min(kept, lerp(1.5, 0.72, saturate((input.surf.z - 15.0) / 70.0)));
-                    float stays = saturate((kept * 1.5 - holes * 0.85) * gain) * saturate(kept * 5.0) * (1.0 - 0.3 * holes);
-                    float breakingNow = smoothstep(0.05, 0.8, keptAndFresh.y) * broken * 0.9;
-                    float laceLeft = saturate((min(kept, 0.3) * 1.5 - Bubbles(laced, 1.0) * 0.85) * gain) * saturate(kept * 5.0) * (0.6 + 0.4 * broken);
-                    stays = lerp(stays, max(breakingNow, laceLeft * 0.8), farOff);
-                    float streak = FoamStreaks(still, _SeaStreakA, _SeaStreakB);
-                    stays = max(stays, _SeaFoamFold.z * saturate(kept * 3.0) * streak * streak * saturate(1.0 - holes * 1.2) * 0.8
-                        * saturate((input.surf.z - 4.0) / 12.0) * saturate(2.0 - input.surf.z / 60.0));
-                    float folding = saturate((foldsAt + 0.1 - input.surf.x) / _SeaFoamFold.y) * 0.72;
-                    float beyond = saturate((folding * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes) * (1.0 - 0.5 * far);
-                    beyond = lerp(beyond, folding * broken * 0.9, farOff);
-                    foam = lerp(beyond, stays, within);
+                    [branch] if (!detailed && farOff > 0.0) a0 = DetailFrom(p.xz, calmDx, calmDy, 9.0, float2(1.0, 0.0), _SeaDriftA.xy, level);
+                    float reach = clamp(log(max(input.surf.z, 1.0) / 22.0) / log(3.3), 0.0, 2.99);
+                    nearer = pow(3.3, floor(reach));
+                    holes = lerp(Bubbles(laced, lacedDx, lacedDy, nearer), Bubbles(laced, lacedDx, lacedDy, nearer * 3.3), smoothstep(0.0, 1.0, frac(reach)));
+                    holes = saturate(holes + (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4);
+                    float untiled = lerp(Lumps(laced, nearer), Lumps(laced, nearer * 3.3), smoothstep(0.0, 1.0, frac(reach)));
+                    float lumps = saturate(0.5 + (untiled - 0.5) * 3.2 + (a0.z - 0.5) * 0.4);
+                    holes = lerp(holes, lumps, saturate((input.surf.z - 20.0) / 60.0));
+                    gain = lerp(2.2, 1.4, saturate(input.surf.z / 220.0));
+                    broken = 0.3 + 0.7 * saturate(1.3 - holes * 1.5);
                 }
-                float farWhite = FarWhite(wind, a1.z, input.surf.z);
-                [branch] if (farShare > 0.0) farWhite =
-                    lerp(farWhite, FarCaps(input.local.zw + _SeaOrigin.xy, _SeaWind.xy, farDx, farDy, FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y)), farCrest),
-                    farShare);
-                foam = max(foam, saturate(farWhite * OnFarCrests(farCrest)));
+                breaker *= 0.75 + 0.5 * a1.z;
+                float surf = max(max(breaking * crest * 0.4, breaker), washFoam) * _SeaBedShown;
+                [branch] if (oldFoam)
+                {
+                    float lace = saturate(a0.z * b1.z * 2.6 + (b0.z - 0.5) * 0.6);
+                    foam = saturate(fold * (0.55 + 1.1 * lace) - (1.0 - fold) * 0.1);
+                    float white = saturate((blow - 2.0) / 2.0);
+                    float top = saturate(input.surf.y / max(_SeaHs * 0.5, 0.1));
+                    float patch = smoothstep(0.38, 0.62, SAMPLE_TEXTURE2D(_SeaDetail, sampler_SeaDetail, p.xz / 67.0 + _SeaDriftA.xy * 0.13).b);
+                    float torn = saturate(lace + (c0.z - 0.5) * 0.5 * (1.0 - saturate(input.surf.z / 45.0)));
+                    foam = max(foam, white * saturate((top - 1.05 + 0.5 * white + (torn - 0.45) * 0.7) * 1.6) * (0.3 + 1.0 * torn) * lerp(1.0, 0.35 + 0.65 * patch, saturate(_SeaHs / 4.0 - 0.5)));
+                    float blown = saturate((blow - 2.6) / 1.2);
+                    float lines = Streaks(p.xz, _SeaStreakA) + Streaks(p.xz, _SeaStreakB);
+                    foam = max(foam, blown * lines * saturate(a1.z * 2.4 - 0.7) * (0.1 + 0.9 * lace) * 0.7 * _Streaks * (1.0 - far * 0.7) * saturate(input.surf.z / 30.0));
+                    if (_SeaFoamRect.w > 0.5)
+                    {
+                        float2 fuv = (input.local.zw - _SeaFoamRect.xy) * _SeaFoamRect.z;
+                        float2 fe = min(fuv, 1.0 - fuv);
+                        float within = saturate(min(fe.x, fe.y) * 12.0);
+                        float2 keptAndFresh = SAMPLE_TEXTURE2D(_SeaFoamTex, sampler_LinearClamp, fuv).rg;
+                        float kept = keptAndFresh.x;
+                        kept = min(kept, lerp(1.5, 0.72, saturate((input.surf.z - 15.0) / 70.0)));
+                        float stays = saturate((kept * 1.5 - holes * 0.85) * gain) * saturate(kept * 5.0) * (1.0 - 0.3 * holes);
+                        float breakingNow = smoothstep(0.05, 0.8, keptAndFresh.y) * broken * 0.9;
+                        float laceLeft = saturate((min(kept, 0.3) * 1.5 - Bubbles(laced, lacedDx, lacedDy, 1.0) * 0.85) * gain) * saturate(kept * 5.0) * (0.6 + 0.4 * broken);
+                        stays = lerp(stays, max(breakingNow, laceLeft * 0.8), farOff);
+                        float streak = FoamStreaks(still, _SeaStreakA, _SeaStreakB);
+                        stays = max(stays, _SeaFoamFold.z * saturate(kept * 3.0) * streak * streak * saturate(1.0 - holes * 1.2) * 0.8
+                            * saturate((input.surf.z - 4.0) / 12.0) * saturate(2.0 - input.surf.z / 60.0));
+                        float folding = saturate((foldsAt + 0.1 - input.surf.x) / _SeaFoamFold.y) * 0.72;
+                        float beyond = saturate((folding * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes) * (1.0 - 0.5 * far);
+                        beyond = lerp(beyond, folding * broken * 0.9, farOff);
+                        foam = lerp(beyond, stays, within);
+                    }
+                    float farWhite = FarWhite(wind, a1.z, input.surf.z);
+                    [branch] if (farShare > 0.0) farWhite =
+                        lerp(farWhite, FarCaps(still, _SeaWind.xy, farDx, farDy, FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y)), farCrest),
+                        farShare);
+                    foam = max(foam, saturate(farWhite * OnFarCrests(farCrest)));
+                }
                 foam *= 1.0 - glass;
                 float glowNight = GlowNight(), glowTorn = 0.0;
                 FoamNet net;
@@ -733,7 +784,6 @@ Shader "Boat/Sea"
                     float inside = saturate(min(edge.x, edge.y) * 12.0) * step(0.5, _SeaFoamRect.w);
                     float4 laidThere = SAMPLE_TEXTURE2D_LOD(_SeaFoamTex, sampler_LinearClamp, square, 0) * inside * (1.0 - glass);
                     [branch] if (_SeaRingCount > 0.5) laidThere = max(laidThere, fold * float4(0.6, 0.8, 0.8, 1.0));
-                    float2 stillDx = ddx(input.local.zw), stillDy = ddy(input.local.zw);
                     net = FoamNetRead(still, stillDx, stillDy, n.xz);
                     TornWind blows = TornBlows(local, input.surf.y / max(_SeaHs * 0.5, 0.1));
                     float low = 1.0 - smoothstep(0.06, 0.25, v.y), closer = lerp(1.0, 0.15, blows.caps),
@@ -756,37 +806,18 @@ Shader "Boat/Sea"
                     color = lerp(color, TornFoam(still, stillDx, stillDy, laidThere, blows, tornLight, color, net), _FoamTorn.x);
                     glowTorn = GlowTorn(laidThere.y, laidThere.w);
                 }
-                float breakDepth = max(_SeaHs * 0.9, 0.35);
-                float breaking = saturate((breakDepth - depth) / breakDepth) * saturate(depth * 4.0);
-                float crest = saturate(input.surf.y / max(_SeaHs * 0.5, 0.1) + 0.6);
-                float trailA = behindA < 0.0 ? exp(-behindA * behindA / 0.004) : exp(-behindA / 0.2);
-                float trailB = behindB < 0.0 ? exp(-behindB * behindB / 0.004) : exp(-behindB / 0.2);
-                float breaker = surfBroken * surfPresence * saturate(surfHigh / 0.05) * lerp(trailA, trailB, _SeaSurf.z);
-                breaker *= 0.75 + 0.5 * a1.z;
-                float washWobble = SurfWobble(p.xz);
-                float shoreNear = saturate((bedHere.x - _SeaLevel + 1.2) / 0.6) * _SeaBedShown;
-                float sheetDeep = along * saturate(v.y);
-                float fringe = saturate(WashFringe(p.xz) * 0.75 + 0.5);
-                float edgeAt = shoreNear * (0.003 + 0.065 * fringe * fringe);
-                float wetShown = lerp(1.0, smoothstep(edgeAt, edgeAt + 0.012, sheetDeep), shoreNear);
-                float rising = WashRising(washWobble);
-                float frontLine = exp(-max(sheetDeep - edgeAt, 0.0) / lerp(0.01, 0.028, rising)) * lerp(0.4, 0.85, rising) * (0.45 + 0.55 * (1.0 - fringe));
-                float washFoam = shoreNear * max(frontLine, saturate((0.12 - sheetDeep) / 0.12) * 0.4 * rising);
-                float washEdge = shoreNear * exp(-max(sheetDeep - edgeAt, 0.0) / 0.012) * lerp(0.35, 0.95, rising);
-                float surf = max(max(breaking * crest * 0.4, breaker), washFoam) * _SeaBedShown;
                 float frontA = behindA < 0.0 ? -0.5 : 0.35, frontB = behindB < 0.0 ? -0.5 : 0.35;
                 color *= 1.0 + 0.5 * surfHigh * (1.0 - surfBroken) * lerp(frontA * exp(-behindA * behindA / 0.03), frontB * exp(-behindB * behindB / 0.03), _SeaSurf.z);
                 float shoreLace = saturate((surf * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes);
                 [branch] if (net.close > 0.0) shoreLace = FoamBefore(net, shoreLace, surf);
                 float laceThick = 1.0;
-                float2 lacedDx = ddx(still), lacedDy = ddy(still);
                 [branch] if (_BeachLook.x > 0.0 && surf > 0.01 && input.surf.z < LaceReach)
                 {
                     float2 carried = still - SeaShoreCarried(p.xz, washWobble);
                     float trailing = max(breaker * lerp(0.45, 1.0, breaker), washFoam);
                     trailing = max(trailing, shoreNear * lerp(0.28, 0.62, rising) * smoothstep(0.4, 0.02, sheetDeep));
-                    float lacy = WashLace(carried, lacedDx, lacedDy, n.xz, saturate(trailing), laceThick);
-                    shoreLace = lerp(max(lacy, washEdge), shoreLace, smoothstep(0.6, 1.0, input.surf.z / LaceReach));
+                    float lacy = WashLace(carried, stillDx, stillDy, n.xz, saturate(trailing), laceThick);
+                    shoreLace = lerp(max(lacy, washEdge), shoreLace, smoothstep(LaceWhole, 1.0, input.surf.z / LaceReach));
                 }
                 foam = max(foam, shoreLace);
                 foam *= 1.0 - far * 0.5;

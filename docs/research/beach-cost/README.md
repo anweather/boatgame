@@ -1,27 +1,63 @@
-# What home's beach costs a weak card (#1647, brief 371)
+# What home's beach and the fair sea cost a weak card (#1647, brief 371)
 
-Counted without a card: triangles by `ashorelaid.dll where 1 --at beach-walk,beach-down,sunset [-all-new]`, sums a dot by `tools/ashore-bench/bench.mjs ... --count land`. Milliseconds are the Mac's (M2 Pro, 1920x1080); a sum counted here is not a time.
+Counted without a card, at 966f9eaad and after this branch. Triangles: `ashorelaid.dll where 1 --at beach-walk,beach-down,sunset [-all-new]`. Sums and texture reads a dot, each branch counted only where it is truly taken: `--count` of `tools/ashore-bench` and `tools/sea-bench`.
+The milliseconds before are the Mac's (M2 Pro, 1920x1080). **Those after are reckoned, not timed:** the Mac has to say.
 
-## Looking down on the beach (39.3 ms with everything new, 28.0 with nothing new, 21.3 in 0.0.13)
+## The five places
 
-- **It is not leaves.** The ground covers the whole picture once. No leaf, no blade of grass and nothing of the village is in it.
-- **It is the sand.** What the ground's shader does at a dot:
+| ms a frame | 0.0.13 | everything new, before | reckoned now | what is left over 0.0.13 |
+|---|---|---|---|---|
+| beach down | 21.3 | 39.3 | about 27 | about 6 |
+| beach walk | 42.0 | 42.7 | about 36 | none |
+| fair sea | 41.0 | 47.4 | about 45 | about 4 |
+| sunset | 53.6 | 51.8 | about 50 | none |
+| dusk | 54.2 | 51.9 | about 50 | none |
 
-| sums a dot | looking down | walking (62% of the picture is ground) |
-|---|---|---|
-| 0.0.13 | 2,854 | 2,808 |
-| nothing new, before | 3,785 | 3,931 |
-| everything new, before | 8,580 | 8,621 |
-| **nothing new, now** | **1,573** | **1,767** |
-| **everything new, now** | **3,327** | **3,481** |
+Reckoned by the Mac's own pair, everything new against nothing new looking down (11.3 ms for about 5,700 sums a dot over the whole picture): 0.002 ms a sum. That lays the whole difference on the shaders, so it is the most these mends can give. Dusk was not counted; its line is the sunset's gain.
 
-Every dot of sand worked out turf, path, rock, reef, wet and the old sand's ridges, then threw them away; and every stick, shell, crab's hole and wave's line, though hardly any dot holds one.
+## Which part takes them, worst first
 
-- Behind it, by triangles: the made village, 343 thousand handed over though all of it is behind the eye, and 150 thousand into the sun's shadow squares; the palms are fewer than before.
+| part of the game | where | cost | how sure |
+|---|---|---|---|
+| `beach`: the sand | looking down, the whole picture | 4,795 of 8,580 sums a dot, 9 to 10 of the 11.3 ms | counted; sure |
+| `sea-blue`, `foam-torn`, `sea-glow` | the sea, 40% of the picture at the fair sea | 2,209 sums a dot more than the old sea, about 2 ms | counted; the ms fairly sure |
+| `beach`: the shallows and the wash's lace | the sea near a shore | 2,500 sums a dot for the lace alone, 2 ms looking down | counted; fairly sure |
+| `home-village-made` | the beach | 343 thousand triangles handed over looking down though none is in view, and 150 thousand into the sun's shadow squares; the palms' shade is 44 thousand fewer | counted; the Mac measured nothing for the houses, so under 1 ms |
+
+**It is not leaves.** Looking down, the ground covers the whole picture once; no leaf and no blade of grass is in it. Walking, all plants together shade an eighth of a picture; the made village up to three quarters, of which one eighth is seen (its walls behind one another, as handed over in no order; a card that sorts by tile, as Apple's, pays less).
+Of the renderer's own passes over the whole screen (clouds, tone curve, storm grade, soft shade), read in the code and not timed, only the cloud sea's hangs on a look.
+
+Against 0.0.13 there is more, the same with nothing new on: the ground's sums (2,854 then, 3,785 before this branch), four shadow squares of 4096 for two of 2048, and four samples a pixel on a card that is not weak.
 
 ## What was mended
 
-Each picture is the same: no dot differs by more than 1 of 255 (`ashore-bench`, the two places, look on and off; `sea-bench --beach home`, crouched over the high water's line with the true wet sand, look on and off, not one dot).
+| sums a dot (texture reads) | before | now | 0.0.13 |
+|---|---|---|---|
+| the ground looking down, everything new | 8,580 | **3,327** | 2,854 |
+| the ground looking down, nothing new | 3,785 | **1,573** | |
+| the ground walking, everything new | 8,621 | **3,481** | 2,808 |
+| the fair sea | 6,742 (57) | **4,552 (35)** | not counted; today's old look was 4,533 (50) |
+| the sea at sunset | 7,114 (63) | **4,869 (41)** | |
+| the shallows, looking down | 9,939 (89) | **7,434 (68)** | |
 
-1. The ground asks first what lies at a place and works out only that: 8,580 to 6,022.
-2. The sand works out a strand, a shell or a wave's line only where one lies: 6,022 to 3,327.
+1. The ground asks first what lies at a place and works out only that. Every dot of sand had worked out turf, path, rock, reef and the old sand's ridges, then thrown them away.
+2. The sand works out a stick, a shell, a crab's hole or a wave's line only where one lies.
+3. The sea no longer works out the older foam to multiply it by nothing (22 texture reads), nor far gusts near by, a moon's path by day, a wash in the open.
+4. The wash's lace looks only at the holes that can reach a dot.
+
+**The pictures.** Ground: no dot more than 1 of 255 off, the look on and off, dry sand and true wet sand (`--beach home`, crouched and walking). Sea: the same to the bit at the fair sea, sunset, midnight and in a gale; ten dots off looking down. In a wake, from 60 m up and in the old foam the lace differs a little:
+this software driver reads a texture softer when it is given its slopes, and the old shader written so differs alike (0.131 levels for 0.146). A card should draw both alike; nobody has looked on one yet.
+
+## What a weak machine gets by itself
+
+- **First start:** middle detail for everybody. An Apple card, one without its own memory or with under 5,600 MB counts as weak (`CloudsChoice`): light clouds, one sample a pixel with the edge filter, the whole size.
+- **After the first minute**, each 15 s on end over 22 ms of the card's time takes the picture to 85, 75, then 67 in the hundred of each side (`PictureStepped`): 72, 56 and 45 in the hundred of the dots. So at 27 ms (looking down) it still goes to 85, at 45 (fair sea) to 67.
+- **It never goes to low detail by itself.** That leaves on a weak card the soft shade in corners (3.8 ms on the beach by the Mac) and the first drawing of depth it needs (2.6), four shadow squares for two, and grass past 16 m.
+
+**A simple rule that would close what is left:** a card the game counts as weak draws the shade as low detail does. By the Mac's numbers 6 ms on the beach, which would bring looking down to about 21 and the fair sea to about 41, both level with 0.0.13; and it is a milder change than a picture at 67.
+In code, `ShadeByDetail.Apply(drawnBy, Settings.Detail <= 0 || PictureNow.filter)` in `SettingsApplied.Apply`, and the same call where `PictureWatched` changes the rung. In the menu, beside the detail: "lighter shade, for this graphics card". **Not done here:** it changes what one sees (no soft dark in corners), so it is the user's to choose.
+
+## Left
+
+- The wet sand's ragged edge asks six noises at every dot within the wet map's square, dry or not: some 500 sums a dot, about 1 ms looking down. This is not in the counts above for the ground, whose bench has no wet map.
+- The made village's meshes are handed over whole though all of it is behind the eye.
