@@ -277,26 +277,6 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     return max(shaped * 2.0 * lerp(0.6, 1.0, saturate(type + tall + rainSheet)) * body * lerp(1.0, GatherDense, gather * type * (1.0 - deck)), sheets) * boost;
 }
 
-float HeapsDensity(float3 p, float dist, float thin, out float local, out float storm)
-{
-    StormHere body = (StormHere)0;
-    body.kept = 1.0;
-    [branch] if (_StormAfarWay.w > 0.0 && _CloudFluff > 0.0 && !FairHere) body = StormBodyAt(p, dist);
-    local = body.local;
-    storm = body.storm;
-    float thick = body.thick;
-    FairFound = false;
-    [branch] if (body.kept > 0.0)
-    {
-        float localOfMap, stormOfMap, map = HeapsOfMap(p, dist, thin, body.kept, localOfMap, stormOfMap);
-        [flatten] if (map >= thick)
-        {
-            local = localOfMap;
-            storm = stormOfMap;
-        }
-        thick = max(thick, map);
-    }
-    return thick;
-}
+#include "HeapsAndBodies.hlsl"
 
 #endif
