@@ -16,8 +16,8 @@ the lighter clouds on weaker machines?": "Yea do that"). What it left off, D66 t
     over to the light ones by itself, once, and keeps them (`CloudsWatched`). The menu is over both: low detail is always light,
     high always full.
   - **Under the light clouds a second net** (2026-12-24, #1647): a card that still takes over 22 ms of its own a picture for 15 seconds
-    first gives up the four samples a pixel for URP's edge filter (a weak card, every Apple one, begins there: in a real build on the
-    M2 Pro the samples cost 14 to 35 ms at sunset), then draws a smaller picture, 85, 75, then 67 in the hundred of each side, spread and sharpened by URP (`PictureStepped`). The menu's
+    first gives up the four samples a pixel for URP's edge filter (a weak card, every Apple one, begins there: in a built game on the
+    M2 Pro the samples cost 7 ms at sunset), then draws a smaller picture, 85, 75, then 67 in the hundred of each side, spread and sharpened by URP (`PictureStepped`). The menu's
     "Picture size" is over it. Words and the menu stay at the screen's size.
   - **A way back:** `-not all-looks` gives the sky and the sea of before, `-not` and a look's name leaves that one out. It is for
     the tools and for a machine that chokes, and is no setting in the menu.
@@ -27,18 +27,23 @@ the lighter clouds on weaker machines?": "Yea do that"). What it left off, D66 t
   - **Not with them:** the beach (`-beach`), the slow sun (`-slow-sun`) and every other part of `-all-new` stay behind their
     switches until the user is asked about each.
 - **Why:** the looks were each judged against the user's own reference pictures and taken together on the sheets of
-  `docs/research/looks/all-looks/`. What held them back was their cost, and the light clouds take that away. A frame on a Mac M2 Pro
-  at 1920x1080, in thousandths of a second (measured 2026-12-23, #1647):
+  `docs/research/looks/all-looks/`. What held them back was their cost, and the light clouds take most of that away. A frame of the built
+  game on a Mac M2 Pro at 1920x1080 with the picture drawn whole, in thousandths of a second (measured 2026-12-24, #1647; the bench's
+  five places):
 
-  | where one stands | two days before | with none of them | everything new, full clouds | everything new, light clouds | **as it is now:** the fourteen looks, light clouds |
-  |---|---|---|---|---|---|
-  | home from the sea, sunset | 45 | 41 | 111 | 43 | **42** |
-  | home from the sea, noon | 41 | 42 | 121 | 56 | **50** |
-  | the beach, looking inland | 48 | 48 | 93 | 55 | **47** |
-  | the beach, looking down | 26 | 28 | 33 | 33 | **29** |
+  | where one stands | as on 21 December: the old sky, full clouds | the old sky, light clouds | **the new sky and sea,** light clouds | everything new, light clouds |
+  |---|---|---|---|---|
+  | a fair sea | 41 | 25 | **43** | 47 |
+  | the sunset from the sea | 54 | 31 | **46** | 52 |
+  | the beach, walking | 42 | 28 | **33** | 42 |
+  | the beach, looking down | 21 | 22 | **28** | 39 |
+  | the village at dusk | 54 | 39 | **47** | 52 |
 
-  "Everything new" is all of `-all-new` beside the looks, the combed high clouds among them. So on this Mac the new sky and sea
-  cost nothing at sunset and on the beach, and 8 at noon over open water. On a PC with an RTX 4080 SUPER the whole frame with
+  So against the game of two days before, the new sky and sea with the light clouds cost this Mac 2 on a fair sea and 7 looking down on the
+  beach, and give back 7 to 9 at sunset, at dusk and walking the beach; against the old sky with the same light clouds they cost 5 to 18.
+  (The table that stood here until 24 December was taken in the Editor, in a weather without clouds over the islands and with the
+  reflection never drawn anew; it said the looks cost nothing at sunset. Before the clouds were marched by a job of the graphics card, the
+  same built game took 78 at sunset.) On a PC with an RTX 4080 SUPER the whole frame with
   everything new takes 4.4 to 8.0 with the full clouds and 4.4 to 7.1 with the light ones. For sixty pictures a second in the
   dearest place the full clouds need 45% of that card and the light ones 30%, which is where the line above comes from.
 - **What follows:**

@@ -343,6 +343,12 @@ public static class Taught
         public Key(int a, int b = 5) => (this.a, this.b) = (a, b);
     }
 
+    static class Oak { public enum Kind { Young, Old } }
+    static class Elm { public enum Kind { Bare, Leafed } }
+
+    static float Stands(Oak.Kind k) => k == Oak.Kind.Old ? 2f : 1f;
+    static float Stands(Elm.Kind k) => k == Elm.Kind.Leafed ? 20f : 10f;
+
     static float Order(float a, float b, Func<float, float> by, float c = 1f) => by(a * 100f + b * 10f + c);
 
     static void Changed(List<float> all)
@@ -366,6 +372,8 @@ public static class Taught
         for (int i = 0; i < 6; i++) table[new Vector2Int(i % 2, i % 3 / 2)] = table.TryGetValue(new Vector2Int(i % 2, i % 3 / 2), out int had) ? had + 1 : i;
         foreach (var p in table) all.Add(p.Key.x * 100 + p.Key.y * 10 + p.Value);
         all.Add(new HashSet<Key> { new(1, 2), new(1, 2), new(2, 1) }.Count);
+        all.Add(Stands(Oak.Kind.Old) + Stands(Elm.Kind.Bare));
+        all.Add(Convert.ToInt32("ff", 16) + "a, b, c".Split(", ", StringSplitOptions.None).Length * 1000);
         var last = new Key(b: Next(), a: Next());
         all.Add(last.a - last.b + new Key(b: 3, a: 1).a * 10 + new Key(7).b * 100);
         var kept = new Dictionary<int, int>();

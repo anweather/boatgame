@@ -8,20 +8,20 @@ public static class ValleyIsleInPlay
 
     public static string Folder => Path.Combine(Application.streamingAssetsPath, "ValleyIsle");
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
     static void Begin()
     {
         string folder = Folder;
-        if (StartPlace.Away) LowWork.Run(() => HandIn(folder));
-        else HandIn(folder);
+        var world = IslandWorld.Current;
+        world.ReadsTheValley(LowWork.First(() => HandIn(world, folder)));
     }
 
-    static void HandIn(string folder)
+    static void HandIn(IslandWorld world, string folder)
     {
         double began = GameClock.WorkerSeconds;
         try
         {
-            var dress = ValleyIsleDress.HandIn(IslandWorld.Current, folder);
+            var dress = ValleyIsleDress.HandIn(world, folder);
             Seconds = (float)(GameClock.WorkerSeconds - began);
             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "VALLEY ISLE handed in: read and dressed ({0}, {1} places) in {2:0.00} s", dress.biome.id, dress.places.Count, Seconds));
         }

@@ -117,6 +117,32 @@ public class SprayThrownTests
         Assert.That(few.summed, Is.LessThan(all.summed));
     }
 
+    static float ShareMoved(bool laid)
+    {
+        RoughSea one = new(4.6f, true), other = new(4.6002f, true);
+        Drawn first = new(), second = new();
+        foreach (var (sea, drawn, strength) in new[] { (one, first, 4.6f), (other, second, 4.6002f) })
+        {
+            var flecks = new SprayFlecks { tornNear = true };
+            if (laid) flecks.LaidFrom(77u);
+            sea.At(3.0);
+            for (int step = 0; step < 60; step++) flecks.Crests(sea, drawn, 0f, new Vector3(4f, 3f, -7f), new Vector3(18f, 0f, 9f), strength, sea.Hs, 0.05f);
+        }
+        int near = 0;
+        foreach (var a in first.specks) if (second.specks.Exists(b => (b.at - a.at).sqrMagnitude < 0.01f)) near++;
+        Assert.That(first.specks.Count, Is.GreaterThan(200));
+        return 1f - near / (float)first.specks.Count;
+    }
+
+    [Test]
+    public void LaidStillASeaAHairOtherwiseMovesNoSpeckButThoseOnItsEdge()
+    {
+        float laid = ShareMoved(true), running = ShareMoved(false);
+        TestContext.Out?.WriteLine($"of the specks {laid:P1} lie elsewhere in a sea a hair stronger when they are laid still, {running:P1} when they run on");
+        Assert.That(laid, Is.LessThan(0.03f));
+        Assert.That(running, Is.GreaterThan(0.2f), "one crest more or less moves every speck thrown after it");
+    }
+
     [Test]
     public void TornSprayIsSmallDropsAndThinRagsSoonGone()
     {

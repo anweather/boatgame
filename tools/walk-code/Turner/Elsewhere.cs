@@ -212,6 +212,7 @@ public sealed partial class Writer
         if (whose == "string" && name == "IsNullOrWhiteSpace") return $"!$trim({Expression(i.Arguments[0].Value)} ?? '', null)";
         if (whose is "float" or "double" && name is "IsPositiveInfinity" or "IsNegativeInfinity") return $"({Expression(i.Arguments[0].Value)} === {(name[2] == 'P' ? "" : "-")}Infinity)";
         if (whose is "float" or "double" or "int" && name is "Parse" or "TryParse") return Read(i, m, whose);
+        if (whose == "System.Convert" && name == "ToInt32" && i.Arguments.Length == 2) return $"$based({Expression(i.Arguments[0].Value)}, {Expression(i.Arguments[1].Value)})";
         if (whose is "float" or "double" && name is "IsNaN") return $"Number.isNaN({Expression(i.Arguments[0].Value)})";
         if (whose is "float" or "double" && name is "IsInfinity") return $"(Math.abs({Expression(i.Arguments[0].Value)}) === Infinity)";
         if (i.Instance == null) return Say(i, m.ToDisplayString());
@@ -285,6 +286,7 @@ public sealed partial class Writer
             ("HashSet", "Add", _) => $"{at}.joins({by[0]})",
             ("Dictionary" or "HashSet", "Remove", "other" or "int" or "string") => $"{at}.delete({by[0]})",
             ("Dictionary" or "HashSet", "Clear", _) => $"{at}.clear()",
+            ("string", "Split", "string other") when i.Arguments[0].Value.ConstantValue is { HasValue: true, Value: string { Length: > 0 } } && i.Arguments[1].Value.ConstantValue is { HasValue: true, Value: 0 } => $"{at}.split({by[0]})",
             ("string", "Split", "char other") when i.Arguments[1].Value.ConstantValue is { HasValue: true, Value: 0 } => $"{at}.split($char({by[0]}))",
             ("string", "Split", "char other") when i.Arguments[1].Value.ConstantValue is { HasValue: true, Value: 1 } => $"{at}.split($char({by[0]})).filter((v) => v)",
             ("string", "Substring", _) => $"$sub({at}, {string.Join(", ", by)})",

@@ -9,7 +9,7 @@ using Microsoft.CodeAnalysis.CSharp;
 string root = Path.GetFullPath(args[0]), to = Path.GetFullPath(args[1]);
 var wanted = args.Skip(2).ToHashSet();
 var clock = Stopwatch.StartNew();
-string scripts = Path.Combine(root, "unity/Assets/Boat/Scripts/"), core = Path.Combine(root, "core/");
+string scripts = Path.GetFullPath(Path.Combine(root, "unity/Assets/Boat/Scripts/")), core = Path.GetFullPath(Path.Combine(root, "core/"));
 var files = Regex.Matches(File.ReadAllText(Path.Combine(core, "GameModules.props")), "Include=\"\\$\\((Game|MSBuildThisFileDirectory)\\)([^\"]+)\"")
     .Select(m => Path.GetFullPath(Path.Combine(m.Groups[1].Value == "Game" ? scripts : core, m.Groups[2].Value))).Where(File.Exists).Distinct().ToArray();
 var reads = new CSharpParseOptions(LanguageVersion.CSharp9, DocumentationMode.None);

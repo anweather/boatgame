@@ -36,19 +36,23 @@ public sealed partial class Writer
 
     static string TypeName(INamedTypeSymbol t) => (t.ContainingType == null ? "" : TypeName(t.ContainingType) + "_") + t.Name + (t.Arity == 0 ? "" : "_of" + t.Arity);
 
-    static string Short(ITypeSymbol t) => t switch
+    static string Short(ITypeSymbol t, bool whole = false) => t switch
     {
-        IArrayTypeSymbol a => Short(a.ElementType) + "s",
-        INamedTypeSymbol { TypeArguments.Length: > 0 } g => g.Name + "Of" + string.Concat(g.TypeArguments.Select(Short)),
+        IArrayTypeSymbol a => Short(a.ElementType, whole) + "s",
+        INamedTypeSymbol { TypeArguments.Length: > 0 } g => g.Name + "Of" + string.Concat(g.TypeArguments.Select(a => Short(a, whole))),
+        INamedTypeSymbol n when whole => TypeName(n),
         _ => t.Name,
     };
 
+    static string Takes(IMethodSymbol m, bool whole) => string.Concat(m.Parameters.Select(p => "_" + Short(p.Type, whole)));
+
     static string Kinds(IMethodSymbol m)
     {
-        int others = 0;
-        for (var t = m.ContainingType; t != null && Reached.Ours(t); t = m.MethodKind == MethodKind.Constructor || m.IsStatic ? null : t.BaseType) others += t.GetMembers(m.Name).OfType<IMethodSymbol>().Count(o => !o.IsImplicitlyDeclared && !(o.IsOverride && !t.IsValueType));
-        bool alone = others <= 1;
-        return alone ? "" : string.Concat(m.Parameters.Select(p => "_" + Short(p.Type))) + (m.Arity == 0 ? "" : "_of" + m.Arity) + (m.MethodKind == MethodKind.Conversion ? "_to_" + Short(m.ReturnType) : "");
+        var others = new List<IMethodSymbol>();
+        for (var t = m.ContainingType; t != null && Reached.Ours(t); t = m.MethodKind == MethodKind.Constructor || m.IsStatic ? null : t.BaseType) others.AddRange(t.GetMembers(m.Name).OfType<IMethodSymbol>().Where(o => !o.IsImplicitlyDeclared && !(o.IsOverride && !t.IsValueType)));
+        if (others.Count <= 1) return "";
+        bool alike = m.MethodKind != MethodKind.Conversion && others.Any(o => !Same(o, m) && o.Arity == m.Arity && Takes(o, false) == Takes(m, false) && Takes(o, true) != Takes(m, true));
+        return Takes(m, alike) + (m.Arity == 0 ? "" : "_of" + m.Arity) + (m.MethodKind == MethodKind.Conversion ? "_to_" + Short(m.ReturnType) : "");
     }
 
     public static string MethodName(IMethodSymbol m) => (m = m.OriginalDefinition).MethodKind == MethodKind.Constructor ? "$new" + Kinds(m) : (m.IsStatic ? TypeName(m.ContainingType) + "_" : "") + m.Name + Kinds(m.IsOverride && Reached.Ours(Reached.First(m)) ? Reached.First(m) : m);

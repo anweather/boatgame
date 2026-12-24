@@ -5,7 +5,7 @@ asks 39.6
 boatplan 36.9
 boats 48.0
 chart 48.4
-city 19.2
+city 20.4
 citykind 0.0
 citykindfaces 100.0
 crossing 79.0
@@ -15,12 +15,12 @@ goals 26.1
 ice 79.7
 islandmaker 57.5
 kit 75.0
-land 60.1
+land 67.3
 landplan 52.0
 legend 54.9
 legendshown 52.8
 life 47.5
-look 65.4
+look 97.6
 materials 74.2
 measure 42.5
 menu 36.7
@@ -28,7 +28,7 @@ meteor 62.3
 net 55.1
 patches 25.9
 paths 100.0
-people 54.8
+people 56.0
 planfaces 100.0
 player 70.9
 save 14.0

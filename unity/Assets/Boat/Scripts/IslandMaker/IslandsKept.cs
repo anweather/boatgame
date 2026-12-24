@@ -12,14 +12,21 @@ public static class IslandsKept
     public const string Extension = ".island";
     const int Magic = 0x4b534c49, Version = 1;
 
-    static string folder, fingerprint;
+    static (string own, string shipped) folders;
+    static string fingerprint;
     static readonly object gate = new();
     static int read, made, refused;
 
     public static string Folder
     {
-        get { lock (gate) return folder; }
-        set { lock (gate) folder = value; }
+        get { lock (gate) return folders.own; }
+        set { lock (gate) folders.own = value; }
+    }
+
+    public static string Shipped
+    {
+        get { lock (gate) return folders.shipped; }
+        set { lock (gate) folders.shipped = value; }
     }
 
     public static string Fingerprint
@@ -116,9 +123,9 @@ public static class IslandsKept
 
     public static (IslandShape shape, IslandSites sites) SettledIn(string at, string print, int worldSeed, int key, IslandRecipe recipe, SiteGrant grant, CityOrder order, out bool wasKept, KeptLand land = null)
     {
-        string path = PathOf(at, print, KeyOf(worldSeed, key, recipe, grant, order, land));
+        string name = KeyOf(worldSeed, key, recipe, grant, order, land), path = PathOf(at, print, name), shipped = PathOf(Shipped, print, name);
         (IslandShape shape, IslandSites sites) kept = default;
-        wasKept = path != null && TryRead(path, print, out kept);
+        wasKept = path != null && TryRead(path, print, out kept) || shipped != null && TryRead(shipped, print, out kept);
         if (wasKept) return kept;
         var shape = IslandMaker.Fitted(recipe, out _);
         shape.kept = land;
