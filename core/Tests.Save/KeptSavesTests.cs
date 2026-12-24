@@ -67,6 +67,34 @@ public class KeptSavesTests
     }
 
     [Test]
+    public void AClockSetBackNeverMakesAnOlderEveningTheNewest()
+    {
+        var store = new MemorySaveStore();
+        DateTime? newest = KeptSaves.Newest(store, Own);
+        Assert.IsNull(newest);
+        void Played(DateTime clock, double world, bool byThePlayer)
+        {
+            newest = KeptSaves.After(newest, clock);
+            var save = new SaveGame { when = newest.Value.ToString("s", System.Globalization.CultureInfo.InvariantCulture), world = world };
+            if (byThePlayer) SaveGame.Write(store, Own, save, Json);
+            else KeptSaves.Keep(store, Json.Write(save));
+        }
+        var night = new DateTime(2026, 10, 25, 2, 40, 0);
+        Played(night, 1, false);
+        Played(night.AddMinutes(10), 2, false);
+        Played(night.AddMinutes(-40), 3, false);
+        Assert.AreEqual(3.0, Read(store, out _), "the hour the clocks go back");
+        Played(night.AddHours(-9), 4, true);
+        Assert.AreEqual(4.0, Read(store, out _), "a flight west, and the player's own");
+        Assert.AreEqual(newest, KeptSaves.Newest(store, Own), "the next start finds the same newest");
+        newest = KeptSaves.Newest(store, Own);
+        Played(new DateTime(2020, 1, 1), 5, false);
+        Assert.AreEqual(5.0, Read(store, out _), "a computer whose clock forgot the year");
+        Played(Now, 6, false);
+        Assert.AreEqual(Now, newest, "a clock that goes on is taken as it is");
+    }
+
+    [Test]
     public void WithNothingKeptTheStartIsAsItWas()
     {
         var store = new MemorySaveStore();

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-// The saves the game keeps by itself (#1730), beside the player's own and never over it: the newest under a name of its own and the two before it, each put whole and only then moved into place, so a game ended at any moment leaves at least the one before. What the start goes on from is the newest of them all, the player's own and its backup among them (Read), and one that will not read falls back to the one before; one from a newer game is never read past, nor pushed out (it is set aside, as SaveGame.Write does). What Load says of each is here too, in plain words (Rows).
+// The saves the game keeps by itself (#1730), beside the player's own and never over it: the newest under a name of its own and the two before it, each put whole and only then moved into place, so a game ended at any moment leaves at least the one before. What the start goes on from is the newest of them all, the player's own and its backup among them (Read), and one that will not read falls back to the one before; one from a newer game is never read past, nor pushed out (it is set aside, as SaveGame.Write does). A new one is always said to be made after the newest there is (After), so a clock set back, an hour in autumn or a flight west never makes an older evening the newest. What Load says of each is here too, in plain words (Rows).
 public static class KeptSaves
 {
     public static readonly string[] Names = { "kept.json", "kept.2.json", "kept.3.json" };
@@ -77,6 +77,16 @@ public static class KeptSaves
         foreach (string name in Names) Add(name, false);
         return all;
     }
+
+    public static DateTime? Newest(ISaveStore store, string own)
+    {
+        DateTime? newest = null;
+        foreach (var held in Of(store, own, true))
+            if (held.Dated && (newest == null || held.at > newest)) newest = held.at;
+        return newest;
+    }
+
+    public static DateTime After(DateTime? newest, DateTime now) => newest is { } before && before >= now ? before.AddSeconds(1) : now;
 
     public static List<Held> All(ISaveStore store, string own)
     {
