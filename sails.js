@@ -214,7 +214,7 @@ const $sorts = (a, less, items = null, from = 0, n = a.length) => {
   if (n > 1) sort(at, n, 2 * (32 - Math.clz32(n)));
 };
 class Aboard {
-  constructor() { this.alike = new Alike(); this.ashore = true; this.follows = false; this.haul = 0; this.late = 0; this.oarPort = 0; this.oarStarboard = 0; this.owed = 0; this.ownSheet = false; this.said = null; this.sail = null; this.sailors = $made(4, () => null); this.she = null; this.sheetWanted = (-1); this.squall = null; this.steer = 0; }
+  constructor() { this.alike = new Alike(); this.ashore = true; this.follows = false; this.haul = 0; this.late = 0; this.oarPort = 0; this.oarStarboard = 0; this.owed = 0; this.ownSheet = false; this.rowsHard = 0; this.rowsTo = 0; this.said = null; this.sail = null; this.sailors = $made(4, () => null); this.she = null; this.sheetWanted = (-1); this.squall = null; this.steer = 0; }
   $new(told) { { (this.she = Afloat_Told_Singles(told));
 (this.sail = new SailSeen().$new(this.she.boat.design));
 (this.said = $made((32 + Math.imul(475, 3) | 0), () => 0));
@@ -239,6 +239,7 @@ let n = 0;
 { while ((((this.owed >= 0.02500000037252903) && (n < 24)))) { let still = (((this.she.boat.time - this.alike.settled) < 0.1599999964237213) ? 1 : 0);
 let push = (this.follows ? $f(this.she.steerHeard * still) : this.steer);
 let hauls = ((this.follows && !this.ownSheet) ? $f(this.she.haulHeard * still) : this.haul);
+this.RowsRound();
 for (let s of this.sailors) { { if ((s == null)) { continue;
 }(s.Steer = (s.HasTiller ? push : 0));
 (s.OarPort = ((s === $at(this.sailors, 0)) ? this.oarPort : 0));
@@ -271,6 +272,20 @@ $put(this.said, (at + 2 | 0), v$z);
 }
   Rows(ahead, turn) { { (this.oarPort = Mathf_Clamp_Single_Single_Single($f(ahead + turn), (-1), 1));
 (this.oarStarboard = Mathf_Clamp_Single_Single_Single($f(ahead + (-turn)), (-1), 1));
+(this.rowsHard = 0);
+}
+}
+  RowsRound() { let $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33, $34, $35, $36, $37; { if ((this.rowsHard <= 0)) { return;
+}OarsInHand_Toward$($f(this.rowsTo - ($1 = this.she.boat, $f($f(Math.atan2(($2 = $1.body.rotation, $3 = $2.w, $4 = $2.x, $5 = $2.y, $6 = $2.z, $7 = $f($4 * 2), $8 = $f($5 * 2), $9 = $f($6 * 2), $10 = $f($4 * $7), $11 = $f($5 * $8), $12 = $f($6 * $9), $13 = $f($4 * $8), $14 = $f($4 * $9), $15 = $f($5 * $9), $16 = $f($3 * $7), $17 = $f($3 * $8), $18 = $f($3 * $9), $f($f($f($f(1 - $f($11 + $12)) * 0) + $f($f($13 - $18) * 0)) + $f($f($14 + $17) * 1))), ($19 = $1.body.rotation, $20 = $19.w, $21 = $19.x, $22 = $19.y, $23 = $19.z, $24 = $f($21 * 2), $25 = $f($22 * 2), $26 = $f($23 * 2), $27 = $f($21 * $24), $28 = $f($22 * $25), $29 = $f($23 * $26), $30 = $f($21 * $25), $31 = $f($21 * $26), $32 = $f($22 * $26), $33 = $f($20 * $24), $34 = $f($20 * $25), $35 = $f($20 * $26), $f($f($f($f($31 - $34) * 0) + $f($f($32 + $33) * 0)) + $f($f(1 - $f($27 + $28)) * 1))))) * 57.295780181884766))), $f(this.she.boat.body.angularVelocity.y * 57.295780181884766), this.rowsHard), $36 = $r[0], $37 = $r[1];
+let oars$x = $36, oars$y = $37;
+(this.oarPort = oars$x);
+(this.oarStarboard = oars$y);
+}
+}
+  RowsTo(yaw, hard) { { (this.rowsTo = yaw);
+(this.rowsHard = hard);
+if ((hard > 0)) { return;
+}(this.oarPort = (this.oarStarboard = 0));
 }
 }
   Say(dt) { let $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30; { let body = this.she.boat.body;
@@ -1460,19 +1475,24 @@ if ((tall <= 0.0010000000474974513)) { return ((seaHeightAt(new Vector3(bottom$x
 }
 }
 class FirstSquall {
-  constructor() { this.breeze = 0; this.dock = new Vector2(); this.due = true; this.first = new WeatherHere_FirstBreeze(); this.over = false; this.patch = NaN; this.patchPlace = new Vector2(); this.place = new Vector2(); this.said = $made(14, () => 0); }
+  constructor() { this.breeze = 0; this.dock = new Vector2(); this.due = true; this.first = new WeatherHere_FirstBreeze(); this.gustPlace = new Vector2(); this.over = false; this.place = new Vector2(); this.said = $made(18, () => 0); }
   $new(she, dockX, dockZ) { let $1, $2, $3; { $1 = this.dock, $1.x = dockX, $1.y = dockZ;
 (this.breeze = she.weather.windStrength);
 $2 = she.weather.windToward, $3 = this.first.toward, $3.x = $2.x, $3.y = $2.y;
-(this.first.gustStrikes = NaN);
+(this.first.strength = this.breeze);
+(this.first.gustStrength = 5);
+(this.first.gustLeaves = 0.5);
+(this.first.gustStrikes = (this.first.smallGust = NaN));
+(this.first.warns = true);
 she.boat.Fit(0);
 }
 return this; }
-  Say(she) { let $1, $2; { if (this.due) { if (!Number.isNaN(this.patch)) { this.SayPatch(she);
-}return;
-}
-let s = ($1 = this.place, WeatherHereNow_SquallOf$(she.boat.time, this.first.$copy(), $1.x, $1.y));
-let since = (she.boat.time - this.first.gustStrikes);
+  Say(she) { let $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18; { let time = she.boat.time;
+if ((this.due && Number.isNaN(this.first.smallGust))) { return;
+}this.first.Told$(), $1 = $r[0], $2 = $r[1], $3 = $r[2];
+let told$gust = $1, told$strength = $2, told$strikes = $3;
+let s = (this.due ? ($4 = this.gustPlace, $5 = this.first.toward, SquallSigns_SmallGust$(time, told$gust, told$strength, told$strikes, $4.x, $4.y, $5.x, $5.y)) : ($6 = this.place, WeatherHereNow_SquallOf$(time, this.first.$copy(), $6.x, $6.y)));
+let since = (this.due ? (-1000) : (time - this.first.gustStrikes));
 $put(this.said, 0, 1);
 $put(this.said, 1, $f(since));
 $put(this.said, 2, s.at.x);
@@ -1483,40 +1503,30 @@ $put(this.said, 6, s.way.x);
 $put(this.said, 7, s.way.y);
 $put(this.said, 8, s.way.z);
 $put(this.said, 9, s.way.w);
-$put(this.said, 10, ((((!false && (5 >= 4)) && (since >= 0)) && (since < 0.5)) ? 1 : 0));
+$put(this.said, 10, ((!this.due && (((!false && (5 >= 4)) && (since >= 0)) && (since < 0.5))) ? 1 : 0));
+$put(this.said, 11, ($7 = $f($f(she.boat.step.MastStrain - 0.550000011920929) / 0.3999999761581421), (($7 < 0) ? 0 : (($7 > 1) ? 1 : $7))));
 $put(this.said, 12, (she.boat.step.MastBroken ? 1 : 0));
-$put(this.said, 11, ($2 = $f($f(she.boat.step.MastStrain - 0.550000011920929) / 0.3999999761581421), (($2 < 0) ? 0 : (($2 > 1) ? 1 : $2))));
+$put(this.said, 13, (Number.isNaN(this.first.smallGust) ? (-1000) : $f((time - this.first.smallGust))));
+$put(this.said, 14, SquallSigns_Light$(time, told$gust, told$strength, told$strikes));
+$put(this.said, 15, ($8 = (Number.isNaN(told$strikes) ? (-Infinity) : $f((time - told$strikes))), ((($8 < (-5)) || ($8 > 0.5)) ? 0 : $f($f(($9 = Mathf_Clamp01($f($f($8 + 5) / 2.5)), $10 = Mathf_Clamp01($9), $11 = $f($f($f($f((-2) * $10) * $10) * $10) + $f($f(3 * $10) * $10)), $f($f(1 * $11) + $f(0 * $f(1 - $11)))) * $f(1 - ($12 = Mathf_Clamp01($f($8 / 0.5)), $13 = Mathf_Clamp01($12), $14 = $f($f($f($f((-2) * $13) * $13) * $13) + $f($f(3 * $13) * $13)), $f($f(1 * $14) + $f(0 * $f(1 - $14)))))) * Mathf_Clamp01($f($f(told$strength - 2) / 3))))));
+$put(this.said, 16, SquallSigns_RibbonPulled$(time, told$gust, told$strength, told$strikes, ($15 = she.boat.step.Sail.ApparentWind, $16 = $15.x, $17 = $15.y, $18 = $15.z, $f(Math.sqrt($f($f($f($16 * $16) + $f($17 * $17)) + $f($18 * $18)))))));
+$put(this.said, 17, SquallSigns_Heard$(time, told$gust, told$strength, told$strikes));
 }
 }
-  SayPatch(she) { let $1, $2, $3; { let since = $f((she.boat.time - this.patch));
-let shown = $f((((-5) !== (-4)) ? Mathf_Clamp01($f($f(since - (-5)) / $f((-4) - (-5)))) : 0) * ((15 !== 11) ? Mathf_Clamp01($f($f(since - 15) / $f(11 - 15))) : 0));
-this.first.toward.normalized$(), $1 = $r[0], $2 = $r[1];
-let way$x = $1, way$y = $2;
-$put(this.said, 0, 1);
-$put(this.said, 1, (-1000));
-$put(this.said, 2, this.patchPlace.x);
-$put(this.said, 3, this.patchPlace.y);
-$put(this.said, 4, $f((-since) * 14));
-$put(this.said, 5, $f(shown * 1.350000023841858));
-$put(this.said, 6, way$x);
-$put(this.said, 7, way$y);
-$put(this.said, 8, 42);
-$put(this.said, 9, 34);
-$put(this.said, 11, ($3 = $f($f(she.boat.step.MastStrain - 0.550000011920929) / 0.3999999761581421), (($3 < 0) ? 0 : (($3 > 1) ? 1 : $3))));
-$put(this.said, 13, since);
-}
-}
-  Step(she) { let $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14; { let sail = she.boat.step.Sail;
+  Step(she) { let $1, $2, $3, $4, $5, $6; { let sail = she.boat.step.Sail;
 if (she.boat.step.MastBroken) { (sail.set = ($1 = sail.set, ((Math.abs($f(0.2199999988079071 - $1)) <= 0.012500000186264515) ? 0.2199999988079071 : $f($1 + $f((($f(0.2199999988079071 - $1) >= 0) ? 1 : (-1)) * 0.012500000186264515)))));
 }if (this.over) { return;
 }let body = she.boat.body;
 let at$x = body.position.x, at$y = body.position.z;
-if (((((this.due && Number.isNaN(this.patch)) && (she.leg === 0)) && !she.boat.step.tied) && (($2 = this.dock, $3 = $f(at$x - $2.x), $4 = $f(at$y - $2.y), $f(Math.sqrt($f($f($3 * $3) + $f($4 * $4))))) < 240))) { (this.patch = (she.boat.time + 5));
-$5 = this.patchPlace, $5.x = $f(at$x + $f(body.velocity.x * 5)), $5.y = $f(at$y + $f(body.velocity.z * 5));
+let going$x = body.velocity.x, going$y = body.velocity.z;
+let far = ($2 = this.dock, $3 = $f(at$x - $2.x), $4 = $f(at$y - $2.y), $f(Math.sqrt($f($f($3 * $3) + $f($4 * $4)))));
+if (((this.due && (she.leg === 0)) && !she.boat.step.tied)) { if ((Number.isNaN(this.first.smallGust) && (far < 240))) { (this.first.smallGust = (she.boat.time + 5));
+$5 = this.gustPlace, $5.x = $f(at$x + $f(going$x * 5)), $5.y = $f(at$y + $f(going$y * 5));
 }
-if ((((this.due && (she.leg === 0)) && !she.boat.step.tied) && (($6 = this.dock, $7 = $f(at$x - $6.x), $8 = $f(at$y - $6.y), $f(Math.sqrt($f($f($7 * $7) + $f($8 * $8))))) < 120))) { (this.due = false);
+if ((far < 120)) { (this.due = false);
 (this.first.gustStrikes = (she.boat.time + 8));
-$9 = body.velocity.x, $10 = body.velocity.z, $11 = this.place, $11.x = $f(at$x + $f($9 * 8)), $11.y = $f(at$y + $f($10 * 8));
+$6 = this.place, $6.x = $f(at$x + $f(going$x * 8)), $6.y = $f(at$y + $f(going$y * 8));
+}
 }
 if (((!this.due && she.boat.step.tied) && (she.boat.time > (this.first.gustStrikes + 30)))) { (this.over = true);
 (she.weather.windStrength = this.breeze);
@@ -1524,9 +1534,8 @@ return;
 }
 let since = (she.boat.time - this.first.gustStrikes);
 if (((((since >= 3) && (since < 4)) && !she.boat.step.MastBroken) && !she.boat.step.Sail.SheetParted)) { she.boat.step.BreakMast();
-}if (!this.due) { (she.weather.windStrength = ((since < 0) ? $f(this.breeze * $f(1 + $f($f(0.30000001192092896 - 1) * Mathf_Clamp01((((-6) !== (-4)) ? Mathf_Clamp01($f($f($f(since) - (-6)) / $f((-4) - (-6)))) : 0))))) : StartingWind_Strength(she.boat.time, this.first.gustStrikes, $f(this.breeze * 0.30000001192092896), 5, 1.6666666269302368, true)));
-} else { if (!Number.isNaN(this.patch)) { (she.weather.windStrength = $f(this.breeze * ($12 = $f((she.boat.time - this.patch)), $f(1 + $f($f(1.7000000476837158 - 1) * Mathf_Clamp01(($13 = $f($12 / 0.5), $14 = $f($f(3 - $12) / 0.5), (($13 < $14) ? $13 : $14))))))));
-}}}
+}if ((!this.due || !Number.isNaN(this.first.smallGust))) { (she.weather.windStrength = WeatherHere_BreezeNow(she.boat.time, this.first.$copy(), true));
+}}
 }
 }
 class HullWater {
@@ -2450,12 +2459,13 @@ let across = ($1 = sail.Force, $2 = boat.body.rotation, $3 = $2.w, $4 = $2.x, $5
 if ((Math.abs(right$z) > 0.20000000298023224)) { (this.ahead = ((right$z > 0) ? 1 : (-1)));
 }let side = ((this.fill >= 0) ? 1 : (-1));
 this.hang.Even(this.wide, $f(this.tall * ($24 = sail.set, (($24 > 0.019999999552965164) ? $24 : 0.019999999552965164))), 0.4000000059604645, $f(this.ahead * 0.17999999225139618), 0, 0.07000000029802322);
+(this.hang.tuck = $f(1.7000000476837158 * sail.set));
 SailShape_Shape_Vector3s_Boolean_Single_Single_Single_Single_Hang_Boolean_Single(this.points, true, this.fill, this.shiver, Mathf_Clamp01($f(($25 = sail.ApparentWind, $26 = $25.x, $27 = $25.y, $28 = $25.z, $f(Math.sqrt($f($f($f($26 * $26) + $f($27 * $27)) + $f($28 * $28))))) / 12)), beat, this.hang, ($f(side * this.ahead) < 0), 0.6000000238418579);
 }
 }
 }
 class SailShape_Hang {
-  constructor() { this.back = Infinity; this.clear = $made(19, () => 0); this.luff = 0; this.wide = $made(19, () => 0); this.y = $made(19, () => 0); }
+  constructor() { this.back = Infinity; this.clear = $made(19, () => 0); this.luff = 0; this.tuck = 0; this.wide = $made(19, () => 0); this.y = $made(19, () => 0); }
   Even(wide, tall, foot, clear, luff, back) { { { let j = 0;
 for (; (j <= 18); (j = (j + 1 | 0))) { $put(this.y, j, $f(foot + $f($f(tall * $f(j)) / 18)));
 $put(this.wide, j, wide);
@@ -3126,6 +3136,11 @@ return;
 }
 }
 }
+class SquallSigns_Told {
+  constructor(gust = 0, strength = 0, strikes = 0) { this.gust = gust; this.strength = strength; this.strikes = strikes; }
+  $copy() { return new SquallSigns_Told(this.gust, this.strength, this.strikes); }
+  $set(o) { this.gust = o.gust; this.strength = o.strength; this.strikes = o.strikes; }
+}
 class StormSwell {
   constructor() { this.bands = $made(6, () => new StormSwell_BandAt()); this.count = 0; this.lees = $made(3, () => null); this.swells = $made(3, () => new StormSwell_Swell()); }
   Share(tag, world) { return this.Share$(tag, world.x, world.y); }
@@ -3291,9 +3306,14 @@ return this; }
 }
 }
 class WeatherHere_FirstBreeze {
-  constructor() { this.gustStrikes = 0; this.toward = new Vector2(); }
-  $copy() { const o = new WeatherHere_FirstBreeze(); o.gustStrikes = this.gustStrikes; o.toward = $copy(this.toward); return o; }
-  $set(o) { this.gustStrikes = o.gustStrikes; this.toward = $copy(o.toward); }
+  constructor() { this.gustLeaves = 0; this.gustStrength = 0; this.gustStrikes = 0; this.smallGust = 0; this.strength = 0; this.toward = new Vector2(); this.warns = false; }
+  $copy() { const o = new WeatherHere_FirstBreeze(); o.gustLeaves = this.gustLeaves; o.gustStrength = this.gustStrength; o.gustStrikes = this.gustStrikes; o.smallGust = this.smallGust; o.strength = this.strength; o.toward = $copy(this.toward); o.warns = this.warns; return o; }
+  $set(o) { this.gustLeaves = o.gustLeaves; this.gustStrength = o.gustStrength; this.gustStrikes = o.gustStrikes; this.smallGust = o.smallGust; this.strength = o.strength; this.toward = $copy(o.toward); this.warns = o.warns; }
+  get Told() { this.Told$(); return new SquallSigns_Told($r[0], $r[1], $r[2]); }
+  Told$() { let $1, $2, $3, $4, $5, $6, $7, $8; { (this.warns ? ($5 = ($4 = new SquallSigns_Told(), ($4.strikes = this.gustStrikes), ($4.gust = this.smallGust), ($4.strength = this.gustStrength), $4), $1 = $5.gust, $2 = $5.strength, $3 = $5.strikes) : (SquallSigns_Told_get_None$(), $6 = $r[0], $7 = $r[1], $8 = $r[2], $1 = $6, $2 = $7, $3 = $8)), $r[0] = $1, $r[1] = $2, $r[2] = $3;
+return;
+}
+}
 }
 class WeatherHereNow {
   constructor() { }
@@ -3775,12 +3795,6 @@ let keel = (Math.abs(z) <= $f($f(d.length * 0.5) * d.keelLength));
 return (((hull > 0) && keel) ? $f(hull + d.keelDepth) : hull);
 }
 }
-function FirstSquall_Hangs(since) { { return $f(1 + $f($f(0.30000001192092896 - 1) * Mathf_Clamp01((((-6) !== (-4)) ? Mathf_Clamp01($f($f(since - (-6)) / $f((-4) - (-6)))) : 0))));
-}
-}
-function FirstSquall_Shoves(since) { let $1, $2; { return $f(1 + $f($f(1.7000000476837158 - 1) * Mathf_Clamp01(($1 = $f(since / 0.5), $2 = $f($f(3 - since) / 0.5), (($1 < $2) ? $1 : $2)))));
-}
-}
 function HerWord_Of(she) { let $1, $2, $3, $4, $5, $6, $7, $8; { let w = $made(26, () => 0);
 let body = she.boat.body;
 let step = she.boat.step;
@@ -4057,6 +4071,20 @@ return $f(1 - Mathf_Clamp01($f($f(wind - $at(speeds, 3)) / $f($at(speeds, 4) - $
 function Oars_WheelShare(speed) { { return $f(1 - Mathf_Clamp01($f($f(speed * speed) / 4)));
 }
 }
+function OarsInHand_Toward(off, spin, hard) { OarsInHand_Toward$(off, spin, hard); return new Vector2($r[0], $r[1]); }
+function OarsInHand_Toward$(off, spin, hard) { let $1, $2; { (hard = Mathf_Clamp01(hard));
+if ((hard < 0.11999999731779099)) { $r[0] = 0, $r[1] = 0;
+return;
+}(off = Mathf_DeltaAngle(0, off));
+let back = (Math.abs(off) > 150);
+if (back) { (off = Mathf_DeltaAngle(180, off));
+}let turn = Mathf_Clamp_Single_Single_Single($f($f(off * 0.02199999988079071) - $f(spin * 0.029999999329447746)), (-0.8999999761581421), 0.8999999761581421);
+let ahead = (back ? (-1) : Mathf_Clamp01($f(1 - $f(Math.abs(off) / 70))));
+let most = ($1 = $f(Math.abs(ahead) + Math.abs(turn)), ((1 > $1) ? 1 : $1));
+$2 = $f(hard / most), $r[0] = $f($f(ahead + turn) * $2), $r[1] = $f($f(ahead - turn) * $2);
+return;
+}
+}
 function SailShape_Braced(boom, square, heldOff) { { if (!square) { return boom;
 }let most = $f(90 - heldOff);
 return ((Math.abs(boom) >= most) ? boom : ((boom < 0) ? (-most) : most));
@@ -4113,7 +4141,12 @@ if (aback) { let off = Math.abs($f($f(2 * u) - 1));
 (x = $f(x * $f(Mathf_Clamp01($f(off * 2.4000000953674316)) * $f(0.6000000238418579 + $f(0.4000000059604645 * off)))));
 }
 if ((square && (clear !== 0))) { (x = $f(ahead * ($4 = $f(ahead * x), $5 = (-hang.back), (($4 > $5) ? $4 : $5))));
-}$6 = $f(x + clear), $7 = $f($f($at(hang.y, j) - droop) + lift), $8 = $f((-hang.luff) - $f($f(rowWide * along) * drawn)), $9 = $at(points, (Math.imul(j, 25) + i | 0)), $9.x = $6, $9.y = $7, $9.z = $8;
+}if ((square && (hang.tuck > 0))) { let off = $f($f(2 * u) - 1);
+let tucked = $f($f($f(1 - $f(off * off)) * $f(1 - v)) * $f(Math.sqrt($f(1 - v))));
+(lift = $f(lift + $f(hang.tuck * tucked)));
+(x = $f(x + $f($f($f($f(ahead * 0.04500000178813934) * hang.tuck) * tucked) * $f(1 + $f(Math.sin($f($f($f(u * 24) * 3.1415927410125732) * 0.5)))))));
+}
+$6 = $f(x + clear), $7 = $f($f($at(hang.y, j) - droop) + lift), $8 = $f((-hang.luff) - $f($f(rowWide * along) * drawn)), $9 = $at(points, (Math.imul(j, 25) + i | 0)), $9.x = $6, $9.y = $7, $9.z = $8;
 }
 }
 }
@@ -4356,6 +4389,82 @@ function SkyFaces_get_Plan() { { return (SkyFaces_plan ?? $throw("InvalidOperati
 }
 }
 function SkyFaces_get_PlanFilled() { { return (SkyFaces_plan != null);
+}
+}
+function SquallSigns_Breath(time, t) { return SquallSigns_Breath$(time, t.gust, t.strength, t.strikes); }
+function SquallSigns_Breath$(time, t$gust, t$strength, t$strikes) { let $1, $2, $3; { let size = Mathf_Clamp01($f($f(t$strength - 2) / 3));
+let since = (Number.isNaN(t$strikes) ? (-Infinity) : $f((time - t$strikes)));
+if ((since > (-6))) { return $f(1 + $f($f($f(1 + $f($f(0.30000001192092896 - 1) * Mathf_Clamp01((((-6) !== (-4)) ? Mathf_Clamp01($f($f(((since < 0) ? since : 0) - (-6)) / $f((-4) - (-6)))) : 0)))) - 1) * Mathf_Clamp01(size)));
+}return $f(1 + $f($f(($1 = (Number.isNaN(t$gust) ? (-Infinity) : $f((time - t$gust))), ((($1 <= 0) || ($1 >= 3)) ? 1 : $f(1 + $f($f(1.7000000476837158 - 1) * Mathf_Clamp01(($2 = $f($1 / 0.5), $3 = $f($f(3 - $1) / 0.5), (($2 < $3) ? $2 : $3))))))) - 1) * Mathf_Clamp01(size)));
+}
+}
+function SquallSigns_GustComes(fromTheDock) { { return (fromTheDock < 240);
+}
+}
+function SquallSigns_GustSeen(time, t) { return SquallSigns_GustSeen$(time, t.gust, t.strength, t.strikes); }
+function SquallSigns_GustSeen$(time, t$gust, t$strength, t$strikes) { { let before = (Number.isNaN(t$gust) ? (-Infinity) : $f((time - t$gust)));
+return (((before > (-5)) && (before < 15)) && ((Number.isNaN(t$strikes) ? (-Infinity) : $f((time - t$strikes))) < (-8)));
+}
+}
+function SquallSigns_Hangs(since) { { return $f(1 + $f($f(0.30000001192092896 - 1) * Mathf_Clamp01((((-6) !== (-4)) ? Mathf_Clamp01($f($f(since - (-6)) / $f((-4) - (-6)))) : 0))));
+}
+}
+function SquallSigns_Heard(time, t) { return SquallSigns_Heard$(time, t.gust, t.strength, t.strikes); }
+function SquallSigns_Heard$(time, t$gust, t$strength, t$strikes) { { let since = (Number.isNaN(t$strikes) ? (-Infinity) : $f((time - t$strikes)));
+let before = (Number.isNaN(t$gust) ? (-Infinity) : $f((time - t$gust)));
+let coming = 0;
+if (((since > (-7)) && (since < 4))) { (coming = ((since < 0) ? $f($f(since + 7) / 7) : 1));
+} else { if (((before > (-7)) && (before < 3))) { (coming = $f(0.6000000238418579 * ((before < 0) ? $f($f(before + 7) / 7) : $f(1 - $f(before / 3)))));
+}}return $f($f(coming * coming) * Mathf_Clamp01($f($f(t$strength - 2) / 3)));
+}
+}
+function SquallSigns_Light(time, t) { return SquallSigns_Light$(time, t.gust, t.strength, t.strikes); }
+function SquallSigns_Light$(time, t$gust, t$strength, t$strikes) { let $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12; { let since = (Number.isNaN(t$strikes) ? (-Infinity) : $f((time - t$strikes)));
+let before = (Number.isNaN(t$gust) ? (-Infinity) : $f((time - t$gust)));
+let dims = 0;
+if (((since > (-8)) && (since < 20))) { (dims = $f($f(0.6000000238418579 * ($1 = Mathf_Clamp01($f($f(since + 8) / 5)), $2 = Mathf_Clamp01($1), $3 = $f($f($f($f((-2) * $2) * $2) * $2) + $f($f(3 * $2) * $2)), $f($f(1 * $3) + $f(0 * $f(1 - $3))))) * $f(1 - ($4 = Mathf_Clamp01($f($f(since - 6) / 14)), $5 = Mathf_Clamp01($4), $6 = $f($f($f($f((-2) * $5) * $5) * $5) + $f($f(3 * $5) * $5)), $f($f(1 * $6) + $f(0 * $f(1 - $6)))))));
+} else { if (((before > (-1.5)) && (before < 3.5))) { (dims = $f($f(0.3199999928474426 * ($7 = Mathf_Clamp01($f($f(before + 1.5) / 1.5)), $8 = Mathf_Clamp01($7), $9 = $f($f($f($f((-2) * $8) * $8) * $8) + $f($f(3 * $8) * $8)), $f($f(1 * $9) + $f(0 * $f(1 - $9))))) * $f(1 - ($10 = Mathf_Clamp01($f($f(before - 2) / 1.5)), $11 = Mathf_Clamp01($10), $12 = $f($f($f($f((-2) * $11) * $11) * $11) + $f($f(3 * $11) * $11)), $f($f(1 * $12) + $f(0 * $f(1 - $12)))))));
+}}return $f(1 - $f(dims * Mathf_Clamp01($f($f(t$strength - 2) / 3))));
+}
+}
+function SquallSigns_RibbonBack(time, t) { return SquallSigns_RibbonBack$(time, t.gust, t.strength, t.strikes); }
+function SquallSigns_RibbonBack$(time, t$gust, t$strength, t$strikes) { let $1, $2, $3, $4, $5, $6; { let since = (Number.isNaN(t$strikes) ? (-Infinity) : $f((time - t$strikes)));
+return (((since < (-5)) || (since > 0.5)) ? 0 : $f($f(($1 = Mathf_Clamp01($f($f(since + 5) / 2.5)), $2 = Mathf_Clamp01($1), $3 = $f($f($f($f((-2) * $2) * $2) * $2) + $f($f(3 * $2) * $2)), $f($f(1 * $3) + $f(0 * $f(1 - $3)))) * $f(1 - ($4 = Mathf_Clamp01($f(since / 0.5)), $5 = Mathf_Clamp01($4), $6 = $f($f($f($f((-2) * $5) * $5) * $5) + $f($f(3 * $5) * $5)), $f($f(1 * $6) + $f(0 * $f(1 - $6)))))) * Mathf_Clamp01($f($f(t$strength - 2) / 3))));
+}
+}
+function SquallSigns_RibbonPulled(time, t, wind) { return SquallSigns_RibbonPulled$(time, t.gust, t.strength, t.strikes, wind); }
+function SquallSigns_RibbonPulled$(time, t$gust, t$strength, t$strikes, wind) { let $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12; { let since = (Number.isNaN(t$strikes) ? (-Infinity) : $f((time - t$strikes)));
+let before = (Number.isNaN(t$gust) ? (-Infinity) : $f((time - t$gust)));
+let pulled = ((0.5 !== 9) ? Mathf_Clamp01($f($f(wind - 0.5) / $f(9 - 0.5))) : 0);
+if (((since > (-6)) && (since <= 0))) { (pulled = $f(pulled + $f($f($f(0.05000000074505806 + $f($f(0.75 - 0.05000000074505806) * Mathf_Clamp01(($1 = (Number.isNaN(t$strikes) ? (-Infinity) : $f((time - t$strikes))), ((($1 < (-5)) || ($1 > 0.5)) ? 0 : $f($f(($2 = Mathf_Clamp01($f($f($1 + 5) / 2.5)), $3 = Mathf_Clamp01($2), $4 = $f($f($f($f((-2) * $3) * $3) * $3) + $f($f(3 * $3) * $3)), $f($f(1 * $4) + $f(0 * $f(1 - $4)))) * $f(1 - ($5 = Mathf_Clamp01($f($1 / 0.5)), $6 = Mathf_Clamp01($5), $7 = $f($f($f($f((-2) * $6) * $6) * $6) + $f($f(3 * $6) * $6)), $f($f(1 * $7) + $f(0 * $f(1 - $7)))))) * Mathf_Clamp01($f($f(t$strength - 2) / 3)))))))) - pulled) * Mathf_Clamp01($f(Mathf_Clamp01($f($f(t$strength - 2) / 3)) * ($8 = Mathf_Clamp01($f($f(since + 6) / 0.800000011920929)), $9 = Mathf_Clamp01($8), $10 = $f($f($f($f((-2) * $9) * $9) * $9) + $f($f(3 * $9) * $9)), $f($f(1 * $10) + $f(0 * $f(1 - $10)))))))));
+} else { if (((before > 0) && (before < 3))) { (pulled = $f(pulled + $f($f(1 - pulled) * Mathf_Clamp01($f($f(Mathf_Clamp01($f($f(t$strength - 2) / 3)) * $f((((before <= 0) || (before >= 3)) ? 1 : $f(1 + $f($f(1.7000000476837158 - 1) * Mathf_Clamp01(($11 = $f(before / 0.5), $12 = $f($f(3 - before) / 0.5), (($11 < $12) ? $11 : $12)))))) - 1)) / 0.7000000476837158)))));
+}}return pulled;
+}
+}
+function SquallSigns_Shoves(since) { let $1, $2; { return (((since <= 0) || (since >= 3)) ? 1 : $f(1 + $f($f(1.7000000476837158 - 1) * Mathf_Clamp01(($1 = $f(since / 0.5), $2 = $f($f(3 - since) / 0.5), (($1 < $2) ? $1 : $2))))));
+}
+}
+function SquallSigns_Since(time, moment) { { return (Number.isNaN(moment) ? (-Infinity) : $f((time - moment)));
+}
+}
+function SquallSigns_Size(strength) { { return Mathf_Clamp01($f($f(strength - 2) / 3));
+}
+}
+function SquallSigns_SmallGust(time, t, place, toward) { return SquallSigns_SmallGust$(time, t.gust, t.strength, t.strikes, place.x, place.y, toward.x, toward.y); }
+function SquallSigns_SmallGust$(time, t$gust, t$strength, t$strikes, place$x, place$y, toward$x, toward$y) { let $1, $2, $3, $4, $5, $6, $7, $8, $9, $10; { if (!($1 = (Number.isNaN(t$gust) ? (-Infinity) : $f((time - t$gust))), ((($1 > (-5)) && ($1 < 15)) && ((Number.isNaN(t$strikes) ? (-Infinity) : $f((time - t$strikes))) < (-8))))) { return new WeatherHereNow_Squall();
+}let before = (Number.isNaN(t$gust) ? (-Infinity) : $f((time - t$gust)));
+let shown = $f((((-5) !== (-4)) ? Mathf_Clamp01($f($f(before - (-5)) / $f((-4) - (-5)))) : 0) * ((15 !== 11) ? Mathf_Clamp01($f($f(before - 15) / $f(11 - 15))) : 0));
+(($f($f(toward$x * toward$x) + $f(toward$y * toward$y)) > 0.009999999776482582) ? (new Vector2(toward$x, toward$y).normalized$(), $4 = $r[0], $5 = $r[1], $2 = $4, $3 = $5) : ($2 = 0, $3 = 1));
+let way$x = $2, way$y = $3;
+return ($6 = new WeatherHereNow_Squall(), ($7 = $f($f(shown * 1.350000023841858) * Mathf_Clamp01($f($f(t$strength - 2) / 3))), $8 = $f((-before) * 14), $9 = $6.at, $9.w = $7, $9.x = place$x, $9.y = place$y, $9.z = $8, $9), ($10 = $6.way, $10.w = 34, $10.x = way$x, $10.y = way$y, $10.z = 42, $10), $6);
+}
+}
+function SquallSigns_Soft(v) { let $1, $2, $3; { return ($1 = Mathf_Clamp01(v), $2 = Mathf_Clamp01($1), $3 = $f($f($f($f((-2) * $2) * $2) * $2) + $f($f(3 * $2) * $2)), $f($f(1 * $3) + $f(0 * $f(1 - $3))));
+}
+}
+function SquallSigns_Told_get_None() { SquallSigns_Told_get_None$(); return new SquallSigns_Told($r[0], $r[1], $r[2]); }
+function SquallSigns_Told_get_None$() { let $1, $2; { $2 = ($1 = new SquallSigns_Told(), ($1.strikes = NaN), ($1.gust = NaN), $1), $r[0] = $2.gust, $r[1] = $2.strength, $r[2] = $2.strikes;
+return;
 }
 }
 function StartingWind_Comes(fromTheDock) { { return (fromTheDock < 120);
@@ -4862,6 +4971,9 @@ function WeatherCells_Steering$(seed) { let $1, $2; { SkyFaces_get_Plan().Steeri
 return;
 }
 }
+function WeatherHere_BreezeNow(time, b, felt) { let $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11; { return ((!b.warns || !felt) ? StartingWind_Strength(time, b.gustStrikes, b.strength, b.gustStrength, b.gustLeaves, felt) : ((Number.isNaN(b.gustStrikes) || (time < b.gustStrikes)) ? $f(b.strength * (b.Told$(), $1 = $r[0], $2 = $r[1], $3 = $r[2], SquallSigns_Breath$(time, $1, $2, $3))) : StartingWind_Strength(time, b.gustStrikes, $f(b.strength * ($4 = b.gustStrikes, b.Told$(), $5 = $r[0], $6 = $r[1], $7 = $r[2], SquallSigns_Breath$($4, $5, $6, $7))), b.gustStrength, $f(b.gustLeaves / ($8 = b.gustStrikes, b.Told$(), $9 = $r[0], $10 = $r[1], $11 = $r[2], SquallSigns_Breath$($8, $9, $10, $11))), true)));
+}
+}
 function WeatherHereNow_SquallOf(world, b, place) { return WeatherHereNow_SquallOf$(world, b, place.x, place.y); }
 function WeatherHereNow_SquallOf$(world, b, place$x, place$y) { let $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20; { let t = (Number.isNaN(b.gustStrikes) ? (-Infinity) : (world - b.gustStrikes));
 let shown = ((Math.abs(t) === Infinity) ? 0 : $f(($1 = (((-8) !== (-6)) ? Mathf_Clamp01($f($f($f(t) - (-8)) / $f((-6) - (-8)))) : 0), $2 = Mathf_Clamp01($1), $3 = $f($f($f($f((-2) * $2) * $2) * $2) + $f($f(3 * $2) * $2)), $f($f(1 * $3) + $f(0 * $f(1 - $3)))) * $f(1 - ($4 = ((4 !== 24) ? Mathf_Clamp01($f($f($f(t) - 4) / $f(24 - 4))) : 0), $5 = Mathf_Clamp01($4), $6 = $f($f($f($f((-2) * $5) * $5) * $5) + $f($f(3 * $5) * $5)), $f($f(1 * $6) + $f(0 * $f(1 - $6)))))));
@@ -4914,7 +5026,7 @@ if (((d >= (-120000)) && (d < 120000))) { return d;
 }return $f(d - $f(240000 * $f(Math.floor($f($f(d + 120000) / 240000)))));
 }
 }
-let AllNew_Parts = [new NewPart().$new("all-looks", "the new looks of the sky and the sea"), new NewPart().$new("slow-sun", "the slow sun at dusk and dawn"), new NewPart().$new("beach", "the beach and the shallows"), new NewPart().$new("cay-made", "the island one wakes on, with the camp somebody left"), new NewPart().$new("raft-made", "the raft made a home"), new NewPart().$new("ship-made", "the crew\u0027s ship as a home"), new NewPart().$new("home-village-made", "the home village as made"), new NewPart().$new("trodden-ground", "the ground trodden at each well, fire, door and landing"), new NewPart().$new("home-planted", "home\u0027s hill and woods planted as six places"), new NewPart().$new("people", "the people"), new NewPart().$new("talk", "the village speaks when a hand is raised"), new NewPart().$new("hand-first", "somebody at the dock raises a hand first and holds it until you raise yours"), new NewPart().$new("hand-shown", "the ring shows a mouse button held, until one thing has been carried"), new NewPart().$new("helm-shown", "the steering oar\u0027s mark shows how far over it lies, and the oars are shown when the mast is gone"), new NewPart().$new("trade", "the ask board, the stall and the coins"), new NewPart().$new("made-islands", "the made islands"), new NewPart().$new("broken-cliffs", "the islands\u0027 cliffs in broken rock"), new NewPart().$new("evening-door-rock", "the Evening Door in broken rock"), new NewPart().$new("near-isle", "the near isle, its village and its twelve people"), new NewPart().$new("island-plants", "the ordinary islands planted as places of their own"), new NewPart().$new("island-homes", "the farmsteads, hamlets and small villages of the ordinary islands lived in"), new NewPart().$new("animals-ashore", "twelve kinds of animal on the planted islands"), new NewPart().$new("whales", "a whale met half way across"), new NewPart().$new("village-weather", "the villages in all weathers: rain, fog, before a storm, by ear, and nobody through anybody"), new NewPart().$new("town-nights", "each great city\u0027s own night from the sea"), new NewPart().$new("town-hands", "what hands can do in a town (a town is asked for with -town)"), new NewPart().$new("dinosaurs", "the island of dinosaurs"), new NewPart().$new("song-in-pieces", "the old song, kept by people in five cities, and the fire that falls silent")];
+let AllNew_Parts = [new NewPart().$new("all-looks", "the new looks of the sky and the sea"), new NewPart().$new("slow-sun", "the slow sun at dusk and dawn"), new NewPart().$new("beach", "the beach and the shallows"), new NewPart().$new("cay-made", "the island one wakes on, with the camp somebody left"), new NewPart().$new("raft-made", "the raft made a home"), new NewPart().$new("ship-made", "the crew\u0027s ship as a home"), new NewPart().$new("home-village-made", "the home village as made"), new NewPart().$new("trodden-ground", "the ground trodden at each well, fire, door and landing"), new NewPart().$new("home-planted", "home\u0027s hill and woods planted as six places"), new NewPart().$new("people", "the people"), new NewPart().$new("talk", "the village speaks when a hand is raised"), new NewPart().$new("hand-first", "somebody at the dock raises a hand first and holds it until you raise yours"), new NewPart().$new("hand-shown", "the ring shows a mouse button held, until one thing has been carried"), new NewPart().$new("helm-shown", "the steering oar\u0027s mark shows how far over it lies, and the oars are shown when the mast is gone"), new NewPart().$new("sail-tucked", "the raft\u0027s sail tucked up at the middle of its foot, so that one sees ahead under it"), new NewPart().$new("first-squall-warns", "the first squall told by a small gust before it, the light, the hanging sail and a ribbon on the mast"), new NewPart().$new("oars-where-to", "a gamepad\u0027s left stick says where to row, and the hands do the rest"), new NewPart().$new("trade", "the ask board, the stall and the coins"), new NewPart().$new("made-islands", "the made islands"), new NewPart().$new("broken-cliffs", "the islands\u0027 cliffs in broken rock"), new NewPart().$new("evening-door-rock", "the Evening Door in broken rock"), new NewPart().$new("near-isle", "the near isle, its village and its twelve people"), new NewPart().$new("island-plants", "the ordinary islands planted as places of their own"), new NewPart().$new("island-homes", "the farmsteads, hamlets and small villages of the ordinary islands lived in"), new NewPart().$new("animals-ashore", "twelve kinds of animal on the planted islands"), new NewPart().$new("whales", "a whale met half way across"), new NewPart().$new("village-weather", "the villages in all weathers: rain, fog, before a storm, by ear, and nobody through anybody"), new NewPart().$new("town-nights", "each great city\u0027s own night from the sea"), new NewPart().$new("town-hands", "what hands can do in a town (a town is asked for with -town)"), new NewPart().$new("dinosaurs", "the island of dinosaurs"), new NewPart().$new("song-in-pieces", "the old song, kept by people in five cities, and the fire that falls silent")];
 let AllNew_VillageWeatherTurnsOn = ["people-make-way", "towns-in-the-rain", "town-sound", "trodden-ground"];
 let Breakers_BreaksUnder = [0.15000000596046448, 0.5, 0.6000000238418579, 0.550000011920929, 0.5550000071525574, 0.6499999761581421, 0.625];
 let CommandLine_given = null;
@@ -4987,7 +5099,7 @@ let World_By = new Vector2();
 export const Aboard$ = { Told: 32, MostBehind: 24, Most: 4, make: (...a) => new Aboard().$new(...a), fresh: () => new Aboard() };
 export const Afloat$ = { Step: 0.02500000037252903, SheetRate: 30, ShoalFrom: 0.20000000298023224, ShoalTo: 3.200000047683716, LeastSea: 0.15000000596046448, Asks: 2, make: (...a) => new Afloat().$new(...a), Told_Singles: Afloat_Told_Singles, fresh: () => new Afloat() };
 export const Trial$ = { All_Singles_Single: Trial_All_Singles_Single, Ashore: Trial_Ashore, Asked: Trial_Asked };
-export const FirstSquall$ = { Told: 14, PatchAt: 240, PatchWarns: 5, PatchPushes: 3, PatchShown: 15, PatchStrength: 1.7000000476837158, Lull: 0.30000001192092896, LullFrom: 6, make: (...a) => new FirstSquall().$new(...a), Hangs: FirstSquall_Hangs, Shoves: FirstSquall_Shoves, fresh: () => new FirstSquall() };
+export const FirstSquall$ = { Told: 18, make: (...a) => new FirstSquall().$new(...a), fresh: () => new FirstSquall() };
 export const Afloat_Sailor$ = { fresh: () => new Afloat_Sailor() };
 export const Afloat_SkyTold$ = { fresh: () => new Afloat_SkyTold() };
 export const Alike$ = { Kept: 320, Leak: 0.004000000189989805, Hurries: 0.800000011920929, MostHurry: 0.11999999731779099, MostAshore: 0.5, Eases: 2.5999999046325684, TooFar: 8, Pushes: 0.1599999964237213, Bobs: 0.07000000029802322, Yaws: 0.800000011920929, Leaps: 6, Between: Alike_Between, fresh: () => new Alike() };
@@ -5029,6 +5141,7 @@ export const ShipPlan_Mast$ = { fresh: () => new ShipPlan_Mast() };
 export const ShipPlan_Opening$ = { make: (...a) => new ShipPlan_Opening().$new(...a), fresh: () => new ShipPlan_Opening() };
 export const ShipPlan_Room$ = { fresh: () => new ShipPlan_Room() };
 export const ShipPlan_Stair$ = { make: (...a) => new ShipPlan_Stair().$new(...a), fresh: () => new ShipPlan_Stair() };
+export const SquallSigns_Told$ = { get None() { return SquallSigns_Told_get_None(); }, fresh: () => new SquallSigns_Told() };
 export const StormSwell$ = { MostSwells: 3, Bands: 2, FirstTag: 8, NumbersPerSwell: 24, Gravity: 9.8100004196167, RaisedBefore: 7200, RisesOver: 600, DiesAfter: 300, Builds: 300, LightHeight: 0.699999988079071, GreatHeight: 1.5, NearAt: 5200, FadesFrom: 55000, GoneAt: 70000, Behind: 0.15000000596046448, Under: 0.30000001192092896, Lag: 900, Felt: 0.15000000596046448, MostDrift: 6, Refresh: 300, Moves: 5000, TurnsAside: 10000, Margin: 0.5, AheadBy: 60, AheadMoves: 1000, get BandPeriod() { return StormSwell_BandPeriod; }, IsStormWave: StormSwell_IsStormWave, Tag: StormSwell_Tag, Length: StormSwell_Length, Phase: StormSwell_Phase, fresh: () => new StormSwell() };
 export const StormSwell_BandAt$ = { fresh: () => new StormSwell_BandAt() };
 export const StormSwell_Swell$ = { fresh: () => new StormSwell_Swell() };
@@ -5048,4 +5161,4 @@ export const Whirlpool$ = { Reach: 260, Core: 28, Swirl: 6.5, Inflow: 0.80000001
 export const WhirlpoolWaters$ = { Gather: 4000, MoveBy: 1000, Places: 4, fresh: () => new WhirlpoolWaters() };
 export const WindBelts$ = { TradeFrom: 70, ReturnFrom: 250, SlackLevel: 0.6000000238418579, Still: 0.25, WidthEitherWay: 3000, Wave: 3000, Slack: 1500, TradeWindFrom: 45, TradeStronger: 1.149999976158142, TradeFromKm: 74, TradeFullKm: 94, IceWindFrom: 0, IceDawn: 3.200000047683716, IceDay: 1.399999976158142, IceFullKm: 3, IceGoneKm: 18, MeanHour: 9.5, fresh: () => new WindBelts() };
 export const WindGusts$ = { Count: 5, MostOfTheWind: 1.399999976158142, Highest: 1.399999976158142, Swing: 2.4000000953674316, DriftSpeed: 11, Drift: WindGusts_Drift, Capped: WindGusts_Capped, fresh: () => new WindGusts() };
-export const $classes = { Aboard, Afloat, Afloat_Sailor, Afloat_SkyTold, Alike, Alike_Was, Anchor, Bilge, BoatDesign, BoatStep, BoatWeight, BoatWeight_Part, CoreBoat, CoreBoat_LashedHull, CoreBody, Fin, FirstSquall, HullWater, HullWater_Piece, HullWaterParameters, Motor, NewPart, Oars, OpenSea, RollWatch, Rudder, Sail, SailSeen, SailShape_Hang, SeaAnchor, SeaCurrentWaters, SeaCurrents, SeaCurrents_Channel, SeaWaves, SeaWaves_FlatWave, SeaWaves_Wave, SeaWeather, ShipPlan_Box, ShipPlan_Door, ShipPlan_Ladder, ShipPlan_Mast, ShipPlan_Opening, ShipPlan_Room, ShipPlan_Stair, StormSwell, StormSwell_BandAt, StormSwell_Swell, SwellBend, SwellBend_Island, Matrix4x4, Quaternion, Vector2, Vector3, Vector4, WaveBank, WeatherHere_FirstBreeze, WeatherHereNow, WeatherHereNow_Squall, WheelOrders, Whirlpool, WhirlpoolWaters, WindBelts, WindGusts };
+export const $classes = { Aboard, Afloat, Afloat_Sailor, Afloat_SkyTold, Alike, Alike_Was, Anchor, Bilge, BoatDesign, BoatStep, BoatWeight, BoatWeight_Part, CoreBoat, CoreBoat_LashedHull, CoreBody, Fin, FirstSquall, HullWater, HullWater_Piece, HullWaterParameters, Motor, NewPart, Oars, OpenSea, RollWatch, Rudder, Sail, SailSeen, SailShape_Hang, SeaAnchor, SeaCurrentWaters, SeaCurrents, SeaCurrents_Channel, SeaWaves, SeaWaves_FlatWave, SeaWaves_Wave, SeaWeather, ShipPlan_Box, ShipPlan_Door, ShipPlan_Ladder, ShipPlan_Mast, ShipPlan_Opening, ShipPlan_Room, ShipPlan_Stair, SquallSigns_Told, StormSwell, StormSwell_BandAt, StormSwell_Swell, SwellBend, SwellBend_Island, Matrix4x4, Quaternion, Vector2, Vector3, Vector4, WaveBank, WeatherHere_FirstBreeze, WeatherHereNow, WeatherHereNow_Squall, WheelOrders, Whirlpool, WhirlpoolWaters, WindBelts, WindGusts };
