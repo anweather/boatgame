@@ -425,6 +425,7 @@ LandPlan/ScarFalls.cs
 LandPlan/ShrinePictures.cs
 LandPlan/SkinBed.cs
 LandPlan/SortedLevels.cs
+LandPlan/SquaresBoxed.cs
 LandPlan/StoneRest.cs
 LandPlan/ThinGround.cs
 LandPlan/VillageGroundMap.cs

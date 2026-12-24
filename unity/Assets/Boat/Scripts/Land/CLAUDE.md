@@ -13,6 +13,7 @@
   a new job gets a file of its own, each under 600 lines.
 - **A floor over a head (`HighFloors`):** the player's look for its ground begins 3 m over its feet, so an upper floor's collider is listed
   here and counts only from its stair. A new room upstairs lists its floor (`SmallPlaceShown` does); a stair is a slope, for a body climbs no step.
+- **The village behind the eye is not handed over (#1647):** `VillageInPicture` leaves out each merged mesh none of whose 12 m squares (`LandPlan/SquaresBoxed`, plain, `core/Tests.Landplan/SquaresBoxedTests.cs`) is in the picture, once `VillageShade` throws its shadow.
 - **Plain parts in the core (R47, part A):** a scene class keeps thin forwarders to plain classes `core/World/World.csproj` compiles,
   so a sum is changed and tested there (`core/Tests.Land/`): `ShrineShape` and `ShrineShapes` (the shrine's stones, timber, carving and
   shells, from `Shrine`), `CastawayPlaces` (the castaway start's crossing, storm, valley and glass places, from `Castaway`),
