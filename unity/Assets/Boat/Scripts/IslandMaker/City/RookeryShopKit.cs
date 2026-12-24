@@ -22,7 +22,7 @@ public static class RookeryShopKit
         RookeryParts.Slabs(r, f, counter.at - 0.75f, counter.at + 0.75f, counter.low + counter.high, 0.18f, 0.2f, h.seed + 5, Black, 3f);
         RookeryParts.Brow(r, g, f, 0.55f, 0.75f, h.seed + 11);
         RookeryLandingKit.Perch(g, f, f.high + 0.78f, 0f, h.seed + 3, 0.3f);
-        Goods(r, g, f, trade, counter, h.seed);
+        Goods(g, f, trade, counter, h.seed);
         float z = f.Z(middle, 2.6f) - 1.5f, x0 = middle - 0.44f * h.wide, x1 = middle + 0.47f * h.wide;
         foreach (float x in new[] { x0 + 0.2f, x1 - 0.2f })
         {
@@ -38,7 +38,7 @@ public static class RookeryShopKit
         RookeryLandingKit.Entered(r, f, door, 1.9f, h.wide - 1.9f, back - 1.35f, RookeryLandingKit.LeafOf(h), true);
     }
 
-    static void Goods(KitRecipe r, Grown g, FrontForm f, string trade, FrontHole counter, int seed)
+    static void Goods(Grown g, FrontForm f, string trade, FrontHole counter, int seed)
     {
         for (int k = 0; k < 3; k++)
         {

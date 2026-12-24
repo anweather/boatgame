@@ -21,10 +21,10 @@ public static class StiltHeart
         Stair(r, on, up, seed);
         Lookout(r, on, up, seed);
         r.Within = true;
-        Hung(r, on, c, up, reach, eaves, seed);
+        Hung(r, on, up, reach, eaves, seed);
         r.Within = false;
         r.Inside = true;
-        Rings(r, on, c, seed);
+        Rings(r, on, seed);
         r.Inside = false;
         float half = reach + 0.2f;
         var lit = new KitStorey { lo = new Vector3(c.x - half, 0f, c.z - half), hi = new Vector3(c.x + half, up, c.z + half), faces = true, doors = { on(0f, WindowsOut - 1f, 1.4f) }, fire = c + Vector3.up * 1.25f, fireMost = 1f };
@@ -150,7 +150,7 @@ public static class StiltHeart
         foreach (float y in new[] { 0.5f, 0.98f }) StiltParts.Bar(r, Grey, on(back, Well + 0.1f, up + y), on(back, Ledge + 0.04f, up + y), 0.06f);
     }
 
-    static void Hung(KitRecipe r, Func<float, float, float, Vector3> on, Vector3 c, float up, float reach, float eaves, int seed)
+    static void Hung(KitRecipe r, Func<float, float, float, Vector3> on, float up, float reach, float eaves, int seed)
     {
         for (int k = 0; k < 18; k++)
         {
@@ -188,7 +188,7 @@ public static class StiltHeart
         }
     }
 
-    static void Rings(KitRecipe r, Func<float, float, float, Vector3> on, Vector3 c, int seed)
+    static void Rings(KitRecipe r, Func<float, float, float, Vector3> on, int seed)
     {
         foreach (var (out_, step, stools) in new[] { (5.35f, 10f, false), (6.7f, 12f, true) })
             for (float a = 26f; a < 335f; a += step)

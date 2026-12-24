@@ -12,17 +12,49 @@ public static class RookeryHutKit
         return new Vector3(h.wide * 0.5f + c * reach, y, h.deep * 0.5f + s * reach);
     }
 
+    const float DoorHalf = 0.52f, HutWall = 0.45f, HutRound = Mathf.PI * 2f, HutFront = -Mathf.PI * 0.5f;
+
+    static bool Holed(SettlementBuilding h, float a, float y)
+    {
+        var p = Ringed(h, a, y, 0f);
+        return p.z < h.deep * 0.5f && Mathf.Abs(p.x - h.wide * 0.5f) < DoorHalf && y < RookeryLandingKit.DoorHigh - 0.05f;
+    }
+
     internal static void Hut(KitRecipe r, Grown g, SettlementBuilding h, Func<Vector2, float> ground)
     {
-        const float thick = 0.45f, round = Mathf.PI * 2f, front = -Mathf.PI * 0.5f;
-        float eaves = h.eaves, low = -0.3f, half = 0.52f, face = Ringed(h, front, 1f, 0f).z;
-        for (int k = 0; k < 16; k++) low = Mathf.Min(low, ground(new Vector2(Ringed(h, round * k / 16f, 0f, 0f).x, Ringed(h, round * k / 16f, 0f, 0f).z)) - 0.2f);
-        float window = front + 0.95f;
-        bool Holed(float a, float y)
-        {
-            var p = Ringed(h, a, y, 0f);
-            return p.z < h.deep * 0.5f && Mathf.Abs(p.x - h.wide * 0.5f) < half && y < RookeryLandingKit.DoorHigh - 0.05f;
-        }
+        float eaves = h.eaves, low = -0.3f, face = Ringed(h, HutFront, 1f, 0f).z;
+        for (int k = 0; k < 16; k++) low = Mathf.Min(low, ground(new Vector2(Ringed(h, HutRound * k / 16f, 0f, 0f).x, Ringed(h, HutRound * k / 16f, 0f, 0f).z)) - 0.2f);
+        float window = HutFront + 0.95f;
+        HutStones(r, h, low);
+        Sheet(g, h, low, -0.1f, GrownShown.Whole, RookeryParts.Deep, false);
+        Sheet(g, h, low, 0f, GrownShown.Plain, Black, false);
+        g.within = true;
+        Sheet(g, h, low, -HutWall, GrownShown.Always, RookeryParts.Deep, true);
+        g.within = false;
+        Dome(g, h, eaves, h.seed);
+        r.Begin(KitPart.Post, Black);
+        foreach (float s in new[] { -1f, 1f }) r.Box(Black, new Vector3(h.wide * 0.5f + s * 0.66f - 0.15f, -0.2f, face - 0.12f), new Vector3(h.wide * 0.5f + s * 0.66f + 0.15f, RookeryLandingKit.DoorHigh, face + HutWall));
+        r.Box(Black, new Vector3(h.wide * 0.5f - 1f, RookeryLandingKit.DoorHigh, face - 0.3f), new Vector3(h.wide * 0.5f + 1f, RookeryLandingKit.DoorHigh + 0.24f, face + HutWall));
+        r.Box(Black, new Vector3(h.wide * 0.5f - 0.65f, -0.35f, face - 0.4f), new Vector3(h.wide * 0.5f + 0.65f, RookeryLandingKit.FloorTop - 0.005f, face + HutWall));
+        HutPanes(r, h, window);
+        HutLedges(r, g, h);
+        r.Within = true;
+        r.Begin(KitPart.Floor, RookeryParts.Burrow);
+        r.Box(RookeryParts.Burrow, new Vector3(0.8f, -0.2f, face + HutWall), new Vector3(h.wide - 0.8f, RookeryLandingKit.FloorTop, h.deep - 0.75f));
+        r.Within = false;
+        float plane = face + HutWall + 0.17f + TimberParts.LeafThick, start = plane + KitRecipe.Body + 0.62f, back = h.deep - 1.85f;
+        r.Door(h.wide * 0.5f, 1f, RookeryLandingKit.DoorHigh, face, RookeryLandingKit.FloorTop);
+        r.Threshold(new Vector3(h.wide * 0.5f - 0.44f, RookeryLandingKit.FloorTop, face), new Vector3(h.wide * 0.5f + 0.44f, RookeryLandingKit.FloorTop + 1.96f, start), face);
+        r.Room(new Vector3(1.25f, RookeryLandingKit.FloorTop, start), new Vector3(h.wide - 1.25f, RookeryLandingKit.FloorTop + 1.96f, back));
+        TimberParts.Hang(r, RookeryLandingKit.LeafOf(h), h.wide * 0.5f, plane, 0.98f, RookeryLandingKit.LeafHigh, RookeryLandingKit.FloorTop, face, 1, false);
+        HutInside(r, g, h);
+        var steps = new FrontForm { from = 0f, to = h.wide, rock = face, bow = 0f, seed = h.seed, high = 3f };
+        RookeryLandingKit.DoorSteps(r, steps, new FrontHole(h.wide * 0.5f, 0f, 1f, 2f, true), ground);
+    }
+
+    static void HutStones(KitRecipe r, SettlementBuilding h, float low)
+    {
+        float eaves = h.eaves;
         r.Begin(KitPart.Wall, Black);
         int row = 0;
         for (float y = low; y < eaves - 0.05f; row++)
@@ -30,50 +62,27 @@ public static class RookeryHutKit
             float next = Mathf.Min(eaves, y + 0.24f + 0.14f * U(h.seed, row, 8941)), mid = (y + next) * 0.5f;
             if (next > RookeryLandingKit.DoorHigh - 0.2f && y < RookeryLandingKit.DoorHigh - 0.15f) next = RookeryLandingKit.DoorHigh;
             int n = 0;
-            for (float a = 0f; a < round - 0.02f; n++)
+            for (float a = 0f; a < HutRound - 0.02f; n++)
             {
-                float step = (0.32f + 0.42f * U(h.seed * 3 + row, n, 8942)) / (h.wide * 0.5f), to = Mathf.Min(round, a + step);
-                if (round - to < 0.12f) to = round;
+                float step = (0.32f + 0.42f * U(h.seed * 3 + row, n, 8942)) / (h.wide * 0.5f), to = Mathf.Min(HutRound, a + step);
+                if (HutRound - to < 0.12f) to = HutRound;
                 Vector3 p = Ringed(h, a, mid, 0f), q = Ringed(h, to, mid, 0f);
-                if (!Holed(a, mid) && !Holed(to, mid) && !Holed((a + to) * 0.5f, mid))
+                if (!Holed(h, a, mid) && !Holed(h, to, mid) && !Holed(h, (a + to) * 0.5f, mid))
                 {
                     var way = q - p;
                     var turn = Quaternion.LookRotation(new Vector3(-way.z, 0f, way.x).normalized, Vector3.up);
                     float roll = U(h.seed * 5 + row, n, 8943), outBy = 0.09f * (U(h.seed * 7 + row, n, 8944) - 0.45f);
-                    r.Add(SolidShape.Box, roll < 0.16f ? RookeryParts.Streak : roll < 0.5f ? RookeryParts.Deep : Black, (p + q) * 0.5f + turn * new Vector3(0f, 0f, thick * 0.5f - outBy), new Vector3(way.magnitude + 0.02f, next - y - 0.02f, thick), turn * Quaternion.Euler(0f, 0f, 5f * (U(h.seed * 9 + row, n, 8945) - 0.5f)));
+                    r.Add(SolidShape.Box, roll < 0.16f ? RookeryParts.Streak : roll < 0.5f ? RookeryParts.Deep : Black, (p + q) * 0.5f + turn * new Vector3(0f, 0f, HutWall * 0.5f - outBy), new Vector3(way.magnitude + 0.02f, next - y - 0.02f, HutWall), turn * Quaternion.Euler(0f, 0f, 5f * (U(h.seed * 9 + row, n, 8945) - 0.5f)));
                 }
                 a = to;
             }
             y = next;
         }
-        void Sheet(float proud, GrownShown shown, string look, bool turned)
-        {
-            var was = g.shown;
-            g.shown = shown;
-            const int sides = 40;
-            for (int k = 0; k < sides; k++)
-                foreach (var (y0, y1) in new[] { (low, RookeryLandingKit.DoorHigh), (RookeryLandingKit.DoorHigh, eaves) })
-                {
-                    float a = round * k / sides, b = round * (k + 1) / sides;
-                    if (Holed((a + b) * 0.5f, y0 + 0.1f) || Holed(a, y0 + 0.1f) || Holed(b, y0 + 0.1f)) continue;
-                    Vector3 p = Ringed(h, a, y0, proud), q = Ringed(h, b, y0, proud), c = Ringed(h, b, y1, proud), d = Ringed(h, a, y1, proud);
-                    if (turned) (q, d) = (d, q);
-                    g.Facet(p, c, q, look);
-                    g.Facet(p, d, c, look);
-                }
-            g.shown = was;
-        }
-        Sheet(-0.1f, GrownShown.Whole, RookeryParts.Deep, false);
-        Sheet(0f, GrownShown.Plain, Black, false);
-        g.within = true;
-        Sheet(-thick, GrownShown.Always, RookeryParts.Deep, true);
-        g.within = false;
-        Dome(g, h, eaves, h.seed);
-        r.Begin(KitPart.Post, Black);
-        foreach (float s in new[] { -1f, 1f }) r.Box(Black, new Vector3(h.wide * 0.5f + s * 0.66f - 0.15f, -0.2f, face - 0.12f), new Vector3(h.wide * 0.5f + s * 0.66f + 0.15f, RookeryLandingKit.DoorHigh, face + thick));
-        r.Box(Black, new Vector3(h.wide * 0.5f - 1f, RookeryLandingKit.DoorHigh, face - 0.3f), new Vector3(h.wide * 0.5f + 1f, RookeryLandingKit.DoorHigh + 0.24f, face + thick));
-        r.Box(Black, new Vector3(h.wide * 0.5f - 0.65f, -0.35f, face - 0.4f), new Vector3(h.wide * 0.5f + 0.65f, RookeryLandingKit.FloorTop - 0.005f, face + thick));
-        foreach (float a in new[] { window, front - 1.15f, 2.2f })
+    }
+
+    static void HutPanes(KitRecipe r, SettlementBuilding h, float window)
+    {
+        foreach (float a in new[] { window, HutFront - 1.15f, 2.2f })
         {
             var p = Ringed(h, a, 1.25f, 0.02f);
             var q = Quaternion.LookRotation(new Vector3(h.wide * 0.5f - p.x, 0f, h.deep * 0.5f - p.z).normalized, Vector3.up);
@@ -81,23 +90,22 @@ public static class RookeryHutKit
             r.Add(SolidShape.Box, Black, p + Vector3.up * 0.27f, new Vector3(0.74f, 0.16f, 0.26f), q);
             r.Glow(SolidShape.Dome, RookeryParts.Pane, p - q * Vector3.forward * 0.35f, Vector3.one * 0.3f, Quaternion.identity);
         }
+    }
+
+    static void HutLedges(KitRecipe r, Grown g, SettlementBuilding h)
+    {
         for (int k = 0; k < 3; k++)
         {
-            float a = front + (k == 0 ? 0.72f : k == 1 ? -0.66f : -1.9f), y = 1.62f + 0.12f * k;
+            float a = HutFront + (k == 0 ? 0.72f : k == 1 ? -0.66f : -1.9f), y = 1.62f + 0.12f * k;
             var p = Ringed(h, a, y, 0.1f);
             var out_ = new Vector3(p.x - h.wide * 0.5f, 0f, p.z - h.deep * 0.5f).normalized;
             r.Add(SolidShape.Box, Black, p, new Vector3(0.75f, 0.1f, 0.42f), Quaternion.LookRotation(out_, Vector3.up));
             RookeryBirds.Standing(g, p + Vector3.up * 0.05f + out_ * 0.04f, Mathf.Atan2(out_.x, out_.z) * Mathf.Rad2Deg + 40f, 0.72f, h.seed + k, true);
         }
-        r.Within = true;
-        r.Begin(KitPart.Floor, RookeryParts.Burrow);
-        r.Box(RookeryParts.Burrow, new Vector3(0.8f, -0.2f, face + thick), new Vector3(h.wide - 0.8f, RookeryLandingKit.FloorTop, h.deep - 0.75f));
-        r.Within = false;
-        float plane = face + thick + 0.17f + TimberParts.LeafThick, start = plane + KitRecipe.Body + 0.62f, back = h.deep - 1.85f;
-        r.Door(h.wide * 0.5f, 1f, RookeryLandingKit.DoorHigh, face, RookeryLandingKit.FloorTop);
-        r.Threshold(new Vector3(h.wide * 0.5f - 0.44f, RookeryLandingKit.FloorTop, face), new Vector3(h.wide * 0.5f + 0.44f, RookeryLandingKit.FloorTop + 1.96f, start), face);
-        r.Room(new Vector3(1.25f, RookeryLandingKit.FloorTop, start), new Vector3(h.wide - 1.25f, RookeryLandingKit.FloorTop + 1.96f, back));
-        TimberParts.Hang(r, RookeryLandingKit.LeafOf(h), h.wide * 0.5f, plane, 0.98f, RookeryLandingKit.LeafHigh, RookeryLandingKit.FloorTop, face, 1, false);
+    }
+
+    static void HutInside(KitRecipe r, Grown g, SettlementBuilding h)
+    {
         r.Within = true;
         g.within = true;
         r.Box(Black, new Vector3(1.05f, 0.36f, h.deep - 1.5f), new Vector3(2.5f, 0.48f, h.deep - 0.75f));
@@ -105,8 +113,24 @@ public static class RookeryHutKit
         RookeryParts.OilBowl(r, g, new Vector3(h.wide - 1.5f, 0f, h.deep - 1.3f), 0.9f);
         r.Within = false;
         g.within = false;
-        var steps = new FrontForm { from = 0f, to = h.wide, rock = face, bow = 0f, seed = h.seed, high = 3f };
-        RookeryLandingKit.DoorSteps(r, steps, new FrontHole(h.wide * 0.5f, 0f, 1f, 2f, true), ground);
+    }
+
+    static void Sheet(Grown g, SettlementBuilding h, float low, float proud, GrownShown shown, string look, bool turned)
+    {
+        var was = g.shown;
+        g.shown = shown;
+        const int sides = 40;
+        for (int k = 0; k < sides; k++)
+            foreach (var (y0, y1) in new[] { (low, RookeryLandingKit.DoorHigh), (RookeryLandingKit.DoorHigh, h.eaves) })
+            {
+                float a = HutRound * k / sides, b = HutRound * (k + 1) / sides;
+                if (Holed(h, (a + b) * 0.5f, y0 + 0.1f) || Holed(h, a, y0 + 0.1f) || Holed(h, b, y0 + 0.1f)) continue;
+                Vector3 p = Ringed(h, a, y0, proud), q = Ringed(h, b, y0, proud), c = Ringed(h, b, y1, proud), d = Ringed(h, a, y1, proud);
+                if (turned) (q, d) = (d, q);
+                g.Facet(p, c, q, look);
+                g.Facet(p, d, c, look);
+            }
+        g.shown = was;
     }
 
     public static void Dome(Grown g, SettlementBuilding h, float eaves, int seed)

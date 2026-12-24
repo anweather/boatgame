@@ -35,7 +35,7 @@ public static class RookeryHallKit
         }
         RookeryParts.Slabs(r, f, f.from, f.to, 6.1f, 0.3f, 0.75f, h.seed + 41, Black, 1.6f);
         RookeryLandingKit.Perch(g, f, 6.4f, 0.45f, h.seed + 2, 0.4f);
-        Gannet(g, f, middle, 9f, h.seed);
+        Gannet(g, f, middle, 9f);
         RookeryParts.Slabs(r, f, f.from - 0.2f, f.to + 0.2f, 11.6f, 0.3f, 0.55f, h.seed + 43, Black, 1.6f);
         RookeryParts.Brow(r, g, f, 1.25f, 1.7f, h.seed + 11, 0.8f, 6f);
         RookeryLandingKit.Perch(g, f, f.high + 1.4f, 0.2f, h.seed + 3, 0.55f);
@@ -65,7 +65,7 @@ public static class RookeryHallKit
         RookeryLandingKit.DoorSteps(r, f, f.holes[1], ground);
     }
 
-    static void Gannet(Grown g, FrontForm f, float middle, float y, int seed)
+    static void Gannet(Grown g, FrontForm f, float middle, float y)
     {
         Vector3 P(float x, float up, float proud) => f.At(middle + x, y + up, 0.08f + proud);
         void Raised(Vector2[] line, float proud, string look)

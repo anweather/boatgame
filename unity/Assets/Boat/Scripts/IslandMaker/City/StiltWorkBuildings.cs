@@ -137,41 +137,9 @@ public static class StiltWorkBuildings
         float w = r.frontage, d = r.depth, cx = w * 0.5f, b = needs.x * 0.5f + 0.1f, keel = 0.8f, zs = d - needs.z - 1.4f, ze = zs + needs.z + 0.2f, top = keel + needs.y + 0.1f;
         r.ShipOn(new Vector3(cx - b, keel, zs), new Vector3(cx + b, top, ze));
         KitParts.Floor(r, Mud, new Vector3(cx - b - 1.2f, 0f, zs - 3f), new Vector3(cx + b + 1.2f, 0.1f, d - 0.05f));
-        foreach (float x in new[] { cx - 1.7f, cx + 1.1f }) KitParts.Plank(r, Mangrove, new Vector3(x, 0.1f, zs - 3f), new Vector3(x + 0.6f, 0.35f, d - 0.1f));
-        for (float z = zs + 1f; z < ze - 0.5f; z += 2.6f)
-        {
-            KitParts.Plank(r, Black, new Vector3(cx - 0.45f, 0.35f, z - 0.3f), new Vector3(cx + 0.45f, 0.58f, z + 0.3f));
-            KitParts.Plank(r, Black, new Vector3(cx - 0.35f, 0.58f, z - 0.25f), new Vector3(cx + 0.35f, keel, z + 0.25f));
-        }
-        foreach (float side in new[] { -1f, 1f })
-            for (float z = zs + 4f; z < ze - 3f; z += 6f)
-            {
-                KitParts.Post(r, Mangrove, new Vector3(cx + side * (b + 0.15f), 0f, z), keel + 2.4f, 0.18f);
-                KitParts.Beam(r, Mangrove, new Vector3(cx + side * (b + 1.5f), 0.05f, z + 0.5f), new Vector3(cx + side * (b + 0.35f), keel + 1.6f, z + 0.5f), 0.12f);
-            }
-        float frameHigh = top + 1.1f;
-        foreach (float z in new[] { zs + 6.5f, zs + 20f })
-        {
-            foreach (float side in new[] { -1f, 1f }) KitParts.Post(r, Mangrove, new Vector3(cx + side * (b + 0.65f), 0f, z), frameHigh, 0.3f);
-            KitParts.Beam(r, Mangrove, new Vector3(cx - b - 0.8f, frameHigh - 0.2f, z), new Vector3(cx + b + 0.8f, frameHigh - 0.2f, z), 0.26f);
-            KitParts.Beam(r, CityLooks.Rope, new Vector3(cx, frameHigh - 0.35f, z), new Vector3(cx, top + 0.15f, z), 0.03f);
-            KitParts.Lashing(r, new Vector3(cx - b - 0.65f, frameHigh - 0.2f, z), 0.3f);
-            KitParts.Lashing(r, new Vector3(cx + b + 0.65f, frameHigh - 0.2f, z), 0.3f);
-        }
-        float lx = 0.4f, lw = cx - b - 1.3f - lx;
-        for (int i = 0; i < 4; i++)
-        {
-            float x = lx + 0.3f + i * Mathf.Min(0.5f, (lw - 0.6f) / 3f);
-            KitParts.Beam(r, Mangrove, new Vector3(x, 0.22f, zs + 1f), new Vector3(x, 0.22f, zs + 11f), 0.44f);
-        }
-        KitParts.Beam(r, Mangrove, new Vector3(lx + 0.55f, 0.6f, zs + 1f), new Vector3(lx + 0.55f, 0.6f, zs + 11f), 0.4f);
-        for (int layer = 0; layer < 4; layer++)
-        {
-            float y = layer * 0.2f;
-            KitParts.Plank(r, Black, new Vector3(lx, y, zs + 13f), new Vector3(lx + lw, y + 0.08f, zs + 19f));
-            if (layer < 3)
-                foreach (float z in new[] { zs + 13.5f, zs + 16f, zs + 18.5f }) KitParts.Plank(r, Mangrove, new Vector3(lx, y + 0.08f, z - 0.05f), new Vector3(lx + lw, y + 0.2f, z + 0.05f));
-        }
+        KeelBlocks(r, d, cx, b, keel, zs, ze);
+        float frameHigh = FramesOverTheShip(r, cx, b, zs, top);
+        TimberStack(r, cx, b, zs);
         float sx0 = cx + b + 1.3f, sw = w - 0.3f - sx0, sz0 = zs + 2f, sd = Mathf.Min(14f, ze - sz0 - 4f), deck = 1.2f;
         StiltKit.Stilts(r, sx0, sz0, sw, sd, deck, 2.6f);
         foreach (float x in new[] { sx0 + 0.1f, sx0 + sw - 0.1f })
@@ -192,5 +160,53 @@ public static class StiltWorkBuildings
         r.Block(SolidShape.Box, Mud, new Vector3(cx - b - 1.2f, 0f, zs - 3f), new Vector3(cx + b + 1.2f, keel, d));
         r.Block(SolidShape.Prism, Nipa, new Vector3(sx0 - 0.2f, deck + 2.3f, sz0 - 0.2f), new Vector3(sx0 + sw + 0.2f, deck + 3.9f, sz0 + sd + 0.2f));
         r.Block(SolidShape.Box, Mangrove, new Vector3(cx - b - 0.8f, 0f, zs + 6.3f), new Vector3(cx + b + 0.8f, frameHigh, zs + 6.7f));
+    }
+
+    static void KeelBlocks(KitRecipe r, float d, float cx, float b, float keel, float zs, float ze)
+    {
+        foreach (float x in new[] { cx - 1.7f, cx + 1.1f }) KitParts.Plank(r, Mangrove, new Vector3(x, 0.1f, zs - 3f), new Vector3(x + 0.6f, 0.35f, d - 0.1f));
+        for (float z = zs + 1f; z < ze - 0.5f; z += 2.6f)
+        {
+            KitParts.Plank(r, Black, new Vector3(cx - 0.45f, 0.35f, z - 0.3f), new Vector3(cx + 0.45f, 0.58f, z + 0.3f));
+            KitParts.Plank(r, Black, new Vector3(cx - 0.35f, 0.58f, z - 0.25f), new Vector3(cx + 0.35f, keel, z + 0.25f));
+        }
+        foreach (float side in new[] { -1f, 1f })
+            for (float z = zs + 4f; z < ze - 3f; z += 6f)
+            {
+                KitParts.Post(r, Mangrove, new Vector3(cx + side * (b + 0.15f), 0f, z), keel + 2.4f, 0.18f);
+                KitParts.Beam(r, Mangrove, new Vector3(cx + side * (b + 1.5f), 0.05f, z + 0.5f), new Vector3(cx + side * (b + 0.35f), keel + 1.6f, z + 0.5f), 0.12f);
+            }
+    }
+
+    static float FramesOverTheShip(KitRecipe r, float cx, float b, float zs, float top)
+    {
+        float frameHigh = top + 1.1f;
+        foreach (float z in new[] { zs + 6.5f, zs + 20f })
+        {
+            foreach (float side in new[] { -1f, 1f }) KitParts.Post(r, Mangrove, new Vector3(cx + side * (b + 0.65f), 0f, z), frameHigh, 0.3f);
+            KitParts.Beam(r, Mangrove, new Vector3(cx - b - 0.8f, frameHigh - 0.2f, z), new Vector3(cx + b + 0.8f, frameHigh - 0.2f, z), 0.26f);
+            KitParts.Beam(r, CityLooks.Rope, new Vector3(cx, frameHigh - 0.35f, z), new Vector3(cx, top + 0.15f, z), 0.03f);
+            KitParts.Lashing(r, new Vector3(cx - b - 0.65f, frameHigh - 0.2f, z), 0.3f);
+            KitParts.Lashing(r, new Vector3(cx + b + 0.65f, frameHigh - 0.2f, z), 0.3f);
+        }
+        return frameHigh;
+    }
+
+    static void TimberStack(KitRecipe r, float cx, float b, float zs)
+    {
+        float lx = 0.4f, lw = cx - b - 1.3f - lx;
+        for (int i = 0; i < 4; i++)
+        {
+            float x = lx + 0.3f + i * Mathf.Min(0.5f, (lw - 0.6f) / 3f);
+            KitParts.Beam(r, Mangrove, new Vector3(x, 0.22f, zs + 1f), new Vector3(x, 0.22f, zs + 11f), 0.44f);
+        }
+        KitParts.Beam(r, Mangrove, new Vector3(lx + 0.55f, 0.6f, zs + 1f), new Vector3(lx + 0.55f, 0.6f, zs + 11f), 0.4f);
+        for (int layer = 0; layer < 4; layer++)
+        {
+            float y = layer * 0.2f;
+            KitParts.Plank(r, Black, new Vector3(lx, y, zs + 13f), new Vector3(lx + lw, y + 0.08f, zs + 19f));
+            if (layer < 3)
+                foreach (float z in new[] { zs + 13.5f, zs + 16f, zs + 18.5f }) KitParts.Plank(r, Mangrove, new Vector3(lx, y + 0.08f, z - 0.05f), new Vector3(lx + lw, y + 0.2f, z + 0.05f));
+        }
     }
 }

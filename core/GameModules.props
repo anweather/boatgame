@@ -629,6 +629,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/KitFurnitureFade.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitHousehold.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitLikeness.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/KitRoomGrid.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitRoomPlan.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitStair.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitWorkshop.cs"                      Module="islandmaker" />

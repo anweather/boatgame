@@ -288,7 +288,7 @@ public static class CapHomes
         for (int tried = 0; tried < 40; tried++)
         {
             var next = Lower(home, who, w, x, plane, wide, hinge, upper, flue, annex, windows, seed + tried * 7, (Array.IndexOf(CapHousehold.All, who) is var known && known >= 0 ? known : Mathf.Abs(seed) % 89) + tried, poor, ceiling, start);
-            float worth = next.left.Count + (Entry(next, start, plane) ? 0f : 0.5f);
+            float worth = next.left.Count + (Entry(next, start) ? 0f : 0.5f);
             if (worth >= least) continue;
             (room, least) = (next, worth);
             if (least == 0f) break;
@@ -297,11 +297,11 @@ public static class CapHomes
         home.hearth = float.NaN;
         foreach (var p in room.placed)
             if (p.thing.name == "a tuff stove") home.hearth = Mathf.Atan2(p.at.y - room.Middle.y, p.at.x - room.Middle.x);
-        if (upper > 0f) home.floors.Add(Upstairs(home, who, w, x, plane, upper, windows, seed, balcony, room.placed.All(p => p.thing.name != who.own)));
+        if (upper > 0f) home.floors.Add(Upstairs(home, who, w, upper, windows, seed, balcony, room.placed.All(p => p.thing.name != who.own)));
         return home;
     }
 
-    static bool Entry(CapRoom room, Vector2 start, float plane)
+    static bool Entry(CapRoom room, Vector2 start)
     {
         var clear = room.Clear(1f, start - new Vector2(0f, 0.05f), 1);
         return clear.Count > 0 && clear[0].hi.x - clear[0].lo.x >= 0.65f && clear[0].hi.z - start.y >= 0.75f;
@@ -356,7 +356,7 @@ public static class CapHomes
         return room;
     }
 
-    static CapRoom Upstairs(CapHome home, CapHousehold who, WallForm w, float x, float plane, float upper, IReadOnlyList<(float angle, float y, float half)> windows, int seed, bool balcony, bool own)
+    static CapRoom Upstairs(CapHome home, CapHousehold who, WallForm w, float upper, IReadOnlyList<(float angle, float y, float half)> windows, int seed, bool balcony, bool own)
     {
         CapRoom best = null;
         var s = home.stair.Value;

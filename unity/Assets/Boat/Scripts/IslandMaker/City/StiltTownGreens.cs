@@ -11,6 +11,27 @@ public sealed partial class StiltQuarterWorks
         float walk = StiltQuarter.WalkLevel;
         made.Add(Minders(new(177.1f, 150.2f), Bearing(new Vector2(0.45f, 0.89f)), StiltQuarter.WalkLevel, 2.75f, 1540));
 
+        GreenStair(made, walk);
+
+        HoppingPosts(made, walk);
+
+        RopeSwing(made);
+
+        MudSlide(made);
+
+        ChildrensHut(made);
+
+        WalkingStilts(made, walk);
+
+        ShellRing(made);
+
+        ChildCanoes(made);
+        Stakes(made, new Vector2[] { new(191.4f, 169.2f), new(192.2f, 164f), new(192f, 158f), new(190.6f, 152f), new(188f, 147.6f) }, 1600, 0.95f, true);
+        foreach (var l in made) yield return l;
+    }
+
+    void GreenStair(List<Laid> made, float walk)
+    {
         Vector2 head = new(170.6f, 159.8f), foot = new(174.6f, 159.4f);
         var stair = new Laid("green stair", head, 1541);
         {
@@ -28,7 +49,10 @@ public sealed partial class StiltQuarterWorks
             }
         }
         made.Add(stair);
+    }
 
+    void HoppingPosts(List<Laid> made, float walk)
+    {
         Vector2 post = new(170.4f, 152.6f), last = new(176.4f, 154.4f);
         var hopping = new Laid("hopping posts", Vector2.Lerp(post, last, 0.5f), 1543);
         for (int k = 0; k < 10; k++)
@@ -40,7 +64,10 @@ public sealed partial class StiltQuarterWorks
             hopping.recipe.Add(SolidShape.Round, k % 3 == 0 ? Shell : k % 3 == 1 ? Tannin : Pale, hopping.In(p, top + 0.03f), new Vector3(0.44f, 0.09f, 0.44f), Quaternion.identity);
         }
         made.Add(hopping);
+    }
 
+    void RopeSwing(List<Laid> made)
+    {
         made.Add(Turned("rope swing", new(187.8f, 156.4f), 78f, 1560, r =>
         {
             float g = Mud(187.8f, 156.4f) + Datum, high = Datum + 4.1f;
@@ -59,7 +86,10 @@ public sealed partial class StiltQuarterWorks
             }
             for (int k = 0; k < 6; k++) r.Add(SolidShape.Cone, k % 2 == 0 ? Shell : Wax, new Vector3(-2f + 0.8f * k, high - 0.24f, 0f), new Vector3(0.16f, 0.24f, 0.16f), Quaternion.identity);
         }));
+    }
 
+    void MudSlide(List<Laid> made)
+    {
         made.Add(Turned("mud slide", new(183.6f, 149.4f), 12f, 1570, r =>
         {
             float y = StiltQuarter.QuayLevel + Datum, end = Mathf.Max(Mud(184.6f, 154.4f), -0.35f) + Datum + 0.12f;
@@ -76,7 +106,10 @@ public sealed partial class StiltQuarterWorks
             foreach (float t in new[] { 0.3f, 0.62f })
                 foreach (float s in new[] { -0.55f, 0.55f }) StiltParts.Stilt(r, new Vector3(s * 1.15f, Under(new(183.6f, 149.4f), 12f)(new Vector2(s, P(t).z)) - 0.4f, P(t).z), P(t) + new Vector3(s, 0.05f, 0f), 0.15f, Datum, 1572);
         }));
+    }
 
+    void ChildrensHut(List<Laid> made)
+    {
         made.Add(Turned("children's hut", new(188.6f, 162.6f), 262f, 1580, r =>
         {
             float g = Mud(188.6f, 162.6f) + Datum, y = g + 0.75f, top = y + 1.15f;
@@ -94,7 +127,10 @@ public sealed partial class StiltQuarterWorks
             StiltParts.Ladder(r, new Vector3(0.2f, y, -1.42f), new Vector3(0.2f, g - 0.1f, -1.95f), 0.55f, Datum, 1589);
             StiltParts.Slat(r, CityLooks.Madder, new Vector3(-0.1f, y + 1f, -0.76f), new Vector3(-0.12f, y + 0.2f, -0.82f), 0.3f, 0.03f, Vector3.back);
         }));
+    }
 
+    void WalkingStilts(List<Laid> made, float walk)
+    {
         var leaning = new Laid("walking stilts", new(172.4f, 163.2f), 1590);
         foreach (var (x, z, look) in new[] { (170.62f, 162.6f, CityLooks.Madder), (170.6f, 162.95f, CityLooks.Madder), (170.55f, 163.7f, Shell), (170.5f, 164f, Shell) })
         {
@@ -104,7 +140,10 @@ public sealed partial class StiltQuarterWorks
             leaning.recipe.Add(SolidShape.Box, look, Vector3.Lerp(low, high, 0.3f) + new Vector3(0.1f, 0f, 0f), new Vector3(0.24f, 0.08f, 0.13f), Quaternion.identity);
         }
         made.Add(leaning);
+    }
 
+    void ShellRing(List<Laid> made)
+    {
         var ring = new Laid("shell ring", new(182.2f, 157.4f), 1591);
         for (int k = 0; k < 26; k++)
         {
@@ -115,7 +154,10 @@ public sealed partial class StiltQuarterWorks
         foreach (var (x, z, look, wide) in new[] { (0.4f, 0.3f, CityLooks.Madder, 0.32f), (-0.9f, 0.7f, Wax, 0.2f), (-0.5f, -0.8f, Shell, 0.2f) })
             ring.recipe.Add(SolidShape.Round, look, ring.In(ring.at + new Vector2(x, z), Mud(ring.at.x + x, ring.at.y + z) + wide * 0.45f), new Vector3(wide, wide, wide), Quaternion.Euler(20f, 0f, 30f));
         made.Add(ring);
+    }
 
+    void ChildCanoes(List<Laid> made)
+    {
         foreach (var (x, z, turn, look) in new[] { (177.4f, 168.8f, 70f, Mangrove), (180.2f, 170.4f, 95f, Black), (187.6f, 151.2f, 20f, Mangrove) })
         {
             var p = new Vector2(x, z);
@@ -124,8 +166,6 @@ public sealed partial class StiltQuarterWorks
             StiltParts.Canoe(small.recipe, small.In(p, plan.Afloat(p, 0.12f)), turn, 2.7f, 1595 + (int)x, true, look, true, 0f, 0.85f);
             made.Add(small);
         }
-        Stakes(made, new Vector2[] { new(191.4f, 169.2f), new(192.2f, 164f), new(192f, 158f), new(190.6f, 152f), new(188f, 147.6f) }, 1600, 0.95f, true);
-        foreach (var l in made) yield return l;
     }
 
     IEnumerable<Laid> DuckPool()
@@ -246,29 +286,11 @@ public sealed partial class StiltQuarterWorks
                 var at = c + new Vector2(-9.3f + 6.2f * i + (i >= 2 ? 1.2f : -0.8f), j == 0 ? -4.1f : 4.4f);
                 float wide = 4.6f, deep = 5.6f;
                 var laid = new Laid("garden bed", at, 1700 + n);
-                var r = laid.recipe;
-                float g = Mud(at.x, at.y);
-                r.Begin(KitPart.Footing, Mud1);
-                r.Add(SolidShape.Box, Mud1, laid.In(at, g + 0.12f), new Vector3(wide, 0.4f, deep), Quaternion.identity);
-                foreach (float s in new[] { -1f, 1f })
-                {
-                    StiltParts.Bar(r, n % 2 == 0 ? Mangrove : Black, laid.In(at + new Vector2(s * wide * 0.5f, -deep * 0.5f - 0.1f), g + 0.22f), laid.In(at + new Vector2(s * wide * 0.5f, deep * 0.5f + 0.1f), g + 0.22f), 0.22f);
-                    StiltParts.Bar(r, n % 2 == 0 ? Black : Mangrove, laid.In(at + new Vector2(-wide * 0.5f - 0.1f, s * deep * 0.5f), g + 0.24f), laid.In(at + new Vector2(wide * 0.5f + 0.1f, s * deep * 0.5f), g + 0.24f), 0.22f);
-                }
-                int kind = new[] { 0, 1, 2, 0, 1, 2, 0, 3 }[n - 1];
-                float every = kind == 0 ? 0.92f : kind == 1 ? 0.95f : kind == 2 ? 0.62f : 2.3f;
-                int nx = Mathf.FloorToInt((wide - 0.5f) / every) + 1, nz = Mathf.FloorToInt((deep - 0.5f) / every) + 1;
-                for (int a = 0; a < nx; a++)
-                    for (int b = 0; b < nz; b++)
-                        Plant(r, laid.In(at + new Vector2((a - (nx - 1) * 0.5f) * every + 0.1f * (U(n, a * 9 + b, 7411) - 0.5f), (b - (nz - 1) * 0.5f) * every), g + 0.31f), kind, n * 100 + a * 9 + b);
+                GardenBed(n, at, wide, deep, laid);
                 yield return laid;
             }
         var things = new Laid("garden things", c + new Vector2(0f, -8.2f), 1720);
-        {
-            var r = things.recipe;
-            foreach (var (x, z, look) in new[] { (3.2f, -0.6f, Tannin), (4.1f, -0.2f, StiltParts.Young), (3.6f, 0.4f, CityLooks.Madder) }) StiltParts.Basket(r, things.In(things.at + new Vector2(x, z), Mud(things.at.x + x, things.at.y + z)), 0.62f, 0.4f, look, (int)(x * 10f));
-            for (int k = 0; k < 3; k++) StiltParts.Bar(r, k == 1 ? Pale : Mangrove, things.In(things.at + new Vector2(-3f + 0.2f * k, 0.2f), Mud(things.at.x - 3f, things.at.y)), things.In(things.at + new Vector2(-3.3f + 0.3f * k, 1.2f), Mud(things.at.x - 3f, things.at.y) + 1.4f), 0.05f);
-        }
+        GardenThings(things);
         yield return things;
         foreach (var (x, z) in new[] { (-14f, 1f), (-14.2f, 4f), (14.4f, -1f) })
         {
@@ -282,25 +304,54 @@ public sealed partial class StiltQuarterWorks
             yield return laid;
         }
         var gate = new Laid("land gate", new(257.4f, 298.6f), 1740);
-        {
-            float g = Mud(gate.at.x, gate.at.y);
-            foreach (float s in new[] { -1f, 1f })
-            {
-                Vector2 p = gate.at + new Vector2(s * 1.7f, 0f);
-                StiltParts.Bar(gate.recipe, Mangrove, gate.In(p, g - 0.5f), gate.In(p - new Vector2(s * 0.2f, 0f), g + 4.1f), 0.3f);
-                for (int k = 0; k < 4; k++) gate.recipe.Add(SolidShape.Round, k % 2 == 0 ? Shell : Black, gate.In(p - new Vector2(s * 0.08f, 0f), g + 1.5f + 0.24f * k), new Vector3(0.42f, 0.18f, 0.42f), Quaternion.identity);
-            }
-            StiltParts.Bar(gate.recipe, Mangrove, gate.In(gate.at - new Vector2(2.3f, 0f), g + 3.9f), gate.In(gate.at + new Vector2(2.3f, 0f), g + 4f), 0.22f);
-            StiltParts.Lettered(gate.recipe, gate.In(gate.at, g + 3.4f), Vector3.right, 1.9f, 0.5f, 6, 1741);
-            StiltParts.Heron(gate.recipe, gate.In(gate.at + new Vector2(0.3f, 0f), g + 4.05f), 1.2f, 90f);
-            StiltParts.Lamp(gate.recipe, gate.In(gate.at + new Vector2(-1.2f, 0f), g + 3.85f), 0.5f, 1742);
-            for (int k = 0; k < 26; k++)
-            {
-                var p = gate.at + new Vector2(0.7f * Mathf.Sin(k * 0.24f), 0.7f + 0.62f * k);
-                gate.recipe.Add(SolidShape.Round, k % 3 == 0 ? Black : Grey, gate.In(p, Mud(p.x, p.y) + 0.06f), new Vector3(0.17f, 1.5f, 0.17f), Quaternion.Euler(0f, 5f * Mathf.Sin(k * 1.9f), 90f));
-            }
-        }
+        LandGate(gate);
         yield return gate;
+    }
+
+    void GardenBed(int n, Vector2 at, float wide, float deep, Laid laid)
+    {
+        var r = laid.recipe;
+        float g = Mud(at.x, at.y);
+        r.Begin(KitPart.Footing, Mud1);
+        r.Add(SolidShape.Box, Mud1, laid.In(at, g + 0.12f), new Vector3(wide, 0.4f, deep), Quaternion.identity);
+        foreach (float s in new[] { -1f, 1f })
+        {
+            StiltParts.Bar(r, n % 2 == 0 ? Mangrove : Black, laid.In(at + new Vector2(s * wide * 0.5f, -deep * 0.5f - 0.1f), g + 0.22f), laid.In(at + new Vector2(s * wide * 0.5f, deep * 0.5f + 0.1f), g + 0.22f), 0.22f);
+            StiltParts.Bar(r, n % 2 == 0 ? Black : Mangrove, laid.In(at + new Vector2(-wide * 0.5f - 0.1f, s * deep * 0.5f), g + 0.24f), laid.In(at + new Vector2(wide * 0.5f + 0.1f, s * deep * 0.5f), g + 0.24f), 0.22f);
+        }
+        int kind = new[] { 0, 1, 2, 0, 1, 2, 0, 3 }[n - 1];
+        float every = kind == 0 ? 0.92f : kind == 1 ? 0.95f : kind == 2 ? 0.62f : 2.3f;
+        int nx = Mathf.FloorToInt((wide - 0.5f) / every) + 1, nz = Mathf.FloorToInt((deep - 0.5f) / every) + 1;
+        for (int a = 0; a < nx; a++)
+            for (int b = 0; b < nz; b++)
+                Plant(r, laid.In(at + new Vector2((a - (nx - 1) * 0.5f) * every + 0.1f * (U(n, a * 9 + b, 7411) - 0.5f), (b - (nz - 1) * 0.5f) * every), g + 0.31f), kind, n * 100 + a * 9 + b);
+    }
+
+    void GardenThings(Laid things)
+    {
+        var r = things.recipe;
+        foreach (var (x, z, look) in new[] { (3.2f, -0.6f, Tannin), (4.1f, -0.2f, StiltParts.Young), (3.6f, 0.4f, CityLooks.Madder) }) StiltParts.Basket(r, things.In(things.at + new Vector2(x, z), Mud(things.at.x + x, things.at.y + z)), 0.62f, 0.4f, look, (int)(x * 10f));
+        for (int k = 0; k < 3; k++) StiltParts.Bar(r, k == 1 ? Pale : Mangrove, things.In(things.at + new Vector2(-3f + 0.2f * k, 0.2f), Mud(things.at.x - 3f, things.at.y)), things.In(things.at + new Vector2(-3.3f + 0.3f * k, 1.2f), Mud(things.at.x - 3f, things.at.y) + 1.4f), 0.05f);
+    }
+
+    void LandGate(Laid gate)
+    {
+        float g = Mud(gate.at.x, gate.at.y);
+        foreach (float s in new[] { -1f, 1f })
+        {
+            Vector2 p = gate.at + new Vector2(s * 1.7f, 0f);
+            StiltParts.Bar(gate.recipe, Mangrove, gate.In(p, g - 0.5f), gate.In(p - new Vector2(s * 0.2f, 0f), g + 4.1f), 0.3f);
+            for (int k = 0; k < 4; k++) gate.recipe.Add(SolidShape.Round, k % 2 == 0 ? Shell : Black, gate.In(p - new Vector2(s * 0.08f, 0f), g + 1.5f + 0.24f * k), new Vector3(0.42f, 0.18f, 0.42f), Quaternion.identity);
+        }
+        StiltParts.Bar(gate.recipe, Mangrove, gate.In(gate.at - new Vector2(2.3f, 0f), g + 3.9f), gate.In(gate.at + new Vector2(2.3f, 0f), g + 4f), 0.22f);
+        StiltParts.Lettered(gate.recipe, gate.In(gate.at, g + 3.4f), Vector3.right, 1.9f, 0.5f, 6, 1741);
+        StiltParts.Heron(gate.recipe, gate.In(gate.at + new Vector2(0.3f, 0f), g + 4.05f), 1.2f, 90f);
+        StiltParts.Lamp(gate.recipe, gate.In(gate.at + new Vector2(-1.2f, 0f), g + 3.85f), 0.5f, 1742);
+        for (int k = 0; k < 26; k++)
+        {
+            var p = gate.at + new Vector2(0.7f * Mathf.Sin(k * 0.24f), 0.7f + 0.62f * k);
+            gate.recipe.Add(SolidShape.Round, k % 3 == 0 ? Black : Grey, gate.In(p, Mud(p.x, p.y) + 0.06f), new Vector3(0.17f, 1.5f, 0.17f), Quaternion.Euler(0f, 5f * Mathf.Sin(k * 1.9f), 90f));
+        }
     }
 
     const string Mud1 = StiltParts.Mud;
