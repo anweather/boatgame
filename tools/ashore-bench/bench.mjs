@@ -7,11 +7,12 @@ import { Sequence, compile as compileSky, inputs, run, skyBegun, skyPasses, tool
 import { camera, linearToRgb, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
 import { basis, seenFrom, seenFromSun } from '../kit-bench/lib.mjs';
 import { harmonicsOf, filmOptions, options, shadowBox } from './lib.mjs';
+import { counting, saidOf } from './counting.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
-const scripts = join(root, 'unity/Assets/Boat/Scripts');
-const build = join(here, 'build');
+const scripts = process.env.ASHORE_BENCH_SCRIPTS ?? join(root, 'unity/Assets/Boat/Scripts');
+const build = process.env.ASHORE_BENCH_BUILD ?? join(here, 'build');
 const Fine = 2, ShadowSize = 4096, ShadowFrom = 42, ShadowTo = 50, FaceSize = 1280, EyesAtOnce = 10;
 const Beast = { _BonesEach: 41, _BarColour: [0.3, 0.29, 0.27, 1], _FleckColour: [1.75, 1.65, 1.35, 1] };
 const shaderFolders = ['Look', 'Land', 'Air', 'World', 'Paths', 'Sea', 'Sky', 'Legend/Drawn', 'Legend/Shown'].map((m) => join(scripts, m, 'Shaders'));
@@ -65,6 +66,12 @@ export function compiled(t) {
     reflects[name] = { vert: dxc(around, 'vs', vert, `${name}.vert.spv`, include), frag: dxc(around, 'ps', frag, `${name}.frag.spv`, include) };
   writeFileSync(stamp, JSON.stringify(reflects));
   return reflects;
+}
+
+function countedOf(t, name) {
+  const out = join(build, 'spv'), text = run('spirv-dis', ['--raw-id', join(out, `${name}.frag.spv`)], t.env), plain = join(out, `${name}-counted.txt`);
+  writeFileSync(plain, counting(text));
+  run('spirv-as', ['--target-env', 'vulkan1.0', plain, '-o', join(out, `${name}-counted.frag.spv`)], t.env);
 }
 
 const lights = new Map();
@@ -130,6 +137,9 @@ class Pictures extends Sequence {
   }
 
   step(name, reflects, { globals, images = {}, places, outputs = [], depth, wipe = [], draw, over, mix }) {
+    const counted = this.counts === name;
+    if (this.counts && !counted && outputs.includes('lit') && name !== 'sky') return null;
+    const from = counted ? `${name}-counted` : name, onto = (target) => (this.counts && target === 'lit' ? this.lit : target);
     const r = reflects[name], seen = new Map(), textures = new Map(), samplers = new Map(), lists = new Map();
     for (const stage of [r.vert, r.frag]) {
       for (const i of stage.separate_images ?? []) textures.set(i.binding, i);
@@ -137,14 +147,14 @@ class Pictures extends Sequence {
       for (const s of stage.ssbos ?? []) lists.set(s.binding, s);
     }
     const holds = r.frag.ubos?.length ? r.frag : r.vert;
-    this.pass(name, { ...holds, separate_images: [] }, { vert: `${name}.vert.spv`, globals, outputs: outputs.length ? outputs : ['-'], images: {} });
+    this.pass(from, { ...holds, separate_images: [] }, { vert: `${name}.vert.spv`, globals, outputs: outputs.length ? outputs.map(onto) : ['-'], images: {} });
     for (const [at, i] of textures) this.lines.push(`image ${at} ${images[i.name] ?? (i.type === 'texture3D' ? 'black3d' : 'black')}`);
     for (const [at, s] of samplers) this.lines.push(`sampler ${at} ${s.name === 'sampler_BenchCompare' ? 'clamp linear compare' : s.name.toLowerCase().includes('point') ? 'clamp nearest' : 'clamp linear'}`);
     for (const at of lists.keys()) this.lines.push(`buffer ${at} ${places}`);
     if (depth) this.lines.push(`into ${depth}`);
     if (over) this.lines.push('over');
     if (mix) this.lines.push('mix');
-    for (const [target, colour] of wipe) this.lines.push(`wipe ${target} ${colour.join(' ')}`);
+    for (const [target, colour] of wipe) this.lines.push(`wipe ${onto(target)} ${colour.join(' ')}`);
     if (draw) this.lines.push(`draw ${draw.mesh} ${draw.first ?? 0} ${draw.count} ${draw.cull ? 1 : 0} ${draw.instances ?? 1}`);
     return seen;
   }
@@ -173,6 +183,10 @@ function drawn(o, folder) {
 
 function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   const seq = new Pictures(folder);
+  if (o.count) {
+    countedOf(t, o.count);
+    seq.counts = o.count;
+  }
   const texture = (name, width, height, filter, more) => seq.texture(name, { dims: 2, width, height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter, ...more });
   texture('black', 1, 1, 'nearest', { data: new Float32Array(4) });
   seq.texture('black3d', { dims: 3, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'nearest', data: new Float32Array(4) });
@@ -193,7 +207,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   }
   if (scene.gorge) for (const name of ['sheet', 'stream', 'mist', 'things']) seq.lines.push(`mesh gorge-${name} gorge-${name}.bin gorge-${name}-tris.bin ${name === 'mist' ? '3,4,2,4' : '3,3,4,2,4'}`);
   const shapes = Object.fromEntries(scene.shapes.map((s) => [s.id, s]));
-  const [w, h] = o.size.map((v) => v * (o.fine ?? Fine));
+  const [w, h] = o.size.map((v) => v * (o.fine ?? (o.count ? 1 : Fine)));
   seq.target('lit', w, h);
   seq.lines.push(`depth deep ${w} ${h}`, `depth shadow ${ShadowSize} ${ShadowSize}`);
   const tone = toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8'));
@@ -204,6 +218,10 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   if (o.beside) scene.eyes = scene.eyes.flatMap((e) => [{ ...e, name: `${e.name}-was`, shown: `${e.id}was`, lit: { _LeafLight: [0, 0, 0, 0] } }, { ...e, name: `${e.name}-now`, shown: `${e.id}now` }]);
   for (const e of scene.eyes) {
     e.shown ??= e.id;
+    if (o.count) {
+      seq.lit = `lit-${e.shown}`;
+      seq.target(seq.lit, w, h);
+    }
     const view = { eye: e.eye, at: e.at, fov: o.fov, width: w, height: h, near: 0.08 }, seen = seenFrom(view), { forward, right, up } = basis(e.eye, e.at);
     const [lo, hi] = shadowBox(e.eye, forward, o.shade), sun = seenFromSun(sky.sun, lo, hi, ShadowSize);
     const tall = Math.tan((o.fov * Math.PI) / 360), wide = (tall * w) / h;
@@ -257,12 +275,21 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
       seq.step('falls', reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: 'gorge-sheet', count: scene.gorge.sheet } });
       seq.step('fallsmist', reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: 'gorge-mist', count: scene.gorge.mist } });
     }
+    if (o.count) {
+      seq.lines.push(`save ${seq.lit} ${e.shown}.f32`);
+      continue;
+    }
     seq.target(`out-${e.shown}`, ...o.size);
     seq.step('tone', reflects, { globals: tone, images: { _BlitTexture: 'lit' }, outputs: [`out-${e.shown}`] });
     seq.lines.push(`save out-${e.shown} ${e.shown}.f32`);
   }
   seq.run(t);
   seq.unset.forEach((u) => unset.add(u));
+  if (o.count) return scene.eyes.map((e) => {
+    const px = seq.read(`${e.shown}.f32`);
+    for (let i = 0; i < px.length; i += 4) if (px[i + 3] !== 1 || px[i + 2] !== 0 || px[i] < 16) px[i] = 0;
+    return { eye: e.name, count: saidOf(px, w), grouped: saidOf(px, w, 8) };
+  });
   return scene.eyes.map((e) => {
     const file = join(o.out, `${o.name ?? scene.biome}-${e.name.replace(/[^a-z0-9.]+/gi, '_')}.png`);
     writeFileSync(file, png(...o.size, linearToRgb(seq.read(`${e.shown}.f32`), ...o.size)));
@@ -286,7 +313,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     }
     if (what !== 'draw') throw new Error('usage, from the repository\'s root: node tools/ashore-bench/bench.mjs draw <seed> <island key> <folder> [--eyes landing,in100,wood,top,far] [--plants] and more: tools/ashore-bench/README.md');
     const r = draw(options(args));
-    for (const p of r.pictures) console.log(`ashore-bench: ${p.file}; triangles near ${p.triangles.near}, middle ${p.triangles.middle}, far ${p.triangles.far}: ${Object.entries(p.dear).map(([k, v]) => `${k} ${v.map((n) => (n / 1000).toFixed(1)).join('/')}`).join(', ')}`);
+    for (const p of r.pictures) if (p.count) console.log(`ashore-bench: counted at ${p.eye}: ${(p.count.share * 100).toFixed(0)}% of the picture, ${p.count.sums.toFixed(0)} sums and ${p.count.reads.toFixed(1)} reads a dot (99 in a hundred under ${p.count.worst.toFixed(0)}; the dearest dot of each 8 by 8, ${p.grouped.sums.toFixed(0)})`);
+    else console.log(`ashore-bench: ${p.file}; triangles near ${p.triangles.near}, middle ${p.triangles.middle}, far ${p.triangles.far}: ${Object.entries(p.dear).map(([k, v]) => `${k} ${v.map((n) => (n / 1000).toFixed(1)).join('/')}`).join(', ')}`);
     console.log(`ashore-bench: ${r.pictures.length} pictures in ${r.seconds.all.toFixed(1)} s (the island laid ${r.seconds.laid.toFixed(1)})`);
   } catch (e) {
     console.error(`ashore-bench: ${e.message}`);
