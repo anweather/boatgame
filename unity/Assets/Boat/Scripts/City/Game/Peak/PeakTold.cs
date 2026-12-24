@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // The city above the clouds as its people's talk knows it (TownTold): the thirty-two of its hanging side by the numbers they stand under (PeakFolk), with what they say in docs/design/cities/peak/says/hanging.txt; its places and streets as the walking page has them; the ten edges where a hand is held out to a stranger; its day by cloud and wind; and the weather, for whoever lives over the clouds has the storm under them and no rain at all.
@@ -52,6 +54,13 @@ public static class PeakTold
         new TownStretch("the afternoon", 13.5f, PlaceHour.Noon),
         new TownStretch("the pour and the evening", 16.75f, PlaceHour.Dusk),
         new TownStretch("the night at the Lip", 20.5f, PlaceHour.Dusk, new[] { Corm, Seld, Lark, Ansa, Reader, Ebba, Vey, Ismer, Ruen, Garrow, Tamsa }, true));
+
+    public const float RopeClear = 3.4f;
+    public static readonly Vector3 IsmerAside = new(112.4f, 12.1f, 91.9f);
+
+    static bool InTheRopesWay(PlacePerson p) => RopeGround.One(0, p.at, 0f).Off(0f, 0.6f) < RopeClear;
+
+    public static List<TownPerson> ClearOfTheRope(IReadOnlyList<TownPerson> hour) => hour.Where(p => p.Walks || p.who.number == Ismer || !InTheRopesWay(p.who)).Select(p => p.who.number == Ismer ? new TownPerson(new PlacePerson(IsmerAside, p.who.turn, p.who.pose, p.who.number, p.who.tall, p.who.cloth, p.who.old, p.who.dress)) : p).ToList();
 
     public static TalkSign OverTheClouds(TalkSign atSea) => atSea is TalkSign.Rain or TalkSign.Fog ? TalkSign.Fair : atSea;
 

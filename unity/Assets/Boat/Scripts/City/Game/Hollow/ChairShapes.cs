@@ -8,7 +8,7 @@ public static class ChairShapes
     public const float LineFrom = -18f, LineTo = 24.9f, LineZ = 22.1f, StudsEvery = 1.65f, SeatHigh = 0.45f;
     public const int Studs = 21;
 
-    static string Look(string name) => HollowLook.All[HollowLook.Of(name)].Id;
+    static string Look(string name) => HollowLookPaint.Id(HollowLook.All[HollowLook.Of(name)]);
 
     static KitMesh.Skin Of(List<KitMesh.Skin> all, string name)
     {

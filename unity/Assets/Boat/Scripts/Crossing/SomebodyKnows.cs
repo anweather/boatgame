@@ -166,6 +166,7 @@ public sealed class SomebodyKnows : MonoBehaviour
             foreach (var at in crew)
                 if (World.Distance(at, m.at) < within && book.Comes(m, ThingMet.Met)) Debug.Log($"SHORES half way: {HalfWay.Things[m.thing]}");
         }
+        Tows();
         if (asking != null)
         {
             if (!asking.IsCompleted) return;
@@ -242,6 +243,12 @@ public sealed class SomebodyKnows : MonoBehaviour
         var turn = Quaternion.Euler(0f, m.turn, 0f);
         things.DropAt(things.MakeNew(kind, at, turn), at, turn, Vector3.zero);
         Debug.Log($"SHORES a hand took something from {what}");
+    }
+
+    void Tows()
+    {
+        foreach (var m in book.Things)
+            if (HalfWayShown.Named(m.boat) is { } boat && KnownShores.TowedOutOfSight(m, Flat(boat.transform.position))) Towed(m, HalfWayShown.SternOf(boat));
     }
 
     public void Towed(ThingMet m, Vector3 scene)

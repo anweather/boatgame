@@ -181,7 +181,7 @@ public sealed class LivingSound : MonoBehaviour
     void Stilled()
     {
         quiet.Clear();
-        foreach (var kv in voices) if (kv.Key.StartsWith("cricket") && wants[kv.Key] <= 0f && kv.Value.source.volume < 1e-4f) quiet.Add(kv.Key);
+        foreach (var kv in voices) if (NightSingers.Gone(kv.Key, wants, kv.Value.source.volume)) quiet.Add(kv.Key);
         foreach (string key in quiet)
         {
             Voices.Forget(voices[key]);

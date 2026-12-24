@@ -4,12 +4,12 @@ Brief 415. **Every line to read, by city and person: [book.html](book.html)**, a
 
 ## The city above the clouds
 
-Its thirty-two people answer a raised hand, in the words of their web page, and turn to whoever they speak with.
+Start: `-city-above-the-clouds` (it brings the rope at the street's head too; whoever has it in the way, old Ismer, stands a few steps on in the market). Its thirty-two people answer a raised hand, in the words of their web page, and turn to whoever they speak with.
 
 | Where to stand (the town's own metres) | What must be there |
 |---|---|
 | where the basket stops (154, 87) | Orrel turns and holds a hand out before you are near; no words. A step closer: "You're up. Stand a moment, everybody does." |
-| the head of the plank street (121, 92) | the same from old Ismer. A raised hand after it: up to three things, each once; an open hand toward the lift: "Down the plank street to the lift's head." |
+| any other edge: the first landing (134, 92), the market's rim (101, 83), the goats' ledge (123, 94), the hanging rows, the ends of the two bridges | the same from whoever keeps it, once a day. A raised hand after it: up to three things, each once; an open hand toward the lift: "Down the plank street to the lift's head." |
 | the end of the Lip (24, 111), then speak to anybody | "You stood right out on the Lip, and you only held my sleeve twice." |
 | the market at noon (12:00) | whoever works sits; they answer half asleep |
 | anywhere after 20:30, and after midnight | eleven people out, then five: the watchers, the one who walks the ropes, the old ones, the grandmother with the blue door |

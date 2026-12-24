@@ -204,6 +204,20 @@ public class TradeRoundTests
     }
 
     [Test]
+    public void AFriendAloneAtTheNearIsleTradesThoughTheHostIsFarAway()
+    {
+        const float hostsWayOff = 7400f, friendsWayOff = 90f;
+        Assert.IsTrue(TradePlaces.StandsNear(raisedHere: false, keeper: true, Mathf.Min(hostsWayOff, friendsWayOff)), "the host keeps the stall the friend stands at");
+        Assert.IsFalse(TradePlaces.StandsNear(raisedHere: false, keeper: true, hostsWayOff));
+        Assert.IsFalse(TradePlaces.StandsNear(raisedHere: false, keeper: false, friendsWayOff), "only who keeps the asks");
+        Assert.IsTrue(TradePlaces.StandsNear(raisedHere: true, keeper: false, friendsWayOff));
+        var asks = Begun();
+        Assert.IsFalse(Reread(asks, true).stalls.ContainsKey(NearStall.Place), "until the host's stall stands a friend is told of none");
+        Assert.IsTrue(TradeDeed.Of(TradeAct.Buy, NearStall.Place, asks.OpenNear().ForSale()[0], 0).NeedsItsStall, "with no stall standing at the host nothing is paid");
+        Assert.IsFalse(new TradeDeed(TradeAct.Coins, 0, "", 3, 0, 0, 0).NeedsItsStall, "a heap on a beach has none");
+    }
+
+    [Test]
     public void AFriendSeesWhatLiesOnTheMatAndASaveDoesNotKeepIt()
     {
         var asks = Begun(3);

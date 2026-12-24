@@ -54,3 +54,4 @@ Sealed: only `Scripts/City/` and the Editor may name it (the lint).
 - **A place with rock of its own** (`-town peak-hanging`, 2,225 m up): `MadeIslands/PlaceRocks` hands its rock to the raising as an `IBrokenRock` (`RockHanded`) and what a foot meets of it to the town's file; its line in the
   list says the isle under it (`isle`), where one begins (`begins`), the height nobody comes back from (`lostUnder`, `World/OverTheEdge`), its lift (`lift`, `../Game/TownLift`) and the eyes it is tried from (`eyes`). The page for
   whoever opens it: `docs/design/studies/city-from-ground/quarters/peak/in-the-game/README.md`.
+- **Shared with the city in the cave** (`../Game/Hollow/`, `unity/docs/hollow.md`): `TownFile` (the file's container), `TownDrawn` (a cell's meshes and materials; with laid light, a second vertex stream), `LaidKept` (that light packed).

@@ -164,12 +164,12 @@ public partial class LooseThings
 
     static ILandBoat AboardOf(LooseSaved s, ILandBoat raft, System.Func<string, ILandBoat> boatOf) => string.IsNullOrEmpty(s.boat) ? raft : boatOf?.Invoke(s.boat);
 
-    public void Load(List<LooseSaved> saved, List<FlaxPull> pulls, ILandBoat raft, bool torchesSaved = true, bool mouldsSaved = true, bool timberSaved = true, System.Func<string, ILandBoat> boatOf = null)
+    public void Load(List<LooseSaved> saved, List<FlaxPull> pulls, ILandBoat raft, bool torchesSaved = true, bool mouldsSaved = true, bool timberSaved = true, System.Func<string, ILandBoat> boatOf = null, bool polesSaved = true)
     {
         if (!Keeper) return;
         hauling = null;
         for (int i = All.Count - 1; i >= 0; i--)
-            if (All[i] != null && (All[i].OneHanded || (All[i].IsTimber && timberSaved)) && (torchesSaved || !All[i].IsTorch) && (mouldsSaved || !All[i].IsMould)) Remove(All[i]);
+            if (All[i] != null && (All[i].OneHanded || (All[i].IsTimber && timberSaved)) && (torchesSaved || !All[i].IsTorch) && (mouldsSaved || !All[i].IsMould) && (polesSaved || !All[i].IsPole)) Remove(All[i]);
         if (timberSaved) landed.Clear();
         Flax.Pulls.Clear();
         if (pulls != null) Flax.Pulls.AddRange(pulls);

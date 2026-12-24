@@ -20,7 +20,7 @@ public sealed class CapTownTried : MonoBehaviour
 
     static Vector3 Corner => HollowInWorld.On ? HollowLaying.Middle : CapTownInWorld.Corner;
 
-    static bool Ready => HollowInWorld.On ? HollowInWorld.Instance is { Laid: true, Arriving: false } : CapTownInWorld.Instance is { Laid: true, Arriving: false };
+    static bool Ready => HollowInWorld.On ? HollowInWorld.Instance is { Laid: true, Arriving: false } && (!WaysInWorld.On || WaysInWorld.Instance is { Laid: true, Arriving: false }) : CapTownInWorld.Instance is { Laid: true, Arriving: false };
 
     static float N(string s) => float.Parse(s, CultureInfo.InvariantCulture);
 

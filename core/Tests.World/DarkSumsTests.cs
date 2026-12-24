@@ -79,6 +79,19 @@ public class DarkSumsTests
     }
 
     [Test]
+    public void APlaceMayHoldTheEyeAndSinkItsDarksAndOutOfDoorsNothingSinks()
+    {
+        Assert.AreEqual(3.6f, EyeOpens.Wanted(1f, 0f, 0f, 3.6f), 1e-4f);
+        Assert.Less(EyeOpens.Sunk(0.01f, 0.03f), 0.003f, "a dark thing goes nearly black");
+        Assert.Greater(EyeOpens.Sunk(0.6f, 0.03f), 0.57f, "a lit one stays");
+        Assert.AreEqual(0.01f, EyeOpens.Sunk(0.01f, 0f), 1e-6f);
+        var eye = new EyeOpens();
+        Assert.AreEqual(0f, eye.Blackness(0.03f, 3.6f), "in the light nothing sinks");
+        eye.Settle(3.6f);
+        Assert.AreEqual(0.03f, eye.Blackness(0.03f, 3.6f), 1e-6f);
+    }
+
+    [Test]
     public void ItOpensSlowlyAndClosesFast()
     {
         var eye = new EyeOpens();

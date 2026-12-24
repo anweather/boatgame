@@ -243,3 +243,44 @@ node tools/walk-page/cloud-page.mjs look out-folder "sunset=hour=17.5,weather=wh
 - **On a page of one's own:** `const c = new Clouds(gl, 'clouds/'); await c.begins('whole', 'full')`, then each frame `c.draw({ eye, way, fov, hour, clock, wide, deep, ms })` before anything else (the whole
   picture, sea and all). Or `c.makes(...)` first, one's own things, `c.behind()` where a sky would be drawn, and `c.veils({ eye, way, seen })` last, so that far things go grey in the cloud and near ones do not. x is east, y up, z north, in metres.
 - `c.mountain = { at, top, slope }` lays its shadow on the cloud with the ring of light at its tip. `c.before.told` has the hour's light (`_SunDirection`, `_SunColor`, `_AmbientTop`, `_AmbientBottom`).
+
+## Under the water
+
+Any place whose facts say `under` has the sea from below: what each metre takes of each colour, the nets of light, the shafts, the window overhead and the mirror round it, the line across the eye, swimming and a
+breath, by the game's own sums. A place without it compiles and fetches none of it. The first is the reef off home's beach, a page of its own (`pages/under`), from `lists/under.json`:
+
+```sh
+dotnet build tools/walk-page/Reef -c Release -p:Isles=$PWD -o tools/walk-page/build/reef-bin
+dotnet tools/walk-page/build/reef-bin/reeftold.dll tools/walk-page/build/the-reef-told          # 10 s: the ground, the waves, the shoals, and the reef as a list of what the game's ReefGrowing asks for
+node tools/walk-page/make.mjs --list tools/walk-page/lists/under.json --out tools/walk-page/out-under
+node tools/walk-page/under.mjs                         # after a change to the game's water shaders or its swimming, reef or fish rules
+node tools/walk-page/under-see.mjs <folder> [--only lip-out,turtle]      # pictures from the sea bench's own places (under-views.txt)
+node tools/walk-page/under-swim.mjs <folder> [--film]  # swims by the page's keys; --script, --begins 90,0 (metres out, along)
+node tools/walk-page/under-cost.mjs                    # triangles, draws and milliseconds, a phone's too
+node tools/walk-page/publish.mjs "<what changed>" --page under
+```
+
+**For another place** (the city under the sea, the bell, a cave's dive): in its entry `"under": {...}`. `make.mjs` lays it into the facts, over what `under.json` in the place's `told` folder says.
+
+| `under` | What it says |
+|---|---|
+| `level`, `clear` | the water's height (the place's own `water` when left out); 1 |
+| `sea` | `wind` (its way), `speed` (m/s), `waves` (each way x, way z, number, height, sharpness, speed, phase): copy the reef's, or lower the heights for a sheltered water. Needed |
+| `sand` | the bottom's colour seen in the mirror (linear). Needed |
+| `breath` | seconds a breath lasts (the game's 30); 0 or none: without end. The panel has a tick for it too |
+| `airs` | pockets of air: `{ "at": [x, z], "wide": 2, "level": -5, "top": -3 }`: inside one breathes and sees the water below; walls and roofs come from what the place draws |
+| `shoals`, `kinds` | schools by the game's kinds, with `home`, `range`, `bed` |
+| `turtle`, `large` | a turtle's round (`line`, `every` s); what passes once (`from`, `to`) after `after` seconds over water deeper than `over` |
+| `ashore` | 1: every plant stands ashore, so none is drawn while the eye is under |
+| `framed` | positions are `[metres out, height, metres along]` from the beach of `under.json` |
+
+A new drawer needs nothing: every program made by `linked(gl, program(...))` whose text has the page's `hazed` (and `surfaced`) gets the water. `drawn.under` answers `heightAt(x, z)`, `bedAt(x, z)`, `depth` (the eye's), `puts(at, way, size, seconds)` for a bubble;
+`window.walk.diver` has `breath`, `deep`, `dives`.
+
+| `page/` | What it does |
+|---|---|
+| `under.js` | the water: its twins of the page's programs, the small waves summed on the card, the surface from both sides, the line and drops, what floats, bubbles, the glow of stirred water |
+| `diver.js` | swimming, breath, pockets, walls, sound |
+| `reef.js`, `reefgrown.js` | the reef (grown in a worker by the game's `ReefShape`), schools (`Schooling`), the turtle, the large one |
+| `dived.js` | joins them to a place; asked for only by one that has `under` |
+| `undershaders.js`, `underrules.js` | made by `under.mjs` from the game, never by hand |

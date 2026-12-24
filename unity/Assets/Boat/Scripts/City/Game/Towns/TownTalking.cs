@@ -26,6 +26,8 @@ public sealed class TownTalking
         for (int i = 0; i < stands.Length; i++) stands[i].mood = TalkMood.Away;
     }
 
+    public static Folk PeopleOf(TownTold told, Vector3 corner, IReadOnlyList<TownPerson>[] kept) => told == null ? null : new Folk(told.Town(corner, System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(kept[(int)PlaceHour.Noon], p => p.who))));
+
     public IReadOnlyCollection<TalkSent> Open => open.Values;
 
     public (int who, int to)? Held => held is { } h ? (h.who, h.to) : null;

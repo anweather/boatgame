@@ -132,7 +132,7 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
   afoot on land, `Visited` the home village within its round. The cord is tied by the crew's slowest boat afloat (`CrewChart.Slowest`:
   a raft, a canoe, the ship), its fair-weather pace the boats' own data (`World/BoatPace`, the world module: the goals'
   `AskPace` and the player read the same numbers, the curator's ruling). Its text (`ChartSaved`) goes to the crew when
-  it changes, at most every 2 s, and again every 10 s for one who joins (`NetWorld.ChartTextRpc`); a crew member's copy
+  it changes, at most every 2 s, and again every 10 s for one who joins (`NetWorld.ChartTextRpc`, packed by `TextPacked`: one call carries 64 KB); a crew member's copy
   is that text read back. Saved (`SaveGame.chart`, `PauseMenu`) and loaded when the save keeps it (version 23).
 - **The sheet** (`ChartSheet`): bark cloth on a lectern at the ship's chart table by her wheel (`ShipPlan.ChartTable`,
   made when she is laid) and one in the village (5 m from the fire, 120 degrees from the way to the sea), both showing

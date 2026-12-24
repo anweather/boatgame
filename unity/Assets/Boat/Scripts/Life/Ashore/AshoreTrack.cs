@@ -15,6 +15,20 @@ public sealed class AshoreTrack
 
     public static long TickOf(double clock) => (long)System.Math.Floor(clock * PerSecond);
 
+    public const double GoneFor = 3.0;
+
+    public static int Seat(int who)
+    {
+        int seat = who % MostCrew;
+        return seat < 0 ? seat + MostCrew : seat;
+    }
+
+    public static bool HasLeft(double clock, double lastSeen, double since)
+    {
+        double here = lastSeen > since ? lastSeen : since;
+        return clock - here > GoneFor;
+    }
+
     static int Slot(long tick, int who) => (int)(((tick % Kept) + Kept) % Kept) * MostCrew + who;
 
     public void Begin(long tick)

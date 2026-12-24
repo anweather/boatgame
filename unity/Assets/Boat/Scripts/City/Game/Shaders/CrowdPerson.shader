@@ -146,7 +146,8 @@ Shader "Boat/Crowd Person"
                 #endif
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
                 #ifdef DARK_PLACES
-                color.rgb = AirWritten() ? DarkAired(color.rgb, Aired(color.rgb, inputData.positionWS), inputData.positionWS, dark.sky) : MixFog(color.rgb, inputData.fogCoord);
+                half3 aired = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
+                color.rgb = AirWritten() ? DarkAired(color.rgb, aired, inputData.positionWS, dark.sky) : aired;
                 #else
                 color.rgb = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
                 #endif

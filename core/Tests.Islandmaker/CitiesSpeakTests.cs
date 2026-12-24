@@ -180,6 +180,20 @@ public class CitiesSpeakTests
     }
 
     [Test]
+    public void WhereTheRopeIsHeldOldIsmerListensAFewStepsOn()
+    {
+        foreach (var hour in Kept)
+        {
+            var clear = PeakTold.ClearOfTheRope(hour);
+            Assert.AreEqual(hour.Count, clear.Count, "nobody is lost");
+            var at = clear.Single(p => p.who.number == PeakTold.Ismer).who.at;
+            Assert.Greater((at - PeakHanging.RopeEdge).magnitude, PeakTold.RopeClear);
+            Assert.IsTrue(clear.Where(p => p.who.number != PeakTold.Ismer).All(p => (p.who.at - at).magnitude > 1.2f), "and stands in nobody");
+            Assert.IsTrue(PeakWays.All.Any(w => w.name == PeakWays.MarketWay && Mathf.Abs(w.line[0].z - at.z) < w.half && at.x < w.line[0].x && at.x > w.line[^1].x), "on the market's own rock");
+        }
+    }
+
+    [Test]
     public void AHandNobodyTakesSinksAgain()
     {
         var walk = new Walk(10f);

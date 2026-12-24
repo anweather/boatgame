@@ -50,8 +50,6 @@ public sealed class TownTold
 
     public static IEnumerable<IReadOnlyList<TownPerson>> Hours(TownTold told, IReadOnlyList<TownPerson>[] kept) => told?.day == null ? kept : told.day.parts.Select((_, i) => told.day.Folk(i, kept));
 
-    public Folk People(Vector3 corner, IReadOnlyList<TownPerson>[] kept) => new(Town(corner, kept[(int)PlaceHour.Noon].Select(p => p.who).ToArray()));
-
     public TalkTown Town(Vector3 corner, IReadOnlyList<PlacePerson> stand)
     {
         var by = new Vector2(corner.x, corner.z);

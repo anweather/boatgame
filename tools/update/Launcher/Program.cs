@@ -38,10 +38,11 @@ namespace BoatLauncher
             string current = manager.CurrentVersion.ToString();
             string choicesPath = Path.Combine(root, Choices.FileName);
             var choices = Choices.Read(choicesPath);
+            if (choices.Unread) choices.StayOn = current;
             command.ApplyTo(choices, current);
             if (ShiftHeld()) Ask(choices, current, Kept(root, current));
             if (choices.Held && choices.StayOn != current && !choices.GoBack) choices.StayOn = current;
-            choices.Write(choicesPath);
+            if (!choices.Write(choicesPath)) Log($"{Choices.FileName} is held by another program: {(choices.Unread ? "not read, so no update is taken this time" : "not written")}");
             Log($"start {current} channel {choices.Channel} installed-channel {VelopackLocator.Current.Channel} stay-on {(choices.Held ? choices.StayOn : "no")} go-back {(choices.GoBack ? "yes" : "no")}");
 
             if (choices.GoBack) return GoBack(root, here, command, choices, choicesPath, current);

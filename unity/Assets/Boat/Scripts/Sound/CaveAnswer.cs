@@ -18,46 +18,50 @@ public static class CaveAnswer
         for (int band = 0; band < CaveEcho.Bands; band++)
         {
             var side = rightSide ? heard.right[band] : heard.left[band];
-            float a = 0f, b = 0f, c = 0f;
+            var split = new Split();
             for (int k = 0; k < bins; k++)
             {
                 float here = side[k] * Lift((k + 0.5f) * metres, large), next = k + 1 < bins ? side[k + 1] * Lift((k + 1.5f) * metres, large) : 0f;
                 bool early = k * CaveEcho.Bin < Early;
                 float from = Mathf.Sqrt(2f * here / each), to = Mathf.Sqrt(2f * next / each);
-                for (int i = 0; i < each; i++)
-                {
-                    int at = k * each + i;
-                    float luck = CaveEcho.Luck(at, band, rightSide ? 12 : 11), x;
-                    if (early)
-                    {
-                        x = i % 11 == (int)(CaveEcho.Luck(at / 11, 7, 13) * 11f) ? (luck < 0.5f ? -1f : 1f) * Mathf.Sqrt(11f * 2f * here / each) : 0f;
-                    }
-                    else x = (luck * 2f - 1f) * 1.732f * Mathf.Lerp(from, to, i / (float)each);
-                    if (band == 0)
-                    {
-                        a += (x - a) * low;
-                        b += (a - b) * low;
-                        made[at] += b;
-                    }
-                    else if (band == 1)
-                    {
-                        a += (x - a) * low;
-                        b += (x - b) * high;
-                        c += (b - a - c) * high;
-                        made[at] += c;
-                    }
-                    else
-                    {
-                        a += (x - a) * high;
-                        made[at] += x - a;
-                    }
-                }
+                for (int i = 0; i < each; i++) made[k * each + i] += split.Step(Raw(k * each + i, i, each, band, rightSide, early, here, from, to), band, low, high);
             }
         }
         Sing(heard, made, rate);
         int ends = Mathf.Min(n, (int)(Ends * rate));
         for (int i = 0; i < ends; i++) made[n - 1 - i] *= i / (float)ends;
         return made;
+    }
+
+    static float Raw(int at, int i, int each, int band, bool rightSide, bool early, float here, float from, float to)
+    {
+        float luck = CaveEcho.Luck(at, band, rightSide ? 12 : 11);
+        if (!early) return (luck * 2f - 1f) * 1.732f * Mathf.Lerp(from, to, i / (float)each);
+        return i % 11 == (int)(CaveEcho.Luck(at / 11, 7, 13) * 11f) ? (luck < 0.5f ? -1f : 1f) * Mathf.Sqrt(11f * 2f * here / each) : 0f;
+    }
+
+    sealed class Split
+    {
+        float a, b, c;
+
+        public float Step(float x, int band, float low, float high)
+        {
+            if (band == 0)
+            {
+                a += (x - a) * low;
+                b += (a - b) * low;
+                return b;
+            }
+            if (band == 1)
+            {
+                a += (x - a) * low;
+                b += (x - b) * high;
+                c += (b - a - c) * high;
+                return c;
+            }
+            a += (x - a) * high;
+            return x - a;
+        }
     }
 
     static void Sing(CaveHeard heard, float[] made, int rate)

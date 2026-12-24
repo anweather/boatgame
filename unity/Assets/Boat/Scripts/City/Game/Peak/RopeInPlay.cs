@@ -7,7 +7,7 @@ public sealed partial class RopeInPlay : MonoBehaviour
 {
     public const string Flag = "-hold-the-rope", Folder = "PeakFolk/";
     public const int Rows = 155;
-    public const float TellsOut = 0.1f, TellsNear = 0.4f, TellsFar = 3f, NearTo = 60f, Mouth = 1.35f, HoldsUpFrom = 2.4f, HoldsUpTo = 1.6f, SeesNets = 160f, StandsClear = 3.4f;
+    public const float TellsOut = 0.1f, TellsNear = 0.4f, TellsFar = 3f, NearTo = 60f, Mouth = 1.35f, HoldsUpFrom = 2.4f, HoldsUpTo = 1.6f, SeesNets = 160f;
 
     public static readonly Vector3 Stand = new(118.9f, 12.1f, 93.4f);
     public const float StandYaw = 200f;
@@ -15,8 +15,6 @@ public sealed partial class RopeInPlay : MonoBehaviour
     public static bool On => TownInWorld.Asked == PeakHanging.Key && CommandLine.Has(Flag);
 
     public static TownStart Begins(TownStart usual) => On ? new TownStart { stand = Stand, yaw = StandYaw, berth = usual.berth, berthYaw = usual.berthYaw, post = usual.post, eyes = usual.eyes } : usual;
-
-    public static bool InTheWay(PlacePerson p) => On && RopeGround.One(0, p.at, 0f).Off(0f, 0.6f) < StandsClear;
 
     sealed class Rope
     {
@@ -69,7 +67,8 @@ public sealed partial class RopeInPlay : MonoBehaviour
         Shared.RopeAsked = (who, hands) => keeping.Hand(who, (RopeHands)hands);
         Shared.RopeTold = told => arrived = told;
         var carried = CarriedElse.Now;
-        (carried.Holds, carried.Steps, carried.Wears) = (Grip, Steps, Wears);
+        carried.Holds(Grip);
+        (carried.Steps, carried.Wears) = (Steps, Wears);
         MenuRows.Place(Rows, true, add =>
         {
             if (this == null || LandCrew.Mine is not { } me) return;
@@ -83,7 +82,8 @@ public sealed partial class RopeInPlay : MonoBehaviour
         Shared.RopeAsked = null;
         Shared.RopeTold = null;
         if (palm && LandCrew.Mine is { } me) me.PurseHand = -1;
-        CarriedElse.Forget();
+        CarriedElse.Now.Lets(Grip);
+        CarriedElse.Now.Unties();
         people?.Dispose();
         speaks.Dispose();
         if (netMesh != null) Destroy(netMesh);

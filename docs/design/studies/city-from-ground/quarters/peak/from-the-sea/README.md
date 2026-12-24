@@ -1,6 +1,6 @@
 # The city above the clouds, from a raft
 
-Brief 393. **It no longer looks like a mushroom cloud:** in the last round none of three strangers said explosion, bomb, mushroom, eruption or tree, and all three would sail there. It is the user's "huge tall mountain and very tall
+Brief 393. **It no longer looks like a mushroom cloud:** in the last two rounds none of six strangers took the island for an explosion, a bomb, a mushroom, an eruption or a tree, and all six would sail there. It is the user's "huge tall mountain and very tall
 spires". Drawn on the benches by the game's own sea, sky and clouds, 1600 by 900; nobody has seen it in Unity.
 
 ![Before, left; now, right. 25 km above, 8 km below](before-and-after.jpg)
@@ -12,6 +12,10 @@ spires". Drawn on the benches by the game's own sea, sky and clouds, 1600 by 900
 | 25 km | [picture](sea-25-morning.jpg) | [picture](sea-25-noon.jpg) | [picture](sea-25-evening.jpg) | [picture](sea-25-grey.jpg) |
 | 8 km | [picture](sea-8-morning.jpg) | [picture](sea-8-noon.jpg) | [picture](sea-8-evening.jpg) | [picture](sea-8-grey.jpg) |
 | 2 km off the shore | [picture](sea-2-morning.jpg) | [picture](sea-2-noon.jpg) | [picture](sea-2-evening.jpg) | [picture](sea-2-grey.jpg) |
+
+| ![Red needles over the cloud](red-evening.jpg) | ![The town's lamps](night-with-lamps.jpg) |
+|---|---|
+| 17:33, 8 km off | 20:30, 5 km off, the look 30 degrees high. The lamps stand where the 35 houses do, but are a stand-in of mine, each 9 m wide |
 
 The two farther rows are measured to the mountain's middle. The look is 30 degrees high at 25 km, 46 at 8, 62 at 2 (74 before).
 
@@ -25,10 +29,11 @@ The two farther rows are measured to the mountain's middle. The look is 30 degre
 | Over the cloud | the last 340 m | the last 1,400 m, over two fifths |
 | The cloud's thickness | some 600 m | 340 m |
 
-- **The mountain:** ridges that run down to the sea, a long one to the east and a steep one to the west, and 40 spires in rows. The greatest stands right behind the town. Seven stand in the sea.
+- **The mountain:** ridges that run down to the sea, a long one to the east and a steep one to the west, and 37 spires in rows, each with one or two lower ones grown to its foot. The greatest stands right behind the town. Seven stand in the sea.
+- **A needle's form is `PeakMountain.Blade`:** six sheer flat sides that meet in edges, each with its own steepness, so that some lean; a top broken off aslant; a shoulder where a slab has fallen; in some a cleft. `Spires` says where they stand, how high and how thick, `Needles` joins two lower ones to each, `Grown` spreads its foot into the ridge. Whoever wants such needles elsewhere takes `Blade`.
 - **The town has not moved:** its rock and its ways are untouched, 35 of 35 doors, rooms and all 34 ways are walked. The market over the edge looks as it did.
 - **Its seat in the voyage holds:** the land reaches 2,550 m from its middle, and the paper on the three cities allows 2,850. But that paper reckons with 2,600 m of height, so at 3,230 it is seen from farther away than it says.
-- **The cloud** is a flat sheet, two to three times as wide as the mountain there, torn away behind it.
+- **The cloud** is a flat sheet, two to three times as wide as the mountain there: thicker on the side the wind comes from, falling away and torn behind it, its floor level.
 
 What real ones measure, and what was not found: [real mountains](real-mountains.md).
 
@@ -40,11 +45,12 @@ Agents, not people, each told nothing and shown 25 km first, then 8.
 |---|---|---|---|
 | 1, no spires | A mountain island, three of three | "explosion ring" (the cloud), "tree stump" (the shape) | 3 of 3 |
 | 2, spires | 25 km: a castle on a rock; 8 km: a mountain with stone spikes | "rotten tree stump" | 3 of 3 |
-| 3, as it is now | The same | **None** | 3 of 3 |
+| 3, more unlike spires, the sun on the rock | The same | **None** | 3 of 3 |
+| 4, as it is now | The same | **None of the island.** One guessed "a ruin, a nest, a giant tree" of the pale patch that is the town | 3 of 3 |
 
-- **From 25 km all six who saw the spires took it for a castle first,** then for rock from 8 km. All wanted to find out which.
+- **From 25 km all nine who saw the spires took it for a castle first,** then for rock from 8 km. All wanted to find out which.
 - **How high? 400 to 800 m.** It is 3,230. Nothing on it gives a scale.
-- **A name:** five of six said **The Crown**, the sixth Crown Rock. Needle Island and Spire Island came second.
+- **A name:** **The Broken Crown** (two of the last three); before that The Crown, six of seven. Needle Island and Spire Island came second.
 
 ## Its other days
 
@@ -58,20 +64,16 @@ A closed sea of cloud never comes, as the weather there is never that overcast. 
 
 ## From home's beach
 
-World 4, 32.9 km off, the look 36 degrees high.
-
-| [First dawn, clear](home-first-dawn.jpg) | [First dawn, damp](home-damp-dawn.jpg) | [A fair day](home-fair-day.jpg) | [A damp day](home-damp-day.jpg) | [Night](home-night.jpg) |
-|---|---|---|---|---|
-| ![](home-first-dawn.jpg) | ![](home-damp-dawn.jpg) | ![](home-fair-day.jpg) | ![](home-damp-day.jpg) | ![](home-night.jpg) |
-
-**"A dark top that floats" at dawn: no.** On a clear dawn all of it stands on the sea's edge; on a damp one the foot only fades. It floats on the fair day, but pale. To have it at dawn the game must thicken the low air toward it: a decision, not taken.
+No longer drawn: the user wants the island farther out, over 100 km. For what it is worth, at 33 km the top did not float at dawn: the whole mountain stood on the sea's edge. On a fair day the foot was gone in the haze and a pale top was left.
 
 ## What is weak
 
-- **The spires are too alike and too smooth,** said all six. They need the cliffs' new rock (layers and columns, `look/1660-every-cliff-in-flows`), which was not merged.
-- **The cloud is lumpy from near,** "cotton balls", and a straight line from 25 km.
+- **The town reads as a glitch:** from 8 km its rock is a pale speckled patch on the darker mountain. The two are painted by different code, and the mountain's is the bench's stand-in. The cliffs' new rock (`look/1660-every-cliff-in-flows`) would mend both; it was not merged.
+- **The spires are still too many and too alike,** said two of the last three, the thin ones on the slopes worst.
+- **The rock is one muddy colour with little light and shade,** said all of them; at noon most.
+- **The cloud is a sausage** from 8 km for some, a thin straight smear from 25.
 - **The foot meets the sea in a straight line,** with no surf.
-- At 2 km the belt still hides most of the top: some needles stand through it.
+- At 2 km the greatest needle and one more stand over the belt; the town itself stays behind it.
 - **In Unity it will be coarser:** the isle is 5.8 km wide now and its ground is laid in 560 steps a side whatever its size, so 10.4 m each where it was 3.9. A thin spire is some ten steps wide. The cost is not measured.
 - The cloud before the needles past 7 km goes by a picture of the ground with 33 m a dot, which misses the thinnest.
 
@@ -81,5 +83,5 @@ World 4, 32.9 km off, the look 36 degrees high.
 by that bench since then are darker than the game.
 
 ```sh
-node tools/peak-bench/real.mjs <folder> [--only sea-8,market.noon,home.first-dawn,rare.cap]
+node tools/peak-bench/real.mjs <folder> [--only sea-8,market.noon,rare.cap,two.red-evening]
 ```

@@ -7,7 +7,7 @@
 #ifndef BOAT_UNDER_CLEAR
 #define BOAT_UNDER_CLEAR
 
-#if defined(AIR_LOOKS)
+#if defined(AIR_LOOKS) || defined(DEEP_WATER)
 float4 _UnderClear;
 #else
 static const float4 _UnderClear = 0.0;

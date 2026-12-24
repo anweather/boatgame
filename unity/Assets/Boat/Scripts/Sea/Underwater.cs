@@ -38,6 +38,8 @@ public class Underwater : MonoBehaviour, IEyeInWater
 
     public static Underwater Instance { get; private set; }
 
+    [System.NonSerialized] public bool veiled;
+
     public bool Showing { get; private set; }
 
     public Color Level { get; private set; }
@@ -254,8 +256,8 @@ public class Underwater : MonoBehaviour, IEyeInWater
         Level = UnderwaterClear.Level(skyLight[0], theSky.Here && theSky.InScene.sun != null ? theSky.InScene.sun.color.linear * theSky.InScene.sun.intensity : Color.black, sun.y, through, under, bed.x).gamma;
         Showing = true;
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = Level;
-        ball.SetActive(true);
+        cam.backgroundColor = veiled ? Color.black : Level;
+        ball.SetActive(!veiled);
         ball.transform.position = eye;
         Adrift(cam.transform, under, Mathf.Exp(-under / (lightFalls * GlowFalls)), GameClock.StepAtMost(0.05f));
     }
