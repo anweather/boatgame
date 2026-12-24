@@ -243,6 +243,8 @@
     <GameModuleFile Include="$(Game)Patches/PatchLinks.cs"                                Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchMaterial.cs"                             Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchPack.cs"                                 Module="patches" />
+    <GameModuleFile Include="$(Game)Patches/PatchPackReader.cs"                           Module="patches" />
+    <GameModuleFile Include="$(Game)Patches/PatchPackWriter.cs"                           Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchRules.cs"                                Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchRulesFile.cs"                            Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchShapes.cs"                               Module="patches" />
@@ -1299,15 +1301,20 @@
     <GameModuleFile Include="$(Game)City/Scene/CapTownLot.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapTownMade.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapTownNear.cs"                            Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/TownCellKept.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/TownFolkKept.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownFolkMade.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownHandsKept.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownHours.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownKept.cs"                               Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/TownLampsKept.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownLeaves.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownLot.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownMade.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownNear.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownPacked.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/TownScatterKept.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/TownWords.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)Asks/Drawn/VillageTrade.cs"                           Module="trade" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/PassageStudy.cs"            Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRun.cs"                Module="player" />
