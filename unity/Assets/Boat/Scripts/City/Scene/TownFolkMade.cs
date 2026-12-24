@@ -14,7 +14,8 @@ public struct TownStoodOne
 
 public sealed class TownFolkMade
 {
-    public const int Phases = 12, Dresses = 12;
+    public const int Phases = 12, Dresses = 12, InAPart = 16;
+    public const float Cell = 32f;
 
     public sealed class Shape
     {
@@ -29,6 +30,16 @@ public sealed class TownFolkMade
     public readonly Dictionary<int, Shape> handsOut = new();
     public readonly List<(TownStroll stroll, Shape[] steps)> walkers = new();
     public readonly List<Color> palette = new();
+
+    public static IReadOnlyList<TownPerson>[] ByPlace(IReadOnlyList<TownPerson> folk, float cell, float high, int most)
+    {
+        var parts = new List<IReadOnlyList<TownPerson>> { folk.Where(p => p.Walks).ToArray() };
+        foreach (var here in folk.Where(p => !p.Walks).GroupBy(p => (x: Mathf.FloorToInt(p.who.at.x / cell), z: Mathf.FloorToInt(p.who.at.z / cell), y: Mathf.FloorToInt(p.who.at.y / high))).OrderBy(g => g.Key.x).ThenBy(g => g.Key.z).ThenBy(g => g.Key.y))
+            foreach (var part in here.Select((p, i) => (p, i)).GroupBy(c => c.i / most)) parts.Add(part.Select(c => c.p).ToArray());
+        return parts.ToArray();
+    }
+
+    public static TownFolkMade[] Parted(MadePlace place, IReadOnlyList<TownPerson> folk, bool talks = false, Func<PlacePerson, PlacePerson> handOut = null) => ByPlace(folk, Cell, Cell, InAPart).Select(p => new TownFolkMade(place, p, talks, handOut)).ToArray();
 
     public static PlacePerson Dressed(PlacePerson p) => new(Vector3.zero, 0f, p.pose, p.number % Dresses, p.Young ? 1.12f : 1.7f, p.cloth, p.old, p.dress);
 

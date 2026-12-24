@@ -44,6 +44,7 @@ public sealed class DarkNow
     public float outside = 1f;
     public bool here;
     public int shadowed = -1;
+    public Vector4 torch;
 }
 
 public static class DarkPlaces

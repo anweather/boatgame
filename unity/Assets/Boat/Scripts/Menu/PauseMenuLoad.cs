@@ -92,7 +92,7 @@ public partial class PauseMenu
     {
         var sea = SeaInScene.Handed;
         var islands = Islands.Instance;
-        if (!sea.Here) return (at, turned);
+        if (!sea.Here || CavesHere.Awaited(at)) return (at, turned);
         float ground = islands != null ? islands.HeightAt(new Vector2(at.x, at.z)) : float.NegativeInfinity;
         if (ground > sea.HeightAt(at) - OpenWaterUnder) return (at, turned);
         var afloat = raft.Afloat.Floating(sea, at);
@@ -158,8 +158,7 @@ public partial class PauseMenu
                 raft.Body.rotation = raftTurn;
                 raft.transform.SetPositionAndRotation(raftAt, raftTurn);
                 raft.Sharing.Shared?.Jump(raftAt, raftTurn);
-                raft.Body.linearVelocity = Vector3.zero;
-                raft.Body.angularVelocity = Vector3.zero;
+                if (!raft.Body.isKinematic) raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
                 raft.Gear.TakeInAnchors();
                 raft.Afloat.Jumped();
             }

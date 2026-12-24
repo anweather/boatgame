@@ -17,6 +17,8 @@ public sealed class DeepGrown
         public readonly Vector4[] colour = new Vector4[Most], light = new Vector4[Most], lean = new Vector4[Most];
         public readonly MaterialPropertyBlock block = new();
         public Mesh mesh;
+        public DeepWithin within;
+        public float round;
         public int many;
     }
 
@@ -46,9 +48,8 @@ public sealed class DeepGrown
     {
         place = on.localToWorldMatrix;
         var look = Resources.Load<Material>(Look);
-        var all = new Bounds(on.position, Vector3.one * 600f);
-        near = new RenderParams(look) { layer = layer, receiveShadows = true, shadowCastingMode = ShadowCastingMode.On, worldBounds = all };
-        far = new RenderParams(look) { layer = layer, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off, worldBounds = all };
+        near = new RenderParams(look) { layer = layer, receiveShadows = true, shadowCastingMode = ShadowCastingMode.On };
+        far = new RenderParams(look) { layer = layer, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off };
         foreach (var (name, fine, plain, speck) in opened.shapes)
         {
             int i = System.Array.FindIndex(kept.things, s => s.shape == name);
@@ -56,7 +57,9 @@ public sealed class DeepGrown
             var lot = new Lot { things = t, stood = i < 0 ? null : opened.stood[i], kelp = DeepPicked.Kelp(t.shape), big = DeepPicked.Big(t.shape) };
             for (int k = 0; k < 3; k++)
             {
-                lot.levels[k].mesh = Meshed(k == 0 ? fine : k == 1 ? plain : speck);
+                var shape = k == 0 ? fine : k == 1 ? plain : speck;
+                lot.levels[k].mesh = Meshed(shape);
+                lot.levels[k].round = DeepPicked.Round(shape.at);
                 lot.levels[k].block.SetFloat(KindId, DeepPicked.Kind(t.shape));
                 lot.levels[k].block.SetFloat(FormId, DeepPicked.Form(t.shape));
             }
@@ -125,6 +128,9 @@ public sealed class DeepGrown
     void Puts(Lot lot, int level, Matrix4x4 stood, in DeepOne o)
     {
         var to = lot.levels[level];
+        Vector3 at = stood.GetColumn(3);
+        if (lot.kelp && to.within.Apart(at, DeepPicked.KelpApart)) Hands(lot, level);
+        to.within.Take(at, DeepPicked.Reaches(to.round, o.at.w, lot.kelp));
         to.at[to.many] = stood;
         to.colour[to.many] = o.colour;
         to.light[to.many] = o.light;
@@ -141,10 +147,12 @@ public sealed class DeepGrown
         h.block.SetVectorArray(LeanId, h.lean);
         var how = level == DeepPicked.Near || lot.kelp ? near : far;
         how.matProps = h.block;
+        how.worldBounds = new Bounds(h.within.Middle, h.within.Size);
         DrawsTold.Tell("the deep's growth", how, h.mesh, 0, h.many);
         Graphics.RenderMeshInstanced(how, h.mesh, 0, h.at, h.many);
         Drawn += h.many;
         h.many = 0;
+        h.within.Clear();
     }
 
     public void Gone()

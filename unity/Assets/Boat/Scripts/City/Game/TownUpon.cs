@@ -13,7 +13,7 @@ public sealed class TownUpon : MonoBehaviour
     sealed class Opened
     {
         public TownKept town;
-        public TownFolkMade[] folk;
+        public TownFolkMade[][] folk;
         public MadePlace place;
         public Vector3 off;
         public TownChair.Shapes chair;
@@ -22,7 +22,7 @@ public sealed class TownUpon : MonoBehaviour
         public Opened Light()
         {
             town.WithoutItsShapes();
-            folk = System.Array.Empty<TownFolkMade>();
+            folk = System.Array.Empty<TownFolkMade[]>();
             return this;
         }
     }
@@ -78,7 +78,7 @@ public sealed class TownUpon : MonoBehaviour
     {
         var town = TownKept.Read(file, () => GameClock.WorkerSeconds, TownHandsInWorld.On);
         var place = PlaceList.All.First(p => p.key == key).InPlay;
-        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), place = place, off = off, file = file, chair = TownChair.Shapes.Of(place) };
+        return new Opened { town = town, folk = town.folk.Select(f => TownFolkMade.Parted(place, f)).ToArray(), place = place, off = off, file = file, chair = TownChair.Shapes.Of(place) };
     }
 
     public static (Vector3 stand, float yaw)? Stand(Vector3 corner)

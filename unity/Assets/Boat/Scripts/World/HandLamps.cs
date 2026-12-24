@@ -19,6 +19,7 @@ public sealed class HandLamps
 
     public int Count { get; private set; }
     public int Shadowed { get; private set; } = -1;
+    public Vector4 ShadowedAt { get; private set; }
 
     public static float Falls(float far2, float reach)
     {
@@ -41,6 +42,7 @@ public sealed class HandLamps
             if (all[i].who == Shadowed && near > (all[i].at - eye).magnitude * Nearer && (all[i].at - eye).magnitude < ShadowWithin) kept = i;
         if (kept < 0 && near < ShadowWithin) kept = 0;
         Shadowed = kept < 0 ? -1 : all[kept].who;
+        ShadowedAt = kept < 0 ? Vector4.zero : at[kept];
         if (kept >= 0) of[kept].w = 1f;
     }
 }

@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-// What the card is asked for at every eye of the three cities at low, middle and high detail, counted by the distances the game itself goes by (brief 439): `cities-cost <peak-hanging.town> <the-deep.town> <hollow.town>`, or any of the three, prints a table a city, each number low / middle / high: triangles and draws in the picture, the same again in the sun's rings of shade (a ring's column of light through its part of the view, casters outside it left out unless they are handed over many at once with one box for all), people, lamps, and how much of the picture the soft glows cover. The field of view is the game's own 72 degrees, 16 to 9. It counts, and times nothing.
+// What the card is asked for at every eye of the three cities at low, middle and high detail, counted by the distances the game itself goes by (brief 439): `cities-cost <peak-hanging.town> <the-deep.town> <hollow.town>`, or any of the three, prints a table a city, each number low / middle / high: triangles and draws in the picture, the same again in the sun's rings of shade (a ring's column of light through its part of the view, casters outside it left out, those handed over many at once by the one box round them), people, lamps, and how much of the picture the soft glows cover. The field of view is the game's own 72 degrees, 16 to 9. It counts, and times nothing.
 [PlaceTool("cities-cost")]
 public static class CitiesCostTool
 {
@@ -26,7 +26,17 @@ public static class CitiesCostTool
         readonly Vector3 eye, toSun;
         readonly Quaternion turn;
         readonly (Vector3 at, float round)[] rings;
-        readonly Dictionary<(string, bool), int> many = new();
+        readonly Dictionary<string, Handful> many = new();
+
+        sealed class Handful
+        {
+            public DeepWithin within;
+            public string kind;
+            public long tris;
+            public int ones;
+            public bool shades;
+        }
+
         public long tris, shade;
         public int draws, shadeDraws, people, lamps;
         public double glow;
@@ -72,17 +82,27 @@ public static class CitiesCostTool
             }
         }
 
-        public void OneOfMany(string lot, int triangles, bool shades, int together, string kind)
+        public void OneOfMany(string lot, int triangles, bool shades, int together, string kind, Vector3 at, float round, bool parted = false)
         {
             Kind(kind, triangles);
             tris += triangles;
-            many.TryGetValue((lot, false), out int n);
-            if (n % together == 0) draws++;
-            many[(lot, false)] = n + 1;
-            if (!shades) return;
-            Kind("shade of " + kind, (long)triangles * rings.Length);
-            shade += (long)triangles * rings.Length;
-            if (n % together == 0) shadeDraws += rings.Length;
+            if (!many.TryGetValue(lot, out var hand)) many[lot] = hand = new Handful { kind = kind, shades = shades };
+            if (hand.ones == together || parted && hand.within.Apart(at, DeepPicked.KelpApart)) Handed(hand);
+            if (hand.ones++ == 0) draws++;
+            hand.tris += triangles;
+            hand.within.Take(at, round);
+        }
+
+        void Handed(Handful hand)
+        {
+            if (hand.shades && hand.ones > 0) Shaded(hand.kind, hand.within.Middle, hand.within.Size.magnitude * 0.5f, hand.tris, 1);
+            (hand.ones, hand.tris) = (0, 0);
+            hand.within.Clear();
+        }
+
+        public void HandedAll()
+        {
+            foreach (var hand in many.Values) Handed(hand);
         }
 
         public void Glows(Vector3 at)
@@ -127,13 +147,13 @@ public static class CitiesCostTool
     {
         public TownKept town;
         public Vector3 off;
-        public TownFolkMade folk;
+        public TownFolkMade[] folk;
         public Dictionary<TownCell, float> over;
 
         public PeakTown(string file, Vector3 off)
         {
             (town, this.off) = (TownKept.Read(file, () => 0.0), off);
-            folk = new TownFolkMade(PlaceList.All.First(p => p.key == town.key).InPlay, town.folk[(int)TownHours.FolkAt(16.5f)]);
+            folk = TownFolkMade.Parted(PlaceList.All.First(p => p.key == town.key).InPlay, town.folk[(int)TownHours.FolkAt(16.5f)]);
             over = town.cells.ToDictionary(c => c, c => c.Of(TownPart.Near).Count > 0 ? c.Of(TownPart.Near).Average(s => s.vertices.Average(v => v.y)) : 0f);
         }
 
@@ -160,6 +180,12 @@ public static class CitiesCostTool
                 bool near = (p.foot + off - eye).magnitude <= StandIns.To(TownLaidLines.GroundNearTo, low);
                 b.Drawn("ground", p.foot + off, 23f, (near ? p.near : p.far).Length / 3, 1, near);
             }
+            foreach (var part in folk) Told(b, part);
+            b.lamps += town.lamps.lamps.Count(l => (l.at + off - eye).magnitude < Lamplit);
+        }
+
+        void Told(Bill b, TownFolkMade folk)
+        {
             if (folk.standing.Length > 0)
             {
                 Vector3 lo = folk.standing[0].at, hi = lo;
@@ -172,7 +198,6 @@ public static class CitiesCostTool
                 b.people++;
                 b.Drawn("people", stroll.At(0f).at + off + Vector3.up, 1.2f, steps[0].triangles.Count / 3, 1, true);
             }
-            b.lamps += town.lamps.lamps.Count(l => (l.at + off - eye).magnitude < Lamplit);
         }
     }
 
@@ -208,7 +233,7 @@ public static class CitiesCostTool
         Head("Under the sea, noon");
         var kept = DeepKept.Read(file, () => 0.0);
         var folk = DeepFolkKept.Read(Path.ChangeExtension(file, ".folk"));
-        var shapes = DeepShapes.All().ToDictionary(s => s.name, s => new[] { s.near.faces.Count / 3, s.far.faces.Count / 3, s.speck.faces.Count / 3 });
+        var shapes = DeepShapes.All().ToDictionary(s => s.name, s => new[] { s.near, s.far, s.speck }.Select(k => (k.faces.Count / 3, DeepPicked.Round(k.at))).ToArray());
         var toSun = DeepTurned.Way(Sky.SunDirection(12f, Warmth.Latitude(0f)));
         foreach (var e in DeepEyes.All)
         {
@@ -222,7 +247,7 @@ public static class CitiesCostTool
 
     static string DeepSteps(Bill b, Bill[] all) => (b == all[0] ? DeepPicked.LowSteps : DeepPicked.Steps).ToString();
 
-    static Bill At(DeepKept kept, DeepFolkKept folk, DeepFolk there, Dictionary<string, int[]> shapes, DeepEyes.Eye e, Bill b, bool low)
+    static Bill At(DeepKept kept, DeepFolkKept folk, DeepFolk there, Dictionary<string, (int tris, float round)[]> shapes, DeepEyes.Eye e, Bill b, bool low)
     {
         int box = kept.BoxOf(e.from);
         foreach (var p in kept.pieces)
@@ -240,7 +265,7 @@ public static class CitiesCostTool
                 for (int i = t.firsts[k]; i < t.firsts[k + 1]; i++)
                 {
                     int level = DeepPicked.Level((Vector3)t.ones[i].at - e.from, t.ones[i].at.w, i, DeepPicked.Kelp(t.shape), DeepPicked.Big(t.shape), low);
-                    if (level != DeepPicked.Not) b.OneOfMany(t.shape + level, shapes[t.shape][level], level == DeepPicked.Near || DeepPicked.Kelp(t.shape), Most, "small things");
+                    if (level != DeepPicked.Not) b.OneOfMany(t.shape + level, shapes[t.shape][level].tris, level == DeepPicked.Near || DeepPicked.Kelp(t.shape), Most, "small things", t.ones[i].at, DeepPicked.Reaches(shapes[t.shape][level].round, t.ones[i].at.w, DeepPicked.Kelp(t.shape)), DeepPicked.Kelp(t.shape));
                 }
             }
         foreach (var p in there.about)
@@ -251,8 +276,9 @@ public static class CitiesCostTool
             int level = DeepFolkTold.Level(build, p.far, low);
             bool holds = DeepFolkTold.Holds(build, p);
             b.people++;
-            b.OneOfMany($"{build.name}{level}{holds}", (holds ? build.levels[level].ends : build.levels[level].body) / 3, level < 2, Together, "people");
+            b.OneOfMany($"{build.name}{level}{holds}", (holds ? build.levels[level].ends : build.levels[level].body) / 3, level < 2, Together, "people", middle, DeepPicked.FolkRound);
         }
+        b.HandedAll();
         b.lamps = kept.lamps.Length;
         b.draws += 1 + kept.solid.bells.Length + 1;
         foreach (var (at, _) in kept.lamps) b.Glows(at);
@@ -281,20 +307,20 @@ public static class CitiesCostTool
                 (b.kinds["rock"], b.kinds["houses"], b.kinds["small things"], b.kinds["all again under the lake"]) = (seen.rock, seen.town, seen.small, seen.mirrored);
                 if (spot is { } s)
                     foreach (var c in kept.cells)
-                        if (new Vector2(c.town.foot.x - s.x, c.town.foot.z - s.z).magnitude < HollowLaying.ShadesTo) b.Shaded("houses", c.town.foot, RockRound, (c.town.foot - eye).magnitude < HollowLaying.NearTo ? c.town.near.Sum(l => (long)l.shape.Triangles) : 0L, c.town.near.Length);
+                        if (HollowLaying.SunShades(c.town.foot, s)) b.Shaded("houses", c.town.foot, RockRound, (c.town.foot - eye).magnitude < HollowLaying.NearTo ? c.town.near.Sum(l => (long)l.shape.Triangles) : 0L, c.town.near.Length);
                 foreach (var (people, made) in parts[(int)HollowLaying.FolkAt(hour)])
                 {
                     if (made.standing.Length > 0)
                     {
                         var middle = made.standing.Aggregate(Vector3.zero, (sum, p) => sum + p.at) / made.standing.Length;
                         if ((middle - eye).magnitude > StandIns.Till(HollowLaying.FolkTo, way.low, true, AtLow.GoneSooner)) continue;
-                        b.Drawn("people", middle, 16f, made.still.triangles.Count / 3, 1, true);
+                        b.Drawn("people", middle, 16f, made.still.triangles.Count / 3, 1, HollowLaying.SunShades(middle, spot));
                         if (b.Seen(middle, 16f)) b.people += made.standing.Length;
                     }
                     foreach (var (stroll, steps) in made.walkers)
                     {
                         var p = stroll.At(0f).at + Vector3.up;
-                        b.Drawn("people", p, 1.2f, steps[0].triangles.Count / 3, 1, true);
+                        b.Drawn("people", p, 1.2f, steps[0].triangles.Count / 3, 1, HollowLaying.SunShades(p, spot));
                         if (b.Seen(p, 1.2f)) b.people++;
                     }
                 }

@@ -156,6 +156,7 @@ public class Boat : MonoBehaviour, ILandBoat
     {
         if (stow == stowed) return;
         Afloat.Unrested();
+        Afloat.WaitsNoMore();
         OnSand.Forget();
         stowed = stow;
         if (stow)
@@ -255,10 +256,11 @@ public class Boat : MonoBehaviour, ILandBoat
         }
         if (remote)
         {
+            Afloat.WaitsNoMore();
             Oars?.Keep(dt);
             return;
         }
-        if (Afloat.Carry()) return;
+        if (Afloat.Carry() || Afloat.WaitsForItsWater()) return;
         Harpoon.Step(dt, sea);
         if (WheelOrders.SailsFrom(design)) Helm.WorkTheWheel(dt);
         if (islands == null) islands = FindFirstObjectByType<Islands>();

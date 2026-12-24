@@ -94,6 +94,7 @@ public class DarkPlacesShown : MonoBehaviour
         bool near = shown != null;
         DarkPlaces.Now.here = near;
         DarkPlaces.Now.shadowed = near ? hands.Shadowed : -1;
+        DarkPlaces.Now.torch = hands.ShadowedAt;
         bool wanted = near || eye.Open || readying-- > 0;
         if (wanted != compiled) LooksCompiled.Dark(compiled = wanted);
         Shader.SetGlobalFloat(OpensId, eye.Gain);
