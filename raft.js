@@ -80,7 +80,7 @@ const still = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
 export class Raft {
   constructor(gl, told_) {
     Object.assign(this, { gl, told: told_, solid: linked(gl, program(gl, solid)), cloth: linked(gl, program(gl, cloth)), ropes: new Ropes(gl) });
-    for (const part of ['still', 'helm', 'yard']) this[part] = this.laid(told_[part]);
+    for (const part of ['still', 'helm', 'yard', 'pole']) this[part] = this.laid(told_[part]);
     const { across, up } = told_, tri = [], many = (across + 1) * (up + 1);
     for (let j = 0; j < up; j++) for (let i = 0; i < across; i++) {
       const a = j * (across + 1) + i, b = a + across + 1;
@@ -115,7 +115,7 @@ export class Raft {
   }
 
   shaped({ pose, points, turn, ahead, helm, blows, now, hand }) {
-    const { data, told: t, many } = this, a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), wide = t.across + 1, out = (k) => [points[k * 3] * c + points[k * 3 + 2] * s, points[k * 3 + 1], points[k * 3 + 2] * c - points[k * 3] * s + t.mast[2]];
+    const { data, told: t, many } = this, a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), wide = t.across + 1, lies = this.fallen ?? 0, fc = Math.cos(lies), fs = Math.sin(lies), falls = ([x, y, z]) => [x * fc - y * fs, x * fs + y * fc, z], out = (k) => falls([points[k * 3] * c + points[k * 3 + 2] * s, points[k * 3 + 1], points[k * 3 + 2] * c - points[k * 3] * s + t.mast[2]]);
     for (let k = 0; k < many; k++) data.set(out(k), k * 9);
     const at = (k) => [data[k * 9], data[k * 9 + 1], data[k * 9 + 2]];
     for (let j = 0; j <= t.up; j++) for (let i = 0; i < wide; i++) {
@@ -125,13 +125,14 @@ export class Raft {
     const strong = Math.hypot(blows[0], blows[2]), way = strong > 0.3 ? [blows[0] / strong, blows[2] / strong] : [0, -1], limp = Math.max(0, 1 - strong / 2.5);
     for (let i = 0; i < 7; i++) {
       const u = i / 6, far = 0.62 * u, waves = Math.sin(u * 8 - now * (5 + strong)) * 0.06 * u;
-      for (let e = 0; e < 2; e++) data.set([way[0] * far * (1 - limp) - way[1] * waves, t.top - 0.03 - e * (0.16 - 0.1 * u) - far * limp + waves * 0.3, t.mast[2] + way[1] * far * (1 - limp) + way[0] * waves, -way[1], 0.15, way[0], u, e, 1], (many + i * 2 + e) * 9);
+      for (let e = 0; e < 2; e++) data.set([...falls([way[0] * far * (1 - limp) - way[1] * waves, t.top - 0.03 - e * (0.16 - 0.1 * u) - far * limp + waves * 0.3, t.mast[2] + way[1] * far * (1 - limp) + way[0] * waves]), -way[1], 0.15, way[0], u, e, 1], (many + i * 2 + e) * 9);
     }
     const h = (helm * Math.PI) / 180, k = [Math.cos(h), Math.sin(h)], [x, y, z] = t.pivot;
     Object.assign(this, {
       pose, body: pose.matrix(), turn: [s, c],
       helmAt: new Float32Array([k[0], 0, -k[1], 0, 0, 1, 0, 0, k[1], 0, k[0], 0, x, y, z, 1]),
-      yardAt: new Float32Array([c * ahead, 0, -s * ahead, 0, 0, 1, 0, 0, s, 0, c, 0, ...t.mast, 1]),
+      yardAt: new Float32Array([...falls([c * ahead, 0, -s * ahead]), 0, -fs, fc, 0, 0, ...falls([s, 0, c]), 0, ...t.mast, 1]),
+      poleAt: new Float32Array([fc, fs, 0, 0, -fs, fc, 0, 0, 0, 0, 1, 0, ...t.mast, 1]),
       clews: [out(0), out(t.across)], hand,
     });
   }
@@ -149,13 +150,13 @@ export class Raft {
   draw(all, counted) {
     const { gl, solid: s, cloth: w, told: t, pose, clothBuffer } = this;
     if (!pose) return;
-    const [r, u, f] = pose.axes, sun = all.sunWay, sunHere = [r, u, f].map((a) => a[0] * sun[0] + a[1] * sun[1] + a[2] * sun[2]), looks_ = new Float32Array(48);
+    const [r, u, f] = pose.axes, sun = all.sunWay, sunHere = this.fallen ? [0, 1, 0] : [r, u, f].map((a) => a[0] * sun[0] + a[1] * sun[1] + a[2] * sun[2]), looks_ = new Float32Array(48);
     t.looks.forEach((l, i) => looks_.set(l, i * 3));
     const shade = { sunHere, cloth: [this.turn[0], this.turn[1], t.mast[2], 0], clothSize: [1.73, 0.4, 3.86, 0] };
     gl.useProgram(s.p);
     gl.disable(gl.CULL_FACE);
     told(gl, s, { ...all, ...shade, body: this.body, looks_, sized: t.scale });
-    for (const [part, own] of [[this.still, still], [this.helm, this.helmAt], [this.yard, this.yardAt]]) {
+    for (const [part, own] of [[this.still, still], [this.helm, this.helmAt], [this.yard, this.yardAt], [this.pole, this.poleAt]]) {
       told(gl, s, { own });
       gl.bindVertexArray(part.vao);
       gl.drawArrays(gl.TRIANGLES, 0, part.count);

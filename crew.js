@@ -191,7 +191,7 @@ for (; (ae < 3); (ae = (ae + 1 | 0))) { if ((Math.abs($at(ad, (1 + ae | 0))) > (
 }}
 }
 if ((((((Math.abs($at(ad, 13)) > 350) || (Math.abs($at(ad, 14)) > 350)) || ($at(ad, 15) < 0)) || ($at(ad, 15) > 900)) || (Math.abs($at(ad, 16)) > 900))) { return false;
-}if ((((((((Math.abs($at(ad, 17)) > 100) || (Math.abs($at(ad, 18)) > 100)) || ($at(ad, 19) < 0)) || ($at(ad, 19) > 7)) || ($at(ad, 20) < 0)) || ($at(ad, 20) > 1)) || ($at(ad, 21) < (-1)))) { return false;
+}if ((((((((Math.abs($at(ad, 17)) > 100) || (Math.abs($at(ad, 18)) > 100)) || ($at(ad, 19) < 0)) || ($at(ad, 19) > 15)) || ($at(ad, 20) < 0)) || ($at(ad, 20) > 1)) || ($at(ad, 21) < (-1)))) { return false;
 }return (((((Math.abs($at(ad, 22)) <= 20000000) && (Math.abs($at(ad, 23)) <= 20000000)) && ($at(ad, 24) >= 0)) && ($at(ad, 24) <= 20000)) && (Math.abs($at(ad, 25)) <= 20000));
 }
 }
