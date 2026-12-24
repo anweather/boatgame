@@ -2,7 +2,7 @@
 #ifndef BOAT_BEACH_BED
 #define BOAT_BEACH_BED
 
-static const float NetsKnee = 6.6, NetsDeep = 4.4, NetsFrom = 0.7, NetsWhole = 1.5;
+static const float NetsKnee = 6.6, NetsDeep = 4.4, NetsFrom = 0.7, NetsWhole = 1.5, NetsGone = 24.0;
 
 float BeachNets(float2 q, float deep, float2 toSun, float time, float close)
 {

@@ -81,7 +81,7 @@ Shader "Boat/Land"
         #include "../../World/Shaders/LowSun.hlsl"
         #include "../../World/Shaders/LeafLight.hlsl"
 
-        float _SeaLevel, _SeaUnder;
+        float _SeaLevel, _SeaUnder, _SeaHs, _SeaMurk;
         TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
         TEXTURE2D(_SeaSmall1);
         #include "../../Sea/Shaders/UnderClear.hlsl"
@@ -361,6 +361,28 @@ Shader "Boat/Land"
             }
 
             static const float MeadowLets = 0.5;
+            static const float SeaTakesLeast = 0.0225, SeaTookAll = 5.5, SeaBends = 1.78, SeaStirsTo = 6.0, SeaStirsFrom = 2.01;
+
+            bool LostInTheSea(float3 p, float3 fromEye)
+            {
+                float deep = _SeaLevel - p.y;
+                if (_SeaUnder > 0.5 || deep < SeaStirsTo || _BeachLook.x <= 0.0 || _SeaWind.z > SeaStirsFrom) return false;
+                float away = length(fromEye), through = away * max(deep - _SeaHs, 0.0) / (max(_WorldSpaceCameraPos.y - _SeaLevel, 0.0) + deep);
+                float down = sqrt(1.0 - (1.0 - fromEye.y * fromEye.y / (away * away)) / SeaBends) / max(_MainLightPosition.y, 0.2);
+                return through * (1.0 + down) * _SeaMurk * SeaTakesLeast > SeaTookAll;
+            }
+
+            Light SunOnTheGround(float3 p)
+            {
+                float4 at = TransformWorldToShadowCoord(p);
+                #if defined(MAIN_LIGHT_CALCULATE_SHADOWS) && !defined(_MAIN_LIGHT_SHADOWS_SCREEN)
+                Light light = GetMainLight();
+                [branch] if (at.z > 0.0 && at.z < 1.0) light.shadowAttenuation = MainLightRealtimeShadow(at);
+                return light;
+                #else
+                return GetMainLight(at);
+                #endif
+            }
 
             half4 Frag(Varyings input) : SV_Target
             {
@@ -378,6 +400,7 @@ Shader "Boat/Land"
                 SandOverlayCut(p.xz);
                 n = SandOverlayNormal(n, p.xz);
                 #endif
+                [branch] if (LostInTheSea(p, input.fromEye)) return half4(_Sand.rgb * (SampleSH(n) + _MainLightColor.rgb * (saturate(dot(n, _MainLightPosition.xyz)) * CloudShadow(p.xz))), 1.0);
                 float2 qm = input.local;
                 float2 q = qm - _GrownLook.zw;
                 float rough = GroundRough(q);
@@ -595,7 +618,7 @@ Shader "Boat/Land"
                 #ifdef GROUND_NEW
                 n = normalize(lerp(n + float3(troddenSlope.x, 0.0, troddenSlope.y), float3(0.0, 1.0, 0.0), troddenPool));
                 #endif
-                Light light = GetMainLight(TransformWorldToShadowCoord(p));
+                Light light = SunOnTheGround(p);
                 float sunHere = CloudShadow(p.xz) * GreatShadow(p);
                 half3 meadow = half3(0.0, 0.0, 0.0);
                 float away = length(input.fromEye), grassy = max(green, saturate(input.made.a - 1.0)) * (1.0 - bare) * (1.0 - worn) * (1.0 - water) * (1.0 - layer.earth) * (1.0 - litter);
@@ -626,7 +649,7 @@ Shader "Boat/Land"
                     n = normalize(lerp(n, lerp(beachN, float3(0.0, 1.0, 0.0), beach.still), beachShare));
                     shine = lerp(shine, max(beach.film, beach.still), beachShare);
                     beachStill = beachShare;
-                    [branch] if (above < 0.0 && !clearWater) sunHere *= lerp(1.0, BeachGathered(q, -above, toSun.xz / max(toSun.y, 0.25), _EffectTime), beachShare);
+                    [branch] if (above < 0.0 && above > -NetsGone && !clearWater) sunHere *= lerp(1.0, BeachGathered(q, -above, toSun.xz / max(toSun.y, 0.25), _EffectTime), beachShare);
                 }
                 half3 lit = light.color * ((saturate(dot(n, light.direction)) + LowSunGrazing(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n)
                     * ((1.0 - palmShade.g) * GroundShadeAt(input.positionCS));
