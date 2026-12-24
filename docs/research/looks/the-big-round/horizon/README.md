@@ -21,3 +21,14 @@ taken three hours late).
 alt-250m-sunset-away, alt-500m-sunset-away, w600-60m-sunset, w600-500m-sunset, w6371-60m-sunset, w6371-500m-sunset, over-forest-500m, hz-0530-grey, nest-sunset,
 flat-60m-sunset, flat-500m-sunset; in haze under-0.5m, flat-500m-sunset, hz-0000-storm, hz-2000-fair, hz-2000-fog, near-palm-sunset, alt-60m-0000-sun, alt-60m-0000-away,
 alt-250m-0000-sun, alt-250m-0000-away, alt-500m-0000-sun, alt-500m-0000-away; in block under-3m.
+
+## At the last commit (0463d2182)
+
+The curator's list holds all but four lines. The stripes are gone from the night's sea, and with them a red as old as the guard: **hz-2000-storm** (haze) passes now, where the
+sea under the storm was one black bar. Pictures `*-last.jpg`, the nights a second time and brighter.
+
+| view | rule | number | what one sees |
+|---|---|---|---|
+| hz-0000-fair | haze 0.5 | 0.67 | a moonless midnight: the sea at the line is as dark as the sky over it, so the rule finds the water four dots lower; no haze to the eye |
+| hz-0000-wind4 | haze 0.5 | 1.0 | the same in a fresh wind, the foam's specks at the line |
+| d0-hz-1200-fog | block 0.2 | 0.22 | noon in thin fog: the far storm's grey patch on the line, as in the nine others |
