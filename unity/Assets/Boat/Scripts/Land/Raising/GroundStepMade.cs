@@ -54,7 +54,7 @@ public sealed partial class GroundStep : RaisingStep
         string print = WorkKept.Print("home's ground", plan).Said();
         float[] heights = null;
         Vector2[] looks = null;
-        if (WorkKept.Read(print, r => (heights, looks) = (r.Take<float>(), r.Take<Vector2>())) && looks.Length == n * n)
+        if (WorkKept.Read(print, r => (heights, looks, plan.Grown.LandShare) = (r.Take<float>(), r.Take<Vector2>(), r.ReadSingle())) && looks.Length == n * n)
         {
             island.heights = heights;
             GridRows.Each(n, j =>
@@ -73,6 +73,7 @@ public sealed partial class GroundStep : RaisingStep
         {
             w.Put(heights);
             w.Put(looks);
+            w.Write(plan.Grown.LandShare);
         });
     }
 

@@ -1,4 +1,4 @@
-// Files of long sums worked out once (#1708), each a few arrays packed, named by a print of all they were made from (WorkKept says of what), so a file is right or is not found: Read hands one back, Write puts one in the player's own folder (Folder; none, and nothing is kept), and the oldest go past MostBytes. RockWorked is what an island's broken rock is after its long sums: which trees and ways lost their hold, the pits filled, what fell, how deep it lies behind the old face. Nothing that goes wrong with a file is more than an island made as if there were none.
+// Files of long sums worked out once (#1708), each a few arrays packed, named by a print of all they were made from (WorkKept says of what), so a file is right or is not found: Read hands one back, from the player's own folder (Folder; none, and nothing is kept) or from those that came with the game (Shipped), Write puts one in the player's own, and the oldest go past MostBytes. RockWorked is what an island's broken rock is after its long sums: which trees and ways lost their hold, the pits filled, what fell, how deep it lies behind the old face. Nothing that goes wrong with a file is more than an island made as if there were none.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -23,12 +23,18 @@ public static class RockKept
     public const string Extension = ".rock";
     const int Magic = 0x4b434f52;
 
-    static string folder;
+    static string folder, shipped;
 
     public static string Folder
     {
         get => System.Threading.Volatile.Read(ref folder);
         set => System.Threading.Volatile.Write(ref folder, value);
+    }
+
+    public static string Shipped
+    {
+        get => System.Threading.Volatile.Read(ref shipped);
+        set => System.Threading.Volatile.Write(ref shipped, value);
     }
 
     public static int Refused;
@@ -52,7 +58,13 @@ public static class RockKept
 
         public void Add(int v) => Mix((uint)v);
 
-        public void Add(float v) => Mix((uint)BitConverter.SingleToInt32Bits(v));
+        public void Near(float v) => Mix((uint)UnityEngine.Mathf.RoundToInt(v * 4f));
+
+        public void Near(UnityEngine.Vector2 v)
+        {
+            Near(v.x);
+            Near(v.y);
+        }
 
         void Mix(ulong v)
         {
@@ -68,9 +80,11 @@ public static class RockKept
         public string Said() => a.ToString("x16") + b.ToString("x16").Substring(0, 8);
     }
 
-    public static bool Read(string print, Action<BinaryReader> read)
+    public static bool Read(string print, Action<BinaryReader> read) => ReadIn(Folder, print, read, true) || ReadIn(Shipped, print, read, false);
+
+    static bool ReadIn(string at, string print, Action<BinaryReader> read, bool own)
     {
-        if (Folder is not { } at) return false;
+        if (at == null) return false;
         string path = Path.Combine(at, print + Extension);
         try
         {
@@ -85,7 +99,7 @@ public static class RockKept
         catch (Exception e)
         {
             Refuse(e);
-            LetGo(path);
+            if (own) LetGo(path);
             return false;
         }
     }
