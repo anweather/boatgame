@@ -7,7 +7,7 @@ export const Places = ['above', 'within', 'under'];
 export const kindsOf = () => Object.keys(Skies).flatMap((sky) => Places.map((place) => ({ name: `march-${sky}-${place}`, sky, place })));
 
 const Always = ['_CloudFluff', '_CloudSea', '_CirrusCombed', '_FogDrifts', '_SunDim', '_CloudRegionRect', '_CloudBase', '_CloudTop', '_CloudCoverage', '_CloudDensity', '_CloudLight', '_CirrusCover', '_WorldShape', '_CloudBy', '_CloudRoof'];
-const Stormless = ['_CloudLand4', '_StormAfar', '_StormAfarLife', '_StormAfarWay'], BySky = { whole: Stormless, broken: Stormless, storm: ['_StormAfarLife', '_StormAfarWay'] };
+const Stormless = ['_CloudLand4', '_StormAfar', '_StormAfarLife', '_StormAfarWay'], BySky = { whole: Stormless, broken: Stormless, storm: ['_StormAfar', '_StormAfarLife', '_StormAfarWay'] };
 export const NeverTold = ['_StormMurk', '_RaysFaded', '_GreenFlash', '_SeaLevel', '_Air', '_AirAloft', '_FogLook', '_FlashPlace'];
 export const Named = [...Always, ...new Set(Object.values(BySky).flat())];
 
@@ -65,6 +65,8 @@ const NoPlain = {
   'ClearAir.hlsl': (t) => swap(swap(t, 'bool known = _CloudRegionRect.w > 0.5, land', 'const bool known = true;\n    bool land'), '    PlainHere = known && roof.g > 0.5 && !land;\n', ''),
   'SkyCommon.hlsl': (t) => t.replace(/^ *PlainHere = (?:true|false);\n/gm, ''),
 };
+const ThinOnly = (body) => body.replace(/return ([^;]+);/g, 'return ($1) * float4(1.0, 1.0, 0.0, 0.0);');
+const NoRainSheet = { 'SkyCommon.hlsl': (t) => ['float4 Region2(float2 xz)', 'float4 Region2Soft(float2 xz)'].reduce((all, head) => bodyOf(all, head, ThinOnly), t) };
 const NoStorm = {
   'SkyCommon.hlsl': (t) => {
     const damp = ['float4 Region(float2 xz)', 'float4 RegionAt(float2 xz, float mip)'].reduce((all, head) => bodyOf(all, head, OnlyDamp), t);
@@ -76,6 +78,26 @@ const Seen = 'return _CloudSea > 0.0 && _WorldSpaceCameraPos.y > _CloudBase;', F
 const Gathers = {
   'SkyCommon.hlsl': (t) => swap(swap(t, 'float4 Clouds(float3 d, float3 sun, float2 pixel', 'static CloudsGathered GatheredOnRay;\n\nfloat4 Clouds(float3 d, float3 sun, float2 pixel'), '    return CloudsEnded(g, r, start, deckSeen);', '    GatheredOnRay = g;\n    return 0.0;'),
 };
+const Kept = `    int asked = 0;
+    float3 p = 0.0, castSpot = 0.0, toFlash = 0.0;
+    float stride = 0.0, local = 0.0, storm = 0.0, dens = 0.0, tr = 1.0, share = 0.0, cast = 0.0, castWay = 0.0, floorHere = 0.0, flashDepth = 0.0, flashAway = 0.0;
+    bool farHeap = false, plain = false;
+    int flashes = 0;
+    TowardLight toward = (TowardLight)0;
+`;
+function inOneLoop(text) {
+  const from = text.indexOf('    [loop] for (int i = 0; i < 220; i++)\n'), till = text.indexOf('    CastKnown = false;\n', from), loop = text.slice(from, till);
+  const locals = loop.indexOf('        float local = 0.0, storm = 0.0, dens'), look = loop.indexOf('            bool onRay = asked == 0', locals), met = loop.indexOf('            dens = met;', look), lit = loop.indexOf('        [branch] if (!shown) continue;\n', met);
+  if ([from, till, locals, look, met, lit].includes(-1)) throw new Error('the clouds\' march is no longer the one that is turned into one loop');
+  const strides = [
+    ['    [loop] for (int i = 0; i < 220; i++)\n    {\n', `${Kept}    [loop] for (int i = 0; i < 220; i += asked == 0 ? 1 : 0)\n    {\n    [branch] if (asked == 0)\n    {\n`],
+    ['        float stride = ', '        stride = '], ['        float3 p = ', '        p = '], ['        bool plain = ', '        plain = '],
+  ].reduce((all, [a, b]) => swap(all, a, b), loop.slice(0, locals));
+  const asks = swap(loop.slice(look, met), '                continue;\n            }\n', '                asked++;\n                if (asked <= toward.samples + flashes) continue;\n            }\n            else\n            {\n');
+  const onRay = swap(loop.slice(met, lit).replaceAll('                break;\n', '                continue;\n'), '            shown = true;\n', '').trimEnd().replace(/\}$/, '');
+  return `${text.slice(0, from)}${strides}        flashDepth = 0.0;\n        flashes = 0;\n    }\n    {\n${asks}${onRay}            asked = 1;\n            continue;\n            }\n    }\n        asked = 0;\n${loop.slice(lit).replace('        [branch] if (!shown) continue;\n', '')}${text.slice(till)}`;
+}
+const OneLoop = { 'SkyCommon.hlsl': inOneLoop };
 export const CastWhole = 0.27;
 const NoHeaps = {
   'BrokenOvercast.hlsl': (t) => bodyOf(t, 'float CastShare(float2 xz, out float whole)', () => '    RoundIs(RoundOf(RegionAt(xz, RoundMip)));\n    whole = smoothstep(CastFull, CastWhole, RegionAt(xz, CastMip).a);\n    return 1.0;'),
@@ -89,7 +111,7 @@ const Standing = {
 
 export function kindWritten(scripts, into, light, { sky, place } = {}) {
   const held = heldIn(light, sky), found = new Set(), folders = ['Sky/Shaders', 'Air/Shaders', 'World/Shaders'].filter((f) => existsSync(join(scripts, f)));
-  const cuts = [Lighter, NoPlain, ...(sky && sky !== 'storm' ? [NoStorm] : []), ...(sky === 'whole' && place ? [NoHeaps] : []), ...(place ? [Standing[place], Gathers] : [])];
+  const cuts = [Lighter, NoPlain, ...(sky ? [sky === 'storm' ? NoRainSheet : NoStorm] : []), ...(sky === 'whole' && place ? [NoHeaps] : []), ...(place ? [Standing[place], OneLoop, Gathers] : [])];
   for (const folder of folders) {
     cpSync(join(scripts, folder), join(into, folder), { recursive: true, filter: (f) => !f.endsWith('.meta') });
     for (const f of readdirSync(join(into, folder)).filter((n) => /\.(hlsl|shader)$/.test(n))) {

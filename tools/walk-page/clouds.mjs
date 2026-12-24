@@ -76,15 +76,15 @@ export function shortened(text) {
 
 const shaderText = (folder, file) => (file === 'cloudpasses.shader' ? readFileSync(join(folder, 'CloudPass.shader'), 'utf8').replace(/HLSLPROGRAM[\s\S]*?ENDHLSL/g, '') + readFileSync(join(here, file), 'utf8') : readFileSync(join(folder, file), 'utf8'));
 
-export async function spirvOf(work, names = null) {
+async function spirvOf(work) {
   const { tools, run, sideBySide } = await import('../sky-bench/bench.mjs');
-  const t = tools(), lit = JSON.parse(readFileSync(join(kept, 'light.json'), 'utf8')), wanted = Programs.filter(([name]) => !names || names.includes(name));
-  sideBySide(wanted.map(([name, file, index, parts, kind]) => {
+  const t = tools(), lit = JSON.parse(readFileSync(join(kept, 'light.json'), 'utf8'));
+  sideBySide(Programs.map(([name, file, index, parts, kind]) => {
     const own = kind ? kindWritten(scripts, join(work, name), lit, kind) : sky, p = passProgram(shaderText(own, file), index), src = join(work, `${name}.hlsl`);
     writeFileSync(src, p.text);
     return [t.dxc, '-HV', '2018', '-spirv', '-fvk-use-gl-layout', '-fspv-entrypoint-name=main', '-fcgl', '-T', 'ps_6_0', '-E', p.fragment, ...['SKY_ALL', ...parts].flatMap((d) => ['-D', `${d}=1`]), '-I', join(bench, 'include'), '-I', own, src, '-Fo', join(work, `${name}.spv`)];
   }), t.env);
-  return { cross: (args) => run(t.cross, args, t.env), each: wanted.map(([name]) => [name, bared(t, run, join(work, `${name}.spv`))]) };
+  return { cross: (args) => run(t.cross, args, t.env), each: Programs.map(([name]) => [name, bared(t, run, join(work, `${name}.spv`))]) };
 }
 
 export async function shaders(into = kept) {
