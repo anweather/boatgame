@@ -7,6 +7,7 @@ const sea = `
 uniform vec4 wave[${Most}], size[${Most}];
 uniform vec4 lies, middle;
 uniform int many;
+uniform float share;
 vec2 worldOf(vec2 p) { vec2 v = p - middle.zw; return middle.xy + lies.xy * v.x + lies.zw * v.y; }
 vec2 wayOf(vec2 w) { return vec2(dot(lies.xy, w), dot(lies.zw, w)); }`;
 const vert = `${shared.heights}${sea}
@@ -20,7 +21,7 @@ void main() {
   vec2 rest = eye.xz + place.xy, w = worldOf(rest), shift = vec2(0.0), lean = vec2(0.0), end = grid.xy + (gridSize - 1.0) * grid.z;
   bool charted = all(greaterThan(rest, grid.xy)) && all(lessThan(rest, end));
   bed = charted ? heightAt(rest) : -30.0;
-  float rough = mix(0.15, 1.0, clamp((-bed - 0.2) / 3.0, 0.0, 1.0)), high = 0.0, xx = 1.0, xz = 0.0, zz = 1.0;
+  float rough = share * mix(0.15, 1.0, clamp((-bed - 0.2) / 3.0, 0.0, 1.0)), high = 0.0, xx = 1.0, xz = 0.0, zz = 1.0;
   for (int i = 0; i < many; i++) {
     float shown = smoothstep(3.0, 7.0, 6.2831853 / (wave[i].z * place.z));
     if (shown <= 0.0) continue;
@@ -33,7 +34,7 @@ void main() {
     xz -= fold * wave[i].x * wave[i].y;
     zz -= fold * wave[i].y * wave[i].y;
   }
-  torn = xx * zz - xz * xz;
+  torn = mix(1.0, xx * zz - xz * xz, share);
   slope = wayOf(lean) * rough;
   up = high * rough;
   wet = w;
@@ -155,7 +156,8 @@ export class Water {
     waves.forEach(([x, z, k, a, q], i) => (this.wave.set([x, z, k, 0], i * 4), this.size.set([a, q, 0, 0], i * 4)));
   }
 
-  told({ phases, gusts, wind, frame, pose, speed, now }) {
+  told({ phases, gusts, wind, frame, pose, speed, now, share = 1 }) {
+    this.share = share;
     for (let i = 0; i < this.many; i++) this.wave[i * 4 + 3] = phases[i];
     const blows = Math.hypot(wind[0], wind[2]) || 1, stern = pose.out([0, 0, -2]), last = this.trail[0];
     if (!last || Math.hypot(last[0] - stern[0], last[1] - stern[2]) > 0.9) this.trail.unshift([stern[0], stern[2], now]);
@@ -163,13 +165,6 @@ export class Water {
     this.wakes.fill(0);
     this.trail.forEach(([x, z, from], i) => now - from < 14 && this.wakes.set([x, z, Math.max(0.01, now - from)], i * 3));
     Object.assign(this, { gusts, wind: [wind[0] / blows, wind[2] / blows], frame, hull: [pose.at[0], pose.at[2], Math.sin(pose.yaw), Math.cos(pose.yaw)], hullWay: [Math.min(1, speed / 3), 0] });
-  }
-
-  height(x, z, rough) {
-    const [a, b] = this.frame.world(x, z);
-    let high = 0;
-    for (let i = 0; i < this.many; i++) high += this.size[i * 4] * Math.sin(this.wave[i * 4 + 2] * (this.wave[i * 4] * a + this.wave[i * 4 + 1] * b) - this.wave[i * 4 + 3]);
-    return high * rough;
   }
 
   readies() {
@@ -190,7 +185,7 @@ export class Water {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.disable(gl.CULL_FACE);
     if (squall) told(gl, s, { squallAt: squall.at, squallWay: squall.way });
-    told(gl, s, { ...all, many: this.many, wave: this.wave, size: this.size, gust: this.gusts, wind: this.wind, hull: this.hull, hullWay: this.hullWay, wakes: this.wakes, fold: this.fold, gusty: 1, lies: [f.side[0], f.side[1], f.ahead[0], f.ahead[1]], middle: [...f.at, ...f.middle], shallow: sea.slice(0, 3), deepest: sea.slice(3), clearTo: 9 });
+    told(gl, s, { ...all, many: this.many, wave: this.wave, size: this.size, gust: this.gusts, wind: this.wind, hull: this.hull, hullWay: this.hullWay, wakes: this.wakes, fold: this.fold, gusty: this.share, share: this.share, lies: [f.side[0], f.side[1], f.ahead[0], f.ahead[1]], middle: [...f.at, ...f.middle], shallow: sea.slice(0, 3), deepest: sea.slice(3), clearTo: 9 });
     gl.bindVertexArray(this.vao);
     gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0);
     gl.bindVertexArray(null);

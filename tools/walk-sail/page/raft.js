@@ -137,9 +137,14 @@ export class Raft {
     });
   }
 
+  another() {
+    return Object.assign(Object.create(this), { data: new Float32Array(this.data.length), pose: null });
+  }
+
   lines() {
     const { clews: [a, b], told: t, pose, hand } = this, [port, starboard] = a[0] < b[0] ? [a, b] : [b, a], from = pose.out(t.cleats[1]), to = pose.out(starboard);
-    return [{ from: pose.out(t.cleats[0]), to: pose.out(port), sag: 0.03, wide: 0.011 }, ...(hand ? [{ from, to: pose.out(hand), sag: 0.02, wide: 0.011 }, { from: pose.out(hand), to, sag: 0.01, wide: 0.011 }] : [{ from, to, sag: 0.03, wide: 0.011 }])];
+    const held = hand && hand[0] < 0 ? 0 : 1, trail = this.trailing ? [{ from: pose.out([0.9, 0.1, -1.95]), to: this.trailing, sag: 0.25, wide: 0.012 }] : [];
+    return [...trail, ...[[pose.out(t.cleats[0]), pose.out(port)], [from, to]].flatMap(([a, b], side) => (hand && side === held ? [{ from: a, to: pose.out(hand), sag: 0.02, wide: 0.011 }, { from: pose.out(hand), to: b, sag: 0.01, wide: 0.011 }] : [{ from: a, to: b, sag: 0.03, wide: 0.011 }]))];
   }
 
   draw(all, counted) {

@@ -9,6 +9,13 @@ mkdirSync(folder, { recursive: true });
 const { chromium } = createRequire(import.meta.url)('playwright'), site = await served(), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone }), page = await context.newPage(), said = [];
 page.on('pageerror', (e) => said.push(`${e.message} ${e.stack?.split('\n')[1] ?? ''}`));
 await page.addInitScript((locks) => {
+  const g = WebGL2RenderingContext.prototype;
+  for (const k of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'clear']) {
+    const really = g[k];
+    g[k] = function (...a) {
+      return window.blind ? undefined : really.apply(this, a);
+    };
+  }
   let next = null, now = 1000;
   const real = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (f) => (f.name === 'frame' ? ((next = f), 1) : real(f));
@@ -22,12 +29,12 @@ await page.addInitScript((locks) => {
     Document.prototype.exitPointerLock = () => (locked = null);
   }
   window.passes = async (ms) => {
-    const { state } = window.sailing, answers = async () => {
-      for (let i = 0; state.waits && state.asked && i < 4000; i++) await new Promise((r) => setTimeout(r, 0));
+    const answers = async () => {
+      for (let i = 0; window.walk.voyage?.waits && window.walk.voyage.askedOnce && i < 4000; i++) await new Promise((r) => setTimeout(r, 0));
     };
     for (let gone = 0; gone < ms; gone += 50) {
       await answers();
-      state.blind = gone + 50 < ms;
+      window.blind = gone + 50 < ms;
       const f = next;
       next = null;
       f?.((now += 50));
@@ -35,10 +42,10 @@ await page.addInitScript((locks) => {
     await answers();
   };
 }, !phone);
-await page.goto(`${site.at}#watched${args.includes('--was') ? ',was' : ''}`);
-await page.waitForFunction(() => !document.getElementById('go').disabled || document.getElementById('trouble').classList.contains('on'), null, { timeout: 60000, polling: 100 });
+await page.goto(`${site.at}#the-cay,watched${args.includes('--was') ? ',was' : ''}`);
+await page.waitForFunction(() => window.walk?.state.walking || document.getElementById('trouble').classList.contains('on'), null, { timeout: 60000, polling: 100 });
 await page.waitForTimeout(2500);
-await page.evaluate((s) => Object.assign(window.sailing.state, { share: s, fixed: true }), phone ? 0.8 : 0.7);
+await page.evaluate((s) => Object.defineProperty(window.walk.state, 'share', { get: () => s, set: () => {} }), phone ? 0.8 : 0.7);
 const cdp = await context.newCDPSession(page), held = new Map(), fingers = new Map(), send = (type, ids) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: ids.map((id) => ({ id: Number(id), x: fingers.get(id)[0], y: fingers.get(id)[1] })) });
 let n = 0, at = [size[0] / 2, size[1] / 2], locked = false;
 
@@ -46,7 +53,7 @@ async function seen(trouble = '') {
   await page.evaluate((e) => window.passes(e), Each * 2);
   await page.screenshot({ path: join(folder, 'see.png'), timeout: 60000 });
   await page.screenshot({ path: join(folder, `see-${String(n).padStart(3, '0')}.jpg`), type: 'jpeg', quality: 55, timeout: 60000 });
-  writeFileSync(join(folder, 'watched.json'), JSON.stringify({ deeds: n, errors: said, ...(await page.evaluate(() => window.sailing.morning.watched.said())), ended: await page.evaluate(() => !!window.sailing.morning.done) }));
+  writeFileSync(join(folder, 'watched.json'), JSON.stringify({ deeds: n, errors: said, ...(await page.evaluate(() => window.walk.voyage.morning.watched.said())), ended: await page.evaluate(() => !!window.walk.voyage.morning.done) }));
   writeFileSync(join(folder, 'done.json'), JSON.stringify({ n, trouble }));
 }
 

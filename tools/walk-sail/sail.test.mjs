@@ -1,14 +1,17 @@
-// The page's raft against the core's own: a minute in the open and half a minute among shoals and posts, every number .NET's to the bit; the frames of the two places against the world; and the sums of hands and feet. Left out, and said so, where there is no .NET.
+// The page's raft against the core's own: a minute in the open and half a minute among shoals and posts, every number .NET's to the bit; the frames of the two places against the world; the rules of who has the oar, of the deck and the water beside it; and two pages that keep one raft alike over a bad line. Left out, and said so, where there is no .NET.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { hasNet } from '../walk-code/make.mjs';
 import { build, here, rules } from './make.mjs';
 import { Frame, Pose, turned } from './page/frames.js';
-import { boards, Half, stepped, Thumbs } from './page/hands.js';
+import { Thumbs } from './page/thumbs.js';
+import { judged, two } from './two.mjs';
 import { same } from './same.mjs';
 
+const made = existsSync(join(here, 'out/crew.js')), unmade = made ? false : 'the page is not made: node tools/walk-sail/make.mjs', { Crew$, Deck$, HerWord$, Which$ } = made ? await import('./out/crew.js') : {}, { believedAtSea } = made ? await import('./out/mates.js') : {};
 const skip = hasNet() ? false : 'no .NET 8 on this machine: the page\'s raft is not held against the core\'s', crossing = JSON.parse(readFileSync(join(here, 'kept/crossing.json'), 'utf8')), close = (a, b, by, what) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < by, `${what}: ${a} is not ${b}`));
 
 test('the page\'s raft sails as the core\'s does, to the bit', { skip }, async () => {
@@ -34,14 +37,96 @@ test('the two places lie in the world where the game has them', () => {
   }
 });
 
-test('one does not walk off her but where one means to, nor through her mast', () => {
-  assert.equal(stepped([0, 0], [0.1, 0]).leaves, null);
-  assert.deepEqual(stepped([Half[0], 0], [0.1, 0]).leaves, [1, 0]);
-  const at = stepped([0, 1], [0, 0.3]).at;
-  assert.ok(Math.hypot(at[0], at[1] - 1.4) > 0.2399);
-  assert.ok(boards([1.7, 0, 0], [-0.1, 0], 0), 'somebody beside her who walks toward her gets on');
-  assert.equal(boards([1.7, 0, 0], [0.1, 0], 0), null);
-  assert.equal(boards([1.7, 0, 0], [-0.1, 0], 2.2), null, 'not from two metres above');
+const by = (x, y) => ({ x, y });
+
+test('one does not walk off her but where one means to, nor through her mast', { skip: unmade }, () => {
+  const over = (at) => Deck$.Over(at);
+  assert.deepEqual({ ...over(Deck$.Walked(by(0, 0), by(0.1, 0))) }, by(0, 0));
+  assert.deepEqual({ ...over(Deck$.Walked(by(1.02, 0), by(0.1, 0))) }, by(1, 0));
+  const at = Deck$.Walked(by(0, 1), by(0, 0.3));
+  assert.ok(Math.hypot(at.x, at.y - 1.4) > 0.2399);
+  let leant = 0;
+  for (let t = 0; t < 0.5; t += 0.1) leant = Deck$.Leaning(leant, by(1, 0), 0.1);
+  assert.ok(!Deck$.FallsIn(leant), 'a moment at the edge is no fall');
+  for (let t = 0; t < 0.6; t += 0.1) leant = Deck$.Leaning(leant, by(1, 0), 0.1);
+  assert.ok(Deck$.FallsIn(leant));
+});
+
+test('one gets on from beside her, out of the water by one\'s own arms or a friend\'s, and by the rope behind her', { skip: unmade }, () => {
+  assert.ok(Deck$.Boards(by(1.7, 0), by(-0.1, 0), 0), 'somebody beside her who walks toward her gets on');
+  assert.ok(!Deck$.Boards(by(1.7, 0), by(0.1, 0), 0));
+  assert.ok(!Deck$.Boards(by(1.7, 0), by(-0.1, 0), 2.2), 'not from two metres above');
+  let held = 0;
+  for (let t = 0; t < 1.5; t += 0.1) held = Deck$.Hauls(held, true, by(1.4, 0), 0.1);
+  assert.ok(!Deck$.ClimbsOut(held), 'alone it takes a while');
+  assert.ok(Deck$.ClimbsOut(held + 0.3));
+  assert.ok(Deck$.CanPull(by(0.9, 0), by(2.2, 0.5)), 'a hand reaches further');
+  assert.ok(!Deck$.CanPull(by(-0.9, 0), by(2.2, 0.5)), 'but not across her');
+  assert.ok(Deck$.HoldsTheRope(by(0.5, -6)) && !Deck$.HoldsTheRope(by(3, -6)) && !Deck$.HoldsTheRope(by(0, -12)));
+});
+
+test('on an upright phone one sits out until the way ahead is clear of the sail, and back when it is', { skip: unmade }, () => {
+  const lean = (turn, now = 0) => Deck$.LeanFor(by(0.6, -1.42), by(0, 1), by(0, 1.4), turn, 1.73, now);
+  assert.ok(lean(88) > 1.1 && lean(88) <= Deck$.LeansMost);
+  assert.ok(lean(-88) > 1.1, 'whichever way the yard has turned');
+  assert.ok(lean(20) < lean(88));
+  let yaw = 0.6;
+  for (let t = 0; t < 3; t += 0.1) yaw = Deck$.LooksAhead(yaw, 0, 0, 5, 0.1);
+  assert.ok(Math.abs(yaw) < 0.01, 'a look aside comes back by itself');
+  assert.equal(Deck$.LooksAhead(0.6, 0, 0, 1, 0.1), 0.6, 'but not at once');
+});
+
+const crew = (me, all, was = Crew$.fresh()) => {
+  was.me = me;
+  was.Counts();
+  for (const [id, aboard, works, sails, term, silent = 0] of all) was.Person(id, aboard, works, sails, term, silent);
+  was.Decides();
+  return was;
+};
+
+test('who took the oar first keeps it, the second gets the rope, one alone has both', { skip: unmade }, () => {
+  const alone = crew(7, [[7, true, true, false, 0]]);
+  assert.deepEqual([alone.captain, alone.oar, alone.sheet, alone.term], [7, 7, 7, 1]);
+  const two = crew(3, [[3, true, true, false, 0], [7, true, true, true, 1]]);
+  assert.deepEqual([two.captain, two.oar, two.sheet], [7, 7, 3], 'a lower number does not take the oar from anybody');
+  const idle = crew(3, [[3, true, false, false, 0], [7, true, true, true, 1]]);
+  assert.deepEqual([idle.oar, idle.sheet], [7, 7]);
+});
+
+test('she passes to the other when the one who sails her lets go, falls silent or goes, and to one only', { skip: unmade }, () => {
+  const taken = [[3, true, true, false, 1], [7, true, false, true, 1]];
+  assert.equal(crew(3, taken).captain, 3);
+  assert.equal(crew(3, taken).term, 2);
+  assert.equal(crew(7, taken).captain, 7, 'who has let go waits to be told');
+  assert.equal(crew(3, [[3, true, true, false, 1], [7, true, true, true, 1, 2.1]]).captain, 7, 'two seconds of silence are not a farewell');
+  assert.equal(crew(3, [[3, true, true, false, 1], [7, true, true, true, 1, 4]]).captain, 3);
+  assert.equal(crew(3, [[3, true, false, false, 1]]).captain, 3);
+  const both = [[3, true, true, true, 2], [7, true, true, true, 2]];
+  assert.deepEqual([crew(3, both).captain, crew(7, both).captain], [3, 3], 'two that took her at once agree');
+  assert.equal(crew(9, [[9, false, false, false, 0], [7, true, false, false, 1]]).captain, 0, 'nobody ashore takes her from somebody aboard');
+});
+
+test('which raft is one\'s own', { skip: unmade }, () => {
+  assert.equal(Which$.Of(true, true, 0, 5), Which$.Stays);
+  assert.equal(Which$.Of(false, false, 20, 12), Which$.Joins);
+  assert.equal(Which$.Of(false, true, 90, 1e9), Which$.Fresh);
+  assert.equal(Which$.Of(false, true, 20, 30), Which$.Stays);
+});
+
+test('nothing that arrives is believed unless it is whole numbers in their bounds', { skip: unmade }, () => {
+  const her = [31000, 538891, 100, 867200, 0, -9537, 0, 0, 0, 0, 0, 0, 0, 0, 0, 450, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0], good = { me: 5, raft: 1, term: 1, her, s: 4, who: 2, waves: 0, aboard: [60, -142, 0, 0, 1, 1, 450, 0] };
+  assert.equal(her.length, HerWord$.Long);
+  const b = believedAtSea(good);
+  assert.deepEqual([b.on, b.raft, b.works, b.sheet, b.her.length], ['raft', 1, true, 45, HerWord$.Long]);
+  for (const [at, wrong] of [[0, -1], [1, 1e9], [4, 20000], [7, 1e6], [15, 2000], [19, 17], [3, 0.5], [2, NaN], [5, '1']]) {
+    const bent = [...her];
+    bent[at] = wrong;
+    assert.equal(believedAtSea({ ...good, her: bent }).her, null, `${at}: ${wrong}`);
+  }
+  assert.equal(believedAtSea({ ...good, her: her.slice(1) }).her, null);
+  for (const wrong of [{ aboard: [900, 0, 0, 0, 0, 0, -1, 0] }, { aboard: 'here' }, { who: 99 }, { s: Infinity }]) assert.equal(believedAtSea({ ...good, ...wrong }).on, null);
+  assert.equal(believedAtSea({ ...good, me: 0 }), null);
+  assert.equal(believedAtSea(null), null);
 });
 
 test('a thumb pushes as far as it is slid, and a key all the way', () => {
@@ -53,4 +138,34 @@ test('a thumb pushes as far as it is slid, and a key all the way', () => {
   assert.ok(t.pushed(new Set()).steer < -0.5);
   t.sheet = { x0: 300, y0: 500, x: 300, y: 440 };
   assert.ok(t.pushed(new Set()).haul > 0.9, 'up lets the sail out');
+});
+
+test('two pages have her alike over a line that is late, loses words and stops, and nobody sees the oar change hands', { skip }, () => {
+  const at = (rows, from, to) => rows.filter((r) => r[0] >= from && r[0] < to), rows = two({ seconds: 66, stops: 30, swaps: 45 }), usual = judged(at(rows, 8, 30)), whole = judged(rows, 8);
+  assert.ok(usual.apartWorst < 0.03 && usual.upWorst < 0.02 && usual.turnWorst < 1, JSON.stringify(usual));
+  assert.ok(whole.apartWorst < 0.1 && whole.upWorst < 0.04 && whole.turnWorst < 6, JSON.stringify(whole));
+  assert.ok(whole.jerkOfTheOther.mm < 8 && whole.jerkOfTheOneWhoSails.mm < 12, JSON.stringify(whole));
+  assert.deepEqual(whole.captains.split(' ').filter((c) => c === '11/11' || c === '22/22'), ['11/11', '22/22']);
+  const bad = judged(two({ seconds: 50, late: 0.3, lost: 0.3, stops: 25, swaps: 36 }), 10);
+  assert.ok(bad.apartWorst < 0.15 && bad.turnWorst < 6, JSON.stringify(bad));
+  const gone = two({ seconds: 40, stops: 0, swaps: 100, gone: 20 }), after = at(gone, 24, 40);
+  assert.ok(after.every((r) => r[13] === 22), 'the other sails her on');
+});
+
+test('the wind turns once she has lain where it brought her, and the sea goes down and comes back with it', { skip }, async () => {
+  const { Aboard$ } = await import(pathToFileURL(join(build, 'tested.js'))), a = Aboard$.make(Float32Array.from(crossing.told)), [hx, hz] = crossing.home.dockHead, high = [];
+  a.she.Lies(...crossing.told.slice(10, 12).map(Math.fround), Math.fround(hx), Math.fround(hz));
+  a.she.Put(Math.fround(hx + 5), Math.fround(hz), 0);
+  a.she.TiedAt(Math.fround(hx + 3), Math.fround(hz), 1.5, false);
+  const before = a.she.weather.windToward.x, seen = [];
+  for (let i = 0; i < 60 * 60; i++) {
+    a.Pass(1 / 60, i / 60);
+    if (i % 6 === 0) seen.push([i / 60, a.she.share, a.she.weather.windToward.x, a.she.SeaAt(Math.fround(hx + 40), Math.fround(hz))]);
+  }
+  const turn = seen.findIndex((r) => r[2] !== before), swell = (from, to) => Math.max(...seen.slice(from, to).map((r) => Math.abs(r[3])));
+  assert.ok(turn > 0, 'it turned');
+  assert.equal(seen.at(-1)[2], -before);
+  assert.equal(seen.at(-1)[1], 1);
+  assert.ok(seen[turn][1] < 0.05, 'while there was next to none');
+  assert.ok(swell(turn - 10, turn + 10) < 0.2 * swell(0, 80), 'and the sea lay down');
 });

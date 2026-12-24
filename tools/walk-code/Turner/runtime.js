@@ -151,15 +151,6 @@ const $sampleOne = (sea, xz, iterations, rough, Vector) => {
   shares.fill(1);
   return done.v ? [high[0], v] : undefined;
 };
-const $sheltered = (sea, places, n, height, velocity) => {
-  if (!$wavesMade || n > 1024 || sea.waves.drifts) return;
-  const { waves } = sea, at = { x: 0, y: 0 }, rough = $wavesMade.places.subarray(2056), done = { v: false };
-  for (let p = 0; p < n; p++) (at.x = places[p].x), (at.y = places[p].z), (rough[p] = sea.shelter(at));
-  for (let p = n; p & 3; p++) rough[p] = rough[n - 1];
-  $sampleSideBySide(waves, places, n, height, velocity, sea.level, done, true);
-  rough.fill(1, 0, n + 4);
-  return done.v ? null : undefined;
-};
 const $breakingMany = (sea, at, n, into, foldAt) => {
   if (!$wavesMade || !sea.Breaks || n > 1024) return;
   const { waves: w, places, out, breaking } = $wavesMade, { drawn, drawnWaves, phaseHere } = sea.waves, fold = foldAt(sea.strength);

@@ -1,16 +1,18 @@
 using UnityEngine;
 
-// The raft as the page's worker works her: it says who stands where and what the hands push, asks for time to pass, and gets one row of numbers to draw by. Nothing here is a rule of the sea's or hers; those are Afloat's.
+// The raft as the page's worker works her: it says who stands where and what the hands push, asks for time to pass, and gets one row of numbers to draw by. A page either sails her, and tells the others in whole numbers, or follows the one that does and is drawn to its words. Nothing here is a rule of the sea's or hers; those are Afloat's.
 public sealed class Aboard
 {
-    public const int Told = 32, MostBehind = 24;
+    public const int Told = 32, MostBehind = 24, Most = 4;
     public readonly Afloat she;
     public readonly SailSeen sail;
-    public readonly Afloat.Sailor[] sailors = new Afloat.Sailor[2];
+    public readonly Alike alike = new Alike();
+    public readonly Afloat.Sailor[] sailors = new Afloat.Sailor[Most];
     public readonly float[] said;
-    public float steer, haul, oarPort, oarStarboard;
+    public float steer, haul, sheetWanted = -1f, oarPort, oarStarboard;
     public FirstSquall squall;
     public int late;
+    public bool follows, ashore = true, ownSheet;
     double owed;
 
     public Aboard(float[] told)
@@ -45,22 +47,50 @@ public sealed class Aboard
 
     public void Holds(bool sheet) => she.boat.step.Sail.SheetParted = !sheet;
 
-    public int Pass(double seconds)
+    public void Follows(bool other)
     {
-        owed += seconds;
+        if (follows == other) return;
+        follows = other;
+        alike.Forgets();
+    }
+
+    public bool Hears(int[] word, double now)
+    {
+        if (!follows || !HerWord.Sound(word)) return false;
+        alike.Hears(she, word, now);
+        return true;
+    }
+
+    public int[] Word()
+    {
+        var w = HerWord.Of(she);
+        w[HerWord.Steer] = Mathf.RoundToInt(Mathf.Clamp(steer, -1f, 1f) * 100f);
+        w[HerWord.Haul] = Mathf.RoundToInt(Mathf.Clamp(haul, -1f, 1f) * 100f);
+        return w;
+    }
+
+    public int Pass(double seconds, double now)
+    {
+        owed += follows ? alike.Hurry(she.boat.time, now, seconds, ashore) : seconds;
         int n = 0;
+        she.ownSheet = follows && ownSheet;
         while (owed >= Afloat.Step && n < MostBehind)
         {
+            float still = alike.Fresh(she.boat.time) ? 1f : 0f, push = follows ? she.steerHeard * still : steer, hauls = follows && !ownSheet ? she.haulHeard * still : haul;
             foreach (var s in sailors)
             {
                 if (s == null) continue;
-                s.Steer = s.HasTiller ? steer : 0f;
+                s.Steer = s.HasTiller ? push : 0f;
                 s.OarPort = s == sailors[0] ? oarPort : 0f;
                 s.OarStarboard = s == sailors[0] ? oarStarboard : 0f;
             }
             squall?.Step(she);
-            she.Sheeted(haul, Afloat.Step);
+            if (!follows && sheetWanted >= 0f) she.SheetTo(sheetWanted, Afloat.Step);
+            else she.Sheeted(hauls, Afloat.Step);
+            if (!follows) she.Lingers(Afloat.Step);
             she.Tick();
+            alike.Keeps(she.boat);
+            if (follows) alike.Settles(she);
             owed -= Afloat.Step;
             n++;
         }
@@ -69,6 +99,7 @@ public sealed class Aboard
             late += (int)(owed / Afloat.Step);
             owed = 0.0;
         }
+        alike.Fades((float)seconds);
         return n;
     }
 
@@ -78,11 +109,16 @@ public sealed class Aboard
         var step = she.boat.step;
         she.waves.Advance(she.boat.time);
         sail.Shape(she.boat, dt);
-        Put(0, body.position);
-        said[3] = body.rotation.x;
-        said[4] = body.rotation.y;
-        said[5] = body.rotation.z;
-        said[6] = body.rotation.w;
+        float left = (float)owed;
+        var spun = body.angularVelocity * (left * 0.5f);
+        var turn = alike.turnedOff * (new Quaternion(spun.x, spun.y, spun.z, 1f) * body.rotation);
+        float l = Mathf.Sqrt(turn.x * turn.x + turn.y * turn.y + turn.z * turn.z + turn.w * turn.w);
+        turn = new Quaternion(turn.x / l, turn.y / l, turn.z / l, turn.w / l);
+        Put(0, body.position + body.velocity * left + alike.off);
+        said[3] = turn.x;
+        said[4] = turn.y;
+        said[5] = turn.z;
+        said[6] = turn.w;
         Put(7, body.velocity);
         Put(10, she.Wind(body.position));
         Put(13, step.Sail.ApparentWind);
@@ -101,7 +137,7 @@ public sealed class Aboard
         said[28] = body.angularVelocity.y;
         said[29] = step.Sail.BestSheet();
         said[30] = (float)owed;
-        said[31] = step.MastBroken ? 1f : 0f;
+        said[31] = she.share;
         for (int i = 0; i < sail.points.Length; i++) Put(Told + i * 3, sail.points[i]);
     }
 

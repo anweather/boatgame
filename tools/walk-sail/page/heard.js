@@ -24,10 +24,14 @@ export class Heard {
     }
   }
 
-  step({ felt, speed, shakes, slam, aboard, now }) {
+  quiet() {
+    if (this.on) for (const v of [this.wind, this.water, this.hiss, this.cloth]) v.g.gain.setTargetAtTime(0, this.on.currentTime, 0.2);
+  }
+
+  step({ felt, speed, shakes, slam, aboard, near: by = 1, now }) {
     if (!this.on || this.on.state === 'suspended') return void this.on?.resume?.();
-    const t = this.on.currentTime, soft = (p, v) => p.setTargetAtTime(v, t, 0.12), near = aboard ? 1 : 0.35;
-    soft(this.wind.g.gain, Math.min(0.5, felt * 0.032));
+    const t = this.on.currentTime, soft = (p, v) => p.setTargetAtTime(v, t, 0.12), near = aboard ? 1 : 0.35 * by;
+    soft(this.wind.g.gain, Math.min(0.5, felt * 0.032) * (aboard ? 1 : 0.2 + 0.4 * by));
     soft(this.wind.f.frequency, 300 + felt * 34 + 60 * Math.sin(now * 0.7));
     soft(this.water.g.gain, near * (0.1 + Math.min(0.5, speed * 0.13) + 0.07 * Math.sin(now * 1.3)));
     soft(this.water.f.frequency, 380 + speed * 210);

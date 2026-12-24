@@ -4,6 +4,7 @@ const Marks = {
   finger: '<g class="press"><circle r="4.5" class="full"/><circle r="9"/></g>',
   plus: '<path d="M-7 0H7M0 -7V7"/>',
   tiller: '<path d="M-8 6L4 -4"/><circle cx="6" cy="-6" r="3" class="full"/>',
+  sail: '<path d="M0 9V-9M-7 -8H7M-6 -8V4H6V-8"/>',
   oars: '<path d="M-2 -9L-6 2M2 -9L6 2"/><path class="wide" d="M-6 3L-8 9M6 3L8 9"/>',
   hand: '<path d="M-6 9V-1M-6 -1L-8 -5M-3 -1V-9M0 -1V-10M3 -1V-9M6 1V-6M-6 9H6V1"/>',
 };
@@ -43,9 +44,15 @@ export class Ring {
     [left, right].forEach((said, i) => {
       const e = this.has[i], key = said ? `${said.mark} ${said.ways} ${said.keys ?? ''}` : '';
       e.classList.toggle('on', !!said);
-      if (!said || e.key === key) return;
+      if (!said) return;
+      const slides = said.at ?? said.up;
+      if (slides !== undefined && slides !== null) {
+        e.style.setProperty('--over', `${((said.at ?? 0) * 24).toFixed(1)}px`);
+        e.style.setProperty('--out', `${(-(said.up ?? 0) * 24).toFixed(1)}px`);
+      }
+      if (e.key === key) return;
       e.key = key;
-      e.innerHTML = `${svg(`${Marks[said.mark] ?? ''}${said.ways.split(' ').map((w) => Ways[w]).join('')}`, 32)}${said.keys ? `<span>${said.keys.split('').map((k) => `<kbd>${k}</kbd>`).join('')}</span>` : ''}`;
+      e.innerHTML = `${svg(`${slides === undefined || slides === null ? '' : said.ways === 'side' ? '<path class="rail" d="M-24 14H24M0 10V18"/><circle class="full over" cy="14" r="4"/>' : '<path class="rail" d="M16 -24V24"/><circle class="full out" cx="16" r="4"/>'}${Marks[said.mark] ?? ''}${said.ways.split(' ').map((w) => Ways[w]).join('')}`, 32)}${said.keys ? `<span>${said.keys.split('').map((k) => `<kbd>${k}</kbd>`).join('')}</span>` : ''}`;
     });
   }
 

@@ -69,7 +69,7 @@ test('the squall takes the mast of whoever keeps the sail, spares whoever let it
     she.Put(hx + (t[10] - hx) * k, hz + (t[11] - hz) * k, t[12]);
     let broke = null;
     for (let i = 0; i < 40 * 20; i++) {
-      a.Pass(0.05);
+      a.Pass(0.05, i * 0.05);
       a.squall.Say(she);
       if (!keeps && a.squall.said[1] > -2 && a.squall.said[0]) a.Holds(false);
       if (broke === null && she.boat.step.MastBroken) broke = a.squall.said[1];
@@ -84,8 +84,17 @@ test('the squall takes the mast of whoever keeps the sail, spares whoever let it
   const was = far();
   a.Stands(0, true, 0, -0.45, false);
   a.Rows(1, 0);
-  for (let i = 0; i < 20 * 20; i++) a.Pass(0.05);
+  for (let i = 0; i < 20 * 20; i++) a.Pass(0.05, i * 0.05);
   assert.ok(was - far() > 8, `twenty seconds at the oars brought her ${(was - far()).toFixed(1)} m nearer`);
+});
+
+test('a page that follows loses her mast by the word of the one that sails her', { skip }, async () => {
+  const { Aboard$ } = await import(join(build, 'squall-tested.js')), make = () => Aboard$.make(Float32Array.from(crossing.told)), sails = make(), follows = make();
+  sails.she.boat.step.BreakMast();
+  follows.Follows(true);
+  assert.ok(follows.Hears(sails.Word(), 0));
+  follows.Pass(0.05, 0.05);
+  assert.equal(follows.she.boat.step.MastBroken, true);
 });
 
 test('the day goes on by the cay\'s own hours, and never past dusk', () => {

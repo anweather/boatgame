@@ -33,3 +33,5 @@
 #strip .line i { position: absolute; bottom: 0; height: 16px; background: #b9553a; }
 #strip ol { list-style: none; padding: 0; columns: 190px; font-size: 15px; } #strip time { display: inline-block; width: 46px; color: #ffd27d; font-variant-numeric: tabular-nums; }
 #strip .own { color: #a79d92; font-size: 14px; margin-top: 10px; }
+#rings .over { transform: translateX(var(--over, 0)); } #rings .out { transform: translateY(var(--out, 0)); } #rings .rail { opacity: 0.7; }
+#rings u span { min-height: 34px; } #rings u kbd:nth-child(3) { margin-left: 2px; }
