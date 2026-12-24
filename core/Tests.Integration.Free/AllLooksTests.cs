@@ -54,7 +54,9 @@ public class AllLooksTests
         foreach (string flag in all) Assert.That(AllOfIt(), Does.Contain(flag));
         Assert.That(AllNew.Given(new[] { "Boat.exe", "-people-make-way" }), Is.EqualTo(new[] { "Boat.exe", "-people-make-way" }));
         Assert.That(AllNew.Given(new[] { "Boat.exe", "-village-weather", "-not", "town-sound" }), Does.Not.Contain("-town-sound"));
-        Assert.That(AllOfIt("-not", "village-weather"), Does.Not.Contain("-trodden-ground"));
+        var without = AllOfIt("-not", "village-weather");
+        Assert.That(without, Does.Not.Contain("-people-make-way").And.Not.Contain("-towns-in-the-rain").And.Not.Contain("-town-sound"));
+        Assert.That(without, Does.Contain("-trodden-ground"), "a part of its own, so it stays when the villages' weather is left out");
     }
 
     [Test]
