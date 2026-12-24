@@ -1,4 +1,4 @@
-// The path kit's stones (C172, first the hill path's, F63; the user's: more, a fist to a hand and a half across, half sunk, grouped where steep or worn): stones from Smallest to Largest across their middle, set into the path's earth to below their widest girth and tilted a little, as many as the ground the path crosses shows (PathEarthLook), more at a path's sides than down its trodden line, gathered into groups (Group: a slow pattern along the path from the seed) and more where the ground is steep across or along it (Steep) and the more the path is worn, over a trodden area more toward its rim; a few shapes turned and sized from the seed, as one faceted mesh in the frame it is asked for, that the land's shader draws as rock and that casts its shadow.
+// The path kit's stones (C172, first the hill path's, F63; the user's: more, a fist to a hand and a half across, half sunk, grouped where steep or worn): stones from Smallest to Largest across their middle, set into the path's earth to below their widest girth and tilted a little, as many as the ground the path crosses shows (PathEarthLook), more at a path's sides than down its trodden line, gathered into groups (Group: a slow pattern along the path from the seed) and more where the ground is steep across or along it (Steep) and the more the path is worn, over a trodden area more toward its rim; a few shapes turned and sized from the seed, and flat stones bedded across a path that asks for them as steps where it climbs (Steps), some runs of it and not all; as one faceted mesh in the frame it is asked for, that the land's shader draws as rock and that casts its shadow.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -18,7 +18,11 @@ public sealed class PathStones
         var made = new PathStones();
         foreach (var path in paths)
             if (path.Area) made.OnArea(path, groundAt, frame);
-            else made.Along(path, groundAt, frame);
+            else
+            {
+                made.Along(path, groundAt, frame);
+                if (path.steps) made.Steps(path, groundAt, frame);
+            }
         return made;
     }
 
@@ -46,6 +50,55 @@ public sealed class PathStones
                 Laid(path, k, at, groundAt, frame);
             }
             run += length;
+        }
+    }
+
+    public const float StepsFrom = 0.28f, StepRise = 0.24f, StepDeep = 0.17f, StepThick = 0.11f, StepsShare = 0.6f, StepsRunEvery = 9f;
+
+    void Steps(WornPath path, Func<Vector2, float> groundAt, Vector2 frame)
+    {
+        float run = 0f, next = 0f;
+        int k = 0;
+        for (int i = 0; i + 1 < path.line.Count; i++)
+        {
+            var a = path.line[i];
+            float length = (path.line[i + 1] - a).magnitude;
+            if (length < 1e-4f) continue;
+            var ahead = (path.line[i + 1] - a) / length;
+            for (; next < run + length; k++)
+            {
+                var local = a + ahead * (next - run) - frame;
+                float climbs = (groundAt(local + ahead * 0.6f) - groundAt(local - ahead * 0.6f)) / 1.2f, slope = Mathf.Abs(climbs);
+                bool here = slope >= StepsFrom && Seeded.Unit(path.seed + Salt, Mathf.FloorToInt(next / StepsRunEvery), 21) < StepsShare;
+                if (here) Slab(local, climbs > 0f ? ahead : -ahead, path.halfWide[i], groundAt(local), path.seed, k);
+                next += here ? Mathf.Max(StepRise / slope, 0.45f) * Mathf.Lerp(0.85f, 1.3f, Seeded.Unit(path.seed + Salt, k, 22)) : 0.5f;
+            }
+            run += length;
+        }
+    }
+
+    void Slab(Vector2 local, Vector2 up, float half, float ground, int seed, int k)
+    {
+        const int corners = 7;
+        float wide = half * Mathf.Lerp(0.7f, 1.05f, Seeded.Unit(seed + Salt, k, 23)), turned = (Seeded.Unit(seed + Salt, k, 24) - 0.5f) * 0.5f;
+        var ahead = new Vector2(up.x * Mathf.Cos(turned) - up.y * Mathf.Sin(turned), up.x * Mathf.Sin(turned) + up.y * Mathf.Cos(turned));
+        var side = new Vector2(-ahead.y, ahead.x);
+        var middle = new Vector3(local.x, ground + StepThick * 0.45f, local.y);
+        var top = new Vector3[corners];
+        for (int j = 0; j < corners; j++)
+        {
+            float angle = j * Mathf.PI * 2f / corners, out_ = Mathf.Lerp(0.82f, 1.12f, Seeded.Unit(seed + Salt, k, 25 + j));
+            var at = side * (Mathf.Cos(angle) * wide * out_) + ahead * (Mathf.Sin(angle) * StepDeep * out_);
+            top[j] = middle + new Vector3(at.x, 0f, at.y);
+        }
+        for (int j = 0; j < corners; j++)
+        {
+            var a = top[j];
+            var b = top[(j + 1) % corners];
+            var under = Vector3.down * (StepThick * 2.2f);
+            Face(middle, a, b);
+            Face(a, b + under, b);
+            Face(a, a + under, b + under);
         }
     }
 

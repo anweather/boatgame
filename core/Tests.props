@@ -114,6 +114,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/WeatherSteeringTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/VillageGroundMapTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Paths/PathKitTests.cs" Project="paths" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Paths/PathStepsTests.cs" Project="paths" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Paths/PathKitRulesTests.cs" Project="paths" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Paths/TroddenGroundTests.cs" Project="paths" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ForestTreeTests.cs" Project="landplan" />
@@ -139,6 +140,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HomeLanePlaceTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HomeLiftTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/MadeLooksTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/PlantedPathsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GrownHomeTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HomePlacesTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/OverlappingIslandsTests.cs" Project="landplan" />
@@ -297,6 +299,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/MetFirstTests.cs" Project="islandmaker" Why="it uses TalkTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/BiomeBalanceTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/GorgeTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TrailRoundedTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/HillWaterTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/FilledGroundLookTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CliffLookTests.cs" Project="islandmaker" />
@@ -553,6 +556,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PlantKitTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PlantColourTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PlantShapeFacesTests.cs" Project="look" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PlantRootsShownTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/ShoreFloraTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/FloraSectionTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/GardenFloraTests.cs" Project="look" />

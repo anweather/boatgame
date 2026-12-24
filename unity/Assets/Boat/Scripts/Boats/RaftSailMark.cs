@@ -61,7 +61,7 @@ public static class RaftSailMark
 
     public static void Lay(RaftSkins s, RaftDressed d)
     {
-        var sail = RaftKeeps.Sail(d.boom, d.fill);
+        var sail = RaftKeeps.Sail(d.boom, d.fill, false, d.tuck);
         const int across = SailShape.Across, up = SailShape.Up;
         Vector3 On(Vector2 at)
         {

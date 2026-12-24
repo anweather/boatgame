@@ -267,6 +267,7 @@ public static class CommandLine
         new("-hand-first", "city", "on (D66); -not hand-first: nobody raises a hand before a newcomer has raised theirs (it needs -talk and -people too)"),
         new("-hand-shown", "land", "on (D66); -not hand-shown: a log or the mast is carried low, before one's feet, goes in from close by only, and the raft's empty places are marked until the first log is laid"),
         new("-helm-shown", "menu", "on (D66); -not helm-shown: the mark of the steering oar does not say how far over it lies, and nothing points to the oars when the mast is gone"),
+        new("-sail-tucked", "boats", "on (D66); -not sail-tucked: the raft's sail hangs straight to its foot; on, its foot is tucked up at the middle, so that one sees where one sails"),
         new("-notice-picture", "save", "unset: no picture"),
         new("-passage", "measure", "off"),
         new("-passage-film", "measure", "unset: no film"),

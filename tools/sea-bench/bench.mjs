@@ -258,7 +258,7 @@ function lightOnThings(pictures, v, given) {
   return light;
 }
 
-function torchIn(cam, eye, [aside, up, ahead]) {
+export function torchIn(cam, eye, [aside, up, ahead]) {
   const flat = [cam.forward[0], cam.forward[2]].map((x) => x / Math.hypot(cam.forward[0], cam.forward[2])), at = [eye[0] + flat[0] * ahead + cam.right[0] * aside, eye[1] + up, eye[2] + flat[1] * ahead + cam.right[2] * aside];
   const fires = readFileSync(join(scripts, 'Land/VillageFires.cs'), 'utf8'), number = (text, name) => Number(new RegExp(`\\b${name} = ([\\d.]+)f`).exec(text)[1]);
   const reach = number(fires, 'TorchReach'), colour = /TorchLight = new\(([^)]+)\)/.exec(fires)[1].split(',').map((x) => parseFloat(x) * number(fires, 'TorchBright'));

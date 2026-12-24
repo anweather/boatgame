@@ -2145,6 +2145,7 @@ and the sailing word follows once in brackets.
 **Covered night**
 : A night under a closed sky (`NightClouds`): never black. The cloud glows a little, evenly, twice as much with the moon behind it; with no moon it
   is the darkest there is, and after half a minute without a light near the eye is **used to the dark** and finds the lines of land, sea and sky.
+  With `-dark-nights` the eye gets used to a clear night too (`NightEye`): things near are told apart, without colour.
 
 **Moonless night**
 : A night, or the part of one, with no moon up (D60): as dark as its sky. The beach is nearly black, the deck and the

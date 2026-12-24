@@ -7,7 +7,7 @@
 // On a generated island (F42) in its ground's toned look at each point, grained as the ground is (MadeTurf).
 // None where the valley isle's ground burnt or water stands on it, darker where it is wet (I26b, ValleyCells.hlsl).
 // Lit by the fires near it, flickering (X32, FireLight.hlsl), and orange by the valley's burning cells a few metres off (X43).
-// The mat of lying grass under the blades (F63) only where the ground is a lawn (dense cover, green ground, not dry or earthy: lawn); on sand, dry ground and thin cover the gaps between blades are the ground.
+// The mat of lying grass under the blades (F63) only where the ground is a lawn (dense cover, green ground, not dry or earthy: lawn); on sand, dry ground and thin cover the gaps between blades are the ground, and where a lawn thins out toward them the mat frays to nothing between the blades before they end (GrassMatFrays), so no smooth dark blot of it lies on the sand and the grass ends in single tufts.
 // At a worn path (the path kit, C172) each blade decided whole at its root: whether it grows by the verge, how tall its tuft is and how thin it is (thinner toward the edge, so a short blade at the edge never fills its cell to a square), and, within 8 m of the eye (GrassFourCellsWithin), looked for in the four cells nearest, so a blade leaning or seen low past its own cell is drawn whole and no tuft is cut square where the verge stops; farther off, where a cell is a pixel or less, in its own cell only (B421: four everywhere cost fog-night about a tenth of its frame).
 // Its yellowed stems few, pale and gathered in clumps (a slow noise over the lawn), never spread evenly as specks.
 // Its sky light cut by how much of the sky each place sees where its island's map is set (experiment #1536, SkyOpen.hlsl, -sky-openness).
@@ -218,7 +218,7 @@ Shader "Boat/Grass"
                     GrassTipAt(cell, reach, corner + float2(k & 1, k >> 1), across, scale, salt, h, slab, heights, thinner, grown, tufted, nearPath, best);
             }
 
-            static const float GrassMarched = 0.3;
+            static const float GrassMarched = 0.3, GrassMatFrays = 0.45, GrassMatWhole = 0.9;
             bool NothingRound(float inside)
             {
                 float here = inside < 0.0 ? 0.0 : 1.0;
@@ -277,6 +277,8 @@ Shader "Boat/Grass"
                 }
                 bool mat = best.inside < 0.0 && h <= slab + 1e-3;
                 float matShare = smoothstep(0.1, 0.45, grow * verge.z) * input.lawn;
+                [branch] if (mat && matShare < GrassMatWhole)
+                    matShare -= (1.0 - smoothstep(GrassMatFrays, GrassMatWhole, matShare)) * (0.12 + 0.75 * (GroundNoise(asToday * 15.0 + 6.1) * 0.55 + GroundNoise(asToday * 38.0 + 2.7) * 0.45));
                 float blades = mat ? min(matShare, 1.0 - PathEarth(verge)) - 0.02 : best.inside;
                 clip(blades);
                 [branch] if (NothingRound(blades)) return half4(0.0, 0.0, 0.0, 1.0);

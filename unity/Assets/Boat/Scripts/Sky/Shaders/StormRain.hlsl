@@ -1,7 +1,7 @@
 // The rain under a storm as one sails up to it (-cloud-fluff; read by RainWithin in SkyCommon.hlsl): a veil and not a box. It lands where the weather map says it rains and hangs
 // forward from there, for the storm
 // runs ahead of its own rain; darkest in the middle of the storm and thin at its sides, in strands some of which are gone before the sea, paler low down where it is spray. A low
-// sun shines through its thin side.
+// sun shines through its thin side. By night any rain is a shade darker than the night sky behind it and never black (RainByNight), for nothing but that sky lights it.
 #ifndef BOAT_STORM_RAIN
 #define BOAT_STORM_RAIN
 
@@ -9,6 +9,7 @@ static const float RainLeads = 1100.0, RainFrays = 1500.0, RainFraysWide = 11000
 static const float RainFootSoft = 500.0, RainSprayHigh = 170.0;
 static const float RainMapFrom = 0.22, RainMapWhole = 0.72, RainStrandLeast = 0.1, RainSideLeast = 0.05, RainMiddleWide = 0.12, RainSideGone = 0.98;
 static const float RainAirAway = 90000.0, RainSpray = 0.3, RainGlows = 0.2, RainGlowForward = 0.62, RainGlowMost = 2.5;
+static const float RainNightKept = 0.6;
 static const float3 RainSlate = float3(0.4, 0.44, 0.52);
 
 struct StormRain
@@ -54,6 +55,12 @@ float3 StormRainLight(StormRain r, float3 p, float t, float mu, float3 sun, floa
     [branch] if (_Afterglow.x > 0.0) l = lerp(l, AfarGlowBody * _Afterglow.z * lerp(1.1, 0.75, r.middle), _Afterglow.x);
     float spray = RainSpray * exp(-max(p.y, 0.0) / RainSprayHigh);
     return lerp(l, air, saturate(1.0 - exp(-t / RainAirAway) * (1.0 - spray)));
+}
+
+float3 RainByNight(float3 own, float3 d, float3 sun, float3 air)
+{
+    float3 behind = SilverSky(d, sun, air + NightGlowAt(d));
+    return lerp(own, max(own, behind * RainNightKept), saturate(_Night.x));
 }
 
 #endif

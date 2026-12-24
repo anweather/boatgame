@@ -31,7 +31,7 @@ public class GroveFloorTests
     [Test]
     public void EachPlantIsCheapAndItsLeavesMove()
     {
-        var shapes = new[] { PlantShapes.Vine(), PlantShapes.SeaGrass(), PlantShapes.Driftwood(), PlantShapes.Weed(), PlantShapes.Shells(), PlantShapes.Bush(false), PlantShapes.Bush(true), PlantShapes.Screwpine(), PlantShapes.Fern(), PlantShapes.Thicket(), PlantShapes.FallenPalm(false), PlantShapes.FallenPalm(true) };
+        var shapes = new[] { PlantShapes.Vine(), PlantShapes.SeaGrass(), DriftwoodShape.Make(), PlantShapes.Weed(), PlantShapes.Shells(), PlantShapes.Bush(false), PlantShapes.Bush(true), PlantShapes.Screwpine(), PlantShapes.Fern(), PlantShapes.Thicket(), PlantShapes.FallenPalm(false), PlantShapes.FallenPalm(true) };
         foreach (var s in shapes)
         {
             Assert.AreEqual(s.verts.Count, s.sway.Count);
@@ -39,6 +39,6 @@ public class GroveFloorTests
             Assert.That(s.Tris, Is.LessThan(1500));
         }
         Assert.That(PlantShapes.Fern().sway.Any(w => !w.Equals(Vector4.zero)), "the fern's fronds move");
-        Assert.That(PlantShapes.Driftwood().sway.All(w => w.Equals(Vector4.zero)), "driftwood is still");
+        Assert.That(DriftwoodShape.Make().sway.All(w => w.Equals(Vector4.zero)), "driftwood is still");
     }
 }

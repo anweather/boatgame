@@ -1520,6 +1520,7 @@
     <GameModuleFile Include="$(Game)Look/AshoreShapesSmall.cs"                            Module="look" />
     <GameModuleFile Include="$(Game)Look/BeachSands.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/BirdKind.cs"                                     Module="look" />
+    <GameModuleFile Include="$(Game)Look/DriftwoodShape.cs"                               Module="look" />
     <GameModuleFile Include="$(Game)Look/FallenPalms.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/FireFlow.cs"                                     Module="look" />
     <GameModuleFile Include="$(Game)Look/FireFrames.cs"                                   Module="look" />

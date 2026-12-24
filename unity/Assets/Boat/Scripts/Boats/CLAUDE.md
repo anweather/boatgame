@@ -162,7 +162,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   each leaves free), `RaftKeeps` (what must stay free, read from the raft's own sums), `RaftSea` (weed, barnacles, fish, the mat, what a
   sea takes: only what is loose, after it has slid), `RaftMade` (her drawn, through `RaftSkins`, a file a thing: `RaftMadeSides`, `RaftMadeShelter`, `RaftMadeStores`, `RaftMadeLamp`, `RaftMadeGifts`, `RaftMadeGrowth`, `RaftSailMark`; `Over` is what is laid on the game's raft)
   are plain, in `core/Tests.Boats/RaftMadeTests.cs`; `RaftMadeShown` draws it in play in place of the
-  raft's own logs, every step at once or as many as a script asks (`Redraw`); `RaftLamp` lights the deck from dusk to dawn and gives the glass its glow;
+  raft's own logs, every step at once or as many as a script asks (`Redraw`); `RaftLamp` lights the deck from dusk to dawn and gives the glass its glow; with `-dark-nights` it hangs apart and swings (`LampSwing`), one cone with one shadow (`LampLight`), its light in the sea (`Sea/SeaLamp`) and a point from afar (`Sea/OverTheSeas`): `docs/design/studies/a-night-at-sea/`;
   `RaftMark` draws the crew's mark once into a picture the size of the sail, which `SailCloth.hlsl` soaks into the cloth (`_SailMark`). Nothing taller
   than 0.42 m can stand at her bow: the sail's foot sweeps it. Pictures in play: `tools/measure/boats/raft-made.mjs`. Study: `docs/design/studies/raft-made/README.md`.
 - **The carved boats' fittings from kit parts (C176, the user: "some of the wood planks on edges of boat are jagged and
@@ -223,6 +223,9 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   room in her plan, with nothing there to take) was rowed by taking each oar or paddle with its own hand, looking at each.
   `node tools/measure/boats/rowing-place.mjs [--times 10] [--old] [--film <folder>]`; the scripted run's
   `-tour-row-hands` rows the first crossing by the rowing place after the mast breaks, in place of the helm's oars.
+- **The raft's sail tucked up (`-sail-tucked`, on; compiled, not seen in Unity):** the middle of its foot is hauled up 1.7 m by a line
+  from the yard (`SailShape.Hang.tuck`, `BoatSails.ShowTuck`), the clews staying at their sheets, so that whoever steers sees ahead
+  under it. Its drive is not lessened.
 - **The raft's mast forward of her rowing place (B322, the user: rowing "moves you into the mast"):** the raft's mast is
   stepped 1.4 m forward of her middle on her fore cross beam (`BoatDesign.Raft`'s `mastForward`, 0.3 before), her
   anchor's post at her bow's end (`BoatDesign.AnchorPostForward`: 0.45 of an awash boat's length, 0.38 of every other
