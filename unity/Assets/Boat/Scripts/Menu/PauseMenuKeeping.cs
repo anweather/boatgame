@@ -114,24 +114,40 @@ public partial class PauseMenu
 
     void PutTheCrewBack()
     {
-        if (crewToCome.Count == 0 || loading || continuing || !Peers.Net.Hosting || Sailor.Mine == null) return;
+        if (loading || continuing || !Peers.Net.Hosting || Sailor.Mine == null) return;
         foreach (var c in Crews.Shared)
         {
             if (!Crews.Alive(c) || c is not IMate o || o.IsOwner || !o.IsSpawned) continue;
             if (!settled.TryGetValue(o, out float since)) settled[o] = since = 0f;
-            if (since == Settled) continue;
+            if (since == Settled)
+            {
+                crewToCome.Saw(o.CrewId, o.Feet);
+                continue;
+            }
             settled[o] = since + GameClock.FrameTookSeconds;
             if (since < CrewToCome.SettlesFor) continue;
             settled[o] = Settled;
             var at = crewToCome.Come(o.IsCrewPlace);
-            if (at == null) continue;
+            if (at == null)
+            {
+                ComesToMe(o);
+                continue;
+            }
             var on = at.aboard ? BoatUnder(at, Raft()) : null;
             bool there = !at.aboard || on != null && !on.Stowed;
             var place = there && at.aboard ? on.transform.TransformPoint(at.feet) : at.standing;
             bool near = there && CrewToCome.StillNear(place, Sailor.Mine.transform.position);
             Debug.Log($"KEPT crew {o.CrewId} is here again: {(near ? "put back where they were kept" + MenuWords.WhereSaved(at.aboard, at.onShip, at.ownRaft) : "their place is far from here by now, so they stay by the host")}");
             if (near) o.PutBack(on, at.aboard ? at.feet : at.standing, at.yaw);
+            else ComesToMe(o);
         }
+    }
+
+    void ComesToMe(IMate o)
+    {
+        if (!crewToCome.ComesToTheHost(o.CrewId, o.Feet, o.OnBoat != null && o.OnBoat.Stowed, Sailor.Mine.transform.position)) return;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CREW {0} joined at ({1:0}, {2:0}), where their own game had them: put beside the host", o.CrewId, o.Feet.x, o.Feet.z));
+        BesideMe(o);
     }
 
     static string MarkOf(System.Diagnostics.Process run) => RunMark.Of(run.Id, run.StartTime.Ticks, run.ProcessName);

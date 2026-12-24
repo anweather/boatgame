@@ -240,6 +240,32 @@ public class KeepsItselfTests
     }
 
     [Test]
+    public void AFriendWhoJoinsFromTheirOwnGameComesToTheHostWhereverTheyStoodInIt()
+    {
+        var host = new Vector3(120f, 2f, -40f);
+        var ownSave = new Vector3(-3100f, 4f, 6900f);
+        var toCome = new CrewToCome();
+        Assert.IsTrue(toCome.ComesToTheHost("Wren", ownSave, false, host), "ashore seven kilometres off, as their own save left them");
+        Assert.IsFalse(toCome.ComesToTheHost("Wren", host + Vector3.right * 30f, false, host), "already here");
+        Assert.IsTrue(toCome.ComesToTheHost("Wren", host, true, host), "aboard a ship this world has not launched");
+        var ownRaft = new Vector3(2400f, 1f, 0f);
+        toCome.Saw("Wren", ownRaft);
+        Assert.IsFalse(toCome.ComesToTheHost("Wren", ownRaft + Vector3.forward * 90f, false, host), "the line fell and they are back where they were sailing");
+        Assert.IsTrue(toCome.ComesToTheHost("Wren", ownSave, false, host), "their game was started again and stands at its own save");
+        Assert.IsTrue(toCome.ComesToTheHost("Ash", ownRaft, false, host), "another friend was never there");
+    }
+
+    [Test]
+    public void AFriendPutAshoreIsHeldUntilTheLandStandsOnTheirMachine()
+    {
+        Assert.IsTrue(CrewToCome.WaitsForTheLand(solidHere: false, landHigh: 6f, waited: 0f), "let go now they would swim under the hill for good");
+        Assert.IsFalse(CrewToCome.WaitsForTheLand(solidHere: true, landHigh: 6f, waited: 3f));
+        Assert.IsFalse(CrewToCome.WaitsForTheLand(solidHere: false, landHigh: float.NegativeInfinity, waited: 0f), "the host swims at sea");
+        Assert.IsFalse(CrewToCome.WaitsForTheLand(solidHere: false, landHigh: -4f, waited: 0f));
+        Assert.IsFalse(CrewToCome.WaitsForTheLand(solidHere: false, landHigh: 6f, waited: CrewToCome.LandWaitedFor));
+    }
+
+    [Test]
     public void AFriendIsPutBackOnlyWhereTheHostStillIs()
     {
         Assert.IsTrue(CrewToCome.StillNear(new Vector3(300f, 90f, 0f), Vector3.zero));
