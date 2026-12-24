@@ -6,6 +6,21 @@ notes in `next-release.md` are mended by this table.
 
 **The notes: 168 sentences, 140 true, 21 half, 7 false, so 28 mended or taken out. The message: 7 lines, 5 true, 2 false.**
 
+## Seen on the PC, 24 December, in the build that goes out (195c33c6c, 0.0.14)
+
+RTX 4080 SUPER, Ryzen 7 7700X. A friend's computer is slower.
+
+| What | What was seen |
+|---|---|
+| It starts in ten or fifteen seconds | One can move 9.6 to 14.9 s after the click with the islands' files beside the game; 23 s the first time after the setup |
+| The islands' files go out with it | 93 paintings, 4 files of rock; a second start makes none anew |
+| The setup, and that it updates itself | 202 MB, installs in some seconds, a link on the desktop and in the Start menu; an update of 0.15 MB found, taken and begun by itself in 21 s; its own uninstaller leaves nothing behind |
+| An old save comes along | The forest island's of 0.0.13: thirty seconds dark with *Your island is being made*, then on the beach by the raft; the first day does not wait in it; the old file is kept beside |
+| A friend who joins stands beside you | Out of their own game at the second village, by the menu and the code, over the internet: beside the host within half a minute, in one voice channel. Straight from the start of Boat too |
+| The first day waits for the raft | Pushed off after half an hour: set out at 13:24, tied up at 17:43 with the sun four degrees high, the squall and the broken mast 83 m off the dock between |
+| People in the village, seen from the water | Some eighteen round the fire in the evening, two and a child on the dock by day |
+| Nothing private in the files | None in 564 |
+
 ## What it is
 
 | Sentence | Where | |
