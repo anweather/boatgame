@@ -12,13 +12,13 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 string root = Path.GetFullPath(args[0]), to = Path.GetFullPath(args[1]);
 var wanted = args.Skip(2).ToHashSet();
 var clock = Stopwatch.StartNew();
-string scripts = Path.Combine(root, "unity/Assets/Boat/Scripts/"), core = Path.Combine(root, "core/");
+string scripts = Path.GetFullPath(Path.Combine(root, "unity/Assets/Boat/Scripts/")), core = Path.GetFullPath(Path.Combine(root, "core/"));
 var files = Regex.Matches(File.ReadAllText(Path.Combine(core, "GameModules.props")), "Include=\"\\$\\((Game|MSBuildThisFileDirectory)\\)([^\"]+)\"")
     .Select(m => Path.GetFullPath(Path.Combine(m.Groups[1].Value == "Game" ? scripts : core, m.Groups[2].Value))).Where(File.Exists).Distinct().ToArray();
 var reads = new CSharpParseOptions(LanguageVersion.CSharp9, DocumentationMode.None);
 var trees = files.AsParallel().AsOrdered().Select(f => CSharpSyntaxTree.ParseText(Microsoft.CodeAnalysis.Text.SourceText.From(File.ReadAllText(f), Encoding.UTF8), reads, f)).ToArray();
 var place = Path.GetDirectoryName(typeof(object).Assembly.Location);
-var known = new[] { "System.Private.CoreLib", "System.Runtime", "System.Collections", "System.Linq", "System.Threading", "System.Threading.Thread", "System.Collections.Concurrent", "System.Runtime.InteropServices", "System.Memory", "System.Console", "System.Diagnostics.StackTrace", "System.Text.RegularExpressions" }
+var known = new[] { "System.Private.CoreLib", "System.Runtime", "System.Collections", "System.Linq", "System.Threading", "System.Threading.Thread", "System.Threading.Tasks.Parallel", "System.Collections.Concurrent", "System.Runtime.InteropServices", "System.Memory", "System.Console", "System.Diagnostics.StackTrace", "System.Text.RegularExpressions" }
     .Select(n => Path.Combine(place, n + ".dll")).Where(File.Exists).Select(f => MetadataReference.CreateFromFile(f)).ToArray();
 var options = new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true, concurrentBuild: true);
 var all = CSharpCompilation.Create("game", trees, known, options);

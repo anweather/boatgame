@@ -26,11 +26,11 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
     public static HomeStorm State(LiveVillage alive, float t) =>
         alive?.Due is { } due && due.At(t).Any ? due.At(t) : alive?.weather is { } day ? HomeStorm.Shower(id => day.Put(id, t)) : HomeStorm.Calm;
 
-    public static HomeVillageWeatherShown Begin(Transform root, HomeVillagePlan plan, HomeVillageParts parts, params Transform[] joined)
+    public static HomeVillageWeatherShown Begin(Transform root, HomeVillagePlan plan, HomeVillageShapes shapes, params Transform[] joined)
     {
         var shown = root.gameObject.AddComponent<HomeVillageWeatherShown>();
-        (shown.plan, shown.parts, shown.joined) = (plan, parts, joined);
-        foreach (var p in parts.Made(HomeStorm.Calm, parts.showers)) shown.Stand(p, Meshed(p));
+        (shown.plan, shown.parts, shown.joined) = (plan, shapes.parts, joined);
+        foreach (var (part, mesh) in shapes.apart) shown.Stand(part, mesh);
         shown.drawn = HomeVillageParts.Said(HomeStorm.Calm);
         shown.lid = Lidded(root, plan, false);
         shown.ashes = Lidded(root, plan, true);
@@ -45,13 +45,6 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
         var lid = KitDrawn.Draw(root, ashes ? "The fire under its ashes" : "The fire's lid", mesh, false);
         lid.gameObject.SetActive(false);
         return lid;
-    }
-
-    static KitMesh Meshed(HomeVillageParts.Part p)
-    {
-        var mesh = KitMesh.Made();
-        mesh.Add(p.recipe, p.corner, p.turn, p.mirrored);
-        return mesh;
     }
 
     void Stand(HomeVillageParts.Part p, KitMesh mesh)
@@ -167,7 +160,7 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
             {
                 bool same = had.TryGetValue(p.key, out long sum) && sum == p.sum;
                 had.Remove(p.key);
-                if (!same) made.Add((p, Meshed(p)));
+                if (!same) made.Add((p, HomeVillageShapes.Meshed(p)));
             }
             foreach (string gone in had.Keys) made.Add((new HomeVillageParts.Part { key = gone, sum = -1 }, new KitMesh()));
             return made;

@@ -159,6 +159,14 @@ public class SprayClouds : MonoBehaviour, ISprayDrawn
 
     public static uint StillScatter(double now, Vector3 eye) => SprayScatter.StillScatter(now, eye);
 
+    public static void FromTheStart(ParticleSystem puffs, uint scatter)
+    {
+        puffs.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        puffs.useAutoRandomSeed = false;
+        puffs.randomSeed = scatter;
+        puffs.Play(true);
+    }
+
     public int Puffs => clouds != null ? clouds.particleCount : 0;
 
     public ParticleSystem.Particle[] Laid()
@@ -173,10 +181,11 @@ public class SprayClouds : MonoBehaviour, ISprayDrawn
         laid = true;
         laidNow = GameClock.Now;
         laidEye = eye;
-        clouds.Clear(true);
-        plumes.Clear(true);
+        uint scatter = StillScatter(System.Math.Round(laidNow), Vector3Int.RoundToInt(eye));
+        FromTheStart(clouds, scatter);
+        FromTheStart(plumes, scatter);
         Tune();
-        thrown.scatter = new SprayScatter(StillScatter(System.Math.Round(laidNow), Vector3Int.RoundToInt(eye)));
+        thrown.scatter = new SprayScatter(scatter);
         for (int i = 0; i < StillSteps; i++)
         {
             thrown.Crests(sea, this, eye, wind, strength, hs, StillStep);

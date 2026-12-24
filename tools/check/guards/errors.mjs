@@ -10,7 +10,7 @@ export function exceptions(log) {
   const found = [];
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
-    if (!/\b\w*Exception\b[:]|^Exception:|\[Error\]|^Error /.test(l)) continue;
+    if (!/\b\w*Exception\b[:]|^Exception:|\[Error\]|^Error |^Compute shader \(\w+\): .* is not set/.test(l)) continue;
     let end = i + 1;
     while (end < lines.length && end < i + 8 && lines[end].trim()) end++;
     const near = lines.slice(i, end).join('\n');

@@ -516,6 +516,7 @@
     <GameModuleFile Include="$(Game)Kit/KitThin.cs"                                       Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitTogether.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitWetLooks.cs"                                   Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/PaintingFile.cs"                                  Module="kit" />
     <GameModuleFile Include="$(Game)Kit/PartsMesh.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/RainyTowns.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/RigShapes.cs"                                     Module="kit" />
@@ -1915,6 +1916,7 @@
     <GameModuleFile Include="$(Game)City/Game/HomeVillageLaid.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageParts.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageRoofs.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/HomeVillageShapes.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomesAlive.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomesCast.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomesTalk.cs"                               Module="city" />

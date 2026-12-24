@@ -48,6 +48,13 @@ half3 FarHaze(float3 direction)
     return (half3)max(c, 0.0);
 }
 
+float FarHazeWide(float3 direction)
+{
+    float way = frac(atan2(direction.z, direction.x) * 0.15915494) * FarHazeWays;
+    int below = (int)floor(way) % FarHazeWays;
+    return lerp(_FarHaze[below].a, _FarHaze[(below + 1) % FarHazeWays].a, way - floor(way));
+}
+
 static const float RingSteepFrom = 0.015, RingSteepTo = 0.08, RingSteepFromInFog = 0.35, RingSteepToInFog = 0.95, RingWholeInFog = 0.5;
 
 half3 HazeToward(float3 toward)

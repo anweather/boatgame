@@ -30,6 +30,8 @@ public static class StandInLooks
         });
     }
 
+    public static void Known(Texture tex, int side, Color mean) => means[(tex, side)] = mean;
+
     static readonly string[] Maps = { "_BumpMap", "_ParallaxMap", "_OcclusionMap", "_DetailAlbedoMap", "_DetailNormalMap", "_MetallicGlossMap", "_SpecGlossMap" };
     static readonly string[] MapWords = { "_NORMALMAP", "_PARALLAXMAP", "_OCCLUSIONMAP", "_DETAIL_MULX2", "_DETAIL_SCALED", "_METALLICSPECGLOSSMAP" };
 

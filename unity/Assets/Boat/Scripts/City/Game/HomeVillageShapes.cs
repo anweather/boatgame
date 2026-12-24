@@ -1,0 +1,100 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UnityEngine;
+
+// The home village's shapes worked out apart from their drawing (HomeVillageDrawn, HomeVillageMadeShown): the ground its walls are stained from and its flat stones, and as it is made (D56) its houses, what stands between them, its lamps and seats, what is heard in it and the parts a shower or a storm changes. They take seconds, so play begins them on a worker as it starts (Ahead) and the village takes them when it is laid (Of); for a village nobody began they are worked out there and then.
+public sealed class HomeVillageShapes
+{
+    const string TheTree = "flame tree";
+
+    public readonly KitMesh homes = KitMesh.Made(), between = KitMesh.Made(), stops = KitMesh.Made(), waits = KitMesh.Made(), waitsAndStops = KitMesh.Made();
+    public readonly KitMesh far = new(), farTree = new() { plain = true };
+    public readonly List<(Vector3 at, float wide)> lamps = new();
+    public readonly List<LaidSeat> rests = new();
+    public readonly (float[] heights, int wide, int high, Vector2 from) stain;
+    public readonly TownHeard heard;
+    public readonly HomeVillageParts parts;
+    public readonly List<(HomeVillageParts.Part part, KitMesh mesh)> apart = new();
+
+    readonly HomeVillagePlan plan;
+
+    public static Task<HomeVillageShapes> Ahead(int worldSeed, bool weather, bool sounds) => LowWork.First(() =>
+    {
+        var island = IslandPlan.Home(worldSeed);
+        if (island.villageRound <= 0f) return null;
+        var plan = HomeVillageLaid.PlanOf(island);
+        HomeVillageMade.Hand(() => plan, null);
+        return new HomeVillageShapes(plan, weather, sounds);
+    });
+
+    public static HomeVillageShapes Of(HomeVillagePlan plan, Task<HomeVillageShapes> ahead, bool weather, bool sounds)
+    {
+        var shapes = ahead?.Result;
+        HomeVillageMade.Hand(() => plan, null);
+        return shapes != null && ReferenceEquals(shapes.plan, plan) ? shapes : new HomeVillageShapes(plan, weather, sounds);
+    }
+
+    public HomeVillageShapes(HomeVillagePlan plan, bool weather, bool sounds)
+    {
+        this.plan = plan;
+        stain = HomeVillageGround.StainOf(plan);
+        HomeVillageStones.Of(plan);
+        if (!HomeVillageLaid.Made) return;
+        heard = weather && sounds ? HomeVillageHeard.Of(plan) : null;
+        parts = weather ? new HomeVillageParts(plan, true) : null;
+        HomeVillageMade.In(HomeStorm.Calm, Laid);
+        if (parts == null) return;
+        foreach (var p in parts.Made(HomeStorm.Calm, parts.showers)) apart.Add((p, Meshed(p)));
+    }
+
+    public static KitMesh Meshed(HomeVillageParts.Part p)
+    {
+        var mesh = KitMesh.Made();
+        mesh.Add(p.recipe, p.corner, p.turn, p.mirrored);
+        return mesh;
+    }
+
+    KitMesh Into(string key, bool stopping, KitMesh usual)
+    {
+        if (parts == null || !parts.changes.Contains(key)) return stopping ? stops : usual;
+        return parts.showers.Contains(key) ? null : stopping ? waitsAndStops : waits;
+    }
+
+    void Lit(KitRecipe recipe, Vector3 corner, Quaternion way)
+    {
+        foreach (var g in recipe.glows)
+            if (g.look == CityLooks.Glow) lamps.Add((corner + way * g.at, g.size.x));
+    }
+
+    bool Laid()
+    {
+        var made = HomeVillageMade.Settlement(plan);
+        foreach (var b in made.buildings)
+        {
+            var recipe = SettlementKinds.Make(b, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))));
+            var at = CottageDress.Corner(b);
+            var corner = new Vector3(at.x, b.floor, at.y);
+            var way = Quaternion.Euler(0f, b.Turn, 0f);
+            Into("house " + b.seed, b.kit == HomeVillageKit.Sails, homes)?.Add(recipe, corner, way, b.mirrored);
+            if (b.seed < 0 || !plan.huts[b.seed].Round) far.AddBlock(recipe, corner, way, b.mirrored);
+            Lit(recipe, corner, way);
+            VillageSeats.Add(rests, recipe, corner, way, b.mirrored);
+        }
+        var times = new Dictionary<string, int>();
+        foreach (var (recipe, corner, turn) in made.pieces)
+        {
+            times.TryGetValue(recipe.type, out int nth);
+            times[recipe.type] = nth + 1;
+            if (HomeVillageParts.KeptByTheVillage.Contains(recipe.type)) continue;
+            var way = Quaternion.Euler(0f, turn, 0f);
+            Into(recipe.type + " " + nth, HomeVillageParts.Stopping.Contains(recipe.type), between)?.Add(recipe, corner, way);
+            if (recipe.type == TheTree) farTree.Add(recipe, corner, way);
+            else if (recipe.block.Count > 0) far.AddBlock(recipe, corner, way);
+            Lit(recipe, corner, way);
+            VillageSeats.Add(rests, recipe, corner, way, false);
+        }
+        var gong = HomeVillageWorks.TheGong(plan);
+        between.Add(gong.recipe, gong.corner, Quaternion.Euler(0f, gong.turn, 0f));
+        return true;
+    }
+}

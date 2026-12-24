@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { inflateSync } from 'node:zlib';
-import { camera, cameraPush, capOnScreen, countedMarch, countedTrace, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, partsName, passProgram, png, pngRead, seaKeyword, seaLooks, skyLooks, skyParts, srgb, toHalf, toneNumbers, uniformBlock } from './lib.mjs';
+import { camera, cameraPush, capOnScreen, countedMarch, countedTrace, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, partsName, passProgram, png, pngRead, seaKeyword, seaLooks, skyLooks, skyParts, srgb, toHalf, toneNumbers, uniformBlock, seenWidely } from './lib.mjs';
 import { variantsOf } from './cost.mjs';
 import { halved, within } from './halves.mjs';
 import { dumpCode } from './dumper/dump.mjs';
@@ -232,4 +232,13 @@ test('the 16-bit trial narrows colours and shares and leaves places and distance
 
 test('a number is written at 16 bits as a card keeps it', () => {
   assert.deepEqual([0, 1, -2, 0.5, 65504, 1e6, 2 ** -24, 0.1].map(toHalf), [0, 0x3c00, 0xc000, 0x3800, 0x7bff, 0x7bff, 1, 0x2e66]);
+});
+
+test('the ring at the line carries, beside each bearing, what a wide eye sees there, as FarHaze.Widen works it out', () => {
+  const ring = Array.from({ length: 256 }, (_, i) => (i >= 100 && i < 103 ? [0.1, 0.1, 0.1, 1] : [1, 1, 1, 1])).flat(), wide = seenWidely(ring);
+  assert.ok(Math.abs(wide[101 * 4 + 3] - (1 - 2.7 / 89)) < 1e-9);
+  assert.equal(wide[101 * 4], 0.1);
+  assert.ok(Math.abs(wide[3] - 1) < 1e-9);
+  const cs = readFileSync(new URL('../../unity/Assets/Boat/Scripts/Air/FarHaze.cs', import.meta.url), 'utf8');
+  assert.match(cs, /WideWays = 44;/);
 });

@@ -314,6 +314,25 @@ public static partial class HomeVillageGround
         return top;
     }
 
+    public const float StainTexel = 0.25f;
+
+    public static (float[] heights, int wide, int high, Vector2 from) StainOf(HomeVillagePlan plan)
+    {
+        var (lo, hi) = Bounds(plan);
+        int wide = Mathf.CeilToInt((hi.x - lo.x) / StainTexel), high = Mathf.CeilToInt((hi.y - lo.y) / StainTexel);
+        var heights = new float[wide * high * 2];
+        LowWork.For(0, high, j =>
+        {
+            for (int i = 0; i < wide; i++)
+            {
+                var p = lo + new Vector2((i + 0.5f) * StainTexel, (j + 0.5f) * StainTexel);
+                heights[(j * wide + i) * 2] = Stained(plan, p);
+                heights[(j * wide + i) * 2 + 1] = WallTop(plan, p);
+            }
+        });
+        return (heights, wide, high, lo);
+    }
+
     public static float Stained(HomeVillagePlan plan, Vector2 p)
     {
         foreach (var h in plan.huts)

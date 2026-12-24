@@ -5,7 +5,7 @@ public sealed class FarHaze
 {
     public const int Ways = 256;
     public const float OverTheLine = 0.003f;
-    public const int CloudLooks = 4;
+    public const int CloudLooks = 4, WideWays = 44;
 
     public readonly Vector4[] ring = new Vector4[Ways];
 
@@ -57,7 +57,21 @@ public sealed class FarHaze
     public void Fill(Vector3 colour)
     {
         for (int i = 0; i < Ways; i++) ring[i] = new Vector4(colour.x, colour.y, colour.z, 1f);
+        Widen();
     }
+
+    void Widen()
+    {
+        float sum = 0f;
+        for (int i = -WideWays; i <= WideWays; i++) sum += Light(i);
+        for (int i = 0; i < Ways; i++)
+        {
+            ring[i].w = sum / (2 * WideWays + 1);
+            sum += Light(i + WideWays + 1) - Light(i - WideWays);
+        }
+    }
+
+    float Light(int way) => Air.LevelOf(Ring(way));
 
     readonly Vector4[] mean = new Vector4[Ways];
 
@@ -83,6 +97,7 @@ public sealed class FarHaze
             if (!(c.x >= 0f && c.y >= 0f && c.z >= 0f) || float.IsInfinity(c.x + c.y + c.z)) return;
         }
         for (int i = 0; i < Ways; i++) ring[i] = new Vector4(line[i].x, line[i].y, line[i].z, 1f);
+        Widen();
         IsDrawn = true;
     }
 }

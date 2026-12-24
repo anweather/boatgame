@@ -279,4 +279,41 @@ public class VillageWeatherTests
         Assert.IsFalse(shower.Any(k => k.StartsWith("house")), "no house is made again for a shower");
         Assert.AreEqual(HomeVillageParts.Said(HomeStorm.Calm), HomeVillageParts.Said(HomeStorm.Shower(_ => 0f)));
     }
+
+    static string Drawn(HomeVillageShapes s)
+    {
+        var said = new System.Text.StringBuilder();
+        void Mesh(string name, KitMesh m) => said.Append(name).Append(' ').Append(string.Join(",", m.skins.OrderBy(k => k.look, System.StringComparer.Ordinal).Select(k => $"{k.look} {k.vertices.Count} {k.triangles.Count} {k.vertices.Aggregate(Vector3.zero, (a, b) => a + b)}"))).Append('\n');
+        Mesh("homes", s.homes);
+        Mesh("between", s.between);
+        Mesh("stops", s.stops);
+        Mesh("waits", s.waits);
+        Mesh("waits and stops", s.waitsAndStops);
+        Mesh("far", s.far);
+        Mesh("far tree", s.farTree);
+        foreach (var (part, mesh) in s.apart) Mesh(part.key + " " + part.sum, mesh);
+        said.Append(string.Join(" ", s.parts.changes.OrderBy(k => k, System.StringComparer.Ordinal))).Append('\n').Append(string.Join(" ", s.parts.showers.OrderBy(k => k, System.StringComparer.Ordinal)));
+        said.Append('\n').Append(s.stain.wide).Append(' ').Append(s.stain.high).Append(' ').Append(s.stain.from).Append(' ').Append(s.stain.heights.Aggregate(0.0, (a, b) => a * 0.999 + b)).Append('\n').Append(s.heard.list);
+        return said.Append('\n').Append(s.lamps.Count).Append(' ').Append(s.rests.Count).ToString();
+    }
+
+    [Test]
+    public void TheShapesBegunAsTheGameStartsAreTheOnesWorkedOutWhenTheVillageIsLaid()
+    {
+        var plan = HomeVillageLaid.PlanOf(IslandPlan.Home(1));
+        var begun = HomeVillageShapes.Ahead(1, true, true);
+        var ahead = HomeVillageShapes.Of(plan, begun, true, true);
+        Assert.AreSame(begun.Result, ahead);
+        Assert.Greater(ahead.apart.Count, 0);
+        Assert.AreEqual(Drawn(HomeVillageShapes.Of(plan, null, true, true)), Drawn(ahead));
+    }
+
+    [Test]
+    public void ShapesBegunForAnotherWorldAreNotTaken()
+    {
+        var plan = HomeVillageLaid.PlanOf(IslandPlan.Home(1));
+        var begun = HomeVillageShapes.Ahead(2, true, true);
+        Assert.AreNotSame(begun.Result, HomeVillageShapes.Of(plan, begun, true, true));
+        Assert.AreSame(plan, HomeVillageMade.Plan);
+    }
 }
