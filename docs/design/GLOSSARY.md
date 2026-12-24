@@ -3193,3 +3193,11 @@ and the sailing word follows once in brackets.
   lights it, whoever's it is. The **mark on the brow** (`HomesBrow`) is the one tall thing a farmstead that lies behind its hill raises where
   the sea sees it: the bone people's two ribs with a red hide, the chalk people's white pillar with a black head, the lashed ships' mast
   and old sail.
+
+**The Tied**, the **tell**, a **first line** (of the city above the clouds, proposed)
+: The people of the peak call themselves **the Tied**: everybody wears a harness and is tied to somebody. The **tell** is the strip of cloth at the crown of every cap, which shows
+  the wind. A **first line** is the blue one a child is tied by, kept for life; blue there is only for what must be found again. The dead were **let go**.
+
+**The shell**, **lids up** and **lids down**, a **wink** (of the town in the hollow, proposed)
+: The **shell** is the stiff white collar behind the head that throws the shoulder lamp's light on its wearer's face and brings a whisper to the ears. **Lids up** is evening, when the lamps
+  are uncovered, **lids down** the time to sleep. A **wink** is a word said with a lamp's lid.

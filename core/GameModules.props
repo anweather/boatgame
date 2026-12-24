@@ -177,6 +177,11 @@
     <GameModuleFile Include="$(Game)LandPlan/HeightBlocks.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HillPath.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/CaveBeds.cs"                          Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowPlan.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowSites.cs"                       Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowSkin.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowSolid.cs"                       Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowSun.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowWayIn.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/PassageBody.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/PassageNet.cs"                        Module="landplan" />
@@ -1521,6 +1526,11 @@
     <GameModuleFile Include="$(Game)Asks/Drawn/VillageTrade.cs"                           Module="trade" />
     <GameModuleFile Include="$(Game)Sound/AskedRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/BeastRecipes.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/CaveAir.cs"                                     Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/CaveAnswer.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/CaveEcho.cs"                                    Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/CaveRecipes.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/CaveWays.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/DeedRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Echoes.cs"                                      Module="sound" />
     <GameModuleFile Include="$(Game)Sound/HumMade.cs"                                     Module="sound" />

@@ -132,6 +132,11 @@
     <Compile Include="$(Game)LandPlan/Gorge/GorgeGrowth.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeThings.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/RopeBridge.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Hollow/HollowPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Hollow/HollowSites.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Hollow/HollowSkin.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Hollow/HollowSolid.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Hollow/HollowSun.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/GrownHome.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Laying.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HeightBlocks.cs" Link="Game/%(Filename)%(Extension)" />
@@ -678,6 +683,11 @@
     <Compile Include="$(Game)Sound/Muffle.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/SurfHeard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/TownHearing.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/CaveEcho.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/CaveRecipes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/CaveAnswer.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/CaveWays.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/CaveAir.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/LoopPitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/Maker.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/HumMade.cs" Link="Game/%(Filename)%(Extension)" />

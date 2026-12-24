@@ -1,0 +1,81 @@
+// A body walks the hollow on what is drawn: along every way of the plan there and back, up the ladder and over the hung bridges, and in at the door of every house; and the page's sums are the plan's. Run: node --test tools/hollow-page/walk.test.mjs (after make.mjs; WAYS=1 or HOUSES=1 for a part).
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
+
+const out = join(dirname(fileURLToPath(import.meta.url)), 'out'), made = existsSync(join(out, 'told.json'));
+if (!made) test('the page is not made', { skip: true }, () => {});
+else {
+  const { Body, Ladder, Solid } = await import(join(out, 'body.js')), { laid, solidOf } = await import(join(out, 'hall.js'));
+  const facts = JSON.parse(readFileSync(join(out, 'told.json'), 'utf8')), files = readdirSync(out).filter((f) => /^shapes-\d+\.json$/.test(f)).sort((a, b) => parseInt(a.slice(7)) - parseInt(b.slice(7)));
+  const town = laid(facts, gunzipSync(Buffer.concat(files.map((f) => Buffer.from(JSON.parse(readFileSync(join(out, f), 'utf8')), 'base64'))))), solid = new Solid({ facts: { cell: 24 }, cells: town.cells.filter((c) => c.layer < 3), heightAt: () => -Infinity });
+  const at = (x, y, z) => {
+    const b = new Body(solid, 0);
+    fills(x, z);
+    b.set(x, y + 0.3, z);
+    return b;
+  }, fills = (x, z) => solid.near(x, z, 4).forEach((c) => c.solid || solid.binned(c, solidOf(c, facts.looks)));
+  const goes = (b, to, near = 0.7, most = 900) => {
+    let least = Infinity, since = 0;
+    for (let i = 0; i < most; i++) {
+      const dx = to[0] - b.at[0], dz = to[2] - b.at[2], far = Math.hypot(dx, dz);
+      if (far < near) return Math.abs(b.at[1] - to[1]) < 1.3 ? null : `came at ${b.at.map((v) => v.toFixed(1))}, not at height ${to[1]}`;
+      if (far < least - 0.01) [least, since] = [far, i];
+      const aside = i - since > 25 ? Math.sin(((i - since) / 40) * Math.PI) * 1.2 : 0;
+      fills(b.at[0], b.at[2]);
+      b.step(0.05, ((dx - dz * aside) / far) * 0.1, ((dz + dx * aside) / far) * 0.1, false);
+      if (b.swims) return `fell into the water at ${b.at.map((v) => v.toFixed(1))}`;
+      if (i - since > 220) break;
+    }
+    return `stuck at ${b.at.map((v) => v.toFixed(1))}, ${least.toFixed(1)} m from ${to}`;
+  };
+  if (!process.env.HOUSES) test('every way can be walked, there and back', () => {
+    const wrong = [];
+    for (const w of facts.ways)
+      for (const list of [w.at, [...w.at].reverse()]) {
+        const b = at(...list[0]);
+        for (const p of list.slice(1)) {
+          const r = goes(b, p);
+          if (r) {
+            wrong.push(`${w.name}${list === w.at ? '' : ', back'}: ${r}`);
+            const [x, y, z] = p;
+            b.set(x, y + 0.3, z);
+          }
+        }
+      }
+    assert.deepEqual(wrong, []);
+  });
+  if (!process.env.WAYS) test('every house is entered by its door', () => {
+    const wrong = [];
+    for (const s of facts.sites) {
+      if (s.kind === 'smithy' || s.kind === 'hung') continue;
+      const outside = s.kind === 'on stilts' ? -1.4 : -0.85;
+      const a = (s.faces * Math.PI) / 180, into = [-Math.sin(a), -Math.cos(a)], right = [into[1], -into[0]], own = (x, z) => [s.at[0] + right[0] * x + into[0] * z, s.at[1] + 0.15, s.at[2] + right[1] * x + into[1] * z];
+      const tries = [];
+      let came = false;
+      for (const door of [0, -0.24, 0.22]) {
+        const b = at(...own(door * s.wide, outside)), r = goes(b, own(door * s.wide, 1.15), 0.35, 260);
+        if (!r) came = true;
+        tries.push(r);
+      }
+      if (!came) wrong.push(`${s.name}: ${tries[0]}`);
+    }
+    assert.deepEqual(wrong, []);
+  });
+  if (!process.env.HOUSES) test('the ladder is climbed and the hung houses are reached', () => {
+    const l = facts.ladders[0], b = at(...l.stand), toward = [l.foot[0] - b.at[0], l.foot[2] - b.at[2]], far = Math.hypot(...toward), up = Ladder.met(facts.ladders, b, toward[0] / far * 0.05, toward[1] / far * 0.05);
+    assert.ok(up, 'the ladder is met');
+    let steps = 0;
+    while (!up.step(0.05, 1, b)) assert.ok(++steps < 4000);
+    assert.ok(Math.abs(b.at[1] - 30) < 0.4, `on the quiet house's floor: ${b.at}`);
+    const wrong = [];
+    for (const to of [[72.4, 30, 70.9], [78.1, 31.2, 67.2], [72.4, 30, 70.9], [73.1, 30, 71.6], [78.6, 28.6, 80.9]]) {
+      const r = goes(b, to, 0.6);
+      if (r) wrong.push(r);
+    }
+    assert.deepEqual(wrong, []);
+  });
+}

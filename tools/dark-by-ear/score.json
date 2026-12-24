@@ -1,0 +1,48 @@
+{
+ "airFrom": "the second asking",
+ "loops": [
+  {"at":"sea","clip":"sea","level":4.6},
+  {"at":"sump","clip":"lap","level":0.5},
+  {"at":"pocket water","clip":"lap","level":0.34,"rate":0.9},
+  {"at":"behind","clip":"lap","level":0.3,"rate":0.84},
+  {"at":"stream low","clip":"stream","level":0.24},
+  {"at":"stream high","clip":"stream","level":0.2,"rate":1.06},
+  {"at":"stream leaves","clip":"stream","level":0.24,"rate":0.8},
+  {"at":"market","clip":"murmur","level":1.5,"town":true},
+  {"at":"quay","clip":"talkers","level":0.8,"rate":0.97,"town":true},
+  {"at":"terraces","clip":"murmur","level":1.0,"rate":0.93,"town":true}
+ ],
+ "drops": [
+  {"at":"drop hall","every":4.7,"first":1.9,"falls":5,"water":false,"level":0.55},
+  {"at":"drop side","every":3.1,"first":0.4,"falls":2.4,"water":true,"level":0.5},
+  {"at":"drop pool","every":6.7,"first":2.2,"falls":2.8,"water":true,"level":0.6},
+  {"at":"drop far","every":2.3,"first":1.1,"falls":2,"water":false,"level":0.4},
+  {"at":"drop crack","every":7.9,"first":3.4,"falls":18,"water":false,"level":0.6},
+  {"at":"drop edge","every":8.3,"first":4.5,"falls":4,"water":false,"level":0.55},
+  {"at":"drop deep","every":8.9,"first":7.6,"falls":38,"water":true,"level":2.2},
+  {"at":"drop way","every":4.1,"first":1.7,"falls":2.6,"water":true,"level":0.44},
+  {"at":"drop low","every":3.7,"first":2.9,"falls":3,"water":false,"level":0.45},
+  {"at":"drop mouth","every":6.1,"first":0.6,"falls":3,"water":true,"level":0.5}
+ ],
+ "strokes": [
+  {"in":"the third asking","at":1.2,"kind":"pebble"},
+  {"in":"the third asking","at":7.4,"kind":"pebble"},
+  {"in":"the dead end","at":6.2,"kind":"at","from":"friend","clip":"voices","take":4,"level":2.6},
+  {"in":"back","at":4,"kind":"at","from":"friend","clip":"voices","take":9,"level":2.6},
+  {"in":"the way on","at":1.5,"kind":"at","from":"friend","clip":"voices","take":1,"level":1.5},
+  {"in":"the ledge","at":1.4,"kind":"step","level":2.2},
+  {"in":"the ledge","at":9.4,"kind":"at","from":"stair head","clip":"hammer","take":2,"level":0.9},
+  {"in":"the ledge","at":14.4,"kind":"at","from":"stair head","clip":"hammer","take":5,"level":1.2},
+  {"in":"the ledge","at":18.6,"kind":"town","from":"boats","clip":"boat","take":1,"level":1.7},
+  {"in":"the ledge","at":21.4,"kind":"at","from":"friend near","clip":"call","take":0,"level":0.42},
+  {"in":"the ledge","at":29.8,"kind":"town","from":"quay","clip":"voices","take":7,"level":2},
+  {"in":"the ledge","at":35.2,"kind":"town","from":"smithy","clip":"hammer","take":1,"level":2.6},
+  {"in":"the ledge","at":36.1,"kind":"town","from":"smithy","clip":"hammer","take":3,"level":2.6}
+ ],
+ "hush": {"in":"the ledge","from":21.8,"to":31,"least":0.03},
+ "asks": [
+  {"in":"the first asking","at":0.6,"ask":"Is it wide here, or narrow?","left":"narrow","right":"wide","is":"left","told":"Narrow: you could not have sat up.","by":"Your breath came straight back, and nothing after it."},
+  {"in":"the second asking","at":0.6,"ask":"Which way does the air go?","left":"to the left","right":"to the right","is":"left","told":"To the left: that was the way to the town.","by":"Each breath of it began at your right ear and left by the other."},
+  {"in":"the third asking","at":0.4,"ask":"How deep is it?","left":"as a house","right":"as a church tower","is":"right","told":"As a church tower: thirty-eight metres.","by":"The pebble struck twice on the way and was three seconds falling."}
+ ]
+}

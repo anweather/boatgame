@@ -29,6 +29,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 |---|---|
 | `design/studies/1153-before-the-storm/` | The home village's hour before a storm: who does what, the sail that calls a crew home, what is left when all is shut, and the mending after; a film |
 | `design/studies/hollow-way-in/` | The way in to the city in the cave, made whole on a page of its own: the dive, the squeeze, the black hall, the fork of three, the ledge; how real caves go, with sources (brief 314) |
+| `design/studies/the-dark-by-ear/` | The way into the cave city by ear alone: its score minute by minute, the signs one can learn, what the rock must be for a step to come back, and a page to listen to (brief 320) |
 | `design/studies/worn-gorge/` | One gorge made whole on the pine island nearest home: the stream, the falls and the cave behind them, the way up, the rope bridge: `-worn-gorges` (#203) |
 | `design/studies/village-weather/` | The home village dry, at the first drops, in rain, after it, in fog and with the storm sail up, its people living each: `-village-weather` |
 | `research/weather/storm-shape/` | The great storm's shape with its still eye (#1648): minute by minute, from the side for a painter, the island at seven moments |
