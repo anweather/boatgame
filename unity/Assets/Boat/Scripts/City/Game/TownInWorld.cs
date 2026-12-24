@@ -88,7 +88,7 @@ public sealed class TownInWorld : MonoBehaviour
             Debug.LogError($"TOWN no file {file}: write it with the core's town-keep {key}");
             return;
         }
-        called = key.Replace('-', ' ');
+        called = TownTalkInPlay.Told(key)?.name is { } name ? name.StartsWith("the ") ? name.Substring(4) : name : key.Replace('-', ' ');
         var seat = SailToTheSpires.SeatOn(spot);
         if (seat != null) spot = seat.Seats(spot);
         var up = WayUpInPlay.Open(k => Path.Combine(Path.GetDirectoryName(file), k + Kind));
@@ -242,7 +242,7 @@ public sealed class TownInWorld : MonoBehaviour
         if (WingHeld.Aloft || wings != null && wings.Falls) return;
         var s = LandCrew.Mine;
         if (s != null && !Arriving) TownUpon.Edge(s);
-        if (s == null || Arriving || lift != null && lift.Rides || wayUp != null && !edge.Falls && wayUp.Bears(s.transform.position) || !edge.Falls && (s.Aboard || !Laid || !InTown(s.transform.position))) return;
+        if (s == null || Arriving || lift != null && lift.Bears(s.transform.position) || wayUp != null && !edge.Falls && wayUp.Bears(s.transform.position) || !edge.Falls && (s.Aboard || !Laid || !InTown(s.transform.position))) return;
         if (!edge.Step(s.transform.position.y - Corner.y, GameClock.FrameTookSeconds)) return;
         s.Strand(Corner + start.stand, start.yaw);
         if (talk != null) talk.Fell();
