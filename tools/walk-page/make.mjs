@@ -10,7 +10,7 @@ import { castOf, lifeOf } from './ways.mjs';
 import { linear, materials, skyLight, toSun, workbench } from '../kit-bench/lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), boat = join(root, 'unity/Assets/Boat');
-const PartMost = 959996, PaintMost = 245000;
+const PartMost = 939996, PaintMost = 245000;
 
 export function hourOf(light, usual) {
   const n = (v) => String(v).split(',').map(Number), l = { ...usual };

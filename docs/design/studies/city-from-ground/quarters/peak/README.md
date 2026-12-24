@@ -28,3 +28,5 @@ all that stands. Its top lies 665 m under the lift's head, its towers reach over
 ## For the user to decide
 
 The guide's four questions (`docs/design/cities/peak/open-questions.md`), and: **the clothes** are the chalk city's cut in undyed wool; the Tied have none of their own yet. **Their letters** are the fjord town's.
+
+**Not merged yet, on purpose (2026-12-24):** `look/clouds-in-the-browser` says READY at af703c09d, but the curator's note after it (6bfe70244) says its shaders may take 9 to 12 minutes to compile in a browser on Windows, and asks for them again. Until that is mended this page keeps its own light cloud. To lay the game's: merge the branch (it clashes in `make.mjs`, `page/main.js` and `core/GameModules.props`), give the place `"heaven": {"weather": "whole", "moon": "full", "lift": 2225}` in `places.json`, and leave out `Clouds` in `page/peak.js`.

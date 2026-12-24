@@ -34,3 +34,4 @@ Loops, not dead ends: market, cleft stair, goats' ledge, long stair, market; and
 - **The market** has eight cloths and few buyers. **The wheel** does not turn while the basket comes up.
 - **The cloud** is the page's own. It is marched at half size; how fast that is on a real phone is not known.
 - No town map, flow or table of walks was made (`town.md` of the method asks for them).
+- **The far outline's test** counts the rock behind the town (`PeakHangingGround.Stands`), as every other place's ground is counted. The ridge is then most of the outline, so the test says little of the houses' own shapes from afar: without the rock they were 2 to 5.5 dots off.
