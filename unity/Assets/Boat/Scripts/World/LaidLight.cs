@@ -22,7 +22,7 @@ public sealed class LaidPlace
     public LaidHole[] holes = Array.Empty<LaidHole>();
     public Func<Vector3, bool> indoors;
     public SunBeam beam;
-    public int rays = 96, evened;
+    public int rays = 96, evened, softened;
     public float ground = 0.12f, reach = 200f;
 
     public void Open(Vector3 middle, Vector3 outward, float wide, float high)
@@ -128,19 +128,19 @@ public sealed class LaidLight
         var twice = new Laid[place.at.Length];
         Each(twice.Length, (i, sum) => twice[i] = Gathered(starts[i], place.way[i], i, sum));
         Even(twice);
-        Each(twice.Length, (i, sum) => twice[i] = Both(straight[i], twice[i], sum));
+        var soft = (Laid[])straight.Clone();
+        LaidSoft.Even(place.at, place.way, place.tris, place.lamps, place.softened, soft);
+        Each(twice.Length, (i, sum) => twice[i] = Both(soft[i], twice[i], sum));
         return twice;
     }
 
-    public Laid[] Of(Vector3[] at, Vector3[] way = null)
+    public Laid[] Of(Vector3[] at, Vector3[] way = null, int[] tris = null)
     {
         var all = new Laid[at.Length];
-        Each(all.Length, (i, sum) =>
-        {
-            var n = way == null ? Vector3.zero : way[i];
-            var one = Straight(at[i], n, sum);
-            all[i] = Both(one, Gathered(at[i], n, i, sum), sum);
-        });
+        Vector3 Way(int i) => way == null ? Vector3.zero : way[i];
+        Each(all.Length, (i, sum) => all[i] = Straight(at[i], Way(i), sum));
+        if (tris != null) LaidSoft.Even(at, way, tris, place.lamps, place.softened, all);
+        Each(all.Length, (i, sum) => all[i] = Both(all[i], Gathered(at[i], Way(i), i, sum), sum));
         return all;
     }
 

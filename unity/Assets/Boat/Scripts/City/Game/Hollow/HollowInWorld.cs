@@ -35,10 +35,11 @@ public sealed class HollowInWorld : MonoBehaviour
     DarkPlace dark;
     float nextLit, laidFrom, burns = -1f;
     double longest;
-    bool arriving;
     Vector3 lastStood = HollowLaying.Begins;
 
     public bool Laid => laid != null && laid.Done;
+
+    public bool Arriving { get; private set; }
 
     static Vector3 Middle => HollowLaying.Middle;
 
@@ -120,7 +121,7 @@ public sealed class HollowInWorld : MonoBehaviour
 
     IEnumerator Standing()
     {
-        arriving = true;
+        Arriving = true;
         var stand = Middle + HollowLaying.Begins;
         var s = LandCrew.Mine;
         float from = GameClock.RealFrameTime, stood = 0f;
@@ -133,13 +134,13 @@ public sealed class HollowInWorld : MonoBehaviour
         }
         lastStood = HollowLaying.Begins;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "HOLLOW standing {0:0.0} s after it was asked, {1:0.0} s from the game's start", GameClock.RealFrameTime - from, GameClock.RealSeconds));
-        arriving = false;
+        Arriving = false;
     }
 
     void Footing()
     {
         var s = LandCrew.Mine;
-        if (s == null || !Laid || arriving || !Within(s.transform.position)) return;
+        if (s == null || !Laid || Arriving || !Within(s.transform.position)) return;
         var at = s.transform.position - Middle;
         bool sunk = at.y < HollowPlan.Lake - HollowLaying.WadesTo;
         if (!sunk && Physics.Raycast(s.transform.position + Vector3.up * 0.3f, Vector3.down, OnIt) && at.y > HollowPlan.Lake) lastStood = at;
@@ -175,7 +176,7 @@ public sealed class HollowInWorld : MonoBehaviour
 
     void Lay()
     {
-        double from = GameClock.WorkerSeconds, until = from + (arriving ? HurriesMs : LaysMs) * 0.001, was = from;
+        double from = GameClock.WorkerSeconds, until = from + (Arriving ? HurriesMs : LaysMs) * 0.001, was = from;
         while (was < until)
         {
             bool more = laying.MoveNext();

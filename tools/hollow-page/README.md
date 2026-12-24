@@ -15,8 +15,9 @@ node tools/hollow-page/publish.mjs "what changed"                            # o
 
 | File | What it does |
 |---|---|
-| `Maker/Town.cs`, `House.cs`, `Things.cs`, `Loose.cs` | the town: what stands where, a house from its site, furniture, what moves |
-| `Maker/Shapes.cs`, `Look.cs` | the plain shapes, cut fine enough to be lit at their corners; what they are made of |
+| `core/Islands/Hollow/HollowTown.cs`, `HollowHouse.cs`, `HollowThings.cs` | the town: what stands where, a house from its site, furniture. The game's file is made from the same (`unity/docs/hollow.md`), so what changes here changes there |
+| `core/Islands/Hollow/HollowShapes.cs`, `Kit/HollowLook.cs` in the game | the plain shapes, cut fine enough to be lit at their corners; what they are made of |
+| `Maker/Loose.cs` | what moves |
 | `Maker/Bake.cs`, `Tree.cs` | the light laid into every corner |
 | `page/hall.js`, `paints.js` | the drawing: the hall, the beam, the lake's mirror, the eye that opens to the dark |
 | `page/life.js` | the people by the clock; the crowd that goes with the Light |

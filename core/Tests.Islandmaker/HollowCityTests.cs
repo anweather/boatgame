@@ -72,6 +72,38 @@ public class HollowCityTests
     }
 
     [Test]
+    public void NoWayOfLookingOutButTheHoleTheGateAndTheWayIn()
+    {
+        var (at, tris) = (new System.Collections.Generic.List<Vector3>(), new System.Collections.Generic.List<int>());
+        foreach (var p in city.Value.rock)
+            foreach (var part in new[] { p.near, p.bed })
+            {
+                int first = at.Count;
+                at.AddRange(part.at.Select(v => v + p.foot));
+                tris.AddRange(part.tris.Select(t => t + first));
+            }
+        var tree = new RayTree(at.ToArray(), tris.ToArray());
+        var stack = new int[RayTree.Deepest];
+        var eyes = new[] { new Vector3(-105.4f, 31.62f, -57.4f), new Vector3(14.6f, 6f, 11.9f), new Vector3(-20f, 41.7f, 128.4f), new Vector3(86f, 36f, 60f), new Vector3(-38f, 12f, 2f) };
+        var seen = new System.Collections.Generic.List<string>();
+        foreach (var eye in eyes)
+            for (int i = 0; i < 40000; i++)
+            {
+                float y = 1f - 2f * (i + 0.5f) / 40000f, r = Mathf.Sqrt(1f - y * y), a = i * 2.39996f;
+                var way = new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r);
+                if (tree.Free(eye, way, 500f, stack) && !Known(eye, way)) seen.Add($"{eye} toward {way}: past {eye + way * 60f} {eye + way * 120f}");
+            }
+        Assert.AreEqual(0, seen.Count, string.Join("\n", seen.Take(12)));
+    }
+
+    static bool Known(Vector3 eye, Vector3 way)
+    {
+        float up = (HollowSun.Mouth.y - eye.y) / Mathf.Max(way.y, 1e-3f);
+        var hole = eye + way * up - HollowSun.Mouth;
+        return way.y > 0f && new Vector2(hole.x, hole.z).magnitude < HollowSun.MouthRadius * 2f;
+    }
+
+    [Test]
     public void NoMeshIsSoLargeThatHandingItOverHoldsAFrame()
     {
         int rock = city.Value.rock.Max(p => Math.Max(p.near.at.Length, p.far.at.Length)), town = city.Value.cells.SelectMany(c => c.Near.Concat(c.Rooms)).Max(l => l.lot.shape.vertices.Count);

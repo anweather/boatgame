@@ -1,11 +1,9 @@
-// What the hollow's town is made of (-hollow): each look's colour as light, its kind, how smooth it is and how much light it gives of itself; and the same looks as the kit has them (Id, a shared look: its paint, the ratio that brings that paint to this colour, its grain), so that the web page, the kit's shader and the light laid into the hall all read one table.
+// What the hollow's town is made of (-hollow), as the page and the game share it: each look's colour as light, its kind, how smooth it is and how much light it gives of itself. How the kit paints them: HollowLookPaint.cs.
 using System.Collections.Generic;
-using System.Linq;
-using UnityEngine;
 
 public enum HollowKind { Rock, Flow, Rubble, Plaster, Wood, Cloth, Rope, Metal, Clay, Glow, Leaf, Flesh, Water, Straw, Paving, Day }
 
-public readonly struct HollowLook
+public readonly partial struct HollowLook
 {
     public readonly string name;
     public readonly float r, g, b, smooth, glows;
@@ -83,56 +81,4 @@ public readonly struct HollowLook
     }
 
     public static byte Of(string name) => number[name];
-
-    public const string Before = "kit.hollow-";
-
-    public static readonly string[] Ids = All.Select(l => l.Id).ToArray();
-
-    public string Id => Before + name.Replace(' ', '-');
-
-    public Color Colour => new Color(r, g, b, 1f).gamma;
-
-    public static bool Is(string look) => look.StartsWith(Before);
-
-    public static HollowLook Said(string look) => All[System.Array.IndexOf(Ids, KitMesh.Outdoors(look))];
-
-    public KitLook Paint => kind switch
-    {
-        HollowKind.Wood => name == "pole" ? KitLook.Pole : KitLook.WornPlank,
-        HollowKind.Cloth or HollowKind.Glow or HollowKind.Flesh or HollowKind.Day => KitLook.Cloth,
-        HollowKind.Rope => KitLook.Rope,
-        HollowKind.Metal => KitLook.Shell,
-        HollowKind.Clay => smooth > 0.5f ? KitLook.Shell : KitLook.Earth,
-        HollowKind.Leaf => KitLook.Flax,
-        HollowKind.Water => KitLook.Resin,
-        HollowKind.Straw => KitLook.Thatch,
-        _ => KitLook.Stone,
-    };
-
-    public KitStuff Grain => kind switch
-    {
-        HollowKind.Wood => GrainPaint.Timber,
-        HollowKind.Cloth => GrainPaint.Cloth,
-        HollowKind.Plaster => GrainPaint.Plaster,
-        HollowKind.Straw => GrainPaint.Straw,
-        HollowKind.Rock or HollowKind.Flow or HollowKind.Rubble or HollowKind.Paving => GrainPaint.Stone,
-        _ => null,
-    };
-
-    TintRatio Over
-    {
-        get
-        {
-            Color want = Colour, under = KitPalette.SwatchOf(Paint).colour;
-            return new TintRatio(want.r / under.r, want.g / under.g, want.b / under.b);
-        }
-    }
-
-    public static string[] Beside(string[] shared) => shared.Concat(Ids).ToArray();
-
-    public static Dictionary<string, (KitLook paint, TintRatio layer)> Beside(Dictionary<string, (KitLook paint, TintRatio layer)> shared)
-    {
-        foreach (var l in All) shared[l.Id] = (l.Paint, l.Over);
-        return shared;
-    }
 }

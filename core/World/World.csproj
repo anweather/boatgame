@@ -497,6 +497,7 @@
     <Compile Include="$(Game)World/EyeOpens.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/HandLamps.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LaidLight.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/LaidSoft.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LaidSum.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LaidCorner.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/DarkBox.cs" Link="Game/%(Filename)%(Extension)" />

@@ -24,7 +24,7 @@ public static class Program
         float k = quick ? 1.7f : 1.25f;
         var xs = HollowSkin.Lines(-164f, 194f, x => k * (x < -112f ? 1.1f : x < 92f ? 0.62f : 1.05f));
         var ys = HollowSkin.Lines(-13f, 151f, y => k * (y < -1.2f ? 1.1f : y < 23f ? 0.5f : y < 45f ? 0.7f : Mathf.Min(1.8f, 0.7f + (y - 45f) * 0.1f)));
-        var zs = HollowSkin.Lines(-196f, 152f, z => k * (z < -66f ? 1.1f : z < 140f ? 0.62f : 1.05f));
+        var zs = HollowSkin.Lines(-196f, 172f, z => k * (z < -66f ? 1.1f : z < 140f ? 0.62f : 1.05f));
         var skin = HollowSkin.Made(solid, xs, ys, zs);
         Said($"rock of {skin.tris.Count / 3} triangles on {xs.Length} x {ys.Length} x {zs.Length}, {clock.Elapsed.TotalSeconds:0.0} s");
         var s = new HollowShapes();
@@ -62,7 +62,7 @@ public static class Program
         foreach (int t in skin.tris) m.tris.Add(rock + t);
         int rockFar = m.at.Count;
         const float Wide = 3f;
-        var plain = HollowSkin.Made(solid, HollowSkin.Lines(-164f, 194f, x => x < -112f || x > 92f ? 3f : 2.1f), HollowSkin.Lines(-13f, 151f, y => y < 42f ? 1.5f : Wide), HollowSkin.Lines(-196f, 152f, z => z < -66f ? 3f : 2.1f));
+        var plain = HollowSkin.Made(solid, HollowSkin.Lines(-164f, 194f, x => x < -112f || x > 92f ? 3f : 2.1f), HollowSkin.Lines(-13f, 151f, y => y < 42f ? 1.5f : Wide), HollowSkin.Lines(-196f, 172f, z => z < -66f ? 3f : 2.1f));
         for (int i = 0; i < plain.at.Count; i++)
         {
             var way = solid.Out(plain.at[i], 0.8f);

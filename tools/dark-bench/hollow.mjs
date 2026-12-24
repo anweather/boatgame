@@ -97,7 +97,7 @@ export function draw(file, folder, lines, [width, height], given) {
       const images = { _DarkLight: 'boxlight', _DarkWay: 'boxway', _DarkThrown: 'boxthrown', _BenchDeep: 'deep' }, lit = `${v.name}lit`;
       seq.target(lit, W, H);
       const rocks = v.rock.reduce((n, d) => n + d.count, 0);
-      step(seq, reflects, 'rock', { globals: g, images, outputs: [lit], depth: 'deep', wipe: [[lit, [0, 0, 0, 1]], ['deep', [0, 0, 0, 0]]], draw: { mesh: `rock${v.name}`, count: rocks } });
+      step(seq, reflects, 'rock', { globals: g, images, outputs: [lit], depth: 'deep', wipe: [[lit, [0.55, 0.75, 1, 1]], ['deep', [0, 0, 0, 0]]], draw: { mesh: `rock${v.name}`, count: rocks } });
       for (const d of v.town) {
         if (!d.count) continue;
         const base = d.paint === 'folk' ? `folk${v.name}` : d.paint.includes('|') ? 'palette' : painted.get(d.paint);

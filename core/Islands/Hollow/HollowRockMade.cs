@@ -9,8 +9,8 @@ public static class HollowRockMade
     public static List<HollowRockPiece> Of(HollowSolid solid, float fine = Fine)
     {
         var by = new Dictionary<(int x, int y, int z), HollowRockPiece>();
-        var near = HollowSkin.Made(solid, HollowSkin.Lines(-164f, 194f, x => fine * (x < -112f ? 1.1f : x < 92f ? 0.62f : 1.05f)), HollowSkin.Lines(-13f, 151f, y => fine * (y < -1.2f ? 1.1f : y < 23f ? 0.5f : y < 45f ? 0.7f : Mathf.Min(1.8f, 0.7f + (y - 45f) * 0.1f))), HollowSkin.Lines(-196f, 152f, z => fine * (z < -66f ? 1.1f : z < 140f ? 0.62f : 1.05f)));
-        var far = HollowSkin.Made(solid, HollowSkin.Lines(-164f, 194f, x => x < -112f || x > 92f ? 3f : 2.1f), HollowSkin.Lines(-13f, 151f, y => y < 42f ? 1.5f : 3f), HollowSkin.Lines(-196f, 152f, z => z < -66f ? 3f : 2.1f));
+        var near = HollowSkin.Made(solid, HollowSkin.Lines(-164f, 194f, x => fine * (x < -112f ? 1.1f : x < 92f ? 0.62f : 1.05f)), HollowSkin.Lines(-13f, 151f, y => fine * (y < -1.2f ? 1.1f : y < 23f ? 0.5f : y < 45f ? 0.7f : Mathf.Min(1.8f, 0.7f + (y - 45f) * 0.1f))), HollowSkin.Lines(-196f, 172f, z => fine * (z < -66f ? 1.1f : z < 140f ? 0.62f : 1.05f)));
+        var far = HollowSkin.Made(solid, HollowSkin.Lines(-164f, 194f, x => x < -112f || x > 92f ? 3f : 2.1f), HollowSkin.Lines(-13f, 151f, y => y < 42f ? 1.5f : 3f), HollowSkin.Lines(-196f, 172f, z => z < -66f ? 3f : 2.1f));
         Cut(by, solid, near, 0.35f, 0f, p => p.near, p => p.bed);
         Cut(by, solid, far, 0.8f, Over, p => p.far, _ => null);
         var all = new List<HollowRockPiece>(by.Values);

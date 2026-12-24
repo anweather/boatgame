@@ -75,6 +75,7 @@
     <GameModuleFile Include="$(Game)World/LadderWalk.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/LaidCorner.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/LaidLight.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/LaidSoft.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/LaidSum.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/LaneFaces.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/LeafLight.cs"                                   Module="world" />
@@ -510,6 +511,7 @@
     <GameModuleFile Include="$(Game)Kit/GrainPaint.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/GrownPaint.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/HollowLook.cs"                                    Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/HollowLookPaint.cs"                               Module="kit" />
     <GameModuleFile Include="$(Game)Kit/HullPaint.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitCollapse.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitGrain.cs"                                      Module="kit" />

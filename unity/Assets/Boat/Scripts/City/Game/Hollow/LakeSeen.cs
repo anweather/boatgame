@@ -53,10 +53,8 @@ public sealed class LakeSeen
         if (!box.Holds(eye)) return true;
         var at = eye - box.low;
         int x = Mathf.FloorToInt(at.x / box.size.x * box.across), y = Mathf.FloorToInt(at.y / box.size.y * box.up), z = Mathf.FloorToInt(at.z / box.size.z * box.deep);
-        for (int dx = -1; dx <= 1; dx++)
-            for (int dy = -1; dy <= 1; dy++)
-                for (int dz = -1; dz <= 1; dz++)
-                    if (Bit(x + dx, y + dy, z + dz)) return true;
+        for (int k = 0; k < 27; k++)
+            if (Bit(x + k % 3 - 1, y + k / 3 % 3 - 1, z + k / 9 - 1)) return true;
         return false;
     }
 }

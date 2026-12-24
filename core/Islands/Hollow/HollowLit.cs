@@ -6,7 +6,7 @@ using UnityEngine;
 // The light laid into the hollow once, when it is kept (HollowKept, `hollow-keep`): every lamp of its town with the shadows of rock and house, the day that falls through the one hole and in at the water gate, and what the sun's spot throws back at four moments of its forty minutes, twice off whatever they meet (World/LaidLight), on every corner of the rock and the town as they are drawn, near and far, and in the box of cells for what moves; and from where the lake is seen.
 public static class HollowLit
 {
-    public const int Rays = 40, BoxMost = 210000;
+    public const int Rays = 40, BoxMost = 210000, Softened = 7;
     public const float BoxCell = 3f, Reach = 260f;
 
     public static readonly Vector3 BoxLow = new(-152f, -1f, -124f), BoxHigh = new(178f, 59f, 152f);
@@ -76,18 +76,30 @@ public static class HollowLit
             foreach (int t in l.tris) tris.Add(first + t);
         }
         told($"{at.Count} corners and {tris.Count / 3} triangles the light is stopped by, {lamps.Count} lamps");
-        var place = new LaidPlace { at = at.ToArray(), way = way.ToArray(), white = white.ToArray(), tris = tris.ToArray(), rays = rays, evened = 2, reach = Reach, lamps = lamps.Select(Lamp).ToArray(), beam = HollowLaying.Beam };
+        var place = new LaidPlace { at = at.ToArray(), way = way.ToArray(), white = white.ToArray(), tris = tris.ToArray(), rays = rays, evened = 2, softened = Softened, reach = Reach, lamps = lamps.Select(Lamp).ToArray(), beam = HollowLaying.Beam };
         place.Open(HollowSun.Mouth + Vector3.down * 2f, Vector3.up, HollowSun.MouthRadius * 1.77f, HollowSun.MouthRadius * 1.77f);
         var laid = new LaidLight(place);
         told("the lamps, the hole and the beam, with one bounce");
         Give(lots.Where(l => l.stops).ToList(), LaidCorner.Of(laid.OfSolid()));
         told("the second bounce");
         var rest = lots.Where(l => !l.stops).ToList();
-        Give(rest, LaidCorner.Of(laid.Of(rest.SelectMany(l => l.at.Select(p => p + l.foot)).ToArray(), rest.SelectMany(l => l.way).ToArray())));
+        Give(rest, LaidCorner.Of(laid.Of(rest.SelectMany(l => l.at.Select(p => p + l.foot)).ToArray(), rest.SelectMany(l => l.way).ToArray(), Joined(rest))));
         told("what is drawn small and from far");
         kept.box = new DarkBox(BoxLow, BoxHigh, BoxCell, BoxMost, laid, p => solid.Rock(p) > 0f);
         kept.lake = LakeSeen.Of(kept.box, laid.tree, p => HollowSolid.Floor(p.x, p.z, out _) < -0.6f && solid.Rock(p + Vector3.up * 0.1f) < 0f, p => solid.Rock(p) > 0f);
         told($"the box of {kept.box.across} x {kept.box.up} x {kept.box.deep} cells, and from where the lake is seen");
+    }
+
+    static int[] Joined(List<Lot> lots)
+    {
+        var all = new List<int>();
+        int first = 0;
+        foreach (var l in lots)
+        {
+            foreach (int t in l.tris) all.Add(first + t);
+            first += l.at.Count;
+        }
+        return all.ToArray();
     }
 
     static void Give(List<Lot> lots, LaidCorner[] light)

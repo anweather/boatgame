@@ -6,7 +6,7 @@ public static class HollowLaying
     public const float RockNearTo = 78f, NearTo = 66f, SmallTo = 34f, FarTo = 1200f, WadesTo = 0.9f, ShadesTo = 45f;
 
     public static readonly Vector3 Middle = new(3300f, 60f, 31300f), Begins = new(-120.6f, 30f, -87f);
-    public const float BeginsYaw = 8f, BeginsHour = 9.5f, Reach = 260f;
+    public const float BeginsYaw = 8f, Reach = 260f;
 
     static readonly float[] Minutes = { -17f, -17f / 3f, 17f / 3f, 17f };
 

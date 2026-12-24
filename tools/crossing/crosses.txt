@@ -314,6 +314,7 @@ IslandMaker/SiteGround.cs
 IslandMaker/Sites.cs
 Kit/BuiltParts.cs
 Kit/CarriedParts.cs
+Kit/HollowLook.cs
 Kit/KitHome.cs
 Kit/KitLeaves.cs
 Kit/KitNoise.cs

@@ -144,7 +144,8 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     c = lerp(c, half3(0.34, 0.33, 0.25) * (0.9 + 0.3 * grain), RockGrows * 0.42 * lerp(0.4 * saturate(0.55 + 0.6 * broad), lichen, RockSeen(0.7, footprint)) * (heap ? 0.5 : 1.0) * (1.0 - fresh));
     float moss = saturate((0.6 + 0.9 * damp) * saturate((n.y - 0.02) * 1.6 + 0.75 * broad + 0.4 * patch + 0.4 * grain - 0.2)) * (1.0 - fresh) * smoothstep(5.0, 14.0, above);
     c = lerp(c, half3(0.105, 0.115, 0.045) * (1.0 + 0.5 * grain), RockGrows * (heap ? 0.45 : 0.62) * moss);
-    float grass = smoothstep(0.52, 0.74, n.y + 0.22 * patch + 0.14 * grain + (heap ? 0.02 + 0.3 * broad : 0.06 * damp)) * smoothstep(heap ? 2.8 : 4.5, heap ? 5.5 : 9.0, above) * (1.0 - 0.95 * fresh) * RockGrows;
+    float level = n.y + 0.22 * patch + 0.14 * grain + (heap ? 0.02 + 0.3 * broad : 0.06 * damp);
+    float grass = smoothstep(0.52, 0.74, level) * smoothstep(heap ? 2.8 : 4.5, heap ? 5.5 : 9.0, above) * (1.0 - 0.95 * fresh) * RockGrows;
     c = lerp(c, turf, grass);
 
     float colony = saturate(RockNoise(p / float3(31.0, 19.0, 31.0) + 60.0) * 2.6 - 0.95) * smoothstep(14.0, 24.0, above) * smoothstep(190.0, 120.0, above) * (heap ? 0.0 : 1.0) * RockGrows;

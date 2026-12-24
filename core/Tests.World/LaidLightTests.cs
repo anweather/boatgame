@@ -46,6 +46,21 @@ public class LaidLightTests
     static LaidLamp Lamp(Vector3 at, int group = 0, float much = 1f) => new() { at = at, colour = new Vector3(1f, 0.7f, 0.4f) * much, clear = 0.05f, group = group };
 
     [Test]
+    public void FarFromTheLampsAHardShadowIsEvenedAndNearThemItStays()
+    {
+        Laid[] Lit(int softened, float high)
+        {
+            var place = new Room().Wall(new Vector3(-10f, 0f, -10f), new Vector3(0f, 0f, 20f), new Vector3(20f, 0f, 0f), 20).Wall(new Vector3(0f, high * 0.5f, -10f), new Vector3(10f, 0f, 0f), new Vector3(0f, 0f, 20f), 1).Place();
+            (place.lamps, place.softened) = (new[] { Lamp(new Vector3(0f, high, 0f), 3, 400f) }, softened);
+            return new LaidLight(place).OfSolid();
+        }
+        float Step(Laid[] l) => Enumerable.Range(1, 19).Max(i => Mathf.Abs(LaidLight.Bright(l[10 + 21 * i].Lamps) - LaidLight.Bright(l[10 + 21 * (i - 1)].Lamps)));
+        Assert.Less(Step(Lit(7, 14f)), Step(Lit(0, 14f)) * 0.5f);
+        Assert.AreEqual(Step(Lit(0, 2f)), Step(Lit(7, 2f)), Step(Lit(0, 2f)) * 0.01f);
+        Assert.IsTrue(Lit(7, 14f).Where(l => LaidLight.Bright(l.first) > 0f).All(l => l.firstGroup == 3));
+    }
+
+    [Test]
     public void ASealedRoomSeesNoSkyAtAll()
     {
         var laid = new LaidLight(Tunnel(12f, true).Place());
