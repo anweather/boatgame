@@ -177,11 +177,14 @@ public class HollowChairTests
     }
 
     [Test]
-    public void SetDownNearTheWallAtTheEndTheySitNoMoreAndGiveItAway()
+    public void SetDownShortOfTheWallTheyGoAheadToItAndGiveItAwayWhereItStandsWhenTimeIsUp()
     {
-        var c = SetAt(HollowChair.SeatX - 3.4f, HollowChair.SeatZ, 4f, 5f, out _);
+        var c = SetAt(HollowChair.SeatX - 4.4f, HollowChair.SeatZ, 4f, 5f, out _);
         Assert.IsFalse(c.atWall);
-        for (int i = 0; i < 240; i++) c.Step(Dt, 22f, 17f, 0f, 13f);
+        for (int i = 0; i < 300; i++) c.Step(Dt, 22f, 17f, 0f, 13f);
+        Assert.AreEqual(ChairOld.Stands, c.old);
+        Assert.Less(Mathf.Abs(c.oldX - HollowChair.SeatX), 1.2f);
+        for (int i = 0; i < 240; i++) c.Step(Dt, 22f, 17f, 0f, 16.5f);
         Assert.AreEqual(ChairOld.Shows, c.old);
         Assert.AreEqual(ChairHand.Seat, c.Takes(c.x - 1f, c.z, Mathf.PI / 2f));
         Assert.IsTrue(c.given);

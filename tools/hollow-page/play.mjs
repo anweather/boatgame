@@ -1,4 +1,4 @@
-// Plays the chair's page a move at a time, as somebody at a screen would: `serve <port> [--size 960x540] [--friend] [--film <folder>] [--log <file>]` holds the page open; `<port> <picture> <moves...>` makes the moves (walk, run, back, left, right <seconds>, turn, look <degrees>, hand, jump, wait <seconds>, friend) and saves what is then on the screen, nothing else told; `<port> facts` says where things are, for tests alone; `<port> stop` ends it. A film keeps twelve pictures a second of all of it.
+// Plays the chair's page a move at a time, as somebody at a screen would: `serve <port> [--size 960x540] [--fine 2] [--friend] [--film <folder>] [--log <file>]` holds the page open; `<port> <picture> <moves...>` makes the moves (walk, run, back, left, right <seconds>, turn, look <degrees>, hand, jump, wait <seconds>, friend) and saves what is then on the screen, nothing else told; `<port> facts` says where things are, for tests alone; `<port> stop` ends it. A film keeps twelve pictures a second of all of it.
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -8,17 +8,17 @@ import { served } from '../walk-page/look.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2), taken = (n) => (args.includes(`--${n}`) ? args.splice(args.indexOf(`--${n}`), 2)[1] : undefined);
 
-export async function begun({ size = [960, 540], film = null, rate = 12, keeps = () => true } = {}) {
-  const { chromium } = createRequire(import.meta.url)('playwright'), site = await served(join(here, 'out-chair')), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), page = await browser.newPage({ viewport: { width: size[0], height: size[1] } }), said = [];
+export async function begun({ size = [960, 540], fine = 1, film = null, rate = 12, keeps = () => true } = {}) {
+  const { chromium } = createRequire(import.meta.url)('playwright'), site = await served(join(here, 'out-chair')), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), page = await browser.newPage({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: fine }), said = [];
   let filmed = 0, begins = 0;
   page.on('console', (m) => m.type() === 'error' && said.push(m.text()));
   page.on('pageerror', (e) => said.push(e.message));
   await page.goto(site.at);
   await page.waitForSelector('.ready', { timeout: 100000 }).catch(() => {});
   if (said.length) throw new Error(said.join('\n').slice(0, 3000));
-  await page.evaluate(async () => {
+  await page.evaluate(async (fine) => {
     const w = window.hollow, { frame } = await import('./main.js');
-    Object.assign(w.state, { scale: 1, walking: true, began: performance.now() - 60000 });
+    Object.assign(w.state, { scale: fine, walking: true, began: performance.now() - 60000 });
     document.body.classList.add('walking', 'still');
     document.head.insertAdjacentHTML('beforeend', '<style>.still #ring,.still #word{display:block!important}#first{display:none!important}</style>');
     w.runs = (seconds, keys, turns, looks) => {
@@ -40,7 +40,7 @@ export async function begun({ size = [960, 540], film = null, rate = 12, keeps =
       frame(0);
       frame(0);
     };
-  });
+  }, fine);
   if (film) mkdirSync(film, { recursive: true });
   const saves = async (to) => {
     await page.evaluate(() => window.hollow.shows());
@@ -96,7 +96,7 @@ export async function begun({ size = [960, 540], film = null, rate = 12, keeps =
 }
 
 async function serve(port) {
-  const size = (taken('size') ?? '960x540').split('x').map(Number), game = await begun({ size, film: taken('film') });
+  const size = (taken('size') ?? '960x540').split('x').map(Number), game = await begun({ size, fine: Number(taken('fine') ?? 1), film: taken('film') });
   const log = taken('log');
   if (args.includes('--friend')) await game.does('friend');
   let last = Promise.resolve();

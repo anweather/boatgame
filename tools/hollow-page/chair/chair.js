@@ -56,7 +56,8 @@ export class Chair {
     const { life, state } = this, named = (l) => life.folk.builds[l.build].name;
     this.rule = Rule.make(...Quay);
     this.old ??= this.figure((l) => l.old, 0.97);
-    this.me ??= this.figure((l) => /lake-hand/.test(named(l)));
+    const plain = life.folk.looks.find((l) => !l.own && l.build === 0);
+    this.me ??= new Figure(life.folk, 0, plain.wears);
     this.child ??= this.figure((l) => l.child);
     this.mate ??= this.figure((l) => /crystal|smith/.test(named(l)));
     this.old.share = 1;
@@ -118,6 +119,7 @@ export class Chair {
   }
 
   walks(dt, wish, other) {
+    this.moves = !!(wish[0] || wish[1]);
     const { rule, body, state } = this;
     if (rule.seated) {
       if ((wish[0] || wish[1]) && this.clock - this.sat > 1.2) {
@@ -239,12 +241,12 @@ export class Chair {
     this.clock += dt;
     this.hands = Math.max(0, this.hands - dt);
     if (state.walking && !state.boat) {
-      if (!rule.carried && !this.two && !rule.seated) this.keepsOff(false);
+      if (!rule.carried && !this.two && !rule.seated) this.keepsOff(!this.moves);
       rule.Step(dt, body.at[0], body.at[2], state.yaw, minutes);
     }
     const people = [this.poses(dt, minutes, eye)], up = rule.carried ? Lift : this.two ? 0.16 + 0.03 * Math.sin(this.clock * 11) * (0.3 + this.two.rule.sway) : 0, high = this.floor(rule.x, rule.z, body.at[1] + 1) ?? body.at[1];
     this.lifted = nearer(this.lifted ?? 0, up, dt * 9);
-    const by = rule.carried || this.two || !this.drawn ? 1 : Math.min(1, dt * 7);
+    const by = rule.carried || this.two || !this.drawn ? 1 : Math.min(1, dt * 3.5);
     this.drawn = this.drawn ? [nearer(this.drawn[0], rule.x, by), nearer(this.drawn[1], rule.z, by), this.drawn[2] + turn(this.drawn[2], rule.yaw) * by] : [rule.x, rule.z, rule.yaw];
     this.chairAt = { name: 'chair', at: [this.drawn[0], (rule.carried || this.two ? body.at[1] : high) + this.lifted, this.drawn[1]], yaw: this.drawn[2] };
     if (this.two) this.old.at[1] = this.chairAt.at[1];
