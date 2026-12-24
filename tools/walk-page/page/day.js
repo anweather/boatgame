@@ -70,7 +70,7 @@ void main() {
   float wisps = fbm(drift + 0.6 * fbm(drift * 2.0 - passes * 0.03)), thick = glory * smoothstep(0.02, -0.16, d.y) * smoothstep(0.12, 0.5, wisps + 0.42 * smoothstep(0.75, 0.97, facing));
   if (white > 0.0) {
     float runs = fbm(vec2(about * 4.0 - passes * 0.35, d.y * 7.0) + 0.7 * wisps);
-    colour = vec4(toned((skyMean * 1.1 + skyLight(vec3(0.0, 1.0, 0.0)) * 0.6) * (0.62 + 0.85 * runs)).rgb, white * clamp(0.3 + 0.8 * runs, 0.0, 0.8));
+    colour = vec4(toned((skyMean * 1.1 + skyLight(vec3(0.0, 1.0, 0.0)) * 0.6) * (0.62 + 0.85 * runs)).rgb, white * clamp(0.52 + 0.55 * runs, 0.0, 0.88));
     return;
   }
   if (thick < 0.003) discard;
@@ -118,7 +118,7 @@ vec4 parted(vec4 c, vec3 d) {
     vec2 p = d.xz * (k == 0 ? min(hit, down / -d.y) : down / -d.y), q = p - gap.xy, w = p + _WorldSpaceCameraPos.xz;
     float r = length(vec2(dot(q, gapWay.xy) / gap.z, dot(q, vec2(gapWay.y, -gapWay.x)) / gap.w));
     r += 0.75 * grain(w / 5200.0) + 0.42 * grain(w.yx / 1700.0 + 0.4) + 0.17 * grain(w / 780.0 + float(k) * 0.23);
-    float closed = smoothstep(gapWay.z - 0.24, gapWay.z + 0.07, r);
+    float closed = smoothstep(gapWay.z - 0.34, gapWay.z + 0.1, r);
     if (k == 0) first = closed;
     shut = max(shut, closed);
   }
@@ -169,7 +169,7 @@ export const withSail = (text) => {
   const lit = 'min(t, 60000.0) - length(to)';
   if (!text.includes(lit)) throw new Error('the clouds\' layer lights a flash another way now');
   const shines = 'float off = acos(clamp(dot(d, _SunDirection), -1.0, 1.0));\n  seen *= 1.0 + 1.6 * exp(-off * 26.0) + 0.45 * exp(-off * 7.0);\n  ';
-  return text.replace(first, shines + first).replace(lit, 'min(t, length(to)) - length(to)').replace(dark, blue).replace(edge, 'soft = 45.0 + 0.012 * u;').replace(own, `${own}\n    c.rgb = mix(c.rgb, dot(c.rgb, vec3(0.3, 0.5, 0.2)) * vec3(0.94, 1.0, 1.14), silver);`).replace(twice, 'vec3 above = normalize(look + 0.1 * _CloudViewUp);\n  float discs = 1.0 - smoothstep(0.02, 0.075, acos(clamp(max(dot(above, _SunDirection), dot(above, moonWay)), -1.0, 1.0)));\n  vec2 beside = vec2(uv.x > 0.5 ? -0.075 : 0.075, 0.05) / _CloudViewTan;\n  if (rim > 0.0) seen = mix(seen, mix(texture(sky, uv + vec2(0.0, 0.05 / _CloudViewTan.y)).rgb, texture(sky, uv + beside).rgb, discs), (1.0 - smoothstep(0.2, 0.8, thick) * smoothstep(26000.0, 18000.0, t) * min(tower.w, 1.0) * smoothstep(tower.z, tower.z + 0.012, dot(normalize(d.xz), tower.xy)) * max(tower.w - 1.0, smoothstep(0.012, 0.04, d.y + dip))) * rim * ').replace(from, Sees).replace(ends, `seen = sailed(seen, d, t);\n  ${ends}`);
+  return text.replace(first, shines + first).replace(lit, 'min(t, length(to)) - length(to)').replace(dark, blue).replace(edge, 'soft = 60.0 + 0.026 * u;').replace(own, `${own}\n    c.rgb = mix(c.rgb, dot(c.rgb, vec3(0.3, 0.5, 0.2)) * vec3(0.94, 1.0, 1.14), silver);`).replace(twice, 'vec3 above = normalize(look + 0.1 * _CloudViewUp);\n  float discs = 1.0 - smoothstep(0.02, 0.075, acos(clamp(max(dot(above, _SunDirection), dot(above, moonWay)), -1.0, 1.0)));\n  vec2 beside = vec2(uv.x > 0.5 ? -0.075 : 0.075, 0.05) / _CloudViewTan;\n  if (rim > 0.0) seen = mix(seen, mix(texture(sky, uv + vec2(0.0, 0.05 / _CloudViewTan.y)).rgb, texture(sky, uv + beside).rgb, discs), (1.0 - smoothstep(0.2, 0.8, thick) * smoothstep(26000.0, 18000.0, t) * min(tower.w, 1.0) * smoothstep(tower.z, tower.z + 0.012, dot(normalize(d.xz), tower.xy)) * max(tower.w - 1.0, smoothstep(0.012, 0.04, d.y + dip))) * rim * ').replace(from, Sees).replace(ends, `seen = sailed(seen, d, t);\n  ${ends}`);
 };
 
 function benchMade(floor) {
@@ -410,6 +410,12 @@ export class Day {
     told(gl, this.near, { ...all, glory: this.plan.glory, white: this.plan.white, passes: this.plan.s });
     gl.bindVertexArray(this.empty);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (this.plan.white > 0) {
+      gl.disable(gl.DEPTH_TEST);
+      told(gl, this.near, { white: 0.6 * this.plan.white });
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.enable(gl.DEPTH_TEST);
+    }
     gl.bindVertexArray(null);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
