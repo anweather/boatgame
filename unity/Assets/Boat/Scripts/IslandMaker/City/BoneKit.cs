@@ -1,5 +1,3 @@
-using UnityEngine;
-
 // The bone city on the whalefall (C31, C36; the design's A.4), built without wood: rib arches frame every roof, vertebrae are its footings and stools, baleen its screens and shutters, dried kelp its thatch laid to the ground, beach rye its mats, grey shingle its floors. This file is its catalog: every kind of building, piece of furniture and thing before a house, each with its size, what it is for and what it tells, and the method that makes it, which stands in the BoneCity file named for it.
 public static class BoneKit
 {

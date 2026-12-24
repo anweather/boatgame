@@ -114,7 +114,7 @@ public static class BoneTownSums
             house = h;
             home = BoneHomes.Of(h.name);
             var at = h.Door + h.Front * 0.6f;
-            water = BoneTownWorks.Water.Min(w => Walk(at, w));
+            water = BoneTownPlaces.Water.Min(w => Walk(at, w));
             green = Greens.Min(g => Walk(at, g));
             market = Walk(at, BoneLandingWays.MarketPlace.at);
             work = Vector2.Distance(WorkOf(h), h.Door) < 0.1f ? 0f : Walk(at, WorkOf(h));
@@ -148,7 +148,7 @@ public static class BoneTownSums
             switch (hour)
             {
                 case BoneHour.Dawn:
-                    Go(door, Closest(door, BoneTownWorks.Water), 1);
+                    Go(door, Closest(door, BoneTownPlaces.Water), 1);
                     if (away) Go(door, WorkOf(h), home.grown);
                     break;
                 case BoneHour.Noon:
@@ -230,7 +230,7 @@ public static class BoneTownSums
             {
                 var p = w.At(s, out _, out float h);
                 var eye = new Vector3(p.x, h + 1.6f, p.y);
-                if (Sees(eye, new Vector3(247f, 54f, 92f), "") || Sees(eye, new Vector3(BoneLandingWays.SkullFloor.at.x, BoneLandingWays.SkullFloorAt + 14f, BoneLandingWays.SkullFloor.at.y), "the Old One's skull") || Sees(eye, new Vector3(BoneTownWorks.SeaGateX, BoneTownWorks.SeaGateHigh, BoneTownWorks.SeaGateZ), "")) seen++;
+                if (Sees(eye, new Vector3(247f, 54f, 92f), "") || Sees(eye, new Vector3(BoneLandingWays.SkullFloor.at.x, BoneLandingWays.SkullFloorAt + 14f, BoneLandingWays.SkullFloor.at.y), "the Old One's skull") || Sees(eye, new Vector3(BoneTownQuay.SeaGateX, BoneTownQuay.SeaGateHigh, BoneTownQuay.SeaGateZ), "")) seen++;
             }
         return seen / (float)all;
     }
