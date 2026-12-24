@@ -831,6 +831,7 @@ IslandMaker/Sights.cs
 IslandMaker/SiteGround.cs
 IslandMaker/Sites.cs
 IslandMaker/Spires/SpireBlade.cs
+IslandMaker/Spires/SpireClimb.cs
 IslandMaker/Spires/SpireFinds.cs
 IslandMaker/Spires/SpireIsle.cs
 IslandMaker/Spires/SpireLand.cs

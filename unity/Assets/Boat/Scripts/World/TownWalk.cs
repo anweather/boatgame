@@ -9,7 +9,13 @@ public static class TownWalk
 
     public static System.Func<Vector3, System.Collections.Generic.IReadOnlyList<ClimbLine>> Ladders;
 
-    public static System.Collections.Generic.IReadOnlyList<ClimbLine> LaddersNear(Vector3 place) => Ladders?.Invoke(place) ?? System.Array.Empty<ClimbLine>();
+    public static System.Collections.Generic.IReadOnlyList<ClimbLine> LaddersNear(Vector3 place)
+    {
+        if (Ladders == null) return System.Array.Empty<ClimbLine>();
+        foreach (var said in Ladders.GetInvocationList())
+            if (((System.Func<Vector3, System.Collections.Generic.IReadOnlyList<ClimbLine>>)said)(place) is { Count: > 0 } near) return near;
+        return System.Array.Empty<ClimbLine>();
+    }
 
     public readonly struct Rest
     {

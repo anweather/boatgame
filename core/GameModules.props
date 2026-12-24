@@ -1326,6 +1326,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityYard.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityYardHomes.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireBlade.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireClimb.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireFinds.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireIsle.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Spires/SpireLand.cs"                      Module="islandmaker" />

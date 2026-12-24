@@ -23,7 +23,7 @@ public partial class Sailor
             Stride.Settled();
             Swimming = false;
             Under = 0f;
-            yaw = SailorDeeds.Faced(ladder.On.faces);
+            yaw = SailorDeeds.Faced(ladder.Faces);
         }
         var how = ladder.Climbs(move.y, pitch, HandsFull, jumped, dt);
         at = ladder.Onto(how);

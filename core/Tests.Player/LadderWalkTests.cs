@@ -23,7 +23,7 @@ public class LadderWalkTests
         {
             how = w.Climbs(forward, pitch, full, false, Dt);
             if (how != LadderWalk.Left.No) return how;
-            Assert.Less(seconds, 60f);
+            Assert.Less(seconds, 120f);
         }
     }
 
@@ -108,5 +108,31 @@ public class LadderWalkTests
             Assert.AreEqual(LadderWalk.Left.AtHead, Until(w, 1f, 0f, 1, out _), $"ladder {i}");
             Assert.AreEqual(ShipClimb.ToTheNest(i) ? ShipClimb.StepOffAtHead(i) : ShipClimb.FeetAt(i, ShipClimb.Top(i)), w.Onto(LadderWalk.Left.AtHead));
         }
+    }
+
+    static readonly ClimbLine Gap = ClimbLine.Over(new Vector3(0f, 12.05f, 0f), new Vector3(0f, 9.05f, 40f), 0.11f, new Vector3(0f, 10f, 0f), new Vector3(0f, 7f, 40f));
+
+    [Test]
+    public void ARopeOverAGapIsGoneHandOverHandFromEitherEnd()
+    {
+        foreach (bool back in new[] { false, true })
+        {
+            var w = Taken(Gap, back ? Gap.past : Gap.before, back ? Vector3.back : Vector3.forward);
+            Assert.IsTrue(w.Climbing);
+            Assert.Greater(Vector3.Dot(w.Faces, back ? Vector3.back : Vector3.forward), 0.99f);
+            Assert.AreEqual(back ? LadderWalk.Left.AtFoot : LadderWalk.Left.AtHead, Until(w, 1f, 50f, 0, out float seconds), "looking down does not turn one round");
+            Assert.Greater(seconds, 30f);
+        }
+        var half = Taken(Gap, Gap.before, Vector3.forward);
+        for (int k = 0; k < 600; k++) half.Climbs(1f, 0f, 0, false, Dt);
+        Assert.Less(Gap.FeetAt(half.At).y, Mathf.Lerp(10f, 7f, half.At / Gap.Length) - 1f, "it does not sag");
+        Assert.AreEqual(LadderWalk.Left.LetGo, half.Climbs(1f, 0f, 1, false, Dt), "with a thing in one hand");
+    }
+
+    [Test]
+    public void ARopeOverAGapIsNotTakenWithAHandFullNorByWalkingPast()
+    {
+        Assert.IsFalse(Taken(Gap, Gap.before, Vector3.forward, 1).Climbing);
+        Assert.IsFalse(Taken(Gap, Gap.before, Vector3.right).Climbing);
     }
 }

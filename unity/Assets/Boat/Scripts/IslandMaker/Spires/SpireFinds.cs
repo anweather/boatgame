@@ -1,11 +1,11 @@
 using System;
 using UnityEngine;
 
-// What one finds on an island of spires (brief 427), laid as a settlement plan of pieces like any small place, in metres round the island's middle: a rag on a stick and an old fire ring at the landing; on the saddle a flat stone one can sit on, an arrow and three strokes cut in it by somebody, pointing the way the next island lies; on a small one a stone tied with a rag at the end of the way, behind the highest needle; on a middle one the rope that hangs down a needle and over to the next, and there a nest with a spar in it that no tree here grew. The great one has its city, of which the sea shows one lamp.
+// What one finds on an island of spires (brief 427), laid as a settlement plan of pieces like any small place, in metres round the island's middle: a rag on a stick and an old fire ring at the landing; on the saddle a flat stone one can sit on, an arrow and three strokes cut in it by somebody, pointing the way the next island lies; on a small one a stone tied with a rag at the end of the way, behind the highest needle; on a middle one the rope that hangs down a needle and over to the next, and there a nest with a spar in it that no tree here grew; both are climbed (SpireClimb), and from the nest one sees an arrow of pale stones that points to the island with the city. The great one has its city, of which the sea shows one lamp.
 public static class SpireFinds
 {
-    public const string Fire = "an old fire ring", Pointer = "the stone that points", Rope = "the rope between two needles", Nest = "the nest with the spar", Tied = "a stone tied with a rag";
-    public const float SlabLong = 1.5f, SlabWide = 0.85f, SlabHigh = 0.46f, RopeThick = 0.05f, NestWide = 2.1f, SparLong = 9.5f, HandHigh = 1.1f, ClearRound = 9f, GapHalf = 5f, GapWidens = 0.1f, GapLongest = 190f, Crowns = 22f, LampOver = 2.6f, LampClear = 4000f;
+    public const string Fire = "an old fire ring", Pointer = "the stone that points", Rope = "the rope between two needles", Nest = "the nest with the spar", Tied = "a stone tied with a rag", Perch = "the perch on the needle", Arrow = "the arrow of pale stones";
+    public const float SlabLong = 1.5f, SlabWide = 0.85f, SlabHigh = 0.46f, RopeThick = 0.05f, NestWide = 2.1f, SparLong = 9.5f, ClearRound = 9f, GapHalf = 5f, GapWidens = 0.1f, GapLongest = 190f, Crowns = 22f, LampOver = 2.6f, LampClear = 4000f;
     static readonly string[] Rags = { CityLooks.FlameDeep, CityLooks.Linen, CityLooks.FlaxBlue };
 
     public static Vector2 StoneAt(SpireIsle isle)
@@ -56,6 +56,14 @@ public static class SpireFinds
         if (isle.rope != null)
             for (float s = 0f; s < 1f; s += 0.2f) yield return (Vector2.Lerp(Flat(isle.way.Top), Flat(isle.rope.far), s), ClearRound + 3f);
         foreach (var f in Gap(isle, stone, IslandShape.Compass(toward), 0f)) yield return f;
+        if (isle.climb?.arrow is { } laid)
+        {
+            yield return (laid, SpireClimb.ArrowClear);
+            var nest = isle.climb.nest;
+            var toArrow = laid - Flat(nest);
+            for (float s = 0.05f; s < 1f; s += 0.08f)
+                if (isle.Land(Flat(nest) + toArrow * s) + Crowns > Mathf.Lerp(nest.y, isle.Land(laid), s)) yield return (Flat(nest) + toArrow * s, Mathf.Lerp(5f, SpireClimb.ArrowClear, s));
+        }
         if (isle.way.browAt < 0) yield break;
         var brow = isle.way.Brow(isle);
         var down = isle.RaftLies - brow;
@@ -63,7 +71,7 @@ public static class SpireFinds
         foreach (var f in Gap(isle, brow, down.normalized, isle.Land(brow) / down.magnitude)) yield return f;
     }
 
-    public static SettlementPlan Of(SpireIsle isle, float toward, Func<Vector2, float> height)
+    public static SettlementPlan Of(SpireIsle isle, float toward, Func<Vector2, float> height, float city = 0f)
     {
         var plan = new SettlementPlan("spires-" + isle.seed);
         int seed = isle.seed % 1000;
@@ -85,7 +93,13 @@ public static class SpireFinds
             return plan;
         }
         var rope = isle.rope;
-        Piece(Rope, end, (r, on) => Hanging(r, on, rope, end, seed));
+        var climb = isle.climb;
+        Vector2 out_ = rope.Flat.normalized;
+        Piece(Rope, end, (r, _) => Hanging(r, climb, new Vector3(end.x, 0f, end.y), seed));
+        Piece(Perch, Flat(climb.perch), (r, _) => PerchLaid(r, new Vector3(0f, climb.perch.y, 0f), new Vector3(out_.x, 0f, out_.y), seed));
+        plan.decks.Add((new[] { Flat(climb.perch) - out_ * SpireClimb.PerchHalf, Flat(climb.perch) + out_ * SpireClimb.PerchHalf }, SpireClimb.PerchHalf, new[] { climb.perch.y, climb.perch.y }));
+        plan.decks.Add((new[] { Flat(climb.nest) - out_ * SpireClimb.NestHalf, Flat(climb.nest) + out_ * SpireClimb.NestHalf }, SpireClimb.NestHalf, new[] { climb.nest.y, climb.nest.y }));
+        if (climb.arrow is { } laid) Piece(Arrow, laid, (r, on) => ArrowLaid(r, on, laid, city, seed));
         Piece(Nest, Flat(rope.far), (r, _) => NestLaid(r, new Vector3(0f, rope.far.y, 0f), Bearing(-rope.Flat), seed));
         return plan;
     }
@@ -122,26 +136,52 @@ public static class SpireFinds
         }
     }
 
-    static void Hanging(KitRecipe r, Func<float, float, float, Vector3> on, SpireRope rope, Vector2 end, int seed)
+    static void Hanging(KitRecipe r, SpireClimb climb, Vector3 from, int seed)
     {
         r.Begin(KitPart.Post, CityLooks.OldRope);
         var g = new Grown(r);
-        var from = new Vector3(end.x, 0f, end.y);
         const int parts = 40;
         var over = new Vector3[parts + 1];
-        for (int k = 0; k <= parts; k++) over[k] = rope.At(k / (float)parts) - from;
+        for (int k = 0; k <= parts; k++) over[k] = climb.over.On(climb.over.Length * k / parts) - from;
         g.Tube(over, _ => RopeThick, 6, (_, _) => CityLooks.OldRope);
-        Vector3 peg = rope.near - from, hand = on(end.x, end.y, HandHigh), away = new Vector3(rope.Flat.x, 0f, rope.Flat.y).normalized;
-        var down = new Vector3[13];
-        for (int k = 0; k <= 12; k++)
-        {
-            float t = k / 12f;
-            down[k] = Vector3.Lerp(peg, hand, t) + away * (0.35f * Mathf.Sin(Mathf.PI * t) + 0.06f * Mathf.Sin(9f * t + seed));
-        }
+        Vector3 head = climb.over.foot - from, foot = climb.up.foot - from + Vector3.up * 0.25f, lip = climb.up.head - from + Vector3.up * 0.1f;
+        var down = new Vector3[17];
+        for (int k = 0; k <= 16; k++) down[k] = Vector3.Lerp(lip, foot, k / 16f) + climb.up.Side * (0.05f * Mathf.Sin(5f * k + seed));
         g.Tube(down, _ => RopeThick * 0.8f, 6, (_, _) => CityLooks.OldRope);
-        HomeParts.Bar(r, CityLooks.GreyLog, peg - away * 1.2f, peg + away * 0.7f + Vector3.up * 0.25f, 0.2f);
-        r.Add(SolidShape.Round, CityLooks.OldRope, peg + away * 0.25f + Vector3.up * 0.07f, new Vector3(0.36f, 0.3f, 0.36f), Quaternion.LookRotation(Vector3.up, away));
-        HomeParts.Ball(r, CityLooks.OldRope, hand, new Vector3(0.24f, 0.3f, 0.24f));
+        for (float d = 1f; d < climb.up.Length - 0.5f; d += 1.4f) HomeParts.Ball(r, CityLooks.OldRope, Vector3.Lerp(foot, lip, d / climb.up.Length), new Vector3(0.17f, 0.15f, 0.17f));
+        HomeParts.Bar(r, CityLooks.OldRope, lip, head, RopeThick * 1.6f);
+    }
+
+    static void PerchLaid(KitRecipe r, Vector3 top, Vector3 away, int seed)
+    {
+        r.Begin(KitPart.Plank, CityLooks.Drift);
+        var side = new Vector3(away.z, 0f, -away.x);
+        var turn = Quaternion.LookRotation(away, Vector3.up);
+        for (int k = 0; k < 6; k++) r.Add(SolidShape.Box, k % 2 == 0 ? CityLooks.Drift : CityLooks.HullBleached, top + side * (-0.84f + 0.336f * k) + Vector3.down * 0.035f + away * (0.08f * (HomeParts.U(seed, k, 9381) - 0.5f)), new Vector3(0.31f, 0.07f, 2f * SpireClimb.PerchHalf), turn);
+        foreach (float s in new[] { -0.7f, 0.7f })
+        {
+            HomeParts.Bar(r, CityLooks.GreyLog, top + side * s - away * 2.6f + Vector3.down * 0.16f, top + side * s + away * 0.95f + Vector3.down * 0.16f, 0.18f);
+            HomeParts.Bar(r, CityLooks.GreyLog, top + side * s - away * 1.7f + Vector3.down * 2.2f, top + side * s + away * 0.8f + Vector3.down * 0.2f, 0.14f);
+        }
+        HomeParts.Bar(r, CityLooks.GreyLog, top + away * 0.05f + Vector3.up * (ClimbLine.HangsUnder + 0.1f) - away * 2.4f, top + away * 0.1f + Vector3.up * ClimbLine.HangsUnder, 0.2f);
+    }
+
+    static void ArrowLaid(KitRecipe r, Func<float, float, float, Vector3> on, Vector2 at, float toward, int seed)
+    {
+        r.Begin(KitPart.Tub, CityLooks.Coral);
+        Vector2 way = IslandShape.Compass(toward), side = new(way.y, -way.x);
+        void Laid(Vector2 a, Vector2 b, int salt)
+        {
+            int n = Mathf.CeilToInt((b - a).magnitude / 0.62f);
+            for (int k = 0; k <= n; k++)
+            {
+                var p = at + Vector2.Lerp(a, b, k / (float)n) + 0.16f * new Vector2(HomeParts.U(seed, k, salt) - 0.5f, HomeParts.U(seed, k, salt + 1) - 0.5f);
+                HomeParts.Stone(r, on(p.x, p.y, 0.1f), new Vector3(0.5f, 0.3f, 0.44f), 70f * k, seed + k + salt, k % 4 == 0 ? CityLooks.OldCoral : CityLooks.Coral);
+            }
+        }
+        float half = 0.5f * SpireClimb.ArrowLong;
+        foreach (float s in new[] { -0.45f, 0.45f }) Laid(way * -half + side * s, way * (half - 0.8f) + side * s, 9385);
+        foreach (float s in new[] { -1f, 1f }) Laid(way * half, way * (half - 5.5f) + side * (5f * s), 9387);
     }
 
     static void NestLaid(KitRecipe r, Vector3 top, float faces, int seed)
@@ -164,6 +204,7 @@ public static class SpireFinds
         Vector3 way = HomeParts.Way(faces + 28f), butt = top - way * (SparLong * 0.36f) + Vector3.up * 0.05f, tip = top + way * (SparLong * 0.64f) + Vector3.up * 2.1f;
         HomeParts.Bar(r, CityLooks.HullBleached, butt, tip, 0.3f);
         for (int k = 0; k < 3; k++) r.Add(SolidShape.Round, CityLooks.OldRed, Vector3.Lerp(butt, tip, 0.8f + 0.035f * k), new Vector3(0.34f, 0.07f, 0.34f), Quaternion.FromToRotation(Vector3.up, tip - butt));
+        HomeParts.Bar(r, CityLooks.GreyLog, top - HomeParts.Way(faces + 180f) * 0.8f + Vector3.down * 1.4f, top - HomeParts.Way(faces + 180f) * 0.55f + Vector3.up * (ClimbLine.HangsUnder + 0.1f), 0.16f);
         TrailPieces.Cloth(new Grown(r), Vector3.Lerp(butt, tip, 0.93f), HomeParts.Way(faces + 100f), 1.7f, 0.5f, CityLooks.OldSail, seed);
     }
 

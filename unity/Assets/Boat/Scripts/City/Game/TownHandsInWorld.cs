@@ -60,7 +60,7 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
         var to = transform.position;
         ladders = town.hands.ladders.Where(l => l.Climbed).Select(l => l.Line.Moved(Quaternion.identity, to)).ToArray();
         rests = town.hands.seats.Where(s => s.Free).Select(s => new TownWalk.Rest(s.at + to, s.facing, s.Lying, s.takes)).ToArray();
-        TownWalk.Ladders = LaddersBy;
+        TownWalk.Ladders += LaddersBy;
         TownWalk.Rests = RestsBy;
         foreach (var k in Shared.DoorsKept.Take(Middle)) doors.Told(k.doorway, k.open, k.under);
         Debug.Log($"TOWN HANDS {ladders.Length} ladders, {leaves.Count(l => l != null)} doors, {rests.Length} seats and beds, {struck.sounds.Count} that sound, {goods.Count(g => g != null)} to take");
@@ -68,7 +68,7 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
 
     void OnDestroy()
     {
-        if (TownWalk.Ladders == LaddersBy) TownWalk.Ladders = null;
+        TownWalk.Ladders -= LaddersBy;
         if (TownWalk.Rests == RestsBy) TownWalk.Rests = null;
         if (Shared.Doors == (ISharedDoors)this) Shared.Doors = Alive(before) ? before : null;
         foreach (var m in made) Destroy(m);

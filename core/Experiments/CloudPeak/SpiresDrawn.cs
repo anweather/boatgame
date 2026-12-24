@@ -255,6 +255,14 @@ public sealed class SpiresDrawn
             var brow = Up(isle.way.browAt < 0 ? new Vector2(isle.way.Top.x, isle.way.Top.z) : isle.way.Brow(isle));
             return (brow, raft + Vector3.up * 0.12f * (brow - raft).magnitude);
         }
+        if (where < -4.5f)
+        {
+            var eye = isle.climb.nest + Vector3.up * 1.65f;
+            var laid = isle.climb.arrow ?? new Vector2(isle.way.Saddle.x, isle.way.Saddle.z);
+            var on = new Vector3(laid.x, High(laid.x, laid.y), laid.y);
+            var ahead = new Vector3(on.x - eye.x, 0f, on.z - eye.z).normalized;
+            return (eye + ahead * 0.9f, on + Vector3.up * 0.12f * (eye - on).magnitude);
+        }
         if (where > -3.5f) return (Up(stone - toward * 4.2f), Up(stone + toward * 30f) + Vector3.down * 4f);
         var end = new Vector2(isle.way.Top.x, isle.way.Top.z);
         if (isle.rope == null) return (Up(end), new Vector3(isle.Tallest.blades[0].heart.x, isle.Tallest.top * 0.5f, isle.Tallest.blades[0].heart.y));
@@ -365,7 +373,7 @@ public sealed class SpiresDrawn
             {
                 var p = new Vector2((i + 0.5f) * cell - isle.half, (j + 0.5f) * cell - isle.half);
                 float h = High(p.x, p.y), wood = Wood(p, h), slope = Slope(p);
-                var c = Color.Lerp(new Color(0.15f, 0.145f, 0.06f), new Color(0.06f, 0.1f, 0.03f), wood) * (1f + 0.3f * PeakRock.Noise(p.x / 60f, 0f, p.y / 60f, 33));
+                var c = Color.Lerp(new Color(0.15f, 0.145f, 0.06f), new Color(0.095f, 0.152f, 0.039f), wood) * (1f + 0.3f * PeakRock.Noise(p.x / 60f, 0f, p.y / 60f, 33));
                 c = Color.Lerp(c, new Color(0.23f, 0.17f, 0.1f), 0.85f * Trodden(p));
                 if (h < 2.2f) c = new Color(0.3f, 0.25f, 0.17f);
                 int k = (j * Cells + i) * 4;

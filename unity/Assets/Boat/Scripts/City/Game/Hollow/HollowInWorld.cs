@@ -104,7 +104,7 @@ public sealed class HollowInWorld : MonoBehaviour
         transform.position = Middle;
         TownWalk.Here = Within;
         TownWalk.Ground = Under;
-        TownWalk.Ladders = Ladders;
+        TownWalk.Ladders += Ladders;
     }
 
     void OnDestroy()
@@ -114,7 +114,7 @@ public sealed class HollowInWorld : MonoBehaviour
         TownInEarshot.Gone(heard);
         TownWalk.Here = null;
         TownWalk.Ground = null;
-        TownWalk.Ladders = null;
+        TownWalk.Ladders -= Ladders;
         CanopyLight.Burn(0f, 0f, Color.black, 0f);
         DarkPlaces.Take(this);
     }

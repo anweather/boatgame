@@ -12,6 +12,7 @@ public sealed class SpireIslesHanded : ISpiresStood
         readonly System.Lazy<MadeGround> ground;
         readonly System.Lazy<float> toward;
         public List<FarIsle> others = new();
+        public Vector2? city;
 
         public Isle(SpirePlace place)
         {
@@ -29,6 +30,8 @@ public sealed class SpireIslesHanded : ISpiresStood
 
         public float Toward => toward.Value;
         public bool Sees { get; private set; }
+
+        float CityLies => Shape.climb?.arrow is { } laid && city is { } c ? IslandShape.Bearing(World.Offset(place.centre + laid, c)) : 0f;
 
         float PointsTo()
         {
@@ -48,7 +51,7 @@ public sealed class SpireIslesHanded : ISpiresStood
             return IslandShape.Bearing(World.Offset(from, others.OrderBy(o => World.Distance(from, o.centre)).First().centre));
         }
 
-        public SettlementPlan Finds(System.Func<Vector2, float> height) => SpireFinds.Of(Shape, Toward, height);
+        public SettlementPlan Finds(System.Func<Vector2, float> height) => SpireFinds.Of(Shape, Toward, height, CityLies);
 
         void KeepTheWay(PlantedIsland planted)
         {
@@ -91,6 +94,7 @@ public sealed class SpireIslesHanded : ISpiresStood
             var sites = WorldSites.Make(worldSeed, placed);
             var all = SpirePlaces.Of(worldSeed, placed, sites, kept, great).ConvertAll(p => new Isle(p));
             var ordinary = placed.ConvertAll(p => FarIsle.Of(p, sites));
+            foreach (var isle in all) isle.city = all.Find(o => o.place.size == SpireSize.Great)?.place.centre;
             foreach (var isle in all) isle.others = ordinary.Concat(all.Where(o => o != isle).Select(o => new FarIsle { centre = o.place.centre, reach = SpireNumbers.Of(o.place.size).Reach(SpireNumbers.Of(o.place.size).lowest), top = SpireNumbers.Of(o.place.size).lowest, name = "an island of spires" })).ToList();
             foreach (var isle in all) Told?.Invoke(worldSeed, isle);
             return made[worldSeed] = all;
