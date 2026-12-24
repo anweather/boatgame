@@ -9,8 +9,8 @@ using UnityEngine;
 
 public sealed class DoorLight
 {
-    const int FarFaces = 19500, CoarseFaces = 31500, MostFaces = 4800;
-    const float FeetError = 0.2f, ColumnsError = 0.23f, CoastError = 0.15f, CoastNear = 5f, CoastFar = 1.9f, TangleEased = 3f, MostError = 0.6f, UnderFoot = 18f, UnderFootEased = 0.35f, StubsUnder = 14f;
+    const int FarFaces = 19500, CoarseFaces = 31500, MostFaces = 4100;
+    const float FeetError = 0.2f, ColumnsError = 0.23f, CoastError = 0.15f, CoastNear = 6.4f, CoastFar = 1.9f, TangleEased = 3f, MostError = 0.6f, UnderFoot = 18f, UnderFootEased = 0.35f, StubsUnder = 14f;
 
     readonly (Vector3[] at, int[] tris) feet;
     readonly byte[] feetLook;
@@ -366,6 +366,24 @@ public sealed class DoorLight
         return cubes;
     }
 
+    public static void Scars(BinaryWriter w, IReadOnlyList<FreshScar> scars)
+    {
+        w.Write((byte)scars.Count);
+        foreach (var f in scars)
+        {
+            w.Write(f.key);
+            foreach (var v in new[] { f.middle, f.foot, f.outward })
+            {
+                w.Write(v.x);
+                w.Write(v.y);
+                w.Write(v.z);
+            }
+            w.Write(f.wide);
+            w.Write(f.tall);
+            w.Write(f.deep);
+        }
+    }
+
     public byte[] Packed(DoorBig big, IEnumerable<RockPiece> stones, IReadOnlyList<FreshScar> scars)
     {
         using var all = new MemoryStream();
@@ -435,20 +453,7 @@ public sealed class DoorLight
                 bool rocky = big.rocky[k] > 2f;
                 w.Write(rocky || !DoorBig.ByAStack(DoorBig.At(k % DoorBig.Side, k / DoorBig.Side)) && Mathf.Abs(big.now[k] - big.was[k]) > 0.05f ? (ushort)(Mathf.Clamp(Mathf.RoundToInt((DoorFallCarved.Tucked(big, k) + 60f) * 64f), 1, 32767) << 1 | (rocky ? 1 : 0)) : (ushort)0);
             }
-            w.Write((byte)scars.Count);
-            foreach (var f in scars)
-            {
-                w.Write(f.key);
-                foreach (var v in new[] { f.middle, f.foot, f.outward })
-                {
-                    w.Write(v.x);
-                    w.Write(v.y);
-                    w.Write(v.z);
-                }
-                w.Write(f.wide);
-                w.Write(f.tall);
-                w.Write(f.deep);
-            }
+            Scars(w, scars);
         }
         using var small = new MemoryStream();
         using (var z = new DeflateStream(small, CompressionLevel.SmallestSize, true)) z.Write(all.GetBuffer(), 0, (int)all.Length);

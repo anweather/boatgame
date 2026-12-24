@@ -1012,7 +1012,7 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
   (`LandPlan/ScarFalls`, `Meteor/ScarsInPlay`). Home's three are the same in every world. Views `tools/views/near/1661-scars-views.txt`; pictures and
   numbers `docs/research/experiments/1661-old-scars/`.
 - **The Evening Door** goes through the same step: ring cubes in blocks of eight at the two coarser skins, 0.3 m within 300 m (columns 570), 5 cm
-  within 90; feet's own skin with the big stones solid from the start; loose stones by `Graphics.RenderMeshInstanced`, each growing in; its far shape
+  within 90 (away from the arch 68); feet's own skin with the big stones solid from the start; loose stones by `Graphics.RenderMeshInstanced`, each growing in; its far shape
   (`Land/DoorFar`, `IslandFar.Own`) has the arch open. Views `tools/views/near/e1660-door-rock-views.txt`. Tests `DoorCliffsTests`, `RockFadeTests`, `DoorRaisedTests`.
 - **Seams:** a curtain slants past each chunk's edge into the stone, and behind the finer skins lies the core, so a pinhole shows dark rock.
 - **Feet:** `Islands.HeightAt` and `GroundBelow` read the broken top; when a new solid takes over under the player, `CliffFeet.Freed` lifts them out of

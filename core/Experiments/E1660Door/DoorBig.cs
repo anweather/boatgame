@@ -58,7 +58,7 @@ public sealed class DoorBig
     }
 
     const int HornReach = 5;
-    const float HornFrom = 70f, HornLeft = 3f;
+    const float HornFrom = 70f, HornLeft = 3f, ClearOfWays = 14f;
 
     void Blunt()
     {
@@ -67,7 +67,7 @@ public sealed class DoorBig
         for (int k = 0; k < now.Length; k++)
         {
             var p = At(k % Side, k / Side);
-            if (opened[k] > HornFrom && !Arch(p) && !ByAStack(p)) now[k] = Mathf.Min(now[k], opened[k] + HornLeft);
+            if (opened[k] > HornFrom && !Arch(p) && !ByAStack(p)) now[k] = Mathf.Min(now[k], opened[k] + HornLeft + 3f * Mathf.Max(0f, ClearOfWays - kept[k]));
         }
     }
 

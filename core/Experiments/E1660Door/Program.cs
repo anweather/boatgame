@@ -72,9 +72,10 @@ public static class E1660Program
         {
             var own = new DoorPiece[tiles.Count];
             var bare = new DoorPiece[tiles.Count];
-            Parallel.For(0, 2 * tiles.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, k => (k % 2 == 0 ? own : bare)[k / 2] = bake.Kept(args[1], tiles[k / 2].i, tiles[k / 2].j, step, false, k % 2 == 1));
+            var broadly = new DoorPiece[tiles.Count];
+            Parallel.For(0, 3 * tiles.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, k => new[] { own, bare, broadly }[k % 3][k / 3] = bake.Kept(args[1], tiles[k / 3].i, tiles[k / 3].j, step, false, k % 3 > 0, k % 3 == 2));
             Say($"skinned, {own.Sum(p => (long)p.look.Length)} triangles");
-            var fresh = DoorRock.Of(new DoorLight(own, bare, Say).Packed(field.big, new List<RockPiece>()));
+            var fresh = DoorRock.Of(new DoorLight(own, bare, broadly, Say).Packed(field.big, new List<RockPiece>(), bake.scars.found.all));
             File.WriteAllBytes(Path.Combine(args[3], DoorRock.FileName), DoorGraft.Set(DoorRock.Read(args[4]), fresh, tiles));
             return 0;
         }
