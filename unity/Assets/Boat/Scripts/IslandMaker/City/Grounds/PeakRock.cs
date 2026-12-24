@@ -139,7 +139,7 @@ public static class PeakRock
         float south = p.z - Keyed(p.x) - lean, west = p.x - WestAt - 0.9f * lean - 0.02f * (p.z - 100f);
         if (Mathf.Abs(south) < 16f || Mathf.Abs(p.y - 14f) > 60f) south += Broken(p.x, p.y, p.z, plain) * calm;
         if (Mathf.Abs(west) < 16f || Mathf.Abs(p.y - 14f) > 60f) west += Broken(p.z + 400f, p.y, p.x, plain) * (p.y > LipHigh - 1f && p.y < LipHigh + 5f && p.z > 104f && p.z < 118f ? 0.3f : 1f);
-        float mass = Rounded(south, west, 5f), back = 400f - 0.6f * p.y - p.z + 14f * Noise(p.x / 60f, p.y / 60f, 5f, 80);
+        float mass = Rounded(south, west, 5f), back = 446f - 0.6f * p.y - p.z + 14f * Noise(p.x / 60f, p.y / 60f, 5f, 80);
         return Capped(p, Mathf.Min(mass, Mathf.Min(back, 420f - 0.5f * p.y - p.x + 14f * Noise(p.y / 60f, p.z / 60f, 3f, 80))));
     }
 
@@ -150,7 +150,7 @@ public static class PeakRock
         var at = new Vector2(p.x - PeakWays.CrownAt.x, p.z - PeakWays.CrownAt.z);
         foreach (var s in PeakCrown.Plan.stacks)
         {
-            float past = Vector2.Distance(at, s.at) - s.round * (0.6f + 0.4f * s.stretch), top = s.name == PeakCrown.Sill ? 101.6f : 62f;
+            float down = s.terraces[0].level + 58f, past = Vector2.Distance(at, s.at) - s.round * (0.6f + 0.4f * s.stretch) - 0.0011f * down * down * Smooth((down - 26f) / 44f), top = s.name == PeakCrown.Sill ? 101.6f : 52f;
             crown = Mathf.Max(crown, top - 3.2f * Mathf.Max(0f, past - (s.name == PeakCrown.Sill ? 2f : 0f)));
         }
         crown = Mathf.Max(crown, -48f) + 5f * Noise(p.x / 13f, p.z / 13f, 0f, 131) + 2f * Block(p.x, p.z, 6f, 6f, 0.2f, 132);
@@ -165,7 +165,7 @@ public static class PeakRock
             float ends = Mathf.Min(p.x - l.from, l.to - p.x), rim = l.front + 0.8f * Noise(p.x / 5f, l.level, 0f, 81) + 0.4f * Block(p.x, 0f, 2.7f, 1f, 0.2f, 82) + 2.4f * (1f - Smooth(ends / 4f)), down = l.level - p.y;
             if (ends < -6f || down > 12f) continue;
             float under = p.z - rim - Mathf.Max(0f, down - 0.7f) * 1.15f - 0.5f * Block(p.x, p.y, 3.3f, 1.1f, 0.2f, 83);
-            rock = Swollen(rock, Mathf.Min(Mathf.Min(under, down), ends + 1.5f), down < 0.4f ? 0.01f : 1.6f);
+            rock = Swollen(rock, Mathf.Min(Mathf.Min(under, 126f - p.z), Mathf.Min(down, ends + 1.5f)), down < 0.4f ? 0.01f : 1.6f);
         }
         return rock;
     }

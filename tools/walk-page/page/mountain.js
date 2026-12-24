@@ -103,7 +103,7 @@ export class Mountain {
   crosses(body) {
     const { here } = this, w = plus(body.at, this.at());
     if (here.key === 'peak-hanging' && w[1] > 620 && w[2] > 709.2) return this.of('peak-crown');
-    if (here.key === 'peak-crown' && w[1] < 630 && w[2] < 706.8 && body.stands) return this.of('peak-hanging');
+    if (here.key === 'peak-crown' && w[1] < 630 && w[2] < 708.2 && body.stands) return this.of('peak-hanging');
     return null;
   }
 

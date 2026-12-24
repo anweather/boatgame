@@ -42,7 +42,7 @@ export class Town {
     if (this.facts.flora) this.facts.cell = across ? 66 : 48;
     else if (across) this.facts.cell = across;
     this.shapes = this.facts.shapes.map((step) => ({ step }));
-    this.banded = !!(this.facts.coarse || this.facts.aloft || this.facts.peak?.way);
+    this.banded = !!(this.facts.coarse || this.facts.aloft || this.facts.peak);
     this.stirs = new Map((this.facts.stirs ?? []).map((m) => [m.part, m]));
     this.lays = new Map((this.facts.paint?.looks ?? []).filter((l) => l.across).map((l) => [l.look, l]));
     this.gives = new Set(this.facts.gives ?? []);

@@ -28,7 +28,7 @@ public static class Peak
     public static object Told(string folder, int basket, int barrel)
     {
         var walked = Walked();
-        RockCut.Into(folder, new RockCut.Solid { rock = PeakRock.Rock, out_ = PeakRock.Out, look = (p, way) => (PeakRock.Look(p, way), 0), lo = new Vector3(-60f, -560f, 30f), hi = new Vector3(430f, 112f, 430f), finest = Finest, reach = Reach }, walked);
+        RockCut.Into(folder, new RockCut.Solid { rock = PeakRock.Rock, out_ = PeakRock.Out, look = (p, way) => (PeakRock.Look(p, way), 0), lo = new Vector3(-60f, -560f, 30f), hi = new Vector3(430f, 112f, 470f), finest = Finest, reach = Reach }, walked);
         return new
         {
             basket, barrel, basketAt = P(PeakHanging.BasketAt), again = P(PeakHanging.Again), faces = P(PeakHanging.AgainFaces), axle = P(PeakHanging.Axle), wheel = PeakHanging.WheelRound, half = PeakHangingWorks.BasketHalf,

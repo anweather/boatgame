@@ -66,19 +66,19 @@ public static class PeakWays
         new("the reader's bridge", PeakFooting.Bridge, 0.7f, new(70.6f, 24.04f, 88.4f), new(62.4f, 27.02f, 73.6f)),
     };
 
-    static readonly float[] LadderOut = { 91.1f, 93.2f, 95.8f, 98.8f, 101.8f, 104.8f, 107.8f, 111.6f };
+    static readonly float[] LadderOut = { 91.1f, 93.2f, 95.9f, 99f, 102.2f, 105.4f, 108.8f, 112.4f };
 
     static IEnumerable<PeakWay> Ladders()
     {
-        const float low = 24.04f, each = 10f, west = 135.4f, east = 150.6f;
-        yield return new(Ladder, PeakFooting.Planks, 1.1f, new(130.6f, low, 92.6f), new(133.4f, low, LadderOut[0]), new(west + 0.2f, low, LadderOut[0]));
+        const float low = 24.04f, first = 30f, top = 104.04f, west = 126.4f, east = 142.4f;
+        yield return new(Ladder, PeakFooting.Planks, 1.1f, new(130.6f, low, 92.6f), new(132f, low, LadderOut[0]), new(133.6f, low, LadderOut[0]));
         for (int k = 0; k < LadderOut.Length; k++)
         {
-            bool last = k == LadderOut.Length - 1;
-            float from = k % 2 == 0 ? west : east, to = k % 2 == 0 ? east : west, y = low + each * k, over = k % 2 == 0 ? 1.1f : -1.1f;
-            yield return new(Ladder, PeakFooting.Stair, 0.85f, new(from, y, LadderOut[k]), new(to, y + each, LadderOut[k]));
-            if (last) yield return new(Ladder, PeakFooting.Planks, 1f, new(to + 0.2f, y + each, LadderOut[k]), new(126.6f, y + each, LadderOut[k]), new(125.2f, y + each, 116f), new(125f, y + each, 123.4f));
-            else yield return new(Ladder, PeakFooting.Planks, 0.95f, new(to - over * 0.2f, y + each, LadderOut[k]), new(to + over, y + each, LadderOut[k]), new(to + over, y + each, LadderOut[k + 1]), new(to - over * 0.2f, y + each, LadderOut[k + 1]));
+            bool goesEast = k % 2 == 0;
+            float from = k == 0 ? 133.4f : goesEast ? west : east, to = goesEast ? east : west, y0 = k == 0 ? low : Mathf.Lerp(first, top, (k - 1) / 7f), y1 = Mathf.Lerp(first, top, k / 7f), over = goesEast ? 1.1f : -1.1f;
+            yield return new(Ladder, PeakFooting.Stair, 0.85f, new(from, y0, LadderOut[k]), new(to, y1, LadderOut[k]));
+            if (k < LadderOut.Length - 1) yield return new(Ladder, PeakFooting.Planks, 0.95f, new(to - over * 0.2f, y1, LadderOut[k]), new(to + over, y1, LadderOut[k]), new(to + over, y1, LadderOut[k + 1]), new(to - over * 0.2f, y1, LadderOut[k + 1]));
+            else yield return new(Ladder, PeakFooting.Planks, 1f, new(to + 0.2f, y1, LadderOut[k]), new(125f, y1, LadderOut[k]), new(125f, y1, 124.4f));
         }
     }
 

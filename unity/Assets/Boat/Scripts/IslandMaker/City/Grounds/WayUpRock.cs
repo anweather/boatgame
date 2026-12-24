@@ -5,7 +5,7 @@ using UnityEngine;
 // The mountain's side the way up climbs, as a solid (docs/design/studies/city-from-ground/quarters/the-way-up/): a harbour's shelf under a wall, a gully with a stream, two woods on a slope, a wall a bare stair is cut along, a rib with nothing on either hand, a shoulder, and far above it the peak the town hangs on. The land's broad shape comes from the way itself, every point of it saying how the land leans to its left and right; the breaks, beds and boulders lie on top, calm where one walks. No seed.
 public static class WayUpRock
 {
-    public const float Quay = 1.8f, Size = 1400f, Shoulder = 430f;
+    public const float Quay = 1.8f, Size = 1400f, Shoulder = 520f;
     public static readonly Vector3 LiftFoot = new(119f, 2f, 50f), LiftHead = new(1108.5f, 406f, 652f);
     static readonly Vector3 LiftOut = new(0.7071f, 0f, -0.7071f);
 
@@ -48,6 +48,13 @@ public static class WayUpRock
         return v * v * (3f - 2f * v);
     }
 
+    static float Flank(float x, float z)
+    {
+        float dx = (x - 1090f) / 1.15f, dz = z - 810f, a = Mathf.Atan2(dz, dx), far = Mathf.Sqrt(dx * dx + dz * dz), ribs = 1f + 0.16f * Mathf.Sin(5f * a + 0.6f) + 0.09f * Mathf.Sin(11f * a + 2f) + 0.05f * Mathf.Sin(23f * a);
+        float past = Mathf.Max(0f, far / ribs - 95f);
+        return 505f - 0.98f * past + 0.00045f * past * past + 9f * PeakRock.Noise(x / 31f, z / 31f, 0f, 261) + 4f * PeakRock.Noise(x / 12f, z / 12f, 0f, 262);
+    }
+
     static float[] Broad()
     {
         var all = new float[Side * Side];
@@ -70,7 +77,9 @@ public static class WayUpRock
                     sum += w * h.y;
                     whole += w;
                 }
-                all[j * Side + i] = sum / whole;
+                float broad = sum / whole, off = float.MaxValue;
+                foreach (var s in spots) off = Mathf.Min(off, (x - s.at.x) * (x - s.at.x) + (z - s.at.z) * (z - s.at.z));
+                all[j * Side + i] = Mathf.Lerp(broad, Mathf.Min(broad, Flank(x, z)), Smooth((Mathf.Sqrt(off) - 12f) / 45f));
             }
         });
         return all;

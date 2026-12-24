@@ -84,7 +84,8 @@ function spotOf(eye, look, who) {
   return out[who % out.length];
 }
 
-async function enter(place, from = null, skips = false) {
+async function enter(place, from = null, skips = false, spot = null) {
+  if (place.within) return enter(list.find((p) => p.key === place.within), from, skips, place.spot);
   const came = from ?? (skips ? ByTheRaft : null);
   if (!from && voyage && (place.key === 'the-cay' || voyage.morning?.quiet)) {
     ends();
@@ -176,7 +177,16 @@ async function enter(place, from = null, skips = false) {
     shown('wait', false);
     shown('bar', true);
     shown('birds', true);
-    if (place.mountain) rises(here);
+    if (place.mountain) {
+      const up = rises(here, spot ?? Object.keys(Spots).find((n) => location.hash.split('#').includes(n)));
+      if (spot) {
+        shown('wait', true);
+        state.walking = false;
+        await up;
+        state.walking = true;
+        shown('wait', false);
+      }
+    }
     if (skips) been();
     shown('been', place.key === 'the-cay' && !!voyage?.morning?.quiet && kept('been') === '1');
     if (wing) return;
@@ -193,11 +203,11 @@ async function enter(place, from = null, skips = false) {
   }
 }
 
-async function rises(here) {
+async function rises(here, wanted) {
   mountain = new Mountain(here, { canvas, small, list });
   const mine = mountain;
-  while (here.town.shapes.some((s) => s.late) && here.town.follows) await new Promise((r) => setTimeout(r, 120));
-  const wanted = Object.keys(Spots).find((n) => location.hash.split('#').includes(n));
+  while (!wanted && here.town.shapes.some((s) => s.late) && here.town.follows) await new Promise((r) => setTimeout(r, 120));
+  if (Spots[wanted]?.[0] === here.key) goes(wanted);
   await mine.gathers(here.place.mountain, (piece) => {
     if (mountain === mine && wanted && Spots[wanted][0] === piece.key) goes(wanted);
   }).catch((e) => console.error(e));
@@ -836,7 +846,7 @@ async function start() {
     $('list').append(step);
   }
   if (debug) shown('debug', true);
-  const asked = list.find((p) => location.hash.startsWith(`#${p.key}`));
+  const asked = list.find((p) => location.hash.startsWith(`#${p.key}`)) ?? (list[0].mountain && Object.keys(Spots).some((n) => location.hash.startsWith(`#${n}`)) ? list[0] : null);
   if (asked) enter(asked);
   else shown('places', true);
   requestAnimationFrame(frame);

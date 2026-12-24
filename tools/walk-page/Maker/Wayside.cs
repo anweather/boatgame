@@ -5,8 +5,8 @@ using UnityEngine;
 // The way up to the city above the clouds told for the walk page (page/wayup.js): its rock, cut fine along the way; the way itself, its stages and what is found there; the basket's two ends; and what runs or flies there, as plain lines.
 public static class Wayside
 {
-    const float Finest = 0.5f;
-    static readonly float[] Reach = { float.MaxValue, 120f, 26f, 3.6f };
+    const float Finest = 0.56f;
+    static readonly float[] Reach = { float.MaxValue, 70f, 10f, 0.6f };
 
     static float[] P(Vector3 v) => new[] { Mathf.Round(v.x * 1000f) / 1000f, Mathf.Round(v.y * 1000f) / 1000f, Mathf.Round(v.z * 1000f) / 1000f };
 
