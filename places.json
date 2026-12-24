@@ -1,0 +1,20 @@
+{
+ "title": "Tomorrow's Kite",
+ "said": "A little after noon, over the clouds, and not a breath of wind. Two kites are tied to one beam.",
+ "people": 2,
+ "places": [
+  {
+   "key": "peak-hanging",
+   "name": "The kite maker's rock",
+   "line": "A basket of washing, four bars to hang it on, and a kite that is always early.",
+   "tale": "A basket of washing, four bars to hang it on, and a kite that is always early.",
+   "parts": 7,
+   "later": 3,
+   "sound": true,
+   "bytes": 8528338,
+   "folk": "peak",
+   "folks": 2,
+   "picture": "kite.jpg"
+  }
+ ]
+}
