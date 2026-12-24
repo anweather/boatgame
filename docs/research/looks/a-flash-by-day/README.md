@@ -16,3 +16,5 @@ under them, the far storm and the far flash on the water all take it from there.
 There `flashed` should multiply its colour by `FlashSeen.Share` of the hour's eye, `_Adapt / 8`; `heartsOf` and the view from above take the same colour. When that branch meets this one, its lightning from above (`_FlashHearts` times `_FlashColor`) is dimmed by day in the game by this rule: look at it once by day.
 
 **Drawn by** `sky-bench draw --hour <h> --yaw 135 --pitch 14 --month 0.5 --weather storm=14@135:0.8 --set _FlashColor=<1.584,1.804,2.2 times the share>,<share> --set _FlashPlace=8587,2100,-7760,0`.
+
+**Proved:** every one of the sky's 638 tests but the long ones, `FlashSeenTests` among them; `unity-compile` with the clouds' shader; lint. It merges with `stack/1224-after` as of 08ad361cd with no clash.
