@@ -1311,6 +1311,12 @@ Look/UnderfootFloor.cs
 Look/UnderfootNear.cs
 Look/ZoneFlora.cs
 Look/ZoneShapes.cs
+MadeIslands/CutIsles/CutHeard.cs
+MadeIslands/CutIsles/CutLine.cs
+MadeIslands/CutIsles/CutPlaces.cs
+MadeIslands/CutIsles/CutSwitch.cs
+MadeIslands/CutIsles/CutWind.cs
+MadeIslands/CutIsles/IChasm.cs
 MadeIslands/DoorFallWater.cs
 MadeIslands/HillCave.cs
 MadeIslands/HomeLaneFilled.cs
@@ -1779,5 +1785,6 @@ World/WingFlight.cs
 World/WingHeld.cs
 World/WingRound.cs
 World/WingSeen.cs
+World/WindTurned.cs
 World/WordsKept.cs
 World/World.cs

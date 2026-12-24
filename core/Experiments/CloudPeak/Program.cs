@@ -20,6 +20,10 @@ public static class CloudPeakProgram
             case "spires-land": return SpiresDrawn.Write(args[1], Enum.Parse<SpireSize>(args[2], true), int.Parse(args[3]), float.Parse(args[4]), float.Parse(args[5]), new Vector3(float.Parse(args[6]), float.Parse(args[7]), float.Parse(args[8])), args.Length > 9);
             case "spires-outline": return SpiresDrawn.Outline(args[1], Enum.Parse<SpireSize>(args[2], true), int.Parse(args[3]), float.Parse(args[4]));
             case "spires-clouds": return PeakClouds.WriteOf(SpiresDrawn.InClouds(Enum.Parse<SpireSize>(args[2], true), int.Parse(args[3]), new Vector2(float.Parse(args[4]), float.Parse(args[5]))), args[1], Array.ConvertAll(args[6..], float.Parse));
+            case "cut": return CutDrawn.Numbers(int.Parse(args[1]), float.Parse(args[2]));
+            case "cut-land": return CutDrawn.Write(args[1], int.Parse(args[2]), float.Parse(args[3]), args[4], float.Parse(args[5]), float.Parse(args[6]));
+            case "cut-page": return CutPaged.Write(args[1], int.Parse(args[2]), float.Parse(args[3]));
+            case "cut-plan": return CutDrawn.Plan(args[1], int.Parse(args[2]), float.Parse(args[3]));
             case "known": return KnownIslesDrawn.Write(args[1], args[2], int.Parse(args[3]), args[4], float.Parse(args[5]), float.Parse(args[6]));
             case "stem-numbers": return StemDrawn.Numbers(int.Parse(args[1]));
             case "stem-page": return StemDrawn.Page(args[1], int.Parse(args[2]));

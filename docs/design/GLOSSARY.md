@@ -2087,6 +2087,11 @@ and the sailing word follows once in brackets.
 **Gap** (in the wind)
 : The street of air between two needles (`WindRound.Gap`, brief 427): the wind runs along it, harder the narrower (`StreetWind`, a chasm's rule too), and it has a low note of its own, heard only when it blows.
 
+**Island cut in two**, **the cut** and **wedged stone**
+: A kind of island (brief 421, `CutIsle`, `-cut-isles`, off): a table of red rock whose layers dip to the east, split from top to sea by **the cut**, a bent
+  street of water a ship can sail when the wind blows along it (`CutWind`). High up a stone as big as a house, the **wedged stone**, hangs between its walls; a
+  ravine leads to it from the beach half way. Two a world. Not the **gorge**, which a stream wore and one walks through.
+
 **Island scale**: **islet**, **small**, **medium**, **large**, **huge**, **broad**, **vast**
 : How big an island is (D30, D63), drawn apart from its biome: an islet is 25 to 60 m across its radius, a huge island
   560 to 900 m, a broad one 950 to 1,350 m (2 to 6 km2 of land), a vast one 1,450 to 1,850 m (5 to 11 km2, an evening on

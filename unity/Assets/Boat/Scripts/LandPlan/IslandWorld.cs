@@ -276,7 +276,7 @@ public sealed class IslandWorld
     }
 
     static readonly List<IslandPlan> NoSpires = new();
-    ISpiresStood spires;
+    ISpiresStood spires, cuts;
 
     public ISpiresStood SpiresFrom => Volatile.Read(ref spires);
 
