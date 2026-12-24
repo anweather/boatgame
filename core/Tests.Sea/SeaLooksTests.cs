@@ -11,7 +11,7 @@ public class SeaLooksTests
     {
         foreach (string look in SeaLooks.NeedSingleLooks) Assert.That(SeaLooks.For(look, false, false, false), Is.EqualTo(SeaLooks.All), look);
         Assert.That(SeaLooks.For(SeaLooks.None, false, false, false), Is.EqualTo(SeaLooks.None));
-        Assert.That(new[] { SeaLooks.None, SeaLooks.All }.Concat(SeaLooks.NeedSingleLooks), Is.EquivalentTo(SeaLooks.Every.Where(k => k != SeaLooks.AllStars).Append(SeaLooks.None)));
+        Assert.That(new[] { SeaLooks.None, SeaLooks.All }.Concat(SeaLooks.NeedSingleLooks), Is.EquivalentTo(SeaLooks.Every.Where(k => k != SeaLooks.AllStars && k != SeaLooks.AllStarsLamp).Append(SeaLooks.None)));
         Assert.That(SeaLooks.NeedSingleLooks, Does.Not.Contain(SeaLooks.AllStars));
     }
 

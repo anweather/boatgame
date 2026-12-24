@@ -33,6 +33,8 @@ Boats/HaulsTold.cs
 Boats/HullSplinters.cs
 Boats/ICrew.cs
 Boats/KitShipLaid.cs
+Boats/LampLight.cs
+Boats/LampSwing.cs
 Boats/Motor.cs
 Boats/Oars.cs
 Boats/PegPlan.cs
@@ -593,6 +595,7 @@ Sky/FrontSqualls.cs
 Sky/FrontWind.cs
 Sky/GlowLook.cs
 Sky/NightClouds.cs
+Sky/NightEye.cs
 Sky/PictureSizes.cs
 Sky/PictureStepped.cs
 Sky/SeaWeather.cs

@@ -484,6 +484,7 @@
     <Compile Include="$(Game)Sky/DarkNights.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/MoonStart.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/NightClouds.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/NightEye.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/MoonSilver.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/StormsAfar.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/FogAloft.cs" Link="Game/%(Filename)%(Extension)" />
@@ -645,6 +646,8 @@
     <Compile Include="$(Game)Boats/RaftSailMark.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftMadeGrowth.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftMadeLamp.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/LampLight.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/LampSwing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftMadeGifts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftMadeStores.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftMadeShelter.cs" Link="Game/%(Filename)%(Extension)" />

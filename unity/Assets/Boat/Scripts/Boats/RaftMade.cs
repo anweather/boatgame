@@ -150,5 +150,7 @@ public static class RaftMade
         for (int k = 0; k < 3; k++) s.Turn(CityLooks.Rope, new Vector3(-0.4f, 0.02f + 0.018f * k, 1.63f), Vector3.right, Vector3.forward, 0.2f - 0.02f * k, 0.2f - 0.02f * k, 0.026f, 10, 3);
     }
 
+    public static Vector3 LampHook => new(RaftSteps.LampX - 0.2f, RaftSteps.LampPole - 0.055f, RaftSteps.LampZ);
+
     public static Vector3 LampAt => new(RaftSteps.LampX - 0.2f, RaftSteps.LampHangs, RaftSteps.LampZ);
 }

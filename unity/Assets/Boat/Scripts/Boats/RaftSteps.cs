@@ -144,7 +144,8 @@ public sealed class RaftDressed
     public readonly HashSet<RaftGift> gifts = new();
     public float daysAfloat, matDays;
     public float cargo = 1f;
-    public bool blindDown;
+    public bool blindDown, lampApart;
+    public Quaternion lampTurn = Quaternion.identity;
     public float boom = 75f, fill = 0.75f, helm = 0f;
     public int mark, fish = 9;
     public float seaOverDeck, waterline = RaftSea.Waterline(0f);

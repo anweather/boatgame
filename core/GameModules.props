@@ -1395,6 +1395,7 @@
     <GameModuleFile Include="$(Game)Sky/CloudSea.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudsChoice.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudsLight.cs"                                   Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/DarkNights.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/EveningStar.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FairStart.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Fog.cs"                                           Module="sky" />
@@ -1409,10 +1410,10 @@
     <GameModuleFile Include="$(Game)Sky/LandAndSeaBreeze.cs"                              Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LastVoyage.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ManyStars.cs"                                     Module="sky" />
-    <GameModuleFile Include="$(Game)Sky/DarkNights.cs"                                    Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/MoonSilver.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/MoonStart.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/NightClouds.cs"                                   Module="sky" />
-    <GameModuleFile Include="$(Game)Sky/MoonSilver.cs"                                    Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/NightEye.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/NightStars.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceSettings.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PictureRungs.cs"                                  Module="sky" />
@@ -1745,6 +1746,8 @@
     <GameModuleFile Include="$(Game)Boats/KitShipRails.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/KitShipRig.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/KitShipRooms.cs"                                Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/LampLight.cs"                                   Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/LampSwing.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/LineChafe.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/MastLightning.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/MastLightnings.cs"                              Module="boats" />

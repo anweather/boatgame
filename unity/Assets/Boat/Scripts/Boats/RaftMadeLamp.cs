@@ -12,6 +12,13 @@ public static class RaftMadeLamp
         s.Rod(CityLooks.Pole, new Vector3(x, RaftSteps.LampPole - 0.32f, z), new Vector3(x - 0.17f, RaftSteps.LampPole - 0.07f, z), 0.022f, 5);
         s.Lashed(CityLooks.Rope, new Vector3(x, RaftSteps.LampPole - 0.09f, z), new Vector3(0.6f, 0.8f, 0f), 0.06f, 3);
         foreach (float y in new[] { 0.02f, 0.06f }) s.Lashed(CityLooks.Rope, new Vector3(x, DeckAt(x) + y, z), Vector3.up, 0.06f, 2, 0.022f);
+        if (!d.lampApart) s.Take(Hung(d).Turned(d.lampTurn, LampHook - d.lampTurn * LampHook));
+    }
+
+    public static RaftSkins Hung(RaftDressed d)
+    {
+        var s = new RaftSkins();
+        float z = RaftSteps.LampZ;
         var at = LampAt;
         s.Rope(CityLooks.Rope, 0.012f, 3, new Vector3(at.x, RaftSteps.LampPole - 0.055f, z), at + Vector3.up * 0.15f);
         s.Round(CityLooks.LampGlass, at + Vector3.down * 0.085f, Quaternion.identity, new[] { (0f, 0.055f), (0.05f, 0.075f), (0.12f, 0.072f), (0.165f, 0.05f) }, 8);
@@ -23,6 +30,8 @@ public static class RaftMadeLamp
             var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
             s.Rod(CityLooks.Bronze, at + way * 0.078f + Vector3.down * 0.09f, at + way * 0.07f + Vector3.up * 0.085f, 0.009f, 3, false);
         }
+        if (d.Has(RaftGift.GlowCap)) s.Round(CityLooks.CapRim, at + Vector3.up * 0.055f, Quaternion.identity, new[] { (0f, 0.15f), (0.02f, 0.155f), (0.06f, 0.12f), (0.095f, 0.06f), (0.105f, 0.012f) }, 10, false);
+        return s;
     }
 
     public static void FishLine(RaftSkins s, RaftDressed d)

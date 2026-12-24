@@ -226,10 +226,13 @@ public static class Program
 
     static void CoveredNight(WeatherCells.Local seen)
     {
-        float closed = Environment.GetEnvironmentVariable("BENCH_CLOUD_GLOW") == "0" ? 0f : NightClouds.Closed(seen), used = Environment.GetEnvironmentVariable("BENCH_USED_TO_THE_DARK") is { Length: > 0 } u ? Number(u) : 1f, eye = used * closed * nightNow * (1f - moonNow);
+        float closed = Environment.GetEnvironmentVariable("BENCH_CLOUD_GLOW") == "0" ? 0f : NightClouds.Closed(seen), used = Environment.GetEnvironmentVariable("BENCH_USED_TO_THE_DARK") is { Length: > 0 } u ? Number(u) : 1f, dark = Environment.GetEnvironmentVariable("BENCH_NIGHT_EYE") == "1" ? 1f : closed, eye = used * dark * nightNow * (1f - moonNow);
         var glow = NightClouds.Glow(closed, nightNow, moonNow, eye, 1f);
         Global("_CloudGlow", glow.x, glow.y, glow.z);
-        Global("_BenchNightKept", keptNow * NightClouds.Sees(eye));
+        bool nightEye = dark > closed || closed >= 1f && Environment.GetEnvironmentVariable("BENCH_NIGHT_EYE") == "1";
+        Global("_BenchNightKept", keptNow * NightEye.Things(eye, closed, nightEye));
+        var shown = NightEye.Shown(NightEye.NoColour(nightNow, moonNow, nightEye));
+        Global("_NightEye", shown.x, shown.y, shown.z, shown.w);
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "skyinputs: the sky {0:0.00} closed, its cloud glows {1:0.0000}", closed, glow.y));
     }
 

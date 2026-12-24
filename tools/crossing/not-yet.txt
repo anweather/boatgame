@@ -1202,7 +1202,6 @@ Sky/CloudSea.cs
 Sky/CloudsChoice.cs
 Sky/CloudsLight.cs
 Sky/DarkNights.cs
-Sky/MoonStart.cs
 Sky/FairStart.cs
 Sky/Fog.cs
 Sky/FogAloft.cs
@@ -1213,6 +1212,7 @@ Sky/LandAndSeaBreeze.cs
 Sky/LastVoyage.cs
 Sky/ManyStars.cs
 Sky/MoonSilver.cs
+Sky/MoonStart.cs
 Sky/NightStars.cs
 Sky/PaceSettings.cs
 Sky/PictureRungs.cs

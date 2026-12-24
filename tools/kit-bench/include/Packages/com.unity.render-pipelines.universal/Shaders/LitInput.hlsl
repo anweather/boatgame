@@ -295,6 +295,27 @@ float BenchRoomOf(float3 at)
     return 0.0;
 }
 
+#if defined(BENCH_LAMP_CONE)
+TEXTURE2D(_BenchLampShadow);
+float4x4 _BenchLampToShadow;
+float4 _BenchLampCone, _BenchLampAim, _BenchLampWarm;
+
+float3 BenchHungLamp(float3 at, float3 n)
+{
+    float3 to = _BenchLampCone.xyz - at;
+    float d2 = max(dot(to, to), 1e-4), share = d2 / (_BenchLampCone.w * _BenchLampCone.w), edge = saturate(1.0 - share * share);
+    float3 l = to / sqrt(d2);
+    float cone = saturate((dot(-l, _BenchLampAim.xyz) - _BenchLampAim.w) * _BenchLampWarm.w);
+    float4 seen = mul(_BenchLampToShadow, float4(at + n * 0.012, 1.0));
+    float lit = 0.0, across, down;
+    _BenchLampShadow.GetDimensions(across, down);
+    float3 on = seen.xyz / max(seen.w, 1e-4);
+    for (int i = -1; i <= 1; i++)
+        for (int j = -1; j <= 1; j++) lit += SAMPLE_TEXTURE2D_SHADOW(_BenchLampShadow, sampler_LinearClampCompare, float3(on.xy + float2(i, j) * 1.5 / across, on.z * 1.008)) * (2 - abs(i)) * (2 - abs(j));
+    return _BenchLampWarm.rgb * (edge * edge / d2 * saturate(dot(n, l)) * cone * cone * lit / 16.0);
+}
+#endif
+
 float3 BenchLampLight(float3 at, float3 n, float3 albedo)
 {
     float3 sum = 0.0;
@@ -308,6 +329,9 @@ float3 BenchLampLight(float3 at, float3 n, float3 albedo)
         float facing = max(saturate(dot(n, to / sqrt(max(d2, 1e-4))) * (1.0 - bounced) + bounced), least);
         sum += _BenchLampColours[k].rgb * (facing * edge * edge / (d2 + 0.35 + (room > 0.5 ? 0.0 : 0.3 * max(reach - 12.0, 0.0))));
     }
+    #if defined(BENCH_LAMP_CONE)
+    sum += BenchHungLamp(at, n);
+    #endif
     return sum * albedo;
 }
 

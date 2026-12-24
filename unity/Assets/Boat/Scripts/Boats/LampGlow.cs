@@ -11,6 +11,15 @@ public static class LampGlow
         return paint;
     }
 
+    static readonly int TintId = Shader.PropertyToID("_Tint");
+
+    public static void Tint(Renderer glow, float bright)
+    {
+        var block = new MaterialPropertyBlock();
+        block.SetColor(TintId, new Color(1f, 1f, 1f, bright));
+        glow.SetPropertyBlock(block);
+    }
+
     public static ParticleSystem Made(Transform root, string name, Material paint, int most)
     {
         var go = new GameObject(name);

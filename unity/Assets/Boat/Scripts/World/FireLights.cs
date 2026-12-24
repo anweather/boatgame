@@ -9,6 +9,7 @@ public static class FireLights
     static readonly Vector4[] at = new Vector4[Slots], of = new Vector4[Slots], shadowAt = new Vector4[Slots];
     static readonly float[] soft = { 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f };
     static readonly int AtId = Shader.PropertyToID("_FireLightAt"), OfId = Shader.PropertyToID("_FireLightOf"), SoftId = Shader.PropertyToID("_FireLightSoft"), ShadowAtId = Shader.PropertyToID("_FireLightShadowAt");
+    static readonly float[] dazzles = new float[1];
     static bool sent;
 
     public static Vector4 At(int slot) => at[slot];
@@ -42,9 +43,11 @@ public static class FireLights
         Send();
     }
 
+    public static void Dazzle(float atEye) => dazzles[0] = atEye;
+
     public static float AtEye(Vector3 eye)
     {
-        float sum = 0f;
+        float sum = dazzles[0];
         for (int i = 0; i < Slots; i++) sum += Falling(at[i], of[i], soft[i], eye);
         return sum;
     }
