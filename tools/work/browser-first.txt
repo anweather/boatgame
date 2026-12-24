@@ -40,4 +40,4 @@ strike 14.2
 talk 24.7
 trade 32.2
 valleychem 0.0
-world 45.7
+world 44.8
