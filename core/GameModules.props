@@ -192,6 +192,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepBell.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepBreath.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepCurrents.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepEars.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepEye.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepField.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepGrowth.cs"                          Module="landplan" />
@@ -289,6 +290,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Hollow/ChairNeighbour.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/DarkWalk.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowChair.cs"                       Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowEarshot.cs"                     Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowPlan.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowSites.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowSkin.cs"                        Module="landplan" />
@@ -307,6 +309,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Hollow/RiverPilot.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/RiverRaft.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/RiverRun.cs"                          Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/WaysHeard.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/WaysHere.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/WornPassage.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeCave.cs"                                 Module="landplan" />
@@ -601,6 +604,7 @@
     <GameModuleFile Include="$(Game)Talk/TaleWords.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Tales.cs"                                        Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkRound.cs"                                    Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/TalkSent.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkSettings.cs"                                 Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkTown.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkWords.cs"                                    Module="talk" />
@@ -2141,6 +2145,7 @@
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepFolk.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepFolkKept.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepFolkTold.cs"                       Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Deep/DeepHands.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepKept.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepLights.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Deep/DeepOpened.cs"                         Module="city" />
@@ -2164,6 +2169,7 @@
     <GameModuleFile Include="$(Game)City/Game/Hollow/HollowKept.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/HollowLaying.cs"                     Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/HollowRock.cs"                       Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Hollow/HollowTold.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/HollowWardrobe.cs"                   Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/LakeSeen.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/WaysKept.cs"                         Module="city" />
@@ -2205,6 +2211,7 @@
     <GameModuleFile Include="$(Game)City/Game/NewHomeAlive.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NewHomeApart.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NewHomePosts.cs"                            Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Peak/PeakTold.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Peak/RopeBody.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Peak/RopeFolk.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Peak/RopeGround.cs"                         Module="city" />
@@ -2234,6 +2241,9 @@
     <GameModuleFile Include="$(Game)City/Game/TownGoodsTaken.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TownStruck.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TownWayGround.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Towns/TownDay.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Towns/TownTalking.cs"                       Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Towns/TownTold.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/VillageDay.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/VillageFog.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/VillageLaying.cs"                           Module="city" />
@@ -2437,8 +2447,10 @@
     <GameModuleFile Include="$(Game)Sound/TouchMixer.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TouchPieces.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Touches.cs"                                     Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/TownBank.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TownHearing.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TownOrLiving.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/TownSounds.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Truly.cs"                                       Module="sound" />
     <GameModuleFile Include="$(Game)Sound/VoicesMade.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WalkersHeard.cs"                                Module="sound" />

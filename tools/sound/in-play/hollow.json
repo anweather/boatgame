@@ -1,0 +1,39 @@
+{
+ "short": "cave",
+ "seed": 3131,
+ "clips": {
+  "drops": {"cap": "drops"}, "market": {"cap": "market"}, "voices": {"cap": "voices"}, "children": {"cap": "children"}, "quay": {"cap": "quay"}, "mallet": {"cap": "adze"},
+  "murmur": {"kept": "pages/dark-by-ear", "rate": 32000}, "lap": {"kept": "pages/dark-by-ear", "rate": 32000}, "stream": {"kept": "pages/dark-by-ear", "rate": 32000}, "sea": {"kept": "pages/dark-by-ear", "rate": 32000},
+  "breath-in": {"kept": "pages/dark-by-ear", "rate": 32000}, "breath-out": {"kept": "pages/dark-by-ear", "rate": 32000}, "plop": {"kept": "pages/dark-by-ear"},
+  "smith": {"made": "smith"}, "draught": {"made": "draught", "rate": 22050}, "gulp": {"made": "gulp", "rate": 22050}, "roar": {"made": "roar", "rate": 22050}, "race": {"made": "race", "rate": 32000}
+ },
+ "sounds": [
+  {"name": "the market", "clip": "market", "at": [[8, 4, 22]], "near": 20, "far": 420, "steep": 0.95, "level": 0.42, "hours": [[5.5, 0.12], [7.5, 0.8], [11, 1], [20, 1], [22.5, 0.12]], "lit": [1, 0.35]},
+  {"name": "the market in the Light", "clip": "market", "place": "light", "near": 13, "far": 420, "steep": 0.95, "level": 0.72, "lit": [0, 1]},
+  {"name": "the town, all of it together", "clip": "murmur", "at": [[-20, 9, 44]], "near": 64, "far": 560, "steep": 0.9, "level": 0.4, "hours": [[5.5, 0.15], [7.5, 0.8], [11, 1], [20, 1], [22.5, 0.15]]},
+  {"name": "voices", "clip": "voices", "at": [[-4, 4, 36], [-60, 3, 38], [-58, 4, 57], [-16, 8, 61], [30, 13, 74], [60, 8, 6], [14, 4, 24], [-66, 3, 10], [-40, 8, 70]], "every": 8.3, "loose": 0.9, "near": 6, "far": 220, "steep": 0.85, "level": 0.5, "hours": [[6, 0], [7, 1], [21, 1], [22.5, 0]], "pitch": [0.8, 0.94]},
+  {"name": "children by the school", "clip": "children", "at": [[54, 8, 28]], "every": 6.5, "loose": 0.9, "near": 4, "far": 220, "steep": 0.95, "level": 0.5, "answered": true, "hours": [[7, 0], [7.6, 1], [18.5, 0.8], [19.5, 0]], "lit": [1, 0], "pitch": [0.92, 1]},
+  {"name": "children in the Light", "clip": "children", "place": "light", "every": 2.9, "loose": 0.9, "near": 4, "far": 220, "steep": 0.95, "level": 0.5, "answered": true, "lit": [0, 1], "pitch": [0.92, 1]},
+  {"name": "the smith", "clip": "smith", "at": [[30, 10, -46]], "every": 1.15, "loose": 0.12, "bout": [8, 9], "near": 16, "far": 380, "steep": 0.9, "level": 0.62, "answered": true, "hours": [[7, 0], [7.5, 1], [19, 1], [19.5, 0]], "lit": [1, 0], "pitch": [0.95, 1.03]},
+  {"name": "a mallet on the quay", "clip": "mallet", "at": [[-66, 2.4, 33]], "every": 0.74, "loose": 0.1, "bout": [5, 17], "near": 6, "far": 260, "steep": 0.95, "level": 0.55, "answered": true, "hours": [[7, 0], [8, 1], [12, 0.7], [18, 1], [18.6, 0]], "lit": [1, 0], "pitch": [0.86, 0.95]},
+  {"name": "water at the quay", "clip": "quay", "at": [[-62, 1, 26]], "near": 3, "far": 90, "level": 0.32},
+  {"name": "the lake at its shore", "clip": "lap", "at": [[-150, 0.2, 40], [-112, 0.2, 43], [-70, 0.2, 33], [-35, 0.2, 26], [-13, 0.2, 21], [-9, 0.2, 4], [-3, 0.2, -14], [10, 0.2, -30], [35, 0.2, -42], [62, 0.2, -56], [84, 0.2, -70], [112, 0.2, -84]], "near": 2.5, "far": 46, "level": 0.24},
+  {"name": "drops far out on the lake", "clip": "plop", "at": [[-70, 0.2, -20], [-46, 0.2, -2], [-24, 0.2, -30], [-92, 0.2, -6]], "every": 7.3, "loose": 0.35, "near": 4, "far": 190, "steep": 0.8, "level": 0.5, "pitch": [0.85, 1.05]},
+  {"name": "drops in the hall", "clip": "drops", "at": [[-108, 30, -66], [-126, 14, -4], [-3.6, 3.5, 9.4], [116, 0.4, -92]], "every": 3.9, "loose": 0.3, "near": 2.2, "far": 70, "level": 0.5, "pitch": [0.85, 1.1]},
+  {"name": "drops in the lanes", "clip": "drops", "at": [[13, 7.3, 53.4], [39, 7.3, 46.6], [28.6, 12.3, 73], [12.6, 18.3, 96.4], [129, 0.4, -114], [-114, 8, 92]], "every": 6.7, "loose": 0.3, "near": 2.2, "far": 70, "level": 0.5, "pitch": [0.85, 1.1]},
+  {"name": "one's own breath, in", "clip": "breath-in", "place": "round", "every": 4.2, "loose": 0.06, "level": 0.16, "close": [0, 1], "pitch": [0.94, 1.02]},
+  {"name": "one's own breath, out", "clip": "breath-out", "place": "round", "every": 4.2, "loose": 0.06, "after": 1.75, "level": 0.12, "close": [0, 1], "pitch": [0.9, 0.98]},
+  {"name": "the draught that hums in the crack", "clip": "draught", "place": "round", "air": [0.12, 2.1], "level": 0.34, "close": [0, 1]},
+  {"name": "drops in the way in", "ways": true, "clip": "drops", "at": [[54, 1, 0.6], [98, 9.2, 52], [146, 2, 62], [171, 1, 79], [214, 1.2, 85], [252, 1.2, 56]], "every": 5.1, "loose": 0.3, "near": 2, "far": 55, "level": 0.5, "pitch": [0.8, 1.05]},
+  {"name": "drops into still water", "ways": true, "clip": "plop", "at": [[46, 0.2, 2], [186, 1, 62], [196, 1, 90], [244, 0.3, 150], [249, 0.3, 154], [205, 5, 113]], "every": 7.7, "loose": 0.3, "near": 2, "far": 60, "level": 0.45, "pitch": [0.85, 1.1]},
+  {"name": "rills", "ways": true, "clip": "stream", "at": [[137.5, 3, 58], [221, 1, 76], [241, 1.2, 64], [186, 1.2, 75]], "near": 1.8, "far": 34, "level": 0.24},
+  {"name": "the sea in its cave", "ways": true, "clip": "sea", "at": [[-6, 0.4, -1]], "near": 5, "far": 70, "level": 0.5},
+  {"name": "the cove", "ways": true, "clip": "sea", "at": [[-96, 4.4, -95]], "near": 18, "far": 110, "level": 0.3},
+  {"name": "the mouth that drinks the river", "ways": true, "clip": "gulp", "at": [[-60, 4.6, -95]], "near": 5, "far": 62, "level": 0.7},
+  {"name": "water along the black river", "ways": true, "clip": "lap", "at": [[-28, 4.4, -98], [20, 4.2, -116], [60, 4.2, -115], [88, 4.2, -101], [121, 4, -91], [281, 1, -73], [311, 0.9, -48]], "near": 3, "far": 34, "level": 0.26},
+  {"name": "the fall", "ways": true, "clip": "roar", "at": [[161, 0, -44]], "near": 9, "far": 150, "steep": 0.9, "level": 0.85},
+  {"name": "the race", "ways": true, "clip": "race", "at": [[176, 3.4, -99]], "near": 7, "far": 120, "steep": 0.95, "level": 0.5},
+  {"name": "the race's own water", "ways": true, "clip": "stream", "at": [[190, 2.6, -103], [208, 1.9, -96]], "near": 6, "far": 95, "level": 0.5},
+  {"name": "the hall of rain", "ways": true, "clip": "stream", "at": [[250, 1.4, -84]], "near": 9, "far": 60, "level": 0.3}
+ ]
+}

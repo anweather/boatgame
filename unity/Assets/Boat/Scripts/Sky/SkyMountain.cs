@@ -22,6 +22,8 @@ public partial class Sky
 
     public bool RoundAMountain { get; private set; }
 
+    public float GreyAt(Vector3 at) => Mountain == null || !RoundAMountain ? 0f : Mountain.Grey(at.y - SkyFaces.SeaLevel, cloudBase, mountainWears.belt, WeatherAt(new Vector2(at.x, at.z)).storm);
+
     static Vector2 MountainNear(MountainCloud mountain, Vector2 at) => World.Near(mountain.at, at);
 
     void MountainWeather(Vector2 at)

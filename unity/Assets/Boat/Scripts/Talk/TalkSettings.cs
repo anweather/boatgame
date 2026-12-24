@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Every number the talk's rules use (D50), as fields, so play, the tests and the tool can each set their own: how near a wave opens talk and how near and how long a look earns a nod, how near and how often a person passing says why they are about, how far a voice carries, how long before a person says the same thing again, the hours of a person's day, and how directions are found and said. InPlay is how the game plays it (#1567): a talk lasts as long as the hand is up (handHolds), a line is finished before the next, a child and somebody laden say only a little; how near a crew that has never talked is met first (firstMetres), and how long the hand raised to them is left for an answer (firstWaitsSeconds).
+// Every number the talk's rules use (D50), as fields, so play, the tests and the tool can each set their own: how near a wave opens talk and how near and how long a look earns a nod, how near and how often a person passing says why they are about, how far a voice carries, how long before a person says the same thing again, the hours of a person's day, and how directions are found and said. InPlay is how the game plays it (#1567): a talk lasts as long as the hand is up (handHolds), a line is finished before the next, a child and somebody laden say only a little; people on another floor (OneFloor) are out of reach and out of hearing however near they stand on a map (Apart); how near a crew that has never talked is met first (firstMetres), and how long the hand raised to them is left for an answer (firstWaitsSeconds).
 public sealed class TalkSettings
 {
     public float addressMetres = 3f, lookDegrees = 20f, lookSeconds = 0.6f;
@@ -26,7 +26,7 @@ public sealed class TalkSettings
     public int mostSentences = 2;
     public AskPace pace = AskPace.Default;
 
-    public bool handHolds;
+    public bool handHolds, saysWhereTheyLive = true;
     public double lowerSeconds = 1.2, breathSeconds = 0.7;
     public int childLines = 2, ladenLines = 3, ownLines = 2;
     public float firstMetres = 6f, firstLeaveMetres = 10f;
@@ -36,6 +36,10 @@ public sealed class TalkSettings
     public static readonly TalkSettings Default = new();
 
     public static readonly TalkSettings InPlay = new() { handHolds = true };
+
+    public const float OneFloor = 2.6f;
+
+    public static float Apart(Vector2 a, float highA, Vector2 b, float highB) => Mathf.Abs(highA - highB) > OneFloor ? float.PositiveInfinity : (a - b).magnitude;
 
     public long Moment(double now) => (long)System.Math.Floor(now / momentSeconds);
 

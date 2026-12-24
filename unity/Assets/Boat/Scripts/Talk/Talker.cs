@@ -6,6 +6,7 @@ public sealed class Hearer
 {
     public int id;
     public Vector2 at, facing = Vector2.up;
+    public float high;
     public bool handOut, waving, tookToken;
     public string givesToken;
     public Hoard purse;
@@ -41,6 +42,7 @@ public sealed class Talker
 {
     public readonly Person who;
     public Vector2 at;
+    public float high;
     public TalkSign sign = TalkSign.Fair;
     public Ask ask;
     public Journal journal;
@@ -87,7 +89,13 @@ public sealed class Talker
         return Vector2.Angle(h.facing, to) <= s.lookDegrees;
     }
 
-    float Far(Hearer h) => (h.at - at).magnitude;
+    float Far(Hearer h) => TalkSettings.Apart(h.at, h.high, at, high);
+
+    public void Greeted(int to, double now, TalkSettings s)
+    {
+        greetedDay[to] = s.Day(now);
+        noddedAt[to] = now;
+    }
 
     Ask Given(Hearer h)
     {
@@ -336,7 +344,7 @@ public sealed class Talker
         if (shore != null && shoresTold.Add((h.id, shore.number))) return Speech.Shore(who, shore, now, s);
         if (OwnLine(now, s) is { } own) return own;
         if (OwnWords.Hushed(who, book)) return null;
-        if (!told.Contains(h.id))
+        if (s.saysWhereTheyLive && !told.Contains(h.id))
         {
             told.Add(h.id);
             return Speech.WhereILive(who, now, s);

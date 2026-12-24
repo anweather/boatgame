@@ -5,71 +5,12 @@ using UnityEngine;
 public struct TalkStand
 {
     public Vector2 at;
+    public float high;
     public TalkMood mood;
     public string reason;
     public int part;
     public bool handsBusy;
     public bool byFire;
-}
-
-public readonly struct TalkSent
-{
-    public const int Opens = 100, Ends = 101, Stirs = 102, AtOnce = 1;
-
-    public readonly int person, to, kind, about;
-    public readonly bool read;
-    public readonly double at;
-
-    public TalkSent(int person, int to, int kind, int about, bool read, double at)
-    {
-        this.person = person;
-        this.to = to;
-        this.kind = kind;
-        this.about = about;
-        this.read = read;
-        this.at = at;
-    }
-
-    public bool IsLine => kind < Opens;
-
-    public static TalkSent Line(TalkSaid said, int about, double at) => new(said.line.who.index, said.to, (int)said.line.kind, about, said.words.Count > 0, at);
-
-    public TalkLine Said(Folk folk, Vector2 from, TalkSettings s, System.Func<int, Ask> asked = null)
-    {
-        if (!IsLine || person < 0 || person >= folk.people.Count) return null;
-        var p = folk.people[person];
-        var town = p.town;
-        switch ((TalkKind)kind)
-        {
-            case TalkKind.Greeting: return Speech.Greeting(p, at, s);
-            case TalkKind.Nod: return Speech.Nod(p, at, s);
-            case TalkKind.LeaveTaking: return Speech.LeaveTaking(p, at, s);
-            case TalkKind.Yes: return Speech.Yes(p, at, s);
-            case TalkKind.No: return Speech.No(p, at, s);
-            case TalkKind.Thanks: return Speech.Thanks(p, at, s);
-            case TalkKind.WhereILive: return Speech.WhereILive(p, at, s);
-            case TalkKind.Weather: return Speech.Weather(p, (TalkSign)about, at, s);
-            case TalkKind.Way: return about >= 0 && about < town.spots.Count ? Speech.Way(p, folk.routes.graph, from, town.spots[about], at, s) : Speech.Unknown(p, at, s);
-            case TalkKind.WayFar: return about >= 0 && about < town.neighbours.Count ? Speech.WayFar(p, town.neighbours[about], at, s) : Speech.Unknown(p, at, s);
-            case TalkKind.Unknown: return Speech.Unknown(p, at, s);
-            case TalkKind.Ask: return asked?.Invoke(person) is { } ask ? Speech.Ask(p, ask, at, s) : null;
-            case TalkKind.Taken: return Speech.Taken(p, at, s);
-            case TalkKind.Refused: return Speech.Refused(p, at, s);
-            case TalkKind.Done: return Speech.Paid(p, at, s);
-            case TalkKind.Own: return Speech.Own(p, about, at, s);
-            case TalkKind.Shore: return KnownHere.Numbered?.Invoke(about) is { } told ? Speech.Shore(p, told, at, s) : Speech.Unknown(p, at, s);
-            case TalkKind.Echo: return Speech.Echo(p, at, s);
-            case TalkKind.Whose: return KnownHere.Own(World.Of(town.centre)) is { } whose ? Speech.Whose(p, whose, at, s) : null;
-            case TalkKind.First: return Speech.First(p, about, at, s);
-            case TalkKind.Cloth: return Speech.Cloth(p, about, at, s);
-            case TalkKind.Why: return Speech.Why(p, about, at, s);
-            case TalkKind.Reason:
-                int day = (int)s.Day(at, World.Of(town.centre));
-                var parts = folk.Day(p, day).parts;
-                return about >= 0 && about < parts.Count ? Speech.Reason(p, folk.ReasonOf(p, parts[about], day), at, s) : null;
-            default: return null;
-        }
-    }
 }
 
 public sealed class TalkRound
@@ -82,8 +23,10 @@ public sealed class TalkRound
     public TalkSign sign = TalkSign.Fair;
     public SpokenBook book;
     public CrewLacks lacks;
+    public bool meetsFirst = true;
+    public System.Func<float, SpokenPart> partAt;
     public System.Func<int, Ask> asked;
-    readonly Queue<(int person, int to, TalkKind kind)> told = new();
+    readonly Queue<(int person, int to, TalkKind kind, int about)> told = new();
     readonly HashSet<int> owed = new();
     SpokenWhen when;
     readonly TalkMemory memory = new();
@@ -111,8 +54,17 @@ public sealed class TalkRound
 
     public void Tells(int person, int to, TalkKind kind)
     {
-        if (person >= 0 && person < talkers.Length) told.Enqueue((person, to, kind));
+        if (person >= 0 && person < talkers.Length) told.Enqueue((person, to, kind, -1));
         else if (kind == TalkKind.Shore) owed.Add(to);
+    }
+
+    public void MeetsAStranger(int person, int to, double now)
+    {
+        var when = WhenAt(now);
+        var line = book == null ? null : OwnWords.Stranger(folk.people[person], when, book);
+        if (line != null) OwnWords.Said(folk.people[person], line, when, book);
+        told.Enqueue((person, to, line != null ? TalkKind.Own : TalkKind.Greeting, line?.index ?? -1));
+        talkers[person].Greeted(to, now, settings);
     }
 
     void TellsWhoIsOwed(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers, List<TalkSent> sent)
@@ -124,7 +76,7 @@ public sealed class TalkRound
             int says = -1;
             float least = settings.firstMetres;
             for (int i = 0; i < stands.Count; i++)
-                if (stands[i].mood is TalkMood.Free or TalkMood.Working && folk.people[i].age != AgeBand.Child && (stands[i].at - h.at).magnitude is var far && far < least) (says, least) = (i, far);
+                if (stands[i].mood is TalkMood.Free or TalkMood.Working && folk.people[i].age != AgeBand.Child && Apart(stands[i], h) is var far && far < least) (says, least) = (i, far);
             if (says < 0) continue;
             owed.Remove(h.id);
             lastCall = now;
@@ -137,12 +89,12 @@ public sealed class TalkRound
     {
         while (told.Count > 0)
         {
-            var (i, to, kind) = told.Dequeue();
+            var (i, to, kind, about) = told.Dequeue();
             var t = talkers[i];
             if (kind is TalkKind.Taken or TalkKind.Refused) t.TokenGone();
             if (!Answers(stands[i].mood)) continue;
             bool near = false;
-            foreach (var h in hearers) near |= h.id == to && (h.at - stands[i].at).magnitude <= settings.leaveMetres;
+            foreach (var h in hearers) near |= h.id == to && Apart(stands[i], h) <= settings.leaveMetres;
             if (!near) continue;
             t.ask = asked?.Invoke(i);
             if (t.ask is { state: AskState.Done })
@@ -151,7 +103,7 @@ public sealed class TalkRound
                 t.HoldsPayTo(to, now, settings);
                 if (opens) sent.Add(new TalkSent(i, to, TalkSent.Opens, -1, false, now));
             }
-            var one = new TalkSent(i, to, (int)kind, -1, true, now);
+            var one = new TalkSent(i, to, (int)kind, about, true, now);
             sent.Add(one);
             if (one.Said(folk, stands[i].at, settings, asked) is { } line) t.Says(line, now, settings);
         }
@@ -169,7 +121,7 @@ public sealed class TalkRound
             if (!Answers(s.mood) && s.mood != TalkMood.Asleep || talkers[i].talkingTo >= 0 && talkers[i].talkingTo != h.id) continue;
             var to = s.at - h.at;
             float far = to.magnitude, off = far > 0.01f ? Vector2.Angle(h.facing, to) : 0f;
-            if (far > settings.waveMetres || off > settings.lookDegrees) continue;
+            if (far > settings.waveMetres || float.IsInfinity(Apart(s, h)) || off > settings.lookDegrees) continue;
             float score = far / settings.waveMetres + off / settings.lookDegrees + (s.mood == TalkMood.Asleep ? 4f : 0f);
             if (score >= least - 1e-5f) continue;
             least = score;
@@ -207,7 +159,7 @@ public sealed class TalkRound
         whose = KnownHere.Own(World.Of(folk.town.centre));
         cloth = KnownHere.ClothFor(World.Of(folk.town.centre));
         SayWhatWasDone(now, stands, hearers, sent);
-        bool never = NeverTalked;
+        bool never = meetsFirst && NeverTalked;
         foreach (var t in talkers)
         {
             t.neverTalked = never;
@@ -219,9 +171,9 @@ public sealed class TalkRound
         for (int i = 0; i < talkers.Length; i++)
         {
             anyTalk |= talkers[i].talkingTo >= 0;
-            if (Nearest(stands[i].at, hearers) <= settings.callMetres + settings.passMetres || talkers[i].talkingTo >= 0) order.Add(i);
+            if (Nearest(stands[i], hearers) <= settings.callMetres + settings.passMetres || talkers[i].talkingTo >= 0) order.Add(i);
         }
-        order.Sort((a, b) => Nearest(stands[a].at, hearers) is var x && Nearest(stands[b].at, hearers) is var y && x != y ? x.CompareTo(y) : a.CompareTo(b));
+        order.Sort((a, b) => Nearest(stands[a], hearers) is var x && Nearest(stands[b], hearers) is var y && x != y ? x.CompareTo(y) : a.CompareTo(b));
         foreach (int i in order) One(i, now, stands[i], hearers, ref anyTalk, sent);
         if (!anyTalk) TellsWhoIsOwed(now, stands, hearers, sent);
         if (!anyTalk && !SaysWhy(now, stands, hearers, sent)) ByTheFire(now, stands, hearers, sent);
@@ -240,7 +192,7 @@ public sealed class TalkRound
             if (h.waving || meant.TryGetValue(h.id, out int whom) && talkers[whom].talkingTo == h.id) return;
             for (int i = 0; i < stands.Count; i++)
             {
-                float far = (stands[i].at - h.at).magnitude;
+                float far = Apart(stands[i], h);
                 if (stands[i].mood != TalkMood.Free || talkers[i].who.age == AgeBand.Child || far > least || to != null && far > least - 1e-4f) continue;
                 least = far;
                 who = i;
@@ -267,7 +219,7 @@ public sealed class TalkRound
         float least = OverhearsWithin;
         for (int i = 0; i < stands.Count; i++)
         {
-            float far = Nearest(stands[i].at, hearers);
+            float far = Nearest(stands[i], hearers);
             if (far >= least || !Sits(stands[i]) || folk.people[i].age == AgeBand.Child) continue;
             int beside = Beside(i, stands);
             if (beside < 0) continue;
@@ -292,7 +244,7 @@ public sealed class TalkRound
         {
             if (!Sits(stands[i]) || folk.people[i].age == AgeBand.Child) continue;
             foreach (var h in hearers)
-                if ((h.at - stands[i].at).magnitude is var far && far < least) (least, says, to) = (far, i, h.id);
+                if (Apart(stands[i], h) is var far && far < least) (least, says, to) = (far, i, h.id);
         }
         if (says < 0) return false;
         lastCall = now;
@@ -320,13 +272,18 @@ public sealed class TalkRound
     public SpokenWhen WhenAt(double now)
     {
         var place = World.Of(folk.town.centre);
-        return SpokenWhen.At(settings.Day(now, place), settings.HourAt(now, place), sign, book, folk.town.cast);
+        float hour = settings.HourAt(now, place);
+        var when = SpokenWhen.At(settings.Day(now, place), hour, sign, book, folk.town.cast);
+        if (partAt != null) when.part = partAt(hour);
+        return when;
     }
 
-    static float Nearest(Vector2 at, IReadOnlyList<Hearer> hearers)
+    static float Apart(TalkStand s, Hearer h) => TalkSettings.Apart(s.at, s.high, h.at, h.high);
+
+    static float Nearest(TalkStand s, IReadOnlyList<Hearer> hearers)
     {
         float least = float.PositiveInfinity;
-        foreach (var h in hearers) least = Mathf.Min(least, (h.at - at).magnitude);
+        foreach (var h in hearers) least = Mathf.Min(least, Apart(s, h));
         return least;
     }
 
@@ -334,6 +291,7 @@ public sealed class TalkRound
     {
         var t = talkers[i];
         t.at = stand.at;
+        t.high = stand.high;
         t.mood = stand.mood;
         int was = t.talkingTo;
         if (!Answers(stand.mood))
@@ -347,7 +305,7 @@ public sealed class TalkRound
         foreach (var h in hearers)
         {
             bool mine = meant.TryGetValue(h.id, out int whom) && whom == i;
-            near.Add(new Hearer { id = h.id, at = h.at, facing = h.facing, waving = h.waving && mine, handOut = h.handOut && mine });
+            near.Add(new Hearer { id = h.id, at = h.at, high = h.high, facing = h.facing, waving = h.waving && mine, handOut = h.handOut && mine });
         }
         t.reason = stand.reason;
         t.shore = stand.mood == TalkMood.Child ? null : shore;

@@ -202,6 +202,19 @@ whole bodies only). `TalkShown.Offers` holds a hand out while its owner asks or 
 chair, the line and the last seat). The host decides and tells a line of numbers (`Shared.Send.ChairText`), a friend asks (`ChairHand`). `Land/CarriedElse` tells the sailor both hands are full. People: `Resources/HollowFolk`, by `tools/make/hollow-folk.py`.
 **Gotchas:** a field added to `HollowChair` goes into `ChairKeeping.Text` and `Read`; a change to `HollowChair` is turned for the page again (`tools/hollow-page/make.mjs --chair`). Tests, pictures and the builder's page: `docs/design/studies/373-the-chair-in-the-game/`.
 
+## The people of a kept town speak (`-talk`, on, with the town's own switch; brief 415; never seen in Unity)
+
+- **What a town's talk is:** a `TownTold` (`Peak/PeakTold.cs`): its people by the number they stand under in the kept file, their lines' cast (`PeopleLines`, from `docs/design/cities/<id>/says/`), places, streets, edges, day. `TownTalkInPlay.Told(key)` finds it; a town with none stands silent and costs nothing.
+- **Their lines:** each person's own come with their city's `says.txt` (`PeopleLines.AlsoTheirCitys`); a line of the city's is said by whoever comes to it first, by nobody else that evening. A new person's lines: the compendium, then `node tools/work/voices.mjs` and `node tools/words/cities-speak.mjs` (the reading page).
+- **Hours** (`TownDay`): parts of the day, each choosing who is out and from which of the file's three places; the kept file need not be made again.
+- **A hand first** (`TownTalking.Hands`): whoever keeps an edge holds a hand out to a stranger within 4.6 m; the greeting comes at 1.9 m or for a raised hand; once a day at each edge.
+- **Drawn:** `TownFolkShown.Turns` lifts one person out of the hour's one still mesh, turns them, gives them the pose with a hand out, and lays them back. A walker stands still while spoken with.
+- **Floors:** a town that hangs has people over each other's heads: `TalkSettings.Apart` puts anybody more than 2.6 m up or down out of reach. Give `high` to every `Hearer` and `TalkStand` of such a town.
+- **The mountain's weather** (`PeakTold.OverTheClouds`): rain and fog at sea are fair up there. So its lines for rain and fog are not said until something tells the talk that cloud is in the street.
+
+- **The city in the cave** (`Hollow/HollowTold.cs`): the named twenty-four are whoever stands nearest their place in the kept file; everybody else gets a number and the city's lines. A `stranger:` line of `says.txt` is what is asked at an edge.
+- **Under the sea nobody speaks** (`Deep/DeepHands.cs`): a raised hand is answered in signs, an act and a feeling. A new act must be in `Says` of `tools/deep-page/folk.mjs` and the people's file made again; one the file lacks is not done, and nothing breaks.
+
 ## Hold the rope in the city above the clouds (`-hold-the-rope` beside `-town peak-hanging`, off; brief 389)
 
 `Games/RopeRound` (the rope, her, the fall) and `Games/RopeKeeping` (who of the crew holds, who is out, the next days) decide; `Peak/RopeInPlay` is the one component. Shown by plain sums: `RopeFolk` (her, three children, on `RopeBody`), `RopeLines` (every rope as

@@ -3,6 +3,11 @@
 For the builder with Unity. Branch `stack/three-cities-in-the-game`. **Nobody has seen any of this in Unity.** What was proved without it: the whole compiles as Unity compiles it, for Windows and the Mac, every shader too, and on what the game collides with
 a scripted body comes from each city's first place to every eye named here and has a way back.
 
+## First: the clouds and Unity's older compiler
+
+What a Windows build draws by itself, every look on, is taken by that compiler (proved under Wine at 8bbf241b2). The three mixes it refuses, "X8000 ... not initialized", a Windows build leaves out: so **never `--single-looks` with this branch**, and in an Editor on Windows expect those three to say so.
+A Mac needs the newer compiler for the sky: that line comes with `stack/the-friends-last` when it says final. MOUNTAIN_SAID
+
 ## Before you sit down (one build, then it works by itself)
 
 ```sh

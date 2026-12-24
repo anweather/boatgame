@@ -11,7 +11,7 @@ public sealed class DeepInWorld : MonoBehaviour
 {
     public const string Flag = StartPlace.Deep, StartFlag = StartPlace.DeepFlag, Kept = "the-deep.town";
     public const int Rows = 152;
-    public const float LaysMs = 3f, HurriesMs = 20f, WaitsFor = 90f, EyeHigh = 1.62f;
+    public const float LaysMs = 3f, HurriesMs = 20f, WaitsFor = 90f, EyeHigh = 1.62f, StormMoves = 0.35f;
     public static readonly Vector3 Seat = new(0f, 0.72f, 0f);
 
     public static DeepInWorld Instance { get; private set; }
@@ -40,6 +40,7 @@ public sealed class DeepInWorld : MonoBehaviour
     DeepWaterShown water;
     IEnumerator<int> laying;
     float began;
+    TownHeard heard;
 
     public bool Laid => laying == null && shown != null && shown.Done;
     public DeepSwum Body => body;
@@ -103,6 +104,7 @@ public sealed class DeepInWorld : MonoBehaviour
         if (Instance != this) return;
         Instance = null;
         if (SwumPlace.Now == body) SwumPlace.Now = null;
+        TownInEarshot.Gone(heard);
         grown?.Gone();
         people?.Gone();
     }
@@ -133,6 +135,7 @@ public sealed class DeepInWorld : MonoBehaviour
         opened = reading.opening.Result;
         body = new DeepSwum(opened.kept.solid, transform.position);
         SwumPlace.Now = body;
+        heard = DeepHeard.Of(body, transform.position);
         shown = Part<DeepShown>("Rock and houses");
         met = Part<DeepMet>("Solids");
         met.Begin(opened);
@@ -207,7 +210,9 @@ public sealed class DeepInWorld : MonoBehaviour
 
     void Peopled(Camera cam, Vector3 eye, float h)
     {
-        folk.Goes(GameClock.Time, GameClock.StepAtMost(0.1f), h, eye, DeepTurned.Way(cam.transform.forward));
+        var way = DeepTurned.Way(cam.transform.forward);
+        if (TownTalkInPlay.On) folk.Raises(Crews.Here is { HandRaised: true }, (int)TalkSettings.Default.Day(GameClock.World), h, theSky.Here && theSky.StormAt(new Vector2(cam.transform.position.x, cam.transform.position.z)) > StormMoves, eye, way, GameClock.StepAtMost(0.1f));
+        folk.Goes(GameClock.Time, GameClock.StepAtMost(0.1f), h, eye, way);
         if (body.Rescue != null) folk.Helps(body.Rescue, GameClock.StepAtMost(0.1f));
         people.Draw(cam, eye, Lies, folk.about);
         held.Of(folk.about);

@@ -55,6 +55,16 @@ public class HollowWaysTests
     };
 
     [Test]
+    public void ThePillarsOfTheCityAreDrawnByTheCityAlone()
+    {
+        foreach (var (x, z, wide) in HollowPlan.Pillars)
+        {
+            int own = Kept.Value.rock.Sum(p => new[] { p.near, p.far }.Sum(part => part.tris.Count(t => new Vector2(part.at[t].x + p.foot.x - x, part.at[t].z + p.foot.z - z).magnitude < wide * 1.5f)));
+            Assert.AreEqual(0, own, $"the ways have a second pillar at {x}, {z}, in the same place as the city's");
+        }
+    }
+
+    [Test]
     public void ThereIsNoHoleUnderAnybodyAndWhatIsSeenIsShown()
     {
         WaysLit.Sees(Ways, Kept.Value);

@@ -96,6 +96,14 @@ public sealed class MountainCloud
         return new Worn(belt, Smooth(BannerFrom, BannerFull, speed) * (1f - Smooth(0.3f, 0.45f, humidity)) * mine, Mathf.Max(Smooth(RainFrom, RainFull, humidity) * belt, Smooth(0.3f, 0.8f, rainSheet)), way, cap, Mathf.Lerp(1f, DampReach, Smooth(0.6f, 0.85f, humidity)));
     }
 
+    public const float GreySoft = 60f, StormGrey = 0.62f, StormGreyWhole = 0.9f;
+
+    public float Grey(float over, float cloudBase, float belt, float storm)
+    {
+        float top = BeltTop(cloudBase), lies = Mathf.Clamp01((over - cloudBase + GreySoft) / GreySoft) * Mathf.Clamp01((top + GreySoft - over) / GreySoft);
+        return over < cloudBase - GreySoft ? 0f : Mathf.Max(lies * Mathf.Clamp01(belt * 1.5f), Smooth(StormGrey, StormGreyWhole, storm));
+    }
+
     public static float NearThick => 3.912f / (SightInside * CloudThickness);
 
     public float[] Ground()

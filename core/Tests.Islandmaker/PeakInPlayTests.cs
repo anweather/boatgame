@@ -35,6 +35,44 @@ public class PeakInPlayTests
         Assert.That(top, Is.InRange(900f, 1100f));
     }
 
+    [Test]
+    public void AStepSoundsOfWhatTheWayIsMadeOf()
+    {
+        foreach (var w in PeakWays.All)
+        {
+            bool boards = w.footing is PeakFooting.Planks or PeakFooting.Stair or PeakFooting.Bridge;
+            for (int i = 1; i < w.line.Length; i++)
+            {
+                var middle = (w.line[i - 1] + w.line[i]) * 0.5f;
+                bool crossed = PeakWays.All.Any(o => o != w && PeakWays.Near(o, middle, out float floor) < o.half + 0.35f && Mathf.Abs(floor - middle.y) < 0.9f) || PeakWays.Decks.Any(d => middle.x >= d.x0 && middle.x <= d.x1 && middle.z >= d.z0 && middle.z <= d.z1 && Mathf.Abs(middle.y - d.high) < 0.9f);
+                if (!crossed) Assert.AreEqual(boards, PeakWays.OnBoards(middle), $"{w.name} at {middle}");
+            }
+        }
+        Assert.IsTrue(PeakWays.OnBoards(new Vector3(95f, 12.04f, 84f)), "the market's deck");
+        Assert.IsFalse(PeakWays.OnBoards(new Vector3(95f, 40f, 84f)), "high over it");
+    }
+
+    [Test]
+    public void TheLiftHurriesInTheMiddleAndStandsAtItsHead()
+    {
+        Assert.AreEqual(0f, PlaceLift.Hurries(PlaceLift.Lasts));
+        Assert.That(PlaceLift.Hurries(10f), Is.InRange(0.1f, 0.3f));
+        float most = 0f;
+        for (float t = 0f; t < PlaceLift.Lasts; t += 0.5f) most = Mathf.Max(most, PlaceLift.Hurries(t));
+        Assert.That(most, Is.InRange(0.95f, 1f));
+    }
+
+    [Test]
+    public void TheCloudIsRoundOneInTheBeltAndNotInTheTown()
+    {
+        var m = InClouds();
+        Assert.AreEqual(1f, m.Grey(1650f, 1500f, 1f, 0f), 1e-4f);
+        Assert.AreEqual(0f, m.Grey(1200f, 1500f, 1f, 1f), "under it");
+        Assert.AreEqual(0f, m.Grey(2237f, 1500f, 1f, 0.3f), "in the town on a fair day");
+        Assert.Greater(m.Grey(2237f, 1500f, 1f, 1f), 0.9f, "in the town, a great storm through it");
+        Assert.AreEqual(1f, m.Grey(2237f, 2000f, 1f, 0f), 1e-4f, "in the town, the cloud risen to it");
+    }
+
     static float Across(float level, float from)
     {
         var right = new Vector2(-Mathf.Cos(from * Mathf.Deg2Rad), Mathf.Sin(from * Mathf.Deg2Rad));

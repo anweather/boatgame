@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class HollowWays
 {
-    public const float HallFrom = 282f, Diagonal = HollowWayIn.Diagonal, Cut = 0.05f, Thick = 1.7f, Lip = 0.5f, Buried = 0.6f;
+    public const float HallFrom = 282f, Diagonal = HollowWayIn.Diagonal, Cut = 0.05f, Thick = 1.7f, Lip = 0.5f, Buried = 0.6f, CitysOwn = 1.2f;
     public static readonly Vector3 Ledge = new(309.5f, HollowWayIn.LedgeHigh, 50f);
     public static readonly (Vector3 at, float reach)[] Mouths = { (new Vector3(303f, 31f, 47.6f), 6.5f), (new Vector3(326f, 1f, -38.6f), 13f) };
 
@@ -59,7 +59,14 @@ public sealed class HollowWays
     {
         if (p.x < HallFrom || AtAMouth(p, 0f)) return true;
         float city = InTheCity(p);
+        if (CityAlone(p, city)) return false;
         return city <= Cut || city > Beside(p) + Cut;
+    }
+
+    bool CityAlone(Vector3 p, float city)
+    {
+        float air = rock.Air(p.x, p.y, p.z), laid = Laid(p);
+        return air < -CitysOwn && (laid <= -9f || city < -laid - air);
     }
 
     public bool OpensTheCity(Vector3 a, Vector3 b, Vector3 c)

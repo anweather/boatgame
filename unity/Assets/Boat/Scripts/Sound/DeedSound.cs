@@ -221,9 +221,11 @@ public class DeedSound : MonoBehaviour
         }
         if (GameClock.Time < nextBreath) return;
         nextBreath = GameClock.Time + Muffle.BreathAfter(breaths);
-        Say("Under", bubbles?[breaths % 3], DeedRecipes.Bubbles[breaths % 3], null, BubbleLevel, 0.92f + 0.08f * (breaths % 4));
+        Say("Under", bubbles?[breaths % 3], DeedRecipes.Bubbles[breaths % 3], null, BubbleLevel, (0.92f + 0.08f * (breaths % 4)) * Deeper());
         breaths++;
     }
+
+    static float Deeper() => SwumPlace.Now != null && Sailor.Mine is { } s ? Mathf.Max(1f, DeepHearing.BubblePitch(s.Under)) : 1f;
 
     AudioClip[] WadeAt(float depth) => wade[depth < WadeKnee ? 0 : depth < WadeWaist ? 1 : 2];
 

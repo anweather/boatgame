@@ -104,6 +104,8 @@ public sealed class HandsAndFeetHeard
         Play("Steps", TouchLevels.Steps);
     }
 
+    static FootOn? Said(Vector3 feet) => TownHeard.Under(feet) switch { TownHeard.Footing.Rock => FootOn.Rock, TownHeard.Footing.Boards => FootOn.Floor, TownHeard.Footing.OverNothing => FootOn.Deck, _ => null };
+
     FootOn On(Vector3 feet, bool aboard, out float depth)
     {
         depth = 0f;
@@ -112,6 +114,7 @@ public sealed class HandsAndFeetHeard
         if (depth > 0.05f) return FootOn.Wade;
         var isles = Islands.Instance;
         var flat = new Vector2(feet.x, feet.z);
+        if (Said(feet) is { } said) return said;
         float ground = TownWalk.GroundOr(feet, isles != null ? isles.HeightAt(flat) : -100f);
         if (feet.y > ground + 0.2f) return ground < sea.Level ? FootOn.Deck : FootOn.Floor;
         if (TownWalk.At(feet) || isles == null || isles.PlanAt(flat) is not { } plan) return FootOn.Earth;
@@ -274,6 +277,7 @@ public sealed class HandsAndFeetHeard
         if (sea == null || !sea.Here) return FootOn.Earth;
         var isles = Islands.Instance;
         var flat = new Vector2(at.x, at.z);
+        if (Said(at) is { } said) return said;
         float ground = TownWalk.GroundOr(at, isles != null ? isles.HeightAt(flat) : -100f);
         if (at.y > ground + 0.2f) return ground < sea.Level ? FootOn.Deck : FootOn.Floor;
         if (TownWalk.At(at) || isles == null || isles.PlanAt(flat) is not { } plan) return FootOn.Earth;

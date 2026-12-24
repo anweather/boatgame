@@ -17,7 +17,7 @@ public sealed class VillageTalk
     readonly TalkRound round;
     readonly WordsShown words;
     readonly int seed;
-    static SpokenBook Book = new();
+    static SpokenBook Book => SpokenKept.Book;
     readonly List<Hearer> hearers = new();
     readonly Queue<TalkSent> arrived = new();
     readonly Dictionary<int, Vector3> mouths = new();
@@ -39,7 +39,7 @@ public sealed class VillageTalk
         round = talking.round;
         hands.Folk = alive.Folk;
         hands.Stands = person => talking.HandOf(person, seconds);
-        WordsKept.Text = () => Book.Text();
+        SpokenKept.IsSaved();
         words = new WordsShown(letters);
         Shared.TalkSaid += Arrived;
     }
@@ -166,12 +166,7 @@ public sealed class VillageTalk
 
     void Decide(double now, float t, Vector3 looks)
     {
-        if (WordsKept.Loaded != null)
-        {
-            var read = Book.Take(WordsKept.Loaded);
-            WordsKept.Loaded = null;
-            if (read is SpokenBook.ReadAs.Newer or SpokenBook.ReadAs.WillNotRead) Debug.Log($"SAVE what was said would not read ({read}): forgotten");
-        }
+        SpokenKept.TakeLoaded();
         Hearers(looks);
         talking.Sees(Seen(t), now);
         while (hands.Came.Count > 0)
