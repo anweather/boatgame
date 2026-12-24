@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// One setting of the pace as a row of the debug panel (F2, DebugPanel) and of the Debug page (DebugMenu): what each calls it, and a step of it down or up. The weather's own kinds give their rows themselves (WeatherKind.Settings).
+// One setting of the pace as a row of the debug panel (F2, DebugPanel) and of the Debug page (DebugMenu): what each calls it, and a step of it down or up. The weather's own kinds give their rows themselves (WeatherKind.Settings), made the first time a kind is asked and kept: a kind's settings never change.
 public sealed class PaceRow
 {
     static readonly float[] DayMinutes = { 5f, 10f, 20f, 30f, 48f, 60f, 90f, 120f, 240f }, WeatherPaces = { 0.25f, 0.5f, 1f, 2f, 4f, 8f };
@@ -36,14 +36,24 @@ public sealed class PaceRow
 
     public static readonly PaceRow[] Own = { Day, Begins, Weather, WeatherFrom };
 
-    public static IEnumerable<PaceRow> Of(WeatherKind kind)
+    static readonly Dictionary<WeatherKind, PaceRow[]> ofKinds = new();
+
+    public static PaceRow[] Of(WeatherKind kind)
     {
+        if (!ofKinds.TryGetValue(kind, out var rows)) ofKinds[kind] = rows = Made(kind);
+        return rows;
+    }
+
+    static PaceRow[] Made(WeatherKind kind)
+    {
+        var rows = new List<PaceRow>();
         foreach (var s in kind.Settings)
         {
             if (s.shown == null) continue;
             string Shown(PaceSettings p) => Said(s.shown, p[s]);
-            yield return new PaceRow(108f, Shown, Shown, (q, way) => { q[s] = way > 0 ? s.Up(q[s]) : s.Down(q[s]); return q; });
+            rows.Add(new PaceRow(108f, Shown, Shown, (q, way) => { q[s] = way > 0 ? s.Up(q[s]) : s.Down(q[s]); return q; }));
         }
+        return rows.ToArray();
     }
 
     static string Said(string format, object value) => string.Format(CultureInfo.InvariantCulture, format, value);

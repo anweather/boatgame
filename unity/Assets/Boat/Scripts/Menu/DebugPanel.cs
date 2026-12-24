@@ -43,17 +43,10 @@ public sealed class DebugPanel
         }
     }
 
-    static int Shown(WeatherKind kind)
-    {
-        int n = 0;
-        foreach (var s in kind.Settings) if (s.shown != null) n++;
-        return n;
-    }
-
     static int KindLines()
     {
         int lines = 0;
-        foreach (var kind in WeatherKinds.All) lines += (Shown(kind) + RowsAlong - 1) / RowsAlong;
+        foreach (var kind in WeatherKinds.All) lines += (PaceRow.Of(kind).Length + RowsAlong - 1) / RowsAlong;
         return lines;
     }
 
@@ -80,21 +73,22 @@ public sealed class DebugPanel
         float after = x, second = y;
         if (!mine)
         {
-            GUI.Label(new Rect(left, second + LineHigh, r.width - 12, r.yMax - second - LineHigh), KindsSaid(p), style);
+            float below = second + LineHigh;
+            GUI.Label(new Rect(left, below, r.width - 12, r.yMax - below), KindsSaid(p), style);
             GUI.Label(new Rect(after, second, 200, ButtonHigh), "(the host's)", style);
             return;
         }
         foreach (var kind in WeatherKinds.All)
         {
-            int n = 0;
-            foreach (var row in PaceRow.Of(kind))
+            var rows = PaceRow.Of(kind);
+            for (int i = 0; i < rows.Length; i++)
             {
-                if (n++ % RowsAlong == 0)
+                if (i % RowsAlong == 0)
                 {
                     x = left;
                     y += LineHigh;
                 }
-                Draw(row);
+                Draw(rows[i]);
             }
         }
         DrawDeeds(after, second);

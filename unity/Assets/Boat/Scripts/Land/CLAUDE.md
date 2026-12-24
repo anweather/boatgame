@@ -482,7 +482,7 @@ stand-ins leave it out; `-no-small-standins` draws them at every distance as bef
   logs at the raft's `mastForward`), or within `MastSteppedWithin` (1.8 m) of
   it, and letting go steps it. Carrying either within `PlacesShownWithin`
   (25 m) of the frame with a log missing, each empty log place shows a row of
-  five small faint rings (`ShowsEmptyPlaces`, drawn by `HelmHud`), and the socket shows
+  five small faint rings (`ShowsEmptyPlaces`, drawn by `AimRing`), and the socket shows
   nothing. `node tools/measure/land/mast.mjs [--pictures <folder>]` checks it in play.
   Carrying any loose thing, Shift runs at 0.8 of running empty-handed (B76,
   `Sailor.carriedRuns`); `node tools/measure/land/carry.mjs` measures walking and running

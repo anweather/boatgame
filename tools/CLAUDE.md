@@ -461,7 +461,7 @@ shows what changed.
   the same weather and its median of three stayed within 3.5% of the others.
 - **In the seed's own weather, and under way (T94):** two views draw the sky from the seed's weather instead of a held
   one (`BenchView.ownSky`): `village-weather`, from the dock's head toward the village by day, the sea as `Fair`; and
-  `under-way`, aboard the raft cast off with its sail full (`BenchView.underWay`, `FrameMeter.UnderSail`), so the sky's
+  `under-way`, aboard the raft cast off with its sail full (`BenchView.underWay`, `BenchScene`), so the sky's
   own weather work (its bake, its fog, its storm swell) and a boat moving show in a line (B71 found an 8 ms bake no
   view saw). They come last in the run, so the raft under sail does not move the views before them.
 - **An idle Editor beside a bench** should draw nothing out of Play mode. If

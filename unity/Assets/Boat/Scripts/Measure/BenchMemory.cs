@@ -19,8 +19,6 @@ public static class BenchMemory
     static readonly StringBuilder written = new StringBuilder();
     static readonly CultureInfo inv = CultureInfo.InvariantCulture;
 
-    public static bool Asked(string[] args) => System.Array.IndexOf(args, Flag) >= 0;
-
     public static IEnumerator Weigh(string view, string benchFile)
     {
         var recorders = new List<(string name, ProfilerRecorder r)>();
@@ -43,7 +41,6 @@ public static class BenchMemory
         written.Append(sb);
         File.WriteAllText(Path.ChangeExtension(benchFile, ".memory.txt"), written.ToString());
     }
-
 
     static void Kinds(StringBuilder sb)
     {
