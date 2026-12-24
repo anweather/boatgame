@@ -1055,6 +1055,7 @@
     <GameModuleFile Include="$(Game)Sky/StormLine.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Storms.cs"                                        Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StormsAfar.cs"                                    Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/StormsAtHome.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SunPace.cs"                                       Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SunsDisc.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SunsetBlue.cs"                                    Module="sky" />
@@ -1473,6 +1474,8 @@
     <GameModuleFile Include="$(Game)City/Game/SpecialMoments.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/StiltWayGround.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/StormOverHome.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/StormSays.cs"                               Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/StormTakes.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkHum.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkShown.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkTowns.cs"                               Module="city" />

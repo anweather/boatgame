@@ -317,6 +317,33 @@ public class VillagePeople : MonoBehaviour
         SolidFolk.Stand(this, solid, solidFaces);
     }
 
+    readonly HashSet<int> stormSaid = new();
+    float stormSaidOf = float.NaN, stormSaidAt;
+    const float StormSaysEvery = 5f;
+
+    void StormAsks(float t, List<LivePerson> people)
+    {
+        var me = Crews.Here;
+        if (made.talk == null || me == null || me.Aboard || me.Swimming || made.alive.Due is not { company: true } storm) return;
+        if (storm.comes != stormSaidOf)
+        {
+            stormSaid.Clear();
+            (stormSaidOf, stormSaidAt) = (storm.comes, float.NegativeInfinity);
+        }
+        if (t - stormSaidAt < StormSaysEvery && t >= stormSaidAt) return;
+        var state = storm.At(t);
+        for (int i = 0; i < people.Count; i++)
+        {
+            if (!now[i].seen || (now[i].at - me.transform.position).magnitude > StormSays.Within) continue;
+            int line = StormSays.Next(people[i].index, state, StormAtHomeInPlay.LiesLow, stormSaid);
+            if (line < 0) continue;
+            stormSaid.Add(line);
+            stormSaidAt = t;
+            made.talk.Aside(i, StormSays.Lines[line].words, t, me.transform.position);
+            return;
+        }
+    }
+
     FaceNear FaceOf(int i, LivePerson who)
     {
         bool whole = bodiesNear.TryGetValue(i, out var body) && wasWhole.Contains(who.index);
@@ -468,6 +495,7 @@ public class VillagePeople : MonoBehaviour
         MakeWay(t, people, eye);
         Solid(t, people);
         living?.Stands(now, t);
+        StormAsks(t, people);
         var levels = LevelsOf(metres);
         shownWhole = shownBaked = shownPlain = 0;
         wasWhole.Clear();

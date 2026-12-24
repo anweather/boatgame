@@ -74,7 +74,7 @@ public static class SameWorld
 
     public static readonly string[] TheHosts =
     {
-        "made-islands", "slow-sun", "day-minutes", "start-hour", "weather-pace", "weather-start", "storm-in", "calm-in", "fog-in", "<weather setting>",
+        "made-islands", "slow-sun", "storms-at-home", "day-minutes", "start-hour", "weather-pace", "weather-start", "storm-in", "calm-in", "fog-in", "<weather setting>",
         "gust-spares-lowered", "torch-rain-out", "storm-village", "storm-deed", "new-home-bare", "new-home-day",
     };
 

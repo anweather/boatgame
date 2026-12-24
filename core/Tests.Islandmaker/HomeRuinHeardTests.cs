@@ -11,7 +11,7 @@ public class HomeRuinHeardTests
     [OneTimeSetUp]
     public void Made()
     {
-        var p = new IslandWorld(new IslandOptions(homeGrown: true)).Home(1);
+        var p = new IslandWorld(default(IslandOptions)).Home(1);
         var plan = HomeVillage.Lay(HomeVillageSite.Of(1, p.village, p.villageWay, p.villageLevel, p.villageRound, p.dockFrom, p.dockLength, (x, z) => p.Height(new Vector2(x, z))));
         ruin = HomeVillageRuin.Of(plan, new HomeRuinStorm { way = RuiningStorm.Way(1), wind = RuiningStorm.WindSpeed });
     }
