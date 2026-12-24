@@ -8,6 +8,7 @@ import { camera, cameraPush, horizonRow, linearToRgb, looksOf, madeWhole, oneAtA
 import { seenFromSun } from '../kit-bench/lib.mjs';
 import { beachIn, beachMade, compileBeach, keptIn, standing } from './beach.mjs';
 import { puffsOver } from './puffs.mjs';
+import { peakOver } from '../peak-bench/over.mjs';
 import { craftAsked, craftIn } from '../kit-bench/craft.mjs';
 import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadeKeptBy, shadowOver, shadowRect, shrunk, skyLight, smallWaveStages, sprayFades } from './lib.mjs';
 
@@ -276,7 +277,7 @@ function landOf(seq, v, sun, eye, forward) {
   const near = [eye[0] + forward[0] * ShadowNear * 0.7, eye[1], eye[2] + forward[2] * ShadowNear * 0.7];
   const maps = {
     Near: seenFromSun(sun, near.map((x) => x - ShadowNear), near.map((x) => x + ShadowNear), ShadowSize),
-    Far: seenFromSun(sun, [cx + land.side * 0.18, -20, cz + land.side * 0.18], [cx + land.side * 0.82, 340, cz + land.side * 0.82], ShadowSize),
+    Far: seenFromSun(sun, [cx + land.side * 0.18, -20, cz + land.side * 0.18], [cx + land.side * 0.82, land.top ?? 340, cz + land.side * 0.82], ShadowSize),
   };
   const globals = {
     _LandCorner: [cx, cz, land.side, 0], _LandStone: land.stone, _LandStoneDark: land.stoneDark, ...land.rock, _LandFire: fireOf(land, sun), _LandShadowNearMap: maps.Near.map, _LandShadowFarMap: maps.Far.map,
@@ -475,9 +476,10 @@ export function draw(v) {
     }
     if (sea.puffs.length) puffsOver({ run, t, here, scripts, spv, seq, sea, globals: g, into: 'lit', depth: 'deep' });
     const unset = [...seq.unset].sort(), missing = [...seq.missing].filter((m) => !before.has(m)).sort();
+    const seen = v.sets._PeakAt ? peakOver({ t, seq, spv, sky, skyFolder, keyword: sky.keyword, reflects, globals: g, lit: 'lit', deep: 'deep', wide, high }) : 'lit';
     const graded = g._StormGrade[0] >= 1 / 255;
-    if (graded) seq.step('grade.vert.spv', 'grade', reflects.grade, { globals: g, outputs: ['graded'], images: { _BlitTexture: 'lit' } });
-    seq.step('tone.vert.spv', 'tone', reflects.tone, { globals: g, outputs: ['toned'], images: { _BlitTexture: graded ? 'graded' : 'lit' } });
+    if (graded) seq.step('grade.vert.spv', 'grade', reflects.grade, { globals: g, outputs: ['graded'], images: { _BlitTexture: seen } });
+    seq.step('tone.vert.spv', 'tone', reflects.tone, { globals: g, outputs: ['toned'], images: { _BlitTexture: graded ? 'graded' : seen } });
     seq.lines.push('save toned toned.f32');
     if (!foamKept) seq.lines.push(`save ${now} foam.f16`);
     lap('ready', since);

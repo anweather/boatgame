@@ -27,6 +27,7 @@ float StillAsked(float4 colour) { return 1e-20 * saturate(dot(colour, 1.0)); }
 float3 _WorldSpaceCameraPos;
 float4 _Time;
 float4 _ScreenParams;
+float4 _ZBufferParams;
 float4 unity_FogColor;
 float4 _ScaledScreenParams;
 float4x4 unity_MatrixVP;

@@ -75,6 +75,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma fragment Trace
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
             #pragma multi_compile_fragment _ SKY_FLASH
+            #pragma multi_compile_fragment _ SKY_MOUNTAIN
 
             #include "TracedClouds.hlsl"
             ENDHLSL
@@ -197,6 +198,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Shadow
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
+            #pragma multi_compile_fragment _ SKY_MOUNTAIN
 
             float4 _CloudShadowRect;
             float _CloudShadowLeast;
@@ -261,8 +263,12 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Over
             #pragma multi_compile_fragment _ SKY_SEA SKY_ALL SKY_MIXED
+            #pragma multi_compile_fragment _ SKY_MOUNTAIN
 
             TEXTURE2D(_CloudsOver); SAMPLER(sampler_CloudsOver);
+#ifdef SKY_MOUNTAIN
+            TEXTURE2D(_CloudsBeforeMet); SAMPLER(sampler_CloudsBeforeMet);
+#endif
 
             float4 Over(Varyings i, out float depth : SV_Depth) : SV_Target
             {
@@ -273,6 +279,11 @@ Shader "Hidden/Boat/Cloud Pass"
                 float3 o = float3(0.0, Earth + _WorldSpaceCameraPos.y, 0.0);
                 float start, end;
                 if (!CloudLayerAlong(o, d, start, end)) discard;
+#ifdef SKY_MOUNTAIN
+                float landMet = SAMPLE_TEXTURE2D_LOD(_CloudsBeforeMet, sampler_CloudsBeforeMet, i.uv, 0).r;
+                if (landMet > 0.0 && landMet < LandBeyondAll) discard;
+                start = min(end, _Air.z * SolidDrawnWithin);
+#endif
                 float4 entered = TransformWorldToHClip(_WorldSpaceCameraPos + d * max(start, 1.0));
                 depth = entered.z / entered.w;
                 float4 c = SAMPLE_TEXTURE2D_LOD(_CloudsOver, sampler_CloudsOver, i.uv, 0);

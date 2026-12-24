@@ -51,6 +51,10 @@ Traced TracedAt(float2 uv)
     [branch] if (!below && (clouds.a > CloudsLeftLeast || !SeaOfCloudSeen()))
     {
         float4 rain = RAINED(d, jitter, air);
+#ifdef SKY_MOUNTAIN
+        float4 belts = MountainRain(d, jitter, 1.0e9);
+        rain = float4(belts.rgb + belts.a * rain.rgb, belts.a * rain.a);
+#endif
         clouds = SeaOfCloudSeen() ? float4(clouds.rgb + clouds.a * rain.rgb, rain.a * clouds.a) : float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
         clouds = BeforeStormsAfar(clouds, d, sun, air, over.deck);
     }

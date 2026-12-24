@@ -320,6 +320,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (ReferenceEquals(AirInPlay.Maker, this)) AirInPlay.Maker = null;
         Shader.SetGlobalVector(StormsRectId, Vector4.zero);
         CloudShadowsShown.None();
+        MountainGone();
         if (shadows != null) { shadows.Release(); DestroyImmediate(shadows); shadows = null; }
         if (shadowMaterial != null) { DestroyImmediate(shadowMaterial); shadowMaterial = null; }
         storms = null;
@@ -512,6 +513,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         var at = World.Of(cam != null ? new Vector2(cam.transform.position.x, cam.transform.position.z) : Vector2.zero);
         placeHere = at;
         LandCloudsNow(at);
+        MountainNow(at);
         var fall = RainFallHere != null ? RainFallHere() : Vector3.down * 8f;
         SetV(RainFallId, new Vector4(fall.x, fall.y, fall.z, (float)(GameClock.World % 1e5)));
         if (Application.isPlaying && cam != null && GameClock.Time > 2f && GameClock.SourceKind != GameClock.Kind.Host && Pace.StormInAsked(out float stormIn))
@@ -875,7 +877,10 @@ public partial class Sky : MonoBehaviour, IAirMaker
         int islands = IslandsSeen.FocusSeed;
         var pace = Pace.Settings;
         landDay = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeFrom] - 1.5f, pace[LandAndSeaBreeze.SeaBreezeFrom] + 2f, HourHere)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeTo] - 2.5f, pace[LandAndSeaBreeze.SeaBreezeTo] - 0.5f, HourHere))) * LandAndSeaBreeze.Stilled(Here.storm);
-        if (islands != IslandsSeen.AnySeed && force == null && landCloudTops > 0f && landDay > 0f) IslandsSeen.Near(islands, at, LandCloudsGather + LandCloudsMargin, lands);
+        if (islands != IslandsSeen.AnySeed && force == null && landCloudTops > 0f && landDay > 0f) {
+            IslandsSeen.Near(islands, at, LandCloudsGather + LandCloudsMargin, lands);
+            if (CloudsBeforeLand.Stands is { } mountain) lands.RemoveAll(land => (World.Of(land.centre) - MountainNear(mountain, World.Of(land.centre))).magnitude < mountain.shore);
+        }
         else lands.Clear();
         LandCloudsNow(at);
     }
@@ -1086,7 +1091,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
             storm = wasStorm;
             rain = wasRain;
         }
-        WeatherMapBake.Ceilings(tops, storm, rain, cloudBase, cloudTop, ceilingShare, ceilingAcross, ceilingPx, CloudFluff.Strength >= 1f && needs != null ? needs.Ceiling : CloudFluff.Strength > 0f ? CloudFluff.CeilingLeast : CloudSea.Strength > 0f ? CloudSea.CeilingLeast : 0.16f);
+        float fairLeast = CloudFluff.Strength >= 1f && needs != null ? needs.Ceiling : CloudFluff.Strength > 0f ? CloudFluff.CeilingLeast : CloudSea.Strength > 0f ? CloudSea.CeilingLeast : 0.16f;
+        WeatherMapBake.Ceilings(tops, storm, rain, cloudBase, cloudTop, ceilingShare, ceilingAcross, ceilingPx, fairLeast);
+        MountainLid(fairLeast);
         plainPx ??= new float[cells];
         ceilingShown ??= new float[cells * 4];
         if (CloudFluff.Strength >= 1f && CloudFields.Made)
@@ -1105,7 +1112,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             WeatherMapBake.Damp(mapBlend.FromWeather, mapBlend.FromSheets, CloudFluff.Strength <= 0f, dampWas);
             for (int k = 0; k < cells; k++) dampPx[k] = Mathf.Max(dampPx[k], dampWas[k]);
         }
-        SetF(RoofId, WeatherMapBake.Shown(ceilingPx, plainPx, dampPx, cloudBase, cloudTop, MidLayerTop, ceilingShown));
+        SetF(RoofId, MountainRoof(WeatherMapBake.Shown(ceilingPx, plainPx, dampPx, cloudBase, cloudTop, MidLayerTop, ceilingShown)));
         if (ceilings == null)
         {
             ceilings = new Texture2D(CeilingCells, CeilingCells, TextureFormat.RGBAFloat, false, true)
@@ -1168,6 +1175,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (bakeAway) bake.BakeAway();
         LandClouds(at);
         ForestCapNear(at);
+        MountainWeather(at);
         BreezingNear(at);
     }
 

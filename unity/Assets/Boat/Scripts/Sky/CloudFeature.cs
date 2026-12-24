@@ -31,9 +31,10 @@ public class CloudFeature : ScriptableRendererFeature
     const int TracesInEditor = 32;
     const float MovedTooFar = 2000f;
     const int LinePass = 3, OverPassIndex = 4, RaysPass = 9, TraceTogether = 10, LineTogether = 11;
-    public Shader shader;
+    public Shader shader, beforeLand;
 
-    Material material;
+    Material material, before;
+    CloudsBeforePass land;
     CloudPass pass;
     NoCloudsPass none;
     OverPass over;
@@ -56,26 +57,48 @@ public class CloudFeature : ScriptableRendererFeature
             pass.scale = scale;
             pass.light = CloudsLight.On;
             float eye = renderingData.cameraData.camera.transform.position.y;
-            pass.together = CloudsLight.Together(CloudsLight.TogetherFor, pass.light, SkyLooks.Shown, eye, theSky.CloudBase);
+            pass.together = CloudsLight.Together(CloudsLight.TogetherFor, pass.light, SkyLooks.Shown, eye, theSky.CloudBase) && !CloudsBeforeLand.RoundNow;
             pass.untraced = CloudSea.Untraced(pass.light, CloudSea.SeenFrom(eye, theSky.CloudBase));
             pass.blend = CloudSea.Blend(pass.light, CloudSea.SeenFrom(eye, theSky.CloudBase), CloudFluff.Blended(pass.light ? CloudsLight.Blend : blend));
             pass.raysBlend = raysBlend;
             pass.traces = Application.isPlaying ? 1 : TracesInEditor;
             pass.quarter = quarter && !FullDetail;
             renderer.EnqueuePass(pass);
+            if (CloudsBeforeLand.RoundNow) BeforeLand(renderer, renderingData.cameraData.camera);
             if (CloudSea.Strength > 0f)
             {
                 over.material = material;
                 over.clouds = pass;
+                over.land = CloudsBeforeLand.RoundNow ? land : null;
                 renderer.EnqueuePass(over);
             }
         }
         else renderer.EnqueuePass(none);
     }
 
+    void BeforeLand(ScriptableRenderer renderer, Camera camera)
+    {
+        if (!CloudsBeforePass.Seen(camera, theSky.CloudBase))
+        {
+            land?.Unseen();
+            return;
+        }
+        if (beforeLand == null) beforeLand = Shader.Find("Hidden/Boat/Clouds Before");
+        if (beforeLand == null) return;
+        if (before == null) before = CoreUtils.CreateEngineMaterial(beforeLand);
+        land ??= new CloudsBeforePass();
+        land.material = before;
+        land.scale = scale;
+        land.light = CloudsLight.On;
+        renderer.EnqueuePass(land);
+    }
+
     protected override void Dispose(bool disposing)
     {
         pass?.Release();
+        land?.Release();
+        CoreUtils.Destroy(before);
+        before = null;
         CoreUtils.Destroy(material);
         material = null;
     }
@@ -163,6 +186,7 @@ public class CloudFeature : ScriptableRendererFeature
         float share = 1f;
 
         string mixesDrawnFor;
+        bool mixesDrawnRound;
         int framesDrawn;
 
         class TraceData
@@ -199,10 +223,11 @@ public class CloudFeature : ScriptableRendererFeature
             width = w;
             height = h;
             if (!valid) Sized(1 - write, desc, raysDesc);
-            bool everyMix = Application.isPlaying && mixesDrawnFor != SkyLooks.Shown;
+            bool everyMix = Application.isPlaying && (mixesDrawnFor != SkyLooks.Shown || mixesDrawnRound != CloudsBeforeLand.RoundNow);
             if (everyMix)
             {
                 mixesDrawnFor = SkyLooks.Shown;
+                mixesDrawnRound = CloudsBeforeLand.RoundNow;
                 framesDrawn = 0;
             }
             bool skyboxRays = Application.isPlaying ? SkyParts.SkyboxRays(framesDrawn++, SkyParts.RaysNow) : SkyParts.RaysNow;
@@ -454,13 +479,15 @@ public class CloudFeature : ScriptableRendererFeature
     {
         public Material material;
         public CloudPass clouds;
-        static readonly int OverId = Shader.PropertyToID("_CloudsOver");
+        public CloudsBeforePass land;
+        static readonly int OverId = Shader.PropertyToID("_CloudsOver"), MetId = Shader.PropertyToID("_CloudsBeforeMet");
         static readonly MaterialPropertyBlock Inputs = new();
 
         class Data
         {
             public Material material;
             public TextureHandle clouds;
+            public CloudsBeforePass land;
         }
 
         public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
@@ -471,6 +498,7 @@ public class CloudFeature : ScriptableRendererFeature
             using var builder = renderGraph.AddRasterRenderPass<Data>("Clouds: over the sea", out var data);
             data.material = material;
             data.clouds = renderGraph.ImportTexture(latest);
+            data.land = land;
             builder.UseTexture(data.clouds, AccessFlags.Read);
             builder.SetRenderAttachment(resources.activeColorTexture, 0, AccessFlags.ReadWrite);
             builder.SetRenderAttachmentDepth(resources.activeDepthTexture, AccessFlags.Read);
@@ -480,6 +508,7 @@ public class CloudFeature : ScriptableRendererFeature
                 var own = Inputs;
                 own.Clear();
                 own.SetTexture(OverId, (Texture)(RTHandle)d.clouds);
+                if (CloudsBeforeLand.RoundNow) own.SetTexture(MetId, d.land?.Met is { } met ? met : Texture2D.blackTexture);
                 ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, OverPassIndex, MeshTopology.Triangles, 3, 1, own);
             });
         }

@@ -47,10 +47,18 @@ public class CloudsPart : ScenePart
                 data.SetDirty();
                 EditorUtility.SetDirty(data);
             }
-            if (data.rendererFeatures.Exists(f => f is CloudFeature)) continue;
+            var before = Shader.Find("Hidden/Boat/Clouds Before");
+            if (data.rendererFeatures.Find(f => f is CloudFeature) is CloudFeature laid)
+            {
+                if (laid.beforeLand == before) continue;
+                laid.beforeLand = before;
+                EditorUtility.SetDirty(laid);
+                continue;
+            }
             var feature = ScriptableObject.CreateInstance<CloudFeature>();
             feature.name = "Clouds";
             feature.shader = Shader.Find("Hidden/Boat/Cloud Pass");
+            feature.beforeLand = before;
             AssetDatabase.AddObjectToAsset(feature, data);
             data.rendererFeatures.Add(feature);
             data.SetDirty();
