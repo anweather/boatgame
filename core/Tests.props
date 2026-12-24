@@ -30,6 +30,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SolidFolkTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/HeardFromTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/LowWorkTests.cs" Project="world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/TurnsAheadTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/FrameShareTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/EffectClockTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/IslandsSentTests.cs" Project="world" />
@@ -236,6 +237,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PeopleRowsTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PersonActsTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/CrowdBakeTests.cs" Project="people" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/CrowdPackedTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/CityPeoplesTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/TownAliveTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PeopleMakeWayTests.cs" Project="people" />

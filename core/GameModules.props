@@ -83,6 +83,7 @@
     <GameModuleFile Include="$(Game)World/SungHere.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/Throwing.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/TownHeard.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/TurnsAhead.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/Warmth.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/WaterFaces.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/WhaleHeard.cs"                                  Module="world" />
@@ -308,6 +309,7 @@
     <GameModuleFile Include="$(Game)People/CrowdCost.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/CrowdDrawn.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/CrowdMesh.cs"                                  Module="people" />
+    <GameModuleFile Include="$(Game)People/CrowdPacked.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/HandsAboard.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/LiveBody.cs"                                   Module="people" />
     <GameModuleFile Include="$(Game)People/LivePause.cs"                                  Module="people" />

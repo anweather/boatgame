@@ -1,11 +1,8 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 // One of the village's people near enough to be met, as a whole body (#149, LiveBody, PersonWhole): a head with the face's shapes, the rest and a hat, all in one look painted by the person's own small picture; its bones side by side under one object, each laid by its turn and place from the arms-out stance; no shadow of its own (the crowd casts it).
 public sealed class VillagerShown
 {
-    static readonly Dictionary<string, Mesh[]> meshes = new();
-
     readonly GameObject body;
     readonly Transform[] bones = new Transform[PersonBones.Count];
     readonly SkinnedMeshRenderer[] pieces = new SkinnedMeshRenderer[3];
@@ -35,7 +32,7 @@ public sealed class VillagerShown
         look.SetTexture("_BaseMap", colours);
         look.SetFloat("_Cull", 0f);
         look.SetFloat("_Smoothness", PersonPart.VillagersGloss);
-        var made = MeshesOf(shape, who.frame);
+        var made = VillagerMeshes.Of(shape.name);
         for (int k = 0; k < pieces.Length; k++)
         {
             var piece = new GameObject(((PersonWhole.Piece)k).ToString()).AddComponent<SkinnedMeshRenderer>();
@@ -58,41 +55,6 @@ public sealed class VillagerShown
                 int at = made[k].GetBlendShapeIndex(PeopleRows.FaceNumbers[i]);
                 if (at >= 0) pieces[k].SetBlendShapeWeight(at, rows.FaceMoved(who.row, i) * 100f);
             }
-    }
-
-    static Mesh[] MeshesOf(PersonShape shape, PersonFrame frame)
-    {
-        if (meshes.TryGetValue(shape.name, out var made) && made[0] != null) return made;
-        var whole = new PersonWhole(shape);
-        var stance = new Matrix4x4[PersonBones.Count];
-        for (int b = 0; b < stance.Length; b++) stance[b] = Matrix4x4.Translate(-frame.joints[b]);
-        made = new Mesh[whole.parts.Length];
-        for (int k = 0; k < made.Length; k++)
-        {
-            var p = whole.parts[k];
-            var m = new Mesh { name = shape.name + " " + (PersonWhole.Piece)k };
-            var uvs = new Vector2[p.points.Length];
-            var weights = new BoneWeight[p.points.Length];
-            for (int v = 0; v < uvs.Length; v++)
-            {
-                uvs[v] = new Vector2((p.squares[v] + 0.5f) / shape.painted.Count, 0.5f);
-                weights[v] = new BoneWeight
-                {
-                    boneIndex0 = p.bones[v * 4], boneIndex1 = p.bones[v * 4 + 1], boneIndex2 = p.bones[v * 4 + 2], boneIndex3 = p.bones[v * 4 + 3],
-                    weight0 = p.weights[v * 4] / 255f, weight1 = p.weights[v * 4 + 1] / 255f, weight2 = p.weights[v * 4 + 2] / 255f, weight3 = p.weights[v * 4 + 3] / 255f,
-                };
-            }
-            m.vertices = p.points;
-            m.normals = p.normals;
-            m.uv = uvs;
-            m.triangles = p.triangles;
-            m.boneWeights = weights;
-            m.bindposes = stance;
-            foreach (var s in p.shapes) m.AddBlendShapeFrame(s.Key, 100f, s.Value, null, null);
-            m.RecalculateBounds();
-            made[k] = m;
-        }
-        return meshes[shape.name] = made;
     }
 
     public void Show(bool on)
