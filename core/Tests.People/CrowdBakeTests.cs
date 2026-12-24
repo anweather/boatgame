@@ -110,6 +110,19 @@ public class CrowdBakeTests
     }
 
     [Test]
+    public void AtLowDetailTheNearestTwoAreWholeAndTheRestGoPlainSooner()
+    {
+        var metres = Enumerable.Range(0, 40).Select(i => 2f + i).ToList();
+        List<CrowdLevel> full = CrowdCost.Levels(metres), low = CrowdCost.Levels(metres, true);
+        Assert.AreEqual(CrowdCost.LowMostWhole, low.Count(l => l == CrowdLevel.Whole));
+        Assert.AreEqual(10, full.Count(l => l == CrowdLevel.Whole));
+        Assert.AreEqual(CrowdLevel.Baked, low[5]);
+        Assert.AreEqual(CrowdLevel.Plain, low[30]);
+        Assert.AreEqual(CrowdLevel.Baked, full[30]);
+        Assert.IsFalse(low.Contains(CrowdLevel.None), "nobody seen at the other details is gone at low");
+    }
+
+    [Test]
     public void ChildrenTakeAfterBothParents()
     {
         var rows = new PeopleRows(System.IO.File.ReadAllText(PeopleFiles.Shipped("people.txt")), System.IO.File.ReadAllText(PeopleFiles.Shipped("parts.txt")));

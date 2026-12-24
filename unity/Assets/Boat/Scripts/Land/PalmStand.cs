@@ -179,6 +179,7 @@ public sealed partial class PalmStand
         GeometryUtility.CalculateFrustumPlanes(cam, planes);
         var eye = cam.transform.position;
         float step = GameClock.Step;
+        bool low = Settings.LowDetail;
         for (int i = hidden.Known(hills, patches.Count); i < patches.Count; i++) hidden.Add(patches[i].bounds.min, patches[i].bounds.max);
         for (int i = 0; i < patches.Count; i++)
         {
@@ -189,13 +190,13 @@ public sealed partial class PalmStand
             framed[i] = inPicture;
             if (inView != seen[i]) stale = true;
             float at = inView && seen[i] ? step : -1f;
-            int side = Side(away, Farthest(eye, p.bounds));
+            int side = Side(StandIns.Seen(away, low), StandIns.Seen(Farthest(eye, p.bounds), low));
             if (inView == seen[i] && side >= 0 && side == sides[i]) continue;
             seen[i] = inView;
             bool settled = side >= 0;
             foreach (int palm in p.palms)
             {
-                float off = Vector3.Distance(eye, middles[palm]);
+                float off = StandIns.Seen(Vector3.Distance(eye, middles[palm]), low);
                 bool near = off < TreeLevels.PalmWholeTo, far = off > TreeLevels.PalmPlainTo;
                 float w = TreeLevels.Toward(whole[palm], near, at);
                 float d = TreeLevels.Toward(distant[palm], far, at);

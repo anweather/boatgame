@@ -23,6 +23,15 @@ public class StandInsTests
     }
 
     [Test]
+    public void AtLowDetailALineIsDrawnInToAShareOfItAndTheOthersStay()
+    {
+        Assert.That(StandIns.To(100f, false), Is.EqualTo(100f));
+        Assert.That(StandIns.To(100f, true), Is.EqualTo(100f * StandIns.LowShare));
+        Assert.That(StandIns.Seen(StandIns.To(100f, true), true), Is.EqualTo(100f).Within(1e-4f));
+        Assert.That(StandIns.LowShare, Is.InRange(0.4f, 0.8f), "near enough to spare a weak card, far enough that a change is not at one's feet");
+    }
+
+    [Test]
     public void ACitysLinesRunWholePlainBlockOutwardTheBlockPastTheShownIsland()
     {
         Assert.That(StandIns.CityWhole, Is.LessThan(StandIns.CityPlain));

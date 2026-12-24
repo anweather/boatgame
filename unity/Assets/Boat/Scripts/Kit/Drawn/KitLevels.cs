@@ -12,7 +12,7 @@ public static class KitLevels
     }
 
     static readonly List<Kept> kept = new();
-    static float keptFov = -1f, keptBias = -1f;
+    static (float fov, float bias, bool low) seenBy = (-1f, -1f, false);
     public const float FollowWithin = 0.5f, FallbackFov = 60f;
 
     public static void Faded(LODGroup group)
@@ -40,7 +40,7 @@ public static class KitLevels
             if (l != null) first.AddRange(l);
         group.SetLODs(new[] { new LOD(StandIns.LeastShare, first.ToArray()) });
         group.RecalculateBounds();
-        Apply(k, Fov(), QualitySettings.lodBias);
+        Apply(k, (Fov(), QualitySettings.lodBias, Settings.LowDetail));
     }
 
     static float Fov()
@@ -49,26 +49,25 @@ public static class KitLevels
         return cam != null ? cam.fieldOfView : FallbackFov;
     }
 
-    static void Apply(Kept k, float fov, float bias)
+    static void Apply(Kept k, (float fov, float bias, bool low) by)
     {
         var lods = new List<LOD>();
         for (int i = 0; i < k.levels.Length; i++)
         {
             var l = k.levels[i];
             if (l == null || l.Length == 0) continue;
-            lods.Add(new LOD(StandIns.Share(k.group.size, k.to[i], fov, bias), l));
+            lods.Add(new LOD(StandIns.Share(k.group.size, StandIns.To(k.to[i], by.low && i < k.levels.Length - 1), by.fov, by.bias), l));
         }
         if (lods.Count > 0) k.group.SetLODs(lods.ToArray());
     }
 
     public static void FollowTheView()
     {
-        float fov = Fov(), bias = QualitySettings.lodBias;
-        if (Mathf.Abs(fov - keptFov) < FollowWithin && Mathf.Abs(bias - keptBias) < 0.01f) return;
-        keptFov = fov;
-        keptBias = bias;
+        var by = (fov: Fov(), bias: QualitySettings.lodBias, low: Settings.LowDetail);
+        if (Mathf.Abs(by.fov - seenBy.fov) < FollowWithin && Mathf.Abs(by.bias - seenBy.bias) < 0.01f && by.low == seenBy.low) return;
+        seenBy = by;
         kept.RemoveAll(k => k.group == null);
-        foreach (var k in kept) Apply(k, fov, bias);
+        foreach (var k in kept) Apply(k, by);
     }
 
     public static int Groups => kept.Count;

@@ -22,10 +22,11 @@ public sealed class ThinShades
 
     public void Look(Vector3 eye)
     {
+        bool low = Settings.LowDetail;
         foreach (var (r, thick, longest) in all)
         {
             if (r == null) continue;
-            bool now = r.shadowCastingMode != ShadowCastingMode.Off, throws = ThinShade.Throws(thick, longest, (r.bounds.center - eye).magnitude, now);
+            bool now = r.shadowCastingMode != ShadowCastingMode.Off, throws = ThinShade.Throws(thick, longest, StandIns.Seen((r.bounds.center - eye).magnitude, low), now);
             if (throws != now) r.shadowCastingMode = throws ? ShadowCastingMode.On : ShadowCastingMode.Off;
         }
     }

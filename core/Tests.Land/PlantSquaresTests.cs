@@ -1,4 +1,4 @@
-// An ordinary island's plants gone through square by square only where something can have changed (PlantSquares): the shares each kind shows are those of going through every one of them in every frame, over a walk that turns, stops and jumps, and a stand looked at from one place goes through none.
+// An ordinary island's plants gone through square by square only where something can have changed (PlantSquares): the shares each kind shows are those of going through every one of them in every frame, over a walk that turns, stops and jumps, at low detail and not, and a stand looked at from one place goes through none.
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -44,6 +44,7 @@ public class PlantSquaresTests
             float stands = f % 300 > 200 ? 200 + f / 300 * 300 : f, turn = stands * 0.02f;
             var eye = new Vector2(100f + stands * (f > 900 ? 1.7f : 0.3f), 300f + 200f * Mathf.Sin(stands * 0.004f));
             float step = f % 97 == 0 ? 0f : 0.016f;
+            bool low = f % 700 >= 450;
             for (int s = 0; s < Squares; s++)
             {
                 var to = Middle(s) - eye;
@@ -54,15 +55,15 @@ public class PlantSquaresTests
             int before = squares.GoneThrough;
             System.Array.Clear(squares.stale, 0, Slots);
             System.Array.Clear(stale, 0, Slots);
-            for (int s = 0; s < Squares; s++) squares.Look(s, seen[s], away[s], step);
+            for (int s = 0; s < Squares; s++) squares.Look(s, seen[s], away[s], step, low);
             foreach (var p in all)
             {
                 int s = p.held.square;
                 if (seen[s] || was[s])
                 {
                     float at = seen[s] && was[s] ? step : -1f;
-                    float shown = TreeLevels.Toward(p.shown, away[s] < p.to.far, at), whole = TreeLevels.Toward(p.whole, away[s] < p.to.whole, at), distant = TreeLevels.Toward(p.distant, away[s] >= p.to.low, at);
-                    bool shades = p.to.shadow && away[s] < Reach;
+                    float shown = TreeLevels.Toward(p.shown, away[s] < StandIns.To(p.to.far, low && !p.to.shadow), at), whole = TreeLevels.Toward(p.whole, away[s] < StandIns.To(p.to.whole, low), at), distant = TreeLevels.Toward(p.distant, away[s] >= StandIns.To(p.to.low, low), at);
+                    bool shades = p.to.shadow && away[s] < StandIns.To(Reach, low);
                     if (seen[s] != was[s] || shown != p.shown || whole != p.whole || distant != p.distant || shades != p.shades) stale[p.held.slot] = true;
                     (p.shown, p.whole, p.distant, p.shades) = (shown, whole, distant, shades);
                 }

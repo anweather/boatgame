@@ -155,9 +155,10 @@ public sealed class VillageShade : MonoBehaviour
         var eye = transform.InverseTransformPoint(cam.transform.position);
         if ((eye - looked).sqrMagnitude < LooksPast * LooksPast) return;
         looked = eye;
+        bool low = Settings.LowDetail;
         foreach (var one in stood)
         {
-            int level = ShadeCells.LevelAt(one.cell.Away(eye), one.level);
+            int level = ShadeCells.LevelAt(StandIns.Seen(one.cell.Away(eye), low), one.level);
             if (level == one.level && one.looked) continue;
             one.filter.sharedMesh = level < one.meshes.Length ? one.meshes[level] : null;
             for (int k = 0; k < one.tris.Length; k++)

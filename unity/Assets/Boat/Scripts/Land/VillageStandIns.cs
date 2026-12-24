@@ -11,7 +11,7 @@ public class VillageStandIns : MonoBehaviour
     LODGroup group;
     Vector3 middle;
     float size = 1f, roofs = 1f, shown = 1f, keptFov = -1f, keptBias = -1f;
-    bool off;
+    bool off, keptLow;
     readonly List<Renderer> whole = new(), plain = new(), block = new(), apartDrawn = new(), parts = new(), grouped = new();
 
     public int Parts { get; private set; }
@@ -233,10 +233,12 @@ public class VillageStandIns : MonoBehaviour
     {
         var cam = Camera.main;
         float fov = cam != null ? cam.fieldOfView : 60f, bias = QualitySettings.lodBias;
-        if (Mathf.Abs(fov - keptFov) < 0.5f && Mathf.Abs(bias - keptBias) < 0.01f) return;
+        bool low = Settings.LowDetail;
+        if (Mathf.Abs(fov - keptFov) < 0.5f && Mathf.Abs(bias - keptBias) < 0.01f && low == keptLow) return;
         keptFov = fov;
         keptBias = bias;
-        VillageStandInsPlan.Levels(size, fov, bias, out float wholeTo, out float plainTo, out float blockTo);
+        keptLow = low;
+        VillageStandInsPlan.Levels(size, fov, bias, low, out float wholeTo, out float plainTo, out float blockTo);
         group.SetLODs(new[]
         {
             new LOD(wholeTo, whole.ToArray()),

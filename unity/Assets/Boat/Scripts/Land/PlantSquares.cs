@@ -13,7 +13,7 @@ public sealed class PlantSquares
     sealed class Square
     {
         public readonly List<Held> held = new List<Held>();
-        public bool seen, settled;
+        public bool seen, settled, low;
         public int between = -1;
     }
 
@@ -29,12 +29,16 @@ public sealed class PlantSquares
     {
         this.slots = slots;
         this.shadowReach = shadowReach;
-        var all = new List<float> { shadowReach };
-        foreach (var to in slots)
+        var all = new List<float>();
+        for (int low = 0; low < 2; low++)
         {
-            Line(all, to.whole);
-            Line(all, to.low);
-            Line(all, to.far);
+            Line(all, StandIns.To(shadowReach, low == 1));
+            foreach (var to in slots)
+            {
+                Line(all, StandIns.To(to.whole, low == 1));
+                Line(all, StandIns.To(to.low, low == 1));
+                Line(all, Gone(to, low == 1));
+            }
         }
         lines = all.ToArray();
         squares = new Square[count];
@@ -49,6 +53,8 @@ public sealed class PlantSquares
         while (k < all.Count && all[k] < at) k++;
         if (k == all.Count || all[k] != at) all.Insert(k, at);
     }
+
+    static float Gone(IslandPlantShapes.Levels to, bool low) => StandIns.To(to.far, low && !to.shadow);
 
     public Held Add(int square, int slot)
     {
@@ -67,22 +73,23 @@ public sealed class PlantSquares
         return k;
     }
 
-    public void Look(int square, bool seen, float away, float seconds)
+    public void Look(int square, bool seen, float away, float seconds, bool low = false)
     {
         var s = squares[square];
         bool was = s.seen;
         s.seen = seen;
         if (!seen && !was) return;
         int between = Between(away, s.between);
-        if (seen && was && s.settled && between == s.between) return;
+        if (seen && was && s.settled && between == s.between && low == s.low) return;
         s.between = between;
+        s.low = low;
         s.settled = true;
         GoneThrough++;
         float at = seen && was ? seconds : -1f;
         foreach (var h in s.held)
         {
             var to = slots[h.slot];
-            bool shows = away < to.far, whole = away < to.whole, distant = away >= to.low, shades = to.shadow && away < shadowReach;
+            bool shows = away < Gone(to, low), whole = away < StandIns.To(to.whole, low), distant = away >= StandIns.To(to.low, low), shades = to.shadow && away < StandIns.To(shadowReach, low);
             float nowShown = TreeLevels.Toward(h.shown, shows, at), nowWhole = TreeLevels.Toward(h.whole, whole, at), nowDistant = TreeLevels.Toward(h.distant, distant, at);
             if (seen != was || nowShown != h.shown || nowWhole != h.whole || nowDistant != h.distant || shades != h.shades) stale[h.slot] = true;
             if (nowShown != (shows ? 1f : 0f) || nowWhole != (whole ? 1f : 0f) || nowDistant != (distant ? 1f : 0f)) s.settled = false;

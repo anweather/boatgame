@@ -163,6 +163,7 @@ public sealed partial class ForestStand
             stale = true;
         }
         float step = GameClock.Step;
+        bool less = Settings.LowDetail;
         for (int i = hidden.Known(hills, patches.Count); i < patches.Count; i++) hidden.Add(patches[i].bounds.min, patches[i].bounds.max);
         for (int i = 0; i < patches.Count; i++)
         {
@@ -170,8 +171,8 @@ public sealed partial class ForestStand
             float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
             bool inView = away <= ShadeNear || !hidden[i] && GeometryUtility.TestPlanesAABB(planes, p.bounds);
             float at = inView && seen[i] ? step : -1f;
-            float w = TreeLevels.Toward(whole[i], away < Whole, at), l = TreeLevels.Toward(low[i], away < LowDrawn, at), b = TreeLevels.Toward(shrub[i], away < ShrubWhole, at);
-            bool shade = away < ShadowReach;
+            float w = TreeLevels.Toward(whole[i], away < StandIns.To(Whole, less), at), l = TreeLevels.Toward(low[i], away < StandIns.To(LowDrawn, less), at), b = TreeLevels.Toward(shrub[i], away < StandIns.To(ShrubWhole, less), at);
+            bool shade = away < StandIns.To(ShadowReach, less);
             if (inView != seen[i] || w != whole[i] || l != low[i] || b != shrub[i] || shade != shades[i]) stale = true;
             seen[i] = inView;
             shades[i] = shade;

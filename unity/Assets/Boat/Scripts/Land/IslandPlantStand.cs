@@ -103,11 +103,12 @@ public sealed partial class IslandPlantStand
         var eye = cam.transform.position;
         for (int i = hidden.Known(hills, squares.Count); i < squares.Count; i++) hidden.Add(squares[i].min, squares[i].max);
         float step = GameClock.Step;
+        bool low = Settings.LowDetail;
         for (int i = 0; i < squares.Count; i++)
         {
             var bounds = squares[i];
             float away = Vector3.Distance(eye, bounds.ClosestPoint(eye));
-            shown.Look(i, away <= ShadowReach || !hidden[i] && GeometryUtility.TestPlanesAABB(planes, bounds), away, step);
+            shown.Look(i, away <= ShadowReach || !hidden[i] && GeometryUtility.TestPlanesAABB(planes, bounds), away, step, low);
         }
         for (int k = 0; k < slots.Count; k++)
         {

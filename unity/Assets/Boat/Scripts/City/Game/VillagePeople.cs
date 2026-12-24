@@ -169,7 +169,7 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual IEnumerable<PersonAct> Acts => null;
 
-    protected virtual List<CrowdLevel> LevelsOf(IReadOnlyList<float> far) => CrowdCost.Levels(far);
+    protected virtual List<CrowdLevel> LevelsOf(IReadOnlyList<float> far) => CrowdCost.Levels(far, Settings.LowDetail);
 
     protected virtual void OnLaid(LiveVillage village) { }
 
@@ -537,7 +537,7 @@ public class VillagePeople : MonoBehaviour
         living?.Stands(now, t);
         StormAsks(t, people);
         var levels = LevelsOf(metres);
-        bool bodied = false;
+        bool bodied = false, low = Settings.LowDetail;
         shownWhole = shownBaked = shownPlain = 0;
         wasWhole.Clear();
         drawn.Begin();
@@ -568,7 +568,7 @@ public class VillagePeople : MonoBehaviour
             else if (levels[i] is CrowdLevel.Baked or CrowdLevel.Whole && drawn.Whole(i))
             {
                 shownBaked++;
-                drawn.Person(i, now[i], hat);
+                drawn.Person(i, now[i], hat, !low || metres[i] < CrowdCost.LowShades);
                 if (now[i].act.thing != PersonThing.None && metres[i] < ThingsTo)
                 {
                     if (!laid.TryGetValue(i, out var pose)) laid[i] = pose = new PersonPose(people[i].frame);
