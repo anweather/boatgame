@@ -54,3 +54,6 @@ Sealed: only `Scripts/City/` and the Editor may name it (the lint).
 - **A place with rock of its own** (`-town peak-hanging`, 2,225 m up): `MadeIslands/PlaceRocks` hands its rock to the raising as an `IBrokenRock` (`RockHanded`) and what a foot meets of it to the town's file; its line in the
   list says the isle under it (`isle`), where one begins (`begins`), the height nobody comes back from (`lostUnder`, `World/OverTheEdge`), its lift (`lift`, `../Game/TownLift`) and the eyes it is tried from (`eyes`). The page for
   whoever opens it: `docs/design/studies/city-from-ground/quarters/peak/in-the-game/README.md`.
+- **A town upon a town** (the crown over the hanging side): a row in `TownSpots.Upon` (on, key, off), a file of its own beside the first, `../Game/TownUpon` to lay it, light it and catch who falls. A place whose
+  page and play differ says so by `MadePlace.inPlay` (`CrownInPlay`: without its rock, which `CrownSolid` gives to `PeakRock`); `lost` says where one falls for good, `chair` (`PlaceChair`, `../Game/TownChair`) what
+  one rides over a gap. `-town-stand <place>` begins there. The page: `docs/design/studies/city-from-ground/quarters/peak-crown/in-the-game/README.md`.

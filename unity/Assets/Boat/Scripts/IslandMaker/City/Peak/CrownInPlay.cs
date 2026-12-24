@@ -5,7 +5,7 @@ using UnityEngine;
 // The crown of the peak as its file holds it for play (-town peak-hanging, TownSpots.Upon): its houses, bridges, stairs, people and lamps without its rock, which is one with the peak's (CrownSolid, PeakRock), begun on the Sill where the ladder way from the goats' ledge ends (PeakWays.LadderHead), and nothing but air for ground. Who falls between its pinnacles is lost from Under down to Rocks; the ladder way and the town below are not its air.
 public sealed class CrownInPlay : ITestGround
 {
-    public const float Air = -60f, Under = -5f, Rocks = -62f, LadderTo = 272f, LadderBack = 180f;
+    public const float Air = -60f, Under = -5f, Rocks = -62f, PaneLights = 0.3f, LadderTo = 272f, LadderBack = 180f;
 
     public static readonly Vector3 Begins = PeakWays.LadderHead - PeakWays.CrownAt, Faces = new(268f, 4f, 186f);
 
@@ -17,7 +17,7 @@ public sealed class CrownInPlay : ITestGround
 
     public static MadePlace Of(MadePlace drawn) => new(PeakCrown.Key, () => PeakCrown.Settlement(false), () => new CrownInPlay(), drawn.kit)
     {
-        people = drawn.people, folk = drawn.folk, glows = drawn.glows, heights = CrownSolid.Ways, dress = PersonDress.Coat, begins = (Begins, Faces), lost = Lost, eyes = Eyes,
+        people = drawn.people, folk = drawn.folk, glows = drawn.glows.Append(new PlaceGlow(CityLooks.Glow, 0.45f, PaneLights)).ToArray(), heights = CrownSolid.Ways, dress = PersonDress.Coat, begins = (Begins, Faces), lost = Lost, eyes = Eyes,
         chair = new PlaceChair(PeakWorks.FerryChair, PeakCrown.Plan.chairFrom, PeakCrown.Plan.chairTo, PeakWorks.ChairSags, PeakWorks.ChairWide, PeakWorks.ChairDeep),
         wholeUnderfoot = true, meets = look => look != CrownParts.Net && look != CrownParts.Cloth,
     };

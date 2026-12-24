@@ -154,9 +154,17 @@ public static partial class PeakWorks
 
     static void Woven(Grown k, Vector3 d, Vector3 side, float high)
     {
-        int across = Mathf.Max(5, Mathf.RoundToInt(d.magnitude / 0.32f)), rows = Mathf.RoundToInt((high - 0.65f) / 0.32f);
+        k.shown = GrownShown.Whole;
+        Woven(k, d, side, high, 0.32f, 0.009f);
+        k.shown = GrownShown.Plain;
+        Woven(k, d, side, high, 1.05f, 0.022f);
+        k.shown = GrownShown.Always;
+    }
+
+    static void Woven(Grown k, Vector3 d, Vector3 side, float high, float mesh, float thin)
+    {
+        int across = Mathf.Max(4, Mathf.RoundToInt(d.magnitude / mesh)), rows = Mathf.RoundToInt((high - 0.65f) / mesh);
         Vector3 P(float u, float v) => d * u + Vector3.up * Mathf.Lerp(high - 0.4f * u * (1f - u) - 0.03f, 0.6f, v) + side * (0.34f * Mathf.Sin(Mathf.PI * u) * Mathf.Sin(Mathf.PI * v * 0.8f));
-        const float thin = 0.009f;
         for (int a = 0; a <= across; a++)
             for (int b = 0; b < rows; b++)
             {

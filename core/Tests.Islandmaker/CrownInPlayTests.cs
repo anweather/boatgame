@@ -95,6 +95,14 @@ public class CrownInPlayTests
     }
 
     [Test]
+    public void NoLampOrPaneLightsInAColourNobodyChose([Values(PeakCrown.Key, PeakHanging.Key, CoastalVillage.Key)] string key)
+    {
+        var lamps = new TownLamps(PlaceList.Find(key).InPlay, System.Array.Empty<Vector3>()).lamps;
+        Assert.IsNotEmpty(lamps);
+        foreach (var l in lamps) Assert.Greater(l.colour.y, Mathf.Min(l.colour.x, l.colour.z) * 0.99f, $"a lamp at {l.at} burns {l.colour}");
+    }
+
+    [Test]
     public void TheCrownsPlaceIsSaidOnce()
     {
         Assert.AreEqual(PeakWays.CrownAt, TownSpots.OffOf(PeakCrown.Key));
