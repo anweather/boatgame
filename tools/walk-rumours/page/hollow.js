@@ -4,7 +4,7 @@ import { shared } from './shaders.js';
 import { Shape, Thing, add, mix, noise, rough, soft, unit } from './shapes.js';
 
 export const Mouth = [256, 300], Goes = 38, Stops = 23, Start = 40;
-const Heart = [312, 648], Wide = 460, Deep = 350, Grey = [0.078, 0.08, 0.081], Pale = [0.135, 0.134, 0.128], Scrub = [0.045, 0.056, 0.029], Black = [0.045, 0.044, 0.043];
+const Heart = [312, 648], Wide = 460, Deep = 350, Grey = [0.118, 0.123, 0.127], Pale = [0.172, 0.175, 0.17], Scrub = [0.07, 0.09, 0.042], Black = [0.045, 0.044, 0.043];
 const tones = (a, b, u) => a.map((v, k) => mix(v, b[k], Math.max(0, Math.min(1, u))));
 
 export function shoreAt(x, z) {
@@ -32,7 +32,7 @@ const offset = () => frontAt(Mouth[0]) - Mouth[1];
 
 function tunnel(depth) {
   const u = depth / Goes;
-  return { x: Mouth[0] + 5.5 * soft((u - 0.58) * 2.6), wide: mix(5.2, 3.5, soft(u * 1.6)) - 1.2 * soft((u - 0.7) * 3), high: mix(6.6, 4.5, soft(u * 2)) - 4.9 * soft((u - 0.66) * 2.9), low: -3.4 };
+  return { x: Mouth[0] + 5.5 * soft((u - 0.58) * 2.6), wide: mix(8.2, 3.6, soft(u * 1.5)) - 1.2 * soft((u - 0.7) * 3), high: mix(5.9, 4.4, soft(u * 2)) - 4.9 * soft((u - 0.66) * 2.9), low: -3.4 };
 }
 
 export function roofAt(depth) {
@@ -40,7 +40,7 @@ export function roofAt(depth) {
 }
 
 export function hill(small) {
-  const far = new Shape(), near = new Shape(), cave = new Shape(), back = offset(), step = small ? 13 : 8, across = Math.ceil((Wide * 2.4) / step), rows = Math.ceil((Deep * 2.4) / step), x0 = Heart[0] - Wide * 1.2, z0 = Heart[1] - Deep * 1.2, half = small ? 66 : 84, own = (x, z, y, steep) => {
+  const far = new Shape(), near = new Shape(), cave = new Shape(), back = offset(), step = small ? 13 : 8, across = Math.ceil((Wide * 2.4) / step), rows = Math.ceil((Deep * 2.4) / step), x0 = Heart[0] - Wide * 1.2, z0 = Heart[1] - Deep * 1.2, half = small ? 90 : 138, own = (x, z, y, steep) => {
     const beds = noise(x / 40, y / 5.5, z / 40), green = soft((1.25 - steep) * 1.9) * soft((y - 18) / 30) * soft(0.75 + 1.2 * noise(x / 27, z / 27) + 0.7 * noise(x / 8, z / 8));
     return tones(tones(Grey, Pale, 0.5 + 0.7 * beds), Scrub, green * 0.85);
   };
@@ -52,19 +52,19 @@ export function hill(small) {
     const x = x0 + (i + 0.5) * step, z = z0 + (j + 0.5) * step;
     return !covered(x, z) && Math.min(shoreAt(x, z), shoreAt(x - step, z), shoreAt(x + step, z), shoreAt(x, z + step)) < 1;
   });
-  const fine = small ? 1.7 : 1.05, wallRows = small ? 22 : 36, over = 14, face = (x, y) => {
-    const z = frontAt(x), out = 2.6 * rough(x / 9, y / 13, 2, 4) + 1.5 * (1 - Math.abs(noise(x / 5.2, y / 24, 7))) + 0.7 * noise(x / 40, y / 2.1, 3) + 0.0045 * y * y * 0.4, eaves = 1.6 * soft((Math.hypot((x - Mouth[0]) / 7.5, (y - 6.6) / 3.6) - 1.4) * -1.4);
+  const fine = small ? 2.1 : 1.35, wallRows = small ? 22 : 36, over = 14, face = (x, y) => {
+    const z = frontAt(x), out = 2.6 * rough(x / 9, y / 13, 2, 4) + 1.5 * (1 - Math.abs(noise(x / 5.2, y / 24, 7))) + 0.7 * noise(x / 40, y / 2.1, 3) + 0.0045 * y * y * 0.4, eaves = 1.6 * soft((Math.hypot((x - Mouth[0]) / 10.5, (y - 6.2) / 3.6) - 1.4) * -1.4);
     return z + (out - eaves) * soft((half - 2 - Math.abs(x - Mouth[0])) / 30);
   };
   const mouthed = (x, y, by = 1) => {
-    const a = Math.atan2(y - 1.1, x - Mouth[0]), t = tunnel(0), bent = 1 + 0.13 * noise(Math.cos(a) * 2 + 5, Math.sin(a) * 2);
+    const a = Math.atan2(y - 1.1, x - Mouth[0]), t = tunnel(0), bent = 1 + 0.24 * noise(Math.cos(a) * 1.9 + 5, Math.sin(a) * 1.9);
     return ((x - Mouth[0]) / (t.wide * bent * by)) ** 2 + (y > 1.1 ? (y - 1.1) / ((t.high - 1.1) * bent * by) : (1.1 - y) / (4.5 * by)) ** 2;
   };
   near.sheet(wallRows + over, Math.round((half * 2) / fine), (i, j) => {
     const x = Mouth[0] - half + i * fine, top = hillAt(x, frontAt(x) + 7);
     if (j <= wallRows) {
       const y = mix(-6, top, (j / wallRows) ** 1.12), z = face(x, y), crack = soft((noise(x / 5.2, y / 24, 7) ** 2 * 9) + 0.25), roofed = soft((Math.sqrt(mouthed(x, y)) - 0.96) * 2.2);
-      return { p: [x, y, z - back], colour: tones(own(x, z, y, 3), tones(Black, tones(Grey, Pale, 0.45 + 0.8 * noise(x / 40, y / 3.4, 3)), 0.45 + 0.55 * crack), 0.8 * soft((half - 2 - Math.abs(x - Mouth[0])) / 50)), open: mix(0.76, (0.6 + 0.4 * crack) * mix(0.35, 1, roofed), soft((half - 2 - Math.abs(x - Mouth[0])) / 45)), sun: 10 + Math.min(3, Math.sqrt(mouthed(x, y))) };
+      return { p: [x, y, z - back], colour: tones(own(x, z, y, 3), tones(Black, tones(Grey, Pale, 0.45 + 0.8 * noise(x / 40, y / 3.4, 3)), 0.75 + 0.25 * crack), 0.8 * soft((half - 2 - Math.abs(x - Mouth[0])) / 50)), open: mix(0.76, (0.78 + 0.22 * crack) * mix(0.35, 1, roofed), soft((half - 2 - Math.abs(x - Mouth[0])) / 45)), sun: 10 + Math.min(3, Math.sqrt(mouthed(x, y))) };
     }
     const q = ((j - wallRows) / over) ** 1.6 * 62, z = frontAt(x) + 7 + q, y = hillAt(x, z) + 0.7 * soft((60 - q) / 20);
     return { p: [x, y, z - back], colour: own(x, z, y, 0.6), open: 0.92, sun: 12 };
@@ -75,10 +75,10 @@ export function hill(small) {
   });
   const round = small ? 26 : 44, deep = small ? 38 : 68;
   cave.sheet(deep, round, (i, j) => {
-    const depth = (j / deep) * Goes, t = tunnel(depth), a = (i / round) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), key = [c * 1.7 + 20, s * 1.7 + 20, depth / 4.2], flare = j === 0 ? 1.22 : j === 1 ? 1.06 : 1, bent = (depth < 0.8 ? 1 + 0.13 * noise(c * 2 + 5, s * 2) : 1 + 0.13 * noise(c * 2 + 5, s * 2) * Math.exp(-depth / 4) + 0.3 * rough(...key, 4) * soft(depth / 3)) * flare;
+    const depth = (j / deep) * Goes, t = tunnel(depth), a = (i / round) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), key = [c * 1.7 + 20, s * 1.7 + 20, depth / 4.2], flare = j === 0 ? 1.22 : j === 1 ? 1.06 : 1, bent = (depth < 0.8 ? 1 + 0.24 * noise(c * 1.9 + 5, s * 1.9) : 1 + 0.24 * noise(c * 1.9 + 5, s * 1.9) * Math.exp(-depth / 4) + 0.3 * rough(...key, 4) * soft(depth / 3)) * flare;
     const x = t.x + c * t.wide * bent, y = 1.1 + (s > 0 ? s * (t.high - 1.1) : s * 4.5) * bent, z = j < 2 ? face(x, y) - back + (j ? 0.55 : -0.05) : Math.max(face(t.x, 2) - back, Mouth[1] - 3) + depth + 0.5 * noise(c * 5, s * 5, depth / 2);
     const day = Math.exp(-Math.max(0, depth - 1) / 8.5), soot = soft((s - 0.75) * 5) * 0.5;
-    return { p: [x, y, z], colour: tones(tones(Pale.map((c) => c * 1.7), Black, 0.3 + 0.6 * noise(x / 3, y / 1.3, z / 3)), Black, soot), open: 0.8 * day + 0.002, sun: soft(1 - depth / 2.4) * 0.8 };
+    return { p: [x, y, z], colour: tones(tones(Pale.map((c) => c * 1.5), Black, 0.15 + 0.6 * noise(x / 3, y / 1.3, z / 3)), Black, soot), open: 0.8 * day + 0.002, sun: soft(1 - depth / 2.4) * 0.8 };
   }, undefined, true);
   return { far, near, cave };
 }

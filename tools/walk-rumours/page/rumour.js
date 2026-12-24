@@ -6,6 +6,7 @@ import { Aboard, Deck, Stern, wavesOf } from './deck.js';
 import { FarPeak, breadfruit, scrap, thingsOf } from './peak.js';
 import { Mouth, Start, Stops, Torch, hill, smokeFrom } from './hollow.js';
 import { Goes, Least, Patience, Stays, Stopper, bucket, lampsAt, looksAt } from './deep.js';
+import { patterned } from './stone.js';
 import { Shape, Thing, soft } from './shapes.js';
 
 const Day = 86400, Apart = 0.35, json = async (f) => {
@@ -189,10 +190,13 @@ class Noon extends AtSea {
     const { drawn, small } = this, { gl } = drawn, { far, near, cave } = hill(small);
     this.launched({ told: await json('raft.json'), waves: wavesOf(0.62, 0.3), calm: 0.3, kinds: ['CAVED'], lantern: true });
     this.rock = [far, near, cave].map((s) => new Thing(gl, s, 'ROCK'));
+    const [broken, hollows, grains] = ['broken', 'hollows', 'grain'].map((k) => patterned(gl, k));
+    gl.enable(gl.DEPTH_TEST);
+    for (const t of this.rock) t.stone = { broken, hollows, grains };
     this.torch = new Torch(gl);
     this.also = [...this.rock, this.torch];
     this.after = [(all, counted) => this.torch.burns(all, counted)];
-    drawn.town.facts.smokes = [2.6, 3.1, 3.7, 4.4, 5.2, 6.1].map((reach, i) => [...smokeFrom(), reach * 0.62, 128 + i, 0.16, 0.8, 0]);
+    drawn.town.facts.smokes = Array.from({ length: 22 }, (_, i) => [...smokeFrom(), 1.5 + i * 0.035, 196 + i * 1.7, 0.26, 0.8, 0, ((i * 0.618) % 1) / 21]);
     drawn.drop(drawn.smokes);
     drawn.smokes = drawn.smokeLaid(drawn.town);
     drawn.smokeWay = [0.8, 0.45];
@@ -232,7 +236,7 @@ class Noon extends AtSea {
     torch.holds({ eye, f, r }, this.held ? 1 : this.dt, [0.72 * leans + thick[0], 0, 0.62 * leans + thick[2]], dark, this.clock, deck.speed);
     for (const t of this.rock) t.torch = torch.light;
     deck.raft.near = { lantern: torch.light, covered: 1 - 0.985 * soft((this.z - Mouth[1]) / 9) };
-    deck.water.more = { calm: 0.3, torch: torch.light, caveAt: [Mouth[0], 0, Mouth[1] - 1, 7] };
+    deck.water.more = { calm: 0.3, torch: torch.light, caveAt: [Mouth[0], 0, Mouth[1] - 1, 10] };
     return super.shows(eye, way);
   }
 }
@@ -243,12 +247,16 @@ class Night extends AtSea {
     this.launched({ told: await json('raft.json'), waves: wavesOf(0.8, 1.1), calm: 0.42, kinds: ['LAMPED'], lantern: true, turn: -14 });
     lamp.turned([0, 0, 0], [[0.02, 0], [0.075, 0.01], [0.085, 0.05], [0.05, 0.085], [0.02, 0.09]], [0.32, 0.17, 0.08], 10);
     lamp.turned([0, 0.09, 0], [[0.004, 0], [0.013, 0.014], [0.009, 0.036], [0.001, 0.058]], [9, 4.6, 1.3], 7);
-    line.tube(Array.from({ length: 16 }, (_, i) => [0.02 * Math.sin(i * 0.8), 0.66 - i * 0.03 - 0.0105 * i * i, i * 0.19]), 0.013, [0.42, 0.33, 0.2], 6);
+    const slack = new Shape();
+    slack.tube(Array.from({ length: 12 }, (_, i) => [0.012 * Math.sin(i * 0.8), 0.62 - i * 0.12, 0.05 + 0.1 * Math.sin(Math.min(1.5, i * 0.35))]), 0.013, [0.42, 0.33, 0.2], 6);
+    const taut = new Shape();
+    taut.tube(Array.from({ length: 16 }, (_, i) => [0.012 * Math.sin(i * 0.8), 0.66 - i * 0.03 - 0.0105 * i * i, i * 0.19]), 0.013, [0.42, 0.33, 0.2], 6);
+    this.ropes = [new Thing(gl, slack), new Thing(gl, taut)];
     line.tube(Array.from({ length: 34 }, (_, i) => [0.075 * Math.cos(i * 0.62) * 0.62, 0.6 - i * 0.0042, 0.075 * 0.62 * Math.sin(i * 0.62)]), 0.012, [0.42, 0.33, 0.2], 5);
     line.tube([[0, -0.1, 0], [0, 0.3, 0], [0.01, 0.72, 0]], (u) => 0.036 - 0.004 * u, [0.3, 0.2, 0.11], 7);
     Object.assign(this, { lamp: new Thing(gl, lamp), line: new Thing(gl, line), pail: [new Thing(gl, pail), new Thing(gl, bow, 'TWOSIDED')] });
     this.pail[1].smooth = 0.05;
-    this.also = [this.lamp, this.line, ...this.pail];
+    this.also = [this.lamp, this.line, ...this.ropes, ...this.pail];
     return this;
   }
 
@@ -285,8 +293,10 @@ class Night extends AtSea {
     this.lamp.body = placedAt(at);
     this.line.body = placedAt(bowAt);
     this.line.torch = this.lamp.torch = light;
+    const tied = this.left !== null && second > this.left + Goes + 3;
+    for (const [i, t] of this.ropes.entries()) Object.assign(t, { body: this.line.body, torch: light, shows: tied === !!i });
     for (const t of this.pail) {
-      t.shows = this.left !== null && second > this.left + Goes + 3;
+      t.shows = tied;
       t.body = placedAt([bowAt[0], bowAt[1] + 0.02, bowAt[2] + 0.5], 2.6 + swings, swings);
     }
     return super.shows(eye, way);

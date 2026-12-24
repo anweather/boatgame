@@ -3,7 +3,7 @@
 Brief 343, 2026-12-24. Section 2 of [the three cities in the voyage](../three-cities-in-the-voyage.md), to be played: three moments of about two minutes on one page
 (branch `pages/rumours`, made by `tools/walk-rumours`). Nothing in the game has changed.
 
-![Round four](round-4.jpg)
+![Round five](round-5.jpg)
 
 ## What the pictures say to the question
 
@@ -44,11 +44,12 @@ two people on the page. My guess: the mountain is missed by most who do not go t
 | [1](round-1.jpg) | The sail hid everything at sea; the hill white and quilted, its smoke dots; the "beach" a meadow; no mountain in sight; Kas hidden | The sail furled, the true beach found, the smoke a thread |
 | [2](round-2.jpg) | Teeth round the cave's mouth; the mountain brown; the stage under the palms; the cave's water green; the singer in the dark | The stage at 14 m, the first sun on the mountain, a lamp by the mast |
 | [3](round-3.jpg) | The bucket half under the sea; the hill like clay | Hung clear, crags in the rock; then the strangers |
-| [4](round-4.jpg) | What they called false: the foam like clouds, the shop's ribbon, the smoke off the hill, a loose cord, scribbles on the cliff | All but what is below |
+| [4](round-4.jpg) | What they called false: the foam like clouds, the shop's ribbon, the smoke off the hill, a loose cord, scribbles on the cliff | All mended |
+| [5](round-5.jpg) | The curator: worn stone, a mouth the sea made, a thinner smoke, a rope that hangs otherwise in the morning | The stone's patterns from `feature/hollow-way-in-second` as they are; the mouth 16 m wide and low, shaped after theirs (theirs has a floor to walk on, so its shape itself does not take a raft); by night the rope hangs slack, in the morning it stands out with the bucket on it |
 
 ## What is weak
 
-- The cliff is still striped, and from 100 m a paler edge shows where its near part ends. The game's worn rock would do this properly.
+- The strangers saw round four's cliff, not this stone. It reads up to twelve pictures a dot: on a phone that may be dear, and nobody has measured it.
 - The torch has no hand in sight, and one rows with no oars but the steering oar.
 - Thin white lines on home's sand and grass were there before and are not mine; the first stranger saw them.
 - The dawn costs 640,000 triangles in the worst view on a computer. No real card and no phone has shown any of this: only a software renderer.

@@ -346,9 +346,9 @@ export class Drawn {
 
   smokeLaid(town) {
     const gl = this.gl, data = [];
-    for (const [x, y, z, reach, rise, lean, dark, glow] of town.facts.smokes) {
+    for (const [x, y, z, reach, rise, lean, dark, glow, late = 0] of town.facts.smokes) {
       const n = Math.round(Math.min(this.small ? 70 : 150, 16 + reach * (this.small ? 2.4 : 3)));
-      for (let i = 0; i < n; i++) data.push(x, y, z, reach, rise, lean, dark, glow, i / n, Math.random(), Math.random());
+      for (let i = 0; i < n; i++) data.push(x, y, z, reach, rise, lean, dark, glow, i / n + late, Math.random(), Math.random());
     }
     if (!data.length) return null;
     const vao = gl.createVertexArray(), buffer = gl.createBuffer();

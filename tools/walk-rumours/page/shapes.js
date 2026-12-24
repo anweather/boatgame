@@ -133,6 +133,17 @@ uniform float smooth_;
 in vec3 at, local, n, tint;
 in vec2 more;
 out vec4 colour;
+#ifdef ROCK
+uniform sampler2D broken, hollows, grains;
+vec2 laidOn(sampler2D s, vec3 p, vec3 w, vec3 dx, vec3 dy, float much, inout vec3 tilt) {
+  vec4 a = vec4(0.5), b = a, c = a;
+  if (w.x > 0.06) a = textureGrad(s, p.zy, dx.zy, dy.zy);
+  if (w.y > 0.06) b = textureGrad(s, p.xz, dx.xz, dy.xz);
+  if (w.z > 0.06) c = textureGrad(s, p.xy, dx.xy, dy.xy);
+  tilt += much * (vec3(0.0, a.gr * 2.0 - 1.0) * w.x + vec3(b.r * 2.0 - 1.0, 0.0, b.g * 2.0 - 1.0) * w.y + vec3(c.rg * 2.0 - 1.0, 0.0) * w.z);
+  return a.ba * w.x + b.ba * w.y + c.ba * w.z;
+}
+#endif
 void main() {
 #ifdef ROCK
   if (more.y > 9.0 && more.y < 11.08) discard;
@@ -144,16 +155,27 @@ void main() {
   own *= 0.85 + 0.3 * noise(local.xz * 9.0 + local.y * 7.0);
 #endif
 #ifdef ROCK
-  float patches = noise(at.xz * 0.21) * 0.6 + noise(at.xz * 0.83) * 0.4, beds = noise(vec2(at.y * 0.55 + 1.3 * noise(at.xz * 0.045), dot(at.xz, vec2(0.021, 0.017)))), stain = noise(vec2(dot(at.xz, vec2(0.7, 0.5)) * 0.5, at.y * 0.05));
-  vec3 plain = normalize(cross(dFdx(at), dFdy(at)));
+  vec3 plain = cross(dFdx(at), dFdy(at));
+  plain = dot(plain, plain) > 1e-16 ? normalize(plain) : m;
   if (dot(plain, m) < 0.0) plain = -plain;
-  plain = normalize(mix(m, plain, 0.7));
-  own *= grained(at * 0.8, m, far, 110.0) * (0.8 + 0.3 * beds) * mix(1.0, 0.8 + 0.34 * stain, clamp(1.3 - far / 70.0, 0.0, 1.0));
-  m = normalize(mix(plain, m, 0.55));
-  own *= 0.78 + 0.44 * patches;
-  float wet = smoothstep(1.7, 0.2, at.y + 0.6 * noise(at.xz * 0.8));
-  own *= mix(1.0, 0.4, wet);
-  float shine = mix(0.08, 0.5, wet);
+  vec3 w = pow(abs(m), vec3(3.0));
+  w /= w.x + w.y + w.z;
+  float close = clamp(1.0 - far / 160.0, 0.0, 1.0), inner = 1.0 - smoothstep(0.55, 0.95, more.x);
+  vec3 dx = dFdx(at), dy = dFdy(at), tilt = vec3(0.0);
+  vec2 crag = laidOn(broken, at / 41.0, w, dx / 41.0, dy / 41.0, 0.9, tilt), face = vec2(0.5), fine = vec2(0.45);
+  if (close > 0.0) {
+    face = laidOn(broken, at / 9.0, w, dx / 9.0, dy / 9.0, 0.8 * close, tilt);
+    fine = laidOn(grains, at / 5.0, w, dx / 5.0, dy / 5.0, 0.45 * close, tilt);
+  }
+  if (inner > 0.0) laidOn(hollows, at / 11.0, w, dx / 11.0, dy / 11.0, 0.8 * inner, tilt);
+  m = normalize(mix(m, plain, 0.35 * close) - tilt);
+  if (dot(m, to) < 0.0) m = normalize(m - to * (dot(m, to) - 0.02));
+  float runs = noise(vec2(dot(at.xz, vec2(0.83, 0.56)) * 1.7, at.y * 0.13)), patches = noise(at.xz * 0.17 + at.y * 0.05);
+  own *= (0.4 + 0.75 * crag.x) * mix(1.0, 0.35 + 0.95 * face.x, 0.35 + 0.65 * close) * mix(1.0, 0.72 + 0.62 * fine.y, close) * (0.82 + 0.36 * patches);
+  own = mix(own, own * 0.55 + vec3(0.075, 0.08, 0.082), smoothstep(0.58, 0.8, runs * 0.75 + 0.4 * face.y) * 0.75);
+  float wet = smoothstep(1.5, 0.1, at.y + 0.9 * face.x * noise(at.xz * 0.5));
+  own *= mix(1.0, 0.36, wet);
+  float shine = mix(0.1, 0.5, wet);
 #else
   own *= 0.86 + 0.22 * noise(local.xy * 34.0 + local.z * 21.0);
   float shine = smooth_;
@@ -194,7 +216,7 @@ export class Thing {
     if (!this.shows) return;
     const { gl, s } = this;
     gl.useProgram(s.p);
-    told(gl, s, { ...all, body: this.body, torch: this.torch ?? [0, 0, 0, 0], smooth_: this.smooth });
+    told(gl, s, { ...all, ...this.stone, body: this.body, torch: this.torch ?? [0, 0, 0, 0], smooth_: this.smooth });
     gl.disable(gl.CULL_FACE);
     gl.bindVertexArray(this.vao);
     gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0);
