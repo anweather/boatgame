@@ -247,7 +247,13 @@ public sealed class SpireIsle
             }
     }
 
-    public const float NoRock = -30f;
+    public const float NoRock = -30f, TreeLine = 0.86f, GreatTreeLine = 0.62f, LineBends = 0.1f;
+
+    public bool BarePast(Vector2 p, float high)
+    {
+        float line = (Great ? GreatTreeLine : TreeLine) + LineBends * Noise(p.x / (0.09f * reach), 8f, p.y / (0.09f * reach), 212) + 0.5f * LineBends * Noise(p.x / 23f, 9f, p.y / 23f, 213);
+        return high > line * massif || Great && TownRockNear(p);
+    }
 
     public bool AnyNear(Vector2 p) => near.ContainsKey((Square(p.x), Square(p.y))) || Great && TownRockNear(p);
 
