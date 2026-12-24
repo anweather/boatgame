@@ -62,6 +62,7 @@ The game begins in the dark, at the end of the way in. **Walk ahead, a few steps
 | The switch, the hour, where one begins | `HollowInWorld`, `HollowLaying` |
 | The lake | `HollowLaid.Lake`, `Air/Shaders/StillWater.shader`; from where it is seen, `LakeSeen` |
 | What it wears | `Kit/HollowLook`, `HollowLookPaint`; the flags `Land/Shaders/PavedRock.hlsl`, asked for by `Resources/Hollow rock.mat` alone |
+| Who throws a shade | `HollowLaying.SunShades` (houses) and `FolkShade` (people): near the sun's spot; people also in reach of the one torch with a shadow |
 | What its people wear and do | `HollowWardrobe`: the cities' figures and moves, carried in the kept file; `HollowFolk` says who does which act |
 | How dark it is | `HollowLaying.EyeOpensTo`, `LampsWeigh`, `Blackness`, handed on by `DarkPlace` |
 

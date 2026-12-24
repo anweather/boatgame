@@ -114,3 +114,4 @@ IslandMaker/SleepingHill/SleepingHillIsle.cs stands on the island maker's own re
 City/Game/ThreeCitiesPlaced.cs lays the whole world's islands and cities out to hand them to the rule, which asks the grown home island's ground (GrownHome), made ahead by workers
 IslandMaker/Spires/SpireFinds.cs asks the great one's rock (PeakRock), which takes in the crown's pinnacles worked out on every worker at once (LowWork)
 IslandMaker/Spires/SpireIsle.cs asks PeakMountain's slopes, which leave room under the crown's rock (PeakRock.CapAt, LowWork)
+World/ReadWhileNear.cs reads a place's file on a worker in the background (LowWork, Task) and looks every frame whether it is done, and a page has one thread and no such file

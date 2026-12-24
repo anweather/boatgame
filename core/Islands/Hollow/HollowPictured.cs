@@ -13,7 +13,7 @@ public static class HollowPictured
     {
         readonly BinaryWriter to;
         public int corners;
-        public readonly List<(string paint, float smooth, float glows, List<int> tris)> draws = new();
+        public readonly List<(string paint, float still, float glows, List<int> tris)> draws = new();
 
         public Pile(string file) => to = new BinaryWriter(new BufferedStream(File.Create(file), 1 << 20));
 
@@ -43,11 +43,11 @@ public static class HollowPictured
             foreach (var c in new[] { l.first, l.second, l.way, l.thrown }) Put(c);
         }
 
-        public List<int> Draw(string paint, float smooth, float glows)
+        public List<int> Draw(string paint, float still, float glows)
         {
             foreach (var d in draws)
-                if (d.paint == paint && d.smooth == smooth && d.glows == glows) return d.tris;
-            draws.Add((paint, smooth, glows, new List<int>()));
+                if (d.paint == paint && d.still == still && d.glows == glows) return d.tris;
+            draws.Add((paint, still, glows, new List<int>()));
             return draws[^1].tris;
         }
 
@@ -64,7 +64,7 @@ public static class HollowPictured
             int at = 0;
             return "[" + string.Join(",", draws.Select(d =>
             {
-                string said = FormattableString.Invariant($"{{\"paint\":\"{d.paint}\",\"smooth\":\"{SmoothOf(d.paint)}\",\"glows\":{d.glows},\"first\":{at},\"count\":{d.tris.Count}}}");
+                string said = FormattableString.Invariant($"{{\"paint\":\"{d.paint}\",\"smooth\":\"{SmoothOf(d.paint)}\",\"throws\":{(d.still == 0f ? "true" : "false")},\"glows\":{d.glows},\"first\":{at},\"count\":{d.tris.Count}}}");
                 at += d.tris.Count;
                 return said;
             })) + "]";
@@ -130,10 +130,18 @@ public static class HollowPictured
         foreach (var s in c.town.Of(part)) Shape(to, c.town.foot, s, _ => new Vector2((k.looks.IndexOf(s.look) + 0.5f) / TownLot.MostLooks, 0.5f), null, "palette|Cloth", HollowLookPaint.Said(s.look).glows, under);
     }
 
-    static void Folk(Pile to, MadePlace place, IReadOnlyList<TownPerson> folk, float seconds, string folder, string name)
+    static void Folk(Pile to, MadePlace place, IReadOnlyList<TownPerson> folk, float seconds, Vector3? spot, string folder, string name)
     {
         var made = new TownFolkMade(place, folk);
-        void One(TownFolkMade.Shape s, Vector3 at, float turn)
+        var throws = new HashSet<Vector3>();
+        foreach (var part in HollowLaying.Parted(folk).Skip(1))
+        {
+            Vector3 low = part[0].who.at, high = low;
+            foreach (var p in part) (low, high) = (Vector3.Min(low, p.who.at), Vector3.Max(high, p.who.at));
+            if (HollowLaying.FolkShade(low, high, spot, Vector4.zero)) throws.UnionWith(part.Select(p => p.who.at));
+        }
+        List<int> Of(bool shade) => to.Draw("folk", shade ? 0f : 1f, 0f);
+        void Corners(TownFolkMade.Shape s, Vector3 at, float turn)
         {
             var by = Quaternion.Euler(0f, turn, 0f);
             for (int i = 0; i < s.vertices.Count; i++)
@@ -144,14 +152,21 @@ public static class HollowPictured
                 to.Put(s.uvs[i].y);
                 to.Put(default(LaidCorner), false);
             }
-            Tris(to.Draw("folk", 0f, 0f), s.triangles, to.corners, false);
-            to.corners += s.vertices.Count;
         }
-        One(made.still, Vector3.zero, 0f);
+        Corners(made.still, Vector3.zero, 0f);
+        for (int k = 0; k < made.from.Count; k++)
+        {
+            int first = made.from[k].triangles, end = k + 1 < made.from.Count ? made.from[k + 1].triangles : made.still.triangles.Count;
+            Tris(Of(throws.Contains(made.from[k].who.at)), made.still.triangles.GetRange(first, end - first), to.corners, false);
+        }
+        to.corners += made.still.vertices.Count;
         foreach (var (stroll, steps) in made.walkers)
         {
             var (at, turn, step) = stroll.At(seconds);
-            One(steps[Mathf.FloorToInt(Mathf.Repeat(step / (2f * Mathf.PI), 1f) * steps.Length) % steps.Length], at, turn);
+            var shape = steps[Mathf.FloorToInt(Mathf.Repeat(step / (2f * Mathf.PI), 1f) * steps.Length) % steps.Length];
+            Corners(shape, at, turn);
+            Tris(Of(HollowLaying.SunShades(at, spot)), shape.triangles, to.corners, false);
+            to.corners += shape.vertices.Count;
         }
         Palette(Path.Combine(folder, name + "-folk.f32"), made.palette.Count, i => made.palette[i]);
     }
@@ -262,7 +277,9 @@ public static class HollowPictured
             Glow(town, k, c, TownPart.FarGlows, true);
         }
         var folk = k.folk[(int)HollowLaying.FolkAt(hour)].Where(p => p.Walks || (p.who.at - eye).magnitude < StandIns.Till(HollowLaying.FolkTo, low, true, AtLow.GoneSooner));
-        Folk(town, k.wardrobe.place, (chair != null ? folk.Where(p => !HollowLaying.InTheCrowd(p.who.number)) : folk).ToArray(), 40f, folder, name);
+        var shines = chair?.sun.toSun ?? HollowSun.Toward((hour - 12f) * 60f);
+        Vector3? spot = HollowLaying.Beam.Open(shines) > 0f ? HollowLaying.Beam.Spot(shines, HollowPlan.MarketHigh) : null;
+        Folk(town, k.wardrobe.place, (chair != null ? folk.Where(p => !HollowLaying.InTheCrowd(p.who.number)) : folk).ToArray(), 40f, spot, folder, name);
         if (chair != null) Chair(town, k.looks, chair, folder, name);
         if (brought != null) Laid(town, k.looks, brought.things.Select(s => (s, Vector3.zero, 0f)), brought.people, folder, name);
         rock.Done(Path.Combine(folder, name + "-rock-tris.bin"));

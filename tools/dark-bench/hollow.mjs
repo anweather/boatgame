@@ -142,7 +142,7 @@ export function draw(file, folder, lines, [width, height], given, black, low = f
       if (shades) Object.assign(g, { _BenchToShadow: shade.map, _BenchShadowTo: [ShadowReach * 0.8, ShadowReach, 1 / ShadowSide, 0.0012], _MainLightWorldToShadow: [...shade.map, ...Array(64).fill(0)] });
       const images = { _DarkLight: 'boxlight', _DarkWay: 'boxway', _DarkThrown: 'boxthrown', _BenchDeep: 'deep', ...(shades ? { _BenchShadow: 'shade', _MainLightShadowmapTexture: 'shade' } : {}) }, lit = `${v.name}lit`;
       seq.target(lit, W, H);
-      if (shades) v.town.filter((d) => d.count && !d.glows).forEach((d, k) => step(seq, reflects, 'shadow', { globals: { ...g, unity_MatrixVP: shade.clip, _ShadowBias: [-0.012, -0.012, 0, 0] }, depth: 'shade', wipe: k ? [] : [['shade', [0, 0, 0, 0]]], draw: { mesh: `town${v.name}`, first: d.first, count: d.count } }));
+      if (shades) v.town.filter((d) => d.count && !d.glows && d.throws !== false).forEach((d, k) => step(seq, reflects, 'shadow', { globals: { ...g, unity_MatrixVP: shade.clip, _ShadowBias: [-0.012, -0.012, 0, 0] }, depth: 'shade', wipe: k ? [] : [['shade', [0, 0, 0, 0]]], draw: { mesh: `town${v.name}`, first: d.first, count: d.count } }));
       const rocks = v.rock.reduce((n, d) => n + d.count, 0);
       step(seq, reflects, 'rock', { globals: g, images, outputs: [lit], depth: 'deep', wipe: [[lit, counts ? [0, 0, 0, 1] : [0.55, 0.75, 1, 1]], ['deep', [0, 0, 0, 0]]], draw: { mesh: `rock${v.name}`, count: rocks } });
       for (const d of v.town) {

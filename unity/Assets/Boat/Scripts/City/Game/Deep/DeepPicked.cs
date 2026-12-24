@@ -50,7 +50,7 @@ public static class DeepPicked
         return d < by ? Near : d < by * (size > 1.2f ? 4.5f : 2.6f) || big > 1f ? Farther : Speck;
     }
 
-    public const float FolkRound = 1.4f, KelpApart = 24f;
+    public const float FolkRound = 1.4f;
 
     public static float Reaches(float round, float size, bool kelp) => size * (round + (kelp ? 1.1f : 0.2f)) + 0.8f;
 
@@ -90,8 +90,6 @@ public struct DeepWithin
         Vector3 lo = at - Vector3.one * round, hi = at + Vector3.one * round;
         (low, high, any) = any ? (Vector3.Min(low, lo), Vector3.Max(high, hi), true) : (lo, hi, true);
     }
-
-    public bool Apart(Vector3 at, float most) => any && DeepPicked.Off(at, low, high) > most;
 
     public void Clear() => any = false;
 }

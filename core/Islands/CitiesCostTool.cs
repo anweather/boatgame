@@ -82,12 +82,12 @@ public static class CitiesCostTool
             }
         }
 
-        public void OneOfMany(string lot, int triangles, bool shades, int together, string kind, Vector3 at, float round, bool parted = false)
+        public void OneOfMany(string lot, int triangles, bool shades, int together, string kind, Vector3 at, float round)
         {
             Kind(kind, triangles);
             tris += triangles;
             if (!many.TryGetValue(lot, out var hand)) many[lot] = hand = new Handful { kind = kind, shades = shades };
-            if (hand.ones == together || parted && hand.within.Apart(at, DeepPicked.KelpApart)) Handed(hand);
+            if (hand.ones == together) Handed(hand);
             if (hand.ones++ == 0) draws++;
             hand.tris += triangles;
             hand.within.Take(at, round);
@@ -265,7 +265,7 @@ public static class CitiesCostTool
                 for (int i = t.firsts[k]; i < t.firsts[k + 1]; i++)
                 {
                     int level = DeepPicked.Level((Vector3)t.ones[i].at - e.from, t.ones[i].at.w, i, DeepPicked.Kelp(t.shape), DeepPicked.Big(t.shape), low);
-                    if (level != DeepPicked.Not) b.OneOfMany(t.shape + level, shapes[t.shape][level].tris, level == DeepPicked.Near || DeepPicked.Kelp(t.shape), Most, "small things", t.ones[i].at, DeepPicked.Reaches(shapes[t.shape][level].round, t.ones[i].at.w, DeepPicked.Kelp(t.shape)), DeepPicked.Kelp(t.shape));
+                    if (level != DeepPicked.Not) b.OneOfMany(t.shape + level, shapes[t.shape][level].tris, level == DeepPicked.Near || DeepPicked.Kelp(t.shape), Most, "small things", t.ones[i].at, DeepPicked.Reaches(shapes[t.shape][level].round, t.ones[i].at.w, DeepPicked.Kelp(t.shape)));
                 }
             }
         foreach (var p in there.about)

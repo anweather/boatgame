@@ -27,6 +27,29 @@ public class ShadeOfThePeopleTests
     }
 
     [Test]
+    public void AllTheWhileTheChairIsInTheLightWhoeverIsLitThrowsAShade()
+    {
+        var beam = HollowLaying.Beam;
+        int lit = 0;
+        for (float s = 0f; s <= ChairHour.Whole; s += 0.5f)
+        {
+            float minutes = HollowChair.Minutes(s);
+            var falls = ChairHour.Thrown(s);
+            if (falls.open <= 0f) continue;
+            var spot = beam.Open(falls.toSun) > 0f ? beam.Spot(falls.toSun, HollowPlan.MarketHigh) : (Vector3?)null;
+            for (float x = -60f; x <= 60f; x += 1f)
+                for (float z = -60f; z <= 60f; z += 1f)
+                {
+                    var at = new Vector3(x, HollowPlan.MarketHigh, z);
+                    if (ChairHour.Lit(at, minutes) <= 0f) continue;
+                    lit++;
+                    Assert.IsTrue(Throws(at, spot, Vector4.zero), $"{s} s, {minutes} minutes from noon, at {at}");
+                }
+        }
+        Assert.Greater(lit, 5000);
+    }
+
+    [Test]
     public void WhoeverStandsInReachOfTheTorchThrowsItsShade()
     {
         var torch = new Vector4(10f, 2f, 10f, 9f);
@@ -80,10 +103,7 @@ public class ShadeOfThePeopleTests
         within.Take(new Vector3(4f, 1f, 2f), 1f);
         within.Take(new Vector3(-6f, 1f, 2f), 2f);
         Assert.AreEqual((new Vector3(-1.5f, 1f, 2f), new Vector3(13f, 4f, 4f)), (within.Middle, within.Size));
-        Assert.IsFalse(within.Apart(new Vector3(8f, 1f, 2f), 4f));
-        Assert.IsTrue(within.Apart(new Vector3(10f, 1f, 2f), 4f));
         within.Clear();
-        Assert.IsFalse(within.Apart(new Vector3(100f, 1f, 2f), 4f));
         within.Take(Vector3.one, 1f);
         Assert.AreEqual((Vector3.one, Vector3.one * 2f), (within.Middle, within.Size), "nothing of the last handful is left");
     }

@@ -128,9 +128,7 @@ public sealed class DeepGrown
     void Puts(Lot lot, int level, Matrix4x4 stood, in DeepOne o)
     {
         var to = lot.levels[level];
-        Vector3 at = stood.GetColumn(3);
-        if (lot.kelp && to.within.Apart(at, DeepPicked.KelpApart)) Hands(lot, level);
-        to.within.Take(at, DeepPicked.Reaches(to.round, o.at.w, lot.kelp));
+        to.within.Take(stood.GetColumn(3), DeepPicked.Reaches(to.round, o.at.w, lot.kelp));
         to.at[to.many] = stood;
         to.colour[to.many] = o.colour;
         to.light[to.many] = o.light;

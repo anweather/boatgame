@@ -188,7 +188,7 @@ it is, shows it and says what is not proved.
 - **Letters:** `Assets/Resources/Lettering/<a voice's id>.ttf`, made by `tools/words/letters.py`; `CREDITS.md` and each licence beside them.
 - **The player's settings:** `Settings.WordsSize`, `WordsGlow`, `WordsUnder` (drawn by the menu's `WordsUnderShown`).
 - **An arm's length:** `World/SolidFolk` bends the player's step (75 cm from a face with room, 46 from middle to middle with none, through at the last);
-  `Scene/FolkSolid` tells it a kept town's people; `VillagerShown` leaves out a head the eye is in. The kept towns' people cannot step back: one mesh.
+  `Scene/FolkSolid` tells it a kept town's people; `VillagerShown` leaves out a head the eye is in. The kept towns' people cannot step back: 16 at most are one mesh (`TownFolkMade.Parted`).
 - **Prove a change:** `WordsInAirTests`, `WalkedUpToTests` (`core/Tests.Integration.Islands`), `SolidFolkTests` (`core/Tests.World`).
 
 ## Hands held out (#1567)
@@ -273,5 +273,7 @@ workers and laid once somebody is within 3 km, and given back once everybody has
 - What a city makes hangs under its own transform or is given back in `GivesBack`; `node tools/check/given-back.mjs`
   lists whatever has no line that gives it back, and its test holds the three to none.
 - What the rules must remember while nobody is there is kept as the text the host tells (`chairTold`, `ropeKept`, `thirdTold`).
+- A hull on the black river waits where she lies while the river is not laid (`CavesHere.Await`, `BoatAfloat.Waits`), on whichever machine runs her, and a load lays her where she lay.
+- The way up's towns are read whole within 3 km and kept light (`TownKept.WithoutItsShapes`) once the town is let go (`World/ReadWhileNear.cs`).
 - A thing at rest there stays where it lies; whatever asks for the city must bear that it is not laid (`Laid`).
-- The log says `HOLLOW let go`, `HOLLOW WAYS let go`, `DEEP let go`, `TOWN let go`.
+- The log says `HOLLOW let go`, `HOLLOW WAYS let go`, `DEEP let go`, `TOWN let go`, `WAY UP let go`; of the raft, `BOAT ... lies still` and `floats again`.
