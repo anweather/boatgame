@@ -9,3 +9,8 @@
 6. A save is version 46 in two lines for two things (a wet parcel, the waiting first day). Make it 47 and let a test read both kinds of 46.
 7. Red in stack/1224-after: RaisedTheSameTests (the kept prints of 20 seeds). Nobody plays yet, so home may change, but nobody has said which commit moved it. Find it in ten minutes by the bench if you can, take new prints, and write the reason beside them.
 8. **Write it down where the next one looks** (the topic file on shaders in unity/docs/, and one line in unity/CLAUDE.md's gotchas): Unity's older compiler refuses what the newer one does not see: a nested [branch] with a sample (X3524); a function's result used in the same breath in a browser; and "source component not initialized" (X8000) when a struct is kept in a static from call to call and filled under a [branch] in a loop. First values do not help; ask for the thing anew each time, or keep single numbers. It fails on the Mac too (the same compiler stands before Metal), so a shader is done only when `unity-compile --shaders` has asked the older one with both machines' defines. If the tool asks it for D3D11 only: add the Mac's defines to it, with a test.
+
+# From the one who joins, 13:00 (UTC-7)
+
+**NOT CLOSED YET: do not begin the gate here.** Everything is joined but one file: the Evening Door's rock.bin is still being baked for the high Door and the hanging stones' rule together (begun 11:36; two squares of ninety are being skinned again and again, and it gives up on them by itself). Until it is in, the Door's new paint lies on its old rock. The commit that says CLOSED brings it, by about 13:25.
+The cliffs in layers were NOT READY at 12:28 (d9bf9d9f3) and wait for the next round.
