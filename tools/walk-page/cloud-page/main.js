@@ -54,7 +54,7 @@ function drawn(ms, time, quiet = false) {
   if (quiet) return;
   const { told: t, tans, right, over, forward } = clouds.before, up = t._SunDirection[1];
   if ('nowood' in asked) return;
-  platform.draw({ eye: [state.at[0], Eyes, state.at[1]], right, over, forward, tans }, { sun: t._SunDirection, sunColour: t._SunColor.map((v, i) => v * [1, 0.93, 0.84][i] * Math.min(1, Math.max(0, up * 5 + 0.25))), top: t._AmbientTop, bottom: t._AmbientBottom.map((v, i) => v * 0.6 + t._SunColor[i] * Math.max(up, 0) * 0.28), flash: clouds.flashed(time).flash.map((v) => v * 0.02) });
+  platform.draw({ eye: [state.at[0], Eyes, state.at[1]], right, over, forward, tans }, { sun: t._SunDirection, sunColour: t._SunColor.map((v, i) => v * Math.exp(-[0.05, 0.12, 0.26][i] / (Math.max(up, 0) + 0.06)) * Math.min(1, Math.max(0, up * 20 + 0.6))), top: t._AmbientTop, bottom: t._AmbientBottom.map((v, i) => v * 0.6 + t._SunColor[i] * Math.max(up, 0) * 0.28), flash: clouds.flashed(time).flash.map((v) => v * 0.02) }, clouds.seen);
 }
 
 function told() {

@@ -1,4 +1,6 @@
 // The wooden platform one stands on over the clouds: old boards on beams, posts and a rail of poles, all boxes and rounds with their grain by sums, lit by the hour's sun and sky and by the cloud below, its rails' shadows on its boards; drawn over the finished picture.
+import { FarAt } from './cloudlayer.js';
+
 export const Wide = 3.2, Deep = 2.6;
 const High = 1.06, Post = 0.055, Rail = 0.034;
 
@@ -83,14 +85,26 @@ layout(location=0) in vec3 at;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec4 told;
 uniform mat4 seen;
+uniform sampler2D clouds, far;${FarAt}
 out vec3 p, n;
 out vec4 k;
-void main() { p = at; n = normal; k = told; gl_Position = seen * vec4(at, 1.0); }`;
+flat out vec4 within;
+void main() {
+  vec4 sum = vec4(0.0);
+  for (int i = 0; i < 20; i++) {
+    vec2 uv = vec2((float(i % 5) + 0.5) / 5.0, (float(i / 5) + 0.5) / 4.0);
+    vec4 c = textureLod(clouds, uv, 0.0);
+    float in_ = (1.0 - c.a) * smoothstep(500.0, 80.0, farAt(far, uv));
+    sum += vec4(c.rgb / max(1.0 - c.a, 0.05), 1.0) * in_;
+  }
+  within = vec4(sum.rgb / max(sum.a, 1e-3), smoothstep(0.35, 0.95, sum.a / 20.0));
+  p = at; n = normal; k = told; gl_Position = seen * vec4(at, 1.0); }`;
 
 const Frag = (posts) => `#version 300 es
 precision highp float;
 in vec3 p, n;
 in vec4 k;
+flat in vec4 within;
 uniform vec3 eye, sun, sunColour, top, bottom, flash;
 uniform float overcast;
 out vec4 made;
@@ -131,9 +145,12 @@ void main() {
   float nail = k.z < 0.5 ? smoothstep(0.012, 0.008, length(vec2(abs(abs(p.z) - ${(Deep - 0.25).toFixed(2)}), g.y - 0.0))) : 0.0;
   wood = mix(wood, vec3(0.05), nail);
   float through = lit(p), up = m.y * 0.5 + 0.5;
-  vec3 light = sunColour * max(dot(m, sun), 0.0) * through + mix(bottom, top, up) * (0.75 + 0.25 * smoothstep(0.0, 0.5, p.y + 0.02)) + flash;
+  through *= 1.0 - within.a;
+  wood *= mix(1.0, 0.72, within.a);
+  vec3 light = sunColour * max(dot(m, sun), 0.0) * through + within.rgb * within.a * mix(0.35, 0.95, up) + mix(bottom, top, up) * (1.0 - 0.8 * within.a) * (0.75 + 0.25 * smoothstep(0.0, 0.5, p.y + 0.02)) + flash;
   vec3 h = normalize(sun - d);
   vec3 c = wood * light + sunColour * through * pow(max(dot(m, h), 0.0), 28.0) * 0.05 * (0.5 + fine);
+  c = mix(within.rgb, c, exp(-length(p - eye) / 32.0 * within.a));
   float most = max(c.r, max(c.g, c.b)), held = most <= 0.75 ? most : 0.75 + 0.25 * (1.0 - exp(-(most - 0.75) / 0.25));
   c *= held / max(most, 1e-5);
   made = vec4(mix(c * 12.92, 1.055 * pow(max(c, 0.0), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)), 1.0);
@@ -151,7 +168,7 @@ export class Platform {
       gl.attachShader(p, s);
     }
     gl.linkProgram(p);
-    this.at = Object.fromEntries(['seen', 'eye', 'sun', 'sunColour', 'top', 'bottom', 'flash'].map((n) => [n, gl.getUniformLocation(p, n)]));
+    this.at = Object.fromEntries(['seen', 'eye', 'sun', 'sunColour', 'top', 'bottom', 'flash', 'clouds', 'far'].map((n) => [n, gl.getUniformLocation(p, n)]));
     this.held = gl.createVertexArray();
     gl.bindVertexArray(this.held);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -164,7 +181,7 @@ export class Platform {
     this.many = data.length / 10;
   }
 
-  draw({ eye, right, over, forward, tans }, { sun, sunColour, top, bottom, flash }) {
+  draw({ eye, right, over, forward, tans }, { sun, sunColour, top, bottom, flash }, { clouds, far: away }) {
     const gl = this.gl, near = 0.05, far = 60, a = (far + near) / (far - near), b = (-2 * far * near) / (far - near), dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2], seen = new Float32Array(16);
     [right.map((x) => x / tans[0]), over.map((x) => x / tans[1]), forward.map((x) => x * a), forward].forEach((row, i) => {
       for (let c = 0; c < 3; c++) seen[c * 4 + i] = row[c];
@@ -176,6 +193,11 @@ export class Platform {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix4fv(this.at.seen, false, seen);
     for (const [n, v] of Object.entries({ eye, sun, sunColour, top, bottom, flash })) gl.uniform3fv(this.at[n], v);
+    [[clouds, this.at.clouds], [away, this.at.far]].forEach(([picture, where], unit) => {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, picture);
+      gl.uniform1i(where, unit);
+    });
     gl.bindVertexArray(this.held);
     gl.drawArrays(gl.TRIANGLES, 0, this.many);
     gl.bindVertexArray(null);

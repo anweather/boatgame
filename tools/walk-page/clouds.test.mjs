@@ -7,6 +7,7 @@ import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { Hours, Moons, Programs, Weathers, kept, shaders, shortened, sources } from './clouds.mjs';
 import { Clouds, Ladder } from './page/clouds.js';
+import { askedFor } from './page/heaven.js';
 
 const read = (f) => JSON.parse(readFileSync(join(kept, f), 'utf8')), told = read('shaders.json'), light = read('light.json');
 
@@ -48,6 +49,43 @@ test('every hour of every weather has its light, and midnight joins on', () => {
 
 test('the ladder only ever gets lighter', () => {
   Ladder.slice(1).forEach((l, i) => assert.ok(l.shown * l.kept < Ladder[i].shown * Ladder[i].kept && l.most < Ladder[i].most));
+});
+
+test('a slow machine goes down the ladder within seconds, a quick one stays, and none hops to and fro', () => {
+  const on = (ms, frames) => {
+    const c = Object.assign(Object.create(Clouds.prototype), { step: 0, times: [], forced: null });
+    for (let i = 0; i < frames; i++) c.judged(typeof ms === 'function' ? ms(c.step) : ms);
+    return c.step;
+  };
+  assert.equal(on(400, 20), 2);
+  assert.equal(on(40, 100), 2);
+  assert.equal(on(16.7, 600), 0);
+  assert.equal(on((step) => (step ? 16.7 : 34), 600), 1);
+  assert.equal(on((step) => (step ? 16.7 : 16.7 + 900 * (Math.random() < 0.02)), 600), 0);
+});
+
+test('a place\'s own sun is found again in the clouds\' day', () => {
+  const c = opened('broken', 'full');
+  for (const [high, side] of [[58, 205], [17, 96], [3, 262]]) {
+    const a = (high * Math.PI) / 180, b = (side * Math.PI) / 180, { hour, turn } = c.like([Math.sin(b) * Math.cos(a), Math.sin(a), Math.cos(b) * Math.cos(a)]), own = c.at(hour)._TrueSun ?? c.at(hour)._SunDirection;
+    assert.ok(Math.abs(own[1] - Math.sin(a)) < 0.01, `${high}`);
+    assert.ok(Math.abs(Math.cos(Math.atan2(own[0], own[2]) - b - turn) - 1) < 1e-6, `${side}`);
+  }
+});
+
+test('a flash has the strokes of the game\'s lightning', () => {
+  const cs = readFileSync(new URL('../../unity/Assets/Boat/Scripts/Sky/Lightning.cs', import.meta.url), 'utf8'), js = readFileSync(new URL('page/clouds.js', import.meta.url), 'utf8');
+  for (const [game, page] of [['spell = 2.4f', 'Spell = 2.4'], ['0.08f + 0.07f * h, third = 0.2f + 0.12f * h', '0.08 + 0.07 * h, third = 0.2 + 0.12 * h'], ['Tint = new(0.72f, 0.82f, 1f)', 'FlashTint = [0.72, 0.82, 1]']]) assert.ok(cs.includes(game) && js.includes(page), game);
+  const c = Object.assign(Object.create(Clouds.prototype), { now: { weather: 'storm' }, light }), lit = Array.from({ length: 6000 }, (_, i) => c.flashed(i / 10).flash[0] > 0.02).filter(Boolean).length;
+  assert.ok(lit > 60 && lit < 1500, `${lit}`);
+  assert.deepEqual(Object.assign(c, { now: { weather: 'whole' } }).flashed(25.62).flash, [0, 0, 0]);
+});
+
+test('a place asks for its clouds, and the address may ask for others', () => {
+  assert.equal(askedFor({}, '#the-cay') ?? null, null);
+  assert.deepEqual(askedFor({ heaven: { weather: 'whole', lift: 2250 } }, '#peak'), { weather: 'whole', lift: 2250 });
+  assert.deepEqual(askedFor({ heaven: { weather: 'whole', lift: 2250, moon: 'none' } }, '#peak&clouds=storm'), { weather: 'storm', lift: 2250, moon: 'none' });
+  assert.equal(askedFor({}, '#the-cay&clouds=broken,40').lift, 40);
 });
 
 test('no file is over what a page may hold', () => {

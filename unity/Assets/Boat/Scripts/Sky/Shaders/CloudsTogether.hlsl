@@ -283,7 +283,7 @@ static const int RainAbreast = 8, RainTurns = 3;
 
 float4 RainTogether(float3 d, float jitter, float3 air)
 {
-    float upto = d.y > 0.001 ? min((_CloudBase - _WorldSpaceCameraPos.y) / d.y, 50000.0) : 50000.0, ds = upto / (RainAbreast * RainTurns), transmit = 1.0;
+    float upto = d.y > 0.001 ? min(max(_CloudBase - _WorldSpaceCameraPos.y, 0.0) / d.y, 50000.0) : 50000.0, ds = upto / (RainAbreast * RainTurns), transmit = 1.0;
     float3 camera = _WorldSpaceCameraPos, fall = _RainFall.y < -0.1 ? _RainFall.xyz : float3(0.0, -8.0, 0.0), light = 0.0;
     float2 slant = fall.xz / -fall.y;
     float3 sun = normalize(_SunDirection);

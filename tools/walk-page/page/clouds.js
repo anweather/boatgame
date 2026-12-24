@@ -1,5 +1,5 @@
 // The game's own clouds in the browser, live: the sky's shaders as clouds.mjs turned them, a part of a small picture marched each frame and kept as the eye turns, laid over any place's picture by its depth. Given where the eye is, the hour, the weather and the moon; a ladder of three steps keeps it as light as the machine needs.
-import { Layer, Curved, Plain, Far, Shown } from './cloudlayer.js';
+import { Behind, Curved, Far, Layer, Plain, Shown, Slices, Veil, Veiling } from './cloudlayer.js';
 
 export const Ladder = [
   { name: 'fine', shown: 1, kept: 1 / 2, most: 56, scale: 0.7 },
@@ -7,7 +7,7 @@ export const Ladder = [
   { name: 'light', shown: 0.6, kept: 1 / 3, most: 28, scale: 0.5 },
 ];
 const Sparse = 4, Order = [0, 10, 2, 8, 5, 15, 7, 13, 1, 11, 3, 9, 4, 14, 6, 12], Blend = 0.2, RaysBlend = 0.15, Untraced = 0.1;
-const SlowOver = 27, QuickUnder = 11, JudgedFor = 45, TallMost = 1080, CloudChurn = 1.5, HoldsDrift = 24000;
+const SlowOver = 27, QuickUnder = 11, JudgedFor = 45, JudgedWithin = 1500, TallMost = 1080, CloudChurn = 1.5, KeptLeast = 200, HoldsDrift = 24000;
 const Spell = 2.4, FlashTint = [0.72, 0.82, 1], StormAt = [14000, 0], StormWide = 2600, FlashesOf = 0.4, Tone = { _ToneKnee: [0.75], _ToneWhiteSpread: [0.6] };
 
 const unzipped = async (base, files) => {
@@ -41,8 +41,9 @@ export class Clouds {
     const plain = ['fields', 'wander', 'warp', 'push', 'table', 'tone', 'sky', 'resolve', 'trace'];
     onStep('the shaders');
     await Promise.all([this.taken(light.pictures), this.weather(weather, moon), ...plain.map((n) => this.program(n))]);
-    for (const [name, frag] of [['layer', Layer], ['far', Far], ['shown', Shown]]) this.programs[name] = this.linking(name, Plain, frag);
-    await Promise.all(['layer', 'far', 'shown'].map((n) => this.ready(n)));
+    const own = { layer: [Plain, Layer], far: [Plain, Far], shown: [Plain, Shown], behind: [Behind, Shown], veil: [Veiling, Veil] };
+    for (const [name, [vert, frag]] of Object.entries(own)) this.programs[name] = this.linking(name, vert, frag);
+    await Promise.all(Object.keys(own).map((n) => this.ready(n)));
     this.fieldsMade();
   }
 
@@ -156,6 +157,15 @@ export class Clouds {
     return told;
   }
 
+  like(sun, morning = false) {
+    let best = null;
+    for (let h = morning ? 0 : 12; h <= (morning ? 12 : 23.98); h += 0.02) {
+      const own = this.at(h), true_ = own._TrueSun ?? own._SunDirection, off = Math.abs(true_[1] - sun[1]);
+      if (!best || off < best.off) best = { off, hour: h, turn: Math.atan2(true_[0], true_[2]) - Math.atan2(sun[0], sun[2]) };
+    }
+    return best;
+  }
+
   target(name, wide, deep, kinds, wrap) {
     const gl = this.gl, kept = (this.targets ??= {})[name];
     if (kept?.wide === wide && kept.deep === deep) return kept;
@@ -178,9 +188,9 @@ export class Clouds {
     return (this.targets[name] = { into, pictures, wide, deep });
   }
 
-  pass(name, into, told, images) {
+  pass(name, into, told, images, copies = 1) {
     const gl = this.gl, made = this.programs[name];
-    gl.bindFramebuffer(gl.FRAMEBUFFER, into?.into ?? null);
+    if (into) gl.bindFramebuffer(gl.FRAMEBUFFER, into.into);
     if (into) gl.viewport(0, 0, into.wide, into.deep);
     gl.useProgram(made.p);
     if (made.told) {
@@ -196,7 +206,7 @@ export class Clouds {
     }
     for (const [n, [where, type]] of Object.entries(made.at)) {
       const v = told[n];
-      if (v === undefined) continue;
+      if (v === undefined || type === gl.FLOAT_MAT4) continue;
       if (type === gl.FLOAT) gl.uniform1f(where, v[0]);
       else if (type === gl.FLOAT_VEC2) gl.uniform2fv(where, v.slice(0, 2));
       else if (type === gl.FLOAT_VEC3) gl.uniform3fv(where, v.slice(0, 3));
@@ -206,7 +216,7 @@ export class Clouds {
       gl.activeTexture(gl.TEXTURE0 + unitAt);
       gl.bindTexture(kind, images?.[n] ?? this.own?.kept[n] ?? this.pictures[n] ?? this.nothing());
     });
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 3, copies);
   }
 
   nothing() {
@@ -215,10 +225,19 @@ export class Clouds {
 
   plainState() {
     const gl = this.gl;
-    for (const c of [gl.BLEND, gl.DEPTH_TEST, gl.CULL_FACE, gl.SCISSOR_TEST, gl.STENCIL_TEST]) gl.disable(c);
+    this.was = [gl.BLEND, gl.DEPTH_TEST, gl.CULL_FACE, gl.SCISSOR_TEST, gl.STENCIL_TEST].filter((c) => gl.isEnabled(c));
+    for (const c of this.was) gl.disable(c);
     gl.depthMask(false);
     gl.colorMask(true, true, true, true);
     gl.bindVertexArray(this.empty);
+  }
+
+  asItWas() {
+    const gl = this.gl;
+    for (const c of this.was) gl.enable(c);
+    gl.depthMask(true);
+    gl.bindVertexArray(null);
+    gl.activeTexture(gl.TEXTURE0);
   }
 
   fieldsMade() {
@@ -229,14 +248,15 @@ export class Clouds {
       this.pass(pass, into, told);
       this.pictures[name] = into.pictures[0];
     }
+    this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, null);
+    this.asItWas();
   }
 
   judged(ms) {
     if (this.forced !== null) return void (this.step = this.forced);
-    if (ms > 250) return;
     this.times.push(ms);
-    if (this.times.length < JudgedFor) return;
-    const middle = [...this.times].sort((a, b) => a - b)[JudgedFor >> 1];
+    if (this.times.length < 9 || (this.times.length < JudgedFor && this.times.reduce((n, v) => n + v, 0) < JudgedWithin)) return;
+    const middle = [...this.times].sort((a, b) => a - b)[this.times.length >> 1];
     this.times = [];
     const own = this.gpu ?? middle;
     if (middle > SlowOver && this.step < Ladder.length - 1) {
@@ -261,14 +281,16 @@ export class Clouds {
     this.asked.push(q);
   }
 
-  frameOf({ eye, way, up = [0, 1, 0], fov, hour, clock = 0, wide, deep, at = this.light.place, drifts = 8 }) {
-    const forward = unit(way), right = unit(cross(up, forward)), over = cross(forward, right), tall = Math.tan((fov * Math.PI) / 360), tans = [(tall * wide) / deep, tall], wind = this.file.still._CloudWindDir;
+  frameOf({ eye, way, up = [0, 1, 0], fov, hour, clock = 0, wide, deep, at = this.light.place, drifts = 8, turn = 0 }) {
+    const s = Math.sin(turn), c = Math.cos(turn), turned = ([x, y, z]) => [x * c + z * s, y, z * c - x * s];
+    eye = turned(eye);
+    const forward = unit(turned(way)), right = unit(cross(turned(up), forward)), over = cross(forward, right), tall = Math.tan((fov * Math.PI) / 360), tans = [(tall * wide) / deep, tall], wind = this.file.still._CloudWindDir;
     const gone = drifts * clock, back = gone % (2 * HoldsDrift), drift = back < HoldsDrift ? back : 2 * HoldsDrift - back, from = [eye[0] + at[0] - wind[0] * drift, eye[1], eye[2] + at[1] - wind[1] * drift];
     const sky = this.at(((hour % 24) + 24) % 24);
     if (sky._CloudWind) sky._CloudWind = [sky._CloudWind[0], sky._CloudWind[1] + clock * CloudChurn, sky._CloudWind[2], sky._CloudWind[3] + clock];
     const haze = this.haze(sky);
     return {
-      clock, eye, forward, tans, from, right, over, hour, wide, deep,
+      clock, turned, eye, forward, tans, from, right, over, hour, wide, deep,
       told: {
         ...sky, ...Tone, _WorldSpaceCameraPos: from, _SkyTableEye: [eye[1]], _SkyTableSize: [192, 108], _CloudViewRight: right, _CloudViewUp: over, _CloudViewForward: forward, _CloudViewTan: tans,
         _FarHaze: haze, unity_FogColor: [...this.mean(haze), 1], _ScaledScreenParams: [wide, deep, 1 + 1 / wide, 1 + 1 / deep],         unity_MatrixInvV: [...right, 0, ...over, 0, ...forward.map((v) => -v), 0, ...from, 1], glstate_matrix_projection: [1 / tans[0], 0, 0, 0, 0, 1 / tans[1], 0, 0, 0, 0, -1, -1, 0, 0, 0, 0],
@@ -290,24 +312,63 @@ export class Clouds {
     return [0, 1, 2].map((c) => ring.reduce((n, v, i) => n + (i % 4 === c ? v : 0), 0) / 256);
   }
 
-  draw(seen, into = null, scene = null) {
+  makes(seen) {
     if (seen.ms) this.judged(seen.ms);
     const rung = Ladder[this.step], most = Math.min(1, TallMost / seen.deep) * rung.shown, now = { ...this.frameOf(seen), quiet: seen.quiet };
     this.plainState();
-    this.timed(() => this.drawn(now, rung, Math.round(seen.wide * most), Math.round(seen.deep * most), into, scene));
-    this.gl.bindVertexArray(null);
-    this.gl.depthMask(true);
+    this.timed(() => this.drawn(now, rung, Math.round(seen.wide * most), Math.round(seen.deep * most)));
+    this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, null);
+    this.gl.viewport(0, 0, seen.wide, seen.deep);
+    this.asItWas();
   }
 
-  drawn(now, rung, wide, deep, into, scene) {
+  draw(seen) {
+    this.makes(seen);
+    if (seen.quiet) return;
+    this.plainState();
+    this.shows('shown');
+    this.asItWas();
+  }
+
+  shows(name) {
+    this.pass(name, undefined, { frame: [this.frame % 64] }, { toned: this.targets.toned.pictures[0] });
+  }
+
+  behind() {
+    const gl = this.gl;
+    this.plainState();
+    gl.enable(gl.DEPTH_TEST);
+    const was = gl.getParameter(gl.DEPTH_FUNC);
+    gl.depthFunc(gl.LEQUAL);
+    this.shows('behind');
+    gl.depthFunc(was);
+    gl.disable(gl.DEPTH_TEST);
+    this.asItWas();
+  }
+
+  veils({ eye, way, seen, up = [0, 1, 0] }) {
+    const gl = this.gl, { tans } = this.before, forward = unit(way), right = unit(cross(up, forward)), over = cross(forward, right), made = this.programs.veil;
+    this.plainState();
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(made.p);
+    gl.uniformMatrix4fv(made.at.seen[0], false, seen);
+    this.pass('veil', undefined, { forward, right, over, eye, tans }, { toned: this.targets.toned.pictures[0], ...this.seen }, Slices);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.DEPTH_TEST);
+    this.asItWas();
+  }
+
+  drawn(now, rung, wide, deep) {
     const { told } = now, before = this.before ?? now;
     const table = this.target('table', 192, 108, ['four']), tableFor = `${now.hour.toFixed(2)} ${Math.round(now.eye[1] / 20)} ${this.now.weather} ${this.now.moon}`;
     if (this.tableFor !== tableFor) this.pass('table', table, told);
     this.tableFor = tableFor;
-    const w = Math.max(16, Math.round(wide * rung.kept)), h = Math.max(16, Math.round(deep * rung.kept)), tw = Math.ceil(w / Sparse), th = Math.ceil(h / Sparse);
+    const share = Math.min(1, Math.max(rung.kept, KeptLeast / Math.min(wide, deep))), w = Math.max(16, Math.round(wide * share)), h = Math.max(16, Math.round(deep * share)), tw = Math.ceil(w / Sparse), th = Math.ceil(h / Sparse);
     if (this.keptWide !== w || this.keptDeep !== h) this.valid = false;
     Object.assign(this, { keptWide: w, keptDeep: h });
-    const traced = this.target('traced', tw, th, ['four', 'two']), kept = [0, 1].map((k) => this.target(`kept${k}`, w, h, ['four', 'one'])), far = [0, 1].map((k) => this.target(`far${k}`, tw, th, ['one']));
+    const traced = this.target('traced', tw, th, ['four', 'two']), kept = [0, 1].map((k) => this.target(`kept${k}`, w, h, ['four', 'one'])), far = [0, 1].map((k) => this.target(`far${k}`, tw, th, ['two']));
     const turn = Order[this.frame % 16], was = kept[this.write ?? 1], next = kept[1 - (this.write ?? 1)], farWas = far[this.write ?? 1], farNext = far[1 - (this.write ?? 1)];
     const frame = {
       ...told, _PrevViewRight: before.right, _PrevViewUp: before.over, _PrevViewForward: before.forward, _PrevViewTan: before.tans, _CloudMoved: now.from.map((v, i) => v - before.from[i]), _CloudFrame: [this.frame % 1024], _CloudSparse: [turn % Sparse, Math.floor(turn / Sparse), Sparse, Untraced],
@@ -317,25 +378,23 @@ export class Clouds {
     this.pass('trace', traced, frame, pictures);
     this.pass('resolve', next, frame, pictures);
     this.pass('far', farNext, { valid: frame._CloudHistoryValid }, { traced: traced.pictures[1], was: farWas.pictures[0] });
-    if (!now.quiet) this.finished(told, frame, pictures, next, farNext, now, [wide, deep], into, scene);
+    if (!now.quiet) this.finished(told, frame, pictures, next, farNext, now, [wide, deep]);
     this.write = 1 - (this.write ?? 1);
     this.frame++;
     this.valid = true;
     this.before = now;
+    this.seen = { clouds: next.pictures[0], far: farNext.pictures[0] };
     this.reads = { traced: tw * th, kept: [w, h], shown: [wide, deep] };
   }
 
-  finished(told, frame, pictures, next, farNext, now, [wide, deep], into, scene) {
+  finished(told, frame, pictures, next, farNext, now, [wide, deep]) {
     const sky = this.target('sky', wide, deep, ['four']), laid = this.target('laid', wide, deep, ['four']);
     pictures._CloudsTex = next.pictures[0];
     pictures._CloudRaysTex = next.pictures[1];
     this.pass('sky', sky, { ...told, _CloudStepScale: [1] }, pictures);
-    this.pass('layer', laid, { ...frame, ...this.shaded(now), ...(scene?.told ?? {}), place: [scene ? 1 : 0] }, { sky: sky.pictures[0], clouds: next.pictures[0], far: farNext.pictures[0], placeColour: scene?.colour, placeDepth: scene?.depth, noise: this.pictures._CloudFoot });
+    this.pass('layer', laid, { ...frame, ...this.shaded(now) }, { sky: sky.pictures[0], clouds: next.pictures[0], far: farNext.pictures[0], noise: this.pictures._CloudFoot });
     const toned = this.target('toned', wide, deep, ['four']);
     this.pass('tone', toned, told, { _BlitTexture: laid.pictures[0] });
-    this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, into);
-    this.gl.viewport(0, 0, now.wide, now.deep);
-    this.pass('shown', into ? { into, wide: now.wide, deep: now.deep } : null, { frame: [this.frame % 64] }, { toned: toned.pictures[0] });
   }
 
   flashed(clock) {
@@ -357,7 +416,7 @@ export class Clouds {
   }
 
   shaded(now) {
-    const m = this.mountain;
-    return { ...this.flashed(now.clock), eye: [0, now.eye[1], 0], peak: m ? [m.at[0] - now.eye[0], m.top, m.at[1] - now.eye[2], m.slope] : [0, 0, 0, 0] };
+    const m = this.mountain, at = m && now.turned([m.at[0], m.top, m.at[1]]);
+    return { ...this.flashed(now.clock), eye: [0, now.eye[1], 0], peak: m ? [at[0] - now.eye[0], m.top, at[2] - now.eye[2], m.slope] : [0, 0, 0, 0] };
   }
 }

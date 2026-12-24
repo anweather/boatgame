@@ -40,7 +40,7 @@ or left at zero, and `draw` names every global left at zero. For a fair day thos
 ```sh
 apt-get install -y mesa-vulkan-drivers libvulkan-dev
 mkdir -p /opt/vksdk && curl -sS https://sdk.lunarg.com/sdk/download/1.4.370.0/linux/vulkan-sdk.tar.xz | tar -xJ -C /opt/vksdk \
-  --wildcards '*/x86_64/bin/dxc*' '*/x86_64/lib/libdxcompiler*' '*/x86_64/bin/spirv-cross'
+  --wildcards '*/x86_64/bin/dxc*' '*/x86_64/lib/libdxcompiler*' '*/x86_64/bin/spirv-*'
 # and .NET 8 (dotnet-install.sh --channel 8.0) on the PATH or in /opt/dotnet
 ```
 

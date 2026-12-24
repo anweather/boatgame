@@ -1473,7 +1473,7 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
 
 float4 Rain(float3 d, float jitter, float3 air)
 {
-    return RainWithin(d, jitter, d.y > 0.001 ? min((_CloudBase - _WorldSpaceCameraPos.y) / d.y, 50000.0) : 50000.0, 24, air);
+    return RainWithin(d, jitter, d.y > 0.001 ? min(max(_CloudBase - _WorldSpaceCameraPos.y, 0.0) / d.y, 50000.0) : 50000.0, 24, air);
 }
 
 static const float CirrusHeight = 11500.0;
