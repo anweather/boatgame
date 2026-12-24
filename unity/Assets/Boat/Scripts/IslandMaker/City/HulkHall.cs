@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -54,7 +52,7 @@ public static class HulkHall
         HulkInside.Daylight(lit, h, HulkLandingKit.CabinPorts(h, Low), from, to);
         for (int k = -1; k <= 1; k++) lit.windows.Add((h.On(h.length, Low + 1.3f, 2.6f * k) + h.fore * 0.5f, 1.5f, RigShapes.Sail));
         HulkInside.Fill(r, g, room, lit, plumb, 7, true);
-        HulkInside.Walls(r, g, room, lit, plumb, new[] { new Vector2(xc, 33.2f), new Vector2(xc, 49.6f), new Vector2(xc - 2.5f, 49.6f), new Vector2(xc + 2.5f, 49.6f) }, 5, 5);
+        HulkRoomWalls.Walls(r, g, room, lit, plumb, new[] { new Vector2(xc, 33.2f), new Vector2(xc, 49.6f), new Vector2(xc - 2.5f, 49.6f), new Vector2(xc + 2.5f, 49.6f) }, 5, 5);
         HulkInside.Lamps(r, g, room, lit, plumb, new Vector2(xc - 0.4f, 44.4f), new Vector2(xc - 1.4f, 36f), new Vector2(xc - 1f, 40f), new Vector2(xc + 3.6f, 46.6f));
         g.within = true;
         g.shown = GrownShown.Whole;
@@ -97,7 +95,7 @@ public static class HulkHall
         lit.doors.Add(V(door.x, HulkLandingKit.Quarter + 1.1f, from));
         for (int k = -1; k <= 1; k++) lit.windows.Add((h.On(h.length, floor + 1.3f, 2.2f * k) + h.fore * 0.45f, 1.3f, RigShapes.Sail));
         HulkInside.Fill(r, g, room, lit, plumb, 11, false);
-        HulkInside.Walls(r, g, room, lit, plumb, new[] { new Vector2(xc, 49.6f), new Vector2(xc - 2f, 49.6f), new Vector2(xc + 2f, 49.6f), door }, 9, 3);
+        HulkRoomWalls.Walls(r, g, room, lit, plumb, new[] { new Vector2(xc, 49.6f), new Vector2(xc - 2f, 49.6f), new Vector2(xc + 2f, 49.6f), door }, 9, 3);
         HulkInside.Lamps(r, g, room, lit, plumb, new Vector2(xc, 45.4f), new Vector2(xc - 1.6f, 43f));
         return lit0 ? stove.On(0.1f, 0.16f) : null;
     }

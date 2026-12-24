@@ -1,5 +1,3 @@
-using UnityEngine;
-
 // The city of lashed hulks (C31; the design's A.9): ships lashed side by side and lived in. This file is its catalog: every kind of building and piece of furniture, each with its size, what it is for and what it tells, and the method that makes it, which stands in the HulkCity file named for it.
 public static class HulkKit
 {

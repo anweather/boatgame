@@ -1,5 +1,3 @@
-using UnityEngine;
-
 // The city on the giant's back (C31; the design's A.5): houses of shed scale and woven weed lashed down to a living back. This file is its catalog: every kind of building and piece of furniture, each with its size, what it is for and what it tells, and the method that makes it, which stands in the GiantCity file named for it.
 public static class GiantKit
 {

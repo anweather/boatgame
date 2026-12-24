@@ -493,7 +493,10 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantHousehold.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantHuts.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantKit.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/GiantLandingCommons.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/GiantLandingHomes.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantLandingKit.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/GiantLandingShell.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantLandingTown.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantLandingWorks.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantLandingYards.cs"                Module="islandmaker" />
@@ -588,6 +591,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkLandingTown.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkLandingWorks.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkRoomPlan.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HulkRoomWalls.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkShapes.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkSkin.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkThings.cs"                       Module="islandmaker" />
@@ -714,20 +718,33 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/TestGroundScatter.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/CottageHousehold.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/CottageInteriors.cs"          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/InteriorFit.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/InteriorFurniture.cs"         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/InteriorLayout.cs"            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/InteriorLivedIn.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/InteriorPlan.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/InteriorThing.cs"             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/InteriorWork.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingBedsAndChests.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingBody.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingBuild.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingFieldTools.cs"           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingFishingTools.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingFurniture.cs"            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingHearthside.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingKind.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingKit.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingMesh.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingPart.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingPieces.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingRecipe.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingSeats.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingStores.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingStuff.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingToolStuff.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingTools.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingToys.cs"                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingWood.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingYard.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ViewRoom.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/YardHousehold.cs"             Module="islandmaker" />

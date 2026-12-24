@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -232,7 +231,7 @@ public static class GiantLandingYards
     public static KitRecipe Drummed(int seed)
     {
         var r = Recipe("a turning drum", seed);
-        GiantLandingKit.Drum(new Grown(r) { thrifty = true }, Vector3.zero, 1.05f);
+        GiantLandingCommons.Drum(new Grown(r) { thrifty = true }, Vector3.zero, 1.05f);
         return r;
     }
 
@@ -280,7 +279,7 @@ public static class GiantLandingYards
         {
             var way = new Vector2(Mathf.Cos(turn * Mathf.Deg2Rad), -Mathf.Sin(turn * Mathf.Deg2Rad));
             for (float d = -half - 0.2f; d <= half + 0.2f; d += 0.4f)
-                if (p.Off(at + way * d) < 0.25f || p.OffWalls(at + way * d) < 0.3f || p.OffRopes(at + way * d) < 0.1f || p.buildings.Any(b => GiantLandingKit.OffSteps(b, at + way * d, height) < 0.85f)) return false;
+                if (p.Off(at + way * d) < 0.25f || p.OffWalls(at + way * d) < 0.3f || p.OffRopes(at + way * d) < 0.1f || p.buildings.Any(b => GiantLandingShell.OffSteps(b, at + way * d, height) < 0.85f)) return false;
             return true;
         }
         foreach (var (x, z, turn, half) in Racks)

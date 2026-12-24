@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using UnityEngine;
 
-// The poor's huts of the giant landing beside the lean-to (GiantLandingKit.Hut): three more ways to roof a raft with what the giant and the shore leave: the turned scale (one great old scale, belly up on six posts like a boat turned over for the winter), the hung basket (a round woven room slung on ropes from three tall poles tied in a ring over it, that swings level when the back moves) and the shaggy tent (a ridge thatched so deep in weed that it has no eaves). Each is a door, its walls and roof as sheets of weave, and the shape its room has inside (GiantShape).
+// The poor's huts of the giant landing beside the lean-to (GiantLandingHomes.Hut): three more ways to roof a raft with what the giant and the shore leave: the turned scale (one great old scale, belly up on six posts like a boat turned over for the winter), the hung basket (a round woven room slung on ropes from three tall poles tied in a ring over it, that swings level when the back moves) and the shaggy tent (a ridge thatched so deep in weed that it has no eaves). Each is a door, its walls and roof as sheets of weave, and the shape its room has inside (GiantShape).
 public static class GiantHuts
 {
     const string Weed = GiantGrowth.Weed, WornWeed = GiantGrowth.WornWeed, Thicket = GiantGrowth.Thicket, WornThicket = GiantGrowth.WornThicket;
