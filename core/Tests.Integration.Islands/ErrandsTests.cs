@@ -197,4 +197,12 @@ public class ErrandsTests
         TestContext.Out?.WriteLine(ask);
         StringAssert.StartsWith("Two bundles of flax", ask);
     }
+
+    [Test]
+    public void AFarJobIsThereLongEnoughForARaftThereAndBack([NUnit.Framework.Range(1, 6)] int world)
+    {
+        var home = IslandPlan.Home(world);
+        double there = (IslandPlan.Forest(world).centre - home.DockHead).magnitude / BoatPace.Raft;
+        Assert.Less(2.0 * there + 600.0, Errands.FarDays * GameDay.Seconds, "for resin, at the raft's own fair pace, with ten minutes ashore");
+    }
 }
