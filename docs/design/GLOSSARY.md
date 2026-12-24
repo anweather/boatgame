@@ -784,6 +784,11 @@ and the sailing word follows once in brackets.
   behind a ledge: the wall climbs in **steps**, one a flow, each with a **grass bank** against the foot of the next. A **thread** is a thin fall of water
   that comes out at a red soil and runs down the steps; it is not the great fall.
 
+**Cliff in layers**, its **layer**, **soft foot**, **joint**, and a rock's **page** (every other high island, #1660)
+: A cliff built as its rock was laid (`StoneLayers`): **layers** one on the other, all dipping gently one way, each standing on a **soft foot** that has weathered
+  back under it, the stone over it parted by **joints** into columns, blocks or plates. A rock's **page** (`LayerPage`) is its few numbers: how thick, how they dip,
+  how each breaks, how far it stands back, what grows on a step, where water runs. There are three: *basalt flows*, *chalk with flint lines*, *sandstone ledges*.
+
 **Old scar**, **fresh scar**, **bare heap**, **stretch** and **facet** (of the broken cliffs, #1661)
 : Where rock once broke from a cliff is a scar. An **old scar** is centuries old: dark as the face round it, lichen on it, grass and small bushes on its
   steps, green over the heap below. A **fresh scar** (`FreshScar`), one in thirty **stretches** of cliff some 40 m long (one in fourteen at the Evening

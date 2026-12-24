@@ -1,0 +1,138 @@
+# #1660: every high island's cliffs built as the Evening Door's now are
+
+The Door's way, layer on layer, is one plain rule now, and an island asks for its rock by name. Behind `-cliffs-in-layers` (beside `-broken-cliffs`), off. In every sheet **before is
+left, now right**: from a raft 600, 200 and 40 m off, and from the foot. Each picture is 1600 by 900. Drawn by the sea bench: the rock's paint is the game's own shader; trees, turf and
+the light on the land are stand-ins. Nothing here was seen in Unity.
+
+1. A smoking cone, basalt flows: [noon](1-basalt-noon.jpg), [evening](2-basalt-evening.jpg) (its cliff looks away from the evening sun).
+2. The green downs, chalk with flint lines: [noon](3-chalk-noon.jpg), [evening](4-chalk-evening.jpg).
+3. A bird mountain, sandstone ledges: [noon](5-sandstone-noon.jpg), [evening](6-sandstone-evening.jpg).
+4. [A jungle island nobody tuned anything for](7-a-jungle-never-tuned.jpg), world 1's, now only, 600, 200 and 40 m: the page of basalt flows alone, on a wet island, with grass on the steps and a thread of water.
+
+## Which islands have a cliff over 25 m
+
+Ten worlds, each sailed from the wreck to the village and on to the nearest island not yet landed on, ten times, in straight lines (`e1660flows voyage <seed>`); every island within 5 km
+of that line. Tall: the tallest face steeper than 55 degrees. Near: how near the line passes a face over 25 m; a crew steering round it would pass farther off.
+
+| world | island | rock, as made before | tall | near |
+|---|---|---|---|---|
+| all ten | home | chalk, blocks | 273 m | 4 to 560 m |
+| 1, 2, 3, 4, 5, 7, 10 | the forest island | basalt, its own cut cliffs (`CliffFace`) | 68 to 96 m | 15 to 131 m |
+| 1 | jungle 536936432 | basalt, blocks | 78 m | 47 m |
+| 1 | jungle 537067520 | basalt, blocks | 39 m | 2 m |
+| 1 | **downs 536674352** | chalk, blocks | 40 m | 38 m |
+| 2 | jungle 537198560 | basalt, blocks | 40 m | 25 m |
+| 3 | downs 536805376 | chalk, blocks | 27 m | 214 m |
+| 4 | bird mountain 536805360 | basalt, blocks | 31 m | 24 m |
+| 5 | **bird mountain 537067520** | basalt, blocks | 34 m | 10 m |
+| 6 | bird mountain 536674323 | basalt, blocks | 26 m | 9 m |
+| 6 | downs 536543248 | chalk, blocks | 38 m | 2.6 km |
+| 8 | **cone 536674308** | basalt, blocks | 91 m | 14 m |
+| 8 | cone 536674307 | basalt, blocks | 36 m | 3 m |
+| 8 | bird mountains 536674304, -305, -306 | basalt, blocks | 40, 29, 26 m | 306, 108, 48 m |
+| 9 | pines 536674320 | granite, blocks | 33 m | 378 m |
+| 10 | cone 536281056 | basalt, blocks | 83 m | 64 m |
+
+The three in bold were made. They are the nearest of each rock that also shows it: two basalts pass nearer (2 and 3 m) and one bird mountain by a metre, but they are lower. Home was left
+alone, as asked, and so was the forest island, which has cliffs of its own.
+
+**Bird mountains were basalt and are sandstone now**, for the sake of level ledges. That is a choice of mine; one word in `CliffsKept.PageOf` undoes it.
+
+## The real place each should look like
+
+| island | place | what was found |
+|---|---|---|
+| cone | Skaros, Santorini | a [250 m cliff of lava flows, each edged by a red band of oxidised rubble](https://media-podcast.open.ac.uk/feeds/s339-island-arc-magmatism/transcript/s339santorini4.pdf) |
+| jungle, forest island | Kalaupapa, Moloka‘i | [1,101 m by the park's own words](https://home.nps.gov/kala/learn/nature/geology.htm); no thickness of a flow found. The Faroes' and Skye's are in `../1660-the-door-in-flows/` |
+| downs, home | Møns Klint; the Seven Sisters | [up to 128 m](https://en.wikipedia.org/wiki/M%C3%B8ns_Klint); [14 to 79 m](https://data.jncc.gov.uk/data/118b87ed-d7dd-4ea0-99ad-36ed62d2eab0/gcr-v28-coastal-geomorphology-c4.pdf), [regular flint seams, some bands also in upright cracks](https://assets.sussexwildlifetrust.org.uk/Files/information-about-the-seven-sisters-and-seaford-head.pdf), [marl seams weathered into grooves](https://www.bgs.ac.uk/lexicon/lexicon.cfm?pub=SECK) |
+| bird mountain | the Noup of Noss, Shetland | [181 m of red sandstone](https://www.nature.scot/doc/noss-nnr-visiting-reserve-leaflet), gannets on every ledge |
+| thorn scrub, lodestone | Kalbarri, Western Australia | [red and white banded](https://www.wa.gov.au/organisation/geological-survey-of-western-australia/trace-fossils-of-the-tumblagooda-sandstone), over 100 m, [units of 0.5 to 2 m](https://www.cambridge.org/core/product/C2097EFAEE908B55117747F0A8CB17EE/core-reader), [dipping about 5 degrees](https://library.dbca.wa.gov.au/static/Journals/080052/080052-19.027.pdf) |
+| pines (granite) | Lundy | [up to 120 m](https://lundy.org.uk/about-lundy/climbing), [joints widened by the sea into gullies](https://lfs-resources.s3.amazonaws.com/is/LFS_Island_Studies_Smith_Roberts-Geology.pdf) |
+| organ pipes | Cape Raoul, Tasmania | dolerite columns; [about 300 m](https://en.wikipedia.org/wiki/Cape_Raoul), others say 180 |
+| risen reef | Niue | [a raised atoll, its rim about 70 m, terraces cut by the sea, chasms and caves](https://ui.adsabs.harvard.edu/abs/2012Geomo.141..170K) |
+
+All of it as a search gave it; the pages themselves were not read through. **Not found:** how far apart flint lines lie, in metres; the thickness of Noss's beds. **Not looked for:** salt, ice,
+geode and glass. None of those, nor organ pipes, thorn, lodestone, moor or risen reef, had a cliff over 25 m on these voyages.
+
+## How
+
+- **`StoneLayers`** (`LandPlan/`) says of any place which layer it lies in, how far up it, which column, block or plate it belongs to and how far that stands back. `BrokenCliffs` asks it instead
+  of its walls made beforehand. A layer's front is upright where the old face sloped, so the slope climbs in steps. Rock is only ever cut back, never added; heaps, fresh scars, ways up, the
+  notch at the sea and what has no hold are as they were.
+- **`LayerPage`**, a page a rock. In metres unless said; the Door itself keeps its own table.
+
+| | basalt flows | chalk with flint lines | sandstone ledges |
+|---|---|---|---|
+| layer thick, and how much that varies | 15 (less on low cliffs), 0.8 of it | 9, 0.6 | 3.9, 0.95 |
+| dip, a metre in | 22 | 50 | 17 |
+| soft foot, and how far it is eaten back | 0.9 to 2.4, 1.6 | 0.2 to 0.45, 0.3 | 0.4 to 1.1, 1.3 |
+| breaks in | columns 1.6 wide over half its height, a crooked mass above | plates 7.5 wide, through all layers | blocks 3.7 by 5, their own joints a layer |
+| each layer back from the last | up to 4, and 0.5 more a layer | none: one sheer face | up to 2.4, 0.25 |
+| noses, and gullies cut in | 3, 3.6 | 5, 3.4 | 3.8, 4.2 |
+| fine dark lines | none | flints every 1.4 | bedding every 0.95 |
+| water | dark runs; on a wet island a thread down some gullies | faint runs | runs |
+| on a step | bushes, grass on the worn top | few | half as many, birds' white |
+
+- **`RockLayers.hlsl`** paints by the same sums, compiled only with `_ROCK_LAYERS`; `StoneLayersTests` holds the numbers together. A new rock is a new page and a line in `CliffsKept.PageOf`.
+
+## Costs
+
+Sums a dot (`sums.mjs`), every branch taken; no texture is read. **Milliseconds on a card: not measured.**
+
+| a pixel is | before | basalt | basalt, wet | chalk | sandstone |
+|---|---|---|---|---|---|
+| 0.4 cm (4 m) | 6,017 | 5,187 | 5,373 | 5,248 | 5,070 |
+| 10 cm (95 m) | 4,446 | 3,616 | 3,802 | 3,677 | 3,500 |
+| 1.1 m (1 km) | 1,275 | 1,040 | 1,226 | 1,214 | 910 |
+| 4 m, low detail | 3,988 | 3,193 | 3,379 | 3,253 | 3,082 |
+
+| faces of rock from | 600 m | 200 m | 40 m | the foot |
+|---|---|---|---|---|
+| basalt | 16,617 to 14,442 | 69,926 to 60,886 | 141,377 to 135,074 | 176,018 to 176,407 |
+| chalk | 63,023 to 56,705 | 91,289 to 80,107 | 148,474 to 125,871 | 168,051 to 143,524 |
+| sandstone | 52,402 to 54,974 | 87,465 to 93,183 | 193,106 to 208,366 | 221,168 to 238,239 |
+
+**Sandstone costs 5 to 8% more faces**; the other two cost fewer but for the basalt's foot, which is level.
+
+Raising: no new file, and nothing new on the game's own thread, which still lays what is made in slices of 1.2 ms (`BrokenCliffsStep.SliceMs`). On the worker, one thread of a cloud machine, the whole island (the two finer from a share of the chunks):
+
+| before, now | the plan | all at 4 m | all at 2 m | all at 1 m | all at 0.5 m | slowest chunk at 0.5 m |
+|---|---|---|---|---|---|---|
+| basalt | 1.5, 1.4 s | 0.7, 1.2 | 1.1, 1.4 | 6.1, 7.6 | 81, 89 | 325, 594 ms |
+| chalk | 2.1, 2.0 s | 4.2, 5.6 | 3.3, 4.3 | 59, 54 | 696, 1,091 | 426, 612 ms |
+| sandstone | 1.2, 1.1 s | 1.8, 2.0 | 1.7, 2.3 | 18, 24 | 334, 456 | 389, 500 ms |
+
+The two finest are made only round the player, a chunk at a time. **So the worker has more to do**, half as much again at worst (chalk at 0.5 m): a fine chunk comes in a little later. Six sums a
+crossing find which way a face looks; four would do, and that is where I would save first.
+
+## Strangers
+
+Two agents told nothing, shown the noon pictures from the raft.
+
+| | rock | where | how high, and by what | in truth |
+|---|---|---|---|---|
+| basalt | both: lava flows, columns, red soil between | Antrim; also Skye, the Faroes, Iceland | 80 to 120 m, 90 m: the flows, the columns, the lone tree | 91 m |
+| chalk | both: chalk with flints | Dover, the Seven Sisters, Normandy | 30 to 50 m, 35 m: the trees on top | 40 m |
+| sandstone | both: thick jointed sandstone | Orkney, Caithness; one unsure, for the white hill | 25 to 40 m, 25 m: the beds and the boulders | 34 m |
+
+## Not right yet, worst first
+
+- **Sandstone from 200 and 600 m is a wall of masonry:** square blocks, joints that do not run on from bed to bed. Close by it is the best of the three.
+- **White shards** stand in the bird mountain's face near the top, as they did before.
+- **The chalk's fresh scar** is a jagged hole with grey folded plates, where chalk leaves a clean white face. Dark slivers stick out along some joints.
+- **The flint lines are ruled:** too many, too even; and one whole layer is paler, with a hard edge, like a tidemark.
+- **From far the basalt's columns** are grooves that fade into blank rock, for the shape has none beyond 130 m. The red soil is on every step alike.
+- **Turf** hangs over the rim in torn triangles, and the cone's green heap runs to the waterline. Old, and partly the bench's flat green.
+- A lone pyramid of rock stands before the jungle's wall (sheet 7).
+- No broken-off columns: the first ones hung by a thread in the drawn skin, so they were left out.
+- Granite, organ pipes, risen reef, salt, ice and the rest keep the old blocks.
+
+## Again
+
+```sh
+dotnet build core/Experiments/E1660Flows -c Release
+dotnet core/Experiments/E1660Flows/bin/Release/net8.0/e1660flows.dll voyage 1        # the cliffs a voyage passes, half a minute
+dotnet core/Experiments/E1660Flows/bin/Release/net8.0/e1660flows.dll cost 8:536674308
+node core/Experiments/E1660Flows/pictures.mjs <out> 8:536674308 --hours 12.4,17.6 --fine     # PLAIN=1 before it: as it was
+node core/Experiments/E1660Flows/sums.mjs
+```

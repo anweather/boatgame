@@ -51,6 +51,11 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   propped (`KeptRound.propped`); a tree over one lets go, and `CliffTrees.Now` says it stands lower or is `Gone`. One fineness asks the next, so
   nothing in `CliffHold` may hold a thread's scratch array while it asks for rock. Proof: `core/Tests.Landplan/NoStoneInTheAirTests` (seed 1
   plain, 2 to 20 long), `RockHoldTests`; numbers and pictures `core/Experiments/E1660Stands`.
+- **Cliffs in layers** (#1660, behind `-cliffs-in-layers`, off, beside `-broken-cliffs`): `StoneLayers` (which layer a place lies in, which column, block or plate, how far its
+  front stands back) by a `LayerPage`, one a kind of rock; `BrokenCliffs` asks it in place of the walls made beforehand when handed a page (`Laid`, `Front`, `LayerSlope`; only ever cuts
+  back, never past the old ground). Which island has which page: `../MadeIslands/CliffsKept.PageOf`; no page keeps the blocks. **Gotchas:** `../Land/Shaders/RockLayers.hlsl`
+  counts by the same sums: change both. What decides whether a whole block stands must not change within the block, or its overhang breaks into a comb. Proof `core/Tests.Landplan/StoneLayersTests`;
+  tool `core/Experiments/E1660Flows`; pages and pictures `docs/research/experiments/1660-every-cliff-in-flows/`.
 - **Old scars and fresh ones** (#1661): `FreshScars` (which stretches of an island's cliffs are fresh, one in `OneIn` at most, found from the plan before the heap is
   poured; `BrokenCliffs.scars`, `DoorRock.scars`, `IBrokenRock.Scars`), `FreshScar` (one: its stepped hollow `Bite` in whole numbers, its bare heap `Heaped`, its
   strewn blocks), `ScarFalls` (what comes down and when, by the world's clock alone; where a stone is at any moment), `LedgePlants` (bushes on the old steps).

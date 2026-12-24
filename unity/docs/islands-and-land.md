@@ -1012,6 +1012,8 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
 - **The middle size** (`RockMiddle.hlsl`, #1661): courses, steps, joints and bitten corners from 10 cm to 1 m, height, normal and shade from one set of sums, off where a pixel is 0.45 m wide; edges
   bitten in shape at the 1 and 0.5 m skins (`BrokenSkin.Bitten`). Pictures and costs `docs/research/experiments/1661-the-middle-size/`; `NoWayIntoTheRockTests` sends rays at it.
   Low detail compiles it out (`_ROCK_PLAIN`, set by `SettingsApplied`).
+- **In layers** (`-cliffs-in-layers`, off): the same step, streaming, solids, scars and heaps, but the wall is `LandPlan/StoneLayers` by the rock's page: basalt flows (jungle, cone, moor, bamboo, ash garden, lantern moss, palm isles),
+  chalk with flint lines (downs), sandstone ledges (thorn, bird mountain, lodestone); every other island, home among them, keeps its blocks. Painted by `RockLayers.hlsl`, compiled only with `_ROCK_LAYERS`.
 - **Far off** the island's far shape is still the height map's: within 0.1 pixel on average of as near to the new skin as to today's cliffs, 2 to 12 km.
 - Tests: `CliffStreamTests`, `CliffPieceTests`, `CliffFeetTests`, `RockHoldTests`, `NoStoneInTheAirTests` (seeds 2 to 20 long) (`core/Tests.Landplan`), `BrokenCliffsRaisedTests` (`core/Tests.Integration.Islands`).
 
