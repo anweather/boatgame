@@ -27,6 +27,7 @@ public sealed class CliffPiece
 
     public const byte Rock = 0, Column = 64, Soft = 128, Fallen = 255;
     public const float Crease = 0.8f;
+    const int Aged = 9;
     static readonly float[] Slack = { 0.45f, 0.16f, 0.06f, 0.025f };
 
     public CliffKey key;
@@ -64,7 +65,7 @@ public sealed class CliffPiece
 
     public const float TurfFrom = 0.7f;
 
-    static bool Turf(in StoneFace face, Vector3 way) => face.side == RockSide.Ground && way.y > TurfFrom;
+    static bool Turf(in StoneFace face, Vector3 way) => face.side == RockSide.Ground && !face.fresh && way.y > TurfFrom;
 
     static Vector3 Way(Vector3[] at, int[] tris, int f) => Vector3.Cross(at[tris[3 * f + 1]] - at[tris[3 * f]], at[tris[3 * f + 2]] - at[tris[3 * f]]);
 
@@ -90,7 +91,7 @@ public sealed class CliffPiece
     {
         tone = (byte)(f.tone * 255 / 7);
         kind = f.side == RockSide.Heap ? Fallen : f.column ? Column : f.soft ? Soft : Rock;
-        return (byte)(f.scar ? Mathf.Min(4, f.young) * 255 / 4 : 0);
+        return (byte)(f.fresh ? 255 : f.scar ? Mathf.Min(4, f.young) * Aged : 0);
     }
 
     public static CliffPiece Made(BrokenCliffs of, CliffOpen open, CliffKey key) => Made(of, open, key, Skin(of, key, out int raw), raw);
@@ -252,6 +253,23 @@ public sealed class CliffPiece
         return new Part { corners = corners, tris = kept.ToArray(), curtain = kept.Count };
     }
 
+    const byte AloneLies = 215, AloneTone = 128;
+
+    public static Part StoneAlone(int shape, bool fresh)
+    {
+        var (points, faces) = CliffSolid.Shape(shape);
+        var corners = new Corner[faces.Length];
+        var tris = new int[faces.Length];
+        for (int k = 0; k < faces.Length; k++)
+        {
+            int f = k - k % 3;
+            var way = Vector3.Cross(points[faces[f + 1]] - points[faces[f]], points[faces[f + 2]] - points[faces[f]]).normalized;
+            corners[k] = new Corner { at = points[faces[k]], way = Packed(way), look = new Color32((byte)(fresh ? 255 : 0), AloneTone, Rock, AloneLies) };
+            tris[k] = k;
+        }
+        return new Part { corners = corners, tris = tris, curtain = tris.Length };
+    }
+
     sealed class Making
     {
         public readonly List<Corner> corners = new();
@@ -307,7 +325,7 @@ public sealed class CliffPiece
             {
                 var n = turned[v];
                 var way = stone.right * n.x + stone.up * n.y + stone.ahead * n.z;
-                corners.Add(new Corner { at = stone.Place(points[v]), way = Packed(way), look = new Color32(0, tone, Rock, (byte)(lies * (0.75f + 0.25f * way.y))) });
+                corners.Add(new Corner { at = stone.Place(points[v]), way = Packed(way), look = new Color32((byte)(stone.fresh ? 255 : 0), tone, Rock, (byte)(lies * (0.75f + 0.25f * way.y))) });
             }
             foreach (int f in faces) tris.Add(first + f);
         }

@@ -379,6 +379,10 @@ first; a sound not named there matters as `Usual`, so nothing changed for the re
 `World/AfloatHeard`, `IslandMaker/City/HomeVillage/HomeRuinHeard`, `City/Game/AboardHeard`, `People/ActsHeard`; `World/Uneven` gives moments never evenly
 apart. `soundrender heard <folder> [levels] [-sound-2]` writes the page's sounds or how far each is heard; the page:
 `../../../../../docs/design/studies/what-one-hears/listen.html`. Nobody has judged them by ear.
+## A fresh scar (#1661)
+
+`CliffRecipes`: `Cliff: crack`, `Cliff: pebble`, `Cliff: block` (names in `World/ScarHeard`), asked for by `Meteor/ScarsInPlay`. The crack is the warning and must stay
+unlike anything else on a shore. Nobody has judged them by ear.
 
 ## The whale (#1502)
 

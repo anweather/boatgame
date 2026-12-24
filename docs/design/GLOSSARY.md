@@ -818,6 +818,12 @@ and the sailing word follows once in brackets.
   top lit. Basalt stands in columns, each flow of them ending at a **flow top**, a set-back band of broken rock. A
   **fallen block** lies at the cliff's foot, as large as the joints it came away from.
 
+**Old scar**, **fresh scar**, **bare heap**, **stretch** and **facet** (of the broken cliffs, #1661)
+: Where rock once broke from a cliff is a scar. An **old scar** is centuries old: dark as the face round it, lichen on it, grass and small bushes on its
+  steps, green over the heap below. A **fresh scar** (`FreshScar`), one in thirty **stretches** of cliff some 40 m long (one in fourteen at the Evening
+  Door), is pale and sharp, dust on its ledges, its **bare heap** grey below it and blocks flung out over the beach. It is the sign of a danger (D2): more
+  comes down from it, so do not stand or anchor under it. A **facet** is the flat face one block left in it.
+
 **Broken cliffs**, **wall**, **fan** and **kept round** (#1660)
 : Steep ground drawn as rock that has fallen for centuries (`BrokenCliffs`, off by default). A **wall** is a piece of such a
   face, 64 m square, made beforehand by the falling itself, twelve a rock. A **fan** is the talus as laid by rule at a

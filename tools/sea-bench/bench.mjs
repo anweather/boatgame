@@ -271,7 +271,7 @@ function landOf(seq, v, sun, eye, forward) {
     Far: seenFromSun(sun, [cx + land.side * 0.18, -20, cz + land.side * 0.18], [cx + land.side * 0.82, 340, cz + land.side * 0.82], ShadowSize),
   };
   const globals = {
-    _LandCorner: [cx, cz, land.side, 0], _LandStone: land.stone, _LandStoneDark: land.stoneDark, _LandFire: fireOf(land, sun), _LandShadowNearMap: maps.Near.map, _LandShadowFarMap: maps.Far.map,
+    _LandCorner: [cx, cz, land.side, 0], _LandStone: land.stone, _LandStoneDark: land.stoneDark, ...land.rock, _LandFire: fireOf(land, sun), _LandShadowNearMap: maps.Near.map, _LandShadowFarMap: maps.Far.map,
     _LandShadowTexels: [maps.Near.texel, maps.Far.texel, 1 / ShadowSize, 0], _SeaBedRect: [cx, cz, 1 / land.side, 1], _SeaBedShown: 1,
   };
   const draw = { mesh: 'land', count: land.triangles };

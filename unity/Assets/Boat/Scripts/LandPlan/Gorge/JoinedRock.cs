@@ -20,6 +20,8 @@ public sealed class JoinedRock : IBrokenRock
 
     public LooseStones Stones => null;
 
+    public IReadOnlyList<FreshScar> Scars => cliffs.Scars;
+
     public IReadOnlyList<(CliffKey key, CliffSolid solid)> Standing() => cliffs.Standing();
 
     public CliffPiece Piece(CliffKey key, out CliffSolid solid)

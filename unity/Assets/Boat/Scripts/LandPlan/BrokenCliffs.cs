@@ -123,6 +123,7 @@ public sealed class BrokenCliffs
     readonly Dictionary<long, List<KeptRound>> kept = new();
     readonly Dictionary<long, List<Sparing>> sparing = new();
     readonly float back, folds;
+    public readonly FreshScars scars;
     readonly WallCut cut;
     readonly bool[] steep;
     readonly WallPiece[] pieces;
@@ -184,6 +185,7 @@ public sealed class BrokenCliffs
         heap = new float[n * n];
         fallen = new CliffFoot(this);
         under = new float[n * n];
+        scars = new FreshScars(seed, ScarPlaces(), OnTheFace);
         var near = Feet();
         crest = Crests(near);
         hole = new bool[q * q];
@@ -570,8 +572,85 @@ public sealed class BrokenCliffs
         for (int k = 0; k < near.Length; k++) brinks[k] = brink[k] && before[k] ? 1f : 0f;
         for (int k = 0; k < near.Length; k++)
             if (Foot(k, out float rises) && Drop(k) < LevelDrop && (heights[k] < 6f || Drop(k, 22f) < 1.6f * LevelDrop)) Fan(k, Mathf.Min(rises, Above(k)));
+        foreach (var s in scars.all) Spill(s);
         fallen.Lay();
         return near;
+    }
+
+    void Spill(FreshScar s)
+    {
+        var side = new Vector3(-s.outward.z, 0f, s.outward.x);
+        for (int k = -1; k <= 1; k++)
+        {
+            var at = s.foot + side * (0.36f * s.wide * k) + s.outward * (k == 0 ? 2f : 0.5f);
+            fallen.Pour(at.x, at.z, Mathf.Max(Drawn(at.x, at.z), Under), s.HeapTall * (k == 0 ? 1f : 0.7f));
+        }
+    }
+
+    const float ScarStep = 2f, SteepRun = 0.5f, KeptFromScar = 13f, WaysUnder = 26f;
+
+    List<FreshScars.Place> ScarPlaces()
+    {
+        var sums = new SortedDictionary<(int j, int i), (float x, float z, float gx, float gz, int count)>();
+        int q = n - 1;
+        for (int k = 0; k < q * q; k++)
+        {
+            if (!steep[2 * k] && !steep[2 * k + 1]) continue;
+            int a = k / q * n + k % q;
+            float x = (k % q + 0.5f) * step - half, z = (k / q + 0.5f) * step - half;
+            var key = (Mathf.FloorToInt(z / FreshScars.Stretch), Mathf.FloorToInt(x / FreshScars.Stretch));
+            sums.TryGetValue(key, out var had);
+            sums[key] = (had.x + x, had.z + z, had.gx - (heights[a + 1] - heights[a] + heights[a + n + 1] - heights[a + n]), had.gz - (heights[a + n] - heights[a] + heights[a + n + 1] - heights[a + 1]), had.count + 1);
+        }
+        var all = new List<FreshScars.Place>();
+        foreach (var ((j, i), sum) in sums)
+        {
+            float l = Mathf.Sqrt(sum.gx * sum.gx + sum.gz * sum.gz);
+            if (sum.count * step * step < 40f || l < 1e-3f) continue;
+            var o = new Vector3(sum.gx / l, 0f, sum.gz / l);
+            var foot = new Vector3(sum.x / sum.count, 0f, sum.z / sum.count);
+            var top = foot;
+            float High(Vector3 p) => Drawn(p.x, p.z);
+            for (int k = 0; k < 30 && High(foot) > 0f && High(foot + o * ScarStep) < High(foot) - 1.3f; k++) foot += o * ScarStep;
+            for (int k = 0; k < 40 && High(top - o * ScarStep) > High(top) + 1.3f; k++) top -= o * ScarStep;
+            foot.y = Mathf.Max(0f, High(foot));
+            float tall = High(top) - foot.y;
+            if (tall < Least) continue;
+            var face = OnTheFace(foot, o, foot.y + 0.4f * tall);
+            float cracked = 1f - Calm(Mathf.FloorToInt(face.x * Unit), Mathf.FloorToInt(face.y * Unit), Mathf.FloorToInt(face.z * Unit)) / CalmMost;
+            float undercut = Mathf.Clamp01(1.25f - 0.25f * Mathf.Max(0f, High(foot + o * 4f)));
+            all.Add(new FreshScars.Place(j * 4096 + i, foot, o, tall, cracked, undercut, foot.y < 9f && High(foot + o * 14f) < foot.y + 1.5f && Vector3.Dot(foot - OnTheFace(foot, o, foot.y + 0.7f * tall), o) < SteepRun * 0.7f * tall && ClearOfWays(foot, face, o)));
+        }
+        return all;
+    }
+
+    Vector3 OnTheFace(FreshScars.Place p, float up) => OnTheFace(p.foot, p.outward, p.foot.y + up);
+
+    Vector3 OnTheFace(Vector3 foot, Vector3 outward, float y)
+    {
+        var at = foot;
+        for (int k = 0; k < 160 && Drawn(at.x, at.z) < y; k++) at -= outward * 0.5f;
+        return new Vector3(at.x, y, at.z);
+    }
+
+    bool ClearOfWays(Vector3 foot, Vector3 face, Vector3 outward)
+    {
+        for (int k = 0; k < 3; k++)
+        {
+            var at = k == 0 ? face : k == 1 ? foot : foot + outward * (0.6f * WaysUnder);
+            float room = k == 0 ? KeptFromScar : WaysUnder;
+            for (int j = Mathf.FloorToInt((at.z - room - KeptWide) / KeptWide); j <= Mathf.FloorToInt((at.z + room + KeptWide) / KeptWide); j++)
+                for (int i = Mathf.FloorToInt((at.x - room - KeptWide) / KeptWide); i <= Mathf.FloorToInt((at.x + room + KeptWide) / KeptWide); i++)
+                {
+                    if (!kept.TryGetValue(Key(i, 1, j), out var some)) continue;
+                    foreach (var r in some)
+                    {
+                        float dx = r.x - at.x, dz = r.z - at.z, off = room + r.whole;
+                        if (r.fades >= 1f && dx * dx + dz * dz < off * off) return false;
+                    }
+                }
+        }
+        return true;
     }
 
     float[] Crests(float[] near)
@@ -761,7 +840,7 @@ public sealed class BrokenCliffs
 
     float Heaped(float x, float z) => Mathf.Max(fallen.At(x, z), Mathf.Max(Read(heap, x, z), Read(under, x, z)));
 
-    public bool Grown(float x, float z) => Noise(x / 31f, z / 31f, 8) + 0.35f * Noise(x / 7f, z / 7f, 10) > 0.05f;
+    public bool Grown(float x, float z) => !scars.Heaped(x, z) && Noise(x / 31f, z / 31f, 8) + 0.35f * Noise(x / 7f, z / 7f, 10) > 0.05f;
 
     public Vector3 HeapSlope(float x, float z, Vector3 way, out HeapStone a, out bool old)
     {
@@ -1050,6 +1129,16 @@ public sealed class BrokenCliffs
         readonly Cell[] nine = new Cell[9];
         public readonly bool broad;
         internal long keptKey = long.MinValue;
+        (int, int) scarBin = (int.MinValue, 0);
+        FreshScar[] scarsHere;
+
+        internal FreshScar[] ScarsAt(BrokenCliffs of, int x, int z)
+        {
+            var bin = FreshScars.BinOf(x, z);
+            if (bin != scarBin) (scarBin, scarsHere) = (bin, of.scars.In(bin));
+            return scarsHere;
+        }
+
         internal object keptHere;
         int lastX = int.MinValue, lastZ, lastEdge, lastOther, lastCell, crestX = int.MinValue, crestZ;
         float crest;
@@ -1227,7 +1316,8 @@ public sealed class BrokenCliffs
         public WallPiece piece;
         public int leaf, s, y, deep, calm, ox, oz, turn, part, shear, wide, scale, large;
         public long cell;
-        public int cx, cz;
+        public int cx, cz, bite, block;
+        public FreshScar scar;
         public Drum drum;
     }
 
@@ -1279,6 +1369,13 @@ public sealed class BrokenCliffs
         deep += (int)((folds > 0f ? Mathf.Min(stays, 3f * holds + 4f * spire + 1.5f * crested - folds) : stays) * Unit);
         if (sea > -1f && sea < 1f) deep -= (int)(Notch * (1f - sea * sea) * (1f - steadies) * (1f - 0.7f * spire) * (0.75f + 0.65f * Noise(x / (Unit * 19f), z / (Unit * 19f), 9)) * Unit);
         deep += calm;
+        foreach (var scar in seen.ScarsAt(this, x, z))
+        {
+            place.bite = (int)(scar.Bite(x, y, z, out place.block) * (1f - Mathf.Min(1f, 2f * steadies)));
+            place.scar = scar;
+            if (place.bite > 0) break;
+        }
+        deep -= place.bite;
         if (deep >= (int)((CutsTo + Gully) * Unit)) return place.side = RockSide.Ground;
         ref var c = ref seen.CellAt(this, x, z, out int edge, out int other);
         long dx = x - c.x, dz = z - c.z;
