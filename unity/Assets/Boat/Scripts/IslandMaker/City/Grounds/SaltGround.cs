@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Collections.Generic;
 using UnityEngine;
 
 // The white salt city's landing quarter's test ground (docs/design/studies/city-from-ground/quarters/salt/): a low white island 480 m square with no seed, its top a metre and a half over the sea, dead level, rising inland to gypsum dunes; round the city a dike a little higher; inside it the low squares dug to just under the sea's level, so that the tide itself fills the pans through the gates in the dike and the brine lies level with the sea. White salt sand, crust cracked in many-sided plates, trodden grey where feet go, saltbush in the greens; every unevenness is a fixed hash of the place.
@@ -54,7 +53,7 @@ public sealed class SaltGround : ITestGround
             if (d < Lip) return Mathf.Lerp(PanFloor + 0.05f * Noise(x / 2.5f, z / 2.5f, 8601), Land - 0.02f, Ease((d - Lip * 0.55f) / (Lip * 0.45f)));
         }
         float well = Vector2.Distance(new Vector2(x, z), Dome);
-        if (well < SaltQuarterKit.CisternPool + 1.5f) return Land - 1.2f;
+        if (well < SaltGates.CisternPool + 1.5f) return Land - 1.2f;
         float inner = -Past(x, z, West + DikeHalf, South + DikeHalf, East - DikeHalf, North - DikeHalf);
         float dike = 1f - Ease((inner + 0.4f) / 1.6f);
         float h = Land + 0.012f * Noise(x / 2f, z / 2f, 8603);

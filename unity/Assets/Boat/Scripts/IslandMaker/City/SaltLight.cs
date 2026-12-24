@@ -1,5 +1,7 @@
 using UnityEngine;
 using static SaltQuarterKit;
+using static SaltCourtHouses;
+using static SaltGates;
 
 // The light of the white salt city's rooms (KitStorey), kind by kind: a court house's front rooms and its great room each lit from the open court between them, its upper room from the roof, a raker's vault from its one door, the works from their open sides; what burns in each is found among the recipe's own glows (KitRoomed.Burn). The courts themselves are out of doors.
 public static class SaltLight

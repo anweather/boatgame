@@ -1,5 +1,3 @@
-using UnityEngine;
-
 // The white grid on the salt (C31; the design's A.3): walls of cut salt block, gypsum plaster, date palm and wind towers. This file is its catalog: every kind of building and piece of furniture, each with its size, what it is for and what it tells, and the method that makes it, which stands in the SaltCity file named for it.
 public static class SaltKit
 {

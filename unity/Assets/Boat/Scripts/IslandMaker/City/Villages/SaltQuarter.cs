@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -139,7 +138,7 @@ public static class SaltQuarter
             var at = streetMid - front * (deep * 0.5f);
             int seed = 9001 + Mathf.RoundToInt(at.x * 11f) * 17 + Mathf.RoundToInt(at.y * 7f);
             var house = new SettlementHousehold(use, name, people != 0, use.StartsWith("raker") ? CottageTrade.Fisher : CottageTrade.Farmer, standing);
-            var b = new SettlementBuilding(at, front, wide, deep, float.IsNaN(floor) ? Land + SaltQuarterKit.Under : floor, eaves, rise, SaltParts.Block, SaltParts.Sand, brine, false, Mathf.Abs(seed), house, VillageWalling.Limewash, kit, mirrored);
+            var b = new SettlementBuilding(at, front, wide, deep, float.IsNaN(floor) ? Land + SaltFloors.Under : floor, eaves, rise, SaltParts.Block, SaltParts.Sand, brine, false, Mathf.Abs(seed), house, VillageWalling.Limewash, kit, mirrored);
             p.buildings.Add((b, way, people < 0 ? SaltRooms.People(b) : people));
         }
         void Court(string way, float x, float z, Vector2 front, float wide, float deep, string use, string name, Standing standing, bool tall, float tower, bool mirrored = false, bool brine = false) => Put(SaltQuarterKit.House, way, new(x, z), front, wide, deep, use, name, standing, -1, tall ? 6f : 3.3f, tower * 1.18f, mirrored, brine);
@@ -164,11 +163,11 @@ public static class SaltQuarter
         Court(Mirror, 282.6f, 203f, n, 12.2f, 13.6f, "barge captain", "the barge captain's", Standing.High, true, 11.8f, true);
         Court(Mirror, 294.8f, 203f, n, 11.6f, 13.6f, "crystal grower", "the crystal master's", Standing.High, false, 10.8f);
         Court(Mirror, 306.8f, 203f, n, 11.8f, 13.6f, "chief weigher", "the old weigher's", Standing.High, true, 12.6f, true);
-        void Market_(float x, float z, Vector2 front, float wide, float deep, string use, string name, bool tall, float tower, bool mirrored = false) => Put(SaltQuarterKit.Shop, MarketPlace, new(x, z), front, wide, deep, use, name, Standing.Middle, use == SaltQuarterKit.Inn ? 4 : -1, tall ? 6f : 3.3f, tower * 1.15f, mirrored);
-        Market_(253.4f, 203f, n, 16.4f, 14.4f, SaltQuarterKit.Inn, "the inn", true, 12f);
-        Market_(225f, 214f, e, 9.6f, 12.8f, SaltQuarterKit.Dyer, "the dyer's", false, 8.8f);
-        Market_(225f, 223.8f, e, 9.6f, 12.8f, SaltQuarterKit.Salter, "the salter's", true, 11.6f, true);
-        Market_(225f, 233.6f, e, 9.6f, 12.8f, SaltQuarterKit.DateSeller, "the date seller's", false, 9.4f);
+        void Market_(float x, float z, Vector2 front, float wide, float deep, string use, string name, bool tall, float tower, bool mirrored = false) => Put(SaltQuarterKit.Shop, MarketPlace, new(x, z), front, wide, deep, use, name, Standing.Middle, use == SaltCourtHouses.Inn ? 4 : -1, tall ? 6f : 3.3f, tower * 1.15f, mirrored);
+        Market_(253.4f, 203f, n, 16.4f, 14.4f, SaltCourtHouses.Inn, "the inn", true, 12f);
+        Market_(225f, 214f, e, 9.6f, 12.8f, SaltCourtHouses.Dyer, "the dyer's", false, 8.8f);
+        Market_(225f, 223.8f, e, 9.6f, 12.8f, SaltCourtHouses.Salter, "the salter's", true, 11.6f, true);
+        Market_(225f, 233.6f, e, 9.6f, 12.8f, SaltCourtHouses.DateSeller, "the date seller's", false, 9.4f);
         Market_(251.6f, 238.2f, s, 10f, 12.8f, "glass seller", "the glass seller's", true, 10.8f);
         Market_(229.6f, 238.6f, s, 10f, 12.8f, "baker", "the market baker's", false, 9.2f, true);
         string[] north = { "the first rakers'", "the drummers'", "the shrimpers'", "the tall rakers'", "the shell rakers'", "the last rakers'" }, south = { "the net rakers'", "the twins'", "the old rakers'", "the singers'", "the stilt rakers'" };
@@ -185,7 +184,7 @@ public static class SaltQuarter
 
         foreach (var (b, _, _) in p.buildings)
         {
-            if (SaltQuarterKit.CourtTree(b) is { } t)
+            if (SaltCourtHouses.CourtTree(b) is { } t)
             {
                 var foot = CottageDress.World(b, new Vector3(b.mirrored ? b.wide - t.at.x : t.at.x, 0.17f, t.at.z));
                 bool palm = SaltParts.U(b.seed, 5, 8213) < 0.4f;

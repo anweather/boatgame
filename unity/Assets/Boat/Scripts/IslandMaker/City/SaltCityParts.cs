@@ -1,5 +1,3 @@
-using UnityEngine;
-
 // What the white grid's buildings share: its looks and the measures of a salt wall.
 public static class SaltCityParts
 {

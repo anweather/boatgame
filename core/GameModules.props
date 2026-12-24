@@ -672,15 +672,29 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltCityParts.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltCityPieces.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltCityShops.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltCourtHouses.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltFloors.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltFolk.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltGates.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltHill.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltKit.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltLight.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltMarket.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltOutdoors.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltPanYards.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltParts.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltQuarterKit.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltQuarterWorks.cs"                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltQuay.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltRoom.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltRooms.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltStore.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltStreets.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltThings.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltTradeThings.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltWalls.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltWorkhouses.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltYard.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SettlementKinds.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ShipBerth.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltHeart.cs"                       Module="islandmaker" />
