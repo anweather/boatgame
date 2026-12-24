@@ -22,8 +22,8 @@ public class KnownTilesTests
             Assert.That(known.Has(x, y, z, out string found), Is.True);
             Assert.That(found, Is.EqualTo($"{x} {y} {z}"));
         }
-        Assert.That(known.All().Select(t => t.at), Is.EquivalentTo(Places));
-        foreach (var (at, found) in known.All()) Assert.That(found, Is.EqualTo($"{at.x} {at.y} {at.z}"));
+        Assert.That(known.All.Select(t => t.at), Is.EquivalentTo(Places));
+        foreach (var (at, found) in known.All) Assert.That(found, Is.EqualTo($"{at.x} {at.y} {at.z}"));
     }
 
     [Test]

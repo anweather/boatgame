@@ -100,6 +100,11 @@ public static class PalmGroves
     {
         if (plan.laid?.Palms(worldSeed) is { } planted) return new List<Palm>(planted);
         if (plan.cay != null) return OnTheCay(plan, worldSeed);
+        return plan.Grown == null || !plan.Finished || plan.Original != plan ? Stood(plan, worldSeed) : new List<Palm>(HomesPalms.Of(plan, worldSeed));
+    }
+
+    internal static List<Palm> Stood(IslandPlan plan, int worldSeed)
+    {
         var at = new List<Vector2>();
         var palms = Lay(plan, worldSeed, at);
         if (plan.Grown == null) return palms;

@@ -108,6 +108,15 @@ public sealed class TroddenMap
         return (a + ab * t - p).magnitude;
     }
 
+    static bool Further(Vector2 p, Vector2 a, Vector2 b, float square)
+    {
+        float abx = b.x - a.x, aby = b.y - a.y, x = p.x - a.x, y = p.y - a.y, t = (x * abx + y * aby) / Mathf.Max(abx * abx + aby * aby, 1e-6f);
+        t = t < 0f ? 0f : t > 1f ? 1f : t;
+        x -= abx * t;
+        y -= aby * t;
+        return x * x + y * y > square;
+    }
+
     public Vector2 Bent(Vector2 p) => p + new Vector2(Noise(p, 4.3f, 11), Noise(p, 4.3f, 12)) * Bend;
 
     void Way(TroddenWay w)
@@ -119,7 +128,7 @@ public sealed class TroddenMap
             Vector2 a = w.line[k - 1], b = w.line[k];
             Each(Vector2.Min(a, b) - Vector2.one * (reach + Bend * 2f), Vector2.Max(a, b) + Vector2.one * (reach + Bend * 2f), (c, p) =>
             {
-                if (Off(p, a, b) > past) return;
+                if (Further(p, a, b, past * past)) return;
                 float d = Off(Bent(p), a, b), half = w.half * (1f + 0.22f * Noise(p, 2.7f, 13));
                 if (d < reach) tread[c] = Mathf.Max(tread[c], wear * 0.36f * Fall(d, w.half, reach) * (1f + 0.35f * Noise(p, 1.9f, 15)));
                 tread[c] = Mathf.Max(tread[c], wear * Fall(d, half * 0.45f, half * 1.3f + 0.35f));

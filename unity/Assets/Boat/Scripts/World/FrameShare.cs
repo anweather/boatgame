@@ -4,6 +4,7 @@ using System.Collections.Generic;
 public sealed class FrameShare
 {
     public const double BudgetMs = 2.0;
+    public const double DarkMs = 60.0;
     public const int MostWaits = 3;
 
     public static readonly FrameShare Now = new();
@@ -21,6 +22,12 @@ public sealed class FrameShare
     Stream owed;
 
     public bool Shared => joined.Count > 0;
+
+    public bool InTheDark { get; set; }
+
+    bool Held => Shared || InTheDark;
+
+    double Budget => InTheDark ? DarkMs : BudgetMs;
 
     public double SpentMs => spent * 1000.0;
 
@@ -45,7 +52,7 @@ public sealed class FrameShare
         Turned(now);
         if (!streams.TryGetValue(who, out var s)) streams[who] = s = new Stream { who = who };
         s.asked = now;
-        bool mine = !Shared || (owed == null || owed == s) && (turns == 0 || SpentMs < BudgetMs);
+        bool mine = !Held || (InTheDark || owed == null || owed == s) && (turns == 0 || SpentMs < Budget);
         if (!mine)
         {
             s.waited++;
@@ -58,7 +65,9 @@ public sealed class FrameShare
         return true;
     }
 
-    public bool Left(double seconds) => !Shared || double.IsNaN(began) || SpentMs + (seconds - began) * 1000.0 < BudgetMs;
+    public bool Left(double seconds) => !Held || double.IsNaN(began) || SpentMs + (seconds - began) * 1000.0 < Budget;
+
+    public bool More(double seconds) => Held && !double.IsNaN(began) && SpentMs + (seconds - began) * 1000.0 < Budget;
 
     public void End(double seconds)
     {

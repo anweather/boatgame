@@ -41,7 +41,7 @@ public sealed class IslandPlanting
         var planted = plan.planted;
         if (!WorkKept.On) return Lay(planted, plan.made, heights, n, step, plan.half, solid);
         planted.home?.Ready();
-        string print = PrintOf(plan, heights, n, step, solid);
+        string print = PrintOf(plan, n, solid);
         IslandPlanting kept = null;
         if (WorkKept.Read(print, r =>
             {
@@ -65,26 +65,16 @@ public sealed class IslandPlanting
         return made;
     }
 
-    static string PrintOf(IslandPlan plan, float[] heights, int n, float step, List<Vector3> solid)
+    static string PrintOf(IslandPlan plan, int n, List<Vector3> solid)
     {
         var planted = plan.planted;
         var print = WorkKept.Print("planted " + planted.biome, plan);
         print.Add(planted.seed);
-        print.Add(planted.peak);
-        print.Add(n);
-        print.Add(step);
-        print.Add(heights);
-        print.Add(solid.ToArray());
-        print.Add(planted.lines.ToArray());
-        print.Add(planted.rounds.ToArray());
-        print.Add(planted.built.ToArray());
-        print.Add(new[] { planted.weatherFrom, planted.view ?? Vector2.zero, planted.landing ?? Vector2.zero });
-        foreach (var run in planted.trodden) print.Add(run.ToArray());
-        foreach (var street in planted.streets)
-        {
-            print.Add(street.line.ToArray());
-            print.Add(street.half);
-        }
+        print.Near(planted.peak);
+        foreach (int many in new[] { n, solid.Count, planted.lines.Count, planted.rounds.Count, planted.built.Count, planted.trodden.Count, planted.streets.Count }) print.Add(many);
+        print.Near(planted.view ?? Vector2.zero);
+        print.Near(planted.landing ?? Vector2.zero);
+        foreach (var round in planted.rounds) print.Near(round.at);
         return print.Said();
     }
 
