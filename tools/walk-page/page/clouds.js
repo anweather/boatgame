@@ -104,7 +104,7 @@ export class Clouds {
       if ([gl.SAMPLER_2D, gl.SAMPLER_3D].includes(u.type)) {
         gl.uniform1i(where, made.images.length);
         made.images.push([u.name, u.type === gl.SAMPLER_3D ? gl.TEXTURE_3D : gl.TEXTURE_2D]);
-      } else made.at[u.name.replace('[0]', '')] = [where, u.type];
+      } else made.at[u.name.replace('[0]', '')] = [where, u.type, u.size];
     }
     const told = this.shaders.programs[name];
     if (told?.size) {
@@ -234,13 +234,13 @@ export class Clouds {
       gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, this.block);
       gl.bufferData(gl.UNIFORM_BUFFER, made.data, gl.STREAM_DRAW);
     }
-    for (const [n, [where, type]] of Object.entries(made.at)) {
+    for (const [n, [where, type, many]] of Object.entries(made.at)) {
       const v = told[n];
       if (v === undefined || type === gl.FLOAT_MAT4) continue;
       if (type === gl.FLOAT) gl.uniform1f(where, v[0]);
       else if (type === gl.FLOAT_VEC2) gl.uniform2fv(where, v.slice(0, 2));
       else if (type === gl.FLOAT_VEC3) gl.uniform3fv(where, v.slice(0, 3));
-      else gl.uniform4fv(where, v.slice(0, 4));
+      else gl.uniform4fv(where, v.slice(0, 4 * many));
     }
     made.images.forEach(([n, kind], unitAt) => {
       gl.activeTexture(gl.TEXTURE0 + unitAt);

@@ -224,6 +224,7 @@ async function rises(here, wanted) {
 async function begins(mine) {
   const { parting, rounding, withSail } = await import('./day.js');
   mine.atOnce = true;
+  state.day.gathered = state.day.gathers(mine.pieces[0].drawn.gl);
   const { opens } = mine.pieces[0].drawn;
   mine.pieces[0].drawn.opens = () => {
     const heaven = opens();
@@ -236,6 +237,7 @@ async function begins(mine) {
 async function sitsAtTheCrown(mine, piece) {
   const came = await peoples(piece), data = await (await fetch('talk-peak-crown.json')).json();
   if (!piece.folk) Object.assign(piece, came);
+  await state.day.gathered;
   state.day.joins({ mountain: mine, piece, folk: came.folk, data });
   state.day.ready = true;
 }
@@ -480,7 +482,8 @@ function frame(now) {
   const wet = afloat || wing || !seaBy(drawn) ? 0 : body.water - eye[1];
   if (dayEye) $('wet').style.opacity = 0;
   else $('wet').style.opacity = wet > 0 ? Math.min(0.9, 0.62 + wet * 0.12).toFixed(2) : 0;
-  state.left = drawn.fill(eye, state.held ? 40 : 5, solid) + (mountain?.fills(eye, state.held ? 60 : 5) ?? 0);
+  const many = state.held || state.day?.waits;
+  state.left = drawn.fill(eye, many ? 40 : 5, solid) + (mountain?.fills(eye, many ? 60 : 5) ?? 0);
   voyage?.fills(eye);
   last_ = now;
   const tall = innerHeight > innerWidth, others = together.step(dt);
