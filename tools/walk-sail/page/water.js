@@ -57,6 +57,15 @@ float squalled(vec2 p) {
   return smoothstep(0.0, 9.0, up_) * (1.0 - smoothstep(squallWay.w - 14.0, squallWay.w, up_)) * (1.0 - smoothstep(squallWay.z * 0.55, squallWay.z, abs(across))) * squallAt.w;
 }
 #endif
+#ifdef CAVED
+uniform vec4 caveAt, torch;
+#endif
+#ifdef LAMPED
+uniform vec4 deepLamps[7];
+#endif
+#ifdef CALM
+uniform float calm;
+#endif
 in vec3 at;
 in vec2 wet, slope;
 in float torn, up, bed;
@@ -90,6 +99,9 @@ void main() {
   paw = max(paw, dark * (0.8 + 0.5 * streaks));
 #endif
   vec2 fine = wayOf(ripples(wet, wind, far, 0.55 + 1.15 * paw));
+#ifdef CALM
+  fine *= calm * (0.6 + 0.8 * noise(wet * 0.023 + clock * 0.006));
+#endif
   vec2 lean = slope + fine;
   vec3 n = normalize(vec3(-lean.x, 1.0, -lean.y)), ray = to / far;
   vec3 flipped = reflect(ray, n);
@@ -100,6 +112,26 @@ void main() {
   float sun = clamp(sunWay.y, 0.0, 1.0) * 0.6 + 0.25, through = pow(clamp(dot(ray, sunWay) * 0.5 + 0.5, 0.0, 1.0), 3.0) * clamp(up * 1.4 + 0.25, 0.0, 1.2);
   vec3 body = mix(shallow, deepest, 1.0 - exp(-2.3 * deep / clearTo)) * (sunLight * sun * 0.62 + low * 0.45);
   body += shallow * sunLight * through * 0.16;
+#ifdef CAVED
+  float within_ = smoothstep(caveAt.z, caveAt.z + 11.0, at.z) * smoothstep(caveAt.w + 3.0, caveAt.w, abs(at.x - caveAt.x));
+  mirrored *= mix(1.0, 0.012, within_);
+  body *= mix(1.0, 0.03, within_);
+  if (torch.w > 0.0) {
+    vec3 t = torch.xyz - at;
+    float near_ = dot(t, t);
+    body += shallow * vec3(1.0, 0.5, 0.19) * torch.w * 0.5 / (near_ + 1.5);
+    mirrored += vec3(1.0, 0.45, 0.14) * torch.w * (0.02 + 2.6 * pow(max(dot(flipped, t / sqrt(near_)), 0.0), 60.0)) / (1.0 + near_ * 0.06);
+  }
+#endif
+#ifdef LAMPED
+  vec3 bent = refract(ray, n, 0.75);
+  for (int i = 0; i < 7; i++) {
+    if (deepLamps[i].w <= 0.0) continue;
+    vec3 t = deepLamps[i].xyz - at;
+    float along = max(dot(t, bent), 0.0), off = length(t - bent * along), way_ = length(t), wide = 0.1 + way_ * 0.014;
+    body += deepLamps[i].w * exp(-way_ * 0.13) * (vec3(0.75, 0.95, 0.8) * exp(-off * off / (wide * wide)) + vec3(0.16, 0.5, 0.52) * exp(-off / (0.35 + way_ * 0.05)) * 0.55 + vec3(0.02, 0.09, 0.11) * exp(-off / (1.1 + way_ * 0.12)));
+  }
+#endif
   vec3 c = mix(body, mirrored, fresnel);
 #ifdef SQUALL
   c *= 1.0 - 0.52 * dark;
@@ -131,7 +163,8 @@ void main() {
 }`;
 
 export class Water {
-  constructor(gl, small) {
+  constructor(gl, small, kinds = []) {
+    const more = kinds.map((k) => `#define ${k}\n`).join('');
     const at = [], tri = [], round = small ? 84 : 144, by = small ? 1.075 : 1.048, rings = [0];
     for (let r = 0.35; r < 45000; r *= r > 700 ? 1.35 : by) rings.push(r);
     rings.forEach((r, j) => {
@@ -143,7 +176,7 @@ export class Water {
         tri.push(...(j & 1 ? [p, s, q, q, s, t] : [p, s, t, p, t, q]));
       }
     });
-    Object.assign(this, { gl, s: linked(gl, program(gl, { vert, frag })), vao: gl.createVertexArray(), count: tri.length, corners: at.length / 3, wave: new Float32Array(Most * 4), size: new Float32Array(Most * 4), many: 0, trail: [], wakes: new Float32Array(72) });
+    Object.assign(this, { gl, s: linked(gl, program(gl, { vert, frag: more + frag })), vao: gl.createVertexArray(), count: tri.length, corners: at.length / 3, wave: new Float32Array(Most * 4), size: new Float32Array(Most * 4), many: 0, trail: [], wakes: new Float32Array(72) });
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(at), gl.STATIC_DRAW);
@@ -188,7 +221,7 @@ export class Water {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.disable(gl.CULL_FACE);
     if (squall) told(gl, s, { squallAt: squall.at, squallWay: squall.way });
-    told(gl, s, { ...all, many: this.many, wave: this.wave, size: this.size, gust: this.gusts, wind: this.wind, hull: this.hull, hullWay: this.hullWay, wakes: this.wakes, fold: this.fold, gusty: this.share, share: this.share, lies: [f.side[0], f.side[1], f.ahead[0], f.ahead[1]], middle: [...f.at, ...f.middle], shallow: sea.slice(0, 3), deepest: sea.slice(3), clearTo: 9 });
+    told(gl, s, { ...all, ...this.more, many: this.many, wave: this.wave, size: this.size, gust: this.gusts, wind: this.wind, hull: this.hull, hullWay: this.hullWay, wakes: this.wakes, fold: this.fold, gusty: this.share, share: this.share, lies: [f.side[0], f.side[1], f.ahead[0], f.ahead[1]], middle: [...f.at, ...f.middle], shallow: sea.slice(0, 3), deepest: sea.slice(3), clearTo: 9 });
     gl.bindVertexArray(this.vao);
     gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0);
     gl.bindVertexArray(null);

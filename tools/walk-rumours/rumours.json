@@ -1,0 +1,387 @@
+{
+ "title": "Three rumours",
+ "said": "Three places nobody has shown you. Go alone, or send the link to a friend and go together.",
+ "places": [
+  {
+   "key": "first-dawn",
+   "name": "The first dawn",
+   "tale": "You slept by the fire. Somebody is up already, and up a tree.",
+   "line": "Home, a little after five.",
+   "eye": [
+    1291.6,
+    null,
+    866.4
+   ],
+   "look": [
+    1291,
+    9,
+    860
+   ],
+   "wakes": {
+    "pitch": 0.86,
+    "yaw": 3.3
+   },
+   "folk": true,
+   "rumour": {
+    "kind": "dawn",
+    "marks": [
+     [
+      0,
+      0.68
+     ],
+     [
+      70,
+      0.52
+     ],
+     [
+      190,
+      0.36
+     ]
+    ],
+    "fades": [
+     112,
+     146
+    ],
+    "tree": [
+     1291.2,
+     858.2
+    ],
+    "toward": 3.9,
+    "climber": 2,
+    "scrap": {
+     "at": [
+      1325,
+      820.5
+     ],
+     "sea": [
+      0.35,
+      -0.94
+     ],
+     "from": 150
+    },
+    "says": [
+     {
+      "at": 7,
+      "who": 2,
+      "text": "There's an island up in the sky. I saw it twice.",
+      "lasts": 6
+     },
+     {
+      "at": 15,
+      "who": 3,
+      "text": "Kas has seen a lot of things.",
+      "lasts": 5
+     }
+    ],
+    "beside": [
+     1293.2,
+     3.72,
+     861.6
+    ]
+   },
+   "hours": {
+    "noon": {
+     "of": "low",
+     "sunHigh": 20,
+     "sunFrom": 98
+    },
+    "low": {
+     "of": "low",
+     "sunHigh": 5,
+     "sunFrom": 94,
+     "sunLight": [
+      1.35,
+      0.62,
+      0.25
+     ],
+     "high": [
+      0.1,
+      0.19,
+      0.4
+     ],
+     "low": [
+      0.72,
+      0.5,
+      0.42
+     ],
+     "glow": [
+      0.42,
+      0.19,
+      0.07
+     ],
+     "haze": [
+      2600,
+      60
+     ],
+     "lit": 0.55
+    },
+    "dusk": {
+     "of": "dusk",
+     "sunHigh": 0.6,
+     "sunFrom": 92,
+     "sunLight": [
+      0.42,
+      0.13,
+      0.05
+     ],
+     "high": [
+      0.03,
+      0.065,
+      0.19
+     ],
+     "low": [
+      0.42,
+      0.27,
+      0.31
+     ],
+     "glow": [
+      0.34,
+      0.12,
+      0.05
+     ],
+     "haze": [
+      3200,
+      60
+     ],
+     "lit": 1.5,
+     "folk": "noon"
+    }
+   }
+  },
+  {
+   "key": "still-noon",
+   "name": "A still noon on the way home",
+   "tale": "The wright said it, counting your coins: There's a hill that smokes, on your way. Nobody lives there.",
+   "line": "Two days out from the yard. No wind since morning.",
+   "eye": [
+    256,
+    null,
+    40
+   ],
+   "look": [
+    256,
+    1,
+    300
+   ],
+   "tilt": 0.09,
+   "rumour": {
+    "kind": "noon",
+    "marks": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "at": [
+     256,
+     40
+    ],
+    "says": []
+   },
+   "hours": {
+    "noon": {
+     "of": "noon",
+     "sunHigh": 57,
+     "sunFrom": 206,
+     "haze": [
+      2600,
+      60
+     ],
+     "clouds": [
+      0.34,
+      0.5,
+      1,
+      3
+     ],
+     "low": [
+      0.56,
+      0.68,
+      0.76
+     ]
+    },
+    "low": {
+     "of": "noon"
+    },
+    "dusk": {
+     "of": "noon"
+    }
+   }
+  },
+  {
+   "key": "deep-night",
+   "name": "A night over deep water",
+   "tale": "The bucket went overboard yesterday. Tonight the singer cannot sleep either.",
+   "line": "No bottom at forty fathoms. The anchor hangs.",
+   "eye": [
+    256,
+    null,
+    256
+   ],
+   "look": [
+    252,
+    1.2,
+    250
+   ],
+   "tilt": -0.02,
+   "rumour": {
+    "kind": "night",
+    "marks": [
+     [
+      0,
+      1.5
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      20,
+      0.5
+     ]
+    ],
+    "at": [
+     256,
+     256
+    ],
+    "singer": 1,
+    "seat": [
+     -0.86,
+     0.03,
+     -0.55
+    ],
+    "turned": -2.5,
+    "lamp": [
+     0.28,
+     0.0,
+     0.75
+    ],
+    "says": [
+     {
+      "at": 9,
+      "who": 1,
+      "text": "Something kept up with us. It had lamps.",
+      "lasts": 6
+     }
+    ]
+   },
+   "hours": {
+    "noon": {
+     "of": "low",
+     "sunHigh": 24,
+     "sunFrom": 60
+    },
+    "low": {
+     "of": "low",
+     "sunHigh": 11,
+     "sunFrom": 62,
+     "high": [
+      0.13,
+      0.25,
+      0.48
+     ],
+     "low": [
+      0.78,
+      0.62,
+      0.5
+     ],
+     "haze": [
+      2600,
+      60
+     ],
+     "clouds": [
+      0.36,
+      0.55,
+      3,
+      1
+     ]
+    },
+    "dusk": {
+     "of": "dusk",
+     "sunHigh": 0.5,
+     "sunFrom": 64,
+     "sunLight": [
+      0.3,
+      0.1,
+      0.05
+     ],
+     "high": [
+      0.02,
+      0.045,
+      0.14
+     ],
+     "low": [
+      0.3,
+      0.2,
+      0.22
+     ],
+     "stars": [
+      0.25,
+      0
+     ],
+     "clouds": [
+      0.36,
+      0.55,
+      3,
+      1
+     ]
+    },
+    "after": [
+     {
+      "at": 1.5,
+      "of": "dusk",
+      "sunHigh": 40,
+      "sunFrom": 200,
+      "sunLight": [
+       0.05,
+       0.065,
+       0.1
+      ],
+      "mean": [
+       0.012,
+       0.016,
+       0.028
+      ],
+      "rise": [
+       0.006,
+       0.009,
+       0.018
+      ],
+      "bend": [
+       0,
+       0,
+       0
+      ],
+      "high": [
+       0.0045,
+       0.0085,
+       0.021
+      ],
+      "low": [
+       0.016,
+       0.025,
+       0.045
+      ],
+      "glow": [
+       0.004,
+       0.006,
+       0.01
+      ],
+      "stars": [
+       1,
+       0
+      ],
+      "lit": 1.6,
+      "haze": [
+       2600,
+       60
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

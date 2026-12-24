@@ -19,6 +19,12 @@ float sailShade(vec3 p) {
   float in_ = smoothstep(clothSize.x + soft, clothSize.x - soft, abs(along)) * smoothstep(clothSize.y - soft, clothSize.y + soft, hit.y) * smoothstep(clothSize.z + soft, clothSize.z - soft, hit.y);
   return mix(1.0, 0.3, in_);
 }`;
+const covers = `\n#ifdef LANTERN
+uniform float covered;
+#else
+const float covered = 1.0;
+#endif
+`;
 const solid = {
   vert: `
 uniform mat4 seen, body, own;
@@ -35,8 +41,11 @@ void main() {
   tint = looks_[int(corner.w)];
   gl_Position = seen * vec4(at, 1.0);
 }`,
-  frag: `${lit}
+  frag: `${lit}${covers}
 uniform float sea;
+#ifdef LANTERN
+uniform vec4 lantern;
+#endif
 in vec3 at, local, n, tint;
 out vec4 colour;
 void main() {
@@ -44,7 +53,13 @@ void main() {
   float grain = 0.8 + 0.28 * noise(vec2(local.x * 31.0 + local.y * 23.0, local.z * 2.6)) + 0.14 * noise(local.xz * 60.0), wet = smoothstep(0.1, -0.12, local.y + 0.05 * noise(local.xz * 7.0));
   vec3 own_ = tint * grain * mix(1.0, 0.5, wet);
   float open_ = mix(0.45, 1.0, clamp(m.y * 0.5 + 0.75, 0.0, 1.0)) * mix(0.62, 1.0, smoothstep(-0.2, 0.05, local.y));
-  colour = toned(hazed(surfaced(own_, mix(0.12, 0.55, wet), at, m, open_, vec3(0.0), sailShade(local)), at));
+  vec3 near_ = vec3(0.0);
+#ifdef LANTERN
+  vec3 to_ = lantern.xyz - at;
+  float d2 = dot(to_, to_);
+  near_ = vec3(1.0, 0.52, 0.2) * lantern.w * (0.2 + 0.8 * clamp(dot(m, to_ / sqrt(d2 + 1e-4)), 0.0, 1.0)) / (d2 + 0.5);
+#endif
+  colour = toned(hazed(surfaced(own_, mix(0.12, 0.55, wet), at, m, open_ * covered, near_, sailShade(local) * covered), at));
 }`,
 };
 const cloth = {
@@ -60,8 +75,11 @@ void main() {
   tell = told_;
   gl_Position = seen * vec4(at, 1.0);
 }`,
-  frag: `${shared.air}${shared.lit}
+  frag: `${shared.air}${shared.lit}${covers}
 uniform vec3 sailTint, flagTint;
+#ifdef LANTERN
+uniform vec4 lantern;
+#endif
 in vec3 at, n, tell;
 out vec4 colour;
 void main() {
@@ -70,7 +88,12 @@ void main() {
   float weave = 0.92 + 0.1 * noise(tell.xy * vec2(190.0, 24.0)) + 0.07 * noise(tell.xy * vec2(23.0, 170.0)), seam = smoothstep(0.018, 0.0, abs(fract(tell.x / 0.6 + 0.5) - 0.5) * 0.6), old = 0.9 + 0.16 * fbm(tell.xy * 1.7);
   vec3 own = mix(sailTint * weave * old * (1.0 - 0.22 * seam), flagTint, tell.z);
   float through = clamp(dot(-m, sunWay), 0.0, 1.0);
-  vec3 c = surfaced(own, 0.05, at, m, 0.95, vec3(0.0), 1.0) + own * sunLight * through * mix(0.42, 0.7, tell.z) * vec3(1.0, 0.93, 0.8);
+  vec3 near_ = vec3(0.0);
+#ifdef LANTERN
+  vec3 to_ = lantern.xyz - at;
+  near_ = vec3(1.0, 0.52, 0.2) * lantern.w * 0.6 / (dot(to_, to_) + 0.5);
+#endif
+  vec3 c = surfaced(own, 0.05, at, m, 0.95 * covered, near_, covered) + own * covered * sunLight * through * mix(0.42, 0.7, tell.z) * vec3(1.0, 0.93, 0.8);
   colour = toned(hazed(c, at));
 }`,
 };
@@ -78,8 +101,9 @@ void main() {
 const RibbonHigh = 1.3, RibbonLong = 0.8, still = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
 export class Raft {
-  constructor(gl, told_) {
-    Object.assign(this, { gl, told: told_, solid: linked(gl, program(gl, solid)), cloth: linked(gl, program(gl, cloth)), ropes: new Ropes(gl) });
+  constructor(gl, told_, lantern = false) {
+    const lights = ({ vert, frag }) => ({ vert, frag: `${lantern ? '#define LANTERN\n' : ''}${frag}` });
+    Object.assign(this, { gl, told: told_, solid: linked(gl, program(gl, lights(solid))), cloth: linked(gl, program(gl, lights(cloth))), ropes: new Ropes(gl) });
     for (const part of ['still', 'helm', 'yard', 'pole']) this[part] = this.laid(told_[part]);
     const { across, up } = told_, tri = [], many = (across + 1) * (up + 1);
     for (let j = 0; j < up; j++) for (let i = 0; i < across; i++) {
@@ -160,7 +184,7 @@ export class Raft {
     const shade = { sunHere, cloth: [this.turn[0], this.turn[1], t.mast[2], 0], clothSize: [1.73, 0.4, 3.86, 0] };
     gl.useProgram(s.p);
     gl.disable(gl.CULL_FACE);
-    told(gl, s, { ...all, ...shade, body: this.body, looks_, sized: t.scale });
+    told(gl, s, { ...all, ...shade, ...this.near, body: this.body, looks_, sized: t.scale });
     for (const [part, own] of [[this.still, still], [this.helm, this.helmAt], [this.yard, this.yardAt], [this.pole, this.poleAt]]) {
       told(gl, s, { own });
       gl.bindVertexArray(part.vao);
@@ -169,7 +193,7 @@ export class Raft {
       counted.triangles += part.count / 3;
     }
     gl.useProgram(w.p);
-    told(gl, w, { ...all, body: this.body, sailTint: t.sail, flagTint: [0.5, 0.06, 0.035] });
+    told(gl, w, { ...all, ...this.near, body: this.body, sailTint: t.sail, flagTint: [0.5, 0.06, 0.035] });
     gl.bindVertexArray(this.clothVao);
     gl.bindBuffer(gl.ARRAY_BUFFER, clothBuffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.data);
