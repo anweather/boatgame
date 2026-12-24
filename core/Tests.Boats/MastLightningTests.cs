@@ -304,4 +304,22 @@ public class MastLightningInACitysSceneTests
         TestContext.Out?.WriteLine($"lightning near the ship at the city in {flashes} of 800 looks over 20 days, in either scene");
         Assert.Greater(flashes, 50);
     }
+
+    [Test]
+    public void TheLightningNearAMastIsTheSameWithNoFarStormLaid()
+    {
+        var pace = PaceSettings.Default;
+        var systems = new WeatherCells.Systems();
+        int near = 0;
+        for (int k = 0; k < 400; k++)
+        {
+            float U(int salt) => Seeded.Unit(341, k, salt);
+            var at = new Vector2(U(1) - 0.5f, U(2) - 0.5f) * 90000f;
+            double weather = U(3) * 200000.0;
+            float wide = MastLightning.FlashOver(1, weather, pace, at, systems, 20000f, 0f);
+            Assert.AreEqual(wide, MastLightning.FlashOver(1, weather, pace, at, systems, WeatherAhead.Near, 0f), $"{at}, {weather}");
+            if (wide > 0f) near++;
+        }
+        Assert.Greater(near, 10, "some with a flash near");
+    }
 }
