@@ -1,16 +1,16 @@
 using System;
 
-// The second net under a graphics card too slow for the game (#1647), once the clouds are light: which step of PictureSizes the picture should be drawn at. Each second played is weighed by itself. Fifteen of them on end in which the card took over 22 ms of its own a picture bring it one step down; a hundred and twenty under 12 ms bring it one step up, but never again in a session in which it had to come down, so that it does not swing. A second whose pictures waited for the processor and not for the card is no slow one, and a card that does not say its time is left alone.
+// The second net under a graphics card too slow for the game (#1647), once the clouds are light: which rung of PictureRungs the picture should be drawn on. Each second played is weighed by itself. Fifteen of them on end in which the card took over 22 ms of its own a picture bring it one rung down; a hundred and twenty under 12 ms bring it one rung up (under 6.5 ms where that gives back the four samples, which nearly double an Apple card's frame), but never again in a session in which it had to come down, so that it does not swing. A second whose pictures waited for the processor and not for the card is no slow one, and a card that does not say its time is left alone.
 public sealed class PictureStepped
 {
-    public const float CardSlow = 0.022f, SlowFor = 15f, CardQuick = 0.012f, QuickFor = 120f;
+    public const float CardSlow = 0.022f, SlowFor = 15f, CardQuick = 0.012f, CardQuickForSamples = 0.0065f, QuickFor = 120f;
     const float CardFills = 0.8f, HitchCounts = 2f;
 
     float clock, card, processor, picture, slow, quick;
     int told;
     bool cameDown;
 
-    public int Took(float whole, float ofItTheCard, float ofItTheProcessor, int step, int largest)
+    public int Took(float whole, float ofItTheCard, float ofItTheProcessor, int rung, int first, int last)
     {
         clock += Math.Min(whole, HitchCounts);
         if (ofItTheCard > 0f)
@@ -20,24 +20,26 @@ public sealed class PictureStepped
             processor += Math.Min(ofItTheProcessor, whole);
             told++;
         }
-        if (clock < 1f) return step;
+        if (clock < 1f) return rung;
         bool forTheCard = card >= processor || card >= CardFills * picture;
         slow = told > 0 && forTheCard && card / told > CardSlow ? slow + clock : 0f;
-        quick = told > 0 && card / told < CardQuick ? quick + clock : 0f;
+        quick = told > 0 && card / told < QuickEnoughFrom(rung) ? quick + clock : 0f;
         Weighed();
-        if (slow >= SlowFor && step < PictureSizes.Steps.Length - 1)
+        if (slow >= SlowFor && rung < last)
         {
             cameDown = true;
             Forget();
-            return step + 1;
+            return rung + 1;
         }
-        if (quick >= QuickFor && !cameDown && step > largest)
+        if (quick >= QuickFor && !cameDown && rung > first)
         {
             Forget();
-            return step - 1;
+            return rung - 1;
         }
-        return step;
+        return rung;
     }
+
+    public static float QuickEnoughFrom(int rung) => rung == PictureRungs.Filtered ? CardQuickForSamples : CardQuick;
 
     public void Forget()
     {

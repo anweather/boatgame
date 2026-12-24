@@ -72,6 +72,20 @@ public class MenuWordsTests
         Assert.AreEqual("by itself", MenuWords.PictureSize(0));
         Assert.AreEqual("100%", MenuWords.PictureSize(100));
         Assert.AreEqual("67%", MenuWords.PictureSize(67));
+        Assert.AreEqual("on", MenuWords.Edges(EdgeSmoothing.On, false));
+        Assert.AreEqual("off", MenuWords.Edges(EdgeSmoothing.Off, false));
+        Assert.AreEqual("by itself: full", MenuWords.Edges(EdgeSmoothing.ByItself, false));
+        Assert.AreEqual("by itself: lighter", MenuWords.Edges(EdgeSmoothing.ByItself, true));
         Assert.AreEqual("75°", MenuWords.Degrees(75f));
+    }
+
+    [Test]
+    public void TheMenuSaysWhenTheMachineChoseTheLighterSmoothingAndOnlyThen()
+    {
+        StringAssert.Contains("The game chose", MenuWords.EdgesAbout(EdgeSmoothing.ByItself, true));
+        StringAssert.Contains("Set it to on", MenuWords.EdgesAbout(EdgeSmoothing.ByItself, true));
+        Assert.AreEqual("", MenuWords.EdgesAbout(EdgeSmoothing.ByItself, false));
+        Assert.AreEqual("", MenuWords.EdgesAbout(EdgeSmoothing.On, false));
+        Assert.AreEqual("", MenuWords.EdgesAbout(EdgeSmoothing.Off, false));
     }
 }

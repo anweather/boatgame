@@ -1,8 +1,9 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
 
-// The player's settings put where they act: the sound's level, the screen, the picture's size and smoothing in URP, the clouds, the grass. Only a picture drawn smaller goes through URP's sharpening upscaler (FSR): chosen at full size too, it would run its two passes over the whole screen for nothing.
+// The player's settings put where they act: the sound's level, the screen, the picture's size and smoothing in URP (PictureRungs; the edge filter is FXAA, one pass on the finished picture and none of its own when the picture is spread, where SMAA takes three), the clouds, the grass. Only a picture drawn smaller goes through URP's sharpening upscaler (FSR): chosen at full size too, it would run its two passes over the whole screen for nothing.
 public static class SettingsApplied
 {
 #if UNITY_EDITOR
@@ -11,24 +12,39 @@ public static class SettingsApplied
     static UpscalingFilterSelection editorFilter;
 #endif
 
-    static string cloudsSaid;
+    static string cloudsSaid, edgesSaid;
 
     public static int SamplesDrawn => GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp ? urp.msaaSampleCount : 1;
 
-    public static int StepByItself => PictureSizes.StepByItself(Settings.Detail, Settings.DetailGiven, Settings.PictureKept, Settings.PictureKeptFor, SystemInfo.graphicsDeviceName);
+    static bool WeakCard => CloudsChoice.LightOn(SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
+
+    public static int Rung => PictureRungs.Standing(Settings.Smoothing, Settings.PictureSize, Settings.Detail, Settings.DetailGiven, WeakCard, Settings.PictureRung, Settings.PictureKeptFor, SystemInfo.graphicsDeviceName);
+
+    public static PictureRungs.Drawn PictureNow => PictureRungs.On(Rung, Settings.Smoothing, Settings.PictureSize);
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void EveryScenesCamera() => SceneManager.sceneLoaded += (_, _) => Filter();
+
+    static void Filter()
+    {
+        var cam = Camera.main;
+        if (cam != null) cam.GetUniversalAdditionalCameraData().antialiasing = PictureNow.filter ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.None;
+    }
 
     public static void Picture()
     {
         if (GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset urp) return;
-        int size = PictureSizes.Drawn(Settings.PictureSize, Settings.Detail, Settings.DetailGiven, Settings.PictureKept, Settings.PictureKeptFor, SystemInfo.graphicsDeviceName);
-        float scale = size / (float)PictureSizes.Whole;
-        var filter = size < PictureSizes.Whole ? UpscalingFilterSelection.FSR : UpscalingFilterSelection.Auto;
+        var drawn = PictureNow;
+        float scale = drawn.size / (float)PictureSizes.Whole;
+        var spread = drawn.size < PictureSizes.Whole ? UpscalingFilterSelection.FSR : UpscalingFilterSelection.Auto;
         if (!Mathf.Approximately(urp.renderScale, scale)) urp.renderScale = scale;
-        if (urp.upscalingFilter != filter) urp.upscalingFilter = filter;
+        if (urp.upscalingFilter != spread) urp.upscalingFilter = spread;
+        if (urp.msaaSampleCount != drawn.samples) urp.msaaSampleCount = drawn.samples;
         PictureDrawn.Share = scale;
+        Filter();
+        string edges = $"EDGES smoothed {(drawn.samples > 1 ? $"with {drawn.samples} samples a pixel" : drawn.filter ? "by the edge filter, one sample a pixel, chosen by the game itself" : "not at all")}, the picture at {drawn.size}%, {SystemInfo.graphicsDeviceName}";
+        if (edges != edgesSaid) Debug.Log(edgesSaid = edges);
     }
-
-    public static int SamplesFor(bool smoothing) => smoothing ? 4 : 1;
 
     public static void Apply(bool screen = true)
     {
@@ -40,29 +56,24 @@ public static class SettingsApplied
             if (Screen.width != w || Screen.height != h || Screen.fullScreenMode != mode) Screen.SetResolution(w, h, mode);
             Debug.Log($"SETTINGS the screen {w}x{h} {(Settings.FullScreen ? "full screen" : "in a window")}");
         }
-        if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
-        {
 #if UNITY_EDITOR
-            if (editorScale < 0f)
+        if (editorScale < 0f && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
+        {
+            editorScale = urp.renderScale;
+            editorSamples = urp.msaaSampleCount;
+            editorFilter = urp.upscalingFilter;
+            UnityEditor.EditorApplication.playModeStateChanged += change =>
             {
-                editorScale = urp.renderScale;
-                editorSamples = urp.msaaSampleCount;
-                editorFilter = urp.upscalingFilter;
-                UnityEditor.EditorApplication.playModeStateChanged += change =>
+                if (change == UnityEditor.PlayModeStateChange.ExitingPlayMode && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset back)
                 {
-                    if (change == UnityEditor.PlayModeStateChange.ExitingPlayMode && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset back)
-                    {
-                        back.renderScale = editorScale;
-                        back.msaaSampleCount = editorSamples;
-                        back.upscalingFilter = editorFilter;
-                        PictureDrawn.Share = editorScale;
-                    }
-                };
-            }
-#endif
-            int samples = SamplesFor(Settings.Smoothing);
-            if (urp.msaaSampleCount != samples) urp.msaaSampleCount = samples;
+                    back.renderScale = editorScale;
+                    back.msaaSampleCount = editorSamples;
+                    back.upscalingFilter = editorFilter;
+                    PictureDrawn.Share = editorScale;
+                }
+            };
         }
+#endif
         Picture();
         CloudFeature.FullDetail = Settings.Detail >= 2;
         CloudsLight.Choose(Settings.Detail, Settings.DetailGiven, Settings.CloudsKeptLight, SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);

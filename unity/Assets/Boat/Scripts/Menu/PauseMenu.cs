@@ -261,6 +261,8 @@ public partial class PauseMenu : MonoBehaviour
                 if (!Mathf.Approximately(now, was)) { chosen = i; SetRow(row.key, row.step >= 1f ? Mathf.Round(now) : now); }
                 items.Add((row.name, () => { if (row.toggle) Nudge(row, 1); }));
             }
+            string about = chosen < rows.Count ? rows[chosen].about?.Invoke() : null;
+            if (!string.IsNullOrEmpty(about)) GUILayout.Label(about, note);
             GUILayout.Space(10f);
             if (GUILayout.Button("Back", chosen == rows.Count ? itemOn : item)) { page = Page.Main; chosen = 0; }
             if (chosen == rows.Count) chosenAt = GUILayoutUtility.GetLastRect();

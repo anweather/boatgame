@@ -55,7 +55,7 @@ public class SettingsTests
             Assert.AreEqual(1, Settings.Detail);
             Assert.AreEqual(60f, Settings.Fov);
             Assert.IsFalse(Settings.ThirdPerson);
-            Assert.IsTrue(Settings.Smoothing, "the edges smoothed unless the player turns it off (the user, 2026-12-19)");
+            Assert.AreEqual(EdgeSmoothing.ByItself, Settings.Smoothing, "the edges smoothed unless the player turns it off (the user, 2026-12-19)");
         }
         finally { PutBack(kept); }
     }
@@ -67,12 +67,12 @@ public class SettingsTests
         try
         {
             Settings.Reset();
-            Settings.Smoothing = false;
+            Settings.Smoothing = EdgeSmoothing.Off;
             Settings.Save();
             Settings.Reset();
-            Assert.IsTrue(Settings.Smoothing);
+            Assert.AreEqual(EdgeSmoothing.ByItself, Settings.Smoothing);
             Settings.Load();
-            Assert.IsFalse(Settings.Smoothing);
+            Assert.AreEqual(EdgeSmoothing.Off, Settings.Smoothing);
         }
         finally { PutBack(kept); }
     }
@@ -130,15 +130,15 @@ public class SettingsTests
         {
             Settings.Reset();
             Settings.PictureSize = 85;
-            Settings.PictureKept = 67;
+            Settings.PictureRung = 4;
             Settings.PictureKeptFor = "Some Card 5";
             Settings.Save();
             Settings.Reset();
             Assert.AreEqual(0, Settings.PictureSize);
-            Assert.AreEqual(100, Settings.PictureKept);
+            Assert.AreEqual(Settings.NoRungKept, Settings.PictureRung);
             Settings.Load();
             Assert.AreEqual(85, Settings.PictureSize);
-            Assert.AreEqual(67, Settings.PictureKept);
+            Assert.AreEqual(4, Settings.PictureRung);
             Assert.AreEqual("Some Card 5", Settings.PictureKeptFor);
         }
         finally { PutBack(kept); }

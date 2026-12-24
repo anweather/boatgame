@@ -65,5 +65,11 @@ public static class MenuWords
 
     public static string PictureSize(int size) => size <= 0 ? "by itself" : size + "%";
 
+    public static string Edges(int smoothing, bool byFilter) => smoothing == EdgeSmoothing.Off ? "off" : smoothing == EdgeSmoothing.On ? "on" : byFilter ? "by itself: lighter" : "by itself: full";
+
+    public static string EdgesAbout(int smoothing, bool byFilter) => smoothing == EdgeSmoothing.ByItself && byFilter
+        ? "The game chose a lighter smoothing by itself, because the full one is slow on this computer's graphics card. Set it to on to have the full one."
+        : "";
+
     public static string Degrees(float v) => $"{System.Math.Round(v, System.MidpointRounding.AwayFromZero):0}°";
 }

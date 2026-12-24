@@ -101,6 +101,7 @@ Scripts/Sky/CloudsChoice.cs                      sky
 Scripts/Sky/CloudsWatched.cs                     sky
 Scripts/Sky/SlowPictures.cs                      sky
 Scripts/Sky/PictureSizes.cs                      sky
+Scripts/Sky/PictureRungs.cs                      sky
 Scripts/Sky/PictureStepped.cs                    sky
 Scripts/Sky/CloudFields.cs       sky
 Scripts/Sky/CloudFluff.cs        sky
