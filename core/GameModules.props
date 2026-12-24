@@ -1390,9 +1390,9 @@
     <GameModuleFile Include="$(Game)Sky/CloudGold.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudNeeds.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudNoise.cs"                                    Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CloudPour.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudRim.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudSea.cs"                                      Module="sky" />
-    <GameModuleFile Include="$(Game)Sky/CloudPour.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudsChoice.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudsLight.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/EveningStar.cs"                                   Module="sky" />
@@ -1429,6 +1429,7 @@
     <GameModuleFile Include="$(Game)Sky/StarCompass.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StarTable.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StartingWind.cs"                                  Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/StormAloft.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StormLine.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Storms.cs"                                        Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StormsAfar.cs"                                    Module="sky" />

@@ -55,6 +55,10 @@ ClearAir OverHead(float3 p)
     air.from = p.y > roof.r ? roof.r : max(roof.g, p.y > SheetTo ? SheetTo : 0.0);
     air.to = p.y < SheetFrom && p.y <= roof.r ? SheetFrom : AnyHeight;
     air.room = OverTheRoof(p.y, roof) && p.y > LandTops(p) ? AnyRoom : 0.0;
+#ifdef SKY_STORM_ALOFT
+    AloftHere = StormAloftNear(p);
+    air.room = AloftHere ? 0.0 : air.room;
+#endif
     return air;
 }
 
@@ -78,6 +82,9 @@ float HighestTop(float2 need, float damp)
 ClearAir BetweenHeaps(float3 p, ClearAir air)
 {
     if (p.y >= SheetFrom && p.y <= SheetTo) return air;
+#ifdef SKY_STORM_ALOFT
+    if (AloftHere) return air;
+#endif
     float2 column = ColumnOf(p);
     air.at = column;
     air.asked = true;
@@ -100,6 +107,9 @@ ClearAir BetweenHeaps(float3 p, ClearAir air)
 
 bool StillClear(float3 p, ClearAir air)
 {
+#ifdef SKY_STORM_ALOFT
+    [branch] if (StormAloftNear(p)) return false;
+#endif
     float2 off = abs(ColumnOf(p) - air.at);
     return p.y > air.from && p.y < air.to && (air.room >= AnyRoom || max(off.x, off.y) < air.room) && all(CeilingCell(p.xz) == air.cell) && !LandCloudNear(p.xz);
 }

@@ -76,6 +76,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma fragment Trace
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
             #pragma multi_compile_fragment _ SKY_FLASH
+            #pragma multi_compile_fragment _ SKY_STORM_ALOFT
 
             #include "TracedClouds.hlsl"
             ENDHLSL

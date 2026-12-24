@@ -862,10 +862,33 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     void StormsOut(Vector2 at, Vector2 toward)
     {
-        int count = CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar, stormsLife) : 0;
+        int count = StormsStand = CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar, stormsLife) : 0;
         Shader.SetGlobalVectorArray(StormAfarId, stormsAfar);
         Shader.SetGlobalVectorArray(StormAfarLifeId, stormsLife);
         SetV(StormAfarWayId, StormsAfar.Way(toward, cloudBase, cloudTop, count));
+        StormBelow(toward);
+    }
+
+    static readonly int TurretsId = Shader.PropertyToID("_StormTurrets"), StormAloftId = Shader.PropertyToID("_StormAloft");
+    readonly Vector4[] turrets = new Vector4[StormAloft.Turrets];
+    public int StormsStand { get; private set; }
+    public double LastFlash { get; set; } = double.NegativeInfinity;
+
+    void StormBelow(Vector2 toward)
+    {
+        if (StormsStand == 0) return;
+        var way = StormsAfar.Way(toward, cloudBase, cloudTop, StormsStand);
+        StormAloft.Stand(stormsAfar[0], stormsLife[0], new Vector2(way.x, way.y), StormAloft.Slice(stormsAfar[0]), GameClock.World, cloudBase, way.z, turrets);
+        Shader.SetGlobalVectorArray(TurretsId, turrets);
+        SetV(StormAloftId, StormAloft.Told(stormsAfar[0].w * stormsLife[0].x));
+    }
+
+    void ClearVeils(float texel)
+    {
+        var eye = Camera.main;
+        if (eye == null || !StormAloft.Seen(eye.transform.position.y, cloudBase, StormsStand, CloudSea.Strength)) return;
+        for (int k = 0; k < StormsStand; k++)
+            StormAloft.ClearVeils(bake.sheets, RegionTexels, bakeX0, bakeZ0, texel, stormsAfar[k] + new Vector4(World.By.x, World.By.y, 0f, 0f));
     }
 
     static readonly int LandId = Shader.PropertyToID("_CloudLand4");
@@ -1196,6 +1219,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         region.SetPixelData(bake.weather, 0);
         region.Apply(false, false);
         mapBlend ??= new WeatherMapBlend(RegionTexels, BakesBlendOver);
+        ClearVeils(texel);
         mapBlend.Begin(bake.drawn, bake.sheets,
             Mathf.RoundToInt(bakeX0 / texel), Mathf.RoundToInt(bakeZ0 / texel), GameClock.Time, bakeSmooth);
         ShowWeatherMaps();

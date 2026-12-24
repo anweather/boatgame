@@ -35,6 +35,35 @@ public static class Program
 
     static int keptTextures;
 
+    static string F(float v) => v.ToString("R", CultureInfo.InvariantCulture);
+
+    static int Strikes(string file, int frames, float rate, string middle, string strikes)
+    {
+        float[] at = middle.Split(',').Select(Number).ToArray();
+        var each = strikes.Split(';').Select(s => s.Split(',').Select(Number).ToArray()).ToArray();
+        var lines = new List<string>();
+        double last = double.NegativeInfinity;
+        float top = StormsAfar.Way(Vector2.right, Sky.DefaultCloudBase, Sky.DefaultCloudTop, 1).z;
+        for (int n = 0; n < frames; n++)
+        {
+            float clock = n / rate, flicker = 0f;
+            var hearts = new Vector4[StormAloft.Hearts];
+            foreach (var strike in each)
+            {
+                float since = clock - strike[0], f = since > 0.6f ? 0f : StormAloft.Flicker(since, strike[3]);
+                if (f <= flicker) continue;
+                flicker = f;
+                last = clock;
+                StormAloft.Strike(new Vector3(strike[1], 2100f, strike[2]), new Vector2(at[0], at[1]), top, Sky.DefaultCloudBase, strike[3], since, StormAloft.Shared(f), hearts);
+            }
+            float lit = 2.2f * flicker;
+            string told = string.Join(",", hearts.SelectMany(v => new[] { v.x, v.y, v.z, v.w }).Select(v => F(v)));
+            lines.Add($"{{\"struck\":{(StormAloft.Lit(clock, last) ? "true" : "false")},\"_FlashColor\":[{F(0.72f * lit)},{F(0.82f * lit)},{F(lit)},1],\"_FlashHearts\":[{told}]}}");
+        }
+        File.WriteAllText(file, "[" + string.Join(",\n", lines) + "]");
+        return 0;
+    }
+
     static int Evenings(int seeds, Vector2 at)
     {
         PlanFacesFilled.Fill();
@@ -65,6 +94,7 @@ public static class Program
         return 0;
     }
 
+    static float veilsClearOver;
     static string mapOf, mapIn;
     static readonly List<string> mapTextures = new(), mapGlobals = new();
 
@@ -130,6 +160,7 @@ public static class Program
             Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0} {1} {2}", place.x, place.y, (yaw + 360f) % 360f));
             return 0;
         }
+        if (args.Length == 6 && args[0] == "strikes") return Strikes(args[1], int.Parse(args[2], CultureInfo.InvariantCulture), Number(args[3]), args[4], args[5]);
         if (args.Length == 4 && args[0] == "evenings") return Evenings(int.Parse(args[1], CultureInfo.InvariantCulture), new Vector2(Number(args[2]), Number(args[3])));
         if (args.Length < 1)
         {
@@ -142,6 +173,7 @@ public static class Program
         float hour = args.Length > 3 ? Number(args[3]) : 12f;
         var at = new Vector2(args.Length > 4 ? Number(args[4]) : 0f, args.Length > 5 ? Number(args[5]) : 0f);
         float eye = args.Length > 6 ? Number(args[6]) : 1.7f;
+        veilsClearOver = eye;
         var weather = HeldWeather.Read(args.Length > 7 ? args[7] : "");
         looks = new HashSet<string>((args.Length > 8 ? args[8] : "").Split(',', StringSplitOptions.RemoveEmptyEntries));
         float month = args.Length > 9 && args[9] != "" ? Number(args[9]) : float.NaN;
@@ -209,6 +241,11 @@ public static class Program
         Global("_StormAfar", storms.SelectMany(v => new[] { v.x, v.y, v.z, v.w }).ToArray());
         Global("_StormAfarLife", stormsLife.SelectMany(v => new[] { v.x, v.y, v.z, v.w }).ToArray());
         Four("_StormAfarWay", StormsAfar.Way(WeatherCells.Steering(seed), Sky.DefaultCloudBase, Sky.DefaultCloudTop, stormsFar));
+        var turrets = new Vector4[StormAloft.Turrets];
+        var goes = WeatherCells.Steering(seed).normalized;
+        StormAloft.Stand(storms[0], stormsLife[0], goes, StormAloft.Slice(storms[0]), world, Sky.DefaultCloudBase, StormsAfar.Way(goes, Sky.DefaultCloudBase, Sky.DefaultCloudTop, 1).z, turrets);
+        Global("_StormTurrets", turrets.SelectMany(v => new[] { v.x, v.y, v.z, v.w }).ToArray());
+        Four("_StormAloft", StormAloft.Told(storms[0].w * stormsLife[0].x));
         Global("_SkyHere", gloom, Mathf.Clamp01(Mathf.Max(seen.Dark, seen.rainSheet) / 0.3f), seen.overcast, 0f);
         LandClouds(at, hour, here.storm, pace, weather.Everywhere != null);
         Global("_SunDirection", sun.x, sun.y, sun.z);
@@ -552,6 +589,12 @@ public static class Program
         bake.Rows(0, n);
         bake.Gathered();
         Packed("_CloudRegion", bake.drawn, n);
+        if (veilsClearOver > Sky.DefaultCloudBase && Look("cloud-sea") > 0f && Look("cloud-fluff") > 0f && everywhere == null)
+        {
+            Vector4[] storms = new Vector4[StormsAfar.Most], life = new Vector4[StormsAfar.Most];
+            int stand = StormsAfar.Find(systems, at, Vector2.zero, storms, life);
+            for (int k = 0; k < stand; k++) StormAloft.ClearVeils(bake.sheets, n, x0, z0, texel, storms[k]);
+        }
         Packed("_CloudRegion2", bake.sheets, n);
         const int cells = WeatherMapBake.CeilingCells * WeatherMapBake.CeilingCells;
         float[] share = new float[cells], across = new float[cells], into = new float[cells];

@@ -285,7 +285,7 @@ precision mediump float;precision highp int;struct CloudsGathered
 {return(height - 1500.0)/3200.0;}highp float FloorNear(highp vec2 bent,highp float dist)
 {highp vec2 v8e=bent;highp float v6c=dist;highp vec2 v8h=bent;highp vec2 v28=FloorBroad(v8h);return FloorHeight(v8e,v6c,v28);}FloorForm FloorSeen(highp vec3 q,highp float up,highp float dist,highp vec3 sun)
 {highp vec3 v3f=q;highp vec2 bent=FloorBent(v3f);highp float _flat=max(length(sun.xz),0.00100000005);highp float reach=70.0 + (dist*0.00400000019);highp vec2 way=sun.xz/vec2(_flat);highp vec2 aside=vec2(-way.y,way.x);highp float slope=0.0;highp float across=0.0;highp float hidden=0.0;for(int k=0;k<6;k++)
-{highp float v9m=-1.0;highp float side=((k - 2*(k/2))==0)?1.0:v9m;highp float away=400.0 + (float(k - 4)*800.0);bvec2 v9n=bvec2(k<4);bvec2 v9o=bvec2(k<2);highp vec2 v9p=vec2(v9o.x?way.x:aside.x,v9o.y?way.y:aside.y)*((-side)*reach);highp vec2 v9q=way*away;highp vec2 v8e=bent + vec2(v9n.x?v9p.x:v9q.x,v9n.y?v9p.y:v9q.y);highp float v6c=dist;highp float high=FloorNear(v8e,v6c);if(k<2)
+{highp float v9m=-1.0;highp float side=((k - 2*(k/2))==0)?1.0:v9m;highp float away=400.0 + (float(k - 4)*800.0);bvec2 v9n=bvec2(k<4);bvec2 v9o=bvec2(k<2);highp vec2 v9p=vec2(v9o.x?way.x:aside.x,v9o.y?way.y:aside.y)*((-side)*reach);highp vec2 v9q=way*away;highp vec2 beside=vec2(v9n.x?v9p.x:v9q.x,v9n.y?v9p.y:v9q.y);highp vec2 v8e=bent + beside;highp float v6c=dist;highp float high=FloorNear(v8e,v6c);if(k<2)
 {slope +=(side*high);}else
 {if(k<4)
 {across +=(side*high);}else

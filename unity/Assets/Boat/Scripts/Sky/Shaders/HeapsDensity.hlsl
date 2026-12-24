@@ -327,7 +327,12 @@ float HeapsDensity(float3 p, float dist, float thin, out float local, out float 
 {
     StormHere body = (StormHere)0;
     body.kept = 1.0;
+#ifdef SKY_STORM_ALOFT
+    body.kept = AloftKept;
+    body.local = 1.0;
+#else
     [branch] if (_StormAfarWay.w > 0.0 && _CloudFluff > 0.0 && !FairHere) body = StormBodyAt(p, dist);
+#endif
     local = body.local;
     storm = body.storm;
     float thick = body.thick;

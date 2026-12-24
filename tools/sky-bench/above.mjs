@@ -1,4 +1,4 @@
-// The sea of cloud seen from the high city, hour by hour, and six views from the sea that must not change: draws them with the sky bench, two at a time, and lays them on a sheet. Usage: node tools/sky-bench/above.mjs take <folder> [--set hours|floors|sea|all] [--only a,b] [--size 800x450] [--shaders <a checkout's Sky/Shaders>] [-- <more for every draw>]; node tools/sky-bench/above.mjs sheet <folder> <sheet.jpg> [--set hours] [--wide 640] [--across 3]; node tools/sky-bench/above.mjs same <before> <after>
+// The sea of cloud seen from the high city, hour by hour, and six views from the sea that must not change: draws them with the sky bench, two at a time, and lays them on a sheet. Usage: node tools/sky-bench/above.mjs take <folder> [--set hours|floors|stand|sea|all] [--only a,b] [--size 800x450] [--shaders <a checkout's Sky/Shaders>] [-- <more for every draw>]; node tools/sky-bench/above.mjs sheet <folder> <sheet.jpg> [--set hours] [--wide 640] [--across 3]; node tools/sky-bench/above.mjs same <before> <after>
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -22,8 +22,14 @@ const floors = {
 const sea = Object.fromEntries(['all-noon', 'all-sunset', 'all-overcast', 'dusk', 'storm-all', 'all-night'].map((n) => [n, light[n] ?? '--hour 23 --x 2469.2 --z 691.1 --yaw 90 --pitch 15 --month 0.03 --weather humidity=0.6,overcast=0.3 --looks all']));
 const saddle = (hour, yaw = 74, more = '') => `--hour ${hour} --world 1000 --x 60000 --z 0 --eye 2290 --pitch -4 --fov 62 --set _BenchSea=1 --yaw ${yaw} --month 0.5 --weather ${weathers.whole}${more}`;
 const mountain = { 'coast-noon': saddle(12), 'coast-four': saddle(16), 'coast-sunset': saddle(17.8), 'coast-10': saddle(18.17), 'coast-moon': saddle(23).replace('--month 0.5', '--month 0.02') };
+const over = (hour, storm, yaw, pitch, more = '', month = 0.5, overcast = 0.95) => `--hour ${hour} --world 1000 --x 60000 --z 0 --eye 2250 --pitch ${pitch} --fov 62 --set _BenchSea=1 --yaw ${yaw} --month ${month} --weather storm=${storm},humidity=0.8,overcast=${overcast}${more}`;
+const flash = (...hearts) => ` --set _FlashColor=1.58,1.8,2.2,1 --set _FlashHearts=${hearts.flat().join(',')}`;
+const stand = {
+  'far-sunset': over(17.9, '26@90:0.8', 88, 4), 'far-night': over(23, '20@90:0.8', 88, 6, flash([78500, 2050, 900, 0.5], [80200, 4600, -500, 1], [79200, 7200, 700, 0.5])), 'near-noon': over(12, '15@90:0.8', 86, 7),
+  'over-the-mountain': over(16, '12@90:0.8', 84, 9), 'under-ones-feet': over(23, '13@90:0.8', 84, -17, flash([62700, 1450, 300, 1], [71500, 4300, -600, 0.12], [70000, 6200, 600, 0.0])), gone: over(16, '19@293:0.8', 293, 0, '', 0.5, 0.33),
+};
 const Saddle = '61500,2300,500,-0.5,-0.87,260,1100,620';
-export const sets = { hours, floors, mountain, sea };
+export const sets = { hours, floors, stand, mountain, sea };
 
 const value = (args, name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback);
 const chosen = (args) => {

@@ -4,10 +4,11 @@ import { join } from 'node:path';
 
 export const Skies = { whole: ['whole'], broken: ['broken'], storm: ['storm'] };
 export const Places = ['above', 'within', 'under'];
+export const partsOf = ({ sky, place }) => (sky === 'storm' && place !== 'under' ? ['SKY_STORM_ALOFT', 'SKY_FLASH'] : []);
 export const kindsOf = () => Object.keys(Skies).flatMap((sky) => Places.map((place) => ({ name: `march-${sky}-${place}`, sky, place })));
 
 const Always = ['_CloudFluff', '_CloudSea', '_CirrusCombed', '_FogDrifts', '_SunDim', '_CloudRegionRect', '_CloudBase', '_CloudTop', '_CloudCoverage', '_CloudDensity', '_CloudLight', '_CirrusCover', '_WorldShape', '_CloudBy', '_CloudRoof'];
-const Stormless = ['_CloudLand4', '_StormAfar', '_StormAfarLife', '_StormAfarWay'], BySky = { whole: Stormless, broken: Stormless, storm: ['_StormAfar', '_StormAfarLife', '_StormAfarWay'] };
+const Stormless = ['_CloudLand4', '_StormAfar', '_StormAfarLife', '_StormAfarWay', '_StormTurrets', '_StormAloft'], BySky = { whole: Stormless, broken: Stormless, storm: ['_StormAfar', '_StormAfarLife', '_StormAfarWay', '_StormAloft'] };
 export const NeverTold = ['_StormMurk', '_RaysFaded', '_GreenFlash', '_SeaLevel', '_Air', '_AirAloft', '_FogLook', '_FlashPlace'];
 export const Named = [...Always, ...new Set(Object.values(BySky).flat())];
 
@@ -97,6 +98,8 @@ function inOneLoop(text) {
   const onRay = swap(loop.slice(met, lit).replaceAll('                break;\n', '                continue;\n'), '            shown = true;\n', '').trimEnd().replace(/\}$/, '');
   return `${text.slice(0, from)}${strides}        flashDepth = 0.0;\n        flashes = 0;\n    }\n    {\n${asks}${onRay}            asked = 1;\n            continue;\n            }\n    }\n        asked = 0;\n${loop.slice(lit).replace('        [branch] if (!shown) continue;\n', '')}${text.slice(till)}`;
 }
+const EachStorm = '[loop] for (int k = 0; k < (int)_StormAfarWay.w; k++)', TheOneStorm = '[unroll] for (int k = 0; k < 1; k++)';
+const OneStorm = { 'StormAloft.hlsl': (t) => swap(t, EachStorm, TheOneStorm).replaceAll(EachStorm, TheOneStorm) };
 const OneLoop = { 'SkyCommon.hlsl': inOneLoop };
 export const CastWhole = 0.27;
 const NoHeaps = {
@@ -111,7 +114,7 @@ const Standing = {
 
 export function kindWritten(scripts, into, light, { sky, place } = {}) {
   const held = heldIn(light, sky), found = new Set(), folders = ['Sky/Shaders', 'Air/Shaders', 'World/Shaders'].filter((f) => existsSync(join(scripts, f)));
-  const cuts = [Lighter, NoPlain, ...(sky ? [sky === 'storm' ? NoRainSheet : NoStorm] : []), ...(sky === 'whole' && place ? [NoHeaps] : []), ...(place ? [Standing[place], OneLoop, Gathers] : [])];
+  const aloft = partsOf({ sky, place }).length > 0, cuts = [Lighter, NoPlain, ...(sky ? [sky === 'storm' && !aloft ? NoRainSheet : NoStorm] : []), ...((sky === 'whole' && place) || aloft ? [NoHeaps] : []), ...(aloft ? [OneStorm] : []), ...(place ? [Standing[place], OneLoop, Gathers] : [])];
   for (const folder of folders) {
     cpSync(join(scripts, folder), join(into, folder), { recursive: true, filter: (f) => !f.endsWith('.meta') });
     for (const f of readdirSync(join(into, folder)).filter((n) => /\.(hlsl|shader)$/.test(n))) {

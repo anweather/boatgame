@@ -121,8 +121,8 @@ test('a place\'s own sun is found again in the clouds\' day', () => {
 });
 
 test('a flash has the strokes of the game\'s lightning', () => {
-  const cs = readFileSync(new URL('../../unity/Assets/Boat/Scripts/Sky/Lightning.cs', import.meta.url), 'utf8'), js = readFileSync(new URL('page/clouds.js', import.meta.url), 'utf8');
-  for (const [game, page] of [['spell = 2.4f', 'Spell = 2.4'], ['0.08f + 0.07f * h, third = 0.2f + 0.12f * h', '0.08 + 0.07 * h, third = 0.2 + 0.12 * h'], ['Tint = new(0.72f, 0.82f, 1f)', 'FlashTint = [0.72, 0.82, 1]']]) assert.ok(cs.includes(game) && js.includes(page), game);
+  const cs = ['Lightning', 'StormAloft'].map((n) => readFileSync(new URL(`../../unity/Assets/Boat/Scripts/Sky/${n}.cs`, import.meta.url), 'utf8')).join(''), js = readFileSync(new URL('page/clouds.js', import.meta.url), 'utf8');
+  for (const [game, page] of [['spell = 2.4f', 'Spell = 2.4'], ['=> 0.08f + 0.07f * h;', 'second = 0.08 + 0.07 * h'], ['=> 0.2f + 0.12f * h;', 'third = 0.2 + 0.12 * h'], ['HeartLow = 0.06f, HeartMiddle = 0.3f, HeartHigh = 0.62f', 'tall * (0.62 - 0.1 * h)'], ['StrokeFades = 0.07f', '-s / 0.07'], ['Tint = new(0.72f, 0.82f, 1f)', 'FlashTint = [0.72, 0.82, 1]']]) assert.ok(cs.includes(game) && js.includes(page), game);
   const c = Object.assign(Object.create(Clouds.prototype), { now: { weather: 'storm' }, light }), lit = Array.from({ length: 6000 }, (_, i) => c.flashed(i / 10).flash[0] > 0.02).filter(Boolean).length;
   assert.ok(lit > 60 && lit < 1500, `${lit}`);
   assert.deepEqual(Object.assign(c, { now: { weather: 'whole' } }).flashed(25.62).flash, [0, 0, 0]);

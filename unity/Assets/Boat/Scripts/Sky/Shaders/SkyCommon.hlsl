@@ -810,6 +810,9 @@ float Anvil(float3 q, float layer, float2 at, bool fine)
 
 #include "StormAfar.hlsl"
 #include "StormBody.hlsl"
+#ifdef SKY_STORM_ALOFT
+#include "StormAloft.hlsl"
+#endif
 
 #include "HeapsDensity.hlsl"
 
@@ -830,6 +833,12 @@ float Density(float3 p, float dist, out float local, out float storm)
     [branch] if (SheetAlone || (cast < 1.0 && !(PlainHere && dist < 0.0) && p.y >= SheetFrom && p.y <= SheetTo))
         sheets = MidLayer(p, SheetAlone ? SheetPlace(p.xz) : placed, MarchLod(p, dist, MidLayerTexel));
     if (SheetAlone) return sheets;
+#ifdef SKY_STORM_ALOFT
+    StormHere tower = (StormHere)0;
+    tower.kept = 1.0;
+    [branch] if (_CloudFluff > 0.0) tower = StormAloftAt(p, dist);
+    AloftKept = tower.kept;
+#endif
     [branch] if (cast < 1.0)
     {
         [branch] if (PlainHere && dist >= 0.0) heaps = PlainHeaps(p, dist, sheets, local, storm);
@@ -837,6 +846,14 @@ float Density(float3 p, float dist, out float local, out float storm)
         else heaps = HeapsDensity(p, dist, sheets, local, storm);
         heaps = max(heaps - CastClears * smoothstep(0.4, 1.0, cast), 0.0);
     }
+#ifdef SKY_STORM_ALOFT
+    [flatten] if (tower.thick > heaps)
+    {
+        heaps = tower.thick;
+        local = tower.local;
+        storm = tower.storm;
+    }
+#endif
     [branch] if (cast > 0.0 && p.y > _CloudBase)
     {
         float2 lean = _CloudWindDir * (p.y - _CloudBase) / (_CloudTop - _CloudBase) * 2500.0;
@@ -974,6 +991,9 @@ static const int FarBandSunSamples = 1;
 
 float StormShadeBelow(float y)
 {
+#ifdef SKY_STORM_ALOFT
+    return 0.0;
+#endif
     return 1.0 - smoothstep(_CloudBase + 2000.0, _CloudBase + 6000.0, y);
 }
 
@@ -1082,6 +1102,9 @@ void CloudLit(LightOnRay r, inout CloudSpot s)
     float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(shadeLocal * 1.2)) * lerp(1.0, (FluffHollow + (1.0 - FluffHollow) * saturate(shadeLocal * 1.5))
         * lerp(GatherBaseDark, 1.0, saturate(shadeLocal * 2.5)), saturate(_CloudFluff) * (1.0 - storm)) * lerp(1.0, 0.3, storm * StormShadeBelow(p.y))
         * (0.45 + 0.55 * exp(-lerp(0.04, 0.1, saturate(_CloudFluff)) * od)) * (p.y < 4000.0 ? lerp(0.5, 1.0, _SunDim) : 1.0) * (1.0 - MurkSkyLight * _StormMurk);
+#ifdef SKY_STORM_ALOFT
+    ambient += dot(sunAtIt, Luminance709) * _CloudLight * AloftBounce * _SunDisc * smoothstep(0.05, 0.3, stands) * saturate(storm * 4.0) * (1.0 - 0.6 * smoothstep(_CloudBase, _CloudBase + 7000.0, p.y));
+#endif
     float modelled = max(saturate(_CloudSea), saturate(_CloudFluff));
     [branch] if (modelled > 0.0) ambient *= lerp(1.0, SeaValleyDark + (1.0 - SeaValleyDark) * saturate(shadeLocal * SeaValleyRise), modelled * (1.0 - storm));
     [branch] if (modelled > 0.0)
@@ -1151,8 +1174,18 @@ void CloudLit(LightOnRay r, inout CloudSpot s)
     {
         float2 lean = _CloudWindDir * (p.y - _CloudBase) / (_CloudTop - _CloudBase) * 2500.0;
         float3 q = float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y);
+#ifdef SKY_STORM_ALOFT
+        bool byFlash = _FlashColor.r > 0.0 && _Night.x > 0.5;
+        FloorForm form = FloorSeen(q, p.y - _CloudBase, t, byFlash ? HeartWay(p) : r.from);
+#else
         FloorForm form = FloorSeen(q, p.y - _CloudBase, t, r.from);
+#endif
+#ifdef SKY_STORM_ALOFT
+        [branch] if (_FlashColor.r > 0.0) flash = lerp(flash, HeartsOnFloor(p, FloorFlash(form), FloorGilt(form)), floorHere);
+        l = lerp(l, FloorLight(form, sun) + flash, floorHere);
+#else
         l = lerp(l, FloorLight(form, sun) + flash * FloorFlash(form), floorHere);
+#endif
         shaded = lerp(shaded, FloorShaded(form), floorHere);
         highIn = lerp(highIn, saturate(form.high + form.puff * 0.5), floorHere);
         silverIn = lerp(silverIn, form.high, floorHere);
@@ -1169,6 +1202,9 @@ void CloudLit(LightOnRay r, inout CloudSpot s)
     {
         float3 moonlight = sunAtIt * _CloudLight * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y));
         l = lerp(l, SilverCloud(mu, shaded, silverIn, dens, moonlight) * (SeaOfCloudSeen() ? 1.0 + SilverAloft * exp(-shaded) : 1.0), Silver);
+#ifdef SKY_STORM_ALOFT
+        l += flash * Silver;
+#endif
     }
     [branch] if (_CloudFluff > 0.0) l *= 1.0 + HeapsLow * HeapsSplit() * LowSunHere(sun) * (1.0 - storm) * lowLift;
     [branch] if (_CloudFluff > 0.0) l = lerp(l, TowerHeld(l), TowerShare(p.y, storm, LightStands(sun)) * (1.0 - cast));
@@ -1182,6 +1218,9 @@ void CloudLit(LightOnRay r, inout CloudSpot s)
     }
     s.seen = l;
     s.rim = rim > 0.0 ? sunHere * _CloudLight * rimHere : 0.0;
+#ifdef SKY_STORM_ALOFT
+    [flatten] if (rim <= 0.0) s.rim = flash;
+#endif
 }
 
 float4 CloudsEnded(CloudsGathered g, LightOnRay r, float start, float deckSeen)
@@ -1212,7 +1251,15 @@ float4 CloudsEnded(CloudsGathered g, LightOnRay r, float start, float deckSeen)
     float3 own = light / max(1.0 - transmit, 1e-4);
     light = lerp(light, FarCloudMeltsInto(d, behind * lerp(1.0, CastStrip, castSeen), own, deckSeen) * (1.0 - transmit), haze);
     [branch] if (rim > 0.0) light += g.rim * haze * RimThroughHaze * (1.0 - farShare) * (1.0 - melted);
+#ifdef SKY_STORM_ALOFT
+    float3 struck = rim > 0.0 ? 0.0 : g.rim * (1.0 - haze);
+    light = max(light - struck, 0.0);
+#endif
     [branch] if (StarlitShare() > 0.0) light = Starlit(light / max(1.0 - transmit, 1e-4), behind + NightGlowAt(d)) * (1.0 - transmit);
+#ifdef SKY_STORM_ALOFT
+    light *= lerp(1.0, StormStarlit, StarlitShare() * saturate(g.storm * 3.0) * (1.0 - g.floor));
+    light += struck;
+#endif
     [branch] if (airOnly > 0.0) light = lerp(light, airBefore * (1.0 - transmit), airOnly);
     [branch] if (Silver > 0.0) light = Silvered(light / max(1.0 - transmit, 1e-4)) * (1.0 - transmit);
     [branch] if (max(_CloudSea, _CloudFluff) > 0.0) transmit = saturate((transmit - MarchEnds) / (1.0 - MarchEnds));
@@ -1368,9 +1415,11 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             farHeap = FarHeapShare(t) * (1.0 - r.front) * (1.0 - storm) > frac(jitter + i * 0.618034);
             floorHere = SeaOfCloudSeen() ? CastHere * FloorShare() : 0.0;
             toward = LightAsked(inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3, t > FarOffTheMap, farHeap, d, r.from, r.mu);
+#ifndef SKY_STORM_ALOFT
             toFlash = FlashSource(p) - p;
             flashAway = length(toFlash);
             flashes = _FlashColor.r > 0.0 && flashAway <= FlashFarthest ? 3 : 0;
+#endif
         }
         [branch] if (!shown) continue;
         {
@@ -1386,7 +1435,11 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             s.farHeap = farHeap;
             s.met = floorHere >= 1.0 ? 0.0 : LightLeft(toward);
             s.sunAtIt = SunAt(p.y, sun);
+#ifdef SKY_STORM_ALOFT
+            [branch] if (_FlashColor.r > 0.0) s.flash = HeartsInCloud(p);
+#else
             s.flash = flashes > 0 ? FlashInCloud(flashDepth, flashAway) : 0.0;
+#endif
             [branch] if (_CloudGold.x > 0.0 && storm < GoldStormGone && !plain) s.stormyWide = RegionWide(p.xz).b;
             [branch] if (cast > 0.0)
             {

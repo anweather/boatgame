@@ -77,6 +77,8 @@ const programs = [
   ['tone', 'ToneCurve.shader', 0],
   ['trace', 'CloudPass.shader', 0],
   ['trace-flash', 'CloudPass.shader', 0, ['SKY_FLASH']],
+  ['trace-aloft', 'CloudPass.shader', 0, ['SKY_STORM_ALOFT']],
+  ['trace-aloft-flash', 'CloudPass.shader', 0, ['SKY_STORM_ALOFT', 'SKY_FLASH']],
   ['rays', 'CloudPass.shader', 9],
   ['resolve', 'CloudPass.shader', 1],
   ['resolve-rays', 'CloudPass.shader', 1, ['SKY_RAYS']],
@@ -385,12 +387,14 @@ export function wayMoved({ yaw, pitch, fov, width, height }, eye, { turned = 0, 
   };
 }
 
-export function skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown, stars = false }) {
+export const stormAloft = (globals) => globals._CloudSea?.[0] > 0 && globals._StormAfarWay?.[3] > 0 && globals._WorldSpaceCameraPos[1] > globals._CloudBase[0];
+
+export function skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown, stars = false, each = () => ({}) }) {
   const viewGlobals = lookOf(cam, base._WorldSpaceCameraPos, width, height);
   const g = (more) => ({ ...base, ...viewGlobals, ...more, ...sets });
   const how = light ?? (base._CloudSea?.[0] > 0 && base._WorldSpaceCameraPos[1] > base._CloudBase[0] ? { ...fullClouds, ...fromAbove() } : fullClouds);
   skyReady(seq, reflects, g({}));
-  const parts = { ...partsIn(g({})), stars }, trace = partsName(how.together && reflects['trace-together'] ? 'trace-together' : 'trace', { flash: parts.flash }), resolved = partsName('resolve', { rays: parts.rays });
+  const parts = { ...partsIn(g({})), stars }, trace = partsName(how.together && reflects['trace-together'] ? 'trace-together' : stormAloft(g({})) && existsSync(join(shaders, 'StormAloft.hlsl')) ? 'trace-aloft' : 'trace', { flash: parts.flash }), resolved = partsName('resolve', { rays: parts.rays });
   let clouds = {};
   if (!direct) {
     const w = Math.max(16, Math.round(width * cloudScale)), h = Math.max(16, Math.round(height * cloudScale));
@@ -407,8 +411,10 @@ export function skyPasses(seq, reflects, { base, sets, cam, width, height, frame
       const turn = how.turns[f % how.turns.length], now = moves?.(f), before = moves?.(Math.max(f - 1, 0));
       const flickers = base._StarLook ? { _StarLook: [base._StarLook[0], base._StarLook[1], base._StarLook[2] + f / 60, 0] } : {};
       const seen = now ? { ...lookOf(now.cam, now.eye, width, height), _WorldSpaceCameraPos: now.eye, ...seenBefore(before, now.eye), ...flickers } : { _CloudMoved: [0, 0, 0], ...flickers };
-      const frame = { ...seen, _CloudFrame: f % 1024, _CloudSparse: [turn[0], turn[1], how.sparse, how.untraced], _CloudTexel: texel, _CloudStepScale: how.scale, _CloudStepsMost: how.most, _CloudStepsGrow: how.grow ?? fullClouds.grow, _CloudStartsEven: how.even ?? 0 };
-      seq.pass(trace, reflects[trace], { vert: `${trace}.vert.spv`, globals: g(frame), outputs: ['traced', 'raysTraced'], images: {} });
+      const { struck, ...told } = each(f), now_ = struck ? { ...how, untraced: 0, blend: cloudBlend } : how;
+      const frame = { ...seen, ...told, _CloudFrame: f % 1024, _CloudSparse: [turn[0], turn[1], how.sparse, now_.untraced], _CloudTexel: texel, _CloudStepScale: how.scale, _CloudStepsMost: how.most, _CloudStepsGrow: how.grow ?? fullClouds.grow, _CloudStartsEven: how.even ?? 0 };
+      const traceNow = told._FlashColor?.[0] > 0 && !parts.flash ? partsName(trace, { flash: true }) : trace;
+      seq.pass(traceNow, reflects[traceNow], { vert: `${traceNow}.vert.spv`, globals: g(frame), outputs: ['traced', 'raysTraced'], images: {} });
       if (parts.rays && reflects.rays && !count) {
         seq.pass('rays', reflects.rays, { vert: 'rays.vert.spv', globals: g(frame), outputs: ['traced', 'raysTraced'], images: {} });
         seq.lines.push('mask 0 0', 'mask 1 1');
@@ -416,7 +422,7 @@ export function skyPasses(seq, reflects, { base, sets, cam, width, height, frame
       if (count) return { g, clouds };
       seq.pass(resolved, reflects[resolved], {
         vert: 'resolve.vert.spv',
-        globals: g({ ...frame, _CloudBlend: how.blend, _CloudRaysBlend: how.raysBlend, _CloudHistoryValid: f > 0 ? 1 : 0, _CloudFreshSoft: base._CloudFluff?.[0] > 0 ? 1 : 0, _CloudStepScale: 1 }),
+        globals: g({ ...frame, _CloudBlend: now_.blend, _CloudRaysBlend: how.raysBlend, _CloudHistoryValid: f > 0 ? 1 : 0, _CloudFreshSoft: base._CloudFluff?.[0] > 0 ? 1 : 0, _CloudStepScale: 1 }),
         outputs: [`kept${write}`, `raysKept${write}`],
         images: { _CloudTraced: 'traced', _CloudHistory: `kept${1 - write}`, _CloudRaysTraced: 'raysTraced', _CloudRaysHistory: `raysKept${1 - write}` },
       });
@@ -528,12 +534,13 @@ function drawn(args) {
     seq.pass('tone', reflects.tone, { vert: 'tone.vert.spv', globals: made.g({}), outputs: [into], images: { _BlitTexture: seen } });
     seq.lines.push(`save ${into} ${into}.f32`);
   };
+  const told = arg(args, 'each', ''), frameTold = told ? JSON.parse(readFileSync(resolve(told), 'utf8')) : [], each = (f) => frameTold[Math.max(f - frames + film, 0)] ?? {};
   const shown = film > 0 ? (f, made) => {
     if (f < frames - film) return;
     skyWithClouds(seq, reflects, made, made.cam, width, height, direct);
     toned(made, made.cam, `film${f - frames + film}`);
   } : undefined;
-  const drawnSky = skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown, stars: args.includes('--many-stars') });
+  const drawnSky = skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown, stars: args.includes('--many-stars'), each });
   if (count) {
     if (direct) seq.lines.push('save sky counted.f32');
     else seq.lines.push('save traced counted.f32', 'save raysTraced waits.f32');
@@ -595,7 +602,7 @@ export function compare(args) {
 const usage = `usage:
   node tools/sky-bench/bench.mjs draw --out <file.png> [--hour 12] [--yaw 0|sun|moon|moon+90] [--pitch 10] [--fov 60] [--size 1280x720]
        [--seed 1] [--world 2400] [--x 0] [--z 0] [--eye 1.7] [--weather humidity=0.5,overcast=0.6] [--looks all|none|cloud-fluff,afterglow] [--set _Name=a,b,c ...] [--inputs <a dump's folder>]
-       [--month 0.03] [--define NAME ...] [--count] [--line] [--light] [--flat-haze] [--many-stars] [--frames 48] [--direct] [--run <folder's name>] [--mask]   (--run keeps the run's folder under that name; --mask writes how much of the view the clouds hide beside it)
+       [--month 0.03] [--define NAME ...] [--count] [--line] [--light] [--flat-haze] [--many-stars] [--frames 48] [--direct] [--run <folder's name>] [--mask] [--each <file>]   (--each: a JSON list, for each frame of a --film the globals it is drawn by, struck for a flash; --run keeps the run's folder under that name; --mask writes how much of the view the clouds hide beside it)
   node tools/sky-bench/bench.mjs names   (the globals and textures the passes read, for the dumper)
   node tools/sky-bench/bench.mjs compare <ours.png> <golden.jpg> <out folder> [--name <view>] [--horizon <share from the top>]`;
 

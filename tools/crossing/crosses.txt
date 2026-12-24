@@ -605,6 +605,7 @@ Sky/SlowPictures.cs
 Sky/SquallSigns.cs
 Sky/StarTable.cs
 Sky/StartingWind.cs
+Sky/StormAloft.cs
 Sky/SunPace.cs
 Sky/SunsDisc.cs
 Sky/Swells.cs

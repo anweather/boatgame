@@ -9,7 +9,7 @@ export const Ladder = [
 const FloorWhole = 690, ComesIn = 48;
 const Sparse = 4, Order = [0, 10, 2, 8, 5, 15, 7, 13, 1, 11, 3, 9, 4, 14, 6, 12], Blend = 0.2, RaysBlend = 0.15, Untraced = 0.1;
 const SlowOver = 27, QuickUnder = 11, JudgedFor = 45, JudgedWithin = 1500, TallMost = 1080, CloudChurn = 1.5, KeptLeast = 200, HoldsDrift = 24000;
-const Spell = 2.4, FlashTint = [0.72, 0.82, 1], StormAt = [14000, 0], StormWide = 2600, FlashesOf = 0.4, Tone = { _ToneKnee: [0.75], _ToneWhiteSpread: [0.6] };
+const Spell = 2.4, FlashTint = [0.72, 0.82, 1], StormAt = [14000, 0], StormWide = 2600, FlashesOf = 0.4, StormBase = 1500, StormTop = 10050, SeenLeast = 0.02, LitFor = 0.6, Tone = { _ToneKnee: [0.75], _ToneWhiteSpread: [0.6] };
 
 const unzipped = async (base, files) => {
   const parts = await Promise.all(files.map(async (f) => {
@@ -25,6 +25,15 @@ const unit = (v) => v.map((x) => x / Math.hypot(...v));
 
 export const kindFor = (weather, high, base = 1500) => `march-${weather}-${high >= base + FloorWhole ? 'above' : high > base ? 'within' : 'under'}`;
 const endsFor = (march) => (march.startsWith('march-storm') ? 'ends-storm' : 'ends-fair');
+
+export const heartsOf = ([x, z], [mx, mz], h, since, second, third, strength) => {
+  const tall = StormTop - StormBase, stroke = (s) => (s < 0 ? 0 : Math.exp(-s / 0.07)), c = Math.cos(h * 6.2831853), s = Math.sin(h * 6.2831853), toward = (a, b, share) => a + (b - a) * share;
+  return [
+    x, StormBase + tall * 0.06, z, strength * stroke(since),
+    toward(x, mx, 0.45) + c * 700, StormBase + tall * (0.3 + 0.08 * h), toward(z, mz, 0.45) + s * 700, strength * stroke(since - second),
+    toward(x, mx, 0.8) - c * 900, StormBase + tall * (0.62 - 0.1 * h), toward(z, mz, 0.8) - s * 900, strength * 0.7 * stroke(since - third),
+  ];
+};
 
 export class Clouds {
   constructor(gl, base = 'clouds/') {
@@ -378,7 +387,7 @@ export class Clouds {
   }
 
   drawn(now, rung, wide, deep) {
-    const { told } = now, before = this.before ?? now;
+    const strikes = this.flashed(now.clock), aloft = this.aloft(now.eye[1]), told = { ...now.told, _FlashColor: [...(aloft ? strikes.flash : [0, 0, 0]), 1], _FlashHearts: strikes.hearts ?? new Array(12).fill(0) }, before = this.before ?? now;
     const table = this.target('table', 192, 108, ['four']), tableFor = `${now.hour.toFixed(2)} ${Math.round(now.eye[1] / 20)} ${this.now.weather} ${this.now.moon}`;
     if (this.tableFor !== tableFor) this.pass('table', table, told);
     this.tableFor = tableFor;
@@ -388,7 +397,7 @@ export class Clouds {
     const traced = this.target('traced', tw, th, ['four', 'two']), kept = [0, 1].map((k) => this.target(`kept${k}`, w, h, ['four', 'one'])), far = [0, 1].map((k) => this.target(`far${k}`, tw, th, ['two']));
     const turn = Order[this.frame % 16], was = kept[this.write ?? 1], next = kept[1 - (this.write ?? 1)], farWas = far[this.write ?? 1], farNext = far[1 - (this.write ?? 1)];
     const frame = {
-      ...told, _PrevViewRight: before.right, _PrevViewUp: before.over, _PrevViewForward: before.forward, _PrevViewTan: before.tans, _CloudMoved: now.from.map((v, i) => v - before.from[i]), _CloudFrame: [this.frame % 1024], _CloudSparse: [turn % Sparse, Math.floor(turn / Sparse), Sparse, Untraced],
+      ...told, _PrevViewRight: before.right, _PrevViewUp: before.over, _PrevViewForward: before.forward, _PrevViewTan: before.tans, _CloudMoved: now.from.map((v, i) => v - before.from[i]), _CloudFrame: [this.frame % 1024], _CloudSparse: [turn % Sparse, Math.floor(turn / Sparse), Sparse, this.struck(now.clock, aloft && strikes.flash[2] > 0) ? 0 : Untraced],
       _CloudTexel: [1 / w, 1 / h, w, h], _CloudStepScale: [rung.scale], _CloudStepsMost: [rung.most], _CloudBlend: [Blend], _CloudRaysBlend: [RaysBlend], _CloudHistoryValid: [this.valid ? 1 : 0], _CloudFreshSoft: [1],
     };
     const pictures = { _SkyTable: table.pictures[0], _CloudTraced: traced.pictures[0], _CloudRaysTraced: traced.pictures[1], _CloudHistory: was.pictures[0], _CloudRaysHistory: was.pictures[1] };
@@ -429,9 +438,19 @@ export class Clouds {
     this.pass('tone', toned, told, { _BlitTexture: laid.pictures[0] });
   }
 
+  aloft(high) {
+    return this.now.weather === 'storm' && high > this.file.still._CloudBase[0];
+  }
+
+  struck(clock, now) {
+    if (now) this.lastLit = clock;
+    return clock - (this.lastLit ?? -Infinity) < LitFor;
+  }
+
   flashed(clock) {
-    if (this.now.weather !== 'storm') return { flash: [0, 0, 0], flashAt: [0, 0, 0, 0] };
-    let best = 0, at = [0, 0, 0, 0];
+    const none = { flash: [0, 0, 0], flashAt: [0, 0, 0, 0] };
+    if (this.now.weather !== 'storm') return none;
+    let best = 0, at = none.flashAt, hearts = null;
     for (let n = Math.floor(clock / Spell), k = n - 1; k <= n; k++) {
       const luck = (i) => {
         const x = Math.sin(k * 127.1 + i * 311.7) * 43758.5453;
@@ -443,12 +462,13 @@ export class Clouds {
       if (f <= best) continue;
       best = f;
       at = [this.light.place[0] + StormAt[0] + (luck(3) - 0.5) * 2 * StormWide, 2200 + 4200 * luck(4), this.light.place[1] + StormAt[1] + (luck(5) - 0.5) * 2 * StormWide, 0];
+      hearts = heartsOf([at[0], at[2]], [this.light.place[0] + StormAt[0], this.light.place[1] + StormAt[1]], h, s, second, third, best > SeenLeast ? 1 / best : 0);
     }
-    return { flash: FlashTint.map((v) => v * best * 2.2), flashAt: at };
+    return { flash: FlashTint.map((v) => v * best * 2.2), flashAt: at, hearts };
   }
 
   shaded(now) {
     const m = this.mountain, at = m && now.turned([m.at[0], m.top, m.at[1]]);
-    return { ...this.flashed(now.clock), eye: [0, now.eye[1], 0], peak: m ? [at[0] - now.eye[0], m.top, at[2] - now.eye[2], m.slope] : [0, 0, 0, 0] };
+    return { ...(this.aloft(now.eye[1]) ? { flash: [0, 0, 0], flashAt: [0, 0, 0, 0] } : this.flashed(now.clock)), eye: [0, now.eye[1], 0], peak: m ? [at[0] - now.eye[0], m.top, at[2] - now.eye[2], m.slope] : [0, 0, 0, 0] };
   }
 }
