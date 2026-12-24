@@ -93,7 +93,7 @@ Orkney, Namaqualand in flower, New Zealand's or Hawaii's volcanoes, and "a coral
 The first three saw an earlier round. They named the bark "crazy paving", trunks with no roots, ferns "like flat cards" and creepers sticking out of the bank; all were made anew, and the fourth stranger's three worst things
 were not plants but for the reef's: **the bare painted ground under them**, the reef's fans, and paths "like a rug". Said by all four: the better the plants, the worse the smooth ground looks.
 
-Changed since the fourth looked, and seen by no stranger: the oak's trunk top, the climbers' places, the far crowns, and home's new light in the leaves.
+Changed since the fourth looked, and seen by no stranger: the oak's trunk top, the climbers' places, the far crowns, and home's new light in the leaves (its last change, a darker heart to a crown, came after these pictures).
 
 ## What the pictures do not show as the game does
 

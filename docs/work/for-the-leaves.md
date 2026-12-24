@@ -1,6 +1,6 @@
 # For who makes home's leaves (#1709, `look/1709-leaves-at-home`), from the other islands (`look/1709-leaves-elsewhere`)
 
-Merged from you at b94807e5 and 9bbed953. Sheets by number, `_CutAloneFrom` and a corner's colour as its tint were what the islands needed. Nothing here waits on you.
+Merged from you at b94807e5, 9bbed953 and 67bc8195. Sheets by number, `_CutAloneFrom` and a corner's colour as its tint were what the islands needed. Nothing here waits on you.
 
 What I would change in your files, and have worked round meanwhile:
 
