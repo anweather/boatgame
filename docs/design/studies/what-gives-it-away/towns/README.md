@@ -31,3 +31,10 @@ stone tiles; the stilts' white discs on their posts were rat guards of shell (no
 ## Taking them again
 
 `node tools/kit-bench/scenes.mjs docs/design/studies/what-gives-it-away/towns/streets.json <folder> --thin --fine 1`, and `rooms.json` without `--thin`. Tests: `KitGrainTests`.
+
+## Cost
+
+Triangles as before in nine towns (within half a percent at every level near a player). The chalk town has 31% more near to, for its houses are drawn where black boxes hid them; its worst
+sight in the places measured is 83,000 of 150,000 allowed. Drawn from one sheet a town asks for fewer draws (302 to 101, 264 to 110, 183 to 65). **A kept town (`-town`) asks for more:** each grained look
+is a draw of its own there, so only the three widest looks of a cell get it, near draws all over town 123 to 279 (salt), 65 to 194 (bone), 210 to 273 (stilts). Drawing a kept town from its
+sheet would take them away. More corners in memory: 1% to 11%. Not measured on a card.
