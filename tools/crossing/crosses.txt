@@ -783,6 +783,7 @@ IslandMaker/CloudPeak/CloudPeakLift.cs
 IslandMaker/CloudPeak/CloudPeakNets.cs
 IslandMaker/CloudPeak/CloudPeakPlace.cs
 IslandMaker/CloudPeak/CloudPeakWay.cs
+IslandMaker/CloudPeak/LampRounds.cs
 IslandMaker/CloudPeak/PeakPitches.cs
 IslandMaker/CloudPeak/WayUpAir.cs
 IslandMaker/DinosaurSwitch.cs

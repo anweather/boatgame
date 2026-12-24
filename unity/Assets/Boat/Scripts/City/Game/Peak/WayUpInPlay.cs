@@ -32,6 +32,7 @@ public sealed class WayUpInPlay : MonoBehaviour
     BasketsInPlay baskets;
     readonly CloudGhostShown ghost = new();
     readonly WayUpHeard heard = new();
+    readonly LampsInTheGrey grey = new();
     TownLaid townLaid, shown;
     Stop nearest;
     float nextLit, nextLook, lostUnder;
@@ -153,9 +154,12 @@ public sealed class WayUpInPlay : MonoBehaviour
         if (nearest == null) return;
         nearest.laid.Round(at);
         heard.Hears(nearest.of, at, Corner);
+        if (theSky.Here) grey.Show(nearest.Town.lamps, nearest.root.position, eye, WayUpAir.Soft(WayUpAir.Sees(at.y, theSky.CloudBase, 0f)) * Burns(0f), gameObject.layer);
         if (GameClock.Reached(nextLit)) Light(at);
         if (GameClock.Reached(nextLook)) Footing();
     }
+
+    public float Burns(float byTheHour) => nearest == null || !theSky.Here || Camera.main is not { } eye ? byTheHour : Mathf.Max(byTheHour, WayUpAir.Lamps(eye.transform.position.y, theSky.CloudBase));
 
     float Stillness()
     {
@@ -169,6 +173,7 @@ public sealed class WayUpInPlay : MonoBehaviour
     void OnDestroy()
     {
         ghost.Forget();
+        grey.Forget();
         Sounds.Stillness = null;
         if (theSky.Here && theSky.InScene is { } sky) (sky.overTheClouds, sky.heldFog) = (null, null);
     }

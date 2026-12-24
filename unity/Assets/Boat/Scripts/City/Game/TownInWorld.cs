@@ -411,7 +411,7 @@ public sealed class TownInWorld : MonoBehaviour
         var burns = TownHours.At(hour);
         laid.At(opening.Result.told?.day is { } day ? day.PartAt(hour) : (int)TownHours.FolkAt(hour));
         TownUpon.At((int)TownHours.FolkAt(hour));
-        CanopyLight.Burn(burns.lamps, burns.small, TownDaylight.Now() * burns.windows, burns.bounce);
+        CanopyLight.Burn(wayUp == null ? burns.lamps : wayUp.Burns(burns.lamps), burns.small, TownDaylight.Now() * burns.windows, burns.bounce);
         if (wayUp == null || !wayUp.Elsewhere) TownUpon.Shining(laid, at).Lit(at, burns.fire, burns.lamp);
     }
 }
