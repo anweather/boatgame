@@ -32,6 +32,7 @@ public interface ISharedWorld
     void SongText(string text);
     void NewHomeText(string text);
     void AboardText(string text);
+    void RuinText(string text);
     void Patches(byte[] message);
     void PatchesAsk();
     void PatchDeed(int deed, Vector3 local, float reach);
@@ -103,6 +104,7 @@ public sealed class Alone : ISharedWorld
     public void SongText(string text) { }
     public void NewHomeText(string text) { }
     public void AboardText(string text) { }
+    public void RuinText(string text) { }
     public void Patches(byte[] message) { }
     public void PatchesAsk() { }
     public void PatchDeed(int deed, Vector3 local, float reach) { }

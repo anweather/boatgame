@@ -9,17 +9,18 @@ public sealed class HomeVillageWorks : VillageLayer
     public static readonly Vector2 Tree = new(-8.6f, -13f), Board = new(-3.75f, 27.2f), StallAt = new(5.4f, 22f), OldBench = new(15.1f, -20f), SpringAt = new(0.5f, -15.2f), GreenAt = new(-10.2f, -2.6f), Cook = new(11.1f, 8.8f);
     public static readonly float[] WalkPoles = { 26.4f, 21.6f, 16.6f, 11.4f };
 
+    readonly IReadOnlyList<HomeShore> shore;
     public static bool Traded;
 
     readonly HomeStorm storm;
     int lamps;
     public const int LampsOut = 16;
 
-    HomeVillageWorks(HomeVillagePlan plan, HomeStorm storm) : base(plan) => this.storm = storm ?? HomeStorm.Calm;
+    HomeVillageWorks(HomeVillagePlan plan, HomeStorm storm, IReadOnlyList<HomeShore> shore = null) : base(plan) => (this.storm, this.shore) = (storm ?? HomeStorm.Calm, shore ?? plan.shore);
 
-    public static List<(KitRecipe recipe, Vector3 corner, float turn)> Of(HomeVillagePlan plan, HomeStorm storm = null)
+    public static List<(KitRecipe recipe, Vector3 corner, float turn)> Of(HomeVillagePlan plan, HomeStorm storm = null, IReadOnlyList<HomeShore> shore = null)
     {
-        var w = new HomeVillageWorks(plan, storm);
+        var w = new HomeVillageWorks(plan, storm, shore);
         w.Lay();
         return w.all;
     }
@@ -388,7 +389,7 @@ public sealed class HomeVillageWorks : VillageLayer
     void Shore()
     {
         int racks = 0;
-        foreach (var s in plan.shore)
+        foreach (var s in shore)
         {
             if (storm.Any && s.kind == HomeShoreKind.Canoe) continue;
             var r = New(s.name);
