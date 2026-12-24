@@ -494,7 +494,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 - **The home island and the wreck island from far off (B164).** Drawn as the forest island is, past
   `Reach.LowNear` (2 km) of each one's middle, so they no longer vanish in the scene's fog at 2 km.
   `IslandFar.Make(plan, palms)` (plain C#, in the core) makes each far shape on `ForestFar.Lay`'s grid (shared with
-  the forest island; 4 m here): the ground with each palm's crown (`PalmGroves`) laid over it as high as its top,
+  the forest island; 4 m here): the ground with each palm's crown (`PalmGroves`) by itself over it (#1709, `FarWoods`; the grown home not planted keeps them laid over its ground),
   coloured pale sand at the shore, green to dry gold-green inland, grey rock, the palms dark green; only dry land is
   drawn (`DryFrom`, 0.1 m), so a shallow flat does not show as a sand streak. Seed 1: home 5,990 triangles (240 palms),
   the wreck island 726 (10 palms). The palms, the huts and the dock take the same air (F08, `AiredLit.hlsl`).
@@ -566,7 +566,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `tools/views/far/world-600-views.txt`.
   `WorldShapeTests` (core) prints the reach of a 3, 10, 30 and 100 m island from the raft and the home hill in clear,
   damp and foggy air at 6,371, 600 and 38 km and flat.
-- **The ground's colours (B149; GLOSSARY: ground's colours).** `Look/GroundPalette` (plain C#, in the core) gives an
+- **The ground's colours (B149; GLOSSARY: ground's colours).** `LandPlan/GroundPalette` (plain C#, in the core) gives an
   island's colours by its kind: `Home` is the land material's own (every island but the forest island draws as before),
   `Forest` (`IslandKind.Tall`) black sand, moss (`_Grass`, `_Lush`), fern-green (`_Dry`), dark humus (`_Earth`), dark
   basalt (`_Rock`), how wet (`_Wet` 1), the shell grass's height and cover (`_GrassLook` 0.35, 0.35) and basalt
@@ -1318,6 +1318,10 @@ code (`IslandPlanting`, `IslandPlantStand`). Every copy of the game in a crew mu
   what it shows; nor is a palm kept there past the village.
 - **The ground:** `HomePlanted.Coloured` changes the layers' map (lush, dry, worn) by place; `GroundPalette.HomePlanted` lays leaf litter only
   under a crown (`_LitterUnder` in `Land.shader`, 0 everywhere else).
-- **From far off:** the far shape takes the trees' crowns in their own greens (`HomePlanted.FarCrowns`, `ForestFar.Top.leaf`).
+- **From far off (#1709):** the island one knows, not a blanket: its ground on an 8 m grid in the near ground's own colours (`LandPlan/GroundFar`: the shader's sums on
+  the same layers and palette, what is finer taken at its mean), each tree and palm a small crown on a trunk (`Far/FarWoods`, colours `HomePlanted.Leaf`), the village's roofs and its red tree
+  (`IslandPlan.VillageRoofsOf`), a village's smoke (`-far-sights`). 161,000 triangles where one blanket at 4 m was 170,000. Until its woods are known (`WoodsKnown`) it is the bare hill in the
+  woods' mean green. The far shape takes the low sun as the ground does (`LowSunGrazing`), and is drawn before the falls and smoke while it hands over. How alike near and far are:
+  `tools/ashore-bench/alike.py`; pictures `docs/design/studies/home-from-afar/`.
 - **Cost:** 962,000 triangles of plants at the dearest of six places, where today's are 2,928,000 (`tools/ashore-bench`, `home 1 [--plants]`).
 - **Pictures:** `docs/design/studies/home-planted/`.

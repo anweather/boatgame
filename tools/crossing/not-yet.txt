@@ -1052,7 +1052,6 @@ Look/IslandPlantShapesStrand.cs
 Look/IslandPlantShapesThorn.cs
 Look/IslandPlantShapesWarm.cs
 Look/LeafGrowth.cs
-Look/PlantBrush.cs
 Look/PlantBrushTurned.cs
 Look/PlantKit.cs
 Look/PlantRecipe.cs

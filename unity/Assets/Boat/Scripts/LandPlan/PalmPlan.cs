@@ -53,6 +53,15 @@ public static class PalmPlan
 
     public static float CrownReach(float height) => height * 0.32f + 0.45f;
 
+    public const int Rings = 62;
+
+    public static float RingShade(float around, float up)
+    {
+        float at = up / BarkLength * Rings + 0.09f * Mathf.Sin(2f * Mathf.PI * around) + 0.05f * Mathf.Sin(6f * Mathf.PI * around + 1.3f * Mathf.Floor(up / BarkLength * Rings)), from = at - Mathf.Floor(at);
+        float scar = Mathf.Clamp01(1f - Mathf.Min(from, 1f - from) / 0.13f), lip = Mathf.Clamp01(1f - Mathf.Abs(from - 0.24f) / 0.12f);
+        return 1f - 0.46f * scar * scar + 0.12f * lip - 0.1f * from;
+    }
+
     public static float TrunkShade(float up) => Mathf.Lerp(FootDark, 1f, Smooth(up / FootRise));
 
     public static Standing Stands(int worldSeed, int shape, Vector2 foot, float turn, float size)

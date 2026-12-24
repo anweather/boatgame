@@ -26,6 +26,8 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - Sit down, and when everybody sits, time passes. It stops when something needs you.
 - On the first evening they sing one line of an old song by the fire, and then nobody knows the next. Five far cities each keep a line.
 - The home island is many times bigger, with a ridge behind the village and cliffs of broken rock. You can walk into every home, and the ground is worn where people work.
+- Home is green from far out now: single trees on the hill, the village's roofs, the red tree and its smoke. Close by, each leaf has its own edge and moves in the wind.
+- The waterfall behind the village comes down over two ledges into a pool you can swim in, and its stream runs over stepping stones to the sea.
 - A cloud sits on the peak. The path up the hill behind the village is worth the climb: a great breadfruit tree at the first bend, a flat stone to sit on at the top, and a small way back down to the stream.
 
 *Your boats*

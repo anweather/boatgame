@@ -195,7 +195,7 @@ public static class KitGrain
             }
             own.Add(f);
         }
-        var made = new KitMesh.Skin(look, k.part, k.cell);
+        var made = new KitMesh.Skin(look, k.part, k.cell) { grain = Of(look) };
         made.triangles.AddRange(k.triangles);
         made.soft.AddRange(k.soft);
         var placed = new Dictionary<int, int>();

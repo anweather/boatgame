@@ -38,6 +38,9 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/first-three-hours/` | The first three hours of world 1 in forty pictures, as a pair meets them (#1709): the hours, what is broken, dull or gives it away, three strangers' words, the mends, and the first day that waits |
 | `design/studies/worn-gorge/` | One gorge made whole on the pine island nearest home: the stream, the falls and the cave behind them, the way up, the rope bridge: `-worn-gorges` (#203) |
 | `design/studies/the-whole-voyage.md` | The whole story played by a program from the first morning to the last lamp: the chapters, their hours, what one sees first in each, the three dullest stretches, what stood in the way |
+| `design/studies/home-from-afar/` | Home and the other islands from the sea, near shape and far shape from the same eye (#1709): a number for the same island, before and after in three lights, the hand-over, what is left |
+| `design/studies/homes-fall-and-palms/` | Home's waterfall over its ledges, its pool and stream, the palms and the thin plants (#1709): before and after in four lights, what it costs by count, what strangers said |
+| `design/studies/leaves-at-home/` | Every plant of home cut from sheets of leaves with a drawn edge (#1709): before and after in four lights, what it costs by count, what strangers said |
 | `design/studies/village-weather/` | The home village dry, at the first drops, in rain, after it, in fog and with the storm sail up, its people living each: `-village-weather` |
 | `design/studies/trails-to-views/` | What is at the end of a trail, counted on 200 islands before and after; the near isle's climb to a seat that gives away the next goal: `-trails-to-views` |
 | `design/studies/what-one-finds/` | What lies on Maru's raft and where any view pointed, who it is for, and the lamps of homes seen to 14 km after dark |

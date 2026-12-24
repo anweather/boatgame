@@ -10,6 +10,7 @@ public class FarShapes : MonoBehaviour
     public const string IslandShader = "Boat/Far Island";
     public const int Workers = 2;
     public const float LookAgainPast = 250f, LookAgainHigher = Reach.LooksFrom, DropPast = 1.2f, HandOverPull = 0.02f;
+    public const int BeforeFallsAndSmoke = 5;
     static readonly int SrcBlendId = Shader.PropertyToID("_SrcBlend"), DstBlendId = Shader.PropertyToID("_DstBlend"), ZWriteId = Shader.PropertyToID("_ZWrite"), PullId = Shader.PropertyToID("_Pull"), FarLeftId = Shader.PropertyToID("_FarLeft"), CullId = Shader.PropertyToID("_Cull"), LitId = Shader.PropertyToID("_Lit"), StillWasId = Shader.PropertyToID("_StillWas");
 
     public static FarShapes Instance { get; private set; }
@@ -331,7 +332,7 @@ public class FarShapes : MonoBehaviour
 
     static Material HandingOver(Shader shader)
     {
-        var m = new Material(shader) { name = IslandShader + ", handing over", hideFlags = HideFlags.DontSave, renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent };
+        var m = new Material(shader) { name = IslandShader + ", handing over", hideFlags = HideFlags.DontSave, renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - BeforeFallsAndSmoke };
         m.SetFloat(SrcBlendId, (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
         m.SetFloat(DstBlendId, (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
         m.SetFloat(ZWriteId, 0f);
@@ -443,7 +444,7 @@ public class FarShapes : MonoBehaviour
             if (far.TryGetValue(key, out var had))
             {
                 if (p.FarDetail < had.plan.FarDetail && had.making == null && had.next == null) had.plan = p;
-                else if ((p.FarDetail > had.plan.FarDetail || had.bare && !LowWork.InTheDark && p.WoodsKnown) && had.making == null && had.next == null)
+                else if ((p.FarDetail > had.plan.FarDetail || had.bare && !LowWork.InTheDark && Reach.WoodsAsked(p, cam.transform.position)) && had.making == null && had.next == null)
                 {
                     had.nextPlan = p;
                     had.bare = false;

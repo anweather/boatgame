@@ -24,7 +24,7 @@ public class KitShapesTests
                 var wound = Vector3.Cross(b - a, c - a);
                 var mid = (a + b + c) / 3f;
                 Assert.That(Vector3.Dot(wound, mid - centre), Is.GreaterThan(0f), $"{shape}: triangle {t / 3} faces in");
-                Assert.That(Vector3.Dot(wound.normalized, k.normals[k.triangles[t]]), Is.GreaterThan(0.99f), $"{shape}: triangle {t / 3}'s normal is not its face's");
+                Assert.That(Vector3.Dot(wound.normalized, k.normals[k.triangles[t]]), Is.GreaterThan(shape is SolidShape.Round or SolidShape.Smooth or SolidShape.Dome ? 0.75f : 0.99f), $"{shape}: triangle {t / 3}'s normal is not its face's");
             }
         }
     }

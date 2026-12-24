@@ -20,6 +20,17 @@ float SwayTreePhase(float2 xz)
     return 6.2831853 * frac(sin(dot(xz, float2(12.9898, 78.233))) * 43758.5453);
 }
 
+float2 SwayShiver(float2 along)
+{
+    return float2(sin(_SwayPhase.w + along.x), sin(_SwayPhase.z + along.y)) * min(_SwayFlap.y, 0.06);
+}
+
+float3 SwayBough(float3 at, float treePhase, float2 way)
+{
+    float moves = 0.6 * sin(_SwayPhase.y + treePhase + dot(at, float3(0.33, 0.21, 0.27))) + 0.4 * sin(_SwayPhase.x + dot(at, float3(-0.41, 0.13, 0.52)));
+    return float3(way.x * 0.6, 0.8, way.y * 0.6) * (moves * (_SwayFlap.x + _SwayFlap.y));
+}
+
 float3 SwaySwept(float3 fromCrown, float way, float3 downwind, float3 up, float sweep)
 {
     float3 side = cross(up, downwind);

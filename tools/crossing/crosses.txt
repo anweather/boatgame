@@ -116,6 +116,7 @@ Far/FarKeys.cs
 Far/FarSightRules.cs
 Far/FarSights.cs
 Far/FarSkyline.cs
+Far/FarWoods.cs
 Far/FlatWorld.cs
 Far/ForestFar.cs
 Far/IWorldShape.cs
@@ -214,6 +215,7 @@ IslandMaker/City/Grounds/TundraPingos.cs
 IslandMaker/City/HomeVillage/HomeBroken.cs
 IslandMaker/City/HomeVillage/HomeMorning.cs
 IslandMaker/City/HomeVillage/HomeRuinHeard.cs
+IslandMaker/City/HomeVillage/HomeSprays.cs
 IslandMaker/City/HomeVillage/HomeStorm.cs
 IslandMaker/City/HomeVillage/HomeThingKit.cs
 IslandMaker/City/HomeVillage/HomeVillageData.cs
@@ -327,6 +329,7 @@ IslandMaker/Sites.cs
 IslandMaker/TrailsToViews.cs
 Kit/BuiltParts.cs
 Kit/CarriedParts.cs
+Kit/FlamePaint.cs
 Kit/KitHome.cs
 Kit/KitLeaves.cs
 Kit/KitNoise.cs
@@ -412,6 +415,7 @@ LandPlan/GroundLayers.cs
 LandPlan/GroundTiles.cs
 LandPlan/HeightBlocks.cs
 LandPlan/HillPathSearch.cs
+LandPlan/HomeFallShape.cs
 LandPlan/HomeGardens.cs
 LandPlan/HomeLane.cs
 LandPlan/HomePlantedSwitch.cs
@@ -501,7 +505,13 @@ Look/FireSheet.cs
 Look/FishKind.cs
 Look/FloraPiece.cs
 Look/FrondPlan.cs
-Look/GroundPalette.cs
+LandPlan/GroundPalette.cs
+Look/IslandPlantShapesCrowns.cs
+Look/IslandPlantShapesCut.cs
+Look/IslandPlantShapesGarden.cs
+Look/IslandPlantShapesPetals.cs
+Look/PalmCut.cs
+Look/PlantBrush.cs
 Look/ReefShape.cs
 Look/SwayPlan.cs
 Look/TreeLevels.cs
@@ -509,6 +519,7 @@ Look/ZoneFlora.cs
 MadeIslands/DoorFallWater.cs
 MadeIslands/HomeLaneFilled.cs
 MadeIslands/WildWoods.cs
+Materials/FrondColours.cs
 Materials/IslandPlantPalette.cs
 Materials/IslandPlantPaletteHome.cs
 Materials/PersonPart.cs
@@ -731,6 +742,8 @@ World/ChafeSaved.cs
 World/ChanceBag.cs
 World/ChanceMoment.cs
 World/ClimbLine.cs
+World/CutLeaves.cs
+World/CutPieces.cs
 World/EffectClock.cs
 World/EveningDoorPlace.cs
 World/FacesNear.cs
@@ -745,7 +758,9 @@ World/GreatBacks.cs
 World/HandedOver.cs
 World/HeardFrom.cs
 World/HeardHere.cs
+World/HearthFlames.cs
 World/HeldGlow.cs
+World/HomeFall.cs
 World/Hums.cs
 World/HurryStretch.cs
 World/IceBay.cs

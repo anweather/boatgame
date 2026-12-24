@@ -103,6 +103,16 @@ public static class HomeFlameTree
         for (int c = 0; c < crown.Count; c++)
         {
             var clump = crown[c];
+            if (CutLeaves.On && stripped == null)
+            {
+                HomeSprays.Clump(r, clump, c, storm);
+                continue;
+            }
+            if (CutLeaves.On)
+            {
+                HomeSprays.Stripped(r, clump, c, stripped.Value);
+                continue;
+            }
             int leaves = 285;
             if (stripped is { } blew)
             {
@@ -131,7 +141,13 @@ public static class HomeFlameTree
             return (r, new());
         }
         var petals = new Grown(r) { shown = GrownShown.Whole };
-        for (int k = 0; k < (storm.Fallen > 0f ? Petals * 5 : Petals); k++)
+        int fallen = storm.Fallen > 0f ? Petals * 5 : Petals;
+        if (CutLeaves.On)
+        {
+            HomeSprays.Petals(r, fallen / HomeSprays.PetalsAPatch, Spread + 1.5f, ground);
+            fallen = 0;
+        }
+        for (int k = 0; k < fallen; k++)
         {
             float a = 360f * U(k, 7951), d = 2.2f + (Spread + 1.5f) * Mathf.Sqrt(U(k, 7953));
             var at = HomeParts.Way(a) * d;
@@ -140,8 +156,9 @@ public static class HomeFlameTree
             var turn = Quaternion.Euler(14f * U(k, 7957), 360f * U(k, 7959), 14f * U(k, 7961));
             Vector3 u = turn * Vector3.right * s, v = turn * Vector3.forward * (s * 0.7f);
             var skin = petals.Of(U(k, 7963) < 0.6f ? CityLooks.Flame : U(k, 7963) < 0.85f ? CityLooks.FlameDeep : CityLooks.FlameGold);
-            HomeParts.Face(skin, at - u, at + v, at + u, Vector3.up);
-            HomeParts.Face(skin, at - u, at + u, at - v, Vector3.up);
+            Vector3 broad = at + u * 0.45f, curl = Vector3.up * (s * 0.5f);
+            HomeParts.Face(skin, at - u * 1.2f, broad + v + curl, at + u * 0.95f, (Vector3.up - v * (0.4f / s)).normalized);
+            HomeParts.Face(skin, at - u * 1.2f, at + u * 0.95f, broad - v + curl, (Vector3.up + v * (0.4f / s)).normalized);
         }
         Floor(r);
         var lamps = new List<(Vector3, float)>();

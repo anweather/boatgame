@@ -71,7 +71,7 @@ public sealed partial class Where
 
     void Plants(List<Batch> into, Stand stand, Vector3 eye, Counted view)
     {
-        if (stand.by == StandBy.Other || stand.farOnly) return;
+        if (stand.by == StandBy.Other) return;
         float shadeNear = stand.by switch { StandBy.Palms or StandBy.Forest => PalmStand.ShadeNear, StandBy.Own => PalmStand.ShadowReach, _ => -1f };
         var levels = stand.levels;
         var shaded = new List<Matrix4x4>();
