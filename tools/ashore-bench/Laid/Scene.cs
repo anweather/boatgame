@@ -154,7 +154,7 @@ public static class Scene
                 }
                 Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}.bin"), v);
                 Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}-tris.bin"), shape.tris);
-                shapes.Add($"{{\"id\":\"{s}-{l}\",\"name\":\"{stand.name}\",\"tris\":{shape.tris.Count},\"tint\":{N(stand.tint.x, stand.tint.y, stand.tint.z, stand.tint.w)},\"undersides\":{stand.undersides.ToString(Inv)},\"foot\":{stand.foot.ToString(Inv)},\"crown\":{N(crown.at.x, crown.at.y, crown.at.z, crown.at.w)},\"lets\":{N(crown.lets.x, crown.lets.y, crown.lets.z, crown.lets.w)},\"alike\":{(stand.alike ? 1 : 0)},\"shadow\":{(stand.shadow ? "true" : "false")}}}");
+                shapes.Add($"{{\"id\":\"{s}-{l}\",\"name\":\"{stand.name}\",\"tris\":{shape.tris.Count},\"tint\":{N(stand.tint.x, stand.tint.y, stand.tint.z, stand.tint.w)},\"undersides\":{stand.undersides.ToString(Inv)},\"foot\":{stand.foot.ToString(Inv)},\"crown\":{N(crown.at.x, crown.at.y, crown.at.z, crown.at.w)},\"lets\":{N(crown.lets.x, crown.lets.y, crown.lets.z, crown.lets.w)},\"alike\":{(stand.alike ? 1 : 0)},\"barked\":{(stand.barked && l < 2 ? 1 : 0)},\"shadow\":{(stand.shadow ? "true" : "false")}}}");
             }
 
         var seen = new List<string>();

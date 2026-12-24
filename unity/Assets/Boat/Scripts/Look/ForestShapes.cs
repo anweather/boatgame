@@ -26,10 +26,19 @@ public static class ForestShapes
 
         public int Tris => tris.Count / 3;
 
+        static float Light(Color c) => 0.3f * c.r + 0.59f * c.g + 0.11f * c.b;
+
         public void UnderFrom(int from, Color under)
         {
             while (unders.Count < from && unders.Count < colors.Count) unders.Add(colors[unders.Count]);
-            while (unders.Count < verts.Count) unders.Add(under);
+            float whole = 0f;
+            for (int i = from; i < colors.Count; i++) whole += Light(colors[i]) / (colors.Count - from);
+            while (unders.Count < verts.Count)
+            {
+                float by = whole > 1e-5f && unders.Count < colors.Count ? Mathf.Clamp(Light(colors[unders.Count]) / whole, 0.62f, 1.3f) : 1f;
+                if (unders.Count == from) by = 1f;
+                unders.Add(new Color(under.r * by, under.g * by, under.b * by, under.a));
+            }
         }
 
         public List<Color> Unders()

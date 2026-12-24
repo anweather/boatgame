@@ -19,8 +19,8 @@ public static partial class IslandPlantShapes
             b.Lump(at, size * 1.06f, 5, 2, Color.Lerp(l.deep, l.lit, 0.12f), Color.Lerp(l.deep, l.lit, 0.72f), 0.35f, 0.2f, 0.45f);
             return;
         }
-        b.Lump(at, size * By(level, 62, 70, 0) * 0.01f, By(level, 7, 6, 5), By(level, 3, 3, 2), l.deep * dark, Color.Lerp(l.deep, l.lit, 0.3f), 0.55f, 0.2f, 0.45f);
-        b.Leaves(at, size, By(level, l.whole, l.low, 0), l.length * By(level, 100, 165, 0) * 0.01f, l.wide * By(level, 100, 165, 0) * 0.01f, l.deep, l.lit, 0.3f);
+        b.Lump(at, size * By(level, 54, 60, 0) * 0.01f, By(level, 7, 6, 5), By(level, 3, 3, 2), l.deep * dark, Color.Lerp(l.deep, l.lit, 0.3f), 0.55f, 0.2f, 0.45f);
+        b.Leaves(at, size, By(level, l.whole * 13 / 10, l.low, 0), l.length * By(level, 84, 165, 0) * 0.01f, l.wide * By(level, 80, 165, 0) * 0.01f, l.deep, l.lit, 0.3f);
     }
 
     static ForestShapes.Shape FarTree(PlantBrush b, float high, float reach, in Leafage l, Color bark)
@@ -74,7 +74,7 @@ public static partial class IslandPlantShapes
         {
             float t = i * 2.4f + at.x * 3f;
             var hang = at + V(Mathf.Sin(t) * r * 1.02f, -r * 0.32f, Mathf.Cos(t) * r * 1.02f);
-            b.Lump(hang, V(0.17f, 0.2f, 0.17f) * By(level, 100, 130, 0) * 0.01f, By(level, 6, 4, 0), 2, BreadFruit * 0.75f, BreadFruit, 0.05f, 0.3f);
+            b.Lump(hang, V(0.17f, 0.2f, 0.17f) * By(level, 100, 130, 0) * 0.01f, By(level, 6, 4, 0), By(level, 4, 2, 0), BreadFruit * 0.5f, BreadFruit * 0.8f, 0.05f, 0.3f);
         }
     }
 

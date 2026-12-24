@@ -182,7 +182,12 @@ public static partial class IslandPlantShapes
         _ => 2,
     };
 
-    public static ForestShapes.Shape Make(IslandPlant k, int shape, Level level) => k switch
+    public static bool Barked(IslandPlant k) => k is IslandPlant.Oak or IslandPlant.Hawthorn or IslandPlant.FanTree or IslandPlant.ButtressTree or IslandPlant.BrowsedTree or IslandPlant.StiltTree or IslandPlant.TreeMallow or IslandPlant.RedPine
+        or IslandPlant.UmbrellaThorn or IslandPlant.JarTree or IslandPlant.DeadThorn or IslandPlant.Breadfruit or IslandPlant.TallBreadfruit or IslandPlant.Candlenut or IslandPlant.HillTree or IslandPlant.UncutTree or IslandPlant.Ironwood or IslandPlant.Pandanus or IslandPlant.Hibiscus;
+
+    public static ForestShapes.Shape Make(IslandPlant k, int shape, Level level) => PlantBrush.Drawn(level == Level.Whole, () => Made(k, shape, level));
+
+    static ForestShapes.Shape Made(IslandPlant k, int shape, Level level) => k switch
     {
         IslandPlant.Oak => Oak(shape, level),
         IslandPlant.Hawthorn => Hawthorn(shape, level),

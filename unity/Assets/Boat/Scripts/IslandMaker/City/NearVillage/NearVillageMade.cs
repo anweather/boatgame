@@ -25,7 +25,7 @@ public static class NearVillageMade
         {
             ready = () => ground != null, sightMost = SightMost, people = () => Plan.huts.Sum(h => h.household.People), folk = hour => NearVillageFolk.Placed(Plan, hour), still = NearVillageWorks.Waters,
             ways = () => Plan.ways.Select(w => (w.name, w.line, w.wide * 0.5f)).Append(("round the isle by the beach", NearIsleFinds.Round(Plan), 0.6f)), surf = () => surf(), afar = () => afar(),
-            glows = new PlaceGlow[] { new(CityLooks.HomeFlameLow, 1.15f, burns: true), new(CityLooks.HomeFlameHigh, 0.95f, burns: true) },
+            glows = new PlaceGlow[] { new(CityLooks.HomeFlameLow, 1.15f, burns: true), new(CityLooks.HomeFlameHigh, 0.95f, burns: true), new(CityLooks.HomeFire, 10f * FlamePaint.Burns, burns: true) },
         },
     };
 

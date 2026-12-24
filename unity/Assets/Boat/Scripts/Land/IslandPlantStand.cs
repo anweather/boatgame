@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed partial class IslandPlantStand
 {
     static readonly int TreesId = Shader.PropertyToID("_Trees"), TintId = Shader.PropertyToID("_Tint"), UndersidesId = Shader.PropertyToID("_Undersides"), LeafFlashId = Shader.PropertyToID("_LeafFlash");
-    static readonly int LitAlikeId = Shader.PropertyToID("_LitAlike"), FootLightId = Shader.PropertyToID("_FootLight");
+    static readonly int BarkedId = Shader.PropertyToID("_Barked"), LitAlikeId = Shader.PropertyToID("_LitAlike"), FootLightId = Shader.PropertyToID("_FootLight");
 
     public const float ShadowReach = PalmStand.ShadowReach;
     const int Whole = 0, LowShading = 1, LowQuiet = 2, Far = 3, Lists = 4;
@@ -171,6 +171,7 @@ public sealed partial class IslandPlantStand
         block.SetVector(TintId, Tint);
         block.SetFloat(UndersidesId, 0f);
         block.SetFloat(LitAlikeId, 1f);
+        block.SetFloat(BarkedId, which != Far && IslandPlantShapes.Barked(KindOf(slot.slot)) ? 1f : 0f);
         block.SetFloat(FootLightId, FootLight);
         block.SetVector(LeafFlashId, PlantStand.Flash);
         LeafGrowthShown.Put(block, ShapesOf(slot.slot)[0], LeafGrowth.Of(KindOf(slot.slot)));

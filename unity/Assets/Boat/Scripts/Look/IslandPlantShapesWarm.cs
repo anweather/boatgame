@@ -80,6 +80,23 @@ public static partial class IslandPlantShapes
             var side = V(w.z, 0f, -w.x);
             var n = (w * 0.55f + Vector3.up).normalized;
             float s = b.U(0.32f, 0.46f), beat = b.U() * 6.28f;
+            if (b.Near)
+            {
+                foreach (float d in new[] { 1f, -1f })
+                {
+                    var folded = (n + side * (d * 0.42f)).normalized;
+                    Vector3 On(float out_, float down, float lift) => top + side * (d * s * out_) + tipWay * (s * down) + n * (s * lift);
+                    int rib = b.Corner(top, folded, TaroRib, 0.4f, 0.35f, beat), end = b.Corner(On(0f, 1.3f, 0f), folded, TaroLit * (d > 0f ? 1f : 0.82f), 1f, 0.35f, beat), was = b.Corner(On(0.04f, -0.12f, 0.02f), folded, TaroRib, 0.4f, 0.35f, beat);
+                    foreach (var (out_, down, lift, deep) in new[] { (0.26f, -0.4f, 0.03f, 0.9f), (0.52f, -0.14f, 0.1f, 0.6f), (0.54f, 0.3f, 0.12f, 0.35f), (0.34f, 0.78f, 0.07f, 0.15f) })
+                    {
+                        int next = b.Corner(On(out_, down, lift), folded, Color.Lerp(TaroLit, TaroDeep, deep) * (d > 0f ? 1f : 0.82f), 0.7f, 0.35f, beat);
+                        b.Tri(rib, was, next);
+                        was = next;
+                    }
+                    b.Tri(rib, was, end);
+                }
+                continue;
+            }
             var mid = b.Corner(top, n, TaroRib, 0.4f, 0.35f, beat);
             var tip = b.Corner(top + tipWay * s * 1.25f, n, TaroLit, 1f, 0.35f, beat);
             foreach (float d in new[] { 1f, -1f })

@@ -11,6 +11,7 @@
 
 #define KitLeafLets (_DetailNormalMapScale - 1.0)
 
+static const half KitFlameReflects = 0.06;
 static const float KitLeafFarShade = 0.45, KitLeafOwnShade = 0.35;
 
 TEXTURE3D(_PatchTex);
@@ -217,8 +218,12 @@ void KitPassFragment(
         if (!indoors) surfaceData.occlusion *= CanopyOpen(inputData.positionWS, inputData.normalWS);
         indoorLit += CanopyLamps(inputData.positionWS, inputData.normalWS, indoors ? CanopyRoomOf(inputData.positionWS) : 0.0);
     }
-    if (_KitGlow.y > 0.0) indoorLit = 0.0;
     surfaceData.emission += surfaceData.albedo * (_KitGlow.x * _CanopyBurns.x + _KitGlow.y * KitEmberBreath(inputData.positionWS));
+    if (_KitGlow.y > 0.0)
+    {
+        indoorLit = 0.0;
+        surfaceData.albedo *= KitFlameReflects;
+    }
 
     half4 color = UniversalFragmentPBR(inputData, surfaceData);
     color.rgb += KitSunShadowMend(inputData, surfaceData);

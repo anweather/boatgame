@@ -53,3 +53,5 @@ worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city
 - **Doc:** `../../../../docs/building-kit.md`, "The great cities' buildings and furniture as recipes".
 - **Living leaves (#1122):** `KitLeaves` says which looks are leaves or petals and how much light they let through; `KitDrawn.Material` puts it in the material's `_ClearCoatMask`, which our kit never uses for a clear coat,
   so the kit's materials keep one layout and stay batched.
+- **Grain (#1709):** a look with no painting takes its substance's small drawing from `KitGrain` (`KitDrawn.Skin` lays it, by the metre); a new look needs a line there only if it glows, or its paint's grain is wrong for it.
+  `Grown.Leaf` keeps a sheet's two faces 4 mm apart: two faces in one place show by chance.

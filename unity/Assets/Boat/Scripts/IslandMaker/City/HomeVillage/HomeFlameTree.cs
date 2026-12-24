@@ -140,8 +140,9 @@ public static class HomeFlameTree
             var turn = Quaternion.Euler(14f * U(k, 7957), 360f * U(k, 7959), 14f * U(k, 7961));
             Vector3 u = turn * Vector3.right * s, v = turn * Vector3.forward * (s * 0.7f);
             var skin = petals.Of(U(k, 7963) < 0.6f ? CityLooks.Flame : U(k, 7963) < 0.85f ? CityLooks.FlameDeep : CityLooks.FlameGold);
-            HomeParts.Face(skin, at - u, at + v, at + u, Vector3.up);
-            HomeParts.Face(skin, at - u, at + u, at - v, Vector3.up);
+            Vector3 broad = at + u * 0.45f, curl = Vector3.up * (s * 0.5f);
+            HomeParts.Face(skin, at - u * 1.2f, broad + v + curl, at + u * 0.95f, (Vector3.up - v * (0.4f / s)).normalized);
+            HomeParts.Face(skin, at - u * 1.2f, at + u * 0.95f, broad - v + curl, (Vector3.up + v * (0.4f / s)).normalized);
         }
         Floor(r);
         var lamps = new List<(Vector3, float)>();

@@ -24,6 +24,7 @@ public static class KitDrawn
     public static MeshRenderer Skin(Transform root, string name, KitMesh.Skin k, bool solid)
     {
         if (k.vertices.Count == 0) return null;
+        k = KitGrain.Laid(k);
         var go = new GameObject(k.look);
         go.transform.SetParent(root, false);
         var m = new Mesh { name = name + ", " + k.look, indexFormat = k.vertices.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
@@ -38,8 +39,19 @@ public static class KitDrawn
         var drawn = go.AddComponent<MeshRenderer>();
         drawn.sharedMaterial = Material(k.look);
         Layered(drawn, k.look);
+        if (FlamePaint.Is(k.look)) Burning(drawn);
         if (solid) go.AddComponent<MeshCollider>().sharedMesh = m;
         return drawn;
+    }
+
+    static readonly int GlowId = Shader.PropertyToID("_KitGlow");
+    static MaterialPropertyBlock burning;
+
+    static void Burning(MeshRenderer drawn)
+    {
+        burning ??= new MaterialPropertyBlock();
+        burning.SetVector(GlowId, new Vector4(0f, FlamePaint.Burns, 0f, 0f));
+        drawn.SetPropertyBlock(burning);
     }
 
     public static void Layered(MeshRenderer drawn, string look)
@@ -59,13 +71,17 @@ public static class KitDrawn
         if (plait == null) plait = global::Paint.Plait();
         StandInLooks.Warm(plait, MeanSide);
         foreach (string look in KitPaintings.Looks) StandInLooks.Warm(Painting(look), MeanSide);
+        foreach (KitLook l in System.Enum.GetValues(typeof(KitLook)))
+            if (KitGrain.Of("kit." + l.ToString().ToLowerInvariant()) is { } grain) StandInLooks.Warm(Painting(grain), MeanSide);
     }
 
     static readonly Dictionary<string, Texture2D> paintings = new();
 
-    static Texture2D Painting(string look)
+    static Texture2D Painting(string look) => Painting(KitPaintings.Of(look) ?? KitGrain.Of(look));
+
+    static Texture2D Painting(KitPainting p)
     {
-        if (KitPaintings.Of(look) is not { } p) return null;
+        if (p == null) return null;
         if (paintings.TryGetValue(p.name, out var known) && known != null) return known;
         var made = new Texture2D(p.width, p.height, TextureFormat.RGB24, true) { name = p.name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 8 };
         made.SetPixels(p.Pixels());
@@ -271,7 +287,7 @@ public static class KitDrawn
         if (Plaited(look) && plait == null) plait = global::Paint.Plait();
         var painting = Plaited(look) ? plait : Painting(look);
         var mat = painting != null
-            ? MaterialFaces.Materials.Averaging(paint, painting, KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")")
+            ? MaterialFaces.Materials.Averaging(paint, painting, KitGrain.Of(look) != null ? KitGrain.SeenAs(look) : KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")")
             : MaterialFaces.Materials.Averaging(paint, KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")");
         if (mat != null && KitLeaves.Lets(look) is > 0f and var lets) mat.SetFloat(LeafLetsId, 1f + lets);
         if (RainyTowns.On && mat != null) TownRain.Stuff(mat, KitWetLooks.Of(look));

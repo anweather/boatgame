@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // What stands between the home village's houses, as recipes in the village's own frame (x across, z to the sea from the fire, y the height over the sea): the dock with its bell and lamps and the boats at it; the gate at its foot, the village's first canoe across two carved posts; the sail walk, worn-out sails strung over the way up on leaning poles; the board, the stall and the racks; the fire and its seats, the gong, the posts and the torch rack; Net Lane's nets overhead; the shore's canoes and drying fish; the gardens and what grows at the wall feet; the flame tree; the coral stones along the way. Every place is a named number here or the plan's own. Where the village trades (Traded, -trade) the board, the stall and its counter stand bare for the real tokens and things (Asks/TradeThings), a lamp hangs over the board, two of the sail walk's stays lead aside from the mats, and the cloths that hid the keeper's face are left off.
@@ -492,7 +493,7 @@ public sealed class HomeVillageWorks : VillageLayer
         var basin = G(SpringAt.x, SpringAt.y);
         HomeParts.Boulders(r, d => basin + HomeParts.Way(d / 0.85f * Mathf.Rad2Deg) * 0.85f + Vector3.up * 0.12f, 5.2f, 0.4f, 401);
         HomeParts.Boulders(r, d => basin + HomeParts.Way(d / 1.15f * Mathf.Rad2Deg + 9f) * 1.15f, 7f, 0.42f, 402, CityLooks.OldCoral);
-        g.Sheet(20, 2, (i, j) => basin + HomeParts.Way(18f * i) * (0.78f * (1f - j / 2f)) + Vector3.up * 0.24f, (_, _) => CityLooks.Tidepool, true, true);
+        g.Sheet(20, 2, (i, j) => basin + HomeParts.Way(18f * i) * (0.78f * (1f - j / 2f)) + Vector3.up * 0.24f, (_, _) => CityLooks.HomeSpring, true, true);
         var line = new List<Vector3> { new(basin.x, basin.y + 1.05f, basin.z - 0.35f) };
         Vector2[] way = { new(0.1f, -17f), new(-1.9f, -19.2f), new(-2.5f, -22.4f), new(-2.2f, -26f), new(-1f, -29.6f) };
         for (int k = 0; k < way.Length; k++) line.Add(new Vector3(way[k].x, Mathf.Max(line[k].y + 0.22f, H(way[k].x, way[k].y) + 0.35f), way[k].y));
@@ -502,7 +503,8 @@ public sealed class HomeVillageWorks : VillageLayer
             var foot = G(line[k].x, line[k].z, -0.2f);
             foreach (float s in new[] { -0.2f, 0.2f }) HomeParts.Bar(r, CityLooks.Drift, foot + new Vector3(s, 0f, 0f), new Vector3(line[k].x - s * 0.4f, line[k].y + 0.12f, line[k].z), 0.06f);
         }
-        HomeParts.Bar(r, CityLooks.Linen, line[0] + Vector3.down * 0.02f, new Vector3(basin.x, basin.y + 0.25f, basin.z - 0.12f), 0.045f);
+        foreach (float s in new[] { -0.014f, 0.016f })
+            g.Tube(Enumerable.Range(0, 6).Select(j => line[0] + new Vector3(s + 0.012f * Mathf.Sin(3f * j + 90f * s), -0.02f - 0.8f * (j / 5f) * (j / 5f), 0.23f * j / 5f)).ToArray(), t => 0.017f - 0.006f * t, 5, (_, _) => CityLooks.WhiteFeather, null, false);
         HomeParts.Jar(r, G(SpringAt.x + 1.45f, SpringAt.y + 1.1f), 0.46f, 0.62f, CityLooks.OldPlait, 403);
         HomeParts.Jar(r, G(SpringAt.x + 1.0f, SpringAt.y + 1.55f), 0.36f, 0.46f, CityLooks.GourdSkin, 404);
         for (int k = 0; k < 7; k++) HomeParts.Fern(r, G(SpringAt.x, SpringAt.y) + HomeParts.Way(120f + 22f * k) * 1.55f, 0.5f + 0.25f * U(k, 8501), 405 + k);
