@@ -5,7 +5,7 @@ public static class LampLight
 {
     public const float Bright = 2.6f, Reach = 12f, ConeWide = 150f, ConeWhole = 96f, AimAhead = 1.35f, AimAcross = 0.75f, AimDown = 1.25f;
     public const float GlareWhole = 14f, FeltNear = 0.35f, Glares = 0.32f;
-    public const float Candles = 3f, DarkEye = 2e-7f, PointFrom = 60f, PointWide = 0.0034f, Faintest = 0.35f, BrightAt = 400f;
+    public const float Candles = 3f, DarkEye = 2e-7f, PointFrom = 60f, PointWide = 0.012f, Faintest = 0.35f, BrightAt = 400f;
     public const float ShadowFrom = 0.16f;
     public const int ShadowDetail = 1;
 

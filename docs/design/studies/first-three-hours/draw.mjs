@@ -1,4 +1,4 @@
-// Draws the storyboard of the first three hours (storyboard.mjs): `node docs/design/studies/first-three-hours/draw.mjs <folder> [--only 1,12] [--part 0/2] [--size 1280x720] [--first-day-waits] [--hours hours.json (each picture's hour, by its number)] [--dark-nights]`, each picture by its bench at the voyage's own second, place and hour, under the seed's own sky; the village's light is measured from that sky.
+// Draws the storyboard of the first three hours (storyboard.mjs): `node docs/design/studies/first-three-hours/draw.mjs <folder> [--only 1,12] [--part 0/2] [--size 1280x720] [--first-day-waits] [--hours hours.json (each picture's hour, by its number)] [--dark-nights] [--night-at-sea (all of docs/design/studies/a-night-at-sea: the eye used to the dark, the lamp on the pole from the first evening on, home's great lamp over the sea)]`, each picture by its bench at the voyage's own second, place and hour, under the seed's own sky; the village's light is measured from that sky.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -9,7 +9,10 @@ import { skyAndLand } from '../../../../tools/ashore-bench/lib.mjs';
 import { story, waiting } from './storyboard.mjs';
 
 process.env.BENCH_AS_PLAYED = '1';
-const nights = process.argv.includes('--dark-nights') ? ['--dark-nights', 1] : [];
+const atSea = process.argv.includes('--night-at-sea'), nights = process.argv.includes('--dark-nights') || atSea ? ['--dark-nights', 1] : [];
+if (atSea) process.env.BENCH_NIGHT_EYE = '1';
+const stars = process.argv.includes('--many-stars') || atSea ? ['--many-stars'] : [], LampFrom = 17, homesLamp = { at: [122, 305], high: 25.5, kind: 'fire' }, night = (hour) => hour > 17.6 || hour < 6.4;
+const ownHands = { own: true, dye: 0, hips: [0.36, 0.36, -1.62], yaw: 0, lean: 8, left: [0.03, 0.5, -1.25], right: [0.5, 0.55, -1.1], footLeft: [0.2, 0.02, -1.0], footRight: [0.52, 0.02, -0.98] };
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..'), Side = 1280;
 const shown = (v) => Math.max(0, Math.min(1, v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
 const bench = (which, args, env = {}) => execFileSync(process.execPath, [join(root, `tools/${which}/bench.mjs`), ...args.map(String)], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26, env: { ...process.env, ...env } });
@@ -39,15 +42,16 @@ export function villageLight(s) {
 
 function drawCay(s, out, size) {
   const [along, inland, up, face, pitch, fov] = s.stood;
-  return bench('sea-bench', ['draw', '--beach', 'cay', '--along', along, '--inland', inland, '--up', up, '--face', face, '--pitch', pitch, '--fov', fov, '--stage', s.stage, '--world', s.world, '--hour', s.hour, '--breeze', 1, '--wind-to', 215, '--set', '_BeachLook=1', '--foam-seconds', 6, ...nights, '--size', size, '--out', out]);
+  return bench('sea-bench', ['draw', '--beach', 'cay', '--along', along, '--inland', inland, '--up', up, '--face', face, '--pitch', pitch, '--fov', fov, '--stage', s.stage, '--world', s.world, '--hour', s.hour, '--breeze', 1, '--wind-to', 215, '--set', '_BeachLook=1', '--foam-seconds', 6, ...nights, ...stars, '--size', size, '--out', out]);
 }
 
 function drawRaft(s, out, size, folder) {
   const turn = ((s.look.bearing - s.heading) * Math.PI) / 180, far = 5, at = [s.eye[0] + far * Math.sin(turn), s.eye[1] + far * Math.tan((s.look.pitch * Math.PI) / 180), s.eye[2] + far * Math.cos(turn)];
   const file = join(folder, `${s.name}.craft.json`);
-  writeFileSync(file, JSON.stringify({ boat: 'raft', heading: s.heading, speed: s.speed ?? 2.8, hour: String(s.hour), world: String(s.world), weather: '', fov: s.fov ?? 70, eye: s.eye, at, people: s.people, raft: { steps: s.steps, days: Math.max(1, Math.round(s.world / 1200)), boom: s.look.aft ? 60 : 74, fill: 0.75, mark: 0 }, more: { spray: '1' } }));
+  const lamp = atSea && s.minute > LampFrom && night(s.hour), helm = !s.look.aft && !s.look.fore;
+  writeFileSync(file, JSON.stringify({ boat: 'raft', heading: s.heading, speed: s.speed ?? 2.8, hour: String(s.hour), world: String(s.world), weather: '', fov: s.fov ?? 70, eye: s.eye, at, people: lamp && helm ? [...s.people, ownHands] : s.people, ...(atSea && night(s.hour) && { lights: [homesLamp] }), ...(lamp && { lamp: 1, swing: [7, -4] }), raft: { ...(lamp && { lamp: 1 }), steps: s.steps, days: Math.max(1, Math.round(s.world / 1200)), boom: s.look.aft ? 60 : 74, fill: 0.75, mark: 0 }, more: { spray: '1' } }));
   const met = s.met ? ['--crossing', s.met, '--crossing-bearing', s.look.bearing - 12, '--crossing-metres', s.metres] : [];
-  return bench('sea-bench', ['draw', '--craft', file, '--x', s.at[0], '--z', s.at[1], '--world', s.world, '--hour', s.hour, '--size', size, '--foam-seconds', 8, ...nights, ...(s.isles ? ['--isles', s.isles] : []), ...met, ...(s.breeze ? ['--breeze', 1, '--wind-to', 215] : []), ...(s.gust === undefined ? [] : ['--gust', s.gust]), '--out', out]);
+  return bench('sea-bench', ['draw', '--craft', file, '--x', s.at[0], '--z', s.at[1], '--world', s.world, '--hour', s.hour, '--size', size, '--foam-seconds', 8, ...nights, ...stars, ...(s.isles ? ['--isles', s.isles] : []), ...met, ...(s.breeze ? ['--breeze', 1, '--wind-to', 215] : []), ...(s.gust === undefined ? [] : ['--gust', s.gust]), '--out', out]);
 }
 
 function drawVillage(s, out, size, folder) {

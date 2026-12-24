@@ -570,6 +570,7 @@
     <Compile Include="$(Game)Sea/SeaDrift.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/FoamTorn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaGlow.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/OverTheSeas.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaLooks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/UnderTeal.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/UnderwaterClear.cs" Link="Game/%(Filename)%(Extension)" />

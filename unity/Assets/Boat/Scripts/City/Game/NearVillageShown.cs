@@ -255,6 +255,7 @@ public sealed class NearVillageShown : MonoBehaviour
         Lid(covered);
         bool lit = home.Lit;
         fireLight.enabled = lit;
+        Afar(home, lit);
         foreach (var ps in new[] { flames, licks })
         {
             bool open = lit && covered < 0.5f;
@@ -273,6 +274,16 @@ public sealed class NearVillageShown : MonoBehaviour
         fireLight.intensity = glow * FireSize * how.bright * VillageLights.Flicker((float)(GameClock.Now % 1000.0), 5);
         FireLights.Hold(FireLights.VillageFire, fireLight.transform.position, how.reach * Mathf.Sqrt(FireSize), fireLight.color, glow * FireSize * how.bright, how.wide);
         FireLights.ShadowFrom(FireLights.VillageFire, fireLight);
+    }
+
+    FireAfar afar;
+
+    void Afar(Village home, bool lit)
+    {
+        if (!DarkNights.Switched || Camera.main == null || SkyInScene.Handed.InScene is not { } sky) return;
+        var fire = transform.position + made.fire;
+        if (afar == null) afar = FireAfar.Hang(transform, fire, home.FlameMaterial);
+        afar.Show(lit, fire, Camera.main.transform, sky, (float)(GameClock.Now % 1000.0));
     }
 
     void Lid(float covered)

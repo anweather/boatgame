@@ -45,18 +45,25 @@ export function lampOf(craft, g, lifted) {
 
 const through = (metres, seen) => Math.exp((-3 * metres) / seen);
 
-export function pointsOf(craft, lamp, eye, seen = 24000) {
+export function overTheSeas(eyeHigh, lightHigh, metres, seas, radius = 2e6) {
+  const rule = text('Sea/OverTheSeas.cs'), from = Math.min(number(rule, 'CrestsFrom') / metres, 1), bend = (metres * metres) / (2 * radius), soft = number(rule, 'Soft');
+  if (from >= 1) return 1;
+  const t = Math.min(1, Math.max(from, 0.5 - (lightHigh - eyeHigh) / (2 * bend)));
+  return eased(-soft, soft, eyeHigh + (lightHigh - eyeHigh) * t - bend * t * (1 - t) - seas * number(rule, 'CrestShare'));
+}
+
+export function pointsOf(craft, lamp, eye, seas = 0, seen = 24000) {
   const l = lampLight(), all = (craft.lights ?? []).map((p) => {
-    const at = p.at ? [p.at[0], p.high, p.at[1]] : [eye[0] + p.metres * Math.sin(p.bearing * rad), p.high, eye[2] + p.metres * Math.cos(p.bearing * rad)], far = Math.hypot(...minus(at, eye)), air = through(far, seen);
-    if (p.kind === 'fire') return { at, wide: Math.max(1.2, far * 0.0025), light: linear([1, 0.55, 0.2]).map((c) => c * air) };
+    const at = p.at ? [p.at[0], p.high, p.at[1]] : [eye[0] + p.metres * Math.sin(p.bearing * rad), p.high, eye[2] + p.metres * Math.cos(p.bearing * rad)], far = Math.hypot(...minus(at, eye)), air = through(far, seen), share = overTheSeas(eye[1], p.high, far, seas);
+    if (p.kind === 'fire') return { at, wide: Math.max(1.2, far * number(text('Land/VillageLights.cs'), 'WideInTheDark')), light: linear([1, 0.55, 0.2]).map((c) => c * air * share) };
     const over = (l.candles * air) / (far * far) / l.darkEye, bright = over < 1 ? 0 : l.faintest + (1 - l.faintest) * Math.min(1, Math.log10(over) / Math.log10(l.brightAt));
-    return { at, wide: Math.max(0.55, far * l.pointWide), light: linear([1, 0.74, 0.4]).map((c) => c * 0.85 * bright) };
+    return { at, wide: Math.max(0.55, far * l.pointWide), light: linear([1, 0.74, 0.4]).map((c) => c * 0.85 * bright * share) };
   });
   return lamp ? [...all, { at: lamp.at, wide: 0.55, light: linear([1, 0.74, 0.4]).map((c) => c * 0.85), before: 0.1 }] : all;
 }
 
-export function drawnLights(seq, reflects, g, craft, lamp, view) {
-  const eye = g._WorldSpaceCameraPos.slice(0, 3), corners = [], order = [], points = pointsOf(craft, lamp, eye).filter((p) => Math.max(...p.light) > 0);
+export function drawnLights(seq, reflects, g, craft, lamp, seas) {
+  const eye = g._WorldSpaceCameraPos.slice(0, 3), corners = [], order = [], points = pointsOf(craft, lamp, eye, seas).filter((p) => Math.max(...p.light) > 0);
   if (!points.length) return;
   points.forEach((p, k) => {
     const to = unit(minus(p.at, eye)), right = unit([to[2], 0, -to[0]]), up = [to[1] * right[2] - to[2] * right[1], to[2] * right[0] - to[0] * right[2], to[0] * right[1] - to[1] * right[0]], at = p.at.map((x, i) => x - to[i] * (p.before ?? 0));
