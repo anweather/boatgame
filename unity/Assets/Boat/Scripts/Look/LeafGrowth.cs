@@ -90,6 +90,7 @@ public static class LeafGrowth
         IslandPlant.Pandanus or IslandPlant.DwarfWillow or IslandPlant.BrushTree or IslandPlant.RustScrub or IslandPlant.HideWeed => (Stiff, 0f, false),
         IslandPlant.TeaBush => (Stiff, Waxy, false),
         IslandPlant.Bamboo or IslandPlant.BambooStand or IslandPlant.SwordGrass or IslandPlant.LilacGrass or IslandPlant.DuneGrass => (Blade, 0f, false),
+        IslandPlant.WallFern => (Fern, 0f, false),
         IslandPlant.WoodFern => (Fern, 0f, false),
         IslandPlant.Ginger or IslandPlant.RedGinger or IslandPlant.VergeFlower or IslandPlant.RingFlower or IslandPlant.Fireweed or IslandPlant.Banana or IslandPlant.AirKelp => (Broad, 0f, false),
         IslandPlant.DatePalm => (Frond, Waxy, false),

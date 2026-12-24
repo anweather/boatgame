@@ -42,6 +42,11 @@ public static class Program
             Film.Found(args.Skip(1).Select(int.Parse));
             return 0;
         }
+        GorgeSwitch.On = args.Contains("--gorge");
+        GorgesAnswered.Fill();
+        CliffsAnswered.Fill();
+        BrokenCliffsStep.On = args.Contains("--cliffs");
+        BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
         var folder = args[1];
         Directory.CreateDirectory(folder);
         int seed = int.Parse(args[2]);

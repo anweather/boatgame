@@ -99,6 +99,7 @@ public static class CommandLine
         new("-glow-held", "world", "off: a glow on the mast in each lit spell of the clock, each its own sign", "#1343"),
         new("-gust-spares-lowered", "land", "1: on"),
         new("-home-planted", "landplan", "off: home's hill and woods planted as before"),
+        new("-worn-gorges", "landplan", "off: a made island's gorge is the straight cut of the height map, with no bridge, pool or cave (#203)"),
         new("-new-home", "islandmaker", "off: nobody raises a new home on the Evening Door (with -evening-door-rock)"),
         new("-new-home-bare", "islandmaker", "off: with -new-home-day, the crew has brought timber"),
         new("-new-home-day", "islandmaker", "unset: nobody has landed as the game starts (a number after it, 14: the village so many days ashore)"),

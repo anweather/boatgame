@@ -107,10 +107,12 @@ public partial class Sailor
         float dt = GameClock.StepAtMost(0.05f);
         var sea = theSea;
         bool town = TownWalk.At(at);
+        if (GorgeSwitch.On && !town) at = GorgeRaisingStep.Carried(at);
         float look = Under > 0.05f ? standHeight - 0.05f : town ? TownStride.Look : 3f;
         float ground = Ground(at, look, out var underfoot), water = -1000f;
         Vector3 flow = Vector3.zero;
         if (sea.Here) (water, flow) = sea.Sample(at);
+        if (GorgeSwitch.On && GorgeRaisingStep.Water(at, out float fresh, out var draws) && fresh > water) (water, flow) = (fresh, draws);
         float depth = water - ground;
         bool aloft = SailorSums.Aloft(at.y, ground, water, headAbove, standHeight);
         bool wasSwimming = Swimming;

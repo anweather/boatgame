@@ -341,6 +341,16 @@ public sealed class IslandShape
 
     public float Natural(Vector2 p) => Natural(p, out _, out _);
 
+    public float WithoutRivers(Vector2 p)
+    {
+        float h = Natural(p, out _, out bool lake), own = h;
+        foreach (var w in works) h = w.Apply(p, h);
+        if (lake && own > 0f && h <= own) return own;
+        h = banks.Apply(p, h);
+        foreach (var w in ways) h = w.Apply(p, h);
+        return beds.Apply(p, h);
+    }
+
     public float Natural(Vector2 p, out float inland, out bool lake)
     {
         float own = OwnNatural(p, out inland, out lake);

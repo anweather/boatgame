@@ -185,6 +185,13 @@ public class WorldSound : MonoBehaviour
             foreach (var plan in nearFalls) if (plan.tall != null) fallsOf = plan.tall;
         }
         float k = 1f - Mathf.Exp(-GameClock.Step / 0.3f);
+        if (fallsOf == null && GorgeHeard.Nearest(ear, FallsFar, out var foot))
+        {
+            falls.source.transform.position = foot + Vector3.up * 3f;
+            falls.source.volume = Mathf.Lerp(falls.source.volume, FallsLevel, k);
+            stream.source.volume = Mathf.Lerp(stream.source.volume, 0f, k);
+            return;
+        }
         if (fallsOf == null)
         {
             falls.source.volume = Mathf.Lerp(falls.source.volume, 0f, k);
