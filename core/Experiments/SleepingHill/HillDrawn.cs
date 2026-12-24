@@ -28,6 +28,9 @@ public sealed partial class HillDrawn
         Grounds();
         Tarn();
         Falls();
+        if (flat.magnitude > hill.reach + 3200f) return;
+        FarCrowns();
+        Gulls();
         if (flat.magnitude > hill.reach + 2500f) return;
         Grows();
         Caves();
@@ -73,7 +76,7 @@ public sealed partial class HillDrawn
         float slope = hill.Slope(p, 7f), stony = SleepingHill.Eased(0.7f, 1.5f, slope);
         h += stony * (step < 4f ? 1.6f : 3f) * hill.Rough(p, step < 4f ? 8f : 34f, 3, 111) * SleepingHill.Eased(2f, 20f, h);
         if (step < 1f) h += 0.1f * hill.Rough(p, 1.7f, 2, 113) * SleepingHill.Eased(0.6f, 2f, h);
-        if (step > 4f) h += Woods(hill, p, h, slope) * (6f + 2.6f * hill.Grain(p, 17f, 115) + 2f * hill.Grain(p, 8f, 116));
+        if (step > 4f) h += Woods(hill, p, h, slope) * (4.6f + 1.6f * hill.Grain(p, 8f, 116));
         return h;
     }
 
@@ -131,14 +134,14 @@ public sealed partial class HillDrawn
         {
             var out_ = new Vector3(to.x - from.x, 0f, to.z - from.z).normalized;
             var side = new Vector3(-out_.z, 0f, out_.x);
-            const int Parts = 24;
+            const int Parts = 48;
             int first = vertices.Count / 8;
             for (int k = 0; k <= Parts; k++)
             {
                 float t = k / (float)Parts;
                 var p = Vector3.Lerp(from, to, t);
-                p.y = Mathf.Max(hill.Height(new Vector2(p.x, p.z)), Mathf.Lerp(from.y, to.y, t)) + 1f;
-                foreach (float s in new[] { -1f, 1f }) Vertex(p + out_ * 4f + side * s * Mathf.Lerp(3f, 8f, t), out_, Packed(new Color(0.72f, 0.75f, 0.76f)), Plain);
+                p.y = hill.Height(new Vector2(p.x, p.z)) + 2f;
+                foreach (float s in new[] { -1f, 1f }) Vertex(p + out_ * 4f + side * s * Mathf.Lerp(1.5f, 4f, t), out_, Packed(new Color(0.72f, 0.75f, 0.76f)), Plain);
             }
             for (int k = 0; k < Parts; k++)
             {
@@ -173,6 +176,70 @@ public sealed partial class HillDrawn
             Vertex(foot + new Vector3(v.x * c + v.z * n, v.y, v.z * c - v.x * n) * high, new Vector3(m.x * c + m.z * n, m.y, m.z * c - m.x * n), Packed(new Color(col.r * tint.r, col.g * tint.g, col.b * tint.b)), s.leaf[k] ? Leaf : Plain);
         }
         foreach (int t in s.tris) triangles.Add((uint)(first + t));
+    }
+
+    bool Ahead(Vector2 p, float within) => Mathf.Abs(Mathf.DeltaAngle(yaw, Mathf.Atan2(p.x - flat.x, p.y - flat.y) * Mathf.Rad2Deg)) < within;
+
+    void FarCrowns()
+    {
+        const float Apart = 6.6f, From = 600f, To = 3300f;
+        int n = Mathf.CeilToInt(To / Apart), ei = Mathf.RoundToInt(flat.x / Apart), ej = Mathf.RoundToInt(flat.y / Apart);
+        var rows = new List<(Vector3 at, float high, float tone)>[2 * n + 1];
+        Parallel.For(0, rows.Length, row =>
+        {
+            var found = rows[row] = new List<(Vector3, float, float)>();
+            int j = ej - n + row;
+            for (int i = ei - n; i <= ei + n; i++)
+            {
+                float U(int k) => Shaping.Unit(i, j, 1300 + k);
+                var p = new Vector2(i + 0.8f * U(0), j + 0.8f * U(1)) * Apart;
+                float off = (p - flat).magnitude;
+                if (off < From || off > To || !Ahead(p, 62f)) continue;
+                float h = hill.Height(p);
+                if (h < 3f || U(2) > Woods(hill, p, h, hill.Slope(p, 7f)) * 0.95f) continue;
+                found.Add((new Vector3(p.x, h, p.y), Mathf.Lerp(3.6f, 8.2f, U(4)) * (1f - 0.35f * h / hill.peak), 0.62f + 0.4f * U(5)));
+            }
+        });
+        foreach (var row in rows)
+            foreach (var (at, high, tone) in row)
+            {
+                float a = Packed(new Color(0.05f, 0.075f, 0.026f) * tone), wide = high * 0.48f;
+                int first = Vertex(at + Vector3.up * high, Vector3.up, a, Leaf);
+                for (int k = 0; k < 5; k++)
+                {
+                    float turn = k * 1.2566f + tone * 9f;
+                    var way = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn));
+                    Vertex(at + way * wide + Vector3.up * high * 0.55f, (way + Vector3.up * 0.4f).normalized, a, Leaf);
+                }
+                int foot = Vertex(at, Vector3.down, a, Leaf);
+                for (int k = 0; k < 5; k++)
+                {
+                    Face(first, first + 1 + (k + 1) % 5, first + 1 + k);
+                    Face(foot, first + 1 + k, first + 1 + (k + 1) % 5);
+                }
+            }
+    }
+
+    void Gulls()
+    {
+        for (int k = 0; k < 90; k++)
+        {
+            float U(int n) => Shaping.Unit(k, 77, 1400 + n);
+            float off = Mathf.Lerp(90f, 620f, U(0) * U(0)), turn = (yaw + Mathf.Lerp(-42f, 42f, U(1))) * Mathf.Deg2Rad, up = Mathf.Lerp(6f, 0.34f * off + 14f, U(2)), heads = U(3) * 6.283f, lifts = Mathf.Lerp(-0.12f, 0.3f, U(4));
+            var at = new Vector3(eye.x + Mathf.Sin(turn) * off, 0f, eye.z + Mathf.Cos(turn) * off);
+            at.y = Mathf.Max(0f, hill.Height(new Vector2(at.x, at.z))) + up;
+            Vector3 along = new(Mathf.Sin(heads), 0f, Mathf.Cos(heads)), aside = new(along.z, 0f, -along.x);
+            float a = Packed(new Color(0.62f, 0.63f, 0.64f));
+            foreach (float s in new[] { -1f, 1f })
+            {
+                var tip = at + aside * 0.62f * s + Vector3.up * lifts - along * 0.1f;
+                int first = Vertex(at + along * 0.2f, Vector3.up, a, Plain);
+                Vertex(tip, Vector3.up, a, Plain);
+                Vertex(at - along * 0.28f, Vector3.up, a, Plain);
+                Face(first, first + 1, first + 2);
+                Face(first, first + 2, first + 1);
+            }
+        }
     }
 
     void Grows()
@@ -228,7 +295,7 @@ public sealed partial class HillDrawn
         Raw(Path.Combine(folder, "bed.f32"), Laid(cells));
         Raw(Path.Combine(folder, "ways.f32"), Laid(ways));
         string N(float v) => v.ToString("R", CultureInfo.InvariantCulture);
-        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {triangles.Count}, \"cells\": {Cells}, \"mips\": 5, \"bed\": {Bed}, \"top\": 1200, \"corner\": [{N(-side * 0.5f)}, {N(-side * 0.5f)}], \"side\": {N(side)}, \"x\": {N(eye.x)}, \"z\": {N(eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)}, \"stone\": [0.52, 0.49, 0.42, 0.03], \"stoneDark\": [0.25, 0.235, 0.2, 1], \"fire\": [0, 3000, 0, {(hill.cape != null ? 1 : 0)}] }}\n");
+        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {triangles.Count}, \"cells\": {Cells}, \"mips\": 5, \"bed\": {Bed}, \"top\": 1200, \"corner\": [{N(-side * 0.5f)}, {N(-side * 0.5f)}], \"side\": {N(side)}, \"x\": {N(eye.x)}, \"z\": {N(eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)}, \"stone\": [0.52, 0.49, 0.42, 0.03], \"stoneDark\": [0.25, 0.235, 0.2, 4], \"fire\": [0, 3000, 0, {(hill.cape != null ? 1 : 0)}] }}\n");
     }
 
     float Steepest(Vector2 p, float slope) => Mathf.Max(slope, 0.8f * Mathf.Max(Mathf.Max(hill.Slope(p + Vector2.right * 5f, 3f), hill.Slope(p - Vector2.right * 5f, 3f)), Mathf.Max(hill.Slope(p + Vector2.up * 5f, 3f), hill.Slope(p - Vector2.up * 5f, 3f))));

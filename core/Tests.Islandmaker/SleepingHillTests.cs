@@ -42,7 +42,32 @@ public class SleepingHillTests
     }
 
     [Test]
-    public void TwoWallsStandRoundTheGreatestAndGorgesCutItsRim()
+    public void TheFirstWallBeginsNearTheShoreAndTheTopStandsSteepOverIt()
+    {
+        int near = 0, steep = 0, asked = 0;
+        for (int k = 0; k < 180; k++)
+        {
+            float a = k * 2f * Mathf.PI / 180f, shore = 0f, wall = 0f, most = 0f;
+            var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            if (way.y < -0.6f) continue;
+            asked++;
+            for (float r = great.reach; r > great.reach * 0.3f; r -= 6f)
+            {
+                float h = great.Height(great.middle + way * r);
+                if (shore <= 0f && h > 0f) shore = r;
+                if (shore <= 0f) continue;
+                if (wall <= 0f && h > 250f) wall = shore - r;
+                if (shore - r > 60f) most = Mathf.Max(most, h / (shore - r));
+            }
+            if (wall < 320f) near++;
+            if (most > 1f) steep++;
+        }
+        Assert.Greater(near, asked * 0.75f, "bearings on which one stands 250 m up within 320 m of the shore");
+        Assert.Greater(steep, asked * 0.85f, "bearings on which something stands over 45 degrees above the shore");
+    }
+
+    [Test]
+    public void WallsStandRoundTheGreatestAndGorgesCutItsRim()
     {
         int walled = 0, cut = 0, round = 180;
         for (int k = 0; k < round; k++)

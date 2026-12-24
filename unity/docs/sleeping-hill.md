@@ -22,7 +22,7 @@ In play the menu's Debug page goes to the beach, the cove, the hole in the hill 
 1. **The log.** `SLEEPING HILL the city's hill at …` says where. `… hills placed in … s`: 2.2 s here with the made islands on, on the main thread **before the scene loads**. If it is felt, hand it to a worker.
 2. **The same without the switch:** `node tools/check/golden.mjs compare`. No view may move.
 3. **From the sea,** 8 km off and nearer: does the far shape give way to the near one without a jump? The near one takes over some 3 km from its middle, so near the shore of its long side.
-4. **The beach, then the back.** Its ground is a grid of 6 m: look for steps in the two great walls, 240 and 320 m high. The game's broken cliffs (`-broken-cliffs`) may try to break its walls; if the cape's walls look torn, that is why.
+4. **The beach, then the back.** Its ground is a grid of 6 m: look for steps in the great walls, 200 to over 500 m high, the first some 160 m from the shore. The game's broken cliffs (`-broken-cliffs`) may try to break its walls; if the cape's walls look torn, that is why.
 5. **The hole in the hill** (the Debug row). Stand on the ledge and look down: the shaft, then the town's lamps. Walk round it: is the edge where the eye sees it?
 6. **The sea cave from a boat.** Row in. The rock of the cliff must meet the cave's rock with no sky between.
 7. **Walk or drift in** and watch the frame's time: from the dive, and from the river's first bend, the island and the sea are no longer drawn (`ShutIn`). Come out: are they back before one sees the day?

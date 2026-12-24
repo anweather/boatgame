@@ -43,9 +43,10 @@ public sealed partial class SleepingHill
 {
     public const float Bed = 34f, BeachHigh = 0.35f, BeachRise = 0.05f, SeaBed = -34f, Bucket = 160f, LakeRim = 46f;
 
-    public const float FootWall = 0.235f, FootWallTop = 0.262f, HeadWall = 0.4f, HeadWallTop = 0.43f;
-    static readonly float[] Shares = { 0f, 0.05f, 0.13f, FootWall, FootWallTop, 0.31f, HeadWall, HeadWallTop, 0.5f, 0.62f, 2f };
-    static readonly float[] Heights = { 0f, 0.04f, 0.12f, 0.27f, 0.5f, 0.535f, 0.64f, 0.945f, 0.98f, 1f, 1f };
+    public const float WallFrom = 158f, FootHigh = 46f;
+    static readonly float[] FromShore = { 0f, 40f, WallFrom, 200f, 340f, 376f, 470f, 512f, 640f, 800f, 4000f };
+    static readonly float[] Heights = { 0f, 0.012f, 0.05f, 0.35f, 0.43f, 0.65f, 0.7f, 0.95f, 0.98f, 1f, 1f };
+    static readonly float[] Sheer = { 0f, 0.012f, 0.05f, 0.56f, 0.6f, 0.63f, 0.66f, 0.95f, 0.98f, 1f, 1f };
 
     public readonly int seed;
     public readonly HillSize size;
@@ -59,7 +60,7 @@ public sealed partial class SleepingHill
     public readonly List<HillSpring> springs = new();
     public readonly List<(Vector3 from, Vector3 to)> falls = new();
     readonly Dictionary<long, List<int>> near = new(), nearValleys = new();
-    readonly float cos, sin, head;
+    readonly float cos, sin, head, drawn;
     readonly Vector2 fell;
 
     public SleepingHill(int seed, HillSize size)
@@ -74,6 +75,7 @@ public sealed partial class SleepingHill
             HillSize.Middle => (Mathf.Lerp(1560f, 1850f, share), Mathf.Lerp(1110f, 1240f, U(2)), Mathf.Lerp(520f, 600f, U(3))),
             _ => (Mathf.Lerp(1020f, 1220f, share), Mathf.Lerp(850f, 930f, U(2)), Mathf.Lerp(350f, 420f, U(3))),
         };
+        drawn = great ? 1f : size == HillSize.Middle ? 0.8f : 0.6f;
         turn = great ? 0.06f : (U(4) - 0.5f) * Mathf.PI;
         head = U(5) < 0.5f ? -1f : 1f;
         fell = new Vector2(-head * 0.8f, U(11) < 0.5f && !great ? -0.6f : 0.6f);
@@ -173,14 +175,14 @@ public sealed partial class SleepingHill
         return cape == null ? share : cape.Cliffs(p, share);
     }
 
-    static float Profile(float u)
+    static float Profile(float off, float[] heights)
     {
         int k = 1;
-        while (k < Shares.Length - 1 && u > Shares[k]) k++;
-        float from = Shares[k - 1], to = Shares[k], t = Mathf.Clamp01((u - from) / (to - from));
-        float Slope(int i) => i <= 0 ? 1f : i >= Shares.Length - 1 ? 0f : Lesser((Heights[i] - Heights[i - 1]) / (Shares[i] - Shares[i - 1]), (Heights[i + 1] - Heights[i]) / (Shares[i + 1] - Shares[i]));
+        while (k < FromShore.Length - 1 && off > FromShore[k]) k++;
+        float from = FromShore[k - 1], to = FromShore[k], t = Mathf.Clamp01((off - from) / (to - from));
+        float Slope(int i) => i <= 0 ? heights[1] / FromShore[1] : i >= FromShore.Length - 1 ? 0f : Lesser((heights[i] - heights[i - 1]) / (FromShore[i] - FromShore[i - 1]), (heights[i + 1] - heights[i]) / (FromShore[i + 1] - FromShore[i]));
         float a = Slope(k - 1) * (to - from), b = Slope(k) * (to - from), t2 = t * t, t3 = t2 * t;
-        return Heights[k - 1] * (2f * t3 - 3f * t2 + 1f) + a * (t3 - 2f * t2 + t) + Heights[k] * (3f * t2 - 2f * t3) + b * (t3 - t2);
+        return heights[k - 1] * (2f * t3 - 3f * t2 + 1f) + a * (t3 - 2f * t2 + t) + heights[k] * (3f * t2 - 2f * t3) + b * (t3 - t2);
     }
 
     static float Lesser(float a, float b) => a + b <= 0f ? 0f : 2f * a * b / (a + b);
@@ -191,19 +193,24 @@ public sealed partial class SleepingHill
         if (inland <= 0f) return inland;
         var q = Straight(p);
         float own = cape == null || !cape.Near(p) ? inland : Mathf.Max(0f, Mathf.Min(inland, OwnInland(p)));
-        float u = own / (halfWide * 0.86f) + (0.03f * Grain(p, 620f, 31) + 0.012f * Grain(p, 170f, 37) + 0.004f * Grain(p, 48f, 38)) * Eased(0.05f, 0.2f, own / halfWide);
-        float lies = q.x / halfLong * head, back = 1f + 0.03f * Eased(0.2f, 0.5f, lies) - 0.025f * Eased(-0.1f, -0.6f, lies), foot = Eased(0.03f, 0.16f, u), top = Eased(HeadWallTop, 0.6f, u);
-        float walls = Profile(Mathf.Max(0f, u - Gorge(q, own, u))), rubble = Mathf.Lerp(0.18f, 1f, Eased(0.17f, 0.62f, u)) + 0.02f * Grain(p, 60f, 40) + 0.03f * Grain(p, 150f, 41);
-        float h = peak * back * Mathf.Lerp(walls, Mathf.Min(walls + 0.06f, rubble), Eased(0.8f, 0.97f, Vector2.Dot(q.normalized, fell)) * Eased(0.14f, 0.24f, u) * (1f - Eased(0.46f, 0.6f, u)));
+        float off = own + (40f * Grain(p, 620f, 31) + 16f * Grain(p, 170f, 37) + 6f * Grain(p, 48f, 38)) * Eased(60f, 260f, own);
+        off = Mathf.Min(off, WallFrom) + Mathf.Max(0f, off - WallFrom) / drawn;
+        float lies = q.x / halfLong * head, back = 1f + 0.03f * Eased(0.2f, 0.5f, lies) - 0.025f * Eased(-0.1f, -0.6f, lies), foot = Eased(40f, 220f, off), top = Eased(512f, 800f, off);
+        var round = q / Mathf.Max(Round(q), 0.3f);
+        float cut = Mathf.Max(0f, off - Gorge(q, own, off)), sheer = Eased(-0.3f, 0.35f, Grain(round, 1250f, 45)), fans = Eased(0.12f, 0.5f, Grain(round, 520f, 46));
+        float walls = Mathf.Lerp(Profile(cut, Heights), Profile(cut, Sheer), sheer), rubble = Mathf.Lerp(0.05f, 1f, Eased(120f, 800f, off)) + 0.02f * Grain(p, 60f, 40) + 0.03f * Grain(p, 150f, 41);
+        float h = peak * back * Mathf.Lerp(walls, Mathf.Min(walls + 0.06f, rubble), Eased(0.8f, 0.97f, Vector2.Dot(q.normalized, fell)) * Eased(140f, 260f, off) * (1f - Eased(560f, 780f, off)));
+        h = Mathf.Max(h, FootHigh * Mathf.Clamp01(off / WallFrom));
+        h = Mathf.Max(h, fans * Mathf.Min(0.2f * peak, 0.78f * Mathf.Max(0f, off - 40f)));
         h += 6f * Grain(p, 260f, 35) * top + 5f * Grain(p, 88f, 36) * foot;
         return h;
     }
 
-    float Gorge(Vector2 q, float own, float u)
+    float Gorge(Vector2 q, float own, float off)
     {
         var way = q / Mathf.Max(Round(q), 0.3f);
         float ribs = Mathf.Abs(Grain(way.x / 900f + own / 2600f, way.y / 900f - own / 3100f, 33));
-        return 0.24f * (1f - Eased(0.01f, 0.085f, ribs)) * Eased(-0.25f, 0.15f, Grain(way.x / 1500f, way.y / 1500f, 39)) * Eased(0.16f, 0.3f, u) * (1f - Eased(0.5f, 0.74f, u));
+        return 330f * (1f - Eased(0.01f, 0.085f, ribs)) * Eased(-0.25f, 0.15f, Grain(way.x / 1500f, way.y / 1500f, 39)) * Eased(150f, 330f, off) * (1f - Eased(620f, 960f, off));
     }
 
     public float Stepped(Vector2 p, float h, float inland)

@@ -1,7 +1,7 @@
 {
   "lights": {
-    "morning": { "hour": 7.6, "weather": "humidity=0.4,wind=2" },
-    "noon": { "hour": 12, "weather": "humidity=0.5,wind=2.5" },
+    "morning": { "hour": 7.6, "weather": "humidity=0.8,wind=2" },
+    "noon": { "hour": 12, "weather": "humidity=0.8,wind=2.5" },
     "grey": { "hour": 11, "weather": "humidity=0.9,overcast=0.9,mid=0.3,wind=2.5" }
   },
   "views": [
