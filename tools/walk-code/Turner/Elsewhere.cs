@@ -158,7 +158,7 @@ public sealed partial class Writer
             var given = i.Arguments.Select(a => Expression(a.Value)).ToArray();
             var k = Kind(m.ReturnType);
             if (k is not (SpecialType.System_Double or SpecialType.System_Single or SpecialType.System_Int32)) return Say(i, m.ToDisplayString());
-            string call = name == "Ceiling" ? $"Math.ceil({given[0]})" : name == "Round" && given.Length == 1 ? $"$round({given[0]})" : name == "Log" && given.Length == 1 ? $"Math.log({given[0]})" : sums.Contains(name) ? $"Math.{char.ToLowerInvariant(name[0])}{name[1..]}({string.Join(", ", given)})" : null;
+            string call = name == "Ceiling" ? $"Math.ceil({given[0]})" : name == "Round" && given.Length == 1 ? $"$round({given[0]})" : name == "Log" && given.Length == 1 ? $"Math.log({given[0]})" : name == "Clamp" ? $"Math.min(Math.max({given[0]}, {given[1]}), {given[2]})" : sums.Contains(name) ? $"Math.{char.ToLowerInvariant(name[0])}{name[1..]}({string.Join(", ", given)})" : null;
             if (call == null) return Say(i, m.ToDisplayString());
             return m.ContainingType.Name == "MathF" ? $"$f({call})" : call;
         }
@@ -166,8 +166,10 @@ public sealed partial class Writer
         if (whose == "System.Threading.Tasks.Task" && name == "Wait" && i.Arguments.Length == 0) return $"$result({Expression(i.Instance)})";
         if (whose == "System.Array" || whose == "System.Linq.Enumerable") return OfMany(i, m, whose == "System.Array");
         if (whose == "string" && m.IsStatic && name == "IsNullOrEmpty") return $"!{Expression(i.Arguments[0].Value)}";
+        if (whose == "System.Threading.Tasks.Parallel" && name == "For" && i.Arguments.Length == 3) return $"$turns({string.Join(", ", i.Arguments.Select(a => Expression(a.Value)))})";
         if (whose == "char" && name == "IsLetter" && i.Arguments.Length == 1) return $"$letter({Expression(i.Arguments[0].Value)})";
         if (whose == "System.Environment" && name == "GetCommandLineArgs") return "['boat']";
+        if (whose == "System.Convert" && name == "ToInt32" && i.Arguments.Length == 2) return $"$based({Expression(i.Arguments[0].Value)}, {Expression(i.Arguments[1].Value)})";
         if (whose is "float" or "double" && name is "IsNaN") return $"Number.isNaN({Expression(i.Arguments[0].Value)})";
         if (i.Instance == null) return Say(i, m.ToDisplayString());
         string at = Expression(i.Instance);
@@ -203,6 +205,7 @@ public sealed partial class Writer
             ("HashSet", "Add", _) => $"{at}.joins({by[0]})",
             ("Dictionary" or "HashSet", "Remove", "other" or "int" or "string") => $"{at}.delete({by[0]})",
             ("Dictionary" or "HashSet", "Clear", _) => $"{at}.clear()",
+            ("string", "Split", "string other") when i.Arguments[0].Value.ConstantValue is { HasValue: true, Value: string { Length: > 0 } } && i.Arguments[1].Value.ConstantValue is { HasValue: true, Value: 0 } => $"{at}.split({by[0]})",
             ("string", "Split", "char other") when i.Arguments[1].Value.ConstantValue is { HasValue: true, Value: 0 } => $"{at}.split($char({by[0]}))",
             ("string", "Split", "char other") when i.Arguments[1].Value.ConstantValue is { HasValue: true, Value: 1 } => $"{at}.split($char({by[0]})).filter((v) => v)",
             ("string", "Substring", _) => $"$sub({at}, {string.Join(", ", by)})",

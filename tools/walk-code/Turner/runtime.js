@@ -19,6 +19,7 @@ const $letter = (c) => (c < 128 ? (c >= 65 && c <= 90) || (c >= 97 && c <= 122) 
 const $lowerOne = (c) => { const l = String.fromCharCode(c).toLowerCase(); return l.length === 1 ? l.charCodeAt(0) : c; };
 const $lower = (s) => (/^[\0-\x7f]*$/.test(s) ? s.toLowerCase() : $text($chars(s).map($lowerOne)));
 const $sub = (s, from, many = s.length - from) => (from < 0 || many < 0 || from + many > s.length ? $throw('ArgumentOutOfRangeException') : s.substr(from, many));
+const $based = (s, by) => { const digits = by === 16 ? /^(0x)?[0-9a-f]+$/i : by === 10 ? /^[+-]?[0-9]+$/ : by === 8 ? /^[0-7]+$/ : /^[01]+$/; return digits.test(s) ? parseInt(s, by) | 0 : $throw('FormatException'); };
 const $removeAll = (a, gone) => { let k = 0; for (let i = 0; i < a.length; i++) if (!gone(a[i])) a[k++] = a[i]; const n = a.length - k; a.length = k; return n; };
 const $removeAt = (a, i) => { if (!(i >= 0 && i < a.length)) $throw('ArgumentOutOfRangeException'); a.splice(i, 1); };
 const $addAll = (a, b) => { const n = b.length; for (let i = 0; i < n; i++) a.push(b[i]); };

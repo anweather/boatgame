@@ -10,12 +10,19 @@ public static class EveningDoorInPlay
     static void Begin()
     {
         if (!DoorRockSwitch.On(CommandLine.Given)) return;
+        string folder = Folder;
+        var world = IslandWorld.Current;
+        world.ReadsTheEveningDoor(LowWork.First(() => HandIn(world, folder)));
+    }
+
+    static void HandIn(IslandWorld world, string folder)
+    {
         double began = GameClock.WorkerSeconds;
         try
         {
-            var rock = DoorRock.Read(Folder);
-            var isle = EveningDoorHanded.Read(Folder, rock);
-            var ground = EveningDoorHanded.HandIn(IslandWorld.Current, isle, rock);
+            var rock = DoorRock.Read(folder);
+            var isle = EveningDoorHanded.Read(folder, rock);
+            var ground = EveningDoorHanded.HandIn(world, isle, rock);
             if (NewHomeLaid.On) NewHomeLaid.HandIn(isle, ground);
             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "EVENING DOOR handed in with its rock: {0} cubes, {1} loose stones, read in {2:0.00} s", rock.cubes.Count, rock.stones.Length, GameClock.WorkerSeconds - began));
         }

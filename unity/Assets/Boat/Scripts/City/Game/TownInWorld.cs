@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 // Any place of the list in the played world (-town <place>; without it nothing here runs): the place read from its file beside the game (TownKept, Towns/<place>.town, written by the core's town-keep) on the workers before the scene loads, its isle handed to the islands' plan (TownSpots; the home village, on the home island, has its own switch, -home-village-made), the town laid on it once it is raised (TownLaid), lit by the world's hour, walked as a town (TownWalk) and whoever falls through its ground set back on it, and a row on the Debug page that puts one on its quay; -town-start begins the game there with the raft made fast. The town in the caps' own way (-cap-town, CapTownInWorld) comes first where both are asked for.
 public sealed class TownInWorld : MonoBehaviour
 {
-    public const string Flag = "-town", StartFlag = StartPlace.TownFlag, KeptIn = "Towns", Kind = ".town";
+    public const string Flag = StartPlace.Town, StartFlag = StartPlace.TownFlag, KeptIn = "Towns", Kind = ".town";
     public const int Rows = 151;
     public const float LaysMs = 5f, HurriesMs = 28f, LitEvery = 0.12f, RopeLong = 2.6f, WaitsFor = 180f, StandsFor = 0.6f, Smooth = 0.06f, SettlesFor = 12f;
 

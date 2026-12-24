@@ -110,7 +110,6 @@ Chart/KnownInSight.cs
 City/Game/AboardAlive.cs
 City/Game/AboardCost.cs
 City/Game/AshoreWay.cs
-City/Game/CapCast.cs
 City/Game/CapFolkWay.cs
 City/Game/CapTownAlive.cs
 City/Game/CapWayGround.cs
@@ -121,7 +120,6 @@ City/Game/DeckSway.cs
 City/Game/DeckWays.cs
 City/Game/FireSung.cs
 City/Game/GuestThings.cs
-City/Game/HomeCast.cs
 City/Game/HomeGuests.cs
 City/Game/HomeIslandGround.cs
 City/Game/HomeStormComes.cs
@@ -142,14 +140,12 @@ City/Game/LiveVillage.cs
 City/Game/LivingCity.cs
 City/Game/LivingTalk.cs
 City/Game/LivingVillage.cs
-City/Game/NearCast.cs
 City/Game/NearIsleGround.cs
 City/Game/NearIsleMade.cs
 City/Game/NearVillageAlive.cs
 City/Game/NewHomeAlive.cs
 City/Game/PeopleCarried.cs
 City/Game/SingersAlive.cs
-City/Game/SlipWords.cs
 City/Game/SongWay.cs
 City/Game/StiltWayGround.cs
 City/Game/StormOverHome.cs
@@ -1125,7 +1121,6 @@ People/PeopleMakeWay.cs
 People/PeopleRows.cs
 People/PersonFace.cs
 People/PersonFrame.cs
-People/PersonKin.cs
 People/PersonLaying.cs
 People/PersonLife.cs
 People/PersonMove.cs
