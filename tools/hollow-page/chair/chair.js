@@ -360,6 +360,7 @@ export class Chair {
     f.at = [body.at[0] - s * back, body.at[1], body.at[2] - c * back];
     f.yaw = rule.seated ? rule.yaw + Math.max(-0.5, Math.min(0.5, turn(rule.yaw, state.yaw))) : state.yaw;
     f.reaches = null;
+    f.mine = !state.held;
     if (rule.seated) {
       f.does('hands on the knees, on a seat', 0, 0.45);
       f.time += dt;

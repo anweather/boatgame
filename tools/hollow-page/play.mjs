@@ -35,15 +35,17 @@ export async function begun({ size = [960, 540], fine = 1, film = null, rate = 1
       w.state.keys.clear();
       w.state.blind = false;
     };
-    w.shows = () => {
+    w.shows = (once) => {
       w.state.sees = 2;
-      frame(0);
+      const { me } = w.chair, [x, y, z] = w.body.at;
+      if (once && me.head) me.head = [x, y + (w.chair.eye() ?? 1.6) + 0.04, z];
+      if (!once) frame(0);
       frame(0);
     };
   }, fine);
   if (film) mkdirSync(film, { recursive: true });
   const saves = async (to) => {
-    await page.evaluate(() => window.hollow.shows());
+    await page.evaluate((once) => window.hollow.shows(once), !!film);
     const data = await page.screenshot({ type: /jpg$/.test(to) ? 'jpeg' : 'png', ...(/jpg$/.test(to) && { quality: 88 }), timeout: 90000 });
     writeFileSync(to, data);
   }, runs = async (seconds, keys = [], turns = 0, looks = 0) => {

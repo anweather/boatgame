@@ -418,7 +418,7 @@ export class Crowd {
     all.forEach(([far, f], i) => {
       const row = this.rowOf(f);
       if (row < 0) return;
-      f.headless = !!f.head && Math.hypot(f.head[0] - eye[0], f.head[1] - 0.04 - eye[1], f.head[2] - eye[2]) < Inside + (f.headless ? 0.04 : 0);
+      f.headless = f.mine || !!f.head && Math.hypot(f.head[0] - eye[0], f.head[1] - 0.04 - eye[1], f.head[2] - eye[2]) < Inside + (f.headless ? 0.04 : 0);
       f.inView = within(seen, [f.at[0] - 1, f.at[1] - 0.5, f.at[2] - 1], [f.at[0] + 1, f.at[1] + 2.2, f.at[2] + 1]);
       if (far > nearTo && f.laidAt === row && (this.clock + i) % (far > nearTo * 2 ? 4 : 2)) n = Math.max(n, row + 1);
       else {

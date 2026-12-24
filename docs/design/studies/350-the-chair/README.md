@@ -43,18 +43,18 @@ Agents that were told nothing but the page's first words, one picture at a time 
 | 4, [film](round-4.mp4) | half: first a pale patch of daylight under the hole, then the shaft | three times, "because of the look on their face" | waited beside the chair until it was over | they get up by themselves and go ahead; the pale patch is dark; at home a hand on the heart |
 | 5, [film](round-5.mp4) | yes; "the old one's arm pointed me back" | three | "Being given the chair turned the whole thing round." Then a lamp filled half the view: it was their own | one's own body has no lamp or hood; the chair is given at the wall, and elsewhere only when time runs out |
 
-What was mended after round 5 has been played by its maker alone: [the whole of it, as it is meant](the-whole.mp4).
+What was mended after round 5 has been played by its maker alone: [the whole of it, as it is meant](the-whole.mp4), the wait before the Light cut short.
 
-**Of the face in the Light:** "tenderness, as the old one put their hands in their lap and looked up"; "eyes closed, face up, hands open. Warm."; "Face lifted, palms up. I was moved." (Players 2, 4 and 5; the first two never had the right chair.)
+**Of the face in the Light:** "tenderness, as the old one put their hands in their lap and looked up"; "eyes closed, face up, hands open. Warm."; "Face lifted, palms up. I was moved." (Rounds 2, 4 and 5; the two of round 1 never had the right chair.)
 
 **What a friend would be told:** "You carry an old person's chair into the one patch of sun a dark city gets each day, and then you keep carrying it, because the sun won't stay."
 
 ## Weak still
 
 - **The wait before the Light** is long for whoever is quick: two minutes, of which some need one. Three players doubted their place in it.
-- **No clear end.** The lids go up, people go to work, the old one takes the arm. Three of five asked whether it was over.
+- **No clear end.** The lids go up, people go to work, the old one takes the arm. Everybody in rounds 2 to 5 asked whether it was over.
 - People stand in one another at times, children above all; the old one's collar is jagged from near and hides a part of the way.
-- The chair fills the middle of the view. It is meant to (one sees less), and two players named it a nuisance.
+- The chair fills the middle of the view. It is meant to (one sees less), and two of them named it a nuisance.
 - **Two at one keyboard** was tried by its maker alone, with the page as the friend; no two people have carried it.
 - **How it runs on a real card is not known.** It was drawn here without one. Nobody has listened to it.
 
