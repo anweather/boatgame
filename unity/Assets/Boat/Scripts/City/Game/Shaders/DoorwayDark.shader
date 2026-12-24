@@ -22,7 +22,7 @@ Shader "Boat/DoorwayDark"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fragment _ AIR_LOOKS
-            #pragma multi_compile_fog
+            #pragma dynamic_branch _ FOG_EXP FOG_EXP2
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "../../../Air/Shaders/AiredLit.hlsl"

@@ -72,7 +72,7 @@ Shader "Boat/Sail"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ DEBUG_DISPLAY
             #pragma multi_compile _ LOD_FADE_CROSSFADE
-            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+            #pragma dynamic_branch _ FOG_EXP FOG_EXP2
             #pragma multi_compile_instancing
 
             #include "../../World/Shaders/LeafShadow.hlsl"

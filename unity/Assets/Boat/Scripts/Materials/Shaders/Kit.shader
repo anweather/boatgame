@@ -131,7 +131,7 @@ Shader "Boat/Kit"
 
             #pragma multi_compile _ LOD_FADE_CROSSFADE
             #pragma multi_compile_fragment _ DEBUG_DISPLAY
-            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+            #pragma dynamic_branch _ FOG_EXP FOG_EXP2
 
             #pragma multi_compile_instancing
             #pragma instancing_options renderinglayer

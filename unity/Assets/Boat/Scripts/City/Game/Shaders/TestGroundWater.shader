@@ -22,7 +22,7 @@ Shader "Boat/Test ground water"
             #pragma multi_compile_fragment _ AIR_LOOKS
             #define _MAIN_LIGHT_SHADOWS_CASCADE 1
             #define _SHADOWS_SOFT 1
-            #pragma multi_compile_fog
+            #pragma dynamic_branch _ FOG_EXP FOG_EXP2
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../../Air/Shaders/AiredLit.hlsl"
