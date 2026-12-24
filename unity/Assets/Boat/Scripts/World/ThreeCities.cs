@@ -8,7 +8,7 @@ public static class ThreeCities
 
     public static readonly (string flag, string[] words)[] All =
     {
-        (AboveTheClouds, new[] { "-town", "peak-hanging", "-town-start", "-hold-the-rope" }),
+        (AboveTheClouds, new[] { "-town", "peak-hanging", "-town-start", "-hold-the-rope", InTheCity }),
         (InTheCave, new[] { "-hollow", "-hollow-ways", InTheCity, "-the-chair", InTheCity }),
         (UnderTheSea, new[] { "-the-deep", "-the-deep-start", "-the-third-note", InTheCity }),
     };
