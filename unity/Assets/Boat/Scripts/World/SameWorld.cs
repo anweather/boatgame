@@ -35,6 +35,10 @@ public static class SameWorld
         new("evening-door-rock", "the Evening Door"),
         new("raft-made", "the raft as a home"),
         new("ship-made", "the ship as a home"),
+        new("ship-on-the-slip", "the ship growing on the yard's slip"),
+        new("somebody-knows", "the shores somebody knows and what lies half way"),
+        new("village-animals", "the villages' animals"),
+        new("wind-shadow", "the still air behind a high island"),
         new("new-home", "the new home on the Evening Door"),
         new("everybody-aboard", "the village's voyage in the ship"),
         new("storm-over-home", "the great storm over home"),
@@ -74,7 +78,7 @@ public static class SameWorld
     {
         "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "evening-light", "fish-flick",
         "foam-torn", "fog-drifts", "leaf-light", "moon-silver", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "sound-2", "sound-3", "song", "sunset-blue", "town-nights",
-        "trodden-ground", "people-make-way", "towns-in-the-rain", "town-sound", "under-teal", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-night-lights", "no-skyline",
+        "trodden-ground", "people-make-way", "towns-in-the-rain", "town-sound", "under-teal", "under-clear", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-night-lights", "no-skyline",
         "no-small-standins", "no-tree-standins", "no-village-standins", "no-windows",
     };
 
