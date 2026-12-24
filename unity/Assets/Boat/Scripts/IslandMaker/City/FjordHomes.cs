@@ -6,7 +6,7 @@ using UnityEngine;
 // The rooms of the fjord town's homes, laid for who lives there (FjordHousehold) with what they own (FjordThings) by the rule the hulk landing's rooms are laid by (HulkRoom: each thing against a wall where it is wanted, or as near as leaves everything still reached). A long house has a hall behind its door with the ladder and the oars in it and a room to each side; a house with its gable to the street a room in front and one behind; a small one a single room. Over them is a storey of beds, or a loft under the roof come to by a ladder through its hatch, or in the lowest cottages the roof itself, open. The walls are lined with painted boards to the sill and plain ones over it, the windows are true holes with a sill, and in one of them stands the lamp that is seen from the street. Drawn only within but for that lamp.
 public sealed class FjordHomes
 {
-    public const float Lined = 0.035f, Wall = 0.07f, Way = 1.14f, WayHigh = 1.98f, HallWide = 2.6f, EntryIn = 0.5f, Slab = 0.16f, LoftLeast = 2.45f, ShelfDeep = 1.92f, ShelfUp = 2.1f;
+    public const float Lined = 0.035f, Wall = 0.07f, Way = 1.26f, WayHigh = 1.98f, HallWide = 2.6f, EntryIn = 0.5f, Slab = 0.16f, LoftLeast = 2.45f, ShelfDeep = 1.92f, ShelfUp = 2.1f;
     const float In = TimberParts.Thick + Lined + 0.015f;
 
     sealed class Part
@@ -260,7 +260,7 @@ public sealed class FjordHomes
             float edge = b.alongX ? side > 0f ? p.z0 : p.z1 : side > 0f ? p.x0 : p.x1;
             if (Mathf.Abs(edge - b.at) < 0.1f) p.from = b.Gap + b.Across * (side * 0.6f);
         }
-        return new HulkRoom(p.name, HulkInside.Box(lx, lz, hx, hz), y, high, p.from) { roof = roof, sill = Sills(y, high) };
+        return new HulkRoom(p.name, HulkInside.Box(lx, lz, hx, hz), y, high, p.from) { roof = roof, sill = Sills(y, high), walled = true };
     }
 
     Func<Vector2, float> Sills(float y, float high)
@@ -303,7 +303,9 @@ public sealed class FjordHomes
         if ((Swing < 0f ? door - low[0].x0 : low[0].x1 - door) < wide * 1.5f + 0.12f)
             foreach (var p in low.Concat(up)) p.room.Bar(new Vector2(door + Swing * wide, leaf + wide * 0.6f), Vector2.right, wide * 0.55f + 0.32f, wide * 0.6f + 0.1f);
         float from = Swing < 0f ? door - wide * 0.5f + 0.37f : door + wide * 0.5f - 0.37f - 0.66f;
-        low[0].room.entry = new KitRoom(new Vector3(from, top, leaf + EntryIn), new Vector3(from + 0.66f, top + KitRecipe.HeadRoom + 0.02f, leaf + EntryIn + 1f), true);
+        from = Mathf.Clamp(from, low[0].x0 + Wall + KitRecipe.Body + 0.03f, low[0].x1 - Wall - KitRecipe.Body - 0.03f - 0.66f);
+        low[0].room.entry = new KitRoom(new Vector3(from, top, leaf + EntryIn), new Vector3(from + 0.66f, top + KitRecipe.HeadRoom + 0.02f, leaf + EntryIn + 0.7f), true);
+        low[0].room.Leave(new Vector2(from + 0.33f, leaf + EntryIn + 0.35f), Vector2.right, 0.33f + KitRecipe.Body + 0.03f, 0.35f + KitRecipe.Body + 0.03f);
         low[0].room.Leave(new Vector2(door, z0 + 1f), Vector2.up, 0.85f, wide * 0.5f + 0.12f);
         low[0].room.Leave(new Vector2(door + Swing * wide, leaf + wide * 0.5f), Vector2.right, wide * 0.55f, wide * 0.5f + 0.1f);
         void Open(List<Part> parts, List<Between> walls)
@@ -314,7 +316,7 @@ public sealed class FjordHomes
                     {
                         var at = b.Gap + b.Across * (s * 0.5f);
                         if (at.x < p.x0 || at.x > p.x1 || at.y < p.z0 || at.y > p.z1) continue;
-                        p.room.Leave(at, b.Across, 0.45f, Way * 0.5f);
+                        p.room.Leave(at, b.Across, 0.45f, Way * 0.5f + 0.05f);
                         p.room.Use("the way through", at + b.Across * (s * 0.1f));
                     }
         }
@@ -325,6 +327,10 @@ public sealed class FjordHomes
         low[0].room.Leave(l.On(l.Long + 0.4f), l.Way, 0.4f, 0.36f);
     }
 
+    const float StowsFrom = 30f;
+
+    bool Stowed(Part p) => low.Count > 1 && p.Area > StowsFrom && (who.living is FjordLiving.Shopkeeper or FjordLiving.Fisher or FjordLiving.Lodgers);
+
     void Furnish(bool two, bool loft)
     {
         if (!Lofted) Shelves();
@@ -333,7 +339,7 @@ public sealed class FjordHomes
         float s = who.left ? -1f : 1f, wx = warm.Middle.x, wz = warm.Middle.y, half = (warm.x1 - warm.x0) * 0.5f, deep = (warm.z1 - warm.z0) * 0.5f;
         Vector2 At(Part p, float x, float z) => p.Middle + new Vector2(x * s * (p.x1 - p.x0) * 0.5f, z * (p.z1 - p.z0) * 0.5f);
         var first = who.living switch { FjordLiving.Alone or FjordLiving.SheepFarmer when poor && warm.x1 - warm.x0 > 3.4f => FjordThings.Hearth(who), _ => FjordThings.Stove(who) };
-        if (Tried(warm.room, () => warm.room.Put(first, small && gable ? At(warm, 0.95f, 0.1f) : At(warm, small ? 0.9f * U(8, 9695) - 0.35f : 0f, 1f), true, false)))
+        if (Tried(warm.room, () => warm.room.Put(first, small && gable ? At(warm, 0.95f, 0.1f) : At(warm, small && who.people < 9 ? (who.hand & 1) * 0.8f - 0.35f : 0f, 1f), true, false)))
         {
             var spot = warm.room.placed[^1];
             pipe = spot.On(first.name == "the stove" ? -0.02f : 0f, first.name == "the stove" ? 0.3f : 0.26f);
@@ -375,7 +381,7 @@ public sealed class FjordHomes
             }
         }
         var own = FjordThings.Own(who);
-        float other = tight && U(9, 9695) < 0.5f ? 1f : -1f;
+        float other = tight && who.people < 9 && who.hand > 1 ? 1f : -1f;
         bool boatBed = who.own == "a bed that is a boat", byFire = who.own is "a lamb asleep by the stove" or "a second place laid for years";
         if (boatBed) beds += 2;
         if (warm.Area < 16f)
@@ -392,12 +398,12 @@ public sealed class FjordHomes
         if (byFire) Place(warm, own, At(warm, small ? 0.3f : 0.6f, 0.9f));
         if (!byFire || tight) Place(work, own, At(work, small ? other * 0.4f : 0f, small ? 1f : -0.2f));
         if (tight && !Lofted) Beds(warm, shelved ? 1 : 9);
-        if (who.living != FjordLiving.Alone || !byFire) Place(warm, tight ? FjordThings.SmallTable(who, who.people) : FjordThings.Table(who, who.people, warm.Area > 20f ? 1.9f : 1.6f), At(warm, small ? -0.2f : -0.25f, small ? -0.1f : -0.2f), !tight, true);
+        if (who.living != FjordLiving.Alone || !byFire) Place(warm, tight ? FjordThings.SmallTable(who, who.people) : FjordThings.Table(who, who.people, warm.Area > 20f ? 1.9f : 1.6f), At(warm, small ? who.hand % 2 == 0 ? -0.2f : 0.2f : -0.25f, small ? who.hand > 1 ? -0.1f : -0.45f : -0.2f), !tight, true);
         bool one = work != warm;
         foreach (var t in Works(tight)) (_, one) = (Place(work, t, At(work, small ? other * 0.95f : 0.95f, small ? 0.2f : -0.1f + 0.9f * (number++ % 3 - 1)), one), false);
         if (small && !Lofted && !tight) Beds(warm, 9);
         if (!small && beds < who.people && !boatBed) Bedded(warm, 1);
-        float about = U(5, 9695) < 0.5f ? 1f : -1f;
+        float about = who.hand is 1 or 2 ? 1f : -1f;
         Place(warm, FjordThings.StoveBench(who), At(warm, (small ? 0.5f : -0.6f) * about, 1f), false);
         Place(warm, FjordThings.Cupboard(who), At(warm, about, small ? 0.5f * U(6, 9695) : -0.2f), false);
         Place(warm, FjordThings.Water(who), At(warm, U(7, 9695) < 0.5f ? 1f : -1f, -0.7f), false);
@@ -411,6 +417,12 @@ public sealed class FjordHomes
         if (work != warm) Beds(work, 6);
         Beds(warm, 4);
         if (who.people > 5 && !tight) Place(warm, FjordThings.Cradle(who), At(warm, 0.4f, -0.9f), false);
+        if (work != warm && work.Area > StowsFrom)
+        {
+            Tried(work.room, () => work.room.Stand(Stowed(work) ? FjordThings.Goods(who, number++) : FjordThings.Table(who, 2, 1.9f), At(work, 0.1f, 0.1f), 0f, false));
+            Tried(work.room, () => work.room.Put(FjordThings.StoveBench(who), At(work, 0.3f, 1f), true, false));
+            if (work.Area > 45f && who.living == FjordLiving.Shopkeeper) Tried(work.room, () => work.room.Stand(FjordThings.Goods(who, number++), At(work, -0.45f, 0.5f), 90f, false));
+        }
         foreach (var p in low.Concat(up))
         {
             int more = Mathf.Clamp((int)(p.Area / 9f) - (up.Contains(p) ? 1 : 0), 0, 5);
@@ -563,7 +575,7 @@ public sealed class FjordHomes
         }
         foreach (var p in low.Where(p => p.name != "the hall"))
         {
-            if (p.Area < 11f) continue;
+            if (p.Area < 11f || p == low[^1] && Stowed(p)) continue;
             var c = new HulkCraft(g, r, new KitStorey(), p.room, Plumb, who.seed);
             float wide1 = Mathf.Min(2.4f, (p.x1 - p.x0) * 0.5f), deep1 = Mathf.Min(1.9f, (p.z1 - p.z0) * 0.42f);
             g.at = new Vector3(p.Middle.x, top, p.Middle.y);
@@ -874,9 +886,9 @@ public sealed class FjordHomes
 
     void Passage(Between b, float y)
     {
-        float half = Way * 0.5f - KitRecipe.Body + 0.02f;
-        var lo = b.alongX ? new Vector3(b.gap - half, y, b.at - 0.72f) : new Vector3(b.at - 0.72f, y, b.gap - half);
-        var hi = b.alongX ? new Vector3(b.gap + half, y + KitRecipe.HeadRoom + 0.02f, b.at + 0.72f) : new Vector3(b.at + 0.72f, y + KitRecipe.HeadRoom + 0.02f, b.gap + half);
+        float half = Way * 0.5f - KitRecipe.Body - 0.025f;
+        var lo = b.alongX ? new Vector3(b.gap - half, y, b.at - 0.6f) : new Vector3(b.at - 0.6f, y, b.gap - half);
+        var hi = b.alongX ? new Vector3(b.gap + half, y + KitRecipe.HeadRoom + 0.02f, b.at + 0.6f) : new Vector3(b.at + 0.6f, y + KitRecipe.HeadRoom + 0.02f, b.gap + half);
         r.Room(lo, hi);
     }
 }

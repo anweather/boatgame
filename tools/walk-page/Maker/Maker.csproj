@@ -18,6 +18,7 @@
     <Compile Include="../../kit-bench/Meshes/AboardScene.cs" Link="Bench/AboardScene.cs" />
     <Compile Include="../../kit-bench/Meshes/FolkLaid.cs" Link="Bench/FolkLaid.cs" />
     <Compile Include="../../kit-bench/Meshes/TradeScene.cs" Link="Bench/TradeScene.cs" />
+    <Compile Include="../../kit-bench/Meshes/PurseScene.cs" Link="Bench/PurseScene.cs" />
     <Compile Include="../../kit-bench/Meshes/ShipScene.cs" Link="Bench/ShipScene.cs" />
     <Compile Include="../../kit-bench/Meshes/Scene.cs" Link="Bench/Scene.cs" />
     <ProjectReference Include="../../../core/World/World.csproj" />

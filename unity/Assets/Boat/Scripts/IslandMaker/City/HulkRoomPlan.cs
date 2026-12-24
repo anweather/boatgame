@@ -80,6 +80,7 @@ public sealed class HulkRoom
     public readonly List<Vector2> edge;
     public readonly float floor, high, body;
     public Func<Vector2, float> roof, sill;
+    public bool walled;
     public readonly List<HulkSpot> placed = new();
     public readonly List<string> left = new();
     public readonly List<(string what, Vector2 at)> uses = new();
@@ -139,6 +140,8 @@ public sealed class HulkRoom
     public void Use(string what, Vector2 at) => uses.Add((what, at));
 
     Vector2 At(int i, int j) => corner + new Vector2((i + 0.5f) * Cell, (j + 0.5f) * Cell);
+
+    float RoomRound(Vector2 p) => Mathf.Min(Mathf.Min(Over(p + Vector2.right * 0.42f), Over(p - Vector2.right * 0.42f)), Mathf.Min(Over(p + Vector2.up * 0.42f), Over(p - Vector2.up * 0.42f)));
 
     float Over(Vector2 p) => roof == null ? high : roof(p);
 
@@ -225,7 +228,7 @@ public sealed class HulkRoom
             var into = new Vector2(-d.y, d.x);
             float turn = Mathf.Atan2(into.x, into.y) * Mathf.Rad2Deg;
             for (float s = 0f; s <= long_; s += 0.14f)
-                foreach (float off in roof == null ? new[] { 0.01f, 0.1f, 0.22f } : new[] { 0.01f, 0.1f, 0.22f, 0.4f, 0.6f, 0.8f, 1f }) tries.Add((Vector2.Distance(a + d * s, wanted) + 2f * off, a + d * s + into * off, turn));
+                foreach (float off in roof == null || walled && Over(a + d * s + into * 0.3f) >= t.high ? new[] { 0.01f, 0.1f, 0.22f } : new[] { 0.01f, 0.1f, 0.22f, 0.4f, 0.6f, 0.8f, 1f }) tries.Add((Vector2.Distance(a + d * s, wanted) + 2f * off, a + d * s + into * off, turn));
         }
         foreach (var (_, at, turn) in tries.OrderBy(q => q.off))
             if (Taken(t, at, turn, reached)) return true;
@@ -252,7 +255,7 @@ public sealed class HulkRoom
     {
         var seen = new bool[across, along];
         for (int i = 0; i < across; i++)
-            for (int j = 0; j < along; j++) seen[i, j] = Inside(At(i, j)) >= 0.32f && Free(At(i, j), 0.14f) && barred.All(k => k.Off(At(i, j)) >= 0f) && Over(At(i, j)) >= head;
+            for (int j = 0; j < along; j++) seen[i, j] = Inside(At(i, j)) >= 0.32f && Free(At(i, j), walled ? 0.42f : 0.14f) && barred.All(k => k.Off(At(i, j)) >= 0f) && Over(At(i, j)) >= head && (!walled || RoomRound(At(i, j)) >= head);
         var found = new List<KitRoom>();
         for (int n = 0; n < most; n++)
         {

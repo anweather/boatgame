@@ -22,7 +22,7 @@ stone tiles; the stilts' white discs on their posts were rat guards of shell (no
 
 ## Left, worst first
 
-1. **The fjord town's houses are empty inside:** no furniture, no hearth, no light, black windows. A task of its own.
+1. ~~The fjord town's houses are empty inside.~~ They are lived in now: `fjord-rooms/` (the room in `fjord.jpg` is the one before).
 2. **The fjord's cliffs** and the giant's near hill are big flat facets.
 3. **Lamps indoors burn the ceiling white** (bone worst, ships' stalls at night). By the bench's own sum of lamp light: look in Unity first.
 4. Things whose *shape* is wrong: the bone town's wall of eggs, stiff flags, awnings and nets, origami birds, the salt heap and the stepped blue dome, table ropes like sticks, the ships' bed, the caps' floating stairs and pill embers.

@@ -28,6 +28,7 @@ public static class FjordHomesTool
             most = Math.Max(most, inside);
             wanting += wants.Count;
             Console.WriteLine($"{b.household.name}, {b.kit} {b.wide:0.0} x {b.deep:0.0}, eaves {b.eaves:0.0}, rise {b.rise:0.0}: {who.living}, {who.people} people, {r.rests.Where(q => q.lying).Sum(q => q.takes)} beds, {r.storeys.Count} rooms, {r.ladders.Count} ladders, {inside} triangles; {who.own}{string.Concat(wants.Select(w => $"\n    WANTS {w}"))}");
+            if (args.Length > 1) foreach (var q in r.rooms) Console.WriteLine($"  a clear room {q.lo} to {q.hi}");
             if (args.Length > 1) foreach (var s in r.storeys) Console.WriteLine($"  {s.lo} to {s.hi}: {string.Join(", ", s.stands.Select(q => $"{q.what} {q.at.x:0.0},{q.at.z:0.0}"))}");
             if (args.Length > 1)
             {

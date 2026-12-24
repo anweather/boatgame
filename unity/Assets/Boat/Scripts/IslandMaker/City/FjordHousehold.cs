@@ -12,10 +12,12 @@ public sealed class FjordHousehold
     public readonly FjordLiving living;
     public readonly int people, seed;
     public readonly bool left;
+    public readonly int hand;
     public readonly string dado, wall, wood, cloth, cover, second;
 
-    FjordHousehold(string home, FjordLiving living, string own, int people, int seed, bool left, int paint, int dye)
+    FjordHousehold(string home, FjordLiving living, string own, int people, int seed, bool left, int hand, int paint, int dye)
     {
+        this.hand = hand;
         this.home = home;
         this.living = living;
         this.own = own;
@@ -94,7 +96,8 @@ public sealed class FjordHousehold
             }
             int own = Least(Owns[living].Length, o => o.own, true), paint = Least(Paints.Length, o => o.paint, false), dye = Least(Dyes.Length, o => o.dye, false);
             bool left = Least(2, o => o.h.left ? 1 : 0, true) == 1;
-            laid.Add((b, new FjordHousehold(b.name, living, Owns[living][own], b.people, seed, left, paint, dye), own, paint, dye));
+            int hand = Least(4, o => o.h.hand, true);
+            laid.Add((b, new FjordHousehold(b.name, living, Owns[living][own], b.people, seed, left, hand, paint, dye), own, paint, dye));
         }
         return laid.ToDictionary(o => o.b.name, o => o.h);
     }

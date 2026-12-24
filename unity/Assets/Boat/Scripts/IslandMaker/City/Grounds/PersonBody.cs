@@ -150,7 +150,7 @@ public sealed class PersonBody
         {
             var squash = new Vector3(1.1f, 1f, 0.72f) * size;
             s.Turned(top, dyed, hips, trunk, new[] { (-0.1f, 0.1f), (-0.06f, 0.15f), (0.05f, 0.158f), (0.15f, 0.14f), (0.3f, 0.165f), (0.42f, 0.175f), (0.48f, 0.13f), (0.52f, 0.066f) }, squash, 14);
-            s.Turned("person linen", Linen, hips, trunk, new[] { (0f, 0.166f), (0.04f, 0.168f), (0.09f, 0.158f) }, squash, 14);
+            s.Turned(dress == PersonDress.Tunic ? top : "person linen", dress == PersonDress.Tunic ? dyed : Linen, hips, trunk, new[] { (0f, 0.166f), (0.04f, 0.168f), (0.09f, 0.158f) }, squash, 14);
         }
         s.Ball(under, wrapped, hips + up * (-0.035f * size), trunk, new Vector3(0.178f, 0.115f, 0.125f) * size, 14);
         bool coat = dress == PersonDress.Coat;
@@ -158,11 +158,13 @@ public sealed class PersonBody
         {
             float hem = seated ? -0.02f : coat ? -0.42f : dress == PersonDress.Tunic ? -0.5f : -0.8f;
             var fall = Quaternion.Euler(0f, yaw, 0f);
+            var full = (dress == PersonDress.Tunic && lean > 20f ? new Vector3(1.14f, 1f, 1.26f) : new Vector3(1.05f, 1f, 0.9f)) * size;
             if (coat) s.Turned(top, dyed, hips, trunk, new[] { (0.5f, 0.09f), (0.4f, 0.19f), (0.2f, 0.185f), (0f, 0.2f) }, new Vector3(1.1f, 1f, 0.8f) * size, 14);
-            s.Turned(top, dyed, hips, fall, new[] { (0.1f, 0.165f), (0f, 0.195f), (hem * 0.5f, coat ? 0.225f : 0.21f), (hem, coat ? 0.25f : 0.27f), (hem - 0.005f, 0.23f), (hem * 0.5f, 0.19f) }, new Vector3(1.05f, 1f, 0.9f) * size, 16);
-            s.Turned(coat ? "person fur" : under, coat ? Fur : wrapped, hips, fall, new[] { (hem + 0.05f, coat ? 0.25f : 0.265f), (hem + 0.03f, coat ? 0.268f : 0.275f), (hem - 0.01f, coat ? 0.262f : 0.275f) }, new Vector3(1.05f, 1f, 0.9f) * size, 16);
+            if (seated && dress == PersonDress.Tunic) s.Turned(top, dyed, hips, fall, new[] { (0.1f, 0.165f), (0.02f, 0.18f), (-0.06f, 0.172f), (-0.085f, 0.12f), (-0.09f, 0.02f) }, new Vector3(1.05f, 1f, 0.95f) * size, 14);
+            else s.Turned(top, dyed, hips, fall, new[] { (0.1f, 0.165f), (0f, 0.195f), (hem * 0.5f, coat ? 0.225f : 0.21f), (hem, coat ? 0.25f : 0.27f), (hem - 0.005f, 0.23f), (hem * 0.5f, 0.19f) }, full, 16);
+            if (!seated || dress != PersonDress.Tunic) s.Turned(coat ? "person fur" : under, coat ? Fur : wrapped, hips, fall, new[] { (hem + 0.05f, coat ? 0.25f : 0.265f), (hem + 0.03f, coat ? 0.268f : 0.275f), (hem - 0.01f, coat ? 0.262f : 0.275f) }, full, 16);
             if (dress == PersonDress.Tunic) s.Turned("person leather", Leather, hips, fall, new[] { (0.09f, 0.172f), (0.085f, 0.178f), (0.045f, 0.186f), (0.04f, 0.18f) }, new Vector3(1.05f, 1f, 0.9f) * size, 14);
-            if (seated) s.Tube(top, dyed, new[] { hips, Vector3.Lerp(hips, (footLeft + footRight) * 0.5f + fore * (0.05f * size) + Vector3.up * (0.62f * size), 0.8f) }, _ => 0.2f * size, 12);
+            if (seated && dress != PersonDress.Tunic) s.Tube(top, dyed, new[] { hips, Vector3.Lerp(hips, (footLeft + footRight) * 0.5f + fore * (0.05f * size) + Vector3.up * (0.62f * size), 0.8f) }, _ => 0.2f * size, 12);
         }
         if (skirt && dress == PersonDress.Light) s.Turned(under, wrapped, hips, Quaternion.Euler(0f, yaw, 0f), new[] { (0.1f, 0.15f), (0f, 0.17f), (-0.3f, 0.2f), (-0.66f, 0.245f), (-0.665f, 0.23f), (-0.3f, 0.18f) }, new Vector3(1.05f, 1f, 0.9f) * size, 16);
         foreach (int side in new[] { -1, 1 })
@@ -171,14 +173,17 @@ public sealed class PersonBody
             var foot = (side < 0 ? footLeft : footRight) + Vector3.up * (0.07f * size);
             var knee = Joint(hip, ref foot, Thigh * size, Shin * size, fore + Vector3.up * 0.7f + right * (side * (knees ? 0.35f : 1.6f)));
             Limb(s, coat ? "person leather" : flesh, coat ? Leather : skin, hip, knee, foot, 0.084f, 0.06f, coat ? 0.056f : 0.044f);
-            s.Tube(under, wrapped, new[] { hip, Vector3.Lerp(hip, knee, 0.35f), Vector3.Lerp(hip, knee, 0.8f) }, i => (0.105f - 0.008f * i) * size, 10);
+            if (seated && dress == PersonDress.Tunic && !own) s.Tube(top, dyed, new[] { hip, Vector3.LerpUnclamped(hip, knee, 0.4f), Vector3.LerpUnclamped(hip, knee, 0.85f), Vector3.LerpUnclamped(hip, knee, 1.02f), Vector3.LerpUnclamped(hip, knee, 1.16f) }, i => (i == 4 ? 0.06f : 0.122f - 0.007f * i) * size, 11);
+            else s.Tube(under, wrapped, new[] { hip, Vector3.Lerp(hip, knee, 0.35f), Vector3.Lerp(hip, knee, 0.8f) }, i => (0.105f - 0.008f * i) * size, 10);
             var toe = foot + ((Vector3.Scale(fore, new Vector3(1f, 0f, 1f)).normalized + right * (side * 0.25f)).normalized * 0.13f + Vector3.down * 0.045f) * size;
             s.Tube(coat ? "person leather" : flesh, coat ? Leather : skin, new[] { foot + (Vector3.down * 0.045f - fore * 0.05f) * size, foot + Vector3.down * (0.03f * size), toe }, i => (i == 2 ? 0.026f : 0.036f) * (coat ? 1.35f : 1f) * size, 7);
             var shoulder = hips + trunk * new Vector3(side * 0.172f, 0.425f, 0f) * size;
             var hand = side < 0 ? handLeft : handRight;
             var elbow = Joint(shoulder, ref hand, Upper * size, Fore * size, Vector3.down * 0.8f + right * (side * 0.55f) - fore * 0.5f);
-            Limb(s, flesh, skin, shoulder, elbow, hand, 0.05f, 0.041f, 0.03f);
+            float slim = own || dress == PersonDress.Light ? 1f : 0.74f;
+            Limb(s, flesh, skin, shoulder, elbow, hand, 0.05f * slim, 0.041f * slim, 0.03f);
             if (!own && dress == PersonDress.Light) s.Tube(top, dyed, new[] { shoulder - right * (side * 0.03f * size), shoulder, Vector3.Lerp(shoulder, elbow, 0.45f) }, i => (0.066f - 0.003f * i) * size, 10);
+            else if (!own && dress == PersonDress.Tunic) Limb(s, top, dyed, shoulder - right * (side * 0.02f * size), elbow, Vector3.Lerp(elbow, hand, 0.92f), 0.066f, 0.058f, 0.05f);
             else if (!own) s.Tube(top, dyed, new[] { shoulder - right * (side * 0.03f * size), shoulder, elbow, Vector3.Lerp(elbow, hand, 0.9f) }, i => (coat ? 0.08f - 0.006f * i : i == 3 ? 0.075f : 0.066f) * size, 10);
             var way = (hand - elbow).normalized;
             var palm = hand + way * (0.05f * size);
