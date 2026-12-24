@@ -68,6 +68,20 @@ public static class PeakHanging
         new(Hung, "the storm watcher's house", 47f, 91.9f, North, 4.6f, 4.3f, 14.08f, 2.25f), new(Hung, "the old brothers' house", 53f, 92.2f, North, 4.6f, 4.3f, 14.08f, 2.25f),
     };
 
+    static readonly (Vector3 lo, Vector3 hi)[] housed = Homes.Where(h => h.kit == Hung || h.kit == Out).Select(h =>
+    {
+        bool turned = Mathf.Abs(h.front.x) > 0.5f;
+        var half = new Vector3((turned ? h.deep : h.wide) * 0.5f + 0.45f, 0f, (turned ? h.wide : h.deep) * 0.5f + 0.45f);
+        return (new Vector3(h.x, h.floor - 0.5f, h.z) - half, new Vector3(h.x, h.floor + h.eaves + 1.7f, h.z) + half);
+    }).ToArray();
+
+    public static float Housed(Vector3 p)
+    {
+        float most = -9f;
+        foreach (var (lo, hi) in housed) most = Mathf.Max(most, Mathf.Min(Mathf.Min(p.x - lo.x, hi.x - p.x), Mathf.Min(Mathf.Min(p.y - lo.y, hi.y - p.y), Mathf.Min(p.z - lo.z, hi.z - p.z))));
+        return most;
+    }
+
     public static IReadOnlyList<SettlementBuilding> Buildings => buildings.Value;
 
     static readonly Lazy<List<SettlementBuilding>> buildings = new(() => Homes.Select((h, i) => new SettlementBuilding(new Vector2(h.x, h.z), h.front, h.wide, h.deep, h.floor, h.eaves, 1f, PeakParts.Board, PeakParts.Slate, false, h.chimney, 311 * i + 17, new SettlementHousehold(h.name.EndsWith("house") ? "home" : h.kit == PeakHangingKit.Inn ? "inn" : "shop", h.name, true, CottageTrade.Labourer, h.standing), VillageWalling.Plank, h.kit)).ToList());

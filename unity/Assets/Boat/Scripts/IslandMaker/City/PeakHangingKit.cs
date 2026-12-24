@@ -23,7 +23,7 @@ public static class PeakHangingKit
         ["the net mender's house"] = ("bed hearth|netloom spools", "nets nets"), ["the kite maker's house"] = ("quiltframe table|bed chest", "quilt coil"), ["the weather reader's house"] = ("seat hearth seat|chest bed", "lamp coat"),
         ["the grandmother's house"] = ("bed hearth cradle|seat chest", "coat lamp"), ["the water keeper's house"] = ("jars hearth jars|bed stool", "coat"), ["the goat woman's house"] = ("bed hearth|pots barrel", "coat lamp"),
         ["the carriers' house"] = ("cot hearth cot|cot baskets", "coat coat"), ["the weaver's house"] = ("netloom spools bed|hearth baskets", "quilt"), ["the twins' house"] = ("cot cot hearth|table stool", "coat lamp"),
-        ["the bean grower's house"] = ("bed pots hearth|baskets baskets", "baskets"), ["the bone setter's house"] = ("bed table jars|hearth seat", "coat lamp"), ["the singer's house"] = ("bed hearth|seat rug", "quilt lamp"),
+        ["the bean grower's house"] = ("bed pots hearth|baskets baskets", "baskets"), ["the bone setter's house"] = ("bed table jars|hearth seat", "coat lamp"), ["the knot tier's house"] = ("coils bed hearth|chest", "coil coil"), ["the singer's house"] = ("bed hearth|seat rug", "quilt lamp"),
     };
 
     static readonly string[] Usual = { "bed hearth|table stool", "bed chest hearth|stool pots", "hearth bed|cradle chest", "bed pots|table seat", "cot bed hearth|baskets stool" }, Hooks = { "coat lamp", "quilt", "coil coat", "baskets", "nets lamp" };

@@ -101,7 +101,7 @@ void main() {
   vec3 ray = normalize(way);
   float T = 1.0, reach = 52000.0;
   colour = vec4(0.0);
-  if (ray.y > 0.1) return;
+  if (ray.y > 0.1 + max(0.0, -40.0 - eye.y) / 900.0) return;
   vec3 sum = vec3(0.0);
   float t = 0.0, tipAt = 1e9;
   vec3 tipSeen = vec3(0.0);

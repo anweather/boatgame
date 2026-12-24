@@ -203,8 +203,15 @@ public static class PeakParts
 
     public static void Strut(KitRecipe r, Grown g, Vector3 under, Vector3 into, float down, float thick = 0.24f)
     {
-        var way = (into * 1f - Vector3.up * down).normalized;
-        if (!PeakRock.Meets(under, way, 26f, out var foot)) return;
+        var way = into;
+        var foot = under;
+        bool near = false;
+        foreach (float share in new[] { 1f, 0.72f, 0.5f, 0.34f })
+        {
+            way = (into - Vector3.up * (down * share)).normalized;
+            if (near = PeakRock.Meets(under, way, 9.5f, out foot)) break;
+        }
+        if (!near && !PeakRock.Meets(under, way = (into - Vector3.up * down).normalized, 26f, out foot)) return;
         Beam(r, under, foot + way * 0.35f, thick, thick);
         r.near.Add(new KitSolid(SolidShape.Box, Board, -1, foot - way * 0.12f - Vector3.up * thick * 0.7f, new Vector3(thick * 1.7f, thick * 0.6f, thick * 2.4f), Quaternion.LookRotation(new Vector3(into.x, -0.25f, into.z).normalized, Vector3.up), 0));
         Lashed(g, under - Vector3.up * 0.12f, thick * 0.78f);

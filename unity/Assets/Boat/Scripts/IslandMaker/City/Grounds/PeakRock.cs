@@ -228,7 +228,7 @@ public static class PeakRock
             rock = LipShelf(p, Shelved(p, rock));
             rock = Hewn(p, Hollowed(p, rock));
         }
-        if (p.y > 2f && p.y < 31f && p.x > 42f && p.x < 184f && p.z > 86f && p.z < 114f) rock = Mathf.Min(rock, -PeakWays.Clear(p));
+        if (p.y > 2f && p.y < 31f && p.x > 42f && p.x < 184f && p.z > 86f && p.z < 114f) rock = Mathf.Min(rock, -Mathf.Max(PeakWays.Clear(p), PeakHanging.Housed(p)));
         if (Mathf.Abs(p.x - CleftAt) < 12f && p.z < CleftBack + 8f) rock = Cleft(p, rock);
         return Mathf.Max(rock, Mathf.Max(Pillar(p, Near, 101), Pillar(p, Far, 111)));
     }
