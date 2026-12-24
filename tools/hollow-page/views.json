@@ -1,0 +1,338 @@
+{
+ "pictures": [
+  {
+   "name": "01-sea-cave",
+   "eye": [
+    3.5,
+    2.6,
+    0.2
+   ],
+   "yaw": 88,
+   "pitch": -6,
+   "torch": 0
+  },
+  {
+   "name": "02-the-day-behind",
+   "eye": [
+    17.5,
+    1.8,
+    0
+   ],
+   "yaw": 268,
+   "pitch": 4,
+   "torch": 0
+  },
+  {
+   "name": "03-the-dive",
+   "eye": [
+    23.6,
+    -1.4,
+    0.2
+   ],
+   "yaw": 80,
+   "pitch": -12,
+   "torch": 0
+  },
+  {
+   "name": "04-the-grey-hall",
+   "eye": [
+    46.8,
+    1.4,
+    1.2
+   ],
+   "yaw": 74,
+   "pitch": 14,
+   "torch": 0
+  },
+  {
+   "name": "05-the-canyon",
+   "eye": [
+    67.6,
+    4.4,
+    14
+   ],
+   "yaw": -16,
+   "pitch": 6
+  },
+  {
+   "name": "06-the-squeeze",
+   "eye": [
+    102.5,
+    10.95,
+    54.6
+   ],
+   "yaw": 72,
+   "pitch": -4,
+   "turned": 1
+  },
+  {
+   "name": "07-the-crawl",
+   "eye": [
+    117,
+    9.62,
+    62.6
+   ],
+   "yaw": 62,
+   "pitch": -5,
+   "high": 0.6
+  },
+  {
+   "name": "08-the-pit",
+   "eye": [
+    135.9,
+    10.5,
+    58.4
+   ],
+   "yaw": 92,
+   "pitch": -48
+  },
+  {
+   "name": "09-the-black-hall",
+   "eye": [
+    168,
+    3,
+    69.4
+   ],
+   "yaw": 78,
+   "pitch": -7
+  },
+  {
+   "name": "10-the-fork",
+   "eye": [
+    209.8,
+    2.6,
+    82
+   ],
+   "yaw": 76,
+   "pitch": -4
+  },
+  {
+   "name": "11-the-still-pool",
+   "eye": [
+    243.2,
+    2,
+    147.6
+   ],
+   "yaw": 32,
+   "pitch": -4
+  },
+  {
+   "name": "12-the-old-one",
+   "eye": [
+    184.4,
+    11.7,
+    156.8
+   ],
+   "yaw": -34,
+   "pitch": -8
+  },
+  {
+   "name": "13-the-balcony",
+   "eye": [
+    163,
+    7.9,
+    96.4
+   ],
+   "yaw": 172,
+   "pitch": -28
+  },
+  {
+   "name": "14-the-low-arch",
+   "eye": [
+    231,
+    2.3,
+    73.6
+   ],
+   "yaw": 56,
+   "pitch": -8
+  },
+  {
+   "name": "15-the-chimney",
+   "eye": [
+    252.6,
+    2.9,
+    56
+   ],
+   "yaw": 95,
+   "pitch": 58
+  },
+  {
+   "name": "16-the-crack",
+   "eye": [
+    262.6,
+    16.5,
+    52.15
+   ],
+   "yaw": 78,
+   "pitch": 5
+  },
+  {
+   "name": "17-the-glow",
+   "eye": [
+    293.4,
+    18.3,
+    43.2
+   ],
+   "yaw": 78,
+   "pitch": 0
+  },
+  {
+   "name": "18-the-ledge",
+   "eye": [
+    311.4,
+    18.7,
+    50
+   ],
+   "yaw": 90,
+   "pitch": -7
+  },
+  {
+   "name": "19-a-friend-ahead",
+   "eye": [
+    85.6,
+    9.4,
+    41.3
+   ],
+   "yaw": 44,
+   "pitch": -6,
+   "friend": [
+    88.0,
+    8.2,
+    43.8,
+    44,
+    "walk",
+    1.72
+   ]
+  },
+  {
+   "name": "20-a-friend-in-the-crawl",
+   "eye": [
+    119,
+    9.75,
+    63.6
+   ],
+   "yaw": 66,
+   "pitch": -4,
+   "high": 0.6,
+   "friend": [
+    121.6,
+    9.15,
+    64.4,
+    70,
+    "swim",
+    0.6
+   ]
+  },
+  {
+   "name": "21-up-the-chimney",
+   "eye": [
+    253.48,
+    8.6,
+    55.65
+   ],
+   "yaw": 92,
+   "pitch": 22,
+   "hold": "the chimney"
+  }
+ ],
+ "films": [
+  {
+   "name": "1-the-dive",
+   "from": [
+    19,
+    0.2,
+    0
+   ],
+   "yaw": 90,
+   "torch": 0,
+   "through": [
+    "the dive",
+    "the shore"
+   ],
+   "seconds": 26
+  },
+  {
+   "name": "2-the-canyon",
+   "from": [
+    63.5,
+    2.2,
+    7
+   ],
+   "yaw": 40,
+   "through": [
+    "the canyon"
+   ],
+   "skip": 4,
+   "seconds": 16
+  },
+  {
+   "name": "3-the-squeeze-and-the-crawl",
+   "from": [
+    98,
+    9.4,
+    51.4
+   ],
+   "yaw": 50,
+   "through": [
+    "the squeeze",
+    "the crawl"
+   ],
+   "skip": 3,
+   "seconds": 40
+  },
+  {
+   "name": "4-the-pit",
+   "from": [
+    133.6,
+    9.2,
+    58.6
+   ],
+   "yaw": 90,
+   "through": [
+    "the pit",
+    "under the pit"
+   ],
+   "seconds": 32
+  },
+  {
+   "name": "5-the-black-hall",
+   "from": [
+    148,
+    1.9,
+    64
+   ],
+   "yaw": 70,
+   "through": [
+    "the rill"
+   ],
+   "skip": 2,
+   "seconds": 24
+  },
+  {
+   "name": "6-the-chimney",
+   "from": [
+    249,
+    1.5,
+    56.4
+   ],
+   "yaw": 90,
+   "through": [
+    "the chimney"
+   ],
+   "seconds": 34
+  },
+  {
+   "name": "7-the-last-twenty-steps",
+   "from": [
+    287,
+    16.7,
+    47.2
+   ],
+   "yaw": 120,
+   "through": [
+    "the glow"
+   ],
+   "seconds": 24
+  }
+ ]
+}

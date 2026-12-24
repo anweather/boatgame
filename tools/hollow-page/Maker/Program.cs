@@ -1,0 +1,312 @@
+// Lays the way in to the city in the cave out for its page: the rock's skin in chunks with how open, white, wet and lit by day or by the city's lamps each corner is, the water's levels, the marks on the walls, the cord, and what can be held. Usage: hollowmade <folder>.
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using UnityEngine;
+
+public static class HollowMade
+{
+    const float Cell = 0.2f, Size = Cell * GorgeSkin.Cells;
+    static readonly PassageRock rock = new(HollowWayIn.Make());
+    static PassageNet Net => rock.net;
+
+    sealed record Chunk(Vector3 Lo, byte[] Corners, byte[] Ends, int Count, int Tris, float Day, float Glow);
+
+    static string N(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+    static string V(Vector3 v) => $"[{N(v.x)},{N(v.y)},{N(v.z)}]";
+
+    public static int Main(string[] args)
+    {
+        Directory.CreateDirectory(args[0]);
+        var keys = new HashSet<(int, int, int)>();
+        foreach (var p in Net.passages)
+            foreach (var q in p.points)
+            {
+                float w = q.wide * 0.9f + 1.2f;
+                Take(keys, q.at - new Vector3(w, 1.5f, w), q.at + new Vector3(w, p.kind == PassageKind.Shaft ? 1.5f : q.high + 1f, w));
+            }
+        foreach (var h in Net.halls) Take(keys, h.at - new Vector3(h.acrossX + 2f, 2.5f, h.acrossZ + 2f), h.at + new Vector3(h.acrossX + 2f, h.high + 3f, h.acrossZ + 2f));
+        var made = new ConcurrentBag<Chunk>();
+        keys.RemoveWhere(k => k.Item1 * Size < -14f || k.Item1 * Size > 318f);
+        keys.RemoveWhere(k => k.Item2 * Size > 13f && k.Item1 * Size > 142f && k.Item1 * Size < 214f && k.Item3 * Size < 100f);
+        Parallel.ForEach(keys, k => { if (Make(new Vector3(k.Item1, k.Item2, k.Item3) * Size) is { } c) made.Add(c); });
+        var all = made.OrderBy(c => c.Lo.x).ThenBy(c => c.Lo.z).ThenBy(c => c.Lo.y).ToList();
+        using (var skin = File.Create(Path.Combine(args[0], "skin.bin")))
+            foreach (var c in all)
+            {
+                foreach (int at in new[] { 0, 2, 4 }) Told(skin, c.Corners, at, 16, true);
+                foreach (int at in new[] { 8, 9, 10, 11, 12, 13, 14, 15 }) Told(skin, c.Corners, at, 16, false);
+                Told(skin, c.Ends, 0, 2, true);
+            }
+        var said = new StringBuilder($"{{\"size\":{N(Size)},\"grain\":{Grain.ToString("R", CultureInfo.InvariantCulture)},\"chunks\":[");
+        said.AppendJoin(",", all.Select(c => $"[{N(c.Lo.x)},{N(c.Lo.y)},{N(c.Lo.z)},{c.Count},{c.Tris},{N(c.Day)},{N(c.Glow)}]"));
+        said.Append("],\"soot\":[").AppendJoin(",", Soot().Select(V));
+        said.Append("],\"cords\":[").AppendJoin(",", Cords().Select(c => $"[{string.Join(",", c.Select(V))}]"));
+        said.Append("],\"rungs\":[").AppendJoin(",", Rungs());
+        said.Append("],\"marks\":[").AppendJoin(",", Net.marks.Select(m => $"{{\"mark\":\"{m.mark}\",\"at\":{V(Stand(m.at))}}}"));
+        said.Append("],\"holds\":[").AppendJoin(",", Net.holds.Select(h => $"{{\"name\":\"{h.name}\",\"from\":{V(h.from)},\"to\":{V(h.to)},\"outward\":{V(h.outward)},\"rope\":{(h.rope ? 1 : 0)}}}"));
+        said.Append("],\"water\":[").AppendJoin(",", Waters());
+        said.Append("]}");
+        File.WriteAllText(Path.Combine(args[0], "told.json"), said.ToString());
+        Console.WriteLine($"{all.Count} chunks, {all.Sum(c => c.Count)} corners, {all.Sum(c => c.Tris)} triangles");
+        return 0;
+    }
+
+    static void Told(Stream to, byte[] from, int at, int every, bool two)
+    {
+        int n = from.Length / every, was = 0;
+        var lows = new byte[n];
+        var highs = new byte[n];
+        for (int i = 0; i < n; i++)
+        {
+            int v = two ? BitConverter.ToUInt16(from, at + i * every) : from[at + i * every], off = two ? (short)(v - was) : (sbyte)(v - was);
+            int folded = off >= 0 ? off * 2 : -off * 2 - 1;
+            lows[i] = (byte)folded;
+            highs[i] = (byte)(folded >> 8);
+            was = v;
+        }
+        to.Write(lows);
+        if (two) to.Write(highs);
+    }
+
+    static byte Eighth(float v) => (byte)Mathf.Min(255, Mathf.RoundToInt(Mathf.Clamp01(v) * 32f) * 8);
+
+    static void Take(HashSet<(int, int, int)> keys, Vector3 lo, Vector3 hi)
+    {
+        for (int i = Mathf.FloorToInt(lo.x / Size); i <= Mathf.FloorToInt(hi.x / Size); i++)
+            for (int j = Mathf.FloorToInt(lo.y / Size); j <= Mathf.FloorToInt(hi.y / Size); j++)
+                for (int k = Mathf.FloorToInt(lo.z / Size); k <= Mathf.FloorToInt(hi.z / Size); k++) keys.Add((i, j, k));
+    }
+
+    const float Grain = Size * 1.1f / 2047f;
+
+    static Chunk Make(Vector3 lo)
+    {
+        var skin = GorgeSkin.Made(p => -rock.Air(p.x, p.y, p.z), lo, Cell, 1.4f);
+        if (skin.tris.Count == 0) return null;
+        var used = skin.tris.Distinct().OrderBy(i => i).ToList();
+        var now = new Dictionary<int, int>();
+        foreach (int i in used) now[i] = now.Count;
+        var corners = new MemoryStream();
+        var writes = new BinaryWriter(corners);
+        float mostDay = 0f, mostGlow = 0f;
+        foreach (int i in used)
+        {
+            var p = skin.at[i];
+            var way = rock.Out(p.x, p.y, p.z, 0.09f);
+            for (int c = 0; c < 3; c++) writes.Write((ushort)Mathf.Clamp(Mathf.RoundToInt((p[c] - lo[c] + Size * 0.05f) / Grain), 0, 2047));
+            writes.Write((ushort)0);
+            for (int c = 0; c < 3; c++) writes.Write((sbyte)(Mathf.RoundToInt(way[c] * 31f) * 4));
+            writes.Write(Eighth(Open(p, way)));
+            float day = Day(p, way), glow = Glow(p, way);
+            mostDay = Mathf.Max(mostDay, day);
+            mostGlow = Mathf.Max(mostGlow, glow);
+            writes.Write(Eighth(White(p, way)));
+            writes.Write(Eighth(Wet(p)));
+            writes.Write((byte)Mathf.RoundToInt(255f * Mathf.Sqrt(Mathf.Clamp01(day))));
+            writes.Write((byte)Mathf.RoundToInt(255f * Mathf.Sqrt(Mathf.Clamp01(glow))));
+        }
+        var ends = new byte[skin.tris.Count * 2];
+        for (int t = 0; t < skin.tris.Count; t++) BitConverter.TryWriteBytes(ends.AsSpan(t * 2), (ushort)now[skin.tris[t]]);
+        return new Chunk(lo, corners.ToArray(), ends, used.Count, skin.tris.Count / 3, mostDay, mostGlow);
+    }
+
+    static float Open(Vector3 p, Vector3 way)
+    {
+        float sum = 0f, whole = 0f;
+        foreach (float far in new[] { 0.12f, 0.3f, 0.7f, 1.5f })
+        {
+            var q = p + way * far;
+            float share = 1f / (1f + far);
+            sum += share * Mathf.Clamp01(rock.Air(q.x, q.y, q.z) / far);
+            whole += share;
+        }
+        return Mathf.Clamp01(sum / whole);
+    }
+
+    static bool Sees(Vector3 from, Vector3 to)
+    {
+        var way = to - from;
+        float far = way.magnitude, on = 0.25f;
+        way /= far;
+        while (on < far)
+        {
+            var q = from + way * on;
+            float air = rock.Air(q.x, q.y, q.z);
+            if (q.x < -8f || q.x > 316f) return true;
+            if (air < 0.01f) return false;
+            on += Mathf.Max(air * 0.8f, 0.12f);
+        }
+        return true;
+    }
+
+    static float From(Vector3 p, Vector3 way, Vector3 light, float strong)
+    {
+        var to = light - p;
+        float far2 = to.sqrMagnitude, faces = Vector3.Dot(to, way) / Mathf.Sqrt(far2);
+        return faces <= 0.02f || !Sees(p + way * 0.15f, light) ? 0f : strong * faces / (far2 + 4f);
+    }
+
+    static float Day(Vector3 p, Vector3 way)
+    {
+        if (p.x > 72f) return 0f;
+        float sum = 0f, drowned = p.y < 0f ? Mathf.Exp(p.y * 0.16f) : 1f;
+        if (p.x < 30f)
+        {
+            for (int j = 0; j < 3; j++)
+                for (int k = 0; k < 3; k++) sum += From(p, way, new Vector3(-14f, 1.2f + 3f * j, -8f + 5f * k), 22f);
+            sum += 0.05f * Mathf.Clamp01(1.1f - p.x / 26f) + 0.02f * Mathf.Exp(-Mathf.Max(0f, p.x - 22f) / 2.4f);
+        }
+        if (p.x > 34f)
+        {
+            foreach (var at in new[] { new Vector3(51f, 9.6f, 4f), new Vector3(50.4f, 12.5f, 4.8f) }) sum += From(p, way, at, 3.2f);
+            float off = Vector3.Distance(p, new Vector3(52f, 5f, 3f));
+            sum += 0.012f * Mathf.Exp(-Mathf.Max(0f, off - 8f) / 3.4f);
+        }
+        return sum * drowned;
+    }
+
+    static float Glow(Vector3 p, Vector3 way)
+    {
+        if (p.x < 268f) return 0f;
+        float sum = 0f;
+        if (p.x > 284f)
+            for (int k = 0; k < 5; k++) sum += From(p, way, new Vector3(322f, 9f + 3f * (k % 3), 34f + 8f * k), 13f);
+        return sum + 0.14f * Mathf.Exp(-Mathf.Max(0f, 306f - p.x) / 7.5f) * (0.55f + 0.45f * Mathf.Clamp01(way.x + 0.5f));
+    }
+
+    static float White(Vector3 p, Vector3 way)
+    {
+        float most = 0f;
+        foreach (var s in Net.stones)
+        {
+            if (s.kind == CaveStoneKind.Block) continue;
+            float flat = new Vector2(p.x - s.at.x, p.z - s.at.z).magnitude, lo = s.kind == CaveStoneKind.Hanging ? s.at.y - s.half.y : s.at.y, hi = s.kind == CaveStoneKind.Hanging ? s.at.y : s.at.y + s.half.y;
+            if (p.y < lo - 0.6f || p.y > hi + 0.6f) continue;
+            most = Mathf.Max(most, Mathf.Clamp01(1.25f - (flat - s.half.x) / (0.5f + s.half.x)));
+        }
+        float runs = Mathf.Clamp01(GorgeNoise.At(p.x / 3.2f, p.y / 14f, p.z / 3.2f, 71) * 2.4f - 1f) * Mathf.Clamp01(1.2f - Mathf.Abs(way.y) * 1.4f);
+        string place = rock.PlaceAt(p.x, p.y, p.z);
+        if (place == "the still pool") most = Mathf.Max(most, 0.75f);
+        if (place is "sea cave" or "the dive") runs = 0f;
+        return Mathf.Clamp01(Mathf.Max(most, runs * 0.8f));
+    }
+
+    static float Wet(Vector3 p)
+    {
+        float wet = 0.35f + 0.65f * Mathf.Clamp01(GorgeNoise.At(p.x / 2.6f, p.y / 7f, p.z / 2.6f, 72) * 1.6f);
+        float water = rock.WaterAt(p.x, p.y + 0.1f, p.z);
+        if (water > PassageRock.Dry) wet = Mathf.Max(wet, Mathf.Clamp01(1.3f - (p.y - water) / 0.5f));
+        return wet;
+    }
+
+    static bool Wall(Vector3 from, Vector3 way, float most, out Vector3 at)
+    {
+        at = from;
+        for (float on = 0f; on < most;)
+        {
+            float air = rock.Air(at.x, at.y, at.z);
+            if (air < 0.012f) return true;
+            on += Mathf.Max(air * 0.6f, 0.01f);
+            at = from + way * on;
+        }
+        return false;
+    }
+
+    static Vector3 Stand(Vector3 p) => Wall(p + Vector3.up * 0.9f, Vector3.down, 3f, out var at) ? at : p;
+
+    static IEnumerable<Vector3> Soot()
+    {
+        foreach (string name in new[] { "the canyon", "the squeeze", "under the pit", "the low arch", "the breathing crack" })
+        {
+            var points = Net.Named(name).points;
+            float next = 2.5f, on = 0f;
+            int turn = 0;
+            for (int i = 1; i < points.Length; i++)
+            {
+                var way = points[i].at - points[i - 1].at;
+                on += way.magnitude;
+                if (on < next) continue;
+                next = on + 5.5f;
+                var side = new Vector3(way.z, 0f, -way.x).normalized * (turn++ % 2 == 0 ? 1f : -1f);
+                if (Wall(points[i].at + Vector3.up * Mathf.Min(1.45f, points[i].high * 0.6f), side, 4f, out var at)) yield return at;
+            }
+        }
+        foreach (var from in new[] { new Vector3(214.5f, 2f, 81.4f) }) if (Wall(from, new Vector3(0.75f, 0f, -0.66f), 5f, out var at)) yield return at;
+    }
+
+    static IEnumerable<List<Vector3>> Cords()
+    {
+        foreach (var (name, from, to) in new[] { ("the canyon", 0.55f, 1f), ("the squeeze", 0f, 1f), ("under the pit", 0f, 1f), ("the low arch", 0.12f, 1f), ("the breathing crack", 0f, 1f) })
+        {
+            var points = Net.Named(name).points;
+            var cord = new List<Vector3>();
+            for (int i = Mathf.Max(1, (int)(points.Length * from)); i < points.Length * to; i++)
+            {
+                var way = (points[i].at - points[i - 1].at).normalized;
+                var high = points[i].at + Vector3.up * Mathf.Min(0.85f + 0.12f * GorgeNoise.Along(i * 0.7f, 81), points[i].high * 0.55f);
+                if (Wall(high, new Vector3(way.z, 0f, -way.x), 4f, out var at)) cord.Add(at - new Vector3(way.z, 0f, -way.x) * 0.035f);
+            }
+            yield return cord;
+        }
+        var black = new List<Vector3>();
+        var rill = Net.Named("the rill").points;
+        for (int i = 0; i < 15; i++) black.Add(Stand(rill[i].at + new Vector3(0.2f, 0.4f, 1.6f + 0.3f * GorgeNoise.Along(i * 0.6f, 82))) + Vector3.up * 0.03f);
+        yield return black;
+    }
+
+    static IEnumerable<string> Rungs()
+    {
+        foreach (var h in Net.holds)
+        {
+            if (h.rope) continue;
+            int n = Mathf.RoundToInt(h.Length / 0.36f);
+            var side = Vector3.Cross(Vector3.up, h.outward).normalized;
+            for (int i = 0; i <= n; i++)
+            {
+                var on = Vector3.Lerp(h.from, h.to, i / (float)n) + side * (i % 2 == 0 ? 0.17f : -0.17f) + h.outward * 0.3f;
+                if (Wall(on, -h.outward, 1.2f, out var at)) yield return $"[{V(at)},{V(h.outward)},{N(0.1f + 0.06f * GorgeNoise.Hash(i, 3, 1, 83))}]";
+            }
+        }
+    }
+
+    static IEnumerable<string> Waters()
+    {
+        foreach (var pool in Net.pools)
+        {
+            const float step = 0.5f;
+            var rows = new List<string>();
+            for (float z = pool.south; z < pool.north; z += step)
+            {
+                float open = float.NaN;
+                for (float x = Mathf.Max(pool.west, -34f); x <= pool.east + step; x += step)
+                {
+                    bool here = x < pool.east && (rock.Air(x, pool.level, z) > -0.5f || rock.Air(x + step, pool.level, z + step) > -0.5f);
+                    if (here && float.IsNaN(open)) open = x;
+                    if (here || float.IsNaN(open)) continue;
+                    rows.Add($"[{N(open)},{N(z)},{N(x)},{N(z + step)}]");
+                    open = float.NaN;
+                }
+            }
+            yield return $"{{\"name\":\"{pool.name}\",\"level\":{N(pool.level)},\"rows\":[{string.Join(",", rows)}]}}";
+        }
+        foreach (var p in Net.passages.Where(p => p.rill > 0f))
+        {
+            var ribs = new List<string>();
+            for (int i = 0; i < p.points.Length; i++)
+            {
+                var a = p.points[Mathf.Max(0, i - 1)].at;
+                var b = p.points[Mathf.Min(p.points.Length - 1, i + 1)].at;
+                var side = new Vector3(b.z - a.z, 0f, a.x - b.x).normalized * p.points[i].wide * 0.62f;
+                var on = p.points[i].at + Vector3.up * p.rill;
+                ribs.Add($"[{V(on - side)},{V(on + side)}]");
+            }
+            yield return $"{{\"name\":\"{p.name}\",\"ribs\":[{string.Join(",", ribs)}]}}";
+        }
+    }
+}
