@@ -103,3 +103,22 @@ test('the hoist goes up through grey and comes out under the town; who stands of
   for (let up = 0; up < 120; up += 0.2) assert.ok(Math.abs(grey(up + 0.2) - grey(up)) < 0.04, `a step at ${up}`);
   assert.ok(bankAt(80, 0).gold > bankAt(55, 0).gold);
 });
+
+test('nobody who walks a bridge that hangs in the middle is hauled back', { skip }, () => {
+  const { body } = hanging, { ways } = hanging.town.facts.peak, hauled = [];
+  for (const { name, line } of ways.filter((w) => /bridge/.test(w.name))) for (const way of [line, [...line].reverse()]) {
+    const own = new Ways(ways);
+    Object.assign(body, { at: [way[0][0], way[0][1] + 0.12, way[0][2]], up: 0, stands: true, swims: false });
+    for (const to of way.slice(1)) for (let k = 0; k < 900; k++) {
+      const dx = to[0] - body.at[0], dz = to[2] - body.at[2], far = Math.hypot(dx, dz);
+      if (far < 0.35) break;
+      lays(hanging, body.at);
+      body.step(0.05, (dx / far) * 0.07, (dz / far) * 0.07, false);
+      if (own.stranded(0.05, body)) {
+        hauled.push(`${name} at ${body.at.map((v) => v.toFixed(1))}`);
+        break;
+      }
+    }
+  }
+  assert.deepEqual(hauled, []);
+});

@@ -64,6 +64,8 @@ export class Hoist {
   }
 }
 
+const Sags = 0.9;
+
 export class Ways {
   constructor(ways) {
     Object.assign(this, { ways, last: null, under: 0 });
@@ -73,7 +75,7 @@ export class Ways {
     let best = null;
     for (const { half, line } of this.ways) for (let i = 1; i < line.length; i++) {
       const a = line[i - 1], b = line[i], dx = b[0] - a[0], dz = b[2] - a[2], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[2]) * dz) / (dx * dx + dz * dz || 1))), out = Math.hypot(a[0] + dx * t - x, a[2] + dz * t - z) - half, high = a[1] + (b[1] - a[1]) * t;
-      if (Math.abs(y - high) < 0.55 && (!best || out < best.out)) best = { out, at: [a[0] + dx * t, high, a[2] + dz * t] };
+      if (Math.abs(y - high) < (out < 0 ? Sags : 0.55) && (!best || out < best.out)) best = { out, at: [a[0] + dx * t, high, a[2] + dz * t] };
     }
     return best;
   }

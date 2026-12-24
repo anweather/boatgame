@@ -65,7 +65,8 @@ async function rounded([crownWays, begins]) {
         if (far < best - 0.05) [best, since] = [far, seconds()];
         if (seconds() - since > 14) {
           state.keys.delete('KeyW');
-          throw new Error(`stuck ${far.toFixed(2)} m from ${x}, ${z}, at ${w.key} ${w.body.at.map((v) => v.toFixed(2))}`);
+          const by = (w.life?.all ?? []).filter((v) => v.at && Math.hypot(v.at[0] - a, v.at[2] - b) < 3).map((v) => `${v.act ?? 'somebody'} at ${v.at.map((q) => q.toFixed(1))}`);
+          throw new Error(`stuck ${far.toFixed(2)} m from ${x}, ${z}, at ${w.key} ${w.body.at.map((v) => v.toFixed(2))}; near one: ${by.join('; ') || 'nobody'}`);
         }
       }
     }
