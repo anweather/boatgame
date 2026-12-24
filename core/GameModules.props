@@ -122,6 +122,7 @@
     <GameModuleFile Include="$(Game)World/SungHere.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/SwumPlace.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/ThinShade.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/ThreeCities.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Throwing.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/TownHeard.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/TurnsAhead.cs"                                  Module="world" />

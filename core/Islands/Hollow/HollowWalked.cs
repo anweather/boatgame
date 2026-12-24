@@ -13,7 +13,7 @@ public sealed class HollowWalked
     public readonly List<string> faults = new();
     public int climbed;
 
-    public HollowWalked(HollowKept kept)
+    public HollowWalked(HollowKept kept, IEnumerable<WaysPiece> ways = null)
     {
         var solid = new List<(int, List<Vector3>)>();
         foreach (var p in kept.rock)
@@ -21,13 +21,19 @@ public sealed class HollowWalked
             var (at, tris) = p.Stood();
             solid.Add((-2, tris.Select(t => at[t] + p.foot).ToList()));
         }
+        foreach (var p in ways ?? Array.Empty<WaysPiece>())
+        {
+            var (corners, triangles) = p.Stood();
+            solid.Add((-2, triangles.Select(t => corners[t] + p.foot).ToList()));
+        }
         for (int i = 0; i < kept.cells.Count; i++)
         {
             var c = kept.cells[i].town;
             solid.Add((i, c.solidTriangles.Select(t => c.solid[t] + c.foot).ToList()));
         }
         feet = new TownFeet(solid, Array.Empty<(Vector2, Vector2)>(), (_, _) => -1000f, HollowPlan.Lake) { part = 1 };
-        Tell("one begins in the dark way", !feet.SetDown(HollowLaying.Begins, 0.3f, 0.5f), HollowLaying.Begins, "");
+        var begins = ways != null ? HollowLaying.OnTheLedge : HollowLaying.Begins;
+        Tell("one begins in the dark way", !feet.SetDown(begins, 0.3f, 0.5f), begins, "");
         feet.Walk();
         Climb(kept.ladders);
         foreach (var w in HollowPlan.Ways) Way(w);

@@ -112,7 +112,7 @@ public sealed class DeepInWorld : MonoBehaviour
         while (LandCrew.Mine == null || !SeaInScene.Handed.Here) yield return null;
         if (!CommandLine.Has(StartFlag)) yield break;
         yield return ToTheBell();
-        if (ThirdInPlay.On && LandCrew.Mine is { } me) ThirdInPlay.ToTheChild(me, Lies);
+        if (ThirdInPlay.BeginsThere && LandCrew.Mine is { } me) ThirdInPlay.ToTheChild(me, Lies);
     }
 
     public IEnumerator ToTheBell()

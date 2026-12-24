@@ -13,6 +13,8 @@ public sealed class ThirdInPlay : MonoBehaviour
 
     public static bool On => DeepInWorld.Asked && CommandLine.Has(Flag);
 
+    public static bool BeginsThere => On && CommandLine.BeginsThere(Flag);
+
     struct Other
     {
         public int hand;

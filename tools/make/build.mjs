@@ -18,6 +18,7 @@ import { lacking, shadersForMany } from '../lib/many-in-one-draw.mjs';
 
 const usage = `node tools/make/build.mjs [--single-looks] [--mountain] [--development]     (here: ${here.menu}, into ${here.folder})
     --single-looks: with the shaders that draw one new look of the sky or the sea without the others (-cloud-fluff alone) at its own cost; a build without them draws every mix of them too, by the shader that holds them all
+    --mountain: with the clouds that pass in front of a mountain and lie round it, for the city above the clouds (tools/make/three-cities.mjs); a build without them has no shader for it
     --development: a development build, the only kind that can record the shaders' forms (tools/measure/play/forms.mjs record); no release can ship it`;
 if (process.argv.includes('--help') || process.argv.includes('-h')) { console.log(usage); process.exit(0); }
 const single = process.argv.includes('--single-looks'), mountain = process.argv.includes('--mountain'), development = process.argv.includes('--development');
@@ -38,7 +39,7 @@ try {
   const counts = new Map();
   for (const m of await editor.errors()) { const k = m.slice(0, 300); counts.set(k, (counts.get(k) ?? 0) + 1); }
   for (const [m, n] of [...counts].sort().slice(0, 5)) console.log(`${String(n).padStart(7)} ${m}`);
-  const stamp = { ...stampOf(root), looks: single ? 'each by itself too' : 'none, all or mixed', ...(development ? { development } : {}) };
+  const stamp = { ...stampOf(root), looks: single ? 'each by itself too' : 'none, all or mixed', ...(development ? { development } : {}), ...(mountain ? { mountain } : {}) };
   clearStamp(here.folder);
   const mark = buildMark(Date.now());
   await editor.evaluate(`UnityEngine.Debug.Log("${mark}"); return 1;`);

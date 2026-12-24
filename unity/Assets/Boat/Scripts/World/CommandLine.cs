@@ -3,7 +3,7 @@ public static class CommandLine
 {
     static string[] given;
 
-    public static string[] Given => given ??= AllNew.Started(System.Environment.GetCommandLineArgs());
+    public static string[] Given => given ??= AllNew.Started(ThreeCities.Given(System.Environment.GetCommandLineArgs()));
 
     public static bool Has(string name) => System.Array.IndexOf(Given, name) >= 0;
 
@@ -12,6 +12,8 @@ public static class CommandLine
         int at = System.Array.IndexOf(Given, name);
         return at >= 0 && at + 1 < Given.Length ? Given[at + 1] : null;
     }
+
+    public static bool BeginsThere(string name) => Has(name) && After(name) != ThreeCities.InTheCity;
 
     public static float Strength(string[] args, string flag, float off, float most = float.MaxValue)
     {
@@ -68,6 +70,9 @@ public static class CommandLine
         new("-city", "city", "off"),
         new("-city-above", "measure", "off"),
         new("-city-above-at", "measure", "unset: the market"),
+        new("-city-above-the-clouds", "city", "off: that city stands nowhere; on, it and all of its own (ThreeCities), beginning in its lift"),
+        new("-city-in-the-cave", "city", "off: that city stands nowhere; on, it and all of its own (ThreeCities), beginning at the end of the way in"),
+        new("-city-under-the-sea", "city", "off: that city stands nowhere; on, it and all of its own (ThreeCities), beginning in the diving bell"),
         new("-city-at", "city", "unset: BOAT_CITY_AT, else the start's own"),
         new("-city-doors-away", "measure", "off"),
         new("-city-unshifted", "measure", "off: the city's own scene stands shifted round its city (F38)"),

@@ -268,7 +268,8 @@ void KitPassFragment(
     #endif
     color.rgb = lerp(color.rgb, hole.color * max(dot(SampleSH(inputData.normalWS), half3(0.3, 0.59, 0.11)), 0.02), hole.inside);
     #if defined(DARK_PLACES)
-    color.rgb = AirWritten() ? DarkAired(color.rgb, Aired(color.rgb, inputData.positionWS), inputData.positionWS, dark.sky) : MixFog(color.rgb, inputData.fogCoord);
+    half3 aired = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
+    color.rgb = AirWritten() ? DarkAired(color.rgb, aired, inputData.positionWS, dark.sky) : aired;
     #else
     color.rgb = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
     #endif

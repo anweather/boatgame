@@ -14,6 +14,8 @@ public sealed class ChairInPlay : MonoBehaviour
 
     public static bool On => HollowInWorld.On && CommandLine.Has(Flag);
 
+    public static bool BeginsThere => On && CommandLine.BeginsThere(Flag);
+
     sealed class Chair
     {
         public ChairFolk folk;

@@ -35,7 +35,9 @@ public sealed class HollowInWorld : MonoBehaviour
     DarkPlace dark;
     float nextLit, laidFrom, burns = -1f;
     double longest;
-    static Vector3 Begins => ChairInPlay.On ? ChairInPlay.Begins : HollowLaying.Begins;
+    static (Vector3 at, float yaw) FirstStood => ChairInPlay.BeginsThere ? (ChairInPlay.Begins, ChairInPlay.BeginsYaw) : WaysInWorld.On ? (HollowLaying.OnTheLedge, HollowLaying.LedgeYaw) : (HollowLaying.Begins, HollowLaying.BeginsYaw);
+
+    static Vector3 Begins => FirstStood.at;
 
     ChairInPlay chair;
     Vector3 lastStood = Begins;
@@ -120,7 +122,7 @@ public sealed class HollowInWorld : MonoBehaviour
     IEnumerator Start()
     {
         while (LandCrew.Mine == null) yield return null;
-        if (!WaysInWorld.On) yield return Standing();
+        if (!WaysInWorld.BeginsThere) yield return Standing();
         StartPlace.Eye = null;
     }
 
@@ -132,7 +134,7 @@ public sealed class HollowInWorld : MonoBehaviour
         float from = GameClock.RealFrameTime, stood = 0f;
         while (GameClock.RealFrameTime - from < WaitsFor && stood < StandsFor)
         {
-            s.Strand(stand + Vector3.up * 0.3f, ChairInPlay.On ? ChairInPlay.BeginsYaw : HollowLaying.BeginsYaw);
+            s.Strand(stand + Vector3.up * 0.3f, FirstStood.yaw);
             bool there = Laid && Physics.Raycast(stand + Vector3.up, Vector3.down, 2f);
             stood = there ? stood + GameClock.FrameTookSeconds : 0f;
             yield return null;
