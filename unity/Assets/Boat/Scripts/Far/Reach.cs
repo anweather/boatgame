@@ -19,21 +19,11 @@ public static class Reach
 
     public static float FarLeft(IslandSeen plan, float away) => Mathf.Clamp01((away - NearWithin(plan)) / (ShownFrom(plan) - NearWithin(plan)));
 
-    public static float Share(float size, float distance, float fieldOfView) => Mathf.Clamp(size / (distance * 2f * Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad)), 0.0005f, 0.99f);
-
     public static float Horizon(float height) => WorldShapes.Now.Horizon(height);
 
     public static float OverHorizon(IWorldShape shape, float eye, float top) => shape.Horizon(eye) + shape.Horizon(top);
 
     public static float OverHorizon(float eye, float top) => OverHorizon(WorldShapes.Now, eye, top);
-
-    public static float PixelsOver(IWorldShape shape, float top, float nearest, float eye, float fieldOfView, float rows)
-    {
-        float hidden = shape.Drop(Mathf.Max(0f, nearest - shape.Horizon(eye)), 0f);
-        float over = top - hidden;
-        if (over <= 0f) return 0f;
-        return over / (Mathf.Max(nearest, 1f) * 2f * Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad)) * rows;
-    }
 
     public static float AirSeenTo(Air air)
     {
@@ -43,7 +33,7 @@ public static class Reach
         return (-a + Mathf.Sqrt(a * a + 4f * g * g * most)) / (2f * g * g);
     }
 
-    public static float MostSeen(IslandSeen plan) => plan.Tall || plan.Grown ? TallSeenTo : LowSeenTo;
+    public static float MostSeen(IslandSeen plan) => plan.landmark > 0f ? plan.landmark : plan.Tall || plan.Grown ? TallSeenTo : LowSeenTo;
 
     public static float SeenTo(IslandSeen plan, Air air, float eye, float top) => Mathf.Min(Mathf.Min(MostSeen(plan), OverHorizon(eye, top)), AirSeenTo(air));
 
@@ -52,6 +42,14 @@ public static class Reach
     public static float LooksTo(IslandSeen plan, float eye) => Mathf.Min(MostSeen(plan), OverHorizon(eye + LooksFrom, Tallest(plan)));
 
     public static float LooksTo(float eye, float peak) => Mathf.Min(LowSeenTo, OverHorizon(eye + LooksFrom, Mathf.Max(peak, 4f) + PalmsTallest));
+
+    static void AddOnce(IslandSeen p, Vector2 eye, float eyeHeight, List<IslandSeen> into)
+    {
+        p = p.Moved(new Vector2(World.Near(p.centre.x, World.Of(eye).x) - p.centre.x, 0f) - World.By);
+        foreach (var o in into)
+            if (o.Original == p.Original) return;
+        if ((p.centre - eye).magnitude - p.half <= LooksTo(p, eyeHeight)) into.Add(p);
+    }
 
     public static void Wanted(int worldSeed, Vector2 eye, float eyeHeight, List<IslandSeen> near, List<IslandSeen> into)
     {
@@ -67,13 +65,10 @@ public static class Reach
         f = f.Moved(new Vector2(World.Near(f.centre.x, World.Of(eye).x) - f.centre.x, 0f) - World.By);
         if (!forest && (f.centre - eye).magnitude - f.half <= LooksTo(f, eyeHeight)) into.Add(f);
         var home = IslandsSeen.Home(worldSeed);
-        if (home.Grown)
-        {
-            home = home.Moved(new Vector2(World.Near(home.centre.x, World.Of(eye).x) - home.centre.x, 0f) - World.By);
-            bool listed = false;
-            foreach (var p in into) listed |= p.Original == home.Original;
-            if (!listed && (home.centre - eye).magnitude - home.half <= LooksTo(home, eyeHeight)) into.Add(home);
-        }
+        if (home.Grown) AddOnce(home, eye, eyeHeight, into);
+        near.Clear();
+        IslandsSeen.Landmarks(worldSeed, near);
+        foreach (var p in near) AddOnce(p, eye, eyeHeight, into);
         into.Sort((a, b) => (a.centre - eye).sqrMagnitude.CompareTo((b.centre - eye).sqrMagnitude));
     }
 }

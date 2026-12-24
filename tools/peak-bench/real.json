@@ -52,6 +52,45 @@
       "fov": 62
     }
   },
+  "two": {
+    "red-evening": {
+      "hour": 17.55,
+      "weather": "humidity=0.45,wind=2",
+      "km": 8,
+      "from": 215,
+      "pitch": 10,
+      "fov": 46,
+      "fine": 2
+    },
+    "lamps-at-night": {
+      "hour": 20.5,
+      "weather": "humidity=0.4,wind=1.5",
+      "month": 0.35,
+      "km": 5,
+      "from": 200,
+      "pitch": 23,
+      "fov": 30,
+      "fine": 2,
+      "lit": 9
+    }
+  },
+  "days": {
+    "cap": {
+      "hour": 10,
+      "weather": "humidity=0.5,wind=5",
+      "blows": 14
+    },
+    "banner": {
+      "hour": 10,
+      "weather": "humidity=0.24,wind=5",
+      "blows": 14
+    },
+    "nothing": {
+      "hour": 10,
+      "weather": "humidity=0.15,wind=2",
+      "blows": 5
+    }
+  },
   "corner": [
     110,
     -2225,
@@ -103,13 +142,19 @@
       "fov": 36,
       "pitch": 3
     },
+    "home.damp-dawn": {
+      "hour": 6.35,
+      "weather": "humidity=0.66,wind=1.5",
+      "fov": 36,
+      "pitch": 3
+    },
     "home.night": {
       "hour": 21.5,
       "weather": "humidity=0.25,wind=1.5",
       "fov": 36,
       "pitch": 3,
       "month": 0.5,
-      "star": 110
+      "star": 12
     },
     "home.a-day-between": {
       "hour": 9.5,

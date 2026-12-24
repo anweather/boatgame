@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static class SpireFar
 {
-    public const int Sides = 12, Looks = 9;
+    public const int Sides = 14;
     public const float TownCell = 20f, Sunk = 6f;
     static readonly float[] Rings = { 0f, 0.1f, 0.22f, 0.34f, 0.45f, 0.55f, 0.65f, 0.74f, 0.82f, 0.89f, 0.95f, 0.99f };
 
@@ -20,37 +20,24 @@ public static class SpireFar
         return new FarRock { at = verts.ToArray(), ways = normals.ToArray(), colours = colors.ToArray(), tris = tris.ToArray(), bare = p => isle.AnyNear(p) ? isle.Land(p) : float.MaxValue };
     }
 
-    static float RoundAt(SpireBlade b, Vector2 axis, float y, Vector2 way)
-    {
-        float near = 0f, far = b.round * 2.6f;
-        for (int k = 0; k < Looks; k++)
-        {
-            float middle = 0.5f * (near + far);
-            if (b.Inside(new Vector3(axis.x + way.x * middle, y, axis.y + way.y * middle)) > 0f) near = middle;
-            else far = middle;
-        }
-        return near;
-    }
-
     static void Lay(SpireBlade b, List<Vector3> verts, List<Vector3> normals, List<Color> colors, List<int> tris)
     {
         int first = verts.Count;
         for (int r = 0; r < Rings.Length; r++)
         {
             float y = r == 0 ? b.foot - Sunk : b.foot + b.High * Rings[r];
-            var axis = b.AxisAt(y);
             for (int s = 0; s < Sides; s++)
             {
                 float a = 2f * Mathf.PI * s / Sides;
                 var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-                float off = RoundAt(b, axis, y, way);
-                verts.Add(new Vector3(axis.x + way.x * off, y, axis.y + way.y * off));
+                float off = b.RoundAt(y, way);
+                verts.Add(new Vector3(b.heart.x + way.x * off, y, b.heart.y + way.y * off));
                 var faces = new Vector3(way.x, 0.12f, way.y).normalized;
                 normals.Add(faces);
                 colors.Add(Stone(verts[^1], faces));
             }
         }
-        verts.Add(new Vector3(b.AxisAt(b.top).x, b.top, b.AxisAt(b.top).y));
+        verts.Add(new Vector3(b.heart.x, b.summit, b.heart.y));
         normals.Add(Vector3.up);
         colors.Add(Stone(verts[^1], Vector3.up));
         for (int r = 0; r + 1 < Rings.Length; r++)

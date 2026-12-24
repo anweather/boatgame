@@ -24,8 +24,21 @@ public sealed class SpireIslesHanded : ISpiresStood
         public RockHanded Rock => new(Ground, (heights, n, step, half) => new SpireCliffs(Shape, heights, n, step, half), CliffLook.Peak) { far = () => SpireFar.Of(Shape) };
         public TownSpot Seats(TownSpot spot) => new(spot.key, place.centre, spot.size, Shape.half - spot.size * 0.5f, spot.sea);
 
-        public SpireStood Stood => new() { seed = place.seed % 1000, ground = Ground, centre = place.centre, half = Shape.half, reach = Shape.reach, step = SpireLand.Step(Shape), peak = Shape.peak };
+        public PlantedIsland Wood(int worldSeed)
+        {
+            var planted = new PlantedIsland { biome = SpireLand.Biome.id, seed = unchecked(place.seed * 31 + worldSeed * 7919), weatherFrom = GroundLayers.WeatherFrom(worldSeed), peak = Ground.Peak, bySquares = true, landing = Shape.landing };
+            planted.rounds.Add(new PlantedIsland.Round { at = Shape.landing, reach = LandingKept });
+            foreach (var s in Shape.spires)
+                foreach (var b in s.blades) planted.rounds.Add(new PlantedIsland.Round { at = b.heart, reach = 0.8f * b.footRound });
+            Ground.covers = (look, at, colour) => IslandGroundCovers.Cover(planted.biome, planted.seed, MadeGround.GroundOf(look), colour, at);
+            Ground.trodden = IslandGroundCovers.Trodden(planted.biome);
+            return planted;
+        }
+
+        public SpireStood Stood(int worldSeed) => new() { seed = place.seed % 1000, ground = Ground, centre = place.centre, half = Shape.half, reach = Shape.reach, step = SpireLand.Step(Shape), peak = Shape.peak, seenTo = Shape.Great ? GreatSeenTo : 0f, planted = IslandPlantsSwitch.On ? Wood(worldSeed) : null };
     }
+
+    public const float GreatSeenTo = 110000f, LandingKept = 12f;
 
     readonly IslandWorld world;
     readonly SpireAsked? great;
@@ -65,7 +78,7 @@ public sealed class SpireIslesHanded : ISpiresStood
     {
         var all = Of(worldSeed);
         var stood = new SpireStood[all.Count];
-        LowWork.For(0, all.Count, k => stood[k] = all[k].Stood);
+        LowWork.For(0, all.Count, k => stood[k] = all[k].Stood(worldSeed));
         return new List<SpireStood>(stood);
     }
 

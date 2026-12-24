@@ -9,9 +9,11 @@ import { draw, options } from '../sea-bench/bench.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), side = 192, kept = join(here, 'build/real');
 const project = join(root, 'core/Experiments/CloudPeak/CloudPeak.csproj'), tool = join(dirname(project), 'bin/Release/net8.0/cloud-peak.dll');
-const { place, at, axis, corner, wind, lights, eyes, stands, fromHome, home } = JSON.parse(readFileSync(join(here, 'real.json'), 'utf8'));
+const { place, at, axis, corner, wind, lights, days, two, eyes, stands, fromHome, home } = JSON.parse(readFileSync(join(here, 'real.json'), 'utf8'));
 
 export const views = () => Object.entries(eyes).flatMap(([eye, e]) => Object.entries(lights).map(([light, l]) => ({ ...e, ...l, name: `${eye}.${light}` })));
+
+export const rarer = () => Object.entries(days).map(([day, d]) => ({ ...eyes['sea-8'], ...d, name: `rare.${day}` })).concat(Object.entries(two).map(([name, v]) => ({ ...v, name: `two.${name}` })));
 
 export function stoodAt({ km, from, eye = 2.5 }) {
   const a = (from * Math.PI) / 180;
@@ -38,7 +40,7 @@ export async function landMade(ashore = true) {
   execFileSync(dotnet(), ['build', meshes, '-c', 'Release', '-o', into], { stdio: 'ignore' });
   mkdirSync(scene, { recursive: true });
   execFileSync(dotnet(), [join(into, 'kitmeshes.dll'), scene, `scene:${place}`, 'eye=61.6,28.3,68.6', 'at=112,11,92', 'reach=3000', 'whole=0', 'plain=3000', 'hour=12'], { stdio: 'ignore' });
-  const lands = [['land', at], ['bare', at, '-1'], ...(ashore ? Object.entries(home).map(([name, { star = 0 }]) => [name, fromHome.at, String(star)]) : [])];
+  const lands = [['land', at], ['bare', at, '-1'], ['lit', at, String(two['lamps-at-night'].lit)], ...(ashore ? Object.entries(home).map(([name, { star = 0 }]) => [name, fromHome.at, String(star)]) : [])];
   await Promise.all(lands.map(([name, where, star = '0']) => run(dotnet(), [tool, 'real', join(kept, name), scene, ...where.map(String), star])));
 }
 
@@ -46,7 +48,7 @@ export function drawn(v, { out, size, frames }) {
   mkdirSync(out, { recursive: true });
   const far = v.ashore, stands_ = far ? fromHome.at : at, stood = far ? { x: 455.7, z: 372.2 } : v.at ? stoodIn(v) : stoodAt(v), blows = v.blows ?? 7, humidity = Number(/humidity=([\d.]+)/.exec(v.weather)[1]), ground = join(kept, `ground-${process.pid}.f32`), land = join(kept, `land-${process.pid}`);
   try {
-    execFileSync('cp', ['-rl', join(kept, far ? v.name : v.at ? 'bare' : 'land'), land]);
+    execFileSync('cp', ['-rl', join(kept, far ? v.name : v.at ? 'bare' : v.lit ? 'lit' : 'land'), land]);
     const said = JSON.parse(readFileSync(join(land, 'land.json'), 'utf8'));
     rmSync(join(land, 'land.json'));
     writeFileSync(join(land, 'land.json'), JSON.stringify({ ...said, pitch: v.pitch, ...stood }));
@@ -74,5 +76,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     townBefore(name, v, { out, size });
   }
   for (const [name, v] of Object.entries(home).filter(([n]) => only.some((o) => n === o || n.startsWith(`${o}.`)))) drawn({ ...v, name, ashore: true }, { out, size, frames });
+  for (const v of rarer().filter((r) => only.some((o) => r.name === o || r.name.startsWith(`${o}.`)))) mine.push(v);
   for (const v of mine) drawn(v, { out, size, frames });
 }

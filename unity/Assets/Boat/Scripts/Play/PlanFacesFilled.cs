@@ -81,6 +81,13 @@ public static class PlanFacesFilled
 
         public bool BirdsWheel(IslandSeen island) => Of(island).birdsWheel;
         public IslandSeen AsSeenFromAfar(IslandSeen island) => Seen(Of(island).AsSeenFromAfar);
+        public float Landmark(IslandSeen island) => Of(island).Landmark;
+        public void Landmarks(int worldSeed, List<IslandSeen> into)
+        {
+            foreach (var p in IslandWorld.Current.Spires(worldSeed))
+                if (p.Landmark > 0f) into.Add(Seen(p));
+        }
+
         public bool Made(IslandSeen island) => Of(island).made != null;
         public bool Tall(IslandSeen island) => Of(island).tall != null;
         public float TallHighest(IslandSeen island) => Of(island).tall.highest;
