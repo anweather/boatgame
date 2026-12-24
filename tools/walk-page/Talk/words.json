@@ -2991,47 +2991,47 @@
     "points": [
      [
       389.3,
-      547.0
+      547
      ],
      [
-      393.0,
-      562.0
+      393,
+      562
      ],
      [
-      397.0,
-      572.0
+      397,
+      572
      ],
      [
       400.5,
-      587.0
+      587
      ],
      [
-      401.0,
+      401,
       594.5
      ],
      [
       397.5,
-      607.0
+      607
      ],
      [
       394.3,
       619.5
      ],
      [
-      392.0,
-      632.0
+      392,
+      632
      ],
      [
       392.5,
-      642.0
+      642
      ],
      [
-      395.0,
+      395,
       649.5
      ],
      [
       393.3,
-      652.0
+      652
      ]
     ]
    },
@@ -3045,7 +3045,7 @@
      ],
      [
       363.6,
-      558.0
+      558
      ],
      [
       366.9,
@@ -3078,12 +3078,12 @@
     "half": 1.1,
     "points": [
      [
-      401.0,
-      592.0
+      401,
+      592
      ],
      [
       371.6,
-      592.0
+      592
      ]
     ]
    },
@@ -3093,11 +3093,11 @@
     "points": [
      [
       391.8,
-      557.0
+      557
      ],
      [
       363.6,
-      557.0
+      557
      ]
     ]
    },
@@ -3107,11 +3107,11 @@
     "points": [
      [
       392.5,
-      627.0
+      627
      ],
      [
       364.4,
-      627.0
+      627
      ]
     ]
    },
@@ -3121,11 +3121,11 @@
     "points": [
      [
       393.3,
-      652.0
+      652
      ],
      [
-      386.0,
-      688.0
+      386,
+      688
      ]
     ]
    },
@@ -3134,20 +3134,20 @@
     "half": 2.5,
     "points": [
      [
-      386.0,
-      688.0
+      386,
+      688
      ],
      [
-      386.0,
-      705.0
+      386,
+      705
      ],
      [
-      378.0,
-      722.0
+      378,
+      722
      ],
      [
       377.5,
-      732.0
+      732
      ]
     ]
    },
@@ -3156,16 +3156,16 @@
     "half": 1.7,
     "points": [
      [
-      386.0,
-      705.0
+      386,
+      705
      ],
      [
       421.5,
-      712.0
+      712
      ],
      [
       455.3,
-      712.0
+      712
      ]
     ]
    },
@@ -3175,27 +3175,27 @@
     "points": [
      [
       377.5,
-      732.0
+      732
      ],
      [
-      376.0,
-      760.0
+      376,
+      760
      ],
      [
-      373.0,
-      795.0
+      373,
+      795
      ],
      [
-      375.0,
-      830.0
+      375,
+      830
      ],
      [
-      381.0,
-      862.0
+      381,
+      862
      ],
      [
-      387.0,
-      884.0
+      387,
+      884
      ]
     ]
    },
@@ -3204,40 +3204,40 @@
     "half": 1.6,
     "points": [
      [
-      366.0,
-      703.0
+      366,
+      703
      ],
      [
-      365.0,
+      365,
       712.5
      ],
      [
-      341.0,
+      341,
       713.5
      ],
      [
       329.5,
-      723.0
+      723
      ],
      [
-      329.0,
-      787.0
+      329,
+      787
      ],
      [
       343.5,
-      795.0
+      795
      ],
      [
-      346.0,
-      850.0
+      346,
+      850
      ],
      [
-      350.0,
-      874.0
+      350,
+      874
      ],
      [
-      371.0,
-      881.0
+      371,
+      881
      ],
      [
       386.5,
@@ -3250,16 +3250,16 @@
     "half": 0.9,
     "points": [
      [
-      376.0,
+      376,
       772.5
      ],
      [
-      339.0,
+      339,
       772.5
      ],
      [
-      339.0,
-      765.0
+      339,
+      765
      ]
     ]
    },
@@ -3268,32 +3268,32 @@
     "half": 1.5,
     "points": [
      [
-      326.0,
-      537.0
+      326,
+      537
      ],
      [
       323.5,
-      585.0
+      585
      ],
      [
       326.5,
-      630.0
+      630
      ],
      [
-      333.0,
-      664.0
+      333,
+      664
      ],
      [
-      350.0,
-      688.0
+      350,
+      688
      ],
      [
-      366.0,
-      703.0
+      366,
+      703
      ],
      [
-      386.0,
-      705.0
+      386,
+      705
      ]
     ]
    },
@@ -3317,31 +3317,31 @@
     "points": [
      [
       455.3,
-      712.0
+      712
      ],
      [
       459.8,
-      716.0
+      716
      ],
      [
       467.3,
-      745.0
+      745
      ],
      [
       468.5,
-      772.0
+      772
      ],
      [
       461.5,
-      800.0
+      800
      ],
      [
-      459.0,
-      830.0
+      459,
+      830
      ],
      [
-      459.0,
-      874.0
+      459,
+      874
      ]
     ]
    }
@@ -3800,8 +3800,8 @@
     "half": 1.6,
     "points": [
      [
-      168.0,
-      92.0
+      168,
+      92
      ],
      [
       146.5,
@@ -3844,11 +3844,11 @@
     "half": 1.6,
     "points": [
      [
-      113.0,
+      113,
       92.6
      ],
      [
-      84.0,
+      84,
       92.6
      ]
     ]
@@ -3866,11 +3866,11 @@
       94.6
      ],
      [
-      77.0,
+      77,
       98.4
      ],
      [
-      66.0,
+      66,
       101.6
      ],
      [
@@ -3903,7 +3903,7 @@
      ],
      [
       116.4,
-      97.0
+      97
      ],
      [
       116.4,
@@ -3911,7 +3911,7 @@
      ],
      [
       116.4,
-      111.0
+      111
      ],
      [
       116.8,
@@ -3931,7 +3931,7 @@
      ],
      [
       119.8,
-      95.0
+      95
      ]
     ]
    },
@@ -3944,7 +3944,7 @@
       93.2
      ],
      [
-      114.0,
+      114,
       93.4
      ],
      [
@@ -3956,7 +3956,7 @@
       93.4
      ],
      [
-      122.0,
+      122,
       93.4
      ],
      [
@@ -3979,11 +3979,11 @@
      ],
      [
       70.4,
-      89.0
+      89
      ],
      [
       71.6,
-      92.0
+      92
      ],
      [
       73.4,
@@ -3996,16 +3996,16 @@
     "half": 0.9,
     "points": [
      [
-      132.0,
+      132,
       93.2
      ],
      [
       143.4,
-      94.0
+      94
      ],
      [
       170.6,
-      94.0
+      94
      ]
     ]
    },
@@ -4015,7 +4015,7 @@
     "points": [
      [
       170.4,
-      94.0
+      94
      ],
      [
       180.4,
@@ -4031,14 +4031,14 @@
      ],
      [
       180.2,
-      91.0
+      91
      ],
      [
       170.2,
-      91.0
+      91
      ],
      [
-      167.0,
+      167,
       91.6
      ]
     ]
@@ -4057,7 +4057,7 @@
      ],
      [
       56.6,
-      92.0
+      92
      ]
     ]
    },
@@ -4066,7 +4066,7 @@
     "half": 0.9,
     "points": [
      [
-      59.0,
+      59,
       99.4
      ],
      [
@@ -4093,7 +4093,7 @@
      ],
      [
       98.8,
-      67.0
+      67
      ]
     ]
    },
@@ -4231,5 +4231,203 @@
   "bird": {},
   "way": "Go {legs}. That's {place}.",
   "side": "Look {side}."
+ },
+ "peak": {
+  "voice": "peak",
+  "spots": {},
+  "out": [
+   "Till the wind turns."
+  ],
+  "greet": [],
+  "greetNoon": [
+   "Mind the light. It comes off the cloud as well."
+  ],
+  "greetDusk": [
+   "You're in time for the pour."
+  ],
+  "leave": [
+   "My line to yours."
+  ],
+  "leaveNoon": [],
+  "leaveDusk": [
+   "Tie the door."
+  ],
+  "weather": {
+   "noon": [
+    "Clear down to the sea. Tomorrow too.",
+    "All that sun up here, and they've got the lid on below.",
+    "See how it's heaped up on the cold side? They'll be wet by evening.",
+    "A hole in the cloud, there. Look, somebody's whole island.",
+    "Flat as milk today. You'd think you could walk on it, and you'd be wrong."
+   ],
+   "dusk": [
+    "Here it comes over the saddle. Slow as cattle.",
+    "It's gold for as long as it takes to say so.",
+    "It'll lightning tonight, down on the left. We've kept you a place.",
+    "Our shadow's out there on the cloud, look. That's how big we are.",
+    "The cloud's coming up. By dark you could touch it, if you leaned, and don't."
+   ]
+  },
+  "at": {
+   "stand": [
+    "I'm looking at tomorrow. It's nearly finished.",
+    "I'm waiting for the basket. It's waiting for the barrel.",
+    "Catching my breath. I had it a moment ago.",
+    "I like this board. It says the same thing each time."
+   ],
+   "sit": [
+    "Best seat in the world, and it's a plank.",
+    "My feet are over the sea. It does them good.",
+    "I only sat down to look at a knot.",
+    "If you sit, sit back a bit. No, I'm fine here."
+   ],
+   "work": [
+    "Three strands, and each one thinks it's holding up the house.",
+    "It was a good knot. Now it's a better one.",
+    "This gutter's got a leaf in it. We've no trees, so I'm keeping the leaf.",
+    "Hold that. No, really hold it."
+   ],
+   "walk": [
+    "You go by the rock side. I'm used to the other.",
+    "Slowly. The street's got all day.",
+    "One foot, then ask the board, then the other foot.",
+    "I'm walking up the gutter. Somebody's got my water."
+   ],
+   "carry": [
+    "Heavy? It's the going round corners.",
+    "Mind out. My neck can't look at you.",
+    "It's salt. It came all this way up to be on an egg.",
+    "I'd wave, but I'm holding on."
+   ],
+   "old": [
+    "I've stood on this board since it was a tree. Somebody else's tree.",
+    "I've let go of nothing yet, and I'm eighty.",
+    "My line's older than your boat."
+   ]
+  },
+  "child": [
+   "No. I'm not allowed past the knot.",
+   "No, my line's longer than yours.",
+   "No. You smell of sea.",
+   "No! I saw the ship first.",
+   "No. I'm being weather.",
+   "No, he pushed the goat."
+  ],
+  "asleep": [
+   "Mm... got hold of it...",
+   "...pull up the washing...",
+   "Mmh... not that goat..."
+  ],
+  "near": {},
+  "say": [
+   "Two knots, one goat.",
+   "A tight rope sings, a slack one tells lies.",
+   "Everybody's roof is somebody's street.",
+   "The storm's back is prettier than its face.",
+   "Whoever finds the gutter dry walks up it."
+  ],
+  "bird": {},
+  "way": "{place}: {legs}.",
+  "side": "It's {side} of you."
+ },
+ "hollow": {
+  "voice": "hollow",
+  "spots": {},
+  "out": [
+   "Till the Light."
+  ],
+  "greet": [],
+  "greetNoon": [
+   "You're nice and early for the Light."
+  ],
+  "greetDusk": [
+   "Lids are up. Come where I can see you."
+  ],
+  "leave": [
+   "Mind the drip."
+  ],
+  "leaveNoon": [
+   "Till the Light."
+  ],
+  "leaveDusk": [
+   "Mind the last step, it isn't there."
+  ],
+  "weather": {
+   "noon": [
+    "A bright one coming down. Fetch your sheets.",
+    "Watch the third stud. That's where it'll be when you've counted sixty.",
+    "It's green up there today. You can see it on the edges.",
+    "Dust in the Light. That's the only gold we've got, and it's free.",
+    "It's warm just here. Put your hand in it."
+   ],
+   "dusk": [
+    "The Light's gone up the wall. It always looks back once.",
+    "Still as a jar tonight. You can hear them wash up across the lake.",
+    "The flames stand straight. No wind up there at all.",
+    "The drip's slower. That's a dry month coming.",
+    "Lamps on the water. I never know which half to look at."
+   ]
+  },
+  "at": {
+   "stand": [
+    "I'm listening. No, not to you, dear, to the drip.",
+    "I'm waiting for the Light. It's never once been late.",
+    "I'm only standing where it was. It's still a bit warm.",
+    "Somebody's walking behind you. It's you, it comes back."
+   ],
+   "sit": [
+    "Come near. My voice doesn't go that far, I've trained it.",
+    "This chair's been a rudder. It still pulls to the left.",
+    "We're all sitting here not saying anything about her soup.",
+    "Sit. You're blocking a lamp."
+   ],
+   "work": [
+    "One nail. I straighten it, and then we both have a rest.",
+    "I do it by the sound. When it's right it stops complaining.",
+    "Every bit's used. The bit that isn't is my lunch.",
+    "Softly, or it splits."
+   ],
+   "walk": [
+    "Walk where it's worn. Four hundred of us can't be wrong.",
+    "I go by the wall. It remembers things for me.",
+    "That lane's got no lamp on purpose. They sleep by day.",
+    "Count the steps. There's one we don't talk about."
+   ],
+   "carry": [
+    "It's oil. I'm walking like a bride.",
+    "Boards. I can smell which ship.",
+    "Water, a week of it, one drop at a time.",
+    "Not heavy. Only quiet."
+   ],
+   "old": [
+    "I knew that stone when it was shorter.",
+    "My lamp's been my mother's and her mother's. The dents are all ours.",
+    "I've never seen a horizon. They tell me it's thin."
+   ]
+  },
+  "child": [
+   "No. My knots aren't for looking at.",
+   "No, I'm a bat.",
+   "No. You talk too big.",
+   "No, it was dripping when I got here.",
+   "No, I'm not whispering, this is my voice.",
+   "No. I found that nail."
+  ],
+  "asleep": [
+   "Mm... lids down...",
+   "...is it the Light...",
+   "Mmh... mind the drip..."
+  ],
+  "near": {},
+  "say": [
+   "Nobody's lost while somebody's counting.",
+   "The Light waits for no cheese.",
+   "A wet guest first, the question after.",
+   "White is for being found.",
+   "Every knot was somebody's bad hour."
+  ],
+  "bird": {},
+  "way": "{place}: {legs}.",
+  "side": "It's {side}, and lit."
  }
 }

@@ -830,7 +830,9 @@ def person(name, strength='half', crew=None, far=False, p=None, morphs=False, lo
     skin = skin.only(~(deep > 1)[F].all(1))
     out = dict(skin=skin, shirt=shirt, lower=lower)
     if p.get('over'):
-        out['over'] = fleece(worn('vest', p, d, OTHER[p['over']], rng, cut), rng, p)
+        out['over'] = worn('vest', p, d, OTHER[p['over']], rng, cut)
+        if not p.get('smooth'):
+            out['over'] = fleece(out['over'], rng, p)
     if p.get('feet') == 'boots':
         out['feet'] = worn('boots', p, d, OTHER[p.get('leather', 'hide')], rng, cut)
     if p.get('feet') == 'sandals':
