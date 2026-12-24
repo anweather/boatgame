@@ -19,6 +19,7 @@ public sealed class DoorBig
 
     public readonly DoorIsland land;
     public readonly float[] was, now, rocky, kept;
+    readonly float[] shaped;
     static readonly float[] cleft = Clefts();
 
     static float[] Clefts()
@@ -35,6 +36,7 @@ public sealed class DoorBig
         now = new float[Side * Side];
         rocky = new float[Side * Side];
         kept = new float[Side * Side];
+        shaped = new float[Side * Side];
         Parallel.For(0, Side, j =>
         {
             for (int i = 0; i < Side; i++)
@@ -42,13 +44,14 @@ public sealed class DoorBig
                 var p = At(i, j);
                 was[j * Side + i] = Arch(p) ? land.Whole(p) : land.Surface(p);
                 kept[j * Side + i] = Keeps(p);
+                shaped[j * Side + i] = Shapes(p);
             }
         });
         var rim = Highest(was, 30);
         var sheer = Sheer();
         Parallel.For(0, Side, j =>
         {
-            for (int i = 0; i < Side; i++) now[j * Side + i] = Shaped(At(i, j), was[j * Side + i], rim[j * Side + i], kept[j * Side + i], sheer[j * Side + i]);
+            for (int i = 0; i < Side; i++) now[j * Side + i] = DoorFallCarved.Shaped(At(i, j), Shaped(At(i, j), was[j * Side + i], rim[j * Side + i], shaped[j * Side + i], sheer[j * Side + i]));
         });
         Blunt();
         Rocks();
@@ -123,12 +126,20 @@ public sealed class DoorBig
         return off;
     }
 
-    static float Keeps(Vector2 p)
+    static float Shapes(Vector2 p)
     {
         float off = Line(EveningDoorIsle.WayUp, p) - 5f;
         off = Mathf.Min(off, Line(EveningDoorIsle.Stream, p) - 12f);
         off = Mathf.Min(off, (p - new Vector2(EveningDoorIsle.FallLip.x, EveningDoorIsle.FallLip.z)).magnitude - 16f);
         off = Mathf.Min(off, (p - new Vector2(EveningDoorIsle.FallFoot.x, EveningDoorIsle.FallFoot.z)).magnitude - 26f);
+        return Mathf.Min(off, Homes(p));
+    }
+
+    static float Keeps(Vector2 p) => Mathf.Min(Mathf.Min(Line(EveningDoorIsle.WayUp, p) - 5f, Line(EveningDoorIsle.Stream, p) - 5f), Mathf.Min(DoorFallCarved.Kept(p), Homes(p)));
+
+    static float Homes(Vector2 p)
+    {
+        float off = float.MaxValue;
         foreach (var flat in new[] { EveningDoorIsle.VillageFire, EveningDoorIsle.Growing, EveningDoorIsle.Shoreside, EveningDoorIsle.Camp }) off = Mathf.Min(off, (p - flat).magnitude - 75f);
         return off;
     }
@@ -206,15 +217,24 @@ public sealed class DoorBig
     void Rocks()
     {
         var steep = new float[now.Length];
+        var bank = new bool[now.Length];
         Parallel.For(1, Side - 1, j =>
         {
             for (int i = 1; i < Side - 1; i++)
             {
                 int k = j * Side + i;
                 float u = (now[k + 1] - now[k - 1]) / (2f * Cell), v = (now[k + Side] - now[k - Side]) / (2f * Cell);
-                steep[k] = now[k] > -9f && (u * u + v * v > 1.55f * 1.55f || Mathf.Abs(now[k] - was[k]) > 1f || Door(At(i, j))) ? 1f : 0f;
+                bank[k] = DoorFallCarved.Bank(At(i, j), now[k], Mathf.Sqrt(u * u + v * v));
+                steep[k] = now[k] > -9f && (u * u + v * v > 1.55f * 1.55f || Mathf.Abs(now[k] - was[k]) > 1f && !(now[k] < 9f && DoorFallCarved.Near(At(i, j))) || Door(At(i, j)) || bank[k]) ? 1f : 0f;
             }
         });
+        var wider = (bool[])bank.Clone();
+        for (int j = 1; j < Side - 1; j++)
+            for (int i = 1; i < Side - 1; i++)
+                if (bank[j * Side + i])
+                    for (int c = 0; c < 9; c++)
+                        if (DoorFall.ToPool(At(i + c % 3 - 1, j + c / 3 - 1)) > 1.5f) wider[(j + c / 3 - 1) * Side + i + c % 3 - 1] = true;
+        bank = wider;
         var some = Grown(steep, 5, 1f);
         var less = Grown(some, 4, 0f);
         Parts(less, 320);
@@ -224,12 +244,14 @@ public sealed class DoorBig
         for (int j = 0; j < Side; j++)
             for (int i = 0; i < Side; i++)
             {
-                if (ByAStack(At(i, j))) less[j * Side + i] = 1f;
-                if (kept[j * Side + i] < 1f && !Door(At(i, j))) less[j * Side + i] = 0f;
+                if (ByAStack(At(i, j)) || bank[j * Side + i]) less[j * Side + i] = 1f;
+                if (kept[j * Side + i] < 1f && !Door(At(i, j)) && !bank[j * Side + i]) less[j * Side + i] = 0f;
             }
         var near = Run(less, 1f);
         var far = Run(less, 0f);
         for (int k = 0; k < less.Length; k++) rocky[k] = less[k] > 0.5f ? far[k] : -near[k];
+        for (int k = 0; k < less.Length; k++)
+            if (bank[k] || DoorFallCarved.Wall(At(k % Side, k / Side), now[k])) rocky[k] = Mathf.Max(rocky[k], 2.5f);
     }
 
     public static bool ByAStack(Vector2 p)

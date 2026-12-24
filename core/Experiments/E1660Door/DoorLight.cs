@@ -287,7 +287,7 @@ public sealed class DoorLight
         w.Write((byte)v);
     }
 
-    static void Skin(BinaryWriter w, Vector3[] at, byte[] open, List<int> corners, List<byte> look)
+    public static void Skin(BinaryWriter w, Vector3[] at, byte[] open, List<int> corners, List<byte> look)
     {
         var index = new Dictionary<(int, int, int), int>();
         var some = new List<(int x, int y, int z)>();
@@ -433,7 +433,7 @@ public sealed class DoorLight
             for (int k = 0; k < big.now.Length; k++)
             {
                 bool rocky = big.rocky[k] > 2f;
-                w.Write(rocky || !DoorBig.ByAStack(DoorBig.At(k % DoorBig.Side, k / DoorBig.Side)) && Mathf.Abs(big.now[k] - big.was[k]) > 0.05f ? (ushort)(Mathf.Clamp(Mathf.RoundToInt((big.now[k] + 60f) * 64f), 1, 32767) << 1 | (rocky ? 1 : 0)) : (ushort)0);
+                w.Write(rocky || !DoorBig.ByAStack(DoorBig.At(k % DoorBig.Side, k / DoorBig.Side)) && Mathf.Abs(big.now[k] - big.was[k]) > 0.05f ? (ushort)(Mathf.Clamp(Mathf.RoundToInt((DoorFallCarved.Tucked(big, k) + 60f) * 64f), 1, 32767) << 1 | (rocky ? 1 : 0)) : (ushort)0);
             }
             w.Write((byte)scars.Count);
             foreach (var f in scars)

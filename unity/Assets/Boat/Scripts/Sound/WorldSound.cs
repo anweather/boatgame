@@ -16,6 +16,7 @@ public class WorldSound : MonoBehaviour
     Voice surf, surfRun, falls, stream, rookery;
     System.Threading.Tasks.Task<float[]> rookeryMade;
     TallLand fallsOf;
+    Vector3? fallRoars;
     readonly List<IslandPlan> nearFalls = new();
     float nextFalls;
     float sheltered = 1f;
@@ -219,27 +220,29 @@ public class WorldSound : MonoBehaviour
             int seed = global::Birds.Instance != null ? global::Birds.Instance.seed : 1;
             IslandPlan.Near(seed, xz, FallsFar + 600f, nearFalls);
             fallsOf = null;
-            foreach (var plan in nearFalls) if (plan.tall != null) fallsOf = plan.tall;
+            fallRoars = null;
+            foreach (var plan in nearFalls)
+                if (plan.tall != null)
+                {
+                    fallsOf = plan.tall;
+                    fallRoars = new Vector3(plan.tall.Pool.x, plan.tall.poolLevel + 3f, plan.tall.Pool.y);
+                }
+                else if (FallingHanded.Of(plan) is { } fall) fallRoars = fall.Roars(plan.centre);
         }
         float k = 1f - Mathf.Exp(-GameClock.Step / 0.3f);
-        if (fallsOf == null && GorgeHeard.Nearest(ear, FallsFar, out var foot))
+        var roars = fallRoars ?? (GorgeHeard.Nearest(ear, FallsFar, out var foot) ? foot + Vector3.up * 3f : null);
+        if (roars is { } at)
         {
-            falls.source.transform.position = foot + Vector3.up * 3f;
-            falls.source.volume = Mathf.Lerp(falls.source.volume, FallsLevel, k);
-            stream.source.volume = Mathf.Lerp(stream.source.volume, 0f, k);
-            return;
+            FallsComeNear();
+            falls.source.transform.position = at;
         }
+        falls.source.volume = Mathf.Lerp(falls.source.volume, roars != null ? FallsLevel * Truly.Share("Falls") : 0f, k);
         if (fallsOf == null)
         {
-            falls.source.volume = Mathf.Lerp(falls.source.volume, 0f, k);
             stream.source.volume = Mathf.Lerp(stream.source.volume, 0f, k);
             return;
         }
-        FallsComeNear();
-        var t = fallsOf;
-        falls.source.transform.position = new Vector3(t.Pool.x, t.poolLevel + 3f, t.Pool.y);
-        falls.source.volume = Mathf.Lerp(falls.source.volume, FallsLevel * Truly.Share("Falls"), k);
-        var near = FallsHeard.NearestOnStream(t, xz, out float level);
+        var near = FallsHeard.NearestOnStream(fallsOf, xz, out float level);
         stream.source.transform.position = new Vector3(near.x, level + 0.2f, near.y);
         stream.source.volume = Mathf.Lerp(stream.source.volume, (near - xz).magnitude < StreamFar ? StreamLevel * Truly.Share("Stream") : 0f, k);
     }

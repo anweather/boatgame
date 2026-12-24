@@ -65,6 +65,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   painted by the same sums in `Land/Shaders/RockColumns.hlsl`: change both, and make `rock.bin` again.
   **Gotcha:** `StandsAt` under the arch is the sea's bed; `TopAt` there without a height to ask from is the arch's top.
   **Gotcha:** an undercut wall lies far below its own column's ground, so a chunk's list looks at the lowest ground within the cut's reach.
+- **Falling water** (#1707): `FallingWater`, `FallPlace`, `FallingHanded`; `../../../../docs/islands-and-land.md`, "Falling water in strands".
 - `IslandPlan`, `IslandSource` (the island maker's islands handed in, `IIslandSource`), `HillPath`, `IslandRocks`,
   `ForestTrees`, `BeachPlants`, `InlandPlants`: the islands and what grows and lies on them
   (`../../../../docs/islands-and-land.md`).

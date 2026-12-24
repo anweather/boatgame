@@ -946,6 +946,23 @@ spring at the head of the hanging valley, a great old tree by the falls' stream 
 Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.md` and `swap.md`; tests
 `core/Tests.Landplan/GrownHomeTests.cs`.
 
+## Falling water in strands (#1707, the Evening Door's fall)
+
+- **Where:** only an island handed in with a fall has it (`FallingHanded`, by `EveningDoorHanded.HandIn` with the Door's rock, so behind
+  `-evening-door-rock`). `DoorFall` (`IslandMaker/EveningDoor/`) says the place: the lip, the edge, the pool, the hollow behind the water, the way in
+  and out. The rock is carved to it by `core/Experiments/E1660Door/DoorFallCarved.cs`: **change `DoorFall` and `rock.bin` must be made again**, and
+  the edge's place is written a second time in `RockColumns.hlsl` (`FallEdge`, `FallOut`: the wet and the moss), held by `FallingWaterTests`.
+- **The water** (`FallingWater`, `LandPlan`, plain sums, any thread): a strand is let go at the lip and followed over the rock it is given, sliding, thrown
+  off, struck on a ledge. Each corner keeps the seconds a drop takes to it, so the shader moves the pattern with the drops: nothing is scrolled.
+  `FallPlace` is a fall in a few numbers (lip, way, width, flow, level; a `line` where it bends); strands, mist and triangles follow the flow.
+- **Drawn** (`FallingWaterStep`, `Boat/Falling Water`, the material `Resources/Falling water`, so no scene to lay): strands, `_MIST` with the bow, `_POOL`
+  with the stream. `_FallsWind` is the wind and the clock, `_FallsFacing` the wall's way and how high the ring's shadow stands on the water
+  (`ShadedTo`, a table of 48 ways by 14 slopes made with the fall). `-no-falls` hides it. `WetAt` puts a torch out under it.
+- **Gotchas:** never multiply the clock by something that varies over a strand or a pixel (static, like a bad television); run a pool's flow in two
+  phases for the same reason. The noises fade by how wide a pixel is both down the strand and across it.
+- **Another fall:** give `FallingWater.Of` a `FallPlace` and its rock; `FallsOfTheWorldTests` does so for the forest's, home's, the gorges' and the fjord's.
+- **Views:** `tools/views/near/e1707-fall-views.txt`; without Unity `node core/Experiments/E1625/pictures.mjs <folder> --rock <folder of rock.bin> --only coming:fallbeach@17.5`.
+
 ## The forest island's waterfall and stream (B151)
 
 - **The ground** (`TallLand`, `Scripts/LandPlan/IslandPlan.cs`): a pool carved at the foot of the valley's step
