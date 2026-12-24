@@ -62,6 +62,7 @@ public sealed class TownInWorld : MonoBehaviour
     WingsInPlay wings;
     Bollard post;
     float nextLit, laidFrom, dark;
+    bool roped;
     static GUIStyle named;
 
     public static IReadOnlyList<TownPerson> Folk(float hour) => opening.Result.town.folk[(int)TownHours.FolkAt(hour)];
@@ -370,7 +371,11 @@ public sealed class TownInWorld : MonoBehaviour
         var at = eye.transform.position;
         if (laid == null)
         {
-            if (!Raised()) return;
+            if (!Raised())
+            {
+                if (Shared.Together && Shared.Keeper && AFriendIsThere()) Ropes();
+                return;
+            }
             var o = opening.Result;
             Debug.Log("TOWN read: " + o.town.took);
             laidFrom = GameClock.RealFrameTime;
@@ -389,6 +394,20 @@ public sealed class TownInWorld : MonoBehaviour
         KitLevels.FollowTheView();
     }
 
+    bool AFriendIsThere()
+    {
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner && c.Deck == null && land.Within(c.Feet.x - Corner.x, c.Feet.z - Corner.z) > 0f) return true;
+        return false;
+    }
+
+    void Ropes()
+    {
+        if (roped || !RopeInPlay.On) return;
+        roped = true;
+        RopeInPlay.Begin(transform);
+    }
+
     void Lay()
     {
         double until = GameClock.WorkerSeconds + (Arriving ? HurriesMs : LaysMs) * 0.001;
@@ -400,7 +419,7 @@ public sealed class TownInWorld : MonoBehaviour
                 continue;
             }
             laying = null;
-            if (RopeInPlay.On) RopeInPlay.Begin(transform);
+            Ropes();
             if (opening.Result is { told: { } told } o) talk = TownTalkInPlay.Begin(transform, told, o.talk, () => laid.Folk, SignHeld);
             if (TownHandsInWorld.On) gameObject.AddComponent<TownHandsInWorld>().Begin(opening.Result.town, laid);
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "TOWN laid in {0:0.0} s, {1} solids", GameClock.RealFrameTime - laidFrom, laid.Solids));
