@@ -25,16 +25,18 @@ public sealed class Flocks
     readonly List<int> gone = new();
     readonly List<Vector3> chasers = new();
     readonly List<GroundBelow> grounds = new();
-    readonly System.Func<Vector2, float> storm;
+    readonly System.Func<Vector2, float> storm, held;
+    float heldHere;
     readonly System.Action<Vector3, float> splash;
     int frame;
 
     const int UnseenEvery = 8, LooksEvery = 8;
     const float OverTheWater = 0.8f, OverTheGround = 1.2f, Headroom = 2.5f, LooksAhead = 1.5f, SettlesWithin = 4f, GoneBeyond = 1.3f, EyeMoves = 200f;
 
-    public Flocks(System.Func<Vector2, float> storm, System.Action<Vector3, float> splash)
+    public Flocks(System.Func<Vector2, float> storm, System.Action<Vector3, float> splash, System.Func<Vector2, float> held = null)
     {
         this.storm = storm;
+        this.held = held;
         this.splash = splash;
     }
 
@@ -58,6 +60,7 @@ public sealed class Flocks
     public void Look(int seed, Vector2 eye, float drawWithin, float hour, double clock)
     {
         Colony.Near(seed, eye, drawWithin, colonies, islands);
+        heldHere = held?.Invoke(eye) ?? 0f;
         gone.Clear();
         foreach (int key in flocks.Keys) gone.Add(key);
         foreach (var colony in colonies)
@@ -148,6 +151,7 @@ public sealed class Flocks
             }
             if ((!f.live[i] || (f.perched[i] && f.plan[i].perched)) && (frame + i) % UnseenEvery != 0) continue;
             var plan = colony.At(i, hour, clock, f.storm, shared);
+            if (heldHere > 0f && !plan.perched) plan.at.y = ShowerWind.BirdsAt(plan.at.y, sea, heldHere);
             f.plan[i] = plan;
             float away = (plan.at - eye).sqrMagnitude;
             bool appeared = !f.live[i];

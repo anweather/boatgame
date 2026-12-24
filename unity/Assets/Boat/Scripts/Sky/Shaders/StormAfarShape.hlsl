@@ -6,7 +6,7 @@
 struct AfarStorm
 {
     float2 way;
-    float radius, top, slice, pixel, full, iced, rains, day;
+    float radius, top, slice, pixel, full, iced, rains, shelved, day;
     float marched, tall, joins, anvilJoins, anvilOut, anvilHigh, lumpy;
     float2 round_, over;
     float3 wides, roofs, lens;
@@ -28,6 +28,7 @@ AfarStorm AfarStormOf(int k)
     s.top = _CloudBase + StormTall(k) * lerp(1.0, 0.94, s.full);
     s.iced = _StormAfarLife[k].z;
     s.rains = _StormAfarLife[k].y;
+    s.shelved = _StormAfarLife[k].w;
     s.slice = frac(dot(_StormAfar[k].xy, float2(1.3e-6, 2.1e-6)) + k * 0.37);
     s.pixel = 15.0;
     s.marched = StormMarchedShare(k);

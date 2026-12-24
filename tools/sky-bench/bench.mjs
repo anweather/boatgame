@@ -156,7 +156,7 @@ export function hostBuilt(t) {
 
 const newest = (folder) => Math.max(...readdirSync(folder).filter((f) => /\.(cs|csproj)$/.test(f)).map((f) => statSync(join(folder, f)).mtimeMs));
 
-export const nightSaid = () => ['BENCH_MOON_START', 'BENCH_CLOUD_GLOW', 'BENCH_USED_TO_THE_DARK', 'BENCH_NIGHT_EYE'].map((n) => (process.env[n] ? `-${n.slice(6).toLowerCase()}${process.env[n]}` : '')).join('');
+export const nightSaid = () => ['BENCH_MOON_START', 'BENCH_CLOUD_GLOW', 'BENCH_USED_TO_THE_DARK', 'BENCH_NIGHT_EYE', 'BENCH_CLOUDS_BREATHE'].map((n) => (process.env[n] ? `-${n.slice(6).toLowerCase()}${process.env[n]}` : '')).join('');
 
 export function inputs(t, view) {
   const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${view.weather ? `-${view.weather.replace(/[^a-z0-9.]+/gi, '_')}` : ''}${view.looks ? `-${view.looks}` : ''}${process.env.SKY_BENCH_STARS ? `-s${process.env.SKY_BENCH_STARS.replace(/[^a-z0-9]+/gi, '_')}` : ''}${view.month ? `-m${view.month}` : ''}` + nightSaid();

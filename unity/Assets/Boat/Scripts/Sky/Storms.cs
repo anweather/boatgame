@@ -264,6 +264,8 @@ public static class Storms
         public Vector2 at, from, to;
         public float storm, cirrus, high, mid, towers, size, flash;
         public int key;
+        public bool shower;
+        public float wide;
 
         public readonly float Rank => storm > 0f ? 2f + storm : towers > 0f ? 1f + towers : 0.999f * Mathf.Max(cirrus, Mathf.Max(high, mid));
     }

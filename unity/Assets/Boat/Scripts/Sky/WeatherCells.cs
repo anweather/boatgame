@@ -76,6 +76,7 @@ public static class WeatherCells
         public float blow, blowSize;
         public Vector2 blowToward;
         public float shower;
+        public ShowerWind.Felt breath;
 
         public readonly Local Seen
         {
@@ -183,6 +184,7 @@ public static class WeatherCells
         into.home = StormsAtHome.At(seed, time, pace, around);
         Showers.Gather(seed, time, pace, around, radius, into, hourShift);
         if (into.line != null) StormLine.Settle(seed, into);
+        ShowerWind.Settle(seed, time, into);
     }
 
     public static void NowAt(int seed, double time, PaceSettings pace, Vector2 place, Systems into, float hourShift = 0f)
@@ -198,6 +200,7 @@ public static class WeatherCells
         into.ruin = RuiningStorm.At(seed, time, pace, place);
         into.home = StormsAtHome.At(seed, time, pace, place);
         Showers.Gather(seed, time, pace, place, WeatherAhead.Near, into, hourShift);
+        ShowerWind.Settle(seed, time, into);
     }
 
     public static void Pressures(int seed, double time, PaceSettings pace, Vector2 around, Systems into, float radius)
@@ -526,6 +529,7 @@ public static class WeatherCells
         l.humidity = Mathf.Max(Mathf.Min(humidity, 0.3f + 0.7f * clearTo), l.humidity);
         l.overcast = Mathf.Max(overcast * clearTo, l.overcast);
         Showers.Add(xz, s, ref l);
+        ShowerWind.Add(xz, s, ref l);
 
         float sized = 0f, sizes = 0f;
         for (int i = 0; i < s.cellCount; i++)

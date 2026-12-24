@@ -30,7 +30,7 @@ public class Birds : MonoBehaviour
 
     public static Birds Instance { get; private set; }
 
-    readonly Flocks flocks = new(Storm, (at, radius) => Wake.Splash(at, radius, 0.05f));
+    readonly Flocks flocks = new(Storm, (at, radius) => Wake.Splash(at, radius, 0.05f), at => SkyInScene.Handed.Here ? ShowerWind.Held(SkyInScene.Handed.WeatherAt(at)) : 0f);
     readonly Dictionary<BirdKind, Mesh> meshes = new();
     readonly Dictionary<BirdKind, Material> materials = new();
     readonly Matrix4x4[] matrices = new Matrix4x4[1023];

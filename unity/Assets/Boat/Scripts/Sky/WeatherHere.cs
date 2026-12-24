@@ -24,7 +24,7 @@ public static class WeatherHere
 
     static float Strength(Vector2 wind, WeatherCells.Local h, float calm, float storm, float front)
     {
-        float own = WeatherCells.Strength(wind.magnitude);
+        float own = WeatherCells.Strength(ShowerWind.Laid(wind, h).magnitude);
         own = Mathf.Lerp(own, Mathf.Max(own, storm), Mathf.SmoothStep(0f, 1f, h.storm / 0.75f));
         return Mathf.Clamp(Mathf.Lerp(own, Mathf.Max(own, front), h.blow), 0.5f * (1f - calm), SeaWeather.MaxStrength);
     }
@@ -68,8 +68,8 @@ public static class WeatherHere
         w.windStrength = FeltStrength(wind, h, calm);
         w.seaBelow = w.windStrength - SeaStrength(wind, h, calm);
         w.still = calm;
-        w.gusts = Mathf.Clamp01(0.15f + 0.55f * Mathf.Max(h.storm, h.blow) + 0.25f * h.rainSheet + FrontWind.GustsUp * h.gusty);
-        wind = GustFront.Turned(wind, h);
+        w.gusts = Mathf.Clamp01(0.15f + 0.55f * Mathf.Max(h.storm, h.blow) + 0.25f * h.rainSheet + FrontWind.GustsUp * h.gusty + ShowerWind.FrontGusts * h.breath.front);
+        wind = GustFront.Turned(ShowerWind.Laid(wind, h), h);
         if (wind.sqrMagnitude > 0.01f) w.windToward = wind.normalized;
         return w;
     }
