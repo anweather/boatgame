@@ -45,7 +45,7 @@ public static class PlantedCrowns
         foreach (var p in laid.pieces)
         {
             var leaf = Leaf(p.kind);
-            if (leaf.a > 0f && crown.TryGetValue(p.kind, out float wide)) crowns.Add(new HomePlanted.FarCrown { at = WindPruned.TopOver(p, Tall(p.kind, p.shape) * p.high * High), foot = p.at.y, high = Tall(p.kind, p.shape) * p.high * High, crown = wide * p.size * Drawn, leaf = leaf });
+            if (leaf.a > 0f && crown.TryGetValue(p.kind, out float wide)) crowns.Add(new HomePlanted.FarCrown { at = WindPruned.TopOver(p, Tall(p.kind, p.shape) * p.high * High), foot = p.at.y - p.sunk, high = Tall(p.kind, p.shape) * p.high * High, crown = wide * p.size * Drawn, leaf = leaf });
         }
         return crowns;
     }

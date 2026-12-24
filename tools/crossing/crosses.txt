@@ -1129,6 +1129,8 @@ LandPlan/WallMaking.cs
 LandPlan/WeatherSteering.cs
 LandPlan/WindGrown.cs
 LandPlan/WindPruned.cs
+LandPlan/WindCushion.cs
+LandPlan/WindRoof.cs
 LandPlan/WithinReach.cs
 LandPlan/WoodVoices.cs
 LandPlan/WorkedLand.cs

@@ -63,14 +63,16 @@ public static class WindPruned
         return new Vector3(along.x / up * left + toward.x * lean, 1f, along.z / up * left + toward.y * lean).normalized;
     }
 
-    public static Vector2 TopOver(PlantedPiece p, float high) => p.blown > 0f ? p.Local + new Vector2(p.up.x, p.up.z) * high : p.Local;
+    public static Vector2 TopOver(PlantedPiece p, float high) => p.blown > 0f ? p.Local + new Vector2(p.up.x, p.up.z) * (high - p.sunk) : p.Local;
 
-    public static Matrix4x4 Placed(Vector3 at, float turn, Vector3 along, float wide, float high, float blown)
+    public static Vector3 Sunk(Vector3 foot, Vector3 along, float sunk) => foot - along * (sunk / Mathf.Max(along.y, 0.2f));
+
+    public static Matrix4x4 Placed(Vector3 at, float turn, Vector3 along, float wide, float high, float blown, Vector2 tilt = default)
     {
         var level = new Vector2(along.x, along.z);
         var toward = level.sqrMagnitude > 1e-8f ? level.normalized : Vector2.zero;
-        float a = turn * Mathf.Deg2Rad, c = Mathf.Cos(a), s = Mathf.Sin(a), rises = Rises * blown;
-        Vector3 Across(float x, float z) => new Vector3(x, rises * (x * toward.x + z * toward.y), z) * wide;
+        float a = turn * Mathf.Deg2Rad, c = Mathf.Cos(a), s = Mathf.Sin(a), rises = tilt == default ? Rises * blown : 0f;
+        Vector3 Across(float x, float z) => new Vector3(x, x * (rises * toward.x + tilt.x) + z * (rises * toward.y + tilt.y), z) * wide;
         var right = Across(c, -s);
         var ahead = Across(s, c);
         var up = along * high;

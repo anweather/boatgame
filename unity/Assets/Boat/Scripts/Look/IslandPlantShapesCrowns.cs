@@ -57,6 +57,24 @@ public static partial class IslandPlantShapes
         }
     }
 
+    static void RoofCrown(PlantBrush b, Vector3 foot, Vector3 size, in Leafage l, int sprays)
+    {
+        (Vector3, float) Lit(Vector3 p)
+        {
+            var own = V((p.x - foot.x) / size.x, (p.y - foot.y) / size.y, (p.z - foot.z) / size.z);
+            return ((own * 0.6f + Vector3.up * 0.6f).normalized, Mathf.Clamp01(0.2f + 0.5f * Mathf.Clamp01(own.y) + 0.35f * Mathf.Min(1f, own.magnitude)));
+        }
+        float share = sprays > 3 ? 0.72f : 1f;
+        for (int k = 0; k < sprays; k++)
+        {
+            float a = k * (sprays > 3 ? 2.39996f : 2.0944f) + 0.4f, up = sprays > 3 ? Mathf.Lerp(0.35f, 1.05f, (k + 0.5f) / sprays) : 0.8f;
+            Vector3 out_ = V(Mathf.Sin(a), 0f, Mathf.Cos(a)), way = V(out_.x * size.x, size.y * up, out_.z * size.x), face = Vector3.up * 0.9f + V(out_.z, 0f, -out_.x) * (k % 2 == 0 ? 0.35f : -0.35f) - out_ * 0.3f;
+            float length = way.magnitude * (sprays > 3 ? 0.95f : 1.2f);
+            b.cut.Spray(l.spray.Value, foot + V(0f, size.y * (up - 0.55f), 0f) - way.normalized * (0.2f * length), way, face, length, size.x * 1.75f * share, 0.12f, 0.4f, Lit, k % 2 == 0);
+            b.Lay(l.spray.Value, l.tint ?? CrownTint, 0.2f);
+        }
+    }
+
     static ForestShapes.Shape CutWoodFern(int shape, Level level)
     {
         var b = new PlantBrush(35900 + shape * 43);

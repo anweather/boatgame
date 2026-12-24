@@ -85,7 +85,7 @@ public sealed partial class IslandPlantStand
 
     public static Matrix4x4 Place(PlantedPiece p)
     {
-        if (p.blown > 0f) return WindPruned.Placed(p.at, p.turn, p.up, p.size, p.high, p.blown);
+        if (p.blown > 0f) return WindPruned.Placed(WindPruned.Sunk(p.at, p.up, p.sunk), p.turn, p.up, p.size, p.high, p.blown, p.tilt);
         var turn = Quaternion.Euler(0f, p.turn, 0f);
         if (p.up.y < 0.9999f) turn = Quaternion.FromToRotation(Vector3.up, p.up) * turn;
         return Matrix4x4.TRS(p.at, turn, new Vector3(p.size, p.high, p.size));

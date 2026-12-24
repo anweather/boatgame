@@ -297,7 +297,8 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     for (const d of first ? e.drawn : []) seq.lines.push(`places ${e.id}-${d.shape} ${e.id}-${d.shape}.places`);
     if (first) for (const b of e.beasts) seq.lines.push(`places ${e.id}-${b.shape} ${e.id}-${b.shape}.places`);
     const beasts = e.beasts.map((b) => ({ draw: { mesh: `beast${b.shape}`, count: b.tris, instances: b.count }, places: `${e.id}-${b.shape}`, own: { _BonesEach: b.rows } }));
-    const things = e.drawn.flatMap((d) => {
+    if (o.without.includes('ground')) Object.assign(scene, { groundCount: 0, stonesCount: 0, fall: null });
+    const things = (o.without.includes('plants') ? [] : e.drawn).flatMap((d) => {
       const s = shapes[d.shape], part = (cut, first, count) => ({ s: { ...s, cut }, draw: { mesh: `shape${d.shape}`, first, count, instances: d.count }, places: `${e.id}-${d.shape}` });
       return [part(false, 0, s.cutFrom), part(true, s.cutFrom, s.tris - s.cutFrom)].filter((x) => x.draw.count > 0);
     });

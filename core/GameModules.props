@@ -411,6 +411,8 @@
     <GameModuleFile Include="$(Game)LandPlan/WeatherSteering.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WindGrown.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WindPruned.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/WindCushion.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/WindRoof.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WithinReach.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WoodVoices.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WorkKept.cs"                                 Module="landplan" />

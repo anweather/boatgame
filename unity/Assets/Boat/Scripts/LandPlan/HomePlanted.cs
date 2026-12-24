@@ -250,6 +250,14 @@ public sealed class HomePlanted
         return top - ground > 0.7f && walk.Hides(p, crown * 0.85f, top);
     }
 
+    public bool Beside(Vector2 p, float reach, float top)
+    {
+        if (gardens.Holds(p, reach + 2f) || walk.Hides(p, reach, top) || (walk.seat - p).magnitude < reach + 6f) return true;
+        for (int k = 0; k < 4; k++)
+            if (Taken(p + new Vector2(k == 0 ? reach : k == 1 ? -reach : 0f, k == 2 ? reach : k == 3 ? -reach : 0f))) return true;
+        return false;
+    }
+
     public bool KeepsPalm(PalmGroves.Palm palm)
     {
         var p = palm.Foot;
@@ -288,7 +296,7 @@ public sealed class HomePlanted
         var made = new List<FarCrown>();
         foreach (var rule in PlantRules.Of(Biome))
             foreach (var p in pieces)
-                if (p.kind == rule.kind && rule.crown > 2f && p.shape >= rule.firstShape && p.shape < rule.firstShape + rule.shapes) made.Add(new FarCrown { at = WindPruned.TopOver(p, rule.tall * p.high), foot = p.at.y, high = rule.tall * p.high, crown = rule.crown * p.size, leaf = Leaf(p.kind) });
+                if (p.kind == rule.kind && rule.crown > 2f && WindCushion.Stood(p) >= rule.firstShape && WindCushion.Stood(p) < rule.firstShape + rule.shapes) made.Add(new FarCrown { at = WindPruned.TopOver(p, rule.tall * p.high), foot = p.at.y - p.sunk, high = rule.tall * p.high, crown = rule.crown * p.size, leaf = Leaf(p.kind) });
         crowns = made;
     }
 

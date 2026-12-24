@@ -48,6 +48,13 @@ public static partial class IslandPlantShapes
         return b.Done(0.22f);
     }
 
+    static ForestShapes.Shape Roofed((float high, float reach, Leafage leaves, int seed) tree, Level level)
+    {
+        var b = new PlantBrush(tree.seed);
+        RoofCrown(b, V(0f, tree.high * 0.6f, 0f), V(tree.reach, tree.high * 0.38f, tree.reach), tree.leaves, By(level, 0, 7, 3));
+        return b.Done(0.22f);
+    }
+
     static Vector3 Trunk(PlantBrush b, Level level, float high, float foot, float lean, float turn, Color bark, Color top)
     {
         var w = V(Mathf.Sin(turn), 0f, Mathf.Cos(turn));
@@ -121,12 +128,21 @@ public static partial class IslandPlantShapes
         return b.Done(0.2f);
     }
 
+    static float CandlenutHigh(int shape) => shape == 0 ? 13f : shape == 1 ? 10.5f : 14f;
+
+    static Leafage CandlenutLeaves(int shape, float high) => new Leafage { deep = NutDeep, lit = NutLit, length = 0.62f, wide = 0.42f, flat = 0.6f, whole = 110, low = 34, spray = LeafSpray.Candlenut, sprays = 9, reach = high * 0.44f };
+
+    static (float high, float reach, Leafage leaves, int seed) CandlenutRoof(int shape) => (CandlenutHigh(shape), CandlenutHigh(shape) * 0.44f, CandlenutLeaves(shape, CandlenutHigh(shape)), 31900 + shape);
+
     static ForestShapes.Shape Candlenut(int shape, Level level)
     {
+        if (shape >= 3 && level != Level.Whole && CutLeaves.On) return Roofed(CandlenutRoof(shape - 3), level);
+        shape %= 3;
         var b = new PlantBrush(31900 + shape * 41);
-        float high = shape == 0 ? 13f : shape == 1 ? 10.5f : 14f;
+        float high = CandlenutHigh(shape);
         var fork = Trunk(b, level, high * 0.42f, 0.36f, 0.5f, shape * 1.7f, NutBark, NutBark * 1.15f);
-        var leaves = new Leafage { deep = NutDeep, lit = NutLit, length = 0.62f, wide = 0.42f, flat = 0.6f, whole = 110, low = 34, spray = LeafSpray.Candlenut, sprays = 9, fork = fork, reach = high * 0.44f };
+        var leaves = CandlenutLeaves(shape, high);
+        leaves.fork = fork;
         if (level == Level.Far) return FarTree(new PlantBrush(39000 + shape * 7), high, high * 0.44f, leaves, NutBark);
         for (int k = 0; k < 6; k++)
         {
@@ -143,13 +159,22 @@ public static partial class IslandPlantShapes
         return b.Done(0.26f);
     }
 
+    static float HillTreeHigh(int shape) => shape == 0 ? 14f : shape == 1 ? 11.5f : 15.5f;
+
+    static Leafage HillTreeLeaves(int shape, float high) => new Leafage { deep = HillDeep, lit = Color.Lerp(HillLit, HillNew, 0.12f * shape), length = 0.66f, wide = 0.34f, flat = shape == 2 ? 0.75f : 0.58f, whole = 110, low = 34, spray = LeafSpray.HillLeaf, sprays = 9, reach = high * 0.42f };
+
+    static (float high, float reach, Leafage leaves, int seed) HillTreeRoof(int shape) => (HillTreeHigh(shape), HillTreeHigh(shape) * 0.42f, HillTreeLeaves(shape, HillTreeHigh(shape)), 32300 + shape);
+
     static ForestShapes.Shape HillTree(int shape, Level level)
     {
+        if (shape >= 5 && level != Level.Whole && CutLeaves.On) return Roofed(HillTreeRoof(shape - 5), level);
+        if (shape >= 5) shape -= 5;
         if (shape >= 3) return CloudTree(shape - 3, level);
         var b = new PlantBrush(32300 + shape * 43);
-        float high = shape == 0 ? 14f : shape == 1 ? 11.5f : 15.5f;
+        float high = HillTreeHigh(shape);
         var fork = Trunk(b, level, high * 0.48f, 0.4f, 0.4f, shape * 2.3f, HillBark, HillBarkTop);
-        var leaves = new Leafage { deep = HillDeep, lit = Color.Lerp(HillLit, HillNew, 0.12f * shape), length = 0.66f, wide = 0.34f, flat = shape == 2 ? 0.75f : 0.58f, whole = 110, low = 34, spray = LeafSpray.HillLeaf, sprays = 9, fork = fork, reach = high * 0.42f };
+        var leaves = HillTreeLeaves(shape, high);
+        leaves.fork = fork;
         if (level == Level.Far) return FarTree(new PlantBrush(39000 + shape * 7), high, high * 0.42f, leaves, HillBark);
         for (int k = 0; k < 6; k++)
         {
@@ -295,6 +320,8 @@ public static partial class IslandPlantShapes
 
     static ForestShapes.Shape Bamboo(int shape, Level level)
     {
+        if (shape >= 2 && level != Level.Whole && CutLeaves.On) return Roofed((shape == 2 ? 10.5f : 8.4f, 3.4f, new Leafage { spray = LeafSpray.CaneLeaf, tint = new Color(0.66f, 0.8f, 0.66f) }, 34300 + shape), level);
+        shape %= 2;
         var b = new PlantBrush(34300 + shape * 61);
         float high = shape == 0 ? 10.5f : 8.4f;
         int canes = By(level, 15, 9, 3);

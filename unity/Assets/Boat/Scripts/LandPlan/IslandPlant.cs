@@ -168,8 +168,9 @@ public struct PlantedPiece
     public IslandPlant kind;
     public byte shape;
     public Vector3 at;
-    public float size, high, turn, stem, blown;
+    public float size, high, turn, stem, blown, sunk;
     public Vector3 up;
+    public Vector2 tilt;
 
     public Vector2 Local => new Vector2(at.x, at.z);
 }
