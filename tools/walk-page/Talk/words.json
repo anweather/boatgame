@@ -3751,7 +3751,7 @@
      "Pull. If it lets go, it was not cloth."
     ],
     "rope maker": [
-     "Three strands. Two would do. That is why three."
+     "Two strands would do. That is why it has three."
     ],
     "carrier": [
      "Seventy up, thirty down. The thirty is worse."
@@ -4177,10 +4177,11 @@
    ]
   },
   "child": [
-   "I'm on a line. It's blue.",
-   "I dropped a stone. I'm still listening.",
-   "The goat is not on a line. It isn't fair.",
-   "Is it true that down there it stops?"
+   "No. I'm on a line. It's blue.",
+   "No. I dropped a stone, and I'm still listening.",
+   "No! The goat isn't tied either.",
+   "No. Mother says that one is a cloud.",
+   "No, no. You go first."
   ],
   "asleep": [
    "Mm... pull...",
@@ -4192,7 +4193,7 @@
     "The inn. Beans, and what the basket brought."
    ],
    "the cloth seller": [
-    "The cloth seller. The blue is not for sale. The blue is for finding you."
+    "The cloth seller. The blue is not for sale, it is for finding you."
    ],
    "the rope maker": [
     "The rope maker. Every house here is his fault."
@@ -4228,7 +4229,10 @@
    "When a rope is old we give it a day off, and then a fire.",
    "From here the thunder comes up. It takes some getting used to."
   ],
-  "bird": {},
+  "bird": {
+   "3": "A wooden bird drinks at the market's barrel. It never finishes.",
+   "4": "Somebody left a small bird behind the kite maker's house. It is the only one there that doesn't fly."
+  },
   "way": "Go {legs}. That's {place}.",
   "side": "Look {side}."
  }

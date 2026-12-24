@@ -22,8 +22,8 @@ public static class PeakRock
         }
     }
 
-    public static readonly Ledge Lift = new(146f, 169f, LiftHigh, 88.6f, 100.5f, 7.5f), Market = new(83f, 113f, MarketHigh, 89.5f, 100f, 7f), Homes = new(70f, 133f, HomesHigh, 89.8f, 101.4f, 15f), Hollow = new(56.5f, 82f, HollowHigh, 93.4f, 110.6f, 6.2f);
-    public static readonly Ledge[] Ledges = { Lift, Market, Homes, Hollow };
+    public static readonly Ledge LiftLedge = new(146f, 169f, LiftHigh, 88.6f, 100.5f, 7.5f), MarketLedge = new(83f, 113f, MarketHigh, 89.5f, 100f, 7f), HomesLedge = new(70f, 133f, HomesHigh, 89.8f, 101.4f, 15f), HollowLedge = new(56.5f, 82f, HollowHigh, 93.4f, 110.6f, 6.2f);
+    public static readonly Ledge[] Ledges = { LiftLedge, MarketLedge, HomesLedge, HollowLedge };
 
     public readonly struct Pinnacle
     {
@@ -95,7 +95,7 @@ public static class PeakRock
     static float Leans(float y)
     {
         float over = Mathf.Max(0f, y - 40f), under = Mathf.Max(0f, -4f - y);
-        return over * 0.3f + Mathf.Max(0f, y - 95f) * 0.35f + 7f * Smooth(under / 34f) - 0.004f * under;
+        return over * 0.3f + Mathf.Max(0f, y - 95f) * 0.35f + 12f * Smooth(under / 60f) + 12f * Smooth((under - 180f) / 240f) - 0.004f * under;
     }
 
     static float Broken(float along, float y, float across, bool plain)

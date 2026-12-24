@@ -110,7 +110,7 @@ ${high ? '  float beds = bedded(at_, v.normalWS, look_.b);\n' : ''}  v.kind = lo
   v.damp = damp_;
   v.shares = share_;
   vec3 seen_ = Frag(v, gl_FrontFacing).rgb;
-${high ? '  seen_ = seen_ * beds;\n  seen_ = mix(seen_, cloudLit, smoothstep(cloudTop + 95.0, cloudTop - 20.0, at_.y + 70.0 * (noise(at_.xy / 60.0) + noise(at_.zy / 23.0) - 1.0)));\n' : ''}  colour = toned(seen_);
+${high ? '  seen_ = seen_ * beds + lampsAt(at_, normalize(normal_)).rgb * lamps * vec3(0.3, 0.255, 0.19) * beds;\n  seen_ = mix(seen_, cloudLit, smoothstep(cloudTop + 95.0, cloudTop - 20.0, at_.y + 70.0 * (noise(at_.xy / 60.0) + noise(at_.zy / 23.0) - 1.0)));\n' : ''}  colour = toned(seen_);
 }`,
 });
 
@@ -389,7 +389,7 @@ export class Gorge {
   constructor(gl, town, small) {
     const kept = town.gorge, g = kept.said;
     const c = (v) => [...v, 1], stone = { _RockOld: c(g.stone.old), _RockDark: c(g.stone.dark), _RockFresh: c(g.stone.pale), _RockSoft: c(g.stone.rust), _RockTurf: c(g.stone.turf) };
-    Object.assign(this, { gl, kept, small, reach: (small ? Few : Within).map((r) => r * (g.nearer ?? 1)), buffers: [], made: new Map(), rocky: linked(gl, program(gl, rockShader(small, !g.bridge))), casts_: linked(gl, program(gl, rockCast)), own: stone });
+    Object.assign(this, { gl, kept, small, reach: (small ? Few : Within).map((r) => r * (small ? (g.bridge ? 1 : 0.8) : g.nearer ?? 1)), buffers: [], made: new Map(), rocky: linked(gl, program(gl, rockShader(small, !g.bridge))), casts_: linked(gl, program(gl, rockCast)), own: stone });
     if (!g.bridge) return;
     Object.assign(this, { flows: linked(gl, program(gl, flowing(paint.water, small))), falls: linked(gl, program(gl, flowing(paint.falls, small))), spray: linked(gl, program(gl, mistShader)), wood: linked(gl, program(gl, thingsShader)), woodCast: linked(gl, program(gl, thingsCast)) });
     for (const name of ['stream', 'sheet', 'mist', 'things']) this[name] = this.piece(town.section(`gorge-${name}`), g.pieces[name]);

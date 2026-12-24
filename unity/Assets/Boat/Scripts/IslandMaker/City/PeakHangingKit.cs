@@ -262,5 +262,9 @@ public static class PeakHangingKit
 
     public static string Said(SettlementBuilding h) => h.household.name;
 
-    public static string[] Features(SettlementBuilding h) => new[] { h.kit, h.household.use, h.chimney ? "+flue" : "-flue", h.wide > 5.4f ? "+wide" : "-wide", h.household.standing == Standing.High ? "+blue door" : "-blue door" };
+    public static string[] Features(SettlementBuilding h)
+    {
+        string With(bool has, string what) => (has ? "+" : "-") + what;
+        return new[] { h.kit, h.household.use, With(h.chimney, "flue"), With(h.wide > 5.4f, "wide"), With(h.household.standing == Standing.High, "blue door") };
+    }
 }

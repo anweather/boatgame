@@ -117,7 +117,7 @@ public static class PeakHangingWorks
                 at.y = high;
                 if (hewn)
                 {
-                    r.near.Add(new KitSolid(SolidShape.Box, U(seed, k, 9901) < 0.6f ? PeakParts.Stone : PeakParts.Deep, -1, at - Vector3.up * 0.3f, new Vector3(1.9f, 0.6f, tread * 1.04f), along, 0));
+                    r.near.Add(new KitSolid(SolidShape.Box, PeakParts.Deep, -1, at - Vector3.up * (0.3f + 0.03f * U(seed, k, 9900)), new Vector3(1.9f, 0.6f, tread * 1.1f), along * Quaternion.Euler(3f * (U(seed, k, 9901) - 0.5f), 7f * (U(seed, k, 9902) - 0.5f), 4f * (U(seed, k, 9903) - 0.5f)), 0));
                     continue;
                 }
                 r.near.Add(new KitSolid(SolidShape.Box, U(seed, k, 9902) < 0.55f ? PeakParts.Board : PeakParts.Pale, -1, at - Vector3.up * 0.03f + side * (0.05f * (U(seed, k, 9903) - 0.5f)), new Vector3(w.half * 2f + 0.1f, 0.06f, tread * 0.9f + 0.05f), along, 0));
@@ -306,7 +306,8 @@ public static class PeakHangingWorks
         foreach (var p in new[] { a, b })
         {
             var foot = p - Vector3.up * (drop + 1.6f);
-            if (PeakRock.Meets(p, Vector3.down, 16f, out var on)) foot = on - Vector3.up * 0.4f;
+            if (PeakRock.Meets(p, Vector3.down, 16f, out var on)) foot = on - Vector3.up * 0.6f;
+            else if (p.x < 37f) foot = new Vector3(p.x, PeakRock.LipHigh - 0.5f, p.z);
             PeakParts.Pole(g, foot, p + Vector3.up * 0.7f, 0.11f, PeakParts.Timber, 7);
             var way = (p - (a + b) * 0.5f).normalized;
             foreach (float s in new[] { -0.8f, 0.8f })
@@ -356,7 +357,8 @@ public static class PeakHangingWorks
                     foreach (float t in new[] { -1f, 1f }) PeakParts.Rock(g, at + new Vector3(s * 1.25f, 0.08f, t * 0.85f), 0.12f, (int)(s * 3f + t + kind));
                 for (int k = 0; k < 9; k++)
                 {
-                    var p = at + new Vector3(-0.95f + 0.95f * (k % 3) + 0.2f * (U(kind, k, 9952) - 0.5f), 0.02f, -0.55f + 0.55f * (k / 3));
+                    var p = at + new Vector3(-0.95f + 0.95f * (k % 3) + 0.42f * (U(kind, k, 9952) - 0.5f), 0.02f, -0.55f + 0.55f * (k / 3) + 0.3f * (U(kind, k, 9957) - 0.5f));
+                    if (U(kind, k, 9958) < 0.16f) continue;
                     if (kind == 0) PeakParts.Basket(g, p, 0.34f + 0.1f * U(kind, k, 9953), k, k % 2 == 0 ? PeakParts.Bare : PeakParts.Young);
                     else if (kind == 1) for (int m = 0; m < 3; m++) r.near.Add(new KitSolid(SolidShape.Box, (k + m) % 5 == 0 ? PeakParts.Blue : m % 2 == 0 ? PeakParts.Cloth : PeakParts.Grey, -1, p + Vector3.up * (0.05f + 0.09f * m), new Vector3(0.5f, 0.085f, 0.36f), Quaternion.Euler(0f, 9f * m, 0f), 0));
                     else if (kind == 2) g.Tube(new[] { 0f, 0.12f, 0.26f, 0.34f }.Select(y => p + Vector3.up * y).ToArray(), t => 0.09f + 0.06f * Mathf.Sin(Mathf.PI * t), 8, (_, _) => k % 3 == 0 ? PeakParts.Soot : PeakParts.Bare);
@@ -364,7 +366,6 @@ public static class PeakHangingWorks
                     else if (kind == 4) PeakParts.Rock(g, p + Vector3.up * 0.08f, 0.13f + 0.05f * U(kind, k, 9954), k, k % 2 == 0 ? PeakParts.Cloth : PeakParts.Mat);
                     else PeakParts.Pole(g, p, p + new Vector3(0.05f, 0.02f, 0.6f), 0.035f, k % 2 == 0 ? PeakParts.Young : PeakParts.Cane);
                 }
-                r.near.Add(new KitSolid(SolidShape.Box, PeakParts.Dark, -1, at + new Vector3(0.3f, 0.2f, 1.35f), new Vector3(0.7f, 0.4f, 0.36f), Quaternion.Euler(0f, 8f, 0f), 0));
             });
         put("the market's cloths", new Vector3(94f, Y, 84f), _ =>
         {
@@ -467,16 +468,16 @@ public static class PeakHangingWorks
         {
             for (int k = 0; k < 9; k++)
             {
-                var p = new Vector3(74.6f + 2.3f * k, High, 91.1f + 0.25f * U(k, 1, 9981));
-                PeakParts.Basket(g, p, 0.62f, k, PeakParts.Dark);
+                var p = new Vector3(74.6f + 2.3f * k + 0.9f * (U(k, 4, 9981) - 0.5f), High, 91.1f + 0.35f * U(k, 1, 9981));
+                PeakParts.Basket(g, p, 0.48f + 0.24f * U(k, 3, 9981), k, PeakParts.Dark);
                 for (int m = 0; m < 3; m++)
                 {
                     var top = p + new Vector3(0.16f * (m - 1), 1.35f + 0.3f * U(k, m, 9982), 0.05f);
                     PeakParts.Pole(g, p + new Vector3(0.14f * (m - 1), 0.4f, 0f), top, 0.014f, PeakParts.Cane, 4);
-                    for (int q = 0; q < 13; q++)
+                    for (int q = 0; q < 22; q++)
                     {
-                        float a = 2.4f * q + k + m, s = 0.075f + 0.06f * U(k * 5 + m, q, 9983);
-                        Vector3 from = Vector3.Lerp(p + Vector3.up * 0.5f, top, q / 12.6f), out_ = new(Mathf.Cos(a), 0.25f, Mathf.Sin(a)), side = new(-Mathf.Sin(a), 0f, Mathf.Cos(a));
+                        float a = 2.4f * q + k + m, s = 0.045f + 0.045f * U(k * 5 + m, q, 9983);
+                        Vector3 from = Vector3.Lerp(p + Vector3.up * 0.5f, top, q / 21.6f), out_ = new(Mathf.Cos(a), 0.25f, Mathf.Sin(a)), side = new(-Mathf.Sin(a), 0f, Mathf.Cos(a));
                         string look = q % 3 == 0 ? PeakParts.Young : CityLooks.Moss;
                         g.Facet(from, from + out_ * s + side * s * 0.7f, from + out_ * s * 2.1f - Vector3.up * s * 0.5f, look);
                         g.Facet(from, from + out_ * s * 2.1f - Vector3.up * s * 0.5f, from + out_ * s - side * s * 0.7f, look);
@@ -496,7 +497,7 @@ public static class PeakHangingWorks
             Goat(at + new Vector3(2f, 0f, 1.6f), 210f, 91);
             Goat(at + new Vector3(-2.4f, 0f, 2.6f), 30f, 95);
         });
-        put("the net mender's frame", new Vector3(60.4f, PeakRock.HollowHigh, 100.4f), at =>
+        put("the net mender's frame", new Vector3(62.8f, PeakRock.HollowHigh, 100.4f), at =>
         {
             foreach (float s in new[] { -1f, 1f }) PeakParts.Pole(g, at + new Vector3(s * 1.4f, 0f, 0f), at + new Vector3(s * 1.4f, 2f, 0.1f), 0.06f);
             PeakParts.Pole(g, at + new Vector3(-1.6f, 1.95f, 0.1f), at + new Vector3(1.6f, 1.95f, 0.1f), 0.05f);
@@ -554,6 +555,6 @@ public static class PeakHangingWorks
                 PeakParts.Pole(g, at + Vector3.up * 2.5f, at + new Vector3(0f, 2.55f, -0.5f), 0.03f);
                 PeakParts.Lamp(r, g, at + new Vector3(0f, 2.1f, -0.46f), 1.15f);
             });
-        foreach (var (x, y, z) in new[] { (47.95f, 19.55f, 105.5f), (46.2f, 21.9f, 111.95f), (55.4f, 16.1f, 105.25f) }) put("a lamp in the rock", new Vector3(x, y, z), at => PeakParts.Lamp(r, g, at, 0.9f));
+        foreach (var (x, y, z) in new[] { (47.95f, 19.55f, 105.5f), (48.75f, 21.75f, 111.7f), (55.4f, 16.1f, 105.25f) }) put("a lamp in the rock", new Vector3(x, y, z), at => PeakParts.Lamp(r, g, at, 0.9f));
     }
 }
