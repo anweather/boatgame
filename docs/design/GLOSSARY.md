@@ -636,6 +636,13 @@ and the sailing word follows once in brackets.
   walk** the way up from it, under worn-out sails. The **sail house** is the open house over the loom. **Net Lane** is the narrow way between the net-mender's hut
   and the fishers' long house. The **children's green** is the open ground under the tree.
 
+**The near village as made** (2026-12-23), its **tern**, **red fish**, **web**, **rope walk**, **dip**, **far flax**, **hammock house**, **stakes at the gap**, and the isle's **first raft**, **wind's shells**, **sweet clam** and **lone hammock**
+: The near isle's village drawn as a place on D61's own plan (`IslandMaker/City/NearVillage/`, ground key `near-village`, behind `-near-village-made`;
+  `docs/design/studies/near-village-made/`). The **tern** is the white bird 36 m high on the isle's top, the **red fish** the one on crossed spars over the beach: seen one under the other they
+  show a raft the way through the reef. The **web** is the shade net knotted over the fire. The **rope walk** is the level run under palms where rope is twisted, one end at a wheel. The **dip** is the
+  long lever that lifts the sea into the pans. The **far flax** is the field past the plot. The **hammock house** is where a crew sleeps. The **stakes at the gap** are the two lamp posts on the reef. The
+  **first raft**, the **wind's shells** (conches on a rope), the **sweet clam** (a shell that fresh water drips into) and the **lone hammock** are found by walking round the isle.
+
 **The cone's landing quarter** (2026-12-23), its **stair house**, **bubble hut**, **furnace vault**, **kiln house**, **drying loft**, **spring domes**, **plume tower**, **stair gate**, **Look-up**, **Needle Steps** and **lip**
 : The smoking cone's quarter laid fresh on its own mountain (`IslandMaker/City/Cone/`, ground key `cone-landing`; `docs/design/studies/city-from-ground/quarters/cone/`).
   A **stair house** is a black storey under a pale one, its back the rock, its roof the street of the terrace above. A **bubble hut** is a one-room dome of

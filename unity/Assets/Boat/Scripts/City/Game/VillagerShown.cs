@@ -14,6 +14,9 @@ public sealed class VillagerShown
     readonly Material look;
     readonly Texture2D colours;
     readonly int seated;
+    bool headless;
+
+    public const float EyeIn = 0.35f, EyeOut = 0.39f;
 
     public LiveNow Now => live.Now;
     public PersonPose Pose => live.pose;
@@ -116,7 +119,9 @@ public sealed class VillagerShown
         if (seated >= 0) pieces[1].SetBlendShapeWeight(seated, PersonShape.SeatedShare(live.pose) * 100f);
         int under = pieces[0].sharedMesh.GetBlendShapeIndex(PersonShape.UnderHat);
         if (under >= 0) pieces[0].SetBlendShapeWeight(under, hat ? 100f : 0f);
-        pieces[2].enabled = hat;
+        bool inside = (Mouth - player).sqrMagnitude < (headless ? EyeOut * EyeOut : EyeIn * EyeIn);
+        if (inside != headless) pieces[0].enabled = !(headless = inside);
+        pieces[2].enabled = hat && !inside;
     }
 
     public void Dispose()

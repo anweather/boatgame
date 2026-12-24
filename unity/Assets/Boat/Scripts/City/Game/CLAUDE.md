@@ -50,7 +50,7 @@ its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Me
 - **Who decides:** the host, five times a second (`VillageTalk`): `Talk/TalkRound` picks whom a raised hand is meant for and what is said, and
   gives `TalkSent`s: who, to whom, what kind, what about, read or not, when. Only those are sent (`Shared.Send.Talk`, `Net/TalkPacked`).
 - **What each machine shows** from them: `TalkShown` (who stands and turns, `People/LivePause`; what body and face do; the mouth by the murmur's
-  beats; the words for this player alone), `WordsLaid` and `WordsShown` (the letters, `Shaders/WordsInAir.shader`), `TalkHum` (the line as notes and
+  beats; the words for this player alone), `WordsLaid`, `WordsRoom` and `WordsShown` (below), `TalkHum` (the line as notes and
   the person's mouth, to `World/Hums`, heard by `Sound/HumsHeard`).
 - **Who raises the first hand:** the nearest grown one with free hands within 6 m of a crew that has never talked (`TalkRound.MeetsFirst`, by the host; `Talker.hails`): their hand goes up, they say
   their own `first-wood` or `first-resin` line (`CrewLacks`, from the canoe yard; a greeting when nothing is lacking) and wait 6 s for a hand in answer. Once in a save: a grown one talked to is in
@@ -99,3 +99,16 @@ it is, shows it and says what is not proved.
 - **Acts** of the crossing are `People/ActsAboard`, `HandsAboard`, kept out of `PersonActs.All` so a village bakes none of them; this one bakes only `AboardCost.Acts()`.
 - **Tests:** `CarryPlanTests`, `CarryingTests`, `ShipWithEverybodyTests` (its sailing long), `core/Tests.Integration.Islands`. **Pictures and films without
   Unity:** a ship's key with the word `aboard` and a moment (`tools/kit-bench/Meshes/AboardScene.cs`); `node docs/design/studies/everybody-aboard/film.mjs <folder> [name]`.
+## Words that stand out and are never hidden (D50, 2026-12-23; compiled, never seen in Unity)
+
+- **The sums, plain:** `WordsLaid` (a capital 2.6 to 5 in a hundred of the picture's height, rows, when a word comes, how long a line stays, how dark the glow
+  must be), `WordsRoom` (where a line stands: on no face, no other line, inside the picture, kept for the whole line), `WordsCloth` (ten peoples' weaves,
+  the unrolling, the wind), `SpecialMoments` (the one place that says which moments are on a cloth: once in ten minutes, never two at once).
+- **Drawn over the finished picture:** `WordsShown` lays meshes in the eye's space into `Sky/OverPicture`, a pass after the post-processing that is put in only
+  while something is said; it first makes two small pictures of the brightest that is behind, from which `Shaders/WordsInAir.shader` takes the glow.
+- **Faces:** whoever draws people that talk says where their faces are (`World/FacesNear`); `VillagePeople` does. Friends' come from `Crews.Shared`.
+- **Letters:** `Assets/Resources/Lettering/<a voice's id>.ttf`, made by `tools/words/letters.py`; `CREDITS.md` and each licence beside them.
+- **The player's settings:** `Settings.WordsSize`, `WordsGlow`, `WordsUnder` (drawn by the menu's `WordsUnderShown`).
+- **An arm's length:** `World/SolidFolk` bends the player's step (75 cm from a face with room, 46 from middle to middle with none, through at the last);
+  `Scene/FolkSolid` tells it a kept town's people; `VillagerShown` leaves out a head the eye is in. The kept towns' people cannot step back: one mesh.
+- **Prove a change:** `WordsInAirTests`, `WalkedUpToTests` (`core/Tests.Integration.Islands`), `SolidFolkTests` (`core/Tests.World`).

@@ -95,6 +95,7 @@ public class VillagePeople : MonoBehaviour
     protected virtual void OnDestroy()
     {
         SolidFolk.Stand(this, null);
+        FacesNear.Stand(this, null);
         if (IsHome) Home = default;
         made?.talk?.Dispose();
         drawn?.Dispose();
@@ -264,6 +265,7 @@ public class VillagePeople : MonoBehaviour
     }
 
     readonly List<Vector3> solid = new();
+    readonly List<FaceNear> facesNear = new(), solidFaces = new();
     readonly Dictionary<int, float> bumped = new();
     public const float Bumps = 0.72f, SaysAgain = 25f;
     static readonly string[] sorry = { "Oh! That was you. I was faster.", "Sorry! I did not look.", "Ow. You are hard.", "No, you bumped me!" };
@@ -272,6 +274,7 @@ public class VillagePeople : MonoBehaviour
     {
         if (!makesWay) return;
         solid.Clear();
+        solidFaces.Clear();
         var me = Crews.Here;
         if (me != null && !me.Aboard && !me.Swimming)
             for (int i = 0; i < people.Count; i++)
@@ -281,11 +284,27 @@ public class VillagePeople : MonoBehaviour
                 float far = new Vector2(off.x, off.z).magnitude;
                 if (far > SolidFolk.Near || Mathf.Abs(off.y) > 2f) continue;
                 solid.Add(now[i].at);
+                solidFaces.Add(FaceOf(i, people[i]));
                 if (far > Bumps || now[i].pace < 1.2f || !LiveWay.Child(people[i]) || made.talk == null || bumped.TryGetValue(i, out float said) && t - said < SaysAgain) continue;
                 bumped[i] = t;
                 made.talk.Aside(i, sorry[(people[i].index * 7 + (int)(t / SaysAgain)) % sorry.Length], t, me.transform.position);
             }
-        SolidFolk.Stand(this, solid);
+        SolidFolk.Stand(this, solid, solidFaces);
+    }
+
+    FaceNear FaceOf(int i, LivePerson who)
+    {
+        bool whole = bodiesNear.TryGetValue(i, out var body) && wasWhole.Contains(who.index);
+        return new FaceNear { at = whole ? body.Mouth : made.alive.life.Middle(who, now[i]), turn = now[i].turn, size = LiveWay.Child(who) ? 0.86f : 1f, who = who.index };
+    }
+
+    void Faces(Vector3 eye, List<LivePerson> people)
+    {
+        facesNear.Clear();
+        if (made.talk != null || made.sings != null)
+            for (int i = 0; i < people.Count; i++)
+                if (now[i].seen && metres[i] < FacesNear.Within) facesNear.Add(FaceOf(i, people[i]));
+        FacesNear.Stand(this, facesNear);
     }
 
     Vector3? ChildBy(int i)
@@ -343,13 +362,13 @@ public class VillagePeople : MonoBehaviour
         }
         Before(made.alive, t);
         bool gone = made.alive is HomeVillageAlive && NewHomeInPlay.HasLeft(HomeVillageData.Kept);
+        if (!gone) made.sings?.Step(t);
         if (IsHome)
         {
             Home = gone ? default : (made.alive, t);
             Says = made.talk == null || gone ? null : (who, words) => made.talk.Aside(who, words, t, eye);
         }
         if (!gone) Storms(world, day);
-        if (!gone) made.sings?.Step(t);
         Everybody(eye, t);
         if (!gone && made.talk != null && made.alive.weather != null)
             foreach (var (at, who, words) in made.alive.weather.rain.said)
@@ -418,6 +437,7 @@ public class VillagePeople : MonoBehaviour
                 drawn.Plain(i, now[i]);
             }
         }
+        Faces(eye, people);
         foreach (var post in made.stools) drawn.Stool(post);
         Also(drawn);
         drawn.Draw(gameObject.layer);

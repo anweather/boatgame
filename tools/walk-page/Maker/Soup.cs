@@ -79,6 +79,78 @@ public sealed class Soup
         return s;
     }
 
+    public Soup Split(Func<int, float> longest, int rounds = 3)
+    {
+        var s = this;
+        for (int round = 0; round < rounds; round++)
+        {
+            var marked = new HashSet<(int, int)>();
+            for (int t = 0; t < s.looks.Count; t++)
+            {
+                float most = round == 0 || s == this ? longest(t) : s.wants[t];
+                for (int k = 0; k < 3 && most > 0f; k++)
+                {
+                    int a = s.triangles[t * 3 + k], b = s.triangles[t * 3 + (k + 1) % 3];
+                    if ((s.corners[a] - s.corners[b]).magnitude > most) marked.Add((Math.Min(a, b), Math.Max(a, b)));
+                }
+            }
+            if (marked.Count == 0) return s;
+            var next = new Soup { wants = new List<float>() };
+            var middle = new Dictionary<(int, int), int>();
+            next.corners.AddRange(s.corners);
+            int Middle(int a, int b)
+            {
+                var key = (Math.Min(a, b), Math.Max(a, b));
+                if (!marked.Contains(key)) return -1;
+                if (middle.TryGetValue(key, out int m)) return m;
+                middle[key] = m = next.corners.Count;
+                next.corners.Add((s.corners[a] + s.corners[b]) * 0.5f);
+                return m;
+            }
+            for (int t = 0; t < s.looks.Count; t++)
+            {
+                float most = s == this ? longest(t) : s.wants[t];
+                void Put(int a, int b, int c)
+                {
+                    next.triangles.Add(a);
+                    next.triangles.Add(b);
+                    next.triangles.Add(c);
+                    next.looks.Add(s.looks[t]);
+                    next.kinds.Add(s.kinds[t]);
+                    next.wants.Add(most);
+                }
+                int i = s.triangles[t * 3], j = s.triangles[t * 3 + 1], k = s.triangles[t * 3 + 2], ij = Middle(i, j), jk = Middle(j, k), ki = Middle(k, i), many = (ij >= 0 ? 1 : 0) + (jk >= 0 ? 1 : 0) + (ki >= 0 ? 1 : 0);
+                if (many == 0) Put(i, j, k);
+                else if (many == 3)
+                {
+                    Put(i, ij, ki);
+                    Put(ij, j, jk);
+                    Put(ki, jk, k);
+                    Put(ij, jk, ki);
+                }
+                else
+                {
+                    while (many == 1 ? ij < 0 : ki >= 0) (i, j, k, ij, jk, ki) = (j, k, i, jk, ki, ij);
+                    if (many == 1)
+                    {
+                        Put(i, ij, k);
+                        Put(ij, j, k);
+                    }
+                    else
+                    {
+                        Put(ij, j, jk);
+                        Put(i, ij, jk);
+                        Put(i, jk, k);
+                    }
+                }
+            }
+            s = next;
+        }
+        return s;
+    }
+
+    List<float> wants;
+
     public int[] Pieces(out float[] sizes)
     {
         var up = Enumerable.Range(0, corners.Count).ToArray();

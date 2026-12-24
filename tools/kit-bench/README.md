@@ -57,6 +57,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 - `--figure x,z[,up[,turn[,pose]]]`, as often as wanted, one more; the
   poses are `poses` in `bench.mjs` (a sitter's `up` is the deck's).
 - `--time seconds` the place at that moment of its own clock, where it moves by itself; the eye rides what moves, unless `--hovers`.
+- `--afar` what lies past the place's own sea (`MadePlace.afar`): the near isle's view of home.
 - `--rock degrees` what floats, heeled so far.
 - `scene new-village:<seed>:<days since the landing>[:<crew>] ...` the new village on its island (`core/Islands/NewVillageScene.cs`), 15 to 40 s
   a picture; an eye 14 m up or more is taken as looking from above. `new-village:door:14@20.2` is the Evening Door as the game holds it, with its rock, the ship and the game's own people at that day and hour (`3.4@11`: raised as at day 3.4). `new-village marks <seed>` (0 the Door; core/Islands) says where things stand. Its
@@ -87,7 +88,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 - `--trodden` the ground as `-trodden-ground` draws it (the game's `TroddenGround.hlsl` over the painting, and the loose bits).
 - `--wet 0.8` after rain. `--ripple 1` small waves on water laid flat. `--sea r,g,b,r,g,b,metres` its colour shallow, deep, and how far
   down it clears. The swell, the shut water, and still water
-  that is not the sea (a pan of brine, a cistern: a mirror at the sea's level, the sky above it) are the place's own (`MadePlace.swell`, `shut`, `still`).
+  that is not the sea (a pan of brine, a cistern: a mirror at the sea's level, the sky above it) are the place's own (`MadePlace.swell`, `shut`, `still`), and so are the lines where the sea breaks white (`surf`).
 
 **The picture**
 
@@ -120,6 +121,7 @@ Nothing shared may name a place: `PlaceListTests` reads the grounds, the kinds a
 | Place | List, under `docs/design/studies/` |
 |---|---|
 | the home village | `home-village-made/views.json` |
+| the near isle and its village | `near-village-made/views.json` |
 | the city in the caps | `city-from-ground/quarters/cap/town/views.json`, `cap/inside/views.json` |
 | the stilt city | `city-from-ground/quarters/stilt/views.json`, `stilt/town/views.json`, `stilt/inside/views.json` |
 | the city of lashed ships | `city-from-ground/quarters/hulks/town/views.json`, `hulks/inside/views.json` |

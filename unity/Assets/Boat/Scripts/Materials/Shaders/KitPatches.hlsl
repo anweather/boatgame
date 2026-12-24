@@ -9,7 +9,7 @@
 #include "../../Air/Shaders/AiredLit.hlsl"
 #include "../../World/Shaders/LeafLight.hlsl"
 
-#define KitLeafLets max(_Parallax - 0.006, 0.0)
+#define KitLeafLets (_DetailNormalMapScale - 1.0)
 
 static const float KitLeafFarShade = 0.45, KitLeafOwnShade = 0.35;
 

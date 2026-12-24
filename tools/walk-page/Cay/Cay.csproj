@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>caytold</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RollForward>Major</RollForward>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <NoWarn>$(NoWarn);CS1591;CS0649;CS0414;CS0436</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(Cay)/core/World/World.csproj" />
+    <Compile Include="$(Cay)/tools/sea-bench/Inputs/CayLand.cs" Link="CayLand.cs" />
+    <Compile Include="$(Cay)/core/Experiments/E1280/Mathematics.cs" Link="Mathematics.cs" />
+    <Compile Include="$(Cay)/tools/sea-bench/Inputs/MeshHeld.cs" Link="MeshHeld.cs" />
+    <Compile Include="$(Cay)/unity/Assets/Boat/Scripts/Look/PalmShape.cs" Link="Game/PalmShape.cs" />
+  </ItemGroup>
+</Project>
