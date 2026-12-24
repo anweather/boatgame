@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The near village's twelve in the sailing world (#1571, D61; NearVillageAlive), drawn as the home village's people are (VillagePeople) with that village's own files of bodies and moves (Like), wherever the isle stands: laid with the village and let go with it. The boats afloat are looked at once a second; one that comes in by the gap brings Maru down to the landing.
+// The near village's twelve in the sailing world (#1571, D61; NearVillageAlive), drawn as the home village's people are (VillagePeople) with that village's own files of bodies and moves (Like), wherever the isle stands: laid with the village and let go with it. The boats afloat are looked at once a second; one that comes in by the gap brings Maru down to the landing, who tells the crew once a visit of the shore the village knows (KnownHere), as anybody there who stands does to a raised hand.
 public sealed class NearPeople : VillagePeople
 {
     public const float BoatsEvery = 1f;
@@ -9,8 +9,13 @@ public sealed class NearPeople : VillagePeople
     public HomeVillagePlan plan;
     public Vector2 at;
 
+    public const string Voice = "near";
+
+    readonly OneSpeaks speaks = new();
+    readonly List<Vector3> ears = new(), asking = new();
+    TalkTown town;
     float nextBoats;
-    bool met;
+    bool met, toldNow;
 
     protected override bool Away => false;
 
@@ -27,13 +32,46 @@ public sealed class NearPeople : VillagePeople
         var alive = (NearVillageAlive)village;
         Now = alive;
         Time = t;
+        speaks.Written(t, talkLetters);
         if (!GameClock.Reached(nextBoats)) return;
         nextBoats = GameClock.Next(BoatsEvery);
+        Tells(alive, t);
+        if (alive.TellsAt(t)) return;
         bool comes = false;
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
             if (!b.Stowed && alive.ComesIn(new Vector2(b.transform.position.x, b.transform.position.z))) comes = true;
         if (comes && alive.Meet(t) && !met) Debug.Log("NEAR ISLE a boat comes in by the gap: Maru walks down to the landing");
+        if (!comes) toldNow = false;
         met = comes;
+    }
+
+    void Tells(NearVillageAlive alive, float t)
+    {
+        if (KnownHere.From?.Invoke(World.Of(alive.middle)) is not { } told) return;
+        ears.Clear();
+        asking.Clear();
+        HomesInWorld.Heard(ears, asking);
+        alive.shore = alive.middle + KnownHere.Way(told);
+        alive.armOff = ArmOff(NearVillageFolk.Maru);
+        int who = -1;
+        foreach (var ear in asking)
+            if (who < 0) who = alive.Telling(t, ear, true);
+        if (!toldNow)
+            foreach (var ear in ears)
+                if (who < 0) who = alive.Telling(t, ear, false);
+        if (who < 0) return;
+        toldNow = true;
+        var one = alive.life.people[who];
+        var person = new Person { town = town ??= new TalkTown { seed = plan.site.seed, centre = alive.middle, name = "", voice = Voice, kind = SettlementKind.SmallVillage }, index = who, name = one.name, trade = "", age = AgeBand.Grown };
+        string words = KnownHere.Words(Voice, told);
+        Debug.Log($"NEAR ISLE {one.name} said: {words}");
+        speaks.Says(new TalkLine { kind = TalkKind.Reason, who = person, words = words, moment = TalkSettings.Default.Moment(GameClock.World) }, one.row, t, now => alive.life.Now(one, now).at + Vector3.up * HomesPeople.MouthUp);
+    }
+
+    protected override void OnDestroy()
+    {
+        speaks.Dispose();
+        base.OnDestroy();
     }
 
     public NearVillageAlive Now { get; private set; }

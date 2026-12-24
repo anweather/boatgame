@@ -38,8 +38,6 @@ public sealed class ValleyCellLook
 
     public int SmokingCount { get; private set; }
 
-    public IReadOnlyList<(int cx, int cy)> Changed => changed;
-
     public int Kept => kept.Count;
 
     int Key(int cx, int cy) => cy * side + cx;
@@ -309,5 +307,20 @@ public sealed class ValleyCellLook
             }
         }
         return near;
+    }
+
+    public Vector3 Ground(int x, int y)
+    {
+        var at = chem.MetresOf(x, y);
+        return new Vector3(at.x, Mathf.Max(0f, chem.cells.ground.HeightOf(x, y)), at.y);
+    }
+
+    public Vector3 Drawn(int x, int y)
+    {
+        var at = DrawnAt(chem.MetresOf(x, y));
+        var (cx, cy) = chem.CellOf(at);
+        cx = Mathf.Clamp(cx, 0, chem.cells.W - 1);
+        cy = Mathf.Clamp(cy, 0, chem.cells.H - 1);
+        return new Vector3(at.x, Mathf.Max(0f, chem.cells.ground.HeightOf(cx, cy)), at.y);
     }
 }

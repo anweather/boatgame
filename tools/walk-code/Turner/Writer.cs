@@ -31,7 +31,7 @@ public sealed partial class Writer
         return shorts[name] = made is "do" or "if" or "in" or "of" or "as" ? made + "_" : made;
     }
 
-    static string TypeName(INamedTypeSymbol t) => t.ContainingType == null ? t.Name : TypeName(t.ContainingType) + "_" + t.Name;
+    static string TypeName(INamedTypeSymbol t) => (t.ContainingType == null ? "" : TypeName(t.ContainingType) + "_") + t.Name + (t.Arity == 0 ? "" : "_of" + t.Arity);
 
     static string Short(ITypeSymbol t) => t switch
     {
@@ -42,11 +42,13 @@ public sealed partial class Writer
 
     static string Kinds(IMethodSymbol m)
     {
-        bool alone = m.ContainingType.GetMembers(m.Name).OfType<IMethodSymbol>().Count(o => !o.IsImplicitlyDeclared) <= 1;
-        return alone ? "" : string.Concat(m.Parameters.Select(p => "_" + Short(p.Type))) + (m.MethodKind == MethodKind.Conversion ? "_to_" + Short(m.ReturnType) : "");
+        int others = 0;
+        for (var t = m.ContainingType; t != null && Reached.Ours(t); t = m.MethodKind == MethodKind.Constructor || m.IsStatic ? null : t.BaseType) others += t.GetMembers(m.Name).OfType<IMethodSymbol>().Count(o => !o.IsImplicitlyDeclared && !(o.IsOverride && !t.IsValueType));
+        bool alone = others <= 1;
+        return alone ? "" : string.Concat(m.Parameters.Select(p => "_" + Short(p.Type))) + (m.Arity == 0 ? "" : "_of" + m.Arity) + (m.MethodKind == MethodKind.Conversion ? "_to_" + Short(m.ReturnType) : "");
     }
 
-    public static string MethodName(IMethodSymbol m) => m.MethodKind == MethodKind.Constructor ? "$new" + Kinds(m) : (m.IsStatic ? TypeName(m.ContainingType) + "_" : "") + m.Name + Kinds(m);
+    public static string MethodName(IMethodSymbol m) => (m = m.OriginalDefinition).MethodKind == MethodKind.Constructor ? "$new" + Kinds(m) : (m.IsStatic ? TypeName(m.ContainingType) + "_" : "") + m.Name + Kinds(m.IsOverride && Reached.Ours(Reached.First(m)) ? Reached.First(m) : m);
 
     static string StaticField(ISymbol f) => TypeName(f.ContainingType) + "_" + f.Name;
 
@@ -59,7 +61,7 @@ public sealed partial class Writer
         void Class(INamedTypeSymbol t)
         {
             if (classes.Contains(t, SymbolEqualityComparer.Default)) return;
-            if (t.BaseType != null && Reached.Ours(t.BaseType)) Class(t.BaseType);
+            if (t.BaseType != null && Reached.Ours(t.BaseType)) Class(t.BaseType.OriginalDefinition);
             classes.Add(t);
         }
         foreach (var t in InOrder(reached.types)) if (!t.IsStatic && t.TypeKind != TypeKind.Interface) Class(t);
@@ -110,7 +112,7 @@ public sealed partial class Writer
 
     static bool NotHeld(ITypeSymbol t) => t.SpecialType is SpecialType.System_Decimal;
 
-    static bool Same(ISymbol a, ISymbol b) => SymbolEqualityComparer.Default.Equals(a, b);
+    static bool Same(ISymbol a, ISymbol b) => Generics.ByDefinition.Same.Equals(a, b);
 
     void Body(INamedTypeSymbol t)
     {
@@ -146,7 +148,7 @@ public sealed partial class Writer
         into.Append("}\n");
     }
 
-    static bool Plain(ITypeSymbol t) => !t.IsValueType || IsSpan(t) || t.SpecialType != SpecialType.None || t.TypeKind == TypeKind.Enum || t is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } n && Plain(n.TypeArguments[0]);
+    static bool Plain(ITypeSymbol t) => t is ITypeParameterSymbol ? Generics.Now.Of(t) is { Length: > 0 } all && all.All(Plain) : !t.IsValueType || IsSpan(t) || t.SpecialType != SpecialType.None || t.TypeKind == TypeKind.Enum || t is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } n && Plain(n.TypeArguments[0]);
 
     public static bool Lent(ITypeSymbol t) => t is { IsValueType: true, IsTupleType: false } && !Plain(t) && Reached.Ours(t);
 
@@ -187,6 +189,7 @@ public sealed partial class Writer
             case IMethodBodyOperation b: inside = Statement(b.BlockBody ?? b.ExpressionBody); break;
             case IConstructorBodyOperation c:
                 if (c.Initializer is IExpressionStatementOperation { Operation: IInvocationOperation { TargetMethod: { IsImplicitlyDeclared: false } first } } && Reached.Ours(first)) before = Statement(c.Initializer);
+                else if (c.Initializer is null or IExpressionStatementOperation { IsImplicit: true } && m.ContainingType.BaseType is { } up && Reached.Ours(up) && Reached.Begins(up) is { } begins) before = $"super.{MethodName(begins)}();\n";
                 inside = Statement(c.BlockBody ?? c.ExpressionBody);
                 break;
             case IBlockOperation b: inside = Statement(b); break;

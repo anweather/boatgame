@@ -6,9 +6,9 @@ using UnityEngine;
 // The chalk city's harbour quarter laid fresh on its own ground (docs/design/studies/city-from-ground/quarters/chalk/plan.md): the quay in the dredged harbour; the shipyard in its cut of white rock beside it, her slip climbing from the water; Fleece Street up the dry valley to the wool market with the Bourne running down it in a stone channel; the Climb on round its bend to the hall yard and the great wool hall on the brow; Thread Lane, the narrowest, between Fleece Street and the shipwrights' Rows; Cloth Street round the green on the west; the Cut Stair up the rock to the harbour watch; the bank and its white ditch round the land side with its gates; the Horse Path up to the white horse. Every choice is written here or a fixed hash of the place, never a seed. One plan, five keys more for the ship's five states on the slip.
 public static class ChalkQuarter
 {
-    public const string Key = "chalk-quarter", BareKey = "chalk-downs";
+    public const string Key = "chalk-quarter";
     public const string Quay = "the Quay", Fleece = "Fleece Street", Climb = "the Climb", Cloth = "Cloth Street", Thread = "Thread Lane", Rows = "Adze Row", YardLane = "Yard Lane", Fishers = "Fishers' Steps", GreenLane = "Green Lane", CutStair = "the Cut Stair", Brow = "Brow Path", Watch = "Watch Path", MillPath = "Mill Path", ChipSteps = "Chip Steps", GreenGap = "Green Gap", GateLane = "Gate Lane", HorsePath = "the Horse Path";
-    public const string Harbour = "Harbour Square", MarketHill = "the Wool Market", HallYard = "Hall Yard", ClothGreen = "Cloth Green", RowsGreen = "Chip Green", DownGate = "Down Gate", MillGate = "Mill Gate";
+    public const string Harbour = "Harbour Square", MarketHill = "the Wool Market", HallYard = "Hall Yard", ClothGreen = "Cloth Green", RowsGreen = "Chip Green", DownGate = "Down Gate";
     public const string TheHall = "the wool hall", TheLoft = "the mould loft", TheTar = "the tar house", TheSmithy = "the yard smithy", TheLooms = "the loom house", TheDyes = "the dye house", TheStore = "the long store", TheInn = "the Fleece and Anchor", TheMill = "the windmill", TheWatch = "the harbour watch";
     public const int States = 5, Standing = 2;
 

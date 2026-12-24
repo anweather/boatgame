@@ -74,7 +74,7 @@ public class BoneHamletTests
         {
             var r = KitBlueprints.Make("bone", BoneHamlet.Name, BoneHamlet.Wide, BoneHamlet.Deep, 1 + b, b);
             Assert.IsNotNull(r, $"layout {b}");
-            Assert.AreEqual(b, BoneHamlet.BlueprintOf(r), $"layout {b}: its blueprint");
+            Assert.AreEqual(b, BoneFarmstead.BlueprintOf(r), $"layout {b}: its blueprint");
             Assert.Greater(r.near.Count, 300, $"layout {b}: its pieces drawn");
             Assert.IsFalse(string.IsNullOrEmpty(r.shut), $"layout {b}: says why it is not entered whole");
             foreach (var kind in new[] { "kelp hut", "fish landing", "kelp rack", "drying line", "harpoon rack", "baleen chest", "dugout canoe" })

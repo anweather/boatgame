@@ -1,0 +1,194 @@
+{
+ "heading": "The places by ear: the woods in the wind and the rain on what is near (-ears)",
+ "builds": "unity/Builds/sound/places",
+ "bank_folder": "unity/Assets/Resources/SoundParts/Places",
+ "pieces_file": "unity/Assets/Boat/Scripts/Sound/PlacePieces.cs",
+ "quality": 2,
+ "parts": {
+  "grove-palm": {
+   "sources": [
+    {
+     "file": "palm-fs423800.mp3",
+     "title": "Wind through Palm Trees.wav",
+     "by": "klangfabrik",
+     "page": "https://freesound.org/s/423800/"
+    }
+   ],
+   "floor_hz": 160,
+   "piece_s": 9,
+   "most_tonal": 14,
+   "most_crest": 26,
+   "most_pieces": 9
+  },
+  "grove-leaf": {
+   "sources": [
+    {
+     "file": "leaves-fs714265.mp3",
+     "title": "gusts in a tree",
+     "by": "bruno.auzet",
+     "page": "https://freesound.org/s/714265/"
+    },
+    {
+     "file": "leaves-fs520183.mp3",
+     "title": "Wind in Trees",
+     "by": "bone666138",
+     "page": "https://freesound.org/s/520183/"
+    }
+   ],
+   "floor_hz": 160,
+   "piece_s": 9,
+   "most_tonal": 14,
+   "most_crest": 26,
+   "most_pieces": 9
+  },
+  "grove-reed": {
+   "sources": [
+    {
+     "file": "reed-fs795323.mp3",
+     "title": "wind in the reeds",
+     "by": "Garuda1982",
+     "page": "https://freesound.org/s/795323/",
+     "from": 18.0
+    }
+   ],
+   "floor_hz": 220,
+   "piece_s": 9,
+   "most_tonal": 16,
+   "most_crest": 26,
+   "most_pieces": 9
+  },
+  "grove-grass": {
+   "sources": [
+    {
+     "file": "grass-fs146436.mp3",
+     "title": "Dry grass rustling in the wind, in the desert of Chile.",
+     "by": "felix.blume",
+     "page": "https://freesound.org/s/146436/"
+    }
+   ],
+   "floor_hz": 900,
+   "piece_s": 9,
+   "most_tonal": 14,
+   "most_crest": 30,
+   "most_pieces": 9
+  },
+  "rain-thatch": {
+   "sources": [
+    {
+     "file": "thatch-fs865323.mp3",
+     "title": "RAINVege_Forest.Drops On Grass,Bushes,Ferns And Leaves.Stable_EM",
+     "by": "newlocknew",
+     "page": "https://freesound.org/s/865323/"
+    }
+   ],
+   "floor_hz": 120,
+   "piece_s": 9,
+   "most_tonal": 14,
+   "most_crest": 40,
+   "most_pieces": 8
+  },
+  "rain-deck": {
+   "sources": [
+    {
+     "file": "deck-fs727743.mp3",
+     "title": "Light rain on wooden deck with birds",
+     "by": "brentsimpson",
+     "page": "https://freesound.org/s/727743/"
+    },
+    {
+     "file": "deck-fs452296.mp3",
+     "title": "rain after drips on wood and birds.flac",
+     "by": "kyles",
+     "page": "https://freesound.org/s/452296/"
+    }
+   ],
+   "floor_hz": 200,
+   "piece_s": 9,
+   "most_tonal": 16,
+   "most_crest": 60,
+   "most_pieces": 8
+  },
+  "rain-sail": {
+   "sources": [
+    {
+     "file": "sail-fs457594.mp3",
+     "title": "Rain on tent",
+     "by": "dr19",
+     "page": "https://freesound.org/s/457594/"
+    },
+    {
+     "file": "sail-fs484723.mp3",
+     "title": "Rain on tent",
+     "by": "Breviceps",
+     "page": "https://freesound.org/s/484723/"
+    }
+   ],
+   "floor_hz": 120,
+   "piece_s": 9,
+   "most_tonal": 14,
+   "most_crest": 50,
+   "most_pieces": 8
+  },
+  "rain-leaves": {
+   "sources": [
+    {
+     "file": "rainleaves-fs678435.mp3",
+     "title": "Soft Rain in Forest Raindrops fall on leaves",
+     "by": "Borgory",
+     "page": "https://freesound.org/s/678435/"
+    }
+   ],
+   "floor_hz": 250,
+   "piece_s": 9,
+   "most_tonal": 14,
+   "most_crest": 40,
+   "most_pieces": 8
+  },
+  "rain-still": {
+   "sources": [
+    {
+     "file": "rainwater-fs572429.mp3",
+     "title": "180723 Rain, on water lake, modulating light to med, cottage ONTARIO.flac",
+     "by": "TRP",
+     "page": "https://freesound.org/s/572429/",
+     "from": 95.0
+    }
+   ],
+   "floor_hz": 250,
+   "piece_s": 9,
+   "most_tonal": 14,
+   "most_crest": 40,
+   "most_pieces": 8
+  },
+  "rain-sand": {
+   "sources": [
+    {
+     "file": "rainsand-fs701188.mp3",
+     "title": "Soft rain falling on dry lake with slight muffled wind and plane passing far",
+     "by": "felix.blume",
+     "page": "https://freesound.org/s/701188/"
+    }
+   ],
+   "floor_hz": 900,
+   "piece_s": 9,
+   "most_tonal": 14,
+   "most_crest": 40,
+   "most_pieces": 8
+  },
+  "drips": {
+   "sources": [
+    {
+     "file": "drips-fs637774.mp3",
+     "title": "rain after drips roof and birds.flac",
+     "by": "kyles",
+     "page": "https://freesound.org/s/637774/"
+    }
+   ],
+   "floor_hz": 200,
+   "piece_s": 9,
+   "most_tonal": 16,
+   "most_crest": 60,
+   "most_pieces": 8
+  }
+ }
+}

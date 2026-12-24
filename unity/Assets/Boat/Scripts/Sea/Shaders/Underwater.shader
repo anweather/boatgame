@@ -15,8 +15,14 @@ Shader "Boat/Underwater"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #define AIR_LOOKS
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Underwater.hlsl"
+
+            float _SeaLevel, _SeaUnder;
+            TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
+            #include "UnderClear.hlsl"
 
             struct Varyings { float4 positionCS : SV_POSITION; float3 dir : TEXCOORD0; };
 
@@ -31,6 +37,7 @@ Shader "Boat/Underwater"
 
             half4 Frag(Varyings i) : SV_Target
             {
+                [branch] if (_UnderClear.x > 0.0) return half4(UnderOpen(normalize(i.dir)) * (0.994 + 0.012 * InterleavedGradientNoise(i.positionCS.xy, 0)), 1.0);
                 return half4(UnderWater(normalize(i.dir), _EffectTime), 1.0);
             }
             ENDHLSL

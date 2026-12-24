@@ -42,14 +42,17 @@ The turner says the file and the line and changes nothing. It knows most of C# 9
 
 | Refused | Write |
 |---|---|
-| a virtual or abstract method, a record, a generic type or method of one's own | an interface, a delegate, a plain class |
+| a record; .NET's own methods in other words (`ToString`, `Equals`); a name used again by a class built on another | a plain class; another name |
+| a generic whose empty value is told (`default`, a field, a new row) and that is given both numbers and things; a generic's own static for two kinds | one generic a kind |
 | `object`, `is SomeType`, `as`, `typeof`, reflection | the type itself, or an enum that says which |
 | `decimal`, a `checked` sum, sums of numbers that may be missing (`int? + 1`) | `float`, `int`, `long`; `is { } v` first |
 | Linq, but for `Any`, `Max`, `OrderBy`, `ThenBy`, `Take`, `ToList` on lists | a `foreach` |
 | a number written to a format (`{v:0.0}`), `float` as words | words are the caller's |
-| `T[,]`, `stackalloc`, `Span`, `async`, `yield`, `try` | a plain array; nothing |
+| `T[,]`, `stackalloc`, `Span`, `async`, `yield`, `catch` | a plain array; nothing |
 | a list or table compared or keyed by floats or by one's own type | keys of whole numbers, strings, or a pair of them |
 | files, `Resources`, `Debug`, the clock | the caller reads, and hands over what was read |
+
+Threads are not refused: `LowWork.For`, `LowWork.Run` and `Task.Run` do the work at once, a `lock` is walked through.
 
 To teach it a new thing: `tools/walk-code/Turner/`, and a corner of it in `Same/Learnt.cs`.
 
@@ -65,6 +68,12 @@ To teach it a new thing: `tools/walk-code/Turner/`, and a corner of it in `Same/
 | how a walker slows before somebody, how one who stands gives half a step | `World/FolkManners.cs` | `manners.js`, `life.js` |
 | what tells of the first squall; the oars by where one wants to go; the sail tucked up | `Sky/SquallSigns.cs`, `Play/OarsInHand.cs`, `Boats/SailShape.cs` | `sails.js` (`tools/walk-sail/make.mjs --rules`) |
 | where on their way somebody is | `People/WalkedLine.cs` | `life.js` |
+| one's own body, each way it goes: walking, running, the jump, the head's nod | `Play/OwnWalk.cs` | `body.js` |
+| slopes, steps, stairs, ledges, hauling out | `Play/TownStride.cs` | `body.js` |
+| ladders | `World/LadderWalk.cs`, `LadderPace.cs` (the ship's rungs by hand, `Play/OwnRungs.cs`, in the game only) | `body.js` |
+| wading, swimming, diving | `Play/OwnSwim.cs`, `OwnDive.cs` | `body.js` |
+| knocked over, sitting, lying down | `Play/OwnFall.cs`, `OwnRest.cs`, `KnockedDown.cs` | `body.js` |
+| a deck that tips, hanging on to a boat | `Play/OwnDeck.cs`, `OwnHang.cs` | `body.js`, `raft.js` (in the yard) |
 
 ## What is still written twice
 
@@ -77,4 +86,20 @@ To teach it a new thing: `tools/walk-code/Turner/`, and a corner of it in `Same/
 - **How a syllable leans** (`talk.js`'s `spoken`; `Murmur.Said`): the page's voice leans by vowels and tails the game's hum has not got.
 - **When a word lights up** (`letters.js`; `WordsLaid.Come`, `BeingSaid`) and **the glow's strength** (`words.js`'s `needs`; `WordsLaid.Needs`): the
   page lays its picture in other light than the game does.
-- **The body on the ground** (`body.js`; Unity's own controller under `Play/TownStride.cs`).
+- **What stops a body and holds it up** (`body.js`'s `moves`, over the triangles drawn; Unity's controller, `SailorTown.TownMoves`): each the
+  engine's answer to `TownStride`, not a rule. The page's also stops one at the edge of a drop taller than a body; the game lets one walk off.
+- **Getting on a ladder**: the page's ship is boarded by walking at her shrouds, the game's by hand; and the game turns the face to it.
+
+## One's own body, felt
+
+`Play/BodyNumbers.cs` holds every number of it as the game plays today; `Play/BodyFelt.cs` those felt out on the page, in place of the ones of their
+names. `OneBody.Numbers` lays the one over the other: the game with `-one-body` (off), the page always. `BodyState` is what a body is doing.
+The old sums are kept beside the rules in `core/Tests.Player/OwnBodyAsItWasTests.cs`, to the bit.
+
+```sh
+node tools/walk-code/serve.mjs yard                       # stairs, a table, a quay, a beach and a raft to try it on, with the drawer
+node tools/walk-page/trials.mjs <folder>                  # eleven trials by both sets of numbers, 5 s: numbers and curves
+node tools/walk-page/trials-film.mjs <folder> strip.png water --from 2.6,3.0 --every 2   # one of them as pictures
+```
+
+A new number is at nothing in `BodyNumbers` and does nothing there (`OwnBodyAsItWasTests` says so), and has its value in `BodyFelt`.

@@ -167,6 +167,8 @@ public struct WeatherHereNow
         return n;
     }
 
+    public readonly float Shadowed => WeatherHere.Shadowed(ownWind, wind, sky, breeze, RuiningStorm.Hushes(sky.storm, at, systems.ruin), still) * WeatherHere.PastTheFirstBreeze(world, firstBreeze);
+
     public readonly WeatherCells.Local WeatherAt(Vector2 xz) => forced ? sky : WeatherCells.At(seed, xz, drift, systems);
 
     static float Veiled(WeatherCells.Local h) => Mathf.Lerp(1f, 0.85f, h.high) * Mathf.Lerp(1f, 0.35f, h.mid) * Mathf.Lerp(1f, 0.5f, h.rainSheet);

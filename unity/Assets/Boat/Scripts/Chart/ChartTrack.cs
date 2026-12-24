@@ -44,6 +44,8 @@ public sealed class ChartTrack
         return true;
     }
 
+    public bool CarriesOn(Vector2Int from, ChartSettings settings) => (Flat(from) - Flat(End)).magnitude <= settings.trackLifts;
+
     static Vector2 Flat(Vector2Int point) => new Vector2(point.x, point.y);
 
     void Begin(Vector2Int point)

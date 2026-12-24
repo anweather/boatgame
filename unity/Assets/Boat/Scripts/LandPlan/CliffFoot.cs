@@ -45,10 +45,17 @@ public sealed class CliffFoot
 
     public void Lay()
     {
+        var asked = new bool[tiles.Length];
+        var some = new List<int>();
         foreach (var c in cones)
             for (int j = Tile(c.z - Widest); j <= Tile(c.z + Widest); j++)
                 for (int i = Tile(c.x - Widest); i <= Tile(c.x + Widest); i++)
-                    if (i >= 0 && j >= 0 && i < across && j < across) tiles[j * across + i] ??= Laid(i, j);
+                {
+                    if (i < 0 || j < 0 || i >= across || j >= across || asked[j * across + i]) continue;
+                    asked[j * across + i] = true;
+                    some.Add(j * across + i);
+                }
+        LowWork.For(0, some.Count, k => tiles[some[k]] = Laid(some[k] % across, some[k] / across));
     }
 
     int Tile(float v) => Mathf.FloorToInt((v + of.half) / Wide);

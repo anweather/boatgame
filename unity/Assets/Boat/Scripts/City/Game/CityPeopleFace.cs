@@ -54,13 +54,27 @@ public sealed class CityPeopleFace : ICityPeople
             if (mine != generation) return;
             crowd = made;
             dayReady = day;
+            if (NewSounds.Ears) living = new LivingCity(made, at => shape != null ? Mathf.Max(0f, shape.Height(at, out _, out _)) : 0f) { day = day };
             said = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} people in {1}, the day {2} prepared", folk.people.Count, plan.name, day);
         });
         making.ContinueWith(t => { if (t.Exception != null) said = "failed: " + t.Exception.InnerException?.Message; });
     }
 
+    LivingCity living;
+    bool handed;
+
+    void Hand(int day, float hour)
+    {
+        if (living == null) return;
+        (living.day, living.Hour) = (day, hour);
+        if (!handed) Living.Laid(living);
+        handed = true;
+    }
+
     public void End()
     {
+        if (living != null) Living.Gone(living);
+        (living, handed) = (null, false);
         generation++;
         making = null;
         dayMaking = null;
@@ -124,6 +138,7 @@ public sealed class CityPeopleFace : ICityPeople
             into.AddRange(last);
             return into.Count;
         }
+        Hand(day, HourAt(world));
         crowd.Seen(day, HourAt(world), eye, reach, seen, null, null, most);
         foreach (var f in seen) into.Add(Figure(f));
         last.Clear();

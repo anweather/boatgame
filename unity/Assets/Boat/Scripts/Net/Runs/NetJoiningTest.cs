@@ -3,13 +3,10 @@ using Unity.Netcode;
 using UnityEngine;
 
 // A test of a joiner playing on while "Joining..." (#1385; tools/make/net.mjs <folder> 90 local joining), on the joiner alone (-net-test-joining; NetSession adds it): net.mjs starts the joiner first and the host 45 s later, so the joiner's client listens for a host that is not there yet. Every 2 s of real time while it is still joining (listening, not the host, the shared world not spawned here) and its gong is made, it strikes the gong as a hand does (WorldSwitch.Work) at most five times, saying who it plays as and whether the strike worked here or threw (before #1385 it counted as crew and sent the strike through a shared world not yet spawned: Netcode's RpcException); once joined it says so with its roles then.
-public class NetJoiningTest : MonoBehaviour
+public class NetJoiningTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-joining", go => go.AddComponent<NetJoiningTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-joining", go => go.AddComponent<NetJoiningTest>());
 
     public const float StrikesEvery = 2f;
     public const int StrikesMost = 5;
@@ -17,8 +14,6 @@ public class NetJoiningTest : MonoBehaviour
     float nextStrike;
     int worked, threw;
     bool saidJoined;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     static string Roles() => string.Format(CultureInfo.InvariantCulture, "listening={0} joined={1} together={2} crew={3} keeper={4}",
         NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening, Shared.Joined, Shared.Together, Shared.Crew, Shared.Keeper);

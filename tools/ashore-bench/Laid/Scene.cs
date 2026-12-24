@@ -9,6 +9,7 @@ using UnityEngine;
 
 public static class Scene
 {
+    public static bool Shown;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     public sealed class Subject
@@ -63,10 +64,22 @@ public static class Scene
         int n = island.n;
         var corners = new List<float>(n * n * 22);
         for (int k = 0; k < n * n; k++) Corner(corners, island.verts[k], island.normals[k], island.colors[k], island.looks != null ? island.looks[k] : Vector4.zero, island.overs != null ? island.overs[k] : Vector4.zero, Vector4.zero);
-        var tris = new List<int>(island.Of<GroundStep.Made>().tris);
-        Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
+        var tris = new List<int>();
+        var stood = Shown && asked.Length > 0 && film == null && view.animals == null && view.beasts == null ? of.eyes(asked[0]).eye : (Vector3?)null;
+        var behind = stood is { } here ? new BehindHills(island.Of<LandShownStep.Made>().hills.near, here) : null;
+        int At(LandLevels square) => stood is not { } eye ? 0 : behind.Hides(square.lo, square.hi) ? -1 : square.At(square.Away(eye), 0);
+        if (behind != null && island.Of<GroundStep.Made>().squares is { } squares)
+            foreach (var square in squares)
+            {
+                if (At(square) is not (>= 0 and var l)) continue;
+                foreach (int t in square.levels[l].tris) tris.Add(square.levels[l].corners[t]);
+            }
+        else tris.AddRange(island.Of<GroundStep.Made>().tris);
+        int groundTris = tris.Count / 3;
+        Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
         int stonesFrom = tris.Count;
-        Shadeless(corners, tris, island.Of<PathStonesStep.Made>().pieces?.Select(c => (c.verts, c.normals, c.colors, (Vector4[])null, (Vector4[])null, c.tris)), out int stones);
+        Shadeless(corners, tris, island.Of<PathStonesStep.Made>().pieces?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, (Vector4[])null, (Vector4[])null, c.tris)), out int stones);
+        Console.WriteLine($"ground {groundTris}, rocks {rocks}, stones {stones} triangles{(behind != null ? ", as the game shows them to the first eye" : "")}");
         Bytes.Write(Path.Combine(folder, "ground.bin"), corners);
         Bytes.Write(Path.Combine(folder, "ground-tris.bin"), tris);
         Field("groundCount", stonesFrom.ToString());
@@ -112,7 +125,7 @@ public static class Scene
             Map("_VillageGround", village.width, village.height, village.rgba, 4);
             Global("_VillageGroundRect", village.Rect.x, village.Rect.y, village.Rect.z, village.Rect.w);
         }
-        var p = plan.made != null ? GroundPalette.Of(plan.made) : HomeScene.Palette(plan);
+        var p = plan.made != null ? GroundPalette.Of(plan.made) : plan.cay != null ? GroundPalette.Cay : HomeScene.Palette(plan);
         foreach (var (name, c) in new[] { ("_Sand", p.sand), ("_Grass", p.grass), ("_Lush", p.lush), ("_Dry", p.dry), ("_Earth", p.earth), ("_Rock", p.rock), ("_Worn", p.worn), ("_Litter", p.litter) }) Paint(name, c);
         Paint("_Reef", new Color(0.42f, 0.33f, 0.24f));
         Global("_Wet", p.wet);
@@ -218,7 +231,7 @@ public static class Scene
                     drawn.Add($"{{\"shape\":\"{s}-{l}\",\"count\":{lists[l].Count}}}");
                 }
             }
-            var patch = GrassPlan.Near(plan, island.heights, island.colorBytes, n, island.step, plan.centre + new Vector2(eye.x, eye.z), GrassPlan.Reach + 2f, island.Of<BrokenCliffsStep.Made>().bare);
+            var patch = GrassPlan.Near(plan, island.heights, island.colorBytes, n, island.step, plan.centre + new Vector2(eye.x, eye.z), GrassPlan.Reach + 2f, island.Of<RocksStep.Made>().sheltered, island.Of<BrokenCliffsStep.Made>().bare);
             var blades = new List<float>();
             for (int k = 0; k < patch.verts.Length; k++)
             {

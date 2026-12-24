@@ -1,10 +1,8 @@
-using System.Collections.Generic;
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A boat handed between machines keeps her leaks and her lashed tiller (B517; tools/make/net.mjs <folder> 120 local handover), on both copies (-net-test-handover): the host lays the raft, the joiner aboard, Out off the village's dock heading Course, so the joiner's machine runs her; the joiner holes her and lashes her tiller; the host swims to Near metres off her and its machine takes her for HoldFor seconds; it goes back to the dock and the joiner's machine takes her again; the joiner leaves and she sleeps where she lies; the host swims back and wakes her. Each machine logs NET HANDOVER lines a second: who runs her, her leak, her peg and her heading.
-public class NetHandoverTest : MonoBehaviour
+public class NetHandoverTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void RegisterRun() => NetSession.RunWhenAsked("-net-test-handover", go => go.AddComponent<NetHandoverTest>());
@@ -17,44 +15,13 @@ public class NetHandoverTest : MonoBehaviour
     bool joinerSet, joinerLost, joinerLeft;
     float peggedSince = -1f, hereSince = -1f, retakenSince = -1f, leftAt, nextLog;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b != null && b.IsTheRaft && !b.Stowed) return b;
-        return null;
-    }
-
     static float Heading(Boat b) => PegPlan.Heading(b.transform.forward);
-
-    static bool OpenWater(out Vector3 at)
-    {
-        var home = Village.Instance.DockHead;
-        var plan = IslandPlan.Home(Village.Instance.seed);
-        var plans = new List<IslandPlan>();
-        float start = Mathf.Atan2(plan.villageWay.y, plan.villageWay.x);
-        for (int i = 0; i < 24; i++)
-        {
-            float a = start + i * Mathf.PI / 12f;
-            at = home + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * Out;
-            var xz = new Vector2(at.x, at.z);
-            plans.Clear();
-            IslandPlan.Near(Village.Instance.seed, xz, 2500f, plans);
-            bool deep = true;
-            foreach (var p in plans)
-                if (p.Shape(xz, out _, out _, out _) > DeepUnder) deep = false;
-            if (deep) return true;
-        }
-        at = Vector3.zero;
-        return false;
-    }
 
     void Update()
     {
         using var cost = Cost.Of("NetHandoverTest.Update");
         var s = Sailor.Mine;
-        if (Net == null || !Net.IsListening || s == null || Village.Instance == null) return;
+        if (!InSession || s == null || Village.Instance == null) return;
         var raft = Raft();
         if (raft == null) return;
         if (Net.IsServer) Host(s, raft);
@@ -63,7 +30,7 @@ public class NetHandoverTest : MonoBehaviour
         {
             nextLog = GameClock.Time + Every;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HANDOVER {0} world={1:0.0} runs={2} holed={3:0.00} pegged={4} peg={5:0.0} heading={6:0.0} owner={7}",
-                Net.IsServer ? "host" : "joiner", GameClock.World, raft.remote ? "there" : "here", raft.Bilge != null ? raft.Bilge.holed : -1f, raft.Helm.Pegged ? 1 : 0, raft.Helm.PegHeading, Heading(raft), shared.OwnerClientId));
+                Copy, GameClock.World, raft.remote ? "there" : "here", raft.Bilge != null ? raft.Bilge.holed : -1f, raft.Helm.Pegged ? 1 : 0, raft.Helm.PegHeading, Heading(raft), shared.OwnerClientId));
         }
     }
 
@@ -72,23 +39,7 @@ public class NetHandoverTest : MonoBehaviour
         switch (stage)
         {
             case Stage.Laying:
-                if (Net.ConnectedClientsIds.Count < 2 || GameClock.Time < LayFrom) return;
-                stage = Stage.Waiting;
-                s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
-                if (!OpenWater(out var at))
-                {
-                    Debug.Log("NET HANDOVER FAIL no open water found to lay the raft in");
-                    return;
-                }
-                at = raft.Afloat.Floating(SeaInScene.Handed, at);
-                var turn = Quaternion.Euler(0f, Course, 0f);
-                raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
-                raft.Sail.set = 0f;
-                raft.Body.position = at;
-                raft.Body.rotation = turn;
-                raft.transform.SetPositionAndRotation(at, turn);
-                if (raft.TryGetComponent(out NetBoat laid)) laid.Jump(at, turn);
-                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HANDOVER the host lays the raft at ({0:0}, {1:0}) heading {2:0}, and stands on the village's dock", at.x, at.z, Course));
+                LayTheRaft(s, raft);
                 return;
             case Stage.Waiting:
                 if (!raft.Helm.Pegged || !raft.remote)
@@ -118,7 +69,7 @@ public class NetHandoverTest : MonoBehaviour
                 }
                 if (GameClock.Time - hereSince < HoldFor) return;
                 stage = Stage.Back;
-                s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
+                s.Strand(RunPlaces.OnTheDock, 0f);
                 Debug.Log("NET HANDOVER the host goes back to the village's dock");
                 return;
             case Stage.Back:
@@ -137,6 +88,20 @@ public class NetHandoverTest : MonoBehaviour
                 Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HANDOVER the host swims back to {0:0} m off the raft, asleep at ({1:0}, {2:0})", Near, q.x, q.z));
                 return;
         }
+    }
+
+    void LayTheRaft(Sailor s, Boat raft)
+    {
+        if (Net.ConnectedClientsIds.Count < 2 || GameClock.Time < LayFrom) return;
+        stage = Stage.Waiting;
+        s.Strand(RunPlaces.OnTheDock, 0f);
+        if (!RunPlaces.OpenWater(Out, DeepUnder, 2500f, out var at, out _))
+        {
+            Debug.Log("NET HANDOVER FAIL no open water found to lay the raft in");
+            return;
+        }
+        at = RunBoats.LayFloating(raft, at, Quaternion.Euler(0f, Course, 0f));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HANDOVER the host lays the raft at ({0:0}, {1:0}) heading {2:0}, and stands on the village's dock", at.x, at.z, Course));
     }
 
     void Joiner(Boat raft)

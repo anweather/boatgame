@@ -421,7 +421,9 @@ the user has said yes.
    (`node tools/work/backlog.mjs show <id>`).
 2. Branch from the tip of `develop` by the name `take` printed: `feature/B07-the-storm-looks-it`, or
    `bugfix/F30-an-afternoon-storm-s-haze-over` for a fault someone found, or `chore/T138-...` for a chore (above, "The branches").
-3. Build what the write-up's **Build** says, inside its **Not in this task**.
+3. Build what the write-up's **Build** says, inside its **Not in this task**. A new behaviour is seen on the page first
+   (`node tools/make/new-rule.mjs <Name> --in <Module>`), anything else without Unity where it can be (`node tools/see.mjs`
+   lists what shows what), and Unity is opened for what those cannot show.
 4. Prove every line of **Done when**, with the commands it names. Keep the
    outputs.
 5. Run the check layers your change touches ("The checks, in layers", below), and say which in
@@ -437,7 +439,7 @@ the user has said yes.
    **If not, after an honest try:** push the branch as it is, mark the row
    `Blocked`, and do not merge. Go on to the next task from a clean
    `develop`.
-9. Put your report on the task's issue (below): `node tools/work/backlog.mjs report <id> <file>`.
+9. Put your report on the task's issue (below), with what one sees on the page, its picture, and what Unity was opened for: `node tools/work/backlog.mjs report <id> <file>`.
 
 ## The batch's regression test (the user, 2026-11-22: "Swiss cheese. Large changes in batches. Regression test the batch. Bisect to find regressions.")
 

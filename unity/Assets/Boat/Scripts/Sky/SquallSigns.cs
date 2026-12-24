@@ -3,7 +3,7 @@ using UnityEngine;
 // What tells of a squall before it strikes (behind -first-squall-warns; D2: every danger has a sign one can learn to read), as plain sums that the game and the page of the first ten minutes both ask. Half a minute or so before the first trip's squall a small gust comes up from behind: the light dips, the water goes black with white crests, the sail is shoved, and one sees it run on ahead. In the last seconds before the squall itself the light goes and the wind drops, so that the sail hangs. A ribbon on the mast says that it is wind and no cloud's shadow: it is snatched straight ahead by the small gust, and before the squall it falls limp and then lifts back toward whoever steers. The air is heard coming over the water before either. All of it is smaller for a smaller squall (Size).
 public static class SquallSigns
 {
-    public const string Flag = "-first-squall-warns";
+    public const string Flag = "-first-squall-warns", CrestsKeyword = "SEA_SQUALL_CRESTS";
     public const float GustAt = 240f, GustWarns = 5f, GustPushes = 3f, GustShown = 15f, GustStrength = 1.7f, GustWide = 42f, GustLong = 34f, GustDark = 1.35f;
     public const float Lull = 0.3f, LullFrom = 6f, LullEases = 2f, DarkFrom = 8f, DarkGoes = 0.6f, GustDims = 0.32f, SmallestSquall = 2f;
     public const float BackFrom = 5f, BackWhole = 2.5f, HeardFrom = 7f;

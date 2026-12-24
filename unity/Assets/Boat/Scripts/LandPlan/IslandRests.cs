@@ -19,7 +19,7 @@ public static class IslandRests
     }
 
     public const int CrownTries = 144;
-    public const float LookEvery = 10f, HearthRoom = 2.9f, SeatOff = 2.7f, WallBack = 2.35f, NearLanding = 260f, FromTheSea = 14f;
+    public const float LookEvery = 10f, HearthRoom = 2.9f, SeatOff = 2.7f, NearLanding = 260f, FromTheSea = 14f;
 
     static Crown C(IslandPlant kind, float size, float off, float room, float stem, int shape = 0) => new Crown { kind = kind, shape = shape, size = size, off = off, room = room, stem = stem };
 

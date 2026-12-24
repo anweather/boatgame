@@ -91,7 +91,8 @@ half3 MadeTurf(half3 toned, GroundLayer l, float rough)
 {
     half3 c = toned * lerp(half3(1.0, 1.0, 1.0), half3(0.62, 0.8, 0.72), l.lush);
     c *= lerp(half3(1.0, 1.0, 1.0), half3(1.3, 1.12, 0.62), l.dry);
-    c *= (0.78 + 0.44 * l.tone) * (0.9 + 0.2 * rough);
+    c = lerp(c, dot(c, half3(0.3, 0.59, 0.11)) * half3(0.8, 1.32, 0.4), 0.8 * smoothstep(0.42, 0.68, l.tone + 0.3 * l.lush - 0.2 * l.dry));
+    c *= (0.82 + 0.85 * l.tone) * (0.9 + 0.2 * rough);
     return lerp(c, half3(0.16, 0.1, 0.045) * (0.85 + 0.3 * rough), l.earth * 0.6);
 }
 

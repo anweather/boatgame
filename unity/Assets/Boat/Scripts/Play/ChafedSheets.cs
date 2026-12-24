@@ -4,7 +4,7 @@ using UnityEngine;
 // The crew's sheets chafing in play (B512, D23, D7): on the keeper each sail's sheet of each crewed boat, whoever's machine runs her (#1579), is the core's ChafedLines, stepped with the sail's push (the sheet's pull, sent by her runner when that is another machine, Sail.Haul) and the game's one chance book (ChancesInPlay), and its parted sheet is written to Sail.SheetParted on every machine, so the sail flogs and drives nothing; each worn line is sent to the others when it changes and every ToldAgainEvery seconds (Shared.Send.LineChafed), and its moment waiting is the book's, shared. Drawn: a frayed sheet shows a tuft of loose strands where it rubs, one springing out and back while its moment waits; a parted sheet's end whips from the sail's corner. An empty hand that looks at a parted sheet's end where it is made fast on deck (BoatRig.SheetMadeFast) and closes knots it (the keeper's; another player's knot goes to it, Shared.Send.KnotLine); a boat tied up at the village has her worn lines renewed. CHAFE lines in the log on every machine.
 public class ChafedSheets : MonoBehaviour
 {
-    public const float Reach = ChafedSheetsShown.Reach, LooksWithin = ChafedSheetsShown.LooksWithin, RubsAt = ChafedSheetsShown.RubsAt, StrandLong = ChafedSheetsShown.StrandLong, StrandWide = ChafedSheetsShown.StrandWide, SpringsHz = ChafedSheetsShown.SpringsHz, PartedEnd = ChafedSheetsShown.PartedEnd, FlogHz = ChafedSheetsShown.FlogHz, FlogSwing = ChafedSheetsShown.FlogSwing, ToldAgainEvery = ChafedSheetsShown.ToldAgainEvery, StepsAtMost = ChafedSheetsShown.StepsAtMost;
+    public const float Reach = ChafedSheetsShown.Reach, LooksWithin = ChafedSheetsShown.LooksWithin, RubsAt = ChafedSheetsShown.RubsAt, StrandLong = ChafedSheetsShown.StrandLong, StrandWide = ChafedSheetsShown.StrandWide, PartedEnd = ChafedSheetsShown.PartedEnd, ToldAgainEvery = ChafedSheetsShown.ToldAgainEvery, StepsAtMost = ChafedSheetsShown.StepsAtMost;
 
     static readonly Vector3[] strandsAt = new Vector3[ChafedSheetsShown.StrandPoints];
 
@@ -93,6 +93,12 @@ public class ChafedSheets : MonoBehaviour
         {
             if (b == null || b.Stowed || b.Step == null || b.Crew.Count == 0 || b.design.sailArea <= 0f) continue;
             float strength = ChafedLines.StrengthOf(b.design, b.MastCount);
+            if (RaftFires.TakeBurntSheet(b))
+            {
+                var burnt = Lines.Of(NameOf(b), 0, strength);
+                burnt.Restore(1f, true, burnt.Knots);
+                Told(NameOf(b), 0);
+            }
             for (int m = 0; m < b.MastCount; m++)
                 hauled.Add(new ChafedLines.Hauled { boat = NameOf(b), mast = m, strength = strength, pull = b.SailOf(m).Haul(b.remote) });
         }

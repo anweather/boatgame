@@ -4,17 +4,17 @@ using NUnit.Framework;
 public class HullHoleMarkTests
 {
     [Test]
-    public void ABrokenHullPatchIsDrawnTorn() => Assert.AreEqual(PatchesShown.ThereAndBroken, PatchesShown.MarkOf(false, true, true, false));
+    public void ABrokenHullPatchIsDrawnTorn() => Assert.AreEqual(PatchCellsShown.ThereAndBroken, PatchCellsShown.MarkOf(false, true, true, false));
 
     [Test]
-    public void AnUnburntNeighbourOfAHoleIsDrawnWithIt() => Assert.AreEqual(PatchesShown.NearABreak, PatchesShown.MarkOf(false, false, true, false));
+    public void AnUnburntNeighbourOfAHoleIsDrawnWithIt() => Assert.AreEqual(PatchCellsShown.NearABreak, PatchCellsShown.MarkOf(false, false, true, false));
 
     [Test]
-    public void ABurntNeighbourOfAHoleKeepsItsChar() => Assert.AreEqual(PatchesShown.There, PatchesShown.MarkOf(false, false, true, true));
+    public void ABurntNeighbourOfAHoleKeepsItsChar() => Assert.AreEqual(PatchCellsShown.There, PatchCellsShown.MarkOf(false, false, true, true));
 
     [Test]
-    public void APatchFarFromAHoleIsAsBefore() => Assert.AreEqual(PatchesShown.There, PatchesShown.MarkOf(false, false, false, false));
+    public void APatchFarFromAHoleIsAsBefore() => Assert.AreEqual(PatchCellsShown.There, PatchCellsShown.MarkOf(false, false, false, false));
 
     [Test]
-    public void AnOpeningIsStillCutAway() => Assert.AreEqual(PatchesShown.ThereAndOpens, PatchesShown.MarkOf(true, true, true, true));
+    public void AnOpeningIsStillCutAway() => Assert.AreEqual(PatchCellsShown.ThereAndOpens, PatchCellsShown.MarkOf(true, true, true, true));
 }

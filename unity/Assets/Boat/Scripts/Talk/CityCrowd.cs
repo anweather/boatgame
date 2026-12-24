@@ -931,7 +931,7 @@ public sealed class CityCrowd
         piece.pace = seconds > 1e-4f ? (piece.Metres + Mathf.Abs(piece.shift) * Mathf.PI) / seconds : 0f;
     }
 
-    void Borrow(Person p, Piece[] pieces, CrowdDay cd)
+    void Borrow(Piece[] pieces, CrowdDay cd)
     {
         var s = settings;
         float stroll = folk.settings.WalkMetresASecond * s.strollGive;
@@ -1036,7 +1036,7 @@ public sealed class CityCrowd
                 var end = after != null ? after.stand : DoorStep(p, p.home, d.parts[k].end, 41);
                 pieces[k] = Walk(p, d.parts[k], start, end, before, cd);
             }
-            Borrow(p, pieces, cd);
+            Borrow(pieces, cd);
             cd.tracks[p.index] = pieces;
         }
         foreach (var l in seats.Values) cd.benchSeats += l.Count;

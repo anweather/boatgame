@@ -33,6 +33,7 @@ public sealed class DoorBake
 
     public readonly DoorField field;
     public readonly DoorCaves caves;
+    public readonly DoorScars scars;
     readonly float[] lip;
     readonly ConcurrentDictionary<ulong, byte> gone = new();
     readonly ConcurrentBag<(Vector3 at, float volume)> fell = new();
@@ -45,6 +46,7 @@ public sealed class DoorBake
     {
         this.field = field;
         caves = new DoorCaves(field);
+        scars = new DoorScars(field);
         lip = field.big.Rims();
     }
 
@@ -201,14 +203,14 @@ public sealed class DoorBake
 
     public bool MayLie(RockPiece p, Vector3 at) => !Seaway(at, p.round) && field.big.Kept(at.x, at.z) >= p.round + 1f;
 
-    public DoorBody Body(int i, int j, bool plain = false) => new(field, heaps, caves, lip, new Vector2(i, j) * Tile, plain, hold);
+    public DoorBody Body(int i, int j, bool plain = false, bool broad = false) => new(field, heaps, caves, lip, new Vector2(i, j) * Tile, plain, hold, scars, broad);
 
-    public DoorPiece Kept(string folder, int i, int j, float step, bool stones, bool plain = false)
+    public DoorPiece Kept(string folder, int i, int j, float step, bool stones, bool plain = false, bool broad = false)
     {
-        string path = Path.Combine(folder, $"skin-{(plain ? "Plain" : "Near")}-{step.ToString(System.Globalization.CultureInfo.InvariantCulture)}-{(stones ? 1 : 0)}-{i}-{j}.bin");
+        string path = Path.Combine(folder, $"skin-{(broad ? "Broad" : plain ? "Plain" : "Near")}-{step.ToString(System.Globalization.CultureInfo.InvariantCulture)}-{(stones ? 1 : 0)}-{i}-{j}.bin");
         if (!File.Exists(path))
         {
-            var made = Skin(i, j, step, stones && !plain, plain);
+            var made = Skin(i, j, step, stones && !plain, plain, broad);
             using var w = new BinaryWriter(File.Create(path + ".part"));
             w.Write(made.at.Length);
             w.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(made.at.AsSpan()));
@@ -281,9 +283,9 @@ public sealed class DoorBake
         skin.tris.AddRange(kept);
     }
 
-    public DoorPiece Skin(int i, int j, float step, bool stones, bool plain = false)
+    public DoorPiece Skin(int i, int j, float step, bool stones, bool plain = false, bool broad = false)
     {
-        var body = Body(i, j, plain);
+        var body = Body(i, j, plain, broad);
         says($"  {i},{j} cut");
         bool fine = !plain && Finer(i, j);
         var parts = new[] { Finer(i - 1, j) != fine, Finer(i + 1, j) != fine, Finer(i, j - 1) != fine, Finer(i, j + 1) != fine };

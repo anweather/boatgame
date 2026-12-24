@@ -58,7 +58,7 @@ public class CityWindowsTests
                 Assert.That(r.glows.Count, Is.GreaterThanOrEqualTo(4), $"variation {v}: a glow up each side");
                 Assert.That(r.glows.All(g => g.look == CityLooks.Glow), $"variation {v}");
                 float lowest = r.glows.Min(g => { g.Bounds(out var lo, out _); return lo.y; });
-                Assert.That(lowest, Is.GreaterThan(BoneKit.SidesLow - 0.2f), $"variation {v}: clear of the ground and the renewed band");
+                Assert.That(lowest, Is.GreaterThan(BoneCityHouses.SidesLow - 0.2f), $"variation {v}: clear of the ground and the renewed band");
                 var mid = r.glows.Average(g => g.at.x);
                 var deep = r.glows.Average(g => g.at.z);
                 bool alongZ = r.glows.Max(g => g.at.x) - r.glows.Min(g => g.at.x) > r.glows.Max(g => g.at.z) - r.glows.Min(g => g.at.z);

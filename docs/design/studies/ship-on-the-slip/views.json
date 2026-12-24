@@ -1,0 +1,672 @@
+{
+ "size": "1280x720",
+ "lights": {
+  "noon": {
+   "sun": "48,235",
+   "sun-strength": 1.75,
+   "sun-colour": "1,0.95,0.86",
+   "high": "0.3,0.5,0.76",
+   "low": "0.72,0.82,0.88",
+   "glow": "0.35,0.3,0.2",
+   "haze": "1500,150",
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  },
+  "low": {
+   "sun": "11,262",
+   "sun-colour": "1,0.7,0.43",
+   "sun-strength": 2,
+   "high": "0.31,0.42,0.63",
+   "low": "0.95,0.74,0.56",
+   "glow": "0.95,0.52,0.25",
+   "haze": "1100,120",
+   "lit": 0.6,
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  }
+ },
+ "views": [
+  {
+   "name": "1-keel-sea",
+   "key": "slip-keel-0",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    -70,
+    2.6,
+    -190
+   ],
+   "at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 16
+  },
+  {
+   "name": "1-keel-quay",
+   "key": "slip-keel-0-crew",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    -15,
+    3.4,
+    16.5
+   ],
+   "at": [
+    0,
+    4.6,
+    -1
+   ],
+   "fov": 64
+  },
+  {
+   "name": "1-keel-inside",
+   "key": "slip-keel-0-inher",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    2.2,
+    -4.9,
+    -9
+   ],
+   "at": [
+    0.4,
+    -4.6,
+    8
+   ],
+   "fov": 78
+  },
+  {
+   "name": "2-ribs-sea",
+   "key": "slip-ribs-0",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    -70,
+    2.6,
+    -190
+   ],
+   "at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 16
+  },
+  {
+   "name": "2-ribs-quay",
+   "key": "slip-ribs-0-crew",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    -15,
+    3.4,
+    16.5
+   ],
+   "at": [
+    0,
+    4.6,
+    -1
+   ],
+   "fov": 64
+  },
+  {
+   "name": "2-ribs-inside",
+   "key": "slip-ribs-0-inher",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    -0.2,
+    -2.4,
+    -6.5
+   ],
+   "at": [
+    -0.3,
+    -2.0,
+    8
+   ],
+   "fov": 78
+  },
+  {
+   "name": "3-planks-sea",
+   "key": "slip-planks-0",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    -70,
+    2.6,
+    -190
+   ],
+   "at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 16
+  },
+  {
+   "name": "3-planks-quay",
+   "key": "slip-planks-0-crew",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    -15,
+    3.4,
+    16.5
+   ],
+   "at": [
+    0,
+    4.6,
+    -1
+   ],
+   "fov": 64
+  },
+  {
+   "name": "3-planks-inside",
+   "key": "slip-planks-0-inher",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    0,
+    -2.4,
+    -7
+   ],
+   "at": [
+    0,
+    -1.4,
+    8
+   ],
+   "fov": 78
+  },
+  {
+   "name": "4-deck-sea",
+   "key": "slip-deck-0",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    -70,
+    2.6,
+    -190
+   ],
+   "at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 16
+  },
+  {
+   "name": "4-deck-quay",
+   "key": "slip-deck-0-crew",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    -15,
+    3.4,
+    16.5
+   ],
+   "at": [
+    0,
+    4.6,
+    -1
+   ],
+   "fov": 64
+  },
+  {
+   "name": "4-deck-inside",
+   "key": "slip-deck-0-inher",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    0.9,
+    1.0,
+    -7.6
+   ],
+   "at": [
+    0,
+    0.3,
+    9
+   ],
+   "fov": 78
+  },
+  {
+   "name": "5-whole-sea",
+   "key": "slip-whole",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    -70,
+    2.6,
+    -190
+   ],
+   "at": [
+    0,
+    8,
+    0
+   ],
+   "fov": 16
+  },
+  {
+   "name": "5-whole-quay",
+   "key": "slip-whole-crew",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    -15,
+    3.4,
+    16.5
+   ],
+   "at": [
+    0,
+    6.5,
+    -1
+   ],
+   "fov": 74
+  },
+  {
+   "name": "5-whole-inside",
+   "key": "slip-whole-inher",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    1.2,
+    3.9,
+    -11.9
+   ],
+   "at": [
+    0,
+    2.0,
+    9
+   ],
+   "fov": 78
+  },
+  {
+   "name": "1-keel-yard",
+   "key": "slip-keel-0-crew",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    11.5,
+    5.2,
+    25.5
+   ],
+   "at": [
+    1.5,
+    3.4,
+    2
+   ],
+   "fov": 66
+  },
+  {
+   "name": "2-ribs-yard",
+   "key": "slip-ribs-0-crew",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    11.5,
+    5.2,
+    25.5
+   ],
+   "at": [
+    1.5,
+    3.4,
+    2
+   ],
+   "fov": 66
+  },
+  {
+   "name": "3-planks-yard",
+   "key": "slip-planks-0-crew",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    11.5,
+    5.2,
+    25.5
+   ],
+   "at": [
+    1.5,
+    3.4,
+    2
+   ],
+   "fov": 66
+  },
+  {
+   "name": "4-deck-yard",
+   "key": "slip-deck-0-crew",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    11.5,
+    5.2,
+    25.5
+   ],
+   "at": [
+    1.5,
+    3.4,
+    2
+   ],
+   "fov": 66
+  },
+  {
+   "name": "5-whole-yard",
+   "key": "slip-whole-crew",
+   "lights": [
+    "noon",
+    "low"
+   ],
+   "eye": [
+    11.5,
+    5.2,
+    25.5
+   ],
+   "at": [
+    1.5,
+    3.4,
+    2
+   ],
+   "fov": 66
+  },
+  {
+   "name": "launch-07-props",
+   "key": "slip-launch-crew",
+   "lights": [
+    "low"
+   ],
+   "eye": [
+    -3.4,
+    2.6,
+    15.8
+   ],
+   "at": [
+    -2.6,
+    1.6,
+    0
+   ],
+   "fov": 66,
+   "time": 7
+  },
+  {
+   "name": "launch-16-goes",
+   "key": "slip-launch-crew",
+   "lights": [
+    "low"
+   ],
+   "eye": [
+    -15.5,
+    3.4,
+    -3
+   ],
+   "at": [
+    0,
+    5,
+    -2
+   ],
+   "fov": 80,
+   "time": 16.5
+  },
+  {
+   "name": "launch-24-down",
+   "key": "slip-launch-crew",
+   "lights": [
+    "low"
+   ],
+   "eye": [
+    -19,
+    3.8,
+    -11.5
+   ],
+   "at": [
+    0,
+    5.5,
+    -16
+   ],
+   "fov": 80,
+   "time": 24
+  },
+  {
+   "name": "launch-29-opens",
+   "key": "slip-launch-crew",
+   "lights": [
+    "low"
+   ],
+   "eye": [
+    -19,
+    3.8,
+    -11.5
+   ],
+   "at": [
+    0,
+    4.5,
+    -30
+   ],
+   "fov": 72,
+   "time": 28.8
+  },
+  {
+   "name": "launch-34-floats",
+   "key": "slip-launch-crew",
+   "lights": [
+    "low"
+   ],
+   "eye": [
+    -17,
+    3.6,
+    -11.5
+   ],
+   "at": [
+    0,
+    5.5,
+    -46
+   ],
+   "fov": 66,
+   "time": 34.5
+  },
+  {
+   "name": "launch-55-still",
+   "key": "slip-launch-crew",
+   "lights": [
+    "low"
+   ],
+   "eye": [
+    -17,
+    3.6,
+    -11.5
+   ],
+   "at": [
+    0,
+    6,
+    -50
+   ],
+   "fov": 62,
+   "time": 60
+  },
+  {
+   "name": "launch-29-aboard",
+   "key": "slip-launch-aboard-crew",
+   "lights": [
+    "low"
+   ],
+   "eye": [
+    0.9,
+    3.9,
+    -11.8
+   ],
+   "at": [
+    0,
+    1.2,
+    10
+   ],
+   "fov": 76,
+   "time": 28.8
+  },
+  {
+   "name": "launch-30-aboard-stern",
+   "key": "slip-launch-aboard-crew",
+   "lights": [
+    "low"
+   ],
+   "eye": [
+    0.6,
+    3.95,
+    -11.0
+   ],
+   "at": [
+    -1.5,
+    0.6,
+    -24
+   ],
+   "fov": 74,
+   "time": 26.8
+  },
+  {
+   "name": "tallies",
+   "key": "slip-ribs-pay-inher",
+   "lights": [
+    "noon"
+   ],
+   "eye": [
+    2.45,
+    -5.0,
+    19.75
+   ],
+   "at": [
+    2.36,
+    -5.9,
+    18.5
+   ],
+   "fov": 48
+  },
+  {
+   "name": "none-street",
+   "key": "slip-none",
+   "lights": [
+    "noon"
+   ],
+   "eye": [
+    1.5,
+    4.6,
+    27
+   ],
+   "at": [
+    0.3,
+    2.2,
+    4
+   ],
+   "fov": 66
+  },
+  {
+   "name": "grey-quay",
+   "key": "slip-ribs-grey",
+   "lights": [
+    "low"
+   ],
+   "eye": [
+    -15,
+    3.4,
+    16.5
+   ],
+   "at": [
+    0,
+    4.6,
+    -1
+   ],
+   "fov": 64
+  },
+  {
+   "name": "goose-hangs",
+   "key": "slip-deck-7",
+   "lights": [
+    "low"
+   ],
+   "eye": [
+    -9,
+    3.6,
+    24
+   ],
+   "at": [
+    0.5,
+    7.5,
+    9
+   ],
+   "fov": 62
+  },
+  {
+   "name": "masts-lie",
+   "key": "slip-deck-0",
+   "lights": [
+    "noon"
+   ],
+   "eye": [
+    10.5,
+    3.6,
+    -9.5
+   ],
+   "at": [
+    4,
+    3.4,
+    6
+   ],
+   "fov": 70
+  },
+  {
+   "name": "planking-4",
+   "key": "slip-ribs-4",
+   "lights": [
+    "noon"
+   ],
+   "eye": [
+    -15,
+    3.4,
+    16.5
+   ],
+   "at": [
+    0,
+    4.6,
+    -1
+   ],
+   "fov": 60
+  }
+ ]
+}

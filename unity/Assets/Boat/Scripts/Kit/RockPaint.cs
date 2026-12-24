@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// Rock, cut and uncut, as paintings (docs/design/studies/city-from-ground/painted/): stones laid in courses, each its own tone, dark between (Coursed, for any wall); the bird cliffs' white blocks with their dark quoins gone grey and streaked; flags of a street in their own shapes; and the cliff itself in its beds, one drawing for every tone it is laid in (Bedded), so the joints and beds run on from bare rock into white.
+// Rock, cut and uncut, as paintings (docs/design/studies/city-from-ground/painted/): stones laid in courses, each its own tone, dark between (Coursed, for any wall); the bird cliffs' white blocks with their dark quoins gone grey and streaked; flags of a street in their own shapes; and the cliff itself in its beds, one drawing for every tone it is laid in (Bedded), so the joints and beds run on from bare rock into white, and the white drifts over the bare and the bare shows through the white on both sides of a line.
 public static class RockPaint
 {
     public const float Across = 10.24f, BlocksHigh = 2.88f, BedAcross = 20.48f, BedHigh = 10.24f, FlagRun = 0.78f, FlagsWide = 3.8f;
@@ -78,7 +78,8 @@ public static class RockPaint
 
     public static KitPainting Bedded(string name, string look, float stain)
     {
-        var tones = new Lazy<Color[]>(() => new[] { Of(look), Of(CityLooks.CliffDeep), Of(CityLooks.CliffStreak) });
+        var tones = new Lazy<Color[]>(() => new[] { Of(look), Of(CityLooks.CliffDeep), Of(CityLooks.CliffStreak), Of(CityLooks.CliffBare), Of(Bird("guano")) });
+        bool white = look == Bird("guano") || look == CityLooks.CliffStreak;
         Color At(float u, float v)
         {
             var t = tones.Value;
@@ -89,7 +90,10 @@ public static class RockPaint
             int joint = Mathf.FloorToInt(x);
             float g = x - joint, cut = (0.5f + 0.3f * U(own, Wrapped(joint, Joints), 9877)), beside = Mathf.Min(g, 1f - g) * BedAcross / Joints, second = Mathf.Abs(g - cut) * BedAcross / Joints;
             float low = f * BedHigh / Beds, top = (1f - f) * BedHigh / Beds, half = Mathf.Abs(f - 0.36f - 0.2f * U(own, 2, 9875)) * BedHigh / Beds;
-            var c = Times(t[0], (0.9f + 0.18f * U(own, Wrapped(joint, Joints), 9878)) * (0.86f + 0.12f * patch + 0.12f * fine + 0.08f * grain));
+            var c = Times(t[0], (0.9f + 0.18f * U(own, Wrapped(joint, Joints), 9878)) * (0.86f + 0.18f * patch + 0.05f * fine + 0.04f * grain));
+            float drift = 0.55f * Weave(u, v, 13, 9, 9882) + 0.3f * Weave(u, v, 31, 27, 9883) + 0.15f * patch, bared = white ? Ease(0.42f, 0.3f, drift) : 0f, whitened = white ? 0f : Ease(0.56f, 0.68f, drift);
+            c = Color.Lerp(c, Times(t[3], 0.95f), 0.7f * bared);
+            c = Color.Lerp(c, t[4], 0.6f * whitened * Mathf.Min(1f, 3f * stain));
             float run = Weave(u, v, 190, 3, 9879);
             c = Color.Lerp(c, t[2], stain * Ease(0.6f, 0.85f, 0.75f * run + 0.25f * broad));
             c = Times(c, 1f + 0.1f * Ease(0.16f, 0.03f, top) - 0.24f * Ease(0.3f, 0.03f, low));

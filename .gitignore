@@ -39,3 +39,5 @@ tools/nature/out/
 # the updater's .NET builds (T87)
 tools/update/*/bin/
 tools/update/*/obj/
+tools/sound/Bench/bin/
+tools/sound/Bench/obj/

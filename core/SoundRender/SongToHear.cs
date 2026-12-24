@@ -69,7 +69,7 @@ public static class SongToHear
         float seconds = track.data.Length / (float)Noise.Rate;
         float Behind(double t) => (float)((t / period + 0.07 * Math.Sin(t * 0.21)) % 1.0) * period * 0.9f - 0.3f;
         var crash = Track.Eased(t => loud * SurfHeard.Loud(SurfHeard.Crash(Behind(t))), 0.12, seconds);
-        var runs = Track.Eased(t => loud * SurfHeard.RunLoud(Behind(t)), 0.12, seconds);
+        var runs = Track.Eased(t => loud * SurfHeard.RunLoud(Behind(t), NewSounds.On), 0.12, seconds);
         return track.Loop(surf, crash, _ => 0.9f, 3.0).Loop(run, runs, _ => 0.9f, 7.0);
     }
 

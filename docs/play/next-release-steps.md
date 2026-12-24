@@ -5,15 +5,15 @@ Times marked * are from the project's own notes; the rest are guesses.
 
 | | Who | What | How long | If it fails |
 |---|---|---|---|---|
-| 0 | the user | Decide: list A or B, the number, the day (the questions in this branch's last commit) | 10 min | A and 0.0.14 stand |
-| 1 | the Mac | Pass `stack/1223-in-play` and this branch into `develop` with nothing switched on | half a day | leave the part at fault out, by its merge commit |
-| 2 | the PC | The round of `docs/work/in-play-list.md` with everything on (needed for B only) | 2 h* | take the part out of list B and out of the switch |
+| 0 | the user | Decided on 2026-12-23: everything new is the game (D66). Left: the number and the day | 5 min | 0.0.14 stands |
+| 1 | the Mac | Pass `feature/everything-new-on` into `develop`; the tools play the game of before by `-nothing-new` | half a day | leave the part at fault out, by its merge commit |
+| 2 | the PC | The round of `docs/work/in-play-list.md` with no switch, as a friend starts it | 2 h* | take the part out of the notes and out of `AllNew.Parts`, or start without it by `-not` to go on |
 | 3 | the PC | On `release/0.0.14` from `develop`: `Version` in `unity/Assets/Boat/Editor/WindowsBuild.cs` and `bundleVersion` in `ProjectSettings.asset` to 0.0.14. Not sooner: a nightly takes its number from it | 5 min | |
 | 4 | the PC | `node tools/make/build.mjs`, then the slow set: guards, golden views, horizon, two players, the long tests, frame rate | 3 h*, up to 4.5 | mend on the release branch, build again; or name it under Known |
 | 5 | the PC | Load an 0.0.13 save in that build (`core/Tests/save-0.0.13-on-the-forest-island.json` as `save.json` in a `-save-folder` of its own); start it as a stranger does; install it by its setup on a machine that never had it | 45 min | the save: stop, tell the cloud. The setup: release the zip alone and change the message |
 | 6 | the user | Look at the sheet of golden views; play the first ten minutes with one friend | 45 min | back to 4 |
-| 7 | the PC, at the user's word | Merge the release branch into `main`, push, `git switch main`, then `node tools/make/release.mjs alpha --list A --dry-run` until it says the checks pass. `main`'s merge holds the very files built, so no new build | 15 min | it lists what to put right |
-| 8 | **the user** | **`node tools/make/release.mjs alpha --list A`** (or `B`), on the PC | 10 min | nothing is out until its last lines. If the feed step fails after the tag: the zip is out; have the PC upload what is missing, never tag again |
+| 7 | the PC, at the user's word | Merge the release branch into `main`, push, `git switch main`, then `node tools/make/release.mjs alpha --dry-run` until it says the checks pass. `main`'s merge holds the very files built, so no new build | 15 min | it lists what to put right |
+| 8 | **the user** | **`node tools/make/release.mjs alpha`**, on the PC | 10 min | nothing is out until its last lines. If the feed step fails after the tag: the zip is out; have the PC upload what is missing, never tag again |
 | 9 | the user | Open the page, download the setup, install, paste `docs/play/next-release-message.md` | 10 min | make the release a draft again on GitHub |
 | 10 | the PC | Merge `main` back into `develop` | 5 min | |
 
@@ -27,6 +27,6 @@ Times marked * are from the project's own notes; the rest are guesses.
 ## Still to do, and by whom
 
 - **The sheet of golden views (PC):** `golden.mjs release-sheet v0.0.13-alpha` refuses, for that tag holds no pictures. Use `golden.mjs sheet <take> <out.jpg>`, this once with nothing beside it.
-- **The robot (the user):** the players' body in list A is Unity's Starter Assets figure, from the Asset Store: earlier releases shipped it inside the game; its files may not be handed on. Read its terms once. B has our own people.
+- **The robot (the user):** the players are our own people now. Unity's Starter Assets figure, from the Asset Store, is still in the build for `-nothing-new`, as earlier releases had it; its files may not be handed on. Read its terms once.
 - **Others' licences (PC):** the build carries no file that names Velopack, .NET, Newtonsoft and Unity's packages. Put a `licences.txt` beside `Boat.exe`.
-- **If B:** a friend cannot type a switch. Smallest: a second file in the folder, "Boat, everything new", that starts `Boat.exe -all-new`. And two friends with different switches are let into one session, for the check compares only the version: add the switch to what is compared (`NetSession`, one line).
+- **Nothing to type:** a friend starts Boat and has everything new. Two friends who did start differently are told what differs and can start again alike from the menu.

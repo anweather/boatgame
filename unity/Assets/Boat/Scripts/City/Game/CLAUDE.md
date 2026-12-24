@@ -1,7 +1,7 @@
 # The city's game side (`Boat.City`)
 
 The great cities as the game has them (R21): the cities in the sailing world (`CitiesInWorld`: laid when their island is
-raised, the sail-in jump), the city's boats (`CityBoats`), its doors and rooms shown (`CityIndoors`, `CityIndoorsShown`), its
+raised, the sail-in jump), the city's boats (`CityBoats`), its doors and rooms shown (`CityIndoors`, `CityIndoorsShown`; the furniture's shapes made on a worker `CityIndoorShapes`, the rooms `CityRoomsFurnished`, their light `CityRoomsLit`, `CityDoorwaysDark`, `CityDoorLamp`), its
 lit windows (`CityWindowsShown`), its people's face (`CityPeopleFace`), the talk's towns (`TalkTowns`), where the views stand
 in its scene (`CityViews`), the one file where the city's faces are filled (`CityFacesFilled`), and the starting village laid and drawn on the home island (C149:
 `HomeVillageLaid`, `HomeVillageDrawn`, `HomeVillageLetGo`; #1556: `TalkTowns.Home`, `TalkTownsHome.cs`, the village as the talk's town with its 24 people;
@@ -16,24 +16,39 @@ the ordinary islands' homes in play behind `-island-homes`: `HomesInWorld`, `Sma
 its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Measure/`: `CityWalk`, `CityVisit`, `CityChecks`, `PassageHelm`, in `Boat.Measure`).
 
 The great storm over home (S10, behind `-storm-over-home`): `HomeStorm` its plain state by the clock (what stands, the fire, the wind on a body, the sea), `HomeStormLife` its
-people from hauling the canoes to the evening after, `HomeStormInPlay` the one that joins them to the game (the hooks in `RuinKept`, the Debug rows, the text sent), `HomeStormShown` the
+people from the hour of gong and shutters, which is any storm's (`HomeStormFolk`, `HomeStormDue.ruins`) and goes over into the way up the hill, to the evening after, `HomeStormInPlay` the one that joins them to the game (the hooks in `RuinKept`, the Debug rows, the text sent), `HomeStormShown` the
 houses in three states. `HomeStormTests`, `HomeStormLifeTests` (`core/Tests.Integration.Islands/`); `docs/design/studies/after-the-storm/README.md`.
+
+Ordinary storms over home (#1706, `-storms-at-home`): `HomeStormComes` hands the village the next one, `HomeStormFolk.SailHouse` who sits it out where a crew can sit too, `StormSays` what is asked of
+whoever stands by, `StormTakes` what the sea takes off the low sand and where it lies at dawn, `StormAtHomeInPlay` the last two in play. `docs/design/studies/1706-storms-at-home/README.md`.
 
 - **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Paths`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `IslandMaker`, `Boats`,
   `Talk`, `Goals`, `BoatPlan`, `CityKindFaces`, `CityKinds`, `CityLook`, `CityFaces`, `CityScene`, `MadeIslands`, `Kit`, `KitDrawn`, `People`; no package (its `.asmdef`, held to
   `tools/work/modules.txt` by the lint). It names nothing of the game's assembly (0 upward crossings).
+- **People ahead (#1647):** a village's worker also packs its crowd (`CrowdPacked`) and near bodies (`VillagerMeshes.Pack`); `VillagePeople.HandOver` hands a piece at a time to the card, 1 ms a frame. Until then its people are the plain figures, or the crowd's; one new near body a frame. A scripted run does it at once.
 - **Shaders:** `Shaders/`: `DoorwayDark`, `CityWindows`, `FarLights`, `PersonFade`, `CrowdPerson` (#149, the crowd's baked bodies) (the city's scene draws with them too,
   found by name), and the test grounds' `TestGround`, `TestGroundWater` (`TestGroundSurface.hlsl`). **Tests:** the city's core tests are the island maker's (`core/Tests.Islandmaker/`), `CityBlocksTests`
   among them (the look's Unity tests until #1548); its own, `Tests/` (`Boat.City.Tests`): `CityBoatsTests` (B423). **Scene parts:** `../Editor/`: `CitiesPart`,
   `CityPart`, `TestGroundPart`, `VillagePeoplePart`, in `Boat.Parts` by `../Editor/Boat.Parts.asmref` (the workbench's, `WorkbenchPart`, is the kit's, `../../Kit/Editor/`) (`CityPart` stands the player by the land's
   crew face, `ILandCrew`).
+- **The crew's book in play:** `CrewBookInPlay` (`-ship-made` or `-trade`) finds, on a worker, the nearest city whose yard builds ships (`ShipCity`) for `CrewBook.Here`, and
+  without `-trade` keeps the book itself: saves it, tells friends. Only that city's slip ever holds her.
 - **A start near the Evening Door:** `SailToTheDoor` (`-door-start` with `-evening-door-rock`, and the Debug page's row "Sail to the Evening Door"): the ship 1,500 m west of the
   Door's middle under sail, a fair afternoon and its wind held, the hour `-start-hour` names told there and not at home.
 - **The crew's ship at the cities:** `ShipAtCities` (`-ship-made`): the keepsake of a city she lies still at, and the pieces of her paid for on its yard's
   slip (`../../Boats/CLAUDE.md`, "The ship made as a home").
+- **The ship on the slip** (`-ship-on-the-slip`, off): `SlipInPlay` lays the yard in every city that builds ships (the kit's own yard is cleared,
+  `KitBuildings.YardCleared`), grows her by the crew's book and the world's clock (`Goals/SlipDays`), takes the keeper's coins on the bench (`Asks/SlipPay`), launches her when a hand is raised near her, and
+  holds out the wedge (a `WorldSwitch`); `LaunchRing` is the wave in the sea, `SlipWords` what the wright says. Tests: `core/Tests.Integration.Islands/SlipDaysTests`.
 - **Prove a change:** the lint, `node tools/make/compile.mjs build`, `node tools/measure/city/visit.mjs <folder> --sail-in
   bone:13`, `node tools/measure/city/city.mjs`.
 - **Doc:** `../CLAUDE.md`.
+
+## A shore told of (`-somebody-knows`, on since D66; `../../Crossing/`)
+
+- `KnownHere` hands the shore; `ShowsTheWay` turns the teller so that the arm of the move lies along the way and sets their eyes on the horizon; `LiveVillage.Telling` does
+  it for an island's people (`HomesPeople`, `NearPeople`; `OneSpeaks` hums and writes the line), `TalkShown` for home's. One who sits points only within 45 degrees.
+- `CityTells`: a great city's people say it in words alone, once a visit and to a raised hand; its crowd has no bodies to point with yet.
 
 ## A village in all weathers (`-village-weather`, off; compiled, never seen in Unity)
 
@@ -49,7 +64,7 @@ houses in three states. `HomeStormTests`, `HomeStormLifeTests` (`core/Tests.Inte
 - **Prove a change:** `VillageWeatherTests`, `HomeVillageHeardTests`, `BeforeTheStormTests` (`core/Tests.Integration.Islands`); `village-weather shower|through|spells|cost` of `core/Islands`; the bench's `--weather`.
 - **Gotcha:** `HomeVillageLaid.PlanOf` lays the old houses unless `HomeVillageLaid.Made` is set: a test or a tool of the made village sets it first, and puts it back.
 
-## The village talks (#1567, `-talk` with `-people`; off by default, not compiled by Unity yet)
+## The village talks (#1567, `-talk` with `-people`; on since D66, not compiled by Unity yet)
 
 - **Who decides:** the host, five times a second (`VillageTalk`): `Talk/TalkRound` picks whom a raised hand is meant for and what is said, and
   gives `TalkSent`s: who, to whom, what kind, what about, read or not, when. Only those are sent (`Shared.Send.Talk`, `Net/TalkPacked`).

@@ -1,22 +1,16 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A test of the shelf of moulds with two players (B231; tools/make/net.mjs <folder> 70 local shelf), on both copies (-net-test-shelf; NetSession adds it). Both begin aboard off the village; each is set by the shelf on the village's beach, looks at a mould on it and takes it by hand, the host first and then the joiner; then the joiner lets its mould go looking at the shelf (back on it). Once a second of the shared clock each copy logs a NET SHELF line: how many moulds lie on the shelf and which mould each player has in hand as it sees it.
-public class NetShelfTest : MonoBehaviour
+public class NetShelfTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-shelf", go => go.AddComponent<NetShelfTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-shelf", go => go.AddComponent<NetShelfTest>());
 
     float stepAt;
     double nextLog;
     int step;
     int target = -1;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     void Update()
     {
@@ -24,11 +18,10 @@ public class NetShelfTest : MonoBehaviour
         var s = Sailor.Mine;
         var things = LooseThings.Instance;
         var v = Village.Instance;
-        if (Net == null || !Net.IsListening || s == null || things == null || v == null || !Moulds.Shelved || (Net.IsServer && Net.ConnectedClientsIds.Count < 2)) return;
+        if (!InSession || s == null || things == null || v == null || !Moulds.Shelved || HostAlone) return;
         bool host = Net.IsServer;
-        if (GameClock.Now >= nextLog && GameClock.Time > 8f)
+        if (GameClock.Time > 8f && Due(ref nextLog, EachSecond))
         {
-            nextLog = System.Math.Floor(GameClock.Now + 1.0);
             Log(things, host);
         }
         if (GameClock.Time < stepAt) return;
@@ -108,6 +101,6 @@ public class NetShelfTest : MonoBehaviour
         string other = "none";
         foreach (var o in NetSailor.All)
             if (o != null && o.IsSpawned && !o.IsOwner) other = Held(o);
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHELF clock={0} {1} sees {2} on the shelf; its own hand {3}, the other's {4}", System.Math.Round(GameClock.Now), host ? "host" : "joiner", on, mine != null && mine.IsMould ? mine.Id.ToString(CultureInfo.InvariantCulture) : "none", other));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHELF clock={0} {1} sees {2} on the shelf; its own hand {3}, the other's {4}", ToSecond, Named(host), on, mine != null && mine.IsMould ? mine.Id.ToString(CultureInfo.InvariantCulture) : "none", other));
     }
 }

@@ -17,6 +17,7 @@ public partial class Sea
         if (Instance != this) return;
         if (!now.drivesSea)
         {
+            shadowedShare = 1f;
             if (weather.seaBelow == SeaBelowByHand) return;
             var byHand = weather;
             byHand.seaBelow = SeaBelowByHand;
@@ -26,6 +27,7 @@ public partial class Sea
         ownWeather = WeatherHere.Felt(weather, now.wind, now.sky, now.still, now.seed, now.weather, Pace.Settings);
         weather = WeatherHere.Breeze(ownWeather, now.world, now.firstBreeze);
         SayBreeze(ownWeather, weather, now.world, now.firstBreeze);
+        shadowedShare = now.Shadowed;
     }
 
     void FollowWeather(WeatherHereNow now)

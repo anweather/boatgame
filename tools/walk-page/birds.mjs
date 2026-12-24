@@ -25,7 +25,7 @@ function hidden(key, town) {
       body.at = [x, y, z];
       body.stands = true;
       body.swims = false;
-      body.move(dx, dz);
+      body.slides(dx, dz, 0.46);
       const [nx, high, nz] = body.at, ny = body.floor(nx, nz, high + 0.1), key = keyOf(nx, ny, nz);
       if (Math.hypot(nx - x - dx, nz - z - dz) > 0.22 || Math.abs(ny - y) > 0.8 || been.has(key) || ny < water + 0.05) continue;
       been.add(key);

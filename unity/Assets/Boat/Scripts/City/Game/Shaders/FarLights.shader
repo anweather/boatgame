@@ -69,8 +69,10 @@ Shader "Boat/Far Lights"
                 float4 clip = TransformWorldToHClip(_WorldSpaceCameraPos + (bent - _WorldSpaceCameraPos) * (1.0 - _Pull));
                 float under = _WorldSpaceCameraPos.y - bent.y;
                 if (w.y < _SeaLevel) clip = TransformWorldToHClip(_WorldSpaceCameraPos + (bent - _WorldSpaceCameraPos) * min(1.0, 0.7 * EyeOver(_SeaLevel) / max(under, 0.01)));
-                float size = clamp(_Size * _SizeTo / max(length(w - _WorldSpaceCameraPos), 1.0), _Least, _Size) * input.color.a;
-                clip.xy += input.corner * size * 2.0 / _ScreenParams.xy * clip.w;
+                float onScreen = clamp(_Size * _SizeTo / max(length(w - _WorldSpaceCameraPos), 1.0), _Least, _Size) * input.color.a;
+                float inPicture = onScreen * _ScaledScreenParams.y / _ScreenParams.y, size = max(inPicture, min(onScreen, _Least));
+                clip.xy += input.corner * size * 2.0 / _ScaledScreenParams.xy * clip.w;
+                bright *= inPicture * inPicture / max(size * size, 1e-6);
                 o.positionCS = clip;
                 float since = fmod(fmod(_Hour - _Dusk, 24.0) + 24.0, 24.0);
                 float lit = input.hours.y > 0.0 ? step(input.hours.x, since) * step(since, input.hours.y) : 1.0;

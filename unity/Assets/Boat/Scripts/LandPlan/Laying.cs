@@ -33,10 +33,6 @@ public sealed class Laying
 
     public Vector2 World(Vector2 local) => anchor + local;
 
-    public Vector2 ToPlan(Vector2 local) => moved ? local + shift : local;
-
-    public Vector2 FromPlan(Vector2 local) => moved ? local - shift : local;
-
     public Vector3 ToPlan(Vector3 at) => moved ? new Vector3(at.x + shift.x, at.y, at.z + shift.y) : at;
 
     public List<Vector2> FromPlan(List<Vector2> locals)

@@ -124,7 +124,7 @@ public static class RaftScene
         Drops(others, eye, at, W, turn);
         Isle(others, F("isle", -1f));
         var plains = new List<(string look, PartsMesh.Piece piece)>();
-        var sea = Sea(eye, F("foam", 0.12f));
+        var sea = B("noSea") ? new PartsMesh.Piece() : Sea(eye, F("foam", 0.12f));
 
         Directory.CreateDirectory(folder);
         using var vertices = new BinaryWriter(File.Create(Path.Combine(folder, "vertices.bin")));
@@ -135,7 +135,7 @@ public static class RaftScene
             for (int i = 0; i < p.vertices.Count; i++)
                 foreach (float v in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.uvs[i].x, p.uvs[i].y }) vertices.Write(v);
             foreach (int i in p.triangles) indices.Write(i + vertexAt);
-            var said = new { look, paint, painting = painted ? KitMesh.Outdoors(look) is CityLooks.Plait or CityLooks.OldPlait or CityLooks.WornMat or CityLooks.DeckMat ? "plait" : "" : "none", colour = new[] { c.r, c.g, c.b }, first = indexAt, count = p.triangles.Count, smoothness = smooth, twoSided = both };
+            var said = new { look, paint, painting = painted ? KitMesh.Outdoors(look) is CityLooks.Plait or CityLooks.OldPlait or CityLooks.WornMat or CityLooks.DeckMat ? "plait" : KitPaintings.Of(look)?.name ?? "" : "none", colour = new[] { c.r, c.g, c.b }, first = indexAt, count = p.triangles.Count, smoothness = smooth, twoSided = both };
             vertexAt += p.vertices.Count;
             indexAt += p.triangles.Count;
             return said;
@@ -161,11 +161,17 @@ public static class RaftScene
         using (var plait = new BinaryWriter(File.Create(Path.Combine(folder, "plait.rgb"))))
             foreach (var c in Paint.Plait().pixels)
                 foreach (float v in new[] { c.r, c.g, c.b }) plait.Write((byte)Mathf.RoundToInt(Mathf.Clamp01(v) * 255f));
+        var paintings = new Dictionary<string, object>();
+        foreach (var painting in things.skins.Keys.Select(KitPaintings.Of).Where(p => p != null).Distinct())
+        {
+            File.WriteAllBytes(Path.Combine(folder, painting.name + ".rgb"), painting.Pixels().SelectMany(c => new[] { c.r, c.g, c.b }).Select(f => (byte)Mathf.RoundToInt(Mathf.Clamp01(f) * 255f)).ToArray());
+            paintings[painting.name] = new { file = painting.name + ".rgb", painting.width, painting.height };
+        }
         var lamp = W(RaftMade.LampAt);
         float[] A(Vector3 v) => new[] { v.x, v.y, v.z };
         File.WriteAllText(Path.Combine(folder, "raft.json"), JsonSerializer.Serialize(new
         {
-            triangles, parts, skins, water, eye = A(eye), at = A(at), lamp = dressed.Has(RaftStep.Lamp) ? A(lamp) : null, up = A(turn * Vector3.up),
+            triangles, parts, paintings, skins, water, eye = A(eye), at = A(at), lamp = dressed.Has(RaftStep.Lamp) ? A(lamp) : null, up = A(turn * Vector3.up),
             under = eye.y < Height(eye.x, eye.z), waterline = dressed.waterline, plait = new { width = Paint.Plait().width, height = Paint.Plait().height },
             weed = RaftSea.Weed(dressed.daysAfloat), fish = RaftSea.FishBeneath(dressed.daysAfloat, 40f, 0f),
         }));

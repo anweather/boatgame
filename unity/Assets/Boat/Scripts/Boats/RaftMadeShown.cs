@@ -1,12 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
-// The raft made a home, drawn over the game's own raft in play (#1656) behind -raft-made: every step at once, or those a script asks for (Redraw), to be looked at; with -trade only those the crew has earned (Earn, a bit a step, RaftEarned), every raft of theirs alike. Never compiled in Unity by its maker.
+// The raft made a home, drawn over the game's own raft in play (#1656) behind -raft-made: every step at once, or those a script asks for (Redraw), to be looked at; with -trade only those the crew has earned (Earn, a bit a step, RaftEarned), every raft of theirs alike. Its shade is thrown by all its looks as two meshes, what is thin from both sides and the rest (#1647), for a shadow has no colour, and from RaftMadeAfar.From metres off all but her woven mats, whose weave is seen from there, is one mesh in the looks' own mean colours. Never compiled in Unity by its maker.
 public static class RaftMadeShown
 {
     const float DaysShown = 14f;
     const int SunOverAWave = 1;
     const string Name = "Raft made";
+    public const string Afar = "Raft made, afar";
 
     static readonly int Whole = (1 << RaftSteps.All.Length) - 1;
 
@@ -31,6 +33,8 @@ public static class RaftMadeShown
 
     public static bool Dresses(BoatDesign design) => RaftSteps.On && design.awash && !design.carved && design.rowers > 0;
 
+    public static bool HasMat(Boat boat) => Dresses(boat.design) && (stepsShown & 1 << (int)RaftStep.MatAndBox) != 0;
+
     public static bool IsDressed(Boat boat) => Dresses(boat.design);
 
     public static void Draw(Transform look, Boat boat)
@@ -41,12 +45,90 @@ public static class RaftMadeShown
         var anchorsPost = look.Find("Anchor/Post");
         if (anchorsPost != null) anchorsPost.gameObject.SetActive(!dressed.Has(RaftStep.CarvedPost));
         if (dressed.Has(RaftStep.Lamp)) RaftLamp.Hang(root, boat);
+        var drawnNear = new List<MeshRenderer>();
         foreach (var (id, mesh) in Laid(dressed))
         {
             var go = new GameObject(id);
             go.transform.SetParent(root, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterial = Painted(id);
+            var drawn = go.AddComponent<MeshRenderer>();
+            drawn.sharedMaterial = Painted(id);
+            drawn.shadowCastingMode = ShadowCastingMode.Off;
+            if (!Woven(id)) drawnNear.Add(drawn);
+            if (id == CityLooks.RoofHem) RaftHemSway.On(go, mesh, boat);
+        }
+        Shade(root);
+        RaftMadeAfar.Hang(root, drawnNear, One(root));
+    }
+
+    static Material oneLook;
+
+    static bool Woven(string look) => KitMesh.PaintOf(look) == nameof(KitLook.Mat);
+
+    static MeshRenderer One(Transform root)
+    {
+        if (KitDrawn.Paletted() is not { } palette) return null;
+        if (afar == null || afarSteps != laidSteps)
+        {
+            if (afar != null) Object.Destroy(afar);
+            afarSteps = laidSteps;
+            afar = new Mesh { name = Afar, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
+            var plain = laid.FindAll(p => !Woven(p.id));
+            afar.CombineMeshes(plain.ConvertAll(p => new CombineInstance { mesh = p.mesh, transform = Matrix4x4.identity }).ToArray(), true, true);
+            var uvs = new List<Vector2>(afar.vertexCount);
+            foreach (var (id, mesh) in plain)
+            {
+                var at = new Vector2(KitDrawn.PaletteU(id), 0.5f);
+                for (int k = 0; k < mesh.vertexCount; k++) uvs.Add(at);
+            }
+            afar.SetUVs(0, uvs);
+        }
+        if (oneLook == null)
+        {
+            oneLook = new Material(palette) { name = palette.name + " from both sides", hideFlags = HideFlags.DontSave };
+            oneLook.SetFloat(CullId, 0f);
+        }
+        var drawn = new GameObject(Afar).AddComponent<MeshRenderer>();
+        drawn.transform.SetParent(root, false);
+        drawn.gameObject.AddComponent<MeshFilter>().sharedMesh = afar;
+        drawn.sharedMaterial = oneLook;
+        drawn.shadowCastingMode = ShadowCastingMode.Off;
+        drawn.forceRenderingOff = true;
+        return drawn;
+    }
+
+    static Mesh afar;
+    static int afarSteps = -1;
+
+    static readonly Mesh[] shades = new Mesh[2];
+    static int shadedSteps = -1;
+
+    static List<(string id, Mesh mesh)> Side(int side) => laid.FindAll(p => RaftSkins.SeenFromBothSides.Contains(p.id) == (side == 1));
+
+    static void Shaded()
+    {
+        shadedSteps = laidSteps;
+        for (int side = 0; side < shades.Length; side++)
+        {
+            if (shades[side] != null) Object.Destroy(shades[side]);
+            var parts = Side(side).ConvertAll(p => new CombineInstance { mesh = p.mesh, transform = Matrix4x4.identity });
+            shades[side] = new Mesh { name = "Raft's shade", indexFormat = IndexFormat.UInt32 };
+            if (parts.Count > 0) shades[side].CombineMeshes(parts.ToArray(), true, true);
+        }
+    }
+
+    static void Shade(Transform root)
+    {
+        if (shadedSteps != laidSteps || shades[0] == null) Shaded();
+        for (int side = 0; side < shades.Length; side++)
+        {
+            if (shades[side].vertexCount == 0) continue;
+            var go = new GameObject(side == 0 ? "Raft's shade" : "Raft's shade, what is thin");
+            go.transform.SetParent(root, false);
+            go.AddComponent<MeshFilter>().sharedMesh = shades[side];
+            var drawn = go.AddComponent<MeshRenderer>();
+            drawn.sharedMaterial = Painted(Side(side)[0].id);
+            drawn.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
         }
     }
 
@@ -68,6 +150,7 @@ public static class RaftMadeShown
     {
         var skins = RaftMade.Logs(dressed);
         skins.Take(RaftMade.Over(dressed));
+        KitPaintings.Ahead(skins.skins.Keys);
         return skins;
     }
 

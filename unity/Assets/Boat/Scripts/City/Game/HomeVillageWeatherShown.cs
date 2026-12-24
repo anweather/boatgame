@@ -86,10 +86,10 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
     {
         using var cost = Cost.Of("HomeVillageWeatherShown.Update");
         var (alive, t) = VillagePeople.Home;
-        if (alive?.weather == null) return;
+        if (alive == null || alive.weather == null && alive.Due == null) return;
         state = State(alive, t);
         Moved();
-        Bell(alive.weather, t);
+        if (alive.weather != null) Bell(alive.weather, t);
         Gong();
         if (arrives.Count > 0)
         {
@@ -102,8 +102,8 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
         lid.gameObject.SetActive(put > 0.5f && !state.Any);
         ashes.gameObject.SetActive(put > 0.5f && state.Any);
         Village.Lid = put;
-        Village.InFog = alive.weather.sky.Foggy(t);
-        if (put > 0.5f && alive.weather.sky.Wet(t) && GameClock.Reached(nextHiss) && Village.Instance != null)
+        Village.InFog = alive.weather != null && alive.weather.sky.Foggy(t);
+        if (put > 0.5f && alive.weather != null && alive.weather.sky.Wet(t) && GameClock.Reached(nextHiss) && Village.Instance != null)
         {
             nextHiss = GameClock.Next(HissEvery);
             Sounds.Once("Fire: hiss", Village.Instance.Hearth, 0.35f, 1f, 1.5f, 22f);
@@ -124,10 +124,12 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
         foreach (var b in boats.Values) Shows(b.drawn, !on);
         foreach (var j in joined) Shows(j, !on && !apart);
         Shows(lid, false);
-        Shows(ashes, false);
+        if (!on) Shows(ashes, false);
         Village.Lid = 0f;
         Village.InFog = false;
     }
+
+    public void AshesBlown() => Shows(ashes, false);
 
     static void Shows(Transform t, bool on)
     {

@@ -232,4 +232,25 @@ public class PassingTimeTests
         Assert.That(slept.end - slept.signAt, Is.LessThan(2f * 30f * Frame + 1e-6), "stopped within two frames of the look");
         Assert.That(slept.real, Is.LessThan(watched.real));
     }
+
+    [Test]
+    public void AnOrdinaryStormOverHomeStopsHurriedTimeOnce()
+    {
+        const int seed = 2;
+        var pace = PaceSettings.Default;
+        pace[StormsAtHome.On] = 1f;
+        PassingTime.ForgetTold();
+        var village = StormsAtHome.Village(seed);
+        var fronts = StormsAtHome.Until(seed, pace, 60000.0);
+        foreach (var front in new[] { fronts[0], fronts[1] })
+        {
+            double comes = StormsAtHome.WorldOf(front.overheadAt, pace), lead = Storms.Weather.Lead(pace);
+            Assert.IsFalse(PassingTime.StormSigns(seed, village, comes - lead - 2.0 * PassingTime.LooksStep, pace, 0f), "not before its signs");
+            int stops = 0;
+            for (double t = comes - lead - 60.0; t < comes + front.Over; t += PassingTime.LooksEvery)
+                if (PassingTime.StormSigns(seed, village, t, pace, 0f)) stops++;
+            Assert.AreEqual(1, stops);
+        }
+        PassingTime.ForgetTold();
+    }
 }

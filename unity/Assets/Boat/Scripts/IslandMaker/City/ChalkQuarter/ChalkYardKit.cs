@@ -29,6 +29,62 @@ public static class ChalkYardKit
         var none = Array.Empty<ChalkHole>();
         var fb = new ChalkFace(true, d, 1);
         var f0 = new ChalkFace(true, 0f, -1);
+        LoftPosts(r, h, foot, bays, w, d, top);
+        ChalkParts.Plinth(r, 0f, d - 0.5f, w, d, foot, 0.7f, seed);
+        var rear = Enumerable.Range(0, bays).Select(k => new ChalkHole(w * (k + 0.5f) / bays, 1.2f, 1.6f, 1.2f)).ToList();
+        Boarded(r, fb, 0f, w, 0.6f, LoftUp, rear, seed);
+        foreach (var p in rear) ChalkParts.Window(r, fb, p, seed, null, true, 0.12f, false);
+        for (int s = 0; s < 2; s++)
+        {
+            var f = new ChalkFace(false, s == 0 ? 0f : w, s == 0 ? -1 : 1);
+            Boarded(r, f, 0f, d, 0f, LoftUp, none, seed + s + 2);
+            Boarded(r, f, 0f, d, LoftUp, top, none, seed + s + 4);
+        }
+        var wins = Enumerable.Range(0, bays * 2).Select(k => new ChalkHole(w * (k + 0.5f) / (bays * 2), LoftUp + 0.62f, 1.9f, 0.86f)).ToList();
+        foreach (var f in new[] { f0, fb })
+        {
+            Boarded(r, f, 0f, w, LoftUp - 0.02f, top, wins, seed + 6);
+            foreach (var p in wins) ChalkParts.Window(r, f, p, seed, null, true, 0.12f, false);
+        }
+        LoftFloor(r, h, seed, bays, w, d, top);
+    }
+
+    static void LoftFloor(KitRecipe r, SettlementBuilding h, int seed, int bays, float w, float d, float top)
+    {
+        float sx0 = w - 4.9f, sx1 = w - 1.6f, sz = d - 0.85f;
+        (float, float, float, float) gap = (sx0 + 0.55f, d - 1.5f, sx1 - 0.02f, d - 0.14f);
+        ChalkFloors.Floored(r, White, 0.14f, 0.14f, w - 0.14f, d - 0.14f, LoftUp, 0.14f, gap, true, true, false);
+        ChalkParts.Flight(r, new Vector3(sx0, 0f, sz), new Vector3(sx1, LoftUp, sz), 1.05f);
+        r.Within = true;
+        ChalkParts.Rail(r, new Vector3(sx0 + 0.55f, LoftUp, d - 1.55f), new Vector3(sx1, LoftUp, d - 1.55f), 0.95f, Oak);
+        r.Within = false;
+        ChalkFloors.Floored(r, Sarsen, 0.14f, 0f, w - 0.14f, d - 0.14f, 0f, 0.12f, null, false);
+        var t = new ChalkParts.Thatch { alongZ = false, a0 = 0f, a1 = d, l0 = 0f, l1 = w, y = top, rise = h.rise, age = 0.62f, over = 0.95f, before = 0.8f, after = 0.8f, hipBefore = 0.5f, hipAfter = 0.5f, hipRun = 2.6f, thick = 0.48f, sag = 0.35f };
+        t.Lay(r, seed, true, 0.8f);
+        t.Rafters(r, 1.4f, w - 1.4f, w / bays / 2f, LoftUp);
+        ChalkParts.Gable(r, t, new ChalkFace(false, 0f, -1), Grey, null, 0.12f);
+        ChalkParts.Gable(r, t, new ChalkFace(false, w, 1), Grey, null, 0.12f);
+        float bay = w / bays, mid = bay * 1.5f;
+        r.Door(mid, bay - 0.8f, LoftUp - 0.6f, 0f, 0f);
+        r.Threshold(new Vector3(mid - 1.4f, 0f, 0f), new Vector3(mid + 1.4f, 2.2f, 1.2f), 0f);
+        r.Room(new Vector3(1f, 0f, 1f), new Vector3(w - 1f, 2.2f, d - 2f), false);
+        var low = new KitStorey { lo = new Vector3(0.14f, 0f, 0.1f), hi = new Vector3(w - 0.14f, LoftUp - 0.15f, d - 0.14f), faces = true, doors = { new Vector3(mid, 1.4f, -1f), new Vector3(w - mid, 1.4f, -1f) } };
+        for (int k = 0; k < 4; k++) low.Open((new Vector3(w * (k + 0.5f) / 4f, 1.7f, k < 2 ? -0.7f : -0.7f), 3.6f));
+        var up = new KitStorey { lo = new Vector3(0.14f, LoftUp, 0.14f), hi = new Vector3(w - 0.14f, top + h.rise, d - 0.14f), faces = true, doors = { new Vector3(w * 0.25f, LoftUp + 1f, -0.5f), new Vector3(w * 0.75f, LoftUp + 1f, -0.5f) } };
+        foreach (var (x, z) in new[] { (0.3f, -0.4f), (0.7f, -0.4f), (0.3f, d + 0.4f), (0.7f, d + 0.4f) }) up.Open((new Vector3(w * x, LoftUp + 1.05f, z), 4.5f));
+        r.storeys.Add(low);
+        r.storeys.Add(up);
+        ChalkRooms.Loft(r, w, d, LoftUp, (sx0 - 1.2f, d - 1.8f, w, d), seed);
+        ChalkParts.Lamp(r, new Vector3(bay, LoftUp - 0.5f, -0.35f), 0.25f);
+        ChalkParts.Bar(r, Iron, new Vector3(bay, LoftUp - 0.5f, 0.2f), new Vector3(bay, LoftUp - 0.5f, -0.35f), 0.04f);
+        ChalkParts.Lamp(r, new Vector3(bay * 3f, LoftUp - 0.5f, -0.35f), 0.25f);
+        ChalkParts.Bar(r, Iron, new Vector3(bay * 3f, LoftUp - 0.5f, 0.2f), new Vector3(bay * 3f, LoftUp - 0.5f, -0.35f), 0.04f);
+        r.Block(SolidShape.Box, Grey, new Vector3(0f, 0f, 0f), new Vector3(w, top, d));
+        r.Block(SolidShape.Prism, ChalkParts.OldStraw, new Vector3(-0.6f, top - 0.2f, -0.7f), new Vector3(w + 0.6f, top + h.rise, d + 0.7f), 90f);
+    }
+
+    static void LoftPosts(KitRecipe r, SettlementBuilding h, float foot, int bays, float w, float d, float top)
+    {
         r.Begin(KitPart.Footing, Sarsen);
         for (int k = 0; k <= bays; k++)
         {
@@ -53,52 +109,6 @@ public static class ChalkYardKit
                 }
             }
         }
-        ChalkParts.Plinth(r, 0f, d - 0.5f, w, d, foot, 0.7f, seed);
-        var rear = Enumerable.Range(0, bays).Select(k => new ChalkHole(w * (k + 0.5f) / bays, 1.2f, 1.6f, 1.2f)).ToList();
-        Boarded(r, fb, 0f, w, 0.6f, LoftUp, rear, seed);
-        foreach (var p in rear) ChalkParts.Window(r, fb, p, seed, null, true, 0.12f, false);
-        for (int s = 0; s < 2; s++)
-        {
-            var f = new ChalkFace(false, s == 0 ? 0f : w, s == 0 ? -1 : 1);
-            Boarded(r, f, 0f, d, 0f, LoftUp, none, seed + s + 2);
-            Boarded(r, f, 0f, d, LoftUp, top, none, seed + s + 4);
-        }
-        var wins = Enumerable.Range(0, bays * 2).Select(k => new ChalkHole(w * (k + 0.5f) / (bays * 2), LoftUp + 0.62f, 1.9f, 0.86f)).ToList();
-        foreach (var f in new[] { f0, fb })
-        {
-            Boarded(r, f, 0f, w, LoftUp - 0.02f, top, wins, seed + 6);
-            foreach (var p in wins) ChalkParts.Window(r, f, p, seed, null, true, 0.12f, false);
-        }
-        float sx0 = w - 4.9f, sx1 = w - 1.6f, sz = d - 0.85f;
-        (float, float, float, float) gap = (sx0 + 0.55f, d - 1.5f, sx1 - 0.02f, d - 0.14f);
-        ChalkQuarterKit.Floored(r, White, 0.14f, 0.14f, w - 0.14f, d - 0.14f, LoftUp, 0.14f, gap, true, true, false);
-        ChalkParts.Flight(r, new Vector3(sx0, 0f, sz), new Vector3(sx1, LoftUp, sz), 1.05f);
-        r.Within = true;
-        ChalkParts.Rail(r, new Vector3(sx0 + 0.55f, LoftUp, d - 1.55f), new Vector3(sx1, LoftUp, d - 1.55f), 0.95f, Oak);
-        r.Within = false;
-        ChalkQuarterKit.Floored(r, Sarsen, 0.14f, 0f, w - 0.14f, d - 0.14f, 0f, 0.12f, null, false);
-        var t = new ChalkParts.Thatch { alongZ = false, a0 = 0f, a1 = d, l0 = 0f, l1 = w, y = top, rise = h.rise, age = 0.62f, over = 0.95f, before = 0.8f, after = 0.8f, hipBefore = 0.5f, hipAfter = 0.5f, hipRun = 2.6f, thick = 0.48f, sag = 0.35f };
-        t.Lay(r, seed, true, 0.8f);
-        t.Rafters(r, 1.4f, w - 1.4f, w / bays / 2f, LoftUp);
-        ChalkParts.Gable(r, t, new ChalkFace(false, 0f, -1), Grey, null, 0.12f);
-        ChalkParts.Gable(r, t, new ChalkFace(false, w, 1), Grey, null, 0.12f);
-        float bay = w / bays, mid = bay * 1.5f;
-        r.Door(mid, bay - 0.8f, LoftUp - 0.6f, 0f, 0f);
-        r.Threshold(new Vector3(mid - 1.4f, 0f, 0f), new Vector3(mid + 1.4f, 2.2f, 1.2f), 0f);
-        r.Room(new Vector3(1f, 0f, 1f), new Vector3(w - 1f, 2.2f, d - 2f), false);
-        var low = new KitStorey { lo = new Vector3(0.14f, 0f, 0.1f), hi = new Vector3(w - 0.14f, LoftUp - 0.15f, d - 0.14f), faces = true, doors = { new Vector3(mid, 1.4f, -1f), new Vector3(w - mid, 1.4f, -1f) } };
-        for (int k = 0; k < 4; k++) low.Open((new Vector3(w * (k + 0.5f) / 4f, 1.7f, k < 2 ? -0.7f : -0.7f), 3.6f));
-        var up = new KitStorey { lo = new Vector3(0.14f, LoftUp, 0.14f), hi = new Vector3(w - 0.14f, top + h.rise, d - 0.14f), faces = true, doors = { new Vector3(w * 0.25f, LoftUp + 1f, -0.5f), new Vector3(w * 0.75f, LoftUp + 1f, -0.5f) } };
-        foreach (var (x, z) in new[] { (0.3f, -0.4f), (0.7f, -0.4f), (0.3f, d + 0.4f), (0.7f, d + 0.4f) }) up.Open((new Vector3(w * x, LoftUp + 1.05f, z), 4.5f));
-        r.storeys.Add(low);
-        r.storeys.Add(up);
-        ChalkRooms.Loft(r, w, d, LoftUp, (sx0 - 1.2f, d - 1.8f, w, d), seed);
-        ChalkParts.Lamp(r, new Vector3(bay, LoftUp - 0.5f, -0.35f), 0.25f);
-        ChalkParts.Bar(r, Iron, new Vector3(bay, LoftUp - 0.5f, 0.2f), new Vector3(bay, LoftUp - 0.5f, -0.35f), 0.04f);
-        ChalkParts.Lamp(r, new Vector3(bay * 3f, LoftUp - 0.5f, -0.35f), 0.25f);
-        ChalkParts.Bar(r, Iron, new Vector3(bay * 3f, LoftUp - 0.5f, 0.2f), new Vector3(bay * 3f, LoftUp - 0.5f, -0.35f), 0.04f);
-        r.Block(SolidShape.Box, Grey, new Vector3(0f, 0f, 0f), new Vector3(w, top, d));
-        r.Block(SolidShape.Prism, ChalkParts.OldStraw, new Vector3(-0.6f, top - 0.2f, -0.7f), new Vector3(w + 0.6f, top + h.rise, d + 0.7f), 90f);
     }
 
     public static void ShedOf(KitRecipe r, SettlementBuilding h, float foot)
@@ -137,7 +147,7 @@ public static class ChalkYardKit
             float x = s == 0 ? 0.08f : w - 0.08f;
             r.Add(SolidShape.Prism, Grey, new Vector3(x, top + 0.18f + h.rise * 0.5f, mid), new Vector3(d, h.rise, 0.12f), Quaternion.Euler(0f, 90f, 0f));
         }
-        ChalkQuarterKit.Floored(r, Sarsen, 0f, 0f, w, d - 0.26f, 0f, 0.12f, null, false);
+        ChalkFloors.Floored(r, Sarsen, 0f, 0f, w, d - 0.26f, 0f, 0.12f, null, false);
         r.Door(w * (tar ? 0.5f : 0.3f), 1.6f, top - 0.4f, 0f, 0f);
         float dx = w * (tar ? 0.5f : 0.3f);
         r.Threshold(new Vector3(dx - 0.6f, 0f, 0f), new Vector3(dx + 0.6f, 2f, 1f), 0f);
@@ -157,17 +167,7 @@ public static class ChalkYardKit
     {
         int seed = h.seed;
         float cx = h.wide * 0.5f, cz = 5.2f, wide = 3.9f, deep = 4.6f, y0 = MillUp - 0.2f, top = y0 + 5.6f, x0 = cx - wide * 0.5f, x1 = cx + wide * 0.5f, z0 = cz - deep * 0.5f, z1 = cz + deep * 0.5f;
-        r.Begin(KitPart.Footing, Sarsen);
-        foreach (var (a, b) in new[] { (-1, 0), (1, 0), (0, -1), (0, 1) })
-        {
-            var p = new Vector3(cx + a * 2.4f, 0f, cz + b * 2.4f);
-            if (b == -1) p.x += 1.35f;
-            float g = below(new Vector2(p.x, p.z)) - 0.5f;
-            r.Add(SolidShape.Box, Sarsen, new Vector3(p.x, (g + 0.95f) * 0.5f, p.z), new Vector3(1f, 0.95f - g, 1f), Quaternion.Euler(0f, 6f, 0f));
-            ChalkParts.Slat(r, Dark, p + Vector3.up * 1f, new Vector3(cx, MillUp - 0.6f, cz), 0.3f, 0.34f, Vector3.up);
-        }
-        r.Add(SolidShape.Round, Oak, new Vector3(cx, 1.75f, cz), new Vector3(0.75f, 3.1f, 0.75f), Quaternion.identity);
-        ChalkParts.Slat(r, Dark, new Vector3(cx - 2.4f, 1.1f, cz), new Vector3(cx + 2.4f, 1.1f, cz), 0.34f, 0.34f, Vector3.up);
+        MillPost(r, below, cx, cz);
         r.Begin(KitPart.Floor, Oak);
         r.Box(Oak, new Vector3(x0, y0, z0), new Vector3(x1, MillUp, z1));
         var door = new ChalkHole(cx, MillUp, 1f, 2f, true);
@@ -216,6 +216,21 @@ public static class ChalkYardKit
         r.Block(SolidShape.Prism, ChalkParts.Straw, new Vector3(x0 - 0.3f, top, z0 - 0.3f), new Vector3(x1 + 0.3f, top + 2.9f, z1 + 0.3f));
     }
 
+    static void MillPost(KitRecipe r, Func<Vector2, float> below, float cx, float cz)
+    {
+        r.Begin(KitPart.Footing, Sarsen);
+        foreach (var (a, b) in new[] { (-1, 0), (1, 0), (0, -1), (0, 1) })
+        {
+            var p = new Vector3(cx + a * 2.4f, 0f, cz + b * 2.4f);
+            if (b == -1) p.x += 1.35f;
+            float g = below(new Vector2(p.x, p.z)) - 0.5f;
+            r.Add(SolidShape.Box, Sarsen, new Vector3(p.x, (g + 0.95f) * 0.5f, p.z), new Vector3(1f, 0.95f - g, 1f), Quaternion.Euler(0f, 6f, 0f));
+            ChalkParts.Slat(r, Dark, p + Vector3.up * 1f, new Vector3(cx, MillUp - 0.6f, cz), 0.3f, 0.34f, Vector3.up);
+        }
+        r.Add(SolidShape.Round, Oak, new Vector3(cx, 1.75f, cz), new Vector3(0.75f, 3.1f, 0.75f), Quaternion.identity);
+        ChalkParts.Slat(r, Dark, new Vector3(cx - 2.4f, 1.1f, cz), new Vector3(cx + 2.4f, 1.1f, cz), 0.34f, 0.34f, Vector3.up);
+    }
+
     public static void TowerOf(KitRecipe r, SettlementBuilding h, float foot)
     {
         int seed = h.seed;
@@ -239,7 +254,7 @@ public static class ChalkYardKit
             f.Box(r, White, -0.2f, w + 0.2f, up, up + 0.62f, -0.12f, 0.2f);
             f.Box(r, Sarsen, -0.25f, w + 0.25f, up + 0.62f, up + 0.74f, -0.17f, 0.25f);
         }
-        ChalkQuarterKit.Floored(r, Sarsen, a0, a0, a1, a1, 0f, 0.12f, null, false);
+        ChalkFloors.Floored(r, Sarsen, a0, a0, a1, a1, 0f, 0.12f, null, false);
         float c0 = a0 + turn, c1 = a1 - turn, each = up / 4f, m0 = a0 + turn * 0.5f, m1 = a1 - turn * 0.5f;
         r.Begin(KitPart.Floor, Oak);
         void Landing(float x, float z, float y) => r.Box(Oak, new Vector3(x - turn * 0.5f, y - 0.12f, z - turn * 0.5f), new Vector3(x + turn * 0.5f, y, z + turn * 0.5f));
@@ -253,7 +268,7 @@ public static class ChalkYardKit
         ChalkParts.Flight(r, new Vector3(c1, each * 3f, m0), new Vector3(c0, up, m0), 1f);
         r.Within = false;
         (float, float, float, float) gap = (c0 + 0.02f, a0, a1, a0 + turn + 0.02f);
-        ChalkQuarterKit.Floored(r, Oak, a0 - 0.1f, a0 - 0.1f, a1 + 0.1f, a1 + 0.1f, up, 0.16f, gap, false, true, false);
+        ChalkFloors.Floored(r, Oak, a0 - 0.1f, a0 - 0.1f, a1 + 0.1f, a1 + 0.1f, up, 0.16f, gap, false, true, false);
         ChalkParts.Rail(r, new Vector3(c0 + 0.1f, up, a0 + turn + 0.08f), new Vector3(a1, up, a0 + turn + 0.08f), 0.95f, Oak);
         r.Begin(KitPart.Post, Dark);
         float eave = up + 2.75f;
@@ -265,7 +280,7 @@ public static class ChalkYardKit
         ChalkParts.Bar(r, Iron, new Vector3(w * 0.5f, eave + h.rise, w * 0.5f), new Vector3(w * 0.5f, eave + h.rise + 2f, w * 0.5f), 0.07f);
         ChalkParts.Cloth(r, ChalkParts.Blue, new Vector3(w * 0.5f, eave + h.rise + 1.95f, w * 0.5f), new Vector3(w * 0.5f + 1.7f, eave + h.rise + 1.85f, w * 0.5f + 0.4f), 0.7f, seed, 0.3f);
         ChalkParts.Hung(r, ChalkParts.PaleBlue, door, 0f, TowerWall);
-        ChalkQuarterKit.Entered(r, a0, a0, a1, a1, 2.2f, door, 0f, TowerWall, 0.7f);
+        ChalkFloors.Entered(r, a0, a0, a1, a1, 2.2f, door, 0f, TowerWall, 0.7f);
         var low = new KitStorey { lo = new Vector3(a0, 0f, a0), hi = new Vector3(a1, up - 0.2f, a1), faces = true, doors = { new Vector3(door.middle, 1f, -0.5f), new Vector3(w * 0.5f, up, a0 + 0.6f) } };
         foreach (var p in new[] { new Vector4(w * 0.5f, 7.5f, -0.3f, 1.8f), new Vector4(w + 0.3f, 7.2f, w * 0.5f, 1.8f), new Vector4(w * 0.5f, 4.7f, w + 0.3f, 1.8f), new Vector4(-0.3f, 2.7f, w * 0.5f, 1.8f) }) low.Open((new Vector3(p.x, p.y, p.z), p.w));
         r.storeys.Add(low);

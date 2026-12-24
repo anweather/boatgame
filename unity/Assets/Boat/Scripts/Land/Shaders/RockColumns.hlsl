@@ -192,8 +192,9 @@ ColumnFrame ColumnFrameAt(float3 p)
     else if (f.set == ColumnCoast) f = ColumnCoasted(own, middle);
     else if (f.set == ColumnLeg)
     {
-        float spread = f.side > 0.0 ? 0.0075 : 0.0055, down = 45.0 - p.y, lean = (f.side > 0.0 ? 0.24 : 0.3) + spread * ((f.side * p.z - down *
-            ((f.side > 0.0 ? 0.24 : 0.3) - 41.0 * spread)) / (1.0 + spread * down) - 41.0);
+        float spread = f.side > 0.0 ? 0.0075 : 0.0055;
+        float down = 45.0 - p.y;
+        float lean = (f.side > 0.0 ? 0.24 : 0.3) + spread * ((f.side * p.z - down * ((f.side > 0.0 ? 0.24 : 0.3) - 41.0 * spread)) / (1.0 + spread * down) - 41.0);
         f.along = normalize(float3(0.0, 1.0, -f.side * lean));
         f.aside = float3(0.0, -f.along.z, f.along.y);
     }
@@ -260,8 +261,9 @@ ColumnHere ColumnAt(float3 world, float2 bent)
     float slant = 0.16 * (c.off.x * (c.own - 0.5) + c.off.y * (c.other - 0.5));
     c.crack = min(abs(t - below), abs(t - above)) * tall + slant;
     c.drum = ColumnLow(ColumnHash(own.x * 3 + 2, own.y, (int)c.drum));
-    float ends = ColumnLow(ColumnHash(own.x, own.y, salt + 0x100000)), slants = ColumnLow(ColumnHash(own.x, own.y, salt + 0x200000)), way = 6.2832 * ColumnLow(ColumnHash(own.x,
-        own.y, salt + 0x300000));
+    float ends = ColumnLow(ColumnHash(own.x, own.y, salt + 0x100000));
+    float slants = ColumnLow(ColumnHash(own.x, own.y, salt + 0x200000));
+    float way = 6.2832 * ColumnLow(ColumnHash(own.x, own.y, salt + 0x300000));
     float endsBeside = ColumnLow(ColumnHash(near.x, near.y, salt + 0x100000));
     c.back = 1.05 * ends * ends;
     c.backBeside = 1.05 * endsBeside * endsBeside;
@@ -278,15 +280,43 @@ float ColumnPits(float3 p, float footprint)
     return smoothstep(0.35, 0.8, RockNoise(p / 0.021 + 95.0) + 0.5 * RockNoise(p / 0.4 + 97.0)) * RockSeen(0.021, footprint);
 }
 
-BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float footprint)
+static const float3 FallEdge = float3(134.5, 71.0, 217.0);
+static const float2 FallOut = float2(-0.35506, -0.93485);
+
+bool FallNear(float3 world)
+{
+    float2 off = world.xz - FallEdge.xz;
+    return dot(off, off) < 2300.0;
+}
+
+half3 FallWetted(half3 col, float3 world, float3 n, float patch, float grain, float footprint, out float wet)
+{
+    float2 off = world.xz - FallEdge.xz;
+    float u = abs(off.x * -FallOut.y + off.y * FallOut.x), s = dot(off, FallOut), down = saturate((FallEdge.y - world.y) / 62.0);
+    float ragged = 2.6 * patch + 1.8 * RockNoise(float3(world.x / 1.4, world.y / 11.0, world.z / 1.4) + 131.0);
+    float half_ = world.y > FallEdge.y ? 5.6 : 5.0 + 9.0 * down * down, near = smoothstep(26.0, 14.0, s);
+    float soaked = smoothstep(half_ + 2.5, half_ - 2.0, u + ragged) * near, misted = smoothstep(half_ + 15.0, half_, u + 1.6 * ragged) * near * smoothstep(0.0, 0.35, down + 0.12);
+    float drapes = RockNoise(float3(world.x / 0.55, world.y / 3.2, world.z / 0.55) + 141.0) * RockSeen(0.55, footprint);
+    float tufts = 0.5 + 0.5 * RockNoise(world / 2.6 + 151.0) + 0.45 * drapes + 0.55 * grain + 0.35 * RockNoise(world / 0.21 + 161.0) * RockSeen(0.21, footprint) + 0.18 * n.y;
+    float green = misted * (1.0 - 0.72 * soaked) * smoothstep(0.42, 0.78, tufts + 0.25 * misted);
+    wet = saturate(max(soaked, 0.55 * misted));
+    col *= lerp(1.0, 0.42, wet);
+    half3 moss = lerp(half3(0.028, 0.062, 0.012), half3(0.095, 0.15, 0.026), saturate(0.45 + 0.8 * drapes + 0.6 * grain + 0.3 * n.y));
+    col = lerp(col, moss, 0.9 * green);
+    wet *= (1.0 - 0.8 * green) * lerp(0.6, 0.22, saturate(1.6 * n.y - 0.5)) * saturate(1.0 + 1.5 * n.y);
+    return col;
+}
+
+BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float footprint, float fresh)
 {
     BrokenRock r;
     float strays = saturate(footprint / 0.05 - 0.6);
     float2 bent = strays * float2(0.9 * RockNoise(world / 2.7 + 61.0) + 0.35 * RockNoise(world / 1.1 + 67.0), 0.9 * RockNoise(world / 2.3 + 73.0) + 0.35 * RockNoise(world / 1.2 + 79.0));
     ColumnHere c = ColumnAt(world, bent);
     float wide = c.set == ColumnTangle ? ColumnThinWide : ColumnWide, endOn = abs(dot(n, c.along)), sideOn = saturate(1.6 - 1.9 * endOn);
-    float shown = c.set == ColumnTangle ? saturate(1.15 - footprint / 0.3) * lerp(1.0, smoothstep(-0.05, 0.4, RockNoise(world / 3.1 + 83.0)),
-        strays) : saturate(1.35 - footprint / (0.45 * wide)), fineShown = saturate(1.3 - footprint / 0.11), grain = RockGrain(world, footprint);
+    float shown = c.set == ColumnTangle ? saturate(1.15 - footprint / 0.3) * lerp(1.0, smoothstep(-0.05, 0.4, RockNoise(world / 3.1 + 83.0)), strays) : saturate(1.35 - footprint / (0.45 * wide));
+    float fineShown = saturate(1.3 - footprint / 0.11);
+    float grain = RockGrain(world, footprint);
     float broad = RockNoise(world / float3(17.0, 23.0, 17.0)), patch = RockNoise(world / 5.3 + 4.0);
     float distant = smoothstep(0.08, 0.45, footprint);
     bool tangle = c.set == ColumnTangle, vault = c.set == ColumnVault;
@@ -298,19 +328,28 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
     float bundles = RockNoise(float3(dot(world, c.across) / 3.1, dot(world, c.along) / 28.0, dot(world, c.aside) / 3.1));
     float3 leant = world + 1.6 * float3(broad, patch, -broad);
     float upright0 = saturate(1.2 - 1.3 * abs(n.y));
-    float lumps = tangle ? RockNoise(leant / 3.4 + 23.0) * RockSeen(3.4, footprint) + 0.6 * RockNoise(leant / 1.5 + 31.0) * RockSeen(1.5, footprint) : 0.0,
-        clefts = tangle ? smoothstep(0.16, 0.0, abs(RockNoise(leant / float3(5.5, 8.0, 5.5) + 47.0))) * RockSeen(3.0, footprint) : 0.0;
+    float lumps = tangle ? RockNoise(leant / 3.4 + 23.0) * RockSeen(3.4, footprint) + 0.6 * RockNoise(leant / 1.5 + 31.0) * RockSeen(1.5, footprint) : 0.0;
+    float clefts = tangle ? smoothstep(0.16, 0.0, abs(RockNoise(leant / float3(5.5, 8.0, 5.5) + 47.0))) * RockSeen(3.0, footprint) : 0.0;
     col *= (1.0 + lerp(0.42, 0.2, distant) * lumps) * (1.0 - 0.3 * clefts);
     col *= 1.0 + (tangle ? 0.12 : 0.36) * bundles * lerp(1.0, 0.55, shown);
     float flutes = RockNoise(float3(dot(world, c.across) / 7.5, dot(world, c.along) / 70.0, dot(world, c.aside) / 7.5) + 87.0);
     col *= 1.0 + distant * (tangle ? 0.14 : 0.75) * flutes;
+    [branch] if (!tangle && distant > 0.0)
+    {
+        float along0 = dot(world, c.along), east = dot(world, c.across), north = dot(world, c.aside);
+        float parted = abs(RockNoise(float3(east / 5.2, along0 / 85.0, north / 5.2) + 121.0)), staves = RockNoise(float3(east / 2.6, along0 / 60.0, north / 2.6) + 127.0) * RockSeen(2.6, footprint);
+        col *= 1.0 - 0.72 * distant * upright0 * smoothstep(0.07 + 0.12 * footprint, 0.0, parted - 0.03);
+        col *= 1.0 + 0.7 * distant * upright0 * staves;
+    }
     col *= tangle ? half3(1.05, 1.02, 0.97) : lerp(half3(0.95, 0.96, 0.98), half3(0.6, 0.635, 0.69), distant);
-    float runs = RockNoise(float3(world.x / 5.5 + 0.5 * patch, world.y / 95.0, world.z / 5.5) + 101.0) + 0.55 * RockNoise(float3(world.x / 2.1, world.y / 42.0, world.z / 2.1) +
-        103.0) * RockSeen(2.1, footprint);
+    float runs = RockNoise(float3(world.x / 5.5 + 0.5 * patch, world.y / 95.0, world.z / 5.5) + 101.0) + 0.55 * RockNoise(float3(world.x / 2.1, world.y / 42.0, world.z / 2.1) + 103.0)
+        * RockSeen(2.1, footprint);
     col = lerp(col, col * half3(0.4, 0.41, 0.43), (tangle ? 0.75 : 0.45) * distant * smoothstep(0.12, 0.75, runs + 0.3 * broad) * upright0);
-    float parts = 0.03 + 0.16 * footprint, cracks = tangle ? max(1.0 - smoothstep(0.0, parts, abs(RockNoise(leant / float3(6.0, 15.0, 6.0) + 107.0))), 0.8 * (1.0 - smoothstep(0.0,
-        parts, abs(RockNoise(leant / float3(12.0, 5.0, 12.0) + 109.0))))) * RockSeen(5.0, footprint) * saturate(0.45 + 1.5 * RockNoise(world / 14.0 + 113.0)) : 0.0;
-    col *= 1.0 - 0.42 * lerp(0.6, 1.0, saturate(footprint / 0.06)) * cracks * saturate(3.0 - 4.0 * n.y);
+    float parts = 0.03 + 0.16 * footprint;
+    float standing = 1.0 - smoothstep(0.0, parts, abs(RockNoise(leant / float3(6.0, 15.0, 6.0) + 107.0)));
+    float lying = 1.0 - smoothstep(0.0, parts, abs(RockNoise(leant / float3(12.0, 5.0, 12.0) + 109.0)));
+    float cracks = tangle ? max(standing, 0.8 * lying) * RockSeen(5.0, footprint) * saturate(0.45 + 1.5 * RockNoise(world / 14.0 + 113.0)) : 0.0;
+    col *= 1.0 - 0.42 * lerp(0.6, 1.0, saturate(footprint / 0.06)) * lerp(1.0, 0.35, smoothstep(0.12, 0.5, footprint)) * cracks * saturate(3.0 - 4.0 * n.y);
     col *= 1.0 - lerp(0.3, 0.42, distant) * smoothstep(5.0, 0.0, abs(c.over + 2.5 + 2.0 * patch)) * upright0;
     col *= lerp(0.72, 1.0, smoothstep(2.0, 17.0, above + 5.0 * patch));
     float streak = smoothstep(0.1, 0.65, RockNoise(float3(world.x / 1.1, world.y / 17.0, world.z / 1.1) + 9.0) + 0.45 * bundles) * RockSeen(0.8, footprint);
@@ -318,15 +357,19 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
     col = lerp(col, half3(0.31, 0.3, 0.275), 0.34 * pale);
 
     float open = lies * saturate(0.55 + 0.75 * n.y - 0.25 * n.z - 0.2 * n.x);
-    float grown = RockNoise(world / 2.3 + 40.0) * 0.5 + 0.4 * RockNoise(world / 6.1 + 11.0) + 0.35 * RockNoise(world / 0.8 + 19.0) * RockSeen(0.8, footprint) + 0.25 * grain +
-        0.5 * shown * (c.drum - 0.5);
+    float grown = RockNoise(world / 2.3 + 40.0) * 0.5 + 0.4 * RockNoise(world / 6.1 + 11.0) + 0.35 * RockNoise(world / 0.8 + 19.0) * RockSeen(0.8, footprint) + 0.25 * grain + 0.5
+        * shown * (c.drum - 0.5);
     float spots = smoothstep(0.2, 0.55, grown + (tangle ? 0.02 : -0.24) + 0.5 * (open - 0.5)) * saturate(open * 2.2 - 0.25);
     float breath = saturate(open * 1.9 - 0.45) * saturate(0.62 + 0.5 * broad) * (tangle ? 1.0 : 0.5);
     float lichen = lerp(spots, 0.34 * breath, distant) * smoothstep(9.0, 30.0, above + 5.0 * broad);
     half3 ochre = lerp(half3(0.26, 0.19, 0.068), half3(0.215, 0.21, 0.125), saturate(0.55 + 0.6 * RockNoise(world / 3.7 + 21.0)));
     ochre = lerp(ochre, half3(0.205, 0.187, 0.115), distant);
     col = lerp(col, ochre * (0.8 + 0.5 * grain + 0.3 * c.drum), 0.48 * lichen);
-    float turf = smoothstep(0.62, 0.85, n.y + 0.16 * patch) * smoothstep(16.0, 24.0, above);
+    half3 clean = half3(0.29, 0.281, 0.26) * lerp(1.0, clamp(dot(col, 3.0), 0.3, 1.35), lerp(0.35, 0.6, distant)) * (1.0 + 0.3 * shown * (c.own - 0.5) + 0.12 * patch + 0.3 * grain)
+        * (1.0 - 0.3 * cracks);
+    clean = lerp(clean, half3(0.35, 0.339, 0.315), 0.7 * smoothstep(0.35, 0.75, n.y + 0.12 * grain));
+    col = lerp(col, clean, 0.94 * fresh * lerp(1.0, saturate(0.72 + 0.8 * RockNoise(world / float3(4.5, 7.0, 4.5) + 131.0)), 0.7 * distant));
+    float turf = smoothstep(0.62, 0.85, n.y + 0.16 * patch) * smoothstep(16.0, 24.0, above) * (1.0 - fresh);
     col = lerp(col, half3(0.095, 0.115, 0.036) * (1.0 + 0.5 * grain), turf);
     shown *= 1.0 - 0.9 * turf;
     fineShown *= 1.0 - turf;
@@ -336,8 +379,8 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
     float plain = smoothstep(0.85, 0.45, abs(dot(parting, n)));
     float ended = shown * smoothstep(0.14, 0.45, endOn), lower = c.back - c.backBeside;
     float overhung = ended * saturate(lower * 1.6) * smoothstep(0.16 + 0.55 * abs(lower), 0.0, c.joint), lipped = ended * saturate(-lower * 2.0) * smoothstep(0.1, 0.02, c.joint);
-    float joint = plain * lerp(1.0, 0.2 + 0.45 * saturate(abs(lower) * 2.0), ended) * (1.0 - smoothstep(width, width + soft, c.joint)) * saturate(1.6 * (width + 0.5 *
-        soft) / max(footprint, 0.03)) * shown;
+    float joint = plain * lerp(1.0, 0.2 + 0.45 * saturate(abs(lower) * 2.0), ended) * (1.0 - smoothstep(width, width + soft, c.joint))
+        * saturate(1.6 * (width + 0.5 * soft) / max(footprint, 0.03)) * shown;
     float hollow = lerp(0.35, 1.0, plain) * (1.0 - 0.75 * ended) * (1.0 - smoothstep(0.0, 0.26, c.joint)) * shown;
     float crack = (1.0 - smoothstep(0.012, 0.03 + footprint * 0.7, c.crack)) * fineShown * sideOn * smoothstep(0.25, 0.9, c.drum) * saturate(0.55 + 1.6 * RockNoise(world / 0.7 + 17.0));
     float rust = saturate(RockNoise(world / 2.9 + 55.0) * 1.5 - 0.25) * (1.0 - lichen);
@@ -348,18 +391,20 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
 
     float roof = saturate(-1.8 * n.y - 0.2) * smoothstep(20.0, 30.0, above);
     float seepLine = c.over, within = saturate(1.3 - 2.0 * abs(n.x));
-    float seep = within * smoothstep(-13.0, -1.0, seepLine + 7.0 * patch) * smoothstep(2.0, 0.0, seepLine) * smoothstep(0.0, 0.5, RockNoise(float3(world.x / 0.7, world.y / 15.0,
-        world.z / 0.7) + 71.0) + 0.25);
+    float seep = within * smoothstep(-13.0, -1.0, seepLine + 7.0 * patch) * smoothstep(2.0, 0.0, seepLine)
+        * smoothstep(0.0, 0.5, RockNoise(float3(world.x / 0.7, world.y / 15.0, world.z / 0.7) + 71.0) + 0.25);
     float damp = saturate(max(roof * (0.55 + 0.7 * patch), 0.85 * seep));
     col *= 1.0 - 0.45 * damp;
     col = lerp(col, half3(0.045, 0.06, 0.028), 0.3 * seep * saturate(0.4 + patch));
-    col *= lerp(lerp(0.62, 0.36, distant), 1.06, lies);
+    col *= lerp(lerp(0.62, 0.52, distant), 1.06, lies);
 
     float line0 = 1.9 + 0.7 * patch + 0.5 * RockNoise(world / 0.9), salt = smoothstep(line0 + 0.8, line0 - 0.5, above) * smoothstep(0.5, 1.7, above + 0.4 * patch);
     col = lerp(col, half3(0.33, 0.29, 0.205) * (0.75 + 0.6 * grain + 0.25 * c.drum), 0.52 * salt * (1.0 - 0.6 * joint) * saturate(0.75 + 0.5 * broad));
     float weed = 1.0 - smoothstep(0.2, 1.3, above + 0.6 * patch + 0.3 * grain);
     col = lerp(col, lerp(half3(0.03, 0.034, 0.012), half3(0.1, 0.075, 0.028), saturate(0.5 + 0.9 * RockNoise(world / 0.45))), 0.88 * weed);
-    r.wet = max(max(0.8 * damp, weed), 0.4 * (1.0 - smoothstep(1.2, 2.6, above)));
+    float showered = 0.0;
+    [branch] if (FallNear(world)) col = FallWetted(col, world, n, patch, grain, footprint, showered);
+    r.wet = max(max(max(0.8 * damp, weed), 0.4 * (1.0 - smoothstep(1.2, 2.6, above))), showered);
     r.colour = max(col, 0.004);
 
     float round_ = lerp(0.3, 0.1, endOn) * shown * (1.0 - 0.5 * saturate(0.4 / max(footprint * 6.0, 0.4)));
@@ -372,8 +417,8 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
     {
         float close = saturate(1.6 - footprint / 0.02), pit = ColumnPits(world, footprint), g = 0.006;
         float3 slope = float3(ColumnPits(world + float3(g, 0, 0), footprint), ColumnPits(world + float3(0, g, 0), footprint), ColumnPits(world + float3(0, 0, g), footprint)) - pit;
-        float edge = c.joint - 0.075 * saturate(0.35 + 1.3 * RockNoise(world / 0.17 + 91.0)) - 0.03 * RockNoise(world / 0.05 + 93.0), chipped = close * plain * smoothstep(0.012,
-            -0.012, edge) * (1.0 - joint);
+        float edge = c.joint - 0.075 * saturate(0.35 + 1.3 * RockNoise(world / 0.17 + 91.0)) - 0.03 * RockNoise(world / 0.05 + 93.0);
+        float chipped = close * plain * smoothstep(0.012, -0.012, edge) * (1.0 - joint);
         r.colour *= (1.0 - 0.4 * close * pit) * lerp(1.0, 1.45 + 0.5 * grain, 0.55 * chipped * (1.0 - r.wet));
         pitted = -0.002 * close * slope / g - 0.55 * chipped * parting;
     }
@@ -386,7 +431,7 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
 
 BrokenRock StandingRockOf(BrokenStone stone, float3 local, float3 p, float3 n, float4 look, float lies, float footprint)
 {
-    [branch] if (look.w > 0.25 && look.w < 0.75) return ColumnRockOf(local, n, p.y, lies, footprint);
+    [branch] if (look.w > 0.25 && look.w < 0.75) return ColumnRockOf(local, n, p.y, lies, footprint, look.x);
     stone.old = half3(0.13, 0.122, 0.109);
     stone.dark = half3(0.058, 0.056, 0.053);
     stone.pale = half3(0.19, 0.178, 0.156);

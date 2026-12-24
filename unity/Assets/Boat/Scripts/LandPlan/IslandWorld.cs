@@ -5,32 +5,29 @@ using UnityEngine;
 
 public readonly struct IslandOptions
 {
-    public readonly bool rocksHidden, beachPlantsHidden, inlandPlantsHidden, homePlaces, eveningDoor, cayMade, homePlanted;
+    public readonly bool rocksHidden, beachPlantsHidden, inlandPlantsHidden, homePlaces, cayMade, homePlanted;
 
-    public IslandOptions(bool rocksHidden = false, bool beachPlantsHidden = false, bool inlandPlantsHidden = false, bool homePlaces = false, bool eveningDoor = false, bool cayMade = false, bool homePlanted = false)
+    public IslandOptions(bool rocksHidden = false, bool beachPlantsHidden = false, bool inlandPlantsHidden = false, bool homePlaces = false, bool cayMade = false, bool homePlanted = false)
     {
         this.rocksHidden = rocksHidden;
         this.beachPlantsHidden = beachPlantsHidden;
         this.inlandPlantsHidden = inlandPlantsHidden;
         this.homePlaces = homePlaces;
-        this.eveningDoor = eveningDoor;
         this.cayMade = cayMade;
         this.homePlanted = homePlanted;
     }
 
-    public IslandOptions WithRocksHidden(bool hidden) => new IslandOptions(hidden, beachPlantsHidden, inlandPlantsHidden, homePlaces, eveningDoor, cayMade, homePlanted);
+    public IslandOptions WithRocksHidden(bool hidden) => new IslandOptions(hidden, beachPlantsHidden, inlandPlantsHidden, homePlaces, cayMade, homePlanted);
 
-    public IslandOptions WithBeachPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, hidden, inlandPlantsHidden, homePlaces, eveningDoor, cayMade, homePlanted);
+    public IslandOptions WithBeachPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, hidden, inlandPlantsHidden, homePlaces, cayMade, homePlanted);
 
-    public IslandOptions WithInlandPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, beachPlantsHidden, hidden, homePlaces, eveningDoor, cayMade, homePlanted);
+    public IslandOptions WithInlandPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, beachPlantsHidden, hidden, homePlaces, cayMade, homePlanted);
 
-    public IslandOptions WithHomePlaces(bool places) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, places, eveningDoor, cayMade, homePlanted);
+    public IslandOptions WithHomePlaces(bool places) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, places, cayMade, homePlanted);
 
-    public IslandOptions WithEveningDoor(bool stands) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, homePlaces, stands, cayMade, homePlanted);
+    public IslandOptions WithCayMade(bool made) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, homePlaces, made, homePlanted);
 
-    public IslandOptions WithCayMade(bool made) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, homePlaces, eveningDoor, made, homePlanted);
-
-    public IslandOptions WithHomePlanted(bool planted) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, homePlaces, eveningDoor, cayMade, planted);
+    public IslandOptions WithHomePlanted(bool planted) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, homePlaces, cayMade, planted);
 }
 
 public sealed class IslandWorld
@@ -123,6 +120,8 @@ public sealed class IslandWorld
     }
 
     public Vector2 Focus { get; set; }
+
+    public float FocusHeight { get; set; }
 
     public int FocusSeed
     {
@@ -277,7 +276,7 @@ public sealed class IslandWorld
         foreach (var p in new[] { Home(worldSeed), Wreck(worldSeed), Forest(worldSeed) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
         avoid.Add(new Vector3(IslandPlan.ValleyCentre.x, IslandPlan.ValleyCentre.y, IslandPlan.ValleyReach));
         avoid.Add(new Vector3(IslandPlan.NearIsleCentre.x, IslandPlan.NearIsleCentre.y, IslandPlan.NearIsleReach));
-        if (Options.eveningDoor) avoid.AddRange(EveningDoorPlace.Kept);
+        avoid.AddRange(EveningDoorPlace.Kept);
         if (CapsIsleGround != null) avoid.Add(new Vector3(IslandPlan.CapsIsleCentre.x, IslandPlan.CapsIsleCentre.y, IslandPlan.CapsIsleHalf));
         if (Volatile.Read(ref town) is { } stood) avoid.Add(new Vector3(stood.spot.centre.x, stood.spot.centre.y, stood.spot.Half));
         return avoid;
@@ -289,7 +288,7 @@ public sealed class IslandWorld
         if (round != 0) return For(worldSeed, (int)(i - round * World.SquaresAround), j)?.Moved(round * World.Around);
         if (i == 0 && j == 0) return Home(worldSeed);
         var p = IslandPlan.OfSquare(worldSeed, i, j);
-        if (p == null || IslandPlan.Crowds(ForestCentre(worldSeed), p) || IslandPlan.CrowdsValley(p) || IslandPlan.CrowdsNearIsle(p) || Options.eveningDoor && IslandPlan.CrowdsEveningDoor(p)) return null;
+        if (p == null || IslandPlan.Crowds(ForestCentre(worldSeed), p) || IslandPlan.CrowdsValley(p) || IslandPlan.CrowdsNearIsle(p) || IslandPlan.CrowdsEveningDoor(p)) return null;
         return p;
     }
 

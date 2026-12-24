@@ -225,6 +225,18 @@ public sealed class FrogBank : AshoreHerd
         return sings * (1f - S(0.1f, 0.35f, Alert(k, now.clock))) * (1f - Quiet(k, now)) * (1f - S(0.05f, 0.2f, Gone(k, now.clock)));
     }
 
+    double Turned(int k, double clock) => (clock + U(k, 11) * 5.0) / (0.72 + 0.3 * U(k, 10));
+
+    float Bout(int k, double clock) => Now_(k, 24, clock, 7f, 0.72f);
+
+    public float Small(int k) => 1f - U(k, 12);
+
+    public bool Calls(int k, double from, in AshoreNow now, out long nth)
+    {
+        nth = (long)System.Math.Floor(Turned(k, now.clock));
+        return nth > (long)System.Math.Floor(Turned(k, from)) && Bout(k, now.clock) > 0.5f;
+    }
+
     protected override void Dress(int k, in AshoreNow now, float gone, float alert, ref AshorePose pose, Vector3 going, float speed)
     {
         float x = Mathf.Max(gone, 1f - Ashore(k, now.clock, now)), length = (water[k] - bank[k]).magnitude;
@@ -235,8 +247,8 @@ public sealed class FrogBank : AshoreHerd
         pose.facing = Turned(faces, Mathf.Atan2(-out_.x, -out_.y), S(0f, 0.12f, gone));
         pose.go = speed > 0.1f ? 1f : 0f;
         pose.stride = x * Mathf.Max(1f, Mathf.Round(length / 0.6f));
-        double every = 0.72 + 0.3 * U(k, 10), turned = (now.clock + U(k, 11) * 5.0) / every;
-        float part = (float)(turned - System.Math.Floor(turned)), bout = Now_(k, 24, now.clock, 7f, 0.72f);
+        double turned = Turned(k, now.clock);
+        float part = (float)(turned - System.Math.Floor(turned)), bout = Bout(k, now.clock);
         pose.own = Voice(k, now, alert) * bout * Mathf.Sin(Mathf.PI * Mathf.Clamp01(part * 1.6f));
         pose.size = 1.9f + 0.6f * U(k, 12);
     }

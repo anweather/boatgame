@@ -1,6 +1,6 @@
 # The town in the caps: its plan
 
-Describes: `CityLayouts.Caps` and the house placing for `CityLayout.CapsAndBridges` in `CityLayouts.cs` (its numbers:
+Describes: `CityPatterns.Caps` and the house placing for `CityLayout.CapsAndBridges` in `CityLayouts.cs` (its numbers:
 `CapEvery` 52 m, `CapRing` 11 m, `CapLane` 6 m, `CapHigh` 12 m, `MostCaps` 60), the ranks' widths and grades (`HalfOf`,
 `GradeOf`), the filling out of C32 (`Infill`, `Ensure`, the works spurs, `plan.gave` and `plan.absent`), `caps.majors`,
 `caps.zoning`, `caps.leastFront` and the kit recipes (`Kit(caps, "cap", ...)`) in `CityThemes.cs`, the `city 4 caps`
@@ -63,7 +63,7 @@ the fish landing. Two works spurs were laid.
 
 ## Its streets as one network (C35)
 
-Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+Describes: `CityKnits.Rungs`, `Knit`, `CityWords.NameAll`, `CityNetwork`, and the `streets` tool's table in
 `docs/design/studies/cities-C30/streets.md`.
 
 Vidukin's streets are one network; before C35 it was already one piece. The plan joins any piece left apart to the rest by a

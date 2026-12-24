@@ -9,9 +9,8 @@ import { notesFor } from '../lib/release-notes.mjs';
 import * as updates from '../lib/updates.mjs';
 import { releaseLines, readRows as owedPrototypes } from '../work/prototypes.mjs';
 
-const usage = `node tools/make/release.mjs [alpha] [--list A|B] [--channel stable|nightly] [--dry-run [--feed <folder>]] [--build <folder>] [--version <v>]
+const usage = `node tools/make/release.mjs [alpha] [--channel stable|nightly] [--dry-run [--feed <folder>]] [--build <folder>] [--version <v>]
   alpha                    tag v0.0.1-alpha, Boat-0.0.1-alpha-windows.zip, a pre-release (stable: the release a player's copy takes)
-  --list A|B               the notes: docs/play/next-release.md's list with nothing switched on, or with everything new on (stable only)
   --channel nightly        the nightly's build for players on the nightly channel: version <next>-nightly.<date>.<hhmm>,
                            its packages on the feed repository's one rolling release "nightly" (the last 5 kept)
   --dry-run                the release's checks, then what it would tag and upload; touches nothing (origin as last fetched)
@@ -46,7 +45,7 @@ const feedFolder = rehearsal ? path.resolve(flag('--feed') ?? stop('--dry-run --
 let notesSaid = `Boat ${version}, ${channel === 'nightly' ? "a night's build that passed its checks. Not a release" : 'a rehearsal of the updates'}.\n`;
 let notesRefused = null;
 if (!rehearsal && channel === 'stable') {
-  try { notesSaid = notesFor(root, version, flag('--list')); } catch (e) { notesRefused = e.message; }
+  try { notesSaid = notesFor(root, version, flag('--list') ?? undefined); } catch (e) { notesRefused = e.message; }
 }
 if (!rehearsal) for (const l of releaseLines(owedPrototypes(root))) console.log(l);
 if (!rehearsal) {

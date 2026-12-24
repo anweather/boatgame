@@ -1,6 +1,6 @@
 # The bone city: its plan
 
-Describes: `CityLayouts.Ribs` (the spine-and-ribs layout, `CityLayout.SpineAndRibs`) and its numbers in
+Describes: `CityPatterns.Ribs` (the spine-and-ribs layout, `CityLayout.SpineAndRibs`) and its numbers in
 `CityLayouts.cs` (`RibEvery` 24 m, `RibCurve` 260, `MostRibs` 40, the road ranks), the theme's `plan`, `majors`,
 `zoning`, `leastFront` and kit recipes in `CityThemes.cs`, `CityPlan.cs`, `TownPlans.cs`, and the `city 13 bone` and
 `towns 13 bone` tools' output and picture (kept in `docs/design/studies/cities-C30/city-seed13-bone.txt`), as task C32
@@ -70,7 +70,7 @@ two doors 1.27 times the straight line (1.34 before). `docs/design/studies/C50/`
 
 ## The rib wall (C52)
 
-A rib wall (`CityWalls.Bone`, the recipe `City/BoneWall.cs`; proposed in `architecture.md`) runs round the city's built
+A rib wall (`CityWallStyles.Bone`, the recipe `City/BoneWall.cs`; proposed in `architecture.md`) runs round the city's built
 ground on its land side only, from shore to shore: 4 m clear of every plot, 10 m or more off the water, never along the
 quay, the yard or a beach, moved out to a ridge's crest or a cliff within 20 m; a great jaw gate where a road leaves,
 and the old jaw gate at the market's way in goes to them. In Mawas (seed 13): 1,823 m in one run from the western spit
@@ -124,7 +124,7 @@ minor street now takes the minor's 8 m).
 
 ## Its streets as one network (C35)
 
-Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+Describes: `CityKnits.Rungs`, `Knit`, `CityWords.NameAll`, `CityNetwork`, and the `streets` tool's table in
 `docs/design/studies/cities-C30/streets.md`.
 
 Mawas's streets are one network; before C35 it was 4 pieces of streets that no street joined to the rest (138 homes on them). The plan joins any piece left apart to the rest by a

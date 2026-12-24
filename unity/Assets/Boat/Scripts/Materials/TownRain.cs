@@ -60,9 +60,11 @@ public static class TownRain
 
     public static void Hide() => Shader.SetGlobalFloat(OnId, 0f);
 
-    public static void Stuff(Material m, WetStuff stuff)
+    public static void Stuff(Material m, WetStuff stuff) => Stuff(m, stuff.porous, stuff.shine);
+
+    public static void Stuff(Material m, float porous, float shine)
     {
-        m.SetFloat(PorousId, stuff.porous);
-        m.SetFloat(ShineId, stuff.shine);
+        m.SetFloat(PorousId, porous);
+        m.SetFloat(ShineId, shine);
     }
 }

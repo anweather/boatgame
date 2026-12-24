@@ -11,10 +11,12 @@
 // In a gale old foam is drawn out into streaks along the wind (FoamStreaks.hlsl).
 #pragma kernel Step
 #pragma kernel StepTorn
+#pragma multi_compile _ SEA_LEE
 
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
 SAMPLER(sampler_LinearClamp);
 SAMPLER(sampler_LinearRepeat);
+#define SEA_LEE_COMPILED
 #include "SeaWaves.hlsl"
 #include "FoamStreaks.hlsl"
 
@@ -39,7 +41,7 @@ float FoldOf(float2 x0, float spacing, bool torn, out float unweighed)
 {
     float2 world = x0 + _SeaOrigin.xy;
     float shares[14];
-    shares[0] = 1.0;
+    shares[0] = SeaLeeWaves(world);
     shares[1] = SeaBendLee(0, world) * SeaBendLee(1, world) * SeaBendLee(2, world);
     [unroll] for (int b = 0; b < 6; b++) shares[2 + b] = SeaBendBent(b / 2, (b & 1) == 0 ? 1.0 : -1.0, world);
     [unroll] for (int t = 0; t < 3; t++) { float lee = SeaStormLee(t, world); shares[8 + 2 * t] = lee; shares[9 + 2 * t] = lee; }

@@ -5,23 +5,23 @@ public static partial class MountainVillage
 {
     public static readonly MountainPad[] PadPlan =
     {
-        new("mill", MountainPadKind.Building, new MountainRect(316f, 634.5f, 10f, 9f, 90f), 0.45f),
-        new("miller", MountainPadKind.Building, new MountainRect(323f, 575f, 11f, 8f, 0f), 0.5f),
-        new("north farmhouse", MountainPadKind.Building, new MountainRect(364f, 575f, 9f, 7.5f, 180f), 0.35f),
-        new("north barn", MountainPadKind.Building, new MountainRect(377f, 562f, 11.5f, 8.5f, 88f), 0.15f),
-        new("middle farmhouse", MountainPadKind.Building, new MountainRect(365f, 553.5f, 10f, 9f, 78f), 0.3f),
-        new("middle barn", MountainPadKind.Building, new MountainRect(377f, 546f, 12f, 8.5f, 100f), 0.2f),
-        new("south farm", MountainPadKind.Building, new MountainRect(368f, 531f, 16f, 9f, 74f), 0.3f),
-        new("headman", MountainPadKind.Building, new MountainRect(340f, 551f, 12f, 11f, 0f), 0.5f),
-        new("headman barn", MountainPadKind.Building, new MountainRect(328.5f, 558f, 16f, 11f, 86f), 0.5f),
-        new("bakehouse", MountainPadKind.Building, new MountainRect(362.5f, 566.5f, 6f, 5f, 96f), 0.3f),
-        new("quarry row", MountainPadKind.Building, new MountainRect(388.5f, 585f, 16f, 7f, 90f), 0.4f),
-        new("splitting shed", MountainPadKind.Building, new MountainRect(395.5f, 585f, 8f, 5.5f, 90f), 0.4f),
-        new("field barn", MountainPadKind.Building, new MountainRect(393f, 515f, 7f, 6f, 84f), 0.3f),
-        new("north woodshed", MountainPadKind.Building, new MountainRect(363.6f, 580.5f, 8f, 3.5f, 180f), 0.35f),
-        new("cart shed", MountainPadKind.Building, new MountainRect(341f, 561f, 7f, 4.5f, 0f), 0.5f),
-        new("meadow barn", MountainPadKind.Building, new MountainRect(318f, 522f, 6f, 5f, 0f), 0.4f),
-        new("quarry floor", MountainPadKind.QuarryFloor, new MountainRect(418f, 571f, 22f, 10f, 90f), 0.3f),
+        new("mill", MountainPadKind.Building, new VillageRect(316f, 634.5f, 10f, 9f, 90f), 0.45f),
+        new("miller", MountainPadKind.Building, new VillageRect(323f, 575f, 11f, 8f, 0f), 0.5f),
+        new("north farmhouse", MountainPadKind.Building, new VillageRect(364f, 575f, 9f, 7.5f, 180f), 0.35f),
+        new("north barn", MountainPadKind.Building, new VillageRect(377f, 562f, 11.5f, 8.5f, 88f), 0.15f),
+        new("middle farmhouse", MountainPadKind.Building, new VillageRect(365f, 553.5f, 10f, 9f, 78f), 0.3f),
+        new("middle barn", MountainPadKind.Building, new VillageRect(377f, 546f, 12f, 8.5f, 100f), 0.2f),
+        new("south farm", MountainPadKind.Building, new VillageRect(368f, 531f, 16f, 9f, 74f), 0.3f),
+        new("headman", MountainPadKind.Building, new VillageRect(340f, 551f, 12f, 11f, 0f), 0.5f),
+        new("headman barn", MountainPadKind.Building, new VillageRect(328.5f, 558f, 16f, 11f, 86f), 0.5f),
+        new("bakehouse", MountainPadKind.Building, new VillageRect(362.5f, 566.5f, 6f, 5f, 96f), 0.3f),
+        new("quarry row", MountainPadKind.Building, new VillageRect(388.5f, 585f, 16f, 7f, 90f), 0.4f),
+        new("splitting shed", MountainPadKind.Building, new VillageRect(395.5f, 585f, 8f, 5.5f, 90f), 0.4f),
+        new("field barn", MountainPadKind.Building, new VillageRect(393f, 515f, 7f, 6f, 84f), 0.3f),
+        new("north woodshed", MountainPadKind.Building, new VillageRect(363.6f, 580.5f, 8f, 3.5f, 180f), 0.35f),
+        new("cart shed", MountainPadKind.Building, new VillageRect(341f, 561f, 7f, 4.5f, 0f), 0.5f),
+        new("meadow barn", MountainPadKind.Building, new VillageRect(318f, 522f, 6f, 5f, 0f), 0.4f),
+        new("quarry floor", MountainPadKind.QuarryFloor, new VillageRect(418f, 571f, 22f, 10f, 90f), 0.3f),
         Terrace("south terrace 1", 364.5f, 509f, 22f, 86f),
         Terrace("south terrace 2", 369f, 507f, 26f, 84f),
         Terrace("south terrace 3", 373.5f, 510f, 20f, 80f),
@@ -38,22 +38,22 @@ public static partial class MountainVillage
 
     public static readonly MountainBuilding[] Buildings =
     {
-        new("the mill", MountainUse.Mill, "mill", "mill", new MountainRect(316f, 634.5f, 8f, 6.5f, 90f), 4.5f, MountainRoof.Gable, 30f, MountainCovering.Slate, MountainWalling.Rubble, 140, MountainState.Worn),
-        new("the miller's house", MountainUse.MillerHouse, "miller", "miller", new MountainRect(323f, 575.5f, 9.5f, 6.5f, 0f), 5.5f, MountainRoof.Gable, 32f, MountainCovering.Slate, MountainWalling.Rubble, 90, MountainState.Kept),
-        new("north farmhouse", MountainUse.House, "north farmhouse", "north farm", new MountainRect(363.6f, 575f, 8f, 6f, 180f), 5.8f, MountainRoof.Gable, 30f, MountainCovering.Slate, MountainWalling.RubbleAndLog, 160, MountainState.Patched),
-        new("north barn", MountainUse.BankBarn, "north barn", "north farm", new MountainRect(377.4f, 562f, 10f, 7.5f, 88f), 6f, MountainRoof.Gable, 26f, MountainCovering.Slate, MountainWalling.RubbleAndLog, 120, MountainState.Worn, true),
-        new("middle farmhouse", MountainUse.House, "middle farmhouse", "middle farm", new MountainRect(366f, 553.7f, 8.5f, 6.5f, 78f), 5f, MountainRoof.Gable, 28f, MountainCovering.Slate, MountainWalling.Rubble, 200, MountainState.Worn),
-        new("middle barn", MountainUse.BankBarn, "middle barn", "middle farm", new MountainRect(377.3f, 546f, 11f, 7.5f, 100f), 5.5f, MountainRoof.Gable, 26f, MountainCovering.Shingle, MountainWalling.RubbleAndLog, 150, MountainState.Sagging, true),
-        new("south farm", MountainUse.House, "south farm", "south farm", new MountainRect(368.6f, 531.2f, 14.5f, 7f, 74f), 5f, MountainRoof.Gable, 27f, MountainCovering.Slate, MountainWalling.RubbleAndLog, 230, MountainState.Patched),
-        new("the headman's house", MountainUse.House, "headman", "headman", new MountainRect(340f, 552f, 10f, 7f, 0f), 6f, MountainRoof.Gable, 32f, MountainCovering.Slate, MountainWalling.Rubble, 70, MountainState.Kept),
-        new("the headman's barn", MountainUse.BankBarn, "headman barn", "headman", new MountainRect(328.5f, 558f, 14f, 9f, 86f), 6f, MountainRoof.Gable, 28f, MountainCovering.Slate, MountainWalling.RubbleAndLog, 70, MountainState.Kept),
-        new("the bakehouse", MountainUse.Bakehouse, "bakehouse", "commons", new MountainRect(362.8f, 566.5f, 5f, 4f, 96f), 2.6f, MountainRoof.Gable, 30f, MountainCovering.Slate, MountainWalling.Rubble, 180, MountainState.Worn),
-        new("the quarry row", MountainUse.Cottage, "quarry row", "quarry row", new MountainRect(389f, 585f, 14f, 5f, 90f), 3.8f, MountainRoof.Gable, 30f, MountainCovering.Slate, MountainWalling.Rubble, 50, MountainState.Worn),
-        new("the splitting shed", MountainUse.SplittingShed, "splitting shed", "quarry row", new MountainRect(396f, 585f, 6.5f, 4f, 90f), 2.8f, MountainRoof.LeanTo, 18f, MountainCovering.Slate, MountainWalling.Log, 30, MountainState.Sagging),
-        new("the north woodshed", MountainUse.Woodshed, "north woodshed", "north farm", new MountainRect(363.6f, 580.2f, 7f, 2.6f, 180f), 2.4f, MountainRoof.LeanTo, 20f, MountainCovering.Shingle, MountainWalling.Log, 60, MountainState.Sagging),
-        new("the cart shed", MountainUse.Woodshed, "cart shed", "headman", new MountainRect(341f, 561.2f, 6f, 3.5f, 0f), 2.6f, MountainRoof.LeanTo, 20f, MountainCovering.Slate, MountainWalling.Log, 40, MountainState.Kept),
-        new("the meadow barn", MountainUse.FieldBarn, "meadow barn", "lower meadow", new MountainRect(318f, 522f, 5f, 4f, 0f), 3.2f, MountainRoof.Gable, 32f, MountainCovering.Shingle, MountainWalling.Log, 110, MountainState.Worn),
-        new("the field barn", MountainUse.FieldBarn, "field barn", "south farm", new MountainRect(393.4f, 515f, 5f, 4.5f, 84f), 3f, MountainRoof.Gable, 30f, MountainCovering.Shingle, MountainWalling.Log, 90, MountainState.Sagging, true),
+        new("the mill", MountainUse.Mill, "mill", "mill", new VillageRect(316f, 634.5f, 8f, 6.5f, 90f), 4.5f, MountainRoof.Gable, 30f, MountainCovering.Slate, MountainWalling.Rubble, 140, MountainState.Worn),
+        new("the miller's house", MountainUse.MillerHouse, "miller", "miller", new VillageRect(323f, 575.5f, 9.5f, 6.5f, 0f), 5.5f, MountainRoof.Gable, 32f, MountainCovering.Slate, MountainWalling.Rubble, 90, MountainState.Kept),
+        new("north farmhouse", MountainUse.House, "north farmhouse", "north farm", new VillageRect(363.6f, 575f, 8f, 6f, 180f), 5.8f, MountainRoof.Gable, 30f, MountainCovering.Slate, MountainWalling.RubbleAndLog, 160, MountainState.Patched),
+        new("north barn", MountainUse.BankBarn, "north barn", "north farm", new VillageRect(377.4f, 562f, 10f, 7.5f, 88f), 6f, MountainRoof.Gable, 26f, MountainCovering.Slate, MountainWalling.RubbleAndLog, 120, MountainState.Worn, true),
+        new("middle farmhouse", MountainUse.House, "middle farmhouse", "middle farm", new VillageRect(366f, 553.7f, 8.5f, 6.5f, 78f), 5f, MountainRoof.Gable, 28f, MountainCovering.Slate, MountainWalling.Rubble, 200, MountainState.Worn),
+        new("middle barn", MountainUse.BankBarn, "middle barn", "middle farm", new VillageRect(377.3f, 546f, 11f, 7.5f, 100f), 5.5f, MountainRoof.Gable, 26f, MountainCovering.Shingle, MountainWalling.RubbleAndLog, 150, MountainState.Sagging, true),
+        new("south farm", MountainUse.House, "south farm", "south farm", new VillageRect(368.6f, 531.2f, 14.5f, 7f, 74f), 5f, MountainRoof.Gable, 27f, MountainCovering.Slate, MountainWalling.RubbleAndLog, 230, MountainState.Patched),
+        new("the headman's house", MountainUse.House, "headman", "headman", new VillageRect(340f, 552f, 10f, 7f, 0f), 6f, MountainRoof.Gable, 32f, MountainCovering.Slate, MountainWalling.Rubble, 70, MountainState.Kept),
+        new("the headman's barn", MountainUse.BankBarn, "headman barn", "headman", new VillageRect(328.5f, 558f, 14f, 9f, 86f), 6f, MountainRoof.Gable, 28f, MountainCovering.Slate, MountainWalling.RubbleAndLog, 70, MountainState.Kept),
+        new("the bakehouse", MountainUse.Bakehouse, "bakehouse", "commons", new VillageRect(362.8f, 566.5f, 5f, 4f, 96f), 2.6f, MountainRoof.Gable, 30f, MountainCovering.Slate, MountainWalling.Rubble, 180, MountainState.Worn),
+        new("the quarry row", MountainUse.Cottage, "quarry row", "quarry row", new VillageRect(389f, 585f, 14f, 5f, 90f), 3.8f, MountainRoof.Gable, 30f, MountainCovering.Slate, MountainWalling.Rubble, 50, MountainState.Worn),
+        new("the splitting shed", MountainUse.SplittingShed, "splitting shed", "quarry row", new VillageRect(396f, 585f, 6.5f, 4f, 90f), 2.8f, MountainRoof.LeanTo, 18f, MountainCovering.Slate, MountainWalling.Log, 30, MountainState.Sagging),
+        new("the north woodshed", MountainUse.Woodshed, "north woodshed", "north farm", new VillageRect(363.6f, 580.2f, 7f, 2.6f, 180f), 2.4f, MountainRoof.LeanTo, 20f, MountainCovering.Shingle, MountainWalling.Log, 60, MountainState.Sagging),
+        new("the cart shed", MountainUse.Woodshed, "cart shed", "headman", new VillageRect(341f, 561.2f, 6f, 3.5f, 0f), 2.6f, MountainRoof.LeanTo, 20f, MountainCovering.Slate, MountainWalling.Log, 40, MountainState.Kept),
+        new("the meadow barn", MountainUse.FieldBarn, "meadow barn", "lower meadow", new VillageRect(318f, 522f, 5f, 4f, 0f), 3.2f, MountainRoof.Gable, 32f, MountainCovering.Shingle, MountainWalling.Log, 110, MountainState.Worn),
+        new("the field barn", MountainUse.FieldBarn, "field barn", "south farm", new VillageRect(393.4f, 515f, 5f, 4.5f, 84f), 3f, MountainRoof.Gable, 30f, MountainCovering.Shingle, MountainWalling.Log, 90, MountainState.Sagging, true),
     };
 
     public static readonly MountainLane[] Lanes =
@@ -106,7 +106,7 @@ public static partial class MountainVillage
         new("the spring", MountainWorkKind.Spring, 0.5f, P(366f, 565f)),
     };
 
-    static MountainPad Terrace(string name, float x, float z, float length, float turn) => new(name, MountainPadKind.Terrace, new MountainRect(x, z, length, 4.5f, turn), 0.5f);
+    static MountainPad Terrace(string name, float x, float z, float length, float turn) => new(name, MountainPadKind.Terrace, new VillageRect(x, z, length, 4.5f, turn), 0.5f);
 
     public static readonly MountainClutter[] Clutter =
     {

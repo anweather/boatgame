@@ -136,6 +136,7 @@ public class WeatherMapBakeTests
     public void TheBakeOnAWorkerIsTheOldBakeByteForByte()
     {
         var pace = PaceSettings.Default;
+        pace[Showers.Share] = 0f;
         int stormy = 0;
         foreach (var (seed, time, at) in Cases)
         {
@@ -153,6 +154,7 @@ public class WeatherMapBakeTests
             var weather = MemoryMarshal.Cast<Color32, uint>(px).ToArray();
             var sheets = MemoryMarshal.Cast<Color32, uint>(px2).ToArray();
             Assert.That(bake.weather, Is.EqualTo(weather), $"seed {seed} at {at} {time} s: the weather map");
+            Assert.That(bake.drawn, Is.EqualTo(weather), $"seed {seed} at {at} {time} s: the sky's own map, with no shower about");
             Assert.That(bake.sheets, Is.EqualTo(sheets), $"seed {seed} at {at} {time} s: the sheets");
             for (int i = 0; i < px.Length; i++) Assert.That(bake.storms[i], Is.EqualTo(px[i].b), $"seed {seed}: the sea's storm at {i}");
             if (Array.Exists(bake.storms, s => s > 0)) stormy++;
@@ -212,5 +214,216 @@ public class WeatherMapBakeTests
                 Assert.That(WeatherCells.Wind(seed, xz, copy, out _, out _), Is.EqualTo(WeatherCells.Wind(seed, xz, systems, out _, out _)));
             }
         }
+    }
+
+    const int DampReach = 9, StormsReach = WeatherMapBake.CeilingReach * WeatherMapBake.TexelsACeiling;
+
+    static bool OldWild(uint weather, uint sheets) => (weather & 0x00FFFF00u) != 0u || (sheets & 0x00FF0000u) != 0u;
+
+    static float OldDampness(uint weather) => Mathf.Max((weather & 255u) / 255f * WeatherMapBake.CloudCoverage, (weather >> 24) / 255f * 1.4f);
+
+    static void OldDamp(uint[] weather, uint[] sheets, bool plain, float[] into)
+    {
+        const int n = WeatherMapBake.CeilingCells, w = WeatherMapBake.Texels;
+        var across = new float[n * w];
+        var wild = new bool[n * w];
+        float dampMean = 0f, overcastMean = 0f;
+        bool wildAnywhere = false;
+        for (int k = 0; k < w * w; k++)
+        {
+            dampMean += (weather[k] & 255u) / 255f;
+            overcastMean += (weather[k] >> 24) / 255f;
+            wildAnywhere |= OldWild(weather[k], sheets[k]);
+        }
+        float mean = Mathf.Max(dampMean / (w * w) * WeatherMapBake.CloudCoverage, overcastMean / (w * w) * 1.4f) + 0.01f;
+        for (int j = 0; j < w; j++)
+            for (int ci = 0; ci < n; ci++)
+            {
+                float s = 0f;
+                bool any = false;
+                for (int i = Math.Max(0, ci * WeatherMapBake.TexelsACeiling - StormsReach); i < Math.Min(w, (ci + 1) * WeatherMapBake.TexelsACeiling + StormsReach); i++)
+                {
+                    int k = j * w + i;
+                    any |= OldWild(weather[k], sheets[k]);
+                    if (i >= ci * WeatherMapBake.TexelsACeiling - DampReach && i < (ci + 1) * WeatherMapBake.TexelsACeiling + DampReach) s = Mathf.Max(s, OldDampness(weather[k]));
+                }
+                across[j * n + ci] = s;
+                wild[j * n + ci] = any;
+            }
+        for (int cj = 0; cj < n; cj++)
+            for (int ci = 0; ci < n; ci++)
+            {
+                float s = 0f;
+                bool any = false;
+                for (int j = Math.Max(0, cj * WeatherMapBake.TexelsACeiling - StormsReach); j < Math.Min(w, (cj + 1) * WeatherMapBake.TexelsACeiling + StormsReach); j++)
+                {
+                    any |= wild[j * n + ci];
+                    if (j >= cj * WeatherMapBake.TexelsACeiling - DampReach && j < (cj + 1) * WeatherMapBake.TexelsACeiling + DampReach) s = Mathf.Max(s, across[j * n + ci]);
+                }
+                bool atEdge = ci < WeatherMapBake.CeilingReach || cj < WeatherMapBake.CeilingReach || ci >= n - WeatherMapBake.CeilingReach || cj >= n - WeatherMapBake.CeilingReach;
+                if (atEdge) (s, any) = (Mathf.Max(s, mean), any || wildAnywhere);
+                into[cj * n + ci] = plain && any ? WeatherMapBake.DampAnywhere : Mathf.Min(s, 1f);
+            }
+    }
+
+    [Test]
+    public void TheDampWorkedOutByBlocksIsTheDampLookedThroughTexelByTexel()
+    {
+        const int cells = WeatherMapBake.CeilingCells * WeatherMapBake.CeilingCells;
+        var was = new float[cells];
+        var now = new float[cells];
+        uint next = 12345u;
+        uint Bits()
+        {
+            next ^= next << 13;
+            next ^= next >> 17;
+            return next ^= next << 5;
+        }
+        for (int trial = 0; trial < 24; trial++)
+        {
+            var weather = new uint[N * N];
+            var sheets = new uint[N * N];
+            uint keep = trial % 4 == 0 ? 0u : (1u << (trial % 12)) - 1u;
+            for (int k = 0; k < weather.Length; k++)
+            {
+                bool wild = (Bits() & keep) == keep && trial % 5 != 0 && Bits() % 97u == 0u;
+                weather[k] = Bits() & (trial % 3 == 0 ? 0x3F00003Fu : 0xFF0000FFu) & (Bits() % 11u == 0u ? 0xFFFFFFFFu : 0x1F00001Fu);
+                if (wild) weather[k] |= 0x00000100u << (int)(Bits() % 16u);
+                sheets[k] = Bits() & 0xFF00FFFFu;
+                if (wild && k % 2 == 0) sheets[k] |= 0x00010000u;
+            }
+            foreach (bool plain in new[] { false, true })
+            {
+                OldDamp(weather, sheets, plain, was);
+                WeatherMapBake.Damp(weather, sheets, plain, now);
+                Assert.That(now, Is.EqualTo(was), $"trial {trial}, plain {plain}");
+            }
+        }
+    }
+
+    [Test]
+    public void TheWorkerHandsOverItsOwnDampAndOvercast()
+    {
+        const int cells = WeatherMapBake.CeilingCells * WeatherMapBake.CeilingCells;
+        var pace = PaceSettings.Default;
+        foreach (var (seed, time, at) in Cases)
+            foreach (bool plain in new[] { false, true })
+            {
+                var systems = new WeatherCells.Systems();
+                WeatherCells.Now(seed, pace.Weather(time), pace, at, systems);
+                var bake = new WeatherMapBake();
+                bake.Begin(seed, at.x, at.y, WeatherCells.MapSize / N, Vector2.zero, systems, plain);
+                bake.BakeAway();
+                bake.Finish();
+                var damp = new float[cells];
+                OldDamp(bake.drawn, bake.sheets, plain, damp);
+                var overcast = new byte[cells];
+                WeatherMapBake.GatherOvercast(bake.drawn, overcast);
+                Assert.That(bake.damp, Is.EqualTo(damp));
+                Assert.That(bake.overcast, Is.EqualTo(overcast));
+            }
+    }
+
+    [Test]
+    public void ASkyHeldByAToolIsBakedOnAWorkerAsOnTheFramesThread()
+    {
+        var held = new WeatherCells.Local { humidity = 0.7f, overcast = 0.5f, tops = 0.4f, stratus = 0.2f };
+        WeatherCells.Local InPatches(WeatherCells.Local l, Vector2 xz, int seed) => WeatherHere.ForcedAt(l, xz, seed, Mathf.Repeat(xz.x * 0.00013f + xz.y * 0.00007f, 1f));
+        WeatherMapBake Begun()
+        {
+            var bake = new WeatherMapBake();
+            bake.Begin(3, -500f, 800f, WeatherCells.MapSize / N, Vector2.zero, new WeatherCells.Systems(), false, held, InPatches);
+            return bake;
+        }
+        var away = Begun();
+        away.BakeAway();
+        away.Finish();
+        var here = Begun();
+        for (int row = 0; row < N; row += 4) here.Rows(row, row + 4);
+        here.Gathered();
+        Assert.That(away.weather, Is.EqualTo(here.weather));
+        Assert.That(away.drawn, Is.EqualTo(here.drawn));
+        Assert.That(away.sheets, Is.EqualTo(here.sheets));
+        Assert.That(away.weather.Distinct().Count(), Is.GreaterThan(10), "the held sky lies in patches");
+    }
+
+    [Test]
+    public void TheSystemsGatheredOnAWorkerAreThoseGatheredOnTheFramesThreadToTheBit()
+    {
+        var pace = PaceSettings.Default;
+        var gathered = new WeatherGathered();
+        foreach (var (seed, time, at) in Cases)
+        {
+            double now = pace.Weather(time);
+            var here = new WeatherCells.Systems();
+            WeatherCells.Now(seed, now, pace, at, here, hourShift: 0.25f);
+            gathered.Begin(seed, now, pace, at, 0.25f);
+            Assert.That(gathered.Gathers(seed, now + 0.1, pace, at + new Vector2(2f, 0f), 0.25f), Is.True, "a frame or two later it is still the one to land");
+            Assert.That(gathered.Weather, Is.EqualTo(now), "the moment it is of, not the moment it lands");
+            var away = new WeatherCells.Systems();
+            gathered.Land(away);
+            Assert.That(gathered.Begun, Is.False);
+            Assert.That((away.lowCount, away.highCount, away.cellCount, away.showerCount, away.blowCount), Is.EqualTo((here.lowCount, here.highCount, here.cellCount, here.showerCount, here.blowCount)));
+            for (int k = 0; k < 400; k++)
+            {
+                var xz = at + new Vector2((k % 20 - 10) * 4300f, (k / 20 - 10) * 4300f);
+                Assert.That(WeatherCells.At(seed, xz, Vector2.zero, away), Is.EqualTo(WeatherCells.At(seed, xz, Vector2.zero, here)));
+                Assert.That(WeatherCells.Wind(seed, xz, away, out _, out _), Is.EqualTo(WeatherCells.Wind(seed, xz, here, out _, out _)));
+            }
+        }
+    }
+
+    [Test]
+    public void WhatWasGatheredForAnotherMomentPlaceOrPaceIsNotLanded()
+    {
+        var pace = PaceSettings.Default;
+        var gathered = new WeatherGathered();
+        var at = new Vector2(100f, 200f);
+        Assert.That(gathered.Gathers(1, 5000.0, pace, at, 0f), Is.False, "nothing begun");
+        gathered.Begin(1, 5000.0, pace, at, 0f);
+        Assert.That(gathered.Gathers(1, 5000.0, pace, at, 0f), Is.True);
+        Assert.That(gathered.Gathers(2, 5000.0, pace, at, 0f), Is.False);
+        Assert.That(gathered.Gathers(1, 5000.0 + 2.0 * WeatherGathered.SecondsOff, pace, at, 0f), Is.False);
+        Assert.That(gathered.Gathers(1, 5000.0, pace, at + new Vector2(0f, 2f * WeatherGathered.MetresOff), 0f), Is.False);
+        Assert.That(gathered.Gathers(1, 5000.0, pace, at, 1f), Is.False);
+        var other = pace;
+        other[Storms.StormDays] = 5f;
+        Assert.That(gathered.Gathers(1, 5000.0, other, at, 0f), Is.False);
+    }
+
+    [Test]
+    public void AfterTheWorkerNoCalmOrFogIsLeftToPlanWhereTheViewIsNorALittleOnNorALittleLater()
+    {
+        var pace = PaceSettings.Default;
+        var gathered = new WeatherGathered();
+        var at = new Vector2(-31000f, 47000f);
+        const int seed = 91;
+        double now = pace.Weather(52000.0);
+        gathered.Begin(seed, now, pace, at, 0f);
+        var systems = new WeatherCells.Systems();
+        gathered.Land(systems);
+        int planned = Fog.PlansFoundOnThisThread, calms = Calm.PlansMade;
+        foreach (double later in new[] { 0.0, WeatherGathered.PlansAheadSeconds * pace.weatherPace })
+            foreach (var on in new[] { Vector2.zero, new Vector2(WeatherGathered.PlansWithin, 0f), new Vector2(0f, -WeatherGathered.PlansWithin) })
+            {
+                Calm.Regional(seed, at + on, now + later, pace);
+                Fog.At(seed, at + on, now + later, pace);
+            }
+        WeatherCells.Wind(seed, at, systems, out _, out _);
+        Assert.That(Fog.PlansFoundOnThisThread, Is.EqualTo(planned));
+        Assert.That(Calm.PlansMade, Is.EqualTo(calms));
+    }
+
+    [Test]
+    public void ACalmPlannedByManyAtOnceIsPlannedOnceAndIsThePlanMadeAlone()
+    {
+        var pace = PaceSettings.Default;
+        var site = new Vector2(4321f, -8765f);
+        int before = Calm.PlansMade;
+        var plans = new Calm.Planned[16];
+        Parallel.For(0, plans.Length, k => plans[k] = Calm.Plan(4711, 12, -5, 2, site, pace, 0f));
+        var alone = Calm.PlanAlone(4711, 12, -5, 2, site, pace, 0f);
+        foreach (var plan in plans) Assert.That((plan.start, plan.lasts), Is.EqualTo((alone.start, alone.lasts)));
+        Assert.That(Calm.PlansMade - before, Is.EqualTo(1));
     }
 }

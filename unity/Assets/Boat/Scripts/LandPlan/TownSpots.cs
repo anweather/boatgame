@@ -62,14 +62,4 @@ public static class TownSpots
             if (key.StartsWith(s.key) && (best == null || s.key.Length > best.Value.key.Length)) best = s;
         return best;
     }
-
-    public static IslandPlan Plan(TownSpot spot, int worldSeed, IMadeGround ground) => IslandPlan.MakeTownIsle(spot, worldSeed, ground);
-
-    public static List<TownSpot> Crowding(IslandPlan p)
-    {
-        var near = new List<TownSpot>();
-        foreach (var s in All)
-            if (s.Crowded(p)) near.Add(s);
-        return near;
-    }
 }

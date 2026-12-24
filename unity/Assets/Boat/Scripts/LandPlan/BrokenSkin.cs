@@ -7,7 +7,7 @@ public struct StoneFace
 {
     public RockSide side;
     public byte young, tone;
-    public bool soft, scar, column;
+    public bool soft, scar, column, fresh;
 }
 
 public sealed class BrokenSkin
@@ -36,9 +36,9 @@ public sealed class BrokenSkin
     public static List<(int x, int y, int z)> Chunks(BrokenCliffs of, float cell)
     {
         float size = Size(cell);
-        var spans = new SortedDictionary<(int x, int z), (float lo, float hi)>();
+        var spans = new Dictionary<(int x, int z), (float lo, float hi)>();
         int q = of.n - 1;
-        var low = LowestBeside(of);
+        var low = of.LowestBeside;
         for (int k = 0; k < q * q; k++)
         {
             if (!of.hole[k]) continue;
@@ -54,14 +54,16 @@ public sealed class BrokenSkin
                 for (int x = x0; x <= x1; x++) spans[(x, z)] = spans.TryGetValue((x, z), out var had) ? (Mathf.Min(had.lo, lo), Mathf.Max(had.hi, hi)) : (lo, hi);
         }
         var all = new List<(int, int, int)>();
-        foreach (var s in spans)
-            for (int y = Mathf.FloorToInt((s.Value.lo - BrokenCliffs.CutsTo) / size); y <= Mathf.FloorToInt((s.Value.hi + cell) / size); y++) all.Add((s.Key.x, y, s.Key.z));
+        var columns = new List<(int x, int z)>(spans.Keys);
+        columns.Sort();
+        foreach (var at in columns)
+            for (int y = Mathf.FloorToInt((spans[at].lo - BrokenCliffs.CutsTo) / size); y <= Mathf.FloorToInt((spans[at].hi + cell) / size); y++) all.Add((at.x, y, at.z));
         return all;
     }
 
     const float Undercut = BrokenCliffs.CutsTo + BrokenCliffs.Gully + 2f;
 
-    static float[] LowestBeside(BrokenCliffs of)
+    public static float[] LowestBeside(BrokenCliffs of)
     {
         int n = of.n, around = Mathf.CeilToInt(Undercut / of.step) + 1;
         float[] along = new float[n * n], low = new float[n * n];
@@ -275,6 +277,14 @@ public sealed class BrokenSkin
             n = of.HeapSlope(hit.x, hit.z, way, out var stone, out bool old);
             face.tone = stone.tone;
             face.young = (byte)(old ? 0 : 1 + (stone.stone & 3));
+            face.fresh = of.scars.Heaped(hit.x, hit.z);
+            return;
+        }
+        if (outside.bite > 0) face.scar = face.fresh = true;
+        if (outside.bite > 0 && !broke && (inside.piece == null || outside.piece == null))
+        {
+            var into = of.Inward(Mathf.RoundToInt(hit.x * BrokenCliffs.Unit), Mathf.RoundToInt(hit.y * BrokenCliffs.Unit), Mathf.RoundToInt(hit.z * BrokenCliffs.Unit), seen);
+            n = inside.block == outside.block ? -into : outside.scar.Between(inside.block, outside.block, air - rock);
             return;
         }
         if (outside.piece == null)
@@ -324,6 +334,11 @@ public sealed class BrokenSkin
         }
         int x = Mathf.RoundToInt(hit.x * BrokenCliffs.Unit), y = Mathf.RoundToInt(hit.y * BrokenCliffs.Unit), z = Mathf.RoundToInt(hit.z * BrokenCliffs.Unit);
         var inward = of.Inward(x, y, z, seen);
+        if (outside.bite > 0 && !broke)
+        {
+            n = inside.block == outside.block ? -inward : outside.scar.Between(inside.block, outside.block, air - rock);
+            return;
+        }
         if (inside.leaf != outside.leaf && (broke || !BrokenCliffs.WornAway(outside, inside)) && inside.piece.Between(inside.s, inside.y, inside.deep, outside.s, outside.y, outside.deep, out var cut))
         {
             n = of.InWorld(inside, cut, inward).normalized;

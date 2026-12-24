@@ -7,9 +7,11 @@ public readonly struct CliffStone
     public readonly Vector3 at, right, up, ahead;
     public readonly float size;
     public readonly int shape;
+    public readonly bool fresh;
 
-    public CliffStone(Vector3 at, Vector3 right, Vector3 up, Vector3 ahead, float size, int shape)
+    public CliffStone(Vector3 at, Vector3 right, Vector3 up, Vector3 ahead, float size, int shape, bool fresh = false)
     {
+        this.fresh = fresh;
         this.at = at;
         this.right = right;
         this.up = up;
@@ -165,7 +167,7 @@ public static class CliffStones
         if (steep > MostSlope) (alongX, alongZ) = (alongX * MostSlope / steep, alongZ * MostSlope / steep);
         var up = new Vector3(tip * (U(14) - 0.5f) - alongX, 1f, tip * (U(15) - 0.5f) - alongZ).normalized;
         var right = Vector3.Cross(up, new Vector3(a, tip * (U(13) - 0.5f), Mathf.Abs(b) < 0.05f ? 0.05f : b)).normalized;
-        return new CliffStone(at, right, up, Vector3.Cross(right, up), size, of.Columned && U(17) < (small ? 0.2f : 0.6f) ? Shapes + (int)(U(16) * Drums) : small ? PlainFrom + (int)(U(16) * Plain) : (int)(U(16) * Shapes));
+        return new CliffStone(at, right, up, Vector3.Cross(right, up), size, of.Columned && U(17) < (small ? 0.2f : 0.6f) ? Shapes + (int)(U(16) * Drums) : small ? PlainFrom + (int)(U(16) * Plain) : (int)(U(16) * Shapes), of.scars.Heaped(at.x, at.z) || !small && of.scars.StrewnBy(at.x, at.z, out _) != null);
     }
 
     [System.ThreadStatic] static List<Vector3> feet;
@@ -188,7 +190,7 @@ public static class CliffStones
         int count = 3;
         while (count <= some.Count && !Round(some, count, between * s.size)) count++;
         if (count > some.Count || some[count - 1].y > NoBed || some[count - 1].y - low > Buried * s.size) return false;
-        seated = new CliffStone(s.at - Vector3.up * (some[count - 1].y + sinks + Bedded * s.size), s.right, s.up, s.ahead, s.size, s.shape);
+        seated = new CliffStone(s.at - Vector3.up * (some[count - 1].y + sinks + Bedded * s.size), s.right, s.up, s.ahead, s.size, s.shape, s.fresh);
         return true;
     }
 
@@ -233,12 +235,13 @@ public static class CliffStones
         at = default;
         size = 0f;
         float ground = of.Drawn(x, z), heap = of.Heap(x, z), over = heap - ground;
-        if (heap < BrokenCliffs.NoHeap * 0.5f || of.Spare(x, z).Holds(Mathf.Max(ground, heap)) > 0f) return false;
+        if (heap < BrokenCliffs.NoHeap * 0.5f && (small || of.scars.By(x, z).Length == 0) || of.Spare(x, z).Holds(Mathf.Max(ground, heap)) > 0f) return false;
         bool fan = over > 0.05f;
-        if (!fan && (small || ground > 0.6f || ground < -3f)) return false;
+        var from = small ? null : of.scars.StrewnBy(x, z, out _);
+        if (!fan && (small || ground > (from != null ? 5f : 0.6f) || ground < -3f)) return false;
         if (of.Wall(x, z)) return false;
         float outward = fan ? 1f - Mathf.Clamp01(over / 5f) : 1f;
-        if (U(3) > (small ? 0.95f : fan ? 0.38f + 0.45f * outward : 0.22f)) return false;
+        if (U(3) > (small ? 0.95f : fan ? 0.38f + 0.45f * outward : from != null ? 0.34f : 0.22f)) return false;
         float big = U(4);
         size = small ? 0.12f + 0.34f * big * big : 0.45f + (0.5f + 1.75f * outward) * big * big;
         at = new Vector3(x, Mathf.Max(ground, heap) + 0.1f * size, z);

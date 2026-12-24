@@ -1,4 +1,4 @@
-// What floats in a steady current goes with it (#1688): a swimmer who only floats, an empty raft, a timber log and a short thing, in streams of 0.3, 0.6 and 0.9 m/s with no wind and no waves, are together a minute after; under waves the swing still carries a swimmer by six tenths.
+// What floats in a steady current goes with it (#1688): a swimmer who only floats, an empty raft, a timber log and a short thing, in streams of 0.3, 0.6 and 0.9 m/s with no waves and the air going with the water, are together a minute after (in still air the wind of her own way holds the raft back 3 m a minute at 0.9 m/s, #1698); under waves the swing still carries a swimmer by six tenths.
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -44,6 +44,8 @@ public class AdriftTogetherTests
         var (sea, at) = Stream(speed);
         Assert.AreEqual(speed, sea.SteadyFlow(at).magnitude, 0.01f);
         var raft = new CoreBoat(BoatDesign.Raft, sea, at, 0f);
+        raft.step.SetAll(0f);
+        raft.wind = sea.SteadyFlow(at);
         raft.LayOnSea();
         for (int i = 0; i < 4 * Minute; i++) raft.Tick();
         var over = raft.body.position;

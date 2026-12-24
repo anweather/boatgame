@@ -5,6 +5,7 @@
 float4 _FogLook;
 #include "FogDrifts.hlsl"
 float4 _SkyHere;
+#include "OvercastEvening.hlsl"
 static const float GloomDims = 0.55, DryDeckHaze = 0.12, MurkDepth = 0.4, LowestRise = 0.02;
 static const float BreakHazeInFront = 0.6, BreakHazePhase = 0.8;
 
@@ -62,9 +63,9 @@ struct SkyAir
 SkyAir SkyAirAt(float3 d, float3 sun, float disc)
 {
     SkyAir a;
-    float under, beyond;
+    float under, beyond, shut;
     a.deck = DeckAlong(d, under, a.near, beyond);
-    a.breaks = SunBreaksThrough(sun);
+    a.breaks = SunBreaksThrough(sun, false, shut);
     a.shut = 1.0 - a.breaks * TowardSunLobe(d, sun) * (1.0 - beyond);
     a.atmos = Atmosphere(d, sun, disc);
     a.air = ShadedByDeck(a.atmos, under * a.shut);
@@ -73,6 +74,7 @@ SkyAir SkyAirAt(float3 d, float3 sun, float disc)
 
 half3 SkySeen(SkyAir a, float3 d, float3 sun, float3 night, float4 clouds, float bands, half3 haze, float curtains = 1.0)
 {
+    clouds = OvercastAtEvening(clouds, d, sun);
     float3 sky = lerp(Veils(d, sun, Cirrus(d, sun, night)) * lerp(1.0, GloomDims, _SkyHere.x * a.shut), DeckGrey(a.atmos), a.deck * a.shut);
     sky = lerp(sky, haze, smoothstep(0.0, MurkShieldFull, _StormMurk));
     float near = a.near * a.shut * lerp(DryDeckHaze, 1.0, _SkyHere.y);
@@ -88,7 +90,7 @@ half3 SkySeen(SkyAir a, float3 d, float3 sun, float3 night, float4 clouds, float
         float far = MurkDepth * _StormMurk / max(d.y, LowestRise);
         seen = lerp(haze, seen, exp(-far * far));
     }
-    return (half3)Silvered(seen);
+    return (half3)Silvered(GreyDayOnTheLine(seen, d, sun));
 }
 
 #endif

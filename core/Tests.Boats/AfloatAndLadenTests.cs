@@ -166,10 +166,10 @@ public class AfloatAndLadenTests
         var helm = new Hand { HasTiller = true, Throttle = 0f };
         var (step, _) = Afloat(BoatDesign.Raft, crew: new ICrew[] { idler, helm });
         step.SetAll(0f);
-        step.HearTheWheel(0.1f);
+        step.HearTheWheel(BoatDesign.Raft, 0.1f);
         Assert.IsFalse(step.Orders.Given);
         helm.Throttle = 1f;
-        step.HearTheWheel(0.1f);
+        step.HearTheWheel(BoatDesign.Raft, 0.1f);
         Assert.Greater(step.Orders.Wanted, 0f);
     }
 

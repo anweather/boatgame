@@ -25,7 +25,7 @@ public static class SpokenBookTool
     static readonly Dictionary<string, string> Deeds = new()
     {
         ["catch"] = "a first fish sold", ["hut"] = "the raft's hut", ["lamp"] = "a lamp on her", ["back"] = "back after two days", ["nosail"] = "home without a sail", ["swam"] = "home without a boat",
-        ["rode"] = "a storm sat out", ["ship"] = "the ship begun", ["afloat"] = "the ship afloat", ["guest"] = "somebody new brought home", ["near"] = "the first landfall made", ["door"] = "the Door found",
+        ["rode"] = "a storm sat out", ["ship"] = "the ship begun", ["afloat"] = "the ship afloat", ["guest"] = "somebody new brought home", ["near"] = "the first landfall made", ["door"] = "the Door found", ["noarrow"] = "a ship, and no arrow on the chart out of sight of land",
     };
 
     static readonly (string title, Func<SpokenLine, bool> of)[] Groups =

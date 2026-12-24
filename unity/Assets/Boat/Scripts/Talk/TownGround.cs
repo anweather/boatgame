@@ -132,23 +132,4 @@ public sealed class TownGround
             if (b.Holds(p, pad)) return b;
         return null;
     }
-
-    public TalkBox PlayNear(Vector2 p, float within)
-    {
-        TalkBox best = null;
-        float d = within;
-        foreach (var list in new[] { greens, open })
-        {
-            foreach (var b in list)
-            {
-                float e = (b.at - p).magnitude * (list == open ? 1.25f : 1f);
-                if (e < d)
-                {
-                    d = e;
-                    best = b;
-                }
-            }
-        }
-        return best;
-    }
 }

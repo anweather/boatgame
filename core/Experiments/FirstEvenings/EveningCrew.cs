@@ -28,8 +28,32 @@ public sealed partial class EveningCrew
     int at = EveningWorld.WreckKey, day, cargoTo = -1;
     Vector2 pos;
     double foodClock, signPlayed = double.NaN, signWorld, signLast, windPlayed = double.NaN;
-    bool under, galing, held;
+    bool under, galing, held, finished, carriesAll;
+    float raftReach, reachNow;
+    double mostPassage = MostPassage;
+
+    partial void Ticked(double world, double real, string what);
+    partial void Rigged(ref float metresASecond, SeaNow sea, Vector2 heading);
+    partial void Holds(ref float kg);
+    partial void AtPort(Settlement s);
+    partial void ToTheShip(ref bool gone);
+    partial void TakesNone(ref bool none);
+    partial void ShipKit(string good, ref int count);
+    partial void ShipHeld(ref bool blocked);
+    partial void WorkedOn(Ask a);
+    partial void Hung(List<Ask> board);
+    partial void Began(int to);
+    partial void Came(int to);
+    partial void WentAshore(Isle isle);
+    partial void Cares(ref float forCoins, ref int forNew);
+    partial void Dares(ref float km);
+    partial void Climbs(ref bool climbs);
+    partial void Shelters(ref bool heeds);
+    partial void CameUp(Isle isle);
+    partial void RidesOut(ref float metresASecond, SeaNow sea, Vector2 heading);
+    partial void Restless(ref bool none);
     readonly List<(double played, double world, Vector2 at)> track = new();
+    public readonly List<Passed> passed = new();
     readonly long coinsAtStart;
     readonly Dictionary<string, Ask> known = new();
     readonly Dictionary<string, Offered> noted = new();
@@ -59,7 +83,9 @@ public sealed partial class EveningCrew
         economy.At(Home).works = new VillageWorks(Home, world.city) { wornInDay = false };
         if (rules.homeLane && world.city >= 0) economy.Lane(Home, world.city);
         economy.reserveMilli = rules.reserveMilli;
+        economy.marketCapsPay = rules.marketCapsPay;
         yard = new Shipyard(world.city, rules.price);
+        raftReach = rules.pace.raftReachKm;
         if (rules.canoeKitKept)
             foreach (var g in Shipyard.GoodsFor(Build.Canoe)) economy.At(Home).chest.MoveGood(kept, g.good, g.count);
         journal.deliveredStanding = rules.pace.deliveredStanding;
@@ -70,7 +96,7 @@ public sealed partial class EveningCrew
 
     long Coins => economy.Coins(purse, chest, cargo, kit, kept, provisions.stores);
 
-    public float Reach => boat == AskBoat.Raft ? rules.pace.raftReachKm : boat == AskBoat.Canoe ? rules.pace.canoeReachKm : 1000f;
+    public float Reach => reachNow > 0f ? reachNow : boat == AskBoat.Raft ? raftReach : boat == AskBoat.Canoe ? rules.pace.canoeReachKm : 1000f;
 
     float Hour => rules.weather.HourAt(now, 0f);
 
@@ -78,9 +104,19 @@ public sealed partial class EveningCrew
 
     float Carried => new[] { purse, cargo, kit, provisions.stores }.Sum(h => h.goods.Sum(g => g.Value * Goods.Of(g.Key).kg));
 
-    float Room => Ashore.Kg(boat) - Carried;
+    float Room => Hold - Carried;
 
-    bool Over => played >= Evening.Length;
+    float Hold
+    {
+        get
+        {
+            float kg = Ashore.Kg(boat);
+            Holds(ref kg);
+            return kg;
+        }
+    }
+
+    bool Over => played >= e.length || finished;
 
     void Say(string text) => e.log.Add((played, now, text));
 
@@ -139,10 +175,12 @@ public sealed partial class EveningCrew
         for (int guard = 0; seconds > 1e-6 && guard < 10000; guard++)
         {
             double step = Math.Min(seconds, (day + 1) * GameDay.Seconds - now);
+            passed.Add(new Passed(played, step / times, now, step, pos, at, what));
             now += step;
             seconds -= step;
             played += step / times;
             e.time[what] = (e.time.TryGetValue(what, out var t) ? t : 0.0) + step / times;
+            Ticked(step, step / times, what);
             foodClock += step / CrewPace.Default.lighterTimes;
             if (foodClock >= GameDay.Seconds)
             {
@@ -189,7 +227,15 @@ public sealed partial class EveningCrew
         Say(fresh.Count == 1 ? $"New land {from}: {Called(fresh[0].key)}." : $"New land {from}: {fresh.Count} islands, the nearest {Called(fresh.OrderBy(i => (i.centre - pos).magnitude).First().key)}.");
     }
 
-    float SpeedFor(Vector2 from, Vector2 to) => BoatWay.MetresASecond(boat, weather.At(from, now), (to - from).normalized);
+    float SpeedFor(Vector2 from, Vector2 to) => Speed(weather.At(from, now), (to - from).normalized);
+
+    float Speed(SeaNow s, Vector2 heading)
+    {
+        float v = BoatWay.MetresASecond(boat, s, heading);
+        Rigged(ref v, s, heading);
+        RidesOut(ref v, s, heading);
+        return v;
+    }
 
     float LandNear(Vector2 p) => world.isles.Min(i => (i.centre - p).magnitude - i.land);
 
@@ -197,17 +243,27 @@ public sealed partial class EveningCrew
 
     static bool HurryStops(SeaNow s) => s.signs == Hurry.Why.Storm;
 
+    bool HeedsSigns
+    {
+        get
+        {
+            bool heeds = temper.heedsSigns;
+            Shelters(ref heeds);
+            return heeds;
+        }
+    }
+
     void WaitOutWeather()
     {
         var s = weather.At(pos, now);
-        bool storm = temper.heedsSigns && Storming(s);
+        bool storm = HeedsSigns && Storming(s);
         if (!storm && s.level < BoatWay.Gale) return;
         double was = now;
         if (storm) e.stormsWaited++;
         while (!Over && now - was < MostWait)
         {
             s = weather.At(pos, now);
-            if (!(temper.heedsSigns && Storming(s)) && s.level < BoatWay.Gale) break;
+            if (!(HeedsSigns && Storming(s)) && s.level < BoatWay.Gale) break;
             Pass(300.0, Ashore.RestTimes, "waiting for weather");
         }
         Say(storm ? $"The sky says storm. {Crew} stayed ashore {(now - was) / 60.0 / Ashore.RestTimes:0} minutes until it had gone by." : $"Too much wind to put out; {(now - was) / 60.0 / Ashore.RestTimes:0} minutes' wait.");
@@ -222,6 +278,7 @@ public sealed partial class EveningCrew
         var way = sea.Way(at, to, Reach);
         if (way == null) return false;
         BuyCargo(to);
+        Began(to);
         double began = played, world0 = now;
         for (int k = 1; k < way.Count; k++)
         {
@@ -243,14 +300,14 @@ public sealed partial class EveningCrew
     {
         double began = now;
         track.Clear();
-        while (now - began < MostPassage && !Over)
+        while (now - began < mostPassage && !Over)
         {
             var left = goal - pos;
             if (left.magnitude < 1f || until != null && until()) return true;
             var s = weather.At(pos, now);
             track.Add((played, now, pos));
-            if (Meet(s) && temper.heedsSigns && landfall >= 0 && Shelter(goal)) return false;
-            float v = BoatWay.MetresASecond(boat, s, left.normalized);
+            if (Meet(s) && HeedsSigns && landfall >= 0 && Shelter(goal)) return false;
+            float v = Speed(s, left.normalized);
             double dt = v > 0.01f ? Math.Min(Step, left.magnitude / v) : Step;
             held |= HurryStops(s);
             if (!Storming(s)) held = false;
@@ -348,15 +405,20 @@ public sealed partial class EveningCrew
         Pass(Ashore.Land(boat), 1.0, "ashore");
         if (how != null) Say(how);
         e.landed++;
+        Came(to);
         if (sea.sighted.Add(to)) Record(DeedKind.Sighted, "", to, 1);
         if (!sea.visited.Add(to)) return;
         var i = sea.Of(to);
         New("landed", i.name);
         Say($"First time ashore at {i.name}: {i.Biome.name.ToLowerInvariant()}{(i.draw.Length > 0 ? $", {i.draw}" : "")}{(i.people == null ? "; nobody lives here" : "")}.");
         if (to == world.city) e.cityAt = played;
-        if (temper.climbs)
+        WentAshore(i);
+        bool climbs = temper.climbs;
+        Climbs(ref climbs);
+        if (climbs)
         {
             Pass(Ashore.Hilltop * 60.0, 1.0, "ashore");
+            CameUp(i);
             LookRound(i.peak + BeachEye, $"from the top of {i.name}");
         }
     }

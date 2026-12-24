@@ -1,28 +1,38 @@
 using System;
 using System.Collections.Generic;
 
-// Everything new in one game (-all-new): the parts written behind switches of their own, each switch added to the command line as if it had been typed, so that every part reads it as it always did; -not and a part's name leaves that one out (-all-new -not beach talk), also one of the looks -all-looks turns on (AllLooks), and a switch typed with its own number keeps it. Without -all-new the command line is what was typed.
+// Everything new in one game, the normal game of a player's build since D66 (Started): -not and a part's name leaves that one out, -nothing-new gives the game of before, which the tools that compare ask for; the Editor and the core's tests have the game of before unless -all-new is typed. The parts written behind switches of their own, each switch added to the command line as if it had been typed, so that every part reads it as it always did; -not leaves out several by name (-not beach talk), also one of the sky's and the sea's looks, on with no switch (AllLooks), and a switch typed with its own number keeps it.
 public static class AllNew
 {
-    public const string Flag = "-all-new", Without = "-not";
+    public const string Flag = "-all-new", Without = "-not", Nothing = "-nothing-new";
+
+#if UNITY_5_3_OR_NEWER && !UNITY_EDITOR
+    public const bool TheNormalGame = true;
+#else
+    public const bool TheNormalGame = false;
+#endif
 
     const string WeatherPart = "village-weather";
 
     public static readonly NewPart[] Parts =
     {
-        new("all-looks", "the new looks of the sky and the sea"),
         new("slow-sun", "the slow sun at dusk and dawn"),
         new("beach", "the beach and the shallows"),
         new("cay-made", "the island one wakes on, with the camp somebody left"),
         new("raft-made", "the raft made a home"),
+        new("pulled-up", "a raft heaved up the sand stays, and one left half in the water is found further round the shore"),
+        new("left-safe", "a raft lost off an island washes up on it"),
+        new("sit-together", "time runs by when everybody sits, wherever each one is"),
         new("ship-made", "the crew's ship as a home"),
+        new("ship-on-the-slip", "the crew's ship growing on the city's slip, and her launch"),
         new("home-village-made", "the home village as made"),
         new("trodden-ground", "the ground trodden at each well, fire, door and landing"),
         new("home-planted", "home's hill and woods planted as six places"),
         new("people", "the people"),
         new("talk", "the village speaks when a hand is raised"),
+        new("wind-shadow", "the lee of a high island"),
         new("hand-first", "somebody at the dock raises a hand first and holds it until you raise yours"),
-        new("hand-shown", "the ring shows a mouse button held, until one thing has been carried"),
+        new("hand-shown", "a log is carried where one sees it and goes in from two steps farther, and the raft's empty places stay marked"),
         new("helm-shown", "the steering oar's mark shows how far over it lies, and the oars are shown when the mast is gone"),
         new("sail-tucked", "the raft's sail tucked up at the middle of its foot, so that one sees ahead under it"),
         new("first-squall-warns", "the first squall told by a small gust before it, the light, the hanging sail and a ribbon on the mast"),
@@ -35,17 +45,25 @@ public static class AllNew
         new("new-home", "the new home rising inside the Evening Door"),
         new("near-isle", "the near isle, its village and its twelve people"),
         new("island-plants", "the ordinary islands planted as places of their own"),
+        new("far-sights", "smoke over far villages and cones, birds over far bird mountains"),
+        new("song", "the old song and the great storm's sounds, which nothing in play asks for yet"),
         new("island-homes", "the farmsteads, hamlets and small villages of the ordinary islands lived in"),
+        new("trails-to-views", "trails that lead to a seat with a view, and the view gives away where to go next"),
         new("animals-ashore", "twelve kinds of animal on the planted islands"),
         new("whales", "a whale met half way across"),
         new(WeatherPart, "the villages in all weathers: rain, fog, before a storm, by ear, and nobody through anybody"),
         new("town-nights", "each great city's own night from the sea"),
         new("everybody-aboard", "the village's people carried over the sea in the ship"),
         new("storm-over-home", "the great storm over home and the village after it"),
+        new("somebody-knows", "somebody always knows a shore not walked, and something lies half way"),
+        new("storms-at-home", "an ordinary storm over home every few evenings"),
         new("town-hands", "what hands can do in a town (a town is asked for with -town)"),
         new("deck-voice", "a call heard along the deck of one's own boat"),
         new("legends", "the giant bird's shadow and the tracks that glow"),
         new("dinosaurs", "the island of dinosaurs"),
+        new("ears", "the new sound: the sea, wind, rain and fire from real recordings, each thing as loud as it truly is, and nothing round twice, dulled by walls and woods, with the boat, the towns and the hands heard"),
+        new("many-stars", "the night's stars as unlike as real ones, and the evening star"),
+        new("no-arrow-at-sea", "no arrow on the chart out of sight of the land it knows"),
         new("song-in-pieces", "the old song, kept by people in five cities, and the fire that falls silent"),
     };
 
@@ -62,6 +80,16 @@ public static class AllNew
             if (args[i] == Without)
                 for (int k = i + 1; k < args.Length && args[k].Length > 0 && args[k][0] != '-'; k++) names.Add(FlagOf(args[k]));
         return names;
+    }
+
+    public static string[] Started(string[] typed, bool normal = TheNormalGame)
+    {
+        bool nothing = Typed(typed, Nothing), all = Typed(typed, Flag);
+        if (nothing ? !all : all || !normal) return Given(typed);
+        var words = new List<string>();
+        foreach (string w in typed) if (w != Flag) words.Add(w);
+        if (!nothing) words.Add(Flag);
+        return Given(words.ToArray());
     }
 
     public static string[] Given(string[] typed)
@@ -89,7 +117,7 @@ public static class AllNew
         var on = new List<string>();
         var off = new List<string>();
         foreach (var p in Parts) (Typed(given, p.flag) ? on : off).Add($"{p.what} ({p.flag})");
-        if (on.Count == 0) return null;
+        if (on.Count == 0) return Typed(given, Nothing) ? $"NEW PARTS none: the game of before ({Nothing})" : null;
         string said = $"NEW PARTS on: {string.Join(", ", on)}; off: {(off.Count > 0 ? string.Join(", ", off) : "none")}";
         if (!Typed(given, Flag)) return said;
         var others = LeftOut(given).FindAll(n => Array.FindIndex(Parts, p => p.flag == n) < 0);

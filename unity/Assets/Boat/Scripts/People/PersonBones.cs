@@ -31,8 +31,6 @@ public static class PersonBones
     public static int Toes(int side) => toes[side];
     public static int MiddleFinger(int side) => middles[side];
 
-    public static bool IsFinger(int bone) => bone >= FirstFinger;
-
     public static int SideOf(int finger) => (finger - FirstFinger) % 2;
 
     public static int Of(string name) => System.Array.IndexOf(Names, name);

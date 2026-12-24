@@ -1,0 +1,11 @@
+# name hour place yaw pitch fov weather with near
+# the Evening Door's fall (#1707), its island's middle at 42000, 300, the same in every seed; take them with --game -evening-door-rock
+fall-beach 11.5 xyz:42203,1.7,296 342 10 40 - - -
+fall-beach-morning 7.5 xyz:42203,1.7,296 342 10 40 - - -
+fall-beach-evening 17.5 xyz:42203,1.7,296 342 10 40 - - -
+fall-bay 11.5 xyz:42070,4,360 22 13 52 - - -
+fall-under 11.5 xyz:42146.5,10.2,497 297 39 78 - - -
+fall-behind 11.5 xyz:42139,10.2,518.5 223 5 80 - - -
+fall-behind-evening 17.5 xyz:42139,10.2,518.5 223 5 80 - - -
+fall-bow 16.5 xyz:42112,10,499 65 10 62 - - -
+fall-lip 14 xyz:42100,60,470 37 2 44 - - -

@@ -45,6 +45,10 @@ public sealed class ShipDress
     public string[] keepsakes = Array.ConvertAll(ShipMade.Keepsakes, k => k.gift);
     public bool sailsSet = true, oarsDrawn = true, oarsOut, hammocksSlung, played;
     public float braced;
+    public bool onSlip, unlaid, wedge;
+    public int done, more, only = -1, greyed;
+
+    public bool InsideSeen => stage < ShipStage.DeckAndMasts;
 
     public bool Has(string gift) => age != ShipAge.New && Array.IndexOf(keepsakes, gift) >= 0;
 
@@ -53,7 +57,7 @@ public sealed class ShipDress
     public bool Worn => age != ShipAge.New;
 }
 
-public sealed class ShipPiece
+public sealed class ShipMadePiece
 {
     public readonly string name;
     public readonly KitRecipe recipe;
@@ -62,7 +66,7 @@ public sealed class ShipPiece
     public bool flies;
     public int[] heldBy = Array.Empty<int>();
 
-    public ShipPiece(string name, KitRecipe recipe, int mast = -1, bool turns = false, bool sail = false)
+    public ShipMadePiece(string name, KitRecipe recipe, int mast = -1, bool turns = false, bool sail = false)
     {
         this.name = name;
         this.recipe = recipe;
@@ -119,9 +123,10 @@ public static class ShipMade
 
     public static float Lerp3(float a, float b, float t) => a + (b - a) * t * t * (3f - 2f * t);
 
-    public static List<ShipPiece> Pieces(ShipDress d)
+    public static List<ShipMadePiece> Pieces(ShipDress d)
     {
-        var all = new List<ShipPiece>();
+        if (d.onSlip) return SlipShip.Pieces(d);
+        var all = new List<ShipMadePiece>();
         var hull = new ShipWright("the ship's hull");
         ShipMadeHull.Lay(hull, d);
         if (d.Built(ShipStage.DeckAndMasts))
@@ -130,37 +135,37 @@ public static class ShipMade
             ShipMadeRig.Pole(hull);
         }
         ShipMadeRooms.Doorways(hull.r);
-        all.Add(new ShipPiece(HullPiece, hull.r));
+        all.Add(new ShipMadePiece(HullPiece, hull.r));
         if (!d.Built(ShipStage.DeckAndMasts)) return all;
         var rooms = new ShipWright("the ship's rooms") { Within = true };
         ShipMadeRooms.Lay(rooms, d);
         ShipMadeRooms.Doorways(rooms.r);
-        all.Add(new ShipPiece(RoomsPiece, rooms.r));
+        all.Add(new ShipMadePiece(RoomsPiece, rooms.r));
         var wheel = new ShipWright("the ship's wheel");
         ShipMadeDecks.Wheel(wheel);
-        all.Add(new ShipPiece(WheelPiece, wheel.r));
+        all.Add(new ShipMadePiece(WheelPiece, wheel.r));
         foreach (var (name, heldBy, lay) in ShipMadeRig.Stays())
         {
             var stay = new ShipWright(name);
             lay(stay);
-            all.Add(new ShipPiece(name, stay.r) { heldBy = heldBy });
+            all.Add(new ShipMadePiece(name, stay.r) { heldBy = heldBy });
         }
         foreach (var m in ShipPlan.Masts)
         {
             var pennant = new ShipWright($"the {m.name}'s pennant");
             ShipMadeRig.Pennant(pennant, m);
-            all.Add(new ShipPiece($"pennant {m.index}", pennant.r, m.index) { flies = true });
+            all.Add(new ShipMadePiece($"pennant {m.index}", pennant.r, m.index) { flies = true });
             var mast = new ShipWright($"the {m.name}");
             ShipMadeRig.Standing(mast, d, m);
-            all.Add(new ShipPiece($"mast {m.index}", mast.r, m.index));
+            all.Add(new ShipMadePiece($"mast {m.index}", mast.r, m.index));
             var yards = new ShipWright($"the {m.name}'s yards");
             ShipMadeRig.Yards(yards, d, m);
-            all.Add(new ShipPiece($"yards {m.index}", yards.r, m.index, true));
+            all.Add(new ShipMadePiece($"yards {m.index}", yards.r, m.index, true));
             if (!d.Built(ShipStage.SailsAndName)) continue;
             var sails = new ShipWright($"the {m.name}'s sails");
             if (d.sailsSet) ShipMadeRig.Set(sails, d, m);
             else ShipMadeRig.Furled(sails, d, m);
-            all.Add(new ShipPiece($"sails {m.index}", sails.r, m.index, true, true));
+            all.Add(new ShipMadePiece($"sails {m.index}", sails.r, m.index, true, true));
         }
         return all;
     }

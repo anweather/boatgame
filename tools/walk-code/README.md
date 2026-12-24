@@ -3,7 +3,8 @@
 What it is for, how to write a rule that runs in both, and which do: `docs/work/one-set-of-rules.md`.
 
 ```sh
-node tools/walk-code/serve.mjs [place] [--port 8150] [--quiet]   # the walking page here, on the C# files, with the drawer of numbers
+node tools/walk-code/serve.mjs [place] [--port 8150] [--quiet] [--two]   # the walking page here, on the C# files, with the drawer of numbers; --two: two tabs are two friends
+node tools/walk-code/serve.mjs yard                              # a made yard to try one's own body in: stairs, a table, a quay, a beach, a raft
 node tools/walk-code/make.mjs                                    # the rules the page carries, made again (walk-page/page/rules.js)
 node --test tools/walk-code/*.test.mjs
 ```

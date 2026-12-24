@@ -78,5 +78,5 @@ Shader "Boat/Far Rain"
             ENDHLSL
         }
     }
-    Fallback "Boat/Peak Cap"
+    Fallback "Boat/Far Specks"
 }

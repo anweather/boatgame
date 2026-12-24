@@ -1,15 +1,11 @@
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // A held-out arm points where the player looks, seen by a second player (B444; tools/make/net.mjs <folder> 120 local point), on both copies (-net-test-point): the host lays the raft 70 m off the dock and stands at its landward side, the joiner at its seaward side holds its right arm out at a fin 300 m off and then at white water over a reef 1 km off; each copy logs how far the drawn arm, shoulder to hand, lies off the sign, and the host pictures what it sees.
-public class NetPointTest : MonoBehaviour
+public class NetPointTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-point", go => go.AddComponent<NetPointTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-point", go => go.AddComponent<NetPointTest>());
 
     const float From = 40f, Each = 20f, MeasureAfter = 8f, FinOff = 300f, ReefOff = 1000f, FinTurn = 25f, ReefTurn = -30f, BehindBy = 1.1f, AsideBy = 1.1f;
 
@@ -17,23 +13,7 @@ public class NetPointTest : MonoBehaviour
     int measured = -1, stood = -1;
     Transform fin, reef;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b.IsTheRaft && !b.Stowed) return b;
-        return null;
-    }
-
-    static NetSailor Other()
-    {
-        foreach (var o in NetSailor.All)
-            if (o != null && !o.IsOwner) return o;
-        return null;
-    }
-
-    static Vector3 Seaward() => IslandPlan.Home(Village.Instance.seed) is var home ? new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized : Vector3.forward;
+    static Vector3 Seaward() => RunPlaces.Seaward(Village.Instance.seed);
 
     static Vector3 Off(Boat raft, float turn, float range)
     {
@@ -71,7 +51,7 @@ public class NetPointTest : MonoBehaviour
         using var cost = Cost.Of("NetPointTest.Update");
         var s = Sailor.Mine;
         var raft = Raft();
-        if (Net == null || !Net.IsListening || s == null || raft == null || Village.Instance == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        if (!InSession || s == null || raft == null || Village.Instance == null || HostAlone) return;
         bool host = Net.IsServer;
         var sea = Seaward();
         if (host && !laid && GameClock.Time > 12f)
@@ -85,7 +65,7 @@ public class NetPointTest : MonoBehaviour
             boarded = true;
             var side = Vector3.Cross(Vector3.up, sea);
             s.Board(raft, raft.transform.position + (host ? -sea * 0.8f + side * 0.5f : sea * 0.8f));
-            Debug.Log("NET POINT the " + (host ? "host" : "joiner") + " stands at the raft's " + (host ? "landward" : "seaward") + " side");
+            Debug.Log("NET POINT the " + Named(host) + " stands at the raft's " + (host ? "landward" : "seaward") + " side");
         }
         if (fin == null)
         {
@@ -119,6 +99,11 @@ public class NetPointTest : MonoBehaviour
             }
             else s.TestFree(null);
         }
+        Measure(s, host, t, phase, target);
+    }
+
+    void Measure(Sailor s, bool host, float t, int phase, Vector3 target)
+    {
         int moment = phase * 3 + (int)((t - phase * Each - MeasureAfter) / 3f);
         if (phase < 0 || phase > 1 || t - phase * Each < MeasureAfter || moment >= phase * 3 + 3 || measured >= moment) return;
         var robot = host ? Other()?.Robot : s.Robot;
@@ -130,7 +115,7 @@ public class NetPointTest : MonoBehaviour
         var toSign = target - shoulder;
         float yawOff = Mathf.DeltaAngle(Mathf.Atan2(toSign.x, toSign.z) * Mathf.Rad2Deg, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg);
         float pitchOff = Mathf.Atan2(way.y, new Vector2(way.x, way.z).magnitude) * Mathf.Rad2Deg - Mathf.Atan2(toSign.y, new Vector2(toSign.x, toSign.z).magnitude) * Mathf.Rad2Deg;
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET POINT {0} sees the joiner's arm at {1} {2:0} m off: off the sign by yaw {3:0.00}, pitch {4:0.00} degrees", host ? "host" : "joiner", what, toSign.magnitude, yawOff, pitchOff));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET POINT {0} sees the joiner's arm at {1} {2:0} m off: off the sign by yaw {3:0.00}, pitch {4:0.00} degrees", Named(host), what, toSign.magnitude, yawOff, pitchOff));
         if (!host || moment % 3 != 0) return;
         var cam = Camera.main;
         if (cam != null)
@@ -139,18 +124,10 @@ public class NetPointTest : MonoBehaviour
             var hp = cam.WorldToScreenPoint(robot.HandAt(1));
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET POINT host's screen {0}x{1}: the sign at ({2:0}, {3:0}) ahead {4}, the joiner's hand at ({5:0}, {6:0})", Screen.width, Screen.height, sp.x, Screen.height - sp.y, sp.z > 0f, hp.x, Screen.height - hp.y));
         }
-        var film = Film();
         string name = "helm-sees-the-crewmate-point-at-" + (phase == 0 ? "a-fin-300m" : "a-reef-1km");
-        if (film != null) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(film, name + ".png"));
-        Debug.Log("NET POINT a picture: " + name + (film != null ? "" : " (no film folder)"));
+        RunFilm.Take(name + ".png");
+        Debug.Log("NET POINT a picture: " + name + RunFilm.NoFolder);
     }
 
     static Vector3 Between(Vector3 eye, Vector3 a, Vector3 b) => eye + (a - eye).normalized + (b - eye).normalized;
-
-    static string Film()
-    {
-        var args = CommandLine.Given;
-        int i = System.Array.IndexOf(args, "-net-film");
-        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
-    }
 }

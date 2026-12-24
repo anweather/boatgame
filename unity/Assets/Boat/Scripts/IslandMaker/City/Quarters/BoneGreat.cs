@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -50,7 +49,7 @@ public static class BoneGreat
             for (int side = -1; side <= 1; side += 2)
             {
                 float past = 2.6f + 1.8f * U(seed, i * 2 + side, 9011);
-                BoneSkin.Rib(r, BoneParts.RibLine(mid, z + side * 0.42f, hump, side, 0f, past, 0f, 9), 0.92f, 0.32f, seed + i * 2 + side, i % 5 == 3 ? BoneSkin.Grey : i % 4 == 1 ? BoneSkin.Honey : BoneSkin.Ivory, 0.1f, 9, 18);
+                BoneSkin.Rib(r, BoneHumps.RibLine(mid, z + side * 0.42f, hump, side, 0f, past, 0f, 9), 0.92f, 0.32f, seed + i * 2 + side, i % 5 == 3 ? BoneSkin.Grey : i % 4 == 1 ? BoneSkin.Honey : BoneSkin.Ivory, 0.1f, 9, 18);
                 BoneSkin.Drum(r, new Vector3(mid + side * hump.half, -0.5f, z + side * 0.42f), 3f, 1.7f, seed + i * 3 + side, i % 3 == 0 ? BoneSkin.Moss : BoneSkin.Grey);
             }
             crown.Add(new Vector3(mid, hump.rise + 0.9f, z));
@@ -90,7 +89,7 @@ public static class BoneGreat
                 foreach (bool back in new[] { false, true })
                     new Grown(r) { shown = GrownShown.Whole }.Sheet(3, 6, (k, j) => new Vector3(mid + side * half * 0.82f + (k / 3f - 0.5f) * 1.5f, y - 0.1f - 1.15f * j, z + 0.12f * Mathf.Sin(k * 2.1f + j * 0.8f)), (k, j) => j == 4 || k == 1 && j is > 0 and < 4 ? BoneSkin.Ivory : BoneSkin.Ochre, false, back);
         }
-        HallFloor(r, b, mid, seed);
+        HallFloor(r, mid, seed);
         Ear(r, new Vector3(mid, 0f, HallZ(Pairs - 1) - 1.5f), seed);
         r.Door(mid, 8f, 6f, HallFirst);
         r.canopies.Add(new KitCanopy(new Vector3(mid, 16f, b.deep * 0.35f), 11f));
@@ -105,7 +104,7 @@ public static class BoneGreat
         foreach (float s in new[] { -0.36f, 0.36f }) BoneSkin.Drum(r, at + by * new Vector3(s * length, -0.06f, 0f), 0.42f, 0.42f, seed + 3);
     }
 
-    static void HallFloor(KitRecipe r, SettlementBuilding b, float mid, int seed)
+    static void HallFloor(KitRecipe r, float mid, int seed)
     {
         for (int i = 0; i < 26; i++) BoneSkin.Paver(r, new Vector3(mid, -0.01f, 2.2f + 2.45f * i), 0f, 2.1f, 1.9f, 0.7f, seed + i * 3);
         foreach (int side in new[] { -1, 1 })
@@ -140,7 +139,7 @@ public static class BoneGreat
                 BoneSkin.Drum(r, new Vector3(mid + 1.25f * Mathf.Cos(a), -0.05f, z + 1.25f * Mathf.Sin(a)), 0.62f, 0.55f, seed + i * 11 + k, k % 3 == 0 ? CityLooks.Soot : null);
             }
             BoneParts.Slab(r, CityLooks.Soot, new Vector3(mid, 0.1f, z), new Vector3(1.7f, 0.2f, 1.7f), Quaternion.Euler(0f, 30f, 0f));
-            BoneHomes.Flame(r, new Vector3(mid, 0.2f, z), 1.25f, seed + i);
+            BoneHomeThings.Flame(r, new Vector3(mid, 0.2f, z), 1.25f, seed + i);
             BoneSkin.Smoke(r, new Vector3(mid, 24f + 4f * (i % 2), z), 0.5f);
         }
     }
@@ -200,7 +199,7 @@ public static class BoneGreat
 
     public static void Skull(KitRecipe r, SettlementBuilding b)
     {
-        BoneHomes.Set(r, new Vector3(0f, 0f, -Beak), 0f, p => SkullOf(p, b.wide * 0.5f, b.seed), false);
+        BoneHomeThings.Set(r, new Vector3(0f, 0f, -Beak), 0f, p => SkullOf(p, b.wide * 0.5f, b.seed), false);
         r.Door(b.wide * 0.5f, 5f, 4f, 0f);
         r.Block(SolidShape.Dome, BoneSkin.Ivory, new Vector3(1f, 0f, 0f), new Vector3(b.wide - 1f, 15f, b.deep - 1f));
     }
@@ -241,7 +240,7 @@ public static class BoneGreat
             var eye = SkullAt(mid, EyeZ + 0.5f, side > 0 ? EyeA : Mathf.PI - EyeA, 1.1f);
             BoneSkin.Drum(r, eye - Vector3.up * 1.3f, 1.35f, 0.5f, seed + side, BoneSkin.Grey);
             BoneSkin.Rib(r, new[] { new Vector3(eye.x - side * 1.4f, Gallery, eye.z + 0.4f), eye - Vector3.up * 1.15f }, 0.2f, 0.16f, seed, BoneSkin.Grey, 0f, 6, 3);
-            BoneHomes.Flame(r, eye - Vector3.up * 0.85f, 1.15f, seed + side);
+            BoneHomeThings.Flame(r, eye - Vector3.up * 0.85f, 1.15f, seed + side);
             r.Glow(SolidShape.Round, CityLooks.HomeFlameHigh, eye + new Vector3(0f, 0.05f, -0.1f), new Vector3(1.9f, 1.9f, 1.9f), Quaternion.identity);
             r.Glow(SolidShape.Dome, CityLooks.Glow, eye + Vector3.down * 0.2f, new Vector3(1.5f, 1.7f, 1.5f), Quaternion.identity);
             BoneSkin.Rib(r, new[] { new Vector3(mid + side * 8.9f, 0.3f, 18.5f), new Vector3(mid + side * 9.6f, 0.9f, 15f), new Vector3(mid + side * 8.2f, 0.5f, 10.5f), new Vector3(mid + side * 6.2f, -0.5f, 6f), new Vector3(mid + side * 4.4f, -1.5f, 2f), new Vector3(mid + side * 3.2f, -2.6f, -1.6f) }, 0.72f, 0.36f, seed + 5 + side, BoneSkin.Ivory, 0.2f, 9, 16);
@@ -296,9 +295,9 @@ public static class BoneGreat
         }
         Bench(r, new Vector3(mid, Gallery, 18.6f), 0f, 3.2f, seed);
         foreach (int s in new[] { -1, 1 }) Bench(r, new Vector3(mid + s * 5.2f, 0f, 17.6f), 90f - s * 30f, 2.6f, seed + s);
-        BoneHomes.Set(r, new Vector3(mid + 2.9f, 0f, 21.6f), 200f, p => BoneHomes.Hearth(p, seed, true), false);
-        BoneHomes.Set(r, new Vector3(mid - 6.3f, 0f, 18.4f), 70f, p => BoneHomes.Work(p, "tallies", seed), false);
-        BoneHomes.Set(r, new Vector3(mid + 7f, 0f, 18.6f), -80f, p => BoneHomes.Work(p, "chart", seed), false);
+        BoneHomeThings.Set(r, new Vector3(mid + 2.9f, 0f, 21.6f), 200f, p => BoneHomeThings.Hearth(p, seed, true), false);
+        BoneHomeThings.Set(r, new Vector3(mid - 6.3f, 0f, 18.4f), 70f, p => BoneHomeWork.Work(p, "tallies", seed), false);
+        BoneHomeThings.Set(r, new Vector3(mid + 7f, 0f, 18.6f), -80f, p => BoneHomeWork.Work(p, "chart", seed), false);
         BoneParts.Slab(r, BoneSkin.Ochre, new Vector3(mid - 1.2f, 0.03f, 21.4f), new Vector3(2.4f, 0.03f, 7f), Quaternion.Euler(0f, 3f, 0f), KitPart.Floor);
         for (int i = 0; i < 6; i++) BoneSkin.Lamp(r, new Vector3(mid + (i % 2 == 0 ? -3.2f : 3.2f), 13.4f, 17.2f + 1.7f * i), i % 3 == 0 ? 4.2f : 7.6f, seed + i, 1.7f, false, 0.6f);
         for (int i = 0; i < 5; i++) BoneSkin.Lamp(r, new Vector3(mid + 4.6f * KitNoise.Hash(seed, i, 9041) * (0.3f + 0.13f * i), 5.2f + 0.2f * i, 3.5f + 2f * i), 0.9f, seed + i, 1.5f, false, 0.5f);

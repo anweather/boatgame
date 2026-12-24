@@ -71,7 +71,7 @@ public static class IceBreaks
 
     public static float JagAt(in Bite b, float x)
     {
-        float u = x / (3f * IceWall.FineStep);
+        float u = x / (3f * IceStrip.FineStep);
         int i = Mathf.FloorToInt(u);
         float f = u - i;
         f = f * f * (3f - 2f * f);
@@ -93,7 +93,7 @@ public static class IceBreaks
 
     public static float Face(int seed, float x, double world, IReadOnlyList<Bite> active) => IceWall.FaceZ(seed, x) + Dent(x, world, active);
 
-    public static Bite OfCalving(int seed, in IceCalving.Calving c) => new Bite { x = c.x, width = c.width, depth = c.thick, at = c.at, id = -1 - (int)((((long)c.stretch * 1000003L) ^ c.k) & 0x3fffffff) };
+    public static Bite OfCalving(in IceCalving.Calving c) => new Bite { x = c.x, width = c.width, depth = c.thick, at = c.at, id = -1 - (int)((((long)c.stretch * 1000003L) ^ c.k) & 0x3fffffff) };
 
     public static void Active(int seed, float x, float reach, double world, List<Bite> into)
     {
@@ -110,7 +110,7 @@ public static class IceBreaks
         IceCalving.Near(seed, x, reach, world - back + IceCalving.Lasts, world + IceCalving.CracksFor, calvings);
         for (int i = 0; i < calvings.Count; i++)
         {
-            var b = OfCalving(seed, calvings[i]);
+            var b = OfCalving(calvings[i]);
             if (DepthAt(b, world) <= 0f) continue;
             into.Add(b);
         }

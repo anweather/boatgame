@@ -10,8 +10,6 @@ public sealed class HandoverEase
 
     public bool Easing => left > 0f || offset.sqrMagnitude > Gone * Gone;
 
-    public Vector3 Offset => offset;
-
     public void Begin(Vector3 shown, Vector3 goingThen)
     {
         lastRaw = shown - offset;

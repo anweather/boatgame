@@ -2,61 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The test ground (C143, the user 2026-12-08, "cities from the ground up"; made organic the same day, its gullies, col and crags reshaped 2026-12-09): a hand-shaped height map 400 m square, no seed, where one quarter is made right before a whole city. A flat stretch in the south that rolls gently, a hillside rising from it past a small break of slope at its foot to two summits with a col between, the ground falling past the crest; its broad hollows gather the rain, and gullies are cut where the water gathers, deeper and wider the more ground drains to them, so they branch, join and differ in size, the small ones soaking away before the foot (Erosion: the flow traced over the filled hill, its catchments counted); crags of hard rock stand on it as faces several metres high with bare slabs on their tops, a bench behind and talus below, where no gully starts; a knoll or two, and a river bend along the hill's foot whose width wanders, cut steep on the outside of its bend with a shingle bar on the inside; every number below is chosen by hand and every unevenness is a fixed hash of the place, never a seed. Metres, x east and z north from its south-west corner; past its edges the ground goes on in its own broad shape, its gullies folded back and forth from the edge and its river running on.
-public enum TestSurface { Grass, Earth, Bed, Mud, Shingle, Rock }
-
-public readonly struct TestRiverPoint
-{
-    public readonly float from, side, along, bend, half;
-
-    public TestRiverPoint(float from, float side, float along, float bend, float half)
-    {
-        this.from = from;
-        this.side = side;
-        this.along = along;
-        this.bend = bend;
-        this.half = half;
-    }
-
-    public float Outside => -side * bend;
-    public float PastEdge => from - half;
-}
-
-public readonly struct TestLook
-{
-    public readonly float bed, mud, shingle, earth, lush, seeding, rock, snow, sand;
-
-    public TestLook(float bed, float mud, float shingle, float earth, float lush, float seeding = 0f, float rock = 0f, float snow = 0f, float sand = 0f)
-    {
-        this.seeding = seeding;
-        this.bed = bed;
-        this.mud = mud;
-        this.shingle = shingle;
-        this.earth = earth;
-        this.lush = lush;
-        this.rock = rock;
-        this.snow = snow;
-        this.sand = sand;
-    }
-
-    public float Grass => Mathf.Max(0f, 1f - bed - mud - shingle - earth - rock - snow - sand);
-
-    public TestSurface Most
-    {
-        get
-        {
-            var most = TestSurface.Grass;
-            float w = Grass;
-            if (bed > w) { most = TestSurface.Bed; w = bed; }
-            if (mud > w) { most = TestSurface.Mud; w = mud; }
-            if (shingle > w) { most = TestSurface.Shingle; w = shingle; }
-            if (earth > w) { most = TestSurface.Earth; w = earth; }
-            if (rock > w) most = TestSurface.Rock;
-            return most;
-        }
-    }
-}
-
-public static class TestGround
+public static partial class TestGround
 {
     public const float Size = 400f, Flat = 2.5f, Water = 1f;
     public const float RiverHalf = 9f, NarrowestHalf = 7f, WidestHalf = 11f, RiverDepth = 2.5f, Thalweg = 0.45f, Ragged = 0.6f;
@@ -91,7 +37,6 @@ public static class TestGround
         (new Vector2(78f, 342f), 44f, 13f),
         (new Vector2(300f, 335f), 42f, 13f),
     };
-
 
     public const float FallFrom = 410f, FallKnee = 25f, FallSlope = 0.18f, FallMost = 32f, RidgeAt = 398f, RidgeWide = 22f, RidgeRise = 6f;
 
@@ -129,10 +74,10 @@ public static class TestGround
     const float Cell = 16f, CellsFrom = -500f;
     const int Cells = 88;
 
-    static readonly Vector2[] riverLine = Curve(River, RiverSteps);
-    static readonly float[] riverAlong = AlongOf(riverLine);
+    static readonly Vector2[] riverLine = GroundLines.Curve(River, RiverSteps);
+    static readonly float[] riverAlong = GroundLines.AlongOf(riverLine);
     static readonly float[] riverBend = BendOf(riverLine);
-    static readonly int[][] riverCells = CellsOf(riverLine);
+    static readonly int[][] riverCells = GroundLines.CellsOf(riverLine, RiverReach, Cell, CellsFrom, Cells);
 
     public static Vector2[] RiverLine => riverLine;
 
@@ -153,33 +98,6 @@ public static class TestGround
         return Flat + rise * up + Bumps(Summits, p) + Ridge(z) - Beyond(z) + Bumps(Knolls, p) + Crag(x, z) + Rolled(x, z, up) + Hollowed(x, z, up);
     }
 
-    public static float Rock01(float x, float z)
-    {
-        float most = 0f;
-        for (int c = 0; c < Crags.Length; c++)
-        {
-            var (_, high, lip, back) = CragAt(c, x, z);
-            if (high <= 0f) continue;
-            float slabs = CragRim * Mathf.Clamp01(0.6f + 1.4f * Noise(x / 4f, z / 4f, 175) + 0.6f * Noise(x / 1.6f, z / 1.6f, 176));
-            float bare = Ease(Mathf.Clamp01((lip + CragLedge * 1.4f + CragFace * 0.8f) / 0.6f)) * (1f - Ease(Mathf.Clamp01((lip - CragFace * 0.55f - slabs) / 0.5f)));
-            most = Mathf.Max(most, Mathf.Clamp01(bare * Mathf.Clamp01(high / 2.5f)));
-        }
-        return most;
-    }
-
-    public static float Scree01(float x, float z)
-    {
-        float most = 0f;
-        for (int c = 0; c < Crags.Length; c++)
-        {
-            var (across, high, lip, _) = CragAt(c, x, z);
-            if (high <= 0f || lip > 0f) continue;
-            float reach = 1.2f * high * (0.7f + 0.5f * Mathf.Clamp01(0.5f + Noise(across / 6f, c, 177)));
-            most = Mathf.Max(most, (1f - Ease(Mathf.Clamp01((-lip - CragFace * 0.5f) / reach))) * Mathf.Clamp01(high / 3f));
-        }
-        return most;
-    }
-
     public static float GullyStrength(float x, float z) => 0.45f + 0.55f * Patch(x, z, 55f, 161);
 
     public static float Rainy(float x, float z) => 0.6f + 0.4f * Patch(x, z, 75f, 171);
@@ -197,7 +115,7 @@ public static class TestGround
         z = Folded(z);
         float gx = x / ErodeCell, gz = (z - ErodeFrom) / ErodeCell;
         if (gz <= 0f) return 0f;
-        var cut = Erosion.Cut;
+        var cut = TestGroundRain.Cut;
         int i = Mathf.Min(Mathf.FloorToInt(gx), ErodeWide - 2), j = Mathf.Min(Mathf.FloorToInt(gz), ErodeLong - 2);
         float fx = Mathf.Clamp01(gx - i), fz = Mathf.Clamp01(gz - j);
         int k = j * ErodeWide + i;
@@ -376,68 +294,6 @@ public static class TestGround
         return sum;
     }
 
-    static float Crag(float x, float z)
-    {
-        float sum = 0f;
-        for (int c = 0; c < Crags.Length; c++)
-        {
-            var (across, high, lip, back) = CragAt(c, x, z);
-            var (_, half, most, _) = Crags[c];
-            float behind = Mathf.Max(back, 0f);
-            float narrows = half * (1f - 0.5f * Mathf.Clamp01(behind / (2.5f * CragBench)));
-            float bench = most * (1f - Ease(Mathf.Clamp01((Mathf.Abs(across) / narrows - 0.4f) / 0.6f)));
-            float lipped = Mathf.Exp(-behind / CragLip);
-            float ledge = CragLedge * (0.6f + 0.8f * (0.5f + 0.5f * Noise(across / 5f, c, 191)));
-            float tier = 0.35f + 0.3f * (0.5f + 0.5f * Noise(across / 11f, c, 192));
-            float face = tier * Ease(Mathf.Clamp01((lip + ledge) / CragFace + 0.5f)) + (1f - tier) * Ease(Mathf.Clamp01(lip / CragFace + 0.5f));
-            float top = high * lipped + bench * (Mathf.Exp(-behind / CragBench) - lipped);
-            float talus = 0.22f * high * Mathf.Exp(-Mathf.Max(-back, 0f) / (0.9f * most));
-            sum += face * Mathf.Max(top, 0f) + (1f - face) * talus;
-        }
-        return sum;
-    }
-
-    static (float across, float high, float lip, float back) CragAt(int c, float x, float z)
-    {
-        var (at, half, high, facing) = Crags[c];
-        float a = facing * Mathf.Deg2Rad;
-        var down = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
-        var side = new Vector2(down.y, -down.x);
-        var rel = new Vector2(x, z) - at;
-        float s = Vector2.Dot(rel, side), d = -Vector2.Dot(rel, down);
-        if (Mathf.Abs(s) > half * 1.5f || d < -3f * high - 10f || d > CragBench * 6f) return (s, 0f, d, d);
-        float ends = 1f - Ease(Mathf.Clamp01((Mathf.Abs(s) / half - 0.55f + 0.2f * Noise(s / 9f, c, 181)) / 0.45f));
-        float tall = high * ends * (0.75f + 0.4f * (0.5f + 0.5f * Noise(s / 8f, c, 183)));
-        float bow = 0.012f * s * s / half;
-        float joint = Mathf.Floor(s / CragJoint + 0.6f * Noise(d / 6f, c, 188));
-        float jag = 2.2f * Noise(s / 7f, c, 185) + 0.9f * Noise(s / 2.6f, c, 186) + 0.35f * Noise(s / 0.9f, d / 1.5f, 187) + 1.1f * Hash((int)joint, c, 189);
-        return (s, Mathf.Max(0f, tall), d + bow + jag, d + bow);
-    }
-
-    static float RockNear(float x, float z)
-    {
-        float most = 0f;
-        for (int c = 0; c < Crags.Length; c++)
-        {
-            var (across, _, _, back) = CragAt(c, x, z);
-            var (_, half, high, _) = Crags[c];
-            float reach = back < 0f ? -back / (3.5f * high) : back / (2.5f * CragBench);
-            float along = 1f - Ease(Mathf.Clamp01((Mathf.Abs(across) / half - 0.9f) / 0.4f));
-            most = Mathf.Max(most, (1f - Ease(Mathf.Clamp01(reach))) * along);
-        }
-        return most;
-    }
-
-    static float Ridge(float z) => RidgeRise * Mathf.Exp(-Sq((z - RidgeAt) / RidgeWide));
-
-    static float Beyond(float z)
-    {
-        float u = z - FallFrom;
-        if (u <= -FallKnee) return 0f;
-        float fall = FallSlope * (u < FallKnee ? (u + FallKnee) * (u + FallKnee) / (4f * FallKnee) : u);
-        return FallMost * (1f - Mathf.Exp(-fall / FallMost));
-    }
-
     static float Sq(float v) => v * v;
 
     static float Hollowed(float x, float z, float up)
@@ -466,7 +322,7 @@ public static class TestGround
         return sum * (1f + 1.2f * up);
     }
 
-    static float Ease(float t) => t * t * (3f - 2f * t);
+    internal static float Ease(float t) => t * t * (3f - 2f * t);
 
     static float Along(Vector2[] points, float x)
     {
@@ -475,32 +331,6 @@ public static class TestGround
             if (x <= points[i].x)
                 return Mathf.Lerp(points[i - 1].y, points[i].y, Ease((x - points[i - 1].x) / (points[i].x - points[i - 1].x)));
         return points[points.Length - 1].y;
-    }
-
-    static Vector2[] Curve(Vector2[] points, int steps)
-    {
-        var line = new List<Vector2>();
-        for (int i = 0; i < points.Length - 1; i++)
-        {
-            var p0 = points[Mathf.Max(0, i - 1)];
-            var p1 = points[i];
-            var p2 = points[i + 1];
-            var p3 = points[Mathf.Min(points.Length - 1, i + 2)];
-            for (int s = 0; s < steps; s++)
-            {
-                float t = s / (float)steps, t2 = t * t, t3 = t2 * t;
-                line.Add(0.5f * (2f * p1 + (p2 - p0) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (3f * p1 - p0 - 3f * p2 + p3) * t3));
-            }
-        }
-        line.Add(points[points.Length - 1]);
-        return line.ToArray();
-    }
-
-    static float[] AlongOf(Vector2[] line)
-    {
-        var along = new float[line.Length];
-        for (int i = 1; i < line.Length; i++) along[i] = along[i - 1] + Vector2.Distance(line[i - 1], line[i]);
-        return along;
     }
 
     static float[] BendOf(Vector2[] line)
@@ -526,232 +356,5 @@ public static class TestGround
         }
         for (int i = 0; i < n; i++) bend[i] /= most;
         return bend;
-    }
-
-    static int[][] CellsOf(Vector2[] line)
-    {
-        var cells = new int[Cells * Cells][];
-        float pad = RiverReach + Cell * 0.75f;
-        for (int j = 0; j < Cells; j++)
-            for (int i = 0; i < Cells; i++)
-            {
-                var middle = new Vector2(CellsFrom + (i + 0.5f) * Cell, CellsFrom + (j + 0.5f) * Cell);
-                var near = new List<int>();
-                for (int s = 0; s < line.Length - 1; s++)
-                {
-                    var ab = line[s + 1] - line[s];
-                    float t = Mathf.Clamp01(Vector2.Dot(middle - line[s], ab) / ab.sqrMagnitude);
-                    if (Vector2.Distance(middle, line[s] + ab * t) <= pad) near.Add(s);
-                }
-                cells[j * Cells + i] = near.ToArray();
-            }
-        return cells;
-    }
-
-    static class Erosion
-    {
-        public static readonly float[] Cut = Rained();
-
-        const int Passes = 5, Smoothing = 2;
-        const float HeadArea = 60f, TrunkArea = 2500f, NarrowHalf = 1.2f, WideHalf = 5.5f, Rough = 2.6f, Shallowest = 0.12f;
-        const int Straighten = 4;
-        const float SoaksFrom = 0.06f, SoaksSmall = 0.4f, SoaksRun = 0.15f;
-
-        static float[] Rained()
-        {
-            int w = ErodeWide, l = ErodeLong, n = w * l;
-            var ground = new float[n];
-            var rain = new float[n];
-            var most = new float[n];
-            var up = new float[n];
-            var stop = new bool[n];
-            for (int j = 0; j < l; j++)
-                for (int i = 0; i < w; i++)
-                {
-                    float x = i * ErodeCell, z = ErodeFrom + j * ErodeCell;
-                    int k = j * w + i;
-                    up[k] = Up(x, z);
-                    ground[k] = Shaped(x, z) + Rough * (Noise(x / 38f, z / 38f, 313) + 0.6f * Noise(x / 15f, z / 15f, 311) + 0.15f * Noise(x / 4.5f, z / 4.5f, 312));
-                    rain[k] = up[k] < 0.04f ? 0f : Rainy(x, z);
-                    stop[k] = FromRiver(x, z) < RiverHalf + PlainBank;
-                    most[k] = MostCut * GullyStrength(x, z) * Ease(Mathf.Clamp01((up[k] - 0.03f) / 0.25f)) * (1f - Mathf.Clamp01(Rock01(x, z) * 1.5f + RockNear(x, z))) * (1f - Ease(Mathf.Clamp01((z - FallFrom + 8f) / 10f)));
-                }
-            var cut = new float[n];
-            var order = new int[n];
-            var keys = new float[n];
-            var area = new float[n];
-            var to = new int[n];
-            var from = new int[n];
-            var filled = new float[n];
-            for (int pass = 0; pass < Passes; pass++)
-            {
-                for (int k = 0; k < n; k++) filled[k] = ground[k] + cut[k];
-                Fill(filled, stop, w, l);
-                for (int k = 0; k < n; k++)
-                {
-                    order[k] = k;
-                    keys[k] = -filled[k];
-                    area[k] = rain[k];
-                    from[k] = -1;
-                }
-                System.Array.Sort(keys, order);
-                foreach (int k in order)
-                {
-                    to[k] = stop[k] ? -1 : Lowest(filled, w, l, k);
-                    if (to[k] < 0) continue;
-                    area[to[k]] += area[k];
-                    if (from[to[k]] < 0 || area[k] > area[from[to[k]]]) from[to[k]] = k;
-                }
-                var next = new float[n];
-                for (int k = 0; k < n; k++)
-                {
-                    if (area[k] < HeadArea || most[k] <= 0f) continue;
-                    float grown = Mathf.Clamp01(Mathf.Log(area[k] / HeadArea) / Mathf.Log(TrunkArea / HeadArea));
-                    float depth = most[k] * (Shallowest + (1f - Shallowest) * Mathf.Pow(grown, 1.3f)) * Ease(Mathf.Clamp01((up[k] - SoaksFrom - SoaksSmall * (1f - grown)) / SoaksRun));
-                    float half = Mathf.Lerp(NarrowHalf, WideHalf, grown);
-                    float sx = k % w, sz = k / w;
-                    int count = 1, a = k, b = k;
-                    for (int step = 0; step < Straighten; step++)
-                    {
-                        if (to[a] >= 0) { a = to[a]; sx += a % w; sz += a / w; count++; }
-                        if (from[b] >= 0) { b = from[b]; sx += b % w; sz += b / w; count++; }
-                    }
-                    Splat(next, w, l, sx / count, sz / count, depth, half, 0.65f + 0.35f * (1f - grown));
-                }
-                cut = next;
-            }
-            Blur(cut, w, l, Smoothing);
-            for (int k = 0; k < cut.Length; k++)
-            {
-                int j = k / w;
-                cut[k] *= Mathf.Clamp01(j / 8f) * Mathf.Clamp01((l - 1 - j) / 4f);
-            }
-            return cut;
-        }
-
-        static int Lowest(float[] h, int w, int l, int k)
-        {
-            int i = k % w, j = k / w, best = -1;
-            float here = h[k], steepest = 0f;
-            for (int dj = -1; dj <= 1; dj++)
-                for (int di = -1; di <= 1; di++)
-                {
-                    if (di == 0 && dj == 0) continue;
-                    int ni = i + di, nj = j + dj;
-                    if (ni < 0 || nj < 0 || ni >= w || nj >= l) continue;
-                    int m = nj * w + ni;
-                    float drop = (here - h[m]) / (di != 0 && dj != 0 ? 1.4142f : 1f);
-                    if (drop > steepest) { steepest = drop; best = m; }
-                }
-            return best;
-        }
-
-        static void Splat(float[] into, int w, int l, float x, float z, float depth, float half, float walls)
-        {
-            int reach = Mathf.CeilToInt(half), i = Mathf.RoundToInt(x), j = Mathf.RoundToInt(z);
-            for (int dj = -reach; dj <= reach; dj++)
-                for (int di = -reach; di <= reach; di++)
-                {
-                    int ni = i + di, nj = j + dj;
-                    if (ni < 0 || nj < 0 || ni >= w || nj >= l) continue;
-                    float r = Mathf.Sqrt((ni - x) * (ni - x) + (nj - z) * (nj - z)) / half;
-                    if (r >= 1f) continue;
-                    float v = -depth * Ease(Mathf.Clamp01((1f - r) / walls));
-                    int m = nj * w + ni;
-                    if (v < into[m]) into[m] = v;
-                }
-        }
-
-        static void Fill(float[] h, bool[] stop, int w, int l)
-        {
-            int n = w * l;
-            var done = new bool[n];
-            var heap = new Heap(n);
-            for (int k = 0; k < n; k++)
-            {
-                int i = k % w, j = k / w;
-                if (!stop[k] && i > 0 && j > 0 && i < w - 1 && j < l - 1) continue;
-                done[k] = true;
-                heap.Push(h[k], k);
-            }
-            while (heap.Count > 0)
-            {
-                int k = heap.Pop();
-                int i = k % w, j = k / w;
-                for (int dj = -1; dj <= 1; dj++)
-                    for (int di = -1; di <= 1; di++)
-                    {
-                        int ni = i + di, nj = j + dj;
-                        if (ni < 0 || nj < 0 || ni >= w || nj >= l) continue;
-                        int m = nj * w + ni;
-                        if (done[m]) continue;
-                        done[m] = true;
-                        h[m] = Mathf.Max(h[m], h[k] + 1e-3f);
-                        heap.Push(h[m], m);
-                    }
-            }
-        }
-
-        sealed class Heap
-        {
-            readonly float[] keys;
-            readonly int[] items;
-            public int Count;
-
-            public Heap(int size)
-            {
-                keys = new float[size];
-                items = new int[size];
-            }
-
-            public void Push(float key, int item)
-            {
-                int c = Count++;
-                while (c > 0)
-                {
-                    int p = (c - 1) / 2;
-                    if (keys[p] <= key) break;
-                    keys[c] = keys[p];
-                    items[c] = items[p];
-                    c = p;
-                }
-                keys[c] = key;
-                items[c] = item;
-            }
-
-            public int Pop()
-            {
-                int top = items[0];
-                float key = keys[--Count];
-                int item = items[Count], c = 0;
-                while (true)
-                {
-                    int a = 2 * c + 1;
-                    if (a >= Count) break;
-                    if (a + 1 < Count && keys[a + 1] < keys[a]) a++;
-                    if (keys[a] >= key) break;
-                    keys[c] = keys[a];
-                    items[c] = items[a];
-                    c = a;
-                }
-                keys[c] = key;
-                items[c] = item;
-                return top;
-            }
-        }
-
-        static void Blur(float[] f, int w, int l, int passes)
-        {
-            var t = new float[f.Length];
-            for (int p = 0; p < passes; p++)
-            {
-                for (int j = 0; j < l; j++)
-                    for (int i = 0; i < w; i++)
-                        t[j * w + i] = (f[j * w + Mathf.Max(0, i - 1)] + 2f * f[j * w + i] + f[j * w + Mathf.Min(w - 1, i + 1)]) * 0.25f;
-                for (int j = 0; j < l; j++)
-                    for (int i = 0; i < w; i++)
-                        f[j * w + i] = (t[Mathf.Max(0, j - 1) * w + i] + 2f * t[j * w + i] + t[Mathf.Min(l - 1, j + 1) * w + i]) * 0.25f;
-            }
-        }
     }
 }

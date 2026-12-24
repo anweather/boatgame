@@ -53,7 +53,7 @@ public static class FjordIslandTool
         Console.WriteLine($"land {land * FjordIsland.GridStep * FjordIsland.GridStep / 1e6f:0.00} km2, highest {highest:0} m");
         var lane = island.LaneInIsland();
         Console.WriteLine($"the lane: {FjordIsland.Length(lane):0} m from the open sea to the slip's foot; least depth in the fjord {island.LaneLeast(true):0.0} m, in the river {island.LaneLeast(false):0.0} m; landing at the village's slip: {island.LandsAtTheSlip()}");
-        var landings = IslandCheck.Landings(island.Height, island.GroundAt, island.Reach);
+        var landings = IslandCheck.Landings(island.Height, p => FjordCovers.GroundAt(island, p), island.Reach);
         Console.WriteLine($"the island's own landings from the open sea: {landings.Count} ({string.Join(", ", landings.ConvertAll(l => $"{l.bearing:0} degrees over {l.arc:0}"))})");
         foreach (var (z, wide, west, east) in island.InletWidths()) Console.WriteLine($"the inlet at z {z:0}: water {wide:0} m wide, walls {west:0} and {east:0} m");
         foreach (var v in island.valleys) Console.WriteLine($"a valley {v.length:0} m from ({v.line[0].x:0}, {v.line[0].y:0}) to ({v.lip.x:0}, {v.lip.y:0}), {2f * v.half:0} m across, its cirque's floor {v.headFloor:0} m, its mouth's {v.mouthFloor:0} m{(v.falls ? ", hanging" : "")}");
@@ -72,7 +72,7 @@ public static class FjordIslandTool
         }
         Console.WriteLine($"skerries: {skerries.Count}; by the coast's distance 0-150 m {bands[0]}, 150-300 {bands[1]}, 300-450 {bands[2]}, over 450 {bands[3]}; under 200 m2 {sizes[0]}, 200-1000 {sizes[1]}, 1000-5000 {sizes[2]}, over 5000 {sizes[3]}; along the grain {alongSum / Mathf.Max(1, skerries.Count):0} m to {acrossSum / Mathf.Max(1, skerries.Count):0} m across on average");
         var skyline = island.Skyline(island.SkylineEyeAt, island.site.ToIsland(FjordIsland.SiteMiddle), FjordIsland.SkylineField, 360, out var tops);
-        var peaks = FjordIsland.Peaks(skyline, tops, FjordIsland.PeakStands);
+        var peaks = FjordSurvey.Peaks(skyline, tops, FjordIsland.PeakStands);
         Console.WriteLine($"the skyline from {FjordIsland.SkylineOff / 1000f:0} km off the main mouth: {peaks.Count} peaks standing {FjordIsland.PeakStands:0.0} degrees or more over the cols either side ({string.Join(", ", peaks.ConvertAll(p => $"{p.height:0} m, {p.stands:0.0} degrees"))})");
         Console.WriteLine($"the second inlet: mouth ({island.secondMouth.x:0}, {island.secondMouth.y:0}) in the site's frame, heading {Mathf.Atan2(island.secondWay.x, island.secondWay.y) * Mathf.Rad2Deg:0} degrees, {island.secondLength:0} m long");
     }
@@ -125,7 +125,7 @@ public static class FjordIslandTool
                     keeps[j * count + i] = island.site.Outside(s) <= 0f;
                     covers[j * count + i] = keeps[j * count + i] ? FjordGround.Cover(s.x, s.y) : Look(island, heights, count, step, i, j, s);
                     float y = heights[j * count + i];
-                    if (!keeps[j * count + i] && y < 0f && y > -FjordIsland.Breaks) foams[j * count + i] = island.Breaking(s, y);
+                    if (!keeps[j * count + i] && y < 0f && y > -FjordCovers.Breaks) foams[j * count + i] = FjordCovers.Breaking(island, s, y);
                 }
             });
             seconds = (float)timer.Elapsed.TotalSeconds;
@@ -139,14 +139,14 @@ public static class FjordIslandTool
             float slope = Mathf.Sqrt(dx * dx + dz * dz);
             int r = Mathf.Max(1, Mathf.RoundToInt(6f / step));
             float hollow = (H(i + r, j) + H(i - r, j) + H(i, j + r) + H(i, j - r)) * 0.25f - y;
-            return island.CoverOf(s, y, slope, hollow);
+            return FjordCovers.CoverOf(island, s, y, slope, hollow);
         }
 
         public float At(Vector2 p)
         {
             float gx = (p.x - from) / step - 0.5f, gz = (p.y - from) / step - 0.5f;
             int i = Mathf.FloorToInt(gx), j = Mathf.FloorToInt(gz);
-            if (i < 0 || j < 0 || i >= n - 1 || j >= n - 1) return FjordIsland.ShelfFloor;
+            if (i < 0 || j < 0 || i >= n - 1 || j >= n - 1) return FjordSea.ShelfFloor;
             float fx = gx - i, fz = gz - j;
             return Mathf.Lerp(Mathf.Lerp(h[j * n + i], h[j * n + i + 1], fx), Mathf.Lerp(h[(j + 1) * n + i], h[(j + 1) * n + i + 1], fx), fz);
         }
@@ -359,7 +359,7 @@ public static class FjordIslandTool
     static void PanoramaSecond(FjordIsland island, Map map, string path)
     {
         var from = island.secondMouth - island.secondWay * SecondOff;
-        Panorama(map, path, island.site.ToIsland(from), island.site.ToIsland(island.SecondAt(420f)), 62f, 0.56f, 5000f, $"{SecondOff:0} m off the second inlet's mouth, looking up it");
+        Panorama(map, path, island.site.ToIsland(from), island.site.ToIsland(FjordSecondInlet.SecondAt(island, 420f)), 62f, 0.56f, 5000f, $"{SecondOff:0} m off the second inlet's mouth, looking up it");
     }
 
     static void Panorama(Map map, string path, Vector2 from, Vector2 toward, float field, float horizonRow, float far, string what)
@@ -525,7 +525,7 @@ public static class FjordIslandTool
                 string by = "";
                 foreach (var (seed, placed, lanes, planned) in all)
                 {
-                    float c = FjordIsland.Clearance(placed, lanes, planned, at, reach, out string what);
+                    float c = FjordSurvey.Clearance(placed, lanes, planned, at, reach, out string what);
                     if (c < clear)
                     {
                         clear = c;

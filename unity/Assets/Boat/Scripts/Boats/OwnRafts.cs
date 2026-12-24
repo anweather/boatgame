@@ -49,7 +49,65 @@ public class OwnRafts : MonoBehaviour
             Book.Set(i, key);
             Debug.Log($"OWN RAFT {i + 1} cast off from the berth by {key}: theirs");
         }
+        if (RaftAshore.On && Shared.Keeper) LostRaft();
     }
+
+    readonly RaftAshore ashore = new();
+
+    void LostRaft()
+    {
+        Boat raft = null;
+        bool afloat = false;
+        foreach (var b in Every<Boat>.All)
+        {
+            if (b == null || b.Stowed) continue;
+            afloat |= b.Crew.Count > 0;
+            if (b.IsTheRaft && !b.remote) raft = b;
+        }
+        var me = Crews.Here;
+        if (raft == null || me == null || raft.LashedTo != null || raft.Lashing.Lashed.Count > 0 || BoatRope.RopedTo(raft) != null) return;
+        var at = raft.transform.position;
+        float nearest = float.MaxValue;
+        var ear = me.transform.position;
+        bool swims = me.Swimming;
+        void From(Vector3 feet)
+        {
+            float d = new Vector2(feet.x - at.x, feet.z - at.z).magnitude;
+            if (d >= nearest) return;
+            nearest = d;
+            ear = feet;
+        }
+        From(me.transform.position);
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner)
+            {
+                From(c.Feet);
+                swims |= c.InWater;
+            }
+        bool leftAlone = !afloat && !swims && raft.Afloat.TiedTo == null && !raft.Anchor.Holding && !raft.OnSand.Still && GroundAt(new Vector2(at.x, at.z)) < -RaftAshore.DeepUnder;
+        if (!ashore.Step(leftAlone, nearest, GameClock.Step)) return;
+        int seed = Islands.Instance != null ? Islands.Instance.seed : 1;
+        IslandPlan.Near(seed, new Vector2(ear.x, ear.z), 50f, near);
+        var island = IslandPlan.GroundUnder(near, p => p, new Vector2(ear.x, ear.z));
+        if (island == null || RaftAshore.Where(island, new Vector2(at.x, at.z), raft.design.depth, TakenBy(raft)) is not { } lies) return;
+        var turned = Quaternion.LookRotation(new Vector3(lies.inland.x, lies.slope, lies.inland.y), Vector3.up);
+        raft.Gear.TakeInAnchors();
+        raft.SetSails(0f);
+        raft.Body.position = lies.at;
+        raft.Body.rotation = turned;
+        raft.transform.SetPositionAndRotation(lies.at, turned);
+        raft.Sharing.Jump(lies.at, turned);
+        raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
+        raft.Afloat.Jumped();
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "RAFT lost off ({0:0}, {1:0}) washed up at ({2:0.0}, {3:0.0})", at.x, at.z, lies.at.x, lies.at.z));
+    }
+
+    System.Func<Vector2, bool> TakenBy(Boat raft) => spot =>
+    {
+        foreach (var b in Every<Boat>.All)
+            if (b != raft && !b.Stowed && (new Vector2(b.transform.position.x, b.transform.position.z) - spot).magnitude < RaftAshore.Clear) return true;
+        return false;
+    };
 
     static string KeyOfCrew(ICrew c) => c is IShared n ? n.Key : MyKey;
 
@@ -354,7 +412,7 @@ public class OwnRafts : MonoBehaviour
             if (r == null || r.Stowed) continue;
             list.Add(new SaveGame.OwnRaft { owner = Book.OwnerOf(i) ?? "", raft = i, at = r.transform.position, turn = r.transform.rotation, tiedTo = PostNumber(r.Afloat.TiedTo), tieLength = r.Afloat.TieLength, water = r.Bilge != null ? r.Bilge.Water : 0f,
                 cloth = (int)r.Rig.Cloth, mastBroken = r.Rig.NeedsAMast, sailSet = r.Sail != null ? r.Sail.set : 0f, sheet = r.Sail != null ? r.Sail.sheet : 0f, rudder = r.Rudder != null ? r.Rudder.set : 0f,
-                anchorOut = r.Anchor != null && !r.Gear.ConeOnLine ? r.Anchor.Out : 0f, anchorStone = r.Anchor != null ? r.Anchor.Stone : Vector3.zero, anchorOnBed = r.Anchor != null && r.Anchor.OnBed });
+                anchorOut = r.Anchor != null && !r.Gear.ConeOnLine ? r.Anchor.Out : 0f, anchorStone = r.Anchor != null ? r.Anchor.Stone : Vector3.zero, anchorOnBed = r.Anchor != null && r.Anchor.OnBed, sand = r.OnSand.Told });
         }
         return list;
     }
@@ -366,8 +424,9 @@ public class OwnRafts : MonoBehaviour
         save.shipLaid = ship != null && !ship.Stowed;
         save.shipStory = Story != null ? Story.Text : "";
         if (!save.shipLaid) return;
-        save.shipAt = ship.transform.position;
-        save.shipTurn = ship.transform.rotation;
+        bool goingDown = ship.Afloat.Carried != null && Story != null && Story.Launched;
+        save.shipAt = goingDown ? Story.RestsAt : ship.transform.position;
+        save.shipTurn = goingDown ? Quaternion.Euler(0f, Story.RestsTurn, 0f) : ship.transform.rotation;
         save.shipSets.Clear();
         save.shipSheets.Clear();
         for (int m = 0; m < ship.MastCount; m++)
@@ -453,6 +512,7 @@ public class OwnRafts : MonoBehaviour
                 if (owner != o.owner) Debug.Log($"OWN RAFT {o.raft + 1} saved as {(string.IsNullOrEmpty(o.owner) ? "no one's" : o.owner + "'s")}: now {(owner == null ? "no one's, for the bell to bring" : owner + "'s")}");
                 Book.Set(o.raft, owner);
                 Lay(rafts[o.raft], o.at, o.turn);
+                rafts[o.raft].OnSand.LayAsSaved(o.sand, o.at, o.turn);
                 var r = rafts[o.raft];
                 r.Afloat.Flood(o.water);
                 r.Afloat.ShowTie(o.tiedTo == TiedToHerMooring ? null : PostNumbered(o.tiedTo), o.tieLength);

@@ -1,7 +1,6 @@
-using Unity.Netcode;
 using UnityEngine;
 
-public class NetFarTest : MonoBehaviour
+public class NetFarTest : NetRun
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
@@ -24,7 +23,7 @@ public class NetFarTest : MonoBehaviour
         {
             float took = now - cpuFrom;
             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "NET FAR CPU {0} {1}: {2:0.0} ms a frame, the process {3:0}% of one core, raft run {4}",
-                host ? "host" : "joiner", laid || settled ? "apart" : "together", 1000f * took / Mathf.Max(1, GameClock.Frame - framesFrom), 100.0 * (process - processFrom) / took, Raft() is { remote: false } ? "here" : "elsewhere"));
+                Named(host), laid || settled ? "apart" : "together", 1000f * took / Mathf.Max(1, GameClock.Frame - framesFrom), 100.0 * (process - processFrom) / took, Raft() is { remote: false } ? "here" : "elsewhere"));
         }
         if (float.IsNaN(cpuFrom) || now - cpuFrom >= (float)Every)
         {
@@ -34,8 +33,6 @@ public class NetFarTest : MonoBehaviour
         }
     }
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
@@ -44,13 +41,6 @@ public class NetFarTest : MonoBehaviour
         var go = new GameObject("Net far test");
         DontDestroyOnLoad(go);
         go.AddComponent<NetFarTest>().swap = System.Array.IndexOf(args, "-net-test-far-swap") >= 0;
-    }
-
-    static Boat Raft()
-    {
-        foreach (var b in Every<Boat>.All)
-            if (b.IsTheRaft && !b.Stowed) return b;
-        return null;
     }
 
     void Lay(Boat raft)
@@ -74,7 +64,7 @@ public class NetFarTest : MonoBehaviour
         using var cost = Cost.Of("NetFarTest.Update");
         var s = Sailor.Mine;
         var raft = Raft();
-        if (Net == null || !Net.IsListening || s == null || raft == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        if (!InSession || s == null || raft == null || HostAlone) return;
         bool host = Net.IsServer;
         bool stormy = host == swap;
         LogCpu(host);
@@ -91,8 +81,8 @@ public class NetFarTest : MonoBehaviour
         {
             settled = true;
             if (stormy) s.TestTake(Grip.Tiller, Vector2.zero);
-            else if (Village.Instance != null) s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
-            Debug.Log($"NET FAR {(host ? "host" : "joiner")} {(stormy ? "holds on aboard in the storm" : "stands on the village's dock")}");
+            else if (Village.Instance != null) s.Strand(RunPlaces.OnTheDock, 0f);
+            Debug.Log($"NET FAR {Named(host)} {(stormy ? "holds on aboard in the storm" : "stands on the village's dock")}");
             nextLog = System.Math.Ceiling(GameClock.World / Every) * Every;
         }
         if (!settled || double.IsNaN(nextLog) || GameClock.World < nextLog || GameClock.World > Target + Measured + 1.0) return;
@@ -113,6 +103,6 @@ public class NetFarTest : MonoBehaviour
         float water = sea != null ? sea.HeightAt(p) : 0f;
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
             "NET FAR {0} world={1:0.0} raft={2:0.00},{3:0.00},{4:0.00} tilt={5:0.0} water={6:0.00} hsRaft={7:0.00} hsHere={8:0.00} rough={9:0.00} stormAtRaft={10:0.00} eye={11:0},{12:0} aboard={13} remote={14}",
-            host ? "host" : "joiner", GameClock.World, p.x, p.y, p.z, tilt, water, bank * rough, bank, rough, storm, eye.x, eye.z, s.Aboard ? 1 : 0, raft.remote ? 1 : 0));
+            Named(host), GameClock.World, p.x, p.y, p.z, tilt, water, bank * rough, bank, rough, storm, eye.x, eye.z, s.Aboard ? 1 : 0, raft.remote ? 1 : 0));
     }
 }

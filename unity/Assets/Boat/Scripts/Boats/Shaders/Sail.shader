@@ -58,6 +58,7 @@ Shader "Boat/Sail"
             #pragma target 3.0
             #pragma vertex KitForwardVertex
             #pragma fragment SailForwardFragment
+            #pragma multi_compile_fragment _ AIR_LOOKS
 
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS

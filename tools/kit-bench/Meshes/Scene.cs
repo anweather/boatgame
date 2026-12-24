@@ -64,7 +64,7 @@ public sealed class Scene : IScene
         public float[] seconds = { 0f };
         public string[] rooms = Array.Empty<string>();
         public float cut = float.NaN, rock, time = float.NaN;
-        public bool water = true, hovers, thin, trodden, afar;
+        public bool water = true, shade, hovers, thin, trodden, afar;
         public string trade;
         public HomeStorm storm = HomeStorm.Calm;
         public HomeVillageAlive lived;
@@ -102,7 +102,7 @@ public sealed class Scene : IScene
 
     public readonly List<(KitStorey room, Func<Vector3, Vector3> world, Quaternion turn, int building)> storeys = new();
     readonly List<(KitRecipe recipe, SettlementBuilding h, Vector3 corner, Quaternion turn)> made = new();
-    readonly Ask ask;
+    public readonly Ask ask;
 
     public Vector3 In(Vector3 p)
     {

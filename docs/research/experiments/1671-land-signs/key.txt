@@ -1,0 +1,22 @@
+horizons-8:
+1 standing cloud
+2 nothing
+3 standing cloud
+4 standing cloud and smoke
+5 nothing
+6 lagoon's green
+7 smoke
+8 nothing
+9 nothing
+10 nothing
+horizons-9:
+1 nothing
+2 standing cloud
+3 standing cloud and smoke
+4 smoke
+5 nothing
+6 standing cloud
+7 nothing
+8 nothing
+9 nothing
+10 lagoon's green

@@ -55,7 +55,7 @@ public class OldRaftTests
     [Test]
     public void TheRaftThePlayerAndTheirThingsGoWithTheForestIsland([Values(false, true)] bool everythingNew)
     {
-        var world = new IslandWorld(new IslandOptions(eveningDoor: everythingNew, cayMade: everythingNew));
+        var world = new IslandWorld(new IslandOptions(cayMade: everythingNew));
         var save = Loaded(world, out var old);
         var forest = world.Forest(Seed);
         OnDryGround("the player who saved at the spring", forest, save.standing);
@@ -73,7 +73,7 @@ public class OldRaftTests
     [Test]
     public void WhatWasAtHomeIsAtHome([Values(false, true)] bool everythingNew)
     {
-        var world = new IslandWorld(new IslandOptions(eveningDoor: everythingNew, cayMade: everythingNew));
+        var world = new IslandWorld(new IslandOptions(cayMade: everythingNew));
         var save = Loaded(world, out var old);
         Assert.AreEqual(old.ownRafts[0].at, save.ownRafts[0].at, "the raft tied at the dock is where she was tied");
         Assert.AreEqual(0, save.ownRafts[0].tiedTo);

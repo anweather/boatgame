@@ -17,6 +17,8 @@ public static class SeaFacesFilled
         SeaFaces.Fill(new HullsFace(), new CrewFace(), islands);
         SkyFaces.Fill(new SeaFace());
         FarFaces.Fill(islands);
+        FarFaces.StormAt = place => SkyInScene.Handed.Here ? SkyInScene.Handed.WeatherAt(place).storm : 0f;
+        FarFaces.HourAt = place => SkyInScene.Handed.Here ? SkyInScene.Handed.HourAt(GameClock.World, place) : 12f;
         SkyFaces.MistSee = IceWall.See;
         IceFaces.WeatherClock = () => Pace.WeatherNow;
         IceFaces.SeaHeight = () => theSea.InScene != null ? theSea.InScene.Waves.SignificantHeight : 0.6f;

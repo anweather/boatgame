@@ -1,4 +1,4 @@
-// The sea's own light at night (SeaGlow.cs, -sea-glow, off by default): where the water is torn at this moment (a breaking crest, the
+// The sea's own light at night (SeaGlow.cs, -sea-glow, on since D65): where the water is torn at this moment (a breaking crest, the
 // surf's front, a hull's, an oar's or a swimmer's stir) it shines blue, a little toward green, and is dark again within about a second.
 // The light is made of points: near the eye single sparks that flash and go out, clustered in shreds along the tear, further off their
 // mean. Fresh foam is lit by it from below and the water round it takes a deep blue halo. It is added to the water's own colour alone:
@@ -6,8 +6,6 @@
 // sign of the night to come.
 #ifndef BOAT_SEA_GLOW_INCLUDED
 #define BOAT_SEA_GLOW_INCLUDED
-
-float4 _SeaGlow;
 
 static const half3 GlowHot = half3(0.13, 0.7, 1.0), GlowBlue = half3(0.012, 0.27, 0.95), GlowDeep = half3(0.004, 0.1, 0.42);
 static const half3 StainAbsorbs = half3(0.06, 0.34, 0.5), StainScatters = half3(0.024, 0.0085, 0.004);

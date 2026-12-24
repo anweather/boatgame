@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { cpus } from 'node:os';
 import path from 'node:path';
 import { root, unityDir } from '../lib/machine.mjs';
-import { assembliesOf, callFor, needsOf, scriptingOf, wantedOf } from '../lib/offline.mjs';
+import { assembliesOf, callFor, needsOf, scriptingOf, wantedOf, likestOf } from '../lib/offline.mjs';
 
 const usage = `node tools/make/compile-offline.mjs [--tests | --build] [--only Boat.Land,Boat.Asks] [--library <a clone's unity folder>] [--gently]
     this clone's or worktree's C#, compiled with no Editor: the errors, then how many assemblies compile; exits 1 on an error
@@ -53,7 +53,7 @@ const dotnet = path.join(scripting, 'NetCoreRuntime', process.platform === 'win3
 const hash = (parts) => { const h = createHash('sha1'); for (const p of parts) h.update(p); return h.digest('hex'); };
 
 function compile(name) {
-  const a = all.get(name), call = callFor(a, linesOf(calls.get(name) ?? plainest), all, { out: slashed(out), sources: slashed(assets) });
+  const a = all.get(name), call = callFor(a, linesOf(calls.get(name) ?? calls.get(likestOf(a, all, calls.keys())) ?? plainest), all, { out: slashed(out), sources: slashed(assets) });
   const rsp = path.join(out, `${name}.rsp`), stamp = path.join(out, `${name}.stamp`), dll = path.join(out, `${name}.dll`);
   const key = hash([call.join('\n'), ...a.sources.map((s) => readFileSync(path.join(assets, s))), ...needsOf(a, all).filter((n) => n !== 'Boat.Analyzers').map((n) => readFileSync(path.join(out, `${n}.ref.dll`)))]);
   if (existsSync(dll) && existsSync(stamp) && readFileSync(stamp, 'utf8') === key) return Promise.resolve({ name, code: 0, kept: true, errors: [] });

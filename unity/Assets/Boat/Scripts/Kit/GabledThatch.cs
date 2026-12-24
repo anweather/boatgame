@@ -174,7 +174,7 @@ public sealed class GabledThatch
                         g.Quad(grid[k, i], grid[k, i + 1], grid[k + 1, i + 1], grid[k + 1, i], n, Straw(Shade(xa, i, k), row), Straw(Shade(xa, i, k + 1), row));
                     if (c > 0 && !l.turf && lips[i] + lips[i + 1] > 2f * LipBare) g.Quad(lipped[i], lipped[i + 1], lows[i + 1], lows[i], outward, Straw(Mathf.Min(Shade(xa, i, 0) + LipLighter, StrawColumns - 1), row), Straw(Mathf.Min(Shade(xa, i, 0) + LipLighter, StrawColumns - 1), row));
                 }
-                if (c == 0) g.Eave(l, side, columns, Xi, lows, down, outward, row, cs, tone);
+                if (c == 0) g.Eave(l, columns, Xi, lows, down, outward, row, cs, tone);
                 else if (!l.turf)
                 {
                     float every = StrandEvery * (1f + 0.2f * c);
@@ -196,7 +196,7 @@ public sealed class GabledThatch
                 }
                 if (l.turf && !(l.lawn && c > 0 && c < courses - 1)) g.Blades(l, side, c, x0, x1, top, At, down, outward, row, cs);
             }
-            g.Verges(l, side, x0, x1, slope, At, down, outward, row, salt);
+            g.Verges(l, x0, x1, slope, At, down, row, salt);
         }
         return g;
     }
@@ -208,7 +208,7 @@ public sealed class GabledThatch
 
     static int SodShade(float x, int k, int cs, int tone) => Mathf.Clamp(tone + Mathf.RoundToInt(0.7f * KitNoise.Noise(x / SodTuft, 3.7f + k, cs + 1589)), 0, StrawColumns - 1);
 
-    void Eave(Laid l, int side, int columns, System.Func<int, float> xi, Vector3[] lows, Vector3 down, Vector3 outward, int row, int cs, int tone)
+    void Eave(Laid l, int columns, System.Func<int, float> xi, Vector3[] lows, Vector3 down, Vector3 outward, int row, int cs, int tone)
     {
         var profile = l.turf ? TurfButt : StrawButt;
         float soffit = l.eave / Mathf.Cos(l.Pitch) - 0.03f;
@@ -289,7 +289,7 @@ public sealed class GabledThatch
         }
     }
 
-    void Verges(Laid l, int side, float x0, float x1, float slope, System.Func<float, float, float, Vector3> at, Vector3 down, Vector3 outward, int row, int salt)
+    void Verges(Laid l, float x0, float x1, float slope, System.Func<float, float, float, Vector3> at, Vector3 down, int row, int salt)
     {
         int courses = l.Courses;
         foreach (float end in new[] { x0, x1 })

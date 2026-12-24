@@ -10,9 +10,9 @@ public class IslandRocksTests
 
     static readonly string[] Kept =
     {
-        "home: 4978 rocks outcrop 0 boulder 4574 scree 244 stone 160 column 0 block 0; 921840 points, 340992 far; rocks 97d45e77b99bcf1b points 4c7145c74eb3d08c normals 05771e24c98f64c4 colours 5d38997fca644465 tris f77ae2eb03571fc5 far 52a5df37dec6bad4 824b5e2ba0150eb0 ca8a77143bfe4325 14ebb6b8e98bd625",
+        "home: 4978 rocks outcrop 0 boulder 4574 scree 244 stone 160 column 0 block 0; 921840 points, 340992 far; rocks 97d45e77b99bcf1b points 4c7145c74eb3d08c normals 8006cbf528fc3dd1 colours 5d38997fca644465 tris f77ae2eb03571fc5 far 52a5df37dec6bad4 a77d7a94d45ca0fb ca8a77143bfe4325 14ebb6b8e98bd625",
         "wreck: 0 rocks outcrop 0 boulder 0 scree 0 stone 0 column 0 block 0; 0 points, 0 far; rocks cbf29ce484222325 points cbf29ce484222325 normals cbf29ce484222325 colours cbf29ce484222325 tris cbf29ce484222325 far cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325",
-        "forest: 2631 rocks outcrop 153 boulder 545 scree 559 stone 47 column 608 block 719; 311022 points, 86214 far; rocks f74e78eb0ff78d34 points 9e58a69be27ea501 normals e7bd0d8da8d1bd06 colours 71ecf70c11bfeec1 tris d5dc9da198024548 far 64d0165f10d2b095 6c9c90b2c1a74ab0 ca09235154a1fb91 1a100994b9f20ad4",
+        "forest: 2631 rocks outcrop 153 boulder 545 scree 559 stone 47 column 608 block 719; 311022 points, 86214 far; rocks f74e78eb0ff78d34 points 9e58a69be27ea501 normals 21491eca1dd162cd colours 71ecf70c11bfeec1 tris d5dc9da198024548 far 64d0165f10d2b095 f3e563a320b80657 ca09235154a1fb91 1a100994b9f20ad4",
     };
 
     public static string[] Table()

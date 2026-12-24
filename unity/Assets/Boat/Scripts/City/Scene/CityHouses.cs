@@ -104,13 +104,6 @@ public static class CityHouses
 
     public const string WholeLevel = "Whole", PlainLevel = "Plain", BlockLevel = "Block";
 
-    public static void Tile(Transform all, HouseTile t)
-    {
-        var tile = Child(all, "Tile");
-        var whole = KitDrawn.Draw(tile, WholeLevel, t.whole, false).GetComponentsInChildren<Renderer>();
-        Lods(tile, whole, One(KitDrawn.Paletted(tile, PlainLevel, t.plain)), One(KitDrawn.Paletted(tile, BlockLevel, t.block)));
-    }
-
     public static Renderer[] One(Renderer r) => r == null ? null : new[] { r };
 
     public static void Lods(Transform tile, Renderer[] whole, Renderer[] plain, Renderer[] block)
@@ -118,38 +111,6 @@ public static class CityHouses
         var lod = tile.GetComponent<LODGroup>();
         if (lod == null) lod = tile.gameObject.AddComponent<LODGroup>();
         KitLevels.Set(lod, new[] { whole, plain, block }, new[] { StandIns.CityWhole, StandIns.CityPlain, StandIns.CityBlockTo });
-    }
-
-    public static void WalkedInto(Transform all, KitMesh walkedInto)
-    {
-        if (walkedInto.Triangles <= 0) return;
-        foreach (var r in KitDrawn.Draw(all, "Open buildings, solid", walkedInto, true).GetComponentsInChildren<Renderer>())
-            r.enabled = false;
-    }
-
-    public static void Blocks(Transform root, CityPlan plan, CityBlocks blocks, Tiled tiled = null)
-    {
-        tiled ??= TilesOf(blocks);
-        thinned = tiled.thinned;
-        var houses = Houses(root);
-        Plain(houses, plan, blocks);
-        if (blocks.kits.Count > 0)
-        {
-            var all = Child(houses, "Buildings from their recipes");
-            foreach (var t in tiled.tiles)
-            {
-                Tile(all, t);
-                WalkedInto(all, t.walkedInto);
-            }
-        }
-        Solid(houses, blocks);
-    }
-
-    public static void Solid(Transform houses, CityBlocks blocks)
-    {
-        var solid = Solids(houses);
-        foreach (var (k, boxes) in blocks.held) Shell(solid, blocks, k, boxes);
-        foreach (var b in blocks.blocks) Block(solid, b);
     }
 
     public static Transform Solids(Transform houses) => Child(houses, "Buildings, solid");
@@ -348,14 +309,5 @@ public static class CityHouses
     {
         var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         if (lettered != null) lettered.SetTexture("_BaseMap", font.material.mainTexture);
-    }
-
-    public static int Signs(Transform root, CityPlan plan, System.Func<Vector2, float> ground, Material letters, List<SignAt> spots = null)
-    {
-        spots ??= SignSpots(plan, ground);
-        var signs = SignsRoot(root);
-        foreach (var s in spots) Sign(signs, s, letters);
-        SignsLettered();
-        return spots.Count;
     }
 }

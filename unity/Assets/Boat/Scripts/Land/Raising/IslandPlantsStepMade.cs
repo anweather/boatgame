@@ -39,7 +39,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
         var rock = island.Of<BrokenCliffsStep.Made>().rock;
         g.wild = plan.planted.wild?.Invoke(solid, rock != null ? p => rock.Changed(p.x, p.y) : null);
         g.wild?.Clear(plan.planted);
-        g.planting = IslandPlanting.Lay(plan.planted, plan.made, island.heights, island.n, island.step, plan.half, solid);
+        g.planting = IslandPlanting.Kept(plan, island.heights, island.n, island.step, solid);
         BrokenCliffsStep.Seat(island, g.planting);
         if (JoinedRock.GorgeIn(rock) is { } gorge) GorgeGrowth.Grow(gorge, g.planting.pieces);
         g.wild?.Grown(g.planting.pieces, g.planting.Height);

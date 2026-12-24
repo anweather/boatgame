@@ -543,7 +543,7 @@ public static class ChalkThings
         }
     }
 
-    public static void Sign(KitRecipe r, Vector3 wall, string trade, int seed, float size = 1f)
+    public static void Sign(KitRecipe r, Vector3 wall, string trade, float size = 1f)
     {
         r.Begin(KitPart.Panel, Dark);
         var out_ = wall + new Vector3(0f, 0f, -1.15f * size);
@@ -573,7 +573,7 @@ public static class ChalkThings
         }
     }
 
-    public static void Doorstep(KitRecipe r, SettlementBuilding h, ChalkHole door, int seed)
+    public static void Doorstep(KitRecipe r, SettlementBuilding h, int seed)
     {
         float x = h.wide - 0.55f;
         switch (h.household.use)

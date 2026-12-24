@@ -18,7 +18,9 @@ public sealed class AboardShown : VillagePeople
     double world;
     float hour;
     int line, evening, sung = -1;
-    double lastSway = double.NaN;
+    double lastSway = double.NaN, heardTo = double.MaxValue;
+    readonly List<HeardThing> heard = new();
+    readonly float[] trod = new float[CarryPlan.People];
 
     static AboardInPlay Now => AboardInPlay.Instance;
 
@@ -101,6 +103,7 @@ public sealed class AboardShown : VillagePeople
         if (ship.there) alive.MakeRoom(told, ship, crew, local, dt);
         hidden.Clear();
         Sound(told);
+        Hear(told);
     }
 
     protected override LiveNow Stands(int person, LiveNow n)
@@ -109,6 +112,7 @@ public sealed class AboardShown : VillagePeople
         n = alive.Now(person, told, ship, Now.Ground, world, hour, line, evening);
         if (!n.seen) return n;
         stand[person] = n.at;
+        Wades(person, n);
         mouths[person] = n.at + n.Turned * Vector3.up * (n.act.Seated ? n.seat + 0.75f : n.act.posture is Posture.Stand or Posture.Go ? alive.life.people[person].frame.height * VillageLife.EyeHigh : 0.8f);
         Now.Stand = stand;
         var eye = Camera.main;
@@ -127,6 +131,35 @@ public sealed class AboardShown : VillagePeople
         for (int i = 0; i < CarryPlan.People; i++)
             if (!hidden.Contains(i) && alive.Lies(i, told, ship, Now.Ground, world, out var thing, out var at, out var turn)) drawn.Lies(thing, at, turn);
         if (alive.SailSpread(told, ship, world, out var spread, out var lies)) drawn.Lies(PersonThing.SailSpread, spread, lies);
+    }
+
+    void Wades(int person, in LiveNow n)
+    {
+        float was = trod[person];
+        trod[person] = n.actTime;
+        if (Now.Told.people[person].where != CarriedAt.Landing || Camera.main is not { } eye) return;
+        float deep = Now.Ground.sea - Now.Ground.height(new Vector2(n.at.x, n.at.z));
+        if (AboardHeard.Wades(n, was, deep)) HeardHere.Play(AboardHeard.Wading(person, n, deep), eye.transform.position);
+    }
+
+    void Hear(PeopleCarried told)
+    {
+        double from = heardTo;
+        heardTo = world;
+        if (Camera.main is not { } eye || !ship.there) return;
+        var ear = eye.transform.position;
+        var way = Now.Ground.toTheGangway;
+        if (way != null && way.Length > 0) AboardHeard.Plank(told, way[way.Length - 1], ship.World(AboardAlive.Head(Now.Ground.gangwaySide)), from, world, heard);
+        HeardHere.Play(heard, Vector3.zero, ear);
+        AboardHeard.Asleep(told, from, world, heard);
+        if (CityBoats.Ship is { } hers && hers.Anchor != null && hers.Anchor.Holding) AboardHeard.Cable(AboardHeard.Bow, hers.Body.linearVelocity.magnitude, from, world, heard);
+        foreach (var h in heard)
+        {
+            var there = h;
+            there.at = ship.World(h.at);
+            HeardHere.Play(there, ear);
+        }
+        heard.Clear();
     }
 
     void Sound(PeopleCarried told)

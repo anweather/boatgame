@@ -4,7 +4,7 @@ using UnityEngine;
 // The talks of the village as one machine shows them (#1567), from nothing but what the host sent (TalkSent): who has stopped (LivePause: a walker slows to a stand and goes on after), turned to the player, does what with body and face while a line is out and between lines, how loud their mouth is by the murmur's own beats, whose voice is to begin, and the words for the one player they are said to; somebody who nods to a look or calls a warning without being talked to does it where they are and in the middle of what they do. Somebody at a work that cannot stop (a pot, fish on the fire, the loom, anything done sitting) keeps their hands at it the whole talk and turns only the head, while fruit, a broom or a hammer waits; somebody laden stands with their load, their feet together; a sleeper hums and sleeps on. Who asks something from their own hand, or pays for it, holds the hand out open while the talk lasts, whatever they were at.
 public sealed class TalkShown
 {
-    public const float TurnRate = 200f, Changes = 0.45f, GlanceLeast = 1.7f, WayShare = 0.45f;
+    public const float TurnRate = 200f, Changes = 0.45f, GlanceLeast = 1.7f, WayShare = 0.45f, LooksThere = 0.8f;
     public const string HoldingOut = "holding it out";
     const int Phases = 24;
 
@@ -18,6 +18,7 @@ public sealed class TalkShown
         public bool read;
         public Vector2? toward;
         public SpecialMoment moment;
+        public bool shows;
     }
 
     public sealed class Voiced
@@ -110,9 +111,10 @@ public sealed class TalkShown
         if (line == null) return;
         var beats = Murmur.Said(line);
         o.before = o.said;
-        o.said = new Spoken { person = s.person, to = s.to, line = line, beats = beats, mouth = TalkHum.Mouthed(beats), from = t, seconds = Murmur.Seconds(beats), read = s.read && line.words.Length > 0, toward = Toward(line, s), moment = SpecialMoments.Of(line.kind) };
-        Does(o, ActOf(line.kind), t);
-        if (o.to < 0 && line.kind != TalkKind.LeaveTaking && line.kind != TalkKind.Reason)
+        o.said = new Spoken { person = s.person, to = s.to, line = line, beats = beats, mouth = TalkHum.Mouthed(beats), from = t, seconds = Murmur.Seconds(beats), read = s.read && line.words.Length > 0, toward = Toward(line, s), moment = SpecialMoments.Of(line.kind), shows = line.kind == TalkKind.Shore };
+        bool astray = o.said is { shows: true, toward: { } far } && !Upright(here) && Mathf.Abs(Mathf.DeltaAngle(here.turn + ShowsTheWay.ArmOff(acting, alive.life.people[s.person].frame), Mathf.Atan2(far.x - here.at.x, far.y - here.at.z) * Mathf.Rad2Deg)) > ShowsTheWay.Astray;
+        Does(o, astray ? "talking" : ActOf(line.kind), t);
+        if (o.to < 0 && line.kind != TalkKind.LeaveTaking && line.kind != TalkKind.Reason || s.to >= KnownHere.Neighbour)
         {
             o.chosen = false;
             o.glance.Begin(t);
@@ -136,6 +138,7 @@ public sealed class TalkShown
     {
         var town = line.who.town;
         if (line.kind == TalkKind.Way && s.about >= 0 && s.about < town.spots.Count) return town.spots[s.about].at;
+        if (line.kind == TalkKind.Shore && KnownHere.Numbered?.Invoke(s.about) is { } told) return town.centre + KnownHere.Way(told);
         if (line.kind == TalkKind.WayFar && s.about >= 0 && s.about < town.neighbours.Count) return town.centre + town.neighbours[s.about].offset;
         return null;
     }
@@ -162,7 +165,7 @@ public sealed class TalkShown
         TalkKind.Thanks or TalkKind.Done => "thanking",
         TalkKind.Unknown => "shrugging",
         TalkKind.Weather => "pointing up",
-        TalkKind.Way or TalkKind.WayFar => "pointing the way",
+        TalkKind.Way or TalkKind.WayFar or TalkKind.Shore => "pointing the way",
         _ => "talking",
     };
 
@@ -225,9 +228,15 @@ public sealed class TalkShown
             if (upright && !works)
             {
                 var way = new Vector2(e.x - n.at.x, e.z - n.at.z);
-                if (o.said?.toward is { } place && t < o.said.from + o.said.seconds) way = Vector2.Lerp(way.normalized, (place - new Vector2(n.at.x, n.at.z)).normalized, WayShare);
-                Turn(o, ref n, own, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, turned, dt);
+                float off = 0f;
+                if (o.said?.toward is { } place && t < o.said.from + o.said.seconds)
+                {
+                    way = Vector2.Lerp(way.normalized, (place - new Vector2(n.at.x, n.at.z)).normalized, o.said.shows ? 1f : WayShare);
+                    if (o.said.shows) off = -ShowsTheWay.ArmOff(acting, p.frame);
+                }
+                Turn(o, ref n, own, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg + off, turned, dt);
             }
+            if (o.said is { shows: true, toward: { } shore } && t < o.said.from + o.said.seconds * LooksThere) n.looks = ShowsTheWay.Horizon(n.at, shore);
         }
         else if (!float.IsNaN(o.turned) && !works) n.turn = Mathf.LerpAngle(own, o.turned, turned);
         n.speaks = Voice(person, t) > 0f;
@@ -348,6 +357,8 @@ public sealed class TalkShown
         n.actTime = Mathf.Lerp(now, nearest, open) * cycle;
     }
 
+    static bool Reads(Spoken s, int me, System.Func<int, bool> overhears) => s.to == me || s.to >= KnownHere.Neighbour && overhears != null && overhears(s.person);
+
     public static float StillRead(Spoken s, float t, bool goesOn)
     {
         float ends = s.from + WordsLaid.Lasts(s.line.words, s.seconds);
@@ -355,12 +366,12 @@ public sealed class TalkShown
         return Mathf.Clamp01((ends - t) / WordsLaid.Fades);
     }
 
-    public IEnumerable<(Spoken said, float shown)> Words(int me, float t)
+    public IEnumerable<(Spoken said, float shown)> Words(int me, float t, System.Func<int, bool> overhears = null)
     {
         foreach (var o in all)
         {
-            if (o.before is { read: true } b && b.to == me && o.said != null && t - o.said.from < WordsLaid.Fades) yield return (b, 1f - (t - o.said.from) / WordsLaid.Fades);
-            if (o.said is not { read: true } s || s.to != me) continue;
+            if (o.before is { read: true } b && Reads(b, me, overhears) && o.said != null && t - o.said.from < WordsLaid.Fades) yield return (b, 1f - (t - o.said.from) / WordsLaid.Fades);
+            if (o.said is not { read: true } s || !Reads(s, me, overhears)) continue;
             float shown = StillRead(s, t, o.to >= 0);
             if (shown > 0f && t >= s.from) yield return (s, shown);
         }

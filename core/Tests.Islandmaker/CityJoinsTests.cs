@@ -54,7 +54,7 @@ public class CityJoinsTests
     public void NoRoadGoesOutOfOneGateAndBackInByAnother([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         var plan = Surface(city.seed, city.which).plan;
-        var corners = CityJoins.CornersOutside(plan);
+        var corners = CityCornersInside.CornersOutside(plan);
         Assert.IsEmpty(corners, string.Join("; ", corners.Select(c => $"{c.first.name}{(c.second != null ? " into " + c.second.name : "")} at {c.at - plan.market}")));
     }
 }

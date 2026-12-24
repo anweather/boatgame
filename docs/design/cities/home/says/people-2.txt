@@ -356,6 +356,7 @@ often: Mm. Go on.
 +back: You were away? I had just asked you something.
 +nosail: No sail. We had no sail. We had a... we had a blanket and nine...
 +ship: She is bigger than ours was. Ours was... we were smaller.
++noarrow since once: The chart knows where you were. For where you are, you look up at the...
 +door since: Under the stone, and the sun going... you have seen it? You have seen it.
 +door since once: That is where they set out for, the first ones. They stopped here for the night.
 +swell: This sea comes from a long way off. My mother had a word for it, it was...
@@ -402,6 +403,7 @@ often: Come back dry.
 +back: Two days. I looked at the view a good deal.
 +nosail: I counted you before I saw there was no sail. That is the right order.
 +swam: You came without the boat. A boat is a thing, sit down by me.
++noarrow since once: The star that stays, he means, when no land you know is showing. It is north.
 +guest: Your new one lost at shells and thanked me. Where do they grow them like that?
 +door since once: Then we never arrived. All this time, and it was only the night between.
 +swell: I had them pull the canoes up to the grass. No, I did not say why, I said higher.

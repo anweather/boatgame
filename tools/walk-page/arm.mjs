@@ -58,7 +58,7 @@ export async function walkedAt(key, many, page) {
       const wish = [way.x * pace, way.z * pace];
       was = [...body.at];
       p.ground.ready(body.at[0], body.at[2]);
-      const by = slides.bent(body, 1.6, wish, dt, life.all), alone = Object.assign(Object.create(Object.getPrototypeOf(body)), body, { at: [...body.at] });
+      const by = slides.bent(body, 1.6, wish, dt, life.all), alone = body.twin();
       alone.step(dt, wish[0] * dt, wish[1] * dt, false);
       body.step(dt, by[0] * dt, by[1] * dt, false);
       const eye = [body.at[0], body.at[1] + 1.6, body.at[2]], plain = alone.at;

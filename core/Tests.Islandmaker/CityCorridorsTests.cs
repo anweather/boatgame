@@ -21,7 +21,7 @@ public class CityCorridorsTests
     {
         var (_, plan) = Tonos();
         Assert.IsTrue(plan.Rules.edgeTrades, "chalk's rules trade the squares' edges");
-        var fronting = CitySquares.Fronting(plan);
+        var fronting = CitySquareFronts.Fronting(plan);
         TestContext.Out?.WriteLine($"{plan.name}: {fronting.Count} plots on its squares' edges: {string.Join(", ", fronting.GroupBy(p => p.type.name).Select(g => $"{g.Key} {g.Count()}"))}");
         Assert.Greater(fronting.Count, 0);
         foreach (var p in fronting) Assert.IsFalse(CityPlans.Home(p), $"a {p.type.name} on a square's edge at {p.at - plan.market}");
@@ -61,10 +61,10 @@ public class CityCorridorsTests
         var steps = new List<float>();
         foreach (var p in homes)
         {
-            float off = CityLayouts.FrontOff(plan, p);
+            float off = CityPlotRules.FrontOff(plan, p);
             offs.Add(off);
             Assert.LessOrEqual(off, plan.Rules.buildingLine, $"a {p.type.name} at {p.at - plan.market} stands {off:0.0} m back from its street");
-            Assert.IsTrue(CityLayouts.DoorHeight(shape, plan, p, out float y), $"a {p.type.name} at {p.at - plan.market}: no street at its door");
+            Assert.IsTrue(CityOnTheBeds.DoorHeight(shape, plan, p, out float y), $"a {p.type.name} at {p.at - plan.market}: no street at its door");
             steps.Add(p.floor - y);
             Assert.LessOrEqual(Mathf.Abs(p.floor - y), plan.Rules.doorStep + 0.01f, $"a {p.type.name} at {p.at - plan.market}: its floor {p.floor:0.00} m, its street {y:0.00} m at its door");
         }

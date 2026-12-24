@@ -1,0 +1,170 @@
+seed 1: 547 made, 476 with a hill, 5 cities; steering toward 293, wreck to village toward 215, dock (159.41, 325.25)
+  0.7 km High high 314 top (-840.71, 301.52) centre (-726.00, 192.00) half 558 stretch 1.43 
+  6.0 km Tall high 157 top (2318.20, -5270.26) centre (2211.53, -5312.91) half 250 stretch 1.80 
+  6.2 km High high 86 top (6171.80, 459.24) centre (6171.80, 459.24) half 123 stretch 1.56 
+  6.2 km High high 96 top (-723.62, -5907.08) centre (-723.62, -5907.08) half 132 stretch 1.45 
+  8.5 km High high 18 top (-5370.13, -6323.58) centre (-5370.13, -6323.58) half 30 stretch 1.78 
+  11.9 km High high 25 top (381.27, 12196.01) centre (381.27, 12196.01) half 254 stretch 1.41 
+  18.3 km High high 13 top (-17121.61, 6713.58) centre (-17121.61, 6713.58) half 71 stretch 1.79 
+  21.8 km High high 76 top (-11471.00, 18858.07) centre (-11471.00, 18858.07) half 620 stretch 1.49 city
+  24.5 km High high 88 top (22579.51, 9742.28) centre (22579.51, 9742.28) half 282 stretch 1.40 
+  24.6 km High high 111 top (23785.96, -5894.22) centre (23785.96, -5894.22) half 134 stretch 1.12 
+  80.6 km High high 42 top (-71842.64, -36228.84) centre (-71842.64, -36228.84) half 379 stretch 1.52 city
+  51.5 km High high 46 top (41539.08, -30087.23) centre (41539.08, -30087.23) half 544 stretch 1.04 city
+  102.9 km High high 33 top (-102282.65, 11169.12) centre (-102282.65, 11169.12) half 444 stretch 1.46 city
+  21.8 km High high 76 top (-11471.00, 18858.07) centre (-11471.00, 18858.07) half 620 stretch 1.49 city
+  89.0 km High high 83 top (84195.52, 29265.34) centre (84195.52, 29265.34) half 459 stretch 1.64 city
+  hills within 10.5 km of a hill: at most 33; highest 348
+seed 2: 550 made, 455 with a hill, 5 cities; steering toward 259, wreck to village toward 215, dock (97.28, 384.57)
+  0.7 km High high 314 top (-840.71, 301.52) centre (-726.00, 192.00) half 558 stretch 1.43 
+  6.0 km Tall high 146 top (2195.18, -5190.16) centre (2149.40, -5253.59) half 250 stretch 1.80 
+  9.3 km High high 16 top (6101.35, -6782.00) centre (6101.35, -6782.00) half 67 stretch 1.57 
+  13.7 km High high 15 top (5982.26, -11980.74) centre (5982.26, -11980.74) half 83 stretch 1.17 
+  14.2 km High high 51 top (-5543.10, -12801.35) centre (-5543.10, -12801.35) half 622 stretch 1.50 
+  16.0 km High high 134 top (11140.02, -11216.87) centre (11140.02, -11216.87) half 300 stretch 1.63 
+  16.1 km High high 21 top (-11043.78, 11984.25) centre (-11043.78, 11984.25) half 150 stretch 1.51 
+  17.7 km High high 34 top (944.51, -17412.91) centre (944.51, -17412.91) half 469 stretch 1.42 
+  18.1 km High high 21 top (17287.22, 5614.92) centre (17287.22, 5614.92) half 108 stretch 1.64 
+  19.1 km High high 30 top (6102.46, -17826.52) centre (6102.46, -17826.52) half 270 stretch 1.19 
+  58.5 km High high 30 top (-41213.63, -41205.50) centre (-41213.63, -41205.50) half 305 stretch 1.78 city
+  86.5 km High high 51 top (78455.35, -36068.54) centre (78455.35, -36068.54) half 813 stretch 1.03 city
+  23.7 km High high 62 top (6665.56, 23052.99) centre (6665.56, 23052.99) half 518 stretch 1.53 city
+  75.8 km High high 75 top (71806.45, 24650.36) centre (71806.45, 24650.36) half 340 stretch 1.72 city
+  126.3 km High high 75 top (-119720.57, 40590.21) centre (-119720.57, 40590.21) half 251 stretch 1.70 city
+  hills within 10.5 km of a hill: at most 48; highest 314
+seed 3: 542 made, 408 with a hill, 5 cities; steering toward 20, wreck to village toward 215, dock (138.57, 342.36)
+  0.7 km High high 314 top (-840.71, 301.52) centre (-726.00, 192.00) half 558 stretch 1.43 
+  5.2 km High high 24 top (-743.19, 5456.84) centre (-743.19, 5456.84) half 69 stretch 1.57 
+  5.8 km High high 34 top (-5837.99, 499.57) centre (-5837.99, 499.57) half 159 stretch 1.21 
+  6.0 km Tall high 151 top (2165.57, -5347.25) centre (2190.69, -5295.79) half 250 stretch 1.80 
+  6.7 km High high 24 top (6653.59, 309.32) centre (6653.59, 309.32) half 45 stretch 1.66 
+  7.9 km High high 17 top (-6100.97, 5337.20) centre (-6100.97, 5337.20) half 29 stretch 1.31 
+  8.8 km High high 34 top (6884.96, -5256.43) centre (6884.96, -5256.43) half 218 stretch 1.20 
+  14.0 km High high 22 top (6848.24, 12534.26) centre (6848.24, 12534.26) half 36 stretch 2.19 
+  17.4 km High high 19 top (12306.09, -12055.50) centre (12306.09, -12055.50) half 73 stretch 1.73 
+  20.2 km High high 24 top (18956.62, -6740.87) centre (18956.62, -6740.87) half 193 stretch 1.43 city
+  74.6 km High high 38 top (60977.30, -42713.70) centre (60977.30, -42713.70) half 345 stretch 1.28 city
+  20.2 km High high 24 top (18956.62, -6740.87) centre (18956.62, -6740.87) half 193 stretch 1.43 city
+  72.0 km Cay high 0 top (0.00, 0.00) centre (0.00, 0.00) half 0 stretch 0.00 city
+  103.1 km High high 58 top (96909.03, 35494.85) centre (96909.03, 35494.85) half 421 stretch 1.15 city
+  50.8 km High high 98 top (-29965.75, 41380.92) centre (-29965.75, 41380.92) half 708 stretch 1.18 city
+  hills within 10.5 km of a hill: at most 50; highest 421
+seed 4: 542 made, 423 with a hill, 5 cities; steering toward 217, wreck to village toward 215, dock (93.62, 444.17)
+  0.7 km High high 314 top (-840.71, 301.52) centre (-726.00, 192.00) half 558 stretch 1.43 
+  5.6 km High high 28 top (906.64, -5261.58) centre (906.64, -5261.58) half 143 stretch 1.10 
+  5.9 km Tall high 157 top (2170.43, -5111.20) centre (2145.74, -5193.99) half 250 stretch 1.80 
+  6.2 km High high 22 top (405.83, 6447.58) centre (405.83, 6447.58) half 194 stretch 1.31 city
+  6.7 km High high 14 top (6679.98, -267.69) centre (6679.98, -267.69) half 90 stretch 1.49 
+  8.8 km High high 70 top (-6712.82, -5436.68) centre (-6712.82, -5436.68) half 241 stretch 1.22 
+  9.6 km High high 33 top (6860.99, 6998.82) centre (6860.99, 6998.82) half 235 stretch 1.44 
+  14.1 km High high 19 top (5762.81, -12609.17) centre (5762.81, -12609.17) half 81 stretch 1.51 
+  22.1 km High high 22 top (11081.04, -18869.62) centre (11081.04, -18869.62) half 100 stretch 1.60 
+  24.3 km High high 17 top (24246.65, -686.49) centre (24246.65, -686.49) half 37 stretch 1.30 
+  95.4 km High high 28 top (-78374.62, -54068.61) centre (-78374.62, -54068.61) half 355 stretch 1.95 city
+  51.1 km High high 200 top (41042.80, -30187.56) centre (41042.80, -30187.56) half 303 stretch 1.46 city
+  6.2 km High high 22 top (405.83, 6447.58) centre (405.83, 6447.58) half 194 stretch 1.31 city
+  102.7 km High high 33 top (102048.88, 11587.45) centre (102048.88, 11587.45) half 442 stretch 1.74 city
+  111.6 km High high 80 top (-107642.87, 29890.71) centre (-107642.87, 29890.71) half 259 stretch 1.49 city
+  hills within 10.5 km of a hill: at most 45; highest 408
+seed 5: 548 made, 430 with a hill, 5 cities; steering toward 12, wreck to village toward 215, dock (139.85, 282.83)
+  0.7 km High high 314 top (-840.71, 301.52) centre (-726.00, 192.00) half 558 stretch 1.43 
+  5.0 km High high 9 top (570.17, 5290.87) centre (570.17, 5290.87) half 59 stretch 1.10 
+  6.1 km Tall high 151 top (2173.09, -5427.96) centre (2191.97, -5355.33) half 250 stretch 1.80 
+  6.3 km High high 14 top (-6284.80, -66.28) centre (-6284.80, -66.28) half 56 stretch 1.79 
+  6.6 km High high 75 top (6486.29, -864.00) centre (6486.29, -864.00) half 293 stretch 1.31 
+  8.8 km High high 40 top (6141.39, 6655.32) centre (6141.39, 6655.32) half 150 stretch 1.65 
+  9.1 km High high 20 top (-6155.85, -6393.67) centre (-6155.85, -6393.67) half 81 stretch 1.06 
+  13.2 km High high 26 top (48.02, -12939.99) centre (48.02, -12939.99) half 207 stretch 1.29 
+  16.7 km High high 31 top (12118.74, -11240.73) centre (12118.74, -11240.73) half 143 stretch 1.32 
+  18.7 km High high 78 top (-6485.61, 17802.65) centre (-6485.61, 17802.65) half 113 stretch 1.72 
+  65.5 km High high 0 top (0.00, 0.00) centre (0.00, 0.00) half 0 stretch 0.00 city
+  55.3 km High high 31 top (41064.56, -36690.84) centre (41064.56, -36690.84) half 368 stretch 1.02 city
+  23.4 km High high 41 top (-179.42, -23094.41) centre (-179.42, -23094.41) half 282 stretch 1.26 city
+  97.3 km High high 47 top (95501.27, 18683.32) centre (95501.27, 18683.32) half 174 stretch 1.24 city
+  113.5 km High high 22 top (-107458.30, 36699.11) centre (-107458.30, 36699.11) half 271 stretch 1.06 city
+  hills within 10.5 km of a hill: at most 46; highest 314
+seed 6: 508 made, 435 with a hill, 5 cities; steering toward 73, wreck to village toward 215, dock (26.27, 465.83)
+  0.7 km High high 314 top (-840.71, 301.52) centre (-726.00, 192.00) half 558 stretch 1.43 
+  5.9 km Tall high 152 top (2004.16, -5165.63) centre (2078.39, -5172.32) half 250 stretch 1.80 
+  5.9 km High high 48 top (-5870.77, 321.49) centre (-5870.77, 321.49) half 324 stretch 1.50 
+  6.4 km High high 24 top (-746.75, -6089.53) centre (-746.75, -6089.53) half 266 stretch 1.14 
+  7.3 km High high 14 top (-5511.75, 5062.93) centre (-5511.75, 5062.93) half 48 stretch 1.19 
+  11.2 km High high 31 top (-11200.77, -502.52) centre (-11200.77, -502.52) half 402 stretch 1.79 
+  11.3 km High high 16 top (53.27, 11613.38) centre (53.27, 11613.38) half 54 stretch 1.78 
+  11.9 km High high 31 top (11935.75, -104.37) centre (11935.75, -104.37) half 52 stretch 1.02 
+  12.0 km High high 24 top (-517.18, -11705.96) centre (-517.18, -11705.96) half 184 stretch 2.17 
+  12.0 km High high 58 top (-10808.50, 5562.77) centre (-10808.50, 5562.77) half 170 stretch 1.70 
+  121.8 km Cay high 0 top (0.00, 0.00) centre (0.00, 0.00) half 0 stretch 0.00 city
+  33.2 km High high 31 top (30490.69, -12864.60) centre (30490.69, -12864.60) half 254 stretch 1.57 city
+  18.9 km High high 87 top (-18194.67, 5511.91) centre (-18194.67, 5511.91) half 643 stretch 1.57 city
+  112.3 km High high 73 top (108426.55, 29638.30) centre (108426.55, 29638.30) half 660 stretch 1.24 city
+  109.8 km High high 95 top (-101672.23, 41682.59) centre (-101672.23, 41682.59) half 325 stretch 1.74 city
+  hills within 10.5 km of a hill: at most 49; highest 314
+seed 7: 529 made, 418 with a hill, 5 cities; steering toward 212, wreck to village toward 215, dock (39.88, 430.44)
+  0.7 km High high 314 top (-840.71, 301.52) centre (-726.00, 192.00) half 558 stretch 1.43 
+  5.9 km Tall high 155 top (2089.03, -5117.20) centre (2092.00, -5207.72) half 250 stretch 1.80 
+  16.8 km High high 25 top (-12504.31, 11491.41) centre (-12504.31, 11491.41) half 142 stretch 1.27 
+  22.0 km High high 29 top (-12688.59, -17639.64) centre (-12688.59, -17639.64) half 220 stretch 1.30 city
+  24.4 km High high 16 top (-23559.49, 6741.43) centre (-23559.49, 6741.43) half 33 stretch 1.36 
+  25.9 km High high 26 top (5843.23, -24946.78) centre (5843.23, -24946.78) half 108 stretch 1.11 
+  26.7 km High high 103 top (-23866.59, 12166.39) centre (-23866.59, 12166.39) half 421 stretch 1.10 
+  27.9 km High high 30 top (24999.57, 12618.51) centre (24999.57, 12618.51) half 149 stretch 1.23 
+  29.3 km High high 25 top (-18470.44, 23044.07) centre (-18470.44, 23044.07) half 41 stretch 1.12 
+  30.2 km High high 15 top (-23684.13, -18514.63) centre (-23684.13, -18514.63) half 80 stretch 1.29 
+  56.4 km High high 39 top (-47829.50, -29568.68) centre (-47829.50, -29568.68) half 384 stretch 1.84 city
+  22.0 km High high 29 top (-12688.59, -17639.64) centre (-12688.59, -17639.64) half 220 stretch 1.30 city
+  56.8 km High high 202 top (53554.68, -18558.43) centre (53554.68, -18558.43) half 484 stretch 1.07 city
+  102.3 km High high 47 top (96013.72, 35618.19) centre (96013.72, 35618.19) half 429 stretch 1.38 city
+  112.5 km Cay high 0 top (0.00, 0.00) centre (0.00, 0.00) half 0 stretch 0.00 city
+  hills within 10.5 km of a hill: at most 56; highest 314
+seed 8: 518 made, 460 with a hill, 5 cities; steering toward 122, wreck to village toward 215, dock (-21.64, 411.32)
+  0.7 km High high 314 top (-840.71, 301.52) centre (-726.00, 192.00) half 558 stretch 1.43 
+  5.4 km High high 8 top (-5379.90, 135.60) centre (-5379.90, 135.60) half 71 stretch 1.50 
+  5.9 km Tall high 148 top (1965.84, -5200.08) centre (2030.48, -5226.84) half 250 stretch 1.80 
+  7.6 km High high 27 top (-5728.98, 5349.01) centre (-5728.98, 5349.01) half 151 stretch 1.72 
+  9.8 km High high 36 top (-9809.76, 235.39) centre (-9809.76, 235.39) half 60 stretch 1.33 
+  9.8 km High high 136 top (9834.45, 764.67) centre (9834.45, 764.67) half 255 stretch 1.19 
+  10.1 km High high 29 top (10090.64, -325.78) centre (10090.64, -325.78) half 67 stretch 1.49 
+  10.3 km High high 16 top (10230.97, -1196.98) centre (10230.97, -1196.98) half 27 stretch 1.74 
+  10.8 km High high 31 top (9974.51, 4363.83) centre (9974.51, 4363.83) half 248 stretch 1.22 
+  11.5 km High high 60 top (-898.97, 11742.09) centre (-898.97, 11742.09) half 550 stretch 1.42 
+  56.9 km High high 36 top (-48137.90, -29957.54) centre (-48137.90, -29957.54) half 296 stretch 1.42 city
+  52.1 km High high 67 top (42336.59, -30051.58) centre (42336.59, -30051.58) half 486 stretch 1.37 city
+  13.1 km High high 26 top (10416.45, 8170.59) centre (10416.45, 8170.59) half 240 stretch 1.73 city
+  114.0 km Cay high 0 top (0.00, 0.00) centre (0.00, 0.00) half 0 stretch 0.00 city
+  80.2 km High high 111 top (78271.90, 17736.62) centre (78271.90, 17736.62) half 419 stretch 1.36 city
+  hills within 10.5 km of a hill: at most 33; highest 325
+seed 9: 544 made, 451 with a hill, 5 cities; steering toward 347, wreck to village toward 215, dock (86.53, 399.55)
+  0.7 km High high 314 top (-840.71, 301.52) centre (-726.00, 192.00) half 558 stretch 1.43 
+  5.9 km High high 19 top (-5854.05, 80.47) centre (-5854.05, 80.47) half 92 stretch 1.31 
+  5.9 km Tall high 153 top (2090.45, -5327.15) centre (2138.66, -5238.61) half 250 stretch 1.80 
+  6.4 km High high 46 top (6410.16, 856.12) centre (6410.16, 856.12) half 341 stretch 1.08 
+  6.5 km High high 16 top (419.45, 6832.34) centre (419.45, 6832.34) half 123 stretch 1.51 
+  7.1 km High high 23 top (5283.50, 5053.01) centre (5283.50, 5053.01) half 404 stretch 1.14 city
+  7.8 km High high 24 top (5397.10, -5286.79) centre (5397.10, -5286.79) half 124 stretch 1.25 
+  8.6 km High high 44 top (-6616.28, 5871.92) centre (-6616.28, 5871.92) half 347 stretch 1.49 
+  9.3 km High high 20 top (-6425.22, -6382.33) centre (-6425.22, -6382.33) half 169 stretch 1.46 
+  11.8 km High high 10 top (11797.59, -228.36) centre (11797.59, -228.36) half 34 stretch 1.01 
+  51.9 km High high 93 top (-41921.46, -30238.49) centre (-41921.46, -30238.49) half 385 stretch 1.61 city
+  62.5 km High high 15 top (54598.12, -30077.37) centre (54598.12, -30077.37) half 471 stretch 1.79 city
+  7.1 km High high 23 top (5283.50, 5053.01) centre (5283.50, 5053.01) half 404 stretch 1.14 city
+  78.7 km High high 66 top (77871.77, 11396.97) centre (77871.77, 11396.97) half 250 stretch 1.05 city
+  72.1 km High high 63 top (-65296.76, 30951.62) centre (-65296.76, 30951.62) half 248 stretch 1.75 city
+  hills within 10.5 km of a hill: at most 48; highest 314
+seed 10: 532 made, 474 with a hill, 5 cities; steering toward 151, wreck to village toward 215, dock (-6.90, 431.72)
+  0.7 km High high 314 top (-840.71, 301.52) centre (-726.00, 192.00) half 558 stretch 1.43 
+  5.6 km High high 31 top (5511.79, -520.28) centre (5511.79, -520.28) half 304 stretch 1.60 
+  5.6 km High high 9 top (-5553.93, -485.39) centre (-5553.93, -485.39) half 65 stretch 1.49 
+  5.9 km Tall high 153 top (2064.25, -5109.73) centre (2045.22, -5206.44) half 250 stretch 1.80 
+  7.8 km High high 72 top (5346.62, 5980.30) centre (5346.62, 5980.30) half 192 stretch 1.22 
+  8.5 km High high 37 top (-6107.31, -5641.94) centre (-6107.31, -5641.94) half 359 stretch 1.60 
+  8.8 km High high 20 top (-6503.86, 6188.04) centre (-6503.86, 6188.04) half 190 stretch 1.60 
+  12.5 km High high 30 top (11236.76, -5076.35) centre (11236.76, -5076.35) half 153 stretch 1.50 
+  17.8 km High high 56 top (17000.31, 5725.90) centre (17000.31, 5725.90) half 601 stretch 1.19 city
+  18.1 km High high 21 top (-17119.43, 6306.42) centre (-17119.43, 6306.42) half 256 stretch 1.05 
+  64.7 km High high 87 top (-53704.71, -35712.55) centre (-53704.71, -35712.55) half 758 stretch 1.40 city
+  63.7 km High high 35 top (53010.83, -35047.02) centre (53010.83, -35047.02) half 381 stretch 1.03 city
+  108.3 km High high 26 top (108294.04, -225.03) centre (108294.04, -225.03) half 489 stretch 1.21 city
+  17.8 km High high 56 top (17000.31, 5725.90) centre (17000.31, 5725.90) half 601 stretch 1.19 city
+  109.1 km Cay high 0 top (0.00, 0.00) centre (0.00, 0.00) half 0 stretch 0.00 city
+  hills within 10.5 km of a hill: at most 38; highest 314

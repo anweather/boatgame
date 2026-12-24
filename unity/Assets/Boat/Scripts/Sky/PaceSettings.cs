@@ -253,8 +253,8 @@ public struct PaceSettings : System.IEquatable<PaceSettings>
 [System.Serializable]
 public struct WeatherDials : System.IEquatable<WeatherDials>
 {
-    public const int Count = 60;
-    public Four q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14;
+    public const int Count = 72;
+    public Four q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17;
 
     public float this[int i]
     {
@@ -277,7 +277,10 @@ public struct WeatherDials : System.IEquatable<WeatherDials>
                 case 11: return q11[i & 3];
                 case 12: return q12[i & 3];
                 case 13: return q13[i & 3];
-                default: return q14[i & 3];
+                case 14: return q14[i & 3];
+                case 15: return q15[i & 3];
+                case 16: return q16[i & 3];
+                default: return q17[i & 3];
             }
         }
         set
@@ -299,7 +302,10 @@ public struct WeatherDials : System.IEquatable<WeatherDials>
                 case 11: q11[i & 3] = value; break;
                 case 12: q12[i & 3] = value; break;
                 case 13: q13[i & 3] = value; break;
-                default: q14[i & 3] = value; break;
+                case 14: q14[i & 3] = value; break;
+                case 15: q15[i & 3] = value; break;
+                case 16: q16[i & 3] = value; break;
+                default: q17[i & 3] = value; break;
             }
         }
     }

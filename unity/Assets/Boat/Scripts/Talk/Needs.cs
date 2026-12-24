@@ -62,7 +62,7 @@ public static class Needs
 
     public static bool Short(Settlement s, string good, PeopleSettings ps) => s != null && s.Stock(good) * 1000L < (long)Market.NeedAWeek(s, good) * ps.shortMilli;
 
-    public static List<Need> Of(Folk folk, Person p, int day, DaySky sky, Settlement s)
+    public static List<Need> Of(Folk folk, Person p, DaySky sky, Settlement s)
     {
         var ps = folk.settings;
         var found = new List<Need>();
@@ -137,7 +137,7 @@ public static class Needs
             {
                 if (asks.Count >= ps.asksADay) return asks;
                 if (p.age == AgeBand.Child) continue;
-                foreach (var n in Of(folk, p, day, sky, s))
+                foreach (var n in Of(folk, p, sky, s))
                 {
                     if (n.kind != kind) continue;
                     string key = kind + ":" + (n.good ?? p.index.ToString());

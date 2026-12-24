@@ -7,7 +7,7 @@ public class RecipesTests
     static IEnumerable<SoundRecipe> Every()
     {
         foreach (var r in new[] { SeaRecipes.Wind, SeaRecipes.Sea, SeaRecipes.Hull, SeaRecipes.Rain, SeaRecipes.Motor, SeaRecipes.Creak, SeaRecipes.Whirlpool, SeaRecipes.Landing }) yield return r;
-        foreach (var r in new[] { DeedRecipes.Into, DeedRecipes.OutOf, DeedRecipes.Stroke, DeedRecipes.Fill, DeedRecipes.Dip, DeedRecipes.Pull, DeedRecipes.Plunge, DeedRecipes.Thud, DeedRecipes.Knock, DeedRecipes.Splash, DeedRecipes.Under, DeedRecipes.Flap, DeedRecipes.Halyard, DeedRecipes.Line }) yield return r;
+        foreach (var r in new[] { DeedRecipes.Into, DeedRecipes.OutOf, DeedRecipes.Stroke, DeedRecipes.Fill, DeedRecipes.Dip, DeedRecipes.Pull, DeedRecipes.Plunge, DeedRecipes.Thud, DeedRecipes.Knock, DeedRecipes.Splash, DeedRecipes.Under, DeedRecipes.Flap, DeedRecipes.Halyard, DeedRecipes.Line, DeedRecipes.StoneDrags }) yield return r;
         foreach (var set in new[] { DeedRecipes.Sand, DeedRecipes.Boards, DeedRecipes.Creak, DeedRecipes.Bubbles, DeedRecipes.Wade(0), DeedRecipes.Wade(1), DeedRecipes.Wade(2) })
             foreach (var r in set) yield return r;
         foreach (var r in new[] { WorldRecipes.Surf, WorldRecipes.Falls, WorldRecipes.Stream, WorldRecipes.Tern, WorldRecipes.Booby, WorldRecipes.Frigatebird, WorldRecipes.Fire(0) }) yield return r;
@@ -50,13 +50,13 @@ public class RecipesTests
             Assert.AreEqual(Noise.Top, peak, 1e-4f, r.name);
             n++;
         }
-        Assert.AreEqual(8 + 14 + 21 + 7 + 40 + 8, n);
+        Assert.AreEqual(8 + 15 + 21 + 7 + 43 + 8 + 22, n);
     }
 
     [Test]
     public void ALoopRunsIntoItsStartWithNoJump()
     {
-        foreach (var r in new[] { SeaRecipes.Wind, SeaRecipes.Sea, SeaRecipes.Rain, WorldRecipes.Surf, DeedRecipes.Flap })
+        foreach (var r in new[] { SeaRecipes.Wind, SeaRecipes.Sea, SeaRecipes.Rain, WorldRecipes.Surf, DeedRecipes.Flap, DeedRecipes.StoneDrags })
         {
             var d = r.Looped();
             float seam = System.Math.Abs(d[0] - d[d.Length - 1]), most = 0f;

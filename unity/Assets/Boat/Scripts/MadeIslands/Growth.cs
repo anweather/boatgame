@@ -259,6 +259,7 @@ public sealed class IslandGrowth
         float dx = Height(p + new Vector2(2f, 0f)) - Height(p - new Vector2(2f, 0f)), dz = Height(p + new Vector2(0f, 2f)) - Height(p - new Vector2(0f, 2f));
         at.slope = Mathf.Sqrt(dx * dx + dz * dz) / 4f;
         at.g = GroundAt(p);
+        if (at.h <= 0f && Land(at.g)) at.g = IslandGround.Shallows;
         return at;
     }
 
@@ -362,7 +363,7 @@ public sealed class IslandGrowth
         p = new Vector2((ci + 0.15f + 0.7f * R(1, ci, cj)) * canopyCell, (cj + 0.15f + 0.7f * R(2, ci, cj)) * canopyCell);
         if (Mathf.Abs(p.x) >= reach || Mathf.Abs(p.y) >= reach) return false;
         float h = Height(p);
-        if (h < 1f || shape.site != null && shape.site.Wet(p)) return false;
+        if (h < 1f || shape.site != null && shape.site.Wet(p) || shape.kept != null && shape.kept.Bare(p)) return false;
         at = Read(p);
         if (!WoodedAt(p, at.g, at.slope, at.rock) || at.ashore < 3f) return false;
         float exposure = Exposure(p, at.h, at.ashore);
@@ -429,6 +430,7 @@ public sealed class IslandGrowth
         {
             float roll = R(41, ci, cj);
             if (roll >= 0.45f) return;
+            if (shape.kept != null && shape.kept.Bare(p)) return;
             if (shape.kept != null && shape.kept.treesLeft < 1f && shape.kept.Holds(p) && R(49, ci, cj) >= shape.kept.treesLeft) return;
             var at = Read(p);
             if (at.g == IslandGround.Beach)

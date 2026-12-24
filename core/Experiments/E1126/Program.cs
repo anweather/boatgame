@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-// Experiment #1126: do the seed's stars (NightStars.All) give a crew bright, recognisable stars rising and setting all round the horizon through the night, at home, the ice wall and the sand coast, and how many placed figures would it take if not.
+// Experiment #1126: do the seed's stars (NightStars.All) give a crew bright, recognisable stars rising and setting all round the horizon through the night, at home, the ice wall and the sand coast, and how many placed figures would it take if not; `<folder> many` asks it of the many stars (ManyStars, #1713) with the sixteen groups drawn.
 public static class Program
 {
     const int Top = 20;
@@ -37,7 +37,7 @@ public static class Program
         Console.WriteLine($"dark (the stars at half strength or more) at home: {darkFrom:F2} h to {darkTo:F2} h, {Hours(darkFrom, darkTo):F2} h");
         foreach (int seed in Seeds)
         {
-            var all = Stars(seed, NightStars.All(seed));
+            var all = args.Length > 1 && args[1] == "many" ? Many(seed) : Stars(seed, NightStars.All(seed));
             var known = Judge(all);
             Console.WriteLine();
             Console.WriteLine($"## seed {seed}: {all.Count} stars; the {Top} brightest, {known.Count(s => s.known)} stand out, {known.Count(s => s.named)} told apart; shine {known.Where(s => s.kind == "bright sheet").Min(s => s.shine):F2} to {known.Where(s => s.kind == "bright sheet").Max(s => s.shine):F2} in the scatter's (stands out x{StandOut} within {StandOutWithin} deg, or a pair within {PairWithin} deg at {PairShare} of its light, or amber)");
@@ -100,6 +100,16 @@ public static class Program
             list.Add(new Star { place = s.place, shine = s.Shine, warm = kind == "pole" || kind == "pointer" ? 0f : Tint(s), kind = kind });
         }
         return list;
+    }
+
+    static List<Star> Many(int seed)
+    {
+        var plan = NightStars.Plan(seed);
+        return ManyStars.All(seed).Select(s => new Star
+        {
+            place = s.place, shine = s.Light, warm = s.tint.z < 0.75f ? 1f : 0f,
+            kind = s.place == plan.pole.place ? "pole" : plan.pointers.Any(p => p.place == s.place) ? "pointer" : s.figure || s.Light > 1f ? "bright sheet" : "faint sheet",
+        }).ToList();
     }
 
     static float Tint(NightStars.Star s)

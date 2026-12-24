@@ -257,4 +257,21 @@ public class HomeStallTests
         Assert.GreaterOrEqual(asks.Home.Stock(HomeStall.Cloth), Market.NeedAWeek(asks.Home, HomeStall.Cloth));
         Assert.AreEqual(HomeStall.SailPrice, asks.stall.ForSale()[0].coins);
     }
+
+    [Test]
+    public void HomeAsksNobodyToFetchWhatItsStallHasForSale([Range(1, HomeBoardTests.Seeds)] int seed)
+    {
+        var asks = new CrewAsks(seed, HomeBoardTests.SeaOf(seed));
+        int fetches = 0;
+        for (int day = 0; day < 20; day++)
+        {
+            asks.Advance(At(day));
+            foreach (var a in asks.board.Where(a => a.archetype == FetchAsk.Kind))
+            {
+                fetches++;
+                Assert.Less(asks.stall.Spare(a.steps[0].what), a.steps[0].need, $"day {day}: {a.words}");
+            }
+        }
+        Assert.Greater(fetches, 5, "it still asks for what it has not");
+    }
 }

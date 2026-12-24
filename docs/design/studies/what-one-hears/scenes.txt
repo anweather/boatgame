@@ -1,0 +1,76 @@
+The dinosaurs' island at dusk: one stands on the small path under the trees, a hollow with rain in it at one's feet.
+   0.0 s  all the while: a light wind in leaves, and surf a long way off
+   2.2 s  a low push in the ground, nothing else with it, ahead and to the left, far off; plain
+   4.2 s  a low push in the ground, nothing else with it, ahead and to the left, far off; strong
+   6.0 s  a low push in the ground, nothing else with it, ahead and to the left, far off; strong
+   7.9 s  a push in the ground, ahead and to the left, far off; strong
+   8.3 s  a great foot set down, a moment after the push, ahead and to the left, far off; not to be told from the rest
+   9.8 s  a push in the ground, ahead and to the left, well off; strong
+  10.2 s  a great foot set down, a moment after the push, ahead and to the left, well off; not to be told from the rest
+  11.6 s  a push in the ground, ahead and to the left, well off; strong
+  11.9 s  a great foot set down, a moment after the push, ahead and to the left, well off; plain
+  13.5 s  a push in the ground, ahead and to the left, well off; strong
+  13.5 s  the rain in a hollow of the path shivers, ahead and to the right, a step or two off; plain
+  13.8 s  a great foot set down, a moment after the push, ahead and to the left, well off; strong
+  15.5 s  a push in the ground, ahead and to the left, well off; strong
+  15.7 s  a great foot set down, a moment after the push, ahead and to the left, well off; strong
+  17.2 s  a push in the ground, ahead and to the left, well off; strong
+  17.3 s  the rain in a hollow of the path shivers, ahead and to the right, a step or two off; plain
+  17.4 s  a great foot set down, a moment after the push, ahead and to the left, well off; strong
+  19.2 s  a push in the ground, ahead, a stone's throw off; strong
+  19.3 s  a great foot set down, a moment after the push, ahead, a stone's throw off; strong
+  21.2 s  a push in the ground, ahead and to the right, a stone's throw off; strong
+  21.2 s  the rain in a hollow of the path shivers, ahead and to the right, a step or two off; plain
+  21.3 s  a great foot set down, a moment after the push, ahead and to the right, a stone's throw off; strong
+  23.0 s  a push in the ground, ahead and to the right, well off; strong
+  23.2 s  a great foot set down, a moment after the push, ahead and to the right, well off; strong
+  24.9 s  a push in the ground, ahead and to the right, well off; strong
+  24.9 s  the rain in a hollow of the path shivers, ahead and to the right, a step or two off; plain
+  25.1 s  a great foot set down, a moment after the push, ahead and to the right, well off; plain
+  27.0 s  a push in the ground, ahead and to the right, well off; strong
+  27.3 s  a great foot set down, a moment after the push, ahead and to the right, well off; plain
+  28.9 s  a push in the ground, ahead and to the right, well off; strong
+  29.2 s  a great foot set down, a moment after the push, ahead and to the right, well off; at the edge of hearing
+  30.7 s  a push in the ground, ahead and to the right, far off; strong
+  31.1 s  a great foot set down, a moment after the push, ahead and to the right, far off; not to be told from the rest
+  32.7 s  a low push in the ground, nothing else with it, ahead and to the right, far off; strong
+  34.5 s  a low push in the ground, nothing else with it, ahead and to the right, far off; strong
+  36.5 s  a low push in the ground, nothing else with it, ahead and to the right, far off; plain
+  38.4 s  a low push in the ground, nothing else with it, ahead and to the right, far off; not to be told from the rest
+  41.6 s  something clicks three times, dry and quick, to the left, a stone's throw off; plain
+  42.4 s  ferns are drawn aside and close again, ahead and to the right, some paces off; plain
+  45.6 s  something clicks three times, dry and quick, to the right, a stone's throw off; plain
+  47.2 s  ferns are drawn aside and close again, ahead and to the left, some paces off; plain
+  59.0 s  running feet, close, and breath let out, to the left, some paces off; strong
+  59.1 s  running feet, close, and breath let out, ahead, some paces off; strong
+  59.2 s  running feet, close, and breath let out, to the right, some paces off; strong
+  (loudest sample 1.04)
+
+The night on the hill: one sits in the grass among the others, the village below in the dark, in the still middle of the storm, just before the wind comes back.
+   0.0 s  almost no wind, no rain; heavy surf a long way off
+  16.0 s  the wind comes, and rain with it, louder by the second
+  44.0 s  wind and rain at their full height, and so to the end
+  49.5 s  a whole house leans, cracks and goes down, ahead, far off; plain
+  51.8 s  a whole house leans, cracks and goes down, ahead, far off; strong
+  53.1 s  thatch worries, flaps and is gone, ahead, far off; at the edge of hearing
+  55.7 s  rafters tear out, one after another, ahead, far off; plain
+  59.1 s  a whole house leans, cracks and goes down, ahead, far off; strong
+  (loudest sample 0.89)
+
+The first landing: one stands on the sand of the new home, the ship at anchor off the beach; and after the short silence, the same spot the next day.
+   0.0 s  all the while: a light wind, small waves on sand near by
+   2.6 s  a ship takes up on her cable and lets it go, ahead and to the left, a stone's throw off; plain
+   8.4 s  somebody wades in from the ship, the water shallower at every step, ahead and to the left, some paces off; at the edge of hearing
+  11.3 s  a child wades in from the ship, the water shallower at every step, ahead, some paces off; plain
+  15.8 s  somebody wades in from the ship, the water shallower at every step, ahead, some paces off; at the edge of hearing
+  20.3 s  somebody wades in from the ship, the water shallower at every step, ahead, some paces off; at the edge of hearing
+  22.6 s  a child wades in from the ship, the water shallower at every step, ahead, some paces off; plain
+  24.1 s  the ship at her cable again, ahead and to the left, a stone's throw off; at the edge of hearing
+  26.3 s  somebody wades in from the ship, the water shallower at every step, ahead and to the left, some paces off; plain
+  29.3 s  somebody wades in from the ship, the water shallower at every step, ahead, some paces off; at the edge of hearing
+  32.5 s  a child wades in from the ship, the water shallower at every step, ahead, some paces off; plain
+  37.7 s  somebody wades in from the ship, the water shallower at every step, ahead, some paces off; plain
+  44.0 s  a short silence, and then the same place again, by its wind and waves
+  45.7 s  a mallet on a post, a blow a second, on to the end, ahead and to the right, a stone's throw off; plain
+  46.1 s  another mallet beside it, that falls between the first one's blows and rests now and then, ahead and to the right, a stone's throw off; plain
+  (loudest sample 0.80)

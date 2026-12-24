@@ -211,13 +211,7 @@ public class Castaway : MonoBehaviour
                 Debug.Log(string.Format(inv, "GUST the warning sign at {0:0.00} s of the world's clock, the raft {1:0.0} m from the dock's head: the gust strikes at {2:0.00} s", GameClock.World, dock, GustStrikes));
             }
         }
-        if (Sky.SquallWarns && GustDue && Breezing && Done && double.IsNaN(SmallGust) && !LandFaces.Gone(raft) && !raft.Stowed && Keeper && SquallSigns.GustComes(dock))
-        {
-            var going = raft.Body.linearVelocity;
-            SmallGust = GameClock.World + SquallSigns.GustWarns;
-            SmallGustPlace = new Vector2(raft.transform.position.x + going.x * SquallSigns.GustWarns, raft.transform.position.z + going.z * SquallSigns.GustWarns);
-            Debug.Log(string.Format(inv, "GUST a small one first: the raft {0:0.0} m from the dock's head, it passes at {1:0.00} s", dock, SmallGust));
-        }
+        TellsOfTheGust(dock);
         bool blowing = !double.IsNaN(GustStrikes) && GameClock.World < GustStrikes + Sky.GustHolds;
         if (!LandFaces.Gone(raft) && blowing && !gustSaid && GameClock.World >= GustStrikes)
         {
@@ -268,6 +262,15 @@ public class Castaway : MonoBehaviour
         if (!Begun) return;
         GustStrikes = strikes;
         GustPlace = place;
+    }
+
+    void TellsOfTheGust(float dock)
+    {
+        if (!Sky.SquallWarns || !GustDue || !Breezing || !Done || !double.IsNaN(SmallGust) || LandFaces.Gone(raft) || raft.Stowed || !Keeper || !SquallSigns.GustComes(dock)) return;
+        var going = raft.Body.linearVelocity;
+        SmallGust = GameClock.World + SquallSigns.GustWarns;
+        SmallGustPlace = new Vector2(raft.transform.position.x + going.x * SquallSigns.GustWarns, raft.transform.position.z + going.z * SquallSigns.GustWarns);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "GUST a small one first: the raft {0:0.0} m from the dock's head, it passes at {1:0.00} s", dock, SmallGust));
     }
 
     public void SmallGustFollow(double passes, Vector2 place)
@@ -347,8 +350,8 @@ public class Castaway : MonoBehaviour
             Hold.Worked(done, all);
         }
         bool ground = islands != null && islands.SolidAt(under) && Physics.Raycast(Camp + Vector3.up * 5f, Vector3.down, 12f);
-        bool holds = Hold.Step(GameClock.FramesFixed ? GameClock.Step : GameClock.FrameTookSeconds, ground || opensElsewhere, ground && islands.Ready, islands != null && islands.CannotBeMadeAt(under));
-        if (!holds) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "START held for {0:0.0} s while the islands were made{1}", Hold.Seconds, ground && islands.Ready ? "" : opensElsewhere ? ", the game opening elsewhere" : ", the ground there and the rest still coming"));
+        bool holds = Hold.Step(GameClock.FramesFixed ? GameClock.Step : GameClock.FrameTookSeconds, ground || opensElsewhere, ground && islands.Standing, islands != null && islands.CannotBeMadeAt(under));
+        if (!holds) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "START held for {0:0.0} s while the islands were made{1}", Hold.Seconds, ground && islands.Standing ? "" : opensElsewhere ? ", the game opening elsewhere" : ", the ground there and the rest still coming"));
         return holds;
     }
 

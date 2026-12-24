@@ -40,6 +40,7 @@ public static class IslandCheck
         static float[] Laid(IslandShape shape)
         {
             var all = new List<float> { shape.recipe.Reach, shape.works.Count, shape.rivers.Count, shape.ways.Count };
+            if (shape.mark != null) all.AddRange(new[] { (float)shape.mark.kind, shape.mark.at.x, shape.mark.at.y, shape.mark.axis.x, shape.mark.axis.y, shape.mark.radius, shape.mark.height, shape.mark.ground });
             foreach (var w in shape.works) all.AddRange(new[] { (float)w.kind, w.at.x, w.at.y, w.to.x, w.to.y, w.radius, w.rim, w.level, w.depth, w.terrace, w.shore, w.terraces, w.seed >> 16, w.seed & 0xffff });
             foreach (var r in shape.rivers)
             {

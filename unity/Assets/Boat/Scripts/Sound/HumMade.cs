@@ -9,7 +9,7 @@ public static class HumMade
 
     struct HumFrame
     {
-        public float voice, breath, hiss, pitch, nose, open, f1, f2, f3, press;
+        public float voice, breath, hiss, pitch, nose, open, f1, f2, f3, press, creak;
     }
 
     static (float f1, float f2, float f3) Vowel(char v) => v switch
@@ -47,8 +47,25 @@ public static class HumMade
         var notes = line.notes;
         if (notes == null || notes.Count == 0) return new float[0];
         var frames = Frames(line);
-        return Sung(line, frames);
+        return Sung(line, frames, false);
     }
+
+    public static float[] Bettered(HumLine line)
+    {
+        if (line.notes == null || line.notes.Count == 0) return new float[0];
+        var frames = Frames(line);
+        foreach (var n in line.notes)
+            if (n.ends) Creaks(frames, n);
+        return Sung(line, frames, true);
+    }
+
+    static void Creaks(HumFrame[] f, HumNote last)
+    {
+        int a = Mathf.Clamp((int)((last.at + 0.6f * last.seconds) / FrameSeconds), 0, f.Length - 1), b = Mathf.Min(f.Length, (int)((last.End + 0.12f) / FrameSeconds));
+        for (int k = a; k < b; k++) f[k].creak = Soft((k - a) / (float)Mathf.Max(1, b - a) * 2f);
+    }
+
+    public static float[] Pitches(HumLine line) => System.Array.ConvertAll(Frames(line), f => f.pitch);
 
     static HumFrame[] Frames(HumLine line)
     {
@@ -222,7 +239,7 @@ public static class HumMade
         }
     }
 
-    static float[] Sung(HumLine line, HumFrame[] f)
+    static float[] Sung(HumLine line, HumFrame[] f, bool bettered)
     {
         var mouth = line.mouth;
         var m = new Maker { state = unchecked((uint)(mouth.seed * 7919 + line.moment * 104729)) * 2654435761u + 1u };
@@ -232,7 +249,7 @@ public static class HumMade
         var throat = new HumRinging[Formants];
         var hissed = new HumRinging();
         hissed.Set(3100f, 1500f);
-        float phase = 0f, jitter = 1f, shimmer = 1f, flow = 0f, lastFlow = 0f, tilt = 0f, lips = 0f, lips2 = 0f, nose1 = 0f, nose2 = 0f, drift = 0f, drift2 = 0f, turn = 0f, air = 0f, everyOther = 1f, dc = 0f, dcWas = 0f;
+        float phase = 0f, jitter = 1f, shimmer = 1f, flow = 0f, lastFlow = 0f, tilt = 0f, lips = 0f, lips2 = 0f, nose1 = 0f, nose2 = 0f, drift = 0f, drift2 = 0f, turn = 0f, air = 0f, everyOther = 1f, dc = 0f, dcWas = 0f, wanders = 0f;
         var slow = Noise.Slow(0.12f);
         var slower = Noise.Slow(0.7f);
         float step = FrameSeconds * Noise.Rate;
@@ -256,6 +273,11 @@ public static class HumMade
             turn += 5.3f / Noise.Rate;
             float shake = mouth.shake * Mathf.Sin(2f * Mathf.PI * turn + d2);
             float hz = mouth.hz * Mathf.Pow(2f, (now.pitch + 0.16f * d + 0.3f * d2 + 0.35f * shake) / 12f) * jitter;
+            if (bettered)
+            {
+                hz *= 1f - 0.16f * now.creak * mouth.rough;
+                if (i % 16 == 0) throat[0].Set(now.f1 * mouth.tract * (1f + 0.03f * flow), 60f + 60f * mouth.nose + 40f * mouth.breath + 110f * flow);
+            }
             float open = Mathf.Clamp(0.66f - 0.14f * now.press + 0.1f * mouth.breath, 0.42f, 0.8f), source = 0f;
             for (int o = 0; o < Over; o++)
             {
@@ -266,7 +288,14 @@ public static class HumMade
                     float ragged = mouth.rough * (0.5f + 1.2f * (1f - now.press));
                     jitter = 1f + (0.007f + 0.018f * ragged) * m.White();
                     shimmer = 1f + (0.05f + 0.12f * ragged) * m.White();
-                    everyOther = everyOther > 1f ? 1f - 0.1f * ragged : 1f + 0.1f * ragged;
+                    float halves = 0.1f * ragged + (bettered ? 0.42f * now.creak * (0.35f + mouth.rough) : 0f);
+                    if (bettered)
+                    {
+                        wanders += (m.White() - wanders) * 0.09f;
+                        jitter += 0.03f * wanders;
+                        shimmer += 0.5f * wanders;
+                    }
+                    everyOther = everyOther > 1f ? 1f - halves : 1f + halves;
                 }
                 float u = phase / open;
                 flow = u < 1f ? 6.75f * u * u * (1f - u) : 0f;
@@ -280,7 +309,7 @@ public static class HumMade
             float breathing = air * now.breath * (0.45f + 0.55f * flow);
             float x = tilt * now.voice * (1f + 0.05f * d + 0.08f * shake) + breathing * 0.8f;
             for (int k = 0; k < Formants; k++) x = throat[k].Next(x);
-            float through = Noise.Pass(Mathf.Lerp(380f, 2900f, Mathf.Pow(Mathf.Clamp01(now.open), 1.2f)));
+            float through = Noise.Pass(bettered ? Mathf.Lerp(420f, 4200f, Mathf.Pow(Mathf.Clamp01(now.open), 1.1f)) : Mathf.Lerp(380f, 2900f, Mathf.Pow(Mathf.Clamp01(now.open), 1.2f)));
             lips += (x - lips) * through;
             lips2 += (lips - lips2) * Mathf.Min(1f, through * 1.5f);
             nose1 += (x - nose1) * noseK;
@@ -296,10 +325,10 @@ public static class HumMade
     static HumFrame Between(HumFrame a, HumFrame b, float u) => new()
     {
         voice = a.voice + (b.voice - a.voice) * u, breath = a.breath + (b.breath - a.breath) * u, hiss = a.hiss + (b.hiss - a.hiss) * u, pitch = a.pitch + (b.pitch - a.pitch) * u, nose = a.nose + (b.nose - a.nose) * u,
-        open = a.open + (b.open - a.open) * u, f1 = a.f1 + (b.f1 - a.f1) * u, f2 = a.f2 + (b.f2 - a.f2) * u, f3 = a.f3 + (b.f3 - a.f3) * u, press = a.press + (b.press - a.press) * u,
+        open = a.open + (b.open - a.open) * u, f1 = a.f1 + (b.f1 - a.f1) * u, f2 = a.f2 + (b.f2 - a.f2) * u, f3 = a.f3 + (b.f3 - a.f3) * u, press = a.press + (b.press - a.press) * u, creak = a.creak + (b.creak - a.creak) * u,
     };
 
-    static float[] Levelled(float[] data, HumLine line)
+    public static float[] Levelled(float[] data, HumLine line)
     {
         double sum = 0.0;
         float seconds = 0f, loud = 0f;

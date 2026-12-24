@@ -105,6 +105,15 @@ namespace UnityEngine
 
         public static Vector3 LerpUnclamped(Vector3 a, Vector3 b, float t) => new Vector3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
 
+        public static Vector3 MoveTowards(Vector3 current, Vector3 target, float maxDistanceDelta)
+        {
+            float x = target.x - current.x, y = target.y - current.y, z = target.z - current.z;
+            float far = x * x + y * y + z * z;
+            if (far == 0f || maxDistanceDelta >= 0f && far <= maxDistanceDelta * maxDistanceDelta) return target;
+            float root = (float)System.Math.Sqrt(far);
+            return new Vector3(current.x + x / root * maxDistanceDelta, current.y + y / root * maxDistanceDelta, current.z + z / root * maxDistanceDelta);
+        }
+
         public static float Angle(Vector3 from, Vector3 to)
         {
             float denominator = (float)System.Math.Sqrt(from.sqrMagnitude * to.sqrMagnitude);

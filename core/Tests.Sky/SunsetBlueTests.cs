@@ -7,9 +7,10 @@ public class SunsetBlueTests
     static float Up(float degrees) => Mathf.Sin(degrees * Mathf.Deg2Rad);
 
     [Test]
-    public void OffUnlessAskedFor()
+    public void OnWithNoSwitchAndLeftOutByItsName()
     {
-        Assert.That(SunsetBlue.Strength(new[] { "Boat.exe" }), Is.EqualTo(0f));
+        Assert.That(SunsetBlue.Strength(new[] { "Boat.exe" }), Is.EqualTo(1f));
+        Assert.That(SunsetBlue.Strength(new[] { "Boat.exe", "-not", "sunset-blue" }), Is.EqualTo(0f));
         Assert.That(SunsetBlue.Strength(new[] { "Boat.exe", "-sunset-blue" }), Is.EqualTo(1f));
         Assert.That(SunsetBlue.Strength(new[] { "Boat.exe", "-sunset-blue", "0.5" }), Is.EqualTo(0.5f));
         Assert.That(SunsetBlue.Untinted(0f, Up(3f)), Is.EqualTo(0f));

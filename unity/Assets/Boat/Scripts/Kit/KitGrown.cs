@@ -107,8 +107,6 @@ public sealed class Grown
 
     public Grown(KitRecipe r) => this.r = r;
 
-    public void Rail(Vector3 from, Vector3 to, float high = 1f) => r.Rail(at + turn * from, at + turn * to, high);
-
     public Vector3 Placed(Vector3 p) => at + turn * p;
 
     public void Handled(string what, Action draw) => r.Handled(what, draw);
@@ -116,6 +114,8 @@ public sealed class Grown
     public void Ladder(Vector3 foot, Vector3 head, float wide) => r.Ladder(Placed(foot), Placed(head), wide);
 
     public void Rest(Vector3 p, float facing, RestPose pose, int takes, string piece) => r.rests.Add(new KitRest(Placed(p), KitRest.Bearing(turn, facing), pose, takes, piece));
+
+    public void Rail(Vector3 from, Vector3 to, float high = 1f) => r.Rail(Placed(from), Placed(to), high);
 
     public GrownSkin Of(string look)
     {

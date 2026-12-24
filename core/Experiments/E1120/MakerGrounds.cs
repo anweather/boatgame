@@ -61,7 +61,7 @@ public sealed class IslandSecondHead : ISettlementGround
         });
         Parallel.For(0, coversAcross, j =>
         {
-            for (int i = 0; i < coversAcross; i++) covers[j * coversAcross + i] = island.Cover(island.site.ToIsland(from + new Vector2(i, j) * CoverStep));
+            for (int i = 0; i < coversAcross; i++) covers[j * coversAcross + i] = FjordCovers.Cover(island, island.site.ToIsland(from + new Vector2(i, j) * CoverStep));
         });
     }
 

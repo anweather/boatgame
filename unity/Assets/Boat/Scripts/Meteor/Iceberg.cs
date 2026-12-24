@@ -278,8 +278,6 @@ public sealed class Iceberg
 
     public double SinkShare(double tick) => Math.Max(0.0, Math.Min(1.0, (tick - CalvesAt) / Math.Max(1.0, GoneAt - CalvesAt)));
 
-    public double LifeSeconds(double tick) => (tick - Cast.Tick) / TicksPerSecond;
-
     public (double fromAlong, double toAlong, double across) SpurPlace()
     {
         double outer = 0.0;

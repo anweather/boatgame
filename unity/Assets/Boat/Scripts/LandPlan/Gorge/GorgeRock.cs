@@ -39,9 +39,9 @@ public sealed class GorgeRock : IBrokenRock
 
     public LooseStones Stones => null;
 
-    public IReadOnlyList<(CliffKey key, CliffSolid solid)> Standing() => None;
+    public IReadOnlyList<FreshScar> Scars => System.Array.Empty<FreshScar>();
 
-    public CliffPiece.Part Core(CliffKey key) => null;
+    public IReadOnlyList<(CliffKey key, CliffSolid solid)> Standing() => None;
 
     public bool Hole(int i, int j) => hole[j * (n - 1) + i];
 

@@ -15,6 +15,7 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   filled by `SeaFacesFilled`; the valley isle's chemistry asks, its fire running downwind), the rogue waves
   running (`FreakWaves.Running` and `RaiseAgain`, #1582: the meteors' module fills them, the menu saves and loads through them).
 - **Whales (#1502):** `GreatBacks` (a harpoon asks whether it struck a great creature; life answers), `WhaleHeard` (their sounds' names, loudness and lateness), `Shared.WhaleTurnedTold` and `WhaleStruckTold` (the network tells, life hears).
+- **Shores told of (`-somebody-knows`):** `ShoresKept` (the crew's book as text, for the save), `ViewSeats` (the seats at the views, for the sailor), `Shared.ShoresTold` and `ShoreDone` (the network tells, the crossing hears).
 - **May reference:** nothing but `Boat.Analyzers`. Everything references it, so a change to its public face recompiles every
   assembly.
 - **Shaders:** `Shaders/KitIndoors.hlsl` (the rooms' light, which the material library's `Kit.shader` and the boats' `Sail.shader` reach by
@@ -25,11 +26,12 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   wrapped before it becomes a float); `Shaders/SkyOpen.hlsl` (#1536: how open the ground is to the sky). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, `CostTests`, `WarmthTests`, `IceMeltTests`, `FireHeatTests`, `HomePlaceTests`, `SharedRolesTests` (who a machine plays as, #1385), the save folder, stand-ins, levels, doors); its Unity tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run` (a world change picks most projects), the lint, `node
   tools/make/compile.mjs`; the quick scripted run (`node tools/check/tour.mjs quick`) when the clock, the hash or the wrap moves.
+- **Everything new is the game (`AllNew`, D66):** a player's build starts as if `-all-new` were typed (`AllNew.Started`, `TheNormalGame`); `-not <part>` leaves one out, `-nothing-new` gives the game of before. The Editor and the core have the game of before unless `-all-new` is typed. A new part: its line in `AllNew.Parts`, its switch in `CommandLine.Switches` ("on (D66); -not ...") and its place in `SameWorld`.
 - **Two friends in one world (`SameWorld`):** the one list that sorts every switch: `Same` (the world, its people, what things do or where they stand:
   compared when a friend joins), `TheHosts` (the host's, given to whoever joins: the made islands, the pace), `Picture`, `MyOwn`, `Shorthand`, and the tools' by
   their owner (`measure`, `net`). **A new switch goes into one of them** (without its dash); `SameWorldTests.EverySwitchIsSortedInOnePlace` fails until it does.
   It also says in plain words what differs and makes the command line of a game started again as the host's was.
-- **The command line (`CommandLine`, R43):** the one place the game reads it (`CommandLine.Given`, `CommandLine.Has`, a switch's number by `CommandLine.Strength`, a look's by `AllLooks.Strength`, which `-all-looks` turns on), and the
+- **The command line (`CommandLine`, R43):** the one place the game reads it (`CommandLine.Given`, `CommandLine.Has`, a switch's number by `CommandLine.Strength`, a look's by `AllLooks.Strength`, on with no switch since D65), and the
   table of every command-line switch with its owner (a module of the map), its default and its experiment's issue. A new
   switch is a row there; the lint's `switch` rule (`tools/work/rules/switches.mjs`) fails a switch read and not listed, a
   listed one nothing reads, and a read of the command line anywhere else. The weather's settings are one row: each kind of
@@ -89,6 +91,10 @@ It is not the weather, the sea or anything drawn: only what everything may use.
 - **The ground's shade (`GroundShade`, X46):** on by default, the occlusion radius 0.8 m; `-no-ground-shade` leaves it
   off to measure it.
 - **A mesh's main-memory copy (`MeshCopies`, X50, experiment #1278):** `LetGo(root, kept)` lets go (`Mesh.UploadMeshData(true)`) of every mesh on a `MeshFilter` under the root that no `MeshCollider` under it uses, none in `kept` and none marked `Rewritten` (a mesh a script writes again, as the city's window panes); a let-go mesh can be drawn and its counts read, but not its vertices, nor be baked for a collider or combined. Called when an island is raised (`Islands.Later`, its steps' `Solids` kept) and when a great city is laid (`CityScene.Done`, `CopiesLetGo`).
+- **Nothing on the frame's thread past 2 ms (#1647):** what a mesh or a picture needs is worked out on `LowWork`; what only the frame may do is cut in steps:
+  `TurnsAhead` (named things, a step a call, the wanted one first), `FrameTurn` (a share of a frame for an iterator), `HandedOver` (0.35 ms a megabyte handed to
+  the card, by the ice wall's measured hand-over; slices). A new thing handed over gets its bytes a step in a `...HandedOverTests` (people, ice, islands have theirs), which
+  fails past 2 ms. The log's last line names the session's longest frame (`Play/LongestFrame`).
 - **Work that may wait (`LowWork`, T83):** the island maker's work (`MadeIslands`' maker and its preparing, `Islands.Make`
   and its steps made ahead, the colliders baked, a cliff's rocks, the ground's areas, the home made ahead, the far shapes, the
   reef's looks) runs on `LowWork.Run`, its own threads (the machine's cores less two, at least three), in play below the
@@ -103,7 +109,7 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   the waiting thread. New work of the same kind goes there too; `Task.Run` is for work the game waits on at once.
 - **`Cost.Report`:** each name's milliseconds a frame since the last report, dearest first; it starts the count again.
 - **Doc:** `../../../../docs/game-clock.md`; the assemblies: `../../../../../docs/design/MODULES.md`.
-- **The light through a leaf (#1122, off by default):** `-leaf-light [s]` (`LeafLight.cs`, plain, `core/Tests.World/LeafLightTests.cs`, which also holds the shader's numbers to these;
+- **The light through a leaf (#1122, on since D65):** `-leaf-light [s]` (`LeafLight.cs`, plain, `core/Tests.World/LeafLightTests.cs`, which also holds the shader's numbers to these;
   `LeafLightShown` writes `_LeafLight` from `Sky`'s true sun). `Shaders/LeafLight.hlsl` is the one file every shader of a leaf includes (`ForestTree`, `Palm` and `PalmStand` by `PalmLeaf.hlsl`,
   `Grass`, `Land` for the meadow past the blades, `Kit` for the flame tree). What it adds is nothing at all looking away from the sun by day. `Shaders/LeafShadow.hlsl` keeps the shadow URP's
   lighting looked up, so a leaf URP lights never reads the shadow map twice: include it before URP's lighting. Why plants were black at dusk: once the sun is down a face turned down gets a tenth of the

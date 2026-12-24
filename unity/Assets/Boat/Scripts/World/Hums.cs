@@ -54,6 +54,7 @@ public sealed class HumLine
     public IReadOnlyList<HumNote> notes;
     public HumMouth mouth;
     public int moment;
+    public float carries = 1f;
 
     public float Seconds => notes == null || notes.Count == 0 ? 0f : notes[notes.Count - 1].End;
 }

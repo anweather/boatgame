@@ -29,6 +29,7 @@ public sealed class ShipWright
 
     public static Vector2 Uv(string look, int key, float along, float across)
     {
+        if (look is CityLooks.DeckWood or CityLooks.DeckWoodTrod) return AboardPaint.OnWood(0f, 0f, along - 5f * Mathf.Floor(along / 5f), 5f, 0) + new Vector2(U(key, 71) + 0.19f * across, 0f);
         int strips = StripsOf(look);
         if (strips > 0) return new Vector2(along / LengthOf(look) + U(key, 71), (PartsMesh.StripOf(key, strips) + 0.5f + (across - 0.5f) * KitPalette.StripFill) / strips);
         return Grained(look) ? new Vector2(along * 0.7f + U(key, 71), across * 0.35f + U(key, 72)) : Vector2.one * 0.5f;
@@ -98,7 +99,7 @@ public sealed class ShipWright
         else Timber(look, centre - turn * Vector3.up * size.y * 0.5f, centre + turn * Vector3.up * size.y * 0.5f, size.z, size.x, turn * Vector3.right);
     }
 
-    public void Bent(string look, IReadOnlyList<Vector3> path, Func<float, float> wide, Func<float, float> high, Vector3 up, bool ends = true)
+    public void Bent(string look, IReadOnlyList<Vector3> path, Func<float, float> wide, Func<float, float> high, Vector3 up, bool ends = true, IReadOnlyList<Vector3> against = null)
     {
         int n = path.Count, key = Next();
         float run = 0f;
@@ -119,6 +120,7 @@ public sealed class ShipWright
             {
                 int e = (k + 1) % 4;
                 var mid = (path[i] + path[i - 1]) * 0.5f;
+                if (against != null && Vector3.Dot((rows[i][k] + rows[i][e]) * 0.5f - path[i], against[i]) > 0.7f * ((rows[i][k] + rows[i][e]) * 0.5f - path[i]).magnitude * against[i].magnitude) continue;
                 Quad(look, rows[i - 1][k], rows[i][k], rows[i][e], rows[i - 1][e], Uv(look, key, at[i - 1], 0f), Uv(look, key, at[i], 0f), Uv(look, key, at[i], 1f), Uv(look, key, at[i - 1], 1f), (rows[i][k] + rows[i][e] + rows[i - 1][k] + rows[i - 1][e]) * 0.25f - mid);
             }
         if (!ends) return;
@@ -132,8 +134,10 @@ public sealed class ShipWright
         float step = 0f;
         for (int i = 1; i < path.Count; i++) step += (path[i] - path[i - 1]).magnitude;
         step /= Mathf.Max(1, path.Count - 1);
-        g.painted = (i, j) => Uv(look, key, j * step, Mathf.Abs(2f * i / sides - 1f));
-        g.Tube(path, round, sides, looks ?? ((_, _) => look), null, capped);
+        bool peeled = look == CityLooks.Pole && looks == null;
+        float length = step * (path.Count - 1), middle = round(0.5f);
+        g.painted = (i, j) => peeled ? AboardPaint.OnWood(2f * Mathf.PI * i / sides, middle, j * step, length, key) : Uv(look, key, j * step, Mathf.Abs(2f * i / sides - 1f));
+        g.Tube(path, round, sides, looks ?? ((_, _) => peeled ? CityLooks.RaftPole : look), null, capped);
         g.painted = null;
     }
 
@@ -141,18 +145,37 @@ public sealed class ShipWright
 
     public void Turned(string look, Vector3 foot, float high, float thick, int sides = 4) => Spar(look, new[] { foot, foot + Vector3.up * high * 0.36f, foot + Vector3.up * high }, t => thick * 0.5f * (t is > 0.2f and < 0.8f ? 1.45f : 0.85f), sides, false);
 
-    public void Rope(Vector3 a, Vector3 b, float sag, float thick, int parts = 1, string look = null, int sides = 4) => RigShapes.Line(g, a, b, sag, thick, parts, look, sides);
+    public void Rope(Vector3 a, Vector3 b, float sag, float thick, int parts = 1, string look = null, int sides = 4)
+    {
+        float along = (b - a).magnitude / parts;
+        g.painted = (i, j) => AboardPaint.OnLine(2f * Mathf.PI * i / sides, along * j, thick);
+        RigShapes.Line(g, a, b, sag, thick, parts, Twisted(look), sides);
+        g.painted = null;
+    }
+
+    static string Twisted(string look) => look is null or CityLooks.Rope or CityLooks.OldRope ? CityLooks.LaidLine : look;
+
+    public void Hawser(IReadOnlyList<Vector3> path, float round, int sides, bool capped)
+    {
+        var gone = new float[path.Count];
+        for (int i = 1; i < path.Count; i++) gone[i] = gone[i - 1] + (path[i] - path[i - 1]).magnitude;
+        g.painted = (i, j) => round > 0.05f ? AboardPaint.OnLine(10f * Mathf.PI * i / sides, gone[Mathf.Min(j, gone.Length - 1)], round * 0.4f) : AboardPaint.OnLine(2f * Mathf.PI * i / sides, gone[Mathf.Min(j, gone.Length - 1)], round * 2f);
+        g.Tube(path, _ => round, sides, (_, _) => CityLooks.LaidLine, null, capped);
+        g.painted = null;
+    }
 
     public void Band(Vector3 at, Vector3 axis, float round, float thick, int number, string look = null)
     {
         var u = Vector3.Cross(axis, Mathf.Abs(axis.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
         var v = Vector3.Cross(axis, u).normalized;
         const int parts = 8;
+        g.painted = (i, j) => AboardPaint.OnLine(Mathf.PI * j, round * 2f * Mathf.PI * i / parts, thick * 2f);
         g.Sheet(parts, 2, (i, j) =>
         {
-            float a = 2f * Mathf.PI * (i + 0.5f * (number % 2)) / parts, out_ = round + (j == 1 ? thick * 1.2f : 0f);
+            float a = 2f * Mathf.PI * (i + 0.5f * (number % 2)) / parts, out_ = round + thick * (j == 1 ? 1.2f : 0.55f);
             return at + (u * Mathf.Cos(a) + v * Mathf.Sin(a)) * out_ + axis * (thick * (j - 1f));
-        }, (i, _) => look ?? (i % 2 == 0 ? CityLooks.Rope : CityLooks.OldRope), true, true);
+        }, (_, _) => Twisted(look), true, true);
+        g.painted = null;
     }
 
     public void Lantern(Vector3 hook, float drop, float size, string frame = null)
@@ -214,15 +237,12 @@ public sealed class ShipWright
         r.Glow(SolidShape.Dome, CityLooks.OiledLamp, at, Vector3.one * size * 2.4f, Quaternion.identity);
     }
 
-    public void Coil(Vector3 at, float round, int turns, float thick = 0.07f)
+    public void Coil(Vector3 at, float round, int turns, float thick = 0.055f)
     {
-        float high = thick * (0.8f * turns + 0.2f), inner = round - thick * 1.1f;
-        g.Sheet(12, turns + 2, (i, j) =>
-        {
-            float a = 2f * Mathf.PI * i / 12f;
-            var (q, y) = j <= turns ? (round + (j % 2 == 0 ? 0f : thick * 0.35f), high * j / turns) : (inner, j == turns + 1 ? high : 0f);
-            return at + new Vector3(Mathf.Cos(a) * q, y, Mathf.Sin(a) * q);
-        }, (i, j) => (i + j) % 4 == 0 || j > turns ? CityLooks.OldRope : CityLooks.Rope, true);
+        var path = SoftShapes.Coil(round, turns, thick, 10, Mathf.RoundToInt(at.z * 31f) + Mathf.RoundToInt(at.x * 7f));
+        for (int i = 0; i < path.Count; i++) path[i] += at;
+        Hawser(path, thick * 0.52f, 3, false);
+        Band(path[^1] + (path[^2] - path[^1]).normalized * 0.05f, (path[^1] - path[^2]).normalized, thick * 0.5f, 0.018f, 1);
     }
 
     public void Cask(Vector3 foot, float high, float round, bool lying, float turn, string look, string filled = null)

@@ -15,6 +15,8 @@ public readonly struct CliffPacked
         tris = Short(part.tris);
     }
 
+    public CliffPacked(CliffPiece.Corner[] corners, ushort[] tris) => (this.corners, this.tris) = (corners, tris);
+
     public static ushort[] Short(int[] tris) => Array.ConvertAll(tris, t => (ushort)t);
 
     public bool Empty => tris == null || tris.Length == 0;

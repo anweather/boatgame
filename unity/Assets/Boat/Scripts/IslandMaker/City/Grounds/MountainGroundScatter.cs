@@ -106,7 +106,7 @@ public sealed class MountainGroundScatter
         float slope = MountainGround.Slope(x, z), hollow = MountainGround.Hollow(x, z);
         var look = MountainGround.Look(x, z, h, slope, hollow);
         float roll = U(i, j, 503);
-        float stone = StoneChance(x, z, h, slope, look, out float big);
+        float stone = StoneChance(x, z, slope, look, out float big);
         if (roll < stone)
         {
             float u = U(i, j, 504);
@@ -131,7 +131,7 @@ public sealed class MountainGroundScatter
         }
     }
 
-    public static float StoneChance(float x, float z, float h, float slope, MountainLook look, out float big)
+    public static float StoneChance(float x, float z, float slope, MountainLook look, out float big)
     {
         float talus = MountainGround.Talus(x, z);
         float toe = talus > 0.05f ? 1f - Mathf.Clamp01((slope - 0.15f) / 0.45f) : 0f;
@@ -141,7 +141,7 @@ public sealed class MountainGroundScatter
         float floor = m.s < 70f && m.d < MountainGround.FloorHalf(m.s) + 15f ? 0.04f + 0.1f * MountainGround.Patch(x, z, 20f, 521) : 0f;
         if (floor > 0f) big = Mathf.Max(big, 0.45f);
         float riegel = look.rock > 0.3f && m.s > 60f && m.s < 165f ? 0.03f : 0f;
-        float till = MountainGround.Moraine(m) > 1f ? 0.012f + 0.05f * look.shingle : 0f;
+        float till = MountainMoraines.Moraine(m) > 1f ? 0.012f + 0.05f * look.shingle : 0f;
         float bed = look.shingle > 0.3f ? 0.25f * look.shingle : 0f;
         float field = 0.002f * Mathf.Clamp01(TestGround.Noise(x / 25f, z / 25f, 522) * 2f + 0.4f);
         float crag = look.rock > 0.5f ? 0.02f : 0f;
@@ -188,7 +188,7 @@ public sealed class MountainGroundScatter
         if (r.from < r.half + r.plain + 2f) return 0f;
         var m = MountainGround.Place(x, z);
         float drained = Mathf.Clamp01((slope - 0.1f) / 0.12f);
-        drained = Mathf.Max(drained, 0.6f * Mathf.Clamp01((MountainGround.Moraine(m) - 0.8f) / 1.5f));
+        drained = Mathf.Max(drained, 0.6f * Mathf.Clamp01((MountainMoraines.Moraine(m) - 0.8f) / 1.5f));
         drained *= 1f - 0.8f * Mathf.Clamp01(look.moss * 2f);
         float band = 1f - MountainGround.Ease(Mathf.Clamp01((h - MountainGround.TreesFullTo - 6f * TestGround.Noise(x / 40f, z / 40f, 541)) / (MountainGround.TreesTo - MountainGround.TreesFullTo)));
         float steep = 1f - MountainGround.Ease(Mathf.Clamp01((slope - 0.85f) / 0.3f));

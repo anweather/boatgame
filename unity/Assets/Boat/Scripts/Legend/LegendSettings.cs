@@ -21,6 +21,6 @@ public sealed class LegendSettings
 
     public float packPace = 3f, packRush = 11f, packSteepest = 0.6f, packApartSeconds = 2.5f, packOffTheLanding = 120f, campRound = 70f;
     public float dawnHuntFrom = 4.5f, dawnHuntTo = 7.5f, duskHuntFrom = 17f, duskHuntTo = 20f;
-    public float clicksWithin = 120f, clicksLeast = 10f, silenceLeast = 20f, stalkRing = 45f, rushWithin = 70f, rushMost = 9f, losesPast = 160f;
+    public float clicksWithin = 120f, clicksLeast = 10f, silenceLeast = 20f, stalkRing = 45f, turnSeconds = 1.5f, rushWithin = 70f, rushMost = 9f, losesPast = 160f;
     public float torchKeepsOff = 14f, deepWater = 0.9f, knockReach = 1.6f, knockDownSeconds = 2.5f, knockPush = 3f;
 }

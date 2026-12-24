@@ -2,7 +2,8 @@
 import { fetched } from './town.js';
 import { Drawn } from './draw.js';
 import { within } from './gl.js';
-import { Body, Eye, Ladder, Run, Solid, Walk } from './body.js';
+import { OwnRest$, Rest$ } from './rules.js';
+import { Body, Eye, Ladder, Solid, SwimFigure } from './body.js';
 import { Folk } from './people.js';
 import { Together, Who } from './friends.js';
 import { Life } from './life.js';
@@ -21,7 +22,7 @@ const canvas = $('view');
 const together = new Together({ onChange: () => company() }), marks = new Marks($('marks')), finds = new Finds($('birds'), $('house')), sits = new Sits($('sits'), touch), DayLasts = 1200;
 sits.markOf = (who) => Who[who].mark;
 let slides = new Slides(), firm = new Firm(), drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, key = null, first = null, voyage = null, setsOut = null;
-const Crossing = { 'the-cay': 'the-crossing', 'home-village': 'the-crossing' }, ByTheRaft = { eye: [161.2, 183.4], look: [160, 191.2] };
+const Crossing = { 'the-cay': 'the-crossing', 'home-village': 'the-crossing' }, DeckWalk = 1.4, DeckRun = 4, ByTheRaft = { eye: [161.2, 183.4], look: [160, 191.2] };
 
 const shown = (id, on) => $(id).classList.toggle('on', on);
 const wait = () => new Promise((r) => setTimeout(r, 0));
@@ -273,11 +274,11 @@ function wish() {
     }
   }
   state.ahead = z ? (z / Math.hypot(x, z)) * much : 0;
-  const m = Math.hypot(x, z) || 1, pace = much * (runs && !voyage?.morning?.carries ? Run : Walk), s = Math.sin(state.yaw), c = Math.cos(state.yaw);
-  return [((x * c + z * s) / m) * pace, ((z * c - x * s) / m) * pace];
+  const m = (Math.hypot(x, z) || 1) / (much || 1), s = Math.sin(state.yaw), c = Math.cos(state.yaw);
+  return [(x * c + z * s) / m, (z * c - x * s) / m, runs && !voyage?.morning?.carries];
 }
 
-let last = 0, jumped = false;
+let last = 0, jumped = false, rested = false;
 function frame(now) {
   requestAnimationFrame(frame);
   if (!state.walking) return void (last = now);
@@ -301,15 +302,17 @@ function frame(now) {
     state.slidAt = now;
     $('hour').value = slid(state.want);
   }
-  const stood = shownAt(), low = voyage?.on ? voyage.low : state.sat ? (state.sat.doing === 'sit' ? 0.82 : state.sat.high + 0.76) : Eye;
+  const stood = shownAt(), afloat = !!voyage?.on, low = afloat ? voyage.low : body.eyes(dt) + (state.seat = (state.seat ?? 0) + ((state.sat?.high ?? 0) - (state.seat ?? 0)) * (1 - Math.exp(-dt / body.numbers.posesIn)));
   if (state.wakes) state.low = 0.34;
   else if (state.rises) rising(dt);
-  else state.low += (low - state.low) * (1 - Math.exp(-dt * 7));
-  const seen = voyage?.on ? voyage.eye(dt, stood, state.low) : null, eye = state.held?.eye ?? seen?.eye ?? [stood[0], stood[1] + state.low, stood[2]], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
+  else state.low = afloat ? state.low + (low - state.low) * (1 - Math.exp(-dt * 7)) : low;
+  const seen = afloat ? voyage.eye(dt, stood, state.low) : null, back = body.own.backBy, turned = (body.own.bodyYaw * Math.PI) / 180, eye = state.held?.eye ?? seen?.eye ?? [stood[0] - Math.sin(turned) * back, stood[1] + state.low, stood[2] - Math.cos(turned) * back], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
+  const wet = afloat ? 0 : body.water - eye[1];
+  $('wet').style.opacity = wet > 0 ? Math.min(0.9, 0.62 + wet * 0.12).toFixed(2) : 0;
   state.left = drawn.fill(eye, state.held ? 40 : 5, solid);
   voyage?.fills(eye);
   const tall = innerHeight > innerWidth, others = together.step(dt);
-  const sea = voyage?.after(dt, now, eye, way), told = { at: stood.map((v) => Math.round(v * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, sits: sits.says(), s: Math.round(now) / 1000, waves: state.waves, ...(Crossing[key] ? { place: key } : {}), high: state.sat?.high ?? 0.42, found: finds.now, ...(evening ? { evening: evening.told(second) } : { hour: [state.want, state.hourTurn] }) }, says = voyage ? voyage.tells(told, now / 1000) : key ? told : null;
+  const sea = voyage?.after(dt, now, eye, way), told = { at: stood.map((v, i) => Math.round((v + (i === 1 && body.swims && !afloat ? SwimFigure : 0)) * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, sits: sits.says(), s: Math.round(now) / 1000, waves: state.waves, ...(Crossing[key] ? { place: key } : {}), high: state.sat?.high ?? 0.42, found: finds.now, ...(evening ? { evening: evening.told(second) } : { hour: [state.want, state.hourTurn] }) }, says = voyage ? voyage.tells(told, now / 1000) : key ? told : null;
   if (key && says) together.tell(says);
   if (!state.held && !voyage?.on) {
     noted(finds.step(stood), now / 1000);
@@ -336,7 +339,7 @@ function frame(now) {
 function timeRuns(dt) {
   if (state.held) return;
   const { evening } = state, holds = !!voyage?.on || !!voyage?.morning?.quiet, dusk = evening ? evening.sets.marks.find((m) => m[1] >= 1)?.[0] - evening.gone(Date.now() / 1000) : (1 - state.want) * DayLasts * 0.25;
-  const more = sits.step(dt, { seated: !!state.sat && !holds, lies: false, yaw: state.yaw, pitch: state.pitch, busy: holds || body.swims || !!state.climb || !!state.ladder, me: together.me, friends: together.friends, mark: dusk > 0 ? dusk : undefined });
+  const more = sits.step(dt, { seated: (Rest$.Seated(body.own.pose) || !!state.sat) && !holds, lies: !holds && body.own.pose === 3, yaw: state.yaw, pitch: state.pitch, busy: holds || body.swims || !!state.climb || !!state.ladder || !!body.down, me: together.me, friends: together.friends, mark: dusk > 0 ? dusk : undefined });
   if (more <= 0 || holds) return;
   if (evening) return evening.passes(more);
   state.want = Math.max(state.want, Math.min(1, state.want + more / (DayLasts * 0.25)));
@@ -367,9 +370,9 @@ function noted(found, now) {
 together.foundSaid = (mask) => state.walking && noted(finds.together(mask), performance.now() / 1000);
 
 function moved(dt) {
-  let [vx, vz] = wish();
+  let [vx, vz, runs] = wish();
   if (sits.waits(!!(vx || vz), dt)) vx = vz = 0;
-  if (voyage?.on) return void voyage.moves(dt, vx, vz, jumped, body, state.high);
+  if (voyage?.on) return void voyage.moves(dt, vx * (runs ? DeckRun : DeckWalk), vz * (runs ? DeckRun : DeckWalk), jumped, body, state.high);
   if (state.wakes) {
     if (vx || vz || jumped) {
       Object.assign(state, { wakes: null, rises: { u: 0, pitch: state.pitch } });
@@ -384,13 +387,14 @@ function moved(dt) {
     state.high = body.at[1];
     return;
   }
-  if (state.sat) {
-    if (vx || vz || jumped) stands();
-    return;
-  }
+  [state.yaw, state.pitch] = body.turns(state.yaw, state.pitch);
+  const leaps = body.rests(dt, rested, !!(vx || vz), runs && !!(vx || vz), jumped);
+  rested = false;
+  if (state.sat && !Rest$.Seated(body.own.pose)) state.sat = null;
+  if (state.sat || body.down || Rest$.Seated(body.own.pose)) return;
   state.ladder ??= Ladder.met(drawn.town.facts.ladders, body, vx, vz);
   if (state.ladder) {
-    const from = [body.at[0], state.high, body.at[2]], left = jumped || state.ladder.step(dt, state.ahead, body);
+    const from = [body.at[0], state.high, body.at[2]], left = jumped || state.ladder.step(dt, state.ahead, body, state.pitch);
     if (jumped) body.stands = false;
     if (left) {
       state.ladder = null;
@@ -399,24 +403,24 @@ function moved(dt) {
     state.high = left && !jumped ? state.high : state.high + (body.at[1] - state.high) * (1 - Math.exp(-dt * 13));
     return;
   }
-  if (voyage?.moves(dt, vx, vz, jumped, body, state.high)) return;
+  if (voyage?.moves(dt, vx * DeckWalk, vz * DeckWalk, jumped, body, state.high)) return;
   const { gorge } = drawn.town;
   if (gorge) body.water = gorge.water(body.at[0], body.at[2]) ?? drawn.town.facts.water;
-  if (gorge?.walks(dt, vx, vz, jumped, body)) {
+  if (gorge?.walks(dt, vx * (runs ? DeckRun : DeckWalk), vz * (runs ? DeckRun : DeckWalk), jumped, body)) {
     state.air = body.stands ? 0 : state.air + dt;
     state.high += (body.at[1] - state.high) * (1 - Math.exp(-dt * 16));
     return;
   }
   const was = [...body.at], high = state.high;
-  const [gx, gz] = life && body.stands ? slides.bent(body, state.low, [vx, vz], dt, life.all) : [vx, vz];
-  body.step(dt, gx * dt, gz * dt, jumped);
-  if (life && body.stands) firm.holds(body, was, life.all, [vx, vz], dt);
+  const goes = body.strides(dt, [vx, vz], runs), [gx, gz] = life && body.stands ? slides.bent(body, state.low, goes, dt, life.all) : goes;
+  body.step(dt, gx * dt, gz * dt, leaps);
+  if (life && body.stands) firm.holds(body, was, life.all, goes, dt);
   voyage?.keepsOff(body);
   const up = body.at[1] - was[1], far = Math.hypot(body.at[0] - was[0], body.at[2] - was[2]);
   if (up > 0.5 && up < 3 && far < 1.2) state.climb = { from: [was[0], high, was[2]], u: 0 };
   state.air = body.stands || body.swims ? 0 : state.air + dt;
   state.steep = (state.steep ?? 0) * Math.exp(-dt * 6) + (up > 0 && far < up * 0.8 && body.stands ? dt * 6 : 0);
-  if (!state.climb) state.high += (body.at[1] - state.high) * (Math.abs(body.at[1] - state.high) > 3 ? 1 : 1 - Math.exp(-dt * 13));
+  if (!state.climb) state.high = body.shown;
 }
 
 function rising(dt) {
@@ -437,7 +441,8 @@ function shownAt() {
 
 function doing() {
   if (state.wakes) return 'sit';
-  if (state.sat) return state.sat.doing;
+  if (state.sat) return 'seat';
+  if (Rest$.Seated(body.own.pose)) return 'sit';
   if (state.climb || state.ladder || state.steep > 0.6) return 'climb';
   return body.swims ? 'swim' : state.air > 0.1 ? 'air' : 'walk';
 }
@@ -445,22 +450,26 @@ function doing() {
 function sitsDown() {
   if (voyage?.on) return void voyage.sitsDown();
   if (state.wakes) return;
-  if (sits.answers(true) && state.sat) return;
+  if (sits.answers(true) && (state.sat || Rest$.Seated(body.own.pose))) return;
+  if (!body.stands || body.down) return;
   if (state.sat) return stands();
-  if (!body.stands) return;
+  if (Rest$.Seated(body.own.pose) || Math.hypot(body.own.pace.x, body.own.pace.z) > 0.2) return void (rested = true);
   const [x, y, z] = body.at, s = Math.sin(state.yaw), c = Math.cos(state.yaw);
   for (const far of [0.3, 0.42, 0.55, 0.7]) {
     const px = x + s * far, pz = z + c * far, top = solid.over(px, pz, y + 0.25, y + 0.66);
     if (top === -Infinity || solid.under(px, pz, top + 0.1, top + 1) < Infinity) continue;
-    state.sat = { doing: 'seat', high: Math.min(0.7, Math.max(0.24, top - y)), at: [px, y, pz] };
+    state.sat = { high: Math.min(0.7, Math.max(0.24, top - y)), at: [px, y, pz] };
     state.yaw += Math.PI;
+    OwnRest$.Takes(body.numbers, body.own, (state.yaw * 180) / Math.PI, 2, false, -1);
+    body.gave = [body.own.yaw, body.own.pitch];
     return;
   }
-  state.sat = { doing: 'sit', high: 0.42, at: [x, state.high, z] };
+  rested = true;
 }
 
 function stands() {
   state.sat = null;
+  OwnRest$.StandsUp(body.numbers, body.own);
 }
 
 function waves() {

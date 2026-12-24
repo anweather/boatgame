@@ -1,27 +1,19 @@
-using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // Jumps and hurried time with two players (net.mjs warp, -net-test-warp): once both are in, the host jumps to the village, hurries the game, then jumps to the storm, logging NET WARP and NET FASTER.
-public class NetWarpTest : MonoBehaviour
+public class NetWarpTest : NetRun
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void RegisterRun()
-    {
-        NetSession.RunWhenAsked("-net-test-warp", go => go.AddComponent<NetWarpTest>());
-    }
+    static void RegisterRun() => NetSession.RunWhenAsked("-net-test-warp", go => go.AddComponent<NetWarpTest>());
 
-    bool on = true;
     float testAt;
     int warpStep;
-
-    NetworkManager Net => NetworkManager.Singleton;
 
     void Update()
     {
         using var cost = Cost.Of("NetWarpTest.Update");
         if (Net == null) return;
-        if (on && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
+        if (Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
         {
             if (warpStep == 0) { warpStep = 1; testAt = GameClock.Time; }
             else if (warpStep == 1 && GameClock.Time - testAt > 8f)

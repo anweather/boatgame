@@ -1,4 +1,4 @@
-// The ice wall's mist (W03, IceWallDrawn, IceWall.Mist): curtains standing on the water before the face, as thick and tall as the mist lies along it (IceWall.Thick, the vertex colour's red), each layer fainter the further it stands out (its second texture coordinate) and the further the mist reaches the thicker it lies, taller seen from far off, ragged at their tops, white in the sky's light, greyer at their foot and brighter toward their sunlit tops, faded where the eye stands in them, sunk by the curve of the world and thinned by the air (Air.hlsl) as if a third as far, so the mist is seen from far off as a white bank at the wall's foot.
+// The ice wall's mist (W03, IceWallDrawn, IceMist.Mist): curtains standing on the water before the face, as thick and tall as the mist lies along it (IceMist.Thick, the vertex colour's red), each layer fainter the further it stands out (its second texture coordinate) and the further the mist reaches the thicker it lies, taller seen from far off, ragged at their tops, white in the sky's light, greyer at their foot and brighter toward their sunlit tops, faded where the eye stands in them, sunk by the curve of the world and thinned by the air (Air.hlsl) as if a third as far, so the mist is seen from far off as a white bank at the wall's foot.
 Shader "Boat/IceMist"
 {
     SubShader
@@ -16,6 +16,7 @@ Shader "Boat/IceMist"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ AIR_LOOKS
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/CloudShadow.hlsl"
