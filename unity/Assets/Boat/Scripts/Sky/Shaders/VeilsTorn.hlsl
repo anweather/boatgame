@@ -1,7 +1,7 @@
 // The edge of the two high sheets (Veils in SkyCommon.hlsl). The weather map holds each storm's and front's high veil and grey veil as a round, smooth disc: right for how thick the sheet is,
-// but seen from below its rim is a grey oval among the clouds. Here the disc is read through a bend of some kilometres (SheetsBent), so its outline wanders, from the map's coarser levels, so its rim is
-// kilometres wide and no line, and a sheet is whole only where it is thick:
-// where it thins it goes to pieces, the high one drawn out in fibres down the wind, the middle one in torn flat rags. Where the map holds no sheet round about nothing of it is read.
+// but seen from below its rim is a grey oval among the clouds. Here the disc is read through a bend of some kilometres (SheetsBent), so its outline wanders, from the map's coarser levels, so
+// its rim is kilometres wide and no line, and a sheet is whole only where it is thick: where it thins it goes to pieces, the high one drawn out in fibres down the wind, the middle one in torn
+// flat rags. Where the map holds no sheet round about nothing of it is read.
 #ifndef BOAT_VEILS_TORN
 #define BOAT_VEILS_TORN
 
