@@ -2117,6 +2117,7 @@
     <GameModuleFile Include="$(Game)Net/NetVersion.cs"                                    Module="net" />
     <GameModuleFile Include="$(Game)Net/NetWords.cs"                                      Module="net" />
     <GameModuleFile Include="$(Game)Net/TalkPacked.cs"                                    Module="net" />
+    <GameModuleFile Include="$(Game)Net/TextPacked.cs"                                    Module="net" />
     <GameModuleFile Include="$(Game)Menu/HandsLearnt.cs"                                  Module="menu" />
     <GameModuleFile Include="$(Game)Menu/HelmShown.cs"                                    Module="menu" />
     <GameModuleFile Include="$(Game)Menu/HelmWords.cs"                                    Module="menu" />

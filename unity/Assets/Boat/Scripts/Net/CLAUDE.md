@@ -478,8 +478,10 @@ stops only this clone's build, by its path, never another clone's.
   it), 3 on a dive; `work` steer, throttle, oar port, oar starboard; `hands` what each hand holds (the boat's handle,
   +1), the tiller, bailing; the carried thing 0 nothing, 1 a log, 2 a mast (`Land/Castaway`); `signIn` its Unity
   sign-in id, its Vivox id too: how a voice finds its body. Another machine's player is smoothed in its boat's own
-  space aboard, so the boat's motion needs no smoothing. One who joins comes aboard the host's boat a step along the
-  deck from the tiller (each after the first a step further); wrecked together, beside the others on the beach.
+  space aboard, so the boat's motion needs no smoothing. One who joins comes aboard the raft a step along the
+  deck from the tiller (each after the first a step further); wrecked together, beside the others on the beach. A friend whose own game
+  had them ashore elsewhere, or aboard a ship the host has not launched, is put beside the host two seconds later (`CrewToCome.ComesToTheHost`,
+  `PauseMenu.ComesToMe`), held in place until the land there stands on their machine; one who only lost the line stays where they were.
 - `NetWorld`: `wind` its strength and the way it blows (x, z); `raftParts` the raft being built: logs laid, 256 its
   mast, 512 that it is this game's start, and from 1024 up how many times the host has jumped ahead; `seaByHand` with
   the wind by hand, its gusts, the swell's height and length, and 1 for the storm forced overhead; `breezeUntil` the

@@ -22,6 +22,8 @@ public readonly struct TradeDeed
         this.hand = hand;
     }
 
+    public bool NeedsItsStall => act is TradeAct.Token or TradeAct.Buy or TradeAct.Sell or TradeAct.BuyFromPalm;
+
     public static TradeDeed Of(TradeAct act, int place, StallOffer seen, int hand) => new(act, place, seen.good, seen.count, seen.coins, seen.trade, hand);
 
     public string Pack() => string.Join(" ", (int)act, place, count, coins, trade, hand, Uri.EscapeDataString(what));

@@ -11,6 +11,13 @@ public sealed class NearIsleInWorld : MonoBehaviour
     public static NearIsleInWorld Instance { get; private set; }
 
     static NearIsleLaid laid;
+    Task<HomeVillagePlan> planning;
+
+    public HomeVillagePlan PlanUnraised()
+    {
+        planning ??= LowWork.OutOfSight(() => laid.Plan);
+        return planning.IsCompletedSuccessfully ? planning.Result : null;
+    }
 
     public NearVillageShown Village { get; private set; }
 

@@ -180,10 +180,27 @@ public sealed class TradeInPlay : MonoBehaviour
     void NearStallStands()
     {
         var near = NearIsleInWorld.Instance != null ? NearIsleInWorld.Instance.Village : null;
-        bool there = near != null && near.Ready, stood = stands.ContainsKey(NearStall.Place);
-        if (there == stood) return;
-        if (stood) Gone(NearStall.Place);
-        else Stand(new TradeStand(NearStall.Place, VillageTrade.NearStall(near.Plan, near.transform.position), VillageTrade.NearMat(near.Plan, near.transform.position)));
+        bool raised = near != null && near.Ready, stood = stands.ContainsKey(NearStall.Place);
+        var isle = new Vector3(IslandPlan.NearIsleCentre.x, 0f, IslandPlan.NearIsleCentre.y);
+        bool wanted = TradePlaces.StandsNear(raised, Shared.Keeper, NearestOfTheCrew(isle));
+        if (wanted == stood) return;
+        if (stood)
+        {
+            Gone(NearStall.Place);
+            return;
+        }
+        var plan = raised ? near.Plan : NearIsleInWorld.Instance != null ? NearIsleInWorld.Instance.PlanUnraised() : null;
+        if (plan == null) return;
+        var at = raised ? near.transform.position : isle;
+        Stand(new TradeStand(NearStall.Place, VillageTrade.NearStall(plan, at), VillageTrade.NearMat(plan, at)));
+        if (!raised) Debug.Log("TRADE the near stall is kept for a friend who is there, its isle not raised here");
+    }
+
+    static float NearestOfTheCrew(Vector3 to)
+    {
+        float nearest = float.PositiveInfinity;
+        foreach (var (_, _, feet) in Everybody()) nearest = Mathf.Min(nearest, new Vector2(feet.x - to.x, feet.z - to.z).magnitude);
+        return nearest;
     }
 
     void Take(CrewAsks asks)
@@ -265,7 +282,7 @@ public sealed class TradeInPlay : MonoBehaviour
     {
         double now = GameClock.World;
         var things = LooseThings.Instance;
-        stands.TryGetValue(deed.place, out var stand);
+        if (!stands.TryGetValue(deed.place, out var stand) && deed.NeedsItsStall) return;
         var at = deed.act == TradeAct.Coins ? Asks.hoards.Pile(deed.count)?.at ?? transform.position : stand == null ? transform.position : deed.act == TradeAct.Token && stand.board is { } b ? b.Point(TradePlaces.Dish) : stand.stall.Point(TradePlaces.OfferAt(deed.what, stand.trading).coins);
         var did = TradeRound.Do(Asks, deed, key, now);
         if (!did.done) return;

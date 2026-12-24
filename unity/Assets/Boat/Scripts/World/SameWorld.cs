@@ -136,6 +136,8 @@ public static class SameWorld
 
     public static string Of(string[] given) => Text(Read(given));
 
+    public static string Sent(string[] given) => InShort(Started(given, true));
+
     public static string Read(string text) => Of(AllNew.Given(Words(text)));
 
     public static string Started(string[] given, bool madeIslands) => Text(Read(given.Where(g => g != MadeIslands).Concat(madeIslands ? new[] { MadeIslands } : new string[0]).ToArray(), Starts));
