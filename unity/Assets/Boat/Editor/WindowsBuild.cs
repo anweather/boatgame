@@ -43,9 +43,12 @@ public static class WindowsBuild
             options = extra,
         };
         VariantsMet.Kept = VariantsMet.LeftOut = 0;
+        VariantsTold.Begin();
         var report = BuildPipeline.BuildPlayer(options);
         var s = report.summary;
-        Debug.Log($"{machine} shaders: {VariantsMet.Kept} variants asked for, {VariantsMet.LeftOut} no player meets left out");
+        string told = $"Builds/shader-forms-{machine.ToLowerInvariant()}.txt";
+        VariantsTold.Write(told);
+        Debug.Log($"{machine} shaders: {VariantsMet.Kept} variants asked for, {VariantsMet.LeftOut} no player meets left out, by keyword in {told}");
         Debug.Log($"{machine} build: {s.result}, {s.totalSize / (1024 * 1024)} MB, {s.totalTime.TotalSeconds:0} s, {s.totalErrors} errors");
     }
 }
