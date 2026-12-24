@@ -202,7 +202,7 @@ export function survey({ tracked, read, map }) {
     if (!byFile.has(n)) byFile.set(n, new Set());
     byFile.get(n).add(u.file);
   }
-  const fileEdges = new Map([...units.values()].map((u) => [u.file, namedTypes(u.text, byFile, u.file)]));
+  const fileEdges = new Map([...units.values(), ...helpers.values()].map((u) => [u.file, namedTypes(u.text, byFile, u.file)]));
   for (const u of units.values()) {
     for (const i of foundByReflection(u.text)) {
       for (const v of units.values()) {

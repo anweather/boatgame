@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TestModule>integration.digests</TestModule>
+    <HeapMost>2147483648</HeapMost>
   </PropertyGroup>
   <Import Project="../Tests.props" />
   <Import Project="../HeapHeld.props" />

@@ -87,7 +87,11 @@ purpose, and now runs in an integration project.
 | Boats | 16 | 16 | player: `HullWindTests` (QuickRun); strike, meteor: `MeteorHolesTests`; islandmaker, citykindfaces: `HomeLane` |
 | Measure, Editor | 16 | 16 | none (they may use every module) |
 | **Integration.Patches** | | 12 | (any module) the patches on the real boats, a hut, the ship's mast and the weather: `PatchCutTests`, `PatchFireTests`, `PatchPackTests`, `PatchRulesTests`, `PatchWeatherTests`, `PatchPackCostTests` |
-| **Integration.Islands** | | 14 | the islands' plan with the sky, the sea, the far view, the look, the land and the player: `ForestIslandTests`, `InlandPlantTests`, `StrewnTests`, `MadeIslandsOutlineSeenTests`, `MadeLookTests` |
+| **Integration.Islands** | | 29 | islands raised whole: the islands' plan with the land, the look, the kit, the sky, the sea and the far view (30 classes; "The islands' tests in a small machine", below) |
+| **Integration.Homes** | | 24 | the ordinary islands' homes laid, walked, lived in and rained on: seven classes that share eleven laid islands (`HomesLandTests.Made`); and the made islands' outlines (`MadeIslandsOutlineSeenTests`) |
+| **Integration.Villages** | | 28 | the home village, the near isle's and the new home: their people, talk, storms, animals and ship (37 classes) |
+| **Integration.Digests** | | 24 | the kept prints of whole islands (`RaisedTheSameTests`, `GrownDressingTests`): all long but seed 1's near isle |
+| **Integration.Story** | | 25 | the whole voyage on the game's own rules: `TheWholeVoyageTests` (`docs/design/studies/the-whole-voyage.md`) |
 | **Integration.Sailing** | | 13 | the core's boats sailed on the sky's sea: `CrossingSeaTests`, `QuickRunTests`, `StormSeaRaftTests` |
 | **Integration.Save** | | 11 | the whole game saved and loaded: `SaveGameTests` |
 | **Integration.Voyage** | | 20 | the whole voyage played by the rules of every module the story stands on: `PlayedVoyageTests` (`docs/design/studies/the-voyage-played/README.md`) |
@@ -188,6 +192,36 @@ Each project builds alone (`dotnet build core/Tests.<Module>`, from no `bin` or 
   is counted too: the city whole within three jobs begun on the worker, not within 120 s; 540 s only ends a hung worker.
   On 2026-12-23, 10 of 10 on a 4-core cloud machine with five copies at once beside four busy loops (load 12 to 18):
   29 to 39 s each against 14 s alone, 2 jobs begun every time.
+
+## The islands' tests in a small machine (#348, 2026-12-24)
+
+`Tests.Integration.Islands` had grown to 77 classes and 1,082 plain tests in one process, and ran out of memory on a 16 GB machine.
+It is five projects now, parted by the islands their classes share (the files stay in `core/Tests.Integration.Islands/`; a row in
+`core/Tests.props` says which project runs each). To run them:
+
+| What | Command |
+|---|---|
+| the plain set of all five | `dotnet test tools/check/islands.slnf` |
+| the long set of all five, the great prints among it: once a round | `dotnet test tools/check/islands.slnf --settings core/Tests/long.runsettings` |
+| one project | `dotnet test core/Tests.Integration.Homes` (or `Islands`, `Villages`, `Story`, `Digests`) |
+| one class | `dotnet test core/Tests.Integration.Islands -- "NUnit.Where=cat != Long && class == DrawsTests"` |
+
+The numbers are in `docs/work/test-costs.md`. What made it fit, dearest first:
+
+- **The garbage collector.** `core/Tests.props` gives every project the server's collector, which lets each process fill the machine before
+  it clears up. These five import `core/HeapHeld.props`: the ordinary collector, and a most the heap may take (`HeapMost`: 1.25 GB, Digests
+  2, Islands 2.25), about twice what their classes hold alive. The other test projects still have the server's; nothing measured since T104 says they need it.
+- **A leak in the game's own code.** A background maker of islands (`MadeIslands.Use(true)`) that was stopped in the middle of a job, or
+  replaced by another, slept for good on one of `LowWork`'s few threads. After three such makers nothing queued there ran, and the queue held
+  every island raised since: from 1 GB to 8. It leaves now (`MadeIslandsLetGoTests.AMakerThatIsStoppedOrReplacedLeavesItsThread`).
+- **The voyage's weather.** The storms, the showers and the breeze ask how wide and how high the islands near them are; the voyage answered by making each
+  island whole, cities and all. `core/Islands/Voyage/IslandsUnmade.cs` fits an island's recipe and stops there.
+- **Islands made once** in `EverythingNewTests` (home) and `IslandPlantsTests` (its plants worked out once too), and let go after the class (`LetGo`).
+
+When a test here says `OutOfMemoryException`, look for what holds its islands before raising `HeapMost`: `dotnet-dump collect`, then
+`dumpheap -live -short -type RaisedIsland` and `gcroot` on one of them named the leak above in a minute. A forced collection
+(`GC.GetTotalMemory(true)`) hid it. **A run whose process the machine killed can still print "Passed!"**, with fewer tests than there are:
+hold the total against `docs/work/test-costs.md`.
 
 ## Merging with the integration line (now `develop`)
 

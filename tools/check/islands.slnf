@@ -5,7 +5,7 @@
       "Tests.Integration.Islands\\Tests.Integration.Islands.csproj",
       "Tests.Integration.Homes\\Tests.Integration.Homes.csproj",
       "Tests.Integration.Villages\\Tests.Integration.Villages.csproj",
-      "Tests.Integration.Voyage\\Tests.Integration.Voyage.csproj",
+      "Tests.Integration.Story\\Tests.Integration.Story.csproj",
       "Tests.Integration.Digests\\Tests.Integration.Digests.csproj"
     ]
   }

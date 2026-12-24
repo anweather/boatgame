@@ -71,7 +71,9 @@ public class IslandPlantsTests
     [OneTimeTearDown]
     public void LetGo() => quickOnes.Clear();
 
-    static List<PlantedPiece> PiecesOf(RaisedIsland island) => IslandPlantsStep.Whole(island);
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<RaisedIsland, List<PlantedPiece>> pieces = new();
+
+    static List<PlantedPiece> PiecesOf(RaisedIsland island) => pieces.GetValue(island, IslandPlantsStep.Whole);
 
     static bool Mark(IslandPlant k) => k is IslandPlant.Cairn or IslandPlant.StepLog or IslandPlant.LaidBranch;
 

@@ -3,9 +3,9 @@
     <TestModule>integration.voyage</TestModule>
   </PropertyGroup>
   <Import Project="../Tests.props" />
-  <Import Project="../HeapHeld.props" />
   <ItemGroup>
-    <Compile Include="../Islands/WholeWay.cs;../Islands/Voyage/IslandsUnmade.cs;../Islands/Voyage/VoyageSea.cs;../Islands/Voyage/VoyageBook.cs;../Islands/Voyage/TheVoyage.cs;../Islands/Voyage/TheVoyageHome.cs;../Islands/Voyage/TheVoyageKept.cs;../Islands/Voyage/VoyageTool.cs" Link="Tools/%(Filename)%(Extension)" />
+    <Compile Include="../Tests/SeededIslands.cs" Link="Tests/%(Filename)%(Extension)" />
+    <Compile Include="../Islands/WholeWay.cs" Link="Tools/%(Filename)%(Extension)" />
     <Compile Include="PlayedVoyage.cs;PlayedSea.cs;PlayedVoyageShip.cs;PlayedVoyageSong.cs;PlayedVoyageHome.cs;PlayedVoyageSave.cs" />
     <BoatModule Include="world;landplan;patches;citykindfaces;citykind;islandmaker;air;far;sky;sea;look;boatplan;land;boats;player;city;talk;goals" />
     <BoatModule Include="measure;editor;save" />
@@ -17,7 +17,5 @@
     <BoatModule Include="chart" />
     <BoatModule Include="asks" />
     <BoatModule Include="people" />
-    <BoatModule Include="crossing" />
-    <BoatModule Include="life" />
   </ItemGroup>
 </Project>

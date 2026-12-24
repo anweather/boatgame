@@ -1,4 +1,51 @@
-# What a landing's checks cost (T97, 2026-11-26)
+# What the core's tests cost
+
+## The islands' tests (#348, 2026-12-24)
+
+Measured on a cloud machine (4 cores, 16 GB, Linux, .NET 8.0.428, Debug), `stack/1224-after` at `203eb0004` and
+`chore/island-tests-that-fit` cut from it. Memory is the test processes' own, summed, at its highest. How they are parted, and how
+to run them: `docs/work/test-projects.md`, "The islands' tests in a small machine".
+
+| `dotnet test tools/check/islands.slnf` | Tests | Takes | Memory |
+|---|---|---|---|
+| the plain set | 1,083, and 2 skipped (#1691) | **9 min 38 s** (without the build) | **4.9 GB** |
+| the long set (`--settings core/Tests/long.runsettings`), once a round | 111 | **22 min 30 s** | **5.5 GB** |
+
+| Project | Plain: tests, takes, memory | Long: tests, takes, memory |
+|---|---|---|
+| Islands | 221, 9 min 24 s, 2.4 GB | 15, 18 min 52 s, 2.3 GB |
+| Homes | 445, 9 min 18 s, 1.4 GB | 2, 2 min 9 s, 0.9 GB |
+| Villages | 406, 9 min 23 s, 1.4 GB | 5, 18 min 6 s, 0.4 GB |
+| Story | 10, 3 min 6 s, 0.7 GB | 3, 18 min 24 s side by side (5 min 35 s alone), 1.4 GB |
+| Digests | 1, 6 s, 0.3 GB | 86, 22 min 26 s, 2.2 GB |
+
+**Before:** one project of 77 classes. A class at a time, four side by side, its plain tests sum to 43 minutes, and with the ordinary
+collector no class took over 2.1 GB plain. In one process with the ordinary collector it climbed to 8 GB and was killed; with the server's, which it
+had, it was not tried whole. Of the long set the whole voyage alone took 28 minutes and 7.5 GB.
+
+**The dearest left**, seconds beside the others: `FullSheMakesHerPlansSpeeds` 782 (the full ship sailed on every course), a great city's
+print 25 to 105 each, twenty of them, `VillageWeatherTests` 260. The long set is held by the four cores, not by any one test.
+
+**What was red, and what is now.** On `203eb0004` every class was run to its end, plain and long. One was red:
+`MadeLookTests.NothingOnTheFirstCrossingsAndCitiesIsDrawnWithoutItsLook`, 467 rocks "in no stone of their biome". `4dbdca350` (#1700, round 3)
+made it so on purpose, and its parent passes: dark boulders, slabs and scree are drawn weathered, grey with old crust, where they were
+black. The test was old; it holds each stone to its weathered colour now. The others named in the brief had been mended before this branch was cut:
+
+| Test | Mended by |
+|---|---|
+| `RaisedTheSameTests`, home's twenty, the near isle's and the cities' | `7efe921dc` and `17847b180`, which took them again and say why; all 60 pass, the cities' other nineteen run to the end here for the first time |
+| `VillageSeatsTests.AnOrdinaryIslandsHomeHasASeat` | `39e22439f`: a seat may be 45 m off since D63 made the islands larger |
+| `ShipMadeTests.EveryDressOfHerIsWithinItsTriangles` (Boats) | `30695c100`: the nest in fewer pieces |
+
+Run to the end and green, that nobody had: `SheSailsAsWellFullAsEmpty`, `FullSheMakesHerPlansSpeeds`, and `MakingAnIslandTakesNoMoreThanATenthLonger`
+(alone on the machine: a median of 14.4 plain sums, the limit 17.6).
+
+**Seen on the way, not mended:** the weather asks an island for its width and height (`Showers`, `LandAndSeaBreeze`, `AfternoonStorms`), and in play an
+island not yet made answers from the recipe it was laid with, a made one from the recipe as fitted, which can be another size. In the played
+voyages that difference moved the weather by minutes in worlds 2 and 3. Two players, one near an island and one far, may so have
+different weather there. Read from the code and the voyages, not seen in play.
+
+## What a landing's checks cost (T97, 2026-11-26)
 
 **History.** This is the 2026-11-26 report, kept as it was. The current numbers are `docs/work/baseline-2026-12.md`
 (T138, 2026-12-03).

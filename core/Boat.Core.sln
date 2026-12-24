@@ -107,6 +107,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Integration.Digests",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Integration.Homes", "Tests.Integration.Homes\Tests.Integration.Homes.csproj", "{6B25A4CB-AAB7-499C-87A0-7D048B7536BA}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Integration.Story", "Tests.Integration.Story\Tests.Integration.Story.csproj", "{A91ED19B-BDA4-4FC8-964F-C2B55598B041}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -324,5 +326,9 @@ Global
 		{6B25A4CB-AAB7-499C-87A0-7D048B7536BA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6B25A4CB-AAB7-499C-87A0-7D048B7536BA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6B25A4CB-AAB7-499C-87A0-7D048B7536BA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A91ED19B-BDA4-4FC8-964F-C2B55598B041}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A91ED19B-BDA4-4FC8-964F-C2B55598B041}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A91ED19B-BDA4-4FC8-964F-C2B55598B041}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A91ED19B-BDA4-4FC8-964F-C2B55598B041}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
