@@ -422,6 +422,7 @@ LandPlan/RockNoise.cs
 LandPlan/RockTree.cs
 LandPlan/RockWeathering.cs
 LandPlan/ScarFalls.cs
+LandPlan/PictureEnds.cs
 LandPlan/ShrinePictures.cs
 LandPlan/SkinBed.cs
 LandPlan/SortedLevels.cs
