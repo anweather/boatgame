@@ -1,0 +1,20 @@
+{
+ "title": "The Way Up",
+ "said": "Steps, a wood, another wood, a chain for the hand. Then it grows light.",
+ "people": 2,
+ "places": [
+  {
+   "key": "the-way-up",
+   "name": "The Way Up",
+   "line": "They say there is a town above. They say it every day.",
+   "tale": "Steps, a wood, another wood, a chain for the hand. Then it grows light.",
+   "parts": 18,
+   "later": 8,
+   "sound": true,
+   "bytes": 23382666,
+   "folk": "peak",
+   "folks": 2,
+   "picture": "the-way-up.jpg"
+  }
+ ]
+}
