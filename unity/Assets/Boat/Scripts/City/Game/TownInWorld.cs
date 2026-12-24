@@ -39,6 +39,7 @@ public sealed class TownInWorld : MonoBehaviour
         public Folk talk;
         public WayUpInPlay.Opened wayUp;
         public KitMesh[] wings;
+        public System.Func<Task<Opened>> again;
 
         public Opened Light()
         {
@@ -48,8 +49,7 @@ public sealed class TownInWorld : MonoBehaviour
         }
     }
 
-    static Task<Opened> opening, again;
-    static System.Func<Task<Opened>> reads;
+    static Task<Opened> opening;
     static string called;
     static bool overTheCloud;
     static Vector2 middle;
@@ -65,6 +65,7 @@ public sealed class TownInWorld : MonoBehaviour
     float[] ropeKept;
     TownHandsInWorld hands;
     bool stale = !StartsHere;
+    Task<Opened> again;
     TownLaid laid;
     IEnumerator<int> laying;
     OverTheEdge edge;
@@ -106,7 +107,6 @@ public sealed class TownInWorld : MonoBehaviour
         if (seat != null) spot = seat.Seats(spot);
         var up = WayUpInPlay.Open(k => Path.Combine(Path.GetDirectoryName(file), k + Kind));
         opening = LowWork.Run(() => StartsHere ? Open(file, spot, up, seat) : Open(file, spot, up, seat).Light());
-        (again, reads) = (null, () => LowWork.Run(() => Open(file, spot, up, seat)));
         TownUpon.HandIn(key, Path.GetDirectoryName(file), StartsHere);
         overTheCloud = spot.OverTheCloud;
         middle = spot.centre;
@@ -135,7 +135,7 @@ public sealed class TownInWorld : MonoBehaviour
         {
             town = town, folk = TownTold.Hours(told, town.folk).Select(f => new TownFolkMade(place, RopeInPlay.On ? PeakTold.ClearOfTheRope(f) : f, told != null, HandsOpened.In(FarTown.Peak, told))).ToArray(), corner = corner, isle = seat != null ? seat.Ground : new TownIsle(town.land), place = place, lift = TownLift.Shapes.Of(place),
             told = told, talk = TownTalking.PeopleOf(told, corner, town.folk), wayUp = up,
-            wings = place.wings != null ? WingsDrawn.Shapes() : null,
+            wings = place.wings != null ? WingsDrawn.Shapes() : null, again = () => LowWork.Run(() => Open(file, spot, up, seat)),
         };
     }
 
@@ -423,7 +423,7 @@ public sealed class TownInWorld : MonoBehaviour
 
     bool ReadAgain()
     {
-        again ??= reads();
+        again ??= opening.Result.again();
         if (!again.IsCompleted) return false;
         (opening, again, stale) = (again, null, false);
         return true;

@@ -77,7 +77,6 @@ public sealed class WaysLaid : MonoBehaviour
             yield return 2;
             far[i] = Rock(p, p.far, p.farCorners, rock);
             under[i] = Mirrored(p, far[i] != null ? far[i] : near[i], mirrored);
-            p.Handed();
             yield return 2;
         }
         foreach (var w in kept.water)
@@ -94,8 +93,7 @@ public sealed class WaysLaid : MonoBehaviour
                 yield return 4;
             }
         }
-        kept.cells.Clear();
-        kept.water.Clear();
+        kept.Handed();
         while (cooking.Count > 0) yield return 6;
         looked = Vector3.one * 1e6f;
         Done = true;

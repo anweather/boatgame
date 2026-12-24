@@ -26,9 +26,14 @@ public sealed class HollowInWorld : MonoBehaviour
         public Folk talk;
     }
 
-    static Task<Opened> opening;
-    static string file;
-    static bool awaited;
+    sealed class Reading
+    {
+        public Task<Opened> opening;
+        public string file;
+        public bool awaited;
+    }
+
+    static readonly Reading reading = new();
 
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
@@ -61,7 +66,7 @@ public sealed class HollowInWorld : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void HandIn()
     {
-        (opening, file, awaited) = (null, null, false);
+        (reading.opening, reading.file, reading.awaited) = (null, null, false);
         if (!On) return;
         string kept = Path.GetFullPath(Path.Combine(Application.dataPath, "..", TownInWorld.KeptIn, File));
         if (!System.IO.File.Exists(kept))
@@ -69,11 +74,11 @@ public sealed class HollowInWorld : MonoBehaviour
             Debug.LogError($"HOLLOW no file {kept}: node tools/make/hollow.mjs file writes it");
             return;
         }
-        file = kept;
+        reading.file = kept;
         if (!StartPlace.OnTheHillsBeach)
         {
             Reads();
-            awaited = true;
+            reading.awaited = true;
             StartPlace.Eye = new Vector2(Middle.x, Middle.z);
             StartPlace.FairHeld = true;
         }
@@ -85,8 +90,8 @@ public sealed class HollowInWorld : MonoBehaviour
 
     static void Reads()
     {
-        string kept = file;
-        opening = LowWork.Run(() => Open(kept));
+        string kept = reading.file;
+        reading.opening = LowWork.Run(() => Open(kept));
     }
 
     static Opened Open(string file)
@@ -102,7 +107,7 @@ public sealed class HollowInWorld : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (file == null) return;
+        if (reading.file == null) return;
         SceneManager.sceneLoaded -= Loaded;
         SceneManager.sceneLoaded += Loaded;
         Loaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
@@ -141,7 +146,7 @@ public sealed class HollowInWorld : MonoBehaviour
         CanopyLight.Burn(0f, 0f, Color.black, 0f);
         DarkPlaces.Take(this);
         foreach (Transform part in transform) Destroy(part.gameObject);
-        (laid, city, laying, dark, heard, chair, opening, sunAt) = (null, null, null, null, null, null, null, null);
+        (laid, city, laying, dark, heard, chair, reading.opening, sunAt) = (null, null, null, null, null, null, null, null);
         ladders = new List<ClimbLine>();
         (burns, sunIn, longest) = (-1f, 0f, 0.0);
     }
@@ -176,7 +181,7 @@ public sealed class HollowInWorld : MonoBehaviour
         if (!WaysInWorld.BeginsThere) yield return Standing();
         else while (WaysInWorld.Going) yield return null;
         StartPlace.Eye = null;
-        awaited = false;
+        reading.awaited = false;
     }
 
     IEnumerator Standing()
@@ -215,13 +220,13 @@ public sealed class HollowInWorld : MonoBehaviour
         var eye = Camera.main;
         if (eye == null) return;
         var at = eye.transform.position;
-        if (!near.Step(Middle, at, awaited || Arriving || WaysInWorld.Going))
+        if (!near.Step(Middle, at, reading.awaited || Arriving || WaysInWorld.Going))
         {
-            if (opening != null) LetGo();
+            if (reading.opening != null) LetGo();
             return;
         }
-        if (opening == null) Reads();
-        if (!opening.IsCompleted) return;
+        if (reading.opening == null) Reads();
+        if (!reading.opening.IsCompleted) return;
         if (laid == null) Raise(at);
         if (laying != null) Lay();
         laid.Cooked();
@@ -233,7 +238,7 @@ public sealed class HollowInWorld : MonoBehaviour
 
     void Raise(Vector3 eye)
     {
-        city = opening.Result.city;
+        city = reading.opening.Result.city;
         Debug.Log("HOLLOW read: " + city.took);
         laidFrom = GameClock.RealFrameTime;
         ladders = city.ladders.ConvertAll(l => new ClimbLine(l.foot + Middle, l.head + Middle, l.faces, l.wide, l.before + Middle, l.past + Middle));
@@ -243,7 +248,7 @@ public sealed class HollowInWorld : MonoBehaviour
         if (dark != null && WaysInWorld.On) dark.owns = p => !DarkWalk.At(p);
         laid = new GameObject("Laid").AddComponent<HollowLaid>();
         laid.transform.SetParent(transform, false);
-        laying = laid.Laying(city, opening.Result.folk, eye, opening.Result.told?.ids).GetEnumerator();
+        laying = laid.Laying(city, reading.opening.Result.folk, eye, reading.opening.Result.told?.ids).GetEnumerator();
         if (ChairInPlay.On) Chair();
         heard = HollowHeard.Of(Middle, () => Hour, () => sunIn, () => sunAt);
     }
@@ -266,7 +271,7 @@ public sealed class HollowInWorld : MonoBehaviour
             if (more && laying.Current == 6) return;
             if (more) continue;
             laying = null;
-            if (opening.Result is { told: { } told } o) TownTalkInPlay.Begin(transform, told, o.talk, () => laid != null ? laid.About : null, () => StartPlace.FairHeld ? TalkSign.Fair : null);
+            if (reading.opening.Result is { told: { } told } o) TownTalkInPlay.Begin(transform, told, o.talk, () => laid != null ? laid.About : null, () => StartPlace.FairHeld ? TalkSign.Fair : null);
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "HOLLOW laid in {0:0.0} s, {1} solids, the longest step {2:0.0} ms", GameClock.RealFrameTime - laidFrom, laid.Solids, longest * 1000.0));
             return;
         }
@@ -279,7 +284,7 @@ public sealed class HollowInWorld : MonoBehaviour
         nextLit = GameClock.Next(LitEvery);
         Footing();
         float hour = Hour, now = HollowLaying.Burn(hour);
-        laid.At(opening.Result.told is { } told ? told.day.PartAt(hour) : (int)HollowLaying.FolkAt(hour));
+        laid.At(reading.opening.Result.told is { } told ? told.day.PartAt(hour) : (int)HollowLaying.FolkAt(hour));
         laid.LakeInSight(city.lake == null || city.lake.From(eye) || WaysInWorld.LakeSeen);
         var sun = RenderSettings.sun;
         var toSun = dark?.thrown?.Invoke() is { } falls ? falls.toSun : sun != null ? -sun.transform.forward : Vector3.up;

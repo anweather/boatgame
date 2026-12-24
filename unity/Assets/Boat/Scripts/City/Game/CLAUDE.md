@@ -263,3 +263,15 @@ cloud (`Resources/Wing white.mat`): off outside a cloud; while it hides everythi
   ribbon and drops. The body under it is `Play/SailorWing.cs`.
 - **Prove a change:** `core/Tests.World/Wing*Tests`, `ClothWingTests`, `core/Tests.Islandmaker/PlaceWingsTests`; `wing-reach` (`core/Islands`) says how far one gets; the bench draws one at any eye
   (`BENCH_WING=x,y,z,heading,bank,nose,runs,wet`, scene `peak-whole`). What is to be looked at in Unity: `docs/design/studies/334-a-wing-of-sailcloth/in-the-game/README.md`.
+
+## A far city comes and goes
+
+The three far cities (`TownInWorld` with `TownUpon`, `HollowInWorld` with `WaysInWorld`, `DeepInWorld`) are read on the
+workers and laid once somebody is within 3 km, and given back once everybody has been past 4.5 km for 20 s
+(`World/ComesAndGoes.cs`; whom it is for: `CityNear`, one's own eye, and on the keeper's machine every friend). So:
+
+- What a city makes hangs under its own transform or is given back in `GivesBack`; `node tools/check/given-back.mjs`
+  lists whatever has no line that gives it back, and its test holds the three to none.
+- What the rules must remember while nobody is there is kept as the text the host tells (`chairTold`, `ropeKept`, `thirdTold`).
+- A thing at rest there stays where it lies; whatever asks for the city must bear that it is not laid (`Laid`).
+- The log says `HOLLOW let go`, `HOLLOW WAYS let go`, `DEEP let go`, `TOWN let go`.

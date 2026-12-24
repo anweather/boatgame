@@ -35,8 +35,13 @@ public sealed class WaysInWorld : MonoBehaviour
         public double took;
     }
 
-    static Task<Opened> opening;
-    static string file;
+    sealed class Reading
+    {
+        public Task<Opened> opening;
+        public string file;
+    }
+
+    static readonly Reading reading = new();
 
     public static bool Going => Instance != null && Instance.Arriving;
 
@@ -59,7 +64,7 @@ public sealed class WaysInWorld : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void HandIn()
     {
-        (opening, file) = (null, null);
+        (reading.opening, reading.file) = (null, null);
         if (!On) return;
         string kept = Path.GetFullPath(Path.Combine(Application.dataPath, "..", TownInWorld.KeptIn, File));
         if (!System.IO.File.Exists(kept))
@@ -67,7 +72,7 @@ public sealed class WaysInWorld : MonoBehaviour
             Debug.LogError($"HOLLOW WAYS no file {kept}: node tools/make/hollow.mjs file writes it");
             return;
         }
-        file = kept;
+        reading.file = kept;
         if (!StartPlace.OnTheHillsBeach) Reads();
         MenuRows.Place(Rows, true, add =>
         {
@@ -79,8 +84,8 @@ public sealed class WaysInWorld : MonoBehaviour
 
     static void Reads()
     {
-        string kept = file;
-        opening = LowWork.Run(() => Open(kept));
+        string kept = reading.file;
+        reading.opening = LowWork.Run(() => Open(kept));
     }
 
     static Opened Open(string file)
@@ -95,7 +100,7 @@ public sealed class WaysInWorld : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (file == null) return;
+        if (reading.file == null) return;
         SceneManager.sceneLoaded -= Loaded;
         SceneManager.sceneLoaded += Loaded;
         Loaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
@@ -127,7 +132,7 @@ public sealed class WaysInWorld : MonoBehaviour
         CavesHere.Take(here);
         DarkPlaces.Take(this);
         foreach (Transform part in transform) Destroy(part.gameObject);
-        (laid, laying, here, dark, hands, opening) = (null, null, null, null, null, null);
+        (laid, laying, here, dark, hands, reading.opening) = (null, null, null, null, null, null);
         longest = 0.0;
     }
 
@@ -194,11 +199,11 @@ public sealed class WaysInWorld : MonoBehaviour
         eye = cam.transform.position;
         if (!near.Step(Middle, eye, Arriving))
         {
-            if (opening != null) LetGo();
+            if (reading.opening != null) LetGo();
             return;
         }
-        if (opening == null) Reads();
-        if (!opening.IsCompleted) return;
+        if (reading.opening == null) Reads();
+        if (!reading.opening.IsCompleted) return;
         if (laid == null) Raise();
         if (laying != null) Lay();
         if (dark != null) dark.handShare = WaysPlace.HandShareAt(eye - Middle);
@@ -209,7 +214,7 @@ public sealed class WaysInWorld : MonoBehaviour
 
     void Raise()
     {
-        var opened = opening.Result;
+        var opened = reading.opening.Result;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "HOLLOW WAYS read in {0}, all ready in {1:0.0} s", opened.kept.took, opened.took));
         laidFrom = GameClock.RealFrameTime;
         here = new WaysHere(Ways, Middle, () => GameClock.World, opened.shape);
