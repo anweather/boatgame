@@ -453,9 +453,7 @@ IslandMaker/City/Grounds/MountainLook.cs
 IslandMaker/City/Grounds/MountainMoraines.cs
 IslandMaker/City/Grounds/MountainWeathered.cs
 IslandMaker/City/Grounds/PeakFolk.cs
-IslandMaker/City/Grounds/PeakMountain.cs
 IslandMaker/City/Grounds/PeakRock.cs
-IslandMaker/City/Grounds/PeakSeats.cs
 IslandMaker/City/Grounds/PeakWays.cs
 IslandMaker/City/Grounds/PersonBody.cs
 IslandMaker/City/Grounds/PlaceLift.cs
