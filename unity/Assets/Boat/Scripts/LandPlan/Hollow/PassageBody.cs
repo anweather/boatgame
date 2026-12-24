@@ -11,7 +11,7 @@ public sealed class PassageBody
 {
     public const float Tall = 1.72f, Least = 0.42f, Round = 0.24f, Thin = 0.13f, StepUp = 0.45f, Walking = 1.55f, SwimPace = 1f, Breath = 32f, ArmLong = 0.95f, FromRock = 0.42f, FromRope = 0.62f, Afloat = 1.2f, EyeUnder = 0.12f, HurtFrom = 3.2f, LostFrom = 9f, PressedFor = 0.7f, Feels = 2.4f;
 
-    readonly PassageRock rock;
+    readonly ICaveRock rock;
     public Vector3 at, vel, lastAir, lastStood;
     Vector3 pressedAt;
     Vector3 slowFrom;
@@ -26,7 +26,7 @@ public sealed class PassageBody
     int last;
     bool upward, spent;
 
-    public PassageBody(PassageRock rock, Vector3 at)
+    public PassageBody(ICaveRock rock, Vector3 at)
     {
         this.rock = rock;
         this.at = lastAir = lastStood = at;
@@ -85,7 +85,7 @@ public sealed class PassageBody
     {
         float least = 4.5f;
         bool found = false;
-        foreach (var passage in rock.net.passages)
+        foreach (var passage in rock.Net.passages)
         {
             var points = passage.points;
             var middle = points[points.Length / 2];
@@ -189,7 +189,7 @@ public sealed class PassageBody
         float least = float.MaxValue;
         CaveHold best = null;
         var shoulder = new Vector3(at.x, at.y + high * 0.8f, at.z);
-        foreach (var h in rock.net.holds)
+        foreach (var h in rock.Net.holds)
         {
             float t = Nearest(h, shoulder), d = Vector3.Distance(shoulder, Vector3.Lerp(h.from, h.to, t));
             bool above = at.y > h.over.y - 0.6f && Vector3.Distance(at, h.over) < 1.4f;

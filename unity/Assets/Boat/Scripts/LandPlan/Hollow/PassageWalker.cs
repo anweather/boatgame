@@ -8,13 +8,13 @@ public sealed class PassageWalker
     public readonly List<int> holdAt = new();
     readonly List<CaveHold> holdOf = new();
     public readonly PassageBody body;
-    readonly PassageRock rock;
+    readonly ICaveRock rock;
     public float yaw, pitch, stood, still;
     public int next;
     float sought;
     bool came;
 
-    public PassageWalker(PassageRock rock, PassageBody body)
+    public PassageWalker(ICaveRock rock, PassageBody body)
     {
         this.rock = rock;
         this.body = body;
@@ -24,7 +24,7 @@ public sealed class PassageWalker
 
     public PassageWalker Through(string name, bool back)
     {
-        var hold = rock.net.HoldNamed(name);
+        var hold = rock.Net.HoldNamed(name);
         if (hold != null)
         {
             if (hold.fromAbove) back = !back;
@@ -34,10 +34,10 @@ public sealed class PassageWalker
             To(back ? hold.under : hold.over);
             return this;
         }
-        var passage = rock.net.Named(name);
+        var passage = rock.Net.Named(name);
         if (passage == null)
         {
-            foreach (var hall in rock.net.halls) if (hall.name == name) To(hall.at + Vector3.up * 0.5f);
+            foreach (var hall in rock.Net.halls) if (hall.name == name) To(hall.at + Vector3.up * 0.5f);
             return this;
         }
         var points = passage.points;

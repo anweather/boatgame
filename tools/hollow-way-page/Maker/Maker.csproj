@@ -9,5 +9,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../../core/World/World.csproj" />
+    <Compile Include="../../../core/Islands/HollowWays/CaveLooks.cs" Link="CaveLooks.cs" />
   </ItemGroup>
 </Project>

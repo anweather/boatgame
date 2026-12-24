@@ -2,11 +2,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class PassageRock
+public sealed class PassageRock : ICaveRock
 {
     public const float Cell = 4f, Beyond = 2.2f, Blend = 0.3f, Dry = -999f, RoomTo = 1.95f, RoomFor = 0.53f;
 
     public readonly PassageNet net;
+    public PassageNet Net => net;
     readonly float west, south;
     readonly int wide, deep;
     readonly int[][] steps, halls, stones;
