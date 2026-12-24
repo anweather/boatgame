@@ -121,7 +121,7 @@ public static class ShipParts
         KitShipRails.Lay(laid);
         KitShipRooms.Lay(laid);
         KitShipRig.Lay(laid);
-        All.AddRange(StoresAboard.Parts());
+        StoresAboard.Lay(laid);
         ButtEnds();
     }
 
