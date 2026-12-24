@@ -1,9 +1,24 @@
-// The test ground's surface (C143's overnight rounds): the ground's picture (its colour, and in its alpha how much of it is grass) grained by a fixed hash of the place at every scale from a blade to a hundred metres, each scale faded out where a pixel spans it so nothing shimmers; grass speckled with dark gaps and pale tips, its hue wandering between green, olive and straw; bare earth gritted with clods; the turf's normal bumped by the fine grain; and grass lit through by a low sun in front of the eye; a steep bare face grained in its own plane (not the picture from above, which smears down it), its value kept from the picture (darker at its foot and at the water's mark), sediment in beds, thin layers and joints, or granite (_TestGroundGranite) in curved sheets with their cracks, sparse cross joints and lichen, both streaked dark down the fall line and stained. a sandy shore (the green and blue of _TestGroundDepth, where the ground says it is rippled) in wind ripples a hand apart, wider swash ripples, runnels and a sheen where it is wet. Leaves (_Leafy, set on the leaves alone) broken by a fixed 3D hash into leaf and spray shades and cut away toward a lump's silhouette, so a crown's edge is ragged with sky through it; pale bark (_Bark: a birch's) marked with dark dashes and bands; bare ground strewn with fallen leaves (_TestGroundLitter). Past the square the ground's own look at its place (_TestGroundFar, a coarser picture), met by the square's picture folded back over the first 30 m (_TestGroundFold, set on the ground alone), never a band of the edge mirrored out to the haze. TestGroundPassFragment is LitForwardPass.hlsl's LitPassFragment with the grain before the lighting and the glow after it.
+// The test ground's surface (C143's overnight rounds): the ground's picture (its colour, and in its alpha how much of it is grass) grained by a fixed
+// hash of the place at every scale from a blade to a hundred metres, each scale faded out where a pixel spans it so nothing shimmers; grass speckled
+// with dark gaps and pale tips, its hue wandering between green, olive and straw; bare earth gritted with clods; the turf's normal bumped by the fine
+// grain; and grass lit through by a low sun in front of the eye; a steep bare face grained in its own plane (not the picture from above, which smears
+// down it), its value kept from the picture (darker at its foot and at the water's mark), sediment in beds, thin layers and joints, or granite
+// (_TestGroundGranite) in curved sheets with their cracks, sparse cross joints and lichen, both streaked dark down the fall line and stained. a sandy
+// shore (the green and blue of _TestGroundDepth, where the ground says it is rippled) in wind ripples a hand apart, wider swash ripples, runnels and a
+// sheen where it is wet. Leaves (_Leafy, set on the leaves alone) broken by a fixed 3D hash into leaf and spray shades and cut away toward a lump's
+// silhouette, so a crown's edge is ragged with sky through it; pale bark (_Bark: a birch's) marked with dark dashes and bands; bare ground strewn with
+// fallen leaves (_TestGroundLitter). Past the square the ground's own look at its place (_TestGroundFar, a coarser picture), met by the square's picture
+// folded back over the first 30 m (_TestGroundFold, set on the ground alone), never a band of the edge mirrored out to the haze. TestGroundPassFragment
+// is LitForwardPass.hlsl's LitPassFragment with the grain before the lighting and the glow after it.
 #ifndef BOAT_TEST_GROUND_SURFACE_INCLUDED
 #define BOAT_TEST_GROUND_SURFACE_INCLUDED
 
 #include "../../../Air/Shaders/AiredLit.hlsl"
 #include "../../../World/Shaders/CanopyLight.hlsl"
+#if defined(GROUND_UNDERFOOT)
+#include "../../../Paths/Shaders/TroddenGround.hlsl"
+#include "../../../Look/Shaders/Underfoot.hlsl"
+#endif
 
 float _Grain;
 float _Glow;
@@ -273,6 +288,11 @@ void TestGroundPassFragment(
     TGGrain(at, normalWS, surfaceData.albedo, grass);
     surfaceData.smoothness = lerp(surfaceData.smoothness, 0.8, TGShore(at.xz).y);
     surfaceData.albedo *= 1.0 - 0.25 * _TestGroundWet * (1.0 - smoothstep(0.1, 0.7, at.y));
+    #if defined(GROUND_UNDERFOOT)
+    [branch] if (_Leafy <= 0.0 && _Bark <= 0.0 && _TestGroundFold.x > 0.0)
+        surfaceData.smoothness = max(surfaceData.smoothness, FloorTown(at.xz, grass, normalWS.y, distance(input.positionWS, _WorldSpaceCameraPos), max(length(ddx(at)),
+            length(ddy(at))) * 0.7, surfaceData.albedo, normalWS) * (1.0 - TGShore(at.xz).x * (1.0 - grass)));
+    #endif
     input.normalWS = normalWS;
 
 #ifdef LOD_FADE_CROSSFADE

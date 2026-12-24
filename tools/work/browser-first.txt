@@ -14,13 +14,13 @@ games 15.4
 goals 4.0
 ice 46.5
 islandmaker 15.3
-kit 7.5
-land 34.4
+kit 7.0
+land 33.9
 landplan 25.6
 legend 36.9
 legendshown 52.8
 life 23.5
-look 27.1
+look 25.7
 materials 45.9
 measure 5.4
 menu 36.7

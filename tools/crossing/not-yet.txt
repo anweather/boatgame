@@ -821,6 +821,9 @@ Kit/GrainPaint.cs
 Kit/GrownPaint.cs
 Kit/HomeGrain.cs
 Kit/HullPaint.cs
+Kit/IslandBarkPictures.cs
+Kit/IslandSprayPaint.cs
+Kit/IslandSprayPictures.cs
 Kit/KitCollapse.cs
 Kit/KitGrain.cs
 Kit/KitGrown.cs
@@ -890,6 +893,7 @@ Land/Raising/RaisingStepMade.cs
 Land/Raising/RocksStepMade.cs
 Land/Raising/SkyOpenStepMade.cs
 Land/Raising/TroddenBitsStepMade.cs
+Land/Raising/UnderfootStepMade.cs
 Land/Raising/WaterfallStepMade.cs
 Land/ShrineShape.cs
 Land/Strewn.cs
@@ -975,6 +979,7 @@ LandPlan/PlantRulesStone.cs
 LandPlan/PlantRulesThorn.cs
 LandPlan/PlantRulesWarm.cs
 LandPlan/PlantRulesWhite.cs
+LandPlan/PlantedCrowns.cs
 LandPlan/PlantedIsland.cs
 LandPlan/RockChunks.cs
 LandPlan/RockClearance.cs
@@ -1065,6 +1070,10 @@ Look/IslandPlantShapesGlass.cs
 Look/IslandPlantShapesGorge.cs
 Look/IslandPlantShapesHome.cs
 Look/IslandPlantShapesHomeLow.cs
+Look/IslandPlantShapesLeafed.cs
+Look/IslandPlantShapesLeafedFells.cs
+Look/IslandPlantShapesLeafedOpen.cs
+Look/IslandPlantShapesLeafedWarm.cs
 Look/IslandPlantShapesPetals.cs
 Look/IslandPlantShapesPines.cs
 Look/IslandPlantShapesSalt.cs

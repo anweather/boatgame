@@ -1,16 +1,25 @@
 // The shells of grass near the view (B98, B130, GrassPlan.cs, drawn by Islands): thin copies of a patch of the ground
-// stacked just above it, each cut into blade tips scattered on three unrelated lattices (and every noise) counted round today's home middle on the grown home island (_GrownLook.zw, as the land's shader, C174), in tufts and thin patches,
+// stacked just above it, each cut into blade tips scattered on three unrelated lattices (and every noise) counted round today's home middle on the grown
+// home island (_GrownLook.zw, as the land's shader, C174), in tufts and thin patches,
 // coloured from the ground's layers, leaning and swaying with the wind over the grass (GrassWind.hlsl), thinning out
 // with distance and none where the land has no grass, nor where the island keeps its ground clear (C66, _GrassOff: a
-// great city's buildings' floors, IslandPlan.built; C149: the home village's trodden ground, its edge ragged in tufts and the blades shorter toward it, _GrassOffRagged; its ways and rings edged blade by blade by the path kit, as the hill path is).
+// great city's buildings' floors, IslandPlan.built; C149: the home village's trodden ground, its edge ragged in tufts and the blades shorter toward it,
+// _GrassOffRagged; its ways and rings edged blade by blade by the path kit, as the hill path is).
 // On the forest island (B149, GroundPalette) short and sparse, in the moss's colours.
 // On a generated island (F42) in its ground's toned look at each point, grained as the ground is (MadeTurf).
 // None where the valley isle's ground burnt or water stands on it, darker where it is wet (I26b, ValleyCells.hlsl).
 // Lit by the fires near it, flickering (X32, FireLight.hlsl), and orange by the valley's burning cells a few metres off (X43).
-// The mat of lying grass under the blades (F63) only where the ground is a lawn (dense cover, green ground, not dry or earthy: lawn); on sand, dry ground and thin cover the gaps between blades are the ground, and where a lawn thins out toward them the mat frays to nothing between the blades before they end (GrassMatFrays), so no smooth dark blot of it lies on the sand and the grass ends in single tufts.
-// At a worn path (the path kit, C172) each blade decided whole at its root: whether it grows by the verge, how tall its tuft is and how thin it is (thinner toward the edge, so a short blade at the edge never fills its cell to a square), and, within 8 m of the eye (GrassFourCellsWithin), looked for in the four cells nearest, so a blade leaning or seen low past its own cell is drawn whole and no tuft is cut square where the verge stops; farther off, where a cell is a pixel or less, in its own cell only (B421: four everywhere cost fog-night about a tenth of its frame).
+// The mat of lying grass under the blades (F63) only where the ground is a lawn (dense cover, green ground, not dry or earthy: lawn); on sand, dry
+// ground and thin cover the gaps between blades are the ground, and where a lawn thins out toward them the mat frays to nothing between the blades
+// before they end (GrassMatFrays), so no smooth dark blot of it lies on the sand and the grass ends in single tufts.
+// At a worn path (the path kit, C172) each blade decided whole at its root: whether it grows by the verge, how tall its tuft is and how thin it is
+// (thinner toward the edge, so a short blade at the edge never fills its cell to a square), and, within 8 m of the eye (GrassFourCellsWithin), looked
+// for in the four cells nearest, so a blade leaning or seen low past its own cell is drawn whole and no tuft is cut square where the verge stops;
+// farther off, where a cell is a pixel or less, in its own cell only (B421: four everywhere cost fog-night about a tenth of its frame).
 // Its yellowed stems few, pale and gathered in clumps (a slow noise over the lawn), never spread evenly as specks.
 // Its sky light cut by how much of the sky each place sees where its island's map is set (experiment #1536, SkyOpen.hlsl, -sky-openness).
+// With -ground-underfoot (#1709, Underfoot.hlsl, GROUND_UNDERFOOT) it gives way to the litter under a crown, stands wider where it grows and on green
+// slopes too, and lays no mat: the ground under it has its own blades.
 Shader "Boat/Grass"
 {
     Properties
@@ -29,6 +38,7 @@ Shader "Boat/Grass"
         _GrassSlab ("Shell's depth", Float) = 0.125
         _GrassLook ("How tall and thick, by island", Vector) = (1, 1, 0, 0)
         _GrownLook ("The grown island: the noise round today's middle", Vector) = (0, 0, 0, 0)
+        _FloorStrewn ("Under a crown: needles, broad leaves, moss, roots", Vector) = (0, 0.7, 0.3, 0.6)
         _GrassOff ("Ground kept clear of grass", 2D) = "black" {}
         _GrassOffRect ("Kept ground's place", Vector) = (0, 0, 0, 0)
         _GrassOffRagged ("How ragged the kept ground's edge is", Float) = 0
@@ -49,6 +59,7 @@ Shader "Boat/Grass"
             #pragma multi_compile_fragment _ AIR_LOOKS
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ GROUND_NEW
+            #pragma multi_compile _ GROUND_UNDERFOOT
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -60,6 +71,8 @@ Shader "Boat/Grass"
             #include "GroundLayers.hlsl"
             #include "GrassWind.hlsl"
             #include "../../Paths/Shaders/PathKit.hlsl"
+            #include "../../Paths/Shaders/TroddenGround.hlsl"
+            #include "Underfoot.hlsl"
             #include "../../World/Shaders/ValleyCells.hlsl"
             #include "../../World/Shaders/FireLight.hlsl"
             #include "../../World/Shaders/GroundShade.hlsl"
@@ -80,7 +93,10 @@ Shader "Boat/Grass"
             float4 _GrassOffRect;
             float _GrassOffRagged;
             float4 _PathNearRect;
+            float4 _FloorStrewn;
             CBUFFER_END
+
+            static const float WoodLets = 0.07, MeadowWide = 1.2, SlopesHold = 0.85;
 
             struct Attributes
             {
@@ -102,6 +118,9 @@ Shader "Boat/Grass"
                 float lawn : TEXCOORD5;
                 float3 normalWS : TEXCOORD7;
                 half cloud : TEXCOORD8;
+                #if defined(GROUND_UNDERFOOT)
+                float wood : TEXCOORD9;
+                #endif
             };
 
             Varyings Vert(Attributes input)
@@ -117,6 +136,10 @@ Shader "Boat/Grass"
                 GroundLayer layer = GroundLayersAt(q, asToday, _GroundLayersRect, n.y, palmShade.g);
                 float clump = GrassClump(asToday);
                 float bank = smoothstep(2.0, 3.5, PathAt(q, _PathNearRect).from);
+                #if defined(GROUND_UNDERFOOT)
+                float mostSide = max(input.made.r, input.made.b);
+                layer.earth *= 1.0 - SlopesHold * saturate(input.made.a - 1.0) * smoothstep(0.02, 0.16, (input.made.g - mostSide) / max(input.made.g, 0.01));
+                #endif
                 float cover = (1.0 - bare * bank) * (1.0 - layer.earth * bank) * (1.0 - input.color.r) * input.color.a;
                 float far = distance(ground, _WorldSpaceCameraPos);
                 float fade = 1.0 - smoothstep(_GrassSway.z, _GrassSway.w, far);
@@ -143,7 +166,11 @@ Shader "Boat/Grass"
                 float green = GroundGreen(input.positionOS.y, lerp(1.0, n.y, bank), rough, GroundNoise(asToday * 0.06)) - 0.25;
                 green = lerp(green, 0.75, _GrassLook.z * saturate(input.made.a - 1.0));
                 o.cloud = CloudShadow(ground.xz);
-                o.grow = float4(cover * fade * smoothstep(0.1, 0.45, clump + 0.25 * cover) * saturate((clump - 1.0 + _GrassLook.y) * 4.0 + step(1.0, _GrassLook.y)), h, (saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) + h * LowSunUpright(light.direction)) * o.cloud, green);
+                o.grow = float4(cover * fade * smoothstep(0.1, 0.45, clump + 0.25 * cover) * saturate((clump - 1.0 + _GrassLook.y) * 4.0 + step(1.0, _GrassLook.y)), h,
+                    (saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) + h * LowSunUpright(light.direction)) * o.cloud, green);
+                #if defined(GROUND_UNDERFOOT)
+                o.wood = FloorCovered(FloorCrown(_PalmShade, q, _PalmShadeRect, palmShade.g), _FloorStrewn);
+                #endif
                 o.normalWS = n;
                 o.lawn = GrassLawn(cover, green, layer);
                 o.slab = tall * _GrassSlab * (1.0 - (0.25 + 0.3 * grown) * wind.bend);
@@ -260,14 +287,22 @@ Shader "Boat/Grass"
                 bool nearPath = pathHere.mapped > 0.5 && pathHere.from < 1.3 * pathHere.halfWide + 1.9;
                 bool fourCells = (nearPath || input.lawn < 0.5) && dot(view, view) < GrassFourCellsWithin * GrassFourCellsWithin;
                 float clump = smoothstep(0.44, 0.56, GroundNoise(asToday * 0.85 + 11.0) * 0.65 + GroundNoise(asToday * 2.7 + 1.3) * 0.35);
-                float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(lerp(0.2, 0.85, input.lawn), 1.0, tussock), input.grow.w * 1.333) * lerp(lerp(0.3, 1.0, clump), 1.0, input.lawn) * lerp(1.0, 0.55, smoothstep(0.1, 0.6, off) * _GrassOffRagged);
+                float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(lerp(0.2, 0.85, input.lawn), 1.0, tussock), input.grow.w * 1.333) * lerp(lerp(0.3, 1.0, clump), 1.0,
+                    input.lawn) * lerp(1.0, 0.55, smoothstep(0.1, 0.6, off) * _GrassOffRagged);
                 float sprout = smoothstep(0.46, 0.66, GroundNoise(asToday * 3.3 + 5.0) * 0.6 + GroundNoise(asToday * 7.9 + 2.0) * 0.4);
                 grow = lerp(min(grow * 4.0, 0.8) * sprout, grow, input.lawn);
+                #if defined(GROUND_UNDERFOOT)
+                FloorSums floorSums = FloorSummed(q, 0.02, 0.0);
+                grow *= smoothstep(0.3, 0.55, floorSums.high + 0.55 * input.lawn) * lerp(1.0, WoodLets, FloorGives(input.wood, floorSums));
+                #endif
                 GrassTip best;
                 best.inside = -1.0;
                 best.s = 0.0;
                 best.top = 1.0;
                 float covered = min(1.0, length(down) / max(downLength, 1e-5)), thinner = lerp(0.36, 1.0, input.lawn);
+                #if defined(GROUND_UNDERFOOT)
+                thinner *= MeadowWide;
+                #endif
                 [loop] for (int k = 0; k < steps && best.inside < 0.0; k++)
                 {
                     float2 on = asToday + down * k;
@@ -277,6 +312,9 @@ Shader "Boat/Grass"
                 }
                 bool mat = best.inside < 0.0 && h <= slab + 1e-3;
                 float matShare = smoothstep(0.1, 0.45, grow * verge.z) * input.lawn;
+                #if defined(GROUND_UNDERFOOT)
+                clip(mat ? -1.0 : 1.0);
+                #endif
                 [branch] if (mat && matShare < GrassMatWhole)
                     matShare -= (1.0 - smoothstep(GrassMatFrays, GrassMatWhole, matShare)) * (0.12 + 0.75 * (GroundNoise(asToday * 15.0 + 6.1) * 0.55 + GroundNoise(asToday * 38.0 + 2.7) * 0.45));
                 float blades = mat ? min(matShare, 1.0 - PathEarth(verge)) - 0.02 : best.inside;
@@ -292,7 +330,9 @@ Shader "Boat/Grass"
                 c *= 1.0 - 0.5 * saturate(cellsHere.g * 2.0);
                 clip(lerp(1.0, 0.3, smoothstep(0.3, 0.7, cellsHere.r)) - saturate(h / best.top) * charred);
                 c = lerp(c, half3(0.018, 0.014, 0.01), charred);
-                half3 lit = light.color * (input.grow.z * GreatShadow(p) * light.shadowAttenuation * lerp(0.8, 1.2, GroundNoise(asToday * 0.45 + 2.2))) + input.ambient * GroundShadeAt(input.positionCS) + FireLightOn(p, float3(0.0, 1.0, 0.0), 0.8, _EffectTime) * saturate(0.4 + h / best.top) * (1.0 - 0.9 * charred) + half3(1.0, 0.36, 0.08) * (ValleyCellsFireNear(p.xz) * NearFireLights * saturate(0.3 + h / best.top) * (1.0 - charred)) + TreadLight(trodden.y, h / best.top) / max(c, 0.02);
+                half3 lit = light.color * (input.grow.z * GreatShadow(p) * light.shadowAttenuation * lerp(0.8, 1.2, GroundNoise(asToday * 0.45 + 2.2))) + input.ambient
+                    * GroundShadeAt(input.positionCS) + FireLightOn(p, float3(0.0, 1.0, 0.0), 0.8, _EffectTime) * saturate(0.4 + h / best.top) * (1.0 - 0.9 * charred) + half3(1.0, 0.36,
+                    0.08) * (ValleyCellsFireNear(p.xz) * NearFireLights * saturate(0.3 + h / best.top) * (1.0 - charred)) + TreadLight(trodden.y, h / best.top) / max(c, 0.02);
                 half3 through = half3(0.0, 0.0, 0.0);
                 [branch] if (LeafLit() && !mat && LeafSeen(-view, light.direction))
                 {

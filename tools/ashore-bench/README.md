@@ -30,8 +30,11 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   village, part by part: out of view, behind a hill, under two pixels, seen, and what goes into each of the sun's four shadow squares. Half a minute.
 - `--shown`: the ground, rocks and stones in the shapes the game shows the first eye, without what a hill hides (one eye at a time).
 - The light through a leaf is on as in the game (`--leaf 0` without it); `--beside` draws each eye without and with it (`_was`, `_now`). `--looks` is `all` of itself: the sky bench's, and `shade-kept` and `evening-light` for the land; `none`, or a few by name. `--month 0.03` holds the moon.
+- `sea<metres>` stands so far off the landing; `farsea<metres>` draws the far shape alone from there. `--cut-leaves` cuts the plants from their sheets (an island's own is sheet 9); `counts --cut-leaves <seed>:<key> ...` says a planted island's triangles
+  without and with it, and `sheet <Fells|Jungle|...> <file>` paints one sheet.
 - `--laid <folder>` keeps the island laid between runs, so a round on a shader alone takes seconds; empty it when the C# changes.
 - `--gorge`: with `-worn-gorges`, and the eyes `g<along>:<aside>:<up>>...` (docs/design/studies/worn-gorge); `--cliffs`: with `-broken-cliffs`, drawn only where a gorge is.
+- `--underfoot`: with `-ground-underfoot`; `--trodden`: with `-trodden-ground`'s map (its loose bits are not drawn). Any eye with `~feet`, `~3` or `~15` after it looks down at the ground so many metres ahead. After rain: `--set _TroddenWet=1,0.7,0,1`.
 - `--plants`: the island with `-island-plants` on. Without it, as the game raises it today.
 - `--animals life` (#246): the island's animals too, stepped by the clock with the eye for its crew; add `fish`, `hush`, `coming` (weather),
   `egg`, `lead` or `crabheld` to the word (`lifefish`, `lead`) for what the hand and the sky do. The eye `see<metres>-<Kind>[-<which>]` stands so far from a

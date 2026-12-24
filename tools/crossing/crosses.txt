@@ -311,6 +311,7 @@ IslandMaker/Sites.cs
 Kit/BuiltParts.cs
 Kit/CarriedParts.cs
 Kit/FlamePaint.cs
+Kit/IslandSprayCanvas.cs
 Kit/KitHome.cs
 Kit/KitLeaves.cs
 Kit/KitNoise.cs
@@ -474,9 +475,12 @@ Look/FloraPiece.cs
 Look/FrondPlan.cs
 Look/GrassPlan.cs
 Look/GroundPalette.cs
+Look/LeafBrush.cs
 Look/PalmCut.cs
 Look/ReefShape.cs
 Look/SwayPlan.cs
+Look/UnderfootBits.cs
+Look/UnderfootFloor.cs
 Look/ZoneFlora.cs
 MadeIslands/DoorFallWater.cs
 MadeIslands/HomeLaneFilled.cs
@@ -712,6 +716,7 @@ World/IceBay.cs
 World/IceBody.cs
 World/IceKeeps.cs
 World/IceSaved.cs
+World/IslandLeaves.cs
 World/IslandsSent.cs
 World/KeepSoon.cs
 World/KeptDoors.cs
@@ -719,6 +724,7 @@ World/KeptGround.cs
 World/LadderPace.cs
 World/LadderWalk.cs
 World/LaneFaces.cs
+World/LeafSheetsHeld.cs
 World/NewHomeKept.cs
 World/OldSong.cs
 World/OpenPalm.cs
@@ -741,6 +747,7 @@ World/SungHere.cs
 World/ThinShade.cs
 World/Throwing.cs
 World/TownHeard.cs
+World/UnderfootLook.cs
 World/Uneven.cs
 World/VoiceRoom.cs
 World/WaterFaces.cs

@@ -63,8 +63,9 @@ public sealed partial class IslandPlantsStep : RaisingStep
         if (shade.Count > 0) island.shade = PalmPlan.Map(shade);
         if (Home(plan)) plan.planted.home.Coloured(island.layers, g.planting.Height);
         g.wood = WoodVoices.From(g.planting.pieces);
-        g.laid = IslandPlantStand.Lay(g.planting.pieces, island.Centre);
-        IslandPlantStand.Prepare(g.planting.pieces);
+        var sheet = CutLeaves.On ? IslandLeaves.Of(plan.planted.biome) : null;
+        g.laid = IslandPlantStand.Lay(g.planting.pieces, island.Centre, sheet);
+        IslandPlantStand.Prepare(g.planting.pieces, sheet);
         g.low = g.planting.squares;
         if (g.low == null) return;
         var trunks = new PiecesBySquare(g.tall, TrunksWide);
@@ -76,8 +77,9 @@ public sealed partial class IslandPlantsStep : RaisingStep
     {
         var pieces = Low(island, x, z);
         if (pieces.Count == 0) return null;
-        IslandPlantStand.Prepare(pieces);
-        return new LowSquare { laid = IslandPlantStand.Lay(pieces, island.Centre), wood = WoodVoices.From(pieces) };
+        var sheet = CutLeaves.On ? IslandLeaves.Of(island.plan.planted.biome) : null;
+        IslandPlantStand.Prepare(pieces, sheet);
+        return new LowSquare { laid = IslandPlantStand.Lay(pieces, island.Centre, sheet), wood = WoodVoices.From(pieces) };
     }
 
     public static List<PlantedPiece> Low(RaisedIsland island, int x, int z)

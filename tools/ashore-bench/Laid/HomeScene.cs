@@ -180,7 +180,7 @@ public static class HomeScene
         stands.Add(leaves);
     }
 
-    static void Far(List<Stand> stands, IslandPlan plan, int seed)
+    public static void Far(List<Stand> stands, IslandPlan plan, int seed)
     {
         var far = IslandFar.For(new IslandSeen(plan), seed);
         var s = new ForestShapes.Shape();

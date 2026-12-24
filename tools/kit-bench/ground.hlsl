@@ -2,6 +2,7 @@
 #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
 #include "../../unity/Assets/Boat/Scripts/Paths/Shaders/TroddenGround.hlsl"
+#include "../../unity/Assets/Boat/Scripts/Look/Shaders/Underfoot.hlsl"
 
 float4 _BenchGround;
 float4 _TroddenRect;
@@ -22,6 +23,13 @@ float4 GroundFace(Varyings input) : SV_Target
     float gleams = _BenchGround.z * (1.0 - smoothstep(-0.1, 0.1, above));
     s.smoothness = lerp(s.smoothness, 0.62, gleams);
     float pool = 0.0;
+    if (_BenchGround.w > 0.0)
+    {
+        BenchOwnWet = 1.0;
+        s.albedo *= lerp(1.0, 0.62, _TroddenWet.x * (1.0 - _BenchGround.x));
+        float grass = smoothstep(0.02, 0.2, (s.albedo.g - max(s.albedo.r, s.albedo.b)) / max(s.albedo.g, 0.01));
+        s.smoothness = max(s.smoothness, FloorTown(q, grass, i.normalWS.y, distance(input.positionWS, _WorldSpaceCameraPos), pixel, s.albedo, i.normalWS));
+    }
     if (_BenchGround.x > 0.0)
     {
         BenchOwnWet = 1.0;

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { tools } from '../sky-bench/bench.mjs';
 import { meshesBuilt } from './bench.mjs';
 
-const usage = 'usage: node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540] [--fine 1] [--thin] [--shade-light] [--trodden]';
+const usage = 'usage: node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540] [--fine 1] [--thin] [--shade-light] [--trodden] [--underfoot]';
 const own = ['name', 'seconds', 'light', 'lights', 'key', 'eye', 'at', 'figures', 'at-once', 'title'];
 
 export function shotsOf(set, only) {
@@ -36,7 +36,7 @@ async function main() {
   };
   if (args.includes('--shade-light')) more.push(...args.splice(args.indexOf('--shade-light'), 1));
   if (args.includes('--thin')) more.push(...args.splice(args.indexOf('--thin'), 1));
-  for (const word of ['--trodden', '--cut-leaves']) if (args.includes(word)) more.push(...args.splice(args.indexOf(word), 1));
+  for (const word of ['--trodden', '--underfoot', '--cut-leaves']) if (args.includes(word)) more.push(...args.splice(args.indexOf(word), 1));
   const only = taken('only')?.split(','), size = taken('size'), fine = taken('fine'), flames = taken('flames'), [list, folder] = args;
   if (!list || !folder || args.length > 2) throw new Error(usage);
   const set = JSON.parse(readFileSync(list, 'utf8'));

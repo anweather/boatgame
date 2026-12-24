@@ -73,6 +73,10 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
   materials. All of one shape's leaves come from **one** sheet. Home's are in `IslandPlantShapesCrowns.cs` (`Head`, `FarCrown`, ferns) and `IslandPlantShapesGarden.cs` (bushes, canes, the flora's kinds).
 - **The palms cut from the sheet** (#1709): `PalmCut` (trunk, nuts, feathers; `Shape.grew` says which way a frond grew), drawn by `PalmStand.Shapes.OfCut` with the trees' material and `CutLeaf.shader` under `CUT_PALM`; the lilies, orchids, creepers and the beach's own in
   `IslandPlantShapesPetals`; the fourth sheet, `Kit/SprayPaintPalms.cs`, stands alone from its first picture.
+- **The other islands' plants with a drawn edge** (#1709, `-cut-leaves`): `IslandPlantShapes.Leafed(kind, shape, level, sheet)` (`IslandPlantShapesLeafed*.cs`, made with `LeafBrush`'s cards, pads, clumps and barked trunks), all of one
+  look; `Make` stays the plain plant every rule, animal and save reads. The pictures are named in `World/IslandLeaves.cs` (a sheet a kind of island), painted by `Kit/IslandSprayPaint.cs`, held two at a time by
+  `Kit/Drawn/IslandLeavesDrawn.cs`. A new plant: its picture in `Needs`, its shape in `LeafedOf`; a low one that stands for several, its share in `StandsFor`. Tests `IslandPlantShapesLeafedTests`, `IslandSprayPaintTests`, `IslandLeavesTests`.
+  `docs/design/studies/leaves-elsewhere/README.md`.
 - **Another sheet of leaves:** eight more names at the end of `LeafSpray`, its number in `CutLeaves.AloneFrom` (the first of its pictures that stands alone), its painter as a `partial` of `SprayPaint` in a file of its own, named in
   `Whole`'s switch, and a look in `CityLooks.CutSheets` in the same order (the kit's). A twig is one `TwigLook`. `CutLeavesDrawn.Paints` paints every sheet as the game starts: a sheet only some islands use should be left out there and
   asked for (`Painted`) before its island is raised. `SprayPaintTests` holds each picture's share of leaf; `core/Tests.Land/CutPlantsTests` a plant's size and triangles.
