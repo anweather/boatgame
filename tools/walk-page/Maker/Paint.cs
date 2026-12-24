@@ -9,13 +9,14 @@ using UnityEngine;
 public static class Paint
 {
     const int Pad = 8, Half = 2, Wide = 1040;
-    const float NearFrom = 5.6f, PlainFrom = 24f, FarFrom = 55f;
+    const float NearFrom = 5.6f, PlainFrom = 24f, FarFrom = 49f;
 
     public static float seen = 1f, nearer = 1f, plainer = 1f;
     static readonly (string of, float by)[] corners = { ("(lapped|stood)(white|red|ochre)", 0.356f), ("(lapped|stood)tar", 0.1f), ("(lapped|stood)(worn|old)|stiltboards(pale)?|quayboards|shelfboards|driftboards|marketboards", 0.535f), ("logwall.*|homestrands", 0.91f) };
 
     public static Color Coloured(string name)
     {
+        if (name.EndsWith(KitMesh.Afar)) return Coloured(name.Substring(0, name.Length - KitMesh.Afar.Length));
         var own = KitPaintings.Seen(name).linear;
         float by = corners.Where(c => System.Text.RegularExpressions.Regex.IsMatch(name, "^kit\\.(" + c.of + ")$")).Select(c => c.by).DefaultIfEmpty(KitMesh.ColourOf(name).linear.g is var said && said > 1e-4f ? own.g / said : 1f).First();
         float more = Mathf.Pow(by, seen - 1f);
@@ -30,38 +31,56 @@ public static class Paint
     {
         var thin = new KitThin(r, false);
         var near = new KitThinning(NearFrom * nearer * Mathf.Sqrt(looser), 3f, false, true, 2f, 0.4f);
-        var plain = new KitThinning(PlainFrom * plainer * Mathf.Sqrt(looser), 3.5f, false, false, 10f, 0.8f);
-        var far = new KitThinning(FarFrom * Mathf.Sqrt(looser), 5f, true, false, 16f, 0.9f);
+        var plain = new KitThinning(PlainFrom, 3.5f * plainer * Mathf.Sqrt(looser), false, false, 10f * plainer * Mathf.Sqrt(looser), 0.8f * plainer * Mathf.Sqrt(looser));
+        var far = new KitThinning(FarFrom, 5.5f * Mathf.Sqrt(looser), true, false, 18f * Mathf.Sqrt(looser), Mathf.Sqrt(looser));
         var first = thin.At(near, new KitShapes());
         var second = thin.At(plain, new KitShapes());
         var third = new KitThin(r, true).At(far, new KitShapes());
-        return new[] { SoupOf(r, mirrored, first, false), SoupOf(r, mirrored, second, false), SoupOf(r, mirrored, third, true), Rails(r, mirrored) };
+        return new[] { SoupOf(r, mirrored, first), SoupOf(r, mirrored, second, true), SoupOf(r, mirrored, third, true, true), Rails(r, mirrored) };
     }
 
-    static void Put(Soup s, KitRecipe r, bool mirrored, KitMesh.Skin k)
+    static void Put(Soup s, KitRecipe r, bool mirrored, KitMesh.Skin k, bool roomed = false)
     {
         if (k.triangles.Count == 0) return;
-        bool own = k.Painted && Painted(k.look), within = k.look.EndsWith(KitMesh.Indoors) && !Program.GlowsOf.Any(g => k.look.StartsWith(g.look));
+        bool own = k.Painted && Painted(k.look), within = (roomed || k.look.EndsWith(KitMesh.Indoors)) && !Program.GlowsOf.Any(g => k.look.StartsWith(g.look));
         IReadOnlyList<Vector3> v = k.vertices, n = k.normals;
-        IReadOnlyList<int> t = k.triangles;
+        if (!within && !Program.GlowsOf.Any(g => k.look.StartsWith(g.look)))
+        {
+            List<int> inner = new(), outer = new();
+            for (int i = 0; i < k.triangles.Count; i += 3)
+            {
+                Vector3 a = v[k.triangles[i]], b = v[k.triangles[i + 1]], c = v[k.triangles[i + 2]], middle = (a + b + c) / 3f, way = Vector3.Cross(b - a, c - a).normalized;
+                bool lies = r.rooms.Any(o => o.walled && KitMesh.Indoor(o, middle, way)) || r.storeys.Any(o => o.faces && KitMesh.Indoor(o, middle, way));
+                (lies ? inner : outer).AddRange(new[] { k.triangles[i], k.triangles[i + 1], k.triangles[i + 2] });
+            }
+            Laid(s, r, mirrored, k, inner, own, true);
+            Laid(s, r, mirrored, k, outer, own, false);
+        }
+        else Laid(s, r, mirrored, k, k.triangles, own, within);
+    }
+
+    static void Laid(Soup s, KitRecipe r, bool mirrored, KitMesh.Skin k, List<int> triangles, bool own, bool within)
+    {
+        IReadOnlyList<Vector3> v = k.vertices, n = k.normals;
+        IReadOnlyList<int> t = triangles;
         if (mirrored)
         {
             v = k.vertices.Select(p => new Vector3(r.frontage - p.x, p.y, p.z)).ToList();
             n = k.normals.Select(p => new Vector3(-p.x, p.y, p.z)).ToList();
-            t = k.triangles.Select((_, i) => k.triangles[i % 3 == 0 ? i : i % 3 == 1 ? i + 1 : i - 1]).ToList();
+            t = triangles.Select((_, i) => triangles[i % 3 == 0 ? i : i % 3 == 1 ? i + 1 : i - 1]).ToList();
         }
         s.Add(v, n, t, Program.Look(KitMesh.Outdoors(k.look)), within ? Soup.Indoors : (byte)0, own ? k.UvOf : null);
     }
 
-    static Soup SoupOf(KitRecipe r, bool mirrored, KitThinned made, bool shut)
+    static Soup SoupOf(KitRecipe r, bool mirrored, KitThinned made, bool plainly = false, bool shut = false)
     {
         var s = new Soup();
         foreach (var o in made.outside)
             foreach (var k in o.skins.all) Put(s, r, mirrored, k);
-        foreach (var k in made.rooms.all) Put(s, r, mirrored, k);
+        foreach (var k in made.rooms.all) Put(s, r, mirrored, k, true);
         if (shut)
             foreach (var k in made.shut.all) Put(s, r, mirrored, k);
-        return s;
+        return plainly ? s.Where(t => (s.kinds[t] & Soup.Indoors) == 0) : s;
     }
 
     static Soup Rails(KitRecipe r, bool mirrored)

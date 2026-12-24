@@ -206,10 +206,11 @@ in vec2 on;
 flat in vec4 lies, gain;
 vec4 paintOn(vec3 own) {
   vec2 dx = dFdx(on) * lies.zw, dy = dFdy(on) * lies.zw, x = dx * sheetSize, y = dy * sheetSize;
-  float wide = max(dot(x, x), dot(y, y)), much = painted * (1.0 - smoothstep(9.0, 22.0, sqrt(wide)));
+  float one = length(x), other = length(y), wide = max(min(one, other), max(one, other) / (plainly > 0.5 ? 2.0 : 4.0)), much = painted * (1.0 - smoothstep(9.0, 26.0, wide));
   if (much <= 0.0) return vec4(own, 1.0);
   vec3 c = textureGrad(sheet, lies.xy + fract(on) * lies.zw, dx, dy).rgb * gain.rgb;
-  if (gain.w > 0.0) c = own * mix(1.0, dot(c, vec3(1.0)) / max(dot(own, vec3(1.0)), 1e-4), gain.w);
+  if (gain.w < 0.0) c = mix(c, own, -gain.w);
+  else if (gain.w > 0.0) c = own * mix(1.0, dot(c, vec3(1.0)) / max(dot(own, vec3(1.0)), 1e-4), gain.w);
   return vec4(mix(own, c, much), clamp(mix(1.0, dot(c, vec3(1.0)) / max(dot(own, vec3(1.0)), 1e-4), much), 0.0, 1.0));
 }`;
 

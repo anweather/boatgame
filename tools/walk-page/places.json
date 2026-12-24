@@ -167,7 +167,7 @@
    "lights": {"low": "low-sun"},
    "eye": [449.4, null, 261],
    "look": [453, 17, 400],
-   "borrows": {"cone\\.(lava|clinker)": "quaystone,10.24,2.88,0.8,walls", "cone\\.pumice|kit\\.(pumicewarm|ashstone)": "tuffcourses,10.24,2.34,0.6,walls", "kit\\.rubble": "drystone,10.24,2.4,0.9,walls"},
+   "borrows": {"cone\\.(lava|clinker)": "quaystone,10.24,2.88,0.55,walls", "cone\\.pumice|kit\\.(pumicewarm|ashstone)": "tuffcourses,10.24,2.34,0.38,walls", "kit\\.rubble": "drystone,10.24,2.4,0.9,walls"},
    "made": {"paint": 1, "thin": 1.0, "small": 1, "rooms": 0.8},
    "picture": "2b-the-gate-low-sun",
    "walks": [[448.8, 305.4], [450.5, 338]]
@@ -183,7 +183,7 @@
    "lights": {"low": "low-sun", "dusk": {"of": "dusk", "sky": "0.36,0.38,0.58", "side": "0.3,0.28,0.38", "ground": "0.2,0.17,0.2", "lit": 2.2}},
    "eye": [280.5, null, 75.5],
    "look": [241, 6.6, 97],
-   "borrows": {"salt\\.(saltblock|oldblock|roseblock)": "whiteblocks,6.4,1.8,0.42,walls", "salt\\.pillar": "bedsbare,20.48,10.24,0.4"},
+   "borrows": {"salt\\.(saltblock|oldblock|roseblock)": "whiteblocks,5.12,1.44,0.3,walls", "salt\\.pillar": "bedsbare,20.48,10.24,0.4"},
    "made": {"paint": 1, "thin": 0.9, "small": 1, "rooms": 0.8},
    "picture": "02-the-landing-low-sun"
   },
@@ -274,7 +274,8 @@
    "brook": {"line": [[243.5, 211], [246, 204], [248, 172], [262, 150], [262, 134], [258, 112], [256.5, 104]], "wide": 1.5, "stained": 0.42, "body": [0.1, 0.17, 0.17], "stain": [0.16, 0.05, 0.24]},
    "eye": [299.6, 1.45, 108.5],
    "look": [300, 8, 165],
-   "made": {"nearer": 2.6, "plainer": 1.7, "paint": 1, "thin": 5.8, "small": 1.35, "rooms": 0.75, "first": 24},
+   "softens": {"kit\\.tuffcourses": 0.5},
+   "made": {"seen": 0.55, "nearer": 2.6, "plainer": 1.7, "paint": 1, "thin": 5.8, "small": 1.35, "rooms": 0.75, "first": 24},
    "boxes": ["kit.oldlog,300,1.03,132.05,3.4,0.3,0.44", "kit.oldlog,300,0.78,132.45,3.4,0.32,0.44", "kit.oldlog,300,0.54,132.85,3.4,0.34,0.44", "cap.tuff,318,17.36,287.1,5,0.3,0.42", "cap.tuff,318,17.06,286.7,5,0.3,0.42", "cap.tuff,318,16.76,286.3,5,0.3,0.42", "cap.tuff,318,16.48,285.9,5,0.3,0.42"]
   },
   {
@@ -337,7 +338,7 @@
    "views": "docs/design/studies/city-from-ground/quarters/hulks/town/views.json",
    "eye": [290.4, null, 184.6],
    "look": [290.6, 6.4, 214],
-   "made": {"paint": 1, "thin": 1.5, "small": 1, "rooms": 0.8},
+   "made": {"plainer": 0.65, "paint": 1, "thin": 1.5, "small": 1, "rooms": 0.8},
    "picture": "landing-low",
    "walks": [[290.6, 214], [293.2, 246.2]]
   },
