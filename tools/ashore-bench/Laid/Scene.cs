@@ -10,6 +10,7 @@ using UnityEngine;
 public static class Scene
 {
     public static bool Shown;
+    public static float Rained, RainedSide = -1f;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     public static string Fall;
@@ -87,7 +88,7 @@ public static class Scene
             }
         else tris.AddRange(island.Of<GroundStep.Made>().tris);
         int groundTris = tris.Count / 3;
-        int nearCount = NearFirst(tris, island, asked.Select(a => of.eyes(a.Split('~')[0]).eye).ToList());
+        int nearCount = NearFirst(tris, island, asked.Select(a => FarScene.Eye(a, plan, of.eyes).Item1).ToList());
         Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
         int stonesFrom = tris.Count;
         Shadeless(corners, tris, island.Of<PathStonesStep.Made>().pieces?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, (Vector4[])null, (Vector4[])null, c.tris)), out int stones);
@@ -301,6 +302,7 @@ public static class Scene
             foreach (var (name, piece) in new[] { ("sheet", falls.sheet), ("pool", falls.pool), ("stream", falls.stream) }) GorgeLaid.Written(folder, "falls", name, piece);
             Field("falls", $"{{\"sheet\":{falls.sheet.tris.Count},\"pool\":{falls.pool.tris.Count},\"stream\":{falls.stream.tris.Count},\"foot\":{N(falls.strikes.x, falls.strikes.z, FallsShape.WhiteWater, falls.strikes.y)}}}");
         }
+        if (Rained > 0f) Field("runoff", RunOffLaid.Write(folder, plan, Rained, RainedSide));
         Field("biome", $"\"{of.kind}\"");
         Field("made", made.ToString("0.0", Inv));
         Field("seconds", clock.Elapsed.TotalSeconds.ToString("0.0", Inv));
@@ -339,7 +341,7 @@ public static class Scene
     {
         var words = name.Split('~');
         var (eye, at) = eyes(words[0]);
-        if (words.Length < 2) return (eye, at);
+        if (words.Length < 2 || words[1] != "feet" && !float.TryParse(words[1], NumberStyles.Float, Inv, out _)) return (eye, at);
         var way = new Vector2(at.x - eye.x, at.z - eye.z).normalized * (words[1] == "feet" ? Feet : float.Parse(words[1], Inv));
         var on = new Vector2(eye.x, eye.z) + way;
         return (eye, new Vector3(on.x, Mathf.Max(ground(on), 0f), on.y));

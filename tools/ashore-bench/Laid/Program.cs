@@ -89,6 +89,8 @@ public static class Program
             Scene.Write(folder, seed, IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])), film.Asked, view, true, film);
             return 0;
         }
+        Scene.Rained = Number(args, "rained", 0f);
+        Scene.RainedSide = Number(args, "rained-side", -1f);
         HomeFall.On = args.Contains("--home-fall");
         CutLeaves.On = args.Contains("--cut-leaves");
         TroddenLook.Shown = args.Contains("--trodden");

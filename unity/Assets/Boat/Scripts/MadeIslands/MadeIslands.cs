@@ -374,8 +374,10 @@ public sealed class MadeGround : IMadeGround, IDarkFromAfar
     }
 }
 
-public sealed class MadeIslands : IIslandSource
+public sealed class MadeIslands : IIslandSource, IRunOffSource
 {
+    public RunOffGround RunOff(IslandPlan plan) => RunOffAnswered.For(plan);
+
     sealed class Laid
     {
         public readonly Dictionary<Vector2Int, List<PlacedIsland>> bySquare = new();

@@ -121,11 +121,14 @@ const manyStars = process.argv.includes('--many-stars');
 
 export const seaKeywordOf = (g) => process.env.SEA_BENCH_KEYWORD ?? (manyStars ? (g._SeaLamp?.[3] > 0 ? 'SEA_ALL_STARS_LAMP' : 'SEA_ALL_STARS') : null) ?? seaKeyword(g._SeaBlue?.[0] ?? 0, g._FoamTorn?.[0] ?? 0, g._SeaGlow?.[0] ?? 0, g._MoonSilver?.[0] ?? 0, Math.max(g._BeachLook?.[0] ?? 0, g._UnderClear?.[0] ?? 0, g._AirAloft?.[0] ?? 0), g._DuskSteady?.[0] ?? 0);
 
+const fansGiven = process.argv.includes('--fans') ? process.argv[process.argv.indexOf('--fans') + 1].split('/').map((f) => f.split(',').map(Number)) : null;
+const fansLaid = () => (fansGiven ? { _SeaFans: [0, 1, 2, 3].flatMap((k) => { const [x, z, , , reach, strength] = fansGiven[k] ?? [0, 0, 0, 0, 0, 0]; return [x, z, reach, strength]; }), _SeaFanWays: [0, 1, 2, 3].flatMap((k) => { const f = fansGiven[k] ?? [0, 0, 0, 1, 0, 0, 0, 0]; return [f[2], f[3], f[6], f[7]]; }) } : {});
+
 export function seaProgram(t, out, keyword, shore = false, high = false, met = stormSea, hull = false) {
-  const name = `${shore ? 'seashore' : 'sea'}${high ? '-high' : ''}${met ? '-met' : ''}${hull ? '-hull' : ''}${keyword ? `-${keyword}` : ''}`, kept = join(out, `${name}-reflect.json`);
+  const name = `${shore ? 'seashore' : 'sea'}${high ? '-high' : ''}${met ? '-met' : ''}${hull ? '-hull' : ''}${fansGiven ? '-fans' : ''}${keyword ? `-${keyword}` : ''}`, kept = join(out, `${name}-reflect.json`);
   if (existsSync(kept) && statSync(kept).mtimeMs >= statSync(join(out, 'reflects.json')).mtimeMs) return { name, vert: `${name}.vert.spv`, reflect: JSON.parse(readFileSync(kept, 'utf8')) };
   const pass = passProgram(readFileSync(join(seaShaders, 'Sea.shader'), 'utf8'), 0), src = join(out, 'sea-pass.hlsl');
-  const given = [...(shore ? ['-D', 'char=charColour', '-D', 'BENCH_SHADOWS'] : []), ...(high ? ['-D', 'SEA_FROM_HIGH=1'] : []), ...(met ? ['-D', 'SEA_MET=1'] : []), ...(hull ? ['-D', 'SEA_KEPT_OUT=1'] : []), ...(keyword ? ['-D', `${keyword}=1`] : [])];
+  const given = [...(shore ? ['-D', 'char=charColour', '-D', 'BENCH_SHADOWS'] : []), ...(high ? ['-D', 'SEA_FROM_HIGH=1'] : []), ...(met ? ['-D', 'SEA_MET=1'] : []), ...(hull ? ['-D', 'SEA_KEPT_OUT=1'] : []), ...(fansGiven ? ['-D', 'SEA_RUN_OFF=1'] : []), ...(keyword ? ['-D', `${keyword}=1`] : [])];
   writeFileSync(src, drawnWide(pass.text));
   seaDxc(t, out, src, 'vs', pass.vertex, `${name}.vert.spv`, given);
   seaDxc(t, out, src, 'ps', pass.fragment, `${name}.frag.spv`, given);
@@ -514,7 +517,7 @@ export function draw(v) {
       if (shore) shore.draw(reflects, g, 'counts', 'countsDeep', { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name });
     }
     if (!v.dry) for (const [frag, into, deep] of [[drawnBy.name, 'lit', 'deep'], ...(v.count ? [[`${drawnBy.name}-counted`, 'counts', 'countsDeep']] : [])]) seq.step(drawnBy.vert, frag, drawnBy.reflect, {
-      globals: g, outputs: [into], depth: deep, draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
+      globals: { ...g, ...fansLaid() }, outputs: [into], depth: deep, draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
       images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land || shore || v.under || craft || met ? 'solid' : 'behind', ...wakes, ...craft?.images, ...(shore && shore.shadows), ...((land || shore || v.under || craft) && { _CameraDepthTexture: 'solidDeep' }) },
     });
     if (!craft) beside('lit', 'deep');
@@ -592,6 +595,7 @@ export function options(args) {
   const sets = {};
   for (let s = value('set'); s; s = value('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
   const more = {};
+  value('fans');
   for (const n of ['breeze', 'wind-to', 'foam-seconds', 'foam-step', 'torn', 'drifted', 'detail', 'glow', 'thick', 'boat', 'aboard', 'oar', 'bed', 'lee', 'wake-steps', 'spray', 'depth', 'since-up', 'clear', 'teal', 'wet-seconds', 'fog', 'puffs', 'craft-half', 'gust', 'crossing', 'crossing-bearing', 'crossing-metres', 'crossing-turn', 'isles']) {
     const x = value(n);
     if (x !== undefined) more[n] = x;
