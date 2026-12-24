@@ -67,6 +67,26 @@ public static partial class TundraVillage
         foreach (var pad in pads)
             if (pad.kind != TundraPadKind.Posts) v.pads.Add(new EarthPad(pad.rect.centre, pad.rect.length, pad.rect.depth, -pad.rect.turn, pad.Floor, 0.6f));
         int n = 0;
+        PlaceBuildings(v, pads, n);
+        foreach (var plot in Plots)
+        {
+            if (plot.name == CorralPlot) continue;
+            for (int i = 0; i < plot.boundary.Length && i < plot.edges.Length; i++)
+            {
+                var kind = plot.edges[i];
+                if (kind is TundraEdge.Open or TundraEdge.Water) continue;
+                var line = new[] { plot.boundary[i], plot.boundary[(i + 1) % plot.boundary.Length] };
+                v.bounds.Add((line, BoundOf(kind)));
+            }
+        }
+        foreach (var lane in Lanes) v.ways.Add((lane.points, lane.width * 0.5f));
+        PlaceWorks(v);
+        PlaceClutter(v);
+        return v.JoinEaves().Gated();
+    }
+
+    static void PlaceBuildings(SettlementPlan v, IReadOnlyList<TundraPad> pads, int n)
+    {
         foreach (var b in Buildings)
         {
             n++;
@@ -80,18 +100,10 @@ public static partial class TundraVillage
             float wide = endOn ? r.depth : r.length, deep = endOn ? r.length : r.depth;
             v.buildings.Add(new SettlementBuilding(r.centre, front, wide, deep, pad.Floor, b.eaves, b.Rise, WallOf(b.walling), RoofOf(b.covering), b.roof == TundraRoof.LeanTo, Lived(b.use), 11003 + n * 37, HouseholdOf(b), WallingOf(b.walling)));
         }
-        foreach (var plot in Plots)
-        {
-            if (plot.name == CorralPlot) continue;
-            for (int i = 0; i < plot.boundary.Length && i < plot.edges.Length; i++)
-            {
-                var kind = plot.edges[i];
-                if (kind is TundraEdge.Open or TundraEdge.Water) continue;
-                var line = new[] { plot.boundary[i], plot.boundary[(i + 1) % plot.boundary.Length] };
-                v.bounds.Add((line, BoundOf(kind)));
-            }
-        }
-        foreach (var lane in Lanes) v.ways.Add((lane.points, lane.width * 0.5f));
+    }
+
+    static void PlaceWorks(SettlementPlan v)
+    {
         foreach (var w in Works)
             switch (w.kind)
             {
@@ -113,6 +125,10 @@ public static partial class TundraVillage
                     v.things.Add((QuarterThing.Crate, w.points[0], 0f));
                     break;
             }
+    }
+
+    static void PlaceClutter(SettlementPlan v)
+    {
         foreach (var c in Clutter)
             switch (c.kind)
             {
@@ -132,7 +148,6 @@ public static partial class TundraVillage
                     v.things.Add((QuarterPieces.ThingNamed(c.kind.ToString()), c.at, c.turn));
                     break;
             }
-        return v.JoinEaves().Gated();
     }
 
     static SettlementHousehold HouseholdOf(TundraBuilding b)

@@ -244,7 +244,7 @@ public static class FishingQuarter
                 var house = new QuarterHouse(pad, wide, deep, eaves, 2.1f + 0.6f * U(seed, 423), doorAt, boards, U(seed, 425) < 0.7f, row, seed);
                 plan.houses.Add(house);
                 Dress(plan, house);
-                if (row == 0) Fence(plan, at, dir, north, s, plotWide, house, seed);
+                if (row == 0) Fence(plan, at, dir, north, plotWide, house, seed);
                 s += plotWide;
             }
         }
@@ -262,7 +262,7 @@ public static class FishingQuarter
         return most;
     }
 
-    static void Fence(QuarterPlan plan, Vector2 at, Vector2 dir, Vector2 north, float s, float plotWide, QuarterHouse house, int seed)
+    static void Fence(QuarterPlan plan, Vector2 at, Vector2 dir, Vector2 north, float plotWide, QuarterHouse house, int seed)
     {
         var front = at - dir * (plotWide * 0.5f) + north * (RoadWide * 0.5f + 0.7f);
         var door = Vector2.Dot(house.Door - front, dir);

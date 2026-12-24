@@ -99,26 +99,6 @@ public static partial class HomeVillageGround
         return (best, at);
     }
 
-    public static (HomeWay way, float d, float half) NearestWay(HomeVillagePlan plan, Vector2 p)
-    {
-        HomeWay best = null;
-        float bestPast = float.MaxValue, bestD = 0f, bestHalf = 0f;
-        foreach (var w in plan.ways)
-        {
-            var (d, along) = Nearest(w, p);
-            if (d - w.wide > bestPast) continue;
-            float half = HalfAt(plan, w, along);
-            if (d - half < bestPast)
-            {
-                bestPast = d - half;
-                best = w;
-                bestD = d;
-                bestHalf = half;
-            }
-        }
-        return (best, bestD, bestHalf);
-    }
-
     public static List<WornPath> Paths(HomeVillagePlan plan)
     {
         var paths = new List<WornPath>();

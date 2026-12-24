@@ -29,11 +29,11 @@ public static partial class HomeVillageGround
                 if (U01(plan, h.index, k, 2) > TuckShare) continue;
                 var way = HomeVillageSite.Compass(turn);
                 var at = Edge(h, way, Mathf.Lerp(TuckFrom, TuckTo, U01(plan, h.index, k, 3)));
-                for (int tried = 1; tried < TuckTries && !Free(plan, h, at); tried++)
+                for (int tried = 1; tried < TuckTries && !Free(plan, at); tried++)
                     at = Edge(h, HomeVillageSite.Compass(turn + 10f * U(plan, h.index, k, 10 + tried)), Mathf.Lerp(TuckHug, TuckTo, U01(plan, h.index, k, 20 + tried) * (1f - tried / (float)TuckTries)));
-                if (!Free(plan, h, at)) continue;
+                if (!Free(plan, at)) continue;
                 var hugAt = Edge(h, HomeVillageSite.Compass(turn + 180f / n), Mathf.Lerp(TuckHug, TuckFrom, U01(plan, h.index, k, 30)));
-                if (U01(plan, h.index, k, 31) < TuckHugShare && Free(plan, h, hugAt))
+                if (U01(plan, h.index, k, 31) < TuckHugShare && Free(plan, hugAt))
                     list.Add(new Tuck { at = hugAt, hut = h.index, kind = U01(plan, h.index, k, 32) < 0.7f ? TuckKind.Fern : TuckKind.Bush, size = Mathf.Lerp(0.35f, 0.7f, U01(plan, h.index, k, 33)), turn = 360f * U01(plan, h.index, k, 34) });
                 bool back = Mathf.Abs(Mathf.DeltaAngle(turn, h.doorTo)) > 120f;
                 float pick = U01(plan, h.index, k, 4);
@@ -58,7 +58,7 @@ public static partial class HomeVillageGround
         return h.at + way * lo;
     }
 
-    public static bool Free(HomeVillagePlan plan, HomeHut mine, Vector2 at)
+    public static bool Free(HomeVillagePlan plan, Vector2 at)
     {
         foreach (var h in plan.huts)
         {
