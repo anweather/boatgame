@@ -3,7 +3,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
-// The player's settings put where they act: the sound's level, the screen, the picture's size and smoothing in URP (PictureRungs; the edge filter is FXAA, one pass on the finished picture and none of its own when the picture is spread, where SMAA takes three), the clouds, the grass. Only a picture drawn smaller goes through URP's sharpening upscaler (FSR): chosen at full size too, it would run its two passes over the whole screen for nothing.
+// The player's settings put where they act: the sound's level, the screen, the picture's size and smoothing in URP (PictureRungs; the edge filter is FXAA, one pass on the finished picture and none of its own when the picture is spread, where SMAA takes three), the clouds, the grass. Only a picture drawn smaller goes through URP's sharpening upscaler (FSR): chosen at full size too, it would run its two passes over the whole screen for nothing. At low detail the picture is stretched plainly, as 0.0.13 did: those two passes take 2,650 million sums on a 2560x1440 screen, more than half the sea's own (docs/research/low-detail/README.md).
 public static class SettingsApplied
 {
     const string RockWithoutMiddle = "_ROCK_PLAIN";
@@ -38,7 +38,7 @@ public static class SettingsApplied
         if (GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset urp) return;
         var drawn = PictureNow;
         float scale = drawn.size / (float)PictureSizes.Whole;
-        var spread = drawn.size < PictureSizes.Whole ? UpscalingFilterSelection.FSR : UpscalingFilterSelection.Auto;
+        var spread = PictureRungs.Sharpened(drawn.size, Settings.Detail) ? UpscalingFilterSelection.FSR : UpscalingFilterSelection.Auto;
         if (!Mathf.Approximately(urp.renderScale, scale)) urp.renderScale = scale;
         if (urp.upscalingFilter != spread) urp.upscalingFilter = spread;
         if (urp.msaaSampleCount != drawn.samples) urp.msaaSampleCount = drawn.samples;

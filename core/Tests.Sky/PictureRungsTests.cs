@@ -29,6 +29,12 @@ public class PictureRungsTests
     [TestCase(4, 67, 1, true)]
     public void EachRungAsItIsDrawn(int kept, int size, int samples, bool filter) => Is(Drawn(Itself, AnySize, 1, false, true, kept), size, samples, filter);
 
+    [TestCase(100, 1, false)]
+    [TestCase(75, 1, true)]
+    [TestCase(75, 0, false)]
+    [TestCase(100, 0, false)]
+    public void OnlyASmallerPictureOverLowDetailIsSharpenedAsItIsSpread(int size, int detail, bool sharpened) => Assert.That(PictureRungs.Sharpened(size, detail), NUnit.Framework.Is.EqualTo(sharpened));
+
     [Test]
     public void AnotherCardBeginsAnew()
     {

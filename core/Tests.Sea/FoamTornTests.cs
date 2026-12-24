@@ -63,6 +63,15 @@ public class FoamTornTests
     }
 
     [Test]
+    public void LowDetailLaysItHalfAsOftenAtSixtyFrames()
+    {
+        Assert.That(FoamTorn.StepDue(1f / 60f, 0), Is.True);
+        Assert.That(FoamTorn.StepDue(1f / 60f, 0, low: true), Is.False);
+        Assert.That(FoamTorn.StepDue(2f / 60f, 0, low: true), Is.True);
+        Assert.That(FoamTorn.StepDue(1f / 30f, 0, low: true), Is.True);
+    }
+
+    [Test]
     public void TheSquareFollowsAnEyeThatMovesWhileTheClockStands()
     {
         Assert.That(FoamTorn.StepDue(0f, 0), Is.False);

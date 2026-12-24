@@ -163,8 +163,12 @@ float3 TornFoam(float2 still, float2 dx, float2 dy, float4 kept, TornWind wind, 
     float storm = _SeaFoamFold.z, blown = 0.0;
     [branch] if (storm > 0.0)
     {
+        #if defined(SEA_LOW)
+        float lane = TornLanesMean;
+        #else
         float lane = FoamStreaks(still, _SeaStreakA, _SeaStreakB), afar = smoothstep(0.25, 1.5, finest);
         lane = lerp(lane * lane, TornLanesMean, afar);
+        #endif
         float threads = 0.55 * thin.height + 0.75 * hairs.height + 0.25 * crumbs.height;
         blown = storm * lane * TornCover(threads, lerp(1.1, -0.6, saturate(kept.x * 1.6)), 0.8 + 1.2 * linesLost) * smoothstep(TornLyingFrom, 0.15, kept.x) * 0.75;
     }

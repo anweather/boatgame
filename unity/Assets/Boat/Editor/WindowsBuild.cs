@@ -8,7 +8,7 @@ public static class WindowsBuild
 {
     public const string Exe = "Builds/Windows/Boat.exe";
     public const string MacApp = "Builds/Mac/Boat.app";
-    public const string Version = "0.0.13";
+    public const string Version = "0.0.14";
     public const string SingleLooksDefine = "BOAT_SINGLE_LOOKS", SingleLooksAsked = "Boat.SingleLooks", SingleLooksBuilt = "Boat.SingleLooksBuilt", DevelopmentAsked = "Boat.DevelopmentAsked";
 
     public static bool SingleLooks { get; private set; }

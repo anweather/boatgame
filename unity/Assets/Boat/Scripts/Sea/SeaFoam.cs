@@ -154,7 +154,7 @@ public class SeaFoam : MonoBehaviour
         long x = (long)System.Math.Floor(cam.transform.position.x / texel), z = (long)System.Math.Floor(cam.transform.position.z / texel);
         var origin = sea.Origin;
         waited = Given ? 0f : Mathf.Min(waited + GameClock.StepAtMost(FoamTorn.MostStep), FoamTorn.MostStep);
-        if (placed && !Given && !FoamTorn.StepDue(waited, System.Math.Max(System.Math.Abs(x - atX), System.Math.Abs(z - atZ))))
+        if (placed && !Given && !FoamTorn.StepDue(waited, System.Math.Max(System.Math.Abs(x - atX), System.Math.Abs(z - atZ)), Settings.Detail <= 0))
         {
             LiesAt(CornerOf(origin));
             return;

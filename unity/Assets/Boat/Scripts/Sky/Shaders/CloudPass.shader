@@ -24,6 +24,7 @@ Shader "Hidden/Boat/Cloud Pass"
 
         HLSLINCLUDE
         #pragma target 3.5
+        #pragma use_dxc metal
         #include "SkyCommon.hlsl"
 
         struct Varyings

@@ -98,9 +98,13 @@ float TornCapsAfar(float2 world, float2 dx, float2 dy, float cover, float low)
     float2 deep = major / depth, level = float2(-deep.y, deep.x);
     float crowded = saturate(cover * 0.4 * TornCrowding);
     float share = saturate(lerp(TornAfarMany * (1.0 + 2.0 * crowded), TornAfarManyLow, low) * cover);
+    #if defined(SEA_LOW)
+    return TornCapAfarIn(world, deep, level, depth, pixel, 12.4, share, crowded, 211.0);
+    #else
     float seen = max(TornCapAfarIn(world, deep, level, depth, pixel, 11.3, 0.6 * share, crowded, 17.0), TornCapAfarIn(world, deep, level, depth, pixel, 23.9, share, crowded, 211.0));
     [branch] if (crowded > 0.1) seen = max(seen, TornCapAfarIn(world, deep, level, depth, pixel, 14.7, share * crowded, crowded, 97.0));
     return seen;
+    #endif
 }
 
 #endif
