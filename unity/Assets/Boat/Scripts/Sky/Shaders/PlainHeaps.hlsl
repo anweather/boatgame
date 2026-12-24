@@ -6,20 +6,36 @@
 static const float LandCloudReaches = 4500.0, FarOffTheMap = 50000.0, LightLeast = 0.004, LightLeastSoft = 0.008, CastShareEvery = 1500.0;
 static bool PlainHere = false, PlainOwnAir = false, PlainLumpy = true, CastKnown = false;
 static float CastShareNow = 0.0, CastWholeNow = 0.0;
-static float2 PlainAir = 0.0;
 static float DampMost = 1.0;
 static bool SheetAlone = false;
+static const float LandAskedOffRay = 5600.0;
+
+float4 LandCloudsReach()
+{
+    float4 grown = float4(_CloudLand4[0].w, _CloudLand4[1].w, _CloudLand4[2].w, _CloudLand4[3].w), wide = float4(_CloudLand4[0].z, _CloudLand4[1].z, _CloudLand4[2].z, _CloudLand4[3].z);
+    return grown > 0.0 ? rsqrt(max(wide, 1e-12)) + LandCloudReaches : 0.0;
+}
 
 bool LandCloudNear(float2 xz)
 {
-    float close = 0.0;
-    [unroll] for (int isle = 0; isle < 4; isle++)
+    bool near = false;
+    [branch] if (LandCloudsOnRay)
     {
-        float2 off = xz - _CloudLand4[isle].xy;
-        float reach = _CloudLand4[isle].w > 0.0 ? rsqrt(max(_CloudLand4[isle].z, 1e-12)) + LandCloudReaches : 0.0;
-        close = max(close, reach * reach - dot(off, off));
+        [branch] if (LandReachSquared.x < 0.0)
+        {
+            float4 reach = LandCloudsReach();
+            LandReachSquared = reach * reach;
+        }
+        near = any(LandCloudsOff(xz) < LandReachSquared);
     }
-    return close > 0.0;
+    return near;
+}
+
+bool LandCloudsAlong(float2 from, float2 way)
+{
+    float4 reach = LandCloudsReach(), z, x = LandCloudsFrom(from, z);
+    float4 along = max(x * way.x + z * way.y, 0.0) / max(dot(way, way), 1e-8), aside = x - way.x * along, ahead = z - way.y * along, wide = reach + LandAskedOffRay;
+    return any(reach > 0.0 && aside * aside + ahead * ahead < wide * wide);
 }
 
 float3 PlainPlace(float3 p, out float layer, out float2 lean)
@@ -108,7 +124,7 @@ float PlainHeaps(float3 p, float dist, float sheets, out float local, out float 
     float4 field = PlainField(layer, q, wander);
     float inward = PlainHeap(field, DampMost, top, mountain);
     [branch] if (sheets <= 0.0 && (inward < 0.02 || layer >= top)) return 0.0;
-    PlainAir = Region(p.xz - lean + wander.xy * 9000.0).ra * float2(1.0, 1.0 - HeapsSplit());
+    [branch] if (!FairFound) PlainAir = Region(p.xz - lean + wander.xy * 9000.0).ra * float2(1.0, 1.0 - HeapsSplit());
     storm = PlainAir.y * 0.5;
     float boost = 1.0 + 1.5 * storm;
     [branch] if (sheets > 0.0) sheets *= saturate(1.0 - Region2(p.xz - lean + wander.xy * 7000.0 + StrayOver(q.xz, 6000.0) * 3000.0).g * 1.6) * boost;
@@ -131,7 +147,7 @@ float PlainLight(float3 p, float2 damp)
     if (layer < 0.0 || layer > 1.0) return 0.0;
     float4 wander = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
     float2 own = (p.xz - lean + wander.xy * 9000.0 - _CloudRegionRect.xy) * _CloudRegionRect.z;
-    [branch] if (PlainOwnAir) damp = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, own, 0).ra * float2(1.0, 1.0 - HeapsSplit());
+    [branch] if (PlainOwnAir && !FairFound) damp = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, own, 0).ra * float2(1.0, 1.0 - HeapsSplit());
     float top, mountain, local;
     float inward = PlainHeap(PlainField(layer, q, wander), saturate(max(damp.x * _CloudCoverage, damp.y * 1.4)), top, mountain);
     if (inward < 0.02 || layer >= top) return 0.0;

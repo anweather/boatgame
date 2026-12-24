@@ -28,6 +28,7 @@ float4 CeilingsAt(float2 xz)
 {
     float4 roof = SAMPLE_TEXTURE2D_LOD(_CloudCeilings, sampler_CloudCeilings, (xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 0);
     bool known = _CloudRegionRect.w > 0.5, land = LandCloudNear(xz);
+    LandCloudHere = land;
     PlainHere = known && roof.g > 0.5 && !land;
     DampMost = known ? min(roof.a + DampMargin, 1.0) : 1.0;
     FairHere = _CloudFluff <= 0.0 && known && !land && roof.a < DampAnywhere;
@@ -54,7 +55,8 @@ ClearAir OverHead(float3 p)
     air.asked = false;
     air.from = p.y > roof.r ? roof.r : max(roof.g, p.y > SheetTo ? SheetTo : 0.0);
     air.to = p.y < SheetFrom && p.y <= roof.r ? SheetFrom : AnyHeight;
-    air.room = OverTheRoof(p.y, roof) && p.y > LandTops(p) ? AnyRoom : 0.0;
+    air.room = 0.0;
+    [branch] if (OverTheRoof(p.y, roof)) air.room = p.y > LandTops(p) ? AnyRoom : 0.0;
     return air;
 }
 

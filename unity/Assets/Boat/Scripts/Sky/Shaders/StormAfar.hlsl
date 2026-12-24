@@ -86,7 +86,7 @@ float StormKept(float2 xz)
     float left = 1.0;
     [branch] if (_StormAfarWay.w > 0.0 && _CloudFluff > 0.0)
     {
-        [unroll] for (int k = 0; k < StormsAfarMost; k++) left = min(left, StormKeptBy(k, length(xz - _StormAfar[k].xy) / max(_StormAfar[k].z, 1.0)));
+        [loop] for (int k = 0; k < (int)_StormAfarWay.w; k++) left = min(left, StormKeptBy(k, length(xz - _StormAfar[k].xy) / max(_StormAfar[k].z, 1.0)));
     }
     return left;
 }
@@ -96,7 +96,7 @@ float StormMarched(float2 xz)
     float left = 1.0;
     [branch] if (_StormAfarWay.w > 0.0 && _CloudFluff > 0.0)
     {
-        [unroll] for (int k = 0; k < StormsAfarMost; k++) left = min(left, 1.0 - _StormAfar[k].w * smoothstep(AfarMarchGoes, AfarMarchGone, length(_StormAfar[k].xy - _WorldSpaceCameraPos.xz))
+        [loop] for (int k = 0; k < (int)_StormAfarWay.w; k++) left = min(left, 1.0 - _StormAfar[k].w * smoothstep(AfarMarchGoes, AfarMarchGone, length(_StormAfar[k].xy - _WorldSpaceCameraPos.xz))
             * (1.0 - smoothstep(_StormAfar[k].z * AfarClearsFrom, _StormAfar[k].z * AfarClearsTo, length(xz - _StormAfar[k].xy))));
     }
     return left;
@@ -111,6 +111,10 @@ struct AfarStorm
 {
     float2 way;
     float radius, top, slice, pixel, full, iced, rains;
+    float marched, tall, joins, anvilOut, anvilHigh, lumpy;
+    float2 round_, over;
+    float3 wides, roofs, lens;
+    float4 trunk;
 };
 
 float AfarFull(float away)
@@ -130,6 +134,18 @@ AfarStorm AfarStormOf(int k)
     s.rains = _StormAfarLife[k].y;
     s.slice = frac(dot(_StormAfar[k].xy, float2(1.3e-6, 2.1e-6)) + k * 0.37);
     s.pixel = 15.0;
+    s.marched = StormMarchedShare(k);
+    s.tall = s.top - _CloudBase;
+    s.joins = s.radius * AfarJoins;
+    s.round_ = float2(cos(s.slice * 6.283), sin(s.slice * 6.283)) * s.radius;
+    s.over = float2(-s.round_.y, s.round_.x);
+    s.trunk = float4(s.radius * lerp(0.92, 1.04, s.full), s.radius * lerp(0.24, 0.42, s.full), lerp(0.6, 0.95, s.full), s.radius * lerp(0.14, 0.06, s.full));
+    s.wides = s.radius * lerp(float3(0.5, 0.48, 0.42), float3(0.56, 0.58, 0.54), s.full);
+    s.roofs = _CloudBase + s.tall * lerp(float3(0.72, 0.54, 0.33), float3(0.72, 0.66, 0.5), s.full);
+    s.anvilOut = s.radius * AfarAnvilOut * lerp(0.15, 1.0, s.iced);
+    s.anvilHigh = s.top - s.tall * AfarAnvilThick;
+    s.lens = float3(s.radius * lerp(AfarAnvilLong, 0.95, s.full), s.tall * AfarAnvilThick, s.radius * lerp(AfarAnvilWide, 0.75, s.full)) * lerp(0.45, 1.0, s.iced);
+    s.lumpy = lerp(AfarLumpsSmall, 1.0, smoothstep(AfarShowerWide, AfarTowerWide + 700.0, s.radius)) * lerp(1.0, AfarLumpsFull, s.full);
     return s;
 }
 
@@ -146,31 +162,31 @@ float AfarColumn(float before, float2 from, float y, float wide, float roof, flo
 
 float AfarBody(AfarStorm s, float3 p)
 {
-    float tall = s.top - _CloudBase, rise = saturate((p.y - _CloudBase) / tall), joins = s.radius * AfarJoins;
+    float rise = saturate((p.y - _CloudBase) / s.tall);
     float2 from = p.xz - s.way * (rise * AfarLeans);
-    float2 round_ = float2(cos(s.slice * 6.283), sin(s.slice * 6.283)) * s.radius, over = float2(-round_.y, round_.x);
-    float out_ = AfarColumn(1e6, from, p.y, s.radius * (lerp(0.92, 1.04, s.full) - lerp(0.24, 0.42, s.full) * smoothstep(0.0, lerp(0.6, 0.95, s.full), rise) + lerp(0.14, 0.06,
-        s.full) * smoothstep(0.7, 0.98, rise)), s.top, tall * 0.2, joins);
-    out_ = AfarColumn(out_, from - 0.58 * round_, p.y, s.radius * lerp(0.5, 0.56, s.full), _CloudBase + tall * 0.72, tall * 0.3, joins);
-    out_ = AfarColumn(out_, from + 0.5 * round_ - 0.4 * over, p.y, s.radius * lerp(0.48, 0.58, s.full), _CloudBase + tall * lerp(0.54, 0.66, s.full), tall * 0.26, joins);
-    out_ = AfarColumn(out_, from + 0.3 * round_ + 0.7 * over, p.y, s.radius * lerp(0.42, 0.54, s.full), _CloudBase + tall * lerp(0.33, 0.5, s.full), tall * 0.2, joins);
-    float2 lies = from - s.way * (s.radius * AfarAnvilOut * lerp(0.15, 1.0, s.iced));
-    float3 lens = float3(s.radius * lerp(AfarAnvilLong, 0.95, s.full), tall * AfarAnvilThick, s.radius * lerp(AfarAnvilWide, 0.75, s.full));
-    float3 in_ = float3(dot(lies, s.way), p.y - s.top + lens.y, lies.y * s.way.x - lies.x * s.way.y);
-    lens *= lerp(0.45, 1.0, s.iced);
-    float far = length(in_ / lens), anvil = far * (far - 1.0) / max(length(in_ / (lens * lens)), 1e-6), share = saturate(0.5 + 0.5 * (out_ - anvil) / joins);
-    return lerp(out_, anvil, share) - joins * share * (1.0 - share);
+    float out_ = AfarColumn(1e6, from, p.y, s.trunk.x - s.trunk.y * smoothstep(0.0, s.trunk.z, rise) + s.trunk.w * smoothstep(0.7, 0.98, rise), s.top, s.tall * 0.2, s.joins);
+    out_ = AfarColumn(out_, from - 0.58 * s.round_, p.y, s.wides.x, s.roofs.x, s.tall * 0.3, s.joins);
+    out_ = AfarColumn(out_, from + 0.5 * s.round_ - 0.4 * s.over, p.y, s.wides.y, s.roofs.y, s.tall * 0.26, s.joins);
+    out_ = AfarColumn(out_, from + 0.3 * s.round_ + 0.7 * s.over, p.y, s.wides.z, s.roofs.z, s.tall * 0.2, s.joins);
+    float2 lies = from - s.way * s.anvilOut;
+    float3 in_ = float3(dot(lies, s.way), p.y - s.anvilHigh, lies.y * s.way.x - lies.x * s.way.y);
+    float far = length(in_ / s.lens), anvil = far * (far - 1.0) / max(length(in_ / (s.lens * s.lens)), 1e-6), share = saturate(0.5 + 0.5 * (out_ - anvil) / s.joins);
+    return lerp(out_, anvil, share) - s.joins * share * (1.0 - share);
 }
 
 float AfarLumpy(AfarStorm s, float y)
 {
-    return lerp(AfarLumpsSmall, 1.0, smoothstep(AfarShowerWide, AfarTowerWide + 700.0, s.radius)) * lerp(1.0, AfarLumpsFull, s.full)
-        * lerp(1.0, AfarLumpsIced, smoothstep(0.68, 0.9, (y - _CloudBase) / (s.top - _CloudBase)));
+    return s.lumpy * lerp(1.0, AfarLumpsIced, smoothstep(0.68, 0.9, (y - _CloudBase) / s.tall));
+}
+
+float AfarLumps(AfarStorm s, float3 p)
+{
+    return AfarHeadsHigh * AfarHeadsOf(p + s.slice * AfarHeads, AfarHeads, s.pixel) + AfarHeadsFineHigh * AfarHeadsOf(p.zxy, AfarHeadsFine, s.pixel);
 }
 
 float AfarSkin(AfarStorm s, float3 p)
 {
-    return AfarBody(s, p) - AfarLumpy(s, p.y) * (AfarHeadsHigh * AfarHeadsOf(p + s.slice * AfarHeads, AfarHeads, s.pixel) + AfarHeadsFineHigh * AfarHeadsOf(p.zxy, AfarHeadsFine, s.pixel));
+    return AfarBody(s, p) - AfarLumpy(s, p.y) * AfarLumps(s, p);
 }
 
 float AfarLooseAt(float3 at, float size, float pixel)
