@@ -40,7 +40,7 @@ Shader "Boat/Sea"
             #pragma multi_compile_fragment _ SEA_KEPT_OUT
             #pragma multi_compile_fragment _ SEA_FROM_HIGH
             #pragma multi_compile _ SEA_LEE
-            #pragma multi_compile_fragment _ SEA_BLUE SEA_TORN SEA_GLOW SEA_SILVER SEA_ALL SEA_ALL_STARS
+            #pragma multi_compile_fragment _ SEA_BLUE SEA_TORN SEA_GLOW SEA_SILVER SEA_ALL SEA_ALL_STARS SEA_ALL_LOW
             #pragma multi_compile _ SEA_MET
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
@@ -587,11 +587,12 @@ Shader "Boat/Sea"
                 [branch] if (nearWater > 0.0)
                     color = SeenThrough(color, screen, input.positionCS.w, v, n, light, shade, absorbed, rain, squeeze, stirred, soft, along);
 
+                float faceSteep = length(input.normalWS.xz);
+                #if !defined(SEA_LOW)
                 float tip = saturate(input.surf.y / max(_SeaHs * roughHere * 0.55, 0.25) - 0.45);
                 float toward = pow(saturate(dot(v, -light.direction) * 0.5 + 0.5), 4.0);
                 half3 crossed = exp(-absorbed * lerp(7.0, 1.2, tip)) * (scattered / (scattered + 0.004));
                 color += _CrestBright * crossed * sun * toward * tip * (1.0 - 0.6 * far) * 3.0;
-                float faceSteep = length(input.normalWS.xz);
                 float facing = saturate(dot(input.normalWS.xz, v.xz) / max(faceSteep * length(v.xz), 1e-4));
                 float underCrest = smoothstep(ThroughCrestFrom, ThroughCrestFull, input.surf.y / max(_SeaHs * roughHere * 0.5, 0.25));
                 float steepFace = smoothstep(ThroughSteepFrom, ThroughSteepFull, faceSteep);
@@ -604,6 +605,7 @@ Shader "Boat/Sea"
                 half3 bottleGreen = lerp(dot(green, half3(0.3, 0.59, 0.11)).xxx, green, 1.0 - ThroughGrey);
                 color += _ThroughBright * bottleGreen * beyondLight * thin * lerp(1.0, ThroughFarKept, far) * ThroughGain;
                 [branch] if (blue > 0.0) color = lerp(color, BlueCrest(color, blueLight, input.surf.y / max(_SeaHs * roughHere * 0.5, 0.25), faceSteep, into), blue);
+                #endif
 
                 float alpha = sqrt(mss);
                 float sigma = sqrt(0.5 * mss);
