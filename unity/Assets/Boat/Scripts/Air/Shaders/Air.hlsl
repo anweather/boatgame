@@ -104,6 +104,7 @@ static const half3 DullLuma = half3(0.2126, 0.7152, 0.0722);
 
 half3 DulledFar(half3 color, float3 trueWS, half dulls)
 {
+    if (dulls <= 0.0) return color;
     float3 toward = trueWS - _WorldSpaceCameraPos;
     float dull = dulls * (1.0 - exp(-max(length(toward.xz) - DullFrom, 0.0) / DullSpan));
     half3 sky = FarHaze(toward);
