@@ -38,6 +38,7 @@ often: Not through the taro.
 +ruin: It is flat, but it is there. A root holds on, I told you.
 once: I was in a canoe when it turned over. I was small, and the sea was not.
 once: Ask me to look up when {Kas} climbs. No, do not.
++ashore: Black. The ground here is black.
 
 == 1 Kas
 @who: The breadfruit grower: long, quick, always up something. He wears the hat.
@@ -80,6 +81,7 @@ often: Nearly.
 +ruin: Not a tree of mine is standing. I was in none of them, for once.
 once: I go up when you are out. There is fruit lower down.
 once: Up there is the only place I am quiet. Do not tell them.
++ashore: There it is. The taller one.
 
 == 2 Ratasen
 @who: The cook, and grandmother to the growers' two. Smoke and salt and the last word.
@@ -120,6 +122,8 @@ often: There is more.
 +ruin: Sit, and hold this. The pot is whole, so there will be soup.
 once: Watch their faces for me, when they eat. My tongue is not what it was.
 once: I lay one bowl too many, every night. One night it will be right.
++ashore: First morning. Eat, then look.
+evening +quiet since: Nobody came hungry. What now?
 
 == 3 Pogok
 @who: Ten, the eldest of the children, and in charge of them, the swing and, in time, everything.
@@ -158,6 +162,7 @@ often: No, start again.
 +ruin: No, everybody stays where I can see them. That's rule one now.
 once: No, don't tell {Vikir}. He pushes the best.
 once: No... I don't know what comes after eleven.
++roof: No, old ones first. Rule twelve.
 
 == 4 Vikir
 @who: Nine, her brother, who pushes the swing. He thinks first, and it does him no good.
@@ -194,6 +199,7 @@ often: No, that was {Pogok}.
 +ruin: No, the swing's gone. There's one rope, so I'm keeping the rope.
 once: No, I could push her right over the branch. I stop just before.
 once: No, keep it, I found it for you. It's only a stone.
++quiet since: No, I always water the gourds.
 
 == 5 Nek
 @who: The weaver. She makes the sails: one at a time, and that one since last year.
@@ -234,6 +240,7 @@ often: One thread at a time.
 +ruin: My thread is in that tree, all of it. Do not pull it, I want to see how it went.
 once: A canoe went out under a sail of mine, once. That is why I look twice.
 once: You wear it better than it is made. That is my whole compliment.
++roofs: Take the sails down. Gently.
 
 == 6 Riramu
 @who: Nek's mother, and Vaea's over the water. She plaits mats, and says kind things with an edge on them.
@@ -276,6 +283,7 @@ often: Not a word against anybody.
 +ruin: Do not look at my hair, dear. Look at my roof, it is over there.
 once: If you go where the salt is, look at her hands for me. Say if they are cracked.
 once: He did ask me to dance, and I had waited all day. Then he snored.
+evening +quiet since: Nobody needs anything. How restful, dear.
 
 == 7 Famer
 @who: The old net-mender, alone in the hut with nets all round the wall. He tells the stories.
@@ -319,6 +327,8 @@ often: So the whale looks at me.
 +ruin: I was there. Give me a day, and I will tell you how big it was.
 once: You want to know how it ends? So do I, it looked at me, and it went.
 once: Leave a net torn at my door now and then. I should like the company.
++ashore: And nobody was swallowed. Pity.
++roofs since: The old dock gets longer every evening.
 
 == 8 Moralik
 @who: The canoe fisher: Sano's husband, father of three, the loudest morning in the village.
@@ -358,6 +368,7 @@ often: Fish have teeth.
 once: One day I came in empty, and {Sugon} looked in the canoe, and then at me.
 once: I tear them on the reef, I go in too close. That is where the fish are.
 once: When you are out, I say it will stay fine. I say it a lot.
++ashore: It will stay fine here.
 
 == 9 Sano
 @who: She dries and mends the nets, and has three children and Moralik.
@@ -401,3 +412,4 @@ often: He said fine? Then bring the washing in.
 +ruin: Three, and him. The house I can do without.
 once: I once counted two. It was only for a moment, and I still count.
 once: He is a good man, and the weather is not his fault. I have never told him.
++roofs: Eight roofs, and nobody left over.

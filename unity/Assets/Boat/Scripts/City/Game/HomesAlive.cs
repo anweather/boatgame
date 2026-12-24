@@ -343,7 +343,7 @@ public sealed class HomesAlive : LiveVillage
         return true;
     }
 
-    public bool IsDown(int who, float t) => life.Now(life.people[who], t) is { seen: true, walks: false } n && !n.stay.Walks && (n.stay.post == meets[who] || n.stay.post.acts[0] is Tells or Shows);
+    public bool IsDown(int who, float t) => life.Now(life.people[who], t) is { seen: true, walks: false } n && !n.stay.Walks && (n.stay.post == meets[who] || n.stay.post.acts[0] is SaysIt or Shows);
 
     public LiveNow TellerNow(float t) => Teller < 0 ? default : life.Now(life.people[Teller], t);
 }

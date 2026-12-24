@@ -13,11 +13,14 @@ public static class RisingHome
 
     static readonly RisingSettings Told = RisingSettings.Default;
 
-    public static readonly HomeStyle Style = new()
+    public static readonly HomeStyle Style = Aged(0f);
+
+    public static HomeStyle Aged(float days) => new()
     {
         band = t => t is HomeTrade.Elders or HomeTrade.Grower ? null : HomeVillageKit.BandOf(t),
         curtain = t => t is HomeTrade.Weaver or HomeTrade.Grower ? CityLooks.Saffron : CityLooks.Indigo,
-        age = _ => 0.02f,
+        age = h => NewHomeLife.RoofAge(days, h.index),
+        soot = h => h.HasHearth ? NewHomeLife.Soot(days) : 0.4f * NewHomeLife.Soot(days),
         inside = HomeInsides.Lay,
     };
 
@@ -29,14 +32,15 @@ public static class RisingHome
 
     static float U(int seed, int k, int salt) => HomeParts.U(seed, k, salt);
 
-    public static KitRecipe Make(HomeVillagePlan plan, HomeHut h, int step)
+    public static KitRecipe Make(HomeVillagePlan plan, HomeHut h, int step, float days = 0f)
     {
         Func<Vector2, float> under = p => plan.Ground(h.World(p)) - h.floor;
         var r = new KitRecipe("plain", "a home rising", BuildingRole.House, step < Steps, 0f, 0f, h.index) { floor = 0f };
         if (h.form == HomeForm.Shed) Shed(r, plan, h, step, under);
         else if (step >= Steps)
         {
-            HomeVillageKit.HouseOf(r, plan, h, under, Style);
+            HomeVillageKit.HouseOf(r, plan, h, under, days > 0f ? Aged(days) : Style);
+            Mossed(r, h, NewHomeLife.Moss(days), under);
             Kept(r, h);
         }
         else House(r, plan, h, ShareOf(step), step, under);
@@ -283,6 +287,23 @@ public static class RisingHome
         r.Add(SolidShape.Dome, CityLooks.Coral, new Vector3(0.82f, 0.02f, h.deep * 0.5f + 0.16f), new Vector3(0.13f, 0.08f, 0.17f), Quaternion.Euler(0f, 34f, 0f));
     }
 
+    public const float ShadedFrom = 35f;
+
+    static void Mossed(KitRecipe r, HomeHut h, float much, Func<Vector2, float> under)
+    {
+        if (much <= 0f || h.raise == HomeRaise.Stilts) return;
+        int n = Mathf.RoundToInt(much * 26f);
+        r.Begin(KitPart.Footing, CityLooks.LeafDeep);
+        for (int k = 0; k < n; k++)
+        {
+            var way = HomeParts.Way(ShadedFrom - h.doorTo + 150f * (U(h.index, k, 8511) - 0.5f));
+            float out_ = Mathf.Max(h.wide, h.deep) * 0.5f + 0.34f + 0.16f * U(h.index, k, 8513), wide = 0.12f + 0.16f * U(h.index, k, 8515);
+            var p = way * out_;
+            float low = under(new Vector2(p.x, p.z));
+            r.Add(SolidShape.Dome, k % 4 == 0 ? CityLooks.Leaf : CityLooks.LeafDeep, new Vector3(p.x, Mathf.Lerp(low + 0.1f, 0f, U(h.index, k, 8517)), p.z), new Vector3(wide, 0.05f, wide), Quaternion.Euler(20f * way.z, 0f, -20f * way.x));
+        }
+    }
+
     static void Plank(KitRecipe r, HomeHut h)
     {
         float z = h.deep * 0.5f + 0.13f, y = HomeVillageKit.DoorHigh + 0.11f;
@@ -300,7 +321,6 @@ public static class RisingHome
         {
             Taken(r, c, (_, _) => true, _ => true, _ => true);
             r.canopies.AddRange(c.canopies);
-            r.glows.AddRange(c.glows);
             return;
         }
         float share = ShareOf(step), posts = Part(share, 0f, Told.postsTo), frame = Part(share, Told.postsTo, Told.frameTo), roofed = Part(share, Told.frameTo, 1f), peak = 0f;

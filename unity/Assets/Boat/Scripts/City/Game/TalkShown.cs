@@ -38,7 +38,7 @@ public sealed class TalkShown
         public float actFrom, wasFrom, wantedFrom, changed = -100f, turned = float.NaN;
     }
 
-    public readonly HomeVillageAlive alive;
+    public readonly LiveVillage alive;
     public System.Func<int, float, float> Held = (_, t) => t;
     readonly PersonActing acting;
     readonly HumMouth[] mouths;
@@ -46,7 +46,7 @@ public sealed class TalkShown
     readonly List<Voiced> begins = new();
     readonly Dictionary<PersonAct, float> together = new();
 
-    public TalkShown(HomeVillageAlive alive, PersonActing acting)
+    public TalkShown(LiveVillage alive, PersonActing acting)
     {
         this.alive = alive;
         this.acting = acting;

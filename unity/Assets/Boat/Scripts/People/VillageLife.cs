@@ -36,7 +36,7 @@ public sealed class LiveStay
     public Vector3[] path;
     public float[] along;
     public string going = "walking";
-    public bool backward, rides;
+    public bool backward, rides, climbs;
 
     public bool Walks => post == null;
     public float Metres => along == null ? 0f : along[along.Length - 1];

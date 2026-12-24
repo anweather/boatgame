@@ -30,6 +30,16 @@ public sealed class NewHomeInPlay : MonoBehaviour
 
     public static bool HasLeft(int hut) => Instance != null && Instance.Rising != null && Instance.Deeds.LandedAt(hut) <= GameClock.World;
 
+    public static bool AllHaveLeft
+    {
+        get
+        {
+            for (int i = 0; i < HomeVillageData.Huts.Length; i++)
+                if (i != HomeVillageData.Shed && !HasLeft(i)) return false;
+            return true;
+        }
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {

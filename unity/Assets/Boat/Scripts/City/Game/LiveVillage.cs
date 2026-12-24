@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A village's people for one day as whoever draws them needs them (VillagePeople): their life, how many seconds an hour of it is, the middle it is lived round, and who wears a hat by day. Somebody who stands may tell the crew something there and then (Telling): turned to them first, and then, when it is a shore they tell of, with the arm along the way to it and their eyes on the horizon over it. It says too what its weather has to ask of it (-village-weather, VillageRain, VillageFog, NoneThrough): the way from one place to another, how high the ground is, each one's door, what is a roof, and who takes what in.
+// A village's people for one day as whoever draws them needs them (VillagePeople): their life, how many seconds an hour of it is, the middle it is lived round, and who wears a hat by day. Somebody who stands may tell the crew something there and then (Telling): turned to them first, and then, when it is a shore they tell of, with the arm along the way to it and their eyes on the horizon over it. It says too what its weather has to ask of it (-village-weather, VillageRain, VillageFog, NoneThrough): the way from one place to another, how high the ground is, each one's door, what is a roof, and who takes what in. For a village whose people talk (VillageTalk) it says who they are to the talk (Folk), which day it is, whether they say why they are about, when it is wet, and what they can tell of their own days.
 public class LiveVillage
 {
     static readonly List<VillageTask> none = new();
@@ -38,7 +38,7 @@ public class LiveVillage
 
     public virtual HomeStormDue Due => null;
 
-    public const string Tells = "talking", Shows = "pointing the way";
+    public const string SaysIt = "talking", Shows = "pointing the way";
     public const float SaysFirst = 1.6f;
 
     public Vector2? shore;
@@ -51,7 +51,7 @@ public class LiveVillage
         var stood = stay.post;
         var to = Level(ear) - Level(stood.at);
         float turned = shore.HasValue ? t + SaysFirst : t + seconds;
-        var says = new LivePost { at = stood.at, heading = to.sqrMagnitude > 0.01f ? to.normalized : stood.heading, posture = Posture.Stand, steady = 1f, acts = new[] { Tells }, place = "telling of " + of };
+        var says = new LivePost { at = stood.at, heading = to.sqrMagnitude > 0.01f ? to.normalized : stood.heading, posture = Posture.Stand, steady = 1f, acts = new[] { SaysIt }, place = "telling of " + of };
         var stays = new List<LiveStay>();
         foreach (var s in one.stays)
         {
@@ -72,6 +72,16 @@ public class LiveVillage
         }
         life.Instead(one, stays);
     }
+
+    public virtual Folk Folk => null;
+
+    public virtual int Day => 0;
+
+    public virtual bool SaysWhy => false;
+
+    public virtual bool WetAt(float hour) => false;
+
+    public virtual void Tells(float seconds, ref CrewSeen seen) { }
 
     public float SecondsAt(float skyHour) => WalkedTime.Clock(skyHour) * secondsAnHour;
 

@@ -1,14 +1,15 @@
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
-// The starting village's plan as play lays it (C149), plain, so the core can test it: the island maker's plan (HomeVillage.Lay) on the home island's own ground, kept a plan per island and laid only once the island's plan is finished (its hill path found, IslandPlan.finished), never against a path still being tried; the old folk's pad worked into the island's height (IslandPlan.VillageWorks) and drawn round in the ground's fine skin (IslandPlan.FineAreasOf, FineGround), whose ground behind a retaining wall is the slope's own from the pad's edge, under the wall's solid stones, never a step drawn in front of them (VillageWorksDrawnFine) and the village's ground handed to it (IslandPlan.VillageGroundOf), both filled by Fill as the game's assemblies load.
+// The starting village's plan as play lays it (C149), plain, so the core can test it: the island maker's plan (HomeVillage.Lay) on the home island's own ground, kept a plan per island (and one for the village as made, one for it as before) and laid only once the island's plan is finished (its hill path found, IslandPlan.finished), never against a path still being tried; the old folk's pad worked into the island's height (IslandPlan.VillageWorks) and drawn round in the ground's fine skin (IslandPlan.FineAreasOf, FineGround), whose ground behind a retaining wall is the slope's own from the pad's edge, under the wall's solid stones, never a step drawn in front of them (VillageWorksDrawnFine) and the village's ground handed to it (IslandPlan.VillageGroundOf), both filled by Fill as the game's assemblies load.
 public static class HomeVillageLaid
 {
     static readonly object gate = new();
-    static readonly ConditionalWeakTable<IslandPlan, HomeVillagePlan> laid = new();
+    static readonly ConditionalWeakTable<IslandPlan, HomeVillagePlan> laidAsMade = new(), laidAsBefore = new();
     [System.ThreadStatic] static bool laying;
     [System.ThreadStatic] static IslandPlan lastIsland;
     [System.ThreadStatic] static HomeVillagePlan lastPlan;
+    [System.ThreadStatic] static bool lastMade;
 
     public const float Reach = 80f;
 
@@ -81,14 +82,16 @@ public static class HomeVillageLaid
 
     public static HomeVillagePlan PlanOf(IslandPlan island)
     {
-        if (ReferenceEquals(island, lastIsland)) return lastPlan;
+        if (ReferenceEquals(island, lastIsland) && lastMade == Made) return lastPlan;
         HomeVillagePlan plan;
+        bool made = Made;
+        var laid = made ? laidAsMade : laidAsBefore;
         lock (gate)
         {
             if (!laid.TryGetValue(island, out plan))
             {
                 laying = true;
-                try { plan = HomeVillage.Lay(Site(island), Made ? HomeVillageLayout.Made : HomeVillageLayout.Home); }
+                try { plan = HomeVillage.Lay(Site(island), made ? HomeVillageLayout.Made : HomeVillageLayout.Home); }
                 finally { laying = false; }
                 laid.Add(island, plan);
             }
@@ -97,6 +100,7 @@ public static class HomeVillageLaid
         {
             lastIsland = island;
             lastPlan = plan;
+            lastMade = made;
         }
         return plan;
     }

@@ -59,7 +59,7 @@ public sealed class HomeRoof
     public readonly HomeRim rim;
     public readonly float eaves, rise, arch, brow, browHalf, age;
     public readonly int seed;
-    public float walled;
+    public float walled, soot;
     public HomeBroken broken;
 
     public HomeRoof(HomeRim rim, float eaves, float rise, float arch, float brow, float browHalf, float age, int seed)
@@ -129,6 +129,8 @@ public sealed class HomeRoof
         return patch < old - 0.35f ? 2 : patch < old + 0.3f ? 1 : 0;
     }
 
+    bool Sooty(float v, int k) => soot > 0f && v + 0.2f * (U(k, 7613) - 0.5f) > 1f - 0.34f * soot;
+
     bool Gone(float run, float v) => broken.Thatch(rim.Of(run).way, run, v);
 
     public float GoneShare()
@@ -140,6 +142,8 @@ public sealed class HomeRoof
                 if (Gone(rim.length * (i + 0.5f) / 60f, j / 8f)) gone++;
         return gone / 480f;
     }
+
+    string Capped => soot > 0.35f ? CityLooks.HomeDark : CityLooks.HomeStraw;
 
     void Course(Grown g, float v0, float v1, float each, float thick, float ragged, int salt)
     {
@@ -157,8 +161,9 @@ public sealed class HomeRoof
                 _ => At(run, v1, 0.01f),
             };
         }
-        g.painted = (i, j) => new Vector2(from + often * i / (float)n, TidePaint.LeafUp(old, own, (j - 1) * 0.5f));
-        g.Sheet(n, 3, P, (_, j) => j == 0 ? CityLooks.HomeDark : CityLooks.HomeStrands, true, true, broken == null ? null : (i, _) => Gone(rim.length * (i + 0.5f) / n, v0));
+        bool sooty = Sooty(v0, salt);
+        if (!sooty) g.painted = (i, j) => new Vector2(from + often * i / (float)n, TidePaint.LeafUp(old, own, (j - 1) * 0.5f));
+        g.Sheet(n, 3, P, (_, j) => j == 0 || sooty ? CityLooks.HomeDark : CityLooks.HomeStrands, true, true, broken == null ? null : (i, _) => Gone(rim.length * (i + 0.5f) / n, v0));
         g.painted = null;
     }
 
@@ -209,7 +214,7 @@ public sealed class HomeRoof
         if (rim.lx < 0.3f)
         {
             float y = At(0f, 1f).y;
-            g.Tube(new[] { new Vector3(0f, y - 0.25f, 0f), new Vector3(0f, y + 0.12f, 0f), new Vector3(0f, y + 0.42f, 0f), new Vector3(0f, y + 0.6f, 0f) }, t => Mathf.Lerp(0.34f, 0.07f, Mathf.Pow(t, 0.7f)), 9, (_, _) => CityLooks.HomeStraw);
+            g.Tube(new[] { new Vector3(0f, y - 0.25f, 0f), new Vector3(0f, y + 0.12f, 0f), new Vector3(0f, y + 0.42f, 0f), new Vector3(0f, y + 0.6f, 0f) }, t => Mathf.Lerp(0.34f, 0.07f, Mathf.Pow(t, 0.7f)), 9, (_, _) => Capped);
             foreach (float h in new[] { 0.08f, 0.3f }) r.Add(SolidShape.Round, CityLooks.Rope, new Vector3(0f, y + h, 0f), new Vector3(0.5f - 0.75f * h, 0.07f, 0.5f - 0.75f * h), Quaternion.identity);
             return;
         }
@@ -220,7 +225,7 @@ public sealed class HomeRoof
             float t = 2f * i / n - 1f, x = t * half;
             path[i] = new Vector3(x, eaves + rise + arch * (1f - Mathf.Pow(Mathf.Abs(x) / (rim.lx + rim.r), 2f)) + 0.1f + 0.2f * Mathf.Pow(Mathf.Abs(t), 6f), 0f);
         }
-        g.Tube(path, t => 0.2f + 0.05f * Mathf.Sin(Mathf.PI * t), 8, (_, _) => CityLooks.HomeStraw);
+        g.Tube(path, t => 0.2f + 0.05f * Mathf.Sin(Mathf.PI * t), 8, (_, _) => Capped);
         r.Begin(KitPart.Lashing, CityLooks.Drift);
         for (int i = 1; i < n; i++)
             foreach (float s in new[] { -1f, 1f }) HomeParts.Bar(r, CityLooks.Drift, path[i] + new Vector3(0.06f * s, 0.26f, -0.2f * s), path[i] + new Vector3(-0.05f * s, -0.34f, 0.52f * s), 0.05f);

@@ -507,7 +507,7 @@ public sealed class Scene : IScene
             return;
         }
         var ship = EveningDoorIsle.Anchorage + village.shift;
-        Shipped(new PlaceShip(new Vector3(ship.x + 26f, -ShipPlan.Waterline, ship.y + 34f), Quaternion.Euler(0f, 74f, 0f), (int)ShipStage.SailsAndName));
+        Shipped(new PlaceShip(new Vector3(ship.x + 26f, -ShipPlan.Waterline, ship.y + 62f), Quaternion.Euler(0f, 74f, 0f), (int)ShipStage.SailsAndName));
     }
 
     void TheirShip(NewVillageScene village)
