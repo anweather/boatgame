@@ -22,7 +22,7 @@ export class Heaven {
   }
 
   get shows() {
-    return this.ready && !this.rests;
+    return this.ready && !this.rests && (this.clouds.come ?? 1) >= 1;
   }
 
   behind() {

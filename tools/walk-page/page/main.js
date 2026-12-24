@@ -12,8 +12,8 @@ import { Marks } from './marks.js';
 import { Finds } from './finds.js';
 import { Evening, goneAt } from './evening.js';
 import { Falls, Lift, Outward, turnsTo } from './peak.js';
-import { Basket } from './wayup.js';
-import { Mountain, Spots } from './mountain.js';
+import { aired, Basket } from './wayup.js';
+import { Lifts, Mountain, Spots } from './mountain.js';
 import { Sits } from './sits.js';
 import { frameOf, Lip, Wing } from './wing.js';
 import { Cloth } from './cloth-wing.js';
@@ -103,7 +103,9 @@ async function enter(place, from = null, skips = false, spot = null) {
   try {
     await wait();
     voyage?.drops();
+    if (place.mountain && !first) canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }).airs = aired;
     drawn = first ??= new Drawn(canvas, small);
+    drawn.waits = !!place.mountain;
     wing?.gone();
     wing = null;
     const flown = place.wing ? (isles ??= islesOf(place.wing)) : null;
@@ -207,6 +209,7 @@ async function enter(place, from = null, skips = false, spot = null) {
 async function rises(here, wanted) {
   mountain = new Mountain(here, { canvas, small, list });
   const mine = mountain;
+  mine.opens(() => mountain === mine);
   while (!wanted && here.town.shapes.some((s) => s.late) && here.town.follows) await new Promise((r) => setTimeout(r, 120));
   if (Spots[wanted]?.[0] === here.key) goes(wanted);
   await mine.gathers(here.place.mountain, (piece) => {
@@ -218,6 +221,7 @@ function goes(name) {
   const [k, at, look] = Spots[name], piece = mountain.of(k);
   if (!piece) return false;
   crossed(piece, at);
+  if (name === 'hanging') Object.assign(mountain.hoist, { down: Lifts, rides: true, to: 1, waits: 0, speed: 0 });
   Object.assign(state, { yaw: Math.atan2(look[0] - at[0], look[2] - at[2]), pitch: Math.atan2(look[1] - at[1], Math.hypot(look[0] - at[0], look[2] - at[2])) });
   return true;
 }
@@ -463,7 +467,7 @@ function frame(now) {
   if (frames.length > 90) frames.shift();
   const rate = frames.length > 2 ? ((frames.length - 1) * 1000) / (now - frames[0]) : 0;
   if (frames.length > 80 && !state.held) {
-    if (rate < 38 && (state.share ?? 1) > 0.55) {
+    if (rate < (mountain ? 53 : 38) && (state.share ?? 1) > 0.55) {
       state.share = (state.share ?? 1) * 0.88;
       frames = [];
     } else if (rate > 57 && (state.share ?? 1) < 1) {
@@ -546,6 +550,13 @@ function moved(dt) {
   if (drawn.lift) return lifted_(dt, vx, vz);
   if (mountain?.hoist && !state.falls && hoisted(dt, vx, vz)) return;
   if (drawn.peak?.lift && ridden(dt, vx, vz)) return;
+  const back = key === 'peak-hanging' && !state.falls && mountain?.ways?.stranded(dt, body);
+  if (back) {
+    Object.assign(drawn.town.facts.peak, { again: [back[0], back[1] + 0.05, back[2]], faces: [back[0] + Math.sin(state.yaw), back[1], back[2] + Math.cos(state.yaw)] });
+    mountain.ways.under = 0;
+    state.falls = { s: 1.2, up: 0, hauled: true };
+    hints('Somebody lets down a rope, and pulls.', 5);
+  }
   const onto = mountain && !state.falls && mountain.crosses(body);
   if (onto) crossed(onto, mountain.into(onto, body.at));
   if (state.falls || dropped(dt) || (drawn.peak && body.at[1] < -Falls)) return falls(dt);
@@ -627,7 +638,7 @@ function falls(dt) {
   const f = (state.falls ??= { s: 0, up: body.up });
   f.s += dt;
   f.up = Math.max(-46, f.up - 9 * dt);
-  body.at[1] += f.up * dt * (f.s < 2.6 ? 1 : 0);
+  body.at[1] += f.hauled ? 0 : f.up * dt * (f.s < 2.6 ? 1 : 0);
   Object.assign(body, { stands: false, swims: false, up: f.up });
   state.high = body.at[1];
   $('dark').style.opacity = f.s < 2.7 ? Math.min(1, Math.max(0, (f.s - 0.7) / 1.5)) : Math.max(0, 1 - (f.s - 2.9) / 1.6);

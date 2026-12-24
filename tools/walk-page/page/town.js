@@ -68,6 +68,7 @@ export class Town {
     this.read((name) => rest.subarray(at[name][0], at[name][0] + at[name][1]), late, this.facts.feet ? [0, Rails] : [0], [0, 1, Rails]);
     for (const s of late) Object.assign(s, { late: false, far: false, cuts: undefined, weight: undefined, lo: undefined, hi: undefined });
     this.gorge?.takes(3);
+    for (const r of this.gorge?.said.rest ?? []) this.gorge.takes(r.level, r);
     this.gorge?.squared();
     const parts = new Set(this.facts.parts.flatMap((p, i) => (late.includes(this.shapes[p[0]]) ? [i] : [])));
     const cells = this.cells.filter((c) => c.parts.some((i) => parts.has(i)));

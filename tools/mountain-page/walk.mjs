@@ -8,7 +8,7 @@ const Out = [91.1, 93.2, 95.9, 99, 102.2, 105.4, 108.8, 112.4], ladder = [[130.6
 const Ways = {
   hoist: { from: 'shoulder', piece: 'the-way-up', points: [[1097, 662], [1097, 668]], waits: 'peak-hanging', then: [[154, 86], [154, 92]], ends: ['peak-hanging', 4] },
   ladder: { from: 'ladder', piece: 'peak-hanging', points: [...ladder, ...onto], ends: ['peak-crown', 4] },
-  back: { from: 'crown', piece: 'peak-crown', points: [[250, 176], [250, 172]], then: [...onto.slice(0, 3).reverse(), ...ladder.slice(-6).reverse()], ends: ['peak-hanging', 80] },
+  back: { from: 'crown', piece: 'peak-crown', points: [[250, 176], [250, 172]], then: [...onto.slice(0, 3).reverse(), ...ladder.slice(-6).reverse()], ends: ['peak-hanging', 72.3] },
 };
 
 async function walked([name, way]) {

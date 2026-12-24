@@ -16,6 +16,8 @@ public static class RockCut
         public Vector3 lo, hi;
         public float finest;
         public float[] reach;
+        public Vector3? begins;
+        public float first = 1e9f;
     }
 
     static float CellOf(Solid of, int level) => of.finest * (1 << 3 - level);
@@ -34,7 +36,8 @@ public static class RockCut
 
     public static void Into(string folder, Solid of, List<Vector3> walked)
     {
-        var packs = Enumerable.Range(0, 4).Select(_ => new RockPacked()).ToArray();
+        RockPacked[] packs = Enumerable.Range(0, 4).Select(_ => new RockPacked()).ToArray(), rest = Enumerable.Range(0, 3).Select(_ => new RockPacked()).ToArray();
+        var late = new HashSet<(int, int, int)>();
         float coarse = CellOf(of, 0) * GorgeSkin.Cells;
         var keys = new List<int[]>();
         for (int x = Mathf.FloorToInt(of.lo.x / coarse); x <= Mathf.FloorToInt(of.hi.x / coarse); x++)
@@ -48,19 +51,28 @@ public static class RockCut
             keys = keys.Where((_, k) => meets[k]).ToList();
             var done = new (List<RockCorner> corners, List<int> tris)[keys.Count];
             LowWork.For(0, keys.Count, k => done[k] = Skinned(of, new Vector3(keys[k][0], keys[k][1], keys[k][2]) * size, cell));
-            for (int k = 0; k < keys.Count; k++) packs[level].Add(new Vector3(keys[k][0], keys[k][1], keys[k][2]) * size, cell, level, keys[k], done[k].corners, done[k].tris, Vector3.zero);
+            for (int k = 0; k < keys.Count; k++) (level < 3 && late.Contains((keys[k][0], keys[k][1], keys[k][2])) ? rest : packs)[level].Add(new Vector3(keys[k][0], keys[k][1], keys[k][2]) * size, cell, level, keys[k], done[k].corners, done[k].tris, Vector3.zero);
             File.WriteAllBytes(Path.Combine(folder, $"gorge-rock-{level}.{(level < 3 ? "bin" : "later")}"), packs[level].Joined());
             Console.WriteLine($"rock: level {level}: {packs[level].chunks.Count} chunks, {packs[level].corners:N0} corners, {packs[level].faces:N0} faces");
+            if (level < 3 && rest[level].chunks.Count > 0) File.WriteAllBytes(Path.Combine(folder, $"gorge-rock-{level}b.later"), rest[level].Joined());
             if (level == 3) break;
             var finer = new List<int[]>();
+            var after = new HashSet<(int, int, int)>();
             foreach (var key in keys)
             {
                 if (Off(new Vector3(key[0], key[1], key[2]) * size, size, walked, of.reach[level + 1]) > of.reach[level + 1]) continue;
-                for (int c = 0; c < 8; c++) finer.Add(new[] { 2 * key[0] + (c & 1), 2 * key[1] + (c >> 1 & 1), 2 * key[2] + (c >> 2) });
+                bool waits = late.Contains((key[0], key[1], key[2])) || of.begins is Vector3 begins && Off(new Vector3(key[0], key[1], key[2]) * size, size, new List<Vector3> { begins }, 0f) > of.first;
+                for (int c = 0; c < 8; c++)
+                {
+                    int[] child = { 2 * key[0] + (c & 1), 2 * key[1] + (c >> 1 & 1), 2 * key[2] + (c >> 2) };
+                    finer.Add(child);
+                    if (waits) after.Add((child[0], child[1], child[2]));
+                }
             }
             keys = finer;
+            late = after;
         }
-        File.WriteAllText(Path.Combine(folder, "rock.json"), JsonSerializer.Serialize(new { packs = packs.Select(p => new { p.chunks, p.corners, p.faces }).ToArray() }));
+        File.WriteAllText(Path.Combine(folder, "rock.json"), JsonSerializer.Serialize(new { packs = packs.Select(p => new { p.chunks, p.corners, p.faces }).ToArray(), rest = rest.Select((p, level) => new { level, p.chunks, p.corners, p.faces }).Where(p => p.chunks.Count > 0).ToArray() }));
     }
 
     static (List<RockCorner>, List<int>) Skinned(Solid of, Vector3 lo, float cell)

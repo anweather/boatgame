@@ -19,7 +19,7 @@ export function served(folder) {
   });
 }
 
-export async function opened(folder, key, { size = [1280, 720], phone = false, standin = null, tabs = 1, scale = 1 } = {}) {
+export async function opened(folder, key, { size = [1280, 720], phone = false, standin = null, tabs = 1, scale = 1, light = false } = {}) {
   const { chromium } = createRequire(import.meta.url)('playwright'), site = await served(folder);
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale }), said = [], pages = [];
@@ -27,6 +27,7 @@ export async function opened(folder, key, { size = [1280, 720], phone = false, s
   for (let i = 0; i < tabs; i++) {
     const page = await context.newPage();
     pages.push(page);
+    if (light) await page.route('**/clouds/**', (r) => r.abort());
     page.on('console', (m) => m.type() === 'error' && said.push(m.text()));
     page.on('pageerror', (e) => said.push(e.message));
     await page.goto(`${site.at}${key ? `#${key}#debug` : ''}`);

@@ -260,9 +260,9 @@ export class GorgeKept {
     this.squared();
   }
 
-  takes(level) {
+  takes(level, rest = null) {
     for (const c of this.chunks.values()) c.finer = null;
-    const { chunks } = this.said.packs[level], bytes = this.town.section(`gorge-rock-${level}`), n = chunks.reduce((sum, c) => sum + c.corners, 0), rows = (k) => bytes.subarray(k * n, (k + 1) * n), names = bytes.subarray(14 * n), un = (v) => (v >>> 1) ^ -(v & 1), wide = (v) => ((v << 2) | (v >> 4)) & 255;
+    const { chunks } = rest ?? this.said.packs[level], bytes = this.town.section(`gorge-rock-${level}${rest ? 'b' : ''}`), n = chunks.reduce((sum, c) => sum + c.corners, 0), rows = (k) => bytes.subarray(k * n, (k + 1) * n), names = bytes.subarray(14 * n), un = (v) => (v >>> 1) ^ -(v & 1), wide = (v) => ((v << 2) | (v >> 4)) & 255;
     const cols = Array.from({ length: 14 }, (_, k) => rows(k));
     let first = 0, h = 0;
     for (const c of chunks) {

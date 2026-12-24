@@ -402,7 +402,7 @@ export class Clouds {
 
   draw(all, [wide, deep], counted, { swells, night }) {
     if (!this.ready()) return;
-    const { gl } = this, share = this.small ? 0.4 : 0.44, [one, two] = this.strikes(all.clock, night);
+    const { gl } = this, share = this.small ? 0.4 : 0.44 - 0.06 * night, [one, two] = this.strikes(all.clock, night);
     if (all.inCloud > 0.985) return;
     this.into(Math.round(wide * share), Math.round(deep * share));
     const now = [...all.back, ...all.eye, all.sunLight[0], one[3], two[3], this.wide], still = this.was?.length === now.length && now.every((v, i) => Math.abs(v - this.was[i]) < (i > now.length - 4 ? 0.08 : 2e-4));

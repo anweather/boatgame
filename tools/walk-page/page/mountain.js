@@ -9,7 +9,7 @@ export const Zero = { 'the-way-up': [0, 0, 0], 'peak-hanging': [943, 522, 586], 
 export const Lifts = 120, HoistLasts = 46, HoistWaits = 1.4;
 export const Spots = {
   quay: ['the-way-up', [84, 1.85, 45.5], [86, 6, 64]], out: ['the-way-up', [979, 321.2, 516], [1011, 350, 544]], shoulder: ['the-way-up', [1096, 406.1, 652], [1096, 430, 700]],
-  hanging: ['peak-hanging', [154, 4.04, 88], [140, 6, 92]], bench: ['peak-hanging', [63.4, 27.02, 73.4], [100, 24, 92]], lip: ['peak-hanging', [28, 20.03, 111.2], [0, 18, 111.2]], ladder: ['peak-hanging', [131, 24.04, 92.6], [143, 34, 93]],
+  hanging: ['peak-hanging', [154, 4.04 - Lifts, 82.05], [60, 20, 40]], bench: ['peak-hanging', [63.4, 27.02, 73.4], [100, 24, 92]], lip: ['peak-hanging', [28, 20.03, 111.2], [0, 18, 111.2]], ladder: ['peak-hanging', [131, 24.04, 92.6], [143, 34, 93]],
   crown: ['peak-crown', [250, 4.2, 180], [300, 30, 215]], green: ['peak-crown', [318, 57.2, 277], [340, 58, 277]], bowl: ['peak-crown', [272, 96.2, 374], [248, 96, 376]],
 };
 
@@ -51,11 +51,44 @@ export class Hoist {
   }
 }
 
+export class Ways {
+  constructor(ways) {
+    Object.assign(this, { ways, last: null, under: 0 });
+  }
+
+  off([x, y, z]) {
+    let best = null;
+    for (const { half, line } of this.ways) for (let i = 1; i < line.length; i++) {
+      const a = line[i - 1], b = line[i], dx = b[0] - a[0], dz = b[2] - a[2], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[2]) * dz) / (dx * dx + dz * dz || 1))), out = Math.hypot(a[0] + dx * t - x, a[2] + dz * t - z) - half, high = a[1] + (b[1] - a[1]) * t;
+      if (Math.abs(y - high) < 0.55 && (!best || out < best.out)) best = { out, at: [a[0] + dx * t, high, a[2] + dz * t] };
+    }
+    return best;
+  }
+
+  stranded(dt, body) {
+    const on = this.off(body.at);
+    if (on && on.out < 0.5 && body.stands) Object.assign(this, { last: on.at, under: 0 });
+    this.under = this.last && body.stands && body.at[1] < this.last[1] - 1.3 && !(on && on.out < 1.2) ? this.under + dt : 0;
+    return this.under > 0.9 ? this.last : null;
+  }
+}
+
 export class Mountain {
   constructor(first, { canvas, small, list }) {
     Object.assign(this, { canvas, small, place: first.place, pieces: [first], here: first, list, hoist: null, whole: 0 });
     first.drawn.mountain = this;
-    Object.assign(this, { way: first.drawn.peak, heaven: first.drawn.heaven });
+    this.way = first.drawn.peak;
+  }
+
+  get heaven() {
+    return this.way.heaven;
+  }
+
+  async opens(still) {
+    const waits = (s) => new Promise((r) => setTimeout(r, s * 1000)), began = performance.now();
+    while (still() && ((!this.whole && performance.now() - began < 60000) || !this.way.clouds.ready())) await waits(0.5);
+    await waits(2);
+    if (still()) this.way.heaven = this.pieces[0].drawn.opens();
   }
 
   at(piece = this.here) {
@@ -70,7 +103,7 @@ export class Mountain {
       drawn.take(town, key);
       const solid = new Solid(town), piece = { key, place, town, drawn, solid, body: new Body(solid, town.facts.water) };
       this.pieces.push(piece);
-      if (town.facts.peak) this.hoist = new Hoist(town.facts.peak);
+      if (town.facts.peak) Object.assign(this, { hoist: new Hoist(town.facts.peak), ways: new Ways(town.facts.peak.ways) });
       drawn.paintedFrom(key).catch((e) => console.error(e));
       town.follows?.().then((bytes) => {
         if (!bytes) return;

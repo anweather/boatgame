@@ -111,7 +111,9 @@ export class Drawn {
       };
     });
     const above = askedFor(f, location.hash);
-    if (above && this.heavenFor !== JSON.stringify(above)) Object.assign(this, { heavenFor: JSON.stringify(above), heaven: new Heaven(gl, above) });
+    this.opens = () => this.town === town && (this.heaven ??= new Heaven(gl, above));
+    if (this.waits) this.heaven = null;
+    else if (above && this.heavenFor !== JSON.stringify(above)) Object.assign(this, { heavenFor: JSON.stringify(above), heaven: new Heaven(gl, above) });
     if (!above) Object.assign(this, { heavenFor: null, heaven: null });
     this.lawn = f.lawn ? this.lawned(f.lawn, kept) : null;
     this.heave = new Heave(town, f.heave);
@@ -661,7 +663,7 @@ export class Drawn {
   }
 
   frame({ eye, way, fov, t, clock, still, figures = [], shared = clock, gone = null, roll = null, deep = null, also = [], skyTurn = [0, 0], flight = null }) {
-    const mountain = flight ? null : this.mountain, over = mountain?.at() ?? [0, 0, 0], air = mountain?.way ?? this.peak, heaven = mountain ? mountain.heaven : this.heaven, high = (v) => v.map((c, i) => c + over[i]);
+    const mountain = flight ? null : this.mountain, over = mountain?.at() ?? [0, 0, 0], air = mountain?.way ?? this.peak, heaven = mountain ? mountain.heaven : flight ? null : this.heaven, high = (v) => v.map((c, i) => c + over[i]);
     const gl = this.gl, town = this.town, f = town.facts, h = dimmed(hourAt(f.hours, t), this.dims), fete = this.flying.much(clock), own = this.flying.fete, { width, height } = this.canvas;
     if (fete && own.lamps) h.lit = Math.max(h.lit, h.lit + (own.lamps - Math.min(h.lit, own.lamps) * 0.5) * fete);
     this.heave.deep = 1 + 0.6 * (own.eye ? fete : 0);

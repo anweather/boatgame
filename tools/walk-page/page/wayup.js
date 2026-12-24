@@ -223,7 +223,7 @@ export class WayUp extends Peak {
 
   draw(all, screen, counted, over = 0) {
     if (this.out <= 0.001 || this.heaven?.shows) return;
-    const lift = DrawnTop - 40 - this.top + over, high = all.eye.map((v, i) => (i === 1 ? v + lift : v));
+    const world = all.eye[1] + over - this.top, high = [all.eye[0], DrawnTop - 40 + world * 3.2 + 150 * soft(4, 44, world), all.eye[2]];
     this.clouds.draw({ ...all, eye: high, inCloud: 1 - this.out, ...this.air, bandLit: [1, 1, 1, 34], band: [0, -9e5, 0, 85] }, screen, counted, this);
   }
 
