@@ -61,7 +61,7 @@ public sealed class CoastalGroundScatter
         float h = p.height;
         if (h < p.water - 0.02f) return;
         float slope = CoastalGround.Slope(x, z), hollow = CoastalGround.Hollow(x, z);
-        var look = CoastalGround.Look(x, z, p, slope, hollow);
+        var look = CoastalCovers.Look(x, z, p, slope, hollow);
         float roll = U(i, j, 803);
 
         if (look.shingle > 0.3f)
@@ -238,7 +238,7 @@ public sealed class CoastalGroundScatter
         return tussock * clump * look.grass;
     }
 
-    static float Worn(float x, float z) => CoastalGround.Worn01(x, z);
+    static float Worn(float x, float z) => CoastalCovers.Worn01(x, z);
 
     static float Ease(float t) => t * t * (3f - 2f * t);
 }

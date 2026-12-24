@@ -24,8 +24,8 @@ public sealed class ForestGround : ITestGround
     public static readonly TestPalette Colours = new(new Color(0.15f, 0.27f, 0.07f), new Color(0.3f, 0.32f, 0.14f), new Color(0.45f, 0.42f, 0.28f),
         new Color(0.22f, 0.17f, 0.115f), new Color(0.11f, 0.17f, 0.05f), new Color(0.37f, 0.37f, 0.34f), new Color(0.14f, 0.12f, 0.085f));
 
-    static readonly Vector2[] brookLine = Curve(Brook, 12);
-    static readonly Vector2[][] dellLines = { Curve(Dells[0], 12), Curve(Dells[1], 12) };
+    static readonly Vector2[] brookLine = GroundLines.Curve(Brook, 12);
+    static readonly Vector2[][] dellLines = { GroundLines.Curve(Dells[0], 12), GroundLines.Curve(Dells[1], 12) };
     static readonly int fieldSide = Mathf.RoundToInt(TestGround.Size / FieldStep) + 1;
     static float[] brookField, dellField, dellAlong;
 
@@ -153,25 +153,6 @@ public sealed class ForestGround : ITestGround
         }
         fromEnd = total - at;
         return best;
-    }
-
-    public static Vector2[] Curve(Vector2[] points, int steps)
-    {
-        var line = new List<Vector2>();
-        for (int i = 0; i < points.Length - 1; i++)
-        {
-            var p0 = points[Mathf.Max(0, i - 1)];
-            var p1 = points[i];
-            var p2 = points[i + 1];
-            var p3 = points[Mathf.Min(points.Length - 1, i + 2)];
-            for (int s = 0; s < steps; s++)
-            {
-                float t = s / (float)steps, t2 = t * t, t3 = t2 * t;
-                line.Add(0.5f * (2f * p1 + (p2 - p0) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (3f * p1 - p0 - 3f * p2 + p3) * t3));
-            }
-        }
-        line.Add(points[points.Length - 1]);
-        return line.ToArray();
     }
 
     static float Ease(float t) => t * t * (3f - 2f * t);

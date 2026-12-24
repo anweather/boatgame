@@ -1,72 +1,7 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 // The tundra ground (C143's biome test grounds, the user 2026-12-08 "Grounds overnight"): a low arctic plain 400 m square, no seed, its scale in the near ground. Ice wedges crack it into polygons 10 to 30 m across, younger cracks meeting older ones at a T, low-centred and wet with rims where the ground is wet, high-centred with deep troughs where it drains; thaw ponds of differing sizes, long across the wind, their shores scalloped bay by bay, eat into the troughs; a drained thaw basin holds a pingo, a steep cone in patches of heath and lichen with a cracked and breached crater on its summit, and an old pingo has collapsed to a ring round a pond; a beaded stream drains the great pond along its troughs into a braided meltwater stream whose channels split and join round gravel bars standing over the water, cut a metre or two below the plain with a gravel terrace on its north-west side where the quarter stands; late snow lies in the lee of every rise and in the deepest troughs. Every number is chosen by hand and every unevenness is a fixed hash of the place, never a seed. Metres, x east and z north from its south-west corner; past its edges the ground goes on.
-public enum TundraCover { Moss, Lichen, Sedge, Shingle, Sand, Earth, Mud, Snow, Water }
-
-public enum TundraZone { Tundra, Floor, Bank, Terrace }
-
-public readonly struct TundraPond
-{
-    public readonly Vector2 at;
-    public readonly float along, across, depth;
-    public readonly int salt;
-
-    public TundraPond(Vector2 at, float along, float across, float depth, int salt)
-    {
-        this.at = at;
-        this.along = along;
-        this.across = across;
-        this.depth = depth;
-        this.salt = salt;
-    }
-}
-
-public struct TundraPlace
-{
-    public float ground, water, snow, s, u, edge, terrace, lowness, trough, centre, inner, boil, pingo, basin, shore, slump, bead;
-    public TundraZone zone;
-    public bool pooled;
-}
-
-public readonly struct TundraLook
-{
-    public readonly float water, shingle, sand, earth, mud, snow, sedge, lichen;
-
-    public TundraLook(float water, float shingle, float sand, float earth, float mud, float snow, float sedge, float lichen)
-    {
-        this.water = water;
-        this.shingle = shingle;
-        this.sand = sand;
-        this.earth = earth;
-        this.mud = mud;
-        this.snow = snow;
-        this.sedge = sedge;
-        this.lichen = lichen;
-    }
-
-    public float Moss => Mathf.Max(0f, 1f - water - shingle - sand - earth - mud - snow - sedge - lichen);
-
-    public TundraCover Most
-    {
-        get
-        {
-            var most = TundraCover.Moss;
-            float w = Moss;
-            if (lichen > w) { most = TundraCover.Lichen; w = lichen; }
-            if (sedge > w) { most = TundraCover.Sedge; w = sedge; }
-            if (shingle > w) { most = TundraCover.Shingle; w = shingle; }
-            if (sand > w) { most = TundraCover.Sand; w = sand; }
-            if (earth > w) { most = TundraCover.Earth; w = earth; }
-            if (mud > w) { most = TundraCover.Mud; w = mud; }
-            if (snow > w) { most = TundraCover.Snow; w = snow; }
-            if (water > w) most = TundraCover.Water;
-            return most;
-        }
-    }
-}
-
 public static class TundraGround
 {
     public const float Size = 400f, StreamLow = 1f, Fall = 0.003f, BarTop = 0.25f, WaterOver = 0.02f;
@@ -115,10 +50,10 @@ public static class TundraGround
     const float Cell = 16f, CellsFrom = -500f, StreamReach = 110f;
     const int Cells = 90;
 
-    static readonly Vector2[] streamLine = Curve(Stream, StreamSteps);
-    static readonly float[] streamAlong = AlongOf(streamLine);
+    static readonly Vector2[] streamLine = GroundLines.Curve(Stream, StreamSteps);
+    static readonly float[] streamAlong = GroundLines.AlongOf(streamLine);
     static readonly float streamZero = streamAlong[2 * StreamSteps];
-    static readonly int[][] streamCells = CellsOf(streamLine);
+    static readonly int[][] streamCells = GroundLines.CellsOf(streamLine, StreamReach, Cell, CellsFrom, Cells);
     static readonly float[] pondLevels = PondLevels();
     static readonly float oldPingoLevel = Regional(OldPingo.at.x, OldPingo.at.y) - 0.25f;
     static readonly float[] beadLevels = BeadLevels();
@@ -183,7 +118,7 @@ public static class TundraGround
             lee = Mathf.Max(lee, up - p.ground - 0.09f * k);
         }
         float lying = 0.22f + 0.4f * TestGround.Patch(x, z, 45f, 721) + 0.12f * TestGround.Noise(x / 4f, z / 4f, 722);
-        float drift = Mathf.Min(1.2f, 0.5f * lee) * Mathf.Clamp01((PingoR(x, z) - 0.78f) / 0.12f) * (1f - 0.6f * Mathf.Clamp01((PingoR(x, z) - 1.05f) / 0.25f) * TestGround.Patch(x, z, 14f, 726)) * (PingoR(x, z) < 1.6f ? 0.35f + 0.65f * TestGround.Patch(x, z, 12f, 727) : 1f) - lying;
+        float drift = Mathf.Min(1.2f, 0.5f * lee) * Mathf.Clamp01((TundraPingos.PingoR(x, z) - 0.78f) / 0.12f) * (1f - 0.6f * Mathf.Clamp01((TundraPingos.PingoR(x, z) - 1.05f) / 0.25f) * TestGround.Patch(x, z, 14f, 726)) * (TundraPingos.PingoR(x, z) < 1.6f ? 0.35f + 0.65f * TestGround.Patch(x, z, 12f, 727) : 1f) - lying;
         float lumps = Ease(Mathf.Clamp01((TestGround.Noise(x / 4.5f, z / 4.5f, 725) - 0.15f) / 0.3f));
         float troughs = p.trough * (1f - p.lowness) * 0.75f * lumps * Mathf.Clamp01(lee / 0.6f) * TestGround.Patch(x, z, 70f, 724) - 0.3f;
         return Mathf.Max(0f, Mathf.Max(drift, troughs));
@@ -203,20 +138,20 @@ public static class TundraGround
         float wide = river.u > 0f ? TerraceWide(river.s) : 0f;
         float bankOut = p.edge + 2.6f + 1.2f * TestGround.Noise(river.s / 8f, 1f, 905);
         p.terrace = wide > 0.5f && river.u > 0f && Mathf.Abs(river.u) > bankOut && Mathf.Abs(river.u) < bankOut + wide ? Ease(Mathf.Clamp01((wide - 0.5f) / 6f)) : 0f;
-        p.pingo = PingoAt(x, z);
+        p.pingo = TundraPingos.PingoAt(x, z);
         float fade = (1f - 0.55f * p.basin) * (1f - p.pingo) * (1f - 0.7f * p.terrace);
         p.lowness = Mathf.Clamp01(0.15f + 1.1f * TestGround.Patch(x, z, 85f, 731) + 0.6f * p.basin - 0.5f * Mathf.Clamp01(1f - (Mathf.Abs(river.u) - bankOut) / 30f) * (river.from < StreamReach ? 1f : 0f));
-        float relief = Polygons(x, z, p.lowness, out p.trough, out p.centre, out int cell, out Vector2 seed, out p.inner, out float sharp);
+        float relief = TundraFrost.Polygons(x, z, p.lowness, out p.trough, out p.centre, out int cell, out Vector2 seed, out p.inner, out float sharp);
         relief *= fade;
         p.trough *= fade;
         float dry = (1f - p.lowness) * (1f - p.basin) + p.terrace;
-        p.boil = Boil(x, z, Mathf.Clamp01(dry), out float boilRise) * (1f - p.pingo);
+        p.boil = TundraFrost.Boil(x, z, Mathf.Clamp01(dry), out float boilRise) * (1f - p.pingo);
         float moist = Mathf.Clamp01(p.lowness * 0.6f + 0.4f * TestGround.Patch(x, z, 30f, 741)) * (1f - p.terrace) * (1f - p.pingo) * (1f - p.boil);
         float hummocks = moist * (0.3f + 0.7f * p.centre) * (0.1f * Ease(Mathf.Clamp01((TestGround.Noise(x / 0.95f + 0.4f * TestGround.Noise(x / 3f, z / 3f, 751), z / 0.95f, 752) + 0.15f) / 0.75f)) + 0.035f * TestGround.Noise(x / 0.45f, z / 0.45f, 753));
-        float tundra = regional + relief + hummocks + boilRise * fade + PingoRise(x, z) + OldPingoRise(x, z);
+        float tundra = regional + relief + hummocks + boilRise * fade + TundraPingos.PingoRise(x, z) + TundraPingos.OldPingoRise(x, z);
         float wetPatch = TestGround.Noise(x / 24f, z / 24f, 762) + 0.5f * TestGround.Noise(x / 9f, z / 9f, 763);
         float poolDepth = sharp * fade * p.lowness;
-        float pingoR = PingoR(x, z);
+        float pingoR = TundraPingos.PingoR(x, z);
         p.pooled = p.lowness > 0.45f && pingoR > 1.1f && p.terrace < 0.05f && wetPatch > -0.3f && poolDepth > 0.1f && p.inner > 1.2f;
         float pool = regional - 0.1f * poolDepth - 0.6f * Mathf.Max(0f, 0.6f - poolDepth) - 0.08f * Mathf.Max(0f, 4.5f - p.inner) - 0.5f * Mathf.Max(0f, 0.3f - wetPatch) - 0.6f * Mathf.Max(0f, 0.8f - p.lowness) - Mathf.Max(0f, 1.6f - pingoR) - 2f * p.basin * (1f - p.basin);
         float nearestPond = float.MaxValue;
@@ -240,7 +175,7 @@ public static class TundraGround
             if (rr < 1f) p.water = Mathf.Max(p.water, level);
         }
 
-        float ring = OldPingoRing(x, z);
+        float ring = TundraPingos.OldPingoRing(x, z);
         pool -= Mathf.Max(0f, 1.9f - nearestPond) + Mathf.Max(0f, 1.8f - ring);
         if (ring < 0.8f)
         {
@@ -462,180 +397,6 @@ public static class TundraGround
         return rr;
     }
 
-    public static float Polygons(float x, float z, float lowness, out float trough, out float centre, out int cell, out Vector2 seed, out float inner, out float sharp)
-    {
-        float older = Mathf.Clamp01(TestGround.Patch(x, z, 75f, 621) * 1.15f);
-        float edge = Net(x, z, PolygonCell, 601, out cell, out seed, out float crack, out float across);
-        bool second = crack < edge;
-        float d = second ? crack : edge;
-        inner = d;
-        float faint = 0.45f + 0.55f * TestGround.Patch(x, z, 70f, 642);
-        float strength = (second ? 0.6f + 0.25f * older : 1f) * (0.85f + 0.3f * (0.5f + 0.5f * TestGround.Hash(cell, 3, 631))) * faint;
-        sharp = faint;
-        float middle = Mathf.Clamp01((across - 8f) / 20f);
-        float low = -0.32f * (1f - Ease(Mathf.Clamp01(d / 1f))) + 0.34f * Mathf.Exp(-Sq((d - 1.7f) / 0.85f)) - (0.14f + 0.12f * middle) * Ease(Mathf.Clamp01((d - 2.6f) / 3.5f));
-        float high = -0.62f * (1f - Ease(Mathf.Clamp01(d / 2.6f))) + (0.14f + 0.12f * middle) * Ease(Mathf.Clamp01((d - 1.5f) / 7f));
-        trough = (1f - Ease(Mathf.Clamp01(d / 2.2f))) * strength;
-        centre = Ease(Mathf.Clamp01((d - 3f) / 3.5f));
-        return Mathf.Lerp(high, low, lowness) * strength;
-    }
-
-    public static float Net(float x, float z, float size, int salt, out int cell, out Vector2 seed, out float crack, out float across)
-    {
-        float wx = x + 0.12f * size * TestGround.Noise(x / (size * 1.3f), z / (size * 1.3f), salt + 1) + 0.04f * size * TestGround.Noise(x / (size * 0.35f), z / (size * 0.35f), salt + 3);
-        float wz = z + 0.12f * size * TestGround.Noise(x / (size * 1.3f), z / (size * 1.3f), salt + 2) + 0.04f * size * TestGround.Noise(x / (size * 0.35f), z / (size * 0.35f), salt + 4);
-        var p = new Vector2(wx, wz);
-        int ci = Mathf.FloorToInt(wx / size), cj = Mathf.FloorToInt(wz / size);
-        var points = new Vector2[25];
-        int n = 0, best = 0, bi = 0, bj = 0;
-        float nearest = float.MaxValue;
-        for (int dj = -2; dj <= 2; dj++)
-            for (int di = -2; di <= 2; di++)
-            {
-                int i = ci + di, j = cj + dj;
-                if (TestGround.Hash(i, j, salt + 9) > 0.62f) continue;
-                var q = new Vector2((i + 0.5f + 0.48f * TestGround.Hash(i, j, salt)) * size, (j + 0.5f + 0.48f * TestGround.Hash(i, j, salt + 7)) * size);
-                float dd = (q - p).sqrMagnitude;
-                if (dd < nearest) { nearest = dd; best = n; bi = i; bj = j; }
-                points[n++] = q;
-            }
-        var a = points[best];
-        cell = bi * 7919 + bj;
-        seed = a;
-        float edge = float.MaxValue, far = 0f;
-        for (int k = 0; k < n; k++)
-        {
-            if (k == best) continue;
-            var b = points[k];
-            var ab = b - a;
-            float len = ab.magnitude;
-            if (len > 3f * size) continue;
-            edge = Mathf.Min(edge, Vector2.Dot(p - (a + b) * 0.5f, -ab / len));
-            far = Mathf.Max(far, len);
-        }
-        float nearestOther = float.MaxValue;
-        for (int k = 0; k < n; k++) if (k != best) nearestOther = Mathf.Min(nearestOther, (points[k] - a).magnitude);
-        across = nearestOther;
-        float older = Mathf.Clamp01(TestGround.Patch(a.x, a.y, 75f, 621) * 1.15f);
-        float split = 0.5f + 0.5f * TestGround.Hash(bi, bj, salt + 11);
-        float chance = Mathf.Clamp01(0.25f + 0.55f * older + 0.5f * Mathf.Clamp01((across - 18f) / 12f));
-        crack = float.MaxValue;
-        if (split < chance)
-        {
-            float turn = Mathf.PI * (0.5f + 0.5f * TestGround.Hash(bi, bj, salt + 12));
-            var along = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn));
-            var normal = new Vector2(-along.y, along.x);
-            var o1 = a + along * (0.25f * size * TestGround.Hash(bi, bj, salt + 13)) + normal * (0.2f * size * TestGround.Hash(bi, bj, salt + 14));
-            float s1 = Vector2.Dot(p - o1, normal);
-            crack = Mathf.Abs(s1);
-            if (split < chance * 0.45f)
-            {
-                var o2 = o1 + along * (0.3f * size * TestGround.Hash(bi, bj, salt + 15));
-                float s2 = Vector2.Dot(p - o2, along);
-                if (s1 * TestGround.Hash(bi, bj, salt + 16) > 0f) crack = Mathf.Min(crack, Mathf.Abs(s2));
-            }
-        }
-        return Mathf.Max(0f, edge);
-    }
-
-    public static float Boil(float x, float z, float dry, out float rise)
-    {
-        const float size = 6.5f;
-        rise = 0f;
-        int ci = Mathf.FloorToInt(x / size), cj = Mathf.FloorToInt(z / size);
-        float most = 0f;
-        for (int dj = -1; dj <= 1; dj++)
-            for (int di = -1; di <= 1; di++)
-            {
-                int i = ci + di, j = cj + dj;
-                if (TestGround.Hash(i, j, 651) * 0.5f + 0.5f > 0.7f * dry * TestGround.Patch(i * size, j * size, 28f, 656)) continue;
-                var q = new Vector2((i + 0.5f + 0.4f * TestGround.Hash(i, j, 652)) * size, (j + 0.5f + 0.4f * TestGround.Hash(i, j, 653)) * size);
-                float u = 0.5f + 0.5f * TestGround.Hash(i, j, 654);
-                float radius = 0.5f + 1.4f * u * u;
-                float r = Vector2.Distance(new Vector2(x, z), q) / radius * (1f + 0.15f * TestGround.Noise(x / 0.6f, z / 0.6f, 655));
-                if (r >= 1.2f) continue;
-                float on = 1f - Ease(Mathf.Clamp01((r - 0.75f) / 0.35f));
-                if (on > most) { most = on; rise = 0.07f * (1f - r * r) * on; }
-            }
-        return most;
-    }
-
-    public static float PingoAt(float x, float z)
-    {
-        float r = PingoR(x, z);
-        return r >= 1f ? 0f : 1f - Ease(Mathf.Clamp01((r - 0.75f) / 0.25f));
-    }
-
-    static float PingoR(float x, float z)
-    {
-        var d = new Vector2(x, z) - Pingo.at;
-        float lean = 0.06f * Vector2.Dot(d.normalized, WindTo);
-        float angle = Mathf.Atan2(d.y, d.x);
-        float lobes = 0.05f * Mathf.Sin(3f * angle + 1.3f) + 0.03f * Mathf.Sin(5f * angle + 0.4f);
-        return d.magnitude / Pingo.reach * (1f + lean + lobes + 0.04f * TestGround.Noise(x / 16f, z / 16f, 661) + 0.02f * TestGround.Noise(x / 5f, z / 5f, 662));
-    }
-
-    static readonly float[] PingoT = { 0f, 0.1f, 0.19f, 0.27f, 0.5f, 0.72f, 0.88f, 1f };
-    static readonly float[] PingoH = { 0.77f, 0.79f, 1f, 0.94f, 0.6f, 0.27f, 0.065f, 0f };
-    static readonly float[] PingoSlopes = Monotone(PingoT, PingoH);
-
-    public const float PingoBreach = -70f;
-
-    public static float PingoRise(float x, float z)
-    {
-        float r = PingoR(x, z);
-        if (r >= 1f) return 0f;
-        var d = new Vector2(x, z) - Pingo.at;
-        float angle = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
-        float h = Pingo.rise * Hermite(PingoT, PingoH, PingoSlopes, r);
-        float rim = Mathf.Exp(-Sq((r - 0.19f) / 0.07f));
-        float breach = Mathf.Exp(-Sq(Mathf.DeltaAngle(angle, PingoBreach) / 24f));
-        h -= Pingo.rise * 0.13f * breach * rim + 0.5f * rim * TestGround.Noise(angle / 25f, 1f, 663);
-        float gullyOff = Mathf.Abs(Mathf.DeltaAngle(angle, PingoBreach + 8f * TestGround.Noise(r * 6f, 2f, 664))) * Mathf.Deg2Rad * d.magnitude;
-        float gullyHalf = 2.5f + 6f * r;
-        h -= 1.4f * Mathf.Clamp01((r - 0.18f) / 0.15f) * (1f - Ease(Mathf.Clamp01((r - 0.75f) / 0.25f))) * Mathf.Exp(-Sq(gullyOff / gullyHalf));
-        float cracks = 0f;
-        for (int k = 0; k < 5; k++)
-        {
-            float toward = 360f * (0.5f + 0.5f * TestGround.Hash(k, 1, 671));
-            float from = 0.1f + 0.1f * (0.5f + 0.5f * TestGround.Hash(k, 4, 671));
-            float reach = from + 0.1f + 0.15f * (0.5f + 0.5f * TestGround.Hash(k, 2, 671));
-            if (r > reach || r < from - 0.03f) continue;
-            float wobble = 14f * TestGround.Noise(r * 7f, k, 672) + 40f * (r - from) * TestGround.Hash(k, 5, 671);
-            float off = Mathf.Abs(Mathf.DeltaAngle(angle, toward + wobble)) * Mathf.Deg2Rad * d.magnitude;
-            float along = (r - from) / (reach - from);
-            float half = (0.35f + 0.6f * (0.5f + 0.5f * TestGround.Hash(k, 6, 671))) * (1f - 0.7f * along);
-            float deep = (0.4f + 0.7f * (0.5f + 0.5f * TestGround.Hash(k, 3, 671))) * Ease(Mathf.Clamp01((r - from + 0.03f) / 0.05f)) * (1f - Ease(Mathf.Clamp01((along - 0.55f) / 0.45f)));
-            cracks = Mathf.Max(cracks, deep * (1f - Ease(Mathf.Clamp01(off / half))));
-        }
-        return h - cracks;
-    }
-
-    public static float OldPingoRing(float x, float z)
-    {
-        var here = new Vector2(x, z);
-        float ring = Elliptic(x, z, OldPingo.at, OldPingo.reach, OldPingo.reach) * (1f + 0.04f * TestGround.Noise(x / 7f, z / 7f, 771));
-        if (ring > 1.4f) return ring;
-        for (int k = 0; k < 9; k++)
-        {
-            float turn = 2f * Mathf.PI * (k + 0.45f * TestGround.Hash(k, 1, 773)) / 9f;
-            float radius = OldPingo.reach * (0.13f + 0.1f * (0.5f + 0.5f * TestGround.Hash(k, 2, 773)));
-            var middle = OldPingo.at + new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)) * (OldPingo.reach * 0.56f);
-            ring = Mathf.Min(ring, 0.66f + (Vector2.Distance(here, middle) - radius) / OldPingo.reach);
-        }
-        return ring;
-    }
-
-    public static float OldPingoRise(float x, float z)
-    {
-        var d = new Vector2(x, z) - OldPingo.at;
-        float r = d.magnitude / OldPingo.reach * (1f + 0.07f * TestGround.Noise(x / 7f, z / 7f, 771));
-        if (r > 1.6f) return 0f;
-        float breach = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
-        float gap = 1f - 0.8f * Mathf.Exp(-Sq(Mathf.DeltaAngle(breach, 105f) / 22f));
-        return OldPingo.rise * Mathf.Exp(-Sq((r - 0.86f) / 0.27f)) * gap * (0.8f + 0.2f * TestGround.Noise(x / 5f, z / 5f, 772));
-    }
-
     static float BeadsAt(float x, float z, ref float ground, out float near)
     {
         near = 0f;
@@ -791,7 +552,7 @@ public static class TundraGround
         return a + ab * t + left * u;
     }
 
-    static float Elliptic(float x, float z, Vector2 at, float along, float across)
+    internal static float Elliptic(float x, float z, Vector2 at, float along, float across)
     {
         var d = new Vector2(x, z) - at;
         float a = Vector2.Dot(d, Lengthwise) / along, b = (d.x * Lengthwise.y - d.y * Lengthwise.x) / across;
@@ -826,73 +587,7 @@ public static class TundraGround
         return levels;
     }
 
-    static float[] Monotone(float[] t, float[] h)
-    {
-        int n = t.Length;
-        var m = new float[n];
-        var d = new float[n - 1];
-        for (int i = 0; i < n - 1; i++) d[i] = (h[i + 1] - h[i]) / (t[i + 1] - t[i]);
-        for (int i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0f ? 0f : 2f / (1f / d[i - 1] + 1f / d[i]);
-        m[0] = 0f;
-        m[n - 1] = 0f;
-        return m;
-    }
+    internal static float Ease(float t) => t * t * (3f - 2f * t);
 
-    static float Hermite(float[] t, float[] h, float[] m, float x)
-    {
-        int i = 0;
-        while (i < t.Length - 2 && x > t[i + 1]) i++;
-        float w = t[i + 1] - t[i], u = Mathf.Clamp01((x - t[i]) / w), u2 = u * u, u3 = u2 * u;
-        return (2f * u3 - 3f * u2 + 1f) * h[i] + (u3 - 2f * u2 + u) * w * m[i] + (-2f * u3 + 3f * u2) * h[i + 1] + (u3 - u2) * w * m[i + 1];
-    }
-
-    static float Ease(float t) => t * t * (3f - 2f * t);
-
-    static float Sq(float v) => v * v;
-
-    static Vector2[] Curve(Vector2[] points, int steps)
-    {
-        var line = new List<Vector2>();
-        for (int i = 0; i < points.Length - 1; i++)
-        {
-            var p0 = points[Mathf.Max(0, i - 1)];
-            var p1 = points[i];
-            var p2 = points[i + 1];
-            var p3 = points[Mathf.Min(points.Length - 1, i + 2)];
-            for (int s = 0; s < steps; s++)
-            {
-                float t = s / (float)steps, t2 = t * t, t3 = t2 * t;
-                line.Add(0.5f * (2f * p1 + (p2 - p0) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (3f * p1 - p0 - 3f * p2 + p3) * t3));
-            }
-        }
-        line.Add(points[points.Length - 1]);
-        return line.ToArray();
-    }
-
-    static float[] AlongOf(Vector2[] line)
-    {
-        var along = new float[line.Length];
-        for (int i = 1; i < line.Length; i++) along[i] = along[i - 1] + Vector2.Distance(line[i - 1], line[i]);
-        return along;
-    }
-
-    static int[][] CellsOf(Vector2[] line)
-    {
-        var cells = new int[Cells * Cells][];
-        float pad = StreamReach + Cell * 0.75f;
-        for (int j = 0; j < Cells; j++)
-            for (int i = 0; i < Cells; i++)
-            {
-                var middle = new Vector2(CellsFrom + (i + 0.5f) * Cell, CellsFrom + (j + 0.5f) * Cell);
-                var near = new List<int>();
-                for (int s = 0; s < line.Length - 1; s++)
-                {
-                    var ab = line[s + 1] - line[s];
-                    float t = Mathf.Clamp01(Vector2.Dot(middle - line[s], ab) / ab.sqrMagnitude);
-                    if (Vector2.Distance(middle, line[s] + ab * t) <= pad) near.Add(s);
-                }
-                cells[j * Cells + i] = near.ToArray();
-            }
-        return cells;
-    }
+    internal static float Sq(float v) => v * v;
 }

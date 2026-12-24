@@ -26,8 +26,8 @@ public sealed class FieldGround : ITestGround
         new Color(0.3f, 0.22f, 0.15f), new Color(0.18f, 0.14f, 0.1f), new Color(0.44f, 0.41f, 0.35f), new Color(0.2f, 0.19f, 0.15f),
         new Color(0.4f, 0.39f, 0.37f), new Color(0.88f, 0.9f, 0.93f), new Color(0.62f, 0.56f, 0.38f));
 
-    static readonly Vector2[] laneLine = ForestGround.Curve(Lane, 12);
-    static readonly Vector2[] brookLine = ForestGround.Curve(Brook, 12);
+    static readonly Vector2[] laneLine = GroundLines.Curve(Lane, 12);
+    static readonly Vector2[] brookLine = GroundLines.Curve(Brook, 12);
     static readonly int side = Mathf.RoundToInt((To - From) / FieldStep) + 1;
     static float[] laneField, brookField;
 

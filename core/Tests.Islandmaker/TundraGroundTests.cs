@@ -8,7 +8,7 @@ public class TundraGroundTests
     static readonly TundraGroundScatter scatter = TundraGroundScatter.Make();
 
     static bool OnThePlain(float x, float z, TundraPlace p) =>
-        p.zone == TundraZone.Tundra && p.pingo == 0f && !(p.water > p.ground) && p.basin < 0.05f && p.shore == 0f && p.bead == 0f && TundraGround.OldPingoRise(x, z) == 0f;
+        p.zone == TundraZone.Tundra && p.pingo == 0f && !(p.water > p.ground) && p.basin < 0.05f && p.shore == 0f && p.bead == 0f && TundraPingos.OldPingoRise(x, z) == 0f;
 
     [Test]
     public void ThePlainIsLowAndNearlyLevelButRoughUnderfoot()
