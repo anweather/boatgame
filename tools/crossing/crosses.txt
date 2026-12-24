@@ -750,6 +750,7 @@ World/LaneFaces.cs
 World/NewHomeKept.cs
 World/OldSong.cs
 World/OpenPalm.cs
+World/PlacesSeen.cs
 World/PlacesTold.cs
 World/PlantFields.cs
 World/PlayerHarm.cs

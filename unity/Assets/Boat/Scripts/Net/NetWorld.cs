@@ -131,6 +131,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void Pack(long island, byte[] told) => PackRpc(island, told);
     public void ShoresText(string text) => ShoresTextRpc(text);
     public void ShoreDeed(int thing, string boat, Vector3 at) => ShoreDeedRpc(thing, boat, at);
+    public void PlaceText(string key, string text) => PlaceTextRpc(key, text);
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
@@ -229,6 +230,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.Server)]
     public void ShoreDeedRpc(int thing, string boat, Vector3 at) => Shared.ShoreDone?.Invoke(thing, boat, at);
+
+    [Rpc(SendTo.Server)]
+    public void PlaceTextRpc(string key, string text) => Shared.Places.Hear(key, text);
 
     [Rpc(SendTo.Server)]
     public void HaulLineRpc(string boat) => TrailedLines.HauledHere(boat);

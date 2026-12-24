@@ -143,6 +143,7 @@ public sealed class TradeInPlay : MonoBehaviour
         {
             if (second && Asks.Advance(now)) Log("the board is laid", 0);
             if (second) LayTheHands(now);
+            if (look) AtTheBench(now);
             Palms();
             if (look) LookAtTheMats(now);
             if (look) LookAtTheHands(now);
@@ -301,7 +302,7 @@ public sealed class TradeInPlay : MonoBehaviour
         else if (did.bought != null && TradeGoods.KindOf(did.bought) is { } kind) things.HandTo(who, deed.hand, kind, stand.stall.Point(TradePlaces.OfferAt(did.bought, stand.trading).thing));
         if (did.person >= 0) VillageHands.Tell(did.person, who, did.coins > 0 ? TalkKind.Done : Asks.hands.Find(deed.what)?.state == AskState.Taken ? TalkKind.Taken : TalkKind.Refused);
         if (deed.act == TradeAct.Gift) VillageHands.Tell(deed.count, who, TalkKind.Thanks);
-        if (did.coins == 0 && deed.act != TradeAct.Lid) Sounds.Once("Peg: knock", at, 0.35f, 1.3f, 1.5f, 20f);
+        if (did.coins == 0 && deed.act is not TradeAct.Lid) Sounds.Once("Peg: knock", at, 0.35f, 1.3f, 1.5f, 20f);
         Log(did.said, did.coins, key);
         Tell();
     }
@@ -311,6 +312,22 @@ public sealed class TradeInPlay : MonoBehaviour
     readonly List<TradeHands.On> prices = new();
     readonly HashSet<int> heldNow = new();
     readonly Dictionary<int, float> letGoAt = new();
+
+    void AtTheBench(double now)
+    {
+        var bench = Asks.bench;
+        if (bench.Laid == 0) return;
+        if (bench.Step(now) is SlipPay.Answer.Cut or SlipPay.Answer.Refused)
+        {
+            Log("the wright's knife is through: " + CrewBook.Here.PiecesPaid + " pieces of the ship are paid for", 0);
+            return;
+        }
+        if (bench.Bargained || SlipInPlay.Lies() is not { } slip || NearestOfTheCrew(slip.Bench) < BenchMindedWithin) return;
+        bench.GiveBack();
+        Log("the coins on the wright's bench go back to whose they were, for nobody is there", 0);
+    }
+
+    const float BenchMindedWithin = 90f, BenchRound = 0.4f;
 
     void LayTheHands(double now)
     {
@@ -597,6 +614,9 @@ public sealed class TradeInPlay : MonoBehaviour
             Show(place, stand, stall, now);
         }
         Piles(cam.transform.position);
+        if (SlipInPlay.Bench(Asks) is not { } bench || (bench - cam.transform.position).magnitude > PaysWithin) return;
+        hands.all.Add(new TradeHands.On(bench, BenchRound, new TradeDeed(TradeAct.Bench, 0, "", 0, 0, 0, 0)));
+        if (purses.Hand >= 0) prices.Add(new TradeHands.On(bench, BenchRound, new TradeDeed(TradeAct.BenchFromPalm, 0, "", 0, 0, 0, 0)));
     }
 
     void Show(int place, TradeStand stand, IStall stall, double now)

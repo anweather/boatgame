@@ -140,7 +140,7 @@ public sealed class SongInPlay : MonoBehaviour
     {
         var s = new SongSeen { world = GameClock.World, quay = SongKeeping.Nowhere, raisedTo = SongKeeping.Nowhere, listener = Shared.Me };
         var centre = World.HomeCentre;
-        s.hour = SkyInScene.Handed.Here ? SkyInScene.Handed.Hour : 12f;
+        s.hour = SkyInScene.Handed.Here ? SkyInScene.Handed.HourAt(s.world, World.InScene(centre)) : 12f;
         s.day = s.evening = (int)TalkSettings.Default.Day(s.world, World.Of(centre));
         bool allFar = true, any = false;
         foreach (var c in Crew())

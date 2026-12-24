@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 
 // Paying the wright by hand (SlipPay, #1655): two players lay their coins on the bench for the keel, nothing is taken until the whole price lies there, the tally is cut and only then is the keel paid for and what lay over given back; taken back before the knife the bargain is off, after it is not; a crew the city does not know yet pays for no ribs; a save in the middle gives every coin back; and through it all no coin is made or lost.
@@ -93,5 +94,38 @@ public class SlipPayTests
         int asked = KeepSoon.Asked;
         Assert.AreEqual(SlipPay.Answer.Cut, pay.Step(10.1 + SlipPay.Takes + SlipPay.Cuts), "the bargain goes on");
         Assert.Greater(KeepSoon.Asked, asked, "a piece paid is worth keeping at once");
+    }
+
+    [Test]
+    public void AFriendsOpenPalmPaysAndTheirMachineSeesTheCoinsLie()
+    {
+        var host = Begun(100, 3000);
+        CrewAsks Friends()
+        {
+            Assert.AreEqual(AsksSaved.Read.Read, AsksSaved.Parse(AsksSaved.Write(host, true), 1, HomeBoardTests.SeaOf(1), out var read, null, City));
+            return read;
+        }
+        TradeDone Does(TradeAct act, string player, double now)
+        {
+            Assert.IsTrue(TradeDeed.Open(new TradeDeed(act, 0, "", 0, 0, 0, 0).Pack(), out var deed));
+            return TradeRound.Do(host, deed, player, now);
+        }
+        int price = host.bench.Price;
+        long all = host.Coins;
+        Assert.Greater(price, 100);
+        Assert.IsTrue(Does(TradeAct.Bench, Ann, 10.0).done, "the host's hand");
+        Assert.AreEqual((100, false, 0), (Friends().bench.Laid, Friends().bench.Bargained, Friends().Purse(Ann).coins));
+        Assert.AreEqual(0, AsksSaved.Write(host).Split('\n').Count(l => l.StartsWith("bench")), "a save has no bench");
+        Assert.IsTrue(AsksSaved.Write(host).Contains("'ann 100"), "but the coins in the purse they came from");
+        Assert.AreEqual(100, host.bench.Laid, "and they lie there still");
+        Assert.AreEqual(100, Does(TradeAct.Bench, Ann, 11.0).coins, "an empty purse's hand takes its own back");
+        Does(TradeAct.Bench, Ann, 12.0);
+        var paid = Does(TradeAct.BenchFromPalm, Bo, 13.0);
+        Assert.AreEqual((true, -(price - 100)), (paid.done, paid.coins), "the friend's open palm pays what is wanting");
+        Assert.AreEqual((price, true), (Friends().bench.Laid, Friends().bench.Bargained));
+        Assert.IsFalse(Does(TradeAct.BenchFromPalm, Bo, 13.2).done, "no coin on a bargain struck");
+        Assert.AreEqual(SlipPay.Answer.Cut, host.bench.Step(13.1 + SlipPay.Takes + SlipPay.Cuts));
+        Assert.AreEqual((1, 0, 3100 - price), (Friends().yard.paidAt.Count, Friends().bench.Laid, Friends().Purse(Ann).coins + Friends().Purse(Bo).coins));
+        Assert.AreEqual(all, host.Coins);
     }
 }

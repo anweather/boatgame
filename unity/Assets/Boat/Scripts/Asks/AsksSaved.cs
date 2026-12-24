@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, the city's yard (when each piece of the ship was paid for, what lies by the slip, the ships launched), the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail. Version 3 adds the jobs done, how often each good was traded, what lies given at the mat, how far the crew has come by its raft, the day the gull last came and the near village once its stall is open; to a friend (Into's third word) also what lies on each stall's mat, by the loose things' numbers, which a save does not keep since a load gives them new ones. Version 4 adds the jobs from people's hands, the purses they are paid from and, to a friend only, which lids are up.
+// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, the city's yard (when each piece of the ship was paid for, what lies by the slip, the ships launched), the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail. Version 3 adds the jobs done, how often each good was traded, what lies given at the mat, how far the crew has come by its raft, the day the gull last came and the near village once its stall is open; to a friend (Into's third word) also what lies on each stall's mat, by the loose things' numbers, which a save does not keep since a load gives them new ones. Version 4 adds the jobs from people's hands, the purses they are paid from and, to a friend only, which lids are up and what lies on the wright's bench (a save has it back in the purses).
 public static class AsksSaved
 {
     public const int Version = 4;
@@ -42,6 +42,7 @@ public static class AsksSaved
 
     public static string Write(CrewAsks asks, bool toAFriend = false)
     {
+        if (!toAFriend && asks.bench.Laid > 0) return asks.bench.AsIfGivenBack(() => Write(asks));
         var sb = new StringBuilder();
         Into(asks, sb, toAFriend);
         return sb.ToString();
@@ -85,6 +86,7 @@ public static class AsksSaved
             Line(sb, "yard").And(asks.yard.city).And(asks.yard.launched).Append('\n');
             Held(sb, asks.yard.slip);
             foreach (double at in asks.yard.paidAt) Line(sb, "piece").And(D(at)).Append('\n');
+            if (toAFriend && asks.bench.Laid > 0) Line(sb, "bench").And(asks.bench.Laid).And(asks.bench.Bargained ? 1 : 0).Append('\n');
         }
         foreach (var h in asks.economy.lying)
         {
@@ -172,6 +174,9 @@ public static class AsksSaved
                         break;
                     case "piece":
                         asks.yard.paidAt.Add(D(w[1]));
+                        break;
+                    case "bench":
+                        asks.bench.Show(I(w[1]), w[2] == "1");
                         break;
                     case "jobs":
                         asks.jobs = I(w[1]);

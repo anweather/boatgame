@@ -5,7 +5,7 @@ using UnityEngine;
 // The singers of the old song in the sailing world (behind -song-in-pieces, with -people and the made village; SingersAlive, SongInPlay), drawn as the home village's people are, with their bodies and moves (VillagePeople.Like): on their city's quay (SongQuays), on their bundle by the gangway and on the boat it was carried onto, and at home. Their singing and humming go out from their mouths wherever these are, their words to the player they speak to and to nobody else. The machine that decides lays the bundle out, takes it in, and says what it sees of all this (SongSeen).
 public sealed class SingersShown : VillagePeople
 {
-    public const float Ear = 16f, ByTheQuay = 45f, Raises = 4.5f, HeardWithin = 100f, HumEvery = 52f, HumsWithin = 40f, FloatsAway = 25f, Between = 0.9f, ComesUpFrom = 80f;
+    public const float Ear = QuayTold.Ear, Raises = 4.5f, HeardWithin = 100f, HumEvery = 52f, HumsWithin = 40f, FloatsAway = 25f, Between = 0.9f, ComesUpFrom = 80f;
     const int VillagePeopleNow = 24;
 
     static SingersShown instance;
@@ -25,8 +25,11 @@ public sealed class SingersShown : VillagePeople
     SingersAlive alive;
     WordsShown letters;
     GuestThingsShown things;
-    SingerStand stand;
-    int quay = SongKeeping.Nowhere;
+    SingerStand stand, asked;
+    int quay = SongKeeping.Nowhere, askedAt = SongKeeping.Nowhere, heardPlaces = -1, heardFor;
+    readonly SortedDictionary<int, SingerStand> stands = new();
+    readonly List<AtTheQuay> crew = new();
+    readonly List<Vector3> boats = new();
     float now, hour;
     double fireAt = double.NegativeInfinity;
     int known = -1;
@@ -173,6 +176,9 @@ public sealed class SingersShown : VillagePeople
         var here = SongQuays.Here(alive.cities);
         quay = here?.place ?? SongKeeping.Nowhere;
         stand = here?.stand;
+        if (stand != null) Shared.TellPlace(QuayTold.Under(Song.Seed) + quay.ToString(CultureInfo.InvariantCulture), QuayTold.Text(stand));
+        if (Shared.Keeper) Asked(told);
+        else (askedAt, asked) = (SongKeeping.Nowhere, null);
         if (Bundle(told) is { State: LooseState.Aboard } b && !LandFaces.Gone(b.On))
         {
             lastBoat = b.On;
@@ -182,6 +188,28 @@ public sealed class SingersShown : VillagePeople
         foreach (int place in told.story.Heard.Aboard.Values)
             if (DeckOf(place).there) landedFrom[place] = new Vector2(DeckOf(place).top.x, DeckOf(place).top.z);
     }
+
+    void Asked(SongTold told)
+    {
+        if (heardPlaces != Shared.Places.Changes || heardFor != Song.Seed)
+        {
+            (heardPlaces, heardFor) = (Shared.Places.Changes, Song.Seed);
+            QuayTold.Known(Shared.Places, Song.Seed, stands);
+        }
+        crew.Clear();
+        boats.Clear();
+        foreach (var c in SongInPlay.Crew()) crew.Add(new AtTheQuay(c.id, c.feet));
+        foreach (var b in LandFaces.BoatsHere)
+            if (!b.Stowed) boats.Add(b.transform.position);
+        askedAt = QuayTold.Which(stands, crew, boats, told.story.Waits);
+        asked = askedAt >= 0 ? stands[askedAt] : null;
+    }
+
+    SingerStand StandAt(int place) => place == quay && stand != null ? stand : place == askedAt ? asked : null;
+
+    static float HourAt(SingerStand at, float home) => SkyInScene.Handed is { Here: true } sky ? sky.HourAt(GameClock.World, new Vector2(at.seat.x, at.seat.z)) : home;
+
+    float HourOf(int person) => StandAt(alive.cities[person].place) is { } at && !alive.AtHome(person, Song.Told) ? HourAt(at, hour) : hour;
 
     static Loose BundleOf(int i) => LooseThings.Instance != null ? LooseThings.Instance.Find(GuestsBundle.FirstId + i) : null;
 
@@ -204,7 +232,7 @@ public sealed class SingersShown : VillagePeople
         if (alive == null || Song?.Told is not { } told) return default;
         int place = alive.cities[person].place;
         if (Carried(person, told) is var who && who >= 0) n = Aboard(who, person);
-        else n = alive.Now(person, now, GameClock.World, hour, told, place == quay ? stand : null, DeckOf(place), SongInPlay.NearestEyes(alive.Fire.Flames));
+        else n = alive.Now(person, now, GameClock.World, HourOf(person), told, StandAt(place), DeckOf(place), SongInPlay.NearestEyes(alive.Fire.Flames));
         if (n.seen) mouths[person] = n.at + Vector3.up * (n.act.Seated ? n.seat + 0.75f : alive.life.people[person].frame.height * VillageLife.EyeHigh);
         else mouths.Remove(person);
         return n;
@@ -215,7 +243,7 @@ public sealed class SingersShown : VillagePeople
         foreach (var w in words)
             if (w.person == person && t >= w.from && t < w.from + w.seconds) return MurmurVoice.Loud(w.mouth, t - w.from);
         if (Song?.Told is { } carried && alive != null && Carried(person, carried) is var who && who >= 0) return AboardInPlay.Instance.Alive?.Voice(who, AboardInPlay.Instance.Told, GameClock.World, AboardInPlay.HourAboard(GameClock.World), AboardShown.LineSung, AboardShown.EveningNow);
-        return Song?.Told is { } told && alive != null ? alive.Voice(person, t, GameClock.World, hour, told) : null;
+        return Song?.Told is { } told && alive != null ? alive.Voice(person, t, GameClock.World, HourOf(person), told) : null;
     }
 
     protected override void MouthIs(int person, Vector3 at) => mouths[person] = at;
@@ -234,7 +262,7 @@ public sealed class SingersShown : VillagePeople
             long key;
             float since;
             bool sung;
-            if (alive.Sings(i, told, world, hour))
+            if (alive.Sings(i, told, world, HourOf(i)))
             {
                 var n = QuaySong.Now(line, alive.SungSince(i, told, world));
                 (key, since, sung, line) = (n.round * 2L + (n.sung ? 0 : 1), alive.SungSince(i, told, world) - n.from, n.sung, n.line);
@@ -303,16 +331,9 @@ public sealed class SingersShown : VillagePeople
     SongSeen Seen(SongSeen s)
     {
         if (alive == null) return s;
-        float least = Raises, nearest = float.PositiveInfinity;
+        float least = Raises;
         foreach (var c in SongInPlay.Crew())
         {
-            if (stand != null)
-            {
-                float off = Mathf.Min((c.feet - stand.seat).magnitude, (c.feet - stand.gangway).magnitude);
-                if (off < ByTheQuay) s.quay = quay;
-                s.inEar |= off < Ear;
-                if (off < nearest) (nearest, s.listener) = (off, c.id);
-            }
             if (!c.raised) continue;
             foreach (var m in mouths)
             {
@@ -320,12 +341,10 @@ public sealed class SingersShown : VillagePeople
                 if (off < least) (least, s.raisedTo, s.raisedBy) = (off, alive.cities[m.Key].place, c.id);
             }
         }
-        if (stand == null) return s;
-        foreach (var b in LandFaces.BoatsHere)
-            if (!b.Stowed && (b.transform.position - stand.gangway).magnitude < ByTheQuay) s.quay = quay;
-        var bundle = BundleOf(alive.IndexOf(quay));
-        s.bundle = bundle == null ? BundleIs.Nowhere : bundle.State == LooseState.Aboard ? BundleIs.Aboard : bundle.State == LooseState.Held ? BundleIs.InAHand : BundleIs.OnTheQuay;
-        return s;
+        if (asked == null) return s;
+        var bundle = BundleOf(alive.IndexOf(askedAt));
+        var lies = bundle == null ? BundleIs.Nowhere : bundle.State == LooseState.Aboard ? BundleIs.Aboard : bundle.State == LooseState.Held ? BundleIs.InAHand : BundleIs.OnTheQuay;
+        return QuayTold.Seen(s, askedAt, asked, HourAt(asked, hour), crew, lies);
     }
 
     void Bundles(SongTold told)
@@ -339,7 +358,7 @@ public sealed class SingersShown : VillagePeople
             var b = BundleOf(i);
             bool aboard = false;
             foreach (int p in story.Heard.Aboard.Values) aboard |= p == place;
-            if (story.Waits == place && place == quay && stand != null)
+            if (story.Waits == place && place == askedAt && asked is { } stand)
             {
                 bool there = told.moments.TryGetValue(place, out var m) && GameClock.World - m.at > (stand.gangway - stand.seat).magnitude / SingersAlive.Walks;
                 var at = stand.gangway + Vector3.up * (GuestsBundle.High * 0.5f);

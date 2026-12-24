@@ -128,6 +128,7 @@ public sealed class AboardInPlay : MonoBehaviour
             AboardShown.Begin();
         }
         if (Shared.Keeper && Ground != null && Alive != null) Decide();
+        if (Shared.Crew && Ground != null) TellTheShore();
         VillagePeople.Elsewhere = Told.begun;
         Weigh();
         Rope();
@@ -171,7 +172,14 @@ public sealed class AboardInPlay : MonoBehaviour
             Ground.gangwayHead = gangway.Head;
             Ground.toTheGangway = AshoreWay.ToTheGangway(village, pier.from, pier.way, pier.length, gangway.Foot);
         }
-        if (!Told.land.there || Told.land.shore == laidFor.shore && World.By == laidBy || Height(World.InScene(Told.land.shore)) < Unraised) return;
+        if (!Told.land.there || Told.land.shore == laidFor.shore && World.By == laidBy) return;
+        if (Height(World.InScene(Told.land.shore)) < Unraised)
+        {
+            if (ToldShore() is not { } told || !told.Is(Told.land)) return;
+            (Ground.landed, Ground.landedTurn) = (told.at, told.turn);
+            (laidFor, laidBy) = (Told.land, World.By);
+            return;
+        }
         (laidFor, laidBy) = (Told.land, World.By);
         var here = Told.land;
         here.shore = World.InScene(here.shore);
@@ -234,7 +242,7 @@ public sealed class AboardInPlay : MonoBehaviour
             if (Told.Handed != 0) NewHomeKept.Land(world, Told.Handed);
             if (Told.Count(CarriedAt.Aboard) > 0 && OwnRafts.Instance != null && OwnRafts.Instance.Story is { LastNight: false } story)
             {
-                story.BeforeTheLastVoyage(true);
+                OwnRafts.Instance.ship.Sharing.Deed(StoryDeed.LastNight);
                 KeepSoon.Ask("the village aboard for the last voyage");
             }
         }
@@ -266,6 +274,16 @@ public sealed class AboardInPlay : MonoBehaviour
     float noShoreTurned;
     double noShoreUntil;
 
+    LandingTold ToldShore() => LandingTold.Heard(Shared.Places, seed);
+
+    void TellTheShore()
+    {
+        if (!GameClock.Reached(nextLook)) return;
+        nextLook = GameClock.Next(LooksEvery);
+        var land = Landing(Ship);
+        if (land.there && Height(World.InScene(land.shore)) >= Unraised) Shared.TellPlace(LandingTold.Key(seed), LandingTold.Of(land, Height).Text());
+    }
+
     LandedBy Landing(Boat ship)
     {
         if (ship == null || Told.Count(CarriedAt.Aboard) + Told.Count(CarriedAt.Landing) == 0 || ship.Afloat.Alongside || !ship.Afloat.Resting && ship.Body.linearVelocity.magnitude > StillUnder) return default;
@@ -278,6 +296,7 @@ public sealed class AboardInPlay : MonoBehaviour
             same.side = Vector2.Dot(off, new Vector2(ship.transform.right.x, ship.transform.right.z)) >= 0f ? 1 : -1;
             return same;
         }
+        if (Shared.Keeper && ToldShore() is { } friends && Height(World.InScene(friends.land.shore)) < Unraised && friends.Within(World.Of(new Vector2(at.x, at.z)))) return friends.land;
         float turned = ship.transform.eulerAngles.y;
         if ((at - noShoreFrom).sqrMagnitude < 1f && Mathf.Abs(Mathf.DeltaAngle(turned, noShoreTurned)) < 2f && GameClock.World < noShoreUntil) return default;
         if (!AshoreWay.Find(at, turned, Height, out var land))

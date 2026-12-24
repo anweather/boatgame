@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The crew's ship growing on the slip of the great city that builds her, and her launch, in play (-ship-on-the-slip with -ship-made, #1655). In a city that builds ships the kit's own yard is cleared (KitBuildings.YardCleared) and this one laid in its plot: the plain half says all of it (SlipLie where, SlipDays what stands by the world's clock and her story, SlipSeen what may change while somebody looks, SlipLaid her meshes on a worker, SlipWalk what a body meets, SlipFolk who is at work, SlipWords what the wright says); here the meshes are put up a few a frame behind the old ones and swapped at once, a plank goes on under the eyes of those who stay, a tally is cut when a piece is paid. Whole, by day, a hand raised near her or on her deck launches her: the keeper writes the moment and where she comes to rest into her story, and every machine plays the same launch from it: props, rollers, cradle, the waves in the sea (LaunchRing); the ship herself is the crew's own boat, held to the launch's way by the machine that runs her (BoatAfloat.Carried), and whoever stood on her decks is taken aboard and rides down. Then she lies made fast to a post at the slip's side, and the wright holds out the last wedge for a hand to take.
+// The crew's ship growing on the slip of the great city that builds her, and her launch, in play (-ship-on-the-slip with -ship-made, #1655). In a city that builds ships the kit's own yard is cleared (KitBuildings.YardCleared) and this one laid in its plot: the plain half says all of it (SlipLie where, SlipDays what stands by the world's clock and her story, SlipSeen what may change while somebody looks, SlipLaid her meshes on a worker, SlipWalk what a body meets, SlipFolk who is at work, SlipWords what the wright says); here the meshes are put up a few a frame behind the old ones and swapped at once, a plank goes on under the eyes of those who stay, a tally is cut when a piece is paid. The coins laid on the bench are the trade's (Bench, CrewAsks.bench); here they are only shown and answered. Whole, by day, a hand raised near her or on her deck launches her: the machine the city stands on tells how she lies (SlipTold), the keeper, wherever it is, sees the hand and writes the moment and where she comes to rest into her story, and every machine plays the same launch from it: props, rollers, cradle, the waves in the sea (LaunchRing); the ship herself is the crew's own boat, held to the launch's way by the machine that runs her (BoatAfloat.Carried), and whoever stood on her decks is taken aboard and rides down. Then she lies made fast to a post at the slip's side, and the wright holds out the last wedge for a hand to take.
 public sealed class SlipInPlay : MonoBehaviour
 {
     public const float LooksEvery = 0.4f, RaisedWithin = 45f, RaisedFor = 0.8f, SpeaksWithin = 9f, WedgeAfter = 48f, PostOut = 9.2f;
@@ -47,10 +47,8 @@ public sealed class SlipInPlay : MonoBehaviour
     SlipLie lie;
     Transform root, frame, shown, coming, tallies, folk, wedge;
     Bollard post;
-    Transform bench;
-    SlipPay pay;
-    CrewAsks payOf;
-    int coinsShown;
+    SlipTold told;
+    int coinsShown, laidWas;
     SlipSeen seen;
     ShipDress dress, dressing;
     string wants = "", laid = "";
@@ -58,7 +56,7 @@ public sealed class SlipInPlay : MonoBehaviour
     readonly Queue<(string name, KitMesh.Skin skin)> laying = new();
     readonly List<Figure> figures = new();
     Material[] looks;
-    float nextLook, nextFolk, raisedSince = -1f, cutFrom = -1f, goesFrom = -1f, tallyShown = -1f;
+    float nextLook, nextFar, nextFolk, cutFrom = -1f, goesFrom = -1f, tallyShown = -1f;
     Transform goesOn;
     ShipStage goesStage;
     float goesSide;
@@ -90,10 +88,11 @@ public sealed class SlipInPlay : MonoBehaviour
         var city = Here;
         var story = Story;
         if (city != at) Leave();
+        double now = GameClock.World;
+        if (Shared.Keeper && story != null && (city == null || city.theme != CrewBook.Here.YardTheme)) FromAfar(story, now);
         if (city == null || story == null || !Builds(city)) return;
         if (at == null) Come(city);
         Lay();
-        double now = GameClock.World;
         if (GameClock.Reached(nextLook))
         {
             nextLook = GameClock.Next(LooksEvery);
@@ -119,23 +118,22 @@ public sealed class SlipInPlay : MonoBehaviour
         frame = KitDrawn.Root(root, "In her own frame");
         frame.SetLocalPositionAndRotation(lie.World(Vector3.zero), lie.Turn);
         folk = KitDrawn.Root(frame, "The yard's people");
+        told = new SlipTold(slip.headHeight, CityYard.GradeOf(slip.headHeight, slip.yard.depth), slip.yard.depth, -slip.footHeight, root.position, root.eulerAngles.y);
         Post();
     }
 
     void Leave()
     {
-        if (launching is { over: false, carrying: true } && Shared.Keeper && Ship is { } ship && !ship.remote && Story is { } story)
+        if (launching is { over: false, carrying: true } && Ship is { } ship && !ship.remote && Story is { } story)
         {
             ship.Afloat.Carried = null;
             OwnRafts.Instance.Lay(ship, story.RestsAt, Quaternion.Euler(0f, story.RestsTurn, 0f));
         }
         EndLaunch();
         if (root != null) Destroy(root.gameObject);
-        root = frame = shown = coming = tallies = folk = goesOn = wedge = bench = null;
-        pay?.GiveBack();
-        pay = null;
-        coinsShown = 0;
-        AsksKept.AsIfGivenBack = null;
+        root = frame = shown = coming = tallies = folk = goesOn = wedge = null;
+        told = null;
+        coinsShown = laidWas = 0;
         at = null;
         post = null;
         making = null;
@@ -144,7 +142,7 @@ public sealed class SlipInPlay : MonoBehaviour
         wants = laid = "";
         seen = default;
         paidShown = -1;
-        tallyShown = cutFrom = goesFrom = raisedSince = -1f;
+        tallyShown = cutFrom = goesFrom = -1f;
         said = null;
         words?.Dispose();
         words = null;
@@ -177,6 +175,7 @@ public sealed class SlipInPlay : MonoBehaviour
     void Look(ShipStory story, double now)
     {
         bool mine = Mine;
+        if (mine) Shared.TellPlace(SlipTold.Key(Seed), told.Text());
         if (launching == null && story.Launched && mine && now - story.LaunchedAt < SlipLaunch.Lasts) StartLaunch(story);
         if (launching != null)
         {
@@ -192,7 +191,7 @@ public sealed class SlipInPlay : MonoBehaviour
         var next = SlipGrowth.Dress(story, seen);
         if (seen.more > more) PutOn(next);
         else if (goesFrom < 0f) Wants(next, false);
-        if (Shared.Keeper && SlipGrowth.MayLaunch(story, days.Whole, Hour) && seen.stage == ShipStage.SailsAndName && !seen.unlaid) Ask(story, now);
+        if (Shared.Keeper && mine && told.Launches(story, days.Whole && seen.stage == ShipStage.SailsAndName && !seen.unlaid, Hour, now, GameClock.Time, Raised())) Launched(story, now);
         Moments(story, days, now);
     }
 
@@ -216,7 +215,7 @@ public sealed class SlipInPlay : MonoBehaviour
     {
         if (story.Launched && (launching == null || launching.over)) Moor(story, false);
         Wedge(story, now);
-        Pays(story, now);
+        Pays();
         Says(story, days);
     }
 
@@ -359,26 +358,52 @@ public sealed class SlipInPlay : MonoBehaviour
 
     static readonly (int, int, int, int, int)[] Prices = SlipTallies.Of(System.Array.ConvertAll(ShipPieces.Of(ShipPrice.Default), p => (p.coins, p.timber, p.resin, p.sails)));
 
-    void Ask(ShipStory story, double now)
+    static int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+
+    public static SlipTold Lies() => SlipTold.Heard(Shared.Places, Seed);
+
+    public static Vector3? Bench(CrewAsks asks)
     {
-        bool raised = false;
-        bool Near(Vector3 p) => (p - frame.position).magnitude < RaisedWithin;
-        if (Crews.Here is { } me && me.HandRaised && Near(me.transform.position)) raised = true;
-        foreach (var c in Crews.Shared) if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner && c.HandRaised && Near(c.Feet)) raised = true;
-        if (!raised)
-        {
-            raisedSince = -1f;
-            return;
-        }
-        if (raisedSince < 0f) raisedSince = GameClock.Time;
-        if (GameClock.Time - raisedSince < RaisedFor) return;
-        var way = new SlipLaunch(lie);
-        var rests = root.TransformPoint(way.Last.at);
-        if (!story.Launch(now, rests, root.eulerAngles.y)) return;
+        if (asks?.yard == null || asks.yard.Left == 0 || Story is not { Launched: false } || !SlipGrowth.AtWork(Hour) || Here is not { } city || city.theme != CrewBook.Here.YardTheme) return null;
+        return asks.bench.Laid > 0 || asks.Purse(OwnRafts.MyKey).coins > 0 ? Lies()?.Bench : null;
+    }
+
+    static IEnumerable<Vector3> Raised()
+    {
+        foreach (var c in SongInPlay.Crew())
+            if (c.raised) yield return c.feet;
+    }
+
+    void Launched(ShipStory story, double now)
+    {
         CrewBook.Here.Yard.Launch(CrewBook.Here.Yard.city, now);
         KeepSoon.Ask("the ship launched");
-        Debug.Log(string.Format(Inv, "SLIP a hand raised: she is launched at {0:0.0}, to lie at ({1:0.0}, {2:0.00}, {3:0.0})", now, rests.x, rests.y, rests.z));
-        StartLaunch(story);
+        Debug.Log(string.Format(Inv, "SLIP a hand raised: she is launched at {0:0.0}, to lie at ({1:0.0}, {2:0.00}, {3:0.0}){4}", now, story.RestsAt.x, story.RestsAt.y, story.RestsAt.z, at == null ? ", by a friend who is there" : ""));
+        if (at != null) StartLaunch(story);
+    }
+
+    const float LaidAfter = 1f;
+
+    void FromAfar(ShipStory story, double now)
+    {
+        if (Lies() is not { } slip) return;
+        if (!story.Launched)
+        {
+            if (!GameClock.Reached(nextFar)) return;
+            nextFar = GameClock.Next(LooksEvery);
+            var sky = SkyInScene.Handed;
+            if (CrewBook.Here.Yard != null && sky.Here && slip.Launches(story, new SlipDays(Paid, now).Whole, sky.HourAt(now, new Vector2(slip.at.x, slip.at.z)), now, GameClock.Time, Raised())) Launched(story, now);
+            return;
+        }
+        double t = now - story.LaunchedAt;
+        var ship = Ship;
+        if (ship == null || t is < LaidAfter or >= SlipLaunch.Lasts) return;
+        if (ship.Stowed)
+        {
+            var (from, turned) = slip.Pose((float)t);
+            OwnRafts.Instance.Lay(ship, from, turned);
+        }
+        Carry(ship, slip, story.LaunchedAt);
     }
 
     void StartLaunch(ShipStory story)
@@ -428,13 +453,10 @@ public sealed class SlipInPlay : MonoBehaviour
         var pose = launching.way.At(t);
         if (!launching.carrying && ship != null)
         {
-            if (Shared.Keeper && !ship.remote)
-            {
-                if (ship.Stowed) OwnRafts.Instance.Lay(ship, root.TransformPoint(pose.at), root.rotation * pose.Turn);
-                Carry(ship, launching);
-            }
+            if (Shared.Keeper && !ship.remote && ship.Stowed) OwnRafts.Instance.Lay(ship, root.TransformPoint(pose.at), root.rotation * pose.Turn);
             launching.carrying = !ship.Stowed;
         }
+        if (ship != null) Carry(ship, told, launching.began);
         bool swapped = shown != null && laid.EndsWith("True") && coming == null;
         if (launching.carrying && !launching.boarded && swapped)
         {
@@ -466,15 +488,18 @@ public sealed class SlipInPlay : MonoBehaviour
         Moor(story, true);
     }
 
-    void Carry(Boat ship, Launching l)
+    static void Carry(Boat ship, SlipTold slip, double began)
     {
-        var to = root;
-        ship.Afloat.Carried = () =>
+        if (ship.remote || ship.Stowed)
         {
-            float t = (float)(GameClock.World - l.began);
-            if (t >= SlipLaunch.Lasts || to == null) return null;
-            var p = l.way.At(t);
-            return (to.TransformPoint(p.at), to.rotation * p.Turn);
+            ship.Afloat.Carried = null;
+            return;
+        }
+        if (GameClock.World - began >= SlipLaunch.Lasts) return;
+        ship.Afloat.Carried ??= () =>
+        {
+            float t = (float)(GameClock.World - began);
+            return t < SlipLaunch.Lasts ? slip.Pose(t) : null;
         };
     }
 
@@ -490,8 +515,8 @@ public sealed class SlipInPlay : MonoBehaviour
     void Moor(ShipStory story, bool launched)
     {
         var ship = Ship;
-        if (ship == null || ship.remote || !Shared.Keeper || post == null || !Mine) return;
-        if (ship.Stowed && !spoken.Contains("laid")) OwnRafts.Instance.Lay(ship, story.RestsAt, Quaternion.Euler(0f, story.RestsTurn, 0f));
+        if (ship == null || ship.remote || post == null || !Mine) return;
+        if (Shared.Keeper && ship.Stowed && !spoken.Contains("laid")) OwnRafts.Instance.Lay(ship, story.RestsAt, Quaternion.Euler(0f, story.RestsTurn, 0f));
         if (!spoken.Add("laid")) return;
         if (!launched && ship.Crew.Count > 0) return;
         if (ship.Afloat.TiedTo != null && ship.Afloat.TiedTo != post || (ship.transform.position - story.RestsAt).magnitude > 4f) return;
@@ -501,68 +526,22 @@ public sealed class SlipInPlay : MonoBehaviour
         Debug.Log("SLIP she lies still, her line to the post at the slip's side");
     }
 
-    void Pays(ShipStory story, double now)
+    void Pays()
     {
         var asks = CrewBook.Here.Asks;
-        if (pay != null && payOf != asks)
+        int laid = Mine && asks != null ? asks.bench.Laid : 0;
+        if (laid == laidWas) return;
+        if (laid > laidWas && !asks.bench.Bargained)
         {
-            pay = null;
-            coinsShown = 0;
+            var says = asks.bench.StandingLow ? SlipMoment.StandingLow : SlipMoment.NotTheWhole;
+            spoken.Remove(says.ToString());
+            Say(says);
         }
-        bool open = Shared.Keeper && Mine && !story.Launched && asks?.yard != null && asks.yard.Left > 0 && SlipGrowth.AtWork(Hour) && (pay is { Laid: > 0 } || asks.Purse(OwnRafts.MyKey).coins > 0);
-        if (!open)
-        {
-            if (bench != null) Destroy(bench.gameObject);
-            bench = null;
-            return;
-        }
-        if (pay == null)
-        {
-            payOf = asks;
-            pay = new SlipPay(asks);
-            AsksKept.AsIfGivenBack = pay.AsIfGivenBack;
-        }
-        if (bench == null)
-        {
-            bench = new GameObject("The bench, a hand's coins").transform;
-            bench.SetParent(frame, false);
-            bench.localPosition = SlipTallies.CoinsAt;
-            var hand = bench.gameObject.AddComponent<WorldSwitch>();
-            hand.kind = WorldSwitch.Kind.Bench;
-            hand.At = bench.position;
-            hand.worked = Hand;
-        }
-        if (pay.Step(now) == SlipPay.Answer.Cut) Debug.Log("SLIP a piece paid for by hand, " + pay.Laid + " left on the bench");
-        CoinsLie();
-    }
-
-    void CoinsLie()
-    {
-        if (pay == null || pay.Laid == coinsShown) return;
-        coinsShown = pay.Laid;
+        Sounds.Once("Peg: knock", told.Bench, 0.4f, laid > laidWas ? 1.8f : 1.6f, 1f, 12f);
+        laidWas = laid;
+        if (laid == coinsShown) return;
+        coinsShown = laid;
         tallyShown = -1f;
-    }
-
-    void Hand()
-    {
-        double now = GameClock.World;
-        string me = OwnRafts.MyKey;
-        int wanted = pay.Price - pay.Laid;
-        if (wanted <= 0 || payOf.Purse(me).coins == 0)
-        {
-            if (pay.TakeBack(me, now) > 0) Sounds.Once("Peg: knock", bench.position, 0.4f, 1.6f, 1f, 12f);
-            CoinsLie();
-            return;
-        }
-        spoken.Remove(SlipMoment.NotTheWhole.ToString());
-        spoken.Remove(SlipMoment.StandingLow.ToString());
-        switch (pay.Lay(me, wanted, now))
-        {
-            case SlipPay.Answer.NotYet: Say(SlipMoment.NotTheWhole); break;
-            case SlipPay.Answer.StandingLow: Say(SlipMoment.StandingLow); break;
-        }
-        Sounds.Once("Peg: knock", bench.position, 0.4f, 1.8f, 1f, 12f);
-        CoinsLie();
     }
 
     void Wedge(ShipStory story, double now)
@@ -585,7 +564,7 @@ public sealed class SlipInPlay : MonoBehaviour
         hand.At = wedge.position;
         hand.worked = () =>
         {
-            if (story.TakeTheWedge()) Debug.Log("SLIP the wedge taken");
+            Ship?.Sharing.Deed(StoryDeed.Wedge);
         };
     }
 

@@ -62,6 +62,7 @@ public interface ISharedWorld
     void WhaleStruck(long group, double at);
     void ShoresText(string text);
     void ShoreDeed(int thing, string boat, Vector3 at);
+    void PlaceText(string key, string text);
 }
 
 public interface ISharedDoors
@@ -135,6 +136,7 @@ public sealed class Alone : ISharedWorld
     public void WhaleStruck(long group, double at) { }
     public void ShoresText(string text) { }
     public void ShoreDeed(int thing, string boat, Vector3 at) { }
+    public void PlaceText(string key, string text) { }
 }
 
 public static class Shared
@@ -160,6 +162,14 @@ public static class Shared
     public static ISharedDoors Doors;
 
     public static readonly KeptDoors DoorsKept = new();
+
+    public static readonly PlacesSeen Places = new();
+
+    public static void TellPlace(string key, string text)
+    {
+        Places.Hear(key, text);
+        if (Crew && Places.ToTell(key, text, GameClock.RealSeconds)) Send.PlaceText(key, text);
+    }
 
     public static void DoorAsked(Vector2 city, int doorway, bool open, int under)
     {

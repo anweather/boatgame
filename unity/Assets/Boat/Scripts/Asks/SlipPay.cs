@@ -1,9 +1,9 @@
 using System;
 
-// Paying the wright for the next piece of the ship with the hands (-ship-on-the-slip with -trade, #1655): coins laid on the bench beside the tallies, a hand at a time, by whoever has them; nothing is taken until the whole of the piece's price lies there and the crew stands well enough; then the wright's hand comes down on it (Takes), the tally is cut (Cuts), and only when the knife is through is the piece paid for (Shipyard.Pay), what lay over left on the bench to be taken back. Taken back before the knife begins, the bargain is off. No words here: Answer says what happened, and the wright's lines are the city's. Kept by the host, as the coins are; what lies on the bench goes back into the purses it came from when the crew sails (GiveBack) and is written so by a save, though it lies there still (AsIfGivenBack), so no coin is ever only on a bench.
+// Paying the wright for the next piece of the ship with the hands (-ship-on-the-slip with -trade, #1655): coins laid on the bench beside the tallies, a hand at a time, by whoever has them; nothing is taken until the whole of the piece's price lies there and the crew stands well enough; then the wright's hand comes down on it (Takes), the tally is cut (Cuts), and only when the knife is through is the piece paid for (Shipyard.Pay), what lay over left on the bench to be taken back. Taken back before the knife begins, the bargain is off. No words here: Answer says what happened, and the wright's lines are the city's. Kept by the host, as the coins are, in the crew's one book (CrewAsks.bench), wherever the host is: any player's open palm (Pour) or empty hand (Hand, which takes its own back when it has nothing to lay) is a deed of the trade's (TradeAct.Bench, BenchFromPalm), and a friend is told what lies there (Show); what lies on the bench goes back into the purses it came from when the crew sails (GiveBack) and is written so by a save, though it lies there still (AsIfGivenBack), so no coin is ever only on a bench.
 public sealed class SlipPay
 {
-    public enum Answer { None, NotYet, StandingLow, Building, Taken, Cut, Refused }
+    public enum Answer { None, NotYet, StandingLow, Building, Taken, Cut, Refused, GivenBack }
 
     public const float Takes = 1.4f, Cuts = 2.6f;
 
@@ -41,6 +41,18 @@ public sealed class SlipPay
         begun = now;
         return Answer.Taken;
     }
+
+    public Answer Pour(string player, double now) => Lay(player, Price - Laid, now);
+
+    public Answer Hand(string player, double now)
+    {
+        if (Price > Laid && asks.Purse(player).coins > 0) return Pour(player, now);
+        return TakeBack(player, now) > 0 ? Answer.GivenBack : Answer.Refused;
+    }
+
+    public bool StandingLow => asks.yard != null && asks.yard.Left > 0 && asks.journal.Standing(asks.yard.city) < asks.yard.Next.standing;
+
+    public void Show(int laid, bool bargained) => (bench.coins, begun) = (laid, bargained ? 0.0 : double.NaN);
 
     public int TakeBack(string player, double now)
     {
