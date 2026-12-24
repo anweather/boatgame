@@ -118,6 +118,30 @@ float MountainLocal(float3 p)
     return 0.08 + 0.87 * saturate((p.y - _CloudBase + MountainRags) / (_MountainBelt.x - _CloudBase + MountainRags));
 }
 
+static const float WithinFoot = 70.0, WithinRoof = 110.0, WithinSees = 38.0, WithinGone = 85.0, WithinBroad = 260.0, WithinAhead = 45.0, WithinDrifts = 1.0;
+static const float WithinDim = 0.15, WithinBright = 0.6, WithinLives = 0.6, WithinGrows = 0.5, WithinUpward = 0.22, WithinGlowFrom = 0.3, WithinGlowTo = 0.95, WithinGlow = 0.22, WithinDisc = 0.7;
+static const float3 WithinTint = float3(0.9, 0.985, 1.22);
+
+static float WithinBelt = 0.0;
+
+float EyeWithinBelt()
+{
+    float3 eye = _WorldSpaceCameraPos;
+    float2 off = eye.xz - _MountainAt.xy;
+    float lies = smoothstep(_CloudBase - 40.0, _CloudBase - 40.0 + WithinFoot, eye.y) * (1.0 - smoothstep(_MountainBelt.x - WithinRoof, _MountainBelt.x + 20.0, eye.y));
+    return dot(off, off) < _MountainAt.w * _MountainAt.w ? lies * saturate(_MountainAt.z * 1.5) : 0.0;
+}
+
+float3 LitWithin(float3 p, float3 d, float3 sun, float3 sunAtIt)
+{
+    float up = saturate((_WorldSpaceCameraPos.y - _CloudBase) / max(_MountainBelt.x - 40.0 - _CloudBase, 1.0)), strong = dot(sunAtIt, float3(0.2126, 0.7152, 0.0722)) * _CloudLight;
+    float lives = 1.0 + WithinLives * (BroadNoise(p + d * WithinAhead + float3(_CloudWind.x, 0.0, _CloudWind.z) * WithinDrifts, WithinBroad) - 0.42);
+    float toSun = saturate(dot(d, sun)), glow = smoothstep(WithinGlowFrom, WithinGlowTo, up);
+    float3 grey = strong * lerp(WithinDim, WithinBright, up * up * (3.0 - 2.0 * up)) * (1.0 + WithinGrows * up) * (1.0 + WithinUpward * d.y) * lives * WithinTint;
+    float3 seen = sunAtIt * _CloudLight * glow * (WithinGlow * pow(toSun, 9.0) + WithinDisc * glow * glow * smoothstep(0.9992, 0.9998, toSun));
+    return grey + seen;
+}
+
 float NearStep(float t, float step)
 {
     return min(step, MountainNearStep + MountainNearGrows * t);

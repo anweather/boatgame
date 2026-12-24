@@ -1032,6 +1032,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     CloudSeenAt = CloudSeenNowhere;
 #ifdef SKY_MOUNTAIN
     if (UnderTheHorizon(d) && !CloudsSeenBeneath()) return float4(0, 0, 0, 1);
+    WithinBelt = EyeWithinBelt();
 #else
     if (UnderTheHorizon(d) && !SeaOfCloudSeen()) return float4(0, 0, 0, 1);
 #endif
@@ -1083,6 +1084,10 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     stop = min(stop, LandStop);
     CloudBegins = -1.0;
     CloudEnds = 0.0;
+#endif
+#ifdef SKY_MOUNTAIN
+    float solid = stop;
+    [flatten] if (WithinBelt >= 1.0) stop = min(stop, WithinGone);
 #endif
     float looked = 0.0, scaleFresh = scale, looksMost = _CloudStepsMost * (SeaOfCloudSeen() ? LooksFromAbove : 1.0);
     [loop] for (int i = 0; i < 220; i++)
@@ -1365,6 +1370,9 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 l = t > FarHeapMelted ? min(behind, FarHeapMeltHeld) : l;
                 rimHere = 0.0;
             }
+#ifdef SKY_MOUNTAIN
+            [branch] if (WithinBelt > 0.0) l = lerp(l, LitWithin(p, d, sun, sunAtIt), WithinBelt);
+#endif
             lit = _CloudFluff > 0.0;
             lightLast = l;
             rimLast = rim > 0.0 ? sunHere * _CloudLight * rimHere : 0.0;
@@ -1380,6 +1388,17 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         }
         t += ds;
     }
+#ifdef SKY_MOUNTAIN
+    [branch] if (WithinBelt > 0.0)
+    {
+        float gone = transmit * WithinBelt * smoothstep(WithinSees, WithinGone, solid);
+        light += gone * LitWithin(camera + d * WithinGone, d, sun, SunAt(camera.y, sun));
+        weighted += gone * WithinGone;
+        high += gone * camera.y;
+        weight += gone;
+        transmit -= gone;
+    }
+#endif
     CastKnown = false;
     HeapsClear = false;
     PlainHere = false;

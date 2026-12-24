@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-// A scripted player in the town in the caps, with -hollow in the city in the cave, or in any kept town (-town <place>, the city above the clouds) (-cap-town-try <file>): once the town is laid it does what the file says, a line at a time, in the town's own metres (at, go, run, look, gaze, keys, turn, jump, wander, hour, wait, shot, fps, say; casts off <part of a name>, casts on, casters, bias <of the sun's shade>), and writes beside it what came of each: reached or stuck and where (it is then set down where it was going), the frame's time, and the pictures; then it leaves the game. tools/measure/city/cap-town-try.mjs writes such files and reads the answers.
+// A scripted player in the town in the caps, with -hollow in the city in the cave, or in any kept town (-town <place>, the city above the clouds) (-cap-town-try <file>): once the town is laid it does what the file says, a line at a time, in the town's own metres (at, go, run, look, gaze, watch <x y z seconds>, glide <how fast the eyes turn, for a film>, sound <name> <seconds, what one hears as a wav>, keys, turn, jump, wander, hour, wait, shot, fps, say; casts off <part of a name>, casts on, casters, bias <of the sun's shade>), and writes beside it what came of each: reached or stuck and where (it is then set down where it was going), the frame's time, and the pictures; then it leaves the game. tools/measure/city/cap-town-try.mjs writes such files and reads the answers.
 public sealed class CapTownTried : MonoBehaviour
 {
     public const string Flag = "-cap-town-try";
@@ -18,6 +18,16 @@ public sealed class CapTownTried : MonoBehaviour
     Vector3? gaze;
     int stuck, reached;
     readonly ShadeTried shade = new();
+    float glides;
+    Vector3 way;
+
+    Vector3 Glided(Sailor s, Vector3 at)
+    {
+        var eye = s.view.transform.position;
+        var wanted = (at - eye).normalized;
+        way = glides <= 0f || way == Vector3.zero ? wanted : Vector3.Slerp(way, wanted, 1f - Mathf.Exp(-glides * GameClock.FrameTookSeconds)).normalized;
+        return eye + way * 20f;
+    }
 
     static Vector3 Corner => HollowInWorld.On ? HollowLaying.Middle : TownInWorld.Asked != null ? TownInWorld.Instance.Corner : CapTownInWorld.Corner;
 
@@ -78,6 +88,20 @@ public sealed class CapTownTried : MonoBehaviour
                 s.TestLook(() => at);
                 yield return GameClock.WaitReal(0.25f);
                 s.TestLook(null);
+                break;
+            case "glide":
+                glides = N(w[1]);
+                break;
+            case "watch":
+                var seen = Corner + new Vector3(N(w[1]), N(w[2]), N(w[3]));
+                s.TestLook(() => Glided(s, seen));
+                yield return GameClock.WaitReal(N(w[4]));
+                break;
+            case "sound":
+                string heard = Path.Combine(Path.GetDirectoryName(file), w[1] + ".wav");
+                File.WriteAllText(heard + ".begins", "");
+                SoundMeter.Instance.Record(heard, N(w[2]));
+                Say(line);
                 break;
             case "keys":
                 s.TestRun(w.Length > 4 && w[4] == "run");
@@ -163,7 +187,7 @@ public sealed class CapTownTried : MonoBehaviour
             var ahead = new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw));
             var unit = d.normalized;
             var eye = s.view.transform.position;
-            s.TestLook(() => gaze ?? new Vector3(world.x, eye.y - 0.1f, world.y));
+            s.TestLook(() => Glided(s, gaze ?? new Vector3(world.x, eye.y - 0.1f, world.y)));
             s.TestMove(new Vector2(ahead.y * unit.x - ahead.x * unit.y, Vector2.Dot(ahead, unit)) * Mathf.Clamp(d.magnitude / 0.4f, 0.35f, 1f));
             yield return null;
         }
