@@ -35,6 +35,7 @@ export function runFaults(text) {
   const start = text.split('\n').find((l) => l.startsWith('0 the start aboard'));
   if (!start) faults.push('the start aboard: its game wrote no line (line 0)');
   else if (!/\| upright$/.test(start)) faults.push('the start aboard: the raft did NOT stay upright (line 0)');
+  for (const l of text.split('\n')) if (/^\d+ [^|]*: 0 s \|/.test(l)) faults.push(`over before it began, and nothing measured: ${l.slice(0, l.indexOf(':'))}`);
   return faults;
 }
 

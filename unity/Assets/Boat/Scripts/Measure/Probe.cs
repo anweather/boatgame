@@ -125,7 +125,7 @@ public class Probe : MonoBehaviour
         time += GameClock.Step;
         LookAtTheFrame();
         if (raft != null) LookAtTheRaft();
-        if (until > 0f && (time >= until || helm.Arrived >= 0f || GameClock.RealSeconds - asked > UnwatchedFor)) Ends();
+        if (until > 0f && (time >= until || helm.Arrived >= 0f || GameClock.RealSeconds - GameClock.FrameTookSeconds - asked > UnwatchedFor)) Ends();
         var s = Sailor.Mine;
         if (s != null && s.Aboard) aboard += GameClock.Step;
         if (swimmer != null && swimmer.JustBack(s, time)) Ends();
