@@ -27,6 +27,8 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
 - `--fog <0 to 1>` holds the fog's look (`Sky.FogLook`) whatever the weather: up to 0.15 it hides nothing the clear air does not, 0.2 hides an island past 2 to 3 km, 0.4 past 550 m, 1 past 40 m.
 - `--breeze 1` is the first trip's steady breeze; `--wind-to` the way the wind blows; `--drifted <seconds>` how long the small
   ripples have drifted.
+- `--storm-sea` is `-storm-on-the-sea` (the films take `SEA_BENCH_STORM_SEA=1`). `--weather ruin=30@90` stands the storm that ruins the village so far off on that bearing.
+  A key or a frame of a film may say its own `weather`, so a held storm comes nearer.
 - `--land <folder>` draws an island in the same picture (`land.hlsl`), solid under and over the water: the folder is what
   `core/Experiments/E1625`'s `e1625 land` writes (one mesh, its colours and covers, the sea's bed by the game's `ShoreField`,
   and where the eye stands, which wins over `--x`, `--z`, `--eye`, `--yaw` and `--pitch`). `--fine 2` draws the sea and the land twice as
