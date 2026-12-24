@@ -12,6 +12,8 @@ public static class CavesHere
 {
     static ICaveHere here;
 
+    public static ICaveHere Given => here;
+
     public static void Give(ICaveHere cave) => here = cave;
 
     public static void Take(ICaveHere cave)

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The rock of the two ways to the city in the cave (-hollow-ways) as the game draws it and stands on it, kept in their file: cubes of it, finer where it is narrow, each corner with what the cave's own shader (Air/Shaders/CaveRock.shader) asks of it: how white, wet, open and worn by hands it is, how the water went over it, how much mud it kept and how high it lies over the water; and the bed under black water, stood on and never drawn. All of it lies in the hall's own metres (HollowPlan), so that no light has to be turned.
+// The rock of the two ways to the city in the cave (-hollow-ways) as the game draws it and stands on it, kept in their file: cubes of it, finer where it is narrow, each corner with what the cave's own shader (City/Game/Shaders/CaveRock.shader) asks of it: how white, wet, open and worn by hands it is, how the water went over it, how much mud it kept and how high it lies over the water; and the bed under black water, stood on and never drawn. All of it lies in the hall's own metres (HollowPlan), so that no light has to be turned.
 public struct WaysCorner
 {
     public Vector3 at;
@@ -31,14 +31,17 @@ public sealed class WaysPiece
     public Vector3 foot;
     public float size;
     public WaysPart near = new(), far = new(), bed = new();
+    public WaysCorner[] nearCorners, farCorners;
+    public (Vector3[] at, int[] tris) stood;
+
+    public void Readied() => (nearCorners, farCorners, stood) = (near.Corners(), far.Corners(), Stood());
 
     public (Vector3[] at, int[] tris) Stood()
     {
         var at = new Vector3[near.at.Length + bed.at.Length];
-        near.at.CopyTo(at, 0);
-        bed.at.CopyTo(at, near.at.Length);
+        for (int i = 0; i < at.Length; i++) at[i] = i < near.at.Length ? near.at[i] : bed.at[i - near.at.Length];
         var tris = new int[near.tris.Length + bed.tris.Length];
-        near.tris.CopyTo(tris, 0);
+        for (int i = 0; i < near.tris.Length; i++) tris[i] = near.tris[i];
         for (int i = 0; i < bed.tris.Length; i++) tris[near.tris.Length + i] = near.at.Length + bed.tris[i];
         return (at, tris);
     }

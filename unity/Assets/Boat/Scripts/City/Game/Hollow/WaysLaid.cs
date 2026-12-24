@@ -38,14 +38,20 @@ public sealed class WaysLaid : MonoBehaviour
     public bool CitySeen { get; private set; } = true;
     public int Drawn { get; private set; }
 
-    public IEnumerable<int> Laying(WaysKept kept, Color32[][] sheets, Vector4[] beds, Vector3 eye)
+    public IEnumerable<int> Laying(WaysKept kept, Color32[][][] sheets, Vector4[] beds, Vector3 eye)
     {
         ways = kept;
         eye = transform.InverseTransformPoint(eye);
         (near, far, shown) = (new MeshRenderer[kept.rock.Count], new MeshRenderer[kept.rock.Count], new bool[kept.rock.Count]);
         for (int i = 0; i < sheets.Length; i++)
         {
-            Sheet(i, sheets[i]);
+            var t = Sheet(i);
+            for (int mip = 0; mip < sheets[i].Length; mip++)
+            {
+                t.SetPixelData(sheets[i][mip], mip);
+                yield return 0;
+            }
+            t.Apply(false, true);
             yield return 0;
         }
         Beds(beds);
@@ -59,7 +65,7 @@ public sealed class WaysLaid : MonoBehaviour
         foreach (int i in order)
         {
             var p = kept.rock[i];
-            var (at, tris) = p.Stood();
+            var (at, tris) = p.stood;
             var solid = new Mesh { name = "The ways, solid", indexFormat = at.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16, hideFlags = HideFlags.DontUnloadUnusedAsset };
             solid.SetVertices(at);
             solid.SetTriangles(tris, 0);
@@ -67,9 +73,9 @@ public sealed class WaysLaid : MonoBehaviour
             var id = solid.GetEntityId();
             cooking.Add((solid, At("Solid", p.foot), Task.Run(() => Physics.BakeMesh(id, false))));
             yield return 1;
-            near[i] = Rock(p, p.near, rock);
+            near[i] = Rock(p, p.near, p.nearCorners, rock);
             yield return 2;
-            far[i] = Rock(p, p.far, rock);
+            far[i] = Rock(p, p.far, p.farCorners, rock);
             yield return 2;
         }
         foreach (var w in kept.water)
@@ -99,13 +105,12 @@ public sealed class WaysLaid : MonoBehaviour
         return at;
     }
 
-    void Sheet(int which, Color32[] from)
+    Texture2D Sheet(int which)
     {
         var t = new Texture2D(CavePatterns.Size, CavePatterns.Size, TextureFormat.RGBA32, true, true) { name = $"Cave {(CavePatterns.Sheet)which}", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4, hideFlags = HideFlags.DontSave };
-        t.SetPixels32(from);
-        t.Apply(true, true);
         own.Add(t);
         Shader.SetGlobalTexture(SheetIds[which], t);
+        return t;
     }
 
     void Beds(Vector4[] beds)
@@ -128,10 +133,10 @@ public sealed class WaysLaid : MonoBehaviour
         return r;
     }
 
-    MeshRenderer Rock(WaysPiece p, WaysPart part, Material look)
+    MeshRenderer Rock(WaysPiece p, WaysPart part, WaysCorner[] corners, Material look)
     {
         if (part.Empty) return null;
-        var mesh = TownDrawn.Lit("The ways' rock", RockCorner, part.Corners(), part.tris, part.light);
+        var mesh = TownDrawn.Lit("The ways' rock", RockCorner, corners, part.tris, part.light);
         own.Add(mesh);
         var r = Shown("Rock", p.foot, mesh, look);
         r.shadowCastingMode = ShadowCastingMode.TwoSided;

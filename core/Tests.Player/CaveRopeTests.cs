@@ -4,16 +4,16 @@ using UnityEngine;
 // Ropes in a cave: climbed by looking up, quicker with knots, slid down by looking down; swinging and dying down; two friends on one, never apart by more than the rope between them and never shaking; a friend's hands that hold one and let two run; let down from above.
 public sealed class CaveRopeTests
 {
-    static CaveHall Hall(bool knotted, float long_ = 8.6f)
+    static TriedCave Hall(bool knotted, float long_ = 8.6f)
     {
-        var h = CaveHall.Shelf(9f);
+        var h = TriedCave.Shelf(9f);
         h.grips.Clear();
         h.ropes.Add(new CaveRope(new Vector3(0f, 9f, -2.5f), Vector3.zero, false, long_, knotted));
-        for (int i = 0; i < 120; i++) h.ropes[0].Step(CaveHall.Dt, h.skin);
+        for (int i = 0; i < 120; i++) h.ropes[0].Step(TriedCave.Dt, h.skin);
         return h;
     }
 
-    static CaveHall.One OnIt(CaveHall h, int who = 0) => new(h, new Vector3(0f, 0f, -2.9f), who) { look = new Vector3(0f, 0.7f, 0.7f) };
+    static TriedCave.One OnIt(TriedCave h, int who = 0) => new(h, new Vector3(0f, 0f, -2.9f), who) { look = new Vector3(0f, 0.7f, 0.7f) };
 
     [TestCase(true)]
     [TestCase(false)]
@@ -46,15 +46,15 @@ public sealed class CaveRopeTests
     [Test]
     public void ARopeOverAnEdgeBringsOneUpOnToIt()
     {
-        var h = CaveHall.Shelf(9f);
+        var h = TriedCave.Shelf(9f);
         h.grips.Clear();
-        h.ropes.Add(new CaveRope(new Vector3(0f, CaveHall.High + 0.1f, 3f), new Vector3(0f, CaveHall.High + 0.03f, 0.93f), true, 5.9f, true));
-        for (int i = 0; i < 120; i++) h.ropes[0].Step(CaveHall.Dt, h.skin);
-        var one = new CaveHall.One(h, new Vector3(0f, 0f, 0.5f)) { look = new Vector3(0f, 0.1f, 1f) };
+        h.ropes.Add(new CaveRope(new Vector3(0f, TriedCave.High + 0.1f, 3f), new Vector3(0f, TriedCave.High + 0.03f, 0.93f), true, 5.9f, true));
+        for (int i = 0; i < 120; i++) h.ropes[0].Step(TriedCave.Dt, h.skin);
+        var one = new TriedCave.One(h, new Vector3(0f, 0f, 0.5f)) { look = new Vector3(0f, 0.1f, 1f) };
         one.Until(() => one.hands.left.closed && one.hands.right.closed, true, true, 2f);
         one.look = Vector3.up;
         one.Until(() => one.body.at.y > 3.95f && one.body.stands, true, true, 40f);
-        Assert.That(one.body.at.y, Is.EqualTo(CaveHall.High).Within(0.05f), $"at {one.body.at}");
+        Assert.That(one.body.at.y, Is.EqualTo(TriedCave.High).Within(0.05f), $"at {one.body.at}");
     }
 
     [Test]
@@ -113,11 +113,11 @@ public sealed class CaveRopeTests
     public void AFriendsHandsHoldOneAndLetTwoRunSlowly()
     {
         var rope = new CaveRope(new Vector3(0f, 9f, 0f), Vector3.zero, false, 5f, false) { holder = 7 };
-        rope.Takes(0, 3f, new Vector3(0f, 6f, 0f), Vector3.zero, CaveHall.Dt);
-        for (int i = 0; i < 120; i++) rope.Step(CaveHall.Dt, null);
+        rope.Takes(0, 3f, new Vector3(0f, 6f, 0f), Vector3.zero, TriedCave.Dt);
+        for (int i = 0; i < 120; i++) rope.Step(TriedCave.Dt, null);
         Assert.That(rope.length, Is.EqualTo(5f));
-        rope.Takes(1, 4.5f, new Vector3(0f, 4.5f, 0f), Vector3.zero, CaveHall.Dt);
-        for (int i = 0; i < 120; i++) rope.Step(CaveHall.Dt, null);
+        rope.Takes(1, 4.5f, new Vector3(0f, 4.5f, 0f), Vector3.zero, TriedCave.Dt);
+        for (int i = 0; i < 120; i++) rope.Step(TriedCave.Dt, null);
         Assert.That(rope.length, Is.EqualTo(5f + 2f * CaveRope.Runs).Within(0.02f));
         Assert.That(rope.loads[0].at.y, Is.LessThan(5.6f));
     }
@@ -130,7 +130,7 @@ public sealed class CaveRopeTests
         Assert.That(rope.length, Is.EqualTo(2f));
         rope.Lets(20f);
         Assert.That(rope.length, Is.EqualTo(7f));
-        rope.Takes(0, 5f, new Vector3(0f, 4f, 0f), Vector3.zero, CaveHall.Dt);
+        rope.Takes(0, 5f, new Vector3(0f, 4f, 0f), Vector3.zero, TriedCave.Dt);
         rope.Lets(-5f);
         Assert.That(rope.length, Is.EqualTo(5.3f).Within(1e-4f));
     }

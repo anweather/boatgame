@@ -9,21 +9,21 @@ public sealed class CaveHandsTests
 {
     static readonly Vector3 Up = new Vector3(0f, 0.75f, 0.66f), Down = new Vector3(0f, -0.8f, 0.6f);
 
-    static CaveHall.One AtTheWall(CaveHall hall, CaveBodyNumbers n = null) => new(hall, new Vector3(0.4f, 0f, 0.55f), 0, n) { look = Up };
+    static TriedCave.One AtTheWall(TriedCave hall, CaveBodyNumbers n = null) => new(hall, new Vector3(0.4f, 0f, 0.55f), 0, n) { look = Up };
 
     [Test]
     public void LookingUpWithBothHandsClosedIsUpAndOverTheEdge()
     {
-        var one = AtTheWall(CaveHall.Shelf());
+        var one = AtTheWall(TriedCave.Shelf());
         float took = one.Until(() => one.body.stands && one.body.at.y > 3.9f, true, true);
-        Assert.That(one.body.at.y, Is.EqualTo(CaveHall.High).Within(0.05f), $"at {one.body.at}, hands {one.hands.left.at} {one.hands.right.at}");
+        Assert.That(one.body.at.y, Is.EqualTo(TriedCave.High).Within(0.05f), $"at {one.body.at}, hands {one.hands.left.at} {one.hands.right.at}");
         Assert.That(took, Is.InRange(3f, 10f));
     }
 
     [Test]
     public void OneHandAloneHoldsAndGoesNowhere()
     {
-        var one = AtTheWall(CaveHall.Shelf());
+        var one = AtTheWall(TriedCave.Shelf());
         one.Until(() => one.body.at.y > 1.2f, true, true);
         for (int i = 0; i < 90; i++) one.Step(true, false);
         float y = one.body.at.y;
@@ -36,7 +36,7 @@ public sealed class CaveHandsTests
     [Test]
     public void LookingDownIsClimbingDownAndEndsOnTheFeet()
     {
-        var one = AtTheWall(CaveHall.Shelf());
+        var one = AtTheWall(TriedCave.Shelf());
         one.Until(() => one.body.at.y > 2.2f, true, true);
         one.look = Down;
         float took = one.Until(() => !one.hands.climbs && one.body.stands, true, true);
@@ -47,7 +47,7 @@ public sealed class CaveHandsTests
     [Test]
     public void BothOpenIsFalling()
     {
-        var one = AtTheWall(CaveHall.Shelf());
+        var one = AtTheWall(TriedCave.Shelf());
         one.Until(() => one.body.at.y > 2f, true, true);
         float from = one.body.at.y;
         for (int i = 0; i < 120; i++) one.Step(false, false);
@@ -58,14 +58,14 @@ public sealed class CaveHandsTests
     [Test]
     public void FromTheEdgeOneLetsOneselfOverAndHasNearlyTwoMetresLessToFall()
     {
-        var hall = CaveHall.Shelf(9f);
-        var one = new CaveHall.One(hall, new Vector3(0.4f, CaveHall.High, 1.35f)) { look = new Vector3(0f, -0.9f, -0.45f) };
+        var hall = TriedCave.Shelf(9f);
+        var one = new TriedCave.One(hall, new Vector3(0.4f, TriedCave.High, 1.35f)) { look = new Vector3(0f, -0.9f, -0.45f) };
         for (int i = 0; i < 120; i++) one.Step(false, false, Vector3.back);
-        Assert.That(one.body.at.y, Is.EqualTo(CaveHall.High).Within(0.01f), "walked off by itself");
+        Assert.That(one.body.at.y, Is.EqualTo(TriedCave.High).Within(0.01f), "walked off by itself");
         float took = one.Until(() => one.hands.climbs && !one.body.Going, true, true, 6f);
         Assert.That(one.hands.climbs, Is.True, $"at {one.body.at}, hands {one.hands.left.closed} {one.hands.right.closed}");
         for (int i = 0; i < 90; i++) one.Step(true, true);
-        Assert.That(one.body.at.y, Is.EqualTo(CaveHall.High - CaveHands.Hung).Within(0.15f));
+        Assert.That(one.body.at.y, Is.EqualTo(TriedCave.High - CaveHands.Hung).Within(0.15f));
         for (int i = 0; i < 90; i++) one.Step(false, false);
         Assert.That(one.body.at.y, Is.EqualTo(0f).Within(0.01f));
         Assert.That(one.longest, Is.InRange(1.8f, 2.4f));
@@ -74,7 +74,7 @@ public sealed class CaveHandsTests
     [Test]
     public void LookingAlongALedgeIsGoingAlongIt()
     {
-        var one = AtTheWall(CaveHall.Shelf());
+        var one = AtTheWall(TriedCave.Shelf());
         one.Until(() => one.body.at.y > 1.2f, true, true);
         one.look = new Vector3(0.9f, 0f, 0.4f);
         one.Until(() => one.body.at.x > 1.9f, true, true, 12f);
@@ -85,12 +85,12 @@ public sealed class CaveHandsTests
     [Test]
     public void WithATorchInOneHandTheOtherGoesUpAloneAndSlower()
     {
-        var free = AtTheWall(CaveHall.Shelf());
+        var free = AtTheWall(TriedCave.Shelf());
         float quick = free.Until(() => free.body.stands && free.body.at.y > 3.9f, true, true);
-        var one = AtTheWall(CaveHall.Shelf());
+        var one = AtTheWall(TriedCave.Shelf());
         one.hands.torchHand = 1;
         float slow = one.Until(() => one.body.stands && one.body.at.y > 3.9f, true, false);
-        Assert.That(one.body.at.y, Is.EqualTo(CaveHall.High).Within(0.05f), $"at {one.body.at}");
+        Assert.That(one.body.at.y, Is.EqualTo(TriedCave.High).Within(0.05f), $"at {one.body.at}");
         Assert.That(one.hands.teeth, Is.False);
         Assert.That(slow, Is.InRange(quick * 1.4f, quick * 3.5f));
         TestContext.Out.WriteLine($"{quick:0.0} s with both hands, {slow:0.0} s with a torch in one");
@@ -99,7 +99,7 @@ public sealed class CaveHandsTests
     [Test]
     public void TheTorchsOwnHandClosedPutsTheTorchBetweenTheTeethUntilOneStands()
     {
-        var one = AtTheWall(CaveHall.Shelf());
+        var one = AtTheWall(TriedCave.Shelf());
         one.hands.torchHand = 1;
         one.Until(() => one.body.at.y > 1f, true, true);
         Assert.That(one.hands.teeth, Is.True);
@@ -111,7 +111,7 @@ public sealed class CaveHandsTests
     [Test]
     public void AFriendsHandBringsOneUpWhereNothingElseCouldBeReached()
     {
-        var hall = CaveHall.Shelf(9f);
+        var hall = TriedCave.Shelf(9f);
         hall.grips.Clear();
         hall.Block(Vector3.zero, Vector3.zero);
         var palm = new CaveGrip(CaveGrip.Kind.Palm, new Vector3(0.4f, 2.25f, 0.9f), new Vector3(0.4f, 2.25f, 0.9f), Vector3.back);
@@ -122,16 +122,16 @@ public sealed class CaveHandsTests
         for (int i = 0; i < 600 && one.body.at.y < 3.9f; i++)
         {
             one.Step(true, true);
-            if (one.hands.climbs && palm.a.y < 3.95f) palm.a = palm.b = palm.a + Vector3.up * (0.5f * CaveHall.Dt);
+            if (one.hands.climbs && palm.a.y < 3.95f) palm.a = palm.b = palm.a + Vector3.up * (0.5f * TriedCave.Dt);
         }
         for (int i = 0; i < 60; i++) one.Step(false, false);
-        Assert.That(one.body.at.y, Is.EqualTo(CaveHall.High).Within(0.05f), $"at {one.body.at}");
+        Assert.That(one.body.at.y, Is.EqualTo(TriedCave.High).Within(0.05f), $"at {one.body.at}");
     }
 
     [Test]
     public void HandsThatTireSayItLongBeforeTheySlipAndRestOnTheFeet()
     {
-        var one = AtTheWall(CaveHall.Shelf(), new CaveBodyNumbers { tires = true });
+        var one = AtTheWall(TriedCave.Shelf(), new CaveBodyNumbers { tires = true });
         one.Until(() => one.body.at.y > 1.5f, true, true);
         one.look = Vector3.forward;
         float trembles = one.Until(() => one.hands.Trembling > 0f, true, true, 200f), slips = one.Until(() => !one.hands.left.closed || !one.hands.right.closed, true, true, 200f);
@@ -146,7 +146,7 @@ public sealed class CaveHandsTests
     [Test]
     public void HandsThatLastForEverHoldForEver()
     {
-        var one = AtTheWall(CaveHall.Shelf());
+        var one = AtTheWall(TriedCave.Shelf());
         one.Until(() => one.body.at.y > 1.5f, true, true);
         one.look = Vector3.forward;
         for (int i = 0; i < 60 * 300; i++) one.Step(true, false);
@@ -159,10 +159,10 @@ public sealed class CaveHandsTests
         var faults = new ConcurrentBag<string>();
         Parallel.For(0, 30, seed =>
         {
-            var hall = CaveHall.Shelf(0.45f, (CaveGrip.Kind)(seed % 3));
-            hall.ropes.Add(new CaveRope(new Vector3(-2f, CaveHall.High + 0.1f, 3f), new Vector3(-2f, CaveHall.High + 0.05f, 0.9f), true, 6f, seed % 2 == 0));
+            var hall = TriedCave.Shelf(0.45f, (CaveGrip.Kind)(seed % 3));
+            hall.ropes.Add(new CaveRope(new Vector3(-2f, TriedCave.High + 0.1f, 3f), new Vector3(-2f, TriedCave.High + 0.05f, 0.9f), true, 6f, seed % 2 == 0));
             hall.ropes.Add(new CaveRope(new Vector3(0f, 9f, -2f), Vector3.zero, false, 8f, seed % 2 == 1));
-            var one = new CaveHall.One(hall, new Vector3(-1.5f + seed % 3, 0f, 0.3f));
+            var one = new TriedCave.One(hall, new Vector3(-1.5f + seed % 3, 0f, 0.3f));
             var r = new System.Random(seed);
             bool l = false, h = false, leaps = false;
             var wish = Vector3.zero;
@@ -178,9 +178,9 @@ public sealed class CaveHandsTests
                     if (seed % 5 == 4) one.hands.torchHand = 1;
                 }
                 var was = one.body.Chest;
-                foreach (var rope in hall.ropes) rope.Step(CaveHall.Dt, hall.skin);
-                one.hands.Step(CaveHall.Dt, l, h, one.look, wish);
-                if (!one.hands.climbs) one.body.Step(CaveHall.Dt, wish, false, leaps);
+                foreach (var rope in hall.ropes) rope.Step(TriedCave.Dt, hall.skin);
+                one.hands.Step(TriedCave.Dt, l, h, one.look, wish);
+                if (!one.hands.climbs) one.body.Step(TriedCave.Dt, wish, false, leaps);
                 var b = one.body;
                 string at = $"seed {seed}, second {i / 60f:0.0}, at {b.at}, tall {b.tall:0.00}, climbs {one.hands.climbs}";
                 if (!float.IsFinite(b.at.x + b.at.y + b.at.z + b.eyes)) faults.Add($"{at}: no number");

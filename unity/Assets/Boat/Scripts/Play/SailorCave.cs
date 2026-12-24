@@ -14,21 +14,21 @@ public partial class Sailor
     {
         OffBoat();
         float dt = GameClock.StepAtMost(0.05f);
-        var place = DarkWalk.In(at);
-        if (inCave == null || caveOf != DarkWalk.Rock || (inCave.at - place).sqrMagnitude > CaveMovedAway * CaveMovedAway)
+        var place = DarkWalk.Now.In(at);
+        if (inCave == null || caveOf != DarkWalk.Now.shape || (inCave.at - place).sqrMagnitude > CaveMovedAway * CaveMovedAway)
         {
-            inCave = new PassageBody(DarkWalk.Rock, place) { high = Mathf.Clamp(standHeight - lowered + PassageBody.EyeUnder, PassageBody.Least, PassageBody.Tall), breath = Breath * PassageBody.Breath };
-            caveOf = DarkWalk.Rock;
+            inCave = new PassageBody(DarkWalk.Now.shape, place) { high = Mathf.Clamp(standHeight - lowered + PassageBody.EyeUnder, PassageBody.Least, PassageBody.Tall), breath = Breath * PassageBody.Breath };
+            caveOf = DarkWalk.Now.shape;
         }
         inCave.torch = Holding[0] == null && Holding[1] == null && Carrying > 0;
         bool was = inCave.swims;
-        inCave.Step(dt, new BodyAsks { yaw = (yaw - DarkWalk.Turned) * Mathf.Deg2Rad, pitch = -pitch * Mathf.Deg2Rad, ahead = move.y, side = move.x, jump = jumped, left = held[0], right = held[1] });
-        at = DarkWalk.Out(inCave.at);
+        inCave.Step(dt, new BodyAsks { yaw = (yaw - WaysHere.Turned) * Mathf.Deg2Rad, pitch = -pitch * Mathf.Deg2Rad, ahead = move.y, side = move.x, jump = jumped, left = held[0], right = held[1] });
+        at = DarkWalk.Now.Out(inCave.at);
         own.lowered = standHeight - (inCave.high - PassageBody.EyeUnder);
         Swimming = inCave.swims;
         InAir = !inCave.grounded && !inCave.swims && inCave.holds == null;
         Breath = inCave.breath / PassageBody.Breath;
-        Under = inCave.under ? Mathf.Max(0.06f, DarkWalk.Rock.WaterAt(inCave.at.x, inCave.Eye - 0.2f, inCave.at.z) - inCave.Eye) : 0f;
+        Under = inCave.under ? Mathf.Max(0.06f, DarkWalk.Now.shape.WaterAt(inCave.at.x, inCave.Eye - 0.2f, inCave.at.z) - inCave.Eye) : 0f;
         if (Swimming && !was && theSea.Here) Wake.Splash(at + Vector3.up * inCave.high, 0.4f, 0.2f);
         rise = 0f;
         fly = Vector3.zero;

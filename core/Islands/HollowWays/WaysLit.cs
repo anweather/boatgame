@@ -92,6 +92,16 @@ public static class WaysLit
         told($"the box of {kept.box.across} x {kept.box.up} x {kept.box.deep} cells");
     }
 
+    public static void Sees(HollowWays ways, WaysKept kept)
+    {
+        List<Vector3> at = new(), way = new(), white = new();
+        var (_, tris, piece) = Solid(kept);
+        foreach (var p in kept.rock) foreach (var c in p.near.at) at.Add(c + p.foot);
+        Beds(kept, at, way, white, new List<int>());
+        Shut(at, way, white, new List<int>());
+        kept.seen = Seen(ways, kept, at.ToArray(), tris.ToArray(), piece, piece.Count + kept.rock.Sum(p => p.bed.tris.Length / 3));
+    }
+
     static bool InRock(HollowWays ways, Vector3 p)
     {
         p = HollowWays.ToWays(p);

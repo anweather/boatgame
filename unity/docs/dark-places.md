@@ -80,3 +80,44 @@ Start with `node tools/make/compile.mjs`, then a build by `node tools/make/build
 10. **The beam** has no place in the game yet. Give one to try it: `DarkPlaces.Give` with a `SunBeam`.
 
 Numbers to set by eye: `EyeOpens.Most`, `OpensIn` and `ClosesIn`; `DarkPlacesShown.DustThick` and `DustDrifts`.
+
+## The two ways in (`-hollow-ways`, off; brief 372)
+
+The way in on foot and the black river, standing round the city in the cave, which this switch stands up too. **Never seen in Unity.** What they look like beside their pages, what they cost and how they were tried: `docs/design/studies/hollow-ways-in-the-game/README.md`.
+
+| | Where |
+|---|---|
+| Made and lit once, with the build | `core/Islands/HollowWays/` (`hollow-ways-keep`, 70 s) into `Towns/hollow-ways.town` |
+| Laid, a cube at a time | `City/Game/Hollow/WaysInWorld`, `WaysLaid`, `WaysKept`; the city's rock opened at the two mouths by `CityOpened` |
+| What is drawn | only what the eye's place can see (`WaysSeen`); black behind it all, so nothing missing is ever sky |
+| Rock and water | `City/Game/Shaders/CaveRock.shader`, `CaveStone.hlsl`, `BlackWater.shader`; patterns made by `CavePatterns` as the game starts |
+| The body | `Play/SailorCave.cs`: the page's rules on the game's shapes |
+| The raft | the sea answers with the river (`World/CavesHere`), the hull asks as ever |
+
+### For the builder with Unity
+
+After `node tools/make/build.mjs`, one command makes both files, the first time in some ten minutes, and a folder with a file to double-click:
+
+```sh
+node tools/make/hollow.mjs --ways play <folder>      # begins in the sea cave
+node tools/make/hollow.mjs --river play <folder>     # begins on the raft in the cove
+node tools/make/hollow.mjs --ways see <folder>       # a picture and the frame's time at the ten eyes
+```
+
+In play, the menu's Debug page goes to either beginning. The log's `HOLLOW WAYS` lines say how long the reading and the laying took and the longest step.
+
+| Eye | Look for |
+|---|---|
+| 1 the sea cave | It is as light as a cave with the day behind one. Walk on into the water: one goes under by oneself and comes up behind the rock |
+| 2 the canyon | The torch's one shadow: soft, no crawling. The wall by one's hand is not burnt white |
+| 3 the squeeze | One gets through without turning the mouse. The camera never looks into the rock |
+| 4 the crawl | One goes down on one's belly by oneself, and up again after |
+| 5 the black hall | The roof is not to be seen. The dearest place: its frame time |
+| 6 the glow | Is there a seam where the ways' rock meets the city's? A hitch as the city comes into sight? |
+| 7 the cove | The raft floats still, 60 m over the sea, and does not jump. Two free hands on the mast take it down |
+| 8 the low roof | One lies down on the raft. Press a hand on the roof: she goes on. Does her cabin or a post jam? |
+| 9 the race | She knocks on rock and comes off it. Nobody is thrown through a wall |
+| 10 the arch | The lamps, all at once, and the city mirrored |
+
+**Stand-ins:** the sea past the cove's mouth is a flat sheet; a mast laid down looks broken; the raft has no pole and no lamp of its own, so carry a torch; a friend is not seen to crawl.
+**Not tried anywhere:** a raft with a cabin or stores under the low roof, two players, a save made in there, and which of the game's sounds of wind and sea are still heard inside.

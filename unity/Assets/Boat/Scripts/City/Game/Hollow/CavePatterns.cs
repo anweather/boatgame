@@ -122,6 +122,25 @@ public static class CavePatterns
         return all;
     }
 
+    public static Color32[][] Halved(Color32[] whole)
+    {
+        var all = new System.Collections.Generic.List<Color32[]> { whole };
+        for (int size = (int)Mathf.Sqrt(whole.Length) / 2; size >= 1; size /= 2)
+        {
+            var from = all[all.Count - 1];
+            var to = new Color32[size * size];
+            for (int j = 0; j < size; j++)
+                for (int i = 0; i < size; i++)
+                {
+                    int o = (j * 2 * size + i) * 2;
+                    Color32 a = from[o], b = from[o + 1], c = from[o + size * 2], d = from[o + size * 2 + 1];
+                    to[j * size + i] = new Color32((byte)((a.r + b.r + c.r + d.r + 2) / 4), (byte)((a.g + b.g + c.g + d.g + 2) / 4), (byte)((a.b + b.b + c.b + d.b + 2) / 4), (byte)((a.a + b.a + c.a + d.a + 2) / 4));
+                }
+            all.Add(to);
+        }
+        return all.ToArray();
+    }
+
     public static Vector4[] Beds(int seed)
     {
         var all = new Vector4[BedRows];

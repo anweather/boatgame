@@ -19,9 +19,9 @@ public sealed class HollowWays
         whole = new PassageRock(BlackRiver.Make());
         run = new RiverRun(whole, BlackRiver.Rivers);
         var net = BlackRiver.Make();
-        net.halls.RemoveAll(h => System.Array.IndexOf(TheHalls, h.name) >= 0);
-        net.passages.RemoveAll(p => System.Array.IndexOf(TheHalls, p.name) >= 0);
-        net.stones.RemoveAll(s => s.at.x > 338f);
+        for (int i = net.halls.Count - 1; i >= 0; i--) if (System.Array.IndexOf(TheHalls, net.halls[i].name) >= 0) net.halls.RemoveAt(i);
+        for (int i = net.passages.Count - 1; i >= 0; i--) if (System.Array.IndexOf(TheHalls, net.passages[i].name) >= 0) net.passages.RemoveAt(i);
+        for (int i = net.stones.Count - 1; i >= 0; i--) if (net.stones[i].at.x > 338f) net.stones.RemoveAt(i);
         rock = new PassageRock(net);
     }
 

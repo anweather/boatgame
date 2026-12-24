@@ -25,7 +25,7 @@ public static class WaysTryTool
             var kept = WaysKept.Read(args[2], () => clock.Elapsed.TotalSeconds);
             var shut = new WaysShut(new HollowWays(), kept, 600, 1500);
             Console.WriteLine($"{clock.Elapsed.TotalSeconds:0.0} s  {shut.looks} looks, {shut.holes} through a hole, {shut.unseen} at rock that is not shown");
-            foreach (var (from, way) in shut.where.Where((_, i) => i % 12 == 0)) Console.WriteLine($"  from {from} toward {way}");
+            foreach (var (from, way) in shut.where.Where((_, i) => i % 12 == 0).Concat(shut.fell)) Console.WriteLine($"  from {from} toward {way}");
             return shut.holes == 0 ? 0 : 1;
         }
         var ways = new HollowWays();

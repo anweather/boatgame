@@ -33,16 +33,21 @@ public sealed class PassageShape : ICaveRock
             if (size < 1e-9f) continue;
             face /= size;
             faces[t / 3] = new Vector4(face.x, face.y, face.z, Vector3.Dot(face, a));
-            for (int k = Of(from.z, low.z); k <= Of(to.z, low.z); k++)
-                for (int j = Of(from.y, low.y); j <= Of(to.y, low.y); j++)
-                    for (int i = Of(from.x, low.x); i <= Of(to.x, low.x); i++)
-                    {
-                        long key = Key(i, j, k);
-                        if (!lists.TryGetValue(key, out var list)) lists[key] = list = new List<int>();
-                        list.Add(t);
-                    }
+            Sorted(lists, t, from, to);
         }
         foreach (var (key, list) in lists) boxes[key] = list.ToArray();
+    }
+
+    void Sorted(Dictionary<long, List<int>> lists, int t, Vector3 from, Vector3 to)
+    {
+        int i0 = Of(from.x, low.x), i1 = Of(to.x, low.x), j0 = Of(from.y, low.y), j1 = Of(to.y, low.y), across = i1 - i0 + 1, up = j1 - j0 + 1;
+        for (int k = Of(from.z, low.z); k <= Of(to.z, low.z); k++)
+            for (int n = 0; n < across * up; n++)
+            {
+                long key = Key(i0 + n % across, j0 + n / across, k);
+                if (!lists.TryGetValue(key, out var list)) lists[key] = list = new List<int>();
+                list.Add(t);
+            }
     }
 
     public PassageNet Net => water.net;

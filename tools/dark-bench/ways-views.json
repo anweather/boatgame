@@ -8,5 +8,5 @@
   { "name": "07-the-cove", "title": "The cove that drinks", "raft": [-80, -95, 88], "on": [0.3, -1], "yaw": 90, "pitch": -2, "torch": "raft", "hour": 10, "page": "river:02" },
   { "name": "08-the-low-roof", "title": "Under the low roof, lying down", "raft": [60, -115.6, 75], "on": [0, -1.2], "yaw": 74, "pitch": 6, "high": 0.5, "torch": "raft", "page": "river:07" },
   { "name": "09-the-race", "title": "The race", "raft": [186, -101.8, 100], "on": [0, -1.2], "yaw": 108, "pitch": -7, "torch": "raft", "page": "river:12" },
-  { "name": "10-behind-the-pillar", "title": "Out of the dark, past the pillar", "raft": [322, -41, 62], "on": [0, -0.8], "yaw": 62, "pitch": 3, "torch": "raft", "page": "river:16" }
+  { "name": "10-behind-the-pillar", "title": "Out of the dark, past the pillar", "raft": [311, -48, 57], "on": [0, -0.8], "yaw": 58, "pitch": 5, "torch": "raft", "page": "river:16" }
 ] }

@@ -20,7 +20,7 @@ public sealed class WaysFloated
     public WaysFloated(HollowWays ways, ICaveRock shape, Vector3 at, float yaw)
     {
         this.shape = shape;
-        here = new WaysHere(ways, Vector3.zero, () => time);
+        here = new WaysHere(ways, Vector3.zero, () => time, shape);
         CavesHere.Give(here);
         var waves = new SeaWaves();
         var weather = SeaWeather.Default;

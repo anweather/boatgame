@@ -13,7 +13,7 @@ Shader "Boat/Cave Rock"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-        #include "Air.hlsl"
+        #include "../../../Air/Shaders/Air.hlsl"
 
         float3 CaveWay(float4 way) { return normalize(way.xyz * 2.0 - 1.0 + float3(0.0, 1e-5, 0.0)); }
         ENDHLSL
@@ -31,9 +31,9 @@ Shader "Boat/Cave Rock"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #define DARK_PLACES
-            #include "../../World/Shaders/FireLight.hlsl"
+            #include "../../../World/Shaders/FireLight.hlsl"
             #define DARK_HAND_SHADOW FireLightShadow
-            #include "DarkPlaces.hlsl"
+            #include "../../../Air/Shaders/DarkPlaces.hlsl"
             #include "CaveStone.hlsl"
 
             struct Attributes
@@ -80,7 +80,8 @@ Shader "Boat/Cave Rock"
                 DarkHere dark = DarkOf(input.darkLight, input.darkFrom, p, n, stone.bent, light.color, 0.0);
                 half open = input.look.b;
                 half3 day = light.color * (saturate(dot(stone.bent, light.direction)) * light.shadowAttenuation * smoothstep(0.02, 0.25, dark.sky)) + SampleSH(stone.bent) * dark.sky;
-                half3 lit = (day + dark.lamps) * (0.45 + 0.55 * open), shine = (SampleSH(reflect(-view, stone.film)) * dark.sky + dark.lamps * 0.5) * (0.03 + 0.35 * pow(1.0 - saturate(dot(view, stone.film)), 4.0));
+                half3 lit = (day + dark.lamps) * (0.45 + 0.55 * open);
+                half3 shine = (SampleSH(reflect(-view, stone.film)) * dark.sky + dark.lamps * 0.5) * (0.03 + 0.35 * pow(1.0 - saturate(dot(view, stone.film)), 4.0));
                 int many = min((int)_HandLamps, 8);
                 [loop] for (int i = 0; i < many; i++)
                 {

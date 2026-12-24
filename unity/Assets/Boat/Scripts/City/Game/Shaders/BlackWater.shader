@@ -23,8 +23,8 @@ Shader "Boat/Black Water"
             #define DARK_PLACES
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            #include "Air.hlsl"
-            #include "DarkPlaces.hlsl"
+            #include "../../../Air/Shaders/Air.hlsl"
+            #include "../../../Air/Shaders/DarkPlaces.hlsl"
             #include "CaveStone.hlsl"
 
             static const half3 BlackDeep = half3(0.012, 0.02, 0.019), BlackWall = half3(0.055, 0.056, 0.056), BlackFoam = half3(0.62, 0.64, 0.62);

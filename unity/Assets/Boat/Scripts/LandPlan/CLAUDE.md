@@ -64,10 +64,13 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   propped (`KeptRound.propped`); a tree over one lets go, and `CliffTrees.Now` says it stands lower or is `Gone`. One fineness asks the next, so
   nothing in `CliffHold` may hold a thread's scratch array while it asks for rock. Proof: `core/Tests.Landplan/NoStoneInTheAirTests` (seed 1
   plain, 2 to 20 long), `RockHoldTests`; numbers and pictures `core/Experiments/E1660Stands`.
-- **The way in to the city in the cave** (brief 314, not in the game): `Hollow/`, a cave as a net of passages worn into rock (`PassageNet`, `PassageRock`, `HollowWayIn`), a simple body in it (`PassageBody`); its page runs the same files.
+- **The way in to the city in the cave** (brief 314; in the game behind `-hollow-ways`, below): `Hollow/`, a cave as a net of passages worn into rock (`PassageNet`, `PassageRock`, `HollowWayIn`), a simple body in it (`PassageBody`); its page runs the same files.
   Keep them turnable (`docs/work/one-set-of-rules.md`). `../../../../../docs/design/studies/hollow-way-in/README.md`.
-- **The black river** (brief 333, not in the game): `Hollow/BlackRiver` lays a river into the way in's rock; `RiverRun` is its current, `RiverRaft` the raft on it, `RiverCrew` the hands, `RiverPilot` a crew that knows the way. **Gotchas:** a passage with `flow` is
+- **The black river** (brief 333; in the game behind `-hollow-ways`, below): `Hollow/BlackRiver` lays a river into the way in's rock; `RiverRun` is its current, `RiverRaft` the raft on it, `RiverCrew` the hands, `RiverPilot` a crew that knows the way. **Gotchas:** a passage with `flow` is
   a river, its points' `deep` the water over their floor; a hall with `skyFrom` is open above and to the west. `../../../../../docs/design/studies/black-river/README.md`.
+- **The two ways in the game** (brief 372, `-hollow-ways`, off): `Hollow/HollowWays` joins their rock to the city's and turns the ways' metres into the hall's; `ICaveRock` is what a body asks of rock, answered by the sums (`PassageRock`) or by the triangles the game collides with (`PassageShape`);
+  `WaysHere` is their water and air for the sea and the wind (`World/CavesHere`), `RiverHands` a bare hand and the mast against rock, `DarkWalk` where the sailor goes by the cave's rules (`Play/SailorCave.cs`). What the river wears (`WornPassage.flow`, `CaveHall.river`) and what the way in wears are different sums in one `PassageRock`: change one and the other's page stays as it is.
+  Laid by `City/Game/Hollow/Ways*.cs`. `unity/docs/dark-places.md`, "The two ways in"; `docs/design/studies/hollow-ways-in-the-game/README.md`.
 - **The worn gorge** (#203, behind `-worn-gorges`, off): `Gorge/`, a rock worked out as it is asked for and streamed as the cliffs are (`GorgeRock`, `IBrokenRock`); the bridge's rule
   `RopeBridge`. `GorgeWornTests` walks it from the sea to the bridge. **Gotchas:** only + - x / and roots in `GorgeSolid`; the deep pool lies under the bridge (`LowerHalf`), or who falls lands on
   stones; `Drawn` is the old cut's ground. `../../../../../docs/design/studies/worn-gorge/README.md`.

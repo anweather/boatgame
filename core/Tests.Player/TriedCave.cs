@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A bare hall of blocks for the tests of hands and ropes in a cave: a floor, walls round it, and a shelf four metres up with holds on its face; and one who is moved about in it.
-public sealed class CaveHall
+public sealed class TriedCave
 {
     public const float Dt = 1f / 60f, High = 4f;
     readonly List<float> all = new();
@@ -23,9 +23,9 @@ public sealed class CaveHall
             }
     }
 
-    public static CaveHall Shelf(float every = 0.45f, CaveGrip.Kind kind = CaveGrip.Kind.Ledge)
+    public static TriedCave Shelf(float every = 0.45f, CaveGrip.Kind kind = CaveGrip.Kind.Ledge)
     {
-        var h = new CaveHall();
+        var h = new TriedCave();
         h.Block(new Vector3(-6f, -1f, -6f), new Vector3(6f, 0f, 6f));
         h.Block(new Vector3(-6f, 0f, 1f), new Vector3(6f, High, 6f));
         h.Block(new Vector3(-7f, 0f, -6f), new Vector3(-6f, 9f, 6f));
@@ -41,13 +41,13 @@ public sealed class CaveHall
 
     public sealed class One
     {
-        public CaveHall hall;
+        public TriedCave hall;
         public CaveBody body;
         public CaveHands hands;
         public Vector3 look = Vector3.forward;
         public float highest, longest;
 
-        public One(CaveHall hall, Vector3 at, int who = 0, CaveBodyNumbers n = null)
+        public One(TriedCave hall, Vector3 at, int who = 0, CaveBodyNumbers n = null)
         {
             this.hall = hall;
             n ??= new CaveBodyNumbers();

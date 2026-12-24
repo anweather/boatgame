@@ -33,7 +33,7 @@ public sealed class RiverCrew
     public RiverDoes does;
     public Vector3 on, tip, hold;
     public float yaw, pitch, high = PassageBody.Tall, beat, roof = 9f, reached;
-    public bool polesFree = true, paddleFree = true, ropeFree = true, seesHorn;
+    public bool polesFree = true, paddleFree = true, ropeFree = true;
     public int taken;
     bool wasLeft, wasRight, fell, onLine;
 

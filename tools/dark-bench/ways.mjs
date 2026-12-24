@@ -9,8 +9,8 @@ import { step } from './bench.mjs';
 import { bloomed, cityPasses, compiled, dark, floats, toned } from './hollow.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), boat = join(root, 'unity/Assets/Boat'), scripts = join(boat, 'Scripts'), build = join(here, 'build'), out = join(build, 'spv-hollow');
-const Diagonal = Math.SQRT1_2, Eye = 1.6, Torch = { colour: [1, 0.56, 0.22].map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)), strong: 1.6 * 0.82, reach: 22 * Math.sqrt(0.45) };
-const passes = [...cityPasses.filter(([n]) => n !== 'beam'), ['cave', 'Air/Shaders/CaveRock.shader', [], dark], ['water', 'Air/Shaders/BlackWater.shader', [], dark]];
+const Diagonal = Math.SQRT1_2, Eye = 1.6, Torch = { colour: [1, 0.56, 0.22], strong: 1.6 * 0.82, reach: 22 * Math.sqrt(0.45) };
+const passes = [...cityPasses.filter(([n]) => n !== 'beam'), ['cave', 'City/Game/Shaders/CaveRock.shader', [], dark], ['water', 'City/Game/Shaders/BlackWater.shader', [], dark]];
 export const toHall = ([x, y, z]) => [-108 + (x - 309.5 - (z - 50)) * Diagonal, y, -58 + (x - 309.5 + (z - 50)) * Diagonal];
 const levels = [[-150, 4], [-60, 3.95], [20, 3.6], [60, 3.56], [130, 3.25], [161, 3.1], [168, 3], [176, 2.65], [184, 2.25], [192, 1.85], [208, 1.05], [223, 0.5], [262, 0.42], [299, 0.18], [334, 0.02], [500, 0.02]];
 const level = (x) => { const k = levels.findIndex(([at]) => at > x), [a, b] = [levels[k - 1], levels[k]]; return a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]); };
