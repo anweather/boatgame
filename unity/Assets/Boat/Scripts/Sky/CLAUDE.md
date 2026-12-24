@@ -106,6 +106,8 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   of it where you are shifts the whole sky; the drift is wrapped at the clouds' map (120 km), so every noise's size
   must divide 120 km (the weather's slow noise is 24 km). Higher up a cloud stands downwind of its base, up to 2.5 km
   at the top of the sky.
+- **No shade from a light that gives none (#1647):** with the sun under the line and no moon `Sky` puts the sun's shadows out (`SunsDisc.Shades`),
+  so its four squares are not drawn; they come back with the first light. The fires' own shadows are lights of their own and stay.
 - **Whole texels:** the regional weather's textures and the clouds' shadows' picture move with the camera a whole
   texel at a time, so nothing swims; the shadows' picture is traced every other frame.
 - **The eye adjusting (`Sky`):** as the horizon dims below its noon brightness everything is brightened, by the square

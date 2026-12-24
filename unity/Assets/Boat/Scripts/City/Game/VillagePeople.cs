@@ -577,7 +577,7 @@ public class VillagePeople : MonoBehaviour
             else if (levels[i] is CrowdLevel.Baked or CrowdLevel.Whole && drawn.Whole(i))
             {
                 shownBaked++;
-                drawn.Person(i, now[i], hat, !low || metres[i] < CrowdCost.LowShades);
+                drawn.Person(i, now[i], hat, metres[i] < (low ? CrowdCost.LowShades : CrowdCost.Shades));
                 if (now[i].act.thing != PersonThing.None && metres[i] < ThingsTo)
                 {
                     if (!laid.TryGetValue(i, out var pose)) laid[i] = pose = new PersonPose(people[i].frame);
