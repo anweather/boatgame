@@ -9,6 +9,7 @@ public interface IBrokenRock
     CliffPiece.Part Core(CliffKey key);
     IReadOnlyList<(CliffKey key, CliffSolid solid)> Standing();
     LooseStones Stones { get; }
+    IReadOnlyList<FreshScar> Scars { get; }
     bool Hole(int i, int j);
     bool InHole(float x, float z);
     bool Changed(float x, float z);
@@ -49,6 +50,8 @@ public sealed class IslandCliffs : IBrokenRock
 
     public LooseStones Stones => null;
 
+    public IReadOnlyList<FreshScar> Scars => cliffs.scars.all;
+
     public bool Hole(int i, int j) => cliffs.hole[j * (cliffs.n - 1) + i];
 
     public bool InHole(float x, float z) => cliffs.InHole(x, z);
@@ -63,6 +66,7 @@ public sealed class IslandCliffs : IBrokenRock
 
     public bool Seated(ref Vector3 at)
     {
+        if (cliffs.scars.Heaped(at.x, at.z) || cliffs.scars.Cut(at)) return false;
         if (!cliffs.InHole(at.x, at.z)) return true;
         float up = cliffs.TopAt(at.x, at.z), by = up - cliffs.Drawn(at.x, at.z);
         if (Mathf.Abs(by) < BrokenCliffs.ChangedBy) return true;

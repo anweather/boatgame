@@ -74,6 +74,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         return mesh;
     }
 
+    internal static Mesh StoneDrawn(CliffPiece.Part part) => MeshOf("Falling stone", new CliffPacked(part), -Vector3.one * 2f, Vector3.one * 2f);
+
     static void Triangles(Mesh mesh, ushort[] tris, int corners, Vector3 lo, Vector3 hi)
     {
         var bounds = new Bounds((lo + hi) * 0.5f, hi - lo + Vector3.one);

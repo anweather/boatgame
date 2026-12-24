@@ -111,7 +111,7 @@ public static class CliffHeadland
     public const int N = 101;
     public const float Step = 2f, Half = 100f;
 
-    static string Folder
+    public static string Folder
     {
         get
         {

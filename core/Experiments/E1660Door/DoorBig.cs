@@ -50,7 +50,22 @@ public sealed class DoorBig
         {
             for (int i = 0; i < Side; i++) now[j * Side + i] = Shaped(At(i, j), was[j * Side + i], rim[j * Side + i], kept[j * Side + i], sheer[j * Side + i]);
         });
+        Blunt();
         Rocks();
+    }
+
+    const int HornReach = 5;
+    const float HornFrom = 70f, HornLeft = 3f;
+
+    void Blunt()
+    {
+        var turned = Array.ConvertAll(now, h => 1000f - h);
+        var opened = Highest(Array.ConvertAll(Highest(turned, HornReach), h => 1000f - h), HornReach);
+        for (int k = 0; k < now.Length; k++)
+        {
+            var p = At(k % Side, k / Side);
+            if (opened[k] > HornFrom && !Arch(p) && !ByAStack(p)) now[k] = Mathf.Min(now[k], opened[k] + HornLeft);
+        }
     }
 
     public static Vector2 At(int i, int j) => new(i * Cell - Half, j * Cell - Half);

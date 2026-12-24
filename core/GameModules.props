@@ -65,6 +65,7 @@
     <GameModuleFile Include="$(Game)World/PlayerHarm.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/RuinSaved.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/SaveFolder.cs"                                  Module="world" />
+    <GameModuleFile Include="$(Game)World/ScarHeard.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/SharedRoles.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/SlowSun.cs"                                     Module="world" />
@@ -141,6 +142,7 @@
     <GameModuleFile Include="$(Game)LandPlan/ForestCliffs.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestRock.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestTrees.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/FreshScar.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GridRows.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundLayers.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundTiles.cs"                              Module="landplan" />
@@ -174,6 +176,7 @@
     <GameModuleFile Include="$(Game)LandPlan/LaidLand.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LandLook.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Laying.cs"                                   Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/LedgePlants.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LightSkin.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LineRuns.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LooseStones.cs"                              Module="landplan" />
@@ -211,6 +214,7 @@
     <GameModuleFile Include="$(Game)LandPlan/RockSettling.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockSkin.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockTree.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ScarFalls.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkinBed.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkyOpenness.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SortedLevels.cs"                             Module="landplan" />
@@ -1281,6 +1285,7 @@
     <GameModuleFile Include="$(Game)Meteor/MeteorRules.cs"                                Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/MeteorSpell.cs"                                Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/RingRise.cs"                                   Module="meteor" />
+    <GameModuleFile Include="$(Game)Meteor/ScarWatch.cs"                                  Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/StormsInPlay.cs"                               Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/StrikePatches.cs"                              Module="meteor" />
     <GameModuleFile Include="$(Game)City/Game/CapCast.cs"                                 Module="city" />
@@ -1379,6 +1384,7 @@
     <GameModuleFile Include="$(Game)Play/ViewClear.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Sound/AskedRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/BeastRecipes.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/CliffRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/DeedRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Echoes.cs"                                      Module="sound" />
     <GameModuleFile Include="$(Game)Sound/HumMade.cs"                                     Module="sound" />

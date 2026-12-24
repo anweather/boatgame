@@ -13,6 +13,7 @@ TEXTURE2D(_LandShadowFar);
 [[vk::binding(__COUNTER__ + 100)]] SamplerComparisonState sampler_LinearClampCompare;
 float4 _LandCorner;
 float4 _LandStone, _LandStoneDark;
+float4 _LandRockOld, _LandRockDark, _LandRockFresh, _LandRockSoft, _LandRockTurf;
 float4x4 _LandShadowNearMap, _LandShadowFarMap;
 float4 _LandShadowTexels;
 float4 _LandCasting;
@@ -165,7 +166,21 @@ float4 LandFrag(LandSeen i, bool front : SV_IsFrontFace) : SV_Target
         float mark = floor(i.flatMore.x), lies = saturate((i.more - mark) / 0.9);
         lies *= lies;
         float4 look = float4(fmod(mark, 4.0) / 3.0, fmod(floor(mark / 4.0), 8.0) / 7.0, fmod(floor(mark / 32.0), 2.0), mark > 127.5 ? 1.0 : mark > 63.5 ? 0.5 : 0.0);
-        BrokenRock rock = BrokenRockAt(local, n, look, lies, footprint);
+        BrokenRock rock;
+        [branch] if (kind > 9.5)
+        {
+            float bed = floor(mark / 128.0);
+            BrokenStone stone;
+            stone.old = _LandRockOld.rgb;
+            stone.dark = _LandRockDark.rgb;
+            stone.pale = _LandRockFresh.rgb;
+            stone.rust = _LandRockSoft.rgb;
+            stone.turfDeep = _LandRockTurf.rgb * 0.75;
+            stone.turfPale = _LandRockTurf.rgb * 1.3;
+            look = float4(fmod(mark, 16.0) / 15.0, fmod(floor(mark / 16.0), 8.0) / 7.0, bed == 2.0 ? 1.0 : 0.0, bed == 3.0 ? 1.0 : bed == 1.0 ? 0.5 : 0.0);
+            rock = BrokenRockOf(stone, local, n, look, lies, footprint);
+        }
+        else rock = BrokenRockAt(local, n, look, lies, footprint);
         float3 bent = normalize(n - (rock.bump - n * dot(rock.bump, n)));
         float seen = SunSeen(p, n), open = saturate(0.78 + 0.3 * n.y) * lerp(0.16, 1.05, lies);
         half3 bounce = sun * saturate(toSun.y + 0.12) * 0.13 * saturate(0.7 - n.y * 0.6);

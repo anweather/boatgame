@@ -21,11 +21,14 @@ public sealed class DoorBody : IRockBody
     readonly DoorCaves caves;
     readonly float[] lip;
     readonly HeldSum shore, arch;
-    readonly bool plain;
+    readonly bool plain, broad;
     readonly DoorHold hold;
+    readonly DoorScars scars;
 
-    public DoorBody(DoorField field, DoorHeaps heaps, DoorCaves caves, float[] lip, Vector2 from, bool plain = false, DoorHold hold = null)
+    public DoorBody(DoorField field, DoorHeaps heaps, DoorCaves caves, float[] lip, Vector2 from, bool plain = false, DoorHold hold = null, DoorScars scars = null, bool broad = false)
     {
+        this.scars = scars;
+        this.broad = broad;
         var corner = new Vector3(from.x - 33f, -18f, from.y - 33f);
         shore = new HeldSum(Shaped, corner);
         arch = new HeldSum(Archway, corner);
@@ -77,7 +80,8 @@ public sealed class DoorBody : IRockBody
         float free = Free(p);
         f = free > 0f ? bare + free * shore.At(p) : bare;
         if (c < 1f) f = Mathf.Lerp(Arched(p), f, c);
-        return Mathf.Max(f, caves.Hollow(p));
+        f = Mathf.Max(f, caves.Hollow(p));
+        return scars == null ? f : Mathf.Max(f, scars.Hollow(p, bare));
     }
 
     float Arched(Vector3 p) => field.Old(p) is var f && (f > 24f || f < -24f) ? f : f + arch.At(p);
@@ -252,6 +256,7 @@ public sealed class DoorBody : IRockBody
         float here = Cloth(p);
         if (here < -BigLump) return true;
         if (here > SmallLump) return false;
+        if (broad) return here < 0f;
         float free = Free(p), crumbles = Crumbles(p);
         if (here > 0f) return !plain && free > 0.6f && small.Own(1) > 0.9f - 0.12f * crumbles && Cloth(small.middle) < 0.45f;
         if (free < 0.05f) return true;
@@ -279,7 +284,7 @@ public sealed class DoorBody : IRockBody
         return r > 3f ? 0f : Mathf.Max(0f, -r) * 0.42f - 0.3f * Mathf.Clamp01((3f - r) * 0.5f);
     }
 
-    float Heap(Vector3 p) => heaps == null ? 99f : Mathf.Max((p.y - heaps.Level(p)) * 0.82f + Dips(p), p.y > 1f ? caves.Hollow(p) : -9f);
+    float Heap(Vector3 p) => heaps == null ? 99f : Mathf.Max((p.y - Mathf.Max(heaps.Level(p), scars == null ? -99f : scars.Heap(p.x, p.z))) * 0.82f + Dips(p), p.y > 1f ? caves.Hollow(p) : -9f);
 
     public bool Heaped(Vector3 p) => Heap(p) < 0.05f && !Stone(p);
 
@@ -382,8 +387,8 @@ public sealed class DoorBody : IRockBody
     public byte Look(Vector3 at, Vector3 n)
     {
         var into = at - n * 0.16f;
-        if (Heap(into) < 0.1f && !Stone(into)) return 128 | 3 << 2;
-        return 64 | 4 << 2;
+        if (Heap(into) < 0.1f && !Stone(into)) return (byte)(128 | 3 << 2 | (scars != null && scars.Heaped(into) ? 3 : 0));
+        return (byte)(64 | 4 << 2 | (scars != null && scars.Fresh(at + n * 0.2f) ? 3 : 0));
     }
 
     public IRockBody Rough => new RoughBody(this);

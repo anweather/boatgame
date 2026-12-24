@@ -21,7 +21,7 @@ public sealed class DoorLight
     readonly List<byte> looks = new();
     readonly List<byte[]> opens = new();
 
-    public DoorLight(IReadOnlyList<DoorPiece> pieces, IReadOnlyList<DoorPiece> plain, Action<string> say, Func<Vector3, bool> grounded = null)
+    public DoorLight(IReadOnlyList<DoorPiece> pieces, IReadOnlyList<DoorPiece> plain, IReadOnlyList<DoorPiece> broad, Action<string> say, Func<Vector3, bool> grounded = null)
     {
         this.grounded = grounded;
         foreach (var p in pieces)
@@ -43,7 +43,9 @@ public sealed class DoorLight
         feet = skin.Now();
         feetLook = Looked(feet.at, feet.tris, 1);
         skin = Joined(plain, CoastFar, say);
-        for (int k = 1; k < DoorRock.Errors.Length; k++) Taken(skin, k, say);
+        Taken(skin, 1, say);
+        skin = Joined(broad, CoastFar, say);
+        for (int k = 2; k < DoorRock.Errors.Length; k++) Taken(skin, k, say);
     }
 
     void Taken(LightSkin skin, int k, Action<string> say)
@@ -364,7 +366,7 @@ public sealed class DoorLight
         return cubes;
     }
 
-    public byte[] Packed(DoorBig big, IEnumerable<RockPiece> stones)
+    public byte[] Packed(DoorBig big, IEnumerable<RockPiece> stones, IReadOnlyList<FreshScar> scars)
     {
         using var all = new MemoryStream();
         using (var w = new BinaryWriter(all, System.Text.Encoding.UTF8, true))
@@ -432,6 +434,20 @@ public sealed class DoorLight
             {
                 bool rocky = big.rocky[k] > 2f;
                 w.Write(rocky || !DoorBig.ByAStack(DoorBig.At(k % DoorBig.Side, k / DoorBig.Side)) && Mathf.Abs(big.now[k] - big.was[k]) > 0.05f ? (ushort)(Mathf.Clamp(Mathf.RoundToInt((big.now[k] + 60f) * 64f), 1, 32767) << 1 | (rocky ? 1 : 0)) : (ushort)0);
+            }
+            w.Write((byte)scars.Count);
+            foreach (var f in scars)
+            {
+                w.Write(f.key);
+                foreach (var v in new[] { f.middle, f.foot, f.outward })
+                {
+                    w.Write(v.x);
+                    w.Write(v.y);
+                    w.Write(v.z);
+                }
+                w.Write(f.wide);
+                w.Write(f.tall);
+                w.Write(f.deep);
             }
         }
         using var small = new MemoryStream();

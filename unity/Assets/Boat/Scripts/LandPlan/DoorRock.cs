@@ -53,6 +53,7 @@ public sealed class DoorRock
     public Vector3[][] shapes;
     public int[][] shapeFaces;
     public DoorRockStone[] stones;
+    public readonly List<FreshScar> scars = new();
     public ushort[] ground;
     public const int GroundSide = 641;
 
@@ -138,6 +139,11 @@ public sealed class DoorRock
         }
         rock.ground = new ushort[GroundSide * GroundSide];
         for (int k = 0; k < rock.ground.Length; k++) rock.ground[k] = r.ReadUInt16();
+        for (int n = all.Position < all.Length ? r.ReadByte() : 0; n > 0; n--)
+        {
+            Vector3 Three() => new(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+            rock.scars.Add(new FreshScar(r.ReadInt32(), Three(), Three(), Three(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle()));
+        }
         return rock;
     }
 
