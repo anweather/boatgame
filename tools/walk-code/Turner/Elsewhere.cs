@@ -251,6 +251,7 @@ public sealed partial class Writer
                 case ("Resize", 2):
                     of = ((IArrayTypeSymbol)given[0].Type).ElementType;
                     return Twice(given[0]) ? Assign(given[0], $"$sized({Expression(given[0])}, {Said(1)}, {None()}, {(Plain(of) ? "false" : "true")})") : "null";
+                case ("Sort", 3) when Kind(of) is SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_Int32 && Kind(m.Parameters[1].Type) == SpecialType.System_Int32: return $"$sorts({Said(0)}, $less, null, {Said(1)}, {Said(2)})";
                 case ("Sort", 4) when Kind(of) is SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_Int32 && m.Parameters[1].Type is IArrayTypeSymbol: return $"$sorts({Said(0)}, $less, {Said(1)}, {Said(2)}, {Said(3)})";
             }
         else

@@ -279,6 +279,7 @@ public static class CommandLine
         new("-one-body", "player", "off: one's own body walks, jumps, swims and climbs by the game's numbers (on, by those felt out on the walking page: Play/BodyFelt)"),
         new("-people", "player", "on (D66); -not people: the players' bodies are the robot (a name after it, Ice-cutter: the first player is that person)"),
         new("-people-make-way", "people", "on (D66); -not people-make-way: townspeople walk through you (with -people the home village's, with -cap-town the caps')"),
+        new("-picture-grows", "menu", "on in the player's own folder alone: a machine that has never chosen its picture begins at two thirds of each side and lets it grow; with the switch a tool's run does so too"),
         new("-pso-started-again", "player", "off"),
         new("-quit-by-menu", "measure", "unset: no quit"),
         new("-sail-in", "city", "off"),

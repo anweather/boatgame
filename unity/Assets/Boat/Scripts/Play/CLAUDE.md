@@ -749,6 +749,8 @@ rung, low detail at 75%, high detail and a detail given on the command line on t
 in a player's own game (`GameFolder.PlayersOwn`) with the light clouds: a tool's run has a folder of its own, so no measurement changes midway.
 The log says each rung (`PICTURE drawn at`) and what is drawn (`EDGES smoothed`); the menu says "by itself: lighter" and why. Under 100 URP spreads the picture with its FSR filter and sharpens it; at 100 the
 filter is back on Auto, since FSR chosen there still runs both its passes. OnGUI (the menu, the ring, the marks) is drawn after, at the screen's size.
+On a machine that has never chosen, `PictureGrows` comes first: it begins at 67% and grows within seconds to what the card carries, each step drawn
+as the view turns or after 6 s; `-picture-grows` lets a tool's run, with a folder of its own, do so too.
 
 **Low detail (#1647)** draws the light clouds, 75% of each side, four layers of grass out to 16 m, half the far sea's waves, no soft shade in
 corners and two rings of the sun's shadow for four, at seven tenths of their reach and half their picture's side (`ShadeByDetail`, Menu).

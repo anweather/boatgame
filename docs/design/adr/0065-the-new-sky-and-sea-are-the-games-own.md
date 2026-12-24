@@ -19,6 +19,11 @@ the lighter clouds on weaker machines?": "Yea do that"). What it left off, D66 t
     first gives up the four samples a pixel for URP's edge filter (a weak card, every Apple one, begins there: in a built game on the
     M2 Pro the samples cost 7 ms at sunset), then draws a smaller picture, 85, 75, then 67 in the hundred of each side, spread and sharpened by URP (`PictureStepped`). The menu's
     "Picture size" is over it. Words and the menu stay at the screen's size.
+  - **A first start begins small and grows** (2026-12-24, #1647, `PictureGrows`): a machine that has never chosen begins at 67 in the
+    hundred of each side, and every two and a half seconds the card's own times say what a bigger picture would take; the biggest that
+    stays under 13 ms is drawn as soon as the view turns, so nobody sees the change, or after six seconds all the same. A strong card
+    has the whole picture some three seconds after the island stands, a weak one never has two slow minutes first. Three looks that
+    want no more settle it, and that is kept as before.
   - **A way back:** `-not all-looks` gives the sky and the sea of before, `-not` and a look's name leaves that one out. It is for
     the tools and for a machine that chokes, and is no setting in the menu.
   - **The high clouds combed by the wind** (`-cirrus-combed`) came with them the same evening, made anew (#1518): the user looked at

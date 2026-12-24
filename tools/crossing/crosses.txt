@@ -627,6 +627,7 @@ Sky/FrontSqualls.cs
 Sky/FrontWind.cs
 Sky/GlowLook.cs
 Sky/PaceKept.cs
+Sky/PictureGrows.cs
 Sky/PictureSizes.cs
 Sky/PictureStepped.cs
 Sky/SeaWeather.cs
