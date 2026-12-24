@@ -779,7 +779,7 @@ float LandAt(float2 xz)
     return land;
 }
 
-float StormMarched(float2 xz);
+float StormKept(float2 xz);
 
 float NearStormTower(float4 wide)
 {
@@ -795,7 +795,7 @@ float Anvil(float3 q, float layer, float2 at, bool fine)
     if (band <= 0.0) return 0.0;
     float amount = NearStormTower(wide) * band;
     if (amount < 0.05) return 0.0;
-    amount *= StormMarched(at);
+    amount *= StormKept(at);
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / float3(8000.0, 4000.0, 8000.0) + 0.4, 0).r;
     if (fine)
         n = n * (1.0 - AnvilFeather) + (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.7, 0).r * 0.6
@@ -808,6 +808,7 @@ float Anvil(float3 q, float layer, float2 at, bool fine)
 #include "BrokenOvercast.hlsl"
 
 #include "StormAfar.hlsl"
+#include "StormBody.hlsl"
 
 #include "HeapsDensity.hlsl"
 
@@ -1121,7 +1122,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             [branch] if (!onRay)
             {
                 if (lighting) LightMet(toward, met, asked - 1);
-                else flashDepth += met;
+                else flashDepth += met * lerp(1.0, StormFlashThick, saturate(_CloudFluff) * s);
                 continue;
             }
             dens = met;
@@ -1277,6 +1278,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             }
             [branch] if (_CloudFluff > 0.0) l *= 1.0 + HeapsLow * HeapsSplit() * LowSunHere(sun) * (1.0 - storm) * lowLift;
             [branch] if (_CloudFluff > 0.0) l = lerp(l, TowerHeld(l), TowerShare(p.y, storm, LightStands(sun)) * (1.0 - cast));
+            [branch] if (_CloudFluff > 0.0) l = (l - flash) * (StormFolds >= 1.0 ? 1.0 : StormFolds * lerp(1.0, lerp(FoldsTint, 1.0, StormFolds), smoothstep(0.1, 0.4, stands))) + flash;
             castSeen = max(castSeen, cast);
             floorKept = max(floorKept, floorHere);
             stormSeen = max(stormSeen, storm);
@@ -1309,6 +1311,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     [branch] if (_Afterglow.x > 0.0) haze = GlowHaze(haze, far);
     haze = lerp(haze, smoothstep(CastMeltsFrom, CastMeltsTo, far), castSeen);
     haze = max(haze, floorKept * FloorMelts * smoothstep(FloorMeltsFrom, FloorMeltsTo, far));
+    [branch] if (_CloudFluff > 0.0 && _StormAfarWay.w > 0.0) haze = max(haze, stormSeen * (1.0 - exp(-far / StormAirAway * exp(-max(height, 0.0) / StormAirHigh))));
     float farShare = FarHeapShare(far);
     haze = lerp(haze, lerp(haze * FarHeapHazeKept, 1.0, smoothstep(FarHeapMeltsFrom, FarHeapMelted, far)), farShare);
     float melted = MeltedOnTheLine(far, height, stormSeen);

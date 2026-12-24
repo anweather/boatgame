@@ -4,7 +4,7 @@
 #define BOAT_STORM_RAIN
 
 static const float RainLeads = 1100.0, RainStrandsWide = 5200.0, RainStrandsLong = 26000.0, RainThick = 0.00085, RainFootHigh = 1100.0, RainFootSoft = 500.0, RainSprayHigh = 260.0;
-static const float RainMapFrom = 0.3, RainMapWhole = 0.85, RainStrandLeast = 0.22, RainSideLeast = 0.3;
+static const float RainMapFrom = 0.22, RainMapWhole = 0.72, RainStrandLeast = 0.22, RainSideLeast = 0.16;
 static const float RainAirAway = 60000.0, RainSpray = 0.4, RainGlows = 0.2, RainGlowForward = 0.62, RainGlowMost = 2.5;
 static const float3 RainSlate = float3(0.4, 0.44, 0.52);
 
@@ -16,7 +16,7 @@ struct StormRain
 StormRain StormRainAt(float3 p, float4 above, float2 lands)
 {
     StormRain r;
-    r.middle = smoothstep(0.1, 0.8, RegionWide(lands).b);
+    r.middle = smoothstep(0.05, 0.6, RegionWide(lands).b);
     float falls = smoothstep(RainMapFrom, RainMapWhole, above.b);
     float2 with_ = lands + _CloudWind.xz + _CloudBy.xz;
     r.strand = smoothstep(0.32, 0.68, SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(with_.x / RainStrandsWide, p.y / RainStrandsLong, with_.y / RainStrandsWide), 0).r);
