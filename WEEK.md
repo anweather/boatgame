@@ -1,0 +1,87 @@
+# Where the work stands, and what the slow week does first
+
+Written by the curator on Thursday 24 December 2026, for the next session. The user's word that day at 13:48: full speed until 16:00, then **slow down a lot, for the next allowance has to last seven days** (to about 31 December). So: no fleet, no hourly jobs; one piece at a time, each begun in a fresh, short session; ask before anything that takes a noticeable share of the week.
+
+## 0. Read first
+
+`CLAUDE.md`; this page; `docs/work/handover-three-cities.md` (branch stack/three-cities-in-the-game) and `docs/work/three-cities-seen-on-the-pc.md` (branch pc/three-cities-walk) before anything about the cities; the Mac's own handoff in docs/work (branch batch/mac-2026-12-24-evening) before anything about the evening's round; `docs/play/before-you-press-release.md` before anything about the release. The curator's memory holds the user's standing wishes and every page's address.
+
+The game: a co-op sailing game in Unity for the user and their friends; the user decides what it is, this curator keeps the backlog, judges looks at full size and briefs Opus builders on the PC, the Mac and in the cloud.
+
+## 1. The friends' version 0.0.14: waits for the user, nothing else
+
+- Built from 195c33c6c on 24 December, checked on Windows and on the Mac; `develop` holds it whole since 13:46. The build lies in the PC's clone, `unity/Builds/release-0.0.14-build`; the user's play folder is `unity/Builds/play-0.0.14` (three start files).
+- What the user does: `docs/play/before-you-press-release.md`. Open: the yes after ten minutes of play, and "Punchy" (written permission for this game, and the name in the credits).
+- **"Merge it" from the user** means step 7 of `docs/play/next-release-steps.md`: the PC merges `release/0.0.14` into `main`, rehearses with `release.mjs alpha --dry-run`; then **only the user** runs `node tools/make/release.mjs alpha`. That word comes before every other work.
+
+## 2. In the Mac's test: the evening's round, 52 pieces, not green yet
+
+`develop` is 24a59c3b5 since 15:03: the friends' version and the sky by the newer compiler for good. At two thirds of the picture's size (what a weak machine draws) all twelve places on the Mac are as quick as 0.0.13 or quicker, for the first time (storm near 37.7 ms for 40.0). At full size the deck, the village and the dock by night are still slower; nobody has looked for why.
+
+The round: `batch/mac-2026-12-24-evening` (d01eac5f8) = `stack/1224-evening` with `stack/1224-after` in it. It compiles, the Editor's 57 classes pass, body and hands, twelve places without a crash. **Red: nine plain tests in five projects** (islands 3, islandmaker 2, landplan 2, air 1, one project gave no answer); a helper was mending the plain ones when the day ended, golden views and horizon ran beside it. The Mac's own handoff in docs/work names every one. First thing to do on the Mac: those tests, then the round goes to `develop`.
+Accepted already: the scripted run's new number (a raft's fins are pushed by the sea asked once); two midnights of the horizon are known to be noisy.
+
+## 3. Finished and judged yes, for the round after that, in this order
+
+| Branch | Commit | What it is |
+|---|---|---|
+| look/1660-every-cliff-in-flows | 3e9b5eb81 or later | all high islands' cliffs in six kinds of rock (the sixth is geode: crystals in a dark crust), the high Evening Door; on for everybody, rock.bin baked. Open: three small see-through slits right of the Door's arch (#1754); pink lines on the geode's ledges, if the curator's note there is not carried out |
+| bugfix/far-from-the-middle | 7ffcb8f32 | no rows of light dots on far rock at a low sun; what else breaks far from the world's middle |
+| look/1745-true-to-size | 08a711783 | birds and trees true to size; the closed roof of leaves on forest islands; home keeps its wood |
+| feature/after-the-rain | 66c4907a0 | a high island runs with water after a storm (off, `-after-the-rain`) |
+| look/clouds-by-a-high-sun | a5c059967 | grey hearts beside a high sun; three commits together. Open: their outline still looks cut out |
+| feature/fire-in-a-pot | be047e038 | the village's fire crosses the sea in a pot (off, `-fire-in-a-pot`); five questions for the user in docs/design/studies/fire-in-a-pot/README.md, the third first: is holding both arms out a pleasure or a cramp |
+| chore/the-pcs-quick-run | fd154b360 | the PC's scripted run kept anew, for the reason the Mac's was (one asking of the sea) |
+| feature/a-paper-table | aed78ab55 | two paper games on a table in the browser (tools and docs only) |
+| feature/the-wind-round-a-shower | c3f060e83 | **not taken**: nobody could learn the sign (#1722); keep its page |
+| perf/a-storm-near, the clouds that do not wait | db7d32e08, 1a44a3ede | the Mac knows them; judge anew after the newer compiler |
+
+## 4. The three cities (200,000 lines, behind switches)
+
+- **stack/three-cities-in-the-game**: the keeper's last READY of the day is **3b8661569** (14:57; 56ef9a3b5 adds a word), lint without errors; its page `docs/work/handover-three-cities.md` says what is in, what is not, and the order for `develop`. Judged yes and **still to be merged into it**: bugfix/a-thousand-visitors a77fc7084 (seven tests), perf/shade-of-the-people eb74f6000 (people's shade, the raft left on the black river, towns let go), feature/held-fast 81e7a4bee (whoever is wedged is set back after ten seconds of trying), what pc/three-cities-walk has beyond f6360524d, and feature/whoever-is-there-decides (twelve files clash, a merge of its own).
+- **pc/three-cities-walk**: 1d8e19674, with `docs/work/three-cities-seen-on-the-pc.md` (how a round is made in 3 to 4 minutes, what is mended, what is open; read it before touching Unity). The PC's mends: the city above the clouds 42 km farther north (the sun sets before the deck), nine grains a square, lamps that light, the cloud's living grey, no dots, falls that end fairly.
+- **The user can stand in it**: `unity/Builds/play-the-cities/`, "Stand in the city above the clouds". Listen to what they say first, and ask whether anything trembles up there. The film is in `unity/Builds/play-the-cities/film/`.
+- **The world must move with the crew** before anybody sails 100 km: a place is a 32-bit number, at 40 km everything steps by 0.4 cm, at 120 by 0.8, and walking or a rope in the hand may tremble (docs/research/far-from-the-middle/README.md on bugfix/far-from-the-middle; `World.ShiftTo` does it for one scene already). Ask the user whether the city above the clouds, at 38 km, trembles.
+- **Before it goes to develop** (issue #1735): the raised counts brought down (#1752, the table is in the handover); no two new kinds of island in sight of each other nor of home; ten minutes with two copies (docs/work/two-friends-in-the-cities.md, part 3); the golden views at home unchanged; the start at home as fast as before.
+- **The cave and the deep** (#1736, #1737). The cave's ten eyes were looked at once in Unity on 24 December at 15:13, untouched: streets, homes, hung rows and the lamp tower are already the page. Five faults, worst first: from the ledge (the first sight!) all is black; some people shine green and white in facets; a white slab by the lamp house; the market's shaft of light is a third of the page's; the yards round the lamps are faint. Sheets: `unity/Builds/three-cities/eyes/small/cave-1.jpg`, `cave-2.jpg` in the PC's clone. The deep has not been seen at all. Their eyes: `node tools/make/three-cities.mjs eyes cave|sea`.
+- Left by the reviews of 24 December, by name: goods and bells of a town's stalls are each player's own; the rope's three days, the threads and the chair's day are in no save (a choice: a deed for ever or a day's); nobody answers a friend in the city above the clouds while the host has not been there; small dark dashes on rock the sun grazes; the sun's disc stands before the pillar in the cloud; pits off the ways in the crown (feature/held-fast frees whoever is caught, everywhere).
+
+## 5. New kinds of island (behind switches of their own)
+
+Finished, with a page: an island cut in two, a land on a stem, pools. Finished: spires with a nest one climbs to, the table mountain. First round, yes: a ring of rock with one gap (feature/an-island-with-one-gap f6889fbff) and a meadow that ends in the air (feature/an-island-that-ends-in-the-air ba0c637f8); the curator's points for the next round lie on both branches. All eight shapes: docs/design/studies/islands-one-knows/README.md; the user may pick others by number.
+
+## 6. Pages the user has (all private but one)
+
+"Three cities" leads to everything: https://claude.ai/artifact/9uUqEnvXtqKV1sDsuKk2wd (built from places.json). **"Where we are going"** is the board the user asked for on 24 December (six goals, seven lanes, fifty cards, a replay): https://claude.ai/artifact/Ntb6LpB41vvNkkR3XyBCo8; they were asked whether to keep it up once a day. The chart "From idea to game", the burn-down, the experiments board, the paper games: slugs in the curator's memory. **The walking page is public.**
+
+## 7. Questions for the user, one at a time, when it fits
+
+1. Punchy (above). 2. How tonight's walk in the city felt; what is missing. 3. The three cities at some 50 km instead of 100: twice as many crews arrive (66/36/33 of 120 against 30/14/12). 4. The wing once a world, or as often as one likes? 5. The diving bell from one's own ship or at the reef? 6. The pot (section 3). 7. A name for the great mountain. Never reveal the river's end, the chair's end or what happens with the rope.
+
+## 8. How to work this week
+
+One builder at a time, Opus, a short brief that points at an issue or at this page. Seeing without Unity stays the cheap way (benches, pages). The one narrow door is Unity: spend the week's capacity on getting sections 2 to 4 through it, not on new things, unless the user asks for one.
+
+## 9. The user's words of these days that the code does not say
+
+- 0.0.14 has everything new on for everybody; it goes out when the start is fast and weak machines are no slower than with 0.0.13; only the user releases.
+- The three cities stand far out, places flexible, "we may decide that they move in later", each on an island of its own for now.
+- The first day waits until the raft is under way (in 0.0.14). An old lamp lies at the abandoned camp for the raft, and with it moonless nights are as dark as their sky for everybody (in the evening's round).
+- `terms.txt` lies beside the game; nobody under 13 plays online.
+- Plain words, short; one question at a time; no builder time on phone controls; raft and ship only; no chimes in any sound.
+
+## 10. Traps that cost time, and what to do instead
+
+- **A look is wrong in Unity:** ask the running game (one kind of caster off at a time, one number at a time) before anybody guesses. Rows of dots were three wrong guesses and one right reading.
+- **Far from home** a shader's place in the world is too coarse: ask with the thing's own place (`docs/research/far-from-the-middle/README.md`, "The rule for the next shader").
+- **The newer compiler** builds fast and does not draw everything faster: for good only with the sky (Mac); on Windows never in a release (`build.mjs --direct3d12` puts it in and takes it out).
+- **A maker in the cloud that has ended reads no note:** ask list_runs, and start a successor whose brief points at the note.
+- **The PC is shared:** `desktop-lock.txt`, and no window within ten minutes of the user's last touch.
+- A new page opens itself in the browser on the PC: minimise it after some six seconds. A page with outside guests is refused once: check it for private things, send it again.
+
+## 11. Loose ends
+
+- Tasks filed today: #1751 (the world moves with the crew), #1752 (the count limits), #1753 (a friend goes ahead into a city), #1754 (three holes in the Door), #1755 (three faults of light).
+- The curator's tools and the pages' sources lie in the research clone, `.cache/curator/` (not in git): note.py writes one file onto any branch; unpack.sh, webtest.mjs and wt/line2.sh test a page on the PC's card; burn/, board/, cities/, flowpage/ build four of the pages.
+- Asked and not answered: whether to refresh the board "Where we are going" once a day; the speed of 0.0.14 (asked three times on 24 December; the numbers are good now); the other islands of the eight.
+- A daily cloud task counts the backlog at 07:45 ("Backlog growth"). All jobs of the curator's own session end with it.
