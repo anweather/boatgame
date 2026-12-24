@@ -165,4 +165,13 @@ vec3 skinned(vec3 o, vec3 n, float lips, float fin, vec3 eye, out float shine) {
   shine += joke * dot_ * 0.10 * high;
   }
   return c;
-}`;
+}
+#ifdef BEATS
+uniform vec3 beats;
+vec3 beaten(vec3 c, vec3 o, inout float shine) {
+  float runs = 0.5 + 0.5 * sin(6.2832 * beats.x - distance(o, Heart) * 24.0), band = smoothstep(0.50, 0.92, runs) * beats.y;
+  c = mix(c, famLight * vec3(1.35, 1.15, 0.95) + 0.03, max(band * 0.85, beats.z * 0.78));
+  shine += band * 0.22 + beats.z * 0.30;
+  return c;
+}
+#endif`;

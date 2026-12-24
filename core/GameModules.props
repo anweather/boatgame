@@ -1556,6 +1556,8 @@
     <GameModuleFile Include="$(Game)Sound/SungLines.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SungVoice.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                                   Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/ThirdNote.cs"                                   Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/ThirdNoteLeft.cs"                               Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TownHearing.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WhaleRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WoodRecipes.cs"                                 Module="sound" />

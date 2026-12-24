@@ -169,7 +169,7 @@ void main() {
   vec3 n = normalize(vOut);
   if (vStuff >= 5 && vStuff <= 7 && dot(n, uEye - vAt) < 0.0) n = -n;
   float shine, gives, glow;
-  vec3 a = dressed(vStuff, vStill, n, pow(vColour.rgb, vec3(2.2)), shine, gives, glow, gl_FrontFacing, distance(uEye, vAt));
+  vec3 a = dressed(vStuff, vStill, n, pow(max(vColour.rgb, 0.0), vec3(2.2)), shine, gives, glow, gl_FrontFacing, distance(uEye, vAt));
   if (vStuff == 9) { o = vec4(a * 7.0, 1.0); return; }
   o = vec4(lit(a, n, vAt, vLight.x, vLight.yzw, gives, shine, uEye, uOwn > 0.5 ? vColour.a : 1.0), 1.0);
 }`,
@@ -368,6 +368,7 @@ void main() {
   }
   v /= s;
   vec3 c = textureLod(uSeen, vOn, 0.0).rgb * through(far - dryFor(w, far)) + v.rgb;
+  if (!(dot(c, c) < 1e9)) c = vec3(0.0);
   c *= uExposed;
   vec3 tint = uHere / dot(uHere, vec3(0.25, 0.55, 0.2));
   c /= mix(vec3(1.0), max(tint, vec3(0.25)), uAdapt);

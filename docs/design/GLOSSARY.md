@@ -3199,3 +3199,4 @@ and the sailing word follows once in brackets.
   **pattern** is their family's, on the skin, made from its seed; what they feel runs over it. The **reef hum** (`ReefHum`) is the other half of how they speak:
   low beats on steps, near and wide. A **bell of air** is what they fill for us to breathe in; the diving bell is ours.
   The **free note** (brief 336, proposed) is the third of a family's chord, which one leaves out and whoever answers puts in (`ReefSpeaks`).
+  To **hum back** (brief 351, proposed) is a hand closed on nothing over one's own breastbone; two tones that nearly agree **beat**, and stand still when the note is in (`ThirdNote`).

@@ -33,6 +33,7 @@ function listens(canvas) {
   addEventListener('blur', () => state.keys.clear());
   const looks = (x, y, k) => {
     state.yaw += x * k;
+    if (state.third?.raises(y * k * 0.7)) return;
     state.pitch = Math.max(-1.5, Math.min(1.5, state.pitch - y * k));
   };
   canvas.addEventListener('click', () => !phone && canvas.requestPointerLock?.()?.catch?.(() => {}));
@@ -59,13 +60,20 @@ const wished = () => {
 
 async function begins() {
   const { parts } = await (await fetch('deep.json')).json(), [deep, folk, lines, own] = await Promise.all([fetched('deep', parts, (s) => (by('share').firstChild.style.width = `${s * 100}%`)), Folk.fetched('people/'), fetch('lines.json').then((r) => r.json()), fetch('says.json').then((r) => r.json())]), voice = new Hums(), said = new Map();
-  const canvas = by('view'), drawn = new Drawing(canvas, deep, folk, { phone }), lives = new Lives(deep, folk), ride = new Ride(deep, location.hash.includes('down') ? 99 : 0), body = new Swimmer(deep.solid, ride.seat), heard = new Heard(deep, 'ear/');
+  const canvas = by('view'), drawn = new Drawing(canvas, deep, folk, { phone }), lives = new Lives(deep, folk), played = document.documentElement.dataset.begins === 'child', ride = new Ride(deep, played || location.hash.includes('down') ? 99 : 0), body = new Swimmer(deep.solid, ride.seat), heard = new Heard(deep, 'ear/');
   for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => (heard.begins(), voice.begun()));
   drawn.hour(state.h);
   drawn.timed = debug;
   by('hour').value = state.h;
   Object.assign(window, { deep: { deep, drawn, lives, body, state, ride, burns, heard } });
   by('hour').addEventListener('input', (e) => drawn.hour((state.h = Number(e.target.value))));
+  if (played) {
+    const { ThirdNotePlayed } = await import('./third/begins.js');
+    state.third = new ThirdNotePlayed({ deep, folk, lives, body, state, heard, canvas, drawn });
+    heard.kept.first = -99;
+    heard.kept.at = [0, 0, 0];
+    setTimeout(() => says(phone ? 'Tap on the right, then hold: a hand on your breastbone, and you hum. Look up for high, down for low.' : 'Hold the mouse button: a hand on your breastbone, and you hum. Look up for high, down for low.', 16), 1500);
+  }
   listens(canvas);
   let was = performance.now(), slow = 16, home = null, line = -1;
   const frame = (now) => {
@@ -102,7 +110,8 @@ async function begins() {
       if (on >= 0) line = on;
       heard.hour = 12 + 12 * state.h;
       heard.step(eye, state.yaw, state.time, body.dry);
-      const met = lives.meets(eye, dt), all = met && (own[met.pose] ?? lines[met.name]?.says);
+      state.third?.step(dt, eye);
+      const met = state.third?.busy(eye) ? null : lives.meets(eye, dt), all = met && (own[met.pose] ?? lines[met.name]?.says);
       if (all) {
         const n = said.get(met.pose + met.name) ?? 0, [feeling, text] = all[n % all.length];
         said.set(met.pose + met.name, n + 1);
@@ -111,7 +120,15 @@ async function begins() {
         voice.hums(met.name === 'grower' ? 'stout' : met.b.voice || 'man', feeling, 0.8).catch(() => {});
       }
     }
-    drawn.frame({ eye, way, fov: state.held?.fov ?? (innerHeight > innerWidth ? 88 : 74), time: state.held?.time ?? state.time, dt, souls: lives.people(state.time, dt, eye, phone ? 18 : drawn.eased ? 32 : 46, state.h, way), feed: burns(state.h), tied: lives.ties(state.h, eye), foam: (data, eye) => lives.foam(data, eye, state.time, deep.solid.diving, ride.t), fish: lives.fish(state.time), drift: (...a) => lives.drift(...a), held: Boolean(state.held), clear: ride.milky });
+    const near = lives.people(state.time, dt, eye, phone ? 18 : drawn.eased ? 32 : 46, state.h, way), { third } = state;
+    if (third) {
+      near.push(...third.seen.people(dt, eye, state.yaw, way));
+      third.seen.town(near);
+    }
+    drawn.frame({ eye, way, fov: state.held?.fov ?? (innerHeight > innerWidth ? 88 : 74), time: state.held?.time ?? state.time, dt, souls: near, own: third?.seen.things(), feed: burns(state.h), tied: lives.ties(state.h, eye), foam: (data, eye) => {
+        const n = lives.foam(data, eye, state.time, deep.solid.diving, ride.t);
+        return third ? third.seen.bubbles(data, n, eye, way, state.time) : n;
+      }, fish: lives.fish(state.time), drift: (...a) => lives.drift(...a), held: Boolean(state.held), clear: ride.milky });
     state.frames++;
     if (!state.held && slow > 31 && now > (state.eases ??= now + 5000)) {
       drawn.eases();

@@ -105,4 +105,4 @@ No palace, throne or trident; no treasure; no doors with hinges, no windows with
 
 ## The files
 
-[Open questions](open-questions.md). [What it sounds like](sound.md). The study: `docs/design/studies/city-from-ground/quarters/deep/`. Its street of -45 m runs inside a whale's ribs. The rest of the guide follows when the place stands.
+[Open questions](open-questions.md). [What it sounds like](sound.md). [The third note](third-note.md), what one does here. The study: `docs/design/studies/city-from-ground/quarters/deep/`. Its street of -45 m runs inside a whale's ribs. The rest of the guide follows when the place stands.

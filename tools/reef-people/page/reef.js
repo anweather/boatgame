@@ -174,7 +174,7 @@ void main() {
   gl_Position = seen * vec4(at, 1.0);
 }`;
 
-const Frag = (light) => `
+const Frag = (light, beats) => `${beats ? '#define BEATS' : ''}
 ${noise}
 ${skinned}
 ${light}
@@ -194,10 +194,16 @@ void main() {
     c = skinned(rest, restNormal, uv.x, 0.0, eyeRest, shine);
     float gill = smoothstep(0.0035, 0.001, abs(fract((rest.y + abs(rest.z) * 0.6) / 0.017) - 0.5) * 0.017 * 0.5) * step(1.475, rest.y) * step(rest.y, 1.545) * step(0.030, abs(rest.x)) * smoothstep(-0.045, -0.02, rest.z) * smoothstep(0.05, 0.03, rest.z);
     c *= 1.0 - 0.6 * gill;
+#ifdef BEATS
+    c = beaten(c, rest, shine);
+#endif
     sheen = 0.35;
   } else if (part == 1) {
     c = skinned(rest, restNormal, 0.0, 1.0, eyeRest, shine);
     c *= mix(1.15, 0.72, smoothstep(0.30, 0.05, uv.x));
+#ifdef BEATS
+    c = beaten(c, rest, shine);
+#endif
     sheen = 0.9;
   } else if (part == 2) {
     vec3 d = normalize(ray), g = normalize(vec3(sin(gaze.x), sin(gaze.y), 1.0));
@@ -248,14 +254,14 @@ void main() {
     if (hue == 2) { c = vec3(0.16, 0.30, 0.17); shine = 0.0; }
     sheen = 2.2;
   } else {
-    c = pow(painted, vec3(2.2));
+    c = pow(max(painted, 0.0), vec3(2.2));
   }
   colour = seenAs(c, at, n, shine, sheen);
 }`;
 
 export class Drawn {
   constructor(gl, folk, light) {
-    Object.assign(this, { gl, folk, meshes: new Map(), s: linked(gl, program(gl, { vert: Vert, frag: Frag(light) })) });
+    Object.assign(this, { gl, folk, light, meshes: new Map(), plain: linked(gl, program(gl, { vert: Vert, frag: Frag(light) })) });
   }
 
   mesh(build, k) {
@@ -289,7 +295,14 @@ export class Drawn {
   }
 
   draw(people, all, counted) {
+    const beating = people.filter((p) => p.beats);
+    this.drawn(this.plain, beating.length ? people.filter((p) => !p.beats) : people, all, counted);
+    if (beating.length) this.drawn((this.beating ??= linked(this.gl, program(this.gl, { vert: Vert, frag: Frag(this.light, true) }))), beating, all, counted);
+  }
+
+  drawn(s, people, all, counted) {
     const gl = this.gl;
+    this.s = s;
     gl.useProgram(this.s.p);
     told(gl, this.s, { ...all, eyeAt: all.eye, grain: this.folk.grain });
     for (const p of people) {
@@ -298,7 +311,7 @@ export class Drawn {
       told(gl, this.s, {
         bones: p.bones, tall: p.b.height, swayClock: p.clock, skinClock: p.clock, crest: Math.max(-0.2, Math.min(1, p.mood.crest)), folds: p.mood.hands, opens: p.mouth + p.mood.much[4] * 0.45 + p.mood.much[2] * 0.35 + p.mood.much[1] * 0.18 + p.mood.much[3] * 0.10, brows: p.mood.much[1] * 1.7 + p.mood.much[4] * 1.9 - p.mood.much[3] * 1.3 + p.mood.much[2] * 0.5, loosens: 1, flow: p.flow, feel: p.mood.much,
         famBase: f.base, famMark: f.mark, famEdge: f.edge, famLight: f.light, famHow: [f.kind, f.size, f.wander, f.masked], famGloved: f.gloved, famSeed: f.seed * 3.17 % 50,
-        hues: p.hues ??= p.b.palette.flat().map((v) => (v / 255) ** 2.2 * 0.82), eyeRest: [e[0] * up, e[1] * up, e[2] * up], irisHue: p.b.glows ? [0.42, 0.75, 0.72] : [Math.min(1, f.light[0] * 0.9 + 0.12), f.light[1] * 0.75 + 0.10, f.light[2] * 0.45 + 0.02], gaze: p.gaze, lid: p.lid, dusk: all.dusk ?? 0.6,
+        hues: p.hues ??= p.b.palette.flat().map((v) => (v / 255) ** 2.2 * 0.82), eyeRest: [e[0] * up, e[1] * up, e[2] * up], irisHue: p.b.glows ? [0.42, 0.75, 0.72] : [Math.min(1, f.light[0] * 0.9 + 0.12), f.light[1] * 0.75 + 0.10, f.light[2] * 0.45 + 0.02], gaze: p.gaze, lid: p.lid, dusk: all.dusk ?? 0.6, ...(p.beats ? { beats: [p.beats.phase, p.beats.much, p.beats.lit] } : null),
       });
       const count = p.holds && !p.free ? m.count : m.body;
       gl.bindVertexArray(m.vao);
