@@ -26,7 +26,9 @@ public sealed class DeepSwum : ISwumPlace
     public DeepAir Air => body?.air ?? default;
     public bool Dry => body != null && body.dry;
     public Action<Vector3, int, float> Puffs;
+    public Action AsksForAPull;
     public bool hums;
+    bool stepped;
 
     const float Beside = 6f, Moved = 1.5f, TopLeast = -0.05f, AtTheTop = 0.2f, MouthAhead = 0.25f, MouthUnder = 0.12f;
 
@@ -51,10 +53,30 @@ public sealed class DeepSwum : ISwumPlace
     void Rides(float up, float dt)
     {
         bool rides = InTheRide && Rescue == null;
-        if (rides) ride.Asks(up, body.at.y > body.air.at.y + body.air.sits - AtTheTop, dt);
+        if (rides && ride.Asks(up, body.at.y > body.air.at.y + body.air.sits - AtTheTop, dt)) (AsksForAPull ?? ride.Pull)();
         var goes = ride.Step(dt);
         if (rides) body.at += goes;
+        stepped = true;
         Hangs();
+    }
+
+    public void WithNobodyIn(float dt)
+    {
+        if (!stepped)
+        {
+            ride.Step(dt);
+            Hangs();
+        }
+        stepped = false;
+    }
+
+    public Vector3? WhereItHangs(Vector3 eye)
+    {
+        var air = ride.Air;
+        Vector3 at = lies.Own(eye), from = at - air.at;
+        if (new Vector2(from.x, from.z).magnitude > air.wide || from.y < 0f || from.y > air.high) return null;
+        var hangs = new DeepRide();
+        return lies.World(at + hangs.at - ride.at);
     }
 
     public Swum Goes(Vector3 eye, SwumWish wish, float dt)

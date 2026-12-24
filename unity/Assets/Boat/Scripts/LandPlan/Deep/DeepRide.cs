@@ -1,9 +1,12 @@
-// The way down to the city under the sea and up again: a diving bell on its rope, let down and heaved by those on deck a pull at a time, and what a pull on its cord asks of them: stop when it goes, go when it stands, and the other way after each stop. The water climbs a little in the bell as it sinks, for the air in it is pressed smaller, and whoever is in its air goes with it.
+// The way down to the city under the sea and up again: a diving bell on its rope, let down and heaved by those on deck a pull at a time, and what a pull on its cord asks of them: stop when it goes, go when it stands, and the other way after each stop. The water climbs a little in the bell as it sinks, for the air in it is pressed smaller, and whoever is in its air goes with it. For a crew there is one bell: the machine that keeps the world steps it and tells it as numbers (Told), a friend's asks for a pull and goes on between two tellings by the same rule, what it was off by taken up slowly (Hears); two who pull in the same moment have pulled once.
 using UnityEngine;
 
 public sealed class DeepRide
 {
     public const float Above = -2.7f, Below = -10.9f, Over = 27.5f, Out = 9.6f, Waits = 2.2f, Down = 24.8f, Up = 36f, PullAt = 0.55f, HeldFor = 0.7f, Wide = 1.29f, Sits = 0.82f, AirHigh = 2.5f;
+    public const int Format = 1, Numbers = 7;
+    public const float OnePull = 0.5f;
+    const float Snap = 0.12f, Catches = 0.35f, Swung = 0.5f;
     const float Pulls = 11f, PullShare = 0.82f, Eased = 0.35f, SwingsLeast = 0.025f, SwingsMost = 0.1f, Settles = 30f;
 
     public Vector3 at;
@@ -11,7 +14,7 @@ public sealed class DeepRide
     public int goes;
     public int pulled;
     int last = 1;
-    float waits, held, time = 90f;
+    float waits, held, time = 90f, felt, sincePull = 90f;
     bool let;
 
     public DeepRide() => at = Hung();
@@ -47,7 +50,7 @@ public sealed class DeepRide
 
     public void FromTheTop()
     {
-        along = 0f;
+        along = felt = 0f;
         time = 0f;
         waits = Waits;
         (goes, last) = (1, 1);
@@ -56,7 +59,7 @@ public sealed class DeepRide
 
     public void Hangs()
     {
-        along = 1f;
+        (along, felt) = (1f, 0f);
         (goes, last) = (0, 1);
         time = 90f;
         at = Hung();
@@ -64,6 +67,8 @@ public sealed class DeepRide
 
     public void Pull()
     {
+        if (sincePull < OnePull) return;
+        sincePull = 0f;
         pulled++;
         if (goes != 0) goes = 0;
         else goes = along >= 1f ? -1 : along <= 0f ? 1 : -last;
@@ -84,7 +89,21 @@ public sealed class DeepRide
         if (held < HeldFor) return false;
         let = false;
         held = 0f;
-        Pull();
+        return true;
+    }
+
+    public float[] Told() => new[] { Format, along, goes, last, waits, time, pulled };
+
+    public bool Hears(float[] t)
+    {
+        if (t == null || t.Length != Numbers || (int)t[0] != Format) return false;
+        foreach (float v in t)
+            if (float.IsNaN(v) || float.IsInfinity(v)) return false;
+        float to = Mathf.Clamp01(t[1]);
+        felt = to - along;
+        if (Mathf.Abs(felt) > Snap) (along, felt) = (to, 0f);
+        (goes, last, waits, pulled) = (Mathf.Clamp((int)t[2], -1, 1), t[3] < 0f ? -1 : 1, t[4], (int)t[6]);
+        if (Mathf.Abs(t[5] - time) > Swung) time = t[5];
         return true;
     }
 
@@ -92,11 +111,18 @@ public sealed class DeepRide
     {
         var was = at;
         time += dt;
+        sincePull += dt;
         waits = Mathf.Max(0f, waits - dt);
         if (waits <= 0f && goes != 0)
         {
             along = Mathf.Clamp01(along + goes * dt / (goes > 0 ? Down : Up));
             if (along <= 0f || along >= 1f) goes = 0;
+        }
+        if (felt != 0f)
+        {
+            float eased = felt * (1f - Mathf.Exp(-dt / Catches));
+            felt -= eased;
+            along = Mathf.Clamp01(along + eased);
         }
         at = Hung();
         return at - was;

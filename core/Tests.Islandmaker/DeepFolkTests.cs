@@ -194,4 +194,45 @@ public class DeepFolkTests
         Assert.That(folk.Hands.Whom, Is.Null);
         Assert.That(Acts[q.act], Is.EqualTo(DeepFolk.Still));
     }
+
+    static DeepFolk Street(out DeepPerson bearer, out DeepPerson quarrels)
+    {
+        var b = One(0, Vector3.zero);
+        (b.hasErrand, b.thing, b.errand) = (true, "jar", new DeepErrand { from = Vector3.zero, to = new Vector3(8.5f, 0f, 0f), long_ = 8.5f });
+        DeepPerson one = One(1, Vector3.left * 4f), two = One(2, Vector3.left * 6f);
+        (one.pose, two.pose) = (DeepPose.QuarrelsGrower, DeepPose.QuarrelsHerder);
+        (bearer, quarrels) = (b, one);
+        return Town(out _, b, one, two);
+    }
+
+    [TestCase(1f / 90f, 1f / 20f, 0f)]
+    [TestCase(1f / 24f, 1f / 60f, 31.7f)]
+    [TestCase(1f / 60f, 1f / 15f, 212.3f)]
+    public void TwoFriendsSeeEverybodyInOnePlaceByTheHostsClockAtAnyFrameRateAndWheneverOneJoins(float hosts, float friends, float joins)
+    {
+        DeepFolk host = Street(out var hers, out var quarrel), friend = Street(out var his, out var too);
+        float next = 0f;
+        for (float t = 0f; t < joins; t += hosts) host.Goes(t, hosts, 0f, Far, Toward);
+        for (int i = 0; i < 1500; i++)
+        {
+            float t = joins + i * hosts;
+            host.Goes(t, hosts, 0f, Far, Toward);
+            if (t < joins + next) continue;
+            next += friends;
+            friend.Goes(t, friends, 0f, Far, Toward);
+            Assert.That((hers.now.at - his.now.at).magnitude, Is.LessThan(0.01f), $"at {t:0.0} s");
+            Assert.That(Acts[too.act], Is.EqualTo(Acts[quarrel.act]));
+        }
+    }
+
+    [Test]
+    public void WhatFriendsSeeTogetherGoesByTheClockTheyShareAndNotByEachGamesOwn()
+    {
+        string scripts = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Here()), "../../unity/Assets/Boat/Scripts/City");
+        foreach (var (file, call) in new[] { ("Game/Deep/DeepInWorld.cs", "folk.Goes("), ("Game/Deep/DeepInWorld.cs", "DeepFishes.All("), ("Game/FarTowns/BroughtInPlay.cs", "lamps.Step("), ("Scene/TownFolkShown.cs", " Step(") })
+            foreach (var line in System.IO.File.ReadAllLines(System.IO.Path.Combine(scripts, file)).Where(l => l.Contains(call) && !l.Contains("void ")))
+                Assert.That(line, Does.Contain("(float)GameClock.Now").And.Not.Contain("GameClock.Time"), $"{file}: Time is this game's own since it began, Now the host's");
+    }
+
+    static string Here([System.Runtime.CompilerServices.CallerFilePath] string file = "") => file;
 }

@@ -94,4 +94,78 @@ public class DeepBreathTests
             Assert.That(float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), Is.EqualTo(value), name);
         }
     }
+
+    sealed class TwoBells
+    {
+        public readonly DeepRide host = new(), friends = new();
+        readonly System.Collections.Generic.Queue<(float at, System.Action does)> post = new();
+        readonly float late;
+        public float clock, apart, step;
+        float told, hosts, theirs;
+        public bool joined;
+
+        public TwoBells(float late) => this.late = late;
+
+        public void Posts(System.Action does) => post.Enqueue((clock + late, does));
+
+        public void Runs(float seconds, float hostFrame, float friendFrame)
+        {
+            for (float till = clock + seconds; clock < till; clock += 0.001f)
+            {
+                while (post.Count > 0 && post.Peek().at <= clock) post.Dequeue().does();
+                if (clock >= hosts)
+                {
+                    hosts += hostFrame;
+                    host.Step(hostFrame);
+                }
+                if (clock >= theirs)
+                {
+                    theirs += friendFrame;
+                    float by = friends.Step(friendFrame).y;
+                    if (joined) step = Mathf.Max(step, Mathf.Abs(by) / friendFrame);
+                }
+                if (joined) apart = Mathf.Max(apart, Mathf.Abs(host.at.y - friends.at.y));
+                if (clock < told) continue;
+                told = clock + 0.25f;
+                var said = host.Told();
+                Posts(() => Assert.That(friends.Hears(said), Is.True));
+            }
+        }
+    }
+
+    [TestCase(1f / 60f, 1f / 25f, 0f)]
+    [TestCase(1f / 20f, 1f / 90f, 3f)]
+    [TestCase(1f / 30f, 1f / 30f, 14f)]
+    public void TwoFriendsHaveOneBellAtAnyFrameRateAndWheneverOneJoins(float hostFrame, float friendFrame, float joinsAt)
+    {
+        var two = new TwoBells(0.1f);
+        two.host.FromTheTop();
+        for (float t = 0f; t < joinsAt; t += hostFrame) two.host.Step(hostFrame);
+        two.Runs(1f, hostFrame, friendFrame);
+        two.joined = true;
+        two.Runs(5f, hostFrame, friendFrame);
+        Assert.That(two.apart, Is.LessThan(0.15f), "two bells");
+        Assert.That(two.step, Is.LessThan(1.6f), "metres a second under one's seat");
+        two.Posts(two.host.Pull);
+        two.Runs(2f, hostFrame, friendFrame);
+        Assert.That((two.host.goes, two.friends.goes), Is.EqualTo((0, 0)), "a friend's pull stops it for both");
+        two.Posts(two.host.Pull);
+        two.host.Pull();
+        two.Runs(1f, hostFrame, friendFrame);
+        Assert.That((two.host.goes, two.friends.goes), Is.EqualTo((-1, -1)), "both pulled in one moment: that is one pull");
+        two.Runs(50f, hostFrame, friendFrame);
+        Assert.That(two.friends.along, Is.EqualTo(0f).Within(1e-3f));
+        Assert.That(two.apart, Is.LessThan(0.15f));
+    }
+
+    [Test]
+    public void ABellTheHostTellsWronglyIsNotHeard()
+    {
+        var r = new DeepRide();
+        Assert.That(r.Hears(null), Is.False);
+        Assert.That(r.Hears(new float[3]), Is.False);
+        var said = r.Told();
+        said[1] = float.NaN;
+        Assert.That(r.Hears(said), Is.False);
+    }
 }

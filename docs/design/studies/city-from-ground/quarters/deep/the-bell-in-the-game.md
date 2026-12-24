@@ -28,7 +28,7 @@ Off it costs nothing; in the deep, two transforms a frame. Nobody has ridden it 
 | The capstan | the windlass one stands at for the anchor; no drum that hands walk round | its shape, a grip on a bar, walking it: `BellRope` says what the hands do | 12 h |
 | The cord | the pull, by the jump | a hand on the wooden grip (a grip of its own), and the deck hearing it: `BellCord` | 5 h |
 | Bad air, worn rope, swell, the barrel | the rules and their tests, on their own branch | everything seen and heard | 30 h |
-| Friends | boats are shared by one machine stepping them (`ISharedBoat`) | **the bell is each player's own now:** two friends would see two bells. The round stepped by one machine, as its page does | 10 h |
+| Friends | one bell for the crew, stepped by the host, a friend's pull asked (`DeepBellShared`, 2026-12-24) | the round with hands on deck | 6 h |
 | Sound | the dull ear | the creak, the knock, water under one's feet | 5 h |
 
 ## The next step, if it is wanted
