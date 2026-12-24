@@ -143,7 +143,7 @@ vec3 rockLit() {
     lit += sunLight * vec3(1.0, 0.82, 0.62) * max(sun.y, 0.05) * wet_ * exp(-at.y / 15.0) * (0.1 + 0.42 * r) * (1.0 - bright);
   }
   float shine = tide * pow(max(dot(b, normalize(sun + normalize(eye - at))), 0.0), 30.0) * bright;
-  return c * lit + sunLight * 0.25 * shine;
+  return c * lit + sunLight * 0.035 * shine;
 }
 void main() {
   vec3 c = rockLit();

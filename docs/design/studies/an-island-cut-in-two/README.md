@@ -100,6 +100,10 @@ They called fake: orange slivers on the ledges and green boxes among the stand-i
 - No surf at the walls' foot. The red light that sunlit water throws up the walls is on the page to sail, not in the game's rock yet; the strip of sun is there at evening, how long it lasts has not been measured.
 - The pictures' trees, birds and raft are stand-ins; the haze is the game's of today, not one that lies low.
 
+## A page to sail it
+
+`tools/cut-page` (its README), on the branch `pages/island-cut-in-two`: past the island and through it on a raft, ashore half way, up to the wedged stone; both islands; the wind turned by hand.
+
 ## Made again
 
 `node tools/peak-bench/cut.mjs <folder> [--only a.half.day,b.3] [--part 0/3] [--size 1600x900]` (`cut.json`: seeds, lights, eyes); `dotnet run --project core/Experiments/CloudPeak -c Release -- cut <seed> <bearing>` prints an island's numbers, `cut-plan <file.pgm> <seed> <bearing>` draws it from above.
