@@ -26,13 +26,10 @@ public enum HulkWalk { Water, Green, Market, Work, Landing }
 
 public enum HulkHour { Dawn, Noon, Dusk }
 
-public sealed class HulkNet
+public sealed class HulkNet : TownNet<HulkWay>
 {
     const float Every = 1.4f;
-    public readonly List<Vector2> at = new();
     public readonly List<float> up = new();
-    public readonly List<HulkWay> way = new();
-    public readonly List<List<(int to, float far)>> next = new();
 
     public HulkNet(HulkLandingPlan p)
     {
@@ -42,10 +39,8 @@ public sealed class HulkNet
             int parts = Mathf.Max(1, Mathf.CeilToInt(length / Every)), first = at.Count;
             for (int k = 0; k <= parts; k++)
             {
-                at.Add(HulkLanding.Along(w.line, length * k / parts, out _));
+                Add(HulkLanding.Along(w.line, length * k / parts, out _), w);
                 up.Add(HulkLandingWorks.Level(w, length * k / parts));
-                way.Add(w);
-                next.Add(new List<(int, float)>());
                 if (k > 0) Join(first + k - 1, first + k);
             }
         }
@@ -54,42 +49,7 @@ public sealed class HulkNet
                 if (way[a] != way[b] && Mathf.Abs(up[a] - up[b]) < 0.8f && Vector2.Distance(at[a], at[b]) <= way[a].half + way[b].half + 0.35f) Join(a, b);
     }
 
-    void Join(int a, int b)
-    {
-        float far = new Vector3(at[a].x - at[b].x, up[a] - up[b], at[a].y - at[b].y).magnitude;
-        next[a].Add((b, far));
-        next[b].Add((a, far));
-    }
-
-    public int Near(Vector2 p, Func<HulkWay, bool> of)
-    {
-        int best = -1;
-        for (int i = 0; i < at.Count; i++)
-            if (of(way[i]) && (best < 0 || Vector2.Distance(at[i], p) < Vector2.Distance(at[best], p))) best = i;
-        return best;
-    }
-
-    public (float[] far, int[] toward) From(int goal)
-    {
-        var far = Enumerable.Repeat(float.PositiveInfinity, at.Count).ToArray();
-        var toward = Enumerable.Repeat(-1, at.Count).ToArray();
-        var open = new SortedSet<(float, int)> { (0f, goal) };
-        far[goal] = 0f;
-        while (open.Count > 0)
-        {
-            var (d, i) = open.Min;
-            open.Remove((d, i));
-            foreach (var (to, step) in next[i])
-            {
-                if (d + step >= far[to]) continue;
-                open.Remove((far[to], to));
-                far[to] = d + step;
-                toward[to] = i;
-                open.Add((far[to], to));
-            }
-        }
-        return (far, toward);
-    }
+    protected override float Far(int a, int b) => new Vector3(at[a].x - at[b].x, up[a] - up[b], at[a].y - at[b].y).magnitude;
 }
 
 public sealed class HulkTown

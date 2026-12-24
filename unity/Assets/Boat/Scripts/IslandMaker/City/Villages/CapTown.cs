@@ -21,98 +21,6 @@ public sealed class CapWalkedHome
 
 public enum CapWalk { Water, Green, Market, Work, Landing }
 
-public sealed class CapNet
-{
-    public readonly List<Vector2> at = new();
-    public readonly List<CapStreet> way = new();
-    public readonly List<List<(int to, float far)>> next = new();
-    const float Every = 1.5f;
-
-    public CapNet(CapLandingPlan p)
-    {
-        foreach (var w in p.ways)
-        {
-            float length = CapLanding.LengthOf(w.line);
-            int parts = Mathf.Max(1, Mathf.CeilToInt(length / Every)), first = at.Count;
-            for (int k = 0; k <= parts; k++)
-            {
-                at.Add(CapLanding.At(w.line, length * k / parts, out _));
-                way.Add(w);
-                next.Add(new List<(int, float)>());
-                if (k > 0) Join(first + k - 1, first + k);
-            }
-        }
-        for (int a = 0; a < at.Count; a++)
-            for (int b = a + 1; b < at.Count; b++)
-                if (way[a] != way[b] && Vector2.Distance(at[a], at[b]) <= Mathf.Max(0.8f, Mathf.Max(way[a].half, way[b].half) + 0.15f)) Join(a, b);
-    }
-
-    void Join(int a, int b)
-    {
-        float far = Vector2.Distance(at[a], at[b]);
-        next[a].Add((b, far));
-        next[b].Add((a, far));
-    }
-
-    public int Near(Vector2 p, Func<CapStreet, bool> of = null)
-    {
-        int best = -1;
-        for (int i = 0; i < at.Count; i++)
-            if ((of == null || of(way[i])) && (best < 0 || Vector2.Distance(at[i], p) < Vector2.Distance(at[best], p))) best = i;
-        return best;
-    }
-
-    public (float[] far, int[] toward) From(int goal)
-    {
-        var far = Enumerable.Repeat(float.PositiveInfinity, at.Count).ToArray();
-        var toward = Enumerable.Repeat(-1, at.Count).ToArray();
-        var open = new SortedSet<(float, int)> { (0f, goal) };
-        far[goal] = 0f;
-        while (open.Count > 0)
-        {
-            var (d, i) = open.Min;
-            open.Remove((d, i));
-            foreach (var (to, step) in next[i])
-            {
-                if (d + step >= far[to]) continue;
-                open.Remove((far[to], to));
-                far[to] = d + step;
-                toward[to] = i;
-                open.Add((far[to], to));
-            }
-        }
-        return (far, toward);
-    }
-
-    public float ShareInLoops()
-    {
-        var one = Enumerable.Range(0, at.Count).ToArray();
-        int Root(int i) => one[i] == i ? i : one[i] = Root(one[i]);
-        bool Counted(int i) => way[i].kind is not CapWay.Door and not CapWay.Quay;
-        for (int i = 1; i < at.Count; i++)
-            if (way[i].kind == CapWay.Stem && way[i - 1] == way[i]) one[Root(i)] = Root(i - 1);
-        for (int i = 0; i < at.Count; i++)
-            foreach (var (to, _) in next[i])
-                if (way[to] != way[i] && Counted(i) && Counted(to)) one[Root(i)] = Root(to);
-        var paths = new List<(int a, int b, float far)>();
-        for (int i = 1; i < at.Count; i++)
-            if (way[i - 1] == way[i] && Counted(i) && Root(i) != Root(i - 1)) paths.Add((Root(i - 1), Root(i), Vector2.Distance(at[i - 1], at[i])));
-        float all = paths.Sum(q => q.far), looped = 0f;
-        for (int cut = 0; cut < paths.Count; cut++)
-        {
-            var reached = new HashSet<int> { paths[cut].a };
-            for (bool more = true; more && !reached.Contains(paths[cut].b);)
-            {
-                more = false;
-                for (int k = 0; k < paths.Count; k++)
-                    if (k != cut && reached.Contains(paths[k].a) != reached.Contains(paths[k].b)) more = reached.Add(reached.Contains(paths[k].a) ? paths[k].b : paths[k].a);
-            }
-            if (reached.Contains(paths[cut].b)) looped += paths[cut].far;
-        }
-        return looped / all;
-    }
-}
-
 public sealed class CapTown
 {
     public readonly CapLandingPlan plan;
@@ -408,17 +316,7 @@ public sealed class CapTown
         return (lit / (float)Mathf.Max(1, all), dark);
     }
 
-    public float WidestLampGap(Vector2[] line, float beside)
-    {
-        float last = 0f, worst = 0f, length = CapLanding.LengthOf(line);
-        for (float s = 0f; s <= length; s += 0.5f)
-        {
-            var p = CapLanding.At(line, s, out _);
-            if (posts.Any(l => Vector2.Distance(l, p) < beside)) last = s;
-            worst = Mathf.Max(worst, s - last);
-        }
-        return worst;
-    }
+    public float WidestLampGap(Vector2[] line, float beside) => TownNets.WidestLampGap(posts, line, beside);
 
     public List<(Vector2 at, bool seen)> QueenSeen()
     {

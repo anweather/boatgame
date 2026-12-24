@@ -6,11 +6,8 @@ using UnityEngine;
 // How the giant landing works as a town (docs/design/studies/city-from-ground/quarters/giant/town/): the ways as one network, what each home (GiantHousehold) walks to fresh water, the children's green, the market, its work and the landing, how many feet each way carries at dawn, noon and dusk, how the main street is lit, from how much of the streets the brow is seen, how much of the ways lies on a loop, and where its people stand at an hour, for the bench's pictures. Read off the plan and what stands on it; no seed and no roll.
 public enum GiantWalk { Water, Green, Market, Work, Landing }
 
-public sealed class GiantNet
+public sealed class GiantNet : TownNet<GiantStreet>
 {
-    public readonly List<Vector2> at = new();
-    public readonly List<GiantStreet> way = new();
-    public readonly List<List<(int to, float far)>> next = new();
     const float Every = 1.5f, Round = 2f * Mathf.PI;
     public static readonly GiantStreet MarketGround = new(GiantLanding.MarketName, GiantWay.Hand, 3f, Vector2.zero, Vector2.zero);
 
@@ -30,49 +27,12 @@ public sealed class GiantNet
         int k = 0;
         foreach (var q in points)
         {
-            at.Add(q);
-            way.Add(w);
-            next.Add(new List<(int, float)>());
+            Add(q, w);
             if (k++ > 0) Join(at.Count - 2, at.Count - 1);
         }
     }
 
-    void Join(int a, int b)
-    {
-        float far = Vector2.Distance(at[a], at[b]);
-        next[a].Add((b, far));
-        next[b].Add((a, far));
-    }
-
-    public int Near(Vector2 p, Func<GiantStreet, bool> of = null)
-    {
-        int best = -1;
-        for (int i = 0; i < at.Count; i++)
-            if ((of == null || of(way[i])) && (best < 0 || Vector2.Distance(at[i], p) < Vector2.Distance(at[best], p))) best = i;
-        return best;
-    }
-
-    public (float[] far, int[] toward) From(int goal, bool laden = false)
-    {
-        var far = Enumerable.Repeat(float.PositiveInfinity, at.Count).ToArray();
-        var toward = Enumerable.Repeat(-1, at.Count).ToArray();
-        var open = new SortedSet<(float, int)> { (0f, goal) };
-        far[goal] = 0f;
-        while (open.Count > 0)
-        {
-            var (d, i) = open.Min;
-            open.Remove((d, i));
-            foreach (var (to, step) in next[i])
-            {
-                if (d + step >= far[to] || laden && way[to].stiled) continue;
-                open.Remove((far[to], to));
-                far[to] = d + step;
-                toward[to] = i;
-                open.Add((far[to], to));
-            }
-        }
-        return (far, toward);
-    }
+    public (float[] far, int[] toward) From(int goal, bool laden) => From(goal, laden ? w => w.stiled : null);
 
     public float ShareInLoops()
     {
@@ -252,17 +212,7 @@ public sealed class GiantTown
         return (lit / (float)Mathf.Max(1, all), dark);
     }
 
-    public float WidestLampGap(Vector2[] line, float beside)
-    {
-        float last = 0f, worst = 0f, length = CapLanding.LengthOf(line);
-        for (float s = 0f; s <= length; s += 0.5f)
-        {
-            var p = CapLanding.At(line, s, out _);
-            if (posts.Any(l => Vector2.Distance(l, p) < beside)) last = s;
-            worst = Mathf.Max(worst, s - last);
-        }
-        return worst;
-    }
+    public float WidestLampGap(Vector2[] line, float beside) => TownNets.WidestLampGap(posts, line, beside);
 
     public List<(Vector2 at, bool seen)> BrowSeen()
     {
