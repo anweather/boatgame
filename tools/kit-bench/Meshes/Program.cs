@@ -188,7 +188,7 @@ public static class Program
             lamps = LampsOf(scene.lamps), smokes = scene.smokes.Select(k => new[] { k.at.x, k.at.y, k.at.z, k.size }).ToArray(), row = scene.Row, cut = !float.IsNaN(ask.cut), column = scene.Column is { } m ? new[] { m.at.x, m.at.y, m.at.z, m.reach, m.rise, m.lean, m.pale, m.fire } : null, wetGround = scene.wet == null ? null : new { from = new[] { scene.wet.from.x, scene.wet.from.y }, across = scene.wet.Across, scene.wet.size },
             rooms = scene.storeys.GroupBy(r => r.building).Select(b => (storeys: b.ToList(), far: b.Min(r => Vector3.Distance(r.world((r.room.lo + r.room.hi) * 0.5f), eye)))).Where(b => scene.Row || b.far < LitTo).OrderBy(b => ask.rooms.Length > 0 && b.storeys[0].building == 1 ? -1f : b.far).SelectMany(b => b.storeys).Take(Rooms).Select(r => RoomSaid(r.room, r.world, r.turn)).ToArray(),
             gleams = scene.Gleams, trodden = scene.trodden == null ? null : TroddenSaid(folder, scene),
-        }, scene.Shines, ask.thin);
+        }, scene.Shines, ask.thin && Environment.GetEnvironmentVariable("BENCH_SHEET") == "1");
         return 0;
     }
 
@@ -290,6 +290,8 @@ public static class Program
         return look == CityLooks.Lining || KitMesh.IsSheltered(look) ? OnDefault | Sheltered : OnDefault;
     }
 
+    static KitPainting PaintedAs(KitMesh.Skin k) => KitPaintings.Of(k.look) ?? (k.Painted ? KitGrain.Of(k.look) : null);
+
     static Vector2 Metred(Vector3 p, Vector3 n)
     {
         var along = new Vector3(-n.z, 0f, n.x);
@@ -307,8 +309,9 @@ public static class Program
         using var vertices = new BinaryWriter(File.Create(Path.Combine(folder, "vertices.bin")));
         using var triangles = new BinaryWriter(File.Create(Path.Combine(folder, "triangles.bin")));
         int vertexAt = 0, indexAt = 0;
-        var sheet = sheeted ? new KitSheet(things.SelectMany(t => t.mesh.skins).Select(k => k.look).Where(l => KitPaintings.Of(l) != null)) : null;
+        var sheet = sheeted ? new KitSheet(things.SelectMany(t => t.mesh.skins).Where(k => PaintedAs(k) != null).Select(k => k.look)) : null;
         var said = new List<object>();
+        var laidOn = new SortedDictionary<string, KitPainting>(StringComparer.Ordinal);
         foreach (var t in things)
         {
             var lo = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
@@ -330,16 +333,19 @@ public static class Program
                 vertexAt += v.Count;
                 indexAt += tri.Count;
             }
-            foreach (var k in t.mesh.skins)
+            foreach (var whole in t.mesh.skins)
             {
-                if (sheet != null && KitPaintings.Of(k.look) != null)
+                var k = sheeted ? whole : KitGrain.Laid(whole);
+                var painted = PaintedAs(k);
+                if (painted != null) laidOn[painted.name] = painted;
+                if (sheet != null && painted != null)
                 {
                     var laid = sheet.Laid(new[] { k });
                     Skin(k.look, "sheet", KitMesh.PaintOf(k.look), Color.white, LayersOf(k.look), laid.vertices, laid.normals, laid.triangles, i => laid.uvs[i]);
                     continue;
                 }
                 bool plait = KitMesh.Outdoors(k.look) is CityLooks.Plait or CityLooks.OldPlait, missing = k.look == CityLooks.Missing;
-                Skin(k.look, plait ? "plait" : missing ? "checker" : KitPaintings.Of(k.look)?.name ?? "", KitMesh.PaintOf(k.look), KitMesh.ColourOf(KitMesh.Outdoors(k.look)), LayersOf(k.look), k.vertices, k.normals, k.triangles,
+                Skin(k.look, plait ? "plait" : missing ? "checker" : painted?.name ?? "", KitMesh.PaintOf(k.look), painted?.Mean ?? KitMesh.ColourOf(KitMesh.Outdoors(k.look)), LayersOf(k.look), k.vertices, k.normals, k.triangles,
                     i => plait ? Metred(k.vertices[i], k.normals[i]) : missing ? Checked(k.vertices[i], k.normals[i]) : k.UvOf(i));
             }
             var straw = t.mesh.thatch;
@@ -395,8 +401,7 @@ public static class Program
         Painted("plait", Paint.Plait());
         Painted("checker", Paint.Checker());
         if (sheet != null) Pixels("sheet", KitSheet.Width, sheet.height, sheet.Pixels());
-        else foreach (string look in KitPaintings.Looks.Where(l => things.Any(t => t.mesh.skins.Any(k => KitMesh.Outdoors(k.look) == l && k.vertices.Count > 0))))
-            if (KitPaintings.Of(look) is { } p) Pixels(p.name, p.width, p.height, p.Pixels());
+        else foreach (var p in laidOn.Values) Pixels(p.name, p.width, p.height, p.Pixels());
         Pixels("straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, Enumerable.Range(0, GabledThatch.StrawColumns * GabledThatch.StrawRows).Select(i => Straw.Colour(i % GabledThatch.StrawColumns, i / GabledThatch.StrawColumns)).ToArray());
         if (scene != null)
             foreach (var p in scene.Plains.Where(p => p.painted != null).Select(p => p.painted).Distinct()) Pixels(p.name, p.size, p.size, p.pixels);

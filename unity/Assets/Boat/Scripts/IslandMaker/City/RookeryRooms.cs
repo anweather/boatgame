@@ -559,10 +559,10 @@ public static class RookeryRooms
             {
                 string look = (seed % 5) switch
                 {
-                    0 => (i + j) % 2 == 0 ? Yolk : Feather, 1 => (i + j) % 3 == 0 ? CityLooks.Madder : Feather, 2 => j % 2 == 0 ? Streak : Feather, 3 => i % 3 == 0 ? Yolk : (i + j) % 2 == 0 ? Feather : Streak, _ => (i * j) % 3 == 0 ? CityLooks.Woad : Feather,
+                    0 => (i + j) % 2 == 0 ? Yolk : Feather, 1 => (i + j) % 3 == 0 ? CityLooks.Madder : Feather, 2 => j % 2 == 0 ? CityLooks.Linen : Feather, 3 => i % 3 == 0 ? Yolk : (i + j) % 2 == 0 ? Feather : CityLooks.Linen, _ => (i * j) % 3 == 0 ? CityLooks.Woad : Feather,
                 };
                 float a = Mathf.Lerp(x0, x1, i / (float)n), b = Mathf.Lerp(x0, x1, (i + 1f) / n), c = Mathf.Lerp(z0, z1, j / (float)m), d = Mathf.Lerp(z0, z1, (j + 1f) / m);
-                r.Box(look, new Vector3(a + 0.006f, y - 0.1f, c + 0.006f), new Vector3(b - 0.006f, y + 0.025f * U(seed + i, j, 9431), d - 0.006f));
+                r.Box(look, new Vector3(a + 0.0015f, y - 0.1f, c + 0.0015f), new Vector3(b - 0.0015f, y + 0.007f * U(seed + i, j, 9431), d - 0.0015f));
             }
     }
 }
