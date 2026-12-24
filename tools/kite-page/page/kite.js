@@ -18,8 +18,8 @@ const Reach = 2.5, Lids = [19.1, 6.3], StormClear = 1.9, Hurries = 2, Sleeps = 1
 const Mirrit = 8, Pip = 9;
 const First = fetch('airs.json').then((r) => r.json());
 const Says = {
-  greets: "Never mind the blue one. She's always early.", dries: 'Takes a day to dry, up here. Sit.', knew: 'How did you know?', hangs: 'Blows out, it dries. Blows in, it goes.', dry: 'Dry. And still here.', took: 'My best one!', again: 'It blew the other way yesterday!', lost: "That's gone to see the islands.", offers: 'Here. You have her.', gives: 'Take her along. Somebody down there has washing.',
-  waves: { [Mirrit]: ["Never mind the blue one. She's always early.", 'Both off the same bolt, both on the same beam.', 'My mother could not watch her. It made her seasick.'], [Pip]: ['I hang mine where the wind is.', 'There is always another sheet.'] },
+  greets: "Never mind the blue one. She's always early.", dries: 'Takes a day to dry, up here. Sit.', knew: 'How did you know?', hangs: 'Blown out over the edge, it dries. Blown in over the rock, it goes.', dry: 'Dry. And still here.', wet: 'Still wet, that.', sits: "Sit down. She'll be early sitting, too.", took: 'My best one!', again: 'It blew the other way yesterday!', lost: "That's gone to see the islands.", offers: 'Here. You have her.', gives: 'Take her along. Somebody down there has washing.',
+  waves: { [Mirrit]: ['Both off the same bolt, both on the same beam.', 'My mother could not watch her. It made her seasick.'], [Pip]: ['I hang mine where the wind is.', 'There is always another sheet.'] },
 };
 const Linen = {
   vert: `uniform mat4 seen;
@@ -87,8 +87,8 @@ export class Kites {
     Object.assign(this, { page, drawn, town, airs, world: airs.begins, more: 0, mine: [], theirs: new Map(), dropped: [], carries: null, free: 0, given: 0, took: 0, said: new Set(), folk: null, clock: 0, lids: 0, sunAt: null, still: false, stays: 0 });
     this.now = airs.at(this.world);
     this.next = airs.at(this.world + Day);
-    this.today = { from: beam(0.55), length: 3.3, size: 1.3, blue: false, now: null, air: () => this.now };
-    this.blue = { from: beam(0.97), length: 3.3, size: 1.3, blue: true, now: null, air: () => this.next };
+    this.today = { from: beam(0.55), length: 2.7, size: 1.3, blue: false, now: null, air: () => this.now };
+    this.blue = { from: beam(0.97), length: 2.7, size: 1.3, blue: true, now: null, air: () => this.next };
     const { peak } = drawn;
     peak.more = [this.today, this.blue];
     peak.blown = (k, i, clock) => this.blown(k, i, clock);
@@ -181,7 +181,7 @@ export class Kites {
     globalThis.windHere = this.now;
     this.drawn.smokeWay = [this.now.toward[0] * Math.min(1.6, this.now.speed / 7), this.now.toward[1] * Math.min(1.6, this.now.speed / 7)];
     this.lit();
-    if (!this.page.state.falls) document.getElementById('dark').style.opacity = soft(this.lids).toFixed(3);
+    if (!this.page.state.falls) document.getElementById('dark').style.opacity = (soft(this.lids) * 0.72).toFixed(3);
     this.stands();
     this.meets();
     this.friends();
@@ -287,7 +287,7 @@ export class Kites {
       if (near([Basket[0], Up + 0.4, Basket[2]], 2.2) !== null) this.would = { does: 'puts back' };
       Bars.forEach((b, i) => {
         for (const s of [-0.62, 0.62]) {
-          const p = b.at.map((v, c) => v + b.along[c] * s), l = near(p);
+          const p = b.at.map((v, c) => v + b.along[c] * s), l = near(p, Reach, 0.42 + 0.3 / Math.max(0.45, Math.hypot(...p.map((v, c) => v - eye[c]))));
           if (l === null || (this.would?.far ?? 9) <= l) continue;
           const slot = this.slotAt(i, p);
           if (slot !== null) this.would = { does: 'hangs', bar: i, slot, far: l };
@@ -310,7 +310,7 @@ export class Kites {
     } else if (w.does === 'takes in') {
       this.mine = this.mine.filter((s) => s !== w.sheet);
       this.carried(w.sheet.dry);
-      if (w.sheet.dry > 0.95) this.say(Mirrit, Says.dry, 'dry', true);
+      this.say(Mirrit, w.sheet.dry > 0.95 ? Says.dry : Says.wet, 'taken in');
     } else if (w.does === 'puts back') this.carries = null;
     else if (w.does === 'hangs') {
       this.carries = null;
@@ -326,7 +326,7 @@ export class Kites {
   }
 
   carried(dry = 0) {
-    const sheet = new Sheet((u) => [(u - 0.5) * 0.5, -0.5 + 0.03 * Math.sin(u * Math.PI), 0.5 + 0.06 * Math.sin(u * Math.PI)], White, 0.42);
+    const sheet = new Sheet((u) => [(u - 0.5) * 0.46 + 0.1, -0.23 + 0.02 * Math.sin(u * Math.PI), 0.6 + 0.07 * Math.sin(u * Math.PI)], White, 0.42);
     this.carries = {
       sheet,
       dry,
@@ -385,6 +385,7 @@ export class Kites {
     const me = this.page.body().at, far = Math.hypot(me[0] - 98.9, me[2] - 61.2);
     this.stays += dt;
     if (!this.said.has('greets') && far < 7 && this.stays > 3) this.say(Mirrit, Says.greets, 'greets');
+    if (this.stays > 50 && this.world - this.airs.begins < 90 && !this.carries && !this.said.has('dries') && !this.said.has('sits') && far < 8) this.say(Mirrit, Says.sits, 'sits');
     if (this.hangsAt && this.clock > this.hangsAt && !this.said.has('hangs')) this.say(Mirrit, Says.hangs, 'hangs');
     if (this.given === 0 && this.free >= 2 && !this.praise && this.lids < 0.1) {
       this.given = 1;

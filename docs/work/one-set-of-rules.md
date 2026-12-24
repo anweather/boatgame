@@ -48,11 +48,11 @@ The turner says the file and the line and changes nothing. It knows most of C# 9
 | `decimal`, a `checked` sum, sums of numbers that may be missing (`int? + 1`) | `float`, `int`, `long`; `is { } v` first |
 | Linq, but for `Any`, `Max`, `OrderBy`, `ThenBy`, `Take`, `ToList` on lists | a `foreach` |
 | a number written to a format (`{v:0.0}`), `float` as words | words are the caller's |
-| `T[,]`, `stackalloc`, `Span`, `async`, `yield`, `catch` | a plain array; nothing |
-| a list or table compared or keyed by floats or by one's own type | keys of whole numbers, strings, or a pair of them |
+| `T[,]`, a slice of a `Span`, `async`, `yield`, `catch` (a `stackalloc` row handed on as a `Span` runs) | a plain array; nothing |
+| a list compared by floats or by one's own type; a table keyed by a type with a sameness of its own (a struct the same field by field runs) | keys of whole numbers, strings, a pair, or such a struct |
 | files, `Resources`, `Debug`, the clock | the caller reads, and hands over what was read |
 
-Threads are not refused: `LowWork.For`, `LowWork.Run` and `Task.Run` do the work at once, a `lock` is walked through.
+What the game counts for itself (`Cost`) is left out on the page. Threads are not refused: `LowWork.For`, `LowWork.Run` and `Task.Run` do the work at once, a `lock` is walked through.
 
 To teach it a new thing: `tools/walk-code/Turner/`, and a corner of it in `Same/Learnt.cs`.
 
@@ -67,6 +67,7 @@ To teach it a new thing: `tools/walk-code/Turner/`, and a corner of it in `Same/
 | one's own step among people, an arm's length | `World/SolidFolk.cs` | `manners.js` |
 | how a walker slows before somebody, how one who stands gives half a step | `World/FolkManners.cs` | `manners.js`, `life.js` |
 | what tells of the first squall; the oars by where one wants to go; the sail tucked up | `Sky/SquallSigns.cs`, `Play/OarsInHand.cs`, `Boats/SailShape.cs` | `sails.js` (`tools/walk-sail/make.mjs --rules`) |
+| the whole weather at a place, today's and a day later; the storms; a sheet hung out | `Sky/TomorrowsKite.cs`, over `Sky/WeatherCells.cs`, `Storms.cs`, `Calm.cs`, `Fog.cs` | `weather.js`, `kite-rules.js` of `pages/tomorrows-kite` (`tools/kite-page/`); what it asks of the islands is told beforehand |
 | where on their way somebody is | `People/WalkedLine.cs` | `life.js` |
 | one's own body, each way it goes: walking, running, the jump, the head's nod | `Play/OwnWalk.cs` | `body.js` |
 | slopes, steps, stairs, ledges, hauling out | `Play/TownStride.cs` | `body.js` |
