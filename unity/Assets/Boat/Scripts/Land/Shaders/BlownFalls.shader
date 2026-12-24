@@ -16,6 +16,7 @@ Shader "Boat/Blown Falls"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #define AIR_LOOKS
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
