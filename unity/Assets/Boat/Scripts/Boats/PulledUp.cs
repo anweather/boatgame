@@ -113,11 +113,11 @@ public sealed class PulledUp
             yaw = YawOf(rotation);
         }
         bool pulls = people > 0 && way.sqrMagnitude > 0.04f;
-        bool aground = Kinematic || OnSand(at, Ahead(yaw), position.y - depth, sand);
-        Wet = Mathf.MoveTowards(Wet, aground && Now == Lies.Up ? 0f : 1f, dt / (Now == Lies.Up ? DriesIn : 5f));
+        bool heaved = people > 0 && !Kinematic, aground = Kinematic || heaved && OnSand(at, Ahead(yaw), position.y - depth, sand);
+        Wet = Mathf.MoveTowards(Wet, Now == Lies.Up ? 0f : 1f, dt / (Now == Lies.Up ? DriesIn : 5f));
         if (pulls) way.Normalize();
         begun += dt;
-        if (people > 0 && !Kinematic && (!aground || begun < Tug))
+        if (heaved && (!aground || begun < Tug))
         {
             Now = Lies.Free;
             var to = pulls ? way * Wading : Vector2.zero;
@@ -235,7 +235,7 @@ public sealed class PulledUp
 
     Vector2 End(Vector2 here, in Sand sand) => here + sand.Seaward(here) * (length * 0.4f);
 
-    public bool GoesRound(bool alone, bool aground, bool swimmerNear, float deep, float dt)
+    public bool GoesRound(bool alone, bool aground, bool swimmerNear, Vector2 here, in Sand sand, float dt)
     {
         bool taken = Now == Lies.Taken;
         if (!alone || Kinematic || !taken && (aground || swimmerNear))
@@ -244,7 +244,7 @@ public sealed class PulledUp
             return false;
         }
         adrift += dt;
-        if (adrift < SetsOff && !(taken && deep >= Deep)) return false;
+        if (adrift < SetsOff && !(taken && sand.level - sand.bed(here) >= Deep)) return false;
         adrift = 0f;
         return true;
     }

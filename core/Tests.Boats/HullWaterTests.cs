@@ -270,4 +270,26 @@ public class HullWaterTests
         Assert.AreEqual(under.x, w.WaterVelocity.x, 0.25f * under.magnitude + 0.02f);
         Assert.Greater(w.Submerged, 0f);
     }
+
+    [Test]
+    public void HowHighSheFloatsIsAskedAgainOnlyWhenHerWeightHasChangedByAKilogram([Values("Raft", "Longship")] string name)
+    {
+        var d = Design(name);
+        HullWater kept = Water(d), asked = Water(d);
+        float before = kept.AfloatWithinAKilogram(d.mass);
+        Assert.That(before, Is.EqualTo(asked.Afloat(d.mass)));
+
+        var body = Body(d, 0f);
+        kept.Step(body, Still, true, Step);
+        float corner = kept.DepthOf(0);
+        int pieces = kept.PieceCount;
+        Assert.That(kept.AfloatWithinAKilogram(d.mass + 0.9f), Is.EqualTo(before));
+        Assert.That((kept.DepthOf(0), kept.PieceCount), Is.EqualTo((corner, pieces)), "the hull's own cut was left as it was: nothing was asked");
+        Assert.That(before, Is.EqualTo(asked.Afloat(d.mass + 0.9f)).Within(0.001f), "a kilogram is under a millimetre");
+        Assert.That(kept.AfloatWithinAKilogram(d.mass + 40f), Is.EqualTo(asked.Afloat(d.mass + 40f)));
+
+        var (verts, tris) = HullPlan.Shell(BoatDesign.Canoe);
+        kept.Load(verts.ToArray(), tris.ToArray(), BoatDesign.Canoe.length);
+        Assert.That(kept.AfloatWithinAKilogram(d.mass + 40f), Is.Not.EqualTo(asked.Afloat(d.mass + 40f)), "another hull is asked afresh");
+    }
 }

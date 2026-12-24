@@ -98,7 +98,7 @@ public sealed class HullWater
     Vector3[] edgesAt;
     float[] edgesBreaking;
     IBreakingWater breakers;
-    float totalArea, length;
+    float totalArea, length, afloatFor = float.NaN, afloatAt;
     float[] wetNow, wetBefore;
     Vector3[] wentBefore;
     readonly List<Piece> pieces = new();
@@ -123,17 +123,15 @@ public sealed class HullWater
             volume += Vector3.Dot(a, Vector3.Cross(b, c)) / 6f;
         }
         Volume = volume;
-        length = shapeLength;
+        (length, afloatFor) = (shapeLength, float.NaN);
     }
+
+    public float AfloatWithinAKilogram(float mass) => Mathf.Abs(mass - afloatFor) < 1f ? afloatAt : afloatAt = Afloat(afloatFor = mass);
 
     public float Afloat(float mass)
     {
         float low = float.MaxValue, high = float.MinValue;
-        foreach (var v in local)
-        {
-            low = Mathf.Min(low, v.y);
-            high = Mathf.Max(high, v.y);
-        }
+        foreach (var v in local) (low, high) = (Mathf.Min(low, v.y), Mathf.Max(high, v.y));
         float under = -high, over = -low;
         for (int i = 0; i < 40; i++)
         {

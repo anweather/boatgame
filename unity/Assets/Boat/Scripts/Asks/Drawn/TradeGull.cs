@@ -52,8 +52,13 @@ public sealed class TradeGull
             Sounds.Once("Trade: gull", stall.Point(gull.at), 0.8f, 1f, 6f, 90f);
         }
         Takes = chosen && since >= GullTax.TakesAt;
-        Draw(gull, stall, under);
+        if (InSight(stall.Point(gull.at))) Draw(gull, stall, under);
+        else Drop();
     }
+
+    const float SeenWithin = 400f;
+
+    static bool InSight(Vector3 at) => Camera.main is not { } cam || (cam.transform.position - at).sqrMagnitude < SeenWithin * SeenWithin;
 
     void Draw(GullNow gull, TradeFrame stall, Transform under)
     {

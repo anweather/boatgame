@@ -175,4 +175,25 @@ public class PersonActsTests
         float u = ((b.z - c.z) * (at.x - c.x) + (c.x - b.x) * (at.z - c.z)) / d, v = ((c.z - a.z) * (at.x - c.x) + (a.x - c.x) * (at.z - c.z)) / d;
         return u < 0f || v < 0f || u + v > 1f ? null : a.y * u + b.y * v + c.y * (1f - u - v);
     }
+
+    [Test]
+    public void ABodyWhoseLimbsWereSolvedAloneStandsAsOneSolvedWhole()
+    {
+        var acting = new PersonActing(PeopleFiles.Moves);
+        int bones = 0;
+        foreach (string body in new[] { "man", "old-woman" })
+            foreach (var act in PersonActs.All)
+            {
+                var pose = new PersonPose(PeopleFiles.Frames[body]);
+                for (int k = 0; k < 4; k++)
+                {
+                    acting.Lay(pose, act, k * 0.9f);
+                    var (at, whole) = ((Vector3[])pose.at.Clone(), (Quaternion[])pose.whole.Clone());
+                    pose.Solve();
+                    for (int b = 0; b < PersonBones.Count; b++, bones++)
+                        Assert.IsTrue(at[b].x == pose.at[b].x && at[b].y == pose.at[b].y && at[b].z == pose.at[b].z && whole[b].x == pose.whole[b].x && whole[b].w == pose.whole[b].w, $"{body}, {act.name}, bone {b}");
+                }
+            }
+        Assert.Greater(bones, 10000);
+    }
 }
