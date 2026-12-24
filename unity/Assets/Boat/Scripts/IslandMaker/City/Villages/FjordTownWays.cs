@@ -5,7 +5,6 @@ public static class FjordTownWays
 {
     public static float Reach(FjordTownPlan plan, Vector2 p, int ways)
     {
-        var g = plan.ground;
         float best = float.MaxValue;
         for (int i = 0; i < ways; i++)
         {
@@ -19,7 +18,6 @@ public static class FjordTownWays
 
     internal static void DoorPaths(FjordTownPlan plan)
     {
-        var g = plan.ground;
         int ways = plan.ways.Count;
         foreach (var b in plan.buildings)
         {
@@ -51,7 +49,6 @@ public static class FjordTownWays
 
     internal static void Openings(FjordTownPlan plan)
     {
-        var g = plan.ground;
         foreach (var w in plan.ways)
         {
             foreach (var p in plan.plots)

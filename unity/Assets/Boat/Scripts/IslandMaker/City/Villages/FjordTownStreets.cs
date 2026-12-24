@@ -122,7 +122,6 @@ public static class FjordTownStreets
 
     static void Lots(FjordTownPlan plan, Vector2[] line, int side, float s, float length, ref int n, FjordTown.LotStyle style, System.Func<float, float, float> depthOf)
     {
-        var g = plan.ground;
         float half = style == FjordTown.LotStyle.Town ? 3f : 2.1f;
         int lot = 0;
         var last = FjordTownPaint.Red;
@@ -191,7 +190,6 @@ public static class FjordTownStreets
 
     static void Churchyard(FjordTownPlan plan)
     {
-        var g = plan.ground;
         float east = 372.5f;
         var yard = new[] { V(333.5f, 744f), V(east + 0.5f, 744f), V(east - 0.5f, 786f), V(333.5f, 786f) };
         plan.plots.Add(new FjordTownPlot("the churchyard", "the parish", FjordTownPlotKind.Churchyard, yard, FjordTown.All(4, FjordTownBoundKind.DryStoneWall)));

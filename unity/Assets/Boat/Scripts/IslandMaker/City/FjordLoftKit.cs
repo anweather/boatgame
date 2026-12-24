@@ -18,22 +18,7 @@ public static class FjordLoftKit
         float eaves = h.eaves + lift * 0.55f, first = lift + 2.3f, top = lift + FjordTownKit.FloorTop + 0.1f;
         r.floor = top;
         float x0 = jetty, z0 = jetty, x1 = wide - jetty, z1 = deep - jetty;
-        int nx = Mathf.Max(1, Mathf.RoundToInt((x1 - x0) / 2.6f)), nz = Mathf.Max(1, Mathf.RoundToInt((z1 - z0) / 2.6f));
-        for (int i = 0; i <= nx; i++)
-            for (int j = 0; j <= nz; j++)
-            {
-                var at = new Vector3(Mathf.Lerp(x0 + 0.18f, x1 - 0.18f, i / (float)nx), 0f, Mathf.Lerp(z0 + 0.18f, z1 - 0.18f, j / (float)nz));
-                r.Begin(KitPart.Footing, CityLooks.Dulled);
-                r.Add(SolidShape.Box, CityLooks.Dulled, at + Vector3.up * (0.06f - (down + 0.06f) * 0.5f), new Vector3(0.62f, down + 0.06f, 0.6f), Quaternion.Euler(0f, 24f * (FjordTownKit.U(seed, i * 7 + j, 3233) - 0.5f), 0f));
-                r.Begin(KitPart.Post, frame);
-                r.Add(SolidShape.Smooth, frame, at + Vector3.up * 0.3f, new Vector3(0.34f, 0.56f, 0.34f), Quaternion.identity);
-                r.Add(SolidShape.Smooth, frame, at + Vector3.up * 0.52f, new Vector3(0.24f, 0.2f, 0.24f), Quaternion.identity);
-                r.Begin(KitPart.Footing, CityLooks.Slate);
-                r.Add(SolidShape.Smooth, CityLooks.Slate, at + Vector3.up * 0.61f, new Vector3(0.78f, 0.09f, 0.74f), Quaternion.Euler(0f, 40f * FjordTownKit.U(seed, i * 7 + j, 3235), 0f));
-            }
-        r.Begin(KitPart.Beam, frame);
-        foreach (float z in new[] { z0 + 0.12f, z1 - 0.12f }) r.Add(SolidShape.Smooth, frame, new Vector3(door, lift - 0.06f, z), new Vector3(0.3f, wide - 0.5f, 0.3f), Quaternion.Euler(0f, 0f, 90f));
-        foreach (float x in new[] { x0 + 0.12f, x1 - 0.12f }) r.Add(SolidShape.Smooth, frame, new Vector3(x, lift + 0.04f, deep * 0.5f), new Vector3(0.28f, deep - 0.5f, 0.28f), Quaternion.Euler(90f, 0f, 0f));
+        LoftPosts(r, h, down, door, lift, frame, x0, z0, x1, z1);
 
         float high = Mathf.Min(1.98f, first - top - 0.06f);
         var entry = new TimberHole(door - x0, top, 0.95f, high);
@@ -43,16 +28,7 @@ public static class FjordLoftKit
         under[0].Box(r, CityLooks.WornPlank, entry.x - 0.2f, entry.x, top - 0.02f, entry.Top + 0.02f, -0.17f, 0.12f);
         under[0].Box(r, CityLooks.WornPlank, entry.Right, entry.Right + 0.2f, top - 0.02f, entry.Top + 0.02f, -0.17f, 0.12f);
 
-        r.Begin(KitPart.Beam, frame);
-        foreach (float z in new[] { 0.12f, deep - 0.12f }) r.Box(frame, new Vector3(0f, first, z - 0.13f), new Vector3(wide, first + 0.24f, z + 0.13f));
-        foreach (float x in new[] { 0.12f, wide - 0.12f }) r.Box(frame, new Vector3(x - 0.12f, first + 0.02f, 0f), new Vector3(x + 0.12f, first + 0.22f, deep));
-        int joists = Mathf.Max(2, Mathf.RoundToInt(wide / 1.2f));
-        for (int i = 0; i <= joists; i++)
-        {
-            float x = Mathf.Lerp(0.3f, wide - 0.3f, i / (float)joists);
-            foreach (float z in new[] { 0f, deep - jetty }) r.Add(SolidShape.Smooth, frame, new Vector3(x, first - 0.08f, z + jetty * 0.5f), new Vector3(0.2f, jetty + 0.16f, 0.2f), Quaternion.Euler(90f, 0f, 0f));
-        }
-        KitParts.Decking(r, CityLooks.WornPlank, new Vector3(0.05f, first + 0.2f, 0.05f), wide - 0.1f, deep - 0.1f, 0.05f, 0.26f, true);
+        LoftSill(r, h, jetty, frame, first);
 
         var over = TimberFace.Round(0f, 0f, wide, deep);
         float foot = first + 0.24f, rail = foot + 0.78f, head = eaves - 0.16f;
@@ -94,11 +70,7 @@ public static class FjordLoftKit
         if (!LogLoft(h)) foreach (float x in new[] { 0f, wide }) foreach (float z in new[] { 0f, deep }) r.Add(SolidShape.Smooth, frame, new Vector3(Mathf.Clamp(x, 0.08f, wide - 0.08f), (foot + eaves) * 0.5f, Mathf.Clamp(z, 0.08f, deep - 0.08f)), new Vector3(0.3f, eaves - foot, 0.3f), Quaternion.identity);
         TimberParts.Roof(r, h.roof, CityLooks.OldPlank, 0f, 0f, wide, deep, eaves, h.rise, gable, seed, 0.5f, 0.5f);
 
-        r.Begin(KitPart.Stair, CityLooks.Dulled);
-        float gap = 0.14f, face = z0 - 0.17f - gap;
-        int flight = 4;
-        while (flight < 12 && top - 0.16f - (flight - 1) * 0.2f - ground(new Vector2(door, face - 0.2f - flight * 0.29f)) > 0.22f) flight++;
-        for (int k = 0; k < flight; k++) r.Box(k % 2 == 0 ? CityLooks.Dulled : CityLooks.Rubble, new Vector3(door - 0.62f, Mathf.Min(-down, top - 0.6f - k * 0.2f), face - (k + 1) * 0.29f), new Vector3(door + 0.62f, top - 0.16f - k * 0.2f, face - k * 0.29f));
+        float face = LoftSteps(r, down, ground, door, top, z0);
 
         r.Begin(KitPart.Plank, CityLooks.WornPlank);
         r.Box(CityLooks.WornPlank, new Vector3(door - 0.5f, top - 0.05f, face - 0.06f), new Vector3(door + 0.5f, top, z0 + 0.02f));
@@ -108,6 +80,53 @@ public static class FjordLoftKit
         r.Block(SolidShape.Box, logs, new Vector3(x0, 0f, z0), new Vector3(x1, first, z1));
         r.Block(SolidShape.Box, boards, new Vector3(0f, first, 0f), new Vector3(wide, eaves, deep));
         FjordTownKit.FarRoof(r, h.roof, new Vector3(-0.4f, eaves, -0.4f), new Vector3(wide + 0.4f, eaves + h.rise, deep + 0.4f), gable ? 0f : 90f);
+    }
+
+    static void LoftPosts(KitRecipe r, SettlementBuilding h, float down, float door, float lift, string frame, float x0, float z0, float x1, float z1)
+    {
+        float wide = h.wide, deep = h.deep;
+        int seed = h.seed;
+        int nx = Mathf.Max(1, Mathf.RoundToInt((x1 - x0) / 2.6f)), nz = Mathf.Max(1, Mathf.RoundToInt((z1 - z0) / 2.6f));
+        for (int i = 0; i <= nx; i++)
+            for (int j = 0; j <= nz; j++)
+            {
+                var at = new Vector3(Mathf.Lerp(x0 + 0.18f, x1 - 0.18f, i / (float)nx), 0f, Mathf.Lerp(z0 + 0.18f, z1 - 0.18f, j / (float)nz));
+                r.Begin(KitPart.Footing, CityLooks.Dulled);
+                r.Add(SolidShape.Box, CityLooks.Dulled, at + Vector3.up * (0.06f - (down + 0.06f) * 0.5f), new Vector3(0.62f, down + 0.06f, 0.6f), Quaternion.Euler(0f, 24f * (FjordTownKit.U(seed, i * 7 + j, 3233) - 0.5f), 0f));
+                r.Begin(KitPart.Post, frame);
+                r.Add(SolidShape.Smooth, frame, at + Vector3.up * 0.3f, new Vector3(0.34f, 0.56f, 0.34f), Quaternion.identity);
+                r.Add(SolidShape.Smooth, frame, at + Vector3.up * 0.52f, new Vector3(0.24f, 0.2f, 0.24f), Quaternion.identity);
+                r.Begin(KitPart.Footing, CityLooks.Slate);
+                r.Add(SolidShape.Smooth, CityLooks.Slate, at + Vector3.up * 0.61f, new Vector3(0.78f, 0.09f, 0.74f), Quaternion.Euler(0f, 40f * FjordTownKit.U(seed, i * 7 + j, 3235), 0f));
+            }
+        r.Begin(KitPart.Beam, frame);
+        foreach (float z in new[] { z0 + 0.12f, z1 - 0.12f }) r.Add(SolidShape.Smooth, frame, new Vector3(door, lift - 0.06f, z), new Vector3(0.3f, wide - 0.5f, 0.3f), Quaternion.Euler(0f, 0f, 90f));
+        foreach (float x in new[] { x0 + 0.12f, x1 - 0.12f }) r.Add(SolidShape.Smooth, frame, new Vector3(x, lift + 0.04f, deep * 0.5f), new Vector3(0.28f, deep - 0.5f, 0.28f), Quaternion.Euler(90f, 0f, 0f));
+    }
+
+    static void LoftSill(KitRecipe r, SettlementBuilding h, float jetty, string frame, float first)
+    {
+        float wide = h.wide, deep = h.deep;
+        r.Begin(KitPart.Beam, frame);
+        foreach (float z in new[] { 0.12f, deep - 0.12f }) r.Box(frame, new Vector3(0f, first, z - 0.13f), new Vector3(wide, first + 0.24f, z + 0.13f));
+        foreach (float x in new[] { 0.12f, wide - 0.12f }) r.Box(frame, new Vector3(x - 0.12f, first + 0.02f, 0f), new Vector3(x + 0.12f, first + 0.22f, deep));
+        int joists = Mathf.Max(2, Mathf.RoundToInt(wide / 1.2f));
+        for (int i = 0; i <= joists; i++)
+        {
+            float x = Mathf.Lerp(0.3f, wide - 0.3f, i / (float)joists);
+            foreach (float z in new[] { 0f, deep - jetty }) r.Add(SolidShape.Smooth, frame, new Vector3(x, first - 0.08f, z + jetty * 0.5f), new Vector3(0.2f, jetty + 0.16f, 0.2f), Quaternion.Euler(90f, 0f, 0f));
+        }
+        KitParts.Decking(r, CityLooks.WornPlank, new Vector3(0.05f, first + 0.2f, 0.05f), wide - 0.1f, deep - 0.1f, 0.05f, 0.26f, true);
+    }
+
+    static float LoftSteps(KitRecipe r, float down, Func<Vector2, float> ground, float door, float top, float z0)
+    {
+        r.Begin(KitPart.Stair, CityLooks.Dulled);
+        float gap = 0.14f, face = z0 - 0.17f - gap;
+        int flight = 4;
+        while (flight < 12 && top - 0.16f - (flight - 1) * 0.2f - ground(new Vector2(door, face - 0.2f - flight * 0.29f)) > 0.22f) flight++;
+        for (int k = 0; k < flight; k++) r.Box(k % 2 == 0 ? CityLooks.Dulled : CityLooks.Rubble, new Vector3(door - 0.62f, Mathf.Min(-down, top - 0.6f - k * 0.2f), face - (k + 1) * 0.29f), new Vector3(door + 0.62f, top - 0.16f - k * 0.2f, face - k * 0.29f));
+        return face;
     }
 
     public static bool BoatIn(SettlementBuilding h) => h.kit == FjordTownKit.Boathouse && FjordTownKit.U(h.seed, 6, 3241) < 0.7f;

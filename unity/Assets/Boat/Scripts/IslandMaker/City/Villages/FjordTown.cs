@@ -101,7 +101,6 @@ public static class FjordTown
 
     internal static bool Free(FjordTownPlan plan, FjordPad pad)
     {
-        var g = plan.ground;
         foreach (var b in plan.buildings)
             if (FjordVillage.Overlap(b.pad, pad, 0.6f)) return false;
         foreach (var b in plan.village.buildings)
@@ -229,7 +228,6 @@ public static class FjordTown
 
     public static List<(string way, string bound, Vector2 at)> Breaches(FjordTownPlan plan)
     {
-        var g = plan.ground;
         var bounds = new List<FjordTownBound>(plan.Bounds);
         foreach (var p in plan.village.plots)
             for (int i = 0; i < p.edge.Length; i++)

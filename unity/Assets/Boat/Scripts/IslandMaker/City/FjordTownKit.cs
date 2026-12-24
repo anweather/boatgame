@@ -163,7 +163,5 @@ public static class FjordTownKit
         }
     }
 
-    const float StairFoot = 0.85f, StairRun = 2.5f, StairBack = 0.94f, HeadOver = 2f;
-
     public const float ChurchTowerWide = 4.7f, ChurchBelfryTop = 20.4f, ChurchSpire = 13.5f;
 }

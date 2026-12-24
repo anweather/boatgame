@@ -75,6 +75,13 @@ public static class FjordTownOutskirts
     internal static void Scree(FjordTownPlan plan)
     {
         var g = plan.ground;
+        var steps = TerracesAndSteps(plan, g);
+        var houses = ZigZag(plan, g, steps);
+        CottersHouses(plan, g, houses);
+    }
+
+    static List<Vector2> TerracesAndSteps(FjordTownPlan plan, ISettlementGround g)
+    {
         var walls = new List<Vector2[]>();
         for (int i = 0; i <= FjordTown.Terraces; i++) walls.Add(Contour(g, TerraceFloor(i) - 1f, FjordTown.TerraceFrom, FjordTown.TerraceTo));
         for (int i = 0; i < FjordTown.Terraces; i++)
@@ -98,6 +105,11 @@ public static class FjordTownOutskirts
             for (int k = 1; k < walls[i].Length; k++)
                 foreach (var at in FjordTown.Crossings(steps.ToArray(), walls[i][k - 1], walls[i][k]))
                     plan.openings.Add(new FjordTownOpening(FjordTownOpeningKind.Steps, $"terrace {i + 1}'s wall", "the terrace steps", at, 1.6f));
+        return steps;
+    }
+
+    static List<(Vector2 at, int dir)> ZigZag(FjordTownPlan plan, ISettlementGround g, List<Vector2> steps)
+    {
         var top = steps[steps.Count - 1];
         var zig = new List<Vector2> { top };
         float h = TerraceFloor(FjordTown.Terraces) - 1f;
@@ -117,6 +129,11 @@ public static class FjordTownOutskirts
             dir = -dir;
         }
         plan.ways.Add(new FjordTownWay("the cotters' zig-zag", FjordTownWayKind.Path, 1.2f, zig.ToArray()));
+        return houses;
+    }
+
+    static void CottersHouses(FjordTownPlan plan, ISettlementGround g, List<(Vector2 at, int dir)> houses)
+    {
         string[] names = { "the high cotter's house", "the top cotter's house" };
         for (int k = 0; k < houses.Count; k++)
         {

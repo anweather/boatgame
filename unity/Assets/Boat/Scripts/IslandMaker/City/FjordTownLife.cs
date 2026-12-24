@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -39,7 +38,7 @@ public enum FjordTownSpot { Ground, Quay, Water }
 
 public sealed class FjordTownLife
 {
-    public const float WayClear = 0.12f, WallClear = 0.05f, DoorHalf = 0.75f, DoorBefore = 1.5f, BoundClear = 0.12f, ThingClear = 0.15f, QuayWalk = 1.5f, QuayHalf = 2f;
+    public const float WayClear = 0.12f, WallClear = 0.05f, DoorHalf = 0.75f, DoorBefore = 1.5f, BoundClear = 0.12f, ThingClear = 0.15f, QuayHalf = 2f;
 
     readonly FjordTownPlan plan;
     readonly List<Vector2> small;
@@ -183,6 +182,17 @@ public sealed class FjordTownLife
         KitParts.Beam(cargo, CityLooks.WornPlank, new Vector3(0.42f, 1.42f, FjordTownThings.CargoWide * 0.42f), new Vector3(0.42f, deck + 0.07f, FjordTownThings.CargoWide * 0.5f + 1.5f + best), 0.07f, false);
         Lay(cargo, berth, way, spot: FjordTownSpot.Water, up: plan.ground.Water);
 
+        Rowboats(quay, length);
+
+        QuayGoods();
+        CoilsAndNets(quay, length);
+        var end = On(quay.line, 0f, out _);
+        foreach (float west in new[] { 4f, 6f, 8f })
+            if (Lay(FjordTownThings.Boards(11), end + new Vector2(-west, -2.2f), Vector2.right)) break;
+    }
+
+    void Rowboats(FjordTownWay quay, float length)
+    {
         for (float s = 5f; s < length - 4f; s += 7.5f)
         {
             var p = On(quay.line, s, out var along);
@@ -193,7 +203,10 @@ public sealed class FjordTownLife
             float yaw = 0.06f * (Unit(p, 3705) - 0.5f);
             Lay(boat, at, (along + Left(along) * yaw).normalized, spot: FjordTownSpot.Water, up: plan.ground.Water);
         }
+    }
 
+    void QuayGoods()
+    {
         foreach (var b in plan.buildings.Where(b => b.use == FjordTownUse.WharfStore))
         {
             var face = b.pad.centre + b.pad.Along * (b.pad.size.x * 0.5f);
@@ -203,6 +216,10 @@ public sealed class FjordTownLife
                 if (Unit(at, 3707) < 0.88f) Lay(FjordTownThings.Goods(Seed(at), Mathf.Min(3, (int)(4f * Unit(at, 3709)))), at, b.pad.Across * -1f, spot: FjordTownSpot.Quay, up: deck);
             }
         }
+    }
+
+    void CoilsAndNets(FjordTownWay quay, float length)
+    {
         for (float s = 3f; s < length - 2f; s += 5.5f)
         {
             var p = On(quay.line, s, out var along);
@@ -217,9 +234,6 @@ public sealed class FjordTownLife
                 for (int k = 0; k < 3; k++) r.Add(SolidShape.Dome, CityLooks.Net, new Vector3(-0.25f + 0.25f * k, 0.12f, 0.08f * (k % 2)), new Vector3(0.6f, 0.26f + 0.08f * (k % 2), 0.55f), Quaternion.Euler(0f, 50f * k, 0f));
             Lay(r, at, along, spot: FjordTownSpot.Quay, up: deck);
         }
-        var end = On(quay.line, 0f, out _);
-        foreach (float west in new[] { 4f, 6f, 8f })
-            if (Lay(FjordTownThings.Boards(11), end + new Vector2(-west, -2.2f), Vector2.right)) break;
     }
 
     void Shore()
@@ -313,7 +327,7 @@ public sealed class FjordTownLife
         {
             var f = Outward(b);
             var s = Left(f);
-            float deep = Mathf.Abs(Vector2.Dot(b.pad.Along * b.pad.size.x * 0.5f, f)) + Mathf.Abs(Vector2.Dot(b.pad.Across * b.pad.size.y * 0.5f, f)), wide = Mathf.Abs(Vector2.Dot(b.pad.Along * b.pad.size.x * 0.5f, s)) + Mathf.Abs(Vector2.Dot(b.pad.Across * b.pad.size.y * 0.5f, s));
+            float wide = Mathf.Abs(Vector2.Dot(b.pad.Along * b.pad.size.x * 0.5f, s)) + Mathf.Abs(Vector2.Dot(b.pad.Across * b.pad.size.y * 0.5f, s));
             void Before(KitRecipe r, float side, float outBy)
             {
                 foreach (float shift in new[] { 0f, 1.2f, 2.4f })
