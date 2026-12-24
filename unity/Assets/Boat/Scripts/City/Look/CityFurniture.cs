@@ -75,7 +75,7 @@ public sealed class CityFurniture
             else if (!marketWay) continue;
             else if (t.place == KitPlace.MarketWay)
             {
-                if (!t.onlyWithoutWallGates || !CityWallGates.GatesAtTheWall(plan)) yield return new Placed(t.piece, t.piece, best - toMarket * GateBack, -toMarket);
+                if (!t.onlyWithoutWallGates || !CityWalls.GatesAtTheWall(plan)) yield return new Placed(t.piece, t.piece, best - toMarket * GateBack, -toMarket);
             }
             else yield return new Placed(t.piece, t.piece, best - toMarket * GateBack + side * (half + 1.2f), -side);
         }

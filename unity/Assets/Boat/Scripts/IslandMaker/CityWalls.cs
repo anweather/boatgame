@@ -7,6 +7,13 @@ public static class CityWalls
     public const int HousesLeast = 60, RootPasses = 3, LoopPasses = 3;
     public const float Step = 2f, StreetPad = 1.5f, LengthLeast = 200f, TownShare = 0.75f;
 
+    public const string Coastal = CityWallStyles.Coastal, Turret = CityWallStyles.Turret;
+    public const float TurretShare = CityWallTowers.TurretShare;
+
+    public static bool AtATurret(CityWall wall, Vector2 end) => CityWallTowers.AtATurret(wall, end);
+
+    public static bool GatesAtTheWall(CityPlan plan) => CityWallGates.GatesAtTheWall(plan);
+
     public static CityWall Lay(IslandShape shape, CityPlan plan, System.Func<List<Vector2>, CityStreet> lane = null)
     {
         var wall = new CityWall { style = CityWallStyles.Of(plan.theme) };

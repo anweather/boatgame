@@ -26,7 +26,7 @@ public static class BoneWall
 
     public const string EndPierName = "wall's end pier";
 
-    public const string TowerName = CityWallStyles.Coastal, TurretName = CityWallStyles.Turret;
+    public const string TowerName = CityWalls.Coastal, TurretName = CityWalls.Turret;
     public const float TurretWide = 3.4f, TurretRadius = 1.25f, CopingHigh = 0.5f, CopingDeep = 0.6f;
     public const int TurretLeast = 7, TurretMost = 8, Copings = 12;
     public static float TurretHigh => TurretMost * GreatCourse + PlatformThick + CopingHigh;

@@ -217,8 +217,8 @@ public sealed class CityFronts
             }
             if (!run.closed)
             {
-                if (from == 0f) from = CityWallTowers.AtATurret(w, line[0]) ? TurretOf(w, line[0]) : EndPier(plan, w, blocks, ground, line[0], line[1] - line[0]);
-                if (to == length) to = length - (CityWallTowers.AtATurret(w, line[line.Count - 1]) ? TurretOf(w, line[line.Count - 1]) : EndPier(plan, w, blocks, ground, line[line.Count - 1], line[line.Count - 2] - line[line.Count - 1]));
+                if (from == 0f) from = CityWalls.AtATurret(w, line[0]) ? TurretOf(w, line[0]) : EndPier(plan, w, blocks, ground, line[0], line[1] - line[0]);
+                if (to == length) to = length - (CityWalls.AtATurret(w, line[line.Count - 1]) ? TurretOf(w, line[line.Count - 1]) : EndPier(plan, w, blocks, ground, line[line.Count - 1], line[line.Count - 2] - line[line.Count - 1]));
             }
             int n = Mathf.FloorToInt(length / WallStep);
             var free = new bool[n];
@@ -264,7 +264,7 @@ public sealed class CityFronts
     static float TurretOf(CityWall w, Vector2 end)
     {
         foreach (var t in w.turrets)
-            if ((t.at - end).magnitude < t.wide * CityWallTowers.TurretShare) return t.wide * 0.5f;
+            if ((t.at - end).magnitude < t.wide * CityWalls.TurretShare) return t.wide * 0.5f;
         return 0f;
     }
 

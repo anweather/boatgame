@@ -790,6 +790,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/EveningDoor/DoorArch.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/EveningDoor/DoorWind.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/EveningDoor/EveningDoorIsle.cs"           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/FieldPlot.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Fields.cs"                                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/FjordIsland.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/FjordValley.cs"                           Module="islandmaker" />
@@ -798,6 +799,11 @@
     <GameModuleFile Include="$(Game)IslandMaker/HillLake.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/HillWater.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Hinterland.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/HinterlandFields.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/HinterlandMaker.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/HinterlandPlace.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/HinterlandShares.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/HinterlandVillages.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/HouseForms.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandCheck.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandDraft.cs"                           Module="islandmaker" />

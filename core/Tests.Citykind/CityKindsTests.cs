@@ -34,7 +34,7 @@ public class CityKindsTests
             Assert.AreEqual(theme.kit, k.kit, k.id + " kit");
             Assert.AreEqual(CityKinds.GroundOf(theme), k.ground, k.id + " ground");
             Assert.IsNotNull(CityKinds.Hinterland(k), k.id + " hinterland");
-            Assert.AreSame(Hinterland.SharesOf(theme.id), CityKinds.Hinterland(k), k.id + " hinterland");
+            Assert.AreSame(HinterlandShares.SharesOf(theme.id), CityKinds.Hinterland(k), k.id + " hinterland");
             Assert.IsNotNull(CityKinds.People(k), k.id + " people");
             Assert.AreSame(CityDays.Of(theme.id), CityKinds.People(k), k.id + " people");
             Assert.IsNotNull(CityKinds.Night(k), k.id + " night");
@@ -328,7 +328,7 @@ public class CityKindsTests
         var coneWall = KitBuildings.FieldWall("cone", rise, 3);
         AllMissing(coneWall, "the cone's field wall, not bone's shingle and vertebrae");
         Assert.AreEqual(rise.Length * KitBuildings.FieldWallStep, coneWall.frontage, 1e-4f);
-        Assert.IsTrue(Hinterland.SharesOf("chalk").settlements, "chalk lays its farmsteads, villages and hamlets");
+        Assert.IsTrue(HinterlandShares.SharesOf("chalk").settlements, "chalk lays its farmsteads, villages and hamlets");
     }
 
     [Test]
