@@ -70,8 +70,17 @@ public static class BeachLand
         return B(c.r) * 65536 + B(c.g) * 256 + B(c.b);
     }
 
+    public static Vector2? eyeOverReef;
+
+    static IslandPlan WithNoReef(IslandPlan plan)
+    {
+        plan.reefAt = 0f;
+        return plan;
+    }
+
     static IslandPlan Plan(string place, int seed) => place switch
     {
+        "bare" => WithNoReef(IslandPlan.MakeHome(seed)),
         "home" or "village" => IslandPlan.Home(seed),
         "coral" => IslandPlan.Wreck(seed),
         "cay" => new IslandWorld(new IslandOptions(homeGrown: true, cayMade: true)).Wreck(seed),
@@ -140,7 +149,7 @@ public static class BeachLand
         float middle = Mathf.Atan2(plan.villageWay.x, plan.villageWay.y);
         for (int k = -60; k <= 60; k++)
         {
-            float a = place == "home" ? middle + k * 0.015f : k * Mathf.PI / 60f;
+            float a = place is "home" or "bare" ? middle + k * 0.015f : k * Mathf.PI / 60f;
             var way = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
             float r = plan.half - 1f;
             while (r > 5f && high(way * r) < 0f) r -= 0.5f;
@@ -270,7 +279,7 @@ public static class BeachLand
         mesh.Write("grown");
     }
 
-    const float ReefPatch = 28f, ReefWithin = 36f, ReefThick = 0.85f;
+    const float ReefPatch = 28f, ReefWithin = 36f, ReefThick = 0.85f, ReefDrawn = 70f + ReefPatch;
 
     static void Reefs(IslandPlan plan, Vector2 shore, Vector2 inland, Func<Vector2, float> high)
     {
@@ -282,7 +291,8 @@ public static class BeachLand
             for (int x = -reach; x <= reach; x++)
             {
                 var local = new Vector2(x, z) * ReefPatch;
-                if (Array.TrueForAll(stood, s => (local + Vector2.one * (ReefPatch * 0.5f) - s).magnitude > ReefWithin)) continue;
+                var middleOf = local + Vector2.one * (ReefPatch * 0.5f);
+                if (eyeOverReef is Vector2 eye ? (plan.centre + middleOf - eye).magnitude > ReefDrawn : Array.TrueForAll(stood, s => (middleOf - s).magnitude > ReefWithin)) continue;
                 var growing = new ReefGrowing(plan, plan.centre + local, ReefPatch, ReefThick, x, z);
                 var rows = growing.Rows(shape, (Vector2 at, float guess, out float height) => { height = high(at - plan.centre); return true; });
                 while (rows.MoveNext()) { }

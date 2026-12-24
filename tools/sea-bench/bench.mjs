@@ -286,8 +286,8 @@ export function draw(v) {
   try {
     const t = tools();
     let since = Date.now();
-    const beach = v.beach && beachMade(run, t, seaPlainBuilt(t), build, v.beach, v.seed, { ...v.stood, stage: v.stage, reefInLife: v.reefInLife });
-    if (beach) Object.assign(v, standing(beach, v.stood), { afloat: beach.globals._BenchAfloat.join(','), bedded: beach.folder });
+    const beach = v.beachFrom ? { folder: v.beachFrom, ...JSON.parse(readFileSync(join(v.beachFrom, 'beach.json'), 'utf8')) } : v.beach && beachMade(run, t, seaPlainBuilt(t), build, v.beach, v.seed, { ...v.stood, stage: v.stage, reefInLife: v.reefInLife });
+    if (beach) Object.assign(v, v.beachFrom ? {} : standing(beach, v.stood), { afloat: beach.globals._BenchAfloat.join(','), bedded: beach.folder });
     if (beach && v.facing !== undefined) v.yaw = v.facing;
     const skyFolder = skyInputs(t, { ...v, ...(v.skyStill && { world: v.skyStill, eye: 1.7 }), weather: v.weather.split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',') });
     const sky = JSON.parse(readFileSync(join(skyFolder, 'inputs.json'), 'utf8')), spv = spvOf(sky.keyword);
@@ -371,13 +371,18 @@ export function draw(v) {
     } else for (const n of Object.keys(wakes)) delete wakes[n];
     seq.lines.push('mesh sea sea-vertices.bin sea-triangles.bin');
     if (raft) seq.lines.push('mesh raft raft-vertices.bin raft-triangles.bin');
+    const hull = v.hull ? statSync(join(v.hull, 'hull-triangles.bin')).size / 4 : 0;
+    if (hull) {
+      for (const file of ['hull-vertices.bin', 'hull-triangles.bin']) linkSync(join(v.hull, file), join(seq.folder, file));
+      seq.lines.push('mesh hull hull-vertices.bin hull-triangles.bin');
+    }
     if (bed) seq.lines.push('mesh bed land-vertices.bin land-triangles.bin');
     for (const name of ['lit', 'graded', 'toned']) seq.target(name, wide, high);
     seq.lines.push(`depth deep ${wide} ${high}`);
     const backdrop = (into) => (deepUnder ? seq.step('ball.vert.spv', 'ball', reflects.ball, { globals: g, outputs: [into], images: { _SeaSmall0: 'small0', _SeaSmall1: 'small1' } })
       : seq.step('whole.vert.spv', 'behind', reflects.behind, { globals: g, outputs: [into], images: { _BenchBehind: 'behind' } }));
     const beside = (into, deep) => {
-      for (const [mesh, count, ground] of [['raft', raft, 0], ['bed', bed, 1]])
+      for (const [mesh, count, ground] of [['raft', raft, 0], ['hull', hull, 0], ['bed', bed, 1]])
         if (count) seq.step('near.vert.spv', 'near', reflects.near, { globals: { ...g, _BenchGround: ground }, outputs: [into], depth: deep, draw: { mesh, count } });
     };
     const drawnLand = (into, deep) => land && seq.step('land.vert.spv', 'land', reflects.land, { globals: g, outputs: [into], depth: deep, draw: land.draw, images: { ...land.images, _CloudShadowTex: 'shadows', _BenchProbe: 'probe' } });
@@ -485,8 +490,11 @@ export function options(args) {
   v.under = more.depth !== undefined;
   v.skyStill = value('sky-still');
   v.beach = value('beach');
+  const from = value('beach-from'), hull = value('hull');
+  if (from) [v.beachFrom, v.beach] = [resolve(from), 'made'];
+  if (hull) v.hull = resolve(hull);
   v.stage = value('stage');
-  if (v.beach) {
+  if (v.beach && !v.beachFrom) {
     if (rest.includes('--yaw') || v.yaw === 'sun') v.facing = v.yaw;
     v.stood = Object.fromEntries(Object.entries({ along: 0, inland: 6, up: 1.6, face: 180 }).map(([n, otherwise]) => [n, Number(value(n) ?? otherwise)]));
     if (v.stood.face !== 180 || !v.facing) delete v.facing;
