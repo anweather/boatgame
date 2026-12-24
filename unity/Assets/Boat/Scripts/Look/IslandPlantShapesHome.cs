@@ -51,7 +51,7 @@ public static partial class IslandPlantShapes
     static ForestShapes.Shape Roofed((float high, float reach, Leafage leaves, int seed) tree, Level level)
     {
         var b = new PlantBrush(tree.seed);
-        RoofCrown(b, V(0f, tree.high * 0.6f, 0f), V(tree.reach, tree.high * 0.38f, tree.reach), tree.leaves, By(level, 0, 7, 3));
+        RoofCrown(b, V(0f, tree.high * 0.6f, 0f), V(tree.reach, tree.high * 0.38f, tree.reach), tree.leaves, By(level, 0, 6, 3));
         return b.Done(0.22f);
     }
 
@@ -320,7 +320,7 @@ public static partial class IslandPlantShapes
 
     static ForestShapes.Shape Bamboo(int shape, Level level)
     {
-        if (shape >= 2 && level != Level.Whole && CutLeaves.On) return Roofed((shape == 2 ? 10.5f : 8.4f, 3.4f, new Leafage { spray = LeafSpray.CaneLeaf, tint = new Color(0.66f, 0.8f, 0.66f) }, 34300 + shape), level);
+        if (shape >= 2 && level != Level.Whole && CutLeaves.On) return Roofed((shape == 2 ? 10.5f : 8.4f, 3.8f, new Leafage { spray = LeafSpray.CaneLeaf, tint = new Color(0.66f, 0.8f, 0.66f) }, 34300 + shape), level);
         shape %= 2;
         var b = new PlantBrush(34300 + shape * 61);
         float high = shape == 0 ? 10.5f : 8.4f;

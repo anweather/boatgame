@@ -387,7 +387,7 @@ public sealed class IslandPlanting
                 var laid = Laid(rule, index, at, i, j, 0, 1f);
                 if (!laid.stands || laid.piece.blown <= 0f) continue;
                 var piece = laid.piece.sunk > 0f ? laid.piece : Lies(rule, at, laid.piece, WindCushion.Under(rule.kind), 1f);
-                if (piece.sunk <= 0f) continue;
+                if (piece.sunk <= 0f || roof.Covered(p, rule.crown * piece.size) > 1f - WindCushion.FillsAtLeast) continue;
                 piece.stem = 0f;
                 pieces.Add(piece);
                 Take(p, rule.room);
@@ -400,7 +400,7 @@ public sealed class IslandPlanting
     {
         float under = WindCushion.Under(piece.kind);
         if (under <= 0f || piece.blown <= 0f || WindCushion.Alone(WindGrown.Own(piece.Local), piece.blown, at.ashore, WindCushion.OnACrest(Height, at.p, at.height), at.slope)) return piece;
-        float closed = WindCushion.Closed(piece.high / high);
+        float closed = WindCushion.Closed(piece.high / high, piece.blown);
         if (closed <= 0f) return piece;
         return Lies(rule, at, piece, under, closed);
     }

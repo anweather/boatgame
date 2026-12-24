@@ -60,6 +60,29 @@ public class WindPrunedTests
         Assert.AreEqual(2.8f, m.MultiplyPoint3x4(lee).x, 1e-3f);
     }
 
+    [Test]
+    public void HomesWoodClosesAndItsPathsAndSightsStayOpen()
+    {
+        TrueSize.On = true;
+        var world = new IslandWorld();
+        world.PlantHome(true);
+        var plan = world.Home(1);
+        var heights = BeachPlants.Heights(plan, out int n, out float step);
+        List<PlantedPiece> Laid() => IslandPlanting.Lay(plan.planted, null, heights, n, step, plan.half, new List<Vector3>(), true).pieces;
+        var pieces = Laid();
+        Assert.AreEqual(pieces, Laid(), "the same wood every time");
+        var closed = pieces.Where(p => p.sunk > 0f).ToList();
+        var bent = pieces.Where(p => p.sunk <= 0f && p.blown > 0.5f && WindCushion.Under(p.kind) > 0f).ToList();
+        TestContext.Out.WriteLine($"{pieces.Count} trees, {closed.Count} closed into a roof, {bent.Count} bent alone on the wind");
+        Assert.Greater(closed.Count, 1500);
+        Assert.Greater(bent.Count, 50, "the sign stays");
+        Assert.Less(bent.Count, closed.Count * 0.4f);
+        float reach = 4.9f, nearest = closed.Min(p => plan.planted.FromAWay(p.Local));
+        Assert.Greater(nearest, WindCushion.FromAWay, "no crown hangs over a way at a walker's eyes");
+        foreach (var p in closed)
+            foreach (var s in plan.planted.home.walk.sights) Assert.IsFalse(s.Hides(p.Local, reach * 0.5f, p.at.y + 4f), $"{p.kind} at {p.Local}");
+    }
+
     [Test, Category("Long")]
     public void TwentyWorldsKeepTheirPlacesAndTheirMasts()
     {

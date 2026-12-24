@@ -34,7 +34,9 @@ public sealed class WindRoof
 
     public bool Over(Vector2 p) => (cells[Of(p.y) * n + Of(p.x)] & Under) != 0;
 
-    public bool Hides(Vector2 p, float reach)
+    public bool Hides(Vector2 p, float reach) => Covered(p, reach) >= WindCushion.HiddenFrom;
+
+    public float Covered(Vector2 p, float reach)
     {
         int all = 0, under = 0;
         for (int j = Of(p.y - reach); j <= Of(p.y + reach); j++)
@@ -45,6 +47,6 @@ public sealed class WindRoof
                 all++;
                 if ((cells[j * n + i] & Under) != 0) under++;
             }
-        return under >= all * WindCushion.HiddenFrom;
+        return all == 0 ? 1f : under / (float)all;
     }
 }

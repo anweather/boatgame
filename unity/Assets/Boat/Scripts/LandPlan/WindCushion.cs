@@ -4,9 +4,9 @@ using UnityEngine;
 // A wood in the wind is one closed cushion (#1745, WindPruned; GLOSSARY: wind cushion): where the wind keeps trees low their crowns close into one thick roof, low at the seaward edge and rising inland, no trunk to be seen and no ground between. What a tree loses in height it gains in breadth (Broader), its crown stays at least half as high as it is wide (Thick), what stands under the crown is sunk in the ground (sunk), and the roof lies along the slope (tilt), as if shorn. A few old ones stand out of it bent, as every tree does on rock, on a crest and on a cape's last metres (Alone): there they say where the wind comes from. Beside a way and where a sight is kept open a tree stays as WindPruned made it. Only broad and needled crowns close; a palm, a screwpine or a tree fern bends alone.
 public static class WindCushion
 {
-    public const float From = 0.8f, Whole = 0.62f, Broader = 1.5f, Thick = 0.55f, Rises = 0.1f, SteepestTilt = 1.3f;
-    public const float OldOnes = 0.94f, OldOnesOut = 0.6f, CapeShore = 10f, CapeBlown = 0.35f, CrestReach = 22f, CrestFalls = 0.3f, Rock = 1.75f, FromAWay = 5f;
-    public const float FillFrom = 0.45f, FillEvery = 7.1f, FillOver = 7f, FillReach = 5f, HiddenFrom = 0.5f, LowCrown = 2.2f, Buried = 0.7f, LowWide = 0.48f, LowHigh = 0.44f;
+    public const float From = 0.8f, Whole = 0.62f, BlownFrom = 0.4f, BlownWhole = 0.6f, Broader = 1.5f, Thick = 0.55f, Rises = 0.1f, SteepestTilt = 1.6f;
+    public const float OldOnes = 0.94f, OldOnesOut = 0.75f, CapeShore = 10f, CapeBlown = 0.35f, CrestReach = 22f, CrestFalls = 0.3f, Rock = 2.2f, FromAWay = 5f;
+    public const float FillFrom = 0.38f, FillEvery = 4.2f, FillOver = 7f, FillReach = 7f, HiddenFrom = 0.5f, FillsAtLeast = 0.54f, LowCrown = 2.2f, Buried = 0.7f, LowWide = 0.48f, LowHigh = 0.44f;
 
     static readonly Dictionary<IslandPlant, float> under = new()
     {
@@ -16,7 +16,7 @@ public static class WindCushion
 
     public static float Under(IslandPlant kind) => under.TryGetValue(kind, out float share) ? share : 0f;
 
-    static readonly PlantRule lowHillTrees = new() { kind = IslandPlant.HillTree, shapes = 3, every = FillEvery, room = 0.8f, crown = 4.9f, tall = 15.5f, size = new Vector2(0.75f, 1.05f), steepest = 1.6f, fromAWay = FillOver, sunk = 0.12f };
+    static readonly PlantRule lowHillTrees = new() { kind = IslandPlant.HillTree, shapes = 3, every = FillEvery, room = 0.8f, crown = 4.9f, tall = 15.5f, size = new Vector2(0.86f, 1.12f), steepest = 1.6f, fromAWay = FillOver, sunk = 0.12f };
 
     public static PlantRule Filler(string biome) => biome == HomePlanted.Biome ? lowHillTrees : null;
 
@@ -28,7 +28,7 @@ public static class WindCushion
 
     static byte Roofed(IslandPlant kind, byte shape) => Shapes(kind) is > 0 and var own && shape < Mathf.Min(own, 3) ? (byte)(shape + own) : shape;
 
-    public static float Closed(float kept) => PlantFields.Step(From, Whole, kept);
+    public static float Closed(float kept, float blown) => Mathf.Max(PlantFields.Step(From, Whole, kept), PlantFields.Step(BlownFrom, BlownWhole, blown));
 
     public static bool Alone(float own, float blown, float ashore, bool crest, float slope)
     {
@@ -61,7 +61,7 @@ public static class WindCushion
     public static ForestTrees.Tree Of(ForestTrees.Tree t, Vector2 rise, Vector2 wind, bool crest)
     {
         var (under, reach) = Wood(t.kind);
-        float closed = t.blown > 0f ? Closed(t.kept) : 0f;
+        float closed = t.blown > 0f ? Closed(t.kept, t.blown) : 0f;
         if (under <= 0f || closed <= 0f || TrueSize.Dead(t.tip.x, t.tip.z) || Alone(WindGrown.Own(t.Local), t.blown, float.MaxValue, crest, rise.magnitude)) return t;
         float was = t.height / t.kept, thick = Mathf.Max(t.height, was * reach * Broader * 2f * Thick);
         t.broad = Mathf.Lerp(1f, Broader / Mathf.Sqrt(t.kept), closed);
