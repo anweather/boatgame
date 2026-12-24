@@ -75,7 +75,7 @@ public static class HomeVillageMadeShown
         int from = shape.vertices.Count;
         shape.vertices.AddRange(skin.vertices);
         shape.normals.AddRange(skin.normals);
-        foreach (var v in skin.vertices) shape.uvs.Add(new Vector2(v.x + v.z, v.y));
+        for (int i = 0; i < skin.vertices.Count; i++) shape.uvs.Add(CutLeavesDrawn.Is(skin.look) ? skin.UvOf(i) : new Vector2(skin.vertices[i].x + skin.vertices[i].z, skin.vertices[i].y));
         foreach (int t in skin.triangles) shape.triangles.Add(from + t);
     }
 

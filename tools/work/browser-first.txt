@@ -14,7 +14,7 @@ games 15.4
 goals 4.0
 ice 46.5
 islandmaker 15.3
-kit 8.4
+kit 7.5
 land 34.4
 landplan 25.6
 legend 36.9

@@ -7,7 +7,7 @@ using UnityEngine;
 // its v the way along a leaflet from the frond's midrib to the leaflet's tip.
 public static class FrondPlan
 {
-    public const float Fresh = 0.12f, Yellowing = 0.7f, DeadAge = 0.94f;
+    public const float Fresh = 0.12f, Yellowing = FrondColours.Yellowing, DeadAge = 0.94f;
     public const int FullLeaflets = 26, FarLeaflets = 7, DistantLeaflets = 3;
 
     public struct Frond
@@ -78,22 +78,7 @@ public static class FrondPlan
 
     public static float AgeOf(float u) => Mathf.Clamp01(((u < 0.5f ? u : u - 0.5f) - 0.02f) / 0.46f);
 
-    public static Color Colour(float age, float along)
-    {
-        var fresh = new Color(0.17f, 0.36f, 0.11f);
-        var ripe = new Color(0.27f, 0.42f, 0.12f);
-        var yellow = new Color(0.56f, 0.5f, 0.16f);
-        var brown = new Color(0.42f, 0.3f, 0.17f);
-        var dead = new Color(0.33f, 0.25f, 0.17f);
-        Color c;
-        if (age < 0.4f) c = Color.Lerp(fresh, ripe, age / 0.4f);
-        else if (age < Yellowing) c = Color.Lerp(ripe, yellow, (age - 0.4f) / (Yellowing - 0.4f));
-        else if (age < 0.88f) c = Color.Lerp(yellow, brown, (age - Yellowing) / (0.88f - Yellowing));
-        else c = Color.Lerp(brown, dead, (age - 0.88f) / 0.12f);
-        float shade = Mathf.Lerp(0.78f, 1.05f, Mathf.Clamp01(along / 0.45f));
-        var tip = Color.Lerp(c, yellow, 0.18f * Mathf.Clamp01((along - 0.75f) / 0.25f) * (1f - Mathf.Clamp01((age - Yellowing) / 0.2f)));
-        return new Color(tip.r * shade, tip.g * shade, tip.b * shade);
-    }
+    public static Color Colour(float age, float along) => FrondColours.At(age, along);
 
     public static Color Painted(float u, float v)
     {

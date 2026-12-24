@@ -25,6 +25,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   the far shape is drawn), `path<metres>`, `bend1` to `bend5`, `last`, `top`, `topgap`, `rest` (behind the seat), `grove`, `gardens`, `gardens2`, `wood`,
   `woodway`, `onward`, `stream`, `lee`, `weather`, `shore`, `farside`, `farsea`, `dock`, `behind`. At most about nine eyes at a time. `home <seed> [--plants]`: its
   counts at six places; `home-map <seed> <file.ppm>`: where everything is.
+- `--home-fall`: home's fall made again (#1709), `--flow 0.6` how full it runs; without it the old fall by its own shader. Its eyes: `fall`, `fallnear`, `fallpool`, `swim`, `rainbow`, `fallmid`, `streamwood`, `streamshore`, `mouth`, `steps`; the plants': `palms`, `palms300`, `palms1000`, `palmunder`, `lilies`, `orchids`, `glory`, `tuft`, `weed`.
 - `ashorelaid.dll where <seed> [--at sea,off,beach,down] [-all-new, or any of the game's switches]` (#1647): every triangle the game hands over at four places of the home
   village, part by part: out of view, behind a hill, under two pixels, seen, and what goes into each of the sun's four shadow squares. Half a minute.
 - `--shown`: the ground, rocks and stones in the shapes the game shows the first eye, without what a hill hides (one eye at a time).

@@ -8,7 +8,7 @@ public static class Stands
     public static List<Stand> Today(RaisedIsland island)
     {
         var all = new List<Stand>();
-        Palms(all, island.Of<PalmsStep.Made>().palms);
+        Palms(all, island.Of<PalmsStep.Made>().palms, island.worldSeed);
         var g = island.Of<PlantsStep.Made>();
         PlantStand.Prepare();
         Stand Plant(PlantStand.Kind k, ForestShapes.Shape s)
@@ -46,7 +46,7 @@ public static class Stands
             var kind = IslandPlantStand.KindOf(slot);
             var to = IslandPlantShapes.LevelsOf(kind);
             var shapes = IslandPlantStand.ShapesOf(slot);
-            var stand = new Stand(kind + " " + slot % 8, (shapes[0], to.whole), (shapes[1], to.low), (shapes[2], to.far)) { tint = IslandPlantStand.Tint, foot = IslandPlantStand.FootLight, shadow = to.shadow, alike = true, by = StandBy.Own, leaves = LeafGrowth.Of(kind) };
+            var stand = new Stand(kind + " " + slot % 8, (shapes[0], to.whole), (shapes[1], to.low), (shapes[2], to.far)) { tint = IslandPlantStand.Tint, foot = IslandPlantStand.FootLight, shadow = to.shadow, alike = true, barked = IslandPlantShapes.Barked(kind), by = StandBy.Own, leaves = LeafGrowth.Of(kind) };
             foreach (var patch in laid.patches)
                 if (patch.kinds.TryGetValue(slot, out var list)) stand.places.AddRange(list);
             all.Add(stand);
@@ -55,6 +55,9 @@ public static class Stands
 
     static ForestShapes.Shape ShapeOf(PlantStand.Kind k) => k switch
     {
+        PlantStand.Kind.Vine when CutLeaves.On => IslandPlantShapes.CutGlory(true),
+        PlantStand.Kind.SeaGrass when CutLeaves.On => IslandPlantShapes.CutSeaTuft(),
+        PlantStand.Kind.Weed when CutLeaves.On => IslandPlantShapes.CutWeed(),
         PlantStand.Kind.Vine => ShoreShapes.Make(FloraKind.MorningGlory, 0, true),
         PlantStand.Kind.SeaGrass => PlantShapes.SeaGrass(),
         PlantStand.Kind.Driftwood => PlantShapes.Driftwood(),
@@ -69,13 +72,22 @@ public static class Stands
         _ => PlantShapes.FallenPalm(true),
     };
 
-    public static void Palms(List<Stand> all, List<PalmGroves.Palm> palms)
+    public static void Palms(List<Stand> all, List<PalmGroves.Palm> palms, int worldSeed = 1)
     {
         foreach (var byShape in palms.GroupBy(p => p.shape))
         {
             float tall = PalmPlan.Height(byShape.Key);
-            var whole = Palm(byShape.Key, tall, PalmShape.Detail.Whole);
-            var stand = new Stand("Palm " + byShape.Key, (whole, TreeLevels.PalmWholeTo), (Palm(byShape.Key, tall, PalmShape.Detail.Plain), TreeLevels.PalmPlainTo), (Palm(byShape.Key, tall, PalmShape.Detail.Distant), 1e9f)) { tint = new Vector4(0f, 0f, 0.85f, 1.1f), foot = 1f, shadow = true, by = StandBy.Palms, trunk = PalmShape.Build(byShape.Key, tall, PalmShape.Detail.Whole).triangles[0].Count, leaves = LeafGrowth.Of(FloraKind.CoconutPalm) };
+            int seed = PalmPlan.Seed(worldSeed, byShape.Key);
+            if (CutLeaves.On)
+            {
+                ForestShapes.Shape At(IslandPlantShapes.Level level) => PalmCut.Make(seed, tall, level);
+                var cut = new Stand("Palm " + byShape.Key, (At(IslandPlantShapes.Level.Whole), TreeLevels.PalmWholeTo), (At(IslandPlantShapes.Level.Low), TreeLevels.PalmPlainTo), (At(IslandPlantShapes.Level.Far), 1e9f)) { tint = IslandPlantStand.Tint, foot = PlantStand.OpenSkyFoot, shadow = true, by = StandBy.Palms, trunk = At(IslandPlantShapes.Level.Whole).CutFrom, leaves = LeafGrowth.Of(FloraKind.CoconutPalm), palm = PalmCut.Crown(seed, tall) };
+                foreach (var p in byShape) cut.places.Add(Matrix4x4.TRS(p.at, Quaternion.Euler(0f, p.turn, 0f), Vector3.one * p.size));
+                all.Add(cut);
+                continue;
+            }
+            var whole = Palm(seed, tall, PalmShape.Detail.Whole);
+            var stand = new Stand("Palm " + byShape.Key, (whole, TreeLevels.PalmWholeTo), (Palm(seed, tall, PalmShape.Detail.Plain), TreeLevels.PalmPlainTo), (Palm(seed, tall, PalmShape.Detail.Distant), 1e9f)) { tint = new Vector4(0f, 0f, 0.85f, 1.1f), foot = 1f, shadow = true, by = StandBy.Palms, trunk = PalmShape.Build(seed, tall, PalmShape.Detail.Whole).triangles[0].Count, leaves = LeafGrowth.Of(FloraKind.CoconutPalm) };
             foreach (var p in byShape) stand.places.Add(Matrix4x4.TRS(p.at, Quaternion.Euler(0f, p.turn, 0f), Vector3.one * p.size));
             all.Add(stand);
         }

@@ -8,24 +8,38 @@ public static partial class IslandPlantShapes
     {
         public Color deep, lit;
         public float length, wide, flat;
-        public int whole, low;
+        public int whole, low, sprays;
+        public LeafSpray? spray;
+        public Vector3 fork;
+        public float reach;
+        public Color? tint;
     }
 
     static void Crown(PlantBrush b, Vector3 at, float r, in Leafage l, Level level, float dark = 0.7f)
     {
+        if (CutHere(l, level))
+        {
+            Head(b, at, r, l, level);
+            return;
+        }
         var size = V(r, r * l.flat, r);
         if (level == Level.Far)
         {
             b.Lump(at, size * 1.06f, 5, 2, Color.Lerp(l.deep, l.lit, 0.12f), Color.Lerp(l.deep, l.lit, 0.72f), 0.35f, 0.2f, 0.45f);
             return;
         }
-        b.Lump(at, size * By(level, 62, 70, 0) * 0.01f, By(level, 7, 6, 5), By(level, 3, 3, 2), l.deep * dark, Color.Lerp(l.deep, l.lit, 0.3f), 0.55f, 0.2f, 0.45f);
-        b.Leaves(at, size, By(level, l.whole, l.low, 0), l.length * By(level, 100, 165, 0) * 0.01f, l.wide * By(level, 100, 165, 0) * 0.01f, l.deep, l.lit, 0.3f);
+        b.Lump(at, size * By(level, 54, 60, 0) * 0.01f, By(level, 7, 6, 5), By(level, 3, 3, 2), l.deep * dark, Color.Lerp(l.deep, l.lit, 0.3f), 0.55f, 0.2f, 0.45f);
+        b.Leaves(at, size, By(level, l.whole * 13 / 10, l.low, 0), l.length * By(level, 84, 165, 0) * 0.01f, l.wide * By(level, 80, 165, 0) * 0.01f, l.deep, l.lit, 0.3f);
     }
 
     static ForestShapes.Shape FarTree(PlantBrush b, float high, float reach, in Leafage l, Color bark)
     {
         b.Stem(V(0f, -0.2f, 0f), V(0f, high * 0.7f, 0f), 0.4f, bark);
+        if (CutLeaves.On && l.spray != null)
+        {
+            FarCrown(b, V(0f, high * 0.62f, 0f), V(reach, high * 0.36f, reach), l);
+            return b.Done(0.22f);
+        }
         for (int k = 0; k < 3; k++)
         {
             float a = k * 2.0944f + 0.5f, r = reach * (k == 0 ? 0.74f : 0.66f);
@@ -54,7 +68,7 @@ public static partial class IslandPlantShapes
         var b = new PlantBrush(31100 + shape * 37);
         float high = shape == 0 ? 11.5f : shape == 1 ? 9.6f : 13f;
         var fork = Trunk(b, level, high * 0.4f, 0.34f, 0.25f + 0.2f * shape, shape * 2.1f, BreadBark, BreadBarkTop);
-        var leaves = new Leafage { deep = BreadDeep, lit = BreadLit, length = 0.98f, wide = 0.6f, flat = 0.72f, whole = 78, low = 28 };
+        var leaves = new Leafage { deep = BreadDeep, lit = BreadLit, length = 0.98f, wide = 0.6f, flat = 0.72f, whole = 78, low = 28, spray = LeafSpray.Breadfruit, sprays = 9, fork = fork, reach = high * 0.4f };
         if (level == Level.Far) return FarTree(new PlantBrush(39000 + shape * 7), high, high * 0.4f, leaves, BreadBark);
         int limbs = 6;
         for (int k = 0; k < limbs; k++)
@@ -73,8 +87,10 @@ public static partial class IslandPlantShapes
         for (int i = 0; i < count; i++)
         {
             float t = i * 2.4f + at.x * 3f;
-            var hang = at + V(Mathf.Sin(t) * r * 1.02f, -r * 0.32f, Mathf.Cos(t) * r * 1.02f);
-            b.Lump(hang, V(0.17f, 0.2f, 0.17f) * By(level, 100, 130, 0) * 0.01f, By(level, 6, 4, 0), 2, BreadFruit * 0.75f, BreadFruit, 0.05f, 0.3f);
+            float out_ = CutLeaves.On ? 0.5f : 1.02f, big = CutLeaves.On ? 0.75f : 1f;
+            var hang = at + V(Mathf.Sin(t) * r * out_, -r * (CutLeaves.On ? 0.34f : 0.32f), Mathf.Cos(t) * r * out_);
+            if (CutLeaves.On) b.Stem(at, hang, 0.025f, BreadBark * 0.7f);
+            b.Lump(hang, V(0.17f, 0.2f, 0.17f) * big * By(level, 100, 130, 0) * 0.01f, By(level, 6, 4, 0), By(level, 4, 2, 0), BreadFruit * 0.5f, BreadFruit * 0.8f, 0.05f, 0.3f);
         }
     }
 
@@ -83,14 +99,15 @@ public static partial class IslandPlantShapes
         var b = new PlantBrush(31500);
         const float high = 23.4f;
         var fork = Trunk(b, level, high * 0.46f, 0.56f, 0.5f, 0.4f, BreadBark, BreadBarkTop);
-        var leaves = new Leafage { deep = BreadDeep, lit = BreadLit, length = 1.1f, wide = 0.66f, flat = 0.6f, whole = 100, low = 38 };
+        var leaves = new Leafage { deep = BreadDeep, lit = BreadLit, length = 1.1f, wide = 0.66f, flat = 0.6f, whole = 100, low = 38, spray = LeafSpray.Breadfruit, sprays = 10, fork = fork, reach = 6.6f };
+        if (level == Level.Far && CutLeaves.On) return FarTree(new PlantBrush(39900), high, 6.6f, leaves, BreadBark);
         var peak = fork + V(0.3f, high * 0.4f, 0.1f);
         Limb(b, level, fork, peak, 0.3f, BreadBark);
         if (level == Level.Far) b.Stem(fork, peak, 0.3f, BreadBark);
         for (int k = 0; k < 9; k++)
         {
             float t = k / 8f, a = k * 2.39996f + 0.7f, reach = Mathf.Lerp(4.6f, 0.2f, t * t), r = Mathf.Lerp(2.4f, 1.9f, t);
-            var at = V(fork.x + Mathf.Sin(a) * reach, Mathf.Lerp(high * 0.5f, high - r * 0.62f, t), fork.z + Mathf.Cos(a) * reach);
+            var at = V(fork.x + Mathf.Sin(a) * reach, Mathf.Lerp(high * 0.5f, high - r * (CutLeaves.On ? 1.05f : 0.62f), t), fork.z + Mathf.Cos(a) * reach);
             Limb(b, level, Vector3.Lerp(fork, peak, t * 0.8f), at, 0.17f, BreadBark);
             Crown(b, at, r, leaves, level);
             Fruits(b, at, r, By(level, 4, 2, 0), level);
@@ -109,7 +126,7 @@ public static partial class IslandPlantShapes
         var b = new PlantBrush(31900 + shape * 41);
         float high = shape == 0 ? 13f : shape == 1 ? 10.5f : 14f;
         var fork = Trunk(b, level, high * 0.42f, 0.36f, 0.5f, shape * 1.7f, NutBark, NutBark * 1.15f);
-        var leaves = new Leafage { deep = NutDeep, lit = NutLit, length = 0.62f, wide = 0.42f, flat = 0.6f, whole = 110, low = 34 };
+        var leaves = new Leafage { deep = NutDeep, lit = NutLit, length = 0.62f, wide = 0.42f, flat = 0.6f, whole = 110, low = 34, spray = LeafSpray.Candlenut, sprays = 9, fork = fork, reach = high * 0.44f };
         if (level == Level.Far) return FarTree(new PlantBrush(39000 + shape * 7), high, high * 0.44f, leaves, NutBark);
         for (int k = 0; k < 6; k++)
         {
@@ -132,7 +149,7 @@ public static partial class IslandPlantShapes
         var b = new PlantBrush(32300 + shape * 43);
         float high = shape == 0 ? 14f : shape == 1 ? 11.5f : 15.5f;
         var fork = Trunk(b, level, high * 0.48f, 0.4f, 0.4f, shape * 2.3f, HillBark, HillBarkTop);
-        var leaves = new Leafage { deep = HillDeep, lit = Color.Lerp(HillLit, HillNew, 0.12f * shape), length = 0.66f, wide = 0.34f, flat = shape == 2 ? 0.75f : 0.58f, whole = 110, low = 34 };
+        var leaves = new Leafage { deep = HillDeep, lit = Color.Lerp(HillLit, HillNew, 0.12f * shape), length = 0.66f, wide = 0.34f, flat = shape == 2 ? 0.75f : 0.58f, whole = 110, low = 34, spray = LeafSpray.HillLeaf, sprays = 9, fork = fork, reach = high * 0.42f };
         if (level == Level.Far) return FarTree(new PlantBrush(39000 + shape * 7), high, high * 0.42f, leaves, HillBark);
         for (int k = 0; k < 6; k++)
         {
@@ -151,7 +168,7 @@ public static partial class IslandPlantShapes
         var fork = V(0.3f, high * 0.42f, 0.5f);
         if (level == Level.Far) b.Stem(V(0f, -0.2f, 0f), fork, 0.24f, HillBark);
         else b.Tube(new[] { V(0f, -0.2f, 0f), V(-0.25f, high * 0.2f, 0.2f), fork }, new[] { 0.3f, 0.2f, 0.17f }, By(level, 7, 4, 3), CloudMoss * 0.6f, CloudMoss, 0.35f);
-        var leaves = new Leafage { deep = CloudDeep, lit = CloudLit, length = 0.4f, wide = 0.24f, flat = 0.55f, whole = 80, low = 26 };
+        var leaves = new Leafage { deep = CloudDeep, lit = CloudLit, length = 0.4f, wide = 0.24f, flat = 0.55f, whole = 80, low = 26, spray = LeafSpray.CloudLeaf, sprays = 8, fork = fork, reach = high * 0.46f };
         if (level == Level.Far) return FarTree(new PlantBrush(39000 + shape * 7), high, high * 0.46f, leaves, HillBark);
         for (int k = 0; k < 5; k++)
         {
@@ -159,6 +176,11 @@ public static partial class IslandPlantShapes
             var at = V(fork.x + Mathf.Sin(a) * reach, high * (k == 0 ? 0.88f : b.U(0.6f, 0.8f)), fork.z + Mathf.Cos(a) * reach);
             Limb(b, level, fork, at, 0.11f, HillBark);
             Crown(b, at, r, leaves, level);
+            if (CutLeaves.On)
+            {
+                for (int i = 0; i < By(level, 2, 0, 0); i++) b.Stem(at, at + V(b.U(-r, r), -r * 0.2f, b.U(-r, r)) * 0.6f, 0.03f, CloudMoss * 0.6f);
+                continue;
+            }
             for (int i = 0; i < By(level, 4, 0, 0); i++) b.Stem(at + V(b.U(-r, r) * 0.6f, -r * 0.35f, b.U(-r, r) * 0.6f), at + V(b.U(-r, r) * 0.6f, -r * 0.35f - b.U(0.4f, 1.1f), b.U(-r, r) * 0.6f), 0.04f, CloudMoss, 1f, 0.3f);
         }
         return b.Done(0.15f);
@@ -181,7 +203,7 @@ public static partial class IslandPlantShapes
                 else b.Stem(w * out2 + V(0f, 1.8f, 0f), w * run + aside + V(0f, -0.2f, 0f), 0.3f, UncutRoot);
             }
         }
-        var leaves = new Leafage { deep = UncutDeep, lit = UncutLit, length = 0.7f, wide = 0.4f, flat = 0.5f, whole = 170, low = 56 };
+        var leaves = new Leafage { deep = UncutDeep, lit = UncutLit, length = 0.7f, wide = 0.4f, flat = 0.5f, whole = 170, low = 56, spray = LeafSpray.GreatLeaf, sprays = 14, fork = fork, reach = 13f };
         const int limbs = 13;
         for (int k = 0; k < limbs; k++)
         {
@@ -217,6 +239,11 @@ public static partial class IslandPlantShapes
             var at = Along(t) + V(Mathf.Sin(a) * r * 0.9f, 0f, r * 0.75f + Mathf.Cos(a) * r * 0.4f);
             if (level != Level.Far) b.Stem(Along(t - 0.1f), at, 0.07f, IronBark);
             var size = V(r * 0.95f, r * 0.5f, r * 1.5f);
+            if (CutLeaves.On && level != Level.Far)
+            {
+                Tuft(b, at, r * 1.15f, By(level, 6, 3, 0), level);
+                continue;
+            }
             b.Lump(at, size * (level == Level.Far ? 1.35f : 0.6f), 5, 2, IronDeep * (level == Level.Far ? 1.05f : 0.8f), Color.Lerp(IronDeep, IronLit, level == Level.Far ? 0.6f : 0.2f), 0.4f, 0.4f, 0.4f);
             for (int i = 0; i < By(level, 26, 8, 0); i++)
             {
@@ -250,10 +277,15 @@ public static partial class IslandPlantShapes
             var head = fork + V(Mathf.Sin(a) * high * 0.3f, high * b.U(0.22f, 0.42f), Mathf.Cos(a) * high * 0.3f);
             if (level == Level.Whole) b.Tube(new[] { fork, head }, new[] { 0.09f, 0.08f }, 5, PropBark, PropBark * 1.1f);
             else b.Stem(fork, head, 0.09f, PropBark);
-            int blades = By(level, 24, 12, 7);
+            int blades = CutLeaves.On ? By(level, 17, 9, 5) : By(level, 24, 12, 7);
             for (int k = 0; k < blades; k++)
             {
                 float turn = k * 2.39996f, up = Mathf.Lerp(1.35f, 0.05f, k / (float)blades);
+                if (CutLeaves.On)
+                {
+                    LongBlade(b, head, PlantBrush.Way(turn, up), b.U(1.15f, 1.6f) * By(level, 100, 112, 130) * 0.01f, k > blades * 0.88f, By(level, 2, 1, 1), Mathf.Lerp(1f, 0.5f, k / (float)blades));
+                    continue;
+                }
                 b.Blade(head, PlantBrush.Way(turn, up), b.U(1.1f, 1.45f), By(level, 85, 130, 260) * 0.001f, 1.5f, BladeDeep, k > blades * 0.88f ? BladeDead : BladeLit, By(level, 4, 3, 2));
             }
             if (h == 1 && level != Level.Far) b.Lump(head + V(0.18f, -0.3f, 0.1f), V(0.17f, 0.2f, 0.17f), By(level, 7, 5, 0), 3, PandanFruit * 0.7f, PandanFruit, 0.1f);
@@ -281,6 +313,15 @@ public static partial class IslandPlantShapes
             if (level == Level.Far)
             {
                 b.Lump(Up(0.82f), V(1.5f, 2f, 1.5f), 5, 2, Color.Lerp(CaneLeafDeep, CaneLeafLit, 0.15f), Color.Lerp(CaneLeafDeep, CaneLeafLit, 0.7f), 0.4f, 0.5f, 0.4f);
+                continue;
+            }
+            if (CutLeaves.On)
+            {
+                for (int i = 0; i < By(level, 5, 3, 0); i++)
+                {
+                    float t = Mathf.Lerp(0.26f, 0.98f, (i + b.U(0.05f, 0.95f)) / By(level, 5, 3, 1)), way = a + b.U(-1.6f, 1.6f);
+                    CaneLeaves(b, Up(t), V(Mathf.Sin(way), 0f, Mathf.Cos(way)), b.U(1.3f, 1.9f) * By(level, 100, 125, 0) * 0.01f, level, 0.25f + 0.5f * t);
+                }
                 continue;
             }
             for (int i = 0; i < By(level, 11, 6, 0); i++)

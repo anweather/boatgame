@@ -104,7 +104,7 @@ public static class KitGrain
 
     public static KitMesh.Skin AsPlain(KitMesh.Skin k)
     {
-        if (k.Painted || StuffOf(k.look) == null) return k;
+        if (k.Painted && KitPaintings.Of(k.look) != null || StuffOf(k.look) == null) return k;
         var made = new KitMesh.Skin(Plain(k.look), k.part, k.cell);
         made.vertices.AddRange(k.vertices);
         made.normals.AddRange(k.normals);
@@ -136,7 +136,7 @@ public static class KitGrain
 
     public static KitMesh.Skin Laid(KitMesh.Skin k)
     {
-        if (k.Painted || k.triangles.Count == 0 || StuffOf(k.look) is not { } stuff) return k;
+        if (k.Painted && KitPaintings.Of(k.look) != null || k.triangles.Count == 0 || StuffOf(k.look) is not { } stuff) return k;
         return Laid(k, stuff, k.look);
     }
 
