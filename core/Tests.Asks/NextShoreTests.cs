@@ -106,6 +106,7 @@ public class NextShoreTests
         Assert.GreaterOrEqual(been.Count, 8, string.Join(" ", been));
         int all = been.Distinct().Count();
         Assert.GreaterOrEqual(all, 2);
+        for (int k = all; k < been.Count - 1; k++) Assert.IsTrue(been[k] == Near || been[k + 1] == Near, $"the village every second time: {string.Join(" ", been)}");
         Assert.AreEqual(all, been.Take(all).Distinct().Count(), $"each has its turn before any has another: {string.Join(" ", been)}");
         Assert.AreEqual(Near, been[0]);
         for (int k = 2; k < all; k++) Assert.LessOrEqual(asks.sea.KmBetween(Home, been[k - 1]), asks.sea.KmBetween(Home, been[k]));

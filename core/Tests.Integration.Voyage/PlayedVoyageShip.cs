@@ -70,11 +70,14 @@ public sealed partial class PlayedVoyage
         var points = way.ToList();
         var s = sea.Sail(points, boat, world, weather);
         if (!s.arrived) Fault($"{boat} never comes {to}");
+        mostWind = s.levelMost;
         double real = pace.sits ? s.hurriedMinutes * 60.0 : s.plainMinutes * 60.0;
         Runs("sailing", real, s.worldSeconds);
         Say($"{boat} {to}: {Passage.LengthOf(points) / 1000f:0.0} km in {real / 60.0:0} min, wind {s.levelLeast:0.0} to {s.levelMost:0.0}");
         return s.arrived;
     }
+
+    float mostWind;
 
     static string Player(int who) => Names[who];
 
@@ -110,7 +113,7 @@ public sealed partial class PlayedVoyage
                 Fault($"the money runs dry: {Held} in the purses of {wanted} wanted, home's chest {Asks.Home.chest.coins}, the near village's {Asks.economy.At(NearStall.Place)?.chest.coins ?? 0}, and for {(played - earned) / 3600.0:0.0} hours nobody pays anything");
                 return;
             }
-            Say($"evening: {Held} held of {wanted}; {Asks.jobs} jobs, home stands {Asks.journal.Standing(HomeSea.Home)}, its chest {Asks.Home.chest.coins}, the city's {Asks.economy.At(Asks.yard.city).chest.coins - Asks.economy.At(Asks.yard.city).StartCoins:+0;-0}; board {string.Join(", ", Asks.board.Select(a => $"{a.archetype} {a.steps[^1].need} {a.steps[^1].what} {a.state}"))}; hands {string.Join(", ", Asks.hands.all.Select(a => $"{a.steps[^1].need} {a.steps[^1].what} {a.state}"))}");
+            Say($"evening: {Held} held of {wanted}; {Asks.jobs} jobs, home stands {Asks.journal.Standing(HomeSea.Home)}, its chest {Asks.Home.chest.coins}, its stock {string.Join(" ", Asks.Home.chest.goods.Where(g => g.Value > 0).Select(g => $"{g.Value} {g.Key}"))}, shore {Asks.shore.today}, the city's {Asks.economy.At(Asks.yard.city).chest.coins - Asks.economy.At(Asks.yard.city).StartCoins:+0;-0}; board {string.Join(", ", Asks.board.Select(a => $"{a.archetype} {a.steps[^1].need} {a.steps[^1].what} {a.state}"))}; hands {string.Join(", ", Asks.hands.all.Select(a => $"{a.steps[^1].need} {a.steps[^1].what} {a.state}"))}");
             double dawn = (Asks.day + 1) * GameDay.Seconds;
             SitsUntil(dawn + 1.0, "the next day's board");
         }
@@ -120,8 +123,8 @@ public sealed partial class PlayedVoyage
     {
         var board = Asks.board.Where(a => a.state == AskState.Offered).ToList();
         var jobs = Asks.hands.Lay(Asks.day, Errands.Of(folk, Asks.day, world, GameDay.Seconds, Asks.NotFromAHand(), p => Asks.hands.Of(p) is { state: not AskState.Offered })) ? Asks.hands.all.ToList() : new List<Ask>();
-        bool did = CarriesAParcel(board, jobs);
-        Say($"day {Asks.day}: {jobs.Count} asked by hand of {Errands.Of(folk, Asks.day, world, GameDay.Seconds, new HashSet<string>()).Count}: {string.Join(", ", jobs.Select(j => $"{j.steps[0].need} {j.steps[0].what} at {j.steps[0].where}"))}");
+        bool did = CarriesAParcel(board, jobs) | FetchesAll(AskPlaces.FlaxGood, board, jobs) | FetchesAll(AskPlaces.ResinGood, board, jobs);
+        Say($"day {Asks.day}: stock {string.Join(" ", Asks.Home.chest.goods.Where(g => g.Value > 0).Select(g => $"{g.Value} {g.Key}"))}, home {Asks.Home.chest.coins}, city {Asks.economy.At(Asks.yard.city).chest.coins - Asks.economy.At(Asks.yard.city).StartCoins}, held {Held}, shore {Asks.shore.today}; {jobs.Count} asked by hand of {Errands.Of(folk, Asks.day, world, GameDay.Seconds, new HashSet<string>()).Count}: {string.Join(", ", jobs.Select(j => $"{j.steps[0].need} {j.steps[0].what} at {j.steps[0].where}"))}");
         foreach (var ask in board.OrderBy(a => a.archetype == "fetch" ? 1 : 0).ThenByDescending(a => a.reward.coins))
         {
             var step = ask.steps[^1];
@@ -164,15 +167,32 @@ public sealed partial class PlayedVoyage
         Shared("cutting and carrying", flaxes.Sum(a => a.steps[^1].need) * (Cuts + Carries));
         if (Asks.AsksOf(NearStall.Place).board.Find(a => Parcels.Is(a) && a.state == AskState.Offered) is { } back) Do(TradeAct.Token, NearStall.Place, back.id);
         Sails(new[] { isle, sea.home.DockHead }, AskBoat.Raft, "home from the near isle");
-        foreach (var a in flaxes.Where(a => a.state == AskState.Taken))
-        {
-            for (int k = 0; k < a.steps[^1].need; k++)
-                if (a.archetype == "hand") Asks.hands.Give(HandAsks.PersonOf(a), AskPlaces.FlaxGood, world, world);
-                else Asks.Give(AskPlaces.FlaxGood, world, world, Vector3.zero, 0f);
-            if (!Do(a.archetype == "hand" ? TradeAct.Hand : TradeAct.Token, HomeSea.Home, a.id).done) Fault("flax brought and never paid");
-        }
+        GivesAll(flaxes);
         if (Asks.HomesAsks.ParcelComing(world) is { } theirs) GivesTheParcel(theirs, HomeSea.Home);
         return true;
+    }
+
+    bool FetchesAll(string good, List<Ask> board, List<Ask> jobs)
+    {
+        var all = board.Concat(jobs).Where(a => a.state == AskState.Offered && a.steps[^1].what == good).ToList();
+        if (all.Count == 0 || !Can(good, 1)) return false;
+        all.RemoveAll(a => !Do(a.archetype == "hand" ? TradeAct.Hand : TradeAct.Token, HomeSea.Home, a.id).done);
+        if (all.Count == 0 || !Brings(good, all.Sum(a => a.steps[^1].need))) return false;
+        GivesAll(all);
+        return true;
+    }
+
+    void GivesAll(List<Ask> asks)
+    {
+        foreach (var a in asks.Where(a => a.state == AskState.Taken))
+        {
+            var step = a.steps[^1];
+            Hands("laying it down", Lays * step.need);
+            for (int k = 0; k < step.need; k++)
+                if (a.archetype == "hand") Asks.hands.Give(HandAsks.PersonOf(a), step.what, world, world);
+                else Asks.Give(step.what, world, world, Vector3.zero, 0f);
+            if (!Do(a.archetype == "hand" ? TradeAct.Hand : TradeAct.Token, HomeSea.Home, a.id).done) Fault($"{step.what} brought and never paid");
+        }
     }
 
     void GivesTheParcel(Ask parcel, int at)
@@ -191,7 +211,9 @@ public sealed partial class PlayedVoyage
         var isle = places.Find(p => p.key == NearStall.Place).at;
         Sails(new[] { sea.home.DockHead, woods.at }, AskBoat.Raft, "for resin and timber to sell");
         Shared("cutting and carrying", ToSell * (Cuts + Carries) + 2 * 180f);
+        Asks.shore.Been(near.PlaceAt(woods.at));
         Sails(new[] { woods.at, isle }, AskBoat.Raft, "to the near isle");
+        Asks.shore.Been(NearStall.Place);
         for (int k = 0; k < ToSell; k++) stall.Mat.Lay(laid++, AskPlaces.ResinGood, world);
         for (int k = 0; k < 2; k++) stall.Mat.Lay(laid++, "timber", world);
         Hands("laying it down", Lays * (ToSell + 2));
@@ -238,6 +260,7 @@ public sealed partial class PlayedVoyage
                 if (PlaceOf(good) is not { } place) return false;
                 var way = new[] { sea.home.DockHead, place.at };
                 if (!Sails(way, AskBoat.Raft, $"for {good}")) return false;
+                Asks.shore.Been(near.PlaceAt(place.at));
                 Shared("cutting and carrying", count * (good == "timber" ? 180f : Cuts + Carries));
                 if (good == AskPlaces.ResinGood) Loads(2);
                 return Sails(way.Reverse(), AskBoat.Raft, $"home with {count} {good}");

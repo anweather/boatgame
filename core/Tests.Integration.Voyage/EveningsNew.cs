@@ -14,6 +14,9 @@ public sealed class EveningsNew
     readonly Dictionary<(NewKind, string), double> first = new();
     readonly List<Vector2> crossed = new();
     readonly SortedDictionary<int, double> sailed = new(), again = new();
+    readonly Dictionary<(Vector2Int, Vector2Int), bool> ways = new();
+    public int crossedAgain, inAnotherLight, inAnotherWind;
+    readonly Dictionary<(Vector2Int, Vector2Int), float> winds = new();
 
     public IEnumerable<(double at, NewKind kind, string what)> Firsts => first.OrderBy(f => f.Value).Select(f => (f.Value, f.Key.Item1, f.Key.Item2));
 
@@ -42,6 +45,22 @@ public sealed class EveningsNew
             if (known) again[half] = again.GetValueOrDefault(half) + seconds / marks;
             crossed.Add(at);
         }
+    }
+
+    static Vector2Int Square(Vector2 p) => new(Mathf.RoundToInt(p.x / SameWater), Mathf.RoundToInt(p.y / SameWater));
+
+    public void Crossing(Vector2 from, Vector2 to, bool dark, float wind)
+    {
+        Vector2Int a = Square(from), b = Square(to);
+        var way = a.x < b.x || a.x == b.x && a.y < b.y ? (a, b) : (b, a);
+        if (ways.TryGetValue(way, out var was))
+        {
+            crossedAgain++;
+            if (was != dark) inAnotherLight++;
+            if (Mathf.Abs(winds[way] - wind) >= 1f) inAnotherWind++;
+        }
+        ways[way] = dark;
+        winds[way] = wind;
     }
 
     public static string Row(string name, IReadOnlyList<EveningsNew> crews, int halves)

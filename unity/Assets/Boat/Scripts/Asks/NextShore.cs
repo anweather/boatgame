@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// Which shore over the water home's people send a crew to today, by plain rules and no draw (docs/design/studies/first-evenings-jobs): none until the crew has been paid for a job at home, and that same moment one is hung (Paid); then one shore a day: a village it has never been to before any other, since a parcel there and one back pay for the first things of the raft; then the nearest it has not been sent to, so that each lies a little farther than the last; and when all have had their turn, the one it was sent to longest ago. The shore somebody has told the crew of comes before these while the crew has not walked it (Told), if anything is to be had there, so that the way there is paid. Never the shore it was sent to last, unless there is no other and it has had Rests days. A shore has its turn for what a hand can bring from it that home lacks, of several with the same thing only the nearest, since a token does not say which; what home has a week of is not asked for (Enough); a shore with people always has its turn, for a parcel. The first job to a shore nobody lives on pays the way there and back (Ways), any after it the way there. Everything asked that day, on the board or from a hand, lies on that one shore, so two jobs are one way there and back. It keeps the day the crew was last on each such shore or took a job there, whatever took it there (Been), which is saved.
+// Which shore over the water home's people send a crew to today, by plain rules and no draw (docs/design/studies/first-evenings-jobs): none until the crew has been paid for a job at home, and that same moment one is hung (Paid); then one shore a day: a village it has never been to before any other, since a parcel there and one back pay for the first things of the raft; then the nearest it has not been sent to, so that each lies a little farther than the last; and when all have had their turn, the village every second time, for the parcels, and between them the one it was sent to longest ago. The shore somebody has told the crew of comes before these while the crew has not walked it (Told), if anything is to be had there, so that the way there is paid. Never the shore it was sent to last, unless there is no other and it has had Rests days. A shore has its turn for what a hand can bring from it that home lacks, of several with the same thing only the nearest, since a token does not say which; what home has a week of is not asked for (Enough); a shore with people always has its turn, for a parcel. The first job to a shore nobody lives on pays the way there and back (Ways), any after it the way there. Everything asked that day, on the board or from a hand, lies on that one shore, so two jobs are one way there and back. It keeps the day the crew was last on each such shore or took a job there, whatever took it there (Been), which is saved.
 public sealed class NextShore
 {
     public const int None = 0, Rests = 4, ThereAndBack = 2;
@@ -55,9 +55,10 @@ public sealed class NextShore
 
     bool Before(int shore, int other, int told)
     {
-        bool people = Sea.Peopled(shore) && !sent.ContainsKey(shore), theirs = Sea.Peopled(other) && !sent.ContainsKey(other);
-        if (people || theirs) return people && !theirs;
-        return other != told && On(shore) < On(other);
+        bool been = sent.ContainsKey(shore), beenThere = sent.ContainsKey(other), people = Sea.Peopled(shore), peopleThere = Sea.Peopled(other);
+        if (been == beenThere && people != peopleThere) return people;
+        if (other == told || peopleThere && !beenThere) return false;
+        return people && !been || On(shore) < On(other);
     }
 
     IEnumerable<int> ToldFirst(int told)

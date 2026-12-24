@@ -333,6 +333,8 @@ public sealed partial class PlayedVoyage
         var thing = shores.Told.Where(t => t.to == towards && t.thing >= 0).Select(t => shores.Thing(t.thing)).FirstOrDefault(m => m is { stage: ThingMet.Lies } && Off(m.at, from, to) < 1500f);
         Sails(new[] { from, to }, AskBoat.Raft, why);
         news.Sails(from, to, left + CastsOff * pace.hands, played - left - CastsOff * pace.hands);
+        float middle = weather.HourAt(began + (world - began) * 0.5, 0f, World.HomeCentre);
+        news.Crossing(from, to, middle is < 5.8f or > 18.5f, mostWind);
         for (float t = 0.05f; t < 1f; t += 0.05f)
         {
             float hour = weather.HourAt(began + (world - began) * t, 0f, World.HomeCentre);

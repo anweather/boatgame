@@ -44,18 +44,44 @@ public class FirstEveningsTests
 
     static void Told(string name, PlayedVoyage v) => TestContext.Out.WriteLine($"EVENING|{name}|{v.seed}|told {Minute(v.toldAt)}|reached {Minute(v.reached)}|rack {Minute(Bought(v, RaftEarned.RackGood))}|shelter {Minute(Bought(v, RaftEarned.ShelterGood))}|sail {Minute(Bought(v, HomeStall.Sail))}|coins {v.book.Asks.hoards.purses.Values.Sum(p => p.coins)}|jobs {v.book.Asks.jobs}|{string.Join("; ", v.trips.Select(t => $"{Minute(t.at)} {t.what}"))}|{string.Join(";", v.faults)}");
 
-    static readonly int[] Worlds = (System.Environment.GetEnvironmentVariable("EVENINGS") ?? "1").Split(',').Select(int.Parse).ToArray();
+    static readonly int[] Worlds = { 1, 2, 3, 4, 5 };
+
+    static void Holds(string name, PlayedVoyage v)
+    {
+        string who = $"{name}, world {v.seed}: {string.Join("; ", v.trips.Select(t => t.what))}";
+        Assert.IsEmpty(v.faults, who);
+        string Where(string trip) => trip.Replace("told: ", "").Split(" for ")[0];
+        for (int k = 1; k < v.trips.Count; k++) Assert.AreNotEqual(Where(v.trips[k - 1].what), Where(v.trips[k].what), who);
+        var first = v.trips.Take(4).Select(t => Where(t.what)).ToList();
+        Assert.AreEqual(first.Count, first.Distinct().Count(), who);
+    }
 
     [Test]
+    public void APairIsToldOfAShoreAtOnceAndEachTripIsToAnotherShore()
+    {
+        var v = Played(5, 2, PlayedPace.Ordinary, true);
+        Told("a pair", v);
+        Holds("a pair", v);
+        Assert.Less(v.toldAt, 1800.0);
+        Assert.Less(v.reached, 6000.0);
+        Assert.Less(Bought(v, RaftEarned.ShelterGood), 5400.0);
+    }
+
+    [Test]
+    [Category("Long")]
     public void TheTable([Values] bool farther)
     {
         var all = (from crew in Crews from world in Worlds select (crew, world)).AsParallel().AsOrdered().WithDegreeOfParallelism(4).WithMergeOptions(ParallelMergeOptions.NotBuffered).Select(x => (x.crew.name, v: Played(x.world, x.crew.players, x.crew.pace, farther))).ToList();
         foreach (var crew in all.GroupBy(x => x.name))
         {
             foreach (var (name, v) in crew) Told(name, v);
-            TestContext.Out.WriteLine("ROW|" + EveningsNew.Row(crew.Key, crew.Select(x => x.v.news).ToList(), Halves));
+            var news = crew.Select(x => x.v.news).ToList();
+            TestContext.Out.WriteLine($"ROW|{EveningsNew.Row(crew.Key, news, Halves)}|ways crossed again {news.Average(n => n.crossedAgain):0.0}, in another light {news.Average(n => n.inAnotherLight):0.0}, in another wind {news.Average(n => n.inAnotherWind):0.0}");
         }
         foreach (string line in all[0].v.log) TestContext.Out.WriteLine("  " + line);
         foreach (var (at, kind, what) in all[0].v.news.Firsts) TestContext.Out.WriteLine($"  NEW {at / 60.0,4:0} {kind} {what}");
+        if (!farther) return;
+        foreach (var (name, v) in all) Holds(name, v);
+        foreach (var crew in all.GroupBy(x => x.name)) Assert.Greater(crew.Average(x => Enumerable.Range(0, Halves).Sum(h => x.v.news.Count(NewKind.Place, h))), 4.0, crew.Key);
     }
 }

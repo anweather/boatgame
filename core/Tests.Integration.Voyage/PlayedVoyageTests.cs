@@ -62,10 +62,11 @@ public class PlayedVoyageTests
             v.EarnsTheShip();
             return v;
         }
-        var all = (from world in Enumerable.Range(1, 5) from before in new[] { true, false } select (world, before)).AsParallel().WithDegreeOfParallelism(2).Select(x => (x.world, x.before, v: Ship(x.world, x.before))).ToList();
+        var all = (from world in Enumerable.Range(1, 5) from before in new[] { true, false } select (world, before)).Select(x => (x.world, x.before, v: Ship(x.world, x.before))).ToList();
         foreach (var (world, before, v) in all.OrderBy(x => (x.world, !x.before)))
         {
             TestContext.Out.WriteLine($"SHIP|{world}|{players}|{(before ? "before" : "now")}|{v.Hours:0.0}|{v.chapters.Find(c => c.name.StartsWith("the ship"))?.began / 3600.0:0.0}|{v.book.Asks.jobs} jobs|{string.Join("; ", v.faults)}");
+            foreach (var c in v.chapters) TestContext.Out.WriteLine($"  {c.name}: {c.Doing}; waited {c.Waited}");
             Assert.IsEmpty(v.faults);
         }
         double Mean(bool before) => all.Where(x => x.before == before).Average(x => x.v.Hours);

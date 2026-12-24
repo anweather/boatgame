@@ -59,7 +59,7 @@
 - **`IStall`**, one way for every stall: `Place`, `Mat` (`StallMat`), `ForSale`, `Buy`, `Answers`, `Sell`. A new place's stall is a class with these.
 - **`NextShore`** (`CrewAsks.shore`, on with `eachToAnotherShore`, which play always sets; why and the numbers: `docs/design/studies/first-evenings-jobs/`): **the day's shore**,
   the one everything asked over the water lies on. None until the first pay at home, which hangs a job over the water that same moment (`Paid`); then a village never been to, then the shore
-  told of (`Told`, handed in by play from `KnownHere`), then the nearest never been to, then the one longest ago; never the last one. `Been(place)` is any landing, `sent` the days, saved.
+  told of (`Told`, handed in by play from `KnownHere`), then the nearest never been to; once all have been, the village every second time and between them the one longest ago; never the last one. `Been(place)` is any landing, `sent` the days, saved.
   `Ways`: the first job to a shore with nobody on it pays the way there and back. `NotFromAHand()` is what `Errands` may not ask for. Off (the tests' default), the board is as it was.
 - **`TradeRound.Do(asks, deed, player, now)`**: what a hand closed on (`TradeDeed`: a token, a thing for sale, an answer, fallen coins), done or not at all.
 - **`TradePlaces`, `TradeFrame`, `TradeMat`**: where everything lies, in the board's or the stall's own frame. **`TradeThings`**: the same as kit recipes,
