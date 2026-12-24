@@ -25,7 +25,7 @@ public static partial class IslandPlantShapes
         var l = new LeafBrush(22500 + shape * 61, sheet);
         var b = l.b;
         float high = shape == 0 ? 18f : shape == 1 ? 15f : 21f;
-        var line = new[] { V(0f, -0.4f, 0f), V(0f, 1.6f, 0f), V(0.35f, high * 0.32f, 0.15f), V(0.1f, high * 0.56f, -0.2f), V(0.2f, high * 0.8f, 0f) };
+        var line = new[] { V(0f, -0.9f, 0f), V(0f, 1.6f, 0f), V(0.35f, high * 0.32f, 0.15f), V(0.1f, high * 0.56f, -0.2f), V(0.2f, high * 0.8f, 0f) };
         l.Trunk(LeafPicture.JungleBark, line, new[] { 1.05f, 0.68f, 0.54f, 0.44f, 0.2f }, By(level, 9, 5, 2), By(level, 11, 6, 3), 0f, 0.61f, 0.8f, 0.5f, 6, 0.3f);
         for (int k = 0; k < By(level, 7, 5, 0); k++) l.Fin(LeafPicture.JungleBark, Round(k * 2f * Mathf.PI / By(level, 7, 5, 1) + 0.3f * shape + b.U(-0.2f, 0.2f)), b.U(1.8f, 2.9f), b.U(2.2f, 4.2f), 0.75f);
         int clumps = By(level, 9, 9, 6);
@@ -38,7 +38,7 @@ public static partial class IslandPlantShapes
             if (k > 0 && level != Level.Far) l.Bough(LeafPicture.JungleBark, LeafBrush.On(line, b.U(0.66f, 0.92f)), at[k] - V(0f, 0.35f, 0f), By(level, 170, 170, 0) * 0.001f, 0.05f, By(level, 6, 3, 0), 0.4f, 0f, 0.61f, 0.55f, By(level, 3, 1, 0));
         }
         Crowned(l, at, size, LeafPicture.Canopy, LeafPicture.CanopyDeep, By(level, 17, 7, 2), By(level, 235, 345, 540) * 0.01f, level, 0.2f, 0.55f);
-        for (int k = 1; k < By(level, 15, 9, 0); k++) Drops(l, at[1 + k % (clumps - 1)] + V(b.U(-1.6f, 1.6f), -0.4f, b.U(-1.6f, 1.6f)), b.U(1.8f, 7.5f), level);
+        for (int k = 1; k < By(level, 15, 9, 0); k++) Drops(l, at[1 + k % (clumps - 1)] + V(b.U(-1.1f, 1.1f), 0.35f, b.U(-1.1f, 1.1f)), b.U(2.4f, 8f), level);
         if (level != Level.Far && shape != 1)
             for (int k = 0; k < 3; k++)
             {
@@ -107,7 +107,9 @@ public static partial class IslandPlantShapes
             float a = f * 2.39996f + shape, lng = b.U(1.9f, 2.4f) * By(level, 100, 104, 112) * 0.01f, rise = f < fronds / 3 ? 1.3f : f < fronds * 2 / 3 ? 0.62f : 0.12f;
             var w = Round(a);
             Vector3 way = (w + V(0f, rise, 0f)).normalized, at = crown;
-            Frond(l, LeafPicture.TreeFern, at, way, w, lng, lng * By(level, 74, 80, 105) * 0.01f, By(level, 4, 2, 1), f < fronds / 3 ? 0.9f : 1.05f, lit, 0.65f);
+            float tone = b.U(0.78f, 1.08f);
+            l.tint = new Color(tone * (rise < 0.2f ? 1.12f : 1f), tone, tone * 0.95f, 1f);
+            Frond(l, LeafPicture.TreeFern, at, way, w, lng, lng * By(level, 66, 70, 88) * 0.01f, By(level, 4, 2, 1), f < fronds / 3 ? 0.9f : 1.05f, lit, 0.65f);
         }
         return l.Done(0.25f);
     }
@@ -129,7 +131,7 @@ public static partial class IslandPlantShapes
                 var p = at + (side + up * (0.32f * s * -s + lean * s)) * (s * half * wide);
                 p -= up * (0.18f * half * wide);
                 var (n, open) = lit(p);
-                b.Corner(p, n, Color.white, loose * v, 0.4f, beat);
+                b.Corner(p, n, l.tint, loose * v, 0.4f, beat);
                 b.shape.cut.Add(IslandLeaves.Corner(l.sheet, picture, 0.5f + s * half, v, open, loose * v));
             }
             if (last >= 0)
@@ -168,8 +170,8 @@ public static partial class IslandPlantShapes
             var line = new[] { V(0.02f, from, 0f), w * reach * 0.45f + V(0f, from * 0.98f, 0f), w * reach * 0.85f + V(0f, from * 0.45f, 0f), w * reach + V(0f, -0.75f, 0f) };
             l.Trunk(LeafPicture.MangleBark, line, new[] { thick * 1.2f, thick, thick, thick * 0.7f }, By(level, 6, 3, 2), By(level, 5, 3, 2), 0.64f, 1f, 0.75f);
         }
-        var trunk = new[] { V(0f, stand * 0.45f, 0f), V(0.12f * (1 - shape), stand * 1.4f, 0.08f), V(-0.1f, high * 0.55f, -0.1f), V(0.3f * (shape - 1), high * 0.8f, 0.1f) };
-        l.Trunk(LeafPicture.MangleBark, trunk, new[] { 0.05f, 0.17f, 0.12f, 0.05f }, By(level, 5, 3, 1), By(level, 7, 4, 3), 0f, 0.61f, 0.6f);
+        var trunk = new[] { V(0f, -0.6f, 0f), V(0.12f * (1 - shape), stand * 1.4f, 0.08f), V(-0.1f, high * 0.55f, -0.1f), V(0.3f * (shape - 1), high * 0.8f, 0.1f) };
+        l.Trunk(LeafPicture.MangleBark, trunk, new[] { 0.09f, 0.17f, 0.12f, 0.05f }, By(level, 5, 3, 1), By(level, 7, 4, 3), 0f, 0.61f, 0.6f);
         int clumps = By(level, 8, 8, 5);
         Vector3[] at = new Vector3[clumps], size = new Vector3[clumps];
         for (int k = 0; k < clumps; k++)

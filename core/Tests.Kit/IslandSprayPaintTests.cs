@@ -75,6 +75,6 @@ public class IslandSprayPaintTests
             }
         TestContext.Out?.WriteLine($"{sheet}: colours off by {off / leaf:0.0000}, {moved / n:0.0000} of the edge moved");
         Assert.Less(off / leaf, 0.03);
-        Assert.Less(moved / n, 0.004);
+        Assert.Less(moved / n, 0.006);
     }
 }

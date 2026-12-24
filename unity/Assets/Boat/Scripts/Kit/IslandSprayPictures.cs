@@ -75,7 +75,7 @@ public static partial class IslandSprayPaint
             var at = new Vector2(0.5f + fan * 0.39f, 0.02f) * T;
             float way = Up - fan * 0.22f + p.U(-0.1f, 0.1f), bend = p.U(-0.3f, 0.3f), length = high * T * 0.96f;
             const int Parts = 20;
-            var bloom = p.U() < 0.16f ? HeatherTouchA * 0.9f : Color.Lerp(HeatherDeep, HeatherLit, p.U(0.1f, 0.85f));
+            var bloom = p.U() < 0.16f ? HeatherTouchA * 0.9f : Color.Lerp(HeatherDeep, HeatherLit, p.U(0.35f, 1f)) * 1.1f;
             float lit = 0.8f + 0.42f * t, from = p.U(0.4f, 0.56f);
             for (int j = 0; j < Parts; j++)
             {
@@ -103,10 +103,10 @@ public static partial class IslandSprayPaint
         {
             var at = new Vector2(x, y) * T;
             p.Twig(new Vector2(0.89f, 0.01f) * T, at, 2.6f, 1.8f, CottonGrassLow);
-            p.Dab(at, 13f, 16f, 1.4f, CottonGrassWhite * 0.95f);
+            p.Dab(at, 17f, 21f, 1.4f, CottonGrassWhite * 0.95f);
             for (int k = 0; k < 60; k++)
             {
-                float a = p.U(0f, 6.28f), r = 15f * Mathf.Sqrt(p.U());
+                float a = p.U(0f, 6.28f), r = 20f * Mathf.Sqrt(p.U());
                 var from = at + new Vector2(Mathf.Cos(a) * r * 0.8f, Mathf.Sin(a) * r);
                 p.Twig(from, from + Way(a - 0.5f) * 9f + Vector2.down * 5f, 1.8f, 0.7f, CottonGrassWhite * (0.88f + 0.1f * Mathf.Sin(a) + 0.06f * p.U()));
             }
@@ -130,7 +130,7 @@ public static partial class IslandSprayPaint
                 if (j == 0) continue;
                 foreach (float s in new[] { -1f, 1f })
                 {
-                    var c = p.U() < 0.09f ? BilberryRed : Color.Lerp(BilberryDeep, BilberryLit, Mathf.Clamp01(0.1f + 0.5f * layer + 0.35f * u * p.U(0.6f, 1.2f)));
+                    var c = p.U() < 0.04f ? BilberryRed : Color.Lerp(BilberryDeep, BilberryLit, Mathf.Clamp01(0.1f + 0.5f * layer + 0.35f * u * p.U(0.6f, 1.2f)));
                     p.Leaf(at, a + s * p.U(0.5f, 1.2f), p.U(26f, 38f), p.U(9f, 12f), c, BilberryLit, 0.85f, 0.15f);
                 }
                 if (p.U() < 0.16f) p.Dab(at + Way(a - 1.6f) * 9f, 6f, 6f, 0f, BilberryBerry * 1.3f);
@@ -176,7 +176,7 @@ public static partial class IslandSprayPaint
                 var on = at;
                 for (int i = 0; i < leaflets; i++)
                 {
-                    float u = (i + 1f) / leaflets, b = a - droop * u, l = (0.52f * step + 5f) * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.22f + 0.72f * u)), 0.6f);
+                    float u = (i + 1f) / leaflets, b = a - droop * u, l = (0.46f * step + 2f) * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.22f + 0.72f * u)), 0.6f);
                     var past = on + Way(b) * (reach / leaflets);
                     foreach (float q in new[] { -1f, 1f }) p.Leaf(past, b + q * 1.05f, l, 3.6f, tone * (q > 0f ? 1.1f : 0.88f) * (0.86f + 0.24f * u), lit, 0.7f, 0f);
                     on = past;
@@ -349,10 +349,10 @@ public static partial class IslandSprayPaint
     static void Parasol(IslandSprayCanvas p)
     {
         var foot = new Vector2(0.5f, 0.03f) * T;
-        for (int k = 0; k < 11; k++)
+        for (int k = 0; k < 7; k++)
         {
-            float fan = k / 5f - 1f;
-            Vector2 mid = foot + new Vector2(fan * 0.2f, 0.24f) * T, end = foot + new Vector2(fan * 0.41f, 0.62f + 0.1f * (1f - fan * fan)) * T;
+            float fan = k / 3f - 1f + p.U(-0.14f, 0.14f);
+            Vector2 mid = foot + new Vector2(fan * p.U(0.1f, 0.26f), p.U(0.22f, 0.36f)) * T, end = foot + new Vector2(fan * 0.41f, 0.62f + 0.1f * (1f - fan * fan)) * T;
             p.Twig(foot, mid, 5f, 3.6f, AcaciaBark);
             p.Twig(mid, end, 3.6f, 1.6f, AcaciaBark);
         }

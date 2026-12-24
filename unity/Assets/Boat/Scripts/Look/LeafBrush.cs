@@ -89,9 +89,11 @@ public sealed class LeafBrush
             var from = at + new Vector3(out_.x * round * size.x * deep, up * size.y * 0.62f, out_.z * round * size.z * deep);
             var way = out_ + Vector3.up * (b.U(0.02f, 1.1f) - (up < 0f ? 0.45f : 0f)) + new Vector3(b.U(-0.35f, 0.35f), 0f, b.U(-0.35f, 0.35f));
             var face = Vector3.up + out_ * 0.45f + new Vector3(b.U(-0.75f, 0.75f), 0f, b.U(-0.75f, 0.75f));
-            float l = length * b.U(0.82f, 1.18f);
+            float l = length * b.U(0.82f, 1.18f), tone = b.U(0.84f, 1.1f);
+            tint = new Color(tone * b.U(0.95f, 1.1f), tone, tone * 0.96f, 1f);
             Card(up < -0.15f || b.U() < 0.16f ? inner : outer, from - way.normalized * (l * 0.2f), way, face, l, l, lit, bent ? 0.09f : 0.04f, loose, bent);
         }
+        tint = Color.white;
     }
 
     public static Lit Both(Lit whole, Lit own) => p =>
@@ -171,7 +173,7 @@ public sealed class LeafBrush
         Trunk(bark, new[] { from, mid, to }, new[] { thick, Mathf.Lerp(thick, thin, 0.55f), thin }, sag == 0f ? 1 : rings, sides, strip, till, open);
     }
 
-    public void Fin(LeafPicture bark, Vector3 way, float reach, float high, float thick, float open = 0.6f)
+    public void Fin(LeafPicture bark, Vector3 way, float reach, float high, float thick, float open = 0.6f, float deep = 0.9f)
     {
         var side = new Vector3(way.z, 0f, -way.x);
         foreach (float d in new[] { 1f, -1f })
@@ -179,7 +181,7 @@ public sealed class LeafBrush
             var n = (side * d + Vector3.up * 0.3f).normalized;
             Vector3 At(float along, float up, float out_) => way * along + Vector3.up * up + side * (d * out_);
             int Put(float along, float up, float out_, float o) => Corner(bark, At(along, up, out_), Mathf.Lerp(0.03f, 0.58f, Mathf.Clamp01(along / reach)), Mathf.Clamp01(0.06f + 0.86f * up / high), 0f, 0f, n, o);
-            int foot = Put(thick * 0.4f, -0.4f, thick * 0.55f, 0.3f), toe = Put(reach, -0.4f, 0.05f, 0.35f), top = Put(thick * 0.55f, high, 0.03f, open), low = Put(reach * 0.62f, high * 0.17f, 0.06f, open), mid = Put(reach * 0.34f, high * 0.46f, 0.07f, open);
+            int foot = Put(thick * 0.4f, -deep, thick * 0.55f, 0.3f), toe = Put(reach, -deep, 0.05f, 0.35f), top = Put(thick * 0.55f, high, 0.03f, open), low = Put(reach * 0.62f, high * 0.17f, 0.06f, open), mid = Put(reach * 0.34f, high * 0.46f, 0.07f, open);
             foreach (var (p, q, r) in new[] { (foot, toe, low), (foot, low, mid), (foot, mid, top) }) b.Tri(p, q, r);
         }
     }

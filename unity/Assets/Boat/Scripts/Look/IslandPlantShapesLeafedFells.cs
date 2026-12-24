@@ -9,8 +9,9 @@ public static partial class IslandPlantShapes
         var l = new LeafBrush(14100 + shape * 37, sheet);
         var b = l.b;
         float high = shape == 0 ? 13.5f : shape == 1 ? 11.5f : 15f, side = shape == 1 ? -1f : 1f, bend = shape == 2 ? 0.75f : 1.25f;
-        var line = new[] { V(0f, -0.3f, 0f), V(0.05f * side, high * 0.13f, 0.03f), V(0.75f * bend * side, high * 0.34f, 0.2f), V(1.05f * bend * side, high * 0.55f, -0.1f), V(0.45f * bend * side, high * 0.76f, -0.35f), V(0.1f * side, high * 0.93f, 0f) };
+        var line = new[] { V(0f, -0.8f, 0f), V(0.05f * side, high * 0.13f, 0.03f), V(0.75f * bend * side, high * 0.34f, 0.2f), V(1.05f * bend * side, high * 0.55f, -0.1f), V(0.45f * bend * side, high * 0.76f, -0.35f), V(0.1f * side, high * 0.93f, 0f) };
         l.Trunk(LeafPicture.PineBark, line, new[] { 0.44f, 0.3f, 0.25f, 0.2f, 0.13f, 0.05f }, By(level, 12, 6, 3), By(level, 9, 5, 3), 0f, 0.5f, 0.85f, 0.35f, 4, 0.2f);
+        for (int k = 0; k < By(level, 5, 3, 0); k++) l.Fin(LeafPicture.PineBark, Round(k * 2.39996f + shape), b.U(0.7f, 1.15f), b.U(0.35f, 0.7f), 0.36f, 0.7f);
         int pads = By(level, 12, 10, 6);
         for (int k = 0; k < pads; k++)
         {
@@ -39,7 +40,7 @@ public static partial class IslandPlantShapes
         var l = new LeafBrush(14500 + shape * 41, sheet);
         var b = l.b;
         float high = shape == 0 ? 8f : shape == 1 ? 6.6f : 9f, lean = 0.5f * (shape - 1) + 0.3f;
-        var line = new[] { V(0f, -0.2f, 0f), V(lean * 0.2f, high * 0.3f, 0.05f), V(lean * 0.6f, high * 0.65f, 0f), V(lean, high * 0.95f, 0f) };
+        var line = new[] { V(0f, -0.5f, 0f), V(lean * 0.2f, high * 0.3f, 0.05f), V(lean * 0.6f, high * 0.65f, 0f), V(lean, high * 0.95f, 0f) };
         l.Trunk(LeafPicture.PineBark, line, new[] { 0.17f, 0.12f, 0.075f, 0.02f }, By(level, 7, 4, 2), By(level, 7, 4, 3), 0.52f, 0.76f, 0.95f);
         int sprays = By(level, 22, 12, 5);
         var lit = LeafBrush.Under(V(lean * 0.7f, high * 0.7f, 0f), V(1.9f, high * 0.36f, 1.9f), 0.45f, 0.35f);
@@ -61,12 +62,13 @@ public static partial class IslandPlantShapes
         var l = new LeafBrush(2100 + shape * 47, sheet);
         var b = l.b;
         var lit = LeafBrush.Under(V(0f, 0.2f, 0f), V(0.9f, 0.7f, 0.9f), 0.4f, 1.1f);
-        int fronds = By(level, 7, 5, 3);
+        int fronds = By(level, 9, 7, 4);
         for (int f = 0; f < fronds; f++)
         {
-            float a = f * 2.39996f + shape, lng = b.U(0.95f, 1.3f) * By(level, 100, 108, 125) * 0.01f, rise = b.U(0.85f, 1.5f);
+            float a = f * 2.39996f + shape, lng = b.U(0.95f, 1.3f) * By(level, 100, 108, 125) * 0.01f, rise = b.U(1.1f, 2.1f);
             var w = Round(a);
-            l.Card(LeafPicture.Bracken, w * 0.05f - V(0f, 0.04f, 0f), w + V(0f, rise, 0f), V(-w.x, 1.1f, -w.z) + Round(a + 1.57f) * b.U(-0.5f, 0.5f), lng, lng * By(level, 100, 110, 140) * 0.01f, lit, level == Level.Far ? 0f : 0.16f, 0.5f, level != Level.Far);
+l.tint = new Color(1f, 1f, 1f, 1f) * b.U(0.8f, 1.1f);
+            Frond(l, LeafPicture.Bracken, w * 0.05f - V(0f, 0.06f, 0f), (w + V(0f, rise, 0f)).normalized, w, lng, lng * By(level, 74, 78, 100) * 0.01f, By(level, 4, 2, 1), By(level, 150, 150, 60) * 0.01f, lit, 0.5f);
         }
         return l.Done(0.4f);
     }
@@ -77,12 +79,12 @@ public static partial class IslandPlantShapes
         var b = l.b;
         LeafBrush.Lit lit = p => (V(p.x * 0.18f, 1f, 0.1f).normalized, Mathf.Clamp01(0.6f + 1.6f * p.y));
         var picture = sheet == LeafSheet.Dry ? LeafPicture.DryCreeper : LeafPicture.Creeper;
-        int cards = By(level, 9, 5, 2);
+        int cards = By(level, 12, 6, 2);
         for (int k = 0; k < cards; k++)
         {
-            float t = (k + 0.5f) / cards, z = Mathf.Lerp(1.2f, -1.1f, t), lng = b.U(1.2f, 1.75f) * By(level, 100, 112, 165) * 0.01f;
+            float t = (k + 0.5f) / cards, z = Mathf.Lerp(1.2f, -1.1f, t), lng = b.U(0.85f, 1.25f) * By(level, 100, 118, 190) * 0.01f;
             float x = level == Level.Far ? 0f : b.U(-0.95f, 0.95f) * (1.1f - 0.3f * Mathf.Abs(t - 0.4f));
-            l.Card(picture, V(x, 0.07f + 0.05f * (k % 3), z - lng * 0.35f), V(b.U(-0.35f, 0.35f), b.U(0.02f, 0.2f), 1f), V(b.U(-0.5f, 0.5f), 1f, b.U(-0.2f, 0.2f)), lng, lng * By(level, 95, 105, 135) * 0.01f, lit, 0.09f, 0.18f, level == Level.Whole);
+            l.Card(picture, V(x, 0.03f + 0.03f * (k % 3), z - lng * 0.35f), V(b.U(-0.5f, 0.5f), b.U(-0.06f, 0.1f), 1f), V(b.U(-0.5f, 0.5f), 1f, b.U(-0.2f, 0.2f)), lng, lng * By(level, 95, 105, 135) * 0.01f, lit, 0.09f, 0.18f, level == Level.Whole);
         }
         return l.Done(0.05f);
     }
@@ -129,7 +131,7 @@ public static partial class IslandPlantShapes
         int stems = By(level, 10, 6, 4);
         for (int k = 0; k < stems; k++)
         {
-            float a = k * 2.39996f, r = 0.65f * Mathf.Sqrt((k + b.U()) / stems), high = b.U(0.42f, 0.66f), half = high * By(level, 105, 120, 150) * 0.001f;
+            float a = k * 2.39996f, r = 0.65f * Mathf.Sqrt((k + b.U()) / stems), high = b.U(0.42f, 0.66f), half = high * By(level, 130, 160, 210) * 0.001f;
             Vector3 foot = Round(a) * r - V(0f, 0.03f, 0f), side = Round(b.U() * 6.28f) * half, top = foot + V(b.U(-0.12f, 0.12f), high, b.U(-0.12f, 0.12f));
             l.Strip(LeafPicture.PineBark, foot, top, side, 0.785f, 0.995f, Vector3.up, 0.9f, 0.7f);
         }

@@ -35,11 +35,11 @@ public static partial class IslandSprayPaint
             case LeafPicture.Bilberry: { var p = On(BilberryDeep * 0.4f); Bilberry(p); return p; }
             case LeafPicture.Creeper: { var p = On(BankMossDeep * 0.45f); Creeper(p, BankMossDeep, BankTurf, BankMossLit); return p; }
             case LeafPicture.DryCreeper: { var p = On(ThornLeaf * 0.4f); Creeper(p, ThornLeaf * 0.55f, ThornLeaf, ThornLeafLit); return p; }
-            case LeafPicture.Bracken: { var p = On(FernDeep * 0.45f); Frond(p, FernDeep, FernLit, FernStem, 15, 0.3f, true); return p; }
-            case LeafPicture.TreeFern: { var p = On(FernDeep * 0.45f); Frond(p, FernDeep, FernLit, FernStem, 22, 0.3f, false); return p; }
+            case LeafPicture.Bracken: { var p = On(FernDeep * 0.45f); Frond(p, FernDeep * 0.8f, Color.Lerp(FernDeep, FernLit, 0.7f), FernStem, 13, 0.32f, true); return p; }
+            case LeafPicture.TreeFern: { var p = On(FernDeep * 0.45f); Frond(p, FernDeep * 0.8f, Color.Lerp(FernDeep, FernLit, 0.75f), FernStem, 20, 0.31f, false); return p; }
             case LeafPicture.Nipa: { var p = On(NipaDeep * 0.45f); Feather(p, NipaDeep, NipaLit, NipaRib); return p; }
-            case LeafPicture.Canopy: { var p = On(GiantDeep * 0.4f); Branch(p, GiantDeep, GiantLit, GiantVineLit, GiantBark, 60f, 19f, 1f, 0.3f); return p; }
-            case LeafPicture.CanopyDeep: { var p = On(GiantDeep * 0.35f); Branch(p, GiantDeep * 0.75f, Color.Lerp(GiantDeep, GiantLit, 0.55f), GiantLit, GiantBarkLow, 40f, 14f, 1.4f, 0.2f); return p; }
+            case LeafPicture.Canopy: { var p = On(GiantDeep * 0.4f); Branch(p, GiantDeep * 0.9f, Color.Lerp(GiantDeep, GiantLit, 0.62f), GiantLit, GiantBark, 60f, 19f, 1f, 0.3f); return p; }
+            case LeafPicture.CanopyDeep: { var p = On(GiantDeep * 0.35f); Branch(p, GiantDeep * 0.7f, Color.Lerp(GiantDeep, GiantLit, 0.36f), GiantLit, GiantBarkLow, 40f, 14f, 1.4f, 0.2f); return p; }
             case LeafPicture.Mangle: { var p = On(StiltDeep * 0.4f); Branch(p, StiltDeep, StiltLit, BilberryLit, StiltRoot, 46f, 17f, 1.15f, 0f); return p; }
             case LeafPicture.MangleDeep: { var p = On(StiltDeep * 0.35f); Branch(p, StiltDeep * 0.75f, Color.Lerp(StiltDeep, StiltLit, 0.6f), StiltLit, StiltBark, 38f, 14f, 1.3f, 0f); return p; }
             case LeafPicture.Oak: { var p = On(OakDeep * 0.4f); Branch(p, OakDeep, OakLit, OakLit, OakBark, 34f, 13f, 1.7f, 0.4f); return p; }
@@ -53,7 +53,7 @@ public static partial class IslandSprayPaint
             case LeafPicture.Scrub: { var p = On(ThornLeaf * 0.4f); Branch(p, ThornLeaf * 0.8f, ThornLeafLit, ThornLeafLit, TwigDark, 20f, 7f, 1.9f, 0f); return p; }
             case LeafPicture.ScrubGrey: { var p = On(MatLeaf * 0.4f); Branch(p, MatLeaf * 0.8f, Color.Lerp(MatLeaf, TwigPale, 0.4f), TwigPale, TwigPale, 24f, 8f, 1.7f, 0f); return p; }
             case LeafPicture.SeaLace: { var p = On(new Color(0.3f, 0.3f, 0.3f)); Lace(p); return p; }
-            case LeafPicture.Pompom: { var p = On(OhiaDeep * 0.4f); Branch(p, OhiaDeep, OhiaLit, OhiaLit, OhiaBark, 30f, 13f, 1.6f, 0f); Pompoms(p); return p; }
+            case LeafPicture.Pompom: { var p = On(OhiaDeep * 0.4f); Branch(p, OhiaDeep * 0.8f, Color.Lerp(OhiaDeep, OhiaLit, 0.55f), OhiaLit, OhiaBark, 34f, 15f, 1.7f, 0f); Pompoms(p); return p; }
             case LeafPicture.Flower: { var p = On(new Color(0.6f, 0.6f, 0.6f)); Open(p); return p; }
             case LeafPicture.Climber: { var p = On(GiantDeep * 0.4f); Climber(p); return p; }
             case LeafPicture.Taro: { var p = On(TaroDeep * 0.45f); HeartLeaf(p); return p; }
