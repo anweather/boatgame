@@ -245,6 +245,7 @@ public sealed partial class Writer
     string OfMany(IInvocationOperation i, IMethodSymbol m, bool array)
     {
         var given = i.Arguments.Select(a => a.Value).ToArray();
+        if (array && m.Name == "Empty") return "[]";
         var of = Of(given[0]);
         if (of == null && m.Name != "Resize") return Say(i, m.ToDisplayString());
         string Said(int k) => Value(given[k], null);

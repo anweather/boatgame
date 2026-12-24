@@ -129,6 +129,40 @@ public sealed class ReefShape
         }
     }
 
+    const int PlateLobes = 9, PlateRound = 18;
+
+    public void Plate(Vector3 at, float size, Color c)
+    {
+        var top = at + Vector3.up * size * 0.2f;
+        Limb(at - Vector3.up * 0.05f, at + Vector3.up * size * 0.03f, size * 0.16f, size * 0.2f, c * 0.35f, 0f, 0f, 0f);
+        var lobes = new float[PlateLobes];
+        for (int i = 0; i < PlateLobes; i++) lobes[i] = Next();
+        float turn = lobes[0] * 6.28f, tilt = 0.08f * (lobes[1] - 0.5f);
+        Vector3 On(float a, float r, float lift) => top + new Vector3(Mathf.Cos(a + turn) * r, lift + tilt * r * Mathf.Cos(a), Mathf.Sin(a + turn) * r);
+        int middle = Point(top - Vector3.up * size * 0.02f, c * 0.7f, 0f, 0f), first = verts.Count;
+        for (int i = 0; i < PlateRound; i++)
+        {
+            float a = i * Mathf.PI * 2f / PlateRound, across = i * 0.5f, lobe = Mathf.Lerp(lobes[(int)across], lobes[((int)across + 1) % PlateLobes], across - (int)across);
+            float r = size * (0.42f + 0.2f * lobe) * (i % 2 == 0 ? 1.04f : 0.97f), lift = size * (0.03f + 0.05f * lobe);
+            Point(On(a, r * 0.62f, lift * 0.3f), c * (0.72f + 0.35f * lobe), 0f, 0f);
+            Point(On(a, r * 0.93f, lift), c * (0.95f + 0.2f * lobe), 0f, 0f);
+            Point(On(a, r, lift - size * 0.015f), Color.Lerp(c * 1.5f, new Color(0.62f, 0.55f, 0.42f), 0.35f), 0f, 0f);
+            Point(On(a, r * 0.94f, lift - size * 0.075f), c * 0.3f, 0f, 0f);
+        }
+        int under = Point(top - Vector3.up * size * 0.09f, c * 0.18f, 0f, 0f);
+        for (int i = 0; i < PlateRound; i++)
+        {
+            int here = first + i * 4, next = first + (i + 1) % PlateRound * 4;
+            Face(middle, next, here);
+            for (int k = 0; k < 3; k++)
+            {
+                Face(here + k, next + k, here + k + 1);
+                Face(here + k + 1, next + k, next + k + 1);
+            }
+            Face(under, here + 3, next + 3);
+        }
+    }
+
     public void Fan(Vector3 at, float size, Color c)
     {
         float turn = Next() * Mathf.PI, phase = Next() * 6.28f;

@@ -127,6 +127,7 @@ export class Drawn {
     this.pickedAt = null;
     this.seaFrom = null;
     this.crowd?.forget();
+    this.under = f.under && this.dives ? this.dives(this, town) : null;
   }
 
   holed({ gorge }, kept) {
@@ -155,6 +156,8 @@ export class Drawn {
 
   leave() {
     const gl = this.gl;
+    this.under?.gone();
+    this.under = null;
     for (const t of this.own ?? []) gl.deleteTexture(t);
     for (const c of [...(this.town?.cells ?? []), ...(this.town?.wide ?? [])]) for (const m of c.made ?? []) this.drop(m);
     for (const r of this.rooms ?? []) this.drop(r.made);
@@ -253,7 +256,7 @@ export class Drawn {
               lo = Math.min(lo, h);
               hi = Math.max(hi, h);
             }
-          if (hi < town.facts.water - 3) continue;
+          if (hi < town.facts.water - (town.facts.under ? 60 : 3)) continue;
           out.push({ which, patchAt: [x, z, across], lo: [x, lo - 1.5, z], hi: [x + across, hi + 0.5, z + across] });
         }
     });
@@ -641,6 +644,13 @@ export class Drawn {
     const cam = eyeMatrix(eye, way, fov, width / height, 0.07, 1600, up);
     this.seen = cam.seen;
     this.basis = { eye, f: cam.f, r: cam.r, u: cam.u };
+    const { under } = this;
+    if (under) {
+      under.basis = { ...cam, eye };
+      under.sunNow = h.sun;
+      under.looks(eye, cam, width / height, h.sun, Math.max(0, h.stars?.[0] ?? 0));
+      [deep, also] = [under, [...also, ...under.more]];
+    }
     const folks = this.crowd && figures.length > 0;
     if (folks) {
       this.crowd.take(figures.filter((f) => Math.hypot(f.at[0] - eye[0], f.at[2] - eye[2]) < this.can.folkTo), eye, cam.seen, this.can);
@@ -651,7 +661,7 @@ export class Drawn {
       eye, clock, skyTurn, sunWay: h.sun, sunLight: h.sunLight, skyMean: h.mean, skyRise: h.rise, skyBend: h.bend, high: h.high, low: h.low, glow: h.glow, haze: [...h.haze, 0, 0], clouds: h.clouds, disc: f.disc ?? 0, discTint: h.tint ?? h.sunLight, ember: [...(h.ember ?? [0, 0, 0]), h.ember ? 1 : 0], doorAt: f.sets?.door ?? [0, 0, 0], hearth: [...(f.sets?.hearth ?? [0, 0, 0]), f.sets ? 6 + 22 * Math.max(0, Math.min(1, t - 0.9)) : 0], stars: h.stars?.[0] ?? 0, firstStar: [...(f.sets?.first ?? [0, 1, 0]), h.stars?.[1] ?? 0], dotted: ((fov * Math.PI) / 180 / height) * 1.1, kindles: this.box ? 1 : 0, bounces: f.bounces ?? 0, ringed: f.coarse ? 1 : 0, ringShade: (f.coarse ? this.shadows.ring : this.shadows.near).picture, ringSun: this.shadows.ring?.seen ?? this.shadows.near.seen,
       farShade: this.shadows.far.picture, nearShade: this.shadows.near.picture, farSun: this.shadows.far.seen, nearSun: this.shadows.near.seen, shadeStep: [1 / this.can.near, 1 / this.can.shade],
       heaveMap: this.heaveMap, heaveAt: this.heave.at, heave: this.heave.now(shared), keelAt: keel.at, keelLean: [...keel.way, keel.s, keel.c],
-      ...this.air, lamps: h.lit, lit: h.lit, turned: turns(h.lit), least: h.shade, plainly: this.small ? 1 : 0, looks: this.looks, sheet: this.paint ?? this.looks, painted: this.paint ? Math.min(1, (clock - this.paintedAt) / PaintsIn) : 0, sheetSize: this.town.facts.paint ? [this.town.facts.paint.wide, this.town.facts.paint.deep] : [1, 1], water: f.water, level: f.water, under: -1e4, back: cam.back,
+      ...this.air, lamps: h.lit, lit: h.lit, turned: turns(h.lit), least: h.shade, plainly: this.small ? 1 : 0, looks: this.looks, sheet: this.paint ?? this.looks, painted: this.paint ? Math.min(1, (clock - this.paintedAt) / PaintsIn) : 0, sheetSize: this.town.facts.paint ? [this.town.facts.paint.wide, this.town.facts.paint.deep] : [1, 1], water: f.water, level: f.water, under: -1e4, back: cam.back, ...under?.given,
     };
     this.flora?.picks(eye, cam, { seen: eyeMatrix(eye, way, Math.min(fov + 22, 120), width / height, 0.07, 1600, up).seen, key: `${fov}${width}` });
     let sea = false;
@@ -723,6 +733,7 @@ export class Drawn {
     this.whale?.blows(all, cam, this.counted);
     this.smoked(all, cam);
     this.motes?.draw(all, cam, h.lit, this.counted);
+    if (under && under.mode > 0) h.lit = Math.min(h.lit, 0.4);
     this.flying.draw(all, clock, shared, this.counted);
     if (h.lit > 0.4) {
       const l = this.programs.halo;
@@ -737,6 +748,7 @@ export class Drawn {
       gl.disable(gl.BLEND);
       this.counted.draws++;
     }
+    under?.ends(all, this.counted, [width, height]);
     return h;
   }
 

@@ -73,3 +73,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid #e9b66a; outline-
 #been { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 12px 16px; font-size: 16px; white-space: nowrap; text-shadow: 0 1px 6px #000c; text-decoration: underline; text-underline-offset: 4px; display: none; }
 #been.on { display: block; }
 #list .past { width: auto; margin: 2px 0 0; padding: 12px 4px; font-size: 16px; color: #e9b66a; text-decoration: underline; text-underline-offset: 4px; }
+#panel #breath-row { display: none; justify-content: flex-start; gap: 8px; font-size: 15px; padding: 8px 0 2px; align-items: center; }
+.dives #panel #breath-row { display: flex; }
+#breath { width: 18px; height: 18px; accent-color: #e9b66a; }

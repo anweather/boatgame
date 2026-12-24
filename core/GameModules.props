@@ -1075,7 +1075,9 @@
     <GameModuleFile Include="$(Game)Sea/SurfPeriods.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SurfShown.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SwellBend.cs"                                     Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/UnderSurge.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/UnderTeal.cs"                                     Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/UnderwaterClear.cs"                               Module="sea" />
     <GameModuleFile Include="$(Game)Sea/WakeWaves.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/WaterlinePlan.cs"                                 Module="sea" />
     <GameModuleFile Include="$(Game)Sea/WaveBank.cs"                                      Module="sea" />
@@ -1199,8 +1201,8 @@
     <GameModuleFile Include="$(Game)Land/PartInHands.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/PlantStandShapes.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/Pointing.cs"                                     Module="land" />
-    <GameModuleFile Include="$(Game)Land/RaftBuilding.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/PrintQuads.cs"                                   Module="land" />
+    <GameModuleFile Include="$(Game)Land/RaftBuilding.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/BrokenCliffsStepMade.cs"                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CayStepMade.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffRockStepMade.cs"                    Module="land" />
@@ -1545,8 +1547,8 @@
     <GameModuleFile Include="$(Game)Net/NetVersion.cs"                                    Module="net" />
     <GameModuleFile Include="$(Game)Net/NetWords.cs"                                      Module="net" />
     <GameModuleFile Include="$(Game)Net/TalkPacked.cs"                                    Module="net" />
-    <GameModuleFile Include="$(Game)Menu/HelmShown.cs"                                    Module="menu" />
     <GameModuleFile Include="$(Game)Menu/HandsLearnt.cs"                                  Module="menu" />
+    <GameModuleFile Include="$(Game)Menu/HelmShown.cs"                                    Module="menu" />
     <GameModuleFile Include="$(Game)Menu/HelmWords.cs"                                    Module="menu" />
     <GameModuleFile Include="$(Game)Menu/MenuWords.cs"                                    Module="menu" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)Weather/Program.cs"               Module="measure" />

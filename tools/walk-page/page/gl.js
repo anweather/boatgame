@@ -9,10 +9,11 @@ export function program(gl, { vert, frag }) {
     p.shaders = [...(p.shaders ?? []), s];
   }
   gl.linkProgram(p);
+  p.source = { vert, frag };
   return p;
 }
 
-export function linked(gl, p) {
+export function linked(gl, p, alone = false) {
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(p.shaders.map((s) => gl.getShaderInfoLog(s)).join('\n') + gl.getProgramInfoLog(p));
   const at = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
   let unit = 0;
@@ -23,7 +24,12 @@ export function linked(gl, p) {
     if (image) gl.uniform1i(where, unit);
     at[name] = { where, type: u.type, unit: image ? unit++ : -1 };
   }
-  return { p, at };
+  const made = { p, at, source: p.source };
+  if (!alone) {
+    (gl.made ??= new Map()).set(p.source, made);
+    gl.diving?.(made);
+  }
+  return made;
 }
 
 export function told(gl, made, values) {

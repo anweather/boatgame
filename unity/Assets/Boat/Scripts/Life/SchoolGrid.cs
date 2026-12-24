@@ -53,12 +53,14 @@ public sealed class SchoolGrid
         for (int i = 0; i < count; i++)
         {
             cellOf[i] = Mathf.FloorToInt(at[i].x / cell) - ox + (Mathf.FloorToInt(at[i].y / cell) - oy) * w + (Mathf.FloorToInt(at[i].z / cell) - oz) * w * h;
-            start[cellOf[i] + 1]++;
+            int next = cellOf[i] + 1;
+            start[next] += 1;
         }
         for (int c = 0; c < cells; c++) start[c + 1] += start[c];
         for (int i = 0; i < count; i++)
         {
-            int place = start[cellOf[i]]++;
+            int c = cellOf[i], place = start[c];
+            start[c] = place + 1;
             order[place] = i;
             sorted[place] = at[i];
         }
