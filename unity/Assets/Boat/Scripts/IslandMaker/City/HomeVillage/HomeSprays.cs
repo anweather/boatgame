@@ -166,13 +166,14 @@ public static class HomeSprays
         var side = Vector3.Cross(way, Vector3.up).normalized;
         var up = Vector3.Cross(side, way).normalized;
         var spray = k % 5 == 3 ? LeafSpray.TaroTorn : LeafSpray.Taro;
+        float mirrored = U(k, 8353) < 0.5f ? -1f : 1f;
         int first = g.vertices.Count;
         foreach (var (across, along, lift) in CutLeaves.TaroCorners)
         {
             var p = top + side * (across * length) - way * (along * length) + up * (lift * length) + Vector3.up * (turned * across * length);
             g.vertices.Add(p);
             g.normals.Add((up * 0.8f + Vector3.up * 0.3f - side * (across * 1.5f)).normalized);
-            GrownSkin.Lay(g.uvs, g.vertices.Count - 1, CutLeaves.Corner(spray, CutLeaves.TaroMiddle + across, CutLeaves.TaroHeld + along, (0.4f + 0.55f * U(k, 8351)) * (1f - 0.35f * Mathf.Max(0f, along)), 0.2f + 0.8f * Mathf.Abs(along)));
+            GrownSkin.Lay(g.uvs, g.vertices.Count - 1, CutLeaves.Corner(spray, CutLeaves.TaroMiddle + mirrored * across, CutLeaves.TaroHeld + along, (0.4f + 0.55f * U(k, 8351)) * (1f - 0.35f * Mathf.Max(0f, along)), 0.2f + 0.8f * Mathf.Abs(along)));
         }
         g.triangles.AddRange(Array.ConvertAll(CutLeaves.TaroFaces, i => first + i));
     }

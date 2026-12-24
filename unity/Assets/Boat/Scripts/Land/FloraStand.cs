@@ -198,7 +198,8 @@ public sealed partial class FloraStand
         LeafGrowthShown.Put(block, shapes[SlotOf(slot.kind, slot.shape)].whole, LeafGrowth.Of(slot.kind));
         var shadows = IsTree(slot.kind) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
         var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
-        Graphics.RenderMeshPrimitives(rp, level.mesh, 0, list.Count);
+        var (_, _, whole, plain) = shapes[SlotOf(slot.kind, slot.shape)];
+        CutLeavesStood.Draw(rp, level.mesh, level == slot.whole ? whole : plain, list.Count);
     }
 
     public void Release()

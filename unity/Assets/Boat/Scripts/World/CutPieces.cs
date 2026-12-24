@@ -73,6 +73,18 @@ public sealed class CutPieces
             }
     }
 
+    public void Hanging(LeafSpray spray, float from, float to, Vector3 top, Vector3 side, float length, float wide, float open, float loose)
+    {
+        int first = at.Count;
+        var n = (Vector3.Cross(side, Vector3.up) + Vector3.up * 0.6f).normalized;
+        for (int k = 0; k < 4; k++)
+        {
+            float u = k % 2, v = k / 2;
+            Corner(top + side * ((u - 0.5f) * wide) + Vector3.down * (v * length), n, CutLeaves.Corner(spray, Mathf.Lerp(from, to, u), v, open, loose * v));
+        }
+        Faces(first, Plain);
+    }
+
     public void Patch(LeafSpray spray, int quarter, Vector3 middle, float turned, float wide, Func<Vector3, float> ground)
     {
         int first = at.Count;

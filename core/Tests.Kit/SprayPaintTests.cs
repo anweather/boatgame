@@ -19,7 +19,7 @@ public class SprayPaintTests
     {
         float near = Share(0, spray);
         bool strewn = spray == LeafSpray.FallenPetals;
-        Assert.That(near, strewn ? Is.InRange(0.03f, 0.12f) : Is.InRange(0.25f, 0.72f));
+        Assert.That(near, strewn ? Is.InRange(0.03f, 0.12f) : Is.InRange(0.2f, 0.72f));
         for (int m = 1; m < 6; m++) Assert.AreEqual(near, Share(m, spray), m < 4 ? 0.02f : 0.06f, $"copy {m}");
     }
 

@@ -17,6 +17,14 @@ public class CutLeavesTests
     }
 
     [Test]
+    public void LowDetailKeepsThePlantsAsTheyWere()
+    {
+        Assert.IsFalse(CutLeaves.Chosen(true, 0));
+        Assert.IsTrue(CutLeaves.Chosen(true, 1));
+        Assert.IsFalse(CutLeaves.Chosen(false, 2));
+    }
+
+    [Test]
     public void ACornerGivesBackWhatItWasTold()
     {
         foreach (LeafSpray spray in System.Enum.GetValues(typeof(LeafSpray)))

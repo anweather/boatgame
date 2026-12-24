@@ -1,4 +1,4 @@
-// Leaves with a drawn edge (#1709, -cut-leaves, World/CutLeaves.cs): a few flat pieces, each a spray of many leaves cut from one sheet (_CutSheet, Kit/SprayPaint.cs) and lit as one crown by the normals its shape gives it, with the light that comes through a leaf, the lamps' and the fires'. The outline is a half in the sheet's fourth channel, sharpened to a pixel's width and handed to the picture's samples (AlphaToMask); where a picture takes no samples it is a plain cut at the half. A spray seen edge on thins away, but for a taro leaf, which stands alone. The wind moves a spray by its own looseness and shivers its leaves within it. CUT_STOOD draws many plants from a buffer of their places as ForestTree.shader does; without it the pieces lie in the kit's own meshes. Off, nothing is drawn with it and nothing else asks for it.
+// Leaves with a drawn edge (#1709, -cut-leaves, World/CutLeaves.cs): a few flat pieces, each a spray of many leaves cut from one sheet (_CutSheet, Kit/SprayPaint.cs) and lit as one crown by the normals its shape gives it, with the light that comes through a leaf, the lamps' and the fires'. The outline is a half in the sheet's fourth channel, sharpened to a pixel's width and handed to the picture's samples (AlphaToMask); where a picture takes no samples it is a plain cut at the half. A spray seen edge on thins away, but for a taro leaf, which stands alone. The wind moves a bough with all that hangs on it (one slow wave through the crown), then each spray by its own looseness, then shivers the leaves within it. CUT_STOOD draws many plants from a buffer of their places as ForestTree.shader does; without it the pieces lie in the kit's own meshes. Off, nothing is drawn with it and nothing else asks for it.
 Shader "Boat/Cut Leaf"
 {
     Properties
@@ -23,7 +23,7 @@ Shader "Boat/Cut Leaf"
         TEXTURE2D(_CutSheet);
         SAMPLER(sampler_CutSheet);
         float _CutAloneFrom;
-        static const float CutSteps = 15.0, CutShivers = 0.035, CutHangs = 0.55;
+        static const float CutSteps = 15.0, CutShivers = 0.035, CutHangs = 1.1, CutBoughs = 2.0;
 
         struct CutCorner
         {
@@ -58,6 +58,12 @@ Shader "Boat/Cut Leaf"
             return 0.5 + 0.25 * sin(p.x * 1.9 + 1.3 * sin(p.z * 1.1)) + 0.25 * sin(p.z * 2.3 + p.y * 1.7);
         }
 
+        float3 CutBough(float3 at, float turn, float2 way)
+        {
+            float moves = 0.6 * sin(_SwayPhase.y + turn + dot(at, float3(0.33, 0.21, 0.27))) + 0.4 * sin(_SwayPhase.x + dot(at, float3(-0.41, 0.13, 0.52)));
+            return float3(way.x * 0.6, 0.8, way.y * 0.6) * (moves * CutBoughs * (_SwayFlap.x + _SwayFlap.y));
+        }
+
         CutCorner CutPlaced(Attributes input, uint id)
         {
             CutCorner c;
@@ -72,17 +78,18 @@ Shader "Boat/Cut Leaf"
             c.at = mul(place, float4(input.positionOS.xyz, 1.0)).xyz;
             c.n = normalize(mul((float3x3)place, input.normalOS));
             c.band = StandInBand(place);
-            c.tint = input.color.rgb * lerp(0.86, 1.14, frac(sin(dot(foot.xz, float2(12.9898, 78.233))) * 43758.5453));
+            c.tint = input.color.rgb * lerp(0.86, 1.14, frac(sin(dot(foot.xz, float2(12.9898, 78.233))) * 43758.5453)) * lerp(half3(0.9, 1.0, 1.08), half3(1.14, 1.0, 0.84), frac(sin(dot(foot.xz, float2(39.3467, 11.135))) * 24634.6345));
             float4 sway = float4(input.sway.x * length(float3(place._m01, place._m11, place._m21)), c.loose, input.sway.z, CutHangs);
-            float turn = SwayTreePhase(foot.xz);
+            float turn = SwayTreePhase(foot.xz), high = saturate((c.at.y - foot.y) / 6.0);
             #else
             c.at = TransformObjectToWorld(input.positionOS.xyz);
             c.n = TransformObjectToWorldNormal(input.normalOS);
             c.band = float2(0.0, 1.0);
             c.tint = lerp(0.88, 1.12, CutTone(c.at * 0.8));
             float4 sway = float4(0.0, c.loose, dot(c.at, float3(1.1, 0.7, 0.9)), CutHangs);
-            float turn = 0.0;
+            float turn = 0.0, high = 0.5;
             #endif
+            c.at += CutBough(c.at, turn, way) * high;
             c.at = SwayMoved(c.at, sway, float4(0.0, 0.0, 0.0, 0.0), float3(way.x, 0.0, way.y), float3(0.0, 1.0, 0.0), GrassGust(c.at.xz), turn);
             return c;
         }
@@ -133,7 +140,7 @@ Shader "Boat/Cut Leaf"
             #include "../../World/Shaders/FireLight.hlsl"
             #include "../../World/Shaders/LeafLight.hlsl"
 
-            static const float CutWrap = 0.28, CutThrough = 0.3, CutToward = 0.3, CutSoft = 0.3, CutLets = 0.6, CutLeastSky = 0.5;
+            static const float CutWrap = 0.28, CutThrough = 0.3, CutToward = 0.3, CutSoft = 0.3, CutLets = 0.6, CutLeastSky = 0.36, CutLeastSun = 0.2, CutLitThrough = 0.5;
 
             struct Varyings
             {
@@ -197,6 +204,7 @@ Shader "Boat/Cut Leaf"
                 [branch] if (LeafLit())
                 {
                     share = LeafSkyShare(share);
+                    through *= CutLitThrough;
                     float3 toEye = LeafToEye(n, view);
                     if (LeafSeen(view, light.direction)) behind = LeafThrough(albedo, sun, SampleSH(-toEye), toEye, view, light.direction, CutLets, open);
                 }
@@ -204,7 +212,7 @@ Shader "Boat/Cut Leaf"
                 half most = max(max(albedo.r, albedo.g), max(albedo.b, 0.02));
                 half3 glows = albedo * albedo / most;
                 half3 sky = SampleSH(n) * share;
-                half3 lit = albedo * (sun * (face * lerp(0.4, 1.0, open)) + sky + CutLamps(p, n, input.positionCS) + FireLightOn(p, n, 0.5, _EffectTime)) + glows * sun * (through * lerp(0.35, 1.0, open)) + behind;
+                half3 lit = albedo * (sun * (face * lerp(CutLeastSun, 1.0, open)) + sky + CutLamps(p, n, input.positionCS) + FireLightOn(p, n, 0.5, _EffectTime)) + glows * sun * (through * lerp(0.35, 1.0, open)) + behind;
                 lit /= 1.0 + CutSoft * max(max(lit.r, lit.g), lit.b);
                 half3 rgb = Aired(lit, p);
                 return half4(rgb, cover);

@@ -15,6 +15,8 @@ public static partial class IslandPlantShapes
 
     static readonly Levels Tree = new Levels { whole = 24f, low = 210f, far = 1500f, shadow = true };
     static readonly Levels Wood = new Levels { whole = 20f, low = 130f, far = 2600f, shadow = true };
+    static readonly Levels CutTree = new Levels { whole = 24f, low = 100f, far = 1500f, shadow = true };
+    static readonly Levels CutWood = new Levels { whole = 20f, low = 90f, far = 2600f, shadow = true };
     static readonly Levels Great = new Levels { whole = 45f, low = 260f, far = 2600f, shadow = true };
     static readonly Levels Small = new Levels { whole = 26f, low = 170f, far = 900f, shadow = true };
     static readonly Levels Shrub = new Levels { whole = 22f, low = 120f, far = 520f, shadow = true };
@@ -35,7 +37,7 @@ public static partial class IslandPlantShapes
         IslandPlant.Hibiscus => new Levels { whole = 14f, low = 110f, far = 520f, shadow = true },
         IslandPlant.Taro => Herb,
         IslandPlant.Raincup => Herb,
-        IslandPlant.ButtressTree => Tree,
+        IslandPlant.ButtressTree => CutLeaves.On ? CutTree : Tree,
         IslandPlant.BrowsedTree => Tree,
         IslandPlant.TreeFern => new Levels { whole = 11f, low = 110f, far = 900f, shadow = true },
         IslandPlant.CloudHarp => Shrub,
@@ -65,10 +67,10 @@ public static partial class IslandPlantShapes
         IslandPlant.Aloe => Herb,
         IslandPlant.Tumbleweed => Herb,
         IslandPlant.Vane => new Levels { whole = 24f, low = 80f, far = 260f, shadow = true },
-        IslandPlant.Breadfruit => Wood,
+        IslandPlant.Breadfruit => CutLeaves.On ? CutWood : Wood,
         IslandPlant.TallBreadfruit => Great,
-        IslandPlant.Candlenut => Wood,
-        IslandPlant.HillTree => Wood,
+        IslandPlant.Candlenut => CutLeaves.On ? CutWood : Wood,
+        IslandPlant.HillTree => CutLeaves.On ? CutWood : Wood,
         IslandPlant.UncutTree => Great,
         IslandPlant.Ironwood => new Levels { whole = 22f, low = 130f, far = 2600f, shadow = true },
         IslandPlant.Pandanus => new Levels { whole = 18f, low = 110f, far = 1400f, shadow = true },

@@ -20,12 +20,16 @@ public static partial class IslandPlantShapes
             var up = Vector3.Cross(side, way).normalized;
             var spray = (k + shape) % 5 == 3 ? LeafSpray.TaroTorn : LeafSpray.Taro;
             float length = size * 1.75f;
+            float bright = b.U(0.8f, 1.08f);
+            var tone = new Color(bright * b.U(0.9f, 1.08f), bright, bright * b.U(0.85f, 1.1f));
+            if (b.U() < 0.05f) tone = new Color(1.5f, 1.05f, 0.5f);
+            float turned = b.U() < 0.5f ? -1f : 1f;
             int first = s.verts.Count;
             var corners = level == Level.Whole ? CutLeaves.TaroCorners : CutLeaves.TaroFar;
             foreach (var (across, along, lift) in corners)
             {
-                b.Corner(top + side * (across * length) - way * (along * length) + up * (lift * length) + Vector3.up * (lean * across * length), (up * 0.8f + Vector3.up * 0.3f - side * (across * 1.5f)).normalized, Color.white, 0.4f + 0.6f * Mathf.Abs(along), 0.35f, beat);
-                s.cut.Add(CutLeaves.Corner(spray, CutLeaves.TaroMiddle + across, CutLeaves.TaroHeld + along, lit * (1f - 0.35f * Mathf.Max(0f, along)), 0.2f + 0.8f * Mathf.Abs(along)));
+                b.Corner(top + side * (across * length) - way * (along * length) + up * (lift * length) + Vector3.up * (lean * across * length), (up * 0.8f + Vector3.up * 0.3f - side * (across * 1.5f)).normalized, tone, 0.4f + 0.6f * Mathf.Abs(along), 0.35f, beat);
+                s.cut.Add(CutLeaves.Corner(spray, CutLeaves.TaroMiddle + turned * across, CutLeaves.TaroHeld + along, lit * (1f - 0.35f * Mathf.Max(0f, along)), 0.2f + 0.8f * Mathf.Abs(along)));
             }
             var faces = level == Level.Whole ? CutLeaves.TaroFaces : CutLeaves.TaroFarFaces;
             for (int i = 0; i < faces.Length; i += 3) b.Tri(first + faces[i], first + faces[i + 1], first + faces[i + 2]);
