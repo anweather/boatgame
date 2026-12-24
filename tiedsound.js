@@ -1,4 +1,4 @@
-// What hold the rope sounds like, made from noise and strings of sums as it plays (nothing recorded): the rope that hums higher the harder it is pulled, hisses as it runs through a hand and gives a dull tug; the beam that creaks once before it gives; boards under sliding feet; the gust far off and near; the wood of a gutter that falls into its hook, and the water that comes after it. It is still until somebody has pressed a key, as browsers ask.
+// What hold the rope sounds like, made from noise and strings of sums as it plays (nothing recorded; only its water is the town's own spout and runnel): the rope that hums higher the harder it is pulled, hisses as it runs through a hand and gives a dull tug; the beam that creaks once before it gives; boards under sliding feet; the gust far off and near; the wood of a gutter that falls into its hook, and the water that comes after it. It is still until somebody has pressed a key, as browsers ask.
 export class TiedSound {
   constructor() {
     this.on = null;
@@ -8,25 +8,32 @@ export class TiedSound {
     if (this.on) return this.on.context.state === 'running';
     const context = window.townSound?.context;
     if (!context || context.state !== 'running') return false;
-    const long = context.sampleRate * 3, buffer = context.createBuffer(1, long, context.sampleRate), d = buffer.getChannelData(0), all = context.createGain();
+    const long = context.sampleRate * 19, buffer = context.createBuffer(1, long, context.sampleRate), d = buffer.getChannelData(0), all = context.createGain();
     for (let i = 0, a = 1; i < long; i++) {
       a = (a * 16807) % 2147483647;
       d[i] = (a / 2147483647) * 2 - 1;
     }
-    all.gain.value = 0.9;
+    all.gain.value = 0.7;
     all.connect(context.destination);
-    const band = (kind, f, q) => {
+    const band = (kind, f, q, of = buffer) => {
       const s = context.createBufferSource(), b = context.createBiquadFilter(), g = context.createGain(), p = context.createStereoPanner();
-      Object.assign(s, { buffer, loop: true });
+      Object.assign(s, { buffer: of, loop: true, loopStart: of === buffer ? 0 : 0.15, loopEnd: of === buffer ? 0 : of.duration - 0.3 });
       b.type = kind;
       b.frequency.value = f;
       b.Q.value = q;
       g.gain.value = 0;
       s.connect(b).connect(g).connect(p).connect(all);
-      s.start(0, Math.abs(Math.sin(f)) * 2);
+      s.start(0, Math.abs(Math.sin(f)) * 18);
       return { b, g, p, s };
     };
-    this.on = { context, all, buffer, hums: band('bandpass', 90, 14), hiss: band('bandpass', 2400, 0.9), wind: band('lowpass', 420, 0.5), whistles: band('bandpass', 900, 5), far: band('lowpass', 260, 0.4), falls: band('bandpass', 1500, 0.4), runs: band('bandpass', 2600, 0.7), feet: band('bandpass', 320, 2.5) };
+    this.on = { context, all, buffer, band, hums: band('bandpass', 90, 14), hiss: band('bandpass', 2400, 0.9), wind: band('lowpass', 420, 0.5), whistles: band('bandpass', 900, 5), far: band('lowpass', 260, 0.4), feet: band('bandpass', 320, 2.5) };
+    return true;
+  }
+
+  waters() {
+    const o = this.on, { spout, runnel } = window.townSound.ears?.buffers ?? {};
+    if (o.falls || !spout || !runnel) return !!o.falls;
+    Object.assign(o, { falls: o.band('lowpass', 5000, 0.4, spout), runs: o.band('lowpass', 6000, 0.4, runnel) });
     return true;
   }
 
@@ -50,10 +57,11 @@ export class TiedSound {
     this.puts(o.whistles, wind * wind * 0.05, 640 + 420 * wind);
     this.puts(o.far, comes * (1 - wind) * 0.75, 260 + 260 * comes, pan([ear[0] - 20, 0, ear[2] - 12]));
     this.puts(o.feet, Math.min(1.1, slides * 1.5), 240 + slides * 160);
+    if (!this.waters()) return;
     const caught = r.hung >= 1, at = caught ? said.hook : [said.spout[0], ear[1] - 1, said.spout[2]];
-    this.puts(o.falls, (caught ? 0.34 : 0.14) * near(at, 1.4) * 3, caught ? 1250 : 2100, pan(at));
+    this.puts(o.falls, (caught ? 0.34 : 0.14) * near(at, 1.4) * 3, caught ? 3400 : 5000, pan(at));
     const x = 118 + Math.max(0, r.water - 9), run = [Math.min(150, Math.max(118, Math.min(x, ear[0] + 2))), 13 - Math.max(0, x - 122) * 0.28, 94.4];
-    this.puts(o.runs, r.water > 6 ? 0.1 * near(run, 1.2) * 2.4 : 0, 2300 + 500 * Math.sin(r.now * 2.2), pan(run));
+    this.puts(o.runs, r.water > 6 ? 0.1 * near(run, 1.2) * 2.4 : 0, 5200 + 600 * Math.sin(r.now * 2.2), pan(run));
   }
 
   burst(kind, f, q, loud, long, falls = 1, pan = 0) {
@@ -69,7 +77,7 @@ export class TiedSound {
     g.gain.linearRampToValueAtTime(loud, t + 0.006);
     g.gain.exponentialRampToValueAtTime(0.0005, t + long);
     s.connect(b).connect(g).connect(p).connect(all);
-    s.start(t, (f * 0.013) % 2, long + 0.05);
+    s.start(t, (f * 0.013) % 18, long + 0.05);
     s.onended = () => [s, b, g, p].forEach((n) => n.disconnect());
   }
 
