@@ -452,6 +452,7 @@ Look/AshoreShapesMarks.cs
 Look/AshoreShapesSmall.cs
 Look/BeachSands.cs
 Look/BirdKind.cs
+Look/DriftwoodShape.cs
 Look/FallenPalms.cs
 Look/FireFlow.cs
 Look/FireFrames.cs

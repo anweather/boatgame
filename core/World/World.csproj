@@ -344,6 +344,7 @@
     <Compile Include="$(Game)Look/GreatTreeShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/ForestShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantShapes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/DriftwoodShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantBrush.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantBrushTurned.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/IslandPlantShapesStrand.cs" Link="Game/%(Filename)%(Extension)" />

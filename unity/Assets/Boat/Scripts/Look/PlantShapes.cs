@@ -1,10 +1,10 @@
 using UnityEngine;
 
-// The home island's plants as shapes (B212), from numbers, each a unit across and a unit high so a piece's size scales it: the beach's creeping vine (leaves along a runner reaching down the sand), a tuft of sea grass, bleached driftwood, a mat of weed and a scatter of shells (BeachPlants), a bush (and one flowering: L13, woody stems forking into twigs, each twig hung with small leaves round a dark core, where it was faceted heaps with spikes), a screwpine on many short arched stilt roots (L12: six long straight ones stood like a tripod) under three tufts of long drooping leaves on a forked trunk, a fern's arching fronds and a thicket (InlandPlants), and a fallen palm lying with its dry fronds (FallenPalms). Soft true colours in the vertices, the leaves' share of the wind in uv3 as the trees' (SwayPlan). Plain arithmetic for the core; PlantStand draws them many at a time.
+// The home island's plants as shapes (B212), from numbers, each a unit across and a unit high so a piece's size scales it: the beach's creeping vine (leaves along a runner reaching down the sand), a tuft of sea grass, a mat of weed and a scatter of shells (BeachPlants), a bush (and one flowering: L13, woody stems forking into twigs, each twig hung with small leaves round a dark core, where it was faceted heaps with spikes), a screwpine on many short arched stilt roots (L12: six long straight ones stood like a tripod) under three tufts of long drooping leaves on a forked trunk, a fern's arching fronds and a thicket (InlandPlants), and a fallen palm lying with its dry fronds (FallenPalms). Soft true colours in the vertices, the leaves' share of the wind in uv3 as the trees' (SwayPlan). Plain arithmetic for the core; PlantStand draws them many at a time.
 public static class PlantShapes
 {
     public static readonly Color Leaf = new(0.05f, 0.12f, 0.03f, 0f), Grass = new(0.2f, 0.24f, 0.09f, 0f);
-    public static readonly Color Bleached = new(0.48f, 0.45f, 0.4f, 0f), WeedDark = new(0.07f, 0.06f, 0.03f, 0f), Shell = new(0.75f, 0.7f, 0.62f, 0f), Flower = new(0.8f, 0.35f, 0.45f, 0f), FlowerPale = new(0.85f, 0.8f, 0.7f, 0f);
+    public static readonly Color WeedDark = new(0.07f, 0.06f, 0.03f, 0f), Shell = new(0.75f, 0.7f, 0.62f, 0f), Flower = new(0.8f, 0.35f, 0.45f, 0f), FlowerPale = new(0.85f, 0.8f, 0.7f, 0f);
     public static readonly Color PalmTrunk = new(0.33f, 0.27f, 0.2f, 0f), PalmRing = new(0.22f, 0.18f, 0.13f, 0f), DryFrond = new(0.42f, 0.33f, 0.18f, 0f), Rotten = new(0.16f, 0.12f, 0.08f, 0f);
 
     public static ForestShapes.Shape Vine()
@@ -48,8 +48,6 @@ public static class PlantShapes
         Leaves(s, 1f);
         return s;
     }
-
-    public static ForestShapes.Shape Driftwood() => Log(Bleached, Bleached * 0.8f, 7, false);
 
     public static ForestShapes.Shape Weed()
     {

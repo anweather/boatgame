@@ -37,7 +37,7 @@ public class LeafGrowthTests
     [Test]
     public void StonesAndDriftwoodHaveNone()
     {
-        Assert.That(LeafGrowth.Of(PlantShapes.Driftwood(), LeafGrowth.None).lets, Is.EqualTo(Vector4.zero));
+        Assert.That(LeafGrowth.Of(DriftwoodShape.Make(), LeafGrowth.None).lets, Is.EqualTo(Vector4.zero));
         Assert.That(LeafGrowth.Of(IslandPlantStand.ShapesOf(IslandPlantStand.Slot(IslandPlant.Sarsen, 0))[0], 0f).lets, Is.EqualTo(Vector4.zero));
     }
 
