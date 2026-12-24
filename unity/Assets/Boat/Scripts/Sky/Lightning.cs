@@ -309,7 +309,7 @@ public class Lightning : MonoBehaviour
             if (coming[i].at > now) continue;
             if (now - coming[i].at < 1.0)
             {
-                foreach (var (sound, loud) in ThunderSound.Heard(coming[i].distance, coming[i].at)) Sounds.Once(sound, HeardFrom.Place(eye, coming[i].from), loud * ThunderLevel, 1f, HeardFrom.FullWithin, HeardFrom.Gone, ThunderSound.DegreesWide(coming[i].distance));
+                foreach (var (sound, loud) in ThunderSound.Heard(coming[i].distance, coming[i].at)) Sounds.Once(sound, HeardFrom.Place(eye, coming[i].from), loud * ThunderLevel, 1f, HeardFrom.FullWithin, HeardFrom.Gone, degreesWide: ThunderSound.DegreesWide(coming[i].distance));
             }
             coming.RemoveAt(i);
         }

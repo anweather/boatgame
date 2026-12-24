@@ -11,17 +11,14 @@ public sealed class TownTried : MonoBehaviour
     public const string Flag = "-town-try";
     public const float Turns = 6f, EyeHigh = 1.62f;
 
-    static string folder;
+    string folder;
     StreamWriter said;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        var args = CommandLine.Given;
-        int i = System.Array.IndexOf(args, Flag);
-        if (i < 0 || i + 1 >= args.Length || TownInWorld.Asked == null) return;
-        folder = args[i + 1];
-        new GameObject("The town tried").AddComponent<TownTried>();
+        if (!(SwitchValue.After(Flag) is { } folder) || TownInWorld.Asked == null) return;
+        new GameObject("The town tried").AddComponent<TownTried>().folder = folder;
     }
 
     void Say(string words)

@@ -100,6 +100,9 @@
       "{place} lies {bearing}{past}. {time}, in fair weather.",
       "Well, {place}: {bearing}{past}. {time}."
     ],
+    "shore": "{W}, and hold to it. You may notice {S}.",
+    "shoreWaits": "I'd leave it till morning, then {w}. You may notice {S}.",
+    "shoreEcho": "I've been meaning to go, these thirty years.",
     "unknown": [
       "That's past the bank, that is. Ask at the quay."
     ],

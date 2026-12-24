@@ -18,7 +18,7 @@ public readonly struct CliffJob
 
 public sealed class CliffStream
 {
-    public const float SolidWithin = 40f, SolidTill = 58f, AskAhead = 8f;
+    public const float SolidWithin = 40f, SolidTill = 58f;
     public const int MostMaking = 3, MostWaiting = 6, MostGone = 24;
 
     sealed class Chunk

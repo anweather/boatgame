@@ -35,11 +35,13 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
 - `SEA_BENCH_SHADERS` names another checkout's `Sea/Shaders` and `SEA_BENCH_BUILD` another build folder, to set two versions beside each other. `--yaw sun+150` and `moon-90` turn from the sun's or the moon's bearing.
 - With `sea-blue` and an eye over 9 m the sea is drawn by its `SEA_FROM_HIGH` variant, as in the game. `python3 corduroy.py a.png b.png` says how striped each picture's water is: the share of its pattern in one wave, and in one way (0.11 is no way at all).
 - `whale.mjs <views.json> <folder> [--only a,b] [--fine 1] [--part 0/4]` draws the whales (#1502) by the game's own shaders, stills and films' frames, many moments in one run (one process alone first after a shader changes: two compiling at once spoil each other); `Inputs/WhaleLaid.cs` says the `whale-` words. `whale-film.py` joins a film's frames with the game's sounds. No foam of the waves is laid.
+- `crossing.mjs <views.json> <folder> [--only a,b] [--fine 1] [--part 0/4]` draws a shore's sign over its far island (`Crossing/Shaders/ShoreSign.shader` as it stands) or one of the six things half way, from a raft's deck; `Inputs/CrossingLaid.cs` says the `crossing-` words. The islands are the plan's far outlines, the shapes stand in their looks' plain colours and the birds are plain wings.
 - The foam laid is kept in `build/foam/` by what laid it, so a change to `Sea.shader` alone draws again in 5 s.
 - **At night:** `--hour 0 --month 0.5` (0 a full moon, 0.5 none); `--yaw moon`. The moon is the light then, and the sky's stars are
   kept out of the probe by how little moon there is, so a moonless sea is as dark as its sky (#1632).
 - `--boat x,z,heading,speed` lays a raft (boxes, a stand-in) on the sea and her wake by `Wake.shader`'s own Step over the
   `--wake-steps` (480) before; `--aboard 1` puts the eye on her, x and z then the eye's place across and along her; `--oar 1` rows her.
+- `--craft <views.json>#<name>` puts the crew's own raft or ship on this sea by the kit's shader (`../kit-bench/craft.mjs`), her eye, hour and weather from the view; the sea is kept out of the ship's hull. Her sails and people are the kit bench's stand-ins.
 - `--bed home` lays the home island's ground, reef and surf (`ShoreField`, `SeaWaves`' surf); no palms, no village.
 - `--lee 1` is `-wind-shadow` (`WindShadow`), the hills found round the eye. The bench compiles the lee in always and asks it by its number (`SEA_LEE`).
 - `--spray 1` lays the spray off the crests: the game's own `SprayFlecks` thrown through the 3 s before, its specks moved as Unity's particle systems
@@ -103,4 +105,12 @@ Dusk runs from noon to 20:30 and dawn from 3:30 to noon, so together they hold t
 A run is 2 to 5 minutes, three or four at once on 4 cores with `LP_NUM_THREADS=1`. The game also eases the shade at the eye over 0.4 s, which is not in it. `skyinputs.dll evenings <seeds> <x> <z>`
 lists the skies a seed gives at its first dusks and dawns, to choose others. `film.mjs` draws a film from a plan (`docs/research/a-sunset-one-can-watch/plans.mjs`); both draw through `moments.mjs`.
 
-The tests: `node --test tools/sea-bench/lib.test.mjs tools/sea-bench/steadiness.test.mjs tools/sea-bench/under.test.mjs` (with the tools' tests; no GPU, compiler or Unity).
+## The guards' own sums on our pictures (`line.mjs`, #1712)
+
+`node tools/sea-bench/line.mjs <folder> [--only sunset,own-] [--set-of evening,night]` draws `line-views.txt` (sunset, dusk, dawn, nights and grey hours from a deck, the crow's nest,
+60, 250 and 500 m) and judges each picture by `tools/check/guards/horizon_rules.py` and `horizon-rules.mjs` as they stand: the square degrees of flat sea, how much brighter the sea is than the sky at
+the line, a block on it. `--judge` measures what is drawn already. The first run is 30 to 40 minutes (each sky and its foam, then kept), the next 5. On the sea the Mac measured it gave 10.5 and 11.2 levels at night where the
+Mac read 9 to 12, and the same views flat at sunset. It draws the many stars, as the game has them, and at night with `--probe-stars 1`: the game's reflection is 128 a side and holds the stars far too large (#1632), which this bench else leaves out.
+The block on the line in the sky's own part at noon and at 18:12, and black specks under a low sun, are the bench's before and after alike.
+
+The tests: `node --test tools/sea-bench/lib.test.mjs tools/sea-bench/steadiness.test.mjs tools/sea-bench/under.test.mjs tools/sea-bench/line.test.mjs` (with the tools' tests; no GPU, compiler or Unity).

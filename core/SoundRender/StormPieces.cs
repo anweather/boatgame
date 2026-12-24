@@ -113,7 +113,7 @@ public static class StormPieces
         mix.Loop("rain", SeaRecipes.RainLight2.Looped(), t => Falling(At(t), Gust(t), SeaRecipes.RainLightLoud(At(t).rain)), _ => 1f, 3f);
         float Behind(float t) => (float)((t / SurfPeriod + 0.09 * Math.Sin(t * 0.17)) % 1.0) * SurfPeriod * 0.9f - 0.3f;
         mix.Loop("surf", WorldRecipes.Surf2.Looped(), t => At(t).surf * SurfHeard.Loud(SurfHeard.Crash(Behind(t))), _ => 0.86f);
-        mix.Loop("surf", WorldRecipes.SurfRun.Looped(), t => 0.8f * At(t).surf * SurfHeard.RunLoud(Behind(t)), t => 0.9f * SurfHeard.RunPitch(Behind(t)));
+        mix.Loop("surf", WorldRecipes.SurfRun.Looped(), t => 0.8f * At(t).surf * SurfHeard.RunLoud(Behind(t), NewSounds.On), t => 0.9f * SurfHeard.RunPitch(Behind(t)));
         Events(mix, shape);
         if (inside) Indoors(mix, shape, Gust, At);
         return mix;

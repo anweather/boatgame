@@ -41,7 +41,7 @@ public readonly struct BoneHouse
 public static class BoneLanding
 {
     public const string Key = "bone-landing";
-    public const float FillMost = 2.7f, CutMost = 2.4f, YardFront = 0.6f, YardSide = 0.1f, YardBack = 0.5f, Lift = 0.06f, StepRise = 0.17f, StepTread = 0.32f;
+    public const float FillMost = 2.7f, CutMost = 2.4f, YardFront = 0.6f, YardSide = 0.1f, YardBack = 0.5f, Lift = 0.06f;
 
     const Standing Mid = Standing.Middle, High = Standing.High, Poor = Standing.Low;
     const string H = BoneLandingKit.RibHouse, K = BoneLandingKit.KelpHut, V = BoneLandingKit.Vault, Lean = "leaning", Low = "burrow", Shop = "shop";

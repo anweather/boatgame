@@ -1,4 +1,4 @@
-// The stones that lie on the fans under an island's broken cliffs and in the shallows before them (#1660): a few shapes cut from a box by cracks, laid by the seed one a square at most, bedded a third deep, the biggest farthest out. Two big stones either touch or leave room to walk between, so nobody is caught.
+// The stones that lie on the fans under an island's broken cliffs and in the shallows before them (#1660): a few shapes cut from a box by cracks, laid by the seed one a square at most, the biggest farthest out. Each lies the way the ground slopes and sinks into it until its middle stands between the corners that touch; a big one is asked of the ground itself, so it lies the same at every fineness, a small one of the skin it is drawn on. None stands a hand deep in another, and two big ones either touch or leave room to walk between, so nobody is caught.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,9 +7,11 @@ public readonly struct CliffStone
     public readonly Vector3 at, right, up, ahead;
     public readonly float size;
     public readonly int shape;
+    public readonly bool fresh;
 
-    public CliffStone(Vector3 at, Vector3 right, Vector3 up, Vector3 ahead, float size, int shape)
+    public CliffStone(Vector3 at, Vector3 right, Vector3 up, Vector3 ahead, float size, int shape, bool fresh = false)
     {
+        this.fresh = fresh;
         this.at = at;
         this.right = right;
         this.up = up;
@@ -23,7 +25,8 @@ public readonly struct CliffStone
 
 public static class CliffStones
 {
-    public const float Square = 3.4f, Small = 0.85f, Room = 1.1f, Solid = 0.45f, Bedded = 0.34f, Out = 20f;
+    public const float Square = 3.4f, Small = 0.68f, Room = 1.1f, Solid = 0.45f, Out = 20f, Inside = 0.07f, Buried = 0.95f, Bedded = 0.13f, Lattice = 0.5f, Step = 0.7f, Sinks = 0.09f, SinksSmall = 0.04f, Between = 0.3f, BetweenColumns = 0.36f, BetweenSmall = 0.18f, NoBed = 100f, MostSlope = 1.1f;
+    const int Tries = 8, MostGravel = 85;
     public const int PlainFrom = Shapes + Drums;
     const int Salt = 16650, Shapes = 14, Drums = 4, Plain = 8, PlainCuts = 2;
 
@@ -59,23 +62,169 @@ public static class CliffStones
         return all;
     }
 
-    public static List<CliffStone> Near(BrokenCliffs of, float x0, float z0, float x1, float z1, bool small)
+    static readonly Vector3[][] corners = System.Array.ConvertAll(Cut, rock => rock.Corners().ToArray());
+
+    public static List<CliffStone> Near(BrokenCliffs of, float x0, float z0, float x1, float z1)
     {
         var laid = new List<CliffStone>();
-        float square = small ? Small : Square;
-        for (int j = Mathf.FloorToInt(z0 / square); j <= Mathf.FloorToInt(z1 / square); j++)
-            for (int i = Mathf.FloorToInt(x0 / square); i <= Mathf.FloorToInt(x1 / square); i++)
-            {
-                if (!Lies(of, i, j, small, out var at, out float size) || at.x < x0 || at.x >= x1 || at.z < z0 || at.z >= z1) continue;
-                if (!small && Crowded(of, i, j, at, size)) continue;
-                float U(int k) => Seeded.Unit(of.seed, i, j, Salt + k + (small ? 40 : 0));
-                float a = U(11) * 2f - 1f, b = U(12) * 2f - 1f, tip = 0.32f;
-                var ahead = new Vector3(a, tip * (U(13) - 0.5f), Mathf.Abs(b) < 0.05f ? 0.05f : b).normalized;
-                var up = new Vector3(tip * (U(14) - 0.5f), 1f, tip * (U(15) - 0.5f));
-                var right = Vector3.Cross(up, ahead).normalized;
-                laid.Add(new CliffStone(at, right, Vector3.Cross(ahead, right), ahead, size, of.Columned && U(17) < (small ? 0.2f : 0.6f) ? Shapes + (int)(U(16) * Drums) : small ? PlainFrom + (int)(U(16) * Plain) : (int)(U(16) * Shapes)));
-            }
+        for (int j = Mathf.FloorToInt(z0 / Square) - 1; j <= Mathf.FloorToInt(z1 / Square) + 1; j++)
+            for (int i = Mathf.FloorToInt(x0 / Square) - 1; i <= Mathf.FloorToInt(x1 / Square) + 1; i++)
+                if (Big(of, i, j) is { size: > 0f } s && s.at.x >= x0 && s.at.x < x1 && s.at.z >= z0 && s.at.z < z1) laid.Add(s);
         return laid;
+    }
+
+    public static List<CliffStone> Gravel(BrokenCliffs of, float x0, float z0, float x1, float z1, float y0, float y1, SkinBed skin)
+    {
+        int i0 = Mathf.FloorToInt(x0 / Small), j0 = Mathf.FloorToInt(z0 / Small), wide = Mathf.FloorToInt(x1 / Small) - i0 + 1, deep = Mathf.FloorToInt(z1 / Small) - j0 + 1;
+        var all = new CliffStone[wide * deep];
+        var laid = new List<CliffStone>();
+        var big = Near(of, x0 - Square, z0 - Square, x1 + Square, z1 + Square);
+        for (int k = 0; k < all.Length; k++)
+        {
+            int i = i0 + k % wide, j = j0 + k / wide;
+            if (!Lies(of, i, j, true, out var at, out float size) || at.x < x0 || at.x >= x1 || at.z < z0 || at.z >= z1 || at.y < y0 || at.y >= y1) continue;
+            if (Mathf.Min(Mathf.Min(at.x - x0, x1 - at.x), Mathf.Min(at.z - z0, z1 - at.z)) < 1.25f * size) continue;
+            float Bed(float x, float z) => skin.Under(x, z, at.y + 2f * size);
+            if (!Tried(of, i, j, true, at, size, Bed, out var s)) continue;
+            if (s.at.x < x0 || s.at.x >= x1 || s.at.z < z0 || s.at.z >= z1 || s.at.y < y0 + 1.25f * size || s.at.y >= y1 - 1.25f * size) continue;
+            bool clear = true;
+            for (int b = 0; b < big.Count && clear; b++) clear = !Meet(s, big[b]);
+            for (int c = 0; c < 49 && clear; c++)
+            {
+                int a = k % wide + c % 7 - 3, b = k / wide + c / 7 - 3;
+                if (a >= 0 && b >= 0 && a < wide && b < deep && all[b * wide + a].size > 0f) clear = !Meet(s, all[b * wide + a]);
+            }
+            if (!clear) continue;
+            all[k] = s;
+            laid.Add(s);
+        }
+        if (laid.Count <= MostGravel) return laid;
+        laid.Sort((p, q) => q.size != p.size ? q.size.CompareTo(p.size) : p.at.x.CompareTo(q.at.x));
+        laid.RemoveRange(MostGravel, laid.Count - MostGravel);
+        return laid;
+    }
+
+    static CliffStone Big(BrokenCliffs of, int i, int j)
+    {
+        lock (of.stones)
+            if (of.stones.TryGetValue((i, j), out var known)) return known;
+        var made = Laid(of, i, j);
+        lock (of.stones) of.stones[(i, j)] = made;
+        return made;
+    }
+
+    static CliffStone Laid(BrokenCliffs of, int i, int j)
+    {
+        if (!Lies(of, i, j, false, out var at, out float size) || Crowded(of, i, j, at, size)) return default;
+        var tops = new Dictionary<(int, int), float>();
+        float from = at.y + size;
+        float Top(int x, int z)
+        {
+            if (tops.TryGetValue((x, z), out float y)) return y;
+            y = of.TopAt(x * Lattice, z * Lattice, from);
+            return tops[(x, z)] = of.BearsAt(x * Lattice, y, z * Lattice) ? y : SkinBed.Nothing;
+        }
+        float Bed(float x, float z)
+        {
+            float u = x / Lattice, v = z / Lattice;
+            int a = Mathf.FloorToInt(u), b = Mathf.FloorToInt(v);
+            float p = Top(a, b), q = Top(a + 1, b), r = Top(a, b + 1), t = Top(a + 1, b + 1), low = Mathf.Min(Mathf.Min(p, q), Mathf.Min(r, t));
+            return Mathf.Min(of.TopAt(x, z, from), Mathf.Max(Mathf.Max(p, q), Mathf.Max(r, t)) - low > Step ? low : IslandPlan.Between(p, q, r, t, u - a, v - b));
+        }
+        if (!Tried(of, i, j, false, at, size, Bed, out var s)) return default;
+        for (int b = j - 2; b <= j + 2; b++)
+            for (int a = i - 2; a <= i + 2; a++)
+            {
+                if (a == i && b == j || !Lies(of, a, b, false, out _, out float wide) || !First(a, b, wide, i, j, size)) continue;
+                var o = Big(of, a, b);
+                if (o.size > 0f && (Meet(s, o) || Gap(s.at, s.size, o.at, o.size) is > 0f and < Room)) return default;
+            }
+        return s;
+    }
+
+    static bool First(int a, int b, float wide, int i, int j, float size) => wide > size || wide == size && (b < j || b == j && a < i);
+
+    static float Gap(Vector3 a, float size, Vector3 b, float wide) => Mathf.Sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z)) - (size + wide) * 0.8f;
+
+    static bool Tried(BrokenCliffs of, int i, int j, bool small, Vector3 at, float size, System.Func<float, float, float> bed, out CliffStone s)
+    {
+        for (int turn = 0; turn < Tries; turn++)
+        {
+            float U(int k) => Seeded.Unit(of.seed, i, j, Salt + 80 + 40 * turn + k + (small ? 20 : 0));
+            var near = turn == 0 ? at : at + new Vector3(U(1) - 0.5f, 0f, U(2) - 0.5f) * (small ? 0.6f * Small : 1.2f * size);
+            if (turn > 0) near.y = bed(near.x, near.z) + 0.1f * size;
+            if (Mathf.Abs(near.y - at.y) < size && Seated(Turned(of, i, j, small, near, size, bed, turn), bed, small ? SinksSmall : Sinks, of.Columned ? BetweenColumns : small ? BetweenSmall : Between, out s)) return true;
+        }
+        s = default;
+        return false;
+    }
+
+    static CliffStone Turned(BrokenCliffs of, int i, int j, bool small, Vector3 at, float size, System.Func<float, float, float> bed, int turn)
+    {
+        float U(int k) => Seeded.Unit(of.seed, i, j, Salt + k + (small ? 40 : 0) + 1000 * turn);
+        float a = U(11) * 2f - 1f, b = U(12) * 2f - 1f, tip = 0.32f, r = 0.6f * size;
+        float alongX = (bed(at.x + r, at.z) - bed(at.x - r, at.z)) / (2f * r), alongZ = (bed(at.x, at.z + r) - bed(at.x, at.z - r)) / (2f * r), steep = Mathf.Sqrt(alongX * alongX + alongZ * alongZ);
+        if (steep > MostSlope) (alongX, alongZ) = (alongX * MostSlope / steep, alongZ * MostSlope / steep);
+        var up = new Vector3(tip * (U(14) - 0.5f) - alongX, 1f, tip * (U(15) - 0.5f) - alongZ).normalized;
+        var right = Vector3.Cross(up, new Vector3(a, tip * (U(13) - 0.5f), Mathf.Abs(b) < 0.05f ? 0.05f : b)).normalized;
+        return new CliffStone(at, right, up, Vector3.Cross(right, up), size, of.Columned && U(17) < (small ? 0.2f : 0.6f) ? Shapes + (int)(U(16) * Drums) : small ? PlainFrom + (int)(U(16) * Plain) : (int)(U(16) * Shapes), of.scars.Heaped(at.x, at.z) || !small && of.scars.StrewnBy(at.x, at.z, out _) != null);
+    }
+
+    [System.ThreadStatic] static List<Vector3> feet;
+
+    static bool Seated(in CliffStone s, System.Func<float, float, float> bed, float sinks, float between, out CliffStone seated)
+    {
+        seated = default;
+        var some = feet ??= new List<Vector3>();
+        some.Clear();
+        float low = float.MaxValue;
+        foreach (var c in corners[s.shape])
+        {
+            var p = s.Place(c) - s.at;
+            if (p.y > 0.25f * s.size) continue;
+            float gap = s.at.y + p.y - bed(s.at.x + p.x, s.at.z + p.z);
+            low = Mathf.Min(low, gap);
+            some.Add(new Vector3(p.x, gap, p.z));
+        }
+        some.Sort((a, b) => a.y != b.y ? a.y.CompareTo(b.y) : a.x.CompareTo(b.x));
+        int count = 3;
+        while (count <= some.Count && !Round(some, count, between * s.size)) count++;
+        if (count > some.Count || some[count - 1].y > NoBed || some[count - 1].y - low > Buried * s.size) return false;
+        seated = new CliffStone(s.at - Vector3.up * (some[count - 1].y + sinks + Bedded * s.size), s.right, s.up, s.ahead, s.size, s.shape, s.fresh);
+        return true;
+    }
+
+    static readonly Vector2[] ways = { new(1f, 0f), new(0.707f, 0.707f), new(0f, 1f), new(-0.707f, 0.707f), new(-1f, 0f), new(-0.707f, -0.707f), new(0f, -1f), new(0.707f, -0.707f), new(0.924f, 0.383f), new(0.383f, 0.924f), new(-0.383f, 0.924f), new(-0.924f, 0.383f), new(-0.924f, -0.383f), new(-0.383f, -0.924f), new(0.383f, -0.924f), new(0.924f, -0.383f) };
+
+    static bool Round(List<Vector3> some, int count, float by)
+    {
+        foreach (var way in ways)
+        {
+            bool any = false;
+            for (int k = 0; k < count && !any; k++) any = some[k].x * way.x + some[k].z * way.y >= by;
+            if (!any) return false;
+        }
+        return true;
+    }
+
+    static bool Meet(in CliffStone a, in CliffStone b)
+    {
+        float reach = 1.6f * (a.size + b.size);
+        return (a.at - b.at).sqrMagnitude < reach * reach && (Holds(a, b) || Holds(b, a));
+    }
+
+    static bool Holds(in CliffStone a, in CliffStone b)
+    {
+        var cuts = Cut[a.shape].cuts;
+        foreach (var c in corners[b.shape])
+        {
+            var p = b.Place(c) - a.at;
+            var own = new Vector3(Vector3.Dot(p, a.right), Vector3.Dot(p, a.up), Vector3.Dot(p, a.ahead));
+            bool deep = true;
+            for (int f = 0; f < cuts.Count && deep; f++) deep = cuts[f].d * a.size - Vector3.Dot(cuts[f].n, own) > Inside;
+            if (deep) return true;
+        }
+        return false;
     }
 
     static bool Lies(BrokenCliffs of, int i, int j, bool small, out Vector3 at, out float size)
@@ -86,15 +235,16 @@ public static class CliffStones
         at = default;
         size = 0f;
         float ground = of.Drawn(x, z), heap = of.Heap(x, z), over = heap - ground;
-        if (heap < BrokenCliffs.NoHeap * 0.5f || of.Spare(x, z).Holds(Mathf.Max(ground, heap)) > 0f) return false;
+        if (heap < BrokenCliffs.NoHeap * 0.5f && (small || of.scars.By(x, z).Length == 0) || of.Spare(x, z).Holds(Mathf.Max(ground, heap)) > 0f) return false;
         bool fan = over > 0.05f;
-        if (!fan && (small || ground > 0.6f || ground < -3f)) return false;
+        var from = small ? null : of.scars.StrewnBy(x, z, out _);
+        if (!fan && (small || ground > (from != null ? 5f : 0.6f) || ground < -3f)) return false;
         if (of.Wall(x, z)) return false;
         float outward = fan ? 1f - Mathf.Clamp01(over / 5f) : 1f;
-        if (U(3) > (small ? 0.92f : fan ? 0.38f + 0.45f * outward : 0.22f)) return false;
+        if (U(3) > (small ? 0.95f : fan ? 0.38f + 0.45f * outward : from != null ? 0.34f : 0.22f)) return false;
         float big = U(4);
         size = small ? 0.12f + 0.34f * big * big : 0.45f + (0.5f + 1.75f * outward) * big * big;
-        at = new Vector3(x, Mathf.Max(ground, heap) + size * (0.5f - Bedded * 1.2f), z);
+        at = new Vector3(x, Mathf.Max(ground, heap) + 0.1f * size, z);
         return true;
     }
 
@@ -104,9 +254,7 @@ public static class CliffStones
             for (int a = i - 2; a <= i + 2; a++)
             {
                 if ((a == i && b == j) || !Lies(of, a, b, false, out var other, out float wide)) continue;
-                if (wide < size || (wide == size && (b < j || b == j && a < i))) continue;
-                float dx = at.x - other.x, dz = at.z - other.z, gap = Mathf.Sqrt(dx * dx + dz * dz) - (size + wide) * 0.8f;
-                if (gap > -0.15f * size && gap < Room) return true;
+                if (First(a, b, wide, i, j, size) && Gap(at, size, other, wide) is var gap && gap > -0.15f * size && gap < Room) return true;
             }
         return false;
     }

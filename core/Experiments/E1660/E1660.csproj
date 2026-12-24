@@ -7,7 +7,7 @@
     <TieredPGO>true</TieredPGO>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../Islands/BrokenCliffsIsle.cs;../../Islands/BrokenCliffsTool.cs" LinkBase="Islands" />
+    <Compile Include="../../Islands/BrokenCliffsIsle.cs;../../Islands/CliffFaces.cs;../../Islands/BrokenCliffsTool.cs" LinkBase="Islands" />
     <ProjectReference Include="../E1661/E1661.csproj" />
     <ProjectReference Include="../../World/World.csproj" />
   </ItemGroup>

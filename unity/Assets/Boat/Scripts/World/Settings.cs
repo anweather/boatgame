@@ -2,7 +2,7 @@ using UnityEngine;
 
 // What a player sets in the menu and keeps between runs (B14): how loud the world and the voices are, how
 // fast the mouse and the pad turn the view and whether up is down, full screen or a window and its size,
-// how much detail the picture has, how big it is drawn (0: by itself, #1647), how its edges are smoothed (B405; 0 off, 1 by itself, 2 on: EdgeSmoothing), how wide the view is, and first or third person (B244). Kept in PlayerPrefs, or in a run given a folder of its own in a file there (GameFolder, T73); pushed to where each acts
+// how much detail the picture has, how big it is drawn (0: by itself, #1647), how its edges are smoothed (B405; 0 off, 1 by itself, 2 on: EdgeSmoothing), how wide the view is, first or third person (B244), and how large the words people say are, how strong the glow behind them is and whether they stand under the picture too (D50). Kept in PlayerPrefs, or in a run given a folder of its own in a file there (GameFolder, T73); pushed to where each acts
 // by Apply (at the start, from PauseMenu, and after every change).
 public static class Settings
 {
@@ -24,6 +24,8 @@ public static class Settings
     public static bool ThirdPerson;
     public static bool PlayersHurtPlayers;
     public static int Smoothing = EdgeSmoothing.ByItself;
+    public static int WordsSize, WordsGlow;
+    public static bool WordsUnder;
 
     public static bool SizeGiven
     {
@@ -66,6 +68,9 @@ public static class Settings
         ThirdPerson = GameFolder.GetInt(Key + "third", 0) != 0;
         PlayersHurtPlayers = GameFolder.GetInt(Key + "hurt", 0) != 0;
         Smoothing = GameFolder.GetInt(Key + "smooth", EdgeSmoothing.ByItself);
+        WordsSize = Mathf.Clamp(GameFolder.GetInt(Key + "wordsSize", 0), 0, 3);
+        WordsGlow = Mathf.Clamp(GameFolder.GetInt(Key + "wordsGlow", 0), 0, 2);
+        WordsUnder = GameFolder.GetInt(Key + "wordsUnder", 0) != 0;
         var args = CommandLine.Given;
         int k = System.Array.IndexOf(args, "-settings-window");
         if (k >= 0 && k + 2 < args.Length && int.TryParse(args[k + 1], out int sw) && int.TryParse(args[k + 2], out int sh))
@@ -102,6 +107,9 @@ public static class Settings
         GameFolder.SetInt(Key + "third", ThirdPerson ? 1 : 0);
         GameFolder.SetInt(Key + "hurt", PlayersHurtPlayers ? 1 : 0);
         GameFolder.SetInt(Key + "smooth", Smoothing);
+        GameFolder.SetInt(Key + "wordsSize", WordsSize);
+        GameFolder.SetInt(Key + "wordsGlow", WordsGlow);
+        GameFolder.SetInt(Key + "wordsUnder", WordsUnder ? 1 : 0);
         GameFolder.SaveSettings();
     }
 
@@ -109,6 +117,7 @@ public static class Settings
     {
         Sound = SoundDefault; Voices = VoicesDefault; Mouse = MouseDefault; Pad = PadDefault; InvertY = false;
         FullScreen = true; Width = Height = 0; Detail = DetailDefault; CloudsKeptLight = false; PictureSize = 0; PictureRung = NoRungKept; PictureKeptFor = ""; Fov = FovDefault; ThirdPerson = false; Smoothing = EdgeSmoothing.ByItself;
+        WordsSize = WordsGlow = 0; WordsUnder = false;
     }
 
     public static int PlayerNumber
@@ -125,6 +134,6 @@ public static class Settings
         }
     }
 
-    public static readonly string[] Keys = { "sound", "voices", "mouse", "pad", "invert", "fullscreen", "width", "height", "detail", "cloudsLight", "picture", "pictureRung", "pictureCard", "fov", "third", "smooth", "player" };
+    public static readonly string[] Keys = { "sound", "voices", "mouse", "pad", "invert", "fullscreen", "width", "height", "detail", "cloudsLight", "picture", "pictureRung", "pictureCard", "fov", "third", "smooth", "wordsSize", "wordsGlow", "wordsUnder", "player" };
     public static string KeyOf(string name) => Key + name;
 }

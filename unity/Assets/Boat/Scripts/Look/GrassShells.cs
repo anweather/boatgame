@@ -19,6 +19,7 @@ public sealed class GrassShells
     readonly float step;
     readonly FineGround fine;
     readonly System.Func<int, int, bool> bare;
+    readonly byte[] sheltered;
     readonly MaterialPropertyBlock[] shells = new MaterialPropertyBlock[GrassPlan.Shells];
     readonly MaterialPropertyBlock[] few = new MaterialPropertyBlock[GrassPlan.FewShells];
     Mesh mesh;
@@ -32,8 +33,9 @@ public sealed class GrassShells
 
     public int Triangles => triangles;
 
-    public GrassShells(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, System.Action<MaterialPropertyBlock> shade, FineGround fine = null, System.Func<int, int, bool> bare = null)
+    public GrassShells(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, System.Action<MaterialPropertyBlock> shade, FineGround fine = null, System.Func<int, int, bool> bare = null, byte[] sheltered = null)
     {
+        this.sheltered = sheltered;
         this.fine = fine;
         this.bare = bare;
         this.plan = plan;
@@ -84,8 +86,9 @@ public sealed class GrassShells
         int size = n;
         float grid = step;
         var f = fine;
+        var near = sheltered;
         float to = builtTo = ReachNow;
-        return System.Threading.Tasks.Task.Run(() => b.Build(p, h, c, size, grid, at, to + GrassPlan.MovedBy, f));
+        return System.Threading.Tasks.Task.Run(() => b.Build(p, h, c, size, grid, at, to + GrassPlan.MovedBy, f, null, near));
     }
 
     public void Draw(Material material, Camera camera, Matrix4x4 toWorld)
@@ -104,7 +107,7 @@ public sealed class GrassShells
         if (!built)
         {
             builtTo = ReachNow;
-            builder.Build(plan, heights, colors, n, step, at, builtTo + GrassPlan.MovedBy, fine, bare);
+            builder.Build(plan, heights, colors, n, step, at, builtTo + GrassPlan.MovedBy, fine, bare, sheltered);
             Upload();
         }
         else if (building == null && (GrassPlan.Moved(centre, at) || builtTo != ReachNow)) building = BuildAway(at);
@@ -119,6 +122,7 @@ public sealed class GrassShells
         foreach (var shell in Few ? few : shells)
         {
             rp.matProps = shell;
+            DrawsTold.Tell("grass", rp, mesh, 0, 1);
             Graphics.RenderMesh(rp, mesh, 0, toWorld);
         }
     }

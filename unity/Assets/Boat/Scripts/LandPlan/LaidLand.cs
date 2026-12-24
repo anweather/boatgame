@@ -9,6 +9,7 @@ public interface ILaidLand
     IReadOnlyList<PalmGroves.Palm> Palms(int worldSeed);
 
     bool Bare(Vector2 local);
+    bool Grassless(Vector2 local) => Bare(local);
 
     bool Reefed { get; }
 }

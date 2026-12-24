@@ -71,4 +71,8 @@ float3 FigureStars(float3 s, float size)
     return FigureStar(s, _PoleStar, size) + FigureStar(s, _StarPointer0, size) + FigureStar(s, _StarPointer1, size) + FigureStar(s, _StarPointer2, size);
 }
 
+#ifdef STARS_MANY
+#include "ManyStars.hlsl"
+#endif
+
 #endif

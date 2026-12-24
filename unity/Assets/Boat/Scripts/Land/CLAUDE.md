@@ -163,6 +163,8 @@ char and aged ash as grey drifts. A cell smokes about a second after its fire, s
 of the front. The trees and plants (`ForestTree.shader`) take the fires' light. The beach's driftwood and the fallen
 palms were wound inside out, so the plants' shader lit them as their undersides, black on the sand by night; they face
 out now (`PlantShapeFacesTests`), and beach plants under the open sky take its full light (`PlantStand.OpenSkyFoot`).
+The flora was left out of that until #1700: `FloraStand` now sets `_LitAlike` and `_FootLight` (`FloraStand.FootLight`), as a stand that draws
+with `ForestTree.shader` must; without them its trunks are black and its leaves foil.
 The torch cools more by day (`_DayCools`, `FireOption.TorchDayCools`). Views `tools/views/near/x44-fire-views.txt`
 (with the burn from above after 120 s, and the beach's sticks); rounds `unity/Builds/pictures/X44/`.
 
@@ -382,6 +384,15 @@ then the wind comes back as it would. `GLASS` lines in the log.
   apart the two have the wind while the starting wind blows and after it is
   let go (each report line has the wind and the starting wind).
 
+### A mate in the water calls (#1693)
+
+`WaterCalls` (plain, `core/Tests.Land/WaterCallsTests`): in open water, from 20 m off a boat that is neither tied nor at
+anchor and has somebody aboard, a swimmer calls every 4 s, slower as they tire: "Here! Come round!" while she runs off,
+"Row! Row!" while she lies with nobody at the oars, "Here! On your left!" (her crew's left) while she is rowed, "Easy!
+Easy!" to a ship coming on too fast; an arm goes up on the crests (`NetSailor`). Each machine works it out itself,
+nothing is sent (`City/Game/WaterCallsShown`: the murmur, carrying 150 m by `HumLine.carries`, the words over it within
+60 m). No switch.
+
 ### Washing up (B11)
 
 `WashUp` (on the Castaway object) watches this machine's player:
@@ -482,7 +493,7 @@ stand-ins leave it out; `-no-small-standins` draws them at every distance as bef
   logs at the raft's `mastForward`), or within `MastSteppedWithin` (1.8 m) of
   it, and letting go steps it. Carrying either within `PlacesShownWithin`
   (25 m) of the frame with a log missing, each empty log place shows a row of
-  five small faint rings (`ShowsEmptyPlaces`, drawn by `HelmHud`), and the socket shows
+  five small faint rings (`ShowsEmptyPlaces`, drawn by `AimRing`), and the socket shows
   nothing. `node tools/measure/land/mast.mjs [--pictures <folder>]` checks it in play.
   Carrying any loose thing, Shift runs at 0.8 of running empty-handed (B76,
   `Sailor.carriedRuns`); `node tools/measure/land/carry.mjs` measures walking and running
@@ -684,7 +695,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   the later of the two (the hull dark), then launched: gone from the trestles and the **village canoe** (a
   `BoatDesign.Canoe` in the scene, `CanoeYard.CanoeName`, stowed until then, with its outrigger's float lashed to
   port, B200; the wrecked start leaves both alone)
-  laid afloat 4 m out past the yard's water, facing the sea, the crew's to sail. The village works while you
+  laid afloat 4 m out past the yard's water, facing the sea, her sail down and lying to her stone on 5 m of line (#1698: she had stayed there only because the wind did not find an empty boat with her sail up), the crew's to sail. The village works while you
   sail (D6): nothing needs anyone there.
 - Shared (`NetWorld`: what is in and when; the canoe's stowing and place as any boat's), saved (version 12:
   `canoeLogs`, `canoeLumps`, `canoeLogsAt`, `canoeLumpsAt`, -1 for not yet).
@@ -867,7 +878,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   height (the feet's ground: a bed lifted to the mat's top left the sleeper in the air and stood them up). `RestingPlaces.Of`
   adds them after the round huts' (`hut` numbered on from the round huts), and `Sailor.VillagePlaces` is made again once
   the homes are laid. `Village.HomeFires` lights a hearth in every round hut and each long house's hearth or lamp after
-  dark (`Village.HomeHearths`), seen through the doorways; `Village.Indoors` counts the rooms. Seen (PC Editor,
+  dark, seen through the doorways; `Village.Indoors` counts the rooms. Seen (PC Editor,
   2026-12-10, `resting.mjs --only places`): 21 beds, the long houses' 6 lain on with the eyes 0.42 to 0.43 m up.
 - **The homes' insides lit as rooms (C149, the user: insides "flat and one dimensional"):** once the village is merged
   (`VillageStandIns`), `Village.Roomed` gives every renderer under the village `IndoorLight.Roomed` and hands the kit's

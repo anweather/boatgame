@@ -1,4 +1,4 @@
-// The home village's board and stall in use, laid into the bench's scene of the village (`--trade <what>`, #1560, #1564) by the game's own plain code (TradeThings, VillageTrade): the first day's tokens and the stall's things with their prices always; `asked` with one token taken and nuts on the giving mat, `paid` with it done and its coins in the dish, `sold` with a fish on the trading mat and the coins that answer it, `gull` with the gull standing over that fish; several joined by +.
+// The home village's board and stall in use, laid into the bench's scene of the village (`--trade <what>`, #1560, #1564) by the game's own plain code (TradeThings, VillageTrade): the first day's tokens and the stall's things with their prices always; `asked` with one token taken and nuts on the giving mat, `paid` with it done and its coins in the dish, `sold` with a fish on the trading mat and the coins that answer it, `gull` with the gull standing over that fish; `purse:`, `palm:`, `chest:` and `shut:` are PurseScene's; several joined by +.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,6 +11,9 @@ public static class TradeScene
     public static IEnumerable<(KitRecipe recipe, Vector3 corner, float turn)> Of(string words)
     {
         var said = words.Split('+');
+        foreach (string word in said.Where(PurseScene.Is))
+            foreach (var laid in PurseScene.Of(word)) yield return laid;
+        if (said.All(PurseScene.Is)) yield break;
         var plan = HomeVillageMade.Plan;
         var asks = new CrewAsks(1, new HomeSea(AskPlaces.Of(1, p => Flax.Stands(p).Count > 0))) { givesTheRaft = true, jobs = 2 };
         for (int day = 0; day <= 3; day++) asks.Advance((day + 0.05) * asks.pace.DaySeconds);

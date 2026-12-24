@@ -66,7 +66,7 @@ public static partial class CapLandingKit
         CapGrowth.Stones(r, w, -down, 0.02f, 0.14f, h.seed);
         for (int row = 0; row < 5; row++)
         {
-            float y0 = 0.62f * row, y1 = 0.62f * (row + 1), ease = 0.11f - 0.09f * row;
+            float y0 = 0.62f * row, ease = 0.11f - 0.09f * row;
             CapGrowth.Stones(r, w, y0, y0 + 0.3f, ease, h.seed + row, a => Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, Front * Mathf.Rad2Deg)) < 24f || U(h.seed + row, (int)(a * 5f), 7211) < 0.35f);
         }
         Floored(g, w, FloorTop, Lilac);

@@ -28,9 +28,9 @@ public static class CloudsLight
 
     public static readonly Steps Full = new(1f, 0f, 1f, 0.07f, 0f), Many = new(StepScale, StepsMost, 1f, 0.07f, 0f), Few = new(0.5f, 28f, 0.65f, 0.2f, 1f);
 
-    public static float StepsAsked = CommandLine.Strength(CommandLine.Given, StepsFlag, Few.most);
+    public static readonly float StepsAsked = CommandLine.Strength(CommandLine.Given, StepsFlag, Few.most);
 
-    public static Steps Taken(bool light, bool together) => !light ? Full : together && StepsAsked < Many.most ? Few : Many;
+    public static Steps Taken(float asked, bool light, bool together) => !light ? Full : together && asked < Many.most ? Few : Many;
 
     static readonly int[] Order = { 0, 10, 2, 8, 5, 15, 7, 13, 1, 11, 3, 9, 4, 14, 6, 12 };
 
@@ -38,14 +38,14 @@ public static class CloudsLight
 
     public const float ForNone = 0f, ForTheLight = 1f, ForBoth = 2f;
 
-    public static float TogetherFor = CommandLine.Strength(CommandLine.Given, TogetherFlag, ForTheLight, ForBoth);
+    public static readonly float TogetherFor = CommandLine.Strength(CommandLine.Given, TogetherFlag, ForTheLight, ForBoth);
 
     public static bool Chosen, FullByCard;
 
     public static bool On => Asked || Chosen;
 
-    public static bool Together(bool light, string looks, float eye, float cloudBase) =>
-        TogetherFor >= (light ? ForTheLight : ForBoth) && looks == SkyLooks.All && eye < cloudBase;
+    public static bool Together(float asked, bool light, string looks, float eye, float cloudBase) =>
+        asked >= (light ? ForTheLight : ForBoth) && looks == SkyLooks.All && eye < cloudBase;
 
     public static void Choose(int detail, bool detailGiven, bool keptLight, string vendor, string card, int megabytes)
     {

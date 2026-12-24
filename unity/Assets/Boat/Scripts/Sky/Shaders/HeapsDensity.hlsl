@@ -191,7 +191,7 @@ float FluffKept(HeapBody b, float type, float local, bool light, float whole)
     return lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6)) * lerp(1.0, CottonBillows * (light ? CottonLightLumps : 1.0) * whole, b.cotton);
 }
 
-float HeapsDensity(float3 p, float dist, float thin, out float local, out float storm)
+float HeapsOfMap(float3 p, float dist, float thin, float marched, out float local, out float storm)
 {
     local = 0.0;
     storm = 0.0;
@@ -215,7 +215,6 @@ float HeapsDensity(float3 p, float dist, float thin, out float local, out float 
     m.warp = warp;
     [branch] if (!FairHere) m.wide = RegionWide(p.xz - lean);
     m.rg = Region(p.xz - lean + warp * 9000.0);
-    float marched = StormMarched(p.xz);
     m.wide.gb *= marched;
     m.rg *= marched;
     m.over = m.rg.a * (gather > 0.0 ? 1.0 - HeapsSplit() : 1.0);
@@ -322,6 +321,27 @@ float HeapsDensity(float3 p, float dist, float thin, out float local, out float 
     [branch] if (_CloudFluff > 0.0 && (detail > 0.0 || dist < 0.0) && v > -FluffEats * 0.5)
         v -= Fluff(qd + float3(0, _CloudWind.y, 0), v, lerp(0.6, 1.0, saturate(f.type + b.tall)) * (1.0 - deck), dist) * FluffKept(b, f.type, local, dist < 0.0, whole);
     return max(HeapThick(b, f, m, v, wispy, heavy, dist, dist < 0.0), sheets) * f.boost;
+}
+
+float HeapsDensity(float3 p, float dist, float thin, out float local, out float storm)
+{
+    StormHere body = (StormHere)0;
+    body.kept = 1.0;
+    [branch] if (_StormAfarWay.w > 0.0 && _CloudFluff > 0.0 && !FairHere) body = StormBodyAt(p, dist);
+    local = body.local;
+    storm = body.storm;
+    float thick = body.thick;
+    [branch] if (body.kept > 0.0)
+    {
+        float localOfMap, stormOfMap, map = HeapsOfMap(p, dist, thin, body.kept, localOfMap, stormOfMap);
+        [flatten] if (map >= thick)
+        {
+            local = localOfMap;
+            storm = stormOfMap;
+        }
+        thick = max(thick, map);
+    }
+    return thick;
 }
 
 #endif

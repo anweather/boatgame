@@ -3,6 +3,9 @@
 The whole ring, broken as #1661's best state (centuries of falls, basalt), its arch in standing columns, made light enough for the
 game and kept in one file. Drawn in the game behind `-evening-door-rock`, off (`unity/docs/islands-and-land.md`); not yet seen in Unity.
 
+**Since then** what had no hold has fallen and every loose stone lies: `../../../../research/experiments/1660-no-stone-in-the-air/`. The pictures and
+numbers below are from before that.
+
 Start with `9-evening.jpg` (the village as the sun goes down in the arch), `5-under.jpg` (under the arch) and `also-steps.jpg`.
 
 - `1-dawnbare.jpg` to `9-evening.jpg`: the steps of coming home, the old rock over the new, from the same eye at the same minute.
@@ -10,6 +13,34 @@ Start with `9-evening.jpg` (the village as the sun goes down in the arch), `5-un
   setting in the arch from the deck.
 - `columns-or-blocks.jpg`: the arch by day and at sunset in blocks, in columns that spread like a sheaf (chosen), and in columns like rays.
 - `finenesses.jpg`: the same eye with the two finenesses that change there, side by side.
+
+## One rock all round (2026-12-24, `ring-1` to `ring-12`)
+
+After the arch was basalt, the cliffs beside it were still boxes. Now the whole ring is one basalt, and what is written of blocks below is older than this.
+
+- **Columns all round** (`RockColumns`, the coast's set): in bays some 50 m wide, each with its own lean (up to 22 degrees; beside the arch they go on with its fan) and its
+  own top, 28 to 72 m up, parted by clefts. Near by they are shape: thick bundles 2.7 m wide that end in steps, painted with columns of the arch's own 1.2 m.
+- **The mass above** breaks in lumps (`Lump`: many-faced, 2.5 m and 5.4 m, about one pair of faces in ten square), more of them gone towards the top.
+- **42 caves** (`DoorCaves`), 5.6 to 16 m wide, at most 11.5 m deep, where the wall stands in water. **The turf on the arch** lies smooth.
+- **Far off** (over 90 m) the small lumps are left out of the shape, so the ring is no heavier than it was. Shading runs on over the cubes' walls (`DoorRock.Meet`).
+- **One paint** (`RockColumns.hlsl`): lichen is spots only from close by, far off one warm tone on what faces rain and light; rain's dark runs; a darker band of columns and
+  foot; the mass's lines short, bent and fading; pits, chipped edges and a wet dark skin a step away.
+- **Right angles** (`tools/measure/rock-edges.py`, now with `--faces` for the edges inside the rock): in the cliffs beside the arch 17 to 22 in a hundred (22 at the left of the 330 m view, over the fifth asked), photographs 19 to 21,
+  before 15 to 26; in the outline from a kilometre 11, before 25. A tenth to a fifth is what chance gives, so this sum hardly tells boxes from basalt inside a face: the eye does.
+- `make` takes about 35 minutes on 4 cores, most of it asking the skin again for what has no hold; `draft` is a quick look.
+
+## The arch in real basalt (2026-12-23, `arch-1` to `arch-8`)
+
+The user, of the picture under the arch: "a bit too geometric. Like Minecraft?" The columns were 2.7 m thick, each in or out by its own chance, each
+ended level. They are now made after Akun Island and Fingal's Cave, and what is written of columns below is older than this.
+
+- **Three sets of lines** (`RockColumns`): the legs' fan out towards the water, the vault's turn about the shoulders and show hundreds of ends, and over
+  both a tangled mass. 1.2 m on the mean, 0.8 to 1.5. Stone goes by bundles (`DoorBody`), never a column alone; ends are tilted; stubs stand along both legs.
+- **Shape near, paint far:** within 90 m every column is shape. Farther off the skin is made apart from the plain cloth of the wall (`DoorBake`, plain) and the
+  shader draws the columns from the same sums (`Shaders/RockColumns.hlsl`, compiled only with `_ROCK_COLUMNS`). `RockColumnsTests` holds the two together.
+- **How blocky, measured** by `tools/measure/rock-edges.py`: right angles among the arch's corners were 12 to 40%, are 8 to 18%; seven photographs 0 to 19%.
+- **Not yet like the photographs:** the old blocks beside the arch meet it at a plain seam; stubs a step away are plain facets; from the bay the
+  mass's painted lines still look combed; the line between legs and vault is sharp.
 
 ## What a sailor sees
 
@@ -56,7 +87,7 @@ together. It is one line, `DoorRock.ShownTo`.
 
 ```sh
 dotnet build core/Experiments/E1660Door -c Release
-node core/Experiments/E1660Door/run.mjs make <a folder for its steps> sheaf 1 <out>     # about 8.5 minutes on 4 cores, 8 GB
+node core/Experiments/E1660Door/run.mjs make <a folder for its steps> 1 <out> unity/Assets/StreamingAssets/EveningDoor   # about 35 minutes on 4 cores, 8 GB; delete its skin-*.bin after a change to the shape
 node core/Experiments/E1660Door/run.mjs weigh <out>                                     # the numbers above, and the way up walked
 dotnet build core/Experiments/E1625 -c Release
 node core/Experiments/E1625/pictures.mjs <pictures> --only coming --built --rock <out>

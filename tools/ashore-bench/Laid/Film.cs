@@ -44,7 +44,7 @@ public sealed class Film
     int UnderRock()
     {
         var under = new HashSet<int>();
-        foreach (var cut in raised.Of<RocksStep.Made>().cut ?? new List<RocksStep.Cut>())
+        foreach (var cut in raised.Of<RocksStep.Made>().cut?.ConvertAll(c => c.levels[0]) ?? new List<RocksStep.Level>())
             for (int k = 0; k < cut.tris.Length; k += 3)
             {
                 Vector3 a = cut.verts[cut.tris[k]], b = cut.verts[cut.tris[k + 1]], c = cut.verts[cut.tris[k + 2]];

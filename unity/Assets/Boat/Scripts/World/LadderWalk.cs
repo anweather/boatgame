@@ -4,12 +4,14 @@ using UnityEngine;
 // How a body goes up and down a ladder with no button for it (D7), as plain rules over the ladders near it (ClimbLine): walking into one from before its foot takes it, and so does walking off the floor at its head, which turns one round on to it and goes on down until one stops; on it, the way one walks and the way one looks say up or down (looking down turns forward to down); it is climbed with one hand full, slower, and not with two; at the head and the foot one steps off on to the floor there; a jump lets go, a second thing taken lets go, and one falls. A ship's ladder is climbed by the same rules in the ship's own frame (ShipClimb.Line).
 public sealed class LadderWalk
 {
-    public const float Speed = 0.9f, OneHanded = 0.55f, TakenWithin = 0.62f, Beside = 0.12f, Toward = 0.5f, Within = 0.55f, HeadReach = 0.75f, LooksDown = 32f, Starts = 0.3f, Pushes = 0.1f, AgainAfter = 0.35f;
+    public const float TakenWithin = 0.62f, Beside = 0.12f, Toward = 0.5f, Within = 0.55f, HeadReach = 0.75f, LooksDown = 32f, Starts = 0.3f, Pushes = 0.1f, AgainAfter = 0.35f;
 
     public enum Left { No, AtHead, AtFoot, LetGo }
 
     float since = AgainAfter;
     bool cameOffTheFloor;
+
+    public LadderPace pace = new();
 
     public ClimbLine On { get; private set; }
     public bool Climbing { get; private set; }
@@ -19,7 +21,7 @@ public sealed class LadderWalk
 
     public static bool CanHold(int handsFull) => handsFull < 2;
 
-    public bool Takes(IEnumerable<ClimbLine> near, Vector3 feet, Vector3 step, int handsFull, float dt)
+    public bool Takes(IReadOnlyList<ClimbLine> near, Vector3 feet, Vector3 step, int handsFull, float dt)
     {
         since += dt;
         var way = new Vector3(step.x, 0f, step.z);
@@ -62,13 +64,28 @@ public sealed class LadderWalk
 
     public static float Goes(float forward, float pitch) => Mathf.Abs(forward) < Pushes ? 0f : pitch > LooksDown ? -forward : forward;
 
+    public static float Pace(LadderPace p, float goes, bool laden, float at)
+    {
+        float pace = laden ? p.upLaden : p.up;
+        if (goes < 0f) pace *= p.downTimesAsFast;
+        return p.pullsAtEachRung <= 0f ? pace : pace * (1f - p.pullsAtEachRung * Mathf.Cos(at / ClimbLine.Rung * 2f * Mathf.PI));
+    }
+
+    public void TakesHold(ClimbLine line, float at, bool offTheFloor)
+    {
+        On = line;
+        At = Mathf.Clamp(at, 0f, line.Length);
+        cameOffTheFloor = offTheFloor;
+        Climbing = true;
+    }
+
     public Left Climbs(float forward, float pitch, int handsFull, bool jumps, float dt)
     {
         if (!Climbing) return Left.No;
         if (jumps || !CanHold(handsFull)) return Off(Left.LetGo);
         cameOffTheFloor &= Mathf.Abs(forward) >= Pushes;
         float goes = cameOffTheFloor ? -Mathf.Abs(forward) : Goes(forward, pitch);
-        At += goes * (handsFull > 0 ? OneHanded : Speed) * dt;
+        At += goes * Pace(pace, goes, handsFull > 0, At) * dt;
         if (goes > 0f && At >= On.Length) return Off(Left.AtHead);
         if (goes < 0f && (At <= 0f || Feet.y <= On.before.y && At < On.Length * 0.5f)) return Off(Left.AtFoot);
         At = Mathf.Clamp(At, 0f, On.Length);

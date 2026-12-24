@@ -55,6 +55,8 @@ public partial class PauseMenu
                 song = SongKept.Saved,
                 newHome = NewHomeKept.Saved,
                 carried = AboardKept.Saved,
+                ruin = RuinKept.Saved,
+                shores = ShoresKept.Saved,
                 chafedLines = ChafedSheets.Lines.Saved(),
             };
             if (raft != null)
@@ -100,6 +102,7 @@ public partial class PauseMenu
                 save.tiedTo = OwnRafts.PostNumber(raft.Afloat.TiedTo);
                 save.tieLength = raft.Afloat.TieLength;
             }
+            if (raft != null) save.raftSand = raft.OnSand.Told;
             if (raft != null && raft.Bilge != null) save.raftWater = raft.Bilge.Water;
             if (raft != null && raft.Anchor != null)
             {

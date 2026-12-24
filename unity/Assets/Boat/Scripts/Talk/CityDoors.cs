@@ -109,8 +109,6 @@ public sealed class CityDoors
         return new DoorNow(DoorState.Locked, asleep ? LockSign.CordIn : LockSign.Bar);
     }
 
-    public bool Unlocked(CityDoor d, int day, float hour, DaySky sky = null) => !At(d, day, hour, sky).Locked;
-
     public bool AnyoneIn(CityDoor d, int day, float hour, DaySky sky = null)
     {
         if (d.keeping == DoorKeeping.Home) return true;

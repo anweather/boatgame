@@ -24,10 +24,12 @@ public sealed class ForestGround : ITestGround
     public static readonly TestPalette Colours = new(new Color(0.15f, 0.27f, 0.07f), new Color(0.3f, 0.32f, 0.14f), new Color(0.45f, 0.42f, 0.28f),
         new Color(0.22f, 0.17f, 0.115f), new Color(0.11f, 0.17f, 0.05f), new Color(0.37f, 0.37f, 0.34f), new Color(0.14f, 0.12f, 0.085f));
 
-    static readonly Vector2[] brookLine = Curve(Brook, 12);
-    static readonly Vector2[][] dellLines = { Curve(Dells[0], 12), Curve(Dells[1], 12) };
+    static readonly Vector2[] brookLine = GroundLines.Curve(Brook, 12);
+    static readonly Vector2[][] dellLines = { GroundLines.Curve(Dells[0], 12), GroundLines.Curve(Dells[1], 12) };
     static readonly int fieldSide = Mathf.RoundToInt(TestGround.Size / FieldStep) + 1;
-    static float[] brookField, dellField, dellAlong;
+    static readonly GroundField brookField = new(0f, FieldStep, fieldSide, p => Nearest(brookLine, p, out _));
+    static readonly GroundField dellField = new(0f, FieldStep, fieldSide, p => NearestDell(p).away);
+    static readonly GroundField dellAlong = new(0f, FieldStep, fieldSide, p => NearestDell(p).along);
 
     public bool Littered => true;
     string ITestGround.Key => Key;
@@ -37,7 +39,7 @@ public sealed class ForestGround : ITestGround
     public TestPalette Palette => Colours;
     public float Folded(float v) => v < 0f ? Mathf.PingPong(-v, FoldBand) : v > TestGround.Size ? TestGround.Size - Mathf.PingPong(v - TestGround.Size, FoldBand) : v;
 
-    public float FromBrook(float x, float z) => Field(ref brookField, 0, x, z);
+    public float FromBrook(float x, float z) => brookField.At(x, z);
 
     public float Height(float x, float z)
     {
@@ -50,8 +52,8 @@ public sealed class ForestGround : ITestGround
         float floorHalf = 26f + 9f * TestGround.Noise(fx / 70f, fz / 70f, 615) + 30f * (1f - Ease(Mathf.Clamp01(Vector2.Distance(new Vector2(fx, fz), Glade) / 80f)));
         float up = Ease(Mathf.Clamp01((d - floorHalf) / Rise));
         float hills = Hills(x, z);
-        float dell = Field(ref dellField, 1, fx, fz);
-        float dellRun = Field(ref dellAlong, 2, fx, fz);
+        float dell = dellField.At(fx, fz);
+        float dellRun = dellAlong.At(fx, fz);
         float cut = dell < 22f ? (1f - Ease(dell / 22f)) * Mathf.Clamp01(dellRun / 50f) * (5f + 3f * TestGround.Noise(fx / 30f, fz / 30f, 616)) : 0f;
         return floor + Mathf.Max(0f, hills * up - cut * up);
     }
@@ -104,38 +106,17 @@ public sealed class ForestGround : ITestGround
 
     public TestGroundScatter Scatter() => ForestGroundScatter.Make(this);
 
-    float Field(ref float[] field, int which, float x, float z)
+    static (float away, float along) NearestDell(Vector2 p)
     {
-        field ??= Made(which);
-        float gx = Mathf.Clamp(x / FieldStep, 0f, fieldSide - 1.001f), gz = Mathf.Clamp(z / FieldStep, 0f, fieldSide - 1.001f);
-        int i = (int)gx, j = (int)gz;
-        float fx = gx - i, fz = gz - j;
-        int k = j * fieldSide + i;
-        return Mathf.Lerp(Mathf.Lerp(field[k], field[k + 1], fx), Mathf.Lerp(field[k + fieldSide], field[k + fieldSide + 1], fx), fz);
-    }
-
-    static float[] Made(int which)
-    {
-        var f = new float[fieldSide * fieldSide];
-        LowWork.For(0, fieldSide, j =>
+        float best = float.MaxValue, run = 0f;
+        foreach (var line in dellLines)
         {
-            for (int i = 0; i < fieldSide; i++)
-            {
-                var p = new Vector2(i * FieldStep, j * FieldStep);
-                if (which == 0) f[j * fieldSide + i] = Nearest(brookLine, p, out _);
-                else
-                {
-                    float best = float.MaxValue, run = 0f;
-                    foreach (var line in dellLines)
-                    {
-                        float d = Nearest(line, p, out float along);
-                        if (d < best) { best = d; run = along; }
-                    }
-                    f[j * fieldSide + i] = which == 1 ? best : run;
-                }
-            }
-        });
-        return f;
+            float d = Nearest(line, p, out float along);
+            if (d >= best) continue;
+            best = d;
+            run = along;
+        }
+        return (best, run);
     }
 
     public static float Nearest(Vector2[] line, Vector2 p, out float fromEnd)
@@ -153,25 +134,6 @@ public sealed class ForestGround : ITestGround
         }
         fromEnd = total - at;
         return best;
-    }
-
-    public static Vector2[] Curve(Vector2[] points, int steps)
-    {
-        var line = new List<Vector2>();
-        for (int i = 0; i < points.Length - 1; i++)
-        {
-            var p0 = points[Mathf.Max(0, i - 1)];
-            var p1 = points[i];
-            var p2 = points[i + 1];
-            var p3 = points[Mathf.Min(points.Length - 1, i + 2)];
-            for (int s = 0; s < steps; s++)
-            {
-                float t = s / (float)steps, t2 = t * t, t3 = t2 * t;
-                line.Add(0.5f * (2f * p1 + (p2 - p0) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (3f * p1 - p0 - 3f * p2 + p3) * t3));
-            }
-        }
-        line.Add(points[points.Length - 1]);
-        return line.ToArray();
     }
 
     static float Ease(float t) => t * t * (3f - 2f * t);

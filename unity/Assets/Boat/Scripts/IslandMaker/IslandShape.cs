@@ -21,6 +21,7 @@ public sealed class IslandShape
     public SiteGround site;
     public Hinterland hinterland;
     public KeptLand kept;
+    public IslandMark mark;
 
     public IslandShape(IslandRecipe recipe)
     {
@@ -349,6 +350,12 @@ public sealed class IslandShape
 
     float OwnHeight(Vector2 p, out float inland, out bool lake)
     {
+        float h = WorkedHeight(p, out inland, out lake);
+        return mark == null || lake ? h : mark.Apply(p, h);
+    }
+
+    float WorkedHeight(Vector2 p, out float inland, out bool lake)
+    {
         float h = Natural(p, out inland, out lake);
         if (works.Count == 0 && ways.Count == 0 && rivers.Count == 0 && banks.Count == 0 && beds.Count == 0) return h;
         float own = h;
@@ -370,6 +377,16 @@ public sealed class IslandShape
     public bool IsLand(Vector2 p) => Inland(p, out _) > 0f || (grown != null && grown.Inland(p - grownAt, out _) > 0f && Kept(p) < 0.03f);
 
     public float Natural(Vector2 p) => Natural(p, out _, out _);
+
+    public float WithoutRivers(Vector2 p)
+    {
+        float h = Natural(p, out _, out bool lake), own = h;
+        foreach (var w in works) h = w.Apply(p, h);
+        if (lake && own > 0f && h <= own) return own;
+        h = banks.Apply(p, h);
+        foreach (var w in ways) h = w.Apply(p, h);
+        return beds.Apply(p, h);
+    }
 
     public float Natural(Vector2 p, out float inland, out bool lake)
     {

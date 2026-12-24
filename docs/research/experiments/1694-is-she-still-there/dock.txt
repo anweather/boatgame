@@ -1,0 +1,9 @@
+seed 1, any: hs 1.7 m, wind 12.4 m/s at the end; most 9.7 m from where she lay, 5.8 m from her post at the end, tipped 3 degrees
+seed 1, night: hs 1.7 m, wind 14.0 m/s at the end; most 9.7 m from where she lay, 5.8 m from her post at the end, tipped 3 degrees
+seed 1, blow: hs 1.9 m, wind 12.8 m/s at the end; most 8.9 m from where she lay, 5.7 m from her post at the end, tipped 5 degrees
+seed 2, any: hs 2.4 m, wind 3.6 m/s at the end; most 9.8 m from where she lay, 5.3 m from her post at the end, tipped 10 degrees
+seed 2, night: hs 2.7 m, wind 2.4 m/s at the end; most 9.4 m from where she lay, 4.7 m from her post at the end, tipped 11 degrees
+seed 2, blow: hs 2.4 m, wind 3.6 m/s at the end; most 9.8 m from where she lay, 5.3 m from her post at the end, tipped 10 degrees
+seed 3, any: hs 1.9 m, wind 12.5 m/s at the end; most 9.8 m from where she lay, 5.8 m from her post at the end, tipped 3 degrees
+seed 3, night: hs 1.8 m, wind 17.6 m/s at the end; most 9.7 m from where she lay, 5.8 m from her post at the end, tipped 3 degrees
+seed 3, blow: hs 1.7 m, wind 7.2 m/s at the end; most 9.8 m from where she lay, 5.7 m from her post at the end, tipped 3 degrees

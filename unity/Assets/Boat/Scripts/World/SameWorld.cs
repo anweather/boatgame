@@ -30,11 +30,23 @@ public static class SameWorld
         new("near-village-made", "the near village made again"),
         new("island-homes", "the farms and villages on the other islands"),
         new("island-plants", "the other islands' own woods"),
+        new("trails-to-views", "the trails to a view, their seats and the wrecks on the reefs"),
         new("animals-ashore", "the animals"),
         new("broken-cliffs", "the broken cliffs"),
         new("evening-door-rock", "the Evening Door"),
         new("raft-made", "the raft as a home"),
         new("ship-made", "the ship as a home"),
+        new("ship-on-the-slip", "the ship growing on the slip"),
+        new("worn-gorges", "the gorges and their rope bridges"),
+        new("new-home", "the new home on the Evening Door"),
+        new("everybody-aboard", "the village's voyage in the ship"),
+        new("storm-over-home", "the great storm over home"),
+        new("village-weather", "the villages in all weathers"),
+        new("song-in-pieces", "the old song's keepers", true),
+        new("whales", "the whale half way"),
+        new("legends", "the giant bird and the glowing tracks"),
+        new("no-arrow-at-sea", "no arrow on the chart out of sight of known land", true),
+        new("dinosaurs", "the island of dinosaurs"),
         new("town-hands", "what hands can do in a town"),
         new("town", "a town in the sea", true),
         new("cap-town", "the town in the caps"),
@@ -55,35 +67,32 @@ public static class SameWorld
         new("beach-fire", "fires on the beach"),
         new("hurry-ashore", "hurrying with a friend ashore"),
         new("deck-voice", "voices carrying along a deck"),
-        new("everybody-aboard", "the village's people carried in the ship"),
-        new("new-home", "the new home on the Evening Door"),
-        new("new-home-day", "the new home so many days old", true),
-        new("new-home-bare", "the new home with no timber brought"),
-        new("song-in-pieces", "the old song kept by people", true),
-        new("whales", "the whales"),
-        new("legends", "the giant bird and the glowing tracks"),
-        new("dinosaurs", "the island of dinosaurs"),
-        new("village-weather", "what the villages do in rain and storm"),
         new("people-make-way", "people who step aside"),
+        new("a-ship-that-stops", "a ship the oars can turn"),
+        new("somebody-knows", "the shores people tell of, and what lies half way"),
+        new("hand-first", "somebody who raises a hand first"),
+        new("sit-together", "time that runs by when all sit"),
+        new("left-safe", "lost rafts found on the shore"),
+        new("pulled-up", "a raft that lies up on the sand"),
     };
 
     public static readonly string[] TheHosts =
     {
-        "made-islands", "slow-sun", "day-minutes", "start-hour", "weather-pace", "weather-start", "storm-in", "calm-in", "fog-in", "<weather setting>",
-        "gust-spares-lowered", "torch-rain-out", "storm-village", "storm-deed",
+        "made-islands", "slow-sun", "storms-at-home", "day-minutes", "start-hour", "weather-pace", "weather-start", "storm-in", "calm-in", "fog-in", "<weather setting>",
+        "gust-spares-lowered", "torch-rain-out", "storm-village", "storm-deed", "new-home-bare", "new-home-day",
     };
 
     public static readonly string[] Picture =
     {
-        "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "clouds-steps", "clouds-together", "evening-light", "fish-flick",
-        "foam-torn", "fog-drifts", "leaf-light", "moon-silver", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "song", "sound-2", "sound-3", "storms-afar", "sunset-blue", "town-nights",
-        "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-night-lights", "no-skyline",
+        "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "clouds-steps", "clouds-together", "evening-light", "far-sights", "fish-flick",
+        "foam-torn", "fog-drifts", "leaf-light", "many-stars", "moon-silver", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "song", "sound-2", "sound-3", "ears", "ears-voices", "sunset-blue", "town-nights",
+        "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
         "no-small-standins", "no-tree-standins", "no-village-standins", "no-windows",
     };
 
     public static readonly string[] MyOwn =
     {
-        "cap-town-start", "door-start", "town-start", "sail-in", "sail-in-ship", "new-game", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
+        "hand-shown", "helm-shown", "one-body", "cap-town-start", "door-start", "town-start", "sail-in", "sail-in-ship", "new-game", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
         "gc-slice", "pso-started-again", "no-island-cache", "notice-picture", "update-line", "city-heap", "city-weigh",
     };
 

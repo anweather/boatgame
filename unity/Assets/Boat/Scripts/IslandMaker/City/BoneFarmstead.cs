@@ -24,11 +24,10 @@ public readonly struct FarmPart
 
 public static class BoneFarmstead
 {
-    public const string Name = "farmstead", City = "bone";
+    public const string Name = "farmstead";
     public const int Layouts = 4, Row = 0, Ell = 1, Court = 2, Apart = 3;
     public const float Wide = 26f, Deep = 28f, HouseWide = 5f, HouseDeep = 9f, HutWide = 4f, HutDeep = 6f;
     public const float WallLongest = 4f, Gate = 3f, WallClear = 0.6f, RyeApart = 0.7f, RowsApart = 1.1f, BedIn = 0.5f;
-    public static readonly string[] LayoutNames = { "house and store side by side behind the yard", "the house end-on to the yard's side, the store at its back, the garden behind the house", "a walled court, the house at its back, the store by the gate", "garden by the road, the yard behind it" };
 
     public static bool Fits(int blueprint, float frontage, float depth) => true;
 
@@ -166,8 +165,8 @@ public static class BoneFarmstead
         int s = seed * 31 + Mathf.RoundToInt(p.at.x * 7f) * 131 + Mathf.RoundToInt(p.at.y * 7f);
         switch (p.piece)
         {
-            case FarmPiece.House: return Home(city, BuildingRole.House, p, seed, BoneKit.Loft);
-            case FarmPiece.Store: return Home(city, BuildingRole.PoorHouse, p, seed + 1, BoneKit.SingleHut);
+            case FarmPiece.House: return Home(city, BuildingRole.House, p.frontage, p.depth, seed, BoneCityHouses.Loft);
+            case FarmPiece.Store: return Home(city, BuildingRole.PoorHouse, p.frontage, p.depth, seed + 1, BoneCityHuts.SingleHut);
             case FarmPiece.Wall: return KitBuildings.Settlement(city, SettlementRole.YardWall, p.frontage, p.depth, s);
             case FarmPiece.Rye: return KitBuildings.Settlement(city, SettlementRole.Crop, 0.6f, 0.6f, s);
             case FarmPiece.Kale: return KitBuildings.Settlement(city, SettlementRole.Greens, 0.9f, 0.9f, s);
@@ -175,10 +174,10 @@ public static class BoneFarmstead
         return null;
     }
 
-    static KitRecipe Home(string city, BuildingRole role, FarmPart p, int seed, int blueprint)
+    public static KitRecipe Home(string city, BuildingRole role, float frontage, float depth, int seed, int blueprint)
     {
         var type = KitBuildings.HomeOf(city, role);
-        return type != null ? KitBlueprints.Make(city, type, p.frontage, p.depth, seed, blueprint) : null;
+        return type != null ? KitBlueprints.Make(city, type, frontage, depth, seed, blueprint) : null;
     }
 
     public static readonly KitType Kind = new KitType(Name, BuildingRole.House, true, Wide, Deep, Make, "a holding of the city's own pieces on the land outside the wall: a loft rib house, a kelp hut for its store, a yard wall of whole vertebrae round a yard with its gate to the road, a garden patch of beach rye and sea kale in rows");

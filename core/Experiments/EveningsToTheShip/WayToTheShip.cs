@@ -17,6 +17,14 @@ public sealed partial class EveningCrew
     readonly RaftFit raft = new();
     readonly HashSet<int> climbed = new(), nights = new();
     int piece, homeAsks, homeWords, homeJobs;
+    bool shipPaid;
+
+    partial void OnTheWay(int to);
+    partial void AtSea();
+    partial void AtLast(int to);
+    partial void Next(ref bool gone);
+    partial void Snapped(Cut cut);
+
     bool noTimberYet = true;
     bool sailing, setOut, provided;
     double loomReady = double.NaN, lastRunRate = -1.0;
@@ -99,6 +107,7 @@ public sealed partial class EveningCrew
     {
         if (way == null) return;
         sailing = what == "sailing";
+        if (sailing) AtSea();
         if (sailing && weather.At(pos, now).sun < NightSun)
         {
             int night = (int)Math.Floor(now / GameDay.Seconds + PaceSettings.NewWorldHour / 24.0 + 0.5);
@@ -118,7 +127,14 @@ public sealed partial class EveningCrew
         while (played >= (told_.cuts.Count + 1) * Evening.Length - 1e-6 && told_.cuts.Count < MostEvenings) told_.cuts.Add(Snap());
     }
 
-    Cut Snap() => new()
+    Cut Snap()
+    {
+        var cut = Counted();
+        Snapped(cut);
+        return cut;
+    }
+
+    Cut Counted() => new()
     {
         played = played, world = now, km = e.km, coins = Held, standing = City >= 0 ? journal.Standing(City) : 0, earned = e.Earned, jobs = e.paid.Count(p => p.kind != "cargo"), landed = e.landed,
         places = sea.visited.Count, sighted = sea.sighted.Count, nights = nights.Count, storms = e.dangers.Count(d => d.storm), harms = e.dangers.Count(d => d.storm && d.size >= Harms), gales = e.dangers.Count(d => !d.storm),
@@ -127,11 +143,11 @@ public sealed partial class EveningCrew
         at = at == Home ? "the village" : at == City ? "the city" : sea.Of(at).name, spent = new SortedDictionary<string, int>(e.spent, StringComparer.Ordinal), time = new SortedDictionary<string, double>(e.time, StringComparer.Ordinal),
     };
 
-    partial void ShipHeld(ref bool blocked) => blocked = way != null && CoinsReady && !(CityKnown && StandingReady && GoodsReady);
+    partial void ShipHeld(ref bool blocked) => blocked = way != null && !shipPaid && CoinsReady && !(CityKnown && StandingReady && GoodsReady);
 
     partial void ShipKit(string good, ref int count)
     {
-        if (way == null) return;
+        if (way == null || shipPaid) return;
         if (good is ShipPrice.Resin or ShipPrice.Sailcloth) count = Math.Max(0, NeedLeft(good) - Has(pile, good));
         if (good == ShipPrice.Timber && at == City) count = Math.Max(0, NeedLeft(good) - Has(pile, good));
         var works = economy.At(Home).works;
@@ -140,18 +156,20 @@ public sealed partial class EveningCrew
 
     partial void TakesNone(ref bool none)
     {
-        if (way == null) return;
+        if (way == null || shipPaid) return;
         none = CoinsReady && StandingReady || at != City && NextPieceReady || setOut && !CityKnown || at != City && kit.Has(ShipPrice.Timber) > 0;
     }
 
     partial void Began(int to)
     {
+        OnTheWay(to);
         if (way == null || at != Home || CityKnown) return;
         leftHome = (played, now, e.km, nights.Count, e.dangers.Count(d => d.storm), e.turnedBack, e.landed);
     }
 
     partial void Came(int to)
     {
+        AtLast(to);
         if (way == null || to != City || CityKnown || leftHome == null) return;
         var l = leftHome.Value;
         told_.cityAt = played;
@@ -266,7 +284,8 @@ public sealed partial class EveningCrew
         UnloadRun();
         if (way.game)
         {
-            AtTheYard();
+            if (shipPaid) Launched();
+            else AtTheYard();
             return;
         }
         foreach (var g in kit.goods.Keys.ToList())
@@ -298,7 +317,18 @@ public sealed partial class EveningCrew
             Say($"Paid the yard: {string.Join("; ", q.Said())}.");
         }
         e.orderedAt = played;
-        finished = true;
+        finished = !way.playsOn;
+        shipPaid = way.playsOn;
+    }
+
+    void Launched()
+    {
+        if (boat == AskBoat.Ship || !yard.Launch(City, now)) return;
+        boat = AskBoat.Ship;
+        harm.Clear();
+        e.shipAt = played;
+        New("ship", "the ship afloat");
+        Say("The ship is launched at the city's quay, and she is yours.");
     }
 
     void ForTheGamesRaft(Settlement s)
@@ -419,6 +449,13 @@ public sealed partial class EveningCrew
 
     partial void ToTheShip(ref bool gone)
     {
+        if (way != null) Next(ref gone);
+        if (gone) return;
+        if (shipPaid)
+        {
+            gone = boat != AskBoat.Ship && at != City && now >= yard.ReadyAt && Set(City);
+            return;
+        }
         if (way == null || City < 0 || !TimeForTheCity()) return;
         gone = Further();
     }

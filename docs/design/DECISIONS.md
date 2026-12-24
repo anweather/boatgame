@@ -33,11 +33,11 @@
 | D29 | [Great sites are spread over the world, five great cities are joined by sea lanes, and a great site shapes its island](adr/0029-great-sites-shape-the-world-and-their-islands.md) | Accepted |
 | D30 | [Islands are shaped by the people who live there, come in every size, and some are farmed](adr/0030-islands-are-shaped-by-their-people.md) | Accepted |
 | D31 | [Biomes are balanced over the world](adr/0031-biomes-are-balanced-over-the-world.md) | Accepted |
-| D32 | [The world atlas is a chart in a browser](adr/0032-the-world-atlas-is-a-chart-in-a-browser.md) | Proposed |
+| D32 | [The world atlas is a chart in a browser](adr/0032-the-world-atlas-is-a-chart-in-a-browser.md) | Accepted |
 | D33 | [The sea has seascapes: open ocean, scattered seas and archipelagos](adr/0033-the-sea-has-seascapes.md) | Accepted |
 | D34 | [Where the ship can lie, and how the canoe and the ship are earned](adr/0034-where-the-ship-can-lie-and-how-the-boats-are-earned.md) | Accepted |
-| D35 | [Rivers cut gorges, trails lead to views, and rope bridges cross them](adr/0035-trails-lead-to-views.md) | Proposed |
-| D36 | [Views: sights, the places to see them from, the ways to reach them, and their tells](adr/0036-views-sights-vantages-and-tells.md) | Proposed |
+| D35 | [Rivers cut gorges, trails lead to views, and rope bridges cross them](adr/0035-trails-lead-to-views.md) | Accepted |
+| D36 | [Views: sights, the places to see them from, the ways to reach them, and their tells](adr/0036-views-sights-vantages-and-tells.md) | Accepted |
 | D37 | [Islands are alive: plants in layers, stone underfoot, and animals that hunt and are hunted](adr/0037-islands-are-alive.md) | Proposed; its creatures of legend settled |
 | D38 | [Boats and buildings are cut into patches that get wet and burn by rules with no rolls](adr/0038-boats-and-buildings-are-cut-into-patches.md) | Accepted |
 | D39 | [The game updates itself by a launcher beside it, in small steps, by channel, held or put back](adr/0039-the-game-updates-itself-by-a-launcher-beside-it.md) | Accepted |

@@ -18,7 +18,7 @@ float2 GreatOnTheBird(float2 v)
 float GreatShadow(float3 p)
 {
     float through = 1.0;
-#if defined(GREAT_SHADOW) || defined(SEA_MET) || defined(GROUND_LEGEND)
+#if defined(GREAT_SHADOW) || defined(SEA_MET) || defined(GROUND_NEW)
     [branch] if (_GreatShadow.w > 0.0)
     {
         float high = max(p.y, 0.0), lift = _GreatShadowWings.x;

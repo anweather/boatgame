@@ -127,7 +127,7 @@ public sealed class MakingTrial
         m.rocks = rockMade.rocks.Count;
         m.rockTris = rockMade.tris == null ? 0 : rockMade.tris.Length / 3;
         m.rockFarTris = rockMade.farTris == null ? 0 : rockMade.farTris.Length / 3;
-        if (rockMade.verts != null && rockMade.tris != null) DrawnRocks.Cut(rockMade.verts, rockMade.tris);
+        if (rockMade.verts != null && rockMade.tris != null) LandLevels.BySize(rockMade.verts, rockMade.tris, RocksStep.Square, RocksStep.From, RocksStep.Least);
         Took("rocks");
 
         if (plan.tall != null)

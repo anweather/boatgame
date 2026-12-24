@@ -14,7 +14,7 @@ export const lights = {
   wind: ['--hour', '12', '--weather', 'humidity=0.4,wind=4'],
   grey: ['--hour', '11', '--weather', 'humidity=0.9,overcast=1,mid=0.8,wind=2'],
 };
-export const whiches = { before: ['--looks', 'none'], after: ['--looks', 'none', '--clear', '1', '--set', '_BeachLook=1'] };
+export const whiches = { before: ['--looks', 'none', '--clear', '0'], after: ['--looks', 'none', '--clear', '1', '--set', '_BeachLook=1'] };
 
 export function viewsOf(text) {
   return text.split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => {

@@ -51,17 +51,11 @@ public static class RookeryCliff
         for (int i = 0; i < n; i++) Cut(i);
     }
 
-    static float Smooth(float v)
-    {
-        v = Mathf.Clamp01(v);
-        return v * v * (3f - 2f * v);
-    }
-
     static float Keyed(float x, params (float x, float v)[] keys)
     {
         if (x <= keys[0].x) return keys[0].v;
         for (int i = 1; i < keys.Length; i++)
-            if (x <= keys[i].x) return Mathf.Lerp(keys[i - 1].v, keys[i].v, Smooth((x - keys[i - 1].x) / (keys[i].x - keys[i - 1].x)));
+            if (x <= keys[i].x) return Mathf.Lerp(keys[i - 1].v, keys[i].v, EasedShare.Smooth((x - keys[i - 1].x) / (keys[i].x - keys[i - 1].x)));
         return keys[keys.Length - 1].v;
     }
 
@@ -71,13 +65,13 @@ public static class RookeryCliff
     {
         float s = i * Cell, x = foot[i].x, low = Keyed(x, (180f, 8.2f), (206f, 8.8f), (236f, 10.4f), (262f, 11f), (338f, 11.2f), (356f, 12.4f)), high = Keyed(x, (180f, 17.4f), (210f, 18.4f), (238f, 20f), (264f, 20.6f), (338f, 20.8f), (356f, 21.8f));
         const float third = 29.2f, fourth = 37.6f;
-        float q = Mathf.Clamp01((s - FlightFrom - 2.2f) / (FlightTo - FlightFrom - 4.4f)), flights = Smooth((s - FlightFrom + 1.6f) / 1.6f) * Smooth((FlightTo + 1.6f - s) / 1.6f);
+        float q = Mathf.Clamp01((s - FlightFrom - 2.2f) / (FlightTo - FlightFrom - 4.4f)), flights = EasedShare.Smooth((s - FlightFrom + 1.6f) / 1.6f) * EasedShare.Smooth((FlightTo + 1.6f - s) / 1.6f);
         void Ledge(CliffLedge k, float level, float wide) => (levels[(int)k][i], widths[(int)k][i]) = (level, wide);
         bool west = x < 206f;
         float lower = Mathf.Clamp01((x - 188.6f) / 10.8f), upper = Mathf.Clamp01((x - 188.6f) / 13.4f);
-        Ledge(CliffLedge.FirstFlight, west ? x > NestFoot ? Mathf.Lerp(2.75f, 2.08f, (x - NestFoot) / 2.4f) : Mathf.Lerp(low, 2.75f, lower) : Mathf.Lerp(3.4f, low, q), FlightWide * (west ? Smooth((x - 185.5f) / 1.5f) * Smooth((202.6f - x) / 1.4f) : flights));
+        Ledge(CliffLedge.FirstFlight, west ? x > NestFoot ? Mathf.Lerp(2.75f, 2.08f, (x - NestFoot) / 2.4f) : Mathf.Lerp(low, 2.75f, lower) : Mathf.Lerp(3.4f, low, q), FlightWide * (west ? EasedShare.Smooth((x - 185.5f) / 1.5f) * EasedShare.Smooth((202.6f - x) / 1.4f) : flights));
         Ledge(CliffLedge.LowGallery, low, Keyed(x, (183.5f, 0f), (186.5f, 3.4f), (192.5f, 3.4f), (196.5f, 5f), (225.5f, 5f), (229f, 2.7f), (237f, 2.7f), (243f, 5.4f), (287f, 5.2f), (296f, 3f), (328f, 3f), (331.5f, 5.7f), (350f, 5.6f), (355f, 0f)));
-        Ledge(CliffLedge.SecondFlight, west ? Mathf.Lerp(low, high, upper) : Mathf.Lerp(high, low, q), FlightWide * (west ? Smooth((x - 185.5f) / 1.5f) * Smooth((205f - x) / 1.4f) : flights));
+        Ledge(CliffLedge.SecondFlight, west ? Mathf.Lerp(low, high, upper) : Mathf.Lerp(high, low, q), FlightWide * (west ? EasedShare.Smooth((x - 185.5f) / 1.5f) * EasedShare.Smooth((205f - x) / 1.4f) : flights));
         Ledge(CliffLedge.HighGallery, high, Keyed(x, (199.5f, 0f), (202.5f, 4.4f), (210f, 8.6f), (232f, 8.6f), (239f, 2.6f), (246f, 2.6f), (250.5f, 4.9f), (284f, 4.9f), (293f, 2.8f), (328f, 3f), (331.5f, 5f), (352f, 5f), (357f, 0f)));
         Ledge(CliffLedge.ThirdFlight, Mathf.Lerp(high, third, q), FlightWide * flights);
         Ledge(CliffLedge.FourthFlight, Mathf.Lerp(fourth, third, q), FlightWide * flights);
@@ -132,7 +126,7 @@ public static class RookeryCliff
     static float Eased(float s, float y, float fade)
     {
         float sum = 0f;
-        foreach (var k in new[] { CliffLedge.FirstFlight, CliffLedge.SecondFlight, CliffLedge.ThirdFlight, CliffLedge.FourthFlight, CliffLedge.FifthFlight }) sum += Mathf.Max(0f, FlightWide * fade - Wide(k, s)) * Smooth((y - Level(k, s)) / 5f);
+        foreach (var k in new[] { CliffLedge.FirstFlight, CliffLedge.SecondFlight, CliffLedge.ThirdFlight, CliffLedge.FourthFlight, CliffLedge.FifthFlight }) sum += Mathf.Max(0f, FlightWide * fade - Wide(k, s)) * EasedShare.Smooth((y - Level(k, s)) / 5f);
         return sum;
     }
 
@@ -140,9 +134,9 @@ public static class RookeryCliff
     {
         float x = Foot(s).x, t = Mathf.Clamp01(y / HallHigh);
         float batter = Keyed(x, (120f, 0.16f), (190f, 0.14f), (332f, 0.12f), (350f, 0f), (358f, -0.06f), (366f, -0.05f), (380f, 0.02f), (415f, 0.05f), (440f, 0.14f));
-        float past = Mathf.Max(FlightFrom - 1f - s, s - FlightTo - 1f), fade = 1f - Smooth(past / Mathf.Lerp(8f, 11f, t)), rib = RibOut * fade - Eased(s, y, fade);
+        float past = Mathf.Max(FlightFrom - 1f - s, s - FlightTo - 1f), fade = 1f - EasedShare.Smooth(past / Mathf.Lerp(8f, 11f, t)), rib = RibOut * fade - Eased(s, y, fade);
         float broad = 2.6f * SettlementSums.Noise(s / 31f, y / 44f, 8611) + 1.1f * SettlementSums.Noise(s / 12f, y / 19f, 8612), kept = Mathf.Clamp01((Mathf.Abs(s - (FlightFrom + FlightTo) * 0.5f) - 12f) / 10f) * Mathf.Clamp01((y + 4f) / 10f);
-        float brow = x > 366f && x < 424f ? -5.5f * Smooth((y - 62f) / 26f) * Smooth((x - 366f) / 12f) * Smooth((424f - x) / 12f) : 0f;
+        float brow = x > 366f && x < 424f ? -5.5f * EasedShare.Smooth((y - 62f) / 26f) * EasedShare.Smooth((x - 366f) / 12f) * EasedShare.Smooth((424f - x) / 12f) : 0f;
         return batter * y - rib + broad * (0.35f + 0.65f * kept) * kept + brow;
     }
 

@@ -77,13 +77,26 @@ public class VillageWeatherTests
     }
 
     [Test]
-    public void NobodyIsInAnybodyOverAWholeDayDryAndWet([Values("home 1", "home 2", "home 5", "near", "homes 0", "homes 5", "homes 9")] string which, [Values(false, true)] bool rains)
+    public void NobodyIsInAnybodyOverAWholeDayDryAndWet([Values("home 1", "home 2", "home 5", "near", "homes 0", "homes 2", "homes 5")] string which, [Values(false, true)] bool rains)
     {
         var v = Village(which);
         var day = Lived(v, which, rains ? ShowerAt(v, 15f) : new VillageSky());
         TestContext.Out.WriteLine($"{which}: {v.life.people.Count} people, {day.ways.Found} would have met, {day.ways.Left} left {string.Join("; ", day.ways.left)}");
         var wrong = InOneAnother(v);
         Assert.IsEmpty(wrong, string.Join("\n", wrong.Take(12)));
+    }
+
+    [Test]
+    public void AtNoneOfTheHomesIsAnybodyInAnybodyWheneverItRains([NUnit.Framework.Range(0, 11)] int home)
+    {
+        string which = "homes " + home;
+        foreach (float hour in new[] { 0f, 7.5f, 15f, 18.4f })
+        {
+            var v = Village(which);
+            Lived(v, which, hour > 0f ? ShowerAt(v, hour) : new VillageSky());
+            var wrong = InOneAnother(v);
+            Assert.IsEmpty(wrong, $"rain at {hour}: " + string.Join("\n", wrong.Take(12)));
+        }
     }
 
     [Test]

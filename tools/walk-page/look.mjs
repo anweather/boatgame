@@ -19,16 +19,20 @@ export function served(folder) {
   });
 }
 
-export async function opened(folder, key, { size = [1280, 720], phone = false } = {}) {
+export async function opened(folder, key, { size = [1280, 720], phone = false, standin = null, tabs = 1, scale = 1 } = {}) {
   const { chromium } = createRequire(import.meta.url)('playwright'), site = await served(folder);
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const page = await browser.newPage({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone });
-  const said = [];
-  page.on('console', (m) => m.type() === 'error' && said.push(m.text()));
-  page.on('pageerror', (e) => said.push(e.message));
-  await page.goto(`${site.at}#${key}#debug`);
-  await page.waitForFunction(() => window.walk?.state.walking || document.getElementById('trouble').classList.contains('on'), null, { timeout: 90000 }).catch((e) => said.push(e.message));
-  return { page, said, close: async () => (await browser.close(), site.close()) };
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale }), said = [], pages = [];
+  if (standin) await context.addInitScript(`window.standin=${JSON.stringify(standin)};\n${readFileSync(join(here, 'standin/room.js'), 'utf8')}`);
+  for (let i = 0; i < tabs; i++) {
+    const page = await context.newPage();
+    pages.push(page);
+    page.on('console', (m) => m.type() === 'error' && said.push(m.text()));
+    page.on('pageerror', (e) => said.push(e.message));
+    await page.goto(`${site.at}${key ? `#${key}#debug` : ''}`);
+    if (key) await page.waitForFunction(() => (window.walk?.state.walking && window.walk.folk && !window.walk.drawn.town.shapes.some((s) => s.late)) || document.getElementById('trouble').classList.contains('on'), null, { timeout: 90000 }).catch((e) => said.push(e.message));
+  }
+  return { page: pages[0], pages, said, close: async () => (await browser.close(), site.close()) };
 }
 
 async function main() {
@@ -60,7 +64,7 @@ async function main() {
       for (let i = 0; i < 6; i++) await turn();
       return { ...w.drawn.counted, left: w.state.left };
     }, [v, at[v.light] ?? (v.light === 'morning' ? 0 : 0.5)]);
-    const file = join(folder, `${v.file}.png`), other = join(kept, `${v.file}.jpg`);
+    const file = join(folder, `${v.file}.png`), other = ['', 'pictures', '..'].map((f) => join(kept, f, `${v.file}.jpg`)).find((f) => existsSync(f)) ?? '';
     await page.screenshot({ path: file, timeout: 60000 });
     if (!plain && existsSync(other)) execFileSync('python3', ['-c', 'import sys\nfrom PIL import Image\na=Image.open(sys.argv[1]).convert("RGB");b=Image.open(sys.argv[2]).convert("RGB");w=a.width;b=b.resize((w,int(b.height*w/b.width)));c=Image.new("RGB",(w,a.height+b.height+6));c.paste(a,(0,0));c.paste(b,(0,a.height+6));c.save(sys.argv[3],quality=88)', file, other, join(folder, `${v.file}-beside.jpg`)]);
     console.log(`look: ${v.file}: ${Math.round(facts.triangles).toLocaleString('en')} triangles, ${facts.draws} draws`);

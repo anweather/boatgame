@@ -55,7 +55,7 @@ public class CloudFeature : ScriptableRendererFeature
             pass.material = material;
             pass.scale = scale;
             pass.light = CloudsLight.On;
-            pass.together = CloudsLight.Together(pass.light, SkyLooks.Shown, renderingData.cameraData.camera.transform.position.y, theSky.CloudBase);
+            pass.together = CloudsLight.Together(CloudsLight.TogetherFor, pass.light, SkyLooks.Shown, renderingData.cameraData.camera.transform.position.y, theSky.CloudBase);
             pass.blend = CloudFluff.Blended(pass.light ? CloudsLight.Blend : blend);
             pass.raysBlend = raysBlend;
             pass.traces = Application.isPlaying ? 1 : TracesInEditor;
@@ -94,7 +94,7 @@ public class CloudFeature : ScriptableRendererFeature
     static class Parts
     {
         static readonly GlobalKeyword Rays = GlobalKeyword.Create(SkyParts.Rays), Flash = GlobalKeyword.Create(SkyParts.Flash),
-            Kept = GlobalKeyword.Create(SkyParts.Kept), KeptRays = GlobalKeyword.Create(SkyParts.KeptRays);
+            Kept = GlobalKeyword.Create(SkyParts.Kept), KeptRays = GlobalKeyword.Create(SkyParts.KeptRays), KeptStars = GlobalKeyword.Create(SkyParts.KeptStars), KeptRaysStars = GlobalKeyword.Create(SkyParts.KeptRaysStars);
         static readonly Rect OnePixel = new(0f, 0f, 1f, 1f);
 
         public static void Draw(RasterCommandBuffer cmd, Material material, int pass, MaterialPropertyBlock own, bool rays, bool flash, bool everyMix)
@@ -121,8 +121,11 @@ public class CloudFeature : ScriptableRendererFeature
 
         public static void Skybox(IBaseCommandBuffer cmd, bool fromPass, bool rays)
         {
-            cmd.SetKeyword(Kept, fromPass && !rays);
-            cmd.SetKeyword(KeptRays, fromPass && rays);
+            string drawn = SkyParts.Skybox(fromPass, rays, ManyStars.Switched);
+            cmd.SetKeyword(Kept, drawn == SkyParts.Kept);
+            cmd.SetKeyword(KeptRays, drawn == SkyParts.KeptRays);
+            cmd.SetKeyword(KeptStars, drawn == SkyParts.KeptStars);
+            cmd.SetKeyword(KeptRaysStars, drawn == SkyParts.KeptRaysStars);
         }
     }
 
@@ -243,7 +246,7 @@ public class CloudFeature : ScriptableRendererFeature
                     data.before = before;
                     data.frame = (GameClock.Frame + t) % 1024;
                     data.sparse = sparse;
-                    data.steps = CloudsLight.Taken(light, together);
+                    data.steps = CloudsLight.Taken(CloudsLight.StepsAsked, light, together);
                     data.texel = new Vector4(1f / w, 1f / h, w, h);
                     builder.SetRenderAttachment(traced, 0, AccessFlags.Write);
                     builder.SetRenderAttachment(raysTraced, 1, AccessFlags.Write);

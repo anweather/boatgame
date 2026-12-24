@@ -60,15 +60,15 @@ public sealed class LongNeckActs
         p.lids = Mathf.Max(into < 0.5f ? Mathf.Sin(into / 0.5f * Mathf.PI) : 0f, 0.92f * S(0.7f, 1f, a.lying));
         Reach(a, world, pace, gait, own, walking, drinks, turn, heading, alarm);
         p.Pose();
-        if (drinks > 0.6f && a.lying <= 0f) ToTheWater(Mathf.Clamp(ground(a.at + heading(world - a.since + DayRounds.TurnSeconds + 0.1) * (HerdWays.DrinkReach * size)), here - 3f * size, here + 2f * size), S(0.6f, 1f, drinks));
+        if (a.doing == LongNeckDoing.Drinking) ToTheWater(Mathf.Clamp(ground(a.at + heading(world - a.since + DayRounds.TurnSeconds + 0.1) * (HerdWays.DrinkReach * size)), here - 3f * size, here + 2f * size), drinks);
     }
 
     void ToTheWater(float water, float share)
     {
+        float goal = Mathf.Lerp(pose.Mouth.y, water + 0.3f * pose.size, share);
         for (int pass = 0; pass < 3; pass++)
         {
-            var mouth = pose.Mouth;
-            float over = mouth.y - water - 0.3f * pose.size, bend = Mathf.Clamp(-over * share / (LongNeckBody.NeckBone(calf) * LongNeckBody.NeckBones * 0.95f * pose.size), -0.35f, 0.35f);
+            float bend = Mathf.Clamp((goal - pose.Mouth.y) / (LongNeckBody.NeckBone(calf) * LongNeckBody.NeckBones * 0.95f * pose.size), -0.35f, 0.35f);
             for (int k = 0; k < LongNeckBody.NeckBones; k++) pose.neckPitch[k] += bend * 1.1f;
             pose.Pose();
         }

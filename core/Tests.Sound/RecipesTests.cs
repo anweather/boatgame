@@ -7,11 +7,29 @@ public class RecipesTests
     static IEnumerable<SoundRecipe> Every()
     {
         foreach (var r in new[] { SeaRecipes.Wind, SeaRecipes.Sea, SeaRecipes.Hull, SeaRecipes.Rain, SeaRecipes.Motor, SeaRecipes.Creak, SeaRecipes.Whirlpool, SeaRecipes.Landing }) yield return r;
-        foreach (var r in new[] { DeedRecipes.Into, DeedRecipes.OutOf, DeedRecipes.Stroke, DeedRecipes.Fill, DeedRecipes.Dip, DeedRecipes.Pull, DeedRecipes.Plunge, DeedRecipes.Thud, DeedRecipes.Knock, DeedRecipes.Splash, DeedRecipes.Under, DeedRecipes.Flap, DeedRecipes.Halyard, DeedRecipes.Line }) yield return r;
+        foreach (var r in new[] { DeedRecipes.Into, DeedRecipes.OutOf, DeedRecipes.Stroke, DeedRecipes.Fill, DeedRecipes.Dip, DeedRecipes.Pull, DeedRecipes.Plunge, DeedRecipes.Thud, DeedRecipes.Knock, DeedRecipes.Splash, DeedRecipes.Under, DeedRecipes.Flap, DeedRecipes.Halyard, DeedRecipes.Line, DeedRecipes.StoneDrags }) yield return r;
         foreach (var set in new[] { DeedRecipes.Sand, DeedRecipes.Boards, DeedRecipes.Creak, DeedRecipes.Bubbles, DeedRecipes.Wade(0), DeedRecipes.Wade(1), DeedRecipes.Wade(2) })
             foreach (var r in set) yield return r;
         foreach (var r in new[] { WorldRecipes.Surf, WorldRecipes.Falls, WorldRecipes.Stream, WorldRecipes.Tern, WorldRecipes.Booby, WorldRecipes.Frigatebird, WorldRecipes.Fire(0) }) yield return r;
         foreach (var (_, r) in AskedRecipes.All) yield return r;
+    }
+
+    [Test]
+    public void OneCoinFiveCoinsAndAPourAreToldApartByHowLongTheyRing()
+    {
+        float Rings(string name)
+        {
+            var clip = System.Array.Find(AskedRecipes.All, r => r.recipe.name == name).recipe.Once();
+            float most = 0f, last = 0f;
+            foreach (float v in clip) most = UnityEngine.Mathf.Max(most, UnityEngine.Mathf.Abs(v));
+            for (int k = 0; k < clip.Length; k++)
+                if (UnityEngine.Mathf.Abs(clip[k]) > most * 0.12f) last = k / (float)Noise.Rate;
+            return last;
+        }
+        float one = Rings("Coins: one"), five = Rings("Coins: five"), poured = Rings("Coins: poured");
+        TestContext.Out?.WriteLine($"one {one:0.00} s, five {five:0.00} s, poured {poured:0.00} s");
+        Assert.Greater(five, one * 1.4f);
+        Assert.Greater(poured, five * 1.7f);
     }
 
     [Test]
@@ -32,13 +50,13 @@ public class RecipesTests
             Assert.AreEqual(Noise.Top, peak, 1e-4f, r.name);
             n++;
         }
-        Assert.AreEqual(8 + 14 + 21 + 7 + 33 + 8, n);
+        Assert.AreEqual(8 + 15 + 21 + 7 + 43 + 8 + 22, n);
     }
 
     [Test]
     public void ALoopRunsIntoItsStartWithNoJump()
     {
-        foreach (var r in new[] { SeaRecipes.Wind, SeaRecipes.Sea, SeaRecipes.Rain, WorldRecipes.Surf, DeedRecipes.Flap })
+        foreach (var r in new[] { SeaRecipes.Wind, SeaRecipes.Sea, SeaRecipes.Rain, WorldRecipes.Surf, DeedRecipes.Flap, DeedRecipes.StoneDrags })
         {
             var d = r.Looped();
             float seam = System.Math.Abs(d[0] - d[d.Length - 1]), most = 0f;

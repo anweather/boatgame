@@ -24,21 +24,21 @@ public class IceWallTests
     {
         float home = World.HomeCentre.y;
         Assert.That(IceWall.Cold(home), Is.EqualTo(0f));
-        Assert.That(float.IsPositiveInfinity(IceWall.See(1, new Vector2(0f, home), 500.0)));
+        Assert.That(float.IsPositiveInfinity(IceMist.See(1, new Vector2(0f, home), 500.0)));
         Assert.That(IceWall.Cold(IceWall.Line - 20000f), Is.InRange(0.05f, 0.6f));
         Assert.That(IceWall.Cold(IceWall.Line - 500f), Is.EqualTo(1f));
         float clearest = 0f, thickest = 0f;
         for (double t = 0.0; t < 6.0 * 3600.0; t += 60.0)
         {
-            float see = IceWall.See(1, new Vector2(3000f, IceWall.Line), t);
-            Assert.That(see, Is.InRange(IceWall.MistSee - 0.01f, IceWall.MistThinnest + 0.01f));
+            float see = IceMist.See(1, new Vector2(3000f, IceWall.Line), t);
+            Assert.That(see, Is.InRange(IceMist.MistSee - 0.01f, IceMist.MistThinnest + 0.01f));
             clearest = Mathf.Max(clearest, see);
-            thickest = Mathf.Max(thickest, IceWall.Thick(1, 3000f, t));
-            Assert.That(IceWall.See(1, new Vector2(3000f, IceWall.Line - 2000f), t), Is.LessThan(IceWall.See(1, new Vector2(3000f, IceWall.Line - 8000f), t)));
+            thickest = Mathf.Max(thickest, IceMist.Thick(1, 3000f, t));
+            Assert.That(IceMist.See(1, new Vector2(3000f, IceWall.Line - 2000f), t), Is.LessThan(IceMist.See(1, new Vector2(3000f, IceWall.Line - 8000f), t)));
         }
         Assert.That(thickest, Is.GreaterThan(0.8f));
         Assert.That(clearest, Is.GreaterThan(3000f));
-        Assert.That(IceWall.See(1, new Vector2(3000f, IceWall.Line - 2000f), 777.0), Is.EqualTo(IceWall.See(1, new Vector2(3000f + World.Around, IceWall.Line - 2000f), 777.0)).Within(0.5f));
+        Assert.That(IceMist.See(1, new Vector2(3000f, IceWall.Line - 2000f), 777.0), Is.EqualTo(IceMist.See(1, new Vector2(3000f + World.Around, IceWall.Line - 2000f), 777.0)).Within(0.5f));
         Assert.That(IceWall.Near(new Vector2(0f, home)), Is.False);
     }
 
@@ -46,22 +46,22 @@ public class IceWallTests
     public void ItsStripIsWholeAndTheSameEveryRun()
     {
         var p = new List<Vector3>(); var uv = new List<Vector2>(); var look = new List<Vector2>(); var t = new List<int>();
-        IceWall.Strip(1, 500f, p, uv, look, t);
-        Assert.That(p.Count, Is.EqualTo(IceWall.Columns * IceWall.Rows));
+        IceStrip.Strip(1, 500f, p, uv, look, t);
+        Assert.That(p.Count, Is.EqualTo(IceStrip.Columns * IceStrip.Rows));
         Assert.That(look.Count, Is.EqualTo(p.Count));
-        Assert.That(t.Count, Is.EqualTo((IceWall.Columns - 1) * (IceWall.Rows - 1) * 6));
-        Assert.That(IceWall.ColumnX(500f, 0), Is.EqualTo(500f - IceWall.Span));
-        Assert.That(IceWall.ColumnX(500f, IceWall.Columns - 1), Is.EqualTo(500f + IceWall.Span).Within(0.01f));
-        for (int c = 1; c < IceWall.Columns; c++) Assert.That(IceWall.ColumnX(500f, c), Is.GreaterThan(IceWall.ColumnX(500f, c - 1)));
+        Assert.That(t.Count, Is.EqualTo((IceStrip.Columns - 1) * (IceStrip.Rows - 1) * 6));
+        Assert.That(IceStrip.ColumnX(500f, 0), Is.EqualTo(500f - IceStrip.Span));
+        Assert.That(IceStrip.ColumnX(500f, IceStrip.Columns - 1), Is.EqualTo(500f + IceStrip.Span).Within(0.01f));
+        for (int c = 1; c < IceStrip.Columns; c++) Assert.That(IceStrip.ColumnX(500f, c), Is.GreaterThan(IceStrip.ColumnX(500f, c - 1)));
         Assert.That(p[0].y, Is.LessThan(0f));
         float top = float.MinValue;
         foreach (var q in p) top = Mathf.Max(top, q.y);
         Assert.That(top, Is.GreaterThan(IceWall.Lowest));
         var again = new List<Vector3>();
-        IceWall.Strip(1, 500f, again, uv, look, t);
+        IceStrip.Strip(1, 500f, again, uv, look, t);
         Assert.That(again, Is.EqualTo(p));
-        Assert.That(IceWall.StripMiddle(500f + IceWall.MoveBy - 1f, 500f), Is.EqualTo(500f));
-        Assert.That(IceWall.StripMiddle(500f + IceWall.MoveBy + 1f, 500f), Is.Not.EqualTo(500f));
+        Assert.That(IceStrip.StripMiddle(500f + IceWall.MoveBy - 1f, 500f), Is.EqualTo(500f));
+        Assert.That(IceStrip.StripMiddle(500f + IceWall.MoveBy + 1f, 500f), Is.Not.EqualTo(500f));
     }
 
     [Test]
@@ -70,7 +70,7 @@ public class IceWallTests
         int crevasses = 0, deep = 0;
         bool inCrevasse = false;
         float steepest = 0f, before = float.NaN, lowest = float.MaxValue, highest = float.MinValue;
-        for (float x = 0f; x < 3000f; x += IceWall.FineStep)
+        for (float x = 0f; x < 3000f; x += IceStrip.FineStep)
         {
             var piece = IceWall.PieceAt(1, x);
             bool now = piece.recess > 8f;
@@ -94,7 +94,7 @@ public class IceWallTests
     public void ItsTowersStandOutAndShadeTheirNeighboursAndTheFaceUnderThem()
     {
         var towers = new HashSet<int>();
-        for (float x = 0f; x < 1000f; x += IceWall.FineStep) towers.Add(IceWall.TowerAt(1, x));
+        for (float x = 0f; x < 1000f; x += IceStrip.FineStep) towers.Add(IceWall.TowerAt(1, x));
         Assert.That(towers.Count, Is.InRange(25, 70), "towers 10 to 40 m across");
         Assert.That(IceWall.TowerAt(1, 1234f), Is.EqualTo(IceWall.TowerAt(1, 1234f + World.Around)));
         var p = new List<Vector3>();
@@ -102,14 +102,14 @@ public class IceWallTests
         var look = new List<Vector2>();
         var t = new List<int>();
         var shelter = new List<Vector3>();
-        IceWall.Strip(1, 500f, p, uv, look, t);
-        IceWall.Shelter(p, shelter);
+        IceStrip.Strip(1, 500f, p, uv, look, t);
+        IceStrip.Shelter(p, shelter);
         Assert.That(shelter.Count, Is.EqualTo(p.Count));
         int sides = 0, under = 0, open = 0, face = 0;
         for (int i = 0; i < p.Count; i++)
         {
-            int row = i % IceWall.Rows;
-            if (row < 5 || row > IceWall.FaceRowsTop || System.Math.Abs(p[i].x - 500f) > 2000f) continue;
+            int row = i % IceStrip.Rows;
+            if (row < 5 || row > IceStrip.FaceRowsTop || System.Math.Abs(p[i].x - 500f) > 2000f) continue;
             face++;
             var s = shelter[i];
             Assert.That(s.x, Is.InRange(0f, 4f));
@@ -127,26 +127,26 @@ public class IceWallTests
     public void TheBrashLiesOnTheWaterBeforeTheFaceAndTheMistBeforeThat()
     {
         var p = new List<Vector3>(); var uv = new List<Vector2>(); var look = new List<Vector2>(); var t = new List<int>();
-        IceWall.Brash(1, 500f, p, uv, look, t);
-        Assert.That(p.Count % IceWall.BrashVerts, Is.Zero);
-        Assert.That(p.Count / IceWall.BrashVerts, Is.InRange(2000, 3500));
+        IceFoot.Brash(1, 500f, p, uv, look, t);
+        Assert.That(p.Count % IceFoot.BrashVerts, Is.Zero);
+        Assert.That(p.Count / IceFoot.BrashVerts, Is.InRange(2000, 3500));
         int bergy = 0;
-        for (int i = 0; i < look.Count; i += IceWall.BrashVerts) if (look[i].y >= 6f) bergy++;
+        for (int i = 0; i < look.Count; i += IceFoot.BrashVerts) if (look[i].y >= 6f) bergy++;
         Assert.That(bergy, Is.InRange(40, 200), "a few bergy bits of real size");
         foreach (var q in p)
         {
             float face = IceWall.FaceZ(1, q.x);
-            Assert.That(face - q.z, Is.InRange(0f, IceWall.BrashOut + 40f));
+            Assert.That(face - q.z, Is.InRange(0f, IceFoot.BrashOut + 40f));
             Assert.That(q.y, Is.InRange(-12f, 16f));
         }
         var again = new List<Vector3>();
-        IceWall.Brash(1, 500f, again, uv, look, t);
+        IceFoot.Brash(1, 500f, again, uv, look, t);
         Assert.That(again, Is.EqualTo(p));
-        IceWall.Mist(1, 500f, p, uv, t);
-        Assert.That(p.Count, Is.EqualTo(IceWall.MistColumns * IceWall.MistRows * IceWall.MistLayerCount));
+        IceMist.Mist(1, 500f, p, uv, t);
+        Assert.That(p.Count, Is.EqualTo(IceMist.MistColumns * IceMist.MistRows * IceMist.MistLayerCount));
         foreach (var q in p) Assert.That(q.z, Is.LessThan(IceWall.FaceZ(1, q.x)));
         var colours = new List<Color>();
-        IceWall.MistThick(1, 500f, 2700.0, colours);
+        IceMist.MistThick(1, 500f, 2700.0, colours);
         Assert.That(colours.Count, Is.EqualTo(p.Count));
         foreach (var c in colours) Assert.That(c.r, Is.InRange(0f, 1f));
     }
@@ -155,7 +155,7 @@ public class IceWallTests
     public void TheSurgeRunsAlongTheFootWithItsSprayStandingAtTheNotch()
     {
         var p = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
-        IceWall.Surge(1, 500f, p, uv, t);
+        IceFoot.Surge(1, 500f, p, uv, t);
         Assert.That(p.Count % 4, Is.Zero);
         Assert.That(t.Count, Is.EqualTo((p.Count / 4 - 1) * 12));
         for (int i = 0; i < p.Count; i += 4)

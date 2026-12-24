@@ -40,6 +40,8 @@ How it lives, what it costs, and what a builder with Unity does next: `docs/desi
 - **Gotcha:** seat height is the floor's, not the bone's; an idle arm on a low seat goes through it unless the act `KeepsLow`.
 
 - **On a rolling deck** (#1631): a `LiveNow` with `tipped` set stands by that turn and not by its `turn` alone, and `bends` is its back's lean (near bodies only).
+  `mood` and `feels` lay a feeling over the act's own look (near bodies only), `wet` draws them in dark clothes where the drawer has a wet row (`VillagePeople.GetsWet`).
+  An act's `stride`, `stoops` and `leans` are its gait: whoever walks it divides the metres by `stride` too, or the feet slide.
   The crossing's acts are rows of their own (`ActsAboard`, hands `HandsAboard`), in `PersonActs.Of` but not in `All`.
 ## Making way
 
@@ -56,7 +58,9 @@ Behind `-people-make-way`; the study, its film and what a builder does next: `do
 - **Prove a change:** `dotnet test core/Tests.People` (`PeopleMakeWayTests`, `WayBodyTests`), `MakeWayWalksTests` in `core/Tests.Integration.Islands` (500 walks, 30 s);
   `make-way walks 100 caps` lists what went wrong and when, `make-way one caps <seed> <person>` follows one person through it.
 - **Gotcha:** the clock itself walks some people through each other and through a few things; near a player they part, farther off they do not,
-  but in a village with `-village-weather`: there `NoneThrough.Settle` parts them in the day itself (a bend, a wait, a step aside, 0.5 m between any two), all but a child in a lap.
+  but in a village with `-village-weather`: there `NoneThrough.Settle` parts them in the day itself (a bend, a wait, a step aside and back, a seat come to once it is left, 0.5 m between any two), all but a child in a lap.
+  Where the ground is too narrow for that it gives up under half a metre (`Left`, `left`), but where two would touch (`Touches`) it tries again with one of them well sooner or later.
+- **Gotcha:** sliding along a wall can turn a step back toward the player it was held off: `OffThePlayers` has the last word on a step, after `Held`.
 
 ## Across machines
 

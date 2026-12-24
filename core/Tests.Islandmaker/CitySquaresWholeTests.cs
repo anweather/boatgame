@@ -60,7 +60,7 @@ public class CitySquaresWholeTests
                 var line = pts.ToList();
                 if (atStart) line.Reverse();
                 float own = SquareStairs.Back(line, SquareStairs.OwnBack);
-                Assert.LessOrEqual(Mathf.Abs(own - a.top), StreetBeds.MeetMost, $"{a.name} is levelled whole at {a.top:0.0} m, but {s.name} reaches its edge from {own:0.0} m with no stair");
+                Assert.LessOrEqual(Mathf.Abs(own - a.top), StreetBedLaying.MeetMost, $"{a.name} is levelled whole at {a.top:0.0} m, but {s.name} reaches its edge from {own:0.0} m with no stair");
             }
         var said = plan.squareStairs;
         Assert.IsNotNull(said);

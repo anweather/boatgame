@@ -213,25 +213,30 @@ public static class CottageDress
                     if (y + course * 0.5f > top + lift - 0.02f) continue;
                     float high = course * (rough ? 0.55f + 0.6f * U(id, h.seed, 925) : 0.62f + 0.38f * U(id, h.seed, 925));
                     if (y + high < below(Outside(h, side, Mathf.Clamp((from + to) * 0.5f, 0f, length))) - 0.12f) continue;
-                    Cut(s, h, side, holes, from, to, y + (rough ? 0.05f * H(id, h.seed, 933) : 0f), high, row == 0, id, houseTone, length, t, rough);
+                    Cut(s, h, side, holes, from, to, y + (rough ? 0.05f * H(id, h.seed, 933) : 0f), high, row == 0, id, houseTone, rough);
                 }
                 y += course;
                 row++;
             }
-            if (full)
-                foreach (var o in holes)
-                {
-                    float lintel = o.sill + o.high;
-                    Stone(s, h, side, o.at - 0.18f, o.at + o.wide + 0.18f, lintel, 0.2f, 0.06f, 0.4f, 0.75f + 0.2f * houseTone, length, t);
-                    if (!o.IsDoor) Stone(s, h, side, o.at - 0.06f, o.at + o.wide + 0.06f, o.sill - 0.08f, 0.08f, 0.09f, 0.3f, 0.8f, length, t);
-                }
+            Lintels(s, h, full, houseTone, side, holes);
         }
+    }
+
+    static void Lintels(TestGroundScatter s, SettlementBuilding h, bool full, float houseTone, int side, List<KitOpening> holes)
+    {
+        if (full)
+            foreach (var o in holes)
+            {
+                float lintel = o.sill + o.high;
+                Stone(s, h, side, o.at - 0.18f, o.at + o.wide + 0.18f, lintel, 0.2f, 0.06f, 0.4f, 0.75f + 0.2f * houseTone);
+                if (!o.IsDoor) Stone(s, h, side, o.at - 0.06f, o.at + o.wide + 0.06f, o.sill - 0.08f, 0.08f, 0.09f, 0.3f, 0.8f);
+            }
     }
 
     public const float RoughWobble = 9f, RoughTilt = 6f;
 
 
-    static void Cut(TestGroundScatter s, SettlementBuilding h, int side, List<KitOpening> holes, float from, float to, float y, float high, bool foot, int id, float houseTone, float length, float t, bool rough = false)
+    static void Cut(TestGroundScatter s, SettlementBuilding h, int side, List<KitOpening> holes, float from, float to, float y, float high, bool foot, int id, float houseTone, bool rough = false)
     {
         var pieces = new List<(float, float)> { (from, to) };
         foreach (var o in holes)
@@ -250,10 +255,10 @@ public static class CottageDress
         float tone = Mathf.Clamp01(U(id, h.seed * 4 + side, 927) * 0.75f + houseTone);
         float proud = (rough ? 0.03f + 0.1f * U(id, h.seed, 929) : 0.035f + 0.02f * U(id, h.seed, 929)) + (foot ? 0.08f : 0f);
         foreach (var (a, b) in pieces)
-            if (b - a > 0.07f) Stone(s, h, side, a, b, y, high, proud, foot ? 0.34f : rough ? 0.3f : 0.2f, tone, length, t, rough ? RoughWobble : 2.5f, rough ? RoughTilt * H(id, h.seed, 937) : 0f, rough);
+            if (b - a > 0.07f) Stone(s, h, side, a, b, y, high, proud, foot ? 0.34f : rough ? 0.3f : 0.2f, tone, rough ? RoughWobble : 2.5f, rough ? RoughTilt * H(id, h.seed, 937) : 0f, rough);
     }
 
-    static void Stone(TestGroundScatter s, SettlementBuilding h, int side, float from, float to, float y, float high, float proud, float depth, float tone, float length, float t, float wobble = 2.5f, float tilt = 0f, bool dark = false)
+    static void Stone(TestGroundScatter s, SettlementBuilding h, int side, float from, float to, float y, float high, float proud, float depth, float tone, float wobble = 2.5f, float tilt = 0f, bool dark = false)
     {
         float mid = (from + to) * 0.5f;
         float into = depth * 0.5f - proud;

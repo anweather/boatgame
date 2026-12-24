@@ -101,7 +101,7 @@ public static class SaltQuarterTool
                     if (x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1) c = Color.Lerp(C(0.98f, 0.86f, 0.85f), C(0.93f, 0.55f, 0.62f), p.pink / 3f);
                 foreach (var g in SaltGround.Greens)
                     if (x > g.x0 && x < g.x1 && z > g.z0 && z < g.z1) c = C(0.62f, 0.78f, 0.48f);
-                float hill = Vector2.Distance(new Vector2(x, z), SaltGround.Hill) / SaltQuarterWorks.HillReach;
+                float hill = Vector2.Distance(new Vector2(x, z), SaltGround.Hill) / SaltHill.HillReach;
                 if (hill < 1f) c = Color.Lerp(C(1f, 1f, 1f), C(0.78f, 0.78f, 0.84f), Mathf.Repeat(hill * 6f, 1f) * 0.5f);
                 if (pale) c = Color.Lerp(c, C(1f, 1f, 1f), 0.45f);
                 s.pic.Set(i, s.h - 1 - j, c.r, c.g, c.b);
@@ -235,7 +235,7 @@ public static class SaltQuarterTool
                 if (p.lamps.Any(l => Vector2.Distance(new Vector2(l.x, l.z), w.At(s).at) < 9f)) lit++;
         t.Append($"\nOf the main ways, {100f * lit / main:0}% lies within 9 m of a lamp. {p.lamps.Count} street lamps, {p.buildings.Count} buildings, {homes.Count} homes, {p.People} people.\n");
         int seen = 0, spots = 0;
-        var marks = new[] { (at: new Vector2(355.6f, 226f), high: SaltStore.Top + 1.5f), (at: SaltGround.Hill, high: SaltQuarterWorks.HillHigh), (at: SaltGround.Dome, high: 9.5f), (at: new Vector2(234f, 154f), high: 20f) };
+        var marks = new[] { (at: new Vector2(355.6f, 226f), high: SaltStore.Top + 1.5f), (at: SaltGround.Hill, high: SaltHill.HillHigh), (at: SaltGround.Dome, high: 9.5f), (at: new Vector2(234f, 154f), high: 20f) };
         foreach (var w in p.ways)
             for (float s = 1f; s < w.Length; s += 6f, spots++)
             {

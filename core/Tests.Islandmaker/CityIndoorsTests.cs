@@ -90,7 +90,7 @@ public class CityIndoorsTests
     {
         var names = BoneFurniture.All.Select(p => p.name).ToHashSet();
         foreach (var s in CityIndoors.Solid) Assert.That(names.Contains(s), Is.True, s);
-        foreach (var s in new[] { BoneFurniture.Mat, BoneFurniture.Stool, BoneFurniture.Hanging, BoneFurniture.Lamp })
+        foreach (var s in new[] { BoneFurniture.Mat, BoneFurniture.Stool, BoneFurnitureParts.Hanging, BoneFurnitureParts.Lamp })
             Assert.That(CityIndoors.Solid.Contains(s), Is.False, s);
     }
 

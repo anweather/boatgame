@@ -268,11 +268,11 @@ function drawn(o, folder) {
     return {
       draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !lets && !skin.twoSided && material.cull && skin.painting !== 'straw' },
       base: painted?.name ?? 'white',
-      frame: skin.frame ?? -1,
+      frame: skin.frame ?? -1, caster: skin.caster, uncast: skin.uncast,
       wet: skin.look === 'water' || Boolean(still), ground: /^ground \d/.test(skin.look),
       drips: skin.look === 'rim drip',
       lamp: skin.look.endsWith(' glow') && !skin.look.endsWith('fire glow'),
-      globals: { _BaseColor: [...(flame ? own.map((c) => c * Math.max(0.06, 1 - gleam.share)) : gleam ? own.map((c) => c * gleam.body) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchThrough: lets || [0, 0, 0, 0], _ClearCoatMask: skin.porous ?? 0, _ClearCoatSmoothness: skin.shine ?? 0, _Parallax: 0.006 + (skin.lets ?? 0), ...(still ? { _BenchStill: [...still.colour.map(linear), still.deep] } : {}), _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith('fire glow') ? own.map((c) => c * 0.8) : skin.look.endsWith(' glow') ? own.map((c) => c * o.lamps * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
+      globals: { _BaseColor: [...(flame ? own.map((c) => c * Math.max(0.06, 1 - gleam.share)) : gleam ? own.map((c) => c * gleam.body) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchThrough: lets || [0, 0, 0, 0], _ClearCoatMask: skin.porous ?? 0, _ClearCoatSmoothness: skin.shine ?? 0, _DetailNormalMapScale: 1 + (skin.lets ?? 0), ...(still ? { _BenchStill: [...still.colour.map(linear), still.deep] } : {}), _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith('fire glow') ? own.map((c) => c * 0.8) : skin.look.endsWith(' glow') ? own.map((c) => c * o.lamps * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
     };
   }));
   for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', ['straw', 'people'].includes(p.name) ? 'nearest' : 'linear');
@@ -296,6 +296,8 @@ function drawn(o, folder) {
     const bytes = readFileSync(join(folder, 'wetground.bin'));
     seq.texture('wetground', { dims: 2, width: kit.scene.wetGround.size, height: kit.scene.wetGround.size, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4) });
   }
+  const casters = skins.map((all) => all.filter((s) => s.caster));
+  skins.forEach((all, i) => (skins[i] = all.filter((s) => !s.caster)));
   const drips = skins.flat().filter((s) => s.drips);
   skins.forEach((all, i) => (skins[i] = all.filter((s) => !s.drips)));
   const trodden = kit.scene?.trodden;
@@ -339,7 +341,7 @@ function drawn(o, folder) {
       if (made === frame) return;
       if (made === null) seq.lines.push(`depth ${name} ${across} ${across}`);
       made = frame;
-      [...inFrame(skins[i], frame), ...staged[i].slice(kit.scene ? 0 : 1)].forEach((s, k) => seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * o.bias * seen.texel, -0.75 * o.bias * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, wipe: k ? [] : [[name, [0, 0, 0, 0]]], draw: s.draw }));
+      [...inFrame(skins[i], frame).filter((s) => !s.uncast), ...casters[i], ...staged[i].slice(kit.scene ? 0 : 1)].forEach((s, k) => seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * o.bias * seen.texel, -0.75 * o.bias * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, wipe: k ? [] : [[name, [0, 0, 0, 0]]], draw: s.draw }));
     };
     return { name, map: seen.map, cast };
   });
@@ -499,7 +501,7 @@ const usage = `usage, from the repository's root:
        [--high r,g,b --low r,g,b --glow r,g,b (the sky overhead, at its edge, round the sun)] [--clouds share,size,x,z] [--stars much,moon] [--haze metres[,from]] [--mist high,metres (lying low)]
        [--lit 1 (its lamps' light, and what glows)] [--lamps brightness (the flames themselves, with a bloom)] [--shade 0.22 (the least of the sky under a cap)]
        [--in "a building's name" (eye, at and figures in its own frame: x along its front, up from its floor, z back; several, joined by +, stand side by side cut open)] [--cut metres (nothing higher over each floor)]
-       [--indoors fire,lamp,windows,small (how bright each burns in a room: by day 0.9,0,1,0.7; at night 2.4,3.6,0,1)] [--sun-in (the sun on indoor faces, which the game keeps off them)] [--rock degrees (what floats)] [--time seconds (the place at that moment of its own clock, where it moves by itself)] [--hovers (the eye does not ride what moves)] [--thin (the town as it is laid light for play)] [--smoke 1 (how thick its hearths smoke, 0 for none)] [--wind x,z (which way and how hard the smoke is drawn)]
+       [--indoors fire,lamp,windows,small (how bright each burns in a room: by day 0.9,0,1,0.7; at night 2.4,3.6,0,1)] [--sun-in (the sun on indoor faces, which the game keeps off them)] [--rock degrees (what floats)] [--afar (what the place says lies past its own sea)] [--time seconds (the place at that moment of its own clock, where it moves by itself)] [--hovers (the eye does not ride what moves)] [--thin (the town as it is laid light for play)] [--smoke 1 (how thick its hearths smoke, 0 for none)] [--wind x,z (which way and how hard the smoke is drawn)]
        [--skies 48[,gain[,metres[,share]]] (the sky's light by that many shadows: a court, a lane, a doorway as dark as they are; the share of it given to rooms, 0 without, for a white hall; the game has none of it)] [--bounce r,g,b,share (what the ground throws back, and its share where no sky is seen)]
        [--rain now[,x,z] (0 to 1 falling at this moment, and the wind that slants it in m/s)] [--rained seconds,rain[,dry seconds[,sun,wind]] (what it has rained before: WetWeather says how wet all is)] [--clock seconds (the drops' moment)] [--lamp-air 0.05 (soft balls of light round the lamps)] [--wet-lamps 1 (how strong the lamps shine in what is wet)]
        [--storm since[,lasts] (the home village so many seconds from a storm's first gust, before it as -300, and how long it blows)]
@@ -551,8 +553,12 @@ export function sceneOptions(args) {
   if (time) asked.time = time[0];
   const hovers = rest.indexOf('--hovers');
   if (hovers >= 0) asked.hovers = rest.splice(hovers, 1).length;
+  const afar = rest.indexOf('--afar');
+  if (afar >= 0) asked.afar = rest.splice(afar, 1).length;
   const trodden = rest.indexOf('--trodden');
   if (trodden >= 0) asked.trodden = rest.splice(trodden, 1).length;
+  const shade = rest.indexOf('--shade-light');
+  if (shade >= 0) asked.shade = rest.splice(shade, 1).length;
   const thin = rest.indexOf('--thin');
   if (thin >= 0) asked.thin = rest.splice(thin, 1).length;
   if (thin >= 0 && (within || time)) throw new Error(`--thin is a whole town at rest, seen from outside its rooms: not with --in or --time\n${usage}`);

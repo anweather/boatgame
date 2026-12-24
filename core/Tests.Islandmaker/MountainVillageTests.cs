@@ -35,14 +35,14 @@ public class MountainVillageTests
                     Assert.IsFalse(pads[i].rect.Holds(pads[j].rect.centre) || pads[j].rect.Holds(pads[i].rect.centre), $"{pads[i].name} and {pads[j].name} share their wall, no more");
                     continue;
                 }
-                Assert.IsFalse(MountainVillage.Overlap(pads[i].rect, pads[j].rect), $"{pads[i].name} and {pads[j].name} overlap");
+                Assert.IsFalse(VillageShapes.Overlap(pads[i].rect, pads[j].rect), $"{pads[i].name} and {pads[j].name} overlap");
             }
         var bs = MountainVillage.Buildings;
         for (int i = 0; i < bs.Length; i++)
             for (int j = i + 1; j < bs.Length; j++)
             {
                 float gap = bs[i].roof == MountainRoof.LeanTo || bs[j].roof == MountainRoof.LeanTo ? 0f : 1f;
-                Assert.IsFalse(MountainVillage.Overlap(bs[i].footprint, bs[j].footprint, gap), $"{bs[i].name} and {bs[j].name} stand closer than {gap} m");
+                Assert.IsFalse(VillageShapes.Overlap(bs[i].footprint, bs[j].footprint, gap), $"{bs[i].name} and {bs[j].name} stand closer than {gap} m");
             }
     }
 
@@ -149,11 +149,11 @@ public class MountainVillageTests
             var a = (mule.points[i - 1] - mule.points[i - 2]).normalized;
             var b = (mule.points[i] - mule.points[i - 1]).normalized;
             if (Vector2.Dot(a, b) < -0.5f) bends++;
-            float rise = MountainVillage.Smoothed(SettlementGrounds.Mountain, mule.points[i]) - MountainVillage.Smoothed(SettlementGrounds.Mountain, mule.points[i - 1]);
+            float rise = VillageShapes.Smoothed(SettlementGrounds.Mountain, mule.points[i]) - VillageShapes.Smoothed(SettlementGrounds.Mountain, mule.points[i - 1]);
             Assert.LessOrEqual(rise / Vector2.Distance(mule.points[i], mule.points[i - 1]), 0.25f, $"leg {i} climbs at a mule's pace");
         }
         Assert.GreaterOrEqual(bends, 6, "hairpins");
-        Assert.Greater(MountainVillage.Smoothed(SettlementGrounds.Mountain, mule.points[^1]) - MountainVillage.Smoothed(SettlementGrounds.Mountain, mule.points[0]), 25f, "it climbs the slope");
+        Assert.Greater(VillageShapes.Smoothed(SettlementGrounds.Mountain, mule.points[^1]) - VillageShapes.Smoothed(SettlementGrounds.Mountain, mule.points[0]), 25f, "it climbs the slope");
     }
 
     [Test]
@@ -260,7 +260,7 @@ public class MountainVillageTests
         float best = float.MaxValue;
         foreach (var plot in MountainVillage.Plots)
             for (int i = 0; i < plot.boundary.Length; i++)
-                if (plot.edges[i] != MountainEdge.Open) best = Mathf.Min(best, MountainVillage.ToSegment(p, plot.boundary[i], plot.boundary[(i + 1) % plot.boundary.Length]));
+                if (plot.edges[i] != MountainEdge.Open) best = Mathf.Min(best, VillageShapes.ToSegment(p, plot.boundary[i], plot.boundary[(i + 1) % plot.boundary.Length]));
         return best;
     }
 }

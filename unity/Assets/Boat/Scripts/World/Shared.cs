@@ -32,11 +32,13 @@ public interface ISharedWorld
     void SongText(string text);
     void NewHomeText(string text);
     void AboardText(string text);
+    void RuinText(string text);
     void Patches(byte[] message);
     void PatchesAsk();
     void PatchDeed(int deed, Vector3 local, float reach);
     void ThingPatches(string thing, byte[] message);
     void ThingPatchesAsk(string thing);
+    void ThingDeed(string thing, int deed, Vector3 local);
     void Chance(int kind, long place, double began, double settles, double quietUntil, int bitesHarmless);
     void LineState(string boat, bool trailed, bool baited, bool hooked);
     void HaulLine(string boat);
@@ -58,6 +60,8 @@ public interface ISharedWorld
     void TradeDeed(string deed);
     void WhaleTurned(long group, double begins, Vector3 wayAndSide, float draught, double seen, Vector2 at, Vector2 going);
     void WhaleStruck(long group, double at);
+    void ShoresText(string text);
+    void ShoreDeed(int thing, string boat, Vector3 at);
 }
 
 public interface ISharedDoors
@@ -101,11 +105,13 @@ public sealed class Alone : ISharedWorld
     public void SongText(string text) { }
     public void NewHomeText(string text) { }
     public void AboardText(string text) { }
+    public void RuinText(string text) { }
     public void Patches(byte[] message) { }
     public void PatchesAsk() { }
     public void PatchDeed(int deed, Vector3 local, float reach) { }
     public void ThingPatches(string thing, byte[] message) { }
     public void ThingPatchesAsk(string thing) { }
+    public void ThingDeed(string thing, int deed, Vector3 local) { }
     public void Chance(int kind, long place, double began, double settles, double quietUntil, int bitesHarmless) { }
     public void LineState(string boat, bool trailed, bool baited, bool hooked) { }
     public void HaulLine(string boat) { }
@@ -127,6 +133,8 @@ public sealed class Alone : ISharedWorld
     public void TradeDeed(string deed) { }
     public void WhaleTurned(long group, double begins, Vector3 wayAndSide, float draught, double seen, Vector2 at, Vector2 going) { }
     public void WhaleStruck(long group, double at) { }
+    public void ShoresText(string text) { }
+    public void ShoreDeed(int thing, string boat, Vector3 at) { }
 }
 
 public static class Shared
@@ -181,6 +189,8 @@ public static class Shared
     public static System.Action<int, string> TradeAsked;
     public static System.Action<long, double, Vector3, float, (double world, Vector2 at, Vector2 going)> WhaleTurnedTold;
     public static System.Action<long, double> WhaleStruckTold;
+    public static System.Action<string> ShoresTold;
+    public static System.Action<int, string, Vector3> ShoreDone;
     public static System.Func<long> IslandsHere;
     public static System.Action<long> IslandsFollow;
     public static System.Action<double, Vector2[], System.Action> LeapTogether;

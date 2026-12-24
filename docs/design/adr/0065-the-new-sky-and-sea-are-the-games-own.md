@@ -4,9 +4,9 @@
 the lighter clouds on weaker machines?": "Yea do that"). What it left off, D66 turned on the same evening: the combed high clouds drawn anew, the beach, the slow sun and every other new part.
 
 - **Decision:**
-  - **Fifteen looks of the sky and the sea are drawn with no switch,** each at the strength it was judged at on its sheet
+  - **Sixteen looks of the sky and the sea are drawn with no switch,** each at the strength it was judged at on its sheet
     (`AllLooks`):
-    - the clouds: fluffier heaps, golden and rimmed in a low sun, a sea of cloud seen from above;
+    - the clouds: fluffier heaps, golden and rimmed in a low sun, a sea of cloud seen from above, high wisps combed by the wind;
     - the sky: the blue kept in a sunset, the afterglow, a moonlit night in ink-blue and silver, fog with light and drifts in it;
     - the land: shade as dark as real shade, the evening's light, light coming through a leaf;
     - the sea: blue and seen into, foam torn from the waves, its own light at night, and the water under its surface clear and lit.
@@ -21,8 +21,10 @@ the lighter clouds on weaker machines?": "Yea do that"). What it left off, D66 t
     "Picture size" is over it. Words and the menu stay at the screen's size.
   - **A way back:** `-not all-looks` gives the sky and the sea of before, `-not` and a look's name leaves that one out. It is for
     the tools and for a machine that chokes, and is no setting in the menu.
-  - **Not with them:** the high clouds combed by the wind (`-cirrus-combed`), whose wisps look like shuttlecocks in play and are
-    being made again (#1491); the beach (`-beach`), the slow sun (`-slow-sun`) and every other part of `-all-new` stay behind their
+  - **The high clouds combed by the wind** (`-cirrus-combed`) came with them the same evening, made anew (#1518): the user looked at
+    the redone wisps on 2026-12-23 and said yes. Fine curved threads in loose bands, brought by the weather about a day before a
+    front, none on a fair day; and under a closed sky the sea is slate, for everybody.
+  - **Not with them:** the beach (`-beach`), the slow sun (`-slow-sun`) and every other part of `-all-new` stay behind their
     switches until the user is asked about each.
 - **Why:** the looks were each judged against the user's own reference pictures and taken together on the sheets of
   `docs/research/looks/all-looks/`. What held them back was their cost, and the light clouds take that away. A frame on a Mac M2 Pro

@@ -238,8 +238,8 @@ public static class PlanExport
         sb.Append($"    \"lane\": {{ \"rank\": \"lane\", \"width\": {F(r.HalfOf(RoadRank.Lane) * 2f)}, \"grade\": {F(CityLayouts.GradeOf(RoadRank.Lane))} }}\n  }},\n");
         sb.Append($"  \"walkable\": {F(HillPath.Walkable)},\n  \"streetSteepest\": {F(CityLayouts.GradeOf(RoadRank.Lane))},\n  \"cliff\": {F(CityPlans.CliffSlope)},\n  \"cut\": {F(WayFinder.MostCut)},\n  \"fill\": {F(WayFinder.MostFill)},\n");
         sb.Append($"  \"stair\": {{ \"riser\": {F(TerraceStairFit.Riser)}, \"tread\": {F(TerraceStairFit.Tread)}, \"pitch\": {pitch.ToString("0.####", CultureInfo.InvariantCulture)}, \"wide\": {F(TerraceStairFit.Wide)}, \"mostSteps\": {TerraceStairFit.MostSteps}, \"flightRise\": {F(TerraceStairFit.MostSteps * TerraceStairFit.Riser)}, \"footOffMost\": {F(TerraceStairFit.FootOffMost)} }},\n");
-        sb.Append($"  \"squares\": {{ \"market\": {F(plan.marketRadius)}, \"placeMost\": {F(CityPlaces.MostRadius)}, \"jointMost\": {F(CityJoins.JointMost)}, \"gateYard\": {F(CityPlaces.GateYard)} }},\n");
-        sb.Append($"  \"terrace\": {F(r.terrace)},\n  \"streetLowest\": {F(CityPlans.StreetLowest)},\n  \"plot\": {{ \"front\": {F(CityLayouts.PlotFront)}, \"deep\": {F(CityLayouts.PlotDeep)} }}\n}}\n");
+        sb.Append($"  \"squares\": {{ \"market\": {F(plan.marketRadius)}, \"placeMost\": {F(CityMeetings.MostRadius)}, \"jointMost\": {F(CityJoins.JointMost)}, \"gateYard\": {F(CityPlaces.GateYard)} }},\n");
+        sb.Append($"  \"terrace\": {F(r.terrace)},\n  \"streetLowest\": {F(CityPlans.StreetLowest)},\n  \"plot\": {{ \"front\": {F(CityHousing.PlotFront)}, \"deep\": {F(CityPatterns.PlotDeep)} }}\n}}\n");
         return sb.ToString();
     }
 }

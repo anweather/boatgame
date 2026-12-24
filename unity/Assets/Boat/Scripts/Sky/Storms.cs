@@ -117,6 +117,15 @@ public static class Storms
                     into[2] = now.disc.mid;
                     into[3] = now.disc.towers;
                 };
+            if (s.home.on && s.home.disc.storm * Rain((s.home.disc.at - place).magnitude, s.home.disc.size) >= WeatherAhead.StormOverhead)
+                return (at, into) =>
+                {
+                    var disc = StormsAtHome.At(seed, pace.Weather(at), pace, place).disc;
+                    into[0] = disc.cirrus;
+                    into[1] = disc.high;
+                    into[2] = disc.mid;
+                    into[3] = disc.towers;
+                };
             if (!Strongest(place, s, out long i, out long j)) return null;
             return (at, into) =>
             {
@@ -630,7 +639,7 @@ public static class Storms
         public double overheadAt;
         public float size, over, speed, guard, homeShare;
         public LaneRule lane;
-        public bool ruin;
+        public bool ruin, atHome;
         public double swellAt;
     }
 
@@ -644,6 +653,7 @@ public static class Storms
     {
         into.Clear();
         if (RuiningStorm.Raised(seed, weather, pace, around, before, after, out var ruin)) into.Add(ruin);
+        if (StormsAtHome.Raised(seed, weather, pace, around, before, after, out var home)) into.Add(home);
         double clock = Clock(weather, pace), quiet = QuietSeconds(pace);
         var n = new Numbers(pace);
         var seasAt = SeasMiddle(seed, pace);
@@ -740,6 +750,7 @@ public static class Storms
     {
         if (s.line != null) StormLine.Add(xz, s, ref l, ref sized, ref sizes);
         if (s.ruin.on) RuiningStorm.Add(xz, s.ruin, ref l, ref sized, ref sizes);
+        if (s.home.on) AddDisc(xz, s.home.disc, ref l, ref sized, ref sizes);
         if (!Cell(xz, s, out long ci, out long cj)) return;
         Spreads(xz, s, ci, cj, ref l);
         long b0 = System.Math.Max(cj - Around, 0), b1 = System.Math.Min(cj + Around, s.siteNj - 1), a0 = System.Math.Max(ci - Around, 0), a1 = System.Math.Min(ci + Around, s.siteNi - 1);
@@ -800,6 +811,7 @@ public static class Storms
     {
         float storm = s.line != null ? StormLine.StormAt(xz, s) : 0f;
         if (s.ruin.on) storm = Mathf.Max(storm, RuiningStorm.StormAt(xz, s.ruin));
+        if (s.home.on) storm = Mathf.Max(storm, Rain((s.home.disc.at - xz).magnitude, s.home.disc.size) * s.home.disc.storm);
         if (!Cell(xz, s, out long ci, out long cj)) return storm;
         long b0 = System.Math.Max(cj - Around, 0), b1 = System.Math.Min(cj + Around, s.siteNj - 1), a0 = System.Math.Max(ci - Around, 0), a1 = System.Math.Min(ci + Around, s.siteNi - 1);
         for (long b = b0; b <= b1; b++)
@@ -861,6 +873,7 @@ public static class Storms
     public static void Flashing(WeatherCells.Systems s, System.Collections.Generic.List<Disc> into)
     {
         into.Clear();
+        if (s.home.on && s.home.disc.flash > 0f) into.Add(s.home.disc);
         for (int i = 0; s.sites != null && i < Count(s); i++)
         {
             if (s.sites[i].flash > 0f) into.Add(s.sites[i].Own);

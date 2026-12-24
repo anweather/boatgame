@@ -1,0 +1,20 @@
+{
+ "seed": 1813,
+ "feet": {"under": ["sand", "moss", "boards"], "sandUnder": 2.4},
+ "clips": {
+  "shore": {"kbps": 48},
+  "harp": {"kbps": 56},
+  "blow": {"takes": 1, "kbps": 48},
+  "tern": {"takes": 6, "kbps": 48},
+  "grass": {"kbps": 40},
+  "wind": {"kbps": 40}
+ },
+ "sounds": [
+  {"name": "the sea on the bone sand", "clip": "shore", "line": [[1296, 0.2, 628], [1310, 0.2, 650], [1326, 0.2, 676], [1337, 0.2, 700], [1339, 0.2, 730]], "near": 4, "far": 90, "level": 0.36},
+  {"name": "gut strings between two ribs", "clip": "harp", "at": [[1228.6, 12.3, 708.8]], "near": 4.5, "far": 75, "steep": 0.9, "level": 0.36},
+  {"name": "a whale's breath", "clip": "blow", "at": [[1352, 1, 622]], "every": 48, "loose": 0, "near": 26, "far": 420, "steep": 0.8, "level": 0.85, "pitch": [0.9, 1]},
+  {"name": "terns over the strand", "clip": "tern", "at": [[1334, 6, 690], [1312, 8, 646], [1322, 7, 722]], "every": 11, "loose": 0.9, "near": 8, "far": 130, "level": 0.32, "hours": [[5, 0.2], [6, 0.9], [18, 0.7], [19.5, 0.1]], "pitch": [0.92, 1.12]},
+  {"name": "wind in the bone grass", "clip": "grass", "place": "round", "wind": true, "level": 0.09},
+  {"name": "wind over the rise", "clip": "wind", "at": [[1126, 30, 750], [1190, 22, 710]], "near": 16, "far": 150, "wind": true, "level": 0.2}
+ ]
+}

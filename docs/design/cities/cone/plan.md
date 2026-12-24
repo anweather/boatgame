@@ -46,7 +46,7 @@ line. A terrace may end at a cliff by design (a dead end over 120 m only there).
 
 ## Its streets as one network (C35)
 
-Describes: `CityLayouts.Rungs`, `Knit` and `NameAll`, `CityNetwork`, and the `streets` tool's table in
+Describes: `CityKnits.Rungs`, `Knit`, `CityWords.NameAll`, `CityNetwork`, and the `streets` tool's table in
 `docs/design/studies/cities-C30/streets.md`.
 
 Niras's streets are one network; before C35 it was 2 pieces of streets that no street joined to the rest (26 homes on them). The plan joins any piece left apart to the rest by a

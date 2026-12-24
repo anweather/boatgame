@@ -69,8 +69,11 @@ public static class Program
 
     static MadePlace Handed(string key)
     {
+        TrailsToViews.On |= Environment.GetEnvironmentVariable("BENCH_TRAILS") == "1";
+        if (key.StartsWith(TrailScene.Prefix) && PlaceList.Find(key) == null) return TrailScene.Of(key);
         if (PlaceList.Find(key) == null) IslandHomesHanded.Fill();
         if (PlaceList.Find(key) == null) HomeIslandGround.Fill();
+        if (PlaceList.Find(key) == null) NearIsleGround.Fill();
         return PlaceList.Find(key);
     }
 
@@ -80,10 +83,13 @@ public static class Program
         (eye, at) = (ship.Rides(eye), ship.Rides(at));
         float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
         Directory.CreateDirectory(folder);
+        var halves = ShipMesh.HullHalves(ShipPlan.Lines, out float most);
+        File.WriteAllBytes(Path.Combine(folder, "halves.f32"), halves.SelectMany(BitConverter.GetBytes).ToArray());
         Write(folder, ship.Built.Select((m, i) => new Thing { what = $"part {i}", mesh = m, door = "" }).ToList(), ship, new
         {
             eye = A(eye), at = A(at), water = ShipPlan.Waterline, lo = A(ship.Lo), hi = A(ship.Hi), canopies = Array.Empty<float[]>(), smokes = Array.Empty<float[]>(), rooms = Array.Empty<object>(),
             lamps = LampsOf(ship.Lamps.Select(l => (l.at, l.size, l.look, 1f))), row = false, cut = false,
+            hull = new { wide = ShipMesh.HullAlong, high = ShipMesh.HullUp, most, size = new[] { ShipPlan.Lines.length, ShipMesh.HullBottom(ShipPlan.Lines), ShipMesh.HullTop(ShipPlan.Lines), 1f } },
         }, ShipScene.Glows);
         Console.WriteLine(ship.Said);
         return 0;
@@ -115,9 +121,24 @@ public static class Program
         return 0;
     }
 
+    static int Slipped(string folder, string key, Vector3 eye, Vector3 at, float? time)
+    {
+        var slip = new SlipScene(key, eye, at, time);
+        float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
+        Directory.CreateDirectory(folder);
+        Write(folder, slip.Built.Select((m, i) => new Thing { what = $"part {i}", mesh = m, door = "" }).ToList(), slip, new
+        {
+            eye = A(slip.Eye), at = A(slip.At), water = 0f, lo = A(slip.Lo), hi = A(slip.Hi), canopies = Array.Empty<float[]>(), smokes = Array.Empty<float[]>(), rooms = Array.Empty<object>(),
+            lamps = LampsOf(slip.Lamps.Select(l => (l.at, l.size, l.look, 1f))), row = false, cut = false,
+        }, ShipScene.Glows);
+        Console.WriteLine(slip.Said);
+        return 0;
+    }
+
     static int Scened(string folder, string key, string[] said)
     {
         var set = said.Where(v => v.Contains('=')).Select(v => v.Split('=', 2)).ToLookup(v => v[0], v => v[1]);
+        if (SlipScene.Has(key)) return Slipped(folder, key, Point(set["eye"].First()), Point(set["at"].First()), set["time"].FirstOrDefault() is { } since ? Number(since) : null);
         if (ShipScene.Has(key)) return Shipped(folder, key, Point(set["eye"].First()), Point(set["at"].First()), set["hour"].FirstOrDefault() is { } clock ? Number(clock) : 12f, set["film"].FirstOrDefault()?.Split(',').Select(Number).ToArray() is { } many ? Enumerable.Range(0, (int)many[0]).Select(i => many[2] + i / many[1]).ToArray() : new[] { set["time"].FirstOrDefault() is { } when ? Number(when) : 0f });
         var newVillage = key.StartsWith(NewVillageScene.Prefix) ? NewVillageScene.Of(key) : null;
         if (newVillage == null && Handed(key) == null)
@@ -150,6 +171,8 @@ public static class Program
             ask.lived = FolkLaid.Lived(ask.hour, ask.storm, weather);
         ask.hovers = set["hovers"].Any();
         ask.thin = set["thin"].Any();
+        ask.afar = set["afar"].Any();
+        ask.shade = set["shade"].Any();
         ask.trodden = set["trodden"].Any();
         ask.trade = set["trade"].FirstOrDefault();
         ask.figures.AddRange(set["figure"].Select(Figure));
@@ -165,7 +188,7 @@ public static class Program
             lamps = LampsOf(scene.lamps), smokes = scene.smokes.Select(k => new[] { k.at.x, k.at.y, k.at.z, k.size }).ToArray(), row = scene.Row, cut = !float.IsNaN(ask.cut), column = scene.Column is { } m ? new[] { m.at.x, m.at.y, m.at.z, m.reach, m.rise, m.lean, m.pale, m.fire } : null, wetGround = scene.wet == null ? null : new { from = new[] { scene.wet.from.x, scene.wet.from.y }, across = scene.wet.Across, scene.wet.size },
             rooms = scene.storeys.GroupBy(r => r.building).Select(b => (storeys: b.ToList(), far: b.Min(r => Vector3.Distance(r.world((r.room.lo + r.room.hi) * 0.5f), eye)))).Where(b => scene.Row || b.far < LitTo).OrderBy(b => ask.rooms.Length > 0 && b.storeys[0].building == 1 ? -1f : b.far).SelectMany(b => b.storeys).Take(Rooms).Select(r => RoomSaid(r.room, r.world, r.turn)).ToArray(),
             gleams = scene.Gleams, trodden = scene.trodden == null ? null : TroddenSaid(folder, scene),
-        }, scene.Shines, ask.thin);
+        }, scene.Shines, ask.thin && Environment.GetEnvironmentVariable("BENCH_SHEET") == "1");
         return 0;
     }
 
@@ -267,6 +290,8 @@ public static class Program
         return look == CityLooks.Lining || KitMesh.IsSheltered(look) ? OnDefault | Sheltered : OnDefault;
     }
 
+    static KitPainting PaintedAs(KitMesh.Skin k) => KitPaintings.Of(k.look) ?? (k.Painted ? KitGrain.Of(k.look) : null);
+
     static Vector2 Metred(Vector3 p, Vector3 n)
     {
         var along = new Vector3(-n.z, 0f, n.x);
@@ -284,8 +309,9 @@ public static class Program
         using var vertices = new BinaryWriter(File.Create(Path.Combine(folder, "vertices.bin")));
         using var triangles = new BinaryWriter(File.Create(Path.Combine(folder, "triangles.bin")));
         int vertexAt = 0, indexAt = 0;
-        var sheet = sheeted ? new KitSheet(things.SelectMany(t => t.mesh.skins).Select(k => k.look).Where(l => KitPaintings.Of(l) != null)) : null;
+        var sheet = sheeted ? new KitSheet(things.SelectMany(t => t.mesh.skins).Where(k => PaintedAs(k) != null).Select(k => k.look)) : null;
         var said = new List<object>();
+        var laidOn = new SortedDictionary<string, KitPainting>(StringComparer.Ordinal);
         foreach (var t in things)
         {
             var lo = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
@@ -303,20 +329,23 @@ public static class Program
                 }
                 foreach (int i in tri) triangles.Write(i + vertexAt);
                 var stuff = KitWetLooks.Of(look == "the thatch" ? CityLooks.Thatch : look);
-                skins.Add(new { look, stuff.porous, stuff.shine, painting, paint, colour = new[] { colour.r, colour.g, colour.b }, layers, lets = KitLeaves.Lets(look), first = indexAt, count = tri.Count });
+                skins.Add(new { look, stuff.porous, stuff.shine, painting, paint, colour = new[] { colour.r, colour.g, colour.b }, layers, uncast = scene is Scene { ask: { shade: true } } && t.what == "near", lets = KitLeaves.Lets(look), first = indexAt, count = tri.Count });
                 vertexAt += v.Count;
                 indexAt += tri.Count;
             }
-            foreach (var k in t.mesh.skins)
+            foreach (var whole in t.mesh.skins)
             {
-                if (sheet != null && KitPaintings.Of(k.look) != null)
+                var k = sheeted ? whole : KitGrain.Laid(whole);
+                var painted = PaintedAs(k);
+                if (painted != null) laidOn[painted.name] = painted;
+                if (sheet != null && painted != null)
                 {
                     var laid = sheet.Laid(new[] { k });
                     Skin(k.look, "sheet", KitMesh.PaintOf(k.look), Color.white, LayersOf(k.look), laid.vertices, laid.normals, laid.triangles, i => laid.uvs[i]);
                     continue;
                 }
                 bool plait = KitMesh.Outdoors(k.look) is CityLooks.Plait or CityLooks.OldPlait, missing = k.look == CityLooks.Missing;
-                Skin(k.look, plait ? "plait" : missing ? "checker" : KitPaintings.Of(k.look)?.name ?? "", KitMesh.PaintOf(k.look), KitMesh.ColourOf(KitMesh.Outdoors(k.look)), LayersOf(k.look), k.vertices, k.normals, k.triangles,
+                Skin(k.look, plait ? "plait" : missing ? "checker" : painted?.name ?? "", KitMesh.PaintOf(k.look), painted?.Mean ?? KitMesh.ColourOf(KitMesh.Outdoors(k.look)), LayersOf(k.look), k.vertices, k.normals, k.triangles,
                     i => plait ? Metred(k.vertices[i], k.normals[i]) : missing ? Checked(k.vertices[i], k.normals[i]) : k.UvOf(i));
             }
             var straw = t.mesh.thatch;
@@ -326,6 +355,28 @@ public static class Program
         if (scene != null)
         {
             var skins = new List<object>();
+            if (scene is Scene { ask: { shade: true } } shaded)
+            {
+                var shade = new ShadeCells(things[0].mesh.skins.Where(k => k.triangles.Count > 0).Select(k => new ShadeCells.Skin(k.vertices, k.triangles, k.look.EndsWith(KitMesh.Indoors))).ToList());
+                var from = shaded.Seen(shaded.ask.eye);
+                int before = indexAt;
+                foreach (bool sheets in new[] { false, true })
+                {
+                    int first = indexAt;
+                    foreach (var cell in shade.cells)
+                    {
+                        var shape = cell.shapes[ShadeCells.LevelAt(cell.Away(from), 0)];
+                        for (int i = 0; i < shape.at.Length; i++)
+                            foreach (float f in new[] { shape.at[i].x, shape.at[i].y, shape.at[i].z, shape.ways[i].x, shape.ways[i].y, shape.ways[i].z, 0f, 0f }) vertices.Write(f);
+                        var own = sheets ? shape.sheets : shape.tris;
+                        foreach (int i in own) triangles.Write(i + vertexAt);
+                        vertexAt += shape.at.Length;
+                        indexAt += own.Length;
+                    }
+                    if (indexAt > first) skins.Add(new { look = "what throws the shade", caster = true, painting = "none", paint = "", colour = new[] { 1f, 1f, 1f }, layers = OnDefault, first, count = indexAt - first, smoothness = 0f, twoSided = !sheets });
+                }
+                Console.Error.WriteLine($"the village's shade: {things[0].mesh.Triangles} triangles whole, {(indexAt - before) / 3} as the game lays it for this eye");
+            }
             foreach (var p in scene.Plains)
             {
                 for (int i = 0; i < p.vertices.Count; i++)
@@ -350,8 +401,7 @@ public static class Program
         Painted("plait", Paint.Plait());
         Painted("checker", Paint.Checker());
         if (sheet != null) Pixels("sheet", KitSheet.Width, sheet.height, sheet.Pixels());
-        else foreach (string look in KitPaintings.Looks.Where(l => things.Any(t => t.mesh.skins.Any(k => KitMesh.Outdoors(k.look) == l && k.vertices.Count > 0))))
-            if (KitPaintings.Of(look) is { } p) Pixels(p.name, p.width, p.height, p.Pixels());
+        else foreach (var p in laidOn.Values) Pixels(p.name, p.width, p.height, p.Pixels());
         Pixels("straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, Enumerable.Range(0, GabledThatch.StrawColumns * GabledThatch.StrawRows).Select(i => Straw.Colour(i % GabledThatch.StrawColumns, i / GabledThatch.StrawColumns)).ToArray());
         if (scene != null)
             foreach (var p in scene.Plains.Where(p => p.painted != null).Select(p => p.painted).Distinct()) Pixels(p.name, p.size, p.size, p.pixels);

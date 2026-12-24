@@ -147,7 +147,7 @@ public class CityIslandsTests
         Assert.AreEqual(h.land, sum, Hinterland.Step * Hinterland.Step, "every land cell has one use");
         foreach (var a in h.areas)
             if (a.Key != HinterlandUse.City && a.Key != HinterlandUse.Wild) Assert.Greater(h.shares.Of(a.Key), 0f, $"{a.Key} is not the bone city's on {shape.recipe.biome.id}");
-        if (!Hinterland.Farmed(shape.recipe.biome)) Assert.AreEqual(0f, h.AreaOf(HinterlandUse.Farmland));
+        if (!HinterlandShares.Farmed(shape.recipe.biome)) Assert.AreEqual(0f, h.AreaOf(HinterlandUse.Farmland));
         foreach (var use in h.shares.shares.Keys) Assert.AreEqual(h.shares.Of(use), h.AreaOf(use) / h.Hinter, 0.03f, $"{use}'s share");
         Assert.GreaterOrEqual(h.Count(HinterlandPlaceKind.Village), 1);
         Assert.GreaterOrEqual(h.Count(HinterlandPlaceKind.Farmstead), 1);
@@ -198,7 +198,7 @@ public class CityIslandsTests
                 }
             }
         TestContext.Out?.WriteLine($"seed {city.seed} {sites.city.name}: {shape.fields.Count} field patches; farmland cells {farmland}, as fields {fielded}; garden cells {gardens}, drawn as beds {drawn}; pasture cells {pasture}, rye pasture {rye}");
-        if (Hinterland.Farmed(shape.recipe.biome)) Assert.GreaterOrEqual(fielded, farmland * FieldsLeast, "the farmland is fields, whole plots");
+        if (HinterlandShares.Farmed(shape.recipe.biome)) Assert.GreaterOrEqual(fielded, farmland * FieldsLeast, "the farmland is fields, whole plots");
         else Assert.AreEqual(0, shape.fields.Count);
         Assert.GreaterOrEqual(drawn, gardens * BedsLeast, "the gardens are drawn as beds, whole holdings");
         if (green) Assert.AreEqual(0, rye, "the pasture is the biome's grass where it is green");
@@ -232,7 +232,7 @@ public class CityIslandsTests
             for (int i = 0; i < h.cells * 4; i++)
                 if (h.WholeGarden(h.origin + new Vector2(i, j) * (Hinterland.Step / 4f), shape.recipe.seed, out _)) beds++;
         TestContext.Out?.WriteLine($"seed {seed}: {h.plots.Count} whole field plots in {shape.fields.Count} patch, {beds} points in whole garden holdings (2 m apart)");
-        if (Hinterland.Farmed(shape.recipe.biome)) Assert.Greater(h.plots.Count, 0);
+        if (HinterlandShares.Farmed(shape.recipe.biome)) Assert.Greater(h.plots.Count, 0);
         Assert.Greater(beds, 0);
     }
 

@@ -40,7 +40,7 @@ or left at zero, and `draw` names every global left at zero. For a fair day thos
 ```sh
 apt-get install -y mesa-vulkan-drivers libvulkan-dev
 mkdir -p /opt/vksdk && curl -sS https://sdk.lunarg.com/sdk/download/1.4.370.0/linux/vulkan-sdk.tar.xz | tar -xJ -C /opt/vksdk \
-  --wildcards '*/x86_64/bin/dxc*' '*/x86_64/lib/libdxcompiler*' '*/x86_64/bin/spirv-*'
+  --wildcards '*/x86_64/bin/dxc*' '*/x86_64/lib/libdxcompiler*' '*/x86_64/bin/spirv-cross'
 # and .NET 8 (dotnet-install.sh --channel 8.0) on the PATH or in /opt/dotnet
 ```
 
@@ -65,14 +65,15 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 - With `_CloudSea` set and the eye over the clouds' base, the kept clouds are laid over the picture under the horizon too (`over.hlsl`, standing in for
   `CloudPass.shader`'s Over pass, with no depth). `--mask` writes `<out>.mask.png`, how much of each pixel the clouds hide. Several can draw at once, the
   first time too: what they share (the inputs, the plain code, the shaders by what is in them) is made by one, whole, while the others wait. `--run <name>` keeps the run's folder.
+- `--weather storm=14@90:0.7:0.3:1`: a storm's distance, bearing and size, then how hard it rains and how far its towers stand (1 and 1 unsaid): `0:0.4` one building, `0.3:1` one dying. Say a western bearing as 270: -90 is kept under the same name as 90.
 - `--looks` is `all` of itself, as the game draws them (D65); `none` is the sky of before (`-not all-looks`), or a few by name: `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow,moon-silver,fog-drifts` (the sea bench adds its own four): the looks turned on by the game's own plain code (`CloudGold.Shown` and the like, for the true sun of the picture), with the ceilings the fluff asks for, in place of a `--set` for each.
-- With `cloud-fluff` on and the eye within 9 km of the forest island (`skyinputs.dll forest 0` prints where its top is), its peak's soft cap is drawn too (`PeakCap.shader`, put on the screen by `cap.hlsl`), with no peak under it and no overcast's shade on it.
-  like, for the sun of the picture), with the ceilings the fluff asks for, in place of a `--set` for each.
+- With `cloud-fluff` on and the eye within 20 km of the home island (within 3 km of the forest island, that one; `skyinputs.dll forest 0` prints where its top is), its peak's cloud is drawn too (`PeakCap.shader`, put on the screen by `cap.hlsl`), over the bare island in one plain colour from the game's own heights, which hides it as the depth test does. `node cap-views.mjs <folder> --sheet a.jpg [--only 5km-sunset,1km-grey]` draws it from the dock, the beach, 1, 5 and 15 km in every light, four at once. After a change to plain code under `unity/`, delete `build/skyinputs` and `build/inputs`.
+- `--many-stars` draws the stars and the evening star of `-many-stars` (`sea-bench` takes it too). `SKY_BENCH_STARS=<file>` draws other stars by the same brush, a line each: x y z magnitude r g b phase (a real catalogue, say; never in the repository); `SKY_BENCH_STARS=no-groups` leaves the steering groups out.
 - `--month 0.03` (0 a full moon to 1 the next) holds the month; without it the moon is where the world's days put it. The moon and its light, the small moon, the stars and the night's glow are set as `Sky.NightSky` does.
 - The camera can move: `--turned <degrees>` and `--tipped <degrees>` are a turn or a tip made in the last frame (what has just come into view has no picture
   before it); `--turns`, `--tips` (degrees a second) and `--flies x,y,z` (metres a second) move it through the last frames at 60 a second, and
   `--film <n>` keeps those n frames as `<out>-000.png` on. The sky's inputs stay the first place's.
-- `--count` draws no picture: one frame's trace, and for each of its rays the steps of the march, how many of them looked at the cloud's density, and the texture reads (`countedMarch` and `countedTrace` in `lib.mjs` put the counters into a copy of the shader), as JSON: mean, 99th percentile and worst. `waits` (#1647, `waits.mjs`) is how often the ray stands still for reads it has asked for, from the shader as compiled: reads that do not hang on one another go out together and cost one wait, one that needs another's answer or lies behind a branch or a loop's next turn costs one more. With `--direct` it counts the skybox's own march, the reflection's.
+- `--count` draws no picture: one frame's trace, and for each of its rays the steps of the march, how many of them looked at the cloud's density, and the texture reads (`countedMarch` and `countedTrace` in `lib.mjs` put the counters into a copy of the shader), as JSON: mean, 99th percentile and worst.
 - `--line` draws no picture: the far haze's ring (`CloudPass.shader`'s Line pass), the colour of its 256 bearings as JSON, their marches averaged as `FarHaze` does. Every picture draws that ring first and hazes by it, as the game does; `--flat-haze` hazes by the air's mean colour alone.
 - `--light` draws the clouds as `CloudsLight.cs` asks (`-clouds-light`); give it `--frames 128`, it gathers slower. `light.mjs take <folder> -- --light --frames 128` does so for every view.
 - `--light` marches several places of a ray at once, as the game does under the clouds with every look (`CloudsTogether.hlsl`); `--steps 56` its shorter steps, `--one-by-one` puts the old march back, `--together` gives the full clouds the new one.

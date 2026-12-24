@@ -34,7 +34,7 @@ public class CityKindsTests
             Assert.AreEqual(theme.kit, k.kit, k.id + " kit");
             Assert.AreEqual(CityKinds.GroundOf(theme), k.ground, k.id + " ground");
             Assert.IsNotNull(CityKinds.Hinterland(k), k.id + " hinterland");
-            Assert.AreSame(Hinterland.SharesOf(theme.id), CityKinds.Hinterland(k), k.id + " hinterland");
+            Assert.AreSame(HinterlandShares.SharesOf(theme.id), CityKinds.Hinterland(k), k.id + " hinterland");
             Assert.IsNotNull(CityKinds.People(k), k.id + " people");
             Assert.AreSame(CityDays.Of(theme.id), CityKinds.People(k), k.id + " people");
             Assert.IsNotNull(CityKinds.Night(k), k.id + " night");
@@ -104,7 +104,7 @@ public class CityKindsTests
             Assert.AreEqual(1, laid.Count(n => n.role == BuildingRole.Great), $"{k.id}: one great building");
             foreach (var n in laid) Assert.IsTrue(n.frontage > 0f && n.depth > 0f && n.floors >= 1, $"{k.id} {n.name}");
             Assert.AreEqual(laid.Length, laid.Select(n => n.name).Distinct().Count(), $"{k.id}: a name once");
-            if (rules.wall == CityWalls.Bone) Assert.IsTrue(kit.WallOfPieces, $"{k.id}: a wall of rib pieces needs a kit that builds it");
+            if (rules.wall == CityWallStyles.Bone) Assert.IsTrue(kit.WallOfPieces, $"{k.id}: a wall of rib pieces needs a kit that builds it");
             if (rules.terrace > 0f) Assert.IsTrue(laid.Any(n => n.role == BuildingRole.House), $"{k.id}: a terraced plan needs a house");
         }
     }
@@ -126,8 +126,8 @@ public class CityKindsTests
         }
         var bone = CityPlanRules.Of(CityLayout.SpineAndRibs);
         Assert.AreEqual((3f, true, true, false), (bone.terrace, bone.wellShrine, bone.gateYards, bone.innFire));
-        Assert.AreSame(CityWalls.Bone, bone.wall);
-        Assert.AreSame(CityWalls.Chalk, CityPlanRules.Of(CityLayout.StreetAndPlots).wall);
+        Assert.AreSame(CityWallStyles.Bone, bone.wall);
+        Assert.AreSame(CityWallStyles.Chalk, CityPlanRules.Of(CityLayout.StreetAndPlots).wall);
         Assert.AreEqual(new[] { 10f, 4.5f, 0f, 3f, 0f, 0f, 0f, 6f, 0f }, shapes.Select(s => CityPlanRules.Of(s).terrace).ToArray());
         Assert.AreEqual(new[] { "chalk", "stilt", "cliff" }, CityKinds.All.Where(k => CityPlanRules.Of(CityKinds.Plan(k).Value).innFire).Select(k => k.id).ToArray());
         var town = CityPlanRules.ForTown(bone);
@@ -328,7 +328,7 @@ public class CityKindsTests
         var coneWall = KitBuildings.FieldWall("cone", rise, 3);
         AllMissing(coneWall, "the cone's field wall, not bone's shingle and vertebrae");
         Assert.AreEqual(rise.Length * KitBuildings.FieldWallStep, coneWall.frontage, 1e-4f);
-        Assert.IsTrue(Hinterland.SharesOf("chalk").settlements, "chalk lays its farmsteads, villages and hamlets");
+        Assert.IsTrue(HinterlandShares.SharesOf("chalk").settlements, "chalk lays its farmsteads, villages and hamlets");
     }
 
     [Test]

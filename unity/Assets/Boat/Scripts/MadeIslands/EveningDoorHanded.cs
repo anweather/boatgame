@@ -9,7 +9,7 @@ public static class EveningDoorHanded
     public static EveningDoorIsle Read(string folder, DoorRock rock = null)
     {
         var file = IsleFileGround.Read(folder);
-        return new EveningDoorIsle((x, z) =>
+        var isle = new EveningDoorIsle((x, z) =>
         {
             float whole = file.HeightAt(new Vector2(x, z));
             if (rock == null || !rock.Ground(new Vector2(x, z), out float laid, out bool rocky)) return whole;
@@ -18,7 +18,9 @@ public static class EveningDoorHanded
         {
             file.Shape(new Vector2(x, z), out _, out _, out float ashore);
             return ashore;
-        }, (x, z) => file.GroundAt(new Vector2(x, z)) == MadeLook.River, DoorArch.Read(folder));
+        }, (x, z) => file.GroundAt(new Vector2(x, z)) == MadeLook.River || rock != null && DoorFall.ToPool(new Vector2(x, z)) < 0f, DoorArch.Read(folder));
+        if (rock != null) isle.shape.kept.bare = p => !DoorFall.Grows(p);
+        return isle;
     }
 
     public static MadeGround Ground(EveningDoorIsle isle)
@@ -32,6 +34,7 @@ public static class EveningDoorHanded
     {
         var ground = Ground(isle);
         DoorRockHanded.HandIn(ground, rock);
+        FallingHanded.HandIn(ground, rock == null ? null : DoorFallWater.Place());
         world.EveningDoorGround = ground;
         return ground;
     }

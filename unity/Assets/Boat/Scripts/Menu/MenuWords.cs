@@ -8,6 +8,12 @@ public static class MenuWords
     public const string JoinWithCode = "Join with a code";
     public const string HostSaves = "Your friend's game: the host saves it.";
 
+    public static readonly float[] WordsSizes = { 1f, 1.2f, 1.45f, 1.75f };
+
+    public static string WordsSize(float v) => (int)v switch { 0 => "As they are", 1 => "Larger", 2 => "Large", _ => "Largest" };
+
+    public static string WordsGlow(float v) => (int)v switch { 0 => "Soft", 1 => "Stronger", _ => "Strongest" };
+
     public static string CodeHint(bool byPad) => byPad ? CodeHintPad : CodeHintKeys;
 
     public static string CodeMiddle(string code, int length, char? aimed)

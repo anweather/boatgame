@@ -115,11 +115,13 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void SongText(string text) => SongTextRpc(text);
     public void NewHomeText(string text) => NewHomeTextRpc(text);
     public void AboardText(string text) => AboardTextRpc(text);
+    public void RuinText(string text) => RuinTextRpc(text);
     public void Patches(byte[] message) => PatchesRpc(message);
     public void PatchesAsk() => PatchesAskRpc();
     public void PatchDeed(int deed, Vector3 local, float reach) => PatchDeedRpc(deed, local, reach);
     public void ThingPatches(string thing, byte[] message) => ThingPatchesRpc(thing, message);
     public void ThingPatchesAsk(string thing) => ThingPatchesAskRpc(thing);
+    public void ThingDeed(string thing, int deed, Vector3 local) => ThingDeedRpc(thing, deed, local);
     public void Chance(int kind, long place, double began, double settles, double quietUntil, int bitesHarmless) => ChanceRpc(kind, place, began, settles, quietUntil, bitesHarmless);
     public void LineState(string boat, bool trailed, bool baited, bool hooked) => LineStateRpc(boat, trailed, baited, hooked);
     public void HaulLine(string boat) => HaulLineRpc(boat);
@@ -127,6 +129,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void WhaleTurned(long group, double begins, Vector3 wayAndSide, float draught, double seen, Vector2 at, Vector2 going) => WhaleTurnedRpc(group, begins, wayAndSide, draught, seen, at, going);
     public void WhaleStruck(long group, double at) => WhaleStruckRpc(group, at);
     public void Pack(long island, byte[] told) => PackRpc(island, told);
+    public void ShoresText(string text) => ShoresTextRpc(text);
+    public void ShoreDeed(int thing, string boat, Vector3 at) => ShoreDeedRpc(thing, boat, at);
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
@@ -205,6 +209,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     [Rpc(SendTo.Server)]
     public void ThingPatchesAskRpc(string thing) => PatchThings.Of(thing)?.asked?.Invoke();
 
+    [Rpc(SendTo.Server)]
+    public void ThingDeedRpc(string thing, int deed, Vector3 local) => PatchThings.Of(thing)?.deed?.Invoke(deed, local);
+
     [Rpc(SendTo.NotServer)]
     public void ChanceRpc(int kind, long place, double began, double settles, double quietUntil, int bitesHarmless) => ChancesInPlay.Heard(new ChanceShared { waiting = new ChanceMoment { kind = kind, place = place, began = began, settles = settles }, quietUntil = quietUntil, bitesHarmless = bitesHarmless }, GameClock.World, Shared.Keeper);
 
@@ -216,6 +223,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.NotServer)]
     public void WhaleStruckRpc(long group, double at) => Shared.WhaleStruckTold?.Invoke(group, at);
+
+    [Rpc(SendTo.NotServer)]
+    public void ShoresTextRpc(string text) => Shared.ShoresTold?.Invoke(text);
+
+    [Rpc(SendTo.Server)]
+    public void ShoreDeedRpc(int thing, string boat, Vector3 at) => Shared.ShoreDone?.Invoke(thing, boat, at);
 
     [Rpc(SendTo.Server)]
     public void HaulLineRpc(string boat) => TrailedLines.HauledHere(boat);
@@ -242,6 +255,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.NotServer)]
     public void AboardTextRpc(string text) => AboardKept.Told?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void RuinTextRpc(string text) => RuinKept.Told?.Invoke(text);
 
     [Rpc(SendTo.NotServer)]
     public void ChartTextRpc(string text)

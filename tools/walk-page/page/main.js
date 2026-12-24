@@ -1,14 +1,27 @@
-// The page itself: the list of places to choose from, the wait while one comes, and the walk: keys and mouse, or two thumbs, moved through the body (body.js) and drawn (draw.js); one small button for the hour, the way back to where one began, and the places.
+// The page itself: who one is and the list of places to choose from, the wait while one comes, and the walk: keys and mouse, or two thumbs, moved through the body (body.js) and drawn (draw.js), with whoever else is there (friends.js); one small button for the hour, sitting down, waving, the way back to where one began, and the places.
 import { fetched } from './town.js';
 import { Drawn } from './draw.js';
-import { Body, Eye, Run, Solid, Walk } from './body.js';
+import { within } from './gl.js';
+import { OwnRest$, Rest$ } from './rules.js';
+import { Body, Eye, Ladder, Solid, SwimFigure } from './body.js';
+import { Folk } from './people.js';
+import { Together, Who } from './friends.js';
+import { Life } from './life.js';
+import { Slides } from './manners.js';
+import { Marks } from './marks.js';
+import { Finds } from './finds.js';
+import { Evening, goneAt } from './evening.js';
+import { Sits } from './sits.js';
 import './sound.js';
+import './talk.js';
 
 const $ = (id) => document.getElementById(id), touch = matchMedia('(pointer: coarse)').matches;
 const small = touch || Math.min(screen.width, screen.height) < 600, debug = location.hash.endsWith('debug');
-const state = { t: 0.5, want: 0.5, yaw: 0, pitch: 0, keys: new Set(), stick: null, look: null, high: 0, walking: false };
+const state = { t: 0.5, want: 0.5, yaw: 0, pitch: 0, keys: new Set(), stick: null, look: null, high: 0, walking: false, who: 0, waves: 0, hourTurn: 0, same: true, sat: null, climb: null, air: 0, words: { size: 0, glow: 0, under: 0 } };
 const canvas = $('view');
-let drawn = null, body = null, solid = null, list = [], began = 0, frames = [];
+const together = new Together({ onChange: () => company() }), marks = new Marks($('marks')), finds = new Finds($('birds'), $('house')), sits = new Sits($('sits'), touch), DayLasts = 1200;
+sits.markOf = (who) => Who[who].mark;
+let slides = new Slides(), drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, key = null;
 
 const shown = (id, on) => $(id).classList.toggle('on', on);
 const wait = () => new Promise((r) => setTimeout(r, 0));
@@ -22,16 +35,50 @@ function kept(name, value) {
   }
 }
 
+const slid = (t) => (state.evening && t > 1 ? 1 + (t - 1) / 2 : t), hourOf = (v) => (state.evening && v > 1 ? 1 + (v - 1) * 2 : v);
+
 async function choose() {
   state.walking = false;
+  key = null;
+  state.evening = null;
+  together.leave();
+  marks.clear();
   if (document.pointerLockElement) document.exitPointerLock();
   shown('bar', false);
+  shown('birds', false);
   shown('panel', false);
   shown('wait', false);
   shown('places', true);
 }
 
-async function enter(place) {
+function company() {
+  const n = together.friends.size, here = together.here && together.reached;
+  $('company').textContent = !together.room ? 'You walk alone.' : !here ? 'The others cannot be reached just now.' : n ? `${n + 1} of you are here.` : 'Nobody else is here yet.';
+  $('same-row').style.display = together.room ? '' : 'none';
+  for (const p of list) if (p.said) {
+    const k = together.in(p.key);
+    p.said.textContent = k ? `${k} ${k > 1 ? 'are' : 'is'} walking here now` : '';
+  }
+}
+
+function chosen(who) {
+  state.who = who;
+  kept('who', String(who));
+  document.querySelectorAll('#who button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === who)));
+}
+
+function spotOf(eye, look, who) {
+  const a = Math.atan2(look[0] - eye[0], look[2] - eye[2]), out = [];
+  for (const [side, back] of [[0, 0], [1, 0], [-1, 0], [0, 1], [1, 1], [-1, 1], [2, 0], [-2, 0], [0, 2], [2, 1], [-2, 1], [1, 2], [-1, 2], [0, -1], [1, -1], [-1, -1]]) {
+    const x = eye[0] + (side * Math.cos(a) - back * Math.sin(a)) * 0.85, z = eye[2] + (-side * Math.sin(a) - back * Math.cos(a)) * 0.85;
+    body.set(x, eye[1] ?? undefined, z);
+    const y = body.at[1], held = body.held(x, y, z);
+    if (!out.length || (Math.abs(y - out[0][1]) < 0.35 && Math.abs(body.floor(x, z, y + 0.6) - y) < 0.05 && held.deep < 0.01)) out.push([x, y, z]);
+  }
+  return out[who % out.length];
+}
+
+async function enter(place, came = null) {
   shown('places', false);
   shown('trouble', false);
   shown('wait', true);
@@ -43,34 +90,58 @@ async function enter(place) {
   try {
     await wait();
     drawn ??= new Drawn(canvas, small);
-    const town = await fetched(place.key, place.parts, (s) => told(s * 0.6));
+    const town = await fetched(place.key, place.parts, (s) => told(s * 0.6), small ? 36 : 0, place.later);
     told(0.7);
     await wait();
     sized();
-    drawn.take(town);
+    drawn.take(town, place.key);
     solid = new Solid(town);
     body = new Body(solid, town.facts.water);
-    const [x, up, z] = town.facts.eye, [lx, , lz] = town.facts.look;
+    const [x, up, z] = came ? [came.eye[0], null, came.eye[1]] : town.facts.eye, [lx, , lz] = came ? [came.look[0], 0, came.look[1]] : town.facts.look, hourWas = state.t;
     for (const c of solid.near(x, z, 3)) drawn.near(c, solid);
     told(0.85);
     await wait();
     for (let left = 1; left && performance.now() - began < 20000; ) {
-      left = drawn.fill([x, up + 1.6, z], 60, solid);
+      left = drawn.fill([x, (up ?? town.heightAt(x, z)) + 1.6, z], 60, solid);
       told(0.98 - Math.min(0.13, left / 3000));
       await wait();
     }
-    body.set(x, up, z);
+    const [sx, sy, sz] = spotOf([x, up, z], [lx, 0, lz], state.who);
+    body.home = null;
+    body.set(sx, sy, sz);
+    folk = life = null;
+    people ??= Folk.fetched(state.people).catch(() => null);
+    people.then(() => town.follows?.()).then((bytes) => bytes && drawn.town === town && drawn.comes(bytes)).catch((e) => console.error(e));
+    people.then((all) => (all && place.folk ? all.joined(place.folk, place.folks).catch(() => all) : all)).then((came) => {
+      if (!came || drawn.town !== town) return;
+      folk = came;
+      drawn.peopled(folk);
+      slides = new Slides();
+      life = town.facts.life ? new Life(folk, town, new Body(solid, town.facts.water)) : null;
+      together.enter(place.key, town, folk);
+    });
+    Object.assign(state, { sat: null, climb: null, ladder: null, hourTurn: 0, wakes: town.facts.wakes });
+    key = place.key;
+    finds.take(town, solid, Number(kept(`birds ${key}`) ?? 0) & 31);
+    company();
     state.high = body.at[1];
     state.yaw = Math.atan2(lx - x, lz - z);
-    state.pitch = 0.05;
-    state.t = state.want = Number(kept('hour') ?? 0.5);
-    $('hour').value = state.t;
+    state.pitch = town.facts.wakes ? town.facts.wakes.pitch : town.facts.tilt ?? 0.05;
+    if (state.wakes) Object.assign(state, { yaw: state.wakes.yaw, low: 0.34, rises: null });
+    state.t = state.want = came ? Math.min(1, hourWas) : town.facts.hour ?? Number(kept('hour') ?? 0.5);
+    const sets = town.facts.sets;
+    state.evening = sets ? new Evening(sets, Date.now() / 1000) : null;
+    $('hour-said').replaceChildren(...['Noon', 'Low sun', 'Dusk', ...(sets ? ['Night'] : [])].map((n) => Object.assign(document.createElement('span'), { textContent: n })));
+    $('hour').max = sets ? 1.5 : 1;
+    $('hour').value = slid(state.t);
+    state.joins = (place.joins ?? []).map((j) => ({ ...j, place: list.find((p) => p.key === j.to) })).filter((j) => j.place);
     state.walking = true;
     state.ready = performance.now() - began;
     state.bytes = place.bytes;
     shown('wait', false);
     shown('bar', true);
-    $('hint').textContent = touch ? 'Left thumb walks, right thumb looks' : 'W A S D to walk, drag or click to look, Shift to run, Space to jump';
+    shown('birds', true);
+    $('hint').textContent = state.wakes ? (touch ? 'Left thumb gets you up, right thumb looks' : 'W A S D gets you up, drag or click to look') : touch ? 'Left thumb walks, right thumb looks, two fingers wave' : 'W A S D to walk, drag or click to look, Shift to run, Space to jump, F to wave, C to sit';
     shown('hint', true);
     setTimeout(() => shown('hint', false), 6000);
   } catch (e) {
@@ -79,6 +150,16 @@ async function enter(place) {
     shown('trouble', true);
     console.error(e);
   }
+}
+
+function goesOn(join) {
+  state.walking = false;
+  together.leave();
+  marks.clear();
+  shown('bar', false);
+  shown('birds', false);
+  if (document.activeElement) document.activeElement.blur();
+  enter(join.place, join);
 }
 
 function sized() {
@@ -104,11 +185,12 @@ function wish() {
       runs = far > 80;
     }
   }
-  const m = Math.hypot(x, z) || 1, pace = much * (runs ? Run : Walk), s = Math.sin(state.yaw), c = Math.cos(state.yaw);
-  return [((x * c + z * s) / m) * pace, ((z * c - x * s) / m) * pace];
+  state.ahead = z ? (z / Math.hypot(x, z)) * much : 0;
+  const m = (Math.hypot(x, z) || 1) / (much || 1), s = Math.sin(state.yaw), c = Math.cos(state.yaw);
+  return [(x * c + z * s) / m, (z * c - x * s) / m, runs];
 }
 
-let last = 0, jumped = false;
+let last = 0, jumped = false, rested = false;
 function frame(now) {
   requestAnimationFrame(frame);
   if (!state.walking) return void (last = now);
@@ -117,17 +199,36 @@ function frame(now) {
   sized();
   const at = body.at;
   for (const c of solid.near(at[0], at[2], 2.5)) if (!c.solid) drawn.near(c, solid);
-  if (!state.held) {
-    const [vx, vz] = wish();
-    body.step(dt, vx * dt, vz * dt, jumped);
-  }
+  if (!state.held) moved(dt);
   jumped = false;
-  state.high += (body.at[1] - state.high) * (Math.abs(body.at[1] - state.high) > 3 ? 1 : 1 - Math.exp(-dt * 13));
+  timeRuns(dt);
+  const join = state.held ? null : state.joins?.find((j) => Math.hypot(body.at[0] - j.at[0], body.at[2] - j.at[1]) < j.near);
+  if (join) return void goesOn(join);
+  const { evening } = state, second = Date.now() / 1000;
+  if (evening && !state.held) state.want = evening.hour(second);
   state.t += Math.max(-dt * 0.6, Math.min(dt * 0.6, state.want - state.t));
-  const eye = state.held?.eye ?? [body.at[0], state.high + Eye, body.at[2]], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
+  state.gone = !evening ? null : state.held ? (state.heldAt ?? goneAt(evening.sets, state.t)) : evening.gone(second);
+  if (evening && !state.held && !(now - state.slidAt < 700) && document.activeElement !== $('hour')) {
+    state.slidAt = now;
+    $('hour').value = slid(state.want);
+  }
+  const stood = shownAt(), low = body.eyes(dt) + (state.seat = (state.seat ?? 0) + ((state.sat?.high ?? 0) - (state.seat ?? 0)) * (1 - Math.exp(-dt / body.numbers.posesIn)));
+  if (state.wakes) state.low = 0.34;
+  else if (state.rises) rising(dt);
+  else state.low = low;
+  const back = body.own.backBy, turned = (body.own.bodyYaw * Math.PI) / 180, eye = state.held?.eye ?? [stood[0] - Math.sin(turned) * back, stood[1] + state.low, stood[2] - Math.cos(turned) * back], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
+  const wet = body.water - eye[1];
+  $('wet').style.opacity = wet > 0 ? Math.min(0.9, 0.62 + wet * 0.12).toFixed(2) : 0;
   state.left = drawn.fill(eye, state.held ? 40 : 5, solid);
-  const tall = innerHeight > innerWidth;
-  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64), t: state.t, clock: now / 1000, still: Math.abs(state.want - state.t) < 1e-3 });
+  const tall = innerHeight > innerWidth, others = together.step(dt);
+  if (key) together.tell({ at: stood.map((v, i) => Math.round((v + (i === 1 && body.swims ? SwimFigure : 0)) * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, sits: sits.says(), s: Math.round(now) / 1000, waves: state.waves, high: state.sat?.high ?? 0.42, found: finds.now, ...(evening ? { evening: evening.told(second) } : { hour: [state.want, state.hourTurn] }) });
+  if (!state.held) {
+    noted(finds.step(stood), now / 1000);
+    finds.enters(stood, now);
+  }
+  drawn.terns?.step([...(state.held ? [eye] : [stood]), ...others.map((f) => f.at)], dt);
+  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64), t: state.t, clock: now / 1000, shared: (Date.now() / 1000 + sits.ahead) % 86400, still: !(evening && state.gone > 0 && state.want < 2) && Math.abs(state.want - state.t) < 1e-3, gone: state.gone, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
+  marks.step(others, { eye, seen: drawn.seen, solid, now });
   frames.push(now);
   if (frames.length > 90) frames.shift();
   const rate = frames.length > 2 ? ((frames.length - 1) * 1000) / (now - frames[0]) : 0;
@@ -143,6 +244,147 @@ function frame(now) {
   if (debug && Math.floor(now / 250) !== Math.floor((now - dt * 1000) / 250)) $('debug').textContent = `${rate.toFixed(0)} a second, ${canvas.width} x ${canvas.height}\n${Math.round(drawn.counted.triangles).toLocaleString('en')} triangles, ${drawn.counted.draws} draws (shadows ${Math.round(drawn.shadowed.triangles).toLocaleString('en')})\n${(state.bytes / 1e6).toFixed(2)} MB, ${(state.ready / 1000).toFixed(1)} s to walk, ${state.left} to lay\nat ${eye.map((v) => v.toFixed(1)).join(' ')}`;
 }
 
+function timeRuns(dt) {
+  if (state.held) return;
+  const { evening } = state, dusk = evening ? evening.sets.marks.find((m) => m[1] >= 1)?.[0] - evening.gone(Date.now() / 1000) : (1 - state.want) * DayLasts * 0.25;
+  const more = sits.step(dt, { seated: Rest$.Seated(body.own.pose) || !!state.sat, lies: body.own.pose === 3, yaw: state.yaw, pitch: state.pitch, busy: body.swims || !!state.climb || !!state.ladder || !!body.down, me: together.me, friends: together.friends, mark: dusk > 0 ? dusk : undefined });
+  if (more <= 0) return;
+  if (evening) evening.passes(more);
+  else {
+    state.want = Math.max(state.want, Math.min(1, state.want + more / (DayLasts * 0.25)));
+    if (document.activeElement !== $('hour')) $('hour').value = slid(state.want);
+  }
+}
+
+function lives(dt, eye, stood, others) {
+  if (!life) return [];
+  const clock = (Date.now() / 1000 + sits.ahead) % 86400, me = { at: stood, low: state.low, vel: state.stoodAt ? stood.map((v, i) => (v - state.stoodAt[i]) / Math.max(dt, 1e-3)) : [0, 0, 0] };
+  state.stoodAt = stood;
+  life.sees = (at) => within(drawn.seen, [at[0] - 1, at[1], at[2] - 1], [at[0] + 1, at[1] + 2, at[2] + 1]);
+  life.gone = state.gone;
+  life.hour(state.t > 0.7 ? 'dusk' : 'noon', eye, clock, state.t);
+  return life.step(dt, clock, eye, [me, ...others.map((f) => ({ at: f.at, vel: f.vel ?? [0, 0, 0] }))], drawn.can.folkTo);
+}
+
+function noted(found, now) {
+  if (!found) return;
+  for (const i of found.fresh) drawn.birds[i].found = now;
+  kept(`birds ${key}`, String(finds.had | finds.now));
+  $('hint').textContent = found.all ? 'That was the fifth. Look around you.' : 'A carved bird!';
+  shown('hint', true);
+  clearTimeout(state.hinting);
+  state.hinting = setTimeout(() => shown('hint', false), found.all ? 5000 : 1800);
+  if (found.all) drawn.flying.begins(now);
+}
+
+together.foundSaid = (mask) => state.walking && noted(finds.together(mask), performance.now() / 1000);
+
+function moved(dt) {
+  let [vx, vz, runs] = wish();
+  if (sits.waits(!!(vx || vz), dt)) vx = vz = 0;
+  if (state.wakes) {
+    if (vx || vz || jumped) Object.assign(state, { wakes: null, rises: { u: 0, pitch: state.pitch } });
+    return;
+  }
+  if (state.rises && state.rises.u < 0.75) return;
+  if (state.climb) {
+    state.climb.u += dt / 0.6;
+    if (state.climb.u >= 1) state.climb = null;
+    state.high = body.at[1];
+    return;
+  }
+  [state.yaw, state.pitch] = body.turns(state.yaw, state.pitch);
+  const leaps = body.rests(dt, rested, !!(vx || vz), runs && !!(vx || vz), jumped);
+  rested = false;
+  if (state.sat && !Rest$.Seated(body.own.pose)) state.sat = null;
+  if (state.sat || body.down || Rest$.Seated(body.own.pose)) return;
+  state.ladder ??= Ladder.met(drawn.town.facts.ladders, body, vx, vz);
+  if (state.ladder) {
+    const from = [body.at[0], state.high, body.at[2]], left = jumped || state.ladder.step(dt, state.ahead, body, state.pitch);
+    if (jumped) body.stands = false;
+    if (left) {
+      state.ladder = null;
+      if (!jumped) state.climb = { from, u: 0 };
+    }
+    state.high = left && !jumped ? state.high : state.high + (body.at[1] - state.high) * (1 - Math.exp(-dt * 13));
+    return;
+  }
+  const was = [...body.at], high = state.high;
+  const goes = body.strides(dt, [vx, vz], runs), [gx, gz] = life && body.stands ? slides.bent(body, state.low, goes, dt, life.all) : goes;
+  body.step(dt, gx * dt, gz * dt, leaps);
+  const up = body.at[1] - was[1], far = Math.hypot(body.at[0] - was[0], body.at[2] - was[2]);
+  if (up > 0.5 && up < 3 && far < 1.2) state.climb = { from: [was[0], high, was[2]], u: 0 };
+  state.air = body.stands || body.swims ? 0 : state.air + dt;
+  state.steep = (state.steep ?? 0) * Math.exp(-dt * 6) + (up > 0 && far < up * 0.8 && body.stands ? dt * 6 : 0);
+  if (!state.climb) state.high = body.shown;
+}
+
+function rising(dt) {
+  const r = state.rises, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), was = r.u;
+  r.u += dt / 2.6;
+  state.low = 0.34 + (0.8 - 0.34) * soft(r.u * 2.2) + (Eye - 0.8) * soft(r.u * 2.2 - 1.2);
+  state.pitch += (0.02 - r.pitch) * (soft(r.u * 1.7) - soft(was * 1.7));
+  if (r.u >= 1) state.rises = null;
+}
+
+function shownAt() {
+  if (state.sat) return [...state.sat.at];
+  if (!state.climb) return [body.at[0], state.high, body.at[2]];
+  const { from, u } = state.climb, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), a = soft(u * 1.6 - 0.6), b = soft(u * 1.5);
+  return [from[0] + (body.at[0] - from[0]) * a, from[1] + (body.at[1] - from[1]) * b, from[2] + (body.at[2] - from[2]) * a];
+}
+
+function doing() {
+  if (state.wakes) return 'sit';
+  if (state.sat) return 'seat';
+  if (Rest$.Seated(body.own.pose)) return 'sit';
+  if (state.climb || state.ladder || state.steep > 0.6) return 'climb';
+  return body.swims ? 'swim' : state.air > 0.1 ? 'air' : 'walk';
+}
+
+function sitsDown() {
+  if (state.wakes) return;
+  if (sits.answers(true) && (state.sat || Rest$.Seated(body.own.pose))) return;
+  if (!body.stands || body.down) return;
+  if (state.sat) return stands();
+  if (Rest$.Seated(body.own.pose) || Math.hypot(body.own.pace.x, body.own.pace.z) > 0.2) return void (rested = true);
+  const [x, y, z] = body.at, s = Math.sin(state.yaw), c = Math.cos(state.yaw);
+  for (const far of [0.3, 0.42, 0.55, 0.7]) {
+    const px = x + s * far, pz = z + c * far, top = solid.over(px, pz, y + 0.25, y + 0.66);
+    if (top === -Infinity || solid.under(px, pz, top + 0.1, top + 1) < Infinity) continue;
+    state.sat = { high: Math.min(0.7, Math.max(0.24, top - y)), at: [px, y, pz] };
+    state.yaw += Math.PI;
+    OwnRest$.Takes(body.numbers, body.own, (state.yaw * 180) / Math.PI, 2, false, -1);
+    body.gave = [body.own.yaw, body.own.pitch];
+    return;
+  }
+  rested = true;
+}
+
+function stands() {
+  state.sat = null;
+  OwnRest$.StandsUp(body.numbers, body.own);
+}
+
+function waves() {
+  state.waves = (state.waves + 1) % 1000000;
+  $('hint').textContent = together.friends.size ? 'You wave' : 'You wave, though nobody is here to see it';
+  shown('hint', true);
+  clearTimeout(state.hinting);
+  state.hinting = setTimeout(() => shown('hint', false), 1400);
+}
+
+together.hourSaid = (hour, before) => {
+  if (!hour || !state.same || !state.walking) return;
+  if (hour[1] < state.hourTurn || (hour[1] === state.hourTurn && (!before || Math.abs(hour[0] - state.want) < 1e-4))) return;
+  [state.want, state.hourTurn] = hour;
+  $('hour').value = state.want;
+};
+
+together.eveningSaid = (said) => {
+  if (said && state.evening && state.same && state.walking) state.evening.heard(said, Date.now() / 1000);
+};
+
 function turnBy(dx, dy, k) {
   state.yaw += dx * k;
   state.pitch = Math.max(-1.45, Math.min(1.45, state.pitch - dy * k));
@@ -151,11 +393,32 @@ function turnBy(dx, dy, k) {
 addEventListener('keydown', (e) => {
   if (!state.walking) return;
   if (e.code === 'Space' && !e.repeat) jumped = true;
+  if (e.code === 'KeyF' && !e.repeat) waves();
+  if (e.code === 'KeyC' && !e.repeat) sitsDown();
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
   state.keys.add(e.code);
 });
 addEventListener('keyup', (e) => state.keys.delete(e.code));
 addEventListener('blur', () => state.keys.clear());
+
+const fingers = {
+  all: new Map(),
+  pair: null,
+  down(e) {
+    this.all.set(e.pointerId, { x: e.clientX, y: e.clientY, at: performance.now() });
+    const [a, b] = [...this.all.values()];
+    this.pair = this.all.size === 2 && Math.abs(a.at - b.at) < 220 ? { at: performance.now(), up: 0, far: 0 } : null;
+    return true;
+  },
+  up(e) {
+    const was = this.all.get(e.pointerId), p = this.pair;
+    this.all.delete(e.pointerId);
+    if (!p || !was || e.type !== 'pointerup') return false;
+    p.far = Math.max(p.far, Math.hypot(e.clientX - was.x, e.clientY - was.y));
+    p.up++;
+    return p.up === 2 && p.far < 22 && performance.now() - p.at < 420;
+  },
+};
 
 canvas.addEventListener('pointerdown', (e) => {
   shown('panel', false);
@@ -165,7 +428,7 @@ canvas.addEventListener('pointerdown', (e) => {
       try {
         canvas.requestPointerLock?.()?.catch?.(() => {});
       } catch {}
-  } else if (e.clientX < innerWidth / 2 && !state.stick) state.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY };
+  } else if (fingers.down(e) && e.clientX < innerWidth / 2 && !state.stick) state.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY };
   else if (!state.look) state.look = { id: e.pointerId, x: e.clientX, y: e.clientY, from: performance.now(), far: 0 };
   try {
     canvas.setPointerCapture(e.pointerId);
@@ -181,9 +444,13 @@ addEventListener('pointermove', (e) => {
   Object.assign(state.look, { x: e.clientX, y: e.clientY });
 });
 const lifted = (e) => {
+  if (e.pointerType !== 'mouse' && fingers.up(e)) {
+    state.stick = state.look = null;
+    return waves();
+  }
   if (state.stick?.id === e.pointerId) state.stick = null;
   if (state.look?.id === e.pointerId) {
-    if (e.type === 'pointerup' && e.pointerType !== 'mouse' && state.look.far < 8 && performance.now() - state.look.from < 250) jumped = true;
+    if (e.type === 'pointerup' && e.pointerType !== 'mouse' && state.look.far < 8 && performance.now() - state.look.from < 250 && !fingers.pair) jumped = true;
     state.look = null;
   }
 };
@@ -197,11 +464,37 @@ $('button').addEventListener('click', () => {
   shown('panel', !$('panel').classList.contains('on'));
 });
 $('hour').addEventListener('input', (e) => {
-  state.want = Number(e.target.value);
+  state.want = hourOf(Number(e.target.value));
+  e.target.blur();
+  if (state.evening) return state.evening.turned(state.want, Date.now() / 1000);
+  state.hourTurn++;
   kept('hour', e.target.value);
 });
+$('sits').addEventListener('click', sitsDown);
+$('wave').addEventListener('click', () => {
+  shown('panel', false);
+  waves();
+});
+$('sit').addEventListener('click', () => {
+  shown('panel', false);
+  sitsDown();
+});
+for (const name of ['size', 'glow', 'under']) {
+  const at = $(`words-${name}`), most = Number(at.max) || 1, was = Math.max(0, Math.min(most, Math.round(Number(kept(`words ${name}`) ?? 0)) || 0)), box = at.type === 'checkbox';
+  state.words[name] = was;
+  if (box) at.checked = was > 0;
+  else at.value = was;
+  at.addEventListener('input', () => {
+    state.words[name] = box ? Number(at.checked) : Number(at.value);
+    kept(`words ${name}`, String(state.words[name]));
+    at.blur();
+  });
+}
+$('same').addEventListener('change', (e) => (state.same = e.target.checked));
 $('back').addEventListener('click', () => {
+  Object.assign(state, { sat: null, climb: null, ladder: null, wakes: null, rises: null });
   body.back();
+  state.high = body.at[1];
   shown('panel', false);
 });
 $('others').addEventListener('click', choose);
@@ -210,31 +503,44 @@ $('again').addEventListener('click', choose);
 async function start() {
   const r = await fetch('places.json'), said = await r.json();
   list = said.places;
+  state.people = said.people ?? 0;
+  for (const p of list) if (p.sound) window.walk.sounds.add(p.key);
+  state.low = Eye;
+  Who.forEach((w, i) => {
+    const b = document.createElement('button');
+    b.style.backgroundPositionX = `${(i * 100) / (Who.length - 1)}%`;
+    b.style.setProperty('--mark', w.mark);
+    b.setAttribute('aria-label', `Somebody to be, ${i + 1} of ${Who.length}`);
+    b.addEventListener('click', () => chosen(i));
+    $('who').append(b);
+  });
+  const was = Number(kept('who') ?? NaN);
+  chosen(Number.isInteger(was) && was >= 0 && was < Who.length ? was : Math.floor(Math.random() * Who.length));
   $('title').textContent = said.title;
   $('said').textContent = said.said;
-  for (const p of list) {
-    const b = document.createElement('button');
-    if (p.picture) {
-      const i = document.createElement('img');
-      i.src = p.picture;
-      i.alt = '';
-      b.append(i);
-    }
-    const name = document.createElement('strong'), line = document.createElement('span');
+  for (const [i, p] of list.entries()) {
+    const step = document.createElement('li'), b = document.createElement('button'), words = document.createElement('div'), name = document.createElement('strong'), line = document.createElement('span');
+    if (p.leg) step.append(Object.assign(document.createElement('p'), { textContent: p.leg }));
+    if (p.picture) b.append(Object.assign(document.createElement('img'), { loading: 'lazy', src: p.picture, alt: '', width: 800, height: 450 }));
     name.textContent = p.name;
-    line.textContent = p.line;
-    b.append(name, line);
+    line.textContent = p.tale ?? p.line;
+    p.said = document.createElement('em');
+    words.append(name, line, p.said);
+    b.append(words);
     b.addEventListener('click', () => enter(p));
-    $('list').append(b);
+    step.style.setProperty('--on', i / (list.length - 1));
+    step.append(b);
+    $('list').append(step);
   }
   if (debug) shown('debug', true);
   const asked = list.find((p) => location.hash.startsWith(`#${p.key}`));
   if (asked) enter(asked);
   else shown('places', true);
   requestAnimationFrame(frame);
+  together.start();
 }
 
-window.walk = { state, get body() { return body; }, get drawn() { return drawn; }, get solid() { return solid; } };
+window.walk = { state, together, sits, sounds: new Set(), get folk() { return folk; }, get life() { return life; }, get body() { return body; }, get drawn() { return drawn; }, get solid() { return solid; } };
 start().catch((e) => {
   $('trouble-said').textContent = e.message;
   shown('trouble', true);

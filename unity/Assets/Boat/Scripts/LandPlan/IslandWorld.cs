@@ -121,6 +121,8 @@ public sealed class IslandWorld
 
     public Vector2 Focus { get; set; }
 
+    public float FocusHeight { get; set; }
+
     public int FocusSeed
     {
         get => Volatile.Read(ref focusSeed);

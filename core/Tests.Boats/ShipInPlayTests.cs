@@ -253,7 +253,7 @@ public class ShipInPlayTests
         return false;
     }
 
-    static readonly string[] Boards = { CityLooks.ShipTrodden, CityLooks.ShipBoard, CityLooks.OldPlank };
+    static readonly string[] Boards = { CityLooks.DeckWood, CityLooks.DeckWoodTrod, CityLooks.ShipTrodden, CityLooks.ShipBoard, CityLooks.OldPlank };
 
     [Test]
     public void FireWetAndHolesLieOnHerNewPlanks()
@@ -276,7 +276,7 @@ public class ShipInPlayTests
         foreach (var (what, y, aft, fore) in new[] { ("the main deck", ShipPlan.MainDeck, -8.4f, 8.3f), ("the wheel deck", ShipPlan.WheelDeck, -13.7f, -8.6f), ("the fore deck", ShipPlan.ForeDeck, 8.5f, 13f) })
             Met(what, boards.Where(p => Mathf.Abs(p.y - y) < 0.05f && p.z > aft && p.z < fore));
         Met("the lower deck", l.parts.Find(p => p.room == ShipRooms.Lower && !p.shut).skins.Where(k => Boards.Contains(k.look)).SelectMany(k => Points(k, 0.25f)).Where(p => Mathf.Abs(p.y - ShipPlan.LowerDeck) < 0.05f));
-        foreach (var m in ShipPlan.Masts) Met(m.name, l.parts.Find(p => p.name == $"mast {m.index}" && !p.far).skins.Where(k => k.look == CityLooks.Pole).SelectMany(k => Points(k, 0.3f)));
+        foreach (var m in ShipPlan.Masts) Met(m.name, l.parts.Find(p => p.name == $"mast {m.index}" && !p.far).skins.Where(k => k.look == CityLooks.RaftPole).SelectMany(k => Points(k, 0.3f)));
         var side = new List<Vector3>();
         for (float z = -13.2f; z < 13f; z += 0.23f)
             for (float y = HullPlan.BottomAt(ShipPlan.Lines, z) + 0.15f; y < ShipParts.SideTop(z) - 0.1f; y += 0.19f)

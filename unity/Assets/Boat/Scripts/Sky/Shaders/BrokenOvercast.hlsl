@@ -24,7 +24,7 @@ float CastShareOf(float2 xz, float4 broad, float4 round, out float whole)
     RoundIs(RoundOf(round));
     whole = smoothstep(CastFull, CastWhole, broad.a);
     return saturate(_CloudFluff) * smoothstep(CastFrom, CastFull, broad.a) * smoothstep(CastRoundFrom, CastRoundFull, round.a)
-        * StormMarched(xz) * (1.0 - smoothstep(0.02, 0.1, max(round.b, round.g)));
+        * StormKept(xz) * (1.0 - smoothstep(0.02, 0.1, max(round.b, round.g)));
 }
 
 float CastShare(float2 xz, out float whole)

@@ -14,59 +14,22 @@ public static class ConeWorkKit
         return new Vector2(Mathf.Cos(a) * half, Mathf.Pow(Mathf.Max(0f, Mathf.Sin(a)), 0.78f) * high);
     }
 
+    const int VaultParts = 18;
+
+    static Vector3 VaultAt(float x, float half, float up, int k, float z, float spread = 0f)
+    {
+        var q = Arc(half + spread, up, (float)k / VaultParts);
+        return new Vector3(x + q.x, q.y, z);
+    }
+
     public static void Vault(KitRecipe r, ConeHome h, int seed)
     {
         var p = new ConePen(r);
         bool glass = h.trade == ConeTrade.GlassBlower;
         float w = h.wide, d = h.deep, x = w * 0.5f, high = glass ? 7.6f : 5.4f, mouth = glass ? 4.1f : 2.4f, open = glass ? 5.2f : 3.5f, wall = 0.75f;
-        const int parts = 18;
-        Vector3 Q(float half, float up, int k, float z, float spread = 0f) { var q = Arc(half + spread, up, (float)k / parts); return new Vector3(x + q.x, q.y, z); }
         int rows = glass ? 10 : 8;
-        for (int pass = 0; pass < 2; pass++)
-        {
-            bool whole = pass == 0;
-            p.As(whole ? GrownShown.Whole : GrownShown.Plain, () =>
-            {
-                int along = whole ? rows : 1, step = whole ? 1 : 3;
-                for (int k = 0; k < parts; k += step)
-                    for (int j = 0; j < along; j++)
-                    {
-                        float z0 = Mathf.Lerp(0.35f, d, (float)j / along), z1 = Mathf.Lerp(0.35f, d, (j + 1f) / along);
-                        Vector3 a = Q(x, high, k, z0), b = Q(x, high, k + step, z0), c = Q(x, high, k + step, z1), e = Q(x, high, k, z1);
-                        p.Poly(whole ? ConePen.Pick(k is > 5 and < 12 ? ConePen.Rusts : ConePen.Clinkers, seed, k * 13 + j, 8601) : ConePen.Clinker, (a + c) * 0.5f - new Vector3(x, 0f, (z0 + z1) * 0.5f), a, b, c, e);
-                    }
-                for (int k = 0; k < parts; k += step)
-                {
-                    Vector3 a = Q(mouth, open, k, -0.35f), b = Q(mouth, open, k + step, -0.35f), c = Q(mouth + 0.55f, open + 0.55f, k + step, -0.35f), e = Q(mouth + 0.55f, open + 0.55f, k, -0.35f);
-                    p.Poly(k % 2 == 0 ? ConePen.Warm : ConePen.Rust, Vector3.back, a, b, c, e);
-                    p.Poly(ConePen.Rust, new Vector3(x, 1f, 0f) - new Vector3(a.x, a.y, 0f), a, b, Q(mouth, open, k + step, wall), Q(mouth, open, k, wall));
-                    p.Poly(ConePen.Clinker, new Vector3(a.x - x, a.y, 0f), e, c, Q(mouth + 0.55f, open + 0.55f, k + step, 0.35f), Q(mouth + 0.55f, open + 0.55f, k, 0.35f));
-                    for (int j = 0; j < (whole ? 3 : 1); j++)
-                    {
-                        float t0 = whole ? j / 3f : 0f, t1 = whole ? (j + 1f) / 3f : 1f;
-                        Vector3 L(int i, float t) => Vector3.Lerp(Q(mouth + 0.5f, open + 0.5f, i, 0.35f), Q(x, high, i, 0.35f), t);
-                        p.Poly(whole ? ConePen.Pick(ConePen.Lavas, seed, k * 5 + j, 8603) : ConePen.Lava, Vector3.back, L(k, t0), L(k + step, t0), L(k + step, t1), L(k, t1));
-                    }
-                }
-            });
-        }
-        p.In(() =>
-        {
-            for (int k = 0; k < parts; k++)
-            {
-                for (int j = 0; j < rows; j++)
-                {
-                    float z0 = Mathf.Lerp(wall, d - 0.12f, (float)j / rows), z1 = Mathf.Lerp(wall, d - 0.12f, (j + 1f) / rows);
-                    Vector3 a = Q(x - 0.5f, high - 0.5f, k, z0), b = Q(x - 0.5f, high - 0.5f, k + 1, z0), c = Q(x - 0.5f, high - 0.5f, k + 1, z1), e = Q(x - 0.5f, high - 0.5f, k, z1);
-                    p.Poly(ConePen.Pick(Baked, seed, k * 13 + j, 8607), new Vector3(x, 1f, (z0 + z1) * 0.5f) - (a + c) * 0.5f, a, b, c, e);
-                }
-                p.Poly(ConePen.Pick(Baked, seed, k, 8609), Vector3.back, new Vector3(x, 0f, d - 0.13f), Q(x - 0.5f, high - 0.5f, k, d - 0.13f), Q(x - 0.5f, high - 0.5f, k + 1, d - 0.13f));
-                p.Poly(ConePen.Rust, Vector3.forward, Q(mouth, open, k, wall), Q(mouth, open, k + 1, wall), Q(x - 0.5f, high - 0.5f, k + 1, wall), Q(x - 0.5f, high - 0.5f, k, wall));
-            }
-            int nx = Mathf.RoundToInt(w / 1.1f), nz = Mathf.RoundToInt(d / 1.1f);
-            for (int i = 0; i < nx; i++)
-                for (int k = 0; k < nz; k++) p.Poly(ConePen.Pick(ConePen.Slabs, seed, i * 31 + k, 8611), Vector3.up, new Vector3(w * i / nx, 0.02f, d * k / nz), new Vector3(w * (i + 1) / nx, 0.02f, d * k / nz), new Vector3(w * (i + 1) / nx, 0.02f, d * (k + 1) / nz), new Vector3(w * i / nx, 0.02f, d * (k + 1) / nz));
-        });
+        VaultShell(p, d, x, high, mouth, open, wall, rows, seed);
+        VaultLining(p, w, d, x, high, mouth, open, wall, rows, seed);
         float fx = glass ? x : x + 1.2f, fz = glass ? d * 0.62f : d * 0.7f, fat = glass ? 1.9f : 1.15f, top = glass ? 14.5f : 10f;
         p.In(() => Furnace(p, new Vector3(fx, 0f, fz), fat, glass ? 3.4f : 2.3f, glass ? 3 : 1, seed));
         p.In(() => p.Lathe(new Vector3(fx, 0f, fz), new[] { new Vector2(fat * 0.42f, glass ? 3.2f : 2.1f), new Vector2(fat * 0.4f, high) }, 10, (i, j) => ConePen.Pick(ConePen.Clinkers, seed, i, 8613)));
@@ -79,8 +42,61 @@ public static class ConeWorkKit
         r.Threshold(new Vector3(x - mouth * 0.8f, 0f, 0f), new Vector3(x + mouth * 0.8f, 2.4f, wall + 0.3f), 0f);
         r.Room(new Vector3(1.4f, 0f, wall + 0.3f), new Vector3(w - 1.4f, 2.4f, d - 0.5f));
         r.Block(SolidShape.Dome, ConePen.Clinker, Vector3.zero, new Vector3(w, high, d));
-        if (glass) ConeRooms.Glasshouse(p, h, seed, x, fx, fz, fat);
-        else ConeRooms.Forge(p, h, seed, x, fx, fz, fat);
+        if (glass) ConeWorkrooms.Glasshouse(p, h, seed, x, fx, fz, fat);
+        else ConeWorkrooms.Forge(p, h, seed, x, fx, fz, fat);
+    }
+
+    static void VaultShell(ConePen p, float d, float x, float high, float mouth, float open, float wall, int rows, int seed)
+    {
+        for (int pass = 0; pass < 2; pass++)
+        {
+            bool whole = pass == 0;
+            p.As(whole ? GrownShown.Whole : GrownShown.Plain, () =>
+            {
+                int along = whole ? rows : 1, step = whole ? 1 : 3;
+                for (int k = 0; k < VaultParts; k += step)
+                    for (int j = 0; j < along; j++)
+                    {
+                        float z0 = Mathf.Lerp(0.35f, d, (float)j / along), z1 = Mathf.Lerp(0.35f, d, (j + 1f) / along);
+                        Vector3 a = VaultAt(x, x, high, k, z0), b = VaultAt(x, x, high, k + step, z0), c = VaultAt(x, x, high, k + step, z1), e = VaultAt(x, x, high, k, z1);
+                        p.Poly(whole ? ConePen.Pick(k is > 5 and < 12 ? ConePen.Rusts : ConePen.Clinkers, seed, k * 13 + j, 8601) : ConePen.Clinker, (a + c) * 0.5f - new Vector3(x, 0f, (z0 + z1) * 0.5f), a, b, c, e);
+                    }
+                for (int k = 0; k < VaultParts; k += step)
+                {
+                    Vector3 a = VaultAt(x, mouth, open, k, -0.35f), b = VaultAt(x, mouth, open, k + step, -0.35f), c = VaultAt(x, mouth + 0.55f, open + 0.55f, k + step, -0.35f), e = VaultAt(x, mouth + 0.55f, open + 0.55f, k, -0.35f);
+                    p.Poly(k % 2 == 0 ? ConePen.Warm : ConePen.Rust, Vector3.back, a, b, c, e);
+                    p.Poly(ConePen.Rust, new Vector3(x, 1f, 0f) - new Vector3(a.x, a.y, 0f), a, b, VaultAt(x, mouth, open, k + step, wall), VaultAt(x, mouth, open, k, wall));
+                    p.Poly(ConePen.Clinker, new Vector3(a.x - x, a.y, 0f), e, c, VaultAt(x, mouth + 0.55f, open + 0.55f, k + step, 0.35f), VaultAt(x, mouth + 0.55f, open + 0.55f, k, 0.35f));
+                    for (int j = 0; j < (whole ? 3 : 1); j++)
+                    {
+                        float t0 = whole ? j / 3f : 0f, t1 = whole ? (j + 1f) / 3f : 1f;
+                        Vector3 L(int i, float t) => Vector3.Lerp(VaultAt(x, mouth + 0.5f, open + 0.5f, i, 0.35f), VaultAt(x, x, high, i, 0.35f), t);
+                        p.Poly(whole ? ConePen.Pick(ConePen.Lavas, seed, k * 5 + j, 8603) : ConePen.Lava, Vector3.back, L(k, t0), L(k + step, t0), L(k + step, t1), L(k, t1));
+                    }
+                }
+            });
+        }
+    }
+
+    static void VaultLining(ConePen p, float w, float d, float x, float high, float mouth, float open, float wall, int rows, int seed)
+    {
+        p.In(() =>
+        {
+            for (int k = 0; k < VaultParts; k++)
+            {
+                for (int j = 0; j < rows; j++)
+                {
+                    float z0 = Mathf.Lerp(wall, d - 0.12f, (float)j / rows), z1 = Mathf.Lerp(wall, d - 0.12f, (j + 1f) / rows);
+                    Vector3 a = VaultAt(x, x - 0.5f, high - 0.5f, k, z0), b = VaultAt(x, x - 0.5f, high - 0.5f, k + 1, z0), c = VaultAt(x, x - 0.5f, high - 0.5f, k + 1, z1), e = VaultAt(x, x - 0.5f, high - 0.5f, k, z1);
+                    p.Poly(ConePen.Pick(Baked, seed, k * 13 + j, 8607), new Vector3(x, 1f, (z0 + z1) * 0.5f) - (a + c) * 0.5f, a, b, c, e);
+                }
+                p.Poly(ConePen.Pick(Baked, seed, k, 8609), Vector3.back, new Vector3(x, 0f, d - 0.13f), VaultAt(x, x - 0.5f, high - 0.5f, k, d - 0.13f), VaultAt(x, x - 0.5f, high - 0.5f, k + 1, d - 0.13f));
+                p.Poly(ConePen.Rust, Vector3.forward, VaultAt(x, mouth, open, k, wall), VaultAt(x, mouth, open, k + 1, wall), VaultAt(x, x - 0.5f, high - 0.5f, k + 1, wall), VaultAt(x, x - 0.5f, high - 0.5f, k, wall));
+            }
+            int nx = Mathf.RoundToInt(w / 1.1f), nz = Mathf.RoundToInt(d / 1.1f);
+            for (int i = 0; i < nx; i++)
+                for (int k = 0; k < nz; k++) p.Poly(ConePen.Pick(ConePen.Slabs, seed, i * 31 + k, 8611), Vector3.up, new Vector3(w * i / nx, 0.02f, d * k / nz), new Vector3(w * (i + 1) / nx, 0.02f, d * k / nz), new Vector3(w * (i + 1) / nx, 0.02f, d * (k + 1) / nz), new Vector3(w * i / nx, 0.02f, d * (k + 1) / nz));
+        });
     }
 
     public static void Furnace(ConePen p, Vector3 foot, float fat, float high, int mouths, int seed)
@@ -146,7 +162,7 @@ public static class ConeWorkKit
         r.Threshold(new Vector3(x - 1.6f, 0f, 0.4f), new Vector3(x + 1.6f, 2.4f, 1.3f), 0.6f);
         r.Room(new Vector3(a + 0.75f, 0f, 1.3f), new Vector3(b - 0.75f, 2.4f, d - 0.5f));
         r.Block(SolidShape.Box, ConePen.Clinker, new Vector3(a, 0f, 0.6f), new Vector3(b, 3.6f, d));
-        ConeRooms.Pottery(p, h, seed, a, b);
+        ConeWorkrooms.Pottery(p, h, seed, a, b);
     }
 
     public const float LoftStairWide = 1.1f, LoftStairRun = 3.6f;
@@ -200,7 +216,7 @@ public static class ConeWorkKit
         r.Room(new Vector3(x0 + 0.3f, 0f, 0.75f), new Vector3(x1 - 0.3f, 2.4f, d - 0.4f));
         r.Block(SolidShape.Box, ConePen.Lava, Vector3.zero, new Vector3(w, low, d));
         r.Block(SolidShape.Prism, ConePen.Fern, new Vector3(-0.6f, eaves - 0.3f, -0.8f), new Vector3(w + 0.6f, eaves + 2.2f, d));
-        ConeRooms.Store(p, h, seed, low, well, end);
+        ConeWorkrooms.Store(p, h, seed, low, well, end);
     }
 
     public static void Dome(ConePen p, Vector3 foot, float reach, float high, int seed, int sides, string crown)
@@ -250,7 +266,7 @@ public static class ConeWorkKit
                     p.Poly(ConePen.Pick(new[] { CityLooks.Travertine, ConePen.Warm, ConePen.Pumice, CityLooks.Travertine }, seed, i * 11 + k, 8673), Vector3.up, new Vector3(xa, 0.02f, za), new Vector3(xb, 0.02f, za), new Vector3(xb, 0.02f, zb), new Vector3(xa, 0.02f, zb));
                 }
         });
-        ConeRooms.Baths(p, seed);
+        ConeWorkrooms.Baths(p, seed);
         r.Door(12.5f, 2.6f, 2.6f, 0f, 0f);
         r.Threshold(new Vector3(11.3f, 0f, 0f), new Vector3(13.7f, 2.4f, 0.75f), 0f);
         r.Room(new Vector3(0.8f, 0f, 0.75f), new Vector3(w - 0.8f, 2.4f, d - 0.4f));

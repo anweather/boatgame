@@ -1,0 +1,1 @@
+# The rules the page shows by themselves (node tools/rule-page/serve.mjs <Name>): <Name> <file under Scripts/> <what one should see>. Written by tools/make/new-rule.mjs; mend the sentence once the rule is yours.

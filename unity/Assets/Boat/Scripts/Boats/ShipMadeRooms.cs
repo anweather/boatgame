@@ -38,6 +38,7 @@ public static class ShipMadeRooms
         Wall(w, ShipPlan.CabinEnd, Main, ShipPlan.Cabin.ceiling + 0.14f, -1f, null);
         Wall(w, ShipPlan.Stern + ShipPlan.Wall, Main, ShipPlan.SternRoom.ceiling + 0.14f, 1f, ShipPlan.SternWindows);
         ShipMadeDecks.Stair(w, d, ShipPlan.Hatch);
+        if (d.onSlip && !d.Built(ShipStage.SailsAndName) && d.done < SlipGrowth.Furnished) return;
         Masts(w);
         Cabin(w, d);
         SternRoom(w, d);
@@ -121,7 +122,7 @@ public static class ShipMadeRooms
         for (float z = ShipPlan.PortsFrom - 0.6f - 8.4f; z < to; z += 1.2f) if (z > from + 0.15f && z < to - 0.15f) yield return z;
     }
 
-    static void Beams(ShipWright w, string name, float from, float to, bool hatch)
+    internal static void Beams(ShipWright w, string name, float from, float to, bool hatch)
     {
         ShipParts.Floor f = null;
         foreach (var o in ShipParts.Floors) if (o.name == name) f = o;
@@ -135,7 +136,7 @@ public static class ShipMadeRooms
         foreach (float x in new[] { -1.62f, 1.62f }) w.Timber(Beam, new Vector3(x, f.y - 0.1f, from), new Vector3(x, f.y - 0.1f, to), 0.12f, 0.08f, Vector3.up, false);
     }
 
-    static void Wall(ShipWright w, float z, float floor, float ceiling, float faces, ShipPlan.Opening[] windows)
+    internal static void Wall(ShipWright w, float z, float floor, float ceiling, float faces, ShipPlan.Opening[] windows)
     {
         const int rows = 9;
         for (int j = 0; j < rows; j++)

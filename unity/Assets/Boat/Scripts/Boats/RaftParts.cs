@@ -6,7 +6,7 @@ public static class RaftParts
 {
     public const float Lash = 0.025f, Rope = BuiltParts.Rope, Frap = 40f, FrapOver = Rope;
     public const int BeamTurns = BuiltParts.BeamTurns, LogTurns = BuiltParts.LogTurns, PinTurns = 2, Strands = 3;
-    public const float ChockHigh = 0.085f, PinThick = 0.04f, PinHigh = 0.28f, PinApart = 0.07f, PinSunk = 0.01f, EndProud = 0.001f;
+    public const float PinThick = 0.04f, PinHigh = 0.28f, PinApart = 0.07f, PinSunk = 0.01f, EndProud = 0.001f;
     public const float OarDrop = 18f, OarThick = 0.055f, OarInboard = 0.45f, RaftLoom = 0.68f, OarEnd = 0.16f, OarBladeLong = 0.6f, OarBladeWide = 0.17f, OarBladeThick = 0.035f;
     public const float LoomThick = 0.07f, SteerBladeLong = 0.8f, SteerBladeHigh = 0.42f, SteerBladeThick = 0.045f, TillerThick = 0.05f;
 
@@ -154,8 +154,6 @@ public static class RaftParts
             P(BuiltParts.Kind.Blade, Wood, BuiltParts.Shape.Blade, along * (outboard - OarBladeLong * 0.5f), new Vector3(OarBladeWide, OarBladeThick, OarBladeLong), turn * Quaternion.Euler(0f, 0f, 90f)),
         };
     }
-
-    public static Vector3 OarHandle(int side) => OarAlong(side) * -OarInboard * 0.8f;
 
     public static Vector3 SteerPivot(Raft r) => new Vector3(0f, 0.05f, -r.length * 0.5f + 0.05f);
 

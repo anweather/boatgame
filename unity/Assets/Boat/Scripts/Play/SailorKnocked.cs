@@ -17,45 +17,27 @@ public partial class Sailor
 
     public void HeardHelp() => helpHeard.Heard(GameClock.Now);
 
-    public Vector3 Stagger { get; private set; }
+    public Vector3 Stagger => own.stagger;
 
     public void TakeBlow(Vector3 stagger, float blow, int by, int struck)
     {
         stagger.y = 0f;
-        Stagger += stagger;
-        staggeredAt = GameClock.Now;
+        OwnFall.Pushed(own, stagger, GameClock.Now);
         bool hurts = HostRules.PlayersHurtPlayers, knocks = PlayerBlows.Knocks(blow, by, struck, hurts);
         Debug.Log(SailorDeeds.Blow(blow, stagger.magnitude, knocks, hurts, by, struck));
         if (knocks) KnockDown(KnockedDown.ComesToAfter);
     }
 
-    public void Pushed(Vector3 push)
-    {
-        push.y = 0f;
-        Stagger += push;
-        staggeredAt = GameClock.Now;
-    }
+    public void Pushed(Vector3 push) => OwnFall.Pushed(own, push, GameClock.Now);
 
-    double staggeredAt = double.NegativeInfinity;
-
-    Vector3 Staggered(float dt)
-    {
-        if (SailorDeeds.StaggerForgotten(GameClock.Now, staggeredAt)) Stagger = Vector3.zero;
-        var now = Stagger;
-        Stagger = PlayerBlows.Eased(Stagger, dt);
-        return now;
-    }
+    Vector3 Staggered(float dt) => OwnFall.Staggers(own, GameClock.Now, dt);
 
     public bool KnockDown(float seconds)
     {
         if (!Knocked.Knock(seconds)) return false;
         for (int i = 0; i < 2; i++) LetGo(i);
         Clear();
-        BodyYaw = yaw;
-        pitch = Mathf.Min(pitch, Rest.LieLooks);
-        Pose = Rest.Pose.Lying;
-        OnEdge = false;
-        RestingAt = -1;
+        OwnFall.Lies(Numbers, own);
         Debug.Log(SailorDeeds.Knock(seconds));
         return true;
     }

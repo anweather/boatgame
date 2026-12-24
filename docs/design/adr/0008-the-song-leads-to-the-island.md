@@ -46,3 +46,6 @@
   Built to try, still off and still for the user to say: `docs/design/studies/song-kept-by-people.md`.
 - **The crossing with everybody aboard** (S07, S11, #1627, #1631; built behind `-everybody-aboard`, off, not yet seen in Unity):
   `docs/design/studies/everybody-aboard/README.md`.
+- **Decided (the user, 2026-12-23): the old song is kept by people in five cities, and they come home with you.** This takes the place of
+  verses scattered an island each. A city's singer keeps one line and comes aboard; the first line, which says where to sail, is only in
+  the two farthest (`-song-in-pieces`, on for everybody by D66).

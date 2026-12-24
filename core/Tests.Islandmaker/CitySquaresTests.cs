@@ -46,10 +46,10 @@ public class CitySquaresTests
             Assert.IsNotNull(held, $"the meeting of {string.Join(", ", m.arms.Select(a => a.street.name ?? a.street.rank.ToString()))} at {m.at - plan.market} is no square");
         }
         var streets = CitySquares.Streets(plan);
-        var lines = streets.ConvertAll(CityStreetSurface.Line);
+        var lines = streets.ConvertAll(CityStreetCrossings.Line);
         for (int i = 0; i < lines.Count; i++)
             for (int j = i + 1; j < lines.Count; j++)
-                foreach (var (at, _) in CityStreetSurface.Crossings(lines[i], lines[j]))
+                foreach (var (at, _) in CityStreetCrossings.Crossings(lines[i], lines[j]))
                     Assert.IsTrue(CitySquares.OnADisc(plan, at, 0f), $"{streets[i].name} crosses {streets[j].name} at {at - plan.market}, in no square");
         foreach (var q in squares)
         {
@@ -69,7 +69,7 @@ public class CitySquaresTests
         foreach (var s in plan.streets)
         {
             if (s.kind == CityStreetKind.Bridge || plan.waterfront.Exists(e => e.street == s)) continue;
-            var line = CityStreetSurface.Line(s);
+            var line = CityStreetCrossings.Line(s);
             foreach (var (at, r) in discs)
             {
                 float off = Off(line, at);
@@ -88,10 +88,10 @@ public class CitySquaresTests
         int households = plan.plots.Where(CityPlans.Home).Sum(p => p.households.Length);
         TestContext.Out?.WriteLine($"{plan.name}: {households} households in {homes} homes ({plan.Count(BuildingRole.House)} houses, {plan.Count(BuildingRole.PoorHouse)} poor) of {plan.housesWanted} wanted");
         Assert.GreaterOrEqual(households, plan.housesWanted);
-        var fronting = CitySquares.Fronting(plan);
+        var fronting = CitySquareFronts.Fronting(plan);
         int trades = fronting.Count(p => !CityPlans.Home(p));
         TestContext.Out?.WriteLine($"{plan.name}: {fronting.Count} plots front its squares, {trades} of them shops and works: {string.Join(", ", fronting.GroupBy(p => p.type.name).Select(g => $"{g.Key} {g.Count()}"))}");
-        int giveable = plan.plots.Count(p => CitySquares.Trades(p) && !fronting.Contains(p) && !CityLayouts.RowMate(plan, p));
+        int giveable = plan.plots.Count(p => CitySquareFronts.Trades(p) && !fronting.Contains(p) && !CityWorkshops.RowMate(plan, p));
         if (giveable > 0) Assert.IsFalse(fronting.Exists(CityPlans.Home), $"{giveable} shops and works stand off the squares while a home fronts one");
     }
 

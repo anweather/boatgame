@@ -4,7 +4,7 @@ import { blanked } from './csharp.mjs';
 export const ListFile = 'unity/Assets/Boat/Scripts/World/CommandLine.cs';
 
 export const NotSwitches = new Map([
-  ['-down', 'a view name\'s ending (Measure/CityWalk.cs)'],
+  ['-down', 'a view name\'s ending (Measure/CityAbove.cs)'],
   ['-village', 'cut from a yard\'s key (IslandMaker/City/Grounds/QuarterPieces.cs)'],
   ['-without', 'a picture name\'s ending (Measure/ViewList.cs, ViewTaker.cs)'],
   ['-outline', 'a picture name\'s ending (Measure/ViewList.cs)'],

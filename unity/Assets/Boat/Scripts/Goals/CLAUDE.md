@@ -22,6 +22,9 @@ and paid through `Talker`'s `Journal`, purse and town's chest) and the chart rea
   `day` is the game's day (20 minutes of play: `AskPace.dayMinutes`), its asks offered at `day * DaySeconds`.
   **`IAskWorld`** is what an archetype may know: places near, sighted, charted, and each place's goods, fish,
   beasts, wrecks, distances. The game implements it; `core/Islands/MadeSea.cs` does from the island maker.
+- **A shore told of (`-somebody-knows`, `../Crossing/`; why: `docs/research/second-evenings/`):** `ShoreSigns` is the table of every sign that can be
+  seen, its hours, how far off it shows and its words; `Promised` picks the one to tell. `HalfWay.Meets` and `Where` say which of six small things lies half
+  way and where. `KnownShores` is the crew's book of both, one text for the save and the network.
 - **`Untold`** (S05): an `IAskWorld` with one place left out, so no board, trader or elder can name it (the new home).
 - **`AskPace`** (K17, the user's ruling of 2026-11-25; `AskPace.Default`, every number a field): a job pays
   `Pays(km)`, the minutes the slowest boat that can sail it takes (`SlowestThatCan`: the raft to `raftReachKm` 8, the
@@ -125,6 +128,7 @@ into a settlement's chest; the goods spent are used up.
   `CrewPace.raftKg` 150) and the **raft shelter** with its water cask (90 bronze and 6 flax; hops of 14 km, not `AskPace.raftReachKm`
   8), once each, after `AfterStanding` (2) standing at home. `RaftFit.HoldKg`, `ReachKm`. The boards' own reach and pay stay a bare
   raft's on purpose: a job past 8 km goes on paying a canoe's rate. `PlayedCrew` buys neither. Tests: `RaftThingsTests`.
+- **`SlipDays(paidAt, now)`** (#1655): the same count as `Shipyard.Standing` and `Rising`, from when the pieces were paid alone, so the ship's own story is enough to draw her.
 - **The ship in five pieces** (#1655, `ShipPieces.Five`, `ShipPiece`): her keel, ribs, planks, deck and masts, sails and name. A
   piece's coins, goods and minutes are the `ShipPrice`'s shared by weights (`PieceShare`), so the five always sum to her whole
   price; the standing wanted is 1 to 5. `yard.Next`, `Quote(e, at, journal, kit, count)`, `Pay(e, at, journal, payer, kit, now,

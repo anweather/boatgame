@@ -18,7 +18,8 @@ public static class RecordedSounds
         }
         var data = new float[bank.samples];
         bank.GetData(data, 0);
-        clip = Noise.Clip(plan.name, PartsMixer.Loop(plan, data, Noise.Rate));
+        var loop = PartsMixer.Loop(plan, data, Noise.Rate);
+        clip = NewSounds.Ears ? Noise.Endless(plan.name, loop) : Noise.Clip(plan.name, loop);
         Resources.UnloadAsset(bank);
         made[plan.name] = clip;
         return clip;

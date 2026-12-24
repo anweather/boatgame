@@ -136,8 +136,6 @@ public static class IceCalving
         return t;
     }
 
-    public static float Tipped(float since, float falls) => Mathf.Clamp01(since / falls) * Mathf.Clamp01(since / falls);
-
     public static void Blocks(int seed, in Calving c, float x0, float x1, float low, float top, float thick, List<Block> into)
     {
         into.Clear();

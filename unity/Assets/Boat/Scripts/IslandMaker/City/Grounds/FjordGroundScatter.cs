@@ -62,7 +62,7 @@ public readonly struct FjordTree
 
 public sealed class FjordGroundScatter
 {
-    public const float Cell = 0.9f, TreeCell = 3.2f, LeastTreeApart = 2.2f;
+    public const float Cell = 0.9f, TreeCell = 3.2f;
     public const int Shapes = 6;
     public readonly List<FjordStone> stones = new();
     public readonly List<FjordPlant> plants = new();
@@ -155,7 +155,6 @@ public sealed class FjordGroundScatter
     {
         share = 0f;
         float most = 0f;
-        var p = new Vector2(x, z);
         foreach (var c in FjordGround.Cones)
         {
             float d = FjordGround.ConeDistance(c, x, z);
@@ -184,7 +183,7 @@ public sealed class FjordGroundScatter
                     kind = FjordPlantKind.Fern;
                     return 0.35f * clump;
                 }
-                if (slope > 0.4f && h < 120f && FjordGround.Patch(x, z, 25f, 833) > 0.7f)
+                if (slope > 0.4f && h < 120f && TestGround.Patch(x, z, 25f, 833) > 0.7f)
                 {
                     kind = FjordPlantKind.Juniper;
                     return 0.06f;
@@ -208,7 +207,7 @@ public sealed class FjordGroundScatter
         }
     }
 
-    public static float Woody(float x, float z) => FjordGround.Patch(x, z, 40f, 841);
+    public static float Woody(float x, float z) => TestGround.Patch(x, z, 40f, 841);
 
     void Tree(int i, int j)
     {

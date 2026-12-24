@@ -1,7 +1,13 @@
 // The new looks of the sea as compiled variants (#1647, SeaLooks.cs sets the keyword once, from the same switches): a look a variant leaves
 // out is a constant 0 here, so the compiler drops every line that asks for it; its number is read only where it is drawn.
+// SEA_ALL_STARS is the mix with the night's many stars (-many-stars, Sky/Shaders/ManyStars.hlsl) in its mirror.
 #ifndef BOAT_SEA_LOOKS
 #define BOAT_SEA_LOOKS
+
+#if defined(SEA_ALL_STARS)
+#define SEA_ALL
+#define STARS_MANY
+#endif
 
 #if defined(SEA_ALL) || defined(SEA_BLUE)
 float _SeaBlue;

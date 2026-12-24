@@ -30,11 +30,11 @@ export function countedTogether(march) {
 export function countedTrace(pass) {
   const none = swapped(pass, /o\.clouds = float4\(0\.0, 0\.0, 0\.0, 1\.0\);/, 'o.clouds = -1.0;', 'the untraced ray');
   const clouds = swapped(none, /float4 clouds = (?:MARCHED|Clouds)\([^;]+;/, 'float benchBefore = BenchReads; $& float benchClouds = BenchReads - benchBefore;', 'the call of the march');
-  return swapped(clouds, /return o;(?=\s*\}\s*(?:#endif\s*)?$)/, 'o.clouds = float4(BenchSteps, BenchLooks, benchClouds, BenchReads); return o;', "the trace's end");
+  return swapped(clouds, /return o;(?=\s*\}\s*(?:#ifndef CLOUDS_COMPUTED[^]*|#endif\s*)?$)/, 'o.clouds = float4(BenchSteps + StillAsked(clouds), BenchLooks, benchClouds, BenchReads); return o;', "the trace's end");
 }
 
 export function countedSkybox(pass) {
-  return swapped(pass, /return half4\(seen, 1\.0\);/, 'return float4(0.0, BenchSteps, BenchLooks, BenchReads);', "the skybox's end");
+  return swapped(pass, /return half4\(seen, 1\.0\);/, 'return float4(0.0, BenchSteps + StillAsked(float4(seen, 1.0)), BenchLooks, BenchReads);', "the skybox's end");
 }
 
 export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow', 'under-clear'], byNameAlone = ['slow-sun'];
@@ -46,7 +46,7 @@ export function skyParts(skyPartsCs) {
   return (globals) => ({ rays: (globals._SunDisc?.[0] ?? 0) > 0.5 && globals._SunDirection[1] > from && globals._SunDirection[1] < till, flash: (globals._FlashColor?.[0] ?? 0) > 0 });
 }
 
-export const partsName = (program, { rays, flash }) => `${program}${rays ? '-rays' : ''}${flash ? '-flash' : ''}`;
+export const partsName = (program, { rays, flash, stars }) => `${program}${rays ? '-rays' : ''}${flash ? '-flash' : ''}${stars ? '-stars' : ''}`;
 
 export const seaKeyword = (blue, torn, glow, silver, beach = 0, steady = 0) => {
   if (beach > 0 || steady > 0) return 'SEA_ALL';
@@ -66,7 +66,15 @@ export function capOnScreen(pass) {
     [/Varyings Vert\(float4 positionOS : POSITION\)/, 'Varyings Vert(uint corner : SV_VertexID)', "the cap's box"],
     [/o\.trueWS = TransformObjectToWorld\([^;]+;/, corner, "the cap's corners"],
     [/o\.positionCS = TransformWorldToHClip\([^;]+;/, 'o.positionCS = float4(uv, 0.5, 1.0);', "the cap's place on the screen"],
-    [/float whole, cast = CastShare\([^;]+;/, 'float cast = 0.0;', "the overcast over the cap"],
+    [/o\.cast = CapUnderCast\(\);/, 'o.cast = 0.0;', "the overcast over the cap"],
+  ].reduce((text, [from, to, what]) => swapped(text, from, to, what), pass);
+}
+
+export function capInPixels(pass) {
+  return [
+    [/out float depth : SV_Depth/, 'out float depth : SV_Target1', "the cap's depth"],
+    [/depth = front\.z \/ front\.w;/, 'depth = begins > 0.0 ? begins : end;', 'where the cap begins'],
+    [/Silver = _MoonSilver;/, '$& i.cast = CapUnderCast();', "the cap's shade"],
   ].reduce((text, [from, to, what]) => swapped(text, from, to, what), pass);
 }
 

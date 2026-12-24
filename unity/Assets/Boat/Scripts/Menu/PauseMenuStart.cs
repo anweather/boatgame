@@ -20,7 +20,7 @@ public partial class PauseMenu
         if (start.OpensTheMenu(args))
         {
             float waited = 0f;
-            while (waited < 60f && (waited < 6f || Islands.Instance != null && !Islands.Instance.Ready))
+            while (waited < 60f && (waited < 6f || Islands.Instance != null && !Islands.Instance.Standing))
             {
                 waited += GameClock.FrameTookSeconds;
                 yield return null;
@@ -65,7 +65,7 @@ public partial class PauseMenu
     IEnumerator Continuing()
     {
         float waited = 0f;
-        while (waited < 60f && (waited < 1f || Sailor.Mine == null || Islands.Instance != null && !Islands.Instance.Ready))
+        while (waited < 60f && (waited < 1f || Sailor.Mine == null || Islands.Instance != null && !Islands.Instance.Standing))
         {
             waited += GameClock.FrameTookSeconds;
             yield return null;

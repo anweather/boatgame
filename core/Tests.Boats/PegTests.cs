@@ -35,4 +35,14 @@ public class PegTests
         Assert.AreEqual(90f, PegPlan.Heading(new Vector3(1f, 0f, 0f)), 1e-4f);
         Assert.AreEqual(270f, PegPlan.Heading(new Vector3(-1f, 0f, 0f)), 1e-4f);
     }
+
+    [Test]
+    public void HandsTurningHerFromTheOarsTakeTheCourseOnlyWhenItIsAskedFor()
+    {
+        Assert.IsFalse(PegPlan.OarsTakeIt, "off unless started with " + PegPlan.OarsFlag);
+        Assert.IsTrue(PegPlan.SteeredFromTheOars(1f, -1f), "one side pulls, the other backs");
+        Assert.IsTrue(PegPlan.SteeredFromTheOars(1f, 0.4f));
+        Assert.IsFalse(PegPlan.SteeredFromTheOars(1f, 1f), "a straight stroke leaves the course to her crew");
+        Assert.IsFalse(PegPlan.SteeredFromTheOars(-1f, -1f), "and so does backing water");
+    }
 }

@@ -50,7 +50,20 @@ public sealed class ChartPlace
     public string name;
 }
 
-public sealed class Chart
+public readonly struct ChartSeen
+{
+    public readonly int x, y;
+    public readonly SeenFar what;
+
+    public ChartSeen(int x, int y, SeenFar what)
+    {
+        this.x = x;
+        this.y = y;
+        this.what = what;
+    }
+}
+
+public sealed partial class Chart
 {
     public readonly int worldSeed;
     public readonly ChartSettings settings;
@@ -64,6 +77,8 @@ public sealed class Chart
     public float westMost = float.MaxValue, eastMost = float.MinValue;
     public AskBoat slowest = AskBoat.Raft;
     public readonly SortedDictionary<long, string> learned = new();
+
+    public readonly SortedDictionary<long, ChartSeen> seen = new();
 
     public event System.Action<ChartRedraw> Redrawn;
 
@@ -296,6 +311,22 @@ public sealed class Chart
         Span();
     }
 
+    public bool SeenFrom(Vector2 where, SeenFar what)
+    {
+        if (whole) return false;
+        var at = new Vector2(NearKnown(where.x), where.y);
+        if (what != SeenFar.Mast && Under(at, settings.nameWithin) is { } plan)
+        {
+            var island = Island(plan, at);
+            if (island.Best == Charted.Unseen) Raise(island, World.Offset(plan.centre, new Vector2(crewX, at.y)), settings.deckFacing, Charted.Glimpsed);
+        }
+        var mark = new ChartSeen(Mathf.RoundToInt(at.x), Mathf.RoundToInt(at.y), what);
+        bool added = seen.TryAdd(KeyOf(where), mark);
+        Take(mark.x, mark.y, 0f);
+        Span();
+        return added;
+    }
+
     public void Advance(float seconds) => span.Advance(seconds, settings);
 
     IslandPlan Under(Vector2 at, float within)
@@ -423,6 +454,7 @@ public sealed class Chart
         foreach (var i in islands.Values)
             if (i.Best >= Charted.Aloft || Settled(i)) Take(i);
         foreach (var p in visited.Values) Take(p.x, p.y, 0f);
+        foreach (var s in seen.Values) Take(s.x, s.y, 0f);
         round |= wasRound;
     }
 

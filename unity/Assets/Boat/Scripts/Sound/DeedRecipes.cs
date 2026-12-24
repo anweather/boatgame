@@ -4,7 +4,7 @@ using UnityEngine;
 public static class DeedRecipes
 {
     public const float HalyardShare = 0.5f, SandShare = 0.7f, CreakShare = 0.35f;
-    public const float StepLevel = 0.24f, WaterLevel = 0.5f, StrokeLevel = 0.3f, UnderLevel = 0.2f, BubbleLevel = 0.4f, SailLevel = 0.45f, OarLevel = 0.28f, AnchorLevel = 0.55f, LogLevel = 0.6f;
+    public const float StepLevel = 0.24f, WaterLevel = 0.5f, StrokeLevel = 0.3f, UnderLevel = 0.2f, BubbleLevel = 0.4f, SailLevel = 0.45f, OarLevel = 0.28f, AnchorLevel = 0.55f, DragLevel = 0.8f, LogLevel = 0.6f;
     public const float WadeShallow = 0.32f, WadeDeep = 0.6f, WadeKnee = 0.3f, WadeWaist = 0.7f, WadeAgain = 1.5f;
     public const float Stride = 0.75f, RunStride = 1f, SwimStroke = 1.1f;
     public const float HumShare = 0.03f;
@@ -180,6 +180,23 @@ public static class DeedRecipes
         float grab = hand >= 0.65f ? Noise.Knock(hand - 0.65f, 180f, 0.02f) * 0.3f : 0f;
         float cloth = m.c * 2.5f * (0.5f + 0.5f * Mathf.Sin(m.t * Mathf.PI * 2f * 1.3f + 0.7f));
         return (m.a - m.b) * slide * grain + grab + cloth;
+    });
+
+    public static readonly SoundRecipe StoneDrags = new("Anchor: stone drags", 4f, 463u, (ref Maker m) =>
+    {
+        m.a += (m.White() - m.a) * 0.09f;
+        m.b += (m.a - m.b) * 0.015f;
+        float catches = Mathf.Repeat(m.t * 3.25f + 0.3f * Mathf.Sin(m.t * Mathf.PI), 1f);
+        float grinds = (m.a - m.b) * (0.35f + 0.65f * catches);
+        float post = Mathf.Repeat(m.t, 2f) / 2f, groans = Mathf.Sin(Mathf.Clamp01(post / 0.6f) * Mathf.PI);
+        m.c += (52f + 26f * post) / Noise.Rate;
+        if (m.c >= 1f)
+        {
+            m.c -= 1f;
+            m.d = 1f;
+        }
+        m.d *= 0.95f;
+        return 1.6f * grinds + 3f * m.b + 0.5f * m.d * groans + 0.5f * Noise.Knock(Mathf.Repeat(m.t, 1.3333f), 88f, 0.07f);
     });
 
     public static readonly SoundRecipe Line = new("Anchor: line", 1.5f, 461u, (ref Maker m) =>

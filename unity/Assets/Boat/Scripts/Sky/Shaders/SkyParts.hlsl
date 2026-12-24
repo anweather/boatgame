@@ -1,8 +1,13 @@
 // The parts of the sky that come and go while one plays, as compiled variants (#1647, SkyParts.cs; the rays' marching is a pass of its own, LowSunRays.hlsl): the lightning in the clouds and the rain,
 // a low sun's rays, and the skybox's own march through the clouds, which only a camera with no cloud pass draws by. A part a variant leaves
 // out is a constant here, so the compiler drops every line that asks for it. CloudFeature.cs picks the variant before each draw.
+// The night's many stars (-many-stars, ManyStars.hlsl) come with the clouds of the pass alone, so the sky's probe, and the light it gives, keep the stars they had.
 #ifndef BOAT_SKY_PARTS
 #define BOAT_SKY_PARTS
+
+#if defined(SKY_KEPT_STARS) || defined(SKY_KEPT_RAYS_STARS)
+#define STARS_MANY
+#endif
 
 #ifdef SKY_FLASH
 float4 _FlashColor;
@@ -10,13 +15,13 @@ float4 _FlashColor;
 static const float4 _FlashColor = 0.0;
 #endif
 
-#if defined(SKY_RAYS) || defined(SKY_KEPT_RAYS)
+#if defined(SKY_RAYS) || defined(SKY_KEPT_RAYS) || defined(SKY_KEPT_RAYS_STARS)
 static const bool RaysInIt = true;
 #else
 static const bool RaysInIt = false;
 #endif
 
-#if defined(SKY_KEPT) || defined(SKY_KEPT_RAYS)
+#if defined(SKY_KEPT) || defined(SKY_KEPT_RAYS) || defined(STARS_MANY)
 static const bool CloudsFromPass = true;
 #else
 static const bool CloudsFromPass = false;

@@ -102,6 +102,30 @@ public sealed class DinosaurShow
         return seen;
     }
 
+    public Vector3? PoolBy(Vector2 at, float within)
+    {
+        Vector3? best = null;
+        float least = within * within;
+        foreach (var p in prints)
+        {
+            float off = (new Vector2(p.at.x, p.at.z) - at).sqrMagnitude;
+            if (p.wet <= 0f || off >= least) continue;
+            least = off;
+            best = p.at;
+        }
+        for (int h = 0; h < isle.herds.Herds; h++)
+        {
+            var ways = isle.herds.Ways(h);
+            if (ways.stream) continue;
+            var wallow = ways.places[0].at;
+            float edge = Mathf.Max(0f, (wallow - at).magnitude - DinosaurIsle.WallowRound * 0.8f);
+            if (edge * edge >= least) continue;
+            least = edge * edge;
+            best = signs.On(wallow + (at - wallow).normalized * Mathf.Min((at - wallow).magnitude, DinosaurIsle.WallowRound * 0.8f));
+        }
+        return best;
+    }
+
     static Vector3? Alarmed(Vector3? alarm, Vector2 at, bool calf)
     {
         if (!alarm.HasValue) return null;

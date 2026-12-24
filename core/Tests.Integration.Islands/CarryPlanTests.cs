@@ -11,7 +11,7 @@ public class CarryPlanTests
 
     static readonly HashSet<string> onSomething = new() { "Neth", "Zer", "Famer", "Riramu", "Sano", "Tarith", "Sugon" };
 
-    static string Name(int who) => typeof(HomeCast).GetFields().First(f => f.IsLiteral && f.Name != "Count" && (int)f.GetRawConstantValue() == who).Name;
+    static string Name(int who) => CarryPlan.Guest(who) ? $"singer {who - CarryPlan.People}" : typeof(HomeCast).GetFields().First(f => f.IsLiteral && f.Name != "Count" && (int)f.GetRawConstantValue() == who).Name;
 
     static readonly Lazy<Dictionary<(ShipPlan.Deck, int, int), float>> lies = new(() =>
     {
@@ -59,7 +59,7 @@ public class CarryPlanTests
         Assert.AreEqual(24, CarryPlan.Households.Sum(h => h.Length));
         var faults = new List<string>();
         foreach (var g in all)
-            for (int i = 0; i < CarryPlan.People; i++)
+            for (int i = 0; i < CarryPlan.Everybody; i++)
             {
                 var s = CarryPlan.SeatOf(i, g);
                 Assert.IsNotNull(s.acts, $"{Name(i)} {g}");
@@ -104,7 +104,7 @@ public class CarryPlanTests
     {
         var faults = new List<string>();
         foreach (var g in all)
-            for (int i = 0; i < CarryPlan.People; i++)
+            for (int i = 0; i < CarryPlan.Everybody; i++)
             {
                 var s = CarryPlan.SeatOf(i, g);
                 foreach (var p in Body(s))
@@ -119,7 +119,7 @@ public class CarryPlanTests
         Assert.IsEmpty(faults, string.Join("\n", faults));
     }
 
-    static List<Vector3> Bodies(DeckHours g) => Enumerable.Range(0, CarryPlan.People).SelectMany(i => Body(CarryPlan.SeatOf(i, g))).ToList();
+    static List<Vector3> Bodies(DeckHours g) => Enumerable.Range(0, CarryPlan.Everybody).SelectMany(i => Body(CarryPlan.SeatOf(i, g))).ToList();
 
     [Test]
     public void APlayerWalksTheLengthOfEveryDeckPastThem()
@@ -157,17 +157,17 @@ public class CarryPlanTests
         float longest = 0f;
         var ways = new DeckWays(Bodies(DeckHours.Day));
         foreach (float side in new[] { -1f, 1f })
-            for (int i = 0; i < CarryPlan.People; i++)
+            for (int i = 0; i < CarryPlan.Everybody; i++)
             {
-                var way = ways.Way(new Vector3(side * 2.55f, ShipPlan.MainDeck, ShipPlan.GangwayPort), CarryPlan.Day[i].at);
+                var way = ways.Way(new Vector3(side * 2.55f, ShipPlan.MainDeck, ShipPlan.GangwayPort), CarryPlan.SeatOf(i, DeckHours.Day).at);
                 Assert.IsNotNull(way, $"{Name(i)} from the gangway");
                 longest = Mathf.Max(longest, DeckWays.Length(way));
             }
-        for (int i = 0; i < CarryPlan.People; i++)
+        for (int i = 0; i < CarryPlan.Everybody; i++)
         {
-            Assert.IsNotNull(ways.Way(CarryPlan.Day[i].at, CarryPlan.Night[i].at), $"{Name(i)} to bed");
-            Assert.IsNotNull(ways.Way(CarryPlan.Day[i].at, CarryPlan.Below[i].at), $"{Name(i)} below by day");
-            Assert.IsNotNull(ways.Way(CarryPlan.Night[i].at, CarryPlan.Below[i].at), $"{Name(i)} below by night");
+            Assert.IsNotNull(ways.Way(CarryPlan.SeatOf(i, DeckHours.Day).at, CarryPlan.SeatOf(i, DeckHours.Night).at), $"{Name(i)} to bed");
+            Assert.IsNotNull(ways.Way(CarryPlan.SeatOf(i, DeckHours.Day).at, CarryPlan.SeatOf(i, DeckHours.Below).at), $"{Name(i)} below by day");
+            Assert.IsNotNull(ways.Way(CarryPlan.SeatOf(i, DeckHours.Night).at, CarryPlan.SeatOf(i, DeckHours.Below).at), $"{Name(i)} below by night");
         }
         TestContext.Out?.WriteLine($"the longest way from the gangway {longest:0.0} m");
         Assert.Less(longest, 32f);

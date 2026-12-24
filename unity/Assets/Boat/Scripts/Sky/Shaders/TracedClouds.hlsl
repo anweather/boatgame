@@ -1,5 +1,5 @@
-// One ray of the clouds' picture (CloudPass.shader's two traces, #1647): the clouds and the rain before them. The pass that
-// marches the clouds and the rain several places at once defines CLOUDS_TOGETHER; the other marches them a step at a time.
+// One ray of the clouds' picture (CloudPass.shader's two traces, #1647): the clouds, the rain before them and the storms far off behind. The pass that
+// marches the clouds and the rain several places at once defines CLOUDS_TOGETHER; the other marches them a step at a time. TracedAt is the whole of a ray, for a pass that draws or, with CLOUDS_COMPUTED, a compute job.
 #ifndef BOAT_TRACED_CLOUDS
 #define BOAT_TRACED_CLOUDS
 
@@ -29,16 +29,16 @@ float EvenlyScattered(float2 block)
     return (slot + Scattered(block + 8192.0)) * 0.25;
 }
 
-Traced Trace(Varyings i)
+Traced TracedAt(float2 uv)
 {
     Traced o;
     Silver = _MoonSilver;
     float2 whole;
     float jitter;
-    float3 d = TracedRay(i.uv, whole, jitter);
+    float3 d = TracedRay(uv, whole, jitter);
 #ifdef CLOUDS_TOGETHER
     float turns = _CloudSparse.z * _CloudSparse.z, visit = floor(_CloudFrame / turns);
-    jitter = _CloudStartsEven > 0.0 ? frac(EvenlyScattered(floor(i.uv * TracedSize())) + visit * JitterStep + (_CloudFrame - visit * turns) / turns) : jitter;
+    jitter = _CloudStartsEven > 0.0 ? frac(EvenlyScattered(floor(uv * TracedSize())) + visit * JitterStep + (_CloudFrame - visit * turns) / turns) : jitter;
 #endif
     o.clouds = float4(0.0, 0.0, 0.0, 1.0);
     o.rays = float2(1.0, CloudSeenNowhere * 0.001);
@@ -52,10 +52,18 @@ Traced Trace(Varyings i)
     {
         float4 rain = RAINED(d, jitter, air);
         clouds = float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
+        clouds = BeforeStormsAfar(clouds, d, sun, air, over.deck);
     }
     o.clouds = clouds;
     o.rays = float2(1.0, CloudSeenAt * 0.001);
     return o;
 }
+
+#ifndef CLOUDS_COMPUTED
+Traced Trace(Varyings i)
+{
+    return TracedAt(i.uv);
+}
+#endif
 
 #endif

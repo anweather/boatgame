@@ -1,0 +1,788 @@
+{
+ "heading": "The sea by ear's parts: which free recordings each bank is cut from and how (-ears; tools/sound/takes.py)",
+ "bank_folder": "unity/Assets/Resources/SoundParts/Sea",
+ "pieces_file": "unity/Assets/Boat/Scripts/Sound/SeaPieces.cs",
+ "quality": 3,
+ "banks": {
+  "breeze": {
+   "kind": "pieces",
+   "sources": [
+    {
+     "file": "371172.mp3",
+     "page": "https://freesound.org/s/371172/",
+     "by": "borralbi",
+     "title": "Sailboat, cockpit at 12kn wind speed",
+     "floor_hz": 140,
+     "count": 7,
+     "piece_s": 9,
+     "top_hz": 5000
+    }
+   ]
+  },
+  "fresh": {
+   "kind": "pieces",
+   "sources": [
+    {
+     "file": "371172.mp3",
+     "page": "https://freesound.org/s/371172/",
+     "by": "borralbi",
+     "title": "Sailboat, cockpit at 12kn wind speed",
+     "floor_hz": 90,
+     "count": 4,
+     "piece_s": 9,
+     "bands": [
+      [
+       500,
+       3000,
+       4
+      ]
+     ]
+    },
+    {
+     "file": "621161.mp3",
+     "page": "https://freesound.org/s/621161/",
+     "by": "ibrizie",
+     "title": "Pacific Ocean Chile with strong wind.mp3",
+     "floor_hz": 110,
+     "count": 3,
+     "piece_s": 9
+    }
+   ]
+  },
+  "gale": {
+   "kind": "pieces",
+   "sources": [
+    {
+     "file": "750575.mp3",
+     "page": "https://freesound.org/s/750575/",
+     "by": "Irmsch",
+     "title": "AMBIENCE_BalticSea_autumn_strongWind_distantWaves_IrmH23",
+     "floor_hz": 50,
+     "count": 6,
+     "piece_s": 9
+    },
+    {
+     "file": "621161.mp3",
+     "page": "https://freesound.org/s/621161/",
+     "by": "ibrizie",
+     "title": "Pacific Ocean Chile with strong wind.mp3",
+     "floor_hz": 60,
+     "count": 5,
+     "piece_s": 9
+    }
+   ]
+  },
+  "storm": {
+   "kind": "pieces",
+   "sources": [
+    {
+     "file": "868990.mp3",
+     "page": "https://freesound.org/s/868990/",
+     "by": "felix.blume",
+     "title": "Waves and Strong Wind at Night - R\u00e9mire-Montjoly, French Guiana",
+     "floor_hz": 35,
+     "count": 6,
+     "piece_s": 10,
+     "bands": [
+      [
+       40,
+       160,
+       1
+      ]
+     ],
+     "speed": 0.9,
+     "top_hz": 7000
+    },
+    {
+     "file": "866069.mp3",
+     "page": "https://freesound.org/s/866069/",
+     "by": "apintofmild",
+     "title": "Close waves breaking on the shore",
+     "floor_hz": 35,
+     "count": 4,
+     "piece_s": 10,
+     "speed": 0.85
+    }
+   ]
+  },
+  "ears": {
+   "kind": "pieces",
+   "sources": [
+    {
+     "file": "876000.mp3",
+     "page": "https://freesound.org/s/876000/",
+     "by": "SignatureSoundsOrg",
+     "title": "Storm_Boelo_Heavy_Wind_Gusts_3",
+     "floor_hz": 45,
+     "count": 9,
+     "piece_s": 9,
+     "top_hz": 6000,
+     "most_crest": 30
+    }
+   ]
+  },
+  "rigging": {
+   "kind": "pieces",
+   "sources": [
+    {
+     "file": "575272.mp3",
+     "page": "https://freesound.org/s/575272/",
+     "by": "TRP",
+     "title": "Nfld wind int moans 09.flac",
+     "floor_hz": 110,
+     "count": 6,
+     "piece_s": 8,
+     "top_hz": 2500,
+     "most_tonal": 100,
+     "most_crest": 40
+    },
+    {
+     "file": "117610.mp3",
+     "page": "https://freesound.org/s/117610/",
+     "by": "swiftoid",
+     "title": "wind_howl2_mono.wav",
+     "floor_hz": 130,
+     "count": 4,
+     "piece_s": 8,
+     "top_hz": 2500,
+     "most_tonal": 100,
+     "most_crest": 40
+    }
+   ]
+  },
+  "tops": {
+   "kind": "pieces",
+   "sources": [
+    {
+     "file": "750575.mp3",
+     "page": "https://freesound.org/s/750575/",
+     "by": "Irmsch",
+     "title": "AMBIENCE_BalticSea_autumn_strongWind_distantWaves_IrmH23",
+     "floor_hz": 260,
+     "count": 7,
+     "piece_s": 9,
+     "top_hz": 5500,
+     "evens": 0.8
+    }
+   ]
+  },
+  "chuckle": {
+   "kind": "pieces",
+   "sources": [
+    {
+     "file": "570926.mp3",
+     "page": "https://freesound.org/s/570926/",
+     "by": "bruno.auzet",
+     "title": "pope sailing wake.wav",
+     "floor_hz": 100,
+     "count": 6,
+     "piece_s": 7,
+     "evens": 0.4
+    }
+   ]
+  },
+  "wash": {
+   "kind": "pieces",
+   "sources": [
+    {
+     "file": "252670.mp3",
+     "page": "https://freesound.org/s/252670/",
+     "by": "AugustSandberg",
+     "title": "Sailboat Sailing Interior 2",
+     "floor_hz": 80,
+     "top_hz": 3500,
+     "count": 6,
+     "piece_s": 8,
+     "evens": 0.6,
+     "most_crest": 40
+    },
+    {
+     "file": "637980.mp3",
+     "page": "https://freesound.org/s/637980/",
+     "by": "kyles",
+     "title": "waves lap at small boat hull motorboat +distant birds.flac",
+     "seconds": 13.5,
+     "floor_hz": 80,
+     "top_hz": 2600,
+     "count": 1,
+     "piece_s": 8,
+     "evens": 0.6,
+     "most_crest": 40
+    }
+   ]
+  },
+  "hiss": {
+   "kind": "pieces",
+   "sources": [
+    {
+     "file": "852108.mp3",
+     "page": "https://freesound.org/s/852108/",
+     "by": "myLoop",
+     "title": "Sailboat Bow",
+     "floor_hz": 180,
+     "count": 6,
+     "piece_s": 8,
+     "evens": 0.7
+    }
+   ]
+  },
+  "below": {
+   "kind": "pieces",
+   "sources": [
+    {
+     "file": "252670.mp3",
+     "page": "https://freesound.org/s/252670/",
+     "by": "AugustSandberg",
+     "title": "Sailboat Sailing Interior 2",
+     "floor_hz": 60,
+     "count": 6,
+     "piece_s": 9,
+     "top_hz": 1600,
+     "most_crest": 34
+    },
+    {
+     "file": "265553.mp3",
+     "page": "https://freesound.org/s/265553/",
+     "by": "AugustSandberg",
+     "title": "Moored sailboat interior in strong breeze",
+     "floor_hz": 60,
+     "count": 5,
+     "piece_s": 9,
+     "top_hz": 1600,
+     "most_crest": 40
+    }
+   ]
+  },
+  "flutter": {
+   "kind": "pieces",
+   "sources": [
+    {
+     "file": "853728.mp3",
+     "page": "https://freesound.org/s/853728/",
+     "by": "ag1160505",
+     "title": "TarpintheWindGonzalez",
+     "from": 0.5,
+     "seconds": 9.2,
+     "floor_hz": 70,
+     "count": 3,
+     "piece_s": 4,
+     "most_crest": 40
+    },
+    {
+     "file": "448975.mp3",
+     "page": "https://freesound.org/s/448975/",
+     "by": "GeorgeHopkins",
+     "title": "flag.wav",
+     "floor_hz": 70,
+     "count": 3,
+     "piece_s": 5,
+     "bands": [
+      [
+       600,
+       4000,
+       8
+      ]
+     ],
+     "most_crest": 40
+    }
+   ]
+  },
+  "lap": {
+   "kind": "events",
+   "sources": [
+    {
+     "file": "637980.mp3",
+     "page": "https://freesound.org/s/637980/",
+     "by": "kyles",
+     "title": "waves lap at small boat hull motorboat +distant birds.flac",
+     "seconds": 13.5,
+     "floor_hz": 80,
+     "top_hz": 3500,
+     "count": 4,
+     "least_s": 0.18,
+     "most_s": 0.8,
+     "from_pct": 20
+    },
+    {
+     "file": "252670.mp3",
+     "page": "https://freesound.org/s/252670/",
+     "by": "AugustSandberg",
+     "title": "Sailboat Sailing Interior 2",
+     "floor_hz": 90,
+     "top_hz": 4000,
+     "count": 5,
+     "least_s": 0.2,
+     "most_s": 0.9,
+     "apart_s": 1,
+     "from_pct": 60,
+     "to_pct": 97
+    },
+    {
+     "file": "637206.mp3",
+     "page": "https://freesound.org/s/637206/",
+     "by": "kyles",
+     "title": "boat knocks fiberglass water laps on hull.flac",
+     "floor_hz": 80,
+     "top_hz": 3000,
+     "count": 3,
+     "least_s": 0.2,
+     "most_s": 0.8,
+     "from_pct": 20,
+     "to_pct": 60,
+     "from": 3
+    }
+   ],
+   "rms": 0.16
+  },
+  "slap": {
+   "kind": "events",
+   "sources": [
+    {
+     "file": "637206.mp3",
+     "page": "https://freesound.org/s/637206/",
+     "by": "kyles",
+     "title": "boat knocks fiberglass water laps on hull.flac",
+     "floor_hz": 70,
+     "top_hz": 4500,
+     "count": 9,
+     "least_s": 0.2,
+     "most_s": 1.0,
+     "from_pct": 55,
+     "to_pct": 97,
+     "from": 3
+    }
+   ],
+   "rms": 0.22
+  },
+  "blow": {
+   "kind": "events",
+   "sources": [
+    {
+     "file": "371169.mp3",
+     "page": "https://freesound.org/s/371169/",
+     "by": "borralbi",
+     "title": "Sailboat, mic at the side of the boat",
+     "floor_hz": 50,
+     "count": 3,
+     "least_s": 0.6,
+     "most_s": 1.8,
+     "smooth_s": 0.08,
+     "apart_s": 1.5,
+     "from_pct": 60,
+     "fade_in_s": 0.03,
+     "fade_out_s": 0.4
+    },
+    {
+     "file": "637206.mp3",
+     "page": "https://freesound.org/s/637206/",
+     "by": "kyles",
+     "title": "boat knocks fiberglass water laps on hull.flac",
+     "floor_hz": 45,
+     "speed": 0.6,
+     "count": 4,
+     "least_s": 0.4,
+     "most_s": 1.6,
+     "from_pct": 80,
+     "fade_out_s": 0.3,
+     "from": 3
+    }
+   ],
+   "rms": 0.26
+  },
+  "suck": {
+   "kind": "events",
+   "sources": [
+    {
+     "file": "570926.mp3",
+     "page": "https://freesound.org/s/570926/",
+     "by": "bruno.auzet",
+     "title": "pope sailing wake.wav",
+     "floor_hz": 120,
+     "top_hz": 3000,
+     "count": 3,
+     "least_s": 0.5,
+     "most_s": 1.3,
+     "smooth_s": 0.06,
+     "apart_s": 1.2,
+     "from_pct": 30,
+     "fade_in_s": 0.12,
+     "fade_out_s": 0.35,
+     "speed": 0.8
+    },
+    {
+     "file": "512129.mp3",
+     "page": "https://freesound.org/s/512129/",
+     "by": "4billboards",
+     "title": "Sailboat-Cockpit_w_drain_gurgling.wav",
+     "floor_hz": 140,
+     "top_hz": 3000,
+     "count": 4,
+     "least_s": 0.5,
+     "most_s": 1.3,
+     "smooth_s": 0.06,
+     "apart_s": 1.2,
+     "from_pct": 50,
+     "fade_in_s": 0.1,
+     "fade_out_s": 0.35
+    },
+    {
+     "file": "252670.mp3",
+     "page": "https://freesound.org/s/252670/",
+     "by": "AugustSandberg",
+     "title": "Sailboat Sailing Interior 2",
+     "floor_hz": 140,
+     "top_hz": 2600,
+     "count": 4,
+     "least_s": 0.5,
+     "most_s": 1.2,
+     "smooth_s": 0.06,
+     "apart_s": 1.2,
+     "from_pct": 50,
+     "to_pct": 95,
+     "fade_in_s": 0.1,
+     "fade_out_s": 0.35,
+     "speed": 0.8
+    }
+   ],
+   "rms": 0.14
+  },
+  "drip": {
+   "kind": "events",
+   "sources": [
+    {
+     "file": "709949.mp3",
+     "page": "https://freesound.org/s/709949/",
+     "by": "Squidems",
+     "title": "Water drops drip",
+     "floor_hz": 250,
+     "top_hz": 2200,
+     "count": 5,
+     "least_s": 0.08,
+     "most_s": 0.3,
+     "smooth_s": 0.008,
+     "apart_s": 0.3,
+     "from_pct": 20,
+     "fade_out_s": 0.15,
+     "fade_in_s": 0.002,
+     "speed": 0.8
+    }
+   ],
+   "rms": 0.1
+  },
+  "groan": {
+   "kind": "events",
+   "sources": [
+    {
+     "file": "274799.mp3",
+     "page": "https://freesound.org/s/274799/",
+     "by": "jameswrowles",
+     "title": "hanging3.wav",
+     "floor_hz": 120,
+     "top_hz": 3500,
+     "seconds": 4.8,
+     "count": 2,
+     "least_s": 0.4,
+     "most_s": 1.4,
+     "smooth_s": 0.12,
+     "apart_s": 1.2,
+     "from_pct": 0,
+     "fade_in_s": 0.06,
+     "fade_out_s": 0.25,
+     "speed": 0.62,
+     "from": 1.2
+    },
+    {
+     "file": "664929.mp3",
+     "page": "https://freesound.org/s/664929/",
+     "by": "vestibule-door",
+     "title": "rope leathery creaking.wav",
+     "floor_hz": 80,
+     "top_hz": 2200,
+     "count": 3,
+     "least_s": 0.4,
+     "most_s": 1.3,
+     "smooth_s": 0.1,
+     "apart_s": 0.5,
+     "from_pct": 10,
+     "fade_in_s": 0.05,
+     "fade_out_s": 0.25,
+     "speed": 0.7
+    },
+    {
+     "file": "145721.mp3",
+     "page": "https://freesound.org/s/145721/",
+     "by": "Rmutt",
+     "title": "Mooring Rope.wav",
+     "floor_hz": 300,
+     "top_hz": 3000,
+     "count": 5,
+     "least_s": 0.5,
+     "most_s": 1.3,
+     "smooth_s": 0.12,
+     "apart_s": 0.8,
+     "from_pct": 30,
+     "fade_in_s": 0.08,
+     "fade_out_s": 0.3,
+     "speed": 0.6,
+     "seconds": 40
+    }
+   ],
+   "rms": 0.16
+  },
+  "knock": {
+   "kind": "events",
+   "sources": [
+    {
+     "file": "734628.mp3",
+     "page": "https://freesound.org/s/734628/",
+     "by": "Vrymaa",
+     "title": "Wood logs - woodshed",
+     "floor_hz": 70,
+     "top_hz": 1500,
+     "count": 6,
+     "least_s": 0.3,
+     "most_s": 0.55,
+     "smooth_s": 0.015,
+     "from_pct": 60,
+     "speed": 0.72,
+     "down_db": 32,
+     "clean_db": 8,
+     "fade_out_s": 0.2,
+     "fade_in_s": 0.002
+    },
+    {
+     "file": "575904.mp3",
+     "page": "https://freesound.org/s/575904/",
+     "by": "zeteny_zpx",
+     "title": "Throwing logs",
+     "floor_hz": 70,
+     "top_hz": 1500,
+     "count": 2,
+     "least_s": 0.3,
+     "most_s": 0.55,
+     "smooth_s": 0.015,
+     "from_pct": 60,
+     "speed": 0.7,
+     "clean_db": 8,
+     "fade_out_s": 0.2,
+     "fade_in_s": 0.002
+    }
+   ],
+   "rms": 0.2
+  },
+  "mast": {
+   "kind": "events",
+   "sources": [
+    {
+     "file": "218163.mp3",
+     "page": "https://freesound.org/s/218163/",
+     "by": "peridactyloptrix",
+     "title": "Slow wooden creaks x5",
+     "floor_hz": 80,
+     "count": 5,
+     "least_s": 0.5,
+     "most_s": 1.8,
+     "smooth_s": 0.1,
+     "apart_s": 1.0,
+     "clean": false,
+     "from_pct": 30,
+     "fade_in_s": 0.03,
+     "fade_out_s": 0.2,
+     "speed": 0.8
+    },
+    {
+     "file": "397620.mp3",
+     "page": "https://freesound.org/s/397620/",
+     "by": "laft2k",
+     "title": "Wood Creaking.wav",
+     "floor_hz": 70,
+     "count": 4,
+     "least_s": 0.3,
+     "most_s": 1.0,
+     "smooth_s": 0.1,
+     "apart_s": 1.0,
+     "from_pct": 40,
+     "fade_out_s": 0.15,
+     "top_hz": 3000
+    }
+   ],
+   "rms": 0.17
+  },
+  "block": {
+   "kind": "events",
+   "sources": [
+    {
+     "file": "397620.mp3",
+     "page": "https://freesound.org/s/397620/",
+     "by": "laft2k",
+     "title": "Wood Creaking.wav",
+     "floor_hz": 260,
+     "top_hz": 4000,
+     "speed": 1.35,
+     "count": 7,
+     "least_s": 0.12,
+     "most_s": 0.4,
+     "smooth_s": 0.05,
+     "apart_s": 0.6,
+     "from_pct": 25,
+     "to_pct": 80,
+     "fade_out_s": 0.08
+    }
+   ],
+   "rms": 0.1
+  },
+  "frame": {
+   "kind": "events",
+   "sources": [
+    {
+     "file": "195193.mp3",
+     "page": "https://freesound.org/s/195193/",
+     "by": "PimFeijen",
+     "title": "LargeWoodenShip.mp3",
+     "floor_hz": 130,
+     "top_hz": 2800,
+     "heard_hz": [
+      700,
+      3500
+     ],
+     "count": 8,
+     "least_s": 0.5,
+     "most_s": 1.8,
+     "smooth_s": 0.12,
+     "apart_s": 1.5,
+     "from_pct": 30,
+     "fade_in_s": 0.05,
+     "fade_out_s": 0.25,
+     "speed": 0.85,
+     "noise_share": 35
+    },
+    {
+     "file": "397620.mp3",
+     "page": "https://freesound.org/s/397620/",
+     "by": "laft2k",
+     "title": "Wood Creaking.wav",
+     "floor_hz": 60,
+     "top_hz": 2000,
+     "count": 5,
+     "least_s": 0.3,
+     "most_s": 1.3,
+     "smooth_s": 0.1,
+     "apart_s": 1.0,
+     "from_pct": 40,
+     "fade_out_s": 0.2,
+     "speed": 0.6,
+     "from": 15
+    }
+   ],
+   "rms": 0.17
+  },
+  "crack": {
+   "kind": "events",
+   "sources": [
+    {
+     "file": "57280.mp3",
+     "page": "https://freesound.org/s/57280/",
+     "by": "_earthbound_",
+     "title": "RAH_Flapping_Fabric_3.flac",
+     "floor_hz": 60,
+     "count": 6,
+     "least_s": 0.2,
+     "most_s": 0.5,
+     "from_pct": 65,
+     "smooth_s": 0.02,
+     "fade_out_s": 0.12,
+     "speed": 0.85
+    },
+    {
+     "file": "853728.mp3",
+     "page": "https://freesound.org/s/853728/",
+     "by": "ag1160505",
+     "title": "TarpintheWindGonzalez",
+     "from": 0.6,
+     "seconds": 9,
+     "floor_hz": 80,
+     "count": 5,
+     "least_s": 0.2,
+     "most_s": 0.45,
+     "from_pct": 60,
+     "smooth_s": 0.02,
+     "apart_s": 0.3,
+     "fade_out_s": 0.12,
+     "speed": 0.9,
+     "clean_db": 12
+    }
+   ],
+   "rms": 0.25
+  },
+  "fill": {
+   "kind": "events",
+   "sources": [
+    {
+     "file": "57280.mp3",
+     "page": "https://freesound.org/s/57280/",
+     "by": "_earthbound_",
+     "title": "RAH_Flapping_Fabric_3.flac",
+     "floor_hz": 40,
+     "top_hz": 2200,
+     "speed": 0.6,
+     "count": 5,
+     "least_s": 0.35,
+     "most_s": 0.6,
+     "smooth_s": 0.12,
+     "apart_s": 0.9,
+     "from_pct": 60,
+     "fade_in_s": 0.05,
+     "fade_out_s": 0.3,
+     "clean_db": 12
+    }
+   ],
+   "rms": 0.24
+  },
+  "crest": {
+   "kind": "events",
+   "sources": [
+    {
+     "file": "866069.mp3",
+     "page": "https://freesound.org/s/866069/",
+     "by": "apintofmild",
+     "title": "Close waves breaking on the shore",
+     "floor_hz": 130,
+     "count": 4,
+     "least_s": 1.6,
+     "most_s": 4.5,
+     "smooth_s": 0.35,
+     "apart_s": 4,
+     "from_pct": 40,
+     "rise_s": 1.5,
+     "rise": 0.4,
+     "down_db": 14,
+     "fade_in_s": 0.6,
+     "fade_out_s": 1.6,
+     "clean_db": 14,
+     "noise_share": 35
+    },
+    {
+     "file": "371940.mp3",
+     "page": "https://freesound.org/s/371940/",
+     "by": "Oxlaey",
+     "title": "161230-OXLAEY-Waves-Near-Far.wav",
+     "floor_hz": 130,
+     "count": 4,
+     "least_s": 1.6,
+     "most_s": 4.5,
+     "smooth_s": 0.35,
+     "apart_s": 4,
+     "from_pct": 50,
+     "rise_s": 1.5,
+     "rise": 0.4,
+     "down_db": 14,
+     "fade_in_s": 0.5,
+     "fade_out_s": 1.6,
+     "clean_db": 14,
+     "noise_share": 35
+    }
+   ],
+   "rms": 0.18
+  }
+ }
+}

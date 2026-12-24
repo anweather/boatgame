@@ -3,7 +3,7 @@ using UnityEngine;
 // The ship's harpoon gun (B297, D24; GLOSSARY: harpoon gun): its harpoon fired along the aim and falling as a thrown thing does (Throwing), held in what it strikes, and its line a stiff damped spring between the bow and the harpoon that pulls both bodies, as the anchor's line pulls the bow; cut free, or wound and loaded again by a hand.
 public sealed class HarpoonGun
 {
-    public const float HarpoonMass = 5f, Speed = 40f, LineLength = 60f, ReloadSeconds = 10f, Stiff = 6f, Damped = 3.5f;
+    public const float Speed = 40f, LineLength = 60f, ReloadSeconds = 10f, Stiff = 6f, Damped = 3.5f;
 
     public enum State { Loaded, Flying, Holding, InTheWater, Empty }
 

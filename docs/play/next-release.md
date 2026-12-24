@@ -10,6 +10,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 
 *The island you wake on*
 - The wreck you came in lies in the surf with a rag of sail still blowing. There are terns, crabs, a dead fire and a bed of leaves that are not yours. Look for the knot.
+- Pull the raft up the sand with both hands and walk backwards: she stays where you put her. Left half in the water she floats off, and lies again further round the shore. Go and look for her sail.
 - The raft's frame shows two gaps the size of a log, and the logs lie on the sand where you can see them.
 - The first half hour is fair weather. After that the sky is the world's own.
 
@@ -18,26 +19,38 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - Raise an empty hand to somebody a few steps away. They hum, and what they say is written beside them. They do not say the same thing twice in an evening.
 - They know the weather. In a shower the mats and the fish come in and everybody goes under a roof, in fog the lamps are lit by day, and before a great storm the gong sounds and every door is barred.
 - By the way up from the dock hangs a board with jobs on it. Take a slip, bring what it asks for, lay it on the mat, and there are coins in the dish. The stall sells you a sail, and later a rack and a shelter for the raft.
+- Now and then an ordinary storm comes over home. The high cloud and the swell say so long before, the gong goes, and there is a seat for you in the sail house. No house falls; what you left low on the beach may be gone, or further along.
+- Once, much later, a great one comes. It is not like the others.
+- Sit down, and when everybody sits, time passes. It stops when something needs you.
 - On the first evening they sing one line of an old song by the fire, and then nobody knows the next. Five far cities each keep a line.
 - The home island is many times bigger, with a ridge behind the village and cliffs of broken rock. You can walk into every home, and the ground is worn where people work.
-- The path up the hill behind the village is worth the climb: a great breadfruit tree at the first bend, a flat stone to sit on at the top, and a small way back down to the stream.
+- A cloud sits on the peak. The path up the hill behind the village is worth the climb: a great breadfruit tree at the first bend, a flat stone to sit on at the top, and a small way back down to the stream.
 
 *Your boats*
 - The raft begins bare and becomes a home, a thing at a time, with what you earn.
-- The big ship is a home, with a carved goose at her bow, a cabin and a galley, and lanterns in the stern windows at night. The whole village can sail in her, and call to you along the deck.
+- What is dry on a raft burns: the sail, the ropes, the mat. The logs do not. There is a jar by the bow; use it early.
+- The big ship is built where you can watch. You pay a great city's shipwright for her, a piece at a time, and she grows on the slip until she goes down it into the water.
+- She is a home, with a carved goose at her bow, a cabin and a galley, and lanterns in the stern windows at night. The whole village can sail in her, and call to you along the deck.
+- One of you up in the crow's nest sees a reef long before the one at the wheel does. Call down; at the wheel, sails in, hold S and the oars back her off.
 
 *Beyond home*
 - Islands come in all sizes now, a few of them vast. Each has its own woods, plants and footpaths, and on some there are farms and small villages. Children run down to meet a boat, and somebody will tell you one true thing.
 - Seven kilometres to the north-north-west is a second village on a small palm island, behind a calm lagoon. Twelve people live there. Keep the wooden fish under the wooden tern as you sail in.
 - Some islands are strange: a garden of ash, a wood of mushrooms taller than you, a beach where whales came to rest.
 - Animals live ashore: goats, crabs, bats at dusk, fireflies. Walk at them and they run; creep and they may not.
+- Your chart shows where you are only while you can see land it knows. Out of sight of it there is no arrow; there are the sun, the stars, the swell and the birds. See known land again and the way you came is drawn in.
+- People tell you of shores you have not seen, and point. Something lies half way there more often than not.
+- Some footpaths end at a seat. Sit a moment: it shows you something the shore does not.
+- On a pine island a day's sail away a stream has cut a gorge: a waterfall with a cave behind it, and a rope bridge with two planks gone.
+- Cliffs are old, dark and grown over. Where one is pale and bare, stones still come down; you hear a crack first.
 - Half way across, something large may come up beside the raft and look at you.
 - There are things people only tell of. A shadow too wide for any bird. Tracks that glow on a night with no moon. One island where the ground shakes a little before you see why. Bring a torch.
 - Each great city has its own lights at night, seen from the sea.
-- Far to the east, a very long sail, stands the Evening Door: an arch of stone you can sail through, and a bay behind it where a village could begin again.
+- Far to the east, a very long sail, stands the Evening Door: an arch of stone you can sail through, a waterfall you can walk behind, and a bay where a village could begin again.
 
 *The sea and the sky*
 - Clouds you will want to stop for: gold in a low sun, a sea of them under you from a high place, fog that drifts. The day before bad weather the high sky fills with fine combed cloud.
+- At dusk one steady light comes before the stars. Then a few brilliant ones, and more and fainter the longer you look; some of them show the way.
 - The sun takes more than a minute to set, with an afterglow, and a moonlit night is ink-blue and silver.
 - The sea is a truer blue, foam is torn and not dotted, and broken water glows a little at night.
 - On a beach the bottom comes up turquoise, the light makes nets on the sand, and your footprints stay behind you. Under the water it is clear, and the coral has its real colours.
@@ -65,13 +78,13 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - Starting takes a minute or more, longer the first time. The picture is dark and says that the islands are being made; the thin line under it grows as they are. Leave it.
 - Just short of the village a squall comes up behind you and can break the mast. It is meant to: hold on to something, lower the sail if you are quick, or row the last stretch. There is a new mast at the village.
 - The people of the second village do not answer a raised hand yet.
-- The big ship, and the village sailing in her, are reached from the menu's Debug page. Nobody sells her pieces at the yard yet.
+- The big ship and the village sailing in her can also be reached from the menu's Debug page, for a look ahead.
 - An old save opens in these new islands. If the island you stood on is gone, you wake by the dock at home.
-- Now and then two villagers brush through each other.
 - A friend's hands can stop a little short of what they hold.
 - In a crowded place at night the picture may slow down.
 - A raft roped alongside the ship can come loose after a load.
 - The setting sun is sometimes drawn a second time, faintly, on the other side of the sky.
+- A machine that struggles makes the picture lighter by itself: softer edges first, then a little smaller. The menu says so, and can say no.
 - On a Mac or a weaker graphics card the clouds are drawn more simply, and on some Macs the sky is still slow. High detail in the menu draws the clouds in full, if you have the patience.
 <!-- /B -->
 

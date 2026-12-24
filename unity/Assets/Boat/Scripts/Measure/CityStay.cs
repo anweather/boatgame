@@ -17,12 +17,6 @@ public class CityStay : MonoBehaviour
 
     static void Say(string line) => Debug.Log("CITY STAY " + line);
 
-    static IEnumerator Wait(float seconds)
-    {
-        float until = GameClock.Time + seconds;
-        while (GameClock.Time < until) yield return null;
-    }
-
     static Bollard NearestPost(Boat b)
     {
         Bollard best = null;
@@ -48,7 +42,7 @@ public class CityStay : MonoBehaviour
             float reach = Mathf.Sqrt(Mathf.Max(0f, (BoatAfloat.PainterReach - SlidWithin) * (BoatAfloat.PainterReach - SlidWithin) - aside * aside));
             var shift = along * (ahead - Mathf.Sign(ahead) * Mathf.Min(Mathf.Abs(ahead), reach));
             OwnRafts.Instance.Lay(b, b.transform.position + shift, b.transform.rotation);
-            yield return Wait(1f);
+            yield return MeasurerWait.Game(1f);
             float was = off;
             off = (post.Top - b.transform.TransformPoint(b.Gear.PainterCleat)).magnitude;
             Say(string.Format(Inv, "the {0} laid {1:0.0} m along the quay so her bow lies by quay post {2}: {3:0.0} m from it, {4:0.0} before", b.design.name, shift.magnitude, post.Index, off, was));
@@ -60,14 +54,14 @@ public class CityStay : MonoBehaviour
         }
         s.TestTake(null, Vector2.zero);
         s.TestClose(false);
-        yield return Wait(0.3f);
+        yield return MeasurerWait.Game(0.3f);
         s.TestTake(Grip.Painter, Vector2.zero);
-        yield return Wait(0.5f);
+        yield return MeasurerWait.Game(0.5f);
         s.TestLookAndHold(() => post.Top);
-        yield return Wait(0.5f);
+        yield return MeasurerWait.Game(0.5f);
         s.TestTake(null, Vector2.zero);
         s.TestClose(false);
-        yield return Wait(1f);
+        yield return MeasurerWait.Game(1f);
         s.TestLook(() => null);
         Say(b.Afloat.TiedTo != null
             ? string.Format(Inv, "moored: the {0} made fast to quay post {1} on a {2:0.0} m line, its bow {3:0.0} m from it", b.design.name, b.Afloat.TiedTo.Index, b.Afloat.TieLength, off)
@@ -117,9 +111,9 @@ public class CityStay : MonoBehaviour
         float fromMarket = new Vector2(feet.x - market.x, feet.z - market.z).magnitude;
         Say(string.Format(Inv, "walked from the quay to the market: {0}, {1:0} m walked, {2:0.0} m from the market's middle", walk == null ? "not begun" : walk.Done ? "reached" : walk.Stuck ? "STUCK at " + walk.StuckAt : "NOT reached", walk != null ? walk.walked : 0f, fromMarket));
         if (walk != null) Object.Destroy(walk.gameObject);
-        yield return Wait(2f);
+        yield return MeasurerWait.Game(2f);
         ScreenCapture.CaptureScreenshot(Path.Combine(folder, "stay-market.png"));
-        yield return Wait(1f);
+        yield return MeasurerWait.Game(1f);
         var menu = FindAnyObjectByType<PauseMenu>();
         if (menu == null)
         {
@@ -137,40 +131,30 @@ public class CityStay : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Listen()
     {
-        var args = CommandLine.Given;
-        int i = System.Array.IndexOf(args, LoadedFlag);
-        if (i < 0 || i + 1 >= args.Length || CityStart.In) return;
-        new GameObject("City stay loaded").AddComponent<CityStay>().folder = args[i + 1];
+        if (!(SwitchValue.After(LoadedFlag) is { } folder) || CityStart.In) return;
+        new GameObject("City stay loaded").AddComponent<CityStay>().folder = folder;
     }
 
-    int filmed;
-    float nextFilm;
-
-    void Film()
-    {
-        if (!CommandLine.Has(CityVisit.FilmFlag) || !GameClock.Reached(nextFilm)) return;
-        nextFilm = GameClock.Time + CityVisit.SailInFilmEvery;
-        Directory.CreateDirectory(Path.Combine(folder, "film-loaded"));
-        ScreenCapture.CaptureScreenshot(Path.Combine(folder, "film-loaded", (filmed++).ToString("0000") + ".png"));
-    }
+    SailInFilm film;
 
     IEnumerator Settle(float seconds)
     {
         float until = GameClock.Time + seconds;
         while (GameClock.Time < until)
         {
-            Film();
+            film.Step();
             yield return null;
         }
     }
 
     IEnumerator Start()
     {
+        film = new SailInFilm(Path.Combine(folder, "film-loaded"));
         var file = Path.Combine(folder, SavedFile);
         if (!File.Exists(file))
         {
             Say("FAILED: nothing saved at " + file);
-            Quit();
+            MeasuredEnd.Quit();
             yield break;
         }
         var saved = File.ReadAllLines(file);
@@ -178,9 +162,7 @@ public class CityStay : MonoBehaviour
         int tied = int.Parse(saved[1], Inv);
         var standing = Read(saved[2]);
         string boatName = saved[3];
-        var args = CommandLine.Given;
-        int early = System.Array.IndexOf(args, LoadAfterFlag);
-        if (early >= 0 && early + 1 < args.Length && float.TryParse(args[early + 1], System.Globalization.NumberStyles.Float, Inv, out float after))
+        if (SwitchValue.Number(LoadAfterFlag, out float after))
         {
             while (GameClock.RealSeconds < after || Sailor.Mine == null) yield return null;
             Say(string.Format(Inv, "loading {0:0.0} s of real time after the start", GameClock.RealSeconds));
@@ -189,13 +171,13 @@ public class CityStay : MonoBehaviour
         {
             float ready = GameClock.Time + ReadyWithin;
             while (GameClock.Time < ready && (Sailor.Mine == null || Islands.Instance == null || !Islands.Instance.Ready || Castaway.Instance == null || !Castaway.Instance.CanSkip)) yield return null;
-            yield return Wait(3f);
+            yield return MeasurerWait.Game(3f);
         }
         var menu = FindAnyObjectByType<PauseMenu>();
         if (menu == null)
         {
             Say("FAILED: no menu");
-            Quit();
+            MeasuredEnd.Quit();
             yield break;
         }
         float took = 0f;
@@ -204,19 +186,19 @@ public class CityStay : MonoBehaviour
         var cities = CitiesInWorld.Instance;
         while (GameClock.Time < wait && (cities == null || !cities.LaidHere || menu.LoadingSave))
         {
-            Film();
+            film.Step();
             yield return null;
             took += GameClock.FrameTookSeconds;
         }
-        yield return Wait(1f);
+        yield return MeasurerWait.Game(1f);
         Measure("loaded", boatName, boatAt, tied, standing, took);
         ScreenCapture.CaptureScreenshot(Path.Combine(folder, "stay-loaded.png"));
         yield return Settle(LoadedSettle);
         Measure(string.Format(Inv, "{0:0} s after", LoadedSettle), boatName, boatAt, tied, standing, took);
         ScreenCapture.CaptureScreenshot(Path.Combine(folder, "stay-loaded-after.png"));
-        yield return Wait(1f);
+        yield return MeasurerWait.Game(1f);
         Say("done");
-        Quit();
+        MeasuredEnd.Quit();
     }
 
     static void Measure(string when, string boatName, Vector3 boatAt, int tied, Vector3 standing, float took)
@@ -230,14 +212,5 @@ public class CityStay : MonoBehaviour
             when, took, cities != null && cities.LaidHere ? cities.Laid.Plan.name + " laid, " + cities.Posts + " quay posts" : "NO city laid",
             boatName, boat != null ? (boat.transform.position - boatAt).magnitude : float.NaN, boat != null && boat.Afloat.TiedTo != null ? boat.Afloat.TiedTo.Index.ToString(Inv) : "none", tied,
             s != null ? (s.transform.position - standing).magnitude : float.NaN, s == null ? "none" : s.Aboard ? "aboard" : s.Swimming ? "SWIMMING" : "on their feet"));
-    }
-
-    static void Quit()
-    {
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
     }
 }

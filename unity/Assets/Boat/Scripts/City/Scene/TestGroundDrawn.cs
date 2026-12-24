@@ -7,13 +7,7 @@ using UnityEngine.Rendering;
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
 public class TestGroundDrawn : MonoBehaviour
 {
-    public const float Step = 1f, Beyond = 1600f, Grow = 1.03f, LookStep = 0.5f, FarStep = 3f, SoftFrom = 0.5f;
-
-    public static readonly Color LushGrass = new(0.17f, 0.3f, 0.08f), DryGrass = new(0.34f, 0.37f, 0.16f), Seeding = new(0.5f, 0.46f, 0.3f), Bed = new(0.22f, 0.2f, 0.15f);
-
-    public static Color Earth => KitPalette.SwatchOf(KitLook.Earth).colour;
-    public static Color Wet => Earth * 0.5f;
-    public static Color Shingle => Color.Lerp(KitPalette.SwatchOf(KitLook.Stone).colour, Earth, 0.25f);
+    public const float Beyond = 1600f, Grow = 1.03f, LookStep = 0.5f, FarStep = 3f, SoftFrom = 0.5f;
 
     public const float DeepestDrawn = 3f;
 
@@ -22,8 +16,6 @@ public class TestGroundDrawn : MonoBehaviour
     Mesh mesh, waters;
     Texture2D look, depth, far;
     GameObject watersShown;
-
-    public Mesh Drawn => mesh;
 
     void OnEnable() => Draw();
 

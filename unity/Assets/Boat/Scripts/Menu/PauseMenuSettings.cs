@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// The menu's Settings page, its rows: sound, voices, the mouse and the stick, the screen, detail, the picture's size, edge smoothing and the view (PauseMenu).
+// The menu's Settings page, its rows: sound, voices, the mouse and the stick, the screen, detail, the picture's size, edge smoothing, the view and the words people say (PauseMenu).
 public partial class PauseMenu
 {
     sealed class Row
@@ -56,6 +56,14 @@ public partial class PauseMenu
         rows.Add(new Row { key = "Smoothing", name = "Edge smoothing", value = v => MenuWords.Edges(EdgeSmoothing.AtMenuPlace(Mathf.RoundToInt(v)), SettingsApplied.PictureNow.filter), about = () => MenuWords.EdgesAbout(Settings.Smoothing, SettingsApplied.PictureNow.filter), get = () => EdgeSmoothing.MenuPlace(Settings.Smoothing), set = v => Settings.Smoothing = EdgeSmoothing.AtMenuPlace(Mathf.RoundToInt(v)), min = 0f, max = EdgeSmoothing.LastMenuPlace, step = 1f });
         rows.Add(new Row { key = "View", name = "Field of view", value = MenuWords.Degrees, get = () => Settings.Fov, set = v => Settings.Fov = Mathf.Round(v), min = 60f, max = 100f, step = 5f });
         rows.Add(new Row { key = "Third person", name = "Third person", get = () => Settings.ThirdPerson ? 1f : 0f, set = v => Settings.ThirdPerson = v > 0.5f, min = 0f, max = 1f, step = 1f, toggle = true });
+        WordRows();
+    }
+
+    void WordRows()
+    {
+        rows.Add(new Row { key = "Words", name = "Size of words", value = MenuWords.WordsSize, get = () => Settings.WordsSize, set = v => Settings.WordsSize = Mathf.RoundToInt(v), min = 0f, max = 3f, step = 1f });
+        rows.Add(new Row { key = "Glow", name = "Glow behind words", value = MenuWords.WordsGlow, get = () => Settings.WordsGlow, set = v => Settings.WordsGlow = Mathf.RoundToInt(v), min = 0f, max = 2f, step = 1f });
+        rows.Add(new Row { key = "Words under", name = "Words under the picture", get = () => Settings.WordsUnder ? 1f : 0f, set = v => Settings.WordsUnder = v > 0.5f, min = 0f, max = 1f, step = 1f, toggle = true });
     }
 
     string SizeShown(float index)

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>hilltold</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RollForward>Major</RollForward>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <NoWarn>$(NoWarn);CS1591;CS0649;CS0414;CS0436</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(Isles)/core/World/World.csproj" />
+    <Compile Include="$(Isles)/unity/Assets/Boat/Scripts/Look/PalmShape.cs" Link="Game/PalmShape.cs" />
+    <Compile Include="$(Isles)/tools/ashore-bench/Laid/Mesh.cs" Link="Bench/Mesh.cs" />
+    <Compile Include="$(Isles)/tools/ashore-bench/Laid/Stand.cs" Link="Bench/Stand.cs" />
+    <Compile Include="$(Isles)/tools/ashore-bench/Laid/Stands.cs" Link="Bench/Stands.cs" />
+    <Compile Include="../Isle/Flora.cs" Link="Isle/Flora.cs" />
+  </ItemGroup>
+</Project>

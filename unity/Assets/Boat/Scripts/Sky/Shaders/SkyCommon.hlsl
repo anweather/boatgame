@@ -666,7 +666,8 @@ float DeckAlong(float3 d, out float under, out float near, out float beyond)
     if (level < 1e-3 || d.y > DeckAlongTop) return 0.0;
     float2 way = d.xz / level;
     float rise = max(d.y, 0.0) / level;
-    float shaded = 0.0, all = 0.0, below = 0.0, last = 0.0, farShaded = 0.0, farBelow = 0.0;
+    float shaded = 0.0, all = 0.0, below = 0.0, last = 0.0, farShaded = 0.0, farBelow = 0.0, decks[6];
+    [unroll] for (int j = 0; j < 6; j++) decks[j] = DeckAcross(_WorldSpaceCameraPos.xz + way * (1500.0 * exp2(j)), max(j - DeckFineSamples + 1, 1));
     [unroll] for (int k = 0; k < 6; k++)
     {
         float t = 1500.0 * exp2(k);
@@ -677,7 +678,7 @@ float DeckAlong(float3 d, out float under, out float near, out float beyond)
         float inside = saturate((_CloudBase - height) / DeckBaseFade);
         if (inside <= 0.0) continue;
         below += w * inside;
-        float here = DeckAcross(_WorldSpaceCameraPos.xz + way * t, max(k - DeckFineSamples + 1, 1));
+        float here = decks[k];
         shaded += w * inside * here;
         if (k < DeckNearSamples) near += here * inside / DeckNearSamples;
         else
@@ -779,7 +780,7 @@ float LandAt(float2 xz)
     return land;
 }
 
-float StormMarched(float2 xz);
+float StormKept(float2 xz);
 
 float NearStormTower(float4 wide)
 {
@@ -795,7 +796,7 @@ float Anvil(float3 q, float layer, float2 at, bool fine)
     if (band <= 0.0) return 0.0;
     float amount = NearStormTower(wide) * band;
     if (amount < 0.05) return 0.0;
-    amount *= StormMarched(at);
+    amount *= StormKept(at);
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / float3(8000.0, 4000.0, 8000.0) + 0.4, 0).r;
     if (fine)
         n = n * (1.0 - AnvilFeather) + (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.7, 0).r * 0.6
@@ -808,6 +809,7 @@ float Anvil(float3 q, float layer, float2 at, bool fine)
 #include "BrokenOvercast.hlsl"
 
 #include "StormAfar.hlsl"
+#include "StormBody.hlsl"
 
 #include "HeapsDensity.hlsl"
 
@@ -1018,7 +1020,7 @@ struct LightOnRay
 struct CloudSpot
 {
     float3 p, sunAtIt, flash, seen;
-    float t, dens, local, storm, met, stormyWide, cast, castWay, castRolls, castEdge, floor;
+    float t, dens, local, storm, met, stormyWide, cast, castWay, castRolls, castEdge, floor, folds;
     float3 rim;
     bool farHeap;
 };
@@ -1162,6 +1164,7 @@ void CloudLit(LightOnRay r, inout CloudSpot s)
     }
     [branch] if (_CloudFluff > 0.0) l *= 1.0 + HeapsLow * HeapsSplit() * LowSunHere(sun) * (1.0 - storm) * lowLift;
     [branch] if (_CloudFluff > 0.0) l = lerp(l, TowerHeld(l), TowerShare(p.y, storm, LightStands(sun)) * (1.0 - cast));
+    [branch] if (_CloudFluff > 0.0) l = (l - flash) * (s.folds >= 1.0 ? 1.0 : s.folds * lerp(1.0, lerp(FoldsTint, 1.0, s.folds), smoothstep(0.1, 0.4, stands))) + flash;
     [branch] if (farHeap)
     {
         l = FarHeapLight(sunAtIt, mu, farLit);
@@ -1185,6 +1188,11 @@ float4 CloudsEnded(CloudsGathered g, LightOnRay r, float start, float deckSeen)
     [branch] if (_Afterglow.x > 0.0) haze = GlowHaze(haze, far);
     haze = lerp(haze, smoothstep(CastMeltsFrom, CastMeltsTo, far), castSeen);
     haze = max(haze, g.floor * FloorMelts * smoothstep(FloorMeltsFrom, FloorMeltsTo, far));
+    [branch] if (_CloudFluff > 0.0 && _StormAfarWay.w > 0.0)
+    {
+        haze = max(haze, g.storm * (1.0 - smoothstep(0.8, 0.99, mu)) * (1.0 - exp(-far / StormAirAway * exp(-max(height, 0.0) / StormAirHigh))));
+        behind *= lerp(1.0, min(1.0, FarHeapMeltHeld / max(max(behind.r, max(behind.g, behind.b)), 1e-4)), saturate(g.storm * 2.0));
+    }
     float farShare = FarHeapShare(far);
     haze = lerp(haze, lerp(haze * FarHeapHazeKept, 1.0, smoothstep(FarHeapMeltsFrom, FarHeapMelted, far)), farShare);
     float melted = MeltedOnTheLine(far, height, g.storm);
@@ -1312,7 +1320,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             [branch] if (!onRay)
             {
                 if (lighting) LightMet(toward, met, asked - 1);
-                else flashDepth += met;
+                else flashDepth += met * lerp(1.0, StormFlashThick, saturate(_CloudFluff) * s);
                 continue;
             }
             dens = met;
@@ -1377,6 +1385,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 s.castEdge = CastEdgeLit(castSpot, CastWholeNow - CastGathers * (1.0 - CastShareNow), sun);
                 s.castRolls = CastRolls(p.xz + _CloudWind.xz + _CloudBy.xz, GreyRound);
             }
+            s.folds = StormFolds;
             CloudLit(r, s);
             castSeen = max(castSeen, cast);
             floorKept = max(floorKept, floorHere);
@@ -1408,8 +1417,12 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     return CloudsEnded(g, r, start, deckSeen);
 }
 
+#include "StormRain.hlsl"
+
 float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
 {
+    float3 sun = normalize(_SunDirection);
+    float mu = dot(d, sun);
     float3 camera = _WorldSpaceCameraPos;
     float3 fall = _RainFall.y < -0.1 ? _RainFall.xyz : float3(0.0, -8.0, 0.0);
     float2 slant = fall.xz / -fall.y;
@@ -1425,11 +1438,20 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
         CeilingsAt(p.xz);
         [branch] if (!FairHere && !PlainHere)
         {
-            float2 stray = StrayOver(p.xz + _CloudWind.xz + _CloudBy.xz, RainRaggedWide) * RainRagged;
-            rainAbove = Region(p.xz + stray);
-            sheetAbove = Region2(p.xz + stray).b;
+            float2 lands = _CloudFluff > 0.0 ? RainLandsAt(p) : p.xz;
+            lands += StrayOver(lands + _CloudWind.xz + _CloudBy.xz, RainRaggedWide) * RainRagged;
+            rainAbove = Region(lands);
+            sheetAbove = Region2(lands).b;
             shaft = saturate(max(rainAbove.g, rainAbove.b) * 2.5);
-            rain = max(saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft) * StormMarched(p.xz), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
+            float marched = StormMarched(p.xz);
+            rain = max(_CloudFluff > 0.0 ? 0.0 : saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft) * marched, saturate(sheetAbove * 2.2 - 1.0) * 0.5);
+            [branch] if (_CloudFluff > 0.0 && rainAbove.b > RainMapFrom && marched > 0.0)
+            {
+                StormRain storm = StormRainAt(p, rainAbove, lands);
+                float tr = exp(-storm.thick * marched * ds);
+                light += transmit * (StormRainLight(storm, p, t, mu, sun, air) + FlashGlow(p) * RainFlash) * (1.0 - tr);
+                transmit *= tr;
+            }
         }
         if (rain > 0.0)
         {
@@ -1530,11 +1552,22 @@ float3 Veils(float3 d, float3 sun, float3 sky)
     return sky;
 }
 
+static const float FlashSeeps = 0.35;
+
+float4 BeforeStormsAfar(float4 clouds, float3 d, float3 sun, float3 air, float deck)
+{
+    float seeps = FlashSeeps * saturate(_FlashColor.r) * _Night.x;
+    [branch] if (_StormAfarWay.w <= 0.0 || max(clouds.a, seeps) < 0.004 || deck >= 1.0) return clouds;
+    float4 storms = StormsAfar(d, sun, HazeToward(d), air);
+    if (clouds.a > 0.5) CloudSeenAt = min(CloudSeenAt, AfarSeenAt);
+    return float4(clouds.rgb + max(clouds.a, seeps) * (1.0 - deck) * storms.rgb, clouds.a * lerp(storms.a, 1.0, deck));
+}
+
 float4 CloudsAndRain(float3 d, float3 sun, float2 pixel, float jitter, float3 air, float deckSeen, float breaks)
 {
     float4 c = Clouds(d, sun, pixel, jitter, air, deckSeen, breaks);
     float4 rain = Rain(d, jitter, air);
-    return float4(rain.rgb + rain.a * c.rgb, rain.a * c.a);
+    return BeforeStormsAfar(float4(rain.rgb + rain.a * c.rgb, rain.a * c.a), d, sun, air, deckSeen);
 }
 
 float3 _CloudViewRight, _CloudViewUp, _CloudViewForward;

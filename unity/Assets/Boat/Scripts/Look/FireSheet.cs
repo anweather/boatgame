@@ -27,8 +27,6 @@ public sealed class FireSheet
 
     public static byte Byte(float v) => (byte)(v <= 0f ? 0 : v >= 1f ? 255 : (int)(v * 255f + 0.5f));
 
-    public static float Unbyte(byte b) => b / 255f;
-
     public static float MotionFrom(byte b) => (b / 255f - 0.5f) * 2f * MotionRange;
 
     public static FireSheet Of(FireFrames frames)

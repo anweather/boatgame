@@ -19,6 +19,9 @@ public sealed partial class ForestStand
     readonly Plane[] planes = new Plane[6];
     readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Kinds * 3];
     readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Kinds * 3];
+    readonly bool[] fades = new bool[Kinds * 3];
+    readonly HiddenBoxes hidden = new();
+    public HillsSeen hills;
 
     static List<Matrix4x4>[] Lists()
     {
@@ -160,11 +163,12 @@ public sealed partial class ForestStand
             stale = true;
         }
         float step = GameClock.Step;
+        hidden.Look(hills, patches.Count, i => (patches[i].bounds.min, patches[i].bounds.max));
         for (int i = 0; i < patches.Count; i++)
         {
             var p = patches[i];
             float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
-            bool inView = away <= ShadeNear || GeometryUtility.TestPlanesAABB(planes, p.bounds);
+            bool inView = away <= ShadeNear || !hidden[i] && GeometryUtility.TestPlanesAABB(planes, p.bounds);
             float at = inView && seen[i] ? step : -1f;
             float w = TreeLevels.Toward(whole[i], away < Whole, at), l = TreeLevels.Toward(low[i], away < LowDrawn, at), b = TreeLevels.Toward(shrub[i], away < ShrubWhole, at);
             bool shade = away < ShadowReach;
@@ -238,12 +242,14 @@ public sealed partial class ForestStand
         if (upload)
         {
             buffer.SetData(list);
+            fades[slot] = TreeLevels.AnyFades(list);
             UploadedBytes += list.Count * 64L;
         }
         var block = blocks[slot] ??= new MaterialPropertyBlock();
         block.SetBuffer(TreesId, buffer);
         LeafGrowthShown.Put(block, wholeShapes[slot % Kinds], LeafGrowth.Of((ForestTrees.Kind)(slot % Kinds)));
-        var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+        var rp = new RenderParams(StandInFades.Of(material, fades[slot])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+        DrawsTold.Tell("forest", rp, mesh, 0, list.Count);
         Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
     }
 

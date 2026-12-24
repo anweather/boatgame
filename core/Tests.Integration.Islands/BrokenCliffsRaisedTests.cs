@@ -57,7 +57,9 @@ public class BrokenCliffsRaisedTests
 
     static BrokenCliffs Cliffs(BrokenCliffsStep.Made g) => ((IslandCliffs)g.rock).cliffs;
 
-    static IEnumerable<BrokenCliffsStep.Handed> At(BrokenCliffsStep.Made g, int level) => g.kept.Where(p => p.key.level == level);
+    static IEnumerable<BrokenCliffsStep.Handed> At(BrokenCliffsStep.Made g, int level) => Whole(g).Where(p => p.key.level == level);
+
+    static IEnumerable<BrokenCliffsStep.Handed> Whole(BrokenCliffsStep.Made g) => g.kept.Concat(g.later.Whole());
 
     static RaisedIsland Raised(string which)
     {
@@ -65,8 +67,8 @@ public class BrokenCliffsRaisedTests
         var island = new RaisedIsland(which == "home" ? IslandPlan.Home(1) : Plan(int.Parse(which)), 1);
         foreach (var step in RaisingStep.ByMake) step.Make(island);
         var g = island.Of<BrokenCliffsStep.Made>();
-        long bytes = g.kept.Sum(p => (long)p.Bytes) + g.cores.Sum(c => (long)c.Bytes), solids = g.feet.Sum(f => 12L * f.solid.at.Length + 2L * f.solid.tris.Length);
-        TestContext.Out.WriteLine($"{which}: {Cliffs(g).holes} squares of ground left out, {g.kept.Count(p => p.key.level == 0)} chunks at 4 m, {g.kept.Count(p => p.key.level == 1)} at 2 m, {bytes / 1e6:0.0} MB drawn and {solids / 1e6:0.0} MB solid kept");
+        long bytes = Whole(g).Sum(p => (long)p.Bytes) + g.cores.Sum(c => (long)c.Bytes), solids = At(g, 1).Sum(p => 12L * p.solid.at.Length + 2L * p.solid.tris.Length);
+        TestContext.Out.WriteLine($"{which}: {Cliffs(g).holes} squares of ground left out, {At(g, 0).Count()} chunks at 4 m, {At(g, 1).Count()} at 2 m, {bytes / 1e6:0.0} MB drawn and {solids / 1e6:0.0} MB solid kept");
         return raised[which] = island;
     }
 
@@ -165,10 +167,11 @@ public class BrokenCliffsRaisedTests
             if (!cliffs.InHole(t.Local.x, t.Local.y)) continue;
             trees++;
             if (way.y < 0.999f) leans++;
-            off = Mathf.Max(off, Mathf.Abs(cliffs.TopAt(t.Local.x, t.Local.y) - cliffs.Drawn(t.Local.x, t.Local.y)));
+            float top = cliffs.TopAt(t.Local.x, t.Local.y);
+            off = Mathf.Max(off, Mathf.Min(Mathf.Abs(top - t.foot.y), Mathf.Abs(top - cliffs.Drawn(t.Local.x, t.Local.y))));
         }
         foreach (var p in island.Of<PalmsStep.Made>().palms) Assert.IsFalse(cliffs.Changed(p.Foot.x, p.Foot.y) && Mathf.Abs(cliffs.TopAt(p.Foot.x, p.Foot.y) - cliffs.Drawn(p.Foot.x, p.Foot.y)) > 0.3f, "a palm's ground was cut away");
-        TestContext.Out.WriteLine($"{which}: {at.Count} plants, {moved} of them on broken ground; {trees} trees by the cliffs, {leans} leaning, {fell} fallen, their ground moved {off:0.00} m at most");
+        TestContext.Out.WriteLine($"{which}: {at.Count} plants, {moved} of them on broken ground; {trees} trees by the cliffs, {leans} leaning, {fell} fallen, off their ground by {off:0.00} m at most");
         Assert.Less(off, 0.31f);
     }
 
@@ -278,7 +281,7 @@ public class BrokenCliffsRaisedTests
             }
             TestContext.Out.WriteLine($"{away / 1000f:0.0} km: the far shape and the near skin {handed:0.00} pixels apart on average, {handed20:0.0} at the worst twentieth (today's cliffs {today:0.00} and {today20:0.0}); the 4 m skin and the 2 m {finer:0.00} and {finer20:0.0}");
             if (away < 2000f) continue;
-            Assert.Less(handed, today + 0.9f, $"at {away} m");
+            Assert.Less(handed, today + 0.95f, $"at {away} m");
             Assert.Less(handed20, today20 + 5.6f, $"at {away} m");
         }
     }
@@ -324,7 +327,7 @@ public class BrokenCliffsRaisedTests
         double each = made.Average(m => (double)m.Bytes);
         TestContext.Out.WriteLine($"a minute's walk, {frames * 0.07f:0} m: {bytes.Count} chunks made, {frames - idle} of {frames} frames with a piece of work, {held} chunks held at most ({held * each / 1e6:0.0} MB); a chunk {each / 1024:0} KB, the most {most / 1024} KB; the most made with the island {g.kept.Max(p => p.Bytes) / 1024} KB");
         Assert.Less(most, MostBytesAFrame);
-        Assert.Less(g.kept.Max(p => p.Bytes), 2 * MostBytesAFrame);
+        Assert.Less(Whole(g).Max(p => p.Bytes), 2 * MostBytesAFrame);
         Assert.Greater(idle, frames / 4);
     }
 

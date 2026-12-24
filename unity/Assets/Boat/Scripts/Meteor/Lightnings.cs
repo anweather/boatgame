@@ -249,6 +249,7 @@ public class Lightnings : MonoBehaviour
         int m = bolt.Part;
         var sail = boat.SailOf(m);
         sail?.SplitMast();
+        RaftFires.Struck(boat);
         var d = boat.design;
         var shown = boat.GetComponent<PatchesShown>();
         if (Shared.Keeper && shown != null && shown.Fire != null)

@@ -9,6 +9,7 @@ using UnityEngine;
 
 public static class Scene
 {
+    public static bool Shown;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     public sealed class Subject
@@ -36,8 +37,14 @@ public static class Scene
         var sites = source.SitesOf(seed, placed.key);
         var ground = (MadeGround)plan.made;
         var island = new RaisedIsland(plan, seed);
-        foreach (var step in RaisingStep.ByMake) step.Make(island);
+        foreach (var step in RaisingStep.ByMake)
+        {
+            double from = clock.Elapsed.TotalSeconds;
+            step.Make(island);
+            if (GorgeSwitch.On && clock.Elapsed.TotalSeconds - from > 0.3) Console.WriteLine($"{step.GetType().Name} {clock.Elapsed.TotalSeconds - from:0.0} s");
+        }
         double made = clock.Elapsed.TotalSeconds;
+        if (GorgeSwitch.On) Console.WriteLine($"island made {made:0.0} s");
         var growth = IslandGrowth.For(ground.shape, sites, seed, GroundLayers.WeatherFrom(seed), ground);
         var stands = Stands.Today(island);
         var eyes = new Eyes(plan, growth, island, stands, view.sunWay);
@@ -57,10 +64,22 @@ public static class Scene
         int n = island.n;
         var corners = new List<float>(n * n * 22);
         for (int k = 0; k < n * n; k++) Corner(corners, island.verts[k], island.normals[k], island.colors[k], island.looks != null ? island.looks[k] : Vector4.zero, island.overs != null ? island.overs[k] : Vector4.zero, Vector4.zero);
-        var tris = new List<int>(island.Of<GroundStep.Made>().tris);
-        Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
+        var tris = new List<int>();
+        var stood = Shown && asked.Length > 0 && film == null && view.animals == null && view.beasts == null ? of.eyes(asked[0]).eye : (Vector3?)null;
+        var behind = stood is { } here ? new BehindHills(island.Of<LandShownStep.Made>().hills.near, here) : null;
+        int At(LandLevels square) => stood is not { } eye ? 0 : behind.Hides(square.lo, square.hi) ? -1 : square.At(square.Away(eye), 0);
+        if (behind != null && island.Of<GroundStep.Made>().squares is { } squares)
+            foreach (var square in squares)
+            {
+                if (At(square) is not (>= 0 and var l)) continue;
+                foreach (int t in square.levels[l].tris) tris.Add(square.levels[l].corners[t]);
+            }
+        else tris.AddRange(island.Of<GroundStep.Made>().tris);
+        int groundTris = tris.Count / 3;
+        Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
         int stonesFrom = tris.Count;
-        Shadeless(corners, tris, island.Of<PathStonesStep.Made>().pieces?.Select(c => (c.verts, c.normals, c.colors, (Vector4[])null, (Vector4[])null, c.tris)), out int stones);
+        Shadeless(corners, tris, island.Of<PathStonesStep.Made>().pieces?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, (Vector4[])null, (Vector4[])null, c.tris)), out int stones);
+        Console.WriteLine($"ground {groundTris}, rocks {rocks}, stones {stones} triangles{(behind != null ? ", as the game shows them to the first eye" : "")}");
         Bytes.Write(Path.Combine(folder, "ground.bin"), corners);
         Bytes.Write(Path.Combine(folder, "ground-tris.bin"), tris);
         Field("groundCount", stonesFrom.ToString());
@@ -106,7 +125,7 @@ public static class Scene
             Map("_VillageGround", village.width, village.height, village.rgba, 4);
             Global("_VillageGroundRect", village.Rect.x, village.Rect.y, village.Rect.z, village.Rect.w);
         }
-        var p = plan.made != null ? GroundPalette.Of(plan.made) : HomeScene.Palette(plan);
+        var p = plan.made != null ? GroundPalette.Of(plan.made) : plan.cay != null ? GroundPalette.Cay : HomeScene.Palette(plan);
         foreach (var (name, c) in new[] { ("_Sand", p.sand), ("_Grass", p.grass), ("_Lush", p.lush), ("_Dry", p.dry), ("_Earth", p.earth), ("_Rock", p.rock), ("_Worn", p.worn), ("_Litter", p.litter) }) Paint(name, c);
         Paint("_Reef", new Color(0.42f, 0.33f, 0.24f));
         Global("_Wet", p.wet);
@@ -158,12 +177,13 @@ public static class Scene
             }
 
         var seen = new List<string>();
+        var gorge = GorgeLaid.Of(folder, island);
         var animals = view.animals != null ? new Animals(plan, island, seed, view, of.own) : null;
         var beasts = view.beasts != null ? new Beasts(view, of.own, folder, island) : null;
         foreach (var name in asked)
         for (int frame = 0; frame < view.film; frame++)
         {
-            var (eye, at) = film != null ? film.Eye(seen.Count) : animals != null ? animals.Eye(name, frame) : of.eyes(name);
+            var (eye, at) = film != null ? film.Eye(seen.Count) : animals != null ? animals.Eye(name, frame) : gorge != null && name[0] == 'g' ? gorge.Eye(name) : of.eyes(name);
             string id = "eye" + seen.Count;
             beasts?.Pose(Nth(view.beasts, seen.Count / view.film), eye, at, frame);
             string look = Nth(view.look, seen.Count / view.film);
@@ -211,7 +231,7 @@ public static class Scene
                     drawn.Add($"{{\"shape\":\"{s}-{l}\",\"count\":{lists[l].Count}}}");
                 }
             }
-            var patch = GrassPlan.Near(plan, island.heights, island.colorBytes, n, island.step, plan.centre + new Vector2(eye.x, eye.z), GrassPlan.Reach + 2f);
+            var patch = GrassPlan.Near(plan, island.heights, island.colorBytes, n, island.step, plan.centre + new Vector2(eye.x, eye.z), GrassPlan.Reach + 2f, island.Of<RocksStep.Made>().sheltered, island.Of<BrokenCliffsStep.Made>().bare);
             var blades = new List<float>();
             for (int k = 0; k < patch.verts.Length; k++)
             {
@@ -224,13 +244,18 @@ public static class Scene
             Bytes.Write(Path.Combine(folder, id + "-grass-tris.bin"), patch.tris);
             int sea = Sea(folder, id, plan, eye);
             int ashore = animals?.Write(folder, id, eye, at) ?? 0;
-            seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}{seen.Count / view.film}-{frame:000}" : asked.Count(x => x == name) > 1 ? name + seen.Count : name)}\",\"id\":\"{id}\",\"far\":{(plan.Grown != null && HomeScene.FromFar(plan, eye) ? "true" : "false")},\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"beasts\":{beasts?.Write(id) ?? "[]"},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},{film?.Fields(folder, id, seen.Count, eye)}\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"drawn\":[{string.Join(",", drawn)}]}}");
+            seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}{seen.Count / view.film}-{frame:000}" : asked.Count(x => x == name) > 1 ? name + seen.Count : name)}\",\"id\":\"{id}\",\"far\":{(plan.Grown != null && HomeScene.FromFar(plan, eye) ? "true" : "false")},\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"gorge\":{gorge?.Before(eye) ?? "[]"},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"beasts\":{beasts?.Write(id) ?? "[]"},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},{film?.Fields(folder, id, seen.Count, eye)}\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"drawn\":[{string.Join(",", drawn)}]}}");
         }
         if (film != null)
         {
             Field("said", $"\"{film.Said}\"");
             Field("marksCount", film.MarksCount.ToString());
             if (File.Exists(Path.Combine(folder, "_GreatShadowTex.map"))) maps.Add($"{{\"name\":\"_GreatShadowTex\",\"width\":{RocSquare.Wide},\"height\":{RocSquare.Deep},\"filter\":\"linear\"}}");
+        }
+        if (gorge != null)
+        {
+            Field("gorge", gorge.Counts());
+            Field("gorgeLook", gorge.Globals());
         }
         Field("biome", $"\"{of.kind}\"");
         Field("made", made.ToString("0.0", Inv));

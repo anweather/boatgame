@@ -6,10 +6,10 @@ public static class IslandPlantsHanded
 {
     public const float LandingRound = 9f, ViewRound = 5f, Wander = 1.1f, WalkedEvery = 5f, ShortestRun = 14f, BesideAWay = 2.4f, SiteShare = 0.9f;
 
-    public static void Fill(IslandPlan plan, IslandShape shape, IslandSites sites, int worldSeed, MadeGround ground)
+    public static IslandGrowth Fill(IslandPlan plan, IslandShape shape, IslandSites sites, int worldSeed, MadeGround ground)
     {
         string biome = shape.recipe.biome.id;
-        if (!IslandPlantsSwitch.On || sites?.city != null || PlantRules.Of(biome) == null) return;
+        if (!IslandPlantsSwitch.On || sites?.city != null || PlantRules.Of(biome) == null) return null;
         int seed = unchecked(shape.recipe.seed * 31 + worldSeed * 7919);
         var from = GroundLayers.WeatherFrom(worldSeed);
         var growth = IslandGrowth.For(shape, sites, worldSeed, from, ground);
@@ -34,6 +34,7 @@ public static class IslandPlantsHanded
         ground.covers = (look, at, colour) => IslandGroundCovers.Cover(biome, seed, MadeGround.GroundOf(look), colour, at);
         ground.trodden = IslandGroundCovers.Trodden(biome);
         plan.planted = planted;
+        return growth;
     }
 
     public static List<Vector2> Walked(List<Vector3> points, int seed)

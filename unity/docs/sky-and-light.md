@@ -51,6 +51,7 @@ shaders in each one's `Shaders/`. The day and the night: D15,
   reads Unity's Perlin noise and passes it in) and the breeze's log line.
   The clouds' noise tables are `CloudNoise` (plain arrays; `Sky` only puts
   them in the textures). Change either in the core, with its tests.
+- With `-many-stars` (off) the stars are `ManyStars`' and not the two sheets below (`Assets/Boat/Scripts/Sky/CLAUDE.md`); the pole star's and the groups' places are the same.
 - The sky to steer by (H03; `NightStars.cs` and `SkyFigures.cs`, proved by `NightSkyTests` in the core): `NightStars.Plan(seed)`
   gives the pole star (0.4 degrees off the pole, the way off from the seed:
   it drifts 0.8 degrees over a night; 1.25 times the shine of the brightest of

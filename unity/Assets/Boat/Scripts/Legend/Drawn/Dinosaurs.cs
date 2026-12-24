@@ -31,6 +31,9 @@ public class Dinosaurs : MonoBehaviour
     DinosaurVoices voices;
     PackHunt hunt;
     readonly PackWatch watch = new();
+
+    public bool HuntsMe => watch.Last.doing == PackDoing.Hunting && watch.Last.prey == Shared.Me;
+
     Task<DinosaurShow.Seen> drawing;
     DinosaurShow.Seen seen;
     readonly GraphicsBuffer[] buffers = new GraphicsBuffer[BeastLooks.Count];
@@ -279,7 +282,7 @@ public class Dinosaurs : MonoBehaviour
         heardTo = world;
         foreach (var t in heardTold) voices.Told(t, heard);
         heardTold.Clear();
-        foreach (var h in heard) Sounds.Once(h.name, h.at + centre, h.loud, h.pitch, h.near, h.far);
+        foreach (var h in heard) Sounds.Once(h.name, h.at + centre, h.loud, h.pitch, h.near, h.far, h.late);
     }
 
     void Tread(double world)
@@ -338,6 +341,7 @@ public class Dinosaurs : MonoBehaviour
         {
             if (counts[k] == 0 || meshes[k] == null) continue;
             var rp = new RenderParams(material) { matProps = blocks[k], worldBounds = bounds, receiveShadows = true, shadowCastingMode = BeastLooks.Shades((BeastLook)k) ? ShadowCastingMode.On : ShadowCastingMode.Off };
+            DrawsTold.Tell("dinosaurs", rp, meshes[k], 0, counts[k]);
             Graphics.RenderMeshPrimitives(rp, meshes[k], 0, counts[k]);
         }
         Graphics.RenderMeshPrimitives(new RenderParams(material) { matProps = laidBlock, worldBounds = bounds, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off }, laid, 0, 1);

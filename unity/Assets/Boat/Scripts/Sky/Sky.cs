@@ -154,6 +154,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         var figure = Figure();
         SetV(PoleStarId, Star(figure.pole));
         for (int i = 0; i < PointerIds.Length; i++) SetV(PointerIds[i], i < figure.pointers.Length ? Star(figure.pointers[i]) : Vector4.zero);
+        if (ManyStars.Switched) ManyStarsShown.Set(seed, Night, MoonLit, MoonDirection.y, windHere.magnitude, GameClock.Now, EveningStar.Direction(seed, days, hourHere, latitudeHere), EveningStar.Shown(seed, days, sunDir.y));
         var seen = Here.Seen;
         float gloom = Mathf.Max(Mathf.Max(seen.Dark, seen.overcast), Mathf.Max(seen.rainSheet, seen.stratus));
         SetV(NightId, new Vector4(Night, 1f - 0.5f * MoonLit * Mathf.Clamp01(MoonDirection.y * 4f), seed, 0f));
@@ -650,6 +651,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
     {
         Shader.DisableKeyword(SkyParts.Kept);
         Shader.DisableKeyword(SkyParts.KeptRays);
+        Shader.DisableKeyword(SkyParts.KeptStars);
+        Shader.DisableKeyword(SkyParts.KeptRaysStars);
     }
 
     [System.NonSerialized] string looksDrawn;
@@ -842,13 +845,14 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public float landCloudReach = 1400f;
     readonly System.Collections.Generic.List<IslandSeen> lands = new();
     readonly Vector4[] landClouds = new Vector4[4];
-    static readonly int StormAfarId = Shader.PropertyToID("_StormAfar"), StormAfarWayId = Shader.PropertyToID("_StormAfarWay");
-    readonly Vector4[] stormsAfar = new Vector4[StormsAfar.Most];
+    static readonly int StormAfarId = Shader.PropertyToID("_StormAfar"), StormAfarWayId = Shader.PropertyToID("_StormAfarWay"), StormAfarLifeId = Shader.PropertyToID("_StormAfarLife");
+    readonly Vector4[] stormsAfar = new Vector4[StormsAfar.Most], stormsLife = new Vector4[StormsAfar.Most];
 
     void StormsOut(Vector2 at, Vector2 toward)
     {
-        int count = StormsAfar.Drawn && CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar) : 0;
+        int count = CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar, stormsLife) : 0;
         Shader.SetGlobalVectorArray(StormAfarId, stormsAfar);
+        Shader.SetGlobalVectorArray(StormAfarLifeId, stormsLife);
         SetV(StormAfarWayId, StormsAfar.Way(toward, cloudBase, cloudTop, count));
     }
 

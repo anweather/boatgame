@@ -66,7 +66,7 @@ public class FieldGroundTests
             float z = 150f;
             var cell = ground.Cell(x, z, out _, out float edge, out _, out _);
             if (edge > 0.6f) continue;
-            if (ground.Hedged(x, z, cell, edge)) hedged++;
+            if (ground.Hedged(x, z, edge)) hedged++;
             else gaps++;
         }
         Assert.Greater(hedged, gaps, "most edges hedged");
