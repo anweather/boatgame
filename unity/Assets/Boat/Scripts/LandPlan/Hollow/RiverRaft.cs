@@ -47,6 +47,16 @@ public sealed class RiverRaft
         turns += (from.z - at.z) * force.x - (from.x - at.x) * force.y;
     }
 
+    public void Follow(Vector3 to, float toYaw, Vector2 goes, float turning, float dt)
+    {
+        (at, yaw, vel, spin, clock) = (to, toYaw, goes, turning, clock + dt);
+        whiteHere = run.White(at.x, at.y, at.z);
+        pushes = Vector2.zero;
+        turns = presses = 0f;
+    }
+
+    public (Vector2 force, float turn, float press) Asked => (pushes, turns, presses);
+
     public void Turn(float toYaw, float strong)
     {
         float off = Mathf.Repeat(toYaw - yaw + Mathf.PI, Mathf.PI * 2f) - Mathf.PI;

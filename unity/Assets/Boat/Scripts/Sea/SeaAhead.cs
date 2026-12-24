@@ -105,6 +105,7 @@ public sealed class SeaAhead : IHullSea, System.IDisposable
         {
             breaking = false;
             for (int i = 0; i < n; i++) into[i] = broke[i];
+            CavesHere.Unbroken(asked, n, into);
             if (!SeaHeightSources.CanBreak) return;
             using var cost = Cost.Of("SeaHeightSources.Breaking");
             double world = GameClock.World;

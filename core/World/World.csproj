@@ -153,6 +153,7 @@
     <Compile Include="$(Game)LandPlan/Hollow/WornPassage.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Hollow/ICaveRock.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Hollow/PassageShape.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Hollow/WaysHere.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Hollow/HollowWays.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Hollow/HollowWayIn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Hollow/PassageBody.cs" Link="Game/%(Filename)%(Extension)" />
@@ -466,6 +467,7 @@
     <Compile Include="$(Game)Play/OwnWalk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/TownStride.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LadderWalk.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/CavesHere.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/SeatsLaid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LadderPace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/OwnRungs.cs" Link="Game/%(Filename)%(Extension)" />
