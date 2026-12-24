@@ -1,0 +1,271 @@
+{
+ "heading": "What the fjord town's homes sound like: the recordings, how each clip is cut from them, and what each is held to. All else in the town is still silent.",
+ "recordings": {
+  "fire-klodzko": {
+   "item": "aporee_60408_69385",
+   "title": "Colonel's House (fireplace), Kłodzko, Poland - 944 fireplace hiss and crackling",
+   "by": "Piotrek Zyla",
+   "licence": "Public Domain Mark 1.0",
+   "file": "944ABWOJCIECHOWICEfireplacehissandcracklingat2119221201002.mp3"
+  },
+  "fire-close": {
+   "item": "aporee_60408_69386",
+   "title": "Colonel's House (fireplace), Kłodzko, Poland - 945 fireplace close-up (hiss)",
+   "by": "Piotrek Zyla",
+   "licence": "Public Domain Mark 1.0",
+   "file": "945ABWOJCIECHOWICEfireplacecloserecordingat2127221201004.mp3"
+  },
+  "sauna-storm": {
+   "item": "aporee_30917_35550",
+   "title": "Grøtfjorden, Norge - In the sauna at Grøtfjorden Beach",
+   "by": "julie.barfod@gma...",
+   "licence": "Public Domain Mark 1.0",
+   "file": "badstue2.mp3"
+  },
+  "ship-stair": {
+   "item": "aporee_44898_51017",
+   "title": "Kaliningrad, Russia, ships staircase",
+   "by": "alas23/sala",
+   "licence": "Public Domain Mark 1.0",
+   "file": "1740secondboattrap.mp3"
+  },
+  "hut-doors": {
+   "item": "aporee_46305_52604",
+   "title": "Utena, Lithuania, huts door",
+   "by": "alas23/sala",
+   "licence": "Public Domain Mark 1.0",
+   "file": "thehutatwatertower.mp3"
+  },
+  "cabin-door": {
+   "item": "aporee_53343_60951",
+   "title": "Windy Weather, North Atlantic Ocean - Wind",
+   "by": "david.j.pitt",
+   "licence": "Public Domain Mark 1.0",
+   "file": "WindUnderCabinDoor30718.mp3"
+  },
+  "hut-broken": {
+   "item": "aporee_27537_31745",
+   "title": "Utena, Lithuania, a broken hut",
+   "by": "alas23/sala",
+   "licence": "Public Domain Mark 1.0",
+   "file": "thehut.mp3"
+  }
+ },
+ "clips": {
+  "fjord-stove": {
+   "make": "loop",
+   "seconds": 24,
+   "layers": 2,
+   "span": 8,
+   "low": 95,
+   "high": 7500,
+   "seed": 1701,
+   "kbps": 56,
+   "from": [
+    [
+     "fire-klodzko",
+     3,
+     80
+    ],
+    [
+     "fire-close",
+     4,
+     96
+    ]
+   ],
+   "real": [
+    "fire-klodzko",
+    "fire-close"
+   ]
+  },
+  "fjord-clock": {
+   "make": "clock",
+   "seconds": 8,
+   "seed": 1702,
+   "kbps": 56
+  },
+  "fjord-boards": {
+   "make": "strokes",
+   "takes": 10,
+   "long": 0.95,
+   "rise": 9,
+   "apart": 0.8,
+   "low": 140,
+   "high": 4200,
+   "cleaned": 1.3,
+   "lead": 0.06,
+   "rises": 0.02,
+   "seed": 1703,
+   "from": [
+    [
+     "ship-stair",
+     0,
+     185
+    ],
+    [
+     "hut-doors",
+     0,
+     210
+    ]
+   ],
+   "real": [
+    "ship-stair",
+    "hut-doors"
+   ]
+  },
+  "fjord-wind": {
+   "make": "loop",
+   "seconds": 26,
+   "layers": 2,
+   "span": 8.7,
+   "low": 110,
+   "high": 2600,
+   "untoned": true,
+   "seed": 1712,
+   "lap": 2.5,
+   "kbps": 56,
+   "from": [
+    [
+     "cabin-door",
+     0,
+     120
+    ],
+    [
+     "hut-broken",
+     0,
+     175,
+     0.7
+    ]
+   ],
+   "real": [
+    "cabin-door",
+    "hut-broken",
+    "sauna-storm"
+   ]
+  }
+ },
+ "seed": 17,
+ "feet": {},
+ "sounds": [
+  {
+   "name": "the stoves",
+   "clip": "fjord-stove",
+   "at": "stoves",
+   "near": 1.4,
+   "far": 16,
+   "steep": 1.1,
+   "level": 0.42,
+   "hours": [
+    [
+     4.5,
+     0.12
+    ],
+    [
+     5.5,
+     1
+    ],
+    [
+     9,
+     0.7
+    ],
+    [
+     11,
+     1
+    ],
+    [
+     14,
+     0.6
+    ],
+    [
+     17,
+     1
+    ],
+    [
+     21.5,
+     0.9
+    ],
+    [
+     23,
+     0.2
+    ]
+   ]
+  },
+  {
+   "name": "a tall clock",
+   "clip": "fjord-clock",
+   "at": "clocks",
+   "near": 1.2,
+   "far": 13,
+   "steep": 1.0,
+   "level": 0.3
+  },
+  {
+   "name": "the boards give",
+   "clip": "fjord-boards",
+   "at": "rooms",
+   "every": 19,
+   "loose": 0.95,
+   "near": 2.4,
+   "far": 11,
+   "level": 0.3,
+   "hours": [
+    [
+     6,
+     0.35
+    ],
+    [
+     9,
+     0.3
+    ],
+    [
+     18,
+     0.45
+    ],
+    [
+     22,
+     0.8
+    ],
+    [
+     4,
+     0.8
+    ]
+   ],
+   "pitch": [
+    0.82,
+    1.1
+   ]
+  },
+  {
+   "name": "wind at the boards",
+   "clip": "fjord-wind",
+   "at": "rooms",
+   "near": 3.4,
+   "far": 9,
+   "steep": 0.8,
+   "level": 0.12,
+   "wind": true,
+   "hours": [
+    [
+     6,
+     0.7
+    ],
+    [
+     12,
+     0.55
+    ],
+    [
+     18,
+     0.7
+    ],
+    [
+     23,
+     1
+    ],
+    [
+     4,
+     1
+    ]
+   ]
+  }
+ ]
+}

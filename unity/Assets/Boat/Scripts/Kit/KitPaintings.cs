@@ -174,6 +174,8 @@ public static class KitPaintings
         { CityLooks.StoodOld, TimberPaint.Stood("stood-old", CityLooks.OldPlank) },
         { CityLooks.StoodWhite, TimberPaint.Stood("stood-white", CityLooks.WhiteBoard) },
         { CityLooks.StoodOchre, TimberPaint.Stood("stood-ochre", CityLooks.OchreBoard) },
+        { CityLooks.StoodBlue, TimberPaint.Stood("stood-blue", CityLooks.BlueBoard) },
+        { CityLooks.StoodGreen, TimberPaint.Stood("stood-green", CityLooks.GreenBoard) },
         { CityLooks.LogWallFresh, TimberPaint.LogWall("logs-fresh", CityLooks.Log) },
         { CityLooks.LogWallOld, TimberPaint.LogWall("logs-old", CityLooks.OldLog) },
         { CityLooks.LogWallGrey, TimberPaint.LogWall("logs-grey", CityLooks.GreyLog) },

@@ -355,8 +355,12 @@ IslandMaker/City/Cone/ConeWorkrooms.cs
 IslandMaker/City/ConeKit.cs
 IslandMaker/City/FjordBarnKit.cs
 IslandMaker/City/FjordByreKit.cs
+IslandMaker/City/FjordFolk.cs
+IslandMaker/City/FjordHomes.cs
+IslandMaker/City/FjordHousehold.cs
 IslandMaker/City/FjordMillKit.cs
 IslandMaker/City/FjordShedKit.cs
+IslandMaker/City/FjordThings.cs
 IslandMaker/City/FjordTownKit.cs
 IslandMaker/City/FjordTownLife.cs
 IslandMaker/City/FjordTownSteads.cs

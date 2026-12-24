@@ -11,7 +11,7 @@ public static class Program
 {
     const string VillagePrefix = "village:", ScenePrefix = "scene:", ThinPrefix = "thin:";
     const float PlaitMetres = 0.6f;
-    const uint OnDefault = 1u, UnlitByLamps = 1u << 1, IndoorNear = 1u << 8, IndoorFar = 1u << 9, IndoorFarthest = 1u << 10, Washed = 1u << 11, Sheltered = 1u << 12;
+    const uint OnDefault = 1u, UnlitByLamps = 1u << 1, IndoorNear = 1u << 8, IndoorFar = 1u << 9, IndoorFarthest = 1u << 10, Washed = 1u << 11, Sheltered = 1u << 12, Roomed = 1u << 13;
 
     sealed class Thing
     {
@@ -384,7 +384,7 @@ public static class Program
                     foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.At(i).x, p.At(i).y }) vertices.Write(f);
                 foreach (int i in p.triangles) triangles.Write(i + vertexAt);
                 var stuff = Scene.StuffOf(p.look, scene is Scene { Sandy: true });
-                skins.Add(new { p.look, p.frame, stuff.porous, stuff.shine, painting = p.painted != null ? p.painted.name : p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
+                skins.Add(new { p.look, p.frame, stuff.porous, stuff.shine, painting = p.painted != null ? p.painted.name : p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = p.look.StartsWith("person") ? OnDefault | Roomed : OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
                 vertexAt += p.vertices.Count;
                 indexAt += p.triangles.Count;
             }

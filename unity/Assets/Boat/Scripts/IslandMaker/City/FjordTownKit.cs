@@ -132,12 +132,13 @@ public static class FjordTownKit
         r.Within = false;
     }
 
-    public static void Entered(KitRecipe r, float x0, float z0, float x1, float z1, float door, float wide, float high, float face, float top, float into = 0f)
+    public static void Entered(KitRecipe r, float x0, float z0, float x1, float z1, float door, float wide, float high, float face, float top, float into = 0f, bool room = true)
     {
         float t = TimberParts.Thick + into, b = KitRecipe.Body + InFromWall, leaf = TimberParts.LeafThick + 0.05f;
         r.Door(door, wide, high, face, top);
-        r.Threshold(new Vector3(door - wide * 0.5f + 0.06f, top, face), new Vector3(door + wide * 0.5f - 0.06f, top + high - 0.08f, z0 + t + leaf + b), face);
-        r.Room(new Vector3(x0 + t + b, top, z0 + t + leaf + b), new Vector3(x1 - t - b, top + high, z1 - t - b));
+        float jamb = room ? 0.06f : 0.1f;
+        r.Threshold(new Vector3(door - wide * 0.5f + jamb, top, face), new Vector3(door + wide * 0.5f - jamb, top + high - 0.08f, room ? z0 + t + leaf + b : z0 + TimberParts.Thick + 0.1f + FjordHomes.EntryIn), face);
+        if (room) r.Room(new Vector3(x0 + t + b, top, z0 + t + leaf + b), new Vector3(x1 - t - b, top + high, z1 - t - b));
     }
 
     internal static void Footing(KitRecipe r, TimberFace[] faces, float down, float top, float inset = 0.02f)
