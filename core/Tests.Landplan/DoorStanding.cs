@@ -1,4 +1,4 @@
-// The Evening Door's rock asked as it is drawn (#1660): its skin at one fineness read back as metre cubes, and which stones of it have no hold; and its fallen stones, and whether each lies on that skin and the ground beside it.
+// The Evening Door's rock asked as it is drawn (#1660): its skin at one fineness read back as metre cubes, and which stones of it have no hold; and its fallen stones, and whether each lies on that skin and the ground beside it. A piece of over 500 m3 counts only if it hangs however the cubes are laid: a pinhole read into sound stone once hung the whole arch, at one laying of four.
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -46,26 +46,33 @@ public static class DoorStanding
 
     const int Tile = 128, Margin = 32, Low = -16, Tall = 384;
 
+    public const int Crumb = 4;
+    const int Great = 500;
+    static readonly Vector3[] Laid = { new(0.0137f, 0.5f, 0.0171f), new(0.2713f, 0.5f, 0.2371f), new(0.1137f, 0.5f, 0.0171f) };
+
     public static List<(int cubes, Vector3 at)> Fallen(DoorRock rock, int level)
     {
         var all = new List<(int, Vector3)>[100];
         Parallel.For(0, all.Length, k =>
         {
             int i = k % 10 - 5, j = k / 10 - 5;
-            var mine = all[k] = new List<(int, Vector3)>();
-            Vector3 lo = new Vector3(i * Tile - Margin, Low, j * Tile - Margin) + new Vector3(0.0137f, 0.5f, 0.0171f), hi = lo + new Vector3(Tile + 2 * Margin, Tall, Tile + 2 * Margin);
-            var near = rock.cubes.Where(c => c.lo.x < hi.x && c.hi.x > lo.x && c.lo.z < hi.z && c.hi.z > lo.z).ToList();
-            if (near.Count == 0) return;
-            var cubes = new SkinCubes(lo, Tile + 2 * Margin, Tall, Tile + 2 * Margin, 1f);
-            foreach (var c in near) cubes.Add(c.levels[level].at, c.levels[level].tris);
-            var hold = new RockHold(cubes.nx, cubes.ny, cubes.nz);
-            hold.Fall(cubes.Grid(), 1f);
-            foreach (var (count, middle) in hold.fell)
-            {
-                var at = lo + middle;
-                if (at.x >= i * Tile && at.x < (i + 1) * Tile && at.z >= j * Tile && at.z < (j + 1) * Tile) mine.Add((count, at));
-            }
+            all[k] = Fallen(rock, level, i, j, Laid[0]).Where(f => f.at.x >= i * Tile && f.at.x < (i + 1) * Tile && f.at.z >= j * Tile && f.at.z < (j + 1) * Tile).ToList();
+            if (!all[k].Any(f => f.Item1 > Great)) return;
+            var again = Laid.Skip(1).Select(laid => Fallen(rock, level, i, j, laid)).ToList();
+            all[k].RemoveAll(f => f.Item1 > Great && again.Any(some => !some.Any(o => o.cubes > f.Item1 / 2)));
         });
         return all.SelectMany(a => a).ToList();
+    }
+
+    static List<(int cubes, Vector3 at)> Fallen(DoorRock rock, int level, int i, int j, Vector3 laid)
+    {
+        Vector3 lo = new Vector3(i * Tile - Margin, Low, j * Tile - Margin) + laid, hi = lo + new Vector3(Tile + 2 * Margin, Tall, Tile + 2 * Margin);
+        var near = rock.cubes.Where(c => c.lo.x < hi.x && c.hi.x > lo.x && c.lo.z < hi.z && c.hi.z > lo.z).ToList();
+        if (near.Count == 0) return new List<(int, Vector3)>();
+        var cubes = new SkinCubes(lo, Tile + 2 * Margin, Tall, Tile + 2 * Margin, 1f);
+        foreach (var c in near) cubes.Add(c.levels[level].at, c.levels[level].tris);
+        var hold = new RockHold(cubes.nx, cubes.ny, cubes.nz);
+        hold.Fall(cubes.Grid(), 1f);
+        return hold.fell.ConvertAll(f => (f.cubes, lo + f.middle));
     }
 }

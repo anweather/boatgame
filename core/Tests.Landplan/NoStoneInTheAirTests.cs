@@ -10,7 +10,6 @@ using UnityEngine;
 public sealed class NoStoneInTheAirTests
 {
     const int Crumb = 8;
-    const float CrumbDoor = 4f;
 
     static string Assets(string folder)
     {
@@ -29,7 +28,7 @@ public sealed class NoStoneInTheAirTests
         var fell = DoorStanding.Fallen(rock, 0);
         var said = DoorStanding.Lying(rock, EveningDoorHanded.Read(Assets(EveningDoorHanded.FolderName), rock));
         TestContext.Out.WriteLine($"{fell.Count} pieces of {fell.Sum(f => f.cubes)} m3 without a hold, the largest {fell.Select(f => f.cubes).DefaultIfEmpty(0).Max()} m3; {said}");
-        Assert.That(fell.Where(f => f.cubes >= CrumbDoor), Is.Empty);
+        Assert.That(fell.Where(f => f.cubes >= DoorStanding.Crumb), Is.Empty);
         Assert.That(said.stones, Is.GreaterThan(16000), "broken, not combed");
         Assert.That(said.faults, Is.Empty);
     }

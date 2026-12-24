@@ -231,3 +231,19 @@ small steps are for the builder with Unity.
 nearest to yes, the granite's level courses at 60 m and the pipes' level ledge at 600 m.
 
 **Not right yet, worst first:** the pipes' upper slope from afar is a cloth with wavy lines drawn on it, for no column stands there beyond 130 m; granite's blocks lie in rows like loaves near by; a smooth fin at the granite's right end; a white patch on the pipes' skyline, not looked into. No moving eye was drawn for these two.
+
+# All of it in one branch
+
+The five rocks, the high Evening Door (`look/1660-how-high-the-door-is`) and the rule that no stone hangs (`bugfix/stones-in-the-air`) are one code, and `-cliffs-in-layers` is on for everybody (`AllNew`).
+**The join kept the look:** [the Door from 3 km in the evening](16-the-door-joined-evening.jpg) (beside the high Door's own file: the same but for grains) and [granite from 400 m](17-granite-joined-400-m.jpg), drawn by the bench.
+The islands were made larger on the other line, so world 9's granite and world 4's pipes are other cliffs than in sheets 12 to 15 (40 and 67 m tall).
+
+- **`rock.bin` is baked from the joined code:** 5.3 MB, 16,087 stones, nothing of 4 m3 or more without a hold (the largest 3).
+- **The arch's foot:** a shelf of stubs stood out over the weathered flow under the sea and hung there. The stubs go down to the sea's floor now, 2 m and more under water.
+- **The baker** stops at the bar the test sets (4 m3); before, it chased smaller crumbs for ever, each cut loosing others. It keeps each round's skins (`skin-Round*`). Six squares by the arch were skinned with the new
+  foot on falls kept from before it, so a bake from nothing will differ there by a few stones.
+- **The test's reading:** the whole arch, 152,513 m3, once counted as hanging, at one laying of the metre cubes of four; at the others it is held. `DoorStanding.Fallen` asks a piece of over 500 m3 at two more layings.
+- **Worlds 1 to 20 in their layers:** nothing hangs. Four loose stones of 1 m tipped by a centimetre, so big stones on layered rock lie 9 cm deeper (`SinksInLayers`).
+- Beside a worn gorge the cliffs keep their layers and the gorge its own colours: one more form of the cliffs' shader, `_ROCK_GORGE_LAYERS`.
+
+**Not right yet:** two slits of sky show through the Door's wall right of the arch from 3 km, as they did in the high Door's own file. The curator's points on the Door's birds (flocks, no salt) and its haze below middle detail were not part of this and are open.

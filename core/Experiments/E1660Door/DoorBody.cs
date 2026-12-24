@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed class DoorBody : IRockBody
 {
-    public const float Reach = 134f, WestTo = -432f, EastTo = -196f, SmallLump = 1.6f, StubsReach = 14f, StubsUnder = 14f, DeepestCut = 5.6f, ProudestLean = 2.6f, SolidWithin = 5.4f, BuriesGround = 6f;
+    public const float Reach = 134f, WestTo = -432f, EastTo = -196f, SmallLump = 1.6f, StubsReach = 14f, StubsUnder = 14f, DeepestCut = 5.6f, ProudestLean = 2.6f, SolidWithin = 5.4f, BuriesGround = 6f, StubsFootUnder = -2f;
 
     struct Cast
     {
@@ -219,6 +219,7 @@ public sealed class DoorBody : IRockBody
             if (c.plain) u = RockColumns.Own(RockColumns.At(c.frame, q), 0);
             f = Mathf.Min(f, Stub(c, p, axis, middle, end, bi, bj, u));
         }
+        if (p.y < StubsFootUnder && k.set == ColumnSet.Tangle && here < StubsReach && RockColumns.AtArch(Low(p))) f = Mathf.Min(f, Stub(c, p, axis, here, end, bi, bj, u));
         return Mathf.Max(f, caves.Hollow(p));
     }
 
