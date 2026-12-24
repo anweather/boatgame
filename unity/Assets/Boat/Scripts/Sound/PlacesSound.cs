@@ -66,10 +66,10 @@ public class PlacesSound : MonoBehaviour
         var flat = new Vector2(ear.x, ear.z);
         var s = sea.Waves.SurfNow(sea.level);
         float far = SurfHeard.Far(s.hs), open = Surf.Height0(s.hs, sea.Rough(ear));
+        isles.BedsNear(flat, far, beds);
         if (GameClock.Reached(nextLook))
         {
             nextLook = GameClock.Next(SurfLine.LookEvery);
-            isles.BedsNear(flat, far, beds);
             line.Look(flat, SurfHeard.Reach(s.hs), p =>
             {
                 foreach (var bed in beds) if (WorldSound.Breaks(bed, p, sea.level, open)) return true;
