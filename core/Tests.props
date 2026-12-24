@@ -462,6 +462,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/OldRaftTests.cs" Project="integration.save" Why="a save of 0.0.13 loaded where the islands stand now (save, landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/KeptOldSaveTests.cs" Project="integration.save" Why="a save of 0.0.13 kept beside and gone on from (save), its chart and its island as they are read (chart, landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/FirstDayKeptTests.cs" Project="integration.save" Why="a save (save) made while the first day waits, and the hour it is read at (sky)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/TwoKindsOf46Tests.cs" Project="integration.save" Why="a save (save) with loose things (World) and the first day (sky), of either kind of version 46" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/KeptCostTests.cs" Project="integration.save" Why="what a save of a grown world costs, with its asks (asks), its chart (chart) and its patches (patches)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Air/AirTests.cs" Project="air" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Air/AirLooksTests.cs" Project="air" />

@@ -9,8 +9,9 @@ import { aloneStream, blocksOf, parseBlocks, tarReader, varint, writeBlocks } fr
 import { compareVersions, constraintsHold, definesFor, inRange, isManaged, planFor, pluginOf, targets, versionDefinesOfUnity, wholeOf } from './unity-compile/assemblies.mjs';
 import { installedEditors, partOf, wantedOfEditor } from './unity-compile/editor.mjs';
 import { metaFaults } from './unity-compile/metas.mjs';
+import { olderCompiler, olderUnderWine } from './unity-compile/older.mjs';
 import { askedDefines, errorsIn, gathered } from './unity-compile/scripts.mjs';
-import { choicesOf, errorOf, namedKeywords, olderCompiler, olderModel, pipelineKeywords, pragmasOf, programsOf, rowsOf, setsOf, slowestOf, variantsOf } from './unity-compile/shaders.mjs';
+import { choicesOf, errorOf, machines, machinesAsked, namedKeywords, narrowed, olderModel, pipelineKeywords, pragmasOf, programsOf, rowsOf, setsOf, slowestOf, variantsOf } from './unity-compile/shaders.mjs';
 
 function folder(files, use) {
   const at = mkdtempSync(path.join(tmpdir(), 'unity-compile-'));
@@ -206,7 +207,28 @@ test('the slowest variants are said first, with their seconds, ten at most', () 
   assert.deepEqual(slowestOf([{ seconds: 61.24, what: 'b' }, { seconds: 61.24, what: 'a' }]), ['   61.2 s  a', '   61.2 s  b']);
 });
 
-test("Unity's older compiler is asked on Windows alone, by the shader model Unity gives the target", () => {
+test("Unity's older compiler is asked with both machines' words, and alone when that is asked for", () => {
+  const words = (asked) => asked.map((m) => `${m.macros[0]}${m.older ? ' older' : ''}`);
+  assert.deepEqual(words(machinesAsked(null, false)), machines.map((m) => m.macros[0]));
+  assert.deepEqual(words(machinesAsked('a.dll', false)), ['SHADER_API_D3D11', 'SHADER_API_METAL', 'SHADER_API_D3D11 older', 'SHADER_API_METAL older']);
+  assert.deepEqual(words(machinesAsked('a.dll', true)), ['SHADER_API_D3D11 older', 'SHADER_API_METAL older']);
+});
+
+test('one entry and one set of keywords can be asked alone', () => {
+  const all = [{ entry: 'Line', on: [] }, { entry: 'Trace', on: [] }, { entry: 'Trace', on: ['A', 'B'] }];
+  assert.deepEqual(narrowed(all, {}), all);
+  assert.deepEqual(narrowed(all, { entry: 'Trace' }), all.slice(1));
+  assert.deepEqual(narrowed(all, { entry: 'Trace', words: ['B', 'A'] }), all.slice(2));
+  assert.deepEqual(narrowed(all, { words: [] }), all.slice(0, 2));
+});
+
+test('on Linux it needs Wine and a builder, and says how to get them', () => {
+  assert.equal(olderUnderWine('/nowhere', 'darwin'), null);
+  assert.throws(() => olderUnderWine('/nowhere', 'linux', () => false), /no Wine.*apt-get/);
+  assert.throws(() => olderUnderWine('/nowhere', 'linux', (f) => f.includes('wine')), /no builder.*apt-get/);
+});
+
+test("without being asked for it runs on Windows alone, by the shader model Unity gives the target", () => {
   assert.equal(olderCompiler('/nowhere', 'linux', {}), null);
   assert.equal(olderCompiler('/nowhere', 'darwin', {}), null);
   folder({ 'System32/d3dcompiler_47.dll': '' }, (at) => assert.equal(olderCompiler('/nowhere', 'win32', { SystemRoot: at }), path.join(at, 'System32', 'd3dcompiler_47.dll')));

@@ -10,18 +10,21 @@ import { metaFaults } from './unity-compile/metas.mjs';
 import { gathered } from './unity-compile/scripts.mjs';
 import { compileShaders, slowest, slowestOf } from './unity-compile/shaders.mjs';
 
-const usage = `node tools/check/unity-compile.mjs [--shaders [name,...]] [--sets <n>]
+const usage = `node tools/check/unity-compile.mjs [--shaders [name,...]] [--sets <n>] [--older-only [--entry <name>] [--words <A+B>]]
     the game's C# as Unity compiles it, for the Editor, a Windows and a Mac player: errors as path:line, then "all N
       assemblies compile"; the .meta files too; exits 1 on an error. No Unity is needed: on Linux the parts of the Editor that are
       read are fetched once into .cache/unity-compile (some 300 MB); on Windows and a Mac the installed Editor is used
       (UNITY_EDITOR names its Data folder, on a Mac Unity.app/Contents, when the Hub did not install it)
     --shaders: then every pass of every shader too, or of those whose path holds a name, for D3D11 and Metal,
-      on Windows also by the older compiler Unity uses there (d3dcompiler_47.dll); the ten slowest are listed, and one over 60 s is an error
+      on Windows also by the older compiler Unity uses (d3dcompiler_47.dll), with both machines' words; the ten slowest are listed, and one over 60 s is an error
+    --older-only: with --shaders, only that older compiler, on Linux under Wine (apt-get install -y wine64 gcc-mingw-w64-x86-64-win32 unzip), where two
+      to four minutes a form of the clouds is usual and only a refusal is an error; --entry and --words ask one entry and one set of keywords ("" is none)
     --sets: a pass with more keyword sets than this (64) is compiled in few that hold every pair of keywords together`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const after = (flag) => { const next = args[args.indexOf(flag) + 1]; return args.includes(flag) && next && !next.startsWith('--') ? next : null; };
-const unknown = args.filter((a, i) => a.startsWith('--') ? !['--shaders', '--sets'].includes(a) : !['--shaders', '--sets'].includes(args[i - 1]));
+const takes = ['--shaders', '--sets', '--entry', '--words'];
+const unknown = args.filter((a, i) => a.startsWith('--') ? ![...takes, '--older-only'].includes(a) : !takes.includes(args[i - 1]));
 if (unknown.length) { console.log(`not known: ${unknown.join(' ')}\n${usage}`); process.exit(2); }
 
 const proxied = process.env.HTTPS_PROXY || process.env.https_proxy;
@@ -63,11 +66,11 @@ async function main() {
   let wrong = faults.length + failed.size;
   if (args.includes('--shaders')) {
     const files = [...walk(assets).map((f) => `Assets/${f}`), 'ProjectSettings/QualitySettings.asset'];
-    const { faults: shaderFaults, counted } = await compileShaders({ unity: unityDir, root, data, cache, packages, version, files, only: after('--shaders')?.split(','), most: Number(after('--sets') ?? 64) });
+    const { faults: shaderFaults, counted } = await compileShaders({ unity: unityDir, root, data, cache, packages, version, files, only: after('--shaders')?.split(','), most: Number(after('--sets') ?? 64), olderOnly: args.includes('--older-only'), entry: after('--entry'), words: args.includes('--words') ? (after('--words') ?? '').split('+').filter(Boolean) : null });
     for (const [e, where] of [...shaderFaults].sort(([a], [b]) => a.localeCompare(b))) console.log(`${e} [${[...where][0]}${where.size > 1 ? ` and ${where.size - 1} more` : ''}]`);
-    if (counted.times.length) console.log(`the ten slowest, in seconds (over ${slowest} is an error${counted.older ? '' : '; the older compiler, which Unity uses, is tried on Windows alone'}):\n${slowestOf(counted.times).join('\n')}`);
+    if (counted.times.length) console.log(`the ten slowest, in seconds (over ${slowest} is an error${counted.older ? '' : '; the older compiler, which Unity uses, is tried on Windows, or with --older-only'}):\n${slowestOf(counted.times).join('\n')}`);
     if (counted.partly.size) console.log(`in pairs of keywords, not every set: ${[...counted.partly].sort().join(', ')}`);
-    console.log(`${shaderFaults.size ? `${shaderFaults.size} shader error${shaderFaults.size > 1 ? 's' : ''}` : counted.shaders ? `all ${counted.shaders} shaders compile` : 'no shader of that name'} (${counted.passes} passes, ${counted.variants} variants for D3D11 and Metal${counted.older ? ', D3D11 by the older compiler too' : ''}; ${counted.taken} unchanged, ${seconds()})`);
+    console.log(`${shaderFaults.size ? `${shaderFaults.size} shader error${shaderFaults.size > 1 ? 's' : ''}` : counted.shaders ? `all ${counted.shaders} shaders compile` : 'no shader of that name'} (${counted.passes} passes, ${counted.variants} variants for D3D11 and Metal${args.includes('--older-only') ? ' by the older compiler alone' : counted.older ? ', by the older compiler too' : ''}; ${counted.taken} unchanged, ${seconds()})`);
     wrong += shaderFaults.size + (counted.shaders ? 0 : 1);
   }
   ['assemblies', 'shaders', path.join('shaders', 'whole')].forEach((f) => sweep(path.join(cache, f)));
