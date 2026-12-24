@@ -51,7 +51,7 @@ public class MenuWordsTests
         StringAssert.Contains("<b>Start</b>", MenuWords.Keys(true));
         StringAssert.Contains("triggers", MenuWords.Keys(true));
         StringAssert.Contains("bumper", MenuWords.Keys(true));
-        StringAssert.Contains("middle mouse", MenuWords.Keys(false));
+        StringAssert.Contains("<b>middle mouse</b> or <b>E</b>, held", MenuWords.Keys(false), "a trackpad has no middle button");
         StringAssert.DoesNotContain("WASD", MenuWords.Keys(true));
     }
 
