@@ -151,4 +151,19 @@ public sealed class CityWaysClear
             if (InADoorway(at, door, front)) return true;
         return false;
     }
+
+    public static bool OnAny(List<Way> ways, Vector2 p, float reach)
+    {
+        foreach (var w in ways)
+        {
+            var pts = w.points;
+            for (int i = 1; i < pts.Count; i++)
+            {
+                var a = new Vector2(pts[i - 1].x, pts[i - 1].z);
+                var b = new Vector2(pts[i].x, pts[i].z);
+                if (BoneVillage.Segment(p, a, b) < w.halfWidth + reach + 0.5f) return true;
+            }
+        }
+        return false;
+    }
 }

@@ -29,80 +29,84 @@ public static class CityHamlets
         foreach (var st in plan.streets) if (st.way != null) ways.Add(st.way);
         foreach (var place in places)
         {
-            if (place.kind != HinterlandPlaceKind.Hamlet) continue;
-            var front = Seaward(place.at, ground);
-            if (!WaterAlong(place.at, front, ground, sea, out var water))
-            {
-                said.noWater++;
-                water = place.at;
-            }
-            var side = new Vector2(front.y, -front.x);
-            int seed = Mathf.FloorToInt(Seeded.Unit(SeedFrom, Mathf.RoundToInt(place.at.x * 4f), Mathf.RoundToInt(place.at.y * 4f)) * 1e6f);
-            int layout = Mathf.FloorToInt(Seeded.Unit(seed, 1) * BoneHamlet.Layouts) % BoneHamlet.Layouts;
-            bool mirrored = Seeded.Unit(seed, 2) < 0.5f;
-            var parts = BoneHamlet.Plan(layout, seed);
-            var head = parts.Find(x => x.piece == HamletPiece.Landing);
-            float along = (mirrored ? BoneHamlet.Wide - head.at.x : head.at.x) - BoneHamlet.Wide * 0.5f;
-            for (float inland = 0f; inland < InlandMost; inland += InlandStep)
-            {
-                var end = water + side * along - front * (head.at.y - head.depth * 0.5f - 1f);
-                if (ground(end + front) >= sea - LandingWades && ground(end + front + side * (head.frontage * 0.5f)) >= sea - LandingWades && ground(end + front - side * (head.frontage * 0.5f)) >= sea - LandingWades) break;
-                water -= front * InlandStep;
-                said.movedInland++;
-            }
-            var middle = water - front * (BoneHamlet.Deep * 0.5f - 1f);
-            Vector2 World(Vector2 local) => middle + side * ((mirrored ? BoneHamlet.Wide - local.x : local.x) - BoneHamlet.Wide * 0.5f) - front * (local.y - BoneHamlet.Deep * 0.5f);
-            Vector2 Facing(Vector2 local) => (side * (mirrored ? -local.x : local.x) - front * local.y).normalized;
-            int huts = 0;
-            foreach (var part in parts)
-            {
-                var at = World(part.at);
-                var facing = Facing(part.Facing);
-                float reach = Mathf.Max(part.frontage, part.depth) * 0.5f;
-                if (OnAWay(ways, at, reach))
-                {
-                    said.offWays++;
-                    continue;
-                }
-                switch (part.piece)
-                {
-                    case HamletPiece.Hut:
-                    case HamletPiece.Landing:
-                    {
-                        bool isHut = part.piece == HamletPiece.Hut;
-                        var type = isHut ? hut : landing;
-                        if (type == null && !isHut)
-                        {
-                            var missing = KitBuildings.Settlement(plan.theme.id, SettlementRole.Landing, part.frontage, part.depth, seed);
-                            if (missing == null) continue;
-                            blocks.Stand(missing, at, Mathf.Max(ground(at), 0f), facing, ground);
-                            said.landings++;
-                            continue;
-                        }
-                        if (type == null) continue;
-                        blocks.Add(new CityPlot { type = type, at = at, front = facing, width = part.frontage, depth = part.depth, form = -1, mirrored = mirrored, standing = Standing.Low }, ground, sea);
-                        if (isHut)
-                        {
-                            said.huts++;
-                            huts++;
-                        }
-                        else said.landings++;
-                        break;
-                    }
-                    default:
-                    {
-                        var recipe = BoneHamlet.Piece(plan.theme.id, part, seed);
-                        if (recipe == null) continue;
-                        blocks.Stand(recipe, at, Mathf.Max(ground(at), 0f), facing, ground);
-                        said.pieces++;
-                        break;
-                    }
-                }
-            }
-            said.hamlets++;
-            said.laid.Add((place.at, layout, mirrored, huts));
+            if (place.kind == HinterlandPlaceKind.Hamlet) Hamlet(plan, place, hut, landing, ways, blocks, ground, sea, said);
         }
         return said;
+    }
+
+    static void Hamlet(CityPlan plan, HinterlandPlace place, BuildingType hut, BuildingType landing, List<Way> ways, CityBlocks blocks, System.Func<Vector2, float> ground, float sea, Said said)
+    {
+        var front = Seaward(place.at, ground);
+        if (!WaterAlong(place.at, front, ground, sea, out var water))
+        {
+            said.noWater++;
+            water = place.at;
+        }
+        var side = new Vector2(front.y, -front.x);
+        int seed = Mathf.FloorToInt(Seeded.Unit(SeedFrom, Mathf.RoundToInt(place.at.x * 4f), Mathf.RoundToInt(place.at.y * 4f)) * 1e6f);
+        int layout = Mathf.FloorToInt(Seeded.Unit(seed, 1) * BoneHamlet.Layouts) % BoneHamlet.Layouts;
+        bool mirrored = Seeded.Unit(seed, 2) < 0.5f;
+        var parts = BoneHamlet.Plan(layout, seed);
+        var head = parts.Find(x => x.piece == HamletPiece.Landing);
+        float along = (mirrored ? BoneHamlet.Wide - head.at.x : head.at.x) - BoneHamlet.Wide * 0.5f;
+        water = OutOfTheDeep(water, front, side * along, front * (head.at.y - head.depth * 0.5f - 1f), side * (head.frontage * 0.5f), ground, sea, said);
+        var middle = water - front * (BoneHamlet.Deep * 0.5f - 1f);
+        Vector2 World(Vector2 local) => middle + side * ((mirrored ? BoneHamlet.Wide - local.x : local.x) - BoneHamlet.Wide * 0.5f) - front * (local.y - BoneHamlet.Deep * 0.5f);
+        Vector2 Facing(Vector2 local) => (side * (mirrored ? -local.x : local.x) - front * local.y).normalized;
+        int huts = 0;
+        foreach (var part in parts)
+        {
+            var at = World(part.at);
+            var facing = Facing(part.Facing);
+            float reach = Mathf.Max(part.frontage, part.depth) * 0.5f;
+            if (CityWaysClear.OnAny(ways, at, reach))
+            {
+                said.offWays++;
+                continue;
+            }
+            if (Stands(plan, part, at, facing, mirrored, seed, hut, landing, blocks, ground, sea, said)) huts++;
+        }
+        said.hamlets++;
+        said.laid.Add((place.at, layout, mirrored, huts));
+    }
+
+    static bool Stands(CityPlan plan, HamletPart part, Vector2 at, Vector2 facing, bool mirrored, int seed, BuildingType hut, BuildingType landing, CityBlocks blocks, System.Func<Vector2, float> ground, float sea, Said said)
+    {
+        if (part.piece != HamletPiece.Hut && part.piece != HamletPiece.Landing)
+        {
+            var recipe = BoneHamlet.Piece(plan.theme.id, part, seed);
+            if (recipe == null) return false;
+            blocks.Stand(recipe, at, Mathf.Max(ground(at), 0f), facing, ground);
+            said.pieces++;
+            return false;
+        }
+        bool isHut = part.piece == HamletPiece.Hut;
+        var type = isHut ? hut : landing;
+        if (type == null)
+        {
+            var missing = isHut ? null : KitBuildings.Settlement(plan.theme.id, SettlementRole.Landing, part.frontage, part.depth, seed);
+            if (missing == null) return false;
+            blocks.Stand(missing, at, Mathf.Max(ground(at), 0f), facing, ground);
+            said.landings++;
+            return false;
+        }
+        blocks.Add(new CityPlot { type = type, at = at, front = facing, width = part.frontage, depth = part.depth, form = -1, mirrored = mirrored, standing = Standing.Low }, ground, sea);
+        if (isHut) said.huts++;
+        else said.landings++;
+        return isHut;
+    }
+
+    static Vector2 OutOfTheDeep(Vector2 water, Vector2 front, Vector2 along, Vector2 back, Vector2 half, System.Func<Vector2, float> ground, float sea, Said said)
+    {
+        bool Wades(Vector2 at) => ground(at) >= sea - LandingWades;
+        for (float inland = 0f; inland < InlandMost; inland += InlandStep)
+        {
+            var end = water + along - back;
+            if (Wades(end + front) && Wades(end + front + half) && Wades(end + front - half)) break;
+            water -= front * InlandStep;
+            said.movedInland++;
+        }
+        return water;
     }
 
     public static Vector2 Seaward(Vector2 at, System.Func<Vector2, float> ground)
@@ -133,23 +137,6 @@ public static class CityHamlets
             if (ground(p - seaward * WaterStep) < sea) continue;
             water = p;
             return true;
-        }
-        return false;
-    }
-
-    static bool OnAWay(List<Way> ways, Vector2 p, float reach)
-    {
-        foreach (var w in ways)
-        {
-            var pts = w.points;
-            for (int i = 1; i < pts.Count; i++)
-            {
-                var a = new Vector2(pts[i - 1].x, pts[i - 1].z);
-                var b = new Vector2(pts[i].x, pts[i].z);
-                var ab = b - a;
-                float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
-                if ((a + ab * t - p).magnitude < w.halfWidth + reach + 0.5f) return true;
-            }
         }
         return false;
     }

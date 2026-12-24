@@ -67,62 +67,33 @@ public class CityWindowsShown : MonoBehaviour
         if (points != null) Destroy(points);
     }
 
+    sealed class Shapes
+    {
+        public readonly KitMesh mesh = new() { plainBones = true };
+        public readonly KitMesh.Skin pane, sides, holes;
+        public readonly List<Vector3> at = new();
+        public readonly List<Vector2> corners = new();
+        public readonly List<int> tris = new();
+
+        public Shapes()
+        {
+            pane = mesh.Of(CityLooks.Window);
+            sides = mesh.Of(CityLooks.Glow);
+            holes = mesh.Of(CityLooks.SmokeHole);
+        }
+    }
+
     void Make(CityScene city)
     {
         var made = indoors.Indoors;
-        var mesh = new KitMesh { plainBones = true };
-        var pane = mesh.Of(CityLooks.Window);
-        var sides = mesh.Of(CityLooks.Glow);
-        var holes = mesh.Of(CityLooks.SmokeHole);
-        var at = new List<Vector3>();
-        var corners = new List<Vector2>();
-        var tris = new List<int>();
+        var on = new Shapes();
         var firstDoorway = new Dictionary<int, int>();
         foreach (var d in made.doorways)
             if (!firstDoorway.ContainsKey(d.kit)) firstDoorway[d.kit] = d.index;
-        for (int k = 0; k < made.kits.Count; k++)
-        {
-            var kit = made.kits[k];
-            if (kit.recipe.windows.Count == 0 && kit.recipe.glows.Count == 0) continue;
-            var l = new Lit { paneFrom = pane.vertices.Count, sideFrom = sides.vertices.Count, holeFrom = holes.vertices.Count, seed = CityWindows.SeedOf(new Vector2(kit.corner.x, kit.corner.z)), windows = kit.recipe.windows.Count > 0 };
-            float mirror = kit.mirrored ? kit.recipe.frontage : float.NaN;
-            var front = l.windows ? kit.recipe.windows[0] : kit.recipe.glows[0];
-            foreach (var w in kit.recipe.windows)
-            {
-                mesh.Add(w, kit.corner, kit.turn, mirror);
-                if (w.at.z < front.at.z) front = w;
-            }
-            foreach (var g in kit.recipe.glows)
-            {
-                mesh.Add(g, kit.corner, kit.turn, mirror);
-                if (g.look != CityLooks.SmokeHole) continue;
-                var top = g.at + Vector3.up * (g.size.y * 0.5f + WispOver);
-                if (kit.mirrored) top.x = kit.recipe.frontage - top.x;
-                l.hole = kit.corner + kit.turn * top;
-                l.smokes = true;
-                if (!l.windows) front = g;
-            }
-            l.paneTo = pane.vertices.Count;
-            l.sideTo = sides.vertices.Count;
-            var glow = KitBuildings.Own(kit.recipe.city, c => c.glow);
-            for (int i = l.sideFrom; i < l.sideTo; i++) sideWeights.Add(SideWeight(sides.vertices[i].y - kit.corner.y, glow));
-            l.holeTo = holes.vertices.Count;
-            var local = l.windows ? front.at - Vector3.forward * (front.size.z * 0.5f + CityWindows.PointOut) : front.at;
-            if (kit.mirrored) local.x = kit.recipe.frontage - local.x;
-            l.point = at.Count;
-            int first = at.Count;
-            foreach (var c in new[] { new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(1f, 1f), new Vector2(-1f, 1f) })
-            {
-                at.Add(kit.corner + kit.turn * local);
-                corners.Add(c);
-            }
-            tris.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });
-            if (firstDoorway.TryGetValue(k, out int dw)) l.doorway = dw;
-            lit.Add(l);
-        }
-        Panes = pane.Triangles / 12;
-        sidesAt = pane.vertices.Count;
-        int holesAt = sidesAt + sides.vertices.Count;
+        for (int k = 0; k < made.kits.Count; k++) Building(on, made.kits[k], firstDoorway.TryGetValue(k, out int doorway) ? doorway : -1);
+        Panes = on.pane.Triangles / 12;
+        sidesAt = on.pane.vertices.Count;
+        int holesAt = sidesAt + on.sides.vertices.Count;
         foreach (var l in lit)
         {
             l.sideFrom += sidesAt;
@@ -130,29 +101,7 @@ public class CityWindowsShown : MonoBehaviour
             l.holeFrom += holesAt;
             l.holeTo += holesAt;
         }
-        var vertices = new List<Vector3>(pane.vertices);
-        vertices.AddRange(sides.vertices);
-        vertices.AddRange(holes.vertices);
-        var normals = new List<Vector3>(pane.normals);
-        normals.AddRange(sides.normals);
-        normals.AddRange(holes.normals);
-        var triangles = new List<int>(pane.triangles);
-        foreach (int t in sides.triangles) triangles.Add(t + sidesAt);
-        foreach (int t in holes.triangles) triangles.Add(t + holesAt);
-        paneColours = new Color[vertices.Count];
-        pointColours = new Color[at.Count];
-        panes = new Mesh { name = "City windows, panes", hideFlags = HideFlags.DontSave, indexFormat = vertices.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-        panes.SetVertices(vertices);
-        panes.SetNormals(normals);
-        panes.SetColors(paneColours);
-        panes.SetTriangles(triangles, 0);
-        points = new Mesh { name = "City windows, points", hideFlags = HideFlags.DontSave };
-        points.SetVertices(at);
-        points.SetColors(pointColours);
-        points.SetUVs(0, corners);
-        MeshCopies.Rewritten(panes);
-        MeshCopies.Rewritten(points);
-        points.SetTriangles(tris, 0);
+        MakeMeshes(on, holesAt);
         paneMaterial = new Material(city.windows) { name = "City windows", hideFlags = HideFlags.DontSave };
         paneMaterial.SetVector(FadeId, new Vector4(PanesFadeFrom, PanesGoneBy, 0f, 0f));
         Drawn("Panes", panes, paneMaterial);
@@ -167,8 +116,79 @@ public class CityWindowsShown : MonoBehaviour
         lee = city.Plan != null && city.Plan.wind.sqrMagnitude > 1e-6f ? -city.Plan.wind.normalized * WispLean : Vector2.zero;
         int huts = lit.FindAll(x => x.smokes).Count;
         if (huts > 0 && city.smoke != null) Wisps(city.smoke);
-        Said = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} buildings with window parts or glows, {1} panes, {2} triangles ({4} of them glows), {3} with a doorway's people, {5} smoke holes", lit.Count, Panes, triangles.Count / 3 + tris.Count / 3, lit.FindAll(x => x.doorway >= 0).Count, (sides.triangles.Count + holes.triangles.Count) / 3, huts);
+        Said = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} buildings with window parts or glows, {1} panes, {2} triangles ({4} of them glows), {3} with a doorway's people, {5} smoke holes", lit.Count, Panes, (on.pane.Triangles + on.sides.Triangles + on.holes.Triangles) + on.tris.Count / 3, lit.FindAll(x => x.doorway >= 0).Count, (on.sides.triangles.Count + on.holes.triangles.Count) / 3, huts);
         Debug.Log("CITY WINDOWS " + Said);
+    }
+
+    void Building(Shapes on, CityIndoors.Kit kit, int doorway)
+    {
+        if (kit.recipe.windows.Count == 0 && kit.recipe.glows.Count == 0) return;
+        var l = new Lit { paneFrom = on.pane.vertices.Count, sideFrom = on.sides.vertices.Count, holeFrom = on.holes.vertices.Count, seed = CityWindows.SeedOf(new Vector2(kit.corner.x, kit.corner.z)), windows = kit.recipe.windows.Count > 0, doorway = doorway };
+        float mirror = kit.mirrored ? kit.recipe.frontage : float.NaN;
+        var front = l.windows ? kit.recipe.windows[0] : kit.recipe.glows[0];
+        foreach (var w in kit.recipe.windows)
+        {
+            on.mesh.Add(w, kit.corner, kit.turn, mirror);
+            if (w.at.z < front.at.z) front = w;
+        }
+        foreach (var g in kit.recipe.glows)
+        {
+            on.mesh.Add(g, kit.corner, kit.turn, mirror);
+            if (g.look != CityLooks.SmokeHole) continue;
+            var top = g.at + Vector3.up * (g.size.y * 0.5f + WispOver);
+            if (kit.mirrored) top.x = kit.recipe.frontage - top.x;
+            l.hole = kit.corner + kit.turn * top;
+            l.smokes = true;
+            if (!l.windows) front = g;
+        }
+        l.paneTo = on.pane.vertices.Count;
+        l.sideTo = on.sides.vertices.Count;
+        var glow = KitBuildings.Own(kit.recipe.city, c => c.glow);
+        for (int i = l.sideFrom; i < l.sideTo; i++) sideWeights.Add(SideWeight(on.sides.vertices[i].y - kit.corner.y, glow));
+        l.holeTo = on.holes.vertices.Count;
+        var local = l.windows ? front.at - Vector3.forward * (front.size.z * 0.5f + CityWindows.PointOut) : front.at;
+        if (kit.mirrored) local.x = kit.recipe.frontage - local.x;
+        l.point = on.at.Count;
+        Point(on, kit.corner + kit.turn * local);
+        lit.Add(l);
+    }
+
+    static void Point(Shapes on, Vector3 middle)
+    {
+        int first = on.at.Count;
+        foreach (var c in new[] { new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(1f, 1f), new Vector2(-1f, 1f) })
+        {
+            on.at.Add(middle);
+            on.corners.Add(c);
+        }
+        on.tris.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });
+    }
+
+    void MakeMeshes(Shapes on, int holesAt)
+    {
+        var vertices = new List<Vector3>(on.pane.vertices);
+        vertices.AddRange(on.sides.vertices);
+        vertices.AddRange(on.holes.vertices);
+        var normals = new List<Vector3>(on.pane.normals);
+        normals.AddRange(on.sides.normals);
+        normals.AddRange(on.holes.normals);
+        var triangles = new List<int>(on.pane.triangles);
+        foreach (int t in on.sides.triangles) triangles.Add(t + sidesAt);
+        foreach (int t in on.holes.triangles) triangles.Add(t + holesAt);
+        paneColours = new Color[vertices.Count];
+        pointColours = new Color[on.at.Count];
+        panes = new Mesh { name = "City windows, panes", hideFlags = HideFlags.DontSave, indexFormat = vertices.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+        panes.SetVertices(vertices);
+        panes.SetNormals(normals);
+        panes.SetColors(paneColours);
+        panes.SetTriangles(triangles, 0);
+        points = new Mesh { name = "City windows, points", hideFlags = HideFlags.DontSave };
+        points.SetVertices(on.at);
+        points.SetColors(pointColours);
+        points.SetUVs(0, on.corners);
+        MeshCopies.Rewritten(panes);
+        MeshCopies.Rewritten(points);
+        points.SetTriangles(on.tris, 0);
     }
 
     void Wisps(Shader smoke)

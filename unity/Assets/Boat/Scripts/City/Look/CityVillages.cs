@@ -30,7 +30,7 @@ public static class CityVillages
             foreach (var part in v.parts)
             {
                 float reach = Mathf.Max(part.frontage, part.depth) * 0.5f;
-                if (OnAWay(ways, part.at, reach))
+                if (CityWaysClear.OnAny(ways, part.at, reach))
                 {
                     said.offWays++;
                     continue;
@@ -64,20 +64,5 @@ public static class CityVillages
             said.laid.Add((v.at, v.layout, v.mirrored, homes));
         }
         return said;
-    }
-
-    static bool OnAWay(List<Way> ways, Vector2 p, float reach)
-    {
-        foreach (var w in ways)
-        {
-            var pts = w.points;
-            for (int i = 1; i < pts.Count; i++)
-            {
-                var a = new Vector2(pts[i - 1].x, pts[i - 1].z);
-                var b = new Vector2(pts[i].x, pts[i].z);
-                if (BoneVillage.Segment(p, a, b) < w.halfWidth + reach + 0.5f) return true;
-            }
-        }
-        return false;
     }
 }
