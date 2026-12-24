@@ -36,6 +36,58 @@ public sealed class IslandPlanting
         shades = new float[sm * sm];
     }
 
+    public static IslandPlanting Kept(IslandPlan plan, float[] heights, int n, float step, List<Vector3> solid)
+    {
+        var planted = plan.planted;
+        if (!WorkKept.On) return Lay(planted, plan.made, heights, n, step, plan.half, solid);
+        planted.home?.Ready();
+        string print = PrintOf(plan, heights, n, step, solid);
+        IslandPlanting kept = null;
+        if (WorkKept.Read(print, r =>
+            {
+                var g = new IslandPlanting(planted, plan.made, heights, n, step, plan.half);
+                g.pieces.AddRange(r.Take<PlantedPiece>());
+                g.shade.AddRange(r.Take<PalmPlan.Standing>());
+                kept = g;
+            }))
+        {
+            planted.home?.Crowned(kept.pieces);
+            return kept;
+        }
+        var made = Lay(planted, plan.made, heights, n, step, plan.half, solid);
+        if (made == null) return null;
+        var (pieces, shade) = (made.pieces.ToArray(), made.shade.ToArray());
+        WorkKept.Write(print, w =>
+        {
+            w.Put(pieces);
+            w.Put(shade);
+        });
+        return made;
+    }
+
+    static string PrintOf(IslandPlan plan, float[] heights, int n, float step, List<Vector3> solid)
+    {
+        var planted = plan.planted;
+        var print = WorkKept.Print("planted " + planted.biome, plan);
+        print.Add(planted.seed);
+        print.Add(planted.peak);
+        print.Add(n);
+        print.Add(step);
+        print.Add(heights);
+        print.Add(solid.ToArray());
+        print.Add(planted.lines.ToArray());
+        print.Add(planted.rounds.ToArray());
+        print.Add(planted.built.ToArray());
+        print.Add(new[] { planted.weatherFrom, planted.view ?? Vector2.zero, planted.landing ?? Vector2.zero });
+        foreach (var run in planted.trodden) print.Add(run.ToArray());
+        foreach (var street in planted.streets)
+        {
+            print.Add(street.line.ToArray());
+            print.Add(street.half);
+        }
+        return print.Said();
+    }
+
     public static IslandPlanting Lay(PlantedIsland planted, IMadeGround made, float[] heights, int n, float step, float half, List<Vector3> solid, bool treesOnly = false)
     {
         var rules = PlantRules.Of(planted.biome);
@@ -214,6 +266,7 @@ public sealed class IslandPlanting
             for (int i = 0; i < cells; i++)
             {
                 var p = new Vector2(-half + (i + R(index, 1, i, j)) * rule.every, -half + (j + R(index, 2, i, j)) * rule.every);
+                if (R(index, 3, i, j) >= rule.share || Height(p) < Mathf.Min(rule.lowest, LowBeach)) continue;
                 if (rule.nearPeople && planted.home.WalkedNear(p) < HomePlanted.WalkedMost) continue;
                 var at = At(p);
                 if (!Suits(rule, at)) continue;

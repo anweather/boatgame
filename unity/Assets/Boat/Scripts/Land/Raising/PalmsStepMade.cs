@@ -11,7 +11,20 @@ public sealed partial class PalmsStep : RaisingStep
 
         internal List<PalmGroves.Palm> Placed(RaisedIsland island)
         {
-            lock (placing) return placed ??= PalmGroves.Place(island.plan, island.worldSeed);
+            lock (placing) return placed ??= Laid(island.plan, island.worldSeed);
+        }
+
+        static List<PalmGroves.Palm> Laid(IslandPlan plan, int worldSeed)
+        {
+            if (!WorkKept.On || plan.Grown == null) return PalmGroves.Place(plan, worldSeed);
+            var print = WorkKept.Print("home's palms", plan);
+            print.Add(worldSeed);
+            string said = print.Said();
+            PalmGroves.Palm[] all = null;
+            if (WorkKept.Read(said, r => all = r.Take<PalmGroves.Palm>())) return new List<PalmGroves.Palm>(all);
+            all = PalmGroves.Place(plan, worldSeed).ToArray();
+            WorkKept.Write(said, w => w.Put(all));
+            return new List<PalmGroves.Palm>(all);
         }
     }
 
