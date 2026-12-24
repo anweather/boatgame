@@ -24,6 +24,8 @@ public sealed class WaysInWorld : MonoBehaviour
 
     public static bool CitySeen => Instance == null || Instance.laid == null || !DarkWalk.At(Instance.eye) || Instance.laid.CitySeen;
 
+    public static bool LakeSeen => Instance != null && CitySeen && DarkWalk.At(Instance.eye);
+
     sealed class Opened
     {
         public WaysKept kept;
@@ -171,6 +173,7 @@ public sealed class WaysInWorld : MonoBehaviour
         eye = cam.transform.position;
         if (laid == null) Raise();
         if (laying != null) Lay();
+        if (dark != null) dark.handShare = WaysPlace.HandShareAt(eye - Middle);
         laid.Cooked();
         laid.Look(eye, (float)(GameClock.World % 3600.0));
         if (Laid) OnTheRaft();
@@ -185,7 +188,7 @@ public sealed class WaysInWorld : MonoBehaviour
         hands = new RiverHands(opened.shape);
         CavesHere.Give(here);
         dark = DarkPlaces.Give(this, () => opened.kept.box, p => p - Middle);
-        if (dark != null) (dark.owns, dark.handShare) = (Within, WaysPlace.HandShare);
+        if (dark != null) dark.owns = Within;
         laid = new GameObject("Laid").AddComponent<WaysLaid>();
         laid.transform.SetParent(transform, false);
         laying = laid.Laying(opened.kept, opened.sheets, opened.beds, eye).GetEnumerator();

@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 // The kept ways to the city in the cave (WaysKept) laid in the played world a little each frame, the nearest first (-hollow-ways, WaysInWorld): what a body and a hull meet, cooked off the main thread; their rock by its own shader, near and far, of which only what can be seen from the eye's place is drawn (WaysSeen); their water; what lies in them; and black behind it all. The hall's own place is this transform's.
 public sealed class WaysLaid : MonoBehaviour
 {
-    const string RockLook = "Cave rock", WaterLook = "Black water";
+    const string RockLook = "Cave rock", MirroredLook = "Cave rock mirrored", WaterLook = "Black water";
     const float LooksAgain = 0.4f;
 
     static readonly VertexAttributeDescriptor[] RockCorner =
@@ -20,14 +20,14 @@ public sealed class WaysLaid : MonoBehaviour
         new(VertexAttribute.Position, VertexAttributeFormat.Float32, 3), new(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 4), new(VertexAttribute.TexCoord1, VertexAttributeFormat.Float32, 4),
     };
 
-    static readonly int MiddleId = Shader.PropertyToID("_CaveMiddle"), ClockId = Shader.PropertyToID("_CaveClock"), BedsId = Shader.PropertyToID("_CaveBeds");
+    static readonly int MiddleId = Shader.PropertyToID("_CaveMiddle"), ClockId = Shader.PropertyToID("_CaveClock"), BedsId = Shader.PropertyToID("_CaveBeds"), MirrorId = Shader.PropertyToID("_CaveMirror");
     static readonly int[] SheetIds = { Shader.PropertyToID("_CaveHollows"), Shader.PropertyToID("_CaveBroken"), Shader.PropertyToID("_CaveGrit") };
 
     readonly TownDrawn shapes = new();
     readonly List<(Mesh mesh, Transform on, Task cooked)> cooking = new();
     readonly List<Object> own = new();
     readonly List<(Renderer drawn, Vector3 at, float to)> others = new();
-    MeshRenderer[] near, far;
+    MeshRenderer[] near, far, under;
     bool[] shown;
     WaysKept ways;
     MeshRenderer beyond;
@@ -42,7 +42,7 @@ public sealed class WaysLaid : MonoBehaviour
     {
         ways = kept;
         eye = transform.InverseTransformPoint(eye);
-        (near, far, shown) = (new MeshRenderer[kept.rock.Count], new MeshRenderer[kept.rock.Count], new bool[kept.rock.Count]);
+        (near, far, under, shown) = (new MeshRenderer[kept.rock.Count], new MeshRenderer[kept.rock.Count], new MeshRenderer[kept.rock.Count], new bool[kept.rock.Count]);
         for (int i = 0; i < sheets.Length; i++)
         {
             var t = Sheet(i);
@@ -60,7 +60,7 @@ public sealed class WaysLaid : MonoBehaviour
         beyond = Behind(WaysPlace.Beyond);
         yield return 0;
         shapes.Palette(kept.looks, KitGrain.ColourOf);
-        Material rock = Resources.Load<Material>(RockLook), water = Resources.Load<Material>(WaterLook);
+        Material rock = Resources.Load<Material>(RockLook), mirrored = Resources.Load<Material>(MirroredLook), water = Resources.Load<Material>(WaterLook);
         var order = Enumerable.Range(0, kept.rock.Count).OrderBy(i => (kept.rock[i].foot - eye).sqrMagnitude).ToArray();
         foreach (int i in order)
         {
@@ -76,6 +76,7 @@ public sealed class WaysLaid : MonoBehaviour
             near[i] = Rock(p, p.near, p.nearCorners, rock);
             yield return 2;
             far[i] = Rock(p, p.far, p.farCorners, rock);
+            under[i] = Mirrored(p, far[i] != null ? far[i] : near[i], mirrored);
             yield return 2;
         }
         foreach (var w in kept.water)
@@ -144,6 +145,21 @@ public sealed class WaysLaid : MonoBehaviour
         return r;
     }
 
+    MeshRenderer Mirrored(WaysPiece p, MeshRenderer of, Material look)
+    {
+        if (of == null || WaysPlace.Mirror(p.foot, p.size) is not { } level) return null;
+        var mesh = of.GetComponent<MeshFilter>().sharedMesh;
+        var r = Shown("Rock upside down in the water", p.foot, mesh, look);
+        var block = new MaterialPropertyBlock();
+        block.SetFloat(MirrorId, transform.position.y + level);
+        r.SetPropertyBlock(block);
+        var bounds = mesh.bounds;
+        r.localBounds = new Bounds(new Vector3(bounds.center.x, 2f * (level - p.foot.y) - bounds.center.y, bounds.center.z), bounds.size);
+        r.shadowCastingMode = ShadowCastingMode.Off;
+        r.enabled = false;
+        return r;
+    }
+
     MeshRenderer Behind((Vector3[] at, int[] tris) black)
     {
         var (at, tris) = black;
@@ -195,6 +211,7 @@ public sealed class WaysLaid : MonoBehaviour
             bool close = (ways.rock[i].foot - eye).magnitude < WaysPlace.NearTo + ways.rock[i].size;
             On(near[i], shown[i] && (close || far[i] == null));
             On(far[i], shown[i] && !close);
+            On(under[i], shown[i]);
             if (shown[i]) Drawn++;
         }
         foreach (var (drawn, at, to) in others) On(drawn, (at - eye).sqrMagnitude < to * to);

@@ -7,7 +7,7 @@ using UnityEngine;
 // The water of the two ways laid out for the game (WaysWater): over every place an arm of the river, a pool or a rill reaches, a net of corners half a metre apart in tiles; and past the cove's mouth a stand-in for the open sea it drinks from.
 public static class WaysWaterMade
 {
-    const float Net = 0.5f, Tile = 16f, Under = -0.45f;
+    const float Net = 0.5f, Tile = 16f, Under = -0.45f, SeaFrom = -124f;
     const int Cells = (int)(Tile / Net);
 
     public static List<WaysWater> Of(HollowWays ways)
@@ -16,8 +16,8 @@ public static class WaysWaterMade
         var asked = new HashSet<(int i, int k, int kind)>();
         foreach (var p in ways.rock.net.passages.Where(p => p.flow > 0f))
             foreach (var q in p.points)
-                for (int i = -2; i <= 2; i++)
-                    for (int k = -2; k <= 2; k++) asked.Add((Mathf.FloorToInt(q.at.x / Tile) + i, Mathf.FloorToInt(q.at.z / Tile) + k, p.name == BlackRiver.FallPool ? 1 : 0));
+                for (int i = -3; i <= 3; i++)
+                    for (int k = -3; k <= 3; k++) asked.Add((Mathf.FloorToInt(q.at.x / Tile) + i, Mathf.FloorToInt(q.at.z / Tile) + k, p.name == BlackRiver.FallPool ? 1 : 0));
         for (int i = -1; i <= 3; i++)
             for (int k = -2; k <= 1; k++) asked.Add((i, k, 2));
         for (int i = 14; i <= 16; i++)
@@ -56,22 +56,21 @@ public static class WaysWaterMade
         var foot = HollowWays.ToHall(new Vector3(x0 + Tile * 0.5f, kind == 1 ? BlackRiver.Pool : 0f, z0 + Tile * 0.5f));
         foot = new Vector3(Mathf.Round(foot.x * 100f), Mathf.Round(foot.y * 100f), Mathf.Round(foot.z * 100f)) / 100f;
         float Air(float x, float y, float z) => rock.Air(x, y, z);
-        int Corner(int i, int k, int arm)
+        int Corner(int i, int k, int arm, float beside)
         {
             if (place.TryGetValue((i, k, arm), out int n)) return n;
-            float x = x0 + i * Net, z = z0 + k * Net, level = still, white = 0f, over = 0f, along = 0f;
+            float x = x0 + i * Net, z = z0 + k * Net, level = beside, white = 0f;
             var flow = Vector2.zero;
-            if (kind < 2 && River(ways, x, z, kind, out _, out level))
+            if (kind < 2 && River(ways, x, z, kind, out _, out float own))
             {
-                ways.run.On(arm, x, z, out var here);
+                level = own;
                 flow = ways.run.Current(x, level, z);
-                (over, along) = (Mathf.Clamp(here.off, -60f, 60f), here.along);
                 white = White(ways, x, z, level, flow);
             }
             float bed = 0f;
             while (bed < 4f && Air(x, level - bed, z) > 0.02f) bed += 0.2f;
             var goes = HollowWays.TurnedToHall(new Vector3(flow.x, 0f, flow.y));
-            corners.Add(new WaterCorner { at = HollowWays.ToHall(new Vector3(x, level, z)) - foot, uv = new Vector4(over, along, bed, Mathf.Clamp(Air(x, level + 0.4f, z), 0f, 2.2f) * (kind < 2 ? 1.6f : 1f)), more = new Vector4(goes.x, goes.z, white, flow.magnitude < 0.05f ? 1f : 0f) });
+            corners.Add(new WaterCorner { at = HollowWays.ToHall(new Vector3(x, level, z)) - foot, uv = new Vector4(kind == 0 ? WaysPlace.Mirrored(x) : 0f, kind == 2 ? 1f : 0f, bed, Mathf.Clamp(Air(x, level + 0.4f, z), 0f, 2.2f) * (kind < 2 ? 1.6f : 1f)), more = new Vector4(goes.x, goes.z, white, flow.magnitude < 0.05f ? 1f : 0f) });
             return place[(i, k, arm)] = corners.Count - 1;
         }
         for (int k = 0; k < Cells; k++)
@@ -81,12 +80,12 @@ public static class WaysWaterMade
                 int arm = 0;
                 if (kind < 2)
                 {
-                    if (!River(ways, x, z, kind, out var here, out level) || x > 329f || Mathf.Abs(here.off) > 60f || ways.run.arms[here.passage].name == BlackRiver.Loud && here.along > ways.run.LongOf(here.passage) - 0.7f) continue;
+                    if (!River(ways, x, z, kind, out var here, out level) || x > 329f || x < SeaFrom || Mathf.Abs(here.off) > 60f || ways.run.arms[here.passage].name == BlackRiver.Loud && here.along > ways.run.LongOf(here.passage) - 0.7f) continue;
                     arm = here.passage;
                 }
                 else if (kind == 2 && (x < WaysMade.WestEnd || x > 49.5f) || kind == 3 && (x < 232f || x > 262f || z < 144.5f || z > 166f)) continue;
                 if (Air(x, level, z) < Under && Air(x + 0.4f, level, z) < 0f && Air(x - 0.4f, level, z) < 0f && Air(x, level, z + 0.4f) < 0f && Air(x, level, z - 0.4f) < 0f) continue;
-                int a = Corner(i, k, arm), b = Corner(i + 1, k, arm), c = Corner(i, k + 1, arm), d = Corner(i + 1, k + 1, arm);
+                int a = Corner(i, k, arm, level), b = Corner(i + 1, k, arm, level), c = Corner(i, k + 1, arm, level), d = Corner(i + 1, k + 1, arm, level);
                 tris.AddRange(new[] { a, c, b, b, c, d });
             }
         return tris.Count == 0 ? null : new WaysWater { foot = foot, corners = corners.ToArray(), tris = tris.ToArray() };
@@ -111,17 +110,15 @@ public static class WaysWaterMade
         foot = new Vector3(Mathf.Round(foot.x), Mathf.Round(foot.y), Mathf.Round(foot.z));
         var corners = new WaterCorner[p.points.Length * 2];
         var tris = new int[(p.points.Length - 1) * 6];
-        float along = 0f;
         for (int i = 0; i < p.points.Length; i++)
         {
             Vector3 a = p.points[Mathf.Max(0, i - 1)].at, b = p.points[Mathf.Min(p.points.Length - 1, i + 1)].at, way = new Vector3(b.x - a.x, 0f, b.z - a.z).normalized, side = new(way.z, 0f, -way.x);
             if (b.y > a.y) way = -way;
             var goes = HollowWays.TurnedToHall(way) * 0.45f;
-            if (i > 0) along += Vector3.Distance(p.points[i - 1].at, p.points[i].at);
             for (int k = 0; k < 2; k++)
             {
                 float over = (k == 0 ? -0.62f : 0.62f) * p.points[i].wide;
-                corners[i * 2 + k] = new WaterCorner { at = HollowWays.ToHall(p.points[i].at + Vector3.up * p.rill + side * over) - foot, uv = new Vector4(over, along, 0.08f, 0.5f), more = new Vector4(goes.x, goes.z, 0f, 0f) };
+                corners[i * 2 + k] = new WaterCorner { at = HollowWays.ToHall(p.points[i].at + Vector3.up * p.rill + side * over) - foot, uv = new Vector4(0f, 1f, 0.08f, 0.5f), more = new Vector4(goes.x, goes.z, 0f, 0f) };
             }
             if (i == 0) continue;
             int t = (i - 1) * 6, v = i * 2 - 2;
@@ -134,7 +131,7 @@ public static class WaysWaterMade
     {
         var foot = HollowWays.ToHall(new Vector3(-136f, BlackRiver.Sea, -96f));
         foot = new Vector3(Mathf.Round(foot.x), foot.y, Mathf.Round(foot.z));
-        WaterCorner At(float x, float z) => new() { at = HollowWays.ToHall(new Vector3(x, BlackRiver.Sea, z)) - foot, uv = new Vector4(0f, 0f, 4f, 2f), more = new Vector4(0f, 0f, 0f, 1f) };
-        return new WaysWater { foot = foot, corners = new[] { At(-700f, -700f), At(-124f, -700f), At(-700f, 500f), At(-124f, 500f) }, tris = new[] { 0, 2, 1, 1, 2, 3 } };
+        WaterCorner At(float x, float z) => new() { at = HollowWays.ToHall(new Vector3(x, BlackRiver.Sea, z)) - foot, uv = new Vector4(-1f, 0f, 4f, 2f), more = new Vector4(0f, 0f, 0f, 1f) };
+        return new WaysWater { foot = foot, corners = new[] { At(-700f, -700f), At(SeaFrom, -700f), At(-700f, 500f), At(SeaFrom, 500f) }, tris = new[] { 0, 2, 1, 1, 2, 3 } };
     }
 }

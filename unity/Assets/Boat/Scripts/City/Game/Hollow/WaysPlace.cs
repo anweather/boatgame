@@ -13,7 +13,24 @@ public static class WaysPlace
     public static readonly Vector3 OnFoot = new(4f, 1f, 0f), Aboard = BlackRiver.Begin;
     public const float FootYaw = 88f, RaftYaw = 86f;
 
-    public const float HandShare = 0.04f, StepsMs = 3f;
+    public const float HandShare = 0.04f, HandShareAtTheMouth = 0.8f, StepsMs = 3f;
+
+    public static float HandShareAt(Vector3 inTheHall)
+    {
+        var p = HollowWays.ToWays(inTheHall);
+        return p.y > MouthTop ? HandShare : Mathf.Lerp(HandShare, HandShareAtTheMouth, Mathf.Clamp01((p.x - 288f) / 24f));
+    }
+
+    public const float CoveTo = -60f, MouthFrom = 296f, MouthTop = 14f, UnderAWall = 0.35f;
+
+    public static float Mirrored(float x) => Mathf.Clamp01((x - MouthFrom) / 9f) - Mathf.Clamp01((CoveTo - 2f - x) / 8f);
+
+    public static float? Mirror(Vector3 inTheHall, float size)
+    {
+        var p = HollowWays.ToWays(inTheHall);
+        float half = size * 0.5f;
+        return p.x - half < CoveTo && p.z < -40f ? BlackRiver.Sea : p.x + half > MouthFrom && p.y - half < MouthTop ? BlackRiver.Lake : null;
+    }
 
     public static readonly (Vector3[] at, int[] tris) Behind = Black(false), Beyond = Black(true);
 

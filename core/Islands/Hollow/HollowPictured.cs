@@ -173,7 +173,8 @@ public static class HollowPictured
         Directory.CreateDirectory(folder);
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var kept = HollowKept.Read(args[1], () => clock.Elapsed.TotalSeconds);
-        if (args.Contains("--opened")) CityOpened.Open(new HollowWays(), kept.rock);
+        bool opened = args.Contains("--opened");
+        if (opened) CityOpened.Open(new HollowWays(), kept.rock);
         Palette(Path.Combine(folder, "palette.f32"), TownLot.MostLooks, i => i < kept.looks.Count ? KitGrain.ColourOf(kept.looks[i]) : Color.black);
         var painted = new HashSet<string>();
         var views = new List<string>();
@@ -181,7 +182,7 @@ public static class HollowPictured
         {
             var w = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             float N(int i) => float.Parse(w[i], CultureInfo.InvariantCulture);
-            views.Add(View(kept, folder, w[0], new Vector3(N(1), N(2), N(3)), new Vector3(N(4), N(5), N(6)), N(7), N(8), painted));
+            views.Add(View(kept, opened, folder, w[0], new Vector3(N(1), N(2), N(3)), new Vector3(N(4), N(5), N(6)), N(7), N(8), painted));
         }
         foreach (string look in painted) Painting(folder, look);
         Box(folder, kept.box);
@@ -193,10 +194,10 @@ public static class HollowPictured
 
     static string V4(Vector4 v) => FormattableString.Invariant($"[{v.x},{v.y},{v.z},{v.w}]");
 
-    static string View(HollowKept k, string folder, string name, Vector3 eye, Vector3 at, float fov, float hour, HashSet<string> painted)
+    static string View(HollowKept k, bool opened, string folder, string name, Vector3 eye, Vector3 at, float fov, float hour, HashSet<string> painted)
     {
         var turn = Quaternion.LookRotation(at - eye);
-        bool lake = k.lake.From(eye);
+        bool lake = opened || k.lake.From(eye);
         Pile rock = new(Path.Combine(folder, name + "-rock.bin")), town = new(Path.Combine(folder, name + "-town.bin"));
         foreach (var p in k.rock)
         {
@@ -227,7 +228,7 @@ public static class HollowPictured
         var toSun = HollowSun.Toward((hour - 12f) * 60f);
         var beam = HollowLaying.Beam;
         var weights = beam.Weights(toSun);
-        var seen = HollowCounted.From(k, eye, at - eye, fov);
+        var seen = HollowCounted.From(k, eye, at - eye, fov, opened: opened);
         Console.WriteLine(FormattableString.Invariant($"{name}: {seen.Triangles / 1000} thousand triangles in {seen.Draws} draws ({seen.mirrored / 1000} and {seen.mirroredDraws} of them under the lake), the eye opens {opens:0.0}"));
         return FormattableString.Invariant($"{{\"name\":\"{name}\",\"eye\":{V(eye)},\"at\":{V(at)},\"fov\":{fov},\"hour\":{hour},\"burn\":{HollowLaying.Burn(hour)},\"sky\":{here.sky},\"opens\":{opens},\"lake\":{(lake ? 1 : 0)},\"toSun\":{V(toSun)},\"open\":{beam.Open(toSun)},\"weights\":{V4(weights)},\"rock\":{rock.Said()},\"town\":{town.Said()}}}");
     }

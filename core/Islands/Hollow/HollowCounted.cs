@@ -38,11 +38,11 @@ public static class HollowCounted
         return Mathf.Abs(p.x) - round * Mathf.Sqrt(1f + w * w) < Mathf.Max(0f, p.z) * w && Mathf.Abs(p.y) - round * Mathf.Sqrt(1f + t * t) < Mathf.Max(0f, p.z) * t;
     }
 
-    public static Seen From(HollowKept k, Vector3 eye, Vector3 look, float high = 60f, float aspect = 16f / 9f)
+    public static Seen From(HollowKept k, Vector3 eye, Vector3 look, float high = 60f, float aspect = 16f / 9f, bool opened = false)
     {
         var s = new Seen();
         var turn = Quaternion.LookRotation(look);
-        bool lake = k.lake == null || k.lake.From(eye);
+        bool lake = opened || k.lake == null || k.lake.From(eye);
         void Rock(HollowRockPiece p, Vector3 foot, bool under)
         {
             float half = HollowRock.Cube * 0.5f;

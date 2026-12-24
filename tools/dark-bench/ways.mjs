@@ -10,7 +10,7 @@ import { bloomed, cityPasses, compiled, dark, floats, toned } from './hollow.mjs
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), boat = join(root, 'unity/Assets/Boat'), scripts = join(boat, 'Scripts'), build = join(here, 'build'), out = join(build, 'spv-hollow');
 const Diagonal = Math.SQRT1_2, Eye = 1.6, Torch = { colour: [1, 0.56, 0.22], strong: 1.6 * 0.82, reach: 22 * Math.sqrt(0.45) };
-const passes = [...cityPasses.filter(([n]) => n !== 'beam'), ['cave', 'City/Game/Shaders/CaveRock.shader', [], dark], ['water', 'City/Game/Shaders/BlackWater.shader', [], dark]];
+const passes = [...cityPasses.filter(([n]) => n !== 'beam'), ['cave', 'City/Game/Shaders/CaveRock.shader', [], dark], ['mirrored', 'City/Game/Shaders/CaveRock.shader', ['_CAVE_MIRRORED'], dark], ['water', 'City/Game/Shaders/BlackWater.shader', [], dark]];
 export const toHall = ([x, y, z]) => [-108 + (x - 309.5 - (z - 50)) * Diagonal, y, -58 + (x - 309.5 + (z - 50)) * Diagonal];
 const levels = [[-150, 4], [-60, 3.95], [20, 3.6], [60, 3.56], [130, 3.25], [161, 3.1], [168, 3], [176, 2.65], [184, 2.25], [192, 1.85], [208, 1.05], [223, 0.5], [262, 0.42], [299, 0.18], [334, 0.02], [500, 0.02]];
 const level = (x) => { const k = levels.findIndex(([at]) => at > x), [a, b] = [levels[k - 1], levels[k]]; return a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]); };
@@ -95,11 +95,12 @@ export function drawWays(file, folder, views, [width, height], cityFile) {
         _BaseMap_ST: [1, 1, 0, 0], _BaseColor: [1, 1, 1, 1], _CanopyBurns: [1, 0, 0, 0], _MainLightWorldToShadow: Array(80).fill(0), _BenchOcclusion: [0, 0.25, 0, 0], _BenchLayer: 1, _DetailNormalMapScale: 1, _BenchHaze: [0, 0, 0, 0],
       };
       const images = { _DarkLight: 'boxlight', _DarkWay: 'boxway', _DarkThrown: 'boxthrown', _CaveHollows: 'Hollows', _CaveBroken: 'Broken', _CaveGrit: 'Grit', _CaveBeds: 'beds' };
-      seq.lines.push(`mesh rock${v.name} ${v.name}-rock.bin ${v.name}-rock-tris.bin 3,4,4,4,4,4,4,4`, `mesh water${v.name} ${v.name}-water.bin ${v.name}-water-tris.bin 3,4,4`, `mesh things${v.name} ${v.name}-things.bin ${v.name}-things-tris.bin 3,3,2,4,4,4,4`);
+      seq.lines.push(`mesh rock${v.name} ${v.name}-rock.bin ${v.name}-rock-tris.bin 3,4,4,4,4,4,4,4`, `mesh mirrored${v.name} ${v.name}-mirrored.bin ${v.name}-mirrored-tris.bin 3,4,4,4,4,4,4,4`, `mesh water${v.name} ${v.name}-water.bin ${v.name}-water-tris.bin 3,4,4`, `mesh things${v.name} ${v.name}-things.bin ${v.name}-things-tris.bin 3,3,2,4,4,4,4`);
       seq.target(lit, W, H);
       const all = (draws) => draws.reduce((s, d) => s + d.count, 0);
       const kits = (draws, mesh, palette, given, pics) => { for (const d of draws) if (d.count) step(seq, reflects, 'kit', { globals: { ...given, _Smoothness: laid[d.smooth].smoothness, _KitGlow: [d.glows, 0, 0, 0] }, images: { ...pics, _BaseMap: d.paint === 'folk' ? `folk${v.name}` : d.paint.includes('|') ? palette : painted.get(d.paint) }, outputs: [lit], depth: 'deep', draw: { mesh, first: d.first, count: d.count, cull: true } }); };
       step(seq, reflects, 'cave', { globals: g, images, outputs: [lit], depth: 'deep', wipe: [[lit, [0.55, 0.75, 1, 1]], ['deep', [0, 0, 0, 0]]], draw: { mesh: `rock${v.name}`, count: all(v.rock) } });
+      if (all(v.mirrored)) step(seq, reflects, 'mirrored', { globals: { ...g, _CaveMirror: v.level }, images, outputs: [lit], depth: 'deep', draw: { mesh: `mirrored${v.name}`, count: all(v.mirrored) } });
       if (all(v.things)) kits(v.things, `things${v.name}`, 'palette', g, images);
       if (c) {
         flat(`folk${v.name}`, join(cityWork, `${v.name}-folk.f32`));
@@ -116,7 +117,7 @@ export function drawWays(file, folder, views, [width, height], cityFile) {
     mkdirSync(folder, { recursive: true });
     h.views.forEach((v, n) => {
       const lamp = views[n].lamp, far2 = lamp ? lamp.reduce((s, q, k) => s + (q - v.eye[k]) ** 2, 0) : 0, edge = lamp ? Math.max(0, 1 - (far2 / Torch.reach ** 2) ** 2) ** 2 / (far2 + 0.0144) : 0;
-      const lit = v.lamps + (0.04 * edge * Torch.strong * (Torch.colour[0] + Torch.colour[1] + Torch.colour[2])) / 3, opens = Math.min(h.most, Math.max(1, Math.sqrt(1 / Math.max(Math.min(1, v.sky) + lit, 1e-3))));
+      const lit = v.lamps + (v.share * edge * Torch.strong * (Torch.colour[0] + Torch.colour[1] + Torch.colour[2])) / 3, opens = Math.min(h.most, Math.max(1, Math.sqrt(1 / Math.max(Math.min(1, v.sky) + lit, 1e-3))));
       const small = toned(seq.read(`${v.name}-lit.f32`), null, width, height, opens, tone);
       writeFileSync(join(folder, `${v.name}.png`), png(width, height, linearToRgb(small, width, height)));
       console.log(`${v.name}: the eye opens ${opens.toFixed(1)}`);

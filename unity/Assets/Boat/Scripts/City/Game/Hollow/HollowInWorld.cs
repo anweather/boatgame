@@ -200,7 +200,7 @@ public sealed class HollowInWorld : MonoBehaviour
         Footing();
         float hour = theSky.Here ? theSky.Hour : 12f, now = HollowLaying.Burn(hour);
         laid.At((int)HollowLaying.FolkAt(hour));
-        laid.LakeInSight(city.lake == null || city.lake.From(eye));
+        laid.LakeInSight(city.lake == null || city.lake.From(eye) || WaysInWorld.LakeSeen);
         var sun = RenderSettings.sun;
         var toSun = sun != null ? -sun.transform.forward : Vector3.up;
         laid.Shades(dark != null && dark.beam.Open(toSun) > 0f ? dark.beam.Spot(toSun, HollowPlan.MarketHigh) : null);

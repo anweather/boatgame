@@ -215,6 +215,28 @@ public class HollowWaysTests
     }
 
     [Test]
+    public void TheCoveAndTheRiversMouthStandInTheirWaterUpsideDownAndTheDiveIsSeenInto()
+    {
+        var mirrored = Kept.Value.rock.Where(p => WaysPlace.Mirror(p.foot, p.size) != null).ToList();
+        TestContext.Out?.WriteLine($"{mirrored.Count} of {Kept.Value.rock.Count} cubes");
+        Assert.That(mirrored.Count, Is.InRange(20, 200));
+        foreach (var w in Kept.Value.water)
+            foreach (var c in w.corners)
+            {
+                var p = HollowWays.ToWays(c.at + w.foot);
+                if (p.x < -72f) Assert.AreEqual((-1f, BlackRiver.Sea), (c.uv.x, Mathf.Round(p.y * 10f) / 10f), $"in the cove at {p}");
+                if (p.x > 306f && p.y > -1f && p.z < 0f)
+                {
+                    Assert.AreEqual(1f, c.uv.x, 1e-4f, $"at the mouth at {p}");
+                    Assert.AreEqual(BlackRiver.Lake, p.y, 0.15f);
+                }
+                if (p.x is > -12f and < 48f && p.z > -30f) Assert.AreEqual((0f, 1f), (c.uv.x, c.uv.y), $"in the sea cave at {p}");
+            }
+        Assert.AreEqual(WaysPlace.HandShare, WaysPlace.HandShareAt(HollowWays.ToHall(WaysPlace.Aboard)), 1e-5f);
+        Assert.Greater(WaysPlace.HandShareAt(HollowWays.ToHall(new Vector3(316f, 1.5f, -45f))), 0.7f);
+    }
+
+    [Test]
     public void TheStonesPatternsRepeatWithoutASeam()
     {
         foreach (CavePatterns.Sheet sheet in Enum.GetValues(typeof(CavePatterns.Sheet)))

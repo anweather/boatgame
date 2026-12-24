@@ -30,6 +30,7 @@ public static class WaysCounted
         for (int i = 0; i < shown.Length; i++)
         {
             var p = k.rock[i];
+            if (shown[i] && WaysPlace.Mirror(p.foot, p.size) is { } about && HollowCounted.InSight(new Vector3(p.foot.x, 2f * about - p.foot.y, p.foot.z), p.size * 0.87f, eye, turn, high, 16f / 9f)) Draw((p.far.Empty ? p.near : p.far).tris.Length);
             if (shown[i] && HollowCounted.InSight(p.foot, p.size * 0.87f, eye, turn, high, 16f / 9f)) Draw(((p.foot - eye).magnitude < WaysPlace.NearTo + p.size ? p.near : p.far).tris.Length);
         }
         foreach (var w in k.water) if ((w.foot - eye).magnitude < WaysPlace.WaterTo && HollowCounted.InSight(w.foot, 12f, eye, turn, high, 16f / 9f)) Draw(w.tris.Length);

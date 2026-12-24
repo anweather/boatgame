@@ -2,7 +2,8 @@
 #ifndef BOAT_CAVE_STONE
 #define BOAT_CAVE_STONE
 
-static const float CaveBack = 0.065, CaveSoft = 0.3, CaveLittle = 0.95, CaveWide = 3.1, CaveFaces = 1.9, CaveGrain = 0.36, CaveBedsFrom = -14.0, CaveBedsHigh = 96.0;
+static const float CaveBack = 0.065, CaveSoft = 0.9, CaveEats = 75.0, CaveGlare = 0.5, CaveThrown = 0.24;
+static const float CaveLittle = 0.95, CaveWide = 3.1, CaveFaces = 1.9, CaveGrain = 0.36, CaveBedsFrom = -14.0, CaveBedsHigh = 96.0;
 
 float4 _CaveMiddle;
 TEXTURE2D(_CaveHollows);
@@ -110,6 +111,16 @@ CaveStone CaveStoneOf(float3 at, float3 n, half4 look, half4 work, float far)
     s.colour = lerp(own, float3(0.016, 0.017, 0.014), 0.7 * soaked);
     s.gloss = max(s.wet, worn * 0.55) * (1.0 - 0.45 * mud) * (1.0 + 0.9 * fine);
     return s;
+}
+
+void CaveWeathered(inout CaveStone s, float3 at, float3 n, half sky)
+{
+    [branch] if (sky < 0.12) return;
+    half out_ = smoothstep(0.12, 0.4, sky);
+    float patch = CaveNoise(at * 0.9) * 0.6 + CaveNoise(at * 4.7) * 0.4, grows = smoothstep(0.35, 0.75, n.y + (patch - 0.5) * 0.9);
+    s.colour = lerp(s.colour, s.colour * 1.5 + half3(0.085, 0.076, 0.056), out_ * 0.8);
+    s.colour = lerp(s.colour, half3(0.062, 0.078, 0.032) * (0.6 + 0.9 * patch), out_ * grows * 0.85);
+    s.gloss *= 1.0 - 0.8 * out_;
 }
 
 #endif

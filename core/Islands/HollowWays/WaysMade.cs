@@ -138,7 +138,8 @@ public sealed class WaysMade
     {
         float level = ways.rock.WaterAt(p.x, p.y, p.z);
         if (level <= PassageRock.Dry || p.x > -14f && p.x < 50f && p.z > -30f) return false;
-        return p.y < level - (p.x < -60f ? 2.6f : Drowns) && (level > -4f || p.y < level - 2.6f);
+        if (p.x < WaysPlace.CoveTo || p.x > WaysPlace.MouthFrom + 6f && level > -1f) return p.y < level - WaysPlace.UnderAWall;
+        return p.y < level - Drowns && (level > -4f || p.y < level - 2.6f);
     }
 
     WaysPart Part(Vector3 foot, GorgeSkin skin, List<int> tris, bool looked)

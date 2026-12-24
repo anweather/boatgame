@@ -13,11 +13,11 @@ public static class WaysLit
 
     static LaidLamp[] Lamps()
     {
-        Vector3 city = new(1f, 0.6f, 0.3f), day = new(0.45f, 0.75f, 0.85f);
+        Vector3 city = new(1f, 0.6f, 0.3f), day = new(0.2f, 0.95f, 0.67f);
         var all = new List<LaidLamp>();
         foreach (var (x, y, z) in new[] { (316f, 33f, 45f), (316f, 33f, 55f), (322f, 26f, 50f) }) all.Add(Lamp(x, y, z, city * 5f, 1f, WaysBurn.City));
         foreach (var (x, y, z) in new[] { (338f, 7f, -30f), (344f, 4f, -18f), (340f, 12f, -22f) }) all.Add(Lamp(x, y, z, city * 6f, 1.2f, WaysBurn.City));
-        foreach (var (x, y, z, strong) in new[] { (28.6f, -3.2f, 1.3f, 0.16f), (31.8f, -2.4f, 2.1f, 0.26f), (36f, -3.4f, 1.6f, 0.16f), (41.8f, -2.2f, 0.6f, 0.32f) }) all.Add(Lamp(x, y, z, day * strong, 0.4f, WaysBurn.Day));
+        foreach (var (x, y, z, strong) in new[] { (28.6f, -3.2f, 1.3f, 1.1f), (31.8f, -2.4f, 2.1f, 1.8f), (36f, -3.4f, 1.6f, 1.1f), (41.8f, -2.2f, 0.6f, 2.2f) }) all.Add(Lamp(x, y, z, day * strong, 0.4f, WaysBurn.Day));
         return all.ToArray();
     }
 

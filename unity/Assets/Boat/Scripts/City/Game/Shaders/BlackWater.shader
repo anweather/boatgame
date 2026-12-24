@@ -1,7 +1,8 @@
 // Water that runs through a dark place (the black river, City/Game/Hollow/WaysLaid.cs): black, for nothing lights it but what is carried over it. One sees
 // the lamp that hangs on the raft again in it, drawn out by the current, the wet walls it lights, the day at a mouth and the city's lamps where they reach;
 // where it is shallow the bed under it; and foam where it falls, gone round with it, white only as far as the light goes. Each corner says how it runs,
-// how deep and how near a wall it is and how white (WaysWater). What stands still has no flow. The hollow's lake with its second hall is StillWater.shader.
+// how deep and how near a wall it is and how white (WaysWater). What stands still has no flow. Where a second cave or hall is drawn upside down under it
+// (WaysPlace.Mirror) it lets that through: as such water throws it back, or, over the city's lake, whole, for the lake's own sheet (StillWater.shader) lies there.
 Shader "Boat/Black Water"
 {
     SubShader
@@ -28,7 +29,7 @@ Shader "Boat/Black Water"
             #include "CaveStone.hlsl"
 
             static const half3 BlackDeep = half3(0.012, 0.02, 0.019), BlackWall = half3(0.055, 0.056, 0.056), BlackFoam = half3(0.62, 0.64, 0.62);
-            static const float BlackThick = 1.7, BlackLoop = 2.6;
+            static const float BlackThick = 1.7, BlackClear = 0.2, BlackLoop = 2.6;
 
             float _CaveClock;
 
@@ -93,7 +94,7 @@ Shader "Boat/Black Water"
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 p = i.positionWS, toEye = _WorldSpaceCameraPos - p;
-                float far = length(toEye), deep = i.uv.z, wall = i.uv.w, white = i.more.z;
+                float far = length(toEye), mirror = abs(i.uv.x), clear = i.uv.y, deep = i.uv.z, wall = i.uv.w, white = i.more.z;
                 float3 view = toEye / max(far, 1e-3);
                 float2 flow = i.more.xy;
                 float footprint = length(fwidth(i.place.xz)), fine = saturate(1.35 - footprint * 4.0);
@@ -104,6 +105,7 @@ Shader "Boat/Black Water"
                 Light light = GetMainLight();
                 DarkHere dark = DarkAt(p + float3(0.0, 0.5, 0.0), half3(0.0, 1.0, 0.0), light.color, 1.0), beyond = DarkAt(p + bounced * 6.0, half3(0.0, 1.0, 0.0), light.color, 1.0);
                 half3 seen = SampleSH(bounced) * max(dark.sky, beyond.sky * beyond.here) + beyond.lamps * BlackWall;
+                seen *= 1.0 - mirror;
                 half3 lit = dark.lamps + SampleSH(half3(0.0, 1.0, 0.0)) * dark.sky;
                 float reaches = clamp(wall / max(length(bounced.xz), 0.12), 0.6, 9.0);
                 int many = min((int)_HandLamps, 8);
@@ -117,9 +119,9 @@ Shader "Boat/Black Water"
                     seen += strong * (pow(saturate(dot(bounced, to * rsqrt(max(far2, 1e-4)))), runs) * 1.5 * saturate(1.0 - sqrt(far2) / _HandLampAt[k].w));
                     lit += HandLampOne(k, p, half3(0.0, 1.0, 0.0)) * ((far2 + DarkHandWide2) / (far2 + CaveSoft));
                 }
-                float through = exp(-BlackThick * max(deep, 0.0) / max(abs(view.y), 0.25)), foam = Foam(i.place.xz, flow, white) * saturate(white * 3.0);
+                float through = exp(-lerp(BlackThick, BlackClear, clear) * max(deep, 0.0) / max(abs(view.y), 0.25)), foam = Foam(i.place.xz, flow, white) * saturate(white * 3.0);
                 half3 colour = seen * back + BlackDeep * lit * (1.0 - through) * (1.0 - back);
-                half shows = through * (1.0 - back);
+                half shows = lerp(through * (1.0 - back), i.uv.x < 0.0 ? back : 1.0, mirror);
                 colour = lerp(colour, BlackFoam * lit, 0.85 * foam);
                 shows *= 1.0 - 0.95 * foam;
                 return half4(DarkAired(colour, Aired(colour, p), p, dark.sky), shows);

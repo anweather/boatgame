@@ -69,13 +69,19 @@ public static class WaysPictured
             var w = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             float N(int i) => float.Parse(w[i], CultureInfo.InvariantCulture);
             Vector3 eye = new(N(1), N(2), N(3)), at = new(N(4), N(5), N(6));
-            HollowPictured.Pile rock = new(Path.Combine(folder, w[0] + "-rock.bin")), water = new(Path.Combine(folder, w[0] + "-water.bin")), things = new(Path.Combine(folder, w[0] + "-things.bin"));
+            HollowPictured.Pile rock = new(Path.Combine(folder, w[0] + "-rock.bin")), water = new(Path.Combine(folder, w[0] + "-water.bin")), things = new(Path.Combine(folder, w[0] + "-things.bin")), mirrored = new(Path.Combine(folder, w[0] + "-mirrored.bin"));
+            float level = 0f;
             var shown = new bool[kept.rock.Count];
             bool city = kept.seen.From(eye, shown);
             var turn = Quaternion.LookRotation(at - eye);
             for (int i = 0; i < shown.Length; i++)
             {
                 var p = kept.rock[i];
+                if (shown[i] && WaysPlace.Mirror(p.foot, p.size) is { } about && HollowCounted.InSight(new Vector3(p.foot.x, 2f * about - p.foot.y, p.foot.z), p.size * 0.87f, eye, turn, N(7), 16f / 9f))
+                {
+                    level = about;
+                    Rock(mirrored, p, p.far.Empty ? p.near : p.far);
+                }
                 if (shown[i] && HollowCounted.InSight(p.foot, p.size * 0.87f, eye, turn, N(7), 16f / 9f)) Rock(rock, p, (p.foot - eye).magnitude < WaysPlace.NearTo + p.size ? p.near : p.far);
             }
             Behind(rock, WaysPlace.Behind);
@@ -83,13 +89,14 @@ public static class WaysPictured
             foreach (var s in kept.water) if ((s.foot - eye).magnitude < WaysPlace.WaterTo) Water(water, s);
             foreach (var c in kept.cells) if ((c.town.foot - eye).magnitude < WaysPlace.ThingsTo) foreach (var (lot, light) in c.Near.Concat(c.Rooms)) HollowPictured.Lot(things, c, lot, light, false);
             rock.Done(Path.Combine(folder, w[0] + "-rock-tris.bin"));
+            mirrored.Done(Path.Combine(folder, w[0] + "-mirrored-tris.bin"));
             water.Done(Path.Combine(folder, w[0] + "-water-tris.bin"));
             things.Done(Path.Combine(folder, w[0] + "-things-tris.bin"));
             foreach (var d in things.draws) if (!d.paint.Contains('|')) painted.Add(d.paint);
             var here = kept.box.At(eye);
             var (triangles, draws, _) = WaysCounted.From(kept, eye, at - eye, N(7));
             Console.WriteLine($"{w[0]}: {triangles / 1000} thousand triangles in {draws} draws{(city ? ", the city beyond" : "")}");
-            views.Add(FormattableString.Invariant($"{{\"name\":\"{w[0]}\",\"eye\":{HollowPictured.V(eye)},\"at\":{HollowPictured.V(at)},\"fov\":{N(7)},\"sky\":{here.sky},\"lamps\":{LaidLight.Bright(here.Lamps) / 3f},\"rock\":{rock.Said()},\"water\":{water.Said()},\"things\":{things.Said()}}}"));
+            views.Add(FormattableString.Invariant($"{{\"name\":\"{w[0]}\",\"eye\":{HollowPictured.V(eye)},\"at\":{HollowPictured.V(at)},\"fov\":{N(7)},\"sky\":{here.sky},\"lamps\":{LaidLight.Bright(here.Lamps) / 3f},\"share\":{WaysPlace.HandShareAt(eye)},\"level\":{level},\"mirrored\":{mirrored.Said()},\"rock\":{rock.Said()},\"water\":{water.Said()},\"things\":{things.Said()}}}"));
         }
         foreach (string look in painted) HollowPictured.Painting(folder, look);
         File.WriteAllText(Path.Combine(folder, "ways.json"), $"{{\"views\":[{string.Join(",", views)}],\"box\":{{\"low\":{HollowPictured.V(kept.box.low)},\"size\":{HollowPictured.V(kept.box.size)},\"cells\":[{kept.box.across},{kept.box.up},{kept.box.deep}]}},\"most\":{EyeOpens.Most}}}");
