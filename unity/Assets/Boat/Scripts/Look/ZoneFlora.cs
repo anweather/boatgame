@@ -215,7 +215,7 @@ public static class ZoneFlora
 
     public static float Leeward(IslandPlan plan)
     {
-        var from = GroundLayers.WeatherFrom(plan.seed);
+        var from = WindPruned.On ? plan.wind : GroundLayers.WeatherFrom(plan.seed);
         var lee = from.sqrMagnitude > 1e-6f ? -from.normalized : Vector2.up;
         return Mathf.Repeat(Mathf.Atan2(lee.x, lee.y) * Mathf.Rad2Deg, 360f);
     }

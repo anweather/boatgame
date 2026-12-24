@@ -83,6 +83,7 @@ public static class GrownForest
         KeepTheFirst(under, MostUnder, trees);
         HomePlaces.OffThePlaces(plan, trees, t => new Vector2(t.foot.x, t.foot.z), t => t.girth * 0.5f);
         if (plan.Places != null) trees.RemoveAll(t => plan.Places.InTheStarsWay(t.foot, t.height));
+        WindGrown.Over(p => plan.Height(plan.centre + p), plan.wind)?.ShapeWood(trees);
         return trees;
     }
 

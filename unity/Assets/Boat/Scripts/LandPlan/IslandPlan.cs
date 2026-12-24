@@ -20,6 +20,7 @@ public sealed class IslandPlan
     public IslandKind kind;
     public int seed;
     public Vector2 centre;
+    public Vector2 wind;
     public float half;
     public float radius, stretch = 1f, turn, rough = 0.3f;
     public int hills;
@@ -231,6 +232,7 @@ public sealed class IslandPlan
                 kind = IslandKind.High,
                 seed = worldSeed,
                 centre = World.HomeCentre,
+                wind = PrevailingWind.From(worldSeed, World.HomeCentre),
                 radius = 118f,
                 rough = 0.3f,
                 hills = 3,
@@ -326,6 +328,7 @@ public sealed class IslandPlan
                 kind = IslandKind.Tall,
                 seed = worldSeed * 53 + 29,
                 centre = ForestCentreFrom(home),
+                wind = PrevailingWind.From(worldSeed, ForestCentreFrom(home)),
                 radius = TallLand.Wide * 0.5f,
                 stretch = TallLand.Long / TallLand.Wide,
                 turn = turn,

@@ -20,6 +20,11 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 - **A great city in the sailing world** (C68): with the island maker's islands on, a great city is laid round its island
   once the island is raised and let go when it is dropped (`City/Game/CitiesInWorld`, the sailing test's "Cities in the
   world"; `../Assets/Boat/Scripts/City/CLAUDE.md`, "In the sailing world"). Off, nothing is laid.
+- **The wind keeps what grows on a rim low** (#1745, `-true-size`): one number a place, how blown it is (`WindPruned.Blown`: the prevailing wind, the height
+  over the sea, the rim, what ground or wood stands to windward), gives a tree's height, lean and crown, and a bush's cushion. `WindGrown` lays it over one island
+  after everything has its place, so no place moves; called by the forest island's, home's, the made islands' and the planted islands' laying, and carried in
+  the tree's own matrix (`WindPruned.Placed`), so near, far and the benches show the same tree. The wind is `PrevailingWind`, **not** `WeatherSteering`: that is how
+  the storms drift, and points anywhere against the wind that blows. The lying logs are never touched.
 - `IslandPlan`: one island as numbers, its kind, place and shape from the
   seed, 6 km apart. It builds without Unity (`../../tools/CLAUDE.md`). Named
   places on it: `IslandPlan.Home` (the home island's village, below),

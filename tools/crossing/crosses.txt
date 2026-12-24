@@ -1127,6 +1127,7 @@ LandPlan/ThinGround.cs
 LandPlan/VillageGroundMap.cs
 LandPlan/WallMaking.cs
 LandPlan/WeatherSteering.cs
+LandPlan/WindPruned.cs
 LandPlan/WithinReach.cs
 LandPlan/WoodVoices.cs
 LandPlan/WorkedLand.cs

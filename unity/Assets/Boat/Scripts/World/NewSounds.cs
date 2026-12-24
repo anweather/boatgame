@@ -14,7 +14,7 @@ public static class NewSounds
 
     public static bool Ears = CommandLine.Has(EarsFlag);
 
-    public static bool EarsOnSpeakers = CommandLine.After(EarsFlag) == "speakers";
+    public static readonly bool EarsOnSpeakers = CommandLine.After(EarsFlag) == "speakers";
 
     public static float Unlifted => Ears ? (float)System.Math.Pow(10.0, -LiftDb / 20.0) : 1f;
 
@@ -23,7 +23,7 @@ public static class NewSounds
     public static bool Recorded = Ears || CommandLine.Has(RecordedFlag);
 
     public static bool Song = CommandLine.Has(SongFlag);
-    public static bool Town = CommandLine.Has(TownFlag);
+    public static readonly bool Town = CommandLine.Has(TownFlag);
 
     public const string VoicesFlag = "-ears-voices";
 

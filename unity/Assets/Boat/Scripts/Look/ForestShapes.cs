@@ -381,11 +381,18 @@ public static partial class ForestShapes
         {
             turn = Quaternion.FromToRotation(Vector3.up, along.normalized) * Quaternion.Euler(0f, t.turn, 0f);
             size = Vector3.one * (t.height / reference);
+            if (t.blown > 0f) size.x = size.z = size.x / t.kept;
             return;
         }
         float up = t.height / reference, wide = Mathf.Lerp(1f, t.girth / girth, 0.5f) * Mathf.Sqrt(up);
         turn = Quaternion.FromToRotation(Vector3.up, along.normalized) * Quaternion.Euler(0f, t.turn, 0f);
         size = new Vector3(wide, up, wide);
+    }
+
+    public static Matrix4x4 Placed(ForestTrees.Tree t, Vector2 centre)
+    {
+        Stand(t, centre, out var at, out var turn, out var size);
+        return t.blown > 0f ? WindPruned.Placed(at, t.turn, (t.tip - t.foot).normalized, size.x, size.y, t.blown) : Matrix4x4.TRS(at, turn, size);
     }
 
     internal static void Sways(Shape s, int leaves, float top)

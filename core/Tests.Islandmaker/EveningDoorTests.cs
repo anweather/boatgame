@@ -150,6 +150,32 @@ public class EveningDoorTests
         }
     }
 
+    [Test, NonParallelizable]
+    public void TheWindKeepsTheTreesOnItsRimLowAndMovesNone()
+    {
+        var was = EveningDoorHanded.Growth(Isle, 1).Every().SelectMany(t => t.trees).ToList();
+        TrueSize.On = true;
+        try
+        {
+            var now = EveningDoorHanded.Growth(Isle, 1).Every().SelectMany(t => t.trees).ToList();
+            CollectionAssert.AreEqual(was.Select(t => (t.kind, t.foot, t.turn)), now.Select(t => (t.kind, t.foot, t.turn)));
+            float Middle(IEnumerable<ForestTrees.Tree> of) => of.Select(t => t.height).OrderBy(h => h).ElementAt(of.Count() / 2);
+            bool Rim(ForestTrees.Tree t) => !ForestTrees.Low(t.kind) && t.foot.x < -200f && t.foot.y > 150f;
+            bool Foot(ForestTrees.Tree t) => !ForestTrees.Low(t.kind) && t.foot.y < 60f;
+            var from = PrevailingWind.From(1, EveningDoorPlace.Centre).normalized;
+            var blown = now.Where(t => Rim(t) && t.blown > 0.5f).ToList();
+            Say($"the rim's middle tree {Middle(was.Where(Rim)):0.0} m, now {Middle(now.Where(Rim)):0.0}; low down {Middle(was.Where(Foot)):0.0}, now {Middle(now.Where(Foot)):0.0}; {now.Count(t => t.height >= 18f)} trees of 18 m still, {was.Count(t => t.height >= 18f)} before");
+            Assert.That(Middle(now.Where(Rim)), Is.InRange(3f, 9f));
+            Assert.That(Middle(now.Where(Foot)), Is.GreaterThan(0.93f * Middle(was.Where(Foot))));
+            Assert.That(now.Count(t => t.height >= 18f), Is.GreaterThan(200), "masts in the lee");
+            Assert.That(blown.Count(t => (t.tip.x - t.foot.x) * from.x + (t.tip.z - t.foot.z) * from.y < 0f), Is.EqualTo(blown.Count), "every one leans away from the wind");
+        }
+        finally
+        {
+            TrueSize.On = false;
+        }
+    }
+
     static float ToFace(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
     {
         static float ToEdge(Vector3 p, Vector3 a, Vector3 b)

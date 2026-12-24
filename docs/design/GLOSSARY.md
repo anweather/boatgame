@@ -3261,6 +3261,15 @@ and the sailing word follows once in brackets.
   within 3 km of the wall and gone by 18 km. Both take the belt's share of the weather's own wind (`beltShare`); none in a
   storm; a fog or a calm stills them as it does the belts.
 
+**Prevailing wind**
+: The wind that blows most at a place (#1745, `PrevailingWind`), the same in a world for ever: its wind belt's, or the trade wind's or the ice wind's at the
+  world's edges, weaker in a slack. Not the weather's steering, which says which way the storms drift.
+
+**Wind-pruned**
+: What the prevailing wind has made of a tree (#1745, `WindPruned`, `-true-size`): on a rim high over the sea 3 to 9 m, its crown a flat, thick table that
+  rises to leeward, its trunk leaning away from the wind; bushes and grass there lie in **cushions**. Behind a crest or in a hollow nothing is changed. So
+  the trees of a cape say where the wind comes from, on a still day too.
+
 **Wind level**
 : The wind's force on a scale of 0 to 6: 0 calm, 1 light, 2 fresh, 3 strong,
   4 gale, 5 storm, 6 hurricane. A storm's sea stands as high as a house

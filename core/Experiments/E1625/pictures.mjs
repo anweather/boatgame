@@ -49,6 +49,8 @@ export const views = {
     true1: { eye: [-1300, 6.1, 60], at: [0, 118, 10], fov: 34, hour: 15.6, with: 'afloat' },
     true3: { eye: [-3300, 6.1, -300], at: [0, 105, 0], fov: 22, hour: 15.6, with: 'afloat' },
     true8: { eye: [-8300, 6.1, -300], at: [0, 105, 0], fov: 14, hour: 15.6, with: 'afloat' },
+    rim: { eye: [-560, 6.1, -330], at: [-318, 196, -160], fov: 30, hour: 15.6, with: 'afloat' },
+    crest: { eye: [-262, 1.7, -200], at: [-318, 212, -262], fov: 62, hour: 15, with: '' },
     one: { eye: [-1350, 6.1, 60], at: [0, 118, 10], fov: 34, hour: 15.6, with: 'afloat' },
     off: { eye: [-690, 6.1, -60], at: [-330, 88, 10], fov: 58, hour: 15.6, with: 'afloat' },
     gully: { eye: [-640, 6.1, 330], at: [-330, 82, 190], fov: 58, hour: 15.2, with: 'afloat' },

@@ -64,7 +64,7 @@ public sealed partial class ForestStand
         var bySquare = new Dictionary<long, Patch>();
         foreach (var t in trees)
         {
-            ForestShapes.Stand(t, plan.centre, out var at, out var turn, out var size);
+            ForestShapes.Stand(t, plan.centre, out var at, out _, out _);
             long key = ((long)Mathf.FloorToInt(at.x / Square) << 32) ^ (uint)Mathf.FloorToInt(at.z / Square);
             if (!bySquare.TryGetValue(key, out var p))
             {
@@ -74,7 +74,7 @@ public sealed partial class ForestStand
             }
             float reach = t.kind == ForestTrees.Kind.Windfall ? t.height : t.height * 0.45f;
             p.bounds.Encapsulate(new Bounds((at + new Vector3(t.tip.x - t.foot.x, t.tip.y - t.foot.y, t.tip.z - t.foot.z) * 0.5f), Vector3.one * (reach * 2f + 4f)));
-            p.kinds[SlotOf(t)].Add(Matrix4x4.TRS(at, turn, size));
+            p.kinds[SlotOf(t)].Add(ForestShapes.Placed(t, plan.centre));
             extent.Encapsulate(p.bounds);
             laid.count++;
             laid.counts[(int)t.kind]++;

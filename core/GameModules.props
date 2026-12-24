@@ -99,6 +99,7 @@
     <GameModuleFile Include="$(Game)World/PlacesTold.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/PlantFields.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/PlayerHarm.cs"                                  Module="world" />
+    <GameModuleFile Include="$(Game)World/PrevailingWind.cs"                              Module="world" />
     <GameModuleFile Include="$(Game)World/RayTree.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/RuinKept.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/RuinSaved.cs"                                   Module="world" />
@@ -133,6 +134,7 @@
     <GameModuleFile Include="$(Game)World/Warmth.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/WaterFaces.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/WhaleHeard.cs"                                  Module="world" />
+    <GameModuleFile Include="$(Game)World/WindBands.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/WordsKept.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/World.cs"                                       Module="world" />
     <GameModuleFile Include="$(Game)Strike/LightningStrike.cs"                            Module="strike" />
@@ -407,6 +409,8 @@
     <GameModuleFile Include="$(Game)LandPlan/WallPiece.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WallSets.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WeatherSteering.cs"                          Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/WindGrown.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/WindPruned.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WithinReach.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WoodVoices.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WorkKept.cs"                                 Module="landplan" />

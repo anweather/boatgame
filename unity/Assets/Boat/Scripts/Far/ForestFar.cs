@@ -72,7 +72,8 @@ public static class ForestFar
         foreach (var t in trees)
         {
             if (!t.standing || TrueSize.On && TrueSize.Dead(t.tip.x, t.tip.z)) continue;
-            tops.Add(new Top { tip = t.tip, crown = t.resin ? CrownResin : CrownTimber, dip = CrownDip });
+            float left = t.blown > 0f ? t.kept : 1f;
+            tops.Add(new Top { tip = t.tip, crown = (t.resin ? CrownResin : CrownTimber) * Mathf.Sqrt(left), dip = CrownDip * left });
         }
         return Lay(plan, Step, tops, ColourAt);
     }

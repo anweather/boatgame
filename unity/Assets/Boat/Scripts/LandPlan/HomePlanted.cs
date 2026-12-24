@@ -29,7 +29,7 @@ public sealed class HomePlanted
     public HomePlanted(IslandPlan plan)
     {
         this.plan = plan;
-        planted = new PlantedIsland { biome = Biome, seed = plan.seed * 7 + 41, weatherFrom = GroundLayers.WeatherFrom(plan.seed).normalized, peak = Mathf.Max(plan.Grown.Highest, 1f), home = this };
+        planted = new PlantedIsland { biome = Biome, seed = plan.seed * 7 + 41, weatherFrom = GroundLayers.WeatherFrom(plan.seed).normalized, wind = plan.wind, peak = Mathf.Max(plan.Grown.Highest, 1f), home = this };
     }
 
     public static PlantedIsland For(IslandPlan plan) => plan.Grown == null || plan.path == null ? null : new HomePlanted(plan).planted;
@@ -288,7 +288,7 @@ public sealed class HomePlanted
         var made = new List<FarCrown>();
         foreach (var rule in PlantRules.Of(Biome))
             foreach (var p in pieces)
-                if (p.kind == rule.kind && rule.crown > 2f && p.shape >= rule.firstShape && p.shape < rule.firstShape + rule.shapes) made.Add(new FarCrown { at = p.Local, foot = p.at.y, high = rule.tall * p.high, crown = rule.crown * p.size, leaf = Leaf(p.kind) });
+                if (p.kind == rule.kind && rule.crown > 2f && p.shape >= rule.firstShape && p.shape < rule.firstShape + rule.shapes) made.Add(new FarCrown { at = WindPruned.TopOver(p, rule.tall * p.high), foot = p.at.y, high = rule.tall * p.high, crown = rule.crown * p.size, leaf = Leaf(p.kind) });
         crowns = made;
     }
 

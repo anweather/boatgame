@@ -17,6 +17,7 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     {
         public Vector3 tip;
         public bool standing, resin;
+        public float blown, kept;
     }
 
     public struct Palm

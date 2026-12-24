@@ -36,6 +36,7 @@ public sealed class Grown
     public float high, turn, tone;
     public Plant plant;
     public int shape;
+    public Matrix4x4? placed;
 }
 
 public enum Plant { Palm, Dome, Tiers, Spreading, Bush, Fern, Tuft, Broadleaf, Flowering, Stone }

@@ -383,7 +383,7 @@ public sealed class LandDrawn
         }
     }
 
-    void Put(Solid s, Vector3 foot, float high, float turn, float tone, Color tint)
+    void Put(Solid s, Vector3 foot, float high, float turn, float tone, Color tint, Matrix4x4? placed = null)
     {
         float c = Mathf.Cos(turn) * high, n = Mathf.Sin(turn) * high, cu = Mathf.Cos(turn), su = Mathf.Sin(turn);
         int first = vertices.Count / 8;
@@ -392,7 +392,7 @@ public sealed class LandDrawn
             var v = s.at[k];
             var m = s.normal[k];
             var col = s.colour[k];
-            Vertex(foot + new Vector3(v.x * c + v.z * n, v.y * high, v.z * c - v.x * n), new Vector3(m.x * cu + m.z * su, m.y, m.z * cu - m.x * su), Packed(new Color(col.r * tint.r * tone, col.g * tint.g * tone, col.b * tint.b * tone)), s.leaf[k] ? Leaf : Plain);
+            Vertex(placed is { } by ? by.MultiplyPoint3x4(v) : foot + new Vector3(v.x * c + v.z * n, v.y * high, v.z * c - v.x * n), new Vector3(m.x * cu + m.z * su, m.y, m.z * cu - m.x * su), Packed(new Color(col.r * tint.r * tone, col.g * tint.g * tone, col.b * tint.b * tone)), s.leaf[k] ? Leaf : Plain);
         }
         foreach (int t in s.tris) triangles.Add((uint)(first + t));
     }
@@ -412,7 +412,7 @@ public sealed class LandDrawn
             if (!Shown(p, 20f) || Rocky(p) || rock != null && !DoorFall.Grows(p)) continue;
             float off = (g.foot - eye).magnitude, far = off / Mathf.Max(g.high, 3f);
             if (off < 2.2f + 0.12f * g.high) continue;
-            Put(Shapes.Of(g.plant, g.shape, far < (g.plant == Plant.Palm ? 7f : 10f) ? 0 : far < 45f ? 1 : 2), g.foot, g.high, g.turn, g.tone, g.plant == Plant.Stone ? land.Stone : Leafed(g.plant));
+            Put(Shapes.Of(g.plant, g.shape, far < (g.plant == Plant.Palm ? 7f : 10f) ? 0 : far < 45f ? 1 : 2), g.foot, g.high, g.turn, g.tone, g.plant == Plant.Stone ? land.Stone : Leafed(g.plant), g.placed);
         }
         if (rock != null)
             foreach (var g in LedgePlants.On(rock))

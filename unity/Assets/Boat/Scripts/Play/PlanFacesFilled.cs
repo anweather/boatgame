@@ -127,7 +127,7 @@ public static class PlanFacesFilled
         {
             var trees = ForestTrees.Place(Of(island));
             var seen = new List<IslandSeen.Tree>(trees.Count);
-            foreach (var t in trees) seen.Add(new IslandSeen.Tree { tip = t.tip, standing = ForestTrees.Standing(t.kind), resin = t.kind == ForestTrees.Kind.Resin });
+            foreach (var t in trees) seen.Add(new IslandSeen.Tree { tip = t.tip, standing = ForestTrees.Standing(t.kind), resin = t.kind == ForestTrees.Kind.Resin, blown = t.blown, kept = t.kept });
             return seen;
         }
 

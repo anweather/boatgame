@@ -50,11 +50,7 @@ public static class HomeScene
         {
             bool low = ForestTrees.Low(kind.Key);
             var stand = new Stand("Forest " + kind.Key, (ForestShapes.Of(kind.Key, true), low ? TreeLevels.ShrubWholeTo : TreeLevels.ForestWholeTo), (ForestShapes.Of(kind.Key, false), low ? TreeLevels.LowGrowthTo : 1e9f)) { shadow = !low, foot = 0.75f, by = StandBy.Forest };
-            foreach (var t in kind)
-            {
-                ForestShapes.Stand(t, Vector2.zero, out var at, out var turn, out var size);
-                stand.places.Add(Matrix4x4.TRS(at, turn, size));
-            }
+            foreach (var t in kind) stand.places.Add(ForestShapes.Placed(t, Vector2.zero));
             stands.Add(stand);
         }
         return stands;
