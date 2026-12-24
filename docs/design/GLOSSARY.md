@@ -2294,6 +2294,9 @@ and the sailing word follows once in brackets.
 : A footpath that ends at a bench facing one thing, the goal, that the island hides from the landing and the way in: a raft on a reef, a canoe on a shore no path goes to, an island behind, homes on
   another shore (D35, D36). The stop is what is worth a look half way. A **giveaway** is what shows a far place from there: its smoke, its lamps, its skyline.
 
+**Find**
+: A thing somebody left where a view pointed, taken once by any hand: to use, to give to the one it was for, or to know (it marks the crew's chart). Fixed by the world's seed (`Finds`, `TrailFinds`).
+
 **Trodden ground**, a **work**, a **bit**
 : A place's ground as what is done there leaves it (`-trodden-ground`): each well, fire, door, rack or landing is a **work** that marks the
   ground about it through one small map; a **bit** is a loose thing lying there (a chip, a float, a black end, a tuft at a wall).

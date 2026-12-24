@@ -405,6 +405,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/ViewsTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/OutlookTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/TrailsToViewsTests.cs" Project="integration.islands" Why="the near isle's trail (islandmaker) on the ground the city's game side hands the bench (city), beside the ordinary islands' trails" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/WhatOneFindsTests.cs" Project="integration.islands" Why="the finds of a trail (world, islandmaker) as loose things (land), kept by the save (save), told on the chart and lit from afar by the city's game side (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/NewHomeTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/EveningDoorTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/NewVillageTests.cs" Project="islandmaker" />

@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The trails to a view in the sailing world (D36, -trails-to-views, off): on each ordinary island that has one (ViewTrails, fixed with its planting) its start, its stop, the stumps, the seat and what is seen from there are made on a low worker as the island is raised and drawn as any small place is (SmallPlaceShown); the near isle's are part of its village. Somebody of the crew who keeps by a seat Stays seconds has what it gives away drawn on the crew's chart (PlacesTold.Seen). With the switch off none of this is begun.
+// The trails to a view in the sailing world (D36, -trails-to-views, off): on each ordinary island that has one (ViewTrails, fixed with its planting) its start, its stop, the stumps, the seat and what is seen from there are made on a low worker as the island is raised and drawn as any small place is (SmallPlaceShown); the near isle's are part of its village. With them goes what somebody left for whoever comes (TrailFinds): in the raft's hut, in the canoe, or on a stone by the island's landing, told to the land's keeper of finds (FindsLying) while the island is raised. Somebody of the crew who keeps by a seat Stays seconds has what it gives away drawn on the crew's chart (PlacesTold.Chart). With the switch off none of this is begun.
 public sealed class TrailsInWorld : MonoBehaviour
 {
     public const float LookEvery = 0.5f, Within = 2.6f, Stays = 3f;
@@ -12,6 +12,9 @@ public sealed class TrailsInWorld : MonoBehaviour
     sealed class Isle
     {
         public ViewTrail trail;
+        public LeftOnShore left;
+        public Task<SmallPlace> makingLeft;
+        public SmallPlaceShown shownLeft;
         public RaisedIsland raised;
         public Task<SmallPlace> making;
         public SmallPlaceShown shown;
@@ -42,7 +45,9 @@ public sealed class TrailsInWorld : MonoBehaviour
         foreach (var isle in isles.Values)
         {
             Made(isle);
-            if (isle.shown != null) isle.shown.ShowAll(raised.ShowsNear(isle.raised.plan));
+            bool near = raised.ShowsNear(isle.raised.plan);
+            if (isle.shown != null) isle.shown.ShowAll(near);
+            if (isle.shownLeft != null) isle.shownLeft.ShowAll(near);
         }
         if (!GameClock.Reached(nextLook)) return;
         nextLook = GameClock.Next(LookEvery);
@@ -56,18 +61,33 @@ public sealed class TrailsInWorld : MonoBehaviour
             if (b.root == null || !Holds(raised, b)) gone.Add(b);
         foreach (var b in gone)
         {
-            if (isles[b].shown != null) Destroy(isles[b].shown.gameObject);
+            foreach (var shown in new[] { isles[b].shown, isles[b].shownLeft })
+                if (shown != null) Destroy(shown.gameObject);
+            FindsLying.Here?.Take(isles[b]);
             isles.Remove(b);
         }
         foreach (var b in raised.Raised)
         {
-            if (b.root == null || b.plan.planted == null || isles.ContainsKey(b) || ViewTrails.On(b.plan) is not { } trail) continue;
+            if (b.root == null || b.plan.planted == null || isles.ContainsKey(b)) continue;
+            var trail = ViewTrails.On(b.plan);
+            var left = TrailFinds.On(b.plan);
+            if (trail == null && left == null) continue;
             var plan = b.plan;
-            isles[b] = new Isle { trail = trail, raised = b, making = LowWork.OutOfSight(() => TrailLaid.Place(trail, p => plan.made.Shape(p, out _, out _, out _), SightMost)) };
+            float Height(Vector2 p) => plan.made.Shape(p, out _, out _, out _);
+            var isle = isles[b] = new Isle { trail = trail, left = left, raised = b };
+            if (trail != null) isle.making = LowWork.OutOfSight(() => TrailLaid.Place(trail, Height, SightMost));
+            if (left != null) isle.makingLeft = LowWork.OutOfSight(() => TrailLaid.Place(left, Height, SightMost));
+            long key = FoundThings.IslandKey(World.Of(plan.centre));
+            var middle = new Vector3(plan.centre.x, 0f, plan.centre.y);
+            if (trail != null && trail.find != Find.None && TrailLaid.Lies(trail, Height) is { } lies) FindsLying.Here?.Lay(isle, key, trail.find, TrailFinds.ByTrail, middle + lies.at, lies.turn);
+            if (left == null) continue;
+            var (at, turn) = TrailLaid.Lies(left, Height);
+            FindsLying.Here?.Lay(isle, key, left.find, TrailFinds.ByShore, middle + at, turn);
         }
         foreach (var isle in isles.Values)
         {
             var t = isle.trail;
+            if (t == null) continue;
             Watch(isle.raised.plan.centre + t.seat, isle.raised.plan.centre + t.at, TrailLaid.SeenAs(t.goal), ref isle.stayed, ref isle.seen);
         }
         if (!NearIsleLaid.On) return;
@@ -92,27 +112,37 @@ public sealed class TrailsInWorld : MonoBehaviour
         stayed = by ? stayed + LookEvery : 0f;
         if (stayed < Stays) return;
         seen = true;
-        PlacesTold.Seen?.Invoke(World.Of(at), what);
+        PlacesTold.Chart?.seen(World.Of(at), what);
     }
 
     static bool By(Vector3 eye, Vector2 seat) => World.Distance(new Vector2(eye.x, eye.z), seat) < Within;
 
     void Made(Isle isle)
     {
-        if (isle.making == null || !isle.making.IsCompleted) return;
-        var done = isle.making;
-        isle.making = null;
+        if (Raise(isle, ref isle.making, "Trail to a view") is { } shown)
+        {
+            isle.shown = shown;
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "TRAIL {0}", isle.trail.Line()));
+        }
+        if (Raise(isle, ref isle.makingLeft, "Something left on the shore") is { } left) isle.shownLeft = left;
+    }
+
+    SmallPlaceShown Raise(Isle isle, ref Task<SmallPlace> making, string name)
+    {
+        if (making == null || !making.IsCompleted) return null;
+        var done = making;
+        making = null;
         if (done.IsFaulted)
         {
             Debug.LogException(done.Exception);
-            return;
+            return null;
         }
-        var go = new GameObject("Trail to a view");
+        var go = new GameObject(name);
         go.transform.SetParent(transform, false);
         var centre = isle.raised.plan.centre;
         go.transform.position = new Vector3(centre.x, 0f, centre.y);
-        isle.shown = go.AddComponent<SmallPlaceShown>();
-        isle.shown.Begin(done.Result, () => SkyInScene.Handed is { Here: true } sky ? sky.HourAt(GameClock.World, centre) : 12f);
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "TRAIL {0}", isle.trail.Line()));
+        var shown = go.AddComponent<SmallPlaceShown>();
+        shown.Begin(done.Result, () => SkyInScene.Handed is { Here: true } sky ? sky.HourAt(GameClock.World, centre) : 12f);
+        return shown;
     }
 }

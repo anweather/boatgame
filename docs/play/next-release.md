@@ -49,6 +49,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - A chart lies in the village and by the ship's wheel. It shows where you are only while you can see land it knows. Far out there is no arrow; there are the sun, the stars and the swell. See known land again and the way you came is drawn in.
 - People tell you of shores you have not seen, and point. Something lies half way there more often than not.
 - Some footpaths end at a seat. Sit a moment: it shows you something the shore does not.
+- Sail to where such a seat looks, and there is something to find: something to use, something to give to the one it was meant for, or something to know. After dark some seats see the lamps of far villages.
 - On a pine island some twenty-five kilometres away a stream has cut a gorge: a waterfall with a cave behind it, and a rope bridge with two planks gone.
 - Cliffs are old, dark and grown over. Where one is pale and bare, stones still come down; you hear a crack first.
 - The bird cliffs are one grey rock now, bedded and cracked, white only where birds sit.

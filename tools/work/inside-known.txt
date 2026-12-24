@@ -39,7 +39,7 @@ life                 3      13      11       3       9
 boats               10      19      51       7      29
 ship                 0       0       0       0       0
 meteor               1       2      35       1      14
-city                14      59      81       12      33
+city                15      59      81       12      33
 trade                1       1       1       0       2
 player               3      10      45       3      11
 sound                2      14      33       2      11

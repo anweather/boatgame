@@ -31,7 +31,13 @@ public partial class LooseThings : MonoBehaviour
     public Loose Hauling => hauling;
     public bool Landed(int id) => landed.Contains(id);
 
-    void Awake() => Instance = this;
+    [System.NonSerialized] public FindsLying finds;
+
+    void Awake()
+    {
+        Instance = this;
+        finds = gameObject.AddComponent<FindsLying>();
+    }
 
     void OnDestroy()
     {
@@ -379,6 +385,7 @@ public partial class LooseThings : MonoBehaviour
         LooseKind.RaftMat => CarriedParts.MatThick * 0.5f,
         LooseKind.RackPoles or LooseKind.ShelterRoll => CarriedParts.BundleThick * 0.4f,
         LooseKind.Cloth => CarriedParts.ClothThick * 0.5f,
+        >= LooseKind.MarusSail and <= LooseKind.KnottedWay => FoundThings.Size(x.Kind).thick * 0.5f,
         _ => RolledSailThick * 0.5f,
     };
 

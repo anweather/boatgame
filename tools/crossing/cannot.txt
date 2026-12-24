@@ -2,6 +2,7 @@
 Asks/NextShore.cs chooses by the closed economy (CrewAsks, Goals/Market), whose sorted dictionaries the turner has not; to be tried again when they cross
 Asks/VillageAsks.cs lays a board by the closed economy (Goals/Economy, Market), whose sorted dictionaries and long sums the turner has not; to be tried again when they cross
 Boats/RaftAshore.cs asks the grown home island's ground, which reads its heights through Span<float>
+IslandMaker/City/FindPieces.cs draws with the kit's grown shapes (KitGrown), whose arrays of more than one way the turner does not know
 IslandMaker/City/Grounds/VillageSeats.cs reads the kit recipes a village is drawn from (KitMesh.Gathered), kept by thread, on which the turner falls over
 LandPlan/KnownTiles.cs is read by every worker at once through ConcurrentDictionary, and a page has one thread and no such dictionary
 LandPlan/RockKept.cs keeps what was worked out in files beside the game, and a page has no files of its own
@@ -17,3 +18,5 @@ Land/Raising/GroundPoints.cs cuts the squares of an island that is raised, by th
 Land/Raising/MadeWhole.cs fills an island by its raising steps, which a page does not have
 Kit/PaintingFile.cs reads and writes files, and a page has none of its own
 City/Game/HomeVillageShapes.cs is begun on a worker's thread as the game starts (LowWork) and waited for, and a page has one thread
+MadeIslands/LitHomes.cs asks the island maker's whole ground and its sites (LINQ over them), which has not crossed
+MadeIslands/TrailFinds.cs asks the island maker's whole ground and its growth (LINQ over them), which has not crossed
