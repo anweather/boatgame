@@ -32,6 +32,7 @@ public sealed class DeepTried : MonoBehaviour
         Directory.CreateDirectory(folder);
         said = new StreamWriter(Path.Combine(folder, "said.txt"), false, new UTF8Encoding(false)) { NewLine = "\n" };
         while (DeepInWorld.Instance == null || !DeepInWorld.Instance.Laid) yield return null;
+        DeepInWorld.Instance.Body.ride.Hangs();
         foreach (var e in DeepEyes.All) yield return Eye(e);
         said.Close();
         yield return GameClock.WaitReal(0.5f);

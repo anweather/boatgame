@@ -57,6 +57,30 @@ public class DeepBreathTests
         Assert.That(was, Is.LessThan(-40f));
     }
 
+    [Test]
+    public void TheBellStopsAtAPullAndGoesTheOtherWayAtTheNext()
+    {
+        var r = new DeepRide();
+        Assert.That(r.Step(1f).magnitude, Is.LessThan(0.2f));
+        r.FromTheTop();
+        float was = r.at.y;
+        for (int i = 0; i < 300; i++)
+        {
+            r.Step(1f / 30f);
+            Assert.That(r.at.y, Is.LessThan(was + 0.01f));
+            was = r.at.y;
+        }
+        r.Pull();
+        r.Step(1f);
+        Assert.That(r.at.y, Is.EqualTo(was).Within(0.05f));
+        r.Pull();
+        for (int i = 0; i < 30 * 40; i++) r.Step(1f / 30f);
+        Assert.That(r.along, Is.EqualTo(0f));
+        r.Pull();
+        Assert.That(r.goes, Is.EqualTo(1));
+        Assert.That(DeepRide.WaterIn(DeepRide.Below), Is.GreaterThan(DeepRide.WaterIn(DeepRide.Above)));
+    }
+
     static string Here([System.Runtime.CompilerServices.CallerFilePath] string file = "") => file;
 
     [Test]

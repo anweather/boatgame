@@ -12,7 +12,7 @@ public sealed class DeepInWorld : MonoBehaviour
     public const string Flag = StartPlace.Deep, StartFlag = StartPlace.DeepFlag, Kept = "the-deep.town";
     public const int Rows = 152;
     public const float LaysMs = 3f, HurriesMs = 20f, WaitsFor = 90f, EyeHigh = 1.62f;
-    public static readonly Vector3 Bell = new(27.5f, -10.9f, 9.6f), Ship = new(-1f, 11f, 3.5f), Seat = new(0f, 0.72f, 0f);
+    public static readonly Vector3 Seat = new(0f, 0.72f, 0f);
 
     public static DeepInWorld Instance { get; private set; }
 
@@ -40,8 +40,6 @@ public sealed class DeepInWorld : MonoBehaviour
     public DeepSwum Body => body;
     public DeepKept Place => opened.kept;
     public DeepTurned Lies => new(transform.position);
-
-    static Vector3 BellAt => new(Bell.x, Bell.y, DeepRock.Edge(Bell.x) + Bell.z);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void HandIn()
@@ -107,10 +105,10 @@ public sealed class DeepInWorld : MonoBehaviour
     public IEnumerator ToTheBell()
     {
         float from = GameClock.RealFrameTime;
-        var stand = Lies.World(BellAt + Seat) - Vector3.up * EyeHigh;
         do
         {
-            LandCrew.Mine.Strand(stand, 0f);
+            body?.ride.FromTheTop();
+            LandCrew.Mine.Strand(Lies.World(new Vector3(DeepRide.Over, DeepRide.Above, DeepRock.Edge(DeepRide.Over) + DeepRide.Out) + Seat) - Vector3.up * EyeHigh, 0f);
             yield return null;
         }
         while (!Laid && GameClock.RealFrameTime - from < WaitsFor);
@@ -120,9 +118,6 @@ public sealed class DeepInWorld : MonoBehaviour
     void Opens()
     {
         opened = opening.Result;
-        opened.kept.solid.hanging = true;
-        opened.kept.solid.hangs = BellAt;
-        opened.kept.solid.bells = WithTheBell(opened.kept.solid.bells);
         body = new DeepSwum(opened.kept.solid, transform.position);
         SwumPlace.Now = body;
         shown = Part<DeepShown>("Rock and houses");
@@ -136,12 +131,6 @@ public sealed class DeepInWorld : MonoBehaviour
         Debug.Log("DEEP read: " + opened.kept.took);
     }
 
-    static DeepAir[] WithTheBell(DeepAir[] bells)
-    {
-        var all = new List<DeepAir>(bells) { new() { at = BellAt + Vector3.up * 0.22f, wide = 1.32f, high = 2.5f, sits = 0.82f } };
-        return all.ToArray();
-    }
-
     T Part<T>(string called) where T : MonoBehaviour
     {
         var part = new GameObject(called).AddComponent<T>();
@@ -151,7 +140,7 @@ public sealed class DeepInWorld : MonoBehaviour
 
     IEnumerable<int> Lays()
     {
-        foreach (int _ in shown.Laying(opened, BellAt, BellAt + Ship, BellAt)) yield return 1;
+        foreach (int _ in shown.Laying(opened, body.ride.at, DeepRide.Ship)) yield return 1;
         foreach (int _ in grown.Laying(opened, transform, gameObject.layer)) yield return 2;
         if (gathering == null) yield break;
         var kept = gathering.Result;
@@ -191,6 +180,7 @@ public sealed class DeepInWorld : MonoBehaviour
         var eye = Lies.Own(cam.transform.position);
         float hour = theSky.Here ? theSky.Hour : 12f;
         water.Shows(cam, hour);
+        shown.Rides(body.ride.at);
         bool near = DeepPicked.Off(eye, DeepRock.Lo, new Vector3(DeepRock.Hi.x, 0f, DeepRock.Hi.z)) < DeepPicked.Far;
         shown.gameObject.SetActive(near);
         if (!near) return;

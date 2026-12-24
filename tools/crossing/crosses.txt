@@ -388,6 +388,7 @@ LandPlan/Deep/DeepLight.cs
 LandPlan/Deep/DeepLives.cs
 LandPlan/Deep/DeepMesh.cs
 LandPlan/Deep/DeepRescue.cs
+LandPlan/Deep/DeepRide.cs
 LandPlan/Deep/DeepRock.cs
 LandPlan/Deep/DeepRockMade.cs
 LandPlan/Deep/DeepShape.cs

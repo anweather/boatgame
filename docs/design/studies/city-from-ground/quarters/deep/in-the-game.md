@@ -14,7 +14,7 @@ node tools/make/deep.mjs play <a folder>
 ```
 
 Two minutes: it makes the city's file and its people's beside the build, copies the build into the folder, and leaves **Swim in the deep.cmd**
-there. Double-click it: you sit in the diving bell, at noon, over the first roofs. Dive under its rim. On a Mac the same command opens the
+there. Double-click it: you sit in the diving bell, at noon, and are let down to the first roofs. Dive under its rim; back in it, hold the jump and you are heaved up. On a Mac the same command opens the
 game itself, its save and log in the folder.
 
 `node tools/make/deep.mjs eyes <a folder>` stands at the ten eyes by itself, six seconds each, and leaves ten pictures and `eyes.log` (frames a
@@ -113,7 +113,7 @@ houses and the broken cliffs do not**: any great city's wall seen from under wat
 | Breath's signs | sight draws in; no heart to hear, no paling | 3 h, no draws |
 | Your own hands, and others' bodies swimming | the game's own, lit as in air, no stroke of the arms | 12 h |
 | What they say | they turn, are glad and greet, and say nothing | 6 h with the towns' talk |
-| The bell | hangs still; you begin in it | its own branch, `feature/the-diving-bell` |
+| The bell | goes down and up with you in it; no deck above, no capstan, not shared | [the bell in the game](the-bell-in-the-game.md) |
 | The two guests in the bell | the same man twice, sitting as the page has them | 2 h |
 | Beams | steeper than the page's: the game's sun stands at 75 degrees at noon and the page's at 47; at ten and at two they slant | nothing |
 | The veil's cost | 14 steps at every dot of the screen, counted above and not timed | **look** first; at half size 5 h |

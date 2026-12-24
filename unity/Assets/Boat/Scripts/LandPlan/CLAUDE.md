@@ -25,7 +25,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
 - **The deep** (briefs 316 and 361, behind `-the-deep`, off; laid and drawn by `../City/Game/Deep`): `Deep/`, the first quarter of the city under the sea: `DeepRock` (the reef's edge as a solid), `DeepCurrents`, `DeepHome`, `DeepHull`,
   `DeepTown` (the plan, with what lies beyond it, `away`, and the hung bells of air), `DeepField` (all of it asked fast), `DeepWalk`, `DeepLight`, `DeepWater` (the water's numbers, for the
   shaders and the page both: `node tools/deep-page/numbers.mjs` after a change); `DeepMade`, the one maker, for the game's kept file and the page; `DeepSight` (what sees what), `DeepSolid`, `DeepSwim`,
-  `DeepBreath`, `DeepRescue` (a body there; the page runs these very files: `node tools/deep-page/rules.mjs`), `DeepSpot` (open water off the map's isles);
+  `DeepBreath`, `DeepRescue` (a body there; the page runs these very files: `node tools/deep-page/rules.mjs`), `DeepSpot` (open water off the map's isles), `DeepRide` (the bell's way down and up), `DeepSunReach` (how deep the sun reaches);
   `docs/design/studies/city-from-ground/quarters/deep/`, `tools/deep-page/`.
 - **Rock that breaks** (#1661, tried and not yet in play: nothing in the game calls it): `RockKind` (a rock by its numbers), `RockTree`
   (beds and cracks as a tree of cuts, each leaf a convex block), `WornRock`, `RockFalls`, `RockBreaking`, `RockSettling`, `RockSkin`

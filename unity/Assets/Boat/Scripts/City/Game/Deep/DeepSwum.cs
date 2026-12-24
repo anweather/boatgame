@@ -6,13 +6,20 @@ public sealed class DeepSwum : ISwumPlace
 {
     public readonly DeepSolid solid;
     public readonly DeepBreath breath = new();
+    public readonly DeepRide ride = new();
     readonly DeepTurned lies;
+    readonly DeepAir[] all;
     DeepSwim body;
 
     public DeepSwum(DeepSolid solid, Vector3 corner)
     {
         this.solid = solid;
         lies = new DeepTurned(corner);
+        all = new DeepAir[solid.bells.Length + 1];
+        for (int i = 0; i < solid.bells.Length; i++) all[i] = solid.bells[i];
+        solid.bells = all;
+        solid.hanging = true;
+        Hangs();
     }
 
     public DeepRescue Rescue { get; private set; }
@@ -20,12 +27,29 @@ public sealed class DeepSwum : ISwumPlace
     public bool Dry => body != null && body.dry;
     public Action<Vector3, int, float> Puffs;
 
-    const float Beside = 6f, Moved = 1.5f, TopLeast = -0.05f, MouthAhead = 0.25f, MouthUnder = 0.12f;
+    const float Beside = 6f, Moved = 1.5f, TopLeast = -0.05f, AtTheTop = 0.2f, MouthAhead = 0.25f, MouthUnder = 0.12f;
 
     public bool Holds(Vector3 eye)
     {
         var p = lies.Own(eye);
         return p.x > DeepRock.Lo.x - Beside && p.x < DeepRock.Hi.x + Beside && p.z > DeepRock.Lo.z - Beside && p.z < DeepRock.Hi.z + 2f * Beside && p.y < TopLeast && p.y > DeepRock.Lo.y;
+    }
+
+    public bool InTheRide => body != null && body.dry && body.air.sits == DeepRide.Sits;
+
+    void Hangs()
+    {
+        solid.hangs = ride.at;
+        all[all.Length - 1] = ride.Air;
+    }
+
+    void Rides(float up, float dt)
+    {
+        bool rides = InTheRide && Rescue == null;
+        if (rides) ride.Asks(up, body.at.y > body.air.at.y + body.air.sits - AtTheTop, dt);
+        var goes = ride.Step(dt);
+        if (rides) body.at += goes;
+        Hangs();
     }
 
     public Swum Goes(Vector3 eye, SwumWish wish, float dt)
@@ -34,6 +58,7 @@ public sealed class DeepSwum : ISwumPlace
         float yaw = DeepTurned.Look(wish.yaw);
         if (body == null || Vector3.Distance(body.at, p) > Moved) body = new DeepSwim(solid, p);
         body.at = p;
+        Rides(wish.up, dt);
         if (Rescue != null) Led(dt);
         else body.Step(dt, new DeepWish { ahead = wish.ahead, side = wish.side, up = wish.up, yaw = yaw, pitch = wish.pitch, hurry = wish.hurry });
         bool air = body.dry || Rescue == null && body.at.y > -0.55f;

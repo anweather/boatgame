@@ -20,7 +20,7 @@ public sealed class DeepWaterShown : MonoBehaviour
     Material veil, halo;
     Mesh halos, disc;
     Texture3D air;
-    Transform sheet;
+    Transform sheet, risen;
     DeepSunShown reach;
     float opened;
 
@@ -46,10 +46,10 @@ public sealed class DeepWaterShown : MonoBehaviour
         lamps.SetParent(transform, false);
         lamps.gameObject.SetActive(true);
         disc = Disc();
-        foreach (var b in kept.solid.bells) Floor(b);
+        foreach (var b in kept.solid.bells) risen = Floor(b);
     }
 
-    void Floor(DeepAir bell)
+    Transform Floor(DeepAir bell)
     {
         var t = Quad("A bell's water", disc, Resources.Load<Material>(BellLook));
         t.SetParent(transform, false);
@@ -61,6 +61,7 @@ public sealed class DeepWaterShown : MonoBehaviour
         block.SetFloat(SkyId, kept.AirAt(bell.at + Vector3.down * LampOver * 2f).w);
         t.GetComponent<MeshRenderer>().SetPropertyBlock(block);
         t.gameObject.SetActive(true);
+        return t;
     }
 
     static Mesh Disc()
@@ -127,6 +128,8 @@ public sealed class DeepWaterShown : MonoBehaviour
         var eye = lies.Own(world);
         bool under = SwumPlace.Now != null && SwumPlace.Now.Holds(world);
         Veils(under);
+        risen.localPosition = body.ride.Air.at;
+        risen.localScale = Vector3.one * body.ride.Air.wide;
         sheet.gameObject.SetActive(under);
         if (!under) return;
         RenderSettings.ambientProbe.Evaluate(upward, sky);

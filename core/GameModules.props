@@ -180,6 +180,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepMade.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepMesh.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepRescue.cs"                          Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Deep/DeepRide.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepRock.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepRockMade.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepShape.cs"                           Module="landplan" />

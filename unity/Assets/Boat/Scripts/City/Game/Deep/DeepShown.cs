@@ -28,7 +28,7 @@ public sealed class DeepShown : MonoBehaviour
         public Vector3 lo, hi;
     }
 
-    readonly List<Shown> all = new();
+    readonly List<Shown> all = new(), rides = new();
     readonly List<Mesh> made = new();
     DeepKept kept;
     Material rock, house, cloth;
@@ -37,12 +37,12 @@ public sealed class DeepShown : MonoBehaviour
 
     public bool Done { get; private set; }
 
-    public IEnumerable<int> Laying(DeepOpened opened, Vector3 bell, Vector3 ship, Vector3 eye)
+    public IEnumerable<int> Laying(DeepOpened opened, Vector3 bell, Vector3 ship)
     {
         kept = opened.kept;
         (rock, house, cloth) = (Resources.Load<Material>(RockLook), Resources.Load<Material>(HouseLook), Resources.Load<Material>(ClothLook));
         var near = new List<DeepReady>(opened.pieces);
-        near.Sort((a, b) => (a.piece.Middle - eye).sqrMagnitude.CompareTo((b.piece.Middle - eye).sqrMagnitude));
+        near.Sort((a, b) => (a.piece.Middle - bell).sqrMagnitude.CompareTo((b.piece.Middle - bell).sqrMagnitude));
         yield return 0;
         foreach (var p in near)
         {
@@ -111,7 +111,18 @@ public sealed class DeepShown : MonoBehaviour
         var r = go.GetComponent<MeshRenderer>();
         r.sharedMaterial = DeepReady.IsRock(piece.part) ? rock : piece.part == DeepPart.Cloth ? cloth : house;
         r.enabled = false;
-        all.Add(new Shown { piece = piece, renderer = r, lo = piece.lo + foot, hi = piece.hi + foot });
+        var one = new Shown { piece = piece, renderer = r, lo = piece.lo + foot, hi = piece.hi + foot };
+        all.Add(one);
+        if (piece.part == DeepPart.Bell) rides.Add(one);
+    }
+
+    public void Rides(Vector3 at)
+    {
+        foreach (var s in rides)
+        {
+            s.renderer.transform.localPosition = at;
+            (s.lo, s.hi) = (s.piece.lo + at, s.piece.hi + at);
+        }
     }
 
     public void Picks(Vector3 eye)

@@ -112,10 +112,12 @@ public class DeepStandsTests
         Assert.That(wrong.Take(12), Is.Empty);
     }
 
-    static DeepSolid Still()
+    static DeepSolid Still() => Apart(new DeepAir[0], 0f);
+
+    static DeepSolid Apart(DeepAir[] bells, float pace)
     {
         var s = kept.solid;
-        return new DeepSolid { lo = s.lo, airLo = s.airLo, nx = s.nx, ny = s.ny, nz = s.nz, ax = s.ax, ay = s.ay, az = s.az, cell = s.cell, fine = s.fine, airCell = s.airCell, pace = 0f, wide = s.wide, rock = s.rock, far = s.far, homes = s.homes, bells = new DeepAir[0], lines = s.lines, edge = s.edge };
+        return new DeepSolid { lo = s.lo, airLo = s.airLo, nx = s.nx, ny = s.ny, nz = s.nz, ax = s.ax, ay = s.ay, az = s.az, cell = s.cell, fine = s.fine, airCell = s.airCell, pace = pace, wide = s.wide, rock = s.rock, far = s.far, homes = s.homes, bells = bells, lines = s.lines, edge = s.edge };
     }
 
     static IEnumerable<Vector3> Places()
@@ -188,7 +190,7 @@ public class DeepStandsTests
     public void InTheGameOneIsNeverDrownedAndTheBellsHoldOne()
     {
         var corner = new Vector3(-4200f, 0f, 5200f);
-        var body = new DeepSwum(kept.solid, corner);
+        var body = new DeepSwum(Apart(kept.solid.bells, kept.solid.pace), corner);
         var eye = new DeepTurned(corner).World(kept.solid.lines[1][20]);
         bool led = false;
         float least = 1f;
@@ -238,4 +240,40 @@ public class DeepStandsTests
         Assert.That(reach.Holds(way), Is.True);
         Assert.That(reach.Holds(DeepSunReach.Bent(new Vector3(0f, 0.5f, 0.8f).normalized)), Is.False);
     }
+
+    [Test]
+    public void WhoeverSitsInTheBellRidesDownAndIsHeavedUpAgainByOnePullOnItsCord()
+    {
+        var corner = new Vector3(-4200f, 0f, 5200f);
+        var body = new DeepSwum(Apart(kept.solid.bells, kept.solid.pace), corner);
+        var lies = new DeepTurned(corner);
+        body.ride.FromTheTop();
+        var eye = lies.World(body.ride.at + new Vector3(0f, 0.72f, 0f));
+        float least = 1f, stray = 0f, off = 9f, down = 0f;
+        Swum Goes(float up)
+        {
+            var now = body.Goes(eye, new SwumWish { up = up }, 1f / 30f);
+            eye = now.eye;
+            least = Mathf.Min(least, now.breath);
+            var own = lies.Own(eye) - body.ride.at;
+            stray = Mathf.Max(stray, new Vector2(own.x, own.z).magnitude);
+            foreach (float a in new[] { 0f, 1.57f, 3.14f, 4.71f }) off = Mathf.Min(off, RockOff(body.ride.at + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * DeepRide.Wide));
+            return now;
+        }
+        for (; down < 60f && (body.ride.goes != 0 || down < 1f); down += 1f / 30f) Assert.That(Goes(0f).dry, Is.True, $"after {down:0.0} s");
+        Assert.That(down, Is.InRange(20f, 32f));
+        Assert.That(body.ride.at.y, Is.EqualTo(DeepRide.Below).Within(0.05f));
+        for (int i = 0; i < 60; i++) Goes(1f);
+        for (int i = 0; i < 10; i++) Goes(0f);
+        Assert.That(body.ride.pulled, Is.EqualTo(0));
+        for (int i = 0; i < 90; i++) Goes(1f);
+        Assert.That((body.ride.pulled, body.ride.goes), Is.EqualTo((1, -1)));
+        for (int i = 0; i < 30 * 40; i++) Assert.That(Goes(0f).dry, Is.True);
+        Assert.That(body.ride.at.y, Is.EqualTo(DeepRide.Above).Within(0.05f));
+        Assert.That(least, Is.EqualTo(1f));
+        Assert.That(stray, Is.LessThan(1f));
+        Assert.That(off, Is.GreaterThan(1f));
+    }
+
+    static float RockOff(Vector3 p) => kept.solid.Off(p);
 }
