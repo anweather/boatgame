@@ -3,7 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-// An ordinary island's trail as worn ground (PlantedIsland.Worn, #1709): the trail narrower and fainter where the hill is steep, and a path's wear told at each point of the path kit's near map.
+// An ordinary island's trail and landings as worn ground (PlantedIsland.Worn, #1709): the trail narrower and fainter where the hill is steep, each landing a strip of earth from the shore in with short grass round it, and a path's wear told at each point of the path kit's near map.
 public class PlantedPathsTests
 {
     [Test]
@@ -20,5 +20,20 @@ public class PlantedPathsTests
         var map = PathNear.Of(new List<WornPath> { worn }, Vector2.zero);
         Assert.That(map.WearAt(new Vector2(10f, 0f)), Is.EqualTo(PlantedIsland.TroddenWear).Within(0.02f));
         Assert.That(map.WearAt(new Vector2(90f, 0f)), Is.EqualTo(PlantedIsland.SteepWear).Within(0.02f));
+    }
+
+    [Test]
+    public void ALandingIsTroddenFromTheShoreInWithShortGrassRoundIt()
+    {
+        var landing = new Vector2(0f, 100f);
+        var planted = new PlantedIsland { seed = 7 };
+        planted.landings.Add(new PlantedIsland.Round { at = landing, reach = PlantedIsland.LandingOut });
+        var worn = planted.Worn(Vector2.zero).Single();
+        Assert.Greater(worn.line[0].y, landing.y + 3f, "from the shore");
+        Assert.Less(worn.line[^1].y, landing.y - 2f, "inland");
+        Assert.LessOrEqual(worn.halfWide.Max(), PathNear.MostHalfWide);
+        Assert.AreEqual(PlantedIsland.LandingGrass, planted.GrassLeftByLandings(landing), 1e-4f);
+        Assert.AreEqual(1f, planted.GrassLeftByLandings(landing + new Vector2(PlantedIsland.LandingGrown + 1f, 0f)), 1e-4f);
+        Assert.Greater(PlantedIsland.LandingGrass, 0.5f, "short grass, not none");
     }
 }

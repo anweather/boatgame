@@ -17,7 +17,11 @@ public static class IslandPlantsHanded
         if (DinosaurSwitch.On && sites != null && sites.grant == SiteGrant.Wild && WildWoods.Settles is { } settles) planted.wild = (solids, gone) => settles(worldSeed, plan.centre, shape, solids, gone);
         foreach (var w in shape.ways)
             for (int k = 1; k < w.points.Count; k++) planted.Add(new Vector2(w.points[k - 1].x, w.points[k - 1].z), new Vector2(w.points[k].x, w.points[k].z), w.halfWidth);
-        foreach (var landing in growth.Landings()) planted.rounds.Add(new PlantedIsland.Round { at = landing, reach = LandingRound });
+        foreach (var landing in growth.Landings())
+        {
+            planted.rounds.Add(new PlantedIsland.Round { at = landing, reach = LandingRound });
+            if (shape.GroundAt(landing) != IslandGround.Beach) planted.landings.Add(new PlantedIsland.Round { at = landing, reach = OffTheSand(shape, landing) });
+        }
         if (sites != null)
             foreach (var s in sites.sites) planted.rounds.Add(new PlantedIsland.Round { at = s.at, reach = s.type.radius * SiteShare });
         if (growth.trail.points.Count > 1)
@@ -102,6 +106,14 @@ public static class IslandPlantsHanded
         }
         kept.Add(fine[fine.Count - 1]);
         return kept;
+    }
+
+    static float OffTheSand(IslandShape shape, Vector2 landing)
+    {
+        var way = landing.sqrMagnitude > 1f ? landing.normalized : Vector2.up;
+        float clear = 0f;
+        while (clear < PlantedIsland.LandingOut + PlantedIsland.LandingWide && shape.GroundAt(landing + way * (clear + 0.5f)) != IslandGround.Beach) clear += 0.5f;
+        return clear - PlantedIsland.LandingWide;
     }
 
     static float Slope(IslandShape shape, Vector2 p)
