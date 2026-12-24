@@ -112,7 +112,7 @@ public static class PeakHanging
     public static readonly (Vector3 a, Vector3 b, float drop)[] Nets =
     {
         (new(76f, 47.5f, 104.5f), new(86f, 48.4f, 105f), 5.6f), (new(87f, 48.6f, 105.2f), new(97.4f, 49.2f, 106f), 5.8f), (new(98.6f, 49.4f, 106.2f), new(109f, 48.8f, 106.4f), 5.6f), (new(125f, 48f, 104.6f), new(136f, 48.8f, 104f), 5.8f), (new(137f, 48.8f, 104f), new(148f, 47.6f, 104.6f), 5.6f),
-        (new(56.6f, 33.6f, 73.4f), new(63.4f, 33.2f, 71.6f), 3.6f), (new(95.6f, 22.6f, 65f), new(98f, 22.8f, 58.4f), 3.2f), (new(24.4f, 25f, 114.8f), new(33.4f, 25.6f, 116.4f), 3.4f),
+        (new(56.6f, 33.6f, 73.4f), new(63.4f, 33.2f, 71.6f), 3.6f), (new(95.6f, 22.6f, 65f), new(98f, 22.8f, 58.4f), 3.2f), (new(25.2f, 25f, 113.35f), new(34.8f, 25.6f, 114.35f), 3.3f),
     };
 
     public static readonly (Vector3 from, Vector3 toward, float length, float size, bool blue)[] Kites =

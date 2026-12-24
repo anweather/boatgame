@@ -131,8 +131,8 @@ public static class PeakParts
             foreach (var (y0, y1) in Left(s0, s1, low, Mathf.Min(top(s0), top(s1)), holes))
             {
                 float half = y0 + (y1 - y0) * (0.42f + 0.1f * U(seed, k, 9721));
-                Block(U(seed, k, 9722) < 0.6f ? Mat : OldMat, s0, s1, y0, half, 0.035f, 0f);
-                Block(U(seed, k, 9723) < 0.72f ? Cloth : Grey, s0, s1, half - 0.02f, y1, 0.02f, 0.01f);
+                Block(U(seed, k, 9722) < 0.6f ? Mat : OldMat, s0, s1, y0, half, 0.04f, 0f);
+                Block(U(seed, k, 9723) < 0.72f ? Cloth : Grey, s0, s1, half, y1, 0.04f, 0f);
             }
         }
         foreach (float y in new[] { 0.06f, 1.05f })
@@ -212,8 +212,8 @@ public static class PeakParts
             if (near = PeakRock.Meets(under, way, 9.5f, out foot)) break;
         }
         if (!near && !PeakRock.Meets(under, way = (into - Vector3.up * down).normalized, 26f, out foot)) return;
-        Beam(r, under, foot + way * 0.35f, thick, thick);
-        r.near.Add(new KitSolid(SolidShape.Box, Board, -1, foot - way * 0.12f - Vector3.up * thick * 0.7f, new Vector3(thick * 1.7f, thick * 0.6f, thick * 2.4f), Quaternion.LookRotation(new Vector3(into.x, -0.25f, into.z).normalized, Vector3.up), 0));
+        Beam(r, under, foot + way * 1.1f, thick, thick);
+        r.near.Add(new KitSolid(SolidShape.Box, Board, -1, foot + way * 0.22f - Vector3.up * thick * 0.5f, new Vector3(thick * 1.7f, thick * 0.6f, thick * 2.4f), Quaternion.LookRotation(new Vector3(into.x, -0.25f, into.z).normalized, Vector3.up), 0));
         Lashed(g, under - Vector3.up * 0.12f, thick * 0.78f);
     }
 
@@ -228,7 +228,7 @@ public static class PeakParts
     public static void Basket(Grown g, Vector3 at, float size, int seed, string full = null)
     {
         g.Tube(new[] { at, at + Vector3.up * size * 0.45f, at + Vector3.up * size * 0.85f }, t => size * (0.36f + 0.13f * t), 9, (_, j) => j == 1 ? OldMat : Mat, null, false);
-        g.Tube(new[] { at + Vector3.up * size * 0.6f, at + Vector3.up * size * 0.82f, at + Vector3.up * size * 0.94f }, t => size * (t < 0.6f ? 0.43f : 0.24f), 8, (_, _) => full ?? OldMat);
+        for (int k = 0; k < 6; k++) Rock(g, at + new Vector3(k == 5 ? 0f : 0.24f * Mathf.Cos(1.2566f * k + seed), k == 5 ? 0.86f : 0.76f, k == 5 ? 0f : 0.24f * Mathf.Sin(1.2566f * k + seed)) * size, size * (0.17f + 0.05f * U(seed, k, 9753)), seed * 7 + k, full ?? OldMat);
     }
 
     public static void Hanging(Grown g, Vector3 a, Vector3 b, float drop, string look, int seed, float belly = 0.08f)

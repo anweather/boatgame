@@ -1,10 +1,12 @@
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
 // The hanging side of the city above the clouds as a place in the list: there is no ground under it, so its test ground is an even floor far below that nobody sees or reaches, and what one walks on is PeakRock's stone and the works.
 public sealed class PeakHangingGround : ITestGround
 {
-    public const float Nothing = -60f;
+    public const float Nothing = -60f, Highest = 70f;
+    readonly Dictionary<(int, int), float> stands = new();
 
     public static readonly MadePlace[] Places =
     {
@@ -24,6 +26,16 @@ public sealed class PeakHangingGround : ITestGround
     public float Folded(float v) => v;
     public TestPalette Palette => Colours;
     public float Height(float x, float z) => Nothing;
+
+    public float Stands(float x, float z)
+    {
+        var at = (Mathf.RoundToInt(x * 0.5f), Mathf.RoundToInt(z * 0.5f));
+        if (stands.TryGetValue(at, out float known)) return known;
+        float y = Highest;
+        while (y > Nothing && PeakRock.Rock(new Vector3(at.Item1 * 2f, y, at.Item2 * 2f)) <= 0f) y -= 1f;
+        return stands[at] = Mathf.Max(y, Nothing);
+    }
+
     public TestLook Look(float x, float z, float height, float slope, float hollow) => new(0f, 0f, 1f, 0f, 0f);
     public TestGroundScatter Scatter() => new();
 }

@@ -699,6 +699,11 @@ void main() {
 }`,
 };
 
+export const personBurning = {
+  vert: person.vert.replace('out vec3 at, normal, own;', 'out vec3 at, normal, own;\nout float burns;').replace('  gl_Position = seen *', '  burns = shut ? 0.0 : step(8.5, texelFetch(colours, ivec2(int(corner.w), int(one.x)), 0).a * 255.0);\n  gl_Position = seen *'),
+  frag: person.frag.replace('in vec3 at, normal, own;', 'in vec3 at, normal, own;\nin float burns;').replace('  colour = toned', '  c = mix(c, own * 1.15, burns);\n  colour = toned'),
+};
+
 export const personShade = {
   vert: `${boned}
 void main() {

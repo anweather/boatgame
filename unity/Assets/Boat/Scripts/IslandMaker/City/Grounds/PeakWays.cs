@@ -23,7 +23,7 @@ public sealed class PeakWay
 public static class PeakWays
 {
     public const float RowHigh = 17f, NetherHigh = 7f, HeadRoom = 2.6f;
-    public const string Street = "the plank street", Market = "the market", Homes = "the goats' ledge", Hollow = "the hollow", Hewn = "the dark stair", Lip = "the Lip", Row = "the hung row", Nether = "the nether row", Cleft = "the cleft stair", Long = "the long stair", Spur = "the spur stair";
+    public const string Street = "the plank street", MarketWay = "the market", Homes = "the goats' ledge", Hollow = "the hollow", Hewn = "the dark stair", Lip = "the Lip", Row = "the hung row", Nether = "the nether row", Cleft = "the cleft stair", Long = "the long stair", Spur = "the spur stair";
 
     public static readonly PeakWay[] All =
     {
@@ -33,7 +33,7 @@ public static class PeakWays
         new(Street, PeakFooting.Planks, 1.35f, new(136.4f, 7.4f, 92.3f), new(130.6f, 7.4f, 92.3f)),
         new(Street, PeakFooting.Stair, 1.35f, new(130.6f, 7.4f, 92.3f), new(123.4f, 12.04f, 92.5f)),
         new(Street, PeakFooting.Planks, 1.5f, new(123.4f, 12.04f, 92.5f), new(112.4f, 12.04f, 92.8f)),
-        new(Market, PeakFooting.Rock, 1.6f, new(113f, 12f, 92.6f), new(84f, 12f, 92.6f)),
+        new(MarketWay, PeakFooting.Rock, 1.6f, new(113f, 12f, 92.6f), new(84f, 12f, 92.6f)),
         new(Hollow, PeakFooting.Stair, 1.1f, new(84.6f, 12.04f, 91.8f), new(80.6f, 14.02f, 94.6f)),
         new(Hollow, PeakFooting.Rock, 1.3f, new(80.6f, 14f, 94.8f), new(77f, 14f, 98.4f), new(66f, 14f, 101.6f), new(58.6f, 14f, 104.5f)),
         new(Hewn, PeakFooting.Hewn, 0.6f, PeakRock.Stair),
@@ -45,7 +45,7 @@ public static class PeakWays
         new(Cleft, PeakFooting.Planks, 0.9f, new(119.8f, 24.04f, 101.5f), new(119.8f, 24.04f, 95f)),
         new(Homes, PeakFooting.Rock, 1.6f, new(72.5f, 24f, 93.2f), new(114f, 24f, 93.4f)),
         new(Homes, PeakFooting.Planks, 1.5f, new(113.2f, 24.04f, 93.4f), new(122.8f, 24.04f, 93.4f)),
-        new(Homes, PeakFooting.Rock, 1.6f, new(122f, 24f, 93.4f), new(132.4f, 24f, 93.2f)),
+        new(Homes, PeakFooting.Rock, 1.6f, new(122f, 24f, 93.4f), new(131.2f, 24f, 93.2f)),
         new(Long, PeakFooting.Stair, 0.9f, new(88.6f, 12.04f, 88.4f), new(72.4f, 24.04f, 88.6f)),
         new(Long, PeakFooting.Planks, 1.2f, new(72.6f, 24.04f, 88.8f), new(70.4f, 24.04f, 89f), new(71.6f, 24.04f, 92f), new(73.4f, 24.04f, 93.2f)),
         new(Row, PeakFooting.Stair, 0.9f, new(132f, 24.04f, 93.2f), new(143.4f, 17f, 94f)),
@@ -56,9 +56,10 @@ public static class PeakWays
         new(Spur, PeakFooting.Planks, 1.1f, new(170.4f, 4.04f, 91f), new(167f, 4.04f, 91.6f)),
         new(Nether, PeakFooting.Stair, 0.9f, new(83.3f, 12.04f, 90.3f), new(76.2f, 7f, 91.6f)),
         new(Nether, PeakFooting.Planks, 0.95f, new(76.4f, 7f, 91.6f), new(56.6f, 7f, 92f)),
-        new("the west gallery", PeakFooting.Planks, 0.9f, new(59f, 14.03f, 99.4f), new(56.6f, 14.03f, 95.8f), new(44.4f, 14.03f, 95.2f)),
+        new("the west gallery", PeakFooting.Planks, 0.9f, new(58.4f, 14.03f, 102.6f), new(59f, 14.03f, 99.4f), new(56.6f, 14.03f, 95.8f), new(44.4f, 14.03f, 95.2f)),
         new("the kite bridge", PeakFooting.Planks, 0.8f, new(97.4f, 12.04f, 79.4f), new(97.4f, 12.04f, 77.4f)),
-        new("the kite bridge", PeakFooting.Stair, 0.75f, new(97.4f, 12.04f, 77.4f), new(98.8f, 17.02f, 67f)),
+        new("the kite bridge", PeakFooting.Stair, 0.75f, new(97.4f, 12.04f, 77.4f), new(98.6f, 17.05f, 69.2f)),
+        new("the kite bridge", PeakFooting.Planks, 0.75f, new(98.6f, 17.05f, 69.4f), new(98.9f, 17.05f, 66.6f)),
         new("the reader's bridge", PeakFooting.Bridge, 0.7f, new(70.6f, 24.04f, 88.4f), new(62.4f, 27.02f, 73.6f)),
     };
 

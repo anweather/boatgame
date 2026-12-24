@@ -3,7 +3,7 @@ import { linked, program, told, within } from './gl.js';
 import * as shaders from './shaders.js';
 import { Inside } from './manners.js';
 
-const Unpacked = 4095, Hidden = 255, Most = 220, Hard = 128;
+const Unpacked = 4095, Hidden = 255, Most = 220, Hard = 128, Burning = 9;
 export const Neck = 21, Head = 22, Hips = 1, Waist = 10, SeatHigh = 0.42, Stride = 1.01, RunStride = 1.85;
 const LeansBy = 0.13;
 const soft = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -305,7 +305,10 @@ export function faceOf(l, b, grain) {
 export class Crowd {
   constructor(gl, folk, programs) {
     Object.assign(this, { gl, folk, bones: new Float32Array(Most * folk.bones * 12), rows: new Map(), count: 0, said: new Float32Array(Most * 8) });
-    this.programs = programs ?? { person: linked(gl, program(gl, shaders.person)), shade: linked(gl, program(gl, shaders.personShade)), foot: linked(gl, program(gl, shaders.foot)) };
+    this.programs = programs ?? { person: linked(gl, program(gl, shaders.person)), shade: linked(gl, program(gl, shaders.personShade)), foot: linked(gl, program(gl, shaders.foot)), burns: () => linked(gl, program(gl, shaders.personBurning)) };
+    const burns = folk.builds.some((b) => b.painted.some((p) => p[3] === Burning));
+    if (burns && this.programs.burns) this.programs.burning ??= this.programs.burns();
+    this.person = burns && this.programs.burning ? 'burning' : 'person';
     this.picture = this.sheet(folk.bones * 3, Most, gl.RGBA32F, gl.FLOAT);
     this.wide = Math.max(...folk.builds.map((b) => b.painted.length));
     this.colours = this.sheet(this.wide, Most, gl.RGBA8, gl.UNSIGNED_BYTE);
@@ -429,7 +432,7 @@ export class Crowd {
   }
 
   draw(kind, all, chosen, told_, level) {
-    const gl = this.gl, s = this.programs[kind], by = new Map();
+    const gl = this.gl, s = this.programs[kind === 'person' ? this.person : kind], by = new Map();
     for (const o of this.shown ?? []) {
       if (!chosen(o)) continue;
       const key = o.f.build * 3 + (level ?? o.level);

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Peak by Ear</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<div id="sky" aria-hidden="true"><i id="cloud"></i></div>
+<main id="ask">
+<h1>The Peak by Ear</h1>
+<p>Put on headphones and shut your eyes.</p>
+<button id="up">Start with the way up</button>
+<button id="stand">Stand on the plank street</button>
+<p id="trouble" role="alert"></p>
+</main>
+<main id="there" hidden>
+<div id="hand" aria-hidden="true"></div>
+<h2 id="name" aria-live="polite"></h2>
+<p id="when"></p>
+<p id="how">Slide a finger left or right to turn the hour. Slide up or down to stand somewhere else.</p>
+<label id="dial"><span>The hour</span><input id="hour" type="range" min="0" max="24" step="0.05"></label>
+<nav id="places" aria-label="Where to stand"></nav>
+<div id="more"><button id="day" aria-pressed="false">Let a day go by</button><button id="step">Take a step</button><button id="quiet" aria-pressed="false">Quiet</button></div>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

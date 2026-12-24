@@ -41,9 +41,9 @@ public static class Peak
         var packs = Enumerable.Range(0, 4).Select(_ => new RockPacked()).ToArray();
         float coarse = CellOf(0) * GorgeSkin.Cells;
         var keys = new List<int[]>();
-        for (int x = Mathf.FloorToInt(-60f / coarse); x <= Mathf.FloorToInt(330f / coarse); x++)
+        for (int x = Mathf.FloorToInt(-60f / coarse); x <= Mathf.FloorToInt(270f / coarse); x++)
             for (int y = Mathf.FloorToInt(-820f / coarse); y <= Mathf.FloorToInt(360f / coarse); y++)
-                for (int z = Mathf.FloorToInt(30f / coarse); z <= Mathf.FloorToInt(300f / coarse); z++) keys.Add(new[] { x, y, z });
+                for (int z = Mathf.FloorToInt(30f / coarse); z <= Mathf.FloorToInt(190f / coarse); z++) keys.Add(new[] { x, y, z });
         for (int level = 0; level < 4; level++)
         {
             float cell = CellOf(level), size = cell * GorgeSkin.Cells;
