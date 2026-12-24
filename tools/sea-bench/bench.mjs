@@ -49,7 +49,7 @@ function compiledAlone(t, keyword) {
   const fresh = (file, since) => existsSync(file) && statSync(file).mtimeMs > since;
   if (fresh(stamp, Math.max(skySince, landSince, sinceOf([seaShaders])))) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
-  const reflects = fresh(skyStamp, skySince) ? JSON.parse(readFileSync(skyStamp, 'utf8')) : compileSky(t, out, { defines: [...(keyword ? keyword.split('+') : []), ...(stormSea ? ['SKY_STORM'] : []), ...(lowHaze ? ['LOW_HAZE'] : [])], more: [['shadow', 'CloudPass.shader', 2], ['disc', 'CloudPass.shader', 10], ['grade', 'StormGrade.shader', 0]] });
+  const reflects = fresh(skyStamp, skySince) ? JSON.parse(readFileSync(skyStamp, 'utf8')) : compileSky(t, out, { defines: [...(keyword ? keyword.split('+') : []), ...(stormSea ? ['SKY_STORM'] : [])], more: [['shadow', 'CloudPass.shader', 2], ['disc', 'CloudPass.shader', 10], ['grade', 'StormGrade.shader', 0]] });
   writeFileSync(skyStamp, JSON.stringify(reflects));
   const dxc = (src, stage, entry, name, more) => seaDxc(t, out, src, stage, entry, name, more);
   const reflect = (name) => JSON.parse(run(t.cross, [join(out, name), '--reflect'], t.env));

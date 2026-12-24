@@ -1,0 +1,17 @@
+{
+  "lights": { "early": 6.7, "noon": 12, "evening": 17.1 },
+  "airs": { "clear": "humidity=0.35,wind=2", "hazy": "humidity=0.8,wind=2" },
+  "views": {
+    "peak-25": { "peak": { "km": 25, "from": 200, "pitch": 3.5 }, "fov": 30 },
+    "peak-50": { "peak": { "km": 50, "from": 200, "pitch": 2 }, "fov": 20 },
+    "peak-90": { "peak": { "km": 90, "from": 200, "pitch": 0.9 }, "fov": 10 },
+    "hill-12": { "hill": { "eye": "great-sea25-200", "km": 12, "pitch": 2 }, "fov": 34 },
+    "hill-25": { "hill": { "eye": "great-sea25-200", "km": 25, "pitch": 1.2 }, "fov": 26 },
+    "door-5": { "door": 5, "pitch": 1, "fov": 26 },
+    "door-10": { "door": 10, "pitch": 0.6, "fov": 16 },
+    "door-20": { "door": 20, "pitch": 0.3, "fov": 10 },
+    "home-4": { "home": 4, "pitch": 1.2, "fov": 30 },
+    "home-8": { "home": 8, "pitch": 0.7, "fov": 18 },
+    "city-out": { "peak": { "eye": [104, 16, 94], "at": [80, 13.5, 40] }, "fov": 62 }
+  }
+}
