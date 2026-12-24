@@ -86,7 +86,7 @@ public class CloudFeature : ScriptableRendererFeature
         ForwardId = Shader.PropertyToID("_CloudViewForward"), TanId = Shader.PropertyToID("_CloudViewTan"),
         PrevRightId = Shader.PropertyToID("_PrevViewRight"), PrevUpId = Shader.PropertyToID("_PrevViewUp"),
         PrevForwardId = Shader.PropertyToID("_PrevViewForward"), PrevTanId = Shader.PropertyToID("_PrevViewTan"),
-        StepScaleId = Shader.PropertyToID("_CloudStepScale"), StepsMostId = Shader.PropertyToID("_CloudStepsMost"),
+        StepScaleId = Shader.PropertyToID("_CloudStepScale"), StepsMostId = Shader.PropertyToID("_CloudStepsMost"), StepsGrowId = Shader.PropertyToID("_CloudStepsGrow"), StartsEvenId = Shader.PropertyToID("_CloudStartsEven"),
         RaysId = Shader.PropertyToID("_CloudRaysTex"), RaysTracedId = Shader.PropertyToID("_CloudRaysTraced"),
         HazeLineId = Shader.PropertyToID("_HazeLine"),
         RaysHistoryId = Shader.PropertyToID("_CloudRaysHistory"), RaysBlendId = Shader.PropertyToID("_CloudRaysBlend"), MovedId = Shader.PropertyToID("_CloudMoved"), FreshSoftId = Shader.PropertyToID("_CloudFreshSoft");
@@ -167,7 +167,7 @@ public class CloudFeature : ScriptableRendererFeature
             public View view, before;
             public float frame;
             public Vector4 sparse, texel;
-            public float stepScale, stepsMost;
+            public CloudsLight.Steps steps;
         }
 
         class ResolveData
@@ -243,8 +243,7 @@ public class CloudFeature : ScriptableRendererFeature
                     data.before = before;
                     data.frame = (GameClock.Frame + t) % 1024;
                     data.sparse = sparse;
-                    data.stepScale = light ? CloudsLight.StepScale : 1f;
-                    data.stepsMost = light ? CloudsLight.StepsMost : 0f;
+                    data.steps = CloudsLight.Taken(light, together);
                     data.texel = new Vector4(1f / w, 1f / h, w, h);
                     builder.SetRenderAttachment(traced, 0, AccessFlags.Write);
                     builder.SetRenderAttachment(raysTraced, 1, AccessFlags.Write);
@@ -260,8 +259,10 @@ public class CloudFeature : ScriptableRendererFeature
                         ctx.cmd.SetGlobalVector(PrevForwardId, d.before.forward);
                         ctx.cmd.SetGlobalVector(PrevTanId, d.before.tan);
                         ctx.cmd.SetGlobalFloat(FrameId, d.frame);
-                        ctx.cmd.SetGlobalFloat(StepScaleId, d.stepScale);
-                        ctx.cmd.SetGlobalFloat(StepsMostId, d.stepsMost);
+                        ctx.cmd.SetGlobalFloat(StepScaleId, d.steps.scale);
+                        ctx.cmd.SetGlobalFloat(StepsMostId, d.steps.most);
+                        ctx.cmd.SetGlobalVector(StepsGrowId, new Vector4(d.steps.first, d.steps.grows, 0f, 0f));
+                        ctx.cmd.SetGlobalFloat(StartsEvenId, d.steps.even);
                         ctx.cmd.SetGlobalVector(SparseId, d.sparse);
                         ctx.cmd.SetGlobalVector(TexelId, d.texel);
                         if (d.everyMix) Parts.LowSunRays(ctx.cmd, d.material, true);
@@ -361,6 +362,7 @@ public class CloudFeature : ScriptableRendererFeature
                 {
                     ctx.cmd.SetGlobalFloat(StepScaleId, 1f);
                     ctx.cmd.SetGlobalFloat(StepsMostId, 0f);
+                    ctx.cmd.SetGlobalVector(StepsGrowId, new Vector4(CloudsLight.Full.first, CloudsLight.Full.grows, 0f, 0f));
                     ctx.cmd.SetGlobalVector(HazeLineId, d.line);
                     if (d.everyMix && d.together) Parts.Unseen(ctx.cmd, d.material, LinePass);
                     Parts.Draw(ctx.cmd, d.material, d.together ? LineTogether : LinePass, null, false, d.flash, d.everyMix);

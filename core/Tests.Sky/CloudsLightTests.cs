@@ -84,4 +84,23 @@ public class CloudsLightTests
             CloudsLight.TogetherFor = was;
         }
     }
+
+    [Test]
+    public void TheLongerStepsAreTheNewMarchsAloneAndTheSwitchPutsTheShorterOnesBack()
+    {
+        float was = CloudsLight.StepsAsked;
+        try
+        {
+            CloudsLight.StepsAsked = CloudsLight.Few.most;
+            Assert.That(CloudsLight.Taken(true, true), Is.EqualTo(CloudsLight.Few));
+            Assert.That(CloudsLight.Taken(true, false), Is.EqualTo(CloudsLight.Many), "a step at a time is as it was");
+            Assert.That(CloudsLight.Taken(false, true), Is.EqualTo(CloudsLight.Full));
+            CloudsLight.StepsAsked = CloudsLight.Many.most;
+            Assert.That(CloudsLight.Taken(true, true), Is.EqualTo(CloudsLight.Many));
+        }
+        finally
+        {
+            CloudsLight.StepsAsked = was;
+        }
+    }
 }

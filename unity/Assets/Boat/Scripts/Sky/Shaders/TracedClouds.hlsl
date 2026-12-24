@@ -7,6 +7,7 @@
 #include "CloudsTogether.hlsl"
 #define MARCHED CloudsTogether
 #define RAINED RainTogether
+float _CloudStartsEven;
 #else
 #define MARCHED Clouds
 #define RAINED Rain
@@ -20,6 +21,14 @@ struct Traced
 
 static const float CloudsUnderTheHorizon = 0.02;
 
+float EvenlyScattered(float2 block)
+{
+    uint2 at = (uint2)block, four = at >> 1u;
+    uint turned = (uint)(Scattered(four) * 65536.0), slot = ((at.x & 1u) + 2u * (at.y & 1u)) ^ (turned & 3u);
+    slot = (turned & 4u) != 0u && slot != 0u ? 4u - slot : slot;
+    return (slot + Scattered(block + 8192.0)) * 0.25;
+}
+
 Traced Trace(Varyings i)
 {
     Traced o;
@@ -27,6 +36,10 @@ Traced Trace(Varyings i)
     float2 whole;
     float jitter;
     float3 d = TracedRay(i.uv, whole, jitter);
+#ifdef CLOUDS_TOGETHER
+    float turns = _CloudSparse.z * _CloudSparse.z, visit = floor(_CloudFrame / turns);
+    jitter = _CloudStartsEven > 0.0 ? frac(EvenlyScattered(floor(i.uv * TracedSize())) + visit * JitterStep + (_CloudFrame - visit * turns) / turns) : jitter;
+#endif
     o.clouds = float4(0.0, 0.0, 0.0, 1.0);
     o.rays = float2(1.0, CloudSeenNowhere * 0.001);
     bool below = UnderTheHorizon(d + float3(0.0, CloudsUnderTheHorizon, 0.0));

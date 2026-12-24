@@ -82,6 +82,7 @@ public static class CommandLine
         new("-cloud-rim", "sky", "on (D65); -not cloud-rim: no rim on the clouds' thin edges toward a low sun beyond what the light gives (a number after it: the strength)"),
         new("-cloud-sea", "sky", "on (D65); -not cloud-sea: no cloud drawn below the horizon, even from above the clouds (a number after it: the strength)"),
         new("-clouds-light", "sky", "off but at the menu's low detail and, at its middle one, on a weak graphics card (CloudsChoice): the clouds traced in full"),
+        new("-clouds-steps", "sky", "28: the light clouds' longer steps (56 after it: the shorter ones, up to 56 a ray)"),
         new("-clouds-together", "sky", "unset: the light clouds asked for several places of a ray at once, the full ones a step at a time (0 after it: neither; 2: both)"),
         new("-day-minutes", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-deck-voice", "boats", "on (D66); -not deck-voice: a voice gone at 26 m everywhere"),

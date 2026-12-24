@@ -8,13 +8,14 @@
 
 #include "HeapsTogether.hlsl"
 
+float2 _CloudStepsGrow;
 static const int TurnsMost = 48, Ahead = 12, RoofsEvery = 3;
-static const float AheadStride = 425.0, SeenTo = 60000.0, LongStepMost = 250.0, LongStepFar = 0.011, FarSteps = 12.0, SecondLitAt = 0.7, StepsGrow = 0.07, StepsGrowMost = 2.5, FlashThinner = 0.6;
+static const float AheadStride = 425.0, SeenTo = 60000.0, LongStepMost = 250.0, LongStepFar = 0.011, FarSteps = 12.0, SecondLitAt = 0.7, EmptyLookCosts = 1.0, ClosesFrom = 0.2, StepsGrowMost = 4.0, LongStepScaled = 0.7, FlashThinner = 0.6;
 static const float LightLong[Sunward] = { 60.0, 114.0, 217.0, 411.0, 782.0, 1486.0 }, LightGone[Sunward] = { 60.0, 174.0, 391.0, 802.0, 1584.0, 3070.0 };
 
 float LongStep(float t, float scale)
 {
-    return min(StepAt(t, scale) * FluffStride, max(LongStepMost, t * LongStepFar));
+    return min(StepAt(t, scale) * FluffStride, max(LongStepMost, t * LongStepFar) * max(scale * LongStepScaled, 1.0));
 }
 
 float ClearAhead(float3 o, float3 d, float3 camera, float t)
@@ -187,7 +188,7 @@ float4 CloudsTogether(float3 d, float3 sun, float2 pixel, float jitter, float3 b
         float ds[4], from[4], reached = t;
         EACH_STEP
         {
-            ds[k] = melted ? (lastly - max(start, SeenTo)) / FarSteps : longSteps ? LongStep(t, scale) : StepAt(t, scale) * min(1.0 + StepsGrow * (within + k), StepsGrowMost);
+            ds[k] = melted ? (lastly - max(start, SeenTo)) / FarSteps : longSteps ? LongStep(t, scale) : StepAt(t, scale) * min(_CloudStepsGrow.x + _CloudStepsGrow.y * (within + k), StepsGrowMost);
             from[k] = reached;
             s.t[k] = reached + ds[k] * jitter;
             s.p[k] = AlongRay(o, d, camera, s.t[k]);
@@ -210,7 +211,6 @@ float4 CloudsTogether(float3 d, float3 sun, float2 pixel, float jitter, float3 b
             within = 0.0;
             continue;
         }
-        looked += 4.0;
         within += 4.0;
         t = reached;
         going = melted ? 3 : beside > 0.5 ? 2 : 0;
@@ -230,6 +230,7 @@ float4 CloudsTogether(float3 d, float3 sun, float2 pixel, float jitter, float3 b
             which.y = share[k] > 0.0 && gone < SecondLitAt * all ? k : which.y;
             gone += share[k];
         }
+        looked += all >= r.least ? 4.0 : EmptyLookCosts;
         [branch] if (all > 0.0)
         {
             float3 seen[2], rim[2];
@@ -266,10 +267,10 @@ float4 CloudsTogether(float3 d, float3 sun, float2 pixel, float jitter, float3 b
         }
         [branch] if (looked >= looksMost)
         {
-            float whole = going == 2 && g.weight > 0.0 ? 1.0 / max(1.0 - g.transmit, 1e-4) : 1.0;
+            float left = going == 2 && g.weight > 0.0 ? g.transmit * smoothstep(ClosesFrom, 1.0, g.transmit) : g.transmit, whole = (1.0 - left) / max(1.0 - g.transmit, 1e-4);
             g.light *= whole;
             g.rim *= whole;
-            g.transmit = going == 2 && g.weight > 0.0 ? 0.0 : g.transmit;
+            g.transmit = left;
             break;
         }
     }
