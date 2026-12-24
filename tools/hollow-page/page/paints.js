@@ -75,13 +75,13 @@ vec3 mist(vec3 at) {
   vec3 way = at - eye, sum = vec3(0.0);
   float far = length(way), most = min(far, 230.0);
   way *= most / far;
-  float off = 0.3 + 0.4 * fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
-  for (int i = 0; i < 8; i++) {
-    vec3 p = (eye + way * ((float(i) + off) / 8.0) - airFrom) / airSize;
+  float off = 0.38 + 0.24 * hash(gl_FragCoord.xy);
+  for (int i = 0; i < 10; i++) {
+    vec3 p = (eye + way * ((float(i) + off) / 10.0) - airFrom) / airSize;
     vec4 s = textureLod(airSpot, p, 0.0);
     sum += textureLod(airLamp, p, 0.0).rgb * dims + sunTint * 0.6 * (s.x * momentOf[0] + s.y * momentOf[1] + s.z * momentOf[2] + s.w * momentOf[3]);
   }
-  return sum * (most / 8.0 * misty);
+  return sum * (most / 10.0 * misty);
 }
 vec3 aired(vec3 c, vec3 at) {
   float far = distance(at, eye);
@@ -156,7 +156,7 @@ vec3 flagged(vec2 k, out float stone, float seen_) {
   }
   float rim = smoothstep(0.015, 0.075, two - one);
   stone = hash(who + 2.0);
-  return vec3(mix(0.86, mix(0.42, 0.74 + 0.42 * stone, rim), seen_), (rim * 0.02 + stone * 0.009) * seen_, rim);
+  return vec3(mix(0.86, mix(0.55, 0.7 + 0.42 * stone, rim), seen_), (rim * 0.02 + stone * 0.009) * seen_, rim);
 }
 void main() {
   if (at.y < under) discard;
@@ -173,30 +173,33 @@ void main() {
   float across = dot(at, side), up = at.y;
   if (kind == 0 || kind == 1) {
     vec3 p = at;
-    float share = kind == 1 ? 1.0 : more.w, big = noise3(p * 0.23), mid = noise3(p * 0.9 + 7.0), small = noise3(p * 3.7), fine = near > 0.0 ? noise3(p * 14.0) : 0.5;
-    float torn = share < 0.5 ? smoothstep(0.32, 0.68, share * 2.0 + (mid - 0.5) * 0.9 + (small - 0.5) * 0.4) : 1.0, paved = smoothstep(0.35, 0.65, share * 2.0 - 1.0 + (small - 0.5) * 0.3);
+    float share = kind == 1 ? 1.0 : more.w, big = noise3(p * 0.23), mid = noise3(p * 0.9 + 7.0), small = noise3(p * 3.7), fine = near > 0.0 ? noise3(p * 14.0) : 0.5, grit = close > 0.0 ? noise3(p * 47.0) : 0.5;
+    float torn = share < 0.5 ? smoothstep(0.12, 0.88, share * 2.0 + (noise3(vec3(p.x * 0.55, up * 0.07, p.z * 0.55) + 40.0) - 0.5) * 0.9) : 1.0, paved = smoothstep(0.35, 0.65, share * 2.0 - 1.0 + (small - 0.5) * 0.3);
     if (kind == 1) paved = 0.0;
     float bed = noise(vec2(up * 2.3 + 1.6 * mid, (p.x + p.z) * 0.07)), crack = smoothstep(0.05, 0.0, abs(noise3(p * vec3(0.7, 1.5, 0.7) + 3.0) - 0.5)) * (0.4 + 0.6 * mid);
     vec3 dark = c * mix(0.5, 1.4, big * 0.4 + mid * 0.35 + bed * 0.25) * (0.72 + 0.56 * small) * (1.0 - 0.6 * crack);
     dark = mix(dark, dark * vec3(1.25, 0.94, 0.68), smoothstep(0.55, 0.8, noise3(p * 0.4 + 11.0)) * 0.7);
+    dark *= mix(1.0, (0.55 + 0.6 * fine) * (0.7 + 0.6 * grit), 0.85 * near);
     float wet = mix(0.25, 0.9, smoothstep(0.42, 0.7, noise3(p * vec3(0.5, 0.16, 0.5) + 23.0)));
     dark *= mix(1.0, 0.68, wet);
-    float darkHigh = (big * 0.6 + mid * 0.24 + small * 0.08 + bed * 0.13 - crack * 0.08 + fine * 0.014 * near) * (0.3 + 0.7 * clamp(1.0 - far / 170.0, 0.0, 1.0));
+    float darkHigh = (big * 0.6 + mid * 0.24 + small * 0.08 + bed * 0.13 - crack * 0.08 + (fine * 0.05 + grit * 0.012 * close) * near) * (0.3 + 0.7 * clamp(1.0 - far / 170.0, 0.0, 1.0));
     float steep = 1.0 - smoothstep(0.35, 0.8, abs(n.y)), runs = noise3(vec3(p.x * 0.8 + mid, up * 0.13, p.z * 0.8)), folds = noise3(vec3(p.x * 2.3 + mid, up * 0.24 + 9.0, p.z * 2.3)), steps_ = sin(up * 13.0 + 6.0 * mid + 3.0 * folds) * 0.5 + 0.5, pan = noise(p.xz * 0.8), ridge = 1.0 - abs(noise(p.xz * 2.3 + pan) * 2.0 - 1.0);
     vec3 cream = kind == 1 ? c : vec3(0.52, 0.5, 0.455);
     cream *= mix(0.72, 1.12, mix(pan * 0.5 + mid * 0.5, runs * 0.6 + folds * 0.4, steep)) * (0.86 + 0.28 * small);
     cream = mix(cream, cream * vec3(0.84, 0.6, 0.36), smoothstep(0.48, 0.85, mix(noise(p.xz * 0.35 + 5.0), noise3(vec3(p.x * 0.5, up * 0.08 + 3.0, p.z * 0.5)), steep)) * 0.7);
-    cream = mix(cream, cream * vec3(0.4, 0.4, 0.4), smoothstep(0.5, 0.8, noise3(p * vec3(0.3, 0.12, 0.3) + 31.0)) * 0.75);
+    cream = mix(cream, cream * vec3(0.5, 0.49, 0.47), smoothstep(0.4, 0.9, noise3(p * vec3(0.3, 0.07, 0.3) + 31.0)) * 0.7);
+    cream *= mix(1.0, 0.72 + 0.36 * fine + 0.2 * grit, 0.7 * near);
+    cream *= mix(1.0, 0.62, smoothstep(20.0, 60.0, up));
     cream *= mix(1.0, 0.8 + 0.2 * steps_, steep * clamp(1.0 - far / 30.0, 0.0, 1.0));
-    float creamHigh = mix(mid * 0.05 + ridge * ridge * ridge * 0.008 + small * 0.012, runs * 0.3 + folds * 0.09 + mid * 0.16 + steps_ * 0.006 * near, steep) + fine * 0.005 * near, creamSmooth = 0.4 + 0.45 * folds * steep + 0.3 * smoothstep(0.5, 0.75, pan) * (1.0 - steep);
+    float creamHigh = mix(mid * 0.05 + ridge * ridge * ridge * 0.008 + small * 0.012, runs * 0.3 + folds * 0.09 + mid * 0.16 + steps_ * 0.006 * near, steep) + (fine * 0.012 + grit * 0.003 * close) * near, creamSmooth = 0.4 + 0.45 * folds * steep + 0.3 * smoothstep(0.5, 0.75, pan) * (1.0 - steep);
     c = mix(dark, cream, torn);
-    if (at.z < -138.0 && up > -0.2) c = mix(c * 0.8, vec3(0.1, 0.19, 0.05) * (0.6 + 0.8 * small), smoothstep(0.35, 0.62, mid * 0.6 + big * 0.4 + 0.22 * n.y - 0.02) * smoothstep(-0.2, 1.5, up));
+    if (at.z < -138.0 && up > -0.2) c = mix(c * 0.8, vec3(0.09, 0.17, 0.045) * (0.45 + 0.7 * small + 0.5 * fine), smoothstep(0.42, 0.52, mid * 0.45 + big * 0.35 + small * 0.2 + 0.2 * n.y - 0.02) * smoothstep(-0.2, 1.5, up));
     h = mix(darkHigh, creamHigh, torn);
     smooth_ = mix(wet, creamSmooth, torn);
     if (paved > 0.0) {
       float r;
-      vec3 f = flagged(p.xz / 0.52, r, clamp(1.0 - far / 60.0, 0.0, 1.0));
-      c = mix(c, vec3(0.37, 0.355, 0.33) * f.x * (0.75 + 0.5 * small), paved);
+      vec3 f = flagged(p.xz / 0.52 + 0.7 * vec2(noise(p.xz * 0.7), noise(p.xz * 0.7 + 8.0)) + 0.12 * vec2(small, mid), r, clamp(1.0 - far / 60.0, 0.0, 1.0));
+      c = mix(c, vec3(0.37, 0.355, 0.33) * f.x * (0.6 + 0.4 * small + 0.4 * noise(p.xz * 0.45)) * (0.8 + 0.4 * fine), paved);
       h = mix(h, f.y + small * 0.006, paved);
       smooth_ = mix(smooth_, 0.25 + 0.5 * noise(p.xz * 0.5), paved);
     }
@@ -248,7 +251,8 @@ void main() {
   if (kind == 5) light += sunTint * direct * (max(face, 0.0) + 0.42 * max(-dot(n, sunWay), 0.0) + 0.1);
   else light += sunTint * direct * max(face, 0.0);
   float outdoors = 1.0 - smoothstep(-152.0, -134.0, at.z);
-  if (outdoors > 0.0) light += outdoors * coveDay * vec3(1.0, 0.96, 0.86) * (max(dot(b, normalize(vec3(0.35, 0.8, -0.45))), 0.0) * 0.7 + 0.55) * (0.35 + 0.65 * more.x);
+  if (outdoors > 0.0) light += outdoors * coveDay * vec3(1.0, 0.96, 0.86) * (max(dot(b, normalize(vec3(0.35, 0.8, -0.45))), 0.0) * 0.7 + 0.55) * (0.1 + 4.2 * min(more.y, 0.45));
+  if (at.y > 64.0) light += skyTint * 0.2 * pow((at.y - 64.0) / 86.0, 2.0) * more.x;
   vec3 lit = c * light;
   float tight = exp2(3.0 + 6.0 * smooth_), away = pow(1.0 - max(dot(b, v), 0.0), 4.0), glint = smooth_ * smooth_ * (0.05 + 0.6 * away) * (tight + 8.0) * 0.045;
   if (kind < 2) glint *= smoothstep(0.35, 0.8, noise3(at * 4.3)) * (0.06 + 0.94 * clamp(1.0 - far / 45.0, 0.0, 1.0));
@@ -433,12 +437,12 @@ void main() {
   vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y));
   vec2 uv = gl_FragCoord.xy / screen + n.xz * vec2(0.55, 1.1) / (1.0 + far * 0.012);
   vec3 m = texture(mirror, clamp(uv, 0.002, 0.998)).rgb;
-  float facing = clamp(-ray.y, 0.0, 1.0), much = 0.2 + 0.8 * pow(1.0 - facing, 3.0);
+  float facing = clamp(-ray.y, 0.0, 1.0), much = 0.36 + 0.64 * pow(1.0 - facing, 3.0);
   vec3 body = vec3(0.0008, 0.0016, 0.0017);
   float direct = inBeam(at);
   body += sunTint * direct * vec3(0.016, 0.052, 0.044);
   float outside = 1.0 - smoothstep(-152.0, -136.0, at.z);
-  body = mix(body, vec3(0.015, 0.16, 0.1) * coveDay, outside);
+  body = mix(body, vec3(0.004, 0.05, 0.034) * coveDay, outside);
   body += vec3(0.01, 0.12, 0.07) * coveDay * 0.5 * (1.0 - smoothstep(-140.0, -112.0, at.z)) * step(90.0, at.x) * (1.0 - outside);
   vec3 c = mix(body, m, much);
   vec3 flipped = reflect(ray, n);
@@ -600,7 +604,7 @@ out vec4 colour;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec3 filmed(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 void main() {
-  float mean = exp2(texelFetch(measure, ivec2(0), 0).r), open_ = clamp(0.115 / (mean + 0.024), 0.3, 3.2) * opens;
+  float mean = exp2(texelFetch(measure, ivec2(0), 0).r), open_ = clamp(0.125 / (mean + 0.022), 0.3, 3.6) * opens;
   vec3 c = mix(texture(picture, uv).rgb, texture(bloom, uv).rgb, 0.085) * open_;
   float m = max(c.r, max(c.g, c.b));
   c = mix(c, vec3(dot(c, vec3(0.35, 0.5, 0.15))), smoothstep(1.2, 9.0, m) * 0.55);

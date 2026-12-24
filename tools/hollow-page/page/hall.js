@@ -317,13 +317,13 @@ export class Hall {
     this.day = day;
     this.skyTint = [0.55 + 0.5 * red, 0.75, 1.05 - 0.4 * red].map((v) => v * (0.005 + day * 1.5));
     this.skySeen = [0.34 + 0.5 * red, 0.55, 0.95 - 0.3 * red].map((v) => v * (0.006 + day * 2.4));
-    this.coveDay = 0.008 + day * 0.62;
+    this.coveDay = 0.01 + day * 1.8;
     this.sunTint = [8.4, 7.4, 5.8];
     this.at = [0, 1, 2].map((k) => (k === 1 ? 3 : f.mouth[k] - (this.sunWay[k] * (f.mouth[1] - 3)) / this.sunWay[1]));
   }
 
   common(eye, seen, under) {
-    return { eye, seen, under, clock: this.clock, dims: this.dims, sunWay: this.sunWay, sunTint: this.sunTint, skyTint: this.skyTint, mouth: this.town.facts.mouth, beam: [this.town.facts.mouthRadius, this.open, 0.0024, 0], coveDay: this.coveDay, misty: this.misty ?? 0.0012, hand: this.hands, handTint: this.tints, momentOf: this.moments, looks: this.looks, shade: this.shadow.t, shadeAt: this.shadeAt, ...this.air };
+    return { eye, seen, under, clock: this.clock, dims: this.dims, sunWay: this.sunWay, sunTint: this.sunTint, skyTint: this.skyTint, mouth: this.town.facts.mouth, beam: [this.town.facts.mouthRadius, this.open, 0.0024, 0], coveDay: this.coveDay, misty: this.misty ?? 0.0007, hand: this.hands, handTint: this.tints, momentOf: this.moments, looks: this.looks, shade: this.shadow.t, shadeAt: this.shadeAt, ...this.air };
   }
 
   shadows(things) {

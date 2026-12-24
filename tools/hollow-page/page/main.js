@@ -1,4 +1,4 @@
-// The page: one stands on the ledge in the dark, the lamps come slowly, and then one goes down and everywhere; the walk by keys and mouse or by two thumbs, ladders, the boats at the quays one may take, the day of ten minutes in which the Light has the middle three, and a small list of places to stand at once.
+// The page: one stands on the ledge in the dark, the lamps come slowly, and then one goes down and everywhere; the walk by keys and mouse or by two thumbs, ladders, a seat in one of the boats that are rowed over the lake (swim to it, or from the list; a jump leaves it), the day of ten minutes in which the Light has the middle three, and a small list of places to stand at once.
 import { Body, Eye, Ladder, Run, Solid, Walk } from './body.js';
 import { Hall, sent, solidOf } from './hall.js';
 import { Life } from './life.js';
@@ -67,7 +67,8 @@ export function goes(at, way) {
   solid.fills(at[0], at[2]);
   body.home = null;
   body.set(at[0], at[1] + 0.4, at[2]);
-  state.ladder = state.boat = null;
+  state.ladder = null;
+  state.boat = undefined;
   state.yaw = Math.atan2(way[0], way[2]);
   state.pitch = Math.asin(way[1] / Math.hypot(...way));
 }
@@ -88,6 +89,16 @@ function listed() {
     };
     $('places').append(b);
   }
+  const b = document.createElement('button');
+  b.textContent = 'In a boat on the lake';
+  b.onclick = () => {
+    state.boat = life.boats[0];
+    state.turned = undefined;
+    state.yaw = state.boat.own.yaw;
+    state.pitch = 0;
+    $('more').open = false;
+  };
+  $('places').append(b);
   $('hour').oninput = (e) => (state.at = Number(e.target.value));
   $('light').onclick = () => {
     state.at = secondsOf(12 - 24 / 60);
@@ -149,7 +160,10 @@ function walks(dt) {
   const k = state.keys, on = state.stick ? -state.stick[1] : (k.has('w') ? 1 : 0) - (k.has('s') ? 1 : 0), side = state.stick ? state.stick[0] : (k.has('d') ? 1 : 0) - (k.has('a') ? 1 : 0), much = Math.min(1, Math.hypot(on, side)), run = k.has('run') || (state.stick && Math.hypot(...state.stick) > 1.35);
   const s = Math.sin(state.yaw), c = Math.cos(state.yaw), pace = (run ? Run : Walk * 1.25) * dt, n = Math.hypot(on, side) || 1, dx = ((s * on + c * side) / n) * much * pace, dz = ((c * on - s * side) / n) * much * pace, leaps = k.has('leap');
   solid.fills(body.at[0], body.at[2]);
-  if (state.boat) return rows(dt, on, side, leaps);
+  if (state.boat) {
+    k.delete('leap');
+    return rides(leaps);
+  }
   if (much > 0) state.ladder ??= Ladder.met(hall.town.facts.ladders, body, dx, dz);
   if (state.ladder) {
     const l = state.ladder.ladder, up = [l.head[0] - l.foot[0], l.head[2] - l.foot[2]], faces = Math.sign(s * up[0] + c * up[1]) || 1;
@@ -159,12 +173,20 @@ function walks(dt) {
   body.step(dt, dx, dz, leaps);
   k.delete('leap');
   const b = life.boats.find((o) => Math.hypot(o.own.at[0] - body.at[0], o.own.at[2] - body.at[2]) < 1.7);
-  if (b && body.swims) state.boat = b;
+  if (b && body.swims && state.clock - (state.left ?? -9) > 3) state.boat = b;
   if (much > 0) step += Math.hypot(dx, dz);
 }
 
-function rows() {
-  state.boat = null;
+function rides(leaps) {
+  const { at, yaw } = state.boat.own, s = Math.sin(yaw), c = Math.cos(yaw);
+  body.at = [at[0] - s * 1.25, at[1] - 0.42, at[2] - c * 1.25];
+  Object.assign(body, { up: 0, stands: true, swims: false });
+  if (state.turned !== undefined) state.yaw += ((yaw - state.turned + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+  state.turned = yaw;
+  if (!leaps) return;
+  state.boat = state.turned = undefined;
+  state.left = state.clock;
+  body.at = [at[0] + c * 1.6, -1, at[2] - s * 1.6];
 }
 
 function turn(now) {
@@ -193,7 +215,8 @@ export function frame(dt, exact) {
   const alive = life.step(dt, { clock: state.clock, minutes, hour, spot: hall.at, eye, jump: exact || fresh });
   fresh = false;
   const share = Math.max(0, Math.min(1, (20.5 - Math.abs(minutes)) / 3));
-  hall.dims = 1 - 0.42 * share;
+  const asleep = Math.max(0, Math.min(1, hour > 12 ? (hour - 21.4) / 1.2 : (5.9 - hour) / 1.2));
+  hall.dims = (1 - 0.42 * share) * (1 - 0.45 * asleep);
   const list = alive.hands.map((h) => [Math.hypot(h[0] - eye[0], h[1] - eye[1], h[2] - eye[2]), h]).sort((a, b) => a[0] - b[0]).slice(0, 3).map((x) => x[1]);
   if (!state.held && state.walking) list.unshift([eye[0] + Math.cos(state.yaw) * 0.3 + Math.sin(state.yaw) * 0.25, eye[1] - 0.55, eye[2] - Math.sin(state.yaw) * 0.3 + Math.cos(state.yaw) * 0.25, 0.42 * (1 - 0.8 * share)]);
   hall.hands.fill(0);

@@ -19,28 +19,28 @@ export async function opened(size, hash = '#still') {
   return { page, said, close: async () => (await browser.close(), site.close()) };
 }
 
-const views = JSON.parse(readFileSync(join(here, 'views.json'), 'utf8')).views.filter((v) => !only || only.includes(v.name)), { page, said, close } = await opened([wide, high]);
-if (said.length) console.log(said.join('\n').slice(0, 3000));
-if (!(await page.evaluate(() => !!window.hollow))) {
+const views = JSON.parse(readFileSync(join(here, 'views.json'), 'utf8')).views.filter((v) => !only || only.some((o) => v.name === o || v.name.startsWith(`${o}-`)));
+
+async function taking(mine) {
+  const { page, said, close } = await opened([wide, high]);
+  if (!(await page.evaluate(() => !!window.hollow))) {
+    console.log(said.join('\n').slice(0, 3000));
+    await close();
+    process.exit(1);
+  }
+  for (const v of mine) {
+    const seen = await page.evaluate(async (v) => {
+      const { hall, state } = window.hollow, to = v.at.map((c, i) => c - v.eye[i]), far = Math.hypot(...to), { frame } = await import('./main.js');
+      Object.assign(state, { held: { eye: v.eye, way: to.map((c) => c / far), fov: v.fov ?? 62 }, hour: v.hour ?? 9, scale: 1, share: 1, clock: v.clock ?? 40 });
+      for (let i = 0; i < 2; i++) frame(0.0001, true);
+      return { ...hall.counted };
+    }, v).catch((e) => ({ failed: e.message }));
+    await page.screenshot({ path: join(folder, `${v.name}.png`), timeout: 90000 });
+    console.log(`${v.name}: ${JSON.stringify(seen)}`);
+  }
+  if (said.length) console.log(said.join('\n').slice(0, 3000));
   await close();
-  process.exit(1);
 }
-for (const v of views) {
-  const t = Date.now(), seen = await page.evaluate(async (v) => {
-    const { hall, state, solid } = window.hollow, to = v.at.map((c, i) => c - v.eye[i]), far = Math.hypot(...to), eye = [...v.eye];
-    if (v.on) {
-      solid.fills(eye[0], eye[2]);
-      eye[1] = Math.max(0, solid.over(eye[0], eye[2], v.on[0], v.on[1])) + v.eye[1];
-    }
-    Object.assign(state, { held: { eye, way: to.map((c) => c / far), fov: v.fov ?? 62 }, hour: v.hour ?? 9, scale: 1, share: 1 });
-    state.clock = v.clock ?? 40;
-    const { frame } = await import('./main.js');
-    for (let i = 0; i < 2; i++) frame(0.0001, true);
-    return { ...hall.counted, y: eye[1] };
-  }, v).catch((e) => ({ failed: e.message }));
-  await page.screenshot({ path: join(folder, `${v.name}.png`), timeout: 90000 });
-  console.log(`${v.name}: ${JSON.stringify(seen)}, ${Date.now() - t} ms`);
-}
-if (said.length) console.log(said.join('\n').slice(0, 3000));
-await close();
+
+await Promise.all([0, 1].map((k) => views.filter((_, i) => i % 2 === k)).filter((l) => l.length).map(taking));
 if (sheet) execFileSync('python3', ['-c', 'import sys\nfrom PIL import Image\nn=3;a=[Image.open(f).convert("RGB") for f in sys.argv[2:]];w=640;a=[i.resize((w,int(i.height*w/i.width))) for i in a];h=a[0].height\nc=Image.new("RGB",(w*n,h*((len(a)+n-1)//n)))\nfor k,i in enumerate(a): c.paste(i,(k%n*w,k//n*h))\nc.save(sys.argv[1],quality=86)', sheet, ...views.map((v) => join(folder, `${v.name}.png`))]);

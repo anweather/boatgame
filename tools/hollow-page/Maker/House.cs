@@ -31,7 +31,7 @@ public sealed class House
             switch (site.kind)
             {
                 case "hung": h.Hung(roof); break;
-                case "stilt": h.Stilt(); break;
+                case "on stilts": h.Stilt(); break;
                 case "smithy": h.Smithy(); break;
                 case "school": h.School(); break;
                 case "inn": h.Inn(); break;
@@ -135,8 +135,39 @@ public sealed class House
         });
     }
 
+    void Sides()
+    {
+        foreach (float q in new[] { -1f, 1f })
+        {
+            float x = q * (w + 0.09f), kind = s.Any(), z = d * 0.5f;
+            if (kind < 0.3f)
+            {
+                s.Pole("pole", new Vector3(x + q * 0.16f, 2.2f, 0.7f), new Vector3(x + q * 0.16f, 2.2f, d - 0.6f), 0.022f, 0.022f, 5);
+                for (float at = 0.9f; at < d - 1.4f; at += s.Any(0.7f, 1.3f)) s.Hung(Things.Dye(s), new Vector3(x + q * 0.16f, 2.19f, at), new Vector3(x + q * 0.16f, 2.19f, at + s.Any(0.45f, 0.8f)), s.Any(0.6f, 1.3f), 0.03f, 0f);
+            }
+            else if (kind < 0.55f)
+            {
+                for (int i = 0; i < 4; i++) s.Pole(s.Pick("pole", "plank", "grey plank"), new Vector3(x + q * 0.42f, 0f, z - 0.9f + i * 0.2f), new Vector3(x + q * 0.03f, s.Any(1.9f, 2.7f), z - 0.8f + i * 0.24f), 0.03f, 0.025f, 5);
+                Things.Net(s, new Vector3(x + q * 0.07f, 2.1f, z + 0.3f), new Vector3(x + q * 0.07f, 2.1f, d - 0.5f), 1.2f);
+            }
+            else if (kind < 0.8f)
+            {
+                s.Box("plank", x - 0.01f, 1.25f, z - 0.8f, x + q * 0.26f, 1.29f, z + 0.8f);
+                for (int i = 0; i < 6; i++) Things.Jar(s, x + q * 0.13f, 1.29f, z - 0.66f + i * 0.26f, s.Any(0.14f, 0.3f));
+                for (int i = 0; i < 9; i++) s.Turned(s.Pick("brown cap", "mushroom"), new Vector3(x + q * 0.1f, 1.95f - 0.1f * (i % 3), z - 0.6f + i * 0.15f), 6, (0.05f, 0f), (0.04f, 0.04f), (0.001f, 0.05f));
+            }
+            else
+            {
+                for (int r = 0; r < 4; r++)
+                    for (int i = 0; i < 9; i++) s.Pole("grey plank", new Vector3(x, 0.09f + r * 0.15f, z - 0.7f + i * 0.17f), new Vector3(x + q * s.Any(0.4f, 0.5f), 0.09f + r * 0.15f, z - 0.7f + i * 0.17f), 0.07f, 0.065f, 5);
+                s.Block("white", s.f.P(x, 1.55f, z), s.f.x * 0.02f, s.f.y * s.Any(0.4f, 0.6f), s.f.z * s.Any(0.8f, 1.3f), s.f.x);
+            }
+        }
+    }
+
     void ByTheDoor(bool lit = true)
     {
+        if (site.OnRock && site.kind != "school") Sides();
         float side = door > 0f ? -1f : 1f, x = door + side * 0.95f;
         if (lit)
         {
@@ -607,7 +638,7 @@ public sealed class House
             foreach (float z in new[] { -1.05f, d - 0.05f })
             {
                 float up = roof(s.f.P(x * 0.8f, 0f, z * 0.8f)) - site.at.y;
-                s.Pole("rope", new Vector3(x, -0.3f, z), new Vector3(x * 0.8f, up + 0.7f, z * 0.8f), 0.045f, 0.045f, 6);
+                s.Pole("rope", new Vector3(x, -0.3f, z), new Vector3(x * 0.8f, up + 0.7f, z * 0.8f), 0.075f, 0.075f, 7);
             }
         string look = s.Pick("straw", "plank", "grey plank");
         float t = 0.05f;
@@ -625,9 +656,9 @@ public sealed class House
         Things.Shelf(s, w - 0.14f, 1.1f, 1f, 0.9f, 270f, 2);
         s.Hung(Things.Dye(s), new Vector3(-w + 0.15f, 1.98f, d * 0.5f), new Vector3(-0.1f, 1.98f, d * 0.5f), 1.7f);
         s.Pole("pole", new Vector3(-w + 0.1f, 2f, d * 0.5f), new Vector3(w - 0.1f, 2f, d * 0.5f), 0.025f, 0.025f, 5);
-        Things.Hanging(s, w - 0.35f, 1.55f, -0.75f, 2.4f, 2.4f, 0.14f);
+        Things.Hanging(s, w - 0.35f, 2.2f, -0.75f, 2.8f, 2.4f, 0.14f);
         Things.Hanging(s, 0f, -1.1f, d * 0.4f, -0.1f, 2.6f, 0.2f);
-        s.Beam("pole", new Vector3(w - 0.35f, 2.4f, 0.05f), new Vector3(w - 0.35f, 2.42f, -0.8f), 0.04f, 0.05f);
-        s.Pole("pole", new Vector3(w - 0.35f, 0f, 0.05f), new Vector3(w - 0.35f, 2.45f, 0.05f), 0.035f, 0.03f, 5);
+        s.Beam("pole", new Vector3(w - 0.35f, 2.8f, 0.05f), new Vector3(w - 0.35f, 2.82f, -0.8f), 0.04f, 0.05f);
+        s.Pole("pole", new Vector3(w - 0.35f, 0f, 0.05f), new Vector3(w - 0.35f, 2.85f, 0.05f), 0.035f, 0.03f, 5);
     }
 }

@@ -163,6 +163,11 @@ public sealed class HollowSolid
             float low = Mathf.Lerp(-3.5f, 1.2f + 0.09f * Mathf.Max(0f, d - 9f), Eased((x - 146f + (z + 160f) * 0.35f) / 3f));
             open = Mathf.Max(open, Mathf.Min(cove, y - low));
         }
+        if (x > 100f && z < -72f)
+        {
+            float d = HollowPlan.Off(HollowPlan.Kerb.at, x, z, out float high);
+            open = Mathf.Min(open, Mathf.Max(d - HollowPlan.Kerb.wide * 0.5f - 0.35f, y - high));
+        }
         return -open;
     }
 

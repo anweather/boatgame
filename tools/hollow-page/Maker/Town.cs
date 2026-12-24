@@ -100,7 +100,7 @@ public static class Town
         Things.Bench(s, -106.2f, 30f, -61.2f, 1.7f, 60f, "grey plank", true);
         Things.Unlit(s, -109.5f, 30f, -60.6f);
 for (int i = 0; i < 4; i++) s.Stone("flow", new Vector3(-111.2f, 30.1f + i * 0.17f, -56.2f), new Vector3(0.24f - i * 0.045f, 0.1f, 0.2f - i * 0.035f), i * 50f, 0f, 0.15f, 3);
-        Things.Lamp(s, -106.7f, 30.6f, -61.3f, 0.32f, 0.1f);
+        Things.Lamp(s, -106.7f, 30.6f, -61.3f, 0.8f, 0.11f);
     }
 
     static void Boards(Shapes s, Vector3 a, Vector3 b, float wide, bool posts, float sag = 0f)
@@ -139,6 +139,12 @@ for (int i = 0; i < 4; i++) s.Stone("flow", new Vector3(-111.2f, 30.1f + i * 0.1
     static void Jetty(Shapes s)
     {
         Boards(s, new Vector3(-65.4f, 1.72f, 35.6f), new Vector3(-67.4f, 1.72f, -3f), 2.3f, true);
+        foreach (var h in HollowSites.All)
+        {
+            if (h.kind != "on stilts") continue;
+            float x = -65.4f - (35.6f - h.at.z) * 2f / 38.6f, side = h.at.x < x ? -1f : 1f;
+            Boards(s, new Vector3(x + side * 1.05f, 1.71f, h.at.z), new Vector3(h.at.x + side * 0.1f, 1.71f, h.at.z), h.wide - 0.6f, true);
+        }
         s.Box("block", -66.8f, 0.6f, 34.9f, -64.1f, 1.72f, 36.2f);
         for (int i = 0; i < 4; i++)
         {
@@ -163,14 +169,20 @@ for (int i = 0; i < 4; i++) s.Stone("flow", new Vector3(-111.2f, 30.1f + i * 0.1
         for (int i = 0; i < 9; i++)
         {
             float a = (190f + i * 19f) * Mathf.Deg2Rad, r = 7.6f;
-            float x = 31f + Mathf.Sin(a) * r * 1.02f, z = 49f + Mathf.Cos(a) * r;
-            if (z > 44f || !Free(x, z, 0.7f)) continue;
+            float x = 33f + Mathf.Sin(a) * r * 1.02f, z = 45f + Mathf.Cos(a) * r;
+            if (z > 40f || !Free(x, z, 0.7f)) continue;
             Things.Bench(s, x, Ground(x, z, 12f), z, 1.8f, a * Mathf.Rad2Deg, "plank", true);
         }
         foreach (var (x, z, turn) in new[] { (-8.6f, 31.5f, 90f), (-6.6f, 14.5f, 60f), (4f, 9.6f, 10f), (13.4f, 8.8f, 0f), (20.4f, 10f, 340f) })
         {
             Things.Bench(s, x, 3f, z, 2.1f, turn, "plank", true);
             s.Stand(x < 0f ? "talks" : "sits", x + 0.35f, 3f, z, turn, 0.44f);
+        }
+        foreach (var (x, z, turn) in new[] { (20.5f, 17.5f, 20f), (24.6f, 27.5f, -30f), (-5.4f, 27.6f, 60f), (1.6f, 15.8f, 10f) }) Things.Rug(s, x, 3f, z, 2.2f, 1.5f, turn);
+        foreach (var (x, z) in new[] { (21.4f, 18.6f), (25.8f, 26.4f), (-6.6f, 26.4f) })
+        {
+            Things.Basket(s, x, 3f, z, 0.22f, "mushroom");
+            Things.Jar(s, x + 0.5f, 3f, z + 0.2f, 0.5f);
         }
         float tx = -3.6f, tz = 9.4f;
         for (int i = 0; i < 12; i++)
@@ -194,9 +206,9 @@ for (int i = 0; i < 4; i++) s.Stone("flow", new Vector3(-111.2f, 30.1f + i * 0.1
     static void Bridges(Shapes s)
     {
         Things.Ladder(s, new Vector3(70.2f, 18f, 67.6f), new Vector3(69.4f, 30f, 71.05f), 0.55f, new Vector3(70.4f, 18f, 66.7f), new Vector3(69.6f, 30f, 71.95f));
-        Boards(s, new Vector3(72.6f, 30f, 70.7f), new Vector3(78f, 31.2f, 67.2f), 1f, false, 0.25f);
-        Boards(s, new Vector3(73f, 30f, 71.4f), new Vector3(78.6f, 28.6f, 80.9f), 1f, false, 0.35f);
-        Boards(s, new Vector3(67.2f, 30f, 73f), new Vector3(62.8f, 31.6f, 82.9f), 1f, false, 0.35f);
+        Boards(s, new Vector3(72f, 30.01f, 71.1f), new Vector3(78.4f, 31.21f, 66.95f), 1f, false, 0.25f);
+        Boards(s, new Vector3(72.3f, 30.01f, 70.7f), new Vector3(78.6f, 28.61f, 81.4f), 1f, false, 0.35f);
+        Boards(s, new Vector3(67.6f, 30.01f, 72.5f), new Vector3(62.4f, 31.61f, 83.6f), 1f, false, 0.35f);
         Things.Floor(s, 71.4f, 18f, 66.6f, 1.6f);
         Things.Post(s, 68.4f, 18f, 68.6f, 2f, 2.3f);
         s.Stand("stands", 72f, 18f, 65.8f, 200f);
@@ -421,6 +433,8 @@ for (int i = 0; i < 4; i++) s.Stone("flow", new Vector3(-111.2f, 30.1f + i * 0.1
     static void Fall(Shapes s)
     {
         int laid = 0;
+        foreach (var (x, z, wide, high, deep, turn, lean) in new[] { (13f, -57f, 5.4f, 3.6f, 4.2f, 20f, 14f), (45f, -59f, 6.2f, 3.2f, 4.6f, 70f, -18f), (24f, -71f, 7f, 4.6f, 5f, 130f, 9f), (47f, -77f, 6f, 4.4f, 5.2f, 40f, 24f), (64f, -72f, 5.6f, 3.4f, 4f, 160f, -12f), (57f, -44f, 3.6f, 2.6f, 3f, 15f, 20f), (6f, -44f, 3.4f, 2.8f, 2.8f, 60f, -16f) })
+            s.Stone("block", new Vector3(x, Ground(x, z, 40f) + high * 0.35f, z), new Vector3(wide, high, deep), turn, lean, 0.13f, 13);
         for (int i = 0; i < 900 && laid < 210; i++)
         {
             float a = s.Any(0f, 6.283f), r = 38f * Mathf.Sqrt(s.Any()), x = 34f + Mathf.Cos(a) * r * 1.35f, z = -61f + Mathf.Sin(a) * r;
@@ -433,7 +447,7 @@ for (int i = 0; i < 4; i++) s.Stone("flow", new Vector3(-111.2f, 30.1f + i * 0.1
             laid++;
         }
         foreach (var (x, z) in new[] { (12f, -44f), (21f, -56f), (38f, -62f), (52f, -52f), (62f, -66f), (44f, -78f), (24f, -74f), (9f, -58f), (70f, -48f) })
-            Things.Floor(s, x, Ground(x, z, 40f), z, 1.7f);
+            Things.Floor(s, x, Ground(x, z, 40f), z, 3.2f);
         for (int i = 0; i < 6; i++)
         {
             float x = 41f + i * 1.6f, z = -44f - 1.4f * Mathf.Sin(i * 2f);
@@ -491,11 +505,11 @@ for (int i = 0; i < 4; i++) s.Stone("flow", new Vector3(-111.2f, 30.1f + i * 0.1
     static void Bush(Shapes s, Vector3 at, float size)
     {
         byte l = Look.Of("leaf");
-        for (int i = 0; i < 26; i++)
+        for (int i = 0; i < 64; i++)
         {
             var d = new Vector3(s.Any(-1f, 1f), s.Any(-0.5f, 1f), s.Any(-1f, 1f)).normalized * size * s.Any(0.4f, 1f);
-            var u = new Vector3(s.Any(-1f, 1f), s.Any(-0.6f, 0.2f), s.Any(-1f, 1f)).normalized * size * 0.3f;
-            var v = Vector3.Cross(u, d).normalized * size * 0.1f;
+            var u = new Vector3(s.Any(-1f, 1f), s.Any(-0.6f, 0.2f), s.Any(-1f, 1f)).normalized * size * 0.13f;
+            var v = Vector3.Cross(u, d).normalized * size * 0.055f;
             byte t = (byte)s.Any(60f, 220f);
             var n = (d.normalized + Vector3.up * 0.4f).normalized;
             int k = s.to.Corner(at + d - u, n, Vector3.up, l, t);

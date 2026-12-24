@@ -1,7 +1,7 @@
 # The town in the hollow (`hollow`)
 
-Describes: nothing in the game yet. Made for its own page (brief 313, `feature/hollow-town`). All of it is proposed, for the owner to keep or change.
-The way in is brief 314's, its sounds are brief 320's. The other files of this folder come when the place stands.
+Describes: `LandPlan/Hollow/` (`HollowPlan`, `HollowSites`, `HollowSolid`, `HollowSun`: plain sums, nothing raises them in the game yet) and its page, `tools/hollow-page/` (brief 313). All of it is proposed, for the
+owner to keep or change. The way in is brief 314's, its sounds are brief 320's.
 
 ## What it is
 
@@ -23,7 +23,7 @@ comes by the dark (314) and stands on **the ledge**, with the whole town across 
 
 ## Where things are
 
-Metres; x east, z north, y up from the lake. The hall's middle is 0, 0. `HollowPlan` has the true numbers once it is pushed; these hold until then.
+Metres; x east, z north, y up from the lake. The hall's middle is 0, 0. `HollowPlan` has every number.
 
 | What | Where | |
 |---|---|---|
@@ -43,7 +43,7 @@ Metres; x east, z north, y up from the lake. The hall's middle is 0, 0. `HollowP
 
 The hole is 12 m wide where it breaks the mountain's flank, 150 m over the lake, and leans to the south; under it the roof opens like a bell. The mountain hides the sun but
 for twenty minutes before and after noon. The spot goes as the sun goes, from west to east: it begins on the lake, comes up on the quay, crosses the market, climbs the school's
-steps and goes out on the wall. In summer its path lies nearer the fall, in winter nearer the houses; studs in the floor mark the days. Nobody there needs another clock or another calendar.
+steps and goes out on the wall. In summer its path lies on the fall, in winter high up among the houses; a brass line in the floor of the main stair has a stud for each step of the year. Nobody there needs another clock or another calendar.
 
 What they do with it: the market opens where it will be, and moves; sheets are held up into it by four people; old people's chairs are carried after it; babies are undressed in it; whoever
 quarrels waits until it is over. A chair in the Light is given to whoever asks. When it has gone the lids go up on the lamps again, one after another.
@@ -73,3 +73,10 @@ Wet dark stone, white flowstone, warm lamps. One rare green: the cress that grow
 Five minutes of dark, then the ledge: at first only the lamps, then what they stand on, then that half of them are the lake. The long stair goes down by the wall, a cord for the hand, to
 the boats. The first street has the water on its right and doors on its left, and smells of fish oil and warm stone. It opens on the market: stalls on sledges, for they move. Steps go up between
 the terraces to the school, the homes and the lane nobody lights. South, over the fall, a hammer, and smoke that goes straight up for ninety metres.
+
+## The files
+
+- [plan.md](plan.md), [architecture.md](architecture.md), [materials.md](materials.md): how it lies and how it is built.
+- [people.md](people.md), [goods.md](goods.md): who lives there, their day, what they trade.
+- [open-questions.md](open-questions.md): what the owner decides.
+- The study with its pictures and rounds: `docs/design/studies/city-from-ground/quarters/hollow/`.
