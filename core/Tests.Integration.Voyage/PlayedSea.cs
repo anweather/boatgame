@@ -36,7 +36,9 @@ public sealed class PlayedSea
     public Passage ToCity(int place) => toCity.GetOrAdd(place, p => new Lazy<Passage>(() =>
     {
         var island = placed.First(x => x.key == p);
-        return Passage.To(seed, placed, sites, island, sites.OrderOf(island));
+        var found = Passage.To(seed, placed, sites, island, sites.OrderOf(island));
+        if (found.wayFromDock.Count < 2) found.wayFromDock.AddRange(found.way);
+        return found;
     })).Value;
 
     public (ShipCity city, string theme) Yard()

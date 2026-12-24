@@ -8,7 +8,8 @@ public sealed partial class PlayedVoyage
 {
     public const float Picks = 9f, Lays = 3f, Reads = 25f, CastsOff = 90f, AFish = 360f, Cuts = 45f, Carries = 40f;
     public const float LogsMinutes = 14f;
-    public const double MostForAPiece = 4.0 * 3600.0;
+    public const int WorthACall = 40, ToSell = 8;
+    public const double DryAfter = 5400.0;
 
     public readonly CrewBook book = new();
     public ShipStory ship = new();
@@ -16,6 +17,7 @@ public sealed partial class PlayedVoyage
     public Folk folk;
     public string yardTheme = "";
     HomeSea near;
+    static readonly Lazy<bool> nearIsle = new(() => NearIsleHanded.HandInLaid(IslandWorld.Current) != null);
     List<AskPlace> places;
     int nuts, laid = 1000, nextNut;
     readonly Dictionary<string, int> hold = new(StringComparer.Ordinal);
@@ -34,6 +36,7 @@ public sealed partial class PlayedVoyage
     {
         HomeVillageLaid.Made = true;
         HomeVillageLaid.Fill();
+        _ = nearIsle.Value;
         sea = PlayedSea.Of(seed);
         var yard = sea.Yard();
         yardTheme = yard.theme;
@@ -81,22 +84,28 @@ public sealed partial class PlayedVoyage
         return TradeRound.Do(Asks, new TradeDeed(act, place, what, count, coins, trade, 0), Player(turn++ % players), world);
     }
 
-    bool Known => Asks.yard.Next == null || Asks.yard.Stands(Asks.journal) >= Asks.yard.Next.standing;
+    int together = 1;
+
+    bool KnownFor(int pieces) => Asks.yard.Left == 0 || Asks.yard.Stands(Asks.journal) >= Asks.yard.pieces[Asks.yard.paidAt.Count + Math.Min(pieces, Asks.yard.Left) - 1].standing;
+
+    bool Known => KnownFor(together);
 
     public void Earns(int wanted)
     {
         int idle = 0;
-        double began = played;
+        double earned = played;
         while (Held < wanted || !Known)
         {
             int before = Held;
             bool did = ADay();
             SavesHere();
             idle = Held > before || did ? 0 : idle + 1;
+            if (Held > before) earned = played;
             if (Held >= wanted && Known) break;
-            if (idle > 12 || played - began > MostForAPiece)
+            if (idle > 12 || played - earned > DryAfter)
             {
-                Fault($"the money runs dry: {Held} in the purses of {wanted} wanted, home's chest {Asks.Home.chest.coins}, the near village's {Asks.economy.At(NearStall.Place)?.chest.coins ?? 0}, and in {(played - began) / 3600.0:0.0} hours nobody pays the rest");
+                if (KnownFor(1) && Held >= Asks.Quote(Player(0)).Total) return;
+                Fault($"the money runs dry: {Held} in the purses of {wanted} wanted, home's chest {Asks.Home.chest.coins}, the near village's {Asks.economy.At(NearStall.Place)?.chest.coins ?? 0}, and for {(played - earned) / 3600.0:0.0} hours nobody pays anything");
                 return;
             }
             Say($"evening: {Held} held of {wanted}; {Asks.jobs} jobs, home stands {Asks.journal.Standing(HomeSea.Home)}, its chest {Asks.Home.chest.coins}, the city's {Asks.economy.At(Asks.yard.city).chest.coins - Asks.economy.At(Asks.yard.city).StartCoins:+0;-0}; board {string.Join(", ", Asks.board.Select(a => $"{a.archetype} {a.steps[^1].need} {a.steps[^1].what} {a.state}"))}; hands {string.Join(", ", Asks.hands.all.Select(a => $"{a.steps[^1].need} {a.steps[^1].what} {a.state}"))}");
@@ -136,7 +145,28 @@ public sealed partial class PlayedVoyage
             if (!Do(TradeAct.Hand, HomeSea.Home, job.id).done) Fault($"a job from a hand never paid: {step.need} {step.what}, {job.state}");
             did = true;
         }
-        return did | SellsAFew();
+        return did | CallsAtTheNearIsle() | SellsAFew();
+    }
+
+    bool CallsAtTheNearIsle()
+    {
+        if (!places.Exists(p => p.key == NearStall.Place) || PlaceOf(AskPlaces.ResinGood) is not { } woods) return false;
+        var stall = Asks.OpenNear();
+        if (Asks.economy.Spare(Asks.economy.At(NearStall.Place)) < WorthACall) return false;
+        var isle = places.Find(p => p.key == NearStall.Place).at;
+        Sails(new[] { sea.home.DockHead, woods.at }, AskBoat.Raft, "for resin and timber to sell");
+        Shared("cutting and carrying", ToSell * (Cuts + Carries) + 2 * 180f);
+        Sails(new[] { woods.at, isle }, AskBoat.Raft, "to the near isle");
+        for (int k = 0; k < ToSell; k++) stall.Mat.Lay(laid++, AskPlaces.ResinGood, world);
+        for (int k = 0; k < 2; k++) stall.Mat.Lay(laid++, "timber", world);
+        Hands("laying it down", Lays * (ToSell + 2));
+        int before = Held;
+        while (stall.Answers(world) is { Count: > 0 } answers && Do(TradeAct.Sell, NearStall.Place, answers[0].good, answers[0].count, answers[0].coins, answers[0].trade).done) { }
+        for (int left = stall.Mat.Count; left > 0 && stall.Answers(world).Count == 0; left--) stall.Mat.TakeBack(stall.Mat.Things.First().Key);
+        while (stall.Answers(world) is { Count: > 0 } answers && Do(TradeAct.Sell, NearStall.Place, answers[0].good, answers[0].count, answers[0].coins, answers[0].trade).done) { }
+        stall.Mat.Clear();
+        Sails(new[] { isle, sea.home.DockHead }, AskBoat.Raft, $"home from the near isle with {Held - before} bronze");
+        return Held > before;
     }
 
     bool Can(string good, int count) => good switch
@@ -223,11 +253,12 @@ public sealed partial class PlayedVoyage
         var way = sea.ToCity(city).wayFromDock;
         while (Asks.yard.Left > 0 && faults.Count == 0)
         {
-            int price = Asks.Quote(Player(0)).Total;
-            Earns(price);
+            together = Asks.yard.paidAt.Count == 0 ? 1 : 2;
+            Earns(Asks.Quote(Player(0), together).Total);
             if (faults.Count > 0) return;
             if (!Sails(way, AskBoat.Raft, $"to {sea.Name(city)}")) return;
             PaysForWhatTheyCan(city);
+            if (Asks.yard.Left == 0) break;
             if (!Sails(Enumerable.Reverse(way), AskBoat.Raft, "home")) return;
         }
         Launches();
@@ -237,7 +268,7 @@ public sealed partial class PlayedVoyage
     {
         SitsUntil(SlipGrowth.AtWork(Hour) ? world : Next(SlipFolk.From + 0.3f), "the yard's morning");
         var bench = new SlipPay(Asks);
-        while (Asks.yard.Left > 0 && Known && Held >= bench.Price)
+        while (Asks.yard.Left > 0 && KnownFor(1) && Held >= bench.Price)
         {
             string piece = Asks.yard.Next.name;
             int price = bench.Price;
@@ -268,7 +299,6 @@ public sealed partial class PlayedVoyage
     {
         if (faults.Count > 0) return;
         Begins("the launch");
-        if (!Sails(sea.ToCity(Asks.yard.city).wayFromDock, AskBoat.Raft, "to see her whole")) return;
         while (!SlipGrowth.MayLaunch(ship, new SlipDays(Asks.yard.paidAt, world).Whole, Hour))
         {
             double whole = Asks.yard.ReadyAt;
