@@ -19,6 +19,8 @@
    found steps with nothing under them and a shaft that went through rock.
 7. The clouds that open at once and the light from above, merged: the floor of cloud is blinding white by day. The hanging side itself was tried as the town above,
    houses, works and rock: silver boards on grey stone behind its own pinnacles, it could not be seen from the steps, and the cut round it showed. The drawn town came back.
+8. The curator climbed it on the user's PC (opens in 10 s, about 8 ms a frame) and named four faults: loose slabs on the path, a hole in the quay, a wood too dark, far rock smeared
+   sideways. All four are mended; that has been seen in pictures only. The film's first half and the pictures of the two woods are from before it.
 
 ## The stranger (an agent told nothing, shown nine pictures of round five)
 Told it back as a climb out of rain through wood and cloud into sun, from a poor village to a cliff village. Heard rain, then drips, then near silence, then wind. Felt cold but
@@ -31,5 +33,5 @@ welcome, then lonely, then real fear of falling, then relief, awe, and calm. Wou
 - The wall's lines in the grey hour look like cloth.
 - Branches and ferns are flat sheets close by.
 - Nobody has listened to it: the sounds are borrowed from the peak, the gorge and the caps, set by numbers.
-- No real graphics card, phone or person has run it. A computer draws up to 1.4 million triangles at the quay; a phone is held under 250,000 and 92 draws there.
-- The game's clouds begin to be made ready at the quay; until they are, a light sea of cloud of the page's own stands in. The curator timed them at some 11 s and less on the user's PC; this page itself has not been opened there.
+- No phone has run it. A computer draws up to 1.4 million triangles at the quay; a phone is held under 250,000 and 92 draws there.
+- The game's clouds begin to be made ready at the quay; until they are, a light sea of cloud of the page's own stands in. The curator timed them at some 11 s and less on the user's PC.

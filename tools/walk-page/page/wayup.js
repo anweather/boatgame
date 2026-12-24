@@ -192,7 +192,7 @@ export class WayUp extends Peak {
     this.rains = clear ? 0 : 1;
     this.pouring = clear ? 0 : (1 - soft(8, 200, y)) * 0.8 * (1 - 0.72 * wood);
     if (out < 1) {
-      const dim = mix(0.55 + 0.45 * clear, 1, light), k = dim * (1 - 0.3 * wood - 0.12 * moss), tint = [1 - 0.16 * wood - 0.1 * moss, 1, 0.98 - 0.22 * wood - 0.12 * moss];
+      const dim = mix(0.55 + 0.45 * clear, 1, light), k = dim * (1 + 0.18 * wood + 0.05 * moss), tint = [1 - 0.08 * wood - 0.1 * moss, 1, 0.98 - 0.14 * wood - 0.12 * moss];
       h.mean = mixed(mean.map((v, c) => v * k * tint[c] * (c === 2 ? 0.92 : 1)), mean, out);
       h.rise = mixed(h.rise.map((v) => v * 0.8 * k), h.rise, out);
       h.sunLight = sun.map((v) => v * mix(clear * under * 0.9 + 0.1 * light, 1, out));

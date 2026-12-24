@@ -263,7 +263,8 @@ public static class WayUpRock
         bool pad = p.x < 130f && p.z < 90f && up > 0.8f, high = p.y > 330f && off > 60f || p.y > 425f;
         if (stage is WayStage.Grey || high || pad && p.z < 62f || p.y < 1f) soil = false;
         if (stage == WayStage.Out && soil) soil = fine * 0.6f + wide * 0.6f > 0.62f && up > 0.7f && !path;
-        if (!soil) return new Color32((byte)(255f * Mathf.Clamp01(wet)), (byte)(255f * (0.25f + 0.5f * wide)), PeakRock.Wall, (byte)(255f * open));
+        if (!soil && p.y > 300f) wet = 0.5f * Mathf.Clamp01(PeakRock.Noise(p.x / 3.2f, p.y / 34f, p.z / 3.2f, 253) * 1.9f - 0.6f);
+        if (!soil) return new Color32((byte)(255f * Mathf.Clamp01(wet)), (byte)(255f * (0.5f + 0.5f * PeakRock.Noise(p.x / 7f, p.y / 2.2f, p.z / 7f, 254))), PeakRock.Wall, (byte)(255f * open));
         float green = stage switch { WayStage.Wood => Smooth(1.7f * wide * fine + 0.25f * wide - 0.12f), WayStage.Moss => 0.62f + 0.38f * wide, WayStage.Out => 0.45f + 0.4f * wide, _ => 0.6f + 0.4f * fine };
         if (path) green *= stage == WayStage.Moss ? 0.35f * fine : 0.12f;
         return new Color32((byte)(255f * Mathf.Clamp01(wet * 0.8f)), (byte)(255f * Mathf.Clamp01(green)), PeakRock.Soil, (byte)(255f * open));

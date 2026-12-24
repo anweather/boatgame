@@ -135,23 +135,22 @@ public static class WayUpWorks
         {
             if (spots[i].stage is not (WayStage.Wood or WayStage.Moss) || spots[i + 7].stage is not (WayStage.Wood or WayStage.Moss)) continue;
             int from = i;
-            put("roots across the way", spots[i + 4].at, (r, g, _) =>
+            put("roots across the way", spots[i + 4].at, (_, g, _) =>
             {
-                for (int k = from; k < from + 8; k++) Crossed(r, g, k);
+                for (int k = from; k < from + 8; k++) Crossed(g, k);
             });
         }
     }
 
-    static void Crossed(KitRecipe r, Grown g, int k)
+    static void Crossed(Grown g, int k)
     {
         var s = WayUpLine.Spots[k];
         float half = WayUpLine.HalfOf(s.stage), slant = 0.7f * (U(k, 1, 591) - 0.5f), thick = 0.075f + 0.05f * U(k, 2, 592);
-        if (U(k, 3, 593) < 0.62f)
+        if (U(k, 3, 593) < 0.72f)
         {
             Vector3 a = s.at - s.side * (half + 0.75f) + s.along * slant, b = s.at + s.side * (half + 0.6f) - s.along * slant;
             g.Tube(new[] { a + Vector3.up * 0.14f, Vector3.Lerp(a, b, 0.3f) + Vector3.up * 0.045f + s.along * 0.1f, Vector3.Lerp(a, b, 0.65f) + Vector3.up * 0.02f - s.along * 0.09f, b - Vector3.up * 0.16f }, t => thick * (1.2f - 0.5f * t), 7, (x, _) => s.stage == WayStage.Moss && x % 3 == 0 ? Moss : OldBark, null, false);
         }
-        else if (U(k, 4, 594) < 0.7f) Block(r, U(k, 5, 595) < 0.5f ? Step : StepDark, s.at + s.side * (1.1f * (U(k, 6, 596) - 0.5f)) - Vector3.up * 0.1f, new Vector3(0.55f + 0.4f * U(k, 7, 597), 0.26f, 0.42f + 0.25f * U(k, 8, 598)), Quaternion.Euler(4f, 360f * U(k, 9, 599), 3f));
     }
 
     static void Chain(WayUpPut put)
