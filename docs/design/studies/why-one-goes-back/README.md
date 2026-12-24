@@ -154,4 +154,5 @@ Rules `Goals/CityWants`, `CityBook`, `CityMarks`, `BroughtRound`, `SeaTook`, `Sk
 `deep-flame.txt` and `deep-rim.txt` (deep bench, `BENCH_BROUGHT=<file>`). The voyages: `three-cities play <world> none|way|back|purpose`, some eight minutes each.
 
 **For the curator:** `Sky/TomorrowsKite.cs` ran in the browser on its own branch and does not here: that branch taught its own turner, `develop` another, and the two were never joined. It is on `tools/crossing/cannot.txt` with that reason.
+The curator's five points of 24 December are in sections 2 to 4: the lamp at the gate and two more from the sea, the cloth, the fish and the nut, both hands and no word, the strongbox.
 The lint still shows the stack's own errors; of them only the count of changeable statics grew here (`world` by four, for the save and the network).
