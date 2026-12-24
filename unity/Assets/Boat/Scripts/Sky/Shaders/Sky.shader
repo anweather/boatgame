@@ -73,7 +73,7 @@ Shader "Boat/Sky"
                 return tint * (bright * (0.12 + 0.88 * pow(1.0 - how, 5.0)) * glow);
             }
 
-            static const float WayBright = 0.13, WayWide = 0.035, WayHeart = 0.006, WayDust = 0.8;
+            static const float WayBright = 0.09, WayWide = 0.035, WayHeart = 0.006, WayDust = 0.8;
 
             float InStars(float3 s, float often, float apart)
             {
@@ -82,11 +82,12 @@ Shader "Boat/Sky"
 
             float3 MilkyWay(float3 s, float band)
             {
-                float cloudy = InStars(s, 0.45, 0.31) * 0.6 + InStars(s, 1.3, 0.73) * 0.4;
-                float off = band + (InStars(s, 0.35, 0.13) - 0.4) * 0.12;
-                float dust = exp(-off * off / WayHeart) * smoothstep(0.3, 0.6, InStars(s, 0.9, 0.59));
-                float glow = exp(-band * band / WayWide) * (0.25 + 1.3 * cloudy) * (1.0 - WayDust * dust);
-                return lerp(float3(0.62, 0.72, 1.0), float3(1.0, 0.88, 0.75), saturate(exp(-band * band / 0.008) * cloudy)) * WayBright * glow;
+                float fine = InStars(s, 4.1, 0.19), torn = InStars(s, 1.9, 0.59) * 0.6 + fine * 0.4;
+                float cloudy = InStars(s, 0.8, 0.31) * 0.4 + InStars(s, 1.9, 0.73) * 0.3 + fine * 0.3;
+                float off = band + (InStars(s, 0.7, 0.13) - 0.45) * 0.16 + (torn - 0.45) * 0.14;
+                float dust = exp(-off * off / WayHeart) * smoothstep(0.25, 0.65, torn);
+                float glow = exp(-band * band / WayWide) * (0.2 + 1.2 * cloudy) * (1.0 - WayDust * dust);
+                return lerp(float3(0.62, 0.72, 1.0), float3(1.0, 0.88, 0.75), 0.6 * saturate(exp(-band * band / 0.008) * cloudy)) * WayBright * glow;
             }
 
             float3 Stars(float3 d)

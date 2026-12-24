@@ -28,13 +28,13 @@ Shader "Boat/Peak Cap"
 
             float4 _PeakCap, _PeakCapAt, _PeakCapWay, _PeakCapReach;
 
-            static const float CapScale = 7.0, CapNear = 4.0, CapDense = 1.3, CapTailThin = 0.9, CapEnds = 0.02, CapUnder = 0.6, CapHighest = 1.45, CapFound = 0.985;
-            static const float CapTailWide = 1.3, CapPours = 0.55, CapPouredBy = 0.4, CapTorn = 0.42, CapTornLee = 1.0, CapLeast = 0.03;
-            static const float CapFine = 13.0, CapFineFar = 0.0015, CapStride = 3.0, CapSunFirst = 14.0, CapSunGrows = 2.1, CapMeetsGround = 18.0;
-            static const float CapSkyKept = 0.62, CapDeepens = 0.8, CapSeeps = 0.4, CapFootShade = 0.62,  CapPulled = 0.998;
+            static const float CapScale = 7.0, CapNear = 4.0, CapDense = 0.95, CapTailThin = 0.9, CapEnds = 0.02, CapUnder = 0.6, CapHighest = 1.2, CapFound = 0.985;
+            static const float CapTailWide = 1.3, CapPours = 0.55, CapPouredBy = 0.4, CapTorn = 0.34, CapTornLee = 1.0, CapLeast = 0.03, CapWhole = 0.4;
+            static const float CapFine = 18.0, CapFineFar = 0.0015, CapStride = 3.0, CapSunFirst = 18.0, CapSunGrows = 2.4, CapLightLeast = 0.03, CapMeetsGround = 18.0;
+            static const float CapSkyKept = 0.85, CapDeepens = 0.8, CapSeeps = 0.4, CapFootShade = 0.62,  CapPulled = 0.998;
             static const float3 CapGrey = float3(0.84, 0.98, 1.2);
             static const float CapGreyFoot = 0.52, CapGreyCrown = 0.95;
-            static const int CapSteps = 80, CapSunSteps = 4;
+            static const int CapSteps = 64, CapSunSteps = 3;
 
             TEXTURE2D(_PeakCapGround); SAMPLER(sampler_PeakCapGround);
             float4 _PeakCapGroundAt;
@@ -85,12 +85,12 @@ Shader "Boat/Peak Cap"
                 if (round <= 0.0) return 0.0;
                 round = sqrt(round);
                 float lumps = CapBroad(flowed, 520.0, 0.13), torn = CapBroad(flowed + q.y * 0.6, 300.0, 0.57);
-                float top = tall * (0.25 + 0.75 * round) * (0.55 + 0.9 * lumps) * lerp(1.0, 0.45, smoothstep(0.0, 0.6, tail));
+                float top = tall * (0.25 + 0.75 * round) * (0.75 + 0.6 * lumps) * lerp(1.0, 0.45, smoothstep(0.0, 0.6, tail));
                 float h = poured / top;
                 if (h >= 1.0) return 0.0;
                 local = saturate(h);
                 float whole = round * (1.0 - local * local) * smoothstep(-CapUnder * tall, 0.1 * tall, poured);
-                return saturate(whole * lerp(0.8, 1.15, _PeakCap.x) - (torn * 0.6 + lumps * 0.4) * lerp(CapTorn, CapTornLee, smoothstep(0.05, 0.75, tail)) + 0.12 * (1.0 - tail));
+                return saturate(whole * lerp(0.8, 1.15, _PeakCap.x) - (torn * 0.6 + lumps * 0.4) * lerp(CapTorn, CapTornLee, smoothstep(0.05, 0.75, tail)) + CapWhole * (1.0 - tail) * whole);
             }
 
             float CapStuff(float tail)
@@ -164,7 +164,8 @@ Shader "Boat/Peak Cap"
                 float end = min(far.x, min(far.y, far.z)), begins = -1.0;
                 if (end <= start) return 0.0;
                 float fine = max(CapFine + start * CapFineFar, (end - start) / (CapSteps * 1.8)), t = start + fine * InterleavedGradientNoise(i.positionCS.xy, 0), transmit = 1.0, mu = dot(d, sun);
-                float3 light = 0.0;
+                float3 light = 0.0, last = 0.0;
+                bool lit = false;
                 float first = t;
                 int close = 0;
                 [loop] for (int k = 0; k < CapSteps; k++)
@@ -186,13 +187,19 @@ Shader "Boat/Peak Cap"
                         continue;
                     }
                     close = (int)CapStride;
-                    float dens = HeapStuff(envelope, local, CapFlowed(q) * CapScale, t * CapNear) * CapGround(q, aside, along);
+                    float ground = CapGround(q, aside, along);
+                    if (ground <= 0.0) break;
+                    float dens = HeapStuff(envelope, local, CapFlowed(q) * CapScale, t * CapNear) * ground;
                     [branch] if (dens > 0.001)
                     {
-                        float tr = exp(-dens * CapStuff(saturate(q.z / _PeakCapAt.w)) * fine);
-                        float y = q.y + _PeakCapAt.y, od = CapToSun(q, toSun);
-                        float3 lit = CapLit(y, d, sun, mu, od, local, i.cast);
-                        light += transmit * (1.0 - tr) * CapLateLit(lit, y, d, sun, mu, t, od, local, dens, 1.0 - i.cast);
+                        float tr = exp(-dens * CapStuff(saturate(q.z / _PeakCapAt.w)) * fine), share = transmit * (1.0 - tr);
+                        [branch] if (!lit || share >= CapLightLeast)
+                        {
+                            float y = q.y + _PeakCapAt.y, od = CapToSun(q, toSun);
+                            last = CapLateLit(CapLit(y, d, sun, mu, od, local, i.cast), y, d, sun, mu, t, od, local, dens, 1.0 - i.cast);
+                            lit = true;
+                        }
+                        light += share * last;
                         transmit *= tr;
                         if (begins < 0.0 && transmit < CapFound) begins = t;
                     }
