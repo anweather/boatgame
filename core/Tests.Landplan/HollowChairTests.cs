@@ -159,6 +159,18 @@ public class HollowChairTests
     }
 
     [Test]
+    public void BeforeTheEndTheyOpenTheirEyesAndWantToTheWall()
+    {
+        var c = SetAt(14f, 22f, Mathf.PI, 8f, out _);
+        for (int i = 0; i < 150; i++) c.Step(Dt, 14f, 19f, 0f, 9f);
+        Assert.AreEqual(ChairMood.Basks, c.mood);
+        for (int i = 0; i < 60; i++) c.Step(Dt, 14f, 19f, 0f, 11.5f);
+        Assert.Greater(c.Light(11.5f), 0.5f);
+        Assert.AreEqual(ChairMood.Gone, c.mood);
+        Assert.AreEqual(0, c.late);
+    }
+
+    [Test]
     public void SetDownNearTheWallAtTheEndTheySitNoMoreAndGiveItAway()
     {
         var c = SetAt(HollowChair.SeatX - 3.4f, HollowChair.SeatZ, 4f, 5f, out _);
@@ -167,6 +179,22 @@ public class HollowChairTests
         Assert.AreEqual(ChairOld.Shows, c.old);
         Assert.AreEqual(ChairHand.Seat, c.Takes(c.x - 1f, c.z, Mathf.PI / 2f));
         Assert.IsTrue(c.given);
+    }
+
+    [Test]
+    public void WhenItIsOverTheyTakeTheArmAgainAndAreAtRest()
+    {
+        var c = SetAt(HollowChair.SeatX, HollowChair.SeatZ, 4f, 5f, out _);
+        for (int i = 0; i < 240; i++) c.Step(Dt, 24f, 20f, 0f, 13f);
+        c.Step(Dt, 24f, 20f, 0f, 21f);
+        float toThem = Mathf.Atan2(c.oldX - 25.5f, c.oldZ - 20f);
+        Assert.AreEqual(ChairHand.Arm, c.Takes(25.5f, 20f, toThem));
+        Assert.AreEqual(ChairOld.Stands, c.old);
+        Assert.IsTrue(c.holds);
+        c.Down(20f, 20f, 0f);
+        c.oldX = c.oldZ = 21f;
+        for (int i = 0; i < 240; i++) c.Step(Dt, 20f, 23f, 0f, 24f);
+        Assert.AreEqual(ChairMood.Rests, c.mood);
     }
 
     [Test]

@@ -48,6 +48,7 @@ async function begin() {
     const y = solid.over(x, z, most - 3, most);
     return y > -99 ? y : null;
   });
+  for (const p of life.light) crowd.rowOf(p.f);
   const [x, y, z] = town.facts.ledge;
   goes([x - 2.6, y, z - 3.4], [town.facts.looks_from_ledge[0], -0.12, town.facts.looks_from_ledge[2]]);
   state.at = secondsOf(6.6);

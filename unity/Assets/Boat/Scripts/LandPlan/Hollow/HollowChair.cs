@@ -5,21 +5,21 @@ public enum ChairOld { Sits, Rises, Stands, Goes, Lowers, Shows }
 
 public enum ChairHand { Nothing, Arm, Chair, Down, Seat }
 
-public enum ChairMood { Dark, Coming, Basks, Gone, Laughs, Still }
+public enum ChairMood { Dark, Coming, Basks, Gone, Laughs, Still, Rests }
 
 public sealed class HollowChair
 {
     public const float Before = 120f, Lasts = 190f, After = 120f, From = -20f, To = 20f, EarlyFrom = -45f, LateTo = 45f;
-    public const float RiseTakes = 2.4f, LowerTakes = 1.7f, OldPace = 1.05f, CarryPace = 1.05f, Sleeve = 2.1f, Again = 1.25f, Comes = 9f, Tether = 2.6f, Tires = 14f, ArmLong = 2.5f, Cone = 0.72f;
+    public const float RiseTakes = 2.4f, LowerTakes = 1.7f, OldPace = 1.05f, CarryPace = 1.05f, Sleeve = 2.1f, SideOff = 0.72f, SideOn = 0.62f, Again = 1.4f, Comes = 9f, Tether = 2.6f, Tires = 14f, ArmLong = 2.5f, Cone = 0.72f;
     public const float HoldsAhead = 0.55f, SetsAhead = 0.95f, Shuffle = 1.25f, Enough = 1.05f, ShuffleTakes = 1.2f, HeadHigh = 1.12f, Warms = 0.9f, Cools = 0.55f, Laughing = 5f, Notices = 1.6f;
-    public const float SeatX = 26f, SeatZ = 22.1f, SeatFaces = 3.665f, SeatNear = 2.1f, GivesNear = 6.4f, WallBehind = 0.62f, WallHigh = 4.6f, GivesFrom = 12.4f;
+    public const float SeatX = 26f, SeatZ = 22.1f, SeatFaces = 3.665f, SeatNear = 2.1f, GivesNear = 6.4f, WallBehind = 0.62f, WallHigh = 4.6f, GivesFrom = 12.4f, WantsFrom = 11.2f;
     public const float ClosesFrom = 15.6f, ClosesTo = 17.8f, ClimbsFrom = 17.2f, ClimbsTo = 19.95f, SlitHalf = 0.62f, NearHead = 1.1f;
     public const float Floor = 3f, NoonX = 8f;
 
     public float x, z, yaw, oldX, oldZ, oldYaw, since, warm, basked, dark, idle, turned;
     public ChairOld old;
     public ChairMood mood;
-    public bool carried, borne, holds, moved, seated, atWall, given, first;
+    public bool carried, borne, holds, moved, seated, atWall, given, first, over;
     public int times, late;
     bool wasWarm, counted, judged;
 
@@ -113,6 +113,7 @@ public sealed class HollowChair
         if (carried) return ChairHand.Down;
         float arm = old == ChairOld.Shows ? ArmLong * 1.4f : ArmLong;
         bool toChair = Within(youX, youZ, lookYaw, x, z, arm), toOld = Within(youX, youZ, lookYaw, oldX, oldZ, arm);
+        if (old == ChairOld.Shows && over) return toOld ? ChairHand.Arm : ChairHand.Nothing;
         if (old == ChairOld.Shows) return toChair || toOld ? ChairHand.Seat : ChairHand.Nothing;
         if (old == ChairOld.Sits) return toOld ? ChairHand.Arm : ChairHand.Nothing;
         if (old == ChairOld.Rises || old == ChairOld.Lowers) return ChairHand.Nothing;
@@ -133,7 +134,8 @@ public sealed class HollowChair
         {
             idle = 0f;
             if (old == ChairOld.Sits) Does(ChairOld.Rises);
-            else holds = true;
+            else if (old == ChairOld.Shows) Does(ChairOld.Stands);
+            if (old == ChairOld.Stands) holds = true;
             moved = false;
         }
         else if (hand == ChairHand.Chair)
@@ -178,7 +180,9 @@ public sealed class HollowChair
         mood = ChairMood.Coming;
     }
 
-    public bool Gives(float minutes) => minutes > GivesFrom && Apart(x, z, SeatX, SeatZ) < GivesNear;
+    public bool Wants(float minutes) => minutes > WantsFrom && minutes < ClosesTo && Apart(x, z, SeatX, SeatZ) >= GivesNear;
+
+    public bool Gives(float minutes) => minutes > GivesFrom && minutes < To && Apart(x, z, SeatX, SeatZ) < GivesNear;
 
     public void StandsUp() => seated = false;
 
@@ -202,6 +206,7 @@ public sealed class HollowChair
     public void Step(float dt, float youX, float youZ, float youYaw, float minutes)
     {
         since += dt;
+        over = minutes >= To;
         if (carried)
         {
             x = youX + Mathf.Sin(youYaw) * HoldsAhead;
@@ -242,7 +247,7 @@ public sealed class HollowChair
         idle = holds && !tied ? 0f : idle + dt;
         if (holds && !tied)
         {
-            float sideX = youX + Mathf.Cos(youYaw) * 0.62f - Mathf.Sin(youYaw) * 0.12f, sideZ = youZ - Mathf.Sin(youYaw) * 0.62f - Mathf.Cos(youYaw) * 0.12f;
+            float sideX = youX + Mathf.Cos(youYaw) * SideOff + Mathf.Sin(youYaw) * SideOn, sideZ = youZ - Mathf.Sin(youYaw) * SideOff + Mathf.Cos(youYaw) * SideOn;
             if (Walks(dt, sideX, sideZ, 0.22f)) oldYaw += Turn(oldYaw, youYaw) * Mathf.Min(1f, dt * 4f);
         }
         else oldYaw += Turn(oldYaw, Mathf.Atan2((tied ? x : youX) - oldX, (tied ? z : youZ) - oldZ)) * Mathf.Min(1f, dt * 3f);
@@ -311,7 +316,8 @@ public sealed class HollowChair
                 if (Mathf.Abs(off) > Enough && WillBeLit(x, Floor + HeadHigh, z, minutes)) yaw += Mathf.Clamp(off, -most, most);
             }
         }
-        float light = Light(minutes), feels = light * Facing(minutes);
+        bool wants = Wants(minutes);
+        float light = Light(minutes), feels = wants ? 0f : light * Facing(minutes);
         warm = Mathf.Clamp01(warm + (feels > 0.5f ? dt * Warms : -dt * Cools));
         if (feels > 0.5f)
         {
@@ -328,6 +334,7 @@ public sealed class HollowChair
         }
         dark += dt;
         if (first) mood = ChairMood.Dark;
+        else if (wants) mood = dark < 0.4f ? mood : ChairMood.Gone;
         else if (wasWarm) mood = dark < Notices ? ChairMood.Basks : ChairMood.Gone;
         else if (turned < ShuffleTakes || (WillBeLit(x, Floor + HeadHigh, z, minutes) && Facing(minutes) > 0.5f)) mood = ChairMood.Coming;
         else if (minutes < To)
@@ -336,7 +343,7 @@ public sealed class HollowChair
             judged = true;
             if (mood == ChairMood.Laughs && dark > Laughing) mood = ChairMood.Gone;
         }
-        else mood = ChairMood.Still;
+        else mood = ChairMood.Rests;
     }
 
     public static Vector2 Aside(float px, float pz, float chairX, float chairZ, float wayX, float wayZ, float ahead, float beside)

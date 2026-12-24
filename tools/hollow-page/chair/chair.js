@@ -3,7 +3,7 @@ import { Figure, RunStride, Stride } from './people.js';
 import { line, niche } from './laid.js';
 import { ChairForTwo$, HollowChair$ as Rule } from './rules-chair.js';
 
-const Old = { Sits: 0, Rises: 1, Stands: 2, Goes: 3, Lowers: 4, Shows: 5 }, Hand = { Nothing: 0, Arm: 1, Chair: 2, Down: 3, Seat: 4 }, Mood = { Dark: 0, Coming: 1, Basks: 2, Gone: 3, Laughs: 4, Still: 5 };
+const Old = { Sits: 0, Rises: 1, Stands: 2, Goes: 3, Lowers: 4, Shows: 5 }, Hand = { Nothing: 0, Arm: 1, Chair: 2, Down: 3, Seat: 4 }, Mood = { Dark: 0, Coming: 1, Basks: 2, Gone: 3, Laughs: 4, Still: 5, Rests: 6 };
 const Quay = [-31.3, 27.7, -1.36], Begins = [[-36.6, 1.6, 29.8], [0.95, -0.1, -0.29]], Beam = 22.1, Lift = 0.5, Round = 0.44, Said = 'Go on. I have had eleven thousand.';
 const soft = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u)), turn = (a, b) => ((((b - a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI, nearer = (a, b, by) => a + (b - a) * Math.min(1, by);
 
@@ -43,7 +43,7 @@ export class Chair {
     life.strays = (at, side, own) => this.strays(at, side, own);
     life.parts = (p, want) => this.parts(p, want);
     this.again();
-    for (const f of [this.old, this.me, this.child, this.mate]) crowd.rowOf(f);
+    [this.old, this.me, this.child, this.mate].forEach((f) => crowd.rowOf(f));
   }
 
   figure(which, size = 1) {
@@ -162,7 +162,7 @@ export class Chair {
   keepsOff(chairs) {
     const { rule, body, life } = this, [x, , z] = body.at, firm = [...this.posts];
     if (!rule.carried && !this.two && !rule.seated) firm.push([rule.x, rule.z, Round]);
-    if (!this.two) firm.push([rule.oldX, rule.oldZ, chairs ? 0.3 : Round]);
+    if (!this.two && !(chairs && rule.holds)) firm.push([rule.oldX, rule.oldZ, chairs ? 0.3 : rule.old === Old.Sits ? 0.78 : Round]);
     if (!chairs) for (const p of [...life.light, ...life.all]) if (Math.abs(p.f.at[1] - body.at[1]) < 1) firm.push([p.f.at[0], p.f.at[2], p.role === 'child' ? 0.32 : 0.46]);
     for (const [px, pz, r] of firm) {
       const dx = body.at[0] - px, dz = body.at[2] - pz, d = Math.hypot(dx, dz);
@@ -183,6 +183,15 @@ export class Chair {
     if (p.role === 'seller') {
       out.want = [want[0], Math.max(28.6, out.want[1])];
       return out;
+    }
+    if (p.role === 'sheet') {
+      const own = [(p.off[0] + 2.4) * 0.94, (p.off[1] - 1) * 0.94];
+      let mid = [out.want[0] - own[0], out.want[1] - own[1]];
+      for (const [x, z, r] of [[rule.x, rule.z, 2.9], [body.at[0], body.at[2], 3.3]]) {
+        const dx = mid[0] - x, dz = mid[1] - z, d = Math.hypot(dx, dz) || 1;
+        if (d < r) mid = [x + (dx / d) * r, z + (dz / d) * r];
+      }
+      return { want: [mid[0] + own[0], mid[1] + own[1]], now: false };
     }
     const both = rule.carried || this.two, way = both ? [Math.sin(state.yaw), Math.cos(state.yaw)] : null;
     let by = both ? Rule.Aside(at[0], at[2], body.at[0], body.at[2], way[0], way[1], 3.4, this.two ? 1.9 : 1.25) : null;
@@ -287,11 +296,14 @@ export class Chair {
         reach = side ? [null, mine] : [mine, null];
         palms = 1.6 * u;
         if (mood === Mood.Gone) {
-          const e = turn(f.yaw, Math.atan2(this.hall.at[0] - f.at[0], this.hall.at[2] - f.at[2])), looks = Math.sin(this.clock * 1.1) > 0.35;
+          const to_ = rule.Wants(minutes) ? [this.wall[0], this.wall[2]] : [this.hall.at[0], this.hall.at[2]], e = turn(f.yaw, Math.atan2(to_[0] - f.at[0], to_[1] - f.at[2])), looks = Math.sin(this.clock * 1.1) > 0.35;
           if (looks) head = [Math.max(-1.1, Math.min(1.1, e)), 0.1];
         }
       } else if (mood === Mood.Still) head = [toYou < 0 ? 0.9 : -0.9, -0.25];
-      else if (mood === Mood.Coming) head = [Math.max(-0.9, Math.min(0.9, turn(f.yaw, Math.atan2(this.hall.at[0] - f.at[0], this.hall.at[2] - f.at[2])))), 0.12];
+      else if (mood === Mood.Rests) {
+        head = [Math.max(-1, Math.min(1, toYou)), 0.12];
+        mouth = 0.12;
+      } else if (mood === Mood.Coming) head = [Math.max(-0.9, Math.min(0.9, turn(f.yaw, Math.atan2(this.hall.at[0] - f.at[0], this.hall.at[2] - f.at[2])))), 0.12];
       if (this.two) {
         reach = [hand(-0.24, 0.16, 0.5), hand(0.24, 0.16, 0.5)];
         mouth = this.two.rule.sway * 0.8;
