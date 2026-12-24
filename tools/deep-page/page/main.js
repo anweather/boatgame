@@ -72,7 +72,7 @@ async function begins() {
     state.third = new ThirdNotePlayed({ deep, folk, lives, body, state, heard, canvas, drawn });
     heard.kept.first = -99;
     heard.kept.at = [0, 0, 0];
-    setTimeout(() => says(phone ? 'Tap on the right, then hold: a hand on your breastbone, and you hum. Look up for high, down for low.' : 'Hold the mouse button: a hand on your breastbone, and you hum. Look up for high, down for low.', 16), 1500);
+    setTimeout(() => says(phone ? 'Tap on the right, then hold: a hand on your breastbone, and you hum. Look up for high, down for low.' : 'Hold the mouse button: a hand on your breastbone, and you hum. Look up for high, down for low. W A S D swims, Space goes up.', 16), 1500);
   }
   listens(canvas);
   let was = performance.now(), slow = 16, home = null, line = -1;
