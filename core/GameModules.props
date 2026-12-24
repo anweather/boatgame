@@ -1530,7 +1530,12 @@
     <GameModuleFile Include="$(Game)Asks/Drawn/VillageTrade.cs"                           Module="trade" />
     <GameModuleFile Include="$(Game)Sound/AskedRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/BeastRecipes.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/CaveAnswer.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/CaveEcho.cs"                                    Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/CaveRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/DeedRecipes.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/DeepHearing.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/DeepRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Echoes.cs"                                      Module="sound" />
     <GameModuleFile Include="$(Game)Sound/HumMade.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/HumRoom.cs"                                     Module="sound" />
@@ -1543,6 +1548,7 @@
     <GameModuleFile Include="$(Game)Sound/RecordedParts.cs"                               Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RecordedPieces.cs"                              Module="sound" />
     <GameModuleFile Include="$(Game)Sound/ReefHum.cs"                                     Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/ReefSpeaks.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SeaRecipes.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SongPlayers.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SongRecipes.cs"                                 Module="sound" />

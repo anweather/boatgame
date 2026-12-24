@@ -1,6 +1,6 @@
 # The city under the sea: open questions
 
-Five, for the user. Nothing here is decided; none of it is in the game. Those about its people: [open-questions-people.md](open-questions-people.md).
+For the user. Nothing here is decided; none of it is in the game. Those about its people: [open-questions-people.md](open-questions-people.md).
 
 ## Do we come down in a bell?
 
@@ -22,3 +22,15 @@ doors, which were to be left as they are, so it was not done.
 ## Is a current that carries one a rule of the game, or only of this city?
 
 Recommended: of the game, later. Kelp that leans is a sign anybody can learn, and a current round a headland is worth having everywhere.
+
+## Is a hum a chord with a place left free?
+
+Recommended: yes. Two notes, and whoever answers puts the third in. It makes greeting, sorrow and the hour of the lamps one idea that a player can learn with no word said ([sound](sound.md)).
+
+## May a player hum back?
+
+Recommended: yes, later, and with no new button: an open hand held out to one of them is answered as a hum. Then a visitor can put the note in for the house that lacks one.
+
+## Are the bells of air hung with dry kelp?
+
+Recommended: yes. Bare rock would ring for 2.6 s, like a bathroom. With kelp overhead it is a small dry room.

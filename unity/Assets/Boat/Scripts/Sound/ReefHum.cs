@@ -24,7 +24,7 @@ public static class ReefHum
 
     public struct Beat
     {
-        public float at, seconds, step, loud, purr, rough, comes;
+        public float at, seconds, step, loud, purr, rough, comes, goes;
         public float End => at + seconds;
     }
 
@@ -53,7 +53,7 @@ public static class ReefHum
         return all;
     }
 
-    public static float Seconds(List<Beat> beats) => beats.Count == 0 ? 0f : beats[beats.Count - 1].End + Tail;
+    public static float Seconds(List<Beat> beats) => beats.Count == 0 ? 0f : beats[beats.Count - 1].End + Mathf.Max(Tail, beats[beats.Count - 1].goes + 0.05f);
 
     public static float[] Of(Throat who, List<Beat> beats, int ear)
     {
@@ -79,7 +79,7 @@ public static class ReefHum
             float at = hz * (h + 1);
             loud[h] = at > Highest * 0.85f ? 0f : Rings(at, who.rings) / Mathf.Pow(h + 1f, 0.35f);
         }
-        float lets = Mathf.Min(0.16f, b.seconds * 0.5f);
+        float lets = b.goes > 0f ? b.goes : Mathf.Min(0.16f, b.seconds * 0.5f);
         int from = Mathf.Max(0, (int)((b.at + late) * Noise.Rate)), to = Mathf.Min(data.Length, (int)((b.End + late + lets) * Noise.Rate));
         for (int i = from; i < to; i++)
         {

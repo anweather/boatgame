@@ -17,7 +17,8 @@ node tools/deep-page/publish.mjs "<what changed>"   # out/ as one commit on top 
 | `page/draw.js`, `shaders.js` | what no rock hides, at three finenesses; a shade map laid anew in small shares as the sun goes on; the scene, then the water marched over it with shafts and lamps in it |
 | `page/ride.js`, `hours.js` | the way down in the bell; the day: its names, the lamps' feeding, the herd's way |
 | `page/says.json` | what those say who are placed by hand: the one who waits, the quarrel, the lesson |
-| `page/lives.js`, `sound.js` | who does what (the people of brief 317, `tools/reef-people/page`, copied when made), who greets one, people carried, fish, specks; the parrotfish's crunching, by sums |
+| `page/lives.js` | who does what (the people of brief 317, `tools/reef-people/page`, copied when made), who greets one, people carried, fish, specks |
+| `../deep-by-ear/page/` | what one hears (brief 336), copied to `out/ear/` when made; `docs/design/cities/deep/sound.md` says how to change it |
 
 `#debug` shows milliseconds (the card's own too where the browser tells them), how far the page has eased itself, triangles and where one is. `#down` begins with the bell already down. Keys: look with the mouse, W A S D, space goes up, shift hurries; on a phone the left thumb swims and the right one looks.
 `page/gl.js` and `undershaders.js` (the game's water, made by `tools/walk-page/under.mjs`) are the walking page's own, copied when made.
