@@ -32,7 +32,7 @@ public static class HollowMade
             }
         foreach (var h in Net.halls) Take(keys, h.at - new Vector3(h.acrossX + 2f, 2.5f, h.acrossZ + 2f), h.at + new Vector3(h.acrossX + 2f, h.high + 3f, h.acrossZ + 2f));
         var made = new ConcurrentBag<Chunk>();
-        keys.RemoveWhere(k => k.Item1 * Size < -14f || k.Item1 * Size > 318f);
+        keys.RemoveWhere(k => k.Item1 * Size < -14f || k.Item1 * Size > 318f || k.Item1 * Size > 306f && k.Item2 * Size > 34f || k.Item1 * Size > 313f && k.Item2 * Size > 30f);
         keys.RemoveWhere(k => k.Item2 * Size > 13f && k.Item1 * Size > 142f && k.Item1 * Size < 214f && k.Item3 * Size < 100f);
         Parallel.ForEach(keys, k => { if (Make(new Vector3(k.Item1, k.Item2, k.Item3) * Size) is { } c) made.Add(c); });
         var all = made.OrderBy(c => c.Lo.x).ThenBy(c => c.Lo.z).ThenBy(c => c.Lo.y).ToList();
@@ -83,7 +83,7 @@ public static class HollowMade
                 for (int k = Mathf.FloorToInt(lo.z / Size); k <= Mathf.FloorToInt(hi.z / Size); k++) keys.Add((i, j, k));
     }
 
-    const float Grain = Size * 1.1f / 2047f;
+    const float Grain = Size / 1920f;
 
     static Chunk Make(Vector3 lo)
     {
@@ -99,7 +99,7 @@ public static class HollowMade
         {
             var p = skin.at[i];
             var way = rock.Out(p.x, p.y, p.z, 0.09f);
-            for (int c = 0; c < 3; c++) writes.Write((ushort)Mathf.Clamp(Mathf.RoundToInt((p[c] - lo[c] + Size * 0.05f) / Grain), 0, 2047));
+            for (int c = 0; c < 3; c++) writes.Write((ushort)Mathf.Clamp(Mathf.RoundToInt((p[c] - lo[c] + Size * 0.05f) / Grain), 0, 4095));
             writes.Write((ushort)0);
             for (int c = 0; c < 3; c++) writes.Write((sbyte)(Mathf.RoundToInt(way[c] * 31f) * 4));
             writes.Write(Eighth(Open(p, way)));
@@ -176,8 +176,8 @@ public static class HollowMade
         if (p.x < 268f) return 0f;
         float sum = 0f;
         if (p.x > 284f)
-            for (int k = 0; k < 5; k++) sum += From(p, way, new Vector3(322f, 9f + 3f * (k % 3), 34f + 8f * k), 13f);
-        return sum + 0.14f * Mathf.Exp(-Mathf.Max(0f, 306f - p.x) / 7.5f) * (0.55f + 0.45f * Mathf.Clamp01(way.x + 0.5f));
+            for (int k = 0; k < 5; k++) sum += From(p, way, new Vector3(322f, 24f + 3f * (k % 3), 34f + 8f * k), 9f);
+        return Mathf.Min(sum, 0.16f) + 0.14f * Mathf.Exp(-Mathf.Max(0f, 306f - p.x) / 7.5f) * (0.55f + 0.45f * Mathf.Clamp01(way.x + 0.5f));
     }
 
     static float White(Vector3 p, Vector3 way)
@@ -188,7 +188,7 @@ public static class HollowMade
             if (s.kind == CaveStoneKind.Block) continue;
             float flat = new Vector2(p.x - s.at.x, p.z - s.at.z).magnitude, lo = s.kind == CaveStoneKind.Hanging ? s.at.y - s.half.y : s.at.y, hi = s.kind == CaveStoneKind.Hanging ? s.at.y : s.at.y + s.half.y;
             if (p.y < lo - 0.6f || p.y > hi + 0.6f) continue;
-            most = Mathf.Max(most, Mathf.Clamp01(1.25f - (flat - s.half.x) / (0.5f + s.half.x)));
+            most = Mathf.Max(most, Mathf.Clamp01(1.25f - (flat - s.half.x) / (0.22f + s.half.x)));
         }
         float runs = Mathf.Clamp01(GorgeNoise.At(p.x / 3.2f, p.y / 14f, p.z / 3.2f, 71) * 2.4f - 1f) * Mathf.Clamp01(1.2f - Mathf.Abs(way.y) * 1.4f);
         string place = rock.PlaceAt(p.x, p.y, p.z);
@@ -249,8 +249,11 @@ public static class HollowMade
             for (int i = Mathf.Max(1, (int)(points.Length * from)); i < points.Length * to; i++)
             {
                 var way = (points[i].at - points[i - 1].at).normalized;
-                var high = points[i].at + Vector3.up * Mathf.Min(0.85f + 0.12f * GorgeNoise.Along(i * 0.7f, 81), points[i].high * 0.55f);
-                if (Wall(high, new Vector3(way.z, 0f, -way.x), 4f, out var at)) cord.Add(at - new Vector3(way.z, 0f, -way.x) * 0.035f);
+                for (int k = 0; k < 4; k++)
+                {
+                    var high = Vector3.Lerp(points[i - 1].at, points[i].at, k / 4f) + Vector3.up * Mathf.Min(0.85f + 0.12f * GorgeNoise.Along((i + k / 4f) * 0.7f, 81), points[i].high * 0.55f);
+                    if (Wall(high, new Vector3(way.z, 0f, -way.x), 4f, out var at)) cord.Add(at - new Vector3(way.z, 0f, -way.x) * 0.05f);
+                }
             }
             yield return cord;
         }
@@ -284,7 +287,7 @@ public static class HollowMade
             for (float z = pool.south; z < pool.north; z += step)
             {
                 float open = float.NaN;
-                for (float x = Mathf.Max(pool.west, -34f); x <= pool.east + step; x += step)
+                for (float x = Mathf.Max(pool.west, -14f); x <= pool.east + step; x += step)
                 {
                     bool here = x < pool.east && (rock.Air(x, pool.level, z) > -0.5f || rock.Air(x + step, pool.level, z + step) > -0.5f);
                     if (here && float.IsNaN(open)) open = x;

@@ -6,10 +6,13 @@ public sealed class PassageWalker
 {
     public readonly List<Vector3> way = new();
     public readonly List<int> holdAt = new();
+    readonly List<CaveHold> holdOf = new();
     public readonly PassageBody body;
     readonly PassageRock rock;
     public float yaw, pitch, stood, still;
     public int next;
+    float sought;
+    bool came;
 
     public PassageWalker(PassageRock rock, PassageBody body)
     {
@@ -27,6 +30,7 @@ public sealed class PassageWalker
             if (hold.fromAbove) back = !back;
             To(back ? hold.over : hold.under);
             holdAt[holdAt.Count - 1] = back ? -1 : 1;
+            holdOf[holdOf.Count - 1] = hold;
             To(back ? hold.under : hold.over);
             return this;
         }
@@ -45,6 +49,7 @@ public sealed class PassageWalker
     {
         way.Add(at);
         holdAt.Add(0);
+        holdOf.Add(null);
         return this;
     }
 
@@ -73,37 +78,40 @@ public sealed class PassageWalker
         return asks;
     }
 
+    BodyAsks Towards(BodyAsks asks, Vector3 to, float dt)
+    {
+        float off = Mathf.Repeat(Mathf.Atan2(to.x, to.z) - yaw + Mathf.PI, Mathf.PI * 2f) - Mathf.PI;
+        yaw += Mathf.Clamp(off, -2.2f * dt, 2.2f * dt);
+        asks.yaw = yaw;
+        asks.ahead = Mathf.Abs(off) < 0.6f ? 0.8f : 0f;
+        return asks;
+    }
+
     BodyAsks Climbs(BodyAsks asks, int up, float dt)
     {
-        asks.left = true;
-        var hold = Nearest();
+        var hold = holdOf[next - 1];
+        var start = up > 0 ? hold.under : hold.over;
+        if (!came && body.holds == null && Mathf.Abs(body.at.y - start.y) < 0.8f && Flat(start, body.at) > 0.25f && sought < 2.5f)
+        {
+            sought += dt;
+            return Towards(asks, start - body.at, dt);
+        }
+        came = true;
         float want = Mathf.Atan2(-hold.outward.x, -hold.outward.z), off = Mathf.Repeat(want - yaw + Mathf.PI, Mathf.PI * 2f) - Mathf.PI;
         yaw += Mathf.Clamp(off, -2f * dt, 2f * dt);
-        pitch += Mathf.Clamp((up > 0 ? 0.5f : -0.75f) - pitch, -1.4f * dt, 1.4f * dt);
+        pitch += Mathf.Clamp((up > 0 ? 0.8f : -0.85f) - pitch, -1.4f * dt, 1.4f * dt);
+        asks.left = body.holds != null || Mathf.Abs(off) < 0.6f;
         asks.yaw = yaw;
         asks.pitch = pitch;
         asks.ahead = up > 0 ? pitch > -0.3f ? 1f : 0f : pitch < -0.5f ? 1f : 0f;
         var to = up > 0 ? hold.over : hold.under;
         if (body.holds == null && Mathf.Abs(body.at.y - to.y) < 0.8f)
         {
-            asks.left = false;
+            asks.left = came = false;
+            sought = 0f;
             next++;
         }
         return asks;
-    }
-
-    CaveHold Nearest()
-    {
-        CaveHold best = null;
-        float least = float.MaxValue;
-        foreach (var h in rock.net.holds)
-        {
-            float d = Mathf.Min(Vector3.Distance(h.over, body.at), Vector3.Distance(h.under, body.at));
-            if (d >= least && body.holds != h) continue;
-            least = body.holds == h ? -1f : d;
-            best = h;
-        }
-        return best;
     }
 
     static float Flat(Vector3 a, Vector3 b) => Mathf.Sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z));

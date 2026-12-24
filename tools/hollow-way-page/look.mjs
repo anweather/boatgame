@@ -1,4 +1,4 @@
-// Pictures and films of the way in, from a person's eyes, by the page itself in a headless browser (tools/hollow-page/out). Usage: node tools/hollow-page/look.mjs pictures <folder> [--only name,name] [--size 1280x720] | films <folder> [--only name].
+// Pictures and films of the way in, from a person's eyes, by the page itself in a headless browser (tools/hollow-way-page/out). Usage: node tools/hollow-way-page/look.mjs pictures <folder> [--only name,name] [--size 1280x720] | films <folder> [--only name] [--every seconds (one sheet of stills that far apart, not a film)].
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -61,7 +61,7 @@ async function pictures() {
 
 async function films() {
   mkdirSync(folder, { recursive: true });
-  const all = views.films.filter((v) => !only || only.includes(v.name)), rate = 24;
+  const all = views.films.filter((v) => !only || only.includes(v.name)), seldom = Number(taken('--every', 0)), rate = seldom ? 1 / seldom : 24;
   await Promise.all(all.map(async (film) => {
     const work = mkdtempSync(join(tmpdir(), 'hollow-film-')), { page, said, close } = await opened();
     await page.evaluate((f) => {
@@ -80,13 +80,14 @@ async function films() {
     for (let i = 0; i < frames; i++) {
       const picture = await page.evaluate((dt) => {
         const h = window.hollow;
-        h.step(dt);
+        for (let left = dt; left > 1e-4; left -= 1 / 24) h.step(Math.min(left, 1 / 24));
         h.frame(dt);
         return document.getElementById('view').toDataURL('image/jpeg', 0.92);
       }, 1 / rate);
       writeFileSync(join(work, `${String(i).padStart(5, '0')}.jpg`), Buffer.from(picture.split(',')[1], 'base64'));
     }
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(rate), '-i', join(work, '%05d.jpg'), '-c:v', 'libx264', '-crf', '24', '-pix_fmt', 'yuv420p', join(folder, `${film.name}.mp4`)]);
+    if (seldom) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(work, '%05d.jpg'), '-vf', 'scale=400:-1,tile=4x5', '-frames:v', '1', join(folder, `${film.name}.jpg`)]);
+    else execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(rate), '-i', join(work, '%05d.jpg'), '-c:v', 'libx264', '-crf', '24', '-pix_fmt', 'yuv420p', join(folder, `${film.name}.mp4`)]);
     console.log(`${film.name}: ${frames} pictures, at ${await page.evaluate(() => window.hollow.arr(window.hollow.body.at).map((v) => v.toFixed(1)).join(', '))}${said.length ? `\n${said.join('\n')}` : ''}`);
     rmSync(work, { recursive: true });
     await close();

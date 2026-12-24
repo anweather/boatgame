@@ -939,6 +939,10 @@ and the sailing word follows once in brackets.
   hillside, the **way in** the passage behind the door, bent so that past the bend only a flame shows the walls. Two metres
   of rock or more lie over all of it but the door. The home island's is by the pool under the falls (`HomeCave`).
 
+**Passage net**: **passage**, **hall**, **hold**, **draught**
+: A cave as many ways joined (`PassageNet`, brief 314): each **passage** of a kind water makes (tube, canyon, keyhole, crawl, squeeze, rift, shaft),
+  **halls** where they meet, a **hold** a line the hands can climb by, the **draught** the air that leans a flame on the way that goes through.
+
 **Cave mouth**: **cut**, **collar**, **throat**
 : Where a cave meets the ground with no gap (D29): the **cut** is the whole cells of the ground's grid taken out,
   the **collar** the one loop of the grid's own corners round the cut, at the ground's heights, and the **throat**

@@ -1,4 +1,4 @@
-// Makes the page of the way in to the city in the cave (docs/design/studies/hollow-way-in): the rock from the game's plain C# (Maker/), its rules turned to the browser's language (tools/walk-code), the page's files and those it shares with the walking page, into out/. Usage: node tools/hollow-page/make.mjs [--page (the page's files alone, the rock as it was made last)] [--publish "<what changed>" (one commit on pages/hollow-way-in, by force, that branch only)].
+// Makes the page of the way in to the city in the cave (docs/design/studies/hollow-way-in): the rock from the game's plain C# (Maker/), its rules turned to the browser's language (tools/walk-code), the page's files and those it shares with the walking page, into out/. Usage: node tools/hollow-way-page/make.mjs [--page (the page's files alone, the rock as it was made last)] [--publish "<what changed>" (one commit on pages/hollow-way-in, by force, that branch only)].
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

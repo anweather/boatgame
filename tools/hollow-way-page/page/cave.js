@@ -133,11 +133,11 @@ export class Cave {
       make(s);
       if (s.v.length) all.push([at, near, s]);
     };
-    for (const line of this.said.cords) for (let i = 0; i + 1 < line.length; i += 12) {
-      const part = line.slice(i, i + 13);
+    for (const line of this.said.cords) for (let i = 0; i + 1 < line.length; i += 40) {
+      const part = line.slice(i, i + 41);
       put(part[Math.floor(part.length / 2)], 15, (s) => cord(s, part));
     }
-    for (const h of this.said.holds) if (h.rope) put(h.from, 18, (s) => rope(s, [h.to[0], h.to[1] + 0.3, h.to[2] + 0.35], [h.from[0], h.from[1] - 1, h.from[2]]).tube([[h.to[0], h.to[1] + 0.3, h.to[2] + 0.35], [h.to[0] - 0.2, h.to[1] - 0.15, h.to[2] + 2.4]], 0.016, [0.46, 0.36, 0.21, 0.05]));
+    for (const h of this.said.holds) if (h.rope) put(h.from, 18, (s) => rope(s, [h.to[0], h.to[1] - 0.35, h.to[2] + 0.02], [h.from[0], h.from[1] - 1, h.from[2]]).tube([[0, -0.35, 0.02], [0, -0.18, 0.06], [0.01, -0.1, 0.2], [0, -0.13, 0.5], [-0.08, -0.2, 1.1], [-0.05, -0.24, 1.8], [-0.2, -0.24, 2.6]].map((d) => d.map((v, i) => v + h.to[i])), 0.016, [0.46, 0.36, 0.21, 0.05]));
     for (let i = 0; i < this.said.rungs.length; i += 10) {
       const some = this.said.rungs.slice(i, i + 10);
       put(some[0][0], 16, (s) => some.forEach(([at, out, half]) => rung(s, at, out, half)));
@@ -155,6 +155,7 @@ export class Cave {
     const gl = this.gl;
     return this.said.water.map((w) => {
       const v = [];
+      if (w.name === 'sea') w.rows.push([-500, -400, -14, 400]);
       if (w.rows) for (const [x0, z0, x1, z1] of w.rows) for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z0], [x1, z1], [x0, z1]]) v.push(x, w.level, z, 0);
       else for (let i = 0; i + 1 < w.ribs.length; i++) for (const p of [w.ribs[i][0], w.ribs[i][1], w.ribs[i + 1][0], w.ribs[i][1], w.ribs[i + 1][1], w.ribs[i + 1][0]]) v.push(...p, 1);
       const vao = gl.createVertexArray(), b = gl.createBuffer(), lo = [0, 1, 2].map((k) => Math.min(...v.filter((_, i) => i % 4 === k)) - 0.1), hi = [0, 1, 2].map((k) => Math.max(...v.filter((_, i) => i % 4 === k)) + 0.1);

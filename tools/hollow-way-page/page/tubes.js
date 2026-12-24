@@ -87,9 +87,9 @@ export function handed(s, wrist, way, up, grips, mirrored = 1) {
   return s;
 }
 
-export function arm(s, shoulder, wrist, way, up, grips, mirrored) {
-  const middle = add(shoulder.map((v, i) => (v + wrist[i]) / 2), [0, -0.09, 0]), cuff = add(wrist, unit(sub(middle, wrist)), 0.05);
-  s.tube([shoulder, middle, add(middle, sub(cuff, middle), 0.6), cuff], [0.075, 0.062, 0.055, 0.05], Cloth, 14);
+export function arm(s, shoulder, wrist, way, up, grips, mirrored, thin = 1) {
+  const middle = add(shoulder.map((v, i) => (v + wrist[i]) / 2), [0, thin < 1 ? -0.16 : -0.09, 0]), cuff = add(wrist, unit(sub(middle, wrist)), 0.07), line = [0, 0.25, 0.5, 0.75, 1], bent = (a, b, c, t) => a.map((v, i) => v * (1 - t) * (1 - t) + 2 * b[i] * t * (1 - t) + c[i] * t * t);
+  s.tube([...line, 1.02].map((t) => bent(shoulder, middle, cuff, Math.min(t, 1.02))), [0.072, 0.07, 0.06, 0.059, 0.049, 0.036].map((v) => v * (thin < 1 ? 0.8 : 1)), Cloth, 14, 0.92);
   s.tube([cuff, wrist], [0.031, 0.026], Skin, 12);
   return handed(s, wrist, way, up, grips, mirrored);
 }
@@ -113,7 +113,7 @@ export function bundle(s, at, turn) {
 export function cord(s, points) {
   if (points.length < 2) return s;
   for (let i = 0; i + 1 < points.length; i += 24) s.tube(points.slice(i, i + 25), 0.009, Hemp, 5);
-  points.forEach((p, i) => i % 4 === 2 && s.ball(p, [0.022, 0.018, 0.022], Hemp, 0.2, i, 5));
+  points.forEach((p, i) => i % 11 === 5 && s.ball(p, [0.022, 0.018, 0.022], Hemp, 0.2, i, 5));
   const end = points.at(-1);
   for (let k = 0; k < 3; k++) s.tube([end, add(end, [0.05 * (k - 1), -0.05, 0.03 * k])], [0.004, 0.001], Hemp, 4);
   return s;
@@ -128,7 +128,8 @@ export function rope(s, from, to) {
 
 export function rung(s, at, outward, half) {
   const side = unit(cross([0, 1, 0], outward));
-  return s.ball(add(at, outward, 0.03), [Math.abs(side[0]) * half * 1.3 + 0.075, 0.085, Math.abs(side[2]) * half * 1.3 + 0.075], [0.2, 0.175, 0.15, 0.4], 0.16, at[1], 10);
+  for (const [on, big] of [[-0.45, 0.9], [0.1, 1.15], [0.6, 0.75]]) s.ball(add(add(at, side, on * half), [0, 1, 0], (luck(at[1], on) - 0.6) * 0.035), [Math.abs(side[0]) * half * 0.75 * big + 0.07, 0.055 * big + 0.02, Math.abs(side[2]) * half * 0.75 * big + 0.07], [0.17, 0.15, 0.13, 0.35], 0.3, at[1] + on, 7);
+  return s;
 }
 
 export const pebble = (s, at, salt, size = 1) => s.ball([at[0], at[1] + 0.035 * size, at[2]], [0.085 * size, 0.042 * size, 0.07 * size], salt % 3 === 0 ? [0.6, 0.57, 0.5, 0.2] : Stone, 0.35, salt, 6);
@@ -144,15 +145,15 @@ export function cairn(s, at) {
 }
 
 export function oldOne(s, at) {
-  const [x, y, z] = at, spine = Array.from({ length: 15 }, (_, i) => [x - 4.2 + i * 0.52, y + 1 + Math.sin(i * 0.23) * 0.75, z + 0.5 + Math.sin(i * 0.4) * 0.35]);
+  const [x, y, z] = at, spine = Array.from({ length: 15 }, (_, i) => [x - 4.2 + i * 0.52, y + 0.72 + Math.sin(i * 0.23) * 0.6, z + 0.5 + Math.sin(i * 0.4) * 0.35]);
   spine.forEach((p, i) => {
-    s.tube([add(p, [-0.2, 0, 0]), p, add(p, [0.2, 0, 0])], [0.13, 0.1, 0.13].map((r) => r * (1.25 - Math.abs(i - 6) * 0.06)), Bone, 8);
+    s.tube([add(p, [-0.235, 0, 0]), p, add(p, [0.235, 0, 0])], [0.1, 0.085, 0.11].map((r) => r * (1.25 - Math.abs(i - 6) * 0.06)), Bone, 8);
     s.tube([p, add(p, [-0.08, 0.38, 0])], [0.055, 0.02], Bone, 6);
   });
   for (let i = 2; i < 12; i++) for (const m of [-1, 1]) {
-    const p = spine[i], r = 0.95 - Math.abs(i - 6) * 0.07, broken = luck(i, m) > 0.78 ? 0.55 : 1;
+    const p = spine[i], r = 0.98 - Math.abs(i - 6) * 0.06, broken = luck(i, m) > 0.78 ? 0.55 : 1;
     s.tube(Array.from({ length: 9 }, (_, k) => {
-      const a = (k / 8) * 2.5 * broken;
+      const a = (k / 8) * 2.75 * broken;
       return [p[0] - 0.05 * k, p[1] + r * (Math.cos(a) - 1) * 0.86, p[2] + m * r * Math.sin(a)];
     }), [0.055, 0.052, 0.05, 0.048, 0.045, 0.04, 0.035, 0.03, 0.02], Bone, 7);
   }

@@ -33,9 +33,9 @@ vec3 torchlight(vec3 p, vec3 n, vec3 look, vec3 own, float open, float rough, fl
     float d2 = dot(to, to), d = sqrt(d2);
     if (d > 17.0) continue;
     to /= d;
-    float falls = strong * exp(-d / 6.2) / (d2 + 0.7), lit = max(dot(n, to), 0.0), s = i == 0 ? shade(p, n) : 1.0;
+    float falls = strong * exp(-d / 6.2) / (d2 + 1.1), lit = max(dot(n, to), 0.0), s = i == 0 ? shade(p, n) : 1.0;
     vec3 half_ = normalize(to - look);
-    float gloss = shine * pow(max(dot(n, half_), 0.0), rough) * (rough + 8.0) / 26.0;
+    float gloss = shine * pow(max(dot(n, half_), 0.0), rough) * (rough + 8.0) / 42.0;
     sum += Fire * falls * s * (own * lit + gloss * smoothstep(0.0, 0.2, lit) * (0.04 + 0.5 * pow(1.0 - max(dot(-look, n), 0.0), 4.0)));
     sum += Fire * vec3(1.0, 0.86, 0.72) * own * strong * 0.05 * open * open * exp(-d / 3.6) / (0.8 + d2 * 0.32);
   }
@@ -97,16 +97,16 @@ void main() {
   vec3 way = toEye / far, n = normalize(normal);
   vec4 big = texture(noises, at * 0.045), mid = texture(noises, at * vec3(0.17, 0.23, 0.17)), small = texture(noises, at * 0.62), fine = texture(noises, at * 2.3);
   float close = exp(-far * 0.13), white = smoothstep(0.25, 0.75, look.x + (mid.a - 0.5) * 0.7), wet = clamp(look.y + (mid.a - 0.5) * 0.5, 0.0, 1.0), flat_ = smoothstep(0.55, 0.85, n.y);
-  vec4 grit = texture(noises, at * 7.1);
-  vec3 bent = (small.rgb - 0.5) * (1.05 - 0.75 * white) + (fine.rgb - 0.5) * 0.55 * close * (1.0 - 0.7 * white) + (grit.rgb - 0.5) * 0.5 * close * close * (1.0 - 0.7 * white) + (mid.rgb - 0.5) * 0.7;
+  vec4 grit = texture(noises, at * 7.1), dust = texture(noises, at * 19.0);
+  vec3 bent = (small.rgb - 0.5) * (1.05 - 0.75 * white) + (fine.rgb - 0.5) * 0.55 * close * (1.0 - 0.7 * white) + ((grit.rgb - 0.5) * 0.6 + (dust.rgb - 0.5) * 0.5 * close) * close * close * (1.0 - 0.7 * white) + (mid.rgb - 0.5) * 0.7;
   float ripples = sin(at.y * 34.0 + mid.a * 9.0 + small.a * 4.0);
   bent.y += white * (1.0 - flat_) * ripples * 0.2 * close;
   n = normalize(n + bent - n * dot(bent, n));
   float bed = smoothstep(0.34, 0.5, abs(fract(at.y * 0.62 + big.a * 1.7 + mid.a * 0.2) - 0.5));
   vec3 own = mix(vec3(0.1, 0.095, 0.092), vec3(0.27, 0.245, 0.215), smoothstep(0.15, 0.95, mid.a * 0.65 + big.a * 0.75 - 0.2));
-  own *= mix(1.0, 0.55, bed * (1.0 - white)) * (0.6 + 0.8 * small.a) * (0.72 + 0.56 * fine.a) * (0.8 + 0.4 * grit.a);
+  own *= mix(1.0, 0.55, bed * (1.0 - white)) * (0.6 + 0.8 * small.a) * (0.72 + 0.56 * fine.a) * (0.8 + 0.4 * grit.a) * (1.0 + (dust.a - 0.5) * 0.7 * close * close);
   own = mix(own, vec3(0.19, 0.125, 0.08) * (0.65 + 0.7 * small.a), flat_ * (1.0 - white) * 0.75 * smoothstep(0.35, 0.65, big.a + small.a * 0.25));
-  own = mix(own, vec3(0.74, 0.67, 0.54) * (0.72 + 0.4 * mid.a), white);
+  own = mix(own, vec3(0.56, 0.51, 0.42) * (0.72 + 0.4 * mid.a), white);
   if (at.x < 24.0) own = mix(own, vec3(0.07, 0.085, 0.05), smoothstep(1.2, 0.2, at.y) * (1.0 - flat_) * 0.8);
   own *= mix(1.0, 0.55, wet * (1.0 - 0.5 * white));
   for (int k = 0; k < 10; k++) {
@@ -220,7 +220,7 @@ void main() {
   vec3 way = toEye / far;
   float t = clock * (runs > 0.5 ? 0.42 : 0.05);
   vec4 a = texture(noises, vec3(at.x * 0.55 - t, at.z * 0.55, clock * 0.035)), b = texture(noises, vec3(at.x * 1.7 - t * 2.0, at.z * 1.7 + 0.3, clock * 0.07));
-  float rough = runs > 0.5 ? 0.3 : 0.045 * (1.0 - still);
+  float rough = runs > 0.5 ? 0.6 : 0.045 * (1.0 - still);
   vec3 n = normalize(vec3((a.r - 0.5) * rough + (b.r - 0.5) * rough * 0.8, 1.0, (a.b - 0.5) * rough + (b.b - 0.5) * rough * 0.8));
   bool below = eye.y < at.y;
   float fresnel = 0.02 + 0.98 * pow(1.0 - abs(dot(way, n)), 5.0);
@@ -228,17 +228,17 @@ void main() {
   if (mirrored > 0.5 && !below) {
     vec2 uv = gl_FragCoord.xy / screen + n.xz * 0.35;
     vec3 m = pow(max(texture(mirror, uv).rgb, 0.0), vec3(2.2));
-    c += m / max(1.0 - m * 0.9, 0.1) / exposure * mix(fresnel, 1.0, 0.12);
+    c += m / max(1.0 - m * 0.9, 0.1) / exposure * mix(fresnel, 1.0, 0.1 + 0.32 * still);
   } else c += (dayTint * lit.x + glowTint * lit.y) * 0.25 * fresnel;
   for (int i = 0; i < 4; i++) {
     if (torches[i].w <= 0.0) continue;
     vec3 to = torches[i].xyz - at;
     float d2 = dot(to, to);
     to /= sqrt(d2);
-    c += Fire * torches[i].w * pow(max(dot(n, normalize(to - way)), 0.0), runs > 0.5 ? 260.0 : 900.0) * 1.6 / (d2 + 0.4);
+    c += Fire * torches[i].w * pow(max(dot(n, normalize(to - way)), 0.0), runs > 0.5 ? 90.0 : 900.0) * (runs > 0.5 ? 2.6 : 1.6) / (d2 + 0.4);
   }
   if (below) c += (dayTint * lit.x) * 0.5 * (0.6 + 0.8 * a.a);
-  colour = vec4(seenBy(fogged(c, far)), below ? 0.55 : clamp(fresnel + 0.26 + (runs > 0.5 ? 0.0 : 0.2), 0.0, 1.0));
+  colour = vec4(seenBy(fogged(c, far)), below ? 0.55 : clamp(fresnel + (runs > 0.5 ? 0.1 + 0.16 * a.a : 0.46), 0.0, 1.0));
 }` };
 
 export const flame = {
@@ -321,7 +321,7 @@ in vec3 at, normal;
 in vec4 own;
 out vec4 colour;
 void main() {
-  if (at.x < 325.0 || (flip > 0.5 ? at.y > 0.0 : at.y < -0.05)) discard;
+  if (at.x < 352.0 || (flip > 0.5 ? at.y > 0.0 : at.y < -0.05)) discard;
   float n = texture(noises, at * 0.03).a, m = texture(noises, at * 0.22).a, high = abs(at.y);
   vec3 c = own.rgb * own.a * (0.7 + 0.6 * m);
   vec3 stone = own.a > 1.5 ? vec3(0.0) : own.rgb * (0.4 + 0.9 * n) * (0.5 + 0.7 * m);
@@ -370,7 +370,7 @@ out vec2 uv;
 out vec3 at;
 void main() {
   uv = vec2(gl_VertexID & 1, gl_VertexID >> 1);
-  vec3 on = mix(foot, top, uv.y), side = normalize(cross(top - foot, eye - on));
+  vec3 on = mix(foot, top, uv.y), side = normalize(cross(top - foot, eye - (top + foot) * 0.5));
   at = on + side * (uv.x - 0.5) * 21.0;
   gl_Position = seen * vec4(at, 1.0);
 }`,
@@ -383,5 +383,5 @@ in vec3 at;
 out vec4 colour;
 void main() {
   float x = uv.x * 2.0 - 1.0, body = pow(max(1.0 - x * x, 0.0), 0.8), dust = 0.55 + 0.9 * texture(noises, at * 0.022 + vec3(0.0, clock * 0.003, 0.0)).a;
-  colour = vec4(vec3(1.0, 0.94, 0.8) * body * dust * strong * 0.13 * mix(1.0, 0.55, 1.0 - uv.y) * min(exposure * 0.4, 1.0), 0.0);
+  colour = vec4(vec3(1.0, 0.94, 0.8) * body * dust * strong * 0.13 * mix(1.0, 0.55, 1.0 - uv.y) * smoothstep(1.0, 0.45, uv.y) * min(exposure * 0.4, 1.0), 0.0);
 }` };

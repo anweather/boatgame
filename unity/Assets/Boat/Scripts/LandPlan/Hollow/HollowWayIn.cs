@@ -4,16 +4,22 @@ using UnityEngine;
 public static class HollowWayIn
 {
     public const int Seed = 314;
-    public const float ChimneyFoot = 1.3f, ChimneyTop = 14.6f, PitLip = 9f, PitFoot = 2f, BalconyHigh = 6.4f, Sea = 0f;
+    public const float ChimneyFoot = 1.3f, ChimneyTop = 14.6f, PerchHigh = 7.8f, LedgeHigh = 30f, Diagonal = 0.70710678f, PitLip = 9f, PitFoot = 2f, BalconyHigh = 6.4f, WaterLevel = 0f;
 
-    public static readonly string[] RightWay = { "sea cave", "the dive", "the shore", "the canyon", "the squeeze", "the crawl", "the pit", "under the pit", "the rill", "the low arch", "the chimney", "the breathing crack", "the glow" };
+    public static readonly string[] RightWay = { "sea cave", "the dive", "the shore", "the canyon", "the squeeze", "the crawl", "the pit", "under the pit", "the rill", "the low arch", "the chimney", "the upper chimney", "the breathing crack", "the glow" };
 
-    static readonly string[] Joined = { "sea cave|the mouth", "sea cave|the dive", "the dive|the shore", "the pit|under the pit", "the rill|under the pit", "the low arch|the rill", "the high way|the wide way", "the high way|the way round", "the high way|the low arch", "the high way|the rill", "the rill|the wide way", "the low arch|the wide way", "the chimney|the low arch", "the breathing crack|the glow", "the breathing crack|the chimney" };
+    static readonly string[] Joined = { "sea cave|the mouth", "sea cave|the dive", "the dive|the shore", "the pit|under the pit", "the rill|under the pit", "the low arch|the rill", "the high way|the wide way", "the high way|the way round", "the high way|the low arch", "the high way|the rill", "the rill|the wide way", "the low arch|the wide way", "the chimney|the low arch", "the chimney|the upper chimney", "the breathing crack|the upper chimney", "the breathing crack|the glow", "the breathing crack|the chimney" };
 
     public static bool Join(string a, string b)
     {
         foreach (string j in Joined) if (j == a + "|" + b || j == b + "|" + a) return true;
         return false;
+    }
+
+    public static Vector3 InTheHall(Vector3 p)
+    {
+        float x = p.x - 309.5f, z = p.z - 50f;
+        return new Vector3(-108f + (x - z) * Diagonal, p.y, -58f + (x + z) * Diagonal);
     }
 
     static PassagePoint P(float x, float y, float z, float wide, float high) => new(x, y, z, wide, high);
@@ -40,7 +46,7 @@ public static class HollowWayIn
         net.Add("the shore", PassageKind.Tube, true, 0f, 0f, new[] { P(42.5f, -2.9f, 0.6f, 5f, 5f), P(46f, -1.5f, 0.8f, 5f, 5f), P(50f, 0.4f, 1.4f, 5f, 5f), P(53f, 1f, 2.4f, 5f, 5f) });
         net.Hall("the grey hall", 53f, 1f, 2.5f, 12f, 9.5f, 10.5f, 0.4f).fallX = 0.07f;
         net.Add("the slit", PassageKind.Shaft, false, 0f, 0f, new[] { P(51f, 9f, 4f, 2.2f, 2.2f), P(49.5f, 17f, 6f, 1.3f, 1.3f), P(49f, 27f, 6.6f, 1.6f, 1.6f) });
-        net.pools.Add(new CavePool { name = "sea", west = -40f, east = 49.5f, south = -20f, north = 20f, level = Sea, deepest = -9f });
+        net.pools.Add(new CavePool { name = "sea", west = -40f, east = 49.5f, south = -20f, north = 20f, level = WaterLevel, deepest = -9f });
         Block(net, 57f, 1.3f, -2.6f, 1.6f, 0.8f, 1.1f, 0.4f, 0.2f);
         Block(net, 57.6f, 1.4f, 9f, 1.2f, 1f, 0.9f, 1.1f, -0.25f);
         Block(net, 50.6f, 0.7f, 6.6f, 1f, 0.6f, 1.4f, 0.2f, 0.15f);
@@ -57,7 +63,8 @@ public static class HollowWayIn
         net.Hall("the first rest", 98f, 9.2f, 51.5f, 3.2f, 3f, 3.6f, 0.12f);
         net.Add("the squeeze", PassageKind.Squeeze, true, 1.4f, 0f, new[] { P(100f, 9.3f, 53f, 0.62f, 2.4f), P(102.5f, 9.4f, 54.6f, 0.45f, 2.3f), P(105.5f, 9.5f, 55.2f, 0.42f, 2.2f), P(108.5f, 9.5f, 57f, 0.46f, 2.3f), P(110.5f, 9.4f, 58.6f, 0.66f, 2.3f) });
         net.Hall("the breath", 112f, 9.35f, 59.6f, 1.9f, 1.8f, 2.7f, 0.05f);
-        net.Add("the crawl", PassageKind.Crawl, true, 1.4f, 0.2f, new[] { P(113f, 9.25f, 60.2f, 1.6f, 1.1f), P(116f, 9.2f, 62f, 1.5f, 0.8f), P(121f, 9.15f, 64.5f, 1.5f, 0.76f), P(126.5f, 9.1f, 63f, 1.6f, 0.78f), P(131f, 9.05f, 60.2f, 1.7f, 0.9f), P(133f, 9f, 59f, 1.8f, 1.5f) });
+        net.Add("the crawl", PassageKind.Crawl, true, 1.4f, 0.2f, new[] { P(113f, 9.25f, 60.2f, 1.6f, 1.1f), P(116f, 9.2f, 62f, 1.5f, 0.84f), P(119f, 9.17f, 64.6f, 1.3f, 0.78f), P(122.5f, 9.15f, 66f, 1.6f, 1f), P(125.5f, 9.12f, 64.6f, 1.15f, 0.76f), P(128f, 9.08f, 61.6f, 1.3f, 0.78f), P(131f, 9.05f, 60.2f, 1.7f, 1.05f), P(133f, 9f, 59f, 1.8f, 1.5f) });
+        net.Hall("the bell", 122.3f, 9.15f, 66.1f, 1.25f, 1.1f, 2f, 0.03f);
         net.Hall("over the pit", 135.2f, 9f, 58.4f, 2.6f, 2.3f, 3.6f, 0.05f);
     }
 
@@ -87,27 +94,29 @@ public static class HollowWayIn
     static void Wrong(PassageNet net)
     {
         net.Add("the wide way", PassageKind.Canyon, false, 0f, 0f, new[] { P(217f, 1.1f, 86f, 3.2f, 4.2f), P(224f, 1.4f, 93f, 3f, 4f), P(229.5f, 2f, 104f, 2.8f, 4.2f), P(224f, 2.3f, 116f, 2.5f, 3.8f), P(228f, 1.8f, 128f, 2.2f, 3.2f), P(236f, 1.1f, 136f, 1.7f, 2.3f), P(240f, 0.7f, 143f, 1.9f, 2.2f), P(243f, 0.5f, 148f, 2.4f, 2.4f) });
-        net.Hall("the still pool", 246f, 0.4f, 152f, 10f, 9f, 7.5f, 0.12f).fallZ = -0.09f;
+        net.Hall("the still pool", 246f, 0.4f, 152f, 10f, 9f, 5.2f, 0.1f).fallZ = -0.2f;
         net.pools.Add(new CavePool { name = "still", west = 232f, east = 262f, south = 144.5f, north = 166f, level = 0.12f, deepest = -6f });
-        for (int i = 0; i < 26; i++)
+        for (int i = 0; i < 64; i++)
         {
-            float a = GorgeNoise.Hash(i, 1, 0, Seed + 50), b = GorgeNoise.Hash(i, 2, 0, Seed + 50), size = 0.14f + 0.3f * GorgeNoise.Hash(i, 3, 0, Seed + 50);
-            float x = 239f + a * 14f, z = 149f + b * 10f, across = (x - 246f) / 10f, along = (z - 152f) / 9f, top = 0.4f + 7.5f * (0.2f + 0.8f * Mathf.Sqrt(Mathf.Max(0.05f, 1f - across * across - along * along)));
-            Drip(net, i % 9 == 4 ? CaveStoneKind.Column : CaveStoneKind.Hanging, x, i % 9 == 4 ? -0.6f : top + 0.4f, z, size, i % 9 == 4 ? top + 1.2f : 0.9f + size * 6f * b);
+            float a = GorgeNoise.Hash(i, 1, 0, Seed + 50), b = GorgeNoise.Hash(i, 2, 0, Seed + 50), size = 0.09f + 0.26f * GorgeNoise.Hash(i, 3, 0, Seed + 50);
+            float x = 239f + a * 14f, z = 149f + b * 10f, across = (x - 246f) / 10f, along = (z - 152f) / 9f, top = 0.4f - 0.2f * (z - 152f) + 5.2f * (0.2f + 0.8f * Mathf.Sqrt(Mathf.Max(0.05f, 1f - across * across - along * along)));
+            Drip(net, i % 9 == 4 ? CaveStoneKind.Column : CaveStoneKind.Hanging, x, i % 9 == 4 ? -1.9f : top + 0.4f, z, size, i % 9 == 4 ? top + 2.4f : 0.5f + size * 6f * b);
         }
         net.Add("the high way", PassageKind.Canyon, false, 0f, 0f, new[] { P(211f, 1.2f, 86.5f, 1.7f, 3f), P(207f, 2.4f, 94f, 1.4f, 3f), P(210f, 4f, 103f, 1.3f, 3.2f), P(206f, 5.4f, 112f, 1.4f, 3f), P(202f, 6.3f, 118f, 2f, 3f), P(199f, 7.2f, 127f, 1.4f, 3.4f), P(205f, 8.4f, 137f, 1.25f, 3f), P(199f, 9.4f, 146f, 1.2f, 2.6f), P(191f, 10f, 149f, 1.3f, 2.2f), P(186f, 10.2f, 154f, 1.7f, 2.3f), P(183f, 10.2f, 157.5f, 2.2f, 2.6f) });
         net.Hall("the old one's hall", 181f, 10.2f, 160f, 7.5f, 7f, 5.5f, 0.15f);
-        net.Add("the way round", PassageKind.Tube, false, 0f, 0f, new[] { P(202f, 6.4f, 118f, 1.8f, 1.8f), P(194f, 6.7f, 121f, 1.4f, 1.5f), P(185f, 6.9f, 117f, 1.3f, 1.35f), P(177f, 6.8f, 120f, 1.3f, 1.25f), P(168f, 6.7f, 114f, 1.4f, 1.5f), P(163.5f, 6.6f, 106f, 1.5f, 1.7f), P(163f, BalconyHigh, 99f, 1.8f, 2f), P(163f, BalconyHigh, 95.6f, 2.4f, 2.6f) });
+        net.Add("the way round", PassageKind.Tube, false, 0f, 0f, new[] { P(202f, 6.4f, 118f, 1.8f, 1.8f), P(194f, 6.7f, 121f, 1.4f, 1.5f), P(185f, 6.9f, 117f, 1.3f, 1.35f), P(177f, 6.8f, 120f, 1.3f, 1.25f), P(168f, 6.7f, 114f, 1.4f, 1.5f), P(163.5f, 6.6f, 106f, 1.5f, 1.7f), P(163f, BalconyHigh, 99f, 1.8f, 2f), P(163f, BalconyHigh, 96f, 3.6f, 3.6f) });
     }
 
     static void Onward(PassageNet net)
     {
-        net.Add("the low arch", PassageKind.Tube, true, 1.4f, 0.09f, new[] { P(216f, 0.85f, 81f, 1.5f, 1.35f), P(221f, 0.8f, 76f, 1.2f, 1.2f), P(229f, 0.95f, 72.5f, 1.1f, 1.45f), P(236f, 1.05f, 77f, 1.1f, 1.8f), P(243f, 1.1f, 72f, 1.1f, 1.6f), P(241f, 1.15f, 63.5f, 1f, 1.7f), P(247f, 1.25f, 57f, 1.2f, 1.9f), P(251.4f, ChimneyFoot, 56f, 1.6f, 2.4f), P(253.3f, ChimneyFoot, 56f, 1.6f, 2.4f) });
-        net.Add("the chimney", PassageKind.Shaft, true, 1.4f, 0f, new[] { P(253.2f, ChimneyFoot, 56f, 1.7f, 1.7f), P(253.4f, 7.6f, 55.8f, 1.25f, 1.25f), P(253.2f, ChimneyTop + 2f, 55.6f, 1.45f, 1.45f) });
-        net.Hall("over the chimney", 255.6f, ChimneyTop, 55f, 2.3f, 1.9f, 2.8f, 0.05f);
-        net.Add("the breathing crack", PassageKind.Rift, true, 1.4f, 0f, new[] { P(256.8f, 14.65f, 54.6f, 0.9f, 3f), P(261f, 14.9f, 52f, 0.62f, 4f), P(268f, 15.4f, 53.5f, 0.56f, 4.6f), P(275f, 15.8f, 49.5f, 0.6f, 4.6f), P(282f, 16.2f, 51f, 0.66f, 4f), P(288f, 16.5f, 46.5f, 0.85f, 3.4f) });
-        net.Add("the glow", PassageKind.Canyon, true, 1.4f, 0f, new[] { P(287f, 16.45f, 47.2f, 0.9f, 3.2f), P(293f, 16.7f, 43f, 1.4f, 3f), P(299f, 16.9f, 44.5f, 2f, 3.2f), P(305f, 17f, 49f, 3.4f, 4f), P(309.5f, 17f, 50f, 6.5f, 5.5f), P(312.5f, 17f, 50f, 11f, 9f) });
-        net.Hall("the great hall", 347f, -4f, 50f, 35f, 42f, 60f, 0.4f);
+        net.Add("the low arch", PassageKind.Tube, true, 1.4f, 0.09f, new[] { P(216f, 0.85f, 81f, 1.5f, 1.35f), P(221f, 0.8f, 76f, 1.2f, 1.2f), P(229f, 0.95f, 72.5f, 1.1f, 1.45f), P(236f, 1.05f, 77f, 1.1f, 1.8f), P(243f, 1.1f, 72f, 1.1f, 1.6f), P(241f, 1.15f, 63.5f, 1.2f, 1.85f), P(247f, 1.25f, 57f, 1.2f, 1.9f), P(251.4f, ChimneyFoot, 56f, 1.6f, 2.4f), P(253.3f, ChimneyFoot, 56f, 1.6f, 2.4f) });
+        net.Add("the chimney", PassageKind.Shaft, true, 1.4f, 0f, new[] { P(253.2f, ChimneyFoot, 56f, 1.7f, 1.7f), P(253.3f, 5f, 55.7f, 1.35f, 1.35f), P(253.2f, PerchHigh + 2f, 55.6f, 1.6f, 1.6f) });
+        net.Hall("the perch", 253.5f, PerchHigh, 57.1f, 1.5f, 1.7f, 2.5f, 0.03f);
+        net.Add("the upper chimney", PassageKind.Shaft, true, 1.4f, 0f, new[] { P(253.7f, PerchHigh + 0.2f, 58.1f, 1.7f, 1.7f), P(253.9f, 11f, 58.2f, 1.4f, 1.4f), P(253.8f, ChimneyTop + 2f, 57.9f, 1.8f, 1.8f) });
+        net.Hall("over the chimney", 255.7f, ChimneyTop, 56.2f, 2.5f, 2.5f, 2.8f, 0.05f);
+        net.Add("the breathing crack", PassageKind.Rift, true, 1.4f, 0f, new[] { P(256.8f, 14.65f, 54.6f, 0.9f, 3f), P(261f, 16f, 52f, 0.62f, 4f), P(268f, 18.4f, 53.5f, 0.56f, 4.6f), P(275f, 21f, 49.5f, 0.6f, 4.6f), P(282f, 23.6f, 51f, 0.66f, 4f), P(288f, 25.8f, 46.5f, 0.85f, 3.4f) });
+        net.Add("the glow", PassageKind.Canyon, true, 1.4f, 0f, new[] { P(287f, 25.45f, 47.2f, 0.9f, 3.2f), P(293f, 27.6f, 43f, 1.4f, 3f), P(299f, 29.3f, 44.5f, 1.8f, 2.8f), P(305f, LedgeHigh, 49f, 2.2f, 2.5f), P(309.5f, LedgeHigh, 50f, 6.5f, 5.5f), P(312.5f, LedgeHigh, 50f, 11f, 9f) });
+        net.Hall("the great hall", 347f, -4f, 50f, 35f, 42f, 76f, 0.4f);
         net.pools.Add(new CavePool { name = "lake", west = 310f, east = 318f, south = 10f, north = 90f, level = 0.02f, deepest = -9f });
     }
 
@@ -115,7 +124,8 @@ public static class HollowWayIn
     {
         net.holds.Add(new CaveHold { name = "the pit", from = new Vector3(138.75f, PitFoot + 1f, 57.5f), to = new Vector3(136.95f, PitLip + 0.35f, 57.5f), outward = new Vector3(0.12f, 0f, 0.99f), over = new Vector3(135.4f, PitLip, 58.4f), under = new Vector3(138.3f, PitFoot, 58.7f), fromAbove = true });
         net.holds.Add(new CaveHold { name = "the balcony", from = new Vector3(163.5f, 2.6f, 94.55f), to = new Vector3(163.4f, BalconyHigh + 0.3f, 94.75f), outward = new Vector3(0f, 0f, -1f), over = new Vector3(163f, BalconyHigh, 97.6f), under = new Vector3(163.4f, 1.6f, 93.2f), rope = true });
-        net.holds.Add(new CaveHold { name = "the chimney", from = new Vector3(253.9f, ChimneyFoot + 1f, 55.9f), to = new Vector3(253.9f, ChimneyTop + 0.35f, 55.4f), outward = new Vector3(-0.98f, 0f, 0.1f), over = new Vector3(255.6f, ChimneyTop, 55f), under = new Vector3(252.6f, ChimneyFoot, 56f) });
+        net.holds.Add(new CaveHold { name = "the chimney", from = new Vector3(253.9f, ChimneyFoot + 1f, 55.9f), to = new Vector3(253.9f, PerchHigh + 0.35f, 55.5f), outward = new Vector3(-0.98f, 0f, 0.1f), over = new Vector3(253.5f, PerchHigh, 57.2f), under = new Vector3(252.6f, ChimneyFoot, 56f) });
+        net.holds.Add(new CaveHold { name = "the upper chimney", from = new Vector3(253.15f, PerchHigh + 1f, 58.2f), to = new Vector3(253.2f, ChimneyTop + 0.35f, 58f), outward = new Vector3(1f, 0f, 0f), over = new Vector3(255.4f, ChimneyTop, 56.9f), under = new Vector3(253.8f, PerchHigh, 57.9f) });
         Mark(net, CaveMark.Torches, 48.6f, 0.7f, 5f);
         Mark(net, CaveMark.Torches, 111.6f, 9.4f, 60.9f);
         Mark(net, CaveMark.Torches, 152.6f, 1.6f, 67.4f);

@@ -79,8 +79,8 @@
   {
    "name": "08-the-pit",
    "eye": [
-    135.9,
-    10.5,
+    135.6,
+    10.4,
     58.4
    ],
    "yaw": 92,
@@ -109,22 +109,22 @@
   {
    "name": "11-the-still-pool",
    "eye": [
-    243.2,
-    2,
-    147.6
+    243.5,
+    1.5,
+    151.6
    ],
-   "yaw": 32,
-   "pitch": -4
+   "yaw": 38,
+   "pitch": -10
   },
   {
    "name": "12-the-old-one",
    "eye": [
-    184.4,
+    182.6,
     11.7,
-    156.8
+    157.4
    ],
-   "yaw": -34,
-   "pitch": -8
+   "yaw": -8,
+   "pitch": -10
   },
   {
    "name": "13-the-balcony",
@@ -159,18 +159,18 @@
   {
    "name": "16-the-crack",
    "eye": [
-    262.6,
-    16.5,
-    52.15
+    268.3,
+    20.1,
+    53.35
    ],
-   "yaw": 78,
-   "pitch": 5
+   "yaw": 116,
+   "pitch": 14
   },
   {
    "name": "17-the-glow",
    "eye": [
     293.4,
-    18.3,
+    29.2,
     43.2
    ],
    "yaw": 78,
@@ -180,26 +180,26 @@
    "name": "18-the-ledge",
    "eye": [
     311.4,
-    18.7,
+    31.7,
     50
    ],
    "yaw": 90,
-   "pitch": -7
+   "pitch": -12
   },
   {
    "name": "19-a-friend-ahead",
    "eye": [
-    85.6,
-    9.4,
-    41.3
+    79.2,
+    6.5,
+    25.2
    ],
-   "yaw": 44,
+   "yaw": 112,
    "pitch": -6,
    "friend": [
-    88.0,
-    8.2,
-    43.8,
-    44,
+    81.6,
+    5.25,
+    24.2,
+    112,
     "walk",
     1.72
    ]
@@ -278,7 +278,7 @@
     "the crawl"
    ],
    "skip": 3,
-   "seconds": 40
+   "seconds": 44
   },
   {
    "name": "4-the-pit",
@@ -317,15 +317,16 @@
    ],
    "yaw": 90,
    "through": [
-    "the chimney"
+    "the chimney",
+    "the upper chimney"
    ],
-   "seconds": 34
+   "seconds": 31
   },
   {
    "name": "7-the-last-twenty-steps",
    "from": [
     287,
-    16.7,
+    25.7,
     47.2
    ],
    "yaw": 120,

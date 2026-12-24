@@ -9,7 +9,7 @@ import { linked, program } from './walk/gl.js';
 import { Crowd, Figure, Folk } from './walk/people.js';
 import { Friend, Together, believed } from './walk/friends.js';
 
-const Burns = 660, Strong = 5.2, Last = 70, Start = [3.5, 1.4, 0.2, 1.45, 0.02], Arm = 1.9;
+const Burns = 660, Strong = 5.6, Last = 70, Start = [3.5, 1.4, 0.2, 1.45, 0.02], Arm = 1.9;
 const $ = (id) => document.getElementById(id), canvas = $('view'), debug = location.hash.includes('debug');
 const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!window.keepsPicture });
 const vec = Vector3$.make_Single_Single_Single, rock = PassageRock$.make(HollowWayIn$.Make()), body = PassageBody$.make(rock, vec(Start[0], Start[1], Start[2]));
@@ -113,7 +113,11 @@ function friendHeld(a) {
 function drawnHands(eye, f, r, u, dt) {
   const s = new Shapes(), at = (x, y, z) => add(add(add(eye, r, x), u, y), f, z), sway = Math.sin(state.bob) * 0.012, low = clamp((1.25 - body.high) / 0.6, 0, 1);
   let foot = null, tip = null;
-  if (state.torch > 0) {
+  if (state.torch > 0 && body.holds) {
+    foot = at(0.24, -0.16, -0.1);
+    tip = stick(s, foot, [0, 1, 2].map((i) => u[i] * 0.95 + r[i] * 0.1 - f[i] * 0.22), clamp(state.torch / Burns, 0, 1));
+    if (airAt(tip) < 0.08) tip = add(eye, f, -0.12);
+  } else if (state.torch > 0) {
     let wrist = at(0.3 + sway, -0.36 + Math.abs(sway) * 0.7 + low * 0.1, 0.5 + low * 0.05);
     let way = [0, 1, 2].map((i) => u[i] * (0.95 - low * 0.55) + f[i] * (0.24 + low * 0.7) + r[i] * 0.12);
     way = way.map((v) => v / Math.hypot(...way));
@@ -132,9 +136,11 @@ function drawnHands(eye, f, r, u, dt) {
     arm(s, at(0.34, -0.7, 0.02), add(add(wrist, r, 0.045), f, -0.085), wayHand, way, 1.05, -1);
   }
   if (body.holds) {
-    const h = body.holds, on = clamp((body.at.y + 1.72 - h.from.y) / (h.to.y - h.from.y), 0, 1), step = Math.floor(body.climbed / 0.45), reach = Math.abs(((body.climbed / 0.45) % 1) - 0.5) < 0.25 ? 0.06 : 0, to = [mix(h.from.x, h.to.x, on), mix(h.from.y, h.to.y, on) + reach + (step % 2) * 0.08, mix(h.from.z, h.to.z, on)], out = arr(h.outward);
-    const wrist = add(add(to, out, h.rope ? 0.05 : 0.12), [0, -0.09, 0]);
-    arm(s, at(-0.3, -0.5, 0), wrist, [-out[0] * 0.5, 0.85, -out[2] * 0.5], out, 0.9, 1);
+    const h = body.holds, on = clamp((body.at.y + (state.pitch < -0.3 ? 1.12 : 1.78) - h.from.y) / (h.to.y - h.from.y), 0, 1), step = Math.floor(body.climbed / 0.45), reach = Math.abs(((body.climbed / 0.45) % 1) - 0.5) < 0.25 ? 0.06 : 0, to = [mix(h.from.x, h.to.x, on), mix(h.from.y, h.to.y, on) + reach + (step % 2) * 0.08, mix(h.from.z, h.to.z, on)], out = arr(h.outward);
+    const rungs = h.rope ? [] : cave.said.rungs.map((g) => g[0]).filter((g) => Math.hypot(g[0] - to[0], g[2] - to[2]) < 0.7 && Math.abs(g[1] - to[1]) < 0.4).sort((a, b) => far(a, to) - far(b, to));
+    if (rungs[0]) state.grip = rungs[0];
+    const wrist = add(add(rungs[0] ? state.grip : to, out, h.rope ? 0.05 : 0.1), [0, -0.1, 0]);
+    arm(s, at(-0.34, state.pitch < -0.3 ? 0.05 : -0.62, state.pitch < -0.3 ? -0.3 : -0.1), wrist, [-out[0] * 0.5, 0.85, -out[2] * 0.5], out, 0.9, 1, 0.68);
     if (!state.torch) arm(s, at(0.3, -0.5, 0), add(wrist, r, 0.24).map((v, i) => v - (i === 1 ? 0.22 : 0)), [-out[0] * 0.5, 0.85, -out[2] * 0.5], out, 0.9, -1);
   } else if (state.link?.hands) {
     const to = state.link.hands ?? state.link.at;
@@ -187,7 +193,7 @@ function friendsNow(dt, flames, torches) {
 function laidLow(into, row) {
   Figure.prototype.lay.call(this, into, row);
   if (!this.prone) return this;
-  const c = Math.cos(1.42), s = Math.sin(1.42), side = [Math.cos(this.yaw), 0, -Math.sin(this.yaw)], hips = [this.at[0], this.at[1] + 0.95, this.at[2]], to = [this.at[0], this.at[1] + 0.27, this.at[2]];
+  const c = Math.cos(1.42), s = Math.sin(1.42), side = [Math.cos(this.yaw), 0, -Math.sin(this.yaw)], hips = [this.at[0], this.at[1] + 0.95, this.at[2]], to = [this.at[0], this.at[1] + 0.4, this.at[2]];
   const m = [0, 1, 2].map((i) => [0, 1, 2].map((j) => (i === j ? c : 0) + (1 - c) * side[i] * side[j] + s * [[0, -side[2], side[1]], [side[2], 0, -side[0]], [-side[1], side[0], 0]][i][j]));
   for (let b = 0, o = row; b < this.folk.bones; b++, o += 12) {
     const was = into.slice(o, o + 12);
@@ -256,14 +262,14 @@ function frame(dt) {
   }
   const day = dayAt(eye), glow = glowAt(eye), dark = strong <= 0 && torches.every((t) => t[3] < 1 || far(t, eye) > 7) && day < 0.02;
   state.touch += ((dark ? 0.16 : 0) - state.touch) * (1 - Math.exp(-dt / (dark ? 6 : 0.6)));
-  const wants = day > 0.02 ? mix(3.4, 1.05, Math.min(1, Math.sqrt(day))) : mix(3, 4.2, glow) * (strong > 0 ? clamp(0.34 + airAt(eye) * 0.42, 0.42, 1) : 1);
+  const wants = day > 0.02 ? mix(3.4, 1.05, Math.min(1, Math.sqrt(day))) : mix(3, 4.2, glow) * (strong > 0 ? clamp(0.22 + airAt(eye) * 0.42, body.holds ? 0.28 : 0.3, body.holds ? 0.4 : 1) : 1);
   state.exposure = state.pose ? wants : state.exposure + (wants - state.exposure) * (1 - Math.exp(-dt / (wants > state.exposure ? 2.6 : 0.5)));
-  const soot = cave.said.soot.filter((p) => far(p, eye) < 16).sort((a, b) => far(a, eye) - far(b, eye)).slice(0, 10), lit = torches.sort((a, b) => (a === torches[0] ? -1 : far(a, eye) - far(b, eye))).slice(0, 4);
+  const soot = cave.said.soot.filter((p) => far(p, eye) < 16).sort((a, b) => far(a, eye) - far(b, eye)).slice(0, 10), lit = torches.sort((a, b) => far(a, eye) - far(b, eye)).slice(0, 4);
   while (lit.length < 4) lit.push([0, 0, 0, 0]);
   const ownHands = marks.find((m) => m.mark === 'Hands');
   const all = {
     eye, clock: state.clock, exposure: state.exposure, touch: state.touch, torches: new Float32Array(lit.flat()), dayTint: [0.72, 0.9, 1], glowTint: [1, 0.62, 0.3], lit: [day * 0.8, glow * 0.12, 0, 0],
-    fog: [under ? 0.24 : 0.006, 0, 0, 0], fogTint: under ? [0.03, 0.13, 0.15].map((v) => v * (day + 0.012)) : [0, 0, 0], shadowed: lit[0][3] > 0.05 && !state.plain ? 1 : 0, shadowAt: lit[0].slice(0, 3),
+    fog: [under ? 0.24 : 0.006, 0, 0, 0], fogTint: under ? [0.05, 0.24, 0.28].map((v) => v * (day + 0.01)) : [0, 0, 0], shadowed: lit[0][3] > 0.05 && !state.plain ? 1 : 0, shadowAt: lit[0].slice(0, 3),
     soot: new Float32Array([...soot.flatMap((p) => [...p, 1]), ...Array((10 - soot.length) * 4).fill(0)]), handsAt: ownHands ? [...ownHands.at.slice(0, 1), ownHands.at[1] + 1.5, ownHands.at[2], 1] : [0, 0, 0, 0],
   };
   const drawn = cave.draw({

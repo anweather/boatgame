@@ -9,7 +9,7 @@ public struct BodyAsks
 
 public sealed class PassageBody
 {
-    public const float Tall = 1.72f, Least = 0.42f, Round = 0.24f, Thin = 0.13f, StepUp = 0.45f, Pace = 1.55f, SwimPace = 1f, Breath = 32f, Reach = 0.95f, FromRock = 0.42f, Afloat = 1.2f, EyeUnder = 0.12f, HurtFrom = 3.2f, LostFrom = 9f;
+    public const float Tall = 1.72f, Least = 0.42f, Round = 0.24f, Thin = 0.13f, StepUp = 0.45f, Walking = 1.55f, SwimPace = 1f, Breath = 32f, ArmLong = 0.95f, FromRock = 0.42f, Afloat = 1.2f, EyeUnder = 0.12f, HurtFrom = 3.2f, LostFrom = 9f;
 
     readonly PassageRock rock;
     public Vector3 at, vel, lastAir, lastStood;
@@ -18,7 +18,7 @@ public sealed class PassageBody
     public int washed;
     public CaveHold holds;
     float along, fell, over;
-    bool upward;
+    bool upward, spent;
 
     public PassageBody(PassageRock rock, Vector3 at)
     {
@@ -89,8 +89,9 @@ public sealed class PassageBody
 
     bool Takes(BodyAsks asks)
     {
-        if (!asks.left && !(asks.right && !torch)) return false;
-        float least = Reach;
+        spent &= asks.left || asks.right && !torch;
+        if (spent || !asks.left && !(asks.right && !torch)) return false;
+        float least = float.MaxValue;
         CaveHold best = null;
         var shoulder = new Vector3(at.x, at.y + high * 0.8f, at.z);
         foreach (var h in rock.net.holds)
@@ -98,6 +99,8 @@ public sealed class PassageBody
             float t = Nearest(h, shoulder), d = Vector3.Distance(shoulder, Vector3.Lerp(h.from, h.to, t));
             bool above = at.y > h.over.y - 0.6f && Vector3.Distance(at, h.over) < 1.4f;
             if (above) d = Mathf.Min(d, 0.5f);
+            if (d >= ArmLong) continue;
+            d += 0.4f * (1f + h.outward.x * Mathf.Sin(yaw) + h.outward.z * Mathf.Cos(yaw));
             if (d >= least) continue;
             least = d;
             best = h;
@@ -130,6 +133,7 @@ public sealed class PassageBody
             high = Mathf.MoveTowards(high, 1.2f, dt * 2f);
             if (over > 0f) return;
             holds = null;
+            spent = true;
             fell = at.y;
             return;
         }
@@ -140,7 +144,7 @@ public sealed class PassageBody
             return;
         }
         bool both = asks.left && asks.right && !torch;
-        float pull = 0.45f + 1.1f * Mathf.Abs(Mathf.Repeat(climbed / 0.45f, 2f) - 1f), rate = (both ? 0.62f : 0.4f) * pull, way = pitch < -0.45f ? -1f : 1f;
+        float pull = 0.45f + 1.1f * Mathf.Abs(Mathf.Repeat(climbed / 0.45f, 2f) - 1f), rate = (both ? 0.7f : 0.48f) * pull, way = pitch < -0.45f ? -1f : 1f;
         float by = asks.ahead * way * rate * dt;
         climbed += Mathf.Abs(by);
         along += by / h.Length;
@@ -205,7 +209,7 @@ public sealed class PassageBody
     {
         swims = false;
         float sy = Mathf.Sin(yaw), cy = Mathf.Cos(yaw), m = Mathf.Sqrt(asks.ahead * asks.ahead + asks.side * asks.side), low = Mathf.Clamp01((high - Least) / (Tall - Least));
-        float speed = Pace * (0.27f + 0.73f * low * low) * Mathf.Lerp(1f, 0.32f, turned) * (1f - 0.5f * Mathf.Clamp01(hurt));
+        float speed = Walking * (0.27f + 0.73f * low * low) * Mathf.Lerp(1f, 0.32f, turned) * (1f - 0.5f * Mathf.Clamp01(hurt));
         if (water > PassageRock.Dry) speed *= 1f - 0.45f * Mathf.Clamp01((water - at.y) / 0.9f);
         if (m > 1f) speed /= m;
         var want = new Vector3((sy * asks.ahead + cy * asks.side) * speed, vel.y, (cy * asks.ahead - sy * asks.side) * speed);

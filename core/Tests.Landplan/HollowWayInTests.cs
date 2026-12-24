@@ -11,9 +11,8 @@ public class HollowWayInTests
 
     static PassageWalker At(Vector3 at) => new(Rock.Value, new PassageBody(Rock.Value, at) { torch = true });
 
-    static float Goes(PassageWalker w, string what, float most)
+    static float Goes(PassageWalker w, string what, float most, float dt = 1f / 30f)
     {
-        const float dt = 1f / 30f;
         float time = 0f, still = 0f, highest = 0f;
         var was = w.body.at;
         while (!w.Done)
@@ -44,9 +43,15 @@ public class HollowWayInTests
     }
 
     [Test]
+    public void TheClimbsAreTheSameOnASlowMachine()
+    {
+        foreach (float dt in new[] { 1f / 12f, 1f / 24f, 1f / 60f }) Goes(At(new Vector3(249f, 1.5f, 56.4f)).Through("the chimney", false).Through("the upper chimney", false).Through("the breathing crack", false), "up", 200f, dt);
+    }
+
+    [Test]
     public void AndOutAgain()
     {
-        var w = At(new Vector3(308f, 17.1f, 50f));
+        var w = At(new Vector3(308f, 30.1f, 50f));
         foreach (string leg in HollowWayIn.RightWay.Reverse()) w.Through(leg, true);
         Goes(w, "out", 800f);
     }
@@ -67,6 +72,16 @@ public class HollowWayInTests
         Goes(w, "round", 300f);
         var back = At(new Vector3(166f, 2.2f, 85f)).To(164f, 1.6f, 91f).Through("the balcony", false).Through("the way round", true);
         Goes(back, "round from below", 300f);
+    }
+
+    [Test]
+    public void TheWayEndsOnTheLedgeOfTheTown()
+    {
+        var ledge = HollowWayIn.InTheHall(new Vector3(309.5f, HollowWayIn.LedgeHigh, 50f));
+        Assert.Less(Vector3.Distance(ledge, new Vector3(-108f, 30f, -58f)), 0.01f);
+        var on = HollowWayIn.InTheHall(new Vector3(319.5f, HollowWayIn.LedgeHigh, 50f));
+        Assert.Greater(on.x, ledge.x + 7f);
+        Assert.Greater(on.z, ledge.z + 7f);
     }
 
     [Test]
@@ -101,7 +116,7 @@ public class HollowWayInTests
     {
         var rock = Rock.Value;
         const float cell = 0.25f;
-        const int wide = 1320, high = 160, deep = 860;
+        const int wide = 1320, high = 200, deep = 860;
         var seen = new bool[wide * high * deep];
         var left = new Stack<int>();
         int Key(float x, float y, float z) => ((int)Math.Round((z + 25f) / cell) * high + (int)Math.Round((y + 12f) / cell)) * wide + (int)Math.Round((x + 5f) / cell);
@@ -121,7 +136,7 @@ public class HollowWayInTests
         {
             int at = left.Pop();
             float x = at % wide * cell - 5f, y = at / wide % high * cell - 12f, z = at / wide / high * cell - 25f;
-            if (x < 1f || x > 309f || y > 22f) continue;
+            if (x < 1f || x > 309f || y > 36f) continue;
             Assert.IsTrue(x < 305f || Math.Abs(z - 50f) < 6f, $"out at {x} {y} {z}");
             Assert.Greater(y, -9f, $"below at {x} {y} {z}");
             foreach (int way in ways)
