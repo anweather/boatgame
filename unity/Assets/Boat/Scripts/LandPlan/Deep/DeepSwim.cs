@@ -26,7 +26,8 @@ public sealed class DeepSwim
     public static Vector3 Wished(DeepWish w)
     {
         float yaw = w.yaw * Mathf.Deg2Rad, pitch = w.pitch * Mathf.Deg2Rad, level = Mathf.Cos(pitch), pace = w.hurry ? Hurried : Stroke;
-        return new Vector3((Mathf.Sin(yaw) * level * w.ahead + Mathf.Cos(yaw) * w.side) * pace, (Mathf.Sin(pitch) * w.ahead + w.up) * pace, (Mathf.Cos(yaw) * level * w.ahead - Mathf.Sin(yaw) * w.side) * pace);
+        var way = new Vector3(Mathf.Sin(yaw) * level * w.ahead + Mathf.Cos(yaw) * w.side, Mathf.Sin(pitch) * w.ahead + w.up, Mathf.Cos(yaw) * level * w.ahead - Mathf.Sin(yaw) * w.side);
+        return way * (pace / Mathf.Max(1f, Mathf.Sqrt(way.x * way.x + way.y * way.y + way.z * way.z)));
     }
 
     public void Step(float dt, DeepWish wish)

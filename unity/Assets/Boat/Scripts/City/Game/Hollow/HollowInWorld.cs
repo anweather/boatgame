@@ -44,7 +44,7 @@ public sealed class HollowInWorld : MonoBehaviour
     static Vector3 Begins => FirstStood.at;
 
     ChairInPlay chair;
-    Vector3 lastStood = Begins;
+    readonly HollowFooting footing = new(Begins);
 
     public IReadOnlyList<TownPerson> Folk(float hour) => city.folk[(int)HollowLaying.FolkAt(hour)];
 
@@ -152,7 +152,7 @@ public sealed class HollowInWorld : MonoBehaviour
             stood = there ? stood + GameClock.FrameTookSeconds : 0f;
             yield return null;
         }
-        lastStood = Begins;
+        footing.Begins(Begins);
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "HOLLOW standing {0:0.0} s after it was asked, {1:0.0} s from the game's start", GameClock.RealFrameTime - from, GameClock.RealSeconds));
         Arriving = false;
     }
@@ -162,10 +162,8 @@ public sealed class HollowInWorld : MonoBehaviour
         var s = LandCrew.Mine;
         if (s == null || !Laid || Arriving || !Within(s.transform.position) || DarkWalk.At(s.transform.position) || HillInWorld.OutOfDoors(s.transform.position) || s.Deck != null) return;
         var at = s.transform.position - Middle;
-        bool sunk = at.y < HollowPlan.Lake - HollowLaying.WadesTo;
-        if (!sunk && Physics.Raycast(s.transform.position + Vector3.up * 0.3f, Vector3.down, OnIt) && at.y > HollowPlan.Lake) lastStood = at;
-        if (!sunk) return;
-        s.Strand(Middle + lastStood + Vector3.up * 0.1f, s.Yaw);
+        if (!footing.SetsBack(at, Physics.Raycast(s.transform.position + Vector3.up * 0.3f, Vector3.down, OnIt))) return;
+        s.Strand(Middle + footing.Last + Vector3.up * 0.1f, s.Yaw);
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "HOLLOW set back from the water at {0:0.0} {1:0.0} {2:0.0}", at.x, at.y, at.z));
     }
 

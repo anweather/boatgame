@@ -169,6 +169,7 @@ City/Game/FindsKnown.cs
 City/Game/GuestThings.cs
 City/Game/Hollow/CavePatterns.cs
 City/Game/Hollow/CityOpened.cs
+City/Game/Hollow/HollowFooting.cs
 City/Game/Hollow/HollowRock.cs
 City/Game/Hollow/HollowTold.cs
 City/Game/Hollow/LakeSeen.cs

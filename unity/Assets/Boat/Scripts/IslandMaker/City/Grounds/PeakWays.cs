@@ -99,7 +99,7 @@ public static class PeakWays
 
     public static readonly (float x0, float x1, float z0, float z1, float high)[] Decks =
     {
-        (83.4f, 106.2f, 78.4f, 90.9f, 12.04f), (151f, 163.4f, 83.14f, 89.8f, 4.04f), (155.5f, 158.5f, 79.6f, 83.14f, 4.04f), (95.4f, 111.4f, 88.9f, 91.6f, 24.04f), (124f, 130f, 88.9f, 91.6f, 24.04f), (146.6f, 152f, 88.1f, 90.2f, 4.04f),
+        (83.4f, 106.2f, 78.4f, 90.9f, 12.04f), (151f, 163.4f, 83.14f, 89.8f, 4.04f), (155.5f, 158.5f, 79.6f, 83.14f, 4.04f), (95.4f, 111.4f, 88.9f, 91.6f, 24.04f), (124f, 130f, 88.9f, 91.6f, 24.04f), (146.2f, 152f, 88.1f, 90.94f, 4.04f), (120.7f, 121.7f, 106f, 113.6f, 18f),
     };
 
     public static float Near(PeakWay w, Vector3 p, out float floor)
