@@ -95,8 +95,11 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         Shader.SetGlobalFloat(PoolCountId, n);
     }
 
-    static readonly GlobalKeyword AirLooksDrawn = GlobalKeyword.Create(AirLooks.Keyword);
-    static readonly GlobalKeyword FromHigh = GlobalKeyword.Create(SeaFromHigh.Keyword);
+    static class CompiledIn
+    {
+        public static readonly GlobalKeyword AirLooksDrawn = GlobalKeyword.Create(AirLooks.Keyword), FromHigh = GlobalKeyword.Create(SeaFromHigh.Keyword);
+    }
+
     static readonly int FromHighId = Shader.PropertyToID("_SeaFromHigh");
     readonly int[] farPicked = new int[FarWaves.PickMost];
     readonly Vector4[] farA = new Vector4[FarWaves.PickMost], farB = new Vector4[FarWaves.PickMost];
@@ -416,7 +419,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         float eyeOver = viewer != null ? viewer.transform.position.y - level : 0f;
         bool fromHigh = SeaFromHigh.Drawn(SeaBlue.Shown, eyeOver);
         if (fromHigh) farCount = SeaFromHigh.Crossed(weather.windToward, w.SignificantHeight, GameClock.Now, originX, originZ, farA, farB, farCount);
-        Shader.SetKeyword(FromHigh, fromHigh);
+        Shader.SetKeyword(CompiledIn.FromHigh, fromHigh);
         Shader.SetGlobalVector(FromHighId, SeaFromHigh.Packed(SeaBlue.Shown, eyeOver));
         Shader.SetGlobalVectorArray(FarAId, farA);
         Shader.SetGlobalVectorArray(FarBId, farB);
@@ -469,7 +472,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
     {
         bool air = AirLooks.Drawn(Sky.FogDriftsStrength, UnderwaterClear.Shown);
         string keyword = SeaLooks.For(asked, BeachLook.Shown > 0f || air, Sky.DuskSteady);
-        Shader.SetKeyword(AirLooksDrawn, air);
+        Shader.SetKeyword(CompiledIn.AirLooksDrawn, air);
         if (looksDrawn == keyword) return;
         if (AllLooks.DrawnByTheMix(asked, keyword) is string said) Debug.Log(said);
         looksDrawn = keyword;
