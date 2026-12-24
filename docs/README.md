@@ -89,6 +89,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `work/one-set-of-rules.md` | How a rule is written so that the game and the walking page both run it, which do, and how to turn their numbers by hand |
 | `work/prototype-mode.md` | Prototype mode (#1542): fast rounds on a look branch with the structure rules relaxed, the full lint at merge, what each prototype owes (`tools/work/prototypes.txt`) and round times; written so another repository can take it up |
 | `work/HANDOFF.md` | Where the work stands today |
+| `work/two-friends-in-the-cities.md` | Two friends in the three great cities: who decides each thing, what a joiner, a leaver and a save see of it, and ten minutes for two copies on the PC |
 | `work/in-play-list.md` | Everything new in one game (`-all-new`): one round for a builder with Unity, what to look for at each place, what it costs, then two players |
 | `work/test-projects.md` | The core's tests as a project a module (T104): how they are put together, the ring by project, side by side |
 | `work/test-costs.md` | What a landing's checks cost, before and after the core's tests were picked by module (T97) |
