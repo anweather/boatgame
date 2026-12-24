@@ -926,6 +926,7 @@ Land/Pointing.cs
 Land/PrintQuads.cs
 Land/RaftBuilding.cs
 Land/Raising/GroundPoints.cs
+Land/RockFar.cs
 Land/RunningSand.cs
 Land/SandHands.cs
 Land/SandPatchPlan.cs

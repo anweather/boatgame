@@ -83,7 +83,7 @@ public sealed class TownInWorld : MonoBehaviour
             return;
         }
         called = key.Replace('-', ' ');
-        var seat = SeatOn(spot);
+        var seat = SailToTheSpires.SeatOn(spot);
         if (seat != null) spot = seat.Seats(spot);
         opening = LowWork.Run(() => Open(file, spot, seat));
         overTheCloud = spot.OverTheCloud;
@@ -95,19 +95,13 @@ public sealed class TownInWorld : MonoBehaviour
             StartPlace.Eye = spot.centre;
             StartPlace.FairHeld = true;
         }
-        if (seat == null)
-        {
-            IslandWorld.Current.StandTown(spot, opening.Result.isle);
-            RockHanded.HandIn(PlaceRocks.Handed(spot, opening.Result.isle));
-        }
+        if (seat == null) SailToTheSpires.StandsAlone(spot, opening.Result.isle);
         if (StartsHere) TownLaid.CookAhead(opening.Result.town);
         MenuRows.Place(Rows, true, add =>
         {
             if (Instance != null && LandCrew.Mine != null && (Castaway.Instance == null || !Castaway.Instance.Begun || Castaway.Instance.CanSkip)) add("Go to the " + called, () => Instance.StartCoroutine(Instance.ToTheQuay()));
         });
     }
-
-    static SpireIslesHanded.Isle SeatOn(TownSpot spot) => spot.key == PeakHanging.Key && SpireSwitch.On ? SpireIslesHanded.Current?.Nearest(IslandPlan.FocusSeed == IslandWorld.AnySeed ? Islands.FirstSeed : IslandPlan.FocusSeed, SpireSize.Great, World.HomeCentre) : null;
 
     static Opened Open(string file, TownSpot spot, SpireIslesHanded.Isle seat)
     {

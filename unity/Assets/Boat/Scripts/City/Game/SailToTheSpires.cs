@@ -21,6 +21,14 @@ public sealed class SailToTheSpires : MonoBehaviour
 
     static SailToTheSpires Here => FindAnyObjectByType<SailToTheSpires>();
 
+    public static SpireIslesHanded.Isle SeatOn(TownSpot spot) => spot.key == PeakHanging.Key && SpireSwitch.On ? SpireIslesHanded.Current?.Nearest(IslandPlan.FocusSeed == IslandWorld.AnySeed ? Islands.FirstSeed : IslandPlan.FocusSeed, SpireSize.Great, World.HomeCentre) : null;
+
+    public static void StandsAlone(TownSpot spot, IMadeGround ground)
+    {
+        IslandWorld.Current.StandTown(spot, ground);
+        RockHanded.HandIn(PlaceRocks.Handed(spot, ground));
+    }
+
     public static MountainCloud Clouds(SpireIslesHanded.Isle isle) => MountainCloud.Of(isle.place.centre, isle.Shape.reach, isle.Shape.Highest);
 
     bool arriving;
