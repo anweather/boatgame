@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed class MateBelow
 {
-    public const float LowFlame = 0.52f, SadFlame = 0.22f, Nearly = 0.06f, Deepest = 33.8f, Spare = 0.15f, PullEvery = 0.55f, Patience = 14f, Answers = 2.6f;
+    public const float LowFlame = 0.36f, SadFlame = 0.12f, Nearly = 0.06f, Deepest = 33.8f, Spare = 0.15f, PullEvery = 0.55f, Patience = 8f, Answers = 5.5f;
 
     public readonly BellMan me;
     public int thing, asks, trips, gaveUp;
@@ -57,12 +57,13 @@ public sealed class MateBelow
         if (r.barrel.by == me.id && r.barrel.air < 0.02f) r.Frees(me.id);
         bool free = asks == 0 && called > Answers, still = Mathf.Abs(r.rope.going) < 0.03f;
         if (!free) return;
-        if (thing >= 3 || r.air.Flame < SadFlame || r.now > 560f || wantsUp)
+        if (thing >= 3 || r.air.Flame < SadFlame || r.now > 560f || wantsUp && (r.rim > -1.1f || r.now > 500f))
         {
             wantsUp = true;
             if (r.rope.going > -0.03f && r.rope.paid > 0.3f && called > 15f) Say(3);
             return;
         }
+        if (wantsUp && r.rim < -1.1f && thing < 3 && r.now < 500f) wantsUp = false;
         float left = Mathf.Min(Deepest, -r.things[thing].at.y - 0.4f) - r.rim;
         if (r.tip > 0.12f) Say(3);
         else if (!still && r.rope.going > 0f && (left < 0.8f || me.body.Hurts > 0.35f)) Say(1);
@@ -70,7 +71,7 @@ public sealed class MateBelow
         else if (!still || called < 10f) return;
         else if (r.air.Flame < LowFlame && r.barrel.state == BarrelIs.Hanging)
         {
-            if (called > Patience) Say(1);
+            if (called > Patience) Say(4);
         }
         else if (left > 1.6f && me.body.Hurts <= 0f) Say(2);
         else if (left < -1.5f) Say(3);

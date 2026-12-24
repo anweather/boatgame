@@ -68,7 +68,7 @@ for (const k of ['pointerup', 'pointercancel']) addEventListener(k, (e) => {
   for (const up of ['pointerup', 'pointercancel']) $(id).addEventListener(up, () => game?.let(k));
 });
 
-const Lines = { above: [[1.5, 'One pull is stop, or air. Two is down, three is up.'], [8, 'There is something bright on the first ledge. Four, and I swing you to the wall.']], below: [[1.5, 'I pull once for stop, or for air. Two is down, three is up.'], [9, 'Four, swing me to the wall, or back out.']] };
+const Lines = { above: [[1.5, 'One pull is stop, two is down. Three is up, four is air.'], [8, 'Something shines on the first ledge, down on the wall. I stop when you say.']], below: [[1.5, 'One pull is stop, two is down. Three is up, four is air.'], [8, 'The brake lets her down. Walk a bar and she comes up, and I walk with you.']] };
 
 function begins(mode) {
   sound ??= new Sound();
@@ -95,6 +95,13 @@ function warned() {
   return [hand, 'The rope is wearing through, up at the yard. Heave her a yard, so it lies on a sound place.'];
 }
 
+const Finds = ['A copper kettle, and not a dent in it.', 'A chest, and still locked. Somebody meant to come back for that.', 'That bird sat on a ship\'s bow. So where is the ship?'];
+function praised() {
+  const k = game.r.things.findIndex((t, i) => t.state === Is.OnDeck && !(game.praised ??= new Map()).has(i)), hand = scene.at92h ?? scene.at90h;
+  if (k >= 0 && !(game.r.now < game.saying)) (game.praised.set(k, game.r.now), (game.saying = game.r.now + 6), (game.says = k));
+  return hand && game.r.now < game.saying && game.place === Place.Deck ? [hand, Finds[game.says]] : null;
+}
+
 function seen(at) {
   if (game.place === Place.Bell) return true;
   const d = at.map((v, k) => v - game.eye[k]), w = game.way;
@@ -102,14 +109,14 @@ function seen(at) {
 }
 
 function words() {
-  const warns = warned(), at = warns ? warns[0] : game.mode === 'above' ? [...game.bellAt.map((v, k) => v + [0, 1.6, 0][k])] : scene.at90h, line = warns ? [0, warns[1]] : said.find(([t], k) => game.r.now > t && game.r.now < (Math.min(said[k + 1]?.[0] ?? 99, t + 6.4))), el = $('says');
+  const warns = warned() ?? praised(), at = warns ? warns[0] : game.mode === 'above' && game.r.now > 7.9 ? scene.at92h : game.mode === 'above' ? [...game.bellAt.map((v, k) => v + [0, 1.6, 0][k])] : scene.at90h, line = warns ? [0, warns[1]] : said.find(([t], k) => game.r.now > t && game.r.now < (Math.min(said[k + 1]?.[0] ?? 99, t + 7.5))), el = $('says');
   const show = line && at && game.place !== Place.Water && (warns || game.r.now < 22 && seen(at));
   el.classList.toggle('off', !show);
   if (!show) return;
   const m = drawn.seen, w = m[3] * at[0] + m[7] * at[1] + m[11] * at[2] + m[15], x = (m[0] * at[0] + m[4] * at[1] + m[8] * at[2] + m[12]) / w, y = (m[1] * at[0] + m[5] * at[1] + m[9] * at[2] + m[13]) / w, on = w > 0;
   el.textContent = line[1];
   el.style.left = `${on ? Math.max(16, Math.min(84, 50 + x * 50)) : 50}%`;
-  el.style.top = `${on ? Math.max(8, Math.min(80, 50 - y * 50 - 4)) : 12}%`;
+  el.style.top = `${on ? Math.max(15, Math.min(80, 50 - y * 50 - 4)) : 12}%`;
 }
 
 function ends(dt) {
@@ -136,6 +143,7 @@ function frame(dt, draw = true) {
     light: { now: n, swell: BellSea$.Swell(n), told: BellSea$.Told(n), lift: BellSea$.Lift(n), lampA: at.lamp.at, colA: at.lamp.col, lampB: at.far, colB: [0.4, 1, 0.8], bellIn: 0 },
     pool: r.rim > 0.1 ? { mid: [g.bellAt[0], -r.Inside, g.bellAt[2]], wide, sealed: inside && r.rim > 5 } : null,
     bubbles: scene.dots(eye, n),
+    hole: [g.bellAt[0], g.bellAt[2], r.rim > -0.5 && r.rim < 2.4 ? 0.74 : 0],
   });
   words();
   document.body.classList.toggle('glass', g.has(Hold.Glass));

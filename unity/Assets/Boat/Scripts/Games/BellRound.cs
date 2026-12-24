@@ -47,7 +47,7 @@ public sealed class BellThing
 
 public sealed class BellRound
 {
-    public const float HangsAt = 1.3f, YardIn = 1.7f, YardOut = 4.9f, BraceHauls = 0.35f, ShipSide = 6.2f, DeckHigh = 1.5f, Grabs = 1.5f, Overlaps = 0.22f, TipsBySlack = 0.45f, MostTip = 0.55f, Sinks = 1.3f, StrainWears = 0.05f, StepsIn = 2.4f, Follows = 0.9f;
+    public const float HangsAt = 1.3f, YardIn = 1.7f, YardOut = 4.9f, BraceHauls = 0.35f, ShipSide = 6.2f, DeckHigh = 1.5f, Grabs = 2f, Overlaps = 0.22f, TipsBySlack = 0.45f, MostTip = 0.55f, Sinks = 1.3f, StrainWears = 0.05f, StepsIn = 2.4f, Follows = 0.9f, RopesReach = 1.4f;
 
     public readonly BellAir air = new BellAir();
     public readonly BellRope rope = new BellRope();
@@ -55,7 +55,7 @@ public sealed class BellRound
     public readonly BellCord cord = new BellCord();
     public readonly ReefLamp lamp = new ReefLamp();
     public readonly List<BellMan> crew = new List<BellMan>();
-    public readonly BellThing[] things = { new BellThing(new Vector3(-5f, -12.35f, 0.9f), 0.03f), new BellThing(new Vector3(5.2f, -21.1f, -0.4f), 0.07f), new BellThing(new Vector3(-5.2f, -32.7f, 1f), 0.26f) };
+    public readonly BellThing[] things = { new BellThing(new Vector3(-1f, -12.35f, 1.3f), 0.03f), new BellThing(new Vector3(5.2f, -21.1f, -0.4f), 0.07f), new BellThing(new Vector3(-4.6f, -32.8f, 1f), 0.2f) };
     public float now, yard = YardOut, side = YardOut, rim = -HangsAt, tip, slack, sinking, strain;
     public bool ended;
 
@@ -87,14 +87,21 @@ public sealed class BellRound
         return x * x + z * z < BellAir.RimWide * BellAir.RimWide && -p.y < rim + 0.5f && -p.y > rim - BellAir.High - 0.2f;
     }
 
+    public bool AtTheRopes(Vector3 p)
+    {
+        float x = p.x, z = p.z - side;
+        return x * x + z * z < RopesReach * RopesReach && -p.y > rim - 0.3f && -p.y < rim + 1.4f;
+    }
+
     public bool InAir(BellMan m) => m.place == BellPlace.Deck || m.place == BellPlace.Bell && air.held > 0.05f || m.at.y > BellSea.Lift(now) - 0.05f;
 
     public bool Pulls(int id)
     {
         var m = Man(id);
         if (rope.parted) return false;
-        lamp.heard = cord.run + 1;
-        cord.Pull(m.place == BellPlace.Deck ? CordEnd.Above : CordEnd.Below);
+        var end = m.place == BellPlace.Deck ? CordEnd.Above : CordEnd.Below;
+        cord.Pull(end);
+        lamp.heard = cord.Run(end);
         return true;
     }
 
@@ -149,7 +156,7 @@ public sealed class BellRound
             return;
         }
         t.by = -1;
-        if (m.place == BellPlace.Bell || UnderTheRim(m.at)) t.state = ThingIs.InBell;
+        if (m.place == BellPlace.Bell || AtTheRopes(m.at)) t.state = ThingIs.InBell;
         else if (barrel.state == BarrelIs.Hanging && (barrel.At(Bell, now) - m.at).magnitude < AirBarrel.Near) t.state = ThingIs.InBarrel;
         else t.state = ThingIs.Lying;
     }

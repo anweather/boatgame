@@ -7,12 +7,13 @@ import { opened } from '../walk-page/look.mjs';
 const here = resolve(fileURLToPath(import.meta.url), '..');
 export const Views = {
   begin: { mode: 'below', to: 3 },
-  deck: { mode: 'above', to: 4, at: [2.6, 1.5, 10.4], yaw: 3.7, pitch: -0.12 },
+  deck: { mode: 'above', to: 11, at: [3.4, 1.5, 10.8], yaw: 3.85, pitch: -0.12 },
   capstan: { mode: 'above', to: 20, at: [-1.4, 1.5, 7.4], yaw: 4.1, pitch: -0.25 },
   over: { mode: 'above', to: 24, at: [1, 1.5, 6.6], yaw: 3.3, pitch: -0.95 },
   inside: { mode: 'below', bell: true, rim: 12, yaw: 3.5, pitch: -0.2 },
   low: { mode: 'below', bell: true, rim: 31, foul: 0.4, yaw: 3.9, pitch: -0.35 },
-  ledge: { mode: 'below', water: [-2.6, -11.6, 3.4], rim: 12, yaw: 4.0, pitch: -0.25 },
+  ledge: { mode: 'below', water: [-2.6, -11.6, 3.4], rim: 12, yaw: 3.0, pitch: -0.3 },
+  bright: { mode: 'below', bell: true, rim: 8.5, yard: 3.4, yaw: 3.4, pitch: -1.1 },
   back: { mode: 'below', water: [-4, -12, 2.4], rim: 12, yaw: 1.2, pitch: 0.05 },
   overhang: { mode: 'below', water: [2, -19.8, 3.2], rim: 20.5, yaw: 2.2, pitch: -0.2 },
   deep: { mode: 'below', water: [-1.2, -31, 3.9], rim: 31.5, yaw: 4.2, pitch: -0.2, lamp: 1 },
@@ -35,6 +36,7 @@ export async function posed(page, v) {
     const { game: g, frame } = window.bell, r = g.r;
     for (let t = 0; t < (view.to ?? 0); t += 1 / 30) frame(1 / 30, false);
     if (view.rim) Object.assign(r, { rim: view.rim }), (r.rope.paid = view.rim + 1.3), (g.mates.above.below = true);
+    if (view.yard) r.yard = r.side = view.yard;
     if (view.foul) r.air.foul = view.foul * r.air.held;
     if (view.bell) (g.enters(), (g.place = 1));
     if (view.water) Object.assign(g, { place: 2, at: view.water, since: 0 });

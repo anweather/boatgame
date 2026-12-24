@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed class BellDiver
 {
-    public const float Breath = 24f, DrawsIn = 3f, LoadCosts = 1.1f, Swims = 1.25f, LoadSlows = 9f, SwoonsIn = 20f, ComesTo = 5f, EarsEase = 0.42f, EarsHurt = 1.4f, EarsRing = 3.6f;
+    public const float Breath = 24f, DrawsIn = 3f, LoadCosts = 1.1f, Swims = 1.25f, LoadSlows = 9f, SwoonsIn = 20f, ComesTo = 5f, EarsEase = 0.6f, EarsHurt = 1.4f, EarsRing = 3.6f;
 
     public float breath = 1f, waking = 1f, ears, ringing;
 

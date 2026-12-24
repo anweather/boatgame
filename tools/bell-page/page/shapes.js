@@ -71,7 +71,7 @@ export class Shape {
 const Oak = [0.36, 0.23, 0.13], Pale = [0.55, 0.41, 0.26], Dark = [0.17, 0.12, 0.085], Iron = [0.16, 0.16, 0.17], Lead = [0.33, 0.36, 0.38], Copper = [0.72, 0.36, 0.2], Bronze = [0.55, 0.42, 0.2], Rope = [0.62, 0.52, 0.36];
 export const Colours = { Oak, Pale, Dark, Iron, Lead, Copper, Bronze, Rope };
 
-export const Capstan = [-3.8, 9], Bars = 1.45, Brake = [-1.75, 9.9], Brace = [2.6, 6.75], Line = [1.9, 6.75], CordAt = [-1.55, 6.75], Glass = [-2.6, 6.55], DeckY = 1.5, Rail = 6.25, Mast = [0.4, 10.6];
+export const Capstan = [-3.8, 9], Bars = 1.45, Brake = [-0.95, 10.3], Brace = [4.1, 6.75], Line = [1.9, 6.75], CordAt = [-1.55, 6.75], Glass = [-2.6, 6.55], DeckY = 1.5, Rail = 6.25, Mast = [0.4, 10.6];
 
 export function wallAt(x, d) {
   const near = Math.min(1, Math.max(0, (Math.abs(x) - 1) / 3)), far = Math.min(14, Math.max(0, Math.abs(x) - 9)), lump = (noise(x * 0.55 + 7, d * 0.6) - 0.5) * 1.1 + (noise(x * 1.7, d * 1.9 + 3) - 0.5) * 0.45;
@@ -197,14 +197,14 @@ export function bell() {
     for (let k = 0; k < 20; k++) {
       const a = (k / 20) * 6.283, b = ((k + 1) / 20) * 6.283, p = (w) => [c * (0.565 - 0.024 * Math.sin(w)) - z * Math.cos(w) * 0.085, 1.35 + Math.sin(w) * 0.12, z * (0.565 - 0.024 * Math.sin(w)) + c * Math.cos(w) * 0.085];
       const edge = (w, out) => {
-        const e = 1 / Math.max(Math.abs(Math.cos(w)) / 0.1, Math.abs(Math.sin(w)) / 0.16), u = Math.cos(w) * e, y = Math.sin(w) * e, r = 0.8 - 0.158 * (1.35 + y) + (out ? 0.012 : -0.062);
+        const e = 1 / Math.max(Math.abs(Math.cos(w)) / 0.0935, Math.abs(Math.sin(w)) / 0.151), u = Math.cos(w) * e, y = Math.sin(w) * e, r = 0.8 - 0.158 * (1.35 + y) + (out ? -0.004 : -0.048);
         return [c * r - z * u, 1.35 + y, z * r + c * u];
       };
       for (const out of [true, false]) s.quad(p(a), p(b), edge(b, out), edge(a, out), Copper, Of.metal);
       s.bar(p(a), p(b), 0.02, Copper, Of.metal, 6);
     }
   }
-  s.box([0, 0.62, -0.5], [0.96, 0.05, 0.22], Pale, Of.wood);
+  s.box([0, 0.62, -0.46], [0.8, 0.05, 0.2], Pale, Of.wood);
   for (let k = 0; k < 3; k++) s.bar([0.1 * Math.cos(k * 2.1), 2, 0.1 * Math.sin(k * 2.1)], [0, 2.28, 0], 0.025, Iron, Of.metal);
   for (let k = 0; k < 7; k++) s.bar([0.7 * Math.cos(k * 0.9), 0.02, 0.7 * Math.sin(k * 0.9)], [0.5 * Math.cos(k * 0.9 + 0.2), -0.5, 0.5 * Math.sin(k * 0.9 + 0.2)], 0.009, Rope, Of.rope, 4);
   return s.packed();
@@ -239,7 +239,8 @@ export function chest() {
 }
 export function figure() {
   const s = new Shape().turned([0, -0.35, 0], [[0, 0], [0.16, 0.02], [0.24, 0.25], [0.2, 0.5], [0.1, 0.66], [0.075, 0.8]], Bronze, Of.metal, { round: 14 });
-  let last = [0, 0.42, 0];
+  s.ball([0, 0.42, 0], 0.085, Bronze, Of.metal, 10);
+  let last = [0, 0.4, 0];
   for (let k = 1; k <= 8; k++) {
     const p = [0.3 * Math.sin((k / 8) * 2.2), 0.42 + 0.055 * k, 0];
     s.bar(last, p, 0.072 - k * 0.003, Bronze, Of.metal, 8, 0.069 - k * 0.003);

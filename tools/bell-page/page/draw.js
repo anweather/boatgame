@@ -42,8 +42,9 @@ const Sky = { vert: `layout(location=0) in vec2 at; uniform mat4 back; out vec3 
 const Waves = `float wave(vec2 q){ return .055 * sin(q.x * 1.3 + now * 1.6) + .045 * sin(q.y * 1.9 - now * 1.9 + q.x * .6) + .03 * sin(q.x * 3.1 - q.y * 2.3 + now * 2.7) + swell * .55 * sin(q.x * .19 + q.y * .27 - now * .82) + swell * .2 * sin(q.x * .41 - now * 1.31); }`;
 const Skin = {
   vert: `layout(location=0) in vec2 at; uniform mat4 seen; uniform vec3 eye; uniform float now, swell, lift; out vec3 p; ${Waves} void main(){ vec2 g = at * at * at * 260. * sign(at) * sign(at) + eye.xz; p = vec3(g.x, wave(g) + lift * .4, g.y); gl_Position = seen * vec4(p, 1.); }`,
-  frag: `${Light} in vec3 p; out vec4 o; ${Waves}
+  frag: `${Light} in vec3 p; uniform vec3 hole; out vec4 o; ${Waves}
 void main(){
+  if (length(p.xz - hole.xy) < hole.z) discard;
   float bow = max(0., abs(p.x) - 5.) / 7.; if (bow < 1. && abs(p.z - 9.) < 2.55 * (1. - bow * bow)) discard;
   float e = .08; vec2 q = p.xz; float far = length(eye - p), soft = 1. / (1. + far * .05); vec3 N = normalize(vec3(-(wave(q + vec2(e, 0)) - wave(q)) / e - (vn(vec3(q * 3., now)) - .5) * .5 * soft, 1., -(wave(q + vec2(0, e)) - wave(q)) / e - (vn(vec3(q * 3. + 9., now)) - .5) * .5 * soft)), V = normalize(eye - p);
   if (eye.y > p.y) { float f = .03 + .97 * pow(1. - max(dot(N, V), 0.), 5.); vec3 r = reflect(-V, N); r.y = abs(r.y); vec3 c = sky(normalize(r)); float shoal = smoothstep(1.5, -1., p.z); vec3 b = mix(vec3(.02, .13, .17), vec3(.12, .38, .36), shoal); float foam = smoothstep(.72, .9, vn(vec3(q * .5, now * .2)) * .6 + vn(vec3(q * 3., now * .5)) * .4 + swell * .25); vec3 z = mix(b, c, f) + vec3(1.,.9,.7) * pow(max(dot(normalize(r), Sun), 0.), 220.) * 2. * (1. - told); z = mix(z, vec3(.8), foam * .5); o = vec4(toned(mix(z, sky(vec3(-V.x, .02, -V.z)), 1. - exp(-far * .004))), mix(clamp(.4 + f + foam + far * .02, 0., 1.), 1., told)); }
@@ -114,7 +115,7 @@ export class Drawn {
     this.add('unit', along(a, b, r), paint);
   }
 
-  frame({ eye, way, fov, near = 0.04, light, pool, bubbles, roll }) {
+  frame({ eye, way, fov, near = 0.04, light, pool, bubbles, roll, hole }) {
     const gl = this.gl, share = Math.min(devicePixelRatio || 1, 1.75), w = Math.round(this.canvas.clientWidth * share), h = Math.round(this.canvas.clientHeight * share);
     if (this.canvas.width !== w || this.canvas.height !== h) Object.assign(this.canvas, { width: w, height: h });
     const m = eyeMatrix(eye, way, fov, w / h, near, 400, [Math.sin(roll ?? 0), 1, 0]), shared = { ...light, eye, seen: m.seen, back: m.back };
@@ -139,7 +140,7 @@ export class Drawn {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     if (!pool?.sealed) {
-      use('skin');
+      use('skin', { hole });
       gl.bindVertexArray(this.sea.a);
       gl.drawArrays(gl.TRIANGLES, 0, this.sea.n);
     }

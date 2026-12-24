@@ -269,7 +269,7 @@ public class DivingBellTests
     {
         var r = At(20f);
         var m = Rider(r);
-        r.barrel.depth = 19f;
+        r.barrel.depth = 18.6f;
         Assert.IsFalse(r.Catches(1), "it is still outside, above the rim");
         r.barrel.depth = 20.7f;
         Assert.IsTrue(r.Catches(1));
@@ -310,12 +310,28 @@ public class DivingBellTests
         Run(r, 0.6f);
         r.Pulls(1);
         Run(r, 2.5f);
-        Assert.AreEqual(2, r.cord.word);
-        Assert.AreEqual(CordEnd.Below, r.cord.wordFrom);
-        Assert.AreEqual(1, r.cord.words);
+        Assert.AreEqual(2, r.cord.Word(CordEnd.Below));
+        Assert.AreEqual(1, r.cord.Words(CordEnd.Below));
         r.Pulls(2);
         Run(r, 2.5f);
-        Assert.AreEqual(CordEnd.Above, r.cord.wordFrom);
+        Assert.AreEqual(1, r.cord.Word(CordEnd.Above));
+    }
+
+    [Test]
+    public void AnAnswerFromAboveDoesNotCutAWordFromBelow()
+    {
+        var cord = new BellCord();
+        for (int k = 0; k < 3; k++)
+        {
+            cord.Pull(CordEnd.Below);
+            for (int i = 0; i < 9; i++) cord.Step(Dt);
+            cord.Pull(CordEnd.Above);
+            for (int i = 0; i < 9; i++) cord.Step(Dt);
+        }
+        for (int i = 0; i < 90; i++) cord.Step(Dt);
+        Assert.AreEqual(3, cord.Word(CordEnd.Below));
+        Assert.AreEqual(1, cord.Words(CordEnd.Below));
+        Assert.AreEqual(3, cord.Word(CordEnd.Above));
     }
 
     [Test]
@@ -330,7 +346,7 @@ public class DivingBellTests
         for (float t = 0f; t < 90f && !pulled; t += Dt)
         {
             r.Step(Dt);
-            pulled = r.cord.from == CordEnd.Nobody && r.cord.word == 2 && r.cord.wordFrom == CordEnd.Nobody;
+            pulled = r.cord.Word(CordEnd.Nobody) == 2;
         }
         Assert.IsTrue(pulled, "it says back what it heard");
         var m = r.Man(2);
@@ -351,9 +367,23 @@ public class DivingBellTests
             r.Man(id).at = r.things[2].at;
             Assert.IsTrue(r.Takes(id, 2));
         }
-        Assert.AreEqual(0.13f, r.Load(1), 0.001f);
+        Assert.AreEqual(0.1f, r.Load(1), 0.001f);
         r.Leaves(1);
-        Assert.AreEqual(0.26f, r.Load(2), 0.001f);
+        Assert.AreEqual(0.2f, r.Load(2), 0.001f);
+    }
+
+    [Test]
+    public void WhatIsLetGoAtTheRopesUnderTheRimHangsThere()
+    {
+        var r = At(30f);
+        var m = r.Man(1);
+        m.place = BellPlace.Water;
+        m.at = r.things[2].at;
+        Assert.IsTrue(r.Takes(1, 2));
+        m.at = r.Bell + new Vector3(1.1f, -0.9f, 0f);
+        r.Step(Dt);
+        r.Leaves(1);
+        Assert.AreEqual(ThingIs.InBell, r.things[2].state);
     }
 
     [Test]

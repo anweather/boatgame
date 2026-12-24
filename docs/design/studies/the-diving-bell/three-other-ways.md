@@ -51,3 +51,17 @@ and their stripes go pale, and the hand is not held out that day.
 **What it feels like.** Being a child led through a crowd. The strongest first arrival of the four, for one did not earn it, one was asked. It is over in two minutes and cannot be bettered by being good at it.
 
 **What is weak.** Nobody plays. The second time it is a lift.
+
+## Which I would choose, now that the bell has been played
+
+**The bell first, then the air bells, and the reef people as the door between them.** The weed I would keep for a garden in the city, not for the way.
+
+| | needs a crew | hands busy | afraid of | the second time |
+|---|---|---|---|---|
+| the bell | yes, both ends | very, below; on deck in bursts | bad air, a rope, a friend's silence | still a task: a new depth, new weather |
+| air bells | a pair | little | one's own breath | a known corridor |
+| the weed | no | very | having counted wrong | shopping |
+| being taken | no | one hand | letting go | a lift |
+
+Why the bell: the moments its players told of were all about somebody else. A knock that came back. A rope that jerked. Three pulls and nothing happening. None of the other three can do that. What the bell lacks is wonder on arrival, and the
+hand held out has that in plenty. So: down by bell to the reef's shoulder at some thirty metres, where the lamp waits; whoever is trusted is taken on; and once one knows the way, the air bells make it one's own, without ship or crew.

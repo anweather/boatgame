@@ -5,7 +5,7 @@ public enum BarrelIs { Hanging, Caught }
 
 public sealed class AirBarrel
 {
-    public const float Air = 1f, Runs = 1.7f, Hauls = 1.05f, Beside = 1f, Aside = 0.9f, Swings = 0.75f, Near = 1.2f, Leads = 1.1f, LeadsTo = 0.45f, TipsIn = 1.1f, FillsIn = 2.5f, OnDeck = -1.9f, Deepest = 38f, TornAway = 0.9f;
+    public const float Air = 1.6f, Runs = 1.7f, Hauls = 1.05f, Beside = 1f, Aside = 0.9f, Swings = 0.75f, Near = 1.5f, Leads = 1.1f, LeadsTo = 0.12f, TipsIn = 1.1f, FillsIn = 2.5f, OnDeck = -1.9f, Deepest = 38f, TornAway = 0.9f;
 
     public BarrelIs state;
     public int by = -1;

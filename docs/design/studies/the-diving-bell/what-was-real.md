@@ -73,4 +73,4 @@ Triewald's was copper, tinned within, small enough for "two Hands" to manage, wi
 | the careless fathom | a brake let run hurts the ears and dulls all hearing |
 | two more at the capstan as she leaves the water | she is heavier out of the water, and heavier the less air she holds |
 | Spalding's silence | the mate on deck asks after 80 s of silence, and heaves up when nothing answers |
-| an hour's air | some five minutes, so that air is always being thought of |
+| an hour's air | some four minutes for one, so that air is always being thought of |

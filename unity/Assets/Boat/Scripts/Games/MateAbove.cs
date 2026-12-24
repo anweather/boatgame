@@ -1,17 +1,17 @@
-// The mate on deck when one goes down alone: a pair of hands that heaves, brakes and sends air by the words pulled on the cord, and pulls back the word heard, so that one below knows. By this mate's own agreement one pull is stop, or air when the bell hangs still; two is down; three is up; four is in toward the wall, or out again. It eases a worn rope of its own accord, asks when nothing is heard for long, and heaves up when nothing answers.
+// The mate on deck when one goes down alone: a pair of hands that heaves, brakes and sends air by the words pulled on the cord, and pulls back the word heard, so that one below knows. By this mate's own agreement one pull is stop, two is down, three is up and four is air. It swings the bell in to a clear way down and out again to the rail, feels when she holds fast under a ledge and swings her free, eases a worn rope of its own accord, asks when nothing is heard for long, and heaves up when nothing answers.
 using UnityEngine;
 
-public enum MateDoes { Waits, Lowers, Heaves, SendsAir, Swings, Eases }
+public enum MateDoes { Waits, Lowers, Heaves, SendsAir, Eases }
 
 public sealed class MateAbove
 {
-    public const float Turns = 1.6f, AsksAfter = 80f, GivesUp = 14f, LowersAt = 0.4f, EasesAt = 0.55f, EasesBy = 0.7f, WarnsAt = 0.55f, StandsBy = 55f, SwingTakes = 6.5f, AnswersEvery = 0.7f;
+    public const float Turns = 1.6f, AsksAfter = 80f, GivesUp = 14f, LowersAt = 0.55f, EasesAt = 0.55f, EasesBy = 0.7f, WarnsAt = 0.55f, StandsBy = 55f, ClearWay = 3.4f, SwingsAt = 3.5f, AnswersEvery = 0.7f;
 
     public readonly BellMan me;
     public MateDoes does;
-    public float since, silent, wait, swings = 1f, easedFrom;
-    public int heard, answers, sent;
-    public bool asked, warned, hauls, below;
+    public float since, silent, wait, easedFrom;
+    public int heard, fromBelow, answers, sent;
+    public bool asked, warned, hauls, below, held;
     float next;
 
     public MateAbove(BellRound round, int id)
@@ -35,22 +35,21 @@ public sealed class MateAbove
         next = 0.6f;
     }
 
+    static int Told(BellRound r) => r.cord.Words(CordEnd.Below) + r.cord.Words(CordEnd.Nobody);
+
     void Hears(BellRound r)
     {
-        if (r.cord.words == heard) return;
-        heard = r.cord.words;
-        if (r.cord.wordFrom == CordEnd.Above) return;
-        int word = r.cord.word;
+        int told = Told(r);
+        if (told == heard) return;
+        heard = told;
+        int word = r.cord.Words(CordEnd.Below) != fromBelow ? r.cord.Word(CordEnd.Below) : r.cord.Word(CordEnd.Nobody);
+        fromBelow = r.cord.Words(CordEnd.Below);
         silent = 0f;
         asked = false;
         Say(word > 4 ? 3 : word);
-        if (word == 1) Turn(does == MateDoes.Lowers || does == MateDoes.Heaves || does == MateDoes.Swings ? MateDoes.Waits : MateDoes.SendsAir);
+        if (word == 1) Turn(MateDoes.Waits);
         else if (word == 2) Turn(MateDoes.Lowers);
-        else if (word == 4)
-        {
-            swings = -swings;
-            Turn(MateDoes.Swings);
-        }
+        else if (word == 4) Turn(MateDoes.SendsAir);
         else Turn(MateDoes.Heaves);
     }
 
@@ -70,7 +69,8 @@ public sealed class MateAbove
             silent = 0f;
             asked = false;
             answers = 0;
-            heard = r.cord.words;
+            heard = Told(r);
+            fromBelow = r.cord.Words(CordEnd.Below);
             if (r.rope.paid > 0.02f) Turn(MateDoes.Heaves);
             else if (r.barrel.depth > AirBarrel.OnDeck + 0.05f) Turn(MateDoes.SendsAir);
             else Turn(MateDoes.Waits);
@@ -80,7 +80,7 @@ public sealed class MateAbove
         since += dt;
         silent += dt;
         next -= dt;
-        if (answers > 0 && next <= 0f)
+        if (answers > 0 && next <= 0f && r.cord.Run(CordEnd.Below) == 0)
         {
             r.Pulls(me.id);
             answers--;
@@ -126,19 +126,19 @@ public sealed class MateAbove
         {
             case MateDoes.Lowers:
                 if (r.slack > 0.35f) Turn(MateDoes.Waits);
+                else if (r.rim > SwingsAt && r.yard > ClearWay + 0.05f) Hold(BellHold.Brace, 1f);
                 else Hold(r.rope.going < LowersAt ? BellHold.Brake : BellHold.Nothing, 0f);
                 break;
             case MateDoes.Heaves:
-                Hold(BellHold.Bar, 2f);
+                if (r.strain > 0f) held = true;
+                if (held && r.yard >= BellRound.YardOut - 0.05f) held = false;
+                if (held || r.rim < SwingsAt + 1f && r.yard < BellRound.YardOut - 0.05f) Hold(BellHold.Brace, -1f);
+                else Hold(BellHold.Bar, 2f);
                 if (r.rope.paid <= 0.02f) Turn(MateDoes.Waits);
                 break;
             case MateDoes.Eases:
                 Hold(BellHold.Bar, 2f);
                 if (easedFrom - r.rope.paid > EasesBy || since > 8f) Turn(MateDoes.Waits);
-                break;
-            case MateDoes.Swings:
-                Hold(BellHold.Brace, -swings);
-                if (since > SwingTakes) Turn(MateDoes.Waits);
                 break;
             case MateDoes.SendsAir:
                 Sends(r);
@@ -157,7 +157,7 @@ public sealed class MateAbove
             sent++;
             Turn(MateDoes.Waits);
         }
-        else if (b.depth < r.rim + 0.5f) Hold(BellHold.BarrelLine, 1f);
-        else if (b.depth > r.rim + 1.2f) Hold(BellHold.BarrelLine, -1f);
+        else if (b.depth < r.rim + 0.7f) Hold(BellHold.BarrelLine, 1f);
+        else if (b.depth > r.rim + 1.4f) Hold(BellHold.BarrelLine, -1f);
     }
 }

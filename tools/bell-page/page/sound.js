@@ -94,6 +94,15 @@ export class Sound {
     const near = bell && r.barrel.depth > r.rim - 0.4 && r.barrel.depth < r.rim + 1.6;
     if (near && !this.near) [0, 0.3].forEach((late) => this.burst(300, 6, 1.5, 0.12, { late }));
     this.near = near;
+    const wet = r.crew.reduce((n, m) => n + (m.id === g.id ? 0 : m.woke), 0);
+    if (deck && wet > (this.wet ?? 0)) (this.burst(900, 0.6, 1.1, 0.8, { rise: 0.02, to: 220 }), [0.6, 0.85, 1.3].forEach((late) => this.burst(620, 2, 1, 0.16, { late })));
+    this.wet = wet;
+    const top = rope.paid < 0.03;
+    if (top && this.top === false) (this.burst(95, 2, 2.4, 0.35), this.wood(0.8, 0.45));
+    this.top = top;
+    const caught = r.barrel.state === 1;
+    if (deck && caught !== this.caught) [0, 0.16].forEach((late) => this.burst(caught ? 240 : 420, 5, 0.9, 0.14, { late }));
+    this.caught = caught;
     this.breathes(g, dt, body, bell, out);
     for (const h of g.happened.splice(0)) {
       if (h === 'grab') this.burst(500, 1.5, 0.2, 0.07);
@@ -119,7 +128,7 @@ export class Sound {
     }
     const need = out ? 1 - body.breath : 0;
     this.beat -= dt * (0.7 + need * 1.5);
-    if (out && need > 0.45 && this.beat < 0) {
+    if (out && need > 0.3 && this.beat < 0) {
       this.beat = 1;
       this.burst(62, 3, need * 4, 0.16);
       this.burst(52, 3, need * 3, 0.18, { late: 0.17 });

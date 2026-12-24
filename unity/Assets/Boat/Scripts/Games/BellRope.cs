@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed class BellRope
 {
-    public const float Heavy = 2.6f, OutOfWater = 0.3f, HandHeaves = 1.75f, Walks = 0.6f, RunsAt = 0.75f, HeldBack = 0.36f, Quickens = 2.2f;
+    public const float Heavy = 2.6f, OutOfWater = 0.3f, HandHeaves = 1.75f, Walks = 0.6f, SpareTells = 2.2f, Fastest = 1.7f, RunsAt = 0.75f, HeldBack = 0.36f, Quickens = 2.2f;
     public const float Longest = 46f, WearEvery = 0.5f, WearsCalm = 0.0016f, WearsSwell = 0.013f, FraysAt = 0.4f, CracksAt = 0.75f;
 
     public float paid, going, load;
@@ -22,7 +22,7 @@ public sealed class BellRope
 
     public float WantsToGo(float weight, float hands, int back, bool lifted)
     {
-        if (hands > 0f && !lifted) return -Walks * Mathf.Clamp(1.6f * (1f - weight / (HandHeaves * hands)), 0f, 1f);
+        if (hands > 0f && !lifted) return -Walks * Mathf.Clamp(SpareTells * (1f - weight / (HandHeaves * hands)), 0f, Fastest);
         if (!lifted) return 0f;
         float free = RunsAt * Mathf.Max(0f, weight);
         if (hands > 0f) return free * Mathf.Clamp01(1f - hands * HandHeaves / Mathf.Max(0.1f, weight));

@@ -13,6 +13,7 @@ function told(g) {
     w.last[k] = on;
   }, deck = g.place === 0, c = r.cord;
   const times = ['', 'once', 'twice', 'three times', 'four times'], ends = () => {
+    if (w.run && w.from === (deck ? 1 : 0)) w.lines.push(`you felt the cord give to your hand, ${times[w.run] ?? `${w.run} times`}`);
     if (w.run && w.from !== (deck ? 1 : 0)) w.lines.push(deck ? `at ${Math.floor(r.now / 60)}:${String(Math.floor(r.now % 60)).padStart(2, '0')} the clapper by the rail knocks ${times[w.run] ?? `${w.run} times`}` : g.place === 1 ? `at ${Math.floor(r.now / 60)}:${String(Math.floor(r.now % 60)).padStart(2, '0')} the cord jerks ${times[w.run] ?? `${w.run} times`}` : null);
     w.run = 0;
   };
@@ -27,13 +28,18 @@ function told(g) {
   once('scrape', !deck && (r.slack > 0.1 || r.strain > 0.02), 'lead grinds on rock and the bell leans');
   once('slack', deck && r.slack > 0.3, 'the bell rope goes slack and quiet');
   once('empty', !deck && r.barrel.by === g.id && r.barrel.air < 0.02, 'the barrel gurgles, empty');
+  once('took', deck && r.barrel.state === 1, "the barrel's rope jerks: somebody below has hold of it");
+  once('full', deck && r.barrel.air < 0.02, "the barrel's rope pulls heavy and dead: it is empty of air");
+  const wet = r.crew.reduce((n, m) => n + (m.id === g.id ? 0 : m.woke), 0);
+  once(`wet${wet}`, deck && wet > 0, 'a splash and coughing behind you: whoever was below is on deck again');
+  once('top', r.rope.paid < 0.03 && r.now > 30, deck ? 'a heavy thump: she is up against the yard' : 'a heavy thump overhead: you are up');
   once('near', g.place === 1 && r.barrel.depth > r.rim - 0.4 && r.barrel.depth < r.rim + 1.6, 'something wooden knocks on the rim below your feet');
   once('hauled', !deck && r.rope.going < -0.1, 'far up, the capstan clacks, and she rises');
   once('fray', deck && r.rope.Worn > 0.45, 'the rope creaks, higher than before, up at the yard');
   once('crack', r.rope.Worn > 0.75, 'CRACK, from up the rope');
   once('part', r.rope.parted, 'the rope parts');
   once('breath', g.place === 1 && r.air.Foul > 0.28, 'you breathe short and quick');
-  once('heart', g.place === 2 && g.man.body.breath < 0.5, 'your heart thumps in your ears');
+  once('heart', g.place === 2 && g.man.body.breath < 0.65, 'your heart thumps in your ears');
   once('ears', g.man.body.Hurts > 0.1, 'your ears hurt and everything sounds dull');
   once('wind', deck && r.now > 290, 'the wind gets up a little and there is a dark line on the horizon');
   once('swell', r.now > 380, deck ? 'the deck begins to heave' : 'the bell heaves up and down on her rope');
@@ -82,7 +88,8 @@ async function serve() {
       }
       await Promise.all(players.map(async (p) => {
         const t = p.todo[0];
-        await p.page.evaluate(([a, left, dt]) => {
+        const news = await p.page.evaluate(([a, left, dt]) => {
+          const had = window.heard_?.lines.filter(Boolean).length ?? 0;
           const g = window.bell.game;
           window.left_ = left.begun ? window.left_ : left;
           window.left_.s = left.s;
@@ -90,11 +97,15 @@ async function serve() {
           window.bell.frame(dt / 2, false);
           window.bell.frame(dt / 2, false);
           window.told_(g);
+          return window.heard_.lines.filter(Boolean).length > had;
         }, [t?.a ?? null, t ? { begun: t.begun, s: t.s } : { begun: true, s: 0 }, Tick]);
         if (!t) return;
         t.begun = true;
         t.s -= Tick;
-        if (t.s <= 0.001) p.todo.shift();
+        if (news && p.todo.every((x) => x.a[0] === 'wait' || x.a[0] === 'walk' && x.s > 1.5)) {
+          p.cut = p.todo.length > 1 || t.s > 0.5;
+          p.todo.length = 0;
+        } else if (t.s <= 0.001) p.todo.shift();
         if (!p.todo.length) {
           p.since = Date.now();
           p.done?.();
@@ -114,6 +125,7 @@ async function serve() {
     if (odd) return void a.writeHead(400).end(`not known: ${odd[0]}; known: ${known.join(', ')}`);
     await new Promise((done) => {
       p.done = done;
+      p.cut = false;
       p.todo = acts.map((s) => ({ a: s, s: lasts[s[0]] ?? Math.min(40, Number(s[1] ?? 1)) }));
       if (!p.todo.length) done();
     });
@@ -122,6 +134,7 @@ async function serve() {
       const g = window.bell.game, lines = window.heard_.lines.splice(0).filter(Boolean), names = ['nothing', 'a capstan bar', 'the brake lever', "the yard's rope", "the barrel's rope", 'the cord', 'the barrel', 'the thing', 'a bucket with a glass bottom'], t = g.target();
       return { heard: lines, hands: g.hands.map((h, k) => `${k ? 'right' : 'left'}: ${names[h.hold]}`), aimedAt: t ? names[t.hold] : 'nothing in reach', over: g.r.ended ? document.getElementById('told').textContent || 'the round is ending' : undefined };
     });
+    if (p.cut) said.cut = 'you heard something and stopped short of the end of what you had begun (your hands are as they were)';
     const file = join(resolve(folder), `player${q.url.slice(1)}-${String(p.shots++).padStart(3, '0')}.jpg`);
     await p.page.screenshot({ path: file, type: 'jpeg', quality: 80, timeout: 60000 });
     a.end(JSON.stringify({ picture: file, minutes: (now / 60).toFixed(1), ...said }, null, 1));

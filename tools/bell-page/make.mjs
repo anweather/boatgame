@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { turner } from '../walk-code/make.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), out = join(here, 'out'), Branch = 'pages/bell';
-const Asked = ['BellRound:new0,Step,Man,Gone,Pulls,Takes,Leaves,Catches,Frees,ThingNear,ThingBy,Load,InAir,UnderTheRim,Bell,Inside,Weight,crew,things,ended', 'MateAbove:Step,new2', 'MateBelow:Step,new2', 'MateBeside:Step,new2', 'BellSea:Swell,Told,Lift,Roll,Wall', 'BellAir:Flame,Foul,WaterUp', 'BellRope:Worn', 'BellDiver:Hurts,Pace', 'BellCord:Felt', 'AirBarrel:At,CanCatch', 'UnityEngine.Vector3:x,new3'];
+const Asked = ['BellRound:new0,Step,Man,Gone,Pulls,Takes,Leaves,Catches,Frees,ThingNear,ThingBy,Load,InAir,UnderTheRim,Bell,Inside,Weight,crew,things,ended', 'MateAbove:Step,new2', 'MateBelow:Step,new2', 'MateBeside:Step,new2', 'BellSea:Swell,Told,Lift,Roll,Wall', 'BellAir:Flame,Foul,WaterUp', 'BellRope:Worn', 'BellDiver:Hurts,Pace', 'BellCord:Felt,Run,Word', 'AirBarrel:At,CanCatch', 'UnityEngine.Vector3:x,new3'];
 
 export function made() {
   rmSync(out, { recursive: true, force: true });

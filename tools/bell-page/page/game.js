@@ -12,7 +12,7 @@ export const unturned = (a) => ((((a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) 
 
 export class Game {
   constructor({ id = 1, mode = 'below' } = {}) {
-    Object.assign(this, { id, mode, r: BellRound$.fresh(), at: mode === 'above' ? [-0.9, DeckY, 11] : [mode === 'friends' ? ((id * 37) % 5) * 0.8 - 1.4 : 0.1, DeckY, 9.4], look: new Map(), place: Place.Deck, yaw: mode === 'above' ? 3.55 : Math.PI, pitch: -0.12, keys: { x: 0, y: 0, up: false }, hands: [this.empty(), this.empty()], vel: [0, 0, 0], turned: 0, since: 0, dips: 0, woke: 0, wakes: 0, acts: [], n: 0, seen: { words: 0, pulls: 0 }, happened: [], friends: new Map(), keeps: true, sway: [0, 0], bar: 0 });
+    Object.assign(this, { id, mode, r: BellRound$.fresh(), at: mode === 'above' ? [0.4, DeckY, 10.9] : [mode === 'friends' ? ((id * 37) % 5) * 0.8 - 1.4 : 0.1, DeckY, 9.4], look: new Map(), place: Place.Deck, yaw: mode === 'above' ? 3.75 : Math.PI, pitch: -0.12, keys: { x: 0, y: 0, up: false }, hands: [this.empty(), this.empty()], vel: [0, 0, 0], turned: 0, since: 0, dips: 0, woke: 0, wakes: 0, acts: [], n: 0, seen: { words: 0, pulls: 0 }, happened: [], friends: new Map(), keeps: true, sway: [0, 0], bar: 0 });
     this.man = this.r.Man(id);
     this.mates = {};
     if (mode === 'below') this.mates.above = MateAbove$.make(this.r, Mates.above);
@@ -55,10 +55,10 @@ export class Game {
     const all = [], M = this.deckMatrix, deck = (p, h) => put(M, [p[0], DeckY + h, p[1]]);
     if (this.place === Place.Deck) {
       const dx = this.at[0] - Capstan[0], dz = this.at[2] - Capstan[1], l = Math.hypot(dx, dz) || 1;
-      if (l < 2.6) all.push([Hold.Bar, deck([Capstan[0] + (dx / l) * Math.max(0.5, l - 0.55), Capstan[1] + (dz / l) * Math.max(0.5, l - 0.55)], 0.97), 0.95]);
-      all.push([Hold.Brake, deck(Brake, 1.1)], [Hold.Brace, deck(Brace, 1.05)], [Hold.Line, deck(Line, 1.05)], [Hold.Cord, deck(CordAt, 1.1)], [Hold.Glass, deck(Glass, 0.75)]);
+      if (l < 2.9) all.push([Hold.Bar, deck([Capstan[0] + (dx / l) * Math.max(0.5, l - 0.55), Capstan[1] + (dz / l) * Math.max(0.5, l - 0.55)], 0.97), 0.35]);
+      all.push([Hold.Brake, deck(Brake, 1.1), 0.3], [Hold.Brace, deck(Brace, 1.05)], [Hold.Line, deck(Line, 1.05)], [Hold.Cord, deck(CordAt, 1.1)], [Hold.Glass, deck(Glass, 0.75)]);
     }
-    if (this.place === Place.Bell) all.push([Hold.Cord, this.cordBelow()]);
+    if (this.place === Place.Bell) all.push([Hold.Cord, this.cordBelow(), 0.15], [Hold.Cord, this.cordBelow().map((v, k) => v + [0, 0.35, 0][k])]);
     if (this.place !== Place.Deck && this.r.barrel.CanCatch(vec(this.place === Place.Bell ? this.handIn() : this.at), this.r.Bell, this.r.now)) all.push([Hold.Barrel, list(this.r.barrel.At(this.r.Bell, this.r.now)), this.place === Place.Bell ? 0.1 : 0.4]);
     if (this.place === Place.Water && this.r.ThingBy(this.id) < 0) this.r.things.forEach((t, i) => t.state <= Is.Carried && all.push([Hold.Thing, list(t.at), 0.5, i]));
     return all;
@@ -71,9 +71,9 @@ export class Game {
 
   target() {
     if (this.has(Hold.Glass)) return null;
-    const e = this.eye, w = this.way, best = { score: 0.46 };
+    const e = this.eye, w = this.way, best = { score: 0.58 };
     for (const [hold, p, ease = 0, thing = -1] of this.spots()) {
-      const d = p.map((v, k) => v - e[k]), far = Math.hypot(...d), off = Math.acos(clamp((d[0] * w[0] + d[1] * w[1] + d[2] * w[2]) / (far || 1), -1, 1)), reach = hold === Hold.Thing ? 1.45 : hold === Hold.Barrel ? 2.6 : 2.4;
+      const d = p.map((v, k) => v - e[k]), far = Math.hypot(...d), off = Math.acos(clamp((d[0] * w[0] + d[1] * w[1] + d[2] * w[2]) / (far || 1), -1, 1)), reach = hold === Hold.Thing ? 1.9 : hold === Hold.Barrel ? 2.6 : 2.6;
       if (far > reach) continue;
       const score = off - ease * 0.6;
       if (score < best.score) Object.assign(best, { score, hold, p, thing });
@@ -98,7 +98,7 @@ export class Game {
 
   press(which) {
     const h = this.hands[which];
-    if (h.down) return;
+    if (h.down && h.hold !== Hold.Nothing) return;
     h.down = true;
     const t = this.target();
     if (!t) return;
@@ -108,6 +108,7 @@ export class Game {
       this.happened.push('cord');
     }
     if (t.hold === Hold.Glass) {
+      this.before = [this.yaw, this.pitch];
       const e = this.eye, b = this.bellAt, d = b.map((v, k) => v - e[k]);
       Object.assign(this, { yaw: Math.atan2(d[0], d[2]), pitch: clamp(Math.atan2(d[1], Math.hypot(d[0], d[2])), -1.4, -0.35) });
     }
@@ -122,6 +123,7 @@ export class Game {
     h.down = false;
     if (h.hold === Hold.Thing && other.hold !== Hold.Thing) this.act('leave');
     if (h.hold === Hold.Barrel && other.hold !== Hold.Barrel) this.act('free');
+    if (h.hold === Hold.Glass && other.hold !== Hold.Glass) [this.yaw, this.pitch] = this.before;
     h.hold = Hold.Nothing;
   }
 
@@ -204,7 +206,8 @@ export class Game {
     }
     p[0] = clamp(p[0], -7.6, 7.6);
     const gap = Math.abs(p[0] - 0.05) < 1.15;
-    p[2] = clamp(p[2], gap ? 5.9 : 6.55, 11.4);
+    const there = this.r.rim < -0.7 && this.r.side > 4.2;
+    p[2] = clamp(p[2], gap && (there || this.keys.up) ? 5.9 : 6.55, 11.4);
     if (p[2] > 6.3 || y * C - 0 >= 0 && p[2] > 6.05) return;
     const r = this.r;
     if (r.rim < -0.85 && r.side > 4.2 && !r.rope.parted) this.enters();
@@ -265,7 +268,7 @@ export class Game {
     }
     const dx = p[0] - b[0], dz = p[2] - b[2], l = Math.hypot(dx, dz), rim = b[1];
     if (p[1] < rim + 1.95 && l < 1.05 && p[1] > rim - 0.18) {
-      if (l < 0.78 && was <= rim + 0.05 && this.since > 0.9) {
+      if (l < 0.78 && was <= rim + 0.05 && this.since > 1.4) {
         const with_ = this.has(Hold.Thing);
         this.enters();
         this.man.place = Place.Bell;
