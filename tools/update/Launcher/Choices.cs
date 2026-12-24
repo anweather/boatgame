@@ -1,4 +1,4 @@
-// What a player has chosen about updates (T87): the channel, a version to stay on, and going back, kept as plain lines in updates.txt beside the game.
+// What a player has chosen about updates (T87): the channel, a version to stay on, and going back, kept as plain lines in updates.txt beside the game. A file another program holds is asked for a few times; one that stays held is left as it is (Unread) and the game starts all the same.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -16,6 +16,8 @@ namespace BoatLauncher
         public string StayOn;
         public bool GoBack;
 
+        public bool Unread { get; private set; }
+
         public bool Held => !string.IsNullOrEmpty(StayOn);
 
         public static bool KnownChannel(string name) => name == Stable || name == Nightly;
@@ -24,7 +26,13 @@ namespace BoatLauncher
         {
             var choices = new Choices();
             if (!File.Exists(path)) return choices;
-            foreach (var raw in File.ReadAllLines(path))
+            string[] lines = null;
+            if (!Patiently(() => lines = File.ReadAllLines(path)))
+            {
+                choices.Unread = true;
+                return choices;
+            }
+            foreach (var raw in lines)
             {
                 int colon = raw.IndexOf(':');
                 if (colon < 0) continue;
@@ -37,7 +45,26 @@ namespace BoatLauncher
             return choices;
         }
 
-        public void Write(string path)
+        public bool Write(string path) => !Unread && Patiently(() => Put(path));
+
+        static bool Patiently(Action work)
+        {
+            for (int tried = 1; ; tried++)
+            {
+                try
+                {
+                    work();
+                    return true;
+                }
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+                {
+                    if (!HeldFile.AskedAgain(tried, false)) return false;
+                }
+                System.Threading.Thread.Sleep(HeldFile.RestMilliseconds);
+            }
+        }
+
+        void Put(string path)
         {
             var text = new StringBuilder();
             text.Append("How Boat updates itself. Change a word after a colon, save this file, and start Boat again.\n");

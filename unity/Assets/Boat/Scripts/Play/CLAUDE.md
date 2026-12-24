@@ -435,7 +435,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   carried or dug, not hanging on, pulling or swimming) and nothing aimed at (`Sailor.AimsAtSomething`: no aim ring),
   each arm answers only its own side's buttons (B319, the user: "L1 and L2 should be with the left arm, and R1 and R2
   should move the right arm"): a hand's trigger (the left or right mouse button) holds its arm out ahead, its bumper
-  (`SailorIntent.upLeft`, `upRight`: the mouse's back side button for the left, the middle or forward side button for
+  (`SailorIntent.upLeft`, `upRight`: the mouse's back side button for the left, the middle or forward side button, or E, for
   the right) holds it above the head, and both together out to the side; let go and it falls back. Each arm's pose is
   its own (`ArmPoses`). Each hand goes to arm's length from its shoulder (`FreeHands.Hand`); held out ahead it lies
   along the look, in yaw and pitch, not the body's turn, so a crewmate's arm points where they look (B444, experiment

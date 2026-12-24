@@ -5,6 +5,10 @@ numbers, no recordings but under `-sound-3`, below (`Noise`: `Maker`, `Loop`, `O
 The user has judged some of it by ear in play (B80, B190, S03, E1338); the other levels are sane by number only. It has been pictured and measured beside real
 recordings with no Unity (T179, `../../../../../docs/research/sound/first-look.md`).
 
+**When the speakers change** (a headset pulled out, `SoundAgain`): Unity loses every clip a script made and stops all that plays. With `-ears` each loop is given again from its kept samples
+(`LoopsHeld.GivenAgain`) and the short sounds get new clips (`OneShots.Again`), half a second after the last change; the voices' taps are made anew (`NetVoice.SpeakersChanged`). The town's sounds (`TownSound`)
+and the game without `-ears` stay silent until the next start. A new sound that keeps its own clip must take part.
+
 **The recipes are plain sums (T179):** every sound's recipe (its name, length, seed and sum, `SoundRecipe` in `Maker.cs`)
 and the levels and pitches the owners turn it by are in plain files Unity and the core both compile: `SeaRecipes`
 (`SeaSound`'s), `DeedRecipes` (`DeedSound`'s), `WorldRecipes` (`WorldSound`'s, the surf's crash in `SurfHeard`),
