@@ -12,13 +12,15 @@ public static class BroughtDeep
     static readonly Dictionary<string, string> words = new();
     static readonly System.Text.RegularExpressions.Regex OutFromTheWall = new(@"([-\d.]+)/([-\d.]+)/e([-\d.]+)");
 
-    public static readonly DeepEyes.Eye[] Eyes = file == null ? DeepEyes.All : File.ReadAllLines(file).Where(l => l.Trim().Length > 0).Select(l =>
+    static readonly DeepEyes.Eye[] eyes = file == null ? System.Array.Empty<DeepEyes.Eye>() : File.ReadAllLines(file).Where(l => l.Trim().Length > 0).Select(l =>
     {
         var w = l.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         float N(int i) => w[i][0] == 'e' ? DeepRock.Edge(N(i - 2)) + float.Parse(w[i].Substring(1), CultureInfo.InvariantCulture) : float.Parse(w[i], CultureInfo.InvariantCulture);
         if (w.Length > 7) words[w[0]] = OutFromTheWall.Replace(w[7], m => FormattableString.Invariant($"{m.Groups[1].Value}/{m.Groups[2].Value}/{DeepRock.Edge(float.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)) + float.Parse(m.Groups[3].Value, CultureInfo.InvariantCulture)}"));
         return new DeepEyes.Eye(w[0], new Vector3(N(1), N(2), N(3)), new Vector3(N(4), N(5), N(6)));
     }).ToArray();
+
+    public static IEnumerable<DeepEyes.Eye> Or(IEnumerable<DeepEyes.Eye> usual) => file == null ? usual : eyes;
 
     static IEnumerable<Vector3> Flames() => At("glass", BroughtThings.GlassFlame);
 
@@ -30,7 +32,7 @@ public static class BroughtDeep
 
     public static DeepKept Lit(DeepKept kept)
     {
-        if (file == null || Eyes.Length == 0) return kept;
+        if (file == null || eyes.Length == 0) return kept;
         kept.lamps = kept.lamps.Concat(Flames().Select(f => (f, new Vector3(1.7f, 0.72f, 0.2f))).Concat(At("points", Vector3.zero).Select(f => (f, new Vector3(1.1f, 1f, 0.5f))))).ToArray();
         var ride = new DeepRide();
         kept.solid.bells = kept.solid.bells.Append(ride.Air).ToArray();

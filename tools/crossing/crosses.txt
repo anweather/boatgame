@@ -161,12 +161,12 @@ City/Game/Deep/DeepLights.cs
 City/Game/Deep/DeepPicked.cs
 City/Game/Deep/DeepSwum.cs
 City/Game/Deep/DeepTurned.cs
+City/Game/Deep/ThirdShapes.cs
 City/Game/FarLampsLaid.cs
 City/Game/FindsKnown.cs
 City/Game/GuestThings.cs
 City/Game/Hollow/CavePatterns.cs
 City/Game/Hollow/CityOpened.cs
-City/Game/Hollow/HollowLaying.cs
 City/Game/Hollow/HollowRock.cs
 City/Game/Hollow/LakeSeen.cs
 City/Game/Hollow/WaysPlace.cs
@@ -973,6 +973,7 @@ LandPlan/Deep/DeepCurrents.cs
 LandPlan/Deep/DeepEye.cs
 LandPlan/Deep/DeepField.cs
 LandPlan/Deep/DeepGrowth.cs
+LandPlan/Deep/DeepHearing.cs
 LandPlan/Deep/DeepHome.cs
 LandPlan/Deep/DeepHours.cs
 LandPlan/Deep/DeepHull.cs
@@ -995,6 +996,12 @@ LandPlan/Deep/DeepTown.cs
 LandPlan/Deep/DeepTownHomes.cs
 LandPlan/Deep/DeepTownPlaces.cs
 LandPlan/Deep/DeepWater.cs
+LandPlan/Deep/ReefChord.cs
+LandPlan/Deep/ThirdEar.cs
+LandPlan/Deep/ThirdHum.cs
+LandPlan/Deep/ThirdNote.cs
+LandPlan/Deep/ThirdNoteLeft.cs
+LandPlan/Deep/ThirdSung.cs
 LandPlan/DoorRockSwitch.cs
 LandPlan/DrawnGround.cs
 LandPlan/FallsShape.cs
@@ -1085,6 +1092,7 @@ LandPlan/MadeAhead.cs
 LandPlan/OldShrine.cs
 LandPlan/PalmPlan.cs
 LandPlan/PathMarks.cs
+LandPlan/PictureEnds.cs
 LandPlan/PiecesBySquare.cs
 LandPlan/PlantBanks.cs
 LandPlan/PlantBeaches.cs
@@ -1120,6 +1128,7 @@ LandPlan/ScarFalls.cs
 LandPlan/ShrinePictures.cs
 LandPlan/SkinBed.cs
 LandPlan/SortedLevels.cs
+LandPlan/SquaresBoxed.cs
 LandPlan/StoneRest.cs
 LandPlan/ThinGround.cs
 LandPlan/ThreeCities/ThreeNumbers.cs
@@ -1286,6 +1295,7 @@ Measure/PassageHelm.cs
 Measure/WalkerReach.cs
 Menu/HandsLearnt.cs
 Menu/HelmShown.cs
+Menu/ShadeChoice.cs
 Meteor/CalvingBlockFaces.cs
 Meteor/CalvingSlab.cs
 Meteor/CharmCasting.cs
@@ -1413,12 +1423,14 @@ Play/Voyage.cs
 Play/WarmPace.cs
 Save/CrewToCome.cs
 Save/FlaxPull.cs
+Save/HeldFile.cs
 Save/ISaveFormat.cs
 Save/ISaveStore.cs
 Save/KeepingTime.cs
 Save/LooseSaved.cs
 Save/MemorySaveStore.cs
 Save/UpdateLine.cs
+Save/WorldToSave.cs
 Sea/BeachLook.cs
 Sea/Breakers.cs
 Sea/FoamTorn.cs
@@ -1462,9 +1474,11 @@ Sky/CloudNoise.cs
 Sky/CloudPour.cs
 Sky/CloudRim.cs
 Sky/CloudSea.cs
+Sky/CloudWilds.cs
 Sky/CloudsBeforeLand.cs
 Sky/DarkNights.cs
 Sky/EveningStar.cs
+Sky/FlashSeen.cs
 Sky/FogAloft.cs
 Sky/FogDrifts.cs
 Sky/FogWallLook.cs
@@ -1488,6 +1502,7 @@ Sky/ShadeKept.cs
 Sky/SkyDeep.cs
 Sky/SkyFaces.cs
 Sky/SkyFigures.cs
+Sky/SkyInPicture.cs
 Sky/SkyLooks.cs
 Sky/SkyParts.cs
 Sky/SlowPictures.cs
@@ -1517,7 +1532,6 @@ Sound/CaveRecipes.cs
 Sound/CaveWays.cs
 Sound/CliffRecipes.cs
 Sound/DeedRecipes.cs
-Sound/DeepHearing.cs
 Sound/DeepRecipes.cs
 Sound/EarLevels.cs
 Sound/EarPath.cs
@@ -1563,6 +1577,8 @@ Sound/StepsHeard.cs
 Sound/SungVoice.cs
 Sound/SurfHeard.cs
 Sound/SurfLine.cs
+Sound/ThirdTone.cs
+Sound/ThirdVoices.cs
 Sound/TimbersHeard.cs
 Sound/TouchLevels.cs
 Sound/TouchPieces.cs
@@ -1692,6 +1708,7 @@ World/SunBeam.cs
 World/SungHere.cs
 World/SwumPlace.cs
 World/ThinShade.cs
+World/ThreeCities.cs
 World/Throwing.cs
 World/TownHeard.cs
 World/UnderfootLook.cs

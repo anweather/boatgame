@@ -14,7 +14,7 @@ public class ThreeCitiesTests
         List<PlacedIsland> placed = IslandLayout.All(seed, hand), after = IslandLayout.All(seed, hand);
         var sites = WorldSites.Make(seed, placed);
         sites.LayWays(hand);
-        var world = ThreeCities.WorldOf(seed, Pace, placed, sites, hand);
+        var world = ThreeCitiesPlaced.WorldOf(seed, Pace, placed, sites, hand);
         var home = World.HomeCentre;
         foreach (bool far in new[] { false, true })
         {
@@ -24,14 +24,14 @@ public class ThreeCitiesTests
             Assert.IsTrue(world.buildsShips, where);
             Assert.That(World.Distance(home, t.peak.at), Is.InRange(t.From, t.To), where);
             Assert.Greater(EveningDoorPlace.Off(t.peak.at), Reach.TallSeenTo, where + ": never drawn from the Door");
-            Assert.AreEqual(!far, ThreeCities.Curve.Degrees(ThreeNumbers.PeakTop, World.Distance(home, t.peak.at), 1.7f) > 0f, where + ": over the sea's edge from home's beach");
+            Assert.AreEqual(!far, ThreeCitiesPlaced.Curve.Degrees(ThreeNumbers.PeakTop, World.Distance(home, t.peak.at), 1.7f) > 0f, where + ": over the sea's edge from home's beach");
             Assert.LessOrEqual(t.peak.way, t.peak.eased is ThreeEased.LongerWay or ThreeEased.AnotherCity ? ThreeNumbers.PeakLongerWay : ThreeNumbers.PeakByTheWay, where);
             Assert.GreaterOrEqual(world.Shore(t.peak.at, t.peak.insteadOf), ThreeNumbers.PeakReach + ThreeNumbers.Apart, where);
             Assert.GreaterOrEqual(world.Lane(t.peak.at), ThreeNumbers.PeakReach + ThreeNumbers.OffALane, where);
             if (t.peak.insteadOf >= 0)
             {
                 var gives = placed.Find(p => p.key == t.peak.insteadOf);
-                Assert.IsTrue(ThreeCities.Ordinary(gives, sites), where);
+                Assert.IsTrue(ThreeCitiesPlaced.Ordinary(gives, sites), where);
                 Assert.IsFalse(sites.cityKeys.Contains(gives.key) || gives.key == sites.dinosaurKey || gives.key == sites.giantKey, where);
             }
             Assert.AreNotEqual(t.peak.eased == ThreeEased.AnotherCity, world.called.Contains(t.peak.by), where + ": by a city the song sends every crew to");
@@ -56,20 +56,20 @@ public class ThreeCitiesTests
     [Test]
     public void OffWithoutItsSwitch()
     {
-        Assert.IsFalse(ThreeCities.On);
-        Assert.IsNull(ThreeCities.Of(1));
+        Assert.IsFalse(ThreeCitiesPlaced.On);
+        Assert.IsNull(ThreeCitiesPlaced.Of(1));
     }
 
     [Test]
     public void SeenOnSomeDaysAndNotOnOthers([Values(1, 2)] int seed)
     {
-        var t = ThreeCities.Of(seed, false);
+        var t = ThreeCitiesPlaced.Of(seed, false);
         var systems = new WeatherCells.Systems();
         double At(int day, float hour) => WeatherAhead.DayBegins(day, Pace) + hour / 24.0 * Pace.DaySeconds;
         var days = Enumerable.Range(1, 24).ToList();
-        int top = days.Count(d => ThreeCities.PeakNow(seed, t, World.HomeCentre, 1.7f, At(d, 6.5f), Pace, systems) == PeakAs.Top);
-        int smoke = days.Count(d => ThreeCities.SmokeNow(seed, t, World.Wrap(t.hollow.at + ThreeSites.Toward(t.hollow.faces) * 1600f), 1.7f, At(d, 12f), Pace, systems));
-        int lamps = days.Count(d => ThreeCities.LampsNow(seed, t, t.deep.at, 0f, At(d, 23f), Pace, systems) == LampsAs.OneStops);
+        int top = days.Count(d => ThreeCitiesPlaced.PeakNow(seed, t, World.HomeCentre, 1.7f, At(d, 6.5f), Pace, systems) == PeakAs.Top);
+        int smoke = days.Count(d => ThreeCitiesPlaced.SmokeNow(seed, t, World.Wrap(t.hollow.at + ThreeSites.Toward(t.hollow.faces) * 1600f), 1.7f, At(d, 12f), Pace, systems));
+        int lamps = days.Count(d => ThreeCitiesPlaced.LampsNow(seed, t, t.deep.at, 0f, At(d, 23f), Pace, systems) == LampsAs.OneStops);
         TestContext.Out.WriteLine($"world {seed}, of 24 days: the top from home at dawn {top}, the smoke from the way at noon {smoke}, the lamps at anchor {lamps}");
         Assert.That(top, Is.InRange(1, 20));
         Assert.That(smoke, Is.InRange(1, 23));

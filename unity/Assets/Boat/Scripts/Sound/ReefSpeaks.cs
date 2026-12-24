@@ -4,8 +4,8 @@ using UnityEngine;
 // What the people of the reef say to each other with their hum (brief 336): each family has a chord of three notes, all taken from one row of plain ratios over the town's ground, so that every family fits every other. One throat hums two of them at once, as a toadfish's bladder of two halves can; the third is left out, and whoever answers puts it in. So a greeting is a chord with a place kept free, sorrow is the same place with nobody in it, and at the hour the lamps are fed the whole town hums and fills the place of the family that lacks one. No words: a list of notes for ReefHum.
 public static class ReefSpeaks
 {
-    public const float Ground = 82.5f;
-    public const int Families = 10, Lacking = 3;
+    public const float Ground = ReefChord.Ground;
+    public const int Families = ReefChord.Families, Lacking = ReefChord.Lacking;
 
     public enum Saying { Alone, Greeting, Warning, Sorrow, Joy, Lullaby, Net, Town, Asks }
 
@@ -15,21 +15,7 @@ public static class ReefSpeaks
         public float at, seconds, ratio, loud, comes, goes, rough, purr, side;
     }
 
-    static readonly float[] chords =
-    {
-        1f, 1.5f, 2.5f,
-        1.25f, 2f, 3f,
-        1.5f, 2f, 2.5f,
-        1f, 1.6666667f, 2.5f,
-        1.125f, 2f, 1.5f,
-        2f, 2.5f, 3f,
-        0.75f, 1.5f, 2.5f,
-        0.8333333f, 2f, 2.5f,
-        1f, 2.25f, 1.5f,
-        1.6666667f, 2f, 3f,
-    };
-
-    public static float Chord(int family, int note) => chords[(family % Families + Families) % Families * 3 + note];
+    public static float Chord(int family, int note) => ReefChord.Of(family, note);
 
     static float Unit(int a, int b) => Seeded.Unit(33601, a, b, 7);
 
@@ -156,7 +142,7 @@ public static class ReefSpeaks
         }
     }
 
-    public const float TownSeconds = 82f, GapFrom = 34f, GapFilled = 41f;
+    public const float TownSeconds = ReefChord.TownSeconds, GapFrom = ReefChord.GapFrom, GapFilled = ReefChord.GapFilled;
 
     static void Town(List<Note> all)
     {

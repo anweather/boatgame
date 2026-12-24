@@ -1,9 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
-// What low detail leaves out of the shade (#1647): URP's soft shade in corners, with the whole first drawing of depth and slopes that only it needs, two of the sun's four rings of shadow, and of what is left the last of its reach (LowReach) and half its picture's side (LowDots). The build holds only shaders that ask for the soft shade (URP leaves the others out when every renderer has it), so with it off they are handed a white picture: no shade anywhere. Any other detail draws all of it as the pipeline's asset says; with -shade-light it goes without the soft shade and the two rings, and keeps the reach and the dots.
-public enum ShadeDrawn { Whole, Light, Low }
-
+// What low detail leaves out of the shade (#1647): URP's soft shade in corners, with the whole first drawing of depth and slopes that only it needs, two of the sun's four rings of shadow, and of what is left the last of its reach (LowReach) and half its picture's side (LowDots). The build holds only shaders that ask for the soft shade (URP leaves the others out when every renderer has it), so with it off they are handed a white picture: no shade anywhere. Middle detail, and high with -shade-light (ShadeChoice), goes without the soft shade and the two rings, and keeps the reach and the dots; high detail draws all of it as the pipeline's asset says.
 public static class ShadeByDetail
 {
     public const int LowCascades = 2;
@@ -16,7 +14,7 @@ public static class ShadeByDetail
     static (int cascades, float reach, int dots) given;
     static ShadeDrawn now;
 
-    public static ShadeDrawn Asked => Settings.LowDetail ? ShadeDrawn.Low : CommandLine.Has(LightFlag) ? ShadeDrawn.Light : ShadeDrawn.Whole;
+    public static ShadeDrawn Asked => ShadeChoice.For(Settings.Detail, CommandLine.Has(LightFlag));
 
     public static void Apply(UniversalRenderPipelineAsset urp, ShadeDrawn to)
     {

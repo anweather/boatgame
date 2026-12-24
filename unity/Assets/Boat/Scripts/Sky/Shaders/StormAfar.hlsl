@@ -94,7 +94,7 @@ float StormKept(float2 xz)
     float left = 1.0;
     [branch] if (_StormAfarWay.w > 0.0 && _CloudFluff > 0.0)
     {
-        [unroll] for (int k = 0; k < StormsAfarMost; k++) left = min(left, StormKeptBy(k, length(xz - _StormAfar[k].xy) / max(_StormAfar[k].z, 1.0)));
+        [loop] for (int k = 0; k < (int)_StormAfarWay.w; k++) left = min(left, StormKeptBy(k, length(xz - _StormAfar[k].xy) / max(_StormAfar[k].z, 1.0)));
     }
     return left;
 }
@@ -104,7 +104,7 @@ float StormMarched(float2 xz)
     float left = 1.0;
     [branch] if (_StormAfarWay.w > 0.0 && _CloudFluff > 0.0)
     {
-        [unroll] for (int k = 0; k < StormsAfarMost; k++) left = min(left, 1.0 - _StormAfar[k].w * smoothstep(AfarMarchGoes, AfarMarchGone, length(_StormAfar[k].xy - _WorldSpaceCameraPos.xz))
+        [loop] for (int k = 0; k < (int)_StormAfarWay.w; k++) left = min(left, 1.0 - _StormAfar[k].w * smoothstep(AfarMarchGoes, AfarMarchGone, length(_StormAfar[k].xy - _WorldSpaceCameraPos.xz))
             * (1.0 - smoothstep(_StormAfar[k].z * AfarClearsFrom, _StormAfar[k].z * AfarClearsTo, length(xz - _StormAfar[k].xy))));
     }
     return left;
@@ -115,81 +115,7 @@ float AfarLoose(float3 at)
     return SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, at, 0.0).r;
 }
 
-struct AfarStorm
-{
-    float2 way;
-    float radius, top, slice, pixel, full, iced, rains, day;
-};
-
-float AfarFull(float away)
-{
-    return lerp(AfarFullLeast, AfarFullMost, smoothstep(AfarFullFrom, AfarFullWhole, away));
-}
-
-AfarStorm AfarStormOf(int k)
-{
-    AfarStorm s;
-    s.day = AfarDay(normalize(_SunDirection));
-    s.full = max(AfarFull(length(_StormAfar[k].xy - _WorldSpaceCameraPos.xz)), DayFullLeast * s.day);
-    s.radius = _StormAfar[k].z;
-    s.way = _StormAfarWay.xy;
-    s.top = _CloudBase + StormTall(k) * lerp(1.0, 0.94, s.full);
-    s.iced = _StormAfarLife[k].z;
-    s.rains = _StormAfarLife[k].y;
-    s.slice = frac(dot(_StormAfar[k].xy, float2(1.3e-6, 2.1e-6)) + k * 0.37);
-    s.pixel = 15.0;
-    return s;
-}
-
-float AfarHeadsOf(float3 p, float size, float pixel)
-{
-    return SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, p / size, max(log2(pixel * AfarTexels / size), 0.0)).r - AfarHeadsMiddle;
-}
-
-float AfarColumn(float before, float2 from, float y, float wide, float roof, float cap, float joins)
-{
-    float deep = (length(float2(length(from) / wide, max(y - roof + cap, 0.0) / cap)) - 1.0) * wide, share = saturate(0.5 + 0.5 * (before - deep) / joins);
-    return lerp(before, deep, share) - joins * share * (1.0 - share);
-}
-
-float AfarBody(AfarStorm s, float3 p)
-{
-    float tall = s.top - _CloudBase, rise = saturate((p.y - _CloudBase) / tall), joins = s.radius * AfarJoins;
-    float2 from = p.xz - s.way * (rise * AfarLeans);
-    float2 round_ = float2(cos(s.slice * 6.283), sin(s.slice * 6.283)) * s.radius, over = float2(-round_.y, round_.x);
-    float out_ = AfarColumn(1e6, from, p.y, s.radius * (lerp(0.92, 1.04, s.full) - lerp(0.24, 0.42, s.full) * lerp(1.0, DayPinch, s.day) * smoothstep(0.0, lerp(0.6,
-        0.95, s.full), rise) + lerp(0.14, 0.06,
-        s.full) * smoothstep(0.7, 0.98, rise)), s.top, tall * 0.2, joins);
-    out_ = AfarColumn(out_, from - 0.58 * round_, p.y, s.radius * lerp(0.5, 0.56, s.full), _CloudBase + tall * (0.72 + DayShoulders * s.day), tall * 0.3, joins);
-    out_ = AfarColumn(out_, from + 0.5 * round_ - 0.4 * over, p.y, s.radius * lerp(0.48, 0.58, s.full), _CloudBase + tall * (lerp(0.54, 0.66, s.full) + DayShoulders * s.day), tall * 0.26, joins);
-    out_ = AfarColumn(out_, from + 0.3 * round_ + 0.7 * over, p.y, s.radius * lerp(0.42, 0.54, s.full), _CloudBase + tall * lerp(0.33, 0.5, s.full), tall * 0.2, joins);
-#ifdef SKY_STORM_ALOFT
-    return out_;
-#else
-    float2 lies = from - s.way * (s.radius * lerp(AfarAnvilOut, DayAnvilOut, s.day) * lerp(0.15, 1.0, s.iced));
-    float3 lens = float3(s.radius * lerp(AfarAnvilLong, 0.95, s.full) * lerp(1.0, DayAnvilLong, s.day), tall * AfarAnvilThick * lerp(1.0, DayAnvilThin, s.day),
-        s.radius * lerp(AfarAnvilWide, 0.75, s.full));
-    float3 in_ = float3(dot(lies, s.way), p.y - s.top + lens.y, lies.y * s.way.x - lies.x * s.way.y);
-    lens *= lerp(0.45, 1.0, s.iced);
-    float far = length(in_ / lens), anvil = far * (far - 1.0) / max(length(in_ / (lens * lens)), 1e-6);
-    anvil = s.day > 0.0 ? max(anvil, -lens.y) : anvil;
-    joins *= lerp(1.0, DayAnvilJoins, s.day);
-    float share = saturate(0.5 + 0.5 * (out_ - anvil) / joins);
-    return lerp(out_, anvil, share) - joins * share * (1.0 - share);
-#endif
-}
-
-float AfarLumpy(AfarStorm s, float y)
-{
-    return lerp(AfarLumpsSmall, 1.0, smoothstep(AfarShowerWide, AfarTowerWide + 700.0, s.radius)) * lerp(1.0, AfarLumpsFull, s.full) * lerp(1.0, DayLumps, s.day)
-        * lerp(1.0, AfarLumpsIced, smoothstep(0.68, 0.9, (y - _CloudBase) / (s.top - _CloudBase)));
-}
-
-float AfarSkin(AfarStorm s, float3 p)
-{
-    float body = AfarBody(s, p), held = lerp(1.0, smoothstep(DayHeadsTill, 0.0, body), s.day);
-    return body - AfarLumpy(s, p.y) * held * (AfarHeadsHigh * AfarHeadsOf(p + s.slice * AfarHeads, AfarHeads, s.pixel) + AfarHeadsFineHigh * AfarHeadsOf(p.zxy, AfarHeadsFine, s.pixel));
-}
+#include "StormAfarShape.hlsl"
 
 float AfarLooseAt(float3 at, float size, float pixel)
 {
@@ -227,7 +153,7 @@ float3 AfarFlash(float3 p, float2 storm)
 {
     if (_FlashColor.r <= 0.0) return 0.0;
     float off = length(float3(p.x + storm.x, p.y, p.z + storm.y) - _FlashPlace.xyz);
-    return _FlashColor.rgb * _FlashColor.rgb * (AfarFlashGain * (exp(-off / AfarFlashReach) + AfarFlashWide * exp(-off / (4.0 * AfarFlashReach))));
+    return _FlashColor.rgb * _FlashColor.rgb / max(_FlashColor.a, 0.01) * (AfarFlashGain * (exp(-off / AfarFlashReach) + AfarFlashWide * exp(-off / (4.0 * AfarFlashReach))));
 }
 
 float4 AfarOver(float4 behind, float3 light, float share)

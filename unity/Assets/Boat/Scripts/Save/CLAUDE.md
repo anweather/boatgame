@@ -41,6 +41,10 @@ puts the world back from it.
   before it would be pushed out. `KeptWriting` makes the text and the file on a worker, one at a time. A new field
   of `SaveGame` needs nothing more to be in the kept one; what is gathered must be plain values nobody changes
   after (a thing's patches as `Patches.Still()`, packed to text on the worker).
+- **Whether it is saved as it is left:** `WorldToSave`, what `PauseMenu.InPlay` fills: never while the kept game is waited for or loaded,
+  nor a friend's world; a first game once it has kept itself. **New game** keeps what was before beside it (`KeptSaves.SetBefore`,
+  `before.json` and two more), and Load names it.
+- **A save's pace, and a host's,** is taken by `Pace.UseOfAnotherWorld`: the great storm this machine's world is in does not come along.
 - **A run's mark (#1730):** `RunMark` (`running.txt`: the process, when it began, its name) is written at the start and
   taken away at the end; one left is a game that stopped by itself: the menu's line, and `Player-prev.log` copied into
   `notes/`. A game started again by the one before, and one still running, are no crash.
@@ -49,7 +53,8 @@ puts the world back from it.
   1 ms in the core (3.6 while the patches were packed there), its text and file 12 ms more on the worker; the menu's
   Save does all of it, about 20 ms, on the frame. In Unity the log says it (`KEPT gathered in ...`).
 - **`ISaveStore`** (the port): texts by name. `FileSaveStore` (a folder; the game's is
-  `GameFolder.Path`, `PauseMenu.Store`) and `MemorySaveStore` (tests).
+  `GameFolder.Path`, `PauseMenu.Store`; a file a virus scanner holds is asked for again, `HeldFile`) and `MemorySaveStore` (tests).
+- **A save's `when` never goes back** (`KeptSaves.After`, `PauseMenu.Dated`): it is the clock's, or a second after the newest save there is where the clock was set back.
 - **`SaveCompare`** (B472): two saves set side by side field by field, into every list's items, by the fields the
   text is written from; each difference a line with both values (`ownRafts[0].tiedTo: 3 saved, -1 after`), a field
   ignored by its path (indices written `[]`) and a number given a tolerance by its path or its holder's

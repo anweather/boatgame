@@ -711,7 +711,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
         aloftMean = FogAloft.Over(dir, horizonMean, deep);
         if (noonHorizon < 0f) noonHorizon = Luminance(Atmosphere.Sky(new Vector3(1f, 0.035f, 0f).normalized, SunDirection(12f, DefaultLatitude)));
-        adapt = Mathf.Clamp(Mathf.Sqrt(noonHorizon / Mathf.Max(Luminance(horizonSum / 8f), 1e-6f)), 1f, 8f);
+        adapt = Mathf.Clamp(Mathf.Sqrt(noonHorizon / Mathf.Max(Luminance(horizonSum / 8f), 1e-6f)), 1f, FlashSeen.EyeWidest);
         s *= adapt;
         var glow = (Vector4)(NightGlow * (Night * (1f + 2f * MoonLit * Mathf.Clamp01(MoonDirection.y * 3f))));
         horizonLight = Scale(horizonSum / 8f * exposure, s) + new Vector3(glow.x, glow.y, glow.z);
@@ -1115,7 +1115,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     [System.NonSerialized] byte[] wasTops, wasStorm, wasRain, overcastMost;
     static readonly int CeilingsId = Shader.PropertyToID("_CloudCeilings");
 
-    static readonly int NeedsId = Shader.PropertyToID("_CloudNeeds"), NeedsLookId = Shader.PropertyToID("_CloudNeedsLook"), RoofId = Shader.PropertyToID("_CloudRoof");
+    static readonly int NeedsId = Shader.PropertyToID("_CloudNeeds"), NeedsLookId = Shader.PropertyToID("_CloudNeedsLook"), RoofId = Shader.PropertyToID("_CloudRoof"), WildsId = Shader.PropertyToID("_CloudWilds");
     [System.NonSerialized] CloudNeeds needs;
     [System.NonSerialized] System.Threading.Tasks.Task<CloudNeeds> needsMade;
     Texture2D needsShown;
@@ -1146,9 +1146,34 @@ public partial class Sky : MonoBehaviour, IAirMaker
         SetV(NeedsLookId, needs != null && (plain || gathered) ? needs.Look : Vector4.zero);
     }
 
+    Texture2D wildsShown;
+    [System.NonSerialized] float[] wildsPx;
+    [System.NonSerialized] CloudWilds wildsWere;
+
+    void Wilds(bool gathered)
+    {
+        if (!gathered)
+        {
+            SetT(WildsId, Texture2D.blackTexture);
+            return;
+        }
+        wildsPx ??= new float[bake.wilds.Length];
+        System.Array.Copy(bake.wilds, wildsPx, wildsPx.Length);
+        if (mapBlend.FromShown) (wildsWere ??= new CloudWilds()).Fill(mapBlend.FromWeather, mapBlend.FromSheets, MapSize, wildsPx, true);
+        if (wildsShown == null)
+            wildsShown = new Texture2D(CloudWilds.Cells, CloudWilds.Cells, TextureFormat.RGBAFloat, false, true)
+            {
+                name = "Cloud wilds", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point, hideFlags = HideFlags.DontSave,
+            };
+        wildsShown.SetPixelData(wildsPx, 0);
+        wildsShown.Apply(false, false);
+        SetT(WildsId, wildsShown);
+    }
+
     void Ceilings()
     {
         Needs();
+        Wilds(CloudFluff.Strength >= 1f && CloudFields.Made);
         const int cells = CeilingCells * CeilingCells;
         ceilingShare ??= new float[cells];
         ceilingAcross ??= new float[cells];

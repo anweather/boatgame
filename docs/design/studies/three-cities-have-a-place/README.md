@@ -46,7 +46,7 @@ Where the shipbuilders live close by, the hollow is nearly at home's door: 2.4 k
 
 ## 2. What one sees and hears before one is there
 
-Plain answers the game can ask: `ThreeCities.PeakNow`, `SmokeNow`, `LampsNow`. The same place at the same moment always answers the same.
+Plain answers the game can ask: `ThreeCitiesPlaced.PeakNow`, `SmokeNow`, `LampsNow`. The same place at the same moment always answers the same.
 
 | | Seen when | How often, worlds 1 to 6 |
 |---|---|---|
@@ -111,7 +111,7 @@ Two programs that know nothing of each other play the whole story. Hours of play
 ## Where it is
 
 - `LandPlan/ThreeCities/`: `ThreeSites` (the rule), `ThreeSeen` (what is seen), `ThreeNumbers` (every distance), `ThreeWorld` (what it is handed). All four run in the browser to the bit (`tools/walk-code/Same/ThreeRun.cs`).
-- `City/Game/ThreeCities.cs`: the switch, the game's world and weather handed over. `ThreeCities.Of(seed)` is null while it is off.
+- `City/Game/ThreeCities.cs`: the switch, the game's world and weather handed over. `ThreeCitiesPlaced.Of(seed)` is null while it is off.
 - Tests: `ThreeSitesTests` (Landplan), `ThreeSeenTests` (Far), `ThreeCitiesTests` (Integration.Islands; worlds 5 to 200 long), `PlayedVoyageTests.WithTheThreeCities...` (long).
 - `dotnet run --project core/Islands -c Release -- three-sites rule 200`, `where <world> [far]`, `seen <world> [far]`, `charts <folder> [worlds]`; one voyage: `three-cities play <world> way [far] [alone]`.
 - With the chains it was held on a merge of `feature/no-islands-in-rows`, which is not in this branch.

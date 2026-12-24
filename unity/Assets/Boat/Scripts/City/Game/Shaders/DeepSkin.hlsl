@@ -125,6 +125,15 @@ float3 DeepSkinned(float3 o, float3 n, float lips, float fin, float3 eye, out fl
     }
     return c;
 }
+#ifdef _DEEP_BEATS
+static float3 beats;
+float3 beaten(float3 c, float3 o, inout float shine) {
+    float runs = 0.5 + 0.5 * sin(6.2832 * beats.x - distance(o, Heart) * 24.0), band = smoothstep(0.50, 0.92, runs) * beats.y;
+    c = lerp(c, famLight * float3(1.35, 1.15, 0.95) + 0.03, max(band * 0.85, beats.z * 0.78));
+    shine += band * 0.22 + beats.z * 0.30;
+    return c;
+}
+#endif
 
 float3 held(float3 v)
 {
@@ -143,10 +152,16 @@ float3 DeepPainted(int part, int hue, float3 at, float3 normal, float3 rest, flo
         float gill = smoothstep(0.0035, 0.001, abs(frac((rest.y + abs(rest.z) * 0.6) / 0.017) - 0.5) * 0.017 * 0.5) * step(1.475, rest.y) * step(rest.y, 1.545) * step(0.030,
             abs(rest.x)) * smoothstep(-0.045, -0.02, rest.z) * smoothstep(0.05, 0.03, rest.z);
         c *= 1.0 - 0.6 * gill;
+        #ifdef _DEEP_BEATS
+        c = beaten(c, rest, shine);
+        #endif
         sheen = 0.35;
     } else if (part == 1) {
         c = DeepSkinned(rest, restNormal, 0.0, 1.0, eyeRest, shine);
         c *= lerp(1.15, 0.72, smoothstep(0.30, 0.05, uv.x));
+        #ifdef _DEEP_BEATS
+        c = beaten(c, rest, shine);
+        #endif
         sheen = 0.9;
     } else if (part == 2) {
         float3 d = held(ray), g = normalize(float3(sin(gaze.x), sin(gaze.y), 1.0));

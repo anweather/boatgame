@@ -14,7 +14,9 @@ public sealed partial class RopeInPlay : MonoBehaviour
 
     public static bool On => TownInWorld.Asked == PeakHanging.Key && CommandLine.Has(Flag);
 
-    public static TownStart Begins(TownStart usual) => On ? new TownStart { stand = Stand, yaw = StandYaw, berth = usual.berth, berthYaw = usual.berthYaw, post = usual.post, eyes = usual.eyes } : usual;
+    public static bool BeginsThere => On && CommandLine.BeginsThere(Flag);
+
+    public static TownStart Begins(TownStart usual) => BeginsThere ? new TownStart { stand = Stand, yaw = StandYaw, berth = usual.berth, berthYaw = usual.berthYaw, post = usual.post, eyes = usual.eyes } : usual;
 
     public static bool InTheWay(PlacePerson p) => On && RopeGround.One(0, p.at, 0f).Off(0f, 0.6f) < StandsClear;
 
@@ -69,7 +71,8 @@ public sealed partial class RopeInPlay : MonoBehaviour
         Shared.RopeAsked = (who, hands) => keeping.Hand(who, (RopeHands)hands);
         Shared.RopeTold = told => arrived = told;
         var carried = CarriedElse.Now;
-        (carried.Holds, carried.Steps, carried.Wears) = (Grip, Steps, Wears);
+        carried.Holds(Grip);
+        (carried.Steps, carried.Wears) = (Steps, Wears);
         MenuRows.Place(Rows, true, add =>
         {
             if (this == null || LandCrew.Mine is not { } me) return;
@@ -83,7 +86,8 @@ public sealed partial class RopeInPlay : MonoBehaviour
         Shared.RopeAsked = null;
         Shared.RopeTold = null;
         if (palm && LandCrew.Mine is { } me) me.PurseHand = -1;
-        CarriedElse.Forget();
+        CarriedElse.Now.Lets(Grip);
+        CarriedElse.Now.Unties();
         people?.Dispose();
         speaks.Dispose();
         if (netMesh != null) Destroy(netMesh);

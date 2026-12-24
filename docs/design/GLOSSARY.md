@@ -1258,8 +1258,9 @@ and the sailing word follows once in brackets.
   with nobody in.
 
 **The first day waits**
-: `-first-day-waits`, off. In a new game the sun eases toward an hour past noon and hardly moves there until the raft
-  is under way (or an hour has been played); then the day goes on as ever, and the dock is reached at sunset.
+: `-first-day-waits`, on (D66). In a new game the sun eases toward an hour past noon and hardly moves there until the raft
+  is under way (or an hour has been played); then the day goes on as ever, and the dock is reached at sunset. A save made while it
+  waits goes on waiting; an older game's save does not begin to.
 
 **Fair start**
 : A new world's first half hour (`FairStart`, the pace's `fairMinutes`): blue sky with heaped clouds, a steady wind from
@@ -3443,3 +3444,4 @@ and the sailing word follows once in brackets.
   **pattern** is their family's, on the skin, made from its seed; what they feel runs over it. The **reef hum** (`ReefHum`) is the other half of how they speak:
   low beats on steps, near and wide. A **bell of air** is what they fill for us to breathe in; the diving bell is ours.
   The **free note** (brief 336, proposed) is the third of a family's chord, which one leaves out and whoever answers puts in (`ReefSpeaks`).
+  To **hum back** (brief 351, proposed) is a hand closed on nothing over one's own breastbone; two tones that nearly agree **beat**, and stand still when the note is in (`ThirdNote`).

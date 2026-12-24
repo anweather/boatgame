@@ -26,6 +26,7 @@ public sealed class DeepSwum : ISwumPlace
     public DeepAir Air => body?.air ?? default;
     public bool Dry => body != null && body.dry;
     public Action<Vector3, int, float> Puffs;
+    public bool hums;
 
     const float Beside = 6f, Moved = 1.5f, TopLeast = -0.05f, AtTheTop = 0.2f, MouthAhead = 0.25f, MouthUnder = 0.12f;
 
@@ -36,6 +37,8 @@ public sealed class DeepSwum : ISwumPlace
     }
 
     bool ISwumPlace.Dry(Vector3 at) => solid.AirAt(lies.Own(at), out _);
+
+    public float Runs => body != null ? body.run.flow.magnitude : 0f;
 
     public bool InTheRide => body != null && body.dry && body.air.sits == DeepRide.Sits;
 
@@ -64,7 +67,7 @@ public sealed class DeepSwum : ISwumPlace
         if (Rescue != null) Led(dt);
         else body.Step(dt, new DeepWish { ahead = wish.ahead, side = wish.side, up = wish.up, yaw = yaw, pitch = wish.pitch, hurry = wish.hurry });
         bool air = body.dry || Rescue == null && body.at.y > -0.55f;
-        float stroke = Mathf.Abs(wish.ahead) + Mathf.Abs(wish.side) + Mathf.Abs(wish.up);
+        float stroke = Mathf.Abs(wish.ahead) + Mathf.Abs(wish.side) + Mathf.Abs(wish.up) + (hums ? 1f : 0f);
         if (breath.Step(dt, air, stroke, wish.hurry))
         {
             float a = yaw * Mathf.Deg2Rad;

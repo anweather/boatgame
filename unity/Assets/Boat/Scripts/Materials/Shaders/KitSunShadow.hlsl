@@ -1,4 +1,4 @@
-// The sun's shadow on the building kit drawn crisp where it touches what casts it and softer the farther that is (the user's wall-shadow pair, C149): the shadow map searched round the pixel for what stands between it and the sun, the gap to it in metres read from the cascade's own depth scale, and the map filtered over a disk that gap times KitSunSpread wide (KitSunSharpest at contact, KitSunWidest at most), turned a pixel at a time so its taps do not band, the receiver's depth eased along its own slope so a wall does not shade itself; the sun's light the kit's surface took from URP's own shadow is put right by the difference (KitSunShadowMend), so every other term stays URP's. Off where the sun casts no shadow (a night with none), and where the pipeline casts them in screen space.
+// The sun's shadow on the building kit drawn crisp where it touches what casts it and softer the farther that is (the user's wall-shadow pair, C149): the shadow map searched round the pixel for what stands between it and the sun, the gap to it in metres read from the cascade's own depth scale, and the map filtered over a disk that gap times KitSunSpread wide (KitSunSharpest at contact, KitSunWidest at most), turned a pixel at a time so its taps do not band, the receiver's depth eased along its own slope so a wall does not shade itself; the sun's light the kit's surface took from URP's own shadow is put right by the difference (KitSunShadowMend), so every other term stays URP's: its shadow is the one URP's lighting has just read (LeafShadow.hlsl keeps it) and not read again, and nothing is searched where the sun gives no light, a face is turned from it or the shadows have ended (#1647). Off where the pipeline has no soft shadows or casts them in screen space.
 #ifndef BOAT_KIT_SUN_SHADOW_INCLUDED
 #define BOAT_KIT_SUN_SHADOW_INCLUDED
 
@@ -49,7 +49,7 @@ half KitSunRealtime(float3 positionWS, half3 normalWS, half3 toSun, float2 pixel
         float stored = SAMPLE_TEXTURE2D_LOD(_MainLightShadowmapTexture, sampler_PointClamp, at.xy + KitSunTap(i, turn) * search, 0).r;
         if (KitSunBlocks(stored, at.z)) { blockers += stored; found += 1.0; }
     }
-    if (found < 0.5) return half(1.0);
+    [branch] if (found < 0.5) return half(1.0);
     float gap = abs(at.z - blockers / found) / max(depthPerMetre, 1e-6);
     float width = clamp(KitSunSharpest + gap * KitSunSpread, KitSunSharpest, KitSunWidest);
     float radius = width * uvPerMetre;
@@ -69,19 +69,24 @@ half KitSunRealtime(float3 positionWS, half3 normalWS, half3 toSun, float2 pixel
 half3 KitSunShadowMend(InputData inputData, SurfaceData surfaceData)
 {
 #if defined(BOAT_KIT_SUN_SOFT)
-    half4 shadowMask = CalculateShadowMask(inputData);
-    AmbientOcclusionFactor aoFactor = CreateAmbientOcclusionFactor(inputData, surfaceData);
-    Light sun = GetMainLight(inputData, shadowMask, aoFactor);
+    Light sun = GetMainLight();
 #ifdef _LIGHT_LAYERS
-    if (!IsMatchingLightLayer(sun.layerMask, GetMeshRenderingLayer())) return half3(0.0, 0.0, 0.0);
+    [branch] if (!IsMatchingLightLayer(sun.layerMask, GetMeshRenderingLayer())) return half3(0.0, 0.0, 0.0);
 #endif
-    if (GetMainLightShadowParams().x <= 0.0 || dot(inputData.normalWS, sun.direction) <= 0.0) return half3(0.0, 0.0, 0.0);
-    half ours = MixRealtimeAndBakedShadows(KitSunRealtime(inputData.positionWS, inputData.normalWS, sun.direction, inputData.normalizedScreenSpaceUV * _ScaledScreenParams.xy), half(1.0), GetMainLightShadowFade(inputData.positionWS));
+    half gone = GetMainLightShadowFade(inputData.positionWS);
+    [branch] if (GetMainLightShadowParams().x <= 0.0 || gone >= half(1.0) || !any(sun.color > 0.0) || dot(inputData.normalWS, sun.direction) <= 0.0) return half3(0.0, 0.0, 0.0);
+    half ours = MixRealtimeAndBakedShadows(KitSunRealtime(inputData.positionWS, inputData.normalWS, sun.direction, inputData.normalizedScreenSpaceUV * _ScaledScreenParams.xy), half(1.0), gone);
     #if defined(DARK_PLACES)
     ours *= darkSunKept;
     #endif
-    half change = ours - sun.shadowAttenuation;
-    if (abs(change) < half(0.002)) return half3(0.0, 0.0, 0.0);
+    half change = ours - leafShadowKept;
+    [branch] if (abs(change) < half(0.002)) return half3(0.0, 0.0, 0.0);
+#if defined(_LIGHT_COOKIES)
+    sun.color *= SampleMainLightCookie(inputData.positionWS);
+#endif
+#if defined(_SCREEN_SPACE_OCCLUSION) && !defined(_SURFACE_TYPE_TRANSPARENT)
+    sun.color *= CreateAmbientOcclusionFactor(inputData, surfaceData).directAmbientOcclusion;
+#endif
     SurfaceData surface = surfaceData;
     BRDFData brdfData;
     InitializeBRDFData(surface, brdfData);

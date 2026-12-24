@@ -266,7 +266,7 @@ public sealed class TownInWorld : MonoBehaviour
         SeaInScene.Handed.InScene.weather = QuietSea;
         yield return Standing();
         StartPlace.Eye = null;
-        if (lift != null && !RopeInPlay.On) lift.Take(LandCrew.Mine);
+        if (lift != null && !RopeInPlay.BeginsThere) lift.Take(LandCrew.Mine);
         Moor();
         if (theSky.Here) theSky.ShiftHour(Mathf.Repeat(hour - theSky.Hour + 12f, 24f) - 12f);
     }

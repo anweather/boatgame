@@ -13,7 +13,6 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | `views/` | the game's own pictures, films and contact sheets; the lists of views by layer: `views/near/`, `views/far/`, `views/sky/` |
 | `measure/` | the frame rate and its kept lines; the checks in play of one area each: `measure/sea/`, `measure/weather/`, `measure/boats/`, `measure/land/`, `measure/play/` (the player's body, eyes and hands), `measure/sound/` |
 | `lib/` | what the tools share: driving the Editor, the graphics lock, the machine, the reports |
-| `licences/` | what the game is made with and whose it is: the rows (`made-with.json`) and each licence's text as read at its source, for `licences.txt` beside `Boat.exe` |
 | `sealook/` | the storm sea's look without Unity, and its bench in a browser |
 | `sky-bench/` | the sky's pictures without Unity: the game's own sky shaders compiled to SPIR-V and drawn on a software Vulkan driver, set beside the golden views (#1547) |
 | `ashore-bench/` | an ordinary island's pictures from where a player stands, without Unity: raised by the game's own raising steps, drawn by its own shaders on a software Vulkan driver; and what its plants cost to draw beside home's |
@@ -26,6 +25,7 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | `sound/` | the game's sounds with no Unity: rendered to WAVs from the game's own recipes, pictured (pitch against time) and measured, and set beside real recordings (T179) |
 | `dark-by-ear/` | the listening page of the way into the cave city: the rock asked what it gives back (.NET), the score, the page, and its measuring with no ears (brief 320) |
 | `deep-by-ear/` | the city under the sea by ear: its page, its sounds, what is measured of them (`docs/design/cities/deep/sound.md`) |
+| `third-note/` | humming back to the people under the sea: its page, its sounds, what is measured of them (`docs/design/cities/deep/third-note.md`) |
 | `reef-people/` | the people of the city under the sea: made from our own figure by sums, their skin, moves and page (`docs/design/studies/reef-people/`) |
 | `telemetry/` | what agent work cost, as commit trailers |
 | `analyzers/` | the game's own Roslyn analyzers, the lint's rules held by Unity's compiler (R17) |

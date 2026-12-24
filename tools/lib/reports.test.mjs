@@ -445,17 +445,17 @@ test("pennant: a host's pennant that jumps between two of its rows is not known 
   assert.ok(Math.abs(reports.pennantFrom({ yaw: 30, droop: 0 }, { yaw: 34, droop: 0 }, 0.5, { yaw: 40, droop: 0 }) - 8) < 1e-6, 'a pennant that lies quiet is held to the moment');
 });
 
-test('pennant: the moments held to what lies between two rows are counted, and more than one in twenty of them fails the run (the curator, 2026-12-24)', () => {
+test('pennant: the moments held to what lies between two rows are counted, and more than one in ten of them fails the run (one launch of a boat makes some 18 such moments of 412 by itself; the curator, 2026-12-24)', () => {
   const row = (who, clock, pennant) => `t=1.0 ${who} listening=True clients=2 clock=${clock} world=1 hour=1 times=1.0 | Log raft at (1.00,0.00,2.00) water=0.00 heading=10 rudder=0 roll=0.0 blade=0.0 pennant=${pennant}/0.0 | wind toward 30.00 at 3.000 breeze none`;
   const run = (turnsAt) => {
     const yaw = (c) => (turnsAt.filter((t) => c > t).length % 2 ? 20 : 0), clocks = Array.from({ length: 60 }, (_, k) => 10 + k);
     return reports.pennant(clocks.map((c) => row('host', `${c}.00`, yaw(c).toFixed(1))).join('\n'), clocks.map((c) => row('client', `${c}.50`, yaw(c).toFixed(1))).join('\n'));
   };
-  const once = run([30]), often = run([15, 25, 35, 45, 55]);
+  const once = run([30]), often = run([13, 20, 27, 34, 41, 48, 55]);
   assert.equal(once.ok, true);
   assert.match(once.lines[0], /; 1 where the host's own pennant turned over 10 degrees between two of its rows held to what lies between them/);
   assert.equal(often.ok, false);
-  assert.match(often.lines[0], /; 5 where .*\(FAIL, more than one in 20\)/);
+  assert.match(often.lines[0], /; 7 where .*\(FAIL, more than one in 10\)/);
 });
 
 test('pennant: moments with the two players far apart are left out, each feeling the wind at its own place (T160)', () => {

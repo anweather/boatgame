@@ -41,6 +41,16 @@ public static class OneShots
         if (NewSounds.Ears) MakeRings();
     }
 
+    public static void Again()
+    {
+        if (rings == null) return;
+        foreach (var ring in rings)
+            foreach (var clip in ring)
+                if (clip != null) UnityEngine.Object.Destroy(clip);
+        rings = null;
+        MakeRings();
+    }
+
     static AudioClip Laid(int samples, Action<float[]> lay)
     {
         MakeRings();

@@ -42,6 +42,8 @@ public sealed class HillGround
         }
     }
 
+    public float Lowest(int i, int j) => i < 0 || j < 0 || i >= wide[0] || j >= wide[0] ? float.MinValue : low[0][j * wide[0] + i];
+
     public float Lowest(float x, float z, float round)
     {
         int l = 0;

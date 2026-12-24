@@ -45,6 +45,11 @@ export class Solid {
     return this.rules.Off(placed(p));
   }
 
+  runs(p) {
+    const r = this.rules.Runs(placed(p));
+    return { flow: told(r.flow), off: r.off, line: r.line };
+  }
+
   clear(a, b, room = 0.25) {
     return this.rules.Clear(placed(a), placed(b), room);
   }

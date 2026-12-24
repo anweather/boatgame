@@ -6,4 +6,6 @@ public static class SharedRoles
     public static bool Crew(bool joined, bool listening, bool host) => Together(joined, listening) && !host;
 
     public static bool Keeper(bool joined, bool host) => !joined || host;
+
+    public static bool MaySkipAhead(bool keeper, bool raftRunHere) => keeper && raftRunHere;
 }

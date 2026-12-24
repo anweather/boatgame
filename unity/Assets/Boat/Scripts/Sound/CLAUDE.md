@@ -5,6 +5,10 @@ numbers, no recordings but under `-sound-3`, below (`Noise`: `Maker`, `Loop`, `O
 The user has judged some of it by ear in play (B80, B190, S03, E1338); the other levels are sane by number only. It has been pictured and measured beside real
 recordings with no Unity (T179, `../../../../../docs/research/sound/first-look.md`).
 
+**When the speakers change** (a headset pulled out, `SoundAgain`): Unity loses every clip a script made and stops all that plays. With `-ears` each loop is given again from its kept samples
+(`LoopsHeld.GivenAgain`) and the short sounds get new clips (`OneShots.Again`), half a second after the last change; the voices' taps are made anew (`NetVoice.SpeakersChanged`). The town's sounds (`TownSound`)
+and the game without `-ears` stay silent until the next start. A new sound that keeps its own clip must take part.
+
 **The recipes are plain sums (T179):** every sound's recipe (its name, length, seed and sum, `SoundRecipe` in `Maker.cs`)
 and the levels and pitches the owners turn it by are in plain files Unity and the core both compile: `SeaRecipes`
 (`SeaSound`'s), `DeedRecipes` (`DeedSound`'s), `WorldRecipes` (`WorldSound`'s, the surf's crash in `SurfHeard`),
@@ -417,3 +421,5 @@ of its own and `DeedSound` no flap or fill: `SeaByEarSound` (Unity, thin) reads 
 
 **The deep by ear (brief 336, nothing in the game plays it yet):** `DeepHearing` says what is left of each sound at a depth, an hour and a distance, `DeepRecipes` makes the sounds no free recording was found for, `ReefSpeaks`
 the reef people's sayings as notes for `ReefHum`. `docs/design/cities/deep/sound.md` says what plays where; `node tools/deep-by-ear/rules.mjs` after a change to `DeepHearing`.
+
+**The third note (`-the-third-note` beside `-the-deep`, briefs 351 and 390):** `ThirdVoices` runs its throats live on the listener (`ThirdPlayed`, put there after `UnderEar` by `ThirdListener`) from what the city tells `ThirdEar`; `ThirdTone` is one throat's wave. The rules are in `LandPlan/Deep` (`ThirdNote`, `ThirdNoteLeft`, `ThirdKeeping`, `ReefChord`, `DeepHearing`): the city may not use this module. `docs/design/studies/390-the-third-note-in-the-game/`; `node tools/third-note/rules.mjs` after a change to the sums.

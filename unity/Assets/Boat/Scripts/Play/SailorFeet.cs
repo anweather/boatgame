@@ -288,9 +288,16 @@ public partial class Sailor
         return on;
     }
 
+    Vector3? HeldElse(int i, Vector3 head, Quaternion turned)
+    {
+        if (CarriedElse.Now.Of(LooseThings.Me, i) is not { } grip) return null;
+        if (robot != null) robot.GraspsLoose(i, LooseThings.Me, LooseGrips.From(ShoulderOf(head, turned, i), turned), grip.on);
+        return grip.on;
+    }
+
     Vector3? GripAfoot(int i, Vector3 head, Quaternion turned) => HeaveHand(i) ?? (Digging ? sandAt[i] : HangingOn != null && held[i]
         ? SailorDeeds.HangHand(HangingOn.transform.TransformPoint(HangAt), turned, i)
-        : Swimming ? null : PurseHeld(i, head, Quaternion.Euler(0f, Body, 0f)) ?? HeldAfoot(i, head, turned) ?? Touching(i, head, Quaternion.Euler(0f, Body, 0f)) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f), Quaternion.Euler(pitch, yaw, 0f)));
+        : Swimming ? HeldElse(i, head, turned) : PurseHeld(i, head, Quaternion.Euler(0f, Body, 0f)) ?? HeldAfoot(i, head, turned) ?? Touching(i, head, Quaternion.Euler(0f, Body, 0f)) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f), Quaternion.Euler(pitch, yaw, 0f)));
 
     sealed class OnItsFeet : WayOfBeing
     {

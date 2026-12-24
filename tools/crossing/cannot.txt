@@ -11,6 +11,7 @@ LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and 
 LandPlan/RockKept.cs keeps what was worked out in files beside the game, and a page has no files of its own
 LandPlan/WorkKept.cs names those files by the game's own assemblies, read through reflection
 MadeIslands/LitHomes.cs asks the island maker's whole ground and its sites (LINQ over them), which has not crossed
+Net/TextPacked.cs packs a text with .NET's DeflateStream, which is no plain sum the turner could take over, and a page joins nobody
 Save/KeptSaves.cs the saves' files by their dates: it reads a save's date as text and says it as the wall clock's day and hour (DateTime), which a page has no save folder to ask for
 Save/KeptWriting.cs writes a save on a worker's thread (LowWork, Task.Wait) and waits for it, and a page has one thread
 Save/RunMark.cs the mark of a program's run and its log copied from a folder: a process and files, which a page has not
@@ -45,10 +46,9 @@ LandPlan/Hollow/ChairHour.cs asks the slow sun for the hour (SlowSun), which cla
 LandPlan/Hollow/ChairKeeping.cs tells itself to a friend's machine as a line, built and read by .NET's StringBuilder and number formats
 City/Game/Peak/RopeBody.cs lays a person's life on their bones (PersonLife), whose weight goes over by .NET's own Tanh
 City/Game/Peak/RopeFolk.cs holds the living bodies of the rope's people (RopeBody), which do not cross
-City/Game/ThreeCities.cs lays the whole world's islands and cities out to hand them to the rule, which asks the grown home island's ground (GrownHome), made ahead by workers
+City/Game/ThreeCitiesPlaced.cs lays the whole world's islands and cities out to hand them to the rule, which asks the grown home island's ground (GrownHome), made ahead by workers
 City/Game/Hollow/HollowWardrobe.cs reads the people's files from a stream of bytes and gathers their skins by .NET's own names, for a place of the list held by Lazy
 LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and a page has one thread
-LandPlan/PlantSquares.cs asks the island's planting, which reads the grown home's ground through Span<float>
 LandPlan/Deep/DeepWalk.cs searches the whole quarter's water on every worker at once, through ConcurrentBag and queues, and tells what is wrong in words: a tool's work, not a page's
 LandPlan/Deep/DeepHomesMade.cs makes the deep's houses into pieces on every worker for the kept file (Linq's groups over what is laid between them); its page is sent them made
 LandPlan/Deep/DeepMade.cs makes the whole of the deep on every worker for the kept file, half a minute's sums; its page is sent them made
@@ -64,3 +64,7 @@ City/Game/Deep/DeepFolkKept.cs reads the people's file beside the game, and a pa
 Asks/BroughtGoods.cs lays the carried goods' parts (PartsMesh, a SortedDictionary by a pair of its own), as TradeThings does
 Goals/CityBookText.cs writes and reads the crew's book as a text for the save and the network, with try and Enum.IsDefined; no page keeps one, and the rules beside it (CityBook) cross
 Sky/TomorrowsKite.cs asks the weather's plans, shared among workers (PaceKept: ConcurrentDictionary, ThreadLocal) and gathered by their types (WeatherKind); feature/tomorrows-kite taught its own turner them, and the two turners are to be joined
+LandPlan/Deep/ThirdKeeping.cs asks the slow sun for the hour (SlowSun), which clamps by .NET's own Math.Clamp on doubles, and is one with ThirdKeepingTold
+LandPlan/Deep/ThirdKeepingTold.cs tells itself to a friend's machine as a line, built and read by .NET's StringBuilder and number formats
+City/Game/Deep/ThirdFolk.cs shows what ThirdKeeping holds, which does not cross
+City/Game/Hollow/HollowLaying.cs shares its people out by where they stand with LINQ's groups, which the turner has not

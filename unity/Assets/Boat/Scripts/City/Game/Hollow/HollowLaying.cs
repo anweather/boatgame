@@ -10,7 +10,8 @@ public static class HollowLaying
     public const float WadesTo = 0.9f, ShadesTo = 45f;
 
     public static readonly Vector3 Middle = new(3300f, 60f, 31300f), Begins = new(-120.6f, 30f, -87f);
-    public const float BeginsYaw = 8f, Reach = 260f;
+    public static readonly Vector3 OnTheLedge = new(-105.4f, 30f, -57.4f);
+    public const float BeginsYaw = 8f, LedgeYaw = 52f, Reach = 260f;
     public const int CrowdFrom = 900, CrowdMost = 90;
 
     public static bool InTheCrowd(int number) => HollowWardrobe.Own(number) is >= CrowdFrom and < CrowdFrom + CrowdMost;
@@ -33,7 +34,7 @@ public static class HollowLaying
     public static IReadOnlyList<TownPerson>[] Parted(IReadOnlyList<TownPerson> folk)
     {
         var parts = new List<IReadOnlyList<TownPerson>> { folk.Where(p => p.Walks).ToArray() };
-        foreach (var cell in folk.Where(p => !p.Walks).GroupBy(p => (Mathf.FloorToInt(p.who.at.x / FolkCell), Mathf.FloorToInt(p.who.at.z / FolkCell))).OrderBy(g => g.Key))
+        foreach (var cell in folk.Where(p => !p.Walks).GroupBy(p => (Mathf.FloorToInt(p.who.at.x / FolkCell), Mathf.FloorToInt(p.who.at.z / FolkCell))).OrderBy(g => g.Key.Item1).ThenBy(g => g.Key.Item2))
             foreach (var part in cell.Select((p, i) => (p, i)).GroupBy(c => c.i / FolkInAPart)) parts.Add(part.Select(c => c.p).ToArray());
         return parts.ToArray();
     }

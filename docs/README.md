@@ -59,12 +59,15 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/why-one-goes-back/` | What each of the three new cities wants brought by hand, what stands there afterwards and from how far one sees it, what they give for it, the second and the fifth visit (brief 417): six pictures of a player's hands, what the whole voyage gains or loses, what a builder with Unity looks at |
 | `design/studies/tomorrows-kite/` | What the city above the clouds is for: a kite that flies in tomorrow's wind, tried on a page of its own (`pages/tomorrows-kite`); how often it differs from today's, whether it is true at sea, four strangers, a film |
 | `design/studies/three-cities-in-the-voyage.md` | Where the peak, the hollow and the deep would stand in a world and in the story (D67, proposed): a chart of six worlds, how one hears of each, what each is for, the voyage played with them two ways, what the user decides |
+| `design/studies/390-the-third-note-in-the-game/` | Humming with the people under the sea in the game (`-the-third-note`): one command for a builder with Unity, what to listen for, the three ways to hum, its moments beside the page's |
 | `design/studies/village-weather/` | The home village dry, at the first drops, in rain, after it, in fog and with the storm sail up, its people living each: `-village-weather` |
 | `design/studies/trails-to-views/` | What is at the end of a trail, counted on 200 islands before and after; the near isle's climb to a seat that gives away the next goal: `-trails-to-views` |
 | `design/studies/what-one-finds/` | What lies on Maru's raft and where any view pointed, who it is for, and the lamps of homes seen to 14 km after dark |
 | `design/studies/land-at-half/` | Where the land's, the plants' and the shadows' triangles were and what was cut (#1647), counted without Unity; what the Mac is to time |
+| `research/before-the-friends/` | What could go wrong for a friend on 24 December, looked for by reading and trying: saves (`saves.md`), two in one world (`two-friends-one-world.md`), the machine it runs on (`a-strange-pc.md`) |
 | `research/what-every-frame-pays-for/` | Everything of ours that runs each frame or physics step with everything new on, what it costs, what was mended on 24 December and what is next |
 | `research/weather/storm-shape/` | The great storm's shape with its still eye (#1648): minute by minute, from the side for a painter, the island at seven moments |
+| `research/sky-cost/` | What the sky costs a weak graphics card (#1647): each pass and each look by its sums, what was mended with the same picture, and what light detail could leave out |
 | `design/studies/all-by-ear/` | One sound out of seven (`-ears`): ten places now and new to listen to, what is heard first at each, the numbers |
 | `research/sound/ears.md` | The machine that says what it hears in a sound, where it may be trusted, and the bench to listen on; `before/` is every sound and place before the work of 23 December |
 | `research/sound/223.md` | What hands, feet, oars and hulls sound like from real recordings (`-ears`), the rounds and the numbers |
@@ -94,6 +97,9 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 |---|---|
 | `play/README.md` | How a playtest is written up |
 | `play/2026-*.md` | Each playtest, by its date |
+| `play/before-you-press-release.md` | For the user, half a page: what to answer before the next release, and the steps only the user does |
+| `play/terms.txt` | The lines the players agree to; the build puts them beside the game |
+| `play/the-papers.md`, `the-papers-quoted.md` | What others' rights ask of a version handed out: settled, for the user to decide, and the sentences it stands on |
 
 ## Not in git
 

@@ -88,6 +88,69 @@ public class DeepStandsTests
 
     static DeepWish Toward(Vector3 way) => new() { ahead = 1f, yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, pitch = Mathf.Asin(Mathf.Clamp(way.y, -1f, 1f)) * Mathf.Rad2Deg };
 
+    static List<Vector3> Water(DeepSolid solid, Vector3 from, Vector3 to)
+    {
+        const float Step = 1f, Room = DeepSwim.Wide + 0.12f;
+        Vector3 At((int x, int y, int z) c) => from + new Vector3(c.x, c.y, c.z) * Step;
+        var came = new Dictionary<(int, int, int), (int, int, int)> { [(0, 0, 0)] = (0, 0, 0) };
+        var next = new Queue<(int x, int y, int z)>();
+        next.Enqueue((0, 0, 0));
+        while (next.Count > 0)
+        {
+            var c = next.Dequeue();
+            var at = At(c);
+            if ((at - to).sqrMagnitude < 3f && solid.Clear(at, to, Room))
+            {
+                var way = new List<Vector3> { to };
+                for (; c != (0, 0, 0); c = came[c]) way.Insert(0, At(c));
+                return way;
+            }
+            for (int k = 0; k < 6; k++)
+            {
+                int s = k % 2 * 2 - 1;
+                var n = (c.x + (k / 2 == 0 ? s : 0), c.y + (k / 2 == 1 ? s : 0), c.z + (k / 2 == 2 ? s : 0));
+                var p = At(n);
+                if (came.ContainsKey(n) || p.y > -1f || Mathf.Abs(p.x) > 110f || Mathf.Abs(p.z) > 70f || !solid.Clear(at, p, Room)) continue;
+                came[n] = c;
+                next.Enqueue(n);
+            }
+        }
+        return null;
+    }
+
+    [Test]
+    public void FromTheBellOneSwimsToEveryEyeAndBackAndNothingIsInTheWay()
+    {
+        var still = Still();
+        var ride = new DeepSwum(Apart(kept.solid.bells, kept.solid.pace), Vector3.zero).ride;
+        ride.FromTheTop();
+        var bell = new Vector3(ride.at.x, DeepRide.Below - 1.5f, ride.at.z);
+        var wrong = new List<string>();
+        foreach (var e in DeepEyes.All)
+        {
+            var eye = kept.solid.AirAt(e.from, out var air) ? new Vector3(air.at.x, air.at.y - 1.6f, air.at.z) : e.from;
+            var there = Water(still, bell, eye);
+            if (there == null)
+            {
+                wrong.Add($"no open water from the bell to {e.name}");
+                continue;
+            }
+            var way = there.Concat(Enumerable.Reverse(there)).Append(bell).ToList();
+            var s = new DeepSwim(still, bell);
+            int at = 0, i = 0;
+            for (; at < way.Count && i < 30 * 900; i++)
+            {
+                var was = s.at;
+                s.Step(1f / 30f, Toward((way[at] - s.at).normalized));
+                if (i % 3 == 0) Went(wrong, e.name, was, s.at);
+                if ((way[at] - s.at).magnitude < 0.45f) at++;
+            }
+            TestContext.Out?.WriteLine($"{e.name}: {there.Count} m there, {i / 30f:0} s there and back");
+            if (at < way.Count) wrong.Add($"{e.name}: held at {s.at}, on the way to {way[at]}");
+        }
+        Assert.That(wrong.Take(12), Is.Empty);
+    }
+
     [Test]
     public void EveryDoorLetsOneThroughAndNoShapeIsInTheWay()
     {

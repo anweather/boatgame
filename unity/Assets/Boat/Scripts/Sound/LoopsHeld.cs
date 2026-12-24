@@ -65,6 +65,19 @@ public static class LoopsHeld
         if (voice.source != null && users.ContainsKey(voice)) Voices.Given(voice, loop.Seconds < NeverTwice.Worth ? Noise.Clip(name, loop.Unpacked()) : Noise.Endless(name, loop, seed));
     }
 
+    public static int GivenAgain()
+    {
+        int given = 0;
+        foreach (var (voice, was) in new List<KeyValuePair<Voice, (string name, Action again)>>(users))
+        {
+            if (voice.source == null || voice.source.clip == null || !held.ContainsKey(was.name)) continue;
+            Voices.LetsClipGo(voice);
+            was.again();
+            given++;
+        }
+        return given;
+    }
+
     static bool Used(string name)
     {
         foreach (var user in users.Values) if (user.name == name) return true;

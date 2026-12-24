@@ -69,7 +69,7 @@ return Seeded_Fraction(k);
 }
 }
 }
-function Seeded_Fraction(k) { { return $f($f(((k & 16777215) >>> 0)) / 16777216);
+function Seeded_Fraction(k) { { return $f($f((((k & 16777215) >>> 0) | 0)) / 16777216);
 }
 }
 function Seeded_Unit_Int32_Int32(l, m) { { { return Seeded_Finish((((Math.imul((l >>> 0), 2654435761) >>> 0) ^ (Math.imul(((m + 1 | 0) >>> 0), 2246822519) >>> 0)) >>> 0));

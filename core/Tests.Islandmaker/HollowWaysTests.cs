@@ -34,6 +34,27 @@ public class HollowWaysTests
     }
 
     [Test]
+    public void WithTheWaysOpenOneBeginsOnTheLedgeAndGoesToEveryEyeOfTheCityAndBack()
+    {
+        var kept = new HollowMade(() => 0.0).Kept();
+        Assert.Greater(CityOpened.Open(Ways, kept.rock), 500);
+        var walked = new HollowWalked(kept, Kept.Value.rock);
+        foreach (var (kind, (tried, wrong)) in walked.counted)
+        {
+            TestContext.Out?.WriteLine($"{kind}: {tried - wrong} of {tried}");
+            if (kind != "somebody's place") Assert.AreEqual(0, wrong, string.Join("\n", walked.faults.Where(f => f.StartsWith(kind)).Take(6)));
+        }
+        foreach (var (eye, x, up, z) in Eyes) Assert.IsTrue(walked.feet.Been(new Vector3(x, up, z), 0.9f, 1.2f), $"{eye} is not come to");
+    }
+
+    static readonly (string eye, float x, float up, float z)[] Eyes =
+    {
+        ("the first sight", -105.4f, 30f, -57.4f), ("the first street", -89f, 1.6f, 42.2f), ("the market", 14.6f, 3f, 11.9f), ("the narrowest lane", -8.2f, 7f, 59.6f), ("a home from its door", -89.8f, 1.7f, 47.2f), ("a hung house", 86.5f, 18f, 61f),
+        ("the smithy", 27.2f, 9f, -42.4f), ("the school", 45.6f, 7f, 35.4f), ("the lane nobody lights", -17f, 12f, 85.6f), ("under the hole", 8f, 3f, 12f), ("the pans", -54.6f, 3f, 54.6f), ("down the year stair", 8f, 12f, 79f), ("the lamp house from the market", 0f, 3f, 18f),
+        ("the hung row", 31f, 33.1f, 87.2f), ("the highest row", -20f, 39.8f, 128.4f),
+    };
+
+    [Test]
     public void ThereIsNoHoleUnderAnybodyAndWhatIsSeenIsShown()
     {
         WaysLit.Sees(Ways, Kept.Value);

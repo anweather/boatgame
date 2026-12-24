@@ -5,7 +5,7 @@ The sea bench's picture (the game's own sea, sky and weather) with an island of 
 
 ```sh
 node tools/peak-bench/draw.mjs <folder> [--only sea-8,top.dusk] [--part 0/3] [--size 960x540] [--frames 24] [--today]
-node tools/peak-bench/real.mjs <folder> [--only sea-8,market.noon,home.night]   # the mountain the game holds (real.json): from a raft, from its market, from home's beach, on its rarer days (rare.cap, rare.banner, rare.nothing)
+node tools/peak-bench/real.mjs <folder> [--only sea-8,market.noon,home.night]   # the mountain the game holds (real.json): from a raft, from its market, from home's beach, on its rarer days (rare.cap, rare.banner, rare.nothing), red at evening and with its lamps by night (two.red-evening, two.lamps-at-night)
 node tools/peak-bench/off.mjs <the root of a checkout from before>   # with no mountain every shader is the same, byte for byte
 node tools/peak-bench/count.mjs [views]                              # the steps and texture reads of the clouds before land
 node tools/peak-bench/steady.mjs [views] [degrees a frame] [frames] [folder] [1600x900]   # do the edges hold as the head turns
