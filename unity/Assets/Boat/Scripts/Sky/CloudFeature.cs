@@ -30,7 +30,7 @@ public class CloudFeature : ScriptableRendererFeature
     public static bool Still;
     const int TracesInEditor = 32;
     const float MovedTooFar = 2000f;
-    const int LinePass = 3, OverPassIndex = 4, RaysPass = 9;
+    const int LinePass = 3, OverPassIndex = 4, RaysPass = 9, TraceTogether = 10, LineTogether = 11;
     public Shader shader;
 
     Material material;
@@ -55,6 +55,7 @@ public class CloudFeature : ScriptableRendererFeature
             pass.material = material;
             pass.scale = scale;
             pass.light = CloudsLight.On;
+            pass.together = CloudsLight.Together(pass.light, SkyLooks.Shown, renderingData.cameraData.camera.transform.position.y, theSky.CloudBase);
             pass.blend = CloudFluff.Blended(pass.light ? CloudsLight.Blend : blend);
             pass.raysBlend = raysBlend;
             pass.traces = Application.isPlaying ? 1 : TracesInEditor;
@@ -98,15 +99,17 @@ public class CloudFeature : ScriptableRendererFeature
 
         public static void Draw(RasterCommandBuffer cmd, Material material, int pass, MaterialPropertyBlock own, bool rays, bool flash, bool everyMix)
         {
-            if (everyMix)
-            {
-                cmd.EnableScissorRect(OnePixel);
-                foreach (var mix in SkyParts.Mixes) Draw(cmd, material, pass, own, mix.rays, mix.flash, false);
-                cmd.DisableScissorRect();
-            }
+            if (everyMix) Unseen(cmd, material, pass, own);
             cmd.SetKeyword(Rays, rays);
             cmd.SetKeyword(Flash, flash);
             cmd.DrawProcedural(Matrix4x4.identity, material, pass, MeshTopology.Triangles, 3, 1, own);
+        }
+
+        public static void Unseen(RasterCommandBuffer cmd, Material material, int pass, MaterialPropertyBlock own = null)
+        {
+            cmd.EnableScissorRect(OnePixel);
+            foreach (var mix in SkyParts.Mixes) Draw(cmd, material, pass, own, mix.rays, mix.flash, false);
+            cmd.DisableScissorRect();
         }
 
         public static void LowSunRays(RasterCommandBuffer cmd, Material material, bool unseen)
@@ -141,7 +144,7 @@ public class CloudFeature : ScriptableRendererFeature
         static readonly string[] CloudsKept = { "Clouds kept 0", "Clouds kept 1" }, RaysKept = { "Rays kept 0", "Rays kept 1" };
         public Material material;
         public float scale, blend, raysBlend;
-        public bool quarter, light;
+        public bool quarter, light, together;
         public int traces = 1;
         static readonly Vector2[] Turns = { new(0f, 0f), new(1f, 1f), new(1f, 0f), new(0f, 1f) };
         static readonly int SparseId = Shader.PropertyToID("_CloudSparse");
@@ -159,7 +162,7 @@ public class CloudFeature : ScriptableRendererFeature
 
         class TraceData
         {
-            public bool rays, flash, everyMix;
+            public bool rays, flash, everyMix, together;
             public Material material;
             public View view, before;
             public float frame;
@@ -235,6 +238,7 @@ public class CloudFeature : ScriptableRendererFeature
                     data.rays = SkyParts.RaysNow;
                     data.flash = SkyParts.FlashNow;
                     data.everyMix = everyMix && t == 0;
+                    data.together = together;
                     data.view = view;
                     data.before = before;
                     data.frame = (GameClock.Frame + t) % 1024;
@@ -261,7 +265,8 @@ public class CloudFeature : ScriptableRendererFeature
                         ctx.cmd.SetGlobalVector(SparseId, d.sparse);
                         ctx.cmd.SetGlobalVector(TexelId, d.texel);
                         if (d.everyMix) Parts.LowSunRays(ctx.cmd, d.material, true);
-                        Parts.Draw(ctx.cmd, d.material, 0, null, d.rays, d.flash, d.everyMix);
+                        if (d.everyMix && d.together) Parts.Unseen(ctx.cmd, d.material, 0);
+                        Parts.Draw(ctx.cmd, d.material, d.together ? TraceTogether : 0, null, d.rays, d.flash, d.everyMix);
                         if (d.rays) Parts.LowSunRays(ctx.cmd, d.material, false);
                     });
                 }
@@ -326,7 +331,7 @@ public class CloudFeature : ScriptableRendererFeature
         {
             public Material material;
             public Vector4 line;
-            public bool flash, everyMix;
+            public bool flash, everyMix, together;
         }
 
         class ReadData
@@ -347,6 +352,7 @@ public class CloudFeature : ScriptableRendererFeature
                 data.material = material;
                 data.flash = SkyParts.FlashNow;
                 data.everyMix = everyMix;
+                data.together = together;
                 data.line = new Vector4(FarHaze.Ways, FarHaze.OverTheLine, FarHaze.CloudLooks, 0f);
                 builder.SetRenderAttachment(drawn, 0, AccessFlags.Write);
                 builder.AllowGlobalStateModification(true);
@@ -356,7 +362,8 @@ public class CloudFeature : ScriptableRendererFeature
                     ctx.cmd.SetGlobalFloat(StepScaleId, 1f);
                     ctx.cmd.SetGlobalFloat(StepsMostId, 0f);
                     ctx.cmd.SetGlobalVector(HazeLineId, d.line);
-                    Parts.Draw(ctx.cmd, d.material, LinePass, null, false, d.flash, d.everyMix);
+                    if (d.everyMix && d.together) Parts.Unseen(ctx.cmd, d.material, LinePass);
+                    Parts.Draw(ctx.cmd, d.material, d.together ? LineTogether : LinePass, null, false, d.flash, d.everyMix);
                 });
             }
             using (var builder = renderGraph.AddUnsafePass<ReadData>("Far haze: read back", out var data))

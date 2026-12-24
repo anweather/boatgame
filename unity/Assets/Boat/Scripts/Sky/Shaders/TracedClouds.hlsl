@@ -1,0 +1,48 @@
+// One ray of the clouds' picture (CloudPass.shader's two traces, #1647): the clouds and the rain before them. The pass that
+// marches the clouds and the rain several places at once defines CLOUDS_TOGETHER; the other marches them a step at a time.
+#ifndef BOAT_TRACED_CLOUDS
+#define BOAT_TRACED_CLOUDS
+
+#ifdef CLOUDS_TOGETHER
+#include "CloudsTogether.hlsl"
+#define MARCHED CloudsTogether
+#define RAINED RainTogether
+#else
+#define MARCHED Clouds
+#define RAINED Rain
+#endif
+
+struct Traced
+{
+    float4 clouds : SV_Target0;
+    float2 rays : SV_Target1;
+};
+
+static const float CloudsUnderTheHorizon = 0.02;
+
+Traced Trace(Varyings i)
+{
+    Traced o;
+    Silver = _MoonSilver;
+    float2 whole;
+    float jitter;
+    float3 d = TracedRay(i.uv, whole, jitter);
+    o.clouds = float4(0.0, 0.0, 0.0, 1.0);
+    o.rays = float2(1.0, CloudSeenNowhere * 0.001);
+    bool below = UnderTheHorizon(d + float3(0.0, CloudsUnderTheHorizon, 0.0));
+    if (below && !SeaOfCloudSeen()) return o;
+    float3 sun = normalize(_SunDirection);
+    DeckOnRay over;
+    float3 air = UnderDeck(d, Atmosphere(d, sun), sun, false, over);
+    float4 clouds = MARCHED(d, sun, whole + 0.5, jitter, air, over.deck, over.breaks);
+    [branch] if (!below)
+    {
+        float4 rain = RAINED(d, jitter, air);
+        clouds = float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
+    }
+    o.clouds = clouds;
+    o.rays = float2(1.0, CloudSeenAt * 0.001);
+    return o;
+}
+
+#endif

@@ -40,7 +40,7 @@ or left at zero, and `draw` names every global left at zero. For a fair day thos
 ```sh
 apt-get install -y mesa-vulkan-drivers libvulkan-dev
 mkdir -p /opt/vksdk && curl -sS https://sdk.lunarg.com/sdk/download/1.4.370.0/linux/vulkan-sdk.tar.xz | tar -xJ -C /opt/vksdk \
-  --wildcards '*/x86_64/bin/dxc*' '*/x86_64/lib/libdxcompiler*' '*/x86_64/bin/spirv-cross'
+  --wildcards '*/x86_64/bin/dxc*' '*/x86_64/lib/libdxcompiler*' '*/x86_64/bin/spirv-*'
 # and .NET 8 (dotnet-install.sh --channel 8.0) on the PATH or in /opt/dotnet
 ```
 
@@ -72,9 +72,10 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 - The camera can move: `--turned <degrees>` and `--tipped <degrees>` are a turn or a tip made in the last frame (what has just come into view has no picture
   before it); `--turns`, `--tips` (degrees a second) and `--flies x,y,z` (metres a second) move it through the last frames at 60 a second, and
   `--film <n>` keeps those n frames as `<out>-000.png` on. The sky's inputs stay the first place's.
-- `--count` draws no picture: one frame's trace, and for each of its rays the steps of the march, how many of them looked at the cloud's density, and the texture reads (`countedMarch` and `countedTrace` in `lib.mjs` put the counters into a copy of the shader), as JSON: mean, 99th percentile and worst.
+- `--count` draws no picture: one frame's trace, and for each of its rays the steps of the march, how many of them looked at the cloud's density, and the texture reads (`countedMarch` and `countedTrace` in `lib.mjs` put the counters into a copy of the shader), as JSON: mean, 99th percentile and worst. `waits` (#1647, `waits.mjs`) is how often the ray stands still for reads it has asked for, from the shader as compiled: reads that do not hang on one another go out together and cost one wait, one that needs another's answer or lies behind a branch or a loop's next turn costs one more. With `--direct` it counts the skybox's own march, the reflection's.
 - `--line` draws no picture: the far haze's ring (`CloudPass.shader`'s Line pass), the colour of its 256 bearings as JSON, their marches averaged as `FarHaze` does. Every picture draws that ring first and hazes by it, as the game does; `--flat-haze` hazes by the air's mean colour alone.
 - `--light` draws the clouds as `CloudsLight.cs` asks (`-clouds-light`); give it `--frames 128`, it gathers slower. `light.mjs take <folder> -- --light --frames 128` does so for every view.
+- `--light` marches several places of a ray at once, as the game does under the clouds with every look (`CloudsTogether.hlsl`); `--one-by-one` puts the old march back, `--together` gives the full clouds the new one.
 - The shaders are read by the language's rules of 2018, as Unity reads them: both sides of `a ? b : f()` are worked out (until 2026-12-23 the bench read them by newer rules, which leave one out).
 - `--define NAME` compiles with a keyword on. `draw` takes the looks' own (`SkyLooks.Drawn`) from the inputs; a look given by `--set`, or a dump, is drawn by `SKY_MIXED`, which leaves none out.
 - `SKY_BENCH_SHADERS` names another checkout's `Sky/Shaders`, `SKY_BENCH_INPUTS` a folder of inputs several builds share.

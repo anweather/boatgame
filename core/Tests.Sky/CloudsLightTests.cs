@@ -62,4 +62,26 @@ public class CloudsLightTests
             Assert.That(System.Math.Abs(x - bx) + System.Math.Abs(y - by), Is.GreaterThan(1), $"frame {f} is beside the one before");
         }
     }
+
+    [Test]
+    public void SeveralPlacesAreAskedForAtOnceOnlyUnderTheCloudsWithEveryLookDrawn()
+    {
+        float was = CloudsLight.TogetherFor;
+        try
+        {
+            CloudsLight.TogetherFor = CloudsLight.ForTheLight;
+            Assert.That(CloudsLight.Together(true, SkyLooks.All, 2f, 900f), Is.True);
+            Assert.That(CloudsLight.Together(false, SkyLooks.All, 2f, 900f), Is.False, "the full clouds keep their march until asked");
+            Assert.That(CloudsLight.Together(true, SkyLooks.Mixed, 2f, 900f), Is.False);
+            Assert.That(CloudsLight.Together(true, SkyLooks.All, 900f, 900f), Is.False);
+            CloudsLight.TogetherFor = CloudsLight.ForNone;
+            Assert.That(CloudsLight.Together(true, SkyLooks.All, 2f, 900f), Is.False);
+            CloudsLight.TogetherFor = CloudsLight.ForBoth;
+            Assert.That(CloudsLight.Together(false, SkyLooks.All, 2f, 900f), Is.True);
+        }
+        finally
+        {
+            CloudsLight.TogetherFor = was;
+        }
+    }
 }

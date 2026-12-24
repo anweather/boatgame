@@ -7,8 +7,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { inflateSync } from 'node:zlib';
-import { camera, cameraPush, capOnScreen, countedMarch, countedTrace, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, partsName, passProgram, png, pngRead, seaKeyword, seaLooks, skyLooks, skyParts, srgb, toHalf, toneNumbers, uniformBlock } from './lib.mjs';
+import { camera, cameraPush, capOnScreen, countedMarch, countedSkybox, countedTogether, countedTrace, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, partsName, passProgram, png, pngRead, seaKeyword, seaLooks, skyLooks, skyParts, srgb, toHalf, toneNumbers, uniformBlock } from './lib.mjs';
 import { variantsOf } from './cost.mjs';
+import { chainOf } from './waits.mjs';
 import { halved, within } from './halves.mjs';
 import { dumpCode } from './dumper/dump.mjs';
 import { wayMoved } from './bench.mjs';
@@ -29,7 +30,7 @@ test('a pass of the cloud pass gets the shader\'s shared HLSLINCLUDE before its 
   const trace = passProgram(text, 0), resolve = passProgram(text, 1);
   assert.equal(trace.fragment, 'Trace');
   assert.equal(resolve.fragment, 'Resolve');
-  for (const p of [trace, resolve]) assert.ok(p.text.indexOf('#include "SkyCommon.hlsl"') < p.text.indexOf(p.fragment === 'Trace' ? 'Traced Trace(' : 'Resolved Resolve('));
+  for (const p of [trace, resolve]) assert.ok(p.text.indexOf('#include "SkyCommon.hlsl"') < p.text.indexOf(p.fragment === 'Trace' ? '#include "TracedClouds.hlsl"' : 'Resolved Resolve('));
   assert.throws(() => passProgram(text, 99), /HLSL programs/);
 });
 
@@ -37,8 +38,8 @@ test('the counters find the march, its look at the cloud and the trace in the sh
   const text = readFileSync(new URL('SkyCommon.hlsl', shaders), 'utf8'), march = countedMarch(text);
   assert.match(march, /i\+\+\)\s*\{ BenchSteps\+\+;/);
   assert.match(march, /if \(onRay\) BenchLooks\+\+; \[branch\] if \(!above\) met = Density\(/);
-  assert.match(countedTrace(passProgram(readFileSync(new URL('CloudPass.shader', shaders), 'utf8'), 0).text), /float benchClouds = BenchReads - benchBefore;/);
-  assert.notEqual(within(text, '            float od = floorHere', '            castSeen = max(castSeen, cast);'), text);
+  assert.match(countedTrace(readFileSync(new URL('TracedClouds.hlsl', shaders), 'utf8')), /float benchClouds = BenchReads - benchBefore;/);
+  assert.notEqual(within(text, 'void CloudLit(', 'float4 CloudsEnded('), text);
 });
 
 test('the camera looks along its yaw from north and its pitch up, right and up square to it', () => {
@@ -232,4 +233,19 @@ test('the 16-bit trial narrows colours and shares and leaves places and distance
 
 test('a number is written at 16 bits as a card keeps it', () => {
   assert.deepEqual([0, 1, -2, 0.5, 65504, 1e6, 2 ** -24, 0.1].map(toHalf), [0, 0x3c00, 0xc000, 0x3800, 0x7bff, 0x7bff, 1, 0x2e66]);
+});
+
+test('a ray waits once for reads that go out together and once more for each that hangs on another', () => {
+  const read = (to, at) => `${to} = OpImageSampleExplicitLod %v4float %tex ${at} Lod %zero`;
+  assert.equal(chainOf([read('%a', '%p'), read('%b', '%q')]), 1);
+  assert.equal(chainOf([read('%a', '%p'), '%at = OpFAdd %float %a %q', read('%b', '%at')]), 2);
+  assert.equal(chainOf([read('%a', '%p'), 'OpStore %var %a', '%back = OpLoad %float %var', read('%b', '%back')]), 2);
+  const known = new Map([['%i0', '0'], ['%i1', '1']]), one = (n) => `%w${n} = OpAccessChain %ptr %var %i${n}`;
+  assert.equal(chainOf([read('%a', '%p'), one(0), 'OpStore %w0 %a', one(1), '%back = OpLoad %float %w1', read('%b', '%back')], known), 1, 'another place of the same array');
+});
+
+test('the counted march of several places at once, and the counted skybox, still find what they count', () => {
+  const at = (f) => readFileSync(new URL(f, shaders), 'utf8');
+  assert.match(countedTogether(at('CloudsTogether.hlsl')), /BenchSteps \+= 4\.0/);
+  assert.match(countedSkybox(at('Sky.shader')), /BenchReads\)/);
 });

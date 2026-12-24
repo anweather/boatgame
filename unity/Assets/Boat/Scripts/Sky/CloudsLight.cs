@@ -1,9 +1,11 @@
 using System;
 
-// The clouds made light for a weak graphics card (#1647): on at the menu's low detail, on a machine whose graphics card is weak (CloudsChoice) or with -clouds-light. Each frame traces one pixel in sixteen of the clouds' half-size picture, not one in four, and gathers it over sixteen frames; the march's steps are longer (StepScale) and a ray may look at the clouds only so many times (StepsMost). CloudFeature sets it; CloudPass.shader and SkyCommon.hlsl Clouds read it.
+// The clouds made light for a weak graphics card (#1647): on at the menu's low detail, on a machine whose graphics card is weak (CloudsChoice) or with -clouds-light. Each frame traces one pixel in sixteen of the clouds' half-size picture, not one in four, and gathers it over sixteen frames; the march's steps are longer (StepScale) and a ray may look at the clouds only so many times (StepsMost). CloudFeature sets it; CloudPass.shader and SkyCommon.hlsl Clouds read it. Their march asks the card for several places of a ray at once (Together, Shaders/CloudsTogether.hlsl) while every look is drawn and the eye is under the clouds; -clouds-together 0 puts the march of a step at a time back, 2 gives the full clouds the new one too.
 public static class CloudsLight
 {
     public const string Flag = "-clouds-light";
+
+    public const string TogetherFlag = "-clouds-together";
 
     public const int Sparse = 4;
     public const float StepScale = 0.7f, StepsMost = 56f, Blend = 0.2f, RaysBlend = 0.15f, UntracedShare = 0.1f;
@@ -12,9 +14,16 @@ public static class CloudsLight
 
     public static bool Asked = CommandLine.Has(Flag);
 
+    public const float ForNone = 0f, ForTheLight = 1f, ForBoth = 2f;
+
+    public static float TogetherFor = CommandLine.Strength(CommandLine.Given, TogetherFlag, ForTheLight, ForBoth);
+
     public static bool Chosen, FullByCard;
 
     public static bool On => Asked || Chosen;
+
+    public static bool Together(bool light, string looks, float eye, float cloudBase) =>
+        TogetherFor >= (light ? ForTheLight : ForBoth) && looks == SkyLooks.All && eye < cloudBase;
 
     public static void Choose(int detail, bool detailGiven, bool keptLight, string vendor, string card, int megabytes)
     {
