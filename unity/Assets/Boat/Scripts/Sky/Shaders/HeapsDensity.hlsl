@@ -8,7 +8,6 @@ TEXTURE2D(_CloudFields);
 static const float WanderSpan = 24000.0, FieldsSpan = 120000.0;
 static const float SheetFrom = 5000.0, SheetTo = 5350.0;
 static bool FairHere = false, FairFound = false;
-static const float FairFoundTill = 0.5;
 static float2 PlainAir = 0.0;
 
 float HeapsOfMap(float3 p, float dist, float thin, float marched, out float local, out float storm)
@@ -56,9 +55,9 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     float rainSheet = front.b * marched;
     float sheetBase = 0.2 * (1.0 - smoothstep(0.12, 0.75, rainSheet));
     storm = max(max(rg.b * lerp(0.35, 1.0, saturate(max(towers, rg.a - 0.5))), over * 0.5), rainSheet * sqrt(rainSheet) * 0.8);
-    float sheets = max(thin * saturate(1.0 - front.g * 1.6), Anvil(q, layer, p.xz - lean + warp * StormWobble, dist >= 0.0));
+    float anvil = Anvil(q, layer, p.xz - lean + warp * StormWobble, dist >= 0.0), sheets = max(thin * saturate(1.0 - front.g * 1.6), anvil);
     float boost = 1.0 + 1.5 * storm;
-    FairFound = gather >= 1.0 && marched >= 1.0 && layer < FairFoundTill && max(max(wide.g, wide.b), max(rg.g, rg.b)) <= 0.0 && max(land, rainSheet) <= 0.0 && over <= FairSheetFrom
+    FairFound = gather >= 1.0 && anvil <= 0.0 && max(max(wide.g, wide.b), max(rg.g, rg.b)) <= 0.0 && max(land, rainSheet) <= 0.0 && over <= FairSheetFrom
         && (dist >= 0.0 || thin <= 0.0);
     [branch] if (FairFound)
     {
