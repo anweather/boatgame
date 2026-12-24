@@ -174,6 +174,8 @@ public static class KitPaintings
         { CityLooks.StoodOld, TimberPaint.Stood("stood-old", CityLooks.OldPlank) },
         { CityLooks.StoodWhite, TimberPaint.Stood("stood-white", CityLooks.WhiteBoard) },
         { CityLooks.StoodOchre, TimberPaint.Stood("stood-ochre", CityLooks.OchreBoard) },
+        { CityLooks.StoodBlue, TimberPaint.Stood("stood-blue", CityLooks.BlueBoard) },
+        { CityLooks.StoodGreen, TimberPaint.Stood("stood-green", CityLooks.GreenBoard) },
         { CityLooks.LogWallFresh, TimberPaint.LogWall("logs-fresh", CityLooks.Log) },
         { CityLooks.LogWallOld, TimberPaint.LogWall("logs-old", CityLooks.OldLog) },
         { CityLooks.LogWallGrey, TimberPaint.LogWall("logs-grey", CityLooks.GreyLog) },
@@ -247,6 +249,7 @@ public static class KitPaintings
     public static IEnumerable<string> Looks => byLook.Keys;
 
     public static void Hand(string look, KitPainting painting) => byLook = new Dictionary<string, KitPainting>(byLook) { [look] = painting };
+    public static IEnumerable<KitPainting> All => byLook.Values;
 
     static readonly HashSet<string> aboard = new() { CityLooks.LaidLine, CityLooks.RaftLog, CityLooks.RaftLogWet, CityLooks.RaftPole, CityLooks.RoofLeaf, CityLooks.RoofHem, CityLooks.RoofThatch, CityLooks.RoofUnder, CityLooks.SplitFish, CityLooks.RaftMat, CityLooks.RaftMatWorn, CityLooks.ThrownClay, CityLooks.SackCloth, CityLooks.WrapRed, CityLooks.WrapBlue, CityLooks.WaterCask, CityLooks.DeckWood, CityLooks.DeckWoodTrod };
 

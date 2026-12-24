@@ -79,6 +79,7 @@ public sealed partial class IslandPlantStand
         }
         foreach (var patch in laid.patches)
         {
+            foreach (var places in patch.kinds.Values) places.TrimExcess();
             patch.low += centre;
             patch.high += centre;
         }

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// One village's talk, as plain rules, the same for every village whose people have a Folk (#1567, #1724; LiveVillage): on the machine that decides, where each of its people stands and how they are goes into the round (TalkRound), what it answers is what is told, and the talks still open are kept to be told again to whoever joins late; on every machine what was told is shown (TalkShown). The book of what was said is handed in and is one for the whole crew, whichever village they are in. Nothing here is shared between two villages but that book.
+// One village's talk, as plain rules, the same for every village whose people have a Folk (#1567, #1724; LiveVillage): on the machine that decides, where each of its people stands and how they are goes into the round (TalkRound), what it answers is what is told, and the talks still open are kept to be told again to whoever joins late; on every machine what was told is shown (TalkShown). The book of what was said is handed in and is one for the whole crew, whichever village they are in. From the other village's beach the great storm over home is seen to come, by its long swell, and seen to have gone over, and nothing is known of it before. Nothing here is shared between two villages but that book.
 public sealed class VillageTalking
 {
     public const float HandUp = 1.02f, HandAhead = 0.3f, LongestLate = 30f;
@@ -39,6 +39,22 @@ public sealed class VillageTalking
     {
         if (alive.Number == LiveVillage.NearNumber) crew.landedNear = crew.anyHome;
         CrewWatched.Step(book, crew, round.WhenAt(now).evening, alive.Folk.town.cast);
+    }
+
+    public void ComesTo(int person, string deed, double now)
+    {
+        if (person >= 0 && person < alive.Folk.people.Count) book.Done(OwnWords.DeedAt(alive.Folk.people[person], deed), round.WhenAt(now).evening);
+    }
+
+    public void SeesTheStormOverHome(PaceSettings pace, double now)
+    {
+        string seen = RuiningStorm.StageAt(pace, now) switch
+        {
+            RuinStage.Signs when RuiningStorm.SignAt(RuinSign.Swell, pace, now) > 0.5f => CrewWatched.Swell,
+            RuinStage.Past => CrewWatched.Ruin,
+            _ => null,
+        };
+        if (seen != null) book.DoneFirst(CrewWatched.At(alive.Folk.town.cast, seen), round.WhenAt(now).evening);
     }
 
     public List<TalkSent> Decide(double now, float t, IReadOnlyList<Hearer> hearers)

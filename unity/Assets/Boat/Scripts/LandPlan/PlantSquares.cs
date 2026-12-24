@@ -37,8 +37,6 @@ public sealed class PlantSquares
 
     public static bool SeenFar(IslandPlant kind) => kind is IslandPlant.AirKelp or IslandPlant.WhaleRibs or IslandPlant.IceWindow or IslandPlant.NailStone or IslandPlant.JawGate or IslandPlant.ShutEye or IslandPlant.DesertRose or IslandPlant.WarmPools or IslandPlant.RainClam or IslandPlant.EggSeat or IslandPlant.WindFlutes or IslandPlant.StormLeft;
 
-    public static int SquareOf(float at) => Mathf.FloorToInt(at / Wide);
-
     public int Across => 2 * Mathf.CeilToInt(half / Wide);
 
     internal void Standing(List<PlantedPiece> pieces, List<PalmPlan.Standing> shade)
@@ -62,6 +60,14 @@ public sealed class PlantSquares
             }
         known.Sort();
         for (int r = 0; r < rules.Length; r++) laid[r] |= which(r);
+    }
+
+    public void Raised()
+    {
+        ground.pieces.Clear();
+        ground.pieces.TrimExcess();
+        ground.shade.Clear();
+        ground.shade.TrimExcess();
     }
 
     public List<PlantedPiece> Low(int x, int z)

@@ -255,6 +255,10 @@ once: You wear it better than it is made. That is my whole compliment.
 ?flax*2: two bundles of flax, the sail is short a hand
 ?torch: a torch, I lost count in the dark
 paid: That is the edge done, nearly. Here.
++parcel-sent: For my sister, and it is not heavy. Keep it out of the wet, if the wet lets you.
++parcel: From my sister? She ties a thing as if it might leave.
++parcel-wet: Salt, and now salt water. It will dry, and she never needs to know.
++parcel-lost: Then the sea has it, and it has not got you. I can make another.
 
 == 6 Riramu
 @who: Nek's mother, and Vaea's over the water. She plaits mats, and says kind things with an edge on them.
@@ -349,6 +353,10 @@ once: Leave a net torn at my door now and then. I should like the company.
 ?flax*2: two bundles of flax, for the hole beside the hole
 ?torch: a torch, the whale is better by one
 paid: Take it. The whale would have got the same.
++parcel-sent: This goes to my brother. Do not say who sent it, he will know the knot.
++parcel: That is his knot. Forty years, and he still ties it backward.
++parcel-wet: Wet, is it? So was everything I ever had that was any good.
++parcel-lost: The sea took one of mine once, this big. Sit, I will tell you how it got away.
 
 == 8 Moralik
 @who: The canoe fisher: Sano's husband, father of three, the loudest morning in the village.

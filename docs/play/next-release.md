@@ -41,6 +41,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 *Beyond home*
 - Islands come in all sizes now, a few of them vast. Each has its own plants and footpaths, and on some there are farms and small villages. Children run down to meet a boat, and somebody will tell you one true thing.
 - Seven kilometres to the north-north-west is a second village on a small palm island, behind a calm lagoon. Twelve people live there. Keep the wooden fish under the wooden tern as you sail in.
+- They have a board of their own. Four families there have kin in your village, so a parcel may want carrying, either way; if you lose it, say so, nobody minds.
 - They answer a raised hand too, and hum it their own way. They have salt, flax and rope, no coconuts, and family where you come from.
 - Some islands are strange: a garden of ash, a wood of mushrooms taller than you, a beach where whales came to rest.
 - Animals live ashore: goats, crabs, bats at dusk, fireflies. Walk at them and they run; creep and they may not.

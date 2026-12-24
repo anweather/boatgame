@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// One floor of a hull laid out (docs/design/studies/city-from-ground/quarters/hulks/inside/): the floor's edge as the ship's own sides give it, what stands on it as boxes set against a side or standing free, the way in, the ladder's foot and head and the floor before each thing left clear for a body as broad as the game's, and the walk by which every one of them is reached from the door. A thing is tried where it is wanted, then farther and farther along the sides, and taken only where it fits, hides no doorway and leaves everything still reached; what a hull cannot hold is kept in left, which the tests hold empty.
+// One floor of a hull laid out (docs/design/studies/city-from-ground/quarters/hulks/inside/): the floor's edge as the ship's own sides give it, what stands on it as boxes set against a side or standing free, the way in, the ladder's foot and head and the floor before each thing left clear for a body as broad as the game's, and the walk by which every one of them is reached from the door. A thing is tried where it is wanted, then farther and farther along the sides, and taken only where it fits, hides no doorway and stands before no window lower than itself (sill, where a room says its windows) and leaves everything still reached; what a hull cannot hold is kept in left, which the tests hold empty.
 public sealed class HulkThing
 {
     public readonly string name;
@@ -79,7 +79,8 @@ public sealed class HulkRoom
     public readonly string name;
     public readonly List<Vector2> edge;
     public readonly float floor, high, body;
-    public Func<Vector2, float> roof;
+    public Func<Vector2, float> roof, sill;
+    public bool walled;
     public readonly List<HulkSpot> placed = new();
     public readonly List<string> left = new();
     public readonly List<(string what, Vector2 at)> uses = new();
@@ -127,6 +128,8 @@ public sealed class HulkRoom
 
     public void Leave(Vector2 middle, Vector2 way, float half, float deep) => aisles.Add(new Kept(middle, way.normalized, half, deep));
 
+    public void Bar(Vector2 middle, Vector2 way, float half, float deep) => barred.Add(new Kept(middle, way.normalized, half, deep));
+
     public void Doorway(float x, float plane, float wide)
     {
         float front = plane + KitRecipe.Body + 0.1f * wide, clear = plane + KitRecipe.Body + 1.04f * wide;
@@ -137,6 +140,8 @@ public sealed class HulkRoom
     public void Use(string what, Vector2 at) => uses.Add((what, at));
 
     Vector2 At(int i, int j) => corner + new Vector2((i + 0.5f) * Cell, (j + 0.5f) * Cell);
+
+    float RoomRound(Vector2 p) => Mathf.Min(Mathf.Min(Over(p + Vector2.right * 0.42f), Over(p - Vector2.right * 0.42f)), Mathf.Min(Over(p + Vector2.up * 0.42f), Over(p - Vector2.up * 0.42f)));
 
     float Over(Vector2 p) => roof == null ? high : roof(p);
 
@@ -191,6 +196,9 @@ public sealed class HulkRoom
         foreach (float x in new[] { -0.5f, 0f, 0.5f })
             foreach (float z in new[] { 0f, 1f })
                 if (Inside(spot.On(x * t.wide, z * t.deep)) < -0.015f || Over(spot.On(x * t.wide, z * t.deep)) < t.high) return false;
+        if (sill != null)
+            for (float x = -0.5f; x <= 0.5f; x += 0.125f)
+                if (sill(spot.On(x * t.wide, 0f)) < t.high) return false;
         var box = new Kept(spot.On(0f, t.deep * 0.5f), spot.Along, t.wide * 0.5f, t.deep * 0.5f);
         if (kept.Any(k => k.Meets(box, 0.03f)) || aisles.Any(k => k.Meets(box, 0f))) return false;
         kept.Add(box);
@@ -220,7 +228,7 @@ public sealed class HulkRoom
             var into = new Vector2(-d.y, d.x);
             float turn = Mathf.Atan2(into.x, into.y) * Mathf.Rad2Deg;
             for (float s = 0f; s <= long_; s += 0.14f)
-                foreach (float off in roof == null ? new[] { 0.01f, 0.1f, 0.22f } : new[] { 0.01f, 0.1f, 0.22f, 0.4f, 0.6f, 0.8f, 1f }) tries.Add((Vector2.Distance(a + d * s, wanted) + 2f * off, a + d * s + into * off, turn));
+                foreach (float off in roof == null || walled && Over(a + d * s + into * 0.3f) >= t.high ? new[] { 0.01f, 0.1f, 0.22f } : new[] { 0.01f, 0.1f, 0.22f, 0.4f, 0.6f, 0.8f, 1f }) tries.Add((Vector2.Distance(a + d * s, wanted) + 2f * off, a + d * s + into * off, turn));
         }
         foreach (var (_, at, turn) in tries.OrderBy(q => q.off))
             if (Taken(t, at, turn, reached)) return true;
@@ -247,7 +255,7 @@ public sealed class HulkRoom
     {
         var seen = new bool[across, along];
         for (int i = 0; i < across; i++)
-            for (int j = 0; j < along; j++) seen[i, j] = Inside(At(i, j)) >= 0.32f && Free(At(i, j), 0.14f) && barred.All(k => k.Off(At(i, j)) >= 0f) && Over(At(i, j)) >= head;
+            for (int j = 0; j < along; j++) seen[i, j] = Inside(At(i, j)) >= 0.32f && Free(At(i, j), walled ? 0.42f : 0.14f) && barred.All(k => k.Off(At(i, j)) >= 0f) && Over(At(i, j)) >= head && (!walled || RoomRound(At(i, j)) >= head);
         var found = new List<KitRoom>();
         for (int n = 0; n < most; n++)
         {

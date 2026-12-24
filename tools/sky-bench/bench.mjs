@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync, copyFileSync, linkSync, renameSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { capInPixels, capOnScreen, partsName, skyParts, looksOf, passProgram, countedMarch, countedTrace, camera, cameraPush, uniformBlock, toneNumbers, linearToRgb, png, horizonRow, madeWhole, oneAtATime } from './lib.mjs';
+import { capInPixels, capOnScreen, partsName, skyParts, looksOf, passProgram, countedMarch, countedTrace, camera, cameraPush, uniformBlock, toneNumbers, linearToRgb, png, horizonRow, madeWhole, oneAtATime, seenWidely } from './lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -281,7 +281,7 @@ const hazeWays = 256, hazeOverTheLine = 0.003, hazeLooks = 4;
 
 export function meanOfLooks(drawn) {
   const row = hazeWays * 4, rows = drawn.length / row;
-  return Array.from({ length: row }, (_, i) => Array.from({ length: rows }, (_, r) => drawn[r * row + i]).reduce((sum, v) => sum + v, 0) / rows);
+  return seenWidely(Array.from({ length: row }, (_, i) => Array.from({ length: rows }, (_, r) => drawn[r * row + i]).reduce((sum, v) => sum + v, 0) / rows));
 }
 
 export function skyBegun(seq, textures, folder) {
@@ -469,7 +469,7 @@ function drawn(args) {
 
   if (!fromDump && !count && !args.includes('--flat-haze')) {
     base._FarHaze = farHazeRing(t, given, folder, reflects, { ...base, ...lookOf(cam, base._WorldSpaceCameraPos, width, height), ...sets }, runName, spv);
-    base.unity_FogColor = [0, 1, 2, 3].map((c) => base._FarHaze.reduce((sum, v, i) => sum + (i % 4 === c ? v : 0), 0) / hazeWays);
+    base.unity_FogColor = [0, 1, 2, 3].map((c) => c === 3 ? 1 : base._FarHaze.reduce((sum, v, i) => sum + (i % 4 === c ? v : 0), 0) / hazeWays);
   }
   if (args.includes('--line')) return { ways: Array.from({ length: hazeWays }, (_, i) => base._FarHaze.slice(i * 4, i * 4 + 3)) };
   const seq = skyBegun(new Sequence(join(build, runName), spv), given.textures, folder);

@@ -26,17 +26,19 @@ public sealed class HomeVillageParts
     public HomeVillageParts(HomeVillagePlan plan, bool storms)
     {
         this.plan = plan;
-        var calm = Made(HomeStorm.Calm).ToDictionary(p => p.key, p => p.sum);
-        var states = new List<HomeStorm> { HomeStorm.Shower(id => TakenIn.Contains(id) ? 1f : 0f) };
+        var states = new List<HomeStorm> { HomeStorm.Calm, HomeStorm.Shower(id => TakenIn.Contains(id) ? 1f : 0f) };
         if (storms) foreach (float since in new[] { -400f, -2f, 60f }) states.Add(new HomeStorm(since, 50f));
-        foreach (var state in states)
+        var sums = new Dictionary<string, long>[states.Count];
+        LowWork.For(0, states.Count, i => sums[i] = Made(states[i]).ToDictionary(p => p.key, p => p.sum));
+        var calm = sums[0];
+        for (int i = 1; i < states.Count; i++)
         {
-            var then = Made(state).ToDictionary(p => p.key, p => p.sum);
+            var then = sums[i];
             foreach (var kv in calm)
                 if (!then.TryGetValue(kv.Key, out long sum) || sum != kv.Value) changes.Add(kv.Key);
             foreach (var key in then.Keys)
                 if (!calm.ContainsKey(key)) changes.Add(key);
-            if (!state.Any) showers.UnionWith(changes);
+            if (!states[i].Any) showers.UnionWith(changes);
         }
     }
 
@@ -58,7 +60,7 @@ public sealed class HomeVillageParts
             if (KeptByTheVillage.Contains(recipe.type) || Moves(key) || only != null && !only.Contains(key)) continue;
             all.Add(new Part { key = key, recipe = recipe, corner = corner, turn = Quaternion.Euler(0f, turn, 0f), stops = Stopping.Contains(recipe.type), sum = Sum(recipe) });
         }
-        foreach (var b in HomeVillageMade.Settlement(plan).buildings)
+        foreach (var b in HomeVillageMade.Buildings(plan))
         {
             string key = "house " + b.seed;
             if (only != null && !only.Contains(key)) continue;

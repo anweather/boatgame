@@ -80,7 +80,7 @@ the build's code, so `node tools/make/island-files.mjs` must be run on each plat
 
 ## For whoever takes it
 
-- It holds look/1709-homes-fall-and-palms, and with it home's cut leaves and home's grain, none of which stack/1224-after had: 28 files were in conflict.
+- It holds look/1709-homes-fall-and-palms, and with it home's cut leaves and home's grain, none of which stack/1224-after had: 28 files were in conflict. The stack itself is merged in at acbda5e32.
   Both lines had a `KitGrain`; the towns' keeps the name, home's is `HomeGrain`. The village's kit pieces are laid with it before they are put together
   (`KitTogether`), so fewer of them share a draw: not counted here.
 - The lint has nine errors, all from that merge: counts over what `inside-known.txt` and `browser-first.txt` hold, which are the curator's to raise.

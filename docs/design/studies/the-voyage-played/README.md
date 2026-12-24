@@ -32,6 +32,15 @@ Chapter by chapter, the least and the most hours of the five worlds; what the pa
 
 A line of the song is three chapters, one a far city. The new village's fourteen days are not played here.
 
+**Played again on the line where the story and the round are one** (`stack/1224-story`, 24 December 2026), worlds 1 to 4, sixteen voyages, nothing at fault:
+
+| | Two | One alone | Two, slowly | One alone, slowly |
+|---|---|---|---|---|
+| she is launched at hour | 7.2 to 9.2 | 11.3 to 13.5 | 11.9 to 15.0 | 16.8 to 19.2 |
+| the last picture at hour | 17.7 to 21.0 | 22.3 to 24.4 | 24.2 to 27.7 | 26.9 to 32.5 |
+
+The other player (`the-whole-voyage.md`) takes longer: it walks the shores people tell of before it saves for the ship, and stays until the last lamp of the new home.
+
 ## What stood in the way
 
 | Found | Mended |

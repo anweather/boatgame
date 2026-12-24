@@ -17,9 +17,12 @@ public static class FjordHouseKit
         r.floor = top;
         var faces = TimberFace.Round(0f, 0f, wide, deep);
         FjordTownKit.Footing(r, faces, down, lift);
-        float high = Mathf.Min(FjordTownKit.DoorHigh, eaves - top - 0.14f), glassWide = rich ? 0.95f : poor ? 0.72f : 0.86f, glassHigh = rich ? 1.35f : poor ? 0.82f : 1.18f, sill = lift + (poor ? 0.95f : 0.8f);
+        float high = FjordHomes.DoorHigh(h, Mathf.Min(FjordTownKit.DoorHigh, eaves - top - 0.14f), h.rise), glassWide = rich ? 0.95f : poor ? 0.72f : 0.86f, glassHigh = rich ? 1.35f : poor ? 0.82f : 1.18f, sill = lift + (poor ? 0.95f : 0.8f);
         var cladding = poor && !two && wall != CityLooks.RedBoard ? TimberCladding.Standing : TimberCladding.Lapped;
         var entry = new TimberHole(door, top, rich ? 1.15f : 1.0f, high);
+        bool home = FjordHomes.Furnishes(h);
+        var holes = new List<TimberHole>[5];
+        holes[4] = new List<TimberHole> { entry };
         float up = lift + FjordTownKit.Storey + 0.25f;
         for (int k = 0; k < 4; k++)
         {
@@ -44,7 +47,8 @@ public static class FjordHouseKit
             if (dormer && Mathf.Abs(h.doorOff) < 0.05f) panes.Add(new TimberHole(door, up + 0.55f, glassWide, glassHigh));
             if (gabled && h.rise > 2.3f) panes.Add(new TimberHole(f.length * 0.5f, eaves + 0.5f, poor ? 0.5f : 0.7f, poor ? 0.6f : 0.95f));
             TimberParts.Clad(r, f, wall, cladding, lift, eaves, gabled ? h.rise : 0f, k == 0 ? panes.Append(entry).ToList() : panes, seed + 11 + k);
-            foreach (var p in panes) TimberParts.Window(r, f, p, frame, 2, poor ? 2 : 3);
+            holes[k] = panes;
+            foreach (var p in panes) TimberParts.Window(r, f, p, frame, 2, poor ? 2 : 3, home);
             TimberParts.Band(r, f, trim, lift - 0.04f, 0.18f, 0.085f, 0.06f, k == 0 ? entry : null);
             if (two) TimberParts.Band(r, f, trim, lift + FjordTownKit.Storey + 0.18f, 0.16f);
             if (gabled && !poor) TimberParts.Band(r, f, trim, eaves - 0.03f, 0.16f);
@@ -61,17 +65,21 @@ public static class FjordHouseKit
             faces[0].Box(r, trim, entry.x - 0.35f, entry.Right + 0.35f, entry.Top + 0.3f, entry.Top + 0.35f, -0.62f, 0f, -16f);
             foreach (float x in new[] { entry.x - 0.22f, entry.Right + 0.22f }) r.Add(SolidShape.Box, trim, new Vector3(x, entry.Top + 0.02f, -0.24f), new Vector3(0.07f, 0.62f, 0.07f), Quaternion.Euler(-42f, 0f, 0f));
         }
-        Chimneys(r, h, gable, two, eaves);
+        Chimneys(r, h, gable, two, eaves, home ? eaves + h.rise - 0.36f : eaves + h.rise * 0.6f);
         if (!passage || ahead > 0.12f) FjordTownKit.Steps(r, door, h.porch > 0f ? 1.25f : entry.wide, -0.05f - h.porch, top, ahead, ground);
-        FjordTownKit.Floored(r, t, t, wide - t, deep - t, top);
-        FjordTownKit.Ceiled(r, t, t, wide - t, deep - t, two ? lift + FjordTownKit.Storey : eaves - 0.06f, two || !poor);
-        FjordTownKit.Entered(r, 0f, 0f, wide, deep, door, entry.wide, high, 0f, top);
+        if (!home)
+        {
+            FjordTownKit.Floored(r, t, t, wide - t, deep - t, top);
+            FjordTownKit.Ceiled(r, t, t, wide - t, deep - t, two ? lift + FjordTownKit.Storey : eaves - 0.06f, two || !poor);
+        }
+        FjordTownKit.Entered(r, 0f, 0f, wide, deep, door, entry.wide, high, 0f, top, 0f, !home);
+        if (home) FjordHomes.Lay(r, h, 0f, 0f, wide, deep, top, eaves, h.rise, gable, door, entry.wide, two, holes);
         TimberParts.Hang(r, leaf, door, t + 0.01f + TimberParts.LeafThick, entry.wide, high, top, 0f, 1, false);
         r.Block(SolidShape.Box, wall, Vector3.zero, new Vector3(wide, eaves, deep));
         FjordTownKit.FarRoof(r, h.roof, new Vector3(-0.3f, eaves, -0.3f), new Vector3(wide + 0.3f, eaves + h.rise, deep + 0.3f), gable ? 0f : 90f);
     }
 
-    static void Chimneys(KitRecipe r, SettlementBuilding h, bool gable, bool two, float eaves)
+    static void Chimneys(KitRecipe r, SettlementBuilding h, bool gable, bool two, float eaves, float foot)
     {
         int seed = h.seed;
         float wide = h.wide, deep = h.deep;
@@ -82,7 +90,7 @@ public static class FjordHouseKit
             for (int i = 0; i < stacks; i++)
             {
                 float at = stacks == 2 ? along * (i == 0 ? 0.27f : 0.73f) : along * (FjordTownKit.U(seed, 3, 3217) < 0.5f ? 0.38f : 0.62f);
-                TimberParts.Chimney(r, gable ? wide * 0.5f : at, gable ? at : deep * 0.5f, eaves + h.rise * 0.6f, cap, seed + i);
+                TimberParts.Chimney(r, gable ? wide * 0.5f : at, gable ? at : deep * 0.5f, foot, cap, seed + i);
             }
         }
     }

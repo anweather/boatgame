@@ -214,6 +214,7 @@ test('a run\'s own faults: cut short or stopped, the first gust not breaking the
   assert.deepEqual(tour.runFaults(start + broke), []);
   assert.match(tour.runFaults(start.replace('| upright', '| tipped over') + broke).join(), /did NOT stay upright/);
   assert.match(tour.runFaults(broke).join(), /wrote no line/);
+  assert.match(tour.runFaults(start.replace(': 30 s | raft went 140 m', ': 0 s | raft went 0 m') + broke).join(), /nothing measured: 0 the start aboard/);
   assert.match(tour.runFaults(start + broke.replace(', the mast broke 92.8 m', ', the mast held')).join(), /did NOT break the mast/);
   assert.match(tour.runFaults(start + `${tour.cutShort} 452 s\n`).join(), /cut short/);
 });

@@ -155,6 +155,7 @@ public partial class LooseThings
                 flame = x.TryGetComponent(out Torch t) ? t.Flame : 0f,
                 boat = aboard ? boat ?? "" : "",
                 gotAt = x.GotAt,
+                wet = x.Wet,
             });
         }
         return saved;
@@ -179,6 +180,7 @@ public partial class LooseThings
             var x = MakeThing(kind, nextId++, s.at, s.turn);
             if (x.TryGetComponent(out Torch torch)) torch.Flame = Mathf.Clamp01(s.flame);
             if (s.gotAt > 0.0) x.GotAt = s.gotAt;
+            x.Wet = s.wet;
             if (s.state == (int)LooseState.Towed && x.IsTimber)
             {
                 DropAt(x, s.at, s.turn, Vector3.zero);

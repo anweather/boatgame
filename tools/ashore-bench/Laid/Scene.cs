@@ -45,6 +45,7 @@ public static class Scene
             step.Make(island);
             if (GorgeSwitch.On && clock.Elapsed.TotalSeconds - from > 0.3) Console.WriteLine($"{step.GetType().Name} {clock.Elapsed.TotalSeconds - from:0.0} s");
         }
+        MadeWhole.Fill(island);
         double made = clock.Elapsed.TotalSeconds;
         if (GorgeSwitch.On) Console.WriteLine($"island made {made:0.0} s");
         var growth = IslandGrowth.For(ground.shape, sites, seed, GroundLayers.WeatherFrom(seed), ground);

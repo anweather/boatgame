@@ -54,9 +54,12 @@ public sealed partial class RocksStep : RaisingStep
         g.part.transform.SetParent(island.root.transform, false);
         var shown = island.Of<LandShownStep.Made>();
         g.joined = new JoinedDrawn<Corner>(JoinedSquare, Layout);
-        foreach (var piece in g.cut)
+        var ahead = new MadeAhead<Cut>(g.cut.Count, SquaresAFrame, k => Levelled(g.cut[k], rocks));
+        while (!ahead.Done)
         {
             if (g.near.Count % SquaresAFrame == 0) yield return null;
+            while (!ahead.Ready) yield return null;
+            var piece = ahead.Take();
             var meshes = new Mesh[Mathf.Min(OwnShapes, piece.levels.Count)];
             var pieces = new int[piece.levels.Count];
             for (int l = 0; l < pieces.Length; l++)
@@ -77,6 +80,7 @@ public sealed partial class RocksStep : RaisingStep
             island.near.Add(near);
             shown.Add(piece.square, near, meshes, g.joined, pieces);
             piece.square.levels.Clear();
+            piece.levels.Clear();
         }
         foreach (var part in g.joined.Raise(g.part.transform, "Rocks, joined", material))
         {
@@ -94,8 +98,7 @@ public sealed partial class RocksStep : RaisingStep
         }
         rocks.verts = rocks.normals = rocks.farVerts = rocks.farNormals = null;
         rocks.colors = rocks.farColors = null;
-        rocks.looks = rocks.farLooks = null;
-        rocks.lichens = rocks.farLichens = null;
+        rocks.looks = rocks.farLooks = rocks.lichens = rocks.farLichens = null;
         rocks.tris = rocks.farTris = null;
         g.cut = null;
     }

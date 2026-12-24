@@ -29,6 +29,8 @@ public readonly struct BonfireLight
 
 public interface IVillageHomes
 {
+    void Ahead(int seed) { }
+
     IReadOnlyList<HutPlan.Hut> Huts(int seed);
 
     IReadOnlyList<VillageRoom> Rooms(int seed);

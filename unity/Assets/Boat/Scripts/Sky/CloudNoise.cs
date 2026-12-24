@@ -20,10 +20,12 @@ public static class CloudNoise
     public static byte[] Volume(int size, System.Func<Vector3, float> f)
     {
         var values = new float[size * size * size];
-        for (int z = 0; z < size; z++)
+        System.Threading.Tasks.Parallel.For(0, size, z =>
+        {
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
                     values[(z * size + y) * size + x] = f(new Vector3(x, y, z) / size);
+        });
         var sorted = (float[])values.Clone();
         System.Array.Sort(sorted);
         float lo = sorted[sorted.Length * 2 / 100], hi = sorted[sorted.Length * 98 / 100];
@@ -36,13 +38,15 @@ public static class CloudNoise
     {
         var fr = new float[n * n];
         var fg = new float[n * n];
-        for (int y = 0; y < n; y++)
+        System.Threading.Tasks.Parallel.For(0, n, y =>
+        {
             for (int x = 0; x < n; x++)
             {
                 var p = new Vector2(x, y) / n;
                 fr[y * n + x] = 0.8f * Cells2(p, 8) + 0.2f * Cells2(p, 16);
                 fg[y * n + x] = Value(new Vector3(p.x, p.y, 0.4f), 3);
             }
+        });
         Stretch(fr);
         Stretch(fg);
         r = new byte[n * n];

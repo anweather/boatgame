@@ -950,6 +950,10 @@ of the class's own name, does the Unity work:
   `GroundStep.PackForTheMesh` in Unity), `CliffRockStepMade` (which level a chunk shows, `JointRows`),
   `RocksStepMade`, `PathStonesStepMade`, `WaterfallStepMade`, `OldShrineStepMade`, `FlaxStepMade`, `PalmsStepMade`,
   `GroundLookStepMade`, `PlantsStepMade`; `CliffsStep` whole.
+- **A big island** (`GroundStep.Big`, #1727) keeps no corners: `GroundPoints` works out each square and solid tile again from its heights as it is
+  raised; its low plants (`IslandPlantsStep.lowNear`), solid trunks (`trunksNear`) and paths' stones (`PathStonesStep.near`) are held only round
+  the eye. A tool or a test that wants all of it calls `MadeWhole.Fill`, `IslandPlantsStep.Whole` or `WholeLaid`. `Laid`'s places are the
+  world's when the game lays them, the island's own from `WholeLaid`.
 - The stands: `PlantStandShapes` (the plants' kinds and shapes), `FloraStandShapes` (the flora's kinds, slots and
   shapes), `ForestStandShapes` (the trees' shade and shapes), `PalmStandLevels` (the palms' lines and sides).
 - `Flax.cs` (where flax grows; what is left by the clock, the pulls and the mesh are `FlaxInPlay.cs`), `Torches.cs`,

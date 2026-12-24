@@ -2,7 +2,7 @@
 
 ## As a module (R25)
 
-- **Is:** `Boat.Asks`: the one class play calls for home's ask board, its text, what a token shows, and where and how everything of a
+- **Is:** `Boat.Asks`: the one class play calls for the villages' ask boards, their text, what a token shows, and where and how everything of a
   trade lies and looks, as plain C#. Not the rules themselves (`../Goals/`), not the hands in Unity (#1560, `Drawn/`, a module of its
   own, `trade`), not who gives an ask (`../Talk/`).
 - **Faces:** none filled by the game; the land hands in where flax grows (`AskPlaces.Of`'s function). **May reference:**
@@ -19,8 +19,12 @@
 - **`AskPlaces.Of(seed, flaxGrows, reachKm)`**: the places by number: home 1 (as on the chart), the wreck cay 2, the forest island 3, the
   valley isle 4 (12.25 km off, so past the reach today), any other its square's key (`SquareKey`, the same number as the
   island maker's `IslandRecipe.Key`), and where several islands share a square one more `8192 * 8192` for each before it (`PlaceOf`). The game hands in `p => Flax.Stands(p).Count > 0`.
-- **`HomeSea`** (`IAskWorld`): those of the handed places within 8 km. Only home is peopled. `Sighted` and `Charted` read the
+- **`HomeSea`** (`IAskWorld`): those of the handed places within 8 km. Home and the near village are peopled (`AskPlace.peopled`), and a peopled place counts as sighted: they have kin there. `Sighted` and `Charted` read the
   crew's chart if one is handed in (none of today's kinds asks them).
+- **`VillageAsks`** (#1728), one for each village with a board (`CrewAsks.AsksOf(place)`, `villages`; home's is `HomesAsks`, whose `board`, `Hanging`, `Give` and `Unpromised` `CrewAsks` passes on): `Turns(day)` lays the day's
+  board within what that village's chest can spare, `Hanging()` its pegs, `Wants`, `Give` and `given` its mat, `Unpromised` what is left for its stall, `ParcelComing`, `ParcelSent`. **A third village is one more of these**, a `Settlement` and an `IStall`; `HungAsk` says what one ask is to a board.
+- **`Parcels`** (#1728): a `carry` ask between two peopled places. The hand that closes on its token holds the parcel (`TradeDone.inHand`); laid on the other village's mat it is given and its token hangs there to be paid, from the
+  sender's chest; laid back on its own mat, or closed on with the parcel within 6 m, in anybody's hand, it hangs free again; closed on with no parcel it was lost (`OwnUp`): over, no pay, no standing lost. One from a village at a time. Who it is between: `Drawn/ParcelKin`.
 - **`CrewAsks`**, one a crew, on the host: `Advance(world)` (true when anything changed), `board` and `Hanging()`,
   `Take(ask, player, now)`, `GiveUp(ask)`, `Tell(deed)` (how many of the thing it took: the rest just lies there),
   `Collect(ask, player)` (the coins paid, -1 if it pays nothing), `Purse(player)`, `TakerOf`, `Find(id)`, `Tokens(now)`, `Coins`
@@ -38,7 +42,7 @@
   last piece; the evening; half of what home's chest has beside its promises at most); `TakeTheCloth(player)`. `GiftCloth` is its shape. A crew given to is
   vouched for: `BeginOnTheirWord(player, now)` (-1 for one that can pay), `yard.owed`, `SettleWithTheWright(player)`. The slip's bench calls these two
   (`SlipPay.OnTheirWord`, and coins laid there while something is owed settle it).
-- **`AsksSaved`**: `Write`, `Into`, `Parse` (`Read`, `Empty`, `Newer`, `WillNotRead`), version 5 (4 the yard and the gift, 5 the hands' jobs and their givers' purses; a friend also hears which lids are up; before them jobs, trades, what lies given, the raft's steps, the gull's day, the near stall). About 1.4 KB. `Into`'s third word adds
+- **`AsksSaved`**: `Write`, `Into`, `Parse` (`Read`, `Empty`, `Newer`, `WillNotRead`), version 6 (4 the yard and the gift, 6 the other village's board and mat, 5 the hands' jobs and their givers' purses; a friend also hears which lids are up; before them jobs, trades, what lies given, the raft's steps, the gull's day, the near stall). About 1.4 KB. `Into`'s third word adds
   what lies on the mats, for a friend only.
 - **`CrewAsks.still`**: true while the village has no board to ask from (the great storm, everybody aboard): what hung there and in people's hands is cleared, nothing new is laid, and
   the cloth is not given. `BoardStands` (`City/Game/`) says when. **The ship can be paid for by what home gives:** `Shipyard.wordFrom` counts home's good word at the yard, and a trade ship
@@ -77,6 +81,10 @@
 
 ## Gotchas
 
+- **A village asks for a parcel, and for what it has none of, with what it can** (`VillageAsks.Covers`): the near village can spare about 50 for a way worth 80. Any other ask it cannot pay whole is not hung.
+- **The near village asks for flax gathered while its stall sells some**, as home does with coconuts: buying it there and laying it on the mat pays a little.
+- **Parcels are alike.** With both in hand, the one laid on a mat is the one that mat waits for.
+- **Hand jobs are home's alone still** (`HandAsks` counts people by number and pays from home's chest); nobody of the near village asks from their hand.
 - **`CrewAsks.Coins` counts the villagers' purses too**; `CrewHoards.Kept()` does not, for no hand of the crew's reaches into them.
 
 - **The chart cannot tell a second landing** (a side landed on stays so), and a find or a race ends with a landing at home: so

@@ -242,6 +242,10 @@ public static class PeopleLines
                 "?flax*2: two bundles of flax, the sail is short a hand",
                 "?torch: a torch, I lost count in the dark",
                 "paid: That is the edge done, nearly. Here.",
+                "+parcel-sent: For my sister, and it is not heavy. Keep it out of the wet, if the wet lets you.",
+                "+parcel: From my sister? She ties a thing as if it might leave.",
+                "+parcel-wet: Salt, and now salt water. It will dry, and she never needs to know.",
+                "+parcel-lost: Then the sea has it, and it has not got you. I can make another.",
             },
             new[]
             {
@@ -328,6 +332,10 @@ public static class PeopleLines
                 "?flax*2: two bundles of flax, for the hole beside the hole",
                 "?torch: a torch, the whale is better by one",
                 "paid: Take it. The whale would have got the same.",
+                "+parcel-sent: This goes to my brother. Do not say who sent it, he will know the knot.",
+                "+parcel: That is his knot. Forty years, and he still ties it backward.",
+                "+parcel-wet: Wet, is it? So was everything I ever had that was any good.",
+                "+parcel-lost: The sea took one of mine once, this big. Sit, I will tell you how it got away.",
             },
             new[]
             {
@@ -560,6 +568,10 @@ public static class PeopleLines
                 "?coconut: one coconut, for the second verse",
                 "?resin: one lump of resin, she weeps at the bow",
                 "paid: Yes, all of that is yours. It has a verse in it now.",
+                "+parcel-sent: For my brother, and it rattles. That is the tune in it.",
+                "+parcel: From him? He has put flax in it, and a line of my own song!",
+                "+parcel-wet: It drips in time, listen. That is better than dry.",
+                "+parcel-lost: Gone? Then there is a verse in it, and you are in the verse.",
             },
             new[]
             {
@@ -840,6 +852,10 @@ public static class PeopleLines
                 "?resin: one lump of resin, the spear's head turns",
                 "?flax: one bundle of flax, for a net one can walk with",
                 "paid: You walked, good. This is mine to give.",
+                "+parcel-sent: Give this to my sister. If she says hers are better, say nothing.",
+                "+parcel: Crabs, I can hear them. Stand back from it.",
+                "+parcel-wet: Wet is how we like it. It came out of the sea in the first place.",
+                "+parcel-lost: The sea gave it, and the sea has it back. You came home, that will do.",
             },
             new[]
             {
@@ -967,6 +983,12 @@ public static class PeopleLines
                 "+back: You again, and the pans are white. You have learned when to come.",
                 "+nosail: No mast? Sit, there is nothing you can hurry now.",
                 "+sail-word since once: Nearly done, she says? She said that the year I left.",
+                "+swell: The pans shiver, and there is no wind. My sister will say it is nothing.",
+                "+ruin: It went over the weaver's roof, and not over mine. Say she is well, and say it first.",
+                "+parcel-sent: For the weaver, who will say it is badly tied. It is.",
+                "+parcel: My sister sent that? Then she has finished something, sit down.",
+                "+parcel-wet: It is wet. I put the sea out to dry every day, I can dry this.",
+                "+parcel-lost: Then it is salt by now. We all come to it.",
             },
             new[]
             {
@@ -990,6 +1012,8 @@ public static class PeopleLines
                 "+near: A new boat through the gap. I nearly let go of the pole.",
                 "+brought: I heard it being opened, from the pans. A coconut has a voice.",
                 "+nosail: You lost a mast, I hear. Take a pole, we are good with poles.",
+                "+swell: The sea comes up by itself today. I did not ask it to.",
+                "+ruin: I have lifted that sea for years. I did not know it could stand up.",
             },
             new[]
             {
@@ -1011,6 +1035,8 @@ public static class PeopleLines
                 "+near: No, nobody new ever comes! And you came.",
                 "+brought: No, I'm keeping the shell. It's for the small bird.",
                 "+nosail: No, where is the tall bit? Did you eat it?",
+                "+swell: No, the birds are gone, all of them. I didn't shoo that hard.",
+                "+ruin: No, is Grandmother wet? She can have my crystal.",
             },
             new[]
             {
@@ -1031,6 +1057,8 @@ public static class PeopleLines
                 "+near: No, I don't know you. Are you staying?",
                 "+brought: No, I drank all of mine. And some of {2}'s.",
                 "+nosail: No, it's broken! I didn't do it.",
+                "+swell: No, the sea is breathing. I can hear it under the house.",
+                "+ruin: No, it was all black over Grandmother. Has she got her roof?",
             },
             new[]
             {
@@ -1056,6 +1084,12 @@ public static class PeopleLines
                 "+near: You come from over there? My brother is over there, fishing, loudly.",
                 "+back: Twice, now. That is no longer an accident.",
                 "+nosail: So the sea kept your mast. It has never given my brother one back.",
+                "+swell: That is a long sea, from far off. My brother will be out in it, singing.",
+                "+ruin: I listened for him all night, which is foolish at this distance. Does he still sing?",
+                "+parcel-sent: For my brother. Do not let him open it by singing at it.",
+                "+parcel: From my brother. Put it down gently, it may start.",
+                "+parcel-wet: Flax stands in water for a week before it is any use. So can this.",
+                "+parcel-lost: Then it went down quietly. That is more than he ever did.",
             },
             new[]
             {
@@ -1079,6 +1113,8 @@ public static class PeopleLines
                 "+near: Somebody new! Sit, eat, and start from the beginning.",
                 "+back: You came back, so there is more to tell. Go on.",
                 "+brought: That was the first coconut in a month. I kept the shell, look.",
+                "+swell: Nobody has any news, and the sea is full of it. I do not like that.",
+                "+ruin: For once, do not start from the beginning. Are they all there?",
             },
             new[]
             {
@@ -1099,6 +1135,8 @@ public static class PeopleLines
                 "+back: No, is that the same one? Did you bring my place?",
                 "+nosail: No, you lost it? If you'd had me, I'd have been holding it.",
                 "+ship: No, a ship, and how many crew? Is that with me or before me?",
+                "+swell: No, look, big ones and no wind! That's when a crew doesn't go.",
+                "+ruin: No, I had the rope ready, for going to get them. {11} said not yet.",
             },
             new[]
             {
@@ -1124,6 +1162,8 @@ public static class PeopleLines
                 "+near: I heard you land. I will see you when I get to the other end.",
                 "+back: You came back. I can tell without turning round.",
                 "+nosail: A mast went, and what held it? Not one of mine, I hope.",
+                "+swell: I have doubled every line on this beach. Nobody asked, and nobody laughed.",
+                "+ruin: I turned round for that one. Did my uncle's roof hold?",
             },
             new[]
             {
@@ -1149,6 +1189,12 @@ public static class PeopleLines
                 "+near: You come from the other side. Is there an old man there, talking?",
                 "+back: Still afloat. Then somebody over there can tie.",
                 "+nosail: A mast is a tree that trusted somebody. Which knot was it?",
+                "+swell: I have seen the sea do this once. I was in a canoe, and so was he.",
+                "+ruin: We wave at evening, and I waved. Go and see if he did.",
+                "+parcel-sent: For the old one with the nets. Let him try that knot, I have all day.",
+                "+parcel: He sent it himself? Turn it over, I want to see how he tied it.",
+                "+parcel-wet: A wet knot only holds harder. You did nothing wrong by it.",
+                "+parcel-lost: I have lost more than that to her, and a canoe. Sit on the coil, go on.",
             },
             new[]
             {
@@ -1174,6 +1220,12 @@ public static class PeopleLines
                 "+near: I saw you before you had made up your mind. The whole beach knew.",
                 "+back: The same boat, the same hands. I told them before you were through the gap.",
                 "+nosail: I saw no sail, only you. I told them it was a log, sorry.",
+                "+swell: They come long and far apart, and the birds are out. That is not for us, it is for home.",
+                "+ruin: I saw it stand on home all night, lit from inside. Is my sister on her feet?",
+                "+parcel-sent: For my sister, on the other reef. Slide the foot, if you carry it ashore.",
+                "+parcel: I saw you had something for me, by the way you steered. Put it there.",
+                "+parcel-wet: So it has been swimming. Things from home do.",
+                "+parcel-lost: I saw you come in with empty hands, and all your fingers. Good.",
             },
             new[]
             {
@@ -1200,6 +1252,8 @@ public static class PeopleLines
                 "+back: You came in straight as a string. I felt that in my hand.",
                 "+near: You found the gap. That is all I ever ask of anybody.",
                 "+nosail: No mast, so you came in slowly. I like to have time to look.",
+                "+swell: First a ring round the moon, and then this sea. I have filled the lamp twice.",
+                "+ruin: Home did not light its fire that night. I kept mine up, and looked.",
             },
             new[]
             {
@@ -1229,6 +1283,8 @@ public static class PeopleLines
                 "+brought: Coconuts, by hand, over all that water. I have tied a good knot for it.",
                 "+nosail: No mast. Then you will stay, and eat.",
                 "+door since: I have heard that arch, in the dark. I took it for the sea breathing.",
+                "+swell: There is room under my roof for a whole boat. Do not argue with that sea.",
+                "+ruin: I walked our beach at first light, and found nobody. That is good, I think.",
             },
         },
     };

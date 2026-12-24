@@ -50,7 +50,7 @@ public static class KitGrain
         {
             foreach (string l in looks) all[l] = stuff;
         }
-        Are(GrainPaint.Timber, CityLooks.OldPlank, CityLooks.WornPlank, CityLooks.FreshPlank, CityLooks.WhiteBoard, CityLooks.DarkWood, CityLooks.HullOldTar, CityLooks.HullBrown, CityLooks.HullBleached, CityLooks.TroddenPlank);
+        Are(GrainPaint.Timber, CityLooks.OldPlank, CityLooks.WornPlank, CityLooks.FreshPlank, CityLooks.WhiteBoard, CityLooks.BlueBoard, CityLooks.GreenBoard, CityLooks.RustBoard, CityLooks.GoldBoard, CityLooks.DarkWood, CityLooks.HullOldTar, CityLooks.HullBrown, CityLooks.HullBleached, CityLooks.TroddenPlank);
         Are(GrainPaint.Bark, CityLooks.OldLog, CityLooks.GreyLog, CityLooks.Log);
         Are(GrainPaint.Stone, CityLooks.CliffDeep, CityLooks.CliffBare, CityLooks.CliffStreak, CityLooks.AshStone, CityLooks.Dulled, CityLooks.Rubble);
         Are(GrainPaint.Lava, CityLooks.LavaSheen, CityLooks.LavaRust);
@@ -90,6 +90,24 @@ public static class KitGrain
                 Color c = own.Value, t = stuff.Tone(u, v);
                 return new Color(c.r * t.r, c.g * t.g, c.b * t.b, 1f);
             }, SeenTo, like: look);
+        }
+    }
+
+    public const float TonesAt = 0.75f;
+    static readonly Dictionary<KitStuff, KitPainting> tones = new();
+
+    public static IEnumerable<KitStuff> Stuffs => stuffs.Values.Concat(CityLooks.All.Where(l => l.Grain != null).Select(l => l.Grain)).Distinct();
+
+    public static KitPainting TonesOf(KitStuff stuff)
+    {
+        lock (tones)
+        {
+            if (tones.TryGetValue(stuff, out var known)) return known;
+            return tones[stuff] = new KitPainting("tones-" + stuff.name.Replace(' ', '-'), stuff.width, stuff.height, (u, v) =>
+            {
+                var t = stuff.Tone(u, v);
+                return new Color(Mathf.Min(1f, t.r * TonesAt), Mathf.Min(1f, t.g * TonesAt), Mathf.Min(1f, t.b * TonesAt), 1f);
+            }, SeenTo);
         }
     }
 

@@ -109,7 +109,7 @@ public class OwnWordsTests
         foreach (var p in Home())
         {
             var lines = OwnWords.Of(p);
-            Assert.That(lines.Length, Is.InRange(FewestOfHome, MostOfHome), p.name);
+            Assert.That(lines.Count(l => !l.done.Any(CrewWatched.OfOne.Contains)), Is.InRange(FewestOfHome, MostOfHome), $"{p.name}, but for what is said of a parcel");
             Assert.AreEqual(3, lines.Count(l => l.often), $"{p.name}: three everybody knows");
             Assert.IsTrue(lines.Any(l => l.once), p.name);
             Assert.IsTrue(lines.Any(l => l.hello) && lines.Any(l => l.bye), p.name);
@@ -160,7 +160,7 @@ public class OwnWordsTests
                 var now = When(l.parts.Count > 0 ? l.parts.First() : SpokenPart.Work, l.signs.Count > 0 ? l.signs.First() : TalkSign.Fair, 10, l.after);
                 var book = new SpokenBook();
                 Assert.IsFalse(OwnWords.May(l, p, now, book), $"{p.name}: {l.words}");
-                foreach (var d in l.done) book.Done(CrewWatched.At(p.town.cast, d), 9);
+                foreach (var d in l.done) book.Done(OwnWords.DeedAt(p, d), 9);
                 Assert.IsTrue(OwnWords.May(l, p, now, book), $"{p.name}: {l.words}");
                 now.evening = 9 + OwnWords.FreshEvenings + 1;
                 Assert.AreEqual(l.since, OwnWords.May(l, p, now, book), $"{p.name}, days on: {l.words}");

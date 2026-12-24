@@ -13,6 +13,8 @@ public static class SmallLevels
 
     public static float GroundNearTo(float half) => Mathf.Max(RocksNearTo, half);
 
+    public static float GroundGroupSizeOf(float half) => GroundGroupSize * GroundNearTo(half) / RocksNearTo;
+
     public static float LineOf(float size) => Mathf.Clamp(size * PerMetre, LeastLine, MostLine);
 
     public static int ClassOf(float size)
