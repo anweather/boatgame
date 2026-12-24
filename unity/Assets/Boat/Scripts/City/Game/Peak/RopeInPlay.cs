@@ -14,7 +14,9 @@ public sealed partial class RopeInPlay : MonoBehaviour
 
     public static bool On => TownInWorld.Asked == PeakHanging.Key && CommandLine.Has(Flag);
 
-    public static TownStart Begins(TownStart usual) => On ? new TownStart { stand = Stand, yaw = StandYaw, berth = usual.berth, berthYaw = usual.berthYaw, post = usual.post, eyes = usual.eyes } : usual;
+    public static bool BeginsThere => On && CommandLine.BeginsThere(Flag);
+
+    public static TownStart Begins(TownStart usual) => BeginsThere ? new TownStart { stand = Stand, yaw = StandYaw, berth = usual.berth, berthYaw = usual.berthYaw, post = usual.post, eyes = usual.eyes } : usual;
 
     sealed class Rope
     {

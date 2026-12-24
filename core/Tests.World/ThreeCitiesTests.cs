@@ -10,7 +10,7 @@ public class ThreeCitiesTests
     [Test]
     public void EachCityIsOneSwitchForAllOfItsOwn()
     {
-        Assert.AreEqual("Boat.exe -town peak-hanging -town-start -hold-the-rope -new-game", Line("Boat.exe -city-above-the-clouds -new-game"));
+        Assert.AreEqual("Boat.exe -town peak-hanging -town-start -hold-the-rope in-the-city -new-game", Line("Boat.exe -city-above-the-clouds -new-game"));
         Assert.AreEqual("Boat.exe -hollow -hollow-ways in-the-city -the-chair in-the-city -new-game", Line("Boat.exe -city-in-the-cave -new-game"));
         Assert.AreEqual("Boat.exe -the-deep -the-deep-start -the-third-note in-the-city -new-game", Line("Boat.exe -city-under-the-sea -new-game"));
     }

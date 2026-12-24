@@ -173,6 +173,7 @@ public class PeakInPlayTests
         Assert.AreEqual(PeakHanging.Buildings.Count, walked.counted["room"].tried);
         Assert.AreEqual(PeakWays.All.Length, walked.counted["way"].tried);
         Assert.AreEqual(PeakHangingGround.Eyes.Length, town.start.eyes.Length);
+        foreach (var eye in PeakHangingGround.Eyes) Assert.IsTrue(walked.feet.Near(eye, 0.7f, 0.6f, 0.6f).Any(walked.Mine), $"nobody comes from the lift to the eye at {eye}");
         foreach (var hour in town.folk)
         {
             Assert.Greater(hour.Count, 25);
