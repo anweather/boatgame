@@ -55,18 +55,25 @@ public static class HomeVillageMade
         plan = null;
     }
 
-    public static SettlementPlan Settlement(HomeVillagePlan p)
+    public static List<SettlementBuilding> Buildings(HomeVillagePlan p)
     {
-        var s = new SettlementPlan(Key);
+        var all = new List<SettlementBuilding>();
         foreach (var h in p.huts)
         {
             var front = h.form == HomeForm.Shed ? h.Front : h.Front;
-            s.buildings.Add(new SettlementBuilding(h.at, front, h.wide, h.deep, h.floor, h.wall, h.peak - h.eaves, CityLooks.Pandanus, CityLooks.HomeThatch, false, false, h.index,
+            all.Add(new SettlementBuilding(h.at, front, h.wide, h.deep, h.floor, h.wall, h.peak - h.eaves, CityLooks.Pandanus, CityLooks.HomeThatch, false, false, h.index,
                 new SettlementHousehold("home", h.name, h.form != HomeForm.Shed, CottageTrade.Fisher, Standing.Middle), VillageWalling.Plank, HomeVillageKit.KindOf(h)));
         }
         var loom = p.Piece(HomePieceKind.Loom);
-        s.buildings.Add(new SettlementBuilding(loom.at, p.site.toSea, HomeVillageKit.SailsWide, HomeVillageKit.SailsDeep, p.Ground(loom.at) + HomeVillageKit.SailsFloor, 2.75f, 3f, CityLooks.Pandanus, CityLooks.HomeThatch, false, false, SailHouse,
+        all.Add(new SettlementBuilding(loom.at, p.site.toSea, HomeVillageKit.SailsWide, HomeVillageKit.SailsDeep, p.Ground(loom.at) + HomeVillageKit.SailsFloor, 2.75f, 3f, CityLooks.Pandanus, CityLooks.HomeThatch, false, false, SailHouse,
             new SettlementHousehold("works", "the sail house over the loom", false, CottageTrade.Fisher, Standing.Middle), VillageWalling.Plank, HomeVillageKit.Sails));
+        return all;
+    }
+
+    public static SettlementPlan Settlement(HomeVillagePlan p)
+    {
+        var s = new SettlementPlan(Key);
+        s.buildings.AddRange(Buildings(p));
         foreach (var pad in p.pads) s.pads.Add(pad.pad);
         foreach (var w in p.ways) s.ways.Add((w.line, w.wide * 0.5f));
         s.pieces.AddRange(HomeVillageWorks.Of(p, Storm));

@@ -39,13 +39,15 @@ public static class WorkKept
         return o.ToString();
     }
 
+    static readonly string[] theEngines = { "logFile", "timestamps", "screen-height", "screen-quality", "monitor", "popupwindow", "window-mode" };
+
     public static List<string> Shaping(string[] given)
     {
         var all = new List<string>();
         bool counts = false;
         foreach (string word in given)
         {
-            if (word.StartsWith("-", StringComparison.Ordinal)) counts = Array.IndexOf(SameWorld.MyOwn, word.Substring(1)) < 0;
+            if (word.StartsWith("-", StringComparison.Ordinal)) counts = Array.IndexOf(SameWorld.MyOwn, word.Substring(1)) < 0 && !Array.Exists(theEngines, e => e.Equals(word.Substring(1), StringComparison.OrdinalIgnoreCase));
             if (counts) all.Add(word);
         }
         return all;

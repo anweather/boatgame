@@ -1,6 +1,7 @@
 // The islands' world (R30): the context that owns what the islands' plan once kept in statics. It holds the source of islands and whether it stands alone, the focus (where the eye is and on which seed), the counters of changes and of islands being made, the generation options (rocks and plants hidden), the inland plants' stands raised in play, the valley isle's ground when it is handed in (I22), the near isle's (#1571), the Evening Door's (#1625), the caps' isle's (-cap-town) and the isle of whichever town is asked for (StandTown, -town), and the kept home, wreck, forest, valley, near, Evening Door, caps' and town's islands of each seed, at most SeedsKept seeds, the oldest let go first and all of them by Forget. IslandPlan's statics read and write the current world (IslandWorld.Current); a test or a tool may make its own world and ask it alone, or Use one in place of the current. A world's kept islands are its own: MakeKeptHome, MakeWreck, MakeForest, MakeValley, MakeNearIsle, MakeEveningDoor and MakeCapsIsle hand a caller fresh ones to change. The places of the valley isle, the near isle and the Evening Door are kept clear whether or not their ground is handed in, so the other islands are the same either way.
 using System.Collections.Generic;
 using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public readonly struct IslandOptions
@@ -53,6 +54,7 @@ public sealed class IslandWorld
     int focusSeed = AnySeed, changes, making, sources;
     IIslandSource source;
     IMadeGround valleyGround, nearIsleGround, doorGround, capsIsleGround;
+    Task valleyRead, doorRead;
 
     public IslandWorld(IslandOptions options = default) => Options = options;
 
@@ -97,9 +99,15 @@ public sealed class IslandWorld
 
     public IMadeGround ValleyGround
     {
-        get => Volatile.Read(ref valleyGround);
+        get
+        {
+            valleyRead?.Wait();
+            return Volatile.Read(ref valleyGround);
+        }
         set => Volatile.Write(ref valleyGround, value);
     }
+
+    public void ReadsTheValley(Task reading) => valleyRead = reading;
 
     public IMadeGround NearIsleGround
     {
@@ -109,9 +117,15 @@ public sealed class IslandWorld
 
     public IMadeGround EveningDoorGround
     {
-        get => Volatile.Read(ref doorGround);
+        get
+        {
+            doorRead?.Wait();
+            return Volatile.Read(ref doorGround);
+        }
         set => Volatile.Write(ref doorGround, value);
     }
+
+    public void ReadsTheEveningDoor(Task reading) => doorRead = reading;
 
     public IMadeGround CapsIsleGround
     {

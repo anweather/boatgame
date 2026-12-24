@@ -60,6 +60,7 @@ public static class MadeIslandsInPlay
     {
         bool off = CommandLine.Has(CacheOff);
         IslandsKept.Folder = off ? null : CacheFolder();
+        IslandsKept.Shipped = off ? null : System.IO.Path.Combine(Application.streamingAssetsPath, "IslandCache");
         Debug.Log(off ? "ISLANDS kept: off (" + CacheOff + ")" : "ISLANDS kept in " + IslandsKept.Folder + ", fingerprint " + IslandsKept.Fingerprint);
     }
 

@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using UnityEngine;
 
 // The air (after Hillaire 2020, "A Scalable and Production Ready Sky and Atmosphere Rendering
@@ -48,19 +49,22 @@ public static partial class Atmosphere
     static void Make()
     {
         if (transmittance != null && multi != null) return;
-        transmittance = new Vector3[TransmittanceW * TransmittanceH];
+        var through = new Vector3[TransmittanceW * TransmittanceH];
         float H = Mathf.Sqrt(Top * Top - Ground * Ground);
-        for (int j = 0; j < TransmittanceH; j++)
+        Parallel.For(0, TransmittanceH, j =>
+        {
             for (int i = 0; i < TransmittanceW; i++)
             {
                 float xr = (j + 0.5f) / TransmittanceH, xmu = (i + 0.5f) / TransmittanceW;
                 float rho = H * xr, r = Mathf.Sqrt(rho * rho + Ground * Ground);
                 float dmin = Top - r, dmax = rho + H, d = dmin + xmu * (dmax - dmin);
                 float mu = d == 0f ? 1f : Mathf.Clamp((H * H - rho * rho - d * d) / (2f * r * d), -1f, 1f);
-                transmittance[j * TransmittanceW + i] = March(r, mu, d, 40);
+                through[j * TransmittanceW + i] = March(r, mu, d, 40);
             }
+        });
+        transmittance = through;
 
-        multi = new Vector3[MultiW * MultiH];
+        var often = new Vector3[MultiW * MultiH];
         const int dirs = 64, steps = 20;
         var sphere = new Vector3[dirs];
         for (int k = 0; k < dirs; k++)
@@ -68,7 +72,8 @@ public static partial class Atmosphere
             float y = 1f - (k + 0.5f) / dirs * 2f, rad = Mathf.Sqrt(1f - y * y), phi = k * 2.399963f;
             sphere[k] = new Vector3(Mathf.Cos(phi) * rad, y, Mathf.Sin(phi) * rad);
         }
-        for (int j = 0; j < MultiH; j++)
+        Parallel.For(0, MultiH, j =>
+        {
             for (int i = 0; i < MultiW; i++)
             {
                 float muS = (i + 0.5f) / MultiW * 2f - 1f;
@@ -102,8 +107,10 @@ public static partial class Atmosphere
                 }
                 second /= dirs;
                 fms /= dirs;
-                multi[j * MultiW + i] = Div(second, Vector3.one - fms);
+                often[j * MultiW + i] = Div(second, Vector3.one - fms);
             }
+        });
+        multi = often;
     }
 
     static Vector3 March(float r, float mu, float d, int steps)

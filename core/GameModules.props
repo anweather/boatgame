@@ -1876,6 +1876,7 @@
     <GameModuleFile Include="$(Game)City/Game/HomeVillageLaid.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageParts.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageRoofs.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/HomeVillageShapes.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomesAlive.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomesCast.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomesTalk.cs"                               Module="city" />

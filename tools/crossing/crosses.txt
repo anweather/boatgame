@@ -71,12 +71,16 @@ Chart/ChartRim.cs
 Chart/ChartSettings.cs
 Chart/SheetBox.cs
 City/Game/AboardHeard.cs
+City/Game/CapCast.cs
 City/Game/CrossingFaces.cs
 City/Game/DeckFelt.cs
+City/Game/HomeCast.cs
 City/Game/HomePosts.cs
+City/Game/NearCast.cs
 City/Game/NearDays.cs
 City/Game/ShoreLine.cs
 City/Game/ShowsTheWay.cs
+City/Game/SlipWords.cs
 City/Game/SpecialMoments.cs
 City/Game/TalkHum.cs
 City/Game/VillageLaying.cs
@@ -533,6 +537,7 @@ People/PersonActs.cs
 People/PersonBones.cs
 People/PersonFeelings.cs
 People/PersonHands.cs
+People/PersonKin.cs
 People/PersonMouth.cs
 People/PersonPose.cs
 People/PersonThings.cs

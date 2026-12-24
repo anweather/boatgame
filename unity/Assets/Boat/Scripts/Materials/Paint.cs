@@ -234,9 +234,10 @@ public static class Paint
     {
         var texture = new Texture2D(width, height, TextureFormat.RGB24, true) { name = name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 4 };
         var pixels = new Color[width * height];
-        for (int y = 0; y < height; y++)
-            for (int x = 0; x < width; x++)
-                pixels[y * width + x] = paint(x / (float)width, y / (float)height);
+        System.Threading.Tasks.Parallel.For(0, height, y =>
+        {
+            for (int x = 0; x < width; x++) pixels[y * width + x] = paint(x / (float)width, y / (float)height);
+        });
         texture.SetPixels(pixels);
         texture.Apply(true);
         return texture;
