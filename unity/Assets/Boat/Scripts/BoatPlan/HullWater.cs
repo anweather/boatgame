@@ -167,120 +167,142 @@ public sealed class HullWater
 
     public int Capped { get; private set; }
 
+    struct Moment
+    {
+        public Vector3 centre;
+        public float friction, wetAll, mass, dt;
+    }
+
+    struct Drags
+    {
+        public Vector3 swirled, rubbed, pushed, pulled;
+        public Vector3 Sum => Vector3.zero + swirled + rubbed + pushed + pulled;
+    }
+
     public void Step(IBody body, IWaterSurface sea, bool ownBody, float dt)
     {
         Capped = 0;
-        var m = body.LocalToWorld;
-        for (int i = 0; i < local.Length; i++) world[i] = m.MultiplyPoint3x4(local[i]);
-        sea.SampleMany(world, local.Length, depth, flow);
-        SteadyFlow = sea is ISteadyWater steady ? steady.SteadyFlow(body.WorldCenterOfMass) : Vector3.zero;
-        for (int i = 0; i < local.Length; i++) depth[i] -= world[i].y;
-        Surge(sea);
-
+        AskTheSea(body, sea);
         Cut();
 
-        Vector3 centre = body.WorldCenterOfMass;
-        float speed = body.Velocity.magnitude;
-        float rn = Mathf.Max(speed * length / Viscosity, 1e3f);
-        float lg = Mathf.Log10(rn) - 2f;
-        float cf = 0.075f / (lg * lg);
-
-        float wet = 0f, wetAll = 0f;
-        foreach (var p in pieces) wetAll += Vector3.Cross(p.b - p.a, p.c - p.a).magnitude * 0.5f;
-        float mass = body.Mass;
-        Vector3 forceSum = Vector3.zero, torqueSum = Vector3.zero;
-        for (int k = 0; k < 4; k++) TorqueByKind[k] = Vector3.zero;
+        var now = new Moment { centre = body.WorldCenterOfMass, friction = Friction(body.Velocity.magnitude), wetAll = Area(0), mass = body.Mass, dt = dt };
+        for (int k = 0; k < TorqueByKind.Length; k++) TorqueByKind[k] = Vector3.zero;
         for (int k = 0; k < ForceByKind.Length; k++) ForceByKind[k] = Vector3.zero;
-        Vector3 waterSum = Vector3.zero;
+        Vector3 forceSum = Vector3.zero, torqueSum = Vector3.zero, waterSum = Vector3.zero;
+        float wet = 0f;
         foreach (var p in pieces)
         {
             Vector3 n = Vector3.Cross(p.b - p.a, p.c - p.a);
             float area = n.magnitude * 0.5f;
             if (area < 1e-6f) continue;
             n /= area * 2f;
-            Vector3 at = (p.a + p.b + p.c) / 3f;
-            float d = (p.da + p.db + p.dc) / 3f;
             wet += area;
             waterSum += p.water * area;
-
-            Vector3 held = -WaterDensity * Gravity * d * area * n;
-            float deep = p.da + p.db + p.dc;
-            Vector3 pressed = deep > 1e-6f ? (p.a * p.da + p.b * p.db + p.c * p.dc + (p.a + p.b + p.c) * deep) / (4f * deep) : at;
-            Vector3 heldTurn = Vector3.Cross(pressed - centre, held);
-            TorqueByKind[0] += heldTurn;
-            ForceByKind[(int)Kind.Held] += held;
-            Vector3 swirled = Vector3.zero, rubbed = Vector3.zero, pushed = Vector3.zero, pulled = Vector3.zero;
-            body.AddForceAtPosition(held, pressed);
-            Vector3 force = Vector3.zero;
-            Vector3 arm = at - centre;
-
-            Vector3 pointVelocity = body.GetPointVelocity(at);
-            if (tuning.eddy > 0f)
-            {
-                float vr = Vector3.Dot(pointVelocity - body.Velocity, n);
-                Vector3 swirl = -WaterDensity * tuning.eddy * area * Mathf.Abs(vr) * vr * n;
-                force += swirl;
-                swirled = swirl;
-                TorqueByKind[2] += Vector3.Cross(arm, swirl);
-            }
-
-            Vector3 v = pointVelocity - p.water;
-            float vm = v.magnitude;
-            if (vm > 1e-4f)
-            {
-                Vector3 vt = v - Vector3.Dot(v, n) * n;
-                Vector3 viscous = -0.5f * WaterDensity * cf * area * vt.magnitude * vt;
-                force += viscous;
-                rubbed = viscous;
-                TorqueByKind[1] += Vector3.Cross(arm, viscous);
-
-                float cos = Vector3.Dot(v / vm, n);
-                float r = vm / tuning.referenceSpeed;
-                float slide = tuning.slips;
-                if (tuning.slipsAcross >= 0f)
-                {
-                    float across = Vector3.Dot(v, body.TransformDirection(Vector3.right)) / vm;
-                    slide = tuning.slips + (tuning.slipsAcross - tuning.slips) * across * across;
-                }
-                if (cos > 0f)
-                {
-                    Vector3 push = -(tuning.pressureLinear * r + tuning.pressureQuadratic * r * r) * slide * area * Mathf.Pow(cos, tuning.pressureFalloff) * n;
-                    force += push;
-                    pushed = push;
-                    TorqueByKind[2] += Vector3.Cross(arm, push);
-                }
-                else
-                {
-                    Vector3 pull = (tuning.suctionLinear * r + tuning.suctionQuadratic * r * r) * slide * area * Mathf.Pow(-cos, tuning.suctionFalloff) * n;
-                    force += pull;
-                    pulled = pull;
-                    TorqueByKind[3] += Vector3.Cross(arm, pull);
-                }
-            }
-
-            float stops = wetAll > 0f ? mass * area / wetAll * (pointVelocity - p.water).magnitude / dt : 0f;
-            float kept = 1f;
-            if (force.sqrMagnitude > stops * stops)
-            {
-                kept = stops / force.magnitude;
-                force *= kept;
-                Capped++;
-            }
-            ForceByKind[(int)Kind.Eddy] += swirled * kept;
-            ForceByKind[(int)Kind.Viscous] += rubbed * kept;
-            ForceByKind[(int)Kind.Pressure] += pushed * kept;
-            ForceByKind[(int)Kind.Suction] += pulled * kept;
-            body.AddForceAtPosition(force, at);
-            forceSum += held + force;
-            torqueSum += heldTurn + Vector3.Cross(arm, force);
+            Push(body, p, n, area, now, ref forceSum, ref torqueSum);
         }
-        forceSum += Slamming(body, centre, dt);
+        forceSum += Slamming(body, now.centre, dt);
         WaveDrag(body, ownBody, dt);
         Force = forceSum;
         Torque = torqueSum;
         WettedArea = wet;
         Submerged = totalArea > 0f ? wet / totalArea : 0f;
         WaterVelocity = wet > 0f ? waterSum / wet : Vector3.zero;
+    }
+
+    void AskTheSea(IBody body, IWaterSurface sea)
+    {
+        var m = body.LocalToWorld;
+        for (int i = 0; i < local.Length; i++) world[i] = m.MultiplyPoint3x4(local[i]);
+        sea.SampleMany(world, local.Length, depth, flow);
+        SteadyFlow = sea is ISteadyWater steady ? steady.SteadyFlow(body.WorldCenterOfMass) : Vector3.zero;
+        for (int i = 0; i < local.Length; i++) depth[i] -= world[i].y;
+        Surge(sea);
+    }
+
+    float Friction(float speed)
+    {
+        float reynolds = Mathf.Max(speed * length / Viscosity, 1e3f);
+        float lg = Mathf.Log10(reynolds) - 2f;
+        return 0.075f / (lg * lg);
+    }
+
+    void Push(IBody body, in Piece p, Vector3 n, float area, in Moment now, ref Vector3 forceSum, ref Vector3 torqueSum)
+    {
+        Vector3 at = (p.a + p.b + p.c) / 3f, arm = at - now.centre;
+        Vector3 held = Hold(body, p, n, area, at, now.centre, out var heldTurn);
+        Vector3 pointVelocity = body.GetPointVelocity(at);
+        var drags = new Drags();
+        Swirl(body, pointVelocity, n, area, arm, ref drags);
+        Rub(body, pointVelocity - p.water, n, area, arm, now, ref drags);
+        Vector3 force = drags.Sum;
+        float stops = now.wetAll > 0f ? now.mass * area / now.wetAll * (pointVelocity - p.water).magnitude / now.dt : 0f;
+        float kept = 1f;
+        if (force.sqrMagnitude > stops * stops)
+        {
+            kept = stops / force.magnitude;
+            force *= kept;
+            Capped++;
+        }
+        ForceByKind[(int)Kind.Eddy] += drags.swirled * kept;
+        ForceByKind[(int)Kind.Viscous] += drags.rubbed * kept;
+        ForceByKind[(int)Kind.Pressure] += drags.pushed * kept;
+        ForceByKind[(int)Kind.Suction] += drags.pulled * kept;
+        body.AddForceAtPosition(force, at);
+        forceSum += held + force;
+        torqueSum += heldTurn + Vector3.Cross(arm, force);
+    }
+
+    Vector3 Hold(IBody body, in Piece p, Vector3 n, float area, Vector3 at, Vector3 centre, out Vector3 turn)
+    {
+        float d = (p.da + p.db + p.dc) / 3f, deep = p.da + p.db + p.dc;
+        Vector3 held = -WaterDensity * Gravity * d * area * n;
+        Vector3 pressed = deep > 1e-6f ? (p.a * p.da + p.b * p.db + p.c * p.dc + (p.a + p.b + p.c) * deep) / (4f * deep) : at;
+        turn = Vector3.Cross(pressed - centre, held);
+        TorqueByKind[0] += turn;
+        ForceByKind[(int)Kind.Held] += held;
+        body.AddForceAtPosition(held, pressed);
+        return held;
+    }
+
+    void Swirl(IBody body, Vector3 pointVelocity, Vector3 n, float area, Vector3 arm, ref Drags drags)
+    {
+        if (tuning.eddy <= 0f) return;
+        float vr = Vector3.Dot(pointVelocity - body.Velocity, n);
+        drags.swirled = -WaterDensity * tuning.eddy * area * Mathf.Abs(vr) * vr * n;
+        TorqueByKind[2] += Vector3.Cross(arm, drags.swirled);
+    }
+
+    void Rub(IBody body, Vector3 v, Vector3 n, float area, Vector3 arm, in Moment now, ref Drags drags)
+    {
+        float vm = v.magnitude;
+        if (!(vm > 1e-4f)) return;
+        Vector3 vt = v - Vector3.Dot(v, n) * n;
+        Vector3 viscous = -0.5f * WaterDensity * now.friction * area * vt.magnitude * vt;
+        drags.rubbed = viscous;
+        TorqueByKind[1] += Vector3.Cross(arm, viscous);
+
+        float cos = Vector3.Dot(v / vm, n);
+        float r = vm / tuning.referenceSpeed;
+        float slide = Slide(body, v, vm);
+        if (cos > 0f)
+        {
+            Vector3 push = -(tuning.pressureLinear * r + tuning.pressureQuadratic * r * r) * slide * area * Mathf.Pow(cos, tuning.pressureFalloff) * n;
+            drags.pushed = push;
+            TorqueByKind[2] += Vector3.Cross(arm, push);
+        }
+        else
+        {
+            Vector3 pull = (tuning.suctionLinear * r + tuning.suctionQuadratic * r * r) * slide * area * Mathf.Pow(-cos, tuning.suctionFalloff) * n;
+            drags.pulled = pull;
+            TorqueByKind[3] += Vector3.Cross(arm, pull);
+        }
+    }
+
+    float Slide(IBody body, Vector3 v, float vm)
+    {
+        if (tuning.slipsAcross < 0f) return tuning.slips;
+        float across = Vector3.Dot(v, body.TransformDirection(Vector3.right)) / vm;
+        return tuning.slips + (tuning.slipsAcross - tuning.slips) * across * across;
     }
 
     void Surge(IWaterSurface sea)
