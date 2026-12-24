@@ -91,7 +91,7 @@ public sealed class BoatRowing
             if (Raft(design) || Carved(design))
             {
                 PartsDrawn.Draw(oar, "Oar", ShipMesh.Build(RaftParts.Oar(side, length * 0.8f, Raft(design) ? RaftParts.RaftLoom : RaftParts.OarInboard)), trim);
-                PartsDrawn.Draw(look, side < 0 ? "Port oar's rest" : "Starboard oar's rest", ShipMesh.Build(Carved(design) ? SmallBoatParts.OarPins(design, side, oar.localPosition) : RaftParts.OarRest(new RaftParts.Raft(design.length, design.beam, design.depth), side, beamHalf)), trim);
+                PartsDrawn.Draw(look, side < 0 ? "Port oar's rest" : "Starboard oar's rest", ShipMesh.Build(Carved(design) ? SmallBoatParts.OarPins(design, oar.localPosition) : RaftParts.OarRest(new RaftParts.Raft(design.length, design.beam, design.depth), side, beamHalf)), trim);
             }
             else
             {
