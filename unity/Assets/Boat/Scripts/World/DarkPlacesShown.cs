@@ -79,6 +79,7 @@ public class DarkPlacesShown : MonoBehaviour
             {
                 var here = box.At(within);
                 sky = here.sky;
+                if (shown.thrown?.Invoke() is { } falls) sky = Mathf.Max(sky, falls.Fills(within, within.y - SunThrown.EyeOver));
                 lamps = LaidLight.Bright(here.Lamps) / 3f;
                 for (int i = 0; i < hands.Count; i++) lamps += HandShare * HandLamps.Falls(((Vector3)hands.at[i] - at).sqrMagnitude, hands.at[i].w) * (hands.of[i].x + hands.of[i].y + hands.of[i].z) / 3f;
             }
@@ -154,10 +155,12 @@ public class DarkPlacesShown : MonoBehaviour
             Shader.SetGlobalVector(ToSunId, Vector4.zero);
             return;
         }
-        var toSun = -sun.transform.forward;
-        float open = place.beam.Open(toSun);
-        var mouth = place.beam.mouth - place.into(Vector3.zero);
-        Shader.SetGlobalVector(MouthId, new Vector4(mouth.x, mouth.y, mouth.z, place.beam.radius));
+        var falls = place.thrown?.Invoke() ?? place.beam.Now(-sun.transform.forward);
+        var toSun = falls.toSun;
+        float open = falls.open;
+        if (place.thrown != null && place.Box.Holds(place.into(cam.transform.position))) sun.transform.rotation = Quaternion.LookRotation(-toSun);
+        var mouth = falls.mouth - place.into(Vector3.zero);
+        Shader.SetGlobalVector(MouthId, new Vector4(mouth.x, mouth.y, mouth.z, falls.radius));
         Shader.SetGlobalVector(ToSunId, new Vector4(toSun.x, toSun.y, toSun.z, open));
         Shader.SetGlobalVector(MomentsId, place.beam.Weights(toSun));
         if (open <= 0f) return;

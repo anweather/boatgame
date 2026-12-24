@@ -13,7 +13,7 @@ public sealed class HollowChair
     public const float RiseTakes = 2.4f, LowerTakes = 1.7f, OldPace = 1.05f, CarryPace = 1.05f, Sleeve = 2.1f, SideOff = 0.84f, SideOn = 0.62f, Again = 1.5f, Comes = 9f, Tether = 2.6f, Tires = 14f, ArmLong = 2.5f, Cone = 0.72f;
     public const float HoldsAhead = 0.55f, SetsAhead = 0.95f, Shuffle = 1.25f, Enough = 1.05f, ShuffleTakes = 1.2f, HeadHigh = 1.12f, Warms = 0.9f, Cools = 0.55f, Laughing = 5f, Notices = 1.6f;
     public const float SeatX = 26f, SeatZ = 22.1f, SeatFaces = 3.665f, SeatNear = 3.4f, GivesNear = 6.4f, WallBehind = 0.62f, WallHigh = 4.6f, GivesFrom = 12.4f, WantsFrom = 11.2f, Anywhere = 16.2f, Impatient = 2.6f, GoesAhead = 2.3f;
-    public const float ClosesFrom = 15.6f, ClosesTo = 17.8f, ClimbsFrom = 17.2f, ClimbsTo = 19.95f, SlitHalf = 0.62f, NearHead = 1.1f;
+    public const float ClosesFrom = 15.6f, ClosesTo = 17.8f, ClimbsFrom = 17.2f, ClimbsTo = 19.95f, SlitHalf = 0.62f;
     public const float Floor = 3f, NoonX = 8f;
 
     public float x, z, yaw, oldX, oldZ, oldYaw, since, warm, basked, dark, idle, turned;
@@ -21,7 +21,7 @@ public sealed class HollowChair
     public ChairMood mood;
     public bool carried, borne, holds, moved, seated, atWall, given, first, over;
     public int times, late;
-    bool wasWarm, counted, judged;
+    public bool wasWarm, counted, judged;
 
     public HollowChair(float x, float z, float yaw)
     {
@@ -341,8 +341,7 @@ public sealed class HollowChair
         dark += dt;
         if (wants && !first && dark > Impatient)
         {
-            moved = false;
-            idle = 0f;
+            (moved, idle) = (false, 0f);
             Does(ChairOld.Rises);
             return;
         }
@@ -373,7 +372,7 @@ public sealed class ChairForTwo
     public const float Pace = 1.35f, Steps = 1.8f, Pulls = 1.1f, OutOfStep = 1.1f, Calms = 0.55f, Rests = 0.22f;
 
     public float sway, mine, theirs, goX, goZ;
-    float still, stillToo;
+    public float still, stillToo;
 
     public float Off()
     {

@@ -390,6 +390,10 @@ LandPlan/GroundLayers.cs
 LandPlan/GroundTiles.cs
 LandPlan/HeightBlocks.cs
 LandPlan/HillPathSearch.cs
+LandPlan/Hollow/ChairCrowd.cs
+LandPlan/Hollow/ChairHands.cs
+LandPlan/Hollow/ChairNeighbour.cs
+LandPlan/Hollow/HollowChair.cs
 LandPlan/Hollow/HollowPlan.cs
 LandPlan/Hollow/HollowSites.cs
 LandPlan/Hollow/HollowSkin.cs

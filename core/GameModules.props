@@ -218,6 +218,11 @@
     <GameModuleFile Include="$(Game)LandPlan/HillPathFound.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HillPathSearch.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HillsSeen.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/ChairHour.cs"                         Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/ChairCrowd.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/ChairHands.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/ChairKeeping.cs"                      Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/ChairNeighbour.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowChair.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowPlan.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowSites.cs"                       Module="landplan" />
@@ -1915,6 +1920,9 @@
     <GameModuleFile Include="$(Game)City/Game/DeckWays.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/FireSung.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/GuestThings.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Hollow/ChairBody.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Hollow/ChairFolk.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Hollow/ChairShapes.cs"                      Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/HollowDress.cs"                      Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/HollowKept.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/HollowLaying.cs"                     Module="city" />

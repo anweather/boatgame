@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Sequence, run, tools } from '../sky-bench/bench.mjs';
 import { linearToRgb, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
-import { basis, materials, painting, seenFrom } from '../kit-bench/lib.mjs';
+import { basis, materials, painting, seenFrom, seenFromSun } from '../kit-bench/lib.mjs';
 import { cylinder, step } from './bench.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), boat = join(root, 'unity/Assets/Boat'), scripts = join(boat, 'Scripts'), build = join(here, 'build'), out = join(build, 'spv-hollow');
@@ -12,13 +12,14 @@ const dark = [join(here, 'include'), join(here, '../ashore-bench/include'), join
 const passes = [
   ['rock', 'Land/Shaders/BrokenCliff.shader', ['DARK_PLACES'], dark], ['lake', 'Air/Shaders/StillWater.shader', [], dark], ['beam', 'Air/Shaders/DarkBeam.shader', [], dark],
   ['kit', 'Materials/Shaders/Kit.shader', ['DARK_PLACES', '_LIGHT_LAYERS'], [join(here, '../kit-bench/include'), join(here, '../sky-bench/include')]],
+  ['shadow', 'Materials/Shaders/Kit.shader', [], [join(here, '../kit-bench/include'), join(here, '../sky-bench/include')], 1],
 ];
 
 function compiled(t) {
   mkdirSync(out, { recursive: true });
   const reflects = {};
-  for (const [name, file, words, include] of passes) {
-    const p = passProgram(readFileSync(join(scripts, file), 'utf8').replaceAll('#include_with_pragmas', '#include'), 0), src = join(out, `${name}.hlsl`);
+  for (const [name, file, words, include, which] of passes) {
+    const p = passProgram(readFileSync(join(scripts, file), 'utf8').replaceAll('#include_with_pragmas', '#include'), which ?? 0), src = join(out, `${name}.hlsl`);
     writeFileSync(src, words.map((w) => `#define ${w} 1\n`).join('') + p.text);
     const dxc = (stage, entry, to) => {
       run(t.dxc, ['-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-fvk-auto-shift-bindings', '-T', `${stage}_6_0`, '-E', entry, ...[...include, dirname(join(scripts, file))].flatMap((i) => ['-I', i]), src, '-Fo', join(out, to)], t.env);
@@ -29,11 +30,13 @@ function compiled(t) {
   return reflects;
 }
 
+const ShadowSide = 3072, ShadowReach = 26;
+
 const floats = (file) => { const b = readFileSync(file); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
 
 export function linesOf(set, only) {
   const views = set.views.filter((v) => !only || only.some((o) => v.name === o || v.name.split('-')[0] === o));
-  return views.map((v) => [v.name, ...v.eye, ...v.at, v.fov ?? 62, v.hour].join(' '));
+  return views.map((v) => [v.name, ...(v.eye ?? [0, 0, 0]), ...(v.at ?? [0, 0, 1]), v.fov ?? 62, v.moment ? 'chair' : v.hour].join(' '));
 }
 
 function bloomed(px, w, h) {
@@ -74,7 +77,7 @@ export function draw(file, folder, lines, [width, height], given) {
     for (const name of ['light', 'way', 'thrown']) seq.texture(`box${name}`, { dims: 3, width: w, height: tall, depth: deep, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: floats(join(work, `box-${name}.bin`)) });
     const painted = new Map();
     for (const d of h.views.flatMap((v) => v.town)) {
-      if (d.paint.includes('|') || d.paint === 'folk' || painted.has(d.paint)) continue;
+      if (d.paint.includes('|') || d.paint === 'folk' || d.paint === 'chair' || painted.has(d.paint)) continue;
       const b = readFileSync(join(work, `${d.paint}.rgb`)), p = painting({ width: b.readInt32LE(0), height: b.readInt32LE(4), rgb: b.subarray(8) }, { firstRowOnTop: false });
       painted.set(d.paint, `paint${painted.size}`);
       seq.texture(painted.get(d.paint), { dims: 2, width: p.width, height: p.height, depth: 1, mips: p.mips, channels: 4, wrap: 'repeat', filter: 'linear', data: p.data });
@@ -82,9 +85,10 @@ export function draw(file, folder, lines, [width, height], given) {
     writeFileSync(join(work, 'lake.bin'), Buffer.from(new Float32Array([-164, 0, -190, -164, 0, 62, 172, 0, 62, 172, 0, -190]).buffer));
     writeFileSync(join(work, 'lake-tris.bin'), Buffer.from(new Uint32Array([0, 1, 2, 0, 2, 3]).buffer));
     const beam = cylinder(work);
-    seq.lines.push('mesh lake lake.bin lake-tris.bin 3', 'mesh beam beam.bin beam-tris.bin 3', `depth deep ${W} ${H}`);
+    seq.lines.push('mesh lake lake.bin lake-tris.bin 3', 'mesh beam beam.bin beam-tris.bin 3', `depth deep ${W} ${H}`, `depth shade ${ShadowSide} ${ShadowSide}`);
     for (const v of h.views) {
       flat(`folk${v.name}`, `${v.name}-folk.f32`);
+      if (v.town.some((d) => d.paint === 'chair')) flat(`chair${v.name}`, `${v.name}-chair.f32`);
       seq.lines.push(`mesh rock${v.name} ${v.name}-rock.bin ${v.name}-rock-tris.bin 3,4,4,4,4,4,4`, `mesh town${v.name} ${v.name}-town.bin ${v.name}-town-tris.bin 3,3,2,4,4,4,4`);
       const seen = seenFrom({ eye: v.eye, at: v.at, fov: v.fov, width: W, height: H, near: 0.1 }), { forward, right, up } = basis(v.eye, v.at), sun = [3.4, 3.05, 2.5];
       const g = {
@@ -92,15 +96,18 @@ export function draw(file, folder, lines, [width, height], given) {
         _BenchSunWay: [...v.toSun, 0], _BenchSunLight: [...sun, 1], _BenchHarmonics: [0.55, 0.75, 1, 0, ...Array(32).fill(0)], _BenchSkyMean: [0.55, 0.75, 1, 0], _BenchShadowTo: [0, 0, 0, 0], _Air: [1 / 5000, 0, 0, 0], _FarHaze: Array(1024).fill(0.6), unity_FogColor: [0.6, 0.7, 0.8, 1], _WorldShape: [0, 0, 1, 0],
         _RockOld: h.rock.old, _RockDark: h.rock.dark, _RockFresh: h.rock.fresh, _RockSoft: h.rock.soft, _RockTurf: h.rock.turf, _RockBand: [0, 1, 0, 0], _RockPlace: [0, 0, 0, 0], _SeaLevel: -60, _SeaUnder: 0, _EffectTime: 3,
         _DarkToBox: [over(0), 0, 0, 0, 0, over(1), 0, 0, 0, 0, over(2), 0, ...h.box.low.map((q, k) => -q * over(k)), 1], _DarkCell: [...h.box.size.map((q, k) => (0.8 * q) / h.box.cells[k]), 1], _DarkGroups: Array(128).fill(v.burn), _DarkEye: [v.sky, 0, 0, 0], _DarkHaze: [...air, 0], _DarkMoments: v.weights,
-        _DarkMouth: [...h.mouth, h.radius], _DarkToSun: [...v.toSun, v.open], _BeamDust: [0.0032, 220, 0.06, 0.5], _HandLamps: 0, _BaseMap_ST: [1, 1, 0, 0], _BaseColor: [1, 1, 1, 1], _CanopyBurns: [v.burn, 0, 0, 0], _MainLightWorldToShadow: Array(80).fill(0), _BenchOcclusion: [0, 0.25, 0, 0], _BenchLayer: 1, _DetailNormalMapScale: 1, _BenchHaze: [0, 0, 0, 0],
+        _DarkMouth: [...v.mouth, v.radius], _DarkToSun: [...v.toSun, v.open], _BeamDust: [0.0032, 220, 0.06, 0.5], _HandLamps: 0, _BaseMap_ST: [1, 1, 0, 0], _BaseColor: [1, 1, 1, 1], _CanopyBurns: [v.burn, 0, 0, 0], _MainLightWorldToShadow: Array(80).fill(0), _BenchOcclusion: [0, 0.25, 0, 0], _BenchLayer: 1, _DetailNormalMapScale: 1, _BenchHaze: [0, 0, 0, 0],
       };
-      const images = { _DarkLight: 'boxlight', _DarkWay: 'boxway', _DarkThrown: 'boxthrown', _BenchDeep: 'deep' }, lit = `${v.name}lit`;
+      const shades = v.town.some((d) => d.paint === 'chair') && v.open > 0, round = v.eye.map((e, k) => e + forward[k] * (k === 1 ? 0 : 7)), shade = seenFromSun(v.toSun, round.map((p, k) => p - (k === 1 ? 4 : 13)), round.map((p, k) => p + (k === 1 ? 5 : 13)), ShadowSide);
+      if (shades) Object.assign(g, { _BenchToShadow: shade.map, _BenchShadowTo: [ShadowReach * 0.8, ShadowReach, 1 / ShadowSide, 0.0012], _MainLightWorldToShadow: [...shade.map, ...Array(64).fill(0)] });
+      const images = { _DarkLight: 'boxlight', _DarkWay: 'boxway', _DarkThrown: 'boxthrown', _BenchDeep: 'deep', ...(shades ? { _BenchShadow: 'shade', _MainLightShadowmapTexture: 'shade' } : {}) }, lit = `${v.name}lit`;
       seq.target(lit, W, H);
+      if (shades) v.town.filter((d) => d.count && !d.glows).forEach((d, k) => step(seq, reflects, 'shadow', { globals: { ...g, unity_MatrixVP: shade.clip, _ShadowBias: [-0.012, -0.012, 0, 0] }, depth: 'shade', wipe: k ? [] : [['shade', [0, 0, 0, 0]]], draw: { mesh: `town${v.name}`, first: d.first, count: d.count } }));
       const rocks = v.rock.reduce((n, d) => n + d.count, 0);
       step(seq, reflects, 'rock', { globals: g, images, outputs: [lit], depth: 'deep', wipe: [[lit, [0.55, 0.75, 1, 1]], ['deep', [0, 0, 0, 0]]], draw: { mesh: `rock${v.name}`, count: rocks } });
       for (const d of v.town) {
         if (!d.count) continue;
-        const base = d.paint === 'folk' ? `folk${v.name}` : d.paint.includes('|') ? 'palette' : painted.get(d.paint);
+        const base = d.paint === 'folk' || d.paint === 'chair' ? `${d.paint}${v.name}` : d.paint.includes('|') ? 'palette' : painted.get(d.paint);
         step(seq, reflects, 'kit', { globals: { ...g, _Smoothness: laid[d.smooth].smoothness, _KitGlow: [d.glows, 0, 0, 0] }, images: { ...images, _BaseMap: base }, outputs: [lit], depth: 'deep', draw: { mesh: `town${v.name}`, first: d.first, count: d.count, cull: true } });
       }
       if (v.lake) step(seq, reflects, 'lake', { globals: g, images, outputs: [lit], depth: 'deep', over: true, draw: { mesh: 'lake', count: 6 } });

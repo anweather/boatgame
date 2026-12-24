@@ -70,7 +70,7 @@ public static class HollowPictured
             })) + "]";
         }
 
-        static string SmoothOf(string paint) => paint.StartsWith("palette|") ? paint.Substring(8) : paint == "folk" ? "Cloth" : KitMesh.PaintOf(paint);
+        static string SmoothOf(string paint) => paint.StartsWith("palette|") ? paint.Substring(8) : paint is "folk" or "chair" ? "Cloth" : KitMesh.PaintOf(paint);
     }
 
     static Vector3 Under(Vector3 v, bool under) => under ? new Vector3(v.x, -v.y, v.z) : v;
@@ -154,6 +154,33 @@ public static class HollowPictured
         Palette(Path.Combine(folder, name + "-folk.f32"), made.palette.Count, i => made.palette[i]);
     }
 
+    static void Chair(Pile to, List<string> looks, ChairPictured.Drawn chair, string folder, string name)
+    {
+        Console.WriteLine($"{name}: {chair.said}");
+        foreach (var (skin, at, turn) in chair.things)
+        {
+            var by = Quaternion.Euler(0f, turn, 0f);
+            var moved = new KitMesh.Skin(skin.look);
+            moved.Lay(skin, v => by * v + at, n => by * n);
+            bool plain = !skin.Painted;
+            float square = (looks.IndexOf(moved.look) + 0.5f) / TownLot.MostLooks;
+            Shape(to, Vector3.zero, moved, i => plain ? new Vector2(square, 0.5f) : moved.UvOf(i), null, plain ? "palette|" + TownLot.PaintOf(moved.look) : moved.look, 0f, false);
+        }
+        var colours = chair.people.Select(p => p.colour).Distinct().ToList();
+        var number = Enumerable.Range(0, colours.Count).ToDictionary(i => colours[i]);
+        foreach (var (at, way, colour) in chair.people)
+        {
+            to.Put(at);
+            to.Put(way);
+            to.Put((number[colour] + 0.5f) / colours.Count);
+            to.Put(0.5f);
+            to.Put(default(LaidCorner), false);
+        }
+        Tris(to.Draw("chair", 0f, 0f), Enumerable.Range(0, chair.people.Count).ToArray(), to.corners, false);
+        to.corners += chair.people.Count;
+        Palette(Path.Combine(folder, name + "-chair.f32"), colours.Count, i => colours[i]);
+    }
+
     static void Palette(string file, int many, Func<int, Color> colour)
     {
         using var f = new BinaryWriter(File.Create(file));
@@ -180,7 +207,7 @@ public static class HollowPictured
         {
             var w = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             float N(int i) => float.Parse(w[i], CultureInfo.InvariantCulture);
-            views.Add(View(kept, folder, w[0], new Vector3(N(1), N(2), N(3)), new Vector3(N(4), N(5), N(6)), N(7), N(8), painted));
+            views.Add(View(kept, folder, w[0], new Vector3(N(1), N(2), N(3)), new Vector3(N(4), N(5), N(6)), N(7), w[8] == "chair" ? 12f : N(8), painted, w[8] == "chair" ? ChairPictured.At(w[0]) : null));
         }
         foreach (string look in painted) Painting(folder, look);
         Box(folder, kept.box);
@@ -192,8 +219,9 @@ public static class HollowPictured
 
     static string V4(Vector4 v) => FormattableString.Invariant($"[{v.x},{v.y},{v.z},{v.w}]");
 
-    static string View(HollowKept k, string folder, string name, Vector3 eye, Vector3 at, float fov, float hour, HashSet<string> painted)
+    static string View(HollowKept k, string folder, string name, Vector3 eye, Vector3 at, float fov, float hour, HashSet<string> painted, ChairPictured.Drawn chair)
     {
+        if (chair != null) (eye, at, hour) = (chair.eye, chair.look, chair.hour);
         var turn = Quaternion.LookRotation(at - eye);
         bool lake = k.lake.From(eye);
         Pile rock = new(Path.Combine(folder, name + "-rock.bin")), town = new(Path.Combine(folder, name + "-town.bin"));
@@ -216,19 +244,22 @@ public static class HollowPictured
             Lot(town, c, c.town.plain, c.plain, true);
             Glow(town, k, c, TownPart.FarGlows, true);
         }
-        Folk(town, k.folk[(int)HollowLaying.FolkAt(hour)], 40f, folder, name);
+        var folk = k.folk[(int)HollowLaying.FolkAt(hour)];
+        Folk(town, chair != null ? folk.Where(p => !HollowLaying.InTheCrowd(p.who.number)).ToArray() : folk, 40f, folder, name);
+        if (chair != null) Chair(town, k.looks, chair, folder, name);
         rock.Done(Path.Combine(folder, name + "-rock-tris.bin"));
         town.Done(Path.Combine(folder, name + "-town-tris.bin"));
         foreach (var d in town.draws)
-            if (!d.paint.Contains('|') && d.paint != "folk") painted.Add(d.paint);
+            if (!d.paint.Contains('|') && d.paint is not ("folk" or "chair")) painted.Add(d.paint);
         var here = k.box.At(eye);
-        float opens = EyeOpens.Wanted(1f, here.sky, LaidLight.Bright(here.Lamps) / 3f);
+        float opens = EyeOpens.Wanted(1f, chair != null ? Mathf.Max(here.sky, chair.sun.Fills(eye, eye.y - SunThrown.EyeOver)) : here.sky, LaidLight.Bright(here.Lamps) / 3f);
         var toSun = HollowSun.Toward((hour - 12f) * 60f);
         var beam = HollowLaying.Beam;
         var weights = beam.Weights(toSun);
+        var falls = chair?.sun ?? beam.Now(toSun);
         var seen = HollowCounted.From(k, eye, at - eye, fov);
         Console.WriteLine(FormattableString.Invariant($"{name}: {seen.Triangles / 1000} thousand triangles in {seen.Draws} draws ({seen.mirrored / 1000} and {seen.mirroredDraws} of them under the lake), the eye opens {opens:0.0}"));
-        return FormattableString.Invariant($"{{\"name\":\"{name}\",\"eye\":{V(eye)},\"at\":{V(at)},\"fov\":{fov},\"hour\":{hour},\"burn\":{HollowLaying.Burn(hour)},\"sky\":{here.sky},\"opens\":{opens},\"lake\":{(lake ? 1 : 0)},\"toSun\":{V(toSun)},\"open\":{beam.Open(toSun)},\"weights\":{V4(weights)},\"rock\":{rock.Said()},\"town\":{town.Said()}}}");
+        return FormattableString.Invariant($"{{\"name\":\"{name}\",\"eye\":{V(eye)},\"at\":{V(at)},\"fov\":{fov},\"hour\":{hour},\"burn\":{HollowLaying.Burn(hour)},\"sky\":{here.sky},\"opens\":{opens},\"lake\":{(lake ? 1 : 0)},\"toSun\":{V(toSun)},\"open\":{falls.open},\"mouth\":{V(falls.mouth)},\"radius\":{falls.radius},\"weights\":{V4(weights)},\"rock\":{rock.Said()},\"town\":{town.Said()}}}");
     }
 
     static void Painting(string folder, string look)

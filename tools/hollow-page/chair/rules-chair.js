@@ -1,6 +1,6 @@
 // The chair's rule, made from the game's HollowChair.cs by tools/hollow-page/make.mjs --chair and never changed here.
 const $f = Math.fround;
-const $copy = (o) => (Array.isArray(o) ? o.slice() : o === null ? null : o.$copy());
+const $copy = (o) => (Array.isArray(o) ? o.slice() : o?.$copy ? o.$copy() : o);
 class ChairForTwo {
   constructor() { this.goX = 0; this.goZ = 0; this.mine = 0; this.still = 0; this.stillToo = 0; this.sway = 0; this.theirs = 0; }
   Off() { let $1; { let a = $f(this.mine - this.theirs);
@@ -113,7 +113,7 @@ this.Does(2);
 (this.oldYaw = $f(this.oldYaw + $f(HollowChair_Turn(this.oldYaw, (this.seated ? $f(this.yaw + $f(HollowChair_Turn(this.yaw, A) * 0.550000011920929)) : A)) * ($1 = $f(b * 3), ((1 < $1) ? 1 : $1)))));
 }
 }
-  Sits(b, n) { let $1, $2, $3, $4, $5, $6, $7, $8; { (this.oldX = this.x);
+  Sits(b, n) { let $1, $2, $3, $4, $5, $6, $7, $8, $9; { (this.oldX = this.x);
 (this.oldZ = this.z);
 (this.oldYaw = this.yaw);
 if (this.borne) { (this.mood = 1);
@@ -143,16 +143,15 @@ if ((!this.counted && (this.basked > 3))) { (this.counted = true);
 return;
 }
 (this.dark = $f(this.dark + b));
-if (((D && !this.first) && (this.dark > 2.5999999046325684))) { (this.moved = false);
-(this.idle = 0);
+if (((D && !this.first) && (this.dark > 2.5999999046325684))) { ($7 = [false, 0], (this.moved = $7[0]), (this.idle = $7[1]));
 this.Does(1);
 return;
 }
 if (this.first) { (this.mood = 0);
 } else { if (D) { (this.mood = ((this.dark < 0.4000000059604645) ? this.mood : 3));
 } else { if (this.wasWarm) { (this.mood = ((this.dark < 1.600000023841858) ? 2 : 3));
-} else { if (((this.turned < 1.2000000476837158) || (HollowChair_WillBeLit(this.x, 4.119999885559082, this.z, n) && (Mathf_Clamp01($f($f(2.0999999046325684 - ($7 = HollowChair_Turn(this.yaw, HollowChair_SunYaw(n)), Math.abs($7))) / 0.6000000238418579)) > 0.5)))) { (this.mood = 1);
-} else { if ((n < 20)) { if (!this.judged) { (this.mood = ((($8 = this.late, (this.late = ($8 + 1 | 0)), $8) === 0) ? 4 : 5));
+} else { if (((this.turned < 1.2000000476837158) || (HollowChair_WillBeLit(this.x, 4.119999885559082, this.z, n) && (Mathf_Clamp01($f($f(2.0999999046325684 - ($8 = HollowChair_Turn(this.yaw, HollowChair_SunYaw(n)), Math.abs($8))) / 0.6000000238418579)) > 0.5)))) { (this.mood = 1);
+} else { if ((n < 20)) { if (!this.judged) { (this.mood = ((($9 = this.late, (this.late = ($9 + 1 | 0)), $9) === 0) ? 4 : 5));
 }(this.judged = true);
 if (((this.mood === 4) && (this.dark > 5))) { (this.mood = 3);
 }}
@@ -424,7 +423,7 @@ function Vector3_op_Subtraction(g, h) { { return new Vector3().$new_Single_Singl
 }
 }
 let HollowSun_Mouth = new Vector3().$new_Single_Single_Single(8, 150, (-101.30000305175781));
-export const HollowChair$ = { Before: 120, Lasts: 190, After: 120, From: (-20), To: 20, EarlyFrom: (-45), LateTo: 45, RiseTakes: 2.4000000953674316, LowerTakes: 1.7000000476837158, OldPace: 1.0499999523162842, CarryPace: 1.0499999523162842, Sleeve: 2.0999999046325684, SideOff: 0.8399999737739563, SideOn: 0.6200000047683716, Again: 1.5, Comes: 9, Tether: 2.5999999046325684, Tires: 14, ArmLong: 2.5, Cone: 0.7200000286102295, HoldsAhead: 0.550000011920929, SetsAhead: 0.949999988079071, Shuffle: 1.25, Enough: 1.0499999523162842, ShuffleTakes: 1.2000000476837158, HeadHigh: 1.1200000047683716, Warms: 0.8999999761581421, Cools: 0.550000011920929, Laughing: 5, Notices: 1.600000023841858, SeatX: 26, SeatZ: 22.100000381469727, SeatFaces: 3.6649999618530273, SeatNear: 3.4000000953674316, GivesNear: 6.400000095367432, WallBehind: 0.6200000047683716, WallHigh: 4.599999904632568, GivesFrom: 12.399999618530273, WantsFrom: 11.199999809265137, Anywhere: 16.200000762939453, Impatient: 2.5999999046325684, GoesAhead: 2.299999952316284, ClosesFrom: 15.600000381469727, ClosesTo: 17.799999237060547, ClimbsFrom: 17.200000762939453, ClimbsTo: 19.950000762939453, SlitHalf: 0.6200000047683716, NearHead: 1.100000023841858, Floor: 3, NoonX: 8, make: (...a) => new HollowChair().$new(...a), Minutes: HollowChair_Minutes, Closed: HollowChair_Closed, Climbed: HollowChair_Climbed, Slit: HollowChair_Slit, Open: HollowChair_Open, Lit: HollowChair_Lit, WillBeLit: HollowChair_WillBeLit, Soft: HollowChair_Soft, Turn: HollowChair_Turn, SunYaw: HollowChair_SunYaw, Aside: HollowChair_Aside, fresh: () => new HollowChair() };
+export const HollowChair$ = { Before: 120, Lasts: 190, After: 120, From: (-20), To: 20, EarlyFrom: (-45), LateTo: 45, RiseTakes: 2.4000000953674316, LowerTakes: 1.7000000476837158, OldPace: 1.0499999523162842, CarryPace: 1.0499999523162842, Sleeve: 2.0999999046325684, SideOff: 0.8399999737739563, SideOn: 0.6200000047683716, Again: 1.5, Comes: 9, Tether: 2.5999999046325684, Tires: 14, ArmLong: 2.5, Cone: 0.7200000286102295, HoldsAhead: 0.550000011920929, SetsAhead: 0.949999988079071, Shuffle: 1.25, Enough: 1.0499999523162842, ShuffleTakes: 1.2000000476837158, HeadHigh: 1.1200000047683716, Warms: 0.8999999761581421, Cools: 0.550000011920929, Laughing: 5, Notices: 1.600000023841858, SeatX: 26, SeatZ: 22.100000381469727, SeatFaces: 3.6649999618530273, SeatNear: 3.4000000953674316, GivesNear: 6.400000095367432, WallBehind: 0.6200000047683716, WallHigh: 4.599999904632568, GivesFrom: 12.399999618530273, WantsFrom: 11.199999809265137, Anywhere: 16.200000762939453, Impatient: 2.5999999046325684, GoesAhead: 2.299999952316284, ClosesFrom: 15.600000381469727, ClosesTo: 17.799999237060547, ClimbsFrom: 17.200000762939453, ClimbsTo: 19.950000762939453, SlitHalf: 0.6200000047683716, Floor: 3, NoonX: 8, make: (...a) => new HollowChair().$new(...a), Minutes: HollowChair_Minutes, Closed: HollowChair_Closed, Climbed: HollowChair_Climbed, Slit: HollowChair_Slit, Open: HollowChair_Open, Lit: HollowChair_Lit, WillBeLit: HollowChair_WillBeLit, Soft: HollowChair_Soft, Turn: HollowChair_Turn, SunYaw: HollowChair_SunYaw, Aside: HollowChair_Aside, fresh: () => new HollowChair() };
 export const ChairForTwo$ = { Pace: 1.350000023841858, Steps: 1.7999999523162842, Pulls: 1.100000023841858, OutOfStep: 1.100000023841858, Calms: 0.550000011920929, Rests: 0.2199999988079071, fresh: () => new ChairForTwo() };
 export const HollowSun$ = { North: 30, Today: (-10), Minutes: 40, MouthHigh: 150, MouthRadius: 6, SunHalfWide: 0.004650000017136335, get Mouth() { return HollowSun_Mouth; }, Toward: HollowSun_Toward, Spot: HollowSun_Spot, Lit: HollowSun_Lit, Open: HollowSun_Open, DayMark: HollowSun_DayMark };
 export const Vector2$ = { kEpsilon: 9.999999747378752E-06, kEpsilonNormalSqrt: 1.0000000036274937E-15, make: (...a) => new Vector2().$new(...a), get zero() { return Vector2_get_zero(); }, fresh: () => new Vector2() };

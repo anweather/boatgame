@@ -35,7 +35,9 @@ public sealed class HollowInWorld : MonoBehaviour
     DarkPlace dark;
     float nextLit, laidFrom, burns = -1f;
     double longest;
-    Vector3 lastStood = HollowLaying.Begins;
+    static Vector3 Begins => ChairInPlay.On ? ChairInPlay.Begins : HollowLaying.Begins;
+
+    Vector3 lastStood = Begins;
 
     public bool Laid => laid != null && laid.Done;
 
@@ -66,7 +68,7 @@ public sealed class HollowInWorld : MonoBehaviour
     static Opened Open(string file)
     {
         var city = HollowKept.Read(file, () => GameClock.WorkerSeconds);
-        return new Opened { city = city, folk = city.folk.Select(f => new TownFolkMade(HollowDress.Place, f)).ToArray() };
+        return new Opened { city = city, folk = city.folk.Select(f => new TownFolkMade(HollowDress.Place, ChairInPlay.On ? f.Where(p => !HollowLaying.InTheCrowd(p.who.number)).ToArray() : f)).ToArray() };
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -122,17 +124,17 @@ public sealed class HollowInWorld : MonoBehaviour
     IEnumerator Standing()
     {
         Arriving = true;
-        var stand = Middle + HollowLaying.Begins;
+        var stand = Middle + Begins;
         var s = LandCrew.Mine;
         float from = GameClock.RealFrameTime, stood = 0f;
         while (GameClock.RealFrameTime - from < WaitsFor && stood < StandsFor)
         {
-            s.Strand(stand + Vector3.up * 0.3f, HollowLaying.BeginsYaw);
+            s.Strand(stand + Vector3.up * 0.3f, ChairInPlay.On ? ChairInPlay.BeginsYaw : HollowLaying.BeginsYaw);
             bool there = Laid && Physics.Raycast(stand + Vector3.up, Vector3.down, 2f);
             stood = there ? stood + GameClock.FrameTookSeconds : 0f;
             yield return null;
         }
-        lastStood = HollowLaying.Begins;
+        lastStood = Begins;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "HOLLOW standing {0:0.0} s after it was asked, {1:0.0} s from the game's start", GameClock.RealFrameTime - from, GameClock.RealSeconds));
         Arriving = false;
     }
@@ -172,6 +174,13 @@ public sealed class HollowInWorld : MonoBehaviour
         laid = new GameObject("Laid").AddComponent<HollowLaid>();
         laid.transform.SetParent(transform, false);
         laying = laid.Laying(city, opening.Result.folk, eye).GetEnumerator();
+        if (ChairInPlay.On) Chair();
+    }
+
+    void Chair()
+    {
+        var chair = ChairInPlay.Begin(transform);
+        dark.thrown = () => ChairHour.Thrown(chair.Seconds);
     }
 
     void Lay()
@@ -195,11 +204,11 @@ public sealed class HollowInWorld : MonoBehaviour
     {
         nextLit = GameClock.Next(LitEvery);
         Footing();
-        float hour = theSky.Here ? theSky.Hour : 12f, now = HollowLaying.Burn(hour);
+        float hour = ChairInPlay.Instance is { } chair ? chair.Hour : theSky.Here ? theSky.Hour : 12f, now = HollowLaying.Burn(hour);
         laid.At((int)HollowLaying.FolkAt(hour));
         laid.LakeInSight(city.lake == null || city.lake.From(eye));
         var sun = RenderSettings.sun;
-        var toSun = sun != null ? -sun.transform.forward : Vector3.up;
+        var toSun = dark?.thrown?.Invoke() is { } falls ? falls.toSun : sun != null ? -sun.transform.forward : Vector3.up;
         laid.Shades(dark != null && dark.beam.Open(toSun) > 0f ? dark.beam.Spot(toSun, HollowPlan.MarketHigh) : null);
         if (Mathf.Abs(now - burns) < 0.01f) return;
         burns = now;

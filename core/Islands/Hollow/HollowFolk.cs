@@ -87,14 +87,14 @@ public static class HollowFolk
     static void Crowd(List<TownPerson> into)
     {
         var spot = HollowSun.Spot(0f, HollowPlan.MarketHigh);
-        for (int i = 0; i < 90; i++)
+        for (int i = 0; i < HollowLaying.CrowdMost; i++)
         {
             float a = i * 2.39996f, r = 3.2f + 1.05f * Mathf.Sqrt(i) + 0.8f * Seeded.Unit(3, i, Salt), x = spot.x + Mathf.Cos(a) * r, z = spot.z + Mathf.Sin(a) * r;
             float y = HollowTown.solid.Ground(x, z, HollowPlan.MarketHigh + 2f);
             if (Mathf.Abs(y - HollowPlan.MarketHigh) > 0.6f || HollowSites.All.Any(s => s.OnRock && s.Off(x, z) < 0.5f) || into.Exists(p => (p.who.at - new Vector3(x, y, z)).sqrMagnitude < 0.5f)) continue;
             bool sits = i % 4 == 1, young = i % 7 == 3;
             float turn = Mathf.Atan2(spot.x - x, spot.z - z) * Mathf.Rad2Deg;
-            into.Add(new TownPerson(new PlacePerson(new Vector3(x, y, z), turn, sits ? PlacePose.Floor : young ? PlacePose.Play : PlacePose.Stand, 900 + i, young ? 1.2f : 1.68f, i == 0 ? HollowDress.Green : HollowDress.Cloths[i * 5 % HollowDress.Cloths.Length], i % 6 == 0)));
+            into.Add(new TownPerson(new PlacePerson(new Vector3(x, y, z), turn, sits ? PlacePose.Floor : young ? PlacePose.Play : PlacePose.Stand, HollowLaying.CrowdFrom + i, young ? 1.2f : 1.68f, i == 0 ? HollowDress.Green : HollowDress.Cloths[i * 5 % HollowDress.Cloths.Length], i % 6 == 0)));
         }
     }
 }

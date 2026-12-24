@@ -7,6 +7,9 @@ public static class HollowLaying
 
     public static readonly Vector3 Middle = new(3300f, 60f, 31300f), Begins = new(-120.6f, 30f, -87f);
     public const float BeginsYaw = 8f, Reach = 260f;
+    public const int CrowdFrom = 900, CrowdMost = 90;
+
+    public static bool InTheCrowd(int number) => number >= CrowdFrom && number < CrowdFrom + CrowdMost;
 
     static readonly float[] Minutes = { -17f, -17f / 3f, 17f / 3f, 17f };
 

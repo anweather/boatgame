@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export function step(seq, reflects, name, { globals, images = {}, outputs, depth, wipe = [], draw, over }) {
+export function step(seq, reflects, name, { globals, images = {}, outputs = ['-'], depth, wipe = [], draw, over }) {
   const r = reflects[name], textures = new Map(), samplers = new Map();
   for (const s of [r.vert, r.frag]) {
     for (const i of s.separate_images ?? []) textures.set(i.binding, i);

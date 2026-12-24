@@ -1,6 +1,22 @@
 // The sun through one hole in a dark place's roof: which places its beam lights at the sun's true height and bearing, where its spot lies, how long a line of sight runs through it, and which of the few moments whose thrown-back light was laid beforehand (LaidLight) count now, and how much. The shader's own sums are the same (Air/Shaders/DarkBeam.hlsl).
 using UnityEngine;
 
+public struct SunThrown
+{
+    public Vector3 toSun, mouth;
+    public float open, radius;
+
+    public const float FillsFrom = 14f, FillsTo = 5f, FillsShare = 0.6f, EyeOver = 1.6f;
+
+    public readonly float Fills(Vector3 eye, float floor)
+    {
+        if (open <= 0f || toSun.y < SunBeam.LeastUp) return 0f;
+        var spot = mouth - toSun * ((mouth.y - floor) / toSun.y);
+        float off = new Vector2(eye.x - spot.x, eye.z - spot.z).magnitude;
+        return FillsShare * open * Mathf.Clamp01((FillsFrom - off) / (FillsFrom - FillsTo)) * Mathf.Clamp01(radius * radius / 9f);
+    }
+}
+
 public sealed class SunBeam
 {
     public const int Moments = 4;
@@ -28,6 +44,8 @@ public sealed class SunBeam
     }
 
     public Vector3 Spot(Vector3 toSun, float up) => mouth - toSun * ((mouth.y - up) / Mathf.Max(toSun.y, LeastUp));
+
+    public SunThrown Now(Vector3 toSun) => new() { toSun = toSun, mouth = mouth, open = Open(toSun), radius = radius };
 
     public float Open(Vector3 toSun)
     {
