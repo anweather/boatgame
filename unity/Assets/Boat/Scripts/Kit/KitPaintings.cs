@@ -202,11 +202,16 @@ public static class KitPaintings
         { CityLooks.RaftLogWet, AboardPaint.Wood("raft-log-wet", CityLooks.OldLog, CityLooks.WetLog, CityLooks.Log, 0.3f, 0.4f, CityLooks.WetLog) },
         { CityLooks.RaftPole, AboardPaint.Wood("raft-pole", CityLooks.Pole, CityLooks.OldLog, CityLooks.GreyLog, 0.45f, 0.14f, CityLooks.Pole, 0.92f) },
         { CityLooks.RoofLeaf, AboardPaint.Leaves("roof-leaf") },
+        { CityLooks.RoofHem, AboardPaint.Leaves("roof-hem") },
+        { CityLooks.RoofThatch, AboardPaint.Thatch("roof-thatch") },
+        { CityLooks.RoofUnder, AboardPaint.Under("roof-under") },
         { CityLooks.SplitFish, AboardPaint.Fish("split-fish") },
         { CityLooks.RaftMat, AboardPaint.Mat("raft-mat", 0f) },
         { CityLooks.RaftMatWorn, AboardPaint.Mat("raft-mat-worn", 1f) },
         { CityLooks.ThrownClay, AboardPaint.Thrown("thrown-clay") },
         { CityLooks.SackCloth, AboardPaint.Sack("sack-cloth") },
+        { CityLooks.WrapRed, AboardPaint.Sack("wrap-red", CityLooks.Russet, CityLooks.OldRed) },
+        { CityLooks.WrapBlue, AboardPaint.Sack("wrap-blue", CityLooks.Woad, CityLooks.GreyLog) },
         { CityLooks.WaterCask, AboardPaint.Cask("water-cask") },
         { CityLooks.DeckWood, AboardPaint.Wood("deck-wood", CityLooks.WornPlank, CityLooks.OldPlank, CityLooks.GreyLog, 0.55f, 0.22f, CityLooks.ShipBoard) },
         { CityLooks.DeckWoodTrod, AboardPaint.Wood("deck-wood-trod", CityLooks.WornPlank, CityLooks.OldPlank, CityLooks.GreyLog, 0.35f, 0.16f, CityLooks.ShipTrodden, 0.72f) },
@@ -243,7 +248,7 @@ public static class KitPaintings
 
     public static IEnumerable<string> Looks => byLook.Keys;
 
-    static readonly HashSet<string> aboard = new() { CityLooks.LaidLine, CityLooks.RaftLog, CityLooks.RaftLogWet, CityLooks.RaftPole, CityLooks.RoofLeaf, CityLooks.SplitFish, CityLooks.RaftMat, CityLooks.RaftMatWorn, CityLooks.ThrownClay, CityLooks.SackCloth, CityLooks.WaterCask, CityLooks.DeckWood, CityLooks.DeckWoodTrod };
+    static readonly HashSet<string> aboard = new() { CityLooks.LaidLine, CityLooks.RaftLog, CityLooks.RaftLogWet, CityLooks.RaftPole, CityLooks.RoofLeaf, CityLooks.RoofHem, CityLooks.RoofThatch, CityLooks.RoofUnder, CityLooks.SplitFish, CityLooks.RaftMat, CityLooks.RaftMatWorn, CityLooks.ThrownClay, CityLooks.SackCloth, CityLooks.WrapRed, CityLooks.WrapBlue, CityLooks.WaterCask, CityLooks.DeckWood, CityLooks.DeckWoodTrod };
 
     public static bool OnlyAboard(string look) => aboard.Contains(look);
 

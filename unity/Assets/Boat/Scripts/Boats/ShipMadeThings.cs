@@ -107,12 +107,24 @@ public static class ShipMadeThings
         foreach (float x in new[] { -1f, 1f }) foreach (float z in new[] { -1f, 1f }) w.Box(Beam, foot + q * new Vector3(x * size.x * 0.49f, size.y * 0.5f, z * size.z * 0.49f), new Vector3(0.05f, size.y + 0.01f, 0.05f), q);
     }
 
-    public static void Sack(ShipWright w, Vector3 foot, float high, float round, string look, float lean = 0f)
+    static string Cloth(string look) => look switch
     {
-        var top = foot + new Vector3(lean, high, lean * 0.4f);
-        w.g.Tube(new[] { foot + Vector3.up * 0.02f, Vector3.Lerp(foot, top, 0.3f), Vector3.Lerp(foot, top, 0.65f), Vector3.Lerp(foot, top, 0.86f), top }, t => round * (t < 0.1f ? 0.8f : t < 0.5f ? 1f : t < 0.8f ? 0.82f : t < 0.95f ? 0.25f : 0.4f), 8, (_, _) => look, (a, t) => 1f + 0.07f * Mathf.Sin(3f * a + 9f * t));
-        w.Band(Vector3.Lerp(foot, top, 0.86f), Vector3.up, round * 0.27f, 0.014f, 1);
+        CityLooks.Mat or CityLooks.OldSail or CityLooks.TanSail or CityLooks.Linen => CityLooks.SackCloth,
+        CityLooks.Russet or CityLooks.Herb => CityLooks.WrapRed,
+        CityLooks.Woad => CityLooks.WrapBlue,
+        _ => look,
+    };
+
+    static void Soft(ShipWright w, Vector3 foot, float high, float round, Vector2 lean, string look, int key)
+    {
+        const int pleats = 4, sides = 2 * pleats;
+        w.g.painted = (i, j) => new Vector2(i / (float)sides, 1f - j / (float)SoftShapes.SackRows);
+        w.g.Sheet(sides, SoftShapes.SackRows, (i, j) => foot + SoftShapes.Sack(2f * Mathf.PI * (i % sides) / sides, SoftShapes.SackRows - j, high, round, lean, key, pleats), (_, _) => Cloth(look), true);
+        w.g.painted = null;
+        w.Band(foot + SoftShapes.SackNeck(high, lean), Vector3.up, round * 0.2f, 0.014f, 1);
     }
+
+    public static void Sack(ShipWright w, Vector3 foot, float high, float round, string look, float lean = 0f) => Soft(w, foot, high, round, new Vector2(lean, 0.4f * lean), look, Mathf.RoundToInt(foot.x * 53f + foot.z * 17f));
 
     public static void Basket(ShipWright w, Vector3 foot, float high, float round, string filled)
     {
@@ -163,9 +175,7 @@ public static class ShipMadeThings
 
     public static void Bundle(ShipWright w, Vector3 foot, float size, string look, float turn)
     {
-        var q = Quaternion.Euler(0f, turn, 0f);
-        w.g.Tube(new[] { foot + Vector3.up * 0.01f, foot + Vector3.up * size * 0.38f, foot + Vector3.up * size * 0.86f, foot + Vector3.up * size * 1.05f }, t => size * (t < 0.1f ? 0.55f : t < 0.4f ? 0.7f : t < 0.9f ? 0.13f : 0.3f), 9, (_, _) => look, (a, t) => 1f + 0.1f * Mathf.Sin(4f * a + 7f * t + turn));
-        foreach (float s in new[] { -1f, 1f }) w.g.Tube(new[] { foot + Vector3.up * size * 0.86f, foot + q * new Vector3(s * size * 0.3f, size * 0.98f, 0f), foot + q * new Vector3(s * size * 0.46f, size * 0.8f, 0f) }, t => size * 0.09f * (1f - 0.5f * t), 4, (_, _) => look, null, false);
+        Soft(w, foot, size * 1.06f, size * 0.66f, Vector2.zero, look, Mathf.RoundToInt(turn));
     }
 
     public static void BedRoll(ShipWright w, Vector3 a, Vector3 b, float round, string look)
@@ -258,7 +268,8 @@ public static class ShipMadeThings
         for (int k = 0; k < 14; k++)
         {
             float a = k * 2.4f, q = 0.2f * Mathf.Sqrt(k / 14f);
-            Lump(w, pot + new Vector3(Mathf.Cos(a) * q, 0.34f + 0.03f * (k % 3), Mathf.Sin(a) * q), 0.05f, k % 4 == 1 ? CityLooks.Soot : CityLooks.Ember, 5);
+            var coal = pot + new Vector3(Mathf.Cos(a) * q, 0.34f + 0.03f * (k % 3), Mathf.Sin(a) * q);
+            w.g.Tube(new[] { coal - Vector3.up * 0.02f, coal + Vector3.up * 0.021f, coal + Vector3.up * 0.046f }, t => t < 0.9f ? 0.047f : 0.014f, 5, (_, _) => k % 4 == 1 ? CityLooks.Soot : CityLooks.Ember, null, false);
         }
         w.r.Glow(SolidShape.Dome, CityLooks.FireLight, pot + Vector3.up * 0.62f, Vector3.one * 0.4f, Quaternion.identity);
     }
@@ -397,7 +408,7 @@ public static class ShipMadeThings
             w.g.Tube(new[] { foot, foot + Vector3.up * 0.2f }, t => 0.085f + 0.025f * t, 8, (_, _) => k % 2 == 0 ? Oak : Pale, null, false);
             w.g.Tube(new[] { foot + Vector3.up * 0.12f, foot + Vector3.up * 0.125f }, _ => 0.095f, 8, (_, _) => Orange);
         }
-        w.Coil(new Vector3(-2.8f, Main, 5.95f), 0.28f, 5);
+        w.Coil(new Vector3(-2.8f, Main, 5.95f), 0.28f, 4);
         w.Coil(new Vector3(2.78f, Main, 5.75f), 0.28f, 4);
         w.Coil(new Vector3(2.75f, Main, -0.6f), 0.33f, 3);
         Smoke(w);

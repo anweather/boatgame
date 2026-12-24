@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The rig of the ship made as a home (ShipMade): her three masts with their caps and bands, stays and backstays, the plan's rope ladders with their deadeyes, the crow's nest woven like a nest, the pole over the bow, her long pennant; each mast's yards with blocks, lifts and foot ropes; her sails cut on the outline the game's own cloth is hung on (SailShape.ShipHang), a course and a topsail a mast, sewn of cloths of different ages, patched, reef points hanging, the crew's mark (a greylag crossing the sun) on the main course; or furled along their yards. What turns with the brace is laid square, as the look turns it.
+// The rig of the ship made as a home (ShipMade): her three masts with their caps and bands, stays and backstays, the plan's rope ladders with their deadeyes, the crow's nest of staves and hoops with a rail to lean on, the pole over the bow, her long pennant; each mast's yards with blocks, lifts and foot ropes; her sails cut on the outline the game's own cloth is hung on (SailShape.ShipHang), a course and a topsail a mast, sewn of cloths of different ages, patched, reef points hanging, the crew's mark (a greylag crossing the sun) on the main course; or furled along their yards. What turns with the brace is laid square, as the look turns it.
 public static class ShipMadeRig
 {
     const string Mast = CityLooks.Pole, Beam = CityLooks.ShipBeam, Tar = CityLooks.ShipTar, Canvas = CityLooks.ShipCanvas, Old = CityLooks.ShipCanvasOld, Tan = CityLooks.TanSail, Orange = CityLooks.BillOrange, Rope = CityLooks.Rope;
@@ -104,7 +104,7 @@ public static class ShipMadeRig
             foreach (float g in gaps) if (Mathf.Abs(Mathf.DeltaAngle(a, g)) < 0.45f / r * Mathf.Rad2Deg) return true;
             return false;
         }
-        const int round = 40;
+        const int round = 32;
         Vector3 On(int k, float up, float wave = 0f)
         {
             float a = 2f * Mathf.PI * k / round, q = r - 0.03f + 0.1f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(up)) + wave;
@@ -120,13 +120,31 @@ public static class ShipMadeRig
                 run.Clear();
                 return;
             }
-            for (int row = 0; row < 5; row++)
+            float Wide(float up) => r - 0.02f + 0.09f * Mathf.Clamp01(up / ShipPlan.Rail);
+            Vector3 At(float k, float up, float out_)
             {
-                float up = 0.08f + 0.19f * row;
-                w.Hawser(run.ConvertAll(k => On(k, up, (k + row) % 2 == 0 ? 0.02f : -0.01f)), 0.1f, 4, false);
+                float a = 2f * Mathf.PI * k / round, q = Wide(up) + out_;
+                return c + new Vector3(Mathf.Cos(a) * q, up, Mathf.Sin(a) * q);
             }
-            w.Hawser(run.ConvertAll(k => On(k, ShipPlan.Rail)), 0.06f, 6, true);
-            foreach (int k in run) if (k % 3 == 0) w.Spar(Beam, On(k, -0.1f), On(k, ShipPlan.Rail), 0.05f, 0.04f, 5, false);
+            float first = run[0] - 0.5f, last = run[^1] + 0.5f;
+            int staves = Mathf.RoundToInt((last - first) * 1.15f);
+            for (int n = 0; n < staves; n++)
+            {
+                float k = Mathf.Lerp(first, last, (n + 0.5f) / staves), foot = -0.12f - 0.05f * ShipWright.U(n + run[0], 61);
+                w.Timber(CityLooks.DeckWood, At(k, foot, 0.006f * (n % 2)), At(k, ShipPlan.Rail - 0.03f, 0.006f * (n % 2)), 2f * Mathf.PI * r / round * (last - first) / staves - 0.004f, 0.034f, At(k, 0f, 1f) - At(k, 0f, 0f), false);
+            }
+            var ring = run.ConvertAll(k => (float)k);
+            ring[0] = first;
+            ring[^1] = last;
+            foreach (float up in new[] { 0.16f, 0.68f })
+                w.g.Sheet(ring.Count - 1, up > 0.5f ? 2 : 1, (i, j) => At(ring[i], up + (j == 0 ? -0.032f : 0.032f), j == 2 ? 0.01f : 0.034f), (_, _) => CityLooks.Soot);
+            w.Bent(CityLooks.DeckWoodTrod, ring.ConvertAll(k => At(k, ShipPlan.Rail - 0.01f, 0.01f)), _ => 0.15f, _ => 0.05f, Vector3.up);
+            for (int n = 1; n < 4; n++)
+            {
+                float k = Mathf.Lerp(first, last, n / 4f);
+                var way = (At(k + 0.1f, 0f, 0f) - At(k - 0.1f, 0f, 0f)).normalized;
+                for (int turn = -1; turn <= 1; turn++) Served(w, At(k, ShipPlan.Rail - 0.01f, 0.01f) + way * (0.03f * turn), way);
+            }
             run.Clear();
         }
         for (int i = 1; i <= round; i++)
@@ -136,7 +154,7 @@ public static class ShipMadeRig
             else run.Add(k);
         }
         Flush();
-        w.g.Tube(new List<int>(System.Linq.Enumerable.Range(0, round + 1)).ConvertAll(k => On(k, -0.09f)), _ => 0.09f, 6, (_, j) => j % 5 == 0 ? CityLooks.OldRope : Rope, null, false);
+        w.Bent(Tar, new List<int>(System.Linq.Enumerable.Range(0, round + 1)).ConvertAll(k => On(k, -0.1f, -0.06f)), _ => 0.06f, _ => 0.1f, Vector3.up, false);
         for (int k = 0; k < 7; k++)
         {
             float a = 2f * Mathf.PI * k / 7f + 0.2f;
@@ -144,6 +162,14 @@ public static class ShipMadeRig
         }
         w.Lantern(c + new Vector3(0f, 1.15f, m.diameter * 0.5f + 0.28f), 0.05f, 0.12f);
         w.Timber(Beam, c + new Vector3(0f, 1.18f, m.diameter * 0.4f), c + new Vector3(0f, 1.18f, m.diameter * 0.5f + 0.33f), 0.05f, 0.05f, Vector3.up);
+    }
+
+    static void Served(ShipWright w, Vector3 at, Vector3 way)
+    {
+        var side = Vector3.Cross(Vector3.up, way).normalized;
+        const float x = 0.085f, y = 0.034f, thick = 0.03f;
+        var corners = new[] { new Vector2(-x, -y), new Vector2(-x, y), new Vector2(x, y), new Vector2(x, -y), new Vector2(-x, -y) };
+        w.Hawser(System.Array.ConvertAll(corners, p => at + side * p.x + Vector3.up * p.y), thick * 0.5f, 3, false);
     }
 
     public static void Pole(ShipWright w)

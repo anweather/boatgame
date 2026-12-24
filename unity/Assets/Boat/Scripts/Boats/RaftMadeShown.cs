@@ -47,6 +47,7 @@ public static class RaftMadeShown
             go.transform.SetParent(root, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterial = Painted(id);
+            if (id == CityLooks.RoofHem) RaftHemSway.On(go, mesh, boat);
         }
     }
 
