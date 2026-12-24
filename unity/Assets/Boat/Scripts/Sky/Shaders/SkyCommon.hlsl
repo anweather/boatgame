@@ -787,9 +787,12 @@ float3 UnderDeck(float3 d, float3 air, float3 sun, bool shutAsked, out DeckOnRay
     return ShadedByDeck(air, under * (1.0 - seen.breaks * TowardSunLobe(d, sun) * (1.0 - beyond)));
 }
 
+static bool LandCloudsOnRay = true;
+
 float LandAt(float2 xz)
 {
     float land = 0.0;
+    [branch] if (!LandCloudsOnRay) return land;
     for (int isle = 0; isle < 4; isle++)
     {
         float2 off = xz - _CloudLand4[isle].xy;
@@ -871,6 +874,7 @@ float Density(float3 p, float dist, out float local, out float storm)
 
 float LandTops(float3 p)
 {
+    [branch] if (!LandCloudsOnRay) return 0.0;
     float layer = saturate((p.y - _CloudBase) / (_CloudTop - _CloudBase));
     float2 lean = _CloudWindDir * layer * 2500.0;
     float land = 0.0;
@@ -1062,6 +1066,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     float castSeen = 0.0, castTill = -1.0, floorKept = 0.0, stormSeen = 0.0;
     float3 roundFrom = 0.0, roundTo = 0.0, lightLast = 0.0, rimLast = 0.0;
     bool lit = false;
+    LandCloudsOnRay = LandCloudsAlong(camera.xz, d.xz);
     CastKnown = _CloudFluff > 0.0;
     CastShareNow = 0.0;
     CastWholeNow = 0.0;
@@ -1385,9 +1390,10 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
             rainAbove = Region(lands);
             sheetAbove = Region2(lands).b;
             shaft = saturate(max(rainAbove.g, rainAbove.b) * 2.5);
-            float marched = StormMarched(p.xz);
-            rain = max(_CloudFluff > 0.0 ? 0.0 : saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft) * marched, saturate(sheetAbove * 2.2 - 1.0) * 0.5);
-            [branch] if (_CloudFluff > 0.0 && rainAbove.b > RainMapFrom && marched > 0.0)
+            float marched = 0.0;
+            [branch] if (_CloudFluff > 0.0 && rainAbove.b > RainMapFrom) marched = StormMarched(p.xz);
+            rain = max(_CloudFluff > 0.0 ? 0.0 : saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
+            [branch] if (marched > 0.0)
             {
                 StormRain storm = StormRainAt(p, rainAbove, lands);
                 float tr = exp(-storm.thick * marched * ds);

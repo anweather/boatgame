@@ -54,7 +54,8 @@ ClearAir OverHead(float3 p)
     air.asked = false;
     air.from = p.y > roof.r ? roof.r : max(roof.g, p.y > SheetTo ? SheetTo : 0.0);
     air.to = p.y < SheetFrom && p.y <= roof.r ? SheetFrom : AnyHeight;
-    air.room = OverTheRoof(p.y, roof) && p.y > LandTops(p) ? AnyRoom : 0.0;
+    air.room = 0.0;
+    [branch] if (OverTheRoof(p.y, roof)) air.room = p.y > LandTops(p) ? AnyRoom : 0.0;
     return air;
 }
 

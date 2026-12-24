@@ -9,15 +9,36 @@ static float CastShareNow = 0.0, CastWholeNow = 0.0;
 static float2 PlainAir = 0.0;
 static float DampMost = 1.0;
 static bool SheetAlone = false;
+static const float LandAskedOffRay = 5600.0;
+
+float LandCloudReach(int isle)
+{
+    return _CloudLand4[isle].w > 0.0 ? rsqrt(max(_CloudLand4[isle].z, 1e-12)) + LandCloudReaches : 0.0;
+}
 
 bool LandCloudNear(float2 xz)
 {
     float close = 0.0;
+    [branch] if (LandCloudsOnRay)
+    {
+        [unroll] for (int isle = 0; isle < 4; isle++)
+        {
+            float2 off = xz - _CloudLand4[isle].xy;
+            float reach = LandCloudReach(isle);
+            close = max(close, reach * reach - dot(off, off));
+        }
+    }
+    return close > 0.0;
+}
+
+bool LandCloudsAlong(float2 from, float2 way)
+{
+    float close = 0.0, level = max(dot(way, way), 1e-8);
     [unroll] for (int isle = 0; isle < 4; isle++)
     {
-        float2 off = xz - _CloudLand4[isle].xy;
-        float reach = _CloudLand4[isle].w > 0.0 ? rsqrt(max(_CloudLand4[isle].z, 1e-12)) + LandCloudReaches : 0.0;
-        close = max(close, reach * reach - dot(off, off));
+        float reach = LandCloudReach(isle);
+        float2 there = _CloudLand4[isle].xy - from, off = there - way * (max(dot(there, way), 0.0) / level);
+        close = max(close, reach > 0.0 ? (reach + LandAskedOffRay) * (reach + LandAskedOffRay) - dot(off, off) : 0.0);
     }
     return close > 0.0;
 }

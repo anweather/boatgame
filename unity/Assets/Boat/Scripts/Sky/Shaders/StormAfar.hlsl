@@ -86,7 +86,7 @@ float StormKept(float2 xz)
     float left = 1.0;
     [branch] if (_StormAfarWay.w > 0.0 && _CloudFluff > 0.0)
     {
-        [unroll] for (int k = 0; k < StormsAfarMost; k++) left = min(left, StormKeptBy(k, length(xz - _StormAfar[k].xy) / max(_StormAfar[k].z, 1.0)));
+        [loop] for (int k = 0; k < (int)_StormAfarWay.w; k++) left = min(left, StormKeptBy(k, length(xz - _StormAfar[k].xy) / max(_StormAfar[k].z, 1.0)));
     }
     return left;
 }
@@ -96,7 +96,7 @@ float StormMarched(float2 xz)
     float left = 1.0;
     [branch] if (_StormAfarWay.w > 0.0 && _CloudFluff > 0.0)
     {
-        [unroll] for (int k = 0; k < StormsAfarMost; k++) left = min(left, 1.0 - _StormAfar[k].w * smoothstep(AfarMarchGoes, AfarMarchGone, length(_StormAfar[k].xy - _WorldSpaceCameraPos.xz))
+        [loop] for (int k = 0; k < (int)_StormAfarWay.w; k++) left = min(left, 1.0 - _StormAfar[k].w * smoothstep(AfarMarchGoes, AfarMarchGone, length(_StormAfar[k].xy - _WorldSpaceCameraPos.xz))
             * (1.0 - smoothstep(_StormAfar[k].z * AfarClearsFrom, _StormAfar[k].z * AfarClearsTo, length(xz - _StormAfar[k].xy))));
     }
     return left;
