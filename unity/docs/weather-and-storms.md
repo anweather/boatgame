@@ -168,6 +168,22 @@ higher one, so no other setting moves).
   one). `WeatherKindTests` makes one in the tests alone and checks it reaches
   `pace.json`, the command line, the save and `measure/weather/weather.mjs`.
 
+## Ordinary storms over home (`StormsAtHome`, #1706, `-storms-at-home`)
+
+- Off by default (`stormsAtHome` 0; the switch with no number is 1; on the list `-all-new` turns on). It is a setting of the pace: the host's is
+  everybody's and a save keeps it. Off, the weather is bit for bit as before (`RuiningStormTests`' prints).
+- **Which fronts:** `Until` reads the lows alone (`WeatherCells.Pressures`) from the world's start in steps of four minutes and notes each front as it
+  crosses the village. In order, a front is taken that is deep enough (`LeastDepth`), at least `Apart` (5.5 h) after the last storm and `FirstAfter`
+  (75 min) into the world; of a low's two fronts the cold one. The list is kept by seed and pace and grows as it is asked further. No number is drawn for it.
+- **When:** in the evening nearest the front's own hour (`EveningFrom` to `EveningTo`), at most ten minutes of play off it, so the gong goes in the morning
+  and the boats go back at first light.
+- **What:** one ordinary disc (`WeatherCells.Systems.home`), size 0.4 to 0.6, at 13 m/s down the steering way, six to eight minutes over the village,
+  read by `Storms.Add`, `StormAt`, `Flashing` and `Raising` (its swell, `Raised.atHome`). Seconds before the gust: wisps 1,200, high veil 1,050, swell 900,
+  birds in 720 (`BirdsIn`), the gong 604, grey veil 600, towers 420.
+- **The great storm:** begin it with `RuiningStorm.BeginAfterAny`, which waits for an ordinary one on its way to pass and be mended; from its day on no ordinary one comes.
+- `-storm-in` moves the weather's start, and with it the evening an ordinary one breaks in: use the Debug page's rows "An ordinary storm: ...", which move the clock.
+- The counts: `dotnet run -c Release --project core/Experiments/E1706 count 1 20 20`, and `sea 1 8`. The study: `docs/design/studies/1706-storms-at-home/README.md`.
+
 ## The land and sea breezes (`LandAndSeaBreeze`, B61)
 
 - Each island's own wind, by the hour: off it from 21 h to 11 h (strongest at

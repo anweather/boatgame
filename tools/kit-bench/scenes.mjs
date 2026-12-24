@@ -8,7 +8,7 @@ import { tools } from '../sky-bench/bench.mjs';
 import { meshesBuilt } from './bench.mjs';
 
 const usage = 'usage: node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540] [--fine 1] [--thin] [--trodden]';
-const own = ['name', 'light', 'lights', 'key', 'eye', 'at', 'figures', 'at-once', 'title'];
+const own = ['name', 'seconds', 'light', 'lights', 'key', 'eye', 'at', 'figures', 'at-once', 'title'];
 
 export function shotsOf(set, only) {
   const words = (o) => Object.entries(o).filter(([k, v]) => !own.includes(k) && v !== undefined && v !== false).flatMap(([k, v]) => [`--${k}`, ...(v === true ? [] : [String(v)])]);

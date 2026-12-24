@@ -623,6 +623,9 @@ and the sailing word follows once in brackets.
 : The home village's state by the seconds to the next storm (`HomeStorm`). It is made of deeds (`HomeStormDeeds`), each one person's, at a place, for so
   many seconds before the first gust, and undone after. The storm sail is the great sail in broad bands of black and white let down over the flame tree: up, come home; down, it is too late.
   Fronds and trunks are the palm fronds and banana trunks laid on the roofs to hold them. A boat is high and dry where the storm's sea does not come.
+**An ordinary storm at home** (#1706, `-storms-at-home`) and its **company**
+: One of the storms that come over the home waters every few evenings, each with a front the weather sends (`StormsAtHome`), as against the
+  great storm of the story. Its company is the three who sit it out in the sail house, with room for the crew (`HomeStormFolk.SailHouse`).
 **The village's weather** (`-village-weather`), its **sky**, a **shower**'s **first drops**, the **fog watch**, the **lid** and a **lent hand**
 : A village's people living their own day's weather (`VillageDay`). Its sky (`VillageSky`) is the day's showers and fogs read ahead from the
   seed, the same on every machine. At the first drops people look up; by the time it rains in earnest they go under a roof (`VillageRain`). The

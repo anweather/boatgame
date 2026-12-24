@@ -140,6 +140,8 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   `l.storm` is 0 in the eye, so ask `Holds`, not the storm, whether it is still here. `core/Tests.Sky/StormShapeTests.cs`.
   Calms and fogs are planned `Without` it, so none moves as it begins; it blows them away. What it leaves: `../IslandMaker/City/HomeVillage/HomeVillageRuin`.
   `core/Tests.Sky/RuiningStormTests.cs`; `../../../../../docs/design/studies/ruining-storm/README.md`.
+- **Ordinary storms over home (#1706, `-storms-at-home`, off):** `StormsAtHome`, a disc of its own (`WeatherCells.Systems.home`) that comes with every few evenings'
+  front; begin the great storm by `RuiningStorm.BeginAfterAny`, never `Begin`, in play. `core/Tests.Sky/StormsAtHomeTests.cs`; `../../../../docs/weather-and-storms.md`.
 - **Kept off a reload:** `Sky`'s byte and pixel arrays are `NonSerialized`, since a reload of the scripts would bring
   them back empty; they are made again.
 - **Doc:** `../../../../docs/weather-and-storms.md`, `../../../../docs/sky-and-light.md`.

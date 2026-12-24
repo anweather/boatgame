@@ -97,7 +97,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
 
     static PaceSettings TheSignsBegin()
     {
-        var pace = StormOverHome.Timed(RuiningStorm.Begin(RuiningStorm.Without(Pace.Settings), GameClock.World), RuiningStorm.Village(Islands.Instance.seed));
+        var pace = StormOverHome.Timed(RuiningStorm.BeginAfterAny(Islands.Instance.seed, RuiningStorm.Without(Pace.Settings), GameClock.World), RuiningStorm.Village(Islands.Instance.seed));
         Instance?.Again();
         Pace.Use(pace);
         return pace;

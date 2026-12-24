@@ -111,7 +111,7 @@ public sealed class FolkLaid
     {
         var crowd = HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan);
         float secondsAnHour = (float)(crowd.folk.settings.daySeconds / 24.0), t = hour * secondsAnHour;
-        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3, null, storm.Any ? new HomeStormDue(t - storm.since, storm.lasts, true) : null);
+        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3, null, storm.Any ? new HomeStormDue(t - storm.since, storm.lasts, true, false, System.Environment.GetEnvironmentVariable("BENCH_COMPANY") != null) : null);
         if (weather == null) return alive;
         float since = ShowerFor(weather);
         var sky = weather == "fog" ? new VillageSky().WithFog(0f, 24f * secondsAnHour) : float.IsNaN(since) ? new VillageSky() : VillageSky.Shower((t - since - 25f, t - since, t - since + ShowerLasts));

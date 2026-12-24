@@ -1,4 +1,4 @@
-// Ordinary storms over home (#1706), counted: `fronts <from> <to> <evenings>` lists the cold fronts that cross the home village on each seed.
+// Ordinary storms over home (#1706), counted: `fronts <from> <to> <evenings>` lists the fronts that cross the home village on each seed; `count <from> <to> <evenings>` the storms chosen of them (StormsAtHome), when the first, how far apart, how long; `sea <from> <to>` what a boat off home can do about one (AtSea).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -12,6 +12,7 @@ public static class E1706Program
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         int from = int.Parse(args[1]), to = int.Parse(args[2]);
+        if (args[0] == "sea") return AtSea.Say(from, to);
         double hours = double.Parse(args[3]) * 3.0;
         if (args[0] == "count") return Count(from, to, double.Parse(args[3]));
         var said = new string[to - from + 1];

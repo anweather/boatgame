@@ -2,10 +2,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// An ordinary storm over home in the sailing world (#1706, -storms-at-home; off, nothing here is made): on the machine that decides, what a crew left lying low on home's beach is taken by the sea at the storm's height and laid down again along the shore (StormTakes), once a storm; and whether anything lies there now, for the villagers who warn of it (StormSays, LiesLow). Everything else of the storm is the weather's own (StormsAtHome) and the village's own day (HomeStormFolk).
+// An ordinary storm over home in the sailing world (#1706, -storms-at-home; off, nothing here is made): on the machine that decides, what a crew left lying low on home's beach is taken by the sea at the storm's height and laid down again along the shore (StormTakes), once a storm; and whether anything lies there now, for the villagers who warn of it (StormSays, LiesLow). The Debug page's rows move the clock on to the next one's first wisps, its gong or its first gust. Everything else of the storm is the weather's own (StormsAtHome) and the village's own day (HomeStormFolk).
 public sealed class StormAtHomeInPlay : MonoBehaviour
 {
-    public const float LooksEvery = 2f, LooksBack = 60f;
+    public const int HourRow = 416;
+    public const float LooksEvery = 2f, LooksBack = 60f, JustBefore = 20f;
 
     public static bool LiesLow { get; private set; }
 
@@ -18,6 +19,24 @@ public sealed class StormAtHomeInPlay : MonoBehaviour
         LiesLow = false;
         if (Islands.Instance == null || !StormsAtHome.Comes(Pace.Settings)) return;
         DontDestroyOnLoad(new GameObject("Ordinary storms over home").AddComponent<StormAtHomeInPlay>().gameObject);
+        MenuRows.Place(HourRow, false, add =>
+        {
+            add("An ordinary storm: its first wisps", () => To(StormsAtHome.CirrusLead));
+            add("An ordinary storm: the gong", () => To(HomeStorm.WordAt));
+            add("An ordinary storm: it strikes", () => To(0f));
+        });
+    }
+
+    static void To(float lead)
+    {
+        var pace = Pace.Settings;
+        double clock = Storms.Clock(pace.Weather(GameClock.World), pace) + lead + JustBefore;
+        foreach (var f in StormsAtHome.Until(Islands.Instance.seed, pace, clock + 20.0 * StormsAtHome.Apart))
+            if (f.overheadAt > clock)
+            {
+                GameClock.MoveWorldTo(StormsAtHome.WorldOf(f.overheadAt - lead - JustBefore, pace));
+                return;
+            }
     }
 
     void Update()
