@@ -39,6 +39,7 @@
     <Compile Include="$(Game)World/StandIns.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/KeptGround.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/KeptDoors.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/KeepSoon.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ClimbLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/GameDay.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Warmth.cs" Link="Game/%(Filename)%(Extension)" />
@@ -906,6 +907,11 @@
     <Compile Include="$(Game)Save/UpdateLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/StartNotice.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/SaveCompare.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Save/KeepingTime.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Save/KeptSaves.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Save/KeptWriting.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Save/RunMark.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Save/CrewToCome.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/TestKit/WeatherTables.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/TestKit/StormPasses.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/SceneIds.cs" Link="Game/%(Filename)%(Extension)" />

@@ -411,6 +411,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/FreakWaveSavedTests.cs" Project="integration.save" Why="a freak wave coming is written by the save and settled after a load by the chance book (save, world)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/OldSavesOnTheGrownHomeTests.cs" Project="integration.save" Why="an old save lifted onto the grown home island (save, landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/OldRaftTests.cs" Project="integration.save" Why="a save of 0.0.13 loaded where the islands stand now (save, landplan)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/KeptOldSaveTests.cs" Project="integration.save" Why="a save of 0.0.13 kept beside and gone on from (save), its chart and its island as they are read (chart, landplan)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/KeptCostTests.cs" Project="integration.save" Why="what a save of a grown world costs, with its asks (asks), its chart (chart) and its patches (patches)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Air/AirTests.cs" Project="air" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Air/AirLooksTests.cs" Project="air" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Materials/SwatchTests.cs" Project="materials" />
@@ -898,6 +900,9 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/SaveWordsTests.cs" Project="save" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/SaveFieldsTests.cs" Project="save" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/SaveCompareTests.cs" Project="save" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/KeepsItselfTests.cs" Project="save" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/KeptSavesTests.cs" Project="save" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/RunMarkTests.cs" Project="save" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/SchoolingTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/SharkTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/BirdsMurmurTests.cs" Project="life" />

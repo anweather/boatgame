@@ -100,6 +100,7 @@ public static class CommandLine
         new("-evening-light", "world", "on (D65); -not evening-light: the land's light late in the day as before (a number after it: the strength)"),
         new("-far-sights", "far", "on (D66); -not far-sights: no smoke over a far village, city or smoking cone, no birds over a far bird mountain"),
         new("-fish-flick", "life", "off", "#1156"),
+        new("-keeps-itself", "menu", "on (D66); -not keeps-itself: the game is saved only by Save and as one leaves, and a start after a crash says nothing"),
         new("-left-safe", "boats", "on (D66); -not left-safe: a raft lost off an island is lost"),
         new("-pulled-up", "boats", "on (D66); -not pulled-up: a raft on the sand is held by nothing and cannot be heaved"),
         new("-raft-made", "boats", "on (D66); -not raft-made: the raft as she leaves the wreck"),

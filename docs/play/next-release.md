@@ -70,7 +70,8 @@ You wake on your back on a small island, with a crab looking at you and a thread
 
 *Together, saves and the menu*
 - Many fixes for playing together: joining late, leaving, handing a boat over, rafts lashed together.
-- The game goes on from your last save when you start it, and saves when you leave. **New game** is in the menu. To see the new beginning, choose it.
+- The game keeps itself every few minutes, beside your own save and never over it, so a crash costs minutes and not the evening.
+- It goes on from the newest save when you start it, and saves when you leave. **Load** in the menu says what there is, and **New game** is there too. To see the new beginning, choose it.
 - An old save comes along. If you had saved on the forest island, you, your raft and your things have moved with it. The save from your old version is kept beside the new one.
 - Installed with its own setup, the game now updates itself.
 
@@ -106,10 +107,10 @@ You wake on your back on a small island, with a crab looking at you and a thread
 
 **Together**
 - **Esc**, then Play together. **Host online** gives a join code; a friend opens the same page, types it and presses **Join**. You both need this version, and both are told if one of you does not have it. Windows may ask the host about the network: allow it.
-- In a session the save is the host's.
+- In a session the save is the host's, and the host's game keeps itself too. If it stops, the host starts again, hosts again, and each of you finds your place as you join.
 - Voices carry as far as a voice does (online only). M mutes you. The speaking horn on each boat, held in a hand, carries much further.
 
-**When something looks wrong,** press **F10**. It saves a picture and a line about where you were, in `%USERPROFILE%\AppData\LocalLow\anweather\Boat\notes`. Send us that folder.
+**When something looks wrong,** press **F10**. It saves a picture and a line about where you were, in `%USERPROFILE%\AppData\LocalLow\anweather\Boat\notes`. Send us that folder. If Boat ever stops by itself, the next start says so in the menu and puts that run's log in the same folder; nothing is sent unless you send it.
 
 Everything here is a first pass, and much of it has not been played by a person yet. The first crossing takes about six minutes; F7 skips it.
 <!-- /both -->

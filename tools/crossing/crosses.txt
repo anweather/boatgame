@@ -567,9 +567,11 @@ Play/TownStride.cs
 Play/TwoHandsOn.cs
 Play/ViewClear.cs
 Play/Voyage.cs
+Save/CrewToCome.cs
 Save/FlaxPull.cs
 Save/ISaveFormat.cs
 Save/ISaveStore.cs
+Save/KeepingTime.cs
 Save/LooseSaved.cs
 Save/MemorySaveStore.cs
 Sea/SeaCliffs.cs
@@ -684,6 +686,7 @@ World/IceBody.cs
 World/IceKeeps.cs
 World/IceSaved.cs
 World/IslandsSent.cs
+World/KeepSoon.cs
 World/KeptDoors.cs
 World/KeptGround.cs
 World/LadderPace.cs
