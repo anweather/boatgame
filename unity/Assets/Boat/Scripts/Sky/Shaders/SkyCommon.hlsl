@@ -1089,7 +1089,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     float castSeen = 0.0, castTill = -1.0, floorKept = 0.0, stormSeen = 0.0;
     float3 roundFrom = 0.0, roundTo = 0.0, lightLast = 0.0, rimLast = 0.0;
     bool lit = false;
-    LandAlongRay(d, camera);
+    float2 landAlong = LandAlongRay(d, camera);
     CastKnown = _CloudFluff > 0.0;
     BodiesMarched = AnyBodyMarched();
     bool highSun = _CloudFluff >= 1.0 && stands >= 0.7 && max(max(_CloudGold.x, _Afterglow.x), max(rim, Silver)) <= 0.0;
@@ -1119,7 +1119,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
         ds = inFarBand ? farStride : StepAt(t, scale);
         float stride = StrideAt(ds, inFarBand, empty, jitter, i);
         float3 p = AlongRay(o, d, camera, t);
-        LandAlongAt(t);
+        LandAlongAt(t, landAlong);
         ClearAir air = OverHead(p);
         bool plain = PlainHere;
         HeapsClear = false;
@@ -1141,7 +1141,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 if (i >= 219 || t > stop || (!inFarBand && t > FarBandFrom && end > FarBandFrom)) break;
                 ds = inFarBand ? farStride : StepAt(t, scale);
                 stride = StrideAt(ds, inFarBand, empty, jitter, i + 1);
-                LandAlongAt(t);
+                LandAlongAt(t, landAlong);
                 if (!StillClear(AlongRay(o, d, camera, t), air) || (CastKnown && air.asked && t > castTill)) break;
                 i++;
             }
@@ -1436,7 +1436,7 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
     float2 slant = fall.xz / -fall.y;
     float ds = upto / steps;
     float t = ds * jitter;
-    LandAlongRay(d, camera);
+    float2 landAlong = LandAlongRay(d, camera);
     float transmit = 1.0;
     float meltsByDay = AfarDay(sun) * saturate(_CloudFluff);
     float3 light = 0.0;
@@ -1450,7 +1450,7 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
             continue;
         }
         float3 p = camera + d * t;
-        LandAlongAt(t);
+        LandAlongAt(t, landAlong);
         float rain = 0.0, shaft = 0.0, sheetAbove = 0.0, marched = 0.0;
         float4 rainAbove = 0.0;
         CeilingsAt(p.xz);

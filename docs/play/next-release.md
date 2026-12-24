@@ -139,3 +139,27 @@ You wake on your back on a small island, with a crab looking at you and a thread
 
 Everything here is a first pass, and much of it has not been played by a person yet. The first crossing takes some four minutes under sail; F7 skips it.
 <!-- /both -->
+
+## The next update after 0.0.14: the evening's round of 24 December
+
+For the user: this goes out with the update after 0.0.14, not with it. Nothing here was seen in Unity before it was written.
+
+*Together*
+- Whoever is there decides. When only a friend is at a far quay, the singer there sings to them, the finished ship goes down the slip at their raised hand, and the village goes ashore where they are.
+- Any of you can pay the shipwright: lay coins on the bench with an empty hand, or hold out an open palm. Everybody sees the coins lie. If you all walk away, they go back to whose they were.
+- A friend who joins again looks as they did last time.
+- The game says that your microphone will open before it opens, and you can mute it first. A small shell low in the left corner is open while your friends hear you and shut while they do not.
+- F6 to F9 work for the host even while a friend is sailing the raft.
+
+*The Evening Door*
+- It looks as high as it is. Birds wheel before the cliffs, thin falls blow away in the wind, spray lies along the foot, and blocks as big as houses stand in the shallows.
+- No stone hangs in the air on any island: what has nothing under it has fallen.
+
+*Smoother*
+- Clouds, storms, foam, the first beach and the woods cost the graphics card less, and look as they did.
+- In the menu, and on a laptop's battery, the game draws sixty pictures a second at most. Settings has a line for it.
+
+*Small things*
+- The keys in the menu are named by the letters of your own keyboard.
+- If an evening does not come back whole, the menu says so, nothing is saved over it, and Load may be tried again.
+- If two copies of the game are open at once, the second says so.
