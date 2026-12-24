@@ -26,7 +26,7 @@ export class Heard {
       this.dry.connect(g).connect(v).connect(this.dull);
       return Object.assign(g, { ear: room.ear });
     });
-    this.noise = this.brown(6);
+    this.noise = this.brown(23);
     this.places = Places.map((p) => {
       const pan = c.createPanner(), g = this.runs(p.kind);
       Object.assign(pan, { panningModel: 'equalpower', distanceModel: 'linear', refDistance: p.near, maxDistance: p.far, rolloffFactor: 1 });
