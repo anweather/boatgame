@@ -17,7 +17,20 @@ function fewer(all, most) {
     if (to === undefined) continue;
     for (const v of lists[l]) lists[to].push(v);
     lists[l].length = 0;
+    lists.seen[to] += lists.seen[l];
     left--;
+  }
+}
+
+const asks = (level) => (level.tris ? 1 : 0) + (level.leaf ? 1 : 0);
+
+function smallest(all, most) {
+  const filled = all.flatMap(([k, lists]) => lists.map((list, l) => ({ lists, l, draws: asks(k.levels[l]), seen: lists.seen[l] })).filter((o) => o.lists[o.l].length)).sort((a, b) => a.seen / a.draws - b.seen / b.draws);
+  let left = filled.reduce((n, o) => n + o.draws, 0);
+  for (const { lists, l, draws } of filled) {
+    if (left <= most) return;
+    lists[l] = [];
+    left -= draws;
   }
 }
 
@@ -126,7 +139,7 @@ export class Plants {
     const by = new Map();
     for (const k of this.kinds) {
       if (only && !only(k)) continue;
-      const tall = k.reach * k.most, sparse = tall < 1.6, reaches = k.levels.map((l, i) => l.to * can.flora * share * (i === k.levels.length - 1 && sparse ? 1 : 1)), last = Math.min(reaches.at(-1), can.floraTo * (tall > 3 ? 4 : 1)), own = can.floraFew ? k.as : k, lists = by.get(own) ?? k.levels.map(() => []);
+      const tall = k.reach * k.most, sparse = tall < 1.6, reaches = k.levels.map((l, i) => l.to * can.flora * share * (i === k.levels.length - 1 && sparse ? 1 : 1)), last = Math.min(reaches.at(-1), can.floraTo * (tall > 3 ? 4 : 1)), own = can.floraFew ? k.as : k, lists = by.get(own) ?? Object.assign(k.levels.map(() => []), { seen: k.levels.map(() => 0) });
       by.set(own, lists);
       if (tall > 2.5 && reaches.length > 2) reaches[1] = Math.max(reaches[1], 26);
       for (const c of k.cells) {
@@ -144,10 +157,12 @@ export class Plants {
             grows = Math.min(2.4, 1 / Math.sqrt(kept));
           }
           lists[l].push(i, grows);
+          lists.seen[l] += (tall / Math.max(d, 3)) ** 2;
         }
       }
     }
     fewer([...by], can.floraDraws ?? 1e9);
+    if (can.floraAsks) smallest([...by], can.floraAsks);
     const out = [...by].flatMap(([k, lists]) => lists.flatMap((list, l) => (list.length ? [{ k, level: k.levels[l], list }] : [])));
     for (const { level, list } of out) {
       triangles += (level.whole * list.length) / 2;
@@ -160,7 +175,7 @@ export class Plants {
 export class Flora {
   constructor(gl, town, can) {
     const p = (this.plants = town.flora);
-    Object.assign(this, { gl, can, few: town.facts.life && !can.floraFew ? AmongPeople : 1, s: linked(gl, program(gl, shaders.flora)), shade: linked(gl, program(gl, shaders.floraShade)), buffers: [gl.createBuffer(), gl.createBuffer()], sets: {}, glows: town.facts.flora.glows ?? {}, through: town.facts.flora.through ?? {} });
+    Object.assign(this, { gl, can, few: town.facts.life ? AmongPeople : 1, s: linked(gl, program(gl, shaders.flora)), shade: linked(gl, program(gl, shaders.floraShade)), buffers: [gl.createBuffer(), gl.createBuffer()], sets: {}, glows: town.facts.flora.glows ?? {}, through: town.facts.flora.through ?? {} });
     gl.bindVertexArray(null);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[0]);
     gl.bufferData(gl.ARRAY_BUFFER, p.corners, gl.STATIC_DRAW);

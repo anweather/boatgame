@@ -1,5 +1,5 @@
 // The leaves with a drawn edge, by the game's own sums (Look/Shaders/CutLeaf, Sway and World/Shaders/LeafLight, turned by hlsl.mjs into leafshaders.js): each plant that has them stands where flora.js picked it, its sprays cut from one of a few sheets (page/leaves-<n>.webp, or the place's own leaves.webp), moved in the wind and lit as the game does. A sheet comes after the first step; until then a plant stands with its stems alone, and its leaves come in with it.
-import { linked, program, told } from './gl.js';
+import { readied, program, told } from './gl.js';
 import { shared } from './shaders.js';
 import * as paint from './leafshaders.js';
 
@@ -192,7 +192,7 @@ const deg = (d) => Math.sin((d * Math.PI) / 180);
 
 export class Leaves {
   constructor(gl, kept, buffers, small) {
-    Object.assign(this, { gl, kept, small, buffers: [gl.createBuffer(), gl.createBuffer()], sheets: {}, whole: linked(gl, program(gl, drawn(false))), palm: linked(gl, program(gl, drawn(true))), shade: linked(gl, program(gl, cast)), samples: gl.getParameter(gl.SAMPLES) > 1 ? 1 : 0, vaos: {} });
+    Object.assign(this, { gl, kept, small, buffers: [gl.createBuffer(), gl.createBuffer()], sheets: {}, making: { whole: program(gl, drawn(false)), palm: program(gl, drawn(true)), shade: program(gl, cast) }, samples: gl.getParameter(gl.SAMPLES) > 1 ? 1 : 0, vaos: {} });
     gl.bindVertexArray(null);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[0]);
     gl.bufferData(gl.ARRAY_BUFFER, kept.corners, gl.STATIC_DRAW);
@@ -201,11 +201,20 @@ export class Leaves {
     this.bytes = kept.corners.length + kept.tris.byteLength;
   }
 
+  async readies() {
+    for (const [name, p] of Object.entries(this.making)) {
+      while (!this.away && !(this[name] = readied(this.gl, p))) await new Promise((r) => setTimeout(r, 30));
+      if (this.away) return;
+    }
+  }
+
   async comes(folder) {
+    const ready = this.readies();
     await Promise.all([...this.kept.sheets].map(async (n) => {
       const r = await fetch(n === Own ? `${folder}/leaves.webp` : `leaves-${n}.webp`);
       if (!r.ok) throw new Error(`the leaves did not come: ${r.status}`);
       const picture = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', ...(this.small ? { resizeWidth: 1024, resizeHeight: 512, resizeQuality: 'high' } : {}) });
+      await ready;
       if (!this.away) this.sheet(n, picture);
     }));
   }
@@ -228,7 +237,7 @@ export class Leaves {
     for (const b of this.buffers) gl.deleteBuffer(b);
     for (const s of Object.values(this.sheets)) gl.deleteTexture(s.picture);
     for (const v of Object.values(this.vaos)) gl.deleteVertexArray(v);
-    for (const s of [this.whole, this.palm, this.shade]) gl.deleteProgram(s.p);
+    for (const p of Object.values(this.making)) gl.deleteProgram(p);
   }
 
   said(clock, sun) {

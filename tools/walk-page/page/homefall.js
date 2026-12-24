@@ -1,5 +1,5 @@
 // Home's waterfall as the game makes it (HomeFallShape, told by Hill/Fell.cs) and draws it (GorgeFalls, GorgeWater and FallsMist under _HOME_FALL, FallRock, turned by hlsl.mjs into homefallshaders.js): the water broken on its ledges, its pool behind the boulders, the stream in its bed, the stepping stones, the wet rock and the spray. What a place shows of it is `fell` in places.json. The rock and the stones hold a body up, and the pool is to swim in.
-import { linked, program, told, within } from './gl.js';
+import { readied, program, told, within } from './gl.js';
 import { shared } from './shaders.js';
 import * as paint from './homefallshaders.js';
 
@@ -192,7 +192,7 @@ export class HomeFall {
     Object.assign(this, { gl, said, small, buffers: [], laid: {}, programs: {} });
     for (const [n, p] of Object.entries(pieces)) this.laid[n] = this.piece(p);
     const makes = { wall: () => rock(false), bed: () => rock(true), stream: () => stream, sheet: () => sheet, mist: () => spray };
-    for (const [n, make] of Object.entries(makes)) if (this.laid[n] || (n === 'wall' && (this.laid.wallfar || this.laid.steps))) this.programs[n] = linked(gl, program(gl, make()));
+    for (const [n, make] of Object.entries(makes)) if (this.laid[n] || (n === 'wall' && (this.laid.wallfar || this.laid.steps))) this.programs[n] = program(gl, make());
     this.own = { _FallFlow: Flow, _SeaWind: Wind, _FallsFoot: [said.foot[0], said.foot[2], 0, said.foot[1]] };
   }
 
@@ -218,12 +218,15 @@ export class HomeFall {
   gone() {
     for (const b of this.buffers) this.gl.deleteBuffer(b);
     for (const p of Object.values(this.laid)) this.gl.deleteVertexArray(p.vao);
-    for (const s of Object.values(this.programs)) this.gl.deleteProgram(s.p);
+    for (const s of Object.values(this.programs)) this.gl.deleteProgram(s.p ?? s);
   }
 
   shows(name, by, all, counted, more = {}) {
-    const { gl } = this, p = this.laid[name], s = this.programs[by];
+    const { gl } = this, p = this.laid[name];
     if (!p || !within(all.seen, p.lo, p.hi)) return;
+    const s = this.programs[by].at ? this.programs[by] : readied(gl, this.programs[by]);
+    if (!s) return;
+    this.programs[by] = s;
     gl.useProgram(s.p);
     told(gl, s, { ...all, ...this.own, ...more, clock: all.clock % 4096 });
     gl.bindVertexArray(p.vao);

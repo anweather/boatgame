@@ -30,6 +30,11 @@ export function linked(gl, p) {
   return { p, at };
 }
 
+export function readied(gl, p) {
+  const more = gl.getExtension('KHR_parallel_shader_compile');
+  return p.at || (more && !gl.getProgramParameter(p, more.COMPLETION_STATUS_KHR)) ? null : linked(gl, p);
+}
+
 export function told(gl, made, values) {
   for (const name in values) {
     const u = made.at[name], v = values[name];
