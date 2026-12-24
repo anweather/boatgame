@@ -106,6 +106,7 @@ export async function packet(folder, place) {
     const made = hourOf({ ...views.lights[own.of], ...own }, usual);
     return { ...made, at: own.at, folk: 'dusk', indoors: made.indoors ?? indoorsBy.dusk };
   });
+  if (place.smokes) facts.smokes = facts.smokes.map(([x, y, z]) => [x, y, z, ...place.smokes]);
   if (place.lanterns === false) facts.shines = facts.shines.filter((s) => s[7] !== 1);
   if (!place.balls) facts.shines = facts.shines.filter((s) => s[7] !== 2);
   facts.lookNames = facts.looks.map((l) => l.name);

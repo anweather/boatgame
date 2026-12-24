@@ -40,7 +40,7 @@ public readonly struct WaySpot
 
 public static class WayUpLine
 {
-    public const float Every = 1f, HeadRoom = 3.1f;
+    public const float Every = 1f, HeadRoom = 3.1f, Rests = 17f;
 
     public static readonly WayNode[] Nodes =
     {
@@ -59,6 +59,7 @@ public static class WayUpLine
     static WaySpot[] Laid()
     {
         var at = new List<(Vector3 p, float left, float right, WayStage stage)>();
+        float run = 0f;
         for (int i = 1; i < Nodes.Length; i++)
         {
             Vector3 a = Nodes[Mathf.Max(0, i - 2)].at, b = Nodes[i - 1].at, c = Nodes[i].at, d = Nodes[Mathf.Min(Nodes.Length - 1, i + 1)].at;
@@ -67,6 +68,10 @@ public static class WayUpLine
             {
                 float t = k / (float)n;
                 var p = Curved(a, b, c, d, t);
+                run += (c - b).magnitude / n;
+                float wild = Nodes[i - 1].stage switch { WayStage.Harbour => 0f, WayStage.Stream => 0.9f, WayStage.Grey => 0.35f, _ => 1.1f }, eases = Mathf.Min(1f, Mathf.Min(i + t - 5f, Nodes.Length - i - t) / 2f);
+                var flat_ = new Vector3(c.z - b.z, 0f, b.x - c.x).normalized;
+                if (eases > 0f) p += flat_ * (wild * eases * (PeakRock.Noise(run / 11f, 0f, 0f, 191) + 0.5f * PeakRock.Noise(run / 4.7f, 0f, 0f, 192))) + Vector3.up * (0.82f * eases * Rests / (2f * Mathf.PI) * (c.y - b.y) / (c - b).magnitude * Mathf.Sin(2f * Mathf.PI * run / Rests));
                 at.Add((p, Mathf.Lerp(Nodes[i - 1].left, Nodes[i].left, t), Mathf.Lerp(Nodes[i - 1].right, Nodes[i].right, t), Nodes[i - 1].stage));
             }
         }

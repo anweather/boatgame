@@ -52,5 +52,5 @@ public static class WayUp
         yield return (new[] { mouth, new Vector3(mouth.x + 3f, mouth.y - 3.4f, mouth.z - 6f), new Vector3(104f, 7.4f, 74.2f), new Vector3(114.6f, 5.6f, 73f), new Vector3(117f, 2.2f, 63f), new Vector3(121.4f, 1.86f, 56f), new Vector3(122f, 1.82f, 41f), new Vector3(122.2f, 0f, 40f) }, 0.7f);
     }
 
-    public static readonly Vector3 Town = new(1218f, 548f, 846f);
+    public static readonly Vector3 Town = new(1168f, 520f, 770f);
 }

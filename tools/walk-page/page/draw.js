@@ -82,7 +82,7 @@ export class Drawn {
     this.town = town;
     this.own = [];
     const painted = [...f.looks, [0.42, 0.075, 0.03, 0.45, 0, 0], [0.7, 0.42, 0.12, 0.4, 0, 0], [0.01, 0.01, 0.01, 0.6, 0, 0]], Wide = f.paint ? 5 : 3, each = Wide * 4, data = new Float32Array(painted.length * each);
-    painted.forEach((l, i) => data.set([l[0], l[1], l[2], l[3], l[4], l[5], 0, 0, ...(f.nightly?.[i] ?? l.slice(0, 3)), /^(rock|stone)/.test(f.lookNames[i] ?? '') ? 1 : 0], i * each));
+    painted.forEach((l, i) => data.set([l[0], l[1], l[2], l[3], l[4], l[5], 0, 0, ...(f.nightly?.[i] ?? l.slice(0, 3)), (f.peak?.way ? /^(rock|stone)|drystone|rubble|cliff(bare|deep)|slate/ : /^(rock|stone)/).test(f.lookNames[i] ?? '') ? 1 : 0], i * each));
     for (const { look, painting, much = 0 } of f.paint?.looks ?? []) {
       const { x, y, wide, deep, mean } = f.paint.paintings[painting], own = painted[look];
       data.set([x / f.paint.wide, y / f.paint.deep, wide / f.paint.wide, deep / f.paint.deep, ...mean.map((m, c) => own[c] / Math.max(m, 1e-4)), much], look * each + 12);
@@ -706,7 +706,7 @@ export class Drawn {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     all.seen = cam.seen;
     this.stood(all, cam.seen, eye, h, 0);
-    this.gorge?.draw(all, eye, cam.seen, this.counted, this.tight);
+    this.gorge?.draw(all, eye, cam.seen, this.counted, this.tight, this.peak);
     this.flora?.draw(all, this.counted);
     this.snails?.draw(all, eye, cam.seen, shared, Math.min(0.1, Math.max(0, clock - (this.clockWas ?? clock))), this.counted);
     this.clockWas = clock;
@@ -783,7 +783,7 @@ export class Drawn {
     for (const w of this.town.wide) {
       const far = away(w, eye);
       w.far = w.made?.[2] && (rough || w.off || !w.cells.every((c) => c.made?.[1] || c.made?.[0]));
-      if (w.far && far < (rough ? 170 : 1e9) && within(seen, w.lo, w.hi)) list.push([far, w.made[2]]);
+      if (w.far && far < (rough ? 170 : 1e9) && within(seen, w.lo, w.hi) && !this.peak?.hides?.(w.lo, w.hi, eye)) list.push([far, w.made[2]]);
     }
     if (rough) {
       list.sort((a, b) => a[0] - b[0]);
@@ -796,7 +796,7 @@ export class Drawn {
         if (m) list.push([0, { ...m, from: m.from.map((v, i) => v + from[i]) }]);
         continue;
       }
-      if (!within(seen, c.lo, c.hi)) continue;
+      if (!within(seen, c.lo, c.hi) || this.peak?.hides?.(c.lo, c.hi, eye)) continue;
       const far = away(c, eye);
       if (c.hour || c.moves ? false : c.wide.far) continue;
       const m = c.made?.[Math.max(least, c.near ? 0 : 1)] ?? c.made?.[1] ?? c.made?.[0];

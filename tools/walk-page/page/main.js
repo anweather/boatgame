@@ -151,6 +151,8 @@ async function enter(place, from = null, skips = false) {
     $('hour').max = state.nights ? 1.5 : 1;
     $('hour').value = slid(state.t);
     state.joins = joined(place);
+    $('day-row').style.display = town.facts.peak?.way ? '' : 'none';
+    if (town.facts.peak?.way) daySaid();
     state.walking = true;
     state.ready = performance.now() - began;
     state.bytes = place.bytes;
@@ -360,6 +362,7 @@ function lives(dt, eye, stood, others) {
   state.stoodAt = stood;
   life.sees = (at) => !drawn.seen || within(drawn.seen, [at[0] - 1, at[1], at[2] - 1], [at[0] + 1, at[1] + 2, at[2] + 1]);
   life.gone = state.gone;
+  if (!state.held) drawn.peak?.meets?.(life, stood, clock);
   life.hour(state.t > 0.7 && !voyage?.morning?.light ? 'dusk' : 'noon', eye, clock, voyage?.morning?.light ? 0.4 : state.t);
   return life.step(dt, clock, eye, [me, ...others.map((f) => ({ at: f.at, vel: f.vel ?? [0, 0, 0] }))], drawn.can.folkTo);
 }
@@ -653,6 +656,11 @@ $('hour').addEventListener('input', (e) => {
   if (state.evening) return state.evening.turned(state.want, Date.now() / 1000);
   state.hourTurn++;
   kept('hour', e.target.value);
+});
+const daySaid = () => ($('day').textContent = `Another day: ${drawn.peak.dayIs}`);
+$('day').addEventListener('click', () => {
+  drawn.peak.day++;
+  daySaid();
 });
 $('sits').addEventListener('click', sitsDown);
 $('been').addEventListener('click', skipsTheMorning);

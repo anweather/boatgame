@@ -87,7 +87,7 @@ flat in float kind_;
 flat in vec3 look_;
 out vec4 colour;
 ${high ? 'uniform float cloudTop;\nuniform vec3 cloudLit;\n' : ''}${high ? paint.rock.replace(/float sea = [^;]*;/, 'float sea = 0.0;').replace(/float splits = [^;]*;/, 'float splits = 0.0;').replace(/mix\(0\.115, 0\.055, soaked\)/, 'mix(0.115, 0.055, soaked) * (1.0 - 0.8 * smoothstep(0.55, 0.9, n.y))') : paint.rock}
-${high ? Beds : ''}vec3 turfed(vec3 own) {
+${high ? `#ifndef THROUGH\n#define shownThrough(p) 1.0\n#endif\n${Beds}` : ''}vec3 turfed(vec3 own) {
   vec3 n = normalize(normal_);
   float far = length(at_ - eye), fine = noise(at_.xz / 0.09), mid = noise(at_.xz / 0.35), wide = noise(at_.xz / 3.0);
   own = pow(max(own * (1.0 + 0.14 * (wide - 0.5) + 0.16 * (mid - 0.5) + 0.12 * (fine - 0.5) * clamp(1.0 - far / 40.0, 0.0, 1.0)), 0.0), vec3(2.2));
@@ -110,7 +110,7 @@ ${high ? '  float beds = bedded(at_, v.normalWS, look_.b);\n' : ''}  v.kind = lo
   v.damp = damp_;
   v.shares = share_;
   vec3 seen_ = Frag(v, gl_FrontFacing).rgb;
-${high ? '  seen_ = seen_ * beds;\n  seen_ = mix(seen_, cloudLit, smoothstep(cloudTop + 95.0, cloudTop - 20.0, at_.y + 70.0 * (noise(at_.xy / 60.0) + noise(at_.zy / 23.0) - 1.0)));\n' : ''}  colour = toned(seen_);
+${high ? '  seen_ = seen_ * mix(1.0, beds, shownThrough(at_));\n  seen_ = mix(seen_, cloudLit, smoothstep(cloudTop + 95.0, cloudTop - 20.0, at_.y + 70.0 * (noise(at_.xy / 60.0) + noise(at_.zy / 23.0) - 1.0)));\n' : ''}  colour = toned(seen_);
 }`,
 });
 
@@ -492,12 +492,13 @@ export class Gorge {
     gl.bindVertexArray(null);
   }
 
-  draw(all, eye, seen, counted, tight = 1) {
+  draw(all, eye, seen, counted, tight = 1, air = null) {
     const { gl } = this;
     gl.disable(gl.CULL_FACE);
     gl.useProgram(this.rocky.p);
     told(gl, this.rocky, { ...all, ...this.own, ...(all.turf ? { _RockTurf: [...all.turf, 1] } : {}) });
-    this.rocks(this.rocky, this.picks(eye, tight), seen, counted);
+    const near = this.picks(eye, tight);
+    this.rocks(this.rocky, air?.hides ? near.filter(({ c }) => !air.hides(c.lo, c.hi, eye)) : near, seen, counted);
     if (this.wood && Math.hypot(...this.kept.said.bridge.a.map((v, i) => v - eye[i])) < (this.small ? 150 : 420)) {
       gl.useProgram(this.wood.p);
       told(gl, this.wood, { ...all, ...this.own, ...this.pose() });

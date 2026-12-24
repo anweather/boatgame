@@ -166,6 +166,17 @@ export class Clouds {
     return best;
   }
 
+  moonlike(moon) {
+    let best = null;
+    for (let h = 0; h < 24; h += 0.05) {
+      const own = this.at(h), at = own._SunDirection;
+      if ((own._TrueSun ?? at)[1] > -0.2) continue;
+      const off = Math.abs(at[1] - moon[1]);
+      if (!best || off < best.off) best = { off, hour: h, turn: Math.atan2(at[0], at[2]) - Math.atan2(moon[0], moon[2]) };
+    }
+    return best ?? { hour: 0, turn: 0 };
+  }
+
   target(name, wide, deep, kinds, wrap) {
     const gl = this.gl, kept = (this.targets ??= {})[name];
     if (kept?.wide === wide && kept.deep === deep) return kept;

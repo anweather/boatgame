@@ -41,6 +41,7 @@ public static class WayUpWorks
             }
             Put("the basket", WayUpRock.LiftFoot, Basket);
             Steps(Put);
+            Roots(Put);
             Chain(Put);
             Harbour(Put, Again);
             Trees(Again);
@@ -92,20 +93,44 @@ public static class WayUpWorks
             {
                 float t = Mathf.Clamp01((laidTo - a.at.y) / rise), tread = flat * high / rise;
                 int k = Mathf.RoundToInt(laidTo * 50f);
-                float half = WayUpLine.HalfOf(a.stage), wide = half * 2f + 0.14f + 0.18f * U(k, 2, 502), worn = a.stage == WayStage.Stream ? 0.035f : 0.02f;
+                float half = WayUpLine.HalfOf(a.stage), wide = half * 2f + (a.stage == WayStage.Harbour ? 0.1f : -0.35f) + (a.stage == WayStage.Harbour ? 0.15f : 0.75f) * U(k, 2, 502), worn = a.stage == WayStage.Harbour ? 0.03f : 0.075f;
                 var at = Vector3.Lerp(a.at, b.at, t) + a.along * (tread * 0.5f);
                 at.y = laidTo + high * 0.72f + worn * (U(k, 3, 503) - 0.5f);
-                var turn = Quaternion.LookRotation(a.along, Vector3.up) * Quaternion.Euler(1.6f * (U(k, 4, 504) - 0.5f), 4f * (U(k, 5, 505) - 0.5f), 1.8f * (U(k, 6, 506) - 0.5f));
+                var turn = Quaternion.LookRotation(a.along, Vector3.up) * Quaternion.Euler(4f * (U(k, 4, 504) - 0.5f), (a.stage == WayStage.Harbour ? 4f : 13f) * (U(k, 5, 505) - 0.5f), 3.6f * (U(k, 6, 506) - 0.5f));
                 string look = U(k, 7, 507) switch { < 0.5f => Step, < 0.8f => StepDark, _ => StepPale };
-                if (a.stage == WayStage.Stream && U(k, 8, 508) < 0.55f)
+                if (a.stage != WayStage.Harbour && U(k, 8, 508) < (a.stage == WayStage.Stream ? 0.6f : 0.42f))
                 {
                     float cut = wide * (0.38f + 0.24f * U(k, 9, 509));
                     Block(look, at + a.side * (wide * 0.5f - cut * 0.5f) - Vector3.up * 0.2f, new Vector3(cut - 0.02f, 0.4f, tread * 1.24f), turn);
-                    Block(U(k, 10, 510) < 0.5f ? StepDark : Step, at - a.side * (cut * 0.5f) - Vector3.up * 0.21f, new Vector3(wide - cut - 0.02f, 0.4f, tread * 1.2f), turn);
+                    Block(U(k, 10, 510) < 0.5f ? StepDark : Step, at - a.side * (cut * 0.5f) - Vector3.up * 0.21f, new Vector3(wide - cut - 0.02f, 0.4f, tread * 1.2f), turn * Quaternion.Euler(0f, 7f * (U(k, 12, 512) - 0.5f), 3f * (U(k, 13, 513) - 0.5f)));
                 }
-                else Block(look, at - Vector3.up * 0.2f + a.side * (0.08f * (U(k, 11, 511) - 0.5f)), new Vector3(wide, 0.4f, tread * 1.22f), turn);
+                else Block(look, at - Vector3.up * 0.2f + a.side * (0.2f * (U(k, 11, 511) - 0.5f)), new Vector3(wide, 0.4f, tread * 1.22f), turn);
                 laidTo += high;
             }
+        }
+    }
+
+    static void Roots(Action<string, Vector3, Action<Vector3>> put)
+    {
+        var spots = WayUpLine.Spots;
+        for (int i = 2; i < spots.Length - 8; i += 8)
+        {
+            if (spots[i].stage is not (WayStage.Wood or WayStage.Moss) || spots[i + 7].stage is not (WayStage.Wood or WayStage.Moss)) continue;
+            int from = i;
+            put("roots across the way", spots[i + 4].at, _ =>
+            {
+                for (int k = from; k < from + 8; k++)
+                {
+                    var s = spots[k];
+                    float half = WayUpLine.HalfOf(s.stage), slant = 0.7f * (U(k, 1, 591) - 0.5f), thick = 0.075f + 0.05f * U(k, 2, 592);
+                    if (U(k, 3, 593) < 0.62f)
+                    {
+                        Vector3 a = s.at - s.side * (half + 0.75f) + s.along * slant, b = s.at + s.side * (half + 0.6f) - s.along * slant;
+                        g.Tube(new[] { a + Vector3.up * 0.14f, Vector3.Lerp(a, b, 0.3f) + Vector3.up * 0.045f + s.along * 0.1f, Vector3.Lerp(a, b, 0.65f) + Vector3.up * 0.02f - s.along * 0.09f, b - Vector3.up * 0.16f }, t => thick * (1.2f - 0.5f * t), 7, (x, _) => s.stage == WayStage.Moss && x % 3 == 0 ? Moss : OldBark, null, false);
+                    }
+                    else if (U(k, 4, 594) < 0.7f) Block(U(k, 5, 595) < 0.5f ? Step : StepDark, s.at + s.side * (1.1f * (U(k, 6, 596) - 0.5f)) - Vector3.up * 0.1f, new Vector3(0.55f + 0.4f * U(k, 7, 597), 0.26f, 0.42f + 0.25f * U(k, 8, 598)), Quaternion.Euler(4f, 360f * U(k, 9, 599), 3f));
+                }
+            });
         }
     }
 
@@ -143,18 +168,18 @@ public static class WayUpWorks
             var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
             g.Tube(new[] { Vector3.up * y, way * 0.9f + Vector3.up * (y + 0.05f), way * (1.3f + 0.6f * U(k, kind, 521)) + Vector3.up * (y - 0.3f) }, t => 0.05f * (1.1f - t), 4, (_, _) => OldBark, null, false);
         }
-        int rows = 9;
+        int rows = 8;
         for (int row = 0; row < rows; row++)
         {
             float t = row / (rows - 1f), y = Mathf.Lerp(high * 0.44f, high * 0.97f, t), reach = Mathf.Lerp(4.2f, 0.9f, Mathf.Pow(t, 0.8f));
-            int n = row < 6 ? 6 : 5;
+            const int n = 5;
             for (int k = 0; k < n; k++)
             {
                 float a = 2f * Mathf.PI * (k + 0.5f * (row % 2) + 0.24f * U(row, k, 522)) / n, far = reach * (0.78f + 0.4f * U(row, k, 523));
                 Vector3 way = new(Mathf.Cos(a), 0f, Mathf.Sin(a)), side = new(-way.z, 0f, way.x), root = Vector3.up * (y + 0.6f * U(row, k, 524));
-                g.Leaf(2, 3, (i, j) =>
+                g.Leaf(2, 2, (i, j) =>
                 {
-                    float v = j / 3f, across = (i - 1) * (0.2f + 0.95f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, v * 0.8f + 0.12f))) * far * 0.3f;
+                    float v = j / 2f, across = (i - 1) * (0.25f + 0.95f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, v * 0.8f + 0.1f))) * far * 0.36f;
                     return root + way * (far * v) + side * across + Vector3.up * (-far * (0.12f + 0.42f * v) * v - 0.35f * Mathf.Abs(i - 1) * far * 0.22f);
                 }, Needle);
             }
@@ -170,24 +195,25 @@ public static class WayUpWorks
         {
             float a = 2f * Mathf.PI * k / 4f + kind;
             var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-            g.Tube(new[] { On(0.05f) + way * 0.2f, way * 0.9f + Vector3.up * 0.12f, way * 1.8f - Vector3.up * 0.5f }, t => 0.2f * (1.1f - 0.8f * t), 6, (_, _) => Moss, null, false);
+            g.Tube(new[] { On(0.05f) + way * 0.2f, way * 0.62f + Vector3.up * 0.02f, way * 1.05f - Vector3.up * 0.75f }, t => 0.2f * (1.1f - 0.8f * t), 6, (_, _) => Moss, null, false);
         }
         for (int k = 0; k < 6; k++)
         {
-            float a = 2.2f * k + 0.8f * kind, t0 = 0.36f + 0.1f * k, far = 2.1f + 1.5f * U(k, kind, 531);
-            Vector3 way = new(Mathf.Cos(a), 0f, Mathf.Sin(a)), from = On(t0);
-            Vector3 Limb(float t) => from + way * (far * t) + Vector3.up * (0.9f * Mathf.Sin(2.2f * t) + 0.25f * Mathf.Sin(9f * t + k));
-            g.Tube(new[] { Limb(0f), Limb(0.35f), Limb(0.7f), Limb(1f) }, t => 0.17f * (1.05f - 0.8f * t), 6, (i, j) => (i + j + k) % 3 < 2 ? Moss : Bark, null, false);
+            float a = 2.2f * k + 0.8f * kind, t0 = 0.47f + 0.09f * k, far = 1.9f + 1.5f * U(k, kind, 531);
+            Vector3 way = new(Mathf.Cos(a), 0f, Mathf.Sin(a)), from = On(Mathf.Min(0.97f, t0));
+            Vector3 Limb(float t) => from + way * (far * t) + Vector3.up * (1.1f * Mathf.Sin(2f * t) + 0.22f * Mathf.Sin(9f * t + k));
+            g.Tube(new[] { Limb(0f), Limb(0.3f), Limb(0.55f), Limb(0.8f), Limb(1f) }, t => 0.15f * (1.05f - 0.85f * t), 6, (i, j) => (i + j + k) % 3 < 2 ? Moss : Bark, null, false);
+            for (int n = 0; n < 11; n++)
+            {
+                float on = 0.12f + 0.08f * n, drop = 0.35f + 0.95f * U(k * 13 + n, kind, 532) * U(k * 13 + n, kind, 536), wide = 0.035f + 0.045f * U(k * 13 + n, kind, 533), turn = 3f * U(n, k, 534), sways = 0.12f * (U(n, k + kind, 537) - 0.5f);
+                Vector3 at = Limb(on) - Vector3.up * 0.07f, side = new(Mathf.Cos(turn), 0f, Mathf.Sin(turn));
+                g.Leaf(1, 4, (i, j) => at + side * ((i - 0.5f) * 2f * wide * (1f - 0.22f * j) + sways * Mathf.Sin(0.9f * j)) - Vector3.up * (drop * j / 4f), n % 4 == 0 ? FernPale : Beard);
+            }
             for (int n = 0; n < 5; n++)
             {
-                float on = 0.22f + 0.17f * n, drop = 0.5f + 1.25f * U(k * 7 + n, kind, 532), wide = 0.1f + 0.12f * U(k * 7 + n, kind, 533), turn = 3f * U(n, k, 534);
-                Vector3 at = Limb(on) - Vector3.up * 0.08f, side = new(Mathf.Cos(turn), 0f, Mathf.Sin(turn));
-                g.Leaf(2, 3, (i, j) => at + side * ((i - 1) * wide * (1f - 0.28f * j)) - Vector3.up * (drop * j / 3f) + way * (0.05f * j * (i % 2)), Beard);
-            }
-            for (int n = 0; n < 3; n++)
-            {
-                Vector3 at = Limb(0.62f + 0.19f * n), side = new Vector3(-way.z, 0f, way.x) * (0.5f + 0.4f * U(n, k, 535));
-                g.Leaf(2, 2, (i, j) => at + way * ((j - 0.6f) * 0.75f) + side * (i - 1) + Vector3.up * (0.26f * (1 - Mathf.Abs(i - 1)) - 0.22f * j + 0.12f), n % 2 == 0 ? Fern : Needle);
+                float on = 0.45f + 0.13f * n, spin = 2.4f * n + k;
+                Vector3 at = Limb(on) + Vector3.up * 0.1f, out_ = new(Mathf.Cos(spin), 0.25f, Mathf.Sin(spin)), side = Vector3.Cross(out_, Vector3.up).normalized * (0.2f + 0.14f * U(n, k, 535));
+                g.Leaf(2, 2, (i, j) => at + out_ * (0.42f * j) + side * ((i - 1) * (j == 1 ? 1f : 0.35f)) - Vector3.up * (0.06f * j * j), n % 2 == 0 ? Fern : Needle);
             }
         }
     }
@@ -198,14 +224,14 @@ public static class WayUpWorks
         for (int c = 0; c < clumps; c++)
         {
             var foot = new Vector3(0.75f * Mathf.Cos(2.1f * c + kind) * (c > 0 ? 1f : 0f), -0.12f, 0.75f * Mathf.Sin(2.1f * c + kind) * (c > 0 ? 1f : 0f));
-            int fronds = 7;
+            const int fronds = 6;
             for (int k = 0; k < fronds; k++)
             {
                 float a = 2f * Mathf.PI * (k + 0.4f * U(k, c + kind * 5, 541)) / fronds, far = 0.55f + 0.45f * U(k, c + kind * 5, 542), up = 0.5f + 0.32f * U(k, c + kind * 5, 543);
                 Vector3 way = new(Mathf.Cos(a), 0f, Mathf.Sin(a)), side = new(-way.z, 0f, way.x);
-                g.Leaf(2, 4, (i, j) =>
+                g.Leaf(2, 3, (i, j) =>
                 {
-                    float v = j / 4f;
+                    float v = j / 3f;
                     return foot + way * (far * v) + side * ((i - 1) * 0.2f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, v * 0.86f + 0.1f))) + Vector3.up * (up * (2.4f * v - 2.1f * v * v) - 0.05f * Mathf.Abs(i - 1));
                 }, (k + c) % 3 == 0 ? FernPale : Fern);
             }
@@ -426,6 +452,21 @@ public static class WayUpWorks
                     for (int row = 0; row < 4; row++) Block(U(k, row + (int)from, 601) switch { < 0.4f => Step, < 0.8f => StepDark, _ => PeakParts.Rubble }, new Vector3(from + 1.117f * (k + 0.5f + 0.3f * (row % 2)), 1.62f - 0.5f * row, 40.9f - 0.06f * row + 0.05f * U(k, row, 602)), new Vector3(1.1f, 0.48f, 0.95f), Quaternion.Euler(0f, 2f * (U(k, row, 603) - 0.5f), 0f));
             });
         }
+        for (float x = 58f; x < 124f; x += 11f)
+        {
+            float from = x;
+            put("the quay's flags", new Vector3(x + 5.5f, 1.8f, 49f), _ =>
+            {
+                for (int row = 0; row < 15; row++)
+                    for (float at = from - 0.4f * (row % 2); at < from + 10.9f;)
+                    {
+                        int k = Mathf.RoundToInt(at * 23f) + row * 701;
+                        float wide = 0.8f + 0.8f * U(k, 1, 671), z = 41.7f + 0.98f * row;
+                        if (U(k, 2, 672) > 0.04f && !(z > 54.6f && at > 80.6f && at < 95f)) Block(U(k, 3, 673) switch { < 0.55f => Step, < 0.85f => PeakParts.Rubble, _ => StepPale }, new Vector3(at + wide * 0.5f, 1.8f - 0.1f + 0.022f * U(k, 4, 674), z), new Vector3(wide - 0.035f, 0.24f, 0.95f), Quaternion.Euler(0.9f * (U(k, 5, 675) - 0.5f), 1.6f * (U(k, 6, 676) - 0.5f), 0.9f * (U(k, 7, 677) - 0.5f)));
+                        at += wide;
+                    }
+            });
+        }
         foreach (float x in new[] { 66f, 79f, 91f, 104f }) again("a mooring post", new Vector3(x, 1.7f, 41.6f), 0f, () =>
         {
             PeakParts.Pole(g, new Vector3(0f, -0.5f, 0f), new Vector3(0f, 0.75f, 0f), 0.15f, PeakParts.Timber, 8);
@@ -490,23 +531,49 @@ public static class WayUpWorks
 
     static void TownAbove(Action<string, Vector3, Action<Vector3>> put)
     {
-        for (int k = 0; k < 46; k++)
+        float Face(float x, float y)
         {
-            float x = 1136f + 150f * U(k, 1, 651), y = 505f + 128f * Mathf.Pow(U(k, 2, 652), 0.85f);
-            float z = 700f;
-            while (z < 990f && WayUpRock.Rock(new Vector3(x, y, z)) <= 0f) z += 1.5f;
-            if (z >= 980f) continue;
-            int own = k;
-            put("the town above", new Vector3(x, y, z), at =>
-            {
-                float wide = 6f + 4f * U(own, 3, 653), deep = 5f, high = 3.6f + 1.8f * U(own, 4, 654), out_ = -2.6f - 2.2f * U(own, 5, 655);
-                var mid = at + new Vector3(0f, high * 0.5f, out_ + 1.2f);
-                Block(own % 3 == 0 ? PeakParts.Cloth : own % 3 == 1 ? PeakParts.Pale : PeakParts.Stone, mid, new Vector3(wide, high, deep), Quaternion.identity);
-                foreach (float s in new[] { -1f, 1f }) Block(own % 2 == 0 ? PeakParts.Slated : PeakParts.Slate, mid + new Vector3(0f, high * 0.5f + 0.72f, s * 1.45f), new Vector3(wide + 1f, 0.3f, 3.5f), Quaternion.Euler(s * 27f, 0f, 0f));
-                Block(CityLooks.OiledLamp, mid + new Vector3(wide * (U(own, 6, 656) - 0.5f) * 0.6f, 0.1f, -deep * 0.5f - 0.05f), new Vector3(1.1f, 1.2f, 0.12f), Quaternion.identity);
-                foreach (float s in new[] { -0.45f, 0f, 0.45f }) PeakParts.Beam(r, mid + new Vector3(s * wide, -high * 0.5f, -deep * 0.45f), at + new Vector3(s * wide, -6.5f, 2.5f), 0.32f, 0.32f);
-                Block(PeakParts.Board, mid + new Vector3(0f, -high * 0.5f - 0.1f, -0.7f), new Vector3(wide + 2.6f, 0.24f, deep + 1.6f), Quaternion.identity);
-            });
+            float z = 668f;
+            while (z < 930f && WayUpRock.Rock(new Vector3(x, y, z)) <= 0f) z += 1f;
+            return z;
         }
+        for (int row = 0; row < 5; row++)
+        {
+            float y = WayUp.Town.y - 32f + 16f * row, x = 1094f + 9f * row + 9f * U(row, 1, 661), end = 1214f + 6f * row - 16f * U(row, 2, 661);
+            Vector3? was = null;
+            for (int k = 0; x < end; k++)
+            {
+                int own = row * 31 + k;
+                float wide = 6.5f + 4.5f * U(own, 3, 653), z = Face(x, y), high = 4.2f + 2.4f * U(own, 4, 654), lift = 5f * (U(own, 7, 657) - 0.5f);
+                var at = new Vector3(x, y + lift, z);
+                x += wide + (U(own, 8, 658) < 0.24f ? 9f : 1.2f);
+                if (z > 900f) continue;
+                if (was is { } w && (at - w).magnitude < 26f)
+                {
+                    var from = w;
+                    put("the galleries above", (from + at) * 0.5f, _ =>
+                    {
+                        Vector3 a = from - Vector3.forward * 5.8f, b = at - Vector3.forward * 5.8f;
+                        PeakParts.Beam(r, a, b, 1.6f, 0.2f, PeakParts.Board);
+                        PeakParts.Beam(r, a + new Vector3(0f, 1.05f, -0.8f), b + new Vector3(0f, 1.05f, -0.8f), 0.1f, 0.1f, PeakParts.Dark);
+                        foreach (float t in new[] { 0.2f, 0.5f, 0.8f }) PeakParts.Beam(r, Vector3.Lerp(a, b, t), Vector3.Lerp(from, at, t) + new Vector3(0f, -5.5f, 1.5f), 0.26f, 0.26f, PeakParts.Dark);
+                    });
+                }
+                was = at;
+                put("the town above", at, _ => Hangs(at, wide, high, own));
+            }
+        }
+    }
+
+    static void Hangs(Vector3 at, float wide, float high, int own)
+    {
+        const float deep = 6f;
+        var mid = at + new Vector3(0f, high * 0.5f, -2.2f);
+        Block((own * 7 % 5) switch { 0 or 3 => PeakParts.Cloth, 1 => PeakParts.Pale, 2 => PeakParts.Stone, _ => PeakParts.Board }, mid, new Vector3(wide, high, deep), Quaternion.identity);
+        foreach (float s in new[] { -1f, 1f }) Block(own % 2 == 0 ? PeakParts.Slated : PeakParts.Slate, mid + new Vector3(0f, high * 0.5f + 0.95f, s * 1.75f), new Vector3(wide + 1.5f, 0.34f, 4.3f), Quaternion.Euler(s * 29f, 0f, 0f));
+        for (int k = 0; k < 2; k++) Block(U(own, 9 + k, 659) < 0.55f ? CityLooks.OiledLamp : PeakParts.Dark, mid + new Vector3(wide * (k - 0.5f) * 0.5f, 0.2f, -deep * 0.5f - 0.06f), new Vector3(1.1f, 1.3f, 0.12f), Quaternion.identity);
+        foreach (float s in new[] { -0.46f, 0f, 0.46f }) PeakParts.Beam(r, mid + new Vector3(s * wide, -high * 0.5f, -deep * 0.48f), at + new Vector3(s * wide, -8.5f, 2.5f), 0.4f, 0.4f, PeakParts.Dark);
+        Block(PeakParts.Board, mid + new Vector3(0f, -high * 0.5f - 0.12f, -0.8f), new Vector3(wide + 1.6f, 0.3f, deep + 2f), Quaternion.identity);
+        if (own % 4 == 1) PeakParts.Hanging(g, mid + new Vector3(-wide * 0.5f, high * 0.1f, -deep * 0.5f - 0.7f), mid + new Vector3(wide * 0.1f, high * 0.1f, -deep * 0.5f - 0.7f), 3.6f, own % 8 == 1 ? PeakParts.Blue : PeakParts.Cloth, own, 0.3f);
     }
 }

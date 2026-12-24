@@ -4429,5 +4429,278 @@
   "bird": {},
   "way": "{place}: {legs}.",
   "side": "It's {side}, and lit."
+ },
+ "the-way-up": {
+  "voice": "fjord",
+  "spots": {},
+  "out": [
+   "Mind the wet."
+  ],
+  "greet": [
+   "You'll want something hot first."
+  ],
+  "greetNoon": [
+   "Come in under. It isn't stopping."
+  ],
+  "greetDusk": [
+   "You're wet through, everybody is. Eat something."
+  ],
+  "leave": [
+   "Take a stick. Bring it back or don't."
+  ],
+  "leaveNoon": [],
+  "leaveDusk": [
+   "Keep a hand on the wall."
+  ],
+  "weather": {
+   "noon": [
+    "It's lighter than yesterday. That's not saying much.",
+    "Rain. The other kind comes Thursdays.",
+    "That's hardly rain. That's the hill sweating.",
+    "My mother saw the sun here once. She didn't care for it."
+   ],
+   "dusk": [
+    "It's getting light. It won't come to anything.",
+    "It'll be dry tomorrow, up to your ankles."
+   ]
+  },
+  "at": {
+   "stand": [
+    "Somebody pulls that rope. We don't know who, but they're punctual.",
+    "My cousin went up. He writes that it's dry, but he always did exaggerate.",
+    "There's a town on top, yes. Nobody here has seen it, but we send fish.",
+    "They sent down cloth so thin I thought it was a mistake.",
+    "If you hear a bell, that's us. They like to know we're here."
+   ],
+   "sit": [
+    "Sit in the dry bit. There, that's it, you've found it."
+   ],
+   "work": [
+    "You sweep it out, it runs in again. We've an understanding.",
+    "Ferns grow while you look at them. So I look away."
+   ],
+   "walk": [
+    "Up is that way. It's all that way."
+   ],
+   "carry": [
+    "Fish up, cloth down. I've never met the other end.",
+    "It's salt, so hurry. No, I hurry, you stand."
+   ],
+   "old": [
+    "I've lived under it eighty years. It has never once come down to say hello.",
+    "I went half way, as a girl. I turned round where the trees grow beards."
+   ]
+  },
+  "child": [
+   "No. There's giants up there, with dry socks.",
+   "No, I've seen the sun. It was round.",
+   "No! That puddle's mine."
+  ],
+  "asleep": [
+   "Mm... is it dripping...",
+   "...bring the fish in..."
+  ],
+  "near": {},
+  "say": [
+   "What goes up in the basket comes down as cloth.",
+   "Who waits for it to stop, waits.",
+   "Eat, then climb."
+  ],
+  "bird": {},
+  "way": "{legs}. {place}.",
+  "side": "It's {side} of you.",
+  "own": {
+   "1": {
+    "any": [
+     "Stand still in it and it goes. Lean on the lever and it stops.",
+     "The rope's older than me. It goes up into the grey, and I've never felt it slack."
+    ]
+   },
+   "4": {
+    "any": [
+     "Take a stick. You leave it where the trees have beards.",
+     "They all come back without the stick. I've cut four hundred."
+    ]
+   },
+   "9": {
+    "any": [
+     "I've piloted ships round this hill forty years. I couldn't tell you how high it is.",
+     "On a clear night there's a star too low that doesn't move. I've not told the others."
+    ]
+   },
+   "2": {
+    "any": [
+     "Three thousand and eleven days. One of them dry, and that was in the night.",
+     "I count them. Somebody should."
+    ]
+   },
+   "30": {
+    "any": [
+     "Not far now. It gets bright. Go slowly, or it hurts.",
+     "One hand on the chain. I'll take the outside."
+    ]
+   },
+   "31": {
+    "any": [
+     "I leave mine here. The next one's needs it more, on the way down.",
+     "Listen. There's nothing, and that's what I like."
+    ]
+   },
+   "32": {
+    "any": [
+     "There. Turn round.",
+     "You came out. Everybody stops talking just there."
+    ]
+   }
+  },
+  "speaks": {
+   "id": "fjord",
+   "plan": "fjord",
+   "name": "the harbour under the city",
+   "sides": "hand",
+   "left": "left",
+   "right": "right",
+   "token": "a stick",
+   "nod": "a wet nod",
+   "murmur": {
+    "syllable": 0.2,
+    "spread": 0.07,
+    "wordGap": 0.09,
+    "sentenceGap": 0.8,
+    "before": 0.25,
+    "pitch": -4,
+    "fall": 2,
+    "question": 3,
+    "loud": 0.5,
+    "second": 0.85,
+    "lead": 0,
+    "leadGap": 0,
+    "afterNumber": 0,
+    "stress": "first"
+   },
+   "leg": "{toward} {street} to {mark}",
+   "legEnd": "{toward} {street}",
+   "then": ", then ",
+   "askAgain": "Ask again higher up. Ask while you still can see who.",
+   "greetings": [
+    "You'll want something hot first.",
+    "Come in under. It isn't stopping.",
+    "You're wet. Good, so are we."
+   ],
+   "leaveTakings": [
+    "Mind the wet.",
+    "Take a stick.",
+    "Go slowly, it's all steps."
+   ],
+   "yes": [
+    "Go on, then."
+   ],
+   "no": [
+    "Not in this."
+   ],
+   "thanks": [
+    "Eat something."
+   ],
+   "oaths": [],
+   "sayings": [],
+   "neverSaid": [
+    "that nobody believes in the town above"
+   ],
+   "jobs": {
+    "Fisher": "eel smoker",
+    "Grower": "fern cutter",
+    "Weaver": "net washer",
+    "Boatwright": "slate carrier",
+    "Gatherer": "salt carrier",
+    "Cook": "innkeeper",
+    "Elder": "pilot",
+    "Child": "child"
+   },
+   "places": {
+    "market": "the quay",
+    "quay": "the quay",
+    "great": "the basket",
+    "inn": "the inn",
+    "yard": "the slate boats",
+    "well": "the spout",
+    "gate": "the steps"
+   },
+   "toward": {
+    "up": "up",
+    "down": "down",
+    "along": "along"
+   },
+   "whereILive": [],
+   "arrive": [
+    "Look {side}."
+   ],
+   "here": [
+    "Stop. You're there."
+   ],
+   "wayFar": [],
+   "unknown": [],
+   "ask": [],
+   "taken": [],
+   "refused": [],
+   "done": [],
+   "never": [
+    "beautiful"
+   ],
+   "weather": {},
+   "heard": {},
+   "cares": [
+    "that nobody goes up hungry"
+   ],
+   "trades": {
+    "Fisher": [
+     "net washer@market"
+    ],
+    "Grower": [
+     "fern cutter@market"
+    ],
+    "Weaver": [
+     "eel smoker@market"
+    ],
+    "Boatwright": [
+     "slate carrier@yard"
+    ],
+    "Gatherer": [
+     "carrier@quay"
+    ],
+    "Cook": [
+     "innkeeper@inn"
+    ],
+    "Elder": [
+     "pilot@great"
+    ],
+    "Child": [
+     "child"
+    ]
+   },
+   "reasons": {},
+   "work": {
+    "net mender": [
+     "Put your finger in the hole. That was yesterday's cloud."
+    ],
+    "bean grower": [
+     "I carried that soil up. Say hello to it."
+    ],
+    "weaver": [
+     "Pull. If it lets go, it was not cloth."
+    ],
+    "rope maker": [
+     "Three strands. Two would do. That is why three."
+    ],
+    "carrier": [
+     "Seventy up, thirty down. The thirty is worse."
+    ],
+    "innkeeper": [
+     "The soup is cloud, and beans. Mostly cloud."
+    ],
+    "weather reader": [
+     "Rain on somebody's washing, down there. Tomorrow, two islands on."
+    ]
+   }
+  }
  }
 }
