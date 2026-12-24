@@ -91,7 +91,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
     void Prepare()
     {
         refused = StartsLike = null;
-        Net.NetworkConfig.ConnectionData = NetVersion.Data(GameVersion, SameWorld.Of(CommandLine.Given));
+        Net.NetworkConfig.ConnectionData = NetVersion.Data(GameVersion, SameWorld.Sent(CommandLine.Given));
         Net.NetworkConfig.ClientConnectionBufferTimeout = JoinWait.ApprovalSeconds;
         Transport.DisconnectTimeoutMS = JoinWait.SilenceMs;
         Net.ConnectionApprovalCallback = Approve;
