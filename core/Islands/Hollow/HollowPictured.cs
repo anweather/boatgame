@@ -128,9 +128,9 @@ public static class HollowPictured
         foreach (var s in c.town.Of(part)) Shape(to, c.town.foot, s, _ => new Vector2((k.looks.IndexOf(s.look) + 0.5f) / TownLot.MostLooks, 0.5f), null, "palette|Cloth", HollowLookPaint.Said(s.look).glows, under);
     }
 
-    static void Folk(Pile to, IReadOnlyList<TownPerson> folk, float seconds, string folder, string name)
+    static void Folk(Pile to, MadePlace place, IReadOnlyList<TownPerson> folk, float seconds, string folder, string name)
     {
-        var made = new TownFolkMade(HollowDress.Place, folk);
+        var made = new TownFolkMade(place, folk);
         void One(TownFolkMade.Shape s, Vector3 at, float turn)
         {
             var by = Quaternion.Euler(0f, turn, 0f);
@@ -185,7 +185,7 @@ public static class HollowPictured
         foreach (string look in painted) Painting(folder, look);
         Box(folder, kept.box);
         var ways = string.Join(",", HollowLaying.Beam.ways.Select(V));
-        File.WriteAllText(Path.Combine(folder, "hollow.json"), $"{{\"views\":[{string.Join(",", views)}],\"box\":{{\"low\":{V(kept.box.low)},\"size\":{V(kept.box.size)},\"cells\":[{kept.box.across},{kept.box.up},{kept.box.deep}]}},\"mouth\":{V(HollowSun.Mouth)},\"radius\":{HollowSun.MouthRadius},\"rock\":{{\"old\":{V4(HollowRock.Old)},\"dark\":{V4(HollowRock.Dark)},\"fresh\":{V4(HollowRock.White)},\"soft\":{V4(HollowRock.Soft)},\"turf\":{V4(HollowRock.Turf)}}},\"ways\":[{ways}]}}");
+        File.WriteAllText(Path.Combine(folder, "hollow.json"), $"{{\"views\":[{string.Join(",", views)}],\"box\":{{\"low\":{V(kept.box.low)},\"size\":{V(kept.box.size)},\"cells\":[{kept.box.across},{kept.box.up},{kept.box.deep}]}},\"mouth\":{V(HollowSun.Mouth)},\"radius\":{HollowSun.MouthRadius},\"rock\":{{\"old\":{V4(HollowRock.Old)},\"dark\":{V4(HollowRock.Dark)},\"fresh\":{V4(HollowRock.White)},\"soft\":{V4(HollowRock.Soft)},\"turf\":{V4(HollowRock.Turf)}}},\"blackness\":{HollowLaying.Blackness},\"ways\":[{ways}]}}");
         Console.WriteLine($"{views.Count} views in {clock.Elapsed.TotalSeconds:0.0} s");
         return 0;
     }
@@ -216,13 +216,13 @@ public static class HollowPictured
             Lot(town, c, c.town.plain, c.plain, true);
             Glow(town, k, c, TownPart.FarGlows, true);
         }
-        Folk(town, k.folk[(int)HollowLaying.FolkAt(hour)], 40f, folder, name);
+        Folk(town, k.wardrobe.place, k.folk[(int)HollowLaying.FolkAt(hour)].Where(p => p.Walks || (p.who.at - eye).magnitude < HollowLaying.FolkTo).ToArray(), 40f, folder, name);
         rock.Done(Path.Combine(folder, name + "-rock-tris.bin"));
         town.Done(Path.Combine(folder, name + "-town-tris.bin"));
         foreach (var d in town.draws)
             if (!d.paint.Contains('|') && d.paint != "folk") painted.Add(d.paint);
         var here = k.box.At(eye);
-        float opens = EyeOpens.Wanted(1f, here.sky, LaidLight.Bright(here.Lamps) / 3f);
+        float opens = EyeOpens.Wanted(1f, here.sky, LaidLight.Bright(here.Lamps) / 3f * HollowLaying.LampsWeigh, HollowLaying.EyeOpensTo);
         var toSun = HollowSun.Toward((hour - 12f) * 60f);
         var beam = HollowLaying.Beam;
         var weights = beam.Weights(toSun);

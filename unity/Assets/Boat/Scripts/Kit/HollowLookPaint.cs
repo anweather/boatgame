@@ -34,9 +34,9 @@ public static class HollowLookPaint
     {
         HollowKind.Wood => GrainPaint.Timber,
         HollowKind.Cloth => GrainPaint.Cloth,
-        HollowKind.Plaster => GrainPaint.Plaster,
+        HollowKind.Plaster or HollowKind.Rubble => GrainPaint.Lime,
         HollowKind.Straw => GrainPaint.Straw,
-        HollowKind.Rock or HollowKind.Flow or HollowKind.Rubble or HollowKind.Paving => GrainPaint.Stone,
+        HollowKind.Rock or HollowKind.Flow or HollowKind.Paving => GrainPaint.Stone,
         _ => null,
     };
 

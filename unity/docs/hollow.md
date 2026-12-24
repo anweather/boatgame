@@ -25,7 +25,7 @@ The game begins in the dark, at the end of the way in. **Walk ahead, a few steps
 
 | | Eye | Stand at (feet) | Look for |
 |---|---|---|---|
-| 1 | The first sight, from the ledge | -105.4, 30.0, -57.4 | The whole town across black water, every lamp twice. The upside-down town must end at the water's edge, not hang under the quay. The eye opens over some 9 s |
+| 1 | The first sight, from the ledge | -105.4, 30.0, -57.4 | The whole town across black water, every lamp twice. The upside-down town must end at the water's edge, not hang under the quay. The eye opens over some 9 s, to 3.6 at most: the near pillars should end as black shapes. The lamps run down the lake in slow broken streaks; no lit thing over the water may show in it |
 | 2 | The first street | -89, 1.6, 42.2 | Lamplight on walls with the shadows of posts. No step in brightness where one 32 m piece of town meets the next |
 | 3 | The narrowest lane | -8.2, 7.0, 59.6 | The paving's straight edges and a barrel or two a hand off the ground |
 | 4 | A home, from its door | -89.8, 1.7, 47.2 | Lit by its own lamp; the wall behind the shelf not black |
@@ -44,10 +44,10 @@ The game begins in the dark, at the end of the way in. **Walk ahead, a few steps
 
 - **The way in** is only its last crack and the ledge; the long dark way is `feature/hollow-way-in-second`'s.
 - **The green cove outside the water gate is dark and has no sea.** Do not judge it: eyes 12 and 13 of the study show it failing. Nothing of the mountain's outside is raised either.
-- **The lake cannot be swum or rowed**; its boats lie still, and it has no ripple.
-- **Its people stand, sit and work in their places by the hour, but nobody walks from one to another**, no sledge moves and no lamp winks. They wear `PersonBody`'s plain body, with the city's collar and shoulder lamp.
+- **The lake cannot be swum or rowed**; its boats lie still; it ripples by itself, but not where a boat or a foot goes.
+- **Its people stand, sit and work in their places by the hour, but nobody walks from one to another**, no sledge moves and no lamp winks. They hold one pose of their work; the lamp on a shoulder is pale and gives no light.
 - **Nothing is heard of it**: no echo, no town.
-- Floors indoors and the paving are the kit's one stone drawing, larger and paler than the page's flags; the rock has no wet gleam.
+- Floors indoors are the kit's one stone drawing; the rock has no wet gleam.
 - 27 people of 420 have a place in upper rooms that a body cannot get to, for the rock comes into the stair there.
 
 ## How it is made
@@ -61,11 +61,18 @@ The game begins in the dark, at the end of the way in. **Walk ahead, a few steps
 | Laid a few ms a frame | `HollowLaid`, over `TownDrawn`, which hands the light as a mesh's second stream |
 | The switch, the hour, where one begins | `HollowInWorld`, `HollowLaying` |
 | The lake | `HollowLaid.Lake`, `Air/Shaders/StillWater.shader`; from where it is seen, `LakeSeen` |
-| What it wears | `Kit/HollowLook`, `HollowLookPaint` |
+| What it wears | `Kit/HollowLook`, `HollowLookPaint`; the flags `Land/Shaders/PavedRock.hlsl`, asked for by `Resources/Hollow rock.mat` alone |
+| What its people wear and do | `HollowWardrobe`: the cities' figures and moves, carried in the kept file; `HollowFolk` says who does which act |
+| How dark it is | `HollowLaying.EyeOpensTo`, `LampsWeigh`, `Blackness`, handed on by `DarkPlace` |
 
 Proving a change: `HollowCityTests` (half a minute), `dotnet … islands.dll hollow-walk <file>` (every way, door, ladder and place on what a body meets), `tools/dark-bench/README.md` for the pictures.
 
+A change to the people, their clothes or a painting needs no new light: `islands.dll hollow-keep <new file> --light-from <old file>` (20 s; refused if a corner of rock or town has moved).
+
 ## Gotchas
+
+- **Never `Shader.Find` here.** A build holds only the forms of a shader that a material kept as a file asks for, and the Editor shows all; `HollowCityTests` holds the rock, the lake and the beam to their files. Nothing of the city is drawn many at once (instanced), so nothing else can go missing that way.
+- **The lake reads the opaque and the depth texture,** both on in the two pipeline assets. Turn either off and it goes black.
 
 - **The lake is the hall drawn twice**, not a reflection probe: a new thing by the shore needs a far shape, or it has no reflection.
 - **Its noon sun is the game's own at that latitude.** Move `HollowLaying.Middle` north or south and the Light misses the market; a test holds it.

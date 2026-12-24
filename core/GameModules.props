@@ -1914,10 +1914,10 @@
     <GameModuleFile Include="$(Game)City/Game/DeckWays.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/FireSung.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/GuestThings.cs"                             Module="city" />
-    <GameModuleFile Include="$(Game)City/Game/Hollow/HollowDress.cs"                      Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/HollowKept.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/HollowLaying.cs"                     Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/HollowRock.cs"                       Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/Hollow/HollowWardrobe.cs"                   Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Hollow/LakeSeen.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeCast.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeGuests.cs"                              Module="city" />

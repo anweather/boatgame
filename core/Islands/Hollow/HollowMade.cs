@@ -59,7 +59,14 @@ public sealed class HollowMade
         }
     }
 
-    public HollowKept Kept() => new() { rock = rock, ladders = ladders, folk = folk, cells = cells.ConvertAll(c => new HollowCell { town = c }) };
+    static string People()
+    {
+        for (var d = new System.IO.DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
+            if (System.IO.Path.Combine(d.FullName, "unity", "Assets", "Boat", "People") is var at && System.IO.Directory.Exists(at)) return at;
+        return System.IO.Path.Combine("unity", "Assets", "Boat", "People");
+    }
+
+    public HollowKept Kept() => new() { rock = rock, ladders = ladders, folk = folk, wardrobe = HollowWardrobe.From(People()), cells = cells.ConvertAll(c => new HollowCell { town = c }) };
 
     public static int Group(HollowLamp l) => l.inside ? 1 : 2 + Mathf.Clamp(Mathf.FloorToInt((l.at.x + 130f) / 40f), 0, 6) + 7 * Mathf.Clamp(Mathf.FloorToInt((l.at.z + 110f) / 40f), 0, 6);
 

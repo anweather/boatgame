@@ -16,4 +16,4 @@ City/Game/Hollow/HollowKept.cs the city in the cave's file, read as parts on sev
 City/Scene/LaidKept.cs unpacks laid light with .NET's own DeflateStream, whose bytes a page unpacks by its own means
 City/Scene/TownFile.cs writes and reads a town's file on the disk, which a page has not
 Kit/HollowLookPaint.cs asks the kit's own swatches and grain pictures for each look (KitPalette, GrainPaint), which are the game's paintings and are not on a page
-City/Game/Hollow/HollowDress.cs dresses the people through PersonBody, whose skins are gathered and named by .NET's own formats, for a place of the list held by Lazy
+City/Game/Hollow/HollowWardrobe.cs reads the people's files from a stream of bytes and gathers their skins by .NET's own names, for a place of the list held by Lazy

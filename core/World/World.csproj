@@ -1016,7 +1016,7 @@
     <Compile Include="$(Game)City/Scene/CapTownMade.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/TownFile.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/LaidKept.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)City/Game/Hollow/HollowDress.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/Hollow/HollowWardrobe.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowKept.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowLaying.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/HollowRock.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />

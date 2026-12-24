@@ -1,4 +1,4 @@
-// The light laid once into a dark place when it is made, on a worker: how much of the sky each corner sees, straight and off the walls; every lamp that stands still, with the shadows of rock and house, in its group; and what the sun's beam throws back at a few moments of its way; each after two bounces; a lamp too faint for a line of sight of its own is taken as half seen, for a thousand of them together light a far wall. The solid's own corners are lit first (their first bounce with them), then any place asked for (Of) gathers from them (a corner in a pit of the rock may be lit from a little way out of it, LaidPlace.clear): a finer skin of the same rock, or the cells of a DarkBox.
+// The light laid once into a dark place when it is made, on a worker: how much of the sky each corner sees, straight and off the walls; every lamp that stands still, with the shadows of rock and house, in its group; and what the sun's beam throws back at a few moments of its way; each after two bounces; a lamp or a heap of them too faint to matter is left out whole: taken as half seen, with no line of sight asked, a thousand of them were a floor of light in every place no lamp reaches. The solid's own corners are lit first (their first bounce with them), then any place asked for (Of) gathers from them (a corner in a pit of the rock may be lit from a little way out of it, LaidPlace.clear): a finer skin of the same rock, or the cells of a DarkBox.
 using System;
 using UnityEngine;
 
@@ -68,7 +68,7 @@ public struct Laid
 public sealed class LaidLight
 {
     const int Part = 256, SpotPoints = 9, HolePoints = 3;
-    public const float Dull = 1.5e-4f, FaintSeen = 0.55f, Off = 0.03f, WholeWithin = 34f, HeapWide = 11f, LampWide = 0.05f, SpotWide = 5f, BrightestBounce = 3f;
+    public const float Dull = 5e-4f, Off = 0.03f, WholeWithin = 34f, HeapWide = 11f, LampWide = 0.05f, SpotWide = 5f, BrightestBounce = 3f;
 
     sealed class Heap
     {
@@ -249,13 +249,8 @@ public sealed class LaidLight
         float far2 = to.sqrMagnitude, far = Mathf.Sqrt(far2), faces = round ? 1f : Vector3.Dot(to, way) / Mathf.Max(far, 1e-4f);
         if (faces <= 0f) return;
         var lit = colour * (faces / (far2 + LampWide));
+        if (Bright(lit) < Dull) return;
         var toward = to / Mathf.Max(far, 1e-4f);
-        if (Bright(lit) < Dull)
-        {
-            sum.Add(lamp.group, lit * FaintSeen);
-            sum.way += toward * (Bright(lit) * FaintSeen);
-            return;
-        }
         if (far > lamp.clear + 0.02f && !tree.Free(from, toward, far - lamp.clear, sum.stack)) return;
         sum.Add(lamp.group, lit);
         sum.way += toward * Bright(lit);

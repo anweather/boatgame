@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// What the kit's plain stuffs look like close to, as tones about one (KitGrain lays them on a look's own colour): timber, a row a plank, each its own age, with its grain, knots and drying cracks and a dark joint between rows; bark in furrows; rough stone with its mottling, pits, cracks and lichen; lava full of holes; chalk with its tool marks and streaks of rain; salt in its layers with grains that catch the light; plaster and trodden earth in broad blotches with hair cracks; bone with fine pores along it, stains and splits; straw in courses down a roof; turf in tufts; woven cloth, gone paler and darker with use; hide with its creases; a flame, white at its root and red at its tip; flint laid in rows in its pale mortar; leaves over leaves; blown glass, brightest low down where the light gathers, with its swirl and bubbles; and a mushroom's skin, faintly mottled. Every one meets itself at its edges.
+// What the kit's plain stuffs look like close to, as tones about one (KitGrain lays them on a look's own colour): timber, a row a plank, each its own age, with its grain, knots and drying cracks and a dark joint between rows; bark in furrows; rough stone with its mottling, pits, cracks and lichen; lava full of holes; chalk with its tool marks and streaks of rain; salt in its layers with grains that catch the light; plaster and trodden earth in broad blotches with hair cracks; lime plaster rubbed smooth, a little yellower where it is worn; bone with fine pores along it, stains and splits; straw in courses down a roof; turf in tufts; woven cloth, gone paler and darker with use; hide with its creases; a flame, white at its root and red at its tip; flint laid in rows in its pale mortar; leaves over leaves; blown glass, brightest low down where the light gathers, with its swirl and bubbles; and a mushroom's skin, faintly mottled. Every one meets itself at its edges.
 public static class GrainPaint
 {
     static float U(int a, int b, int salt) => 0.5f + 0.5f * KitNoise.Hash(a, b, salt);
@@ -159,6 +159,13 @@ public static class GrainPaint
         c *= 1f - 0.26f * Crack(u, v, 5, 3, 9287, 0.008f);
         c *= 1f - 0.2f * Spots(u, v, 64, 32, 9500, 0.25f, 0.04f, 0.2f, 0.7f);
         return Tone(c, 0.05f * (0.5f - broad));
+    });
+
+    public static readonly KitStuff Lime = new("lime", GrainWay.Standing, 5.12f, 2.56f, 0, 1024, 512, (u, v) =>
+    {
+        float broad = Mottle(u, v, 3, 2, 9511), trowel = W(u + 0.3f * v, v, 9, 26, 9514), fine = W(u, v, 128, 64, 9515), worn = Ease(0.6f, 0.82f, Mottle(u, v, 7, 4, 9516));
+        float c = 0.88f + 0.13f * broad + 0.05f * trowel + 0.025f * fine;
+        return Tone(c * (1f - 0.16f * worn), 0.03f * (0.5f - broad) + 0.05f * worn);
     });
 
     public static readonly KitStuff Bone = new("bone", GrainWay.Along, 2.56f, 1.28f, 0, 512, 256, (u, v) =>

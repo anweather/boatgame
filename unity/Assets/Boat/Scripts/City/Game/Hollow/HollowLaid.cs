@@ -4,10 +4,10 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The kept city in the hollow (HollowKept) laid in the played world a little each frame, the nearest first (-hollow, HollowInWorld): what a body meets, cooked off the main thread; its rock in the broken cliffs' own look, near and far, and its town by distance (TownDrawn), each corner with the light laid on it; its people by the hour; its lake, a black still sheet over the whole hall hung upside down under it from the same meshes, which is drawn only where the lake can be seen (LakeSeen). Nothing in it throws a shadow but the houses near the sun's spot while it falls. The hall's own place is this transform's.
+// The kept city in the hollow (HollowKept) laid in the played world a little each frame, the nearest first (-hollow, HollowInWorld): what a body meets, cooked off the main thread; its rock in the broken cliffs' own look with its floors in flags, near and far, by a material kept as a file (Resources/Hollow rock), so that a build has the shader and that form of it, and its town by distance (TownDrawn), each corner with the light laid on it; its people by the hour, the hour that is shown alone (the next is laid a step a frame as it begins, Comes), those who keep their place in parts by where they stand, drawn no farther than one can tell them; its lake, a black still sheet over the whole hall hung upside down under it from the same meshes, which is drawn only where the lake can be seen (LakeSeen). Nothing in it throws a shadow but the houses near the sun's spot while it falls. The hall's own place is this transform's.
 public sealed class HollowLaid : MonoBehaviour
 {
-    const string LakeLook = "Still water";
+    const string LakeLook = "Still water", RockLook = "Hollow rock";
 
     static readonly VertexAttributeDescriptor[] RockCorner =
     {
@@ -15,10 +15,12 @@ public sealed class HollowLaid : MonoBehaviour
     };
 
     readonly TownDrawn shapes = new();
-    readonly TownFolkShown[] folk = new TownFolkShown[HollowKept.Hours];
     readonly List<(Vector3 foot, List<Renderer> houses)> shading = new();
     readonly Dictionary<object, (Mesh mesh, Task cooked)> ahead = new();
     readonly List<(Mesh mesh, Transform on, Task cooked)> cooking = new();
+    TownFolkMade[][] people;
+    IEnumerator<int> coming;
+    GameObject folk, next;
     Transform under;
     Material rock;
     Vector3? shadedAt;
@@ -27,8 +29,9 @@ public sealed class HollowLaid : MonoBehaviour
     public int Solids { get; private set; }
     public int Hour { get; private set; } = -1;
 
-    public IEnumerable<int> Laying(HollowKept town, TownFolkMade[] people, Vector3 eye)
+    public IEnumerable<int> Laying(HollowKept town, TownFolkMade[][] people, Vector3 eye)
     {
+        this.people = people;
         eye = transform.InverseTransformPoint(eye);
         shapes.Palette(town.looks, KitGrain.ColourOf);
         rock = Rock();
@@ -60,20 +63,38 @@ public sealed class HollowLaid : MonoBehaviour
         }
         Lake();
         yield return 4;
-        for (int h = 0; h < folk.Length; h++)
+        while (coming != null)
         {
-            folk[h] = new GameObject("Folk at " + (PlaceHour)h).AddComponent<TownFolkShown>();
-            folk[h].transform.SetParent(transform, false);
-            folk[h].gameObject.SetActive(h == Hour);
-            foreach (int _ in folk[h].Laying(people[h])) yield return 5;
+            Comes();
+            yield return 5;
         }
         while (cooking.Count > 0) yield return 6;
         Done = true;
     }
 
+    IEnumerable<int> Folk(int hour)
+    {
+        next = At(transform, "Folk at " + (PlaceHour)hour, Vector3.zero).gameObject;
+        next.SetActive(false);
+        foreach (var part in people[hour])
+        {
+            var shown = At(next.transform, "Folk", Vector3.zero).gameObject.AddComponent<TownFolkShown>();
+            foreach (int _ in shown.Laying(part)) yield return 0;
+            if (part.walkers.Count == 0) Levels(shown.transform, (shown.GetComponentsInChildren<Renderer>(true), HollowLaying.FolkTo));
+        }
+        Destroy(folk);
+        (folk, next) = (next, null);
+        folk.SetActive(true);
+    }
+
+    public void Comes()
+    {
+        if (coming != null && !coming.MoveNext()) coming = null;
+    }
+
     static Material Rock()
     {
-        var m = new Material(Shader.Find(Islands.BrokenCliffShader)) { name = "The hollow's rock", hideFlags = HideFlags.DontSave };
+        var m = new Material(Resources.Load<Material>(RockLook)) { name = "The hollow's rock", hideFlags = HideFlags.DontSave };
         m.SetVector("_RockOld", HollowRock.Old);
         m.SetVector("_RockDark", HollowRock.Dark);
         m.SetVector("_RockFresh", HollowRock.White);
@@ -241,8 +262,8 @@ public sealed class HollowLaid : MonoBehaviour
     {
         if (hour == Hour) return;
         Hour = hour;
-        for (int h = 0; h < folk.Length; h++)
-            if (folk[h] != null) folk[h].gameObject.SetActive(h == hour);
+        Destroy(next);
+        coming = Folk(hour).GetEnumerator();
     }
 
     void OnDestroy()

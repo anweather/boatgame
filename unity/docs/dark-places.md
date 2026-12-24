@@ -18,7 +18,7 @@ How the game gets dark indoors, how lamps that stand still light a hall, what a 
 | On a corner | `World/LaidCorner` | 16 bytes in TEXCOORD4 to 7: two lots of lamplight, each with its group, the sky's share, the way the light comes, and what the beam throws back at four moments. For rock and a town's houses |
 | For what moves | `World/DarkBox` | a box of cells, 12 bytes a cell: people, things, hands, and today's small places whole |
 | In the shaders | `Air/Shaders/DarkPlaces.hlsl` | by the sky's share the sky's light, the sun and the haze go down to nothing |
-| The eye | `World/EyeOpens`, `ToneCurve.shader` | opens over some 9 s, up to 8 times; closes in 1 s, so one is dazzled stepping out. Out of doors it is always 1, by day and by night |
+| The eye | `World/EyeOpens`, `ToneCurve.shader` | opens over some 9 s, up to 8 times; closes in 1 s, so one is dazzled stepping out. Out of doors it is always 1, by day and by night. A place may hold it back and sink its darks (`DarkPlace.opensTo`, `lampsWeigh`, `blackness`; the city in the cave does) |
 | Torches | `World/HandLamps` | by the square of the distance, eight at most; the nearest alone has a shadow, kept until another is a quarter nearer |
 | The beam | `World/SunBeam`, `Air/Shaders/DarkBeam.shader` | which places it lights, its soft edge, and the dust in it worked out at once along each line of sight, not marched |
 | Handing over | `World/DarkPlaces`, `DarkPlacesShown` | the nearest place within 25 m of the eye; one at a time |
@@ -30,6 +30,7 @@ Four places give themselves: the city in the cave (`City/Game/Hollow/HollowInWor
 `DarkPlaces.Give(key, () => box, intoItsFrame, beam)` when it is raised, `DarkPlaces.Take(key)` when it goes. The first function runs on a worker.
 A place that moves may have no lamps laid in it: the way their light comes is kept in the place's own frame. `place.Burns(group, 0 to 1)` dims a group.
 A town's rock and houses take their corners from `LaidLight.OfSolid` or `Of`, packed by `LaidCorner.Of`, and handed over as the mesh's own second stream by `TownDrawn.Lit` (`City/Scene/`), in the struct's order; `LaidKept` keeps them in a file. `LaidPlace.softened` evens the light far from any lamp (`LaidSoft`): a hall needs it, a room does not.
+A lamp too faint to matter at a place (`LaidLight.Dull`) is left out; counted as half seen, a thousand of them lit every cranny.
 Group 0 is everybody's: where many lamps mix it holds their sum and is as bright as they are together. Never put a lamp in it.
 
 ## What it costs

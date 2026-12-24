@@ -8,22 +8,30 @@ public static class HollowFolk
     public const int Salt = 36011;
     public const float SeatAt = 0.3f;
 
-    static (PlacePose pose, bool young)? Does(string what) => what switch
+    static (PlacePose pose, bool young, string[] acts)? Does(string what) => what switch
     {
-        "sits" or "talks" or "eats" or "drinks" => (PlacePose.Sit, false),
-        "mends" or "weaves" => (PlacePose.Mend, false),
-        "learns" => (PlacePose.Sit, true),
-        "plays" => (PlacePose.Play, true),
-        "washes" or "gathers" => (PlacePose.Squat, false),
-        "carries" => (PlacePose.Carry, false),
-        "fishes" or "hauls" or "fills" or "pumps" or "stirs" => (PlacePose.Reach, false),
-        "cooks" or "cuts" or "hammers" => (PlacePose.Work, false),
-        "shouts" => (PlacePose.Wave, false),
-        "stands" or "sells" or "teaches" => (PlacePose.Stand, false),
+        "sits" => (PlacePose.Sit, false, new[] { "hands in the lap, on a seat", "hands on the knees, on a seat", "chin in hand, on a seat" }),
+        "talks" => (PlacePose.Sit, false, new[] { "talking, on a seat", "hands on the knees, on a seat", "a cup in the hand, on a seat" }),
+        "eats" => (PlacePose.Sit, false, new[] { "eating, on a seat" }),
+        "drinks" => (PlacePose.Sit, false, new[] { "a cup in the hand, on a seat" }),
+        "mends" => (PlacePose.Sit, false, new[] { "mending a net", "twisting cord, on a seat", "whittling, on a seat" }),
+        "weaves" => (PlacePose.Sit, false, new[] { "weaving" }),
+        "learns" => (PlacePose.Sit, true, new[] { "hands in the lap, on a seat", "chin in hand, on a seat" }),
+        "plays" => (PlacePose.Stand, true, new[] { "playing with a canoe, on the ground", "listening, standing", "talking, standing" }),
+        "washes" or "fills" => (PlacePose.Squat, false, new[] { "filling a gourd, on the heels" }),
+        "gathers" => (PlacePose.Squat, false, new[] { "digging, on the heels" }),
+        "carries" => (PlacePose.Stand, false, new[] { "packing a basket, standing" }),
+        "fishes" => (PlacePose.Stand, false, new[] { "paying out a rope, standing" }),
+        "hauls" or "pumps" => (PlacePose.Stand, false, new[] { "hauling" }),
+        "stirs" or "cooks" => (PlacePose.Work, false, new[] { "stirring a pot" }),
+        "hammers" => (PlacePose.Work, false, new[] { "hammering" }),
+        "cuts" => (PlacePose.Work, false, new[] { "packing a basket, standing" }),
+        "stands" => (PlacePose.Stand, false, new[] { "listening, standing", "talking, standing", "a cup in the hand, standing", "hands on the hips, standing" }),
+        "shouts" or "sells" or "teaches" => (PlacePose.Stand, false, new[] { "talking, standing" }),
         _ => null,
     };
 
-    static Color ClothOf(string what, int number) => what is "gathers" ? HollowDress.Green : HollowDress.Cloths[number * 7 % HollowDress.Cloths.Length];
+    static readonly string[] OnTheFloor = { "hands in the lap, on the ground", "talking, on the ground", "arms round the knees, knees up" };
 
     public static IReadOnlyList<TownPerson>[] Of(IReadOnlyList<(string what, Vector3 at, float faces, float high)> stands)
     {
@@ -51,7 +59,9 @@ public static class HollowFolk
         var pose = does.pose == PlacePose.Sit && s.high < SeatAt ? PlacePose.Floor : does.pose;
         bool old = s.what == "sits" && i % 2 == 0;
         var at = PlacePerson.Seated(pose) ? s.at + Vector3.up * s.high : s.at;
-        return new TownPerson(new PlacePerson(at, s.faces * Mathf.Rad2Deg, pose, 100 + i, does.young ? 1.22f : 1.6f + 0.16f * Seeded.Unit(1, i, Salt + 1), old ? HollowDress.White : ClothOf(s.what, i), old, old ? PersonDress.Robe : null));
+        var acts = pose == PlacePose.Floor ? OnTheFloor : does.acts;
+        int trade = HollowWardrobe.Of(s.what), who = trade >= 0 ? trade : HollowWardrobe.OfAge(i, does.young, old);
+        return new TownPerson(new PlacePerson(at, s.faces * Mathf.Rad2Deg, pose, HollowWardrobe.Number(who, acts[i % acts.Length], i), does.young ? 1.22f : 1.6f + 0.16f * Seeded.Unit(1, i, Salt + 1), null, old));
     }
 
     static readonly (string way, int many)[] Walked = { ("the first street", 6), ("white lane", 5), ("the school lane", 5), ("the back lane", 3), ("the gate quay", 4), ("the keepers' row", 2), ("the weavers' row", 2), ("the highest row", 2), ("the rope walk", 2), ("the year stair", 3), ("the long stair", 1), ("the quiet walk", 1), ("the lane nobody lights", 1) };
@@ -67,7 +77,7 @@ public static class HollowFolk
             {
                 var pose = number % 4 == 1 ? PlacePose.Carry : PlacePose.Walk;
                 bool young = number % 9 == 4;
-                into.Add(new TownPerson(new PlacePerson(way.at[0], 0f, young ? PlacePose.Walk : pose, 700 + number * 5, young ? 1.2f : 1.66f, HollowDress.Cloths[number * 3 % HollowDress.Cloths.Length]), Underfoot(way.at), 200f * Seeded.Unit(hour, number, Salt + 2)));
+                into.Add(new TownPerson(new PlacePerson(way.at[0], 0f, young ? PlacePose.Walk : pose, HollowWardrobe.OfAge(number, young, number % 7 == 5) + 12 * number, young ? 1.2f : 1.66f, null, !young && number % 7 == 5), Underfoot(way.at), 200f * Seeded.Unit(hour, number, Salt + 2)));
             }
         }
     }
@@ -94,7 +104,7 @@ public static class HollowFolk
             if (Mathf.Abs(y - HollowPlan.MarketHigh) > 0.6f || HollowSites.All.Any(s => s.OnRock && s.Off(x, z) < 0.5f) || into.Exists(p => (p.who.at - new Vector3(x, y, z)).sqrMagnitude < 0.5f)) continue;
             bool sits = i % 4 == 1, young = i % 7 == 3;
             float turn = Mathf.Atan2(spot.x - x, spot.z - z) * Mathf.Rad2Deg;
-            into.Add(new TownPerson(new PlacePerson(new Vector3(x, y, z), turn, sits ? PlacePose.Floor : young ? PlacePose.Play : PlacePose.Stand, 900 + i, young ? 1.2f : 1.68f, i == 0 ? HollowDress.Green : HollowDress.Cloths[i * 5 % HollowDress.Cloths.Length], i % 6 == 0)));
+            into.Add(new TownPerson(new PlacePerson(new Vector3(x, y, z), turn, sits ? PlacePose.Floor : PlacePose.Stand, HollowWardrobe.Number(i == 0 ? 0 : HollowWardrobe.OfAge(i, young, !young && i % 6 == 0), sits ? OnTheFloor[i % 3] : young ? "listening, standing" : i % 9 == 2 ? "shading the eyes, standing" : i % 2 == 0 ? "listening, standing" : "talking, standing", i), young ? 1.2f : 1.68f, null, !young && i % 6 == 0)));
         }
     }
 }

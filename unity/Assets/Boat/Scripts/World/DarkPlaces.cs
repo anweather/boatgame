@@ -10,6 +10,7 @@ public sealed class DarkPlace
     public Task<DarkBox> laying;
     public Func<Vector3, Vector3> into;
     public SunBeam beam;
+    public float opensTo = EyeOpens.Most, lampsWeigh = 1f, blackness;
     public readonly float[] groups = new float[LaidCorner.Groups];
 
     float[] weights;
