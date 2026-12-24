@@ -39,6 +39,7 @@ Shader "Boat/Sea"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ SEA_KEPT_OUT
             #pragma multi_compile _ SEA_MET
+            #pragma multi_compile_fragment _ SEA_SQUALL_CRESTS
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -737,6 +738,10 @@ Shader "Boat/Sea"
                 float pooled = WhirlpoolFoam(p.xz, nearer, pull.xy * 1.6 + tug.xy * 0.35, (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4, throat);
                 color *= 1.0 - 0.55 * throat;
                 foam = max(foam, pooled);
+                #ifdef SEA_SQUALL_CRESTS
+                color *= 1.0 - 0.45 * saturate(squall);
+                foam = max(foam, saturate(squall) * smoothstep(0.5, 0.8, lace) * (1.0 - far * 0.4));
+                #endif
                 half3 foamLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night) + sun * 0.5 + flash;
                 [branch] if (_MoonSilver > 0.0) foamLight = SilverTinted(foamLight, saturate(_MoonSilver));
                 [branch] if (_BeachLook.x > 0.0) foamLight *= laceThick;

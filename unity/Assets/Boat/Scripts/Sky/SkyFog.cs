@@ -63,7 +63,7 @@ public partial class Sky
         SunThroughFog = Mathf.Exp(-depth / Mathf.Max(toSun.y, SunLowest));
         AirHere = global::Air.Of(clear, Here.Dark, Here.rainSheet, Here.humidity, FogDensity, FogLook, depth, hereLook.w, seen).ClearNear(ClearNearest * StormGradeHere);
         if (!Application.isPlaying) return;
-        if (sun != null && sunFelt >= 0f) sun.intensity = sunFelt * SunThroughFog * FireDim;
+        if (sun != null && sunFelt >= 0f) sun.intensity = sunFelt * SunThroughFog * FireDim * (SquallWarns ? SquallSigns.Light(GameClock.World, FirstBreezeNow.Told) : 1f);
     }
 
     public float GlowThrough(float far, out float size)

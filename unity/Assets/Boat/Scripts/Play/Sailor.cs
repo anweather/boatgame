@@ -514,6 +514,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         FreeArms = FreeHands.Without(FreeArms, PurseHand);
         bool jump = intent.jump, rest = intent.rest;
         Moving = move;
+        rowStick = intent.stick;
         if (intent.flyToggled)
         {
             runOn = false;

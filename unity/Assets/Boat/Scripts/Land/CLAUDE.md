@@ -343,6 +343,12 @@ then the wind comes back as it would. `GLASS` lines in the log.
   judged once a gust in its first `GustThrowsWithin`, 0.5 s; a `GUST threw` line); holding anything on the boat
   keeps you aboard. The dark band is the warning that gives time to take hold: it starts some 110 m upwind, is
   full 6 s before the gust and runs down at `Sky.GustRuns` (14 m/s). `node tools/measure/land/gust.mjs [--pictures <folder>]`.
+- **More warning, `-first-squall-warns` (off; in `-all-new`; compiled, not seen in Unity):** the rule is `Sky/SquallSigns`, asked by
+  the walking page too (`tools/walk-sail/Rules/FirstSquall.cs`): `Castaway` begins the small gust (`SmallGust`, `SmallGustPlace`, 240 m
+  from the dock) and `NetWorld` shares it, `WeatherHere.BreezeNow` shoves and drops the wind, `Sky` dims the sun and lays the small
+  gust in the squall's own band (`_SeaSquall`) with the keyword `SEA_SQUALL_CRESTS` while one shows, `BoatRig` hangs the ribbon,
+  `SeaSound` brings the rush. Every part is less for a weaker squall (`Size`). The storms' own squalls have no such moment told ahead,
+  so nothing else asks it yet. `core/Tests.Sky/SquallSignsTests`. Every copy of the game in a crew starts with the same switch.
 - `Castaway.GustSparesLowered` (on; `-gust-spares-lowered 0` turns it off):
   off, the gust breaks the mast even with the sail down.
 - The raft starts with no spare spar (`BoatGear.Spare`, `HasSpare`). The

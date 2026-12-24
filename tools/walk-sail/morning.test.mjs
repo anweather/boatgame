@@ -89,6 +89,30 @@ test('the squall takes the mast of whoever keeps the sail, spares whoever let it
   assert.ok(was - far() > 8, `twenty seconds at the oars brought her ${(was - far()).toFixed(1)} m nearer`);
 });
 
+test('a thumb that says where to brings her the last 120 m in a minute and a half, whichever way she lies', { skip }, async () => {
+  const { Aboard$ } = await import(join(build, 'squall-tested.js')), { told: t, home } = crossing, [hx, hz] = home.dockHead, l = Math.hypot(t[10] - hx, t[11] - hz), way = (Math.atan2(hx - t[10], hz - t[11]) * 180) / Math.PI;
+  for (const off of [0, 100, 180]) {
+    const a = Aboard$.make(Float32Array.from(t)), { she } = a;
+    a.Stands(0, true, 0, -0.45, false);
+    she.boat.step.BreakMast();
+    she.Put(hx + ((t[10] - hx) * 120) / l, hz + ((t[11] - hz) * 120) / l, way + off);
+    let took = 0;
+    for (; took < 90 && Math.hypot(she.boat.body.position.x - hx, she.boat.body.position.z - hz) > 6; took += 0.1) {
+      const { position: at } = she.boat.body, clumsy = 25 * Math.sin(took * 0.9);
+      a.RowsTo((Math.atan2(hx - at.x, hz - at.z) * 180) / Math.PI + clumsy, 0.9);
+      a.Pass(0.1, took);
+    }
+    assert.ok(took < 90, `lying ${off} degrees off she was not there after 90 s`);
+  }
+});
+
+test('one sees under the middle of the sail, and its clews stay low', { skip }, async () => {
+  const { Aboard$ } = await import(join(build, 'squall-tested.js')), a = Aboard$.make(Float32Array.from(crossing.told)), foot = (i) => a.said[32 + i * 3 + 1];
+  a.Say(0.05);
+  assert.ok(foot(12) > 1.9, `the foot's middle hangs ${foot(12)} m over the logs`);
+  assert.ok(foot(0) < 0.6 && foot(24) < 0.6);
+});
+
 test('a small gust comes first, shoves her and breaks nothing; before the squall strikes the wind drops', { skip }, async () => {
   const { Aboard$ } = await import(join(build, 'squall-tested.js')), { told: t, home } = crossing, [hx, hz] = home.dockHead;
   for (const k of [250, 244]) {

@@ -406,7 +406,7 @@ export class Drawn {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
-    told(gl, s, { ...all, across: cam.r, upward: cam.u });
+    told(gl, s, { ...all, across: cam.r, upward: cam.u, smokeWay: this.smokeWay ?? [1, 0.25] });
     gl.bindVertexArray(this.smokes.vao);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.smokes.n);
     gl.depthMask(true);

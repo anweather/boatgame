@@ -481,6 +481,7 @@
     <Compile Include="$(Game)Sea/SeaHeightSources.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WindGusts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/StartingWind.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/SquallSigns.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherMapBake.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherMapBlend.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/HullPlan.cs" Link="Game/%(Filename)%(Extension)" />
@@ -604,6 +605,7 @@
     <Compile Include="$(Game)Land/PartInHands.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/HandTaught.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/StartHold.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/OarsInHand.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/VillagePatchesPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/GamePostPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/WashUpPlan.cs" Link="Game/%(Filename)%(Extension)" />

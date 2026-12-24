@@ -12,6 +12,10 @@ public static class WeatherHere
         public double until;
         public double gustStrikes;
         public float gustStrength, gustLeaves;
+        public bool warns;
+        public double smallGust;
+
+        public readonly SquallSigns.Told Told => warns ? new SquallSigns.Told { strikes = gustStrikes, gust = smallGust, strength = gustStrength } : SquallSigns.Told.None;
     }
 
     public static float FeltStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => Strength(wind, h, calm, StormWind(h.size));
@@ -59,7 +63,9 @@ public static class WeatherHere
     }
 
     public static float BreezeNow(double time, FirstBreeze b, bool felt) =>
-        StartingWind.Strength(time, b.gustStrikes, b.strength, b.gustStrength, b.gustLeaves, felt);
+        !b.warns || !felt ? StartingWind.Strength(time, b.gustStrikes, b.strength, b.gustStrength, b.gustLeaves, felt)
+        : double.IsNaN(b.gustStrikes) || time < b.gustStrikes ? b.strength * SquallSigns.Breath(time, b.Told)
+        : StartingWind.Strength(time, b.gustStrikes, b.strength * SquallSigns.Breath(b.gustStrikes, b.Told), b.gustStrength, b.gustLeaves / SquallSigns.Breath(b.gustStrikes, b.Told), true);
 
     public static SeaWeather Breeze(SeaWeather w, double time, FirstBreeze b, bool felt = true)
     {

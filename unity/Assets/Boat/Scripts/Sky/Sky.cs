@@ -34,6 +34,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public const float BreezeFades = WeatherHere.BreezeFades;
     public double gustStrikes = double.NaN;
     public Vector2 gustPlace;
+    public double smallGust = double.NaN;
+    public Vector2 smallGustPlace;
+    public static readonly bool SquallWarns = CommandLine.Has(SquallSigns.Flag);
     public float gustStrength, gustLeaves = 1f;
     public const float GustWarns = StartingWind.Warns, GustHolds = StartingWind.Holds, GustRises = StartingWind.Rises, GustRuns = WeatherHereNow.GustRuns, GustWide = WeatherHereNow.GustWide;
 
@@ -474,7 +477,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public WeatherHere.FirstBreeze FirstBreezeNow => new WeatherHere.FirstBreeze
     {
-        toward = breezeToward, strength = breezeStrength, until = breezeUntil, gustStrikes = gustStrikes, gustStrength = gustStrength, gustLeaves = gustLeaves,
+        toward = breezeToward, strength = breezeStrength, until = breezeUntil, gustStrikes = gustStrikes, gustStrength = gustStrength, gustLeaves = gustLeaves, warns = SquallWarns, smallGust = smallGust,
     };
 
     void FillTable()
@@ -788,6 +791,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     static readonly int SquallId = Shader.PropertyToID("_SeaSquall"), SquallWayId = Shader.PropertyToID("_SeaSquallWay");
 
+    static readonly UnityEngine.Rendering.GlobalKeyword SquallCrests = UnityEngine.Rendering.GlobalKeyword.Create("SEA_SQUALL_CRESTS");
+    static bool squallCrests;
+
     void Gust()
     {
         now.world = GameClock.World;
@@ -796,7 +802,10 @@ public partial class Sky : MonoBehaviour, IAirMaker
         now.firstBreeze = FirstBreezeNow;
         now.gustComing = GustComing;
         now.gustWarning = GustWarning;
-        now.squall = WeatherHereNow.SquallOf(now.world, now.firstBreeze, gustPlace);
+        bool small = SquallWarns && SquallSigns.GustSeen(now.world, now.firstBreeze.Told);
+        now.squall = small ? SquallSigns.SmallGust(now.world, now.firstBreeze.Told, smallGustPlace, breezeToward) : WeatherHereNow.SquallOf(now.world, now.firstBreeze, gustPlace);
+        bool crests = SquallWarns && now.squall.at.w > 0f;
+        if (crests != squallCrests) Shader.SetKeyword(SquallCrests, squallCrests = crests);
         Shader.SetGlobalVector(SquallId, Scene(now.squall.at));
         Shader.SetGlobalVector(SquallWayId, now.squall.way);
         Framed?.Invoke(now);

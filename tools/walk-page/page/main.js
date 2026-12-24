@@ -6,7 +6,7 @@ import { Body, Eye, Ladder, Run, Solid, Walk } from './body.js';
 import { Folk } from './people.js';
 import { Together, Who } from './friends.js';
 import { Life } from './life.js';
-import { Slides } from './manners.js';
+import { Firm, Slides } from './manners.js';
 import { Marks } from './marks.js';
 import { Finds } from './finds.js';
 import { Evening, goneAt } from './evening.js';
@@ -20,7 +20,7 @@ const state = { t: 0.5, want: 0.5, yaw: 0, pitch: 0, keys: new Set(), stick: nul
 const canvas = $('view');
 const together = new Together({ onChange: () => company() }), marks = new Marks($('marks')), finds = new Finds($('birds'), $('house')), sits = new Sits($('sits'), touch), DayLasts = 1200;
 sits.markOf = (who) => Who[who].mark;
-let slides = new Slides(), drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, key = null, first = null, voyage = null, setsOut = null;
+let slides = new Slides(), firm = new Firm(), drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, key = null, first = null, voyage = null, setsOut = null;
 const Crossing = { 'the-cay': 'the-crossing', 'home-village': 'the-crossing' }, ByTheRaft = { eye: [161.2, 183.4], look: [160, 191.2] };
 
 const shown = (id, on) => $(id).classList.toggle('on', on);
@@ -410,6 +410,8 @@ function moved(dt) {
   const was = [...body.at], high = state.high;
   const [gx, gz] = life && body.stands ? slides.bent(body, state.low, [vx, vz], dt, life.all) : [vx, vz];
   body.step(dt, gx * dt, gz * dt, jumped);
+  if (life && body.stands) firm.holds(body, was, life.all, [vx, vz], dt);
+  voyage?.keepsOff(body);
   const up = body.at[1] - was[1], far = Math.hypot(body.at[0] - was[0], body.at[2] - was[2]);
   if (up > 0.5 && up < 3 && far < 1.2) state.climb = { from: [was[0], high, was[2]], u: 0 };
   state.air = body.stands || body.swims ? 0 : state.air + dt;

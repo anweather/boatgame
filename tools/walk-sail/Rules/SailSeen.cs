@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// What the eye has of the raft's sail, shaped by the game's own SailShape as BoatRig shapes it each frame: how full it is, whether it shakes, which way the yard has turned, and the cloth's points in the turned yard's frame.
+// What the eye has of the raft's sail, shaped by the game's own SailShape as BoatRig shapes it each frame: how full it is, whether it shakes, which way the yard has turned, its foot tucked up at the middle so that one sees where one sails (SailShape.TuckedUp), and the cloth's points in the turned yard's frame.
 public sealed class SailSeen
 {
     public const float Mast = 0.08f, Yard = 0.06f, Foot = 0.4f, Bolt = 0.6f;
@@ -31,6 +31,7 @@ public sealed class SailSeen
         if (Mathf.Abs(right.z) > 0.2f) ahead = right.z > 0f ? 1f : -1f;
         float side = fill >= 0f ? 1f : -1f;
         hang.Even(wide, tall * Mathf.Max(sail.set, 0.02f), Foot, ahead * (Mast * 0.5f + Yard + SailShape.ClothGap), 0f, SailShape.ClothGap * 0.5f + Yard * 0.5f);
+        hang.tuck = SailShape.TuckedUp * sail.set;
         SailShape.Shape(points, true, fill, shiver, Mathf.Clamp01(sail.ApparentWind.magnitude / 12f), beat, hang, side * ahead < 0f, Bolt);
     }
 

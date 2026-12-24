@@ -74,6 +74,8 @@ public class Castaway : MonoBehaviour
     public bool GustDue { get; private set; }
     public double GustStrikes { get; private set; } = double.NaN;
     public Vector2 GustPlace { get; private set; }
+    public double SmallGust { get; private set; } = double.NaN;
+    public Vector2 SmallGustPlace { get; private set; }
     public float SignFrom { get; private set; } = -1f;
     public float StruckFrom { get; private set; } = -1f;
     public float MastBrokeFrom { get; private set; } = -1f;
@@ -209,6 +211,13 @@ public class Castaway : MonoBehaviour
                 Debug.Log(string.Format(inv, "GUST the warning sign at {0:0.00} s of the world's clock, the raft {1:0.0} m from the dock's head: the gust strikes at {2:0.00} s", GameClock.World, dock, GustStrikes));
             }
         }
+        if (Sky.SquallWarns && GustDue && Breezing && Done && double.IsNaN(SmallGust) && !LandFaces.Gone(raft) && !raft.Stowed && Keeper && SquallSigns.GustComes(dock))
+        {
+            var going = raft.Body.linearVelocity;
+            SmallGust = GameClock.World + SquallSigns.GustWarns;
+            SmallGustPlace = new Vector2(raft.transform.position.x + going.x * SquallSigns.GustWarns, raft.transform.position.z + going.z * SquallSigns.GustWarns);
+            Debug.Log(string.Format(inv, "GUST a small one first: the raft {0:0.0} m from the dock's head, it passes at {1:0.00} s", dock, SmallGust));
+        }
         bool blowing = !double.IsNaN(GustStrikes) && GameClock.World < GustStrikes + Sky.GustHolds;
         if (!LandFaces.Gone(raft) && blowing && !gustSaid && GameClock.World >= GustStrikes)
         {
@@ -237,6 +246,8 @@ public class Castaway : MonoBehaviour
         sky.gustStrikes = GustStrikes;
         sky.gustPlace = GustPlace;
         sky.gustStrength = GustStrength;
+        sky.smallGust = SmallGust;
+        sky.smallGustPlace = SmallGustPlace;
         sky.gustLeaves = GustLeaves;
     }
 
@@ -259,10 +270,17 @@ public class Castaway : MonoBehaviour
         GustPlace = place;
     }
 
+    public void SmallGustFollow(double passes, Vector2 place)
+    {
+        if (!Begun) return;
+        SmallGust = passes;
+        SmallGustPlace = place;
+    }
+
     public void SkipTheGust()
     {
         GustDue = false;
-        GustStrikes = double.NaN;
+        GustStrikes = SmallGust = double.NaN;
         if (LandFaces.Gone(raft) || raft.remote) return;
         if (raft.MastBroken) raft.StepMast();
         raft.Spare(true);
@@ -559,6 +577,7 @@ public class Castaway : MonoBehaviour
         GustDue = Breezing && !saved.gusted;
         GustStrikes = saved.gustHad ? saved.gustAt : double.NaN;
         GustPlace = saved.gustPlace;
+        SmallGust = double.NaN;
         gustSaid = gustTook = saved.gustHad && GameClock.World >= GustStrikes;
         Storm(saved.storm);
     }

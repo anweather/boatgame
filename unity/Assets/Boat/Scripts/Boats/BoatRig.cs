@@ -93,9 +93,24 @@ public sealed class BoatRig
         return windHere * sea.Gust(at);
     }
 
+    public const float RibbonHigh = 1.3f, RibbonLong = 0.8f;
+    Transform ribbon;
+
+    void ShowRibbon(Vector3 wind)
+    {
+        if (ribbon == null) return;
+        var told = boat.theSky.Here ? boat.theSky.FirstBreezeNow.Told : SquallSigns.Told.None;
+        double now = GameClock.World;
+        float pulled = SquallSigns.RibbonPulled(now, told, wind.magnitude), back = SquallSigns.RibbonBack(now, told), beat = (float)(GameClock.Now % 1000.0);
+        var way = Quaternion.Euler(0f, 180f * back + (4f + 14f * pulled) * Mathf.Sin(beat * (3f + 15f * pulled)), 0f) * pennantWay;
+        float droop = PennantHangs * Mathf.Deg2Rad * (1f - pulled);
+        ribbon.localRotation = Quaternion.LookRotation(way * Mathf.Cos(droop) + Vector3.down * Mathf.Sin(droop), Vector3.up);
+    }
+
     void ShowPennant()
     {
         var w = PennantWind();
+        ShowRibbon(w);
         if (w.magnitude > PennantTurnsFrom) pennantWay = w.normalized;
         float droop = PennantHangs * Mathf.Deg2Rad * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(PennantLimpBelow, PennantStreamsFrom, w.magnitude)));
         pennant.localRotation = Quaternion.LookRotation(pennantWay * Mathf.Cos(droop) + Vector3.down * Mathf.Sin(droop), Vector3.up);
@@ -187,6 +202,7 @@ public sealed class BoatRig
         sailOwed += GameClock.Step;
         bool shape = SailSeen();
         if (shape) ShapeSail(sailOwed);
+        ShowTuck();
         ShowPennant();
         FollowRigs(shape ? sailOwed : -1f);
         if (shape) sailOwed = 0f;
@@ -360,6 +376,20 @@ public sealed class BoatRig
         if (yard != null) yard.localPosition = yardAt;
     }
 
+    static readonly bool Tucks = CommandLine.Has(SailShape.TuckedFlag);
+    LineRenderer tuckLine;
+
+    bool TucksItsFoot => Tucks && Design.squareSail && Design.awash && !Design.carved;
+
+    void ShowTuck()
+    {
+        if (tuckLine == null) return;
+        bool set = !MastBroken && boat.Sail.set > 0.5f;
+        if (tuckLine.enabled != set) tuckLine.enabled = set;
+        tuckLine.SetPosition(0, boomVisual.TransformPoint(sailPoints[SailShape.Across / 2]));
+        tuckLine.SetPosition(1, yardVisual.position);
+    }
+
     SailShape.Hang Hung(int mast, float set, float tall, float ahead, out float yardRound, out Vector3 yardAt)
     {
         bool square = Design.squareSail;
@@ -376,6 +406,7 @@ public sealed class BoatRig
             yardRound = YardRound;
             hang.Even(SailWidth, tall, SailFoot, square ? r + YardRound + SailShape.ClothGap : 0f, square ? 0f : Luff, square ? SailShape.ClothGap * 0.5f + YardRound * 0.5f : float.PositiveInfinity);
         }
+        hang.tuck = TucksItsFoot ? SailShape.TuckedUp * set : 0f;
         if (square)
         {
             for (int j = 0; j <= SailShape.Up; j++) hang.clear[j] *= ahead;
@@ -588,6 +619,14 @@ public sealed class BoatRig
         p.SetParent(rig, false);
         p.localPosition = new Vector3(0f, mastHeight - foot, 0f);
         pennant = p;
+        ribbon = null;
+        if (Sky.SquallWarns && Design.awash && !Design.carved)
+        {
+            ribbon = new GameObject("Ribbon").transform;
+            ribbon.SetParent(rig, false);
+            ribbon.localPosition = new Vector3(0.05f, RibbonHigh - foot, 0f);
+            BoatLook.Part(ribbon, "Cloth", boat.sailMaterial, new Vector3(0f, 0f, RibbonLong * 0.5f), new Vector3(0.012f, 0.12f, RibbonLong));
+        }
         float flag = Mathf.Clamp(Design.sailHeight * 0.18f, 0.2f, 0.8f);
         BoatLook.Part(p, "Cloth", boat.sailMaterial, new Vector3(0f, 0f, flag * 0.5f), new Vector3(0.015f, flag * 0.2f, flag));
         OtherRigs(look);
@@ -654,6 +693,18 @@ public sealed class BoatRig
             otherSheet.positionCount = 2;
             otherSheet.useWorldSpace = true;
             otherSheet.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        tuckLine = null;
+        if (TucksItsFoot)
+        {
+            var tuck = new GameObject("Tuck line");
+            tuck.transform.SetParent(look, false);
+            tuckLine = tuck.AddComponent<LineRenderer>();
+            tuckLine.sharedMaterial = rope;
+            tuckLine.widthMultiplier = 0.02f;
+            tuckLine.positionCount = 2;
+            tuckLine.useWorldSpace = true;
+            tuckLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         var halyard = gear.AddHandle(look, Grip.Halyard, 0, new Vector3(0.12f, floor + 0.7f, Design.mastForward));

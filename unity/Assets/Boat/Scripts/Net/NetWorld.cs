@@ -52,6 +52,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     long islandsFollowed;
     readonly NetworkVariable<double> gustStrikes = new(double.NaN);
     readonly NetworkVariable<Vector2> gustPlace = new();
+    readonly NetworkVariable<double> smallGust = new(double.NaN);
+    readonly NetworkVariable<Vector2> smallGustPlace = new();
     readonly NetworkVariable<Vector4> mastPlace = new();
     readonly NetworkVariable<Quaternion> mastTurn = new(Quaternion.identity);
     readonly NetworkVariable<double> loomSince = new();
@@ -611,6 +613,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
                 if (fairToward.Value != cast.FairToward) fairToward.Value = cast.FairToward;
                 if (!gustStrikes.Value.Equals(cast.GustStrikes)) gustStrikes.Value = cast.GustStrikes;
                 if (gustPlace.Value != cast.GustPlace) gustPlace.Value = cast.GustPlace;
+                if (!smallGust.Value.Equals(cast.SmallGust)) smallGust.Value = cast.SmallGust;
+                if (smallGustPlace.Value != cast.SmallGustPlace) smallGustPlace.Value = cast.SmallGustPlace;
             }
             ShareLoose();
             ShareHeaps();
@@ -665,7 +669,11 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
             Shared.IslandsFollow(islands.Value);
         }
         if (cast != null && (raftParts.Value & 512) != 0) cast.FairWindFollow(breezeUntil.Value, fairToward.Value);
-        if (cast != null && (raftParts.Value & 512) != 0) cast.GustFollow(gustStrikes.Value, gustPlace.Value);
+        if (cast != null && (raftParts.Value & 512) != 0)
+        {
+            cast.GustFollow(gustStrikes.Value, gustPlace.Value);
+            cast.SmallGustFollow(smallGust.Value, smallGustPlace.Value);
+        }
         if (VillageMast.Instance != null && mastPlace.Value != Vector4.zero) VillageMast.Instance.Show(mastPlace.Value, mastTurn.Value);
 
         if (cast != null && (raftParts.Value & 512) != 0) cast.Follow(raftParts.Value & 255, (raftParts.Value & 256) != 0, (raftParts.Value >> 10) & 0xFF);

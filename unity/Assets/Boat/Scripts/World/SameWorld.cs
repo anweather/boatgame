@@ -63,6 +63,13 @@ public static class SameWorld
         new("beach-fire", "fires on the beach"),
         new("hurry-ashore", "hurrying with a friend ashore"),
         new("deck-voice", "voices carrying along a deck"),
+        new("sit-together", "sitting down together to pass the time"),
+        new("hand-first", "the first hand raised at the village"),
+        new("hand-shown", "the raft's parts carried in sight"),
+        new("helm-shown", "the oars shown when the mast is gone"),
+        new("first-squall-warns", "the first squall's signs"),
+        new("oars-where-to", "rowing by where one wants to go"),
+        new("sail-tucked", "the raft's sail tucked up"),
     };
 
     public static readonly string[] TheHosts =

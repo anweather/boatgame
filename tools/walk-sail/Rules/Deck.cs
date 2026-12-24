@@ -52,6 +52,16 @@ public static class Deck
         return Gap(at) < 0.05f || Vector2.Dot(by, on * 0.9f - at) > 0f;
     }
 
+    public const float TiedReach = 2.6f, TiedAim = 0.7f;
+
+    public static bool StepsAcross(Vector2 at, Vector2 by, float up)
+    {
+        float l = Mathf.Sqrt(by.x * by.x + by.y * by.y);
+        if (l < 1e-5f || Gap(at) > TiedReach || up < -1.5f || up > 0.4f) return false;
+        var to = Kept(at) * 0.9f - at;
+        return by.x * to.x + by.y * to.y > TiedAim * l * to.magnitude;
+    }
+
     public static Vector2 BoardsAt(Vector2 at) => new Vector2(Kept(at).x * 0.92f, Kept(at).y * 0.94f);
 
     public static float Hauls(float held, bool toward, Vector2 at, float dt) => toward && Gap(at) < Reach ? held + dt : Mathf.Max(0f, held - dt);
@@ -68,37 +78,12 @@ public static class Deck
 
     public static bool WashesUp(Vector2 at) => Gap(at) > Washed;
 
-    public const float LeansMost = 1.4f, LooksPast = 0.13f, LooksBackAfter = 2.2f, LooksBack = 1.8f, LooksOpen = 0.1f;
+    public const float LooksBackAfter = 2.2f, LooksBack = 1.8f, LooksOpen = 0.1f;
 
     public static float LooksAhead(float yaw, float way, float lean, float idle, float dt)
     {
         if (idle < LooksBackAfter) return yaw;
         float to = way + LooksOpen * Mathf.Clamp(lean, -1f, 1f);
         return to + (yaw - to) * Mathf.Exp(-LooksBack * dt);
-    }
-
-    public static float LeanFor(Vector2 eye, Vector2 way, Vector2 mast, float turn, float half, float now)
-    {
-        float s = Mathf.Sin(turn * Mathf.Deg2Rad), c = Mathf.Cos(turn * Mathf.Deg2Rad);
-        var port = new Vector2(mast.x - s * half, mast.y - c * half);
-        var starboard = new Vector2(mast.x + s * half, mast.y + c * half);
-        if (port.x > starboard.x)
-        {
-            var other = port;
-            port = starboard;
-            starboard = other;
-        }
-        float right = Past(eye, way, starboard, 1f), left = Past(eye, way, port, -1f);
-        if (right <= 0f || left >= 0f) return 0f;
-        bool goesRight = now > 0.05f ? right < -left + 1.2f : now < -0.05f ? right < -left - 1.2f : right <= -left;
-        return Mathf.Clamp(goesRight ? right : left, -LeansMost, LeansMost);
-    }
-
-    static float Past(Vector2 eye, Vector2 way, Vector2 edge, float side)
-    {
-        float far = edge.y - eye.y;
-        if (far < 0.05f || way.y < 0.05f) return 0f;
-        float needs = edge.x + side * 0.05f - far * (way.x / way.y - side * LooksPast);
-        return needs - eye.x;
     }
 }
