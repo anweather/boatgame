@@ -845,13 +845,14 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public float landCloudReach = 1400f;
     readonly System.Collections.Generic.List<IslandSeen> lands = new();
     readonly Vector4[] landClouds = new Vector4[4];
-    static readonly int StormAfarId = Shader.PropertyToID("_StormAfar"), StormAfarWayId = Shader.PropertyToID("_StormAfarWay");
-    readonly Vector4[] stormsAfar = new Vector4[StormsAfar.Most];
+    static readonly int StormAfarId = Shader.PropertyToID("_StormAfar"), StormAfarWayId = Shader.PropertyToID("_StormAfarWay"), StormAfarLifeId = Shader.PropertyToID("_StormAfarLife");
+    readonly Vector4[] stormsAfar = new Vector4[StormsAfar.Most], stormsLife = new Vector4[StormsAfar.Most];
 
     void StormsOut(Vector2 at, Vector2 toward)
     {
-        int count = CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar) : 0;
+        int count = CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar, stormsLife) : 0;
         Shader.SetGlobalVectorArray(StormAfarId, stormsAfar);
+        Shader.SetGlobalVectorArray(StormAfarLifeId, stormsLife);
         SetV(StormAfarWayId, StormsAfar.Way(toward, cloudBase, cloudTop, count));
     }
 

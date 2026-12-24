@@ -529,7 +529,8 @@ public sealed class KitThin
             {
                 var into = new Vector3((l.lo.x + l.hi.x) * 0.5f - at.x, 0f, (l.lo.z + l.hi.z) * 0.5f - at.z).normalized;
                 var behind = at + into * (size * WindowDark * 1.42f);
-                all.Add(Dark(behind - Vector3.one * (size * WindowDark), behind + Vector3.one * (size * WindowDark)));
+                Vector3 lo = Vector3.Max(behind - Vector3.one * (size * WindowDark), l.lo), hi = Vector3.Min(behind + Vector3.one * (size * WindowDark), l.hi);
+                if (Mathf.Min(hi.x - lo.x, Mathf.Min(hi.y - lo.y, hi.z - lo.z)) > 0.05f) all.Add(Dark(lo, hi));
             }
         return KitRows.Merged(all, 0.05f);
     }

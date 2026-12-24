@@ -9,7 +9,7 @@ public sealed class HeldWeather
 
     readonly Dictionary<string, float> sky = new();
     bool storm;
-    float stormKm, stormBearing, stormSize;
+    float stormKm, stormBearing, stormSize, stormRains = 1f, stormTowers = 1f;
 
     public float? Wind { get; private set; }
 
@@ -34,7 +34,10 @@ public sealed class HeldWeather
                 held.storm = true;
                 held.stormKm = Number(value.Substring(0, at));
                 held.stormBearing = Number(value.Substring(at + 1, colon - at - 1));
-                held.stormSize = Number(value.Substring(colon + 1));
+                var life = value.Substring(colon + 1).Split(':');
+                held.stormSize = Number(life[0]);
+                if (life.Length > 1) held.stormRains = Number(life[1]);
+                if (life.Length > 2) held.stormTowers = Number(life[2]);
             }
             else
             {
@@ -63,6 +66,11 @@ public sealed class HeldWeather
         {
             WeatherCells.Hold(seed, eye, Local(BackgroundHumidity), into);
             Storms.Hold(seed, from, stormSize, into, true);
+            for (int i = 0; i < into.sites.Length; i++)
+            {
+                into.sites[i].storm *= stormRains;
+                into.sites[i].towers *= stormTowers;
+            }
         };
     }
 

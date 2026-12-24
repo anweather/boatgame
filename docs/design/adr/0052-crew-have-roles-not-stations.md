@@ -41,5 +41,10 @@ have roles, not stations"). Amends D51; builds on D7 (two hands, few actions).
   The user's answers (2026-12-01): the sail stays the helm's job, nothing furls it when the oar place is taken (its hint
   says the sail is still set); and the raft rowed alone into a fresh wind stays hard (about 1.3 knots), so she comes
   home under sail or with the wind across her way, not rowed straight into it.
+- **Amended (#1711, the curator's brief of 2026-12-24; not yet played by the user):** the helm of a boat with a rowing crew (the ship, the
+  canoe) has the two oar orders that stop and turn her. With her sail all in, the hand held on back backs her oars for as long as it is held, and
+  left or right with it pulls one side against the other; let go, they rest. Rowing ahead stays at her oar place, a hand rowing there goes before
+  the helm, and the raft, with no crew, has neither. No new button. Why: with a friend aloft calling a reef, the one at the wheel cannot leave it to
+  run below, and by the rudder alone the ship needs 75 m where she sees 60.
 - **Reopen if:** P7 shows a role with nothing to decide, players miss working a line by hand, or the raft's lone rower
   is found to break the rule that one person never rows a boat that has a crew.

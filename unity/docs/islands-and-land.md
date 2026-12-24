@@ -103,7 +103,9 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   its points are grown on a worker (B487, `../Assets/Boat/Scripts/Life/CLAUDE.md`, "The reef"; before, on the main thread
   within 2 ms a frame). Each step's cost is named
   `<Step>.Raise`, `.Later` and `.Collide` (`Cost`), so the bench's long frames name it. Before, the generated city's
-  hand-over (its whole ground and its surf's maps in one frame, and a collection) was 48 to 54 ms.
+  hand-over (its whole ground and its surf's maps in one frame, and a collection) was 48 to 54 ms. Since #1647 the ground,
+  its far mesh, the surf's bed and the ground's maps go over in parts too (`InParts`: slices of a megabyte, `HandedOver`, while the
+  frame's turn, `FrameTurn`, 1 ms, lasts), and the ground's colliders; `IslandHandedOverTests` holds each step under 2 ms by its bytes.
 - **The making split across the cores (C158):** `GridRows.Each(rows, row)` works out an island's grid a row at a
   time on every core (the ground's heights and normals, the beach plants' grid, the land's share of the grown home),
   and a placer's places tried the same way (the groves and the palms' tries, the beach, shore, inland plants, ferns and

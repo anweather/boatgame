@@ -17,7 +17,7 @@ public static partial class ShipPlan
     public const int PortsASide = 12;
     public const float WheelAt = -11f, WheelAxle = 1.1f, WheelDiameter = 0.9f, HelmBehind = 0.65f, WheelTurnsOver = 1.25f, WheelHeldAt = 30f, WheelFace = 0.05f;
     public const int WheelSpokes = 8;
-    public const float NestHigh = 11f, NestRadius = 1.3f, NestMast = 0.45f, SailFoot = 2.6f, MastSpread = 6f, MastForward = 0.75f;
+    public const float NestHigh = 18.3f, NestRadius = 1.3f, NestMast = 0.45f, SailFoot = 2.6f, MastSpread = 6f, MastForward = 0.75f;
     public const float Water = 1025f, Wood = 600f;
 
     public enum Deck { Lower, Main, Wheel, Fore, Nest }
@@ -58,7 +58,11 @@ public static partial class ShipPlan
     };
 
     public static Mast MainMast => Masts[0];
+    public const float CapOverYard = 0.4f, TopSet = 0.6f, NestLean = 0.95f, UnderTheNest = 0.5f;
     public static float NestFloor => MainDeck + NestHigh;
+    public static Vector3 NestEye => new Vector3(0f, NestFloor + Eye, MainMast.z + NestLean);
+
+    public static float MadeFastAt(Mast m, float high) => m == MainMast ? Mathf.Min(high, NestFloor - UnderTheNest) : high;
 
     public static readonly Vector3[] RowingPlaces = { new Vector3(0f, LowerDeck, 2.4f), new Vector3(0f, LowerDeck, 4.9f), new Vector3(0f, LowerDeck, -7.4f) };
     public const float SeatWide = 1.6f, SeatDeep = 0.9f;

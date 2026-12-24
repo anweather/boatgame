@@ -780,12 +780,14 @@ public sealed class GrownHome
     static float Valley(GrownStream stream, Vector2 xz, out float floorBed)
     {
         var runs = stream.AxisRuns;
-        System.Span<float> away = stackalloc float[runs.Count];
+        System.Span<float> away = stackalloc float[runs.Count], offs = stackalloc float[stream.axis.Count], shares = stackalloc float[stream.axis.Count];
+        System.Span<bool> known = stackalloc bool[runs.Count];
         float least = float.MaxValue;
         for (int run = runs.Away(xz, away), looked = 0; looked < runs.Count; looked++, run = (run + 1) % runs.Count)
         {
             if (away[run] > least) continue;
-            for (int i = runs.From(run), to = runs.To(run); i < to; i++) least = Mathf.Min(least, ToSegment(xz, stream.axis[i - 1], stream.axis[i]));
+            known[run] = true;
+            for (int i = runs.From(run), to = runs.To(run); i < to; i++) least = Mathf.Min(least, offs[i] = Mathf.Sqrt(runs.SquareFrom(i, xz, out shares[i])));
         }
         float weights = 0f, bed = 0f, floor = 0f, sides = 0f;
         for (int run = 0; run < runs.Count; run++)
@@ -793,10 +795,8 @@ public sealed class GrownHome
             if (away[run] > least + ValleySoft * 6f) continue;
             for (int i = runs.From(run), to = runs.To(run); i < to; i++)
             {
-                var a = stream.axis[i - 1];
-                var ab = stream.axis[i] - a;
-                float k = Mathf.Clamp01(Vector2.Dot(xz - a, ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
-                float d = (xz - (a + ab * k)).magnitude;
+                if (!known[run]) offs[i] = Mathf.Sqrt(runs.SquareFrom(i, xz, out shares[i]));
+                float d = offs[i], k = shares[i];
                 if (d > least + ValleySoft * 6f) continue;
                 float w = Mathf.Exp(-(d - least) / ValleySoft);
                 weights += w;
@@ -828,16 +828,14 @@ public sealed class GrownHome
         System.Span<float> away = stackalloc float[runs.Count];
         int nearest = runs.Away(xz, away), at = 0;
         float within = float.MaxValue, along = 0f;
-        for (int i = runs.From(nearest), to = runs.To(nearest); i < to; i++) within = Mathf.Min(within, ToSegment(xz, stream.at[i - 1], stream.at[i]));
+        for (int i = runs.From(nearest), to = runs.To(nearest); i < to; i++) within = Mathf.Min(within, runs.SquareFrom(i, xz, out _));
+        within = Mathf.Sqrt(within);
         for (int run = 0; run < runs.Count; run++)
         {
             if (away[run] > within) continue;
             for (int i = runs.From(run), to = runs.To(run); i < to; i++)
             {
-                var a = stream.at[i - 1];
-                var ab = stream.at[i] - a;
-                float k = Mathf.Clamp01(Vector2.Dot(xz - a, ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
-                float d = (xz - (a + ab * k)).sqrMagnitude;
+                float d = runs.SquareFrom(i, xz, out float k);
                 if (d >= best) continue;
                 best = d;
                 at = i;

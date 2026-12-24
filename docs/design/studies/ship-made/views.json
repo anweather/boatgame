@@ -324,7 +324,7 @@
    "name": "nest-noon",
    "key": "ship-crew",
    "light": "noon",
-   "eye": [0.3, 12.05, 1.9],
+   "eye": [0, 19.35, 1.7],
    "at": [-0.6, 0, 7.6],
    "fov": 82
   },

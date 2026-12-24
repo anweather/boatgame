@@ -128,7 +128,7 @@ public static class StiltParts
                 float g = below(new Vector2(x, z)) - 0.35f;
                 bool edge = i == 0 || i == nx || j == 0 || j == nz;
                 Stilt(r, new Vector3(x + out_ + lean, g, z + 0.16f * (U(seed, n, 5122) - 0.5f)), new Vector3(x, lid - 0.12f, z), thick * (0.9f + 0.25f * U(seed, n, 5123)), sea, seed * 7 + n, edge && U(seed, n, 5124) < roots);
-                if (collars) r.Add(SolidShape.Cone, Shell, new Vector3(x, lid - 0.75f, z), new Vector3(0.75f, 0.24f, 0.75f), Quaternion.identity);
+                if (collars) r.Add(SolidShape.Cone, Nipa, new Vector3(x, lid - 0.75f, z), new Vector3(0.75f, 0.24f, 0.75f), Quaternion.identity);
             }
         }
         if (nz > 0 && lid - below(new Vector2((x0 + x1) * 0.5f, z0)) > 1.4f)

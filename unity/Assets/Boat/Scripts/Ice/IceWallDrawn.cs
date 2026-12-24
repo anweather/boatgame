@@ -19,6 +19,9 @@ public class IceWallDrawn : MonoBehaviour
     Task<IceWallMake> making;
     readonly List<IceBreaks.Bite> makeActive = new();
     Mesh mesh, brash, mist, surge;
+    IceWallMake handing;
+    readonly Queue<System.Action> hands = new();
+    readonly Dictionary<string, Mesh> spares = new();
     MeshRenderer shown, brashShown, mistShown, reflectShown, surgeShown;
     MeshCollider solid;
     float middle = float.NaN, nextMist;
@@ -87,7 +90,7 @@ public class IceWallDrawn : MonoBehaviour
         if (!near) return;
         if (reflectShown != null) reflectShown.sharedMaterial.SetFloat(SeaHeightId, IceFaces.SeaHeight?.Invoke() ?? 0.6f);
         int seed = FarFaces.Islands.Seed;
-        if (making != null && making.IsCompleted) using (Cost.Of("IceWallDrawn.Made")) Made();
+        if (making != null && making.IsCompleted) using (Cost.Of("IceWallDrawn.Made")) HandOver(false);
         float wanted = IceStrip.StripMiddle(at.x, float.IsNaN(middle) ? at.x + 2f * IceWall.MoveBy : middle);
         if (wanted != middle || seed != seedMade) Make(seed, wanted);
         if (mist != null && placed != null && GameClock.Reached(nextMist))
@@ -260,42 +263,116 @@ public class IceWallDrawn : MonoBehaviour
         IceBreaks.Active(seed, at, IceWall.FineHalf, now, makeActive);
         var make = new IceWallMake(seed, at, now, IceFaces.WeatherNow, makeActive, surge != null, mist != null);
         making = Task.Run(make.Make);
-        if (placed == null ? GameClock.Scripted : seed != seedMade) Made();
+        if (placed == null ? GameClock.Scripted : seed != seedMade) HandOver(true);
     }
 
-    void Made()
+    void HandOver(bool atOnce)
     {
-        var task = making;
-        making = null;
-        var make = task.Result;
+        if (handing == null)
+        {
+            var task = making;
+            if (task.IsFaulted) making = null;
+            handing = task.Result;
+            Hands(handing);
+            if (!atOnce) return;
+        }
+        do hands.Dequeue()();
+        while (atOnce && hands.Count > 0);
+        if (hands.Count > 0) return;
+        (making, handing) = (null, null);
+    }
+
+    Mesh Spare(string of)
+    {
+        if (!spares.TryGetValue(of, out var m) || m == null)
+        {
+            m = new Mesh { name = of, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            if (of == "Ice mist") m.MarkDynamic();
+        }
+        spares.Remove(of);
+        m.Clear();
+        return m;
+    }
+
+    static void Swap(ref Mesh now, Mesh next, Dictionary<string, Mesh> spares, params MeshRenderer[] shown)
+    {
+        spares[now.name] = now;
+        now = next;
+        foreach (var r in shown)
+            if (r != null) r.GetComponent<MeshFilter>().sharedMesh = next;
+    }
+
+    void Hands(IceWallMake make)
+    {
         var bounds = new Bounds(new Vector3(make.middle, 0f, IceWall.Line), new Vector3(2f * IceStrip.Span, 1400f, 4000f));
-        Fill(mesh, bounds, make.wallPoints, make.wallUv, make.wallLook, make.wallShelter, make.wallTriangles, make.wallNormals);
+        Mesh wall = null, foot = null, foam = null, veil = null;
+        hands.Enqueue(() => (wall = Spare(mesh.name)).SetVertices(make.wallPoints));
+        hands.Enqueue(() => wall.SetNormals(make.wallNormals));
+        hands.Enqueue(() =>
+        {
+            wall.SetUVs(0, make.wallUv);
+            wall.SetUVs(1, make.wallLook);
+        });
+        hands.Enqueue(() => wall.SetUVs(2, make.wallShelter));
+        hands.Enqueue(() =>
+        {
+            wall.SetTriangles(make.wallTriangles, 0, false);
+            wall.bounds = bounds;
+        });
+        hands.Enqueue(() => (foot = Spare(brash.name)).SetVertices(make.brashPoints));
+        hands.Enqueue(() =>
+        {
+            foot.SetNormals(make.brashNormals);
+            foot.SetUVs(0, make.brashUv);
+        });
+        hands.Enqueue(() =>
+        {
+            foot.SetUVs(1, make.brashLook);
+            foot.SetUVs(2, make.brashShelter);
+        });
+        hands.Enqueue(() =>
+        {
+            foot.SetTriangles(make.brashTriangles, 0, false);
+            foot.bounds = bounds;
+        });
+        if (surge != null)
+            hands.Enqueue(() =>
+            {
+                foam = Spare(surge.name);
+                foam.SetVertices(make.surgePoints);
+                foam.SetUVs(0, make.surgeUv);
+                foam.SetTriangles(make.surgeTriangles, 0, false);
+                foam.bounds = bounds;
+            });
+        if (mist != null)
+            hands.Enqueue(() =>
+            {
+                veil = Spare(mist.name);
+                veil.SetVertices(make.mistPoints);
+                veil.SetUVs(0, make.mistUv);
+                veil.SetColors(make.mistColors);
+                veil.SetTriangles(make.mistTriangles, 0, false);
+                veil.bounds = bounds;
+            });
+        hands.Enqueue(() =>
+        {
+            Swap(ref mesh, wall, spares, shown, reflectShown);
+            Swap(ref brash, foot, spares, brashShown);
+            if (surge != null) Swap(ref surge, foam, spares, surgeShown);
+            if (mist != null) Swap(ref mist, veil, spares, mistShown);
+            Taken(make);
+        });
+    }
+
+    void Taken(IceWallMake make)
+    {
         placed = make.placed;
         sheltered = make.sheltered;
         normals = make.wallNormals;
         dentOf = make.dentOf;
         dentLo = make.dentLo;
         dentHi = make.dentHi;
-        nextBite = 0f;
-        Fill(brash, bounds, make.brashPoints, make.brashUv, make.brashLook, make.brashShelter, make.brashTriangles, make.brashNormals);
-        if (surge != null)
-        {
-            surge.Clear();
-            surge.SetVertices(make.surgePoints);
-            surge.SetUVs(0, make.surgeUv);
-            surge.SetTriangles(make.surgeTriangles, 0);
-            surge.bounds = bounds;
-        }
-        if (mist != null)
-        {
-            mist.Clear();
-            mist.SetVertices(make.mistPoints);
-            mist.SetUVs(0, make.mistUv);
-            mist.SetColors(make.mistColors);
-            mist.SetTriangles(make.mistTriangles, 0);
-            mist.bounds = bounds;
-            nextMist = GameClock.Time + MistEvery;
-        }
+        nextBite = nextMist = 0f;
         middle = make.middle;
         active.Clear();
         active.AddRange(make.active);
@@ -307,17 +384,5 @@ public class IceWallDrawn : MonoBehaviour
     void OnDestroy()
     {
         if (solid != null) Solid.Remove(solid);
-    }
-
-    static void Fill(Mesh into, Bounds bounds, List<Vector3> points, List<Vector2> uv, List<Vector2> look, List<Vector3> shelter, List<int> triangles, Vector3[] normals)
-    {
-        into.Clear();
-        into.SetVertices(points);
-        into.SetNormals(normals);
-        into.SetUVs(0, uv);
-        into.SetUVs(1, look);
-        into.SetUVs(2, shelter);
-        into.SetTriangles(triangles, 0);
-        into.bounds = bounds;
     }
 }

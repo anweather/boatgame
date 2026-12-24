@@ -42,6 +42,40 @@ public sealed partial class GroundStep : RaisingStep
 
     static partial void PackForTheMesh(RaisedIsland island, Made g, System.Func<int, int, bool> hole);
 
+    static void HomeRows(RaisedIsland island, System.Action<int> row)
+    {
+        var plan = island.plan;
+        int n = island.n;
+        if (!WorkKept.On || plan.Grown == null)
+        {
+            GridRows.Each(n, row);
+            return;
+        }
+        string print = WorkKept.Print("home's ground", plan).Said();
+        float[] heights = null;
+        Vector2[] looks = null;
+        if (WorkKept.Read(print, r => (heights, looks) = (r.Take<float>(), r.Take<Vector2>())) && looks.Length == n * n)
+        {
+            island.heights = heights;
+            GridRows.Each(n, j =>
+            {
+                for (int k = j * n; k < (j + 1) * n; k++)
+                {
+                    island.verts[k] = new Vector3(-plan.half + (k - j * n) * island.step, heights[k], -plan.half + j * island.step);
+                    island.colors[k] = new Color(looks[k].x, looks[k].y, 0f, 1f);
+                }
+            });
+            return;
+        }
+        GridRows.Each(n, row);
+        (heights, looks) = (island.heights, System.Array.ConvertAll(island.colors, c => new Vector2(c.r, c.g)));
+        WorkKept.Write(print, w =>
+        {
+            w.Put(heights);
+            w.Put(looks);
+        });
+    }
+
     public override void Make(RaisedIsland island)
     {
         var plan = island.plan;
@@ -72,9 +106,11 @@ public sealed partial class GroundStep : RaisingStep
                 if (water) island.colors[j * n + i].a = 0f;
             }
         }
-        if (made == null) GridRows.Each(n, Row);
+        if (made == null) HomeRows(island, Row);
         else for (int j = 0; j < n; j++) Row(j);
         BrokenCliffsStep.Under(island);
+        BrokenCliffsStep.Begin(island);
+        var layers = LowWork.Run(() => GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan)));
         GridRows.Each(n, j =>
         {
             for (int i = 0; i < n; i++) island.normals[j * n + i] = GrassPlan.GroundNormal(island.heights, n, step, i, j);
@@ -101,7 +137,7 @@ public sealed partial class GroundStep : RaisingStep
         g.tiles = GroundTiles.Across(n) > 1 ? GroundTiles.Cut(island.verts, n, hole) : null;
         g.squares = g.tiles != null ? Squares(island, hole) : null;
         PackForTheMesh(island, g, hole);
-        island.layers = GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan));
+        island.layers = layers.Result;
         int m = (n - 1) / 4 + 1;
         g.farVerts = new Vector3[m * m];
         g.farNormals = new Vector3[m * m];

@@ -17,6 +17,8 @@ Eight things on the ground, seen in a player's build on 2026-12-23. Before and a
 Draw them again: `node tools/ashore-bench/bench.mjs draw 1 cay <folder> --hour 7.6 --set _BeachLook=1,0,0,0 --eyes '1.7:21.6:1.7>1.5:23.9:0'`
 and `draw 1 near <folder> --plants --eyes 'byTreeHeliotrope:0:11:60'`.
 
+The towns, the same way: `towns/README.md` (#1709).
+
 ## What a stranger called them (an agent told nothing, before and after)
 
 | | Before | After |

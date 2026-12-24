@@ -3,27 +3,40 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// A town's paintings laid on one taller picture, so all its painted looks, and the looks that are one plain colour, are one draw in each cell of it (docs/building-kit.md, "One sheet a town"): each painting a band as wide as the sheet, set side by side with itself where it is narrower, with Pad rows of itself again above and below, so it never blurs into the next; under them a row of swatches, one a plain look. A low one is laid several times over in its band (Stacked), so a rope's few turns need no cut. Along a band a painting repeats by itself; up it, a face that runs on past the painting's top is cut there (Cut), so every triangle lies on one band.
+// A town's paintings laid on one taller picture, so all its painted looks, and the looks that are one plain colour, are one draw in each cell of it (docs/building-kit.md, "One sheet a town"): each painting a band as wide as the sheet, set side by side with itself where it is narrower, with Pad rows of itself again above and below, so it never blurs into the next; under them a row of swatches, one a plain look. A low one is laid several times over in its band (Stacked), so a rope's few turns need no cut. A sheet that would stand over Tallest takes the plain stuffs' grain (KitGrain) at half its size, those there is most of first, and what finds no room as a swatch. Along a band a painting repeats by itself; up it, a face that runs on past the painting's top is cut there (Cut), so every triangle lies on one band.
 public sealed class KitSheet
 {
-    public const int Width = 2048, Pad = 16, Swatch = 8;
+    public const int Width = 2048, Pad = 16, Swatch = 8, Tallest = 8192;
 
     public readonly List<(KitPainting painting, int from)> bands = new();
     public readonly List<string> plain = new();
     public readonly int height;
     readonly Dictionary<string, int> bandOf = new(), swatchOf = new();
 
-    public KitSheet(IEnumerable<string> looks)
+    public KitSheet(IEnumerable<string> looks, Func<string, float> much = null)
     {
         int up = 0;
-        foreach (string look in looks.Select(KitMesh.Outdoors).Distinct().OrderBy(l => l, StringComparer.Ordinal))
+        var all = looks.Select(KitMesh.Outdoors).Distinct().OrderBy(l => l, StringComparer.Ordinal).ToList();
+        bool halved = all.Select(Of).Where(p => p != null).Sum(p => p.height * p.Stacked + 2 * Pad) + Swatch > Tallest;
+        var grained = halved ? all.Where(l => KitPaintings.Of(l) == null && KitGrain.Of(l) != null).OrderByDescending(l => much?.Invoke(l) ?? 0f).ToList() : new List<string>();
+        int room = Tallest - 2 * Swatch - all.Select(KitPaintings.Of).Where(p => p != null).Sum(p => p.height * p.Stacked + 2 * Pad);
+        var left = new HashSet<string>();
+        foreach (string l in grained)
         {
-            if (KitPaintings.Of(look) is not { } p)
+            var p = Halved(l, KitGrain.Of(l));
+            int takes = p.height * p.Stacked + 2 * Pad;
+            if (takes > room) left.Add(l);
+            else room -= takes;
+        }
+        foreach (string look in all)
+        {
+            if (left.Contains(look) || Of(look) is not { } full)
             {
                 swatchOf[look] = plain.Count;
                 plain.Add(look);
                 continue;
             }
+            var p = halved ? Halved(look, full) : full;
             if (Width % p.width != 0) throw new ArgumentException($"{p.name} is {p.width} wide: a sheet of {Width} takes only what goes into it evenly");
             bandOf[look] = bands.Count;
             bands.Add((p, up + Pad));
@@ -35,6 +48,20 @@ public sealed class KitSheet
     }
 
     readonly int swatches;
+
+    static KitPainting Halved(string look, KitPainting p)
+    {
+        if (KitPaintings.Of(look) != null || p.height <= 256) return p;
+        float u = 0.5f / p.width, v = 0.5f / p.height;
+        Color Mean(float x, float y)
+        {
+            Color a = p.At(x - u, y - v).linear, b = p.At(x + u, y - v).linear, c = p.At(x - u, y + v).linear, d = p.At(x + u, y + v).linear;
+            return new Color((a.r + b.r + c.r + d.r) * 0.25f, (a.g + b.g + c.g + d.g) * 0.25f, (a.b + b.b + c.b + d.b) * 0.25f, 1f).gamma;
+        }
+        return new KitPainting(p.name, p.width / 2, p.height / 2, Mean, p.until);
+    }
+
+    static KitPainting Of(string look) => KitPaintings.Of(look) ?? KitGrain.Of(look);
 
     public Vector2 At(string look, Vector2 uv, int strip)
     {
@@ -59,7 +86,7 @@ public sealed class KitSheet
         }
         for (int s = 0; s < plain.Count; s++)
         {
-            var c = KitMesh.ColourOf(plain[s]);
+            var c = KitGrain.ColourOf(plain[s]);
             int across = Width / Swatch, x0 = s % across * Swatch, y0 = swatches + s / across * Swatch;
             for (int y = 0; y < Swatch; y++)
                 for (int x = 0; x < Swatch; x++) all[(y0 + y) * Width + x0 + x] = c;
@@ -78,7 +105,7 @@ public sealed class KitSheet
 
     public static KitMesh.Skin Cut(KitMesh.Skin k)
     {
-        if (KitPaintings.Of(k.look) is not { } painting || !k.Painted) return k;
+        if (!k.Painted || Of(k.look) is not { } painting) return k;
         int stacked = painting.Stacked;
         bool whole = true;
         for (int f = 0; f < k.triangles.Count && whole; f += 3)
@@ -141,8 +168,8 @@ public sealed class KitSheet
         var all = new KitMesh.Skin("a sheet");
         foreach (var whole in skins)
         {
-            var k = Cut(whole);
-            var painting = KitPaintings.Of(k.look);
+            var k = Cut(KitGrain.Laid(whole));
+            var painting = Of(k.look);
             var placed = new Dictionary<(int, int), int>();
             for (int f = 0; f < k.triangles.Count; f += 3)
             {

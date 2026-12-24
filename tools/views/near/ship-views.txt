@@ -10,5 +10,5 @@ ship-main-deck     10    ship:2.6,1.0,-6.5      bow        -4   70  -   -   -
 ship-fore-deck     10    ship:-1.2,3.2,11.5     bow+180    -10  70  -   -   -
 ship-lower-deck    10    ship:0.8,-1.2,-7       bow        -2   75  -   -   -
 ship-cabin         10    ship:0.6,1.0,11.8      bow+180    -6   75  -   -   -
-ship-nest          10    ship:0.9,12.0,0.75     bow        -28  75  -   -   -
+ship-nest          10    ship:0,19.32,1.7       bow        -28  75  -   -   -
 ship-from-dock     10    dock:0,1.7             ship       0    55  -   -   -

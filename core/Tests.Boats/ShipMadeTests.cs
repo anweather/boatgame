@@ -59,7 +59,7 @@ public class ShipMadeTests
         return sum;
     }
 
-    const uint PlanBefore = 2702186336u;
+    const uint PlanBefore = 873104270u;
 
     [Test]
     public void HerPlanHerHandlesAndTheNumbersSheSailsByAreAsTheyWere()

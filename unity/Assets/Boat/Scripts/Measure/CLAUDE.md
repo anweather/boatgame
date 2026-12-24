@@ -95,4 +95,4 @@ coroutine of its own. Two runs must take the same steps (B400), so don't change 
   counted it before crew were weighed where they stand, B27); it settles, then measures over the last third, the
   speed made good over the whole measure (the waves' orbits swing a boat about each wave).
 - **`FrameMeter`:** F3 opens its panel.
-- **`FrameWatch` (`-frame-watch`, B504):** every frame over 0.3 s logs `FRAME SLOW <seconds> {before:..._<phase>:<ms>[<our dearest costs>]}|<engine markers>| world= gc= making=` (`FramePhases`); `make/net.mjs`'s `far` and `farswap` pass it and their report lists each machine's.
+- **`FrameWatch` (`-frame-watch`, B504):** every frame over 0.3 s (`-frame-watch 0.02`: over 20 ms) logs `FRAME SLOW <seconds> {before:..._<phase>:<ms>[<our dearest costs>]}|<engine markers>| world= gc= making=` (`FramePhases`); `make/net.mjs`'s `far` and `farswap` pass it and their report lists each machine's.

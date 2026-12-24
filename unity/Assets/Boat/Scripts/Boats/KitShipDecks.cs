@@ -41,10 +41,11 @@ public static class KitShipDecks
             foreach (var m in ShipPlan.Masts)
                 if (m.z > f.aft && m.z < f.fore && (f.deck == ShipPlan.Deck.Lower || f.deck == ShipPlan.Deck.Main || (f.Round && m == ShipPlan.MainMast)))
                 {
-                    float h = CollarHalf(m.diameter);
-                    var box = new ShipPlan.Box(-h, m.z - h, h, m.z + h);
+                    m.RoundAt(f.y, out float at, out float across);
+                    float h = CollarHalf(across);
+                    var box = new ShipPlan.Box(-h, at - h, h, at + h);
                     collars.Add(box);
-                    laid.Add(Kind.Collar, KitLook.Sealed, Shape.Box, new Vector3(0f, f.y - BoardThick * 0.5f + 0.01f, m.z), new Vector3(h * 2f, BoardThick + 0.02f, h * 2f), Quaternion.identity, m.name);
+                    laid.Add(Kind.Collar, KitLook.Sealed, Shape.Box, new Vector3(0f, f.y - BoardThick * 0.5f + 0.01f, at), new Vector3(h * 2f, BoardThick + 0.02f, h * 2f), Quaternion.identity, m.name);
                 }
             Boards(laid, f, collars);
             if (!f.Round)

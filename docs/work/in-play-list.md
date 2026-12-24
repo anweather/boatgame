@@ -1,6 +1,7 @@
-# Everything new, in one round: what to look at (branch feature/everything-new-on)
+# Everything new, in one round: what to look at (branch stack/1224-next)
 
-One builder with Unity, about two hours. Nothing here has been seen in Unity by the people who made it, unless it says so.
+For one builder with Unity. **Nobody has seen any of this in Unity.** First lay the scene, then the twelve things, in order: they are what a friend meets
+in the first hour. What stands under them is for afterwards, and is not a gate.
 The parts that are on and off are said in one line of the log at the start: `NEW PARTS on: ...; off: ...`.
 
 ## Before the round
@@ -20,9 +21,39 @@ Boat.exe -aboard -start-hour 9         # everything new is on by itself (D66)
 - Two players: both must start with the same switches. The planted trees, the rock and the islands are solid.
 - Find a fault's part by leaving parts out one at a time (the last column names them).
 
-## First, what the last joins changed
+## To lay and to make first
 
-Nobody has seen these in Unity; the rest of the round comes after them.
+`node tools/make/compile.mjs build` lays the scene again; it must be done once for this branch. Then look that these are there, for nothing is drawn without them:
+
+| In the scene or the build | What stands on it |
+|---|---|
+| the parts "Whales", "Dinosaurs", "Legends", "Animals ashore" and "Shores' signs" | the whale, the dinosaurs, the giant bird, the animals, the signs of shores people tell of |
+| `IslandsPart`: the gorge's three materials (water, falls, the bridge and what lies about) | the gorge and its rope bridge, else pink or nothing |
+| `Beast.mat`, made by its part (the animals of the legends) | the dinosaurs and the hoofprints |
+| `Resources/Falling water.mat`, committed, its shader `Boat/Falling Water` | the fall at the Evening Door |
+| the village's letters, `Ashore.mat` | the words people say, the animals |
+
+## The twelve, in the order a friend meets them
+
+| | Where | Do | What is right |
+|---|---|---|---|
+| 1 | The start: a build with nothing typed, a new game, on the PC and the Mac | time it, from the click to the first step | everything on (`off: none`), one `ISLAND RAISED` for home, no error, nothing pink. The Mac took 93 to 102 s before; one part of the mend is in. Write the seconds down: over a minute is a fault to say so |
+| 2 | The waking island | lie, look, get up; carry the logs and the mast; one frame picture in the raft's frame | you wake on your back with a crab in sight, the first step gets you up, the two gaps and the mast's foot are ringed; 60 frames a second or the number |
+| 3 | The same beach: step off the raft, both buttons on her, walk backwards; then leave her half in the water and go | pull her up in tugs, hear the thud, let go | she stays where the hands came off; left half in, she knocks, goes, and her sail is seen from where you left her. One button still climbs aboard |
+| 4 | On the raft by day: stand a lit torch by the mast and wait; then throw water with the jar (W) | sail alight at some 10 s | flames sit on the cloth as the boom swings, holes with ragged edges, the logs only blacken, the jar is not in the way |
+| 5 | The crossing on the raft: sail it, lose the mast in the squall, row the last stretch | hold the tiller; let go; look about for something to row with | the rail under the tiller's mark shows how far it is over; with the mast gone the ring finds an oar by itself; oars bring you in. (The chart without an arrow is the ship's: a raft carries none. `-no-arrow-at-sea 2`, home behind you at dusk) |
+| 6 | Home's dock and beach, noon, facing the hill | look at the peak, the cliffs, the grass, the palms' shade; turn quickly | a thin cloud on the peak, no brown lumps; no palm, rock or shadow missing or popping (half the draws are gone: this is where it would show); the frame's time against `-nothing-new` |
+| 7 | The village, 12:00, then dusk by the fire | raise an empty hand; sit down; let a friend sit too | words read at once; people step aside and none stand in each other; time runs by when all sit, and stops for a landfall or a storm |
+| 8 | Debug page, "An ordinary storm: its first wisps", then "the gong", with flax and a fish on the low sand | go in with Kas and sit under the lamps | wisps, a swell, the birds come in and sit, the wall over the sea, the striped sail in the tree, six to eight minutes of wind; at dawn no house lost, the fish gone, the flax farther along |
+| 9 | Off home, the sun going down, then midnight, on a flat sea | watch it set, find the evening star, look up, look at the water | some 70 s for the sun; one steady light in the west before any star; a few brilliant stars and ever fainter ones, no glow like cotton; the frame's time looking up |
+| 10 | The near isle, 11:00: past the tern, between the two white stones, to the bench | sit three seconds, open the chart, then go there | no raft seen before the last bends, then one whole in the reef's gap; a mast with a flag on the chart; one stands on her deck |
+| 11 | The gorge, the pine island 24.5 km from home (537460770) | walk in from the sea, stand at the pool, go behind the falls, up, over the bridge | no step too steep; the bridge sags and creeps under you, two planks gone; time a frame at the pool first (206 soft puffs of spray); the stream is the weakest thing |
+| 12 | Two players, both builds with nothing typed: 3, 4, 7 and 11 again, then save, load, and join late | one does, the other watches | the same raft on the sand, the same fire, the same time running, the same sway of the bridge |
+
+The great storm over home, the ship on the slip, the Evening Door with its fall, the fresh scars on the cliffs, the whale and the rest: below, after these.
+
+## Then, what the joins before these changed
+
 
 1. A player's build, not the Editor: the console's line `looks: none, all or mixed`, how long the sky's shaders took (the slowest one should be about a minute, not twelve), then the game's log with no switch, with `-nothing-new`, with `-not cloud-fluff`, with `-not all-looks` and with `-not all-looks -slow-sun`. No pink, no missing sky.
 2. With `-nothing-new`: the frame's time at noon and at sunset beside develop's. It should be no dearer.
@@ -37,7 +68,11 @@ Nobody has seen these in Unity; the rest of the round comes after them.
 10. **The lighter smoothing (#1647), on the Mac:** start a build with nothing typed. The log says `EDGES smoothed by the edge filter`, and Settings says "by itself: lighter" with a line why when the row is chosen. Set it to on, off and by itself in turn: does the picture change at once, and do ropes, masts and rigging crawl with the filter while the boat rolls? On the PC the same start says `with 4 samples a pixel`, and no `PICTURE` line comes in ten minutes.
 11. **Low detail (#1647):** set it in a build, in the village at noon: nothing pink or black (the shaders without the soft shade are not in a build), corners lighter, grass ending nearer, shadows whole. Back to middle: all as before.
 12. **The clouds drawn first (#1647):** dawn, noon, a storm and above the clouds with `-cloud-sea`: the same clouds as before, none a frame behind while the view turns.
-13. **No stalls (#1647):** `-frame-watch`, sail an hour round home and out 10 km: which `FRAME SLOW` lines are left, and do any name `Calm.Plan`, `Fog.Plan`, `Sky.Cells` or `Sky.Region`? A whale's song and a dinosaur's call heard the first time: no hitch.
+13. **No stalls (#1647):** `-frame-watch 0.02`, sail an hour round home and out 10 km: which `FRAME SLOW` lines are left, and do any name `Calm.Plan`, `Fog.Plan`, `Sky.Cells` or `Sky.Region`? A whale's song and a dinosaur's call heard the first time: no hitch.
+14. **No stalls at a shore (#1647):** `-frame-watch 0.02`, at full speed: to home's village, a hamlet of an ordinary island, a great city, the valley isle and along the ice wall. Which lines name `VillagePeople`, `Islands`, `CityScene.Lay`, `ValleyChemShown` or `IceWallDrawn`?
+    Walk up to the village's people as they come near: nobody may be missing, plain past 45 m or half made for longer than a blink. The isle's fire (Debug page) as before. Quit: the log's last lines say `LONGEST FRAME`.
+15. **The sea near first (#1647):** the same sea from a deck in a gale, looking south and west: time it beside the build before (the PC and the Mac, four samples).
+    Then the same with the sea hidden: only that says how much of the samples' cost the sea is; by the count it cannot be all of the Mac's 35 ms.
 
 ## The round, in the order a crew would sail it
 
@@ -108,8 +143,12 @@ Nobody has seen these in Unity; the rest of the round comes after them.
 | Off home the day before a front, 10:00, 17:00 and sunset, then a fair day | look round, straight up, from a hill; turn slowly | thin combed cloud in loose bands, thicker hour by hour; no blurred streaks running to one point, no shimmer in the far threads as one turns; on the fair day none | on by itself (`-cirrus-combed`) |
 | Off home, a fresh wind (8 m/s or more), any hour | watch the sky for two minutes, then the water | no straight pale line over the sky; small wavering ones low over the water, enough to read the wind by | always on (`WindLines`) |
 | Off home, noon under a closed grey sky, then as it opens | look at the open water, then at the sand by the beach | slate, darker than the sky at the line, dull green over sand; the blue comes back evenly as the sky opens, with no jump | on by itself (`-sea-blue`) |
-| A great storm coming in, any hour of the day | watch it from 30 to 12 km, from the ship and from a hill | cloud all the way, its ice a sheet over it; no moment at which it changes, and no hitch (it goes over between 22 and 15 km) | on by itself (`-cloud-fluff`); the shapes far off only with `-storms-afar`, until they are made anew |
+| A great storm coming in, any hour of the day | watch it from 30 to 12 km, from the ship and from a hill | cloud all the way, its ice a sheet over it; no moment at which it changes, and no hitch (it goes over between 22 and 15 km) | on by itself (`-cloud-fluff`) |
 | Home's reef, 90 m out, noon | swim under a plate and look up; put your face to a boulder; then look from the raft | dim warm green under the plates, knobs and folds in the skin, no shimmer in them as one moves; from the raft as before | on by itself (`-under-clear`) |
+| The Evening Door's bay, noon and evening (`tools/views/near/e1707-fall-views.txt`) | from the beach, from under the fall, then in behind the water and out by the stream | it falls in strands and opens as it goes, a cloud at its foot, the ring's own rock beside it; its roar two thirds of a second late from the beach; the frame under it with `-no-falls` and without | `-evening-door-rock` |
+| Any broken cliff, noon (`tools/views/near/1661-scars-views.txt`) | walk its foot, listen by a pale scar | nearly all dark and grown over; a fresh one is a stepped pale hollow over a bare heap; a crack and a rattle some six seconds before a stone; none on the Evening Door yet (its file was not made again with them) | `-broken-cliffs` |
+| The nearest great city's slip, from 1 km and then on it | pay a piece with coins laid on the bench, come back | the ship stands there as far as she is paid, people at work round her; the last piece, and she goes down the slip once | `-ship-on-the-slip` |
+| A shore somebody told of, a homestead 14 km off at noon and at dusk | look with the eyes at the line | thin smoke over it, birds; hazed as the island under it | `-far-sights` |
 | The Evening Door, 17:46 | walk the way up from the camp to `ground:42331,276` | the sun in the arch, ground meeting rock, no fall through | `-evening-door-rock`, `-slow-sun` |
 | The Evening Door's bay, from about 14:00, then on to the next morning | Debug page, "Everybody aboard, off the new home"; raise a hand to each family; when the last is ashore stand on the sand, then walk up with them | nobody goes out or comes in as they set off: whoever you look at walks on from where they stood; the pot of fire is carried up and the fire lit by it; four wade back for her sails and her yards are bare, five sails up by about 22:00; all asleep, all up in the morning. Watch the 20 s after the last is ashore: a pause longer than that in making the new home's people would show as nobody there | `-everybody-aboard`, `-new-home`, `-evening-door-rock`, `-people`, `-home-village-made`, `-ship-made` |
 | The same, saved and loaded while they walk up; and a friend who joins then | | the same people in the same places, handed over once ("NEW HOME households" once in the log) | the same |
@@ -225,6 +264,15 @@ sea's, trees' and grass's shaders are develop's to the instruction and the land'
    still and a fair day and lost in a great storm; from the cabin it is as it was.
 9. A mate over the ship's side (`-a-ship-that-stops`, not in `-all-new`): sail down and the wheel hard over at once, then the oars,
    backing if they are astern. Is the call heard at 100 m, are its words read at 50, is the arm seen on the crest? (#1693)
+
+## Two pairs of eyes in a strange bay (#1711; behind no switch; seen in no running game yet)
+
+1. Full sail at the wheel: the sea shows under the foot of all three lower sails. Brace her round both ways and let the wind drop: no foot falls over the way ahead for long.
+2. Climb the main mast's rope ladder to the crow's nest (about 25 s): nothing of the yards, stays or ropes goes through hands or face on the way; look over the rail ahead and astern, sails set and in.
+3. At the wheel, sails furled, hold S on: after about half a second every oar backs and the news says "Back the oars". S and D: the port side pulls ahead, the starboard backs, she turns to starboard. Let go: they rest. The mate sees the same oars.
+4. Tied up at the pier the same keys do nothing to the oars.
+5. An online session, a gale: one aloft calls "reef, to port". Heard at the wheel; lost in a great storm.
+6. A strange bay at noon, one aloft, one at the wheel, half sail: is the reef called in time?
 
 ## Coins (`-trade`, in `-all-new`; with it the raft begins bare and earns its steps)
 

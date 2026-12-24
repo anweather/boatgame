@@ -30,3 +30,26 @@ Draw them again: `node tools/sea-bench/bench.mjs draw --craft docs/design/studie
 6. Foam between the logs is brighter than all round it.
 7. A gale's breaking crest has a straight top. It is the wave's own shape, the same sums in `SeaWaves.cs` and `SeaWaves.hlsl` that the boats ride, not the foam's.
 8. Foam ending at the hull in a line did not show in these pictures; one's own hands and the game's sail cannot be drawn by the bench.
+
+# The second time: thatch, coils, the nest, fish, sacks
+
+Before left, after right: `second-raft-lights.jpg` and `second-ship-lights.jpg` (morning, noon, evening; the nest morning and evening), `second-raft-close.jpg`,
+`second-ship-close.jpg`. Three strangers, each told nothing, after rounds 2, 3 (its thatch and fish drawn again) and 4; "before" is what the first time's last stranger said.
+
+| | Before | What the last stranger called it | The mend |
+|---|---|---|---|
+| thatch from below | "cardboard strips" | "convincing reeds, the best view of the thatch" | Its own painting (`AboardPaint.Under`): leaflets over battens, tied |
+| thatch from outside | "cardboard strips" | "reads as thatch from its outline"; close up "printed raffia ribbon", its fringe "paper triangles". **Half done** | Six courses a side of leaflets painted four deep (`Thatch`), leaflets out from under each hem, a thick ridge, a fringe that sways (`RaftHem`) |
+| the ship's coils | "one solid ring", "knitting" | "good twist, but too few turns, a neat wreath" | Real turns with a loose end (`SoftShapes.Coil`) |
+| the crow's nest | "knitting or rubber" | "good weathered wood" | Staves, two hoops, a wooden rail to lean on, bound with rope |
+| the hanging fish | "leather pouches" | "recognisable at once", but "stitched leather" with a drawn face. **Half done** | Split down the back, head and all, tail tied to the line |
+| sacks and bundles | "stained card" | "burlap weave is good", bundles "clearly cloth", "evenly puffed"; the dark ones "crumpled lumps" | One sagging shape gathered at the neck (`SoftShapes.Sack`), woven cloth, one lying in the hollow of two |
+
+## Left, worst first
+
+1. The fish's flesh: brown and matt, one design at nine sizes. It wants light through it, which the kit's shader does not give this look.
+2. Thatch at arm's length: flat bands with clean edges. A cut-out picture for the hem would end it. The fine ribs across the straw are probably the bench's own
+   shadow (the sails show the same): look in Unity before mending.
+3. The net heap on the ship's deck ("folded card, a crab"), the basket's lumps and smooth inside, the rolled blind ("snakeskin"): not in this brief.
+4. The rope bands round the ship's mast have angular ends (eight sides); she has 31 triangles left on her last night.
+5. Not begun: the mast's cracks, the furled sail, the foam between the logs. Lashings are half round now, for fewer triangles, and were not judged close up.

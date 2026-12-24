@@ -802,6 +802,10 @@ and the sailing word follows once in brackets.
   between pairs of uprights; a **stile** is a way over a field wall for a person, not a beast; **steps through a wall**
   are flags built into a retaining wall. A way crosses a wall or fence only at a gap, gate, stile or steps
   (RULINGS 2026-12-10).
+**Grain** and **stuff** (the building kit's)
+: A **stuff** is what a plain look is made of as an eye sees it close to (timber, flint, plaster, straw); its **grain** is that stuff's painting, laid on the
+  finished shapes by the metre, along a board, down a roof, from a flame's foot to its tip (`KitGrain`, `GrainPaint`).
+
 **Sheet joints**, **water streaks**, the **water's mark** and a **wind-cut mat** (a biome test ground's)
 : How a bare rock face is drawn on a test ground (C143's overnight rounds, `TestGroundSurface.hlsl`, `TestGrounds.FaceShade`).
   Granite (the fjord's and the mountain's walls, `ITestGround.Granite`) splits in **sheet joints**, cracks curving along
@@ -1153,7 +1157,8 @@ and the sailing word follows once in brackets.
   and kelp and birds gathered along it. Not the **tide**.
 
 **Crow's nest**
-: The small platform high on the ship's middle mast, reached by the rope ladders (D21). The highest eye on a boat.
+: The small platform high on the ship's middle mast, over her topsail, reached by the rope ladders (D21, #1711). The highest eye on a boat: it looks over
+  every sail, so whoever is **aloft** sees a reef sooner than the one at the wheel, and calls it down.
 
 **Development line** (`develop`), **release line** (`main`) and a **work branch**
 : The repository's branches by git flow (D54, T137, `tools/lib/branches.mjs`). The **development line**, `develop`, is

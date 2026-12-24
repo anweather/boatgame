@@ -96,12 +96,17 @@ public sealed class BoatStep
 
     public bool CrewRowing => Mathf.Abs(CrewStroke) > 0.01f;
 
-    public bool HearTheWheel(float dt)
+    public bool HearTheWheel(BoatDesign design, float dt)
     {
+        float lever = 0f;
         foreach (var s in Crew)
-            if (s.HasTiller) return Orders.Hear(s.Throttle, Sails, dt);
-        Orders.Hear(0f, Sails, dt);
-        return false;
+            if (s.HasTiller)
+            {
+                lever = s.Throttle;
+                break;
+            }
+        bool sail = Orders.Hear(lever, Sails, dt), oars = Orders.HearTheOars(WheelOrders.OrdersTheOars(design) && !tied ? lever : 0f, dt);
+        return sail || oars;
     }
 
     public void SetAll(float set)
@@ -130,7 +135,7 @@ public sealed class BoatStep
     {
         public float tiller, lever, port, starboard, anchoring;
         public int buckets;
-        public bool held;
+        public bool held, backs;
     }
 
     public bool Step(BoatDesign design, float row, float throttle, float steer, int bailing, bool manned, float dt)
@@ -138,7 +143,9 @@ public sealed class BoatStep
         var wind = windAt(body.Position);
         if (WheelOrders.SailsFrom(design)) Orders.Work(Sails, SailHeld, dt);
         var hands = HandsAtWork();
-        bool blades = Oars.Bladed;
+        bool blades = Oars.Bladed, wheelBacks = Orders.OarsBack && hands.held && Mathf.Abs(hands.port) + Mathf.Abs(hands.starboard) < 0.01f;
+        if (wheelBacks) (hands.port, hands.starboard) = WheelOrders.Backed(hands.tiller);
+        hands.backs = wheelBacks;
         SteerAndRow(design, hands, blades, row, steer, dt);
 
         Bilge.bailers = bailing + hands.buckets + (CrewBail(design) ? 1 : 0);
@@ -198,7 +205,7 @@ public sealed class BoatStep
         {
             int pullers = Pullers();
             bool rowing = Mathf.Abs(row) > 0.01f;
-            Oars.manned = pullers > 0 || rowing;
+            Oars.manned = pullers > 0 || rowing || hands.backs;
             perSide = Mathf.Max(1, pullers);
             if (blades && !rowing) steer = 0f;
         }
@@ -220,7 +227,7 @@ public sealed class BoatStep
             Oars.port = steer * 0.7f;
             Oars.starboard = -steer * 0.7f;
         }
-        if ((blades && design.wheel || CrewRowing && design.crewedOars) && Oars.manned)
+        if ((blades && design.wheel || CrewRowing && design.crewedOars) && Oars.manned && !hands.backs)
             Oars.SteerBy(Rudder.angle / Rudder.Most, Mathf.Abs(Vector3.Dot(body.Velocity - hull.WaterVelocity, body.Forward)), !blades);
     }
 

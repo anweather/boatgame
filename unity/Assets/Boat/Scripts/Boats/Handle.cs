@@ -86,8 +86,8 @@ public class Handle : MonoBehaviour
 
     public string Use => grip switch
     {
-        Grip.Tiller when Wheel => "A/D steer (the wheel stays where you leave it), hold W for more sail / S for less, all the way back furls her; the oars are at her oar place; let go and her crew hold her course",
-        Grip.Tiller when SailsFrom => "A/D move the tiller (it stays where you leave it), hold W for more sail / S for less, all the way back furls her; let go and she holds her course",
+        Grip.Tiller when Wheel => "A/D steer (the wheel stays where you leave it), hold W for more sail / S for less, all the way back furls her, and S held on backs her oars (with A/D one side against the other); rowing ahead is at her oar place; let go and her crew hold her course",
+        Grip.Tiller when SailsFrom => (Boat.design.crewedOars ? "hold S on once she is furled and her crew back water; " : "") + "A/D move the tiller (it stays where you leave it), hold W for more sail / S for less, all the way back furls her; let go and she holds her course",
         Grip.Tiller => motor ? "A/D move the tiller (it stays where you leave it), W/S the motor ahead / astern" : "A/D move the tiller (it stays where you leave it)",
         Grip.Oar => (paddle ? "W/S paddle (a paddle in each hand: A/D turn)" : "W/S row (an oar in each hand: A/D turn)") + StillSet,
         Grip.Sheet => "W ease out / S haul in",

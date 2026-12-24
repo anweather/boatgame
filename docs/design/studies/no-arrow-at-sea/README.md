@@ -82,7 +82,8 @@ of it and running down it):
 - **How long off the chart:** at 80 km one raft in nine and one ship in twenty at all, nearly always under two minutes of play. At
   120 km four rafts in ten: one in ten of all for 75 minutes or more, since no island they had charted comes up again and
   they do not stop at a strange one. The ship's one in ten is 8 minutes.
-- **The pole star is worth learning:** it turns 71 in 100 into 94 on the longest passage.
+- **The pole star is worth learning:** it turns 71 in 100 into 94 on the longest passage. Its cost: who misses the island by
+  running along its row ends further off, 61 km in the middle, and 3 in 100 of the 80 km rafts that miss find no land in the time played.
 
 **Lost for over ten minutes with nothing to try?** Hardly ever: nine in ten have under two minutes, which is a night hurried
 through. The exception is the raft over 120 km, 2% of passages, up to 22 minutes, in the open ocean by day. **The sign to
