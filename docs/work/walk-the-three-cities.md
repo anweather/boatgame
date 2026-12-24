@@ -18,11 +18,11 @@ node tools/make/three-cities.mjs             # into unity/Builds/three-cities; e
 
 | Double-click | Ready after | Its files | Its switch |
 |---|---|---|---|
-| **Stand in the city above the clouds** | 1 min | `peak-hanging.town` 3.7 MB, `peak-crown.town` 10.8 MB | `-city-above-the-clouds` |
+| **Stand in the city above the clouds** | 1 min | `peak-hanging.town` 4.2 MB, `peak-crown.town` 13.1 MB | `-city-above-the-clouds` |
 | **Swim in the city under the sea** | 3 min more | `the-deep.town` 22.3 MB, `the-deep.folk` 12.5 MB | `-city-under-the-sea` |
 | **Walk in the city in the cave** | 9 to 17 min more, its light is laid then | `hollow-ways.town` 14.8 MB, `hollow.town` 33.9 MB | `-city-in-the-cave` |
 
-| **Go up to the city above the clouds from its harbour** (a fourth, for afterwards) | 1 to 2 min more | the first city's two files and eleven more, 46 MB together | `-city-above-the-clouds -the-way-up` |
+| **Go up to the city above the clouds from its harbour** (a fourth, for afterwards) | 1 to 2 min more | the first city's two files and eleven more, about 50 MB together | `-city-above-the-clouds -the-way-up` |
 
 - **Everything is off by itself.** A switch turns on all of its city's own: the rope with the first, both ways in and the chair with the cave, the third note with the sea; with each what its people say, what one hears there, and what a crew can bring them (`World/CitySwitches.cs`). `-not the-chair` leaves one part out. One city a game.
 - **No build carries a city's file by itself**, not even the small one: they are made into that folder and never beside the build, so no release takes them.

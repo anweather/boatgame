@@ -13,7 +13,7 @@ far 74.1
 games 83.2
 goals 49.6
 ice 79.7
-islandmaker 60.4
+islandmaker 60.1
 kit 84.8
 land 68.1
 landplan 55.3
