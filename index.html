@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>The chair</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="ring"></div>
+<div id="word"></div>
+<div id="first">
+  <h1>The chair</h1>
+  <p id="says">A little before noon. An old one sits by the quay, in the dark, facing the wrong way. Nobody has time. You have two hands.</p>
+  <p id="together">Two carry it best: whoever opens this page while you are here is with you.</p>
+  <div id="track"><div id="bar"></div></div>
+  <button id="go">Stand on the quay</button>
+  <p id="keys"><span class="mouse">W A S D and the mouse, its button for your hands. Shift to hurry, space to jump.</span><span class="thumbs">Left thumb walks, right thumb looks. A tap is your hands, or a jump.</span></p>
+</div>
+<details id="more">
+  <summary>Places</summary>
+  <div id="places"></div>
+  <label>The day <input id="hour" type="range" min="0" max="600" step="1"></label>
+  <button id="sound">Sound: on</button>
+  <button id="light">From the beginning</button>
+  <button id="friend">With a friend (the arrow keys are theirs)</button>
+  <p id="company"></p>
+</details>
+<script type="module" src="main.js"></script>
+</body>
+</html>
