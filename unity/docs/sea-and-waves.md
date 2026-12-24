@@ -189,8 +189,10 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   frame, more than the whole sea's dots on half a picture of 1920x1080 (4,700 million); the older foam's `Step` takes 2,548. Now 784, 820 million: what a wave weighs is worked out once a frame
   (`FoamTorn.Waves`); waves from 16 m (`LongFrom`) and every swell, with the wind's lee, are summed on a square of 2 m by `TornLongWaves` and read between; what boards a hull is asked within 110 m alone.
   The square needs as much on a coast as at sea and by night as by day, and nothing of it shows in a count of the sea's dots.
+  A step waits till 1/75 s has gone by since the last (`FoamTorn.StepDue`, the time handed on whole; sooner when the eye has moved 4 m): at 60 frames a second each frame lays it, at 240 one in four.
 - **The torn foam is drawn where foam can be seen (#1647, `TornLies`, `TornWhitens`):** four dots in five of a fair sea held a trace of old bubbles too thin for one step of 255. The far caps
-  (`FoamCaps.hlsl`) ask a cell first for its own number against the most it could need, and for the clumps' noises only if it may hold a cap; the specks only from where they are drawn.
+  (`FoamCaps.hlsl`) ask a cell first for its own number against the most it could need, and for the clumps' noises only if it may hold a cap, then whether the cap can
+  reach the dot, is gone by its age, or is dimmer than one found already; the specks only from where they are drawn.
 - **What the torn foam replaces is not worked out (#1647).** With `_FoamTorn` whole, the older foam and the slow detail under it (`oldFoam`, `detailed` in `Sea.shader`'s Frag) are skipped, and the lace's holes are asked for only where surf, a wash, a wake,
   a whale or a whirlpool wants them (`foams`): a dot of fair sea reads 35 textures for 57. A texture read inside such a branch is given its slopes (`_GRAD`), taken outside it. Counted with `tools/sea-bench/bench.mjs draw ... --count`.
   Timed in a build at low detail, 2560x1440, a look left out at a time (RTX 4080 SUPER, 2026-12-24): of 4.4 to 5.3 ms of the card's the torn foam takes 0.8 to 1.4, on a sea with hardly any foam too, and is the first place to look; the beach 0.1 to 0.5, clear water

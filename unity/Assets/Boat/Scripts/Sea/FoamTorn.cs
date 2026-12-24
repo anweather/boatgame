@@ -13,6 +13,11 @@ public static class FoamTorn
 
     public static float Strength(string[] args) => AllLooks.Strength(args, Flag);
 
+    public const float LeastStep = 1f / 75f, MostStep = 0.05f;
+    public const long MovesFor = 8;
+
+    public static bool StepDue(float waited, long movedTexels) => waited >= LeastStep || movedTexels >= MovesFor;
+
     static float Left(float dt, float lasts) => Mathf.Pow(1f / 3f, dt / lasts);
 
     public static Vector4 Laid(float strength, float dt) => new Vector4(Breakers.FoldAt(BreaksUnder, strength), Left(dt, LastsFor), Left(dt, NowFor), Left(dt, StainFor));

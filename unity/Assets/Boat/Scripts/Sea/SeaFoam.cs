@@ -102,6 +102,7 @@ public class SeaFoam : MonoBehaviour
     }
 
     int stepsLeft = -1;
+    float waited;
     float givenStep;
 
     public bool Given => stepsLeft >= 0;
@@ -124,7 +125,12 @@ public class SeaFoam : MonoBehaviour
 
     float NextStep()
     {
-        if (!Given) return GameClock.StepAtMost(0.05f);
+        if (!Given)
+        {
+            float laid = waited;
+            waited = 0f;
+            return laid;
+        }
         if (stepsLeft == 0) return 0f;
         stepsLeft--;
         return givenStep;
@@ -146,10 +152,16 @@ public class SeaFoam : MonoBehaviour
         var cam = Camera.main;
         if (sea == null || cam == null || now == null) return;
         long x = (long)System.Math.Floor(cam.transform.position.x / texel), z = (long)System.Math.Floor(cam.transform.position.z / texel);
+        var origin = sea.Origin;
+        waited = Given ? 0f : Mathf.Min(waited + GameClock.StepAtMost(FoamTorn.MostStep), FoamTorn.MostStep);
+        if (placed && !Given && !FoamTorn.StepDue(waited, System.Math.Max(System.Math.Abs(x - atX), System.Math.Abs(z - atZ))))
+        {
+            LiesAt(CornerOf(origin));
+            return;
+        }
         int movedX = placed ? (int)System.Math.Clamp(x - atX, -size, size) : size, movedZ = placed ? (int)System.Math.Clamp(z - atZ, -size, size) : size;
         atX = x; atZ = z; placed = true;
-        var origin = sea.Origin;
-        var corner = new Vector2((float)((x - size / 2) * (double)texel - origin.x), (float)((z - size / 2) * (double)texel - origin.z));
+        var corner = CornerOf(origin);
 
         float dt = NextStep();
         float strength = sea.weather.windStrength;
@@ -187,8 +199,12 @@ public class SeaFoam : MonoBehaviour
         Shader.SetGlobalVector(TornId, FoamTorn.Shown(torn));
         Shader.SetGlobalVector(FoldId, new Vector4(FoldAt(strength), foldWidth, Streaking(strength), 0f));
         Shader.SetGlobalTexture(TexId, now);
-        Shader.SetGlobalVector(RectId, new Vector4(corner.x, corner.y, 1f / (size * texel), 1f));
+        LiesAt(corner);
     }
+
+    Vector2 CornerOf((double x, double z) origin) => new((float)((atX - size / 2) * (double)texel - origin.x), (float)((atZ - size / 2) * (double)texel - origin.z));
+
+    void LiesAt(Vector2 corner) => Shader.SetGlobalVector(RectId, new Vector4(corner.x, corner.y, 1f / (size * texel), 1f));
 
     void LongWaves()
     {

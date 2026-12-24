@@ -42,6 +42,33 @@ public class FoamTornTests
         Assert.That(FoamTorn.Spread(Vector2.up, 0f).z, Is.EqualTo(0f));
     }
 
+    [TestCase(30, 30)]
+    [TestCase(60, 60)]
+    [TestCase(144, 72)]
+    [TestCase(240, 60)]
+    public void AFastMachineLaysTheFoamNoOftenerThanOneCanSee(int frames, int laid)
+    {
+        float waited = 0f, given = 0f;
+        int steps = 0;
+        for (int i = 0; i < 10 * frames; i++)
+        {
+            waited += 1f / frames;
+            if (!FoamTorn.StepDue(waited, 0)) continue;
+            given += waited;
+            waited = 0f;
+            steps++;
+        }
+        Assert.That(steps / 10f, Is.EqualTo(laid).Within(1f));
+        Assert.That(given, Is.EqualTo(10f).Within(0.02f), "no time is lost between two steps");
+    }
+
+    [Test]
+    public void TheSquareFollowsAnEyeThatMovesWhileTheClockStands()
+    {
+        Assert.That(FoamTorn.StepDue(0f, 0), Is.False);
+        Assert.That(FoamTorn.StepDue(0f, FoamTorn.MovesFor), Is.True);
+    }
+
     static float Eased(float from, float to, float x)
     {
         float t = Mathf.Clamp01((x - from) / (to - from));
