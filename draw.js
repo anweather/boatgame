@@ -3,7 +3,12 @@ import { eyeMatrix, linked, program, sunMatrix, told, within } from './gl.js';
 import { Drawn } from './reef.js';
 import * as S from './shaders.js';
 
-const Far = 84, Reach = { near: 9, home: 7, mid: 17, thing: 4.5, far: 13 }, Shares = 14, Moved = [0, 0, 0], Moved4 = [0, 0, 0, 0];
+const Far = 84, Reach = { near: 8.5, home: 5.6, mid: 15, thing: 4.2, far: 13 }, Shares = 14, Moved = [0, 0, 0], Moved4 = [0, 0, 0, 0], Forms = { brain: 1, staghorn: 2, table: 3, lettuce: 4, sponge: 5, fan: 6, anemone: 2, jar: 7, shell: 7, basket: 7, star: 2, bladder: 7, float: 7, wrap: 4 };
+
+const Below = (t) => {
+  const turn = (t + 9) / 47, k = Math.floor(turn), s = turn - k, x = 30 - 34 * Math.abs(Math.sin(k * 2.4)) + 5 * s;
+  return [[x, -92 + 3 * Math.sin(k * 1.7), 40 + 6 * Math.cos(k * 3.1) + 3 * s], Math.max(0, Math.sin(Math.min(1, s * 1.35) * Math.PI)) ** 0.6 * (0.86 + 0.14 * Math.sin(t * 0.9))];
+};
 
 function rolled(seed) {
   let s = seed;
@@ -40,12 +45,12 @@ function netsMade(gl, n = 512) {
 }
 
 function grainMade(gl, n = 256) {
-  const r = rolled(11), lattice = (m) => Array.from({ length: m * m }, r), out = new Uint8Array(n * n * 4), layers = [4, 8, 16, 32, 64].map((m) => [m, lattice(m)]);
+  const r = rolled(11), lattice = (m) => Array.from({ length: m * m }, r), layers = [4, 8, 16, 32, 64].map((m) => [m, lattice(m)]);
   const at = ([m, l], u, v) => {
     const x = u * m, y = v * m, i = Math.floor(x), j = Math.floor(y), s = x - i, t = y - j, a = s * s * (3 - 2 * s), b = t * t * (3 - 2 * t), g = (p, q) => l[(q % m) * m + (p % m)];
     return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b;
   };
-  const cells = 15, seeds = Array.from({ length: cells * cells }, () => [r(), r()]);
+  const cells = 15, seeds = Array.from({ length: cells * cells }, () => [r(), r()]), grain = new Float32Array(n * n), round = new Float32Array(n * n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const u = i / n, v = j / n;
     let f = 0, w = 0.5;
@@ -59,12 +64,14 @@ function grainMade(gl, n = 256) {
       const s = seeds[((cy + y + cells) % cells) * cells + ((cx + x + cells) % cells)];
       least = Math.min(least, Math.hypot(cx + x + s[0] - u * cells, cy + y + s[1] - v * cells));
     }
-    const o = (j * n + i) * 4;
-    out[o] = Math.max(0, Math.min(255, (f - 0.18) * 330));
-    out[o + 1] = Math.max(0, Math.min(255, (1 - least * 1.25) * 255));
-    out[o + 2] = out[o + 3] = 255;
+    grain[j * n + i] = Math.max(0, Math.min(1, (f - 0.18) * 1.294));
+    round[j * n + i] = Math.max(0, Math.min(1, 1 - least * 1.25));
   }
-  return tiled(gl, n, gl.RGBA8, gl.RGBA, out);
+  return [grain, round].map((h) => {
+    const out = new Uint8Array(n * n * 4), of = (i, j) => h[((j + n) % n) * n + ((i + n) % n)], told = (v) => Math.max(0, Math.min(255, Math.round((v * n * 0.5 * 255) / 40 + 128)));
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) out.set([Math.round(of(i, j) * 255), 0, told(of(i + 1, j) - of(i - 1, j)), told(of(i, j + 1) - of(i, j - 1))], (j * n + i) * 4);
+    return tiled(gl, n, gl.RGBA8, gl.RGBA, out);
+  });
 }
 
 function tiled(gl, n, inside, format, data) {
@@ -94,7 +101,7 @@ export class Drawing {
     this.with = {};
     for (const k in made) try { this.with[k] = linked(gl, made[k]); } catch (e) { throw new Error(`${k}: ${e.message}`); }
     this.nets = netsMade(gl);
-    this.grain = grainMade(gl);
+    [this.grain, this.cells] = grainMade(gl);
     this.pieces();
     this.shapes();
     this.people = new Drawn(gl, folk, S.seenAs);
@@ -163,7 +170,7 @@ export class Drawing {
         }
         return { vao, laid, faces: s[level].faces, picked: new Float32Array(many * 14), many: 0 };
       });
-      return { name: s.name, all, levels, cells: s.cells, kind: s.name === 'kelp' ? 1 : s.name === 'lamp' ? 2 : 0 };
+      return { name: s.name, all, levels, cells: s.cells, kind: s.name === 'kelp' ? 1 : s.name === 'lamp' ? 2 : s.name === 'cloth' ? 3 : 0, form: Forms[s.name.replace(/\d$/, '')] ?? 0 };
     });
     gl.bindVertexArray(null);
     this.kindOf = Object.fromEntries(this.kinds.map((k) => [k.name, k]));
@@ -198,7 +205,7 @@ export class Drawing {
       gl.vertexAttribPointer(1 + i, 3, gl.FLOAT, false, 24, i * 12);
       gl.vertexAttribDivisor(1 + i, 1);
     }
-    this.foam = { vao: gl.createVertexArray(), data: new Float32Array(260 * 4) };
+    this.foam = { vao: gl.createVertexArray(), data: new Float32Array(1100 * 4) };
     gl.bindVertexArray(this.foam.vao);
     this.buffer(new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]));
     gl.enableVertexAttribArray(0);
@@ -363,7 +370,7 @@ export class Drawing {
     this.counted[m.kind] = (this.counted[m.kind] ?? 0) + m.faces / 3;
   }
 
-  frame({ eye, way, fov = 74, time, dt = 0.016, breath = 1, souls = [], fish = {}, drift = null, held = false, feed = [999, 1, 0], tied = null, foam = null, clear = 1 }) {
+  frame({ eye, way, fov = 74, time, dt = 0.016, breath = 1, pale = 0, handed = {}, souls = [], fish = {}, drift = null, held = false, feed = [999, 1, 0], foam = null, clear = 1 }) {
     const gl = this.gl;
     this.sized();
     this.counted = { draws: 0, triangles: 0 };
@@ -371,7 +378,7 @@ export class Drawing {
     this.looksFrom(eye);
     this.times(true);
     const e = eyeMatrix(eye, way, fov, this.wide / this.high, 0.06, 140), l = this.light, f = this.deep.facts, diving = this.deep.solid.diving, bell = this.deep.solid.bell(eye), a = bell?.diving ? { sky: 0.42, lamp: [0.5, 0.29, 0.12] } : this.airAt(eye);
-    this.common = { uSees: e.seen, uEye: eye, uTime: time, uFeed: feed, uOwn: 0, uMoved: Moved, uVeiled: 1.5, uStirred: 0, uClear: f.water.clearer * clear, _UnderClear: [1, Math.max(0, -eye[1]), 1, 0], _UnderBed: [60, 0, 0, 0], _UnderLine: Moved4, _UnderLineBend: Moved4, uSun: l.sun, uSunAir: l.air, uSunLight: l.uSunLight, uSkyLight: l.uSkyLight, uSunSees: l.sees, uNets: this.nets, uGrain: this.grain, uShade: this.shades[0].t, uAir: this.air, uAirLo: f.air.lo, uAirSize: f.air.n.map((n) => n * f.air.cell), uLamps: 1.15, uDay: l.day, uBack: e.back, uNearFar: [0.06, 140], uAirPocket: bell ? [...bell.at, 1] : [0, 0, 0, 0], uSkyHigh: l.high, uSkyLow: l.low };
+    this.common = { uSees: e.seen, uEye: eye, uTime: time, uFeed: feed, uOwn: 0, uMoved: Moved, uVeiled: 1.5, uStirred: 0, uClear: f.water.clearer * clear, _UnderClear: [1, Math.max(0, -eye[1]), 1, 0], _UnderBed: [60, 0, 0, 0], _UnderLine: Moved4, _UnderLineBend: Moved4, uSun: l.sun, uSunAir: l.air, uSunLight: l.uSunLight, uSkyLight: l.uSkyLight, uSunSees: l.sees, uNets: this.nets, uGrain: this.grain, uCells: this.cells, uShade: this.shades[0].t, uAir: this.air, uAirLo: f.air.lo, uAirSize: f.air.n.map((n) => n * f.air.cell), uLamps: 1.15, uDay: l.day, uBack: e.back, uNearFar: [0.06, 140], uAirPocket: bell ? [...bell.at, 1] : [0, 0, 0, 0], uSkyHigh: l.high, uSkyLow: l.low };
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.manyInto ?? this.seenInto);
     gl.viewport(0, 0, this.wide, this.high);
     gl.clearColor(0, 0, 0, 1);
@@ -385,8 +392,9 @@ export class Drawing {
     const picks = this.meshes.map((m) => [m, off(m)]).filter(([m, d]) => {
       if (m.kind === 'divingbell' || m.kind === 'ship' || d > Far || !within(e.seen, m.lo, m.hi) || !m.boxes.some((b) => this.sees(b))) return false;
       const by = this.phone ? 0.5 : 1;
+      if (m.alone) return m.kind === 'rockfar' || (m.kind === 'homemid') === d < Reach.mid * by;
       if (m.kind === 'rock') return d < Reach.near * by;
-      if (m.kind === 'rockfar') return d >= Reach.near * by;
+      if (m.kind === 'rockfar') return true;
       if (m.kind === 'home') return d < Reach.home * by;
       if (m.kind === 'homemid') return d >= Reach.home * by && d < Reach.mid * by;
       if (m.kind === 'homefar') return d >= Reach.mid * by;
@@ -429,10 +437,11 @@ export class Drawing {
       }
       this.laid(g, k, k.levels);
     }
-    if (tied?.length) {
-      const k = this.kindOf.bow, l = k.levels[0];
-      l.many = Math.min(tied.length / 14, l.picked.length / 14);
-      l.picked.set(tied.subarray(0, l.many * 14));
+    for (const name in handed) {
+      const k = this.kindOf[name], l = k.levels[0], all = handed[name];
+      l.many = Math.min(all.length / 14, l.picked.length / 14);
+      if (!l.many) continue;
+      l.picked.set(all.length > l.many * 14 ? all.slice(0, l.many * 14) : all);
       this.laid(g, k, [l]);
     }
     this.use('fish');
@@ -486,9 +495,25 @@ export class Drawing {
     gl.depthMask(false);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
-    this.use('halo', { uRight: e.r, uUp: e.u });
+    const halo = this.use('halo', { uRight: e.r, uUp: e.u, uWide: 1, uAside: Moved });
     gl.bindVertexArray(this.halos);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, f.lamps.length);
+    const [below, much] = Below(time);
+    if (much > 0.01) {
+      gl.bindVertexArray(this.empty);
+      gl.disableVertexAttribArray(1);
+      gl.disableVertexAttribArray(2);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.flat);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.vertexAttrib3f(1, ...below);
+      gl.vertexAttrib3f(2, 1.5 * much, 2 * much, 1.1 * much);
+      told(gl, halo, { uWide: 3.6, uFeed: [-999, 1, 0] });
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      told(gl, halo, { uWide: 0.7 });
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.disableVertexAttribArray(0);
+    }
     if (foam) {
       const n = foam(this.foam.data, eye);
       this.use('bubble', { uRight: e.r, uUp: e.u });
@@ -512,7 +537,7 @@ export class Drawing {
     this.exposed = held || !this.exposed ? want : this.exposed + (want - this.exposed) * (1 - Math.exp(-dt * 0.9));
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, this.wide, this.high);
-    this.use('shown', { uSeen: this.seen, uVeil: this.veil, uDepth: this.depth, uExposed: this.exposed, uBreath: breath, uHere: here, uAdapt: 0.66, uVeilDot: [1 / this.veilWide[0], 1 / this.veilWide[1]] });
+    this.use('shown', { uSeen: this.seen, uVeil: this.veil, uDepth: this.depth, uExposed: this.exposed, uBreath: breath, uPale: pale, uHere: here, uAdapt: 0.66, uVeilDot: [1 / this.veilWide[0], 1 / this.veilWide[1]] });
     gl.bindVertexArray(this.empty);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     this.times(false);
@@ -545,7 +570,7 @@ export class Drawing {
   laid(s, k, levels) {
     const gl = this.gl;
     gl.uniform1i(s.at.uKind.where, k.kind);
-    gl.uniform1f(s.at.uRough.where, /\d$|anemone/.test(k.name) ? 1 : 0.12);
+    gl.uniform1i(s.at.uForm.where, k.form);
     for (const l of levels) {
       if (!l.many) continue;
       gl.bindVertexArray(l.vao);

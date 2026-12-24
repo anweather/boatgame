@@ -313,6 +313,61 @@ export const Water = {
     return b;
   },
 };
+Object.assign(Water, {
+  'shaking out a cloth': (b, t, o = 0) => {
+    const u = ((t + o) / 1.7) % 1, up = soft(u / 0.45) * (1 - soft((u - 0.5) / 0.16));
+    still(b, t, o, 0.10 - 0.12 * up).treads(t, 0.8, o);
+    b.turn(22, pitch(0.10 - 0.16 * up)).solve(21);
+    for (const s of [0, 1]) b.arm(s, [0.20, -0.34 + 0.44 * up, 0.72 - 0.10 * up], [0.9, -0.7, 0], { along: [0.05, 0.1 + 0.5 * up, 0.9], palm: [0, -1, 0.2], curl: 1.0 });
+    return b;
+  },
+  'asleep, wrapped in a leaf': (b, t, o = 0) => {
+    const g = breath(t, 6.5, o), h = breath(t, 9.1, o + 2);
+    b.rest();
+    b.hips = [0.02 * h, 0.015 * g, 0.02 * h];
+    b.turn(1, times(yaw(0.95 + 0.06 * h), pitch(0.10))).spine(0.34 + 0.035 * g, 0.10).turn(21, pitch(0.22)).turn(22, times(roll(0.24), pitch(0.34 + 0.02 * g))).solve();
+    b.leg(0, [0.0, -0.985, 0.04], [0.05, 0.1, 1], [0.05, -0.95, 0.1]).leg(1, [-0.02, -0.965, 0.08], [0.05, 0.1, 1], [0.05, -0.95, 0.1]);
+    b.arm(0, [-0.16, 0.10, 0.34], [0.35, -1, 0.1], { along: [-0.1, 0.95, 0.1], palm: [0.6, 0.2, -0.7], curl: 0.35 });
+    return b.arm(1, [-0.34, 0.02, 0.36], [0.35, -1, 0.1], { along: [-0.3, 0.9, 0.1], palm: [-0.6, 0.2, -0.6], curl: 0.4 });
+  },
+  'shouting, arms flung': (b, t, o = 0) => {
+    const a = breath(t, 0.9, o), k = Math.max(0, sin(t * 6.1 + o));
+    b.rest().floats(t, 0.5, o).turn(1, pitch(0.34 + 0.05 * k)).spine(0.10 + 0.05 * k).turn(21, pitch(-0.12)).turn(22, pitch(-0.22 + 0.10 * k)).solve();
+    for (const s of [0, 1]) {
+      b.leg(s, [0.34, -0.80, -0.12 - 0.16 * s], [0.4, 0, 1], [0.35, -0.8, 0.2]);
+      b.arm(s, [0.72, 0.16 + 0.16 * a * (s ? 1 : -1) + 0.14 * k, 0.34], [0.6, -0.8, -0.6], { along: [0.55, 0.75, 0.35], palm: [-0.35, 0.35, 0.85], curl: 0.02 });
+    }
+    return b;
+  },
+  'shouting, pointing at it': (b, t, o = 0) => {
+    const k = Math.max(0, sin(t * 7.3 + o)) ** 2;
+    b.rest().floats(t, 0.5, o).turn(1, times(yaw(-0.18), pitch(0.36 + 0.06 * k))).spine(0.12, 0, -0.1).turn(21, pitch(-0.12)).turn(22, pitch(-0.24 + 0.12 * k)).solve();
+    b.leg(0, [0.26, -0.84, 0.14], [0.4, 0, 1], [0.35, -0.8, 0.2]).leg(1, [0.30, -0.80, -0.24], [0.4, 0, 1], [0.3, -0.9, 0]);
+    b.arm(1, [0.02, -0.02 + 0.05 * k, 0.80 + 0.14 * k], [0.8, -0.8, 0], { along: [-0.05, 0.02, 1], palm: [-0.4, -0.9, 0], curl: 0.0 });
+    return b.arm(0, [0.50, 0.42, 0.36], [0.7, -0.9, -0.3], { along: [0.1, 0.95, 0.2], palm: [-0.2, 0.3, 0.9], curl: 0.7 });
+  },
+  'taking it badly': (b, t, o = 0) => {
+    const a = breath(t, 1.3, o);
+    b.rest().floats(t, 0.5, o).turn(1, pitch(-0.06)).spine(-0.16 + 0.02 * a).turn(21, pitch(0.10)).turn(22, times(yaw(0.12), pitch(0.24))).solve();
+    for (const s of [0, 1]) b.leg(s, [0.28, -0.90, 0.02 - 0.12 * s], [0.4, 0, 1], [0.3, -0.7, 0.6]);
+    b.arm(0, [-0.16, -0.40, 0.44], [0.95, -0.5, 0], { along: [-0.95, 0.10, 0.2], palm: [0, 0.1, -1], curl: 1.2 });
+    return b.arm(1, [-0.14, -0.50, 0.50], [0.95, -0.5, 0], { along: [-0.95, 0.05, 0.2], palm: [0, 0.1, -1], curl: 1.2 });
+  },
+  'leading by the wrist': (b, t) => {
+    swims(b, t, { every: 0.95, tilt: 1.30, wave: 1.1, pull: 0 });
+    b.arm(1, [0.06, 0.86, 0.22], [1, 0.1, -0.3], { along: [0.05, 1, 0.1], palm: [-0.3, 0, 1], curl: 0.05 });
+    b.arm(0, [0.34, -0.90, -0.24], [0.8, 0, -0.8], { along: [0.15, -1, -0.15], palm: [-0.8, 0, 0.4], curl: 1.25 });
+    b.turn(22, yaw(0.35)).solve(21);
+    return b.fingers(0, 1.25, 1.4);
+  },
+  'led by the wrist': (b, t) => {
+    const g = breath(t, 2.2);
+    b.rest().turn(1, pitch(0.95 + 0.04 * g)).spine(-0.10).turn(21, pitch(-0.3)).turn(22, pitch(-0.35)).solve();
+    for (const s of [0, 1]) b.leg(s, [0.10, -0.95, -0.12 + 0.10 * sin(t * 3 + s * 2.6)], [0.1, 0, 1], [0.1, -0.95, 0.1]);
+    b.arm(0, [0.25, -0.75, 0.35], [0.8, 0, -0.8], { along: [0.2, -0.8, 0.5], palm: [-0.8, 0, 0.2], curl: 0.3 });
+    return b.arm(1, [0.10, 0.80, 0.52], [0.9, -0.3, -0.4], { along: [0.05, 0.8, 0.6], palm: [0, -0.6, 0.8], curl: 0.35 });
+  },
+});
 export const Theirs = Object.keys(Water);
 export const ByFeeling = { calm: 'hanging still', glad: 'glad, all of it', afraid: 'afraid, drawn in', angry: 'angry, made large', joke: 'laughing at it' };
 

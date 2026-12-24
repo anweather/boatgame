@@ -80,7 +80,7 @@ export class Person {
       b.solve();
     }
     this.free = Open.has(this.act);
-    const asleep = this.act.startsWith('sleeping');
+    const asleep = /^(sleeping|asleep)/.test(this.act);
     this.looks(asleep ? null : this.look, dt);
     const blink = (this.clock + this.off) % 4.3;
     this.lid = asleep ? 1 : 0.17 + this.mood.much[4] * 0.45 + this.mood.much[1] * 0.18 + (blink < 0.16 ? 1 : 0) - this.mood.much[2] * 0.17 + this.mood.much[3] * 0.12;
@@ -96,6 +96,12 @@ export class Person {
       }
     }
     this.whole = turn;
+    return this;
+  }
+
+  headless() {
+    const [x, y, z] = this.place(21, [0, -0.09, 0]);
+    for (const b of [21, 22]) this.bones.set([0, 0, 0, x, 0, 0, 0, y, 0, 0, 0, z], b * 12);
     return this;
   }
 
@@ -125,7 +131,7 @@ export class Person {
   }
 }
 
-const Open = new Set(['greeting', 'swimming', 'turning', 'darting', 'upside down, not noticing', 'glad, all of it', 'holding a child', 'held, as a child', 'holding out a bell', 'carrying a load', 'laughing at it', 'afraid, drawn in', 'sleeping, tied to a kelp']);
+const Open = new Set(['greeting', 'swimming', 'turning', 'darting', 'upside down, not noticing', 'glad, all of it', 'holding a child', 'held, as a child', 'holding out a bell', 'carrying a load', 'laughing at it', 'afraid, drawn in', 'sleeping, tied to a kelp', 'shaking out a cloth', 'asleep, wrapped in a leaf', 'taking it badly', 'leading by the wrist', 'led by the wrist']);
 
 const Vert = `
 uniform mat4 seen;
@@ -186,8 +192,9 @@ in vec3 at, normal, rest, restNormal, ray, painted;
 in vec2 uv;
 flat in int part, hue;
 out vec4 colour;
+vec3 held(vec3 v) { return v * inversesqrt(max(dot(v, v), 1e-20)); }
 void main() {
-  vec3 n = normalize(normal), c = vec3(0.5);
+  vec3 n = held(normal), c = vec3(0.5);
   if (dot(n, eyeAt - at) < 0.0 && part != 0 && part != 3 && part != 9) n = -n;
   float shine = 0.0, sheen = 0.0;
   if (part == 0) {
@@ -200,7 +207,7 @@ void main() {
     c *= mix(1.15, 0.72, smoothstep(0.30, 0.05, uv.x));
     sheen = 0.9;
   } else if (part == 2) {
-    vec3 d = normalize(ray), g = normalize(vec3(sin(gaze.x), sin(gaze.y), 1.0));
+    vec3 d = held(ray), g = normalize(vec3(sin(gaze.x), sin(gaze.y), 1.0));
     vec3 r = normalize(cross(vec3(0.0, 1.0, 0.0), g)), u = cross(g, r);
     vec2 e = vec2(dot(d, r), dot(d, u));
     float far = length(e), wide = mix(0.40, 0.52, dusk);
@@ -223,8 +230,8 @@ void main() {
     float weave = 0.5 + 0.5 * sin(uv.y * 520.0) * sin(uv.x * 640.0), stripe = smoothstep(0.80, 0.84, uv.y) * smoothstep(0.95, 0.91, uv.y);
     c = own * (0.90 + 0.10 * weave) * (0.88 + 0.24 * noise3(rest * vec3(16.0, 5.0, 16.0)));
     c = mix(c, hues[hue == 0 ? 1 : 0] * 0.9, stripe * 0.75);
-    vec3 v = normalize(eyeAt - at);
-    c = mix(c, vec3(0.95, 0.70, 0.34) * (0.4 + own), 0.30 * pow(1.0 - abs(dot(n, v)), 2.0));
+    vec3 v = held(eyeAt - at);
+    c = mix(c, vec3(0.95, 0.70, 0.34) * (0.4 + own), 0.30 * pow(max(1.0 - abs(dot(n, v)), 0.0), 2.0));
     sheen = 0.55;
   } else if (part == 5) {
     float rib = smoothstep(0.10, 0.0, abs(uv.x - 0.5)), frill = 0.5 + 0.5 * sin(uv.y * 70.0 + uv.x * 9.0);
@@ -234,7 +241,7 @@ void main() {
   } else if (part == 6) {
     float ring = 0.5 + 0.5 * sin(uv.y * 34.0), rib = 0.5 + 0.5 * cos(uv.x * 14.0 * 6.2832 * 0.5);
     c = mix(hues[hue], hues[3], 0.35 * ring) * (0.80 + 0.25 * rib);
-    vec3 v = normalize(eyeAt - at);
+    vec3 v = held(eyeAt - at);
     float f = abs(dot(n, v));
     c = mix(c, 0.5 + 0.5 * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + f * 0.9)), 0.16);
     sheen = 1.6;
@@ -243,12 +250,12 @@ void main() {
     sheen = hue == 5 ? 1.8 : 0.35;
   } else if (part == 8) {
     float bell = 0.5 + 0.5 * cos(uv.x * 6.2832 * 8.0);
-    c = mix(vec3(0.05, 0.22, 0.24), vec3(0.42, 0.92, 0.78), pow(bell, 3.0) * smoothstep(0.05, 0.4, uv.y)) + vec3(0.5, 0.35, 0.2) * smoothstep(0.16, 0.05, abs(uv.y - 0.3));
+    c = mix(vec3(0.05, 0.22, 0.24), vec3(0.42, 0.92, 0.78), pow(max(bell, 0.0), 3.0) * smoothstep(0.05, 0.4, uv.y)) + vec3(0.5, 0.35, 0.2) * smoothstep(0.16, 0.05, abs(uv.y - 0.3));
     shine = 0.30 + 0.08 * sin(skinClock * 1.3);
     if (hue == 2) { c = vec3(0.16, 0.30, 0.17); shine = 0.0; }
     sheen = 2.2;
   } else {
-    c = pow(painted, vec3(2.2));
+    c = pow(max(painted, 0.0), vec3(2.2));
   }
   colour = seenAs(c, at, n, shine, sheen);
 }`;

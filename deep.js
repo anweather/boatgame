@@ -57,6 +57,8 @@ export class Solid {
     this.lines = f.lines.map((l) => ({ ...l, at: deep.floats(`line-${l.name}`) }));
     this.current = f.current;
     this.bells = f.bells;
+    this.air = { ...f.air, far: deep.part('toair') };
+    this.edge = f.edge;
     this.diving = null;
   }
 
@@ -98,6 +100,89 @@ export class Solid {
     return g.map((v) => v / m);
   }
 
+  farFromAir(q) {
+    const { n, far } = this.air;
+    return q.some((v, i) => v < 0 || v >= n[i]) ? 255 : far[(q[2] * n[1] + q[1]) * n[0] + q[0]];
+  }
+
+  toAir(p) {
+    const { n, lo, cell } = this.air, path = [], near = (at, reach, wide) => {
+      let best = null, least = 255;
+      const q = at.map((v, i) => Math.round((v - lo[i]) / cell - 0.5));
+      for (let c = 0; c < reach ** 3; c++) {
+        const o = [c % reach, Math.floor(c / reach) % reach, Math.floor(c / reach / reach)].map((v, i) => q[i] + v - (reach - 1) / 2), to = o.map((v, i) => lo[i] + (v + 0.5) * cell), far = this.farFromAir(o) + 1.2 * Math.hypot(...to.map((v, i) => v - at[i]));
+        if (this.farFromAir(o) < 255 && far < least && this.clear(at, to, wide)) [best, least] = [o, far];
+      }
+      return best;
+    };
+    let from = [...p];
+    if (!near(p, 3, 0.25)) {
+      path.push(...this.wayOut(p));
+      from = path.at(-1);
+    }
+    let q = near(from, 3, 0.25) ?? near(from, 3, 0.12) ?? near(from, 5, 0.25) ?? near(from, 3, 0.02) ?? near(from, 5, 0.02) ?? near(from, 5, -9);
+    const placed = (o) => o.map((v, i) => lo[i] + (v + 0.5) * cell);
+    for (let k = 0; q && k < 200; k++) {
+      path.push(placed(q));
+      if (this.farFromAir(q) <= 5) break;
+      let next = null, least = this.farFromAir(q);
+      for (const wide of [0.28, 0.1, 0.02]) for (let c = 0; c < 27 && !(next && c === 0); c++) {
+        const o = [q[0] + (c % 3) - 1, q[1] + (Math.floor(c / 3) % 3) - 1, q[2] + Math.floor(c / 9) - 1], far = this.farFromAir(o);
+        if (far < least && this.clear(placed(q), placed(o), wide)) [next, least] = [o, far];
+      }
+      if (!next) break;
+      q = next;
+    }
+    const end = path.at(-1) ?? p, bell = this.bells.reduce((a, b) => (Math.hypot(...b.at.map((v, i) => v - end[i])) < Math.hypot(...a.at.map((v, i) => v - end[i])) ? b : a));
+    while (path.length > 1 && Math.hypot(path.at(-1)[0] - bell.at[0], path.at(-1)[2] - bell.at[2]) < bell.wide + 0.4 && path.at(-1)[1] > bell.at[1] - 1.2 && path.at(-1)[1] < bell.at[1] + 4 && Math.hypot(path.at(-2)[0] - bell.at[0], path.at(-2)[2] - bell.at[2]) < 6 && this.clear(path.at(-2), [bell.at[0], bell.at[1] - 1.5, bell.at[2]], 0.2)) path.pop();
+    if (Math.hypot(...bell.at.map((v, i) => v - end[i])) < 6) path.push([bell.at[0], bell.at[1] - 1.5, bell.at[2]], [bell.at[0], bell.at[1] + 0.62, bell.at[2]]);
+    else path.push([end[0], -0.35, end[2]]);
+    return { path, bell: path.at(-1)[1] < -1 ? bell : null };
+  }
+
+  wayOut(p) {
+    const { lo, cell } = this.air, step = 0.32, key = (o) => (o[0] + 64) * 16384 + (o[1] + 64) * 128 + o[2] + 64, placed = (o) => o.map((v, i) => p[i] + v * step), from = new Map([[key([0, 0, 0]), null]]);
+    let last = null;
+    for (let ring = [[0, 0, 0]]; ring.length && !last; ) {
+      const next = [];
+      for (const o of ring) {
+        const at = placed(o), q = at.map((v, i) => Math.round((v - lo[i]) / cell - 0.5));
+        if (this.farFromAir(q) < 255 && this.clear(at, q.map((v, i) => lo[i] + (v + 0.5) * cell), 0.15)) {
+          last = o;
+          break;
+        }
+        for (let c = 0; c < 6; c++) {
+          const n = o.map((v, i) => v + (i === c >> 1 ? (c & 1 ? 1 : -1) : 0));
+          if (Math.max(...n.map(Math.abs)) > 50 || from.has(key(n)) || this.off(placed(n)) < 0.2) continue;
+          from.set(key(n), o);
+          next.push(n);
+        }
+      }
+      ring = next;
+    }
+    if (!last) return [p];
+    const all = [];
+    for (let o = last; o; o = from.get(key(o))) all.unshift(placed(o));
+    const kept = [];
+    for (let i = 0; i < all.length - 1; ) {
+      let k = all.length - 1;
+      while (k > i + 1 && !this.clear(all[i], all[k], 0.15)) k--;
+      kept.push(all[(i = k)]);
+    }
+    return kept.length ? kept : all;
+  }
+
+  clear(a, b, wide = 0.25) {
+    const m = Math.hypot(...b.map((v, i) => v - a[i]));
+    for (let s = 0; s <= m; s += 0.2) if (this.off(a.map((v, i) => v + ((b[i] - v) * s) / (m || 1))) < wide) return false;
+    return true;
+  }
+
+  turnsBack(p) {
+    const edge = this.edge[Math.max(0, Math.min(this.edge.length - 1, Math.round(p[0] - this.lo[0])))], k = (v) => 3.4 * Math.min(1, Math.max(0, v / 9)) ** 1.5;
+    return [k(-104 - p[0]) - k(p[0] - 108), k(-57 - p[1]), k(-70 - p[2]) - k(p[2] - Math.max(edge, 30) - 24)];
+  }
+
   runs(p) {
     let off = 1e9, way = [0, 0, 0], line = -1, along = 0;
     this.lines.forEach((l, which) => {
@@ -118,13 +203,13 @@ export class Solid {
   bell(p) {
     const d = this.diving?.skin;
     if (d && p[1] > d.at[1] - 0.02 && p[1] < d.at[1] + 2.5 && Math.hypot(p[0] - d.at[0], p[2] - d.at[2]) < 1.32) return d;
-    return this.bells.find((b) => p[1] > b.at[1] - 0.02 && p[1] < b.at[1] + 3.4 && Math.hypot(p[0] - b.at[0], p[2] - b.at[2]) < b.wide + 0.3);
+    return this.bells.find((b) => p[1] > b.at[1] - 0.02 && p[1] < b.at[1] + b.high && Math.hypot(p[0] - b.at[0], p[2] - b.at[2]) < b.wide + 0.3);
   }
 
   within(p) {
     return this.homes.find((h) => {
       const x = p[0] - h.at[0], y = p[1] - h.at[1], z = p[2] - h.at[2], l = [x * h.c - z * h.s, y, x * h.s + z * h.c];
-      return h.kind !== 'Stall' && h.rooms.some((r) => Math.hypot(...r.map((v, i) => v - p[i])) < 1.9) && l.every((v, i) => v > h.low[i] && v < h.high[i]);
+      return h.kind !== 'Stall' && h.kind !== 'Bell' && h.rooms.some((r) => Math.hypot(...r.map((v, i) => v - p[i])) < 1.9) && l.every((v, i) => v > h.low[i] && v < h.high[i]);
     });
   }
 }

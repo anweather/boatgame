@@ -12,9 +12,9 @@ export class Swimmer {
 
   step(dt, { ahead = 0, side = 0, up = 0, yaw = 0, pitch = 0, hurry = false }) {
     const cp = Math.cos(pitch), pace = hurry ? Hurry : Pace, wish = [(Math.sin(yaw) * cp * ahead + Math.cos(yaw) * side) * pace, (Math.sin(pitch) * ahead + up) * pace, (Math.cos(yaw) * cp * ahead - Math.sin(yaw) * side) * pace];
-    const run = this.solid.runs(this.at), ease = 1 - Math.exp(-dt * 2.6);
+    const run = this.solid.runs(this.at), back = this.solid.turnsBack?.(this.at) ?? [0, 0, 0], ease = 1 - Math.exp(-dt * 2.6);
     this.run = run;
-    for (let i = 0; i < 3; i++) this.going[i] += (wish[i] + run.flow[i] - this.going[i]) * ease;
+    for (let i = 0; i < 3; i++) this.going[i] += (wish[i] + run.flow[i] + back[i] - this.going[i]) * ease;
     const steps = Math.max(1, Math.ceil((Math.hypot(...this.going) * dt) / 0.12));
     for (let s = 0; s < steps; s++) {
       for (let i = 0; i < 3; i++) this.at[i] += (this.going[i] * dt) / steps;
