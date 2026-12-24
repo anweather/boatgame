@@ -516,7 +516,7 @@ export class Peak {
   }
 }
 
-export const Rise = 742, Lasts = 74, Grey = 26;
+export const Rise = 742, Lasts = 74, Grey = 26, GreyKept = 38;
 
 export const Outward = [Math.atan2(-94, -42), 0.1], turnsTo = (left) => Smooth((7 - left) / 6);
 
@@ -538,9 +538,9 @@ export class Lift {
     return Lasts - this.s;
   }
 
-  step(dt, body, [vx, vz]) {
+  step(dt, body, [vx, vz], great = false) {
     const { basketAt: o, half } = this.said, reach = half - 0.32;
-    this.s += dt;
+    this.s = Math.max(this.s, great ? GreyKept : 0) + dt;
     const x = Math.max(-reach, Math.min(reach, body.at[0] - o[0] + vx * dt)), z = Math.max(-reach, Math.min(reach, body.at[2] - o[2] + vz * dt)), sway = 0.05 * Math.sin(this.s * 0.9) * Math.min(1, this.down / 40);
     body.at = [o[0] + x + sway, o[1] - this.down, o[2] + z];
     Object.assign(body, { up: 0, stands: true, swims: false, kept: [...o] });

@@ -437,7 +437,7 @@ function moved(dt) {
 }
 
 function lifted_(dt, vx, vz) {
-  drawn.lift.step(dt, body, [vx, vz]);
+  drawn.lift.step(dt, body, [vx, vz], drawn.peak.great);
   const { rides } = state;
   if (rides) {
     const was = rides.u ?? 0, u = (rides.u = turnsTo(drawn.lift.left)), part = u < 1 ? (u - was) / (1 - was) : 1, off = Math.atan2(Math.sin(rides.yaw - state.yaw), Math.cos(rides.yaw - state.yaw));
