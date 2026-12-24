@@ -174,14 +174,17 @@ public class OwnRafts : MonoBehaviour
         Section(root, "Ramp", start, rampEnd, way, OwnRaftPlan.PierWidth);
         var end = new Vector3(p.to.x, p.high, p.to.y);
         Section(root, "Walk", rampEnd, end, way, OwnRaftPlan.PierWidth);
+        var posts = new GameObject("Posts").transform;
+        posts.SetParent(root, false);
         for (float along = 1.5f; along < p.length; along += 3f)
             for (int s = -1; s <= 1; s += 2)
             {
                 var top = start + way * along + side * (s * (OwnRaftPlan.PierWidth * 0.5f - 0.1f));
                 top.y = p.HighAt(along, deck) - 0.1f;
                 var foot = new Vector3(top.x, Mathf.Max(GroundAt(new Vector2(top.x, top.z)), -12f) - 0.5f, top.z);
-                BuildingKit.Post(root, foot, top, 0.22f);
+                BuildingKit.Post(posts, foot, top, 0.22f);
             }
+        BuildingKit.Join(posts);
         var postAt = new Vector3(p.berth.post.x, p.high, p.berth.post.y);
         var post = BuildingKit.Post(root, postAt - Vector3.up * 0.2f, postAt + Vector3.up * 0.6f, 0.2f);
         post.name = "The ship's post";

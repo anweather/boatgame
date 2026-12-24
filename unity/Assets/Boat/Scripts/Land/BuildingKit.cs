@@ -150,6 +150,27 @@ public class BuildingKit : MonoBehaviour
         return post;
     }
 
+    public static void Join(Transform root)
+    {
+        var looks = new Dictionary<Material, List<CombineInstance>>();
+        foreach (var r in root.GetComponentsInChildren<MeshRenderer>())
+        {
+            if (!looks.TryGetValue(r.sharedMaterial, out var parts)) looks[r.sharedMaterial] = parts = new List<CombineInstance>();
+            parts.Add(new CombineInstance { mesh = r.GetComponent<MeshFilter>().sharedMesh, transform = root.worldToLocalMatrix * r.transform.localToWorldMatrix });
+            r.enabled = false;
+        }
+        foreach (var (look, parts) in looks)
+        {
+            var mesh = new Mesh { name = root.name + ", joined", hideFlags = HideFlags.DontSave, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.CombineMeshes(parts.ToArray(), true, true);
+            mesh.RecalculateBounds();
+            var all = new GameObject(mesh.name);
+            all.transform.SetParent(root, false);
+            all.AddComponent<MeshFilter>().sharedMesh = mesh;
+            all.AddComponent<MeshRenderer>().sharedMaterial = look;
+        }
+    }
+
     public static Transform Beam(Transform parent, Vector3 from, Vector3 to, float thick, KitTheme theme = KitTheme.Home, KitLook look = KitLook.Log, string name = "Beam") =>
         Round(name, Of(look, theme), (from + to) * 0.5f, thick, (to - from).magnitude, Quaternion.FromToRotation(Vector3.up, to - from), parent);
 

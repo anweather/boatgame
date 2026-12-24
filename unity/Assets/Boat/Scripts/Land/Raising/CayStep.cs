@@ -11,7 +11,7 @@ public sealed partial class CayStep : RaisingStep
         public float ranAt = -1f;
     }
 
-    public const float AliveWithin = 160f, CrabSees = 1.7f, CrabRuns = 2.2f;
+    public const float AliveWithin = 160f, CrabSees = 1.7f, CrabRuns = 2.2f, TernsSeenTo = 320f;
     readonly List<RaisedIsland> cays = new();
     readonly List<Vector3> people = new();
 
@@ -86,6 +86,7 @@ public sealed partial class CayStep : RaisingStep
         double now = GameClock.World;
         float swing = 7f * Mathf.Sin((float)(now % 1000.0) * 1.7f) + 3f * Mathf.Sin((float)(now % 1000.0) * 4.3f);
         g.swings.localRotation = Quaternion.AngleAxis(swing, g.ragAlong);
+        Terns(g, root);
         if (nearest > AliveWithin) return;
         CayTerns.Step(g.terns, people, GameClock.Step);
         for (int k = 0; k < g.birds.Length; k++)
@@ -94,6 +95,15 @@ public sealed partial class CayStep : RaisingStep
             g.birds[k].SetLocalPositionAndRotation(at, facing);
         }
         Scuttle(island, g);
+    }
+
+    static void Terns(Made g, Vector3 root)
+    {
+        var eye = Camera.main;
+        if (eye == null || g.birds.Length == 0) return;
+        bool seen = StandIns.Seen((eye.transform.position - root).magnitude, Settings.LowDetail) < TernsSeenTo;
+        if (g.birds[0].gameObject.activeSelf == seen) return;
+        foreach (var bird in g.birds) bird.gameObject.SetActive(seen);
     }
 
     void Scuttle(RaisedIsland island, Made g)

@@ -10,7 +10,7 @@ public class IceWallDrawn : MonoBehaviour
     public Shader reflectShader;
     public Shader surgeShader;
 
-    public const float NearSolid = 4000f, MistEvery = 2f, BiteEvery = 2f, BiteMoved = 0.1f, SolidHalf = 1500f, SolidMove = 500f, SolidEvery = 10f;
+    public const float LowMirroredTo = 8000f, NearSolid = 4000f, MistEvery = 2f, BiteEvery = 2f, BiteMoved = 0.1f, SolidHalf = 1500f, SolidMove = 500f, SolidEvery = 10f;
     public const int BitesShown = 8;
 
     static readonly int IceWallId = Shader.PropertyToID("_IceWall");
@@ -84,7 +84,7 @@ public class IceWallDrawn : MonoBehaviour
             shown.enabled = near;
             brashShown.enabled = near;
             if (mistShown != null) mistShown.enabled = near;
-            if (reflectShown != null) reflectShown.enabled = near;
+            if (reflectShown != null) reflectShown.enabled = near && (!Settings.LowDetail || IceWall.Line - at.y < LowMirroredTo);
             if (surgeShown != null) surgeShown.enabled = near;
         }
         if (!near) return;
