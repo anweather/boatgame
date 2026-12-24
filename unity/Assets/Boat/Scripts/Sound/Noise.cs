@@ -16,8 +16,8 @@ public static partial class Noise
 
     public static AudioClip Endless(string name, HeldSamples loop, int seed)
     {
-        var run = new EndlessRun(loop, Rate, seed);
-        var clip = AudioClip.Create(name, loop.Length, 1, Rate, true, run.Read);
+        var run = new EndlessRun(loop, loop.rate, seed);
+        var clip = AudioClip.Create(name, loop.Length, 1, loop.rate, true, run.Read);
         clip.hideFlags = HideFlags.DontSave;
         Voices.Endless(clip, loop);
         return clip;

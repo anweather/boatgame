@@ -6,6 +6,14 @@ public struct EarWant
     public float point, pointHz, wide, wideHz, smear, room;
     public Vector2 toward;
 
+    public EarWant Times(float share)
+    {
+        var less = this;
+        less.point *= share;
+        less.wide *= share;
+        return less;
+    }
+
     public static EarWant Off => new() { pointHz = Farness.OpenHz, wideHz = Farness.OpenHz, toward = Vector2.up };
 
     public static EarWant From(Vector2 toward, float gain, float hz, float smear, float room) => new() { point = gain, pointHz = hz, wideHz = Farness.OpenHz, toward = toward, smear = smear, room = room };

@@ -20,6 +20,7 @@ Kit/PaintingFile.cs reads and writes files, and a page has none of its own
 City/Game/HomeVillageShapes.cs is begun on a worker's thread as the game starts (LowWork) and waited for, and a page has one thread
 City/Game/NearIsleFar.cs reads itself from a file beside the game (WorkKept), and a page has none of its own
 People/PeopleRead.cs reads the people's packed files, whose bytes PersonShape turns into numbers with BitConverter, and is asked by several workers at once
+Sound/TownSounds.cs reads a town's list out of its file as nameless pairs (PlainJson), and the page's own reader hands it the list already read
 ValleyChem/ValleyRest.cs asks the chemistry core (Chem.World), a package of its own that no page is given
 MadeIslands/PeakCliffs.cs cuts the peak's rock in chunks on every worker at once (LowWork), and a page has one thread; the page skins the same rock by tools/walk-page/Maker/Peak.cs
 MadeIslands/PlaceRocks.cs hands that rock on

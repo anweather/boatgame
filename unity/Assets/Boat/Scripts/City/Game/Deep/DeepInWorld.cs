@@ -40,6 +40,7 @@ public sealed class DeepInWorld : MonoBehaviour
     DeepWaterShown water;
     IEnumerator<int> laying;
     float began;
+    TownHeard heard;
 
     public bool Laid => laying == null && shown != null && shown.Done;
     public DeepSwum Body => body;
@@ -103,6 +104,7 @@ public sealed class DeepInWorld : MonoBehaviour
         if (Instance != this) return;
         Instance = null;
         if (SwumPlace.Now == body) SwumPlace.Now = null;
+        TownInEarshot.Gone(heard);
         grown?.Gone();
         people?.Gone();
     }
@@ -133,6 +135,7 @@ public sealed class DeepInWorld : MonoBehaviour
         opened = reading.opening.Result;
         body = new DeepSwum(opened.kept.solid, transform.position);
         SwumPlace.Now = body;
+        heard = DeepHeard.Of(body, transform.position);
         shown = Part<DeepShown>("Rock and houses");
         met = Part<DeepMet>("Solids");
         met.Begin(opened);

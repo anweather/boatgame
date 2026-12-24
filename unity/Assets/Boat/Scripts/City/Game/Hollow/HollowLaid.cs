@@ -155,7 +155,7 @@ public sealed class HollowLaid : MonoBehaviour
         var (mesh, cooked) = ahead[what];
         ahead.Remove(what);
         shapes.Owned(mesh);
-        cooking.Add((mesh, At(transform, "Solid", foot), cooked));
+        cooking.Add((mesh, At(transform, "Solid stone", foot), cooked));
     }
 
     public void Cooked()

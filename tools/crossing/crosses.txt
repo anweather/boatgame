@@ -962,6 +962,7 @@ LandPlan/ConvexRock.cs
 LandPlan/Deep/DeepAirward.cs
 LandPlan/Deep/DeepBreath.cs
 LandPlan/Deep/DeepCurrents.cs
+LandPlan/Deep/DeepEars.cs
 LandPlan/Deep/DeepEye.cs
 LandPlan/Deep/DeepField.cs
 LandPlan/Deep/DeepGrowth.cs
@@ -1039,6 +1040,7 @@ LandPlan/Hollow/ChairHands.cs
 LandPlan/Hollow/ChairNeighbour.cs
 LandPlan/Hollow/DarkWalk.cs
 LandPlan/Hollow/HollowChair.cs
+LandPlan/Hollow/HollowEarshot.cs
 LandPlan/Hollow/HollowPlan.cs
 LandPlan/Hollow/HollowSites.cs
 LandPlan/Hollow/HollowSkin.cs
@@ -1057,6 +1059,7 @@ LandPlan/Hollow/RiverHands.cs
 LandPlan/Hollow/RiverPilot.cs
 LandPlan/Hollow/RiverRaft.cs
 LandPlan/Hollow/RiverRun.cs
+LandPlan/Hollow/WaysHeard.cs
 LandPlan/Hollow/WaysHere.cs
 LandPlan/Hollow/WornPassage.cs
 LandPlan/HomeCave.cs
@@ -1571,6 +1574,7 @@ Sound/TimbersHeard.cs
 Sound/TouchLevels.cs
 Sound/TouchPieces.cs
 Sound/Touches.cs
+Sound/TownBank.cs
 Sound/TownOrLiving.cs
 Sound/WalkersHeard.cs
 Sound/WhaleRecipes.cs
