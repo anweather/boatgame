@@ -76,6 +76,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Valleychem/ValleyWarmthTests.cs" Project="valleychem" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/BeachPlantTests.cs" Project="landplan" />
     <BoatTest Include="$(CoreTests)SlowSunAgreesTests.cs" Project="integration.islands" Why="the slow sun asked alike by the pace, the sky and its weather (world, sky) and the people's hours (talk)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/DrawsTests.cs" Project="integration.islands" Why="the draws of home's ground, rocks and broken cliffs as raised (land, landplan) with the village as made (city, islandmaker, kit) under the sun (sky)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/EverythingNewTests.cs" Project="integration.islands" Why="the broken cliffs raised with the island (land) on the made islands and home (islandmaker, landplan), and the birds that sit on them (life)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/BrokenCliffsRaisedTests.cs" Project="integration.islands" Why="the broken cliffs raised with the island (land) on the made islands and home (islandmaker, landplan), and the birds that sit on them (life)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/DoorRaisedTests.cs" Project="integration.islands" Why="the broken cliffs raised with the island (land) on the made islands and home (islandmaker, landplan), and the birds that sit on them (life)" />
@@ -112,7 +113,9 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ThinGroundTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/LandLevelsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/JoinedPiecesTests.cs" Project="landplan" />
-    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ShadeThrownTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/ShadeThrownTests.cs" Project="world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/DrawsByKindTests.cs" Project="world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/ThinShadeTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ShadeCellsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/FineGroundTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GroundLayersTests.cs" Project="landplan" />

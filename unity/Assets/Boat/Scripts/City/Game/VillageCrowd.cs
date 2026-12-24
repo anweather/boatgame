@@ -199,11 +199,18 @@ public sealed class VillageCrowd : System.IDisposable
             Draw(b, b.shadows, layer, ShadowCastingMode.ShadowsOnly);
         }
         foreach (var t in things.Values)
-            if (t.at.Count > 0) Graphics.RenderMeshInstanced(new RenderParams(thingLook) { layer = layer, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off }, t.mesh, 0, t.at);
-        if (stools.Count > 0) Graphics.RenderMeshInstanced(new RenderParams(thingLook) { layer = layer, receiveShadows = true }, stool, 0, stools);
+            Many("what villagers hold", new RenderParams(thingLook) { layer = layer, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off }, t.mesh, 0, t.at);
+        Many("what villagers hold", new RenderParams(thingLook) { layer = layer, receiveShadows = true }, stool, 0, stools);
         if (plainAt.Count == 0) return;
         for (int part = 0; part < PeopleShapes.Parts; part++)
-            if (plain.GetIndexCount(part) > 0) Graphics.RenderMeshInstanced(new RenderParams(part == PeopleShapes.Skin ? plainSkin : plainCloth) { layer = layer, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off }, plain, part, plainAt);
+            if (plain.GetIndexCount(part) > 0) Many("villagers afar", new RenderParams(part == PeopleShapes.Skin ? plainSkin : plainCloth) { layer = layer, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off }, plain, part, plainAt);
+    }
+
+    static void Many(string kind, RenderParams rp, Mesh mesh, int part, List<Matrix4x4> at)
+    {
+        if (at.Count == 0) return;
+        DrawsTold.Tell(kind, rp, mesh, part, at);
+        Graphics.RenderMeshInstanced(rp, mesh, part, at);
     }
 
     static void Draw(Build b, Batch all, int layer, ShadowCastingMode shadows)
@@ -212,7 +219,7 @@ public sealed class VillageCrowd : System.IDisposable
         all.block.SetVectorArray(nowId, Room(all.now, b.wear));
         all.block.SetVectorArray(wasId, Room(all.was, b.wear));
         all.block.SetVectorArray(whoId, Room(all.who, b.wear));
-        Graphics.RenderMeshInstanced(new RenderParams(b.look) { layer = layer, receiveShadows = true, shadowCastingMode = shadows, matProps = all.block }, b.mesh, 0, all.at);
+        Many("villagers", new RenderParams(b.look) { layer = layer, receiveShadows = true, shadowCastingMode = shadows, matProps = all.block }, b.mesh, 0, all.at);
     }
 
     static List<Vector4> Room(List<Vector4> of, int most)

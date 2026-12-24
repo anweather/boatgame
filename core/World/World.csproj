@@ -156,7 +156,10 @@
     <Compile Include="$(Game)LandPlan/HillsSeen.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/LandLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/JoinedPieces.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/ShadeThrown.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/ShadeThrown.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/SeenFrame.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/ThinShade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/DrawsByKind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/LooseParts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/ShadeCells.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/FineGround.cs" Link="Game/%(Filename)%(Extension)" />

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// A boat's stand-ins by distance (F48, D53, BoatLevels): every boat that is not lashed under another is given them when a scene loads (Give), so the other players' boats have them as one's own. One LODGroup on the boat: whole (every renderer it draws, kept up to date as parts come and go) to BoatLevels.WholeTo, plain to PlainTo, its block to BlockTo, each handed over by a dithered cross-fade over FadeSeconds; the plain and the block are one mesh each in one material, so each is one draw: the plain in the kit's stone with its maps taken off and a palette of the boat's own looks for its texture (a texel a material, the mean of its texture times its colour; the material and the means the material library's StandInLooks), the block in the far islands' shader (its corners coloured from the same palette), bent with the world and thinned by the air as the far field is. From a little short of BlockTo the far field draws the same block in the same shader (FarShapes.Thing) to the horizon or the haze, so where the LODGroup lets it go the two are one picture. The hull and the ship's parts come from BoatLevels, the sails from each mast's sail as set and swung, the rest of a boat as a box a drawn part (BoatLevels.SmallestPart and up); the meshes are made again when a sail is set, furled or swung, a part comes or goes, or the boat is stowed or laid. Off (and -no-boat-standins) draws every boat whole at every distance, as before.
+// A boat's stand-ins by distance (F48, D53, BoatLevels): every boat that is not lashed under another is given them when a scene loads (Give), so the other players' boats have them as one's own. One LODGroup on the boat: whole (every renderer it draws, kept up to date as parts come and go) to BoatLevels.WholeTo, plain to PlainTo, its block to BlockTo, each handed over by a dithered cross-fade over FadeSeconds; the plain and the block are one mesh each in one material, so each is one draw: the plain in the kit's stone with its maps taken off and a palette of the boat's own looks for its texture (a texel a material, the mean of its texture times its colour; the material and the means the material library's StandInLooks), the block in the far islands' shader (its corners coloured from the same palette), bent with the world and thinned by the air as the far field is. From a little short of BlockTo the far field draws the same block in the same shader (FarShapes.Thing) to the horizon or the haze, so where the LODGroup lets it go the two are one picture. The hull and the ship's parts come from BoatLevels, the sails from each mast's sail as set and swung, the rest of a boat as a box a drawn part (BoatLevels.SmallestPart and up); the meshes are made again when a sail is set, furled or swung, a part comes or goes, or the boat is stowed or laid. A part too thin for its shade to be seen from where the eye is throws none (ThinShade, #1647). Off (and -no-boat-standins) draws every boat whole at every distance, as before.
 [DefaultExecutionOrder(200)]
 [RequireComponent(typeof(Boat))]
 public class BoatStandIns : MonoBehaviour
@@ -126,9 +126,12 @@ public class BoatStandIns : MonoBehaviour
                 made = key;
                 Make();
             }
+            if (Camera.main is { } cam) shades.Look(cam.transform.position);
         }
         FollowTheView();
     }
+
+    readonly ThinShades shades = new();
 
     void Show(bool on)
     {
@@ -153,6 +156,7 @@ public class BoatStandIns : MonoBehaviour
         wholeCount = seen.Count;
         whole.Clear();
         whole.AddRange(seen);
+        shades.Take(seen);
         keptFov = -1f;
     }
 
@@ -262,7 +266,7 @@ public class BoatStandIns : MonoBehaviour
         var shipParts = transform.Find(ShipLook.Named);
         foreach (var r in whole)
         {
-            if (r == null || skipped.Contains(r) || r is not MeshRenderer || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+            if (r == null || skipped.Contains(r) || r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly || r.name == RaftMadeShown.Afar || r is not MeshRenderer || !r.enabled || !r.gameObject.activeInHierarchy) continue;
             if (shipParts != null && r.transform.IsChildOf(shipParts)) continue;
             if (!r.TryGetComponent<MeshFilter>(out var mf) || mf.sharedMesh == null) continue;
             var b = mf.sharedMesh.bounds;

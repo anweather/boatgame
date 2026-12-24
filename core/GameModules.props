@@ -31,6 +31,7 @@
     <GameModuleFile Include="$(Game)World/ClimbLine.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/CommandLine.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Cost.cs"                                        Module="world" />
+    <GameModuleFile Include="$(Game)World/DrawsByKind.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/EffectClock.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/EveningDoorPlace.cs"                            Module="world" />
     <GameModuleFile Include="$(Game)World/EveningLight.cs"                                Module="world" />
@@ -72,6 +73,8 @@
     <GameModuleFile Include="$(Game)World/SaveFolder.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/SeatStone.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                      Module="world" />
+    <GameModuleFile Include="$(Game)World/SeenFrame.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/ShadeThrown.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/SharedRoles.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/SlowSun.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/SmallLevels.cs"                                 Module="world" />
@@ -80,6 +83,7 @@
     <GameModuleFile Include="$(Game)World/StandIns.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/StormShape.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/SungHere.cs"                                    Module="world" />
+    <GameModuleFile Include="$(Game)World/ThinShade.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Throwing.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/TownHeard.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Warmth.cs"                                      Module="world" />
@@ -221,7 +225,6 @@
     <GameModuleFile Include="$(Game)LandPlan/RockSkin.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockTree.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ShadeCells.cs"                               Module="landplan" />
-    <GameModuleFile Include="$(Game)LandPlan/ShadeThrown.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkyOpenness.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SortedLevels.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ThinGround.cs"                               Module="landplan" />

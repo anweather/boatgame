@@ -95,6 +95,7 @@ public class Footprints : MonoBehaviour
             material.SetFloat(FadesId, fades);
             material.SetFloat(WashesId, washes);
             var rp = new RenderParams(material) { worldBounds = mesh.bounds, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false, layer = gameObject.layer };
+            DrawsTold.Tell("footprints", rp, mesh, 0, 1);
             Graphics.RenderMesh(rp, mesh, 0, Matrix4x4.identity);
         }
     }

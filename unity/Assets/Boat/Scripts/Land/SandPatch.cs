@@ -301,6 +301,7 @@ public class SandPatch : MonoBehaviour
             worldBounds = new Bounds(new Vector3(drawCorner.x + drawn * 0.5f, 0f, drawCorner.y + drawn * 0.5f), new Vector3(drawn, 400f, drawn)),
             shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, layer = ground.gameObject.layer, matProps = block,
         };
+        DrawsTold.Tell("sand", rp, mesh, 0, 1);
         Graphics.RenderMesh(rp, mesh, 0, matrix);
     }
 

@@ -249,6 +249,7 @@ public sealed partial class ForestStand
         block.SetBuffer(TreesId, buffer);
         LeafGrowthShown.Put(block, wholeShapes[slot % Kinds], LeafGrowth.Of((ForestTrees.Kind)(slot % Kinds)));
         var rp = new RenderParams(StandInFades.Of(material, fades[slot])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+        DrawsTold.Tell("forest", rp, mesh, 0, list.Count);
         Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
     }
 

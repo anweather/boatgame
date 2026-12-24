@@ -24,7 +24,8 @@ public sealed partial class RocksStep : RaisingStep
         public int[] tris;
     }
 
-    public const float Square = 128f;
+    public const float Square = 128f, JoinedSquare = 1024f;
+    public const int OwnShapes = 1;
     public static readonly float[] From = { 260f, 520f, 950f }, Least = { 0.25f, 0.5f, 0.9f };
 
     public override int MakeOrder => 40;

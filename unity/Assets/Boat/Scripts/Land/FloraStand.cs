@@ -16,6 +16,7 @@ public sealed partial class FloraStand
 
     sealed class Slot
     {
+        public bool shades;
         public FloraKind kind;
         public int shape;
         public readonly Level whole = new(), plain = new();
@@ -128,6 +129,7 @@ public sealed partial class FloraStand
             stale = true;
         }
         float step = GameClock.Step;
+        foreach (var s in slots) s.shades = false;
         hidden.Look(hills, patches.Count, i => (patches[i].bounds.min, patches[i].bounds.max));
         for (int i = 0; i < patches.Count; i++)
         {
@@ -135,6 +137,8 @@ public sealed partial class FloraStand
             float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
             bool inView = !hidden[i] && GeometryUtility.TestPlanesAABB(planes, p.bounds);
             float at = inView && seen[i] ? step : -1f;
+            if (away < PalmStand.ShadowReach && inView)
+                for (int k = 0; k < slots.Length; k++) slots[k].shades |= p.slots[k].Count > 0;
             for (int t = 0; t < 2; t++)
             {
                 bool tree = t == 1;
@@ -199,8 +203,9 @@ public sealed partial class FloraStand
         block.SetFloat(UndersidesId, 1f);
         block.SetVector(LeafFlashId, PlantStand.Flash);
         LeafGrowthShown.Put(block, shapes[SlotOf(slot.kind, slot.shape)].whole, LeafGrowth.Of(slot.kind));
-        var shadows = IsTree(slot.kind) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+        var shadows = slot.shades && IsTree(slot.kind) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
         var rp = new RenderParams(StandInFades.Of(material, level.fades)) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+        DrawsTold.Tell("flora", rp, level.mesh, 0, list.Count);
         Graphics.RenderMeshPrimitives(rp, level.mesh, 0, list.Count);
     }
 

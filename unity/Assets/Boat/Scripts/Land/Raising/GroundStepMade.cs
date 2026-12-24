@@ -34,6 +34,9 @@ public sealed partial class GroundStep : RaisingStep
         public Vector4 look, over;
     }
 
+    public const int OwnShapes = 2;
+    public const float JoinedSquare = 768f;
+
     public override int MakeOrder => 0;
     public override int RaiseOrder => 0;
 

@@ -46,7 +46,7 @@ public sealed partial class Where
         some.Add(b);
     }
 
-    void Joined(List<Batch> into, bool shade = false)
+    void Joined(List<Batch> into, bool shade = false, bool only = true)
     {
         foreach (var ((part, _, _), some) in joined)
         {
@@ -59,7 +59,7 @@ public sealed partial class Where
                 foreach (int t in b.tris) tris.Add(first + t);
             }
             var one = Batch.Of(part, corners.ToArray(), tris.ToArray(), shade, some[0].hides);
-            one.shadowOnly = shade;
+            one.shadowOnly = shade && only;
             into.Add(one);
         }
         joined.Clear();
@@ -128,12 +128,12 @@ public sealed partial class Where
             foreach (var (b, part) in new[] { (stone, "broken rock, joined"), (turf, "the turf on the rock, joined") })
             {
                 if (b == null) continue;
-                if (key.level > chunks.KeptTo)
+                if (Before || key.level > chunks.KeptTo)
                 {
                     into.Add(b);
                     continue;
                 }
-                if (!behind.Hides(b.lo, b.hi)) Join(part, 1024f, b);
+                if (!Hid(b.lo, b.hi)) Join(part, 1024f, b);
                 into.Add(ShadeOnly(b));
             }
         }
@@ -174,7 +174,7 @@ public sealed partial class Where
         }
         void Lay(KitMesh mesh, string part, List<Batch> into)
         {
-            var looks = into == villagePlain ? mesh.skins.Where(k => k.triangles.Count > 0).Select(k => new List<KitMesh.Skin> { k }) : KitTogether.Of(mesh.skins, true).GroupBy(g => KitTogether.Plain(g.skins[0]) ? (object)g.key : KitTogether.DrawnIn(g.Look)).Select(g => g.SelectMany(x => x.skins).ToList());
+            var looks = Before || into == villagePlain ? mesh.skins.Where(k => k.triangles.Count > 0).Select(k => new List<KitMesh.Skin> { k }) : KitTogether.Of(mesh.skins, true).GroupBy(g => KitTogether.Plain(g.skins[0]) ? (object)g.key : KitTogether.DrawnIn(g.Look)).Select(g => g.SelectMany(x => x.skins).ToList());
             foreach (var some in looks)
             {
                 var corners = new List<Vector3>();
@@ -185,7 +185,7 @@ public sealed partial class Where
                     corners.AddRange(k.vertices.Select(v => v - c));
                     tris.AddRange(k.triangles.Select(t => first + t));
                 }
-                into.Add(Batch.Of(part, corners.ToArray(), tris.ToArray(), false));
+                into.Add(Batch.Of(part, corners.ToArray(), tris.ToArray(), Before && into == village));
             }
         }
         Lay(near, "the made village", village);
@@ -206,7 +206,10 @@ public sealed partial class Where
         foreach (var shell in into.FindAll(x => x.part == "grass")) shell.passes = 1;
     }
 
+    public static bool Before;
     BehindHills behind;
+
+    bool Hid(Vector3 lo, Vector3 hi) => !Before && behind.Hides(lo, hi);
     double looked;
 
     public List<Batch> At(Vector3 eye, Counted view)
@@ -222,21 +225,27 @@ public sealed partial class Where
             foreach (var (of, shapes, own, square, castsFar) in levelled)
             {
                 int level = of.At(of.Away(eye), 0);
+                if (Before)
+                {
+                    if (shapes[0] is { } whole) Join(castsFar ? "the ground, whole" : whole.part, castsFar ? 384f : whole.part == "path stones" ? 1e6f : 256f, whole);
+                    continue;
+                }
                 if (shapes[level] is not { } shape) continue;
                 if (level < own)
                 {
                     all.Add(shape);
                     continue;
                 }
-                if (!behind.Hides(shape.lo, shape.hi)) Join(castsFar ? "the ground, thin, joined" : shape.part, square, shape);
+                if (!Hid(shape.lo, shape.hi)) Join(castsFar ? "the ground, thin, joined" : shape.part, square, shape);
                 if (castsFar) all.Add(ShadeOnly(shapes[own - 1]));
             }
+        if (Before) Joined(all, true, false);
         Cliffs(all, eye);
         Joined(all);
         Trodden(all, eye);
         float fromFire = (new Vector3(plan.village.x - plan.centre.x, 0f, plan.village.y - plan.centre.y) - eye).magnitude;
         all.AddRange(fromFire < VillageLevels.WholeTo ? village : villagePlain);
-        if (shade != null && fromFire < VillageLevels.WholeTo)
+        if (!Before && shade != null && fromFire < VillageLevels.WholeTo)
             foreach (var cell in shade.cells)
             {
                 int l = ShadeCells.LevelAt(cell.Away(eye), 0);
@@ -250,7 +259,7 @@ public sealed partial class Where
             }
         Joined(all, true);
         Grass(all, eye);
-        foreach (var b in all) b.hidden = b.part != "grass" && !b.part.EndsWith("joined") && behind.Hides(b.lo, b.hi);
+        foreach (var b in all) b.hidden = b.part != "grass" && !b.part.EndsWith("joined") && Hid(b.lo, b.hi);
         foreach (var stand in stands) Plants(all, stand, eye, view);
         return all;
     }
@@ -310,6 +319,7 @@ public sealed partial class Where
             foreach (var (id, p) in skins.skins.OrderByDescending(p => p.Value.Triangles)) Console.WriteLine($"{id} | {KitMesh.PaintOf(id)} | {(KitPaintings.Of(id) != null ? "painted" : "")} | {(RaftSkins.SeenFromBothSides.Contains(id) ? "both" : "")} | {p.uvs.Count(u => u != Vector2.zero)} of {p.uvs.Count} | {p.Triangles}");
             return;
         }
+        Before = args.Contains("--before");
         var where = new Where(seed);
         Console.WriteLine($"made in {clock.Elapsed.TotalSeconds:0} s; ground {where.island.n} points a side, {where.island.step:0.00} m apart; the village {plan2(where)}");
         int w = Array.IndexOf(args, "--at");

@@ -43,7 +43,6 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         internal Vector3 shadedFrom = Vector3.one * float.MaxValue;
     }
 
-    public const float JoinedSquare = 1024f;
 
     public const double SliceMs = 1.2;
     public const int StonesAFrame = 10;
@@ -288,7 +287,10 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         var parameters = new RenderParams(g.stoneLook) { shadowCastingMode = ShadowCastingMode.On, receiveShadows = true, worldBounds = new Bounds(eye.transform.position, Vector3.one * (4f * DoorRock.StonesShown)) };
         for (int k = 0; k < g.stones.Length; k++)
             for (int first = 0; first < g.stonesSeen[k].Count; first += StonesADraw)
+            {
+                DrawsTold.Tell("fallen stones", parameters, g.stones[k], 0, Mathf.Min(StonesADraw, g.stonesSeen[k].Count - first));
                 Graphics.RenderMeshInstanced(parameters, g.stones[k], 0, g.stonesSeen[k], Mathf.Min(StonesADraw, g.stonesSeen[k].Count - first), first);
+            }
     }
 
     static void Hides(RaisedIsland island, Made g, Vector3 eye)

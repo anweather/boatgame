@@ -15,7 +15,8 @@ using UnityEngine;
 // views every run (D2), so a change can be measured. Beside each view's times, the means of Unity's render counters
 // (draws, batches, SetPass calls, triangles, vertices) and the most mesh memory (F46, D53: <file>.counts.txt);
 // -bench-city <km,...> [-bench-city-hours <h,...>] adds views of the great city nearest home from the sea at those
-// distances (toward home, BenchViews.CityEye), and -bench-shots <folder> keeps a picture of each view.
+// distances (toward home, BenchViews.CityEye), and -bench-shots <folder> keeps a picture of each view. What a frame draws,
+// by kind, goes to <file>.kinds.txt, and to the log every ten seconds while the F3 line shows (DrawsInPlay).
 public class FrameMeter : MonoBehaviour
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
@@ -88,6 +89,7 @@ public class FrameMeter : MonoBehaviour
     {
         using var cost = Cost.Of("FrameMeter.Update");
         if (UnityEngine.InputSystem.Keyboard.current?.f3Key.wasPressedThisFrame == true) show = !show;
+        DrawsInPlay.On(gameObject).Now(show);
         if (netFilm != null && GameClock.Time > 20f) FilmForTwo();
         float ms = GameClock.FrameTookSeconds * 1000f;
         FrameTimingManager.CaptureFrameTimings();
@@ -532,6 +534,7 @@ public class FrameMeter : MonoBehaviour
             if (v.valley && ValleyChemShown.Instance != null && t.seconds > 0) Debug.Log(string.Format(CultureInfo.InvariantCulture, "BENCH {0}: the valley stepped {1} times in {2:0.0} s ({3:0.00} a second); the main thread p95 {4:0.00} ms, worst {5:0.00} ms", v.name, ValleyChemShown.Instance.Steps - valleySteps, t.seconds, (ValleyChemShown.Instance.Steps - valleySteps) / t.seconds, t.mainP95, t.mainWorst));
             counted.AppendLine(Counted(v.name));
             File.WriteAllText(Path.ChangeExtension(benchFile, ".counts.txt"), counted.ToString());
+            yield return DrawsInPlay.On(gameObject).Written(Path.ChangeExtension(benchFile, ".kinds.txt"), v.name);
             if (BenchMemory.Asked(args)) yield return BenchMemory.Weigh(v.name, benchFile);
             if (shots != null)
             {

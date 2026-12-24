@@ -57,49 +57,26 @@ public sealed class Tally
 
 public sealed class Counted
 {
-    public const int Wide = 1920, High = 1080, ShadowTexels = 2048;
-    public const float Near = 0.1f, ShadowTo = 50f;
-    public static readonly float[] Splits = { 0f, 0.08f, 0.24f, 0.5f, 1f };
+    public const int Wide = 1920, High = 1080;
+    public const float Near = SeenFrame.Near;
 
-    readonly Vector3 eye, right, up, ahead, toSun, sunRight, sunUp;
+    readonly SeenFrame frame;
+    readonly Vector3 eye, right, up, ahead;
     readonly float across, along;
     readonly int[] hills = new int[Wide * High], solid = new int[Wide * High];
 
     public Counted(Vector3 eye, Vector3 at, float fov, Vector3 toSun)
     {
         this.eye = eye;
-        this.toSun = toSun;
         ahead = (at - eye).normalized;
         right = Vector3.Cross(Vector3.up, ahead).normalized;
         up = Vector3.Cross(ahead, right);
         along = High * 0.5f / Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
         across = along;
-        sunRight = Vector3.Cross(Mathf.Abs(toSun.y) > 0.99f ? Vector3.forward : Vector3.up, toSun).normalized;
-        sunUp = Vector3.Cross(toSun, sunRight);
+        frame = new SeenFrame(eye, at - eye, Vector3.up, fov, Wide / (float)High, toSun);
     }
 
-    public bool InView(Vector3 lo, Vector3 hi)
-    {
-        float w = Wide * 0.5f / across, h = High * 0.5f / along;
-        bool Out(Vector3 n) => Vector3.Dot(new Vector3(n.x > 0f ? hi.x : lo.x, n.y > 0f ? hi.y : lo.y, n.z > 0f ? hi.z : lo.z) - eye, n) < 0f;
-        return !(Out(ahead) || Out(ahead * w + right) || Out(ahead * w - right) || Out(ahead * h + up) || Out(ahead * h - up));
-    }
-
-    public (Vector3 middle, float radius) Cascade(int k)
-    {
-        float from = Mathf.Max(Near, Splits[k] * ShadowTo), to = Splits[k + 1] * ShadowTo;
-        float wide = Mathf.Sqrt(Wide * (float)Wide + High * (float)High) * 0.5f / along;
-        float off = Mathf.Min(to, (from + to) * 0.5f * (1f + wide * wide));
-        return (eye + ahead * off, Mathf.Sqrt((to - off) * (to - off) + wide * wide * to * to));
-    }
-
-    public bool InShadow(int k, Vector3 lo, Vector3 hi)
-    {
-        var (c, r) = Cascade(k);
-        Vector3 m = (lo + hi) * 0.5f - c, e = (hi - lo) * 0.5f;
-        float Reach(Vector3 n) => Mathf.Abs(n.x) * e.x + Mathf.Abs(n.y) * e.y + Mathf.Abs(n.z) * e.z;
-        return Mathf.Abs(Vector3.Dot(m, sunRight)) < r + Reach(sunRight) && Mathf.Abs(Vector3.Dot(m, sunUp)) < r + Reach(sunUp) && Vector3.Dot(m, toSun) > -r - Reach(toSun);
-    }
+    public bool InView(Vector3 lo, Vector3 hi) => frame.Pictures(lo, hi);
 
     bool Seen(Vector3 p, out Vector3 at)
     {
@@ -230,12 +207,11 @@ public sealed class Counted
                 else sum.seen++;
             });
         }
-        var shade = new ShadeThrown(eye, toSun);
-        for (int k = 0; k < 4; k++)
+        for (int k = 0; k < SeenFrame.Squares; k++)
         {
             foreach (var b in batches)
             {
-                if (!b.casts || !shade.Falls(b.lo, b.hi) || !InShadow(k, b.lo, b.hi)) continue;
+                if (!b.casts || !(Where.Before ? frame.Handed(k, b.lo, b.hi) : frame.Shades(k, b.lo, b.hi))) continue;
                 var t = Part(b.part);
                 t.shadow += b.Triangles;
                 t.cascades[k] += b.Triangles;

@@ -33,8 +33,7 @@ public sealed partial class RocksStep : RaisingStep
         new(VertexAttribute.TexCoord3, VertexAttributeFormat.Float32, 4),
     };
 
-    public const int SquaresAFrame = 8, OwnShapes = 1;
-    public const float JoinedSquare = 1024f;
+    public const int SquaresAFrame = 8;
 
     static Corner[] Corners(Level of)
     {

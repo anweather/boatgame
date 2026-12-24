@@ -122,8 +122,7 @@ public sealed partial class GroundStep : RaisingStep
         return mesh;
     }
 
-    public const int SquaresAFrame = 24, OwnShapes = 2;
-    public const float JoinedSquare = 768f;
+    public const int SquaresAFrame = 24;
 
     static JoinedDrawn<T> Joined<T>(Made g, System.Func<DrawnTile, T[]> cornersOf, VertexAttributeDescriptor[] layout, List<int[]> pieces) where T : struct
     {

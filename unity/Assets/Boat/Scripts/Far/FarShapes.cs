@@ -259,6 +259,7 @@ public class FarShapes : MonoBehaviour
                 f.left.SetFloat(FarLeftId, left);
                 rp.matProps = f.left;
             }
+            DrawsTold.Tell("far islands", rp, f.mesh, 0, 1);
             Graphics.RenderMesh(rp, f.mesh, 0, Matrix4x4.Translate(at));
             f.drawnAt = round;
             Drawn++;
@@ -281,6 +282,7 @@ public class FarShapes : MonoBehaviour
             float half = shape.extents.magnitude, top = middle.y + shape.extents.y, bottom = middle.y - shape.extents.y;
             if (away - half > Mathf.Min(Reach.OverHorizon(eye.y, top), airTo)) continue;
             var rp = new RenderParams(island) { worldBounds = Bounds(eye, new Vector3(middle.x, bottom, middle.z), half, top - bottom), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
+            DrawsTold.Tell("far things", rp, t.shape, 0, 1);
             Graphics.RenderMesh(rp, t.shape, 0, t.at.localToWorldMatrix);
             DrawnThings++;
         }
@@ -301,6 +303,7 @@ public class FarShapes : MonoBehaviour
         var put = Matrix4x4.Translate(at);
         if (b.shape != null)
         {
+            DrawsTold.Tell("far islands' towns", rp, b.shape, 0, 1);
             Graphics.RenderMesh(rp, b.shape, 0, put);
             DrawnBeside++;
         }

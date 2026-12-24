@@ -338,6 +338,7 @@ public class Dinosaurs : MonoBehaviour
         {
             if (counts[k] == 0 || meshes[k] == null) continue;
             var rp = new RenderParams(material) { matProps = blocks[k], worldBounds = bounds, receiveShadows = true, shadowCastingMode = BeastLooks.Shades((BeastLook)k) ? ShadowCastingMode.On : ShadowCastingMode.Off };
+            DrawsTold.Tell("dinosaurs", rp, meshes[k], 0, counts[k]);
             Graphics.RenderMeshPrimitives(rp, meshes[k], 0, counts[k]);
         }
         Graphics.RenderMeshPrimitives(new RenderParams(material) { matProps = laidBlock, worldBounds = bounds, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off }, laid, 0, 1);

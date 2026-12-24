@@ -77,18 +77,19 @@ public sealed partial class Where
         var shaded = new List<Matrix4x4>();
         var loud = levels.Select(_ => new List<Matrix4x4>()).ToArray();
         var quiet = levels.Select(_ => new List<Matrix4x4>()).ToArray();
+        float nearest = Squares(stand).Select(s => (Vector3.Max(s.lo, Vector3.Min(s.hi, eye)) - eye).magnitude).DefaultIfEmpty(float.MaxValue).Min();
         foreach (var s in Squares(stand))
         {
             float away = (Vector3.Max(s.lo, Vector3.Min(s.hi, eye)) - eye).magnitude;
-            bool framed = view.InView(s.lo, s.hi) && !behind.Hides(s.lo, s.hi);
+            bool framed = view.InView(s.lo, s.hi) && !Hid(s.lo, s.hi);
             if (away > shadeNear && !framed) continue;
             foreach (var m in s.places)
             {
                 float off = stand.by == StandBy.Palms ? (m.MultiplyPoint3x4(new Vector3(0f, levels[0].shape.verts.Max(v => v.y) * 0.4f, 0f)) - eye).magnitude : away;
                 int l = levels.FindIndex(x => off < x.to);
                 if (l < 0) continue;
-                bool casts = stand.shadow && stand.by switch { StandBy.Palms or StandBy.Forest => off < PalmStand.ShadowReach && (stand.by == StandBy.Palms || l == 0), StandBy.Own => l == 0 || l == 1 && off < PalmStand.ShadowReach, _ => true };
-                if (stand.by == StandBy.Palms)
+                bool casts = stand.shadow && stand.by switch { StandBy.Palms or StandBy.Forest => off < PalmStand.ShadowReach && (stand.by == StandBy.Palms || l == 0), StandBy.Own => Before && l == 0 || l < 2 && off < PalmStand.ShadowReach, _ => Before || nearest < PalmStand.ShadowReach };
+                if (stand.by == StandBy.Palms && !Before)
                 {
                     if (casts) shaded.Add(m);
                     if (framed) quiet[l].Add(m);

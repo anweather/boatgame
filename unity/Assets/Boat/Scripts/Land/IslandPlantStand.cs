@@ -131,10 +131,11 @@ public sealed partial class IslandPlantStand
                 h.distant = distant;
                 h.shades = shades;
             }
-            bool upload = slot.stale;
+            bool upload = slot.stale, near = false;
+            foreach (var h in slot.held) near |= h.shades && h.square.seen;
             if (upload) Gather(slot);
             var shapes = meshes[slot.slot];
-            Drawn(slot, Whole, shapes[0], slot.to.shadow, upload);
+            Drawn(slot, Whole, shapes[0], near, upload);
             Drawn(slot, LowShading, shapes[1], true, upload);
             Drawn(slot, LowQuiet, shapes[1], false, upload);
             Drawn(slot, Far, shapes[2], false, upload);
@@ -182,6 +183,7 @@ public sealed partial class IslandPlantStand
         LeafGrowthShown.Put(block, ShapesOf(slot.slot)[0], LeafGrowth.Of(KindOf(slot.slot)));
         var shadows = shades ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
         var rp = new RenderParams(StandInFades.Of(material, slot.fades[which])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+        DrawsTold.Tell("island plants", rp, mesh, 0, list.Count);
         Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
     }
 

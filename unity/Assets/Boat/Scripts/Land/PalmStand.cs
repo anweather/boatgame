@@ -275,6 +275,7 @@ public sealed partial class PalmStand
             shadeBlocks[k].SetBuffer(PlacesId, shadeBuffer);
             shadeBlocks[k].SetInteger(FirstId, first);
             var rp = new RenderParams(shapes.shade) { shadowCastingMode = ShadowCastingMode.ShadowsOnly, receiveShadows = false, worldBounds = bounds, matProps = shadeBlocks[k] };
+            DrawsTold.Tell("palms' shade", rp, shapes.shades[shape], 0, count);
             Graphics.RenderMeshPrimitives(rp, shapes.shades[shape], 0, count);
         }
     }
@@ -313,6 +314,7 @@ public sealed partial class PalmStand
         for (int part = 0; part < Parts; part++)
         {
             var rp = new RenderParams(StandInFades.Of(shapes.drawn[part], fades[list])) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, worldBounds = extent, matProps = block };
+            DrawsTold.Tell("palms", rp, mesh, part, places.Count);
             Graphics.RenderMeshPrimitives(rp, mesh, part, places.Count);
         }
     }

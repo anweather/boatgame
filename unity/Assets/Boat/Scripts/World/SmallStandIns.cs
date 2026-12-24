@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The small things' stand-ins kept to their lines (F51, SmallLevels): a thing that fades to nothing (Fade: a loose thing, a city's furniture in a size class) or to a plain stand-in and then nothing (Fade with a plain: a player's body) is one LODGroup of its own, its shares turned from its lines in metres again whenever the view's field or the LoD bias changes; a group that only cross-fades between levels set elsewhere (CrossFades: an island's ground and rocks) is kept to cross-fade. All are dither cross-faded over SmallLevels.FadeSeconds. Off (SmallLevels.Off, turned at run time too) puts each back as before: a fading thing drawn at every distance, a cross-fading group swapped in one frame. One of these is made with the first thing given (Live), kept between scenes, and lets a group go when it is destroyed.
+// The small things' stand-ins kept to their lines (F51, SmallLevels): a thing that fades to nothing (Fade: a loose thing, a city's furniture in a size class) or to a plain stand-in and then nothing (Fade with a plain: a player's body) is one LODGroup of its own, its shares turned from its lines in metres again whenever the view's field or the LoD bias changes; a group that only cross-fades between levels set elsewhere (CrossFades: an island's ground and rocks) is kept to cross-fade. All are dither cross-faded over SmallLevels.FadeSeconds. What fades throws no shade while it is too small to be seen (ThinShades, #1647). Off (SmallLevels.Off, turned at run time too) puts each back as before: a fading thing drawn at every distance, a cross-fading group swapped in one frame. One of these is made with the first thing given (Live), kept between scenes, and lets a group go when it is destroyed.
 [DefaultExecutionOrder(210)]
 public class SmallStandIns : MonoBehaviour
 {
@@ -17,6 +17,9 @@ public class SmallStandIns : MonoBehaviour
     readonly List<LODGroup> crossing = new();
     float keptFov = -1f, keptBias = -1f;
     bool off;
+    public const float ShadesEvery = 0.25f;
+    readonly ThinShades shades = new();
+    float nextShades;
 
     public static int Fading => live != null ? live.fading.Count : 0;
 
@@ -44,6 +47,7 @@ public class SmallStandIns : MonoBehaviour
         if (Application.isPlaying)
         {
             Live.fading.Add(k);
+            live.shades.Take(whole);
             off = live.off;
         }
         Set(k, CameraFov(), QualitySettings.lodBias, off);
@@ -119,6 +123,11 @@ public class SmallStandIns : MonoBehaviour
         float fov = CameraFov(), bias = QualitySettings.lodBias;
         bool moved = Mathf.Abs(fov - keptFov) >= 0.5f || Mathf.Abs(bias - keptBias) >= 0.01f;
         fading.RemoveAll(k => k.group == null);
+        if (!off && GameClock.Reached(nextShades) && Camera.main is { } eye)
+        {
+            nextShades = GameClock.Next(ShadesEvery);
+            shades.Look(eye.transform.position);
+        }
         if (!turned && !moved) return;
         keptFov = fov;
         keptBias = bias;
