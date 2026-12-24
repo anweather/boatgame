@@ -560,6 +560,9 @@
     <Compile Include="$(Game)Land/CayShore.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/CayTerns.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/CastawayPlaces.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/RaftBuilding.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/PartInHands.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/HandTaught.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/VillagePatchesPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/GamePostPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/WashUpPlan.cs" Link="Game/%(Filename)%(Extension)" />

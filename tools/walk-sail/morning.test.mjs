@@ -1,0 +1,111 @@
+// The first ten minutes' rules as the page runs them: the raft made whole by hand, the mast tried too early, the squall that takes the mast of whoever keeps the sail and spares whoever lets it go, the oars; and the watcher's count. Left out, and said so, where there is no .NET.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { hasNet } from '../walk-code/make.mjs';
+import { begins, build, here, rules } from './make.mjs';
+import { atHour, hourOf } from './page/day.js';
+import { Watched } from './page/watched.js';
+
+const skip = hasNet() ? false : 'no .NET 8 on this machine: the first ten minutes\' rules are not turned', kept = (f) => JSON.parse(readFileSync(join(here, 'kept', f), 'utf8')), told = kept('begins.json'), crossing = kept('crossing.json');
+
+const beach = async () => {
+  const file = join(build, 'begins-tested.js');
+  begins(file);
+  const { Beach$ } = await import(file), b = Beach$.make(told.laid, told.site[0], told.site[1], told.thick, told.length, told.mastForward, Float32Array.from(told.lie));
+  b.groundAt = () => 0.6;
+  const at = (p, to, closes, holds) => {
+    const d = to.map((v, k) => v - p[k]), l = Math.hypot(...d);
+    b.Step(...p, ...d.map((v) => v / l), (Math.atan2(d[0], d[2]) * 180) / Math.PI, closes, holds, true, 0, 0.05);
+  }, takes = (i) => {
+    const { x, y, z } = b.things[i].at, p = [x, y + 1.4, z - 1];
+    at(p, [x, y, z], true, true);
+    assert.equal(b.held, i);
+    return p;
+  };
+  return { b, at, takes };
+};
+
+test('two logs and then the mast make her whole; a mast brought first falls and is counted', { skip }, async () => {
+  const { b, at, takes } = await beach(), [sx, sz] = told.site, by = [sx, 1.6, sz - 2.6], frame = [sx, 0, sz];
+  assert.equal(b.raft.LogsPlaced, 4);
+  takes(2);
+  at(by, frame, false, true);
+  assert.equal(b.lays, false, 'the frame offered the mast a place among the gaps');
+  at(by, frame, false, false);
+  assert.equal(b.tooEarly, 1);
+  for (let i = 0; i < 60; i++) at(by, frame, false, false);
+  assert.equal(b.things[2].falls, false, 'it never came to lie');
+  for (const i of [0, 1, 2]) {
+    takes(i);
+    at(by, frame, false, true);
+    assert.equal(b.lays, true);
+    at(by, frame, false, false);
+    assert.equal(b.held, -1);
+  }
+  assert.ok(b.Whole);
+});
+
+test('a log let go on the way lies on the ground there', { skip }, async () => {
+  const { b, at, takes } = await beach(), p = takes(0), far = [p[0] - 6, 2.2, p[2] - 6];
+  at(far, [far[0], 1, far[2] + 5], false, true);
+  at(far, [far[0], 1, far[2] + 5], false, false);
+  for (let i = 0; i < 60; i++) at(far, [far[0], 1, far[2] + 5], false, false);
+  const { x, y } = b.things[0].at;
+  assert.ok(Math.abs(x - far[0]) < 0.3 && y > 0.6 && y < 0.85, `it lies at ${x}, ${y}`);
+  assert.equal(b.raft.LogsPlaced, 4);
+});
+
+test('the squall takes the mast of whoever keeps the sail, spares whoever let it go, and the oars bring her on', { skip }, async () => {
+  const file = join(build, 'squall-tested.js');
+  rules(file);
+  const { Aboard$ } = await import(file), { told: t, home } = crossing, [hx, hz] = home.dockHead, sails = (keeps) => {
+    const a = Aboard$.make(Float32Array.from(t)), she = a.she, far = () => Math.hypot(she.boat.body.position.x - hx, she.boat.body.position.z - hz);
+    a.Squalls(hx, hz);
+    a.Stands(0, true, 0.6, -1.4, true);
+    a.Holds(true);
+    const k = 125 / Math.hypot(t[10] - hx, t[11] - hz);
+    she.Put(hx + (t[10] - hx) * k, hz + (t[11] - hz) * k, t[12]);
+    let broke = null;
+    for (let i = 0; i < 40 * 20; i++) {
+      a.Pass(0.05);
+      a.squall.Say(she);
+      if (!keeps && a.squall.said[1] > -2 && a.squall.said[0]) a.Holds(false);
+      if (broke === null && she.boat.step.MastBroken) broke = a.squall.said[1];
+      if (broke !== null) break;
+    }
+    return { a, she, broke, far };
+  };
+  assert.equal(sails(false).broke, null, 'the mast of a sail let go broke');
+  const { a, she, broke, far } = sails(true);
+  assert.ok(broke > 0 && broke < 4.5, `it broke ${broke} s after the squall struck`);
+  she.boat.body.velocity.x = she.boat.body.velocity.z = 0;
+  const was = far();
+  a.Stands(0, true, 0, -0.45, false);
+  a.Rows(1, 0);
+  for (let i = 0; i < 20 * 20; i++) a.Pass(0.05);
+  assert.ok(was - far() > 8, `twenty seconds at the oars brought her ${(was - far()).toFixed(1)} m nearer`);
+});
+
+test('the day goes on by the cay\'s own hours, and never past dusk', () => {
+  assert.equal(hourOf(0), 7);
+  assert.ok(Math.abs(hourOf(9 * 60) - 17.8) < 0.11);
+  assert.equal(hourOf(1e5), 19.4);
+  for (let h = 7, was = -1; h <= 19.4; h += 0.1) {
+    assert.ok(atHour(h) > was);
+    was = atHour(h);
+  }
+});
+
+test('standing still is counted from twenty seconds on, and doing something new ends it', () => {
+  const w = new Watched();
+  for (let i = 0; i < 100; i++) w.step(0.1, [i * 0.1, 0], 'walking');
+  assert.equal(w.stood.length, 0);
+  for (let i = 0; i < 300; i++) w.step(0.1, [10, 0], 'before the frame');
+  w.did('log');
+  for (let i = 0; i < 100; i++) w.step(0.1, [10, 0], 'before the frame');
+  assert.equal(w.stood.length, 1);
+  assert.ok(Math.abs(w.stood[0].long - 30) < 1.2);
+  assert.equal(w.did('log'), false);
+});

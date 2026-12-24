@@ -409,7 +409,7 @@ public static partial class Program
             float x = N(0), z = N(1), floor = Mathf.Max(place.Plan.DeckAt(new Vector2(x, z)), Mathf.Max(place.Ground.Water, place.Ground.Height(x, z)));
             var at = new Vector3(x, floor + N(2), z);
             if (all.Any(o => Vector3.Distance(o.at, at) < 0.6f)) continue;
-            all.Add(new PlacePerson(at, f.Length > 3 ? N(3) : n * 137 % 360, pose == "child" ? PersonPose.Stand : Enum.Parse<PersonPose>(pose, true), n, young ? 1.06f + 0.1f * (n % 4) : 1.6f + 0.05f * (n % 4)));
+            all.Add(new PlacePerson(at, f.Length > 3 ? N(3) : n * 137 % 360, pose == "child" ? PlacePose.Stand : Enum.Parse<PlacePose>(pose, true), n, young ? 1.06f + 0.1f * (n % 4) : 1.6f + 0.05f * (n % 4)));
         }
         return all;
     }

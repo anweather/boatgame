@@ -14,8 +14,14 @@ export function net() {
 
 export function rules(to) {
   mkdirSync(dirname(to), { recursive: true });
-  const files = readdirSync(join(here, 'Rules')).flatMap((f) => ['--with', join(here, 'Rules', f)]), said = spawnSync('dotnet', [turner(), root, to, 'Aboard', 'Afloat', 'Trial', '--apart', ...files], { encoding: 'utf8', maxBuffer: 1e8 }), answer = JSON.parse(said.stdout || '{}');
+  const files = readdirSync(join(here, 'Rules')).flatMap((f) => ['--with', join(here, 'Rules', f)]), said = spawnSync('dotnet', [turner(), root, to, 'Aboard', 'Afloat', 'Trial', 'FirstSquall', '--apart', ...files], { encoding: 'utf8', maxBuffer: 1e8 }), answer = JSON.parse(said.stdout || '{}');
   if (!answer.fine) throw new Error(`the rules were not turned:\n  ${(answer.refused ?? [said.stderr]).join('\n  ')}`);
+  return answer;
+}
+
+export function begins(to) {
+  const files = readdirSync(join(here, 'Begins')).flatMap((f) => ['--with', join(here, 'Begins', f)]), said = spawnSync('dotnet', [turner(), root, to, 'Beach', 'Greeter', ...files], { encoding: 'utf8', maxBuffer: 1e8 }), answer = JSON.parse(said.stdout || '{}');
+  if (!answer.fine) throw new Error(`the beach's rules were not turned:\n  ${(answer.refused ?? [said.stderr]).join('\n  ')}`);
   return answer;
 }
 
@@ -23,7 +29,7 @@ function files() {
   mkdirSync(out, { recursive: true });
   for (const f of readdirSync(walk)) if (/\.(js|css)$/.test(f) && !['main.js', 'talk.js'].includes(f)) cpSync(join(walk, f), join(out, f));
   for (const f of readdirSync(join(here, 'page'))) cpSync(join(here, 'page', f), join(out, f));
-  for (const f of readdirSync(kept)) cpSync(join(kept, f), join(out, f));
+  for (const f of readdirSync(kept)) cpSync(join(kept, f), join(out, f), { recursive: true });
 }
 
 function places() {
@@ -38,13 +44,15 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (all) {
     net();
     mkdirSync(kept, { recursive: true });
-    for (const what of ['crossing', 'raft']) execFileSync('dotnet', [told, what, join(kept, `${what}.json`)]);
+    for (const what of ['crossing', 'raft', 'begins']) execFileSync('dotnet', [told, what, join(kept, `${what}.json`)]);
   }
+  mkdirSync(out, { recursive: true });
+  if (all || !existsSync(join(out, Places[1]))) places();
   files();
-  if (all || !existsSync(join(out, Places[0]))) places();
   if (all || only.includes('--rules')) {
     const text = join(build, 'sails.js'), answer = rules(text);
     cpSync(text, join(out, 'sails.js'));
+    console.log(`out/begins.js: ${begins(join(out, 'begins.js')).methods} methods, ${readFileSync(join(out, 'begins.js')).length} bytes`);
     console.log(`out/sails.js: ${answer.methods} methods, ${readFileSync(join(out, 'sails.js')).length} bytes`);
   }
 }

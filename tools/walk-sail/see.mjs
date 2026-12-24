@@ -17,12 +17,12 @@ export function served(folder = join(here, 'out'), port = 0) {
   return new Promise((r) => site.listen(port, '127.0.0.1', () => r({ at: `http://127.0.0.1:${site.address().port}/`, close: () => site.close() })));
 }
 
-export async function opened({ phone = false, size = phone ? [390, 844] : [1280, 720], scale = 1, slow = 0, share = 1 } = {}) {
+export async function opened({ phone = false, size = phone ? [390, 844] : [1280, 720], scale = 1, slow = 0, share = 1, hash = 'debug,crossing' } = {}) {
   const { chromium } = createRequire(import.meta.url)('playwright'), site = await served(), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale }), page = await context.newPage(), said = [];
   page.on('console', (m) => m.type() === 'error' && said.push(m.text()));
   page.on('pageerror', (e) => said.push(`${e.message} ${e.stack?.split('\n')[1] ?? ''}`));
-  await page.goto(`${site.at}#debug`);
+  await page.goto(`${site.at}#${hash}`);
   await page.waitForFunction(() => !document.getElementById('go').disabled || document.getElementById('trouble').classList.contains('on'), null, { timeout: 90000 }).catch((e) => said.push(e.message));
   await page.evaluate((s) => Object.assign(window.sailing.state, { share: s, fixed: true }), share);
   if (slow) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: slow });

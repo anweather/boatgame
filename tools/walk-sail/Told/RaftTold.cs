@@ -21,7 +21,7 @@ public static class RaftTold
     {
         var s = RaftMade.Logs(d);
         var r = Hull;
-        float half = r.beam * 0.5f, z = RaftKeeps.Design.mastForward, top = RaftKeeps.SailFoot + RaftKeeps.Tall + 0.4f;
+        float half = r.beam * 0.5f, z = RaftKeeps.Design.mastForward;
         foreach (int side in new[] { -1, 1 })
         {
             foreach (var p in RaftParts.OarRest(r, side, half)) Lighter(s, p);
@@ -34,8 +34,6 @@ public static class RaftTold
         foreach (var p in RaftParts.SteerRest(r)) Lighter(s, p);
         foreach (var p in RaftParts.Seat(new Vector3(0f, 0f, -0.45f))) Lighter(s, p);
         foreach (var p in RaftParts.MastPartner(r, z, RaftKeeps.MastWidth)) Lighter(s, p);
-        s.Rod(CityLooks.Pole, new Vector3(0f, -0.2f, z), new Vector3(0f, top, z), RaftKeeps.MastWidth, 8);
-        s.Rope(CityLooks.Rope, 0.016f, 3, new Vector3(0.1f, 0.05f, z), new Vector3(0.07f, RaftKeeps.SailFoot + RaftKeeps.Tall, z));
         float post = RaftSteps.PostZ;
         s.Rod(CityLooks.Pole, new Vector3(0f, -0.08f, post), new Vector3(0f, 0.43f, post), 0.09f, 8);
         for (int k = 0; k < 4; k++) s.Turn(CityLooks.Rope, new Vector3(0f, 0.03f + (k % 2) * 0.03f, post), Vector3.right, Vector3.forward, 0.2f + 0.06f * (k / 2), 0.2f + 0.06f * (k / 2), 0.032f, 10, 4);
@@ -52,6 +50,15 @@ public static class RaftTold
         return helm;
     }
 
+    static RaftSkins Mast()
+    {
+        var s = new RaftSkins();
+        float high = RaftKeeps.SailFoot + RaftKeeps.Tall;
+        s.Rod(CityLooks.Pole, new Vector3(0f, -0.2f, 0f), new Vector3(0f, high + 0.4f, 0f), RaftKeeps.MastWidth, 8);
+        s.Rope(CityLooks.Rope, 0.016f, 3, new Vector3(0.1f, 0.05f, 0f), new Vector3(0.07f, high, 0f));
+        return s;
+    }
+
     static RaftSkins Yard()
     {
         var s = new RaftSkins();
@@ -61,7 +68,7 @@ public static class RaftTold
         return s;
     }
 
-    static object Faces(RaftSkins s, List<float[]> looks, Dictionary<string, int> by)
+    public static object Faces(RaftSkins s, List<float[]> looks, Dictionary<string, int> by)
     {
         using var at = new MemoryStream();
         using var w = new BinaryWriter(at);
@@ -102,7 +109,7 @@ public static class RaftTold
         var d = new RaftDressed();
         var looks = new List<float[]>();
         var by = new Dictionary<string, int>(StringComparer.Ordinal);
-        object still = Faces(Still(d), looks, by), helm = Faces(Helm(d), looks, by), yard = Faces(Yard(), looks, by);
+        object still = Faces(Still(d), looks, by), helm = Faces(Helm(d), looks, by), yard = Faces(Yard(), looks, by), pole = Faces(Mast(), looks, by);
         float[] Look(string look)
         {
             var c = KitMesh.ColourOf(look).linear;
@@ -112,7 +119,7 @@ public static class RaftTold
         var pivot = RaftParts.SteerPivot(r);
         File.WriteAllText(to, JsonSerializer.Serialize(new
         {
-            scale = 4000, looks, still, helm, yard,
+            scale = 4000, looks, still, helm, yard, pole,
             sail = Look(CityLooks.SailLook), rope = Look(CityLooks.Rope), pennant = Look(CityLooks.Cloth),
             pivot = new[] { pivot.x, pivot.y, pivot.z }, mast = new[] { 0f, 0f, RaftKeeps.Design.mastForward }, top = RaftKeeps.SailFoot + RaftKeeps.Tall + 0.4f,
             cleats = new[] { new[] { -0.6f, 0.02f, -1f }, new[] { 0.6f, 0.02f, -1f } }, half = new[] { r.beam * 0.5f, r.length * 0.5f },

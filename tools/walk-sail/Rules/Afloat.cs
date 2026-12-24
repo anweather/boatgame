@@ -10,8 +10,8 @@ public sealed class Afloat
         public bool HasTiller { get; set; }
         public float Steer { get; set; }
         public float Throttle => 0f;
-        public float OarPort => 0f;
-        public float OarStarboard => 0f;
+        public float OarPort { get; set; }
+        public float OarStarboard { get; set; }
         public bool Bailing => false;
         public float Anchoring => 0f;
         public float High { get; set; } = BoatWeight.CrewHigh;
@@ -87,6 +87,12 @@ public sealed class Afloat
     public void Post(float x, float z, float round) => posts.Add(new Vector3(x, z, round));
 
     public float Fold => Breakers.FoldAt(weather.windStrength);
+
+    public void Whole()
+    {
+        if (boat.step.MastBroken) boat.step.StepMast(boat.design.sailArea);
+        boat.step.Sail.set = 1f;
+    }
 
     public void Put(float x, float z, float yaw)
     {

@@ -355,6 +355,7 @@
     <GameModuleFile Include="$(Game)Talk/DayPlanner.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Directions.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Folk.cs"                                         Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/HandFirst.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Murmur.cs"                                       Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Needs.cs"                                        Module="talk" />
     <GameModuleFile Include="$(Game)Talk/OwnWords.cs"                                     Module="talk" />
@@ -1134,8 +1135,10 @@
     <GameModuleFile Include="$(Game)Land/LooseGrips.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/Moulds.cs"                                       Module="land" />
     <GameModuleFile Include="$(Game)Land/PalmStandLevels.cs"                              Module="land" />
+    <GameModuleFile Include="$(Game)Land/PartInHands.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/PlantStandShapes.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/Pointing.cs"                                     Module="land" />
+    <GameModuleFile Include="$(Game)Land/RaftBuilding.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/BrokenCliffsStepMade.cs"                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CayStepMade.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffRockStepMade.cs"                    Module="land" />
@@ -1390,6 +1393,7 @@
     <GameModuleFile Include="$(Game)Play/FramePhases.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/FreeHands.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/Grasp.cs"                                        Module="player" />
+    <GameModuleFile Include="$(Game)Play/HandTaught.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/HelmKeys.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Play/HelmSums.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Play/HelpUp.cs"                                       Module="player" />

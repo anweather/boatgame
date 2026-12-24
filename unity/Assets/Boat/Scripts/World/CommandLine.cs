@@ -237,6 +237,8 @@ public static class CommandLine
         new("-no-village-standins", "land", "off"),
         new("-no-windows", "city", "off"),
         new("-not", "world", "unset: none left out (the names after it, beach talk: parts and looks -all-new leaves off)"),
+        new("-hand-first", "city", "off: nobody raises a hand before a newcomer has raised theirs (it needs -talk and -people too)"),
+        new("-hand-shown", "menu", "off: the ring on a log is empty; on, it holds a mouse with a button down until one thing has been carried a few steps"),
         new("-notice-picture", "save", "unset: no picture"),
         new("-passage", "measure", "off"),
         new("-passage-film", "measure", "unset: no film"),

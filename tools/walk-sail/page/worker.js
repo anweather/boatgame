@@ -30,7 +30,7 @@ function answer(said, dt) {
   for (let i = 0; i < n; i++) out[at + i] = (waves.phaseHere[i] + waves.waves.a[i].omega * left) % 6.283185307179586;
   gusts.waves.forEach((g, i) => out.set([g.x, g.y, g.z, g.w], at + 64 + i * 4));
   spent = spent * 0.95 + (performance.now() - began + asked) * 0.05;
-  postMessage({ said: out, spent, time: she.boat.time, tied: she.boat.step.tied, late: aboard.late, steps: on }, [out.buffer]);
+  postMessage({ said: out, spent, trip: aboard.squall ? Array.from((aboard.squall.Say(she), aboard.squall.said)) : null, time: she.boat.time, tied: she.boat.step.tied, late: aboard.late, steps: on }, [out.buffer]);
 }
 
 onmessage = ({ data }) => {
@@ -51,12 +51,14 @@ onmessage = ({ data }) => {
   if (!aboard) return;
   if (data.ties) aboard.she.TiedAt(...data.ties);
   if (data.castOff) aboard.she.CastOff();
+  if (data.squalls) aboard.Squalls(...data.squalls);
   if (data.puts) aboard.she.Put(...data.puts);
   if (data.seconds === undefined) return;
-  const { seconds, sailors, steer, haul, sheet } = data;
+  const { seconds, sailors, steer, haul, sheet, oars = [0, 0] } = data;
   sailors.forEach((s, i) => aboard.Stands(i, s.on, s.x, s.z, s.oar));
   aboard.Holds(sheet);
   Object.assign(aboard, { steer, haul });
+  aboard.Rows(...oars);
   const began = performance.now();
   aboard.Pass(seconds);
   asked = performance.now() - began;

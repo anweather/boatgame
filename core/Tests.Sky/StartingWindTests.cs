@@ -20,6 +20,14 @@ public class StartingWindTests
     }
 
     [Test]
+    public void TheGustIsToldNearTheDockAndStrikesWhereTheRaftWillBe()
+    {
+        Assert.IsFalse(StartingWind.Comes(StartingWind.GustAt + 0.1f));
+        Assert.IsTrue(StartingWind.Comes(StartingWind.GustAt - 0.1f));
+        Assert.AreEqual(new Vector2(10f + 2f * StartingWind.Warns, 5f - StartingWind.Warns), StartingWind.StrikesAt(new Vector2(10f, 5f), new Vector2(2f, -1f)));
+    }
+
+    [Test]
     public void TheGustsStayWithinTheirBoundsAndDriftWithTheClock()
     {
         var a = new WindGusts();

@@ -8,7 +8,8 @@ public sealed class Aboard
     public readonly SailSeen sail;
     public readonly Afloat.Sailor[] sailors = new Afloat.Sailor[2];
     public readonly float[] said;
-    public float steer, haul;
+    public float steer, haul, oarPort, oarStarboard;
+    public FirstSquall squall;
     public int late;
     double owed;
 
@@ -34,6 +35,14 @@ public sealed class Aboard
         s.HasTiller = atTheOar;
     }
 
+    public void Rows(float ahead, float turn)
+    {
+        oarPort = SailorSums.Oar(ahead, turn);
+        oarStarboard = SailorSums.Oar(ahead, -turn);
+    }
+
+    public void Squalls(float dockX, float dockZ) => squall = new FirstSquall(she, dockX, dockZ);
+
     public void Holds(bool sheet) => she.boat.step.Sail.SheetParted = !sheet;
 
     public int Pass(double seconds)
@@ -43,7 +52,13 @@ public sealed class Aboard
         while (owed >= Afloat.Step && n < MostBehind)
         {
             foreach (var s in sailors)
-                if (s != null) s.Steer = s.HasTiller ? steer : 0f;
+            {
+                if (s == null) continue;
+                s.Steer = s.HasTiller ? steer : 0f;
+                s.OarPort = s == sailors[0] ? oarPort : 0f;
+                s.OarStarboard = s == sailors[0] ? oarStarboard : 0f;
+            }
+            squall?.Step(she);
             she.Sheeted(haul, Afloat.Step);
             she.Tick();
             owed -= Afloat.Step;

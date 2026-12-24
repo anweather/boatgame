@@ -260,6 +260,7 @@ public class HelmHud : MonoBehaviour
     Vector2 ringAt;
     Mark ringMark, heldMark;
     float heldAt = -10f, stillFor;
+    readonly HandTaught hand = CommandLine.Has(HandTaught.Flag) ? new HandTaught() : null;
 
     void Dot(Sailor s)
     {
@@ -279,6 +280,11 @@ public class HelmHud : MonoBehaviour
         Vector3? thing = s.TieAt ?? (s.LookingAt != null ? s.LookingAt.transform.position : s.CouldHelp != null ? s.CouldHelp.Eyes - Vector3.up * 0.15f : s.LooseAt);
         bool can = thing.HasValue || s.CouldBoard != null;
         if (can) ringMark = Marks.For(s);
+        if (hand != null && !hand.Knows)
+        {
+            hand.Step(s.CarriesLoose, s.transform.position);
+            if (can && ringMark == Mark.None && s.LooseAt.HasValue) ringMark = Mark.Mouse;
+        }
         var at = middle;
         var cam = Camera.main;
         if (cam != null && !thing.HasValue && ThirdPersonView.Draws(cam)) thing = cam.transform.position + cam.transform.forward * 2f;
