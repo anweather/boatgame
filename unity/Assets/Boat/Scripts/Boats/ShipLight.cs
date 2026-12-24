@@ -12,20 +12,37 @@ public static class ShipLight
 
     public static KitMesh.Skin Of(KitMesh.Skin k, float tolerance, float least)
     {
-        var points = new List<Vector3>();
+        var corner = Welded(k, out var points);
+        var light = new KitMesh.Skin(k.look, k.part, k.cell);
+        foreach (var list in Pieces(k, corner, points.Count))
+        {
+            var (net, triangles, size) = Own(list, points);
+            if (size < least) continue;
+            var kept = triangles.Count > 6 ? KitCollapse.Of(net, triangles, new int[triangles.Count / 3], tolerance).triangles : triangles;
+            Lay(light, net, kept);
+        }
+        return light;
+    }
+
+    static int[] Welded(KitMesh.Skin k, out List<Vector3> points)
+    {
+        points = new List<Vector3>();
         var at = new Dictionary<(int, int, int), int>();
         var corner = new int[k.vertices.Count];
         for (int i = 0; i < corner.Length; i++)
         {
             var p = k.vertices[i];
             var key = (Mathf.RoundToInt(p.x * Weld), Mathf.RoundToInt(p.y * Weld), Mathf.RoundToInt(p.z * Weld));
-            if (!at.TryGetValue(key, out corner[i]))
-            {
-                at[key] = corner[i] = points.Count;
-                points.Add(p);
-            }
+            if (at.TryGetValue(key, out corner[i])) continue;
+            at[key] = corner[i] = points.Count;
+            points.Add(p);
         }
-        var piece = new int[points.Count];
+        return corner;
+    }
+
+    static IEnumerable<List<int>> Pieces(KitMesh.Skin k, int[] corner, int points)
+    {
+        var piece = new int[points];
         for (int i = 0; i < piece.Length; i++) piece[i] = i;
         int Root(int i)
         {
@@ -49,31 +66,27 @@ public static class ShipLight
             list.Add(b);
             list.Add(c);
         }
-        var light = new KitMesh.Skin(k.look, k.part, k.cell);
+        return faces.Values;
+    }
+
+    static (Vector3[] net, List<int> triangles, float size) Own(List<int> piece, List<Vector3> points)
+    {
         var own = new Dictionary<int, int>();
-        foreach (var list in faces.Values)
+        var here = new List<Vector3>();
+        var triangles = new List<int>(piece.Count);
+        Vector3 lo = points[piece[0]], hi = lo;
+        foreach (int v in piece)
         {
-            own.Clear();
-            var here = new List<Vector3>();
-            var triangles = new List<int>(list.Count);
-            Vector3 lo = points[list[0]], hi = lo;
-            foreach (int v in list)
+            if (!own.TryGetValue(v, out int o))
             {
-                if (!own.TryGetValue(v, out int o))
-                {
-                    own[v] = o = here.Count;
-                    here.Add(points[v]);
-                    lo = Vector3.Min(lo, points[v]);
-                    hi = Vector3.Max(hi, points[v]);
-                }
-                triangles.Add(o);
+                own[v] = o = here.Count;
+                here.Add(points[v]);
+                lo = Vector3.Min(lo, points[v]);
+                hi = Vector3.Max(hi, points[v]);
             }
-            if ((hi - lo).magnitude < least) continue;
-            var net = here.ToArray();
-            var kept = triangles.Count > 6 ? KitCollapse.Of(net, triangles, new int[triangles.Count / 3], tolerance).triangles : triangles;
-            Lay(light, net, kept);
+            triangles.Add(o);
         }
-        return light;
+        return (here.ToArray(), triangles, (hi - lo).magnitude);
     }
 
     static void Lay(KitMesh.Skin into, Vector3[] points, List<int> triangles)
