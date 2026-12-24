@@ -147,6 +147,10 @@ and the sailing word follows once in brackets.
 : The sun lingering near the horizon (`SlowSun`, `-slow-sun`): a third of its pace within 7.5 degrees of the line, at dawn
   and dusk, noon and night a little quicker, the day still 20 minutes. Everything that lives by the hour lives by it.
 
+**Short nights** (`-short-nights`, off, the user's to choose)
+: The deep night going 1.6 times as fast as the deep day (`SlowSun`), so that of a day's twenty minutes six are dark and not nearly eight; dusk and
+  dawn as long as with the slow sun, noon and midnight where they were, the sun up earlier by the clock and down later.
+
 **Stroll**
 : The pace a settlement's people walk at (K32): two thirds of the player's, 2.13 m/s, 107 m a game hour. A person's
   day is kept under about three game hours of it; one too far from their work does it at their own **door** (the net
@@ -1208,6 +1212,10 @@ and the sailing word follows once in brackets.
   unlocked and drawn in when its people sleep; the **bar**, a rib laid across the doorway outside when it is locked
   with nobody in.
 
+**The first day waits**
+: `-first-day-waits`, off. In a new game the sun eases toward an hour past noon and hardly moves there until the raft
+  is under way (or an hour has been played); then the day goes on as ever, and the dock is reached at sunset.
+
 **Fair start**
 : A new world's first half hour (`FairStart`, the pace's `fairMinutes`): blue sky with heaped clouds, a steady wind from
   the starting island to the village, no fog, calm or front, and one storm going by far off on the horizon. Then the
@@ -2144,7 +2152,12 @@ and the sailing word follows once in brackets.
 
 **Moon** and **small moon**
 : The moon goes round in a month of 8 days and shows its phase. It has a
-  small moon of its own that goes round it in 2.6 days (D15).
+  small moon of its own that goes round it in 2.6 days (D15). A new game begins with a moon near full over its first evening (`MoonStart`), and
+  each save keeps its own.
+
+**Covered night**
+: A night under a closed sky (`NightClouds`): never black. The cloud glows a little, evenly, twice as much with the moon behind it; with no moon it
+  is the darkest there is, and after half a minute without a light near the eye is **used to the dark** and finds the lines of land, sea and sky.
 
 **Moonless night**
 : A night, or the part of one, with no moon up (D60): as dark as its sky. The beach is nearly black, the deck and the

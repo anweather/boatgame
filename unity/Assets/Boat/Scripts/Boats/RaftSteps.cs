@@ -77,7 +77,7 @@ public static class RaftSteps
         new()
         {
             step = RaftStep.Lamp, evening = 2, name = "a lamp on a pole", playUse = true,
-            earned = "Given by the first people the crew reached land with after dark, so that the next time they are seen coming.",
+            earned = "Lent by the old woman at home who counts who is out at night, the first time the crew is ashore there after dark; or given by the first people reached elsewhere after dark, so that the next time they are seen coming.",
             use = "Her deck is lit, and a friend's raft or a shore sees her a long way off at night.",
             lashed = "Its pole to the outer starboard log at her stern.",
             leavesFree = "It stands behind and above whoever steers, so it never shines in their eyes.",

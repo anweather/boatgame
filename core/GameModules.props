@@ -40,6 +40,7 @@
     <GameModuleFile Include="$(Game)World/FacesNear.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/FireHeat.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/FireSong.cs"                                    Module="world" />
+    <GameModuleFile Include="$(Game)World/FirstDayWaits.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/FolkManners.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/FrameShare.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/FrameTurn.cs"                                   Module="world" />
@@ -1430,6 +1431,8 @@
     <GameModuleFile Include="$(Game)Sky/LastVoyage.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ManyStars.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/MoonSilver.cs"                                    Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/MoonStart.cs"                                     Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/NightClouds.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/NightStars.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceSettings.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PictureRungs.cs"                                  Module="sky" />

@@ -192,6 +192,7 @@ public class Castaway : MonoBehaviour
     {
         var sky = theSky.InScene;
         if (sky == null || plan == null) return;
+        if (Keeper) FirstDay(sky);
         home ??= IslandPlan.Home(seed);
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         float dock = !LandFaces.Gone(raft) ? (new Vector2(raft.transform.position.x, raft.transform.position.z) - home.DockHead).magnitude : -1f;
@@ -247,6 +248,22 @@ public class Castaway : MonoBehaviour
         sky.smallGust = SmallGust;
         sky.smallGustPlace = SmallGustPlace;
         sky.gustLeaves = GustLeaves;
+    }
+
+    public const float UnderWayFrom = 15f;
+
+    bool UnderWay => Done && !LandFaces.Gone(raft) && !raft.Stowed && (raft.transform.position - Site).sqrMagnitude > UnderWayFrom * UnderWayFrom;
+
+    void FirstDay(Sky sky)
+    {
+        if (Sky.FirstDayWaiting && FirstDayWaits.Holds(GameClock.World, sky.HourShift, UnderWay))
+        {
+            sky.DayWaits = FirstDayWaits.Waits(GameClock.World, Pace.Settings.startHour, Pace.Settings.DaySeconds);
+            return;
+        }
+        if (!Sky.FirstDayWaiting || sky.HourShift != 0f && sky.DayWaits == 0f) return;
+        sky.HourShift += FirstDayWaits.Laid(sky.DayWaits);
+        sky.DayWaits = 0f;
     }
 
     string Landed()

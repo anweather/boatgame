@@ -171,8 +171,8 @@ City/Game/StormTakes.cs
 City/Game/TalkShown.cs
 City/Game/TalkTowns.cs
 City/Game/TalkTownsHome.cs
-City/Game/TalkTownsNewHome.cs
 City/Game/TalkTownsNear.cs
+City/Game/TalkTownsNewHome.cs
 City/Game/TalkWeather.cs
 City/Game/TownDoorsHeld.cs
 City/Game/TownGoodsTaken.cs
@@ -1232,6 +1232,7 @@ Sky/LandAndSeaBreeze.cs
 Sky/LastVoyage.cs
 Sky/ManyStars.cs
 Sky/MoonSilver.cs
+Sky/MoonStart.cs
 Sky/NightStars.cs
 Sky/PaceSettings.cs
 Sky/PictureRungs.cs

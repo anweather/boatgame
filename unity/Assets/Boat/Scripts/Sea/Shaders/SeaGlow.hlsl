@@ -1,5 +1,5 @@
 // The sea's own light at night (SeaGlow.cs, -sea-glow, on since D65): where the water is torn at this moment (a breaking crest, the
-// surf's front, a hull's, an oar's or a swimmer's stir) it shines blue, a little toward green, and is dark again within about a second.
+// surf's front, the first trip's squall running up, a hull's, an oar's or a swimmer's stir) it shines blue, a little toward green, and is dark again within about a second.
 // The light is made of points: near the eye single sparks that flash and go out, clustered in shreds along the tear, further off their
 // mean. Fresh foam is lit by it from below and the water round it takes a deep blue halo. It is added to the water's own colour alone:
 // nothing else is lit. By day the same water, where the plankton are thick, is stained red-brown in rows along the wind (SeaStained), the
@@ -9,7 +9,7 @@
 
 static const half3 GlowHot = half3(0.13, 0.7, 1.0), GlowBlue = half3(0.012, 0.27, 0.95), GlowDeep = half3(0.004, 0.1, 0.42);
 static const half3 StainAbsorbs = half3(0.06, 0.34, 0.5), StainScatters = half3(0.024, 0.0085, 0.004);
-static const float GlowBright = 0.3, GlowSparkBright = 3.2, GlowHaloBright = 0.05, GlowSparkCell = 0.03, GlowSparkPixels = 5.0, GlowSparksGone = 6.3, GlowFlashes = 1.7;
+static const float GlowBright = 0.3, GlowSparkBright = 3.2, GlowHaloBright = 0.05, GlowSparkCell = 0.03, GlowSparkPixels = 5.0, GlowSparksGone = 6.3, GlowFlashes = 1.7, GlowSquall = 1.0;
 
 float GlowNight()
 {

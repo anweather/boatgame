@@ -17,7 +17,7 @@ The words are the game's data: `RaftSteps.All`, with what each step must leave f
 | 1 | a woven mat and a first box | the mat for the crew's first job; the box from the wreck's beach | what is in the box needs no lashing; the mat, nothing |
 | 2 | the cargo rack | the village's stall, 60 bronze | 420 kg and not 150 |
 | 3 | the shelter and its water cask | the stall, 90 bronze and six flax | hops of 14 km and not 8; rain kept off |
-| 4 | a lamp on a pole | from the first people reached after dark | the deck lit; she is seen at night |
+| 4 | a lamp on a pole | lent by the old woman at home who counts who is out, the first dark evening ashore there; or from the first people reached elsewhere after dark | the deck lit; she is seen at night |
 | 5 | a line of drying fish | the crew's own catch | split fish keeps a week, fresh fish 90 minutes |
 | 6 | the painted sail | two pots of dye from a city | friends know her from afar |
 | 7 | the carved post at her bow | from a carver, at the third visit | none, honestly |

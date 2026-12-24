@@ -25,13 +25,18 @@ public static class HomeScene
     public static List<Stand> Raised(int seed, bool plants, bool village, out IslandPlan plan, out RaisedIsland island)
     {
         Began(seed, plants, village, out plan);
+        return Raised(plan, seed, plants, out island);
+    }
+
+    static List<Stand> Raised(IslandPlan plan, int seed, bool plants, out RaisedIsland island)
+    {
         island = new RaisedIsland(plan, seed);
         List<ForestTrees.Tree> trees = null;
         foreach (var step in RaisingStep.ByMake)
         {
             if (step.MakeOrder >= 40 && trees == null && !plants)
             {
-                trees = GrownForest.Place(plan, island.heights, island.n, island.step);
+                trees = plan.Grown != null ? GrownForest.Place(plan, island.heights, island.n, island.step) : ForestTrees.Place(plan);
                 foreach (var t in trees) if (!ForestTrees.Low(t.kind)) island.standing.Add(new Vector2(t.foot.x, t.foot.z));
             }
             step.Make(island);
@@ -51,15 +56,16 @@ public static class HomeScene
         return stands;
     }
 
-    public static void Write(string folder, int seed, string[] asked, View view, bool plants)
+    public static void Write(string folder, int seed, string place, string[] asked, View view, bool plants)
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        var stands = Raised(seed, plants, out var plan, out var island);
+        IslandPlan plan = place == "forest" ? IslandPlan.Forest(seed) : null;
+        var stands = place == "forest" ? Raised(plan, seed, false, out var island) : Raised(seed, plants, out plan, out island);
         double made = clock.Elapsed.TotalSeconds;
-        Village(stands, plan);
+        if (place == "home") Village(stands, plan);
         Water(stands, plan, island);
         if (asked.Any(a => a.StartsWith("sea6000", StringComparison.Ordinal))) Far(stands, plan, seed);
-        Scene.Written(folder, seed, new Scene.Subject { plan = plan, island = island, stands = stands, eyes = name => Eye(name, plan, island), kind = "home" }, asked, view, clock, made);
+        Scene.Written(folder, seed, new Scene.Subject { plan = plan, island = island, stands = stands, eyes = name => Eye(name, plan, island), kind = place }, asked, view, clock, made);
     }
 
     static ForestShapes.Shape Plain(IEnumerable<(IList<Vector3> v, IList<Vector3> n, IList<int> t, Color c)> parts)
