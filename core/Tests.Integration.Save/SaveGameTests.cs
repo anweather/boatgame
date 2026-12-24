@@ -474,7 +474,7 @@ public class SaveGameTests
         StringAssert.DoesNotContain("newHome", plain);
         StringAssert.DoesNotContain("carried", plain);
         Assert.AreEqual(TheCarried, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, carried = TheCarried }), Json, out _).carried);
-        Assert.AreEqual(whole.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(whole, ",\\s*\"(song|newHome|carried|shores|ruin)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
+        Assert.AreEqual(whole.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(whole, ",\\s*\"(song|newHome|carried|shores|farTowns|ruin)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
         Assert.AreEqual("", SaveGame.Parse(plain, Json, out _).song, "an older save's crew has heard nothing");
         Assert.AreEqual(plain, Json.Write(SaveGame.Parse(plain, Json, out _)));
     }
@@ -489,6 +489,21 @@ public class SaveGameTests
         StringAssert.DoesNotContain("ruin\"", plain);
         Assert.AreEqual("", SaveGame.Parse(plain, Json, out _).ruin, "an older save's home stands");
         Assert.AreEqual(none, Json.Write(SaveGame.Parse(plain, Json, out _)));
+    }
+
+    [Test]
+    public void WhatWasBroughtToTheFarTownsIsKeptAndLeavesNoLineWhenNothingWas()
+    {
+        var book = new CityBook();
+        book.There(FarTown.Peak, 12.0);
+        book.Lay(FarTown.Peak, Brought.Fish, 12.0, "ann");
+        var kept = SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, farTowns = CityBookText.Of(book) }), Json, out _);
+        var read = new CityBook();
+        Assert.AreEqual(CityBookText.ReadAs.Read, CityBookText.Into(read, kept.farTowns));
+        Assert.AreEqual(1, read.OnRack(FarTown.Peak, Brought.Fish, 12.5));
+        string plain = SaveGame.WithNoSong(Json.Write(new SaveGame { world = 5.0 }));
+        StringAssert.DoesNotContain("farTowns", plain);
+        Assert.AreEqual("", SaveGame.Parse(plain, Json, out _).farTowns, "an older save has been nowhere");
     }
 
     [Test]
