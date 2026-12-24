@@ -7,9 +7,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { companyOf, here, normalGame, startGame } from '../lib/machine.mjs';
 
-const usage = `node tools/make/island-files.mjs [--build <folder>] [--cache <folder>]
+const usage = `node tools/make/island-files.mjs [--build <folder>] [--cache <folder>] [--paintings]
   --build <folder>  the built game's folder (default this machine's build)
   --cache <folder>  where the game writes them (default: IslandCache/rock beside Boat.exe; on the Mac in the player's Caches; the log's "ISLANDS kept in" line says)
+  --paintings       only the kit's paintings (StreamingAssets/Paintings), not the islands' files
 What the player's own folder held is put back when it is done.`;
 
 const ending = '.rock';
@@ -85,14 +86,48 @@ export async function shipIslandFiles({ start, cache, shipped, quietMs = 15000, 
   }
 }
 
+export const paintingsOf = (cache) => path.join(path.dirname(cache), 'paintings');
+export const paintingsIn = (shipped) => path.join(path.dirname(shipped), 'Paintings');
+
+export async function shipPaintings({ start, kept, shipped, mostMs = 300000 }) {
+  const aside = `${kept}.aside`;
+  if (existsSync(aside)) throw new Error(`${aside} is left from a run that was cut short: put it back as ${kept} or take it away`);
+  if (existsSync(kept)) renameSync(kept, aside);
+  rmSync(shipped, { recursive: true, force: true });
+  const from = Date.now(), done = () => (existsSync(kept) ? readdirSync(kept).map((code) => path.join(kept, code)).find((folder) => existsSync(path.join(folder, 'paintings.txt'))) : null);
+  try {
+    const game = start();
+    let folder;
+    try {
+      while (!(folder = done())) {
+        await rest(Math.min(500, mostMs / 8));
+        if (game.exitCode !== null && !done()) throw new Error(`the game ended by itself (${game.exitCode}) before its paintings were made`);
+        if (Date.now() - from > mostMs) throw new Error(`no paintings in ${kept} after ${Math.round(mostMs / 1000)} s`);
+      }
+    } finally { await ended(game); }
+    const files = filesIn(folder).filter((f) => f.name.endsWith('.paint'));
+    if (!files.length) throw new Error(`no paintings in ${folder}`);
+    mkdirSync(shipped, { recursive: true });
+    for (const f of files) cpSync(path.join(folder, f.name), path.join(shipped, f.name));
+    return { files, tookMs: Date.now() - from };
+  } finally {
+    rmSync(kept, { recursive: true, force: true });
+    if (existsSync(aside)) renameSync(aside, kept);
+  }
+}
+
 async function main(args) {
   if (args.includes('--help') || args.includes('-h')) { console.log(usage); return; }
   const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const build = path.resolve(flag('--build') ?? here.folder);
   const exe = path.join(build, path.relative(here.folder, here.game)), shipped = shippedIn(build);
-  const { files, tookMs } = await shipIslandFiles({ start: () => startGame([normalGame], { game: exe }), cache: path.resolve(flag('--cache') ?? cacheOf(build)), shipped });
+  const cache = path.resolve(flag('--cache') ?? cacheOf(build)), sizeOf = (all) => (all.reduce((sum, f) => sum + f.size, 0) / 1048576).toFixed(1);
+  const painted = await shipPaintings({ start: () => startGame([normalGame, '-paint-files'], { game: exe }), kept: paintingsOf(cache), shipped: paintingsIn(shipped) });
+  console.log(`${painted.files.length} paintings, ${sizeOf(painted.files)} MB, in ${paintingsIn(shipped)}, in ${Math.round(painted.tookMs / 1000)} s`);
+  if (args.includes('--paintings')) return;
+  const { files, tookMs } = await shipIslandFiles({ start: () => startGame([normalGame], { game: exe }), cache, shipped });
   if (process.platform === 'darwin') execFileSync('codesign', ['--force', '--deep', '--sign', '-', path.join(build, 'Boat.app')], { stdio: 'inherit' });
-  console.log(`${files.length} files, ${(files.reduce((sum, f) => sum + f.size, 0) / 1048576).toFixed(1)} MB, in ${shipped}; written ${Math.round(tookMs / 1000)} s after the click, and none again on a second start`);
+  console.log(`${files.length} files, ${sizeOf(files)} MB, in ${shipped}; written ${Math.round(tookMs / 1000)} s after the click, and none again on a second start`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main(process.argv.slice(2)).catch((e) => { console.log(`NOT put in the build: ${e.message}`); process.exit(1); });

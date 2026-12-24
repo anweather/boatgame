@@ -93,6 +93,24 @@ public static class KitGrain
         }
     }
 
+    public const float TonesAt = 0.75f;
+    static readonly Dictionary<KitStuff, KitPainting> tones = new();
+
+    public static IEnumerable<KitStuff> Stuffs => stuffs.Values.Concat(CityLooks.All.Where(l => l.Grain != null).Select(l => l.Grain)).Distinct();
+
+    public static KitPainting TonesOf(KitStuff stuff)
+    {
+        lock (tones)
+        {
+            if (tones.TryGetValue(stuff, out var known)) return known;
+            return tones[stuff] = new KitPainting("tones-" + stuff.name.Replace(' ', '-'), stuff.width, stuff.height, (u, v) =>
+            {
+                var t = stuff.Tone(u, v);
+                return new Color(Mathf.Min(1f, t.r * TonesAt), Mathf.Min(1f, t.g * TonesAt), Mathf.Min(1f, t.b * TonesAt), 1f);
+            }, SeenTo);
+        }
+    }
+
     public static Color ColourOf(string look) => OfBare(Bare(look.EndsWith(KitMesh.Afar) ? look.Substring(0, look.Length - KitMesh.Afar.Length) : look)) != null ? KitPaintings.Seen(look) : KitMesh.ColourOf(look);
 
     public static string Plain(string look)
