@@ -21,6 +21,7 @@ public static class NearIslePalms
             all.Add((at, WalkHigh + WalkHigher * TestGround.Hash(k, 3, Salt), at.y < NearVillageMade.WalkV ? 0f : 180f));
         }
         foreach (var (u, v, high, turn) in byTheHomes) all.Add((new Vector2(u, v), high, turn));
+        if (TrailsToViews.On) all.AddRange(NearIsleTrail.Palms());
         return all;
     }
 
@@ -32,7 +33,7 @@ public static class NearIslePalms
         if (plan.huts.Exists(h => h.Outside(foot) < 2.6f) || plan.pieces.Exists(p => p.Outside(foot) < 2.5f) || plan.shore.Exists(s => s.Outside(foot) < 1.5f)) return false;
         bool In(float u0, float v0, float u1, float v1) => at.x > u0 - lean && at.x < u1 + lean && at.y > v0 - lean && at.y < v1 + lean;
         if (In(-46f, -20f, -26f, 30f) || In(26f, -23f, 58f, 4f) || In(-43f, -35f, 23f, -24f) || In(6.5f, 18f, 16.5f, 25f) || In(-7f, 5f, 8f, 46f) || In(-22f, -66f, 24f, -36f) || (at - NearVillageMade.Green).magnitude < 5f || (at - NearVillageMade.Well).magnitude < 4f) return false;
-        if ((at - NearVillageMade.Summit).magnitude < 17f) return false;
+        if ((at - NearVillageMade.Summit).magnitude < 17f || TrailsToViews.On && NearIsleTrail.Bare(at, lean)) return false;
         foreach (float bearing in NearIsleFinds.Bearings)
             if ((at - NearIsleFinds.Ashore(plan, bearing, 1.2f)).magnitude < 9.5f) return false;
         return true;

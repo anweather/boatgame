@@ -37,6 +37,7 @@ public static class ChartDrawing
         ChartRim.Edges(chart, cv, PY);
         ChartLines.Tracks(chart, cv, mpp, PX, PY, drawnBoxes, arrowOf != null ? chart.TrackOf(arrowOf, afoot) : null);
         ChartLettering.Places(chart, cv, PX, PY, drawnBoxes);
+        ChartFarSigns.Draw(chart, cv, PX, PY);
         ChartLettering.Names(chart, cv, mpp, PX, PY, grown);
         ChartRim.Border(cv);
         ChartRim.Rose(cv);

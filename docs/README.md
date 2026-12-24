@@ -31,6 +31,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/studies/1153-before-the-storm/` | The home village's hour before a storm: who does what, the sail that calls a crew home, what is left when all is shut, and the mending after; a film |
 | `design/studies/what-gives-it-away/` | Eight things on the first two islands that gave the game away (#1700): why each looked so, the mend at its root, before and after |
 | `design/studies/village-weather/` | The home village dry, at the first drops, in rain, after it, in fog and with the storm sail up, its people living each: `-village-weather` |
+| `design/studies/trails-to-views/` | What is at the end of a trail, counted on 200 islands before and after; the near isle's climb to a seat that gives away the next goal: `-trails-to-views` |
 | `research/weather/storm-shape/` | The great storm's shape with its still eye (#1648): minute by minute, from the side for a painter, the island at seven moments |
 | `design/studies/all-by-ear/` | One sound out of seven (`-ears`): ten places now and new to listen to, what is heard first at each, the numbers |
 | `research/sound/ears.md` | The machine that says what it hears in a sound, where it may be trusted, and the bench to listen on; `before/` is every sound and place before the work of 23 December |

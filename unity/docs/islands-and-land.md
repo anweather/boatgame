@@ -1168,6 +1168,16 @@ six old huts (`HutPlan.Of`). Its pictures and moves: `docs/design/studies/home-v
 How a game begins (the start, the starting wind, the gust, the skip points,
 washing up): `../Assets/Boat/Scripts/Land/CLAUDE.md`.
 
+## Trails that lead to a view (D35, D36, `-trails-to-views`, on since D66)
+
+The near isle's hill path goes on past the tern to a seat that faces Maru's raft on the far reef (`NearIsleTrail`, pieces of its village like any other). About one ordinary island in three
+(with `-island-plants`) has a seat at the end of its footpath (`ViewTrails`, given as the island is made; `TrailsInWorld` draws it with `SmallPlaceShown`). What a seat gives away is hidden from the landing and the way in, and is
+drawn on the crew's chart by `PlacesTold.Seen` once somebody has kept by it three seconds. The rule, the counts and the pictures: `docs/design/studies/trails-to-views/README.md`.
+
+- **A hill shows no more far islands than a deck does** on this world's curve; only what the island hides is new from its height. Do not look for goals by height.
+- **A goal must be drawn:** homes' smoke and lamps are drawn within 4.4 km, so no trail points at farther ones (`ViewTrails.HomesFarthest`).
+- **The bench draws near detail by a piece's corner:** give each piece its own (`NearIsleTrail.Piece`), or it is drawn as from afar.
+
 ## Ordinary islands planted (#202, `-island-plants`, on since D66)
 
 All twenty-two kinds of the island maker's islands get plants, ground, a footpath and a sound of their own in place of home's

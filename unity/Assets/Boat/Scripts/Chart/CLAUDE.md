@@ -99,7 +99,7 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
   visited, all the sea known, the span joined (the one chart that is joined at its first span, with no redraw). The
   crew's own chart is left as it was.
 - **Where a layer of the drawing is:** `ChartCloth` (the cloth, the sea), `ChartIslands`, `ChartLines` (the boats' ways), `ChartLettering`
-  (settlements, names), `ChartRim` (border, rose, cord, the world's edges), each on a `ChartCanvas`; `ChartDrawing.Draw` lays them in order.
+  (settlements, names), `ChartFarSigns` (what was seen from a seat), `ChartRim` (border, rose, cord, the world's edges), each on a `ChartCanvas`; `ChartDrawing.Draw` lays them in order.
 - **`ChartDrawing.Draw(chart)`**: the chart as a picture (`ChartPicture`: `rgb` rows from the top, north up; Unity's
   texture rows run from the bottom), `look.width` by three quarters of it (1400 x 1050), in ink on bark cloth
   (`ChartLook`): the bare cloth with its fibres where nothing

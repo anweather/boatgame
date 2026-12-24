@@ -69,8 +69,11 @@ public static class Program
 
     static MadePlace Handed(string key)
     {
+        TrailsToViews.On |= Environment.GetEnvironmentVariable("BENCH_TRAILS") == "1";
+        if (key.StartsWith(TrailScene.Prefix) && PlaceList.Find(key) == null) return TrailScene.Of(key);
         if (PlaceList.Find(key) == null) IslandHomesHanded.Fill();
         if (PlaceList.Find(key) == null) HomeIslandGround.Fill();
+        if (PlaceList.Find(key) == null) NearIsleGround.Fill();
         return PlaceList.Find(key);
     }
 

@@ -356,6 +356,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/SettlementGroundTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/SiteTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/ViewsTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/OutlookTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/TrailsToViewsTests.cs" Project="integration.islands" Why="the near isle's trail (islandmaker) on the ground the city's game side hands the bench (city), beside the ordinary islands' trails" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/NewHomeTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/EveningDoorTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/NewVillageTests.cs" Project="islandmaker" />

@@ -43,6 +43,7 @@ public static class AllNew
         new("far-sights", "smoke over far villages and cones, birds over far bird mountains"),
         new("song", "the old song and the great storm's sounds, which nothing in play asks for yet"),
         new("island-homes", "the farmsteads, hamlets and small villages of the ordinary islands lived in"),
+        new("trails-to-views", "trails that lead to a seat with a view, and the view gives away where to go next"),
         new("animals-ashore", "twelve kinds of animal on the planted islands"),
         new("whales", "a whale met half way across"),
         new(WeatherPart, "the villages in all weathers: rain, fog, before a storm, by ear, and nobody through anybody"),

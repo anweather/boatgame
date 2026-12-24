@@ -1019,6 +1019,14 @@ public sealed class MadeIslands : IIslandSource
         return IslandsKept.SettledIn(IslandsKept.Folder, IslandsKept.Fingerprint, w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), out wasKept, KeptLandOf(w.seed, p));
     }
 
+    bool HasHomes(Laid w, PlacedIsland o)
+    {
+        if (!HomesLand.On || w.sites.GrantOf(o) == SiteGrant.City) return w.sites.cityKeys.Contains(o.key);
+        foreach (var s in Settle(w, o, out _).sites.sites)
+            if (IslandHomes.KindOf(s) != null) return true;
+        return false;
+    }
+
     IslandPlan Make(Laid w, PlacedIsland p)
     {
         Making?.Invoke(p.key);
@@ -1057,8 +1065,9 @@ public sealed class MadeIslands : IIslandSource
         var ground = new MadeGround(shape, plan.half, step);
         if (background) ground.Warm();
         plan.made = ground;
-        IslandPlantsHanded.Fill(plan, shape, sites, w.seed, ground);
+        var growth = IslandPlantsHanded.Fill(plan, shape, sites, w.seed, ground);
         if (HomesLand.On) HomesLand.Of(w.seed, p, w.sites, shape, sites, ground, plan)?.GiveTo(plan);
+        if (TrailsToViews.On && growth != null) ViewTrails.Give(w.seed, p, w.sites, PlacedIn(w.seed), shape, growth, plan, o => HasHomes(w, o));
         if (plan.planted != null) Planted?.Invoke(this, w.seed, p, plan, shape);
         lock (took) parts[(w.seed, p.key)] = (t1 - t0, t2 - t1, t3 - t2, Clock() - t3);
         lock (w)

@@ -44,6 +44,10 @@ public class CrewChart : MonoBehaviour
         {
             if (Shared.Keeper && Instance != null && Instance.Chart != null) Instance.Chart.NameLearned(at, name);
         };
+        PlacesTold.Seen = (at, what) =>
+        {
+            if (Shared.Keeper && Instance != null && Instance.Chart != null) Instance.Chart.SeenFrom(at, what);
+        };
         var go = new GameObject("Crew chart");
         go.AddComponent<CrewChart>();
         go.AddComponent<ChartSheet>();

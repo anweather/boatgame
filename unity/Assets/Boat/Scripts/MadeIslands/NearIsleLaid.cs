@@ -106,6 +106,7 @@ public sealed class NearIsleLaid : IMadeGround, ILaidLand
         Round(site.At(NearVillageMade.Green.x, NearVillageMade.Green.y), 4f);
         Round(site.At(NearVillageMade.Well.x, NearVillageMade.Well.y), 2.6f);
         Round(site.At(NearVillageMade.Summit.x, NearVillageMade.Summit.y), 9f);
+        if (TrailsToViews.On) foreach (var (at, wide) in NearIsleTrail.Rounds()) Round(site.At(at.x, at.y), wide);
         foreach (float bearing in NearIsleFinds.Bearings)
         {
             var at = NearIsleFinds.Ashore(Plan, bearing, 1.2f);

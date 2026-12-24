@@ -13,11 +13,13 @@ public static class PathMarks
         foreach (var run in planted.trodden) Along(planted, run, at, pieces, ++salt);
         if (planted.view.HasValue)
         {
-            var p = planted.view.Value + new Vector2(Mathf.Cos(planted.seed * 0.7f), Mathf.Sin(planted.seed * 0.7f)) * 2.4f;
+            var p = planted.view.Value + CairnFrom(planted.seed);
             Put(pieces, IslandPlant.Cairn, 1, at(p), 1.25f, planted.seed % 360, Vector3.up, 0.5f);
         }
         return pieces;
     }
+
+    public static Vector2 CairnFrom(int seed) => new Vector2(Mathf.Cos(seed * 0.7f), Mathf.Sin(seed * 0.7f)) * 2.4f;
 
     static void Put(List<PlantedPiece> pieces, IslandPlant kind, int shape, PlantPlace at, float size, float turn, Vector3 up, float stem = 0f)
     {
