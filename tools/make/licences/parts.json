@@ -501,8 +501,8 @@
  {
   "name": "Starter Assets: the figure and its three motions (standing, walking, running)",
   "by": "Unity Technologies",
-  "licence": "Unity Asset Store End User License Agreement, as a part inside this game; not to be taken out of it or handed on by itself",
-  "source": "https://unity.com/legal/as-terms",
+  "licence": "Unity Companion License, as its page in Unity's Asset Store says",
+  "source": "https://assetstore.unity.com/packages/essentials/starter-assets-character-controllers-urp-267961",
   "code": [
    "unity/Assets/Boat/Scripts/Play/Editor/RobotKitPart.cs"
   ]
