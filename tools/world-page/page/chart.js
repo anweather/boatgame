@@ -25,7 +25,7 @@ export class Chart {
     this.points = [];
     this.marks = [];
     this.chosen = null;
-    this.whole();
+    this.whole(true);
   }
 
   size() {
@@ -35,15 +35,15 @@ export class Chart {
     [this.w, this.h, this.sharp] = [r.width, r.height, sharp];
     this.canvas.width = Math.round(r.width * sharp);
     this.canvas.height = Math.round(r.height * sharp);
-    if (!was && this.world?.told) this.whole();
+    if (!was && this.world?.told) this.whole(true);
     this.hold();
     this.draw();
   }
 
-  whole() {
+  whole(filled = false) {
     if (!this.w || !this.world?.told) return;
     const t = this.world.told;
-    this.view = { x: 0, z: t.south + t.northSouth / 2, scale: Math.max(this.w / t.around, 0.0016) };
+    this.view = { x: 0, z: t.south + t.northSouth / 2, scale: Math.max(this.w / t.around, filled ? this.h / t.northSouth : 0) };
     this.hold();
     this.draw();
   }
@@ -270,6 +270,7 @@ export class Chart {
     p.strokeStyle = 'rgba(247,243,230,.45)';
     p.setLineDash([2, 6]);
     p.lineWidth = 1.5;
+    p.lineCap = 'round';
     for (const e of edges) {
       this.line(e);
       p.stroke();
@@ -330,7 +331,13 @@ export class Chart {
       p.arc(this.X(t.west + u * t.around), foot + (thick - foot) * Math.sqrt(v), 0.7 + (k % 3) * 0.5, 0, 7);
       p.fill();
     }
-    this.line([...wall, [wall.at(-1)[0], north + 4000], [wall[0][0], north + 4000]], true);
+    const face = wall.map(([x, z]) => [this.X(x), this.Z(z)]).sort((a, b) => a[0] - b[0]);
+    p.beginPath();
+    p.moveTo(-10, top - 6);
+    p.lineTo(-10, face[0][1]);
+    for (const [X, Y] of face) p.lineTo(X, Y);
+    p.lineTo(this.w + 10, face.at(-1)[1]);
+    p.lineTo(this.w + 10, top - 6);
     p.fillStyle = Ink.ice;
     p.fill();
     this.words('the ice wall', this.w / 2, this.Z(wall[0][1]) + 16, { italic: true });
@@ -374,30 +381,32 @@ export class Chart {
     }
     p.setLineDash([]);
     p.fillStyle = Ink.label;
+    const size = Math.min(1, 0.55 + this.view.scale * 35);
     for (const t of this.day?.traders ?? []) {
-      const X = this.X(t.x), Y = this.Z(t.z);
+      const X = this.X(t.x), Y = this.Z(t.z), at = (x, y, first) => p[first ? 'moveTo' : 'lineTo'](X + x * size, Y + y * size);
       if (!this.seen(X, Y) || t.docked) continue;
       p.beginPath();
-      p.moveTo(X, Y - 6);
-      p.lineTo(X + 5, Y + 2);
-      p.lineTo(X, Y + 2);
+      at(0, -7, true);
+      at(6, 2);
+      at(0, 2);
       p.closePath();
-      p.moveTo(X - 5, Y + 3.5);
-      p.lineTo(X + 6, Y + 3.5);
-      p.lineTo(X + 3, Y + 6.5);
-      p.lineTo(X - 3, Y + 6.5);
+      at(-6, 3.5, true);
+      at(7, 3.5);
+      at(3, 7);
+      at(-3, 7);
       p.fill();
     }
   }
 
   reaches() {
     const p = this.pen, t = this.world.told;
-    p.strokeStyle = Ink.label;
-    p.lineWidth = 1.2;
-    p.setLineDash([3, 5]);
     for (const [km, who] of [[t.raftReach, 'raft'], [t.canoeReach, 'canoe']]) {
+      p.strokeStyle = Ink.label;
+      p.lineWidth = 1.2;
+      p.setLineDash([3, 5]);
       this.ring(...t.dock, km * 1000);
       p.stroke();
+      p.setLineDash([]);
       this.words(`${km} km, a ${who}'s ask`, this.X(t.dock[0]), this.Z(t.dock[1] + km * 1000) - 5, { italic: true, size: 12 });
     }
     p.setLineDash([]);
@@ -422,9 +431,9 @@ export class Chart {
         if (this.on.depths && made.shoals) p.drawImage(made.shoals, X - half, Y - half, half * 2, half * 2);
       } else {
         p.fillStyle = i.low ?? '#7c9b57';
-        p.globalAlpha = 0.55;
+        p.globalAlpha = 0.7;
         p.beginPath();
-        p.arc(X, Y, Math.max(1.8, i.land * s), 0, 7);
+        p.arc(X, Y, Math.max(2.2, i.land * s), 0, 7);
         p.fill();
         p.globalAlpha = 1;
       }
@@ -504,8 +513,8 @@ export class Chart {
 
   towns() {
     const p = this.pen;
-    p.lineWidth = 1.4;
     for (const t of this.world.told.towns) {
+      p.lineWidth = 1.4;
       p.strokeStyle = Ink.city;
       p.setLineDash([3, 3]);
       this.ring(t.x, t.z, Math.max(t.reach, 3 / this.view.scale));
@@ -565,9 +574,9 @@ export class Chart {
     for (let k = 0; k < n; k++) {
       const sun = this.day.light[k], dark = Math.min(0.55, Math.max(0, (0.1 - sun) / 0.35) * 0.55);
       if (!dark) continue;
-      const at = t.west + ((k + 0.5) * t.around) / n, first = this.X(at) - wide / 2;
+      const first = this.w / 2 + (t.west + (k * t.around) / n - this.view.x) * this.view.scale;
       p.fillStyle = `rgba(${Ink.night},${dark})`;
-      for (const x of [first - t.around * this.view.scale, first, first + t.around * this.view.scale]) if (x < this.w && x + wide > 0) p.fillRect(Math.floor(x), top, Math.ceil(x + wide) - Math.floor(x), high);
+      for (const x of [first - t.around * this.view.scale, first, first + t.around * this.view.scale]) if (x < this.w && x + wide > 0) p.fillRect(Math.round(x), top, Math.round(x + wide) - Math.round(x), high);
     }
   }
 

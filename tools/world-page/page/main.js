@@ -1,7 +1,7 @@
 // The page's own workings: the seed, one world or two side by side, the time, and the drawer's five leaves (ask, the island, a passage, the world in numbers, the layers). What it says is what the game's code told it.
 import { Chart, Layers } from './chart.js';
 import { World, makersHere } from './hands.js';
-import { answers, factsOf, onACliff, read } from './ask.js';
+import { answers, factsOf, read } from './ask.js';
 import { bearing, going, goingToTown, wind } from './going.js';
 
 const $ = (s, from = document) => from.querySelector(s), esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -172,6 +172,15 @@ async function find(p, fresh = false) {
     if (why && (why.length || q.rockfall || q.near)) hits.push({ i, why, ...far(i), at: why.find((f) => f.at)?.at });
   }
   hits.sort((a, b) => a.km - b.km);
+  if (q.cliff && !hits.length && world.made.size === world.islands.size) {
+    const under = { ...q, under: true };
+    for (const i of world.islands.values()) {
+      const why = answers(under, i, world.made.get(i.key));
+      if (why?.length) hits.push({ i, why, ...far(i), at: why.find((f) => f.at)?.at });
+    }
+    hits.sort((a, b) => a.km - b.km);
+    q.instead = 'None stands on a cliff in this world. The nearest to it, at the foot of one:';
+  }
   p.found = { q, from, hits, looking: false };
   if (q.rockfall) {
     p.found.looking = true;
@@ -236,8 +245,8 @@ const draw = {
     const f = pane.found, w = pane.world;
     const some = f?.hits.slice(0, f.q.most) ?? [], left = w?.told ? w.islands.size - w.made.size : 0;
     return `<form class="ask" id="asking"><input type="text" id="question" value="${esc(asked)}" placeholder="an island with a gorge near home" aria-label="Ask the world"><button class="go">Ask</button></form>
-    ${f ? `<p class="soft" style="margin-top:10px">${f.looking ? 'Breaking the cliffs, nearest first. ' : ''}${f.hits.length ? `${f.hits.length} found${some.length < f.hits.length ? `, the nearest ${some.length}` : ''}, from ${esc(f.from.name)}.` : f.looking || left ? 'None yet.' : 'This world has none.'} ${left ? `${left} islands still to be made.` : ''}</p>
-    <ol class="list">${some.map((h, k) => `<li><button data-island="${h.i.key}"><i>${k + 1}</i><b>${esc(h.i.name)}, ${esc(h.i.kind.toLowerCase())}</b><span>${one(h.km)} km ${wind(h.bearing)}</span><small>${esc(list([...new Set(h.why.map((x) => `${x.what}${onACliff(x.at?.site) && f.q.cliff ? `, ${Math.round(x.at.site.high)} m up, a ${Math.round(x.at.site.cliffTall)} m cliff beside it` : ''}`))]))}</small></button></li>`).join('')}</ol>` : ''}
+    ${f ? `<p class="soft" style="margin-top:10px">${f.looking ? 'Breaking the cliffs, nearest first. ' : ''}${f.q.instead ? `${esc(f.q.instead)} ` : ''}${f.hits.length ? `${f.hits.length} found${some.length < f.hits.length ? `, the nearest ${some.length}` : ''}, from ${esc(f.from.name)}.` : f.looking || left ? 'None yet.' : 'This world has none.'} ${left ? `${left} islands still to be made.` : ''}</p>
+    <ol class="list">${some.map((h, k) => `<li><button data-island="${h.i.key}"><i>${k + 1}</i><b>${esc(h.i.name)}, ${esc(h.i.kind.toLowerCase())}</b><span>${one(h.km)} km ${wind(h.bearing)}</span><small>${esc(list([...new Set(h.why.map((x) => `${x.what}${x.at?.site?.cliff !== undefined && f.q.cliff ? `, ${Math.round(x.at.site.high)} m up, a ${Math.round(x.at.site.cliffTall)} m cliff beside it` : ''}`))]))}</small></button></li>`).join('')}</ol>` : ''}
     <h3>Try</h3><div class="row tries">${Tries.map((t) => `<button type="button" data-try="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <p class="soft">Ask for a kind of island, a place, a sight, a plant, an animal or a good; say near what (home, a city, an island's name, here), how many, how high.</p>`;
   },
@@ -253,7 +262,7 @@ const draw = {
     ${i.oddity ? `<p>${esc(i.oddity[0].toUpperCase() + i.oddity.slice(1))}.</p>` : ''}
     <dl class="facts"><dt>From home</dt><dd>${one(off.km)} km ${wind(off.bearing)}</dd>
     <dt>High</dt><dd>${Math.round(m?.highest ?? i.peak ?? i.high)} m</dd>${i.ha ? `<dt>Land</dt><dd>${one(i.ha / 100)} km², ${esc(i.form.toLowerCase())}</dd>` : ''}
-    ${m?.cliffs?.length ? `<dt>Cliffs</dt><dd>${esc(m.rock ?? 'rock')}, the tallest ${Math.round(m.cliffs[0].tall)} m</dd>` : m ? '<dt>Cliffs</dt><dd>none over 6 m</dd>' : ''}
+    ${m?.cliffs?.length ? `<dt>Cliffs</dt><dd>${m.rock ? `${esc(m.rock)}, ` : ''}the tallest ${Math.round(m.cliffs[0].tall)} m</dd>` : m ? '<dt>Cliffs</dt><dd>none over 6 m</dd>' : ''}
     ${m?.gorge ? `<dt>Gorge</dt><dd>falls of ${Math.round(m.gorge.drop)} m; the bridge ${Math.round(m.gorge.below)} m over the pool</dd>` : ''}
     ${m?.lakes?.length ? `<dt>Lakes</dt><dd>${esc(list(m.lakes.map((l) => `one ${Math.round(l.high)} m up, ${one(l.area / 1e4)} ha`)))}</dd>` : ''}
     ${i.legends ? `<dt>Legends</dt><dd>${esc(list(i.legends))}</dd>` : ''}
@@ -298,7 +307,7 @@ const draw = {
     return `<h2>${esc(c.points.map((q) => q.name).join(' to '))}</h2><div class="two">${boat(0)}${boat(1)}</div><p class="soft" style="margin-bottom:10px">Minutes of play with the time hurried where the game lets a seated crew hurry it.</p>${told}${head}`;
   },
   world() {
-    const shown = panes.filter((p) => p.world?.told).map((p) => numbers(p.world));
+    const shown = panes.filter((p) => p.world?.told).map((p) => numbers(p.world, p.chart.day));
     if (!shown.length) return '';
     const rows = [...new Set(shown.flatMap((s) => [...s.rows.keys()]))];
     return `<table><thead><tr><th>World</th>${shown.map((s) => `<th>${s.seed}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r)}</td>${shown.map((s) => `<td>${esc(s.rows.get(r) ?? '0')}</td>`).join('')}</tr>`).join('')}</tbody></table>
@@ -309,7 +318,7 @@ const draw = {
   },
 };
 
-function numbers(w) {
+function numbers(w, day) {
   const t = w.told, all = t.islands, made = [...w.made.values()], rows = new Map(), left = w.islands.size - w.made.size;
   const count = (f) => all.filter(f).length, sites = (f) => made.reduce((n, m) => n + (m.sites ?? []).filter(f).length, 0), having = (f) => made.filter(f).length;
   const say = (name, n) => rows.set(name, n), soon = (n) => (left ? `${n} so far` : `${n}`);
@@ -332,6 +341,8 @@ function numbers(w) {
   say("The giant bird's islands", count((i) => i.legends?.includes("the giant bird's shadow")));
   say('Islands of glowing tracks', count((i) => i.legends?.includes('the tracks that glow')));
   if (w.creatures) say('Whirlpools', w.creatures.pools.length);
+  if (day) say('Schools of whales at sea', day.whales.length);
+  if (day) say('Traders under way', day.traders.filter((q) => !q.docked).length);
   const kinds = {};
   for (const i of all) kinds[i.kind] = (kinds[i.kind] ?? 0) + 1;
   for (const [k, n] of Object.entries(kinds).sort((a, b) => b[1] - a[1])) say(k, n);

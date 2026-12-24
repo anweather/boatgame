@@ -255,7 +255,9 @@ public sealed class PassageTold
         double at = depart;
         for (int k = 0; k + 1 < points.Count; k++)
         {
-            takes[k] = study.sea.Sail(new List<Vector2> { points[k], points[k + 1] }, study.madeGood[boat], study.WindOf(WindsTool.Both), study.CurrentOf(WindsTool.Both), at).worldSeconds;
+            var piece = study.sea.Sail(new List<Vector2> { points[k], points[k + 1] }, study.madeGood[boat], study.WindOf(WindsTool.Both), study.CurrentOf(WindsTool.Both), at);
+            float metres = (points[k + 1] - points[k]).magnitude;
+            takes[k] = piece.km > 0f ? piece.worldSeconds * metres / (piece.km * 1000f) : piece.worldSeconds;
             at += takes[k];
         }
         double share = (arrives - depart) / Math.Max(at - depart, 1.0);

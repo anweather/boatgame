@@ -39,6 +39,8 @@ test('an island answers by what is known of it, and only then', () => {
   assert.equal(says('a village on a cliff')[0].at.site, village);
   assert.equal(says('a village on a cliff', { ...made, sites: [{ ...village, high: 2 }] }), null);
   assert.equal(says('a village on a cliff', { ...made, sites: [{ ...village, cliff: 300 }] }), null);
+  const low = { ...made, sites: [{ ...village, high: 1 }] };
+  assert.equal(answers({ ...read('a village on a cliff', places), under: true }, isle, low)[0].at.site.high, 1);
   assert.ok(says('a jaguar') && says('tree ferns') && says('a waterfall') && says('higher than 205 m'));
   assert.equal(says('higher than 300 m'), null);
   assert.equal(says('a gorge', undefined) && answers(read('a gorge', places), isle, undefined), null);
@@ -61,6 +63,13 @@ test('the way into the game is the game\'s own switches and rows', () => {
 test('a bearing goes the short way round the world', () => {
   const way = bearing({ x: 116000, z: 0 }, { x: -122000, z: 0 }, 240000);
   assert.deepEqual([way.km, way.bearing], [2, 90]);
+});
+
+test('every kind of weather the game has is kept on the page', () => {
+  const sky = join(root, 'unity/Assets/Boat/Scripts/Sky'), kept = readFileSync(join(here, 'Maker/Kept.xml'), 'utf8');
+  const kinds = readdirSync(sky).filter((f) => f.endsWith('.cs')).flatMap((f) => [...readFileSync(join(sky, f), 'utf8').matchAll(/class (\w+) : WeatherKind/g)].map((m) => `${f.slice(0, -3)}/${m[1]}`));
+  assert.ok(kinds.length > 10);
+  assert.deepEqual([...kept.matchAll(/fullname="(\w+\/\w+)"/g)].map((m) => m[1]), kinds.sort());
 });
 
 test('the page asks nothing of anybody else and has no comment but the first', () => {

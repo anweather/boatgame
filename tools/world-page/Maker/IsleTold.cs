@@ -11,9 +11,9 @@ public sealed class IsleTold
     {
         public readonly Vector2 at;
         public readonly float tall;
-        public readonly List<Vector2> cells;
+        public readonly List<(Vector2 at, float tall)> cells;
 
-        public Face(Vector2 at, float tall, List<Vector2> cells) => (this.at, this.tall, this.cells) = (at, tall, cells);
+        public Face(Vector2 at, float tall, List<(Vector2, float)> cells) => (this.at, this.tall, this.cells) = (at, tall, cells);
     }
 
     public readonly IslePicture picture;
@@ -30,9 +30,8 @@ public sealed class IsleTold
         var o = new Said().Open().Of("key", key).Of("n", picture.n).Of("reach", picture.reach);
         var faces = Faces(picture);
         o.Of("highest", picture.heights.Max() * 0.1f).Of("profile", sites.profile.ToString()).Of("size", sites.size.ToString()).Of("draw", sites.draw?.type.name);
-        o.Row("cliffs");
-        foreach (var f in faces.Take(6)) o.Open().Of("x", c.x + f.at.x).Of("z", c.y + f.at.y).Of("tall", f.tall).Of("area", f.cells.Count * picture.cell * picture.cell).Close();
-        o.End().Of("rock", world.Rock(p));
+        Cliffs(o, picture, c, faces);
+        o.Of("rock", world.Rock(p));
         Places(o, world, p, sites, faces);
         if (shape.gorge is { HasGorge: true } g)
         {
@@ -69,6 +68,15 @@ public sealed class IsleTold
         return new IsleTold(picture, o.Close().ToString());
     }
 
+    public static void Cliffs(Said o, IslePicture picture, Vector2 centre) => Cliffs(o, picture, centre, Faces(picture));
+
+    static void Cliffs(Said o, IslePicture picture, Vector2 centre, List<Face> faces)
+    {
+        o.Row("cliffs");
+        foreach (var f in faces.Take(6)) o.Open().Of("x", centre.x + f.at.x).Of("z", centre.y + f.at.y).Of("tall", f.tall).Of("area", f.cells.Count * picture.cell * picture.cell).Close();
+        o.End();
+    }
+
     static void Places(Said o, WorldHeld world, PlacedIsland p, IslandSites sites, List<Face> faces)
     {
         o.Row("sites");
@@ -76,12 +84,12 @@ public sealed class IsleTold
         {
             float reach = s.type.radius, near = float.MaxValue, tall = 0f;
             foreach (var f in faces)
-                foreach (var at in f.cells)
+                foreach (var (at, stands) in f.cells)
                 {
                     float d = Mathf.Max(0f, (at - s.at).magnitude - reach);
                     if (d >= near) continue;
                     near = d;
-                    tall = f.tall;
+                    tall = stands;
                 }
             o.Open().Of("id", s.type.id).Of("name", s.type.name).Of("tier", s.type.tier.ToString()).Of("x", p.centre.x + s.at.x).Of("z", p.centre.y + s.at.y).Of("reach", reach).Of("high", s.height).Of("rooms", s.rooms);
             o.Of("gives", s.type.gives).Of("parts", s.parts);
@@ -143,34 +151,52 @@ public sealed class IsleTold
             float x = (of.heights[k + 1] - of.heights[k - 1]) * 0.05f / of.cell, z = (of.heights[k + n] - of.heights[k - n]) * 0.05f / of.cell;
             return x * x + z * z > BrokenCliffs.Steep * BrokenCliffs.Steep;
         }
-        var seen = new bool[n * n];
-        var found = new List<Face>();
-        var open = new Stack<int>();
-        for (int from = 0; from < seen.Length; from++)
+        var steep = Enumerable.Range(0, n * n).Where(Steep).OrderBy(k => of.heights[k]).ToList();
+        var below = new Dictionary<int, int>();
+        var down = new Dictionary<int, float>();
+        var up = new Dictionary<int, float>();
+        foreach (int k in steep)
         {
-            if (seen[from] || !Steep(from)) continue;
-            var cells = new List<Vector2>();
-            int low = int.MaxValue, high = int.MinValue;
-            var middle = Vector2.zero;
-            seen[from] = true;
+            int to = k;
+            float most = 0f;
+            for (int c = 0; c < 9; c++)
+            {
+                int o = k + (c / 3 - 1) * n + c % 3 - 1;
+                float falls = (of.heights[k] - Mathf.Max(of.heights[o], 0)) / (c % 2 == 0 ? 1.41421356f : 1f);
+                if (falls > most) (to, most) = (o, falls);
+            }
+            below[k] = to;
+            down[k] = (of.heights[k] - Mathf.Max(of.heights[to], 0)) * 0.1f + (to != k && down.TryGetValue(to, out float further) ? further : 0f);
+            up[k] = 0f;
+        }
+        for (int c = steep.Count - 1; c >= 0; c--)
+        {
+            int k = steep[c], to = below[k];
+            if (to != k && up.ContainsKey(to)) up[to] = Mathf.Max(up[to], up[k] + (of.heights[k] - of.heights[to]) * 0.1f);
+        }
+        var found = new List<Face>();
+        var seen = new HashSet<int>();
+        var open = new Stack<int>();
+        foreach (int from in steep)
+        {
+            if (!seen.Add(from)) continue;
+            var cells = new List<(Vector2, float)>();
+            var tallest = Vector2.zero;
+            float tall = 0f;
             open.Push(from);
             while (open.Count > 0)
             {
                 int k = open.Pop();
-                cells.Add(of.At(k));
-                middle += of.At(k);
+                float stands = up[k] + down[k];
+                cells.Add((of.At(k), stands));
+                if (stands > tall) (tall, tallest) = (stands, of.At(k));
                 for (int c = 0; c < 9; c++)
                 {
                     int o = k + (c / 3 - 1) * n + c % 3 - 1;
-                    low = Mathf.Min(low, of.heights[o]);
-                    high = Mathf.Max(high, of.heights[o]);
-                    if (seen[o] || !Steep(o)) continue;
-                    seen[o] = true;
-                    open.Push(o);
+                    if (down.ContainsKey(o) && seen.Add(o)) open.Push(o);
                 }
             }
-            float tall = (high - Mathf.Max(low, 0)) * 0.1f;
-            if (tall >= CliffLeast) found.Add(new Face(middle / cells.Count, tall, cells));
+            if (tall >= CliffLeast) found.Add(new Face(tallest, tall, cells));
         }
         found.Sort((a, b) => b.tall.CompareTo(a.tall));
         return found;
@@ -181,10 +207,8 @@ public sealed class IsleTold
         var (_, name, plan) = world.Handed().First(h => h.key == key);
         var picture = IslePicture.Of(plan, most);
         var o = new Said().Open().Of("key", key).Of("n", picture.n).Of("reach", picture.reach).Of("highest", picture.heights.Max() * 0.1f);
-        var faces = Faces(picture);
-        o.Row("cliffs");
-        foreach (var f in faces.Take(6)) o.Open().Of("x", plan.centre.x + f.at.x).Of("z", plan.centre.y + f.at.y).Of("tall", f.tall).Of("area", f.cells.Count * picture.cell * picture.cell).Close();
-        o.End().Row("sites");
+        Cliffs(o, picture, plan.centre);
+        o.Row("sites");
         void Place(string id, string said, Vector2 at) => o.Open().Of("id", id).Of("name", said).Of("tier", "Major").Of("x", at.x).Of("z", at.y).Of("reach", 20).Close();
         if (key == WorldHeld.Home)
         {

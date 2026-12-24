@@ -41,6 +41,7 @@ public sealed class WorldHeld
         };
         IslandWorld.Use(world);
         PlanFacesFilled.Fill();
+        HomeLane.FoundBy(new NearestCity());
         var handMade = world.HandMade(seed);
         placed = IslandLayout.All(seed, handMade);
         sites = WorldSites.Make(seed, placed);

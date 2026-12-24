@@ -18,6 +18,7 @@
     <CompressionEnabled>false</CompressionEnabled>
   </PropertyGroup>
   <ItemGroup>
+    <TrimmerRootDescriptor Include="Kept.xml" />
     <Compile Include="*.cs" Exclude="LowWork.cs" />
     <ProjectReference Include="../../../core/World/World.csproj" />
     <ProjectReference Include="../../../core/Islands/Islands.csproj" />

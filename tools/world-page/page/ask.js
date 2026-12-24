@@ -12,7 +12,7 @@ const alike = [
   [/\bunicorns?\b/, ['tracks that glow']],
   [/\bpeople\b|\bpeopled\b|\blived in\b/, ['farmstead', 'hamlet', 'village', 'city']],
 ];
-export const OnACliff = { within: 40, tall: 8, high: 8 };
+export const OnACliff = { within: 40, tall: 8, high: 8, under: 60 };
 
 const plain = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
 const stem = (w) => (w.length > 3 ? w.replace(/'s$/, '').replace(/ies$/, 'y').replace(/(?<!s)s$/, '') : w);
@@ -86,6 +86,8 @@ export function read(question, places = []) {
 
 const holds = (fact, any) => any.some((words) => words.every((w) => fact.words.includes(w)));
 
+export const underACliff = (s) => s?.cliff !== undefined && s.cliff <= OnACliff.under && s.cliffTall >= OnACliff.tall;
+
 export const onACliff = (s) => s?.cliff !== undefined && s.cliff <= OnACliff.within && s.cliffTall >= OnACliff.tall && s.high >= OnACliff.high;
 
 export function answers(asked, island, made) {
@@ -95,9 +97,10 @@ export function answers(asked, island, made) {
   if (asked.rockfall && !made?.cliffs?.length) return null;
   let cliff = !asked.cliff;
   for (const any of asked.wants) {
-    const fits = facts.filter((f) => holds(f, any)), best = asked.cliff ? fits.find((f) => onACliff(f.at?.site)) ?? fits[0] : fits[0];
+    const stands = asked.under ? underACliff : onACliff;
+    const fits = facts.filter((f) => holds(f, any)), best = asked.cliff ? fits.find((f) => stands(f.at?.site)) ?? fits[0] : fits[0];
     if (!best) return null;
-    if (onACliff(best.at?.site)) cliff = true;
+    if (stands(best.at?.site)) cliff = true;
     found.push(best);
   }
   if (!cliff) return null;

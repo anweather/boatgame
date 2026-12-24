@@ -1,0 +1,18 @@
+<!-- What the game finds by looking through its own types (every kind of weather, WeatherKinds.Found), which the page's build would else leave out: world.test.mjs holds the list to the game's. -->
+<linker>
+  <assembly fullname="Boat.World">
+    <type fullname="Calm/Spells" preserve="all" />
+    <type fullname="FairStart/Opening" preserve="all" />
+    <type fullname="Fog/Banks" preserve="all" />
+    <type fullname="FrontSqualls/Passing" preserve="all" />
+    <type fullname="LandAndSeaBreeze/Breezes" preserve="all" />
+    <type fullname="RuiningStorm/Kind" preserve="all" />
+    <type fullname="Showers/Kind" preserve="all" />
+    <type fullname="Storms/HomeLaneWaters" preserve="all" />
+    <type fullname="Storms/HomeWaters" preserve="all" />
+    <type fullname="Storms/Overhead" preserve="all" />
+    <type fullname="Storms/StormySeas" preserve="all" />
+    <type fullname="SunPace/Dial" preserve="all" />
+    <type fullname="WindBelts/Belts" preserve="all" />
+  </assembly>
+</linker>
