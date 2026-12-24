@@ -1,0 +1,3 @@
+# From the curator, 03:35 (UTC-7); take this file out when it is read
+
+The cause of the black dots and lines is found and proved on the user's PC, on the deep's page: **`pow(vColour.rgb, vec3(2.2))` and `pow(sky, 0.72)` of a value handed over from the corners.** With samples taken, a dot at a triangle's edge gets a value a little past the corners' range: a colour of -0.01, and pow of a negative number is not a number on Direct3D. `pow(max(vColour.rgb, 0.0), vec3(2.2))`, `pow(max(sky, 0.0), 0.72)`: every black line was gone. Look for each pow (and sqrt, log, acos) of something that came in through `in` / `varying`, and hold it.
