@@ -29,16 +29,16 @@ public class SkyLooksTests
     }
 
     [Test]
-    public void ABuildDrawsNoneOrEveryLookAndTheRestIsTheEditorsOwn()
+    public void ABuildDrawsNoneEveryLookOrAnyMixAndASingleLookIsTheEditorsOwn()
     {
         foreach (string look in SkyLooks.Every)
         {
             Assert.That(SkyLooks.For(look, true, true), Is.EqualTo(look), "the Editor has every variant");
-            Assert.That(SkyLooks.For(look, true, false), Is.EqualTo(SkyLooks.All), look);
+            Assert.That(SkyLooks.For(look, true, false), Is.EqualTo(look == SkyLooks.All ? look : SkyLooks.Mixed), look);
         }
         Assert.That(SkyLooks.For(SkyLooks.None, false, false), Is.EqualTo(SkyLooks.None));
-        Assert.That(SkyLooks.For(SkyLooks.None, true, false), Is.EqualTo(SkyLooks.All));
-        Assert.That(SkyLooks.NeedSingleLooks.Append(SkyLooks.All), Is.EquivalentTo(SkyLooks.Every));
+        Assert.That(SkyLooks.For(SkyLooks.None, true, false), Is.EqualTo(SkyLooks.Mixed));
+        Assert.That(SkyLooks.NeedSingleLooks.Append(SkyLooks.All).Append(SkyLooks.Mixed), Is.EquivalentTo(SkyLooks.Every));
     }
 
     [Test]

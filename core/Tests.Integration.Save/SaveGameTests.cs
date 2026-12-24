@@ -442,7 +442,7 @@ public class SaveGameTests
     public void TheNewHomesDeedsAreKeptWordForWord()
     {
         const string deeds = TheNewHome;
-        var kept = SaveGame.Parse(SaveGame.WithNoSong(Json.Write(new SaveGame { world = 5.0, newHome = deeds })), Json, out _);
+        var kept = SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, newHome = deeds }), Json, out _);
         Assert.AreEqual(deeds, kept.newHome);
         Assert.IsTrue(RisingDeeds.TryRead(kept.newHome, out var read));
         Assert.AreEqual(deeds, read.Text);
@@ -459,15 +459,15 @@ public class SaveGameTests
     {
         var kept = SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, song = TheSong }), Json, out _);
         Assert.AreEqual(TheSong, kept.song);
-        StringAssert.Contains(TheSong, SaveGame.WithNoSong(Json.Write(kept)));
-        string none = Json.Write(new SaveGame { world = 5.0 }), plain = SaveGame.WithNoSong(none);
+        StringAssert.Contains(TheSong, Json.Write(kept));
+        string whole = SaveJson.Text(new SaveGame { world = 5.0 }), plain = Json.Write(new SaveGame { world = 5.0 });
         StringAssert.DoesNotContain("song", plain);
         StringAssert.DoesNotContain("newHome", plain);
         StringAssert.DoesNotContain("carried", plain);
-        Assert.AreEqual(TheCarried, SaveGame.Parse(SaveGame.WithNoSong(Json.Write(new SaveGame { world = 5.0, carried = TheCarried })), Json, out _).carried);
-        Assert.AreEqual(none.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(none, ",\\s*\"(song|newHome|carried)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
+        Assert.AreEqual(TheCarried, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, carried = TheCarried }), Json, out _).carried);
+        Assert.AreEqual(whole.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(whole, ",\\s*\"(song|newHome|carried)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
         Assert.AreEqual("", SaveGame.Parse(plain, Json, out _).song, "an older save's crew has heard nothing");
-        Assert.AreEqual(none, Json.Write(SaveGame.Parse(plain, Json, out _)));
+        Assert.AreEqual(plain, Json.Write(SaveGame.Parse(plain, Json, out _)));
     }
 
     [Test]
@@ -534,16 +534,15 @@ public class SaveGameTests
         Assert.AreEqual(2, again.iceTaken[0].blocks);
     }
 
-    [TestCase(35, "", "", "")]
-    [TestCase(36, HerStory, "", "")]
-    [TestCase(38, HerStory, AsksSaid, "")]
-    [TestCase(39, HerStory, AsksSaid, SpokenLines)]
-    public void TheShipsStoryTheAsksAndTheWordsAreKeptEachFromItsOwnNumberOn(int version, string story, string asks, string spoken)
+    [TestCase(35, false)]
+    [TestCase(36, true)]
+    [TestCase(37, true)]
+    public void TheShipsStoryTheAsksAndTheWordsAreKeptAndAnOlderSaveHasWhatItsBoatKnew(int version, bool herStory)
     {
         var older = SaveGame.Parse(OldSave(version), Json, out _);
-        Assert.AreEqual((story != "", story, asks, spoken), (older.ShipStoryKept, older.shipStory, older.asks, older.spoken));
+        Assert.AreEqual((herStory, herStory ? HerStory : "", "", ""), (older.ShipStoryKept, older.shipStory, older.asks, older.spoken));
         var again = SaveGame.Parse(Json.Write(SaveGame.Parse(OldSave(SaveGame.Version), Json, out _)), Json, out _);
-        Assert.AreEqual((true, HerStory, AsksSaid), (again.ShipStoryKept, again.shipStory, again.asks));
+        Assert.AreEqual((true, HerStory, AsksSaid, SpokenLines), (again.ShipStoryKept, again.shipStory, again.asks, again.spoken));
     }
 
     const float ChafeWorn = 0.75f, FreakSign = 1.25f;

@@ -24,21 +24,20 @@ the lighter clouds on weaker machines?": "Yea do that").
   `docs/research/looks/all-looks/`. What held them back was their cost, and the light clouds take that away. A frame on a Mac M2 Pro
   at 1920x1080, in thousandths of a second (measured 2026-12-23, #1647):
 
-  | where one stands | two days before | with none of them | with all, full clouds | with all, light clouds |
-  |---|---|---|---|---|
-  | home from the sea, sunset | 45 | 41 | 111 | 43 |
-  | home from the sea, noon | 41 | 42 | 121 | 56 |
-  | the beach, looking inland | 48 | 48 | 93 | 55 |
-  | the beach, looking down | 26 | 28 | 33 | 33 |
+  | where one stands | two days before | with none of them | everything new, full clouds | everything new, light clouds | **as it is now:** the fourteen looks, light clouds |
+  |---|---|---|---|---|---|
+  | home from the sea, sunset | 45 | 41 | 111 | 43 | **42** |
+  | home from the sea, noon | 41 | 42 | 121 | 56 | **50** |
+  | the beach, looking inland | 48 | 48 | 93 | 55 | **47** |
+  | the beach, looking down | 26 | 28 | 33 | 33 | **29** |
 
-  These were taken with everything of `-all-new` on beside the looks, the combed high clouds among them; the sky and the sea
-  alone, clouds light, cost from 2 less to 4 more than before. On a PC with an RTX 4080 SUPER the whole frame takes 4.4 to 8.0
-  with the full clouds and 4.4 to 7.1 with the light ones. For sixty pictures a second in the dearest place the full clouds need
-  45% of that card and the light ones 30%, which is where the line above comes from.
+  "Everything new" is all of `-all-new` beside the looks, the combed high clouds among them. So on this Mac the new sky and sea
+  cost nothing at sunset and on the beach, and 8 at noon over open water. On a PC with an RTX 4080 SUPER the whole frame with
+  everything new takes 4.4 to 8.0 with the full clouds and 4.4 to 7.1 with the light ones. For sixty pictures a second in the
+  dearest place the full clouds need 45% of that card and the light ones 30%, which is where the line above comes from.
 - **What follows:**
-  - A build holds the sky's shaders in two of their nine variants: all of these looks, and none. One left out by its name is
-    drawn by the first with that look at nought (`SkyLooks.For`, `VariantsMet`), and the combed high clouds are in no player's
-    build. The Editor keeps all nine, and a build made with `--single-looks` does.
+  - A build holds the sky's shaders in three of their nine variants: the looks that are on, none, and any other mix
+    (`SkyLooks.For`, `VariantsMet`). The Editor keeps all nine, and a build made with `--single-looks` does.
   - The golden views are the new sky's. The Mac's are taken with the light clouds and the PC's with the full ones, so each set
     watches over one (`cloudsMeant` in `tools/views/views.mjs`).
   - The fourteen are out of `tools/work/prototypes.txt`: their tidy-up is done (#1541).

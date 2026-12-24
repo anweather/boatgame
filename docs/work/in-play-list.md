@@ -13,8 +13,8 @@ Boat.exe -all-new -aboard -start-hour 9
 
 - Leave a part out: `-all-new -not beach`, several: `-not beach talk`. One part alone: its own switch, as before.
 - **The looks of the sky and the sea need no switch** (D65). To see one against the old: `-not cloud-gold`; all of them: `-not all-looks`.
-- A player's build has the sky's shaders for all of those looks and for none: one left out by `-not` is drawn by all of them at nought, and `-cirrus-combed` is in no build. The log's line
-  `LOOKS drawn by SKY_ALL` or `SEA_ALL` says when that costs more than it need. To time one look by itself, build with `--single-looks`.
+- A player's build draws every mix of the looks (`-not` one of them, a look by itself, the slow sun alone); the log's line `LOOKS drawn by SKY_MIXED` or
+  `SEA_ALL` says when that costs more than it need. To time one look by itself, build with `--single-looks`.
 - With nothing switched on everything is DRAWN as develop draws it but for those looks, and the story's rules are always on ("The story's rules", below): other weather, other
   sizes of islands, empty sea round the Evening Door. Anything else that differs then is a fault of the joining: say so first.
 - Two players: both must start with the same switches. The planted trees, the rock and the islands are solid.
@@ -24,7 +24,7 @@ Boat.exe -all-new -aboard -start-hour 9
 
 Nobody has seen these in Unity; the rest of the round comes after them.
 
-1. A player's build, not the Editor: the console's line `looks: none or all`, how long the sky's shaders took (the slowest one should be about a minute, not twelve), then the game's log with no switch, with `-all-new`, with `-not cloud-fluff`, with `-not all-looks` and with `-not all-looks -slow-sun`. No pink, no missing sky.
+1. A player's build, not the Editor: the console's line `looks: none, all or mixed`, how long the sky's shaders took (the slowest one should be about a minute, not twelve), then the game's log with no switch, with `-all-new`, with `-not cloud-fluff`, with `-not all-looks` and with `-not all-looks -slow-sun`. No pink, no missing sky.
 2. With no switch: the frame's time at noon and at sunset beside develop's. It should be no dearer.
 3. A low sun: the rays between the clouds, as the sun goes down through 20 to 6 degrees and as one turns. They are a pass of their own now.
 4. The lee behind home's hill, then a squall and the great storm in it (`-wind-shadow`).
