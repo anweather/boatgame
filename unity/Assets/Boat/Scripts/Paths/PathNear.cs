@@ -68,6 +68,14 @@ public sealed class PathNear
         return map;
     }
 
+    public bool On(Vector2 at, float room)
+    {
+        int i = Mathf.FloorToInt((at.x - corner.x) / cell), j = Mathf.FloorToInt((at.y - corner.y) / cell);
+        if (i < 0 || j < 0 || i >= wide || j >= deep) return false;
+        int c = (j * wide + i) * 4;
+        return cells[c] < 255 && cells[c] / 255f * Range < cells[c + 2] / 255f * MostHalfWide + room;
+    }
+
     void Near(Vector2 lo, Vector2 a, Vector2 b, float wideA, float wideB, int n, float[] from, float[] edge, int[] who, float[] width)
     {
         float reach = Range + Mathf.Max(wideA, wideB);

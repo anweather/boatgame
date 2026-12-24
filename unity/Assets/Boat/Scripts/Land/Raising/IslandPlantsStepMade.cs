@@ -64,14 +64,16 @@ public sealed partial class IslandPlantsStep : RaisingStep
         if (Home(plan)) plan.planted.home.Coloured(island.layers, g.planting.Height);
         g.wood = WoodVoices.From(g.planting.pieces);
         g.low = g.planting.squares;
-        g.laid = IslandPlantStand.Lay(g.low == null ? g.planting.pieces : g.planting.pieces.FindAll(p => !DrawnNear(p)), island.Centre);
-        IslandPlantStand.Prepare(g.planting.pieces);
+        g.laid = IslandPlantStand.Lay(g.low == null ? g.planting.pieces : g.planting.pieces.FindAll(p => !DrawnNear(p)), island.Centre, SheetOf(plan));
+        IslandPlantStand.Prepare(g.planting.pieces, SheetOf(plan));
         if (g.low == null) return;
         g.tall.TrimExcess();
         var trunks = new PiecesBySquare(g.tall, TrunksWide);
         g.trunksNear = new NearSquares<List<PlantedPiece>>(TrunksWide, TrunksWithin, TrunksTill, plan.half, trunks.In);
         g.lowNear = new NearSquares<LowSquare>(PlantSquares.Wide, LowWithin, LowTill, plan.half, (x, z) => LowIn(island, trunks, x, z));
     }
+
+    static LeafSheet? SheetOf(IslandPlan plan) => CutLeaves.On ? IslandLeaves.Of(plan.planted.biome) : null;
 
     static bool DrawnNear(PlantedPiece p) => p.stem > 0f && IslandPlantShapes.LevelsOf(p.kind).far <= PlantSquares.Near;
 
@@ -83,8 +85,8 @@ public sealed partial class IslandPlantsStep : RaisingStep
         for (int k = 0; k < each * each; k++)
             if (trunks.In(x * each + k % each, z * each + k / each) is { } here) pieces.AddRange(here.FindAll(DrawnNear));
         if (pieces.Count == 0) return null;
-        IslandPlantStand.Prepare(pieces);
-        return new LowSquare { laid = IslandPlantStand.Lay(pieces, island.Centre), wood = wood };
+        IslandPlantStand.Prepare(pieces, SheetOf(island.plan));
+        return new LowSquare { laid = IslandPlantStand.Lay(pieces, island.Centre, SheetOf(island.plan)), wood = wood };
     }
 
     public static List<PlantedPiece> Low(RaisedIsland island, int x, int z)

@@ -83,7 +83,9 @@ public class AshoreAnimals : MonoBehaviour
         {
             if (!talls.TryGetValue(key, out float high))
             {
-                foreach (var v in IslandPlantShapes.Make(p.kind, p.shape, IslandPlantShapes.Level.Far).verts) high = Mathf.Max(high, v.y);
+                high = CutLeaves.On ? PlantedCrowns.Tall(p.kind, p.shape) : 0f;
+                if (high <= 0f)
+                    foreach (var v in IslandPlantShapes.Make(p.kind, p.shape, IslandPlantShapes.Level.Far).verts) high = Mathf.Max(high, v.y);
                 talls[key] = high;
             }
             return high * p.high;

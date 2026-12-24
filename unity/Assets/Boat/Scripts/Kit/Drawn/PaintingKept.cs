@@ -50,7 +50,7 @@ public static class PaintingKept
         Application.Quit();
     }
 
-    static IEnumerable<KitPainting> Everyone() => KitPaintings.All.Concat(KitGrain.Stuffs.Select(KitGrain.TonesOf));
+    static IEnumerable<KitPainting> Everyone() => KitPaintings.All.Concat(KitGrain.Stuffs.Select(KitGrain.TonesOf)).Concat(PlainGrain.All);
 
     static string FileOf(KitPainting p)
     {

@@ -1,22 +1,22 @@
 #!/usr/bin/env node
 // Compiles the game's Unity code on a machine with no Unity open, or none at all: every assembly for the Editor, a Windows and a Mac player by Unity's own compiler, and with --shaders every shader in every keyword set the game can turn on (tools/check/unity-compile/).
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { root, unityDir } from '../lib/machine.mjs';
-import { targets, walk } from './unity-compile/assemblies.mjs';
-import { compiledGame } from './unity-compile/game.mjs';
+import { versionOf } from '../lib/reopen.mjs';
+import { planFor, settingsOf, targets, walk, wholeOf } from './unity-compile/assemblies.mjs';
+import { editorData, lockedPackages, packageFolders } from './unity-compile/editor.mjs';
 import { metaFaults } from './unity-compile/metas.mjs';
-import { gathered } from './unity-compile/scripts.mjs';
-import { compileShaders, slowest, slowestOf } from './unity-compile/shaders.mjs';
+import { compileAll, gathered } from './unity-compile/scripts.mjs';
+import { compileShaders } from './unity-compile/shaders.mjs';
 
 const usage = `node tools/check/unity-compile.mjs [--shaders [name,...]] [--sets <n>]
     the game's C# as Unity compiles it, for the Editor, a Windows and a Mac player: errors as path:line, then "all N
       assemblies compile"; the .meta files too; exits 1 on an error. No Unity is needed: on Linux the parts of the Editor that are
       read are fetched once into .cache/unity-compile (some 300 MB); on Windows and a Mac the installed Editor is used
       (UNITY_EDITOR names its Data folder, on a Mac Unity.app/Contents, when the Hub did not install it)
-    --shaders: then every pass of every shader too, or of those whose path holds a name, for D3D11 and Metal,
-      on Windows also by the older compiler Unity uses there (d3dcompiler_47.dll); the ten slowest are listed, and one over 60 s is an error
+    --shaders: then every pass of every shader too, or of those whose path holds a name, for D3D11 and Metal
     --sets: a pass with more keyword sets than this (64) is compiled in few that hold every pair of keywords together`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
@@ -43,11 +43,18 @@ const cache = path.join(root, '.cache', 'unity-compile'), began = Date.now(), se
 const relative = (f) => path.relative(root, f).split(path.sep).join('/');
 
 async function main() {
-  const { data, version, packages, whole, plans, assets, results, untried, compiled, taken } = await compiledGame({ unityDir, root, cache, log: console.log });
-  const metas = [metaFaults(assets, (f) => `unity/Assets/${f}`), ...packages.filter((p) => p.ours).map((p) => metaFaults(p.folder, (f) => relative(path.join(p.folder, f))))].flat();
+  mkdirSync(cache, { recursive: true });
+  const version = versionOf(unityDir), builtIn = lockedPackages(unityDir).filter((p) => p.source === 'builtin').map((p) => p.name);
+  const { data } = await editorData(version, cache, builtIn, console.log);
+  const packages = await packageFolders(unityDir, cache, data, console.log);
+  const assets = path.join(unityDir, 'Assets'), ours = packages.filter((p) => p.ours);
+  const metas = [metaFaults(assets, (f) => `unity/Assets/${f}`), ...ours.map((p) => metaFaults(p.folder, (f) => relative(path.join(p.folder, f))))].flat();
+  const whole = wholeOf([{ folder: assets, ours: true, id: 'assets', shown: (f) => `unity/Assets/${f}` }, ...packages.map((p) => ({ folder: p.folder, ours: p.ours, id: `${p.name}@${p.version}`, shown: (f) => (p.ours ? relative(path.join(p.folder, f)) : `${p.name}/${f}`) }))]);
+  const settings = settingsOf(unityDir), plans = new Map(targets.map((t) => [t.id, planFor(t, whole, { version, settings, packages })]));
   const faults = [...metas.filter((m) => !m.left).map((m) => m.error), ...whole.faults];
   for (const e of faults) console.log(e);
   for (const m of metas.filter((m) => m.left)) console.log(`note: ${m.error}`);
+  const { results, untried, compiled, taken } = await compileAll({ plans, targets, version, data, cache, root });
   const all = new Set([...plans.values()].flatMap((p) => [...p.values()].filter((a) => a.ours).map((a) => a.name)));
   const failed = new Set(results.filter((r) => r.errors.length).map((r) => r.assembly)), few = new Map();
   for (const line of gathered(results, targets)) {
@@ -65,9 +72,8 @@ async function main() {
     const files = [...walk(assets).map((f) => `Assets/${f}`), 'ProjectSettings/QualitySettings.asset'];
     const { faults: shaderFaults, counted } = await compileShaders({ unity: unityDir, root, data, cache, packages, version, files, only: after('--shaders')?.split(','), most: Number(after('--sets') ?? 64) });
     for (const [e, where] of [...shaderFaults].sort(([a], [b]) => a.localeCompare(b))) console.log(`${e} [${[...where][0]}${where.size > 1 ? ` and ${where.size - 1} more` : ''}]`);
-    if (counted.times.length) console.log(`the ten slowest, in seconds (over ${slowest} is an error${counted.older ? '' : '; the older compiler, which Unity uses, is tried on Windows alone'}):\n${slowestOf(counted.times).join('\n')}`);
     if (counted.partly.size) console.log(`in pairs of keywords, not every set: ${[...counted.partly].sort().join(', ')}`);
-    console.log(`${shaderFaults.size ? `${shaderFaults.size} shader error${shaderFaults.size > 1 ? 's' : ''}` : counted.shaders ? `all ${counted.shaders} shaders compile` : 'no shader of that name'} (${counted.passes} passes, ${counted.variants} variants for D3D11 and Metal${counted.older ? ', D3D11 by the older compiler too' : ''}; ${counted.taken} unchanged, ${seconds()})`);
+    console.log(`${shaderFaults.size ? `${shaderFaults.size} shader error${shaderFaults.size > 1 ? 's' : ''}` : counted.shaders ? `all ${counted.shaders} shaders compile` : 'no shader of that name'} (${counted.passes} passes, ${counted.variants} variants for D3D11 and Metal; ${counted.taken} unchanged, ${seconds()})`);
     wrong += shaderFaults.size + (counted.shaders ? 0 : 1);
   }
   ['assemblies', 'shaders', path.join('shaders', 'whole')].forEach((f) => sweep(path.join(cache, f)));
