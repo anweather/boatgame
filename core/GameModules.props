@@ -1422,6 +1422,7 @@
     <GameModuleFile Include="$(Game)BoatPlan/BoatWorkbenchPlan.cs"                        Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/CrewKeys.cs"                                 Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/DeckVoice.cs"                                Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/FacesFighting.cs"                            Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Fin.cs"                                      Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grip.cs"                                     Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grips.cs"                                    Module="boatplan" />
@@ -1436,6 +1437,8 @@
     <GameModuleFile Include="$(Game)BoatPlan/PlayerBlows.cs"                              Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/SailCloth.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/ShipPlan.cs"                                 Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/ShipPlanDesign.cs"                           Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/ShipPlanShapes.cs"                           Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Stowage.cs"                                  Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/StrainSign.cs"                               Module="boatplan" />
     <GameModuleFile Include="$(Game)Land/BeachFire.cs"                                    Module="land" />
@@ -1573,8 +1576,15 @@
     <GameModuleFile Include="$(Game)Boats/CrewSums.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/FireHarm.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/HaulsTold.cs"                                   Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/HullSplinters.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ICrew.cs"                                       Module="boats" />
     <GameModuleFile Include="$(Game)Boats/IceAboard.cs"                                   Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/KitShipDecks.cs"                                Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/KitShipHull.cs"                                 Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/KitShipLaid.cs"                                 Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/KitShipRails.cs"                                Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/KitShipRig.cs"                                  Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/KitShipRooms.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/LineChafe.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/MastLightning.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/MastLightnings.cs"                              Module="boats" />
@@ -1585,7 +1595,14 @@
     <GameModuleFile Include="$(Game)Boats/RaftCrossBeams.cs"                              Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftKeeps.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftMade.cs"                                    Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftMadeGifts.cs"                               Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftMadeGrowth.cs"                              Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftMadeLamp.cs"                                Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftMadeShelter.cs"                             Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftMadeSides.cs"                               Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftMadeStores.cs"                              Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftParts.cs"                                   Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftSailMark.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftSea.cs"                                     Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftSkins.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftSteps.cs"                                   Module="boats" />
@@ -1605,6 +1622,9 @@
     <GameModuleFile Include="$(Game)Boats/ShipMade.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipMadeDecks.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipMadeHull.cs"                                Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/ShipMadeKeepsakes.cs"                           Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/ShipMadeNest.cs"                                Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/ShipMadeOnDeck.cs"                              Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipMadeRig.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipMadeRooms.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipMadeSlip.cs"                                Module="boats" />
@@ -1622,6 +1642,7 @@
     <GameModuleFile Include="$(Game)Boats/StoresAboard.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/WheelOrders.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipClimb.cs"                                   Module="ship" />
+    <GameModuleFile Include="$(Game)Meteor/CalvingBlockFaces.cs"                          Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/CalvingSlab.cs"                                Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/CharmCasting.cs"                               Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/CharmHeld.cs"                                  Module="meteor" />

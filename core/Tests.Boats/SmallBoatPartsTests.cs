@@ -37,7 +37,7 @@ public class SmallBoatPartsTests
     {
         var pivot = new Vector3(HullPlan.HalfWidth(Canoe, 0f), 0.05f, 0f);
         int pins = 0;
-        foreach (var p in SmallBoatParts.OarPins(Canoe, 1, pivot))
+        foreach (var p in SmallBoatParts.OarPins(Canoe, pivot))
         {
             if (p.kind != BuiltParts.Kind.Post) continue;
             pins++;

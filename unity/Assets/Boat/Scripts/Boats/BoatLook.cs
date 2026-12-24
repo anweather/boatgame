@@ -46,61 +46,73 @@ public sealed class BoatLook
         look.SetParent(Here, false);
 
         if (Design.awash && !Design.carved) Logs(look);
-        else if (Design.awash && Design.carved) PartsDrawn.Draw(look, "Hull", ShipMesh.Build(new[] { SmallBoatParts.FloatLog(Design) }), boat.hullMaterial);
-        else
-        {
-            var hull = new GameObject("Hull").transform;
-            hull.SetParent(look, false);
-            var skin = HullShape.Look(Design);
-            hull.gameObject.AddComponent<MeshFilter>().sharedMesh = skin;
-            var drawn = hull.gameObject.AddComponent<MeshRenderer>();
-            drawn.sharedMaterial = Design.carved && BuildingKit.Of(KitLook.Log) is { } hewn ? hewn : boat.hullMaterial;
-            if (Design.carved && BuildingKit.Of(KitLook.Log, KitTheme.Home, true) is { } wet)
-            {
-                WetBelow(skin, HullPlan.RestLevel(Design) + WetAbove);
-                drawn.sharedMaterials = new[] { drawn.sharedMaterial, wet, BuildingKit.Of(KitLook.Adzed) is { } adzed ? adzed : drawn.sharedMaterial };
-            }
-        }
-
+        else if (Design.awash) PartsDrawn.Draw(look, "Hull", ShipMesh.Build(new[] { SmallBoatParts.FloatLog(Design) }), boat.hullMaterial);
+        else Hull(look);
         if (!Design.awash)
         {
-            var lid = new GameObject("Lid (keeps the sea out of the look)");
-            lid.transform.SetParent(look, false);
-            lid.AddComponent<MeshFilter>().sharedMesh = HullShape.Lid(Design);
-            var lidRenderer = lid.AddComponent<MeshRenderer>();
-            lidRenderer.sharedMaterial = boat.maskMaterial;
-            lidRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            lid.SetActive(boat.maskMaterial != null);
-
-            var water = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            water.name = "Bilge water";
-            BoatRig.Gone(water.GetComponent<Collider>());
-            water.GetComponent<MeshRenderer>().sharedMaterial = Design.levels && boat.belowDeckWaterMaterial != null ? boat.belowDeckWaterMaterial : boat.waterMaterial != null ? boat.waterMaterial : boat.hullMaterial;
-            water.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            bilgeVisual = water.transform;
-            bilgeVisual.SetParent(look, true);
-            water.SetActive(false);
+            Lid(look);
+            BilgeWater(look);
         }
-
-        if (Design.deckBelow > 0f)
-        {
-            var deck = new GameObject("Deck");
-            deck.transform.SetParent(look, false);
-            deck.transform.localPosition = new Vector3(0f, -Design.deckBelow, 0f);
-            deck.transform.localScale = new Vector3(DeckIn, 1f, DeckIn + (1f - DeckIn) * 0.5f);
-            deck.AddComponent<MeshFilter>().sharedMesh = DeckUp(HullShape.Lid(Design));
-            deck.AddComponent<MeshRenderer>().sharedMaterial = boat.hullMaterial;
-        }
-
-        if (Design.carved && !Design.awash)
-        {
-            PartsDrawn.Draw(look, "Rails", ShipMesh.Build(SmallBoatParts.Rails(Design)), boat.trimMaterial);
-            PartsDrawn.Draw(look, "Thwarts", ShipMesh.Build(SmallBoatParts.Thwarts(Design, new[] { -Design.length * 0.24f, Design.length * 0.24f })), boat.trimMaterial);
-        }
+        if (Design.deckBelow > 0f) Deck(look);
+        if (Design.carved && !Design.awash) RailsAndThwarts(look);
         boat.Gear.BuildHandles(look);
         RaftMadeShown.Draw(look, boat);
         boat.Rig.Build(look);
         RaftMadeShown.Rigged(look, boat);
+    }
+
+    void Hull(Transform look)
+    {
+        var hull = new GameObject("Hull").transform;
+        hull.SetParent(look, false);
+        var skin = HullShape.Look(Design);
+        hull.gameObject.AddComponent<MeshFilter>().sharedMesh = skin;
+        var drawn = hull.gameObject.AddComponent<MeshRenderer>();
+        drawn.sharedMaterial = Design.carved && BuildingKit.Of(KitLook.Log) is { } hewn ? hewn : boat.hullMaterial;
+        if (Design.carved && BuildingKit.Of(KitLook.Log, KitTheme.Home, true) is { } wet)
+        {
+            WetBelow(skin, HullPlan.RestLevel(Design) + WetAbove);
+            drawn.sharedMaterials = new[] { drawn.sharedMaterial, wet, BuildingKit.Of(KitLook.Adzed) is { } adzed ? adzed : drawn.sharedMaterial };
+        }
+    }
+
+    void Lid(Transform look)
+    {
+        var lid = new GameObject("Lid (keeps the sea out of the look)");
+        lid.transform.SetParent(look, false);
+        lid.AddComponent<MeshFilter>().sharedMesh = HullShape.Lid(Design);
+        var lidRenderer = lid.AddComponent<MeshRenderer>();
+        lidRenderer.sharedMaterial = boat.maskMaterial;
+        lidRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        lid.SetActive(boat.maskMaterial != null);
+    }
+
+    void BilgeWater(Transform look)
+    {
+        var water = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        water.name = "Bilge water";
+        BoatRig.Gone(water.GetComponent<Collider>());
+        water.GetComponent<MeshRenderer>().sharedMaterial = Design.levels && boat.belowDeckWaterMaterial != null ? boat.belowDeckWaterMaterial : boat.waterMaterial != null ? boat.waterMaterial : boat.hullMaterial;
+        water.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        bilgeVisual = water.transform;
+        bilgeVisual.SetParent(look, true);
+        water.SetActive(false);
+    }
+
+    void Deck(Transform look)
+    {
+        var deck = new GameObject("Deck");
+        deck.transform.SetParent(look, false);
+        deck.transform.localPosition = new Vector3(0f, -Design.deckBelow, 0f);
+        deck.transform.localScale = new Vector3(DeckIn, 1f, DeckIn + (1f - DeckIn) * 0.5f);
+        deck.AddComponent<MeshFilter>().sharedMesh = DeckUp(HullShape.Lid(Design));
+        deck.AddComponent<MeshRenderer>().sharedMaterial = boat.hullMaterial;
+    }
+
+    void RailsAndThwarts(Transform look)
+    {
+        PartsDrawn.Draw(look, "Rails", ShipMesh.Build(SmallBoatParts.Rails(Design)), boat.trimMaterial);
+        PartsDrawn.Draw(look, "Thwarts", ShipMesh.Build(SmallBoatParts.Thwarts(Design, new[] { -Design.length * 0.24f, Design.length * 0.24f })), boat.trimMaterial);
     }
 
     static Mesh DeckUp(Mesh lid)

@@ -394,6 +394,7 @@
     <Compile Include="$(Game)BoatPlan/BoatDesign.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/Stowage.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/BoatWorkbenchPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)BoatPlan/FacesFighting.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/BoatSane.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/NetVersion.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/Domains.cs" Link="Game/%(Filename)%(Extension)" />
@@ -469,13 +470,18 @@
     <Compile Include="$(Game)Sky/WeatherMapBlend.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/HullPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/ShipPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)BoatPlan/ShipPlanDesign.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)BoatPlan/ShipPlanShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/DeckVoice.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipMadeDecks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipMadeHull.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipMadeRig.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/ShipMadeNest.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipMadeRooms.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipMadeThings.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/ShipMadeOnDeck.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/ShipMadeKeepsakes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipMadeSlip.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipStory.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipRooms.cs" Link="Game/%(Filename)%(Extension)" />
@@ -488,6 +494,12 @@
     <Compile Include="$(Game)Boats/ShipWright.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipOars.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipParts.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/KitShipRig.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/KitShipRooms.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/KitShipRails.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/KitShipDecks.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/KitShipHull.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/KitShipLaid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/PartRoles.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/StoresAboard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftParts.cs" Link="Game/%(Filename)%(Extension)" />
@@ -496,6 +508,13 @@
     <Compile Include="$(Game)Boats/RaftKeeps.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftSea.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/RaftSailMark.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/RaftMadeGrowth.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/RaftMadeLamp.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/RaftMadeGifts.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/RaftMadeStores.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/RaftMadeShelter.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/RaftMadeSides.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/SmallBoatParts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipWalk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipClimb.cs" Link="Game/%(Filename)%(Extension)" />
@@ -568,6 +587,7 @@
     <Compile Include="$(Game)Boats/BoatKnocks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/HaulsTold.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/SeaOverHoles.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/HullSplinters.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/VillageLayout.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/VillageLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/LooseGrips.cs" Link="Game/%(Filename)%(Extension)" />
@@ -840,6 +860,7 @@
     <Compile Include="$(Game)Meteor/IcebergFacets.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Meteor/IcebergFloat.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Meteor/CalvingSlab.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Meteor/CalvingBlockFaces.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Meteor/MeteorRules.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Meteor/IcebergsPlan.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Meteor/CharmHeld.cs" Link="Game/Meteor/%(Filename)%(Extension)" />

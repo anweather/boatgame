@@ -49,7 +49,7 @@ public static class SmallBoatParts
         return list;
     }
 
-    public static List<BuiltParts.Part> OarPins(BoatDesign d, int side, Vector3 pivot)
+    public static List<BuiltParts.Part> OarPins(BoatDesign d, Vector3 pivot)
     {
         var list = new List<BuiltParts.Part>();
         float top = HullPlan.TopAt(d, pivot.z), foot = top - 0.08f, high = pivot.y + 0.2f - foot;
