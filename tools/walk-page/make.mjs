@@ -124,6 +124,10 @@ export async function packet(folder, place) {
     isled(facts, place, JSON.parse(readFileSync(join(told, 'isle.json'), 'utf8')), parts);
   }
   const worn = place.told && existsSync(join(here, place.told, 'gorge.json')) ? join(here, place.told) : null, laterOn = [];
+  if (facts.peak) {
+    facts.gorge = { ...JSON.parse(readFileSync(join(folder, 'rock.json'), 'utf8')), stone: place.stone, nearer: 1.2 };
+    facts.nights = true;
+  }
   if (worn) {
     const { line, way, cairns, length, ...said } = JSON.parse(readFileSync(join(worn, 'gorge.json'), 'utf8'));
     facts.gorge = said;

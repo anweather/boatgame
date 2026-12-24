@@ -635,6 +635,112 @@
     {"name": "swim", "eye": [700, 0.4, 632], "at": [340, 58, 632]}
    ],
    "who": "home"
+  },
+  {
+   "key": "peak-hanging",
+   "folk": "chalk",
+   "name": "The City Above the Clouds",
+   "leg": "A peak that goes up into cloud and does not come out",
+   "tale": "An hour in the grey, in a basket. Then it grows light.",
+   "line": "They comb their water out of the cloud, and tie everything they love to something.",
+   "views": "docs/design/studies/city-from-ground/quarters/peak/views.json",
+   "hour": 0.36,
+   "cloths": [
+    [
+     196,
+     186,
+     164
+    ],
+    [
+     206,
+     198,
+     180
+    ],
+    [
+     172,
+     160,
+     136
+    ],
+    [
+     140,
+     130,
+     112
+    ],
+    [
+     186,
+     172,
+     146
+    ],
+    [
+     120,
+     114,
+     104
+    ],
+    [
+     40,
+     62,
+     122
+    ],
+    [
+     200,
+     190,
+     170
+    ]
+   ],
+   "lights": {
+    "after": [
+     {
+      "of": "night",
+      "at": 2
+     }
+    ]
+   },
+   "stone": {
+    "old": [
+     0.3,
+     0.235,
+     0.15
+    ],
+    "dark": [
+     0.045,
+     0.042,
+     0.036
+    ],
+    "pale": [
+     0.44,
+     0.38,
+     0.28
+    ],
+    "rust": [
+     0.24,
+     0.15,
+     0.075
+    ],
+    "turf": [
+     0.075,
+     0.085,
+     0.03
+    ]
+   },
+   "eye": [
+    154,
+    4.04,
+    82.05
+   ],
+   "look": [
+    154,
+    5.4,
+    95
+   ],
+   "tilt": 0.06,
+   "made": {
+    "thin": 1,
+    "small": 1,
+    "rooms": 1,
+    "first": 34,
+    "nearer": 1
+   },
+   "litMost": 2.6
   }
  ]
 }
