@@ -263,6 +263,8 @@ public class KeepsItselfTests
         Assert.IsFalse(CrewToCome.WaitsForTheLand(solidHere: false, landHigh: float.NegativeInfinity, waited: 0f), "the host swims at sea");
         Assert.IsFalse(CrewToCome.WaitsForTheLand(solidHere: false, landHigh: -4f, waited: 0f));
         Assert.IsFalse(CrewToCome.WaitsForTheLand(solidHere: false, landHigh: 6f, waited: CrewToCome.LandWaitedFor));
+        Assert.IsTrue(CrewToCome.WaitsForTheLand(solidHere: false, landHigh: 126f, waited: CrewToCome.LandWaitedFor, CrewToCome.OwnLandWaitedFor), "a slow machine raises the forest island in more than a minute, and its player waits on the hill they saved on");
+        Assert.IsFalse(CrewToCome.WaitsForTheLand(solidHere: false, landHigh: 126f, waited: CrewToCome.OwnLandWaitedFor, CrewToCome.OwnLandWaitedFor));
     }
 
     [Test]
