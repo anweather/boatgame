@@ -416,7 +416,7 @@ class Talking {
   }
 
   captions(now) {
-    const at = document.getElementById('under'), { under, size } = window.walk.state.words, says = under && this.under && now < this.under.until && this.mine ? this.under : null;
+    const at = document.getElementById('under'), { under, size } = window.walk.state.words, says = under && this.under && now < this.under.until && (this.mine || this.under.free) ? this.under : null;
     if (says === this.captioned) return;
     this.captioned = says;
     at.classList.toggle('on', !!says);
@@ -464,6 +464,14 @@ class Talking {
     }, m);
   }
 
+  freely(v, text, wait = 0.2) {
+    this.makes(v, text, wait, (made) => {
+      const lasts = lastsFor(text, made.seconds);
+      this.words.says(v, made.page, lasts);
+      this.under = { text, name: nameOf(v), until: performance.now() + lasts * 1000, free: true };
+    }, { free: true });
+  }
+
   begins(v, seconds, way) {
     if (!v.talk) return;
     Object.assign(v.talk, { speaks: true, gone: 0, until: Math.max(1.4, seconds), way });
@@ -502,7 +510,7 @@ class Talking {
       left -= performance.now() - from;
       if (!x.sound.done || x.pen || now < x.at) continue;
       this.making.splice(this.making.indexOf(x), 1);
-      if (x.mine && this.mine !== x.mine) continue;
+      if (x.mine && !x.mine.free && this.mine !== x.mine) continue;
       const data = x.sound.data;
       if (x.softly !== 1) for (let i = 0; i < data.length; i++) data[i] *= x.softly;
       this.voices.hums(x.v, data);

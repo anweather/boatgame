@@ -227,10 +227,11 @@ export class Figure {
         quatTimes(o, whole, Math.cos(this.yaw) * h, 0, -Math.sin(this.yaw) * h, hw, whole[o], whole[o + 1], whole[o + 2], whole[o + 3]);
       }
     }
+    if (this.tilt) tipped(folk.bones, this.tilt);
     if (this.deck) for (let i = 0; i < folk.bones; i++) place[i * 3 + 1] += this.deck[0] * (place[i * 3] - this.at[0]) + this.deck[1] * (place[i * 3 + 2] - this.at[2]);
     if (this.reaches) this.reaches.forEach((to, side) => to && reached(side ? 18 : 15, to));
     for (let i = 0, o = row; i < folk.bones; i++, o += 12) {
-      const q = i * 4, x = whole[q], y = whole[q + 1], z = whole[q + 2], w = whole[q + 3], j = b.joints[i], z_ = this.size, [fx, fy, fz] = i === Head && this.face ? this.face : Plain;
+      const q = i * 4, x = whole[q], y = whole[q + 1], z = whole[q + 2], w = whole[q + 3], j = b.joints[i], z_ = this.bare && (i === 17 || i === 20) ? 0.001 : this.size, [fx, fy, fz] = i === Head && this.face ? this.face : Plain;
       const m = [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)];
       for (let r = 0; r < 3; r++) {
         const a = m[r * 3] * z_ * fx, c = m[r * 3 + 1] * z_ * fy, d = m[r * 3 + 2] * z_ * fz;
@@ -243,6 +244,7 @@ export class Figure {
     const h = Head * 3;
     this.head = [place[h], place[h + 1] + 0.1, place[h + 2]];
     this.hands = [17, 20].map((f) => [0, 1, 2].map((k) => place[f * 3 + k] + (place[f * 3 + k] - place[(f - 1) * 3 + k]) * 0.3));
+    this.wrists = [17, 20].map((f) => [f - 1, f].map((i) => [place[i * 3], place[i * 3 + 1], place[i * 3 + 2]]));
     this.feet = [4, 8].map((f) => [place[f * 3], place[f * 3 + 1], place[f * 3 + 2]]);
     return this;
   }
@@ -255,6 +257,15 @@ function turned(x, y, z, w, a, b, c) {
   off_[1] = b + w * ty + z * tx - x * tz;
   off_[2] = c + w * tz + x * ty - y * tx;
   return off_;
+}
+
+function tipped(bones, { pivot, axis, by }) {
+  const h = Math.sin(by / 2), w = Math.cos(by / 2), [x, y, z] = axis.map((v) => v * h);
+  for (let i = 0; i < bones; i++) {
+    const l = i * 3, o = i * 4, to = turned(x, y, z, w, place[l] - pivot[0], place[l + 1] - pivot[1], place[l + 2] - pivot[2]);
+    for (let k = 0; k < 3; k++) place[l + k] = pivot[k] + to[k];
+    quatTimes(o, whole, x, y, z, w, whole[o], whole[o + 1], whole[o + 2], whole[o + 3]);
+  }
 }
 
 function swung(o, from, to) {
@@ -271,6 +282,16 @@ function reached(first, to) {
   for (const i of [first + 1, first + 2]) swung(i * 4, less(hand, elbow), less(held, bent));
   place.set(bent, (first + 1) * 3);
   place.set(held, (first + 2) * 3);
+}
+
+export function pared(folk, crowd, build, stays) {
+  const b = folk.builds[build], levels = b.levels.map((l) => {
+    const tri = l.tri.slice();
+    for (let t = 0; t < tri.length; t += 3) if (![0, 1, 2].every((k) => stays(l, tri[t + k], b))) tri[t + 1] = tri[t + 2] = tri[t];
+    return { ...l, tri };
+  });
+  crowd.meshes[folk.builds.length] = [];
+  return folk.builds.push({ ...b, levels }) - 1;
 }
 
 const Shuts = 0.14, Jaw = 0.05;
@@ -412,7 +433,7 @@ export class Crowd {
     all.forEach(([far, f], i) => {
       const row = this.rowOf(f);
       if (row < 0) return;
-      f.headless = !!f.head && Math.hypot(f.head[0] - eye[0], f.head[1] - 0.04 - eye[1], f.head[2] - eye[2]) < Inside + (f.headless ? 0.04 : 0);
+      f.headless = !!f.mine || !!f.head && Math.hypot(f.head[0] - eye[0], f.head[1] - 0.04 - eye[1], f.head[2] - eye[2]) < Inside + (f.headless ? 0.04 : 0);
       f.inView = within(seen, [f.at[0] - 1, f.at[1] - 0.5, f.at[2] - 1], [f.at[0] + 1, f.at[1] + 2.2, f.at[2] + 1]);
       if (far > nearTo && f.laidAt === row && (this.clock + i) % (far > nearTo * 2 ? 4 : 2)) n = Math.max(n, row + 1);
       else {

@@ -1,10 +1,10 @@
-// Makes a page of one place alone from the made places (make.mjs), and puts it on a branch of its own as one commit of plain files, never on pages/walk: the page's files and the people that place needs, its name for the title, no list of others. Usage: node tools/walk-page/alone.mjs <key> <folder it is made in> <new empty folder> [--push pages/<name> "what changed"]
+// Makes a page of one place alone from the made places (make.mjs), and puts it on a branch of its own as one commit of plain files, never on pages/walk: the page's files and the people that place needs, its name for the title, no list of others. Usage: node tools/walk-page/alone.mjs <key> <folder it is made in> <new empty folder> [--starts rope (beside whoever ties it, not in the lift)] [--push pages/<name> "what changed"]
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const [key, made, to, , branch, message] = process.argv.slice(2), root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const args = process.argv.slice(2), starts = args.includes('--starts') ? args.splice(args.indexOf('--starts'), 2)[1] : null, [key, made, to, , branch, message] = args, root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 if (existsSync(to) && readdirSync(to).length) throw new Error(`${to} is not empty`);
 if (branch && (!branch.startsWith('pages/') || branch === 'pages/walk')) throw new Error(`${branch}: a page of its own goes on pages/<name>`);
 mkdirSync(join(to, 'people'), { recursive: true });
@@ -21,6 +21,7 @@ const PartMost = 939996, recut = (from, into) => {
 const people = recut(join(made, 'people'), join(to, 'people'));
 if (place.folk) own.folks = recut(join(made, 'people', place.folk), join(to, 'people', place.folk));
 cpSync(join(made, key), join(to, key), { recursive: true });
+if (starts) own.starts = starts;
 writeFileSync(join(to, 'places.json'), JSON.stringify({ title: place.name, said: place.tale, people, places: [own] }, null, 1));
 const page = readFileSync(join(to, 'index.html'), 'utf8').replaceAll(/From the Cay to the Evening Door/g, place.name).replace(/(name="claude:search" content=")[^"]*"/, `$1${place.name}: ${place.tale} ${place.line}"`);
 writeFileSync(join(to, 'index.html'), page);

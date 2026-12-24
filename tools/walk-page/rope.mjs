@@ -1,0 +1,217 @@
+// Plays hold the rope on the made page by orders in words, with the page's time stood still between them, so that a picture is of the moment it says and a slow machine plays as a quick one does: `look a,b` turns degrees right and up, `left`, `right`, `both` close hands, `open`, `open left`, `open right` open them, `haul 3` hand over hand, `back`, `ahead`, `aside -1` hold a key till `stop`, `sit`, `wait 2.5` seconds, `until Hangs 20` a stage at most so long, `tend Leans 90` the same while giving her slack when she asks, `shot name`. Usage: node tools/walk-page/rope.mjs play <folder> "<orders; ...>" [--out made page] [--size 960x540] [--film (a picture each tenth of a second, an mp4)] [--friend "<orders of a second page, stepped with the first>"], or rope.mjs serve <port> <folder>, then curl --data "<orders>" http://127.0.0.1:<port>/ (a picture after each).
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { served } from './look.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url)), Step = 1000 / 30;
+
+function stills() {
+  const now = performance.now.bind(performance), day = Date.now, v = (window.stills = { by: 0, held: false, skips: false, queue: [], frames: 0 }), began = now(), today = day();
+  let real = began;
+  const told = () => (v.held ? began + v.by : now() + v.ahead);
+  v.ahead = 0;
+  performance.now = told;
+  Date.now = () => today + told() - began;
+  window.requestAnimationFrame = (f) => v.queue.push(f);
+  v.step = (ms) => {
+    if (v.held) v.by += ms;
+    const all = v.queue.splice(0);
+    for (const f of all) f(told());
+    v.frames++;
+  };
+  setInterval(() => {
+    if (!v.held && now() - real > 15) {
+      real = now();
+      v.step(0);
+    }
+  }, 16);
+  v.holds = () => {
+    v.by = now() - began;
+    v.held = true;
+  };
+}
+
+export async function begun({ out = join(here, 'out'), size = [960, 540], key = 'peak-hanging', friends = 0, phone = false } = {}) {
+  const { chromium } = createRequire(import.meta.url)('playwright'), site = await served(out), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone }), said = [], pages = [];
+  await context.addInitScript(stills);
+  if (friends) await context.addInitScript(`window.standin={};\n${readFileSync(join(here, 'standin/room.js'), 'utf8')}`);
+  await context.route('**/places.json', async (route) => {
+    const r = await route.fetch(), j = await r.json();
+    for (const p of j.places) p.starts = 'rope';
+    await route.fulfill({ json: j });
+  });
+  for (let i = 0; i <= friends; i++) {
+    const page = await context.newPage();
+    pages.push(page);
+    page.on('console', (m) => m.type() === 'error' && said.push(`${i}: ${m.text()}`));
+    page.on('pageerror', (e) => said.push(`${i}: ${e.stack ?? e.message}`));
+    await page.addInitScript((who) => localStorage.setItem('who', String(who)), i + 1);
+    await page.goto(`${site.at}#${key}`);
+    await page.waitForFunction(() => window.walk?.state.walking && window.walk.tied && !window.walk.drawn.town.shapes.some((s) => s.late) && window.walk.drawn.paint && !window.walk.state.left, null, { timeout: 120000, polling: 250 }).catch((e) => said.push(`${i}: ${e.message}`));
+    await page.evaluate(() => {
+      const w = window.walk, v = window.stills;
+      v.holds();
+      w.state.share = 1;
+      Object.defineProperty(w.state, 'share', { get: () => 1, set() {} });
+      const { drawn } = w, frame = drawn.frame, kept = {};
+      const draws = function (o) {
+        if (v.skips) {
+          const talk = window.townTalk?.now;
+          talk?.words.draw({ ...o, shared: o.shared ?? o.clock }, talk.real);
+          return kept.h;
+        }
+        return (kept.h = frame.call(drawn, o));
+      };
+      drawn.frame = draws;
+    });
+  }
+  return { pages, said, close: async () => (await browser.close(), site.close()) };
+}
+
+export class Player {
+  constructor(page, folder) {
+    Object.assign(this, { page, folder, shots: 0, film: null, felt: [] });
+  }
+
+  async steps(seconds, stage = null) {
+    const n = Math.max(1, Math.round((seconds * 1000) / Step)), part = this.film ? 3 : 15;
+    for (let i = 0; i < n; i += part) {
+      const done = await this.page.evaluate(([many, step, stage, films]) => {
+        const v = window.stills, w = window.walk, t = w.tied;
+        for (let k = 0; k < many; k++) {
+          v.skips = !(films && k === many - 1);
+          v.step(step);
+          if (stage !== null && t.round.stage === stage) return true;
+        }
+        v.skips = false;
+        return false;
+      }, [Math.min(part, n - i), Step, stage, !!this.film]);
+      if (this.film) await this.page.screenshot({ path: join(this.film.folder, `${String(this.film.n++).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 88, timeout: 60000 });
+      if (done) return true;
+    }
+    return false;
+  }
+
+  async shot(name) {
+    await this.page.evaluate((step) => {
+      window.stills.skips = false;
+      for (let i = 0; i < 2; i++) window.stills.step(step * 0.2);
+    }, Step);
+    const path = join(this.folder, `${name}.jpg`);
+    await this.page.screenshot({ path, type: 'jpeg', quality: 90, timeout: 60000 });
+    return path;
+  }
+
+  async key(code, down) {
+    await this.page.evaluate(([code, type]) => dispatchEvent(new KeyboardEvent(type, { code })), [code, down ? 'keydown' : 'keyup']);
+  }
+
+  async does(order) {
+    const [word, ...rest] = order.trim().split(/\s+/), n = Number(rest[0]);
+    if (!word) return;
+    if (word === 'wait') return void (await this.steps(n));
+    if (word === 'tend') {
+      const stage = await this.page.evaluate(async (name) => (await import('./tied.js')).Stage[name], rest[0]);
+      for (let left = Number(rest[1] ?? 60) * 5; left > 0; left--) {
+        const { stage: now, slack, word: asked } = await this.page.evaluate(() => (({ stage, Slack, word }) => ({ stage, slack: Slack, word }))(window.walk.tied.round));
+        if (now === stage) return;
+        if (asked === 2 && slack < 0.3) this.gives = true;
+        if (slack > 1) this.gives = false;
+        await this.key('KeyE', !this.gives);
+        if (await this.steps(0.2, stage)) break;
+      }
+      return void (await this.key('KeyE', true));
+    }
+    if (word === 'shot') return void (await this.shot(rest[0]));
+    if (word === 'until') {
+      const stage = await this.page.evaluate(async (name) => (await import('./tied.js')).Stage[name], rest[0]);
+      return this.steps(Number(rest[1] ?? 60), stage);
+    }
+    if (word === 'look') {
+      const [a, b] = rest.join('').split(',').map(Number);
+      return void (await this.page.evaluate(([a, b]) => {
+        const s = window.walk.state;
+        s.yaw += (a * Math.PI) / 180;
+        s.pitch = Math.max(-1.4, Math.min(1.4, s.pitch + ((b || 0) * Math.PI) / 180));
+      }, [a, b]));
+    }
+    if (word === 'both') return void (await this.key('KeyQ', true), await this.key('KeyE', true));
+    if (word === 'left' || word === 'right') return void (await this.key(word === 'left' ? 'KeyQ' : 'KeyE', true));
+    if (word === 'open') {
+      if (rest[0] !== 'right') await this.key('KeyQ', false);
+      if (rest[0] !== 'left') await this.key('KeyE', false);
+      return;
+    }
+    if (word === 'haul') {
+      for (let i = 0; i < (n || 1); i++) {
+        await this.key(i % 2 ? 'KeyQ' : 'KeyE', false);
+        await this.steps(0.18);
+        await this.key(i % 2 ? 'KeyQ' : 'KeyE', true);
+        await this.steps(0.3);
+      }
+      return;
+    }
+    if (word === 'sit') return void (await this.key('KeyC', true), await this.key('KeyC', false), await this.steps(0.1));
+    const keys = { back: 'KeyS', ahead: 'KeyW', aside: n < 0 ? 'KeyA' : 'KeyD' };
+    if (keys[word]) {
+      await this.key(keys[word], true);
+      const long = word === 'aside' ? Math.abs(n) : n;
+      if (!long) return;
+      await this.steps(long);
+      return void (await this.key(keys[word], false));
+    }
+    if (word === 'stop') for (const c of ['KeyS', 'KeyW', 'KeyA', 'KeyD']) await this.key(c, false);
+    else throw new Error(`no such order: ${order}`);
+  }
+
+  async plays(orders) {
+    for (const o of orders.split(';')) await this.does(o);
+  }
+
+  facts() {
+    return this.page.evaluate(() => {
+      const t = window.walk.tied, r = t.round, n = (v) => Math.round(v * 100) / 100;
+      return { stage: r.stage, since: n(r.since), now: n(r.now), out: n(r.outBy), drop: n(r.drop), slack: n(r.Slack), load: n(r.load), pull: n(t.pull ?? 0), wound: n(r.wound), tugs: r.tugs, back: n(window.walk.body.at[2] - t.said.edge[2]), aside: n(window.walk.body.at[0] - t.said.edge[0]), hung: n(r.hung), water: n(r.water), gust: n(r.gust.Here), heat: n(t.heat ?? 0), holders: r.holders.length, outer: r.outer, keeps: t.keeps };
+    });
+  }
+}
+
+async function main() {
+  const args = process.argv.slice(2), taken = (n) => (args.includes(`--${n}`) ? args.splice(args.indexOf(`--${n}`), 2)[1] : undefined), film = args.includes('--film') && !!args.splice(args.indexOf('--film'), 1), friend = taken('friend'), size = (taken('size') ?? '960x540').split('x').map(Number), out = resolve(taken('out') ?? join(here, 'out')), [what, a, b] = args;
+  if (what === 'play') {
+    mkdirSync(a, { recursive: true });
+    const g = await begun({ out, size, friends: friend ? 1 : 0 }), p = new Player(g.pages[0], a);
+    if (film) {
+      p.film = { folder: join(a, 'film'), n: 0 };
+      rmSync(p.film.folder, { recursive: true, force: true });
+      mkdirSync(p.film.folder, { recursive: true });
+    }
+    await p.plays(b);
+    console.log(JSON.stringify(await p.facts()));
+    if (film) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '10', '-i', join(p.film.folder, '%05d.jpg'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '27', '-movflags', '+faststart', join(a, 'film.mp4')]);
+    if (g.said.length) console.log(g.said.join('\n').slice(0, 3000));
+    return g.close();
+  }
+  mkdirSync(b, { recursive: true });
+  const g = await begun({ out, size, friends: 0 }), p = new Player(g.pages[0], b);
+  let n = 0;
+  createServer((q, r) => {
+    let text = '';
+    q.on('data', (d) => (text += d)).on('end', async () => {
+      try {
+        await p.plays(text);
+        const path = await p.shot(String(++n).padStart(3, '0'));
+        writeFileSync(join(b, 'facts.log'), `${n} ${text} ${JSON.stringify(await p.facts())}\n`, { flag: 'a' });
+        r.end(`${path}\n${await p.page.evaluate(() => (window.heard ?? '') || '')}`);
+      } catch (e) {
+        r.writeHead(400).end(`${e.message}\n`);
+      }
+    });
+  }).listen(Number(a), '127.0.0.1', () => console.log(`rope: ${a}`));
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
