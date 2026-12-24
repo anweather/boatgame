@@ -157,7 +157,7 @@ float DarkInside(float3 eye, float3 p)
 half3 DarkAired(half3 plain, half3 aired, float3 p, half sky)
 {
     half seen = AirSeen(length(p - _WorldSpaceCameraPos));
-    half shut = _DarkCell.w * DarkInside(_WorldSpaceCameraPos, p) * (1.0 - 0.5 * (sky + _DarkEye.x));
+    half shut = _DarkCell.w * max(DarkInside(_WorldSpaceCameraPos, p) * (1.0 - 0.5 * (sky + _DarkEye.x)), (1.0 - sky) * (1.0 - _DarkEye.x));
     return lerp(aired, plain * seen + _DarkHaze.rgb * (1.0 - seen), saturate(shut));
 }
 

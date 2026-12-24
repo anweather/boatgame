@@ -12,6 +12,8 @@ public sealed class DarkPlace
     public SunBeam beam;
     public readonly float[] groups = new float[LaidCorner.Groups];
 
+    float[] weights;
+
     public DarkBox Box => laying.Status == TaskStatus.RanToCompletion ? laying.Result : null;
 
     public int Changed { get; private set; }
@@ -20,6 +22,8 @@ public sealed class DarkPlace
     {
         if (Mathf.Abs(groups[group] - much) < 0.02f && much > 0f == groups[group] > 0f) return;
         groups[group] = much;
+        if (weights == null && Box != null) weights = Box.Weights();
+        if (weights != null) groups[LaidSum.Everybodys] = DarkBox.Together(weights, groups);
         Changed++;
     }
 

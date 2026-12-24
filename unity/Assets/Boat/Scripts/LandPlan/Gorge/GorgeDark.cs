@@ -8,10 +8,16 @@ public static class GorgeDark
     public const int Most = 60000;
     static readonly Vector3 Granite = new(0.2f, 0.19f, 0.17f);
 
+    public static Vector3 Along(GorgeLine line, float s, float up)
+    {
+        var lip = line.steps[0];
+        var at = lip.at + lip.down * s;
+        return new Vector3(at.x, line.steps[8].water + up, at.y);
+    }
+
     public static (Vector3 low, Vector3 high) Box(GorgeLine line)
     {
-        float level = line.steps[8].water;
-        Vector3 back = line.Place(-GorgeLine.CaveDeep, 0f, level), front = line.Place(3f, 0f, level), wide = new(GorgeLine.CaveWide + 2f, 0f, GorgeLine.CaveWide + 2f);
+        Vector3 back = Along(line, -GorgeLine.CaveDeep, 0f), front = Along(line, 3f, 0f), wide = new(GorgeLine.CaveWide + 2f, 0f, GorgeLine.CaveWide + 2f);
         return (Vector3.Min(back, front) - wide + Vector3.down * 2f, Vector3.Max(back, front) + wide + Vector3.up * (GorgeLine.CaveTall + 3f));
     }
 

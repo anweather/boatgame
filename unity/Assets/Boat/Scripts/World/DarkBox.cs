@@ -24,12 +24,22 @@ public sealed class DarkBox
         (across, up, deep) = (Cells(size.x, cell), Cells(size.y, cell), Cells(size.z, cell));
         var at = new Vector3[across * up * deep];
         for (int i = 0; i < at.Length; i++) at[i] = Middle(i);
-        cells = from.Of(at);
         shell = indoors != null;
         within = Array.ConvertAll(at, p => shell ? indoors(p) : inRock == null || !inRock(p));
+        cells = Asked(at, from);
         if (shell || inRock != null) Fill(Array.ConvertAll(within, w => !w));
         (light, way, thrown) = (new Color32[at.Length], new Color32[at.Length], new Color32[at.Length]);
         Sum(null);
+    }
+
+    Laid[] Asked(Vector3[] at, LaidLight from)
+    {
+        var asked = Array.FindAll(at, p => within[CellOf(p)]);
+        var laid = from.Of(asked);
+        var all = new Laid[at.Length];
+        for (int i = 0, k = 0; i < all.Length; i++)
+            if (within[i]) all[i] = laid[k++];
+        return all;
     }
 
     static int Cells(float wide, float cell) => Mathf.Max(2, Mathf.CeilToInt(wide / cell));
@@ -79,6 +89,24 @@ public sealed class DarkBox
             way[i] = new Color32((byte)Mathf.RoundToInt(127.5f + 127.5f * Mathf.Clamp(c.way.x, -1f, 1f)), (byte)Mathf.RoundToInt(127.5f + 127.5f * Mathf.Clamp(c.way.y, -1f, 1f)), (byte)Mathf.RoundToInt(127.5f + 127.5f * Mathf.Clamp(c.way.z, -1f, 1f)), (byte)(shell && !within[i] ? 0 : 255));
             thrown[i] = k.thrown;
         }
+    }
+
+    public float[] Weights()
+    {
+        var all = new float[LaidCorner.Groups];
+        foreach (var c in cells)
+        {
+            all[c.firstGroup] += LaidLight.Bright(c.first);
+            all[c.secondGroup] += LaidLight.Bright(c.second);
+        }
+        return all;
+    }
+
+    public static float Together(float[] weights, float[] groups)
+    {
+        float lit = 0f, whole = 0f;
+        for (int g = LaidSum.Everybodys + 1; g < weights.Length; g++) (lit, whole) = (lit + weights[g] * groups[g], whole + weights[g]);
+        return whole > 0f ? lit / whole : 1f;
     }
 
     int CellOf(Vector3 p)

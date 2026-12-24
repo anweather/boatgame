@@ -48,7 +48,7 @@ public static class Program
         Said("the lamps, the hole and the beam laid on every corner, with one bounce");
         var all = laid.OfSolid();
         Said($"the second bounce: the corners' light took {clock.Elapsed.TotalSeconds - before:0.0} s on {LowWork.Threads.Count} threads");
-        var box = new DarkBox(new Vector3(-130f, -1f, -110f), new Vector3(110f, 41f, 110f), 2f, 400000, laid, p => solid.Rock(p) > 0f);
+        var box = new DarkBox(new Vector3(-130f, -1f, -110f), new Vector3(110f, 41f, 110f), 3f, 400000, laid, p => solid.Rock(p) > 0f);
         Said($"the box: {box.across} x {box.up} x {box.deep} cells");
         var corners = LaidCorner.Of(all);
         Said($"bytes: corners {corners.Length * (long)LaidCorner.Bytes / 1e6:0.0} MB, box {box.Count * (long)DarkBox.BytesACell / 1e6:0.0} MB");

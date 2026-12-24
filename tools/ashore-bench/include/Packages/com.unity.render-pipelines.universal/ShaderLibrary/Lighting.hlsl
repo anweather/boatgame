@@ -53,7 +53,7 @@ half3 SampleSH(half3 n)
     return max(c, 0.0);
 }
 
-#ifdef DARK_PLACES
+#if defined(DARK_PLACES) && !defined(BENCH_NO_LAMP_SHADOW)
 #define USE_CLUSTER_LIGHT_LOOP 1
 #define ADDITIONAL_LIGHT_CALCULATE_SHADOWS 1
 #define URP_FP_DIRECTIONAL_LIGHTS_COUNT 0

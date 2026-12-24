@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class DarkPlacesShown : MonoBehaviour
 {
-    public const float DustThick = 0.012f, DustDrifts = 0.9f, DriftRate = 0.02f, BeamLong = 220f, SumsApart = 0.2f, HandShare = 0.5f, PushedBy = 0.8f;
+    public const float DustThick = 0.0032f, DustDrifts = 0.5f, DriftRate = 0.02f, BeamLong = 220f, SumsApart = 0.2f, HandShare = 0.5f, PushedBy = 0.8f;
     const string DustLook = "Dark beam";
     const int Around = 32;
 

@@ -237,4 +237,25 @@ public class LaidLightTests
         Assert.Less(window.At(Doorstep(1f)).sky, 0.5f * door.At(Doorstep(1f)).sky);
         Assert.Greater(window.At(Doorstep(1f)).sky, 0f);
     }
+
+    [Test]
+    public void WhereManyMixTheLightIsEverybodysAndDimsAsTheyDoTogether()
+    {
+        var sum = new LaidSum();
+        sum.Clear();
+        for (int g = 1; g <= 5; g++) sum.Add(g, Vector3.one * (1f + 0.01f * g));
+        var mixed = sum.Two();
+        Assert.AreEqual(LaidSum.Everybodys, mixed.firstGroup);
+        Assert.AreEqual(5.15f, mixed.first.x, 1e-3f);
+        sum.Clear();
+        sum.Add(3, Vector3.one * 8f);
+        for (int g = 4; g <= 6; g++) sum.Add(g, Vector3.one);
+        var led = sum.Two();
+        Assert.AreEqual((3, LaidSum.Everybodys), (led.firstGroup, led.secondGroup));
+        Assert.AreEqual(3f, led.second.x, 1e-3f);
+        var weights = new float[LaidCorner.Groups];
+        var groups = Enumerable.Repeat(1f, LaidCorner.Groups).ToArray();
+        (weights[1], weights[2], groups[2]) = (1f, 3f, 0f);
+        Assert.AreEqual(0.25f, DarkBox.Together(weights, groups), 1e-4f);
+    }
 }
