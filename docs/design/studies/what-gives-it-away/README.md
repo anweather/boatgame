@@ -16,3 +16,16 @@ Eight things on the ground, seen in a player's build on 2026-12-23. Before and a
 
 Draw them again: `node tools/ashore-bench/bench.mjs draw 1 cay <folder> --hour 7.6 --set _BeachLook=1,0,0,0 --eyes '1.7:21.6:1.7>1.5:23.9:0'`
 and `draw 1 near <folder> --plants --eyes 'byTreeHeliotrope:0:11:60'`.
+
+## What a stranger called them (an agent told nothing, before and after)
+
+| | Before | After |
+|---|---|---|
+| the tree | charcoal beams; paper or sheet-metal stars | the trunk reads as wood; the leaves are cut paper up close |
+| the weed line | spilled soil, a flat printed stain, bark mulch | dried seaweed, twigs and bark chips, with white shell specks |
+| the standing stones | coal, chocolate | real lichened rock, the best objects here; a blur within two metres |
+| the planks | cardboard, chocolate, plastic | old split driftwood with nail holes |
+| the grass by the stones | fur, carpet, doormat | reads as grass, convincing close by; a brown carpet further off |
+| the grass on the sand | puddles, camouflage paint, floating fir trees | tufts, still seen as little triangles |
+| the bushes | paper stars over green tents | cut leaves on sticks, a dark core still seen under some |
+| the stones under the plank | crumpled paper, crystal, a glass jar | granite, pitted limestone or coral; straight edges seen |
