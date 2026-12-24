@@ -137,6 +137,7 @@
     <GameModuleFile Include="$(Game)LandPlan/FineGround.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FlatFaces.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestCliffs.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ForestLaying.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestRock.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestTrees.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GridRows.cs"                                 Module="landplan" />
@@ -161,6 +162,7 @@
     <GameModuleFile Include="$(Game)LandPlan/HomeWalk.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IBrokenRock.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/InlandPlants.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/InlandRoom.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandFlow.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlan.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlant.cs"                              Module="landplan" />
@@ -183,6 +185,7 @@
     <GameModuleFile Include="$(Game)LandPlan/PathMarks.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantBanks.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantBeaches.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlantBuckets.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRule.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRules.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesAlive.cs"                          Module="landplan" />
@@ -212,6 +215,7 @@
     <GameModuleFile Include="$(Game)LandPlan/RockSkin.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockTree.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockWeathering.cs"                           Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ShrinePictures.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkyOpenness.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SortedLevels.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/TownSpots.cs"                                Module="landplan" />
@@ -232,14 +236,18 @@
     <GameModuleFile Include="$(Game)ValleyChem/ValleyCells.cs"                            Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyChemistry.cs"                        Module="valleychem" />
     <GameModuleFile Include="$(Game)Patches/PatchChanges.cs"                              Module="patches" />
+    <GameModuleFile Include="$(Game)Patches/PatchDials.cs"                                Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchFire.cs"                                 Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchGrip.cs"                                 Module="patches" />
+    <GameModuleFile Include="$(Game)Patches/PatchHash.cs"                                 Module="patches" />
+    <GameModuleFile Include="$(Game)Patches/PatchLinks.cs"                                Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchMaterial.cs"                             Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchPack.cs"                                 Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchRules.cs"                                Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchRulesFile.cs"                            Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchShapes.cs"                               Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchShare.cs"                                Module="patches" />
+    <GameModuleFile Include="$(Game)Patches/PatchState.cs"                                Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchThings.cs"                               Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchWeather.cs"                              Module="patches" />
     <GameModuleFile Include="$(Game)Patches/Patches.cs"                                   Module="patches" />
