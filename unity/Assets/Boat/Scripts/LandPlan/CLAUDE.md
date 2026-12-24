@@ -17,6 +17,11 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   (the hand-made islands and the valley's place, the one avoid list for `IslandLayout.All`), `CrowdsValley`; `ValleyIsleTests`.
 - The Evening Door's place (#1625, D64): `EveningDoorPlace` (`../World/`), `MakeEveningDoor`, `CrowdsEveningDoor`,
   `IslandWorld.EveningDoorGround` and `EveningDoor(seed)`, kept clear in `HandMade` with its fairway; `../../../../docs/islands-and-land.md`.
+- **The three cities' places** (D67, proposed; `ThreeCities/`, behind `-three-cities near` or `far`, off): `ThreeSites` finds the peak, the hollow and the deep
+  a place in the world it is handed (`ThreeWorld`: islands as circles, cities, kept places, lanes) and changes none of it; `ThreeSeen` answers whether the
+  peak, the smoke or the lamps are seen from here now; every distance is in `ThreeNumbers`. The game's side is `../City/Game/ThreeCities`. All four run in
+  the browser. **Nothing is raised yet:** whoever raises the peak takes away the island `ThreeSite.insteadOf` names, if any.
+  `dotnet run --project core/Islands -c Release -- three-sites rule 200`; `docs/design/studies/three-cities-have-a-place/README.md`.
 - What is laid on an island and handed in with its ground (`ILaidLand`, `IslandPlan.laid`): trodden ground, bare places, and palms where
   they were planted (`Palms` null: its wild ones grow as ever); with `IWorkedLand` the fine skin's areas over its pads (`GroundStep`).
 - The near isle's place (#1571, D61): `IslandPlan.NearIsleCentre` (7,400 m at 335 degrees from home's middle), `MakeNearIsle`,

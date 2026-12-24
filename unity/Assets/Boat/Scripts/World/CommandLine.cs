@@ -3,7 +3,7 @@ public static class CommandLine
 {
     static string[] given;
 
-    public static string[] Given => given ??= AllNew.Started(ThreeCities.Given(System.Environment.GetCommandLineArgs()));
+    public static string[] Given => given ??= AllNew.Started(CitySwitches.Given(System.Environment.GetCommandLineArgs()));
 
     public static bool Has(string name) => System.Array.IndexOf(Given, name) >= 0;
 
@@ -13,7 +13,7 @@ public static class CommandLine
         return at >= 0 && at + 1 < Given.Length ? Given[at + 1] : null;
     }
 
-    public static bool BeginsThere(string name) => Has(name) && After(name) != ThreeCities.InTheCity;
+    public static bool BeginsThere(string name) => Has(name) && After(name) != CitySwitches.InTheCity;
 
     public static float Strength(string[] args, string flag, float off, float most = float.MaxValue)
     {
@@ -70,9 +70,9 @@ public static class CommandLine
         new("-city", "city", "off"),
         new("-city-above", "measure", "off"),
         new("-city-above-at", "measure", "unset: the market"),
-        new("-city-above-the-clouds", "city", "off: that city stands nowhere; on, it and all of its own (ThreeCities), beginning in its lift"),
-        new("-city-in-the-cave", "city", "off: that city stands nowhere; on, it and all of its own (ThreeCities), beginning at the end of the way in"),
-        new("-city-under-the-sea", "city", "off: that city stands nowhere; on, it and all of its own (ThreeCities), beginning in the diving bell"),
+        new("-city-above-the-clouds", "city", "off: that city stands nowhere; on, it and all of its own (CitySwitches), beginning in its lift"),
+        new("-city-in-the-cave", "city", "off: that city stands nowhere; on, it and all of its own (CitySwitches), beginning at the end of the way in"),
+        new("-city-under-the-sea", "city", "off: that city stands nowhere; on, it and all of its own (CitySwitches), beginning in the diving bell"),
         new("-city-at", "city", "unset: BOAT_CITY_AT, else the start's own"),
         new("-city-doors-away", "measure", "off"),
         new("-city-unshifted", "measure", "off: the city's own scene stands shifted round its city (F38)"),
@@ -344,6 +344,7 @@ public static class CommandLine
         new("-storm-village", "player", "unset: no storm brought (a lead of 600 s when given)"),
         new("-sunset-blue", "sky", "on (D65); -not sunset-blue: the low sun's sky and darks as before (a number after it: the strength)"),
         new("-talk", "city", "on (D66); -not talk: the home village's people say nothing (it needs -people too; #1567)"),
+        new("-three-cities", "city", "off: no world has the peak, the hollow or the deep (the word after it, near or far: how far from home the peak stands; near when none)"),
         new("-somebody-knows", "crossing", "on (D66); -not somebody-knows: nobody tells of a shore not walked and nothing lies half way (it needs -made-islands; the words need -talk, the homes of the islands -island-homes)"),
         new("-torch-rain-out", "land", "60 s (Torches.RainOutDefault)"),
         new("-tour", "measure", "off"),

@@ -3426,7 +3426,26 @@ and the sailing word follows once in brackets.
 : The **shell** is the stiff white collar behind the head that throws the shoulder lamp's light on its wearer's face and brings a whisper to the ears. **Lids up** is evening, when the lamps
   are uncovered, **lids down** the time to sleep. A **wink** is a word said with a lamp's lid.
 
+**The peak**, **the hollow** and **the deep** (proposed, D67; `studies/three-cities-in-the-voyage.md`)
+: Three cities in every world beside the five great cities, and none of the song's: above the clouds, inside a mountain, under the sea.
+  Each has a **first proof**: the one small thing a hand can hold that turns what somebody said into a place. A **drowned bank** is a reef whose top never
+  comes near the air; the deep stands on one.
+  Where the peak stands has two settings: **near**, some 53 km from home, and **far**, some 112 km (`studies/three-cities-have-a-place/`).
+- **Tomorrow's kite:** the small kite the peak gives. Held in a hand it stands in the wind that will blow there one day later (`Sky/TomorrowsKite`;
+  `studies/tomorrows-kite/`). Its maker calls it **the blue one**, or says that she is **early**; the pale one beside it stands in the wind there is.
+- **Water gate:** the hollow's easy way in, a channel with a bend that shows only from inside.
+- **Brought by hand** (`studies/why-one-goes-back/`): what a crew lays down in one of the three, and what stands there from then on. There is no list of it: a place stands empty, and
+  somebody holds both hands out beside it. **The crew's book** (`CityBook`) keeps it, and the **marks** (`CityMarks`) are what one sees of it.
+- **The glass:** a small bell of glass over a flame, by which the people under the sea take it from the diving bell and keep it burning.
+- **Given back:** what the sea has taken from this crew, tied to the anchor's line in the morning with a bow. Nobody is seen doing it.
+
   To **hum back** (brief 351, proposed) is a hand closed on nothing over one's own breastbone; two tones that nearly agree **beat**, and stand still when the note is in (`ThirdNote`).
+
+**People of the reef**, their **pattern**, **reef hum** (of the city under the sea, `deep`; brief 317)
+: The **people of the reef** live in the city under the sea: our height, two legs, long hands and feet with skin between, a crest. Their
+  **pattern** is their family's, on the skin, made from its seed; what they feel runs over it. The **reef hum** (`ReefHum`) is the other half of how they speak:
+  low beats on steps, near and wide. A **bell of air** is what they fill for us to breathe in; the diving bell is ours.
+  The **free note** (brief 336, proposed) is the third of a family's chord, which one leaves out and whoever answers puts in (`ReefSpeaks`).
 
 **Basket**, **barrel**, **pitch**, **landing** and **brake** (of the lift to the city above the clouds)
 : A **basket** goes up when water is let into the **barrel** at the other end of its rope, and down when it is let out. A **pitch** is one basket's rope, from its foot to its head; three lead from the harbour to the town. A **landing**

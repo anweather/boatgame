@@ -8,5 +8,9 @@
     <BoatModule Include="air;far;sky" />
     <BoatModule Include="planfaces" Why="far's IslandsSeen.cs, which the cave's ways ask, uses PlanFacesFilled.cs" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
+    <BoatModule Include="air" />
+    <BoatModule Include="far" />
+    <BoatModule Include="sky" />
+    <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
   </ItemGroup>
 </Project>

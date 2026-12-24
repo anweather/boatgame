@@ -157,18 +157,24 @@ public static class HollowPictured
     static void Chair(Pile to, List<string> looks, ChairPictured.Drawn chair, string folder, string name)
     {
         Console.WriteLine($"{name}: {chair.said}");
-        foreach (var (skin, at, turn) in chair.things)
+        Laid(to, looks, chair.things, chair.people, folder, name);
+    }
+
+    static void Laid(Pile to, List<string> looks, IEnumerable<(KitMesh.Skin skin, Vector3 at, float turn)> things, List<(Vector3 at, Vector3 way, Color32 colour)> people, string folder, string name)
+    {
+        foreach (var (skin, at, turn) in things)
         {
             var by = Quaternion.Euler(0f, turn, 0f);
             var moved = new KitMesh.Skin(skin.look);
             moved.Lay(skin, v => by * v + at, n => by * n);
-            bool plain = !skin.Painted;
+            bool plain = !skin.Painted || KitGrain.Of(skin.look) == null;
             float square = (looks.IndexOf(moved.look) + 0.5f) / TownLot.MostLooks;
-            Shape(to, Vector3.zero, moved, i => plain ? new Vector2(square, 0.5f) : moved.UvOf(i), null, plain ? "palette|" + TownLot.PaintOf(moved.look) : moved.look, 0f, false);
+            Shape(to, Vector3.zero, moved, i => plain ? new Vector2(square, 0.5f) : moved.UvOf(i), null, plain ? "palette|" + TownLot.PaintOf(moved.look) : moved.look, plain ? Glows(moved.look) : 0f, false);
         }
-        var colours = chair.people.Select(p => p.colour).Distinct().ToList();
+        if (people.Count == 0) return;
+        var colours = people.Select(p => p.colour).Distinct().ToList();
         var number = Enumerable.Range(0, colours.Count).ToDictionary(i => colours[i]);
-        foreach (var (at, way, colour) in chair.people)
+        foreach (var (at, way, colour) in people)
         {
             to.Put(at);
             to.Put(way);
@@ -176,10 +182,12 @@ public static class HollowPictured
             to.Put(0.5f);
             to.Put(default(LaidCorner), false);
         }
-        Tris(to.Draw("chair", 0f, 0f), Enumerable.Range(0, chair.people.Count).ToArray(), to.corners, false);
-        to.corners += chair.people.Count;
+        Tris(to.Draw("chair", 0f, 0f), Enumerable.Range(0, people.Count).ToArray(), to.corners, false);
+        to.corners += people.Count;
         Palette(Path.Combine(folder, name + "-chair.f32"), colours.Count, i => colours[i]);
     }
+
+    static float Glows(string look) => look is CityLooks.FlameGold or CityLooks.Flame ? 4f : look is CityLooks.LampPanes or CityLooks.LampGlass ? 2f : 0f;
 
     public static void Palette(string file, int many, Func<int, Color> colour)
     {
@@ -202,6 +210,9 @@ public static class HollowPictured
         var kept = HollowKept.Read(args[1], () => clock.Elapsed.TotalSeconds);
         bool opened = args.Contains("--opened");
         if (opened) CityOpened.Open(new HollowWays(), kept.rock);
+        var brought = File.ReadAllLines(args[3]).Select(l => l.Split(' ', StringSplitOptions.RemoveEmptyEntries)).Where(w => w.Length > 9).ToDictionary(w => w[0], w => BroughtPictured.Of(w[9], "HollowFolk"));
+        foreach (string look in brought.Values.SelectMany(b => b.things).Select(s => s.look).Distinct())
+            if (!kept.looks.Contains(look)) kept.looks.Add(look);
         Palette(Path.Combine(folder, "palette.f32"), TownLot.MostLooks, i => i < kept.looks.Count ? KitGrain.ColourOf(kept.looks[i]) : Color.black);
         var painted = new HashSet<string>();
         var views = new List<string>();
@@ -209,7 +220,7 @@ public static class HollowPictured
         {
             var w = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             float N(int i) => float.Parse(w[i], CultureInfo.InvariantCulture);
-            views.Add(View(kept, opened, folder, w[0], new Vector3(N(1), N(2), N(3)), new Vector3(N(4), N(5), N(6)), N(7), w[8] == "chair" ? 12f : N(8), painted, w[8] == "chair" ? ChairPictured.At(w[0]) : null));
+            views.Add(View(kept, opened, folder, w[0], new Vector3(N(1), N(2), N(3)), new Vector3(N(4), N(5), N(6)), N(7), w[8] == "chair" ? 12f : N(8), painted, w[8] == "chair" ? ChairPictured.At(w[0]) : null, brought.GetValueOrDefault(w[0])));
         }
         foreach (string look in painted) Painting(folder, look);
         Box(folder, kept.box);
@@ -221,7 +232,7 @@ public static class HollowPictured
 
     static string V4(Vector4 v) => FormattableString.Invariant($"[{v.x},{v.y},{v.z},{v.w}]");
 
-    static string View(HollowKept k, bool opened, string folder, string name, Vector3 eye, Vector3 at, float fov, float hour, HashSet<string> painted, ChairPictured.Drawn chair)
+    static string View(HollowKept k, bool opened, string folder, string name, Vector3 eye, Vector3 at, float fov, float hour, HashSet<string> painted, ChairPictured.Drawn chair, BroughtPictured.Drawn brought)
     {
         if (chair != null) (eye, at, hour) = (chair.eye, chair.look, chair.hour);
         var turn = Quaternion.LookRotation(at - eye);
@@ -249,6 +260,7 @@ public static class HollowPictured
         var folk = k.folk[(int)HollowLaying.FolkAt(hour)].Where(p => p.Walks || (p.who.at - eye).magnitude < HollowLaying.FolkTo);
         Folk(town, k.wardrobe.place, (chair != null ? folk.Where(p => !HollowLaying.InTheCrowd(p.who.number)) : folk).ToArray(), 40f, folder, name);
         if (chair != null) Chair(town, k.looks, chair, folder, name);
+        if (brought != null) Laid(town, k.looks, brought.things.Select(s => (s, Vector3.zero, 0f)), brought.people, folder, name);
         rock.Done(Path.Combine(folder, name + "-rock-tris.bin"));
         town.Done(Path.Combine(folder, name + "-town-tris.bin"));
         foreach (var d in town.draws)

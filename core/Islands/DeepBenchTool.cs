@@ -60,12 +60,12 @@ public static class DeepBenchTool
 
     public static int Run(string[] args)
     {
-        var kept = DeepKept.Read(args[1], () => 0.0);
+        var kept = BroughtDeep.Lit(DeepKept.Read(args[1], () => 0.0));
         Directory.CreateDirectory(args[2]);
         var people = new DeepBenchFolk(args[1], kept, args[2], args.Length > 4 ? float.Parse(args[4], CultureInfo.InvariantCulture) : 12f);
         var shapes = DeepShapes.All().Concat(ThirdShapes.All()).ToList();
         var levels = new HashSet<string>();
-        var eyes = ThirdPictured.Eyes(args.Length > 3 ? args[3] : "").Where(e => args.Length < 4 || args[3] == "" || args[3].Split(',').Any(n => e.name == n || e.name.StartsWith(n + "-"))).Select((e, i) => Eye(kept, shapes, levels, e, $"e{i}", args[2], people)).ToArray();
+        var eyes = (BroughtDeep.Eyes == DeepEyes.All ? ThirdPictured.Eyes(args.Length > 3 ? args[3] : "") : BroughtDeep.Eyes).Where(e => args.Length < 4 || args[3] == "" || args[3].Split(',').Any(n => e.name == n || e.name.StartsWith(n + "-"))).Select((e, i) => Eye(kept, shapes, levels, e, $"e{i}", args[2], people)).ToArray();
         foreach (var (name, near, far, speck) in shapes)
             foreach (var (k, s) in new[] { (0, near), (1, far), (2, speck) })
             {
@@ -110,6 +110,7 @@ public static class DeepBenchTool
             bool rock = DeepReady.IsRock(p.part);
             sets[rock ? "rock" : p.part == DeepPart.Cloth ? "cloth" : "house"].Add(p, foot, rock ? 0 : 1);
         }
+        if (BroughtDeep.In(kept, e) is { } brought) sets["house"].Add(brought, Vector3.zero, 1);
         foreach (var (name, m) in sets)
         {
             Write(Path.Combine(folder, $"{id}-{name}.bin"), m.corners);
@@ -153,11 +154,11 @@ public static class DeepLightsTool
 {
     public static int Run(string[] args)
     {
-        var kept = DeepKept.Read(args[1], () => 0.0);
+        var kept = BroughtDeep.Lit(DeepKept.Read(args[1], () => 0.0));
         var sh = JsonSerializer.Deserialize<float[]>(args[3]);
         var sun = args[4].Split(',').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray();
         var sky = new Color(sh[0] + sh[3] - sh[18] - sh[24], sh[1] + sh[4] - sh[19] - sh[25], sh[2] + sh[5] - sh[20] - sh[26]);
-        var told = ThirdPictured.Eyes(args.Length > 5 ? args[5] : "").Where(e => args.Length < 6 || args[5] == "" || args[5].Split(',').Any(n => e.name == n || e.name.StartsWith(n + "-"))).Select(e =>
+        var told = (BroughtDeep.Eyes == DeepEyes.All ? ThirdPictured.Eyes(args.Length > 5 ? args[5] : "") : BroughtDeep.Eyes).Where(e => args.Length < 6 || args[5] == "" || args[5].Split(',').Any(n => e.name == n || e.name.StartsWith(n + "-"))).Select(e =>
         {
             bool dry = kept.solid.AirAt(e.from, out var bell);
             float opens = DeepLights.Opens(kept, e.from, (e.to - e.from).normalized, sky, new Color(sun[0], sun[1], sun[2]), dry, out var whites);

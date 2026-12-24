@@ -21,7 +21,7 @@ public class Loose : MonoBehaviour
     public float LetGoAt { get; set; } = -100f;
     public float Mass { get; set; }
 
-    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould || IsResin || IsFish || IsPole || IsCoconut || IsRaftStep || IsGuests || IsCloth || IsParcel || IsFound || IsLidLamp || IsLamp;
+    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould || IsResin || IsFish || IsPole || IsCoconut || IsRaftStep || IsGuests || IsCloth || IsParcel || IsFound || IsLidLamp || IsLamp || IsBlueKite || IsSaltCake;
     public bool Part => Kind == LooseKind.Log || Kind == LooseKind.Mast;
     public bool IsSail => Kind is LooseKind.OldSail or LooseKind.WovenSail or LooseKind.MarusSail;
     public bool IsFound => FoundThings.Is(Kind);
@@ -39,6 +39,8 @@ public class Loose : MonoBehaviour
     public bool IsPole => Kind == LooseKind.Hook || Kind == LooseKind.Oar;
     public bool IsCoconut => Kind == LooseKind.Coconut;
     public bool IsLamp => Kind == LooseKind.Lamp;
+    public bool IsBlueKite => Kind == LooseKind.BlueKite;
+    public bool IsSaltCake => Kind == LooseKind.SaltCake;
     public bool IsRaftStep => Kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll or LooseKind.Lamp;
     public double GotAt { get; set; }
     public HeldPole Pole => IsPole ? Poles.Of(Kind) : null;
@@ -62,6 +64,8 @@ public class Loose : MonoBehaviour
         LooseKind.Flax => (Flax.BundleLength, Flax.BundleThick * 0.4f),
         LooseKind.Lamp => (FirstLamp.High * 2f, 0.012f),
         LooseKind.Coconut => (0f, CarriedParts.NutSize * 0.45f),
+        LooseKind.BlueKite => (CarriedParts.ReelWide * 0.8f, 0.031f),
+        LooseKind.SaltCake => (0f, CarriedParts.SaltHigh * 0.5f),
         >= LooseKind.MarusSail and <= LooseKind.KnottedWay => (FoundThings.Size(Kind).length * 0.8f, FoundThings.Size(Kind).thick * 0.5f),
         LooseKind.RaftMat => (CarriedParts.MatLong, CarriedParts.MatThick * 0.5f),
         LooseKind.RackPoles or LooseKind.ShelterRoll => (CarriedParts.BundleLong, CarriedParts.BundleThick * 0.4f),

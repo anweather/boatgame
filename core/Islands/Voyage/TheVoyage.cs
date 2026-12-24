@@ -41,9 +41,9 @@ public sealed partial class TheVoyage
 
     public string Crew => $"{(players == 1 ? "a crew alone" : "a crew of two")}, {(slow ? "slow" : "ordinary")}";
 
-    public TheVoyage(int seed, int players, bool slow, PeopleFiles files)
+    public TheVoyage(int seed, int players, bool slow, PeopleFiles files, CitiesAside aside = CitiesAside.None, bool far = false)
     {
-        (this.seed, this.players, this.slow, this.files) = (seed, players, slow, files);
+        (this.seed, this.players, this.slow, this.files, this.aside) = (seed, players, slow, files, aside);
         pace = InPlay();
         sea = new VoyageSea(seed, pace);
         board = HomeSea.Of(AskPlaces.Of(seed, p => Flax.Stands(p).Count > 0));
@@ -57,6 +57,7 @@ public sealed partial class TheVoyage
             (city, cityIsle) = (new ShipCity(c.place, isle.placed.recipe.biome.goods, isle.placed.recipe.biome.fish, offer, isle.centre), isle);
             break;
         }
+        if (aside != CitiesAside.None) places = ThreeCities.Of(seed, far);
         Begin(null);
     }
 
@@ -137,6 +138,7 @@ public sealed partial class TheVoyage
         var way = World.Offset(at, to);
         float metres = Mathf.Max(0f, way.magnitude - landAt), gone = 0f;
         var from = at;
+        double castsOff = now;
         var near = sea.Along(at, way);
         bool stormed = false, sure = true;
         double knewAt = now;
@@ -180,6 +182,7 @@ public sealed partial class TheVoyage
             passes?.Invoke(gone / metres);
         }
         if (astray > 0f) Pass(astray / sea.Speed(boat, at, way.normalized, now).metres, "looking for the island after a way with no arrow");
+        NightsAtSea(castsOff, now);
     }
 
     const float InAGale = 0.5f;
@@ -515,6 +518,7 @@ public sealed partial class TheVoyage
                 continue;
             }
             trips++;
+            LadesForTheHollow();
             Lies(cityIsle, Name(cityIsle));
             if (trips == 1) book.Met(played, "the wright's bench and her five tallies");
             while (asks.yard.Left > 0 && PaysAPiece()) { }
@@ -537,12 +541,14 @@ public sealed partial class TheVoyage
     void ByAToldShore()
     {
         var here = NearestTo(at);
-        if (here != null && shores.From(here.key) is { } told && !walked.Contains(told.to) && sea.isles.Of(told.to) is { } next && World.Distance(at, next.centre) + World.Distance(next.centre, homeIsle.centre) < WorthTheWay * World.Distance(at, homeIsle.centre))
+        if (PeakLiesOnTheWay) Peak();
+        else if (here != null && shores.From(here.key) is { } told && !walked.Contains(told.to) && sea.isles.Of(told.to) is { } next && World.Distance(at, next.centre) + World.Distance(next.centre, homeIsle.centre) < WorthTheWay * World.Distance(at, homeIsle.centre))
         {
             Lies(next, Name(next));
             Hands(480.0, "walking the new island to its view");
             book.Met(played, $"the view from {Name(next)}");
         }
+        else TheHollowByTheWay();
         Lies(homeIsle, "home");
     }
 

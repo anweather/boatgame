@@ -6,6 +6,8 @@ Air/GreatShadowNumbers.cs
 Air/RocOutline.cs
 Air/RocSquare.cs
 Asks/AskToken.cs
+Asks/BroughtPlaces.cs
+Asks/BroughtThings.cs
 Asks/CoinsLaid.cs
 Asks/CrewAsks.cs
 Asks/Drawn/ParcelKin.cs
@@ -262,6 +264,10 @@ Goals/AskKinds.cs
 Goals/AskPace.cs
 Goals/AskTerms.cs
 Goals/Barter.cs
+Goals/BroughtRound.cs
+Goals/CityBook.cs
+Goals/CityMarks.cs
+Goals/CityWants.cs
 Goals/Coins.cs
 Goals/CrewSea.cs
 Goals/Economy.cs
@@ -275,6 +281,7 @@ Goals/Provisions.cs
 Goals/QuaySong.cs
 Goals/RaftThings.cs
 Goals/RuinBegins.cs
+Goals/SeaTook.cs
 Goals/Settlement.cs
 Goals/ShipPieces.cs
 Goals/SlipDays.cs
@@ -893,6 +900,7 @@ Land/CayTerns.cs
 Land/CayWreck.cs
 Land/DockDeck.cs
 Land/DockPlan.cs
+Land/FarFlame.cs
 Land/FloraStandShapes.cs
 Land/FlotsamFloat.cs
 Land/FootprintBook.cs
@@ -1114,7 +1122,6 @@ LandPlan/PlantRulesStone.cs
 LandPlan/PlantRulesThorn.cs
 LandPlan/PlantRulesWarm.cs
 LandPlan/PlantRulesWhite.cs
-LandPlan/PlantSquares.cs
 LandPlan/RareGrid.cs
 LandPlan/RockBody.cs
 LandPlan/RockBreaking.cs
@@ -1136,6 +1143,10 @@ LandPlan/SortedLevels.cs
 LandPlan/SquaresBoxed.cs
 LandPlan/StoneRest.cs
 LandPlan/ThinGround.cs
+LandPlan/ThreeCities/ThreeNumbers.cs
+LandPlan/ThreeCities/ThreeSeen.cs
+LandPlan/ThreeCities/ThreeSites.cs
+LandPlan/ThreeCities/ThreeWorld.cs
 LandPlan/VillageGroundMap.cs
 LandPlan/WallMaking.cs
 LandPlan/WeatherSteering.cs
@@ -1486,6 +1497,7 @@ Sky/FogWallLook.cs
 Sky/FrontSqualls.cs
 Sky/FrontWind.cs
 Sky/GlowLook.cs
+Sky/KiteFlown.cs
 Sky/ManyStars.cs
 Sky/MoonSilver.cs
 Sky/MountainCloud.cs
@@ -1709,7 +1721,7 @@ World/SunBeam.cs
 World/SungHere.cs
 World/SwumPlace.cs
 World/ThinShade.cs
-World/ThreeCities.cs
+World/CitySwitches.cs
 World/Throwing.cs
 World/TownHeard.cs
 World/UnderfootLook.cs

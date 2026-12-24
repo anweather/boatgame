@@ -186,6 +186,13 @@ public static class Program
             (ask.eye, ask.at) = (ask.rope.eye, ask.rope.look);
             Console.Error.WriteLine($"rope {moment}: {ask.rope.said}");
         }
+        if (set["brought"].FirstOrDefault() is { } brought)
+        {
+            ask.rope = new RopePictured.Drawn();
+            var laid = BroughtPictured.Of(brought, "PeakFolk");
+            ask.rope.things.AddRange(laid.things);
+            ask.rope.people.AddRange(laid.people);
+        }
         ask.beasts = set["beasts"].FirstOrDefault();
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask, newVillage);

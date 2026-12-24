@@ -25,6 +25,9 @@ and paid through `Talker`'s `Journal`, purse and town's chest) and the chart rea
 - **A shore told of (`-somebody-knows`, `../Crossing/`; why: `docs/research/second-evenings/`):** `ShoreSigns` is the table of every sign that can be
   seen, its hours, how far off it shows and its words; `Promised` picks the one to tell. `HalfWay.Meets` and `Where` say which of six small things lies half
   way and where. `KnownShores` is the crew's book of both, one text for the save and the network.
+- **What a crew brings to the three far towns** (D67, brief 417; `docs/design/studies/why-one-goes-back/`): `CityWants` the rows (thing, how many, from which visit its empty place is shown, what is given),
+  `CityBook` the crew's one book of it (`There` counts a visit after half a day away, `Lay`, `Due`, `Gave`), `CityBookText` its text for the save and friends, `CityMarks` what stands there on a day, `BroughtRound` one look at what
+  lies in the places, `SeaTook` the wreck a hand on the bell's rim is pointed to and the strongbox given back. Places and shapes: `../Asks/BroughtPlaces`, `BroughtThings`; in play `../City/Game/FarTowns/`. Tests: `CityBookTests`, `BroughtTests`.
 - **`Untold`** (S05): an `IAskWorld` with one place left out, so no board, trader or elder can name it (the new home).
 - **`AskPace`** (K17, the user's ruling of 2026-11-25; `AskPace.Default`, every number a field): a job pays
   `Pays(km)`, the minutes the slowest boat that can sail it takes (`SlowestThatCan`: the raft to `raftReachKm` 8, the

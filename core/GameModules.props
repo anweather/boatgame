@@ -30,6 +30,7 @@
     <GameModuleFile Include="$(Game)World/ChanceMoment.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/ChancesInPlay.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/CityNames.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/CitySwitches.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/ClimbLine.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/CommandLine.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Cost.cs"                                        Module="world" />
@@ -122,7 +123,6 @@
     <GameModuleFile Include="$(Game)World/SungHere.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/SwumPlace.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/ThinShade.cs"                                   Module="world" />
-    <GameModuleFile Include="$(Game)World/ThreeCities.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Throwing.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/TownHeard.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/TurnsAhead.cs"                                  Module="world" />
@@ -403,6 +403,10 @@
     <GameModuleFile Include="$(Game)LandPlan/SquaresBoxed.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/StoneRest.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ThinGround.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ThreeCities/ThreeNumbers.cs"                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ThreeCities/ThreeSeen.cs"                    Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ThreeCities/ThreeSites.cs"                   Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ThreeCities/ThreeWorld.cs"                   Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/TownSpots.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/VillageGroundMap.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WallMaking.cs"                               Module="landplan" />
@@ -466,6 +470,11 @@
     <GameModuleFile Include="$(Game)Goals/AskPace.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/AskTerms.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Barter.cs"                                      Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/BroughtRound.cs"                                Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/CityBook.cs"                                    Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/CityBookText.cs"                                Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/CityMarks.cs"                                   Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/CityWants.cs"                                   Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Coins.cs"                                       Module="goals" />
     <GameModuleFile Include="$(Game)Goals/CrewSea.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Deed.cs"                                        Module="goals" />
@@ -484,6 +493,7 @@
     <GameModuleFile Include="$(Game)Goals/QuaySong.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/RaftThings.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/RuinBegins.cs"                                  Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/SeaTook.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Settlement.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/ShipPieces.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Shipyard.cs"                                    Module="goals" />
@@ -1537,6 +1547,9 @@
     <GameModuleFile Include="$(Game)Asks/AskPlaces.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AskToken.cs"                                     Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AsksSaved.cs"                                    Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/BroughtGoods.cs"                                 Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/BroughtPlaces.cs"                                Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/BroughtThings.cs"                                Module="asks" />
     <GameModuleFile Include="$(Game)Asks/ChartDeeds.cs"                                   Module="asks" />
     <GameModuleFile Include="$(Game)Asks/CoinsLaid.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/CrewAsks.cs"                                     Module="asks" />
@@ -1634,6 +1647,7 @@
     <GameModuleFile Include="$(Game)Sky/FrontWind.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/GlowLook.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/GustFront.cs"                                     Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/KiteFlown.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LandAndSeaBreeze.cs"                              Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LastVoyage.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ManyStars.cs"                                     Module="sky" />
@@ -1675,6 +1689,7 @@
     <GameModuleFile Include="$(Game)Sky/SunsetBlue.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Swells.cs"                                        Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ThunderSound.cs"                                  Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/TomorrowsKite.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherAhead.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherCells.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherGathered.cs"                               Module="sky" />
@@ -1855,6 +1870,7 @@
     <GameModuleFile Include="$(Game)Land/DockDeck.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/DockPlan.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/DoorFar.cs"                                      Module="land" />
+    <GameModuleFile Include="$(Game)Land/FarFlame.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Flax.cs"                                         Module="land" />
     <GameModuleFile Include="$(Game)Land/FloraStandShapes.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/FlotsamFloat.cs"                                 Module="land" />
@@ -2235,6 +2251,7 @@
     <GameModuleFile Include="$(Game)City/Game/TalkTownsNear.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkTownsNewHome.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkWeather.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/ThreeCities.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TownDoorsHeld.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TownGoodsTaken.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TownStruck.cs"                              Module="city" />

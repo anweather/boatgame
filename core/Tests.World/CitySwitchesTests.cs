@@ -2,10 +2,10 @@ using System;
 using System.Linq;
 using NUnit.Framework;
 
-// One switch turns on all that is a great city's own, and none of it without the switch (ThreeCities).
-public class ThreeCitiesTests
+// One switch turns on all that is a great city's own, and none of it without the switch (CitySwitches).
+public class CitySwitchesTests
 {
-    static string Line(string typed) => string.Join(" ", ThreeCities.Given(typed.Split(' ')));
+    static string Line(string typed) => string.Join(" ", CitySwitches.Given(typed.Split(' ')));
 
     [Test]
     public void EachCityIsOneSwitchForAllOfItsOwn()
@@ -19,7 +19,7 @@ public class ThreeCitiesTests
     public void WithoutASwitchTheLineIsTheVeryOneTyped()
     {
         var typed = new[] { "Boat.exe", "-aboard", "-town", "fjord-town" };
-        Assert.AreSame(typed, ThreeCities.Given(typed));
+        Assert.AreSame(typed, CitySwitches.Given(typed));
     }
 
     [Test]
@@ -38,7 +38,7 @@ public class ThreeCitiesTests
     [Test]
     public void EveryWordOfACityIsASwitchOfTheGameAndNoneOfThemIsOnByItself()
     {
-        foreach (var (flag, words) in ThreeCities.All)
+        foreach (var (flag, words) in CitySwitches.All)
             foreach (string w in words.Where(w => w[0] == '-').Append(flag))
             {
                 Assert.IsTrue(CommandLine.Switches.Any(s => s.name == w), w);

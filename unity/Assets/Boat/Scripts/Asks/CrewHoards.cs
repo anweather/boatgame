@@ -113,6 +113,16 @@ public sealed class CrewHoards
         return wreck.coins > 0 || wreck.goods.Count > 0 ? Lies(wreck, where) : null;
     }
 
+    public LyingCoins GivenBack(LyingCoins sunk, Vector3 at)
+    {
+        if (sunk == null || !sunk.Sunk || !piles.Remove(sunk)) return null;
+        var up = new Hoard(HoardKind.Purse) { ledger = economy.ledger };
+        Moved(sunk.hoard, up, sunk.hoard.coins, "given back by the sea");
+        foreach (var good in new List<string>(sunk.hoard.goods.Keys)) sunk.hoard.MoveGood(up, good, sunk.hoard.Has(good));
+        economy.lying.Remove(sunk.hoard);
+        return Lies(up, at);
+    }
+
     LyingCoins Lies(Hoard hoard, Vector3 at) => Lies(new LyingCoins(laid + 1, hoard, at));
 
     public LyingCoins Lies(LyingCoins pile)

@@ -30,6 +30,13 @@ public sealed class Reached
     public readonly HashSet<ISymbol> lent = new(Generics.ByDefinition.Same);
     public readonly Dictionary<INamedTypeSymbol, IMethodSymbol> begins = new(SymbolEqualityComparer.Default);
 
+    public static bool Uncounted(ISymbol s)
+    {
+        var t = s as INamedTypeSymbol ?? s?.ContainingType;
+        while (t?.ContainingType != null) t = t.ContainingType;
+        return t is { Name: "Cost", ContainingNamespace.IsGlobalNamespace: true };
+    }
+
     public Reached(CSharpCompilation all, Refused refused, Dictionary<SyntaxTree, SemanticModel> models = null)
     {
         (this.all, this.refused, this.models) = (all, refused, models ?? new());
@@ -62,7 +69,7 @@ public sealed class Reached
 
     public void Add(ISymbol s)
     {
-        if (!Ours(s) || Queue(s) || s is ITypeParameterSymbol) return;
+        if (!Ours(s) || Queue(s) || Uncounted(s) || s is ITypeParameterSymbol) return;
         foreach (var by in generics.Learn(s)) Holds(by);
         if (s is IMethodSymbol { ContainingType.TypeKind: TypeKind.Interface } asks && !SymbolEqualityComparer.Default.Equals(asks, asks.OriginalDefinition)) promised.Add(asks.OriginalDefinition);
         s = Generics.Defined(s);

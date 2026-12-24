@@ -9,7 +9,7 @@ import { Cities, caveLines, copied, flagsOf, startOf } from './three-cities.mjs'
 const world = (file) => readFileSync(path.join(root, 'unity', 'Assets', 'Boat', 'Scripts', 'World', file), 'utf8');
 
 test('every switch of a start file is a switch of the game, and each city has its own', () => {
-  const known = world('CommandLine.cs'), cities = world('ThreeCities.cs'), own = Cities.map((c) => c.flag);
+  const known = world('CommandLine.cs'), cities = world('CitySwitches.cs'), own = Cities.map((c) => c.flag);
   for (const c of Cities) {
     for (const flag of flagsOf(c).filter((w) => w.startsWith('-') && w !== '-not')) assert.ok(known.includes(`new("${flag}"`), flag);
     assert.ok(cities.includes(`"${c.flag}"`), c.flag);

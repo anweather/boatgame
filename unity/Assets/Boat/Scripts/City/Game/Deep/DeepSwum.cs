@@ -38,6 +38,8 @@ public sealed class DeepSwum : ISwumPlace
 
     public float Runs => body != null ? body.run.flow.magnitude : 0f;
 
+    bool ISwumPlace.Dry(Vector3 at) => solid.AirAt(lies.Own(at), out _);
+
     public bool InTheRide => body != null && body.dry && body.air.sits == DeepRide.Sits;
 
     void Hangs()

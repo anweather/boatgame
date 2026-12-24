@@ -186,6 +186,7 @@ public static class Rules
         OwnBodyRun.Go(all);
         all.AddRange(RopeHeld());
         SittingRun.Go(all);
+        ThreeRun.Go(all);
         return all;
     }
 

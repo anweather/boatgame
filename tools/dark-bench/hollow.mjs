@@ -38,7 +38,7 @@ export const floats = (file) => { const b = readFileSync(file); return new Float
 
 export function linesOf(set, only) {
   const views = set.views.filter((v) => !only || only.some((o) => v.name === o || v.name.split('-')[0] === o));
-  return views.map((v) => [v.name, ...(v.eye ?? [0, 0, 0]), ...(v.at ?? [0, 0, 1]), v.fov ?? 62, v.moment ? 'chair' : v.hour].join(' '));
+  return views.map((v) => [v.name, ...(v.eye ?? [0, 0, 0]), ...(v.at ?? [0, 0, 1]), v.fov ?? 62, v.moment ? 'chair' : v.hour, ...(v.brought ? [v.brought] : [])].join(' '));
 }
 
 function overlaid(lit, laked) {

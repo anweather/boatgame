@@ -22,7 +22,7 @@ node tools/make/three-cities.mjs             # into unity/Builds/three-cities; e
 | **Swim in the city under the sea** | 3 min more | `the-deep.town` 22.3 MB, `the-deep.folk` 12.5 MB | `-city-under-the-sea` |
 | **Walk in the city in the cave** | 9 to 13 min more, its light is laid then | `hollow-ways.town` 15.2 MB, `hollow.town` about 35 MB | `-city-in-the-cave` |
 
-- **Everything is off by itself.** A switch turns on all of its city's own: the rope with the first, both ways in and the chair with the cave, the third note with the sea (`World/ThreeCities.cs`). `-not the-chair` leaves one part out. One city a game.
+- **Everything is off by itself.** A switch turns on all of its city's own: the rope with the first, both ways in and the chair with the cave, the third note with the sea (`World/CitySwitches.cs`). `-not the-chair` leaves one part out. One city a game.
 - **No build carries a city's file by itself**, not even the small one: they are made into that folder and never beside the build, so no release takes them.
 - The game is the one everybody plays, but for the first day's waiting (`-not first-day-waits`), so that evening comes. An hour takes 4 minutes. The menu's Debug has *Go to ...* for every city, the rope, the chair and the note.
 - On a Mac: `node tools/make/three-cities.mjs flags` prints each city's line; lay the files with `files <folder>` and put `Towns` beside `Boat.app`.

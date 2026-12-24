@@ -47,6 +47,7 @@ LandPlan/Hollow/ChairHour.cs asks the slow sun for the hour (SlowSun), which cla
 LandPlan/Hollow/ChairKeeping.cs tells itself to a friend's machine as a line, built and read by .NET's StringBuilder and number formats
 City/Game/Peak/RopeBody.cs lays a person's life on their bones (PersonLife), whose weight goes over by .NET's own Tanh
 City/Game/Peak/RopeFolk.cs holds the living bodies of the rope's people (RopeBody), which do not cross
+City/Game/ThreeCities.cs lays the whole world's islands and cities out to hand them to the rule, which asks the grown home island's ground (GrownHome), made ahead by workers
 City/Game/Hollow/HollowWardrobe.cs reads the people's files from a stream of bytes and gathers their skins by .NET's own names, for a place of the list held by Lazy
 LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and a page has one thread
 LandPlan/Deep/DeepWalk.cs searches the whole quarter's water on every worker at once, through ConcurrentBag and queues, and tells what is wrong in words: a tool's work, not a page's
@@ -77,3 +78,6 @@ IslandMaker/City/PeakStairWorks.cs grows kit recipes (Grown, KitRecipe), on whic
 IslandMaker/City/Grounds/PeakStair.cs keeps the way it finds until it is asked again (Lazy), under a key of a square, which the turner does not know
 IslandMaker/City/Grounds/PeakSeats.cs asks the stair for its bed (PeakStair), which keeps the way it finds until it is asked again (Lazy)
 IslandMaker/City/Grounds/PeakMountain.cs is cut for the harbour, the landings and the stair (PeakSeats), which ask the stair for its bed
+Asks/BroughtGoods.cs lays the carried goods' parts (PartsMesh, a SortedDictionary by a pair of its own), as TradeThings does
+Goals/CityBookText.cs writes and reads the crew's book as a text for the save and the network, with try and Enum.IsDefined; no page keeps one, and the rules beside it (CityBook) cross
+Sky/TomorrowsKite.cs asks the weather's plans, shared among workers (PaceKept: ConcurrentDictionary, ThreadLocal) and gathered by their types (WeatherKind); feature/tomorrows-kite taught its own turner them, and the two turners are to be joined
