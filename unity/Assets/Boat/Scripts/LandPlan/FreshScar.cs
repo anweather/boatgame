@@ -11,6 +11,7 @@ public sealed class FreshScar
     public readonly int key;
     public readonly Vector3 middle, foot, outward;
     public readonly float wide, tall, deep;
+    internal int Rests { get; set; }
     readonly int mx, my, mz, ox, oz, apart, high;
 
     public FreshScar(int key, Vector3 middle, Vector3 foot, Vector3 outward, float wide, float tall, float deep)
@@ -62,11 +63,9 @@ public sealed class FreshScar
         float a = (i + 1f) * apart / (0.5f * wide * Unit), u = ((j + 1f) * high - Own(i, 0, 2) * high) / (0.5f * tall * Unit), off = a * a + u * u + 0.55f * (Own(i, j, 4) - 0.5f);
         if (off >= 1f) return 0;
         block = (i + 512) * 1024 + j + 512;
-        float into = Mathf.Min(1f, 0.3f + 1.5f * (1f - off)) * (0.62f + 0.38f * Own(i, j, 5)) * (1f + 0.22f * Mathf.Clamp(u, -1f, 1f));
+        float into = Mathf.Min(1f, 0.52f + 1.3f * (1f - off)) * (0.62f + 0.38f * Own(i, j, 5)) * (1f + 0.22f * Mathf.Clamp(u, -1f, 1f));
         return (int)(into * deep * Unit);
     }
-
-    public Vector3 Facet(int block, Vector3 inward) => (new Vector3(-outward.z, 0f, outward.x) * (0.3f * (Own(block, 0, 6) - 0.5f)) + Vector3.up * (0.34f * (Own(block, 0, 7) - 0.4f)) - inward).normalized;
 
     public Vector3 Between(int block, int other, Vector3 way)
     {

@@ -279,6 +279,12 @@ public sealed class BrokenSkin
             return;
         }
         if (outside.bite > 0) face.scar = face.fresh = true;
+        if (outside.bite > 0 && !broke && (inside.piece == null || outside.piece == null))
+        {
+            var into = of.Inward(Mathf.RoundToInt(hit.x * BrokenCliffs.Unit), Mathf.RoundToInt(hit.y * BrokenCliffs.Unit), Mathf.RoundToInt(hit.z * BrokenCliffs.Unit), seen);
+            n = inside.block == outside.block ? -into : outside.scar.Between(inside.block, outside.block, air - rock);
+            return;
+        }
         if (outside.piece == null)
         {
             n = of.DrawnSlope(hit.x, hit.z);
@@ -326,20 +332,15 @@ public sealed class BrokenSkin
         }
         int x = Mathf.RoundToInt(hit.x * BrokenCliffs.Unit), y = Mathf.RoundToInt(hit.y * BrokenCliffs.Unit), z = Mathf.RoundToInt(hit.z * BrokenCliffs.Unit);
         var inward = of.Inward(x, y, z, seen);
-        if (outside.bite > 0 && inside.block == outside.block && !broke)
+        if (outside.bite > 0 && !broke)
         {
-            n = outside.scar.Facet(outside.block, inward);
+            n = inside.block == outside.block ? -inward : outside.scar.Between(inside.block, outside.block, air - rock);
             return;
         }
         if (inside.leaf != outside.leaf && (broke || !BrokenCliffs.WornAway(outside, inside)) && inside.piece.Between(inside.s, inside.y, inside.deep, outside.s, outside.y, outside.deep, out var cut))
         {
             n = of.InWorld(inside, cut, inward).normalized;
             if (Vector3.Dot(n, air - rock) < 0f) n = -n;
-            return;
-        }
-        if (inside.scar != null && inside.scar == outside.scar && inside.block != outside.block && inside.bite != outside.bite)
-        {
-            n = inside.scar.Between(inside.block, outside.block, air - rock);
             return;
         }
         n = of.WornSlope(inside, inward);
