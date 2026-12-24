@@ -207,7 +207,7 @@ public sealed class PassageRock
 
     float InHall(CaveHall hall, float x, float y, float z)
     {
-        float dx = x - hall.at.x, dz = z - hall.at.z, floorAt = hall.Floor(x, z), dy = y - floorAt - hall.high * 0.2f;
+        float dx = hall.skyFrom > 0f ? Mathf.Max(0f, x - hall.at.x) : x - hall.at.x, dz = z - hall.at.z, floorAt = hall.Floor(x, z), dy = y - floorAt - hall.high * 0.2f;
         float up = hall.high * 0.8f, ax = dx / hall.acrossX, ay = dy / up, az = dz / hall.acrossZ, k0 = Mathf.Sqrt(ax * ax + ay * ay + az * az);
         if (k0 > 1.6f && Mathf.Abs(dx) + Mathf.Abs(dz) > 8f) return -Beyond;
         float gx = ax / hall.acrossX, gy = ay / up, gz = az / hall.acrossZ, k1 = Mathf.Sqrt(gx * gx + gy * gy + gz * gz);
@@ -220,6 +220,11 @@ public sealed class PassageRock
             air += big * 0.35f * GorgeNoise.Block(x + z * 0.7f, y, 3.4f, 1.2f, 0.25f, net.seed + 15);
         }
         if (floor < 1.6f) floor -= hall.rough * (0.6f * GorgeNoise.At(x / 3.7f, 1f, z / 3.7f, net.seed + 16) + 0.18f * GorgeNoise.At(x / 1.1f, 1f, z / 1.1f, net.seed + 17)) + 0.02f * GorgeNoise.At(x / 0.3f, 1f, z / 0.3f, net.seed + 18);
+        if (hall.skyFrom > 0f)
+        {
+            float top = hall.skyFrom + 0.3f * dx + 3.2f * GorgeNoise.At(x / 11f, 3f, z / 11f, net.seed + 21) + 0.9f * GorgeNoise.At(x / 2.7f, 3f, z / 2.7f, net.seed + 22);
+            air = Mathf.Max(air, (y - top) * 0.7f);
+        }
         return Mathf.Max(-Beyond, Least(air, floor, 0.8f));
     }
 
@@ -261,8 +266,13 @@ public sealed class PassageRock
         int n = StepAt(x, y, z);
         if (n < 0) return Dry;
         var passage = net.passages[ofPassage[n]];
-        if (passage.rill <= 0f) return Dry;
+        if (passage.rill <= 0f && passage.flow <= 0f) return Dry;
         Along(n, x, z, out var on, out _);
+        if (passage.flow > 0f)
+        {
+            float level = on.y + passage.points[ofStep[n]].deep;
+            return y < level + 0.4f ? level : Dry;
+        }
         return y < on.y + 1.5f ? on.y + passage.rill : Dry;
     }
 

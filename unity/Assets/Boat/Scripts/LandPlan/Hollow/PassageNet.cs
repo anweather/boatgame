@@ -66,7 +66,7 @@ public sealed class PassageNet
             {
                 float t = k / (float)parts;
                 var at = Curve(a.at, b.at, c.at, d.at, t);
-                all.Add(new PassagePoint(at.x, Mathf.Lerp(b.at.y, c.at.y, t), at.z, Mathf.Lerp(b.wide, c.wide, t), Mathf.Lerp(b.high, c.high, t)));
+                all.Add(new PassagePoint(at.x, Mathf.Lerp(b.at.y, c.at.y, t), at.z, Mathf.Lerp(b.wide, c.wide, t), Mathf.Lerp(b.high, c.high, t)) { deep = Mathf.Lerp(b.deep, c.deep, t) });
             }
         }
         return all.ToArray();

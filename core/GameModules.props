@@ -176,11 +176,16 @@
     <GameModuleFile Include="$(Game)LandPlan/HeapStone.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HeightBlocks.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HillPath.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/BlackRiver.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/HollowWayIn.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/PassageBody.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/PassageNet.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/PassageRock.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/PassageWalker.cs"                     Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/RiverCrew.cs"                         Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/RiverPilot.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/RiverRaft.cs"                         Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Hollow/RiverRun.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Hollow/WornPassage.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeCave.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeGardens.cs"                              Module="landplan" />
