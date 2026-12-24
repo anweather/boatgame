@@ -174,6 +174,28 @@ public class IslandsKeptTests
     }
 
     [Test]
+    public void AnIslandThatCameWithTheGameIsReadAndNeitherMadeNorKeptAgain()
+    {
+        var w1 = CityThemesTests.World1(1).ws;
+        var placed = CityThemesTests.World1(1).placed.OrderBy(x => World.Distance(x.centre, World.HomeCentre)).First(x => w1.GrantOf(x) != SiteGrant.City);
+        string came = Folder(), own = Folder(), was = IslandsKept.Shipped;
+        try
+        {
+            var made = IslandsKept.SettledIn(came, "as it came", 1, placed.key, placed.recipe, w1.GrantOf(placed), w1.OrderOf(placed), out _);
+            IslandsKept.Shipped = came;
+            var read = IslandsKept.SettledIn(own, "as it came", 1, placed.key, placed.recipe, w1.GrantOf(placed), w1.OrderOf(placed), out bool kept);
+            Assert.IsTrue(kept);
+            Assert.AreEqual(Ground(made.shape), Ground(read.shape));
+            Assert.IsFalse(Directory.Exists(Path.Combine(own, "as it came")));
+        }
+        finally
+        {
+            IslandsKept.Shipped = was;
+            foreach (string at in new[] { came, own }) if (Directory.Exists(at)) Directory.Delete(at, true);
+        }
+    }
+
+    [Test]
     public void TheCoresFingerprintCoversEveryAssemblyTheIslandMakerReferences()
     {
         var root = IslandsKeptInTheCore.Root();

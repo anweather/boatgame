@@ -5,15 +5,20 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { cacheOf, filesIn, paintingsIn, paintingsOf, shipIslandFiles, shipPaintings, shippedIn } from './island-files.mjs';
+import { cacheOf, filesIn, islesIn, paintingsIn, paintingsOf, shipIslandFiles, shipPaintings, shippedIn } from './island-files.mjs';
 
 const standIn = `
 const fs = require('fs'), path = require('path');
 const [cache, shipped, kind] = process.argv.slice(1);
 if (kind === 'crashes') process.exit(3);
 const code = kind === 'names them anew' ? String(process.pid) : 'code';
+const isle = path.join('0123456789abcdef', 'w1-near.island');
 setTimeout(() => {
   if (kind === 'writes nothing') return;
+  if (!fs.existsSync(path.join(shipped, isle))) {
+    fs.mkdirSync(path.join(path.dirname(cache), '0123456789abcdef'), { recursive: true });
+    fs.writeFileSync(path.join(path.dirname(cache), isle), 'an isle');
+  }
   for (const what of ['ground', 'rock']) {
     const name = code + '-' + what + '.rock';
     if (fs.existsSync(path.join(shipped, name))) continue;
@@ -39,8 +44,9 @@ for (const kind of ['plays', 'is late with one']) test(`what a game that ${kind}
   mkdirSync(cache, { recursive: true });
   writeFileSync(path.join(cache, 'mine.rock'), 'the player\'s');
   const { files } = await run();
-  assert.deepEqual(files.map((f) => f.name), ['code-ground.rock', 'code-rock.rock']);
-  assert.deepEqual(filesIn(shipped).map((f) => f.name), ['code-ground.rock', 'code-rock.rock']);
+  assert.deepEqual(files.map((f) => f.name), ['code-ground.rock', 'code-rock.rock', '0123456789abcdef/w1-near.island']);
+  assert.deepEqual(filesIn(shipped).map((f) => f.name), ['0123456789abcdef', 'code-ground.rock', 'code-rock.rock']);
+  assert.deepEqual(islesIn(shipped).map((f) => f.size), [7]);
   assert.deepEqual(filesIn(cache).map((f) => f.name), ['mine.rock']);
   assert.equal(readFileSync(path.join(cache, 'mine.rock'), 'utf8'), 'the player\'s');
 });
