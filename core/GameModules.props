@@ -140,6 +140,7 @@
     <GameModuleFile Include="$(Game)Paths/WornPath.cs"                                    Module="paths" />
     <GameModuleFile Include="$(Game)LandPlan/BeachPlants.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BehindHills.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/BoxesSeen.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffs.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsSwitch.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenSkin.cs"                               Module="landplan" />
@@ -214,6 +215,7 @@
     <GameModuleFile Include="$(Game)LandPlan/GrownHome.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HeapStone.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HeightBlocks.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/HiddenBoxes.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HillPath.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HillPathFound.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HillPathSearch.cs"                           Module="landplan" />
@@ -324,6 +326,7 @@
     <GameModuleFile Include="$(Game)ValleyChem/ValleyCellLook.cs"                         Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyCells.cs"                            Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyChemistry.cs"                        Module="valleychem" />
+    <GameModuleFile Include="$(Game)ValleyChem/ValleyRest.cs"                             Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyWind.cs"                             Module="valleychem" />
     <GameModuleFile Include="$(Game)Patches/PatchChanges.cs"                              Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchDials.cs"                                Module="patches" />
@@ -420,6 +423,7 @@
     <GameModuleFile Include="$(Game)People/NoneThrough.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/PeopleMakeWay.cs"                              Module="people" />
     <GameModuleFile Include="$(Game)People/PeoplePicked.cs"                               Module="people" />
+    <GameModuleFile Include="$(Game)People/PeopleRead.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/PeopleRows.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/PersonActing.cs"                               Module="people" />
     <GameModuleFile Include="$(Game)People/PersonActs.cs"                                 Module="people" />
@@ -1358,6 +1362,7 @@
     <GameModuleFile Include="$(Game)Legend/RaptorPack.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RaptorPose.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RocCookie.cs"                                  Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/RocCookieAhead.cs"                             Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RocIsland.cs"                                  Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RocPassing.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RocSigns.cs"                                   Module="legend" />
@@ -1382,6 +1387,7 @@
     <GameModuleFile Include="$(Game)Chart/ChartLostMarks.cs"                              Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartNames.cs"                                  Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartRim.cs"                                    Module="chart" />
+    <GameModuleFile Include="$(Game)Chart/ChartRoom.cs"                                   Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartSaved.cs"                                  Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartSettings.cs"                               Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartSpan.cs"                                   Module="chart" />
@@ -1491,6 +1497,7 @@
     <GameModuleFile Include="$(Game)Sky/NightStars.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceKept.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceSettings.cs"                                  Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/PictureGrows.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PictureRungs.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PictureSizes.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PictureStepped.cs"                                Module="sky" />
@@ -1541,6 +1548,7 @@
     <GameModuleFile Include="$(Game)Sea/FoamTorn.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/OpenSea.cs"                                       Module="sea" />
     <GameModuleFile Include="$(Game)Sea/OverTheSeas.cs"                                   Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SeaApart.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaBlue.cs"                                       Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaCliffs.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaCurrentWaters.cs"                              Module="sea" />
@@ -1665,6 +1673,7 @@
     <GameModuleFile Include="$(Game)BoatPlan/DeckVoice.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/FacesFighting.cs"                            Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Fin.cs"                                      Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/FinsAtOnce.cs"                               Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grip.cs"                                     Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grips.cs"                                    Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/HarpoonGun.cs"                               Module="boatplan" />
@@ -1999,6 +2008,7 @@
     <GameModuleFile Include="$(Game)City/Game/HomesAlive.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomesCast.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomesTalk.cs"                               Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/InTurns.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/IslandHomesHanded.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Landfall.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/LiveVillage.cs"                             Module="city" />
@@ -2007,6 +2017,7 @@
     <GameModuleFile Include="$(Game)City/Game/LivingVillage.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearCast.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearDays.cs"                                Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/NearIsleFar.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearIsleGround.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearIsleMade.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearTold.cs"                                Module="city" />
@@ -2112,6 +2123,7 @@
     <GameModuleFile Include="$(Game)Play/LowGrip.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OarsInHand.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/OneBody.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/OpenSheet.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnDeck.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnDive.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnFall.cs"                                      Module="player" />

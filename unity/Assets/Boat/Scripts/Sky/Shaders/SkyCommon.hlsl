@@ -150,7 +150,7 @@ float2 Smooth(float2 uv, float n)
 }
 
 static const float RegionBeyondFade = 0.25;
-static const float RegionWhole = 7.0;
+static const float RegionWhole = 7.0, SheetsNearMip = 2.0;
 
 float RegionBeyond(float2 uv)
 {
@@ -172,7 +172,8 @@ float4 Region2Soft(float2 xz, float mip = 0.0)
     float n = 128.0 * exp2(-mip);
     float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
     float beyond = RegionBeyond(uv);
-    float4 mean = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, saturate(uv), RegionWhole);
+    float4 mean = 0.0;
+    [branch] if (beyond > 0.0) mean = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, saturate(uv), RegionWhole);
     if (beyond >= 1.0) return mean;
     float2 t = uv * n - 0.5;
     float2 i = floor(t), f = t - i, f2 = f * f, f3 = f2 * f;
@@ -185,6 +186,12 @@ float4 Region2Soft(float2 xz, float mip = 0.0)
          + (SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, float2(h0.x, h1.y), mip) * g0.x
           + SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, float2(h1.x, h1.y), mip) * g1.x) * g1.y;
     return lerp(near, mean, beyond);
+}
+
+bool SheetsNear(float2 xz, float2 which)
+{
+    float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    return RegionBeyond(uv) > 0.0 || dot(SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, SheetsNearMip).rg, which) > 0.0;
 }
 
 float4 RegionNear(float2 xz);
@@ -428,6 +435,18 @@ float3 SkyTinted(float3 d, float3 sun)
 static const float3 HazeNeutral = float3(0.8, 0.86, 0.93);
 static const float HazeNeutralShare = 0.9, HazeNeutralTo = 0.16;
 
+static const float SunEdge = 0.99955, LowSunSeenFrom = 0.985;
+
+float3 WithTheSun(float3 col, float3 unheld, float3 through, float3 d, float3 sun, float disc, float low)
+{
+    float shape = smoothstep(lerp(SunEdge, SunLowEdge, low), lerp(0.9998, SunLowEdge + 0.00004, low), dot(d, sun)) * disc;
+    float3 high = _SunColor * through * 20.0 * lerp(1.0, SunLowBright, low);
+    float sunk = smoothstep(0.0, 0.6, low), cut = SeaCutsTheSun(d);
+    float3 seen = col + high * shape * (1.0 - sunk) * cut;
+    [branch] if (sunk > 0.0) seen = lerp(seen, SinkingSun(d, sun, col, unheld), sunk * disc * cut);
+    return seen;
+}
+
 float3 Atmosphere(float3 d, float3 sun, float disc)
 {
     float3 through;
@@ -443,12 +462,7 @@ float3 Atmosphere(float3 d, float3 sun, float disc)
     [branch] if (lowHere > 0.0) opened = OpenHere(air.y);
     col *= 1.0 + OpenLow * opened * lowHere;
     [branch] if (_Afterglow.x > 0.0) col = lerp(col, GlowSky(air, sun) * (1.0 + OpenGlow * opened), GlowSkyShare());
-    float edge = lerp(0.99955, SunLowEdge, low);
-    float shape = smoothstep(edge, lerp(0.9998, SunLowEdge + 0.00004, low), dot(d, sun)) * disc;
-    float3 high = _SunColor * through * 20.0 * lerp(1.0, SunLowBright, low);
-    float sunk = smoothstep(0.0, 0.6, low);
-    float cut = disc * SeaCutsTheSun(d) * step(0.0, dot(d, sun));
-    col = lerp(col + high * shape * (1.0 - sunk) * SeaCutsTheSun(d), SinkingSun(d, sun, col, unheld), sunk * cut);
+    [branch] if (disc > 0.0 && dot(d, sun) > (low > 0.0 ? LowSunSeenFrom : SunEdge)) col = WithTheSun(col, unheld, through, d, sun, disc, low);
     [branch] if (_GreenFlash.x > 0.0) col = GreenFlashed(d, sun, col, unheld);
     return col;
 }
@@ -666,7 +680,13 @@ float DeckAlong(float3 d, out float under, out float near, out float beyond)
     if (level < 1e-3 || d.y > DeckAlongTop) return 0.0;
     float2 way = d.xz / level;
     float rise = max(d.y, 0.0) / level;
-    float shaded = 0.0, all = 0.0, below = 0.0, last = 0.0, farShaded = 0.0, farBelow = 0.0;
+    float shaded = 0.0, all = 0.0, below = 0.0, last = 0.0, farShaded = 0.0, farBelow = 0.0, thickest = 0.0, decks[6];
+    [unroll] for (int j = 0; j < 6; j++)
+    {
+        decks[j] = DeckAcross(_WorldSpaceCameraPos.xz + way * (1500.0 * exp2(j)), max(j - DeckFineSamples + 1, 1));
+        thickest = max(thickest, decks[j]);
+    }
+    [branch] if (thickest <= 0.0) return 0.0;
     [unroll] for (int k = 0; k < 6; k++)
     {
         float t = 1500.0 * exp2(k);
@@ -677,7 +697,7 @@ float DeckAlong(float3 d, out float under, out float near, out float beyond)
         float inside = saturate((_CloudBase - height) / DeckBaseFade);
         if (inside <= 0.0) continue;
         below += w * inside;
-        float here = DeckAcross(_WorldSpaceCameraPos.xz + way * t, max(k - DeckFineSamples + 1, 1));
+        float here = decks[k];
         shaded += w * inside * here;
         if (k < DeckNearSamples) near += here * inside / DeckNearSamples;
         else
@@ -1445,17 +1465,20 @@ float3 Veils(float3 d, float3 sun, float3 sky)
     float3 camera = _WorldSpaceCameraPos;
     float fade = smoothstep(0.0, 0.03, d.y);
 
-    float2 xz = camera.xz + d.xz * ((9000.0 - camera.y) / d.y);
+    float2 xz = camera.xz + d.xz * ((9000.0 - camera.y) / d.y), xz2 = camera.xz + d.xz * ((4500.0 - camera.y) / d.y);
+    float2 dm = xz2 + _CloudWind.xz + _CloudBy.xz;
+    float4 w = SheetsBent(xz + StormVeilRags(xz), xz + _CloudWind.xz * 2.0 + _CloudBy.xz, HighMip);
+    float mid = SheetsBent(xz2, dm, MiddleMip).g;
+    [branch] if (w.r <= 0.0 && mid <= 0.0) return sky;
     float fair = FairVeils(d, camera);
-    float2 dr = xz + _CloudWind.xz * 2.0 + _CloudBy.xz;
-    float4 w = SheetsBent(xz + StormVeilRags(xz), dr, HighMip);
     w.r *= lerp(1.0, FairHighKept, fair) * StormVeilThick(xz);
-    [branch] if (w.r > 0.01) w.r *= FibresKept(w.r, dr, d);
-    float3 lit = SunAt(9000.0, sun);
-    float3 white = lit * 0.75 * (0.6 + 0.4 * Phase(mu, 0.5)) + _AmbientTop * 0.5;
-    [branch] if (_Afterglow.x > 0.0) white = lerp(white, GlowOnHigh(d, sun, 9000.0), _Afterglow.x);
-    if (w.r > 0.01)
+    [branch] if (w.r > 0.01) w.r *= FibresKept(w.r, xz + _CloudWind.xz * 2.0 + _CloudBy.xz, d);
+    [branch] if (w.r > 0.01)
     {
+        float2 dr = xz + _CloudWind.xz * 2.0 + _CloudBy.xz;
+        float3 lit = SunAt(9000.0, sun);
+        float3 white = lit * 0.75 * (0.6 + 0.4 * Phase(mu, 0.5)) + _AmbientTop * 0.5;
+        [branch] if (_Afterglow.x > 0.0) white = lerp(white, GlowOnHigh(d, sun, 9000.0), _Afterglow.x);
         float streak = Noise2Lod(dr / float2(40000.0, 15000.0), 0.52, SheetLod(9000.0, d, 15000.0 / 64.0));
         sky = lerp(sky, white, saturate(w.r * (0.7 + 0.3 * streak) * 0.5) * fade);
         float angle = acos(clamp(mu, -1.0, 1.0)) * 57.29578;
@@ -1469,10 +1492,7 @@ float3 Veils(float3 d, float3 sun, float3 sky)
         }
     }
 
-    float2 xz2 = camera.xz + d.xz * ((4500.0 - camera.y) / d.y);
-    float2 dm = xz2 + _CloudWind.xz + _CloudBy.xz;
-    float mid = SheetsBent(xz2, dm, MiddleMip).g;
-    if (mid > 0.01)
+    [branch] if (mid > 0.01)
     {
         float lumps = Noise2Lod(dm / 12000.0, 0.44, SheetLod(4500.0, d, 12000.0 / 64.0)), whole = lerp(1.0, FairMidKept * smoothstep(FairMidFrom, FairMidTo, lumps), fair);
         mid *= RagsKept(mid * whole, dm, d);

@@ -875,7 +875,9 @@ Shader "Boat/Land"
                 #ifdef SAND_RUNS
                 meadow += sandLit;
                 #endif
-                return half4(Aired(DulledFar(color * lit + meadow + glint * sheen + cellGlow, p, _MadeLook), p), 1.0);
+                half3 laid = color * lit + meadow + glint * sheen + cellGlow;
+                [branch] if (_MadeLook > 0.0) laid = DulledFar(laid, p, _MadeLook);
+                return half4(Aired(laid, p), 1.0);
             }
             ENDHLSL
         }

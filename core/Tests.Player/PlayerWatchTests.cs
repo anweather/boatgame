@@ -163,6 +163,10 @@ public class PlayerWatchTests
         Assert.That(ChartSheetPlan.Daylight(false, 0f), Is.EqualTo(1f));
         Assert.That(ChartSheetPlan.Daylight(true, 12f), Is.EqualTo(1f));
         Assert.That(ChartSheetPlan.Daylight(true, 0f), Is.EqualTo(0.18f));
+        Assert.That(OpenSheet.InSight(new Vector3(8f, 0f, 9f), Vector3.zero, Vector3.forward), Is.True);
+        Assert.That(OpenSheet.InSight(new Vector3(0f, 0f, -9f), Vector3.zero, Vector3.forward), Is.False);
+        Assert.That(OpenSheet.InSight(new Vector3(0f, 0f, -1f), Vector3.zero, Vector3.forward), Is.True);
+        Assert.That(OpenSheet.InSight(new Vector3(0f, 0f, 60f), Vector3.zero, Vector3.forward), Is.False);
         Assert.That(ChartSheetPlan.LookedAt(new Vector3(0f, 0f, 1f), Vector3.zero, Vector3.forward, 2f, 0.45f), Is.True);
         Assert.That(ChartSheetPlan.LookedAt(new Vector3(0f, 0f, -1f), Vector3.zero, Vector3.forward, 2f, 0.45f), Is.False);
         Assert.That(ChartSheetPlan.Eased(0.9f, 1f, 2f), Is.EqualTo(1f));

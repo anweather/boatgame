@@ -6,7 +6,9 @@ using UnityEngine;
 
 // The sea's height and motion at many places at once (a hull's corners, every physics step): the same
 // sums as SeaWaves.Sample, compiled by Burst and spread over the worker threads, with the surf along a
-// shore (Surf) and the whirlpools' water (B162, Whirlpools); Sea.Sample asks it about one place on the main thread.
+// shore (Surf) and the whirlpools' water (B162, Whirlpools). So few places that waking a worker costs more
+// than the sums (HereTo), and one place alone (Sea.Sample), are worked out by the same compiled job where
+// it is asked.
 public static class SeaSampler
 {
     [BurstCompile]
@@ -133,7 +135,11 @@ public static class SeaSampler
         var waves = sea.Waves;
         waves.Pack(a, b, new Vector2(place.x, place.z));
         var (ox, oz) = sea.Origin;
-        float4 r = Point(a, b, waves.count, 4, new float2((float)(place.x - ox), (float)(place.z - oz)), sea.Rough(place), new float2((float)ox, (float)oz), BedAt(place), waves.SurfNow(sea.level));
+        at[0] = new float3((float)(place.x - ox), (float)(place.z - oz), sea.Rough(place));
+        var asked = new Job { a = a, b = b, at = at, result = result, count = waves.count, iterations = 4, bed = BedAt(place), surf = waves.SurfNow(sea.level), origin = new float2((float)ox, (float)oz) };
+        if (Cost.OnTheMainThread) asked.Run(1);
+        else asked.Execute(0);
+        float4 r = result[0];
         double world = GameClock.World;
         sea.whirlpools.Around(sea.seed, new Vector2(place.x, place.z));
         sea.currents.Around(sea.seed, new Vector2(place.x, place.z));
@@ -144,11 +150,15 @@ public static class SeaSampler
     {
         if (n <= 0) return;
         Room(n);
-        Schedule(sea, places, n, a, b, at, result).Complete();
+        if (n <= HereTo) Asked(sea, places, n, a, b, at, result).Run(n);
+        else Schedule(sea, places, n, a, b, at, result).Complete();
         Finish(sea, places, n, result, height, velocity);
     }
 
-    public static JobHandle Schedule(Sea sea, Vector3[] places, int n, NativeArray<float4> a, NativeArray<float4> b, NativeArray<float3> at, NativeArray<float4> result)
+    public const int HereTo = 32;
+    public static JobHandle Schedule(Sea sea, Vector3[] places, int n, NativeArray<float4> a, NativeArray<float4> b, NativeArray<float3> at, NativeArray<float4> result) => Asked(sea, places, n, a, b, at, result).Schedule(n, 32);
+
+    static Job Asked(Sea sea, Vector3[] places, int n, NativeArray<float4> a, NativeArray<float4> b, NativeArray<float3> at, NativeArray<float4> result)
     {
         Room(1);
         var waves = sea.Waves;
@@ -160,7 +170,7 @@ public static class SeaSampler
         {
             a = a, b = b, at = at, result = result, count = waves.count, iterations = 4,
             bed = BedAt(places[0]), surf = waves.SurfNow(sea.level), origin = new float2((float)ox, (float)oz),
-        }.Schedule(n, 32);
+        };
     }
 
     public static void Finish(Sea sea, Vector3[] places, int n, NativeArray<float4> result, float[] height, Vector3[] velocity)

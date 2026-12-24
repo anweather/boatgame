@@ -9,6 +9,7 @@ import { seenFromSun } from '../kit-bench/lib.mjs';
 import { beachIn, beachMade, compileBeach, keptIn, standing } from './beach.mjs';
 import { sandFilmed, sandIn, sandKept } from './sand.mjs';
 import { puffsOver } from './puffs.mjs';
+import { countedShader, saidOf } from '../ashore-bench/counting.mjs';
 import { craftAsked, craftIn, lampLifted } from '../kit-bench/craft.mjs';
 import { carriedAt, drawnLights, lampAtRest, lampOf, lampOnTheCay } from './lights.mjs';
 import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadeKeptBy, shadowOver, shadowRect, shrunk, skyLight, smallWaveStages, sprayFades } from './lib.mjs';
@@ -506,8 +507,14 @@ export function draw(v) {
     const before = new Set(seq.missing);
     seq.unset.clear();
     const drawnBy = seaProgram(t, spv, seaKeywordOf(g), Boolean(shore), sea.globals._SeaFromHigh?.[0] > 0, stormSea, v.craft?.boat === 'ship');
-    if (!v.dry) seq.step(drawnBy.vert, drawnBy.name, drawnBy.reflect, {
-      globals: g, outputs: ['lit'], depth: 'deep', draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
+    if (v.count) {
+      countedShader(run, t, spv, drawnBy.name);
+      seq.target('counts', wide, high);
+      seq.lines.push(`depth countsDeep ${wide} ${high}`);
+      if (shore) shore.draw(reflects, g, 'counts', 'countsDeep', { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name });
+    }
+    if (!v.dry) for (const [frag, into, deep] of [[drawnBy.name, 'lit', 'deep'], ...(v.count ? [[`${drawnBy.name}-counted`, 'counts', 'countsDeep']] : [])]) seq.step(drawnBy.vert, frag, drawnBy.reflect, {
+      globals: g, outputs: [into], depth: deep, draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
       images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land || shore || v.under || craft || met ? 'solid' : 'behind', ...wakes, ...craft?.images, ...(shore && shore.shadows), ...((land || shore || v.under || craft) && { _CameraDepthTexture: 'solidDeep' }) },
     });
     if (!craft) beside('lit', 'deep');
@@ -527,11 +534,13 @@ export function draw(v) {
     const toned = g._NightEye?.[0] > 0 ? 'tone-night' : 'tone';
     seq.step(`${toned}.vert.spv`, toned, reflects[toned], { globals: g, outputs: ['toned'], images: { _BlitTexture: graded ? 'graded' : 'lit' } });
     seq.lines.push('save toned toned.f32');
+    if (v.count) seq.lines.push('save counts counts.f32');
     if (!foamKept) seq.lines.push(`save ${now} foam.f16`);
     lap('ready', since);
     since = Date.now();
     seq.run(t);
     lap('sea', since);
+    const counts = v.count && saidOf(seq.read('counts.f32'), wide);
     if (wet?.kept) writeFileSync(wet.kept, readFileSync(join(folder, 'sea/wet.f32')));
     if (made) {
       madeWhole(made, 'burst.f32', (into) => ['wake', 'burst'].forEach((n) => writeFileSync(join(into, `${n}.f32`), readFileSync(join(folder, 'sea', `${n}.f32`)))));
@@ -548,7 +557,7 @@ export function draw(v) {
     lap('all', began);
     const { width, height, ...view } = v;
     const report = {
-      picture: v.out, view: { ...view, size: [width, height] }, horizon: horizonRow(v.pitch, v.fov), weather: sea.weather, foam: { steps: sea.foam.steps, step: sea.foam.step, played: sea.foam.played, still: v.still, ...foamShares(halves(readFileSync(keptFoam)), channels) }, spray: Object.fromEntries((sea.spray ?? []).map(({ name, count }) => [name, count / 6])), skyKept: !!behind.kept, seconds,
+      picture: v.out, ...(counts && { counts }), view: { ...view, size: [width, height] }, horizon: horizonRow(v.pitch, v.fov), weather: sea.weather, foam: { steps: sea.foam.steps, step: sea.foam.step, played: sea.foam.played, still: v.still, ...foamShares(halves(readFileSync(keptFoam)), channels) }, spray: Object.fromEntries((sea.spray ?? []).map(({ name, count }) => [name, count / 6])), skyKept: !!behind.kept, seconds,
       light: { sunWay: sea.globals._MainLightPosition, trueSun: sky.globals._TrueSun, sun, skyUp: lightToward(behind.globals, [0, 1, 0]), haze: behind.globals.unity_FogColor, throughCloud: behind.globals._CloudShadowHere },
       unset, texturesMissing: missing, skyUnset: [...new Set(behind.unset)].sort(),
     };
@@ -577,6 +586,7 @@ export function options(args) {
   const keep = rest.indexOf('--keep') >= 0 && rest.splice(rest.indexOf('--keep'), 1).length > 0;
   const dry = rest.indexOf('--dry') >= 0 && rest.splice(rest.indexOf('--dry'), 1).length > 0;
   const sandStill = rest.indexOf('--sand-still') >= 0 && rest.splice(rest.indexOf('--sand-still'), 1).length > 0, sand = value('sand');
+  const count = rest.indexOf('--count') >= 0 && rest.splice(rest.indexOf('--count'), 1).length > 0;
   const name = value('look'), look = name === undefined ? {} : looks[name];
   if (!look) throw new Error(`no look ${name}: one of ${Object.keys(looks).join(', ')}`);
   const sets = {};
@@ -588,7 +598,7 @@ export function options(args) {
   }
   const [width, height] = (value('size') ?? '1280x720').split('x').map(Number);
   if (!(width > 0 && height > 0)) throw new Error('--size is <width>x<height>');
-  const v = { width, height, keep, dry, sets, more };
+  const v = { width, height, keep, dry, count, sets, more };
   for (const [n, otherwise] of Object.entries({ seed: '1', world: '2400', x: '455.7', z: '372.2', eye: '1.7', hour: '12', weather: '', month: '', looks: 'all', yaw: '81', foam: 'played' })) v[n] = value(n) ?? look[n] ?? otherwise;
   for (const [n, otherwise] of Object.entries({ pitch: 0, fov: 60, frames: 48, still: 0, fine: 1, ambient: 1 })) v[n] = Number(value(n) ?? look[n] ?? otherwise);
   if (sand) v.sand = { wind: Number(sand), gusts: Number(value('gusts') ?? 0.286), frames: Number(value('frames-filmed') ?? 1), rate: Number(value('rate') ?? 10), still: sandStill };
@@ -656,6 +666,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (what === 'draw') {
       const r = draw(options(rest)), s = r.seconds;
       console.log(`sea-bench: ${r.picture} in ${s.all.toFixed(1)} s (shaders ${s.compile.toFixed(1)}, inputs ${s.inputs.toFixed(1)}, sky ${s.sky.toFixed(1)}${r.skyKept ? ' kept' : ''}, sea ${(s.ready + s.sea).toFixed(1)})`);
+      if (r.counts) console.log(`sea-bench: counted: ${(r.counts.share * 100).toFixed(0)}% of the picture, ${r.counts.sums.toFixed(0)} sums and ${r.counts.reads.toFixed(1)} reads a dot (99 in a hundred under ${r.counts.worst.toFixed(0)})`);
       console.log(`sea-bench: the sea ${JSON.stringify(r.weather)}`);
       console.log(`sea-bench: foam round the eye: thick ${(100 * r.foam.thick).toFixed(1)}%, thin or more ${(100 * r.foam.thin).toFixed(1)}%, mean ${r.foam.mean.toFixed(3)}`);
       console.log(`sea-bench: globals the sea reads and nothing set (left 0): ${r.unset.join(', ') || 'none'}`);

@@ -193,12 +193,13 @@ public sealed partial class IslandPlantStand
             leaves = got;
         }
         float step = GameClock.Step;
+        bool low = Settings.LowDetail;
         foreach (var slot in slots)
         {
             bool cut = leaves != null && slot.leafed != null;
             float far = cut ? IslandPlantShapes.LeafedTo(slot.to) : slot.to.far;
             foreach (var (block, held) in slot.stands)
-                if (block.near || block.wasNear) Level(slot, held, far, step);
+                if (block.near || block.wasNear) Level(slot, held, StandIns.To(far, low && !slot.to.shadow), step, low);
             slot.uploads = slot.stale;
             slot.nears = Shades(slot);
             if (slot.stale) Gather(slot, cut);
@@ -217,15 +218,15 @@ public sealed partial class IslandPlantStand
         return false;
     }
 
-    static void Level(SlotDrawn slot, List<Held> held, float far, float step)
+    static void Level(SlotDrawn slot, List<Held> held, float far, float step, bool low)
     {
         foreach (var h in held)
         {
             var s = h.square;
             if (!s.seen && !s.wasSeen) continue;
             float at = s.seen && s.wasSeen ? step : -1f;
-            float shown = TreeLevels.Toward(h.shown, s.away < far, at), whole = TreeLevels.Toward(h.whole, s.away < slot.to.whole, at), distant = TreeLevels.Toward(h.distant, s.away >= slot.to.low, at);
-            bool shades = slot.to.shadow && s.away < ShadowReach;
+            float shown = TreeLevels.Toward(h.shown, s.away < far, at), whole = TreeLevels.Toward(h.whole, s.away < StandIns.To(slot.to.whole, low), at), distant = TreeLevels.Toward(h.distant, s.away >= StandIns.To(slot.to.low, low), at);
+            bool shades = slot.to.shadow && s.away < StandIns.To(ShadowReach, low);
             if (s.seen != s.wasSeen || shown != h.shown || whole != h.whole || distant != h.distant || shades != h.shades) slot.stale = true;
             h.shown = shown;
             h.whole = whole;

@@ -80,15 +80,7 @@ public class EarsHeard : MonoBehaviour
         if (isles != null)
         {
             var flat = new Vector2(ear.x, ear.z);
-            float a = bearing * Mathf.PI * 2f / LandRound.Bearings;
-            float horizon = LandRound.Horizon(flat, ear.y, new Vector2(Mathf.Sin(a), Mathf.Cos(a)), isles.HeightAt, level, out float shore, out _);
-            seaLooked = Mathf.Max(seaLooked, LandRound.SeaOver(horizon, shore));
-            if (++bearing == LandRound.Bearings)
-            {
-                bearing = 0;
-                sea = seaLooked;
-                seaLooked = 0f;
-            }
+            if (LooksAtTheLand) Bearing(flat, ear.y, level, isles);
             if (GameClock.Reached(nextLand))
             {
                 nextLand = GameClock.Next(LandEvery);
@@ -105,6 +97,19 @@ public class EarsHeard : MonoBehaviour
         if (made.Like(played)) return;
         room.Now(made);
         played = made;
+    }
+
+    static bool LooksAtTheLand => GameClock.Frame % 2 == 0;
+
+    void Bearing(Vector2 flat, float high, float level, Islands isles)
+    {
+        float a = bearing * Mathf.PI * 2f / LandRound.Bearings;
+        float horizon = LandRound.Horizon(flat, high, new Vector2(Mathf.Sin(a), Mathf.Cos(a)), isles.HeightAt, level, out float shore, out _);
+        seaLooked = Mathf.Max(seaLooked, LandRound.SeaOver(horizon, shore));
+        if (++bearing < LandRound.Bearings) return;
+        bearing = 0;
+        sea = seaLooked;
+        seaLooked = 0f;
     }
 
     EarHit Cast(Vector3 ear, Vector3 way, float level, bool hut)
@@ -152,7 +157,7 @@ public class EarsHeard : MonoBehaviour
             p.longer = Mathf.Lerp(p.longer, p.longerWanted, EarPlace.Share(GameClock.Step));
             p.Ask(p.source.volume > 1e-4f ? Want(p, ear) : EarWant.Off);
         }
-        if (many == 0) return;
+        if (many == 0 || LooksAtTheLand) return;
         for (int k = 0; k < many; k++)
         {
             looked = (looked + 1) % Mathf.Max(Voices.Paths.Count, 1);

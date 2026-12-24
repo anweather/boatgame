@@ -77,7 +77,7 @@ internal static class ChartCloth
     {
         float cell = chart.settings.seaCell;
         int sub = Mathf.Clamp(Mathf.CeilToInt(mpp / cell), 1, 4);
-        var known = new float[cv.w * cv.h];
+        var known = ChartRoom.Sized(ref cv.room.known, cv.w * cv.h);
         LowWork.For(0, cv.h, y =>
         {
             for (int x = 0; x < cv.w; x++)
@@ -98,8 +98,9 @@ internal static class ChartCloth
             }
         });
         int radius = Mathf.Max(4, cv.w / 90);
-        Blur(known, cv.w, cv.h, radius);
-        Blur(known, cv.w, cv.h, radius);
+        var between = ChartRoom.Sized(ref cv.room.between, known.Length);
+        Blur(known, between, cv.w, cv.h, radius);
+        Blur(known, between, cv.w, cv.h, radius);
         var wobble = Wobble(cv.w, cv.h);
         for (int y = 0; y < cv.h; y++)
             for (int x = 0; x < cv.w; x++)
@@ -112,9 +113,8 @@ internal static class ChartCloth
         return known;
     }
 
-    static void Blur(float[] v, int w, int h, int r)
+    static void Blur(float[] v, float[] tmp, int w, int h, int r)
     {
-        var tmp = new float[v.Length];
         for (int y = 0; y < h; y++)
         {
             float sum = 0f;

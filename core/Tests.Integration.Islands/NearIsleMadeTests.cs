@@ -1,4 +1,5 @@
 // The near village as it is made for a game world (#1571): what it comes to; what is drawn as an eye comes in from the sea and walks about is the light step's own picture and within the place's budget; its far block and its lamps are seen over the isle.
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -35,10 +36,33 @@ public class NearIsleMadeTests
         int solids = made.Solids().Count;
         long points = made.town.groups.Concat(made.town.wider).Sum(g => g.levels.Sum(l => l.Sum(k => (long)k.vertices.Count)) + g.alone.Sum(k => (long)k.vertices.Count)) + made.town.homes.Sum(h => h.rooms.Concat(h.shut).Sum(k => (long)k.vertices.Count));
         int whole = made.town.groups.Sum(g => g.Triangles(0)) + made.town.homes.Sum(h => h.Triangles(true));
-        TestContext.Out?.WriteLine($"{made.town.groups.Count} cells, {made.town.wider.Count} wide, {made.town.homes.Count} homes, {whole} triangles whole, {points} points in all levels ({points * 24 / 1048576} MB), {made.triangles.Count / 3} far, {made.lamps.Count} lamps, {solids} solids, {made.highest:0.0} m high");
-        Assert.LessOrEqual(made.triangles.Count / 3, TownLight.FarMost);
+        TestContext.Out?.WriteLine($"{made.town.groups.Count} cells, {made.town.wider.Count} wide, {made.town.homes.Count} homes, {whole} triangles whole, {points} points in all levels ({points * 24 / 1048576} MB), {made.far.triangles.Length / 3} far, {made.lamps.Count} lamps, {solids} solids, {made.far.highest:0.0} m high");
+        Assert.LessOrEqual(made.far.triangles.Length / 3, TownLight.FarMost);
         Assert.IsNotNull(made.raft);
         Assert.That(made.lamps.Count, Is.InRange(20, 200));
+    }
+
+    [Test]
+    public void WhatIsSeenFromAfarIsReadFromItsFileAndIsTheSame()
+    {
+        var (folder, shipped) = (RockKept.Folder, RockKept.Shipped);
+        string at = Path.Combine(TestContext.CurrentContext.WorkDirectory, "near-far-" + System.Guid.NewGuid().ToString("N"));
+        try
+        {
+            (RockKept.Folder, RockKept.Shipped) = (at, null);
+            WorkKept.CodeFrom(() => "the tests");
+            Assert.IsNull(NearIsleFar.Kept());
+            made.far.Keep();
+            var read = NearIsleFar.Kept();
+            Assert.AreEqual((made.far.vertices, made.far.normals, made.far.colours, made.far.triangles, made.far.lamps, made.far.highest), (read.vertices, read.normals, read.colours, read.triangles, read.lamps, read.highest));
+            Assert.Less(new DirectoryInfo(at).GetFiles().Sum(f => f.Length), 300000);
+        }
+        finally
+        {
+            WorkKept.CodeFrom(null);
+            (RockKept.Folder, RockKept.Shipped) = (folder, shipped);
+            if (Directory.Exists(at)) Directory.Delete(at, true);
+        }
     }
 
     [Test]
@@ -67,7 +91,7 @@ public class NearIsleMadeTests
     {
         var summit = made.plan.site.At(NearVillageMade.Summit.x, NearVillageMade.Summit.y);
         float top = made.plan.Ground(summit);
-        Assert.Greater(made.highest, top + 30f);
+        Assert.Greater(made.far.highest, top + 30f);
         Assert.GreaterOrEqual(made.lamps.Count(l => l.at.y > top + 10f), 5, "the tern's own lamps");
         foreach (var i in new[] { 0, 1 }) Assert.That(made.PostAt(i).y, Is.InRange(-0.1f, 0.8f));
     }

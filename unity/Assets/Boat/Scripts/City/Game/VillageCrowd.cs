@@ -15,7 +15,7 @@ public sealed class VillageCrowd : System.IDisposable
         public Material look;
         public Texture2D frames, colours;
         public int wear;
-        public readonly Batch seen = new(), shadows = new();
+        public readonly Batch seen = new(), shadeless = new(), shadows = new();
     }
 
     sealed class Batch
@@ -125,6 +125,7 @@ public sealed class VillageCrowd : System.IDisposable
         foreach (var b in builds.Values)
         {
             b.seen.Clear();
+            b.shadeless.Clear();
             b.shadows.Clear();
         }
         foreach (var t in things.Values) t.at.Clear();
@@ -132,7 +133,11 @@ public sealed class VillageCrowd : System.IDisposable
         stools.Clear();
     }
 
-    public void Person(int i, LiveNow n, bool hat) => Put(i, n, hat, builds[people[i].row.model].seen);
+    public void Person(int i, LiveNow n, bool hat, bool shades = true)
+    {
+        var b = builds[people[i].row.model];
+        Put(i, n, hat, shades ? b.seen : b.shadeless);
+    }
 
     public void Shadow(int i, LiveNow n, bool hat) => Put(i, n, hat, builds[people[i].row.model].shadows);
 
@@ -209,6 +214,7 @@ public sealed class VillageCrowd : System.IDisposable
         foreach (var b in builds.Values)
         {
             Draw(b, b.seen, layer, ShadowCastingMode.On);
+            Draw(b, b.shadeless, layer, ShadowCastingMode.Off);
             Draw(b, b.shadows, layer, ShadowCastingMode.ShadowsOnly);
         }
         foreach (var t in things.Values)

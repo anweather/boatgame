@@ -34,6 +34,7 @@ public sealed partial class FloraStand
     readonly List<Patch> patches = new();
     readonly Material material;
     readonly Plane[] planes = new Plane[6];
+    readonly BoxesSeen looked = new();
     readonly HiddenBoxes hidden = new();
     public HillsSeen hills;
     Bounds extent;
@@ -129,21 +130,23 @@ public sealed partial class FloraStand
             stale = true;
         }
         float step = GameClock.Step;
+        bool low = Settings.LowDetail;
         foreach (var s in slots) s.shades = false;
-        hidden.Look(hills, patches.Count, i => (patches[i].bounds.min, patches[i].bounds.max));
+        for (int i = hidden.Known(hills, patches.Count); i < patches.Count; i++) hidden.Add(patches[i].bounds.min, patches[i].bounds.max);
+        ForestStand.Look(looked, planes, hidden, eye);
         for (int i = 0; i < patches.Count; i++)
         {
             var p = patches[i];
-            float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
-            bool inView = !hidden[i] && GeometryUtility.TestPlanesAABB(planes, p.bounds);
+            float away = looked.Away[i];
+            bool inView = !hidden[i] && looked.InPicture[i];
             float at = inView && seen[i] ? step : -1f;
-            if (away < PalmStand.ShadowReach && inView)
+            if (away < StandIns.To(PalmStand.ShadowReach, low) && inView)
                 for (int k = 0; k < slots.Length; k++) slots[k].shades |= p.slots[k].Count > 0;
             for (int t = 0; t < 2; t++)
             {
                 bool tree = t == 1;
-                float s = TreeLevels.Toward(shownBy[i][t], away < (tree ? TreeFarTo : ShrubFarTo), at);
-                float w = TreeLevels.Toward(wholeBy[i][t], away < (tree ? TreeWholeTo : ShrubWholeTo), at);
+                float s = TreeLevels.Toward(shownBy[i][t], away < (tree ? TreeFarTo : StandIns.To(ShrubFarTo, low)), at);
+                float w = TreeLevels.Toward(wholeBy[i][t], away < StandIns.To(tree ? TreeWholeTo : ShrubWholeTo, low), at);
                 if (s != shownBy[i][t] || w != wholeBy[i][t]) stale = true;
                 shownBy[i][t] = s;
                 wholeBy[i][t] = w;

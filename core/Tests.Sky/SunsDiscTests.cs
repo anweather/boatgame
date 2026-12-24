@@ -35,6 +35,15 @@ public class SunsDiscTests
     }
 
     [Test]
+    public void OnlyALightOneCanSeeThrowsAShade()
+    {
+        Assert.That(SunsDisc.Shades(SunsDisc.Through(Way(-43f), true)), Is.False, "a night with no moon");
+        Assert.That(SunsDisc.Shades(SunsDisc.Through(Way(-43f), false)), Is.False, "a night with no moon, every look off");
+        Assert.That(SunsDisc.Shades(SunsDisc.Through(Way(-0.5f), true)), Is.True, "half the disc is still up");
+        Assert.That(SunsDisc.Shades(new Vector3(0.62f, 0.74f, 1f) * 0.001f), Is.True, "a thin moon");
+    }
+
+    [Test]
     public void ASunWellUpIsAsItWas()
     {
         foreach (float up in new[] { 2f, 7f, 40f, 88f })

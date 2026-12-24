@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// A great city's lit windows in play (F53; the user, 2026-11-30: "Lamps and lit windows"): once its doors and rooms are made (CityIndoorsShown), every window part of its buildings (KitRecipe.windows) is one mesh of panes (Boat/City Windows, faded out from PanesFadeFrom to PanesGoneBy) and every building with one a point of light at its front window (Boat/Far Lights, fading in over the same distances), so a house's light reads from the street and from the sea alike; each building's light is its people's (CityWindows.Near: who is in, by its first doorway's state and its hearth, CityRoomsLit.Burning; a building with no doorway the far rule, CityWindows.Far), read again every StepEvery of the game clock, and the colours sent only when one changed; the hours and the colour are its city's night's (C111: CityScene.Night, its people's day's hours in its night look's window colour, the wisps lit in its wisp colour). -no-windows leaves the layer out, near and on the skyline (before and after). A house's glows (F55; the user, 2026-12-01: "Add side light", "Smoke-hole glow"; KitRecipe.glows) are drawn in the same mesh: a lit rib house's light through its kelp sides at CityWindows.SidesBright of its windows' at their foot, fading up them to SideTopShare of that (SideWeight), a kelp hut's at its smoke hole at HoleBright, by CityWindows.Glow (fainter while all sleep), and from each hut someone is awake in within WispsWithin a lit wisp of smoke rises from its smoke hole (one particle system for the city, the smoke's shader unlit, _Glow); CityLamps.NightShown off (-no-night-lights) leaves the glows and wisps out.
+// A great city's lit windows in play (F53; the user, 2026-11-30: "Lamps and lit windows"): once its doors and rooms are made (CityIndoorsShown), every window part of its buildings (KitRecipe.windows) is one mesh of panes (Boat/City Windows, faded out from PanesFadeFrom to PanesGoneBy) and every building with one a point of light at its front window (Boat/Far Lights, fading in over the same distances), so a house's light reads from the street and from the sea alike; each building's light is its people's (CityWindows.Near: who is in, by its first doorway's state and its hearth, CityRoomsLit.Burning; a building with no doorway the far rule, CityWindows.Far), read again every StepEvery of the game clock, a share of the buildings a frame (InTurns; all at once the first time, in a scripted run and when the hour has jumped), and the colours sent only when one changed, once a round; the hours and the colour are its city's night's (C111: CityScene.Night, its people's day's hours in its night look's window colour, the wisps lit in its wisp colour). -no-windows leaves the layer out, near and on the skyline (before and after). A house's glows (F55; the user, 2026-12-01: "Add side light", "Smoke-hole glow"; KitRecipe.glows) are drawn in the same mesh: a lit rib house's light through its kelp sides at CityWindows.SidesBright of its windows' at their foot, fading up them to SideTopShare of that (SideWeight), a kelp hut's at its smoke hole at HoleBright, by CityWindows.Glow (fainter while all sleep), and from each hut someone is awake in within WispsWithin a lit wisp of smoke rises from its smoke hole (one particle system for the city, the smoke's shader unlit, _Glow); CityLamps.NightShown off (-no-night-lights) leaves the glows and wisps out.
 public class CityWindowsShown : MonoBehaviour
 {
     public const string OffFlag = "-no-windows";
@@ -279,17 +279,42 @@ public class CityWindowsShown : MonoBehaviour
         if (panes == null) return;
         var cam = Camera.main;
         if (cam != null) Wisp(transform.InverseTransformPoint(cam.transform.position), GameClock.Step);
-        if (!GameClock.Reached(nextStep)) return;
-        nextStep = GameClock.Next(StepEvery);
-        float hour = CityFaces.Hour;
         var made = indoors != null ? indoors.Indoors : null;
         if (made == null) return;
-        var face = CityFaces.People as CityPeopleFace;
-        int day = face != null ? face.DayNow : 0;
-        bool shown = CityLamps.NightShown, changed = false;
-        int on = 0, glowing = 0;
-        foreach (var l in lit)
+        if (!turns.Going)
         {
+            if (!GameClock.Reached(nextStep)) return;
+            nextStep = GameClock.Next(StepEvery);
+            turns.Begin();
+            float was = hour;
+            hour = CityFaces.Hour;
+            whole = GameClock.Scripted || !Application.isPlaying || float.IsNaN(was) || Mathf.Abs(Mathf.DeltaAngle(was * 15f, hour * 15f)) > HourJumps * 15f;
+            day = (CityFaces.People as CityPeopleFace)?.DayNow ?? 0;
+            (changed, on, glowing) = (false, 0, 0);
+        }
+        var (from, to) = turns.Share(lit.Count, GameClock.Step, whole ? 0f : StepEvery);
+        Ask(made, from, to);
+        if (turns.Going) return;
+        LitNow = on;
+        GlowingNow = glowing;
+        if (!changed) return;
+        panes.SetColors(paneColours);
+        points.SetColors(pointColours);
+    }
+
+    public const float HourJumps = 0.1f;
+
+    readonly InTurns turns = new();
+    float hour = float.NaN;
+    int day, on, glowing;
+    bool whole, changed;
+
+    void Ask(CityIndoors made, int from, int to)
+    {
+        bool shown = CityLamps.NightShown;
+        for (int k = from; k < to; k++)
+        {
+            var l = lit[k];
             float now, glow;
             l.smoking = false;
             if (l.doorway < 0) now = glow = CityWindows.Far(night, l.seed, hour);
@@ -313,11 +338,6 @@ public class CityWindowsShown : MonoBehaviour
             Paint(paneColours, l.holeFrom, l.holeTo, glow * CityWindows.HoleBright);
             Paint(pointColours, l.point, l.point + 4, l.windows ? now : glow * CityWindows.HoleBright);
         }
-        LitNow = on;
-        GlowingNow = glowing;
-        if (!changed) return;
-        panes.SetColors(paneColours);
-        points.SetColors(pointColours);
     }
 
     public static float SideWeight(float high, KitGlow glow) => glow == null ? 0f : Mathf.Lerp(1f, SideTopShare, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(glow.low, glow.top, high)));

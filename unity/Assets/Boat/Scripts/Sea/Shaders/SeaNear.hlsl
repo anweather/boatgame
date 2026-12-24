@@ -29,18 +29,24 @@ float2 Wake(float2 xz, out float foam)
 
 static const float MetWithin = 0.25;
 
+float2 MirroredAt(float4 clip, bool flip)
+{
+    float2 at = clip.xy / clip.w * 0.5 + 0.5;
+    return flip ? float2(at.x, 1.0 - at.y) : at;
+}
+
 half4 Mirrored(float3 from, float3 ray, float2 pixel, float2 screen)
 {
-    float2 own = ComputeNormalizedDeviceCoordinates(from, GetWorldToHClipMatrix());
+    float4 clip = mul(GetWorldToHClipMatrix(), float4(from, 1.0)), clipOn = mul(GetWorldToHClipMatrix(), float4(ray, 0.0));
+    float deep = mul(GetWorldToViewMatrix(), float4(from, 1.0)).z, deepOn = mul((float3x3)GetWorldToViewMatrix(), ray).z;
+    float2 own = MirroredAt(clip, false);
     bool flip = abs(own.y - screen.y) > abs(1.0 - own.y - screen.y);
     float t = 0.3 * (0.8 + 0.4 * InterleavedGradientNoise(pixel, 0)), before = 0.0;
     bool found = false;
     for (int i = 0; i < 20; i++)
     {
-        float3 q = from + ray * t;
-        float eye = LinearEyeDepth(q, GetWorldToViewMatrix());
-        float2 uv = ComputeNormalizedDeviceCoordinates(q, GetWorldToHClipMatrix());
-        if (flip) uv.y = 1.0 - uv.y;
+        float eye = abs(deep + t * deepOn);
+        float2 uv = MirroredAt(clip + t * clipOn, flip);
         if (eye < 0.05 || any(uv < 0.0) || any(uv > 1.0)) break;
         float solid = LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r, _ZBufferParams);
         if (solid < eye - 0.05)
@@ -56,16 +62,13 @@ half4 Mirrored(float3 from, float3 ray, float2 pixel, float2 screen)
     for (int j = 0; j < 4; j++)
     {
         float mid = 0.5 * (near + far);
-        float3 q = from + ray * mid;
-        float2 uv = ComputeNormalizedDeviceCoordinates(q, GetWorldToHClipMatrix());
-        if (flip) uv.y = 1.0 - uv.y;
+        float2 uv = MirroredAt(clip + mid * clipOn, flip);
         float solid = LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r, _ZBufferParams);
-        if (solid < LinearEyeDepth(q, GetWorldToViewMatrix())) far = mid;
+        if (solid < abs(deep + mid * deepOn)) far = mid;
         else near = mid;
     }
     float3 end = from + ray * far;
-    float2 at = ComputeNormalizedDeviceCoordinates(end, GetWorldToHClipMatrix());
-    if (flip) at.y = 1.0 - at.y;
+    float2 at = MirroredAt(clip + far * clipOn, flip);
     float2 edge = min(at, 1.0 - at);
     float past = LinearEyeDepth(end, GetWorldToViewMatrix()) - LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, at, 0).r, _ZBufferParams);
     float met = 1.0 - smoothstep(MetWithin, MetWithin * 3.0, past / (1.0 + 0.1 * far));

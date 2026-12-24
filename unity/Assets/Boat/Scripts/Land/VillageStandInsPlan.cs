@@ -39,10 +39,10 @@ public static class VillageStandInsPlan
         }
     }
 
-    public static void Levels(float size, float fov, float bias, out float wholeTo, out float plainTo, out float blockTo)
+    public static void Levels(float size, float fov, float bias, bool low, out float wholeTo, out float plainTo, out float blockTo)
     {
-        wholeTo = VillageLevels.Share(size, VillageLevels.WholeTo, fov, bias);
-        plainTo = Mathf.Min(VillageLevels.Share(size, VillageLevels.PlainTo, fov, bias), wholeTo * VillageLevels.Below);
+        wholeTo = VillageLevels.Share(size, StandIns.To(VillageLevels.WholeTo, low), fov, bias);
+        plainTo = Mathf.Min(VillageLevels.Share(size, StandIns.To(VillageLevels.PlainTo, low), fov, bias), wholeTo * VillageLevels.Below);
         blockTo = Mathf.Min(VillageLevels.Share(size, VillageLevels.BlockTo, fov, bias), plainTo * VillageLevels.Below);
     }
 }

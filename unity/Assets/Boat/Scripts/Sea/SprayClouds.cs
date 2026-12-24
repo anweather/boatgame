@@ -113,11 +113,12 @@ public class SprayClouds : MonoBehaviour, ISprayDrawn
     {
         thrown.cloudsFrom = cloudsFrom;
         thrown.cloudsAll = cloudsAll;
-        thrown.crestsLooked = crestsLooked;
+        bool low = Settings.LowDetail;
+        thrown.crestsLooked = low ? crestsLooked / 2 : crestsLooked;
         thrown.reach = reach;
         thrown.breaksAtLeast = breaksAtLeast;
-        thrown.cliffReach = cliffReach;
-        thrown.feetWatched = feetWatched;
+        thrown.cliffReach = StandIns.To(cliffReach, low);
+        thrown.feetWatched = low ? feetWatched / 4 : feetWatched;
         thrown.plumeFrom = plumeFrom;
         thrown.plumeSea = plumeSea;
     }

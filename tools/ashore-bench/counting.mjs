@@ -1,4 +1,7 @@
 // What a shader really does at a pixel (#1647, 371): each block of a compiled fragment shader made to add up its own sums and texture reads as it is run, so a branch not taken costs nothing and one taken at half the pixels costs half; the picture is then the counts. The sums are scalar ones, a vector's counted by its width.
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 const Wide = /^\s*%(\w+) = OpTypeVector %(\w+) (\d)/;
 const Free = /Op(Label|Phi|Variable|Load|Store|AccessChain|Composite\w+|VectorShuffle|CopyObject|SelectionMerge|LoopMerge|Branch\w*|Switch|Return\w*|Unreachable|Kill|Undef|SampledImage|Image|DemoteToHelperInvocation|Function\w*|Bitcast)$/;
 const Dear = { Sin: 4, Cos: 4, Pow: 3, Atan2: 8, Acos: 6, Asin: 6, FMix: 2, SmoothStep: 6, Normalize: 3, Length: 2, Distance: 3, Cross: 3, Reflect: 4 };
@@ -72,7 +75,16 @@ export function counting(text) {
   return [...lines.slice(0, from), ...declared, ...out].join('\n');
 }
 
+export function countedShader(run, t, folder, name) {
+  const plain = join(folder, `${name}-counted.txt`);
+  writeFileSync(plain, counting(run('spirv-dis', ['--raw-id', join(folder, `${name}.frag.spv`)], t.env)));
+  run('spirv-as', ['--target-env', 'vulkan1.0', plain, '-o', join(folder, `${name}-counted.frag.spv`)], t.env);
+}
+
+const Fewest = 16;
+
 export function saidOf(px, width, group = 1) {
+  const isCount = (at) => px[at + 3] === 1 && px[at + 2] === 0 && px[at] >= Fewest;
   const sums = [], reads = [];
   const height = px.length / 4 / width;
   for (let y = 0; y + group <= height; y += group)
@@ -81,6 +93,7 @@ export function saidOf(px, width, group = 1) {
       for (let j = 0; j < group; j++)
         for (let i = 0; i < group; i++) {
           const at = ((y + j) * width + x + i) * 4;
+          if (!isCount(at)) continue;
           s = Math.max(s, px[at]);
           r = Math.max(r, px[at + 1]);
         }

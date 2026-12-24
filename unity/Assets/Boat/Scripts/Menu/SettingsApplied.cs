@@ -18,7 +18,7 @@ public static class SettingsApplied
 
     public static int SamplesDrawn => GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp ? urp.msaaSampleCount : 1;
 
-    static bool WeakCard => CloudsChoice.LightOn(SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
+    public static bool WeakCard => CloudsChoice.LightOn(SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
 
     public static int Rung => PictureRungs.Standing(Settings.Smoothing, Settings.PictureSize, Settings.Detail, Settings.DetailGiven, WeakCard, Settings.PictureRung, Settings.PictureKeptFor, SystemInfo.graphicsDeviceName);
 
@@ -72,7 +72,7 @@ public static class SettingsApplied
                     back.msaaSampleCount = editorSamples;
                     back.upscalingFilter = editorFilter;
                     PictureDrawn.Share = editorScale;
-                    ShadeByDetail.Apply(back, false);
+                    ShadeByDetail.Apply(back, ShadeDrawn.Whole);
                 }
             };
         }
@@ -82,7 +82,7 @@ public static class SettingsApplied
         CloudsLight.Choose(Settings.Detail, Settings.DetailGiven, Settings.CloudsKeptLight, SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
         string clouds = $"CLOUDS {(CloudsLight.On ? "light" : "full")}: detail {Settings.Detail}{(Settings.DetailGiven ? " as given" : "")}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsMemorySize} MB";
         if (clouds != cloudsSaid) Debug.Log(cloudsSaid = clouds);
-        if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset drawnBy) ShadeByDetail.Apply(drawnBy, Settings.Detail <= 0);
+        if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset drawnBy) ShadeByDetail.Apply(drawnBy, ShadeByDetail.Asked);
         if (Settings.Detail == 0) Shader.EnableKeyword(RockWithoutMiddle);
         else Shader.DisableKeyword(RockWithoutMiddle);
         GrassShells.Few = GrassPlan.FewAt(Settings.Detail);

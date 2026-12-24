@@ -143,7 +143,7 @@ public sealed class TownSound : MonoBehaviour
     {
         string path = Folder + System.IO.Path.GetFileNameWithoutExtension(clip.file);
         var whole = Resources.Load<AudioClip>(path);
-        if (whole == null || whole.channels != 1 || !whole.LoadAudioData())
+        if (whole == null || whole.channels != 1 || !RecordedSounds.Unpacked(whole))
         {
             Debug.LogWarning($"TownSound: no mono clip {path}; the town is silent");
             return false;

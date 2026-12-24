@@ -309,6 +309,34 @@ public class VillageWeatherTests
     }
 
     [Test]
+    public void WhichPartsTheWeatherChangesIsReadFromItsFile()
+    {
+        var island = IslandPlan.Home(1);
+        var plan = HomeVillageLaid.PlanOf(island);
+        var (folder, shipped) = (RockKept.Folder, RockKept.Shipped);
+        string at = Path.Combine(TestContext.CurrentContext.WorkDirectory, "parts-kept-" + System.Guid.NewGuid().ToString("N"));
+        try
+        {
+            (RockKept.Folder, RockKept.Shipped) = (at, null);
+            WorkKept.CodeFrom(() => "the tests");
+            HomeVillageMade.Hand(() => plan, null);
+            var made = HomeVillageParts.Kept(plan, island);
+            Assert.AreEqual(1, Directory.GetFiles(at).Length);
+            var read = HomeVillageParts.Kept(plan, island);
+            Assert.AreNotSame(made, read);
+            CollectionAssert.AreEquivalent(made.changes, read.changes);
+            CollectionAssert.AreEquivalent(made.showers, read.showers);
+            CollectionAssert.AreEquivalent(new HomeVillageParts(plan, true).changes, read.changes);
+        }
+        finally
+        {
+            WorkKept.CodeFrom(null);
+            (RockKept.Folder, RockKept.Shipped) = (folder, shipped);
+            if (Directory.Exists(at)) Directory.Delete(at, true);
+        }
+    }
+
+    [Test]
     public void ShapesBegunForAnotherWorldAreNotTaken()
     {
         var plan = HomeVillageLaid.PlanOf(IslandPlan.Home(1));

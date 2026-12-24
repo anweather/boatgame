@@ -19,6 +19,7 @@ public sealed partial class PlantStand
     readonly Material material;
     readonly List<Matrix4x4>[] near = new List<Matrix4x4>[Kinds];
     readonly Plane[] planes = new Plane[6];
+    readonly BoxesSeen looked = new();
     readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Kinds];
     readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Kinds];
     readonly bool[] fades = new bool[Kinds];
@@ -115,17 +116,19 @@ public sealed partial class PlantStand
             stale = true;
         }
         float step = GameClock.Step;
+        bool less = Settings.LowDetail;
         System.Array.Clear(shades, 0, Kinds);
-        hidden.Look(hills, patches.Count, i => (patches[i].bounds.min, patches[i].bounds.max));
+        for (int i = hidden.Known(hills, patches.Count); i < patches.Count; i++) hidden.Add(patches[i].bounds.min, patches[i].bounds.max);
+        ForestStand.Look(looked, planes, hidden, eye);
         for (int i = 0; i < patches.Count; i++)
         {
             var p = patches[i];
-            float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
-            bool inView = !hidden[i] && GeometryUtility.TestPlanesAABB(planes, p.bounds);
-            if (away < PalmStand.ShadowReach && inView)
+            float away = looked.Away[i];
+            bool inView = !hidden[i] && looked.InPicture[i];
+            if (away < StandIns.To(PalmStand.ShadowReach, less) && inView)
                 for (int k = 0; k < Kinds; k++) shades[k] |= p.kinds[k].Count > 0;
             float at = inView && seen[i] ? step : -1f;
-            float l = TreeLevels.Toward(low[i], away < Low, at), h = TreeLevels.Toward(high[i], away < High, at);
+            float l = TreeLevels.Toward(low[i], away < StandIns.To(Low, less), at), h = TreeLevels.Toward(high[i], away < StandIns.To(High, less), at);
             if (inView != seen[i] || l != low[i] || h != high[i]) stale = true;
             seen[i] = inView;
             low[i] = l;

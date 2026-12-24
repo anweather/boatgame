@@ -26,6 +26,8 @@ public sealed class CoconutsLying : MonoBehaviour
     int onTheCay;
     long island, cay;
     float nextLook;
+    GameObject like;
+    readonly ThinShades shades = new();
 
     public static void Begin(int seed)
     {
@@ -64,14 +66,18 @@ public sealed class CoconutsLying : MonoBehaviour
             if (shown && nut.drawn == null) Draw(nut);
             if (nut.drawn != null && nut.drawn.activeSelf != shown) nut.drawn.SetActive(shown);
         }
+        shades.Look(eye);
     }
 
     void Draw(Nut nut)
     {
-        nut.drawn = new GameObject("Coconut lying");
+        bool first = like == null;
+        nut.drawn = first ? new GameObject("Coconut lying") : Instantiate(like);
+        nut.drawn.name = "Coconut lying";
         nut.drawn.transform.SetParent(transform, false);
         nut.drawn.transform.SetPositionAndRotation(nut.at + Vector3.up * (CarriedParts.NutSize * 0.38f), Quaternion.Euler(25f, nut.Index * 77f, nut.Index * 31f));
-        PartsDrawn.Draw(nut.drawn.transform, "Nut", CarriedParts.Coconut(CarriedParts.NutSize), BuildingKit.Of(KitLook.Log));
+        if (first) PartsDrawn.Draw((like = nut.drawn).transform, "Nut", CarriedParts.Coconut(CarriedParts.NutSize), BuildingKit.Of(KitLook.Log));
+        shades.Take(nut.drawn.GetComponentsInChildren<Renderer>(true));
     }
 
     public static bool Looked(Transform eye, float reach, out Nut nut, out Vector3 at)

@@ -130,6 +130,7 @@ public sealed partial class PalmStand
     readonly int[] shapeOf;
     readonly bool[] shading, felled;
     readonly Plane[] planes = new Plane[6];
+    readonly BoxesSeen looked = new();
     bool[] seen, framed;
     int[] sides;
     readonly bool[] fades;
@@ -208,23 +209,25 @@ public sealed partial class PalmStand
         GeometryUtility.CalculateFrustumPlanes(cam, planes);
         var eye = cam.transform.position;
         float step = GameClock.Step;
-        hidden.Look(hills, patches.Count, i => (patches[i].bounds.min, patches[i].bounds.max));
+        bool low = Settings.LowDetail;
+        for (int i = hidden.Known(hills, patches.Count); i < patches.Count; i++) hidden.Add(patches[i].bounds.min, patches[i].bounds.max);
+        ForestStand.Look(looked, planes, hidden, eye);
         for (int i = 0; i < patches.Count; i++)
         {
             var p = patches[i];
-            float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
-            bool inPicture = !hidden[i] && GeometryUtility.TestPlanesAABB(planes, p.bounds), inView = away <= ShadeNear || inPicture;
+            float away = looked.Away[i];
+            bool inPicture = !hidden[i] && looked.InPicture[i], inView = away <= StandIns.To(ShadeNear, low) || inPicture;
             if (inPicture != framed[i]) stale = true;
             framed[i] = inPicture;
             if (inView != seen[i]) stale = true;
             float at = inView && seen[i] ? step : -1f;
-            int side = Side(away, Farthest(eye, p.bounds));
+            int side = Side(StandIns.Seen(away, low), StandIns.Seen(Farthest(eye, p.bounds), low));
             if (inView == seen[i] && side >= 0 && side == sides[i]) continue;
             seen[i] = inView;
             bool settled = side >= 0;
             foreach (int palm in p.palms)
             {
-                float off = Vector3.Distance(eye, middles[palm]);
+                float off = StandIns.Seen(Vector3.Distance(eye, middles[palm]), low);
                 bool near = off < TreeLevels.PalmWholeTo, far = off > TreeLevels.PalmPlainTo;
                 float w = TreeLevels.Toward(whole[palm], near, at);
                 float d = TreeLevels.Toward(distant[palm], far, at);

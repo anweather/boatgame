@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Compiles and builds the player for this machine from the open Editor (Boat > Build Windows on the PC, Boat > Build Mac on the Mac), prints the result, and stamps a build that worked with the commit and version it was made from (build-stamp.json, which release.mjs checks). A Windows build gets licences.txt beside Boat.exe (lib/licences.mjs) and loses the voices' library for ARM chips, which it cannot run (lib/leftout.mjs). It waits as long as Unity's log says a shader is still being compiled (lib/building.mjs).
 import { writeFileSync } from 'node:fs';
-import path from 'node:path';
 import * as editor from '../lib/editor.mjs';
 import { claim, clearRunInfo } from '../lib/driver.mjs';
 import { here, root } from '../lib/machine.mjs';
@@ -12,6 +11,10 @@ import { buildLooks, buildMark, buildSaid, buildWorked } from '../lib/tour.mjs';
 import { onExit } from '../lib/steps.mjs';
 import { builtOrQuiet, logSince, logSize } from '../lib/building.mjs';
 import { alive } from '../lib/reopen.mjs';
+import { bareTheBuild } from '../lib/pdb-paths.mjs';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { lacking, shadersForMany } from '../lib/many-in-one-draw.mjs';
 
 const usage = `node tools/make/build.mjs [--single-looks] [--development]     (here: ${here.menu}, into ${here.folder})
     --single-looks: with the shaders that draw one new look of the sky or the sea without the others (-cloud-fluff alone) at its own cost; a build without them draws every mix of them too, by the shader that holds them all
@@ -51,6 +54,17 @@ try {
   if (looks) console.log(looks);
   console.log(done ? done.slice(0, 200) : `no "${here.name} build" line in the console since this build began: the build did not finish`);
   if (!buildWorked(done)) process.exit(1);
+  const refused = [...new Set([...logSince(log, from).matchAll(/Shader error in '([^']+)': (.*)/g)].map((m) => `${m[1]}: ${m[2]}`))];
+  if (refused.length) {
+    for (const r of refused.slice(0, 8)) console.log(`shader error: ${r.slice(0, 240)}`);
+    console.log(`NOT built: ${refused.length} shader error${refused.length === 1 ? '' : 's'}, and what it draws would be missing (above)`);
+    process.exit(1);
+  }
+  const forms = path.join(root, 'unity', 'Builds', `shader-forms-${here.name.toLowerCase()}.txt`), unseen = existsSync(forms) ? lacking(readFileSync(forms, 'utf8'), shadersForMany(root)) : null;
+  if (unseen?.length) {
+    console.log(`the build cannot draw what ${unseen.join(' and ')} draw${unseen.length === 1 ? 's' : ''} many at once, and it would not be there: tools/lib/many-in-one-draw.mjs`);
+    process.exit(1);
+  }
   if (process.platform === 'win32') {
     console.log(leaveOutArm(here.folder));
     writeFileSync(path.join(here.folder, licencesName), licencesText(root));
@@ -58,6 +72,7 @@ try {
     console.log(unsaid.length ? `${licencesName} is NOT whole, and no release can ship this build:\n  ${unsaid.join('\n  ')}` : `${licencesName}: everything in the build is named`);
   }
   writeStamp(here.folder, stamp);
+  if (process.platform === 'win32') console.log(`the place they were made at taken out of ${bareTheBuild(here.folder)} of the game's compiled files`);
   console.log(`stamped: the build is of ${stamp.commit.slice(0, 9)}, version ${stamp.version}${stamp.dirty ? ', with uncommitted changes (no release can ship it)' : ''}, the new looks ${stamp.looks}${development ? ', a development build (no release can ship it)' : ''}`);
   process.exit(0);
 } catch (e) { editor.fail(e); }

@@ -101,6 +101,7 @@ public sealed partial class Writer
                 case ("Sort", 1) when Numbered(of): return $"$sorts({Said(0)}, $less)";
                 case ("Sort", 2) when Asks(1): return $"$sorts({Said(0)}, {Said(1)})";
                 case ("Sort", 2) when Numbered(of) && m.Parameters[1].Type is IArrayTypeSymbol: return $"$sorts({Said(0)}, $less, {Said(1)})";
+                case ("Sort", 3) when Kind(of) is SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_Int32 && Kind(m.Parameters[1].Type) == SpecialType.System_Int32: return $"$sorts({Said(0)}, $less, null, {Said(1)}, {Said(2)})";
                 case ("Sort", 4) when Numbered(of) && m.Parameters[1].Type is IArrayTypeSymbol: return $"$sorts({Said(0)}, $less, {Said(1)}, {Said(2)}, {Said(3)})";
             }
         else

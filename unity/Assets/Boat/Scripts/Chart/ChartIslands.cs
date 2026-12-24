@@ -80,8 +80,8 @@ public static class ChartIslands
             y0 = Mathf.Max(0, Mathf.FloorToInt(py - half));
             wide = Mathf.Min(cv.w - 1, Mathf.CeilToInt(px + half)) - x0 + 1;
             high = Mathf.Min(cv.h - 1, Mathf.CeilToInt(py + half)) - y0 + 1;
-            heights = new float[wide * high];
-            levels = new float[wide * high];
+            heights = ChartRoom.AtLeast(ref cv.room.heights, wide * high);
+            levels = ChartRoom.AtLeast(ref cv.room.levels, wide * high);
         }
 
         public void Measure(ChartedIsland island, IslandPlan plan, ChartLook look, float px, float py, float mpp, float grow)

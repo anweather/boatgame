@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readMap, moduleOf, boat } from './rules/modules.mjs';
+import { gitReader } from '../lib/git-texts.mjs';
 
 export const KeptFile = 'tools/work/core-share.txt';
 export const ProjectFile = 'core/World/World.csproj';
@@ -80,10 +81,11 @@ export function shareFindings(rows, kept) {
   return { errors, notes };
 }
 
-export function measure(root, { staged = false } = {}) {
+export function measure(root, { staged = false, reader = gitReader(root) } = {}) {
   const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
-  const read = (p) => (staged ? git('show', ':' + p) : readFileSync(join(root, p), 'utf8'));
+  const read = (p) => (staged ? reader.text(':' + p) : readFileSync(join(root, p), 'utf8'));
   const paths = (staged ? git('ls-files') : git('ls-files', '--cached', '--others', '--exclude-standard')).split('\n').filter(counted);
+  if (staged) reader.ahead(paths.map((p) => ':' + p));
   const files = new Map();
   for (const p of paths) { try { files.set(p, read(p)); } catch { } }
   const map = readMap(readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'));

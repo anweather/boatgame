@@ -46,14 +46,16 @@ Shader "Boat/Sky"
                 if (!RaysInIt || rays >= 0.999) return 1.0;
                 float3 across = normalize(cross(d, float3(0.0, 1.0, 0.0)) + float3(1e-5, 0.0, 0.0));
                 float3 along = cross(across, d);
+                float3x3 view = float3x3(_CloudViewRight, _CloudViewUp, _CloudViewForward);
+                float3 straight = mul(view, d), sideways = mul(view, across), upwards = mul(view, along), lifted = float3(_CloudViewRight.y, _CloudViewUp.y, _CloudViewForward.y);
+                float2 half_ = 0.5 / _CloudViewTan;
                 float sum = 0.0;
                 [unroll] for (int k = 0; k < 12; k++)
                 {
-                    float a = k * (PI / 6.0);
-                    float3 n = normalize(d + RaysAround * (k % 2 == 0 ? 1.0 : 2.0) * (cos(a) * across + sin(a) * along));
-                    n = normalize(float3(n.x, max(n.y, 0.01), n.z));
-                    bool inside;
-                    float2 uv = saturate(ViewUV(n, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside));
+                    float a = k * (PI / 6.0), away = RaysAround * (k % 2 == 0 ? 1.0 : 2.0), size = sqrt(1.0 + away * away);
+                    float2 off = away * float2(cos(a), sin(a));
+                    float3 n = straight + off.x * sideways + off.y * upwards + max(0.01 * size - d.y - off.y * along.y, 0.0) * lifted;
+                    float2 uv = saturate(n.xy / max(n.z, 1e-4 * size) * half_ + 0.5);
                     sum += SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r;
                 }
                 return min(1.0, rays * 12.0 / max(sum, 1e-4));
@@ -106,16 +108,20 @@ Shader "Boat/Sky"
                 return StarsHeld ? MoonSpread * _Night.w : 0.0;
             }
 
+#ifdef STARS_MANY
+            static float DotWide = 0.0;
+#endif
+
             float3 Stars(float3 d)
             {
                 float3 s = ToStars(d);
 #ifdef STARS_MANY
-                return ManyStars(s, d.y, max(length(ddx(d)), length(ddy(d)))) + MilkyWay(s, dot(s, WayAxis)) * (StarThroughAir(d.y).g * exp(-WayPutOut * _StarLook.x));
+                return ManyStars(s, d.y, DotWide) + MilkyWay(s, dot(s, WayAxis)) * (StarThroughAir(d.y).g * exp(-WayPutOut * _StarLook.x));
 #else
                 float2 uv;
                 float face;
                 StarFace(s, uv, face);
-                float size = max(StarSmallest, length(fwidth(d)) * 1.2);
+                float size = max(StarSmallest, SkyPixelSpread * 1.2);
                 float held = StarHeld(size);
                 float3 col = (StarSheet(uv, face, StarCellsCoarse, StarShareCoarse, 3.0, size * StarCoarseLarger) + StarSheet(uv, face, StarCellsFine, StarShareFine, 0.7, size)) * held;
                 float band = dot(s, WayAxis);
@@ -162,7 +168,7 @@ Shader "Boat/Sky"
 #ifdef STARS_MANY
                 float open = bodiesShown * (1.0 - bodies);
                 [branch] if (_Night.x > 0.001) col = SilverSky(d, normalize(_SunDirection), col + NightGlowAt(d)) + SilverStars(d, Stars(d), clear) * (open * _Night.y * _Night.x);
-                [branch] if (_EveningStar.w > 0.0) col += EveningStarSeen(d, max(length(ddx(d)), length(ddy(d)))) * open;
+                [branch] if (_EveningStar.w > 0.0) col += EveningStarSeen(d, DotWide) * open;
 #else
                 if (_Night.x > 0.001) col = SilverSky(d, normalize(_SunDirection), col + NightGlowAt(d)) + (SilverStars(d, Stars(d), clear) * _Night.y + MoonGives()) * bodiesShown
                     * saturate(d.y * 6.0 + 0.1) * (1.0 - bodies) * _Night.x;
@@ -190,22 +196,30 @@ Shader "Boat/Sky"
             {
                 float3 d = normalize(i.direction);
                 SkyPixelSpread = length(fwidth(d));
-                half3 haze = HazeToward(d);
+#ifdef STARS_MANY
+                DotWide = max(length(ddx(d)), length(ddy(d)));
+#endif
+                bool under = UnderTheHorizon(d);
+                half3 haze = 0.0;
+                [branch] if (under || _StormMurk > 0.0 || _FogLook.z > 0.0 || _FogDrifts * _AirAloft.x > 0.0) haze = HazeToward(d);
                 [branch] if (_MoonSilver > 0.0 && !CloudsFromPass) haze = lerp(haze, (half3)(_HorizonColor * (dot(haze, Lum) / max(dot(_HorizonColor, Lum), 1e-6))), (half)_MoonSilver);
-                if (UnderTheHorizon(d)) return half4(haze, 1.0);
+                if (under) return half4(haze, 1.0);
                 float3 sun = normalize(_SunDirection);
                 [branch] if (_FogDrifts * _FogLook.x > 0.0) haze = (half3)(haze * lerp(1.0, FogLit(d, sun) / FogLit(normalize(float3(d.x, 0.0, d.z)), sun),
                     smoothstep(FogOneWithTheLine, FogItsOwnFrom, d.y)));
                 SkyAir a = SkyAirAt(d, sun, _SunDisc);
                 float4 c;
                 float bands = 1.0;
-                [branch] if (CloudsFromPass)
+                if (CloudsFromPass)
                 {
                     bool inside;
                     float2 uv = saturate(ViewUV(d, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside));
                     Silver = _MoonSilver;
                     c = SAMPLE_TEXTURE2D_LOD(_CloudsTex, sampler_CloudsTex, uv, 0);
-                    bands = RaysAgainstAround(d, SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r);
+                    if (RaysInIt)
+                    {
+                        [branch] if (max(c.a, a.breaks) > 0.0) bands = RaysAgainstAround(d, SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r);
+                    }
                     c.a *= bands;
                 }
                 else
@@ -213,7 +227,11 @@ Shader "Boat/Sky"
                     float jitter = frac(sin(dot(i.positionCS.xy, float2(12.9898, 78.233))) * 43758.5453);
                     c = CloudsAndRain(d, sun, i.positionCS.xy, jitter, a.air, a.deck, a.breaks);
                 }
-                half3 seen = SkySeen(a, d, sun, Night(d, a.air, 1.0, c.a), c, bands, haze, RainCurtains(d));
+                float3 night = 0.0;
+                float curtains = 1.0;
+                [branch] if (c.a > 0.0) night = Night(d, a.air, 1.0, c.a);
+                [branch] if (a.near > 0.0) curtains = RainCurtains(d);
+                half3 seen = SkySeen(a, d, sun, night, c, bands, haze, curtains);
                 [branch] if (_FogDrifts * _AirAloft.x > 0.0) seen = lerp(haze, seen, SkyThroughFog(d.y));
                 return half4(seen, 1.0);
             }

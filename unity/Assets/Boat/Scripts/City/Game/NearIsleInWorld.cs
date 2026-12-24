@@ -6,7 +6,7 @@ using UnityEngine;
 // The near isle in the sailing world (#1571, D61), behind -near-isle, off: handed to the islands' plan as the game loads, as the valley isle is (its shape and no more), so the sea, the far view, the chart and the raising have it with every other island. Every LookEvery it looks how near the isle is: within the far lights' reach its village is made on a worker (NearIsleMade), its sign and lamps stood beside the isle's far shape (FarShapes.Beside); while the isle is raised the village is drawn on it (NearVillageShown), as shown or hidden as its isle; past the isle's reach the village is let go, and past LetGoPast its far shape too. On the machine that decides, its people are there without it while somebody of the crew is by the isle and this player is not (Unseen), so that a raised hand is answered, and its plan is there for its board and its stall (Laid). With the switch off none of this is begun.
 public sealed class NearIsleInWorld : MonoBehaviour
 {
-    public const float LookEvery = 0.5f, LetGoPast = NearIsleMade.From + 2000f, LampsComeOn = 0.3f;
+    public const float LookEvery = 0.5f, LetGoPast = NearIsleMade.From + 2000f, WholeWithin = 3500f, WholeLetGoPast = 5000f, LampsComeOn = 0.3f;
 
     public static NearIsleInWorld Instance { get; private set; }
 
@@ -14,6 +14,9 @@ public sealed class NearIsleInWorld : MonoBehaviour
 
     public NearVillageShown Village { get; private set; }
 
+    NearIsleFar far;
+    Task<NearIsleFar> reading;
+    bool lookedFor;
     NearIsleMade made;
     Task<NearIsleMade> making;
     double makingFrom;
@@ -89,19 +92,20 @@ public sealed class NearIsleInWorld : MonoBehaviour
         {
             if (beside) FarShapes.NotBeside(besideAt);
             beside = false;
-            if (Village == null) made = null;
         }
-        else if (away < NearIsleMade.From + IslandPlan.NearIsleHalf && made == null && making == null)
+        else if (away < NearIsleMade.From + IslandPlan.NearIsleHalf && !lookedFor)
+        {
+            lookedFor = true;
+            reading = LowWork.OutOfSight(NearIsleFar.Kept);
+        }
+        if (Village == null && away > WholeLetGoPast + IslandPlan.NearIsleHalf) made = null;
+        bool coming = away < WholeWithin + IslandPlan.NearIsleHalf, none = lookedFor && reading == null && far == null;
+        if ((coming || none) && made == null && making == null)
         {
             makingFrom = GameClock.WorkerSeconds;
-            making = LowWork.OutOfSight(() =>
-            {
-                var m = new NearIsleMade(laid);
-                m.Solids();
-                return m;
-            });
+            making = LowWork.OutOfSight(Whole);
         }
-        if (made != null && away <= LetGoPast && !FarShapes.HasBeside(centre)) StandBeside(centre);
+        if (far != null && away <= LetGoPast && !FarShapes.HasBeside(centre)) StandBeside(centre);
         if (Village != null)
         {
             if (!StillRaised(isles)) LetGo();
@@ -116,8 +120,22 @@ public sealed class NearIsleInWorld : MonoBehaviour
         }
     }
 
+    static NearIsleMade Whole()
+    {
+        var m = new NearIsleMade(laid);
+        m.Solids();
+        if (NearIsleFar.Kept() == null) m.far.Keep();
+        return m;
+    }
+
     void Made()
     {
+        if (reading is { IsCompleted: true })
+        {
+            if (reading.IsFaulted) Debug.LogException(reading.Exception);
+            else far = reading.Result;
+            reading = null;
+        }
         if (making == null || !making.IsCompleted) return;
         var done = making;
         making = null;
@@ -128,7 +146,8 @@ public sealed class NearIsleInWorld : MonoBehaviour
             return;
         }
         made = done.Result;
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NEAR ISLE its village made on a worker in {0:0.0} s: {1} cells, {2} homes, {3} lamps, {4} solids, {5} triangles far off", GameClock.WorkerSeconds - makingFrom, made.town.groups.Count, made.town.homes.Count, made.lamps.Count, made.solids.Count, made.triangles.Count / 3));
+        far ??= made.far;
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NEAR ISLE its village made on a worker in {0:0.0} s: {1} cells, {2} homes, {3} lamps, {4} solids, {5} triangles far off", GameClock.WorkerSeconds - makingFrom, made.town.groups.Count, made.town.homes.Count, made.lamps.Count, made.solids.Count, made.far.triangles.Length / 3));
     }
 
     bool StillRaised(Islands isles)
@@ -217,13 +236,13 @@ public sealed class NearIsleInWorld : MonoBehaviour
     void StandBeside(Vector2 centre)
     {
         var shape = new Mesh { name = "Near village from far off", hideFlags = HideFlags.DontSave };
-        shape.SetVertices(made.vertices);
-        shape.SetNormals(made.normals);
-        shape.SetColors(made.colours);
-        shape.SetTriangles(made.triangles, 0);
+        shape.SetVertices(far.vertices);
+        shape.SetNormals(far.normals);
+        shape.SetColors(far.colours);
+        shape.SetTriangles(far.triangles, 0);
         if (lights == null && Shader.Find("Boat/Far Lights") is { } look) lights = new Material(look) { name = "Near village's lights, far", hideFlags = HideFlags.DontSave };
         var lamps = Lamps();
-        beside = FarShapes.Beside(centre, shape, lamps, lights, NearIsleMade.From, NearIsleMade.FadesOver, made.highest, LampsLit);
+        beside = FarShapes.Beside(centre, shape, lamps, lights, NearIsleMade.From, NearIsleMade.FadesOver, far.highest, LampsLit);
         besideAt = centre;
         if (beside) return;
         Destroy(shape);
@@ -237,7 +256,7 @@ public sealed class NearIsleInWorld : MonoBehaviour
         var corners = new List<Vector2>();
         var hours = new List<Vector2>();
         var triangles = new List<int>();
-        foreach (var (lamp, _) in made.lamps)
+        foreach (var (lamp, _) in far.lamps)
         {
             int first = at.Count;
             foreach (var c in new[] { new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(1f, 1f), new Vector2(-1f, 1f) })

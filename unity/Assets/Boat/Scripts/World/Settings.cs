@@ -17,6 +17,9 @@ public static class Settings
     public static int Width, Height;
     public static int Detail = DetailDefault;
     public static bool DetailGiven, CloudsKeptLight;
+
+    public static bool LowDetail => Detail <= 0;
+
     public const int NoRungKept = -1;
     public static int PictureSize, PictureRung = NoRungKept;
     public static string PictureKeptFor = "";

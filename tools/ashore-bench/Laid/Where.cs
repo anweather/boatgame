@@ -295,7 +295,15 @@ public sealed partial class Where
             OfTheBench(plan, height, "home-noon", new Vector3(851f, 3f, 435f), 261f, 2f, 12f),
             OfTheBench(plan, height, "beach-walk", new Vector3(155.8f, 3f, 290.3f), 358f, -10f, 12f),
             OfTheBench(plan, height, "beach-down", new Vector3(156.6f, 2.6f, 300.2f), 60f, -45f, 12f),
+            Night("village-night", village - out2 * 9f, height(village - out2 * 9f), 1.6f, out2, 4f),
+            Night("dock-night", dock + out2 * 10f, 0f, 2.5f, -out2, 2f),
         };
+    }
+
+    static (string name, Vector3 eye, Vector3 at, float hour) Night(string name, Vector2 stood, float ground, float up, Vector2 way, float pitch)
+    {
+        var eye = new Vector3(stood.x, Mathf.Max(0f, ground) + up, stood.y);
+        return (name, eye, eye + Quaternion.Euler(-pitch, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, 0f) * Vector3.forward * 100f, 21f);
     }
 
     static (string name, Vector3 eye, Vector3 at, float hour) OfTheBench(IslandPlan plan, Func<Vector2, float> height, string name, Vector3 at, float yaw, float pitch, float hour)

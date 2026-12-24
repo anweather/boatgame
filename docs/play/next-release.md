@@ -1,12 +1,19 @@
 # Boat 0.0.14: the notes for friends
 
 For the user: everything new is the game for everybody now (your word of 23 December), so there is one list. `node tools/make/release.mjs alpha` publishes it
-with what is under "Both". Lines like this one never go out. Few of these parts have been seen whole in Unity yet: after the PC's round, take out whatever was left out.
+with what is under "both". Lines like this one never go out. Held line by line against what goes out on 24 December: `next-release-checked.md`. That was by the code and its tests: after the PC's round, take out
+whatever was left out.
 
 <!-- B -->
 You wake on your back on a small island, with a crab looking at you and a thread of smoke on the horizon. Somebody camped here before you, and never says so. Build a raft from the wreck, sail to the smoke, and this time there are people under it: they mend nets, carry water, sit round the fire at dusk, and if you raise an open hand to one of them they stop, turn, and tell you something. The islands beyond have plants of their own and somewhere to land, most have animals, and some have a farm with a light in the window. Far to the east stands a stone arch in the sea that the evening sun goes down through, and an old song says to sail there. Bring a friend and a voice; it is better with two.
 
 **New in 0.0.14** (all of it is on by itself; there is nothing to switch on)
+
+*What you feel first*
+- It starts in some ten or fifteen seconds. Only the very first start takes longer, half a minute or more.
+- On a slow graphics card the picture makes itself a little smaller until it runs smoothly.
+- Fog close by no longer slows the game.
+- Put headphones on: sea, wind, rain and fire are real recordings now, and a wall or a wood dulls them.
 
 *The island you wake on*
 - The wreck you came in lies in the surf with a rag of sail still blowing. There are terns, a crab, a dead fire and a bed of leaves that are not yours. Look for the knot.
@@ -18,17 +25,17 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - Twenty-four people live there. They have work by day, walk home at dusk and sit by the fire in the evening. They step aside for you.
 - They keep animals. An old yellow dog lies across the dock and does not get up for you: hold an empty hand on him, then the other one too. There are hens, two goats on ropes, a pig, and a cat who belongs to nobody. Farms on other islands have theirs.
 - A crew that is slow to its ship may find that the village has put something by. Look low on the board.
-- Raise an empty hand to somebody a few steps away. They hum, and what they say is written beside them. They do not say the same thing twice in an evening.
-- They know the weather. In a shower the mats and the fish come in and everybody goes under a roof, in fog the lamps are lit by day, and before a great storm the gong sounds and every door is barred.
+- Raise an empty hand (hold the middle mouse button) to somebody a few steps away. They hum, and what they say is written beside them. They do not say the same thing twice in an evening.
+- They know the weather: in a shower nearly everybody goes under a roof, in fog the lamps are lit by day, and before a great storm the gong sounds and every door is barred.
 - By the way up from the dock hangs a board with jobs on it. Take a slip, bring what it asks for, lay it on the mat, and there are coins in the dish. The stall sells you a sail, and later a rack and a shelter for the raft.
-- Now and then an ordinary storm comes over home. The high cloud and the swell say so long before, the gong goes, and there is a seat for you in the sail house. No house falls; what you left low on the beach may be gone, or further along.
+- Now and then a storm comes over home. The high cloud and the swell say so long before, the gong goes, and there is a seat for you in the sail house. What you left low on the beach may be gone, or further along.
 - Once, much later, if you follow the old song, a great one comes. It is not like the others.
-- Sit down, and when everybody sits, time passes. It stops when something needs you.
+- When everybody sits down, time passes. It stops when something needs you.
 - On the first evening they sing one line of an old song by the fire, and then nobody knows the next. Five far cities each keep a line.
 - The home island is many times bigger, with a ridge behind the village and cliffs of broken rock. You can walk into every home, and the ground is worn where people work.
 - Home is green from far out now: single trees on the hill, the village's roofs, the red tree and its smoke. Close by, each leaf has its own edge and moves in the wind.
 - The waterfall behind the village comes down over two ledges into a pool you can swim in, and its stream runs over stepping stones to the sea.
-- A cloud sits on the peak. The path up the hill behind the village is worth the climb: a great breadfruit tree at the first bend, a flat stone to sit on at the top, and a small way back down to the stream.
+- A cloud sits on the peak. The path up the hill behind the village is worth the climb.
 
 *Your boats*
 - Be ashore at home when the lamps are lit on the first evening, and one of them goes with you on the raft.
@@ -36,8 +43,8 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - Her sail is tucked up at the middle of its foot, so that you see under it to where you are going.
 - On a gamepad the left stick at the oars says where you want to go, and the hands do the rest. The keys row as before.
 - What is dry on a raft burns: the sail, the ropes, the mat. The logs do not. There is a jar by the bow; use it early.
-- The big ship is built on a slip in a great city. The host pays the shipwright a piece at a time, and each time you come back there is more of her. When she is whole, raise a hand and she goes down into the water.
-- She is a home, with a carved goose at her bow, a cabin and a galley, and lanterns in the stern windows at night. A friend's call carries the length of her deck. One day the whole village may need to sail in her.
+- The big ship is built on a slip in a great city. You pay the shipwright a piece at a time (when you play together, the host pays), and she grows. When she is whole, raise a hand.
+- She is a home, with a carved goose at her bow, a cabin and a galley, and lanterns in the stern windows at night. A friend's call carries the length of her deck.
 - One of you up in the crow's nest sees a reef long before the one at the wheel does. Call down; at the wheel, sails in, hold S and the oars back her off.
 
 *Beyond home*
@@ -46,22 +53,19 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - Once you have been paid for a first job at home, somebody tells you of a shore you have not seen, and the jobs after it send you to another shore each time. A job from somebody's own hand is paid now, as they said it would be.
 - They have a board of their own. Four families there have kin in your village, so a parcel may want carrying, either way; if you lose it, say so, nobody minds.
 - They answer a raised hand too, and hum it their own way. They have salt, flax and rope, no coconuts, and family where you come from.
-- Some islands are strange: a garden of ash, a wood of mushrooms taller than you, a beach where whales came to rest.
+- Some islands are strange: a garden of ash, a wood of mushrooms taller than you.
 - The other islands' woods have leaves with an edge of their own too: a pine is a pine, and mangroves stand on their roots. Look down as you walk: needles, moss, gravel, or mud with crab holes in it.
 - Animals live ashore: goats, crabs, bats at dusk, fireflies. Walk at them and they run; creep and they may not.
-- A chart lies in the village and by the ship's wheel. It shows where you are only while you can see land it knows. Far out there is no arrow; there are the sun, the stars and the swell. See known land again and the way you came is drawn in.
-- People tell you of shores you have not seen, and point. Something lies half way there more often than not.
+- A chart lies in the village and by the big ship's wheel. It shows where you are only while you can see land it knows. Out of sight of it there is no arrow; there are the sun, the stars and the swell. See known land again and the way you came is drawn in.
+- People tell you of shores you have not seen, and point. On the way there, look about you.
 - Some footpaths end at a seat. Sit a moment: it shows you something the shore does not.
 - Sail to where such a seat looks, and there is something to find: something to use, something to give to the one it was meant for, or something to know. After dark some seats see the lamps of far villages.
-- On a pine island some twenty-five kilometres away a stream has cut a gorge: a waterfall with a cave behind it, and a rope bridge with two planks gone.
+- On a pine island some twenty-five kilometres away a stream has cut a gorge. Go in, and up.
 - Cliffs are old, dark and grown over. Where one is pale and bare, stones still come down; you hear a crack first.
 - The bird cliffs are one grey rock now, bedded and cracked, white only where birds sit.
-- Half way across, something large may come up beside the raft and look at you.
-- There are things people only tell of. A shadow too wide for any bird. Tracks that glow on a night with no moon. One island where the ground shakes a little before you see why. Bring a torch.
+- There are things people only tell of. Bring a torch.
 - The great cities' streets are furnished, each in its own stuff: stalls, benches, lamp posts, wells and mooring posts.
 - Each great city has its own lights at night, seen from the sea.
-- Far to the east, a very long sail, stands the Evening Door: an arch of stone you can sail through, a waterfall you can walk behind, and a bay where a village could begin again.
-- The Door's cliffs are a dozen flows of black lava, one on the other, with red earth between them, grass on every step and threads of water coming down.
 
 *The sea and the sky*
 - Clouds you will want to stop for: gold in a low sun, heaped high at noon, fog that drifts. The day before bad weather the high sky fills with fine combed cloud.
@@ -76,7 +80,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - Climb a hill or the ship's mast in the evening: the swells are light on one side and dark on the other, far out, and the wind's lanes lie on the water. On a night with no moon the sea is properly dark.
 - The sea is a truer blue, foam is torn and not dotted, and broken water glows a little at night.
 - When it blows, dry sand runs along the beach at your ankles: it shows which way the wind goes and where a gust is coming, and it smooths your footprints over.
-- On a beach the bottom comes up turquoise, the light makes nets on the sand, and your footprints stay behind you. Under the water it is clear, and the coral has its real colours.
+- On a beach the bottom comes up turquoise and your footprints stay behind you. Under the water it is clear, and the coral has its real colours.
 - Behind a high island the wind dies. You can see it on the water before your sail goes slack.
 
 *What your hands can do*
@@ -88,32 +92,30 @@ You wake on your back on a small island, with a crab looking at you and a thread
 
 *Out at sea*
 - Oars always make way, even against the wind, and boats sail faster.
-- Storms can be seen a long way off and steered round, and a front comes with warnings. Whirlpools roar before they pull. The masthead glows before lightning strikes it.
-- The forest island has real cliffs and a waterfall, and now lies to the south-south-east of the dock. To the north-west is a valley island where grass fires run uphill, and far to the north a wall of ice.
+- A storm is one great cloud from the horizon until you are under it, its rain hanging below like a veil. You can steer round it. A front comes with warnings. Whirlpools roar before they pull. The masthead glows before lightning strikes it.
+- The forest island has real cliffs and a waterfall, and now lies to the south-south-east of the dock. To the north-west grass fires run uphill, and far to the north stands a wall of ice.
 
 *Together, saves and the menu*
-- Many fixes for playing together: joining late, leaving, handing a boat over, rafts lashed together.
+- Many fixes for playing together.
 - The game keeps itself every few minutes, beside your own save and never over it, so a crash costs minutes and not the evening.
 - It goes on from the newest save when you start it, and saves when you leave. **Load** in the menu says what there is, and **New game** is there too. To see the new beginning, choose it.
 - An old save comes along. If you had saved on the forest island, you, your raft and your things have moved with it. If the island you stood on is gone, you wake by the dock at home. The save from your old version is kept beside the new one.
 - Installed with its own setup, the game now updates itself.
+- The Debug page in the menu takes you to the big ship and the village sailing in her, for a look ahead.
 
 **Known**
-- Starting takes a minute or more, longest the first time: from the second start on, what the game worked out for the islands is read from files. The picture is dark and says that the islands are being made; the thin line under it grows as they are. Leave it.
 - Just short of the village a squall comes up behind you and can break the mast. It is meant to, and it is told beforehand: a small gust snatches the red ribbon on the mast, the light goes, black water runs on ahead, and then the wind drops. Hold on to something, lower the sail if you are quick, or row the last stretch. There is a new mast at the village.
-- The big ship and the village sailing in her can also be reached from the menu's Debug page, for a look ahead (the host's, when you play together).
+- The game wants a lot of memory, three to five gigabytes. If it stutters or stops, close the browser and other big programs first.
+- If the picture is slow, in a crowded place at night above all, set Detail to low in the menu's settings. On a weaker graphics card the clouds are drawn more simply by themselves; high draws them in full.
 - A friend's hands can stop a little short of what they hold.
-- In a crowded place at night the picture may slow down.
-- A machine that struggles makes the picture lighter by itself: simpler clouds first, then softer edges, then a slightly smaller picture. High detail in the menu's settings stops it.
-- On a Mac or a weaker graphics card the clouds are drawn more simply, and on some Macs the sky is still slow. High detail in the menu draws the clouds in full, if you have the patience.
 <!-- /B -->
 
 <!-- both -->
-**Getting it.** Windows, 64-bit. New here: `Boat-stable-Setup.exe` installs it for you alone, puts it on the Start menu, and keeps it up to date. Or unzip `Boat-0.0.14-alpha-windows.zip` and run `Boat/Boat.exe`; that copy does not update itself. Windows does not know us and will say "Windows protected your PC": press **More info**, then **Run anyway**.
+**Getting it.** Windows, 64-bit. New: `Boat-stable-Setup.exe`, on [this page](https://github.com/anweather/boat-releases/releases/tag/v0.0.14-alpha), installs it for you alone, puts it on the Start menu, and keeps it up to date. Or take `Boat-0.0.14-alpha-windows.zip` from [this one](https://github.com/anweather/boatgame/releases/tag/v0.0.14-alpha), unzip it and run `Boat/Boat.exe`; that copy does not update itself. Windows does not know us and will say "Windows protected your PC": press **More info**, then **Run anyway**.
 
 **The beginning**
 - It opens on the whole screen (Alt+Enter makes it a window). Nothing on the screen tells you what to do: a ring shows what a hand can take, and what people say is written beside them. **Esc** opens the menu, and **Keys** there lists the keys.
-- WASD walk, Shift runs, Space jumps, C rests, the mouse looks. **The left and right mouse buttons are your left and right hands: hold one to take hold of what you look at, let go to drop it.** Hold the **middle mouse button** with empty hands to raise an open hand.
+- WASD walk, Shift runs, Space jumps, C rests, the mouse looks. **The left and right mouse buttons are your left and right hands: hold one to take hold of what you look at, let go to drop it.** The middle one, held with empty hands, raises an open hand: a greeting.
 - The frame of a raft lies in the shallows. Four more logs and a mast with its sail lie round the shore. Carry them to the frame one at a time and let go there: the logs first, then the mast.
 - Take hold of the raft to climb aboard. What you hold decides what WASD does: the rope at the mast raises the sail (W), the tiller steers (A/D), the rowing place rows (W/S), the post at the bow lets the anchor go (W) and hauls it in (S).
 - If the deck tips far enough with no hand on anything fixed, you slide off into the sea. Hold on.

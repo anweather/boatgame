@@ -23,7 +23,7 @@ public class ToneCurveFeature : ScriptableRendererFeature
 
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
-        if (material == null || renderingData.cameraData.cameraType != CameraType.Game) return;
+        if (material == null || renderingData.cameraData.cameraType != CameraType.Game || CloudFeature.DepthAlone(renderingData.cameraData.camera)) return;
         material.SetFloat(KneeId, ToneCurve.Knee);
         material.SetFloat(SpreadId, ToneCurve.WhiteSpread);
         material.SetKeyword(new LocalKeyword(shader, "NIGHT_EYE"), DarkNights.Switched && Shader.GetGlobalVector(Sky.NightEyeId).x > 0f);
@@ -51,7 +51,7 @@ public class ToneCurveFeature : ScriptableRendererFeature
             desc.clearBuffer = false;
             desc.msaaSamples = MSAASamples.None;
             var curved = renderGraph.CreateTexture(desc);
-            using (var curve = renderGraph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(source, curved, material, 0), "Tone curve", returnBuilder: true))
+            using (var curve = renderGraph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(source, curved, material, 0), "Tone curve", returnBuilder: true, file: nameof(ToneCurveFeature)))
                 if (resources.cameraDepthTexture.IsValid()) curve.UseTexture(resources.cameraDepthTexture);
             resources.cameraColor = curved;
         }

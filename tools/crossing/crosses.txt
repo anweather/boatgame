@@ -31,6 +31,7 @@ BoatPlan/BoatWeight.cs
 BoatPlan/CrewKeys.cs
 BoatPlan/FacesFighting.cs
 BoatPlan/Fin.cs
+BoatPlan/FinsAtOnce.cs
 BoatPlan/Grip.cs
 BoatPlan/Grips.cs
 BoatPlan/HarpoonGun.cs
@@ -122,6 +123,7 @@ Chart/ChartLines.cs
 Chart/ChartLostMarks.cs
 Chart/ChartNames.cs
 Chart/ChartRim.cs
+Chart/ChartRoom.cs
 Chart/ChartSettings.cs
 Chart/ChartTrack.cs
 Chart/ChartWhirl.cs
@@ -156,6 +158,7 @@ City/Game/HomePosts.cs
 City/Game/HomeStormGrips.cs
 City/Game/HomesTalk.cs
 City/Game/LiveVillage.cs
+City/Game/InTurns.cs
 City/Game/NearCast.cs
 City/Game/NearDays.cs
 City/Game/NearTold.cs
@@ -894,6 +897,7 @@ Land/WinkAnswer.cs
 Land/WinkLine.cs
 LandPlan/BeachPlants.cs
 LandPlan/BehindHills.cs
+LandPlan/BoxesSeen.cs
 LandPlan/BrokenCliffsSwitch.cs
 LandPlan/CaveField.cs
 LandPlan/CavePlan.cs
@@ -948,6 +952,7 @@ LandPlan/GrownGroundLook.cs
 LandPlan/HeightBlocks.cs
 LandPlan/HillPath.cs
 LandPlan/HillPathFound.cs
+LandPlan/HiddenBoxes.cs
 LandPlan/HillPathSearch.cs
 LandPlan/HillsSeen.cs
 LandPlan/HomeCave.cs
@@ -1042,6 +1047,7 @@ Legend/RaptorActs.cs
 Legend/RaptorBody.cs
 Legend/RaptorPose.cs
 Legend/RocCookie.cs
+Legend/RocCookieAhead.cs
 Legend/RocPassing.cs
 Legend/RocSigns.cs
 Legend/Shown/Plain/GroundMarks.cs
@@ -1261,6 +1267,7 @@ Play/KnockedDown.cs
 Play/LowGrip.cs
 Play/OarsInHand.cs
 Play/OneBody.cs
+Play/OpenSheet.cs
 Play/OwnDeck.cs
 Play/OwnDive.cs
 Play/OwnFall.cs
@@ -1301,6 +1308,7 @@ Sea/Breakers.cs
 Sea/FoamTorn.cs
 Sea/OverTheSeas.cs
 Sea/SeaBlue.cs
+Sea/SeaApart.cs
 Sea/SeaCliffs.cs
 Sea/SeaCurrents.cs
 Sea/SeaDangers.cs
@@ -1350,6 +1358,7 @@ Sky/NightEye.cs
 Sky/NightStars.cs
 Sky/PaceKept.cs
 Sky/PictureRungs.cs
+Sky/PictureGrows.cs
 Sky/PictureSizes.cs
 Sky/PictureStepped.cs
 Sky/SeaWeather.cs

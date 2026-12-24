@@ -34,6 +34,7 @@ public partial class PauseMenu
     void KeepItself()
     {
         if (!KeepsItself) return;
+        Rehearse();
         if (writing.Ended(out var failed)) WasKept(failed);
         quietHere ??= QuietHere;
         bool askedFor = keepingTime.Asked;
@@ -41,9 +42,14 @@ public partial class PauseMenu
         try
         {
             double from = GameClock.WorkerSeconds;
-            var save = Gathered(AsksKept.Saved, CrewChart.TextNow());
+            string chart = CrewChart.TextNow();
+            double drawn = GameClock.WorkerSeconds;
+            var save = Gathered(AsksKept.Saved, chart);
+            double gathered = GameClock.WorkerSeconds;
             var patches = StillOfEveryThing();
-            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "KEPT gathered in {0:0.00} ms{3}, {1} loose things, {2} of the crew", (GameClock.WorkerSeconds - from) * 1000.0, save.loose.Count, save.crew.Count, askedFor ? " after " + KeepSoon.Why : ""));
+            double all = GameClock.WorkerSeconds;
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "KEPT gathered in {0:0.00} ms{3} (the chart {4:0.00}, the world {5:0.00}, what is wet and burnt {6:0.00}), {1} loose things, {2} of the crew",
+                (all - from) * 1000.0, save.loose.Count, save.crew.Count, askedFor ? " after " + KeepSoon.Why : "", (drawn - from) * 1000.0, (gathered - drawn) * 1000.0, (all - gathered) * 1000.0));
             writtenFrom = GameClock.WorkerSeconds;
             writing.Begin(Store, () => Format.Write(Patched(save, patches)));
         }
@@ -51,6 +57,20 @@ public partial class PauseMenu
         {
             WasKept(e);
         }
+    }
+
+    bool rehearsed;
+
+    void Rehearse()
+    {
+        if (rehearsed || !FrameShare.Now.InTheDark || Sailor.Mine == null || !SavesHere) return;
+        rehearsed = true;
+        try
+        {
+            _ = Gathered(AsksKept.Saved, CrewChart.TextNow());
+            _ = StillOfEveryThing();
+        }
+        catch (System.Exception e) { Debug.LogWarning("KEPT could not be rehearsed: " + e.Message); }
     }
 
     void WasKept(System.Exception failed)

@@ -9,7 +9,7 @@ import { camera, linearToRgb, passProgram, png, toneNumbers } from '../sky-bench
 import { basis, seenFrom, seenFromSun } from '../kit-bench/lib.mjs';
 import { torchIn } from '../sea-bench/bench.mjs';
 import { harmonicsOf, filmOptions, options, shadowBox } from './lib.mjs';
-import { counting, saidOf } from './counting.mjs';
+import { countedShader, saidOf } from './counting.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -84,12 +84,6 @@ export function compiled(t) {
     reflects[name] = { vert: dxc(around, 'vs', vert, `${name}.vert.spv`, include), frag: dxc(around, 'ps', frag, `${name}.frag.spv`, include) };
   writeFileSync(stamp, JSON.stringify(reflects));
   return reflects;
-}
-
-function countedOf(t, name) {
-  const out = join(build, 'spv'), text = run('spirv-dis', ['--raw-id', join(out, `${name}.frag.spv`)], t.env), plain = join(out, `${name}-counted.txt`);
-  writeFileSync(plain, counting(text));
-  run('spirv-as', ['--target-env', 'vulkan1.0', plain, '-o', join(out, `${name}-counted.frag.spv`)], t.env);
 }
 
 const lights = new Map();
@@ -208,7 +202,7 @@ function drawn(o, folder) {
 function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   const seq = new Pictures(folder);
   if (o.count) {
-    countedOf(t, o.count);
+    countedShader(run, t, join(build, 'spv'), o.count);
     seq.counts = o.count;
   }
   const texture = (name, width, height, filter, more) => seq.texture(name, { dims: 2, width, height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter, ...more });
@@ -344,7 +338,6 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   seq.unset.forEach((u) => unset.add(u));
   if (o.count) return scene.eyes.map((e) => {
     const px = seq.read(`${e.shown}.f32`);
-    for (let i = 0; i < px.length; i += 4) if (px[i + 3] !== 1 || px[i + 2] !== 0 || px[i] < 16) px[i] = 0;
     return { eye: e.name, count: saidOf(px, w), grouped: saidOf(px, w, 8) };
   });
   return scene.eyes.map((e) => {

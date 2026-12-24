@@ -218,6 +218,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     static System.Func<WeatherCells.Local, Vector2, int, WeatherCells.Local> forcedAt;
     float sunIntensity = -1f, sunFelt = -1f, landRaised = 1f;
     Color sunBase = Color.white;
+    LightShadows sunShadows;
     bool sunBaseKept;
     float nextAir = -1f, airHour = float.NaN;
     Vector3 horizonLight, ambientTopLight, ambientBottomLight, horizonMean, aloftMean;
@@ -287,6 +288,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (sun != null && !sunBaseKept)
         {
             sunBase = sun.color;
+            sunShadows = sun.shadows;
             sunBaseKept = true;
         }
         nextAir = -1f;
@@ -327,7 +329,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (shadowMaterial != null) { DestroyImmediate(shadowMaterial); shadowMaterial = null; }
         storms = null;
         if (sun != null && sunIntensity >= 0f) sun.intensity = sunIntensity;
-        if (sun != null && sunBaseKept && Application.isPlaying) sun.color = sunBase;
+        if (sun != null && sunBaseKept && Application.isPlaying) (sun.color, sun.shadows) = (sunBase, sunShadows);
         if (probe != null)
         {
             probe.enabled = false;
@@ -639,6 +641,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
             var warm = SunWarmth(dir.y);
             var onLand = EveningLight.Colour(new Vector3(above.x * t.x * warm.x, above.y * t.y * warm.y, above.z * t.z * warm.z), sunUp);
             sun.color = (new Color(onLand.x, onLand.y, onLand.z) * shadowHere).gamma;
+            var shades = SunsDisc.Shades(onLand * (shadowHere * sun.intensity)) ? sunShadows : LightShadows.None;
+            if (sun.shadows != shades) sun.shadows = shades;
         }
         else if (!Application.isPlaying)
         {

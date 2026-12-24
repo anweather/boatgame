@@ -48,22 +48,41 @@ public sealed class Fin
     public float WetShare(IBody body, System.Func<Vector3, float> seaHeightAt)
     {
         if (span <= 0f || seaHeightAt == null) return 1f;
-        Vector3 bottom = body.TransformPoint(new Vector3(0f, low - span * 0.5f, forward));
+        return WetShare(body, seaHeightAt(Foot(body)));
+    }
+
+    public Vector3 Foot(IBody body) => body.TransformPoint(new Vector3(0f, low - span * 0.5f, forward));
+
+    public float WetShare(IBody body, float seaAtFoot)
+    {
+        if (span <= 0f) return 1f;
+        Vector3 bottom = Foot(body);
         Vector3 top = body.TransformPoint(new Vector3(0f, low + span * 0.5f, forward));
         float tall = top.y - bottom.y;
-        if (tall <= 1e-3f) return seaHeightAt(bottom) > bottom.y ? 1f : 0f;
-        return Mathf.Clamp01((seaHeightAt(bottom) - bottom.y) / tall);
+        if (tall <= 1e-3f) return seaAtFoot > bottom.y ? 1f : 0f;
+        return Mathf.Clamp01((seaAtFoot - bottom.y) / tall);
     }
+
+    Vector3 Flow(IBody body, Vector3 water, Vector3 at)
+    {
+        Vector3 flow = body.InverseTransformDirection(water - body.GetPointVelocity(at));
+        flow.y = 0f;
+        return flow;
+    }
+
+    public bool Works(IBody body, Vector3 water) => area > 0f && Flow(body, water, body.TransformPoint(new Vector3(0f, low, forward))).magnitude >= 0.05f;
 
     public void Apply(IBody body, Vector3 water, System.Func<Vector3, float> seaHeightAt = null)
     {
-        Vector3 at = body.TransformPoint(new Vector3(0f, low, forward));
-        Vector3 flow = body.InverseTransformDirection(water - body.GetPointVelocity(at));
-        flow.y = 0f;
-        float speed = flow.magnitude;
-        if (speed < 0.05f || area <= 0f) return;
-        float wet = WetShare(body, seaHeightAt);
+        if (Works(body, water)) Push(body, water, WetShare(body, seaHeightAt));
+    }
+
+    public void Push(IBody body, Vector3 water, float wet)
+    {
         if (wet <= 0f) return;
+        Vector3 at = body.TransformPoint(new Vector3(0f, low, forward));
+        Vector3 flow = Flow(body, water, at);
+        float speed = flow.magnitude;
         Vector3 f = flow / speed;
         float alpha = Mathf.Asin(Mathf.Clamp(-f.x, -1f, 1f));
         float q = 0.5f * WaterDensity * speed * speed * area * wet;

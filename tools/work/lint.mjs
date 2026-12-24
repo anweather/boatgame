@@ -34,6 +34,7 @@ import { measure as coreShares, readKept as readCoreShares, shareFindings as cor
 import { CannotFile, CrossesFile, NotYetFile, crossingFindings } from './rules/crossing.mjs';
 import { fallenOff } from '../crossing/still.mjs';
 import { Fails as decidingFails, decidingFindings, saidOf as decidingSaid, splitComponents, watched as mayDecide } from './rules/deciding.mjs';
+import { gitReader } from '../lib/git-texts.mjs';
 import { KeptFile as browserKeptFile, fallen as browserFallen, readKept as readBrowserKept, rowsOf as browserRows } from './browser-first.mjs';
 
 export { blanked };
@@ -138,6 +139,7 @@ if (args.includes('--help') || args.includes('-h')) { console.log(usage); proces
 const staged = args.includes('--staged');
 const everyWarning = args.includes('--warnings');
 const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
+const reader = gitReader(root);
 const mode = modeFor(branchOf(process.env, (() => { try { return git('rev-parse', '--abbrev-ref', 'HEAD').trim(); } catch { return ''; } })()), args);
 const isCode = (path) => kinds.some((k) => path.endsWith(k)) && (path.startsWith('unity/Assets/Boat/') || path.startsWith('core/'));
 const scripts = 'unity/Assets/Boat/Scripts/';
@@ -295,15 +297,15 @@ function namingRetired() {
 }
 
 function readOr(path, fallback = '') {
-  try { return staged ? git('show', ':' + path) : readFileSync(join(root, path), 'utf8'); } catch { return fallback; }
+  try { return staged ? reader.text(':' + path) : readFileSync(join(root, path), 'utf8'); } catch { return fallback; }
 }
 
 function textAt(from, path) {
-  try { return execFileSync('git', ['-C', root, 'show', `${from}:${path}`], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; }
+  try { return reader.text(`${from}:${path}`); } catch { return ''; }
 }
 
 function linesAt(from, path) {
-  try { return lineCount(git('show', `${from}:${path}`)); } catch { return null; }
+  try { return lineCount(reader.text(`${from}:${path}`)); } catch { return null; }
 }
 
 export function halves(paths, { plain, testTexts }) {
@@ -323,6 +325,7 @@ function structure(from, texts, changed, errors, everyPath) {
   const plain = coreFiles(readOr(coreProjectFile), gamePaths);
   const testFiles = [...[...texts].filter(([p]) => /^core\/Tests[^/]*\//.test(p)), ...placedTests([...texts], readTestRows(readOr(testsProps)), settings.testsFolder)];
   const before = new Map();
+  reader.ahead([...texts.keys()].filter((p) => settings.includes.some((k) => p.endsWith(k))).map((p) => `${from}:${p}`));
   for (const [p] of texts) if (settings.includes.some((k) => p.endsWith(k))) { const n = linesAt(from, p); if (n) before.set(p, n); }
   const found = structureFindings({ files: [...texts], settings, switches: switchRows, plain, testFiles, before });
   if (args.includes('--structure-known')) {
@@ -350,6 +353,7 @@ function structure(from, texts, changed, errors, everyPath) {
 
 function inside(from, texts, changed, everyPath, map, errors) {
   const others = everyPath.filter((p) => !texts.has(p) && /^(tools|core|world|unity\/Assets|packages)\/.*\.(cs|mjs|unity|prefab|asset|mat|json|inputactions|csproj)$/.test(p));
+  if (staged) reader.ahead(others.map((p) => ':' + p));
   const all = new Map([...texts, ...others.map((p) => [p, readOr(p)])]);
   const { found, lines } = insideOf(all, map);
   const counts = countsOf(found, map.order.filter((m) => lines.has(m))), known = readInside(readOr(insideKnownFile));
@@ -357,7 +361,7 @@ function inside(from, texts, changed, everyPath, map, errors) {
   errors.push(...over);
   const mine = [...changed.keys()].filter((p) => isInside(p) && texts.has(p));
   const old = new Map([...all].filter(([p]) => !mine.includes(p)));
-  for (const p of mine) try { old.set(p, git('show', `${from}:${p}`)); } catch { }
+  for (const p of mine) try { old.set(p, reader.text(`${from}:${p}`)); } catch { }
   if (mine.length) for (const f of newIn(found.filter((f) => mine.includes(f.path)), insideOf(old, map, new Set(mine)).found)) console.log(`warning: ${f.path}:${f.line}: inside: ${f.name ? f.name + ': ' : ''}${f.what}, new on this branch`);
   for (const [m, c] of counts) console.log(`inside ${m}: ${insideHeld.map((k) => `${c[k]} ${insideSaid[k]}`).join(', ')}`);
   for (const f of fewer) console.log(`note: the inside of a module got better, node tools/work/inside.mjs --write keeps it: ${f}`);
@@ -371,11 +375,12 @@ function main() {
   const from = base();
   const changed = changedLines(from);
   const files = (staged ? git('ls-files') : git('ls-files', '--cached', '--others', '--exclude-standard')).split('\n').filter((p) => p && isCode(p));
+  if (staged) reader.ahead(files.map((p) => ':' + p));
   const errors = [], warnings = new Map(), clockWarnings = new Map();
   let warned = 0, clockWarned = 0, initWarned = 0;
   const texts = new Map();
   for (const path of files) {
-    try { texts.set(path, staged ? git('show', ':' + path) : readFileSync(join(root, path), 'utf8')); } catch { }
+    try { texts.set(path, staged ? reader.text(':' + path) : readFileSync(join(root, path), 'utf8')); } catch { }
   }
   const unity = unityClasses([...texts].filter(([p]) => p.endsWith('.cs')).map(([, t]) => t));
   const byGlobal = globalWriters([...texts].filter(([p]) => p.endsWith('.cs') && gameCode(p)));
@@ -402,7 +407,7 @@ function main() {
   errors.push(...reach.errors);
   for (const n of reach.notes) console.log('note: ' + n);
   console.log(`reaches across the module map (tools/work/modules.txt): ${reach.old} old, listed in tools/work/modules-known.txt${reach.gone.length ? `; ${reach.gone.length} listed and gone from the code (the curator takes them out)` : ''}; ${reach.errors.length} new or grown`);
-  const shareRows = coreShares(root, { staged });
+  const shareRows = coreShares(root, { staged, reader });
   const shareKept = readCoreShares(readFileSync(join(root, coreShareFile), 'utf8'));
   const shareFound = coreShareFindings(shareRows, shareKept);
   errors.push(...shareFound.errors);
@@ -430,21 +435,21 @@ function main() {
   console.log(`the sealed assemblies (tools/work/rules/assemblies.mjs, T111): ${sealed.types} types, ${sealed.errors.length} named from outside`);
   const asmdefs = new Map();
   for (const p of (staged ? git('ls-files') : git('ls-files', '--cached', '--others', '--exclude-standard')).split('\n').filter((x) => x.startsWith('unity/Assets/Boat/') && x.endsWith('.asmdef'))) {
-    try { asmdefs.set(p, staged ? git('show', ':' + p) : readFileSync(join(root, p), 'utf8')); } catch { }
+    try { asmdefs.set(p, staged ? reader.text(':' + p) : readFileSync(join(root, p), 'utf8')); } catch { }
   }
   const cut = cutFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor)\//.test(p))), asmdefs, readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'));
   errors.push(...cut.errors);
   console.log(`the cut assemblies (tools/work/modules.txt's rows with an .asmdef, R17): ${cut.cut.length} (${cut.cut.join(', ')}), ${cut.errors.length} not as their rows say`);
   const pieceDefs = new Map();
   for (const p of (staged ? git('ls-files') : git('ls-files', '--cached', '--others', '--exclude-standard')).split('\n').filter((x) => x.startsWith(chemistryPiece + '/') && x.endsWith('.asmdef'))) {
-    try { pieceDefs.set(p, staged ? git('show', ':' + p) : readFileSync(join(root, p), 'utf8')); } catch { }
+    try { pieceDefs.set(p, staged ? reader.text(':' + p) : readFileSync(join(root, p), 'utf8')); } catch { }
   }
   const pieceAsm = pieceFindings(pieceDefs, readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'));
   errors.push(...pieceAsm.errors);
   console.log(`the chemistry piece's assemblies (tools/work/modules.txt's rows, I25): ${pieceAsm.named.length} (${pieceAsm.named.join(', ')}), ${pieceAsm.errors.length} not as their rows say`);
   const defs = new Map();
   for (const p of (staged ? git('ls-files') : git('ls-files', '--cached', '--others', '--exclude-standard')).split('\n').filter((x) => x.startsWith('unity/Assets/Boat/') && /\.asm(def|ref)$/.test(x))) {
-    try { defs.set(p, staged ? git('show', ':' + p) : readFileSync(join(root, p), 'utf8')); } catch { }
+    try { defs.set(p, staged ? reader.text(':' + p) : readFileSync(join(root, p), 'utf8')); } catch { }
   }
   const refs = referenceRule(new Map([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/'))), defs, readFileSync(join(root, referencesKnownFile), 'utf8'));
   if (args.includes('--references-known')) writeFileSync(join(root, referencesKnownFile), referencesKnownText(refs.unused));
@@ -452,13 +457,13 @@ function main() {
   for (const g of refs.gone) console.log(`note: an unused assembly reference listed in ${referencesKnownFile} and gone from the code (its row comes out): ${g}`);
   console.log(`assembly references nothing in the module uses (tools/work/rules/references.mjs, M01): ${refs.unused.length} of ${refs.read} read (${refs.known} listed in ${referencesKnownFile}), ${refs.errors.length} new`);
   const everyPath = (staged ? git('ls-files') : git('ls-files', '--cached', '--others', '--exclude-standard')).split('\n').filter(Boolean);
-  const testsText = staged ? git('show', ':core/Tests.props') : readFileSync(join(root, 'core', 'Tests.props'), 'utf8');
+  const testsText = staged ? reader.text(':core/Tests.props') : readFileSync(join(root, 'core', 'Tests.props'), 'utf8');
   const folders = folderFindings({ paths: everyPath, texts, mapText: readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'), testsText, cut: cut.cut });
   errors.push(...folders.errors);
   console.log(`the modules' own folders (tools/work/rules/modulefolders.mjs, R25): ${folders.counts.claude} of ${folders.modules} with a CLAUDE.md, ${folders.counts.shaders} shaders, ${folders.counts.tests} core tests, ${folders.counts.parts} scene parts and ${folders.counts.unityTests} Unity tests inside them (R26), ${folders.counts.editorTests} Unity tests left in Editor/Tests/ (they name the rest of the game or the Editor); ${folders.errors.length} outside`);
   const handed = handedFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
   errors.push(...unityTimeFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/'))).errors);
-  errors.push(...pipelineFindings(staged ? git('show', ':' + PipelineFile) : readFileSync(join(root, PipelineFile), 'utf8')).errors);
+  errors.push(...pipelineFindings(staged ? reader.text(':' + PipelineFile) : readFileSync(join(root, PipelineFile), 'utf8')).errors);
   errors.push(...handed.errors);
   console.log(`the sea and the sky handed (tools/work/rules/handed.mjs, R27): Sea.Instance and Sky.Instance ${handed.inRoots} times in their roots, ${handed.errors.length} outside`);
   const switches = switchFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')), new Set(readMap(readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8')).uses.keys()));
@@ -466,7 +471,7 @@ function main() {
   console.log(`the command-line switches (tools/work/rules/switches.mjs, R43): ${switches.listed} listed in ${switchesListFile}, ${switches.read} read, ${switches.readers} file(s) reading the command line; ${switches.errors.length} error(s)`);
   structure(from, texts, changed, errors, everyPath);
   inside(from, texts, changed, everyPath, readMap(readOr('tools/work/modules.txt')), errors);
-  const retired = retiredFindings(namingRetired().map((p) => [p, staged ? git('show', ':' + p) : readFileSync(join(root, p), 'utf8')]));
+  const retired = retiredFindings(namingRetired().map((p) => [p, staged ? reader.text(':' + p) : readFileSync(join(root, p), 'utf8')]));
   errors.push(...retired.errors);
   console.log(`the retired development lines (tools/work/rules/branchnames.mjs, T137): named ${retired.inHistory} times in the history, ${retired.errors.length} outside it`);
   const cityIds = cityIdFindings([...texts], texts.get(CatalogFile) ?? '');

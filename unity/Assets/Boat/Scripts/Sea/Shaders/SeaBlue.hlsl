@@ -175,11 +175,12 @@ half3 BlueGlint(half3 color, half3 glint, half3 sun, float facing, float3 v, flo
     glint *= saturate(facing) / (saturate(facing) + BlueGlintSeen);
     float strength = dot(glint, half3(0.5, 0.4, 0.1)), night = saturate(_Night.x);
     float high = smoothstep(0.06, 0.4, sunY), cover = strength / (strength + lerp(BlueGlintHalf, BlueGlintHalfHigh, high)), over = smoothstep(0.6, 0.95, sunY);
-    float moon = strength * BlueMoonGain * BlueMoonPath(v, toSun), moonlit = moon * moon / (moon * moon + BlueMoonHalf * BlueMoonHalf), moonSoft = moon / (moon + BlueMoonHalf);
     half3 day = lerp(BlueGold, lerp(half3(1.0, 1.0, 1.0), sun / max(max(sun.r, max(sun.g, sun.b)), 1e-3), 0.35) * 1.1, high);
     half3 dim = lerp(BlueCopper, color + day * half3(0.1, 0.13, 0.16), high);
     half3 sunlit = lerp(color, lerp(dim, day, cover), smoothstep(0.0, 0.35, cover));
     sunlit = lerp(sunlit, color + glint * BlueSparkle, over);
+    [branch] if (night <= 0.0) return sunlit;
+    float moon = strength * BlueMoonGain * BlueMoonPath(v, toSun), moonlit = moon * moon / (moon * moon + BlueMoonHalf * BlueMoonHalf), moonSoft = moon / (moon + BlueMoonHalf);
     return lerp(sunlit, color + lerp(BlueMoonDim, BlueMoon, moonlit) * moonSoft, night);
 }
 

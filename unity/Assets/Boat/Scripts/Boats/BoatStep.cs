@@ -42,6 +42,7 @@ public sealed class BoatStep
     readonly System.Func<Vector3, float> depthAt;
     float mastLoad;
     public System.Action<Vector3[], int, float[]> seaHeightsAt;
+    FinsAtOnce finsAtOnce;
     Vector3[] portsAt;
     float[] portsSea;
 
@@ -158,7 +159,10 @@ public sealed class BoatStep
         else Oars.Apply(body, WaterlineOf(design), dt, depthAt);
         Rudder.Apply(body, hull.WaterVelocity);
         if (design.fins != null)
-            foreach (var f in design.fins) f.Apply(body, hull.WaterVelocity, seaHeightAt);
+        {
+            if (seaHeightsAt != null) (finsAtOnce ??= new FinsAtOnce(design.fins)).Apply(body, hull.WaterVelocity, seaHeightsAt);
+            else foreach (var f in design.fins) f.Apply(body, hull.WaterVelocity, seaHeightAt);
+        }
         BendOn(design, hands.anchoring);
         if (ConeOnLine) SeaAnchor.Step(body, Mathf.Clamp(hands.anchoring, -1f, 1f), seaHeightAt, dt);
         else Anchor.Step(body, Mathf.Clamp(hands.anchoring, -1f, 1f), bedAt, dt);

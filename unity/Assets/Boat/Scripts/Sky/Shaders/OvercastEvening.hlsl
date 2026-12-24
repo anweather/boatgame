@@ -13,8 +13,9 @@ static const float3 EveningSlate = float3(0.9, 0.93, 1.14), EveningRose = float3
 
 float4 OvercastAtEvening(float4 clouds, float3 d, float3 sun)
 {
+    [branch] if (_CloudFluff <= 0.0 || _SunDisc < 0.5 || _SkyHere.z <= EveningGreyFrom || sun.y >= EveningFrom) return clouds;
     float low = smoothstep(EveningFrom, EveningWhole, sun.y) * smoothstep(EveningGone, EveningLeaves, sun.y) * smoothstep(EveningGreyFrom, EveningGreyWhole, _SkyHere.z);
-    if (_CloudFluff <= 0.0 || _SunDisc < 0.5 || low <= 0.0 || d.y <= EveningBarTill || SeaOfCloudSeen()) return clouds;
+    if (low <= 0.0 || d.y <= EveningBarTill || SeaOfCloudSeen()) return clouds;
     float level = max(length(d.xz), 1e-3), away = min((_CloudBase - _WorldSpaceCameraPos.y) * level / d.y, EveningDeckFar);
     float there = smoothstep(EveningThereFrom, EveningThereWhole, RegionAt(_WorldSpaceCameraPos.xz + d.xz / level * away, RoundMip).a);
     float whole = saturate(_CloudFluff) * low * there * smoothstep(EveningBarTill, EveningDeckFrom, d.y);
@@ -31,7 +32,7 @@ static const float3 GreyLine = float3(0.87, 0.98, 1.18);
 
 float3 GreyDayOnTheLine(float3 seen, float3 d, float3 sun)
 {
-    if (_CloudFluff <= 0.0) return seen;
+    [branch] if (_CloudFluff <= 0.0 || d.y >= GreyLineGone || sun.y <= GreyDayFrom || _SkyHere.z <= EveningGreyFrom) return seen;
     float grey = saturate(_CloudFluff) * smoothstep(GreyDayFrom, GreyDayWhole, sun.y) * smoothstep(EveningGreyFrom, EveningGreyWhole, _SkyHere.z) * (1.0 - smoothstep(GreyLineWhole,
         GreyLineGone, d.y));
     return lerp(seen, dot(seen, Luminance709) * GreyLine, GreyLineMost * grey * smoothstep(GreyBrownFrom, GreyBrownWhole, seen.r / max(seen.b, 1e-4)));
