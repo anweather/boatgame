@@ -13,6 +13,11 @@ static const float ScrapsHigh = 420.0, ScrapsWide = 2600.0, ScrapsThick = 0.3, S
 static const float StormyMost = 0.88, StormyLeast = 0.36, StormyLow = 250.0, StormyTill = 1900.0, StormFlashThick = 5.0;
 
 static float StormFolds = 1.0;
+static const float BodySteepest = 4.0, BodyNowhere = 1.0e6, ShelfGoneBy = 1800.0, FootTill = 1.5, BaseTill = 1.8;
+static float3 BodyAskedAt = 0.0;
+static float BodyClearFor = 0.0;
+static int StormHeldIs = -1;
+static AfarStorm StormHeld;
 static const float FoldsDark = 0.72, ScrapsLit = 0.45;
 static const float3 FoldsTint = float3(0.84, 0.96, 1.2);
 static const float VeilThick = 0.05, VeilHigh = 0.86, VeilDeep = 650.0;
@@ -46,24 +51,36 @@ StormHere StormBodyAt(float3 p, float dist)
     here.thick = 0.0;
     here.local = 1.0;
     here.storm = 0.0;
+    float3 fromAsked = p - BodyAskedAt;
+    bool clear = dot(fromAsked, fromAsked) < BodyClearFor * BodyClearFor;
+    float clearFor = 1e6;
     [loop] for (int k = 0; k < (int)_StormAfarWay.w; k++)
     {
         float2 off = p.xz - _StormAfar[k].xy;
         float out_ = length(off) / _StormAfar[k].z;
+        clearFor = min(clearFor, max(out_ - AfarClearsTo, 0.0) * _StormAfar[k].z);
         if (out_ >= AfarClearsTo) continue;
         here.kept = min(here.kept, StormKeptBy(k, out_));
+        bool low = p.y < _CloudBase + 1500.0, foot = low && out_ < FootTill;
         float marched = StormMarchedShare(k), grown = _StormAfar[k].w, shown = dist < 0.0 ? grown : exp(-BodyComesByFar * (1.0 - marched) - BodyComesByAge * (1.0 - grown));
         if (marched <= 0.0 || grown <= 0.0) continue;
-        AfarStorm s = AfarStormOf(k);
+        [branch] if (StormHeldIs != k)
+        {
+            StormHeld = AfarStormOf(k);
+            StormHeldIs = k;
+        }
+        AfarStorm s = StormHeld;
         s.pixel = dist < 0.0 ? 90.0 : max(dist * 0.004, 15.0);
         float3 q = float3(off.x, p.y, off.y);
-        float body = AfarBody(s, q), lumpy = AfarLumpy(s, p.y), loose = 1e6, base = 0.0;
+        float body = BodyNowhere, lumpy = AfarLumpy(s, p.y), loose = 2.0 * BodyNowhere, base = 0.0;
+        bool shelf = low && out_ > 0.2 && out_ < ShelfOut + ShelfGoneBy / s.radius && dot(off, s.way) > 0.0;
+        [branch] if (!clear || shelf) body = AfarBody(s, q);
+        clearFor = min(clearFor, (body - AfarBareUpTo) / BodySteepest);
         float2 with_ = p.xz + _CloudWind.xz + _CloudBy.xz;
-        bool low = p.y < _CloudBase + 1500.0;
-        [branch] if (low && out_ < 1.8) base = BodyBase(s, off, with_);
+        [branch] if (foot || (low && out_ < BaseTill && body < AfarBareUpTo * lumpy)) base = BodyBase(s, off, with_);
         [branch] if (body < AfarBareUpTo * lumpy)
         {
-            loose = AfarSkin(s, q);
+            loose = body - lumpy * AfarLumps(s, q);
             [branch] if (loose < 500.0 && dist >= 0.0)
             {
                 loose -= AfarHeadsFinestHigh * lumpy * AfarHeadsOf(q.yzx, AfarHeadsFinest, s.pixel);
@@ -78,10 +95,10 @@ StormHere StormBodyAt(float3 p, float dist)
             float veil = AfarIceAt(q.xz - s.way * AfarLeans, s.way, s.radius, s.slice, s.pixel * 2.0, under);
             scraps = VeilThick * s.iced * veil * (1.0 - abs(p.y - s.top * VeilHigh) / VeilDeep);
         }
-        [branch] if (low && out_ > 0.2 && out_ < 1.8)
+        [branch] if (shelf || (foot && out_ > 0.2 && dist >= 0.0 && dist < 16000.0))
         {
             float rolls = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(with_.x, p.y * 2.0, with_.y) / 4200.0, 0).r - 0.5;
-            loose = min(loose, ShelfAt(s, off, p.y, rolls * 2.0) - ShelfHeads * AfarHeadsOf(q + 700.0, 2300.0, s.pixel));
+            [branch] if (shelf) loose = min(loose, ShelfAt(s, off, p.y, rolls * 2.0) - ShelfHeads * AfarHeadsOf(q + 700.0, 2300.0, s.pixel));
             [branch] if (dist >= 0.0 && dist < 16000.0)
                 scraps = ScrapsThick * smoothstep(ScrapsFrom, ScrapsFrom + 0.3, SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(with_.x, p.y * 1.6, with_.y) / ScrapsWide, 0).r)
                     * smoothstep(base + 60.0, base - 60.0, p.y) * smoothstep(base - ScrapsHigh, base - ScrapsHigh * 0.4, p.y) * (1.0 - smoothstep(1.0, 1.5, out_));
@@ -97,6 +114,11 @@ StormHere StormBodyAt(float3 p, float dist)
                 * lerp(0.62, 1.0, smoothstep(ShelfFromWide, ShelfWholeWide, s.radius));
             here.local = saturate(0.12 + 0.6 * smoothstep(0.0, 0.8, (p.y - _CloudBase) / (s.top - _CloudBase)) + (body - loose) / (900.0 * max(lumpy, 0.3)) * 0.5);
         }
+    }
+    [flatten] if (dist >= 0.0 && !clear)
+    {
+        BodyAskedAt = p;
+        BodyClearFor = max(clearFor, 0.0);
     }
     return here;
 }
