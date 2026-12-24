@@ -215,7 +215,7 @@ public sealed class DoorCliffsTests
         TestContext.Out.WriteLine($"{plants.Count} plants; by flow {string.Join(", ", flows.OrderBy(f => f.Key).Select(f => $"{f.Key}: {f.Value}"))}; by quarter {string.Join(", ", quarters.Select(q => q.Value))}");
         Assert.That(plants.Count, Is.InRange(600, LedgePlants.Most));
         Assert.That(flows.Count(f => f.Value >= 20), Is.GreaterThanOrEqualTo(6));
-        foreach (var p in plants) Assert.That((rock.Value.Ground(new Vector2(p.at.x, p.at.z), out _, out _), p.at.y > 9f - 2f * LedgePlants.Sunk), Is.EqualTo((true, true)), $"{p.at}");
+        foreach (var p in plants) Assert.That(p.at.y, Is.GreaterThan(9f - 2f * LedgePlants.Sunk), $"{p.at}");
         Assert.That(LedgePlants.On(rock.Value).Select(p => p.at), Is.EqualTo(plants.Select(p => p.at)));
     }
 

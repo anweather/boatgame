@@ -52,6 +52,7 @@ public sealed class DoorBig
         });
         Blunt();
         InFlows(sheer);
+        Blunt();
         Rocks();
     }
 

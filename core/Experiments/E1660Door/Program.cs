@@ -1,4 +1,4 @@
-// The Evening Door in broken rock (#1660), a look at a time: `e1660door look <kept folder> <step> <out folder> <eyes: name,name> [--wide 1200] [--light noon,low] [--grey]` bakes the squares those eyes see (falls and all kept in the folder) and draws them with the experiment's ray tracer; `make <kept folder> <step> <out folder> <the island's folder in StreamingAssets>` bakes the whole ring, lets fall what has no hold, lays the stones and writes rock.bin; `draft <kept folder> <step> <out folder> [--upto <the last square east>] [--near 1]` a quick look: nothing falls, no stones lie, and without --near nothing is as fine as from close by; `strew <kept folder> <step> <out folder> <the island's folder>` lays more of the fresh scars' stones on a rock.bin already made; `weigh <folder of rock.bin>` says how many faces each eye is shown; `holes <folder of rock.bin>` says from each eye how much of the rock's inside is seen through its skin and where; `from <folder of rock.bin> <out folder> <name:eye x,y,z,look x,y,z,lens[:light]/...>` draws a file already made. Through ../E1661/run.mjs's way (run.mjs here) each step says its seconds.
+// The Evening Door in broken rock (#1660), a look at a time: `e1660door look <kept folder> <step> <out folder> <eyes: name,name> [--wide 1200] [--light noon,low] [--grey]` bakes the squares those eyes see (falls and all kept in the folder) and draws them with the experiment's ray tracer; `make <kept folder> <step> <out folder> <the island's folder in StreamingAssets>` bakes the whole ring, lets fall what has no hold, lays the stones and writes rock.bin; `draft <kept folder> <step> <out folder> [--upto <the last square east>] [--near 1]` a quick look: nothing falls, no stones lie, and without --near nothing is as fine as from close by; `strew <kept folder> <step> <out folder> <the island's folder>` lays more of the fresh scars' stones on a rock.bin already made; `weigh <folder of rock.bin>` says how many faces each eye is shown; `holes <folder of rock.bin>` says from each eye how much of the rock's inside is seen through its skin and where; `fallen <folder of rock.bin>` the largest stones that would have no hold as drawn; `from <folder of rock.bin> <out folder> <name:eye x,y,z,look x,y,z,lens[:light]/...>` draws a file already made. Through ../E1661/run.mjs's way (run.mjs here) each step says its seconds.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -26,6 +26,11 @@ public static class E1660Program
         if (args[0] == "from")
         {
             Drawn(DoorRock.Read(args[1]), args[2], args[3], int.Parse(Given("--wide", "960")), int.Parse(Given("--each", "2")), args.Contains("--grey"));
+            return 0;
+        }
+        if (args[0] == "fallen")
+        {
+            foreach (var (cubes, at) in DoorStanding.Fallen(DoorRock.Read(args[1]), 0).OrderByDescending(f => f.cubes).Take(12)) Say($"{cubes} m3 without a hold at {at}");
             return 0;
         }
         if (args[0] == "holes")
@@ -123,6 +128,11 @@ public static class E1660Program
             {
                 var hurt = bake.Holding.Seen(light.levels[0].at, light.levels[0].tris);
                 Say($"the skin as drawn asked: {hurt.Count} squares to skin again");
+                if (hurt.Count == 0)
+                {
+                    hurt = bake.Holding.Loosed(DoorStanding.Fallen(DoorRock.Of(light.Packed(field.big, new List<RockPiece>(), bake.scars.found.all)), 0));
+                    Say($"as kept in the file: {hurt.Count} squares to skin again");
+                }
                 if (hurt.Count == 0) break;
                 bake.Holding.Settle(Say);
                 Parallel.ForEach(hurt, new ParallelOptions { MaxDegreeOfParallelism = 4 }, t =>

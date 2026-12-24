@@ -58,8 +58,9 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   so that any step gives the same falls; a new kind of fall must keep that (`FreshScarTests.TheSameHoweverTheClockIsStepped`). Played by `../Meteor/ScarsInPlay`.
   A change to `FreshScars` moves the Door's too: make `rock.bin` again.
 - **The Evening Door's rock** (#1660, behind `-evening-door-rock`, off): `DoorRock` (its file, `StreamingAssets/EveningDoor/rock.bin`, made by
-  `core/Experiments/E1660Door`), `DoorCliffs` (the hole, the ground tucked under, tops, ledges, feet), `LooseStones`, `DoorRockHanded`, `DoorRockSwitch`. All its rock is one basalt, `RockColumns` (the arch's sets, and the coast's bays round the ring),
-  painted by the same sums in `Land/Shaders/RockColumns.hlsl`: change both, and make `rock.bin` again.
+  `core/Experiments/E1660Door`), `DoorCliffs` (the hole, the ground tucked under, tops, ledges, feet), `LooseStones`, `DoorRockHanded`, `DoorRockSwitch`. All its rock is one basalt in lava flows, `LavaFlows` (which flow a
+  place lies in, how far up it, how far it has weathered back), their columns `RockColumns` (the arch's legs, each flow's bays, the mass's sheaves),
+  painted by the same sums in `Land/Shaders/RockColumns.hlsl`: change both, and make `rock.bin` again. `LedgePlants.On(DoorRock)`: what grows on its steps.
   **Gotcha:** `StandsAt` under the arch is the sea's bed; `TopAt` there without a height to ask from is the arch's top.
   **Gotcha:** an undercut wall lies far below its own column's ground, so a chunk's list looks at the lowest ground within the cut's reach.
 - `IslandPlan`, `IslandSource` (the island maker's islands handed in, `IIslandSource`), `HillPath`, `IslandRocks`,

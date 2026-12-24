@@ -295,6 +295,9 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   corners are rocky the ground is not drawn). `LevelAt(cube, eye)` says which fineness, `Shell(skin)` gives the mesh with its `curtain`
   (draw it where a neighbour shows another fineness), `Shows(stone, eye)`, `Ledges()` for plants. Painted by `Land/Shaders/BrokenRock.hlsl`,
   all its stone but the heaps by `RockColumns.hlsl` (keyword `_ROCK_COLUMNS`, set on the Door's material alone).
+  **In lava flows** (#1660, `LavaFlows`): a dozen flows in sight, one dip; `DoorBig.InFlows` cuts the great shape into steps, a flow at a time, each standing back from the one below by a ledge of its own
+  width and by gullies that run down through several; `DoorBody` gives each flow its red soil eaten back, columns, crooked mass and rubble. The shader paints from the same table, and the threads of
+  water (`FlowThreads`, running by `_FallsClock`). `e1660door holes <folder>` counts from each eye where the inside of the rock shows. `docs/research/experiments/1660-the-door-in-flows/`.
   It takes `arch.bin`'s place. `docs/design/studies/evening-door/rock/`.
 - **The near isle (#1571, D61; GLOSSARY: near isle; raised in play behind `-near-isle`, off).** Its place is
   `IslandPlan.NearIsleCentre`, 7,400 m at 335 degrees from `World.HomeCentre`, (-3,127, 7,007), kept clear whether its ground

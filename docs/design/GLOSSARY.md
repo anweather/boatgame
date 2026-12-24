@@ -778,6 +778,12 @@ and the sailing word follows once in brackets.
   top lit. Basalt stands in columns, each flow of them ending at a **flow top**, a set-back band of broken rock. A
   **fallen block** lies at the cliff's foot, as large as the joints it came away from.
 
+**Lava flow**, its **red soil**, **columns**, **mass** and **rubble**; a **step**, a **grass bank** and a **thread** (the Evening Door, #1660)
+: The Evening Door is **lava flows** laid one on the other, 15 to 40 m thick, all dipping gently one way (`LavaFlows`). From below, a flow is a thin **red
+  soil** it baked, straight **columns**, a **mass** of small crooked ones and a rubbly top, its **rubble**. The soil weathers back, so the next flow stands
+  behind a ledge: the wall climbs in **steps**, one a flow, each with a **grass bank** against the foot of the next. A **thread** is a thin fall of water
+  that comes out at a red soil and runs down the steps; it is not the great fall.
+
 **Old scar**, **fresh scar**, **bare heap**, **stretch** and **facet** (of the broken cliffs, #1661)
 : Where rock once broke from a cliff is a scar. An **old scar** is centuries old: dark as the face round it, lichen on it, grass and small bushes on its
   steps, green over the heap below. A **fresh scar** (`FreshScar`), one in thirty **stretches** of cliff some 40 m long (one in fourteen at the Evening

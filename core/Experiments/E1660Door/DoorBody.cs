@@ -186,7 +186,7 @@ public sealed class DoorBody : IRockBody
         if (k.set == ColumnSet.Coast)
         {
             float free = Free(p);
-            if (drops < 0.44f) side += free * Hanging(bi, bj, p, end, u, v, 0.5f + 3.1f * Of(bi, bj, 1) * Of(bi, bj, 8));
+            if (drops < 0.44f) side += free * Hanging(bi, bj, p, end, u, v, (c.fat ? 0.45f : 1f) * (0.5f + 3.1f * Of(bi, bj, 1) * Of(bi, bj, 8)));
             side += 0.35f * free * (drops - 0.5f);
         }
         else if (k.set == ColumnSet.Leg)
