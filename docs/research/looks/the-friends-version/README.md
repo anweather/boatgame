@@ -10,3 +10,8 @@ The game's 24 fixed views at 7987f1124 against those approved at 6 in the mornin
 | horizon noon | the same on the figure: 3.2 of fine detail for 3.4 | 17a174203 |
 
 The sky, the open sea, the village from the sea and the storm did not move, though their shaders were written for fewer sums and the sky is compiled by Unity's newer compiler here (7987f1124).
+
+**The horizon's 116 views:** two moonless midnights went over their limits by a hair, [horizon-two-midnights-mac.jpg](horizon-two-midnights-mac.jpg),
+each beside the same view of the morning and once more lifted to see the dark. At low detail (d0-hz-0000-fair) the whole picture is a little softer, stars and all: low
+detail's plain stretch (cb4909475). From 500 m up (alt-500m-0000-sun) nothing is to be seen: 0.064 of 255 on the mean. Both stand on the horizon's list as noisy by the
+curator's word (40fad44a3).
