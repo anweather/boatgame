@@ -3,7 +3,8 @@
 Code in `Assets/Boat/Scripts/Menu/`: the menu (Esc, `PauseMenu`: play together, save, load, settings, keys, the Debug
 page, quit), the Debug page's rows (`DebugMenu`), what is on the screen in play (`HelmHud`: the ring `AimRing` with its
 `Marks`, the debug panel `DebugPanel` with its words `DebugReadout`, the note `PlaytestNote`, the dark while the islands
-are made `IslandsBeingMade`; drawn with `ScreenMarks`) and the settings put into the engine (`SettingsApplied`). A setting
+are made `IslandsBeingMade`; drawn with `ScreenMarks`) and the settings put into the engine (`SettingsApplied`), the picture
+made lighter for a slow card, its samples first and then its size (`PictureWatched`). A setting
 of the pace is one `PaceRow` and a place to skip to one `SkipRow`, which the panel (F2) and the Debug page both read. How each works is in `../Play/CLAUDE.md` ("What the screen
 shows", "Saves, settings and playtest notes"), where the player's and the menu's detail have always been.
 

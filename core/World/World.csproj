@@ -431,6 +431,10 @@
     <Compile Include="$(Game)Sky/SkyParts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/CloudsLight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/SlowPictures.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/EdgeSmoothing.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/PictureRungs.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/PictureSizes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/PictureStepped.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/CloudNeeds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/CloudRim.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/SunsetBlue.cs" Link="Game/%(Filename)%(Extension)" />

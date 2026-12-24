@@ -15,6 +15,10 @@ the lighter clouds on weaker machines?": "Yea do that"). What it left off, D66 t
     lets some slow cards through, so a card that takes over 16 ms of its own a picture for 20 seconds with the full clouds goes
     over to the light ones by itself, once, and keeps them (`CloudsWatched`). The menu is over both: low detail is always light,
     high always full.
+  - **Under the light clouds a second net** (2026-12-24, #1647): a card that still takes over 22 ms of its own a picture for 15 seconds
+    first gives up the four samples a pixel for URP's edge filter (a weak card, every Apple one, begins there: in a real build on the
+    M2 Pro the samples cost 14 to 35 ms at sunset), then draws a smaller picture, 85, 75, then 67 in the hundred of each side, spread and sharpened by URP (`PictureStepped`). The menu's
+    "Picture size" is over it. Words and the menu stay at the screen's size.
   - **A way back:** `-not all-looks` gives the sky and the sea of before, `-not` and a look's name leaves that one out. It is for
     the tools and for a machine that chokes, and is no setting in the menu.
   - **The high clouds combed by the wind** (`-cirrus-combed`) came with them the same evening, made anew (#1518): the user looked at
