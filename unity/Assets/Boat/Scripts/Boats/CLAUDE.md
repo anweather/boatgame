@@ -1345,7 +1345,7 @@ A scene of just the boats, to tweak and film them without the whole game: `Scene
   to a point at the stern. The sweeps before and after and the ship's pairs by part: `unity/Builds/pictures/C182/`.
 - **Clips:** `sail` and `row` film from alongside (the eye swings from her bow quarter to her stern quarter); `sweep`
   writes `sweep.txt` and films nothing.
-- **The cloth sweep (C181):** `workbench.mjs <vessel|all> cloth` (`WorkbenchFaults.Cloth`, into `cloth.txt`; exits 1 on a
+- **The cloth sweep (C181):** `workbench.mjs <vessel|all> cloth` (`ClothSwept`, into `cloth.txt`; exits 1 on a
   crossing): every sail of the vessel posed (`BoatRig.Posed`: set, swung to each boom angle from its `minBoom` to its
   `maxBoom` both sides every 2 degrees, full one way, the other and slack; the ship's yards braced with it,
   `ShipLook.BraceYards`) at heels of -20, 0 and 20 degrees, its cloth's triangles tested against every other drawn part

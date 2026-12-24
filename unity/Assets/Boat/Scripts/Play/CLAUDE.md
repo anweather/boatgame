@@ -441,10 +441,10 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 
 ### What the screen shows
 
-- The aim ring on what a hand can take, with its grab icon (`HelmHud.Dot`,
+- The aim ring on what a hand can take, with its grab icon (`AimRing`,
   `Marks`, B08): the only thing the game draws, but for the held mark low in the view
   (`Marks.Keys`), a held charm's icon (X28) and the small faint rings on the raft frame's empty log places while a log or the mast is carried
-  near it (`HelmHud.EmptyPlaces`, B75; `../Land/CLAUDE.md`).
+  near it (`AimRing.DrawEmptyPlaces`, B75; `../Land/CLAUDE.md`).
 - The debug panel (F2) and frame times (F3, `FrameMeter`) are shut until
   asked for. No words on the screen outside the menu and the debug panel.
 - The menu (`PauseMenu`, Esc or Start; mouse, keys or pad, B15): play
@@ -721,7 +721,7 @@ the views (`ViewTaker`).
 ### Playtest notes
 
 In a build, F10 saves a picture of the view and a line of where it was and
-what was going on (`HelmHud.Note`): `notes.txt` and a png each, in
+what was going on (`PlaytestNote`): `notes.txt` and a png each, in
 `%USERPROFILE%/AppData/LocalLow/anweather/Boat/notes` on the PC and
 `~/Library/Application Support/anweather/Boat/notes` on the Mac. Read the
 lines first; open a picture only where a line doesn't say enough.

@@ -952,7 +952,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   wind (C71, below; C68 jumped them 600 m off on the bearing nearest 15 degrees off dead before the wind the sea had there,
   `CityApproach.Find`, after `WindSettles`, and found no way in at Mawas and no wind at Rik); the sail set, heading at the quay. Start files in the build:
   `Start aboard five minutes off Mawas.bat` (`-made-islands -aboard -sail-in bone:13`), `Start aboard off Rik.bat`
-  (`bone:1`). Measured: `-sail-in-measure <folder>` (`CityVisit`) steers at the quay and says the minutes; two players
+  (`bone:1`). Measured: `-sail-in-measure <folder>` (`CitySailIn`) steers at the quay and says the minutes; two players
   `make/net.mjs <folder> 120 local citysail`. Found (C68): at the start's hour on seed 13 the wind blows 13 m/s
   straight out of Mawas's quay (toward 296 degrees, the quay facing 297), so no way in lies before the wind and the
   raft is blown off (734 m from the quay after a minute); at Rik on seed 1 there is no wind at all (0.0 m/s, the raft
