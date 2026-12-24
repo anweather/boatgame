@@ -4,6 +4,7 @@ import { DeepHearing$, ReefSpeaks$ as Reef, ThirdNote$ as Rule, ThirdNoteLeft$ }
 export const Begins = { eye: [-15.4, -16.9, 9.6], yaw: -2.32, pitch: 0.02 };
 export const Stations = [[-16.55, -16.95, 8.52], [-21.6, -17.6, 9.4], [-24.6, -18.4, 9.9], [-16.8, -22.6, 11.6]];
 export const Net = [-27.2, -18.7, 8.3], Alone = [-13.2, -24.45, 8.85], Door = [-13.1, -24.5, 7.8];
+export const Listening = 2 / 3;
 export const Families = { child: 8, net: 0, alone: Reef.Lacking };
 const soft = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u)), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const held = (t, from, long, comes = 0.18, goes = 0.35) => soft((t - from) / comes) * (1 - soft((t - from - long) / goes)), mixed = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u), tau = (dt, s) => 1 - Math.exp(-dt / s);
@@ -92,7 +93,7 @@ export class Third {
       c.at = c.at.map((v, i) => v + way[i] * go);
     }
     c.rings = 0;
-    const hushed = town !== null;
+    const softer = town !== null ? Listening : 1;
     if (c.state === 'asks') {
       if (!c.swims && this.answers(c, dt, pace)) {
         this.told.push('child');
@@ -100,8 +101,8 @@ export class Third {
         return;
       }
       const answered = l.own > 0, loud = answered ? 0.75 - 0.3 * l.gives : 0.8 * held(c.t % 4.2, 0.25, 2.2);
-      c.notes = c.swims || hushed ? [0, 0, 0] : c.two(loud, l.own);
-      if (!hushed && !c.swims) c.notes[l.sought] = 0.95 * c.breathed;
+      c.notes = c.swims ? [0, 0, 0] : c.two(loud * softer, l.own);
+      if (!c.swims) c.notes[l.sought] = 0.95 * c.breathed * softer;
       this.lights(c, dt, 0);
     } else if (c.state === 'laughs') {
       const t = c.t, hop = Math.floor((t - 1.5) / 0.13), chord = t < 1.5;
@@ -115,7 +116,7 @@ export class Third {
         c.goesTo('asks');
       }
     } else {
-      c.notes = [0, 0, 0];
+      c.notes = c.swims ? [0, 0, 0] : c.two(0.8 * Listening * held(c.t % 4.2, 0.25, 2.2));
       this.lights(c, dt, 0.35 * this.alone.lit);
     }
     if (this.net.full && c.state === 'asks' && !l.own && c.station < 3 && this.net.t > 5) {
@@ -150,9 +151,9 @@ export class Third {
       if (n.light > 0.55) this.told.push('pull');
     }
     if (n.clock >= Rule.PullEvery) Object.assign(n, { clock: n.clock - Rule.PullEvery, pulled: false, begun: null, cents: null, turn: n.turn + 1 });
-    const t = n.clock, pull = held(t, Rule.PullAt - 0.05, 0.85, 0.08, 0.3), hushed = town !== null ? 0 : 1;
+    const t = n.clock, pull = held(t, Rule.PullAt - 0.05, 0.85, 0.08, 0.3), softer = town !== null ? Listening : 1;
     n.haul = held(t, Rule.PullAt, 0.8, 0.45, 0.9);
-    n.notes = [Math.max(held(t, 0.42, 0.26, 0.04, 0.1), 0.7 * pull), Math.max(0.9 * held(t, 0, 0.2, 0.03, 0.1), 0.55 * pull), 0].map((v) => v * 0.95 * hushed);
+    n.notes = [Math.max(held(t, 0.42, 0.26, 0.04, 0.1), 0.7 * pull), Math.max(0.9 * held(t, 0, 0.2, 0.03, 0.1), 0.55 * pull), 0].map((v) => v * 0.95 * softer);
     n.rings = n.light > 0.55 && n.pulled ? 0.6 * pull : 0;
     n.shown += (n.net + 0.06 * n.haul - n.shown) * tau(dt, 0.28);
     this.lights(n, dt, n.pulled ? n.light * (1 - soft((t - 1.6) / 1.4)) : 0, 0.12);
@@ -164,7 +165,7 @@ export class Third {
   }
 
   waits(dt, pace, town) {
-    const a = this.alone, l = a.left, was = l.kept, filled = this.answers(a, dt, pace), hush = town !== null ? 0 : 1;
+    const a = this.alone, l = a.left, was = l.kept, filled = this.answers(a, dt, pace), softer = town !== null ? Listening : 1;
     a.rings = 0;
     if (filled) {
       this.told.push('alone filled');
@@ -193,7 +194,7 @@ export class Third {
       this.lights(a, dt, 0.22, 3);
       a.breathes = 1;
     }
-    a.notes = a.notes.map((v) => v * hush);
+    a.notes = a.notes.map((v) => v * softer);
   }
 
   inTown(dt, town) {
@@ -218,7 +219,7 @@ export class Third {
   }
 
   hush(metres) {
-    return soft((metres - 6) / 10);
+    return Listening + (1 - Listening) * soft((metres - 6) / 10);
   }
 
   nearest(eye) {

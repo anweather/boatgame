@@ -53,7 +53,6 @@ export class ThirdNotePlayed {
   step(dt, eye) {
     this.third.step(dt, { eye, pitch: this.state.pitch, pace: Math.hypot(...this.body.going), hand: this.state.hand, town: this.since });
     this.friend?.step(this.state.time, eye, this.state.yaw);
-    this.heard.humming = this.third.own.loud;
     this.heard.hushed = (h) => (h.clip === 'hum-town' ? 1 : this.third.hush(this.third.nearest(eye)));
     if (!this.voices && this.heard.sounds) this.voices = new Voices(this.heard.sounds);
     if (this.voices && this.heard.air.state === 'running') this.voices.step(this.heard.air.currentTime + 0.02, this.third, eye, this.state.yaw);
