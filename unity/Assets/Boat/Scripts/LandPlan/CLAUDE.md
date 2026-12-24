@@ -78,6 +78,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   `core/Experiments/E1660Door`), `DoorCliffs` (the hole, the ground tucked under, tops, ledges, feet), `LooseStones`, `DoorRockHanded`, `DoorRockSwitch`. All its rock is one basalt in lava flows, `LavaFlows` (which flow a
   place lies in, how far up it, how far it has weathered back), their columns `RockColumns` (the arch's legs, each flow's bays, the mass's sheaves),
   painted by the same sums in `Land/Shaders/RockColumns.hlsl`: change both, and make `rock.bin` again. `LedgePlants.On(DoorRock)`: what grows on its steps.
+  What moves before it (`CliffBirds`, `BlownFalls`, drawn by `../Land/Raising/CliffAirStep`) and the bed the surf reads at its foot (`RockShoals`) are made from `rock.bin` as it is.
   **Gotcha:** `StandsAt` under the arch is the sea's bed; `TopAt` there without a height to ask from is the arch's top.
   **Gotcha:** an undercut wall lies far below its own column's ground, so a chunk's list looks at the lowest ground within the cut's reach.
 - **Falling water** (#1707): `FallingWater`, `FallPlace`, `FallingHanded`; `../../../../docs/islands-and-land.md`, "Falling water in strands".

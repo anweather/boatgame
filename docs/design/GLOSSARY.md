@@ -841,7 +841,14 @@ and the sailing word follows once in brackets.
 : The Evening Door is **lava flows** laid one on the other, 15 to 40 m thick, all dipping gently one way (`LavaFlows`). From below, a flow is a thin **red
   soil** it baked, straight **columns**, a **mass** of small crooked ones and a rubbly top, its **rubble**. The soil weathers back, so the next flow stands
   behind a ledge: the wall climbs in **steps**, one a flow, each with a **grass bank** against the foot of the next. A **thread** is a thin fall of water
-  that comes out at a red soil and runs down the steps; it is not the great fall.
+  that comes out at a red soil and falls from step to step; it is not the great fall. In a wind it is a **blown fall** (`BlownFalls`): torn to spray before it
+  reaches the sea.
+
+**White birds** (of a cliff), **great block**, **spray haze** and **wind-clipped** (what tells how high the Evening Door is, #1660)
+: The **white birds** (`CliffBirds`) are the hundreds that sit on its ledges and turn before its face, at a bird's true size, fewer the higher; they are no
+  colony of the game's fishing birds and nobody hunts them. A **great block** is one of the few old fallen stones, as large as a house, that stand in the
+  shallows at its foot with the sea breaking round them (`RockShoals`). The **spray haze** is the pale air that lies on the lowest thirty metres of the rock seen
+  from far. **Wind-clipped** trees (`WindClipped`) are the small ones of a high crest, a quarter of their height by 130 m.
 
 **Old scar**, **fresh scar**, **bare heap**, **stretch** and **facet** (of the broken cliffs, #1661)
 : Where rock once broke from a cliff is a scar. An **old scar** is centuries old: dark as the face round it, lichen on it, grass and small bushes on its

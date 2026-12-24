@@ -373,6 +373,7 @@ Land/DoorFar.cs
 Land/Flax.cs
 Land/Raising/BrokenCliffsStepMade.cs
 Land/Raising/CayStepMade.cs
+Land/Raising/CliffAirStepMade.cs
 Land/Raising/CliffRockStepMade.cs
 Land/Raising/CliffsLater.cs
 Land/Raising/CliffsStep.cs

@@ -313,7 +313,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             g.stonesFrom = from;
             g.rock.Stones.Seen(from, place, g.stonesSeen);
         }
-        var parameters = new RenderParams(g.stoneLook) { shadowCastingMode = ShadowCastingMode.On, receiveShadows = true, worldBounds = new Bounds(eye.transform.position, Vector3.one * (4f * DoorRock.StonesShown)) };
+        var parameters = new RenderParams(g.stoneLook) { shadowCastingMode = ShadowCastingMode.On, receiveShadows = true, worldBounds = new Bounds(eye.transform.position, Vector3.one * (16f * DoorRock.StonesShown)) };
         for (int k = 0; k < g.stones.Length; k++)
             for (int first = 0; first < g.stonesSeen[k].Count; first += StonesADraw)
             {

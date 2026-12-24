@@ -4,13 +4,14 @@ using UnityEngine;
 
 public sealed class LooseStones
 {
-    public const float Patch = 48f, Grows = 0.3f, MovedBy = 1f, MetFrom = 1.1f, MetBelow = 34f;
+    public const float Patch = 48f, Grows = 0.3f, MovedBy = 1f, MetFrom = 1.1f, MetBelow = 34f, GreatFrom = 3f;
     const byte Tones = 36, Lies = 204;
 
     readonly Vector3[][] shapes;
     readonly int[][] faces;
     readonly float[] round;
     readonly Dictionary<(int, int), List<DoorRockStone>> patches = new();
+    readonly List<DoorRockStone> great = new();
     readonly float biggest;
 
     public LooseStones(DoorRock rock)
@@ -22,6 +23,11 @@ public sealed class LooseStones
             foreach (var c in shapes[s]) round[s] = Mathf.Max(round[s], c.magnitude);
         foreach (var stone in rock.stones)
         {
+            if (stone.size > GreatFrom)
+            {
+                great.Add(stone);
+                continue;
+            }
             var key = Of(stone.at);
             if (!patches.TryGetValue(key, out var some)) patches[key] = some = new List<DoorRockStone>();
             some.Add(stone);
@@ -39,10 +45,13 @@ public sealed class LooseStones
 
     IEnumerable<DoorRockStone> Within(Vector3 eye, float reach)
     {
+        foreach (var stone in great) yield return stone;
         for (int j = Mathf.FloorToInt((eye.z - reach) / Patch); j <= Mathf.FloorToInt((eye.z + reach) / Patch); j++)
             for (int i = Mathf.FloorToInt((eye.x - reach) / Patch); i <= Mathf.FloorToInt((eye.x + reach) / Patch); i++)
-                if (patches.TryGetValue((i, j), out var some))
-                    foreach (var stone in some) yield return stone;
+            {
+                if (!patches.TryGetValue((i, j), out var some)) continue;
+                foreach (var stone in some) yield return stone;
+            }
     }
 
     public int Seen(Vector3 eye, Vector3 middle, List<Matrix4x4>[] into)
@@ -63,7 +72,7 @@ public sealed class LooseStones
 
     public List<DoorRockStone> Met()
     {
-        var some = new List<DoorRockStone>();
+        var some = new List<DoorRockStone>(great);
         foreach (var patch in patches.Values)
             foreach (var stone in patch)
                 if (Round(stone) >= MetFrom && stone.at.y < MetBelow) some.Add(stone);

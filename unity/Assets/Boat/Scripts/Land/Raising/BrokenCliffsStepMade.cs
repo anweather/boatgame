@@ -76,6 +76,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         }
     }
 
+    public static float[] Shoals(RaisedIsland island) => island.Of<Made>().rock is DoorCliffs door ? RockShoals.Laid(island.heights, island.n, island.step, island.plan.half, door.rock) : island.heights;
+
     public static System.Func<int, int, bool> Hole(RaisedIsland island)
     {
         var g = island.Of<Made>();

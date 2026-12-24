@@ -250,6 +250,7 @@ public static class CommandLine
         new("-no-arrow-at-sea", "chart", "on (D66); -not no-arrow-at-sea: the chart always shows where the boat is (a number after it: 1 any charted land in sight keeps her on it, 2 only land known from near)"),
         new("-no-boat-standins", "boats", "off"),
         new("-no-cities", "city", "off"),
+        new("-no-cliff-birds", "land", "off"),
         new("-no-cliffs", "land", "off"),
         new("-no-falls", "land", "off"),
         new("-no-fire-shadows", "sky", "off"),

@@ -291,8 +291,14 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   (draw it where a neighbour shows another fineness), `Shows(stone, eye)`, `Ledges()` for plants. Painted by `Land/Shaders/BrokenRock.hlsl`,
   all its stone but the heaps by `RockColumns.hlsl` (keyword `_ROCK_COLUMNS`, set on the Door's material alone).
   **In lava flows** (#1660, `LavaFlows`): a dozen flows in sight, one dip; `DoorBig.InFlows` cuts the great shape into steps, a flow at a time, each standing back from the one below by a ledge of its own
-  width and by gullies that run down through several; `DoorBody` gives each flow its red soil eaten back, columns, crooked mass and rubble. The shader paints from the same table, and the threads of
-  water (`FlowThreads`, running by `_FallsClock`). `e1660door holes <folder>` counts from each eye where the inside of the rock shows. `docs/research/experiments/1660-the-door-in-flows/`.
+  width and by gullies that run down through several; `DoorBody` gives each flow its red soil eaten back, columns, crooked mass and rubble. The shader paints from the same table, and the wet dark
+  runs of its three threads (`FlowWetted`); the water itself is `BlownFalls`.
+  **How high it looks** (#1660): `CliffAirStep` draws two meshes, a draw each, moved wholly by their shaders: `CliffBirds` (white birds at true size, out from `OutFrom` to `OutTo` and not in a storm;
+  `-no-cliff-birds`) and `BlownFalls` (the threads as ribbons from lip to lip, traced on `rock.bin`, carried and torn by the wind at the island; `-no-falls`). Their C# and HLSL hold the same numbers
+  (`CliffAirTests`). The rock's paint lays haze low on it (`ColumnUnsprayed`) and its far grain is never coarser than a column or two and a half dots. Trees over 40 m are `WindClipped`. The great blocks
+  (`DoorBlocks`) are loose stones like the rest; `RockShoals` lays them and the wall's shelf into the bed the **surf** alone reads, so white water costs nothing new. A cell of the ground's
+  grid that would hang down the wall as a flap (`DoorCliffs.Flap`) is a hole where rock stands under it. `docs/research/experiments/1660-how-high-the-door-is/`.
+   `e1660door holes <folder>` counts from each eye where the inside of the rock shows. `docs/research/experiments/1660-the-door-in-flows/`.
   It takes `arch.bin`'s place. `docs/design/studies/evening-door/rock/`.
 - **The near isle (#1571, D61; GLOSSARY: near isle; raised in play behind `-near-isle`, off).** Its place is
   `IslandPlan.NearIsleCentre`, 7,400 m at 335 degrees from `World.HomeCentre`, (-3,127, 7,007), kept clear whether its ground
