@@ -117,6 +117,7 @@ public static partial class AshoreShapes
             var axle = front ? foreAt : hindAt;
             var hip = axle.at + Vector3.Lerp(V(side * wide, 0f, 0f), axle.x * (side * wide * 0.45f), settled) - Vector3.Lerp(Vector3.up, axle.y, settled) * (front ? k.chestHigh * 0.22f : k.rumpHigh * 0.1f);
             if (front) hip.z -= 0.06f * h;
+            else hip += axle.z * (0.2f * k.hip * settled);
             var stands = V(side * wide * 0.9f, k.paw * 0.6f + lift * walk, atZ + put + (front ? -0.02f : -0.1f) * k.hip);
             var rests = front ? V(side * wide * 1.02f, k.paw * 0.7f, atZ + ((k.tucks ? 0.42f : 0.72f) + 0.05f * side) * k.hip) : V(side * (wide * 1.05f + 0.085f * k.hip), k.paw * 0.7f, atZ + Mathf.Lerp(0.3f, 0.2f, fore) * k.hip);
             var foot = Vector3.Lerp(stands, rests, down);
@@ -159,7 +160,7 @@ public static partial class AshoreShapes
             var thigh = Vector3.Lerp(hip, knee, 0.5f);
             float folds = down * fore * (1f - settled);
             b.rings[0] = new AshoreBody.Ring(hip + axle.y * (Mathf.Lerp(0.05f, front ? 0f : -0.05f, down) * k.hip), k.leg * 0.8f, k.leg * (front ? 1.2f : Mathf.Lerp(1.75f, 1.05f, folds)), leg, leg);
-            b.rings[1] = new AshoreBody.Ring(thigh, k.leg * (front ? 0.68f : Mathf.Lerp(0.74f, 0.95f, folds)), k.leg * (front ? 0.8f : Mathf.Lerp(1.3f, 0.85f, folds)), leg, leg);
+            b.rings[1] = new AshoreBody.Ring(thigh, k.leg * (front ? 0.68f : Mathf.Lerp(0.74f, 0.95f, Mathf.Max(folds, settled))), k.leg * (front ? 0.8f : Mathf.Lerp(1.3f, 0.85f, folds)), leg, leg);
             b.rings[2] = new AshoreBody.Ring(knee, k.shank * 1.35f, k.shank * 1.6f, leg, leg);
             b.rings[3] = new AshoreBody.Ring(Vector3.Lerp(knee, foot, 0.72f), k.shank * 0.95f, k.shank, leg, leg);
             b.rings[4] = new AshoreBody.Ring(foot + toe * (k.paw * Mathf.Lerp(0.9f, front ? 1f : 2.2f, down)), k.paw * 0.95f, k.paw * 0.72f, foot_, foot_);

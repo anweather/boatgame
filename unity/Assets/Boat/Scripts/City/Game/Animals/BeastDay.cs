@@ -78,12 +78,35 @@ public sealed class BeastDay
         {
             if (k > 0)
             {
-                int parts = Mathf.CeilToInt((way[k] - way[k - 1]).magnitude / 0.4f);
-                for (int p = 1; p < parts; p++) path.Add(ground.On(Vector2.Lerp(way[k - 1], way[k], p / (float)parts)));
+                int parts = Mathf.CeilToInt((way[k] - way[k - 1]).magnitude / 0.25f);
+                for (int p = 1; p < parts; p++) Stepped(ground, path, Vector2.Lerp(way[k - 1], way[k], p / (float)parts));
+                Stepped(ground, path, way[k]);
             }
-            path.Add(ground.On(way[k]));
+            else path.Add(ground.On(way[k]));
         }
         return path;
+    }
+
+    const float Ledge = 0.22f;
+
+    static void Stepped(YardGround ground, List<Vector3> path, Vector2 to)
+    {
+        var next = ground.On(to);
+        var last = path[path.Count - 1];
+        if (Mathf.Abs(next.y - last.y) > Ledge)
+        {
+            bool up = next.y > last.y;
+            Vector2 low = up ? new Vector2(last.x, last.z) : to, high = up ? to : new Vector2(last.x, last.z);
+            float half = (next.y + last.y) * 0.5f, top = Mathf.Max(next.y, last.y);
+            for (int k = 0; k < 8; k++)
+            {
+                var mid = (low + high) * 0.5f;
+                if (ground.height(mid) > half) high = mid;
+                else low = mid;
+            }
+            path.Add(new Vector3(low.x, top, low.y));
+        }
+        path.Add(next);
     }
 
     public void Along(IReadOnlyList<Vector3> path, float pace, bool flaps = false, bool leaps = false, string why = null)

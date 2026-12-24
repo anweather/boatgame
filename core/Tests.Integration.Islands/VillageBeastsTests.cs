@@ -110,7 +110,7 @@ public class VillageBeastsTests
                 var p = Flat(n.at);
                 var ground = b.low ? fair.small : fair.big;
                 if (!ground.Free(p) && (ground.Nearest(p) - p).magnitude > 0.3f) bad.Add($"{b.name} at {t / Hour:0.00}, {plan.site.Local(p)}: {n.stay.why}");
-                if (Mathf.Abs(n.at.y - ground.height(p)) > 0.3f && !n.stay.leaps) bad.Add($"{b.name} at {t / Hour:0.00} is {n.at.y - ground.height(p):0.00} off the ground");
+                if (n.at.y - ground.height(p) is < -0.3f or > 0.6f) bad.Add($"{b.name} at {t / Hour:0.00} is {n.at.y - ground.height(p):0.00} off the ground");
                 if ((p - plan.site.middle).magnitude < 1.3f) bad.Add($"{b.name} in the fire at {t / Hour:0.00}");
                 foreach (var h in plan.huts)
                     if (h.raise != HomeRaise.Stilts && h.form != HomeForm.Shed && h.Outside(p) < 0.1f) bad.Add($"{b.name} in {h.name} at {t / Hour:0.00}");

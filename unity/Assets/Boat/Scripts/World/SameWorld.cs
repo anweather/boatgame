@@ -31,6 +31,7 @@ public static class SameWorld
         new("island-homes", "the farms and villages on the other islands"),
         new("island-plants", "the other islands' own woods"),
         new("animals-ashore", "the animals"),
+        new("village-animals", "the village's animals and the farms'"),
         new("broken-cliffs", "the broken cliffs"),
         new("evening-door-rock", "the Evening Door"),
         new("raft-made", "the raft as a home"),

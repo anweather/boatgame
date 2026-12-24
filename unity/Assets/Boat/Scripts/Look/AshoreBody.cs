@@ -84,7 +84,7 @@ public sealed class AshoreBody
     int Corner(Vector3 p, Vector3 n, Color c)
     {
         verts[corners] = frame.Put(p);
-        normals[corners] = frame.Way(n);
+        normals[corners] = frame.Way(n).normalized;
         colours[corners] = c;
         return corners++;
     }

@@ -15,6 +15,7 @@ What it can and cannot judge, held against Unity: `docs/research/kit-bench/READM
 | `bench.mjs scene <place's key> <name> <folder> --eye x,up,z --at x,up,z [words]` | one picture from an eye in a place |
 | `bench.mjs draw <city \| village:<key>> "<type>" <folder>` | one kind of building: four sides, a corner from 1.7 m, a sheet of its variations, a `.json` of the facts |
 | `bench.mjs beside <ours.png> <kept picture> <out.png> [--part l,t,r,b] [--kept-part l,t,r,b]` | a kept picture, ours, and ours half laid over it |
+| `dotnet run --project tools/kit-bench/Bodies -- <out.png> <pixels> <columns> "<kind> field=number ...\|from,high,metres" ...` | the animals' bodies alone, any pose from any side, in a second, no driver |
 | `raft.mjs <views.json> <folder> [names] [--fine 1]` | the crew's raft on her sea |
 | `kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` | one kind's pictures on one sheet for the user |
 | `painted_sheet.py <views.json> <out folder> "<title>=<folder>" ... [--pair <view>-<light>]` | a view on one sheet, before beside after, a row a light; with `--pair` two folders' picture of one light at full size |

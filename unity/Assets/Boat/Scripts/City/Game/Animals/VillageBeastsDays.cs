@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed partial class VillageBeasts
 {
     const int Shares = 5;
-    const float Knee = 0.55f, Trodden = 0.17f, PersonRoom = 0.45f, DockU = 0.36f, DockV = 43.4f, EndU = -1.5f, EndV = 54.35f, CatV = 0.5f, CrownWide = 13.5f, CrownHigh = 5.5f, Thatch = 0.17f;
+    const float Knee = 0.55f, Trodden = 0.17f, PersonRoom = 0.45f, DockU = 0.36f, DockV = 43.4f, EndU = -1.5f, EndV = 54.35f, CatV = 0.5f, CrownWide = 13.5f, CrownHigh = 5.5f, Thatch = 0.12f;
 
     static readonly HomePieceKind[] walkedOver = { HomePieceKind.Dock, HomePieceKind.DockHead, HomePieceKind.Landing, HomePieceKind.WalkInHut, HomePieceKind.CanoeYard, HomePieceKind.CanoeLaunch, HomePieceKind.Shelter };
 
@@ -303,7 +303,8 @@ public sealed partial class VillageBeasts
         {
             var night = yard.under[k];
             int salt = child * 16 + k;
-            var b = Add(AshoreKind.Hen, "a hen", whose, small, NightOf(yard, k, night), Outward(yard));
+            var b = Add(AshoreKind.Hen, "a hen", whose, small, NightOf(yard, k, night), Outward(yard) + Turned(k));
+            b.size = 0.9f + 0.18f * Kept(salt, 5);
             b.shy = 1.7f;
             b.quick = 2.8f;
             b.tint = (k + 0.5f + (many == 3 ? 1 : 0)) / 4f % 1f;
@@ -314,6 +315,8 @@ public sealed partial class VillageBeasts
     }
 
     Vector3 NightOf(Yard yard, int perch, Vector2 night) => yard.pole != null ? yard.pole[perch] : small.On(night);
+
+    static float Turned(int perch) => perch == 1 ? Mathf.PI - 0.2f : 0.35f * Mathf.Sin(perch * 2.4f + 0.6f);
 
     static float Outward(Yard yard) => yard.pole != null ? Mathf.Atan2(yard.off.x, yard.off.y) : Mathf.Atan2(yard.house.Front.x, yard.house.Front.y);
 
@@ -390,6 +393,7 @@ public sealed partial class VillageBeasts
             Until(d.Clock + (dust ? 14f : 3f) + 6f * U(salt * 400 + step, 29), dust ? BeastDoes.Settle : BeastDoes.Feed, dust ? "in the dust, in her own hollow" : "in the yard");
         }
         Roost(d, yard, perch, night);
+        if (yard.pole != null) d.For(1f, BeastDoes.Settle, Outward(yard) + Turned(perch), "on the pole under the eaves");
         Until(24f * hour, BeastDoes.Settle, yard.pole != null ? "on the pole under the eaves" : "under the house");
     }
 

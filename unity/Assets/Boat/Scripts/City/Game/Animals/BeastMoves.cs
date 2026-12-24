@@ -191,6 +191,7 @@ public static class BeastMoves
             case BeastDoes.Settle:
                 p.rest = S(0f, 1.2f, n.into) * S(0f, 0.6f, n.left);
                 p.look *= 0.5f;
+                if (n.stay.perched) (p.look, p.bow) = (p.look + 1.1f * Mathf.Sin(salt * 37f), 0.22f * p.rest * Mathf.Abs(Mathf.Cos(salt * 23f)));
                 break;
         }
         return p;

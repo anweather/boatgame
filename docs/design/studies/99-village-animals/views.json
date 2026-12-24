@@ -12,7 +12,7 @@
   {"name": "pet-one", "eye": [-0.6, 42.5, 1.65], "at": [0.36, 43.5, 0.15], "fov": 58, "hour": 9, "light": "noon", "beasts": "pet1+at0", "from": 5, "seconds": 3},
   {"name": "pet-two", "eye": [-0.6, 42.5, 1.65], "at": [0.36, 43.5, 0.15], "fov": 58, "hour": 9, "light": "noon", "beasts": "pet2+at0", "from": 0, "seconds": 8, "rate": 6},
   {"name": "belly", "eye": [-0.6, 42.5, 1.65], "at": [0.36, 43.5, 0.15], "fov": 58, "hour": 9, "light": "noon", "beasts": "pet2+at0", "from": 6, "seconds": 3},
-  {"name": "scratch", "eye": [-0.7, 41.9, 1.4], "at": [0.36, 43.5, 0.25], "fov": 52, "hour": 11.4, "light": "noon", "from": 3, "seconds": 9, "rate": 6},
+  {"name": "scratch", "eye": [-0.7, 41.9, 1.4], "at": [0.36, 43.5, 0.25], "fov": 52, "hour": 11.4, "light": "noon", "from": 0, "seconds": 7, "rate": 5},
   {"name": "goat-rears", "eye": [2.4, 18.6, 1.65], "at": [5.1, 17.0, 0.9], "fov": 50, "hour": 9.427, "light": "noon", "from": 4, "seconds": 6, "rate": 5},
   {"name": "goat-bench", "eye": [12.4, -16.6, 1.65], "at": [15.1, -20.0, 0.9], "fov": 50, "hour": 13.1, "light": "noon", "seconds": 8, "rate": 4},
   {"name": "dock-asleep", "eye": [-0.2, 41.4, 1.65], "at": [0.45, 43.5, 0.15], "fov": 60, "hour": 10, "light": "noon", "seconds": 4, "rate": 5},

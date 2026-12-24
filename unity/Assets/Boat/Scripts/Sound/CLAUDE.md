@@ -73,8 +73,9 @@ the switch the loops' pitches bend a quarter as far (`RecordedParts.Pitch`), the
 and what only the ear can settle: `../../../../../docs/research/sound/T181.md`. Cost: the banks 4.8 MB in the build;
 362 s of loops as floats (32 MB) once made. `core/Tests.Sound/PartsMixerTests`.
 
-**The animals people keep (#99):** `YardRecipes`: the crow, the hen's talk and squawk, the dog's one bark, claws on planks; asked for by name
-(`BeastSounds`, the city's). Judged by number only (`core/Tests.Sound/BeastVoicesTests`).
+**The animals people keep (#99):** free recordings, a file a take (`Resources/BeastSound`, credits beside them; 0.3 MB), listed in `BeastTakes`, read ahead in the
+background by `BeastClips` and played by `AskedSounds` when asked for by name (`BeastSounds`, the city's); until a take is read, `YardRecipes`' sums for the crow, the
+hens, the bark and the claws. Cut by `python3 tools/sound/beasts.py <recordings>` from `docs/research/sound/beasts/beasts.json`; it fetches nothing (freesound asks machines to stay away). Judged by number only (`core/Tests.Sound/BeastVoicesTests`).
 
 **The old song and the great storm, `-song` (#1628, #1648; off by default, the user's ear decides):** the tune is data
 (`OldSong`: a note's pitch, length and syllable; `Timed` lays it in seconds), sung by `SungVoice` (a pitch that slides and
