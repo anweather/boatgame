@@ -280,6 +280,7 @@ public class HelmHud : MonoBehaviour
         Vector3? thing = s.TieAt ?? (s.LookingAt != null ? s.LookingAt.transform.position : s.CouldHelp != null ? s.CouldHelp.Eyes - Vector3.up * 0.15f : s.LooseAt);
         bool can = thing.HasValue || s.CouldBoard != null;
         if (can) ringMark = Marks.For(s);
+        var oar = can ? null : OarWanted(s);
         if (hand != null && !hand.Knows)
         {
             hand.Step(s.CarriesLoose, s.transform.position);
@@ -292,6 +293,12 @@ public class HelmHud : MonoBehaviour
         {
             var seen = ThirdPersonView.Seen(cam, thing.Value);
             if (seen.z > 0f) at = new Vector2(seen.x, Screen.height - seen.y);
+        }
+        if (oar != null && cam != null)
+        {
+            can = true;
+            ringMark = Mark.Rowing;
+            at = HelmShown.Kept(ThirdPersonView.Seen(cam, oar.transform.position), Screen.width, Screen.height);
         }
         float effort = s.HangingOn != null ? s.Climb : s.Pulling != null ? s.PullShare : 0f;
         float dt = GameClock.Step;
@@ -312,6 +319,36 @@ public class HelmHud : MonoBehaviour
             GUI.color = new Color(tint.r, tint.g, tint.b, 0.75f * ringShown);
             GUI.DrawTexture(new Rect(ringAt.x - inner * 0.5f, ringAt.y - inner * 0.5f, inner, inner), disc);
         }
+        GUI.color = Color.white;
+    }
+
+    static readonly bool helmShown = CommandLine.Has(HelmShown.Flag);
+
+    static Handle OarWanted(Sailor s)
+    {
+        if (!helmShown || s.boat == null || !s.boat.Rig.MastBroken || !s.HandsEmpty || s.AtTheOars) return null;
+        Handle best = null;
+        float least = float.PositiveInfinity;
+        foreach (var h in s.boat.Handles)
+        {
+            float far = h.grip == Grip.Oar ? (h.transform.position - s.transform.position).sqrMagnitude : float.PositiveInfinity;
+            if (far >= least) continue;
+            least = far;
+            best = h;
+        }
+        return best;
+    }
+
+    void Rail(Sailor s)
+    {
+        if (!helmShown || heldMark != Mark.Tiller || s.boat == null || s.boat.Rudder == null) return;
+        float size = Mathf.Round(Screen.height * 0.05f), half = size * HelmShown.Rail, y = Screen.height * 0.86f + size * HelmShown.Under, x = Screen.width * 0.5f;
+        float over = HelmShown.Over(s.boat.Rudder.angle, Rudder.Most), knob = size * 0.3f, thin = Mathf.Max(2f, size * 0.04f);
+        GUI.color = new Color(1f, 0.94f, 0.78f, 0.55f);
+        GUI.DrawTexture(new Rect(x - half, y - thin * 0.5f, half * 2f, thin), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(x - thin * 0.5f, y - size * 0.14f, thin, size * 0.28f), Texture2D.whiteTexture);
+        GUI.color = new Color(1f, 0.82f, 0.49f, 0.95f);
+        GUI.DrawTexture(new Rect(x + over * half - knob * 0.5f, y - knob * 0.5f, knob, knob), disc);
         GUI.color = Color.white;
     }
 
@@ -359,6 +396,7 @@ public class HelmHud : MonoBehaviour
             stillFor = 0f;
         }
         if (heldMark == Mark.None) return;
+        Rail(s);
         stillFor = s.Moving.magnitude < 0.1f ? stillFor + dt : 0f;
         if (stillFor >= 5f) { heldAt = GameClock.Time; stillFor = 0f; }
         float since = GameClock.Time - heldAt;

@@ -23,6 +23,7 @@ public static class AllNew
         new("talk", "the village speaks when a hand is raised"),
         new("hand-first", "somebody at the dock raises a hand first and holds it until you raise yours"),
         new("hand-shown", "the ring shows a mouse button held, until one thing has been carried"),
+        new("helm-shown", "the steering oar's mark shows how far over it lies, and the oars are shown when the mast is gone"),
         new("trade", "the ask board, the stall and the coins"),
         new("made-islands", "the made islands"),
         new("broken-cliffs", "the islands' cliffs in broken rock"),

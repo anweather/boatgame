@@ -386,6 +386,7 @@
     <Compile Include="$(Game)Net/Domains.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/HandoverEase.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/NetWords.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Menu/HelmShown.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Menu/HelmWords.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Menu/MenuWords.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/HostClockFollow.cs" Link="Game/%(Filename)%(Extension)" />

@@ -9,10 +9,12 @@ const said_ = location.hash, was = said_.includes('was'), watches = said_.includ
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), Mended = !was, RowSeat = [0, -0.45], Oars = [[-1.05, 0.25, -0.5], [1.05, 0.25, -0.5]], Grip = [0.12, 0.45, -1.5];
 const Line = 'It takes everybody\u2019s first mast.';
 
+const parts = said_.startsWith('#home') ? null : fetch('begins.json').catch(() => ({ ok: false }));
+
 export class Morning {
   static async of(voyage, first) {
     if (first.key !== 'the-cay' || said_.includes('crossing')) return null;
-    const r = await fetch('begins.json');
+    const r = await (parts ?? fetch('begins.json'));
     return r.ok ? new Morning(voyage, first, await r.json()) : null;
   }
 
