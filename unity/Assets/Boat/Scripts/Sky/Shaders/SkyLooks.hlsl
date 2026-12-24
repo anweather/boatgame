@@ -29,6 +29,10 @@
 #define LOOK_GLOW
 #endif
 
+#if (defined(SKY_ALL) || defined(SKY_MIXED)) && !defined(AIR_LOOKS)
+#define AIR_LOOKS
+#endif
+
 #ifdef LOOK_FLUFF
 float _CloudFluff;
 #else

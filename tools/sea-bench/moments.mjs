@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Steps, compiled, material_, seaDll, seaKeywordOf, seaProgram, smallWaves, spvOf, vec4Picture } from './bench.mjs';
+import { Steps, compiled, material_, seaPlainBuilt, seaKeywordOf, seaProgram, smallWaves, spvOf, vec4Picture } from './bench.mjs';
 import { cloudsLaidOver, hazeLine, lookOf, meanOfLooks, skyBegun, skyPasses, skyReady } from '../sky-bench/bench.mjs';
 import { camera, cameraPush, toneNumbers } from '../sky-bench/lib.mjs';
 import { ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, meanColour, shadowOver, shadowRect, skyLight } from './lib.mjs';
@@ -14,7 +14,7 @@ export function seasMade(t, plan, jobs, list) {
   const more = Object.entries(plan.more).map(([k, v]) => `${k}=${v}`);
   const lines = jobs.map((j) => [j.into, `sky=${j.sky}`, `material=${material_()}`, `seed=${plan.seed}`, `world=${j.world}`, `hour=${j.hour}`, `x=${plan.x}`, `z=${plan.z}`, 'eye=1.7', `yaw=${plan.yaw}`, `weather=${plan.weather}`, 'foam=held', 'foam-seconds=0', ...more].join('\t'));
   writeFileSync(list, lines.join('\n') + '\n');
-  execFileSync(t.dotnet, [seaDll, 'many', list], { env: t.env, stdio: ['ignore', 'ignore', 'inherit'] });
+  execFileSync(t.dotnet, [seaPlainBuilt(t), 'many', list], { env: t.env, stdio: ['ignore', 'ignore', 'inherit'] });
 }
 
 export function drawn(t, plan, run, moments) {
@@ -56,7 +56,7 @@ export function drawn(t, plan, run, moments) {
   return moments.map((_, n) => seq.read(`toned${n}.f32`));
 }
 
-const fromTheSea = ['_HazeGrey', '_Air', '_FogLook', '_StormMurk', '_RaysFaded', '_WorldShape', '_GreenFlash'];
+const fromTheSea = ['_HazeGrey', '_Air', '_AirAloft', '_FogLook', '_StormMurk', '_RaysFaded', '_WorldShape', '_GreenFlash'];
 
 function namedApart(seq, tag, lay) {
   const before = seq.lines, known = seq.known, targets = new Set();
@@ -113,7 +113,7 @@ export function skiesBehind(t, plan, folder, moments) {
   }));
   second.run(t);
   return moments.map((_, n) => ({
-    globals: { _FarHaze: airs[n].line, unity_FogColor: [...airs[n].mean, 1], ...skyLight(faces.map((_f, i) => second.read(`${n}-face${i}.f32`)), side), _CloudShadowRect: rect, _CloudShadowHere: shadowOver(airs[n].shadow) },
+    globals: { _FarHaze: airs[n].line, unity_FogColor: [...airs[n].mean, 1], ...skyLight(faces.map((_f, i) => second.read(`${n}-face${i}.f32`)), side, plan.shadeKept), _CloudShadowRect: rect, _CloudShadowHere: shadowOver(airs[n].shadow) },
     pictures: { behind: second.read(`${n}-sky.f32`), probe: second.read(`${n}-probe.f32`), shadows: airs[n].shadow },
   }));
 }

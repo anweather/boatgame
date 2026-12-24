@@ -48,6 +48,7 @@
     <Compile Include="$(Game)World/SmallLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/CommandLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/AllLooks.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/AirLooks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/AllNew.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/FrameShare.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/NewSounds.cs" Link="Game/%(Filename)%(Extension)" />
@@ -385,6 +386,8 @@
     <Compile Include="$(Game)World/LeafLight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/EveningLight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/MoonSilver.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/StormsAfar.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/FogAloft.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/FogDrifts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/CirrusGrid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/CirrusWisps.cs" Link="Game/%(Filename)%(Extension)" />
@@ -451,11 +454,14 @@
     <Compile Include="$(Game)Sea/BeachLook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/BeachSands.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaBlue.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/SeaFromHigh.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaDrift.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/FoamTorn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaGlow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaLooks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/UnderTeal.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/UnderwaterClear.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/UnderSurge.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaPublished.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WindLinesFlight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SprayThrown.cs" Link="Game/%(Filename)%(Extension)" />
@@ -559,6 +565,7 @@
     <Compile Include="$(Game)Materials/TintRatio.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/FloraKind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/FloraPalette.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Materials/ReefPalette.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/IslandPlantPalette.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/IslandPlantPaletteHome.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/StrangePalette.cs" Link="Game/%(Filename)%(Extension)" />

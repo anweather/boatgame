@@ -140,7 +140,7 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     seen from above are the spindrift and wind lines, not foam.
   - The scene keeps a serialized copy of these numbers; a new default needs
     the scene rebuilt, or (as B124 did with `foldAt`) a new field name.
-  - `-all-looks` turns the sea's looks (`-sea-blue`, `-foam-torn`, `-sea-glow`) on with the sky's ("Every new look at once" in `sky-and-light.md`).
+  - `-all-looks` turns the sea's looks (`-sea-blue`, `-foam-torn`, `-sea-glow`, `-under-clear`) on with the sky's ("Every new look at once" in `sky-and-light.md`).
   - **The foam torn from the waves (`-foam-torn [s]`, off by default; `FoamTorn.cs`, plain, `core/Tests.Sea/FoamTornTests.cs`):**
     `SeaFoam` lays its square by the kernel `StepTorn` instead of `Step`, in `ARGBHalf` (16 MB for the two, from 8): r the foam lying
     there (a third left after 3 s), g how fresh it is (1.5 s), b the bubbles stirred under it (2.6 s, spreading round), a what breaks
@@ -184,6 +184,9 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   `WakeWaves` (#1605), for the shader to take in #1606.
 - `WindLines`: pale lines in the air round the view that ride the wind, more
   and faster the harder it blows (`WindLine.shader`). Not drawn inside the ship's hull, as the sea is not (B413, `SeaKeptOut.hlsl`, shared with `Sea.shader`): one crossing her lower deck read as a thin line of sea on its floor.
+- **The farthest whitecaps (#1518, with `-foam-torn`):** where a pixel is some 60 m deep and more (from a hill), as many as the wind makes (`FarWhiteCover`), not times `TornWind.more` as nearer: with it the far sea was a band of white bars.
+- **Foam by a low sun (#1518, with `-foam-torn`):** `FoamByLowSun.hlsl`, read by `Sea.shader`'s foam and `Spray.shader`'s torn rags: under a sun 30 degrees up and wholly
+  under 9, the sun's share is drawn toward a pale gold and laid by how the water faces the sun, the sky's share is a clear blue. Lit as the ground is, foam was orange on dark: rust. No texture reads.
 - **Spray torn (#1518, with `-foam-torn`):** `SprayTorn` (plain, in the core): a crest or a bow throws small drops, each a short streak, and a thin
   puff torn to rags as it ages (`Spray.shader` `_TORN`), gone in about half a second; the far crests' mist is the same rags. The mist's soft streaks,
   1 to 2 m wide from 12 m off, were the pale discs seen by day: a streak seen along its flight is a disc. Off, all is as before.
@@ -224,6 +227,24 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   with bubbles and specks. It follows the camera drawn (T09, `Underwater.UnderFor`): the player's own depth
   while the camera is within 2.5 m of them, else the camera's own depth under the sea (a filming camera on the
   hill is never drawn under water while the player swims).
+- **Under water, clear (experiment #1493, off by default; `-under-clear`, `UnderwaterClear.cs`):** set by `Underwater.cs`, which writes every `_Under*` number.
+  - **One sum for the water** (`Shaders/UnderClear.hlsl`): what is left of a thing after its way through the water (`way.lost`, red first) and the light the
+    water sends back along that way (`UnderAlong`), used by the ball round the eye, the land, the cliffs, the reef and the sea's underside, so all fade into
+    one colour. Blue over deep water, turquoise where the bed is near (`_UnderBed`: its depth at the eye and its fall round it, `UnderwaterClear.Bed`).
+    The numbers are said twice, there and in `UnderwaterClear.Level` (the haze for what fades by the air's own sums, the boats); `tools/sea-bench/under.test.mjs` holds them equal.
+  - **The glow and the shafts** (`UnderGlowToward`, `UnderBeams`): toward the sun as the water bends it; a shaft is the small waves' squeeze read round the sun's way, so it moves in their time.
+  - **The surface from below** (`UnderSurface.hlsl`): the drawn waves' normal with the three small squares' slopes; inside the window the sky's probe along the
+    bent ray and the sun broken in it, outside it the deep and, over a bed under 14 m, the lit bottom; the foam's square and the wake over it.
+  - **The bottom:** the beach's sand (`BeachSand.hlsl`) is drawn under water whether `-beach` is on or not, with the net `UnderGathered` on it. Grass, fans and
+    weed lean with the three waves that move the bottom's water most (`UnderSurge`, `_UnderSurge`).
+  - **The line:** it stands on a lens 0.2 m before the eye (`UnderwaterClear.Lens`), where the drawn sea is (the height less `UndrawnHeight`), so crossing takes as long as the lens is tall. `_SeaUnder`
+    is 0 over, 1 under, 2 while the line cuts the view: then the sea, the land, the cliffs and the reef ask for each pixel which side it is seen through (`UnderHere`). The sheet
+    (`UnderLine.hlsl`, `Waterline.shader`) draws the line, makes what is under it up to 13% larger from the screen's picture, and the drops after.
+    What fades by the air alone (boats, people) takes the air's fade while the view is cut and the water's (`IEyeInWater.Fades`) once it is all under.
+  - **Its cost**, texture reads and sums a pixel, counted from the compiled shaders with the switch's branches settled: above water none, the same count to the sum (the sea 121 and 8,493,
+    the land 25 and 6,356, the reef 4 and 137). Under, before and after: the water with nothing in it 0 and 313, now 3 and 127; the sea from below 2 and 381, now 22 and 627; the reef 6 and 425, now 4 and 335; the land 27 and 6,076,
+    now 24 and 11,526 (every branch of the beach's sand counted). While the line cuts the view: the sheet 15 and 693 (1 and 416), and the sea both its sides.
+  - Pictures, before and after, and the film: `docs/research/looks/look-under-the-surface/`; drawn by `tools/sea-bench/under-views.mjs` and `under-film.mjs`.
 - **Green light through steep waves (B144, narrowed by B156):** `Sea.shader` lets the sky's light from
   beyond a wave through its thin top toward the eye, a greyish bottle green: only just under a crest
   (`ThroughCrestFrom` 0.25 to `ThroughCrestFull` 0.75 of half the sea's height there), only on a steep
@@ -369,6 +390,12 @@ plan's numbers are `FarWaves.cs` (plain C#, in the core), set each frame as `_Se
 `_SeaFarCaps`. Pictures: `tools/views/far/f23-crest-views.txt` (500 m straight down at three winds, the drawn waves
 written beside each, `waves=1`) and `python3 tools/views/far/crests.py <take> <view>` (the picture's crests against the
 sea's: at winds 1, 2.5 and 4 the swell within 4.1 degrees and 6%, the wind sea within 7.3 degrees and 18%); `tools/views/far/f23-film-views.txt` (rising from the deck to 500 m and down, `rise=`).
+
+**With `-sea-blue`, from over a deck** (`SeaFromHigh.cs`, `SeaFromHigh.hlsl`, #1518): the picked waves lay as corduroy, long straight stripes to the horizon. From 9 m up
+(whole from 20) `Sea.cs` turns `SEA_FROM_HIGH` on and the pixel cuts each picked wave into groups, bends its crests, takes the mesh's own share of it out of the slope, lays a
+second train of three waves across the wind's (drawn from the height alone, ridden by nothing), a chop out of the detail's four reads by patches so its tile does not show, and the
+gusts as long dark patches; all of it is gone by 4.5 km. Under 9 m the keyword is off: the raft's sea is the same to the byte. How striped a picture is:
+`python3 tools/sea-bench/corduroy.py <picture.png>` lays its water flat and says how much of the pattern one wave and one way make.
 
 The far sea at midnight is not black: from 250 and 500 m it reads as the near sea does (27 to 30 of 255 at the guard's
 size). What the `black` rule caught there is a far island (13 to 14 km off) against it: clear air (`ClearReach` 60 km)

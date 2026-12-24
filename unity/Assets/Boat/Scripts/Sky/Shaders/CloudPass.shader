@@ -286,6 +286,7 @@ Shader "Hidden/Boat/Cloud Pass"
             float4 Line(Varyings i) : SV_Target
             {
                 Silver = _MoonSilver;
+                StormsAfarSeen = false;
                 float way = floor(i.uv.x * _HazeLine.x) * (2.0 * PI / _HazeLine.x);
                 float3 d = JustOverTheLine(way, _HazeLine.y);
                 float3 sun = normalize(_SunDirection);

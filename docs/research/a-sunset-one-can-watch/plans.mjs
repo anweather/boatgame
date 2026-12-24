@@ -1,8 +1,7 @@
 // The three films' plans (README.md beside it), written into the folder given: which moment of the world each frame of tools/sea-bench/film.mjs shows, and the skies drawn between which it blends.
 import { writeFileSync } from 'node:fs';
 const into = process.argv[2] ?? '/tmp/film';
-const looks='cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow,moon-silver,fog-drifts';
-const base={seed:'1',x:'455.7',z:'372.2',pitch:0,fov:60,looks,more:{boat:'0.7,-1.7,-90,0.2',aboard:'1',torn:'1',glow:'1'},sets:{_SeaBlue:[1]},batch:10};
+const base={seed:'1',x:'455.7',z:'372.2',pitch:0,fov:60,looks:'all',more:{boat:'0.7,-1.7,-90,0.2',aboard:'1'},sets:{},batch:10};
 const band=0.51774, fps=15, W0=2700;
 const H0=18-band, slowRate=2*band/64, fastRate=2*band/24;
 const keys=[]; for(let h=H0-0.004;h<18.62;h+=0.0125) keys.push({hour:h,world:W0+(h-H0)/slowRate});
