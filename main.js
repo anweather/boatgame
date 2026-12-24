@@ -40,6 +40,7 @@ async function begin() {
   solid = new Solid({ facts: town.facts, cells, heightAt: () => -Infinity });
   solid.fills = (x, z) => solid.near(x, z, 9).forEach((c) => c.solid || solid.binned(c, solidOf(c, town.facts.looks)));
   body = new Body(solid, 0);
+  body.minds = 1.1;
   const P = hall.programs;
   crowd = new Crowd(gl, folk, { person: P.person, shade: P.personCast, foot: P.footprint });
   life = new Life(folk, town.facts, (x, z, most) => {

@@ -174,6 +174,7 @@ export class Body {
     this.swims = false;
     this.kept = null;
     this.home = null;
+    this.minds = 0;
   }
 
   set(x, y, z) {
@@ -234,6 +235,7 @@ export class Body {
     const ground = this.ground(to.x, to.z);
     if (ground > oy + (stepped ? Knee : 0.12) || (away > 1e-4 && stepped && ground > floor - 0.02 && ground - this.ground(ox, oz) > Steep * away + 0.01 && ground > oy + 0.02)) return false;
     if (this.stands && oy - Math.max(floor, floor < this.water - 0.2 ? this.water - 0.6 : floor) > Dares) return false;
+    if (this.minds && this.stands && away > 1e-4 && this.falls(to, away)) return false;
     if (floor > oy + 0.02) {
       const roof = this.solid.under(to.x, to.z, floor + 0.5, floor + Tall - 0.12);
       if (roof < Infinity) return false;
@@ -245,6 +247,11 @@ export class Body {
     if (this.stands && floor > oy - Knee && floor > -Infinity) this.at[1] = floor;
     else if (floor > oy) this.at[1] = floor;
     return true;
+  }
+
+  falls(to, away) {
+    const [ox, oy, oz] = this.at, u = this.minds / away, x = to.x + (to.x - ox) * u, z = to.z + (to.z - oz) * u;
+    return oy - this.floor(x, z, oy + Knee) > Dares;
   }
 
   mounts(dx, dz) {
