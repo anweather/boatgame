@@ -96,10 +96,11 @@ function laidIsland(t, o, folder) {
 }
 
 export function skyOf(t, o) {
-  const name = `h${o.hour}-${(o.weather || 'own').replace(/[^a-z0-9.]+/gi, '_')}${o.looks ? `-${o.looks.replace(/[^a-z0-9]+/gi, '_')}` : ''}`, kept = join(build, 'skies', name);
+  const [x, z] = (o.spot ?? '0,0').split(','), when = o.world && o.world !== '2400' ? `w${o.world}-${x}_${z}-` : '';
+  const name = `${process.env.BENCH_AS_PLAYED === '1' ? 'played-' : ''}${when}h${o.hour}-${(o.weather || 'own').replace(/[^a-z0-9.]+/gi, '_')}${o.looks ? `-${o.looks.replace(/[^a-z0-9]+/gi, '_')}` : ''}`, kept = join(build, 'skies', name);
   if (existsSync(join(kept, 'light.json'))) return { file: join(kept, 'faces.f32'), ...JSON.parse(readFileSync(join(kept, 'light.json'), 'utf8')) };
   mkdirSync(kept, { recursive: true });
-  const folder = inputs(t, { seed: 1, world: '2400', hour: o.hour, x: '0', z: '0', eye: '1.7', weather: o.weather, looks: o.looks, month: o.month ?? '' });
+  const folder = inputs(t, { seed: String(o.seed ?? 1), world: o.world ?? '2400', hour: o.hour, x, z, eye: '1.7', weather: o.weather, looks: o.looks, month: o.month ?? '' });
   const given = JSON.parse(readFileSync(join(folder, 'inputs.json'), 'utf8'));
   const reflects = compileSky(t);
   const seq = skyBegun(new Sequence(join(kept, 'run'), join(here, '../sky-bench/build')), given.textures, folder);

@@ -25,6 +25,8 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   `--foam-step` (0.1 s), the waves running. `--foam held` lays it as the golden views do: 90 steps on a sea standing still,
   then `--still` frames in which it only spreads (1000 fits the kept pictures). For a quick look at colour and shine: `--foam held`, or fewer seconds.
 - `--fog <0 to 1>` holds the fog's look (`Sky.FogLook`) whatever the weather: up to 0.15 it hides nothing the clear air does not, 0.2 hides an island past 2 to 3 km, 0.4 past 550 m, 1 past 40 m.
+- `--isles home+forest+wreck+<key>` lays true islands, as their far shapes, where they stand. `--gust <seconds>` (with `--breeze 1`) is the first trip's squall, so long after it strikes (less than nought: before).
+- `BENCH_AS_PLAYED=1` gives the weather a new world has: its fair start, and its fogs as often as in the game. The sky and ashore benches take it too.
 - `--breeze 1` is the first trip's steady breeze; `--wind-to` the way the wind blows; `--drifted <seconds>` how long the small
   ripples have drifted.
 - `--land <folder>` draws an island in the same picture (`land.hlsl`), solid under and over the water: the folder is what

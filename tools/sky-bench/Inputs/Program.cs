@@ -152,8 +152,7 @@ public static class Program
         TheSameEveryTime();
 
         var pace = PaceSettings.Default;
-        pace[FairStart.Minutes] = 0f;
-        pace[Fog.FogDays] = 1f;
+        if (Environment.GetEnvironmentVariable("BENCH_AS_PLAYED") != "1") (pace[FairStart.Minutes], pace[Fog.FogDays]) = (0f, 1f);
         double now = pace.Weather(world);
         var toward = WeatherCells.Steering(seed) * 8f;
         var drift = new Vector2((float)(toward.x * Drift * now), (float)(toward.y * Drift * now));
