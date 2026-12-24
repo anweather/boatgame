@@ -530,7 +530,7 @@ export class Voyage {
     this.course += (now - this.course) * (1 - Math.exp(-dt / 5));
   }
 
-  uses() {
+  uses(pressed = false) {
     if (this.on !== 'raft' || this.climb) return false;
     if (this.morning?.takes()) return true;
     const drowns = [...this.page.together.friends.values()].find((f) => f.said?.on === 'sea' && f.at && Deck$.CanPull(flat(this.local), flat(this.pose.in(f.at))));
@@ -543,7 +543,7 @@ export class Voyage {
       return true;
     }
     if (this.works) return this.stops(), true;
-    if (!Deck$.NearTheOar(flat(this.local))) return false;
+    if (!pressed && !Deck$.NearTheOar(flat(this.local))) return false;
     if (this.crew.Hands() >= 2) return this.says('Somebody has the oar, and somebody the rope.', 4), true;
     const other = this.crew.Hands() === 1;
     Object.assign(this, { works: true, how: AtTheOar, told_: -9 });
@@ -642,8 +642,8 @@ export class Voyage {
   }
 
   aground() {
-    const { row, crossing: { home: { dockHead } } } = this;
-    return row[24] > 0.5 && Math.hypot(row[7], row[9]) < 0.6 && Math.hypot(row[0] - dockHead[0], row[2] - dockHead[1]) < 80;
+    const { row, key } = this;
+    return key === 'home-village' && row[24] > 0.5 && Math.hypot(row[7], row[9]) < 0.6;
   }
 
   coaches(speed) {

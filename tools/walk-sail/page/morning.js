@@ -158,6 +158,7 @@ export class Morning {
       this.hand = { id: t.id, at, x: t.x, y: t.y, raises: true };
       return taken;
     }
+    if (this.touch && Mended && this.signAt && Math.hypot(at[0] - this.signAt[0], at[1] - this.signAt[1]) < 44) return this.voyage.uses(true) ? 'hand' : null;
     if (this.whole || this.voyage.on) return null;
     if (this.hand?.stays) {
       if (!this.onTheLog(at) && !(this.beach.lays && this.placeAt && Math.hypot(at[0] - this.placeAt[0], at[1] - this.placeAt[1]) < 80)) return null;
@@ -339,9 +340,11 @@ export class Morning {
     if (this.aboard) watched.did('aboard');
     if (voyage.works) watched.did('oar');
     if (voyage.sailed && Math.hypot(row[7], row[9]) > 0.8 && watched.did('off')) voyage.water.readies();
+    this.signAt = null;
     if (!this.aboard || voyage.works || this.rows || voyage.climb) return void this.ring.on(null);
     const row_ = this.mastless, spots = row_ ? Oars : [Grip], middle = [innerWidth / 2, innerHeight / 2], near = spots.map((p) => this.screen(pose.out(p), Mended)).filter(Boolean).sort((a, b) => Math.hypot(a[0] - middle[0], a[1] - middle[1]) - Math.hypot(b[0] - middle[0], b[1] - middle[1]))[0];
-    this.ring.on(near && Mended ? this.kept(near) : near, row_ ? 'oars' : 'tiller');
+    this.signAt = near && Mended ? this.kept(near) : near;
+    this.ring.on(this.signAt, row_ ? 'oars' : 'tiller');
   }
 
   turnsToHer(dt) {
