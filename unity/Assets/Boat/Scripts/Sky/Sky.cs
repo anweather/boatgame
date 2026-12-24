@@ -1051,6 +1051,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     void Needs()
     {
         bool plain = CloudFluff.Strength <= 0f && CloudSea.Strength <= 0f, gathered = CloudFluff.Strength >= 1f;
+        if (needsShown == null) SetT(NeedsId, Texture2D.blackTexture);
         if (needs != null && needs.gathered != gathered) needs = null;
         if (needs == null && (plain || gathered))
         {
