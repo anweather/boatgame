@@ -5,7 +5,7 @@ using UnityEngine;
 public class IceCalvings : MonoBehaviour
 {
     public const float Reach = CalvingSlab.Reach, Seen = 15000f, LookEvery = 1f, Fresh = CalvingSlab.Fresh, Step = CalvingSlab.Step, Proud = CalvingSlab.Proud, Levels = 8;
-    public const float CrackNear = 80f, CrackFar = 7000f, BittenLow = CalvingSlab.BittenLow;
+    public const float CrackNear = 80f, CrackFar = 7000f, ChipsSeen = 4000f, BittenLow = CalvingSlab.BittenLow;
 
     sealed class Shown : CalvingShown
     {
@@ -114,75 +114,81 @@ public class IceCalvings : MonoBehaviour
         return s;
     }
 
+    static bool Near(Vector3 eye, float x, float face) => World.Distance(new Vector2(eye.x, eye.z), new Vector2(x, face)) < ChipsSeen;
+
     void Play(int seed, Shown s, double now, Vector3 eye)
     {
         var c = s.plan;
-        var high = new Vector3(c.x, Mathf.Lerp(s.low, s.top, 0.7f), s.face - 10f);
-        var foot = new Vector3(c.x, 0f, s.face - Mathf.Max(8f, c.thick));
-        while (s.crack < s.cracks.Count && s.cracks[s.crack] <= now)
-        {
-            float share = (float)s.crack / s.cracks.Count;
-            Sounds.Once("Ice: crack", high, 0.55f + 0.45f * share, 0.8f + 0.4f * Seeded.Unit(seed, c.stretch, s.crack, 7590), CrackNear, CrackFar);
-            Heard++;
-            if (share > 0.3f && World.Distance(new Vector2(eye.x, eye.z), new Vector2(c.x, s.face)) < 4000f)
-            {
-                float along = Mathf.Lerp(s.x0, s.x1, Seeded.Unit(seed, c.stretch, s.crack, 7594));
-                MeteorLooks.Chips(new Vector3(along, Mathf.Lerp(s.low, s.top, 0.55f + 0.4f * Seeded.Unit(seed, c.stretch, s.crack, 7595)), s.face - 2f), 0.8f + 2.5f * share, 0.5f + share);
-            }
-            if (s.crack == 0) Debug.Log($"ICE calving at ({c.x:0}, {s.face:0}) of {c.width:0} m by {s.top - s.low:0} m: the first crack at {now:0.0}, it falls at {c.at:0.0}");
-            s.crack++;
-        }
-        while (s.trickle < s.trickles.Count && s.trickles[s.trickle] <= now)
-        {
-            float along = Mathf.Lerp(s.x0, s.x1, Seeded.Unit(seed, c.stretch, s.trickle, 7591));
-            float share = 1f - (float)(c.at - s.trickles[s.trickle]) / IceCalving.TricklesFor;
-            Sounds.Once("Ice: trickle", new Vector3(along, s.low, s.face - 6f), 0.4f + 0.5f * share, 0.9f + 0.3f * Seeded.Unit(seed, c.stretch, s.trickle, 7592), CrackNear, 2500f);
-            if (World.Distance(new Vector2(eye.x, eye.z), new Vector2(along, s.face)) < 4000f)
-            {
-                MeteorLooks.Chips(new Vector3(along, Mathf.Lerp(s.low, s.top, 0.9f), s.face - 3f), 2f + 6f * share, 1.2f + share);
-                MeteorLooks.Splash(new Vector3(along, 0f, s.face - 4f), 1.5f + 2f * share, 3f + 6f * share, 2f);
-                MeteorLooks.IceCloud(new Vector3(along, 1f, s.face - 4f), 3f + 6f * share, 6f + 10f * share, 1.5f, 160);
-            }
-            s.trickle++;
-        }
+        for (; s.crack < s.cracks.Count && s.cracks[s.crack] <= now; s.crack++) Crack(seed, s, now, eye);
+        for (; s.trickle < s.trickles.Count && s.trickles[s.trickle] <= now; s.trickle++) Trickle(seed, s, eye);
         double since = now - c.at;
         if (since >= 0 && !s.ringed)
         {
             s.ringed = true;
-            Ring(c, s, foot);
+            Ring(c, s, new Vector3(c.x, 0f, s.face - Mathf.Max(8f, c.thick)));
         }
         if (since >= 0 && !s.fell)
         {
             s.fell = true;
             Slab(seed, s);
-            Sounds.Once("Ice: roar", high, 1f, 0.85f, 150f, 9000f);
+            Sounds.Once("Ice: roar", High(s), 1f, 0.85f, 150f, 9000f);
             Fallen++;
             Debug.Log($"ICE calving at ({c.x:0}, {s.face:0}) falls at {now:0.0}: {c.width:0} m wide, {s.top - s.low:0} m high, {c.thick:0} m thick, in {s.blocks.Count} blocks");
         }
-        if (s.pieces.Count > 0)
+        if (s.pieces.Count == 0) return;
+        for (int i = 0; i < s.pieces.Count; i++) Fall(seed, s, i, (float)since);
+        if ((float)since > IceCalving.Lasts) Drop(s);
+    }
+
+    static Vector3 High(Shown s) => new Vector3(s.plan.x, Mathf.Lerp(s.low, s.top, 0.7f), s.face - 10f);
+
+    void Crack(int seed, Shown s, double now, Vector3 eye)
+    {
+        var c = s.plan;
+        float share = (float)s.crack / s.cracks.Count;
+        Sounds.Once("Ice: crack", High(s), 0.55f + 0.45f * share, 0.8f + 0.4f * Seeded.Unit(seed, c.stretch, s.crack, 7590), CrackNear, CrackFar);
+        Heard++;
+        if (share > 0.3f && Near(eye, c.x, s.face))
         {
-            float t = (float)since;
-            float h = s.top - s.low;
-            for (int i = 0; i < s.pieces.Count; i++)
-            {
-                var b = s.blocks[i];
-                var pose = IceCalving.PoseOf(seed, c, i, b, s.low, t);
-                s.pieces[i].transform.SetPositionAndRotation(s.pivot + pose.at, pose.turn);
-                if (!pose.wet || s.splashed[i]) continue;
-                s.splashed[i] = true;
-                var at = s.pivot + pose.at;
-                var spot = new Vector3(at.x, 0f, at.z);
-                float big = Mathf.Max(b.x1 - b.x0, b.y1 - b.y0);
-                MeteorLooks.IceBurst(spot, big * 0.7f, Mathf.Min(70f, 0.6f * big + 0.45f * h + 8f), 5f);
-                if (!s.landed)
-                {
-                    s.landed = true;
-                    MeteorLooks.Dome(new Vector3(c.x, 0f, s.face - Mathf.Max(10f, c.thick)), c.width * 0.6f, Mathf.Min(45f, 0.4f * h + 10f), 7f);
-                    MeteorLooks.IceCloud(new Vector3(c.x, 2f, s.face - Mathf.Max(8f, c.thick)), c.width * 1.2f, Mathf.Min(90f, 0.6f * h + 15f), 5f);
-                }
-            }
-            if (t > IceCalving.Lasts) Drop(s);
+            float along = Mathf.Lerp(s.x0, s.x1, Seeded.Unit(seed, c.stretch, s.crack, 7594));
+            MeteorLooks.Chips(new Vector3(along, Mathf.Lerp(s.low, s.top, 0.55f + 0.4f * Seeded.Unit(seed, c.stretch, s.crack, 7595)), s.face - 2f), 0.8f + 2.5f * share, 0.5f + share);
         }
+        if (s.crack == 0) Debug.Log($"ICE calving at ({c.x:0}, {s.face:0}) of {c.width:0} m by {s.top - s.low:0} m: the first crack at {now:0.0}, it falls at {c.at:0.0}");
+    }
+
+    void Trickle(int seed, Shown s, Vector3 eye)
+    {
+        var c = s.plan;
+        float along = Mathf.Lerp(s.x0, s.x1, Seeded.Unit(seed, c.stretch, s.trickle, 7591));
+        float share = 1f - (float)(c.at - s.trickles[s.trickle]) / IceCalving.TricklesFor;
+        Sounds.Once("Ice: trickle", new Vector3(along, s.low, s.face - 6f), 0.4f + 0.5f * share, 0.9f + 0.3f * Seeded.Unit(seed, c.stretch, s.trickle, 7592), CrackNear, 2500f);
+        if (!Near(eye, along, s.face)) return;
+        MeteorLooks.Chips(new Vector3(along, Mathf.Lerp(s.low, s.top, 0.9f), s.face - 3f), 2f + 6f * share, 1.2f + share);
+        MeteorLooks.Splash(new Vector3(along, 0f, s.face - 4f), 1.5f + 2f * share, 3f + 6f * share, 2f);
+        MeteorLooks.IceCloud(new Vector3(along, 1f, s.face - 4f), 3f + 6f * share, 6f + 10f * share, 1.5f, 160);
+    }
+
+    void Fall(int seed, Shown s, int i, float t)
+    {
+        float h = s.top - s.low;
+        var b = s.blocks[i];
+        var pose = IceCalving.PoseOf(seed, s.plan, i, b, s.low, t);
+        s.pieces[i].transform.SetPositionAndRotation(s.pivot + pose.at, pose.turn);
+        if (!pose.wet || s.splashed[i]) return;
+        s.splashed[i] = true;
+        var at = s.pivot + pose.at;
+        var spot = new Vector3(at.x, 0f, at.z);
+        float big = Mathf.Max(b.x1 - b.x0, b.y1 - b.y0);
+        MeteorLooks.IceBurst(spot, big * 0.7f, Mathf.Min(70f, 0.6f * big + 0.45f * h + 8f), 5f);
+        if (!s.landed) Land(s, h);
+    }
+
+    static void Land(Shown s, float h)
+    {
+        var c = s.plan;
+        s.landed = true;
+        MeteorLooks.Dome(new Vector3(c.x, 0f, s.face - Mathf.Max(10f, c.thick)), c.width * 0.6f, Mathf.Min(45f, 0.4f * h + 10f), 7f);
+        MeteorLooks.IceCloud(new Vector3(c.x, 2f, s.face - Mathf.Max(8f, c.thick)), c.width * 1.2f, Mathf.Min(90f, 0.6f * h + 15f), 5f);
     }
 
     static void Drop(Shown s)

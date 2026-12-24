@@ -1237,6 +1237,7 @@
     <GameModuleFile Include="$(Game)Boats/StoresAboard.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/WheelOrders.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipClimb.cs"                                   Module="ship" />
+    <GameModuleFile Include="$(Game)Meteor/CalvingBlockFaces.cs"                          Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/CalvingSlab.cs"                                Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/CharmCasting.cs"                               Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/CharmHeld.cs"                                  Module="meteor" />
