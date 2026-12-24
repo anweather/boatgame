@@ -153,6 +153,9 @@ Shader "Boat/Broken Cliff"
                 #else
                 BrokenRock rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
                 #endif
+                #ifdef _ROCK_PEAK
+                PeakFloor(input.local, normalize(input.normalWS), input.kind.b, footprint, _RockOld.rgb, rock);
+                #endif
                 float3 bent = normalize(n - (rock.bump - n * dot(rock.bump, n)));
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 float sunHere = CloudShadow(p.xz) * light.shadowAttenuation;

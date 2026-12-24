@@ -104,7 +104,7 @@ public class PeakInPlayTests
         Assert.IsEmpty(walked.faults, string.Join("\n", walked.faults.Select(f => $"{f.kind} {f.what} at {f.at}")));
         Assert.AreEqual(PeakHanging.Buildings.Count, walked.counted["room"].tried);
         Assert.AreEqual(PeakWays.All.Length, walked.counted["way"].tried);
-        Assert.AreEqual(TownStart.Eyes, town.start.eyes.Length);
+        Assert.AreEqual(PeakHangingGround.Eyes.Length, town.start.eyes.Length);
         foreach (var hour in town.folk)
         {
             Assert.Greater(hour.Count, 25);

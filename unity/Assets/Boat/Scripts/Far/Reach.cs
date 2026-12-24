@@ -13,8 +13,6 @@ public static class Reach
 
     public static float Away(Vector2 centre, Vector2 eye, float eyeHeight) => new Vector3(centre.x - eye.x, eyeHeight, centre.y - eye.y).magnitude;
 
-    public static float Over(float eyeHeight, float peak) => Mathf.Max(0f, eyeHeight - Mathf.Max(0f, peak));
-
     public static float ShownFrom(IslandSeen plan) => NearWithin(plan) * (1f + HandOverBand);
 
     public static bool ShownNear(IslandSeen plan, float away) => away < ShownFrom(plan);

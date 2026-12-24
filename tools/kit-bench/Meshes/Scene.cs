@@ -1082,6 +1082,8 @@ public sealed class Scene : IScene
 
     public float FloorAt(float x, float z) => OwnRock ? 0f : FloorOf(plan, ground, x, z);
 
+    public TownLamps Lights => new(place, Array.Empty<Vector3>());
+
     public bool OwnRock => place.isle != null;
     public RockLaid rock;
 

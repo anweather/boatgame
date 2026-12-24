@@ -14,10 +14,10 @@ public class ReachTests
         var peak = new IslandSeen(IslandPlan.MakeTownIsle(TownSpots.Of("peak-hanging").Value, Seed, new High()));
         foreach (var off in new[] { Vector2.zero, new Vector2(110f, -110f), new Vector2(-110f, 60f) })
         {
-            Assert.AreEqual(0f, Reach.FarLeft(peak, Reach.Away(peak.centre, peak.centre + off, Reach.Over(2260f, peak.Extent.peak))), "its far shape is laid over it");
-            Assert.IsTrue(Reach.ShownNear(peak, Reach.Away(peak.centre, peak.centre + off, Reach.Over(2260f, peak.Extent.peak))));
+            Assert.AreEqual(0f, Reach.FarLeft(peak, Reach.Away(peak.centre, peak.centre + off, FarGrown.Over(2260f, peak.Extent.peak))), "its far shape is laid over it");
+            Assert.IsTrue(Reach.ShownNear(peak, Reach.Away(peak.centre, peak.centre + off, FarGrown.Over(2260f, peak.Extent.peak))));
         }
-        Assert.AreEqual(2200f, Reach.Over(2260f, 60f), "over a low island one is as high as before");
+        Assert.AreEqual(2200f, FarGrown.Over(2260f, 60f), "over a low island one is as high as before");
     }
 
     sealed class High : IMadeGround

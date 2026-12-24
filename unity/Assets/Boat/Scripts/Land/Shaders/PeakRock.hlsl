@@ -1,6 +1,7 @@
 // The beds and joints of the rock the city above the clouds hangs on (_ROCK_PEAK of BrokenCliff.shader, over the worn gorge's painting): three
 // sizes of flat beds, each broken in blocks of its own tone, dark in the shadow under it and here and there at an upright joint, leaning a little
-// each its own way so the sun tells them apart. The walking page's painting (page/gorge.js, Beds), whose rock it is. A bed too fine for the eye
+// each its own way so the sun tells them apart. Where one walks (PeakFloor) the bed lies bare: slabs of one stone, each a little its own tone,
+// broken off straight, dust in the joints, and worn too smooth for the lumps of a wall. The walking page's painting (page/gorge.js, Beds), whose rock it is. A bed too fine for the eye
 // is left out before it is asked for.
 #ifndef BOAT_PEAK_ROCK
 #define BOAT_PEAK_ROCK

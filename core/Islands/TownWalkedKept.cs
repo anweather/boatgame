@@ -586,6 +586,11 @@ public sealed class TownWalkedKept
     void Eyes()
     {
         if (!landed) return;
+        if (place.eyes != null)
+        {
+            town.start.eyes = place.eyes.Select(e => (feet.Near(e, 0.5f, 0.6f, 0.6f).Where(s => Mine(s) && s.stands).Select(s => (Vector3?)s.at).FirstOrDefault() ?? throw new ArgumentException($"{place.key}: nobody can stand at its eye {e.x} {e.y} {e.z}")) + Vector3.up * 1.62f).ToArray();
+            return;
+        }
         var eyes = new List<Vector3> { town.start.stand };
         var along = Ways().SelectMany(w => w.line).Select(p => feet.Spots(p - Vector2.one * 0.3f, p + Vector2.one * 0.3f, land.sea, Top).Where(s => Mine(s) && s.stands).Select(s => (Vector3?)s.at).FirstOrDefault()).Where(p => p != null).Select(p => p.Value).ToList();
         if (along.Count > 0) eyes.Add(along.OrderByDescending(p => p.y).First());

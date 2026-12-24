@@ -22,6 +22,8 @@ all that stands. Its top lies 665 m under the lift's head, its towers reach over
 
 ## What a builder with Unity does next
 
+**Done since (brief 359): it stands in the game, with the lift and the fall. Start at [in-the-game/README.md](in-the-game/README.md); the list under this is as it was.
+
 1. Picture place `peak-hanging`; nothing here has been seen in Unity. The rock must be handed over as an `IBrokenRock` (as `GorgeRock` is): `PeakRock.Rock`, `Out` and `Look` are what it asks.
 2. The lift, the nets, the kites and the water are the page's; the game has none of them yet.
 3. A fall: the page sets one back at the lift's head. What the game does is question 3 of the guide.

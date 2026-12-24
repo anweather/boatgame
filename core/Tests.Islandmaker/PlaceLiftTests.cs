@@ -35,6 +35,13 @@ public class PlaceLiftTests
     }
 
     [Test]
+    public void ItCarriesOnlyWhoStandsInIt()
+    {
+        foreach (var inside in new[] { Vector3.zero, new Vector3(1f, 0.02f, -1f), new Vector3(0f, 1.2f, 0f) }) Assert.IsTrue(lift.Holds(inside), $"{inside}");
+        foreach (var outside in new[] { new Vector3(0f, 0f, 1.6f), new Vector3(0f, -3f, 0f), new Vector3(-40f, 0f, 3f), new Vector3(0f, 742f, 0f) }) Assert.IsFalse(lift.Holds(outside), $"{outside}");
+    }
+
+    [Test]
     public void ItsPiecesAreInThePlanAndItsWayIsClear()
     {
         var plan = PlaceList.Find(PeakHanging.Key).Plan;

@@ -8,6 +8,12 @@ public sealed class PeakHangingGround : ITestGround
     public const float Nothing = -60f, Highest = 70f, LostUnder = -9f;
     readonly Dictionary<(int, int), float> stands = new();
 
+    public static readonly Vector3[] Eyes =
+    {
+        new(153.9f, 4.04f, 87.6f), new(141.5f, 4.04f, 92.4f), new(105.2f, 12.04f, 89.2f), new(75f, 24f, 92.6f), new(78f, 14f, 98.4f),
+        new(48.4f, 18.4f, 107.6f), new(26f, 20.03f, 111.2f), new(66.5f, 24.8f, 81f), new(61.4f, 27f, 70.6f), new(155f, 17f, 94f),
+    };
+
     public static readonly MadePlace[] Places =
     {
         new(PeakHanging.Key, PeakHanging.Settlement, () => new PeakHangingGround(), new PlaceKit(PeakHangingKit.Kinds, PeakHangingKit.Make, PeakHangingKit.Said, PeakHangingKit.Features))
@@ -15,6 +21,7 @@ public sealed class PeakHangingGround : ITestGround
             ways = () => PeakWays.All.Select(w => (w.name, w.line.Select(p => new Vector2(p.x, p.z)).ToArray(), w.half)), heights = () => PeakWays.All.Select(w => (w.name, w.line, w.half)),
             folk = PeakFolk.At, people = () => PeakFolk.Count, dress = PersonDress.Coat, isle = () => new PeakMountain(), begins = (PeakHanging.Again, PeakHanging.AgainFaces), lostUnder = LostUnder,
             lift = new PlaceLift(PeakHangingWorks.BasketPiece, PeakHanging.BasketAt, PeakHangingWorks.BarrelPiece, PeakHanging.BarrelAt, PeakHanging.Axle, PeakHanging.WheelRound, PeakHangingWorks.BasketHalf),
+            eyes = Eyes,
             glows = new PlaceGlow[] { new(CityLooks.LampFlame, 1.1f), new(CityLooks.OiledLamp, 0.6f, 1.7f), new(CityLooks.Ember, 0.1f, burns: true) },
         },
     };

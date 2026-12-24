@@ -118,6 +118,7 @@ public sealed class MadePlace
     public (Vector3 stand, Vector3 faces)? begins;
     public float lostUnder = float.NegativeInfinity;
     public PlaceLift lift;
+    public Vector3[] eyes;
 
     readonly Lazy<SettlementPlan> plan;
     readonly Lazy<ITestGround> ground;

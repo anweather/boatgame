@@ -188,15 +188,14 @@ public static class Program
             canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
             lamps = LampsOf(scene.lamps), smokes = scene.smokes.Select(k => new[] { k.at.x, k.at.y, k.at.z, k.size }).ToArray(), row = scene.Row, cut = !float.IsNaN(ask.cut), column = scene.Column is { } m ? new[] { m.at.x, m.at.y, m.at.z, m.reach, m.rise, m.lean, m.pale, m.fire } : null, wetGround = scene.wet == null ? null : new { from = new[] { scene.wet.from.x, scene.wet.from.y }, across = scene.wet.Across, scene.wet.size },
             rooms = scene.storeys.GroupBy(r => r.building).Select(b => (storeys: b.ToList(), far: b.Min(r => Vector3.Distance(r.world((r.room.lo + r.room.hi) * 0.5f), eye)))).Where(b => scene.Row || b.far < LitTo).OrderBy(b => ask.rooms.Length > 0 && b.storeys[0].building == 1 ? -1f : b.far).SelectMany(b => b.storeys).Take(Rooms).Select(r => RoomSaid(r.room, r.world, r.turn)).ToArray(),
-            rock = scene.rock == null ? null : RockSaid(folder, scene.rock), gleams = scene.Gleams, trodden = scene.trodden == null ? null : TroddenSaid(folder, scene),
+            rock = scene.rock == null ? null : RockSaid(folder, scene.rock, scene.Lights), gleams = scene.Gleams, trodden = scene.trodden == null ? null : TroddenSaid(folder, scene),
         }, scene.Shines, ask.thin && Environment.GetEnvironmentVariable("BENCH_SHEET") == "1");
         return 0;
     }
 
-    static object RockSaid(string folder, RockLaid rock)
+    static object RockSaid(string folder, RockLaid rock, TownLamps lights)
     {
         float[] V(Vector4 v) => new[] { v.x, v.y, v.z, v.w };
-        var lights = new TownLamps(PlaceList.Find(PeakHanging.Key), Array.Empty<Vector3>());
         var said = lights.lamps.SelectMany(l => new[] { l.at.x, l.at.y, l.at.z, l.reach }).Concat(lights.lamps.SelectMany(l => new[] { l.colour.x, l.colour.y, l.colour.z, l.Code })).ToArray();
         int wide = lights.grid.across * CanopyLampGrid.PerCell;
         Console.Error.WriteLine($"lamps {lights.lamps.Count}, cells crowded {lights.grid.crowded}");

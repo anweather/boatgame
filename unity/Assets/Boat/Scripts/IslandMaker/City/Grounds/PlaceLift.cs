@@ -42,5 +42,7 @@ public sealed class PlaceLift
         return basketAt + new Vector3(Sway(seconds, down), -down, 0f);
     }
 
+    public bool Holds(Vector3 from) => Mathf.Abs(from.x) < half + 0.2f && Mathf.Abs(from.z) < half + 0.2f && from.y > -0.5f && from.y < 2.5f;
+
     public Vector3 BarrelAt(float seconds) => barrelAt + Vector3.down * (Rise - Down(seconds));
 }

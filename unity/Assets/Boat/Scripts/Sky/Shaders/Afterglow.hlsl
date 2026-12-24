@@ -147,7 +147,8 @@ GlowRound GlowAllRound(float3 d, float3 sun)
 float3 GlowFromAbove(GlowRound g, float3 d, float3 sun, float3 p, float dist, float lit, float high, float storm)
 {
     float open = lerp(GlowHollowOpen, 1.0, high), crest = smoothstep(GlowCrestFrom, GlowCrestTo, high);
-    float3 sky = lerp(GlowDeepBlue * dot(g.top, float3(0.2126, 0.7152, 0.0722)), g.top, high) * (open * GlowTopShare) + g.west * (lit * open * GlowWestShare) + g.east * ((1.0 - lit) * open * GlowEastShare);
+    float3 sky = lerp(GlowDeepBlue * dot(g.top, float3(0.2126, 0.7152, 0.0722)), g.top, high) * (open * GlowTopShare) 
+        + g.west * (lit * open * GlowWestShare) + g.east * ((1.0 - lit) * open * GlowEastShare);
     float last = lit * crest * GlowReaches(p.y, dist, GlowToward(d, sun)) * (1.0 - GlowStormDark * storm);
     return GlowNightBlue * (open * open * smoothstep(3.0, 6.5, _Afterglow.y)) + sky * (GlowWhite * lerp(1.0, GlowEyeOpens, smoothstep(2.5, 5.0, _Afterglow.y))) + GlowLast * (last * _Afterglow.z);
 }

@@ -15,7 +15,8 @@ float StarlitShare()
 float3 Starlit(float3 own, float3 sky)
 {
     float bright = dot(own, Luminance709) / max(dot(sky, Luminance709), 1e-6);
-    float3 dim = sky * (SeaOfCloudSeen() ? lerp(StarlitHollow, StarlitHill, smoothstep(StarlitHollowAt, StarlitHillAt, bright)) : lerp(StarlitFoot, StarlitCrown, smoothstep(0.0, StarlitFormFull, bright)));
+    float3 dim = sky * (SeaOfCloudSeen() ? lerp(StarlitHollow, StarlitHill, smoothstep(StarlitHollowAt, StarlitHillAt, bright))
+        : lerp(StarlitFoot, StarlitCrown, smoothstep(0.0, StarlitFormFull, bright)));
     return lerp(own, dim, StarlitShare() * (1.0 - smoothstep(StarlitOwnFrom, StarlitOwnWhole, bright)));
 }
 
