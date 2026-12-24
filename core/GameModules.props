@@ -34,6 +34,7 @@
     <GameModuleFile Include="$(Game)World/CitySwitches.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/ClimbLine.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/ClothWing.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/ComesAndGoes.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/CommandLine.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Cost.cs"                                        Module="world" />
     <GameModuleFile Include="$(Game)World/CutLeaves.cs"                                   Module="world" />

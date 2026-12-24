@@ -7,7 +7,7 @@ public sealed class ChairInPlay : MonoBehaviour
 {
     public const string Flag = "-the-chair", Folder = "HollowFolk/", Said = "Go on. I have had eleven thousand.";
     public const float TellsNear = 0.5f, TellsFar = 3f, SaysWithin = 6f, SaysAfter = 0.6f, SaysFor = 4.4f, GlowReach = 7f, Mouth = 1.45f;
-    public const int Rows = 154, GlowIs = -373;
+    public const int Rows = 163, GlowIs = -373;
 
     public static readonly Vector3 Begins = new(-39.5f, HollowPlan.Quay, 30.6f);
     public const float BeginsYaw = 111f;
