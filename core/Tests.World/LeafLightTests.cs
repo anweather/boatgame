@@ -108,8 +108,7 @@ public class LeafLightTests
     }
 
     [TestCase("KIT_WET", "Materials/Shaders/Kit.shader")]
-    [TestCase("GROUND_NEW GROUND_LEGEND", "Land/Shaders/Land.shader")]
-    [TestCase("GROUND_LEGEND", "Look/Shaders/ForestTree.shader", "Look/Shaders/Grass.shader")]
+    [TestCase("GROUND_NEW", "Land/Shaders/Land.shader", "Look/Shaders/ForestTree.shader", "Look/Shaders/Grass.shader")]
     [TestCase("GREAT_SHADOW", "Land/Shaders/CliffRock.shader", "Life/Shaders/Reef.shader", "Look/Shaders/Bird.shader")]
     [TestCase("SEA_MET", "Sea/Shaders/Sea.shader")]
     public void WhatIsOffIsNotCompiledIn(string words, params string[] shaders)
@@ -127,6 +126,6 @@ public class LeafLightTests
     {
         Assert.That(Script("World/Shaders/LeafLight.hlsl"), Does.Match(@"bool LeafLit\(\)\s+\{\s+return _LeafLight\.x > 0\.0;\s+\}"));
         foreach (string shader in new[] { "Look/Shaders/Palm.shader", "Look/Shaders/PalmStand.shader", "Look/Shaders/ForestTree.shader", "Look/Shaders/Grass.shader", "Materials/Shaders/Kit.shader" })
-            Assert.That(Script(shader), Does.Not.Match(@"#pragma \w+ [^\n]*(LEAF_LIT|KIT_LEAF|GROUND_NEW)"), shader);
+            Assert.That(Script(shader), Does.Not.Match(@"#pragma \w+ [^\n]*(LEAF_LIT|KIT_LEAF|GROUND_LEGEND)"), shader);
     }
 }
