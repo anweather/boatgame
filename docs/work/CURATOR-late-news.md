@@ -1,0 +1,8 @@
+# From the curator, 21:20 (UTC-7), for brief 263; take this file out when it is read
+
+**The Mac timed the real build** (M2 Pro, three new games each, on #1708 with a table): with nothing switched on one can move after 18.6 s; with -all-new after 93 to 102 s, home alone 77 s, 2.6 to 3.1 GB for 1.6. **64 of the 77 s are one step, the ground (GroundStep), 3.5 with nothing on;** the broken rock is 7.2, the palms 7.7 for 3.1. Without Unity you measured 16.6 s for all of it, so something in the ground's step is several times slower in Unity's own runtime (Mono) than in .NET.
+
+- Your c7cbba0f6 (the old cliff face asked once a block) may be most of it: the Mac is asked to time it.
+- **Time under Mono too,** or you are blind to this: install mono (Debian has mono-runtime and mono-devel), build the island tool for a target it runs, and time start-cost there beside .NET. What is slow there and not here is usually: a dictionary or set keyed by a tuple or a struct without its own IEquatable and GetHashCode (it boxes), a lambda made for each point, LINQ or foreach over an interface in a hot loop, Span and vector types that Mono does not turn into machine words, Math.Clamp and generic maths through an interface, many small arrays. Go through the ground's step for these first, then the palms.
+- The aim is the player's: with everything new on one can move within 20 s on that Mac, and home's memory within a tenth of today's.
+- A test cannot hold Mono's time, but it can hold what makes it slow: count the asks, the allocations (GC.GetAllocatedBytesForCurrentThread) and the points, and fail when they grow by a tenth.
