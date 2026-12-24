@@ -575,7 +575,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         float sunUp = trueSun.y;
         var dir = NightSky(trueSun, baseIntensity, out var lightNow);
         GreenFlash.Set(Here.Seen, FogLook, HourHere, Latitude, Pace.HourSeconds);
-        CirrusCombed.Set();
+        CirrusWispsShown.Set();
         Shader.SetGlobalFloat(CloudFluffId, CloudFluff.Strength);
         Shader.SetGlobalFloat(CloudSeaId, CloudSea.Strength);
         LooksDrawn(SkyLooks.For(LooksAsked, DuskSteady));
