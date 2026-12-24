@@ -520,7 +520,7 @@
     <Compile Include="$(Game)Play/TownStride.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LadderWalk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/OverTheEdge.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/ThreeCities.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/CitySwitches.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/CavesHere.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/SeatsLaid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LadderPace.cs" Link="Game/%(Filename)%(Extension)" />

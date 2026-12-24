@@ -27,7 +27,7 @@ public sealed class TownWalkedKept
         this.town = town;
         plan = place.Plan;
         land = town.land;
-        middle = plan.buildings.Aggregate(Vector2.zero, (s, b) => s + b.at) / plan.buildings.Count;
+        middle = plan.buildings.Count == 0 ? plan.ways[0].line[plan.ways[0].line.Length / 2] : plan.buildings.Aggregate(Vector2.zero, (s, b) => s + b.at) / plan.buildings.Count;
         var trodden = plan.buildings.Select(b => (b.at - Vector2.one * 9f, b.at + Vector2.one * 9f)).ToList();
         trodden.Add((land.from - Vector2.one * Past, land.from + new Vector2(land.across - 1, land.along - 1) * TownLand.Step + Vector2.one * Past));
         void Tread(Vector2[] line, float half)
@@ -264,7 +264,7 @@ public sealed class TownWalkedKept
         landed = feet.taken > 0;
         if (!landed) faults.Add(("start", "nobody can stand where one begins" + Why(stand), stand));
         var open = Open(out int n, Deep);
-        var berth = Enumerable.Range(0, open.Length).Where(k => open[k]).Select(k => new Vector2(land.farFrom + k % n * Grid, land.farFrom + k / n * Grid)).OrderBy(p => (p - new Vector2(stand.x, stand.z)).sqrMagnitude).First();
+        var berth = Enumerable.Range(0, open.Length).Where(k => open[k]).Select(k => new Vector2(land.farFrom + k % n * Grid, land.farFrom + k / n * Grid)).OrderBy(p => (p - new Vector2(stand.x, stand.z)).sqrMagnitude).DefaultIfEmpty(new Vector2(stand.x, stand.z)).First();
         var over = (berth - middle).normalized;
         town.start = new TownStart { stand = stand, yaw = Mathf.Atan2(faces.x - stand.x, faces.z - stand.z) * Mathf.Rad2Deg, berth = new Vector3(berth.x, land.sea + 0.1f, berth.y), berthYaw = Mathf.Atan2(-over.y, over.x) * Mathf.Rad2Deg, post = new Vector3(berth.x - over.x * RaftOff, land.sea + 0.6f, berth.y - over.y * RaftOff) };
     }

@@ -1,12 +1,12 @@
-# Walk the three cities: forty minutes, the one above the clouds first
+# Walk the three cities: forty minutes, the one above the clouds first, and the way up to it if there is time
 
 For the builder with Unity. Branch `stack/three-cities-in-the-game`. **Nobody has seen any of this in Unity.** What was proved without it: the whole compiles as Unity compiles it, for Windows and the Mac, every shader too, and on what the game collides with
 a scripted body comes from each city's first place to every eye named here and has a way back.
 
 ## First: the clouds and Unity's older compiler
 
-What a Windows build draws by itself, every look on, is taken by that compiler (proved under Wine at 8bbf241b2). The three mixes it refuses, "X8000 ... not initialized", a Windows build leaves out: so **never `--single-looks` with this branch**, and in an Editor on Windows expect those three to say so.
-A Mac needs the newer compiler for the sky: that line comes with `stack/the-friends-last` when it says final. MOUNTAIN_SAID
+Unity's older compiler (d3dcompiler_47, asked under Wine) refused the clouds with every look and the flash on, "X8000 ... not initialized". That is cured here (`Sky/Shaders/SkyCommon.hlsl`, `RoundIs`). It now takes the far line (`Line`) with every look on in all 4 forms, and the march (`Trace`) in 12 of 16. The four with the flash and the storm together had not answered in ten minutes when this was written: SAID_LAST.
+One form takes five to fifteen minutes, so **the first build of the sky is long: start it and go away.** A form with a single look, `--single-looks`, was not asked again: leave that switch out. On a Mac the sky goes by the newer compiler, by a line in the shader.
 
 ## Before you sit down (one build, then it works by itself)
 
@@ -20,9 +20,11 @@ node tools/make/three-cities.mjs             # into unity/Builds/three-cities; e
 |---|---|---|---|
 | **Stand in the city above the clouds** | 20 s | `peak-hanging.town` 3.5 MB | `-city-above-the-clouds` |
 | **Swim in the city under the sea** | 3 min more | `the-deep.town` 22.3 MB, `the-deep.folk` 12.5 MB | `-city-under-the-sea` |
-| **Walk in the city in the cave** | 9 to 13 min more, its light is laid then | `hollow-ways.town` 15.2 MB, `hollow.town` about 35 MB | `-city-in-the-cave` |
+| **Walk in the city in the cave** | 9 to 13 min more, its light is laid then | `hollow-ways.town` 14.8 MB, `hollow.town` about 35 MB | `-city-in-the-cave` |
 
-- **Everything is off by itself.** A switch turns on all of its city's own: the rope with the first, both ways in and the chair with the cave, the third note with the sea (`World/ThreeCities.cs`). `-not the-chair` leaves one part out. One city a game.
+| **Go up to the city above the clouds from its harbour** (a fourth, for afterwards) | 1 to 2 min more | the first city's file and eleven more, 35 MB together | `-city-above-the-clouds -the-way-up` |
+
+- **Everything is off by itself.** A switch turns on all of its city's own: the rope with the first, both ways in and the chair with the cave, the third note with the sea; with each what its people say, what one hears there, and what a crew can bring them (`World/CitySwitches.cs`). `-not the-chair` leaves one part out. One city a game.
 - **No build carries a city's file by itself**, not even the small one: they are made into that folder and never beside the build, so no release takes them.
 - The game is the one everybody plays, but for the first day's waiting (`-not first-day-waits`), so that evening comes. An hour takes 4 minutes. The menu's Debug has *Go to ...* for every city, the rope, the chair and the note.
 - On a Mac: `node tools/make/three-cities.mjs flags` prints each city's line; lay the files with `files <folder>` and put `Towns` beside `Boat.app`.
@@ -114,6 +116,24 @@ Back in the bell, hold the jump and you are heaved up.
 | Slow everywhere | The veil of light takes 14 steps at every dot of the screen, counted and never timed | `City/Game/Shaders/DeepVeil.shader`, `City/Game/Deep/DeepWaterShown.cs`; half its size is some five hours |
 | Nobody there, or no small things | They are drawn many at once: a build needs their material kept as a file (it is, the test holds it), and the people's file | `Resources/Deep/`, `City/Game/Deep/DeepFolkShown.cs`; `the-deep.folk` beside the town's file |
 | You stick at a door or swim into rock | The body goes by a grid of its own and not by Unity's shapes | `LandPlan/Deep/DeepSolid.cs`, `DeepSwim.cs`, `City/Game/Deep/DeepMet.cs` |
+
+---
+
+## 4. The way up, what one hears, and what one brings (not in the forty minutes)
+
+- **The way up.** You stand on a quay in the rain at the mountain's foot, at eleven. Three baskets go up, one after another, or 3.2 km of stair. It takes the lift's place, so it has a start file of its own.
+  Where to stand and what is likely wrong: [the way up](../design/studies/411-the-way-up-in-the-game/README.md).
+- **What one hears:** five spots a city, with shut eyes: [the cities heard](../design/studies/414-the-cities-heard/README.md).
+- **What one brings:** the menu's Debug has *At my feet: Fish, SaltCake, Coconut, Timber, LidLamp, BlueKite*. Two fish at the hooks west of the lift's head must hang there, and a reel lie by the frame. The five things to try: [why one goes back](../design/studies/why-one-goes-back/README.md), its part 6.
+
+## Not in this branch, by name
+
+| What | Why |
+|---|---|
+| The crown of the city above the clouds, and the wing of sailcloth (`feature/the-crown-and-the-wing-in-the-game`) | Fourteen files clash with the way up, the mountain itself among them; the wing is not ready |
+| The mountain with a cave, the island of spires | Both are being made anew since the curator's last notes |
+| `feature/whoever-is-there-decides` | Ready, but it is about friends and not the cities, and clashes in twelve files |
+| Why one goes back: what the curator asked for after its READY (the lamp seen from the open sea, a cloth that moves) | Not made yet |
 
 ---
 

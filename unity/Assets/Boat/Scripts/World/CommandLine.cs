@@ -3,7 +3,7 @@ public static class CommandLine
 {
     static string[] given;
 
-    public static string[] Given => given ??= AllNew.Started(ThreeCities.Given(System.Environment.GetCommandLineArgs()));
+    public static string[] Given => given ??= AllNew.Started(CitySwitches.Given(System.Environment.GetCommandLineArgs()));
 
     public static bool Has(string name) => System.Array.IndexOf(Given, name) >= 0;
 
@@ -13,7 +13,7 @@ public static class CommandLine
         return at >= 0 && at + 1 < Given.Length ? Given[at + 1] : null;
     }
 
-    public static bool BeginsThere(string name) => Has(name) && After(name) != ThreeCities.InTheCity;
+    public static bool BeginsThere(string name) => Has(name) && After(name) != CitySwitches.InTheCity;
 
     public static float Strength(string[] args, string flag, float off, float most = float.MaxValue)
     {
@@ -70,9 +70,9 @@ public static class CommandLine
         new("-city", "city", "off"),
         new("-city-above", "measure", "off"),
         new("-city-above-at", "measure", "unset: the market"),
-        new("-city-above-the-clouds", "city", "off: that city stands nowhere; on, it and all of its own (ThreeCities), beginning in its lift"),
-        new("-city-in-the-cave", "city", "off: that city stands nowhere; on, it and all of its own (ThreeCities), beginning at the end of the way in"),
-        new("-city-under-the-sea", "city", "off: that city stands nowhere; on, it and all of its own (ThreeCities), beginning in the diving bell"),
+        new("-city-above-the-clouds", "city", "off: that city stands nowhere; on, it and all of its own (CitySwitches), beginning in its lift"),
+        new("-city-in-the-cave", "city", "off: that city stands nowhere; on, it and all of its own (CitySwitches), beginning at the end of the way in"),
+        new("-city-under-the-sea", "city", "off: that city stands nowhere; on, it and all of its own (CitySwitches), beginning in the diving bell"),
         new("-city-at", "city", "unset: BOAT_CITY_AT, else the start's own"),
         new("-city-doors-away", "measure", "off"),
         new("-city-unshifted", "measure", "off: the city's own scene stands shifted round its city (F38)"),
@@ -368,6 +368,7 @@ public static class CommandLine
         new("-the-deep-try", "measure", "unset: no scripted player"),
         new("-town", "city", "unset: no town of the list stands on the sea (its place in the list, PlaceList)"),
         new("-town-hands", "city", "on (D66); -not town-hands: a town's doors stand open, its ladders are not climbed and nothing in it can be sat on, struck or taken"),
+        new("-the-way-up", "city", "off: the city above the clouds has no harbour, no landings and no basket one can ride both ways (with -town peak-hanging); one arrives by its lift"),
         new("-town-start", "city", "off: a new game begins wrecked on the small island"),
         new("-town-storm", "city", "unset: no storm held; <km>@<bearing>:<size> stands one that far from the town, with -town-start"),
         new("-town-try", "measure", "unset: no scripted player"),

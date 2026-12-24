@@ -1,0 +1,170 @@
+{
+ "size": "960x540",
+ "key": "peak-foot",
+ "lights": {
+  "rain": {
+   "sun": "50,200",
+   "sun-colour": "0.8,0.85,0.9",
+   "sun-strength": 0.15,
+   "sky": "0.5,0.54,0.58",
+   "side": "0.44,0.48,0.5",
+   "ground": "0.24,0.26,0.25",
+   "high": "0.42,0.46,0.5",
+   "low": "0.5,0.54,0.57",
+   "haze": "420,60",
+   "lit": 0.8,
+   "clouds": "0.9,0.3,3,1"
+  },
+  "grey": {
+   "sun": "60,200",
+   "sun-colour": "0.9,0.93,0.95",
+   "sun-strength": 0.1,
+   "sky": "0.6,0.63,0.65",
+   "side": "0.56,0.59,0.6",
+   "ground": "0.4,0.42,0.42",
+   "high": "0.6,0.63,0.65",
+   "low": "0.6,0.63,0.65",
+   "haze": "160,60",
+   "lit": 1.0,
+   "clouds": "1,0.3,3,1"
+  },
+  "wood": {
+   "sun": "50,200",
+   "sun-colour": "0.8,0.88,0.8",
+   "sun-strength": 0.2,
+   "sky": "0.44,0.5,0.46",
+   "side": "0.38,0.44,0.38",
+   "ground": "0.2,0.24,0.18",
+   "high": "0.45,0.5,0.52",
+   "low": "0.52,0.57,0.58",
+   "haze": "200,60",
+   "lit": 0.8,
+   "clouds": "0.9,0.3,3,1"
+  }
+ },
+ "views": [
+  {
+   "name": "the-quay",
+   "title": "One begins here",
+   "light": "rain",
+   "eye": "97,1.7,44",
+   "at": "80,4,62",
+   "fov": 70,
+   "hour": "noon",
+   "rain": "0.6",
+   "reach": 400
+  },
+  {
+   "name": "the-basket-at-the-foot",
+   "title": "The basket's place, and the wood",
+   "light": "rain",
+   "eye": "112,1.7,53",
+   "at": "120,3,50",
+   "fov": 75,
+   "hour": "noon",
+   "rain": "0.6",
+   "reach": 400
+  },
+  {
+   "name": "the-steps",
+   "title": "The first steps",
+   "light": "rain",
+   "eye": "80,1.7,48",
+   "at": "86,6,72",
+   "fov": 75,
+   "hour": "noon",
+   "rain": "0.6",
+   "reach": 400
+  },
+  {
+   "name": "the-low-landing",
+   "title": "The lower landing",
+   "key": "peak-low-landing",
+   "light": "grey",
+   "eye": "41,1.7,53",
+   "at": "46,2,38",
+   "fov": 80,
+   "hour": "noon",
+   "reach": 300
+  },
+  {
+   "name": "the-high-landing",
+   "title": "The upper landing",
+   "key": "peak-high-landing",
+   "light": "grey",
+   "eye": "41,1.7,56",
+   "at": "43,2,40",
+   "fov": 80,
+   "hour": "noon",
+   "reach": 300
+  },
+  {
+   "name": "the-cup",
+   "title": "A cup on its cord",
+   "key": "peak-stair-1",
+   "light": "rain",
+   "eye": "84.2,1.7,73.6",
+   "at": "86,1.5,80.5",
+   "fov": 75,
+   "hour": "noon",
+   "reach": 300,
+   "rain": "0.6"
+  },
+  {
+   "name": "the-wood",
+   "title": "In the wood",
+   "key": "peak-stair-3",
+   "light": "wood",
+   "eye": "89.0,1.7,93.8",
+   "at": "85.7,2.5,102",
+   "fov": 75,
+   "hour": "noon",
+   "reach": 300
+  },
+  {
+   "name": "the-fallen-tree",
+   "title": "One goes under it",
+   "key": "peak-stair-2",
+   "light": "rain",
+   "eye": "122.9,1.7,113.5",
+   "at": "121,2.6,121",
+   "fov": 75,
+   "hour": "noon",
+   "reach": 300,
+   "rain": "0.6"
+  },
+  {
+   "name": "over-the-harbour",
+   "title": "A bench over the harbour",
+   "key": "peak-stair-4",
+   "light": "wood",
+   "eye": "83.7,1.7,59.7",
+   "at": "82.5,1.4,67",
+   "fov": 75,
+   "hour": "noon",
+   "reach": 300
+  },
+  {
+   "name": "the-bell",
+   "title": "The bell",
+   "key": "peak-stair-7",
+   "light": "grey",
+   "eye": "69.8,1.7,35.8",
+   "at": "76.9,1.4,37",
+   "fov": 75,
+   "hour": "noon",
+   "reach": 300
+  },
+  {
+   "name": "the-net",
+   "title": "The first net",
+   "key": "peak-stair-8",
+   "light": "grey",
+   "eye": "51.2,1.7,38.5",
+   "at": "56.5,3.5,42",
+   "fov": 75,
+   "hour": "noon",
+   "reach": 300
+  }
+ ]
+}

@@ -3439,9 +3439,14 @@ and the sailing word follows once in brackets.
 - **The glass:** a small bell of glass over a flame, by which the people under the sea take it from the diving bell and keep it burning.
 - **Given back:** what the sea has taken from this crew, tied to the anchor's line in the morning with a bow. Nobody is seen doing it.
 
+  To **hum back** (brief 351, proposed) is a hand closed on nothing over one's own breastbone; two tones that nearly agree **beat**, and stand still when the note is in (`ThirdNote`).
+
 **People of the reef**, their **pattern**, **reef hum** (of the city under the sea, `deep`; brief 317)
 : The **people of the reef** live in the city under the sea: our height, two legs, long hands and feet with skin between, a crest. Their
   **pattern** is their family's, on the skin, made from its seed; what they feel runs over it. The **reef hum** (`ReefHum`) is the other half of how they speak:
   low beats on steps, near and wide. A **bell of air** is what they fill for us to breathe in; the diving bell is ours.
   The **free note** (brief 336, proposed) is the third of a family's chord, which one leaves out and whoever answers puts in (`ReefSpeaks`).
-  To **hum back** (brief 351, proposed) is a hand closed on nothing over one's own breastbone; two tones that nearly agree **beat**, and stand still when the note is in (`ThirdNote`).
+
+**Basket**, **barrel**, **pitch**, **landing** and **brake** (of the lift to the city above the clouds)
+: A **basket** goes up when water is let into the **barrel** at the other end of its rope, and down when it is let out. A **pitch** is one basket's rope, from its foot to its head; three lead from the harbour to the town. A **landing**
+  here is the shelf in the wall where one pitch ends and the next begins (not a quay landing). The **brake** is the lever in the basket: no hand lets it run, one slows it, both stop it (`BasketRide`).

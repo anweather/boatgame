@@ -58,7 +58,7 @@ public class PlaceListTests
             Assert.AreSame(p.Plan, TestGroundVillages.Plan(p.key));
             Assert.AreSame(p.Ground, TestGrounds.Of(p.key));
             Assert.AreEqual(p.key, p.Plan.key);
-            Assert.IsNotEmpty(p.Plan.buildings, p.key);
+            if (p.standsOn == null) Assert.IsNotEmpty(p.Plan.buildings, p.key);
             foreach (var b in p.Plan.buildings) Assert.IsTrue(b.kit == null || p.kit.Has(b.kit), $"{p.key}'s {b.household.name} is of a kind its kit has not: {b.kit}");
         }
         Assert.Throws<System.Collections.Generic.KeyNotFoundException>(() => TestGroundVillages.Plan("nowhere"));

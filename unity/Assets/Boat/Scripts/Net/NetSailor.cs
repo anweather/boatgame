@@ -110,6 +110,8 @@ public class NetSailor : NetworkBehaviour, IMate
     NetworkBehaviourReference shownOn;
     bool placed;
     float shownLow, shownBack;
+    Vector3 ridesOn, ridesWithin;
+    bool rides;
 
     public bool HasTiller => (hands.Value & 0x10000) != 0;
     public float Steer => work.Value.x;
@@ -439,6 +441,19 @@ public class NetSailor : NetworkBehaviour, IMate
         sandStamps.Clear();
     }
 
+    Vector3? Rides(bool ashore)
+    {
+        if (!ashore || Shared.Rides?.Invoke(place.Value) is not { } now)
+        {
+            rides = false;
+            return null;
+        }
+        if (rides) was += now.on - ridesOn;
+        ridesWithin = rides ? Vector3.Lerp(ridesWithin, now.within, 1f - Mathf.Exp(-GameClock.Step / 0.07f)) : now.within;
+        (rides, ridesOn) = (true, now.on);
+        return now.on + ridesWithin;
+    }
+
     void LateUpdate()
     {
         using var cost = Cost.Of("NetSailor.LateUpdate");
@@ -453,7 +468,7 @@ public class NetSailor : NetworkBehaviour, IMate
             placed = true;
         }
         float k = 1f - Mathf.Exp(-dt / 0.07f);
-        shown = Vector3.Lerp(shown, place.Value, k);
+        shown = Rides(on == null) ?? Vector3.Lerp(shown, place.Value, k);
         shownYaw = Mathf.LerpAngle(shownYaw, look.Value.x, k);
 
         int state = State;

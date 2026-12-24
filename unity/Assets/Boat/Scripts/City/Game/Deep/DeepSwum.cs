@@ -36,9 +36,9 @@ public sealed class DeepSwum : ISwumPlace
         return p.x > DeepRock.Lo.x - Beside && p.x < DeepRock.Hi.x + Beside && p.z > DeepRock.Lo.z - Beside && p.z < DeepRock.Hi.z + 2f * Beside && p.y < TopLeast && p.y > DeepRock.Lo.y;
     }
 
-    bool ISwumPlace.Dry(Vector3 at) => solid.AirAt(lies.Own(at), out _);
-
     public float Runs => body != null ? body.run.flow.magnitude : 0f;
+
+    bool ISwumPlace.Dry(Vector3 at) => solid.AirAt(lies.Own(at), out _);
 
     public bool InTheRide => body != null && body.dry && body.air.sits == DeepRide.Sits;
 

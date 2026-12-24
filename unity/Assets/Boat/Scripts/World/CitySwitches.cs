@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 // One switch a city for the three great cities that stand by themselves (the one above the clouds, the one in the cave, the one under the sea): each is read as the words of all that is its own, and the game begins at that city's own first look. A thing to do there that has a beginning of its own when its switch is typed alone waits in the city instead (InTheCity after its name). One city a game, the first one typed; -not and a name leaves a part of it out; without a switch nothing here changes a word. How to walk them: docs/work/walk-the-three-cities.md.
-public static class ThreeCities
+public static class CitySwitches
 {
     public const string AboveTheClouds = "-city-above-the-clouds", InTheCave = "-city-in-the-cave", UnderTheSea = "-city-under-the-sea", InTheCity = "in-the-city";
 

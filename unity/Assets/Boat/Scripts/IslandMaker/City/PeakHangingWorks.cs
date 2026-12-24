@@ -10,6 +10,8 @@ public static class PeakHangingWorks
     public const string BasketPiece = "the basket", BarrelPiece = "the barrel";
 
     public static List<(KitRecipe recipe, Vector3 corner, float turn)> Pieces() => new PeakPieces().All();
+
+    public static KitRecipe BasketAlone() => new PeakPieces().Alone();
 }
 
 public sealed partial class PeakPieces
@@ -41,7 +43,7 @@ public sealed partial class PeakPieces
         Ways(Put);
         foreach (var d in PeakWays.Decks) Put("a deck", new Vector3((d.x0 + d.x1) * 0.5f, d.high, (d.z0 + d.z1) * 0.5f), _ => Deck(d.x0, d.x1, d.z0, d.z1, d.high));
         Put("the lift's wheel", PeakHanging.Axle, _ => Wheel());
-        Put(BasketPiece, PeakHanging.BasketAt, Basket);
+        Put(BasketPiece, PeakHanging.BasketAt, at => Basket(at, true));
         Put(BarrelPiece, PeakHanging.BarrelAt, Barrel);
         Put("the barrel's trough", new Vector3(161.4f, 4.95f, 90f), _ => Trough());
         foreach (var c in PeakHanging.Runnels) Put("a gutter", c.line[0], _ => Gutter(c));
@@ -63,6 +65,13 @@ public sealed partial class PeakPieces
         Rails(Put);
         Lamps(Put);
         return all;
+    }
+
+    public KitRecipe Alone()
+    {
+        New(BasketPiece);
+        Basket(Vector3.zero, false);
+        return r;
     }
 
     void Ways(Action<string, Vector3, Action<Vector3>> put)
@@ -184,7 +193,7 @@ public sealed partial class PeakPieces
         PeakParts.Lamp(r, g, new Vector3(156.2f, 6.9f, 83.95f), 1.5f);
     }
 
-    void Basket(Vector3 at)
+    void Basket(Vector3 at, bool hangs)
     {
         const float H = PeakHangingWorks.BasketHalf;
         Vector3 At(float x, float y, float z) => at + new Vector3(x, y, z);
@@ -203,7 +212,7 @@ public sealed partial class PeakPieces
         }
         foreach (var (a, b) in new[] { (At(-H, 0.02f, H), At(-H, 0.02f, -H)), (At(-H, 0.02f, -H), At(H, 0.02f, -H)), (At(H, 0.02f, -H), At(H, 0.02f, H)) }) PeakParts.Beam(r, a + Vector3.up * 0.42f, b + Vector3.up * 0.42f, 0.03f, 0.86f, PeakParts.OldMat);
         g.Tube(new[] { At(0f, 3.3f, 0f), At(0f, 3.6f, 0f) }, _ => 0.12f, 7, (_, _) => PeakParts.Rope);
-        PeakParts.Line(g, At(0f, 3.5f, 0f), PeakHanging.Axle + new Vector3(-PeakHanging.WheelRound - 0.03f, 0f, 0f), 0f, 0.055f);
+        if (hangs) PeakParts.Line(g, At(0f, 3.5f, 0f), PeakHanging.Axle + new Vector3(-PeakHanging.WheelRound - 0.03f, 0f, 0f), 0f, 0.055f);
         PeakParts.Basket(g, At(-0.66f, 0f, -0.66f), 0.5f, 3, PeakParts.Cloth);
         PeakParts.Basket(g, At(-0.7f, 0f, -0.1f), 0.42f, 5);
         PeakParts.Lamp(r, g, At(0.78f, 1.75f, -0.78f), 0.8f);
