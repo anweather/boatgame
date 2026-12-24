@@ -60,7 +60,7 @@ Shader "Boat/Far Island"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fragment _ AIR_LOOKS
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
 
             struct Attributes
             {
@@ -117,7 +117,7 @@ Shader "Boat/Far Island"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
 
             struct DepthVaryings
             {
@@ -152,7 +152,7 @@ Shader "Boat/Far Island"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
 
             struct Varyings
             {

@@ -71,7 +71,7 @@ Shader "Boat/Sail"
             #pragma multi_compile _ _LIGHT_LAYERS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ DEBUG_DISPLAY
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #pragma dynamic_branch _ FOG_EXP FOG_EXP2
             #pragma multi_compile_instancing
 

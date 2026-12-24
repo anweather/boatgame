@@ -24,7 +24,7 @@ export function met(on, declared, casting) {
   if ([...on].some((w) => singleLooks.has(w))) return false;
   if (declared.has('AIR_LOOKS') && !on.has('AIR_LOOKS')) return false;
   if (declared.has('GROUND_NEW') && on.has('SAND_RUNS') && !on.has('GROUND_NEW')) return false;
-  return !on.has('_SAND_OVERLAY') || (on.has('_SAND_PATCH') && !on.has('LOD_FADE_CROSSFADE') && !casting);
+  return !on.has('_SAND_OVERLAY') || ((!declared.has('_SAND_PATCH') || on.has('_SAND_PATCH')) && !on.has('LOD_FADE_CROSSFADE') && !casting);
 }
 
 export function materialsOf(files, read) {

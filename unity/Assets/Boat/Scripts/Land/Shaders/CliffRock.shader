@@ -331,7 +331,7 @@ Shader "Boat/Cliff Rock"
             #pragma multi_compile_fragment _ AIR_LOOKS
             #pragma multi_compile_fragment _ GREAT_SHADOW
             #pragma target 4.5
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
 
             struct Attributes
             {
@@ -410,7 +410,7 @@ Shader "Boat/Cliff Rock"
             #pragma vertex Vert
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #pragma fragment Frag
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float3 _LightDirection;
@@ -450,7 +450,7 @@ Shader "Boat/Cliff Rock"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
 
             float4 Vert(float4 positionOS : POSITION) : SV_POSITION
             {
@@ -476,7 +476,7 @@ Shader "Boat/Cliff Rock"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
 
             struct Varyings
             {

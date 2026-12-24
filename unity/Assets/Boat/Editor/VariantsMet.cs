@@ -18,13 +18,14 @@ public class VariantsMet : IPreprocessShaders
     public void OnProcessShader(Shader shader, ShaderSnippetData snippet, IList<ShaderCompilerData> variants)
     {
         bool ground = variants.Count > 0 && Asks(shader, snippet, variants[0], LooksCompiled.Ground);
+        bool patched = variants.Count > 0 && Asks(shader, snippet, variants[0], SandPatchPlan.PatchKeyword);
         bool airAlwaysDrawn = variants.Count > 0 && !WindowsBuild.SingleLooks && Asks(shader, snippet, variants[0], AirLooks.Keyword);
         for (int i = variants.Count - 1; i >= 0; i--)
         {
             var on = variants[i].shaderKeywordSet.GetShaderKeywords().Select(k => k.name).ToArray();
             bool met = (WindowsBuild.SingleLooks || !on.Any(SingleLooks.Contains)) && (!airAlwaysDrawn || on.Contains(AirLooks.Keyword))
                 && (!ground || RunningSand.EverDrawn(on.Contains(LooksCompiled.Runs), on.Contains(LooksCompiled.Ground)))
-                && SandPatchPlan.EverDrawn(on.Contains(SandPatchPlan.PatchKeyword), on.Contains(SandPatchPlan.OverlayKeyword), on.Contains("LOD_FADE_CROSSFADE"), snippet.passType == PassType.ShadowCaster);
+                && SandPatchPlan.EverDrawn(!patched || on.Contains(SandPatchPlan.PatchKeyword), on.Contains(SandPatchPlan.OverlayKeyword), on.Contains("LOD_FADE_CROSSFADE"), snippet.passType == PassType.ShadowCaster);
             if (met) continue;
             variants.RemoveAt(i);
             LeftOut++;

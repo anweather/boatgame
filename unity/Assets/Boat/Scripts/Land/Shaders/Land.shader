@@ -309,9 +309,9 @@ Shader "Boat/Land"
             #pragma multi_compile _ SAND_RUNS
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
-            #pragma multi_compile _ _SAND_PATCH
+            #pragma multi_compile_fragment _ _SAND_PATCH
             #pragma multi_compile_local _ _SAND_OVERLAY
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #include "../../World/Shaders/GroundShade.hlsl"
             #include "../../World/Shaders/SkyOpen.hlsl"
@@ -661,9 +661,9 @@ Shader "Boat/Land"
             #pragma vertex Vert
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #pragma fragment Frag
-            #pragma multi_compile _ _SAND_PATCH
+            #pragma multi_compile_fragment _ _SAND_PATCH
             #pragma multi_compile_local _ _SAND_OVERLAY
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float3 _LightDirection;
@@ -721,9 +721,9 @@ Shader "Boat/Land"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile _ _SAND_PATCH
+            #pragma multi_compile_fragment _ _SAND_PATCH
             #pragma multi_compile_local _ _SAND_OVERLAY
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
 
             struct Deep
             {
@@ -767,9 +767,9 @@ Shader "Boat/Land"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile _ _SAND_PATCH
+            #pragma multi_compile_fragment _ _SAND_PATCH
             #pragma multi_compile_local _ _SAND_OVERLAY
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
 
             struct Varyings
             {

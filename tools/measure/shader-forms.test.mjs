@@ -26,7 +26,7 @@ test("a feature and instancing come only as the saved materials have them", () =
 test("the project's own sieve is counted as the build has it", () => {
   const of = (on, declared = [], casting = false) => met(new Set(on), new Set(declared), casting);
   assert.ok(!of(['SKY_GLOW']) && of(['SKY_ALL']) && of([]));
-  assert.ok(of(['_SAND_PATCH', '_SAND_OVERLAY']) && !of(['_SAND_OVERLAY']) && !of(['_SAND_PATCH', '_SAND_OVERLAY'], [], true));
+  assert.ok(of(['_SAND_PATCH', '_SAND_OVERLAY']) && of(['_SAND_OVERLAY']) && !of(['_SAND_OVERLAY'], ['_SAND_PATCH']) && !of(['_SAND_PATCH', '_SAND_OVERLAY'], [], true));
 });
 
 test('a pass no player draws is not counted, and an include is found through others', () => {
