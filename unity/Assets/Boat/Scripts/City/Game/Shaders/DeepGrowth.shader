@@ -74,7 +74,7 @@ Shader "Boat/Deep Growth"
             #include "DeepLit.hlsl"
             #include "DeepGrain.hlsl"
 
-            static const float LampGlows = 2.6;
+            static const float LampGlows = 1.5;
 
             struct Varyings
             {

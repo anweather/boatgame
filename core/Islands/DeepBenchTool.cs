@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using UnityEngine;
 
-// What the game hands the card at each of the deep's eyes (DeepEyes, DeepPicked, brief 361), for tools/deep-bench: `deep-bench <the-deep.town> <folder> [eye,eye] [the hour]` writes each eye's rock, houses, cloths, small things and shade as plain numbers; `deep-cost <the-deep.town>` prints the triangles and draws each eye asks, in the picture and in the shade.
+// What the game hands the card at each of the deep's eyes (DeepEyes, DeepPicked, brief 361), for tools/deep-bench: `deep-bench <the-deep.town> <folder> [eye,eye] [the hour]` writes each eye's rock, houses, cloths, small things and shade as plain numbers.
 [PlaceTool("deep-bench")]
 public static class DeepBenchTool
 {
@@ -132,7 +132,7 @@ public static class DeepBenchTool
                     Laid(ones[level], DeepPicked.Stood(o, kelp), o);
                 }
             }
-            foreach (var x in people.Held.Where(x => x.shape == t.shape)) Laid(ones[Vector3.Distance(x.one.at, e.from) < DeepPicked.Thing ? 0 : 1], x.stood, x.one);
+            foreach (var x in people.Held.Where(x => x.shape == t.shape)) Laid(ones[!DeepPicked.Swims(x.shape) || Vector3.Distance(x.one.at, e.from) < DeepPicked.Thing ? 0 : 1], x.stood, x.one);
             for (int k = 0; k < 3; k++)
             {
                 if (ones[k].Count == 0) continue;

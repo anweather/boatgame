@@ -53,16 +53,17 @@ Shader "Boat/Deep Veil"
             float SunHere(float3 p, float open)
             {
                 float4 at = TransformWorldToShadowCoord(p);
-                float kept = GetMainLightShadowFade(p);
+                float kept = max(GetMainLightShadowFade(p), smoothstep(12.0, 42.0, distance(p, _WorldSpaceCameraPos)));
                 return lerp(MainLightRealtimeShadow(at), smoothstep(0.25, 0.75, open), kept);
             }
 
             float3 FaceFromBelow(float3 p, float3 w, float3 sky, float3 sun)
             {
                 float2 leans = SAMPLE_TEXTURE2D_LOD(_SeaSmall0, sampler_SeaSmall0, p.xz / 37.0, 1.0).xy + 0.6 * SAMPLE_TEXTURE2D_LOD(_SeaSmall0, sampler_SeaSmall0, p.zx / 61.0, 1.0).xy;
-                float facing = dot(w, normalize(float3(-leans.x * 0.32, 1.0, -leans.y * 0.32)));
+                float facing = dot(w, normalize(float3(-leans.x * 0.13, 1.0, -leans.y * 0.13)));
                 float window = smoothstep(0.62, 0.72, facing), bright = 0.75 + 0.35 * leans.x;
-                return lerp(sky * 0.22 * bright, sky * 1.35 * bright + sun * 0.25 * pow(saturate(facing), 24.0), window);
+                float glitter = saturate(leans.y * 1.5 - 0.6);
+                return lerp(sky * (0.12 * bright + 0.4 * glitter), (sky * 1.5 + sun * 0.12) * lerp(1.0, bright, 0.5) + sun * 0.35 * pow(saturate(facing), 24.0), window);
             }
 
             half4 Frag(Varyings input) : SV_Target
@@ -82,7 +83,7 @@ Shader "Boat/Deep Veil"
                 float glow = pow(level, 4.0) * DeepGlowLevel + pow(up, 9.0) * DeepGlowToward;
                 float spread = w.y > 0.0 ? 1.0 + 0.7 * w.y : lerp(1.0, 0.42, smoothstep(0.0, 0.9, -w.y));
                 static const float3 lampBack = float3(DeepVeilLampRed, DeepVeilLampGreen, DeepVeilLampBlue);
-                float jitter = InterleavedGradientNoise(input.positionCS.xy, 0), was = 0.0;
+                float jitter = 0.3 + 0.4 * InterleavedGradientNoise(input.positionCS.xy, 0), was = 0.0;
                 float3 sum = 0.0;
                 int steps = (int)_DeepSteps;
                 [loop] for (int i = 0; i < steps; i++)
@@ -141,7 +142,7 @@ Shader "Boat/Deep Veil"
                 at += toEye / away * min(0.25, away * 0.5);
                 float3 aside = (UNITY_MATRIX_V[0].xyz * input.corner.x + UNITY_MATRIX_V[1].xyz * input.corner.y) * wide;
                 o.positionCS = TransformWorldToHClip(WorldBent(at + aside));
-                o.light = input.colour.rgb * DeepThrough(away) * smoothstep(0.3, 1.4, away);
+                o.light = input.colour.rgb * DeepThrough(away) * (0.16 + 0.84 * smoothstep(3.0, 16.0, away)) * smoothstep(0.3, 1.4, away);
                 o.corner = input.corner;
                 o.at = at;
                 return o;

@@ -34,6 +34,8 @@ public static class DeepPicked
 
     public static bool Kelp(string shape) => shape == "kelp";
 
+    public static bool Swims(string shape) => shape.EndsWith("fish");
+
     public static float Big(string shape) => Kelp(shape) ? 4f : shape == "lamp" ? 3f : 1f;
 
     public static float BoxTo(float big) => Mathf.Min(ThingsTo, 12f + 67.2f * big);
@@ -52,7 +54,7 @@ public static class DeepPicked
         "brain" => 1f, "staghorn" or "anemone" or "star" => 2f, "table" => 3f, "lettuce" or "wrap" => 4f, "sponge" => 5f, "fan" => 6f, "jar" or "shell" or "basket" or "bladder" or "float" => 7f, _ => 0f,
     };
 
-    public static float Kind(string shape) => Kelp(shape) ? 1f : shape == "lamp" ? 2f : shape.EndsWith("fish") ? 3f : 0f;
+    public static float Kind(string shape) => Kelp(shape) ? 1f : shape == "lamp" ? 2f : Swims(shape) ? 3f : 0f;
 
     public static Matrix4x4 Stood(in DeepOne o, bool kelp)
     {

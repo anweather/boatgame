@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 import { Sequence, run, tools } from '../sky-bench/bench.mjs';
 import { linearToRgb, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
 import { basis, seenFrom, seenFromSun } from '../kit-bench/lib.mjs';
@@ -67,6 +68,12 @@ class Pictures extends Sequence {
   }
 }
 
+function waves() {
+  const b = gunzipSync(readFileSync(join(here, 'waves.gz'))), d = new Int16Array(b.buffer, b.byteOffset, b.length / 2), n = d.length / 4, all = new Float32Array(d.length);
+  for (let c = 0; c < 4; c++) for (let i = 0, was = 0; i < n; i++) all[i * 4 + c] = (was = ((was + d[c * n + i]) << 16) >> 16) / 2048;
+  return all;
+}
+
 function harmonics(sky) {
   const bytes = readFileSync(sky.file), px = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4), at = (t) => Math.min(FaceSize - 1, Math.max(0, Math.floor((t * 0.5 + 0.5) * FaceSize)));
   return harmonicsOf(([x, y, z]) => {
@@ -80,6 +87,8 @@ for (let s = taken('set'); s; s = taken('set')) sets[s.split('=')[0]] = s.split(
 const eyes = taken('eyes'), size = taken('size', '1280x720').split('x').map(Number), hour = taken('hour', '12'), time = Number(taken('time', 12)), fine = Number(taken('fine', 1)), reach = Number(taken('shade', 50)), weather = taken('weather', 'humidity=0.45'), [town, out] = args;
 const folder = join(build, `run-${process.pid}`), t = tools(), began = Date.now();
 mkdirSync(out, { recursive: true });
+mkdirSync(build, { recursive: true });
+if (!existsSync(Small)) writeFileSync(Small, waves());
 try {
   run(t.dotnet, [join(root, 'core/Islands/bin/Release/net8.0/islands.dll'), 'deep-bench', resolve(town), folder, eyes ?? '', hour], t.env);
   const reflects = compiled(t), sky = skyOf(t, { seed: 1, hour, weather, looks: '' }), scene = JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8')), sh = harmonics(sky), numbers = JSON.parse(run(t.dotnet, [join(root, 'core/Islands/bin/Release/net8.0/islands.dll'), 'deep-lights', resolve(town), hour, JSON.stringify(sh.map((c) => c.slice(0, 3)).flat()), sky.landSun.join(','), eyes ?? ''], t.env).split('\n').find((l) => l.startsWith('[')));

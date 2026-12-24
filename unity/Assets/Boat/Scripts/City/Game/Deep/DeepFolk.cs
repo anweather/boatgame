@@ -236,12 +236,20 @@ public sealed class DeepFolk
 
     public Vector4[] Pens => cast.pens;
 
-    public void Helps(Vector3 at, Vector3 way, bool leads, Vector3 eye, float dt)
+    public void Helps(DeepRescue hand, float dt)
     {
+        const int Left = 17;
         var p = cast.helper;
-        Runs(p, leads ? "leading by the wrist" : Swimming, at, way, false);
-        p.far = Vector3.Distance(at, eye);
+        var w = hand.way;
+        var aside = new Vector3(w.z, 0f, -w.x).normalized;
+        var wrist = hand.eye + w * 0.72f + aside * 0.12f + Vector3.down * 0.33f;
+        Does(p, hand.Near < 0.96f ? Swimming : "leading by the wrist", 0.4f);
         p.Goes(dt);
+        p.now.yaw = Mathf.Atan2(w.x, w.z) + 0.34f;
+        p.now.tilt = -Mathf.Asin(Mathf.Clamp(w.y, -1f, 1f)) * 0.8f;
+        var holds = kept.Joint(Of(p), (int)DeepFolkTold.Rows(Of(p).clips[p.act], p.time).x, Left, Of(p).left + Vector3.down * 0.02f);
+        p.now.at = Vector3.Lerp(hand.from, wrist, hand.Near) - Turned(p.now) * holds;
+        p.far = Vector3.Distance(p.now.at + Vector3.up, hand.eye);
         about.Add(p);
     }
 }

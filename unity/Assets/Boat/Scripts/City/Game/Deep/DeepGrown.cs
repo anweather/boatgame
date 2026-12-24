@@ -85,7 +85,7 @@ public sealed class DeepGrown
         foreach (var e in held)
         {
             var lot = lotOf[e.shape];
-            bool near = Vector3.Distance(e.one.at, eye) < DeepPicked.Thing;
+            bool near = !DeepPicked.Swims(e.shape) || Vector3.Distance(e.one.at, eye) < DeepPicked.Thing;
             Puts(lot, near ? DeepPicked.Near : DeepPicked.Farther, place * e.stood, e.one);
         }
         foreach (var lot in lots)

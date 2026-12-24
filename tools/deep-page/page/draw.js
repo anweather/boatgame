@@ -1,4 +1,5 @@
 // The drawing of the city under the sea's page: what no rock hides and is near enough, at which fineness; a shade map laid anew in small shares as the sun goes on; the scene lit into a picture of light, the water marched over it at a share of the size, and both shown as an eye gets used to them.
+import { Water } from './water.js';
 import { eyeMatrix, linked, program, sunMatrix, told, within } from './gl.js';
 import { Drawn } from './reef.js';
 import * as S from './shaders.js';
@@ -378,7 +379,7 @@ export class Drawing {
     this.looksFrom(eye);
     this.times(true);
     const e = eyeMatrix(eye, way, fov, this.wide / this.high, 0.06, 140), l = this.light, f = this.deep.facts, diving = this.deep.solid.diving, bell = this.deep.solid.bell(eye), a = bell?.diving ? { sky: 0.42, lamp: [0.5, 0.29, 0.12] } : this.airAt(eye);
-    this.common = { uSees: e.seen, uEye: eye, uTime: time, uFeed: feed, uOwn: 0, uMoved: Moved, uVeiled: 1.5, uStirred: 0, uClear: f.water.clearer * clear, _UnderClear: [1, Math.max(0, -eye[1]), 1, 0], _UnderBed: [60, 0, 0, 0], _UnderLine: Moved4, _UnderLineBend: Moved4, uSun: l.sun, uSunAir: l.air, uSunLight: l.uSunLight, uSkyLight: l.uSkyLight, uSunSees: l.sees, uNets: this.nets, uGrain: this.grain, uCells: this.cells, uShade: this.shades[0].t, uAir: this.air, uAirLo: f.air.lo, uAirSize: f.air.n.map((n) => n * f.air.cell), uLamps: 1.15, uDay: l.day, uBack: e.back, uNearFar: [0.06, 140], uAirPocket: bell ? [...bell.at, 1] : [0, 0, 0, 0], uSkyHigh: l.high, uSkyLow: l.low };
+    this.common = { uSees: e.seen, uEye: eye, uTime: time, uFeed: feed, uOwn: 0, uMoved: Moved, uVeiled: Number(Water.VeilMuch), uStirred: 0, uClear: f.water.clearer * clear, _UnderClear: [1, Math.max(0, -eye[1]), 1, 0], _UnderBed: [60, 0, 0, 0], _UnderLine: Moved4, _UnderLineBend: Moved4, uSun: l.sun, uSunAir: l.air, uSunLight: l.uSunLight, uSkyLight: l.uSkyLight, uSunSees: l.sees, uNets: this.nets, uGrain: this.grain, uCells: this.cells, uShade: this.shades[0].t, uAir: this.air, uAirLo: f.air.lo, uAirSize: f.air.n.map((n) => n * f.air.cell), uLamps: 1.15, uDay: l.day, uBack: e.back, uNearFar: [0.06, 140], uAirPocket: bell ? [...bell.at, 1] : [0, 0, 0, 0], uSkyHigh: l.high, uSkyLow: l.low };
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.manyInto ?? this.seenInto);
     gl.viewport(0, 0, this.wide, this.high);
     gl.clearColor(0, 0, 0, 1);

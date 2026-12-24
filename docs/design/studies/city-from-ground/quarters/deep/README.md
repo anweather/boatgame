@@ -1,7 +1,7 @@
 # The deep: a quarter on the reef's edge (brief 316)
 
-34 homes and halls and 13 stalls, from the reef's top at 8 m down to a street at 45 m, made by plain sums and seen on a page of its own (branch `pages/deep`). Nothing here is in
-the game and nothing was seen in Unity. The guide: `docs/design/cities/deep/`. The five that say what it is, the rounds and what is weak: [plan.md](plan.md); each kind of building and
+34 homes and halls and 13 stalls, from the reef's top at 8 m down to a street at 45 m, made by plain sums and seen on a page of its own (branch `pages/deep`). It stands in
+the game too, behind `-the-deep`, off, and not yet seen in Unity: **[in-the-game.md](in-the-game.md)**. The guide: `docs/design/cities/deep/`. The five that say what it is, the rounds and what is weak: [plan.md](plan.md); each kind of building and
 the counts: [kinds.md](kinds.md).
 
 The second round (brief 329) gave it a way to arrive, a day, children, clearer water and half its cost ([first-and-second.jpg](first-and-second.jpg)). The third (brief 344): houses that say house, corals with form, one's breath and who helps when it

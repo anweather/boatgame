@@ -1,5 +1,6 @@
 // The shaders of the city under the sea's page: every surface lit by the sun through the waves, the sky's light left at its depth and the lamps' laid in its corners; then the water between it and the eye, marched so that shafts, dark caves and lamps show in it; the sea's face and a bell's water from below and above. What the water takes, sends back and mirrors is the game's own (undershaders.js, made from Sea/Shaders).
 import { clear, surface } from './undershaders.js';
+import { Water as W } from './water.js';
 
 const game = clear.slice(clear.indexOf('const vec3 ClearLost'), clear.indexOf('struct UnderWay'));
 
@@ -13,8 +14,8 @@ uniform mat4 uSunSees;
 vec3 left(float depth) { return exp(-max(depth, 0.0) * ClearFalls); }
 vec3 through(float m) { return exp(-ClearLost * uClear * max(m, 0.0)); }
 float fed(vec3 p) {
-  float street = smoothstep(-34.5, -38.5, p.y), done = smoothstep(uFeed.x - 2.0, uFeed.x + 2.0, p.x);
-  return mix(1.0, mix(uFeed.y, 1.0 + uFeed.z * exp(-abs(p.x - uFeed.x) * 0.12), done), street);
+  float street = smoothstep(${W.FedFrom}, ${W.FedWhole}, p.y), done = smoothstep(uFeed.x - 2.0, uFeed.x + 2.0, p.x);
+  return mix(1.0, mix(uFeed.y, 1.0 + uFeed.z * exp(-abs(p.x - uFeed.x) * ${W.FedNear}), done), street);
 }
 vec3 sure(vec3 v) { return v * inversesqrt(max(dot(v, v), 1e-20)); }
 vec2 above(vec3 p) { return p.xz - uSun.xz / uSun.y * p.y; }
@@ -59,14 +60,14 @@ vec3 lit(vec3 albedo, vec3 n, vec3 p, float sky, vec3 lamps, float gives, float 
   float depth = -p.y;
   vec3 L = left(depth);
   float ndl = dot(n, uSun), face = max(ndl, 0.0) + gives * max(-ndl, 0.0);
-  float sun = open * face > 0.001 ? open * shaded(p + n * 0.34) * mix(1.0, 0.6 + 1.5 * shafts(p), smoothstep(12.0, 26.0, depth)) : 0.0;
-  vec3 direct = uSunLight * L * exp(-depth / 60.0) * sun * face * nets(p);
-  vec3 around = 1.7 * uSkyLight * L * (0.08 + 1.4 * pow(max(sky, 0.0), 0.72)) * (0.76 + 0.24 * mix(n.y, 1.0, gives));
-  vec3 lamp = lamps * lamps * 4.0 * (uOwn > 0.5 ? 1.0 : uLamps * fed(p));
+  float sun = open * face > 0.001 ? open * shaded(p + n * 0.34) * mix(1.0, ${W.ShaftsLeast} + ${W.ShaftsMost} * shafts(p), smoothstep(${W.ShaftsFrom}, ${W.ShaftsWhole}, depth)) : 0.0;
+  vec3 direct = uSunLight * L * exp(-depth / ${W.SunFades}) * sun * face * nets(p);
+  vec3 around = ${W.SkyGain} * uSkyLight * L * (${W.SkyLeast} + ${W.SkyMost} * pow(max(sky, 0.0), ${W.SkyCurve})) * (${W.SkyFromBelow} + (1.0 - ${W.SkyFromBelow}) * mix(n.y, 1.0, gives));
+  vec3 lamp = lamps * lamps * ${W.LampGain} * (uOwn > 0.5 ? 1.0 : uLamps * fed(p));
   vec3 c = albedo * (direct + around + lamp);
   vec3 v = sure(eye - p), h = sure(v + uSun);
   float rim = pow(clamp(1.0 - dot(n, v), 0.0, 1.0), 4.0);
-  c += shine * (direct * pow(max(dot(n, h), 0.0), 40.0) * 1.6 + (around + lamp) * rim * 0.35);
+  c += shine * (direct * pow(max(dot(n, h), 0.0), ${W.ShineSharp}) * ${W.ShineSun} + (around + lamp) * rim * ${W.ShineRound});
   return c;
 }`;
 
@@ -371,8 +372,8 @@ void main() {
   w = sure(w);
   if (w.y > 0.0) far = min(far, -uEye.y / w.y);
   float dry = dryFor(w, far), long_ = far - dry, n = float(uSteps), j = hash(gl_FragCoord.xy + uTurn * 5.588238);
-  float toward = max(dot(w, uSun), 0.0), level = max(dot(w, normalize(uSun * vec3(1.0, 0.42, 1.0))), 0.0), glow = pow(level, 4.0) * 1.6 + pow(toward, 9.0) * 1.8, spread = w.y > 0.0 ? 1.0 + 0.7 * w.y : mix(1.0, 0.42, smoothstep(0.0, 0.9, -w.y));
-  vec3 sum = vec3(0.0), b = ClearSent * ClearLost * uClear, lampB = vec3(0.0105, 0.0165, 0.0195) * 0.68;
+  float toward = max(dot(w, uSun), 0.0), level = max(dot(w, normalize(uSun * vec3(1.0, 0.42, 1.0))), 0.0), glow = pow(level, 4.0) * ${W.GlowLevel} + pow(toward, 9.0) * ${W.GlowToward}, spread = w.y > 0.0 ? 1.0 + 0.7 * w.y : mix(1.0, 0.42, smoothstep(0.0, 0.9, -w.y));
+  vec3 sum = vec3(0.0), b = ClearSent * ClearLost * uClear, lampB = vec3(${W.VeilLampRed}, ${W.VeilLampGreen}, ${W.VeilLampBlue});
   float was = 0.0;
   for (int i = 0; i < uSteps; i++) {
     float t = (float(i) + 1.0) / n, now = long_ * (0.35 * t + 0.65 * t * t), step_ = now - was, mid = was + step_ * j;
@@ -382,8 +383,8 @@ void main() {
     if (p.z > uAirLo.z + uAirSize.z || p.x < uAirLo.x || p.x > uAirLo.x + uAirSize.x) a = vec4(0.0, 0.0, 0.0, 1.0);
     float depth = -p.y, open = a.a;
     vec3 L = left(depth);
-    vec3 e = uSkyLight * L * (0.03 + 0.97 * open * open) * SkyEnters * SkySent * spread + uSunLight * L * (0.5 * spread * open * open + (0.5 + glow) * mix(4.5, 1.0, smoothstep(0.1, 0.6, open)) * shaded(p) * mix(1.0, shafts(p), 0.85));
-    sum += (e * b * uVeiled + a.rgb * a.rgb * 6.0 * uLamps * fed(p) * lampB) * through(mid) * step_;
+    vec3 e = uSkyLight * L * (${W.VeilSkyLeast} + (1.0 - ${W.VeilSkyLeast}) * open * open) * SkyEnters * SkySent * spread + uSunLight * L * (${W.VeilSun} * spread * open * open + (${W.VeilSun} + glow) * mix(${W.VeilUnderRock}, 1.0, smoothstep(${W.VeilOpenFrom}, ${W.VeilOpenWhole}, open)) * shaded(p) * mix(1.0, shafts(p), ${W.VeilShafts}));
+    sum += (e * b * uVeiled + a.rgb * a.rgb * ${W.VeilLamps} * uLamps * fed(p) * lampB) * through(mid) * step_;
   }
   if (!(dot(sum, sum) < 1e9)) sum = vec3(0.0);
   o = vec4(sum, far);
@@ -426,8 +427,8 @@ void main() {
 };
 
 export const halo = {
-  vert: `layout(location=0) in vec2 aAt; layout(location=1) in vec3 iAt; layout(location=2) in vec3 iLight; uniform mat4 uSees; uniform vec3 uRight, uUp, uEye; uniform float uWide; out vec2 vOn; out vec3 vLight, vAt; void main() { vOn = aAt; vLight = iLight; vec3 to = (uEye - iAt) / max(distance(uEye, iAt), 1e-4); vAt = iAt; gl_Position = uSees * vec4(iAt + to * 0.25 + (uRight * aAt.x + uUp * aAt.y) * (1.2 + distance(uEye, iAt) * 0.07) * uWide, 1.0); }`,
-  frag: `${water} in vec2 vOn; in vec3 vLight, vAt; uniform vec3 uEye; uniform float uLamps; out vec4 o; void main() { float r = length(vOn); if (r > 1.0) discard; float g = (1.0 - r) * (1.0 - r) * 0.1 / (0.03 + r * r * 2.0); o = vec4(vLight * g * 0.55 * uLamps * fed(vAt), 0.0); }`,
+  vert: `layout(location=0) in vec2 aAt; layout(location=1) in vec3 iAt; layout(location=2) in vec3 iLight; uniform mat4 uSees; uniform vec3 uRight, uUp, uEye; uniform float uWide; out vec2 vOn; out vec3 vLight, vAt; void main() { vOn = aAt; vLight = iLight; vec3 to = (uEye - iAt) / max(distance(uEye, iAt), 1e-4); vAt = iAt; gl_Position = uSees * vec4(iAt + to * 0.25 + (uRight * aAt.x + uUp * aAt.y) * (${W.HaloWide} + distance(uEye, iAt) * ${W.HaloGrows}) * uWide, 1.0); }`,
+  frag: `${water} in vec2 vOn; in vec3 vLight, vAt; uniform vec3 uEye; uniform float uLamps; out vec4 o; void main() { float r = length(vOn); if (r > 1.0) discard; float g = (1.0 - r) * (1.0 - r) * 0.1 / (0.03 + r * r * 2.0); o = vec4(vLight * g * ${W.HaloMuch} * uLamps * fed(vAt), 0.0); }`,
 };
 
 export const bubble = {

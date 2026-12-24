@@ -1,43 +1,44 @@
-// One's breath under the sea (brief 344): how long it lasts, what uses it, and its three signs, each to be learnt and none a number: sight that draws in, a heart that grows loud, and one's own bubbles, fewer and smaller each time. Nobody drowns: when it is gone somebody comes (rescue.js). Sums only, so that its tests can hold it.
-export const Lasts = 105, Fills = 4.5, First = 1.25, Puffs = 5.2;
+// One's breath under the sea (briefs 344 and 361): the game's own rule (DeepBreath.cs, by rules.js), with what the page draws of it: the bubbles one let go lately.
+import { DeepBreath$ } from './rules.js';
 
-const soft = (a, b, v) => {
-  const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
+export const Lasts = DeepBreath$.Lasts;
 
 export class Breath {
   constructor() {
-    Object.assign(this, { left: 1, puffs: [], since: 0, beat: 0, firstTime: true });
+    Object.assign(this, { of: DeepBreath$.fresh(), puffs: [] });
   }
 
   step(dt, { air = false, stroke = 0, hurry = false, mouth = [0, 0, 0], time = 0 }) {
-    if (air) {
-      if (this.left < 0.5) this.firstTime = false;
-      this.left = Math.min(1, this.left + dt / Fills);
-      this.since = 0;
-    } else {
-      this.left = Math.max(0, this.left - ((stroke > 0.1 ? (hurry ? 1.4 : 1) : 0.72) * dt) / (Lasts * (this.firstTime ? First : 1)));
-      if ((this.since += dt) > Puffs) {
-        this.since = 0;
-        this.puffs = [...this.puffs.slice(-3), { at: [...mouth], time, many: Math.round(2 + 15 * this.left), wide: 0.006 + 0.024 * this.left }];
-      }
-    }
-    this.beat += dt * (0.9 + 0.95 * this.last);
+    if (this.of.Step(dt, air, stroke, hurry)) this.puffs = [...this.puffs.slice(-3), { at: [...mouth], time, many: this.of.Many, wide: this.of.BubbleWide }];
     return this;
   }
 
+  get left() {
+    return this.of.left;
+  }
+
+  set left(v) {
+    this.of.left = Math.fround(v);
+  }
+
+  set beat(v) {
+    this.of.beat = Math.fround(v);
+  }
+
+  set helped(v) {
+    this.of.helped = v;
+  }
+
   get last() {
-    return soft(0.5, 0.06, this.left);
+    return this.of.Last;
   }
 
   get gone() {
-    return this.left <= 0;
+    return this.of.Gone;
   }
 
   get sight() {
-    const b = this.beat % 1, thud = Math.exp(-((b - 0.1) ** 2) / 0.004) + 0.6 * Math.exp(-((b - 0.36) ** 2) / 0.005);
-    return 1 - (this.helped ? 0.3 : 0.5) * this.last - 0.045 * thud * this.last;
+    return this.of.Sight;
   }
 
   foam(put, time) {

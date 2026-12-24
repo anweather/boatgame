@@ -189,3 +189,15 @@ it is, shows it and says what is not proved.
 
 `VillageHands`, one a village (`Home`, `Near`), is where the talk and the trade meet: the trade fills `Asked`, the talk fills `Folk`, `Stands` and, each frame, the palms held out (`Out`, from the
 whole bodies only). `TalkShown.Offers` holds a hand out while its owner asks or pays (`PersonActs` "holding it out"), whatever they were at.
+
+## The city under the sea (`-the-deep`, brief 361)
+
+`Deep/`: laid in open water, off by default, on nobody's map. **How to open it, what to look for, what it costs and what is missing:** `docs/design/studies/city-from-ground/quarters/deep/in-the-game.md`.
+
+- **Kept:** `DeepKept` (`Towns/the-deep.town`, written by the core's `deep-keep`) and `DeepFolkKept` (`the-deep.folk`, by `tools/deep-page/folk.mjs`), both made by `node tools/make/deep.mjs file`; opened on workers (`DeepOpened`).
+- **Laid:** `DeepInWorld` is the way in, 3 ms a frame: `DeepShown` (rock, houses, cloths), `DeepGrown` (small things, many a draw), `DeepMet` (colliders near), `DeepWaterShown` (what the shaders are told, the veil), `DeepFolkShown` (people).
+- **What is drawn from where, and how fine:** `DeepPicked` alone, with the table of sight; the bench and `deep-cost` ask it too.
+- **It lies turned half about** (`DeepTurned`), so that its wall looks to the noon sun: go through `Own` and `World`, never add the corner.
+- **People:** `DeepFolk` (who is where, plain), `DeepFolkTold` and `DeepHeld` (what the shader is told, what hands hold), `DeepFishes`. Change who they are in the page's `lives.js`.
+- **Shaders** `Shaders/Deep*`: everything is lit and seen by `DeepLit.hlsl`. `DeepNumbers.hlsl` and `DeepSkin.hlsl` are written by tools: change `DeepWater.cs` or the page's text.
+- **See a change** in seconds, no Unity: `node tools/deep-bench/bench.mjs` (its README). **Prove it:** `DeepStandsTests`, `DeepFolkTests` (`core/Tests.Islandmaker`), `DeepBreathTests` (`core/Tests.Landplan`).

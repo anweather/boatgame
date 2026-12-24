@@ -11,11 +11,14 @@ import { LampEvery, LampFrom, Lamps, burns, feeds, passes, pastured } from './pa
 import { Rescue } from './page/rescue.js';
 import { Ride } from './page/ride.js';
 import { Swimmer, Wide } from './page/swim.js';
+import { hasNet } from '../walk-code/make.mjs';
+import { Files, told } from './numbers.mjs';
+import { File, fresh } from './rules.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), made = existsSync(join(out, 'deep.json')), scripts = join(here, '../../unity/Assets/Boat/Scripts');
 const read = (f) => readFileSync(join(scripts, f), 'utf8'), numbers = (t) => [...t.matchAll(/([\d.]+)f?/g)].map((m) => Number(m[1]));
 mkdirSync(join(here, 'build'), { recursive: true });
-writeFileSync(join(here, 'build/shaders.mjs'), readFileSync(join(here, 'page/shaders.js'), 'utf8').replace('./undershaders.js', '../../walk-page/page/undershaders.js'));
+writeFileSync(join(here, 'build/shaders.mjs'), readFileSync(join(here, 'page/shaders.js'), 'utf8').replace('./undershaders.js', '../../walk-page/page/undershaders.js').replace('./water.js', '../page/water.js'));
 const { water } = await import('./build/shaders.mjs');
 let kept;
 const deep = () => {
@@ -29,6 +32,12 @@ test('the water takes the colours by the game’s own numbers', () => {
   assert.deepEqual(numbers(own.match(/FallsDown = new\(([^)]*)\)/)[1]), of('ClearFalls'));
   assert.deepEqual(numbers(own.match(/TakesAlong = new\(([^)]*)\)/)[1]), of('ClearLost'));
   assert.match(water, /const vec3 ClearLost = vec3\(0\.3, 0\.075, 0\.045\)/);
+});
+
+test('the page\'s numbers and rules are the game\'s, turned from its C#', { skip: !hasNet() }, () => {
+  assert.equal(readFileSync(Files.js, 'utf8'), told().js, 'node tools/deep-page/numbers.mjs');
+  assert.equal(readFileSync(Files.hlsl, 'utf8'), told().hlsl, 'node tools/deep-page/numbers.mjs');
+  assert.equal(readFileSync(File, 'utf8'), fresh(), 'node tools/deep-page/rules.mjs');
 });
 
 test('a swimmer who does nothing is carried round the whole ring', { skip: !made }, () => {
@@ -45,10 +54,9 @@ test('a swimmer who does nothing is carried round the whole ring', { skip: !made
 });
 
 test('every door lets one through', { skip: !made }, () => {
-  const solid = deep().solid, shut = [];
+  const solid = deep().solid.quiet(), shut = [];
   for (const h of deep().facts.homes) for (const d of h.doors) {
     const s = new Swimmer(solid, d.at.map((v, i) => v + d.way[i] * 0.75));
-    s.solid = { off: (p) => solid.off(p), out: (p) => solid.out(p), runs: () => ({ flow: [0, 0, 0], off: 9, line: 0 }), bell: () => null };
     for (let i = 0; i < 60 * 5; i++) s.step(1 / 60, { ahead: 1, yaw: Math.atan2(-d.way[0], -d.way[2]), pitch: Math.asin(-d.way[1]) });
     const through = d.at.reduce((n, v, i) => n + (v - s.at[i]) * d.way[i], 0);
     if (through < 0.4) shut.push(`${h.kind}, ${h.who}: ${through.toFixed(2)} m`);

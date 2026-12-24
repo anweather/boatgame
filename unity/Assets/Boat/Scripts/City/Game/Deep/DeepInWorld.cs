@@ -204,17 +204,9 @@ public sealed class DeepInWorld : MonoBehaviour
     void Peopled(Camera cam, Vector3 eye, float h)
     {
         folk.Goes(GameClock.Time, GameClock.StepAtMost(0.1f), h, eye, DeepTurned.Way(cam.transform.forward));
-        Leads();
+        if (body.Rescue != null) folk.Helps(body.Rescue, GameClock.StepAtMost(0.1f));
         people.Draw(cam, eye, Lies, folk.about);
         held.Of(folk.about);
         DeepFishes.All(held, folk.Pens, GameClock.Time, h, eye);
-    }
-
-    void Leads()
-    {
-        var hand = body.Rescue;
-        if (hand == null) return;
-        var beside = Vector3.Lerp(hand.from, hand.eye + hand.way * 0.76f + new Vector3(hand.way.z, 0f, -hand.way.x).normalized * 0.42f - Vector3.up * 0.33f, hand.Near);
-        folk.Helps(beside, hand.way, hand.Holds, hand.eye, GameClock.StepAtMost(0.1f));
     }
 }

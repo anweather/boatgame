@@ -7,6 +7,10 @@ node tools/deep-page/make.mjs                 # the whole page into out/, 15 s (
 node tools/deep-page/see.mjs <folder>         # the study's views, 20 s; --only 3,9 --hour 0.9 --size 960x540 --count
 node tools/deep-page/cost.mjs                 # triangles, draws and milliseconds at six views; --out another made page, to compare
 node --test tools/deep-page/page.test.mjs     # the bell, carried round the ring, in at every door, what is told as hidden, the day, the page's size
+node tools/deep-page/numbers.mjs               # after changing DeepWater.cs: the water's numbers for this page and the game's shaders
+node tools/deep-page/rules.mjs                 # after changing DeepSolid, DeepSwim, DeepBreath or DeepRescue: the game's C# turned into page/rules.js
+node tools/deep-page/skin.mjs                  # after changing how the people are painted: the game's shader of it
+node tools/deep-page/folk.mjs <the-deep.folk>  # the page's cast and bodies, for the game
 node tools/deep-page/publish.mjs "<what changed>"   # out/ as one commit on top of pages/deep
 ```
 

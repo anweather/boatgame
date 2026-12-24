@@ -6,7 +6,7 @@ using UnityEngine;
 // The people of the city under the sea in the game (DeepFolk, brief 361), on a small cast made by hand: by day at their work, by night in their beds, and never put elsewhere while one looks.
 public class DeepFolkTests
 {
-    static readonly string[] Acts = { DeepFolk.Still, DeepFolk.Asleep, DeepFolk.Greeting, DeepFolk.Swimming, DeepFolk.Bell, DeepFolk.Load, "taking it badly", "shouting, arms flung", "shouting, pointing at it" };
+    static readonly string[] Acts = { DeepFolk.Still, DeepFolk.Asleep, DeepFolk.Greeting, DeepFolk.Swimming, DeepFolk.Bell, DeepFolk.Load, "taking it badly", "shouting, arms flung", "shouting, pointing at it", "leading by the wrist" };
 
     static DeepPerson One(int number, Vector3 at) => new() { number = number, day = new DeepLying { at = at } };
 
@@ -91,5 +91,20 @@ public class DeepFolkTests
         Assert.That(home.x, Is.GreaterThan(0f));
         DeepFolk.Herded(0f, out _, out _, out float noon);
         Assert.That(noon, Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void TheHandThatComesTakesOneByTheWrist()
+    {
+        var folk = Town(out var cast);
+        var solid = new DeepSolid { lines = new Vector3[0][], homes = new DeepSolid.House[0], bells = new[] { new DeepAir { at = Vector3.right * 500f, wide = 2f, high = 3f } }, rock = Enumerable.Repeat((sbyte)120, 8).ToArray(), nx = 2, ny = 2, nz = 2, cell = 100f, far = new byte[] { 9 }, ax = 1, ay = 1, az = 1, airCell = 100f, edge = new float[1] };
+        var hand = new DeepRescue(solid, new Vector3(50f, 50f, 50f), 0f);
+        for (int i = 0; i < 30; i++)
+        {
+            hand.Step(0.1f);
+            folk.Helps(hand, 0.1f);
+        }
+        Assert.That(Acts[cast.helper.act], Is.EqualTo("leading by the wrist"));
+        Assert.That(Vector3.Distance(cast.helper.now.at, hand.eye), Is.LessThan(1.2f));
     }
 }
