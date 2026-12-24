@@ -4,7 +4,7 @@ import { shared } from './shaders.js';
 import { buffered, strips } from './peak.js';
 
 const Most = 26000, Wide = 11;
-export const Hemp = [0.4, 0.31, 0.18], Blue = [0.028, 0.07, 0.3], Cane = [0.36, 0.3, 0.19], Dark = [0.16, 0.14, 0.11], Grey = [0.235, 0.21, 0.175];
+export const Hemp = [0.4, 0.31, 0.18], Blue = [0.04, 0.11, 0.52], Cane = [0.36, 0.3, 0.19], Dark = [0.16, 0.14, 0.11], Grey = [0.235, 0.21, 0.175];
 
 const solid = {
   vert: `uniform mat4 seen;
@@ -187,7 +187,7 @@ export class TiedDrawn {
         const thin = flat ? (n[0] * flat.axis[0] + n[1] * flat.axis[1] + n[2] * flat.axis[2]) * (1 - flat.by) : 0;
         ring.push([line[i].map((v, c) => v + (n[c] - (flat ? flat.axis[c] * thin : 0)) * (round[i] ?? round)), n, run, twists ? k / sides : plain]);
       }
-      if (last) for (let k = 0; k < sides; k++) for (const [p, n, u, v] of [last[k], ring[k], ring[k + 1], last[k], ring[k + 1], last[k + 1]]) this.corner(p, n, tint, u, v);
+      if (last) for (let k = 0; k < sides; k++) for (const [p, n, u, v] of [last[k], ring[k], ring[k + 1], last[k], ring[k + 1], last[k + 1]]) this.corner(p, n, plain === -2 && sides === 8 && i % 6 === 2 ? tint.map((c) => c * 0.84) : tint, u, v);
       last = ring;
     }
   }
@@ -209,11 +209,11 @@ export class TiedDrawn {
 
   hand({ at, arm, rope, shut, side }, colour, sore = 0) {
     const skin = colour.map((v) => (v / 255) ** 2.2 * 0.78), red = skin.map((v, i) => v * (1 + sore * [0.25, -0.35, -0.35][i])), out = unit(cross(rope, arm)), palmward = unit(cross(out, rope)), P = (a, b, c) => at.map((v, k) => v + rope[k] * a + out[k] * b + palmward[k] * c), limb = (line, rounds, tint = skin, sides = 9, flat = null) => this.tube(eased(line), easedRounds(rounds), tint, { sides, twists: false, plain: -2, flat });
-    const wrist = at.map((v, k) => v - arm[k] * 0.128 + out[k] * 0.012 * side), up = at.map((v, k) => v - arm[k] * 0.3 + out[k] * 0.006 * side), palm = { axis: out, by: 0.46 }, finger = [1.02, 1.08, 0.94, 1.02, 0.9, 0.78], angles = shut ? [-0.5, 0.35, 1.15, 2.0, 2.9, 3.6] : [-0.5, -0.12, 0.24, 0.55, 0.82, 1.02], away = shut ? [0.026, 0.0275, 0.026, 0.0245, 0.0235, 0.023] : [0.027, 0.037, 0.051, 0.064, 0.075, 0.083];
-    limb([up, wrist], [0.034, 0.026], skin, 11);
+    const wrist = at.map((v, k) => v - arm[k] * 0.128 + out[k] * 0.012 * side), up = at.map((v, k) => v - arm[k] * 0.3 + out[k] * 0.006 * side), palm = { axis: out, by: 0.46 }, finger = [1.04, 1.1, 0.9, 1.0, 0.86, 0.74], angles = shut ? [-0.5, 0.35, 1.15, 2.0, 2.9, 3.6] : [-0.5, -0.12, 0.24, 0.55, 0.82, 1.02], away = shut ? [0.026, 0.0275, 0.026, 0.0245, 0.0235, 0.023] : [0.027, 0.037, 0.051, 0.064, 0.075, 0.083];
+    limb([up, wrist], [0.03, 0.026], skin, 11);
     limb([wrist, P(0.002, 0.014 * side, -0.082), P(0.004, 0.018 * side, -0.05), P(0.002, 0.02 * side, -0.018), P(0.001, 0.02 * side, 0.004)], [0.027, 0.036, 0.045, 0.044, 0.034], red, 13, palm);
     for (let j = 0; j < 4; j++) {
-      const a = (1.5 - j) * 0.0195, thick = [0.0084, 0.0089, 0.0086, 0.0074][j];
+      const a = (1.5 - j) * 0.0195, thick = [0.0076, 0.0081, 0.0078, 0.0067][j];
       limb(angles.map((t, i) => P(a * (shut ? 1 : 1 + i * 0.1), Math.cos(t) * away[i] * side, Math.sin(t) * away[i])), finger.map((v) => thick * v), skin, 8);
     }
     limb(shut ? [P(0.02, 0.01 * side, -0.074), P(0.041, -0.006 * side, -0.052), P(0.047, -0.023 * side, -0.022), P(0.036, -0.0265 * side, 0.004), P(0.022, -0.024 * side, 0.02)] : [P(0.02, 0.01 * side, -0.074), P(0.044, -0.004 * side, -0.06), P(0.06, -0.02 * side, -0.042), P(0.068, -0.034 * side, -0.02), P(0.072, -0.044 * side, -0.004)], [0.019, 0.0145, 0.0104, 0.0106, 0.0084], skin, 8);

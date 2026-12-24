@@ -95,6 +95,26 @@ public class RopeRoundTests
     }
 
     [Test]
+    public void WhoDropsTheRopeThreeTimesIsLeft()
+    {
+        var r = new RopeRound();
+        RopeHolder h = null;
+        for (float t = 0f; t < 200f && r.stage != RopeStage.Sits; t += Dt)
+        {
+            if (r.stage == RopeStage.Offers && h == null) h = r.Takes(1);
+            bool drops = r.stage == RopeStage.Goes && t % 9f < 1.2f;
+            if (h != null) h.left = h.right = !drops;
+            float was = r.outBy;
+            bool shaken = r.shaken > 0.1f && r.stage == RopeStage.Goes;
+            r.Step(Dt);
+            if (shaken && r.stage == RopeStage.Goes) Assert.AreEqual(was, r.outBy, 1e-4f, "she stands while she looks at you");
+        }
+        Assert.AreEqual(RopeStage.Sits, r.stage);
+        Assert.AreEqual(3, r.dropped);
+        Assert.AreEqual(0f, r.water);
+    }
+
+    [Test]
     public void SheStandsAndPullsTwiceWhenNobodyGivesAndGoesNoFarther()
     {
         var r = Played(new Hand { sleeps = true }, 60f);

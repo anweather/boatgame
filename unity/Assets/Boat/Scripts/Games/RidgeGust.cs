@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed class RidgeGust
 {
-    public const float From = -66f, Pace = 9.5f, Long = 40f, Rises = 7f, Seen = 13f;
+    public const float From = -66f, Speed = 9.5f, Long = 40f, Rises = 7f, Seen = 13f;
 
     public float front = float.MaxValue;
     public int many;
@@ -19,7 +19,7 @@ public sealed class RidgeGust
 
     public void Step(float dt)
     {
-        if (Blows) front += Pace * dt;
+        if (Blows) front += Speed * dt;
     }
 
     public float At(float along)

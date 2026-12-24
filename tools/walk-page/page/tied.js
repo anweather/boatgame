@@ -6,7 +6,7 @@ import { Blue, Cane, Dark, Grey, Hemp, TiedDrawn } from './tieddraw.js';
 import { TiedSound } from './tiedsound.js';
 
 export const Stage = { Ties: 0, Offers: 1, Looks: 2, Goes: 3, Leans: 4, Slips: 5, Hangs: 6, Climbs: 7, Rests: 8, Hooked: 9, Returns: 10, Thread: 11, Done: 12, Caught: 13, Alone: 14, Coils: 15, Stares: 16, Sits: 17, Tomorrow: 18 };
-const Near = 5.5, Reach = 1.6, Wound = 0.112, Rope = 0.0135, Said = 27, Watch = 'peak-kite-maker', Tall = 1.08;
+const Near = 5.5, Reach = 1.6, Wound = 0.112, Rope = 0.0115, Said = 28, Watch = 'peak-kite-maker', Tall = 1.08;
 const mix = (a, b, u) => a + (b - a) * u, clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v)), soft = (u) => ((u = clamp(u)), u * u * (3 - 2 * u)), lerp = (a, b, u) => a.map((v, i) => mix(v, b[i], u)), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), unit = (v) => {
   const m = Math.hypot(...v) || 1;
   return v.map((x) => x / m);
@@ -377,7 +377,7 @@ export class Tied {
   figures(dt, stood) {
     const all = [this.poses(dt)];
     for (const k of this.kids) all.push(this.runs_(k, dt));
-    if (this.holds || this.sat || this.out || this.round.stage === Stage.Thread || (this.wears && this.state.pitch < -0.25)) all.push(this.self(dt, stood));
+    if (this.holds || this.sat || this.out || this.round.stage === Stage.Thread || (this.round.stage === Stage.Done && this.round.since < 3 && this.had) || (this.wears && this.state.pitch < -0.25)) all.push(this.self(dt, stood));
     this.sketch.begins();
     this.lays(dt);
     this.nods(stood, dt);
@@ -459,6 +459,10 @@ export class Tied {
         this.goes(f, 'walking', dt, moved);
         name = null;
       }
+      if (r.shaken > 0 && st !== S.Rests) {
+        yaw = 0;
+        look = eyes;
+      }
       const bal = 0.5 + 0.1 * Math.sin(this.clock * 1.7);
       if (st === S.Goes || back) f.reaches = [chest(1.12 + 0.12 * Math.sin(this.clock * 1.3), 0.1, bal), chest(1.12 - 0.12 * Math.sin(this.clock * 1.3), 0.1, -bal)];
       if (tugs || (st === S.Goes && r.Slack < 0.25 && r.word === 2)) {
@@ -470,7 +474,7 @@ export class Tied {
         name = r.blown > 0 ? 'arms round the knees, knees up' : 'hands on the knees, on the heels';
         f.reaches = [[at[0] + 0.14, at[1] + 0.02, at[2] - 0.32], [at[0] - 0.14, at[1] + 0.02, at[2] - 0.3]];
         look = [edge[0] - 14, at[1] + 1, at[2] - 3];
-      } else if (st === S.Leans) {
+      } else if (st === S.Leans && r.shaken <= 0) {
         const u = r.lean / 0.75, by = 0.72 * soft(u * 1.25);
         f.tilt = { pivot: at, axis: [-1, 0, 0], by };
         const to = this.gutterEnd(), grip = turnedAbout(chest(1.25, 0.34), f.tilt), way = unit(to.map((v, i) => v - grip[i]));
@@ -554,6 +558,24 @@ export class Tied {
     return b ? Math.sin((Math.PI * (t - b.at)) / b.seconds) * 0.8 : 0;
   }
 
+  along(from, street, gone) {
+    let at = [from[0], from[2]], left = gone;
+    this.ended = false;
+    for (const to of street) {
+      const d = Math.hypot(to[0] - at[0], to[1] - at[1]);
+      if (left < d) {
+        at = [at[0] + ((to[0] - at[0]) * left) / d, at[1] + ((to[1] - at[1]) * left) / d];
+        left = 0;
+        break;
+      }
+      left -= d;
+      at = to;
+      this.ended = to === street.at(-1);
+    }
+    const was = this.her.at[1], floor = this.solid.over(at[0], at[1], was - 0.9, was + 0.6), y = Number.isFinite(floor) ? floor : was;
+    return [at[0], mix(was, y, 0.3), at[1]];
+  }
+
   beside(whom) {
     const [ex, ey, ez] = this.said.edge;
     for (const turn of [0, 0.5, -0.5, 0.9, -0.9, 1.3, -1.3, 1.7, -1.7, 2.2, -2.2, 3.1]) {
@@ -575,14 +597,20 @@ export class Tied {
   }
 
   gives(r, f, at, put) {
-    const whom = this.whom(), s = r.stage === Stage.Done ? 1 : soft((r.since - 0.4) / 2.6), by = (this.comesTo ??= this.beside(whom)), leaves = r.stage === Stage.Done ? soft(r.since / 3.5) : 0, rests = [this.said.edge[0] - 1.35, this.said.edge[1], this.said.edge[2] + 0.55], p = lerp(lerp(at, by, s), rests, leaves), moved = f.stood ? Math.hypot(p[0] - f.stood[0], p[2] - f.stood[2]) : 0;
+    const whom = this.whom(), s = r.stage === Stage.Done ? 1 : soft((r.since - 0.4) / 2.6), by = (this.comesTo ??= this.beside(whom)), gone = r.stage === Stage.Done ? Math.max(0, r.since - 3.2) * 0.95 : 0, street = [[122.4, 92.7], [130.8, 92.6], [135.4, 92.9]], p = gone > 0 ? this.along(by, street, gone) : lerp(at, by, s), ends = gone > 0 && this.ended, moved = f.stood ? Math.hypot(p[0] - f.stood[0], p[2] - f.stood[2]) : 0;
     f.stood = p;
-    p[1] = this.said.edge[1];
-    const walks = moved > 0.002, to = walks && moved < 1 ? Math.atan2(leaves > 0 ? rests[0] - by[0] : by[0] - at[0], leaves > 0 ? rests[2] - by[2] : by[2] - at[2]) : leaves >= 1 ? 1.9 : Math.atan2(whom[0] - p[0], whom[2] - p[2]);
-    put({ at: p, yaw: to, look: leaves >= 1 ? [140, 9, 94] : [whom[0], whom[1] + 1.5, whom[2]], name: 'standing easy' });
+    if (gone <= 0) p[1] = this.said.edge[1];
+    const walks = moved > 0.002 && moved < 1, to = walks ? Math.atan2(p[0] - (f.at[0] ?? p[0]), p[2] - (f.at[2] ?? p[2])) : ends ? 0.3 : Math.atan2(whom[0] - p[0], whom[2] - p[2]);
+    put({ at: p, yaw: to, look: ends ? [p[0] + 0.6, p[1] + 1.2, 94.3] : gone > 3 && gone < 5.5 || gone === 0 ? [whom[0], whom[1] + 1.5, whom[2]] : walks ? [p[0] + 3, p[1] + 1, 93.6] : [whom[0], whom[1] + 1.5, whom[2]], name: 'standing easy' });
+    if (r.stage === Stage.Done && gone === 0) {
+      const c = [p[0] + Math.sin(f.yaw) * 0.15, p[1] + 1.24, p[2] + Math.cos(f.yaw) * 0.15], tap = r.since > 0.7 && r.since < 2.2 ? 0.07 * Math.abs(Math.cos((r.since - 0.7) * Math.PI * 1.35)) : 0.2;
+      f.reaches = [null, r.since > 0.3 && r.since < 2.6 ? [c[0] + Math.sin(f.yaw) * tap, c[1], c[2] + Math.cos(f.yaw) * tap] : null];
+    }
     if (r.stage === Stage.Thread && r.since > 3 && this.wrist) {
       const w = r.since * 4.5, c = this.wrist;
-      f.reaches = [[c[0] + 0.05 * Math.cos(w), c[1] + 0.05 * Math.sin(w), c[2]], [c[0] - 0.05, c[1] - 0.03, c[2]]];
+      const ties = r.since < 7.4, pull = ties ? 0.09 + 0.05 * Math.sin(w * 0.5) : 0;
+      f.reaches = ties ? [[c[0] + (0.06 + pull) * Math.cos(w), c[1] + 0.07 + 0.05 * Math.sin(w) + pull * 0.6, c[2] + 0.02], [c[0] - 0.04, c[1] - 0.05, c[2]]] : null;
+      this.strand = ties && r.since > 3.5 ? [f.reaches[0], c] : null;
       if (r.since < 7.6) put({ look: c });
       if (this.had || this.out) this.wears = Math.max(this.wears, clamp((r.since - 3.6) / 3.6));
     }
@@ -658,29 +686,32 @@ export class Tied {
   }
 
   self(dt, stood) {
-    const f = this.own, r = this.round, e = this.eyeAt ?? [stood[0], stood[1] + 1.6, stood[2]], scratch = (this.scratch ??= new Float32Array(this.folk.bones * 12)), had = [f.reaches, f.tilt];
+    const f = this.own, r = this.round, e = this.eyeAt ?? [stood[0], stood[1] + 1.6, stood[2]], scratch = (this.scratch ??= new Float32Array(this.folk.bones * 12)), had = [f.reaches, f.tilt, f.wrists, f.hands];
     Object.assign(f, { at: [...stood], reaches: null, tilt: null });
     f.lay(scratch, 0);
     const h = f.head, face = f.yaw, at = [stood[0] + clamp(e[0] - Math.sin(face) * 0.11 - h[0], -0.7, 0.7), stood[1] + clamp(e[1] - 0.03 - h[1], -0.45, 0), stood[2] + clamp(e[2] - Math.cos(face) * 0.11 - h[2], -0.7, 0.7)], next = this.out ? this.toHolder() : this.nextPoint(), way = Math.atan2(next[0] - at[0], next[2] - at[2]), on = this.holds || this.out;
     this.headHigh = h[1] - stood[1];
-    [f.reaches, f.tilt] = had;
+    [f.reaches, f.tilt, f.wrists, f.hands] = had;
     f.at = at;
     f.yaw += turnTo(f.yaw, on && !this.out ? way : this.state.yaw) * (1 - Math.exp(-dt * 8));
     this.goes(f, this.sat ? 'hands in the lap, on the ground' : this.low ? 'hands on the knees, on the heels' : 'standing easy', dt);
     f.tilt = this.leaning > 0.02 && !this.sat && !this.out ? { pivot: [at[0], at[1] + 1.5, at[2]], axis: [1, 0, 0], by: 0.2 * this.leaning } : null;
     if (this.out && r.lean > 0) f.tilt = { pivot: at, axis: [-1, 0, 0], by: 0.72 * soft((r.lean / 0.75) * 1.25) };
     const hands = [this.hands.left, this.hands.right], kept = (this.keptHands ??= { was: [false, false], pulls: [0, 0] }), pulls = this.reached(hands, dt, kept);
+    this.shows = null;
     const jerk = this.jerk * 0.09, d = unit(next.map((v, i) => v - at[i] - (i === 1 ? 1.2 : 0)));
     if (this.holds) {
       this.mineGrips = this.grips([at[0], stood[1], at[2]], f.yaw, this.sat, this.leaning, hands, next).map((p, i) => p.map((v, k) => v + d[k] * (jerk + pulls[i])));
-      f.reaches = this.mineGrips;
+      f.reaches = this.mineGrips.map((p, i) => (this.arms?.[i] ? p.map((v, k) => v - this.arms[i][k] * 0.12) : p));
     } else if (this.out && r.stage === Stage.Leans && r.handsOn) {
       const to = this.gutterEnd(), e = this.eyeAt ?? [at[0], at[1] + 1.5, at[2]], way_ = unit(to.map((v, i) => v - e[i])), grip = e.map((v, i) => v + way_[i] * 0.55 - (i === 1 ? 0.2 : 0));
       this.pole = { from: grip.map((v, i) => v - way_[i] * 0.4), to: to.map((v, i) => v - (i === 1 ? 0.1 : 0)) };
       f.reaches = [grip.map((v, i) => v + way_[i] * 0.2), grip];
-    } else if (r.stage === Stage.Thread && r.since > 2.4 && (this.had || this.out)) {
-      const s = this.state.yaw, up = soft((r.since - 2.4) / 1.2);
-      f.reaches = [[at[0] + Math.sin(s) * 0.42 - Math.cos(s) * 0.1, at[1] + mix(1, 1.44, up), at[2] + Math.cos(s) * 0.42 + Math.sin(s) * 0.1], null];
+    } else if ((r.stage === Stage.Thread ? r.since > 2.4 : r.stage === Stage.Done && r.since < 3) && (this.had || this.out)) {
+      const s = this.state.yaw, up = r.stage === Stage.Done ? 1 - soft((r.since - 1.6) / 1.4) : soft((r.since - 2.4) / 1.2);
+const g = [stood[0] + Math.sin(s) * 0.5 - Math.cos(s) * 0.09, stood[1] + mix(0.95, 1.36, up), stood[2] + Math.cos(s) * 0.5 + Math.sin(s) * 0.09], arm = this.arms?.[0];
+      this.shows = g;
+      f.reaches = [arm ? g.map((v, k) => v - arm[k] * 0.12) : g, null];
     } else f.reaches = null;
     this.fists(f, hands, next);
     f.headYaw = clamp(turnTo(f.yaw, this.state.yaw), -1.3, 1.3);
@@ -690,11 +721,12 @@ export class Tied {
 
   fists(f, hands, next) {
     this.gripped = [0, 1].map((i) => {
-      const wrist = f.wrists?.[i], at = f.reaches?.[i] ?? wrist?.[1];
+      const wrist = f.wrists?.[i], at = (this.holds ? this.mineGrips?.[i] : i ? null : this.shows) ?? f.reaches?.[i] ?? wrist?.[1];
       if (!at || !wrist) return null;
       const on = !!f.reaches?.[i] && (this.holds || (this.out && this.round.stage === Stage.Leans)), arm = unit(at.map((v, k) => v - wrist[0][k])), rope = this.pole && this.out && this.round.stage === Stage.Leans ? unit(this.pole.to.map((v, k) => v - this.pole.from[k])) : unit(next.map((v, k) => v - at[k]));
       return { at, arm, rope, shut: on && hands[i], side: i ? -1 : 1 };
     });
+    this.arms = this.gripped.map((g) => g?.arm);
   }
 
   toHolder() {
@@ -766,14 +798,19 @@ export class Tied {
     }
     if (st === S.Leans && this.pole) k.tube([this.pole.from, this.pole.to], 0.017, Cane, { sides: 6, twists: false });
     else if (st < S.Hooked && r.outer < 0 && r.drop <= 0) {
-      const f = this.her, a = f.yaw + 2.4, b = [f.at[0] + Math.sin(a) * 0.17, f.at[1] + (seated ? 0.1 : 0.25), f.at[2] + Math.cos(a) * 0.17];
-      k.tube([b, [b[0] + Math.sin(f.yaw + 1.57) * 0.25, b[1] + 1.65, b[2] + Math.cos(f.yaw + 1.57) * 0.25]], 0.017, Cane, { sides: 6, twists: false });
+      const f = this.her, h = f.hands?.[0] ?? f.at, held = far(h, f.at) < 2.2 ? h : [f.at[0], f.at[1] + 1, f.at[2]], tips = [0.1 * Math.sin(f.yaw), 1, 0.1 * Math.cos(f.yaw)], low = Math.min(0.95, held[1] - f.at[1] - 0.03);
+      k.tube([held.map((v, i) => v - tips[i] * low), held.map((v, i) => v + tips[i] * (1.75 - low))], 0.015, Cane, { sides: 6, twists: false });
     }
     if (this.gripped && (this.holds || this.sat || this.out || this.wears || st === S.Thread)) for (const g of this.gripped) if (g) k.hand(g, this.own.wears[0], this.heat ?? 0);
-    this.gripped = null;
+
     this.main(dt, tip);
     for (const f of [this.wears > 0 && this.own.hands ? this.own : null, ...this.others().filter((o) => o.rope?.[7] === 1).map((o) => o.figure)]) if (f?.hands) this.thread(f, f === this.own ? this.wears : 1);
     if (this.own.hands && st === S.Thread && !this.wears) this.thread(this.own, 0);
+    if (this.strand && st === S.Thread) {
+      const line = [];
+      this.sagged(this.strand[0], this.strand[1], far(...this.strand) + 0.03, line, { steps: 8 });
+      k.tube(line, 0.0035, Blue, { sides: 5 });
+    }
     const g = this.wind, c = r.gust;
     k.puffs = c.Blows && c.front > -30 ? Array.from({ length: 9 }, (_, i) => {
       const u = (c.front + 30 + i * 6.7) / 70, s = u - Math.floor(u), x = edge[0] - 9 + ((i * 5.3) % 17) + s * 7, z = edge[2] - 1.6 - ((i * 3.1) % 7), over = clamp((c.front + 30) / 16) * clamp((44 - c.front) / 14);
@@ -782,13 +819,13 @@ export class Tied {
   }
 
   thread(f, much) {
-    const [elbow, hand] = f.wrists[0], e = f === this.own && f.reaches?.[0] ? f.reaches[0] : hand, way = unit(e.map((v, i) => v - elbow[i])), w = e.map((v, i) => v - way[i] * (f === this.own ? 0.135 : 0.02)), side = unit([way[2], 0, -way[0]]), up = [way[1] * side[2] - way[2] * side[1], way[2] * side[0] - way[0] * side[2], way[0] * side[1] - way[1] * side[0]], n = Math.max(2, Math.round(40 * much));
+    const [elbow, hand] = f.wrists[0], e = f === this.own ? (this.gripped?.[0]?.at ?? hand) : hand, way = unit(e.map((v, i) => v - elbow[i])), w = e.map((v, i) => v - way[i] * (f === this.own ? 0.14 : 0.02)), side = unit([way[2], 0, -way[0]]), up = [way[1] * side[2] - way[2] * side[1], way[2] * side[0] - way[0] * side[2], way[0] * side[1] - way[1] * side[0]], n = Math.max(2, Math.round(40 * much));
     if (f === this.own) this.wrist = w;
     if (much <= 0) return;
     this.sketch.tube(Array.from({ length: n }, (_, i) => {
       const a = (i / 12) * Math.PI * 2;
-      return w.map((v, k) => v + (side[k] * Math.cos(a) + up[k] * Math.sin(a)) * (f === this.own ? 0.0315 : 0.037) + way[k] * (i / 12) * 0.007);
-    }), 0.0042, Blue, { sides: 5 });
+      return w.map((v, k) => v + (side[k] * Math.cos(a) + up[k] * Math.sin(a)) * (f === this.own ? 0.0335 : 0.037) + way[k] * ((i / 12) * 0.0085 - 0.02));
+    }), 0.0052, Blue, { sides: 5 });
   }
 
   main(dt, tip) {
@@ -894,6 +931,9 @@ export class Tied {
   nods(stood, dt) {
     const all = this.life?.all ?? [], done = this.wears >= 1 && this.round.stage !== Stage.Thread;
     for (const f of this.others()) if (f.figure.reaches && !this.round.holders.some((h) => h.id === idOf([...this.together.friends].find(([, q]) => q === f)[0]))) Object.assign(f.figure, { reaches: null, tilt: null });
+    const falls = this.round.stage === Stage.Slips || this.round.stage === Stage.Hangs || this.round.stage === Stage.Climbs;
+    if (falls || this.fell) for (const v of all) if (far(v.last ?? v.stands, this.said.edge) < 24) v.eyes = falls ? [this.said.edge[0], this.said.edge[1], this.said.edge[2] - 4] : undefined;
+    this.fell = falls;
     if (!done) return;
     for (const v of all) {
       const at = v.last ?? v.stands, n = this.nodded.get(v);

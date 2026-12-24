@@ -6,13 +6,14 @@ public enum RopeStage { Ties, Offers, Looks, Goes, Leans, Slips, Hangs, Climbs, 
 
 public sealed class RopeRound
 {
-    public const float Her = 60f, BeamEnd = 4.25f, Boards = -0.9f, Second = 4.7f, Tick = 1f / 120f, LeanLoad = 190f, LeanMost = 0.75f, LiftTakes = 5.5f, CreaksFor = 1.5f, WaterRuns = 2.1f, Little = 0.25f, Much = 2.1f, Offered = 2.6f, StepsOn = 0.4f, WaitsForFriend = 11f, TugEvery = 0.38f;
+    public const float Her = 60f, BeamEnd = 4.25f, Boards = -0.9f, Second = 4.7f, Tick = 1f / 120f, LeanLoad = 190f, LeanMost = 0.75f, LiftTakes = 5.5f, CreaksFor = 1.5f, WaterRuns = 2.1f, Little = 0.25f, Much = 2.1f, Offered = 2.6f, StepsOn = 0.4f, WaitsForFriend = 11f, TugEvery = 0.38f, Shaken = 2.6f;
+    public const int Forgiven = 2;
 
     public readonly List<RopeHolder> holders = new List<RopeHolder>();
     public readonly RidgeGust gust = new RidgeGust();
     public RopeStage stage;
-    public float since, now, outBy = Boards, drop, falling, lean, paid = Offered, load, inHands, runs, wound, lift, hung, water, low, blown, hauling, still;
-    public int lifts, slips, tugs, word, creaks, friends, outer = -1;
+    public float shaken, since, now, outBy = Boards, drop, falling, lean, paid = Offered, load, inHands, runs, wound, lift, hung, water, low, blown, hauling, still;
+    public int lifts, slips, tugs, word, creaks, friends, outer = -1, dropped;
     public bool lies, held, burst;
     public float go;
     public bool crouches, reaches, handsOn;
@@ -177,7 +178,12 @@ public sealed class RopeRound
         {
             still += dt;
             paid = Mathf.Min(HeldRope.Whole, Mathf.Max(paid, path) + HeldRope.Falls * dt);
-            if (still > 0.5f) lies = true;
+            if (still > 0.5f)
+            {
+                lies = true;
+                if (stage == RopeStage.Goes || stage == RopeStage.Leans) dropped++;
+                shaken = Shaken;
+            }
         }
         else if (closed > 0)
         {
@@ -234,6 +240,7 @@ public sealed class RopeRound
     void Does(float dt, float wind)
     {
         if (blown > 0f) blown -= dt;
+        if (Shakes(dt)) return;
         bool down = outer >= 0 ? crouches : gust.Coming;
         low = Mathf.MoveTowards(low, Out && (down || blown > 0f) ? 1f : 0f, dt * 2.6f);
         if (Out && drop <= 0f && wind > 0.75f && blown <= 0f && (outer >= 0 ? low < 0.5f : Slack > 1.7f && Slack < 9f || load > 240f)) blown = 3f;
@@ -285,7 +292,7 @@ public sealed class RopeRound
                 break;
             case RopeStage.Alone:
                 drop = Mathf.MoveTowards(drop, 0f, 0.5f * dt);
-                lean = 0f;
+                lean = Mathf.MoveTowards(lean, 0f, dt);
                 if (drop <= 0f) outBy = Mathf.MoveTowards(outBy, Boards, 0.5f * dt);
                 if (outBy <= Boards) Turns(RopeStage.Coils);
                 break;
@@ -296,6 +303,23 @@ public sealed class RopeRound
                 if (since > 9f) Turns(RopeStage.Sits);
                 break;
         }
+    }
+
+    bool Shakes(float dt)
+    {
+        if (outer >= 0 || stage != RopeStage.Goes && stage != RopeStage.Leans && stage != RopeStage.Rests) return false;
+        if (lies)
+        {
+            shaken = Shaken;
+            lean = Mathf.MoveTowards(lean, 0f, dt);
+            Asked(dt);
+        }
+        if (shaken <= 0f) return false;
+        shaken -= dt;
+        if (dropped <= Forgiven) return true;
+        slips = Mathf.Max(1, slips);
+        Turns(RopeStage.Alone);
+        return true;
     }
 
     void Looks(float dt)
@@ -353,11 +377,6 @@ public sealed class RopeRound
             return;
         }
         if (Waits(dt, Little)) return;
-        if (lies)
-        {
-            Asked(dt);
-            return;
-        }
         float each = (outBy - Boards) % 1.45f;
         float pace = each < 0.12f ? 0.06f : 0.36f;
         outBy = Mathf.Min(Reached, outBy + pace * dt);
@@ -408,14 +427,8 @@ public sealed class RopeRound
                 return;
             }
         }
-        if (lies)
-        {
-            lean = Mathf.MoveTowards(lean, 0f, dt);
-            Asked(dt);
-            return;
-        }
-        if (load < LeanLoad) lean += 0.42f * dt * Mathf.Clamp01(1.4f - load / LeanLoad);
-        else if (load > LeanLoad * 1.1f) lean -= 0.3f * dt;
+        float holds = HeldRope.Stretches * Mathf.Max(0f, Path - paid);
+        lean += Mathf.Clamp((LeanLoad - holds) * 0.012f, -0.35f, 0.42f) * dt;
         if (lean >= LeanMost)
         {
             paid = Mathf.Max(Path - 0.1f, paid - 0.55f);
@@ -424,7 +437,7 @@ public sealed class RopeRound
             Turns(RopeStage.Leans);
             return;
         }
-        if (load < LeanLoad * 0.55f) return;
+        if (holds < LeanLoad * 0.55f) return;
         lift += dt / LiftTakes;
         hung = Mathf.Max(hung, Mathf.Min(0.92f, (lifts + lift) * 0.31f));
         if (slips == 0 && lifts == 2 && lift > 0.55f)
@@ -510,7 +523,7 @@ public sealed class RopeRound
 
     public float[] Told()
     {
-        return new[] { (float)stage, since, outBy, drop, falling, lean, paid, load, inHands, runs, wound, lift, hung, water, low, blown, gust.front, lifts, slips, tugs, word, creaks, outer, lies ? 1f : 0f, held ? 1f : 0f, gust.many, now };
+        return new[] { (float)stage, since, outBy, drop, falling, lean, paid, load, inHands, runs, wound, lift, hung, water, low, blown, gust.front, lifts, slips, tugs, word, creaks, outer, lies ? 1f : 0f, held ? 1f : 0f, gust.many, now, shaken };
     }
 
     public void Hears(float[] t)
@@ -524,5 +537,6 @@ public sealed class RopeRound
         held = t[24] > 0.5f;
         gust.many = (int)t[25];
         now = t[26];
+        shaken = t[27];
     }
 }
