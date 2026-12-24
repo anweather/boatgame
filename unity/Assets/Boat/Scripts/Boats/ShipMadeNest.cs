@@ -19,10 +19,11 @@ public static class ShipMadeNest
         for (int k = 0; k < 7; k++)
         {
             float a = 2f * Mathf.PI * k / 7f + 0.2f;
-            w.Rope(c + new Vector3(Mathf.Cos(a) * (r - 0.05f), -0.1f, Mathf.Sin(a) * (r - 0.05f)), new Vector3(Mathf.Cos(a) * m.diameter * 0.48f, y - 1.5f, m.z + Mathf.Sin(a) * m.diameter * 0.48f), 0f, 0.04f);
+            w.Rope(c + new Vector3(Mathf.Cos(a) * (r - 0.05f), -0.1f, Mathf.Sin(a) * (r - 0.05f)), new Vector3(Mathf.Cos(a) * m.diameter * 0.48f, y - ShipPlan.UnderTheNest, m.z + Mathf.Sin(a) * m.diameter * 0.48f), 0f, 0.04f);
         }
-        w.Lantern(c + new Vector3(0f, 1.15f, m.diameter * 0.5f + 0.28f), 0.05f, 0.12f);
-        w.Timber(CityLooks.ShipBeam, c + new Vector3(0f, 1.18f, m.diameter * 0.4f), c + new Vector3(0f, 1.18f, m.diameter * 0.5f + 0.33f), 0.05f, 0.05f, Vector3.up);
+        float abaft = m.TopZ - m.z - m.TopDiameter * 0.5f;
+        w.Lantern(c + new Vector3(0f, 1.15f, abaft - 0.28f), 0.05f, 0.12f);
+        w.Timber(CityLooks.ShipBeam, c + new Vector3(0f, 1.18f, abaft + 0.05f), c + new Vector3(0f, 1.18f, abaft - 0.33f), 0.05f, 0.05f, Vector3.up);
     }
 
     static Vector3 At(int k, float up, float wave = 0f)
@@ -63,9 +64,9 @@ public static class ShipMadeNest
                 run.Clear();
                 return;
             }
-            for (int row = 0; row < 5; row++)
+            for (int row = 0; row < 4; row++)
             {
-                float up = 0.08f + 0.19f * row;
+                float up = 0.1f + 0.24f * row;
                 w.Hawser(run.ConvertAll(k => At(k, up, (k + row) % 2 == 0 ? 0.02f : -0.01f)), 0.1f, 4, false);
             }
             w.Hawser(run.ConvertAll(k => At(k, ShipPlan.Rail)), 0.06f, 6, true);

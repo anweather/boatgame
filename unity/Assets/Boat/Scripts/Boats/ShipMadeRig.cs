@@ -31,7 +31,7 @@ public static class ShipMadeRig
     public static IEnumerable<(string name, int[] heldBy, Action<ShipWright> lay)> Stays()
     {
         ShipPlan.Mast main = ShipPlan.Masts[0], fore = ShipPlan.Masts[1], mizzen = ShipPlan.Masts[2];
-        Vector3 Head(ShipPlan.Mast m, float share) => new(0f, Mathf.Lerp(m.yards[0].high, m.truck, share), m.z);
+        Vector3 Head(ShipPlan.Mast m, float share) => new(0f, ShipPlan.MadeFastAt(m, Mathf.Lerp(m.yards[0].high, m.truck, share)), m.z);
         Vector3 tip = ShipPlan.BowspritTip, heel = ShipPlan.BowspritHeel;
         yield return ("stays to the pole", new[] { fore.index }, w =>
         {
@@ -126,7 +126,7 @@ public static class ShipMadeRig
                 w.Band(mid + Vector3.right * s * (half - 0.25f), Vector3.right, thick * 0.36f, 0.03f, y);
                 w.Band(mid + Vector3.right * s * (m.diameter * 0.5f + 0.12f), Vector3.right, thick * 0.52f, 0.04f, y);
                 Block(w, mid + new Vector3(s * (half - 0.3f), -thick * 0.5f - 0.1f, -0.05f));
-                w.Rope(mid + Vector3.right * s * (half - 0.2f), new Vector3(0f, high + (y == 0 ? 2.6f : 1.7f), m.z), 0.05f, 0.025f);
+                w.Rope(mid + Vector3.right * s * (half - 0.2f), new Vector3(0f, ShipPlan.MadeFastAt(m, high + (y == 0 ? 2.6f : 1.7f)), m.z), 0.05f, 0.025f);
                 w.Rope(mid + new Vector3(s * (half - 0.35f), -0.05f, -0.05f), mid + new Vector3(s * 0.5f, -0.05f, -0.1f), 0.42f, 0.022f, 6);
                 if (d.Built(ShipStage.SailsAndName) && y == 0 && d.sailsSet) w.Rope(mid + new Vector3(s * half * 0.55f, thick * 0.4f, 0f), mid + new Vector3(s * half * 0.55f, -1.4f, -0.16f), 0f, 0.016f);
             }
@@ -196,8 +196,8 @@ public static class ShipMadeRig
         float under = m.diameter * 0.26f;
         return new[]
         {
-            new Cloth { top = courseHigh - under, foot = SailShape.ShipFoot(m), headHalf = course * 0.46f, footHalf = course * 0.48f, belly = course * 0.13f, roach = 0.75f, z = m.z, clear = Clear },
-            new Cloth { top = topHigh - under, foot = courseHigh + 0.28f, headHalf = top * 0.45f, footHalf = course * 0.45f, belly = top * 0.15f, roach = m.index == 0 ? 2.35f : 0.95f, z = m.z, clear = Clear },
+            new Cloth { top = courseHigh - under, foot = SailShape.ShipFoot(m), headHalf = course * 0.46f, footHalf = course * 0.48f, belly = course * 0.13f, roach = Mathf.Max(0.75f, SailShape.FootArch(m)), z = m.z, clear = Clear },
+            new Cloth { top = topHigh - under, foot = courseHigh + 0.28f, headHalf = top * 0.45f, footHalf = course * 0.45f, belly = top * 0.15f, roach = 0.95f, z = m.z, clear = Clear },
         };
     }
 

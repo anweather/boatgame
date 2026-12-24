@@ -1,0 +1,103 @@
+{
+ "size": "1280x720",
+ "lights": {
+  "noon": {
+   "sun": "52,215",
+   "sun-strength": 1.75,
+   "sun-colour": "1,0.95,0.86",
+   "high": "0.3,0.5,0.76",
+   "low": "0.72,0.82,0.88",
+   "glow": "0.35,0.3,0.2",
+   "haze": "1500,150",
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  }
+ },
+ "views": [
+  {
+   "name": "kilometre",
+   "key": "ship-played-port-way-crew",
+   "light": "noon",
+   "eye": [
+    -740,
+    -0.9,
+    673
+   ],
+   "at": [
+    0,
+    7,
+    1.5
+   ],
+   "fov": 2.6,
+   "sun": "44,275",
+   "haze": "9000,600"
+  },
+  {
+   "name": "side",
+   "key": "ship-played-port-way-crew",
+   "light": "noon",
+   "eye": [
+    -27,
+    -0.7,
+    29
+   ],
+   "at": [
+    0,
+    8,
+    2.5
+   ],
+   "fov": 52,
+   "sun": "44,275"
+  },
+  {
+   "name": "deck",
+   "key": "ship-played-port-way-crew",
+   "light": "noon",
+   "eye": [
+    1.55,
+    1.05,
+    -6.0
+   ],
+   "at": [
+    0,
+    9.5,
+    2.5
+   ],
+   "fov": 80,
+   "sun": "50,150"
+  },
+  {
+   "name": "wheel",
+   "key": "ship-played-port-way",
+   "light": "noon",
+   "eye": [
+    0,
+    3.82,
+    -11.65
+   ],
+   "at": [
+    0,
+    2.1,
+    20
+   ],
+   "fov": 62
+  },
+  {
+   "name": "nest",
+   "key": "ship-played-port-way",
+   "light": "noon",
+   "eye": [
+    0,
+    19.32,
+    1.7
+   ],
+   "at": [
+    0,
+    8,
+    40
+   ],
+   "fov": 70
+  }
+ ]
+}

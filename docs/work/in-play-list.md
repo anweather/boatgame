@@ -258,6 +258,15 @@ sea's, trees' and grass's shaders are develop's to the instruction and the land'
 9. A mate over the ship's side (`-a-ship-that-stops`, not in `-all-new`): sail down and the wheel hard over at once, then the oars,
    backing if they are astern. Is the call heard at 100 m, are its words read at 50, is the arm seen on the crest? (#1693)
 
+## Two pairs of eyes in a strange bay (#1711; behind no switch; seen in no running game yet)
+
+1. Full sail at the wheel: the sea shows under the foot of all three lower sails. Brace her round both ways and let the wind drop: no foot falls over the way ahead for long.
+2. Climb the main mast's rope ladder to the crow's nest (about 25 s): nothing of the yards, stays or ropes goes through hands or face on the way; look over the rail ahead and astern, sails set and in.
+3. At the wheel, sails furled, hold S on: after about half a second every oar backs and the news says "Back the oars". S and D: the port side pulls ahead, the starboard backs, she turns to starboard. Let go: they rest. The mate sees the same oars.
+4. Tied up at the pier the same keys do nothing to the oars.
+5. An online session, a gale: one aloft calls "reef, to port". Heard at the wheel; lost in a great storm.
+6. A strange bay at noon, one aloft, one at the wheel, half sail: is the reef called in time?
+
 ## Coins (`-trade`, in `-all-new`; with it the raft begins bare and earns its steps)
 
 The board, the stall and the first coin: the list step by step is in `docs/design/studies/1560-first-coin/README.md`.

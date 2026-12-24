@@ -102,6 +102,17 @@ public static partial class ShipPlan
         public (float high, float length)[] yards;
         public float Deck => MainDeck;
         public float Height => truck - MainDeck;
+        public float Cap => yards[1].high + CapOverYard;
+        public float TopZ => z - diameter * TopSet;
+        public float TopDiameter => diameter * TopSet;
+
+        public bool RoundAt(float y, out float at, out float across)
+        {
+            bool low = y < Cap;
+            at = low ? z : TopZ;
+            across = low ? diameter : TopDiameter;
+            return y < truck;
+        }
     }
 
     public readonly struct Ladder

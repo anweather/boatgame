@@ -45,7 +45,7 @@ public static class KitShipRig
         var m = ShipPlan.MainMast;
         float y = ShipPlan.NestFloor, r = ShipPlan.NestRadius;
         var centre = new Vector3(0f, y, m.z);
-        const int rim = 16;
+        const int rim = 10;
         for (int k = 0; k < rim; k++)
         {
             float a = k / (float)rim * Mathf.PI * 2f, b = (k + 1) / (float)rim * Mathf.PI * 2f;
