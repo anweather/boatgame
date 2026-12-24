@@ -1,7 +1,8 @@
 // The middle size of broken rock (#1661), ten centimetres to a metre, between the blocks cut in shape and the grain: the stone parted by three sets of
 // cracks in the island's own metres into courses and blocks, some standing proud, some gone with the sheet they lay in, each leaning a little, their
 // corners bitten off. One set of sums gives the height, the turned normal, the shade under what stands out and the dark of the joints, so that they
-// agree whichever way a face looks. Two sizes; each fades out as a pixel grows to swallow it, and is not worked out at all beyond.
+// agree whichever way a face looks. Two sizes; each fades out as a pixel grows to swallow it, and is not worked out at all beyond. Low detail leaves
+// it out (_ROCK_PLAIN, SettingsApplied).
 #ifndef BOAT_ROCK_MIDDLE
 #define BOAT_ROCK_MIDDLE
 
@@ -107,6 +108,7 @@ RockMiddle RockMiddleAt(float3 p, float3 n, float2 bends, float footprint)
 {
     RockMiddle m = (RockMiddle)0;
     m.own = 0.5;
+    #ifndef _ROCK_PLAIN
     [branch] if (footprint < MiddleFarthest)
     {
         float worn = 0.2 + 0.8 * smoothstep(-0.45, 0.2, RockNoise(p / float3(5.1, 3.7, 5.1) + 17.0)), seen = RockSeen(MiddleFarthest, footprint) * worn;
@@ -137,6 +139,7 @@ RockMiddle RockMiddleAt(float3 p, float3 n, float2 bends, float footprint)
             m.chip = max(m.chip, 0.6 * shown * f.chip);
         }
     }
+    #endif
     return m;
 }
 

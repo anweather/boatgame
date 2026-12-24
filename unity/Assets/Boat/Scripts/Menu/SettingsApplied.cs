@@ -4,6 +4,8 @@ using UnityEngine.Rendering.Universal;
 
 public static class SettingsApplied
 {
+    const string RockWithoutMiddle = "_ROCK_PLAIN";
+
 #if UNITY_EDITOR
     static float editorScale = -1f;
     static int editorSamples = -1;
@@ -47,6 +49,8 @@ public static class SettingsApplied
         }
         CloudFeature.FullDetail = Settings.Detail >= 2;
         CloudsLight.LowDetail = Settings.Detail == 0;
+        if (Settings.Detail == 0) Shader.EnableKeyword(RockWithoutMiddle);
+        else Shader.DisableKeyword(RockWithoutMiddle);
         GrassShells.Few = GrassPlan.FewAt(Settings.Detail);
     }
 }

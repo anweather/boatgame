@@ -78,6 +78,7 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_local_fragment _ _ROCK_COLUMNS
+            #pragma multi_compile_fragment _ _ROCK_PLAIN
             #include "../../World/Shaders/GroundShade.hlsl"
 
             struct Attributes
