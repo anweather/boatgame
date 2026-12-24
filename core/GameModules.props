@@ -636,6 +636,10 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryLandingWorks.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryParts.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryRooms.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltCityBuildings.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltCityParts.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltCityPieces.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltCityShops.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltFolk.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltKit.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltLight.cs"                        Module="islandmaker" />
