@@ -58,6 +58,7 @@ export class Sound {
   }
 
   burst(f, q, loud, long, { late = 0, rise = 0.003, to = f, at = null } = {}) {
+    if (!(loud > 0.0001)) return;
     const a = this.a, t = a.currentTime + late, s = a.createBufferSource(), b = a.createBiquadFilter(), g = a.createGain(), turns = a.createStereoPanner();
     s.buffer = this.noise;
     turns.pan.value = at ? this.side(at) : 0;

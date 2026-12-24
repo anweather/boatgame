@@ -196,7 +196,8 @@ export function bell() {
     const t = ((q + 0.5) / round) * Math.PI * 2, c = Math.cos(t), z = Math.sin(t);
     for (let k = 0; k < 20; k++) {
       const a = (k / 20) * 6.283, b = ((k + 1) / 20) * 6.283, p = (w) => [c * (0.565 - 0.024 * Math.sin(w)) - z * Math.cos(w) * 0.085, 1.35 + Math.sin(w) * 0.12, z * (0.565 - 0.024 * Math.sin(w)) + c * Math.cos(w) * 0.085];
-      const edge = (w, out) => {
+      const corner = Math.atan2(0.151, 0.0935), edge = (v, out) => {
+        const w = [corner, Math.PI - corner, Math.PI + corner, Math.PI * 2 - corner].find((o) => Math.abs(o - v) < 0.1) ?? v;
         const e = 1 / Math.max(Math.abs(Math.cos(w)) / 0.0935, Math.abs(Math.sin(w)) / 0.151), u = Math.cos(w) * e, y = Math.sin(w) * e, r = 0.8 - 0.158 * (1.35 + y) + (out ? -0.004 : -0.048);
         return [c * r - z * u, 1.35 + y, z * r + c * u];
       };
