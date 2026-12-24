@@ -193,12 +193,13 @@ public sealed class BoatStep
         Moor();
         Motor.throttle = Mathf.Clamp(throttle + lever, -1f, 1f);
         Motor.Apply(body, seaHeightAt, Rudder.angle);
-        Windage(design, wind);
+        foreach (var s in Sails) s.Spilled = !manned || s.SheetParted;
+        Windage(design, wind, manned);
         Oars.HoldFloor(body, WaterlineOf(design), hull.WaterVelocity, wind, dt);
         float pushed = 0f;
         foreach (var s in Sails)
         {
-            s.Spilled = !manned || s.SheetParted;
+            s.Flaps = !manned;
             s.Apply(body, wind, dt);
             pushed = Mathf.Max(pushed, s.Carried.magnitude);
         }
@@ -212,11 +213,11 @@ public sealed class BoatStep
     public const float AirDensity = 1.225f;
     public Vector3 WindageForce { get; private set; }
 
-    void Windage(BoatDesign d, Vector3 wind)
+    void Windage(BoatDesign d, Vector3 wind, bool manned)
     {
         float set = 0f;
         foreach (var s in Sails)
-            if (s.area > 0f) set = Mathf.Max(set, s.set);
+            if (manned && s.area > 0f) set = Mathf.Max(set, s.set);
         var apparent = wind - body.Velocity;
         apparent.y = 0f;
         var ahead = Vector3.ProjectOnPlane(body.Forward, Vector3.up);

@@ -126,7 +126,7 @@ public class Hurrying : MonoBehaviour
         if (passing.Passing && village != null && PassingTime.LooksNow(world - dt, world))
             villageSigns = PassingTime.StormSigns(seed, new Vector2(village.Fire.x, village.Fire.z), world, pace, shift);
         if (!passing.Passing && !passing.Held) villageSigns = false;
-        var reason = villageSigns ? PassingTime.Why.Sign : GamePost.AnyPlaying ? PassingTime.Why.Playing : PassingTime.Why.None;
+        var reason = AdriftNear(me.transform.position) ? PassingTime.Why.Adrift : villageSigns ? PassingTime.Why.Sign : GamePost.AnyPlaying ? PassingTime.Why.Playing : PassingTime.Why.None;
         double to = passing.Step(players, resting, inBed, underway, reason, dt, float.NaN, world - dt, PassingTime.NextLight(world - dt, pace, shift));
         double extra = to - world;
         if (extra > 0.0) GameClock.MoveAhead(extra);
@@ -155,6 +155,7 @@ public class Hurrying : MonoBehaviour
             if (bilge.Water - bilgeLeast > Hurry.WaterTroubles(bilge.Hold)) return Hurry.Why.Water;
         }
         if (Broke(boat)) return Hurry.Why.Breaking;
+        if (boat.Gear.StoneSays.Adrift) return Hurry.Why.Adrift;
         var ahead = DangerAhead(boat);
         if (ahead != Hurry.Why.None) return ahead;
         if (Hurry.BoatClose(NearestBoat(boat))) return Hurry.Why.Boat;
@@ -219,6 +220,13 @@ public class Hurrying : MonoBehaviour
             nearest = Mathf.Min(nearest, new Vector2(d.x, d.z).magnitude);
         }
         return nearest;
+    }
+
+    static bool AdriftNear(Vector3 ear)
+    {
+        foreach (var b in Every<Boat>.All)
+            if (b != null && !b.Stowed && b.Gear.StoneSays.Adrift && (b.transform.position - ear).sqrMagnitude < AnchorSign.HeardWithin * AnchorSign.HeardWithin) return true;
+        return false;
     }
 
     bool Broke(Boat boat)

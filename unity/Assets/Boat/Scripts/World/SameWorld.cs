@@ -65,6 +65,7 @@ public static class SameWorld
         new("village-weather", "what the villages do in rain and storm"),
         new("people-make-way", "people who step aside"),
         new("a-ship-that-stops", "a ship the oars can turn"),
+        new("left-safe", "lost rafts found on the shore"),
     };
 
     public static readonly string[] TheHosts =

@@ -8,6 +8,7 @@ public class CanoeYard : MonoBehaviour
     public static CanoeYard Instance { get; private set; }
 
     public const string CanoeName = "Village canoe";
+    public const float StoneLine = 5f;
     const float HullLength = 5.2f, LogThick = 0.6f, TrestleHigh = 0.7f;
 
     public int LogsIn { get; private set; }
@@ -206,6 +207,7 @@ public class CanoeYard : MonoBehaviour
         canoe.Body.linearVelocity = canoe.Body.angularVelocity = Vector3.zero;
         canoe.LayOnSeaAgain();
         canoe.Jump(at, turn);
+        canoe.LieToHerStone(StoneLine);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CANOE launched at ({0:0.0}, {1:0.0}) at {2:0.0} s of the world's clock", at.x, at.z, GameClock.World));
     }
 }

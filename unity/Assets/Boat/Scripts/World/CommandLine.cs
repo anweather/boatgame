@@ -91,6 +91,7 @@ public static class CommandLine
         new("-evening-door-rock", "landplan", "off: the Evening Door stands in no world"),
         new("-evening-light", "world", "on (D65); -not evening-light: the land's light late in the day as before (a number after it: the strength)"),
         new("-fish-flick", "life", "off", "#1156"),
+        new("-left-safe", "boats", "off: a raft lost off an island is lost", "#1694"),
         new("-raft-made", "boats", "off: the raft as she leaves the wreck"),
         new("-fog-drifts", "sky", "on (D65); -not fog-drifts: the inside of a fog one flat grey, as before (a number after it: the strength from 0 to 1)"),
         new("-foam-torn", "sea", "on (D65); -not foam-torn: the foam as before (a number after it: the strength)"),

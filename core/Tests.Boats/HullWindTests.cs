@@ -4,9 +4,25 @@ using UnityEngine;
 
 public class HullWindTests
 {
+    sealed class Hand : ICrew
+    {
+        public Vector3 Place => Vector3.zero;
+        public bool HasTiller => false;
+        public float Steer => 0f;
+        public float Throttle => 0f;
+        public float OarPort => 0f;
+        public float OarStarboard => 0f;
+        public bool Bailing => false;
+        public float Anchoring => 0f;
+        public float High => BoatWeight.CrewHigh;
+    }
+
+    static readonly BoatDesign[] All = { BoatDesign.Raft, BoatDesign.Canoe, BoatDesign.Longship, BoatDesign.Ship };
+
     static Vector3 Felt(BoatDesign d, Vector3 wind, float set)
     {
         var boat = new CoreBoat(d, new OpenSea(new SeaWaves()), Vector3.zero) { wind = wind };
+        boat.crew.Add(new Hand());
         boat.step.SetAll(set);
         boat.Tick(CoreBody.PhysicsStep);
         return boat.body.InverseTransformDirection(boat.step.WindageForce);
@@ -38,5 +54,44 @@ public class HullWindTests
             Assert.AreEqual(d.WindageAhead / d.windage, ahead / abeam, 0.03f, d.name);
         }
         Assert.AreEqual(ShipPlan.Breadth / ShipPlan.Length, BoatDesign.Ship.WindageAhead / BoatDesign.Ship.windage, 1e-4f, "the ship");
+    }
+
+    static float Drifted(BoatDesign d, float set, float seconds)
+    {
+        var boat = new CoreBoat(d, new OpenSea(new SeaWaves()), Vector3.zero, 90f) { wind = new Vector3(0f, 0f, 8f) };
+        boat.step.SetAll(set);
+        boat.LayOnSea();
+        for (float t = 0f; t < seconds; t += CoreBody.PhysicsStep) boat.Tick();
+        return boat.body.position.z;
+    }
+
+    [Test]
+    public void ABoatLeftWithHerSailUpGoesDownwindAtLeastAsFastAsWithItDown()
+    {
+        foreach (var d in All)
+        {
+            float up = Drifted(d, 1f, 60f), down = Drifted(d, 0f, 60f);
+            TestContext.Out?.WriteLine($"{d.name}: a minute in 8 m/s abeam, left with her sail up {up:0.0} m, left with it down {down:0.0} m");
+            Assert.Greater(up, 3f, d.name + ": her crew see her go");
+            Assert.GreaterOrEqual(up, down * 0.95f, d.name);
+        }
+    }
+
+    [Test]
+    public void ALooseSheetDrawsLittleAndNeverBreaksHerMast()
+    {
+        foreach (var d in All)
+        {
+            var sail = new Sail(d) { Spilled = true, Flaps = true };
+            var body = new PlainBody { mass = d.mass };
+            sail.Apply(body, new Vector3(0f, 0f, 20f), 0.02f);
+            Assert.AreEqual(0.5f * 1.225f * 400f * d.sailArea * Sail.FlapDrag, sail.Force.magnitude, 1f, d.name);
+            Assert.Greater(sail.Force.z, 0f, d.name + ": down the wind");
+            var left = new CoreBoat(d, new OpenSea(new SeaWaves()), Vector3.zero) { wind = new Vector3(37f, 0f, 0f) };
+            left.step.SetAll(1f);
+            left.LayOnSea();
+            for (float t = 0f; t < 10f; t += CoreBody.PhysicsStep) left.Tick();
+            Assert.IsFalse(left.step.MastBroken, d.name + ": a hurricane");
+        }
     }
 }

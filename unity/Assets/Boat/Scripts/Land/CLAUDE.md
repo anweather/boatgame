@@ -693,7 +693,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   the later of the two (the hull dark), then launched: gone from the trestles and the **village canoe** (a
   `BoatDesign.Canoe` in the scene, `CanoeYard.CanoeName`, stowed until then, with its outrigger's float lashed to
   port, B200; the wrecked start leaves both alone)
-  laid afloat 4 m out past the yard's water, facing the sea, the crew's to sail. The village works while you
+  laid afloat 4 m out past the yard's water, facing the sea, her sail down and lying to her stone on 5 m of line (#1698: she had stayed there only because the wind did not find an empty boat with her sail up), the crew's to sail. The village works while you
   sail (D6): nothing needs anyone there.
 - Shared (`NetWorld`: what is in and when; the canoe's stowing and place as any boat's), saved (version 12:
   `canoeLogs`, `canoeLumps`, `canoeLogsAt`, `canoeLumpsAt`, -1 for not yet).
