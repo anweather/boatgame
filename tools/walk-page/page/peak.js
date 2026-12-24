@@ -207,16 +207,19 @@ layout(location=1) in vec4 told_;
 layout(location=2) in vec3 across_;
 out vec3 at;
 out vec2 on;
+out float filled;
 void main() {
   float loose = told_.z, b = sin(clock * 1.3 + told_.x * 0.7 + told_.w) + 0.5 * sin(clock * 2.7 + told_.x * 1.9 - told_.y);
   float past = gustAt - place.x, full = clamp(past / 7.0, 0.0, 1.0) * clamp((40.0 - past) / 18.0, 0.0, 1.0);
-  at = place + across_ * loose * (0.55 + 0.17 * b + full * (1.5 + 0.16 * sin(clock * 11.0 + told_.x * 2.0))) + vec3(0.0, 0.5 * full * loose, 0.0);
+  at = place + across_ * loose * (0.55 + 0.17 * b + full * (2.6 + 0.3 * sin(clock * 11.0 + told_.x * 2.0))) + vec3(1.1, 0.9, 0.0) * full * loose;
+  filled = full;
   on = told_.xy;
   gl_Position = seen * vec4(at, 1.0);
 }`,
   frag: `${shared.air}${shared.lit}
 in vec3 at;
 in vec2 on;
+in float filled;
 out vec4 colour;
 void main() {
   float far = length(at - eye), wide = max(length(fwidth(on)), 1e-4), each = 0.11;
@@ -226,7 +229,7 @@ void main() {
   vec3 c = vec3(0.5, 0.49, 0.46) * (skyLight(vec3(0.0, 0.4, 0.0)) * 0.9 + sunLight * lit_ * (0.35 + 1.5 * toward)) + drop * (sunLight * lit_ * 1.2 + 0.4 * airOf(vec3(0.0, 0.3, 1.0)));
   float dew = veil * step(0.93, hash(floor(on / 0.35) + floor(clock * 0.8 + hash(floor(on / 0.35)) * 9.0))) * lit_;
   c += dew * sunLight * 0.8;
-  colour = vec4(toned(hazed(c, at)).rgb, clamp(much + drop + dew * 0.4, 0.0, 0.92));
+  colour = vec4(toned(hazed(c, at)).rgb, clamp(much + drop + dew * 0.4 + 0.4 * filled * veil, 0.0, 0.92));
 }`,
 };
 
@@ -464,7 +467,7 @@ export class Peak {
 
   flies(all, eye, counted) {
     const { gl, said } = this, clock = all.clock, lines = [], placed = said.kites.map((k, i) => {
-      const a = Math.sin(clock * 0.31 + i * 2.1), b = Math.sin(clock * 0.53 + i * 1.3), c = Math.sin(clock * 1.9 + i), full = this.gust?.at(k.from[0] - 8) ?? 0, way = [k.way[0] + 0.13 * a + full * 0.3, k.way[1] + 0.08 * b - full * (0.42 + 0.08 * Math.sin(clock * 7 + i)), k.way[2] + 0.1 * b * a], far = Math.hypot(...way), at = k.from.map((v, q) => v + (way[q] / far) * k.length), along = way.map((v) => v / far), side0 = [along[2], 0, -along[0]], l = Math.hypot(...side0), roll = 0.22 * a + 0.1 * c, side = side0.map((v) => v / l), up0 = [along[1] * side[2] - along[2] * side[1], along[2] * side[0] - along[0] * side[2], along[0] * side[1] - along[1] * side[0]], up = up0[1] < 0 ? up0.map((v) => -v) : up0, sideways = side.map((v, q) => v * Math.cos(roll) + up[q] * Math.sin(roll)), high = up.map((v, q) => v * Math.cos(roll) - side[q] * Math.sin(roll)), upward = high.map((v, q) => v * 0.8 - along[q] * 0.6), P = (u) => k.from.map((v, q) => mix(v, at[q], u) - (q === 1 ? k.length * 0.1 * 4 * u * (1 - u) : 0));
+      const a = Math.sin(clock * 0.31 + i * 2.1), b = Math.sin(clock * 0.53 + i * 1.3), c = Math.sin(clock * 1.9 + i), full = this.gust?.at(k.from[0] - 8) ?? 0, way = [k.way[0] + 0.13 * a + full * 0.5, k.way[1] + 0.08 * b - full * (0.62 + 0.08 * Math.sin(clock * 7 + i)), k.way[2] + 0.1 * b * a], far = Math.hypot(...way), at = k.from.map((v, q) => v + (way[q] / far) * k.length), along = way.map((v) => v / far), side0 = [along[2], 0, -along[0]], l = Math.hypot(...side0), roll = 0.22 * a + 0.1 * c, side = side0.map((v) => v / l), up0 = [along[1] * side[2] - along[2] * side[1], along[2] * side[0] - along[0] * side[2], along[0] * side[1] - along[1] * side[0]], up = up0[1] < 0 ? up0.map((v) => -v) : up0, sideways = side.map((v, q) => v * Math.cos(roll) + up[q] * Math.sin(roll)), high = up.map((v, q) => v * Math.cos(roll) - side[q] * Math.sin(roll)), upward = high.map((v, q) => v * 0.8 - along[q] * 0.6), P = (u) => k.from.map((v, q) => mix(v, at[q], u) - (q === 1 ? k.length * 0.1 * 4 * u * (1 - u) : 0));
       const put = (p, q) => {
         for (const [e, o, s] of [[p, q, -1], [q, p, 1], [q, p, -1], [p, q, -1], [q, p, -1], [p, q, 1]]) lines.push(...e, ...o, s);
       };

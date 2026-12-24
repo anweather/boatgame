@@ -64,6 +64,7 @@ public static class PeakHangingWorks
                 });
             }
             Put("the beam", PeakHanging.RopeEdge, _ => Beam());
+            foreach (var at in PeakHanging.RopeTubs) Put("a tub under the gutter", at, _ => Tub(at, 0.24f));
             Put("the Lip", new Vector3(29f, 20f, 111.2f), _ => Lip());
             Market(Put);
             foreach (var (h, i) in PeakHanging.Buildings.Select((h, i) => (h, i))) Beside(h, i, Put);

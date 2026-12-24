@@ -111,6 +111,7 @@ public static class PeakHanging
 
     public const int StreetRunnel = 3;
     public static readonly Vector3 RopeEdge = new(118f, 12.04f, 91.1f), RopePost = new(119f, 12.04f, 92.4f), RopeHook = new(118f, 14.8f, 85.8f), RopeSwings = new(119.9f, 14.55f, 91.05f), RopeSpout = new(118.06f, 26.1f, 85.98f), RopeHead = new(121.7f, 14.3f, 94.55f);
+    public static readonly Vector3[] RopeTubs = { new(123f, 12.04f, 94.02f), new(133.6f, 7.4f, 93.98f), new(145f, 4.04f, 94f), new(149.7f, 4.04f, 94.2f) };
     public const float RopeBeamTop = 12.56f, RopeBeamEnds = 85.4f;
 
     public static readonly Vector3 ReadersBench = new(63f, 26.94f, 69.2f);

@@ -76,7 +76,7 @@ out vec3 at;
 out vec2 on;
 void main() {
   float v = float(gl_VertexID >> 1) / 40.0, side = float(gl_VertexID & 1) * 2.0 - 1.0, d = falls.x * v * v * (falls.x > 30.0 ? 1.0 : 1.0 / max(v, 1e-3));
-  float wide = 0.06 + 0.014 * d + 0.025 * sin(clock * 5.1 - d * 0.9) + 0.02 * sin(clock * 9.7 - d * 2.3);
+  float wide = falls.z * (0.06 + 0.014 * d) + 0.4 * falls.z * (0.025 * sin(clock * 5.1 - d * 0.9) + 0.02 * sin(clock * 9.7 - d * 2.3));
   at = from + vec3(falls.y * d * d * 0.0011 + side * wide * cos(turnedBy), -d, side * wide * sin(turnedBy));
   on = vec2(side, d);
   gl_Position = seen * vec4(at, 1.0);
@@ -91,7 +91,7 @@ void main() {
   float body_ = a * 0.6 + b * 0.35 + c_ * 0.2, edge = abs(on.x) + 0.35 * (b - 0.5) + 0.25 * (c_ - 0.5);
   float much = smoothstep(1.0, 0.25, edge) * mix(0.62 + 0.3 * b, smoothstep(0.42, 0.78, body_), beads) * (1.0 - smoothstep(38.0, 70.0, on.y));
   float lit_ = sunned(at, vec3(0.0, 1.0, 0.0)), toward = pow(max(dot(normalize(at - eye), sunWay), 0.0), 6.0);
-  vec3 c = vec3(0.62, 0.7, 0.76) * (skyLight(vec3(0.0, 0.6, 0.0)) * 0.8 + sunLight * lit_ * (0.35 + 1.2 * toward)) * (0.35 + 0.95 * b * b + 0.5 * c_);
+  vec3 c = vec3(0.86, 0.9, 0.93) * (skyLight(vec3(0.0, 0.6, 0.0)) * 0.8 + sunLight * lit_ * (0.35 + 1.2 * toward)) * (0.62 + 0.6 * b * b + 0.35 * c_);
   colour = vec4(toned(hazed(c, at)).rgb, clamp(much, 0.0, 0.95));
 }`,
 };
@@ -128,6 +128,9 @@ const less = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) =
   return [v[0] / m, v[1] / m, v[2] / m];
 };
 
+const between = (a, b, c, d, u) => a.map((v, k) => 0.5 * (2 * b[k] + (c[k] - v) * u + (2 * v - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - v - 3 * c[k] + d[k]) * u ** 3)), Fine = 3;
+const eased = (line) => line.flatMap((p, i) => (i === line.length - 1 ? [p] : Array.from({ length: Fine }, (_, k) => between(line[Math.max(0, i - 1)], p, line[i + 1], line[Math.min(line.length - 1, i + 2)], k / Fine)))), easedRounds = (r) => r.flatMap((v, i) => (i === r.length - 1 ? [v] : Array.from({ length: Fine }, (_, k) => v + (r[i + 1] - v) * (k / Fine))));
+
 export class TiedDrawn {
   constructor(gl, said, street) {
     const offs = [5.6, 9.8, 10.8], waters = [[said.swings, said.head], [said.head, street.line[0]], street.line].flatMap((line, i) => {
@@ -135,6 +138,19 @@ export class TiedDrawn {
       for (let k = 3; k < at.length; k += 7) at[k] += offs[i];
       return at;
     });
+    const run = [0];
+    for (let i = 1; i < street.line.length; i++) run.push(run[i - 1] + Math.hypot(...less(street.line[i], street.line[i - 1])));
+    const onStreet = (x) => {
+      const i = Math.max(1, street.line.findIndex((p) => p[0] >= x)), a = street.line[i - 1], b = street.line[i], u = Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0])));
+      return [a.map((v, k) => v + (b[k] - v) * u), 10.8 + run[i - 1] + (run[i] - run[i - 1]) * u];
+    };
+    this.spouts = said.tubs.map((t) => {
+      const [p, at] = onStreet(t[0]);
+      return { from: [p[0], p[1] - 0.06, t[2] + 0.06], long: p[1] - t[1] - 0.42, wide: 0.55, at };
+    }).concat(Array.from({ length: 7 }, (_, i) => {
+      const u = 0.08 + i * 0.135, a = said.hook, b = said.swings;
+      return { from: a.map((v, k) => v + (b[k] - v) * u - (k === 1 ? 0.08 : 0)), long: 2.2 + ((i * 1.7) % 1.3) * 3, wide: 0.13, at: 0.4 + 5 * u };
+    }));
     Object.assign(this, { gl, said, solid: linked(gl, program(gl, solid)), running: linked(gl, program(gl, running)), falling: linked(gl, program(gl, falling)), rags: linked(gl, program(gl, rags)), empty: gl.createVertexArray(), street: buffered(gl, waters, [3, 4]), gutter: buffered(gl, new Array(7 * 6).fill(0), [3, 4], gl.DYNAMIC_DRAW), made: buffered(gl, new Array(Most * Wide).fill(0), [3, 3, 3, 2], gl.DYNAMIC_DRAW), data: new Float32Array(Most * Wide), n: 0, reach: 0, hung: 0, puffs: [], blows: 0 });
   }
 
@@ -151,7 +167,11 @@ export class TiedDrawn {
     d[o + 9] = u; d[o + 10] = v;
   }
 
-  tube(line, round, tint, { sides = 7, twists = true, from = 0 } = {}) {
+  tube(line, round, tint, { sides = 7, twists = true, from = 0, plain = -1 } = {}) {
+    if (plain === -2) {
+      const n = line.length - 1, past = (a, b, by) => a.map((v, k) => v + (v - b[k]) * by);
+      [line, round] = [[past(line[0], line[1], 0.5), line[0], ...line.slice(1), past(line[n], line[n - 1], 0.4)], [round[0] * 0.1, ...round, round[n] * 0.15]];
+    }
     let side = null, run = from, last = null;
     for (let i = 0; i < line.length; i++) {
       const way = unit(less(line[Math.min(line.length - 1, i + 1)], line[Math.max(0, i - 1)]));
@@ -160,7 +180,7 @@ export class TiedDrawn {
       if (i) run += Math.hypot(...less(line[i], line[i - 1]));
       for (let k = 0; k <= sides; k++) {
         const a = (k / sides) * Math.PI * 2, n = side.map((v, c) => v * Math.cos(a) + up[c] * Math.sin(a));
-        ring.push([line[i].map((v, c) => v + n[c] * round), n, run, twists ? k / sides : -1]);
+        ring.push([line[i].map((v, c) => v + n[c] * (round[i] ?? round)), n, run, twists ? k / sides : plain]);
       }
       if (last) for (let k = 0; k < sides; k++) for (const [p, n, u, v] of [last[k], ring[k], ring[k + 1], last[k], ring[k + 1], last[k + 1]]) this.corner(p, n, tint, u, v);
       last = ring;
@@ -182,28 +202,17 @@ export class TiedDrawn {
     }
   }
 
-  hand({ at, arm, rope, shut, side }, colour) {
-    const skin = colour.map((v) => (v / 255) ** 2.2), dark = skin.map((v) => v * 0.8), out = unit(cross(rope, arm)), palmward = unit(cross(out, rope)), P = (a, b, c) => at.map((v, k) => v + rope[k] * a + out[k] * b + palmward[k] * c), blob = (line, rounds) => {
-      for (let i = 1; i < line.length; i++) this.tapered(line[i - 1], line[i], rounds[i - 1], rounds[i], i % 2 ? skin : skin);
-    };
-    const wrist = at.map((v, k) => v - arm[k] * 0.125), heel = P(0, 0.012 * side, -0.056), knuckles = P(0.004, 0.034 * side, -0.02);
-    blob([wrist.map((v, k) => v - arm[k] * 0.05), wrist, heel, knuckles], [0.029, 0.031, 0.044, 0.036]);
+  hand({ at, arm, rope, shut, side }, colour, sore = 0) {
+    const skin = colour.map((v) => (v / 255) ** 2.2 * 0.78), red = skin.map((v, i) => v * (1 + sore * [0.25, -0.35, -0.35][i])), out = unit(cross(rope, arm)), palmward = unit(cross(out, rope)), P = (a, b, c) => at.map((v, k) => v + rope[k] * a + out[k] * b + palmward[k] * c), limb = (line, rounds, tint = skin, sides = 9) => this.tube(eased(line), easedRounds(rounds), tint, { sides, twists: false, plain: -2 });
+    const wrist = at.map((v, k) => v - arm[k] * 0.13);
+    limb([wrist.map((v, k) => v - arm[k] * 0.09), wrist, P(0.002, 0.016 * side, -0.066), P(0.004, 0.03 * side, -0.036), P(0.004, 0.036 * side, -0.012)], [0.031, 0.027, 0.036, 0.037, 0.026], skin, 11);
+    limb([P(-0.034, 0.02 * side, -0.05), P(0, 0.026 * side, -0.04), P(0.036, 0.022 * side, -0.044)], [0.02, 0.026, 0.018], red);
+    const angles = shut ? [-0.55, 0.35, 1.25, 2.1, 3.0, 3.75] : [-0.55, -0.1, 0.3, 0.62, 0.9, 1.12], away = shut ? [0.031, 0.029, 0.027, 0.0265, 0.026, 0.025] : [0.031, 0.041, 0.055, 0.068, 0.079, 0.087];
     for (let j = 0; j < 4; j++) {
-      const a = (j - 1.5) * 0.0205, thick = [0.0098, 0.0104, 0.01, 0.0086][j], turns = shut ? [2.5, 1.75, 0.95, 0.1, -0.75, -1.5] : [2.5, 2.15, 1.8, 1.5, 1.25, 1.05], rounds = shut ? 0.0265 : [0.0265, 0.04, 0.058, 0.074, 0.088, 0.1];
-      const line = turns.map((t, i) => P(a * (shut ? 1 : 1 + i * 0.12), Math.cos(t - Math.PI / 2) * (shut ? rounds : rounds[i]) * side, Math.sin(t - Math.PI / 2) * -(shut ? rounds : rounds[i]) * -1));
-      blob(line, line.map((_, i) => thick * (1 - 0.05 * i)));
-      this.tapered(line[5], line[5].map((v, k) => v + (v - line[4][k]) * 0.18), thick * 0.75, thick * 0.2, dark);
+      const a = (1.5 - j) * 0.0195, thick = [0.0092, 0.0097, 0.0094, 0.0082][j];
+      limb(angles.map((t, i) => P(a * (shut ? 1 : 1 + i * 0.13), Math.cos(t) * away[i] * side, Math.sin(t) * away[i] * (shut ? 1 : 1))), angles.map((_, i) => thick * (i === 5 ? 0.62 : 1.04 - 0.04 * i)), skin, 7);
     }
-    const from = P(-0.03, 0.002 * side, -0.05), mid = P(-0.05, shut ? -0.024 * side : -0.034 * side, shut ? -0.02 : -0.03), tip = shut ? P(-0.034, -0.026 * side, 0.016) : P(-0.066, -0.052 * side, 0.004);
-    blob([from, mid, tip], [0.017, 0.0125, 0.0095]);
-  }
-
-  tapered(a, b, ra, rb, tint) {
-    const way = unit(less(b, a)), side = unit(cross(way, Math.abs(way[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), up = cross(way, side), P = (p, r, k) => {
-      const t = (k / 7) * Math.PI * 2, n = side.map((v, c) => v * Math.cos(t) + up[c] * Math.sin(t));
-      return [p.map((v, c) => v + n[c] * r), n];
-    };
-    for (let k = 0; k < 7; k++) for (const [p, n] of [P(a, ra, k), P(b, rb, k), P(b, rb, k + 1), P(a, ra, k), P(b, rb, k + 1), P(a, ra, k + 1)]) this.corner(p, n, tint, 0, -2);
+    limb(shut ? [P(0.03, 0.006 * side, -0.055), P(0.048, -0.018 * side, -0.034), P(0.043, -0.031 * side, -0.004), P(0.03, -0.026 * side, 0.02)] : [P(0.03, 0.006 * side, -0.055), P(0.052, -0.02 * side, -0.044), P(0.066, -0.043 * side, -0.026), P(0.074, -0.062 * side, -0.006)], [0.017, 0.0125, 0.0112, 0.0075], skin, 7);
   }
 
   draw(all, counted) {
@@ -238,10 +247,16 @@ export class TiedDrawn {
     gl.bindVertexArray(this.empty);
     const long = caught ? said.spout[1] - said.hook[1] + 0.02 : 72;
     for (const turnedBy of [0.35, 1.9]) {
-      told(gl, this.falling, { ...all, from: said.spout, falls: [long, this.blows, 0, 0], turnedBy });
+      told(gl, this.falling, { ...all, from: said.spout, falls: [long, this.blows, 1, 0], turnedBy });
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 82);
     }
     counted.draws += 2;
+    for (const { from, long: drop, wide, at } of this.spouts) {
+      if (this.reach < at) continue;
+      told(gl, this.falling, { from, falls: [drop, 0, wide, 0], turnedBy: 0.6 });
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 82);
+      counted.draws++;
+    }
     if (!this.puffs.length) return;
     gl.useProgram(this.rags.p);
     gl.depthMask(false);

@@ -108,7 +108,7 @@ async function enter(place, from = null, skips = false) {
     drawn.take(town, place.key);
     solid = new Solid(town);
     body = new Body(solid, town.facts.water);
-    const begins = !came && place.starts ? town.facts.peak?.rope : null, [x, up, z] = begins ? [begins.edge[0] + 0.3, begins.edge[1], begins.edge[2] + 2.3] : came ? [came.eye[0], null, came.eye[1]] : town.facts.eye, [lx, , lz] = begins ? [begins.edge[0] - 0.4, 0, begins.edge[2] - 4] : came ? [came.look[0], 0, came.look[1]] : town.facts.look, hourWas = state.t;
+    const begins = !came && place.starts ? town.facts.peak?.rope : null, [x, up, z] = begins ? [begins.edge[0] + 0.3, begins.edge[1], begins.edge[2] + 1.9] : came ? [came.eye[0], null, came.eye[1]] : town.facts.eye, [lx, , lz] = begins ? [begins.edge[0] - 0.4, 0, begins.edge[2] - 4] : came ? [came.look[0], 0, came.look[1]] : town.facts.look, hourWas = state.t;
     for (const c of solid.near(x, z, 3)) drawn.near(c, solid);
     told(0.85);
     await wait();
@@ -137,7 +137,7 @@ async function enter(place, from = null, skips = false) {
     company();
     state.high = body.at[1];
     state.yaw = Math.atan2(lx - x, lz - z);
-    state.pitch = state.wakes ? town.facts.wakes.pitch : town.facts.tilt ?? 0.05;
+    state.pitch = state.wakes ? town.facts.wakes.pitch : begins ? -0.1 : town.facts.tilt ?? 0.05;
     if (state.wakes) Object.assign(state, { yaw: state.wakes.yaw, low: 0.34, rises: null });
     state.t = state.want = from ? Math.min(1, hourWas) : town.facts.hour ?? Number(kept('hour') ?? 0.5);
     const sets = town.facts.sets;
@@ -343,7 +343,7 @@ function frame(now) {
   }
   if (drawn.peak) drawn.peak.down = state.held ? (state.held.down ?? 0) : (drawn.lift?.down ?? 0);
   drawn.terns?.step([...(state.held ? [eye] : [stood]), ...others.map((f) => f.at)], dt);
-  drawn.frame({ eye, way, also: state.tied?.body ? [state.tied.sketch] : [], fov: state.held?.fov ?? (tall ? 76 : 64) + (voyage?.wide ?? 0), ...(sea ?? {}), roll: state.held ? null : (seen?.roll ?? null), t: state.t, clock: now / 1000, shared: (Date.now() / 1000 + sits.ahead) % 86400, still: !(evening && state.gone > 0 && state.want < 2) && Math.abs(state.want - state.t) < 1e-3, gone: state.gone, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
+  drawn.frame({ eye, way, also: state.tied?.body ? [state.tied.sketch] : [], fov: state.held?.fov ?? (tall ? 76 : 64) + (voyage?.wide ?? 0) + (state.tied?.narrows ?? 0), ...(sea ?? {}), roll: state.held ? null : (seen?.roll ?? null), t: state.t, clock: now / 1000, shared: (Date.now() / 1000 + sits.ahead) % 86400, still: !(evening && state.gone > 0 && state.want < 2) && Math.abs(state.want - state.t) < 1e-3, gone: state.gone, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
   marks.step(others, { eye, seen: drawn.seen, solid, now });
   frames.push(now);
   if (frames.length > 90) frames.shift();
