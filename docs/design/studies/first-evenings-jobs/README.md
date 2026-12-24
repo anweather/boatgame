@@ -82,7 +82,7 @@ World 1, from the program's log; the squall is the game's, the program does not 
 
 - `NextShoreTests`, `HandAsksTests`, `TalkRoundTests`; `FirstEveningsTests` (quick: a pair in world 5; long: the tables above, and that no trip goes twice running to one shore).
 - `PlayedVoyageTests.HerLaunchIsNoLaterForTheFirstEveningsOffers` (long): the launch, before and now.
-- TWENTY
+- All twenty voyages (`FromTheRaftToTheLastPicture`) to the last picture, nothing at fault: hour 18.5 to 24.6 at an ordinary pace, 21.9 to 28.0 slowly. One of them saved, loaded and joined in every chapter.
 - The other program (`voyage 1 four` of `stack/1223-story-whole`, with this rule carried over by hand and thrown away after): all four crews of world 1 to the last evening, nothing broken.
   Launched at hour 12.6, 12.0, 16.3 and 17.4; before 12.5, 13.4, 17.1 and 17.9. That line has no board in the near village.
 
