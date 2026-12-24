@@ -107,6 +107,16 @@ folder; the log says the path it looked for). A town is asked for by name; witho
 | The home stall and the first city's yard | look at the board and the yard's quote | the rules say 8 gold for the ship, 60 bronze for the rack, 90 and six flax for the shelter. With `-trade` the stall sells the rack and the shelter and the raft begins bare; without it `-raft-made` shows her whole. The ship's pieces are in the same book: nobody sells them at the yard yet but the Debug page. Save and load, still there | |
 | The great storm (S06), brought on by hand | stay through it | a wall, three pushes, a still eye, the second wind from the other side | |
 
+## The Mac's small batch (always on, no switch unless one is named)
+
+| Place and hour | Do | Look for | To have it as it was |
+|---|---|---|---|
+| The log, first minute | read the line `CLOUDS light` or `CLOUDS full` | full clouds on this card, light ones on a weak card at the middle detail; moving Detail in the menu changes it and says so | `-detail`, or `-clouds-light` for the light ones on any card |
+| The village's fire, and the beach by the dock | sit on the flat stones | level, dry, out of every way, one where a sitter sees the sea | |
+| Home and its peak, 21:00 to 23:00, from the sea | look for pale ovals over the island | none: they were the peak's cloud cap | |
+| Straight above an island, by the free camera | go up through the height where it hands over to its far shape | no pop, no two shapes at once | |
+| Any stream of the sea, the sail down | let go a loose thing and float beside the raft | the three go together | |
+
 `-song` lets the old song and the storm's sounds be made, but nothing in play asks for them yet; their 24 sound files are not in the branch.
 
 ## What it costs
@@ -165,10 +175,11 @@ sea's, trees' and grass's shaders are develop's to the instruction and the land'
 2. The joiner sees the same ship: her name, her keepsakes, her sail; and the same trees and stones underfoot at the jungle's cliffs.
 3. Two boats an hour apart, each with the chart: two lines, a picture at each end.
 4. The voice: the one talked to hears the surf go softer, the other does not.
-5. Save with two, load with two. The save is version 43 (36 what the villagers have said, 37 the hands a player has learnt, 38 the ship's story, 39 the asks, the coins, what is earned and the ship's pieces paid for, 40 the old song, 41 the new home, 42 who is aboard the ship, 43 the shores told of): an older Boat refuses it. Pay for a piece on the host's Debug page first: the other sees it on the slip within some seconds.
-5. Save with two, load with two. The save is version 42 (36 keeps the ship's story, 38 what the villagers have said, 39 the asks, the coins and what is earned, 40 the old song: who has been heard and who came home, 41 who has landed at the new home and what timber was brought, 42 who is aboard the ship; 37 is the hands a player has learnt, which comes with develop): an older Boat refuses it.
+5. Save with two, load with two. The save is version 44 (36 what the villagers have said, 37 the hands a player has learnt, 38 the ship's story, 39 the asks, the coins, what is earned and the ship's pieces paid for, 40 the old song, 41 the new home, 42 who is aboard the ship, 43 the shores told of, 44 what the great storm left of the home village): an older Boat refuses it. Pay for a piece on the host's Debug page first: the other sees it on the slip within some seconds.
 6. At the fire and on a quay: the same words, the same bowed heads, at the same second. Load with the guest's bundle ashore, in a hand, aboard, and in the middle of the song.
 7. One takes a slip, the other lays the nuts, either is paid; both close a hand on the stall at once, ten times: ten sales. A purse is one player's.
+8. In an online session (voices need it), both with `-deck-voice` typed too: one at the ship's wheel, one in her bow. A call is heard on a
+   still and a fair day and lost in a great storm; from the cabin it is as it was.
 
 ## Coins (`-trade`, in `-all-new`; with it the raft begins bare and earns its steps)
 
@@ -190,7 +201,7 @@ The board, the stall and the first coin: the list step by step is in `docs/desig
 - The puddles' mirror (`Hidden/Boat/Wet Mirror`) has a shader and no renderer feature yet: puddles shine and do not show the houses.
 - The great storm's hour (`-song-in-pieces`): once a crew has the lines that say where to sail and has stood at the Evening Door, or has the whole song and has been home with it, the storm is given to the
   weather that night. No round of two hours gets there. The village's ruin and the last voyage are rules only: after that storm the village stands as it was.
-- The beach fire, the voice along a deck, the passage hurried from ashore (`-beach-fire`, `-deck-voice`, `-hurry-ashore`): rules only.
+- The beach fire, the passage hurried from ashore (`-beach-fire`, `-hurry-ashore`): rules only.
 - The clothes of the nine cities' people (78 outfits): in the files, worn by nobody yet. The near isle's twelve have lines written, and no talk yet.
-- The switches above are not in `-all-new`, so its line in the log does not claim them.
+- The two switches above and `-deck-voice` are not in `-all-new`, so its line in the log does not claim them.
 - `-song` is in `-all-new` and heard nowhere yet (above).

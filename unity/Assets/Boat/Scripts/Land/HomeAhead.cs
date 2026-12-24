@@ -14,7 +14,7 @@ public static class HomeAhead
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void BeforeTheScene()
     {
-        HomeGrownInPlay.Begin();
+        IslandsAsked.Begin();
         if (StartPlace.Away) LowWork.Run(() => IslandPlan.Home(Islands.FirstSeed));
         else Begin(Islands.FirstSeed);
     }

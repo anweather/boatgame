@@ -119,6 +119,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GrownGroundLookTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GrownWaterTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/HomeCapTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/SeeThroughByNightTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/FogLeapTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/FogPlansTogetherTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/FogAsItWasTests.cs" Project="sky" />
@@ -132,8 +133,10 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/AfterglowTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/SunsDiscTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/SkyLooksTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CloudsChoiceTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/SkyPartsTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CloudsLightTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/SlowPicturesTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CloudNeedsTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/ShadeKeptTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/MoonSilverTests.cs" Project="sky" />
@@ -199,6 +202,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageAfterTests.cs" Project="integration.islands" Why="the home village after the great storm (islandmaker) on the grown home island (landplan) as the city's game side hands it over (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeStormLifeTests.cs" Project="integration.islands" Why="the home village's people (people, talk) through the great storm (islandmaker) on the grown home island (landplan) as the city's game side hands it over (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeGreatStormTests.cs" Project="integration.islands" Why="the home village in play through the great storm (islandmaker, sky, player) on the grown home island (landplan) as the city's game side hands it over (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/SeatStonesTests.cs" Project="integration.islands" Why="the home village's stones to sit on (islandmaker) on the grown home island (landplan) as the city's game side lays it (city), sat on (player)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/IslandHomesTests.cs" Project="integration.islands" Why="the ordinary islands' homes (islandmaker) laid on the made islands of whole worlds, whose hand-made islands the islands' plan (landplan) gives through the city's game side (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomesLandTests.cs" Project="integration.islands" Why="the ordinary islands' homes (islandmaker) laid on the ground the game draws of them, and worked into it (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomesAliveTests.cs" Project="integration.islands" Why="the ordinary islands' people (islandmaker) living their day (people, talk) as the city's game side joins them (city)" />
@@ -398,6 +402,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Sailing/ForcedStormSeaTests.cs" Project="integration.sailing" Why="the forced storm (land's ForcedStorm) raising the sea (sea, sky) of the greatest real storm, B515" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Sailing/StormSeaRaftTests.cs" Project="integration.sailing" Why="the raft (boats) riding the biggest great storm's sea (sky, sea; GreatStormSeas.cs)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Sailing/SeaCurrentDriftTests.cs" Project="integration.sailing" Why="the raft and the ship (boats) carried by the sea's currents (sea, sky)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Sailing/AdriftTogetherTests.cs" Project="integration.sailing" Why="a swimmer (player), an empty raft (boats) and loose things (land) going with the sea's current (sea, sky)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/StormSightTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/StormLineTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/WeatherAsFeltTests.cs" Project="sky" />
@@ -741,7 +746,6 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CitySkylineTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityWindowsTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityYardTests.cs" Project="islandmaker" />
-    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CliffReliefTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/KitMeshTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitShapesTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitLookFormsTests.cs" Project="kit" />

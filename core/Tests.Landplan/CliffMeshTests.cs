@@ -7,7 +7,7 @@ using UnityEngine;
 
 public class CliffMeshTests
 {
-    static readonly Lazy<ForestCliffs> Made = new(() => ForestCliffs.Of(IslandPlan.MakeForest(1, IslandPlan.MakeHome(1))));
+    static readonly Lazy<ForestCliffs> Made = new(() => ForestCliffs.Of(IslandPlan.MakeForest(1, IslandPlan.MakeKeptHome(1))));
 
     static float Sphere(Vector3 p) => (p - new Vector3(3.1f, 2.7f, 3.3f)).magnitude - 2.2f;
 
@@ -100,7 +100,7 @@ public class CliffMeshTests
     public void TheSameSeedGivesTheSameMesh()
     {
         var cliffs = Made.Value;
-        var again = ForestCliffs.Of(IslandPlan.MakeForest(1, IslandPlan.MakeHome(1)));
+        var again = ForestCliffs.Of(IslandPlan.MakeForest(1, IslandPlan.MakeKeptHome(1)));
         var xz = cliffs.sea.frame.World(cliffs.sea.frame.length * 0.4f, 0f);
         var min = new Vector3(xz.x - 8f, -4f, xz.y - 8f);
         var a = CliffMesh.Build(cliffs.Distance, min, 32, 32, 32, 0.5f);

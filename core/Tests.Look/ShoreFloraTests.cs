@@ -22,7 +22,7 @@ public class ShoreFloraTests
 
     static Built Make()
     {
-        var plan = IslandPlan.MakeHome(1);
+        var plan = IslandPlan.MakeKeptHome(1);
         var b = new Built { plan = plan, heights = BeachPlants.Heights(plan, out int n, out float step) };
         b.n = n;
         b.step = step;

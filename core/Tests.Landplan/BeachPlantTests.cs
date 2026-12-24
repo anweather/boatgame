@@ -47,7 +47,7 @@ public class BeachPlantTests
     public void TheyAreTheSameEveryRun()
     {
         var a = All(1)[0];
-        var plan = IslandPlan.MakeHome(1);
+        var plan = IslandPlan.MakeKeptHome(1);
         var heights = BeachPlants.Heights(plan, out int n, out float step);
         var b = BeachPlants.Build(plan, heights, n, step, null);
         Assert.AreEqual(a.pieces.Count, b.Count);

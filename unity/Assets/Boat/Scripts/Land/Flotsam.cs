@@ -49,6 +49,7 @@ public class Flotsam : MonoBehaviour
         using var cost = Cost.Of("Flotsam.FixedUpdate");
         var sea = theSea;
         if (body.isKinematic || !sea.Here) return;
+        Float.bodyDamping = body.linearDamping;
         float wet = Float.Step(asBody, sea, !SeaWaves.DriftsByDefault, GameClock.PhysicsStep);
         if (wet > 0f) body.AddTorque(FlotsamFloat.SpinSlowing(wet, body.mass, body.angularVelocity));
     }

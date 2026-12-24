@@ -74,7 +74,7 @@ public static class BeachLand
     {
         "home" or "village" => IslandPlan.Home(seed),
         "coral" => IslandPlan.Wreck(seed),
-        "cay" => new IslandWorld(new IslandOptions(homeGrown: true, cayMade: true)).Wreck(seed),
+        "cay" => new IslandWorld(new IslandOptions(cayMade: true)).Wreck(seed),
         "black" => IslandPlan.Forest(seed),
         _ => throw new ArgumentException($"no beach {place}: home, village, coral, black or cay"),
     };
@@ -88,7 +88,6 @@ public static class BeachLand
         if (village)
         {
             TroddenLook.Shown = true;
-            IslandWorld.Current.GrowHome(true);
             HomeVillageLaid.Fill();
         }
         IslandPlan.FocusSeed = seed;

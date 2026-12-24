@@ -94,7 +94,8 @@ GameObjects, one player hosting.
   shape, `Voices.Curve`); every voice is made `LoudDb` (12 dB) louder as it
   arrives (`VoiceMeter`, on the tap), so at arm's length it is over a great
   storm and by 8 m under it. The horn (`HornNear` 12 m, `HornFar` 260 m,
-  its curve as before) carries it several times as far. The settings for
+  its curve as before) carries it several times as far. With `-deck-voice` (#1668, off) a voice between two in the open
+  on one boat fades out at 40 m (`DeckVoice.Between`, from the two `NetSailor`s' boat and place). The settings for
   the curve are those numbers, `Steep` and `LoudDb`; `tools/measure/sound/sound.mjs voice`
   prints what they give (`../Sound/CLAUDE.md`).
 - `VoiceMeter` (its own file): on each voice's tap: who, speaking, the

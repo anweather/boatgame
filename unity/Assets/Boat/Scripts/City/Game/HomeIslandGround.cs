@@ -23,7 +23,6 @@ public sealed class HomeIslandGround : ITestGround
     public static void Fill()
     {
         if (made != null) return;
-        IslandWorld.Current.GrowHome(true);
         HomeVillageLaid.Fill();
         made = new HomeIslandGround(IslandPlan.Home(1));
         HomeVillageMade.Hand(() => made.plan, made);

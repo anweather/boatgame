@@ -31,7 +31,7 @@ public class ForestBeacon : MonoBehaviour
     [System.NonSerialized] MaterialPropertyBlock rainBlock;
     [System.NonSerialized] MaterialPropertyBlock[] heapBlocks, homeBlocks;
     [System.NonSerialized] MaterialPropertyBlock homeRainBlock, softBlock, homeSoftBlock;
-    float highest;
+    float highest, night;
 
     void OnEnable()
     {
@@ -89,6 +89,7 @@ public class ForestBeacon : MonoBehaviour
         highest = FarShapes.Top(plan, out float top) ? top : plan.TallHighest + CanopyOver;
         var sky = theSky.InScene;
         if (sky == null) return;
+        night = sky.Night;
         float drift = (float)(GameClock.Now % 4000.0);
         Rain(cam, sky.Cap, drift, highest + capOver, ref rainBlock);
         if (CloudFluff.Strength > 0f) Soft(cam, sky.Cap, drift, highest + capOver, ref softBlock, 1f, 0f);
@@ -139,7 +140,7 @@ public class ForestBeacon : MonoBehaviour
         var at = new Vector3(middle.x, 0f, middle.y);
         var turn = Quaternion.LookRotation(new Vector3(upwind.x, 0f, upwind.y));
         block ??= new MaterialPropertyBlock();
-        block.SetVector(FarRainId, new Vector4(c.rain * rainThick, drift, 0f, 0f));
+        block.SetVector(FarRainId, new Vector4(c.rain * rainThick, drift, night, 0f));
         var rp = new RenderParams(rain) { worldBounds = FarShapes.Bounds(cam.transform.position, at, rainRound * 1.5f, top), matProps = block, shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
         Graphics.RenderMesh(rp, curtain, 0, Matrix4x4.TRS(at - new Vector3(upwind.x, 0f, upwind.y) * rainRound, turn, new Vector3(rainRound, top, rainRound)));
     }
@@ -166,7 +167,7 @@ public class ForestBeacon : MonoBehaviour
             var aside = new Vector3(-way.z, 0f, way.x) * ((Seeded.Unit(salt, i) - 0.5f) * 2f * capAside * size.x);
             var over = World.InScene(c.over);
             var at = new Vector3(over.x, capBase + size.y * (0.1f + 0.3f * Seeded.Unit(salt, i + 50)) - 30f * k, over.y) + way * along + aside;
-            blocks[i].SetVector(FarCapId, new Vector4(c.amount * (1f - 0.75f * k), drift * 0.004f + i * 3.7f, near, 0f));
+            blocks[i].SetVector(FarCapId, new Vector4(c.amount * (1f - 0.75f * k), drift * 0.004f + i * 3.7f, near, night));
             var rp = new RenderParams(cap) { worldBounds = FarShapes.Bounds(cam.transform.position, at - Vector3.up * size.y, Mathf.Max(size.x, size.z), size.y * 2f), matProps = blocks[i], shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
             Graphics.RenderMesh(rp, drawn, 0, Matrix4x4.TRS(at, turn, size));
         }

@@ -51,6 +51,11 @@ half3 HazeToward(float3 toward)
     return lerp(FarHaze(toward), unity_FogColor.rgb, (half)smoothstep(RingSteepFrom, RingSteepTo, down));
 }
 
+half3 SkyLightBy(half3 byDay, half byNight, float3 trueWS, float night)
+{
+    return lerp(byDay, HazeToward(trueWS - _WorldSpaceCameraPos) * byNight, (half)saturate(night));
+}
+
 half3 AiredToward(half3 color, float3 trueWS)
 {
     float3 toward = trueWS - _WorldSpaceCameraPos;

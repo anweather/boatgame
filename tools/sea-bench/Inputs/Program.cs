@@ -55,7 +55,6 @@ public static class SeaInputs
         PlanFacesFilled.Fill();
         int seed = (int)Number("seed", 1f);
         IslandPlan.FocusSeed = seed;
-        if (Number("grown", 0f) > 0f) IslandWorld.Current.GrowHome(true);
         double world = double.Parse(given.GetValueOrDefault("world", "2400"), CultureInfo.InvariantCulture);
         float hour = Number("hour", 12f), yaw = Number("yaw", 0f) * Mathf.Deg2Rad;
         var eye = new Vector3(Number("x", 0f), Number("eye", 1.7f), Number("z", 0f));
@@ -142,6 +141,7 @@ public static class SeaInputs
         string foam = Foam(waves, eye, world, weather, glass, ox, oz);
         string washed = Washed(waves, world, ox, oz);
         string spray = Sprayed(seed, waves, eye, yaw, world, weather, ox, oz);
+        string puffs = Puffs(seed, eye, yaw, world, weather, drifted, systems);
         Material();
         LightAndAir(sky, held.Everywhere != null, here, hour, at2, seed, weatherNow, pace, held, first);
         Global("_EffectTime", EffectClock.Wrapped(world));
@@ -154,6 +154,7 @@ public static class SeaInputs
         sb.Append($"  \"foam\": {foam},\n");
         sb.Append($"  \"washed\": {washed},\n");
         sb.Append($"  \"spray\": [{spray}],\n");
+        sb.Append($"  \"puffs\": [{puffs}],\n");
         sb.Append("  \"textures\": {\n").Append(string.Join(",\n", textures)).Append("\n  },\n");
         sb.Append("  \"globals\": {\n").Append(string.Join(",\n", globals)).Append("\n  }\n}\n");
         File.WriteAllText(Path.Combine(folder, "sea.json"), sb.ToString());
@@ -632,6 +633,27 @@ public static class SeaInputs
             Buffer.BlockCopy(triangles, 0, bytes, 0, bytes.Length);
             File.WriteAllBytes(Path.Combine(folder, $"{name}-triangles.bin"), bytes);
             said.Add($"{{ \"name\": \"{name}\", \"count\": {triangles.Length} }}");
+        }
+        return string.Join(", ", said);
+    }
+
+    static string Puffs(int seed, Vector3 eye, float yaw, double world, SeaWeather weather, Vector2 drifted, WeatherCells.Systems systems)
+    {
+        string asked = given.GetValueOrDefault("puffs", "");
+        if (asked == "") return "";
+        float pitch = Number("pitch", 0f) * Mathf.Deg2Rad;
+        var ahead = new Vector3(Mathf.Sin(yaw) * Mathf.Cos(pitch), Mathf.Sin(pitch), Mathf.Cos(yaw) * Mathf.Cos(pitch));
+        var laid = new List<PuffsLaid.Mesh>();
+        if (asked != "smoke") laid.AddRange(PuffsLaid.Cap(seed, eye, world, drifted, systems));
+        if (asked != "cap") laid.Add(PuffsLaid.Smoke(seed, eye, ahead, weather.Wind));
+        var said = new List<string>();
+        foreach (var m in laid)
+        {
+            Raw($"{m.name}-vertices.bin", m.corners.ToArray());
+            var bytes = new byte[m.triangles.Count * 4];
+            Buffer.BlockCopy(m.triangles.ToArray(), 0, bytes, 0, bytes.Length);
+            File.WriteAllBytes(Path.Combine(folder, $"{m.name}-triangles.bin"), bytes);
+            said.Add($"{{ \"name\": \"{m.name}\", \"count\": {m.triangles.Count}, \"cap\": {List(new[] { m.cap.x, m.cap.y, m.cap.z, m.cap.w })} }}");
         }
         return string.Join(", ", said);
     }

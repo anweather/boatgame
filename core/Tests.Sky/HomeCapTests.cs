@@ -6,7 +6,7 @@ public class HomeCapTests
 {
     const int Seed = 1;
 
-    static IslandSeen Grown() => new(new IslandWorld(new IslandOptions(homeGrown: true)).Home(Seed));
+    static IslandSeen Grown() => new(new IslandWorld().Home(Seed));
 
     [Test]
     public void ItStandsOverTheSummitWithItsBaseInTheCloudForest()

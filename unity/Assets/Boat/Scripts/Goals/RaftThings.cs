@@ -10,10 +10,11 @@ public sealed class RaftThing
 
 public static class RaftThings
 {
-    public const int AfterStanding = 2;
+    public const int AfterStanding = 2, RackPrice = 60, ShelterPrice = 90, ShelterFlax = 6;
+    public const string RackName = "cargo rack", ShelterName = "raft shelter";
 
-    public static readonly RaftThing Rack = new() { name = "cargo rack", coins = 60, holdKg = 420f };
-    public static readonly RaftThing Shelter = new() { name = "raft shelter", coins = 90, flax = 6, reachKm = 14f };
+    public static readonly RaftThing Rack = new() { name = RackName, coins = RackPrice, holdKg = 420f };
+    public static readonly RaftThing Shelter = new() { name = ShelterName, coins = ShelterPrice, flax = ShelterFlax, reachKm = 14f };
 
     public static readonly RaftThing[] All = { Rack, Shelter };
 

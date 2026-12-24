@@ -1114,6 +1114,12 @@ under, 0.7 m/s at 2.5 km and over. They do not turn with the hour.
   `BoatDesign.LinearDamping` times the steady current at its middle, `ISteadyWater.SteadyFlow`, not the waves' or a
   whirlpool's flow, which move the raft's rowing, its gusts and its whirlpools; the user, 2026-12-21, #1524); before, it held against the
   ground and the raft was carried 36 and 80. The ship is left as it is.
+- **What floats goes with it whole** (#1688, `core/Tests.Integration.Sailing/AdriftTogetherTests.cs`): a swimmer is moved by the
+  steady current whole at any depth, and by the rest of the water's motion (the waves, a whirlpool) by `Sailor.carried`, six tenths
+  (`SailorDeeds.Drifted`); a loose thing's body damping is given back against the current as the raft's is, and the mean
+  it takes off while the sea's drift is off leaves the current in (`FlotsamFloat`). In 0.3, 0.6 and 0.9 m/s a swimmer, an
+  empty raft and a log are together after a minute. A sea a hull floats on in play is an `IHullSea`, which must answer
+  `SteadyFlow`: until #1688 `SeaAhead` did not, so in play the raft was still held against the ground.
 - **Not yet:** round headlands and through reef gaps (W15's second step), and the signs at a current's edge drawn
   (W19: the foam line, the colour, the kelp and the birds).
 

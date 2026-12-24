@@ -53,9 +53,12 @@ public class BreezeTests
         var p = PaceSettings.Default;
         p[LandAndSeaBreeze.BreezeKm] = 3f;
         var home = IslandsSeen.Home(Seed);
-        float shore = 0f;
-        while (LandAndSeaBreeze.FromShore(home, home.centre + Out * shore) < 0f) shore += 1f;
-        float At(float km) => LandAndSeaBreeze.Of(home, home.centre + Out * (shore + km * 1000f), p[LandAndSeaBreeze.SeaBreezeMost], p).magnitude;
+        float At(float km)
+        {
+            float r = 0f;
+            while (LandAndSeaBreeze.FromShore(home, home.centre + Out * r) < km * 1000f) r += 1f;
+            return LandAndSeaBreeze.Of(home, home.centre + Out * r, p[LandAndSeaBreeze.SeaBreezeMost], p).magnitude;
+        }
         float atShore = At(0f);
         Assert.Greater(atShore, 7f, "the sea breeze near its full 8 m/s at the shore");
         Assert.Less(At(3f), atShore / 5f, "under a fifth 3 km out");

@@ -201,7 +201,7 @@ public class ViewListTests
     {
         for (int seed = 1; seed <= 20; seed++)
         {
-            var home = grown ? IslandPlan.MakeGrownHome(seed) : IslandPlan.MakeHome(seed);
+            var home = grown ? IslandPlan.MakeHome(seed) : IslandPlan.MakeKeptHome(seed);
             var island = Island("home", seed, home);
             Assert.That(island.middle, Is.EqualTo(World.HomeCentre), $"seed {seed}: over the middle the village's way is taken from");
             Assert.That(home.Height(island.middle), Is.GreaterThan(1f), $"seed {seed}: over the home island's land");
@@ -215,7 +215,7 @@ public class ViewListTests
     [Test]
     public void TheHorizonSetsViewsOverAnIslandStandInTheAirOverItsOwn()
     {
-        var home = IslandPlan.MakeGrownHome(1);
+        var home = IslandPlan.MakeHome(1);
         var over = ViewList.Parse(File.ReadAllText(Path.Combine(Repo(), "tools", "views/far/horizon-views.txt"))).Where(v => v.name.StartsWith("over-")).ToList();
         Assert.That(over.Count(v => v.name.StartsWith("over-home-")), Is.EqualTo(3));
         foreach (var v in over)
@@ -233,7 +233,7 @@ public class ViewListTests
     [Test]
     public void TheForestsAndTheWrecksPlacesAreTheirOwn()
     {
-        var home = IslandPlan.MakeHome(1);
+        var home = IslandPlan.MakeKeptHome(1);
         var forest = IslandPlan.Forest(1);
         var wreck = IslandPlan.Wreck(1);
         Assert.That(Island("forest", 1, home).middle, Is.EqualTo(forest.centre));

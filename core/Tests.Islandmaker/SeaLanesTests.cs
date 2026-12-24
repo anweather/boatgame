@@ -64,7 +64,7 @@ public class SeaLanesTests
     [Test]
     public void TheWaysKeepOffTheGrownHomeToo([NUnit.Framework.Range(1, 5)] int seed)
     {
-        var (placed, handMade, sites) = Laid(seed, new IslandWorld(new IslandOptions(homeGrown: true)).HandMade(seed));
+        var (placed, handMade, sites) = Laid(seed, new IslandWorld().HandMade(seed));
         ClearOfEveryIsland(seed, placed, handMade, sites);
     }
 

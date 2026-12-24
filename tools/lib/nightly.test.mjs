@@ -166,10 +166,10 @@ test('guards stopped at their deadline: those never run named and counted apart 
   const names = ['body', 'walk', 'far', 'dock', 'dry', 'arrive'];
   writeFileSync(path.join(last, 'guards', 'guards.json'), JSON.stringify({ results: names.map((name) => ({ name, pass: true, value: 0 })) }));
   writeFileSync(path.join(out, 'guards', 'guards.json'), JSON.stringify({ results: [{ name: 'body', pass: true, value: 0 }, { name: 'walk', pass: false, value: 0.5 }] }));
-  const steps = { guards: { code: 1, minutes: 50, text: 'FAIL walk\n(stopped after 50 min)', notRun: 'stopped at its deadline of 50 min, before it ended' } };
+  const steps = { guards: { code: 1, minutes: 50, text: 'FAIL walk\n(stopped after 50 min)', notRun: 'cut short at its deadline of 50 min, before it ended' } };
   const n = nightData({ out, before: last, night: 'n', tip: 'abcdef1234', steps, minutes: 60 });
   const f = failures(n);
-  assert.deepEqual(didNotRun(n), ['4 guards (far, dock, dry, arrive): stopped at its deadline of 50 min, before it ended']);
+  assert.deepEqual(didNotRun(n), ['4 guards (far, dock, dry, arrive): cut short at its deadline of 50 min, before it ended']);
   assert.deepEqual(f, ['guard walk, broken since last night: 0.5']);
   assert.match(summaryLine(n, out), /: 2 passed, 1 failed \(guard walk\), 4 did not run \(.*\); guards 1\/6 \(failed: walk; did not run: 4\)/);
   assert.deepEqual(checksOf(n).map((c) => c.name), ['guard body', 'guard walk']);

@@ -125,7 +125,7 @@ public class IslandWorldTests
         var w = new IslandWorld();
         var kept = w.Home(1);
         var radius = kept.radius;
-        var mine = IslandPlan.MakeHome(1);
+        var mine = IslandPlan.MakeKeptHome(1);
         Assert.AreNotSame(kept, mine);
         mine.radius = 1f;
         mine.village = Vector2.zero;
