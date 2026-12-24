@@ -1454,11 +1454,19 @@ float3 Veils(float3 d, float3 sun, float3 sky)
     return sky;
 }
 
+float4 BeforeStormsAfar(float4 clouds, float3 d, float3 sun, float3 air, float deck)
+{
+    [branch] if (_StormAfarWay.w <= 0.0 || clouds.a < 0.004 || deck >= 1.0) return clouds;
+    float4 storms = StormsAfar(d, sun, HazeToward(d), air);
+    if (clouds.a > 0.5) CloudSeenAt = min(CloudSeenAt, AfarSeenAt);
+    return float4(clouds.rgb + clouds.a * (1.0 - deck) * storms.rgb, clouds.a * lerp(storms.a, 1.0, deck));
+}
+
 float4 CloudsAndRain(float3 d, float3 sun, float2 pixel, float jitter, float3 air, float deckSeen, float breaks)
 {
     float4 c = Clouds(d, sun, pixel, jitter, air, deckSeen, breaks);
     float4 rain = Rain(d, jitter, air);
-    return float4(rain.rgb + rain.a * c.rgb, rain.a * c.a);
+    return BeforeStormsAfar(float4(rain.rgb + rain.a * c.rgb, rain.a * c.a), d, sun, air, deckSeen);
 }
 
 float3 _CloudViewRight, _CloudViewUp, _CloudViewForward;

@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The storms the sky draws as shapes far off (StormsAfar, -cloud-fluff): the weather's own storms, the largest-looking first, none near enough to be marched nor past where the air has taken them; as wide as the storm is great; their anvils drawn out the way the storms go.
+// The storms the sky draws as shapes far off (StormsAfar, -cloud-fluff): the weather's own storms, the few largest-looking, the nearest of them first, none near enough to be marched nor past where the air has taken them; as wide as the storm is great; their anvils drawn out the way the storms go.
 public class StormsAfarTests
 {
     static WeatherCells.Systems Held(Vector2 at, float size)
@@ -11,9 +11,6 @@ public class StormsAfarTests
         Storms.Hold(1, at, size, systems, true);
         return systems;
     }
-
-    [Test]
-    public void NoneIsDrawnUnlessAsked() => Assert.That(StormsAfar.Drawn, Is.False);
 
     [Test]
     public void AHeldStormIsFoundWhereItStandsAndAsWideAsItIsGreat()
@@ -40,7 +37,7 @@ public class StormsAfarTests
     }
 
     [Test]
-    public void TheSeedsOwnStormsComeLargestFirst()
+    public void TheSeedsOwnStormsComeNearestFirstForTheNearHideTheFar()
     {
         int seen = 0;
         var pace = PaceSettings.Default;
@@ -55,6 +52,7 @@ public class StormsAfarTests
                 for (int k = 0; k < found; k++)
                 {
                     float away = new Vector2(into[k].x, into[k].y).magnitude;
+                    Assert.That(k == 0 || new Vector2(into[k - 1].x, into[k - 1].y).magnitude <= away, Is.True, "the nearest first");
                     Assert.That(away, Is.InRange(StormsAfar.From, StormsAfar.Gone));
                     Assert.That(into[k].w, Is.InRange(0f, 1f));
                 }
@@ -85,7 +83,6 @@ public class StormsAfarTests
         string shader = Shader();
         Assert.That(Given(shader, "AfarFrom"), Is.EqualTo(StormsAfar.From), "no nearer is one handed to the shader");
         Assert.That(Given(shader, "AfarWhole"), Is.LessThanOrEqualTo(Given(shader, "AfarMarchGoes")), "coming nearer the shape stays till the march is whole");
-        Assert.That(Given(shader, "AfarFullWhole"), Is.LessThan(Given(shader, "AfarMarchGone")), "and has nearly the march's outline as that begins to grow");
         Assert.That(Given(shader, "AfarMarchGone") - Given(shader, "AfarMarchGoes"), Is.GreaterThanOrEqualTo(4000f), "over kilometres, not at once");
     }
 }

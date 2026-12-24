@@ -102,6 +102,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 {
                     float4 rain = Rain(d, jitter, air);
                     clouds = float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
+                    clouds = BeforeStormsAfar(clouds, d, sun, air, over.deck);
                 }
                 o.clouds = clouds;
                 o.rays = float2(1.0, CloudSeenAt * 0.001);
