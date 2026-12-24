@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class CapLandingGround : ITestGround
 {
     public const string BareKey = "cap-landing-bare";
-    public const float Span = 600f, KnollHigh = 18.5f, PoolLevel = 3.35f, HillTurfFrom = 24f;
+    public const float Span = 600f, PoolLevel = 3.35f, HillTurfFrom = 24f;
     public static readonly Vector2 Knoll = new(318f, 300f), Pool = new(186f, 262f);
 
     public static readonly Vector2[] Shore =

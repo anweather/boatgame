@@ -58,10 +58,7 @@ public static class CoastalGround
     static readonly CoastalLine stream = new(System.Array.ConvertAll(StreamControl, c => c.at), 12, 70f);
     internal static readonly CoastalLine path = new(PathControl, 8, 6f);
     static readonly float coveFrom = shore.AlongOf(CoveFrom), coveTo = shore.AlongOf(CoveTo), endFrom = shore.AlongOf(EndFrom), endTo = shore.AlongOf(EndTo);
-
-    public static Vector2[] ShoreLine => shore.points;
     public static Vector2[] StreamLine => stream.points;
-    public static Vector2[] PathLine => path.points;
 
     public static float Height(float x, float z) => At(x, z).height;
 
@@ -91,40 +88,9 @@ public static class CoastalGround
         float h = Coast(x, z, s, sAlong, beachy, ref part);
 
         float water = float.NegativeInfinity, fromStream = float.MaxValue, half = 0f, channel = float.MaxValue;
-        var (stFrom, _, stAlong) = stream.Near(x, z);
-        if (stFrom < 70f)
-        {
-            var (surface, sHalf, bank, valley) = StreamAt(stAlong);
-            fromStream = stFrom + 0.8f * TestGround.Noise(x / 11f, z / 11f, 611);
-            fromStream = Mathf.Max(0f, fromStream);
-            half = sHalf + 0.4f * TestGround.Noise(x / 4f, z / 4f, 613);
-            float g = fromStream - half;
-            float cut;
-            if (g < 0f)
-            {
-                float depth = Mathf.Lerp(0.18f, 0.4f, Mathf.Clamp01((surface - 0.3f) / 3f)) * (0.8f + 0.2f * TestGround.Noise(x / 3f, z / 3f, 617));
-                cut = surface - depth * (1f - (fromStream / half) * (fromStream / half));
-            }
-            else cut = surface + bank * Ease(Mathf.Clamp01(g / 1.4f)) + Mathf.Max(0f, g - 1.4f) * valley;
-            if (g < 1f) channel = cut;
-            if (cut < h)
-            {
-                h = cut;
-                if (g < 0.6f) part = CoastalPart.Stream;
-            }
-            if (g < 1.2f) water = surface;
-        }
+        (part, h, water, fromStream, half, channel) = StreamCut(x, z, part, h, water, fromStream, half, channel);
 
-        if (part == CoastalPart.Dune || part == CoastalPart.Land || part == CoastalPart.Beach)
-        {
-            var (pFrom, _, _) = path.Near(x, z);
-            float wide = 0.9f + 0.3f * TestGround.Noise(x / 6f, z / 6f, 621);
-            if (pFrom < wide + 1.2f && s > Foreshore + 4f)
-            {
-                float worn = part == CoastalPart.Dune ? 0.45f : 0.12f;
-                h -= worn * (1f - Ease(Mathf.Clamp01((pFrom - wide) / 1.2f)));
-            }
-        }
+        h = PathWorn(x, z, s, part, h);
 
         float exposure = 1f - Ease(Mathf.Clamp01((h - 0.8f) / 3f));
         float edge = float.MaxValue;
@@ -183,6 +149,58 @@ public static class CoastalGround
             part = CoastalPart.Stream;
         }
 
+        (part, h) = StackRisen(x, z, part, h);
+
+        if (h < Water && water < Water) water = Water;
+        if (h < Water && part != CoastalPart.Platform) part = CoastalPart.Sea;
+        return new CoastalPoint(h, s, sAlong, edge, exposure, water, fromStream, half, part);
+    }
+
+    static (CoastalPart part, float h, float water, float fromStream, float half, float channel) StreamCut(float x, float z, CoastalPart part, float h, float water, float fromStream, float half, float channel)
+    {
+        var (stFrom, _, stAlong) = stream.Near(x, z);
+        if (stFrom < 70f)
+        {
+            var (surface, sHalf, bank, valley) = StreamAt(stAlong);
+            fromStream = stFrom + 0.8f * TestGround.Noise(x / 11f, z / 11f, 611);
+            fromStream = Mathf.Max(0f, fromStream);
+            half = sHalf + 0.4f * TestGround.Noise(x / 4f, z / 4f, 613);
+            float g = fromStream - half;
+            float cut;
+            if (g < 0f)
+            {
+                float depth = Mathf.Lerp(0.18f, 0.4f, Mathf.Clamp01((surface - 0.3f) / 3f)) * (0.8f + 0.2f * TestGround.Noise(x / 3f, z / 3f, 617));
+                cut = surface - depth * (1f - (fromStream / half) * (fromStream / half));
+            }
+            else cut = surface + bank * Ease(Mathf.Clamp01(g / 1.4f)) + Mathf.Max(0f, g - 1.4f) * valley;
+            if (g < 1f) channel = cut;
+            if (cut < h)
+            {
+                h = cut;
+                if (g < 0.6f) part = CoastalPart.Stream;
+            }
+            if (g < 1.2f) water = surface;
+        }
+        return (part, h, water, fromStream, half, channel);
+    }
+
+    static float PathWorn(float x, float z, float s, CoastalPart part, float h)
+    {
+        if (part == CoastalPart.Dune || part == CoastalPart.Land || part == CoastalPart.Beach)
+        {
+            var (pFrom, _, _) = path.Near(x, z);
+            float wide = 0.9f + 0.3f * TestGround.Noise(x / 6f, z / 6f, 621);
+            if (pFrom < wide + 1.2f && s > Foreshore + 4f)
+            {
+                float worn = part == CoastalPart.Dune ? 0.45f : 0.12f;
+                h -= worn * (1f - Ease(Mathf.Clamp01((pFrom - wide) / 1.2f)));
+            }
+        }
+        return h;
+    }
+
+    static (CoastalPart part, float h) StackRisen(float x, float z, CoastalPart part, float h)
+    {
         float sr = Vector2.Distance(new Vector2(x, z), Stack) / (5.5f + 1.2f * TestGround.Noise(x / 3f, z / 3f, 631));
         if (sr < 1.4f)
         {
@@ -194,10 +212,7 @@ public static class CoastalGround
                 part = sr < 1f ? CoastalPart.Stack : CoastalPart.Platform;
             }
         }
-
-        if (h < Water && water < Water) water = Water;
-        if (h < Water && part != CoastalPart.Platform) part = CoastalPart.Sea;
-        return new CoastalPoint(h, s, sAlong, edge, exposure, water, fromStream, half, part);
+        return (part, h);
     }
 
     static readonly (CoastalLine line, float[] halves, float[] tops, int salt)[] Headlands = { (west, WestHalf, WestTop, 700), (east, EastHalf, EastTop, 720) };

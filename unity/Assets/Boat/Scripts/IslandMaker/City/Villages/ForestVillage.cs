@@ -6,21 +6,14 @@ public static partial class ForestVillage
 {
     public const float Apron = 0.5f, Sill = 0.15f, ScarFrom = 0.3f, BatterFrom = 0.2f, WallFrom = 0.6f, PadStep = 0.5f;
 
-    static List<Stump> stumps;
+    static readonly System.Lazy<List<Stump>> stumps = new(MadeStumps, System.Threading.LazyThreadSafetyMode.PublicationOnly);
 
-    public static IReadOnlyList<Stump> Stumps => stumps ??= MadeStumps();
+    public static IReadOnlyList<Stump> Stumps => stumps.Value;
 
     public static Pad PadOf(IReadOnlyList<Pad> pads, string name)
     {
         foreach (var p in pads)
             if (p.name == name) return p;
-        return null;
-    }
-
-    public static Building BuildingNamed(string name)
-    {
-        foreach (var b in Buildings)
-            if (b.name == name) return b;
         return null;
     }
 

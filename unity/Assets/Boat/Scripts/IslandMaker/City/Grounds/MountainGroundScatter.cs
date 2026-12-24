@@ -106,7 +106,7 @@ public sealed class MountainGroundScatter
         float slope = MountainGround.Slope(x, z), hollow = MountainGround.Hollow(x, z);
         var look = MountainGround.Look(x, z, h, slope, hollow);
         float roll = U(i, j, 503);
-        float stone = StoneChance(x, z, h, slope, look, out float big);
+        float stone = StoneChance(x, z, slope, look, out float big);
         if (roll < stone)
         {
             float u = U(i, j, 504);
@@ -131,7 +131,7 @@ public sealed class MountainGroundScatter
         }
     }
 
-    public static float StoneChance(float x, float z, float h, float slope, MountainLook look, out float big)
+    public static float StoneChance(float x, float z, float slope, MountainLook look, out float big)
     {
         float talus = MountainGround.Talus(x, z);
         float toe = talus > 0.05f ? 1f - Mathf.Clamp01((slope - 0.15f) / 0.45f) : 0f;

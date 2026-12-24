@@ -59,9 +59,6 @@ public static class TundraGround
     static readonly float[] beadLevels = BeadLevels();
 
     public static Vector2[] StreamLine => streamLine;
-    public static float PondLevel(int i) => pondLevels[i];
-    public static float OldPingoLevel => oldPingoLevel;
-    public static float BeadLevel(int i) => beadLevels[i];
 
     public static float Height(float x, float z)
     {

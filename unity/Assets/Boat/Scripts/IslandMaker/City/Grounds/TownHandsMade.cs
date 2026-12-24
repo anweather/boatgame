@@ -67,7 +67,7 @@ public static class TownHandsMade
         };
     }
 
-    public static List<Vector3> Treads(KitRecipe r, ILookup<int, KitSolid> solids, int part)
+    public static List<Vector3> Treads(ILookup<int, KitSolid> solids, int part)
     {
         var treads = new List<Vector3>();
         foreach (var o in solids[part])
@@ -114,7 +114,7 @@ public static class TownHandsMade
             into.doorways += r.doors.Count;
             var solids = r.near.Concat(r.within).Concat(r.inside).Where(o => o.part >= 0).ToLookup(o => o.part);
             foreach (var (foot, head, wide) in r.ladders) Ladder(foot, head, wide);
-            var flights = Enumerable.Range(0, r.parts.Count).Where(p => r.parts[p] == KitPart.Stair).Select(p => Treads(r, solids, p)).Concat(r.climbs.Select(c => c.treads)).Where(t => t.Count > 1).ToList();
+            var flights = Enumerable.Range(0, r.parts.Count).Where(p => r.parts[p] == KitPart.Stair).Select(p => Treads(solids, p)).Concat(r.climbs.Select(c => c.treads)).Where(t => t.Count > 1).ToList();
             foreach (var t in flights)
                 if (ByHand(t))
                 {

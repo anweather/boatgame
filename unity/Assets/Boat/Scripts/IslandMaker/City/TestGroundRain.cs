@@ -13,22 +13,7 @@ public static class TestGroundRain
     static float[] Rained()
     {
         int w = TestGround.ErodeWide, l = TestGround.ErodeLong, n = w * l;
-        var ground = new float[n];
-        var rain = new float[n];
-        var most = new float[n];
-        var up = new float[n];
-        var stop = new bool[n];
-        for (int j = 0; j < l; j++)
-            for (int i = 0; i < w; i++)
-            {
-                float x = i * TestGround.ErodeCell, z = TestGround.ErodeFrom + j * TestGround.ErodeCell;
-                int k = j * w + i;
-                up[k] = TestGround.Up(x, z);
-                ground[k] = TestGround.Shaped(x, z) + Rough * (TestGround.Noise(x / 38f, z / 38f, 313) + 0.6f * TestGround.Noise(x / 15f, z / 15f, 311) + 0.15f * TestGround.Noise(x / 4.5f, z / 4.5f, 312));
-                rain[k] = up[k] < 0.04f ? 0f : TestGround.Rainy(x, z);
-                stop[k] = TestGround.FromRiver(x, z) < TestGround.RiverHalf + TestGround.PlainBank;
-                most[k] = TestGround.MostCut * TestGround.GullyStrength(x, z) * TestGround.Ease(Mathf.Clamp01((up[k] - 0.03f) / 0.25f)) * (1f - Mathf.Clamp01(TestGround.Rock01(x, z) * 1.5f + TestGround.RockNear(x, z))) * (1f - TestGround.Ease(Mathf.Clamp01((z - TestGround.FallFrom + 8f) / 10f)));
-            }
+        var (ground, rain, most, up, stop) = Unrained(w, l, n);
         var cut = new float[n];
         var order = new int[n];
         var keys = new float[n];
@@ -40,21 +25,7 @@ public static class TestGroundRain
         {
             for (int k = 0; k < n; k++) filled[k] = ground[k] + cut[k];
             Fill(filled, stop, w, l);
-            for (int k = 0; k < n; k++)
-            {
-                order[k] = k;
-                keys[k] = -filled[k];
-                area[k] = rain[k];
-                from[k] = -1;
-            }
-            System.Array.Sort(keys, order);
-            foreach (int k in order)
-            {
-                to[k] = stop[k] ? -1 : Lowest(filled, w, l, k);
-                if (to[k] < 0) continue;
-                area[to[k]] += area[k];
-                if (from[to[k]] < 0 || area[k] > area[from[to[k]]]) from[to[k]] = k;
-            }
+            RunDown(w, l, n, rain, stop, order, keys, area, to, from, filled);
             var next = new float[n];
             for (int k = 0; k < n; k++)
             {
@@ -73,13 +44,53 @@ public static class TestGroundRain
             }
             cut = next;
         }
-        Blur(cut, w, l, Smoothing);
+        GroundRain.Blur(cut, w, l, Smoothing);
         for (int k = 0; k < cut.Length; k++)
         {
             int j = k / w;
             cut[k] *= Mathf.Clamp01(j / 8f) * Mathf.Clamp01((l - 1 - j) / 4f);
         }
         return cut;
+    }
+
+    static (float[] ground, float[] rain, float[] most, float[] up, bool[] stop) Unrained(int w, int l, int n)
+    {
+        var ground = new float[n];
+        var rain = new float[n];
+        var most = new float[n];
+        var up = new float[n];
+        var stop = new bool[n];
+        for (int j = 0; j < l; j++)
+            for (int i = 0; i < w; i++)
+            {
+                float x = i * TestGround.ErodeCell, z = TestGround.ErodeFrom + j * TestGround.ErodeCell;
+                int k = j * w + i;
+                up[k] = TestGround.Up(x, z);
+                ground[k] = TestGround.Shaped(x, z) + Rough * (TestGround.Noise(x / 38f, z / 38f, 313) + 0.6f * TestGround.Noise(x / 15f, z / 15f, 311) + 0.15f * TestGround.Noise(x / 4.5f, z / 4.5f, 312));
+                rain[k] = up[k] < 0.04f ? 0f : TestGround.Rainy(x, z);
+                stop[k] = TestGround.FromRiver(x, z) < TestGround.RiverHalf + TestGround.PlainBank;
+                most[k] = TestGround.MostCut * TestGround.GullyStrength(x, z) * TestGround.Ease(Mathf.Clamp01((up[k] - 0.03f) / 0.25f)) * (1f - Mathf.Clamp01(TestGround.Rock01(x, z) * 1.5f + TestGround.RockNear(x, z))) * (1f - TestGround.Ease(Mathf.Clamp01((z - TestGround.FallFrom + 8f) / 10f)));
+            }
+        return (ground, rain, most, up, stop);
+    }
+
+    static void RunDown(int w, int l, int n, float[] rain, bool[] stop, int[] order, float[] keys, float[] area, int[] to, int[] from, float[] filled)
+    {
+        for (int k = 0; k < n; k++)
+        {
+            order[k] = k;
+            keys[k] = -filled[k];
+            area[k] = rain[k];
+            from[k] = -1;
+        }
+        System.Array.Sort(keys, order);
+        foreach (int k in order)
+        {
+            to[k] = stop[k] ? -1 : Lowest(filled, w, l, k);
+            if (to[k] < 0) continue;
+            area[to[k]] += area[k];
+            if (from[to[k]] < 0 || area[k] > area[from[to[k]]]) from[to[k]] = k;
+        }
     }
 
     static int Lowest(float[] h, int w, int l, int k)
@@ -190,20 +201,6 @@ public static class TestGroundRain
             keys[c] = key;
             items[c] = item;
             return top;
-        }
-    }
-
-    static void Blur(float[] f, int w, int l, int passes)
-    {
-        var t = new float[f.Length];
-        for (int p = 0; p < passes; p++)
-        {
-            for (int j = 0; j < l; j++)
-                for (int i = 0; i < w; i++)
-                    t[j * w + i] = (f[j * w + Mathf.Max(0, i - 1)] + 2f * f[j * w + i] + f[j * w + Mathf.Min(w - 1, i + 1)]) * 0.25f;
-            for (int j = 0; j < l; j++)
-                for (int i = 0; i < w; i++)
-                    f[j * w + i] = (t[Mathf.Max(0, j - 1) * w + i] + 2f * t[j * w + i] + t[Mathf.Min(l - 1, j + 1) * w + i]) * 0.25f;
         }
     }
 }

@@ -50,6 +50,12 @@ public sealed class MountainWeathered
             last = Mathf.Min(last - 0.0015f, want);
             bed[t] = last;
         }
+        MeasureBends(line, steps);
+        Carve(line);
+    }
+
+    void MeasureBends(MountainLine line, int steps)
+    {
         var turn = new float[steps + 1];
         for (int t = 4; t <= steps - 4; t++)
         {
@@ -67,6 +73,10 @@ public sealed class MountainWeathered
             most = Mathf.Max(most, Mathf.Abs(bend[t]));
         }
         for (int t = 0; t <= steps; t++) bend[t] /= most;
+    }
+
+    void Carve(MountainLine line)
+    {
         var bedNow = bed;
         var bendNow = bend;
         var h = height;
@@ -160,6 +170,20 @@ public sealed class MountainWeathered
     {
         int w = MountainGround.Wide;
         var start = (float[])h.Clone();
+        var most = SoftRock(h, w);
+        var brush = GroundRain.Brush(Brush);
+
+        for (int r = 0; r < Rains; r++)
+        {
+            float px = (TestGround.Hash(r, 1, 301) * 0.5f + 0.5f) * (w - 2), pz = (TestGround.Hash(r, 2, 301) * 0.5f + 0.5f) * (w - 2);
+            if (most[(int)pz * w + (int)px] <= 0f) continue;
+            Drop(h, w, start, most, brush, px, pz);
+        }
+        LayFans(h, start);
+    }
+
+    static float[] SoftRock(float[] h, int w)
+    {
         var most = new float[h.Length];
         LowWork.For(0, w, j =>
         {
@@ -170,62 +194,45 @@ public sealed class MountainWeathered
                 most[j * w + i] = MostCut * MountainGround.Ease(Mathf.Clamp01((u - 0.08f) / 0.3f)) * (1f - MountainGround.Ease(Mathf.Clamp01((u - 0.98f) / 0.1f)));
             }
         });
-        var brush = new List<(int di, int dj, float weight)>();
-        float total = 0f;
-        for (int dj = -Brush; dj <= Brush; dj++)
-            for (int di = -Brush; di <= Brush; di++)
-            {
-                float d = Mathf.Sqrt(di * di + dj * dj);
-                if (d > Brush) continue;
-                brush.Add((di, dj, Brush - d));
-                total += Brush - d;
-            }
-        for (int b = 0; b < brush.Count; b++) brush[b] = (brush[b].di, brush[b].dj, brush[b].weight / total);
+        return most;
+    }
 
-        for (int r = 0; r < Rains; r++)
+    static void Drop(float[] h, int w, float[] start, float[] most, List<(int di, int dj, float weight)> brush, float px, float pz)
+    {
+        float dx = 0f, dz = 0f, speed = 1f, water = 1f, sediment = 0f;
+        for (int s = 0; s < RainSteps; s++)
         {
-            float px = (TestGround.Hash(r, 1, 301) * 0.5f + 0.5f) * (w - 2), pz = (TestGround.Hash(r, 2, 301) * 0.5f + 0.5f) * (w - 2);
-            if (most[(int)pz * w + (int)px] <= 0f) continue;
-            float dx = 0f, dz = 0f, speed = 1f, water = 1f, sediment = 0f;
-            for (int s = 0; s < RainSteps; s++)
+            int ci = (int)px, cj = (int)pz;
+            float ox = px - ci, oz = pz - cj;
+            var (old, gx, gz) = GroundRain.Sample(h, w, ci, cj, ox, oz);
+            dx = dx * Inertia - gx * (1f - Inertia);
+            dz = dz * Inertia - gz * (1f - Inertia);
+            float len = Mathf.Sqrt(dx * dx + dz * dz);
+            if (len < 1e-6f) break;
+            px += dx / len;
+            pz += dz / len;
+            if (px < 0f || pz < 0f || px >= w - 1 || pz >= w - 1) break;
+            float now = GroundRain.Sample(h, w, (int)px, (int)pz, px - (int)px, pz - (int)pz).height;
+            float drop = now - old;
+            float can = Mathf.Max(-drop * speed * water * Capacity, LeastCapacity);
+            if (sediment > can || drop > 0f)
             {
-                int ci = (int)px, cj = (int)pz;
-                float ox = px - ci, oz = pz - cj;
-                var (old, gx, gz) = SampleGrad(h, w, ci, cj, ox, oz);
-                dx = dx * Inertia - gx * (1f - Inertia);
-                dz = dz * Inertia - gz * (1f - Inertia);
-                float len = Mathf.Sqrt(dx * dx + dz * dz);
-                if (len < 1e-6f) break;
-                px += dx / len;
-                pz += dz / len;
-                if (px < 0f || pz < 0f || px >= w - 1 || pz >= w - 1) break;
-                float now = SampleGrad(h, w, (int)px, (int)pz, px - (int)px, pz - (int)pz).height;
-                float drop = now - old;
-                float can = Mathf.Max(-drop * speed * water * Capacity, LeastCapacity);
-                if (sediment > can || drop > 0f)
-                {
-                    float laid = drop > 0f ? Mathf.Min(drop, sediment) : (sediment - can) * Deposit;
-                    sediment -= laid;
-                    Lay(h, w, ci, cj, ox, oz, laid);
-                }
-                else
-                {
-                    float taken = Mathf.Min((can - sediment) * Erode, -drop);
-                    foreach (var (di, dj, weight) in brush)
-                    {
-                        int bi = ci + di, bj = cj + dj;
-                        if (bi < 0 || bj < 0 || bi >= w || bj >= w) continue;
-                        int k = bj * w + bi;
-                        float bit = Mathf.Min(h[k] - start[k] + most[k], taken * weight);
-                        if (bit <= 0f) continue;
-                        h[k] -= bit;
-                        sediment += bit;
-                    }
-                }
-                speed = Mathf.Sqrt(Mathf.Max(0f, speed * speed - drop * Gravity));
-                water *= 1f - Evaporate;
+                float laid = drop > 0f ? Mathf.Min(drop, sediment) : (sediment - can) * Deposit;
+                sediment -= laid;
+                GroundRain.Lay(h, w, ci, cj, ox, oz, laid);
             }
+            else
+            {
+                float taken = Mathf.Min((can - sediment) * Erode, -drop);
+                sediment = GroundRain.Bite(h, start, most, w, w, ci, cj, brush, taken, sediment);
+            }
+            speed = Mathf.Sqrt(Mathf.Max(0f, speed * speed - drop * Gravity));
+            water *= 1f - Evaporate;
         }
+    }
+
+    static void LayFans(float[] h, float[] start)
+    {
         var fans = new float[h.Length];
         for (int k = 0; k < h.Length; k++)
         {
@@ -322,21 +329,5 @@ public sealed class MountainWeathered
                     layer[k] = mean;
                 }
         }
-    }
-
-    static (float height, float gx, float gz) SampleGrad(float[] h, int w, int i, int j, float ox, float oz)
-    {
-        int k = j * w + i;
-        float a = h[k], b = h[k + 1], c = h[k + w], d = h[k + w + 1];
-        return (a * (1 - ox) * (1 - oz) + b * ox * (1 - oz) + c * (1 - ox) * oz + d * ox * oz, (b - a) * (1 - oz) + (d - c) * oz, (c - a) * (1 - ox) + (d - b) * ox);
-    }
-
-    static void Lay(float[] h, int w, int i, int j, float ox, float oz, float amount)
-    {
-        int k = j * w + i;
-        h[k] += amount * (1 - ox) * (1 - oz);
-        h[k + 1] += amount * ox * (1 - oz);
-        h[k + w] += amount * (1 - ox) * oz;
-        h[k + w + 1] += amount * ox * oz;
     }
 }

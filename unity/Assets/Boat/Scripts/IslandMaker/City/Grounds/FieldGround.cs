@@ -29,7 +29,8 @@ public sealed class FieldGround : ITestGround
     static readonly Vector2[] laneLine = GroundLines.Curve(Lane, 12);
     static readonly Vector2[] brookLine = GroundLines.Curve(Brook, 12);
     static readonly int side = Mathf.RoundToInt((To - From) / FieldStep) + 1;
-    static float[] laneField, brookField;
+    static readonly GroundField laneField = new(From, FieldStep, side, p => ForestGround.Nearest(laneLine, p, out _));
+    static readonly GroundField brookField = new(From, FieldStep, side, p => ForestGround.Nearest(brookLine, p, out _));
 
     string ITestGround.Key => Key;
     public float Size => TestGround.Size;
@@ -39,9 +40,9 @@ public sealed class FieldGround : ITestGround
     public float Folded(float v) => Mathf.PingPong(v, TestGround.Size);
     public float FoldBand => TestGround.Size;
 
-    public float FromLane(float x, float z) => Field(ref laneField, laneLine, x, z);
+    public float FromLane(float x, float z) => laneField.At(x, z);
 
-    public float FromBrook(float x, float z) => Field(ref brookField, brookLine, x, z);
+    public float FromBrook(float x, float z) => brookField.At(x, z);
 
     public float Height(float x, float z) => HeightIn(Folded(x), Folded(z));
 
@@ -191,26 +192,6 @@ public sealed class FieldGround : ITestGround
     }
 
     public TestGroundScatter Scatter() => FieldGroundScatter.Make(this);
-
-    float Field(ref float[] field, Vector2[] line, float x, float z)
-    {
-        field ??= Made(line);
-        float gx = Mathf.Clamp((x - From) / FieldStep, 0f, side - 1.001f), gz = Mathf.Clamp((z - From) / FieldStep, 0f, side - 1.001f);
-        int i = (int)gx, j = (int)gz;
-        float fx = gx - i, fz = gz - j;
-        int k = j * side + i;
-        return Mathf.Lerp(Mathf.Lerp(field[k], field[k + 1], fx), Mathf.Lerp(field[k + side], field[k + side + 1], fx), fz);
-    }
-
-    static float[] Made(Vector2[] line)
-    {
-        var f = new float[side * side];
-        LowWork.For(0, side, j =>
-        {
-            for (int i = 0; i < side; i++) f[j * side + i] = ForestGround.Nearest(line, new Vector2(From + i * FieldStep, From + j * FieldStep), out _);
-        });
-        return f;
-    }
 
     static float Ease(float t) => t * t * (3f - 2f * t);
 }

@@ -155,7 +155,6 @@ public sealed class FjordGroundScatter
     {
         share = 0f;
         float most = 0f;
-        var p = new Vector2(x, z);
         foreach (var c in FjordGround.Cones)
         {
             float d = FjordGround.ConeDistance(c, x, z);

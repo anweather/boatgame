@@ -218,14 +218,19 @@ public static class CottageDress
                 y += course;
                 row++;
             }
-            if (full)
-                foreach (var o in holes)
-                {
-                    float lintel = o.sill + o.high;
-                    Stone(s, h, side, o.at - 0.18f, o.at + o.wide + 0.18f, lintel, 0.2f, 0.06f, 0.4f, 0.75f + 0.2f * houseTone, length, t);
-                    if (!o.IsDoor) Stone(s, h, side, o.at - 0.06f, o.at + o.wide + 0.06f, o.sill - 0.08f, 0.08f, 0.09f, 0.3f, 0.8f, length, t);
-                }
+            Lintels(s, h, full, t, houseTone, side, length, holes);
         }
+    }
+
+    static void Lintels(TestGroundScatter s, SettlementBuilding h, bool full, float t, float houseTone, int side, float length, List<KitOpening> holes)
+    {
+        if (full)
+            foreach (var o in holes)
+            {
+                float lintel = o.sill + o.high;
+                Stone(s, h, side, o.at - 0.18f, o.at + o.wide + 0.18f, lintel, 0.2f, 0.06f, 0.4f, 0.75f + 0.2f * houseTone);
+                if (!o.IsDoor) Stone(s, h, side, o.at - 0.06f, o.at + o.wide + 0.06f, o.sill - 0.08f, 0.08f, 0.09f, 0.3f, 0.8f);
+            }
     }
 
     public const float RoughWobble = 9f, RoughTilt = 6f;
@@ -250,10 +255,10 @@ public static class CottageDress
         float tone = Mathf.Clamp01(U(id, h.seed * 4 + side, 927) * 0.75f + houseTone);
         float proud = (rough ? 0.03f + 0.1f * U(id, h.seed, 929) : 0.035f + 0.02f * U(id, h.seed, 929)) + (foot ? 0.08f : 0f);
         foreach (var (a, b) in pieces)
-            if (b - a > 0.07f) Stone(s, h, side, a, b, y, high, proud, foot ? 0.34f : rough ? 0.3f : 0.2f, tone, length, t, rough ? RoughWobble : 2.5f, rough ? RoughTilt * H(id, h.seed, 937) : 0f, rough);
+            if (b - a > 0.07f) Stone(s, h, side, a, b, y, high, proud, foot ? 0.34f : rough ? 0.3f : 0.2f, tone, rough ? RoughWobble : 2.5f, rough ? RoughTilt * H(id, h.seed, 937) : 0f, rough);
     }
 
-    static void Stone(TestGroundScatter s, SettlementBuilding h, int side, float from, float to, float y, float high, float proud, float depth, float tone, float length, float t, float wobble = 2.5f, float tilt = 0f, bool dark = false)
+    static void Stone(TestGroundScatter s, SettlementBuilding h, int side, float from, float to, float y, float high, float proud, float depth, float tone, float wobble = 2.5f, float tilt = 0f, bool dark = false)
     {
         float mid = (from + to) * 0.5f;
         float into = depth * 0.5f - proud;
