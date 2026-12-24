@@ -54,7 +54,7 @@ public sealed partial class PlantStand
         {
             shapes ??= new[]
             {
-                CutLeaves.On ? IslandPlantShapes.CutGlory(true) : ShoreShapes.Make(FloraKind.MorningGlory, 0, true), CutLeaves.On ? IslandPlantShapes.CutSeaTuft() : PlantShapes.SeaGrass(), PlantShapes.Driftwood(), CutLeaves.On ? IslandPlantShapes.CutWeed() : PlantShapes.Weed(), PlantShapes.Shells(),
+                CutLeaves.On ? IslandPlantShapes.CutGlory(true) : ShoreShapes.Make(FloraKind.MorningGlory, 0, true), CutLeaves.On ? IslandPlantShapes.CutSeaTuft() : PlantShapes.SeaGrass(), DriftwoodShape.Make(), CutLeaves.On ? IslandPlantShapes.CutWeed() : PlantShapes.Weed(), PlantShapes.Shells(),
                 PlantShapes.Bush(false), PlantShapes.Bush(true), PlantShapes.Screwpine(), PlantShapes.Fern(), PlantShapes.Thicket(),
                 PlantShapes.FallenPalm(false), PlantShapes.FallenPalm(true),
             };

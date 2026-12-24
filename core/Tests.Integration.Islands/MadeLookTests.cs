@@ -229,6 +229,7 @@ public class MadeLookTests
         readonly MadeGround ground;
         readonly float step;
         readonly int n;
+        readonly PathNear paths;
         readonly Dictionary<int, (MadeLook ground, Vector4 over)> points = new();
 
         public Drawing(IslandPlan plan)
@@ -236,6 +237,7 @@ public class MadeLookTests
             this.plan = plan;
             ground = (MadeGround)plan.made;
             n = plan.GridPoints(out step);
+            paths = PathNear.Of(ground.WornPaths(plan.seed), Vector2.zero);
         }
 
         (MadeLook ground, Vector4 over) At(int i, int j)
@@ -258,6 +260,7 @@ public class MadeLookTests
 
         public bool WayDrawn(Vector2 local)
         {
+            if (paths != null && paths.At(local) < paths.WideAt(local)) return true;
             var o = new Vector4(Mix(local, p => p.over.x), Mix(local, p => p.over.y), Mix(local, p => p.over.z), 0f);
             return o.z - MadeLooks.WayShown - new Vector2(o.x, o.y).magnitude > 0f;
         }
