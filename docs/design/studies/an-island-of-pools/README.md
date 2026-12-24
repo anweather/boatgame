@@ -4,7 +4,7 @@ Brief 419, 2026-12-24. The user, on this morning's eight rough islands: "Seems l
 A kind of the island maker's own, made from a seed. Behind `-pool-isles`, **off. Nothing here has been seen in Unity**: the shape, the stone, the water, the way up and the
 tests are the game's own C#, the pictures the sea bench's, with the game's own sky, sea, rock and water shaders. The trees, the raft and the people are the bench's stand-ins.
 
-![Eight places, by day and in the evening](sheet.jpg)
+![Eight kilometres off and the one spot by day; then 3 km, 1 km, the landing, half way and looking back, by day and in the evening](sheet.jpg)
 
 ## Tonight: how a builder with Unity raises it
 
@@ -29,7 +29,7 @@ turquoise? 3. sailing in from 5 km: does the pale slope jump where the far shape
 | The hill | Limestone, wooded, 290 to 580 m high, 600 to 780 m from its middle to the shore |
 | The cleft | A split in a cliff of 62 m, 105 to 205 m over the sea. The warm water comes out here |
 | The slope below it | A fan 48 to 92 degrees wide, laid over the hillside like a cloth, 7 m thick, down into the sea |
-| Its basins | 1,400 to 3,200 half moons 3 to 53 m across, great ones and the small that hang under their lips. Every one at its own height |
+| Its basins | Some 2,000 to 3,500 half moons, nearly all 5 to 20 m across; three or four great ones of 25 to 40 m (one half way, the highest). Every one at its own height |
 | A step | 0.3 to 5 m. Its rim a hand's breadth over the water, its wall in folds, in two places lying back so that one climbs it |
 | Colour | White where the water runs, cream, ochre and rust where it is slow, grey where it has gone elsewhere (12 to 42 in a hundred of the slope) |
 | How many a world | 3, at 22 to 60 km from home. `PoolPlaces.Asked` is the line to change |
@@ -40,7 +40,7 @@ one below, as fish scales lie. A test holds that no level has more than a twelft
 **Two seeds, two islands:** the hill has one of three forms (a horn, a long crest, three arms), and the height of the cleft, the width of the fan, the island's outline, how much is
 dry and how rusty it is all come from the seed.
 
-![Another seed](another-seed.jpg)
+![Another seed (419), a kilometre off](another-seed.jpg)
 
 ## The way up
 
@@ -55,13 +55,13 @@ Proved on five seeds with the walker the other islands are proved with (`WalkerR
 
 | Seed | The way | Pools waded through | Deepest water on it |
 |---|---|---|---|
-| 1 | 332 m, 5 minutes | 49 | 1.1 m |
-| 7 | 386 m, 6 minutes | 61 | 1.4 m |
-| 12 | 499 m, 7 minutes | 55 | 1.4 m |
-| 419 | 581 m, 8 minutes | 54 | 0.9 m |
-| 90210 | 409 m, 6 minutes | 38 | 0.7 m |
+| 1 | 331 m, 5 minutes | 54 | 1.1 m |
+| 7 | 378 m, 6 minutes | 66 | 0.8 m |
+| 12 | 505 m, 7 minutes | 81 | 0.6 m |
+| 419 | 588 m, 8 minutes | 66 | 0.8 m |
+| 90210 | 409 m, 6 minutes | 64 | 0.9 m |
 
-The minutes are at 1.4 m a second. Nearly every pool can be reached (1,413 of 1,426 on seed 1). The steepest stretches are 1.8 m up for 1 m along: the
+The minutes are at 1.4 m a second. Nearly every pool can be reached (2,031 of 2,044 on seed 1). The steepest stretches are 1.8 m up for 1 m along: the
 sailor's scramble with hands and feet.
 
 ## Beside the real ones
@@ -70,20 +70,39 @@ sailor's scramble with hands and feet.
 |---|---|---|
 | Whole height | Pamukkale: about [160 m](https://en.wikivoyage.org/wiki/Pamukkale) above the valley by one count, [some 200 m](https://earthobservatory.nasa.gov/images/149127/turkeys-cotton-castle) by others | 105 to 205 m |
 | A step | Pamukkale: [under 1 m to 6 m](https://worldheritageoutlook.iucn.org/node/1111) | 0.3 to 5 m |
-| How many basins | Huanglong: [over 3,000](https://en.wikipedia.org/wiki/Huanglong_Scenic_and_Historic_Interest_Area) along 3.6 km | 1,400 to 3,200 |
+| How many basins | Huanglong: [over 3,000](https://en.wikipedia.org/wiki/Huanglong_Scenic_and_Historic_Interest_Area) along 3.6 km | 2,000 to 3,500 |
 | The water | Pamukkale: [35 degrees](https://yichuans.github.io/datasheet/output/site/hierapolis-pamukkale) and hotter | warm; it steams in the cool of the morning (built, not in these pictures) |
 
 I found no trustworthy figure for how wide the real pools are; the 3 to 40 m are the brief's. The colours of Mammoth and Badab-e Surt are from the brief as well, not looked up.
 
-**What ours lacks beside them:** dead trees standing in the dry terraces; the film over the rims lies on the stone as sheets with torn edges, best from some way off.
+**What ours lacks beside them:** dead trees standing in the dry terraces; close by, a thread of water still has a hard, ragged edge.
+
+## What one does there: hang something under the drip
+
+By the highest wall one can stand under, beside the way up, a pole lies on two forked posts with five pegs. A sandal, a small boat and a doll have hung there so long that they are
+stone; a glove three days, with a skin of it. **The fifth peg is free.** What a crew hangs there has a skin of white stone after a day and is stone after ten of the game's days, with the
+thing still to be known in it. Taken down early it keeps the stone it has; hung again it goes on.
+
+![The row on seed 419](row.jpg)
+
+- **The rule** is `TurnsToStone` (plain C#, no roll: the day it was hung says all), its shapes and place `PoolDrip`. Hot springs lay 1 to 5 mm a day
+  ([Hammer and others, 2010](https://sseh.uchicago.edu/doc/Hammer_et_al_2010.pdf)): ten days are 1 to 5 cm, ours is 2.
+- **Built:** the rule with its tests, the row drawn on every island, seven things' shapes (glove, shell, scrap of sail, coconut, sandal, boat, doll).
+- **Not built:** hanging something in play. It wants the hand's rule for letting go at a peg, a line in the save (thing, day hung, stone it had) and the same between two players. The four
+  things on the row do not age yet either: the glove always has three days.
+
+## The third round
+
+Sizes as at Mammoth: the great pools are three or four and the rest small. Rims are pale and dry, and the water crosses each in one to three narrow places that wander down the wall and leave
+it ochre. The walls at the landing go down to the sand, and the lowest pools lie on the beach.
 
 ## The second round
 
 | The curator asked | Now |
 |---|---|
 | The fronts tell it from the sea | White rims, a blue shade under each, streaks straight down, grey at the dry side: from 3 km the slope is in white and blue bands. It flashes only where the stone itself is drawn (2 km and nearer), not in the far shape |
-| The water runs | Sheets that slide over the wet rims and down the walls, with threads in the folds. Five places roar, near and far, by the game's own water sound |
-| The lowest pools lie on the beach | Four rounds of basins from the sand down into the sea |
+| The water runs | Narrow threads over the rims and down the walls (sheets in the second round: they looked like torn film). Five places roar, near and far, by the game's own water sound |
+| The lowest pools lie on the beach | Four basins from the foot of the walls down to where the waves run |
 | In the pools | Milky at the rims, a deeper blue where one could swim, nets of light on the floor. **No floating leaf** |
 | Something left on the highest rim | A small cairn |
 | Real leaves (`look/1709-leaves-elsewhere`) | **Not here:** they are not in this branch's base. The pictures' trees are the bench's |
@@ -101,13 +120,13 @@ I found no trustworthy figure for how wide the real pools are; the 3 to 40 m are
 | Trees | The island maker's own wood, some 19,000, none on the stone or the landing: the way of the island of spires |
 | From afar | `PoolFar`: a pale sheet, the fronts of its basins and the cliff, 36,000 to 54,000 triangles, as far off as every island is seen (40 km) |
 
-**What it costs to draw:** the whole slope at its coarsest is 0.27 to 0.39 million triangles, at 2 m 0.56 to 0.81 million, and only what lies within 380 m is drawn so.
-The water is 0.31 million more and the sheets 0.30 million if all of them were drawn (seed 419). Half way up, with 1 m and half-metre stone round the eye, the stone is
+**What it costs to draw** (seed 1): the whole slope at its coarsest is 0.34 million triangles, at 2 m 0.59 million, and only what lies within 380 m is drawn so.
+On seed 419 the water is 0.34 million more and the threads 0.32 million if all of them were drawn. Half way up, with 1 m and half-metre stone round the eye, the stone is
 more than its 2 m sum. I have not measured what the game would draw there, nor a frame, so the million of the great spire island is **not proved to be kept**.
 
 ## What strangers said
 
-Three new ones (AI readers, not people), told nothing, shown six of this round's day pictures.
+Three new ones (AI readers, not people), told nothing, shown six of the second round's day pictures (they have not seen the third).
 
 | | First | Second | Third |
 |---|---|---|---|
@@ -118,8 +137,8 @@ Three new ones (AI readers, not people), told nothing, shown six of this round's
 | Where to | the dark notch, "possibly a way inside" | the beach, then the pools | the top pool, to find the spring |
 
 What they agree is wrong:
-1. **The landing is worst:** the lowest walls hang over the sand with cut-off edges, "like broken mesh". True. It is mended next.
-2. **The running water** looks like torn grey film that floats off the rock near by.
+1. **The landing is worst:** the lowest walls hang over the sand with cut-off edges, "like broken mesh". Mended in the third round.
+2. **The running water** looks like torn grey film that floats off the rock near by. Now narrow threads.
 3. **From afar it is still rubble before it is pools,** though two now also think of falling water. No turquoise can be seen from below.
 4. The ripples on the stone are stretched and repeat.
 5. The height is guessed at little more than half: better than the first round's third, not good.
@@ -130,7 +149,7 @@ What they agree is wrong:
 - The layered cliffs of `look/1660-every-cliff-in-flows` are not merged: the cliff with the cleft has beds of its own.
 - Haze that lies low is brief 422's; these pictures have today's.
 
-**Next:** the page to walk it, then the landing's walls, the leaf, dead trees in the dry terraces.
+**Next:** the page to walk it, then hanging a thing in play, the leaf, dead trees in the dry terraces.
 
 ## Made again
 

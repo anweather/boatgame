@@ -28,6 +28,7 @@ public sealed class PoolCliffs : IBrokenRock, IPooledRock
                 int i = x, j = z;
                 Hold(Finest(new Vector3(middle.x, isle.Cloth(middle), middle.y)), some => some.tiles.Add((i, j)));
             }
+        if (isle.drip != null) Hold(Finest(isle.drip.Peg(0)), _ => { });
         Chunks = new PoolChunks(this);
     }
 
@@ -35,6 +36,12 @@ public sealed class PoolCliffs : IBrokenRock, IPooledRock
     {
         float size = new CliffKey(CliffKey.Finest, 0, 0, 0).Size;
         return new CliffKey(CliffKey.Finest, Mathf.FloorToInt(at.x / size), Mathf.FloorToInt(at.y / size), Mathf.FloorToInt(at.z / size));
+    }
+
+    static CliffKey At(CliffKey key, int level)
+    {
+        while (key.level > level) key = key.Coarser;
+        return key;
     }
 
     void Hold(CliffKey key, Action<(List<PoolBasin> basins, List<(int x, int z)> tiles)> put)
@@ -93,7 +100,7 @@ public sealed class PoolCliffs : IBrokenRock, IPooledRock
     {
         var stone = new PoolStone();
         foreach (var b in square)
-            if (runs) stone.Veils(isle, b, CliffKey.Feet);
+            if (runs) stone.Veils(isle, b);
             else stone.Water(isle, b, CliffKey.Feet);
         var piece = new PoolWaterPiece { runs = runs, corners = new PoolWaterCorner[stone.corners.Count], tris = stone.tris.ToArray(), lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue };
         for (int c = 0; c < piece.corners.Length; c++)
@@ -194,6 +201,7 @@ public sealed class PoolCliffs : IBrokenRock, IPooledRock
             foreach (var b in some.basins)
                 if (key.level > 0 || !b.hangs) stone.Basin(isle, b, key.level);
             if (key.level > CliffKey.Feet && some.basins.Contains(isle.last)) stone.Cairn(isle);
+            if (key.level > CliffKey.Feet && isle.drip != null && At(Finest(isle.drip.Peg(0)), key.level).Equals(key)) isle.drip.Lay(stone, 0f);
             foreach (var c in stone.corners) part.corners.Add(new CliffPiece.Corner { at = c.at, way = CliffPiece.Packed(c.way), look = new Color32(Whole(c.wet), Whole(c.old), (byte)(64 * c.part), Whole(c.open)) });
             part.tris.AddRange(stone.tris);
         }

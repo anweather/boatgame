@@ -5,11 +5,11 @@ using UnityEngine;
 public sealed class PoolIsle
 {
     public const float Deep = 34f, SeaFalls = 0.17f, EdgeOver = 90f, Edge = 12f, Under = 2.6f, Cell = 16f, HeadRound = 26f, CleftWide = 2.6f, CleftDeep = 34f, NoRock = -30f, Gentle = 0.42f, HighestStep = 4.8f, Hangs = 0.62f, LandingClear = 40f, LandingOff = 34f;
-    const float StoneAlone = 12f;
-    static readonly float[] BeachRounds = { 6.5f, 4.6f, 7.5f, 5.2f }, BeachOff = { 15f, 22f, 29f, 34f }, BeachIn = { -7f, 1f, 6f, 15f }, BeachHigh = { 0.22f, 0.7f, 1.15f, 1.9f };
+    const float StoneAlone = 14f, EndsFrom = 13f, EndsTo = -6f;
+    static readonly float[] BeachRounds = { 6.5f, 4.6f, 7.5f, 5.2f }, BeachOff = { 9f, 17f, 25f, 20f }, BeachIn = { -9f, -4f, -9f, 5f }, BeachHigh = { 0.22f, 0.7f, 1.15f, 1.9f };
     const int Mouth = 7, MostLaid = 3, NextSeed = 1000003;
-    static readonly float[] Rounds = { 23f, 16.5f, 12f, 8.4f, 6f, 4.3f, 3f };
-    static readonly float[] Shares = { 0.6f, 0.65f, 0.8f, 0.9f, 1f, 1f, 0.35f };
+    static readonly float[] Rounds = { 8.6f, 6.2f, 4.5f, 3.2f }, Shares = { 0.35f, 0.75f, 1f, 0.8f };
+    static readonly float[] GreatRounds = { 19f, 16f, 14f }, GreatDown = { 0.5f, 0.27f, 0.74f };
 
     public readonly int seed;
     public readonly float reach, head, peak, facing, spread, landingBearing, half, dry, rust, slim, lies;
@@ -18,6 +18,7 @@ public sealed class PoolIsle
     public readonly PoolBasin last;
     public readonly List<Vector2> climb;
     public readonly int laidAgain;
+    public readonly PoolDrip drip;
 
     readonly (float bearing, float high, float length, float falls, float steep, float saddle)[] ridges;
     readonly Vector2 noiseAt;
@@ -57,6 +58,7 @@ public sealed class PoolIsle
             climb = PoolWay.Find(this);
         }
         while (climb == null && ++laidAgain < MostLaid);
+        if (climb != null) drip = PoolDrip.On(this);
     }
 
     public static PoolIsle Climbed(int seed)
@@ -171,7 +173,8 @@ public sealed class PoolIsle
     float Cloth(Vector2 p, float edge)
     {
         float thick = 7f * Smooth(-3f, 34f, edge) - 5f * Smooth(6f, -6f, edge);
-        return Slope(p) - 7f + thick + 0.6f * Mathf.Min(Inland(p) - 1f, 0f) + 0.16f * Noise(p.x / 2.3f, 3f, p.y / 2.3f, 514) + 0.3f * Noise(p.x / 7f, 4f, p.y / 7f, 515);
+        float laid = Slope(p) - 7f + thick + 0.6f * Mathf.Min(Inland(p) - 1f, 0f) + 0.16f * Noise(p.x / 2.3f, 3f, p.y / 2.3f, 514) + 0.3f * Noise(p.x / 7f, 4f, p.y / 7f, 515), ends = Smooth(EndsFrom, EndsTo, edge);
+        return ends > 0f ? Mathf.Lerp(laid, Mathf.Min(laid, Land(p) - 0.7f), ends) : laid;
     }
 
     public float Land(Vector2 p)
@@ -213,6 +216,7 @@ public sealed class PoolIsle
             Keep(basins[^1]);
         }
         OnTheBeach();
+        for (int k = 0; k < GreatRounds.Length; k++) Great(k);
         for (int size = 0; size < Rounds.Length; size++)
         {
             float apart = Rounds[size] * 1.02f;
@@ -240,16 +244,30 @@ public sealed class PoolIsle
         float V(int k) => Seeded.Unit(seed, i + 1000, j + 1000, 41900 + size * 31 + k + 977 * laidAgain);
         var p = new Vector2(i + 0.9f * (V(1) - 0.5f), j + 0.9f * (V(2) - 0.5f)) * apart;
         if (Fan(p) < 1.5f + 0.35f * Rounds[size] || Inland(p) < -2f) return;
-        float zone = 0.5f + 0.9f * Noise(p.x / 85f, 7f, p.y / 85f, 518), share = Shares[size] * (size < 3 ? Mathf.Clamp01(1.5f * zone) : size == Rounds.Length - 1 ? Mathf.Clamp01(1.6f - 1.4f * zone) : 1f);
-        if (V(3) > share) return;
-        float own = Rounds[size] * Mathf.Lerp(0.82f, 1.2f, V(4)), high = Slope(p) + 0.25f;
+        float zone = 0.5f + 0.9f * Noise(p.x / 85f, 7f, p.y / 85f, 518), share = Shares[size] * (size == 0 ? Mathf.Clamp01(1.5f * zone) : size == Rounds.Length - 1 ? Mathf.Clamp01(1.6f - 1.4f * zone) : 1f);
+        if (V(3) <= share) Stand(p, Rounds[size] * Mathf.Lerp(0.82f, 1.2f, V(4)), V(5));
+    }
+
+    void Great(int k)
+    {
+        float V(int c) => Seeded.Unit(seed, k + 1, c + 1, 41960 + laidAgain);
+        float shore = 1f;
+        while (Inland(source + way * shore) > 0f) shore += 4f;
+        for (int c = 0; c < 24; c += 3)
+            if (Stand(source + way * (shore * (GreatDown[k] + 0.12f * (V(c) - 0.5f))) + across * (0.4f * shore * (V(c + 1) - 0.5f)), GreatRounds[k] * Mathf.Lerp(0.9f, 1.1f, V(c + 2)), 0.2f)) return;
+    }
+
+    bool Stand(Vector2 p, float own, float aged)
+    {
+        float high = Slope(p) + 0.25f;
         var down = new Vector2(Slope(p - Vector2.right * 4f) - Slope(p + Vector2.right * 4f), Slope(p - Vector2.up * 4f) - Slope(p + Vector2.up * 4f)) / 8f;
         float steep = down.magnitude;
-        if (steep < 0.02f || steep * own > HighestStep || high < 0.7f || (p - source).magnitude < HeadRound + 10f && size < 3) return;
-        if (high > head - 0.8f || !Free(p, own, high)) return;
+        if (steep < 0.02f || steep * own > HighestStep || high < 0.7f || (p - source).magnitude < HeadRound + 10f && own > 7f) return false;
+        if (high > head - 0.8f || !Free(p, own, high)) return false;
         float wet = Wet(p);
-        basins.Add(new PoolBasin(this, p, high, own, Mathf.Atan2(down.x, down.y), wet, OldOf(p, wet, V(5)), 7 + basins.Count * 13));
+        basins.Add(new PoolBasin(this, p, high, own, Mathf.Atan2(down.x, down.y), wet, OldOf(p, wet, aged), 7 + basins.Count * 13));
         Keep(basins[^1]);
+        return true;
     }
 
     void HangSmallOnes()
@@ -258,7 +276,7 @@ public sealed class PoolIsle
         for (int k = 0; k < laid; k++)
         {
             var b = basins[k];
-            if (b.round < 5f) continue;
+            if (b.round < 7f) continue;
             float V(int c) => Seeded.Unit(seed, k + 1, c + 1, 41990 + laidAgain);
             int n = 0;
             for (float turned = -1.35f + 0.3f * V(0); turned < 1.35f; n += 5)

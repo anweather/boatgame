@@ -2028,7 +2028,8 @@ and the sailing word follows once in brackets.
 **Island of pools**, **basin**, **rim** and **cleft**
 : A kind of island (brief 419, `PoolIsle`, `-pool-isles`, off): a wooded limestone hill with a **cleft** in it out of which warm water comes, and below it
   a pale slope the water has built, in hundreds of **basins** (`PoolBasin`), each a half moon with a thin **rim**, no two at one height. A crew goes from
-  the beach to the cleft by wading through the basins and climbing over their rims.
+  the beach to the cleft by wading through the basins and climbing over their rims. What hangs under the **drip** there (`PoolDrip`, a pole with pegs)
+  **turns to stone** in ten of the game's days (`TurnsToStone`).
 
 **Island scale**: **islet**, **small**, **medium**, **large**, **huge**, **broad**, **vast**
 : How big an island is (D30, D63), drawn apart from its biome: an islet is 25 to 60 m across its radius, a huge island

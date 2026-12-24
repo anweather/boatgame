@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The stone of an island of pools as shapes (brief 419), in four finenesses: a basin whole (Basin: its floor, its thin rim and the wall that hangs under it in folds, as far down as it is seen) and a tile of the slope between the basins (Cloth), each a body of its own that reaches into what it stands on, so that no two need to meet at an edge. Every corner says how wet its stone is, how old it looks (0 new and white, 1 rust; dry stone is grey), which part of the stone it is and how open it lies. And the water in a basin (Water), a flat face whose corners carry its depth, the few flat stones somebody left on the highest rim (Cairn), and the thin sheets that run over its rim and down its wall (Veils), whose corners carry how far along the rim they are and how far they have fallen (under nought: no sheet).
+// The stone of an island of pools as shapes (brief 419), in four finenesses: a basin whole (Basin: its floor, its thin rim and the wall that hangs under it in folds, as far down as it is seen) and a tile of the slope between the basins (Cloth), each a body of its own that reaches into what it stands on, so that no two need to meet at an edge. Every corner says how wet its stone is, how old it looks (0 new and white, 1 rust; dry stone is grey), which part of the stone it is and how open it lies. And the water in a basin (Water), a flat face whose corners carry its depth, the few flat stones somebody left on the highest rim (Cairn), and the narrow threads that cross its rim and run down its wall (Veils), whose corners carry how far along the rim they are and how far they have fallen (under nought: no sheet).
 public struct PoolCorner
 {
     public Vector3 at, way;
@@ -15,6 +15,7 @@ public sealed class PoolStone
     public const float Tile = 16f;
     static readonly float[] Arcs = { 3f, 1.8f, 0.8f, 0.42f };
     static readonly int[] Least = { 14, 18, 26, 34 }, Rows = { 2, 2, 5, 8 }, TileParts = { 3, 5, 10, 16 };
+    const float Hidden = 4f, DryWall = 0.24f;
     static readonly float[] Insets = { 0.1f, 0.24f, 0.4f, 0.8f, 1.5f };
 
     public readonly List<PoolCorner> corners = new();
@@ -58,9 +59,11 @@ public sealed class PoolStone
 
     public static float Foot(PoolIsle isle, PoolBasin b, Vector2 lip, Vector2 to, float steep)
     {
-        for (float o = 0.12f; o < PoolBasin.WallReach; o += Mathf.Max(0.12f, 0.25f / steep))
-            if (isle.Top(lip + to * o, b) > b.Rim - o * steep) return o * steep;
-        return PoolBasin.WallReach * steep;
+        float seen = 0.12f, under = isle.Land(lip + to * b.wall), hidden = 0f;
+        for (float o = 0.12f, was = 0f; o < b.wall && b.Rim - was * steep > under - 1f && hidden < Hidden; was = o, o += Mathf.Max(0.12f, 0.25f / steep))
+            if (isle.Top(lip + to * o, b) > b.Rim - o * steep) hidden += o - was;
+            else (seen, hidden) = (o, 0f);
+        return seen * steep;
     }
 
     static float Hangs(PoolIsle isle, PoolBasin b, float arc, float fallen, float steep)
@@ -100,7 +103,8 @@ public sealed class PoolStone
                 float share = r / (float)rows, fallen = down * (rows > 3 ? Mathf.Pow(share, 1.5f) : share);
                 float out1 = Hangs(isle, b, arc, fallen, steep);
                 float open = Mathf.Lerp(1f, 0.74f, Mathf.Clamp01(fallen / 1.2f)) * Mathf.Lerp(1f, 0.7f, share * share);
-                Put(Lifted(b.at + to[k] * (edge[k] + out1), b.Rim - fallen), PoolStone.Wall, b.wet, b.old, open);
+                float runs = b.Crossing(turned, fallen, Arcs[fine]);
+                Put(Lifted(b.at + to[k] * (edge[k] + out1), b.Rim - fallen), PoolStone.Wall, b.Wet ? Mathf.Lerp(DryWall, Mathf.Max(b.wet, 0.7f), runs) : b.wet, b.Wet ? Mathf.Lerp(0.6f * b.old, Mathf.Max(b.old, 0.62f), runs) : b.old, open);
             }
         }
         for (int k = 0; k < n; k++)
@@ -174,6 +178,22 @@ public sealed class PoolStone
         }
     }
 
+    public void Lump(Vector3 at, Vector3 x, Vector3 y, Vector3 z, float old)
+    {
+        const int Round = 10, Tall = 6;
+        int fromCorner = corners.Count, fromTri = tris.Count;
+        bool turns = Vector3.Dot(Vector3.Cross(x, y), z) > 0f;
+        for (int j = 0; j <= Tall; j++)
+            for (int k = 0; k < Round; k++)
+            {
+                float a = 2f * Mathf.PI * k / Round * (turns ? 1f : -1f), up = Mathf.PI * j / Tall - 0.5f * Mathf.PI, flat = Mathf.Sqrt(Mathf.Max(0f, Mathf.Cos(up)));
+                Put(at + x * (Mathf.Cos(a) * flat) + z * (Mathf.Sin(a) * flat) + y * Mathf.Sin(up), Floor, 0.5f, old, 0.95f);
+            }
+        for (int j = 0; j < Tall; j++)
+            for (int k = 0; k < Round; k++) Four(fromCorner + j * Round + k, fromCorner + (j + 1) * Round + k, fromCorner + (j + 1) * Round + (k + 1) % Round, fromCorner + j * Round + (k + 1) % Round);
+        Ways(fromCorner, fromTri);
+    }
+
     public void Cairn(PoolIsle isle)
     {
         int fromCorner = corners.Count, fromTri = tris.Count;
@@ -198,33 +218,33 @@ public sealed class PoolStone
         Ways(fromCorner, fromTri);
     }
 
-    public const float RunsOver = -0.04f, LeastFall = 0.45f, Proud = 0.21f;
-    const int VeilRows = 6;
+    public const float LeastFall = 0.35f, Proud = 0.05f;
+    const int VeilRows = 9;
+    static readonly float[] Strands = { -1f, -0.45f, 0.45f, 1f };
 
-    public void Veils(PoolIsle isle, PoolBasin b, int fine)
+    public void Veils(PoolIsle isle, PoolBasin b)
     {
         if (!b.Wet) return;
-        int n = Parts(b, fine);
-        var was = new int[VeilRows + 2];
-        bool ran = false;
-        for (int k = 0; k <= n; k++)
+        for (int c = 0; c < b.Crosses.Count; c++)
         {
-            float turned = 2f * Mathf.PI * k / n - Mathf.PI, arc = turned * b.round * b.broad;
-            bool runs = isle.Noise(arc * 0.42f + b.salt * 3f, 5f, b.salt, 535) + 0.5f * (b.wet - 0.6f) > RunsOver;
-            float steep = b.Steep(turned), edge = b.Edge(turned);
-            var to = b.Way(turned);
-            float drop = runs ? Foot(isle, b, b.at + to * edge, to, steep) : 0f;
-            runs &= drop > LeastFall;
-            for (int r = 0; runs && r < was.Length; r++)
+            float round = b.round * b.broad, middle = b.Crosses[c], steep = b.Steep(middle);
+            var way = b.Way(middle);
+            float drop = Foot(isle, b, b.at + way * b.Edge(middle), way, steep);
+            if (drop < LeastFall) continue;
+            int first = corners.Count, wide = Strands.Length;
+            for (int r = 0; r <= VeilRows; r++)
             {
-                float fallen = r < 2 ? 0f : (drop + 0.25f) * (r - 1) / VeilRows, out1 = r == 0 ? -0.35f : r == 1 ? 0.02f : Hangs(isle, b, arc, fallen, steep) + Proud;
-                corners.Add(new PoolCorner { at = Lifted(b.at + to * (edge + out1), r == 0 ? b.level + 0.01f : b.Rim + 0.035f - fallen), way = new Vector3(to.x, 0.25f, to.y).normalized, wet = b.wet, old = b.old, open = 1f, across = arc + 17f * b.salt, fallen = r == 0 ? 0f : fallen + 0.35f });
-                int here = corners.Count - 1;
-                if (ran && r > 0) Four(was[r - 1], was[r], here, here - 1);
-                if (r > 0) was[r - 1] = here - 1;
-                if (r == was.Length - 1) was[r] = here;
+                float fallen = r < 2 ? 0f : (drop + 0.25f) * (r - 1) / (VeilRows - 1f), half = PoolBasin.CrossHalf * (r < 2 ? 1f : 0.75f + 0.35f * isle.Noise(fallen * 0.8f, b.salt, c, 538));
+                foreach (float strand in Strands)
+                {
+                    float arc = middle * round + b.Wanders(c, fallen) + half * strand, turned = arc / round, edge = b.Edge(turned), leans = b.Steep(turned);
+                    var to = b.Way(turned);
+                    float out1 = r == 0 ? -0.35f : r == 1 ? 0.02f : Hangs(isle, b, arc, fallen, leans) + (Mathf.Abs(strand) < 0.9f ? Proud : -0.02f);
+                    corners.Add(new PoolCorner { at = Lifted(b.at + to * (edge + out1), r == 0 ? b.level + 0.01f : b.Rim + 0.03f - fallen), way = new Vector3(to.x, 0.25f, to.y).normalized, wet = b.wet, old = b.old, open = 1f, across = arc + 17f * b.salt, fallen = r == 0 ? 0f : fallen + 0.35f });
+                }
             }
-            ran = runs;
+            for (int r = 0; r < VeilRows; r++)
+                for (int k = 0; k + 1 < wide; k++) Four(first + r * wide + k, first + (r + 1) * wide + k, first + (r + 1) * wide + k + 1, first + r * wide + k + 1);
         }
     }
 }

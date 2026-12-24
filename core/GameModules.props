@@ -1256,12 +1256,14 @@
     <GameModuleFile Include="$(Game)IslandMaker/Places/StargazerPlace.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Places/TemplePlace.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolBasin.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolDrip.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolIsle.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolLand.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolPlaces.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolStone.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolSwitch.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Pools/PoolWay.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Pools/TurnsToStone.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SeaLane.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SeaWay.cs"                                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SeaWays.cs"                               Module="islandmaker" />

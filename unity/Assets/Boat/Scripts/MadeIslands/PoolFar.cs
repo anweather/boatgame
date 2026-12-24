@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static class PoolFar
 {
-    public const float Every = 11f, FromRound = 5.2f, Lip = 0.5f, CragCell = 12f;
+    public const float Every = 11f, FromRound = 6f, Lip = 0.5f, CragCell = 12f;
 
     public static FarRock Of(PoolIsle isle)
     {

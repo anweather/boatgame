@@ -324,11 +324,13 @@ IslandMaker/NewHomeRules.cs
 IslandMaker/Places/MillSails.cs
 IslandMaker/Places/PlaceOpening.cs
 IslandMaker/Pools/PoolBasin.cs
+IslandMaker/Pools/PoolDrip.cs
 IslandMaker/Pools/PoolIsle.cs
 IslandMaker/Pools/PoolPlaces.cs
 IslandMaker/Pools/PoolStone.cs
 IslandMaker/Pools/PoolSwitch.cs
 IslandMaker/Pools/PoolWay.cs
+IslandMaker/Pools/TurnsToStone.cs
 IslandMaker/SeaLane.cs
 IslandMaker/SeaWay.cs
 IslandMaker/Sights.cs

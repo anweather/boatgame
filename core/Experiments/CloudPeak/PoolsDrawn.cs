@@ -128,7 +128,7 @@ public sealed class PoolsDrawn
         {
             var b = isle.basins[k];
             veils[k] = new PoolStone();
-            veils[k].Veils(isle, b, (new Vector3(b.at.x, b.level, b.at.y) - eye).magnitude < 130f * finer ? 2 : 1);
+            veils[k].Veils(isle, b);
         });
         foreach (var w in veils)
         {
@@ -311,12 +311,16 @@ public sealed class PoolsDrawn
             var at = b.at + b.Way(-0.9f) * (b.Edge(-0.9f) - 0.1f);
             return (new Vector3(at.x, b.level + 1.7f, at.y), b.facing * Mathf.Rad2Deg + 62f, -13f, 76f);
         }
+        if (which == "row")
+        {
+            var at = isle.drip.at + isle.drip.faces * 1.75f + isle.drip.along * 0.5f;
+            return (new Vector3(at.x, isle.drip.ground + 1.5f, at.y), Toward(at, isle.drip.at), 1f, 66f);
+        }
         if (which == "beach")
         {
             var b = isle.basins.First(b => b.salt == 12);
-            var over = isle.basins.First(b => b.salt == 14);
-            var at = over.at - over.Way(0f) * 1.5f;
-            return (new Vector3(at.x, over.level + 1.75f, at.y), Toward(at, b.at), -16f, 78f);
+            var at = isle.landing;
+            return (new Vector3(at.x, Top(at) + 1.65f, at.y), Toward(at, b.at), -6f, 78f);
         }
         if (which == "wall")
         {
