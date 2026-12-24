@@ -8,6 +8,8 @@ Two peoples more, made the way the nine cities' were ([149](../149-nine-peoples/
 | [hollow-by-lamps.jpg](hollow-by-lamps.jpg) | The hollow's, lit by nothing but their own lamps, the smith's fire and one lamp over the street |
 | [twelve-of-each.jpg](twelve-of-each.jpg) | The twelve of each at one scale |
 | [moves.jpg](moves.jpg) | Four of each in ten poses, the third in wind |
+| [in-the-peak.jpg](in-the-peak.jpg) | In the peak's own page (brief 309's branch at 8000f606), wearing and speaking: a trial, pushed nowhere |
+| [in-the-hollow.jpg](in-the-hollow.jpg) | In the hollow's own page (brief 313's at 8931dd2d), wearing: a trial, pushed nowhere |
 | [on-the-page.jpg](on-the-page.jpg) | Both speaking in the walking page. The town is the caps', borrowed for the trial |
 
 Who they are: [the peak's](../../cities/peak/people.md), [the hollow's](../../cities/hollow/people.md). What each outfit is for: the end of [wardrobes.md](../149-nine-peoples/wardrobes.md).
@@ -24,10 +26,14 @@ The hollow's collar does work: in the picture by lamps it is what makes a face r
 
 ## How a place takes them
 
-1. **In the walking page:** `"folk": "peak"` (or `"hollow"`) in the place's entry in `places.json`, without `cloths`. In `cast/<key>.json` a `look` is an outfit's name: `peak-carrier`, `hollow-lake-hand`.
-2. `node tools/walk-page/make.mjs --only <key>`, then `node tools/walk-page/talk.mjs`. The place speaks at once; an entry of its own in `Talk/words.json` (copy `peak` or `hollow`) gives it streets, houses and neighbours to gossip about.
-3. **A page with shaders of its own** (the hollow's) copies `people/hollow` where it copied `people/chalk`, joins `hollow/`, and takes grown, old and child from `folk.looks` by their `old` and `child`. The shoulder lamp's flame is
-   the painted colour with part 9: the page's own shader may light it, as `personBurning` does. The lines are in `docs/design/cities/hollow/says.txt`, the murmur's numbers in `voice.json`.
+1. **The peak** (walking page): `"folk": "peak"` in `places.json` in place of `chalk`, and no `cloths`; in `cast/peak-hanging.json` each `look` becomes `peak-net-keeper`, `peak-carrier`, `peak-brake-hand`,
+   `peak-kite-maker`, `peak-goat-keeper` or `peak-cloud-watcher`; in `Talk/words.json`, `"voice": "peak"` and the borrowed `speaks` block out. The place's own lines stay, and these are laid beside them. Then
+   `make.mjs --only peak-hanging` and `talk.mjs`. One line there has three sentences, which `talk.mjs` refuses: "The cloth seller. The blue is not for sale. The blue is for finding you."
+   Both branches add to the end of `words.json`: keep both.
+2. **The hollow** (a page of its own): `git apply docs/design/studies/321-two-peoples/hollow-page.patch` after merging this branch: old, grown and child each in their own clothes. That page has no talk yet: the lines
+   are in `docs/design/cities/hollow/says.txt`, the murmur's numbers in `voice.json`, the letters in `page/letters-hollow.json`. The elders carry a chair on the back, and the page gives them another: one of the two should go.
+   The shoulder lamp's flame is the painted colour with part 9; there it is lit like cloth until the page's shader lights it, as `personBurning` does.
+3. **Any other place on the walking page:** `"folk": "peak"` or `"hollow"`, `make.mjs --only <key>`, `talk.mjs`: it speaks at once, with no entry in `Talk/words.json`.
 
 ## What it costs, counted
 

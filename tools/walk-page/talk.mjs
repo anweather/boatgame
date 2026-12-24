@@ -1,4 +1,4 @@
-// Gives everybody who lives in the page's towns something to say (Talk/, plain C# with the game's own rules of talk; what was written for these towns is Talk/words.json, and what home's and the landfall's people say themselves Talk/theirs.json, by theirs.mjs, which also writes Talk/cities.json, what the great cities' people say, laid beside words.json's own): reads the made page's towns (out/), and writes page/talk-<town>.json, beside out/'s own copy; each line anybody says is in build/talk/said-<town>.txt, to be read. A place with no words of its own there takes those of the people it wears (`folk` in places.json: the peak's, the hollow's). Run it again after a town's people have changed. Usage: node tools/walk-page/talk.mjs [--build].
+// Gives everybody who lives in the page's towns something to say (Talk/, plain C# with the game's own rules of talk; what was written for these towns is Talk/words.json, and what home's and the landfall's people say themselves Talk/theirs.json, by theirs.mjs, which also writes Talk/cities.json, what the great cities' people say, laid beside words.json's own): reads the made page's towns (out/), and writes page/talk-<town>.json, beside out/'s own copy; each line anybody says is in build/talk/said-<town>.txt, to be read. A place with no words of its own there takes those of the people it wears (`folk` in places.json: the peak's, the hollow's); one that has its own gets theirs beside them. Run it again after a town's people have changed. Usage: node tools/walk-page/talk.mjs [--build].
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -18,7 +18,8 @@ const beside = (words, cities) => {
   return words;
 };
 const aged = (own, look, folk) => (own ? { child: /boy|girl|child/.test(own.b), old: !!own.old } : { child: look.child, old: look.old ?? /^old/.test(folk.builds[look.build]) });
-const words = beside(JSON.parse(readFileSync(join(here, 'Talk/words.json'), 'utf8')), JSON.parse(readFileSync(join(here, 'Talk/cities.json'), 'utf8'))), places = JSON.parse(readFileSync(join(here, 'places.json'), 'utf8')).places, made = [];
+const cities = JSON.parse(readFileSync(join(here, 'Talk/cities.json'), 'utf8')), words = beside(JSON.parse(readFileSync(join(here, 'Talk/words.json'), 'utf8')), cities), places = JSON.parse(readFileSync(join(here, 'places.json'), 'utf8')).places, made = [];
+for (const { key, folk } of places) if (words[key] && words[folk]) beside(words, { [key]: cities[folk] });
 await Promise.all(places.map(async ({ key, folk: folkOf }) => {
   const town = await townOf(key);
   if (!town?.facts.life || !(words[key] ??= words[folkOf])) return;
