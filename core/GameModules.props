@@ -1542,6 +1542,7 @@
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TownHearing.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WhaleRecipes.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/WindByShape.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WoodRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WorldRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Net/DomainSteps.cs"                                   Module="net" />

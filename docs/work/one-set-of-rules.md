@@ -59,6 +59,7 @@ To teach it a new thing: `tools/walk-code/Turner/`, and a corner of it in `Same/
 |---|---|---|
 | a line's beats and syllables | `Talk/Murmur.cs` | `talk.js` |
 | what is heard, how loud, how dull behind a wall | `Sound/TownHearing.cs` | `sound.js` |
+| how the wind blows where one stands, from the place's shape | `Sound/WindByShape.cs` | `wind.js` |
 | a line's rows, a capital's size, how long it stays, the glow | `City/Game/WordsLaid.cs` | `words.js`, `letters.js` |
 | where words find room and keep it, a cloth too | `City/Game/WordsRoom.cs` | `words.js`, `cloth.js` |
 | one's own step among people, an arm's length | `World/SolidFolk.cs` | `manners.js` |
