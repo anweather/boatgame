@@ -70,7 +70,7 @@ export class Wing {
     this.heard = new WingHeard();
     this.was = { said: peak.said, drift: peak.clouds.drift };
     peak.flying(this.below);
-    this.great = peak.heaven = drawn.small || !(place.great || place.heaven) ? null : new Great(gl, place.heaven, place.over);
+    this.great = peak.heaven = !place.heaven && (drawn.small || !place.great) ? null : new Great(gl, place.heaven, place.over);
     this.begins();
   }
 

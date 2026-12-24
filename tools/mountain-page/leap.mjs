@@ -6,7 +6,7 @@ import { opened } from '../walk-page/look.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2), taken = (n) => (args.includes(`--${n}`) ? args.splice(args.indexOf(`--${n}`), 2)[1] : undefined), out = resolve(taken('out') ?? join(here, 'out')), size = (taken('size') ?? '800x450').split('x').map(Number), [folder] = args;
 mkdirSync(folder, { recursive: true });
-const { page, said, close } = await opened(out, 'the-way-up', { size });
+const { page, said, close } = await opened(out, 'the-way-up', { size, great: true });
 const shot = async (name) => {
   await page.evaluate(() => (window.walk.state.walking = false));
   await page.screenshot({ path: join(folder, `${name}.png`), timeout: 60000 });

@@ -3324,3 +3324,7 @@ and the sailing word follows once in brackets.
 **Wing of sailcloth**, **the bar**, **the white**, a **mush** (a try, brief 334)
 : A wing of cloth and bamboo one person hangs under, run off the Lip of the city above the clouds (`World/ClothWing`). The **bar** is what the two hands hold: pulled in is steep and fast, pushed out is slow. **The white** is the
   inside of a cloud, where one does not feel which way is level and the drops on the cloth say it. A **mush** is what too slow becomes: a steep, wet way down, never a fall.
+
+**The way up**, **the rib**, **the shoulder** (of the city above the clouds, proposed)
+: The **way up** is the walk from the harbour at the mountain's foot to the city. The **rib** is its last bare stretch with nothing on either hand, where one comes out of the cloud; the
+  **shoulder** is the level place it ends on, where the basket's upper end stands.

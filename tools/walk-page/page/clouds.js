@@ -15,7 +15,7 @@ const unzipped = async (base, files) => {
   const parts = await Promise.all(files.map(async (f) => {
     const got = await fetch(base + f);
     if (!got.ok) throw new Error(`${f}: ${got.status}`);
-    return got.arrayBuffer();
+    return f.endsWith('.json') ? Uint8Array.from(atob(await got.json()), (c) => c.charCodeAt(0)) : got.arrayBuffer();
   }));
   return new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 };
@@ -181,6 +181,17 @@ export class Clouds {
       if (!best || off < best.off) best = { off, hour: h, turn: Math.atan2(true_[0], true_[2]) - Math.atan2(sun[0], sun[2]) };
     }
     return best;
+  }
+
+  moonlike(moon) {
+    let best = null;
+    for (let h = 0; h < 24; h += 0.05) {
+      const own = this.at(h), at = own._SunDirection;
+      if ((own._TrueSun ?? at)[1] > -0.2) continue;
+      const off = Math.abs(at[1] - moon[1]);
+      if (!best || off < best.off) best = { off, hour: h, turn: Math.atan2(at[0], at[2]) - Math.atan2(moon[0], moon[2]) };
+    }
+    return best ?? { hour: 0, turn: 0 };
   }
 
   target(name, wide, deep, kinds, wrap) {
@@ -449,6 +460,6 @@ export class Clouds {
 
   shaded(now) {
     const m = this.mountain, at = m && now.turned([m.at[0], m.top, m.at[1]]);
-    return { ...this.flashed(now.clock), eye: [0, now.eye[1], 0], peak: m ? [at[0] - now.eye[0], m.top, at[2] - now.eye[2], m.slope] : [0, 0, 0, 0] };
+    return { ...this.flashed(now.clock), paler: [this.paler ?? 0], rim: [this.rim ?? 0], eye: [0, now.eye[1], 0], peak: m ? [at[0] - now.eye[0], m.top, at[2] - now.eye[2], m.slope] : [0, 0, 0, 0] };
   }
 }

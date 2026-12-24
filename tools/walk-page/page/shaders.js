@@ -63,7 +63,7 @@ vec3 starsOf(vec3 way, float wide) {
     sum += tint * bright * shown * smoothstep(size * (0.7 + 0.7 * bright), size * 0.15, d) * (0.88 + 0.12 * sin(clock * (2.0 + 3.0 * own) + order * 30.0));
   }
   vec3 band = normalize(vec3(0.35, 0.42, -0.84));
-  float river = exp(-pow(dot(way, band) * 4.2, 2.0)) * (0.35 + 0.65 * fbm(way.xz * 5.0 + way.y * 3.0));
+  float river = exp(-17.64 * dot(way, band) * dot(way, band)) * (0.35 + 0.65 * fbm(way.xz * 5.0 + way.y * 3.0));
   return (sum + vec3(0.02, 0.024, 0.036) * river * stars * stars) * clear;
 }
 vec4 sunDisc(vec3 way) {

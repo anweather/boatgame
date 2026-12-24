@@ -6,7 +6,7 @@ public sealed class WayUpGround : ITestGround
 {
     public static readonly MadePlace[] Places =
     {
-        new(WayUp.Key, WayUp.Settlement, () => new WayUpGround())
+        new(WayUp.Key, WayUp.Settlement, () => new WayUpGround(), PeakHangingGround.Places[0].kit)
         {
             ways = () => WayUp.Ways.Select(w => (w.name, w.line.Select(p => new Vector2(p.x, p.z)).ToArray(), w.half)), heights = () => WayUp.Ways,
             glows = new PlaceGlow[] { new(CityLooks.LampFlame, 1.1f), new(CityLooks.OiledLamp, 0.6f, 1.7f), new(CityLooks.Ember, 0.1f, burns: true) },

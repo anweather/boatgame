@@ -19,7 +19,7 @@ export function served(folder) {
   });
 }
 
-export async function opened(folder, key, { size = [1280, 720], phone = false, standin = null, tabs = 1, scale = 1, light = false } = {}) {
+export async function opened(folder, key, { size = [1280, 720], phone = false, standin = null, tabs = 1, scale = 1, light = false, great = false } = {}) {
   const { chromium } = createRequire(import.meta.url)('playwright'), site = await served(folder);
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale }), said = [], pages = [];
@@ -30,7 +30,7 @@ export async function opened(folder, key, { size = [1280, 720], phone = false, s
     if (light) await page.route('**/clouds/**', (r) => r.abort());
     page.on('console', (m) => m.type() === 'error' && said.push(m.text()));
     page.on('pageerror', (e) => said.push(e.message));
-    await page.goto(`${site.at}${key ? `#${key}#debug` : ''}`);
+    await page.goto(`${site.at}${key ? `#${key}#debug${great ? '#great' : ''}` : ''}`);
     if (key) await page.waitForFunction(() => (window.walk?.state.walking && (window.walk.state.share = 0.2) && window.walk.folk && !window.walk.drawn.town.shapes.some((s) => s.late) && (!window.walk.drawn.town.facts.paint || window.walk.drawn.paint)) || document.getElementById('trouble').classList.contains('on'), null, { timeout: 90000 }).catch((e) => said.push(e.message));
     if (key) await page.evaluate(() => window.walk && (window.walk.state.share = 1));
   }

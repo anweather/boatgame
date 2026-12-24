@@ -8,7 +8,7 @@ using UnityEngine;
 // The rock of the city above the clouds told for the walk page (page/gorge.js draws it, page/peak.js the rest): PeakRock's solid skinned by the worn gorge's own skin (GorgeSkin) a chunk at a time, coarse for the whole mountain down into the cloud and fine by the ways one walks, each corner with how wet, how open and how sooty it lies; and, as plain lines, what runs, hangs, flies or is lifted there.
 public static class Peak
 {
-    const float Finest = 0.42f;
+    const float Finest = 0.46f;
     static readonly float[] Reach = { float.MaxValue, 150f, 34f, 4.6f };
 
     static float[] P(Vector3 v) => new[] { Mathf.Round(v.x * 1000f) / 1000f, Mathf.Round(v.y * 1000f) / 1000f, Mathf.Round(v.z * 1000f) / 1000f };

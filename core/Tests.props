@@ -959,6 +959,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/SplitMastsTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityBlocksTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityPavingTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/WayUpTests.cs" Project="islandmaker" />
   </ItemGroup>
 
   <ItemGroup>

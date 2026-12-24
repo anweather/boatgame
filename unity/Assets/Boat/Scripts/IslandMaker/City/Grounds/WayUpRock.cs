@@ -35,7 +35,7 @@ public static class WayUpRock
         (84f, -9f, 24f, 30f), (20f, -12f, 20f, 30f), (160f, -8f, 40f, 30f), (260f, -14f, 60f, 40f), (420f, -16f, 90f, 40f), (620f, -16f, 120f, 40f), (840f, -16f, 150f, 40f), (1060f, -16f, 200f, 40f), (1300f, -16f, 300f, 40f), (-60f, -14f, 10f, 40f),
         (50f, 60f, 98f, 26f), (20f, 40f, 80f, 20f), (92f, 74f, 116f, 18f), (70f, 120f, 150f, 30f), (110f, 104f, 150f, 26f), (128f, 128f, 190f, 30f), (180f, 150f, 260f, 30f),
         (300f, 170f, 340f, 40f), (420f, 200f, 420f, 40f), (560f, 250f, 470f, 40f), (680f, 330f, 540f, 40f), (790f, 420f, 560f, 50f), (880f, 500f, 590f, 50f), (930f, 430f, 600f, 40f),
-        (1010f, 180f, 660f, 40f), (1080f, 230f, 760f, 30f), (1120f, 420f, 720f, 20f), (1160f, 440f, 790f, 40f), (1210f, 520f, 850f, 50f), (1262f, 700f, 905f, 70f), (1320f, 880f, 960f, 90f), (1180f, 640f, 950f, 60f), (1390f, 700f, 900f, 70f), (1360f, 640f, 1080f, 60f), (1240f, 700f, 1040f, 60f), (1060f, 200f, 900f, 60f), (900f, 420f, 760f, 60f), (700f, 420f, 760f, 80f), (400f, 320f, 760f, 80f), (100f, 260f, 500f, 80f),
+        (1010f, 180f, 660f, 40f), (1080f, 230f, 760f, 30f), (1112f, 408f, 708f, 24f), (1138f, 424f, 742f, 40f), (1166f, 545f, 778f, 90f), (1212f, 690f, 812f, 90f), (1272f, 880f, 868f, 120f), (1312f, 1010f, 938f, 60f), (1120f, 600f, 860f, 60f), (1390f, 640f, 880f, 70f), (1360f, 640f, 1080f, 60f), (1240f, 700f, 1040f, 60f), (1060f, 200f, 900f, 60f), (900f, 420f, 760f, 60f), (700f, 420f, 760f, 80f), (400f, 320f, 760f, 80f), (100f, 260f, 500f, 80f),
     };
 
     const float Cell = 2f;
@@ -200,24 +200,26 @@ public static class WayUpRock
         return Mathf.Min(rock, -Mathf.Min(1.15f + 0.4f * PeakRock.Noise(p.x / 2f, p.y / 2f, p.z / 2f, 242) + 0.55f * Mathf.Max(0f, up) - off, up + 0.14f));
     }
 
-    static float Rock(Vector3 p, bool plain)
+    static float Rock(Vector3 p, bool plain) => p.x > 1090f && p.z < 675f ? Lifted(p, Whole(p, plain)) : Whole(p, plain);
+
+    static float Whole(Vector3 p, bool plain)
     {
         float h = At(p.x, p.z, out float dx, out float dz), steep = Mathf.Sqrt(dx * dx + dz * dz), rock = (h - p.y) / Mathf.Sqrt(1f + steep * steep);
         if (rock > 14f || rock < -18f) return rock;
         float off = WayUpLine.Off(p.x, p.z, out float floor, out int near), up = p.y - floor;
         var s = WayUpLine.Spots[near];
         float half = WayUpLine.HalfOf(s.stage), calm = Smooth((off - half - 0.3f) / 3.2f) , over = Smooth((up - HeadOver) / 3f);
-        rock += Rough(p, steep, plain) * Mathf.Max(0.08f, Mathf.Max(calm, over));
+        rock += Rough(p, steep, plain) * Mathf.Max(s.stage == WayStage.Grey ? 0.3f : 0.08f, Mathf.Max(calm, over));
         if (!plain && s.stage is WayStage.Wood or WayStage.Moss) rock = Mathf.Max(rock, Boulders(p, h, off));
         if (p.x < 270f) rock = Watered(p, rock);
-        if (off < half + 4f && up > -7f && up < WayUpLine.HeadRoom + 1f)
+        if (p.x < 130f && p.z < 90f || p.x > 1080f && p.z > 635f && p.z < 685f) rock = Padded(p, rock);
+        if (off < half + 4f && up > -7f && up < (s.stage == WayStage.Grey ? WayUpLine.HeadRoom + 1f : 14f))
         {
             float laid = WayUpLine.Stepped(s) ? 0.24f : 0f, down = -up - laid, ragged = plain ? 0f : 0.22f * PeakRock.Noise(p.x / 1.1f, p.y / 0.9f, p.z / 1.1f, 243);
             rock = Mathf.Max(rock, Mathf.Min(half + 0.42f + ragged + Mathf.Max(0f, down - 0.3f) * 0.3f - off, down));
-            rock = Mathf.Min(rock, -Mathf.Min(half + 0.3f + ragged - off, Mathf.Min(up + laid, WayUpLine.HeadRoom + ragged - up)));
+            rock = Mathf.Min(rock, -Mathf.Min(half + 0.3f + ragged - off, s.stage == WayStage.Grey ? Mathf.Min(up + laid, WayUpLine.HeadRoom + ragged - up) : up + laid));
         }
-        if (p.x < 130f && p.z < 90f || p.x > 1080f && p.z > 635f && p.z < 685f) rock = Padded(p, rock);
-        return p.x > 1090f && p.z < 675f ? Lifted(p, rock) : rock;
+        return rock;
     }
 
     const float HeadOver = 5f;
@@ -269,7 +271,8 @@ public static class WayUpRock
         bool pad = p.x < 130f && p.z < 90f && up > 0.8f, high = p.y > 330f && off > 60f || p.y > 425f;
         if (stage is WayStage.Grey || high || pad && p.z < 62f || p.y < 1f) soil = false;
         if (stage == WayStage.Out && soil) soil = fine * 0.6f + wide * 0.6f > 0.62f && up > 0.7f && !path;
-        if (!soil) return new Color32((byte)(255f * Mathf.Clamp01(wet)), (byte)(255f * (0.25f + 0.5f * wide)), PeakRock.Wall, (byte)(255f * open));
+        if (!soil && p.y > 300f) wet = 0.5f * Mathf.Clamp01(PeakRock.Noise(p.x / 3.2f, p.y / 34f, p.z / 3.2f, 253) * 1.9f - 0.6f);
+        if (!soil) return new Color32((byte)(255f * Mathf.Clamp01(wet)), (byte)(255f * (0.5f + 0.5f * PeakRock.Noise(p.x / 7f, p.y / 2.2f, p.z / 7f, 254))), PeakRock.Wall, (byte)(255f * open));
         float green = stage switch { WayStage.Wood => Smooth(1.7f * wide * fine + 0.25f * wide - 0.12f), WayStage.Moss => 0.62f + 0.38f * wide, WayStage.Out => 0.45f + 0.4f * wide, _ => 0.6f + 0.4f * fine };
         if (path) green *= stage == WayStage.Moss ? 0.35f * fine : 0.12f;
         return new Color32((byte)(255f * Mathf.Clamp01(wet * 0.8f)), (byte)(255f * Mathf.Clamp01(green)), PeakRock.Soil, (byte)(255f * open));

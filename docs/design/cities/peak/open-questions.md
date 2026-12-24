@@ -15,3 +15,11 @@ The crown's:
 7. **The chair to the Far Tooth** goes by itself on the page. *Our answer: in the game it is hauled, by whoever is in it or whoever is kind. Two hands, one rope (D7).*
 8. **What the watchers know.** They see tomorrow's weather over the islands below. Do they tell a crew? *Our answer: yes, for salt. It is the best reason in the game to climb.*
 9. **Who holds the bowl's rim?** The bowl is brimful and nobody has seen it filled. *Our answer: never say.*
+
+The way up's:
+
+10. **The way up: where the cloud's top lies.** The guide says about 1,550 m; the game's own closed sea of cloud, seen in the browser, has its tops near 2,190 m. *Our answer: raise the
+   town's heights by 600 m, or have the weather lay a lower cloud round this one mountain.*
+11. **A chain for the hand on the bare stair,** though the city has no metal but hooks. *Our answer: keep it; the harbour made it, from below, link by link. A rope would rot in the wet.*
+12. **Twelve minutes on foot, four by basket.** *Our answer: both, but the first time the basket should be up at the top, so that one walks once.*
+13. **Another day moves the step where one comes out by up to a hundred metres.** *Our answer: yes; a regular learns to ask at the harbour how high it lies.*

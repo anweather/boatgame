@@ -105,6 +105,8 @@ float4 EndedOnRay(float2 uv, float3 d, float3 sun, float4 air)
     return CloudsEnded(g, LightOnRayOf(d, sun, air.rgb, SAMPLE_TEXTURE2D_LOD(_CloudBreaks, sampler_CloudBreaks, uv, 0).r), start, air.a);
 }
 
+static const float CloudsLeftLeast = 0.004;
+
 Ended Ends(Varyings i)
 {
     Ended o;

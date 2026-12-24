@@ -1,0 +1,438 @@
+{
+ "noon": [
+  {
+   "n": 1,
+   "who": "Hask",
+   "kind": "stand",
+   "at": [
+    116.4,
+    1.8,
+    52.3
+   ],
+   "t": 140,
+   "acts": [
+    "standing easy",
+    "hands on the hips, standing",
+    "shading the eyes, standing"
+   ]
+  },
+  {
+   "n": 7,
+   "who": "Bram",
+   "kind": "carry",
+   "at": [
+    68,
+    1.8,
+    50.4
+   ],
+   "t": 90,
+   "path": [
+    [
+     68,
+     1.8,
+     50.4
+    ],
+    [
+     111,
+     1.8,
+     50.2
+    ]
+   ],
+   "pace": 0.85
+  },
+  {
+   "n": 6,
+   "who": "Marn",
+   "kind": "squat",
+   "at": [
+    100.4,
+    1.8,
+    42.6
+   ],
+   "t": 180,
+   "acts": [
+    "rubbing the hands, on the heels",
+    "filling a gourd, on the heels"
+   ]
+  },
+  {
+   "n": 8,
+   "who": "Wenna",
+   "kind": "work",
+   "at": [
+    70.4,
+    5.4,
+    65.4
+   ],
+   "t": 200,
+   "acts": [
+    "sweeping"
+   ]
+  },
+  {
+   "n": 9,
+   "who": "Aldo",
+   "kind": "stand",
+   "at": [
+    80.2,
+    5.4,
+    65.7
+   ],
+   "t": 186,
+   "acts": [
+    "standing easy",
+    "shading the eyes, standing",
+    "nodding, standing"
+   ]
+  },
+  {
+   "n": 10,
+   "who": "Rikke",
+   "kind": "stand",
+   "at": [
+    73.2,
+    1.8,
+    55.7
+   ],
+   "t": 100,
+   "acts": [
+    "a cup in the hand, standing",
+    "talking, standing",
+    "listening, standing"
+   ],
+   "with": "inn"
+  },
+  {
+   "n": 3,
+   "who": "Torv",
+   "kind": "stand",
+   "at": [
+    74.6,
+    1.8,
+    55.4
+   ],
+   "t": 280,
+   "acts": [
+    "drinking, standing",
+    "talking, standing",
+    "shrugging, standing"
+   ],
+   "with": "inn"
+  },
+  {
+   "n": 2,
+   "who": "Oddny",
+   "kind": "stand",
+   "at": [
+    98.2,
+    9.7,
+    76.7
+   ],
+   "t": 190,
+   "acts": [
+    "listening, standing",
+    "standing easy"
+   ]
+  },
+  {
+   "n": 4,
+   "who": "Sel",
+   "kind": "stand",
+   "at": [
+    78.4,
+    9.7,
+    76.8
+   ],
+   "t": 130,
+   "acts": [
+    "pointing the way, standing",
+    "standing easy",
+    "hands on the hips, standing"
+   ]
+  },
+  {
+   "n": 5,
+   "who": "Pip",
+   "kind": "play",
+   "at": [
+    88.6,
+    1.8,
+    46.2
+   ],
+   "t": 30,
+   "acts": [
+    "hopping",
+    "standing easy",
+    "clapping, standing"
+   ],
+   "child": true,
+   "tall": 1.15
+  },
+  {
+   "n": 11,
+   "who": "Fen",
+   "kind": "play",
+   "at": [
+    90.2,
+    1.8,
+    47
+   ],
+   "t": 250,
+   "acts": [
+    "clapping, standing",
+    "hopping",
+    "standing easy"
+   ],
+   "child": true,
+   "tall": 1.1
+  },
+  {
+   "n": 30,
+   "who": "the man with the load",
+   "look": "peak-carrier",
+   "kind": "stand",
+   "at": [
+    945.332,
+    300.83,
+    489.369
+   ],
+   "t": -114,
+   "acts": [
+    "standing easy"
+   ]
+  },
+  {
+   "n": 31,
+   "who": "who leaves a stick",
+   "look": "peak-carrier",
+   "kind": "stand",
+   "at": [
+    686.72,
+    186.59,
+    409.63
+   ],
+   "t": 4,
+   "acts": [
+    "standing easy",
+    "drinking, standing"
+   ]
+  },
+  {
+   "n": 32,
+   "who": "the basket's upper hand",
+   "look": "peak-brake-hand",
+   "kind": "stand",
+   "at": [
+    1101.6,
+    406.3,
+    657.2
+   ],
+   "t": 130,
+   "acts": [
+    "shading the eyes, standing",
+    "standing easy",
+    "hands on the hips, standing"
+   ]
+  }
+ ],
+ "dusk": [
+  {
+   "n": 1,
+   "who": "Hask",
+   "kind": "stand",
+   "at": [
+    116.4,
+    1.8,
+    52.3
+   ],
+   "t": 140,
+   "acts": [
+    "standing easy",
+    "hands on the hips, standing",
+    "shading the eyes, standing"
+   ]
+  },
+  {
+   "n": 7,
+   "who": "Bram",
+   "kind": "carry",
+   "at": [
+    68,
+    1.8,
+    50.4
+   ],
+   "t": 90,
+   "path": [
+    [
+     68,
+     1.8,
+     50.4
+    ],
+    [
+     111,
+     1.8,
+     50.2
+    ]
+   ],
+   "pace": 0.85
+  },
+  {
+   "n": 6,
+   "who": "Marn",
+   "kind": "squat",
+   "at": [
+    100.4,
+    1.8,
+    42.6
+   ],
+   "t": 180,
+   "acts": [
+    "rubbing the hands, on the heels",
+    "filling a gourd, on the heels"
+   ]
+  },
+  {
+   "n": 8,
+   "who": "Wenna",
+   "kind": "work",
+   "at": [
+    70.4,
+    5.4,
+    65.4
+   ],
+   "t": 200,
+   "acts": [
+    "sweeping"
+   ]
+  },
+  {
+   "n": 9,
+   "who": "Aldo",
+   "kind": "stand",
+   "at": [
+    80.2,
+    5.4,
+    65.7
+   ],
+   "t": 186,
+   "acts": [
+    "standing easy",
+    "shading the eyes, standing",
+    "nodding, standing"
+   ]
+  },
+  {
+   "n": 10,
+   "who": "Rikke",
+   "kind": "stand",
+   "at": [
+    73.2,
+    1.8,
+    55.7
+   ],
+   "t": 100,
+   "acts": [
+    "a cup in the hand, standing",
+    "talking, standing",
+    "listening, standing"
+   ],
+   "with": "inn"
+  },
+  {
+   "n": 3,
+   "who": "Torv",
+   "kind": "stand",
+   "at": [
+    74.6,
+    1.8,
+    55.4
+   ],
+   "t": 280,
+   "acts": [
+    "drinking, standing",
+    "talking, standing",
+    "shrugging, standing"
+   ],
+   "with": "inn"
+  },
+  {
+   "n": 2,
+   "who": "Oddny",
+   "kind": "stand",
+   "at": [
+    98.2,
+    9.7,
+    76.7
+   ],
+   "t": 190,
+   "acts": [
+    "listening, standing",
+    "standing easy"
+   ]
+  },
+  {
+   "n": 4,
+   "who": "Sel",
+   "kind": "stand",
+   "at": [
+    78.4,
+    9.7,
+    76.8
+   ],
+   "t": 130,
+   "acts": [
+    "pointing the way, standing",
+    "standing easy",
+    "hands on the hips, standing"
+   ]
+  },
+  {
+   "n": 30,
+   "who": "the man with the load",
+   "look": "peak-carrier",
+   "kind": "stand",
+   "at": [
+    945.332,
+    300.83,
+    489.369
+   ],
+   "t": -114,
+   "acts": [
+    "standing easy"
+   ]
+  },
+  {
+   "n": 31,
+   "who": "who leaves a stick",
+   "look": "peak-carrier",
+   "kind": "stand",
+   "at": [
+    686.72,
+    186.59,
+    409.63
+   ],
+   "t": 4,
+   "acts": [
+    "standing easy",
+    "drinking, standing"
+   ]
+  },
+  {
+   "n": 32,
+   "who": "the basket's upper hand",
+   "look": "peak-brake-hand",
+   "kind": "stand",
+   "at": [
+    1101.6,
+    406.3,
+    657.2
+   ],
+   "t": 130,
+   "acts": [
+    "shading the eyes, standing",
+    "standing easy",
+    "hands on the hips, standing"
+   ]
+  }
+ ]
+}

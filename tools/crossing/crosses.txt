@@ -188,6 +188,7 @@ IslandMaker/City/Grounds/TownSeen.cs
 IslandMaker/City/Grounds/TundraFrost.cs
 IslandMaker/City/Grounds/TundraLook.cs
 IslandMaker/City/Grounds/TundraPingos.cs
+IslandMaker/City/Grounds/WayUpLine.cs
 IslandMaker/City/HomeVillage/HomeBroken.cs
 IslandMaker/City/HomeVillage/HomeMorning.cs
 IslandMaker/City/HomeVillage/HomeRuinHeard.cs

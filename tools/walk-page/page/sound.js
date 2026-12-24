@@ -228,14 +228,14 @@ function listens() {
     const at = [...w.body.at], { yaw, t } = w.state;
     if (last && w.body.stands) {
       const moved = Math.hypot(at[0] - last.at[0], at[2] - last.at[2]), took = (performance.now() - last.when) / 1000;
-      if (moved < 1) ears.walk(at, at[1] - town.heightAt(at[0], at[2]), moved, moved / Math.max(took, 0.001) > 2.4, town.gorge?.underfoot(at) ?? (ears.town.wind ? boardsUnder(w.solid, at) : null));
+      if (moved < 1) ears.walk(at, at[1] - town.heightAt(at[0], at[2]), moved, moved / Math.max(took, 0.001) > 2.4, w.drawn?.peak?.under_?.(at) ?? town.gorge?.underfoot(at) ?? (ears.town.wind ? boardsUnder(w.solid, at) : null));
     }
     last = { at, when: performance.now() };
     if (context.currentTime < next && next - context.currentTime < 1) return;
     next = context.currentTime + Every;
     const ear = [at[0], at[1] + 1.6, at[2]], clock = Date.now() / 1000 % 86400, hour = hourOf(t);
     if (ears.town.wind) learns((town.reach ??= reachOf(w.solid)), w.solid, w.drawn, at);
-    ears.hear(ear, [Math.sin(yaw), 0, Math.cos(yaw)], { ...(ears.town.wind ? airAt(ears.town.wind, ear, town.reach, hour, clock) : {}), clock, hour, wet: 0, gone: w.state.gone ?? null, jumps: w.state.evening?.jumps ?? 0, stirred: w.drawn?.terns?.stirred ?? 0 });
+    ears.hear(ear, [Math.sin(yaw), 0, Math.cos(yaw)], { ...(ears.town.wind ? airAt(ears.town.wind, ear, town.reach, hour, clock) : {}), clock, hour, wet: w.drawn?.peak?.rains ?? 0, gone: w.state.gone ?? null, jumps: w.state.evening?.jumps ?? 0, stirred: w.drawn?.terns?.stirred ?? w.drawn?.peak?.out ?? 0 });
   };
   round();
   window.townSound = { get ears() { return ears; }, get context() { return context; } };

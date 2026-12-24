@@ -85,6 +85,7 @@ export class Mountain {
   }
 
   async opens(still) {
+    if (this.small && !location.hash.includes('great')) return;
     const waits = (s) => new Promise((r) => setTimeout(r, s * 1000)), began = performance.now();
     while (still() && ((!this.whole && performance.now() - began < 60000) || !this.way.clouds.ready())) await waits(0.5);
     await waits(2);

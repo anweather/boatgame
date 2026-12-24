@@ -38,17 +38,19 @@ const people = recut(join(out, 'people'), /^\d+\.json$/), folks = recut(join(out
 copied(join(walk, 'page'), out, kept);
 rmSync(join(out, 'clouds'), { recursive: true, force: true });
 copied(join(walk, 'page/clouds'), join(out, 'clouds'), (f) => !/storm|broken/.test(f));
+const lights = join(out, 'clouds/light.json'), Whole = 690000;
+let said = readFileSync(lights, 'utf8');
 for (const f of readdirSync(join(out, 'clouds')).filter((n) => n.endsWith('.gz'))) {
-  const text = readFileSync(join(out, 'clouds', f)).toString('base64');
+  const bytes = readFileSync(join(out, 'clouds', f)), names = [];
+  for (let at = 0; at < bytes.length; at += Whole) {
+    names.push(`${f.slice(0, -3)}${at ? `-${at / Whole}b` : ''}.json`);
+    writeFileSync(join(out, 'clouds', names.at(-1)), JSON.stringify(bytes.subarray(at, at + Whole).toString('base64')));
+  }
+  said = said.replaceAll(`"${f}"`, names.map((n) => `"${n}"`).join(', '));
   rmSync(join(out, 'clouds', f));
-  for (let k = 0; k * Most < text.length || !k; k++) writeFileSync(join(out, 'clouds', f.replace('.gz', `.${k}.json`)), JSON.stringify(text.slice(k * Most, (k + 1) * Most)));
 }
-const reader = readFileSync(join(out, 'clouds.js'), 'utf8'), plainly = `    const got = await fetch(base + f);
-    if (!got.ok) throw new Error(\`\${f}: \${got.status}\`);
-    return got.arrayBuffer();`, long = Object.fromEntries(readdirSync(join(walk, 'page/clouds')).filter((n) => n.endsWith('.gz')).map((f) => [f, Math.max(1, Math.ceil((Math.ceil(statSync(join(walk, 'page/clouds', f)).size / 3) * 4) / Most))]));
-if (!reader.includes(plainly)) throw new Error('clouds.js reads its files another way now: teach make.mjs');
-writeFileSync(join(out, 'clouds.js'), reader.replace(plainly, `    const texts = await Promise.all(Array.from({ length: Parts[f] }, async (_, k) => (await fetch(base + f.replace('.gz', \`.\${k}.json\`))).json()));
-    return Uint8Array.from(atob(texts.join('')), (c) => c.charCodeAt(0));`).replace('const unzipped =', `const Parts = ${JSON.stringify(long)};\nconst unzipped =`));
+writeFileSync(lights, said);
+if (/\.gz"/.test(said.replace(/"(storm|broken)[^"]*"/g, ''))) throw new Error('light.json names its files another way now: teach make.mjs');
 const told = join(walk, 'build/wing-told'), bin = join(walk, 'build/wingbin');
 if (!existsSync(join(told, 'isles.json'))) {
   execFileSync('dotnet', ['build', join(walk, 'Wing'), '-c', 'Release', '-v', 'q', '--nologo', '-o', bin], { stdio: 'inherit' });

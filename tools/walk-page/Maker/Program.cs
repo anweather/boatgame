@@ -79,6 +79,17 @@ public static partial class Program
         return Vector3.Cross(b - a, c - a).magnitude * 0.5f > 0.2f ? 0.8f : 0f;
     }
 
+    static void Weathered(Soup s, float wide, float deep)
+    {
+        const float skin = 0.14f, faces = 0.7f;
+        for (int t = 0; t < s.Triangles; t++)
+        {
+            if ((s.kinds[t] & Soup.Indoors) == 0) continue;
+            Vector3 a = s.corners[s.triangles[t * 3]], b = s.corners[s.triangles[t * 3 + 1]], c = s.corners[s.triangles[t * 3 + 2]], at = (a + b + c) / 3f, way = Vector3.Cross(b - a, c - a).normalized;
+            if (at.x < skin && way.x < -faces || at.x > wide - skin && way.x > faces || at.z < skin && way.z < -faces || at.z > deep - skin && way.z > faces) s.kinds[t] = (byte)(s.kinds[t] & ~Soup.Indoors);
+        }
+    }
+
     static Soup[] Levels(Soup whole, bool building = false, float more = 1f, bool low = false)
     {
         float thin = Program.thin * more;
@@ -253,6 +264,7 @@ public static partial class Program
             }
             var s = SoupOf(m);
             if (p.fine && p.building) Roomed(s);
+            if (p.building && key == global::WayUp.Key) Weathered(s, p.recipe.frontage, p.recipe.depth);
             if (p.recipe.type == WornRock) p.levels = Rocks(s);
             else if (p.recipe.type.StartsWith("stirs ")) p.levels = new[] { s, s, s };
             else p.levels = Paint.Has(p.recipe) && p.also == null && painted ? Paint.Levels(p.recipe, p.mirrored, (shipped || key == HomeHill) && !p.fine ? villageThin : 1f) : Levels(s, p.building, (shipped || key == HomeHill) && !p.fine ? villageThin : 1f, s.corners.All(c => c.y < SmallThing));

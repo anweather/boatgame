@@ -8,7 +8,7 @@ const soft = (a, b, v) => {
   return u * u * (3 - 2 * u);
 }, mix = (a, b, t) => a + (b - a) * t, mixed = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 
-export const TrueTop = 2190, Edge = 8, Thick = 0.42, Rises = 85, Foot = 150, DayLong = 86400000;
+export const TrueTop = 2190, Edge = 8, Thick = 0.36, Rises = 100, Foot = 150, DayLong = 86400000;
 export const Days = [{ top: 345 }, { top: 372 }, { top: 318 }, { top: 356 }, { top: 392 }, { top: 304 }, { top: 338 }, { top: 330, clear: true }, { top: 364 }];
 export const dayOf = (ms) => Math.floor(ms / DayLong) % Days.length;
 
@@ -18,7 +18,7 @@ export function cloudOn(day, t) {
 }
 
 export const aired = (text) => text.replace(/vec3 hazed\(vec3 c, vec3 at\) \{[\s\S]*?\n\}/, `uniform vec4 band, bandDim, bandLit;
-uniform float bandFalls;
+uniform float bandFalls, bandBare;
 uniform highp sampler2D cloudSeen;
 uniform vec3 cloudScreen;
 float bandRamp(float y, float a, float b) {
@@ -31,6 +31,7 @@ vec3 bandColour(float y, vec3 way) {
   return mix(bandDim.rgb, bandLit.rgb, light) + glow * light * light * (0.35 + 1.4 * toward) * bandDim.w;
 }
 vec3 banded(vec3 c, vec3 at, float most) {
+  if (bandBare > 0.5 && most < 1e4) return c;
   vec3 to = at - eye;
   float away = min(length(to), most), over = bandFalls * smoothstep(band.y - ${Edge.toFixed(1)}, band.y - 0.5, eye.y);
   vec3 way = normalize(to);
@@ -50,7 +51,9 @@ vec3 hazed(vec3 c, vec3 at) {
   float away = length(to), far = 1.0 - exp(-max(away - haze.y, 0.0) / haze.x);
   c = mix(c, airOf(normalize(vec3(to.x, abs(to.y) * 0.25 + 0.001, to.z))), far);
   return banded(c, at, 1e5);
-}`).replace('vec3 c = skyOf(normalize(way));', 'vec3 c = banded(skyOf(normalize(way)), eye + normalize(way) * 6000.0, 6000.0);');
+}
+#define THROUGH
+#define shownThrough(p) clamp(banded(vec3(1.0), p, 1e5).g - banded(vec3(0.0), p, 1e5).g, 0.0, 1.0)`).replace('n * (0.08 + 0.2 * lean) + sunWay * 0.12', 'n * (0.6 + 1.6 * lean) + sunWay * 1.6').replace('vec3 c = skyOf(normalize(way));', 'vec3 c = banded(skyOf(normalize(way)), eye + normalize(way) * 6000.0, 6000.0);');
 
 const over = {
   vert: `uniform mat4 back;
@@ -129,7 +132,7 @@ void main() {
 };
 
 const shadow = {
-  vert: over.vert,
+  vert: over.vert.replace('0.99999', '0.995'),
   frag: `${shared.air}
 uniform float own, below;
 in vec3 way;
@@ -143,19 +146,19 @@ void main() {
   float facing = dot(d, to);
   if (facing < 0.9) discard;
   vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), to)), up = cross(to, side);
-  vec2 p = vec2(dot(d, side), dot(d, up)) / facing * 13.0;
-  float man = min(limb(p, vec2(0.0), vec2(0.0, -0.02), 0.12), min(limb(p, vec2(0.0, -0.36), vec2(0.0, -0.8), 0.2), min(limb(p, vec2(-0.1, -0.9), vec2(-0.2, -1.75), 0.09), limb(p, vec2(0.1, -0.9), vec2(0.2, -1.75), 0.09))));
-  man = min(man, min(limb(p, vec2(-0.22, -0.34), vec2(-0.34, -0.85), 0.055), limb(p, vec2(0.22, -0.34), vec2(0.34, -0.85), 0.055)));
-  float dark = smoothstep(0.09, -0.05, man), ray = 0.35 * exp(-max(man, 0.0) * 3.0) * smoothstep(0.35, 0.75, noise(vec2(atan(p.x, p.y) * 9.0, 2.0)));
+  vec2 p = vec2(dot(d, side), dot(d, up)) / facing * 10.0;
+  float man = min(limb(p, vec2(0.0), vec2(0.0, -0.02), 0.12), min(limb(p, vec2(0.0, -0.36), vec2(0.0, -0.82), 0.3), min(limb(p, vec2(-0.1, -0.9), vec2(-0.2, -1.75), 0.09), limb(p, vec2(0.1, -0.9), vec2(0.2, -1.75), 0.09))));
+  man = min(man, min(limb(p, vec2(-0.3, -0.36), vec2(-0.52, -0.95), 0.09), limb(p, vec2(0.3, -0.36), vec2(0.52, -0.95), 0.09)));
+  float dark = smoothstep(0.16, -0.1, man), ray = 0.35 * exp(-max(man, 0.0) * 3.0) * smoothstep(0.35, 0.75, noise(vec2(atan(p.x, p.y) * 9.0, 2.0)));
   float away = acos(clamp(facing, -1.0, 1.0));
   vec3 x = away / (vec3(1.0, 0.82, 0.68) * 0.034), one = exp(-(x - 2.05) * (x - 2.05) * 5.0), two = 0.4 * exp(-(x - 3.75) * (x - 3.75) * 4.0);
   vec3 ringed = one + two + 0.35 * exp(-x * x * 0.8);
   float much = own * smoothstep(0.02, -0.06, d.y);
-  colour = vec4(ringed * vec3(1.0, 0.92, 0.95) * much * 0.5 * below, clamp((dark * 0.55 + ray * 0.3) * much, 0.0, 0.8));
+  colour = vec4(ringed * vec3(1.0, 0.92, 0.95) * much * 0.13 * below, clamp((dark * 0.6 + ray * 0.2) * much, 0.0, 0.7));
 }`,
 };
 
-const Drops = 2600, Puffs = 9, Breathes = 3.7;
+const Dim = 150, Far = 620, LoadedOne = 30, Drops = 2600, Puffs = 9, Breathes = 3.7;
 
 const Turfs = [[0, [0.07, 0.1, 0.03]], [70, [0.065, 0.1, 0.028]], [90, [0.05, 0.062, 0.022]], [140, [0.05, 0.066, 0.02]], [165, [0.085, 0.13, 0.022]], [212, [0.09, 0.13, 0.025]], [240, [0.07, 0.085, 0.04]], [420, [0.12, 0.115, 0.06]]];
 const keyed = (keys, v) => {
@@ -183,25 +186,27 @@ export class WayUp extends Peak {
   greys(h, eye, clock, t) {
     const [x, y] = eye, own = cloudOn(this.day, t), waves = 0.8 * Math.sin(clock * 0.21 + x * 0.03) + 0.5 * Math.sin(clock * 0.09 + 1.7), top = own.top + waves, sun = h.sunLight, mean = h.mean, bright = (mean[0] + mean[1] + mean[2]) / 3, out = soft(top - 9, top - 1, y), under = 1 - soft(own.foot, own.foot + 60, y);
     Object.assign(this, { top, y, own, t, out, under, night: soft(1, 1.7, t), swells: 0.62 });
-    const white = [0, 1, 2].map((c) => mean[c] * 0.95 + sun[c] * 0.34), grey = [0.86, 0.95, 1.05].map((k) => k * (bright * 0.3 + 0.006)), dazzled = 1 + 0.55 * Math.exp(-(((y - (top - 4)) / 5) ** 2)) * (1 - this.night);
-    this.air = { band: [own.foot, top, Thick, Rises], bandDim: [...grey, 0.5], bandLit: [...white.map((v) => v * dazzled), 34], bandFalls: 0.42 };
+    const white = [0, 1, 2].map((c) => mean[c] * 0.95 + sun[c] * 0.34), grey = [0.86, 0.95, 1.05].map((k) => k * (bright * 0.36 + 0.006)), dazzled = 1 + 0.55 * Math.exp(-(((y - (top - 4)) / 5) ** 2)) * (1 - this.night);
+    this.air = { band: [own.foot, top, Thick, Rises], bandDim: [...grey.map((v, c) => v * mix(1, [1.12, 1.3, 1.04][c], soft(140, 175, y) * (1 - soft(208, 232, y)))), 0.5], bandLit: [...white.map((v) => v * dazzled), 34], bandFalls: 0.42, bandBare: own.clear && y < own.foot ? 1 : 0 };
     const clear = own.clear ? 1 : 0, wood = soft(76, 96, y) * (1 - soft(140, 175, y)), moss = soft(140, 175, y) * (1 - soft(205, 225, y)), light = Math.max(0, Math.exp(-(top - Math.min(y, top)) / 34));
+    this.rains = clear ? 0 : 1;
     this.pouring = clear ? 0 : (1 - soft(8, 200, y)) * 0.8 * (1 - 0.72 * wood);
     if (out < 1) {
-      const dim = mix(0.4 + 0.6 * clear, 1, light), k = dim * (1 - 0.3 * wood - 0.12 * moss), tint = [1 - 0.16 * wood - 0.1 * moss, 1, 0.98 - 0.22 * wood - 0.12 * moss];
+      const dim = mix(0.55 + 0.45 * clear, 1, light), k = dim * (1 + 0.18 * wood + 0.05 * moss), tint = [1 - 0.08 * wood - 0.1 * moss, 1, 0.98 - 0.14 * wood - 0.12 * moss];
       h.mean = mixed(mean.map((v, c) => v * k * tint[c] * (c === 2 ? 0.92 : 1)), mean, out);
       h.rise = mixed(h.rise.map((v) => v * 0.8 * k), h.rise, out);
       h.sunLight = sun.map((v) => v * mix(clear * under * 0.9 + 0.1 * light, 1, out));
-      h.high = mixed(clear ? h.high : grey.map((v) => v * 1.12), h.high, out);
-      h.low = mixed(clear ? h.low : grey.map((v) => v * 1.5), h.low, out);
+      const lid = clear ? 0 : under;
+      h.high = mixed(h.high, grey.map((v) => v * 1.12), lid);
+      h.low = mixed(h.low, grey.map((v) => v * 1.12), lid);
       h.glow = h.glow.map((v) => v * mix(clear * under + 0.6 * light, 1, out));
-      h.haze = [mix(clear ? h.haze[0] : 320 - 190 * wood, h.haze[0], out), mix(clear ? h.haze[1] : 14, h.haze[1], out)];
+      h.haze = [mix(h.haze[0], (this.small ? 130 : 320) - (this.small ? 40 : 190) * wood, lid), mix(h.haze[1], 14, lid)];
       if (h.stars) h.stars = h.stars.map((v) => v * mix(clear * under, 1, out));
       this.discs = out > 0.5 || (clear && under > 0.5);
     } else this.discs = true;
     this.inCloud = 1 - out;
     if (this.heaven) {
-      Object.assign(this.heaven, { rests: y < top - 16, bare: true, paler: 1.25 * (1 - soft(0, 0.9, t)) + 0.35 * soft(0.3, 1, t) * (1 - this.night), lift: (this.trueTop ?? TrueTop) - top, morning: t > 0.2 && t < 1.4 });
+      Object.assign(this.heaven, { rests: y < top - 16, bare: true, rim: 0.92, paler: 0, lift: (this.trueTop ?? TrueTop) - top, morning: t > 0.2 && t < 1.4, moonlit: t >= 1.4 });
       if (this.heaven.clouds.mountain) this.heaven.clouds.mountain.top = 610 + this.heaven.lift;
     }
     return h;
@@ -212,9 +217,45 @@ export class WayUp extends Peak {
     Object.assign(all, this.air, { turf: keyed(Turfs, this.y), inCloud: 1 - this.out, cloudTop: -4000, cloudLit: lit, ...this.seen_(all), disc: this.discs ? all.disc : 0 });
   }
 
+  hides(lo, hi, eye) {
+    const { top, y } = this, foot = this.own.foot;
+    const far = Math.hypot(...[0, 1, 2].map((c) => Math.max(lo[c] - eye[c], 0, eye[c] - hi[c])));
+    if (y > top) return hi[1] < top - 75 || (this.small && far > Far);
+    if (y > foot + 55 && y < top - 14) return far > 75;
+    if (this.small && y < foot && !this.own.clear) return far > Dim;
+    if (this.small && far > Far) return true;
+    return y < foot && lo[1] > foot + 75 && far > 40;
+  }
+
   seen_(all) {
     const made = this.heaven?.shows && this.heaven.clouds.targets?.toned;
     return made ? { cloudSeen: made.pictures[0], cloudScreen: [this.gl.canvas.width, this.gl.canvas.height, 1] } : { cloudSeen: all.looks, cloudScreen: [1, 1, 0] };
+  }
+
+  get dayIs() {
+    const { top, clear } = Days[this.day % Days.length];
+    return clear ? 'the harbour lies in sun' : top < 325 ? 'the cloud lies low' : top > 360 ? 'the cloud lies high' : 'the cloud as it mostly lies';
+  }
+
+  under_([, y]) {
+    return y > 76 && y < 216 ? 'moss' : 'tuff';
+  }
+
+  meets(life, [, y], clock) {
+    const him = life?.all.find((v) => v.n === LoadedOne);
+    if (!him) return;
+    if (y < 200 || y > 330) this.metOn = null;
+    if (y > 226 && y < 292 && !this.metOn) this.metOn = clock;
+    const { way } = this.said, line = [];
+    if (this.metOn && !him.way) {
+      for (let k = 0; k < way.length; k += 3) if (way[k + 1] < 300 && way[k + 1] > 160) {
+        const n = Math.min(way.length - 6, k), dx = way[n + 3] - way[n], dz = way[n + 5] - way[n + 2], far = Math.hypot(dx, dz) || 1;
+        line.unshift([way[k] + (dz / far) * 0.45, way[k + 1] + 0.05, way[k + 2] - (dx / far) * 0.45]);
+      }
+      const along = [0];
+      for (let i = 1; i < line.length; i++) along.push(along[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][2] - line[i - 1][2]));
+      Object.assign(him, { way: line, along, long: along.at(-1), pace: 0.95, act: 'carrying a basket', once: clock, behind: 0, circle: -99, last: undefined });
+    } else if (!this.metOn && him.way) Object.assign(him, { way: undefined, once: undefined, last: undefined, beat: undefined });
   }
 
   shifts(from, kind) {

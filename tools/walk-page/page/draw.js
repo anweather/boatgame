@@ -85,7 +85,7 @@ export class Drawn {
     this.town = town;
     this.own = [];
     const painted = [...f.looks, [0.42, 0.075, 0.03, 0.45, 0, 0], [0.7, 0.42, 0.12, 0.4, 0, 0], [0.01, 0.01, 0.01, 0.6, 0, 0]], Wide = f.paint ? 5 : 3, each = Wide * 4, data = new Float32Array(painted.length * each);
-    painted.forEach((l, i) => data.set([l[0], l[1], l[2], l[3], l[4], l[5], 0, 0, ...(f.nightly?.[i] ?? l.slice(0, 3)), f.aloft && f.lookNames[i] === 'kit.cliffbare' ? 2 : /^(rock|stone)/.test(f.lookNames[i] ?? '') || (f.aloft && Masonry.test(f.lookNames[i] ?? '')) || (f.grains && new RegExp(`^(${f.grains})$`).test(f.lookNames[i] ?? '')) ? 1 : 0], i * each));
+    painted.forEach((l, i) => data.set([l[0], l[1], l[2], l[3], l[4], l[5], 0, 0, ...(f.nightly?.[i] ?? l.slice(0, 3)), f.aloft && f.lookNames[i] === 'kit.cliffbare' ? 2 : (f.peak?.way ? /^(rock|stone)|drystone|rubble|cliff(bare|deep)|slate|travertine|ashstone|pumice/ : /^(rock|stone)/).test(f.lookNames[i] ?? '') || (f.aloft && Masonry.test(f.lookNames[i] ?? '')) || (f.grains && new RegExp(`^(${f.grains})$`).test(f.lookNames[i] ?? '')) ? 1 : 0], i * each));
     for (const { look, painting, much = 0 } of f.paint?.looks ?? []) {
       const { x, y, wide, deep, mean } = f.paint.paintings[painting], own = painted[look];
       data.set([x / f.paint.wide, y / f.paint.deep, wide / f.paint.wide, deep / f.paint.deep, ...mean.map((m, c) => own[c] / Math.max(m, 1e-4)), much], look * each + 12);
@@ -131,7 +131,10 @@ export class Drawn {
     this.crown = f.aloft ? new Crown(gl, town, this.small) : null;
     this.holed(town, kept);
     this.peak = f.peak ? new (f.peak.way ? WayUp : Peak)(gl, town, this.small) : null;
-    if (f.peak?.way) this.peak.heaven = this.heaven;
+    if (f.peak?.way) {
+      this.peak.heaven = this.heaven;
+      if (this.small) this.tight = 0.4;
+    }
     this.heat = f.heat ? new Heat(gl, f.heat) : null;
     this.snails = f.snails ? new Snails(gl, town, f.snails, this.small) : null;
     this.motes = f.motes ? new Motes(gl, f.motes) : null;
@@ -731,7 +734,7 @@ export class Drawn {
     all.seen = cam.seen;
     const veiled = under || (!!flight && this.peak.inCloud > 0.72);
     if (!veiled) this.stood(all, cam.seen, eye, h, 0);
-    if (!veiled) this.gorge?.draw(all, eye, cam.seen, this.counted, this.tight, this.sunk);
+    if (!veiled) this.gorge?.draw(all, eye, cam.seen, this.counted, this.tight, this.sunk, this.peak);
     if (flight && this.mountain) Object.assign(all, Clear);
     if (!veiled) this.mountain?.others(all, eye, cam.seen, h, this.counted, cam, t, shared);
     if (!veiled) this.crown?.hangs(all, cam.seen, eye, clock, shared, this.counted);
@@ -881,7 +884,7 @@ export class Drawn {
     for (const w of this.town.wide) {
       const far = away(w, eye);
       w.far = w.made?.[2] && (rough || w.off || !w.cells.every((c) => c.made?.[1] || c.made?.[0]));
-      if (w.far && w.hi[1] > (this.sunk ?? -1e9) && far < (rough ? 170 : 1e9) && within(seen, w.lo, w.hi)) list.push([far, w.made[2]]);
+      if (w.far && w.hi[1] > (this.sunk ?? -1e9) && far < (rough ? 170 : 1e9) && within(seen, w.lo, w.hi) && !this.peak?.hides?.(w.lo, w.hi, eye)) list.push([far, w.made[2]]);
     }
     if (rough) {
       list.sort((a, b) => a[0] - b[0]);
@@ -894,7 +897,7 @@ export class Drawn {
         if (m) list.push([0, { ...m, from: m.from.map((v, i) => v + from[i]) }]);
         continue;
       }
-      if (c.hi[1] < (this.sunk ?? -1e9) || !within(seen, c.lo, c.hi)) continue;
+      if (c.hi[1] < (this.sunk ?? -1e9) || !within(seen, c.lo, c.hi) || this.peak?.hides?.(c.lo, c.hi, eye)) continue;
       const far = away(c, eye);
       if (c.hour || c.moves ? false : c.wide.far) continue;
       const m = c.made?.[Math.max(least, c.near ? 0 : 1)] ?? c.made?.[1] ?? c.made?.[0];

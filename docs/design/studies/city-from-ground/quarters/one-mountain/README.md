@@ -24,12 +24,14 @@ Heights are pressed together, as on the way up: the page's cloud lies at about 3
 ## How it is drawn
 
 `page/mountain.js`: one piece is walked in, the others are drawn into the same picture by their own drawers, moved by how far their zeros lie apart. The cloud's belt, the rain and the great
-clouds are asked once, in the world's metres. Under the cloud the upper pieces are neither built nor drawn; over it, what lies more than 42 m below its top is not.
+clouds are asked once, in the world's metres. The light cloud of the hanging side (`page/peak.js`) stands from the first picture, and stays on a phone; the game's great ones begin to compile only
+when all three pieces are there, and take over when they have wholly come. Under the cloud the upper pieces are neither built nor drawn; over it, what lies more than 42 m below its top is not.
 
 ```sh
 node tools/walk-page/make.mjs --build --only the-way-up,peak-hanging,peak-crown
 node tools/mountain-page/make.mjs                      # the page, in tools/mountain-page/out; --publish "what changed"
 node --test tools/walk-page/mountain.test.mjs          # the seams, walked by the page's body
+node --test tools/walk-page/edges.test.mjs             # off every way in eight directions with the key held: nobody is left under the boards (50 s)
 node tools/mountain-page/walk.mjs                      # the same in a real browser, by keys
 node tools/mountain-page/leap.mjs <folder>             # from the Lip to the raft, a picture at each stage
 node tools/walk-page/see-mountain.mjs <folder> "town:hanging:~140,30,10:~120,50,110:0.5" --clouds --out tools/mountain-page/out
@@ -46,7 +48,8 @@ An address ending in `#the-way-up#hanging`, `#bench`, `#lip`, `#ladder`, `#crown
 ## What is not good yet
 
 - How fast it runs on a real card, and how soon it opens there, is not measured here: this machine has no graphics card.
-- The great clouds are the first that were ready; the faster ones are joined by brief 357.
+- When the great clouds take over from the light ones the sky changes in one step, some time after one has begun to walk.
 - The crown's pinnacles are a yellower, smoother stone than the wall under them.
+- Night over the whole town cost twice the day on the owner's card; the light cloud is marched more thinly at night, but whether that was it is not measured.
 - People are drawn only in the piece one is in.
 - On the wing the sea lies deeper than the way up says; the cloud hides the change.
