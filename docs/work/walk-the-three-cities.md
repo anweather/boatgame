@@ -135,9 +135,10 @@ Back in the bell, hold the jump and you are heaved up.
 | `-sleeping-hill` (on with the city in the cave: `-not sleeping-hill` leaves that city alone in the sea) | three table mountains, the greatest over the city in the cave; its cloth two to three hours before a hard wind | `-sleeping-hill beach` |
 | `-spire-isles` | islands of needles in three sizes; the great one is the mountain the city above the clouds stands on | `-spire-start great`, `middle` or `small` |
 | `-stem-isles` | a wood in the air on one pillar, two a world; one sails in under it | `-stem-start` |
+| `-cut-isles` | a red table split from top to sea by a bent street of water, two a world; the wind runs along it | by sail, 28 to 58 km from home |
 
 **One kind a game for now.** Each kind keeps clear of the ordinary islands and the cities by its own rule. No rule yet keeps two of the new kinds out of each other's sight.
-Their pages: [the sleeping hill](../design/studies/sleeping-hill/README.md), [spires](../design/studies/an-island-of-spires/README.md), [on a stem](../design/studies/an-island-on-a-stem/README.md).
+Their pages: [the sleeping hill](../design/studies/sleeping-hill/README.md), [spires](../design/studies/an-island-of-spires/README.md), [on a stem](../design/studies/an-island-on-a-stem/README.md), [cut in two](../design/studies/an-island-cut-in-two/README.md).
 
 **Haze that lies low** is on for everybody (`-not low-haze` for the old one). It adds a third to the shader forms of a build; `build.mjs --no-low-haze` leaves them out.
 
@@ -146,7 +147,8 @@ Their pages: [the sleeping hill](../design/studies/sleeping-hill/README.md), [sp
 | What | Why |
 |---|---|
 | `feature/whoever-is-there-decides` | Ready, but it is about friends and not the cities, and clashes in twelve files |
-| The island cut in two, the lamps on the way up's stair, how one hears of the cities, the island of pools, birds and trees true to size | They come with the next READY |
+| How one hears of the cities, the island of pools, birds and trees true to size, every cliff in flows | Not ready yet, or their curator asked for another round |
+| What the PC found in Unity: the city 42 km farther north, grain for nine stuffs, the mountain's coarse shade, lamps too weak by night | On the PC's own branch, `pc/three-cities-walk` |
 
 ---
 

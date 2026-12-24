@@ -37,6 +37,7 @@ public static class SameWorld
         new("evening-door-rock", "the Evening Door"),
         new("spire-isles", "the islands of spires"),
         new("stem-isles", "the islands on a stem"),
+        new("cut-isles", "the islands cut in two"),
         new("raft-made", "the raft as a home"),
         new("ship-made", "the ship as a home"),
         new("ship-on-the-slip", "the ship growing on the slip"),
