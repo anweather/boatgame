@@ -19,7 +19,7 @@ static const float GlowBreathLeast = 0.2, GlowNarrowAbove = 1.6, GlowSoftLit = 0
 static const float GlowUnderTill = 0.4, GlowSidesKept = 0.10, GlowTallKept = 0.6, GlowTallAround = 0.35, GlowBurns = 0.7, GlowEdge = 1.6, GlowEdgeThin = 12.0;
 static const float GlowTallNear = 7000.0, GlowTallFar = 15000.0, GlowTallFrom = 3400.0, GlowTallTo = 6000.0, GlowKeptUnderDeck = 1.0, GlowStripShare = 1.0;
 static const float GlowStripRise = 1.6, GlowStormDark = 0.5, GlowClears = 0.75, GlowSheetShare = 0.45, GlowMeltsLater = 0.75, GlowMeltsFrom = 25000.0;
-static const float GlowMeltsTo = 58000.0;
+static const float GlowMeltsTo = 58000.0, GlowEdgeBurns = 1.1;
 static const float GlowShadowSoft = 1.8, GlowShadowLow = 1.0, GlowShadowKm = 0.55, GlowTowardLater = 2.2, GlowHighTill = 3.2, GlowHighToward = 1.6, GlowHighSoft = 1.3;
 
 float GlowLeaves()
@@ -28,12 +28,15 @@ float GlowLeaves()
     return pow(left, 6.0);
 }
 
-float3 GlowComesIn(float3 before, float3 glow)
+float2 GlowShares() { return _Afterglow.x * _Afterglow.x * float2(1.0, -1.0); }
+
+float3 GlowComesIn(float3 before, float3 glow, float2 share)
 {
-    float share = _Afterglow.x * _Afterglow.x;
-    before *= pow(1.0 + 2.0 * max(before.r, max(before.g, before.b)), -share);
-    return exp(lerp(log(max(before, 1e-5)), log(max(glow, 1e-5)), share));
+    before *= pow(1.0 + 2.0 * max(before.r, max(before.g, before.b)), share.y);
+    return exp(lerp(log(max(before, 1e-5)), log(max(glow, 1e-5)), share.x));
 }
+
+float3 GlowComesIn(float3 before, float3 glow) { return GlowComesIn(before, glow, GlowShares()); }
 
 float GlowToward(float3 d, float3 sun)
 {
@@ -69,7 +72,7 @@ float GlowHighIn(float height)
 
 struct GlowOnRay
 {
-    float toward, lobe, breath, veiled, dimmed, lasts;
+    float toward, lobe, breath, veiled, dimmed, lasts, burns;
     float3 body;
 };
 
@@ -82,6 +85,7 @@ GlowOnRay GlowOnRayOf(float3 d, float3 sun)
     g.veiled = 0.13 * min(_Afterglow.y, 5.0);
     g.dimmed = exp2(-0.10 * _Afterglow.y);
     g.lasts = GlowLasts();
+    g.burns = GlowEdgeBurns * g.lasts;
     g.body = lerp(GlowPlum, GlowViolet, 0.6 * (1.0 - g.toward));
     return g;
 }

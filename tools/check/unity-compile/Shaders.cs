@@ -24,6 +24,7 @@ static unsafe class Shaders
         public string[] defines { get; set; }
         public string[] options { get; set; }
         public string older { get; set; }
+        public bool again { get; set; }
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -224,9 +225,10 @@ static unsafe class Shaders
         var expanded = Run(asked.text, new[] { asked.file }.Concat(shape).Concat(asked.defines.SelectMany(d => new[] { "-D", d })).Concat(new[] { "-P", "-Fi", "expanded.hlsl" }), true);
         if (!expanded.fine) return (ErrorsIn(expanded.said, false), 0.0);
         string key = Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(made + "\0" + string.Join("\0", shape) + "\0" + asked.older + "\0" + expanded.made)));
+        string file = Path.Combine(kept, key + ".txt");
+        if (asked.again) { Compiled.TryRemove(key, out var _); File.Delete(file); }
         return Compiled.GetOrAdd(key, _ => new Lazy<(string[], double)>(() =>
         {
-            string file = Path.Combine(kept, key + ".txt");
             if (File.Exists(file)) { File.SetLastWriteTimeUtc(file, DateTime.UtcNow); string[] kept = File.ReadAllLines(file); return (kept.Skip(1).ToArray(), double.Parse(kept[0], System.Globalization.CultureInfo.InvariantCulture)); }
             Interlocked.Increment(ref compiledHere);
             var clock = Stopwatch.StartNew();

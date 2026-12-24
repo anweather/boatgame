@@ -27,21 +27,21 @@ float ClearAhead(float3 o, float3 d, float3 camera, float t, float4 landReach, f
     {
         float4 from = t + AheadStride * (row * 4.0 + float4(0.0, 1.0, 2.0, 3.0));
         Places p = AlongFour(o, d, camera, from), q = AlongFour(o, d, camera, from + AheadStride);
-        float4 leans = (0.5 * (p.y + q.y) - _CloudBase) / (_CloudTop - _CloudBase) * 2500.0;
-        float4x4 need = FLAT_ROWS(_CloudNeeds, sampler_CloudNeeds, (0.5 * (p.x + q.x) - _CloudWindDir.x * leans + _CloudWind.x + _CloudBy.x) * _CloudNeedsLook.x,
-            (0.5 * (p.z + q.z) - _CloudWindDir.y * leans + _CloudWind.z + _CloudBy.z) * _CloudNeedsLook.x, 0);
+        float4 leans = (0.5 * (p.y + q.y) - _CloudBase) / CloudsDeep;
+        float4x4 need = FLAT_ROWS(_CloudNeeds, sampler_CloudNeeds, (0.5 * (p.x + q.x) - Leant.x * leans + Blown.x) * _CloudNeedsLook.x,
+            (0.5 * (p.z + q.z) - Leant.y * leans + Blown.y) * _CloudNeedsLook.x, 0);
         needAir[row] = FIRST_OF(need);
         needHigh[row] = SECOND_OF(need);
     }
     float4 roofed = t + AheadStride * float4(1.5, 4.5, 7.5, 10.5);
     float4x4 roofs = FLAT_ROWS(_CloudCeilings, sampler_CloudCeilings, (camera.x + d.x * roofed - _CloudRegionRect.x) * _CloudRegionRect.z, (camera.z + d.z * roofed - _CloudRegionRect.y) * _CloudRegionRect.z, 0);
-    float clear = 0.0, range = _CloudTop - _CloudBase;
+    float clear = 0.0, range = CloudsDeep;
     float3 near = RoundOf(round[0], eyeAbove), far = RoundOf(round[1], eyeAbove);
     [loop] for (int ahead = 0; ahead < Ahead; ahead++)
     {
         float3x4 at = float3x4(ByStep(ahead), ByStep(ahead - 4), ByStep(ahead - 8));
         float4 roof = Of(roofs, abs(ahead - float4(1.0, 4.0, 7.0, 10.0)) < 1.5 ? 1.0 : 0.0);
-        float2 need = float2(dot(needAir[0], at[0]) + dot(needAir[1], at[1]) + dot(needAir[2], at[2]), dot(needHigh[0], at[0]) + dot(needHigh[1], at[1]) + dot(needHigh[2], at[2]));
+        float2 need = float2(Of(needAir[0], at[0]) + Of(needAir[1], at[1]) + Of(needAir[2], at[2]), Of(needHigh[0], at[0]) + Of(needHigh[1], at[1]) + Of(needHigh[2], at[2]));
         float damp = min(min(roof.a + DampMargin, 1.0) + DampMargin, 1.0), from = AlongRay(o, d, camera, t + AheadStride * ahead).y, to = AlongRay(o, d, camera, t + AheadStride * (ahead + 1.0)).y;
         float low = min(from, to), high = max(from, to), top = -1.0;
         [loop] for (int end = 0; end < 2; end++)
@@ -49,7 +49,7 @@ float ClearAhead(float3 o, float3 d, float3 camera, float t, float4 landReach, f
             RoundIs(end == 0 ? near : far);
             top = max(top, HighestTop(need, damp));
         }
-        bool sheet = high >= SheetFrom && low <= SheetTo, known = _CloudRegionRect.w > 0.5 && !LandCloudNear(AlongRay(o, d, camera, t + AheadStride * (ahead + 0.5)).xz, landReach) && !sheet;
+        bool sheet = high >= SheetFrom && low <= SheetTo, known = MapKnown && !LandCloudNear(AlongRay(o, d, camera, t + AheadStride * (ahead + 0.5)).xz, landReach) && !sheet;
         bool overAll = known && (low > roof.r || low > roof.b);
         bool between = known && roof.g > 0.5 && _CloudNeedsLook.x > 0.0 && low > _CloudBase + (top + TopMargin) * range;
         if (!(overAll || between)) break;
@@ -97,13 +97,13 @@ SpotsLit SpotsOf(LightOnRay r, SunwardOnRay w, float showsCast, Stretch s, OnRay
         spot.stormyWide = a.maps.wide.b;
         PlacesToward(a, w, spot.p, spot.farHeap);
         DensityTowardSun(s, a);
-        spot.sunAtIt = SunAt(spot.p.y, r.sun);
+        spot.sunAtIt = SunThroughAir(AtmoGround + spot.p.y * 0.001, r.sun.y) * (spot.p.y < 4000.0 ? r.sunLow : _SunColor);
         [branch] if (one && max(spot.cast, Of(o.castHere, ByStep((int)which.y))) > 0.0)
         {
-            float2 rolled = spot.p.xz + _CloudWind.xz + _CloudBy.xz, bends = CastRollBends(rolled), aside = normalize(r.sun.xz + 1e-5) * GreyEdgeStep;
+            float2 rolled = spot.p.xz + Blown, bends = CastRollBends(rolled);
             float whole = s.whole - CastGathers * (1.0 - s.cast);
             rolls = CastRolled(rolled, bends, GreyRound);
-            edge = CastEdgeOf(CastTorn(Of(s.q, at).xz + aside, Of(o.castBends, at), whole), edge);
+            edge = CastEdgeOf(CastTorn(Of(s.q, at).xz + r.aside, Of(o.castBends, at), whole), edge);
         }
         spot.castRolls = rolls;
         spot.castEdge = edge;
@@ -127,6 +127,7 @@ SpotsLit SpotsOf(LightOnRay r, SunwardOnRay w, float showsCast, Stretch s, OnRay
 
 float4 CloudsTogether(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, float deckSeen, float breaks)
 {
+    StandingStill();
     CloudSeenAt = CloudSeenNowhere;
     if (UnderTheHorizon(d)) return float4(0, 0, 0, 1);
     float3 camera = _WorldSpaceCameraPos, o = float3(0.0, Earth + camera.y, 0.0);
@@ -183,7 +184,7 @@ float4 CloudsTogether(float3 d, float3 sun, float2 pixel, float jitter, float3 b
         within += 4.0;
         t = reached;
         going = melted ? 3 : beside > 0.5 ? 2 : 0;
-        float4 tr = m.dens > 0.001 && s.t < stop ? exp(-m.dens * _CloudDensity * ds) : 1.0, before = g.transmit * float4(1.0, tr.x, tr.x * tr.y, tr.x * tr.y * tr.z), share = before * (1.0 - tr);
+        float4 tr = m.dens > 0.001 && s.t < stop ? exp(m.dens * r.thins * ds) : 1.0, before = g.transmit * float4(1.0, tr.x, tr.x * tr.y, tr.x * tr.y * tr.z), share = before * (1.0 - tr);
         float through = before.w * tr.w, all = share.x + share.y + share.z + share.w;
         float4 gone = float4(0.0, share.x, share.x + share.y, share.x + share.y + share.z);
         bool4 shows = share > 0.0, late = shows && gone < SecondLitAt * all;
@@ -234,6 +235,7 @@ float4 RainTogether(float3 d, float jitter, float3 air)
     float2 slant = fall.xz / -fall.y;
     float3 sun = normalize(_SunDirection);
     float mu = dot(d, sun);
+    float3 blown = fall * _RainFall.w;
     float3 greyHaze = DeckGrey(_HorizonColor);
     RainLit lit = RainLitOf(mu, sun);
     [loop] for (int turn = 0; turn < RainTurns; turn++)
@@ -251,10 +253,10 @@ float4 RainTogether(float3 d, float jitter, float3 air)
         {
             float4 along = ds * (turn * RainAbreast + row * 4.0 + float4(0.0, 1.0, 2.0, 3.0) + jitter), x = camera.x + d.x * along, y = camera.y + d.y * along, z = camera.z + d.z * along;
             float4 leads = RainLeads * saturate(y / _CloudBase), ownX = x - _CloudWindDir.x * leads, ownZ = z - _CloudWindDir.y * leads;
-            Flats frays = StrayFour(ownX + _CloudWind.x + _CloudBy.x, ownZ + _CloudWind.z + _CloudBy.z, RainFraysWide);
+            Flats frays = StrayFour(ownX + Blown.x, ownZ + Blown.y, RainFraysWide);
             float4 strayX = ownX + frays.x * RainFrays, strayZ = ownZ + frays.y * RainFrays;
-            Flats rags = StrayFour(strayX + _CloudWind.x + _CloudBy.x, strayZ + _CloudWind.z + _CloudBy.z, RainRaggedWide);
-            float4 landX = strayX + rags.x * RainRagged, landZ = strayZ + rags.y * RainRagged, backX = x - fall.x * _RainFall.w, backY = y - fall.y * _RainFall.w, backZ = z - fall.z * _RainFall.w;
+            Flats rags = StrayFour(strayX + Blown.x, strayZ + Blown.y, RainRaggedWide);
+            float4 landX = strayX + rags.x * RainRagged, landZ = strayZ + rags.y * RainRagged, backX = x - blown.x, backY = y - blown.y, backZ = z - blown.z;
             float4x4 above = RegionFour(landX, landZ, 0.0);
             float4 storming = THIRD_OF(above);
             landsX[row] = landX;
@@ -264,7 +266,7 @@ float4 RainTogether(float3 d, float jitter, float3 air)
             decks[row] = FOURTH_OF(above);
             sheets[row] = SheetsFour(landX, landZ);
             streaks[row] = DetailFour((backX + slant.x * backY) / 1200.0, backY / 3000.0, (backZ + slant.y * backY) / 1200.0, 0.0);
-            strands[row] = smoothstep(0.32, 0.68, ShapeFour((landX + _CloudWind.x + _CloudBy.x) / RainStrandsWide, y / RainStrandsLong, (landZ + _CloudWind.z + _CloudBy.z) / RainStrandsWide, 0.0));
+            strands[row] = smoothstep(0.32, 0.68, ShapeFour((landX + Blown.x) / RainStrandsWide, y / RainStrandsLong, (landZ + Blown.y) / RainStrandsWide, 0.0));
             wide[row] = THIRD_OF(RegionFour(landX, landZ, 2.0));
             stormy = max(stormy, max(max(storming.x, storming.y), max(storming.z, storming.w)));
         }

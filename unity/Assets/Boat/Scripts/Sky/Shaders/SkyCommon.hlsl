@@ -1008,7 +1008,7 @@ static const int FarBandSunSamples = 1;
 
 float StormShadeBelow(float y)
 {
-    return 1.0 - smoothstep(_CloudBase + 2000.0, _CloudBase + 6000.0, y);
+    return 1.0 - smoothstep(2000.0, 6000.0, y - _CloudBase);
 }
 
 float RaysShown(float3 sun)
@@ -1039,16 +1039,17 @@ float RimComesIn()
     return smoothstep(0.0, RimWholeFrom, _CloudRim.x);
 }
 
-float HeapSunlit(float od, float body, float kept, float gilded)
+float HeapSunlit(float od, float glows, float kept, float gilded)
 {
-    return max(exp(-od), lerp(0.65, FluffFloor, saturate(_CloudFluff)) * exp(-0.22 * od) * body * kept * gilded);
+    return max(exp(-od), exp(-0.22 * od) * glows * kept * gilded);
 }
 
 struct LightOnRay
 {
-    float3 d, sun, from, behind, underGlow, seaBurn, bounce, shadeFloor;
+    float3 d, sun, from, behind, underGlow, seaBurn, bounce, shadeFloor, seaShade, ambientRise, melted, sunLow;
     float stands, mu, front, phase, body, rim, rimLobe, breaks, least, rimKept, rimDeep, noon, lowFluff, lowSea, highSea, lifted, folded, tower, forward, lowSun, ambientLow, ambientMurk, sunMurk, glowBase, castLight,
-        ambientLum, scattered, against, eyeAbove;
+        ambientLum, scattered, against, eyeAbove, sea, shut, glowEdge, seeps, modelled, thins;
+    float2 glowShare, aside;
     GoldOnRay gold;
     GlowOnRay glow;
     FarHeapOnRay farHeap;
@@ -1091,17 +1092,29 @@ LightOnRay LightOnRayOf(float3 d, float3 sun, float3 behind, float breaks)
     r.folded = smoothstep(0.1, 0.4, r.stands);
     r.tower = TowerSun(r.stands);
     r.forward = SeaForwardGlow * pow(toward, SeaGlowFocus);
-    r.seaBurn = SeaBurnTint * (_CloudLight * SeaBurn * lerp(1.0, CottonBurnKept, fluff) * pow(toward, SeaBurnFocus));
+    r.seaBurn = SeaBurnTint * (_CloudLight * SeaBurn * lerp(1.0, CottonBurnKept, fluff) * pow(toward, SeaBurnFocus) * r.lowSea);
     r.bounce = float3(1.0, 0.8, 0.6) * (_CloudLight * SeaBounce);
     r.shadeFloor = _AmbientTop * (FluffShadeFloor * fluff);
     r.lowSun = HeapsLow * LowSunHere(sun);
+    r.melted = min(behind, FarHeapMeltHeld);
+    r.sea = saturate(_CloudSea);
+    r.sunLow = _SunColor * SunDimAt(0.0);
+    r.shut = 1.0 - breaks;
+    r.glowShare = GlowShares();
+    r.seeps = 0.4 * r.body;
+    r.modelled = modelled;
+    r.thins = -_CloudDensity;
+    r.aside = normalize(sun.xz + 1e-5) * GreyEdgeStep;
+    r.glowEdge = _Afterglow.x * _Afterglow.z;
+    r.seaShade = _AmbientTop * SeaShadeFloor;
+    r.ambientRise = _AmbientTop - _AmbientBottom;
     r.ambientLow = lerp(0.5, 1.0, _SunDim);
     r.ambientMurk = 1.0 - MurkSkyLight * _StormMurk;
     r.sunMurk = _CloudLight * (1.0 - MurkSun * _StormMurk);
     r.glowBase = lerp(0.65, FluffFloor, fluff) * r.body;
     r.castLight = _CloudLight * max(r.phase, 0.8) * CastBurn / max(_SunDim, 0.5);
     r.ambientLum = dot(_AmbientTop, Luminance709);
-    r.scattered = SilverScattered(r.mu);
+    r.scattered = SilverScattered(r.mu) * _CloudLight;
     r.against = AgainstALowSun();
     r.eyeAbove = EyeAboveClouds();
     r.gold = GoldOnRayOf(r.front);
@@ -1136,17 +1149,17 @@ void CloudLit(LightOnRay r, inout CloudSpot s)
     od *= 1.0 + FluffLowShade * lowFluff * smoothstep(0.15, 1.0, od);
     float kept = 1.0 - r.rimKept * (1.0 - storm);
     ONLY_WHILE(rim > 0.0) od *= 1.0 + r.rimDeep * (1.0 - storm);
-    float sunlit = HeapSunlit(od, body, kept, 1.0) * phase;
-    float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od) * 0.4;
+    float sunlit = HeapSunlit(od, r.glowBase, kept, 1.0) * phase;
+    float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od);
     float shadeLocal = local;
     float3 seaFloor = 0.0, seaBurn = 0.0;
-    ONLY_WHILE(_CloudSea > 0.0) shadeLocal = lerp(local, saturate((p.y - _CloudBase) / SeaValleyHeight), saturate(_CloudSea) * (1.0 - storm));
-    float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(shadeLocal * 1.2)) * lerp(1.0, (FluffHollow + (1.0 - FluffHollow) * saturate(shadeLocal * 1.5))
+    ONLY_WHILE(_CloudSea > 0.0) shadeLocal = lerp(local, saturate((p.y - _CloudBase) / SeaValleyHeight), r.sea * (1.0 - storm));
+    float3 ambient = (_AmbientBottom + r.ambientRise * saturate(shadeLocal * 1.2)) * lerp(1.0, (FluffHollow + (1.0 - FluffHollow) * saturate(shadeLocal * 1.5))
         * lerp(GatherBaseDark, 1.0, saturate(shadeLocal * 2.5)), saturate(_CloudFluff) * (1.0 - storm)) * lerp(1.0, 0.3, storm * StormShadeBelow(p.y))
         * (0.45 + 0.55 * exp(-lerp(0.04, 0.1, saturate(_CloudFluff)) * od)) * (p.y < 4000.0 ? r.ambientLow : 1.0) * r.ambientMurk;
-    float modelled = max(saturate(_CloudSea), saturate(_CloudFluff));
-    [branch] if (modelled > 0.0) ambient *= lerp(1.0, SeaValleyDark + (1.0 - SeaValleyDark) * saturate(shadeLocal * SeaValleyRise), modelled * (1.0 - storm));
-    [branch] if (modelled > 0.0)
+    float modelled = r.modelled;
+    ONLY_WHILE(modelled > 0.0) ambient *= lerp(1.0, SeaValleyDark + (1.0 - SeaValleyDark) * saturate(shadeLocal * SeaValleyRise), modelled * (1.0 - storm));
+    ONLY_WHILE(modelled > 0.0)
     {
         float lowSea = r.lowSea * (1.0 - storm);
         ambient *= lerp(1.0, SeaShadeLowSun, lowSea * (1.0 - saturate(shadeLocal * SeaValleyRise)));
@@ -1154,8 +1167,8 @@ void CloudLit(LightOnRay r, inout CloudSpot s)
         sunlit = max(max(exp(-od), SeaSoftLit * exp(-SeaSoftFalls * od)), r.glowBase * exp(-0.22 * od) * kept) * phase
             + r.forward * exp(-SeaGlowFalls * od) * lowSea;
         float skyward = saturate(shadeLocal * SeaValleyRise);
-        seaBurn = r.seaBurn * (dot(sunAtIt, Luminance709) * exp(-SeaBurnFalls * od) * smoothstep(SeaBurnFrom, SeaBurnTo, t) * lowSea);
-        seaFloor = (_AmbientTop * lerp(SeaShadeLowSun * SeaHollowDark, SeaShadeLowSun * SeaSkyCool, skyward) * SeaShadeFloor + sunAtIt * r.bounce
+        seaBurn = r.seaBurn * (dot(sunAtIt, Luminance709) * exp(-SeaBurnFalls * od) * smoothstep(SeaBurnFrom, SeaBurnTo, t) * (1.0 - storm));
+        seaFloor = (r.seaShade * lerp(SeaShadeLowSun * SeaHollowDark, SeaShadeLowSun * SeaSkyCool, skyward) + sunAtIt * r.bounce
             * exp(-SeaBounceFalls * od)) * lowSea;
     }
     float3 sunHere = sunAtIt;
@@ -1164,10 +1177,10 @@ void CloudLit(LightOnRay r, inout CloudSpot s)
     float skyKept = 1.0, lowLift = 1.0 - front * gold;
     ONLY_WHILE(gold > 0.0)
     {
-        skyKept = lerp(1.0, r.gold.sky, gold);
+        skyKept = 1.0 + r.gold.sky * gold;
         sunHere = Golden(sunHere, gold, r.gold);
         ambient *= skyKept;
-        sunlit = lerp(sunlit, lerp(HeapSunlit(od, body, kept, lerp(1.0, _CloudGold.y, gold)), GoldInFront(castOd), front) * phase, smoothstep(0.0, GoldTakesOver, gold));
+        sunlit = lerp(sunlit, lerp(HeapSunlit(od, r.glowBase, kept, 1.0 + r.gold.gilds * gold), GoldInFront(castOd), front) * phase, smoothstep(0.0, GoldTakesOver, gold));
     }
     [branch] if (_CloudFluff > 0.0)
     {
@@ -1177,10 +1190,10 @@ void CloudLit(LightOnRay r, inout CloudSpot s)
     }
     float rimHere = 0.0;
     ONLY_WHILE(rim > 0.0) { rimHere = r.rimLobe * exp(-_CloudRim.w * od) * (1.0 - storm) * (1.0 - floorHere); sunlit += rimHere; }
-    float3 l = sunHere * r.sunMurk * (sunlit + seep * body * skyKept)
-        * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y) * (1.0 - breaks)) + ambient + flash
+    float3 l = sunHere * r.sunMurk * (sunlit + seep * r.seeps * skyKept)
+        * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y) * r.shut) + ambient + flash
         + r.underGlow * exp(-BreakGlowThrough * od) * saturate(1.0 - local * 3.0);
-    [branch] if (modelled > 0.0) l += seaFloor * saturate(1.0 - dot(l, Luminance709) / max(dot(seaFloor, Luminance709) * 2.0, 1e-4));
+    ONLY_WHILE(modelled > 0.0) l += seaFloor * saturate(1.0 - dot(l, Luminance709) / max(dot(seaFloor, Luminance709) * 2.0, 1e-4));
     ONLY_WHILE(gold > 0.0) l = GoldHeld(l, gold, r.gold);
     l += seaBurn;
     ONLY_WHILE(_CloudSea > 0.0)
@@ -1221,13 +1234,13 @@ void CloudLit(LightOnRay r, inout CloudSpot s)
     ONLY_WHILE(_Afterglow.x > 0.0)
     {
         glowing = GlowOnCloud(r.glow, p, t, shaded, highIn, storm, SeaOfCloudSeen()) + flash;
-        l = GlowComesIn(l, glowing);
+        l = GlowComesIn(l, glowing, r.glowShare);
     }
-    ONLY_WHILE(_Afterglow.x > 0.0 && _CloudFluff > 0.0 && !SeaOfCloudSeen()) l += BurningEdge(r.glow, p, t, castOd) * (1.0 - storm);
+    ONLY_WHILE(_Afterglow.x > 0.0 && _CloudFluff > 0.0 && !SeaOfCloudSeen()) l += BurningEdge(r.glow, r.glowEdge, p, t, castOd) * (1.0 - storm);
     ONLY_WHILE(Silver > 0.0)
     {
-        float3 moonlight = sunAtIt * _CloudLight * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y));
-        l = lerp(l, SilverCloud(r.scattered, shaded, silverIn, dens, moonlight), Silver);
+        float3 moonlight = sunAtIt * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y));
+        l = lerp(l, SilverCloud(r.scattered, r.ambientLum, shaded, silverIn, dens, moonlight), Silver);
     }
     [branch] if (_CloudFluff > 0.0) l *= 1.0 + r.lowSun * HeapsSplit() * (1.0 - storm) * lowLift;
     [branch] if (_CloudFluff > 0.0) l = lerp(l, TowerHeld(l), TowerShare(p.y, storm, r.tower) * (1.0 - cast));
@@ -1235,8 +1248,8 @@ void CloudLit(LightOnRay r, inout CloudSpot s)
     [branch] if (farHeap)
     {
         l = FarHeapLight(sunAtIt, r.farHeap, farLit);
-        ONLY_WHILE(_Afterglow.x > 0.0) l = GlowComesIn(l, glowing);
-        l = t > FarHeapMelted ? min(r.behind, FarHeapMeltHeld) : l;
+        ONLY_WHILE(_Afterglow.x > 0.0) l = GlowComesIn(l, glowing, r.glowShare);
+        l = t > FarHeapMelted ? r.melted : l;
         rimHere = 0.0;
     }
     s.seen = l;

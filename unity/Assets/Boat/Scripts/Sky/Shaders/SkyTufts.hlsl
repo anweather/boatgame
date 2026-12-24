@@ -69,7 +69,7 @@ float TuftAmount(float3 q)
 float TuftWholeAt(float3 q, float up, float amount, out float thick)
 {
     float2 flat = q.xz - _CloudWind.xz - _CloudBy.xz, way = _CirrusGrid.zw;
-    return TuftField(float2(dot(flat, way) + _CirrusGrid.x, dot(flat, float2(-way.y, way.x)) + _CirrusGrid.y), up, amount, thick);
+    return TuftField(float2(dot(flat, way) + _CirrusGrid.x, flat.y * way.x - flat.x * way.y + _CirrusGrid.y), up, amount, thick);
 }
 
 float TuftTornOf(float v, float thick, float torn, float frayed)

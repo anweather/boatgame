@@ -46,7 +46,7 @@ float3 FarHeapWay(float3 d, float3 sun, float mu, out float reach, out float acr
 
 struct FarHeapOnRay
 {
-    float3 dark, middle, gilt;
+    float3 dark, middle, brightens, gilds;
     float4 opens;
 };
 
@@ -57,15 +57,19 @@ FarHeapOnRay FarHeapOnRayOf(float mu)
     float3 fringe = lerp(lerp(FringeFar, FringeRound, smoothstep(0.75, 0.87, mu)), FringeBySun, smoothstep(0.93, 0.98, mu));
     h.dark = lerp(lerp(BodyRound, BodyBySun, smoothstep(0.85, 0.99, mu)), BodyAcross, across);
     h.middle = lerp(min(fringe, lerp(FringeDeep, FringeGlow, bySun)), LitAcross * float3(0.36, 0.31, 0.33), across);
-    h.gilt = lerp(fringe, LitAcross, across);
+    h.brightens = h.middle - h.dark;
+    h.gilds = lerp(fringe, LitAcross, across) - h.middle;
     h.opens = lerp(FarHeapOpens, FarHeapOpensAcross, across);
+    h.opens.yw -= h.opens.xz;
     return h;
 }
 
 float3 FarHeapLight(float3 c, FarHeapOnRay h, float lit)
 {
     float most = max(c.r, max(c.g, c.b));
-    float3 seen = lit < h.opens.y ? lerp(h.dark, h.middle, smoothstep(h.opens.x, h.opens.y, lit)) : lerp(h.middle, h.gilt, smoothstep(h.opens.z, h.opens.w, lit));
+    bool dark = lit < h.opens.x + h.opens.y;
+    float rise = saturate(dark ? (lit - h.opens.x) / h.opens.y : (lit - h.opens.z) / h.opens.w), share = rise * rise * (3.0 - 2.0 * rise);
+    float3 seen = dark ? h.dark + h.brightens * share : h.middle + h.gilds * share;
     return seen * most / (most + FarHeapSunHalf);
 }
 

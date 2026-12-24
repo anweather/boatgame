@@ -22,15 +22,16 @@ float GoldInFront(float od)
 
 struct GoldOnRay
 {
-    float sky, rich, sun, shoulder, span;
+    float sky, gilds, rich, sun, shoulder, span;
 };
 
 GoldOnRay GoldOnRayOf(float front)
 {
     GoldOnRay g;
-    g.sky = lerp(_CloudGold.y, FrontSkyKept, front);
+    g.sky = lerp(_CloudGold.y, FrontSkyKept, front) - 1.0;
+    g.gilds = _CloudGold.y - 1.0;
     g.rich = _CloudGold.w * lerp(1.0, FrontRich, front);
-    g.sun = lerp(_CloudGold.z, FrontSun, front);
+    g.sun = lerp(_CloudGold.z, FrontSun, front) - 1.0;
     g.shoulder = lerp(GoldShoulder, FrontShoulder, front);
     g.span = lerp(GoldShoulderSpan, FrontSpan, front);
     return g;
@@ -39,7 +40,7 @@ GoldOnRay GoldOnRayOf(float front)
 float3 Golden(float3 c, float gold, GoldOnRay g)
 {
     float most = max(c.r, max(c.g, c.b));
-    return lerp(c, GoldLight * most, g.rich * gold) * lerp(1.0, g.sun, gold);
+    return lerp(c, GoldLight * most, g.rich * gold) * (1.0 + g.sun * gold);
 }
 
 float3 GoldHeld(float3 c, float gold, GoldOnRay g)

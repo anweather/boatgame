@@ -53,7 +53,7 @@ HeapForm HeapFormed(HeapMaps m)
         heap = 1.0 - pow(saturate(1.0 - heap), widen);
         foot = 1.0 - pow(saturate(1.0 - foot), widen);
     }
-    float low = lerp((0.03 + 0.06 * m.cells.g) * (0.55 + 0.45 * m.small), lerp(0.16, GatherTall * (1.0 - SplitLower * m.split) * (0.6 + 0.4 * m.heapCells.g), gather), type)
+    float low = lerp((0.03 + 0.06 * m.cells.g) * (0.55 + 0.45 * m.small), lerp(0.16, GatherTall * SplitLowered * (0.6 + 0.4 * m.heapCells.g), gather), type)
         * lerp(1.0, 0.015 + 0.985 * lerp(pow(heap, 1.35), 1.0 - pow(saturate(1.0 - heap), CottonDome), gather), type);
     [branch] if (towering > 0.0) low = min(low * (1.0 + max(m.mountain, -0.3) * towering * type), 0.95);
     float tower = smoothstep(0.0, 0.8, m.towers) * 0.6 * (0.5 + 0.5 * m.heads);

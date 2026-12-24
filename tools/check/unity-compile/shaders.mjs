@@ -260,6 +260,10 @@ export function slowestOf(times, most = 10) {
   return [...times].sort((a, b) => b.seconds - a.seconds || a.what.localeCompare(b.what)).slice(0, most).map((t) => `${t.seconds.toFixed(1).padStart(7)} s  ${t.what}`);
 }
 
+export function toTimeAlone(machine, answers) {
+  return machine.older ? answers.flatMap(([, errors, seconds], at) => (!errors.length && seconds > slowest && seconds < givenUp ? [at] : [])) : [];
+}
+
 export async function compileShaders({ unity, root, data, cache, packages, version, files, only = null, most, log = () => {} }) {
   const compiler = partOf(data, { win32: 'dxcompiler.dll', darwin: 'libdxcompiler.dylib' }[process.platform] ?? 'libdxcompiler.so');
   if (!compiler) throw new Error(`no shader compiler of Microsoft's under ${data}`);
@@ -299,17 +303,22 @@ export async function compileShaders({ unity, root, data, cache, packages, versi
   if (waiting.length) {
     const host = opened('Shaders', data, cache, [compiler, list, slashed(unity), folder, hashOf(readFileSync(path.join(import.meta.dirname, 'Shaders.cs')), version), older ? slashed(older.dll) : '', String(givenUp), ...(older?.wine ? [older.wine, older.host, older.prefix] : [])]);
     waiting.sort((a, b) => b.weight - a.weight);
-    await Promise.all(waiting.map(async ({ file, machine, program, mine, key, kept }) => {
-      const source = textOf(program, file, mine[0].dynamic, mine[0].declared);
-      const answers = await Promise.all(mine.map(async (v, i) => {
-        const call = `${key} ${i}`, given = [...machine.defines, `UNITY_VERSION=${unityNumber[0] * 10000 + unityNumber[1] * 100 + unityNumber[2]}`, ...wordsOnlyHere.map((w) => `${w}=${w}_named`), ...v.defines];
-        const a = await host.ask(call, JSON.stringify({ call, file, text: source, entry: v.entry, profile: v.profile, defines: given, options: [...asUnity, ...machine.options], older: machine.older ? olderModel(v.profile, v.target) : null }));
-        counted.compiled = Math.max(counted.compiled, a.compiled);
-        heard(file, machine, v, a.errors, a.seconds);
-        return [i, a.errors, a.seconds];
-      }));
-      writeFileSync(kept, JSON.stringify(answers));
-    }));
+    const heardOf = [];
+    const ask = async ({ file, machine, program, mine, key }, i, again) => {
+      const v = mine[i], call = `${key} ${i}${again ? ' again' : ''}`, given = [...machine.defines, `UNITY_VERSION=${unityNumber[0] * 10000 + unityNumber[1] * 100 + unityNumber[2]}`, ...wordsOnlyHere.map((w) => `${w}=${w}_named`), ...v.defines];
+      const a = await host.ask(call, JSON.stringify({ call, file, text: textOf(program, file, mine[0].dynamic, mine[0].declared), entry: v.entry, profile: v.profile, defines: given, options: [...asUnity, ...machine.options], older: machine.older ? olderModel(v.profile, v.target) : null, again }));
+      counted.compiled = Math.max(counted.compiled, a.compiled);
+      return [i, a.errors, a.seconds];
+    };
+    await Promise.all(waiting.map(async (w) => heardOf.push([w, await Promise.all(w.mine.map((_, i) => ask(w, i, false)))])));
+    for (const [w, answers] of heardOf) {
+      for (const at of toTimeAlone(w.machine, answers)) {
+        log(`${path.basename(w.file)}, ${w.mine[at].pass}: ${answers[at][2]} s beside others, timed again alone`);
+        answers[at] = await ask(w, answers[at][0], true);
+      }
+      answers.forEach(([i, errors, seconds]) => heard(w.file, w.machine, w.mine[i], errors, seconds));
+      writeFileSync(w.kept, JSON.stringify(answers));
+    }
     await host.close();
   }
   return { faults, counted };

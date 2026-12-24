@@ -1,7 +1,8 @@
 // Four places asked of the clouds' maps and noises side by side (#1647, for HeapsTogether.hlsl and CloudsTogether.hlsl), written for Unity's older shader compiler, whose time grows faster than
 // the square of what is written: where to read is worked out for the four in one sum (a float4 holds a number of each), only the read itself is written four times, and what is made of the
 // answers stands once, in a loop that takes one place's numbers out by a mask of its turn (Of) and puts its own back (Put, where there was a nought; Change, where there was a number). Nothing is an array: an array asked by a loop's number is slow memory
-// on a card, and is what that compiler chokes on.
+// on a card. And what stands still in a loop is worked out before it (StandingStill, LightOnRayOf): that compiler carries such a sum up to the loop's top past one branch at a time and reads the
+// whole shader again at each, which was three quarters of its ten minutes; a storm's loop makes a number its own by StormsOne, always 1.
 #ifndef BOAT_READS_TOGETHER
 #define BOAT_READS_TOGETHER
 
@@ -32,15 +33,15 @@ float4 ByStep(int k) { return float4(k == 0, k == 1, k == 2, k == 3); }
 
 float2x4 ByEight(int j) { return float2x4(j == 0, j == 1, j == 2, j == 3, j == 4, j == 5, j == 6, j == 7); }
 
-float Of(float4 four, float4 at) { return dot(four, at); }
+float Of(float4 four, float4 at) { return four.x * at.x + four.y * at.y + four.z * at.z + four.w * at.w; }
 
-float2 Of(Flats four, float4 at) { return float2(dot(four.x, at), dot(four.y, at)); }
+float2 Of(Flats four, float4 at) { return float2(Of(four.x, at), Of(four.y, at)); }
 
-float3 Of(Places four, float4 at) { return float3(dot(four.x, at), dot(four.y, at), dot(four.z, at)); }
+float3 Of(Places four, float4 at) { return float3(Of(four.x, at), Of(four.y, at), Of(four.z, at)); }
 
-float4 Of(float4x4 four, float4 at) { return mul(at, four); }
+float4 Of(float4x4 four, float4 at) { return four[0] * at.x + four[1] * at.y + four[2] * at.z + four[3] * at.w; }
 
-float Of(float2x4 eight, float2x4 at) { return dot(eight[0], at[0]) + dot(eight[1], at[1]); }
+float Of(float2x4 eight, float2x4 at) { return Of(eight[0], at[0]) + Of(eight[1], at[1]); }
 
 void Put(inout float4 four, float one, float4 at) { four += one * at; }
 
@@ -171,12 +172,28 @@ float4 LumpFour(Places q, float shift, float4 stepDoubled, float size, float4 sh
 
 float4 WornLodFour(float4 stepDoubled, float size) { return max(stepDoubled + (log2(32.0 / size) - FluffErodeSharp), 0.0); }
 
+static float2 Blown = 0.0, Leant = 0.0;
+static float CloudsDeep = 1.0, Sunk = 0.0;
+static int StormsHere = 0;
+static bool StormsThere = false, MapKnown = false;
+
+void StandingStill()
+{
+    Blown = _CloudWind.xz + _CloudBy.xz;
+    Leant = _CloudWindDir * 2500.0;
+    CloudsDeep = _CloudTop - _CloudBase;
+    Sunk = _CloudWind.y * 0.3;
+    StormsHere = (int)_StormAfarWay.w;
+    StormsThere = _StormAfarWay.w > 0.0;
+    MapKnown = _CloudRegionRect.w > 0.5;
+}
+
 Places PlainFour(Places p, out float4 layer, out Flats column)
 {
-    layer = (p.y - _CloudBase) / (_CloudTop - _CloudBase);
-    float4 leanX = _CloudWindDir.x * layer * 2500.0, leanZ = _CloudWindDir.y * layer * 2500.0;
+    layer = (p.y - _CloudBase) / CloudsDeep;
+    float4 leanX = Leant.x * layer, leanZ = Leant.y * layer;
     column = FlatsOf(p.x - leanX, p.z - leanZ);
-    return PlacesOf(p.x + _CloudWind.x + _CloudBy.x - leanX, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - leanZ);
+    return PlacesOf(p.x + Blown.x - leanX, p.y - Sunk, p.z + Blown.y - leanZ);
 }
 
 float4x4 WanderFour(Places q)
@@ -197,11 +214,11 @@ Flats CastBendsFour(Places q)
     return FlatsOf(ShapeFour(q.x / 12000.0, 0.21, q.z / 12000.0, 0.0), ShapeFour(q.x / 12000.0, 0.71, q.z / 12000.0, 0.0));
 }
 
-float4 CastTornFour(Places q, Flats bends, float whole)
+float4 CastTornFour(Places q, Flats bends, float tearsAt)
 {
     float4 x = q.x + (bends.x - 0.3) * 2400.0, z = q.z + (bends.y - 0.3) * 2400.0;
     float4 tear = ShapeFour(x / 24000.0, 0.47, z / 24000.0, 0.0) * 0.6 + ShapeFour(x / 10000.0, 0.63, z / 10000.0, 0.0) * 0.4;
-    return (CastTearAt + whole * 0.4 - tear) / CastTearSpan;
+    return (tearsAt - tear) / CastTearSpan;
 }
 
 Places AlongFour(float3 o, float3 d, float3 camera, float4 t)
@@ -219,9 +236,8 @@ struct StormReads
 StormReads StormReadFour(Places p, float2 middle, float slice, float4 pixel)
 {
     StormReads r;
-    float4 x = p.x - middle.x, z = p.z - middle.y, withX = p.x + _CloudWind.x + _CloudBy.x, withZ = p.z + _CloudWind.z + _CloudBy.z;
-    float shift = slice * AfarHeads;
-    r.heads = FlatsOf(HeadsFour(x + shift, p.y + shift, z + shift, AfarHeads, pixel), HeadsFour(z, x, p.y, AfarHeadsFine, pixel));
+    float4 x = p.x - middle.x, z = p.z - middle.y, withX = p.x + Blown.x, withZ = p.z + Blown.y;
+    r.heads = FlatsOf(HeadsFour(x + slice * AfarHeads, p.y + slice * AfarHeads, z + slice * AfarHeads, AfarHeads, pixel), HeadsFour(z, x, p.y, AfarHeadsFine, pixel));
     r.rag = ShapeFour(withX / BaseRagsWide, withZ / BaseRagsWide, 0.37, 0.0);
     r.rolled = ShapeFour(withX / 4200.0, p.y * 2.0 / 4200.0, withZ / 4200.0, 0.0) - 0.5;
     r.shelves = HeadsFour(x + 700.0, p.y + 700.0, z + 700.0, 2300.0, pixel);

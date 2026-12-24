@@ -8,7 +8,7 @@
 static const float BodyFinest = 420.0, BodyFinestHigh = 170.0, BodyFinestTill = 14000.0, BodySoft = 70.0, BodySoftAway = 0.012, BodyThick = 2.4, BodyLightThick = 0.2;
 static const float BodyComesByFar = 9.0, BodyComesByAge = 7.0;
 static const float BaseHangs = 520.0, BaseRags = 420.0, BaseRagsWide = 5200.0, BaseSoftHigh = 130.0;
-static const float ShelfOut = 1.17, ShelfWide = 0.3, ShelfLow = 420.0, ShelfThick = 330.0, ShelfLayers = 210.0, ShelfRolls = 260.0, ShelfHeads = 420.0;
+static const float ShelfOut = 1.17, ShelfLow = 420.0, ShelfLayers = 210.0, ShelfRolls = 260.0, ShelfHeads = 420.0;
 static const float ScrapsHigh = 420.0, ScrapsWide = 2600.0, ScrapsThick = 0.3, ScrapsFrom = 0.5, UnderBaseThick = 0.12;
 static const float StormyMost = 0.88, StormyLeast = 0.36, StormyLow = 250.0, StormyTill = 1900.0, StormFlashThick = 5.0;
 
@@ -43,7 +43,7 @@ float ShelfAt(AfarStorm s, float2 off, float y, float rolls)
     float out_ = length(off), ahead = dot(off, s.way) / max(out_, 1.0), part = (out_ / s.radius - ShelfOut) / ShelfWide;
     float middle = _CloudBase + ShelfLow - 160.0 * part + ShelfRolls * rolls;
     float layers = 0.5 + 0.5 * cos((y - middle) / ShelfLayers * 6.283);
-    float skin = length(float2(part * ShelfWide * s.radius * 0.45, y - middle)) - ShelfThick * smoothstep(0.05, 0.6, ahead) * s.rains;
+    float skin = length(float2(part * s.shelfWide, y - middle)) - s.shelfThick * smoothstep(0.05, 0.6, ahead);
     return skin + 60.0 * layers * smoothstep(0.0, 1.0, part + 0.6) + 2000.0 * (1.0 - smoothstep(0.0, 0.3, ahead) * s.shelf);
 }
 
@@ -64,7 +64,7 @@ StormHere StormBodyAt(float3 p, float dist)
         float marched = StormMarchedShare(k), grown = _StormAfar[k].w, shown = dist < 0.0 ? grown : exp(-BodyComesByFar * (1.0 - marched) - BodyComesByAge * (1.0 - grown));
         if (marched <= 0.0 || grown <= 0.0) continue;
         AfarStorm s = AfarStormOf(k);
-        s.pixel = dist < 0.0 ? 90.0 : max(dist * 0.004, 15.0);
+        s = AfarSeenBy(s, dist < 0.0 ? 90.0 : max(dist * 0.004, 15.0));
         float3 q = float3(off.x, p.y, off.y);
         float body = AfarBody(s, q), lumpy = AfarLumpy(s, p.y), loose = 1e6, base = 0.0;
         float2 with_ = p.xz + _CloudWind.xz + _CloudBy.xz;

@@ -12,7 +12,7 @@ import { installedEditors, partOf, wantedOfEditor } from './unity-compile/editor
 import { metaFaults } from './unity-compile/metas.mjs';
 import { askedDefines, errorsIn, gathered } from './unity-compile/scripts.mjs';
 import { fromZip, olderCompiler, wineAndBuilder } from './unity-compile/older.mjs';
-import { choicesOf, errorOf, namedKeywords, olderModel, pipelineKeywords, pragmasOf, programsOf, rowsOf, setsOf, slowestOf, variantsOf } from './unity-compile/shaders.mjs';
+import { choicesOf, errorOf, namedKeywords, olderModel, pipelineKeywords, pragmasOf, programsOf, rowsOf, setsOf, slowestOf, toTimeAlone, variantsOf } from './unity-compile/shaders.mjs';
 
 function folder(files, use) {
   const at = mkdtempSync(path.join(tmpdir(), 'unity-compile-'));
@@ -238,4 +238,10 @@ test("Unity's older compiler is asked on Windows, and on Linux where Wine and it
   assert.deepEqual(wineAndBuilder(() => true), { wine: '/usr/lib/wine/wine64', builder: '/usr/bin/x86_64-w64-mingw32-gcc' });
   assert.equal(olderModel('ps_6_0', 35), 'ps_4_0');
   assert.equal(olderModel('cs_6_0', 50), 'cs_5_0');
+});
+
+test('only a form the older compiler took over a minute for beside others is timed again alone', () => {
+  const answers = [[0, [], 12], [1, [], 61], [2, ['a fault'], 80], [3, [], 600]];
+  assert.deepEqual(toTimeAlone({ older: true }, answers), [1]);
+  assert.deepEqual(toTimeAlone({}, answers), []);
 });

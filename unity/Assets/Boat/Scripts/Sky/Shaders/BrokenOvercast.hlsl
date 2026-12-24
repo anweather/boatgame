@@ -5,7 +5,7 @@
 #define BOAT_BROKEN_OVERCAST
 
 static const float CastFrom = 0.2, CastFull = 0.27, CastWhole = 0.5, CastMip = 5.0, CastLowest = 60.0, CastSag = 260.0, CastDeep = 1000.0, CastTearAt = 0.41;
-static const float CastTearSpan = 0.3, CastOpens = 0.5, CastClosesFrom = 9000.0, CastClosesTo = 40000.0, CastRagged = 1.3, CastDense = 0.8, CastThins = 0.16;
+static const float CastTearSpan = 0.3, CastClosesFrom = 9000.0, CastClosesTo = 40000.0, CastRagged = 1.3, CastDense = 0.8, CastThins = 0.16;
 static const float CastBurnFrom = 6000.0, CastBurnTo = 20000.0, CastBurnFar = 0.1, CastBurn = 1.5, CastRollDeep = 0.96, CastGrain = 0.25, CastMeltsFrom = 18000.0;
 static const float CastMeltsTo = 80000.0, CastFrays = 900.0;
 static const float3 CastStrip = float3(1.27, 1.16, 1.05), CastThrough = float3(1.2, 1.05, 0.88);
@@ -15,16 +15,16 @@ static const float LandCapFrom = 0.12, LandCapGone = 0.3;
 static const float CastWall = 1.2, CastWedge = 3.5, CastBurnLeast = 0.5, CastRough = 1.6;
 static float CastHere = 0.0, CastWay = 0.0, CastOver = 0.0;
 static const float CastRoundFrom = 0.12, CastRoundFull = 0.24, GreyBent = 0.3, GreyRollDeep = 0.8;
-static const float GreyEdgeStep = 900.0, GreyEdgeSoft = 0.5, GreyEdgeUnlit = 0.06, GreyThinAsThick = 7.0, GreyOpensKept = 0.15, GreyEdgeBurns = 0.45, GreyFraysFrom = -0.5, GreyFraysTo = 2.2;
+static const float GreyEdgeStep = 900.0, GreyEdgeSoft = 0.5, GreyEdgeUnlit = 0.06, GreyThinAsThick = 7.0, GreyEdgeBurns = 0.45, GreyFraysFrom = -0.5, GreyFraysTo = 2.2;
 static float3 CastSpot = 0.0;
 static const float3 GreyDark = float3(0.42, 0.48, 0.58), GreyPale = float3(2.6, 2.8, 3.1);
 
-float CastShareOf(float2 xz, float4 broad, float4 round, float above, out float whole)
+float CastShareOf(float kept, float4 broad, float4 round, float above, out float whole)
 {
     RoundIs(RoundOf(round, above));
     whole = smoothstep(CastFull, CastWhole, broad.a);
     return saturate(_CloudFluff) * smoothstep(CastFrom, CastFull, broad.a) * smoothstep(CastRoundFrom, CastRoundFull, round.a)
-        * StormKept(xz) * (1.0 - smoothstep(0.02, 0.1, max(round.b, round.g)));
+        * kept * (1.0 - smoothstep(0.02, 0.1, max(round.b, round.g)));
 }
 
 float CastShare(float2 xz, out float whole)
@@ -32,7 +32,7 @@ float CastShare(float2 xz, out float whole)
     whole = 0.0;
     RoundIs(0.0);
     if (_CloudFluff <= 0.0) return 0.0;
-    return CastShareOf(xz, RegionAt(xz, CastMip), RegionAt(xz, RoundMip), EyeAboveClouds(), whole);
+    return CastShareOf(StormKept(xz), RegionAt(xz, CastMip), RegionAt(xz, RoundMip), EyeAboveClouds(), whole);
 }
 
 float CastNoise(float2 xz, float slice)
@@ -45,11 +45,13 @@ float2 CastBends(float2 xz)
     return float2(CastNoise(xz / 12000.0, 0.21), CastNoise(xz / 12000.0, 0.71));
 }
 
+float CastTearsAt(float whole) { return CastTearAt + whole * 0.4; }
+
 float CastTorn(float2 xz, float2 bends, float whole)
 {
     float2 bent = xz + (bends - 0.3) * 2400.0;
     float tear = CastNoise(bent / 24000.0, 0.47) * 0.6 + CastNoise(bent / 10000.0, 0.63) * 0.4;
-    return (CastTearAt + whole * 0.4 - tear) / CastTearSpan;
+    return (CastTearsAt(whole) - tear) / CastTearSpan;
 }
 
 float CastCover(float2 xz, float whole, out float way)
@@ -102,7 +104,7 @@ float3 CastShade(float rolls, float od, float edgeLit)
 float CastClosed(float cover, float dist)
 {
     cover += dist > 0.0 ? 2.0 * smoothstep(CastClosesFrom, CastClosesTo, dist) : 0.0;
-    return cover - CastOpens * lerp(1.0, GreyOpensKept, GreyRound) * (1.0 - smoothstep(-0.2, 0.9, cover));
+    return cover - CastOpening * (1.0 - smoothstep(-0.2, 0.9, cover));
 }
 
 float CastWayOf(float way)
