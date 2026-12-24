@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public sealed partial class IslandPlantStand
@@ -136,8 +137,7 @@ public sealed partial class IslandPlantStand
         {
             var slot = SlotOf(k);
             foreach (var (block, held) in slot.stands)
-                if (block.of == laid)
-                    foreach (var h in held) Count -= h.places.Count;
+                if (block.of == laid) Count -= held.ConvertAll(h => h.places.Count).Sum();
             if (slot.stands.RemoveAll(b => b.block.of == laid) > 0) slot.stale = true;
         }
     }
@@ -173,10 +173,7 @@ public sealed partial class IslandPlantStand
         {
             foreach (var (block, held) in slot.stands)
                 if (block.near || block.wasNear) Level(slot, held, step);
-            bool upload = slot.stale, near = false;
-            foreach (var (block, held) in slot.stands)
-                if (block.near)
-                    foreach (var h in held) near |= h.shades && h.square.seen;
+            bool upload = slot.stale, near = Shades(slot);
             if (upload) Gather(slot);
             var shapes = meshes[slot.slot];
             Drawn(slot, Whole, shapes[0], near, upload);
@@ -184,6 +181,13 @@ public sealed partial class IslandPlantStand
             Drawn(slot, LowQuiet, shapes[1], false, upload);
             Drawn(slot, Far, shapes[2], false, upload);
         }
+    }
+
+    static bool Shades(SlotDrawn slot)
+    {
+        foreach (var (block, held) in slot.stands)
+            if (block.near && held.Exists(h => h.shades && h.square.seen)) return true;
+        return false;
     }
 
     static void Level(SlotDrawn slot, List<Held> held, float step)
