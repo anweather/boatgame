@@ -186,7 +186,7 @@ public sealed partial class SleepingHill
         if (inland <= 0f) return inland;
         var q = Straight(p);
         float u = inland / (halfWide * 0.86f) + 0.045f * Grain(p, 620f, 31) * Eased(0.05f, 0.2f, inland / halfWide);
-        float lies = q.x / halfLong * head, back = 1f + 0.075f * Eased(0.25f, 0.62f, lies) - 0.055f * Mathf.Exp(-(lies - 0.12f) * (lies - 0.12f) / 0.03f) - 0.13f * Eased(-0.2f, -0.75f, lies) + 0.025f * Grain(p, 900f, 32);
+        float lies = q.x / halfLong * head, back = 1f + 0.13f * Eased(0.2f, 0.5f, lies) - 0.085f * Mathf.Exp(-(lies - 0.12f) * (lies - 0.12f) / 0.03f) - 0.13f * Eased(-0.2f, -0.75f, lies) + 0.025f * Grain(p, 900f, 32);
         float h = peak * Profile(Mathf.Max(0f, u)) * back, foot = Eased(0.03f, 0.16f, u), top = Eased(0.6f, 0.9f, u);
         var way = q / Mathf.Max(Round(q), 0.3f);
         float ribs = Mathf.Abs(Grain(way.x / 640f + inland / 1500f, way.y / 640f - inland / 1900f, 33)), fine = Mathf.Abs(Grain(way.x / 210f - inland / 900f, way.y / 210f + inland / 800f, 34));
@@ -202,7 +202,8 @@ public sealed partial class SleepingHill
         float drift = 9f * Grain(p, 700f, 41) + 3f * Grain(p, 120f, 42), at = (h + drift) / Bed, bed = Mathf.Floor(at), t = at - bed;
         float hard = 0.35f + 0.65f * Seeded.Grain(seed * 31 + 43, (int)bed, 5), broken = Mathf.Clamp01(0.55f + 1.1f * Grain(p, 210f, 44));
         float face = Mathf.Lerp(0.72f, 0.88f, hard), lifted = t < face ? t * 0.52f : Mathf.Lerp(face * 0.52f, 1f, Eased(face, 1f, t));
-        return Mathf.Lerp(h, (bed + lifted) * Bed - drift, grows * hard * broken * 0.72f);
+        float stands = Mathf.Lerp(hard * broken * 0.72f, 0.85f, Eased(0.58f, 0.68f, h / peak) * Eased(-0.55f, -0.2f, Grain(p, 420f, 45)));
+        return Mathf.Lerp(h, (bed + lifted) * Bed - drift, grows * stands);
     }
 
     public float LakeOff(Vector2 p)

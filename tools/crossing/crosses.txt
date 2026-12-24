@@ -536,6 +536,7 @@ Look/SwayPlan.cs
 Look/TreeLevels.cs
 Look/ZoneFlora.cs
 MadeIslands/DoorFallWater.cs
+MadeIslands/HillCave.cs
 MadeIslands/HomeLaneFilled.cs
 MadeIslands/WildWoods.cs
 Materials/IslandPlantPalette.cs

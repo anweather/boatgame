@@ -10,9 +10,11 @@ public sealed partial class HillDrawn
 
     GroundOpening[] Openings => openings ??= hill.cape == null ? System.Array.Empty<GroundOpening>() : HillsHanded.OpeningsOf(hill).ToArray();
 
-    bool Opens(Vector2 p, float high) => Openings.Any(o => Mathf.Abs(p.x - o.at.x) < Laid(o) && Mathf.Abs(p.y - o.at.y) < Laid(o));
+    bool Opens(Vector2 p, float high) => Openings.Any(o => Mathf.Abs(p.x - Snapped(o.at).x) < Laid(o) && Mathf.Abs(p.y - Snapped(o.at).y) < Laid(o));
 
-    const float PatchGrid = 4f;
+    const float PatchGrid = 1.2f;
+
+    static Vector2 Snapped(Vector2 p) => new(Mathf.Round(p.x / PatchGrid) * PatchGrid, Mathf.Round(p.y / PatchGrid) * PatchGrid);
 
     static float Laid(GroundOpening o) => Mathf.Ceil(o.reach / PatchGrid) * PatchGrid;
 
@@ -21,14 +23,15 @@ public sealed partial class HillDrawn
         foreach (var o in Openings)
         {
             if ((flat - o.at).magnitude > 700f) continue;
+            var middle = Snapped(o.at);
             float half = Laid(o) + PatchGrid;
             int n = Mathf.RoundToInt(half * 2f / PatchGrid) + 1;
             var heights = new float[n * n];
-            for (int k = 0; k < heights.Length; k++) heights[k] = Drawn(o.at + new Vector2(k % n, k / n) * PatchGrid - Vector2.one * half, 1f);
-            var here = new GroundOpening { name = o.name, reach = Laid(o) - 0.01f, fine = o.fine, height = p => Drawn(p + o.at, 1f), air = p => o.air(p + new Vector3(o.at.x, 0f, o.at.y)) };
+            for (int k = 0; k < heights.Length; k++) heights[k] = Drawn(middle + new Vector2(k % n, k / n) * PatchGrid - Vector2.one * half, PatchGrid) - 0.03f;
+            var here = new GroundOpening { name = o.name, reach = Laid(o) - 0.01f, fine = o.fine, height = p => Drawn(p + middle, PatchGrid) - 0.03f, air = p => o.air(p + new Vector3(middle.x, 0f, middle.y)) };
             var patch = GroundPatch.Of(here, heights, n, PatchGrid, half);
             int first = vertices.Count / 8;
-            for (int k = 0; k < patch.verts.Length; k++) Vertex(patch.verts[k] + new Vector3(o.at.x, 0f, o.at.y), patch.normals[k], 0f, Ground);
+            for (int k = 0; k < patch.verts.Length; k++) Vertex(patch.verts[k] + new Vector3(middle.x, 0f, middle.y), patch.normals[k], 0f, Ground);
             foreach (int t in patch.tris) triangles.Add((uint)(first + t));
         }
     }

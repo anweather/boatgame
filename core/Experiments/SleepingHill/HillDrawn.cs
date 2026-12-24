@@ -165,7 +165,7 @@ public sealed partial class HillDrawn
                 if (U(2) > Woods(hill, p, h, hill.Slope(p, 7f)) * 0.95f) continue;
                 var plant = U(3) < 0.7f ? Plant.Dome : U(3) < 0.88f ? Plant.Broadleaf : Plant.Spreading;
                 float high = Mathf.Lerp(3.6f, 8.2f, U(4)) * (1f - 0.35f * h / hill.peak), tone = 0.62f + 0.4f * U(5);
-                Put(Shapes.Of(plant, plant == Plant.Spreading ? (U(6) < 0.6f ? 0 : 1) : 0, off < 40f ? 0 : off < 150f ? 1 : 2), new Vector3(p.x, h - 0.4f, p.y), high, U(7) * 6.283f, (plant == Plant.Broadleaf ? new Color(2.2f, 2.2f, 1.7f) : new Color(1.15f, 1.15f, 0.95f)) * tone);
+                Put(Shapes.Of(plant, plant == Plant.Spreading ? (U(6) < 0.6f ? 0 : 1) : 0, off < 40f ? 0 : off < 150f || plant == Plant.Broadleaf && off < 400f ? 1 : 2), new Vector3(p.x, h - 0.4f, p.y), high, U(7) * 6.283f, (plant == Plant.Broadleaf ? new Color(2.2f, 2.2f, 1.7f) : new Color(1.15f, 1.15f, 0.95f)) * tone);
             }
         int m = Mathf.CeilToInt(44f / Under);
         ei = Mathf.RoundToInt(flat.x / Under);
@@ -204,7 +204,7 @@ public sealed partial class HillDrawn
         Raw(Path.Combine(folder, "bed.f32"), Laid(cells));
         Raw(Path.Combine(folder, "ways.f32"), Laid(ways));
         string N(float v) => v.ToString("R", CultureInfo.InvariantCulture);
-        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {triangles.Count}, \"cells\": {Cells}, \"mips\": 5, \"bed\": {Bed}, \"top\": 700, \"corner\": [{N(-side * 0.5f)}, {N(-side * 0.5f)}], \"side\": {N(side)}, \"x\": {N(eye.x)}, \"z\": {N(eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)}, \"stone\": [0.3, 0.285, 0.25, 0.1], \"stoneDark\": [0.13, 0.125, 0.115, 1], \"fire\": [0, 3000, 0, {(hill.cape != null ? 1 : 0)}] }}\n");
+        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {triangles.Count}, \"cells\": {Cells}, \"mips\": 5, \"bed\": {Bed}, \"top\": 700, \"corner\": [{N(-side * 0.5f)}, {N(-side * 0.5f)}], \"side\": {N(side)}, \"x\": {N(eye.x)}, \"z\": {N(eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)}, \"stone\": [0.4, 0.385, 0.34, 0.06], \"stoneDark\": [0.13, 0.125, 0.115, 1], \"fire\": [0, 3000, 0, {(hill.cape != null ? 1 : 0)}] }}\n");
     }
 
     float Steepest(Vector2 p, float slope) => Mathf.Max(slope, 0.8f * Mathf.Max(Mathf.Max(hill.Slope(p + Vector2.right * 5f, 3f), hill.Slope(p - Vector2.right * 5f, 3f)), Mathf.Max(hill.Slope(p + Vector2.up * 5f, 3f), hill.Slope(p - Vector2.up * 5f, 3f))));

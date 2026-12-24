@@ -37,7 +37,7 @@ public static class SleepingHillStands
     {
         var way = (HillCape.Hall - hill.middle).normalized;
         for (float r = hill.reach; r > 0f; r -= 10f)
-            if (hill.Height(hill.middle + way * r) > 0.9f * hill.peak) return hill.middle + way * r;
+            if (hill.Height(hill.middle + way * r) > 0.88f * hill.peak && hill.Slope(hill.middle + way * r, 2f) < 0.4f) return hill.middle + way * r;
         return hill.middle;
     }
 }

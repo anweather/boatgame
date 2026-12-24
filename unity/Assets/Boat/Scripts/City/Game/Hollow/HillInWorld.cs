@@ -10,7 +10,7 @@ public sealed class HillInWorld : MonoBehaviour
     public const int Rows = 155;
     public const float WaitsFor = 240f, StandsFor = 0.6f;
 
-    public static HillInWorld Instance { get; private set; }
+    static HillInWorld Here => FindAnyObjectByType<HillInWorld>();
 
     public static bool On => CommandLine.Has(Flag);
 
@@ -44,8 +44,8 @@ public sealed class HillInWorld : MonoBehaviour
         if (!Stands) return;
         MenuRows.Place(Rows, true, add =>
         {
-            if (Instance == null || LandCrew.Mine == null) return;
-            void Row(string words, System.Func<SleepingHill, Vector2> where, float yaw) => add(words, () => Instance.StartCoroutine(Instance.Goes(where(hill), yaw)));
+            if (Here is not { } here || LandCrew.Mine == null) return;
+            void Row(string words, System.Func<SleepingHill, Vector2> where, float yaw) => add(words, () => here.StartCoroutine(here.Goes(where(hill), yaw)));
             Row("Go to the sleeping hill's beach", SleepingHillStands.Beach, SleepingHillStands.BeachYaw(hill));
             Row("Go to the sleeping hill's cove", _ => SleepingHillStands.Cove, SleepingHillStands.CoveYaw);
             Row("Go to the hole in the hill", _ => SleepingHillStands.Hole, SleepingHillStands.HoleYaw);
@@ -64,20 +64,13 @@ public sealed class HillInWorld : MonoBehaviour
 
     static void Loaded(Scene scene, LoadSceneMode mode)
     {
-        if (Instance != null || Islands.Instance == null) return;
+        if (Here != null || Islands.Instance == null) return;
         var go = new GameObject("The sleeping hill");
         SceneManager.MoveGameObjectToScene(go, scene);
         go.AddComponent<HillInWorld>();
     }
 
-    void Awake() => Instance = this;
-
-    void OnDestroy()
-    {
-        if (Instance != this) return;
-        Instance = null;
-        ShutIn.Now = false;
-    }
+    void OnDestroy() => ShutIn.Now = false;
 
     IEnumerator Start()
     {

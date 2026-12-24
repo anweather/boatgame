@@ -7,12 +7,12 @@ using System.Security.Cryptography;
 using NUnit.Framework;
 using UnityEngine;
 
-// The start kept short (#1708), on a jungle of world 1, 281 m in radius, with its cliffs broken and its woods planted: only the far rock is made with the island and the near rock after it stands; the rock and the woods are to the bit what they were before the making was made quicker (Rock, taken at 779fde2d6), whether worked out or read from the files kept of them, and a file that is cut short is as good as none; and what the making uses up (memory passed through, and in the long set its time beside a plain sum's) grows by less than a tenth. The time is a coarse guard: its median of seven has been seen from 14.6 to 15.6 and its slowest at 17, which the limit stands on; the memory and the counts are exact to a hundredth. What a whole start costs: `dotnet run --project core/Islands -c Release -- start-cost home`.
+// The start kept short (#1708), on a jungle of world 1, 281 m in radius, with its cliffs broken and its woods planted: only the far rock is made with the island and the near rock after it stands; the rock and the woods are to the bit what they were before the making was made quicker (Rock, taken with the cliffs' middle size in, #1661, which bites their edges on purpose), whether worked out or read from the files kept of them, and a file that is cut short is as good as none; and what the making uses up (memory passed through, and in the long set its time beside a plain sum's) grows by less than a tenth. The time is a coarse guard: its median of seven has been seen from 14.6 to 15.6 and its slowest at 17, which the limit stands on; the memory and the counts are exact to a hundredth. What a whole start costs: `dotnet run --project core/Islands -c Release -- start-cost home`.
 [NonParallelizable, Property("Alone", "turns the broken cliffs and the islands' own plants on for every island made while it runs, puts its own islands' world in place and counts all the memory the process asks for")]
 public class StartsQuicklyTests
 {
     const int Jungle = 537460720;
-    const string Rock = "a969f9e407625220";
+    const string Rock = "4a12b3a721895e1b";
     const double MegabytesThrough = 381, TimesThePlainSum = 16;
     const int BlocksFathomed = 3693, TilesHeld = 933;
 

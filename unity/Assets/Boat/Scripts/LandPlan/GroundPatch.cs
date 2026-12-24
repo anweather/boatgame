@@ -83,7 +83,7 @@ public sealed class GroundPatch
         readonly List<Color> colors;
         readonly List<float> air;
         readonly List<int> tris = new();
-        readonly Dictionary<(int, int), int> halves = new();
+        readonly Dictionary<(int, int), int> halves = new(), edges = new();
 
         public Cutting(GroundOpening opening, GroundPatch patch)
         {
@@ -120,15 +120,56 @@ public sealed class GroundPatch
                 Take(a, m, c, deep + 1);
                 return;
             }
-            if (small ? (most + least) * 0.5f > 0f : least > 0f)
+            if (least > 0f)
             {
                 patch.left++;
-                patch.opened += Vector3.Cross(verts[b] - verts[a], verts[c] - verts[a]).magnitude * 0.5f;
+                patch.opened += Area(a, b, c);
                 return;
             }
+            if (small && most > 0f)
+            {
+                patch.opened += Area(a, b, c);
+                int from = tris.Count;
+                Clip(a, b, c);
+                for (int k = from; k < tris.Count; k += 3) patch.opened -= Area(tris[k], tris[k + 1], tris[k + 2]);
+            }
+            else Keep(a, b, c);
+        }
+
+        float Area(int a, int b, int c) => Vector3.Cross(verts[b] - verts[a], verts[c] - verts[a]).magnitude * 0.5f;
+
+        void Keep(int a, int b, int c)
+        {
             tris.Add(a);
             tris.Add(b);
             tris.Add(c);
+        }
+
+        void Clip(int a, int b, int c)
+        {
+            while (air[a] > 0f || air[c] <= 0f && air[b] <= 0f) (a, b, c) = (b, c, a);
+            if (air[b] > 0f && air[c] > 0f) Keep(a, Edge(a, b), Edge(a, c));
+            else if (air[b] > 0f)
+            {
+                Keep(a, Edge(a, b), c);
+                Keep(Edge(a, b), Edge(c, b), c);
+            }
+            else
+            {
+                Keep(a, b, Edge(b, c));
+                Keep(a, Edge(b, c), Edge(a, c));
+            }
+        }
+
+        int Edge(int solid, int open)
+        {
+            if (edges.TryGetValue((solid, open), out int known)) return known;
+            float t = Mathf.Clamp01(-air[solid] / Mathf.Max(air[open] - air[solid], 1e-5f));
+            verts.Add(Vector3.Lerp(verts[solid], verts[open], t));
+            normals.Add(Vector3.Lerp(normals[solid], normals[open], t).normalized);
+            colors.Add(colors[solid]);
+            air.Add(0f);
+            return edges[(solid, open)] = verts.Count - 1;
         }
 
         public void Done() => (patch.verts, patch.normals, patch.colors, patch.tris) = (verts.ToArray(), normals.ToArray(), colors.ToArray(), tris.ToArray());
