@@ -75,7 +75,7 @@ public static class CityHamlets
                         {
                             var missing = KitBuildings.Settlement(plan.theme.id, SettlementRole.Landing, part.frontage, part.depth, seed);
                             if (missing == null) continue;
-                            Stand(blocks, ground, missing, at, facing);
+                            blocks.Stand(missing, at, Mathf.Max(ground(at), 0f), facing, ground);
                             said.landings++;
                             continue;
                         }
@@ -93,7 +93,7 @@ public static class CityHamlets
                     {
                         var recipe = BoneHamlet.Piece(plan.theme.id, part, seed);
                         if (recipe == null) continue;
-                        Stand(blocks, ground, recipe, at, facing);
+                        blocks.Stand(recipe, at, Mathf.Max(ground(at), 0f), facing, ground);
                         said.pieces++;
                         break;
                     }
@@ -152,14 +152,5 @@ public static class CityHamlets
             }
         }
         return false;
-    }
-
-    static void Stand(CityBlocks blocks, System.Func<Vector2, float> ground, KitRecipe recipe, Vector2 at, Vector2 front)
-    {
-        var side = new Vector2(front.y, -front.x);
-        var corner = at + side * (recipe.frontage * 0.5f) + front * (recipe.depth * 0.5f);
-        var c = new Vector3(corner.x, Mathf.Max(ground(at), 0f), corner.y);
-        blocks.kits.Add(new CityBlocks.Laid(recipe, c, Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
-        blocks.carried += CityBlocks.CarryDown(recipe, c, front, false, ground);
     }
 }

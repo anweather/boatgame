@@ -14,6 +14,10 @@
     <Compile Include="$(Game)World/EveningDoorPlace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/SplitMasts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/CityBlocks.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Look/CityMarketPlace.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Look/CityBlockSkin.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Look/KitOnGround.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Look/CityFronted.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/CityPaving.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Breakers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Seeded.cs" Link="Game/%(Filename)%(Extension)" />

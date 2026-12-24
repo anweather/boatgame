@@ -606,7 +606,7 @@ public class CityScene : MonoBehaviour
             at = sd.at;
         }
         if (best == float.MinValue) return new Vector3(float.NaN, 0f, 0f);
-        var p = CityBlocks.Placed(r, corner, front, mirrored, at.x, at.z);
+        var p = KitOnGround.Placed(r, corner, front, mirrored, at.x, at.z);
         return new Vector3(p.x, corner.y + best, p.y);
     }
 

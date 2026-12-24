@@ -1292,8 +1292,12 @@
     <GameModuleFile Include="$(Game)City/Game/TownGoodsTaken.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TownStruck.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/WordsLaid.cs"                               Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/CityBlockSkin.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityBlocks.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/CityFronted.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/CityMarketPlace.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityPaving.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/KitOnGround.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapFolkLaid.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapFolkMade.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapTownHours.cs"                           Module="city" />

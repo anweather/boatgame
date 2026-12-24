@@ -524,7 +524,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
 
 ## On the ground, fronted (C51)
 
-- **Every part carried down to the ground in its own stuff** (`CityBlocks.CarryDown`): a recipe's floor stays at most
+- **Every part carried down to the ground in its own stuff** (`KitOnGround.CarryDown`): a recipe's floor stays at most
   `KitFloorOverStreet` over the ground at its front, and each of its parts that stands on that floor (its bounds' foot
   within `OnTheGround`) is carried down to the lowest ground under it and `CarriedUnder` (0.3 m) into it: a bone as up
   to `CarriedCourses` stacked vertebrae (laid drums, `BoneForm.AlongY`), a doorway's opening as a vertebra sill, kelp,
@@ -1026,7 +1026,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   point facing the quay with its floor level, and on Rik that point lies on a slope of about one in one (the ground
   under its footprint from 12 to 32 m): its shingle floor, carried down, stood as one grey wall 20 m high on the cliff
   behind the quay. It is now laid where the ground under it falls least within the market's radius, clear of the plan's
-  buildings and the sea (`CityBlocks.MarketPlace`, kept at the plan's point where it falls no more than
+  buildings and the sea (`CityMarketPlace.MarketPlace`, kept at the plan's point where it falls no more than
   `MarketLevelEnough`, 1.5 m), its floor, square and the pieces round it with it (`marketAt`); `CITY laid` says how far
   and how much it falls. Rik: 26 m off the plan's point, falling 3.3 m (19.7 there). Mawas's falls 0.5 m at the plan's point and stays there.
 - **Two machines:** each lays the city from the same seed when its own view raises the island; the people need nothing
@@ -1273,7 +1273,7 @@ never to a landing's middle: Rik's Kame Rib turns on a 20 m landing between flig
 left the flight by its side, onto the floor outside the kerb (down) or into the gap beside the ramp, 5 m to the ground
 (up). A walk follows the way to within `WayReach` (0.5 m) of each point (`CityWalk.reach`): the city walker's 1.6 m is
 more than a head landing off the edge is deep (1.4 m), so it turned off the flight before its end. The landings are
-carried down to the ground under them (`TerraceFlights.CarryDown`, as `CityBlocks.CarryDown`), but a landing's support
+carried down to the ground under them (`TerraceFlights.CarryDown`, as `KitOnGround.CarryDown`), but a landing's support
 that would stand on or across a face (the ground under its foot, or within `FaceReach`, 1 m, of it, falling more than
 `FaceDrop`, 1.5 m: steeper than about 56 degrees) is left out: under Perinen's head landing, over a 65 degree face, they
 reached the ground (measured against the island's collider and the drawn mesh) but read as columns hanging in the air. Walked in play

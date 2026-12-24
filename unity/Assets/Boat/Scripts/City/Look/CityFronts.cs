@@ -49,7 +49,7 @@ public sealed class CityFronts
             var front = new Vector2(-fwd.x, -fwd.z);
             foreach (var d in k.recipe.doors)
             {
-                var door = CityBlocks.Placed(k.recipe, k.corner, front, k.mirrored, d.at.x, d.at.z);
+                var door = KitOnGround.Placed(k.recipe, k.corner, front, k.mirrored, d.at.x, d.at.z);
                 Put((door + front * (DoorWay * 0.5f), front, d.wide + DoorBeside * 2f, DoorWay));
                 doorWays.Add((door + front * (DoorWay * 0.5f), front, DoorHalf(k.recipe, d) * 2f + DoorBeside * 2f, DoorWay));
                 doorKeeps.Add((door + front * (DoorWay * 0.5f), front, DoorHalf(k.recipe, d) * 2f, DoorWay));
@@ -137,12 +137,12 @@ public sealed class CityFronts
         if (follow)
         {
             float l = recipe.frontage, z = recipe.depth * 0.5f;
-            float g0 = ground(CityBlocks.Placed(recipe, at, front, false, 0.2f, z)), g1 = ground(CityBlocks.Placed(recipe, at, front, false, l - 0.2f, z));
+            float g0 = ground(KitOnGround.Placed(recipe, at, front, false, 0.2f, z)), g1 = ground(KitOnGround.Placed(recipe, at, front, false, l - 0.2f, z));
             float fall = (g0 - g1) / Mathf.Max(0.5f, l - 0.4f), over = float.MinValue;
             for (int i = 0; i <= WallSamples; i++)
             {
                 float x = l * i / WallSamples;
-                over = Mathf.Max(over, ground(CityBlocks.Placed(recipe, at, front, false, x, z)) - (g0 - (x - 0.2f) * fall));
+                over = Mathf.Max(over, ground(KitOnGround.Placed(recipe, at, front, false, x, z)) - (g0 - (x - 0.2f) * fall));
             }
             at.y = g0 + over - WallSink;
             for (int i = 0; i < recipe.near.Count; i++)
@@ -152,8 +152,8 @@ public sealed class CityFronts
             }
         }
         blocks.kits.Add(new CityBlocks.Laid(recipe, at, Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
-        blocks.carried += CityBlocks.CarryDown(recipe, at, front, false, ground);
-        wallGap = Mathf.Max(wallGap, CityBlocks.Gap(recipe, at, front, false, ground));
+        blocks.carried += KitOnGround.CarryDown(recipe, at, front, false, ground);
+        wallGap = Mathf.Max(wallGap, KitOnGround.Gap(recipe, at, front, false, ground));
         Put((mid, front, recipe.frontage, recipe.depth));
     }
 
@@ -386,7 +386,7 @@ public sealed class CityFronts
         var corner = at + side * (recipe.frontage * 0.5f) + front * (recipe.depth * 0.5f);
         var c = new Vector3(corner.x, ground(at), corner.y);
         blocks.kits.Add(new CityBlocks.Laid(recipe, c, Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
-        if (carry) blocks.carried += CityBlocks.CarryDown(recipe, c, front, false, ground);
+        if (carry) blocks.carried += KitOnGround.CarryDown(recipe, c, front, false, ground);
     }
 
     void Open(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> ground, string city, KitType[] kinds)
@@ -562,10 +562,10 @@ public sealed class CityFronts
     {
         foreach (var k in built)
         {
-            float reach = (k.wide + k.deep) * 0.5f + CityBlocks.FrontedWithin;
+            float reach = (k.wide + k.deep) * 0.5f + CityFronted.FrontedWithin;
             if ((k.mid - edge).sqrMagnitude > reach * reach) continue;
             if (Vector2.Dot(k.mid - m, outward) <= 0f) continue;
-            if (CityBlocks.Distance(k, edge) <= CityBlocks.FrontedWithin) return true;
+            if (CityBlocks.Distance(k, edge) <= CityFronted.FrontedWithin) return true;
         }
         return false;
     }
@@ -625,7 +625,7 @@ public sealed class CityFronts
         float length = along[along.Count - 1];
         int n = Mathf.FloorToInt(length / Step);
         if (n < 2) return;
-        bool houses = CityBlocks.HousesOn(plan, s) >= CityBlocks.HouseLaneHouses;
+        bool houses = CityFronted.HousesOn(plan, s) >= CityFronted.HouseLaneHouses;
         var free = new bool[n];
         var housed = new bool[n];
         var water = new bool[n];
@@ -729,7 +729,7 @@ public sealed class CityFronts
             blocks.kits.Add(new CityBlocks.Laid(recipe, at, Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
             blocks.Made(recipe, at, front, false);
             Put(blocks.made[blocks.made.Count - 1]);
-            blocks.carried += CityBlocks.CarryDown(recipe, at, front, false, ground);
+            blocks.carried += KitOnGround.CarryDown(recipe, at, front, false, ground);
             metres.TryGetValue(kind.name, out float m);
             metres[kind.name] = m + run;
             pieces++;
@@ -789,7 +789,7 @@ public sealed class CityFronts
         blocks.kits.Add(new CityBlocks.Laid(recipe, at, Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));
         blocks.Made(recipe, at, front, false);
         Put(blocks.made[blocks.made.Count - 1]);
-        if (float.IsNaN(y)) blocks.carried += CityBlocks.CarryDown(recipe, at, front, false, ground);
+        if (float.IsNaN(y)) blocks.carried += KitOnGround.CarryDown(recipe, at, front, false, ground);
         metres.TryGetValue(kind.name, out float m);
         metres[kind.name] = m + run;
         pieces++;
@@ -873,7 +873,7 @@ public sealed class CityFronts
             var front = new Vector2(-fwd.x, -fwd.z);
             var side = new Vector2(front.y, -front.x);
             var d = k.recipe.doors[0];
-            var door = CityBlocks.Placed(k.recipe, k.corner, front, k.mirrored, d.at.x, d.at.z);
+            var door = KitOnGround.Placed(k.recipe, k.corner, front, k.mirrored, d.at.x, d.at.z);
             var spots = new List<(Vector2 at, KitType kind)>();
             float beside = DoorHalf(k.recipe, d) + tuft.frontage * 0.5f + PlantClear;
             int scheme = Mathf.FloorToInt(u / PlantsShare * 4f);
