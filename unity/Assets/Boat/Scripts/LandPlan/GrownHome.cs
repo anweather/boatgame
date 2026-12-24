@@ -76,6 +76,29 @@ public readonly struct KeptPiece
     public float Outside(Vector2 xz) => GrownHome.ToSegment(xz, from, to) - round;
 }
 
+public readonly struct KeptLine
+{
+    readonly float x, y, alongX, alongY, square, round;
+    public readonly bool water;
+
+    public KeptLine(in KeptPiece piece)
+    {
+        var along = piece.to - piece.from;
+        (x, y, alongX, alongY, round, water) = (piece.from.x, piece.from.y, along.x, along.y, piece.round, piece.water);
+        square = Mathf.Max(1e-4f, along.sqrMagnitude);
+    }
+
+    public float Outside(Vector2 p)
+    {
+        float dx = p.x - x, dy = p.y - y, share = (dx * alongX + dy * alongY) / square;
+        if (share < 0f) share = 0f;
+        else if (share > 1f) share = 1f;
+        dx = p.x - (x + alongX * share);
+        dy = p.y - (y + alongY * share);
+        return (float)System.Math.Sqrt(dx * dx + dy * dy) - round;
+    }
+}
+
 public sealed class GrownHome
 {
     public const float Blend = 60f, Step = 3f, LaneKept = 80f, LaneHalf = 40f, ForestLane = 1500f, TurnStep = 2f;
@@ -113,6 +136,7 @@ public sealed class GrownHome
     public readonly float[] buttresses = new float[3];
     public GrownStream falls;
     public int fallsLip;
+    KeptLine[] keptLines;
     readonly float[] oldReef = new float[OldReefBearings];
     readonly float[] breaks;
     readonly float crestTop;
@@ -428,11 +452,14 @@ public sealed class GrownHome
     float KeptOutside(Vector2 xz, out float waterClear)
     {
         float least = float.MaxValue, leastWater = float.MaxValue;
-        for (int i = 0; i < kept.Count; i++)
+        var all = keptLines;
+        if (all == null || all.Length != kept.Count) keptLines = all = kept.ConvertAll(k => new KeptLine(k)).ToArray();
+        for (int i = 0; i < all.Length; i++)
         {
-            float outside = kept[i].Outside(xz);
-            least = Mathf.Min(least, outside);
-            if (kept[i].water) leastWater = Mathf.Min(leastWater, outside);
+            ref readonly var one = ref all[i];
+            float outside = one.Outside(xz);
+            if (outside < least) least = outside;
+            if (one.water && outside < leastWater) leastWater = outside;
         }
         waterClear = leastWater - Blend - ShoreClear;
         return least;

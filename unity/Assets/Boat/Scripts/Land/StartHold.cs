@@ -28,5 +28,11 @@ public sealed class StartHold
         if (all > 0) Share = Mathf.Max(Share, Mathf.Clamp01(done / (float)all));
     }
 
+    public static string FromTheClick(double engine, double scene, double ground, double letGo)
+    {
+        string S(double seconds) => seconds.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+        return $"START one can move {S(engine + letGo)} s after the click: the engine {S(engine)}, the scene {S(scene)}, the cay solid {S(ground - scene)} later, let go {S(letGo - ground)} after that";
+    }
+
     public string Line => !Holds ? null : failed ? Failed : Seconds > LongFrom ? Long : Making;
 }

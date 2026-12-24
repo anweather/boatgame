@@ -80,6 +80,11 @@ public static class BenchViews
         new() { name = "cliff-raft",    clock = 2400, hour = 12f,   at = new Vector3(-978f, 3f, -635f), yaw = 0f, pitch = 8f, named = true, weather = Fair },
         new() { name = "door-bay",      clock = 2400, hour = 15.6f, at = new Vector3(41310f, 6f, 240f), yaw = 79f, pitch = 13f, named = true, weather = Fair },
         new() { name = "door-arch",     clock = 2400, hour = 15.6f, at = new Vector3(41655f, 6f, 290f), yaw = 90f, pitch = 30f, named = true, weather = Fair },
+        new() { name = "dock-noon",     clock = 2400, hour = 12f,   place = "village-day", named = true, weather = Fair },
+        new() { name = "midnight-sea",  clock = 2400, hour = 0f,    at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = 14f, named = true, weather = Fair },
+        new() { name = "gorge-pool",    clock = 2400, hour = 12f,   at = new Vector3(22579.3f, 23.4f, 9697f), yaw = 327f, pitch = 22f, named = true, weather = Fair },
+        new() { name = "great-storm",   clock = 660,  hour = 15.5f, at = new Vector3(-8000f, 4f, 12000f), yaw = 315f, pitch = 16f, named = true, weather = ViewWeather.Under(3f, HighVeil).WithStorm(12f, 315f, 1f) },
+        new() { name = "nest-sunset",   clock = 2400, hour = 18.1f, at = new Vector3(0f, 19.3f, 0f), yaw = 265f, pitch = -2f, named = true, weather = Fair },
         new() { name = "under-way",     clock = 2400, hour = 15.5f, aboard = true, underWay = true, ownSky = true, weather = Fair },
     };
 

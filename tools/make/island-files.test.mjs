@@ -1,0 +1,89 @@
+// The first start's files put in the build (island-files.mjs), with a stand-in for the game: a script that writes what a new game would unless the build has it.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { cacheOf, filesIn, paintingsIn, paintingsOf, shipIslandFiles, shipPaintings, shippedIn } from './island-files.mjs';
+
+const standIn = `
+const fs = require('fs'), path = require('path');
+const [cache, shipped, kind] = process.argv.slice(1);
+if (kind === 'crashes') process.exit(3);
+const code = kind === 'names them anew' ? String(process.pid) : 'code';
+setTimeout(() => {
+  if (kind === 'writes nothing') return;
+  for (const what of ['ground', 'rock']) {
+    const name = code + '-' + what + '.rock';
+    if (fs.existsSync(path.join(shipped, name))) continue;
+    fs.mkdirSync(cache, { recursive: true });
+    const part = path.join(cache, name + '.part');
+    fs.writeFileSync(part, what);
+    setTimeout(() => fs.renameSync(part, path.join(cache, name)), 150);
+  }
+}, 100);
+setInterval(() => {}, 1000);
+`;
+
+function placed(t, kind) {
+  const folder = mkdtempSync(path.join(tmpdir(), 'island-files-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const cache = cacheOf(folder, 'win32'), shipped = shippedIn(folder, 'win32');
+  return { cache, shipped, run: () => shipIslandFiles({ start: () => spawn(process.execPath, ['-e', standIn, cache, shipped, kind], { stdio: 'ignore' }), cache, shipped, quietMs: 400, mostMs: 2500 }) };
+}
+
+test('what the first start wrote is in the build, and the second writes nothing', async (t) => {
+  const { cache, shipped, run } = placed(t, 'plays');
+  mkdirSync(cache, { recursive: true });
+  writeFileSync(path.join(cache, 'mine.rock'), 'the player\'s');
+  const { files } = await run();
+  assert.deepEqual(files.map((f) => f.name), ['code-ground.rock', 'code-rock.rock']);
+  assert.deepEqual(filesIn(shipped).map((f) => f.name), ['code-ground.rock', 'code-rock.rock']);
+  assert.deepEqual(filesIn(cache).map((f) => f.name), ['mine.rock']);
+  assert.equal(readFileSync(path.join(cache, 'mine.rock'), 'utf8'), 'the player\'s');
+});
+
+for (const [kind, why] of [['names them anew', /still worked out 2/], ['crashes', /ended by itself/], ['writes nothing', /no whole files/]])
+  test(`a game that ${kind} leaves the build with no files`, async (t) => {
+    const { shipped, cache, run } = placed(t, kind);
+    await assert.rejects(run(), why);
+    assert.equal(existsSync(shipped), false);
+    assert.equal(existsSync(cache), false);
+  });
+
+const painter = `
+const fs = require('fs'), path = require('path');
+const [kept, kind] = process.argv.slice(1), folder = path.join(kept, 'code');
+if (kind === 'crashes') process.exit(3);
+if (kind === 'paints') {
+  fs.mkdirSync(folder, { recursive: true });
+  for (const name of ['hull-tarred-8x4.paint', 'tones-timber-8x4.paint']) fs.writeFileSync(path.join(folder, name), name);
+  fs.writeFileSync(path.join(folder, 'paintings.txt'), 'PAINTINGS 2 made');
+}
+setInterval(() => {}, 1000);
+`;
+
+function painted(t, kind) {
+  const folder = mkdtempSync(path.join(tmpdir(), 'paintings-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const kept = paintingsOf(cacheOf(folder, 'win32')), shipped = paintingsIn(shippedIn(folder, 'win32'));
+  return { kept, shipped, run: () => shipPaintings({ start: () => spawn(process.execPath, ['-e', painter, kept, kind], { stdio: 'ignore' }), kept, shipped, mostMs: 2500 }) };
+}
+
+test("every painting made is in the build, and the player's own are back where they were", async (t) => {
+  const { kept, shipped, run } = painted(t, 'paints');
+  mkdirSync(path.join(kept, 'mine'), { recursive: true });
+  const { files } = await run();
+  assert.deepEqual(files.map((f) => f.name), ['hull-tarred-8x4.paint', 'tones-timber-8x4.paint']);
+  assert.deepEqual(filesIn(shipped).map((f) => f.name), ['hull-tarred-8x4.paint', 'tones-timber-8x4.paint']);
+  assert.deepEqual(filesIn(kept).map((f) => f.name), ['mine']);
+});
+
+for (const [kind, why] of [['crashes', /ended by itself/], ['paints nothing', /no paintings/]])
+  test(`a game that ${kind} leaves the build with no paintings`, async (t) => {
+    const { shipped, kept, run } = painted(t, kind);
+    await assert.rejects(run(), why);
+    assert.equal(existsSync(shipped), false);
+    assert.equal(existsSync(kept), false);
+  });
