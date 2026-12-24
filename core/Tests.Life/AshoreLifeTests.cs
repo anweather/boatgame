@@ -375,6 +375,31 @@ public class AshoreLifeTests
     }
 
     [Test]
+    public void AFriendWhoComesAshoreLateHearsOfTheGoatOnTheRopeAndHearingItTwiceChangesNothing()
+    {
+        var (host, goats) = Find<WalkingHerd>(AshoreKind.Goat);
+        var (late, _) = Find<WalkingHerd>(AshoreKind.Goat);
+        int herd = host.herds.IndexOf(goats), k = goats.roped;
+        double start = 24 * Hour * 10 + 10 * Hour;
+        var at = goats.Place(k, start, At(start), 0f);
+        var from = new Vector2(at.x, at.z);
+        Vector2 Leads(double c) => from + new Vector2(1f, 0f) * (float)(Math.Max(0.0, c - start) * 1.2);
+        AshoreTrack crew = new(), crewLate = new();
+        Walk(host, crew, start - 5, start, Leads);
+        var taken = new AshoreTold { herd = herd, which = k, deed = AshoreDeed.Led, take = true, clock = start };
+        Assert.IsTrue(host.Told(taken));
+        Walk(host, crew, start, start + 30, Leads);
+        Walk(late, crewLate, start + 20, start + 30, Leads);
+        Assert.IsNull(late.HeldOf(herd, k), "the taking was told before the friend was there");
+        Assert.IsFalse(host.Told(taken), "told again it changes nothing where it is known");
+        Assert.IsTrue(late.Told(taken));
+        Walk(host, crew, start + 30, start + 40, Leads);
+        Walk(late, crewLate, start + 30, start + 40, Leads);
+        Assert.Less((host.Pose(herd, k, At(start + 40), crew).at - late.Pose(herd, k, At(start + 40), crewLate).at).magnitude, 1f);
+        Assert.AreEqual(1, late.held.Count);
+    }
+
+    [Test]
     public void TheGooseComesAfterHerEggAndForgivesItsReturn()
     {
         var (life, geese) = Find<WalkingHerd>(AshoreKind.Goose);
