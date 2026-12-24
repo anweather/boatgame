@@ -1,11 +1,10 @@
 using System.Globalization;
 using System.Text;
-using Unity.Netcode;
 using UnityEngine;
 
 // The other player's ship's stand-ins seen from both copies (F48; tools/make/net.mjs <folder> 120 local standins, -net-test-standins on both): once the joiner is in, the host lays the ship at her pier as the Debug page does, sets every sail and casts her off; each copy, once it has had her laid for Settled seconds, holds its own eye 3 m over the sea at each of Looks metres out to sea from her (the way from the home island's middle through her), its view narrowed so she stands half the picture high, for Held seconds, saves a picture (<who>-<metres>m.png in -net-film), holding the eye Kept seconds more so the picture is taken from it (a picture is taken at the frame's end), and logs a NET STANDINS line: the metres, the level her lines give there, her plain's and block's triangles, a sum of her block's corners (so two copies drawing her block alike say the same number), each mast's sail set and its boom's swing as this copy has them.
 [DefaultExecutionOrder(32000)]
-public class NetStandInsTest : MonoBehaviour
+public class NetStandInsTest : NetRun
 {
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
@@ -18,22 +17,17 @@ public class NetStandInsTest : MonoBehaviour
     int look = -1;
     Vector3 eye, aim;
 
-    NetworkManager Net => NetworkManager.Singleton;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (!CommandLine.Has(Flag)) return;
-        var go = new GameObject("Net stand-ins test");
-        DontDestroyOnLoad(go);
-        go.AddComponent<NetStandInsTest>();
+        if (CommandLine.Has(Flag)) StartAlone<NetStandInsTest>("Net stand-ins test");
     }
 
     void Update()
     {
         using var cost = Cost.Of("NetStandInsTest.Update");
         var berth = OwnRafts.Instance;
-        if (Net == null || !Net.IsListening || berth == null || berth.ship == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        if (!InSession || berth == null || berth.ship == null || HostAlone) return;
         var ship = berth.ship;
         if (Net.IsServer && !laid && GameClock.Time > LaysAt)
         {
@@ -90,13 +84,8 @@ public class NetStandInsTest : MonoBehaviour
     {
         bool host = Net.IsServer;
         float metres = Looks[look];
-        var args = CommandLine.Given;
-        int f = System.Array.IndexOf(args, "-net-film");
-        if (f >= 0 && f + 1 < args.Length)
-        {
-            System.IO.Directory.CreateDirectory(args[f + 1]);
-            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(args[f + 1], $"{(host ? "host" : "joiner")}-{metres:0}m.png"));
-        }
+        RunFilm.MakeFolder();
+        RunFilm.Take($"{Named(host)}-{metres:0}m.png");
         var s = ship.GetComponent<BoatStandIns>();
         var sails = new StringBuilder();
         for (int m = 0; m < ship.MastCount; m++)
@@ -105,10 +94,10 @@ public class NetStandInsTest : MonoBehaviour
             sails.Append(string.Format(CultureInfo.InvariantCulture, "{0}{1:0.00}@{2:0}", m > 0 ? "/" : "", ship.SailOf(m).set, boom != null ? Mathf.DeltaAngle(0f, boom.localEulerAngles.y) : 0f));
         }
         string level = metres < BoatLevels.WholeTo ? "whole" : metres < BoatLevels.PlainTo ? "plain" : metres < BoatLevels.BlockTo ? "block" : "far";
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET STANDINS {0} metres={1:0} level={2} plain={3} block={4} blocksum={5:0.0} sails={6}", host ? "host" : "joiner", metres, level, s != null ? s.PlainTriangles : -1, s != null ? s.BlockTriangles : -1, s != null ? s.BlockSum : 0f, sails));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET STANDINS {0} metres={1:0} level={2} plain={3} block={4} blocksum={5:0.0} sails={6}", Named(host), metres, level, s != null ? s.PlainTriangles : -1, s != null ? s.BlockTriangles : -1, s != null ? s.BlockSum : 0f, sails));
         var cam = Camera.main;
         var under = FindFirstObjectByType<Underwater>();
         var sea = theSea;
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET STANDINS SEEN {0} eye=({1:0.0},{2:0.0},{3:0.0}) off={4:0.0} sea={5:0.00} under={6} far={7} fov={8:0.00}", host ? "host" : "joiner", cam.transform.position.x, cam.transform.position.y, cam.transform.position.z, (cam.transform.position - ship.transform.position).magnitude, sea.Here ? sea.HeightAt(cam.transform.position) : 0f, under != null && under.Showing, FarShapes.Instance != null ? FarShapes.Instance.DrawnThings : -1, cam.fieldOfView));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET STANDINS SEEN {0} eye=({1:0.0},{2:0.0},{3:0.0}) off={4:0.0} sea={5:0.00} under={6} far={7} fov={8:0.00}", Named(host), cam.transform.position.x, cam.transform.position.y, cam.transform.position.z, (cam.transform.position - ship.transform.position).magnitude, sea.Here ? sea.HeightAt(cam.transform.position) : 0f, under != null && under.Showing, FarShapes.Instance != null ? FarShapes.Instance.DrawnThings : -1, cam.fieldOfView));
     }
 }

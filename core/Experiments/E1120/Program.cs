@@ -18,7 +18,7 @@ public static class E1120Program
         var test = MakerGround.TestFjord();
         Console.WriteLine($"the hand-placed fjord village: {Describe(test, hand, handCut, handFill)}");
         Doors(hand, null);
-        var (handDoors, handReached, missed) = VillageMaker.Reached(hand, FjordIsland.VillageSlipHead);
+        var (handDoors, handReached, missed) = VillageMaker.Reached(hand, FjordSurvey.VillageSlipHead);
         Console.WriteLine($"  doors (not sheds, stores or privies) a walker reaches from the slipway's head by the maker's own walk rule: {handReached} of {handDoors} (not {missed})");
         foreach (var h in hand.buildings) Console.WriteLine($"    {h.name,-20} {h.use,-9} at {h.pad.centre.x:0},{h.pad.centre.y:0} {h.pad.size.x:0.0}x{h.pad.size.y:0.0} floor {h.pad.floor:0.0} cut {h.pad.cut:0.00} fill {h.pad.fill:0.00}");
         var made = VillageMaker.Make(test.ground);

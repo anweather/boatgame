@@ -25,4 +25,6 @@ network face (`ISharedBoat`), its body (`IBody`) and the boat workbench's plan (
   clear of her masts, stores and ways, and each boat afloat with them full.
 - **A voice along the deck (`DeckVoice`, #1663, `-deck-voice`, off; plain):** between two in the open
   on one boat a voice fades out at 40 m, not 26. `NetVoice` asks `Between` for each voice, twice a second. `core/Tests.Boats/DeckVoiceTests.cs` holds its numbers to `NetVoice`'s.
+- **The ship's plan (`ShipPlan`)** is one class in three files: `ShipPlan.cs` her places, `ShipPlanShapes.cs` what they are told in (a box, a room, a stair, a mast),
+  `ShipPlanDesign.cs` her weight, her sails' areas and the design she sails by. A static list that reads another stays in `ShipPlan.cs`: C# gives no order between files.
 - **Doc:** `../Boats/CLAUDE.md`.

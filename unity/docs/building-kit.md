@@ -182,7 +182,7 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `r
 - **The workshop (C37, `KitWorkshop`):** every city's `workshop` type, open to the street under a deep awning, its back
   and sides walled, a bench at the street edge, a rack of stock along a wall and its trade's own thing by the bench; each
   city's kit gives its own looks, roof (thatch, flat, lean-to, gable or dome), sizes and thing (`WorkshopOf`), and the
-  hulks' is a longship's hull opened for work under a canvas awning with sheer legs over her bow (`HulkKit.WorkshopHull`).
+  hulks' is a longship's hull opened for work under a canvas awning with sheer legs over her bow (`HulkCityTrades.WorkshopHull`).
   Each is unlike its city's other types (`TypeBound`).
 - **`KitCityCost`**: a whole city at the ruled size reckoned (300 buildings for 1,000 people over 600 m) near, as blocks
   and far, against bars, each a setting.
@@ -208,7 +208,7 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `r
   every leaf folds flat with its rest out of the rooms' walking space, the thresholds and the plot (`RestsClear`), else
   the widest. A recipe hangs them with `KitRecipe.Hang`; `KitMesh` draws them near only, as `KitMesh.leaves` says (open
   by default). The bone city's leaves: `BoneDoors` (baleen plates on a rib frame; the kelp hut's rye mat, swung out
-  under its porch; the stores' driftwood planks, barred), hung by `BoneKit`'s `Entry` and `EnterBy` (the rolled mat
+  under its porch; the stores' driftwood planks, barred), hung by `BoneCityParts`'s `Entry` and `EnterBy` (the rolled mat
   over the lintel gone) and its two stores. `KitDoorTests` and `KitRoomTests` (each leaf open, and shut and unlocked)
   hold them; `kind <city> "<type>" --doors <folder>` (core/Islands, `DoorPicture`) pictures them; when each is open,
   shut or locked is `CityDoors`' (Talk). `docs/design/studies/C62/`.

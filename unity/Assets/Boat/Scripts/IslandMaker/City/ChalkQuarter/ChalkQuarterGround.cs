@@ -21,12 +21,6 @@ public sealed class ChalkQuarterGround : ITestGround
         (new(306f, 190f), 1.2f), (new(300f, 226f), 1.9f), (new(286f, 262f), 5.2f), (new(284f, 311f), 9.7f), (new(304f, 345f), 13.4f), (new(306f, 385f), 18.2f), (new(300f, 430f), 23.6f), (new(296f, 480f), 28f),
     };
 
-    static float Ease(float t)
-    {
-        t = Mathf.Clamp01(t);
-        return t * t * (3f - 2f * t);
-    }
-
     static float N(float x, float z, int salt) => TestGround.Noise(x, z, salt);
 
     public static float Inland(float x, float z)
@@ -56,7 +50,7 @@ public sealed class ChalkQuarterGround : ITestGround
         var p = new Vector2(x, z);
         float h = 19f + 2.2f * N(x / 90f, z / 90f, 8301) + 0.7f * N(x / 27f, z / 27f, 8302);
         h += 5.6f * Mathf.Exp(-Mathf.Pow(Vector2.Distance(p, new Vector2(392f, 436f)) / 74f, 4f));
-        h += 5f * Ease((z - 400f) / 110f);
+        h += 5f * EasedShare.Smooth((z - 400f) / 110f);
         h += HorseHigh * Mathf.Exp(-Mathf.Pow(new Vector2((x - HorseHill.x) * 0.55f, z - HorseHill.y).magnitude / 74f, 3.2f));
         h += 9f * Mathf.Exp(-(p - new Vector2(490f, 440f)).sqrMagnitude / 4900f) + 6f * Mathf.Exp(-(p - new Vector2(110f, 330f)).sqrMagnitude / 3600f);
         return h;
@@ -68,13 +62,13 @@ public sealed class ChalkQuarterGround : ITestGround
         var p = new Vector2(x, z);
         if (inland < 0f)
         {
-            float deep = -0.7f - 0.05f * -inland - 5f * Ease((-inland - 26f) / 60f);
-            float dredged = Ease((74f - Vector2.Distance(new Vector2(x * 0.8f, z), new Vector2(326f * 0.8f, 176f))) / 14f) * Ease((-inland - 0.2f) / 1.2f);
+            float deep = -0.7f - 0.05f * -inland - 5f * EasedShare.Smooth((-inland - 26f) / 60f);
+            float dredged = EasedShare.Smooth((74f - Vector2.Distance(new Vector2(x * 0.8f, z), new Vector2(326f * 0.8f, 176f))) / 14f) * EasedShare.Smooth((-inland - 0.2f) / 1.2f);
             bool beach = x < 266f && z > 180f && z < 216f;
-            if (beach) return Mathf.Min(-0.02f - 0.12f * -inland, Mathf.Lerp(-0.2f, -4f, Ease((-inland - 9f) / 14f)));
-            return Mathf.Min(deep, -4.2f * dredged) - 7f * Ease((60f - z) / 160f);
+            if (beach) return Mathf.Min(-0.02f - 0.12f * -inland, Mathf.Lerp(-0.2f, -4f, EasedShare.Smooth((-inland - 9f) / 14f)));
+            return Mathf.Min(deep, -4.2f * dredged) - 7f * EasedShare.Smooth((60f - z) / 160f);
         }
-        float h = Downs(x, z) - 5f * Ease((210f - z) / 60f), best = float.MaxValue, floor = 0f;
+        float h = Downs(x, z) - 5f * EasedShare.Smooth((210f - z) / 60f), best = float.MaxValue, floor = 0f;
         for (int i = 1; i < Valley.Length; i++)
         {
             Vector2 a = Valley[i - 1].at, d = Valley[i].at - a;
@@ -83,7 +77,7 @@ public sealed class ChalkQuarterGround : ITestGround
             best = off;
             floor = Mathf.Lerp(Valley[i - 1].level, Valley[i].level, t);
         }
-        float side = Mathf.Max(0f, best - 13f), valley = floor + 0.13f * side + 0.0022f * side * side + 90f * Ease((z - 440f) / 70f);
+        float side = Mathf.Max(0f, best - 13f), valley = floor + 0.13f * side + 0.0022f * side * side + 90f * EasedShare.Smooth((z - 440f) / 70f);
         h = -Mathf.Log(Mathf.Exp(-h / 1.6f) + Mathf.Exp(-valley / 1.6f)) * 1.6f;
         h = Mathf.Max(h, 0.3f);
         float rough = 1.1f * N(x / 7f, z / 7f, 8303) + 0.5f * N(x / 2.7f, z / 2.7f, 8304);
@@ -123,12 +117,12 @@ public sealed class ChalkQuarterGround : ITestGround
         float rough = 0.8f * N(p.x / 5f, p.y / 5f, 8311) + 0.35f * N(p.x / 1.9f, p.y / 1.9f, 8312), level = SlipLevel(u);
         bool core = Mathf.Abs(v) < SlipHalf && u > SlipFrom && u < SlipHead;
         if (core && u < 2f) return level;
-        float beside = (-SlipHalf - v) * Ease((u - 45f) / 7f) - 0.01f, past = Mathf.Max(u - SlipHead, Mathf.Max(beside, 0f)) + (rough + 0.4f) * Ease((Mathf.Max(u - SlipHead, beside) + 1f) / 2f), up = Mathf.Max(0f, v - YardHalf);
+        float beside = (-SlipHalf - v) * EasedShare.Smooth((u - 45f) / 7f) - 0.01f, past = Mathf.Max(u - SlipHead, Mathf.Max(beside, 0f)) + (rough + 0.4f) * EasedShare.Smooth((Mathf.Max(u - SlipHead, beside) + 1f) / 2f), up = Mathf.Max(0f, v - YardHalf);
         if (u < 1f && v > SlipHalf - 3f && v < 24f && u > -9f) h = Mathf.Min(h, 1.7f);
         if (u < 0f) return core ? level : h;
         float wall = level + 5.5f * Mathf.Max(0f, past) + 0.55f * up;
         float cut = v < -SlipHalf && u < 45f ? Mathf.Min(h, level - 0.2f + 0.3f * rough) : Mathf.Min(h, wall);
-        return core || v > 0f && v < YardHalf && u < SlipHead ? Mathf.Lerp(cut, level, core ? 1f : Ease((u - 1f) / 6f) * Ease((YardHalf - v) / 4f)) : cut;
+        return core || v > 0f && v < YardHalf && u < SlipHead ? Mathf.Lerp(cut, level, core ? 1f : EasedShare.Smooth((u - 1f) / 6f) * EasedShare.Smooth((YardHalf - v) / 4f)) : cut;
     }
 
     readonly Func<ChalkQuarterPlan> planned;

@@ -80,7 +80,7 @@ public sealed class TownLamps
 
     public Vector2 GlowOf(string look) => Glow(look) is { } g ? g.burns ? new Vector2(0f, g.share) : new Vector2(g.share, 0f) : Vector2.zero;
 
-    static float Linear(float c) => c <= 0.04045f ? c / 12.92f : Mathf.Pow((c + 0.055f) / 1.055f, 2.4f);
+    internal static float Linear(float c) => c <= 0.04045f ? c / 12.92f : Mathf.Pow((c + 0.055f) / 1.055f, 2.4f);
 
     static Vector3 Burning(string look, float share, float base_, float times)
     {

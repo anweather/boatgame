@@ -443,7 +443,8 @@ Shader "Boat/Land"
                 color = lerp(color, input.made.rgb * lerp(0.9, 1.05, Noise(q * 0.5)), water);
                 [branch] if (stone > 0.5) color = StoneWorn(color, p, n);
                 [branch] if (input.lichen.x > 0.004) color = Lichened(color, p, stone > 0.5 ? n : faceN, input.lichen.xy);
-                [branch] if (stone > 0.5 && input.lichen.w < 0.7) color = StoneFoot(color, p, n, input.lichen.w, lerp(_Sand.rgb, lerp(_Grass.rgb, _Dry.rgb, 0.4), smoothstep(1.7, 2.6, p.y)), smoothstep(1.7, 2.6, p.y));
+                [branch] if (stone > 0.5 && input.lichen.w < 0.7) color = StoneFoot(color, p, n, input.lichen.w, lerp(_Sand.rgb, lerp(_Grass.rgb, _Dry.rgb, 0.4), smoothstep(1.7, 2.6,
+                    p.y)), smoothstep(1.7, 2.6, p.y));
                 float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);
                 PathHere pathHere = PathAt(qm, _PathNearRect);
                 float3 verge = PathVergeAt(qm, pathHere);

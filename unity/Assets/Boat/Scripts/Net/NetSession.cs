@@ -1,7 +1,5 @@
 using System;
-using System.Globalization;
-using System.IO;
-using System.Text;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
@@ -39,7 +37,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
     public static NetSession Instance { get; private set; }
 
     public string Status { get; private set; } = NetWords.Alone;
-    public string Code => session?.Code;
     public string StartsLike { get; private set; }
     public string JoiningTo => joiningTo;
 
@@ -52,13 +49,16 @@ public class NetSession : MonoBehaviour, IPlayTogether
     string injectWav;
     float nextReport;
     double reportedHalf = double.NaN;
+    int statusAboard = -1;
+    bool statusCoded;
+    string statusMade;
+    string hereAddress;
 
-    static readonly System.Collections.Generic.Dictionary<(string flag, string by), Action<GameObject>> Runs = new();
+    static readonly Dictionary<(string flag, string by), Action<GameObject>> Runs = new();
 
     public static void RunWhenAsked(string flag, Action<GameObject> add) => Runs[(flag, add.Method.DeclaringType?.FullName)] = add;
 
     public bool Together => Net != null && Net.IsListening;
-    public bool Hosting => Net != null && Net.IsServer;
 
     void Awake()
     {
@@ -79,19 +79,13 @@ public class NetSession : MonoBehaviour, IPlayTogether
 
     void Start()
     {
-        var args = CommandLine.Given;
-        string Arg(string name)
-        {
-            int i = Array.IndexOf(args, name);
-            return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
-        }
-        reportFile = Arg("-net-report");
-        injectWav = Arg("-net-voice-inject");
-        foreach (var run in Runs) if (Array.IndexOf(args, run.Key.flag) >= 0) run.Value(gameObject);
-        if (Array.IndexOf(args, "-host-local") >= 0) Host();
-        else if (Arg("-join-address") != null) Join(Arg("-join-address"));
-        else if (Array.IndexOf(args, "-host-online") >= 0) _ = HostOnline();
-        else if (Arg("-join-code") != null) _ = JoinOnline(Arg("-join-code"));
+        reportFile = GivenAfter("-net-report");
+        injectWav = GivenAfter("-net-voice-inject");
+        foreach (var run in Runs) if (CommandLine.Has(run.Key.flag)) run.Value(gameObject);
+        if (CommandLine.Has("-host-local")) Host();
+        else if (GivenAfter("-join-address") != null) Join(GivenAfter("-join-address"));
+        else if (CommandLine.Has("-host-online")) _ = HostOnline();
+        else if (GivenAfter("-join-code") != null) _ = JoinOnline(GivenAfter("-join-code"));
     }
 
     void Prepare()
@@ -100,22 +94,23 @@ public class NetSession : MonoBehaviour, IPlayTogether
         Net.NetworkConfig.ConnectionData = NetVersion.Data(GameVersion, SameWorld.Of(CommandLine.Given));
         Net.NetworkConfig.ClientConnectionBufferTimeout = JoinWait.ApprovalSeconds;
         Transport.DisconnectTimeoutMS = JoinWait.SilenceMs;
-        Net.ConnectionApprovalCallback = (request, response) =>
-        {
-            string theirs = NetVersion.Of(request.Payload);
-            string mismatch = request.ClientNetworkId == Net.LocalClientId ? null : NetVersion.Refusal(GameVersion, SameWorld.Started(CommandLine.Given, IslandsSent.Made(Shared.IslandsHere?.Invoke() ?? 0L)), request.Payload);
-            response.Approved = mismatch == null && Net.ConnectedClientsIds.Count < MaxPlayers;
-            response.CreatePlayerObject = true;
-            response.Reason = response.Approved ? null : mismatch ?? NetWords.Full(MaxPlayers);
-            if (mismatch != null)
-            {
-                Status = theirs != GameVersion ? NetWords.VersionRefusedHere(theirs, GameVersion) : NetWords.WorldRefusedHere(SameWorld.Told(mismatch).said);
-                Debug.Log("NET STATUS " + Status);
-            }
-        };
+        Net.ConnectionApprovalCallback = Approve;
         wasJoined = false;
         Net.OnClientDisconnectCallback -= Gone;
         Net.OnClientDisconnectCallback += Gone;
+    }
+
+    void Approve(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
+    {
+        string theirs = NetVersion.Of(request.Payload);
+        string mismatch = request.ClientNetworkId == Net.LocalClientId ? null : NetVersion.Refusal(GameVersion, SameWorld.Started(CommandLine.Given, IslandsSent.Made(Shared.IslandsHere?.Invoke() ?? 0L)), request.Payload);
+        response.Approved = mismatch == null && Net.ConnectedClientsIds.Count < MaxPlayers;
+        response.CreatePlayerObject = true;
+        response.Reason = response.Approved ? null : mismatch ?? NetWords.Full(MaxPlayers);
+        if (mismatch != null)
+        {
+            Say(theirs != GameVersion ? NetWords.VersionRefusedHere(theirs, GameVersion) : NetWords.WorldRefusedHere(SameWorld.Told(mismatch).said));
+        }
     }
 
     void Gone(ulong id)
@@ -128,14 +123,25 @@ public class NetSession : MonoBehaviour, IPlayTogether
         Debug.Log("NET STATUS " + Status);
     }
 
-    public static string GameVersion
+    static string GivenAfter(string flag)
     {
-        get
-        {
-            var args = CommandLine.Given;
-            int i = Array.IndexOf(args, "-net-version");
-            return i >= 0 && i + 1 < args.Length ? args[i + 1] : Application.version;
-        }
+        var args = CommandLine.Given;
+        int i = Array.IndexOf(args, flag);
+        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+    }
+
+    public static string GameVersion => GivenAfter("-net-version") ?? Application.version;
+
+    void Say(string status)
+    {
+        Status = status;
+        Debug.Log("NET STATUS " + Status);
+    }
+
+    void SayFailed(string status, Exception e)
+    {
+        Status = status;
+        Debug.LogWarning("NET STATUS " + Status + " (" + Short(e) + ")");
     }
 
     public void Host()
@@ -144,8 +150,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
         Prepare();
         Transport.SetConnectionData("0.0.0.0", Port, "0.0.0.0");
         hereAddress = LanAddress() ?? "";
-        Status = Net.StartHost() ? NetWords.HostingHere(hereAddress.Length > 0 ? hereAddress : null, 1) : NetWords.HostFailed;
-        Debug.Log("NET STATUS " + Status);
+        Say(Net.StartHost() ? HostingHere(1) : NetWords.HostFailed);
     }
 
     public void Join(string address)
@@ -154,8 +159,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
         Prepare();
         joiningTo = string.IsNullOrWhiteSpace(address) ? "127.0.0.1" : address.Trim();
         Transport.SetConnectionData(joiningTo, Port);
-        Status = Net.StartClient() ? NetWords.Joining(joiningTo) : NetWords.JoinAddressFailed(joiningTo);
-        Debug.Log("NET STATUS " + Status);
+        Say(Net.StartClient() ? NetWords.Joining(joiningTo) : NetWords.JoinAddressFailed(joiningTo));
     }
 
     static async Task SignIn()
@@ -185,8 +189,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
         }
         catch (Exception e)
         {
-            Status = NetWords.HostOnlineFailed(FailedWhy(e));
-            Debug.LogWarning("NET STATUS " + Status + " (" + Short(e) + ")");
+            SayFailed(NetWords.HostOnlineFailed(FailedWhy(e)), e);
         }
     }
 
@@ -208,8 +211,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
         catch (Exception e)
         {
             if (await TurnedAway()) return;
-            Status = NetWords.JoinFailed(code, FailedWhy(e), MaxPlayers);
-            Debug.LogWarning("NET STATUS " + Status + " (" + Short(e) + ")");
+            SayFailed(NetWords.JoinFailed(code, FailedWhy(e), MaxPlayers), e);
         }
     }
 
@@ -256,11 +258,13 @@ public class NetSession : MonoBehaviour, IPlayTogether
         return why == NetWords.Why.Other && e.InnerException != null ? FailedWhy(e.InnerException) : why;
     }
 
+    string HostingHere(int playing) => NetWords.HostingHere(hereAddress.Length > 0 ? hereAddress : null, playing);
+
     static string LanAddress()
     {
         try
         {
-            var found = new System.Collections.Generic.List<string>();
+            var found = new List<string>();
             foreach (var card in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
             {
                 if (card.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up) continue;
@@ -296,11 +300,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
         Status = NetWords.Alone;
     }
 
-    int statusAboard = -1;
-    bool statusCoded;
-    string statusMade;
-    string hereAddress;
-
     void Update()
     {
         using var cost = Cost.Of("NetSession.Update");
@@ -315,60 +314,13 @@ public class NetSession : MonoBehaviour, IPlayTogether
             statusAboard = Net.ConnectedClientsIds.Count;
             statusCoded = session != null;
             if (session == null && hereAddress == null) hereAddress = LanAddress() ?? "";
-            Status = statusMade = session == null ? NetWords.HostingHere(hereAddress.Length > 0 ? hereAddress : null, statusAboard) : NetWords.HostingOnline(session.Code, statusAboard);
+            Status = statusMade = session == null ? HostingHere(statusAboard) : NetWords.HostingOnline(session.Code, statusAboard);
         }
-        if (reportFile != null && (GameClock.RealSeconds >= nextReport || GameClock.Multiplier > 1f && System.Math.Floor(GameClock.Now * 2.0) != reportedHalf))
+        if (reportFile != null && (GameClock.RealSeconds >= nextReport || GameClock.Multiplier > 1f && Math.Floor(GameClock.Now * 2.0) != reportedHalf))
         {
             nextReport = GameClock.RealSeconds + 1f;
-            reportedHalf = System.Math.Floor(GameClock.Now * 2.0);
-            Report();
+            reportedHalf = Math.Floor(GameClock.Now * 2.0);
+            NetReport.Write(reportFile, Net, theSky, theSea);
         }
-    }
-
-    void Report()
-    {
-        var inv = CultureInfo.InvariantCulture;
-        var sb = new StringBuilder();
-        sb.Append(string.Format(inv, "t={0:0.0} {1} listening={2} clients={3} clock={4:0.00} world={5:0.00} hour={6:0.000} times={7:0.0} jumps={8} here={9:0.000}",
-            GameClock.RealSeconds, Net.IsServer ? "host" : Net.IsClient ? "client" : "alone", Net.IsListening, Net.IsServer ? Net.ConnectedClientsIds.Count : -1,
-            GameClock.Now, GameClock.World, theSky.Here ? theSky.HourAt(GameClock.World) : -1f, GameClock.Multiplier, Castaway.Instance != null ? Castaway.Instance.Jumps : -1, theSky.Here ? theSky.Hour : -1f));
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0} roll={7:0.0} blade={8:0.0} pennant={9:0.0}/{10:0.0}{11}", b.ownRaft ? b.name : b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,
-                theSea.HeightAt(b.transform.position), b.transform.eulerAngles.y, b.Rudder != null ? b.Rudder.angle : 0f,
-                Mathf.Atan2(b.transform.right.y, b.transform.up.y) * Mathf.Rad2Deg, b.Look.RudderBladeAngle, Mathf.Atan2(b.Rig.PennantPoints.x, b.Rig.PennantPoints.z) * Mathf.Rad2Deg, Mathf.Asin(Mathf.Clamp(-b.Rig.PennantPoints.y, -1f, 1f)) * Mathf.Rad2Deg, b.Stowed ? " stowed" : ""));
-        if (theSea.Here)
-        {
-            var w = theSea.Weather;
-            var cast = Castaway.Instance;
-            double until = cast != null ? cast.BreezeUntil : double.NegativeInfinity;
-            sb.Append(string.Format(inv, " | wind toward {0:0.00} at {1:0.000} breeze {2}", Mathf.Repeat(Mathf.Atan2(w.windToward.x, w.windToward.y) * Mathf.Rad2Deg, 360f), w.windStrength,
-                double.IsPositiveInfinity(until) ? "blowing" : double.IsNegativeInfinity(until) ? "none" : "until " + until.ToString("0.0", inv)));
-        }
-        var pace = Pace.Settings;
-        sb.Append(string.Format(inv, " | pace day={0:0.###} begins={1:0.###} weather={2:0.###} from={3:0.###} weathertime={4:0.00}", pace.dayMinutes, pace.startHour, pace.weatherPace, pace.weatherStart, Pace.WeatherNow));
-        sb.Append(string.Format(inv, " storms every={0:0.###} lasting={1:0.###} signs={2:0.###} quiet={3:0.###}", pace[Storms.StormDays], pace[Storms.StormMinutes], pace[Storms.SignMinutes], pace[Storms.QuietDays]));
-        sb.Append(string.Format(inv, " home={0:0.###} fade={1:0.###} homeshare={2:0.###}", pace[Storms.HomeKm], pace[Storms.HomeFadeKm], pace[Storms.HomeShare]));
-        sb.Append(" kinds");
-        foreach (var setting in WeatherKinds.Settings) sb.Append(' ').Append(setting.name).Append('=').Append(pace[setting].ToString("0.###", inv));
-        var sky = theSky.InScene;
-        var eye = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
-        if (sky != null)
-        {
-            sb.Append(string.Format(inv, " storm={0:0.0000} stormnow={1:0.0000}", sky.Here.storm,
-                WeatherAhead.At(sky.seed, World.Of(new Vector2(eye.x, eye.z)), GameClock.World, pace, sky.HourShift, sky.Latitude, new WeatherCells.Systems()).storm));
-            sb.Append(string.Format(inv, " calm={0:0.0000}", sky.CalmHere));
-            sb.Append(string.Format(inv, " sun={0:0.0} windspeed={1:0.00}", Mathf.Asin(Sky.SunDirection(sky.hour, sky.Latitude).y) * Mathf.Rad2Deg, theSea.Here ? theSea.Weather.WindSpeed : -1f));
-            sb.Append(string.Format(inv, " fog={0:0.0000} see={1:0.0}", sky.FogHere, sky.SeeHere));
-        }
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            if (b.Afloat.TiedTo != null)
-                sb.Append(string.Format(inv, " | {0} tied to post {1} on {2:0.0} m, {3:0.0} m from it", b.design.name, b.Afloat.TiedTo.Index, b.Afloat.TieLength,
-                    (b.Afloat.TiedTo.Top - b.transform.TransformPoint(b.Gear.PainterCleat)).magnitude));
-        foreach (var s in FindObjectsByType<NetSailor>(FindObjectsSortMode.None))
-            if (s.Placed)
-                sb.Append(string.Format(inv, " | player {0}{1} at ({2:0.00},{3:0.00},{4:0.00}) on {5}", s.OwnerClientId, s.IsOwner ? " (me)" : "", s.Eyes.x, s.Eyes.y, s.Eyes.z, s.BoatName));
-        var v = NetVoice.Instance;
-        if (v != null) sb.Append(string.Format(inv, " | voice {0} others={1} placed={2} heard={3:0.0000}", v.Channel != null ? "on" : v.Problem ?? "off", v.Others, v.Placed, v.HeardLevel));
-        File.AppendAllText(reportFile, sb + "\n");
     }
 }

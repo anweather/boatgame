@@ -13,7 +13,7 @@ public sealed class CapTownTried : MonoBehaviour
 
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
-    static string file;
+    string file;
     StreamWriter said;
     Vector3? gaze;
     int stuck, reached;
@@ -23,11 +23,8 @@ public sealed class CapTownTried : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        var args = CommandLine.Given;
-        int i = System.Array.IndexOf(args, Flag);
-        if (i < 0 || i + 1 >= args.Length || !CapTownInWorld.On) return;
-        file = args[i + 1];
-        new GameObject("The town in the caps tried").AddComponent<CapTownTried>();
+        if (!(SwitchValue.After(Flag) is { } file) || !CapTownInWorld.On) return;
+        new GameObject("The town in the caps tried").AddComponent<CapTownTried>().file = file;
     }
 
     void Say(string words)

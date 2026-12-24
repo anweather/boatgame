@@ -10,7 +10,7 @@ public class VillagePatches : MonoBehaviour
 
     public const float MassWide = 0.9f, MassHigh = 1.3f, MassLife = 1.2f;
     public const int FlamesMost = 300;
-    public const float TorchReach = 0.6f, ThatchGoneAt = VillagePatchesPlan.ThatchGoneAt, PanelCharredAt = VillagePatchesPlan.PanelCharredAt, ChecksCharEvery = 1f, CharOut = VillagePatchesPlan.CharOut, EmitsEvery = 0.1f, WindFull = 8f;
+    public const float TorchReach = 0.6f, ThatchGoneAt = VillagePatchesPlan.ThatchGoneAt, ChecksCharEvery = 1f, EmitsEvery = 0.1f, WindFull = 8f;
     public const int StepsAFrame = 8, MassesAtOnce = 20, SmokesAtOnce = 50;
 
     public static VillagePatches Instance { get; private set; }
@@ -23,7 +23,7 @@ public class VillagePatches : MonoBehaviour
         public PatchFire fire;
         public Transform frame;
         public Vector3 middle, roofAt;
-        public float reach, owed, torchOwed, columnOwed;
+        public float reach, owed, columnOwed;
         public Patches.Skin thatch, wall;
         public bool roofGone, isHut;
         public HutPlan.Hut hut;
@@ -225,7 +225,6 @@ public class VillagePatches : MonoBehaviour
         foreach (var b in buildings)
         {
             b.owed += dt;
-            b.torchOwed += dt;
         }
         int most = StepsAFrame;
         for (int k = 0; k < buildings.Count && most > 0; k++)
@@ -302,8 +301,6 @@ public class VillagePatches : MonoBehaviour
         }
     }
 
-    public const float ScorchUp = VillagePatchesPlan.ScorchUp, ScorchedShare = VillagePatchesPlan.ScorchedShare;
-
     public static int Scorches(Patches set) => VillagePatchesPlan.Scorches(set);
 
     void Scorch(Building b)
@@ -336,8 +333,6 @@ public class VillagePatches : MonoBehaviour
         b.scorchMesh.SetTriangles(tris, 0);
         b.scorchMesh.RecalculateBounds();
     }
-
-    public static int PanelOf(HutPlan.Hut h, Vector3 at, int panels) => VillagePatchesPlan.PanelOf(h, at, panels);
 
     static bool Char(Building b) => VillagePatchesPlan.Char(b.charred, b.wall, b.hut, b.set);
 

@@ -32,5 +32,4 @@ public readonly struct ThingPart
     public Vector3 Point(Vector3 local) => at + turn * Vector3.Scale(local, size);
 
     public float Thinnest => shape == ThingShape.Box ? Mathf.Min(size.x, Mathf.Min(size.y, size.z)) : Mathf.Min(size.x, size.z);
-    public float Longest => Mathf.Max(size.x, Mathf.Max(size.y, size.z));
 }

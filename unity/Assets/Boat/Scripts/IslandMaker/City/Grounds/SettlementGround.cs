@@ -81,7 +81,7 @@ public static class SettlementSums
 
     public static float Noise(float x, float y, int salt) => TestGround.Noise(x, y, salt);
 
-    public static Vector2[] Curve(Vector2[] points, int steps) => ForestGround.Curve(points, steps);
+    public static Vector2[] Curve(Vector2[] points, int steps) => GroundLines.Curve(points, steps);
 
     public static float Nearest(Vector2[] line, Vector2 p, out float fromEnd) => ForestGround.Nearest(line, p, out fromEnd);
 

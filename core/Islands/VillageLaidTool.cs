@@ -48,7 +48,7 @@ public static class VillageLaidTool
     {
         Console.WriteLine($"{name}: laid in {seconds:0.0} s, {v.landingsTried} landings tried, laid again {v.remade} times");
         Console.WriteLine($"  landing ({v.landing.at.x:0}, {v.landing.at.y:0}), heart ({v.heart.x:0}, {v.heart.y:0}); {Counts(v.plan)}");
-        if (name.Contains("test")) Console.WriteLine($"  the landing is {Vector2.Distance(v.landing.at, FjordIsland.VillageSlipHead):0} m from the hand-made slipway's head");
+        if (name.Contains("test")) Console.WriteLine($"  the landing is {Vector2.Distance(v.landing.at, FjordSurvey.VillageSlipHead):0} m from the hand-made slipway's head");
         int doors = v.plan.buildings.Count(VillageMaker.Entered);
         var homes = v.Homes.ToList();
         float apart = homes.Max(a => homes.Where(b => b.name != a.name).Min(b => Vector2.Distance(a.pad.centre, b.pad.centre)));

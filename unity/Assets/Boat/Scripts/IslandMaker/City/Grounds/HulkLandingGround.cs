@@ -21,12 +21,6 @@ public sealed class HulkLandingGround : ITestGround
 
     static readonly Vector2[] line = SettlementSums.Curve(Shore, 8), Bank = { new(352f, 190f), new(356f, 236f), new(350f, 290f), new(351f, 340f), new(370f, 386f) };
 
-    static float Smooth(float v)
-    {
-        v = Mathf.Clamp01(v);
-        return v * v * (3f - 2f * v);
-    }
-
     public static float Inland(float x, float z)
     {
         var p = new Vector2(x, z);
@@ -40,27 +34,9 @@ public sealed class HulkLandingGround : ITestGround
         return z > shore ? off : -off;
     }
 
-    static readonly Lazy<float[]> grid = new(() =>
-    {
-        int n = (int)Span + 1;
-        var h = new float[n * n];
-        LowWork.For(0, n, j =>
-        {
-            for (int i = 0; i < n; i++) h[j * n + i] = Shaped(i, j);
-        });
-        return h;
-    });
+    static readonly MetreGrid grid = new(Span, (x, z) => Shaped(x, z));
 
-    public static float HeightAt(float x, float z)
-    {
-        int n = (int)Span + 1;
-        x = Mathf.Clamp(x, 0f, Span - 0.001f);
-        z = Mathf.Clamp(z, 0f, Span - 0.001f);
-        int i = (int)x, j = (int)z;
-        float u = x - i, v = z - j;
-        var h = grid.Value;
-        return Mathf.Lerp(Mathf.Lerp(h[j * n + i], h[j * n + i + 1], u), Mathf.Lerp(h[(j + 1) * n + i], h[(j + 1) * n + i + 1], u), v);
-    }
+    public static float HeightAt(float x, float z) => grid.At(x, z);
 
     static float Shaped(float x, float z)
     {
@@ -68,12 +44,12 @@ public sealed class HulkLandingGround : ITestGround
         if (inland < 0f)
         {
             float h = Mathf.Max(Pool, -0.05f - 0.055f * -inland - 0.02f * Mathf.Max(0f, -inland - 30f));
-            float bank = Smooth((26f - SettlementSums.Nearest(Bank, new Vector2(x, z), out _)) / 14f);
+            float bank = EasedShare.Smooth((26f - SettlementSums.Nearest(Bank, new Vector2(x, z), out _)) / 14f);
             return Mathf.Lerp(h, Mathf.Max(h, -1.15f), bank) + 0.14f * broken * Mathf.Clamp01(-inland / 12f);
         }
-        float up = 0.075f * Mathf.Min(inland, 15f) + 1.6f * Smooth((inland - 9f) / 34f), share = Smooth(inland / 60f);
+        float up = 0.075f * Mathf.Min(inland, 15f) + 1.6f * EasedShare.Smooth((inland - 9f) / 34f), share = EasedShare.Smooth(inland / 60f);
         foreach (var (at, high, reach) in Hills) up += share * high * Mathf.Exp(-(at - new Vector2(x, z)).sqrMagnitude / (reach * reach));
-        return up + (0.5f * TestGround.Noise(x / 24f, z / 24f, 8402) + 0.12f * broken) * Smooth((inland - 6f) / 20f);
+        return up + (0.5f * TestGround.Noise(x / 24f, z / 24f, 8402) + 0.12f * broken) * EasedShare.Smooth((inland - 6f) / 20f);
     }
 
     static readonly PlaceKit Kit = new(HulkLandingKit.Kinds, HulkLandingKit.Make, HulkLandingKit.Said, HulkLandingKit.Features);

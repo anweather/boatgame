@@ -52,8 +52,6 @@ public static class BoneSkin
 
     public static float U(int seed, int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(seed, k, salt);
 
-    public static float Between(float a, float b, float u) => a + (b - a) * u;
-
     static Grown Of(KitRecipe r, GrownShown shown, bool within = false) => new(r) { shown = shown, within = within };
 
     public static Vector3 On(IReadOnlyList<Vector3> line, float t)

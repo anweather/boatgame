@@ -42,11 +42,10 @@ public sealed class VillagePlan
 
 public static class BoneVillage
 {
-    public const string Name = "village", City = "bone", Sand = "bone.bonesand";
+    public const string Name = "village", Sand = "bone.bonesand";
     public const int Layouts = 4, BothSides = 0, OneSide = 1, GreenAtTheFoot = 2, Alternate = 3, FewestHouses = 8, MostHouses = 15, HousesFrom = 9600, FormsFrom = 9610;
-    public const float Wide = 90f, Deep = 110f, SpineHalf = 3f, LaneHalf = 1.2f, RibEvery = 24f, RibLong = 26f, RibBack = 6f, SetBack = 1.5f, Apart = 1.2f, HutShare = 0.3f;
+    public const float Wide = 90f, Deep = 110f, SpineHalf = 3f, LaneHalf = 1.2f, RibLong = 26f, RibBack = 6f, SetBack = 1.5f, Apart = 1.2f, HutShare = 0.3f;
     public const float GreenWide = 16f, GreenDeep = 12f, FenceLong = 4f, MiddenOff = 9f, RackOff = 7f, HutWide = 4f, HutDeep = 6f;
-    public static readonly string[] LayoutNames = { "a spine with rib lanes both sides, the green at its middle", "rib lanes on one side, a row of houses on the other, the green at the spine's head", "the green by the road where it comes in, the spine and rib lanes beyond it", "rib lanes off alternate sides, the green between the first two" };
     static readonly string[] PlayThings = { "sand ring", "rib swing", "vertebra stepping stones" };
 
     public static int HousesOf(int seed) => FewestHouses + Mathf.FloorToInt(Seeded.Unit(seed, HousesFrom) * (MostHouses - FewestHouses + 0.999f));
@@ -82,12 +81,7 @@ public static class BoneVillage
                 gAt = new Vector2(-SpineHalf - SetBack - GreenWide, 18f);
                 break;
         }
-        plan.greenMin = gAt;
-        plan.greenMax = gAt + new Vector2(GreenWide, GreenDeep);
-        var main = new VillageStreet { spine = true };
-        main.points.Add(new Vector2(0f, 0f));
-        main.points.Add(new Vector2(0f, spine));
-        plan.streets.Add(main);
+        LaySpine(plan, spine, gAt);
         foreach (var (z, side) in ribs)
         {
             var lane = new VillageStreet();
@@ -98,19 +92,7 @@ public static class BoneVillage
         }
         var taken = new List<(Vector2 at, Vector2 front, float w, float d)>();
         taken.Add((plan.GreenMiddle, Vector2.up, GreenWide, GreenDeep));
-        var slots = new List<(Vector2 at, Vector2 front, VillageStreet on)>();
-        foreach (var st in plan.streets)
-            for (int k = 1; k < st.points.Count; k++)
-            {
-                var a = st.points[k - 1];
-                var b = st.points[k];
-                var dir = (b - a).normalized;
-                var normal = new Vector2(dir.y, -dir.x);
-                float len = (b - a).magnitude;
-                for (float t = st.spine ? 4f : 3f; t < len; t += 1f)
-                    foreach (float s in new[] { 1f, -1f })
-                        slots.Add((a + dir * t + normal * (s * (st.Half + SetBack)), -normal * s, st));
-            }
+        List<(Vector2 at, Vector2 front, VillageStreet on)> slots = SlotsAlongTheStreets(plan);
         var middle = plan.GreenMiddle;
         slots.Sort((x, y) => (x.at - middle).sqrMagnitude.CompareTo((y.at - middle).sqrMagnitude));
         int huts = Mathf.RoundToInt(want * HutShare), lastForm = -1;
@@ -126,6 +108,44 @@ public static class BoneVillage
             homes.Add(new VillageThing { piece = VillagePiece.House, at = at, front = slot.front, frontage = size.x, depth = size.y, form = form });
             lastForm = form;
         }
+        HutsDownwind(downwind, huts, homes);
+        for (int k = 0; k < homes.Count; k++) taken[taken.Count - homes.Count + k] = (homes[k].at, homes[k].front, homes[k].frontage, homes[k].depth);
+        plan.parts.AddRange(homes);
+        Green(plan);
+        Midden(plan, taken, downwind);
+        return plan;
+    }
+
+    static void LaySpine(VillagePlan plan, float spine, Vector2 gAt)
+    {
+        plan.greenMin = gAt;
+        plan.greenMax = gAt + new Vector2(GreenWide, GreenDeep);
+        var main = new VillageStreet { spine = true };
+        main.points.Add(new Vector2(0f, 0f));
+        main.points.Add(new Vector2(0f, spine));
+        plan.streets.Add(main);
+    }
+
+    static List<(Vector2 at, Vector2 front, VillageStreet on)> SlotsAlongTheStreets(VillagePlan plan)
+    {
+        var slots = new List<(Vector2 at, Vector2 front, VillageStreet on)>();
+        foreach (var st in plan.streets)
+            for (int k = 1; k < st.points.Count; k++)
+            {
+                var a = st.points[k - 1];
+                var b = st.points[k];
+                var dir = (b - a).normalized;
+                var normal = new Vector2(dir.y, -dir.x);
+                float len = (b - a).magnitude;
+                for (float t = st.spine ? 4f : 3f; t < len; t += 1f)
+                    foreach (float s in new[] { 1f, -1f })
+                        slots.Add((a + dir * t + normal * (s * (st.Half + SetBack)), -normal * s, st));
+            }
+        return slots;
+    }
+
+    static void HutsDownwind(Vector2 downwind, int huts, List<VillageThing> homes)
+    {
         var byWind = new List<VillageThing>(homes);
         byWind.Sort((x, y) => Vector2.Dot(y.at, downwind).CompareTo(Vector2.Dot(x.at, downwind)));
         int made = 0;
@@ -138,13 +158,8 @@ public static class BoneVillage
             h.piece = VillagePiece.Hut;
             h.frontage = HutWide;
             h.depth = HutDeep;
-            h.form = BoneKit.SingleHut;
+            h.form = BoneCityHuts.SingleHut;
         }
-        for (int k = 0; k < homes.Count; k++) taken[taken.Count - homes.Count + k] = (homes[k].at, homes[k].front, homes[k].frontage, homes[k].depth);
-        plan.parts.AddRange(homes);
-        Green(plan);
-        Midden(plan, taken, downwind);
-        return plan;
     }
 
     static int Pick(int seed, int k, int last)
@@ -243,13 +258,11 @@ public static class BoneVillage
 
     static float Reach(Vector2 front, float w, float d, Vector2 axis) => Mathf.Abs(Vector2.Dot(new Vector2(front.y, -front.x), axis)) * w * 0.5f + Mathf.Abs(Vector2.Dot(front, axis)) * d * 0.5f;
 
-    public static int BlueprintOf(KitRecipe r) => r.variant.tall * 2 + r.variant.extra;
-
     public static readonly Vector2 PictureWind = new Vector2(0.6f, 0.8f);
 
     public static void Make(KitRecipe r)
     {
-        var plan = Plan(BlueprintOf(r), r.seed, PictureWind.normalized);
+        var plan = Plan(BoneFarmstead.BlueprintOf(r), r.seed, PictureWind.normalized);
         var shift = new Vector2(Wide * 0.5f, 8f);
         r.Begin(KitPart.Footing, Sand);
         foreach (var st in plan.streets)
@@ -275,20 +288,14 @@ public static class BoneVillage
         int s = seed * 31 + Mathf.RoundToInt(p.at.x * 7f) * 131 + Mathf.RoundToInt(p.at.y * 7f);
         switch (p.piece)
         {
-            case VillagePiece.House: return Home(city, BuildingRole.House, p, s, p.form);
-            case VillagePiece.Hut: return Home(city, BuildingRole.PoorHouse, p, s, BoneKit.SingleHut);
+            case VillagePiece.House: return BoneFarmstead.Home(city, BuildingRole.House, p.frontage, p.depth, s, p.form);
+            case VillagePiece.Hut: return BoneFarmstead.Home(city, BuildingRole.PoorHouse, p.frontage, p.depth, s, BoneCityHuts.SingleHut);
             case VillagePiece.Play: return KitBuildings.Play(city, p.thing, p.frontage, p.depth);
             case VillagePiece.Fence: return KitBuildings.Settlement(city, SettlementRole.Fence, p.frontage, p.depth, s);
             case VillagePiece.Midden: return KitBuildings.Settlement(city, SettlementRole.Midden, p.frontage, p.depth, s);
             case VillagePiece.Rack: return KitBuildings.Settlement(city, SettlementRole.Rack, p.frontage, p.depth, s);
         }
         return null;
-    }
-
-    static KitRecipe Home(string city, BuildingRole role, VillageThing p, int seed, int blueprint)
-    {
-        var type = KitBuildings.HomeOf(city, role);
-        return type != null ? KitBlueprints.Make(city, type, p.frontage, p.depth, seed, blueprint) : null;
     }
 
     public static readonly KitType Kind = new KitType(Name, BuildingRole.House, true, Wide, Deep, Make, "a village of the city's own pieces and plan on the hinterland: rib houses and kelp huts along a short spine with rib lanes off it, round a small play green, a bone midden downwind and kelp racks, its road from the city");

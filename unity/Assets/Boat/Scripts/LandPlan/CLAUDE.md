@@ -59,6 +59,9 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
 - `IslandPlan`, `IslandSource` (the island maker's islands handed in, `IIslandSource`), `HillPath`, `IslandRocks`,
   `ForestTrees`, `BeachPlants`, `InlandPlants`: the islands and what grows and lies on them
   (`../../../../docs/islands-and-land.md`).
+- What each of those is made of: `HillPathFound` and `HillPathSearch` (the path found), `RockLump`, `RockWeathering`, `RockGround` (a rock, its wear, the ground that
+  holds it), `ForestLaying` (the forest's trees laid), `InlandRoom` and `PlantBuckets` (where a plant may stand), `ShrinePictures`; and beside `CliffFace`: `CliffJoints`,
+  `CliffCollapse`, `CliffPlatform`, `CliffDistance`.
 - `IslandWorld` (R30, the glossary's islands' world): the context that owns what `IslandPlan` kept in statics before
   it: the source and `SourceAlone`, the focus and `FocusSeed`, the counts (`Changes`, `Making`), the generation options
   (`IslandOptions`: rocks, beach plants and inland plants hidden; `-no-rocks` sets the current world's), the inland
@@ -91,7 +94,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   Seed 1 on a 4-core cloud machine in .NET, before and after (medians of three): the home island raised 7.8 and 5.1 s,
   three made islands 4.6 and 2.7 s, the bone city 21.2 and 14.2 s, the giant's 12.1 and 5.1 s. Mono not measured.
 - **Still static:** `HomeLane`'s found lanes and finder (registered as the game loads), and the read-only tables
-  (`HillPath.Grades` and the like, `IslandPlan.LogAngles`).
+  (`HillPathFound.Grades` and the like, `IslandPlan.LogAngles`).
 - `GrownHome` (C151): the home island grown, one island with the village on its east point and today's hills the
   ridge's foothills, a ridge of about 300 m with two tops, a saddle and buttresses toward the dock, a hanging valley and its
   falls, three winding valleys, their streams and deltas, the reef, the lagoon and the island flora study's zones by

@@ -147,12 +147,12 @@ public class StiltInsideTests
             Assert.GreaterOrEqual(r.rests.Where(q => q.lying).Sum(q => q.takes), b.household.people, $"{b.household.name}: beds for {b.household.people}");
             Assert.Contains(StiltThings.Fire, r.placed, b.household.name);
             Assert.Contains("only theirs", r.placed, b.household.name);
-            Assert.IsNotNull(StiltTrades.Said(b.household.name), b.household.name);
+            Assert.IsNotNull(StiltOwnThings.Said(b.household.name), b.household.name);
             if (b.kit == StiltQuarterKit.Raft) continue;
             Assert.Contains(StiltThings.Board, r.placed, b.household.name);
             Assert.Contains("water jar", r.placed, b.household.name);
         }
-        Assert.AreEqual(Homes.Count(), Homes.Select(b => StiltTrades.Said(b.household.name)).Distinct().Count(), "no two homes keep the same thing");
+        Assert.AreEqual(Homes.Count(), Homes.Select(b => StiltOwnThings.Said(b.household.name)).Distinct().Count(), "no two homes keep the same thing");
     }
 
     [Test]

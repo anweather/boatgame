@@ -8,31 +8,9 @@ public enum BoneHour { Dawn, Noon, Dusk }
 
 public static class BoneTownSums
 {
-    sealed class Net
+    static readonly Lazy<TownNet<BoneWay>> net = new(() =>
     {
-        public readonly List<Vector2> at = new();
-        public readonly List<BoneWay> of = new();
-        public readonly List<List<(int to, float far)>> next = new();
-
-        public int Add(Vector2 p, BoneWay way)
-        {
-            at.Add(p);
-            of.Add(way);
-            next.Add(new List<(int, float)>());
-            return at.Count - 1;
-        }
-
-        public void Join(int a, int b)
-        {
-            float d = Vector2.Distance(at[a], at[b]);
-            next[a].Add((b, d));
-            next[b].Add((a, d));
-        }
-    }
-
-    static readonly Lazy<Net> net = new(() =>
-    {
-        var n = new Net();
+        var n = new TownNet<BoneWay>();
         foreach (var w in BoneLandingWays.All)
         {
             int was = -1;
@@ -51,7 +29,7 @@ public static class BoneTownSums
         }
         for (int i = 0; i < ways; i++)
             for (int j = i + 1; j < ways; j++)
-                if (n.of[i] != n.of[j] && Vector2.Distance(n.at[i], n.at[j]) < Mathf.Min(n.of[i].half + n.of[j].half, 2.6f) + 0.5f) n.Join(i, j);
+                if (n.way[i] != n.way[j] && Vector2.Distance(n.at[i], n.at[j]) < Mathf.Min(n.way[i].half + n.way[j].half, 2.6f) + 0.5f) n.Join(i, j);
         return n;
     });
 
@@ -114,7 +92,7 @@ public static class BoneTownSums
             house = h;
             home = BoneHomes.Of(h.name);
             var at = h.Door + h.Front * 0.6f;
-            water = BoneTownWorks.Water.Min(w => Walk(at, w));
+            water = BoneTownPlaces.Water.Min(w => Walk(at, w));
             green = Greens.Min(g => Walk(at, g));
             market = Walk(at, BoneLandingWays.MarketPlace.at);
             work = Vector2.Distance(WorkOf(h), h.Door) < 0.1f ? 0f : Walk(at, WorkOf(h));
@@ -148,7 +126,7 @@ public static class BoneTownSums
             switch (hour)
             {
                 case BoneHour.Dawn:
-                    Go(door, Closest(door, BoneTownWorks.Water), 1);
+                    Go(door, Closest(door, BoneTownPlaces.Water), 1);
                     if (away) Go(door, WorkOf(h), home.grown);
                     break;
                 case BoneHour.Noon:
@@ -169,7 +147,7 @@ public static class BoneTownSums
             Go(Beach, Landing, 3);
             Go(Landing, BoneLandingWays.MarketPlace.at, 12);
         }
-        return passed.Select(p => (n.at[p.Key.Item1], n.at[p.Key.Item2], n.of[p.Key.Item1] ?? n.of[p.Key.Item2], p.Value)).ToList();
+        return passed.Select(p => (n.at[p.Key.Item1], n.at[p.Key.Item2], n.way[p.Key.Item1] ?? n.way[p.Key.Item2], p.Value)).ToList();
     }
 
     public static int Busiest(BoneHour hour, string way)
@@ -230,7 +208,7 @@ public static class BoneTownSums
             {
                 var p = w.At(s, out _, out float h);
                 var eye = new Vector3(p.x, h + 1.6f, p.y);
-                if (Sees(eye, new Vector3(247f, 54f, 92f), "") || Sees(eye, new Vector3(BoneLandingWays.SkullFloor.at.x, BoneLandingWays.SkullFloorAt + 14f, BoneLandingWays.SkullFloor.at.y), "the Old One's skull") || Sees(eye, new Vector3(BoneTownWorks.SeaGateX, BoneTownWorks.SeaGateHigh, BoneTownWorks.SeaGateZ), "")) seen++;
+                if (Sees(eye, new Vector3(247f, 54f, 92f), "") || Sees(eye, new Vector3(BoneLandingWays.SkullFloor.at.x, BoneLandingWays.SkullFloorAt + 14f, BoneLandingWays.SkullFloor.at.y), "the Old One's skull") || Sees(eye, new Vector3(BoneTownQuay.SeaGateX, BoneTownQuay.SeaGateHigh, BoneTownQuay.SeaGateZ), "")) seen++;
             }
         return seen / (float)all;
     }

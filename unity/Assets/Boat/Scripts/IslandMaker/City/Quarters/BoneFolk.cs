@@ -69,7 +69,7 @@ public static class BoneFolk
             l.Add(new BonePerson(g.x + Mathf.Cos(turn) * off + Mathf.Sin(turn) * row, g.z - Mathf.Sin(turn) * off + Mathf.Cos(turn) * row, g.turn + 40f * k, k % 3 == 2 ? C : K, 270 + k, k == 4));
         }
         l.AddRange(new BonePerson[] { new(217f, 113f, 130f, W, 280), new(218.1f, 113.9f, 132f, W, 281, true), new(220.6f, 111.4f, 120f, W, 282), new(224f, 116.6f, 230f, S, 283), new(222.9f, 115.8f, 60f, S, 284), new(214.6f, 107.4f, 40f, C, 285) });
-        foreach (var (x, z) in BoneTownWorks.YardFires)
+        foreach (var (x, z) in BoneTownYards.YardFires)
             l.AddRange(new BonePerson[] { new(x - 0.2f, z + 1.15f, 175f, K, 240 + (int)x), new(x + 1.25f, z - 0.3f, 285f, S, 241 + (int)x, true), new(x + 1.9f, z + 1.6f, 200f, P, 242 + (int)x, true) });
         l.AddRange(new BonePerson[] { new(165.6f, 252.6f, 195f, W, 258), new(166.6f, 253.6f, 200f, W, 259, true), new(164f, 247.4f, 20f, C, 260), new(233.2f, 274f, 160f, K, 261), new(223.4f, 272f, 230f, S, 262), new(183.2f, 271.6f, 270f, C, 263), new(174f, 270.2f, 95f, W, 264), new(261.6f, 189f, 30f, K, 250), new(265.8f, 198.4f, 190f, K, 251), new(275.4f, 198.9f, 200f, S, 252), new(274.6f, 188.9f, 10f, S, 253), new(261.4f, 194.4f, 92f, K, 254), new(265.2f, 195.4f, 10f, S, 255), new(264.4f, 191.6f, 220f, S, 256) });
         var hall = BoneLanding.Houses[System.Array.FindIndex(BoneLanding.Houses, h => h.kit == BoneLandingKit.RibHall)];

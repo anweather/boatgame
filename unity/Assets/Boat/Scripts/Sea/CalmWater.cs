@@ -28,8 +28,6 @@ public static class CalmWater
 
     public static float GlassHere => on ? At(Since).y : 0f;
 
-    public static float SpeedHere => on ? At(Since).x : float.NaN;
-
     public static float GlassAhead(float upwind) => on ? At(Since + upwind / FrontSpeed).y : 0f;
 
     static float Since => double.IsNaN(gridFrom) ? 0f : (float)(GameClock.World - gridFrom);

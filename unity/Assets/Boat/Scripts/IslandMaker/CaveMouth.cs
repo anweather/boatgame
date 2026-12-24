@@ -101,6 +101,4 @@ public sealed class CaveMouth
             v = next[v];
         } while (v != start && collarCorners.Count <= next.Count);
     }
-
-    public int OpenEdges => collarCorners.Count;
 }

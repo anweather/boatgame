@@ -1,17 +1,13 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
+using static CapCraft;
 
 // The insides of the cap landing's inn and lantern works (docs/design/studies/city-from-ground/quarters/cap/inside/): the inn's room round its tuff stem, to be glad of after a storm (the great stove with wet cloaks and boots before it, the long tables, the counter and its kegs, the keepers' bed behind their curtain) and the sleeping room up in its cap; the works at work (lantern caps growing in their beds, mash in the vat, the trimming bench, caps hung to ripen, crates packed for the quay).
 public static class CapInside
 {
-    const float Front = -Mathf.PI * 0.5f, Round = 2f * Mathf.PI;
-    const string Flesh = CapCraft.Flesh, Shelf = CapCraft.Shelf, Puff = CapCraft.Puff, Moss = CapCraft.Moss, Tuff = CapCraft.Tuff, Dye = CapCraft.Dye, Lantern = CapCraft.Lantern, WornTuff = CapCraft.WornTuff, WornShelf = CapCraft.WornShelf;
+    const float Front = -Mathf.PI * 0.5f;
 
     public const float InnHearth = 2.02f;
-
-    static Vector3 V(float x, float y, float z) => new(x, y, z);
 
     static CapThing GreatStove() => new("the great stove", 1.7f, 1f, 2.4f, c =>
     {

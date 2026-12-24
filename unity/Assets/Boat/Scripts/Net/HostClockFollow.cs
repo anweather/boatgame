@@ -5,8 +5,6 @@ public sealed class HostClockFollow
 
     double shown = double.NegativeInfinity;
 
-    public double Shown => shown;
-
     int joining;
 
     public int Join() => ++joining;

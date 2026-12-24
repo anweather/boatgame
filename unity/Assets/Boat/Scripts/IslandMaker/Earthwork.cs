@@ -30,67 +30,81 @@ public sealed class Earthwork
 
     public float Apply(Vector2 p, float h)
     {
-        float d = (p - at).magnitude;
         switch (kind)
         {
-            case EarthworkKind.Level:
-            {
-                if (h <= 0f) return h;
-                float edge = Rim(p);
-                if (d >= edge + rim) return h;
-                float target = level;
-                if (terraces > 0 && terrace > 0f)
-                {
-                    float q = (h - level) / terrace, k = Mathf.Floor(q);
-                    float stepped = level + terrace * (k + IslandShape.Edge(0.78f, 1f, q - k));
-                    float core = edge * CoreShare;
-                    target = Mathf.Lerp(level, stepped, IslandShape.Edge(core, core * 1.5f, d));
-                }
-                float keep = shore > 0f ? IslandShape.Edge(shore, shore + ShoreRamp, h) : 1f;
-                return Mathf.Lerp(h, target, (1f - IslandShape.Edge(edge, edge + rim, d)) * keep);
-            }
-            case EarthworkKind.Crag:
-            {
-                float edge = Rim(p);
-                if (h <= 0f || d >= edge) return h;
-                float w = 1f - IslandShape.Edge(edge * 0.55f, edge, d);
-                return Mathf.Max(h, Mathf.Lerp(h, level, w));
-            }
-            case EarthworkKind.Channel:
-            {
-                if (h >= 0f) return h;
-                var ab = to - at;
-                float t = Mathf.Clamp01(Vector2.Dot(p - at, ab) / Mathf.Max(ab.sqrMagnitude, 1e-3f));
-                float across = (at + ab * t - p).magnitude, along = t * ab.magnitude;
-                float w = (1f - IslandShape.Edge(radius * 0.6f, radius, across)) * IslandShape.Edge(ClearOfBeach, ClearOfBeach + 15f, along);
-                return w <= 0f ? h : Mathf.Lerp(h, Mathf.Min(h, -depth), w);
-            }
-            case EarthworkKind.Slip:
-            {
-                var ab = to - at;
-                float len = ab.magnitude;
-                if (len < 1e-3f) return h;
-                var dir = ab / len;
-                float along = Vector2.Dot(p - at, dir), across = Mathf.Abs(Vector2.Dot(p - at, new Vector2(dir.y, -dir.x)));
-                if (along < 0f || along > len + rim || across > radius + SlipEdge) return h;
-                float y = along <= len ? CityYard.SlopeAt(this, along) : Mathf.Min(h, -depth);
-                return Mathf.Lerp(y, h, Mathf.Clamp01((across - radius) / SlipEdge));
-            }
-            case EarthworkKind.Dredge:
-            {
-                if (h >= 0f) return h;
-                var ab = to - at;
-                float t = Mathf.Clamp01(Vector2.Dot(p - at, ab) / Mathf.Max(ab.sqrMagnitude, 1e-3f));
-                float across = (at + ab * t - p).magnitude;
-                if (across >= radius) return h;
-                return Mathf.Lerp(h, Mathf.Min(h, -depth), 1f - IslandShape.Edge(radius * 0.6f, radius, across));
-            }
-            default:
-            {
-                if (h >= 0f || d >= radius) return h;
-                float w = (1f - IslandShape.Edge(radius * 0.7f, radius, d)) * IslandShape.Edge(-0.6f, -1.5f, h);
-                return Mathf.Lerp(h, Mathf.Min(h, -depth), w);
-            }
+            case EarthworkKind.Level: return Levelled(p, h);
+            case EarthworkKind.Crag: return Cragged(p, h);
+            case EarthworkKind.Channel: return Channelled(p, h);
+            case EarthworkKind.Slip: return Slipped(p, h);
+            case EarthworkKind.Dredge: return Dredged(p, h);
+            default: return Hollowed(p, h);
         }
+    }
+
+    float Levelled(Vector2 p, float h)
+    {
+        float d = (p - at).magnitude;
+        if (h <= 0f) return h;
+        float edge = Rim(p);
+        if (d >= edge + rim) return h;
+        float target = level;
+        if (terraces > 0 && terrace > 0f)
+        {
+            float q = (h - level) / terrace, k = Mathf.Floor(q);
+            float stepped = level + terrace * (k + IslandShape.Edge(0.78f, 1f, q - k));
+            float core = edge * CoreShare;
+            target = Mathf.Lerp(level, stepped, IslandShape.Edge(core, core * 1.5f, d));
+        }
+        float keep = shore > 0f ? IslandShape.Edge(shore, shore + ShoreRamp, h) : 1f;
+        return Mathf.Lerp(h, target, (1f - IslandShape.Edge(edge, edge + rim, d)) * keep);
+    }
+
+    float Cragged(Vector2 p, float h)
+    {
+        float d = (p - at).magnitude;
+        float edge = Rim(p);
+        if (h <= 0f || d >= edge) return h;
+        float w = 1f - IslandShape.Edge(edge * 0.55f, edge, d);
+        return Mathf.Max(h, Mathf.Lerp(h, level, w));
+    }
+
+    float Channelled(Vector2 p, float h)
+    {
+        if (h >= 0f) return h;
+        var ab = to - at;
+        float t = Mathf.Clamp01(Vector2.Dot(p - at, ab) / Mathf.Max(ab.sqrMagnitude, 1e-3f));
+        float across = (at + ab * t - p).magnitude, along = t * ab.magnitude;
+        float w = (1f - IslandShape.Edge(radius * 0.6f, radius, across)) * IslandShape.Edge(ClearOfBeach, ClearOfBeach + 15f, along);
+        return w <= 0f ? h : Mathf.Lerp(h, Mathf.Min(h, -depth), w);
+    }
+
+    float Slipped(Vector2 p, float h)
+    {
+        var ab = to - at;
+        float len = ab.magnitude;
+        if (len < 1e-3f) return h;
+        var dir = ab / len;
+        float along = Vector2.Dot(p - at, dir), across = Mathf.Abs(Vector2.Dot(p - at, new Vector2(dir.y, -dir.x)));
+        if (along < 0f || along > len + rim || across > radius + SlipEdge) return h;
+        float y = along <= len ? CityYard.SlopeAt(this, along) : Mathf.Min(h, -depth);
+        return Mathf.Lerp(y, h, Mathf.Clamp01((across - radius) / SlipEdge));
+    }
+
+    float Dredged(Vector2 p, float h)
+    {
+        if (h >= 0f) return h;
+        var ab = to - at;
+        float t = Mathf.Clamp01(Vector2.Dot(p - at, ab) / Mathf.Max(ab.sqrMagnitude, 1e-3f));
+        float across = (at + ab * t - p).magnitude;
+        if (across >= radius) return h;
+        return Mathf.Lerp(h, Mathf.Min(h, -depth), 1f - IslandShape.Edge(radius * 0.6f, radius, across));
+    }
+
+    float Hollowed(Vector2 p, float h)
+    {
+        float d = (p - at).magnitude;
+        if (h >= 0f || d >= radius) return h;
+        float w = (1f - IslandShape.Edge(radius * 0.7f, radius, d)) * IslandShape.Edge(-0.6f, -1.5f, h);
+        return Mathf.Lerp(h, Mathf.Min(h, -depth), w);
     }
 }

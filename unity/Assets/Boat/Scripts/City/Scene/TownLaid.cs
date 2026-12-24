@@ -114,7 +114,7 @@ public sealed class TownLaid : MonoBehaviour
         ground = new Material(Resources.Load<Material>(GroundLook)) { name = "The town's ground" };
         ground.SetTexture(LookId, look);
         blades = Resources.Load<Material>(BladesLook);
-        straw = TestGroundScattered.Straw();
+        straw = StrawPicture.Made();
         made.Add(look);
         made.Add(ground);
         made.Add(straw);

@@ -8,7 +8,12 @@ public static class MeteorAim
 
     public delegate void SeaAlong(double[] x, double[] z, int n, double[] heights);
 
-    [ThreadStatic] static double[] xs, zs, heights;
+    sealed class Steps
+    {
+        public readonly double[] xs = new double[MostSteps], zs = new double[MostSteps], heights = new double[MostSteps];
+    }
+
+    [ThreadStatic] static Steps kept;
 
     public static bool Point((double x, double y, double z) eyes, (double x, double y, double z) look, Func<double, double, double> seaAt, double groundAlong, out (double x, double y, double z) point, out bool onGround) =>
         Point(eyes, look, seaAt, (x, z, n, into) =>
@@ -22,52 +27,70 @@ public static class MeteorAim
         point = default;
         onGround = false;
         if (length < 1e-9) return false;
-        var way = (x: look.x / length, y: look.y / length, z: look.z / length);
-        (double x, double y, double z) At(double s) => (eyes.x + way.x * s, eyes.y + way.y * s, eyes.z + way.z * s);
-        double Over(double s)
+        var line = new Line(eyes, (look.x / length, look.y / length, look.z / length), seaAt);
+        double most = Math.Min(Farthest, double.IsNaN(groundAlong) ? Farthest : groundAlong);
+        int steps = (int)Math.Floor((most + 1e-9) / Step);
+        if (line.Over(0.0) > 0.0 && steps > 0 && FirstUnder(line, seaAlong, steps) is double under)
+        {
+            point = line.At(Closed(line, under));
+            return true;
+        }
+        if (double.IsNaN(groundAlong) || groundAlong > Farthest) return false;
+        point = line.At(groundAlong);
+        onGround = true;
+        return true;
+    }
+
+    readonly struct Line
+    {
+        readonly (double x, double y, double z) eyes, way;
+        readonly Func<double, double, double> seaAt;
+
+        public Line((double x, double y, double z) eyes, (double x, double y, double z) way, Func<double, double, double> seaAt)
+        {
+            this.eyes = eyes;
+            this.way = way;
+            this.seaAt = seaAt;
+        }
+
+        public (double x, double y, double z) At(double s) => (eyes.x + way.x * s, eyes.y + way.y * s, eyes.z + way.z * s);
+
+        public double Over(double s)
         {
             var p = At(s);
             return p.y - seaAt(p.x, p.z);
         }
-        double most = Math.Min(Farthest, double.IsNaN(groundAlong) ? Farthest : groundAlong);
-        int steps = (int)Math.Floor((most + 1e-9) / Step);
-        if (Over(0.0) > 0.0 && steps > 0)
+    }
+
+    static double? FirstUnder(in Line line, SeaAlong seaAlong, int steps)
+    {
+        var at = kept ??= new Steps();
+        for (int from = 1, batch = FirstBatch; from <= steps; batch *= 2)
         {
-            xs ??= new double[MostSteps];
-            zs ??= new double[MostSteps];
-            heights ??= new double[MostSteps];
-            int from = 1, batch = FirstBatch;
-            while (from <= steps)
+            int n = Math.Min(batch, steps - from + 1);
+            for (int i = 0; i < n; i++)
             {
-                int n = Math.Min(batch, steps - from + 1);
-                for (int i = 0; i < n; i++)
-                {
-                    var p = At((from + i) * Step);
-                    xs[i] = p.x;
-                    zs[i] = p.z;
-                }
-                seaAlong(xs, zs, n, heights);
-                for (int i = 0; i < n; i++)
-                {
-                    double s = (from + i) * Step;
-                    if (At(s).y - heights[i] > 0.0) continue;
-                    double over = s - Step, under = s;
-                    while (under - over > Closely)
-                    {
-                        double mid = (over + under) / 2.0;
-                        if (Over(mid) > 0.0) over = mid;
-                        else under = mid;
-                    }
-                    point = At(under);
-                    return true;
-                }
-                from += n;
-                batch *= 2;
+                var p = line.At((from + i) * Step);
+                at.xs[i] = p.x;
+                at.zs[i] = p.z;
             }
+            seaAlong(at.xs, at.zs, n, at.heights);
+            for (int i = 0; i < n; i++)
+                if (!(line.At((from + i) * Step).y - at.heights[i] > 0.0)) return (from + i) * Step;
+            from += n;
         }
-        if (double.IsNaN(groundAlong) || groundAlong > Farthest) return false;
-        point = At(groundAlong);
-        onGround = true;
-        return true;
+        return null;
+    }
+
+    static double Closed(in Line line, double under)
+    {
+        double over = under - Step;
+        while (under - over > Closely)
+        {
+            double mid = (over + under) / 2.0;
+            if (line.Over(mid) > 0.0) over = mid;
+            else under = mid;
+        }
+        return under;
     }
 }

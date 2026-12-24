@@ -118,6 +118,7 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
 
 ## Sent and saved (X17)
 
+- Its files: `PatchPack` (what is sent and saved), over `PatchPackWriter` and `PatchPackReader` (the bytes each way).
 - **`PatchState`**: one patch's whole state (heat, wetness, burning, burnt, scorched, pitch, its burning and drying
   clocks): `set.StateOf(i)`, `set.Put(i, s)`, then `set.Settle(steps, seconds)` once (it rebuilds the burning list,
   whose order the sums do not depend on). Put with every patch's state gives the same `Hash`.

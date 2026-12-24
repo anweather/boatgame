@@ -42,7 +42,7 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   saw 12-13 ms in a build); a fire past the keep for 8 minutes held at most 19. The 5e game's own weather (rain,
   storms, meteor showers) never acts (`CalmPeriods` for ever). With nobody given, everything sleeps and the world steps
   with nothing awake.
-- **The wind** (I33): `Wind` is the wind over the isle (toward east, north, in m/s; `ValleyChemShown` hands in the sea's,
+- **The wind** (I33, `ValleyWind`, which owns this and the embers): `Wind` is the wind over the isle (toward east, north, in m/s; `ValleyChemShown` hands in the sea's,
   `WindOverLand`). Before each tick `Blow` gives the core its wind (`world.Wind` for that tick, the core's 4 ways) on
   the wind's share of ticks (`WindyShare`), split between its east-west and north-south ways by how much it blows along
   each, counted (`WindShares`, owed in thousandths: no draw). **Never every tick** (I34, the user, 2026-12-06: "Ragged
@@ -108,7 +108,7 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   water is never wet ground. Scorched is the ash a burnt cell keeps (`FreshAsh` 200 rising to `Ash` 255 over `AshAfter`, 360 ticks, in six steps, so burnt ground goes from black char to grey ash, X44), or grass or brush burnt to dirt without it
   (170; 80 once green shoots come). It lists the burning and smoking cells by chunk (`PickBurning`, `PickSmoking`: a few
   at a time near the eye, by a stride that turns) and finds the fire's middle (`Middle`).
-- `ValleyChemShown` (the Unity part, I26b; not built by the core): one a scene, made as a scene loads wherever the isle
+- `ValleyChemShown` (the Unity part, I26b; not built by the core; it draws its fire by `ValleyFlames`, `ValleyFireParts` and `ValleyFrontLights`): one a scene, made as a scene loads wherever the isle
   is handed in. **Only on the host or a lone player** (`Peers.Net`, I26c): a joiner makes, steps and draws nothing
   (logged once, "VALLEY CHEM a joiner: no world here"), and drops a world it made alone before joining; the host's
   characters are every player's place (`Crews.Shared`). Sending the cells to joiners is I27. It makes the chemistry when a player first comes within 600 m of the isle's reach (about 0.1 s, its
@@ -190,7 +190,7 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
 - **Shaders:** none of its own (the cells' include is the world's, `Scripts/World/Shaders/ValleyCells.hlsl`, so the land and
   the look may read it). **Tests:** `core/Tests.Valleychem/ValleyChemistryTests.cs`, `ValleyCellLookTests.cs`, `ValleyWarmthTests.cs`, `UphillFireTests.cs` and `GrassWaterTests.cs` (the
   project `Tests.Valleychem`, which references `core/Chemistry`); no Unity tests. `core/World/World.csproj` compiles its
-  plain files by name (`ValleyCells`, `ValleyChemistry`, `ValleyCellLook`, `CellWarmth`, `UphillFire`, `GrassWater`, `GrassByHour`; not `ValleyChemShown`) and so references
+  plain files by name (`ValleyCells`, `ValleyChemistry`, `ValleyWind`, `ValleyCellLook`, `CellWarmth`, `UphillFire`, `GrassWater`, `GrassByHour`; not `ValleyChemShown`) and so references
   `core/Chemistry`.
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs`,
   `dotnet test core/Tests.Valleychem` and its long test (`--settings core/Tests/long.runsettings`); a change to the

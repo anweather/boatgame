@@ -6,32 +6,35 @@ using System.Text;
 using UnityEngine;
 
 // A charm's spell cast in a bench view (B378, tools/measure/bench.mjs -bench-views cast-meteor,...): from the view's eye at a point Ahead metres before it on the sea, as the charm casts it (Meteors.Cast, Meteors.CastWave, Lightnings.Cast, Icebergs.Cast); every frame timed Before seconds before the cast, through its own During and After seconds after, and each stretch's mean, p95 and worst frame, its frames over 16.6 ms and our dearest costs (Cost) go in <bench>.casts.txt, each frame in <bench>.cast-frames.csv.
-public static class BenchCast
+public sealed class BenchCast
 {
-    public const float Ahead = 80f, Before = 5f, After = 30f;
+    const float Ahead = 80f, Before = 5f, After = 30f;
 
-    public static float During(string kind) => kind switch
+    static float During(string kind) => kind switch
     {
         "wave" => 45f,
         "iceberg" => 12f,
         _ => 8f,
     };
 
-    static readonly StringBuilder summary = new();
-    static readonly StringBuilder frames = new StringBuilder().AppendLine("view,stretch,t_s,ms,main_ms,gpu_ms,cast_ms,dearest");
+    readonly string benchFile;
+    readonly StringBuilder summary = new();
+    readonly StringBuilder frames = new StringBuilder().AppendLine("view,stretch,t_s,ms,main_ms,gpu_ms,cast_ms,dearest");
 
-    public static readonly string[] Own = { "Meteors.Update", "Icebergs.Update", "IcebergBody.FixedUpdate", "IcebergBody.LateUpdate", "Lightnings.Update", "SeaHeightSources.Sampled", "SeaHeightSources.Breaking" };
+    static readonly string[] Own = { "Meteors.Update", "Icebergs.Update", "IcebergBody.FixedUpdate", "IcebergBody.LateUpdate", "Lightnings.Update", "SeaHeightSources.Sampled", "SeaHeightSources.Breaking" };
 
     static bool IsOwn(string name) => System.Array.IndexOf(Own, name) >= 0;
 
-    static float worstOwn, worstOwnAt;
+    float worstOwn, worstOwnAt;
 
-    public const float OwnSaidFrom = 2f;
+    const float OwnSaidFrom = 2f;
 
     static readonly WaitForEndOfFrame EndOfFrame = new();
-    static string worstOwnIn;
+    string worstOwnIn;
 
-    public static IEnumerator Run(BenchView v, string benchFile)
+    public BenchCast(string benchFile) => this.benchFile = benchFile;
+
+    public IEnumerator Run(BenchView v)
     {
         var cam = Camera.main.transform;
         var from = cam.position;
@@ -108,7 +111,7 @@ public static class BenchCast
         }
     }
 
-    static IEnumerator Stretch(string view, string name, float seconds, List<(string, List<float>, List<float>, string)> into)
+    IEnumerator Stretch(string view, string name, float seconds, List<(string, List<float>, List<float>, string)> into)
     {
         var ms = new List<float>(4096);
         var main = new List<float>(4096);
@@ -137,7 +140,7 @@ public static class BenchCast
         into.Add((name, ms, main, Indented(Cost.Report(), 6)));
     }
 
-    static long[] since = new long[64], atCast = new long[64];
+    long[] since = new long[64], atCast = new long[64];
 
     static string Indented(string report, int most)
     {

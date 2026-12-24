@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 // The bone city's landing quarter's own kinds of building (its guide: docs/design/cities/bone/), each a building kit recipe made from the settlement plan's building (its plot, its height, its form, its household's standing and its seed): the house of ribs, leaning, burrowed, a shop or the inn, and the heaped hut (BoneHouses); the rib hall and the whale's skull (BoneGreat); and here the vault of whole vertebrae (the bone store in two floors, the oil store under a jaw) and the try-works with its smoking chimney; and the stalls, counters and strings of lamps the streets share. The front, z = 0, is the side the plan's door is on; y = 0 is the plan's floor.
@@ -8,9 +6,6 @@ public static class BoneLandingKit
 {
     public const string Id = "bone-landing", RibHouse = "ribbed house", KelpHut = "heaped hut", Vault = "bone vault", TryWorks = "try-house", RibHall = "great rib hall", Skull = "whale's skull";
     public static readonly string[] Kinds = { RibHouse, KelpHut, Vault, TryWorks, RibHall, Skull };
-    const float Rod = 0.13f;
-
-    public static bool Has(string kind) => kind != null && Array.IndexOf(Kinds, kind) >= 0;
 
     static float U(int seed, int k, int salt) => BoneParts.U(seed, k, salt);
 
@@ -36,8 +31,6 @@ public static class BoneLandingKit
 
     public static string[] Features(SettlementBuilding h) => new[] { h.household.use, h.household.standing.ToString() };
 
-    static string RibOf(Standing s) => s == Standing.High ? BoneParts.Oiled : s == Standing.Low ? BoneParts.OldRib : BoneParts.Rib;
-
     static void Stack(KitRecipe r, Vector3 foot, float wide, float high, int seed, int sooted = 2)
     {
         int n = Mathf.Max(3, Mathf.RoundToInt(high / (wide * 0.62f)));
@@ -51,13 +44,6 @@ public static class BoneLandingKit
             y += h;
         }
         r.Add(SolidShape.Round, CityLooks.Opening, new Vector3(foot.x, y + 0.02f, foot.z), new Vector3(wide * 0.42f, 0.03f, wide * 0.42f), Quaternion.identity);
-    }
-
-    public static void Bench(KitRecipe r, Vector3 at, float turn, int seed, float length = 2.1f)
-    {
-        var by = Quaternion.Euler(0f, turn, 0f);
-        foreach (float s in new[] { -0.5f, 0.5f }) BoneParts.Drum(r, BoneParts.Vertebra, at + by * new Vector3(s * (length - 0.5f), -0.06f, 0f), 0.44f, 0.4f, turn, false);
-        BoneParts.Bowed(r, BoneParts.Rib, at + by * new Vector3(-length * 0.5f, 0.5f, 0f), at + by * new Vector3(length * 0.5f, 0.52f, 0f), Vector3.down * 0.06f, 0.13f, 0.1f, 4, KitPart.Beam);
     }
 
     public static void Counter(KitRecipe r, Vector3 at, float turn, float length, int seed)
@@ -101,17 +87,17 @@ public static class BoneLandingKit
             for (int i = 0; i < pairs; i++)
             {
                 bool end = i == 0 || i == pairs - 1;
-                BoneParts.Pair(roof, mid, Mathf.Lerp(front + 0.12f, back - 0.12f, i / (pairs - 1f)), end ? hump : hump.Grown(-0.12f), end ? 0.15f : 0.11f, end ? 0.9f : 0f, seed + i, BoneParts.Rib, footHigh: 0f);
+                BoneHumps.Pair(roof, mid, Mathf.Lerp(front + 0.12f, back - 0.12f, i / (pairs - 1f)), end ? hump : hump.Grown(-0.12f), end ? 0.15f : 0.11f, end ? 0.9f : 0f, seed + i, BoneParts.Rib, footHigh: 0f);
             }
-            BoneParts.Roof(roof, mid, front + 0.28f, back - 0.28f, hump, seed + 7, s);
+            BoneHumps.Roof(roof, mid, front + 0.28f, back - 0.28f, hump, seed + 7, s);
             foreach (float z in new[] { front + 0.42f, back - 0.42f })
             {
                 bool ahead = z < d * 0.5f;
-                BoneParts.Screen(roof, mid, z, hump.Grown(-0.04f), ahead ? -1 : 1, seed + (ahead ? 1 : 2), s);
+                BoneHumps.Screen(roof, mid, z, hump.Grown(-0.04f), ahead ? -1 : 1, seed + (ahead ? 1 : 2), s);
             }
             BoneParts.Merge(r, roof, new Vector3(0f, high - 0.12f, 0f), 0f);
-            if (store) Hoist(r, mid, front, high, seed);
-            else Jaw(r, mid, left, right, front, back, high, rise, seed);
+            if (store) Hoist(r, mid, front, high);
+            else Jaw(r, mid, left, right, front, back, high, rise);
         }
         for (int i = 0; i < (shop ? 5 : 3); i++)
         {
@@ -121,9 +107,9 @@ public static class BoneLandingKit
         }
         if (shop)
         {
-            BoneParts.Awning(r, left - 0.1f, right + 0.1f, -0.62f, front + 0.2f, 2.32f, 2.6f, seed + 4, s, BoneParts.Dyed);
+            BoneParts.Awning(r, left - 0.1f, right + 0.1f, -0.62f, front + 0.2f, 2.32f, 2.6f, seed + 4, s, BoneHumps.Dyed);
             foreach (float x in new[] { left + 0.05f, right - 0.05f }) BoneParts.Bowed(r, BoneParts.Rib, new Vector3(x, 1.35f, front), new Vector3(x, 2.36f, -0.5f), Vector3.back * 0.12f, 0.05f, 0.035f, 3);
-            BoneParts.Sign(r, new Vector3(left + 0.35f, 3.05f, front), 0f, "oil seller", seed);
+            BoneParts.Sign(r, new Vector3(left + 0.35f, 3.05f, front), 0f, "oil seller");
         }
         r.Block(SolidShape.Box, BoneParts.Vertebra, new Vector3(left, 0f, front), new Vector3(right, high, back));
         if (!shop) r.Block(SolidShape.Prism, BoneParts.Kelp, new Vector3(left, high, front), new Vector3(right, high + 2f, back));
@@ -154,7 +140,7 @@ public static class BoneLandingKit
         Rim(new Vector3(left + 0.22f, y, front + 0.4f), new Vector3(left + 0.22f, y, back - 0.2f), 80);
     }
 
-    static void Hoist(KitRecipe r, float mid, float front, float high, int seed)
+    static void Hoist(KitRecipe r, float mid, float front, float high)
     {
         BoneParts.Slab(r, CityLooks.WornPlank, new Vector3(mid, 3.68f, front + 0.22f), new Vector3(1.6f, 1.55f, 0.08f), Quaternion.identity);
         foreach (float y in new[] { 3.2f, 4.15f }) BoneParts.Bowed(r, BoneParts.Rib, new Vector3(mid - 0.8f, y, front + 0.12f), new Vector3(mid + 0.8f, y, front + 0.12f), Vector3.zero, 0.05f, 0.045f, 1, KitPart.Beam);
@@ -167,7 +153,7 @@ public static class BoneLandingKit
         BoneParts.Slab(r, CityLooks.Rope, new Vector3(mid, 2.75f, front - 1.8f), new Vector3(0.44f, 0.07f, 0.34f), Quaternion.identity);
     }
 
-    static void Jaw(KitRecipe r, float mid, float left, float right, float front, float back, float high, float rise, int seed)
+    static void Jaw(KitRecipe r, float mid, float left, float right, float front, float back, float high, float rise)
     {
         foreach (float s in new[] { -1f, 1f })
         {
@@ -185,9 +171,9 @@ public static class BoneLandingKit
         for (int i = 0; i < 4; i++)
         {
             bool end = i == 0 || i == 3;
-            BoneParts.Pair(r, mid, Mathf.Lerp(front, back, i / 3f), end ? hump : hump.Grown(-0.1f), end ? 0.24f : 0.19f, end ? 1.3f : 0f, seed + i, i == 1 ? BoneParts.OldRib : BoneParts.Rib, footHigh: 0.6f);
+            BoneHumps.Pair(r, mid, Mathf.Lerp(front, back, i / 3f), end ? hump : hump.Grown(-0.1f), end ? 0.24f : 0.19f, end ? 1.3f : 0f, seed + i, i == 1 ? BoneParts.OldRib : BoneParts.Rib, footHigh: 0.6f);
         }
-        BoneParts.Roof(r, mid, front + 0.25f, back - 0.25f, hump, seed, s, 0.33f);
+        BoneHumps.Roof(r, mid, front + 0.25f, back - 0.25f, hump, seed, s, 0.33f);
         foreach (float side in new[] { -1f, 1f }) BoneParts.Bowed(r, BoneParts.Rib, new Vector3(mid + side * hump.At(0.33f).x, hump.At(0.33f).y + 0.02f, front - 0.2f), new Vector3(mid + side * hump.At(0.33f).x, hump.At(0.33f).y + 0.02f, back + 0.2f), Vector3.zero, 0.08f, 0.06f, 1, KitPart.Beam);
         float hearth = 7.1f;
         BoneParts.Block(r, KitPart.Wall, BoneParts.Shingle + KitMesh.Worn, new Vector3(mid - 2.6f, -0.1f, hearth - 1.05f), new Vector3(mid + 2.6f, 0.95f, hearth + 1.1f));
@@ -199,7 +185,7 @@ public static class BoneLandingKit
             BoneParts.Bowed(r, BoneParts.Rib, new Vector3(x - 0.62f, 0f, hearth - 1.3f), new Vector3(x + 0.62f, 0f, hearth - 1.3f), Vector3.up * 0.95f, 0.09f, 0.08f, 5);
             r.Begin(KitPart.Tub, BoneParts.Soot);
             r.near.Add(new KitSolid(SolidShape.Round, BoneParts.Soot, r.parts.Count - 1, new Vector3(x, 1.25f, hearth), new Vector3(2.1f, 0.85f, 2.1f), Quaternion.identity, 0, 0f, BoneForm.AlongY));
-            r.Add(SolidShape.Smooth, BoneParts.Dyed, new Vector3(x, 1.63f, hearth), new Vector3(1.36f, 0.04f, 1.36f), Quaternion.identity);
+            r.Add(SolidShape.Smooth, BoneHumps.Dyed, new Vector3(x, 1.63f, hearth), new Vector3(1.36f, 0.04f, 1.36f), Quaternion.identity);
             BoneParts.Bowed(r, BoneParts.Rib, new Vector3(x + 0.5f, 1.72f, hearth - 1.1f), new Vector3(x - 0.3f, 1.8f, hearth + 1f), Vector3.zero, 0.04f, 0.03f, 1);
         }
         Stack(r, new Vector3(mid, 0f, 10.4f), 1.75f, 9.4f, seed + 5, 3);
@@ -211,55 +197,5 @@ public static class BoneLandingKit
         r.Threshold(new Vector3(mid - 1.2f, BoneParts.Floor, front - 0.4f), new Vector3(mid + 1.2f, 2f, front + 0.7f), front);
         r.Room(new Vector3(mid - 1.9f, BoneParts.Floor, front + 0.6f), new Vector3(mid + 1.9f, 2f, hearth - 1.9f), false);
         r.Block(SolidShape.Prism, BoneParts.Kelp, new Vector3(0.7f, 1.8f, front), new Vector3(w - 0.7f, rise, back));
-    }
-
-    public static void Festoon(KitRecipe r, Vector3 a, Vector3 b, float sag, int seed, int lamps)
-    {
-        const int steps = 6;
-        Vector3 At(float t) => Vector3.Lerp(a, b, t) + Vector3.down * (sag * 4f * t * (1f - t));
-        for (int i = 0; i < steps; i++) BoneParts.Cord(r, At(i / (float)steps), At((i + 1f) / steps), 0.03f);
-        for (int i = 0; i < lamps; i++) BoneParts.Hung(r, At((i + 1f) / (lamps + 1f)), 0.22f + 0.1f * U(seed, i, 7403));
-        BoneParts.Fronds(r, At(0.06f), At(0.2f), 0.6f, seed, Standing.Middle, 0.8f);
-        BoneParts.Fronds(r, At(0.8f), At(0.93f), 0.7f, seed + 3, Standing.Middle, 0.8f);
-    }
-
-    public static void Stall(KitRecipe r, Vector3 at, float turn, int kind, int seed)
-    {
-        var by = Quaternion.Euler(0f, turn, 0f);
-        Counter(r, at, turn, 1.9f, seed);
-        Vector3 On(float x, float y, float z) => at + by * new Vector3(x, 0.86f + y, z);
-        switch (kind)
-        {
-            case 0:
-                for (int i = 0; i < 9; i++) BoneParts.Slab(r, BoneParts.SplitFish, On(-0.8f + 0.19f * i, 0.02f + 0.03f * (i % 3), 0f), new Vector3(0.13f, 0.05f, 0.46f), by * Quaternion.Euler(0f, 16f * KitNoise.Hash(seed, i, 7411), 0f));
-                break;
-            case 1:
-                for (int i = 0; i < 7; i++) BoneParts.Pot(r, On(-0.75f + 0.25f * i, 0f, i % 2 == 0 ? 0.12f : -0.14f), 0.2f + 0.05f * U(seed, i, 7413), 0.2f + 0.14f * U(seed, i, 7415), seed + i, i % 3 == 0);
-                break;
-            case 2:
-                for (int i = 0; i < 8; i++) BoneParts.Slab(r, BoneParts.Baleen, On(-0.8f + 0.22f * i, 0.24f, 0.05f), new Vector3(0.16f, 0.46f, 0.02f), by * Quaternion.Euler(12f, 10f * KitNoise.Hash(seed, i, 7417), 0f));
-                break;
-            case 3:
-                for (int i = 0; i < 5; i++) BoneParts.Slab(r, i % 2 == 0 ? BoneParts.Dyed : BoneParts.Rye, On(-0.7f + 0.35f * i, 0.09f, 0f), new Vector3(0.3f, 0.16f + 0.05f * (i % 2), 0.5f), by);
-                break;
-            case 4:
-                for (int i = 0; i < 6; i++) BoneParts.Bowed(r, i % 2 == 0 ? BoneParts.Rib : BoneParts.Oiled, On(-0.75f + 0.28f * i, 0.04f, -0.25f), On(-0.7f + 0.3f * i, 0.05f, 0.28f), Vector3.up * 0.05f, 0.035f, 0.02f, 2);
-                BoneParts.Drum(r, BoneParts.Rib, On(0.8f, 0f, 0f), 0.24f, 0.2f, 0f, true);
-                break;
-            default:
-                BoneParts.Fronds(r, On(-0.85f, 0.03f, -0.36f), On(0.85f, 0.03f, -0.36f), 0.55f, seed, Standing.Middle, 0.9f);
-                for (int i = 0; i < 4; i++) BoneParts.Slab(r, i % 2 == 0 ? BoneParts.Kelp : BoneParts.NewKelp, On(-0.6f + 0.4f * i, 0.09f, 0f), new Vector3(0.42f, 0.16f, 0.5f), by * Quaternion.Euler(0f, 14f * i, 0f));
-                break;
-        }
-        for (int i = 0; i < 6; i++)
-        {
-            var hung = at + by * new Vector3(-0.85f + 0.34f * i, 2.12f, 0.34f);
-            if (kind is 0 or 1) BoneParts.Split(r, hung, 0.5f + 0.14f * U(seed, i, 7441), turn, seed + i);
-            else if (kind is 2 or 4) BoneParts.Slab(r, BoneParts.Baleen, hung + Vector3.down * 0.3f, new Vector3(0.11f, 0.6f, 0.02f), by * Quaternion.Euler(0f, 0f, 5f * KitNoise.Hash(seed, i, 7443)));
-            else BoneParts.Slab(r, i % 2 == 0 ? BoneParts.Dyed : BoneParts.Rye, hung + Vector3.down * 0.32f, new Vector3(0.24f, 0.62f + 0.12f * (i % 3), 0.02f), by);
-        }
-        BoneParts.Bowed(r, BoneParts.OldRib, at + by * new Vector3(-1.2f, 2.14f, 0.34f), at + by * new Vector3(1.2f, 2.14f, 0.34f), Vector3.zero, 0.035f, 0.03f, 1, KitPart.Beam);
-        BoneParts.Basket(r, at + by * new Vector3(-0.75f, 0f, -0.68f), 0.5f, 0.34f, seed, kind == 0 ? BoneParts.SplitFish : kind == 5 ? BoneParts.NewKelp : null);
-        BoneParts.Pot(r, at + by * new Vector3(0.7f, 0f, -0.66f), 0.42f, 0.4f, seed + 1);
     }
 }

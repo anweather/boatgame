@@ -15,144 +15,140 @@ public static class SquareStairs
         public readonly List<CityArea> joints = new();
     }
 
+    sealed class Served
+    {
+        public CityStreet street;
+        public CityStair stair;
+        public Vector3 end;
+        public bool carried;
+        public readonly List<(CityStreet street, List<Vector3> was)> before = new();
+
+        public void PutBack()
+        {
+            foreach (var (o, was) in before) Put(o, was);
+        }
+    }
+
     public static bool Lay(IslandShape shape, CityPlan plan, CityArea a, List<CityStreet> streets, Said said = null)
     {
-        if (said != null && said.refused.Contains(a.at))
-        {
-            said.squares++;
-            return false;
-        }
-        var made = new List<(CityStreet s, List<Vector3> was, CityStair t, Vector3 end)>();
-        var lanes = new List<(CityStreet s, List<Vector3> was)>();
-        var heads = new List<(Vector2 at, float radius)>();
-        bool all = true;
-        int fromBelow = 0, unfit = 0, carried = 0, others = 0;
+        if (said != null) said.squares++;
+        if (said != null && said.refused.Contains(a.at)) return false;
+        var made = new List<Served>();
+        int others = 0, below = 0;
         foreach (var s in streets)
         {
-            var pts = s.way.points;
-            if (s.island || pts.Count < 2 || plan.stairs.Exists(t => t.street == s) || made.Exists(m => m.s == s) || lanes.Exists(l => l.s == s)) continue;
-            bool atEnd = OnEdge(a, pts[pts.Count - 1]), atStart = OnEdge(a, pts[0]);
-            if (atEnd == atStart) continue;
-            var line = new List<Vector3>(pts);
-            if (atStart) line.Reverse();
-            float own = Back(line, OwnBack);
-            if (Mathf.Abs(own - a.top) <= StreetBeds.MeetMost) continue;
+            if (s.island || s.way.points.Count < 2 || plan.stairs.Exists(t => t.street == s) || made.Exists(m => m.before.Exists(o => o.street == s)) || !FromAnotherTerrace(a, s, out var line, out float own)) continue;
             others++;
-            bool below = own < a.top;
-            if (below) fromBelow++;
-            if (atStart && plan.waterfront.Exists(e => e.street == s))
-            {
-                unfit++;
-                all = false;
-                continue;
-            }
-            int cut = line.Count - 1;
-            if (below)
-                while (cut > 0 && line[cut].y > own + OnItsOwn) cut--;
-            else
-                while (cut > 0 && line[cut].y < own - OnItsOwn) cut--;
-            var end = line[cut];
-            var at = new Vector2(end.x, end.z);
-            if (cut < 1 || (at - a.at).magnitude < a.radius - EdgeSlack)
-            {
-                unfit++;
-                all = false;
-                continue;
-            }
-            CityStair stair = null;
-            List<CityStreet> cutBack = null;
-            int chosen = -1;
-            float back = 0f;
-            for (int k = cut; k >= 1 && back <= OwnBack; k--)
-            {
-                if (k < cut) back += new Vector2(line[k + 1].x - line[k].x, line[k + 1].z - line[k].z).magnitude;
-                var t = StairAt(a, s, line[k], below);
-                if (t == null) continue;
-                var onIt = CutBack(a, streets, s, line, k, new Vector2(t.top.x, t.top.z));
-                if (onIt == null) continue;
-                bool fits = TerraceStairFit.Fits(plan, t, shape.Height);
-                if (chosen < 0 || fits) (stair, cutBack, chosen) = (t, onIt, k);
-                if (fits) break;
-            }
-            if (stair == null)
-            {
-                unfit++;
-                all = false;
-                continue;
-            }
-            cut = chosen;
-            var was = new List<Vector3>(pts);
-            pts.Clear();
-            pts.AddRange(line.GetRange(0, cut + 1));
-            s.way.Seal();
-            var moved = new List<(CityStreet s, List<Vector3> was)>();
-            foreach (var o in cutBack)
-            {
-                moved.Add((o, new List<Vector3>(o.way.points)));
-                ToTheHead(o, line, cut, s.way.halfWidth, stair.top);
-            }
-            if (!TerraceStairFit.Fits(plan, stair, shape.Height))
-            {
-                var c = below ? null : TerraceAlong.Search(plan, stair, shape.Height, out _);
-                if (c == null)
-                {
-                    Put(s, was);
-                    foreach (var (o, before) in moved) Put(o, before);
-                    unfit++;
-                    all = false;
-                    continue;
-                }
-                pts.AddRange(c.line);
-                s.way.Seal();
-                c.stair.carriedFrom = stair.top;
-                stair = c.stair;
-                carried++;
-            }
-            made.Add((s, was, stair, line[line.Count - 1]));
-            lanes.AddRange(moved);
-            if (moved.Count > 0) heads.Add((new Vector2(stair.top.x, stair.top.z), s.way.halfWidth + HeadPad));
+            if (own < a.top) below++;
+            if (Serve(shape, plan, a, streets, s, line, own) is { } served) made.Add(served);
         }
         if (said != null)
         {
-            said.squares++;
             said.streets += others;
-            said.fromBelow += fromBelow;
-            said.unfit += unfit;
+            said.fromBelow += below;
+            said.unfit += others - made.Count;
         }
-        if (!all)
+        if (made.Count < others)
         {
-            foreach (var (s, was, _, _) in made) Put(s, was);
-            foreach (var (o, was) in lanes) Put(o, was);
+            foreach (var m in made) m.PutBack();
             return false;
         }
-        foreach (var (at, radius) in heads)
+        Keep(shape, plan, made, said);
+        if (said != null) Say(said, a, made);
+        return true;
+    }
+
+    static bool FromAnotherTerrace(CityArea a, CityStreet s, out List<Vector3> line, out float own)
+    {
+        line = new List<Vector3>(s.way.points);
+        own = 0f;
+        bool atEnd = OnEdge(a, line[line.Count - 1]), atStart = OnEdge(a, line[0]);
+        if (atEnd == atStart) return false;
+        if (atStart) line.Reverse();
+        own = Back(line, OwnBack);
+        return Mathf.Abs(own - a.top) > StreetBedLaying.MeetMost;
+    }
+
+    static Served Serve(IslandShape shape, CityPlan plan, CityArea a, List<CityStreet> streets, CityStreet s, List<Vector3> line, float own)
+    {
+        bool below = own < a.top;
+        if (OnEdge(a, s.way.points[0]) && plan.waterfront.Exists(e => e.street == s)) return null;
+        int cut = line.Count - 1;
+        while (cut > 0 && (below ? line[cut].y > own + OnItsOwn : line[cut].y < own - OnItsOwn)) cut--;
+        if (cut < 1 || (new Vector2(line[cut].x, line[cut].z) - a.at).magnitude < a.radius - EdgeSlack) return null;
+        var stair = Chosen(shape, plan, a, streets, s, line, below, ref cut, out var cutBack);
+        if (stair == null) return null;
+        var served = new Served { street = s, stair = stair, end = line[line.Count - 1] };
+        served.before.Add((s, new List<Vector3>(s.way.points)));
+        Put(s, line.GetRange(0, cut + 1));
+        foreach (var o in cutBack)
         {
-            var joint = new CityArea { kind = CityJoins.LaneJoint, at = at, radius = radius };
+            served.before.Add((o, new List<Vector3>(o.way.points)));
+            ToTheHead(o, line, cut, s.way.halfWidth, stair.top);
+        }
+        if (TerraceStairFit.Fits(plan, stair, shape.Height)) return served;
+        var c = below ? null : TerraceAlong.Search(plan, stair, shape.Height, out _);
+        if (c == null)
+        {
+            served.PutBack();
+            return null;
+        }
+        s.way.points.AddRange(c.line);
+        s.way.Seal();
+        c.stair.carriedFrom = stair.top;
+        served.stair = c.stair;
+        served.carried = true;
+        return served;
+    }
+
+    static CityStair Chosen(IslandShape shape, CityPlan plan, CityArea a, List<CityStreet> streets, CityStreet s, List<Vector3> line, bool below, ref int cut, out List<CityStreet> cutBack)
+    {
+        CityStair stair = null;
+        cutBack = null;
+        float back = 0f;
+        for (int k = cut, from = cut; k >= 1 && back <= OwnBack; k--)
+        {
+            if (k < from) back += new Vector2(line[k + 1].x - line[k].x, line[k + 1].z - line[k].z).magnitude;
+            var t = StairAt(a, s, line[k], below);
+            if (t == null) continue;
+            var onIt = CutBack(a, streets, s, line, k);
+            if (onIt == null) continue;
+            bool fits = TerraceStairFit.Fits(plan, t, shape.Height);
+            if (stair == null || fits) (stair, cutBack, cut) = (t, onIt, k);
+            if (fits) break;
+        }
+        return stair;
+    }
+
+    static void Keep(IslandShape shape, CityPlan plan, List<Served> made, Said said)
+    {
+        foreach (var m in made)
+        {
+            if (m.before.Count < 2) continue;
+            var joint = new CityArea { kind = CityJoins.LaneJoint, at = new Vector2(m.stair.top.x, m.stair.top.z), radius = m.street.way.halfWidth + HeadPad };
             plan.areas.Add(joint);
             said?.joints.Add(joint);
         }
         foreach (var m in made)
         {
-            plan.stairs.Add(m.t);
-            var streetEnd = m.s.way.points[m.s.way.points.Count - 1];
+            plan.stairs.Add(m.stair);
             foreach (var g in plan.signs)
-                if (g.words == m.s.name && (g.at - new Vector2(m.end.x, m.end.z)).magnitude < SignOn) shape.beds.MoveSign(g, new Vector2(streetEnd.x, streetEnd.z));
+                if (g.words == m.street.name && (g.at - new Vector2(m.end.x, m.end.z)).magnitude < SignOn) shape.beds.MoveSign(g, CityStreetEnds.End(m.street, false));
         }
-        if (said != null)
+    }
+
+    static void Say(Said said, CityArea a, List<Served> made)
+    {
+        said.whole++;
+        said.stairs += made.Count;
+        foreach (var m in made)
         {
-            foreach (var m in made)
-            {
-                said.held.Add(m.s);
-                said.served[m.s] = a.at;
-            }
-            said.whole++;
-            said.stairs += made.Count;
-            said.carried += carried;
-            said.lanesCut += lanes.Count;
-            foreach (var m in made)
-                if (m.t.square != null) said.fromItsEdge++;
+            said.held.Add(m.street);
+            said.served[m.street] = a.at;
+            said.lanesCut += m.before.Count - 1;
+            if (m.carried) said.carried++;
+            if (m.stair.square != null) said.fromItsEdge++;
         }
-        return true;
     }
 
     public static bool Lost(CityPlan plan)
@@ -180,7 +176,7 @@ public static class SquareStairs
 
     public static bool Holds(CityPlan plan, CityStreet s) => plan.squareStairs != null && plan.squareStairs.held.Contains(s);
 
-    public static bool OnEdge(CityArea a, Vector3 p) => Mathf.Abs((new Vector2(p.x, p.z) - a.at).magnitude - a.radius) <= StreetBeds.MeetWithin;
+    public static bool OnEdge(CityArea a, Vector3 p) => Mathf.Abs((new Vector2(p.x, p.z) - a.at).magnitude - a.radius) <= StreetBedLaying.MeetWithin;
 
     static CityStair StairAt(CityArea a, CityStreet s, Vector3 end, bool below)
     {
@@ -192,14 +188,14 @@ public static class SquareStairs
             : new CityStair { street = s, top = end, foot = new Vector3(edge.x, a.top, edge.y) };
     }
 
-    static List<CityStreet> CutBack(CityArea a, List<CityStreet> streets, CityStreet s, List<Vector3> line, int cut, Vector2 head)
+    static List<CityStreet> CutBack(CityArea a, List<CityStreet> streets, CityStreet s, List<Vector3> line, int cut)
     {
         var found = new List<CityStreet>();
         foreach (var o in streets)
         {
             if (o == s) continue;
             foreach (var e in new[] { o.way.points[0], o.way.points[o.way.points.Count - 1] })
-                if (!OnEdge(a, e) && (new Vector2(e.x, e.z) - a.at).magnitude > a.radius && Along(line, 0, cut, e) > o.way.halfWidth + s.way.halfWidth && Along(line, cut, line.Count - 1, e) <= o.way.halfWidth + s.way.halfWidth + StreetBeds.MeetWithin)
+                if (!OnEdge(a, e) && (new Vector2(e.x, e.z) - a.at).magnitude > a.radius && Along(line, 0, cut, e) > o.way.halfWidth + s.way.halfWidth && Along(line, cut, line.Count - 1, e) <= o.way.halfWidth + s.way.halfWidth + StreetBedLaying.MeetWithin)
                 {
                     if (o.rank != RoadRank.Lane || o.island || o.way.points.Count < 2) return null;
                     if (!found.Contains(o)) found.Add(o);
@@ -211,7 +207,7 @@ public static class SquareStairs
     static void ToTheHead(CityStreet o, List<Vector3> line, int cut, float half, Vector3 head)
     {
         var pts = o.way.points;
-        float reach = o.way.halfWidth + half + StreetBeds.MeetWithin;
+        float reach = o.way.halfWidth + half + StreetBedLaying.MeetWithin;
         bool atEnd = Along(line, cut, line.Count - 1, pts[pts.Count - 1]) <= reach;
         if (!atEnd) pts.Reverse();
         while (pts.Count > 2 && Along(line, cut, line.Count - 1, pts[pts.Count - 1]) <= reach) pts.RemoveAt(pts.Count - 1);
@@ -229,15 +225,8 @@ public static class SquareStairs
     static float Along(List<Vector3> line, int from, int to, Vector3 e)
     {
         float best = new Vector2(e.x - line[from].x, e.z - line[from].z).magnitude;
-        for (int k = from; k < to; k++) best = Mathf.Min(best, Segment(new Vector2(e.x, e.z), new Vector2(line[k].x, line[k].z), new Vector2(line[k + 1].x, line[k + 1].z)));
+        for (int k = from; k < to; k++) best = Mathf.Min(best, CityLines.Segment(new Vector2(e.x, e.z), new Vector2(line[k].x, line[k].z), new Vector2(line[k + 1].x, line[k + 1].z)));
         return best;
-    }
-
-    static float Segment(Vector2 p, Vector2 a, Vector2 b)
-    {
-        var ab = b - a;
-        float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
-        return (a + ab * t - p).magnitude;
     }
 
     public static float Back(List<Vector3> line, float back)

@@ -124,7 +124,7 @@ play things: proposed, an oak see-saw on a flint block and a hurdle maze).
 ## The bank and its gates (C52; proposed, not yet ruled)
 
 The plan's "a bank round it with gates" (`chalk.plan`), laid since C52 round the city's landward side only, from shore
-to shore (`CityPlan.wall`, `CityWalls.Chalk`), proposed for the owner: a turf bank 4 m across at its foot and 1.4 m
+to shore (`CityPlan.wall`, `CityWallStyles.Chalk`), proposed for the owner: a turf bank 4 m across at its foot and 1.4 m
 high, a quickset hawthorn hedge along its top to 2.4 m (the hawthorn is the downs' hedges' and the bank's quickset,
 `materials.md`), a ditch 3 m wide and 1.2 m deep outside it; where a road goes out, a gap with a flint pier with chalk
 corners 1.2 m wide either side and an oak field gate on each, stood open (gates that shut are not in the game). It keeps
@@ -140,7 +140,7 @@ sarsen plinth 0.5 m high that keeps the wet off its foot, round because flint ma
 kept for the bands; its top a look-out's gallery under a steep thatched cap on four oak posts, the downs' straw roof,
 and in the gallery a chalk cresset (the city's lamp, `furniture.md`), not lit (no beacon yet); an open doorway framed in chalk at its foot
 on the landward side where the bank comes to it, the ditch ending at its plinth. The plan lays its place, facing,
-height (7.5 m), breadth (4.5 m) and foot (`CityWalls.Chalk`); the recipe (`ChalkKit`) waits on the owner's word.
+height (7.5 m), breadth (4.5 m) and foot (`CityWallStyles.Chalk`); the recipe (`ChalkKit`) waits on the owner's word.
 `docs/design/studies/C55/`.
 
 **The turret** (C58, the owner: "small turrets"; proposed, no recipe yet): where an inner end of a bank in several runs
@@ -148,5 +148,5 @@ meets the sea (between the city's two coastal towers) it ends in a turret at the
 smaller kin of the coastal tower: a round drum of knapped flint coursed in lime 4.2 m across (the bank is 4 m) and 3.8 m high (about half
 the tower's), one chalk band at half height, on the same sarsen plinth; no gallery, no cap on posts and no cresset: its
 top a flat lid of lime and flint with a low parapet of chalk blocks, the ditch ending at its plinth. The plan lays its
-place, facing, height (3.8 m), breadth (4.2 m) and foot (`CityWalls.Chalk`: `turret`, `turretHigh`, `turretWide`); the
+place, facing, height (3.8 m), breadth (4.2 m) and foot (`CityWallStyles.Chalk`: `turret`, `turretHigh`, `turretWide`); the
 recipe waits on the owner's word. `docs/design/studies/C58/`.

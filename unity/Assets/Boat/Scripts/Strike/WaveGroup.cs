@@ -98,8 +98,6 @@ public sealed class WaveGroup
         reachMm = (runsIn ? Math.Max(startMm, MiddleMm(ticks * 1000)) : MiddleMm(ticks * 1000)) + halfWidthMm;
     }
 
-    public double FrontSpeed => GroupSpeed;
-
     public double PeakSeconds => RunsIn ? (double)fadeFromMilliTicks / 1000.0 / TicksPerSecond : 0.0;
 
     public double PeakTick => StartTick + fadeFromMilliTicks / 1000.0;
