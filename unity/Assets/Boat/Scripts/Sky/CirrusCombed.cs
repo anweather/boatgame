@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The cirrus combed by the wind aloft (experiment #1491, off by default; -cirrus-combed turns it on): mares' tails of very different sizes in loose groups with open sky between, all swept the same way, more of them as the cover thickens ahead of a front, and a held sky's cirrus (a view's cirrus=) shown as held. Their shapes (CirrusWisps) are drawn off the main thread the first time the switch is on, which takes under a second; until then the old sheet shows. SkyCommon.hlsl CombedCirrus lays them across the sky.
+// The cirrus combed by the wind aloft (experiment #1491, drawn anew in #1518, off by default; -cirrus-combed turns it on): fine curved threads of ice in loose bands high over the weather, none on a fair day, more of them through the day before a front till they are a veil, and a held sky's cirrus (a view's cirrus=) shown as held. Their threads (CirrusWisps) are drawn off the main thread the first time the switch is on; until then the old sheet shows. CombedCirrus.hlsl lays them across the sky.
 public static class CirrusCombed
 {
     public const string Flag = "-cirrus-combed";
@@ -10,7 +10,7 @@ public static class CirrusCombed
 
     static readonly int Id = Shader.PropertyToID("_CirrusCombed"), WispsId = Shader.PropertyToID("_CirrusWisps");
     static Task<byte[]> drawing;
-    static Texture2DArray wisps;
+    static Texture2D wisps;
 
     public static void Set()
     {
@@ -22,11 +22,11 @@ public static class CirrusCombed
     {
         drawing ??= Task.Run(CirrusWisps.Texture);
         if (!drawing.IsCompleted) return;
-        wisps = new Texture2DArray(CirrusWisps.Wide, CirrusWisps.High, CirrusWisps.Slices, TextureFormat.R8, true, true)
+        wisps = new Texture2D(CirrusWisps.Wide, CirrusWisps.High, TextureFormat.RG16, true, true)
         {
-            name = "Cirrus wisps", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 8, hideFlags = HideFlags.HideAndDontSave
+            name = "Cirrus wisps", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 8, hideFlags = HideFlags.HideAndDontSave
         };
-        for (int slice = 0; slice < CirrusWisps.Slices; slice++) wisps.SetPixelData(drawing.Result, 0, slice, slice * CirrusWisps.Wide * CirrusWisps.High);
+        wisps.SetPixelData(drawing.Result, 0);
         wisps.Apply(true, true);
         drawing = null;
         Shader.SetGlobalTexture(WispsId, wisps);

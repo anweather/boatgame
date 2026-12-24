@@ -14,7 +14,7 @@ What is the game's own, included or read and never copied:
 | the tone curve | `Sky/Shaders/ToneCurve.shader`, its knee and spread read from `Sky/ToneCurve.cs` |
 | the heaps' two wide fields (with `_CloudFluff` on) | `CloudPass.shader`'s Fields and Wander passes, drawn first, as `CloudFields.Make` does |
 | the noise volumes and footprints | `CloudNoise` (core), mips made by halving as Unity's `Apply(true)` does |
-| the combed cirrus's drawings (`--looks cirrus-combed`) | `CirrusWisps` (core), its slices as a texture array read with 8 times anisotropy as `CirrusCombed` asks |
+| the combed cirrus's threads (`--looks cirrus-combed`) | `CirrusWisps` (core), one repeating tile of two channels read with 8 times anisotropy as `CirrusCombed` asks |
 | the air's two tables | `Atmosphere` (core), rounded to half floats as `AtmosphereTables` keeps them |
 | the weather map, its sheets and ceilings | `WeatherCells.Now` and `At`, `WeatherMapBake` (core) for the seed at the eye, `Sky.MapSize` round it |
 | the sun's way, the sky's light on the clouds, the deepening, the drift, the cirrus's grid, the islands' clouds | `Sky.SunDirection`, `Atmosphere.Sky`, `SkyDeep`, `CirrusGrid`, `WeatherCells.Steering`, `IslandsSeen`, `Sky.LandCloudsNearest` (core) |

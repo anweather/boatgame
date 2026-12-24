@@ -6,7 +6,8 @@
 #define BOAT_SEA_BLUE_INCLUDED
 
 float4 _SkyHere;
-static float BlueBehind = 0.0;
+float _SunDim;
+static float BlueBehind = 0.0, BlueShut = 0.0;
 float4 _Afterglow;
 float4 _SunsetBlue;
 
@@ -32,6 +33,16 @@ static const half3 BlueGold = half3(1.3, 0.83, 0.36), BlueCopper = half3(0.34, 0
 static const half3 BlueSparkle = half3(0.3, 0.5, 0.58);
 static const float BlueGlintHalf = 1.8, BlueGlintHalfHigh = 3.0, BlueMoonHalf = 0.35, BlueMoonGain = 22.0, BlueMoonLow = 0.4;
 static const float BlueMoonHigh = 0.15, BlueMoonWide = 1.15, BlueMoonLine = 0.45, BlueGlintSeen = 0.05, BlueGlintWider = 3.0, BlueGlintWide = 1.9, BlueGlintLevel = 4.0;
+
+static const half3 BlueSlate = half3(0.034, 0.070, 0.084);
+static const float BlueShutFrom = 0.2, BlueShutWhole = 0.5, BlueDimFrom = 0.3, BlueDimWhole = 0.6, BlueGreyAbove = 1.35, BlueBlueAbove = 1.9, BlueThinShut = 0.12;
+
+float BlueShutUnder(half3 above, float sunY)
+{
+    float grey = 1.0 - smoothstep(BlueGreyAbove, BlueBlueAbove, above.b / max(above.r, 1e-3));
+    return max(smoothstep(BlueShutFrom, BlueShutWhole, _SkyHere.x), smoothstep(BlueDimFrom, BlueDimWhole, 1.0 - _SunDim)) * grey
+        * smoothstep(BlueSunLow, BlueSunHigh, sunY) * (1.0 - saturate(_Night.x));
+}
 
 float BlueSunUp(float sunY)
 {
@@ -69,7 +80,8 @@ half3 BlueWater(half3 light, float sunY, float into, float stirred, float gloom,
     float glow = saturate(_Afterglow.x);
     half3 low = BlueDusk * (1.0 + 0.5 * into) + BlueAway * ((1.0 - sunward) * (1.0 - glow)) + BlueBehindLit * ((1.0 + 0.6 * into) * BlueBehind * (1.0 - glow)) + BlueBacks *
         saturate(into) * lerp(1.0, BlueDuskBacks, glow);
-    return lerp(BlueSeen(low), water * white * gain * seen * BlueDim(gloom), BlueSunUp(sunY));
+    half3 open = water * white * gain * seen * BlueDim(gloom), closed = BlueSlate * light * seen;
+    return lerp(BlueSeen(low), lerp(open, closed, BlueShut), BlueSunUp(sunY));
 }
 
 float BlueMirror(float facing, float sigma, float into, float up, float sunY, float sunward)
@@ -79,6 +91,7 @@ float BlueMirror(float facing, float sigma, float into, float up, float sunY, fl
     float grazing = 1.0 - smoothstep(BlueGrazingFull, BlueGrazingNone, up);
     float day = min(share, BlueMirrorMost) * lerp(lerp(BlueMirrorNear, BlueGrazingMore, grazing), lerp(1.0, BlueGrazingMore, grazing),
         smoothstep(BlueMirrorFrom, BlueMirrorFull, share)) * (1.0 - 0.5 * max(into, 0.0));
+    day = lerp(day, share, BlueShut);
     float low = share * lerp(lerp(lerp(lerp(BlueLowMirrors, BlueBehindMirrors, BlueBehind), BlueLowSunward, sunward), BlueDuskMirrors, saturate(_Afterglow.x)), 1.0,
         smoothstep(BlueLowFrom, BlueLowFull, share))
         + BlueLowGrazing * grazing * BlueBehind * (1.0 - saturate(_Afterglow.x)) * (1.0 - saturate(_Night.x));
@@ -106,11 +119,13 @@ float BlueSunward(float3 way, float3 toSun)
 
 half3 BlueSky(half3 sky, half3 light, float sunY, float sunward)
 {
+    half3 grey = sky;
     float level = dot(sky, BlueLum), bright = max(dot(light, BlueLum), 1e-3);
     float gain = BlueSkyGain * min(pow(bright / BlueNoonLight, BlueSkyFalls), 1.0);
     float dusk = saturate(_Afterglow.x);
     half3 day = lerp(sky, level * BlueSkyTint, BlueSkyTinted) * lerp(gain, 1.0, saturate(_Night.x));
     sky = lerp(sky, level * BlueRose, BlueRosy * BlueBehind * (1.0 - dusk) * (1.0 - saturate(_Night.x)));
+    day = lerp(day, grey, BlueShut);
     half3 low = lerp(sky, lerp(lerp(sky, level * BlueSkyWarm, BlueWarmed * sunward), sky, dusk) * BlueWarmGain, max(smoothstep(-0.05, 0.03, sunY), dusk));
     return lerp(low, day, BlueSunUp(sunY));
 }
@@ -119,7 +134,8 @@ half3 BlueCrest(half3 color, half3 light, float height, float steep, float into,
 {
     float thin = smoothstep(BlueThinFrom, BlueThinFull, height) * smoothstep(BlueThinSteepFrom, BlueThinSteepFull, steep) * smoothstep(-0.1, 0.7, into) * BlueSunUp(sunY);
     float level = dot(light, BlueLum);
-    return lerp(color, BlueThin * pow(level / BlueNoonLight, 1.0 - BlueEased), thin * 0.8);
+    float shut = BlueShut;
+    return lerp(color, BlueThin * pow(level / BlueNoonLight, 1.0 - BlueEased * (1.0 - shut)) * lerp(1.0, BlueThinShut, shut), thin * 0.8);
 }
 
 float BlueFacets(float nh, float mss, float up)
