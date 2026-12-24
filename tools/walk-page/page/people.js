@@ -426,7 +426,7 @@ export class Crowd {
         f.laidAt = row;
         n = Math.max(n, row + 1);
       }
-      const whole = f.inView && far < wholeTo && wholes < wholeMost;
+      const whole = f.inView && (f.fine ? far < 14 : far < wholeTo && wholes < wholeMost);
       if (whole) wholes++;
       this.shown.push({ f, row, far, near: i < most && far < nearTo, level: this.only ?? (whole ? 0 : i < most && far < nearTo ? 1 : 2) });
     });

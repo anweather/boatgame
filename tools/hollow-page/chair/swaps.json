@@ -29,6 +29,10 @@
  ],
  [
   "<button id=\"light\">Just before the Light</button>",
-  "<button id=\"light\">From the beginning</button>\n  <button id=\"friend\">With a friend (the arrow keys are theirs)</button>"
+  "<button id=\"light\">From the beginning</button>\n  <button id=\"friend\">With a friend (the arrow keys are theirs)</button>\n  <p id=\"company\"></p>"
+ ],
+ [
+  "<div id=\"track\">",
+  "<p id=\"together\">Two carry it best: whoever opens this page while you are here is with you.</p>\n  <div id=\"track\">"
  ]
 ]

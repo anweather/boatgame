@@ -56,6 +56,8 @@ async function begin() {
   if (Chair) {
     chair = new Chair({ hall, crowd, life, body, state, facts: town.facts });
     goes(...chair.again());
+    chair.tells = () => ($('company').textContent = !chair.company.together.room ? '' : chair.company.many ? `${chair.company.many + 1} of you are here.` : 'Nobody else is here yet.');
+    chair.company.start(folk).then(() => chair.company.together.room && document.body.classList.add('roomed'));
   }
   listed();
   Object.assign(window, { hollow: { chair, state, hall, body, solid, life, crowd, hourOf, secondsOf, goes } });

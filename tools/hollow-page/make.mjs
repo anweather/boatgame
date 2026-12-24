@@ -77,7 +77,8 @@ if (args.includes('--chair')) {
     if (!told.fine) throw new Error(`the chair's rule was not turned: ${(told.refused ?? [said.stderr]).join(' ')}`);
     writeFileSync(join(from, 'rules-chair.js'), `// The chair's rule, made from the game's HollowChair.cs by tools/hollow-page/make.mjs --chair and never changed here.\n${readFileSync(join(from, 'rules-chair.js'), 'utf8').replace(/^\s*\/\/.*\n/gm, '')}`);
   }
-  for (const f of ['chair.js', 'laid.js', 'rules-chair.js', 'with.js']) cpSync(join(from, f), join(out, f));
+  for (const f of ['chair.js', 'company.js', 'laid.js', 'rounder.js', 'rules-chair.js', 'with.js']) cpSync(join(from, f), join(out, f));
+  cpSync(join(walk, 'page/friends.js'), join(out, 'friends.js'));
   const page = readFileSync(join(here, 'page/index.html'), 'utf8'), swapped = readFileSync(join(from, 'swaps.json'), 'utf8');
   writeFileSync(join(out, 'index.html'), JSON.parse(swapped).reduce((t, [was, now]) => {
     if (!t.includes(was)) throw new Error(`index.html has no ${was}`);
