@@ -14,7 +14,8 @@ node tools/deep-page/publish.mjs "<what changed>"   # out/ as one commit on page
 | `Maker/` | the place to one file: skins at two finenesses, each corner's sky and lamp light, small things, people, the solid on its grids |
 | `page/deep.js`, `swim.js` | the file read back; the body, against the solid's distances, carried by the currents |
 | `page/draw.js`, `shaders.js` | one shade map an hour, the scene, then the water marched over it with shafts and lamps in it |
-| `page/lives.js`, `sound.js` | who does what (the people of brief 317, `tools/reef-people/page`, copied when made), who greets one, people carried, fish, specks; the parrotfish's crunching, by sums |
+| `page/lives.js` | who does what (the people of brief 317, `tools/reef-people/page`, copied when made), who greets one, people carried, fish, specks |
+| `../deep-by-ear/page/` | what one hears (brief 336), copied to `out/ear/` when made; `docs/design/cities/deep/sound.md` says how to change it |
 
 `#debug` shows milliseconds, triangles and where one is. Keys: look with the mouse, W A S D, space goes up, shift hurries; on a phone the left thumb swims and the right one looks.
 `page/gl.js` is the walking page's own, copied when made.

@@ -2,7 +2,7 @@
 import { fetched } from './deep.js';
 import { Drawing } from './draw.js';
 import { Lives } from './lives.js';
-import { Heard } from './sound.js';
+import { Heard } from './ear/heard.js';
 import { Folk } from './reef.js';
 import { Swimmer } from './swim.js';
 import { Voice } from './voice.js';
@@ -57,11 +57,11 @@ const wished = () => {
 
 async function begins() {
   const { parts } = await (await fetch('deep.json')).json(), [deep, folk, lines] = await Promise.all([fetched('deep', parts, (s) => (by('share').firstChild.style.width = `${s * 100}%`)), Folk.fetched('people/'), fetch('lines.json').then((r) => r.json())]), voice = new Hums(), said = new Map();
-  const canvas = by('view'), drawn = new Drawing(canvas, deep, folk, { phone }), lives = new Lives(deep, folk), body = new Swimmer(deep.solid, [30, -4.2, deep.facts.edge[134] + 14]), heard = new Heard(deep);
+  const canvas = by('view'), drawn = new Drawing(canvas, deep, folk, { phone }), lives = new Lives(deep, folk), body = new Swimmer(deep.solid, [30, -4.2, deep.facts.edge[134] + 14]), heard = new Heard(deep, 'ear/');
   for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => (heard.begins(), voice.begun()));
   drawn.hour(0);
-  Object.assign(window, { deep: { deep, drawn, lives, body, state } });
-  by('hour').addEventListener('input', (e) => drawn.hour(Number(e.target.value)));
+  Object.assign(window, { deep: { deep, drawn, lives, body, state, heard } });
+  by('hour').addEventListener('input', (e) => (drawn.hour(Number(e.target.value)), (heard.hour = 12 + 9 * Number(e.target.value))));
   listens(canvas);
   let was = performance.now(), slow = 16, home = null, line = -1;
   const frame = (now) => {

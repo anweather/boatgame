@@ -41,6 +41,8 @@ mkdirSync(build, { recursive: true });
 for (const f of readdirSync(join(here, 'page'))) cpSync(join(here, 'page', f), join(out, f));
 cpSync(join(here, '../walk-page/page/gl.js'), join(out, 'gl.js'));
 for (const f of ['reef.js', 'skin.js', 'moves.js', 'turns.js', 'voice.js', 'hum.json', 'lines.json']) cpSync(join(here, '../reef-people/page', f), join(out, f));
+mkdirSync(join(out, 'ear'), { recursive: true });
+for (const f of readdirSync(join(here, '../deep-by-ear/page')).filter((f) => /^(heard|hearing|under)\.js$|^clips/.test(f))) cpSync(join(here, '../deep-by-ear/page', f), join(out, 'ear', f));
 mkdirSync(join(out, 'people'), { recursive: true });
 for (const f of readdirSync(join(here, '../reef-people/page/people')).filter((f) => f.startsWith('people'))) cpSync(join(here, '../reef-people/page/people', f), join(out, 'people', f));
 if (!process.argv.includes('--page')) {

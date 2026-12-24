@@ -22,3 +22,15 @@ Recommended: they have only heard of it. Bringing a burning lamp down in the bel
 ## May one take something red home?
 
 Recommended: an ember lamp may be given, never bought. Out of the water it goes out; in a jar of sea water it lives.
+
+## Is a hum a chord with a place left free?
+
+Recommended: yes. Two notes, and whoever answers puts the third in. It makes greeting, sorrow and the hour of the lamps one idea that a player can learn with no word said ([sound](sound.md)).
+
+## May a player hum back?
+
+Recommended: yes, later, and with no new button: an open hand held out to one of them is answered as a hum. Then a visitor can put the note in for the house that lacks one.
+
+## Are the bells of air hung with dry kelp?
+
+Recommended: yes. Bare rock would ring for 2.6 s, like a bathroom. With kelp overhead it is a small dry room.
