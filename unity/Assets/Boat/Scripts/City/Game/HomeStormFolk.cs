@@ -214,7 +214,6 @@ public sealed class HomeStormFolk
     {
         ["hands in the lap"] = new[] { "hands in the lap", "nodding", "a hand to the ear", "shrugging", "chin in hand" },
         ["hailing"] = new[] { "hailing", "shading the eyes", "pointing the way", "beckoning" },
-        ["holding a lamp"] = new[] { "holding a lamp", "shading the eyes" },
         ["beckoning"] = new[] { "beckoning", "hailing", "hands on the hips" },
         ["telling them no"] = new[] { "telling them no", "shrugging" },
         ["cheering"] = new[] { "cheering", "pointing up", "hopping" },

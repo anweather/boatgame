@@ -144,4 +144,16 @@ public class StormAtHomeLifeTests
             }
         }
     }
+
+    [Test]
+    public void TheLampForABoatThatIsOutIsNeverPutDownWhileItBlows()
+    {
+        var waiting = HomeVillageAlive.Of(plan, HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan), rows, frames, day, null, new HomeStormDue(due.comes, due.lasts, true, false, true));
+        for (float s = 0f; s < due.lasts; s += 1.7f)
+        {
+            var n = waiting.life.Now(waiting.life.people[HomeCast.Niloth], due.comes + s);
+            Assert.IsTrue(n.seen);
+            StringAssert.StartsWith("holding a lamp", n.act.name, $"{s:0} s into it");
+        }
+    }
 }
