@@ -66,7 +66,8 @@ public static class Stands
             var leafed = Sheet is { } sheet ? IslandPlantStand.LeafedOf(slot, sheet) : null;
             var shapes = leafed ?? IslandPlantStand.ShapesOf(slot);
             var stand = new Stand(kind + " " + slot % 8, (shapes[0], to.whole), (shapes[1], to.low), (shapes[2], leafed != null ? IslandPlantShapes.LeafedTo(to) : to.far)) { tint = IslandPlantStand.Tint, foot = IslandPlantStand.FootLight, shadow = to.shadow, alike = true, by = StandBy.Own, barked = IslandPlantShapes.Barked(kind), leaves = LeafGrowth.Of(kind), leafed = leafed != null };
-            stand.places.AddRange(leafed != null ? IslandPlantStand.Leafed(slot, Sheet.Value, Placed(island, slot).ToList()) : Placed(island, slot));
+            foreach (var patch in laid.patches)
+                if (patch.kinds.TryGetValue(slot, out var list)) stand.places.AddRange(leafed != null ? IslandPlantStand.Leafed(slot, Sheet.Value, list) : list);
             all.Add(stand);
         }
     }

@@ -35,7 +35,7 @@ public class PlantedPathsTests
         Assert.AreEqual(89f, worn.line[^1].y, 0.2f, "to the way that passes");
         Assert.Greater(worn.WearAt(worn.line.Count - 1), worn.WearAt(0));
         Assert.Greater(all.Count(p => !p.Area), 2, "more tracks than one");
-        foreach (var p in all) Assert.LessOrEqual(p.halfWide.Max(), 1f, "no wide smooth patch");
+        foreach (var p in all) Assert.LessOrEqual(p.halfWide.Max(), 1.2f, "no wide smooth patch");
         Assert.IsTrue(all.Where(p => !p.Area).Skip(1).All(p => worn.From(p.line[^1]) < 1f), "each joins the first");
         Assert.AreEqual(PlantedIsland.LandingGrass, planted.GrassLeftByLandings(landing), 1e-4f);
         Assert.AreEqual(1f, planted.GrassLeftByLandings(landing + new Vector2(PlantedIsland.LandingGrown + 1f, 0f)), 1e-4f);

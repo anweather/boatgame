@@ -294,6 +294,7 @@ public class SandPatch : MonoBehaviour
             overlay.EnableKeyword(SandPatchPlan.OverlayKeyword);
             overlayOf = material;
         }
+        UnderfootStep.Lie(overlay);
         ground.GetPropertyBlock(block);
         var matrix = Matrix4x4.Translate(new Vector3(drawCorner.x, 0f, drawCorner.y));
         var rp = new RenderParams(overlay)

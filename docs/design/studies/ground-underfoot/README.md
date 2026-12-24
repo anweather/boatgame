@@ -71,8 +71,8 @@ Two rounds of two, told nothing. Each round one saw only the new ground, the oth
 
 ## What still gives it away, worst first
 
-1. **Grass grows through the white stones along the village street.** So today; not touched.
-2. **The dry reef:** minty paint with brown blotches, few blades. The weakest place.
+1. Grass through the white stones: mended, with the reef and the far ground's cost, in [last-things](last-things/README.md).
+2. The dry reef: mended there too.
 3. Tufts on the pine landing's sand are all one star, evenly spread.
 4. The mud's green film is blurred close by; mud or water is hard to tell.
 5. A puddle on a path is a dark stain: it mirrors only the sky's mean light.

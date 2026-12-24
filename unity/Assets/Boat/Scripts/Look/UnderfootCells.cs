@@ -46,11 +46,20 @@ public sealed class UnderfootCells
         while (side <= most) side *= 2;
         var key = new int[count];
         var start = new int[side * side + 1];
-        for (int t = 0; t < count; t++) start[(key[t] = Along(side, cell[t].x - x0, cell[t].z - z0)) + 1]++;
+        for (int t = 0; t < count; t++)
+        {
+            key[t] = Along(side, cell[t].x - x0, cell[t].z - z0);
+            start[key[t] + 1] = start[key[t] + 1] + 1;
+        }
         for (int k = 0; k < side * side; k++) start[k + 1] += start[k];
         var order = new int[count];
-        for (int t = 0; t < count; t++) order[start[key[t]]++] = t;
-        var was = (int[])tris.Clone();
+        for (int t = 0; t < count; t++)
+        {
+            order[start[key[t]]] = t;
+            start[key[t]] = start[key[t]] + 1;
+        }
+        var was = new int[tris.Length];
+        for (int k = 0; k < was.Length; k++) was[k] = tris[k];
         var lo = new List<Vector3>();
         var hi = new List<Vector3>();
         var first = new List<int>();
@@ -65,8 +74,8 @@ public sealed class UnderfootCells
             for (int c = 0; c < 3; c++)
             {
                 int v = tris[3 * k + c] = was[3 * order[k] + c];
-                lo[^1] = Vector3.Min(lo[^1], at[v]);
-                hi[^1] = Vector3.Max(hi[^1], at[v]);
+                lo[lo.Count - 1] = Vector3.Min(lo[lo.Count - 1], at[v]);
+                hi[hi.Count - 1] = Vector3.Max(hi[hi.Count - 1], at[v]);
             }
         }
         first.Add(tris.Length);
@@ -104,7 +113,7 @@ public sealed class UnderfootCells
     {
         runs.Clear();
         for (int k = 0; k < near.Length; k++)
-            if (runs.Count > 0 && runs[^1].near == near[k]) runs[^1] = new Run { first = runs[^1].first, count = first[k + 1] - runs[^1].first, near = near[k] };
+            if (runs.Count > 0 && runs[runs.Count - 1].near == near[k]) runs[runs.Count - 1] = new Run { first = runs[runs.Count - 1].first, count = first[k + 1] - runs[runs.Count - 1].first, near = near[k] };
             else runs.Add(new Run { first = first[k], count = first[k + 1] - first[k], near = near[k] });
         while (true)
         {

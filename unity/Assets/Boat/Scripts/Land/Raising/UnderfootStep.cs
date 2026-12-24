@@ -42,6 +42,14 @@ public sealed partial class UnderfootStep : RaisingStep
         return nears[land] = near;
     }
 
+    public static void Lie(Material copy)
+    {
+        bool shows = UnderfootLook.Drawn(Settings.Detail);
+        if (copy.IsKeywordEnabled(Word) == shows) return;
+        if (shows) copy.EnableKeyword(Word);
+        else copy.DisableKeyword(Word);
+    }
+
     public static void Ground(RaisedIsland island, Renderer drawn, Mesh mesh = null, UnderfootCells cells = null)
     {
         if (!UnderfootLook.On || drawn == null) return;
