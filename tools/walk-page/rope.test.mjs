@@ -55,7 +55,7 @@ test('two pages hold one rope and see the same', { skip, timeout: 170000 }, () =
 }));
 
 test('a friend takes the loop and goes out', { skip, timeout: 170000 }, () => played(1, async (p, q) => {
-  await p.plays('goes 0.6,1.9; 2: goes -1.2,0.8; 2: look -88,-5; until Offers 12; both; wait 6; 2: both; wait 0.6; 2: open; 2: look 88,0; 2: ahead 3');
+  await p.plays('goes 0.6,1.9; 2: goes -1.2,0.8; 2: look -88,-5; until Offers 12; both; wait 8; 2: both; wait 0.6; 2: open; 2: look 88,0; wait 4; 2: ahead 3');
   const [a, b] = [await p.facts(), await q.facts()];
   assert.ok(a.outer > 0 && a.outer === b.outer && a.out > 0.3 && b.back < 0, JSON.stringify([a, b]));
 }));

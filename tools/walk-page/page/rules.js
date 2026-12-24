@@ -504,9 +504,10 @@ let an=((am<0.11999999731779099)?0.05999999865889549:0.36000001430511475);
 if(((this.outBy>=$f(4.25 - $f(0.4000000059604645*$f(($8=(2 - this.lifts|0),((0>$8)?0:$8))))))&&(this.since>2))){this.Turns(4);
 }}
 }
-GoesOut(ao){{if(((((this.outer>=0)||(this.stage !==2))||(this.holders.length===0))||((this.Holder(ao)!=null)&&(this.holders.length<2)))){return false;
+GoesOut(ao){{if(((((this.outer>=0)||!((this.stage===2)||((((this.stage===3)&&(this.outBy<0))&&(this.shaken<=0))&&(this.dropped===0))))||(this.holders.length===0))||((this.Holder(ao)!=null)&&(this.holders.length<2)))){return false;
 }this.Leaves(ao);
 (this.outer=ao);
+(this.outBy=(-0.8999999761581421));
 this.Turns(3);
 return true;
 }
@@ -605,7 +606,7 @@ if((this.asks>4)){this.Turns(1);
 if(((this.since>4.599999904632568)&&(this.tested===0))){(this.tested=1);
 this.Pulls(1);
 }
-if((this.since>(((this.friends>0)&&(this.holders.length<2))?11:6.400000095367432))){this.Turns(3);
+if((this.since>(((this.friends>0)&&(this.holders.length<2))?13:6.400000095367432))){this.Turns(3);
 }}
 }
 get Lost(){{return(this.stage>=13);
@@ -650,7 +651,7 @@ get Reached(){let $1;{return $f(4.25 - $f(0.4000000059604645*$f(($1=(2 - this.li
 }
 Returns(e){let $1,$2;{if((this.outer>=0)){(this.outBy=_2p($f(this.outBy + $f($f($f(this.go*0.6200000047683716)*e)*(((this.go>0)&&((((this.holders.length===0)||this.lies)?15:$f(this.paid - this.Path))<0.03999999910593033))?0:1))),(-0.8999999761581421),4.25));
 }else{if((this.gust.At(0)<0.5)){(this.outBy=($1=this.outBy,$2=$f(0.5*e),((Math.abs($f((-0.8999999761581421)- $1))<=$2)?(-0.8999999761581421):$f($1 + $f((($f((-0.8999999761581421)- $1)>=0)?1:(-1))*$2)))));
-}}if((this.outBy<=(-0.8799999952316284))){this.Turns(11);
+}}if((this.outBy<=((this.outer>=0)?0.15000000596046448:(-0.8799999952316284)))){this.Turns(11);
 }}
 }
 Rope(e,T){let $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15;{let au=this.Path;
@@ -741,6 +742,9 @@ let aB=_2q($i($round($f(e / 0.008333333767950535))),1,24);
 {let as_=0;
 for(;(as_<aB);(as_=(as_ + 1|0))){this.Part($f(e / $f(aB)));
 }}
+}
+}
+get StillOnTheBoards(){{return((((this.stage===3)&&(this.outBy<0))&&(this.shaken<=0))&&(this.dropped===0));
 }
 }
 Takes(ao){let $1;{let aj=this.Holder(ao);

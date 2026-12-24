@@ -267,6 +267,28 @@ public class RopeRoundTests
     }
 
     [Test]
+    public void HerPlaceIsToBeHadUntilSheIsOnTheBeam()
+    {
+        RopeRound At(float outBy)
+        {
+            var r = new RopeRound { friends = 1 };
+            var hand = new Hand();
+            RopeHolder h = null;
+            for (float t = 0f; t < 60f && !(r.stage == RopeStage.Goes && r.outBy >= outBy); t += Dt)
+            {
+                if (r.stage == RopeStage.Offers && h == null) h = r.Takes(1);
+                hand.Plays(r, h, Dt);
+                r.Step(Dt);
+            }
+            return r;
+        }
+        var early = At(-0.5f);
+        Assert.IsTrue(early.GoesOut(2));
+        Assert.AreEqual(RopeRound.Boards, early.outBy);
+        Assert.IsFalse(At(0.2f).GoesOut(2));
+    }
+
+    [Test]
     public void WhatIsToldIsWhatIsHeard()
     {
         var r = Played(new Hand(), 70f);

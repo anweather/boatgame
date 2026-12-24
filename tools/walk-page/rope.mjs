@@ -1,4 +1,4 @@
-// Plays hold the rope on the made page by orders in words, with the page's time stood still between them, so that a picture is of the moment it says and a slow machine plays as a quick one does: `look a,b` turns degrees right and up, `left`, `right`, `both` close hands, `open`, `open left`, `open right` open them, `haul 3` hand over hand, `back`, `ahead`, `aside -1` hold a key till `stop`, `sit`, `goes x,z` sets one down beside the beam, `wait 2.5` seconds, `until Hangs 20` a stage at most so long, `tend Leans 90` the same while giving her slack when she asks, `shot name`. Usage: node tools/walk-page/rope.mjs play <folder> "<orders; ...>" [--out made page] [--size 960x540] [--film (a picture each tenth of a second, an mp4)] [--friend (a second page, stepped with the first; an order for it begins with `2:`)], or rope.mjs serve <port> <folder>, (--friend: whoever is asked is the second page, and the first holds the rope well by itself), then curl --data "<orders>" http://127.0.0.1:<port>/ (a picture after each).
+// Plays hold the rope on the made page by orders in words, with the page's time stood still between them, so that a picture is of the moment it says and a slow machine plays as a quick one does: `look a,b` turns degrees right and up, `left`, `right`, `both` close hands, `open`, `open left`, `open right` open them, `haul 3` hand over hand, `back`, `ahead`, `aside -1` hold a key till `stop`, `sit`, `goes x,z` sets one down beside the beam, `wait 2.5` seconds, `until Hangs 20` a stage at most so long, `tend Leans 90` the same while giving her slack when she asks, `tends` (`2: tends`) has one hold the rope well by oneself from then on, `shot name`. Usage: node tools/walk-page/rope.mjs play <folder> "<orders; ...>" [--out made page] [--size 960x540] [--film (a picture each tenth of a second, an mp4)] [--friend (a second page, stepped with the first; an order for it begins with `2:`)], or rope.mjs serve <port> <folder>, (--friend: whoever is asked is the second page, and the first holds the rope well by itself), then curl --data "<orders>" http://127.0.0.1:<port>/ (a picture after each).
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -142,7 +142,7 @@ export class Player {
     if (f.tugs > was.tugs) this.felt.push(...Array.from({ length: Math.min(3, f.tugs - was.tugs) }, () => 'a tug on the rope'));
     if (f.creaks > was.creaks) this.felt.push('wood creaks, long and rising, out over the drop');
     tell('the rope hums, tight', f.pull > 90);
-    tell('the rope runs hissing through your hands; they burn', f.runs > 0.15 && f.pull > 0, 1.5);
+    tell('the rope runs hissing through your hands; they burn', f.runs > 0.15 && f.holding, 1.5);
     tell('your feet slide on the boards', f.slides > 0.05, 1.5);
     tell('wind, some way off, from the right', f.comes > 0.4 && f.gust < 0.1, 12);
     tell('a gust tears at you', f.gust > 0.5, 6);
@@ -187,18 +187,24 @@ export class Player {
       }
       return void (await this.key('KeyE', true));
     }
+    if (word === 'tends') return void (this.tending = true);
     if (word === 'shot') return void (await this.shot(rest[0]));
     if (word === 'until') {
       const stage = await this.page.evaluate(async (name) => (await import('./tied.js')).Stage[name], rest[0]);
       return this.steps(Number(rest[1] ?? 60), stage);
     }
     if (word === 'look') {
-      const [a, b] = rest.join('').split(',').map(Number);
-      return void (await this.page.evaluate(([a, b]) => {
-        const s = window.walk.state;
-        s.yaw += (a * Math.PI) / 180;
-        s.pitch = Math.max(-1.4, Math.min(1.4, s.pitch + ((b || 0) * Math.PI) / 180));
-      }, [a, b]));
+      const [a, b] = rest.join('').split(',').map(Number), parts = this.film ? Math.max(4, Math.round((Math.abs(a) + Math.abs(b || 0)) / 6)) : 1, eased = (t) => t * t * (3 - 2 * t);
+      for (let i = 0; i < parts; i++) {
+        const share = eased((i + 1) / parts) - eased(i / parts);
+        await this.page.evaluate(([a, b]) => {
+          const s = window.walk.state;
+          s.yaw += (a * Math.PI) / 180;
+          s.pitch = Math.max(-1.4, Math.min(1.4, s.pitch + (b * Math.PI) / 180));
+        }, [a * share, (b || 0) * share]);
+        if (this.film) await this.steps(0.1);
+      }
+      return;
     }
     if (word === 'both') return void (await this.key('KeyQ', true), await this.key('KeyE', true));
     if (word === 'left' || word === 'right') return void (await this.key(word === 'left' ? 'KeyQ' : 'KeyE', true));
@@ -242,7 +248,7 @@ export class Player {
   facts() {
     return this.page.evaluate(() => {
       const t = window.walk.tied, r = t.round, n = (v) => Math.round(v * 100) / 100;
-      return { stage: r.stage, since: n(r.since), now: n(r.now), out: n(r.outBy), drop: n(r.drop), slack: n(r.Slack), load: n(r.load), pull: n(t.pull ?? 0), wound: n(r.wound), tugs: r.tugs, creaks: r.creaks, runs: n(t.runs ?? 0), slides: n(t.slides ?? 0), comes: n(r.gust.At(-22)), back: n(window.walk.body.at[2] - t.said.edge[2]), aside: n(window.walk.body.at[0] - t.said.edge[0]), hung: n(r.hung), water: n(r.water), gust: n(r.gust.Here), heat: n(t.heat ?? 0), holders: r.holders.length, outer: r.outer, keeps: t.keeps };
+      return { stage: r.stage, since: n(r.since), now: n(r.now), out: n(r.outBy), drop: n(r.drop), slack: n(r.Slack), load: n(r.load), pull: n(t.pull ?? 0), wound: n(r.wound), tugs: r.tugs, creaks: r.creaks, runs: n(t.runs ?? 0), slides: n(t.slides ?? 0), comes: n(r.gust.At(-22)), back: n(window.walk.body.at[2] - t.said.edge[2]), aside: n(window.walk.body.at[0] - t.said.edge[0]), hung: n(r.hung), water: n(r.water), gust: n(r.gust.Here), heat: n(t.heat ?? 0), holding: !!t.holds, holders: r.holders.length, outer: r.outer, keeps: t.keeps };
     });
   }
 }

@@ -344,7 +344,7 @@ function frame(now) {
   if (drawn.peak) drawn.peak.down = state.held ? (state.held.down ?? 0) : (drawn.lift?.down ?? 0);
   drawn.terns?.step([...(state.held ? [eye] : [stood]), ...others.map((f) => f.at)], dt);
   drawn.frame({ eye, way, also: state.tied?.body ? [state.tied.sketch] : [], fov: state.held?.fov ?? (tall ? 76 : 64) + (voyage?.wide ?? 0) + (state.tied?.narrows ?? 0), ...(sea ?? {}), roll: state.held ? null : (seen?.roll ?? null), t: state.t, clock: now / 1000, shared: (Date.now() / 1000 + sits.ahead) % 86400, still: !(evening && state.gone > 0 && state.want < 2) && Math.abs(state.want - state.t) < 1e-3, gone: state.gone, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
-  marks.step(others, { eye, seen: drawn.seen, solid, now });
+  marks.step(state.tied?.near ? [] : others, { eye, seen: drawn.seen, solid, now });
   frames.push(now);
   if (frames.length > 90) frames.shift();
   const rate = frames.length > 2 ? ((frames.length - 1) * 1000) / (now - frames[0]) : 0;

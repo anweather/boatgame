@@ -6,7 +6,7 @@ public enum RopeStage { Ties, Offers, Looks, Goes, Leans, Slips, Hangs, Climbs, 
 
 public sealed class RopeRound
 {
-    public const float Her = 60f, BeamEnd = 4.25f, Boards = -0.9f, Second = 4.7f, Tick = 1f / 120f, LeanLoad = 190f, LeanMost = 0.75f, LiftTakes = 5.5f, CreaksFor = 1.5f, WaterRuns = 2.1f, Little = 0.25f, Much = 2.1f, Offered = 2.6f, StepsOn = 0.4f, WaitsForFriend = 11f, TugEvery = 0.38f, Shaken = 2.6f, TiedOn = 4f, AtTheEnd = 0.35f;
+    public const float Her = 60f, BeamEnd = 4.25f, Boards = -0.9f, Second = 4.7f, Tick = 1f / 120f, LeanLoad = 190f, LeanMost = 0.75f, LiftTakes = 5.5f, CreaksFor = 1.5f, WaterRuns = 2.1f, Little = 0.25f, Much = 2.1f, Offered = 2.6f, StepsOn = 0.4f, WaitsForFriend = 13f, TugEvery = 0.38f, Shaken = 2.6f, TiedOn = 4f, AtTheEnd = 0.35f, Home = 0.15f;
     public const int Forgiven = 2;
 
     public readonly List<RopeHolder> holders = new List<RopeHolder>();
@@ -64,12 +64,15 @@ public sealed class RopeRound
 
     public bool GoesOut(int id)
     {
-        if (outer >= 0 || stage != RopeStage.Looks || holders.Count == 0 || Holder(id) != null && holders.Count < 2) return false;
+        if (outer >= 0 || !(stage == RopeStage.Looks || StillOnTheBoards) || holders.Count == 0 || Holder(id) != null && holders.Count < 2) return false;
         Leaves(id);
         outer = id;
+        outBy = Boards;
         Turns(RopeStage.Goes);
         return true;
     }
+
+    public bool StillOnTheBoards => stage == RopeStage.Goes && outBy < 0f && shaken <= 0f && dropped == 0;
 
     public bool Asks()
     {
@@ -524,7 +527,7 @@ public sealed class RopeRound
     {
         if (outer >= 0) outBy = Mathf.Clamp(outBy + go * 0.62f * dt * (go > 0f && Slack < 0.04f ? 0f : 1f), Boards, BeamEnd);
         else if (gust.Here < 0.5f) outBy = Mathf.MoveTowards(outBy, Boards, 0.5f * dt);
-        if (outBy <= Boards + 0.02f) Turns(RopeStage.Thread);
+        if (outBy <= (outer >= 0 ? Home : Boards + 0.02f)) Turns(RopeStage.Thread);
     }
 
     public float[] Told()

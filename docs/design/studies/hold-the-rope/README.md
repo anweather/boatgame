@@ -7,9 +7,11 @@ For the user to decide: [open-questions.md](open-questions.md). What the strange
 
 ![](1-the-end-of-the-rope.jpg) ![](2-her-back.jpg) ![](3-the-nets-fill.jpg) ![](4-she-slips.jpg) ![](5-the-thread.jpg)
 
+Films (no sound): [held](held.mp4), [let go](let-go.mp4), [a friend goes out](friend-goes-out.mp4).
+
 ## What happens
 
-1. A street's water falls out of its spout and past its gutter into the cloud: the gutter has slipped off its hook and hangs. She ties herself on, holds the end out and says the only words there are: "One, wait. Two, more."
+1. A street's water falls out of its spout and past its gutter into the cloud: the gutter has slipped off its hook and hangs. She ties herself on, holds the end out and says nearly the only words there are: "One, wait. Two, more."
 2. She goes out along the beam and stops when the line is short, with two tugs. Twice a gust comes: far nets fill one after another, the blue kite drops, cloud comes up over the edge. She crouches.
 3. She leans out on your rope and fishes the gutter up with a hooked pole, three times, each a step farther out. The third time the beam creaks for a second and a half, and she falls.
 4. **Held,** she hangs, climbs, sits a while and looks at you, goes back up and hangs the gutter in its hook. The water comes down the street into one tub after another, and three children run beside it. She comes to you, takes a thread of the deep blue
@@ -33,8 +35,11 @@ Keys: the two mouse buttons, or Q and E; C sits. On a phone a thumb held left an
 
 ## With a friend
 
-It goes over the page's room. A second hand on the rope behind the first shares the load. Or, while she stands ready, the friend looks at her and closes a hand: the friend is tied on and goes out in her stead, walks with the walking keys, crouches with C, tugs by closing a hand
-(as often as they like: the two must agree what it means), and at the beam's end leans out with both hands closed and the key ahead. The slip comes for them too. The page that came first keeps the round; when it leaves, the next goes on.
+It goes over the page's room. A second hand on the rope behind the first shares the load. Or she takes the loop off, holds it open before the one whose hands are empty, and asks "Or you?": who closes a hand there is tied on where they stand (four seconds), is given the pole, and goes out in her stead.
+Out there one walks with the walking keys, crouches with C and tugs by closing a hand, as often as one likes: the two must agree what it means. A quick hand over hand by the holder is felt as a tug back. At the beam's end she calls once: "Both hands. Fish it up." The slip comes for the friend too.
+Till she steps on the beam the loop is still to be had. The page that came first keeps the round; when it leaves, the next goes on.
+
+![](6-or-you.jpg) ![](7-the-friend-hangs.jpg)
 
 ## The rule (`unity/Assets/Boat/Scripts/Games/`, plain C#, `core/Tests.Games/RopeRoundTests`)
 
@@ -52,8 +57,10 @@ On the page: `tools/walk-page/page/tied.js` (hands, her, who keeps the round), `
 ## What is weak
 
 - **Nobody has heard it.** Tug, creak, hum and hiss were made by numbers; the strangers were told in words what sounds there were. Only an ear can say whether the creak warns.
-- **No person has played it,** nor two friends: only agents, by still pictures, and two pages driven by script. How it feels to keep two buttons down for three minutes is not known.
-- She grins, also after she fell: her face has one expression.
+- **No person has played it,** nor two friends: only fourteen agents, by still pictures, and two pages driven by script. How it feels to keep two buttons down for three minutes is not known.
+- Her face has two expressions, a smile and none.
+- Open hands stay open: when she or a friend holds a pole or a rope, seen from outside, the fingers do not close on it. One's own hands do, and look carved.
+- Who walks out on the beam with no rope is stopped at its end by nothing one can see, as everywhere on the walking page.
 - The long middle, holding while she works with her back to you, was called dull in every round, less after it was cut.
 - The game itself has none of this yet. It would need her as a person who walks a line, the rope drawn, and the hands closing on a rope that moves (the grips are there).
 
