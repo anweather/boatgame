@@ -13,6 +13,8 @@ public static class PeopleLines
             {
                 "hello: You are up.",
                 "hello: There you are. Mind the row.",
+                "first-wood: Logs and resin make a canoe, and we have neither. Both grow under the cloud that stays.",
+                "first-resin: The logs are in, good. Now resin: the old trees bleed it, by the stream under that cloud.",
                 "bye: Go well. Not through the taro.",
                 "work: Taro likes wet feet. So do I, by now.",
                 "work: This bed is lazy. That one is trying.",
@@ -47,6 +49,8 @@ public static class PeopleLines
             {
                 "hello: Up here! No, here.",
                 "hello: Mind your head. I am picking.",
+                "first-wood: I see it from the top: logs and resin, under the cloud that stays. The noon sun's side.",
+                "first-resin: Nice logs! Now the resin, low on the fat trees, by the stream under the still cloud.",
                 "bye: Go well! Look up now and then.",
                 "work: The ripe ones are always out on the thin part. They know what they are doing.",
                 "work: I nearly had it. Nearly is most of the way.",
@@ -82,6 +86,8 @@ public static class PeopleLines
             {
                 "hello: Have you eaten? You have not.",
                 "hello: Sit. I heard your belly from here.",
+                "first-wood: Eat, and then go where the cloud sits still. Bring home logs, and resin, for a canoe.",
+                "first-resin: A canoe without resin is a bowl with a hole. It is by the stream, where the logs were.",
                 "bye: Take one for the road. Take two, one is for the gull.",
                 "work: Smoke it today, eat it next week. If it lives that long.",
                 "work: This water is for the pot. That water is for you, if you ask.",
@@ -178,6 +184,8 @@ public static class PeopleLines
             {
                 "hello: Stand out of the light. There, hello.",
                 "hello: Ah. Hands clean?",
+                "first-wood: I have a sail and no canoe for it. The logs and the resin are under that still cloud.",
+                "first-resin: The seams are open. Resin shuts them, from the trees by the stream, where the logs were.",
                 "bye: Go well. Check your edges.",
                 "work: One thread at a time. There is no other way, I have looked.",
                 "work: See that? No, good, it is the third one from the left.",
@@ -211,6 +219,8 @@ public static class PeopleLines
             {
                 "hello: Oh, it is you. How brave, that shirt.",
                 "hello: Come closer. You look better closer.",
+                "first-wood: That raft, how brave. Real logs, and resin, grow under the cloud that does not move.",
+                "first-resin: A canoe with holes, how airy. The resin is where the logs were, by the stream.",
                 "bye: Go well, dear. You nearly look rested.",
                 "work: Over, under, over. Even {1} could do it, if he sat.",
                 "work: A mat. My mother's pattern, without her mistakes.",
@@ -246,6 +256,8 @@ public static class PeopleLines
             {
                 "hello: You, good, sit! I was there.",
                 "hello: Ah, somebody who has not heard it.",
+                "first-wood: I was there! Logs like masts, trees bleeding resin, right under the cloud that stays put.",
+                "first-resin: I was there when one went in with no resin! Fetch it where the logs were, by the stream.",
                 "bye: You will miss the good part.",
                 "work: There is always a hole. That is how you know it was a net.",
                 "work: Look at that tear. That was no fish, that was {8}.",
@@ -281,6 +293,8 @@ public static class PeopleLines
             {
                 "hello: Ha, you are up! The fish were up before you.",
                 "hello: There you are! A big day, I can smell it.",
+                "first-wood: You want a canoe! Logs and resin, there, under the cloud that sits, I can smell it.",
+                "first-resin: Logs, ha! Now the resin, the gold stuff on the old trees, where the logs were.",
                 "bye: Go well! It will stay fine.",
                 "work: This big. No, that was the small one.",
                 "work: She is a good canoe. Do not stand there, she can hear you.",
@@ -312,6 +326,8 @@ public static class PeopleLines
             {
                 "hello: Four. No, you are not one of mine.",
                 "hello: Hold this end.",
+                "first-wood: Canoe first. Logs and resin, from under the cloud that stays, toward the noon sun.",
+                "first-resin: It needs resin. The fat trees by the stream have it, where the logs were.",
                 "bye: Go well. Come back the same number.",
                 "work: Three small ones, two feet each, one hundred footprints.",
                 "work: He says fish have teeth. The reef has teeth.",
@@ -450,6 +466,8 @@ public static class PeopleLines
             {
                 "hello: Good day, good day! That is the first line.",
                 "hello: You! I have a verse about you.",
+                "first-wood: Logs and resin, logs and resin! That is the chorus, and it grows under the still cloud.",
+                "first-resin: Second verse, resin! Same island, same cloud, the crooked trees by the stream.",
                 "bye: Go well! I will sing you out.",
                 "work: Haul and breathe, haul and breathe. It goes better with a tune.",
                 "work: I am carving a fish basket. For very small fish.",
@@ -483,6 +501,8 @@ public static class PeopleLines
             {
                 "hello: Morning. Slowly.",
                 "hello: You smell of fish. It is not your fault.",
+                "first-wood: Slowly, it will wait. Logs and resin for a canoe grow under the cloud that stays.",
+                "first-resin: It still lets the sea in. The crooked trees by that stream have the resin.",
                 "bye: Go well. Upwind, please.",
                 "work: Do not make me laugh. I am holding a net.",
                 "noon: I would like something sour. Then something else sour.",
@@ -516,6 +536,8 @@ public static class PeopleLines
             {
                 "hello: No. ...Oh, it is you.",
                 "hello: What did you hit?",
+                "first-wood: No, not on that raft. Bring me logs and resin, from under the cloud that stays put.",
+                "first-resin: No, not in the water yet. Resin first, off the crooked trees, where the logs were.",
                 "bye: Go well. She will leak.",
                 "work: No. Again.",
                 "work: I take off what is not a boat. It is mostly not a boat.",
@@ -549,6 +571,8 @@ public static class PeopleLines
             {
                 "hello: Mind the adze.",
                 "hello: You have two hands? Good.",
+                "first-wood: Two long logs and some resin, and I build you a canoe. They are under that still cloud.",
+                "first-resin: Good logs. Now resin for the seams, from the trees by the stream, where the logs were.",
                 "bye: Go well. Bring back the rope.",
                 "work: He says no, I say soon. She gets built in between.",
                 "work: Chips go to {2}, bark to {18}, noise to everybody.",
@@ -610,6 +634,8 @@ public static class PeopleLines
             {
                 "hello: Ah, now. You are the one who...",
                 "hello: Sit down. I was just about to tell you...",
+                "first-wood: Ah, the canoe. Logs, and resin, from under the cloud that never... that never moves.",
+                "first-resin: The logs, yes, and then the... the resin, by the stream, on the old trees.",
                 "bye: Go well, and remember the main thing, which is...",
                 "work: This roof will last ten years, if nobody... mm.",
                 "evening: There were nine of us in that canoe, and the ninth...",
@@ -641,6 +667,8 @@ public static class PeopleLines
             {
                 "hello: I heard you three huts ago.",
                 "hello: You again. Sit where I can hear you.",
+                "first-wood: He means logs and resin, for a canoe. Toward the noon sun, where the cloud sits still.",
+                "first-resin: Resin, he means. It runs down the crooked trees, by the stream, where the logs were.",
                 "bye: Go well. I will hear you come in.",
                 "work: For the pot. Coarse, so you know you have eaten something.",
                 "noon: He is asleep. What he was going to say is, it was the wind.",
@@ -676,6 +704,8 @@ public static class PeopleLines
             {
                 "hello: No shoes? Good.",
                 "hello: Ho.",
+                "first-wood: Canoes, a fashion. But the logs and the resin are there, under the cloud that stays.",
+                "first-resin: It will sink. Resin stops that, and it is by the stream, where the logs were.",
                 "bye: Slide the foot. Never step.",
                 "work: The reef feeds us. You only have to go and stand on it.",
                 "work: Look at that foot. You could shoe a canoe with it.",
@@ -709,6 +739,8 @@ public static class PeopleLines
             {
                 "hello: Welcome, welcome! Look with your hands.",
                 "hello: You came to buy? No, no, to look, good.",
+                "first-wood: I have everything but a canoe! The logs and resin for one are under that still cloud.",
+                "first-resin: Shells I have, string I have, but no resin! It is by the stream, where the logs were.",
                 "bye: Go well! Think about the shell!",
                 "work: Everything here is one of a kind. Some of it twice.",
                 "work: For you, one coin. For anyone else, well, also one.",

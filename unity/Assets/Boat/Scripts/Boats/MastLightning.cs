@@ -31,6 +31,13 @@ public sealed class MastLightning
         return Mathf.Max(0.4f, d.sailHeight - sail * 0.5f) + sail + 0.4f;
     }
 
+    public static float FlashOver(int seed, double weather, PaceSettings pace, Vector2 inScene, WeatherCells.Systems s, float within, float hourShift)
+    {
+        var at = World.Of(inScene);
+        WeatherCells.Now(seed, weather, pace, at, s, within, hourShift);
+        return FlashNear(s, at);
+    }
+
     public static float FlashNear(WeatherCells.Systems s, Vector2 at)
     {
         float most = 0f;

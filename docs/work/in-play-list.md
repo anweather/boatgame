@@ -107,7 +107,7 @@ frames. One piece of work can still be longer than that by itself. If islands co
 2. The joiner sees the same ship: her name, her keepsakes, her sail; and the same trees and stones underfoot at the jungle's cliffs.
 3. Two boats an hour apart, each with the chart: two lines, a picture at each end.
 4. The voice: the one talked to hears the surf go softer, the other does not.
-5. Save with two, load with two. The save is version 38 (36 keeps what the villagers have said, 37 the ship's story, 38 the asks, the coins and what is earned): an older Boat refuses it.
+5. Save with two, load with two. The save is version 39 (36 the ship's story, 37 the hands a player has learnt, 38 the asks, the coins and what is earned, 39 what the villagers have said): an older Boat refuses it.
 6. One takes a slip, the other lays the nuts, either is paid; both close a hand on the stall at once, ten times: ten sales. A purse is one player's.
 
 ## Coins (`-trade`, in `-all-new`; with it the raft begins bare and earns its steps)

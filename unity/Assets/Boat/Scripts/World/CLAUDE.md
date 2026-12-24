@@ -24,6 +24,10 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   wrapped before it becomes a float); `Shaders/SkyOpen.hlsl` (#1536: how open the ground is to the sky). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, `CostTests`, `WarmthTests`, `IceMeltTests`, `FireHeatTests`, `HomePlaceTests`, `SharedRolesTests` (who a machine plays as, #1385), the save folder, stand-ins, levels, doors); its Unity tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run` (a world change picks most projects), the lint, `node
   tools/make/compile.mjs`; the quick scripted run (`node tools/check/tour.mjs quick`) when the clock, the hash or the wrap moves.
+- **Two friends in one world (`SameWorld`):** the one list that sorts every switch: `Same` (the world, its people, what things do or where they stand:
+  compared when a friend joins), `TheHosts` (the host's, given to whoever joins: the made islands, the pace), `Picture`, `MyOwn`, `Shorthand`, and the tools' by
+  their owner (`measure`, `net`). **A new switch goes into one of them** (without its dash); `SameWorldTests.EverySwitchIsSortedInOnePlace` fails until it does.
+  It also says in plain words what differs and makes the command line of a game started again as the host's was.
 - **The command line (`CommandLine`, R43):** the one place the game reads it (`CommandLine.Given`, `CommandLine.Has`, a switch's number by `CommandLine.Strength`, a look's by `AllLooks.Strength`, which `-all-looks` turns on), and the
   table of every command-line switch with its owner (a module of the map), its default and its experiment's issue. A new
   switch is a row there; the lint's `switch` rule (`tools/work/rules/switches.mjs`) fails a switch read and not listed, a

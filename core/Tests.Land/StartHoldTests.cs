@@ -1,0 +1,59 @@
+// The hold at a new game's start (StartHold): never let go before the ground under the player is there, however long that takes; let go then, or a while after when the rest still comes; a line only while it holds, honest past two minutes and when the ground cannot be made; and a mark that moves with the work and never with the clock.
+using NUnit.Framework;
+
+public class StartHoldTests
+{
+    static float LetGoAfter(StartHold hold, float groundAt, float readyAt, float most = 2000f, float step = 0.5f)
+    {
+        for (float t = step; t < most; t += step)
+            if (!hold.Step(step, t >= groundAt, t >= readyAt, false)) return t;
+        return float.PositiveInfinity;
+    }
+
+    [Test, Category("Smoke")]
+    public void ThePlayerIsNeverLetGoBeforeTheGroundIsThere()
+    {
+        Assert.AreEqual(float.PositiveInfinity, LetGoAfter(new StartHold(), float.PositiveInfinity, 1f), "not after thirty seconds, not after half an hour");
+        foreach (float ground in new[] { 7f, 34f, 90f, 600f }) Assert.AreEqual(ground, LetGoAfter(new StartHold(), ground, ground));
+    }
+
+    [Test]
+    public void WithTheGroundThereTheRestIsWaitedForButNotForEver()
+    {
+        Assert.AreEqual(20f, LetGoAfter(new StartHold(), 5f, 20f));
+        Assert.AreEqual(StartHold.RestFor, LetGoAfter(new StartHold(), 5f, float.PositiveInfinity));
+        Assert.AreEqual(50f, LetGoAfter(new StartHold(), 50f, float.PositiveInfinity), "past that the ground alone lets go");
+        Assert.AreEqual(1f, LetGoAfter(new StartHold(), 0f, 0f), "and no picture of it for one frame alone");
+    }
+
+    [Test, Category("Smoke")]
+    public void ItSaysSoOnlyWhileItIsTrueAndHonestlyPastTwoMinutes()
+    {
+        var hold = new StartHold();
+        Assert.AreEqual("The islands are being made.", hold.Line);
+        hold.Step(119f, false, false, false);
+        Assert.AreEqual(StartHold.Making, hold.Line);
+        hold.Step(2f, false, false, false);
+        StringAssert.Contains("more than two minutes", hold.Line);
+        hold.Step(1f, false, false, true);
+        Assert.AreEqual(StartHold.Failed, hold.Line);
+        hold.Step(1f, true, true, false);
+        Assert.IsNull(hold.Line);
+        Assert.IsFalse(hold.Step(1f, false, false, false), "once let go it never holds again");
+    }
+
+    [Test]
+    public void TheMarkMovesWithTheWorkAndNotWithTheClock()
+    {
+        var hold = new StartHold();
+        hold.Worked(3, 12);
+        for (int i = 0; i < 100; i++) hold.Step(1f, false, false, false);
+        Assert.AreEqual(0.25f, hold.Share);
+        hold.Worked(5, 24);
+        Assert.AreEqual(0.25f, hold.Share, "an island more to make does not take it back");
+        hold.Worked(24, 24);
+        Assert.AreEqual(1f, hold.Share);
+        hold.Worked(0, 0);
+        Assert.AreEqual(1f, hold.Share);
+    }
+}

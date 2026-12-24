@@ -8,7 +8,7 @@ using UnityEngine;
 // drawn for a strike on the sea. With the game hurried, no more than a few flashes are drawn a real
 // second: the first of each stretch of the clock, the same for everyone hurried alike. Thunder
 // follows by the time sound takes to come: three seconds a kilometre, so the gap tells how far the
-// storm is (a sign). The thunder is made from numbers (ThunderSound): a rumble for any strike, a crack on top
+// storm is (a sign), and comes from its bolt's bearing (HeardFrom), the far ones from a broad piece of sky. The thunder is made from numbers (ThunderSound): a rumble for any strike, a crack on top
 // for a near one. A lightning charm's bolt (X24) is called here too (Call): its own path from its
 // cloud to what it struck, its three strokes, its flash and its thunder by the same rule.
 public class Lightning : MonoBehaviour
@@ -33,6 +33,7 @@ public class Lightning : MonoBehaviour
     {
         public double at;
         public float distance;
+        public Vector3 from;
     }
 
     public float Brightness { get; private set; }
@@ -177,7 +178,7 @@ public class Lightning : MonoBehaviour
                 long id = storm.key * 1000003L + n;
                 if (since < spell && seen.TryAdd(id, n))
                 {
-                    coming.Add(new Thunder { at = at + distance / 343.0, distance = distance });
+                    coming.Add(new Thunder { at = at + distance / 343.0, distance = distance, from = toSea ? ThunderSound.From(where, StrikeFoot(sky, storm.key, n, where)) : where });
                     Seen.TryGetValue(storm.key, out var was);
                     Seen[storm.key] = (was.count == 0 ? at : was.first, was.count + 1, distance);
                 }
@@ -211,7 +212,7 @@ public class Lightning : MonoBehaviour
             float distance = Vector3.Distance(k.foot, eye);
             if (!k.heard)
             {
-                coming.Add(new Thunder { at = k.at + distance / 343.0, distance = distance });
+                coming.Add(new Thunder { at = k.at + distance / 343.0, distance = distance, from = ThunderSound.From(k.head, k.foot) });
                 k.heard = true;
                 called[c] = k;
             }
@@ -299,7 +300,7 @@ public class Lightning : MonoBehaviour
             if (coming[i].at > now) continue;
             if (now - coming[i].at < 1.0)
             {
-                foreach (var (sound, loud) in ThunderSound.Heard(coming[i].distance, coming[i].at)) Sounds.Once(sound, null, loud * ThunderLevel);
+                foreach (var (sound, loud) in ThunderSound.Heard(coming[i].distance, coming[i].at)) Sounds.Once(sound, HeardFrom.Place(eye, coming[i].from), loud * ThunderLevel, 1f, HeardFrom.FullWithin, HeardFrom.Gone, ThunderSound.DegreesWide(coming[i].distance));
             }
             coming.RemoveAt(i);
         }

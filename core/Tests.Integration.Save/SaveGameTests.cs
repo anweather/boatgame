@@ -211,9 +211,10 @@ public class SaveGameTests
             n.Add("iceTaken", new object[] { new Node().Add("piece", IcePiece).Add("blocks", 2) });
         }
         if (version >= 35) n.Add("rogues", RoguesRunning);
-        if (version >= 36) n.Add("spoken", SpokenLines);
-        if (version >= 37) n.Add("shipStory", HerStory);
+        if (version >= 36) n.Add("shipStory", HerStory);
+        if (version >= 37) n.Add("handsLearnt", 1);
         if (version >= 38) n.Add("asks", AsksSaid);
+        if (version >= 39) n.Add("spoken", SpokenLines);
         return Text(n);
     }
 
@@ -363,9 +364,10 @@ public class SaveGameTests
             e.iceTaken = new List<IceTakenSaved> { new IceTakenSaved { piece = IcePiece, blocks = 2 } };
         }
         if (version >= 35) e.rogues = RoguesRunning;
-        if (version >= 36) e.spoken = SpokenLines;
-        if (version >= 37) e.shipStory = HerStory;
+        if (version >= 36) e.shipStory = HerStory;
+        if (version >= 37) e.handsLearnt = 1;
         if (version >= 38) e.asks = AsksSaid;
+        if (version >= 39) e.spoken = SpokenLines;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -664,7 +666,7 @@ public class SaveGameTests
         var second = Expected(10);
         second.world = 200.0;
         SaveGame.Write(store, "save.json", second, Json);
-        CollectionAssert.AreEquivalent(new[] { "save.json", "save.bak" }, store.Texts.Keys, "nothing left half written");
+        CollectionAssert.AreEquivalent(new[] { "save.json", "save.bak", "save.from-v10.json" }, store.Texts.Keys, "nothing left half written, and the older version's save kept beside them");
         Assert.AreEqual(Json.Write(first), store.Text("save.bak"), "the last good one is kept");
         var read = SaveGame.Read(store, "save.json", Json, out said);
         Assert.IsNull(said);

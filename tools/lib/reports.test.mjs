@@ -703,6 +703,18 @@ test('the version run passes only when the host turned the older friend away and
   assert.equal(reports.failing(verdict({ host: '', client: '' }, { host: '', client: '' })), true);
 });
 
+test('the world run passes only when the friend with other switches was turned away and told how to start the same', () => {
+  const alone = 't=40.0 clock=30.00 world=30.00 hour=10.000 | Log raft at (0.00,0.20,0.00) water=0.10 heading=0 rudder=0 roll=0.0 blade=0.0 | player 0 (me) at (0.00,0.90,0.00) on Log raft';
+  const together = `${alone} | player 1 at (0.50,0.90,0.00) on Log raft`;
+  const host = 'NET STATUS A friend could not join: their game was started another way than yours. They were told: You would not see the same world';
+  const client = 'NET STATUS You would not see the same world: your friend\'s game has the people and the other islands\' own woods, and yours has not. To join, choose "Start again like your friend\'s" below, or start Boat yourself with -people -island-plants.';
+  const fails = (logs, texts) => reports.failing(reports.world(logs, texts).at(-1));
+  assert.equal(fails({ host, client }, { host: alone, client: '' }), false);
+  assert.equal(fails({ host, client }, { host: together, client: together }), true);
+  assert.equal(fails({ host, client: '' }, { host: alone, client: '' }), true);
+  assert.equal(fails({ host: '', client: '' }, { host: together, client: together }), true);
+});
+
 test('an exception of ours in either log fails the run, one of what is not ours does not (#1370)', () => {
   const ours = ['NET STATUS Joined 127.0.0.1.', 'NullReferenceException: Object reference not set to an instance of an object', '  at Sailor.Update ()', ''].join('\n');
   const theirs = ['InvalidOperationException: x', '  at RobotKit.Awake ()', ''].join('\n');
@@ -893,6 +905,7 @@ test('the pull, city, sail-in, land, stand-ins and games runs each give a verdic
   const standLogs = (joinerSum) => ({ host: [400, 1500, 4000].map((m) => stand('host', m, 123.4)).join('\n'), client: [400, 1500, 4000].map((m) => stand('joiner', m, m === 4000 ? joinerSum : 123.4)).join('\n') });
   assert.equal(fails(reports.standIns(standLogs(123.4))), false, reports.standIns(standLogs(123.4)).join(' | '));
   assert.ok(fails(reports.standIns(standLogs(99))), "the joiner drew her block otherwise at 4 km");
+  assert.equal(fails(reports.standIns(standLogs(123.9))), false, 'a boom a hair further out as her block was made is the same ship');
 
   const said = (who, steps) => steps.map((s) => `NET GAMES the ${who} ${s}`).join('\n');
   const steps = ['strikes the game post', 'holds the game post', 'lets go: Counting', 'holds the game post again', 'lets go: CalledOff', 'strikes the race stake', 'holds the race stake', 'strikes the bell'];
@@ -964,6 +977,9 @@ test('the chafe run passes only when both see the sheet fray, part and flog, and
   const fails = (h, j) => reports.chafe({ host: h, client: j }).some(reports.failing);
   assert.equal(fails(host, joiner), false, reports.chafe({ host, client: joiner }).join(' | '));
   assert.equal(fails(host, joiner.replace(/NET CHAFE joiner frayed.*\n/, '')), true, 'the joiner never saw it frayed');
+  const far = (h, j) => reports.chafeFar({ host: h, client: j }).some(reports.failing);
+  assert.equal(far(host.replaceAll('remote=0', 'remote=1'), joiner), false, reports.chafeFar({ host: host.replaceAll('remote=0', 'remote=1'), client: joiner }).join(' | '));
+  assert.equal(far(host, joiner), true, 'far off, the host ran the raft itself, so the friend\'s pull was never told');
   assert.equal(fails(host, joiner.replaceAll('sheetParted=1', 'sheetParted=0')), true, "the joiner's sail never flogged");
   assert.equal(fails(host, joiner.replace(/NET CHAFE joiner whole.*\n/, '')), true, 'never whole on the joiner');
   assert.equal(fails(host.replace('CHAFE Log raft sheet 0: knotted, 0.25 m shorter\n', ''), joiner), true, 'the knot never reached the host');
@@ -1080,6 +1096,40 @@ test('the handback run compares each runner\'s last fingerprint with the next ru
   const loose = make();
   for (const k of ['host', 'client']) loose[k] = loose[k].replaceAll('lashed=1 beams=2 riding=1', 'lashed=0 beams=0 riding=0');
   assert.ok(reports.handback(loose).some((l) => l.includes('FAIL') && l.includes('B522')), 'a raft loose at setup fails (B522)');
+});
+
+test('a friend\'s ship on a reef far from the host: the same holes and water on both, and no strike heard again as the host takes her over (#1575, #1577)', () => {
+  const row = (who, world, here, f) => `NET REEF ${who} world=${world.toFixed(1)} step=Filling runs=${here ? 'here' : 'there'} strikes=${f.strikes} broken=${f.broken} leak=11.51 water=${f.water.toFixed(3)} speed=0.10 aground=1 off=4200`;
+  const make = ({ hostBroken = 3, fills = 0.0115, hostWater = 1, heardAgain = 0, watched = 18 } = {}) => {
+    const host = [], joiner = [];
+    for (let i = 0; i < 28; i++) {
+      const water = fills * i;
+      joiner.push(row('joiner', 100 + i, true, { strikes: 1, broken: 3, water }));
+      host.push(row('host', 100.4 + i, false, { strikes: 1, broken: hostBroken, water: water * hostWater }));
+    }
+    for (let i = 0; i < watched; i++) {
+      host.push(row('host', 130 + i, true, { strikes: 1 + heardAgain, broken: hostBroken, water: 0.35 }));
+      joiner.push(row('joiner', 130.2 + i, false, { strikes: 1, broken: 3, water: 0.35 }));
+    }
+    return { host: host.join('\n'), client: joiner.join('\n') };
+  };
+  const fails = (logs) => reports.reef(logs).some(reports.failing);
+  assert.equal(fails(make()), false, reports.reef(make()).join(' | '));
+  assert.equal(fails(make({ hostBroken: 0 })), true, 'the host never saw the hole');
+  assert.equal(fails(make({ fills: 0 })), true, 'the friend\'s ship never filled');
+  assert.equal(fails(make({ hostWater: 0 })), true, 'the host never saw the water');
+  assert.equal(fails(make({ heardAgain: 1 })), true, 'the old strike heard again at the handover');
+  assert.equal(fails(make({ watched: 3 })), true, 'the host hardly ran her');
+  assert.equal(fails({ host: '', client: '' }), true, 'nothing happened');
+});
+
+test('a fire on two machines is the same when its patch steps are, though one is a send behind by the clock (X17)', () => {
+  const of = (who, burning, stepHash = 'aa') => [30, 60, 120].flatMap((c) => [`NET FIRE clock=${c} ${who} hash=${who}${c} burning=${burning(c)} sent=${c} taken=${c} fire=${c}`, `NET FIRE step=${c * 4} ${who} hash=${stepHash} burning=${burning(c)}`]).join('\n');
+  const fails = (host, client) => reports.fire({ host, client }).some(reports.failing);
+  const host = of('host', (c) => c * 10);
+  assert.equal(fails(host, of('joiner', (c) => c * 10 - 6)), false, 'a send behind');
+  assert.equal(fails(host, of('joiner', (c) => c * 10, 'bb')), true, 'another hash at the same step');
+  assert.equal(fails(host, of('joiner', (c) => c * 5)), true, 'half the fire');
 });
 
 test('a two-player report line saying the two machines disagree fails the run (B513)', () => {

@@ -30,6 +30,13 @@ public partial class PauseMenu
         StartCoroutine(Loading(save));
     }
 
+    void LoadDone()
+    {
+        if (!loading) return;
+        loading = false;
+        Peers.Net.LetBoatsGo();
+    }
+
     static void LetEveryLashingGo()
     {
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
@@ -56,6 +63,7 @@ public partial class PauseMenu
             var keep = BoatOf(l.keep);
             var join = BoatOf(l.join);
             if (keep == null || join == null || keep.remote) continue;
+            if (join.TryGetComponent(out LashedAtStart outrigger) && outrigger.to == keep) join.transform.position = keep.transform.TransformPoint(LashPlan.OutriggerAt(keep.design));
             if (!BoatLashing.Restore(keep, join, l.beams)) Debug.Log($"SAVE the {join.name} could not be lashed back to the {keep.name}");
         }
     }
@@ -84,6 +92,8 @@ public partial class PauseMenu
     static void LiftOntoTheHome(SaveGame save)
     {
         if (Islands.Instance == null) return;
+        var old = OldWorld.For(save.version, Islands.Instance.seed, IslandWorld.Current);
+        if (old != null) Debug.Log("SAVE from before the forest island moved: " + save.Lifted(old.Person, old.Afloat) + " places carried over");
         var lift = HomeLift.For(Islands.Instance.seed, save.homeGrown, IslandWorld.Current);
         if (lift == null) return;
         int moved = save.Lifted(lift.Onto);
@@ -95,7 +105,7 @@ public partial class PauseMenu
         loading = true;
         var cast = Castaway.Instance;
         if (cast != null && save.castaway != null && save.castaway.begun && !cast.Begun) cast.Begin();
-        for (float waited = 0f; cast != null && cast.Begun && cast.Waiting && waited < 40f; waited += GameClock.FrameTookSeconds) yield return null;
+        while (cast != null && cast.Begun && cast.Waiting) yield return null;
         yield return AtTheCity(save);
         if (ArrivingDark > 0f) StartCoroutine(Lifting());
         LiftOntoTheHome(save);
@@ -111,6 +121,7 @@ public partial class PauseMenu
         ChancesInPlay.Load(save.chance, GameClock.World);
         ChancesInPlay.Freaks.Load(save.freakWaves);
         if (save.RoguesKept) FreakWaves.RaiseAgain(save.rogues);
+        HandsLearnt.Mine.Take(save.HandsKnown);
         WordsKept.Loaded = save.spoken;
         AsksKept.Loaded = save.asks;
         ChafedSheets.Load(save.chafedLines);
@@ -186,6 +197,6 @@ public partial class PauseMenu
             }
         }
         CrewChart.GiveTheOldTrack();
-        loading = false;
+        LoadDone();
     }
 }
