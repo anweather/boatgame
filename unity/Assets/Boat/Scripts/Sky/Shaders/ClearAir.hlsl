@@ -143,13 +143,12 @@ ClearAir BetweenHeaps(float3 p, ClearAir air)
     air.room = p.y > wide ? _CloudNeedsLook.w : p.y > near ? _CloudNeedsLook.z : 0.0;
     air.from = max(p.y > wide ? wide : near, p.y > SheetTo ? SheetTo : 0.0);
 #ifdef LOOK_FLUFF
-    [branch] if (wild.w > 0.0)
-    {
-        float2 ice = _CloudBase + float2(IceFrom, IceTill) * range;
-        if (p.y < ice.x) air.to = min(air.to, ice.x);
-        else if (p.y > ice.y) air.from = max(air.from, ice.y);
-        else air.room = wild.x = NothingKnown;
-    }
+    float iceLow = _CloudBase + IceFrom * range, iceHigh = _CloudBase + IceTill * range;
+    bool iced = wild.w > 0.0, underIce = iced && p.y < iceLow, overIce = iced && p.y > iceHigh, inIce = iced && !underIce && !overIce;
+    air.to = underIce ? min(air.to, iceLow) : air.to;
+    air.from = overIce ? max(air.from, iceHigh) : air.from;
+    air.room = inIce ? 0.0 : air.room;
+    wild.x = inIce ? NothingKnown : wild.x;
     HeapsClear = slab && air.room > 0.0 && CastShareNow <= 0.0;
     if (slab) air.room = 0.0;
     WildHigh = wild.x < 0.0 ? AnyHeight : wild.x + TopMargin;
