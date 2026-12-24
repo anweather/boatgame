@@ -8,13 +8,13 @@ using UnityEngine;
 
 public static class Loose
 {
-    static readonly (string name, Action<Shapes> draw)[] All =
+    static readonly (string name, Action<HollowShapes> draw)[] All =
     {
-        ("bread", s => Things.Sledge(s, "bread")), ("fish", s => Things.Sledge(s, "fish")), ("mushroom", s => Things.Sledge(s, "mushroom")), ("cloth", s => Things.Sledge(s, "cloth")), ("cress", s => Things.Sledge(s, "cress")), ("clay", s => Things.Sledge(s, "clay")), ("crystal", s => Things.Sledge(s, "crystal")),
-        ("chair", Chair), ("boat", s => Things.Boat(s, 0f, 0f, 0f, 0f, 4.8f, "undyed", true)), ("lamp", s => Things.Lamp(s, 0f, 0f, 0f, 1f, 0.11f)),
+        ("bread", s => HollowThings.Sledge(s, "bread")), ("fish", s => HollowThings.Sledge(s, "fish")), ("mushroom", s => HollowThings.Sledge(s, "mushroom")), ("cloth", s => HollowThings.Sledge(s, "cloth")), ("cress", s => HollowThings.Sledge(s, "cress")), ("clay", s => HollowThings.Sledge(s, "clay")), ("crystal", s => HollowThings.Sledge(s, "crystal")),
+        ("chair", Chair), ("boat", s => HollowThings.Boat(s, 0f, 0f, 0f, 0f, 4.8f, "undyed", true)), ("lamp", s => HollowThings.Lamp(s, 0f, 0f, 0f, 1f, 0.11f)),
     };
 
-    static void Chair(Shapes s)
+    static void Chair(HollowShapes s)
     {
         s.Box("plank", -0.24f, 0.38f, -0.22f, 0.24f, 0.42f, 0.22f);
         foreach (float a in new[] { -0.21f, 0.21f })
@@ -33,7 +33,7 @@ public static class Loose
         using var w = new BinaryWriter(f);
         foreach (var (name, draw) in All)
         {
-            var s = new Shapes { salt = 500 + name.Length * 31 };
+            var s = new HollowShapes { salt = 500 + name.Length * 31 };
             draw(s);
             if (told.Length > 1) told.Append(',');
             told.Append($"{{\"name\":\"{name}\",\"corners\":{s.to.at.Count},\"tris\":{s.to.tris.Count}}}");

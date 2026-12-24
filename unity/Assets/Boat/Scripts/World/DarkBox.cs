@@ -32,6 +32,16 @@ public sealed class DarkBox
         Sum(null);
     }
 
+    public DarkBox(Vector3 low, Vector3 size, int across, int up, int deep, LaidCorner[] kept)
+    {
+        (this.low, this.size, this.across, this.up, this.deep) = (low, size, across, up, deep);
+        cells = Array.ConvertAll(kept, c => c.Read());
+        (light, way, thrown) = (new Color32[kept.Length], new Color32[kept.Length], new Color32[kept.Length]);
+        Sum(null);
+    }
+
+    public LaidCorner[] Cells() => shell ? throw new InvalidOperationException("the box of a house or a ship is not kept, for which of its cells lie within would be lost") : LaidCorner.Of(cells);
+
     Laid[] Asked(Vector3[] at, LaidLight from)
     {
         var asked = Array.FindAll(at, p => within[CellOf(p)]);

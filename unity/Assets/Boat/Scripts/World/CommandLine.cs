@@ -115,6 +115,7 @@ public static class CommandLine
         new("-glow-held", "world", "off: a glow on the mast in each lit spell of the clock, each its own sign", "#1343"),
         new("-gust-spares-lowered", "land", "1: on"),
         new("-first-day-waits", "world", "in a new game off: in a new game the sun waits past noon until the raft is under way, an hour at most"),
+        new("-hollow", "city", "off: the city in the cave stands nowhere"),
         new("-home-planted", "landplan", "on (D66); -not home-planted: home's hill and woods planted as before"),
         new("-worn-gorges", "landplan", "on (D66); -not worn-gorges: a made island's gorge is the straight cut of the height map, with no bridge, pool or cave"),
         new("-new-home", "islandmaker", "on (D66); -not new-home: nobody raises a new home on the Evening Door (with -evening-door-rock)"),

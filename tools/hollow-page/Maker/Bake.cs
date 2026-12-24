@@ -17,7 +17,7 @@ public sealed class Bake
 
     public static float MomentAt(int k) => -17f + 34f * k / (Moments - 1);
 
-    public Bake(Mesh m, List<int> solid, List<Lamp> lamps, Action<string> said, bool quick, int rock, int rockEnd, List<int> plain, int plainEnd)
+    public Bake(HollowMesh m, List<int> solid, List<HollowLamp> lamps, Action<string> said, bool quick, int rock, int rockEnd, List<int> plain, int plainEnd)
     {
         int n = m.at.Count;
         var at = m.at.ToArray();
@@ -75,7 +75,7 @@ public sealed class Bake
                 int t = met * 3;
                 Vector3 p = V(at[solid[t]]), q = V(at[solid[t + 1]]), s = V(at[solid[t + 2]]), way = Vector3.Normalize(Vector3.Cross(q - p, s - p));
                 if (Vector3.Dot(way, toward) < 0f) way = -way;
-                float white = Look.All[m.look[solid[t]]].Mean;
+                float white = HollowLook.All[m.look[solid[t]]].Mean;
                 list.Add((start - toward * far + way * 0.05f, way, white * MathF.PI * HollowSun.MouthRadius * HollowSun.MouthRadius * toward.Y / Points));
             }
             beams[k] = list.ToArray();
@@ -88,8 +88,8 @@ public sealed class Bake
         {
             for (int i = part * 512; i < Math.Min(n, part * 512 + 512); i++)
             {
-                var kind = Look.All[m.look[i]].kind;
-                bool probe = kind == Kind.Day, thin = kind is Kind.Cloth or Kind.Leaf;
+                var kind = HollowLook.All[m.look[i]].kind;
+                bool probe = kind == HollowKind.Day, thin = kind is HollowKind.Cloth or HollowKind.Leaf;
                 Vector3 p = V(at[i]), w = normals[i], sum = default, toward = default;
                 var start = p + w * 0.045f;
                 void One(int l, float share = 1f, Vector3 all = default)
@@ -161,7 +161,7 @@ public sealed class Bake
                     Vector3 w = normals[i], start = V(at[i]) + w * 0.06f, sum = default;
                     float all = 0f, free = 0f, sky = 0f;
                     ks.Clear();
-                    bool probe = Look.All[m.look[i]].kind == Kind.Day;
+                    bool probe = HollowLook.All[m.look[i]].kind == HollowKind.Day;
                     foreach (var way in ways)
                     {
                         float face = probe ? 0.5f : Vector3.Dot(way, w);
@@ -179,7 +179,7 @@ public sealed class Bake
                         free += face * Math.Min(1f, far / 2.4f);
                         int t = met * 3, a = solid[t], b = solid[t + 1], c = solid[t + 2];
                         float q = 1f - u - v;
-                        var look = Look.All[m.look[a]];
+                        var look = HollowLook.All[m.look[a]];
                         var white = new Vector3(look.r, look.g, look.b) * face;
                         var given = l1[a] * q + l1[b] * u + l1[c] * v;
                         float strong = MathF.Max(given.X, MathF.Max(given.Y, given.Z));

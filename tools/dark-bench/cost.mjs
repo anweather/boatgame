@@ -13,6 +13,8 @@ const shaders = [
   ["the rock of a gorge's cave", 'Land/Shaders/BrokenCliff.shader', ['_MAIN_LIGHT_SHADOWS', '_ROCK_GORGE'], ashore, true],
   ['a built thing, a person, a hand', 'Materials/Shaders/Kit.shader', lit, kit, true],
   ['the tone curve (every pixel once)', 'Sky/Shaders/ToneCurve.shader', [], [sky], false],
+  ["the city in the cave's rock", 'Land/Shaders/BrokenCliff.shader', ['_MAIN_LIGHT_SHADOWS'], ashore, true],
+  ['the lake (its own pixels alone)', 'Air/Shaders/StillWater.shader', [], ashore, true],
   ['the beam (its own pixels alone)', 'Air/Shaders/DarkBeam.shader', [], ashore, true],
 ];
 
@@ -27,10 +29,12 @@ function program(root, name, file, words, include, mesh) {
   return { same, ...measured(t, out, 'p.frag.spv', 'p.vert.spv', 1, mesh) };
 }
 
+const alone = (file) => /Dark|StillWater/.test(file);
+
 console.log('| what is drawn | the dark | instructions | texture reads | registers | cycles |\n|---|---|---|---|---|---|');
 for (const [name, file, words, include, mesh] of shaders) {
   const line = (what, m) => console.log(`| ${name} | ${what} | ${m.instructions} | ${m.reads} | ${m.registers} | ${m.cycles} |`);
-  const off = program(now, `${name} off`, file, words, include, mesh), before = older && !file.includes('Dark') && program(older, `${name} before`, file, words, include, mesh);
-  line(before ? `out of doors, ${before.same === off.same ? 'the same to the byte as before' : `NOT as before (${before.instructions} instructions, ${before.cycles} cycles)`}` : file.includes('Dark') ? 'while a beam falls' : 'out of doors', off);
-  if (!file.includes('Dark')) line('in a dark place or beside one', program(now, `${name} on`, file, [...words, 'DARK_PLACES', 'BENCH_NO_LAMP_SHADOW'], include, mesh));
+  const off = program(now, `${name} off`, file, words, include, mesh), before = older && !alone(file) && program(older, `${name} before`, file, words, include, mesh);
+  line(before ? `out of doors, ${before.same === off.same ? 'the same to the byte as before' : `NOT as before (${before.instructions} instructions, ${before.cycles} cycles)`}` : alone(file) ? 'while a beam falls' : 'out of doors', off);
+  if (!alone(file)) line('in a dark place or beside one', program(now, `${name} on`, file, [...words, 'DARK_PLACES', 'BENCH_NO_LAMP_SHADOW'], include, mesh));
 }

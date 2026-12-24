@@ -94,7 +94,7 @@ public static class HollowPlan
 
     public static readonly HollowTube[] Tubes =
     {
-        new(1.25f, 2.6f, V(-107f, 30f, -57f), V(-114f, 30f, -66f), V(-120f, 30f, -74f), V(-121f, 30f, -86f), V(-113f, 30f, -95f)),
+        new(1.35f, 3.2f, V(-107f, 30f, -57f), V(-114f, 30f, -66f), V(-120f, 30f, -74f), V(-121f, 30f, -86f), V(-113f, 30f, -95f)),
         new(5.4f, 7.5f, V(88f, -3f, -76f), V(112f, -3f, -87.5f), V(128f, -3f, -103f), V(128f, -3f, -123f), V(142f, -3f, -152f), V(144f, -3f, -166f)),
         new(1.7f, 3.1f, V(97f, 1.4f, -73f), V(112f, 1.1f, -81.5f), V(121f, 0.9f, -87f), V(134f, 0.9f, -103f), V(134f, 0.9f, -122f), V(145f, 0.9f, -148f), V(152f, 1.2f, -156f)),
         new(2.6f, 4.2f, V(-94f, 7f, 84f), V(-104f, 7f, 88f), V(-116f, 7f, 95f)),

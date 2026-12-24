@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class Mesh
+public sealed class HollowMesh
 {
     public readonly List<Vector3> at = new(), way = new(), along = new();
     public readonly List<byte> look = new(), tint = new();
@@ -30,11 +30,11 @@ public sealed class Mesh
     }
 }
 
-public readonly struct Frame
+public readonly struct HollowFrame
 {
     public readonly Vector3 at, x, y, z;
 
-    public Frame(Vector3 at, Vector3 x, Vector3 y, Vector3 z)
+    public HollowFrame(Vector3 at, Vector3 x, Vector3 y, Vector3 z)
     {
         this.at = at;
         this.x = x;
@@ -42,12 +42,12 @@ public readonly struct Frame
         this.z = z;
     }
 
-    public static readonly Frame World = new(Vector3.zero, Vector3.right, Vector3.up, Vector3.forward);
+    public static readonly HollowFrame World = new(Vector3.zero, Vector3.right, Vector3.up, Vector3.forward);
 
-    public static Frame Turned(Vector3 at, float degrees)
+    public static HollowFrame Turned(Vector3 at, float degrees)
     {
         float a = degrees * Mathf.Deg2Rad, s = Mathf.Sin(a), c = Mathf.Cos(a);
-        return new Frame(at, new Vector3(c, 0f, -s), Vector3.up, new Vector3(s, 0f, c));
+        return new HollowFrame(at, new Vector3(c, 0f, -s), Vector3.up, new Vector3(s, 0f, c));
     }
 
     public Vector3 P(Vector3 p) => at + x * p.x + y * p.y + z * p.z;
@@ -56,30 +56,31 @@ public readonly struct Frame
 
     public Vector3 D(Vector3 d) => x * d.x + y * d.y + z * d.z;
 
-    public Frame In(float a, float b, float c, float degrees = 0f)
+    public HollowFrame In(float a, float b, float c, float degrees = 0f)
     {
         var t = Turned(Vector3.zero, degrees);
-        return new Frame(P(a, b, c), D(t.x), y, D(t.z));
+        return new HollowFrame(P(a, b, c), D(t.x), y, D(t.z));
     }
 }
 
-public sealed class Lamp
+public sealed class HollowLamp
 {
     public Vector3 at;
     public float r = 1f, g = 0.6f, b = 0.3f, strength = 1f, size = 0.12f;
     public bool inside, talks, always;
 }
 
-public sealed class Shapes
+public sealed class HollowShapes
 {
-    public readonly Mesh to = new();
-    public readonly List<Lamp> lamps = new();
+    public readonly HollowMesh to = new();
+    public readonly List<HollowLamp> lamps = new();
     public readonly List<(string what, Vector3 at, float faces, float high)> stands = new();
     public readonly List<(Vector3 foot, Vector3 head, Vector3 stand, Vector3 top)> ladders = new();
-    public Frame f = Frame.World;
+    public readonly List<Vector3> guards = new();
+    public HollowFrame f = HollowFrame.World;
     public float fine = 0.78f;
     public int salt = 1;
-    public bool far;
+    public bool far, underfoot;
     int drawn;
 
     public float Any(float lo = 0f, float hi = 1f) => lo + (hi - lo) * GorgeNoise.Hash(salt, ++drawn, 7, 5);
@@ -90,7 +91,7 @@ public sealed class Shapes
 
     byte Shade(float much = 0.5f) => (byte)Mathf.Clamp(Mathf.RoundToInt(128f + (Any() - 0.5f) * 255f * much), 0, 255);
 
-    public void In(Frame to, Action draw)
+    public void In(HollowFrame to, Action draw)
     {
         var was = f;
         f = to;
@@ -123,12 +124,12 @@ public sealed class Shapes
 
     public void Block(string look, Vector3 middle, Vector3 x, Vector3 y, Vector3 z, Vector3 grain, float cut = 0f, float shades = 0.5f)
     {
-        byte l = Look.Of(look), s = Shade(shades);
+        byte l = HollowLook.Of(look), s = Shade(shades);
         if (cut <= 0f) cut = fine;
         float p = x.magnitude, q = y.magnitude, r = z.magnitude;
         if (far && (p * q + q * r + r * p < 0.3f || Mathf.Max(p, Mathf.Max(q, r)) < 0.4f)) return;
         if (far) cut = 3.4f;
-        to.small = p * q + q * r + r * p < 0.075f;
+        to.small = !underfoot && p * q + q * r + r * p < 0.075f;
         Vector3 nx = x.normalized, ny = y.normalized, nz = z.normalized;
         Face(middle - x - y + z, x * 2f, y * 2f, nz, grain, l, s, cut);
         Face(middle - x - y - z, x * 2f, y * 2f, -nz, grain, l, s, cut);
@@ -169,7 +170,7 @@ public sealed class Shapes
         var z = d.normalized;
         var x = Vector3.Cross(Mathf.Abs(z.y) > 0.95f ? Vector3.right : Vector3.up, z).normalized;
         var y = Vector3.Cross(z, x);
-        byte l = Look.Of(look), s = Shade();
+        byte l = HollowLook.Of(look), s = Shade();
         to.small = r0 < 0.03f || r0 * d.magnitude < 0.05f;
         if (far && r0 * d.magnitude < 0.3f)
         {
@@ -215,7 +216,7 @@ public sealed class Shapes
 
     public void Turned(string look, Vector3 foot, int sides, params (float r, float y)[] form)
     {
-        byte l = Look.Of(look), s = Shade();
+        byte l = HollowLook.Of(look), s = Shade();
         int first = to.at.Count, n = form.Length;
         float widest = 0f;
         foreach (var (r, _) in form) widest = Mathf.Max(widest, r);
@@ -254,7 +255,7 @@ public sealed class Shapes
 
     public void Sheet(string look, int wide, int high, Func<float, float, Vector3> at)
     {
-        byte l = Look.Of(look), s = Shade(0.3f);
+        byte l = HollowLook.Of(look), s = Shade(0.3f);
         if (far)
         {
             wide = Mathf.Max(2, Mathf.Min(6, wide / 4));
@@ -293,7 +294,7 @@ public sealed class Shapes
 
     public void Stone(string look, Vector3 middle, Vector3 half, float turn, float lean, float rough = 0.22f, int cuts = 5)
     {
-        byte l = Look.Of(look), s = Shade(0.35f);
+        byte l = HollowLook.Of(look), s = Shade(0.35f);
         int seed = Mathf.FloorToInt(Any() * 9000f);
         if (far && Mathf.Max(half.x, half.z) < 0.5f) return;
         if (far) cuts = Mathf.Max(2, cuts / 3);
@@ -350,7 +351,7 @@ public sealed class Shapes
 
     public void Drip(string look, Vector3 at, float r, float long_, bool down, int sides = 9)
     {
-        byte l = Look.Of(look), s = Shade(0.35f);
+        byte l = HollowLook.Of(look), s = Shade(0.35f);
         int rings = Mathf.Clamp((int)(long_ / 1.1f) + 3, 4, 14), first = to.at.Count, seed = Mathf.FloorToInt(Any() * 9000f);
         if (far && long_ < 2.6f) return;
         if (far)
@@ -408,9 +409,16 @@ public sealed class Shapes
         }
     }
 
-    public Lamp Light(float x, float y, float z, float strength, float size = 0.12f, bool inside = false)
+    public void Guard(Vector3 a, Vector3 b, float high = 1f)
     {
-        var l = new Lamp { at = f.P(x, y, z), strength = strength, size = size, inside = inside };
+        if (far) return;
+        Vector3 p = f.P(a), q = f.P(b), up = Vector3.up * high;
+        guards.AddRange(new[] { p, q, q + up, p, q + up, p + up, p, q + up, q, p, p + up, q + up });
+    }
+
+    public HollowLamp Light(float x, float y, float z, float strength, float size = 0.12f, bool inside = false)
+    {
+        var l = new HollowLamp { at = f.P(x, y, z), strength = strength, size = size, inside = inside };
         lamps.Add(l);
         return l;
     }

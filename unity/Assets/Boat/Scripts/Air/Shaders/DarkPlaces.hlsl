@@ -64,6 +64,9 @@ void DarkLaid(float4 first, float4 second, float4 way, float4 thrown, half3 sun,
     half3 back = sun * (dot(thrown * thrown, _DarkMoments) * DarkBrightestThrown);
     light = half4(lamps + back, first.a * first.a);
     from = half4(DarkFrom(way.xy), second.a * second.a * DarkBright(lamps) / max(DarkBright(light.rgb), 1e-5));
+    #ifdef UNITY_MATRIX_M
+    if (UNITY_MATRIX_M[1].y < 0.0) from.y = -from.y;
+    #endif
 }
 
 float DarkBeam(float3 p)

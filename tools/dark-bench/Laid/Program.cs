@@ -18,27 +18,27 @@ public static class Program
         var clock = System.Diagnostics.Stopwatch.StartNew();
         void Said(string what) => Console.WriteLine($"{clock.Elapsed.TotalSeconds,6:0.0} s  {what}");
         var solid = new HollowSolid();
-        Town.solid = solid;
+        HollowTown.solid = solid;
         float k = fine ? 1.25f : 2.2f;
         var skin = HollowSkin.Made(solid, HollowSkin.Lines(-164f, 194f, x => k * (x < -112f ? 1.1f : x < 92f ? 0.62f : 1.05f)), HollowSkin.Lines(-10f, 151f, y => k * (y < -1.2f ? 1.1f : y < 23f ? 0.5f : Mathf.Min(1.7f, 0.5f + (y - 23f) * 0.12f))), HollowSkin.Lines(-196f, 124f, z => k * (z < -66f ? 1.1f : z < 104f ? 0.62f : 1.05f)));
-        var s = new Shapes();
-        Town.Lay(s);
+        var s = new HollowShapes();
+        HollowTown.Lay(s);
         var m = s.to;
         int rock = m.at.Count, town = m.tris.Count;
         var ways = new Vector3[skin.at.Count];
         LowWork.For(0, ways.Length, i => ways[i] = solid.Out(skin.at[i]));
-        for (int i = 0; i < ways.Length; i++) m.Corner(skin.at[i], ways[i], Vector3.up, Look.Of("rock"), 128);
+        for (int i = 0; i < ways.Length; i++) m.Corner(skin.at[i], ways[i], Vector3.up, HollowLook.Of("rock"), 128);
         foreach (int t in skin.tris) m.tris.Add(rock + t);
         for (int i = 0; i < m.way.Count; i++)
             if (float.IsNaN(m.way[i].x) || m.way[i].sqrMagnitude < 0.01f) m.way[i] = Vector3.up;
         Said($"shapes: {m.tris.Count / 3} triangles, {m.at.Count} corners, {s.lamps.Count} lamps");
         var stops = new List<int>();
         for (int t = 0; t < m.tris.Count; t += 3)
-            if (Look.All[m.look[m.tris[t]]].kind is not (Kind.Glow or Kind.Water)) stops.AddRange(new[] { m.tris[t], m.tris[t + 1], m.tris[t + 2] });
+            if (HollowLook.All[m.look[m.tris[t]]].kind is not (HollowKind.Glow or HollowKind.Water)) stops.AddRange(new[] { m.tris[t], m.tris[t + 1], m.tris[t + 2] });
         var place = new LaidPlace
         {
             at = m.at.ToArray(), way = m.way.ToArray(), tris = stops.ToArray(), rays = rays, evened = 2,
-            white = m.look.Select(l => new Vector3(Look.All[l].r, Look.All[l].g, Look.All[l].b)).ToArray(),
+            white = m.look.Select(l => new Vector3(HollowLook.All[l].r, HollowLook.All[l].g, HollowLook.All[l].b)).ToArray(),
             lamps = s.lamps.Select(l => new LaidLamp { at = l.at, colour = new Vector3(l.r, l.g, l.b) * l.strength, clear = l.size * 1.75f + 0.03f, group = Group(l) }).ToArray(),
             holes = new[] { new LaidHole { at = HollowSun.Mouth + Vector3.down * 2f, across = Vector3.right * 5.3f, along = Vector3.forward * 5.3f } },
             beam = new SunBeam(HollowSun.Mouth, HollowSun.MouthRadius, Minutes.Select(t => HollowSun.Toward(t)).ToArray()),
@@ -71,12 +71,12 @@ public static class Program
         Said("written");
     }
 
-    static int Group(Lamp l) => l.inside ? 1 : 2 + Mathf.Clamp(Mathf.FloorToInt((l.at.x + 130f) / 40f), 0, 6) + 7 * Mathf.Clamp(Mathf.FloorToInt((l.at.z + 110f) / 40f), 0, 5);
+    static int Group(HollowLamp l) => l.inside ? 1 : 2 + Mathf.Clamp(Mathf.FloorToInt((l.at.x + 130f) / 40f), 0, 6) + 7 * Mathf.Clamp(Mathf.FloorToInt((l.at.z + 110f) / 40f), 0, 5);
 
-    static void Corner(BinaryWriter f, Mesh m, int i, bool rock, LaidCorner laid)
+    static void Corner(BinaryWriter f, HollowMesh m, int i, bool rock, LaidCorner laid)
     {
         Vector3 at = m.at[i], n = m.way[i];
-        var look = Look.All[m.look[i]];
+        var look = HollowLook.All[m.look[i]];
         foreach (float v in new[] { at.x, at.y, at.z }) f.Write(v);
         if (rock) foreach (float v in new[] { 0.3f, m.tint[i] / 255f, 0f, 0.8f }) f.Write(v);
         else foreach (float v in new[] { look.r, look.g, look.b, look.glows }) f.Write(v);

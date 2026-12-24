@@ -2,16 +2,16 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class House
+public sealed class HollowHouse
 {
     const float Up = 0.16f, Thick = 0.3f, High = 2.45f;
 
-    readonly Shapes s;
+    readonly HollowShapes s;
     readonly HollowSite site;
     readonly float w, d, door;
     readonly string wall;
 
-    House(Shapes s, HollowSite site)
+    HollowHouse(HollowShapes s, HollowSite site)
     {
         this.s = s;
         this.site = site;
@@ -21,13 +21,13 @@ public sealed class House
         wall = s.Pick("rubble", "rubble", "rubble", "white", "sooted", "ochre");
     }
 
-    public static void Build(Shapes s, HollowSite site, int number, System.Func<Vector3, float> roof)
+    public static void Build(HollowShapes s, HollowSite site, int number, System.Func<Vector3, float> roof)
     {
         s.salt = 7000 + number * 37;
-        var frame = Frame.Turned(site.at, site.faces + 180f);
+        var frame = HollowFrame.Turned(site.at, site.faces + 180f);
         s.In(frame, () =>
         {
-            var h = new House(s, site);
+            var h = new HollowHouse(s, site);
             switch (site.kind)
             {
                 case "hung": h.Hung(roof); break;
@@ -123,7 +123,7 @@ public sealed class House
         if (cloth)
         {
             s.Pole("pole", new Vector3(door - 0.7f, y + 2.02f, 0.42f), new Vector3(door + 0.7f, y + 2.02f, 0.42f), 0.018f, 0.018f, 5);
-            s.Hung(Things.Dye(s), new Vector3(door - 0.68f, y + 2f, 0.42f), new Vector3(door - 0.3f, y + 2f, 0.42f), 1.9f, 0.06f, 0f);
+            s.Hung(HollowThings.Dye(s), new Vector3(door - 0.68f, y + 2f, 0.42f), new Vector3(door - 0.3f, y + 2f, 0.42f), 1.9f, 0.06f, 0f);
             return;
         }
         string look = s.Pick("blue plank", "red plank", "plank", "grey plank");
@@ -144,17 +144,17 @@ public sealed class House
             if (kind < 0.3f)
             {
                 s.Pole("pole", new Vector3(x + q * 0.16f, 2.2f, 0.7f), new Vector3(x + q * 0.16f, 2.2f, d - 0.6f), 0.022f, 0.022f, 5);
-                for (float at = 0.9f; at < d - 1.4f; at += s.Any(0.7f, 1.3f)) s.Hung(Things.Dye(s), new Vector3(x + q * 0.16f, 2.19f, at), new Vector3(x + q * 0.16f, 2.19f, at + s.Any(0.45f, 0.8f)), s.Any(0.6f, 1.3f), 0.03f, 0f);
+                for (float at = 0.9f; at < d - 1.4f; at += s.Any(0.7f, 1.3f)) s.Hung(HollowThings.Dye(s), new Vector3(x + q * 0.16f, 2.19f, at), new Vector3(x + q * 0.16f, 2.19f, at + s.Any(0.45f, 0.8f)), s.Any(0.6f, 1.3f), 0.03f, 0f);
             }
             else if (kind < 0.55f)
             {
                 for (int i = 0; i < 4; i++) s.Pole(s.Pick("pole", "plank", "grey plank"), new Vector3(x + q * 0.42f, 0f, z - 0.9f + i * 0.2f), new Vector3(x + q * 0.03f, s.Any(1.9f, 2.7f), z - 0.8f + i * 0.24f), 0.03f, 0.025f, 5);
-                Things.Net(s, new Vector3(x + q * 0.07f, 2.1f, z + 0.3f), new Vector3(x + q * 0.07f, 2.1f, d - 0.5f), 1.2f);
+                HollowThings.Net(s, new Vector3(x + q * 0.07f, 2.1f, z + 0.3f), new Vector3(x + q * 0.07f, 2.1f, d - 0.5f), 1.2f);
             }
             else if (kind < 0.8f)
             {
                 s.Box("plank", x - 0.01f, 1.25f, z - 0.8f, x + q * 0.26f, 1.29f, z + 0.8f);
-                for (int i = 0; i < 6; i++) Things.Jar(s, x + q * 0.13f, 1.29f, z - 0.66f + i * 0.26f, s.Any(0.14f, 0.3f));
+                for (int i = 0; i < 6; i++) HollowThings.Jar(s, x + q * 0.13f, 1.29f, z - 0.66f + i * 0.26f, s.Any(0.14f, 0.3f));
                 for (int i = 0; i < 9; i++) s.Turned(s.Pick("brown cap", "mushroom"), new Vector3(x + q * 0.1f, 1.95f - 0.1f * (i % 3), z - 0.6f + i * 0.15f), 6, (0.05f, 0f), (0.04f, 0.04f), (0.001f, 0.05f));
             }
             else
@@ -173,23 +173,23 @@ public sealed class House
         if (lit)
         {
             s.Beam("iron", new Vector3(x, 2.22f, 0f), new Vector3(x, 2.3f, -0.42f), 0.03f, 0.03f);
-            Things.Hanging(s, x, 1.92f, -0.4f, 2.3f, 2.1f, 0.14f);
+            HollowThings.Hanging(s, x, 1.92f, -0.4f, 2.3f, 2.1f, 0.14f);
         }
         for (int i = 0; i < 5; i++)
         {
             float at = s.Any(-w + 0.3f, w - 0.3f);
             if (Mathf.Abs(at - door) < 0.95f) continue;
             float kind = s.Any();
-            if (kind < 0.4f) Things.Jar(s, at, 0f, -0.32f, s.Any(0.35f, 0.75f));
-            else if (kind < 0.55f) Things.Barrel(s, at, 0f, -0.36f, 0.25f, 0.65f, s.Chance(0.5f) ? "mushroom" : null);
-            else if (kind < 0.7f) Things.Crate(s, at, 0f, -0.36f, s.Any(-8f, 8f), 0.5f, s.Pick("mushroom", "brown cap", null));
-            else if (kind < 0.85f) Things.Basket(s, at, 0f, -0.33f, 0.2f, s.Pick("mushroom", "bread", null));
-            else Things.Sack(s, at, 0f, -0.33f, 0.5f);
+            if (kind < 0.4f) HollowThings.Jar(s, at, 0f, -0.32f, s.Any(0.35f, 0.75f));
+            else if (kind < 0.55f) HollowThings.Barrel(s, at, 0f, -0.36f, 0.25f, 0.65f, s.Chance(0.5f) ? "mushroom" : null);
+            else if (kind < 0.7f) HollowThings.Crate(s, at, 0f, -0.36f, s.Any(-8f, 8f), 0.5f, s.Pick("mushroom", "brown cap", null));
+            else if (kind < 0.85f) HollowThings.Basket(s, at, 0f, -0.33f, 0.2f, s.Pick("mushroom", "bread", null));
+            else HollowThings.Sack(s, at, 0f, -0.33f, 0.5f);
         }
         float bench = side * w * 0.55f;
         if (w > 3f && Mathf.Abs(bench - door) > 1.5f && s.Chance(0.6f))
         {
-            Things.Bench(s, bench, 0f, -0.55f, 1.4f, 0f, "grey plank", s.Chance(0.4f));
+            HollowThings.Bench(s, bench, 0f, -0.55f, 1.4f, 0f, "grey plank", s.Chance(0.4f));
             s.Stand("sits", bench, 0f, -0.55f, 180f, 0.44f);
         }
     }
@@ -217,7 +217,7 @@ public sealed class House
         int n = Mathf.CeilToInt(high / 0.205f);
         float tread = 0.25f, long_ = n * tread, from = w - Thick - long_ - 0.05f, z = d - Thick - 0.47f;
         if (from < -w + Thick + 0.7f) from = -w + Thick + 0.7f;
-        s.In(s.f.In(from, y, z, 90f), () => Things.Steps(s, Vector3.zero, new Vector3(0f, high, long_), 0.86f, "plank", 0.205f, false));
+        s.In(s.f.In(from, y, z, 90f), () => HollowThings.Steps(s, Vector3.zero, new Vector3(0f, high, long_), 0.86f, "plank", 0.205f, false));
         return from;
     }
 
@@ -233,12 +233,12 @@ public sealed class House
         }
         else
         {
-            Things.Rail(s, new Vector3(-w + t, y, t), new Vector3(w - t, y, t), 0.95f);
-            Things.Rail(s, new Vector3(-w + t, y, t), new Vector3(-w + t, y, d - t), 0.95f);
-            Things.Rail(s, new Vector3(w - t, y, t), new Vector3(w - t, y, d - t), 0.95f);
-            Things.Rail(s, new Vector3(-w + t, y, d - t), new Vector3(w - t, y, d - t), 0.95f);
+            HollowThings.Rail(s, new Vector3(-w + t, y, t), new Vector3(w - t, y, t), 0.95f);
+            HollowThings.Rail(s, new Vector3(-w + t, y, t), new Vector3(-w + t, y, d - t), 0.95f);
+            HollowThings.Rail(s, new Vector3(w - t, y, t), new Vector3(w - t, y, d - t), 0.95f);
+            HollowThings.Rail(s, new Vector3(-w + t, y, d - t), new Vector3(w - t, y, d - t), 0.95f);
         }
-        if (stairLong > 0f) Things.Rail(s, new Vector3(stairFrom + 0.95f, y, d - Thick - 1f), new Vector3(stairFrom + stairLong - 0.1f, y, d - Thick - 1f), 0.8f, false);
+        if (stairLong > 0f) HollowThings.Rail(s, new Vector3(stairFrom + 0.95f, y, d - Thick - 1f), new Vector3(stairFrom + stairLong - 0.7f, y, d - Thick - 1f), 0.8f, false);
     }
 
     void Best(float y, bool bed, float zMost)
@@ -247,70 +247,73 @@ public sealed class House
         if (bed)
         {
             bool wide = s.Chance(0.55f);
-            Things.Bed(s, left + (wide ? 0.55f : 0.3f), y, 1.45f, 180f, wide);
+            HollowThings.Bed(s, left + (wide ? 0.55f : 0.3f), y, 1.45f, 180f, wide);
             s.Stand("sleeps", left + (wide ? 0.55f : 0.3f), y + 0.47f, 1.45f, 180f, 0.47f);
-            Things.Rug(s, left + 2.1f, y, 1.4f, 1.2f, 1.7f);
-            Things.Lamp(s, left + (wide ? 1.55f : 1.1f), y + 0.62f, 0.62f, 0.8f, 0.09f);
-            Things.Stool(s, left + (wide ? 1.55f : 1.1f), y, 0.62f, 0.48f);
+            HollowThings.Rug(s, left + 2.1f, y, 1.4f, 1.2f, 1.7f);
+            HollowThings.Lamp(s, left + (wide ? 1.55f : 1.1f), y + 0.62f, 0.62f, 0.8f, 0.09f);
+            HollowThings.Stool(s, left + (wide ? 1.55f : 1.1f), y, 0.62f, 0.48f);
         }
         float tx = right - 1.15f, tz = Mathf.Min(1.55f, zMost - 1.2f);
-        Things.Table(s, tx, y, tz, 1.25f, 0.8f);
-        Things.Stool(s, tx - 0.95f, y, tz + 0.1f);
-        Things.Stool(s, tx + 0.15f, y, tz + 0.75f);
-        Things.Stool(s, tx, y, tz - 0.75f);
+        HollowThings.Table(s, tx, y, tz, 1.25f, 0.8f);
+        HollowThings.Stool(s, tx - 0.95f, y, tz + 0.1f);
+        HollowThings.Stool(s, tx + 0.15f, y, tz + 0.75f);
+        HollowThings.Stool(s, tx, y, tz - 0.75f);
         s.Stand("sits", tx - 0.95f, y, tz + 0.1f, 90f);
         s.Stand("eats", tx, y, tz - 0.75f, 0f);
-        Things.Bowl(s, tx - 0.3f, y + 0.72f, tz, 0.1f, null, s.Pick("mushroom", "bread", "cress"));
-        Things.Bowl(s, tx + 0.28f, y + 0.72f, tz + 0.18f, 0.08f);
-        Things.Jar(s, tx + 0.3f, y + 0.72f, tz - 0.2f, 0.22f);
-        Things.Lamp(s, tx, y + 0.86f, tz + 0.05f, 1.5f, 0.11f);
+        HollowThings.Bowl(s, tx - 0.3f, y + 0.72f, tz, 0.1f, null, s.Pick("mushroom", "bread", "cress"));
+        HollowThings.Bowl(s, tx + 0.28f, y + 0.72f, tz + 0.18f, 0.08f);
+        HollowThings.Jar(s, tx + 0.3f, y + 0.72f, tz - 0.2f, 0.22f);
+        HollowThings.Lamp(s, tx, y + 0.86f, tz + 0.05f, 1.5f, 0.11f);
         float kind = s.Any();
         if (kind < 0.4f)
         {
             Vector3 a = new(-w + 0.15f, y, 0.15f), b = new(-w + 0.15f, y, 2.7f), c = new(-w + 2.6f, y, 0.15f), e = new(-w + 2.6f, y, 2.7f);
             foreach (var p in new[] { a, b, c, e }) s.Pole("pole", p, p + Vector3.up * (p.x < -w + 1f ? 2.3f : 2.05f), 0.03f, 0.026f, 5);
-            s.Lid(Things.Dye(s), a + Vector3.up * 2.28f, c + Vector3.up * 2.04f, e + Vector3.up * 2.04f, b + Vector3.up * 2.28f, 0.17f);
-            if (s.Chance(0.6f)) s.Hung(Things.Dye(s), b + Vector3.up * 2.2f, e + Vector3.up * 1.98f, 1.5f, 0.05f, 0.04f);
+            s.Lid(HollowThings.Dye(s), a + Vector3.up * 2.28f, c + Vector3.up * 2.04f, e + Vector3.up * 2.04f, b + Vector3.up * 2.28f, 0.17f);
+            if (s.Chance(0.6f)) s.Hung(HollowThings.Dye(s), b + Vector3.up * 2.2f, e + Vector3.up * 1.98f, 1.5f, 0.05f, 0.04f);
         }
-        else if (kind < 0.65f) Things.Drip(s, right - 0.6f, y, Mathf.Min(zMost - 0.4f, 3f), s.Any(-30f, 30f));
-        else if (kind < 0.85f) Things.Rack(s, right - 1.3f, y, Mathf.Min(zMost - 0.5f, 3f), 0f, 1.7f, s.Pick("mushroom", "fish"));
+        else if (kind < 0.65f) HollowThings.Drip(s, right - 1.3f, y, Mathf.Min(zMost - 0.4f, 3f), s.Any(-30f, 30f));
+        else if (kind < 0.85f) HollowThings.Rack(s, right - 1.65f, y, Mathf.Min(zMost - 0.5f, 3f), 0f, 1.7f, s.Pick("mushroom", "fish"));
         if (s.Chance(0.75f))
         {
-            Vector3 a = new(-w + 0.2f, y, zMost - 0.15f), b = new(w - 0.3f, y, zMost - 0.15f);
+            Vector3 a = new(-w + 0.2f, y, zMost - 0.15f), b = new(w - 1.15f, y, zMost - 0.15f);
             s.Pole("pole", a, a + Vector3.up * 2.15f, 0.03f, 0.025f, 5);
             s.Pole("pole", b, b + Vector3.up * 2.15f, 0.03f, 0.025f, 5);
-            Things.Washing(s, a + Vector3.up * 2.08f, b + Vector3.up * 2.08f, 0.14f, 0.75f);
+            HollowThings.Washing(s, a + Vector3.up * 2.08f, b + Vector3.up * 2.08f, 0.14f, 0.75f);
         }
-        for (int i = 0; i < 3; i++) Things.Jar(s, s.Any(-0.5f, 0.6f), y, s.Any(0.35f, 0.6f), s.Any(0.25f, 0.5f));
+        for (int i = 0; i < 3; i++) HollowThings.Jar(s, s.Any(-0.5f, 0.6f), y, s.Any(0.35f, 0.6f), s.Any(0.25f, 0.5f));
     }
 
     void Living(float y, bool stair, bool bed, bool dark = false)
     {
         float left = -w + Thick, right = w - Thick, back = d - Thick - (stair ? 1.05f : 0f);
-        bool turned = door > 0f;
+        bool turned = door > 0f, shallow = stair && d < 5.1f;
         float far = turned ? left : right, sign = turned ? 1f : -1f;
-        if (s.Chance(0.6f)) Things.Hearth(s, far + sign * 0.85f, y, 1.05f, 1.4f);
-        else Things.Oven(s, far + sign * 0.62f, y, 1.15f, turned ? 270f : 90f, 0.75f);
+        if (s.Chance(0.6f)) HollowThings.Hearth(s, far + sign * 0.85f, y, 1.05f, 1.4f);
+        else HollowThings.Oven(s, far + sign * 0.62f, y, 1.15f, turned ? 270f : 90f, 0.75f);
         s.Stand("cooks", far + sign * 1.6f, y, 1.05f, turned ? 270f : 90f);
         float tx = (left + right) * 0.5f + sign * 0.35f, tz = Mathf.Min(2.7f, back - 1f);
         if (bed)
         {
-            Things.Bed(s, far + sign * 0.62f, y, back - 1.1f, 0f, true);
+            HollowThings.Bed(s, far + sign * 0.62f, y, back - 1.1f, 0f, true);
             s.Stand("sleeps", far + sign * 0.62f, y + 0.47f, back - 1.1f, 0f, 0.47f);
             tx += sign * 0.7f;
         }
-        else Things.Chest(s, far + sign * 0.6f, y, back - 0.4f, 0f);
-        Things.Rug(s, tx, y, tz, 1.9f, 1.5f);
-        Things.Table(s, tx, y, tz, 1.15f, 0.75f, s.Chance(0.3f) ? 0.4f : 0.7f);
-        Things.Bowl(s, tx - 0.2f, y + 0.7f, tz, 0.1f, null, s.Pick("bread", "mushroom"));
-        Things.Stool(s, tx + 0.85f, y, tz);
-        Things.Stool(s, tx - 0.85f, y, tz + 0.1f);
-        Things.Hanging(s, tx, y + 1.62f, tz, y + High, dark ? 0.35f : 1.7f, 0.13f, true);
-        Things.Shelf(s, (left + right) * 0.5f - sign * 0.6f, y + 1.15f, back - 0.01f, 1.7f, 180f, 2);
+        else HollowThings.Chest(s, far + sign * 0.6f, y, back - 0.4f, 0f);
+        HollowThings.Rug(s, tx, y, tz, 1.9f, 1.5f);
+        if (!shallow)
+        {
+            HollowThings.Table(s, tx, y, tz, 1.15f, 0.75f, s.Chance(0.3f) ? 0.4f : 0.7f);
+            HollowThings.Bowl(s, tx - 0.2f, y + 0.7f, tz, 0.1f, null, s.Pick("bread", "mushroom"));
+            HollowThings.Stool(s, tx + 0.85f, y, tz);
+            HollowThings.Stool(s, tx - 0.85f, y, tz + 0.1f);
+        }
+        HollowThings.Hanging(s, tx, y + 1.62f, tz, y + High, dark ? 0.35f : 1.7f, 0.13f, true);
+        HollowThings.Shelf(s, stair ? right - 0.95f : (left + right) * 0.5f - sign * 0.6f, y + 1.15f, back - 0.01f, 1.7f, 180f, 2);
         float near = turned ? right : left;
-        Things.Shelf(s, near, y + 1.05f, d * 0.72f - 0.4f, 1.1f, turned ? 270f : 90f, 2);
-        if (s.Chance(0.5f)) Things.Barrel(s, near - (turned ? 0.35f : -0.35f), y, d * 0.7f - 0.5f);
-        else Things.Loom(s, near - (turned ? 1f : -1f), y, back - 0.9f, 180f, Things.Dye(s));
+        HollowThings.Shelf(s, near, y + 1.05f, d * 0.72f - 0.4f, 1.1f, turned ? 270f : 90f, 2);
+        if (s.Chance(0.5f) || shallow) HollowThings.Barrel(s, near - (turned ? 0.35f : -0.35f), y, d * 0.7f - 0.5f);
+        else HollowThings.Loom(s, near - (turned ? 1f : -0.8f), y, back - (stair ? 1.35f : 0.9f), 180f, HollowThings.Dye(s));
         for (int i = 0; i < 3; i++) s.Hung(s.Pick("rust", "undyed", "ink"), new Vector3(near - (turned ? 0.06f : -0.06f), y + 1.72f, 0.7f + i * 0.28f), new Vector3(near - (turned ? 0.06f : -0.06f), y + 1.72f, 0.9f + i * 0.28f), s.Any(0.6f, 0.95f), 0.03f, 0f);
     }
 
@@ -322,7 +325,7 @@ public sealed class House
             Shell(Up, 2.15f, true);
             Door(Up, s.Chance(0.5f));
             Living(Up, false, true, dark);
-            s.Lid(Things.Dye(s), new Vector3(-w + 0.1f, 2.36f, d * 0.52f), new Vector3(w - 0.1f, 2.36f, d * 0.52f), new Vector3(w - 0.1f, 2.4f, d - 0.1f), new Vector3(-w + 0.1f, 2.4f, d - 0.1f), 0.24f);
+            s.Lid(HollowThings.Dye(s), new Vector3(-w + 0.1f, 2.36f, d * 0.52f), new Vector3(w - 0.1f, 2.36f, d * 0.52f), new Vector3(w - 0.1f, 2.4f, d - 0.1f), new Vector3(-w + 0.1f, 2.4f, d - 0.1f), 0.24f);
             ByTheDoor(!dark);
             return;
         }
@@ -348,24 +351,24 @@ public sealed class House
         foreach (float q in new[] { -1f, 1f }) Wall(new Vector3(q * (w - t), Up, Thick), new Vector3(q * (w - t), Up, d), high, wall, Thick);
         Door(Up, number % 2 == 0);
         float far = door > 0f ? -w + Thick : w - Thick, sign = door > 0f ? 1f : -1f;
-        Things.Bed(s, far + sign * 0.6f, Up, d - 1.15f, 0f, false);
-        Things.Table(s, far + sign * 0.7f, Up, 1.1f, 0.9f, 0.7f, 0.7f);
-        Things.Stool(s, far + sign * 1.5f, Up, 1.15f);
+        HollowThings.Bed(s, far + sign * 0.6f, Up, d - 1.15f, 0f, false);
+        HollowThings.Table(s, far + sign * 0.7f, Up, 1.1f, 0.9f, 0.7f, 0.7f);
+        HollowThings.Stool(s, far + sign * 1.5f, Up, 1.15f);
         if (number % 3 == 0) s.Stand("sits", far + sign * 1.5f, Up, 1.15f, sign > 0f ? 270f : 90f);
-        Things.Lamp(s, far + sign * 0.6f, Up + 0.86f, 1.1f, 2f, 0.13f, true);
-        Things.Shelf(s, 0f, Up + 1.2f, d - 0.05f, 1.4f, 180f, 1);
-        Things.Rug(s, 0f, Up, d * 0.45f, 1.3f, 1.5f);
-        s.Lid(Things.Dye(s), new Vector3(-w + 0.1f, Up + high + 0.05f, d * 0.35f), new Vector3(w - 0.1f, Up + high + 0.05f, d * 0.35f), new Vector3(w - 0.1f, Up + high + 0.1f, d), new Vector3(-w + 0.1f, Up + high + 0.1f, d), 0.2f);
+        HollowThings.Lamp(s, far + sign * 0.6f, Up + 0.86f, 1.1f, 2f, 0.13f, true);
+        HollowThings.Shelf(s, 0f, Up + 1.2f, d - 0.05f, 1.4f, 180f, 1);
+        HollowThings.Rug(s, 0f, Up, d * 0.45f, 1.3f, 1.5f);
+        s.Lid(HollowThings.Dye(s), new Vector3(-w + 0.1f, Up + high + 0.05f, d * 0.35f), new Vector3(w - 0.1f, Up + high + 0.05f, d * 0.35f), new Vector3(w - 0.1f, Up + high + 0.1f, d), new Vector3(-w + 0.1f, Up + high + 0.1f, d), 0.2f);
         ByTheDoor();
-        if (number % 3 == 1) Things.Washing(s, new Vector3(-w, Up + high + 0.7f, 0.1f), new Vector3(w, Up + high + 0.7f, 0.1f), 0.15f);
+        if (number % 3 == 1) HollowThings.Washing(s, new Vector3(-w, Up + high + 0.7f, 0.1f), new Vector3(w, Up + high + 0.7f, 0.1f), 0.15f);
         if (number % 3 == 1) foreach (float q in new[] { -w, w }) s.Pole("pole", new Vector3(q, Up + high - 0.2f, 0.1f), new Vector3(q, Up + high + 0.8f, 0.1f), 0.03f, 0.03f, 5);
     }
 
     void DarkTop(float y)
     {
-        Things.Bed(s, -w + 1f, y, 1.5f, 180f, true);
+        HollowThings.Bed(s, -w + 1f, y, 1.5f, 180f, true);
         s.Stand("sleeps", -w + 1f, y + 0.47f, 1.5f, 180f, 0.47f);
-        Things.Rack(s, w - 1.5f, y, 1.6f, 0f, 1.8f, "mushroom");
+        HollowThings.Rack(s, w - 1.5f, y, 1.6f, 0f, 1.8f, "mushroom");
     }
 
     void Tall()
@@ -383,15 +386,15 @@ public sealed class House
         Wall(new Vector3(-w + t, mid, 0.2f), new Vector3(-w + t, mid, d - 0.2f), 2f, upper, 0.18f, new Gap(d * 0.4f, 0.8f, 0.7f, 1.65f));
         Wall(new Vector3(w - t, mid, 0.2f), new Vector3(w - t, mid, d - 0.2f), 2f, upper, 0.18f, new Gap(d * 0.4f, 0.8f, 0.7f, 1.65f));
         Wall(new Vector3(-w, mid, d - t), new Vector3(w, mid, d - t), 2f, upper, 0.18f);
-        Things.Rail(s, new Vector3(from + 0.95f, mid, d - Thick - 1f), new Vector3(from + long_ - 0.1f, mid, d - Thick - 1f), 0.8f, false);
+        HollowThings.Rail(s, new Vector3(from + 0.95f, mid, d - Thick - 1f), new Vector3(from + long_ - 0.7f, mid, d - Thick - 1f), 0.8f, false);
         foreach (float a in new[] { -0.45f, 0.45f })
         {
             s.Box("dark plank", a * w * 2f * 0.5f - 0.5f, mid + 0.62f, -0.12f, a * w * 2f * 0.5f + 0.5f, mid + 0.7f, 0.04f);
-            if (s.Chance(0.6f)) s.Hung(Things.Dye(s), new Vector3(a * w - 0.42f, mid + 0.69f, -0.13f), new Vector3(a * w + 0.36f, mid + 0.69f, -0.13f), s.Any(0.5f, 0.9f), 0.02f, 0f);
+            if (s.Chance(0.6f)) s.Hung(HollowThings.Dye(s), new Vector3(a * w - 0.42f, mid + 0.69f, -0.13f), new Vector3(a * w + 0.36f, mid + 0.69f, -0.13f), s.Any(0.5f, 0.9f), 0.02f, 0f);
         }
         Best(mid, true, d - 1.45f);
         ByTheDoor();
-        s.Lid(Things.Dye(s), new Vector3(-w, mid + 2.02f, 0.05f), new Vector3(w * 0.15f, mid + 2.02f, 0.05f), new Vector3(w * 0.15f, mid + 2.02f, d - 1.6f), new Vector3(-w, mid + 2.02f, d - 1.6f), 0.22f);
+        s.Lid(HollowThings.Dye(s), new Vector3(-w, mid + 2.02f, 0.05f), new Vector3(w * 0.15f, mid + 2.02f, 0.05f), new Vector3(w * 0.15f, mid + 2.02f, d - 1.6f), new Vector3(-w, mid + 2.02f, d - 1.6f), 0.22f);
     }
 
     void Shop()
@@ -402,32 +405,32 @@ public sealed class House
         string sells = site.name.Contains("bread") ? "bread" : site.name.Contains("lid") || site.name.Contains("oil") ? "lamps" : null;
         float side = door > 0f ? -1f : 1f;
         s.Box("dark plank", door + side * 1.05f, 0f, -0.75f, door + side * 2.75f, 0.06f, -0.15f);
-        Things.Table(s, door + side * 1.9f, 0f, -0.5f, 1.6f, 0.6f, 0.8f);
+        HollowThings.Table(s, door + side * 1.9f, 0f, -0.5f, 1.6f, 0.6f, 0.8f);
         for (int i = 0; i < 5; i++)
             if (sells == "bread") s.Turned("bread", new Vector3(door + side * 1.9f - 0.6f + i * 0.3f, 0.8f, -0.5f), 8, (0.08f, 0f), (0.13f, 0.05f), (0.09f, 0.12f), (0.001f, 0.14f));
-            else if (sells == "lamps") Things.Unlit(s, door + side * 1.9f - 0.6f + i * 0.3f, 0.8f, -0.5f);
-            else Things.Bowl(s, door + side * 1.9f - 0.6f + i * 0.3f, 0.8f, -0.5f, 0.12f, null, s.Pick("mushroom", "fish", "brown cap"));
+            else if (sells == "lamps") HollowThings.Unlit(s, door + side * 1.9f - 0.6f + i * 0.3f, 0.8f, -0.5f);
+            else HollowThings.Bowl(s, door + side * 1.9f - 0.6f + i * 0.3f, 0.8f, -0.5f, 0.12f, null, s.Pick("mushroom", "fish", "brown cap"));
         s.Lid(s.Pick("rust", "saffron", "ink"), new Vector3(-w + 0.1f, 2.5f, 0f), new Vector3(w - 0.1f, 2.5f, 0f), new Vector3(w - 0.1f, 2.15f, -1.3f), new Vector3(-w + 0.1f, 2.15f, -1.3f), 0.07f);
         foreach (float a in new[] { -w + 0.12f, w - 0.12f }) s.Pole("pole", new Vector3(a, -0.1f, -1.28f), new Vector3(a, 2.17f, -1.28f), 0.035f, 0.03f, 5);
-        Things.Hanging(s, door + side * 1.9f, 1.72f, -0.7f, 2.25f, 2.2f, 0.14f);
+        HollowThings.Hanging(s, door + side * 1.9f, 1.72f, -0.7f, 2.25f, 2.2f, 0.14f);
         float left = -w + Thick, right = w - Thick;
-        Things.Shelf(s, left, Up + 0.75f, d * 0.4f, d * 0.5f, 90f, 3, sells);
-        Things.Shelf(s, right, Up + 0.75f, d * 0.4f, d * 0.5f, 270f, 3, sells);
+        HollowThings.Shelf(s, left, Up + 0.75f, d * 0.4f, d * 0.5f, 90f, 3, sells);
+        HollowThings.Shelf(s, right, Up + 0.75f, d * 0.4f, d * 0.5f, 270f, 3, sells);
         if (sells == "bread")
         {
-            Things.Oven(s, side * 0.7f, Up, d - 1.95f, 0f, 1f, true);
+            HollowThings.Oven(s, side * 0.7f, Up, d - 1.95f, 0f, 1f, true);
             s.Stand("cooks", side * 0.7f, Up, d - 3.3f, 0f);
         }
         else
         {
-            Things.Table(s, side * 0.7f, Up, d * 0.45f, 1.7f, 0.7f, 0.85f);
-            Things.Lamp(s, side * 0.2f, Up + 1f, d * 0.45f, 1.1f, 0.11f, true);
+            HollowThings.Table(s, side * 0.7f, Up, d * 0.45f, 1.7f, 0.7f, 0.85f);
+            HollowThings.Lamp(s, side * 0.2f, Up + 1f, d * 0.45f, 1.1f, 0.11f, true);
             for (int i = 0; i < 4; i++)
-                if (sells == "lamps") Things.Unlit(s, side * 0.7f - 0.6f + i * 0.33f, Up + 0.85f, d * 0.45f + 0.15f);
-                else Things.Jar(s, side * 0.7f - 0.6f + i * 0.33f, Up + 0.85f, d * 0.45f + 0.15f, s.Any(0.15f, 0.3f));
+                if (sells == "lamps") HollowThings.Unlit(s, side * 0.7f - 0.6f + i * 0.33f, Up + 0.85f, d * 0.45f + 0.15f);
+                else HollowThings.Jar(s, side * 0.7f - 0.6f + i * 0.33f, Up + 0.85f, d * 0.45f + 0.15f, s.Any(0.15f, 0.3f));
             s.Stand("stands", side * 0.7f, Up, d * 0.45f + 0.8f, 180f);
         }
-        Things.Hanging(s, 0f, Up + 1.75f, d * 0.4f, Up + High, 1.7f, 0.13f, true);
+        HollowThings.Hanging(s, 0f, Up + 1.75f, d * 0.4f, Up + High, 1.7f, 0.13f, true);
         Deck(top, from, long_);
         Edge(top, 0.5f, from, long_, true);
         Best(top, true, d - 1.45f);
@@ -438,15 +441,15 @@ public sealed class House
     {
         Base();
         Shell(Up, 2.2f, true, 1.9f);
-        Things.Hanging(s, 0f, Up + 1.7f, d * 0.45f, Up + 2.45f, 2.2f, 0.15f, true);
+        HollowThings.Hanging(s, 0f, Up + 1.7f, d * 0.45f, Up + 2.45f, 2.2f, 0.15f, true);
         s.Pole("pole", new Vector3(0f, Up + 2.45f, 0.1f), new Vector3(0f, Up + 2.45f, d - 0.1f), 0.06f, 0.06f, 6);
         ByTheDoor();
         float left = -w + Thick, right = w - Thick;
         if (site.name.Contains("net"))
         {
-            for (int i = 0; i < 3; i++) Things.Net(s, new Vector3(left + 0.4f, 2.3f, 1f + i * 1.4f), new Vector3(right - 0.3f, 2.3f, 1.2f + i * 1.4f), 1.1f);
-            for (int i = 0; i < 4; i++) Things.Basket(s, left + 0.5f + i * 0.55f, Up, d - 0.8f, 0.24f);
-            Things.Stool(s, 0.7f, Up, 1.6f);
+            for (int i = 0; i < 3; i++) HollowThings.Net(s, new Vector3(left + 0.4f, 2.3f, 1f + i * 1.4f), new Vector3(right - 0.3f, 2.3f, 1.2f + i * 1.4f), 1.1f);
+            for (int i = 0; i < 4; i++) HollowThings.Basket(s, left + 0.5f + i * 0.55f, Up, d - 0.8f, 0.24f);
+            HollowThings.Stool(s, 0.7f, Up, 1.6f);
             s.Stand("mends", 0.7f, Up, 1.6f, 200f);
         }
         else if (site.name.Contains("dyer"))
@@ -456,17 +459,17 @@ public sealed class House
                 s.Turned("clay", new Vector3(x, Up, d - 1.5f), 13, (0.4f, 0f), (0.56f, 0.3f), (0.6f, 0.75f), (0.5f, 0.76f), (0.48f, 0.62f));
                 s.Turned(dye, new Vector3(x, Up, d - 1.5f), 13, (0.49f, 0.64f), (0.001f, 0.65f));
             }
-            for (int i = 0; i < 4; i++) Things.Washing(s, new Vector3(left + 0.1f, 2.36f, 0.9f + i * 0.8f), new Vector3(right - 0.1f, 2.36f, 0.9f + i * 0.8f), 0.05f, 0.7f);
+            for (int i = 0; i < 4; i++) HollowThings.Washing(s, new Vector3(left + 0.1f, 2.36f, 0.9f + i * 0.8f), new Vector3(right - 0.1f, 2.36f, 0.9f + i * 0.8f), 0.05f, 0.7f);
             s.Stand("stirs", -0.4f, Up, d - 2.4f, 0f);
         }
         else if (site.name.Contains("crystal"))
         {
-            Things.Table(s, -0.6f, Up, d * 0.5f, 2.6f, 0.9f);
+            HollowThings.Table(s, -0.6f, Up, d * 0.5f, 2.6f, 0.9f);
             for (int i = 0; i < 22; i++) s.Drip("crystal", new Vector3(-0.6f + s.Any(-1.2f, 1.2f), Up + 0.7f, d * 0.5f + s.Any(-0.36f, 0.36f)), s.Any(0.025f, 0.06f), s.Any(0.07f, 0.26f), false, 5);
-            Things.Lamp(s, -0.4f, Up + 0.9f, d * 0.5f, 1.4f, 0.12f, true);
-            Things.Bench(s, -0.6f, Up, d * 0.5f + 0.85f, 2f);
+            HollowThings.Lamp(s, -0.4f, Up + 0.9f, d * 0.5f, 1.4f, 0.12f, true);
+            HollowThings.Bench(s, -0.6f, Up, d * 0.5f + 0.85f, 2f);
             s.Stand("sits", -0.2f, Up, d * 0.5f + 0.85f, 180f);
-            for (int i = 0; i < 3; i++) Things.Crate(s, right - 0.5f, Up, 1f + i * 0.8f, 4f * i, 0.6f, "crystal");
+            for (int i = 0; i < 3; i++) HollowThings.Crate(s, right - 0.5f, Up, 1f + i * 0.8f, 4f * i, 0.6f, "crystal");
         }
         else
         {
@@ -475,7 +478,7 @@ public sealed class House
                 s.Turned("pale clay", new Vector3(-1.6f + i * 1.2f, Up, d - 1.3f), 12, (0.34f, 0f), (0.48f, 0.3f), (0.5f, 0.6f), (0.43f, 0.6f), (0.42f, 0.5f));
                 s.Turned("white", new Vector3(-1.6f + i * 1.2f, Up, d - 1.3f), 12, (0.42f, 0.52f), (0.2f, 0.58f), (0.001f, 0.6f));
             }
-            for (int i = 0; i < 4; i++) Things.Sack(s, right - 0.5f, Up, 0.9f + i * 0.6f, 0.55f);
+            for (int i = 0; i < 4; i++) HollowThings.Sack(s, right - 0.5f, Up, 0.9f + i * 0.6f, 0.55f);
             s.Stand("stirs", -0.4f, Up, d - 2.2f, 0f);
         }
     }
@@ -484,11 +487,11 @@ public sealed class House
     {
         Base();
         Shell(Up, 2.8f, false, 2.3f);
-        Things.Hanging(s, 0f, Up + 1.9f, d * 0.45f, Up + 2.9f, 1.9f, 0.15f, true);
+        HollowThings.Hanging(s, 0f, Up + 1.9f, d * 0.45f, Up + 2.9f, 1.9f, 0.15f, true);
         for (float x = -w + 0.6f; x < w; x += 1.4f) s.Pole("pole", new Vector3(x, Up + 2.88f, -0.3f), new Vector3(x, Up + 2.88f, d + 0.1f), 0.08f, 0.08f, 6);
-        for (int i = 0; i < 14; i++) Things.Sack(s, -w + 0.7f + (i % 5) * 0.55f, Up + (i / 5) * 0.42f, d - 0.8f, 0.6f);
-        for (int i = 0; i < 6; i++) Things.Barrel(s, w - 0.75f - (i % 2) * 0.65f, Up, 1f + (i / 2) * 0.7f, 0.3f, 0.85f, i % 3 == 0 ? "crystal" : null);
-        for (int i = 0; i < 5; i++) Things.Crate(s, w - 1f - i * 0.72f, Up, d - 0.75f, 0f, 0.62f, "crystal");
+        for (int i = 0; i < 14; i++) HollowThings.Sack(s, -w + 0.7f + (i % 5) * 0.55f, Up + (i / 5) * 0.42f, d - 0.8f, 0.6f);
+        for (int i = 0; i < 6; i++) HollowThings.Barrel(s, w - 0.75f - (i % 2) * 0.65f, Up, 1f + (i / 2) * 0.7f, 0.3f, 0.85f, i % 3 == 0 ? "crystal" : null);
+        for (int i = 0; i < 5; i++) HollowThings.Crate(s, w - 1f - i * 0.72f, Up, d - 0.75f, 0f, 0.62f, "crystal");
         ByTheDoor();
     }
 
@@ -496,11 +499,11 @@ public sealed class House
     {
         Base();
         Shell(Up, 2.3f, true, 1.7f);
-        for (int i = 0; i < 4; i++) Things.Loom(s, -w + 1.6f + i * 2.1f, Up, d * 0.62f, 180f, s.Pick("rust", "saffron", "ink", "linen"));
+        for (int i = 0; i < 4; i++) HollowThings.Loom(s, -w + 1.6f + i * 2.1f, Up, d * 0.62f, 180f, s.Pick("rust", "saffron", "ink", "linen"));
         for (int i = 0; i < 4; i += 2) s.Stand("weaves", -w + 1.6f + i * 2.1f, Up, d * 0.62f - 1.05f, 0f);
-        for (float x = -w + 0.8f; x < w; x += 2.6f) Things.Hanging(s, x + 0.4f, Up + 1.75f, d * 0.5f, Up + 2.42f, 1.7f, 0.13f, true);
+        for (float x = -w + 0.8f; x < w; x += 2.6f) HollowThings.Hanging(s, x + 0.4f, Up + 1.75f, d * 0.5f, Up + 2.42f, 1.7f, 0.13f, true);
         for (float x = -w + 0.5f; x < w; x += 1.5f) s.Pole("pole", new Vector3(x, Up + 2.42f, 0.05f), new Vector3(x, Up + 2.42f, d - 0.05f), 0.06f, 0.055f, 6);
-        for (int i = 0; i < 6; i++) Things.Folded(s, -w + 0.9f + i * 0.5f, Up, d - 0.6f, 0.42f, 0.45f, 3 + i % 4);
+        for (int i = 0; i < 6; i++) HollowThings.Folded(s, -w + 0.9f + i * 0.5f, Up, d - 0.6f, 0.42f, 0.45f, 3 + i % 4);
         ByTheDoor();
         for (int i = 0; i < 3; i++) s.Hung(s.Pick("saffron", "rust", "linen"), new Vector3(-w + 1f + i * 1.3f, 2.5f, -0.24f), new Vector3(-w + 1.9f + i * 1.3f, 2.5f, -0.24f), 1.5f, 0.02f, 0f);
     }
@@ -511,46 +514,46 @@ public sealed class House
         Shell(Up, High, true, 1.6f);
         float top = Up + High + 0.24f, from = StairInto(Up, top - Up), long_ = Mathf.CeilToInt((top - Up) / 0.205f) * 0.25f;
         float left = -w + Thick, right = w - Thick;
-        Things.Table(s, -1.1f, Up, 2.7f, 5.6f, 0.95f, 0.72f, "dark plank");
-        Things.Bench(s, -1.1f, Up, 1.95f, 5.2f, 0f, "plank");
-        Things.Bench(s, -1.1f, Up, 3.45f, 5.2f, 0f, "plank");
+        HollowThings.Table(s, -1.1f, Up, 2.7f, 5.6f, 0.95f, 0.72f, "dark plank");
+        HollowThings.Bench(s, -1.1f, Up, 1.95f, 5.2f, 0f, "plank");
+        HollowThings.Bench(s, -1.1f, Up, 3.45f, 5.2f, 0f, "plank");
         for (int i = 0; i < 9; i++)
         {
-            Things.Bowl(s, -3.5f + i * 0.6f, Up + 0.72f, 2.7f + s.Any(-0.3f, 0.3f), 0.1f, null, i % 2 == 0 ? s.Pick("bread", "mushroom", "cress") : null);
-            if (i % 3 == 1) Things.Jar(s, -3.2f + i * 0.6f, Up + 0.72f, 2.7f, 0.26f);
+            HollowThings.Bowl(s, -3.5f + i * 0.6f, Up + 0.72f, 2.7f + s.Any(-0.3f, 0.3f), 0.1f, null, i % 2 == 0 ? s.Pick("bread", "mushroom", "cress") : null);
+            if (i % 3 == 1) HollowThings.Jar(s, -3.2f + i * 0.6f, Up + 0.72f, 2.7f, 0.26f);
         }
         for (int i = 0; i < 3; i++)
         {
-            Things.Hanging(s, -3f + i * 1.9f, Up + 1.6f, 2.7f, Up + High, 1.6f, 0.14f, true);
+            HollowThings.Hanging(s, -3f + i * 1.9f, Up + 1.6f, 2.7f, Up + High, 1.6f, 0.14f, true);
             s.Stand(i == 1 ? "talks" : "eats", -3f + i * 1.9f, Up, 1.95f, 0f, 0.44f);
             s.Stand(i == 1 ? "eats" : "talks", -2.2f + i * 1.7f, Up, 3.45f, 180f, 0.44f);
         }
-        Things.Oven(s, right - 0.75f, Up, 1.6f, 90f, 1.05f, true);
+        HollowThings.Oven(s, right - 0.75f, Up, 1.6f, 90f, 1.05f, true);
         s.Stand("cooks", right - 2.1f, Up, 1.6f, 90f);
-        for (int i = 0; i < 4; i++) Things.Barrel(s, left + 0.4f, Up, 1f + i * 0.68f, 0.3f, 0.85f);
-        Things.Shelf(s, 0.5f, Up + 1.2f, d - Thick - 1.06f, 3f, 180f, 2);
+        for (int i = 0; i < 4; i++) HollowThings.Barrel(s, left + 0.4f, Up, 1f + i * 0.68f, 0.3f, 0.85f);
+        HollowThings.Shelf(s, 0.5f, Up + 1.2f, d - Thick - 1.06f, 3f, 180f, 2);
         Deck(top, from, long_);
         Edge(top, 0.55f, from, long_, false);
         for (int i = 0; i < 3; i++)
         {
             float x = -w + 1.6f + i * 3f;
-            Things.Table(s, x, top, 1.6f, 1.3f, 0.8f);
-            Things.Stool(s, x - 0.95f, top, 1.6f);
-            Things.Stool(s, x + 0.95f, top, 1.6f);
-            Things.Bowl(s, x - 0.2f, top + 0.72f, 1.6f, 0.1f, null, "bread");
-            Things.Lamp(s, x + 0.2f, top + 0.85f, 1.6f, 1.5f, 0.11f);
+            HollowThings.Table(s, x, top, 1.6f, 1.3f, 0.8f);
+            HollowThings.Stool(s, x - 0.95f, top, 1.6f);
+            HollowThings.Stool(s, x + 0.95f, top, 1.6f);
+            HollowThings.Bowl(s, x - 0.2f, top + 0.72f, 1.6f, 0.1f, null, "bread");
+            HollowThings.Lamp(s, x + 0.2f, top + 0.85f, 1.6f, 1.5f, 0.11f);
             if (i != 1) s.Stand("talks", x - 0.95f, top, 1.6f, 90f);
             if (i != 2) s.Stand("sits", x + 0.95f, top, 1.6f, 270f);
         }
-        for (int i = 0; i < 2; i++) Things.Bed(s, -w + 1f + i * 1.7f, top, d - 2.6f, 0f);
+        for (int i = 0; i < 2; i++) HollowThings.Bed(s, -w + 1f + i * 1.7f, top, d - 2.6f, 0f);
         s.Hung("rust", new Vector3(-w + 0.2f, top + 2f, d - 3.8f), new Vector3(-w + 3.6f, top + 2f, d - 3.8f), 1.8f);
         foreach (float a in new[] { -w + 0.2f, -w + 3.6f }) s.Pole("pole", new Vector3(a, top, d - 3.8f), new Vector3(a, top + 2.1f, d - 3.8f), 0.03f, 0.03f, 5);
         foreach (float a in new[] { -w * 0.62f, w * 0.62f })
         {
-            Things.Bench(s, a, 0f, -0.75f, 2.2f, 0f, "plank");
+            HollowThings.Bench(s, a, 0f, -0.75f, 2.2f, 0f, "plank");
             s.Stand("drinks", a - 0.5f, 0f, -0.75f, 180f, 0.44f);
             s.Stand("talks", a + 0.5f, 0f, -0.75f, 200f, 0.44f);
-            Things.Hanging(s, a, 2.2f, -0.55f, 2.75f, 2.4f, 0.17f);
+            HollowThings.Hanging(s, a, 2.2f, -0.55f, 2.75f, 2.4f, 0.17f);
             s.Beam("pole", new Vector3(a, 2.75f, 0.1f), new Vector3(a, 2.78f, -0.75f), 0.07f, 0.07f);
         }
         Door(Up, true);
@@ -569,15 +572,15 @@ public sealed class House
         for (int r = 0; r < 3; r++)
             for (int k = -1; k <= 1; k++)
             {
-                Things.Bench(s, k * 3.4f, Up, 1.6f + r * 1.45f, 2.5f, 0f, "plank");
-                Things.Table(s, k * 3.4f, Up, 2.2f + r * 1.45f, 2.4f, 0.45f, 0.62f);
+                HollowThings.Bench(s, k * 3.4f, Up, 1.6f + r * 1.45f, 2.5f, 0f, "plank");
+                HollowThings.Table(s, k * 3.4f, Up, 2.2f + r * 1.45f, 2.4f, 0.45f, 0.62f);
                 for (int i = 0; i < 3; i++) s.Box("slate", k * 3.4f - 0.95f + i * 0.75f, Up + 0.62f, 2.05f + r * 1.45f, k * 3.4f - 0.6f + i * 0.75f, Up + 0.635f, 2.3f + r * 1.45f);
                 if (r < 2 || k != 0) s.Stand("learns", k * 3.4f + s.Any(-0.8f, 0.8f), Up, 1.6f + r * 1.45f, 0f, 0.42f);
                 if (r != 1) s.Stand("learns", k * 3.4f - s.Any(-0.1f, 0.95f), Up, 1.6f + r * 1.45f, 0f, 0.42f);
             }
         s.Stand("teaches", 0.4f, Up, d - 1.1f, 180f);
-        for (int k = -1; k <= 1; k++) Things.Hanging(s, k * 3.4f, Up + 2f, d * 0.5f, Up + 2.5f, 2.2f, 0.16f);
-        for (int k = 0; k < 3; k++) Things.Shelf(s, -w + 1.6f + k * 0.01f, Up + 0.5f + k * 0.0f, d - 0.31f, 1.6f, 180f, 1);
+        for (int k = -1; k <= 1; k++) HollowThings.Hanging(s, k * 3.4f, Up + 2f, d * 0.5f, Up + 2.5f, 2.2f, 0.16f);
+        for (int k = 0; k < 3; k++) HollowThings.Shelf(s, -w + 1.6f + k * 0.01f, Up + 0.5f + k * 0.0f, d - 0.31f, 1.6f, 180f, 1);
     }
 
     void Smithy()
@@ -604,12 +607,12 @@ public sealed class House
         s.Stone("rust", new Vector3(-2.3f, 1f, d - 1.3f), new Vector3(0.65f, 0.4f, 0.38f), 0f, 0f, 0.12f, 5);
         s.Pole("pole", new Vector3(-2.9f, 1.2f, d - 1.3f), new Vector3(-3.3f, 1.75f, d - 2.1f), 0.03f, 0.03f, 5);
         s.Stand("pumps", -3.1f, 0.12f, d - 2.4f, 20f);
-        Things.Barrel(s, 2.2f, 0.12f, d - 1.1f, 0.33f, 0.75f);
+        HollowThings.Barrel(s, 2.2f, 0.12f, d - 1.1f, 0.33f, 0.75f);
         for (int i = 0; i < 9; i++) s.Pole("iron", new Vector3(w - 0.55f - i * 0.12f, 0.1f, d - 0.6f), new Vector3(w - 0.6f - i * 0.12f, s.Any(1.1f, 1.7f), d - 0.42f), 0.012f, 0.012f, 4);
-        Things.Table(s, w - 1.1f, 0.12f, 2.2f, 0.8f, 1.7f, 0.8f, "dark plank");
-        for (int i = 0; i < 6; i++) Things.Unlit(s, w - 1.3f + 0.2f * (i % 3), 0.92f, 1.6f + 0.2f * i);
-        Things.Post(s, -w + 0.6f, 0f, 0.4f, 2f);
-        for (int i = 0; i < 4; i++) Things.Sack(s, -w + 0.9f, 0.12f, d * 0.45f + i * 0.5f, 0.55f);
+        HollowThings.Table(s, w - 1.1f, 0.12f, 2.2f, 0.8f, 1.7f, 0.8f, "dark plank");
+        for (int i = 0; i < 6; i++) HollowThings.Unlit(s, w - 1.3f + 0.2f * (i % 3), 0.92f, 1.6f + 0.2f * i);
+        HollowThings.Post(s, -w + 0.6f, 0f, 0.4f, 2f);
+        for (int i = 0; i < 4; i++) HollowThings.Sack(s, -w + 0.9f, 0.12f, d * 0.45f + i * 0.5f, 0.55f);
     }
 
     void Stilt()
@@ -634,23 +637,23 @@ public sealed class House
             foreach (float z in new[] { 0f, d }) s.Pole("pole", new Vector3(x, 0f, z), new Vector3(x, 2.75f, z), 0.07f, 0.06f, 6);
         s.Pole("pole", new Vector3(-w, 2.7f, 0f), new Vector3(w, 2.7f, 0f), 0.045f, 0.045f, 5);
         s.Pole("pole", new Vector3(-w, 2.7f, d), new Vector3(w, 2.7f, d), 0.045f, 0.045f, 5);
-        s.Lid(Things.Dye(s), new Vector3(-w, 2.68f, d * 0.45f), new Vector3(w, 2.68f, d * 0.45f), new Vector3(w, 2.68f, d), new Vector3(-w, 2.68f, d), 0.3f);
+        s.Lid(HollowThings.Dye(s), new Vector3(-w, 2.68f, d * 0.45f), new Vector3(w, 2.68f, d * 0.45f), new Vector3(w, 2.68f, d), new Vector3(-w, 2.68f, d), 0.3f);
         Door(0.04f, true);
         bool turned = door > 0f;
         float far = turned ? -w + 0.15f : w - 0.15f, sign = turned ? 1f : -1f;
-        Things.Bed(s, far + sign * 0.75f, 0.04f, d - 1.3f, 0f, true);
+        HollowThings.Bed(s, far + sign * 0.75f, 0.04f, d - 1.3f, 0f, true);
         s.Stand("sleeps", far + sign * 0.75f, 0.51f, d - 1.3f, 0f, 0.47f);
-        Things.Table(s, far + sign * 0.8f, 0.04f, 1.2f, 1f, 0.8f, 0.7f);
-        Things.Stool(s, far + sign * 1.6f, 0.04f, 1.25f);
+        HollowThings.Table(s, far + sign * 0.8f, 0.04f, 1.2f, 1f, 0.8f, 0.7f);
+        HollowThings.Stool(s, far + sign * 1.6f, 0.04f, 1.25f);
         s.Stand("sits", far + sign * 1.6f, 0.04f, 1.25f, turned ? 270f : 90f);
-        Things.Lamp(s, far + sign * 0.75f, 0.88f, 1.2f, 1.6f, 0.12f, true);
-        Things.Shelf(s, -far, 1.05f, d * 0.4f, 1.5f, turned ? 270f : 90f, 2);
-        Things.Rug(s, 0f, 0.04f, d * 0.5f, 1.4f, 2f);
-        Things.Rack(s, 0.4f, 0.04f, d + 0.55f, 0f, w * 1.1f, "fish");
+        HollowThings.Lamp(s, far + sign * 0.75f, 0.88f, 1.2f, 1.6f, 0.12f, true);
+        HollowThings.Shelf(s, -far, 1.05f, d * 0.4f, 1.5f, turned ? 270f : 90f, 2);
+        HollowThings.Rug(s, 0f, 0.04f, d * 0.5f, 1.4f, 2f);
+        HollowThings.Rack(s, 0.4f, 0.04f, d + 0.55f, 0f, w * 1.1f, "fish");
         s.Pole("pole", new Vector3(-w - 0.2f, 0f, -0.1f), new Vector3(-w - 0.2f, 2.4f, -0.1f), 0.04f, 0.035f, 5);
-        Things.Hanging(s, -w - 0.2f, 2f, -0.32f, 2.4f, 2f, 0.14f);
+        HollowThings.Hanging(s, -w - 0.2f, 2f, -0.32f, 2.4f, 2f, 0.14f);
         s.Beam("pole", new Vector3(-w - 0.2f, 2.4f, 0f), new Vector3(-w - 0.2f, 2.42f, -0.42f), 0.04f, 0.04f);
-        Things.Washing(s, new Vector3(w + 0.2f, 2.2f, 0.1f), new Vector3(w + 0.2f, 2.2f, d + 1f), 0.1f, 0.8f);
+        HollowThings.Washing(s, new Vector3(w + 0.2f, 2.2f, 0.1f), new Vector3(w + 0.2f, 2.2f, d + 1f), 0.1f, 0.8f);
         s.Pole("pole", new Vector3(w + 0.2f, 0f, 0.1f), new Vector3(w + 0.2f, 2.3f, 0.1f), 0.035f, 0.03f, 5);
         s.Pole("pole", new Vector3(w + 0.2f, 0f, d + 1f), new Vector3(w + 0.2f, 2.3f, d + 1f), 0.035f, 0.03f, 5);
     }
@@ -671,18 +674,18 @@ public sealed class House
         Wall(new Vector3(-w + 0.1f, 0f, 0.1f), new Vector3(-w + 0.1f, 0f, d - 0.1f), 1.2f, look, 0.06f);
         Wall(new Vector3(w - 0.1f, 0f, 0.1f), new Vector3(w - 0.1f, 0f, d - 0.1f), 1.95f, look, 0.06f, new Gap(d * 0.5f, 1.1f, 0.8f, 1.6f));
         Wall(new Vector3(-w + 0.1f, 0f, d - 0.1f), new Vector3(w - 0.1f, 0f, d - 0.1f), 1.2f, look, 0.06f);
-        Things.Bed(s, -w + 0.8f, 0f, d - 1.25f, 0f, true);
+        HollowThings.Bed(s, -w + 0.8f, 0f, d - 1.25f, 0f, true);
         s.Stand("sleeps", -w + 0.8f, 0.47f, d - 1.25f, 0f, 0.47f);
-        Things.Table(s, w - 0.8f, 0f, d - 1f, 0.9f, 0.7f, 0.6f);
-        Things.Stool(s, w - 1.6f, 0f, d - 1f);
+        HollowThings.Table(s, w - 0.8f, 0f, d - 1f, 0.9f, 0.7f, 0.6f);
+        HollowThings.Stool(s, w - 1.6f, 0f, d - 1f);
         s.Stand("sits", w - 1.6f, 0f, d - 1f, 90f);
-        Things.Lamp(s, w - 0.8f, 0.76f, d - 1f, 1.7f, 0.12f, true);
-        Things.Rug(s, 0f, 0f, d * 0.42f, 1.6f, 1.2f);
-        Things.Shelf(s, w - 0.14f, 1.1f, 1f, 0.9f, 270f, 2);
-        s.Hung(Things.Dye(s), new Vector3(-w + 0.15f, 1.98f, d * 0.5f), new Vector3(-0.1f, 1.98f, d * 0.5f), 1.7f);
+        HollowThings.Lamp(s, w - 0.8f, 0.76f, d - 1f, 1.7f, 0.12f, true);
+        HollowThings.Rug(s, 0f, 0f, d * 0.42f, 1.6f, 1.2f);
+        HollowThings.Shelf(s, w - 0.14f, 1.1f, 1f, 0.9f, 270f, 2);
+        s.Hung(HollowThings.Dye(s), new Vector3(-w + 0.15f, 1.98f, d * 0.5f), new Vector3(-0.1f, 1.98f, d * 0.5f), 1.7f);
         s.Pole("pole", new Vector3(-w + 0.1f, 2f, d * 0.5f), new Vector3(w - 0.1f, 2f, d * 0.5f), 0.025f, 0.025f, 5);
-        Things.Hanging(s, w - 0.35f, 2.2f, -0.75f, 2.8f, 2.4f, 0.14f);
-        Things.Hanging(s, 0f, -1.1f, d * 0.4f, -0.1f, 2.6f, 0.2f);
+        HollowThings.Hanging(s, w - 0.35f, 2.2f, -0.75f, 2.8f, 2.4f, 0.14f);
+        HollowThings.Hanging(s, 0f, -1.1f, d * 0.4f, -0.1f, 2.6f, 0.2f);
         s.Beam("pole", new Vector3(w - 0.35f, 2.8f, 0.05f), new Vector3(w - 0.35f, 2.82f, -0.8f), 0.04f, 0.05f);
         s.Pole("pole", new Vector3(w - 0.35f, 0f, 0.05f), new Vector3(w - 0.35f, 2.85f, 0.05f), 0.035f, 0.03f, 5);
     }

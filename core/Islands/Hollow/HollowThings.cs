@@ -2,26 +2,26 @@
 using System;
 using UnityEngine;
 
-public static class Things
+public static class HollowThings
 {
     public static readonly string[] Dyes = { "linen", "undyed", "rust", "saffron", "ink", "plum", "undyed", "rust" };
 
-    public static string Dye(Shapes s) => s.Pick(Dyes);
+    public static string Dye(HollowShapes s) => s.Pick(Dyes);
 
-    public static void Jar(Shapes s, float x, float y, float z, float high, string look = null)
+    public static void Jar(HollowShapes s, float x, float y, float z, float high, string look = null)
     {
         look ??= s.Pick("clay", "clay", "pale clay", "glaze");
         float h = high, w = high * s.Any(0.3f, 0.42f);
         s.Turned(look, new Vector3(x, y, z), 11, (w * 0.55f, 0f), (w * 0.85f, h * 0.15f), (w, h * 0.45f), (w * 0.86f, h * 0.7f), (w * 0.5f, h * 0.87f), (w * 0.46f, h * 0.94f), (w * 0.6f, h), (w * 0.48f, h * 0.99f), (w * 0.4f, h * 0.85f), (0.001f, h * 0.8f));
     }
 
-    public static void Bowl(Shapes s, float x, float y, float z, float r, string look = null, string holds = null)
+    public static void Bowl(HollowShapes s, float x, float y, float z, float r, string look = null, string holds = null)
     {
         s.Turned(look ?? s.Pick("clay", "pale clay", "glaze"), new Vector3(x, y, z), 10, (r * 0.45f, 0f), (r * 0.8f, r * 0.25f), (r, r * 0.62f), (r * 0.93f, r * 0.62f), (r * 0.7f, r * 0.3f), (0.001f, r * 0.16f));
         if (holds != null) s.Turned(holds, new Vector3(x, y, z), 9, (r * 0.86f, r * 0.42f), (r * 0.6f, r * 0.66f), (r * 0.25f, r * 0.8f), (0.001f, r * 0.82f));
     }
 
-    public static void Basket(Shapes s, float x, float y, float z, float r, string holds = null)
+    public static void Basket(HollowShapes s, float x, float y, float z, float r, string holds = null)
     {
         s.Turned("straw", new Vector3(x, y, z), 11, (r * 0.75f, 0f), (r * 0.92f, r * 0.5f), (r, r * 1.05f), (r * 1.06f, r * 1.1f), (r * 0.93f, r * 1.1f), (r * 0.86f, r * 0.5f), (0.001f, r * 0.4f));
         if (holds == null) return;
@@ -32,7 +32,7 @@ public static class Things
         }
     }
 
-    public static void Lamp(Shapes s, float x, float y, float z, float strength, float size = 0.11f, bool inside = false, bool lid = true)
+    public static void Lamp(HollowShapes s, float x, float y, float z, float strength, float size = 0.11f, bool inside = false, bool lid = true)
     {
         s.Turned("brass", new Vector3(x, y - size * 1.25f, z), 9, (size * 0.35f, 0f), (size * 0.95f, size * 0.22f), (size * 0.98f, size * 0.4f), (0.001f, size * 0.36f));
         s.Turned("shade", new Vector3(x, y, z), 10, (size * 0.82f, -size * 0.9f), (size * 1.02f, -size * 0.2f), (size * 0.9f, size * 0.6f), (size * 0.62f, size * 0.95f));
@@ -40,13 +40,13 @@ public static class Things
         s.Light(x, y, z, strength, size, inside);
     }
 
-    public static void Hanging(Shapes s, float x, float y, float z, float from, float strength, float size = 0.13f, bool inside = false)
+    public static void Hanging(HollowShapes s, float x, float y, float z, float from, float strength, float size = 0.13f, bool inside = false)
     {
         s.Pole("rope", new Vector3(x, y + size * 2f, z), new Vector3(x, from, z), 0.009f, 0.009f, 4);
         Lamp(s, x, y, z, strength, size, inside);
     }
 
-    public static void Post(Shapes s, float x, float y, float z, float strength = 2.6f, float high = 2.5f)
+    public static void Post(HollowShapes s, float x, float y, float z, float strength = 2.6f, float high = 2.5f)
     {
         s.Pole("pole", new Vector3(x, y - 0.5f, z), new Vector3(x, y + high, z), 0.065f, 0.05f, 6);
         s.Beam("pole", new Vector3(x - 0.08f, y + high - 0.1f, z), new Vector3(x + 0.52f, y + high + 0.02f, z), 0.06f, 0.07f);
@@ -55,9 +55,9 @@ public static class Things
         for (int i = 0; i < 3; i++) s.Stone("block", new Vector3(x + s.Any(-0.17f, 0.17f), y + 0.03f, z + s.Any(-0.17f, 0.17f)), new Vector3(0.14f, 0.1f, 0.13f), s.Any(0f, 90f), 6f, 0.2f, 2);
     }
 
-    public static void Floor(Shapes s, float x, float y, float z, float strength = 1f) => Lamp(s, x, y + 0.2f, z, strength, 0.13f);
+    public static void Floor(HollowShapes s, float x, float y, float z, float strength = 1f) => Lamp(s, x, y + 0.2f, z, strength, 0.13f);
 
-    public static void Stool(Shapes s, float x, float y, float z, float high = 0.42f)
+    public static void Stool(HollowShapes s, float x, float y, float z, float high = 0.42f)
     {
         s.Turned("plank", new Vector3(x, y, z), 9, (0.001f, high - 0.05f), (0.17f, high - 0.05f), (0.18f, high - 0.01f), (0.165f, high), (0.001f, high));
         for (int i = 0; i < 3; i++)
@@ -67,7 +67,7 @@ public static class Things
         }
     }
 
-    public static void Table(Shapes s, float x, float y, float z, float wide, float deep, float high = 0.72f, string look = "plank")
+    public static void Table(HollowShapes s, float x, float y, float z, float wide, float deep, float high = 0.72f, string look = "plank")
     {
         int boards = Mathf.Max(2, Mathf.RoundToInt(deep / 0.24f));
         for (int i = 0; i < boards; i++)
@@ -80,7 +80,7 @@ public static class Things
                 s.Beam("pole", new Vector3(x + a * (wide * 0.5f - 0.09f), y, z + b * (deep * 0.5f - 0.08f)), new Vector3(x + a * (wide * 0.5f - 0.12f), y + high - 0.04f, z + b * (deep * 0.5f - 0.1f)), 0.06f, 0.06f);
     }
 
-    public static void Bench(Shapes s, float x, float y, float z, float long_, float turn = 0f, string look = "plank", bool stone = false)
+    public static void Bench(HollowShapes s, float x, float y, float z, float long_, float turn = 0f, string look = "plank", bool stone = false)
     {
         s.In(s.f.In(x, y, z, turn), () =>
         {
@@ -91,7 +91,7 @@ public static class Things
         });
     }
 
-    public static void Bed(Shapes s, float x, float y, float z, float turn, bool wide = false)
+    public static void Bed(HollowShapes s, float x, float y, float z, float turn, bool wide = false)
     {
         s.In(s.f.In(x, y, z, turn), () =>
         {
@@ -116,7 +116,7 @@ public static class Things
         });
     }
 
-    public static void Rug(Shapes s, float x, float y, float z, float wide, float deep, float turn = 0f)
+    public static void Rug(HollowShapes s, float x, float y, float z, float wide, float deep, float turn = 0f)
     {
         s.In(s.f.In(x, y + 0.012f, z, turn), () =>
         {
@@ -130,7 +130,7 @@ public static class Things
         });
     }
 
-    public static void Shelf(Shapes s, float x, float y, float z, float wide, float turn, int rows = 2, string holds = null)
+    public static void Shelf(HollowShapes s, float x, float y, float z, float wide, float turn, int rows = 2, string holds = null)
     {
         s.In(s.f.In(x, y, z, turn), () =>
         {
@@ -152,14 +152,14 @@ public static class Things
         });
     }
 
-    public static void Unlit(Shapes s, float x, float y, float z)
+    public static void Unlit(HollowShapes s, float x, float y, float z)
     {
         float a = 0.08f;
         s.Turned("brass", new Vector3(x, y, z), 8, (a * 0.4f, 0f), (a, a * 0.3f), (a * 0.9f, a * 0.5f));
         s.Turned("linen", new Vector3(x, y, z), 8, (a * 0.85f, a * 0.5f), (a, a * 1.2f), (a * 0.7f, a * 2.2f), (0.001f, a * 2.3f));
     }
 
-    public static void Folded(Shapes s, float x, float y, float z, float wide, float deep, int many)
+    public static void Folded(HollowShapes s, float x, float y, float z, float wide, float deep, int many)
     {
         for (int i = 0; i < many; i++)
         {
@@ -168,7 +168,7 @@ public static class Things
         }
     }
 
-    public static void Chest(Shapes s, float x, float y, float z, float turn, float wide = 0.9f)
+    public static void Chest(HollowShapes s, float x, float y, float z, float turn, float wide = 0.9f)
     {
         s.In(s.f.In(x, y, z, turn), () =>
         {
@@ -179,7 +179,7 @@ public static class Things
         });
     }
 
-    public static void Barrel(Shapes s, float x, float y, float z, float r = 0.29f, float high = 0.8f, string holds = null)
+    public static void Barrel(HollowShapes s, float x, float y, float z, float r = 0.29f, float high = 0.8f, string holds = null)
     {
         s.Turned("plank", new Vector3(x, y, z), 12, (r * 0.82f, 0f), (r * 0.97f, high * 0.28f), (r, high * 0.5f), (r * 0.96f, high * 0.74f), (r * 0.84f, high), (r * 0.76f, high), (r * 0.76f, high * 0.93f), (0.001f, high * 0.93f));
         foreach (float a in new[] { 0.14f, 0.36f, 0.66f, 0.88f }) s.Turned("iron", new Vector3(x, y, z), 12, (r * (0.89f + 0.1f * Mathf.Sin(a * 3.14f)), high * a), (r * (0.92f + 0.1f * Mathf.Sin(a * 3.14f)), high * a + 0.005f), (r * (0.92f + 0.1f * Mathf.Sin(a * 3.14f)), high * a + 0.045f), (r * (0.89f + 0.1f * Mathf.Sin(a * 3.14f)), high * a + 0.05f));
@@ -191,7 +191,7 @@ public static class Things
             }
     }
 
-    public static void Crate(Shapes s, float x, float y, float z, float turn, float size = 0.55f, string holds = null)
+    public static void Crate(HollowShapes s, float x, float y, float z, float turn, float size = 0.55f, string holds = null)
     {
         s.In(s.f.In(x, y, z, turn), () =>
         {
@@ -210,9 +210,9 @@ public static class Things
         });
     }
 
-    public static void Sack(Shapes s, float x, float y, float z, float high = 0.6f) => s.Stone(s.Pick("undyed", "linen"), new Vector3(x, y + high * 0.46f, z), new Vector3(high * 0.36f, high * 0.5f, high * 0.32f), s.Any(0f, 180f), s.Any(-8f, 8f), 0.14f, 4);
+    public static void Sack(HollowShapes s, float x, float y, float z, float high = 0.6f) => s.Stone(s.Pick("undyed", "linen"), new Vector3(x, y + high * 0.46f, z), new Vector3(high * 0.36f, high * 0.5f, high * 0.32f), s.Any(0f, 180f), s.Any(-8f, 8f), 0.14f, 4);
 
-    public static void Line(Shapes s, Vector3 a, Vector3 b, float sag, Action<Vector3, float> hang = null, int many = 0, string look = "rope", float r = 0.011f)
+    public static void Line(HollowShapes s, Vector3 a, Vector3 b, float sag, Action<Vector3, float> hang = null, int many = 0, string look = "rope", float r = 0.011f)
     {
         Vector3 At(float t) => Vector3.Lerp(a, b, t) + Vector3.down * (sag * 4f * t * (1f - t));
         int n = Mathf.Clamp((int)((b - a).magnitude / 0.8f), 4, 26);
@@ -224,7 +224,7 @@ public static class Things
         }
     }
 
-    public static void Washing(Shapes s, Vector3 a, Vector3 b, float sag = 0.15f, float share = 0.9f)
+    public static void Washing(HollowShapes s, Vector3 a, Vector3 b, float sag = 0.15f, float share = 0.9f)
     {
         Line(s, a, b, sag);
         var d = b - a;
@@ -243,7 +243,7 @@ public static class Things
         }
     }
 
-    public static void Drip(Shapes s, float x, float y, float z, float turn, float high = 2.2f)
+    public static void Drip(HollowShapes s, float x, float y, float z, float turn, float high = 2.2f)
     {
         s.In(s.f.In(x, y, z, turn), () =>
         {
@@ -254,7 +254,7 @@ public static class Things
         });
     }
 
-    public static void Rail(Shapes s, Vector3 a, Vector3 b, float high = 0.9f, bool rope = true, float every = 1.7f)
+    public static void Rail(HollowShapes s, Vector3 a, Vector3 b, float high = 0.9f, bool rope = true, float every = 1.7f)
     {
         int n = Mathf.Max(1, Mathf.RoundToInt((b - a).magnitude / every));
         for (int i = 0; i <= n; i++)
@@ -263,13 +263,14 @@ public static class Things
             s.Pole("pole", p + Vector3.down * 0.1f, p + Vector3.up * high, 0.04f, 0.035f, 5);
             if (i == n) break;
             var q = Vector3.Lerp(a, b, (i + 1f) / n);
+            if (rope) s.Guard(p, q, high);
             foreach (float h in new[] { 0.95f, 0.5f })
                 if (rope) Line(s, p + Vector3.up * high * h, q + Vector3.up * high * h, 0.06f, null, 0, "rope", 0.014f);
                 else s.Beam("pole", p + Vector3.up * high * h, q + Vector3.up * high * h, 0.05f, 0.05f);
         }
     }
 
-    public static void Ladder(Shapes s, Vector3 foot, Vector3 head, float wide = 0.5f, Vector3 stand = default, Vector3 top = default)
+    public static void Ladder(HollowShapes s, Vector3 foot, Vector3 head, float wide = 0.5f, Vector3 stand = default, Vector3 top = default)
     {
         var d = head - foot;
         var side = new Vector3(-d.z, 0f, d.x);
@@ -282,12 +283,13 @@ public static class Things
         s.ladders.Add((s.f.P(foot), s.f.P(head), s.f.P(stand == default ? foot : stand), s.f.P(top == default ? head : top)));
     }
 
-    public static void Steps(Shapes s, Vector3 from, Vector3 to, float wide, string look = "paving", float rise = 0.19f, bool solid = true, float edge = 0f)
+    public static void Steps(HollowShapes s, Vector3 from, Vector3 to, float wide, string look = "paving", float rise = 0.19f, bool solid = true, float edge = 0f)
     {
         var d = to - from;
         float flat = new Vector2(d.x, d.z).magnitude;
         int n = Mathf.Max(1, Mathf.CeilToInt(Mathf.Abs(d.y) / rise));
         float turn = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, each = d.y / n, tread = flat / n;
+        s.underfoot = true;
         s.In(s.f.In(from.x, from.y, from.z, turn), () =>
         {
             for (int i = 0; i < n; i++)
@@ -300,9 +302,10 @@ public static class Things
             if (solid) return;
             foreach (float x in new[] { -wide * 0.5f + 0.03f, wide * 0.5f - 0.03f }) s.Beam("plank", new Vector3(x, -0.05f, -0.05f), new Vector3(x, d.y - 0.1f, flat), 0.05f, 0.2f);
         });
+        s.underfoot = false;
     }
 
-    public static void Rack(Shapes s, float x, float y, float z, float turn, float long_, string hangs)
+    public static void Rack(HollowShapes s, float x, float y, float z, float turn, float long_, string hangs)
     {
         s.In(s.f.In(x, y, z, turn), () =>
         {
@@ -326,13 +329,13 @@ public static class Things
         });
     }
 
-    public static void Fish(Shapes s, float x, float y, float z)
+    public static void Fish(HollowShapes s, float x, float y, float z)
     {
         float l = s.Any(0.24f, 0.4f), w = l * 0.13f;
         s.Turned("fish", new Vector3(x, y - l, z), 6, (0.001f, 0f), (w * 0.7f, l * 0.15f), (w, l * 0.45f), (w * 0.5f, l * 0.8f), (w * 0.18f, l * 0.9f), (w * 0.9f, l), (0.001f, l * 0.97f));
     }
 
-    public static void Net(Shapes s, Vector3 a, Vector3 b, float drop)
+    public static void Net(HollowShapes s, Vector3 a, Vector3 b, float drop)
     {
         for (int i = 0; i <= 9; i++)
         {
@@ -342,7 +345,7 @@ public static class Things
         for (int j = 0; j <= 7; j++) Line(s, a + Vector3.down * drop * j / 7f, b + Vector3.down * drop * j / 7f, 0.1f, null, 0, "rope", 0.006f);
     }
 
-    public static void Loom(Shapes s, float x, float y, float z, float turn, string dye)
+    public static void Loom(HollowShapes s, float x, float y, float z, float turn, string dye)
     {
         s.In(s.f.In(x, y, z, turn), () =>
         {
@@ -363,7 +366,7 @@ public static class Things
         });
     }
 
-    public static void Boat(Shapes s, float x, float y, float z, float turn, float long_ = 4.6f, string dye = null, bool lamp = false, bool keel = true)
+    public static void Boat(HollowShapes s, float x, float y, float z, float turn, float long_ = 4.6f, string dye = null, bool lamp = false, bool keel = true)
     {
         s.In(s.f.In(x, y, z, turn), () =>
         {
@@ -392,13 +395,13 @@ public static class Things
         });
     }
 
-    public static void Moored(Shapes s, Vector3 post, Vector3 boat, float y)
+    public static void Moored(HollowShapes s, Vector3 post, Vector3 boat, float y)
     {
         s.Pole("pole", new Vector3(post.x, y - 1.2f, post.z), new Vector3(post.x, y + 0.6f, post.z), 0.09f, 0.08f, 7);
         Line(s, new Vector3(post.x, y + 0.45f, post.z), boat, 0.3f);
     }
 
-    public static void Oven(Shapes s, float x, float y, float z, float turn, float size = 1f, bool big = false)
+    public static void Oven(HollowShapes s, float x, float y, float z, float turn, float size = 1f, bool big = false)
     {
         s.In(s.f.In(x, y, z, turn), () =>
         {
@@ -411,7 +414,7 @@ public static class Things
         });
     }
 
-    public static void Hearth(Shapes s, float x, float y, float z, float strength = 1.3f, bool pot = true)
+    public static void Hearth(HollowShapes s, float x, float y, float z, float strength = 1.3f, bool pot = true)
     {
         for (int i = 0; i < 8; i++)
         {
@@ -431,7 +434,7 @@ public static class Things
         s.Pole("iron", new Vector3(x, y + 0.75f, z), new Vector3(x, y + 1.25f, z), 0.008f, 0.008f, 4);
     }
 
-    public static void Beds(Shapes s, float x, float y, float z, float turn, float long_)
+    public static void Beds(HollowShapes s, float x, float y, float z, float turn, float long_)
     {
         s.In(s.f.In(x, y, z, turn), () =>
         {
@@ -450,11 +453,11 @@ public static class Things
         });
     }
 
-    public static void Cress(Shapes s, float x, float y, float z, float wide, float deep)
+    public static void Cress(HollowShapes s, float x, float y, float z, float wide, float deep)
     {
         s.Box("slate", x - wide * 0.5f, y, z - deep * 0.5f, x + wide * 0.5f, y + 0.09f, z + deep * 0.5f);
         int n = Mathf.Min(260, (int)(wide * deep * 150f));
-        byte l = Look.Of("cress");
+        byte l = HollowLook.Of("cress");
         for (int i = 0; i < n; i++)
         {
             var p = s.f.P(x + s.Any(-0.47f, 0.47f) * wide, y + 0.09f, z + s.Any(-0.45f, 0.45f) * deep);
@@ -471,7 +474,7 @@ public static class Things
         }
     }
 
-    public static void Sledge(Shapes s, string sells)
+    public static void Sledge(HollowShapes s, string sells)
     {
         foreach (float a in new[] { -0.45f, 0.45f })
         {

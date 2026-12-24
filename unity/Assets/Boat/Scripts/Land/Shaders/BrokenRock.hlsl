@@ -91,6 +91,12 @@ struct BrokenStone
     half3 old, dark, pale, rust, turfDeep, turfPale;
 };
 
+#ifdef DARK_PLACES
+static float RockGrows = 1.0;
+#else
+#define RockGrows 1.0
+#endif
+
 BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, float lies, float footprint)
 {
     BrokenRock r;
@@ -135,13 +141,13 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     float lichen = (0.45 + dry)
         * smoothstep(0.22, 0.74, RockNoise(p / 0.37 + 40.0) * 0.28 + 0.24 * RockNoise(p / 0.13 + 47.0) * RockSeen(0.13, footprint) + 0.7 * RockNoise(p / 4.3 + 11.0) + 0.5 * grain)
         * (1.0 - fresh) * smoothstep(5.0, 11.0, above);
-    c = lerp(c, half3(0.34, 0.33, 0.25) * (0.9 + 0.3 * grain), 0.42 * lerp(0.4 * saturate(0.55 + 0.6 * broad), lichen, RockSeen(0.7, footprint)) * (heap ? 0.5 : 1.0) * (1.0 - fresh));
+    c = lerp(c, half3(0.34, 0.33, 0.25) * (0.9 + 0.3 * grain), RockGrows * 0.42 * lerp(0.4 * saturate(0.55 + 0.6 * broad), lichen, RockSeen(0.7, footprint)) * (heap ? 0.5 : 1.0) * (1.0 - fresh));
     float moss = saturate((0.6 + 0.9 * damp) * saturate((n.y - 0.02) * 1.6 + 0.75 * broad + 0.4 * patch + 0.4 * grain - 0.2)) * (1.0 - fresh) * smoothstep(5.0, 14.0, above);
-    c = lerp(c, half3(0.105, 0.115, 0.045) * (1.0 + 0.5 * grain), (heap ? 0.45 : 0.62) * moss);
-    float grass = smoothstep(0.52, 0.74, n.y + 0.22 * patch + 0.14 * grain + (heap ? 0.02 + 0.3 * broad : 0.06 * damp)) * smoothstep(heap ? 2.8 : 4.5, heap ? 5.5 : 9.0, above) * (1.0 - 0.95 * fresh);
+    c = lerp(c, half3(0.105, 0.115, 0.045) * (1.0 + 0.5 * grain), RockGrows * (heap ? 0.45 : 0.62) * moss);
+    float grass = smoothstep(0.52, 0.74, n.y + 0.22 * patch + 0.14 * grain + (heap ? 0.02 + 0.3 * broad : 0.06 * damp)) * smoothstep(heap ? 2.8 : 4.5, heap ? 5.5 : 9.0, above) * (1.0 - 0.95 * fresh) * RockGrows;
     c = lerp(c, turf, grass);
 
-    float colony = saturate(RockNoise(p / float3(31.0, 19.0, 31.0) + 60.0) * 2.6 - 0.95) * smoothstep(14.0, 24.0, above) * smoothstep(190.0, 120.0, above) * (heap ? 0.0 : 1.0);
+    float colony = saturate(RockNoise(p / float3(31.0, 19.0, 31.0) + 60.0) * 2.6 - 0.95) * smoothstep(14.0, 24.0, above) * smoothstep(190.0, 120.0, above) * (heap ? 0.0 : 1.0) * RockGrows;
     float drips = smoothstep(0.15, 0.6, RockNoise(float3(p.x / 1.5, p.y / 13.0, p.z / 1.5) + 30.0) + 0.5 * RockNoise(float3(p.x / 0.4, p.y / 7.0, p.z / 0.4)) * RockSeen(0.4, footprint));
     float perched = smoothstep(0.55, 0.8, n.y) * saturate(0.4 + patch);
     c = lerp(c, half3(0.62, 0.6, 0.53), 0.6 * colony * lerp(1.0, 0.45, lies) * max(drips * saturate(up * 1.4), perched) * (1.0 - 0.6 * grass));
@@ -155,12 +161,12 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
         middle = RockMiddleAt(p, n, float2(broad, patch), footprint);
         float bare = 1.0 - grass;
         c = lerp(c, lerp(half3(0.075, 0.062, 0.042), turf, saturate(0.4 + patch)) * (1.0 + 0.4 * grain),
-            0.7 * middle.ledge * saturate(0.35 + 1.6 * grain + 0.8 * patch) * bare * (1.0 - fresh) * smoothstep(4.0, 9.0, above));
+            RockGrows * 0.7 * middle.ledge * saturate(0.35 + 1.6 * grain + 0.8 * patch) * bare * (1.0 - fresh) * smoothstep(4.0, 9.0, above));
         c *= 1.0 + bare * (0.16 * (middle.own - 0.5) + (0.12 + 0.2 * fresh) * middle.lip + (0.1 + 0.25 * fresh) * middle.chip);
         c *= (1.0 - 0.5 * bare * middle.shade) * (1.0 - 0.6 * bare * middle.joint);
         float sheltered = saturate(1.0 - 1.9 * lies) * (1.0 - fresh) * smoothstep(3.0, 8.0, above);
         half3 lodged = lerp(half3(0.062, 0.05, 0.034), half3(0.045, 0.066, 0.022), smoothstep(-0.1, 0.35, patch + 0.5 * grain));
-        c = lerp(c, lodged * (1.0 + 0.5 * grain), 0.6 * sheltered * bare * smoothstep(-0.55, 0.35, n.y + 0.3 * grain));
+        c = lerp(c, lodged * (1.0 + 0.5 * grain), RockGrows * 0.6 * sheltered * bare * smoothstep(-0.55, 0.35, n.y + 0.3 * grain));
         middle.bump *= bare;
     }
     c *= lerp(0.62, 1.04, lies);

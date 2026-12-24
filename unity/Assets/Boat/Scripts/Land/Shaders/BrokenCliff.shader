@@ -110,8 +110,8 @@ Shader "Boat/Broken Cliff"
                 half3 shares : TEXCOORD7;
                 #endif
                 #ifdef DARK_PLACES
-                half4 darkLight : TEXCOORD7;
-                half4 darkFrom : TEXCOORD8;
+                half4 darkLight : TEXCOORD8;
+                half4 darkFrom : TEXCOORD9;
                 #endif
             };
 
@@ -148,6 +148,9 @@ Shader "Boat/Broken Cliff"
                 float bed = input.kind.b;
                 float4 look = float4(input.kind.r, input.kind.g, bed > 0.375 && bed < 0.75 ? 1.0 : 0.0, bed > 0.75 ? 1.0 : bed > 0.125 && bed < 0.375 ? 0.5 : 0.0);
                 float3 at = float3(input.local.x, p.y - _SeaLevel, input.local.z);
+                #ifdef DARK_PLACES
+                RockGrows = input.darkFrom.w < -0.5 ? 1.0 : smoothstep(0.12, 0.4, input.darkLight.a);
+                #endif
                 #ifdef _ROCK_COLUMNS
                 BrokenRock rock = StandingRockOf(StoneHere(), input.local, at, n, look, lies, footprint);
                 #elif defined(_ROCK_GORGE)

@@ -1,4 +1,4 @@
-// The dark places of the world near the players (-dark-places, off by default): each a box of light laid once on a worker (DarkBox), given by whatever made the place, the cave by its rock, the home by its plan, the ship by her hull, with the way from the world into its own frame, so that the box goes where the ship goes; the one nearest the eye is handed to the shaders by DarkPlacesShown. A place that moves has no lamps laid in it, for the way their light comes is kept in the place's frame. The lamps in hands are told here every frame.
+// The dark places of the world near the players (-dark-places, off by default; the city in the cave, -hollow, turns it on): each a box of light laid once on a worker (DarkBox), given by whatever made the place, the cave by its rock, the home by its plan, the ship by her hull, with the way from the world into its own frame, so that the box goes where the ship goes; the one nearest the eye is handed to the shaders by DarkPlacesShown. A place that moves has no lamps laid in it, for the way their light comes is kept in the place's frame. The lamps in hands are told here every frame.
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -44,10 +44,10 @@ public sealed class DarkNow
 
 public static class DarkPlaces
 {
-    public const string Flag = "-dark-places";
+    public const string Flag = "-dark-places", HollowFlag = "-hollow";
     public const float Within = 25f, KeptWithin = 30f;
 
-    public static readonly bool On = CommandLine.Has(Flag);
+    public static readonly bool On = CommandLine.Has(Flag) || CommandLine.Has(HollowFlag);
 
     static readonly List<DarkPlace> places = new();
     static readonly List<HandLamps.Lamp> hands = new();
