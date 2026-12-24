@@ -14,6 +14,21 @@ Start with `9-evening.jpg` (the village as the sun goes down in the arch), `5-un
 - `columns-or-blocks.jpg`: the arch by day and at sunset in blocks, in columns that spread like a sheaf (chosen), and in columns like rays.
 - `finenesses.jpg`: the same eye with the two finenesses that change there, side by side.
 
+## One rock all round (2026-12-24, `ring-1` to `ring-12`)
+
+After the arch was basalt, the cliffs beside it were still boxes. Now the whole ring is one basalt, and what is written of blocks below is older than this.
+
+- **Columns all round** (`RockColumns`, the coast's set): in bays some 50 m wide, each with its own lean (up to 22 degrees; beside the arch they go on with its fan) and its
+  own top, 28 to 72 m up, parted by clefts. Near by they are shape: thick bundles 2.7 m wide that end in steps, painted with columns of the arch's own 1.2 m.
+- **The mass above** breaks in lumps (`Lump`: many-faced, 2.5 m and 5.4 m, about one pair of faces in ten square), more of them gone towards the top.
+- **42 caves** (`DoorCaves`), 5.6 to 16 m wide, at most 11.5 m deep, where the wall stands in water. **The turf on the arch** lies smooth.
+- **Far off** (over 90 m) the small lumps are left out of the shape, so the ring is no heavier than it was. Shading runs on over the cubes' walls (`DoorRock.Meet`).
+- **One paint** (`RockColumns.hlsl`): lichen is spots only from close by, far off one warm tone on what faces rain and light; rain's dark runs; a darker band of columns and
+  foot; the mass's lines short, bent and fading; pits, chipped edges and a wet dark skin a step away.
+- **Right angles** (`tools/measure/rock-edges.py`, now with `--faces` for the edges inside the rock): in the cliffs beside the arch 17 to 22 in a hundred (22 at the left of the 330 m view, over the fifth asked), photographs 19 to 21,
+  before 15 to 26; in the outline from a kilometre 11, before 25. A tenth to a fifth is what chance gives, so this sum hardly tells boxes from basalt inside a face: the eye does.
+- `make` takes about 35 minutes on 4 cores, most of it asking the skin again for what has no hold; `draft` is a quick look.
+
 ## The arch in real basalt (2026-12-23, `arch-1` to `arch-8`)
 
 The user, of the picture under the arch: "a bit too geometric. Like Minecraft?" The columns were 2.7 m thick, each in or out by its own chance, each
@@ -72,7 +87,7 @@ together. It is one line, `DoorRock.ShownTo`.
 
 ```sh
 dotnet build core/Experiments/E1660Door -c Release
-node core/Experiments/E1660Door/run.mjs make <a folder for its steps> columns 1 <out>   # about 9 minutes on 4 cores, 8 GB; delete its skin-*.bin after a change to the shape
+node core/Experiments/E1660Door/run.mjs make <a folder for its steps> 1 <out> unity/Assets/StreamingAssets/EveningDoor   # about 35 minutes on 4 cores, 8 GB; delete its skin-*.bin after a change to the shape
 node core/Experiments/E1660Door/run.mjs weigh <out>                                     # the numbers above, and the way up walked
 dotnet build core/Experiments/E1625 -c Release
 node core/Experiments/E1625/pictures.mjs <pictures> --only coming --built --rock <out>

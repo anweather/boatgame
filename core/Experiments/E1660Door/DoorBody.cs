@@ -11,7 +11,7 @@ public sealed class DoorBody : IRockBody
         public RockColumn column;
         public Vector2 at;
         public Vector3 along;
-        public float endOn, facesOut;
+        public float endOn, facesOut, facesUp;
         public bool plain, fat;
         public int bi, bj;
     }
@@ -151,6 +151,7 @@ public sealed class DoorBody : IRockBody
         c.along = (RockColumns.Back(c.frame, q + Vector3.up * 0.5f) - RockColumns.Back(c.frame, q - Vector3.up * 0.5f)).normalized;
         float e = Mathf.Clamp01((Mathf.Abs(Vector3.Dot(n, c.along)) - 0.3f) / 0.4f);
         c.endOn = e * e * (3f - 2f * e);
+        c.facesUp = Mathf.Clamp01((n.y - 0.42f) / 0.3f) * Mathf.Clamp01((p.y - 40f) / 20f);
         c.facesOut = Mathf.Clamp01(1.6f * Mathf.Abs(n.x) - 0.5f);
         return c;
     }
@@ -202,6 +203,7 @@ public sealed class DoorBody : IRockBody
             ends += deep - hangs;
         }
         float f = Mathf.Lerp(side, ends, c.endOn);
+        if (k.set == ColumnSet.Tangle && c.facesUp > 0f) f = Mathf.Lerp(f, here + 0.3f * u * v, c.facesUp);
         if (k.set == ColumnSet.Coast && field.big.Rocky(p.x, p.z) is var r0 && r0 < 7f) f = Mathf.Lerp(field.Old(p), f, Mathf.Clamp01((r0 - 1f) / 6f));
         if (p.y < StubsUnder && k.set == ColumnSet.Coast && middle < StubsReach && middle > -1f) f = Mathf.Min(f, Shelf(c, p, axis, middle, end));
         if (p.y < StubsUnder && k.set == ColumnSet.Leg && middle < StubsReach + 2f)

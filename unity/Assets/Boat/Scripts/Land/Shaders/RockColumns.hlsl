@@ -304,7 +304,7 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
     float runs = RockNoise(float3(world.x / 5.5 + 0.5 * patch, world.y / 95.0, world.z / 5.5) + 101.0) + 0.55 * RockNoise(float3(world.x / 2.1, world.y / 42.0, world.z / 2.1) + 103.0) * RockSeen(2.1, footprint);
     col = lerp(col, col * half3(0.4, 0.41, 0.43), (tangle ? 0.75 : 0.45) * distant * smoothstep(0.12, 0.75, runs + 0.3 * broad) * upright0);
     float parts = 0.03 + 0.16 * footprint, cracks = tangle ? max(1.0 - smoothstep(0.0, parts, abs(RockNoise(leant / float3(6.0, 15.0, 6.0) + 107.0))), 0.8 * (1.0 - smoothstep(0.0, parts, abs(RockNoise(leant / float3(12.0, 5.0, 12.0) + 109.0))))) * RockSeen(5.0, footprint) * saturate(0.45 + 1.5 * RockNoise(world / 14.0 + 113.0)) : 0.0;
-    col *= 1.0 - 0.42 * saturate(footprint / 0.06) * cracks;
+    col *= 1.0 - 0.42 * lerp(0.6, 1.0, saturate(footprint / 0.06)) * cracks * saturate(3.0 - 4.0 * n.y);
     col *= 1.0 - lerp(0.3, 0.42, distant) * smoothstep(5.0, 0.0, abs(c.over + 2.5 + 2.0 * patch)) * upright0;
     col *= lerp(0.72, 1.0, smoothstep(2.0, 17.0, above + 5.0 * patch));
     float streak = smoothstep(0.1, 0.65, RockNoise(float3(world.x / 1.1, world.y / 17.0, world.z / 1.1) + 9.0) + 0.45 * bundles) * RockSeen(0.8, footprint);
@@ -321,6 +321,8 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
     col = lerp(col, ochre * (0.8 + 0.5 * grain + 0.3 * c.drum), 0.48 * lichen);
     float turf = smoothstep(0.62, 0.85, n.y + 0.16 * patch) * smoothstep(16.0, 24.0, above);
     col = lerp(col, half3(0.095, 0.115, 0.036) * (1.0 + 0.5 * grain), turf);
+    shown *= 1.0 - 0.9 * turf;
+    fineShown *= 1.0 - turf;
 
     float width = 0.014 + 0.026 * c.other, soft = max(0.02, footprint * 0.7);
     float3 parting = c.across * c.toward.x + c.aside * c.toward.y;

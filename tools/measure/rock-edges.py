@@ -1,4 +1,4 @@
-# How blocky a picture of rock is (#1660), the same sums for a photograph and for the game: python3 tools/measure/rock-edges.py <picture> [--within left,top,right,bottom] [--opening x,y,spread]... all as shares of the picture. The spread of its edges' directions (0 all one way, 1 even over all), how much of them lies level or plumb within 5 degrees; and, given a point in an opening or the sky, its outline taken as straight pieces: how many of its corners are right angles, and how much of it is level treads and plumb risers.
+# How blocky a picture of rock is (#1660), the same sums for a photograph and for the game: python3 tools/measure/rock-edges.py <picture> [--within left,top,right,bottom] [--opening x,y,spread]... [--faces 1] all as shares of the picture. The spread of its edges' directions (0 all one way, 1 even over all), how much of them lies level or plumb within 5 degrees; and, given a point in an opening or the sky, its outline taken as straight pieces: how many of its corners are right angles, and how much of it is level treads and plumb risers. With --faces the same is asked of the edges inside the rock: the patches of one brightness it falls into, light faces and dark, each traced like an outline.
 import math, sys
 import numpy as np
 from PIL import Image
@@ -84,6 +84,34 @@ def pieces(ring, slack):
     return p[sorted(kept)]
 
 
+def faces(grey, inside):
+    k = np.array([1, 4, 6, 4, 1]) / 16
+    for _ in range(3):
+        for axis in (0, 1):
+            grey = np.apply_along_axis(lambda r: np.convolve(r, k, 'same'), axis, grey)
+    square, whole, high, wide = 0, 0, *grey.shape
+    for cut in np.percentile(grey[inside], (15, 30, 50, 70)):
+        left = (grey < cut) & inside
+        while True:
+            here = np.argwhere(left)
+            if not len(here):
+                break
+            patch, line = np.zeros_like(left), [tuple(here[0])]
+            left[line[0]] = False
+            for j, i in line:
+                patch[j, i] = True
+                for b, a in ((j + 1, i), (j - 1, i), (j, i + 1), (j, i - 1)):
+                    if 0 <= b < high and 0 <= a < wide and left[b, a]:
+                        left[b, a] = False
+                        line.append((b, a))
+            if len(line) < 120:
+                continue
+            share, _, _, met = corners(pieces(outline(patch)[0], 2.2), wide, high)
+            square += share * met
+            whole += met
+    return square / max(whole, 1), whole
+
+
 def corners(line, wide, high):
     whole = square = 0
     level = plumb = length = 0.0
@@ -124,5 +152,8 @@ if __name__ == '__main__':
         inside &= ~seen
         square, level, plumb, whole = corners(pieces(outline(seen)[0], 2.2), wide, high)
         said.append(f'outline of {seen.mean():.0%} of the picture: {square:.0%} of {whole} corners right angles, {level:.0%} level, {plumb:.0%} plumb')
+    if '--faces' in sys.argv:
+        square, whole = faces(rgb.mean(axis=2), inside)
+        said.append(f'inside the rock {square:.0%} of {whole} corners right angles')
     spread, square = directions(rgb.mean(axis=2), inside)
     print(f"{sys.argv[1].split('/')[-1]}: directions spread {spread:.3f}, level or plumb {square:.0%}" + ''.join('; ' + s for s in said))
