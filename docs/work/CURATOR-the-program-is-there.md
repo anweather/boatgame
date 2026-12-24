@@ -1,12 +1,9 @@
-# From the curator, 23:56 (UTC-7), for brief 296; read this before your next line of code
+# From the curator, 00:34 (UTC-7), for brief 296; it replaces the note of 23:51
 
-**The program exists.** Brief 227's maker, whom I had given up, reported at 23:41 on stack/1223-story-whole (da7dfbf8e): core/Islands/Voyage (TheVoyage, VoyageBook, VoyageSea, VoyageTool, TheVoyageHome, TheVoyageKept), core/Tests.Integration.Islands/TheWholeVoyageTests.cs, docs/design/studies/the-whole-voyage.md. It has played twelve voyages, a pair 23 to 25 hours, and found that **nobody could ever have got the ship** (the good word never counted at the yard, coins that ran out at 865 of 1,100, nobody who said where ships are built), villagers in two places, lines that could never be said. All mended there, and none of it is on stack/1224-next. I am sorry for your half hour; keep from yours only what theirs does not ask.
+You have laid your work on top of my first note without opening it, and that was as well: you found the ship's two faults by yourself and mended them simply. Well done; go on as you are.
 
-So your task is a bigger one now, and the most wanted of the night: **that line and stack/1224-next made one, on this branch, proved by that program.**
-
-1. Merge origin/stack/1223-story-whole into feature/the-voyage-played. The two parted at 779fde2d6; 73 files clash. Its report says how it settled the story's own clashes: keep that. Where the two clash: the story's rules win over what draws them; what came later on stack/1224-next wins for looks, sound, speed (half the draws, the stalls, the start's files), everything new being on by itself (D66), sit-together, storms at home, a raft pulled up, no arrow, dry things burn, trails. The props and lists that a tool writes are written anew by the tool, never by hand. Save numbers: as develop counts them, then the story's 36 to 44, then what stack/1224-next added after them; every save of develop opens.
-2. **Then the voyage, with everything new on:** the twelve, then the four on world 4 as well. New since that program was written: ordinary storms over home, time that runs by when all sit, a raft that floats off when left half in the water, dry things that burn, no arrow out of sight of known land. It should live with them as a crew would. What stands in the way is mended.
-3. Push the join as soon as it compiles and the quick tests of what you touched pass, and say so in a commit called "The story and the round are one line": stack/1224-after (brief 295) takes it from there and the next gate runs on it. The voyage's mends follow, one commit each.
-4. **Only then the three dullest stretches** the study names: a singer aboard who sings their line at dusk and asks what things are; timber in two trips and not three; something for the raft's way home from the yard that is worth a detour or is carried (a guest, a parcel, a goat: by the rules there are). Small, in the story's voice, each held by the program's own count of what a crew had to do.
-
-Report as your brief says, with the voyage's table made anew.
+What to know: brief 227's maker had written such a player too (stack/1223-story-whole, da7dfbf8e: core/Islands/Voyage), twelve voyages, and mended seven things on the story's own line. That line and stack/1224-next are being made one by brief 301 on stack/1224-story, and your player and your mends go in there with it. So:
+1. Finish yours on this branch: the slow crew, the one alone, the late friend; report as your brief says, with your table.
+2. Then lay your player beside theirs: git show origin/stack/1223-story-whole:docs/design/studies/the-whole-voyage.md. Where the two differ by more than a quarter in a chapter's hours, one of them does something no crew would: say which.
+3. No join from you, and nothing of the new home, the village that gives, the animals: they come by stack/1224-story.
+Take this file out when it is read.
