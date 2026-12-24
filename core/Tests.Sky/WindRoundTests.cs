@@ -41,8 +41,8 @@ public class WindRoundTests
         Assert.AreEqual(1, wide.gaps.Count);
         Assert.AreEqual(24f, narrow.gaps[0].wide, 0.01f);
         Assert.Greater(narrow.At(Vector2.zero, South, 3.0).share, wide.At(Vector2.zero, South, 3.0).share + 0.05f);
-        Assert.Greater(narrow.At(Vector2.zero, South, 3.0).share, 1.3f);
-        var aslant = new Vector2(0.7f, -0.7f).normalized;
+        Assert.Greater(narrow.At(Vector2.zero, South, 3.0).share, 1.12f);
+        var aslant = new Vector2(0.92f, -0.39f).normalized;
         Assert.Less(narrow.At(Vector2.zero, aslant, 3.0).share, narrow.At(Vector2.zero, South, 3.0).share);
         Assert.AreEqual(0, Needles((-37f, 0f, 25f), (0f, 0f, 5f), (37f, 0f, 25f)).gaps.Count(g => g.middle.magnitude < 1f), "a needle stands in it");
     }
@@ -53,8 +53,8 @@ public class WindRoundTests
         var chasm = new WindRound(new List<WindRound.Post>(), new List<WindRound.Gap> { new(Vector2.zero, new Vector2(0f, 1f), 30f, 400f) });
         var (share, turn, _) = chasm.At(new Vector2(3f, 100f), new Vector2(0.5f, -0.866f), 9.0);
         Assert.AreEqual(-30f, turn, 1f, "not turned along it");
-        Assert.Greater(share, 1.2f);
-        Assert.Less(chasm.At(new Vector2(3f, 100f), East, 9.0).share, 0.05f);
+        Assert.AreEqual(StreetWind.Squeezed(30f), share, 0.03f);
+        Assert.Less(chasm.At(new Vector2(3f, 100f), East, 9.0).share, 0.12f);
         Assert.AreEqual((1f, 0f, 0f), chasm.At(new Vector2(60f, 0f), East, 9.0));
     }
 

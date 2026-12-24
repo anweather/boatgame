@@ -706,6 +706,7 @@
     <Compile Include="$(Game)Sea/SprayFlecks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaHeightSources.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WindGusts.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/StreetWind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WindRound.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WindShadow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/StartingWind.cs" Link="Game/%(Filename)%(Extension)" />

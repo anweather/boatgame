@@ -269,7 +269,7 @@ public sealed class SpiresDrawn
         if (stands is { } from) eye = from.eye;
         else if (eye.y < 0f)
         {
-            var way = IslandShape.Compass(made.isle.landingBearing);
+            var way = IslandShape.Compass(eye.z > 0f ? eye.z : made.isle.landingBearing);
             var stood = eye.x > 0f ? way * (eye.x * 1000f) : made.isle.landing;
             eye = new Vector3(stood.x, eye.x > 0f ? 2.5f : Mathf.Max(made.High(stood.x, stood.y), 0.3f) + 1.65f, stood.y);
         }

@@ -20,13 +20,20 @@ public sealed class SpireRope
             foreach (var b in isle.spires)
             {
                 if (a == b || a.stand == SpireStand.Sea || b.stand == SpireStand.Sea || (a.at - b.at).magnitude > Longest + a.round + b.round) continue;
-                foreach (var end in b.blades)
-                {
-                    if (Between(isle, a.blades[0], end) is not { } rope) continue;
-                    float worth = (a.at - saddle).magnitude + 1.5f * Mathf.Abs(rope.Flat.magnitude - 38f) + 2f * (rope.near.y - isle.Land(new Vector2(rope.near.x, rope.near.z)));
-                    if (worth < least) (least, best) = (worth, rope);
-                }
+                if (Nearest(isle, a, b, saddle, ref least) is { } rope) best = rope;
             }
+        return best;
+    }
+
+    static SpireRope Nearest(SpireIsle isle, SpireIsle.Spire a, SpireIsle.Spire b, Vector2 saddle, ref float least)
+    {
+        SpireRope best = null;
+        foreach (var end in b.blades)
+        {
+            if (Between(isle, a.blades[0], end) is not { } rope) continue;
+            float worth = (a.at - saddle).magnitude + 1.5f * Mathf.Abs(rope.Flat.magnitude - 38f) + 2f * (rope.near.y - isle.Land(new Vector2(rope.near.x, rope.near.z)));
+            if (worth < least) (least, best) = (worth, rope);
+        }
         return best;
     }
 

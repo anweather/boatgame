@@ -70,7 +70,7 @@ public class SpirePlacesTests
         Assert.Greater(left, trees.Count / 2);
         Assert.Less(kept.Max(p => p.at.y), isle.Shape.massif, "a tree over the tree line");
         foreach (var p in kept) Assert.Less(isle.Shape.Rock(p.at + Vector3.up * 3f), 0f, $"a tree in the rock at {p.at}");
-        Assert.AreEqual(0, trees.Count(p => (p.Local - isle.Shape.landing).magnitude < SpireIslesHanded.LandingKept - 1f));
+        foreach (var p in trees.Where(p => p.kind != IslandPlant.Cairn)) Assert.Greater((p.Local - isle.Shape.landing).magnitude, SpireIslesHanded.LandingKept - 1f, $"a {p.kind} on the landing");
     }
 
     [Test]

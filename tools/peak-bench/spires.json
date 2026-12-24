@@ -3,9 +3,9 @@
   "wind": [-0.92, 0.39],
   "lights": {
     "morning": { "hour": 7.4, "weather": "humidity=0.4,wind=1.5" },
-    "first": { "hour": 6.45, "weather": "humidity=0.66,wind=1.5" },
-    "red": { "hour": 17.55, "weather": "humidity=0.5,wind=2" },
-    "night": { "hour": 20.5, "weather": "humidity=0.35,wind=1.5" },
+    "first": { "hour": 6.45, "weather": "humidity=0.66,wind=1.5", "from": 128 },
+    "red": { "hour": 17.62, "weather": "humidity=0.5,wind=2", "from": 232 },
+    "night": { "hour": 20.5, "weather": "humidity=0.24,wind=2", "month": 0.35 },
     "noon": { "hour": 12, "weather": "humidity=0.5,wind=2.5" },
     "grey": { "hour": 11, "weather": "humidity=0.9,overcast=0.9,mid=0.3,wind=2.5" }
   },

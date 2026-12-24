@@ -29,14 +29,18 @@ public sealed class SpireWay
         {
             if ((flat[k] - saddle).sqrMagnitude < (flat[saddleAt] - saddle).sqrMagnitude) saddleAt = k;
             if (brow is { } over && (browAt < 0 || (flat[k] - over).sqrMagnitude < (flat[browAt] - over).sqrMagnitude)) browAt = k;
-            float off = half + BankReach;
-            for (int j = At(flat[k].y - off); j <= At(flat[k].y + off); j++)
-                for (int i = At(flat[k].x - off); i <= At(flat[k].x + off); i++)
-                {
-                    if (!near.TryGetValue((i, j), out var some)) near[(i, j)] = some = new List<int>();
-                    some.Add(k);
-                }
+            Keep(k, flat[k], half + BankReach);
         }
+    }
+
+    void Keep(int k, Vector2 at, float off)
+    {
+        for (int j = At(at.y - off); j <= At(at.y + off); j++)
+            for (int i = At(at.x - off); i <= At(at.x + off); i++)
+            {
+                if (!near.TryGetValue((i, j), out var some)) near[(i, j)] = some = new List<int>();
+                some.Add(k);
+            }
     }
 
     static int At(float v) => Mathf.FloorToInt(v / Square);

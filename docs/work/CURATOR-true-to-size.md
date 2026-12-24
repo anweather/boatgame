@@ -1,8 +1,0 @@
-# From the curator, 10:16 (UTC-7): what makes a mountain look as big as it is; take this file out when it is read
-
-This morning's research run set our own strangers' answers side by side: cliffs of 34 to 91 m they judge about right; the Evening Door's 285 m they call 100; **your middle island's 778 m they call 150, the great one's 3,230 they call 400 to 800.** Why, by the numbers of our own code:
-
-1. **What one measures by is drawn too large.** The shore signs' birds I asked for on the needles are drawn 3 times life size at 600 m and 5.5 times at 1.5 km: beside the rock they make it a third to a fifth of its height. **So: birds true to size** (under two dots wide they fade out), in flocks at one ledge, or none.
-2. **Trees:** past 240 m a forest tree has four heaps of leaves for eighteen close by, so a far wood reads as bushes and the rock as a boulder. Before the wood goes on: small crowns, many, true to size; the far wood as a dark fine grain and not as balls. (The Door's maker met the same: small trees made it high.)
-3. **Haze:** ours pales a mountain's head as much as its foot; real haze lies low, and a true giant stands with its head clear and its foot lost. That is a line of Air.hlsl which costs everybody an hour: do not touch it; for your pictures use the open sea's usual air and not the driest (from 25 km about 29 in the hundred of the mountain is left, not 56 to 62).
-The write-up: docs/research/videos/notes/land-2026-12-24-how-big-a-mountain-looks.md on chore/T162-video-research, experiments #1745 to #1747. Ask your strangers for the height again when birds and trees are true: 1,500 m or more for the great one is the goal.

@@ -53,6 +53,8 @@ public static class SpireFinds
         var stone = StoneAt(isle);
         yield return (stone, ClearRound);
         yield return (Flat(isle.way.Top), ClearRound);
+        if (isle.rope != null)
+            for (float s = 0f; s < 1f; s += 0.2f) yield return (Vector2.Lerp(Flat(isle.way.Top), Flat(isle.rope.far), s), ClearRound + 3f);
         foreach (var f in Gap(isle, stone, IslandShape.Compass(toward), 0f)) yield return f;
         if (isle.way.browAt < 0) yield break;
         var brow = isle.way.Brow(isle);
@@ -106,7 +108,7 @@ public static class SpireFinds
         HomeParts.Stone(r, middle + way * (0.7f * SlabLong) - side * SlabWide + Vector3.up * 0.06f, new Vector3(0.42f, 0.24f, 0.6f), toward - 12f, seed + 4, CityLooks.Damp);
         float top = middle.y + SlabHigh + 0.004f;
         Vector3 P(float s, float a) => new(middle.x + side.x * s + way.x * a, top, middle.z + side.z * s + way.z * a);
-        void Cut(Vector3 a, Vector3 b, float wide) => StiltParts.Slat(r, CityLooks.DarkWood, a, b, wide, 0.012f, Vector3.up);
+        void Cut(Vector3 a, Vector3 b, float wide) => r.Add(SolidShape.Box, CityLooks.DarkWood, 0.5f * (a + b), new Vector3(wide, 0.012f, (b - a).magnitude), Quaternion.LookRotation(b - a, Vector3.up));
         Cut(P(0f, -0.95f), P(0f, 1.15f), 0.11f);
         foreach (float s in new[] { -1f, 1f }) Cut(P(0.03f * s, 1.17f), P(0.46f * s, 0.66f), 0.1f);
         for (int k = 0; k < 3; k++) Cut(P(0.28f + 0.13f * k, -1f), P(0.3f + 0.13f * k, -0.62f), 0.05f);
@@ -165,6 +167,14 @@ public static class SpireFinds
         TrailPieces.Cloth(new Grown(r), Vector3.Lerp(butt, tip, 0.93f), HomeParts.Way(faces + 100f), 1.7f, 0.5f, CityLooks.OldSail, seed);
     }
 
+    static int OpenSides(SpireIsle isle, Vector3 at)
+    {
+        int open = 0;
+        for (int k = 0; k < 24; k++)
+            if (Open(isle, at, IslandShape.Compass(15f * k), -at.y / (isle.half + LampClear))) open += k is > 9 and < 15 ? 2 : 1;
+        return open;
+    }
+
     public static Vector3? LampAt(SpireIsle isle)
     {
         if (!isle.Great) return null;
@@ -174,8 +184,7 @@ public static class SpireFinds
             foreach (var p in w.line)
             {
                 var at = p + Vector3.up * LampOver - new Vector3(SpireIsle.TownHalf, -SpireIsle.TownHigh, SpireIsle.TownHalf);
-                int open = 0;
-                for (int k = 0; k < 24; k++) if (Open(isle, at, IslandShape.Compass(15f * k), -at.y / (isle.half + LampClear))) open += k is > 9 and < 15 ? 2 : 1;
+                int open = OpenSides(isle, at);
                 if (open > most) (most, best) = (open, at);
             }
         return best;

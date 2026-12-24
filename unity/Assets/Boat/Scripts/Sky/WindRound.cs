@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What upright rock does to the wind close by (brief 427), one rule for needles and for a chasm (brief 421), joined on to the wind shadow of the high ground (WindShadow.round) and off with it: behind a needle the air lies nearly still for some four of its widths and is back by ten, its edges swinging from side to side as the wake sheds its whirls, slower the thicker the needle; at its flanks it blows a little harder; and between two walls (a Gap, laid by Between for two needles, by hand for a chasm, one after another where it bends) the wind is turned along the gap, blows harder the narrower the gap is and the straighter it blows in, and where it blows across a long gap there is next to none. Each gap has a note of its own, lower the wider it is, heard only in the wind (Sings). Plain sums of the places, the wind's way and the shared clock, nothing kept.
+// What upright rock does to the wind close by (brief 427), joined on to the wind shadow of the high ground (WindShadow.round) and off with it: behind a needle the air lies nearly still for some four of its widths and is back by ten, its edges swinging from side to side as the wake sheds its whirls, slower the thicker the needle; at its flanks it blows a little harder; and in the gap between two of them it blows as in any street between walls (StreetWind, the chasm's rule too), the more so the longer the walls are for the gap's width. Each gap has a note of its own, lower the wider it is, heard only in the wind (Sings). Plain sums of the places, the wind's way and the shared clock, nothing kept.
 public sealed class WindRound
 {
     public const float Depth = 0.72f, StillFor = 4f, BackBy = 10f, EdgeAtRock = 0.12f, EdgeWidens = 0.08f, EdgeGusts = 0.5f, EdgeTurns = 26f, ShedsAt = 1.6f, Whirl = 3.5f, Flank = 0.18f, FlankTo = 2.2f;
-    public const float Harder = 0.7f, NarrowFrom = 90f, NarrowWhole = 14f, WideMost = 110f, PastTheEnds = 0.6f, WholeStreet = 1.6f, SoftWall = 0.2f;
+    public const float WideMost = 110f, PastTheEnds = 0.6f, WholeStreet = 1.6f, SoftWall = 0.2f;
     public const float LowestHz = 46f, HighestHz = 165f, HzAt = 400f, SingsFrom = 4f, SingsWhole = 15f, HeardTo = 260f;
     const float Cell = 256f;
 
@@ -104,22 +104,20 @@ public sealed class WindRound
         return S(g.half * (1f + PastTheEnds) + 0.5f * g.wide, 0.8f * g.half, along) * S(0.5f * g.wide * (1f + SoftWall), 0.5f * g.wide * (1f - SoftWall), off);
     }
 
-    public static float Narrow(in Gap g) => S(NarrowFrom, NarrowWhole, g.wide);
+    static float Walled(in Gap g) => Mathf.Clamp01(2f * g.half / g.wide / WholeStreet);
 
     static void Through(in Gap g, Vector2 xz, Vector2 toward, ref float blown, ref float turn)
     {
-        float held = Within(g, xz) * Mathf.Clamp01(2f * g.half / g.wide / WholeStreet);
+        float held = Within(g, xz) * Walled(g);
         if (held <= 0f) return;
-        float straight = Vector2.Dot(toward, g.along), through = Mathf.Abs(straight);
-        var way = straight < 0f ? -g.along : g.along;
-        blown = Mathf.Lerp(blown, through * (1f + Harder * Narrow(g)), held);
-        turn = Mathf.Lerp(turn, Vector2.SignedAngle(toward, way), held);
+        var between = StreetWind.Between(toward, g.along, g.wide);
+        blown = Mathf.Lerp(blown, between.magnitude, held);
+        turn = Mathf.Lerp(turn, Vector2.SignedAngle(toward, between), held);
     }
 
     public static float Sings(in Gap g, Vector2 toward, float speed)
     {
-        float through = Mathf.Abs(Vector2.Dot(toward, g.along));
-        return S(SingsFrom, SingsWhole, speed * through * (1f + Harder * Narrow(g))) * Mathf.Clamp01(2f * g.half / g.wide);
+        return S(SingsFrom, SingsWhole, speed * StreetWind.Squeezed(g.wide)) * StreetWind.Along(toward, g.along) * Mathf.Clamp01(2f * g.half / g.wide);
     }
 
     public static float Heard(in Gap g, Vector2 ear, Vector2 toward, float speed)

@@ -1714,6 +1714,7 @@ World/SolidFolk.cs
 World/SongKept.cs
 World/Sounds.cs
 World/StandIns.cs
+World/StreetWind.cs
 World/SunBeam.cs
 World/SungHere.cs
 World/SwumPlace.cs
