@@ -524,7 +524,8 @@
       "clouds-2026-12-15-nws-cloud-types-and-storm-life.md",
       "clouds-2026-12-16-xplane12-weather-and-clouds.md",
       "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md",
-      "clouds-2026-12-22-nzgdc-vast-skyscapes.md"
+      "clouds-2026-12-22-nzgdc-vast-skyscapes.md",
+      "clouds-2026-12-23-predictwind-clouds-and-the-wind.md"
      ],
      "checked": "read"
     },
@@ -589,7 +590,8 @@
       "clouds-2026-12-15-nws-cloud-types-and-storm-life.md",
       "world-2026-12-15-ted-ed-polynesian-wayfinding.md",
       "clouds-2026-12-15-simondev-aaa-clouds.md",
-      "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md"
+      "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md",
+      "clouds-2026-12-23-predictwind-clouds-and-the-wind.md"
      ],
      "checked": "read"
     }
@@ -641,6 +643,20 @@
      "checked": "read"
     },
     {
+     "id": "wind-and-clouds",
+     "name": "Wind round clouds",
+     "what": "The wind near a cloud: drawn in toward one that grows, pushed out from under one that rains, so a sailor picks the side to pass (now only the stronger wind under a storm's rain, WeatherHere.Felt).",
+     "level": 1,
+     "why": "Under a storm's rain the wind blows harder, from the same side. Its blow ahead of the rain is being built (#1601). Nothing draws the wind in while a tower grows, bends it on either side, or leaves light air behind the rain, so it makes no odds which side a crew passes.",
+     "evidence": [
+      "clouds-2026-12-23-predictwind-clouds-and-the-wind.md",
+      "#1722",
+      "#1142",
+      "#1181"
+     ],
+     "checked": "read"
+    },
+    {
      "id": "seeing-the-wind",
      "name": "Seeing the wind",
      "what": "Wind lines, gust patches on the water, grass laid over by the gusts (WindLines, GrassWind.hlsl).",
@@ -665,7 +681,7 @@
      "name": "Storms",
      "what": "Storms as moving discs of rain and wind, their wind, lightning and great storms (Storms, weather-and-storms.md).",
      "level": 2,
-     "why": "Storms now move as discs a crew can see and dodge (taken from the test); their wind still doesn't run out ahead of the rain, and their strikes never reach out past the rain under the anvil.",
+     "why": "Storms now move as discs a crew can see and dodge (taken from the test); their wind still doesn't run out ahead of the rain (being built, #1601) nor leave light air behind it (#1722), and their strikes never reach out past the rain under the anvil.",
      "evidence": [
       "weather-2026-12-15-squalls-from-the-deck.md",
       "weather-2026-12-15-farcry6-tropical-weather.md",
@@ -673,7 +689,9 @@
       "#1142",
       "docs/design/studies/weather-as-discs.md",
       "weather-2026-12-22-pecos-hank-how-lightning-works.md",
-      "#1534"
+      "#1534",
+      "clouds-2026-12-23-predictwind-clouds-and-the-wind.md",
+      "#1722"
      ],
      "checked": "read"
     },
@@ -1715,9 +1733,11 @@
      "name": "Wind belts and currents",
      "what": "The trade belt, the westerlies and the streams between them (W15, W17).",
      "level": 4,
-     "why": "Ahead: the round voyage of the Atlantic circuit laid out in small.",
+     "why": "Ahead: the round voyage of the Atlantic circuit laid out in small. But nothing in the sky or on the chart yet tells a crew which belt they are in (#782, #1723).",
      "evidence": [
-      "world-2026-12-17-crashcourse-gyres-atlantic-circuit.md"
+      "world-2026-12-17-crashcourse-gyres-atlantic-circuit.md",
+      "clouds-2026-12-23-predictwind-clouds-and-the-wind.md",
+      "#1723"
      ],
      "checked": "read"
     },
@@ -1736,11 +1756,13 @@
      "id": "the-slack",
      "name": "The slack's signs",
      "what": "What marks the still water between belts.",
-     "level": 1,
-     "why": "Shows in the sky only; no weed or drift gathers on the water.",
+     "level": 0,
+     "why": "Nothing marks it. The still bank of cloud the glossary names was never drawn (its task, #782, waits), and no weed or drift gathers on the water. A real sky stands a line of cloud where two winds blow together and is clear where they blow apart; ours would do each at every other edge (#1723).",
      "evidence": [
       "world-2026-12-17-crashcourse-gyres-atlantic-circuit.md",
-      "#1324"
+      "#1324",
+      "clouds-2026-12-23-predictwind-clouds-and-the-wind.md",
+      "#1723"
      ],
      "checked": "read"
     },

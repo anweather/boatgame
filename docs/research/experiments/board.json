@@ -1963,10 +1963,10 @@
   "question": "would the sky be taken for a real one if its stars were as unlike each other as real ones: two or three bright ones, a few hundred plain ones, thousands at the edge of sight, some in tight clusters?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Better than today, not yet taken for the real sky: strangers put ours second to the real one 15 times of 18, today's 3 times; the steering groups give it away",
+  "result": "A few brilliant stars with their own colours, ever more and ever fainter ones between them, knots, the Milky Way, and an evening star in the west before any other. One quarter was known again among four 6 times of 6. The pole star and the steering groups stand where they did.",
+  "path": "https://github.com/anweather/boatgame/blob/look/1713-stars-unlike-each-other/docs/research/looks/look-many-stars/README.md",
   "tags": [
    "stars"
   ]
@@ -1997,6 +1997,36 @@
   "path": "",
   "tags": [
    "stars"
+  ]
+ },
+ {
+  "issue": 1723,
+  "theme": "clouds",
+  "question": "would a standing line of cloud where two wind bands blow together, and clear sky where they blow apart, show a crew where the wind turns and which band they are in?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "the-slack",
+   "belts-and-currents"
+  ]
+ },
+ {
+  "issue": 1722,
+  "theme": "clouds",
+  "question": "would clouds that draw the wind in before their rain and push it out under it make a crew choose a side to pass?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "wind-and-clouds",
+   "storms"
   ]
  }
 ]
