@@ -3,6 +3,7 @@
 // (HeapStuff) read at a seventh of their size, a real cloud's thickness (CapDense), lit by the sky's sums at a sample, against a low sun as the clouds
 // near by are, at any distance, and under an overcast the overcast's own grey. It is marched through a box of its own, so no other pixel pays for it, and ends softly
 // at the ground (_PeakCapGround, the peak's heights); nearer land hides it by the depth test (no read of the screen, D20).
+// With _PeakCap.w at 3 it is a table's cloth instead (TableCloth, brief 407): flat on the top, over the lee rim and down as far as _PeakCapReach.y, by the same heights.
 Shader "Boat/Peak Cap"
 {
     SubShader
@@ -35,6 +36,9 @@ Shader "Boat/Peak Cap"
             static const float3 CapGrey = float3(0.84, 0.98, 1.2);
             static const float CapGreyFoot = 0.52, CapGreyCrown = 0.95;
             static const int CapSteps = 64, CapSunSteps = 3;
+
+            static const float ClothCap = 2.5, ClothRim = 40.0, ClothSinks = 1.3, ClothStride = 45.0, ClothThick = 230.0, ClothFiner = 5.0;
+            static const int ClothReads = 9;
 
             TEXTURE2D(_PeakCapGround); SAMPLER(sampler_PeakCapGround);
             float4 _PeakCapGroundAt;
@@ -71,8 +75,43 @@ Shader "Boat/Peak Cap"
                 return float3(q.x + _PeakCap.w * 977.0, q.y, q.z - _PeakCap.y);
             }
 
+            float ClothUp(float2 q)
+            {
+                float2 along = _PeakCapWay.xy, aside = float2(along.y, -along.x), xz = _PeakCapAt.xz + aside * q.x + along * q.y;
+                return SAMPLE_TEXTURE2D_LOD(_PeakCapGround, sampler_PeakCapGround, (xz - _PeakCapGroundAt.xy) / (2.0 * _PeakCapGroundAt.z) + 0.5, 0).r - _PeakCapAt.y;
+            }
+
+            float ClothEnvelope(float3 q, out float local)
+            {
+                local = 1.0;
+                if (q.y > _PeakCapReach.w || q.y < -_PeakCapReach.y) return 0.0;
+                float up = ClothUp(q.xz), off = 0.0, last = up;
+                [loop] for (int k = 1; k <= ClothReads && up <= -ClothRim; k++)
+                {
+                    last = up;
+                    up = ClothUp(float2(q.x, q.z - ClothStride * k));
+                    off = ClothStride * (k - saturate((up + ClothRim) / max(up - last, 1.0)));
+                }
+                if (up <= -ClothRim) return 0.0;
+                float2 flowed = CapFlowed(q).xz;
+                float lumps = CapBroad(flowed, 700.0, 0.13), torn = CapBroad(flowed + q.y * 0.6, 340.0, 0.57), fallen = saturate(-q.y / _PeakCapReach.y);
+                float lies = max(up, -ClothRim) * step(off, 0.0) - ClothSinks * off;
+                float top = _PeakCapWay.w * (0.45 + 0.75 * lumps) * lerp(1.0, 0.7, fallen), h = (q.y - lies) / top;
+                if (h >= 1.0 || q.y < lies - ClothThick) return 0.0;
+                local = saturate(h);
+                float whole = (1.0 - local * local) * smoothstep(-ClothThick, -0.4 * ClothThick, q.y - lies) * (1.0 - smoothstep(0.55, 1.0, fallen));
+                float worn = (torn * 0.6 + lumps * 0.4) * lerp(CapTorn, CapTornLee, smoothstep(0.1, 0.9, fallen));
+                return saturate(whole * lerp(0.7, 1.4, _PeakCap.x) - worn);
+            }
+
+            float CapTail(float3 q)
+            {
+                return _PeakCap.w > ClothCap ? saturate(-q.y / _PeakCapReach.y) : saturate(q.z / _PeakCapAt.w);
+            }
+
             float CapEnvelope(float3 q, out float local)
             {
+                [branch] if (_PeakCap.w > ClothCap) return ClothEnvelope(q, local);
                 local = 1.0;
                 float wide = _PeakCapWay.z, tall = _PeakCapWay.w, tail = saturate(q.z / _PeakCapAt.w);
                 if (q.z < -wide || q.z > _PeakCapAt.w) return 0.0;
@@ -114,7 +153,7 @@ Shader "Boat/Peak Cap"
                     float local;
                     float3 at = q + toSun * (t + step * 0.5);
                     float envelope = CapEnvelope(at, local);
-                    if (envelope >= CapLeast) depth += HeapStuffLight(envelope, local, CapFlowed(at) * CapScale) * step * CapStuff(saturate(at.z / _PeakCapAt.w));
+                    if (envelope >= CapLeast) depth += HeapStuffLight(envelope, local, CapFlowed(at) * CapScale) * step * CapStuff(CapTail(at));
                     t += step;
                     step *= CapSunGrows;
                 }
@@ -163,7 +202,8 @@ Shader "Boat/Peak Cap"
                 float start = max(max(near.x, max(near.y, near.z)), 0.0);
                 float end = min(far.x, min(far.y, far.z)), begins = -1.0;
                 if (end <= start) return 0.0;
-                float fine = max(CapFine + start * CapFineFar, (end - start) / (CapSteps * 1.8)), t = start + fine * InterleavedGradientNoise(i.positionCS.xy, 0), transmit = 1.0, mu = dot(d, sun);
+                float finer = _PeakCap.w > ClothCap ? ClothFiner : 1.8;
+                float fine = max(CapFine + start * CapFineFar, (end - start) / (CapSteps * finer)), t = start + fine * InterleavedGradientNoise(i.positionCS.xy, 0), transmit = 1.0, mu = dot(d, sun);
                 float3 light = 0.0, last = 0.0;
                 bool lit = false;
                 float first = t;
@@ -192,7 +232,7 @@ Shader "Boat/Peak Cap"
                     float dens = HeapStuff(envelope, local, CapFlowed(q) * CapScale, t * CapNear) * ground;
                     [branch] if (dens > 0.001)
                     {
-                        float tr = exp(-dens * CapStuff(saturate(q.z / _PeakCapAt.w)) * fine), share = transmit * (1.0 - tr);
+                        float tr = exp(-dens * CapStuff(CapTail(q)) * fine), share = transmit * (1.0 - tr);
                         [branch] if (!lit || share >= CapLightLeast)
                         {
                             float y = q.y + _PeakCapAt.y, od = CapToSun(q, toSun);

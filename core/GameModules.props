@@ -1515,6 +1515,7 @@
     <GameModuleFile Include="$(Game)Sky/SunsDisc.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SunsetBlue.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Swells.cs"                                        Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/TableCloth.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ThunderSound.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherAhead.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherCells.cs"                                  Module="sky" />

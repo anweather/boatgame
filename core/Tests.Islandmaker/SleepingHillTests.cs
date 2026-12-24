@@ -49,7 +49,7 @@ public class SleepingHillTests
         {
             float a = k * 2f * Mathf.PI / 180f, shore = 0f, wall = 0f, most = 0f;
             var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            if (way.y < -0.6f) continue;
+            if (way.y < -0.6f || Vector2.Dot(way, great.tower.normalized) > 0.6f) continue;
             asked++;
             for (float r = great.reach; r > great.reach * 0.3f; r -= 6f)
             {
@@ -62,8 +62,24 @@ public class SleepingHillTests
             if (wall < 320f) near++;
             if (most > 1f) steep++;
         }
-        Assert.Greater(near, asked * 0.75f, "bearings on which one stands 250 m up within 320 m of the shore");
+        Assert.Greater(near, asked * 0.75f, "bearings, but at the prow and over the cape, on which one stands 250 m up within 320 m of the shore");
         Assert.Greater(steep, asked * 0.85f, "bearings on which something stands over 45 degrees above the shore");
+    }
+
+    [Test]
+    public void ItsTopFallsInTwoStepsTowardTheProwAndATowerStandsAloneBeforeIt([Values] HillSize size)
+    {
+        var hill = new SleepingHill(1, size);
+        Vector2 on = new(Mathf.Cos(hill.turn), Mathf.Sin(hill.turn)), across = new(-on.y, on.x);
+        if (Vector2.Dot(on, hill.tower) < 0f) on = -on;
+        float Top(float share) => Enumerable.Range(-3, 7).Select(k => hill.Height(hill.middle + on * share * hill.halfLong + across * k * 0.04f * hill.halfWide)).OrderBy(h => h).ElementAt(3) / hill.peak;
+        float high = Top(0.24f), step = Top(0.4f), low = Top(0.56f);
+        Assert.That(high - step, Is.InRange(0.07f, 0.16f));
+        Assert.That(step - low, Is.InRange(0.07f, 0.17f));
+        var foot = hill.middle + on * hill.tower.magnitude;
+        float tower = hill.Height(foot), between = Enumerable.Range(0, 60).Min(k => hill.Height(hill.middle + on * Mathf.Lerp(0.7f * hill.halfLong, hill.tower.magnitude, k / 59f)));
+        Assert.That(tower / hill.peak, Is.InRange(0.44f, 0.5f));
+        Assert.Less(between, 0.35f * tower, "air stands between it and the prow");
     }
 
     [Test]

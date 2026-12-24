@@ -1,6 +1,6 @@
 # The sleeping hills (`-sleeping-hill`, off)
 
-A kind of island: a walled table of limestone, the greatest 1,088 m high and 5 km wide, with caves in it (brief 407). Three stand in a world; the greatest holds the city in the cave (`hollow.md`) and its two ways (`dark-places.md`).
+A kind of island: a walled table of limestone, the greatest 1,058 m high and 5 km wide, with caves in it (brief 407). Three stand in a world; the greatest holds the city in the cave (`hollow.md`) and its two ways (`dark-places.md`).
 **Never seen in Unity.** It compiles as Unity would. The pictures are a bench's: `docs/design/studies/sleeping-hill/README.md`. Without the switch nothing is made, drawn or moved.
 
 ## Raising it: one switch, four beginnings
@@ -47,9 +47,9 @@ In play the menu's Debug page goes to the beach, the cove, the hole in the hill 
 | Openings in a ground that has one height a spot | `LandPlan/GroundPatch.cs` (whole squares of the grid left out, finer ground laid in them, cut where the cave's air is), raised by `Land/Raising/GroundOpeningsStep.cs` |
 | Who sees what from where | `LandPlan/Hollow/HollowOutside.cs`; `World/ShutIn.cs` asked by `Islands`, `FarShapes` and `Sea` |
 | The city's rock without its seaward wall | `HollowSeaward`, `CityOpened.UnderAHill` |
-| The signs (nothing draws them yet but the smoke) | `HillSigns.cs` |
+| The signs (nothing draws them yet but the smoke) | `HillSigns.cs`; the cloth of cloud before a hard wind, `Sky/TableCloth.cs` |
 | The switch, the Debug rows | `City/Game/Hollow/HillInWorld.cs` |
 
-Seen from afar, how it is made, its numbers: `dotnet run --project core/Experiments/SleepingHill -c Release -- map|numbers|land`, `… core/Islands -c Release -- hill-cost`; pictures: `node tools/hill-bench/draw.mjs <folder>`.
+Seen from afar, how it is made, its numbers: `dotnet run --project core/Experiments/SleepingHill -c Release -- map|outlines|numbers|land|cloth`, `… core/Islands -c Release -- hill-cost`; pictures: `node tools/hill-bench/draw.mjs <folder>`.
 
 **Gotcha:** the city's Light needs the hall at 31.3 km north (`SleepingHillPlace.LightNorth`). The rule keeps the greatest one on that line, so of its two numbers the distance is held and the bearing gives way.

@@ -229,6 +229,27 @@ float4 LandFrag(LandSeen i, bool front : SV_IsFrontFace) : SV_Target
             float clinging = _LandStone.a * smoothstep(0.62 - 0.6 * _LandStone.a, 1.0 - 0.45 * _LandStone.a, 0.5 + 0.55 * Noise3(local / float3(26.0, 44.0, 26.0)) + 0.4 * Rough3(local, 8.0, footprint)) * (bare && n.y < 0.0 ? 0.0 : 1.0) * smoothstep(5.0, 16.0, local.y);
             rock = lerp(rock, half3(0.06, 0.105, 0.026) * (0.75 + 0.6 * saturate(0.5 + here)), 0.85 * max(ledge, clinging));
             rock *= lerp(0.55, 1.0, smoothstep(0.3, 2.6, local.y));
+            #if defined(BOAT_ROCK_LAYERS)
+            [branch] if (_LandRockLaid.x > 0.0)
+            {
+                BrokenStone laid;
+                laid.old = _LandRockOld.rgb;
+                laid.dark = _LandRockDark.rgb;
+                laid.pale = _LandRockFresh.rgb;
+                laid.rust = _LandRockSoft.rgb;
+                laid.turfDeep = _LandRockTurf.rgb * 0.75;
+                laid.turfPale = _LandRockTurf.rgb * 1.3;
+                RockPage page;
+                page.laid = _LandRockLaid;
+                page.bedded = _LandRockBedded;
+                page.parted = _LandRockParted;
+                page.lined = _LandRockLined;
+                page.watered = _LandRockWatered;
+                BrokenRock layered = LayeredRockOf(laid, page, local, n, float4(0.35, 0.4, 0.0, 0.0), 1.0, footprint);
+                rock = layered.colour;
+                grain = layered.bump / 0.6;
+            }
+            #endif
         }
         half3 ground = soft.rgb;
         float fine = Rough3(local, 1.6, footprint), broad = Rough3(local, 9.0, footprint);

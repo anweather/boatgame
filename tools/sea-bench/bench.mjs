@@ -7,6 +7,7 @@ import { Sequence, bearing, cloudsLaidOver, compile as compileSky, hazeLine, inp
 import { camera, cameraPush, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, passProgram, png, seaKeyword, toneNumbers } from '../sky-bench/lib.mjs';
 import { seenFromSun } from '../kit-bench/lib.mjs';
 import { beachIn, beachMade, compileBeach, keptIn, standing } from './beach.mjs';
+import { clothOver } from './cloth.mjs';
 import { puffsOver } from './puffs.mjs';
 import { craftAsked, craftIn } from '../kit-bench/craft.mjs';
 import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadeKeptBy, shadowOver, shadowRect, shrunk, skyLight, smallWaveStages, sprayFades } from './lib.mjs';
@@ -501,6 +502,7 @@ export function draw(v) {
       seq.lines.push(`mesh ${name} ${name}-vertices.bin ${name}-triangles.bin`);
       seq.step(`${kind}.vert.spv`, kind, reflects[kind], { globals: { ...g, _NearFade: fade[name], unity_ObjectToWorld: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }, outputs: ['lit'], depth: 'deep', draw: { mesh: name, count }, mix: true });
     }
+    clothOver({ samplers, run, t, here, scripts, seq, land: v.land, sky, skyFolder, globals: g, into: 'lit', depth: 'deep' });
     if (sea.puffs.length) puffsOver({ run, t, here, scripts, spv, seq, sea, globals: g, into: 'lit', depth: 'deep' });
     const unset = [...seq.unset].sort(), missing = [...seq.missing].filter((m) => !before.has(m)).sort();
     const graded = g._StormGrade[0] >= 1 / 255;

@@ -1224,6 +1224,7 @@ Sky/Storms.cs
 Sky/StormsAfar.cs
 Sky/StormsAtHome.cs
 Sky/SunsetBlue.cs
+Sky/TableCloth.cs
 Sky/WeatherAhead.cs
 Sky/WeatherCells.cs
 Sky/WeatherGathered.cs

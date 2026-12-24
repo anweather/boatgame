@@ -33,6 +33,8 @@ public sealed partial class HillDrawn
         Gulls();
         if (flat.magnitude > hill.reach + 2500f) return;
         Grows();
+        Boulders();
+        Stream();
         Caves();
     }
 
@@ -220,6 +222,55 @@ public sealed partial class HillDrawn
             }
     }
 
+    bool InCove(Vector2 p)
+    {
+        if (hill.cape == null || !hill.cape.Near(p)) return false;
+        var w = HillCape.InWays(p);
+        return w.x > HillCape.ArmsTo - 60f && w.x < HillCape.CoveX && Mathf.Abs(w.y - HillCape.CoveZ) < HillCape.CoveWide + 4f;
+    }
+
+    void Boulders()
+    {
+        const float Apart = 4.2f, Reach = 900f;
+        int n = Mathf.CeilToInt(Reach / Apart), ei = Mathf.RoundToInt(flat.x / Apart), ej = Mathf.RoundToInt(flat.y / Apart);
+        for (int j = ej - n; j <= ej + n; j++)
+            for (int i = ei - n; i <= ei + n; i++)
+            {
+                float U(int k) => Shaping.Unit(i, j, 1500 + k);
+                if (U(2) > 0.16f) continue;
+                var p = new Vector2(i + 0.9f * U(0), j + 0.9f * U(1)) * Apart;
+                float off = (p - flat).magnitude, h = hill.Height(p);
+                bool beach = InCove(p) && h > -0.8f && h < 6f;
+                if (off < 6f || off > Reach || !beach && (h < 40f || h > 190f || U(3) > 0.8f || hill.Slope(p, 45f) < 0.9f || hill.Slope(p, 6f) > 1.3f) || beach && (U(3) > 0.3f || Mathf.Abs(HillCape.InWays(p).y - HillCape.CoveZ - 3f) < 7f)) continue;
+                float high = beach ? 0.5f + 1.7f * U(4) * U(5) : 1.2f + 6f * U(4) * U(5) * U(6);
+                Put(Shapes.Of(Plant.Stone, U(7) < 0.5f ? 0 : 1, off < 60f ? 0 : 1), new Vector3(p.x, h - 0.25f * high, p.y), high, U(8) * 6.283f, new Color(0.9f, 0.86f, 0.75f) * (0.75f + 0.35f * U(9)));
+            }
+    }
+
+    void Stream()
+    {
+        if (hill.cape == null) return;
+        int first = -1;
+        for (float x = HillCape.BarX + 10f; x > HillCape.BarX - 52f; x -= 1.2f)
+        {
+            float z = HillCape.StreamAt(x), level = Mathf.Min(HillCape.CoveLevel + 0.02f, hill.Height(HillCape.OnIsland(x, z)) + 0.09f);
+            int at = vertices.Count / 8;
+            foreach (float side in new[] { -1.6f, 1.6f })
+            {
+                var p = HillCape.OnIsland(x, z + side);
+                Vertex(new Vector3(p.x, level, p.y), Vector3.up, x > HillCape.BarX ? 0f : 0.45f, Water);
+            }
+            if (first >= 0)
+            {
+                Face(first, first + 1, at);
+                Face(first + 1, at + 1, at);
+                Face(first, at, first + 1);
+                Face(first + 1, at, at + 1);
+            }
+            first = at;
+        }
+    }
+
     void Gulls()
     {
         for (int k = 0; k < 90; k++)
@@ -295,7 +346,7 @@ public sealed partial class HillDrawn
         Raw(Path.Combine(folder, "bed.f32"), Laid(cells));
         Raw(Path.Combine(folder, "ways.f32"), Laid(ways));
         string N(float v) => v.ToString("R", CultureInfo.InvariantCulture);
-        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {triangles.Count}, \"cells\": {Cells}, \"mips\": 5, \"bed\": {Bed}, \"top\": 1200, \"corner\": [{N(-side * 0.5f)}, {N(-side * 0.5f)}], \"side\": {N(side)}, \"x\": {N(eye.x)}, \"z\": {N(eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)}, \"stone\": [0.52, 0.49, 0.42, 0.03], \"stoneDark\": [0.25, 0.235, 0.2, 4], \"fire\": [0, 3000, 0, {(hill.cape != null ? 1 : 0)}] }}\n");
+        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {triangles.Count}, \"cells\": {Cells}, \"mips\": 5, \"bed\": {Bed}, \"top\": 1200, \"corner\": [{N(-side * 0.5f)}, {N(-side * 0.5f)}], \"side\": {N(side)}, \"x\": {N(eye.x)}, \"z\": {N(eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)}, \"stone\": [0.52, 0.49, 0.42, 0.03], \"stoneDark\": [0.25, 0.235, 0.2, 4], \"rock\": {{ \"_LandRockOld\": [0.45, 0.415, 0.345, 1], \"_LandRockDark\": [0.17, 0.155, 0.13, 1], \"_LandRockFresh\": [0.56, 0.53, 0.45, 1], \"_LandRockSoft\": [0.36, 0.29, 0.2, 1], \"_LandRockTurf\": [0.07, 0.085, 0.03, 1], \"_LandRockLaid\": [4.2, 0.95, 0.004, 0.006], \"_LandRockBedded\": [2.4, 407, 0.6, 1.2], \"_LandRockParted\": [3, 6.4, 1, 3.5], \"_LandRockLined\": [0, 1, 0, 0.3], \"_LandRockWatered\": [0.5, 0, 0.0244, 0.7] }}, \"fire\": [0, 3000, 0, {(hill.cape != null ? 1 : 0)}] }}\n");
     }
 
     float Steepest(Vector2 p, float slope) => Mathf.Max(slope, 0.8f * Mathf.Max(Mathf.Max(hill.Slope(p + Vector2.right * 5f, 3f), hill.Slope(p - Vector2.right * 5f, 3f)), Mathf.Max(hill.Slope(p + Vector2.up * 5f, 3f), hill.Slope(p - Vector2.up * 5f, 3f))));
@@ -314,7 +365,7 @@ public sealed partial class HillDrawn
                 turf = Color.Lerp(turf, new Color(0.075f, 0.043f, 0.047f), 0.75f * SleepingHill.Eased(0.05f, 0.45f, mottle) * SleepingHill.Eased(0.45f, 0.8f, up));
                 turf = Color.Lerp(turf, new Color(0.024f, 0.036f, 0.016f), wood);
                 turf *= 1f + 0.3f * mottle;
-                float sand = h < 2.6f && h > -3f ? 1f : 0f;
+                float sand = h < (InCove(p) ? 6.5f : 2.6f) && h > -3f ? 1f : 0f;
                 turf = Color.Lerp(turf, new Color(0.3f, 0.28f, 0.23f), sand);
                 int k = (j * Cells + i) * 4;
                 (soft[k], soft[k + 1], soft[k + 2], soft[k + 3]) = (turf.r, turf.g, turf.b, Mathf.Lerp(0.95f, 0.55f, wood));

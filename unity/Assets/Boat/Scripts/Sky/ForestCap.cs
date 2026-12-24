@@ -56,6 +56,7 @@ public static class ForestCap
     }
 
     public const float SoftWide = 360f, SoftTall = 190f, SoftLeast = 0.62f, SoftFalls = 1.15f, SoftStands = 1.2f, SoftBox = 1.7f, SoftRuns = 0.6f, FlowsAt = 4.5f, GroundHalf = 800f;
+    public const float ClothOf = 3f, ClothTall = 130f, ClothPast = 300f;
     public const int GroundTexels = 64;
 
     public readonly struct Soft
@@ -69,6 +70,14 @@ public static class ForestCap
             at = new Vector4(over.x, foot, over.y, Mathf.Max(c.length * SoftRuns, wide * 1.9f));
             way = new Vector4(c.downwind.x, c.downwind.y, wide, tall);
             reach = new Vector4(wide * SoftBox, tall * SoftFalls, wide, tall * SoftStands);
+        }
+
+        public Soft(TableCloth.Lying c, Vector2 middle, float half, float top, float wall, float drift)
+        {
+            cap = new Vector4(c.amount, drift * FlowsAt, 0f, ClothOf);
+            at = new Vector4(middle.x, top, middle.y, half + ClothPast);
+            way = new Vector4(c.toward.x, c.toward.y, half, ClothTall * Mathf.Lerp(SoftLeast, 1f, c.amount));
+            reach = new Vector4(half, wall * c.down, half, ClothTall * SoftStands);
         }
 
         public Vector3 Size => new(reach.x * 2f, reach.y + reach.w, reach.z + at.w);

@@ -113,7 +113,7 @@ public sealed class HillsHanded : IStandingIsles
         return new[]
         {
             Of("the hole in the roof", HillCape.Pins[0].at, 14f, HolesFine), Of("the slit", HillCape.Pins[1].at, 6f, HolesFine, SlitPast),
-            Of("the sea cave's mouth", HillCape.OnIsland(-8f, -2f), 20f, MouthsFine), Of("the river's mouth", HillCape.OnIsland(-54f, -95f), 20f, MouthsFine),
+            Of("the sea cave's mouth", HillCape.OnIsland(-8f, -6f), 26f, MouthsFine), Of("the river's mouth", HillCape.OnIsland(-54f, -95f), 20f, MouthsFine),
             Of("the water gate", HillCape.Hall + new Vector2(143f, -156f), 26f, MouthsFine),
         };
     }

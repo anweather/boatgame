@@ -12,10 +12,11 @@ const project = join(root, 'core/Experiments/SleepingHill/SleepingHill.csproj'),
 if (!args.includes('--built')) builtCore(project);
 mkdirSync(out, { recursive: true });
 const { lights, views } = JSON.parse(readFileSync(join(here, 'views.json'), 'utf8')), only = value('only', '').split(',').filter(Boolean), [part, parts] = value('part', '0/1').split('/').map(Number);
-const all = views.flatMap((v) => v.lights.map((l) => ({ ...v, light: l, name: `${v.eye}.${l}` })));
+const all = views.flatMap((v) => v.lights.map((l) => ({ ...v, light: l, name: `${v.eye}${v.cloth !== undefined ? '-cloth' : ''}.${l}` })));
 for (const v of all.filter((x) => !only.length || only.some((o) => x.name === o || x.name.startsWith(`${o}.`))).filter((_, i) => i % parts === part)) {
   const land = join(here, 'build', `land-${v.eye}-${process.pid}`), { hour, weather, world = 2400 } = lights[v.light];
   execFileSync(dotnet(), [tool, 'land', land, v.eye, String(v.seed ?? 1)], { stdio: ['ignore', 'ignore', 'inherit'] });
+  if (v.cloth !== undefined) execFileSync(dotnet(), [tool, 'cloth', land, v.eye.split('-')[0], String(v.seed ?? 1), String(v.cloth), '4'], { stdio: ['ignore', 'ignore', 'inherit'] });
   try {
     const r = draw(options(['--land', land, '--out', join(out, `${v.name}.png`), '--hour', String(hour), '--weather', weather, '--fov', String(v.fov ?? 60), '--size', value('size', '960x540'), '--frames', value('frames', '24'), '--foam', 'held', '--world', String(world)]));
     console.log(`${v.name}: ${r.seconds.all.toFixed(0)} s`);

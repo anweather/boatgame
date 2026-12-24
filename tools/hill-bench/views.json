@@ -8,6 +8,7 @@
     { "eye": "great-sea25-200", "fov": 26, "lights": ["morning", "noon", "grey"] },
     { "eye": "great-sea8-200", "fov": 50, "lights": ["morning", "noon", "grey"] },
     { "eye": "great-sea2-140", "fov": 66, "lights": ["morning", "noon", "grey"] },
+    { "eye": "great-sea2-200", "fov": 66, "cloth": 200, "lights": ["noon"] },
     { "eye": "great-sea300-90", "fov": 70, "lights": ["morning", "noon", "grey"] },
     { "eye": "middle-sea25-150", "seed": 2, "fov": 26, "lights": ["morning", "noon", "grey"] },
     { "eye": "middle-sea8-150", "seed": 2, "fov": 40, "lights": ["morning", "noon", "grey"] },

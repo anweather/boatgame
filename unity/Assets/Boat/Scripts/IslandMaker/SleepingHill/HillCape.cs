@@ -23,7 +23,7 @@ public sealed class HillCape
 
     public const float Diagonal = 0.70710678f, WaysX = 309.5f, WaysZ = 50f, LedgeX = -108f, LedgeZ = -58f;
     public const float WestShore = -14f, SouthShore = -238f, WestFrom = 1300f, SouthFrom = 1300f, Within = 1450f;
-    public const float CoveX = -112f, CoveZ = -95f, CoveLong = 53f, CoveWide = 46f, CoveLevel = 4f, BarHigh = 4.7f, BarX = -168f, GrooveDeep = 0.3f, ArmsTo = -188f, ArmWide = 30f, CoveRim = 14.4f, CoveRimRise = 0.3f;
+    public const float CoveX = -112f, CoveZ = -95f, CoveLong = 53f, CoveWide = 46f, CoveLevel = 4f, BarHigh = 4.7f, BarX = -168f, GrooveDeep = 0.3f, StreamSill = 4.06f, ArmsTo = -188f, ArmWide = 30f, CoveRim = 14.4f, CoveRimRise = 0.3f;
     public const float GateX = 409f, GateZ = -210f, GateRound = 17.5f;
     public static readonly Vector2 Hall = new(100f, -1480f);
 
@@ -61,6 +61,8 @@ public sealed class HillCape
         return (Mathf.Sqrt(x * x + z * z) - 1f) * CoveWide;
     }
 
+    public static float StreamAt(float x) => CoveZ + 23f + 3.4f * Mathf.Sin((x - BarX) * 0.11f) + 0.12f * (BarX - x);
+
     static float GateOff(Vector2 w)
     {
         float x = w.x - GateX, z = Mathf.Max(0f, w.y - GateZ);
@@ -75,6 +77,8 @@ public sealed class HillCape
         float land = Smaller(west, south, 150f), wide = Mathf.Abs(w.y - CoveZ), rough = 10f * hill.Grain(p, 52f, 93) + 4f * hill.Grain(p, 21f, 94);
         float thins = Eased(CoveX - 20f, ArmsTo, w.x), arm = ArmWide + CoveWide - 9f * thins - wide + (w.y > CoveZ ? 1f - 11f * thins : 3f + 16f * (1f - thins)) + rough;
         float arms = Smaller(w.x - ArmsTo + rough + (w.y > CoveZ ? -14f : 6f), arm, 22f);
+        float beside = Mathf.Abs(w.x - GateX), planed = Eased(GateRound - 1f, GateRound + 9f, beside) * Eased(230f, 90f, beside) * Eased(120f, 60f, Mathf.Abs(south));
+        land -= planed * Mathf.Max(0f, 9f + 13f * hill.Grain(p, 44f, 101) + 6f * hill.Grain(p, 15f, 102));
         return Mathf.Max(land, arms);
     }
 
@@ -85,7 +89,7 @@ public sealed class HillCape
         land = Mathf.Min(land, WestFrom - w.x);
         land = Mathf.Min(land, SouthFrom - w.y);
         float t = Mathf.Clamp01(0.5f + 0.5f * (land - own) / 160f), both = Mathf.Lerp(own, land, t) + 160f * t * (1f - t) * Eased(-20f, 200f, Mathf.Max(own, land));
-        return Mathf.Min(both, GateOff(w));
+        return Mathf.Min(both, GateOff(w) - Mathf.Max(0f, 5f * hill.Grain(p, 26f, 99) + 3f * hill.Grain(p, 9f, 100)) * Eased(GateZ - 2f, GateZ - 14f, w.y));
     }
 
     public float Cliffs(Vector2 p, float share)
@@ -103,7 +107,7 @@ public sealed class HillCape
         Shores(p, w, hill, out float west, out float south);
         west = Mathf.Max(0f, west);
         south = Mathf.Max(0f, south);
-        float fromWest = 13f + 0.125f * west + 0.00073f * west * west, fromSouth = 30f + 0.69f * south;
+        float fromWest = 13f + 0.125f * west + 0.00073f * west * west, fromSouth = 30f + 0.69f * south + (13f * hill.Grain(p, 62f, 103) + 6f * hill.Grain(p, 21f, 104)) * Eased(GateRound, GateRound + 22f, Mathf.Abs(w.x - GateX)) * Eased(200f, 60f, south);
         float high = Smaller(fromWest, fromSouth, 34f) + 4f * hill.Grain(p, 70f, 95) * Eased(20f, 90f, inland);
         if (w.x < 60f) high = Mathf.Lerp(high, Rim(p, w, hill), Eased(ArmWide + 26f, 6f, CoveOff(w)) * Eased(60f, -20f, w.x));
         high = Smaller(high, 270f + 0.12f * (p.y - Hall.y), 90f);
@@ -112,7 +116,7 @@ public sealed class HillCape
         return Mathf.Lerp(own, high * fade, t) + 40f * t * (1f - t) * fade;
     }
 
-    static float Rim(Vector2 p, Vector2 w, SleepingHill hill) => CoveRim + CoveRimRise * Mathf.Max(0f, w.x - CoveX) + 2f * hill.Grain(p, 40f, 96) - 4f * Eased(-120f, ArmsTo, w.x);
+    static float Rim(Vector2 p, Vector2 w, SleepingHill hill) => CoveRim + CoveRimRise * Mathf.Max(0f, w.x - CoveX) + 2f * hill.Grain(p, 40f, 96) - (w.y > CoveZ ? 4f : 13f) * Eased(-114f, ArmsTo + 4f, w.x) + 2.6f * hill.Grain(p, 17f, 98);
 
     public float RimMost(Vector2 p, SleepingHill hill)
     {
@@ -140,7 +144,9 @@ public sealed class HillCape
         float cove = CoveOff(w);
         if (cove < 6f && w.x > ArmsTo - 60f)
         {
-            float bar = BarHigh * Mathf.Exp(-(w.x - BarX) * (w.x - BarX) / 90f), floor = w.x < BarX ? Mathf.Max(BarHigh + (w.x - BarX) * 0.115f, SleepingHill.SeaBed) : Mathf.Max(bar, Mathf.Lerp(BarHigh, CoveLevel - 6.4f, Eased(BarX, BarX + 26f, w.x)));
+            float aside = (w.y - CoveZ) / CoveWide, barAt = BarX - 15f * aside * aside * Eased(0.24f, 0.5f, Mathf.Abs(aside)), stream = Eased(3.4f, 1.1f, Mathf.Abs(w.y - StreamAt(w.x)));
+            float bar = BarHigh * Mathf.Exp(-(w.x - barAt) * (w.x - barAt) / 90f), floor = w.x < barAt ? Mathf.Max(BarHigh + (w.x - barAt) * 0.115f, SleepingHill.SeaBed) : Mathf.Max(bar, Mathf.Lerp(BarHigh, CoveLevel - 6.4f, Eased(barAt, barAt + 26f, w.x)));
+            if (stream > 0f && w.x < barAt + 14f && floor > 0f) floor = Mathf.Lerp(floor, Mathf.Max(0f, Mathf.Min(floor - 0.12f, floor * (StreamSill / BarHigh))), stream);
             float worn = GrooveDeep * Mathf.Exp(-(w.y - CoveZ - 3f) * (w.y - CoveZ - 3f) / 1.6f) * Eased(BarX - 44f, BarX - 36f, w.x) * Eased(BarX + 14f, BarX + 6f, w.x);
             h = Mathf.Lerp(floor - worn, Mathf.Max(h, floor), Eased(-1.5f, 4f, cove));
         }

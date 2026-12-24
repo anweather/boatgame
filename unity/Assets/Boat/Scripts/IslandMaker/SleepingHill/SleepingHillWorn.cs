@@ -66,6 +66,7 @@ public sealed partial class SleepingHill
             float inland = Inland(p), u = inland / halfWide, wide = great ? Mathf.Lerp(62f, 88f, c) : Mathf.Lerp(20f, 54f, c * c);
             if (u < (great ? 0.56f : 0.52f)) continue;
             if (LakeOff(p) < wide * 1.7f + LakeRim * 2f || cape != null && cape.Keeps(p, wide * 1.5f)) continue;
+            if (Falls(p) || Falls(p + Turned(new Vector2(wide * 2f, 0f))) || Falls(p - Turned(new Vector2(wide * 2f, 0f))) || Falls(p + Turned(new Vector2(0f, wide * 2f))) || Falls(p - Turned(new Vector2(0f, wide * 2f)))) continue;
             float clear = great ? 620f : 0f;
             if (sinks.Exists(s => (s.at - p).magnitude < Mathf.Max(clear, (s.reach + wide) * 1.35f))) continue;
             float deep = Mathf.Max(wide * Mathf.Lerp(0.34f, 0.5f, Seeded.Unit(seed, 4072, k)), Whole(p, out _) - Rim(p, wide * 1.45f) + 5f + 0.08f * wide);
@@ -73,6 +74,8 @@ public sealed partial class SleepingHill
             sinks.Add(new HillSink(p, wide, deep, great));
         }
     }
+
+    bool Falls(Vector2 p) => Lies(Straight(p), p) < 0.998f;
 
     void Valleys()
     {
