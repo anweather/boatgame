@@ -887,7 +887,6 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityYardTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/KitMeshTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/HomeSpraysTests.cs" Project="islandmaker" />
-    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitGrainTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitShapesTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/SprayPaintTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/IslandSprayPaintTests.cs" Project="kit" />

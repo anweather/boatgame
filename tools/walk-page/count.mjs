@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { opened } from './look.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), key = process.argv[2], wide = process.argv.includes('--wide'), place = JSON.parse(readFileSync(join(here, 'places.json'), 'utf8')).places.find((p) => p.key === key);
-const own = place.eyes?.filter((e) => e.eye).map((e) => ({ ...e, own: true })), views = own?.length ? own : JSON.parse(readFileSync(join(here, '../..', place.views), 'utf8')).views.filter((v) => !v.in && v.eye && (v.key ?? key) === key && (!place.eyes || place.eyes.includes(v.name))).slice(0, 8), { page, said, close } = await opened(join(here, 'out'), key, { size: wide ? [1280, 720] : [390, 844], phone: !wide });
+const own = place.eyes?.filter((e) => e.eye).map((e) => ({ ...e, own: true })), views = own?.length ? own : JSON.parse(readFileSync(join(here, '../..', place.views), 'utf8')).views.filter((v) => !v.in && v.eye && (v.key ?? key) === key && (!place.eyes || place.eyes.includes(v.name))).slice(0, 8), { page, said, close } = await opened(process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : join(here, 'out'), key, { size: wide ? [1280, 720] : [390, 844], phone: !wide });
 const out = await page.evaluate(async (views) => {
   const w = window.walk, d = w.drawn, town = d.town, gl = d.gl, list = [], parts = ['stood', 'roomed', 'grounded', 'grassed'];
   w.state.walking = false;

@@ -27,7 +27,7 @@ public static class Program
         string folder = args[0];
         int seed = int.Parse(args[1]), key = int.Parse(args[2]);
         Directory.CreateDirectory(folder);
-        IslandPlantsSwitch.On = true;
+        IslandPlantsSwitch.On = CutLeaves.On = true;
 #if GORGE
         bool worn_ = args.Contains("gorge");
         if (worn_)
@@ -176,7 +176,7 @@ public static class Program
 
         int faces = 0;
         using (var w = new BinaryWriter(File.Create(Path.Combine(folder, "rocks.bin"))))
-            foreach (var cut in island.Of<RocksStep.Made>().cut ?? new List<RocksStep.Cut>())
+            foreach (var cut in island.Of<RocksStep.Made>().cut?.ConvertAll(c => c.levels[0]) ?? new List<RocksStep.Level>())
                 for (int k = 0; k + 2 < cut.tris.Length; k += 3)
                 {
                     Vector3 n = Vector3.zero;
@@ -194,6 +194,10 @@ public static class Program
                     foreach (float v in new[] { n.x, n.y, n.z, tint.r, tint.g, tint.b }) w.Write(v);
                     faces++;
                 }
+        var grown = island.Of<IslandPlantsStep.Made>();
+        var sheet = IslandLeaves.Of(biome);
+        grown.laid = IslandPlantStand.Lay(IslandPlantsStep.Whole(island), default, sheet);
+        Stands.Sheet = sheet;
         var stands = Stands.Today(island);
         if (later != null)
             foreach (var s in stands.Where(s => s.levels[0].shape.verts.Max(v => v.y) < 2.2f)) s.places.RemoveAll(m => later.Any(q => (q - new Vector2(m.m03, m.m23)).sqrMagnitude < 9f) && OffTrail(new Vector2(m.m03, m.m23)) < 0.8f);

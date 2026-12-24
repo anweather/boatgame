@@ -25,6 +25,17 @@ public static class Program
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         string folder = args[0];
         Directory.CreateDirectory(folder);
+        if (args.Length > 1 && args[1] == "sheets")
+        {
+            foreach (string name in args.Skip(2))
+            {
+                bool own = !int.TryParse(name, out int numbered);
+                var pixels = own ? IslandSprayPaint.Sheet(Enum.Parse<LeafSheet>(name))[0] : SprayPaint.Sheet(numbered)[0];
+                File.WriteAllBytes(Path.Combine(folder, name + ".rgba"), pixels.SelectMany(c => new[] { c.gamma.r, c.gamma.g, c.gamma.b, c.a }).Select(v => (byte)Mathf.RoundToInt(Mathf.Clamp01(v) * 255f)).ToArray());
+            }
+            return 0;
+        }
+        CutLeaves.On = HomeFall.On = true;
         HomePlanted.RoostsOf = Colony.RoostsOf;
         IslandWorld.Current.PlantHome(true);
         HomeVillageLaid.Made = true;
@@ -57,6 +68,13 @@ public static class Program
             return Mathf.Sqrt(best);
         }
         float N(Vector2 p, float wide, int salt) => PlantFields.At(1, salt, p, wide);
+        var bed = island.Of<WaterfallStep.Made>().home.along.Select(v => new Vector2(v.x, v.z)).ToArray();
+        float Dry(Vector2 p)
+        {
+            float best = 1e9f;
+            foreach (var b in bed) best = Mathf.Min(best, (b - p).sqrMagnitude);
+            return best > 100f ? 1f : S(3.5f, 5.2f, Mathf.Sqrt(best) + 0.9f * N(p, 1.4f, 39) - 0.45f);
+        }
         (Color colour, float grass) At(Vector2 p, bool far)
         {
             float h = High(p), slope = new Vector2(High(p + Vector2.right * 1.5f) - High(p - Vector2.right * 1.5f), High(p + Vector2.up * 1.5f) - High(p - Vector2.up * 1.5f)).magnitude / 3f, upright = Mathf.Min(1f, 1f / Mathf.Sqrt(1f + slope * slope) + 0.17f * S(6f, 40f, h));
@@ -75,7 +93,7 @@ public static class Program
             float trod = Mathf.Max(S(1.05f, 0.7f, Off(hill, p) + (N(p, 1.2f, 36) - 0.5f) * 0.5f), S(0.72f, 0.42f, Off(onward, p) + (N(p, 1.3f, 37) - 0.5f) * 0.55f)), pad = S(HillPath.Pad * 0.55f, HillPath.Pad * 0.3f, (p - home.walk.top).magnitude + (near - 0.5f) * 2f);
             c = Color.Lerp(c, worn * Mathf.Lerp(0.8f, 1.08f, rough), Mathf.Max(trod, pad * 0.8f) * 0.94f);
             if (h < 0.55f) c *= Mathf.Lerp(0.72f, 1f, S(0.05f, 0.55f, h));
-            return (c, green * (1f - bare) * (1f - trod) * (1f - pad) * (1f - 0.75f * under) * Mathf.Lerp(0.45f, 1f, far ? 0.5f : N(p, 7f, 38)));
+            return (c, (far ? 1f : Dry(p)) * green * (1f - bare) * (1f - trod) * (1f - pad) * (1f - 0.75f * under) * Mathf.Lerp(0.45f, 1f, far ? 0.5f : N(p, 7f, 38)));
         }
         void Coloured(string name, float x0, float z0, int wide, int deep, float step)
         {
@@ -95,13 +113,17 @@ public static class Program
         int fw = Mathf.RoundToInt((box[2] - box[0]) / Fine) + 1, fd = Mathf.RoundToInt((box[3] - box[1]) / Fine) + 1, ww = Mathf.RoundToInt(Size / Wide) + 1;
         Coloured("fine.bin", box[0], box[1], fw, fd, Fine);
         Coloured("wide.bin", 0f, 0f, ww, ww, Wide);
-        int faces = 0;
+        var said = args.Skip(2).Where(a => a.Contains('=')).ToDictionary(a => a.Split('=')[0], a => a.Split('=')[1].Split(',').Select(float.Parse).ToArray());
+        float[] reach = said.TryGetValue("reach", out var reaches) ? reaches : new[] { 55f, 110f, 900f };
+        var round = said.TryGetValue("round", out var rounds) ? rounds : null;
+        float AwayFrom(Vector2 p) => round == null ? Mathf.Min(Off(hill, p), Off(onward, p)) : Enumerable.Range(0, round.Length / 2).Min(k => (p + middle - new Vector2(round[2 * k], round[2 * k + 1])).magnitude);
+                int faces = 0;
         using (var w = new BinaryWriter(File.Create(Path.Combine(folder, "rocks.bin"))))
-            foreach (var cut in island.Of<RocksStep.Made>().cut ?? new List<RocksStep.Cut>())
+            foreach (var cut in island.Of<RocksStep.Made>().cut?.ConvertAll(c => c.levels[0]) ?? new List<RocksStep.Level>())
                 for (int k = 0; k + 2 < cut.tris.Length; k += 3)
                 {
                     var at = Enumerable.Range(0, 3).Select(c => cut.verts[cut.tris[k + c]] + corner).ToArray();
-                    if (Mathf.Min(Off(hill, new Vector2(at[0].x, at[0].z) - middle), Off(onward, new Vector2(at[0].x, at[0].z) - middle)) > 210f) continue;
+                    if (AwayFrom(new Vector2(at[0].x, at[0].z) - middle) > 210f) continue;
                     foreach (var p in at) foreach (float v in new[] { p.x, p.y, p.z }) w.Write(v);
                     var n = cut.normals[cut.tris[k]];
                     float crust = Mathf.Clamp01(cut.lichens[cut.tris[k]].x) * 0.5f, tone = 0.8f + 0.35f * N(new Vector2(at[0].x, at[0].z), 1.7f, 41);
@@ -109,18 +131,24 @@ public static class Program
                     foreach (float v in new[] { n.x, n.y, n.z, tint.r, tint.g, tint.b }) w.Write(v);
                     faces++;
                 }
+        var grown = island.Of<IslandPlantsStep.Made>();
+        grown.laid = IslandPlantStand.Lay(IslandPlantsStep.Whole(island));
         var stands = Stands.Today(island);
+        var fell = island.Of<WaterfallStep.Made>().home;
+        Fell.Write(folder, fell, corner);
         foreach (var s in stands)
         {
             float tall = s.levels[0].shape.verts.Max(v => v.y);
             s.places.RemoveAll(m =>
             {
                 var p = new Vector2(m.m03, m.m23);
-                float off = Mathf.Min(Off(hill, p), Off(onward, p)), high = tall * new Vector3(m.m01, m.m11, m.m21).magnitude;
-                return off > (high < 1f ? 55f : high < 3f ? 110f : 900f);
+                float off = AwayFrom(p), high = tall * new Vector3(m.m01, m.m11, m.m21).magnitude;
+                return off > (high < 1f ? reach[0] : high < 3f ? reach[1] : reach[2]);
             });
         }
         stands.RemoveAll(s => s.places.Count == 0);
+        if (args.Contains("village")) Fell.Village(stands, plan);
+        if (args.Contains("ferns")) Fell.Green(stands, fell);
         Flora.Write(folder, stands, corner, Size);
         float[] P(Vector2 p) => new[] { R(p.x + middle.x), R(High(p)), R(p.y + middle.y) };
         var stream = plan.Grown.streams.OrderBy(s => s.at.Min(p => (p - plan.centre - onward[^1]).magnitude)).First();
@@ -131,7 +159,7 @@ public static class Program
             biome = "home", seed = 1, key = 0, side, step = Step, size = Size, fine = new { x = box[0], z = box[1], wide = fw, deep = fd, step = Fine }, whole = new { wide = ww, step = Wide }, weather = new[] { 0.92f, -0.4f },
             view = P(home.walk.top), seat = P(home.walk.seat), tall = P(home.gardens.tree.Value), oldTree = P(home.oldTree.Value), trail = new[] { hill.Select(P).ToArray(), onward.Select(P).ToArray() }, landings = Array.Empty<float[]>(), sites = Array.Empty<float[]>(), shore = Array.Empty<float[]>(),
             stream = stream.at.Select(p => P(p - plan.centre)).ToArray(), beds = home.gardens.beds.Select(b => P(b.middle)).ToArray(),
-            fall = sheet == null || sheet.Count == 0 ? null : new { lip = sheet.OrderByDescending(v => v.y).Take(4).Aggregate(Vector3.zero, (a, v) => a + v * 0.25f) is var lip ? new[] { R(lip.x), R(lip.y), R(lip.z) } : null, foot = sheet.OrderBy(v => v.y).Take(4).Aggregate(Vector3.zero, (a, v) => a + v * 0.25f) is var foot ? new[] { R(foot.x), R(foot.y), R(foot.z) } : null },
+            fall = sheet == null || sheet.Count == 0 || fell != null ? null : new { lip = sheet.OrderByDescending(v => v.y).Take(4).Aggregate(Vector3.zero, (a, v) => a + v * 0.25f) is var lip ? new[] { R(lip.x), R(lip.y), R(lip.z) } : null, foot = sheet.OrderBy(v => v.y).Take(4).Aggregate(Vector3.zero, (a, v) => a + v * 0.25f) is var foot ? new[] { R(foot.x), R(foot.y), R(foot.z) } : null },
         }));
         foreach (var s in stands.OrderByDescending(s => s.places.Count)) Console.WriteLine($"hill: {s.name}: {s.places.Count}; triangles {string.Join(", ", s.levels.Select(l => $"{l.shape.Tris} to {l.to:0}"))}");
         Console.WriteLine($"hill: the box {fw} x {fd}, {faces} faces of rock");

@@ -1,9 +1,13 @@
-// The few things every WebGL2 page needs: programs with their uniforms by name, buffers, textures, and the matrices of an eye and of a sun.
+// The few things every WebGL2 page needs: programs (none asks the power or root of anything under zero, nor the way of nothing: what is not a number is a black shape on a real card), their uniforms by name, buffers, textures, and the matrices of an eye and of a sun.
+const kinds = ['float', 'vec2', 'vec3'], surely = `${kinds.map((k) => `${k} powed(${k} a, ${k} b) { return pow(max(a, ${k}(0.0)), b); }\n${k} rooted(${k} a) { return sqrt(max(a, ${k}(0.0))); }`).join('\n')}
+${['vec2', 'vec3', 'vec4'].map((k) => `${k} straight(${k} a) { return a * inversesqrt(max(dot(a, a), 1e-30)); }`).join('\n')}
+`, held = (text) => `${surely}${text.replace(/\bpow\(/g, 'powed(').replace(/\bsqrt\(/g, 'rooted(').replace(/\bnormalize\(/g, 'straight(')}`;
+
 export function program(gl, { vert, frag }) {
   const p = gl.createProgram();
   for (const [kind, text] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]]) {
     const s = gl.createShader(kind);
-    gl.shaderSource(s, `#version 300 es\nprecision highp float;\nprecision highp int;\n${text}`);
+    gl.shaderSource(s, `#version 300 es\nprecision highp float;\nprecision highp int;\n${held(text)}`);
     gl.compileShader(s);
     gl.attachShader(p, s);
     p.shaders = [...(p.shaders ?? []), s];

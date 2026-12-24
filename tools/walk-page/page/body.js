@@ -17,12 +17,13 @@ export class Solid {
   }
 
   gathers() {
-    this.wide = [...this.town.cells.filter((c) => !c.hour), ...(this.town.flora?.cells ?? []), ...(this.town.gorge?.cells ?? [])];
+    this.wide = [...this.town.cells.filter((c) => !c.hour), ...(this.town.flora?.cells ?? []), ...(this.town.gorge?.cells ?? []), ...(this.town.fell?.cells ?? [])];
   }
 
   put(cell, laid) {
     if (cell.solid) return;
     if (cell.rock) return this.binned(cell, this.town.gorge.triangles(cell));
+    if (cell.fell) return this.binned(cell, cell.fell);
     if (cell.flora) return this.binned(cell, this.town.flora.triangles(cell));
     const at = [];
     for (const l of laid) {

@@ -1,6 +1,7 @@
 // A town as it was sent, read back: fetches its files, opens the gzip, and gives its facts and its shapes; then lays the shapes that stand in one square of the town into corners ready to be drawn, with their normals worked out here (soft over a curved skin, hard at an edge) and each corner's place on its painting, sent or laid by the metre. No drawing here: the page and its tests both use it.
 import { Plants } from './flora.js';
 import { GorgeKept } from './gorge.js';
+import { FellKept } from './homefall.js';
 
 const Curved = 1, Indoors = 2, Painted = 4, Rails = 3;
 const Band = 50, Large = 17, Small = 2.6, Bulges = 0.75, Bends = 0.985;
@@ -52,6 +53,7 @@ export class Town {
     this.wide = this.widened();
     this.flora = this.facts.flora ? new Plants(this) : null;
     this.gorge = this.facts.gorge ? new GorgeKept(this) : null;
+    this.fell = this.facts.fell ? new FellKept(this) : null;
   }
 
   section(name) {

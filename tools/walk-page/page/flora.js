@@ -1,5 +1,6 @@
 // What grows, lies and stands on an island, by the ten thousand: each kind's shape is sent once at three levels with a colour a corner, each plant is where its foot is, its turn and its size, and the graphics card lays them. Which plants are drawn, and how fine, is picked anew when the eye has moved or turned: near ones whole, far ones plain, and of the small ones far off only some, larger, so that a hillside of flowers stays a hillside of flowers. What is hard to walk through is handed to the body as triangles, a square at a time.
 import { linked, program, told, within } from './gl.js';
+import { Leafage, Leaves } from './leaves.js';
 import * as shaders from './shaders.js';
 
 const Square = 16, Hard = /^(GiantCap|Puffball|ShelfStump|WhaleRibs|Backbone|JawGate|Seat|Hearth|WindWall|Cairn|CinderStones|SulphurVent|BankLedge|DeadThorn|BrushTree|StormLeft|WarmPools|Driftwood|Palm|Oak|Birch|RedPine|GreyStones|Sarsen|FallenPalm|RottenPalm|Forest|HillTree|Candlenut|Bamboo|Ironwood|ButtressTree|Pandanus|TreeFern|TreeHeliotrope|TropicalAlmond|BeachMahogany|Breadfruit|TallTree|MossLog|Worn|Peg|Pole)/, Lies = /^(Driftwood|StormLeft|FallenPalm|RottenPalm)/, Alike = /^(BoneCrust|Fireweed|CinderStones|BrushTree|DeadThorn|StepLog|Cairn|Bracken|GlowMoss|BankMoss|BankLedge|WetStreak|LaidBranch|ShelfStump|Marram|SeaKale|AirKelp|KelpHeap|Backbone|WoodFern|HillTree|Candlenut|Bamboo|ButtressTree|Taro|Ironwood|SwordGrass|Naupaka|TreeFern|Pandanus|Ginger|Palm|SpiderLily|RowWater|HillBush|Orchid|Husks|TreeHeliotrope|TropicalAlmond|BeachMahogany|MossLog|Croton|FallenFruit) /, Round = 24;
@@ -36,17 +37,18 @@ export class Plants {
     for (let i = 0; i < t; i++) this.tris[i] = s[from + i] | (s[from + t + i] << 8);
     this.places = new Float32Array(m * 9);
     const wide = (k, i) => p[k * m + i] | (p[(k + 3) * m + i] << 8), small = (k, i) => ((p[k * m + i] << 24) >> 24) / 127;
+    this.leafage = f.leafFaces ? new Leafage(town) : null;
     let corner = 0, face = 0;
     for (const k of f.kinds) {
       const kind = { ...k, cells: [], glow: null, levels: k.levels.map((l) => {
-        const own = { ...l, corner, face };
+        const own = { ...l, corner, face, whole: l.tris + (l.leaf?.tris ?? 0) };
         corner += l.corners;
         face += l.tris;
         return own;
       }) };
       let reach = 0;
       for (let i = 0, o = kind.levels[0].corner * 16; i < kind.levels[0].corners; i++, o += 16) for (let c = 0; c < 3; c++) reach = Math.max(reach, Math.abs((this.corners[o + c * 2] | (this.corners[o + c * 2 + 1] << 8)) - 32768) * k.step);
-      kind.reach = reach;
+      kind.reach = Math.max(reach, kind.levels[0].leaf ? this.leafReach(kind) : 0);
       const by = new Map();
       for (let i = k.first; i < k.first + k.count; i++) {
         const o = i * 9, q = [small(6, i), small(7, i), small(8, i)];
@@ -83,6 +85,13 @@ export class Plants {
       }
     });
     return [...by.values()];
+  }
+
+  leafReach(kind) {
+    const { corner, corners } = kind.levels[0].leaf, c = this.leafage.corners;
+    let reach = 0;
+    for (let o = corner * 24; o < (corner + corners) * 24; o += 24) for (let a = 0; a < 3; a++) reach = Math.max(reach, Math.abs((c[o + a * 2] | (c[o + a * 2 + 1] << 8)) - 32768) * kind.step);
+    return reach;
   }
 
   corner(k, level, v) {
@@ -140,7 +149,7 @@ export class Plants {
     fewer([...by], can.floraDraws ?? 1e9);
     const out = [...by].flatMap(([k, lists]) => lists.flatMap((list, l) => (list.length ? [{ k, level: k.levels[l], list }] : [])));
     for (const { level, list } of out) {
-      triangles += (level.tris * list.length) / 2;
+      triangles += (level.whole * list.length) / 2;
       many += list.length / 2;
     }
     return { out, triangles, many };
@@ -158,15 +167,17 @@ export class Flora {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, p.tris, gl.STATIC_DRAW);
     for (const name of ['seen', 'near', 'far']) this.sets[name] = { buffer: gl.createBuffer(), room: 0, drawn: [], vao: gl.createVertexArray() };
     this.bytes = p.corners.length + p.tris.byteLength;
+    this.leaves = p.leafage ? new Leaves(gl, p.leafage, this.buffers, can.floraFew) : null;
   }
 
   gone() {
+    this.leaves?.gone();
     for (const b of [...this.buffers, ...Object.values(this.sets).map((s) => s.buffer)]) this.gl.deleteBuffer(b);
     for (const s of Object.values(this.sets)) this.gl.deleteVertexArray(s.vao);
   }
 
   held() {
-    return this.bytes + Object.values(this.sets).reduce((n, s) => n + s.room * 4, 0);
+    return this.bytes + (this.leaves?.bytes ?? 0) + Object.values(this.sets).reduce((n, s) => n + s.room * 4, 0);
   }
 
   put(name, picked) {
@@ -207,7 +218,7 @@ export class Flora {
     gl.bindVertexArray(set.vao);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.buffers[1]);
     for (const d of set.drawn) {
-      if (!wanted(d)) continue;
+      if (!d.level.tris || !wanted(d)) continue;
       gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[0]);
       const o = d.level.corner * 16;
       [0, 1, 2].forEach((i) => gl.enableVertexAttribArray(i));
@@ -233,20 +244,24 @@ export class Flora {
 
   draw(all, counted) {
     this.call(this.s, 'seen', all, counted);
+    this.leaves?.call('seen', this.sets.seen, 'seen', all, counted);
   }
 
   mirrored(all, counted) {
     let left = this.can.floraFew ? 24e3 : 6e4, draws = this.can.floraFew ? 2 : 99;
-    this.call(this.s, 'seen', all, counted, (d) => d.k.reach * d.k.most > 3 && d.level !== d.k.levels[0] && (left -= d.level.tris * d.count) > 0 && draws-- > 0);
+    const chosen = new Set(this.sets.seen.drawn.filter((d) => d.k.reach * d.k.most > 3 && (d.level !== d.k.levels[0] || d.k.levels.length === 1) && (left -= d.level.whole * d.count) > 0 && draws-- > 0));
+    this.call(this.s, 'seen', all, counted, (d) => chosen.has(d));
+    this.leaves?.call('seen', this.sets.seen, 'seen', all, counted, (d) => chosen.has(d));
   }
 
-  casts(which, seen, middle, half) {
+  casts(which, seen, middle, half, sunWay) {
     const { drawn } = this.sets[which], near = which === 'near', can = { floraFew: true, flora: near ? 0.6 : 0, floraTo: near ? half * 1.6 : 1e4, floraAll: 1e9 }, counted = { triangles: 0, draws: 0 };
     drawn.length = 0;
     const picked = this.plants.picked(middle, seen, near ? can : { ...can, flora: 1 }, 1, (k) => k.shadow && (near || k.reach * k.most > 2.5));
     if (!near) for (const o of picked.out) o.level = o.k.levels.at(-1);
     this.put(which, picked);
     this.call(this.shade, which, { seen, clock: 0 }, counted);
+    this.leaves?.call('shade', this.sets[which], which, { seen, clock: 0, sunWay }, counted);
     return counted;
   }
 }

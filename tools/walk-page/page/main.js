@@ -119,6 +119,7 @@ async function enter(place, from = null, skips = false) {
     body.home = null;
     body.set(sx, sy, sz);
     folk = life = null;
+    drawn.leavedFrom(place.key).catch((e) => console.error(e));
     drawn.paintedFrom(place.key).catch((e) => console.error(e));
     const here = { key: place.key, place, town, drawn, solid, body };
     if (Crossing[place.key] && (voyage || place.key === 'the-cay' || place.key === setsOut)) await sails(here, told, skips);
@@ -404,7 +405,8 @@ function moved(dt) {
     return;
   }
   if (voyage?.moves(dt, vx * DeckWalk, vz * DeckWalk, jumped, body, state.high)) return;
-  const { gorge } = drawn.town;
+  const { gorge, fell } = drawn.town;
+  if (fell) body.water = fell.water(body.at[0], body.at[1], body.at[2]) ?? drawn.town.facts.water;
   if (gorge) body.water = gorge.water(body.at[0], body.at[2]) ?? drawn.town.facts.water;
   if (gorge?.walks(dt, vx * (runs ? DeckRun : DeckWalk), vz * (runs ? DeckRun : DeckWalk), jumped, body)) {
     state.air = body.stands ? 0 : state.air + dt;

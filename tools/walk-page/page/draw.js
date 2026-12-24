@@ -5,6 +5,7 @@ import { Brook, carved, Flying, Heave, HeaveWide, looksUp } from './alive.js';
 import { nighted, tints, turns } from './nights.js';
 import { Fall, Surf, Vista } from './afar.js';
 import { Flora } from './flora.js';
+import { HomeFall } from './homefall.js';
 import { Gorge } from './gorge.js';
 import { Heat } from './heat.js';
 import { Motes } from './motes.js';
@@ -18,7 +19,7 @@ import { kindledIn } from './evening.js';
 import { Stride } from './town.js';
 
 const PhoneMost = [245e3, 92], PaintsIn = 0.7;
-const NearHalf = 34, FolkHalf = 20;
+const NearHalf = 34, FolkHalf = 20, FloorTo = 42;
 const away = (cell, eye) => Math.hypot(...[0, 1, 2].map((c) => Math.max(cell.lo[c] - eye[c], 0, eye[c] - cell.hi[c])));
 
 function dimmed(h, by) {
@@ -107,6 +108,7 @@ export class Drawn {
     this.ropes ??= new Ropes(gl);
     this.flora = town.flora ? new Flora(gl, town, this.can) : null;
     this.gorge = town.gorge ? new Gorge(gl, town, this.small) : null;
+    this.fell = town.fell ? new HomeFall(gl, town, this.small) : null;
     this.holed(town, kept);
     this.heat = f.heat ? new Heat(gl, f.heat) : null;
     this.snails = f.snails ? new Snails(gl, town, f.snails, this.small) : null;
@@ -137,6 +139,13 @@ export class Drawn {
     this.holes = { holes: kept(texture(gl, { wide, deep: wide, inside: gl.R8, format: gl.RED, type: gl.UNSIGNED_BYTE, data: gorge.hole.map((v) => v * 255), filter: gl.NEAREST })), holeAt: [x, z, step] };
   }
 
+  async leavedFrom(folder) {
+    const { flora } = this;
+    if (!flora?.leaves) return;
+    await flora.leaves.comes(folder);
+    if (this.flora === flora) this.sunWas = this.nearWas = null;
+  }
+
   async paintedFrom(folder) {
     const { town } = this;
     if (!town.facts.paint) return;
@@ -160,6 +169,8 @@ export class Drawn {
     for (const r of this.rooms ?? []) this.drop(r.made);
     for (const b of this.birds ?? []) this.drop(b.mesh);
     for (const m of [this.flying?.bird, this.flying?.many, this.flying?.lights, this.vista, this.surf, this.fall, this.heat, this.snails, this.motes, this.whale, this.terns]) this.drop(m);
+    this.fell?.gone();
+    this.fell = null;
     this.flora?.gone();
     this.flora = null;
     this.gorge?.gone();
@@ -562,7 +573,7 @@ export class Drawn {
         this.call(w.made[2]);
       }
       if (this.flora) {
-        const own = this.flora.casts(map === near ? 'near' : 'far', map.seen, middle, half);
+        const own = this.flora.casts(map === near ? 'near' : 'far', map.seen, middle, half, h.sun);
         this.counted.triangles += own.triangles;
         this.counted.draws += own.draws;
       }
@@ -681,6 +692,7 @@ export class Drawn {
     this.stood(all, cam.seen, eye, h, 0);
     this.gorge?.draw(all, eye, cam.seen, this.counted, this.tight);
     this.flora?.draw(all, this.counted);
+    this.fell?.draw(all, eye, this.counted);
     this.snails?.draw(all, eye, cam.seen, shared, Math.min(0.1, Math.max(0, clock - (this.clockWas ?? clock))), this.counted);
     this.clockWas = clock;
     this.whale?.draw(all, cam.seen, shared, this.counted);
@@ -719,6 +731,7 @@ export class Drawn {
     this.fall?.draw(all, this.counted);
     this.brook?.draw(all, cam.seen, this.counted);
     this.gorge?.runs(all, cam, this.counted);
+    this.fell?.runs(all, cam, eye, this.counted);
     this.heat?.draw(all, eye, cam.seen, [width, height], this.counted);
     this.whale?.blows(all, cam, this.counted);
     this.smoked(all, cam);
@@ -812,16 +825,29 @@ export class Drawn {
     }
   }
 
+  soon(name) {
+    const { gl, programs } = this, made = (programs[name] ??= program(gl, shaders[name]));
+    if (made.at) return made;
+    const more = gl.getExtension('KHR_parallel_shader_compile');
+    if (more && !gl.getProgramParameter(made, more.COMPLETION_STATUS_KHR)) return null;
+    return Object.assign((programs[name] = linked(gl, made)), { from: performance.now() / 1000 });
+  }
+
   grounded(all, seen, eye, rough) {
-    const gl = this.gl, s = this.gorge ? this.programs.holed : this.programs.ground, fine = this.grids[0];
-    gl.useProgram(s.p);
-    if (this.gorge) told(gl, s, this.holes);
-    let was = -1;
-    for (const p of this.patches) {
+    const gl = this.gl, plain = this.gorge ? this.programs.holed : this.programs.ground, close = rough || this.small ? null : this.soon(this.gorge ? 'flooredHoled' : 'flooredGround'), fine = this.grids[0];
+    let was = -1, s = null;
+    for (const p of close ? [...this.patches].sort((a, b) => (away(a, eye) < FloorTo) - (away(b, eye) < FloorTo)) : this.patches) {
       if (!within(seen, p.lo, p.hi)) continue;
       const g = this.grids[p.which], far = away(p, eye);
       if (rough > 2 && (far > (this.flora ? 90 : 200) || p.hi[1] < this.town.facts.water + 0.7)) continue;
-      if (was !== p.which) told(gl, s, { ...all, heights: g.heights, slopes: g.slopes, colours: g.colours, grid: g.grid, gridSize: g.gridSize, hole: p.which ? [fine.grid[0], fine.grid[1], fine.x1, fine.z1] : [0, 0, 0, 0] });
+      const on = close && far < FloorTo ? close : plain;
+      if (on !== s) {
+        s = on;
+        was = -1;
+        gl.useProgram(s.p);
+        if (this.gorge) told(gl, s, this.holes);
+      }
+      if (was !== p.which) told(gl, s, { ...all, floored: close ? Math.min(1, (all.clock - close.from) / PaintsIn) : 0, heights: g.heights, slopes: g.slopes, colours: g.colours, grid: g.grid, gridSize: g.gridSize, hole: p.which ? [fine.grid[0], fine.grid[1], fine.x1, fine.z1] : [0, 0, 0, 0] });
       was = p.which;
       const sheet = this.sheets[Math.min(3, Math.max(rough, this.small ? (p.which ? 2 : far < 6 ? 0 : far < 60 ? 1 : 2) : p.which ? 1 : far < 36 ? 0 : far < 90 ? 1 : 2) + (p.which && far > 200 ? 1 : 0))];
       told(gl, s, { patchAt: p.patchAt });

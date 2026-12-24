@@ -41,7 +41,7 @@ public static class Paint
 
     static void Put(Soup s, KitRecipe r, bool mirrored, KitMesh.Skin k, bool roomed = false)
     {
-        if (k.triangles.Count == 0) return;
+        if (k.triangles.Count == 0 || Program.Cut(k.look)) return;
         bool own = k.Painted && Painted(k.look), within = (roomed || k.look.EndsWith(KitMesh.Indoors)) && !Program.GlowsOf.Any(g => k.look.StartsWith(g.look));
         IReadOnlyList<Vector3> v = k.vertices, n = k.normals;
         if (!within && !Program.GlowsOf.Any(g => k.look.StartsWith(g.look)))

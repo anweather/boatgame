@@ -1,4 +1,6 @@
 // What the graphics card is told, by hand: the one air of the page (sky, haze and the tone at the end, the kit bench's own sums from tools/kit-bench), the light on the town, its ground, its grass, its rooms, its water and the soft halos round its lamps.
+import { floor } from './floorshaders.js';
+
 const heaved = `
 uniform highp sampler2D heaveMap;
 uniform vec4 heaveAt, heave, keelLean;
@@ -63,7 +65,7 @@ vec3 starsOf(vec3 way, float wide) {
     sum += tint * bright * shown * smoothstep(size * (0.7 + 0.7 * bright), size * 0.15, d) * (0.88 + 0.12 * sin(clock * (2.0 + 3.0 * own) + order * 30.0));
   }
   vec3 band = normalize(vec3(0.35, 0.42, -0.84));
-  float river = exp(-pow(dot(way, band) * 4.2, 2.0)) * (0.35 + 0.65 * fbm(way.xz * 5.0 + way.y * 3.0));
+  float over_ = dot(way, band) * 4.2, river = exp(-over_ * over_) * (0.35 + 0.65 * fbm(way.xz * 5.0 + way.y * 3.0));
   return (sum + vec3(0.02, 0.024, 0.036) * river * stars * stars) * clear;
 }
 vec4 sunDisc(vec3 way) {
@@ -98,7 +100,7 @@ vec3 hazed(vec3 c, vec3 at) {
   return mix(c, airOf(normalize(vec3(to.x, abs(to.y) * 0.25 + 0.001, to.z))), far);
 }
 vec4 toned(vec3 c) {
-  c = max(c, 0.0);
+  c = dot(c, c) < 1e9 ? max(c, 0.0) : low;
   float m = max(c.r, max(c.g, c.b)), k = 0.75, held = m <= k ? m : k + (1.0 - k) * (1.0 - exp(-(m - k) / (1.0 - k)));
   vec3 kept = m > 1e-5 ? c * (held / m) : c;
   kept = mix(kept, vec3(held), m <= 1.0 ? 0.0 : 1.0 - exp(-(m - 1.0) / 0.6));
@@ -383,19 +385,40 @@ void main() {
     grain *= 1.0 + bare * (0.2 * (speck - 0.5) * clamp(1.0 - far / 5.0, 0.0, 1.0) + 0.1 * (ripple - 0.5)) - bare * 0.35 * smoothstep(0.93, 0.98, noise(at.xz / 0.05 + 40.0));
     n = normalize(n + bare * clamp(sunWay.y * 5.0, 0.12, 1.0) * vec3((ripple - beside) * 0.07 + (fine - 0.5) * 0.08, 0.0, (ripple - beside) * 0.12 + (mid - 0.5) * 0.08));
   }
-  own.rgb *= grain;
-  own.rgb = pow(max(own.rgb, 0.0), vec3(2.2));
+  float glossy = 0.0;
+#ifdef FLOORED
+  vec3 lies_ = pow(max(own.rgb, 0.0), vec3(2.2)), way_ = n;
+  float sandy = smoothstep(0.24, 0.36, dot(lies_, vec3(0.3, 0.59, 0.11))) * (1.0 - own.a);
+  own.rgb = pow(max(own.rgb * mix(grain, 1.0 + 0.14 * (wide - 0.5), floored * (1.0 - sandy) * FloorNear(far)), 0.0), vec3(2.2));
+  if (floored > 0.0 && far < FloorTo && sandy < 0.99) {
+    glossy = FloorTown(at.xz, clamp(own.a * 1.6, 0.0, 1.0), way_.y, far, max(length(dFdx(at)), length(dFdy(at))) * 0.7, lies_, way_) * (1.0 - sandy);
+    own.rgb = mix(own.rgb, lies_, (1.0 - sandy) * floored);
+    n = normalize(mix(n, way_, (1.0 - sandy) * floored));
+  }
+#else
+  own.rgb = pow(max(own.rgb * grain, 0.0), vec3(2.2));
+#endif
   vec4 l = lampsAt(at, n);
   float wet = clamp((water + 0.3 - at.y) * 4.0, 0.0, 1.0);
-  vec3 c = surfaced(own.rgb * mix(1.0, 0.72, wet), mix(0.05, 0.5, wet), at, n, openSky(l.a, n), l.rgb * lamps, sunned(at, n));
+  vec3 c = surfaced(own.rgb * mix(1.0, 0.72, wet), max(mix(0.05, 0.5, wet), glossy), at, n, openSky(l.a, n), l.rgb * lamps, sunned(at, n));
   colour = toned(hazed(c, at));
 }`,
 };
+
+const floorOn = (frag) => frag.replace('in vec3 at;', () => `#define FLOORED
+#define saturate(x) clamp(x, 0.0, 1.0)
+uniform float floored;
+${floor}
+in vec3 at;`);
+
+export const flooredGround = { vert: ground.vert, frag: floorOn(ground.frag) };
 
 export const holedGround = {
   vert: ground.vert,
   frag: ground.frag.replace('void main() {', 'uniform highp sampler2D holes;\nuniform vec3 holeAt;\nvoid main() {\n  if (texelFetch(holes, ivec2(floor((at.xz - holeAt.xy) / holeAt.z)), 0).r > 0.5) discard;'),
 };
+
+export const flooredHoled = { vert: ground.vert, frag: floorOn(holedGround.frag) };
 
 export const grass = {
   vert: `${heights}${heaved}

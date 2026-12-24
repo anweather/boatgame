@@ -109,6 +109,7 @@ public sealed class Packed
         int many = places == null ? 3 : 5;
         var p = new int[at.Count, 5];
         for (int i = 0; places != null && i < at.Count; i++) (p[i, 3], p[i, 4]) = (Mathf.RoundToInt(places[i].x * Soup.PlaceStep), Mathf.RoundToInt(places[i].y * Soup.PlaceStep));
+        if (places != null) Nearest(order, p, at.Count);
         for (int i = 0; i < at.Count; i++)
             for (int c = 0; c < 3; c++) p[i, c] = Mathf.RoundToInt(at[i][c] / step);
         for (int t = 0; t < order.Count; t += 3)
@@ -132,6 +133,23 @@ public sealed class Packed
         }
         corners += at.Count;
         triangles += order.Count / 3;
+    }
+
+    static void Nearest(List<int> order, int[,] p, int many)
+    {
+        var root = Enumerable.Range(0, many).ToArray();
+        int Root(int i)
+        {
+            while (root[i] != i) i = root[i] = root[root[i]];
+            return i;
+        }
+        for (int t = 0; t < order.Count; t += 3) for (int k = 1; k < 3; k++) root[Root(order[t + k])] = Root(order[t]);
+        foreach (var piece in Enumerable.Range(0, many).GroupBy(Root))
+            for (int c = 3; c < 5; c++)
+            {
+                int column = c, by = Mathf.FloorToInt((piece.Min(i => p[i, column]) + piece.Max(i => p[i, column])) * 0.5f / Soup.PlaceStep) * (int)Soup.PlaceStep;
+                foreach (int i in piece) p[i, column] = Mathf.Clamp(p[i, column] - by, -32000, 32000);
+            }
     }
 
     static int Opposite(List<int> order, int t)

@@ -54,10 +54,12 @@ public static partial class Program
 
     static bool Glows(string name) => GlowsOf.Any(g => name.StartsWith(g.look));
 
+    public static bool Cut(string look) => Array.IndexOf(CityLooks.CutSheets, KitMesh.Outdoors(look)) >= 0;
+
     static Soup SoupOf(KitMesh m)
     {
         var s = new Soup();
-        foreach (var k in m.skins)
+        foreach (var k in m.skins.Where(k => !Cut(k.look)))
         {
             bool within = k.look.EndsWith(KitMesh.Indoors) && !Glows(k.look);
             s.Add(k.vertices, k.normals, k.triangles, Look(KitMesh.Outdoors(k.look)), within ? Soup.Indoors : (byte)0);
@@ -128,6 +130,7 @@ public static partial class Program
         }
         float Said(string name, float usual) => args.Where(a => a.StartsWith(name + "=")).Select(a => float.Parse(a.Substring(name.Length + 1), CultureInfo.InvariantCulture)).DefaultIfEmpty(usual).First();
         thin = Said("thin", 1f);
+        CutLeaves.On = Said("grows", 0f) > 0f;
         painted = Said("paint", 0f) > 0f;
         Paint.seen = Said("seen", 1f);
         Paint.nearer = Said("nearer", 1f);
@@ -215,7 +218,7 @@ public static partial class Program
         parts.RemoveAll(p => p.name == "birds on the air" || args.Contains("without=" + p.name));
         parts.AddRange(Rest(place.key, plan, ground));
         var middle = plan.buildings.Count == 0 ? Vector2.one * ground.Size * 0.5f : plan.buildings.Aggregate(Vector2.zero, (sum, b) => sum + b.at) / plan.buildings.Count;
-        parts.AddRange(Trees.Of(ground, middle, Said("wood", 260f)).Select(t => new Part { corner = t.foot, turn = Quaternion.Euler(0f, t.turn, 0f), size = t.size, name = "trees", levels = t.levels }));
+        if (!CutLeaves.On) parts.AddRange(Trees.Of(ground, middle, Said("wood", 260f)).Select(t => new Part { corner = t.foot, turn = Quaternion.Euler(0f, t.turn, 0f), size = t.size, name = "trees", levels = t.levels }));
         if (key == HomeVillageMade.Key) parts.Add(RaftAshore(ground));
         Vista seen = null, coarse = null;
         if (inside)
