@@ -13,8 +13,6 @@ public partial class Sailor
     Boat triedOn;
     Vector3 deckStep;
 
-    public SetFree SetsFree => setFree;
-
     void GetsFree(WayOfBeing way)
     {
         if (nobodySetBack) return;

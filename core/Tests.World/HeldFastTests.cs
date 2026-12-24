@@ -186,6 +186,8 @@ public class HeldFastTests
     {
         var free = WalkedTo(Pit);
         for (int k = 0; !free.Falls; k++) free.Step(new Tries { at = Pit, wished = Way(FourWays(k * Dt)) * (Pace * Dt), jumps = Twice(k * Dt), rests = true }, Anywhere, Dt, out _);
-        while (free.Falls) Assert.IsFalse(free.Step(new Tries { at = Pit, apart = true }, Anywhere, Dt, out _));
+        while (free.Falls) Assert.IsFalse(free.Step(new Tries { at = Pit, apart = true }, Anywhere, Dt, out _), "they climbed a ladder");
+        for (int k = 0; !free.Falls; k++) free.Step(new Tries { at = Pit, wished = Way(FourWays(k * Dt)) * (Pace * Dt), jumps = Twice(k * Dt), rests = true }, Anywhere, Dt, out _);
+        while (free.Falls) Assert.IsFalse(free.Step(new Tries { at = Pit + Vector3.right, rests = true }, Anywhere, Dt, out _), "they found the way out");
     }
 }

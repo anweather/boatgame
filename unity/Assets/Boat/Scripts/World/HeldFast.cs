@@ -18,8 +18,6 @@ public sealed class HeldFast
     float tried, still, sinceJump;
     int jumped;
 
-    public float Tried => tried;
-
     public void Begins(Vector3 at)
     {
         from = last = at;
@@ -31,6 +29,8 @@ public sealed class HeldFast
 
     static float Flat(Vector3 by) => new Vector2(by.x, by.z).magnitude;
 
+    public static bool Away(in Tries t, Vector3 from) => Flat(t.at - from) > FreeFrom || t.rests && Mathf.Abs(t.at.y - from.y) > FreeFrom;
+
     public static float Share(Vector3 gone, Vector3 wished)
     {
         float far = Flat(wished);
@@ -41,7 +41,7 @@ public sealed class HeldFast
     {
         var gone = t.at - last;
         last = t.at;
-        if (t.apart || Flat(t.at - from) > FreeFrom || t.rests && Mathf.Abs(t.at.y - from.y) > FreeFrom)
+        if (t.apart || Away(t, from))
         {
             Begins(t.at);
             return false;

@@ -27,7 +27,28 @@ Visitors with simple wills (along walls, to the farthest thing seen, somewhere a
 | Cave's ways | -6.2, -0.8, -13.4 (the ways' own metres) | held fast lying down in the water | into-the-cave, seed 1 second 577 |
 | Sea | -53.6, -34, -3.4 | a crack holds one until breath ends and the hand comes | seed 124 second 789 |
 
-One rule would end every one of them: who has been held fast for some ten seconds is set back as after a fall. That is a choice, so it is not made.
+## Whoever is held fast gets free again (brief 446)
+
+One rule ends the traps in the list and the next ones, on foot anywhere and on decks (`World/HeldFast`, `FirmPlaces`, `SetFree`; `Play/SailorHeldFast`; `-nobody-set-back` turns it off): ten seconds of one's own trying, four clearly different ways, two jumps, not half a metre: the grey closes and one stands where one last walked freely, a few metres off, with what the hands held. Whoever comes free while the grey closes stays where they are.
+
+**The list above, gone to again by seed and second.** Nine of the ten places above the clouds and all seven in the cave: free 12.7 to 14.4 s after they last came half a metre (`VisitorsTests` holds fifteen of them). They stand 3 to 8 m off, or on the ledge they fell from (14 and 42 m). Left as they were:
+
+- Clouds 152.9, 167.5, 342.9 (seed 127): a pit wide enough to walk about in. One comes farther than half a metre there, so nobody is held fast by this rule. Twelve such places above the clouds, one in the cave: "no way back" in the tool's list.
+- The ways into the cave (seed 1) and the crack under the sea (seed 124): one crawls or swims there, by those places' own rules, and this rule is silent. The hand comes in the sea; nothing comes in the ways.
+
+**And the other way**, an hour each. Nobody was set back who had come half a metre in the ten seconds before.
+
+| Where | Visitors | Set back | Of these, left alone, away by themselves within 12 s more |
+|---|---|---|---|
+| Clouds | 50 | 28 times | 8 |
+| Cave | 50 | 4 | 3 |
+| Sea | not sent: one swims there and the rule is silent | | |
+| The home village | 20 | 12, at 8 places | 4 |
+| The coastal village | 20 | once | 0 |
+
+The last column is who had luck after ten seconds of finding nothing: a longer wait would spare them and keep the others longer. The home village's places are worth a look: 1298.7, 4, 881.9 (three times), 1271.7, 4, 860.8 and 1295.9, 3.8, 880.7 (twice each). Its ground is a 0.5 m grid of the land's heights here, not the game's own mesh.
+
+**Not seen in Unity**: the player, the decks and the grey over the eyes are compiled there and not yet played; two players not tried.
 
 What nobody came to in the two dry cities is 311 of 42,046 and 1,486 of 142,888 spots, strewn thinly over roofs and between furniture: no way, room or house whole. A step that looks like one and cannot be climbed was not looked for by itself.
 
@@ -40,6 +61,7 @@ The two ways into the cave (their body is `PassageBody`), the way up from the ha
 ```sh
 dotnet run --project core/Islands -c Release -- visitors above-the-clouds <folder> 200 14   # or in-the-cave, under-the-sea, into-the-cave: a list and what the map is drawn from
 dotnet run --project core/Islands -c Release -- visitors again in-the-cave <folder> <seed> <second>
+dotnet run --project core/Islands -c Release -- visitors freed in-the-cave <folder> <seed> <second> 10   # what the rule does there; home-village and other places of the list work too
 dotnet run --project core/Islands -c Release -- visitors look above-the-clouds <folder> x y z half up
 node tools/city/visitors-map.mjs <folder>/<city>.json <picture.jpg> <notes.json>
 ```

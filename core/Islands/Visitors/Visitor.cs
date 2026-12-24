@@ -40,8 +40,10 @@ public sealed class Visitor
 
     readonly SetFree setFree = new();
     readonly Func<Vector3, bool> stands;
-    public float setBackFrom;
-    float triesFrom = -1f;
+    public float setBackFrom, setBackTill = float.PositiveInfinity;
+    public readonly List<float> freedAfter = new();
+    float heldSince, triedFor;
+    Vector3 heldAt;
     Vector3 triedAt;
 
     HollowFooting footing;
@@ -97,6 +99,7 @@ public sealed class Visitor
         inAir = false;
         lostFor = -1f;
         windowEnds = second + Window;
+        (heldAt, heldSince) = (to, second);
         stride.Settled();
     }
 
@@ -204,10 +207,13 @@ public sealed class Visitor
         Walks(heading, fast, jumps);
         bool fell = setFree.Falls;
         var from = at;
-        bool back = setFree.Step(new Tries { at = at, wished = fly * Dt, jumps = jumps && second >= setBackFrom, rests = !inAir, apart = lostFor >= 0f || ladder.Climbing }, stands, Dt, out var to);
-        if (!fell && setFree.Falls) triedAt = at;
+        var tries = new Tries { at = at, wished = fly * Dt, jumps = jumps && second >= setBackFrom && second < setBackTill, rests = !inAir, apart = lostFor >= 0f || ladder.Climbing };
+        if (tries.apart || !fell && HeldFast.Away(tries, heldAt)) (heldAt, heldSince) = (at, second);
+        bool back = setFree.Step(tries, stands, Dt, out var to);
+        if (!fell && setFree.Falls) (triedAt, triedFor) = (at, second - heldSince);
         if (!back) return;
-        Found(SetFreeKind, triedAt, leftFrom, FormattableString.Invariant($"after {(triesFrom < 0f ? 0f : second - triesFrom):0.0} s, on {to.x:0.0} {to.y:0.0} {to.z:0.0}, {(to - from).magnitude:0.0} m off"));
+        freedAfter.Add(second - heldSince);
+        Found(SetFreeKind, triedAt, leftFrom, FormattableString.Invariant($"held {triedFor:0.0} s, free after {freedAfter[^1]:0.0} s, on {to.x:0.0} {to.y:0.0} {to.z:0.0}, {(to - from).magnitude:0.0} m off"));
         SetTo(to + Vector3.up * 0.03f);
     }
 
@@ -311,7 +317,6 @@ public sealed class Visitor
         var from = at;
         float then = second;
         bool air = inAir;
-        triesFrom = second;
         for (int k = 0; k < (second >= setBackFrom ? 12 : 8); k++)
             for (int i = 0; i < 38; i++)
             {

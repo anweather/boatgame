@@ -144,18 +144,22 @@ public static class VisitorsTool
 
     public static List<string> GotOn(VisitorsCity city, IEnumerable<VisitorFound> found)
     {
-        const int tries = 16;
+        const float before = 14f, after = 12f;
         var set = found.Where(f => f.kind == Visitor.SetFreeKind).ToArray();
         var said = new string[set.Length];
         Parallel.For(0, set.Length, i =>
         {
-            int gone = Enumerable.Range(0, tries).Count(k =>
+            var f = set[i];
+            var v = new Visitor(city, f.seed) { setBackTill = f.second - before };
+            v.Goes(f.second - before);
+            while (v.second < f.second + after)
             {
-                var v = new Visitor(city, 7000 + k, set[i].at) { setBackFrom = float.PositiveInfinity };
-                v.Goes(12f);
-                return v.Came && !v.found.Any(f => f.kind.StartsWith("stuck"));
-            });
-            if (gone > 0) said[i] = $"{gone,3} of {tries} walk on from where one was set back: {set[i]}";
+                v.Goes(Visitor.Dt * 0.5f);
+                if (v.found.Any(o => o.second >= f.second - before && o.kind.StartsWith("stuck"))) return;
+                if (v.second < f.second || (v.at - f.at).magnitude < 1f) continue;
+                said[i] = $"left alone, they get away by themselves {v.second - f.second:0.0} s after they were set back: {f}";
+                return;
+            }
         });
         return said.Where(s => s != null).ToList();
     }
