@@ -1048,6 +1048,7 @@
     <GameModuleFile Include="$(Game)Sea/SeaDrift.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaFromHigh.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaGlow.cs"                                       Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SeaGridsAhead.cs"                                 Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaHeightSources.cs"                              Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaLooks.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaMemory.cs"                                     Module="sea" />

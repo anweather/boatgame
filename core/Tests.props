@@ -446,6 +446,9 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WaterlinePlanTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WakeWavesTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaRingsTests.cs" Project="sea" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaShadingsTests.cs" Project="sea" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaShadings.cs" Project="sea" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaGridsAheadTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/FarWavesTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SurfShownTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaSeamTests.cs" Project="sea" />

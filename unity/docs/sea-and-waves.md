@@ -358,6 +358,12 @@ on a flat world, 350 km (where an eye 500 m up sees its edge within a pixel of l
 or more over the sea (kept in steps of 64, 128 and 256 m) gets rows that thin with the distance in three dimensions
 (no fine middle under a high eye), and `SeaSpacing` (the shader, `_SeaFine.w`, `_SeaFar`), `Sea.MeshSpacingAt` and the
 foam's kernel take the same spacing. The mesh is made again when the eye crosses a step (by 10% of the step, `SeaRings.HeightSlack`, so an eye bobbing about a step does not make it again each crossing, T62) or the world's radius changes.
+The new grid is a worker's (`SeaGridsAhead`, #1647) and each height's mesh is kept, so the climb that crosses a step waits for nothing; until it lands the old mesh and its spacing stay together.
+**How often a card shades it (#1647, `core/Tests.Sea/SeaShadings.cs` counts it):** with four samples a pixel is shaded once for each triangle in it that is not hidden yet. The triangles run ring by ring from the
+middle out (`SeaRings.NearFirst`), so a near crest hides the water behind it first whichever way one looks; in rows from south to north a look to the south or west shaded a gale's sea up to 1.8 times a pixel
+at 1080 lines where one to the north did 1.4 (now 1.35 to 1.4 every way), the picture the same to the bit. **Coarser rows far off were counted and not made:** no row under three pixels tall would take the
+deck only from 1.41 to 1.35 (1.35 to 1.31 in a gale), a mast from 1.64 to 1.61 and nothing at 250 m, for a triangle three pixels tall still shares every other pixel with its neighbours; and the waves those rows
+could no longer carry stand 1 to 3 pixels high between 50 and 250 m, so a deck's sea would go flat there.
 The camera sees to `Reach.CameraFar` (525 km, the flat sea's corner) where it saw to 8 km; the far shapes are still drawn
 nearer and smaller past `Reach.DrawnAt`. Lint (`tools/work/rules/far.mjs`): the drop is written once in the shaders (three
 copies before: `EarthBent`, the far island's clip and the sky's deck), no other shader asks `WorldBend()`, and in C# the

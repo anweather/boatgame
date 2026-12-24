@@ -60,6 +60,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
     readonly SeaMemory memory = new();
 
     Mesh mesh;
+    readonly Dictionary<float, Mesh> meshes = new();
+    SeaGridsAhead grids;
     float meshReach = -1f, meshHeight = -1f;
     GameObject surface;
     MeshRenderer surfaceRenderer;
@@ -519,7 +521,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         if (cam == null) return;
         var t = cam.transform;
         float height = SeaRings.HeightStep(t.position.y - level, meshHeight), reach = SeaRings.ReachFor(WorldShapes.Now);
-        if (height != meshHeight || reach != meshReach) Rings(reach, height);
+        Rings(reach, height);
         var ahead = Vector3.ProjectOnPlane(t.forward, Vector3.up);
         ahead = ahead.sqrMagnitude > 1e-4f ? ahead.normalized : Vector3.zero;
         var centre = t.position + ahead * Mathf.Min(fineHalf * 0.4f, 20f);
@@ -553,20 +555,30 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
 
     void Rings(float reach, float height)
     {
-        meshReach = reach;
-        meshHeight = height;
-        var (positions, triangles, normals) = SeaRings.Grid(SeaRings.Stops(fineStep, fineHalf, reach, growth, height));
-        var old = mesh;
-        mesh = new Mesh { name = "Sea", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
-        mesh.vertices = positions;
-        mesh.normals = normals;
-        mesh.triangles = triangles;
-        mesh.bounds = new Bounds(Vector3.zero, new Vector3(reach * 2f, 40f + 2f * WorldShapes.Now.Drop(reach * 1.5f, 0f), reach * 2f));
-        surface.GetComponent<MeshFilter>().sharedMesh = mesh;
-        if (old != null)
+        if (mesh != null && height == meshHeight && reach == meshReach) return;
+        if (reach != meshReach || !meshes.TryGetValue(height, out var next))
         {
+            grids ??= new SeaGridsAhead((far, high) => SeaGridsAhead.Of(fineStep, fineHalf, far, growth, high));
+            if (!grids.Ready(reach, height, mesh == null || !Application.isPlaying, out var grid)) return;
+            if (reach != meshReach) Forget();
+            meshes[height] = next = Meshed(grid, reach);
+        }
+        (mesh, meshReach, meshHeight) = (next, reach, height);
+        surface.GetComponent<MeshFilter>().sharedMesh = mesh;
+    }
+
+    static Mesh Meshed(SeaGridsAhead.Grid grid, float reach) => new()
+    {
+        name = "Sea", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave,
+        vertices = grid.positions, normals = grid.normals, triangles = grid.triangles,
+        bounds = new Bounds(Vector3.zero, new Vector3(reach * 2f, 40f + 2f * WorldShapes.Now.Drop(reach * 1.5f, 0f), reach * 2f)),
+    };
+
+    void Forget()
+    {
+        foreach (var old in meshes.Values)
             if (Application.isPlaying) Destroy(old);
             else DestroyImmediate(old);
-        }
+        meshes.Clear();
     }
 }
