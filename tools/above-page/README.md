@@ -20,7 +20,7 @@ and stops the clock: one is in the mountain's own walk at that hour. C at the be
 | People | Second 66 to 115 a boy and four to six goats go up the street below; 207 to 272 somebody flies a kite; from 205 on two come and sit on the edge to one's left; 284 on one goes round with a lantern and lights three lamps |
 | Sound | Choughs, a loom, a hammer, hooves, the boy, evening voices; the wind falls from the sunset on, and at night little but the cloud is left. `heard.mjs` prints what is how loud when |
 
-Also mended: the morning's heap came as a box and now fades in; at night a pale spot stood in the cloud opposite the moon; one heard to where one had last walked, and now to where one looks.
+Also mended: the morning's heap came as a box and now fades in; at night a pale spot stood in the cloud opposite the moon; one heard to where one had last walked, and now to where one looks; for some seconds after dusk the clouds shone gold and wine-red under a dark sky, and are blue now.
 
 **What to look at first on the card:** the frame rate at second 50 and 260 (the mist between the needles) and at 105 (the hole); whether anything stops when the clouds come up; and the sound of the evening.
 

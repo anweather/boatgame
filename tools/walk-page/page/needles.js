@@ -230,7 +230,7 @@ void main() {
   if (cover < 0.012) discard;
   vec3 hue = skyMean + sunLight * 0.55;
   hue /= max(dot(hue, vec3(0.3, 0.5, 0.2)), 1e-4);
-  sum = mix(sum, dot(sum, vec3(0.3, 0.5, 0.2)) * mix(vec3(1.02, 1.0, 0.96), hue, 0.45), 0.7) * mix(0.62, 0.95, smoothstep(0.1, 0.9, sunLight.r));
+  sum = mix(sum, dot(sum, vec3(0.3, 0.5, 0.2)) * mix(vec3(1.02, 1.0, 0.96), hue, mix(1.0, 0.45, smoothstep(0.1, 0.8, sunLight.r))), 0.75) * mix(0.62, 0.95, smoothstep(0.1, 0.9, sunLight.r));
   vec4 clip = seen * vec4(eye + d * (first / cover * 0.9), 1.0);
   gl_FragDepth = clamp(clip.z / clip.w * 0.5 + 0.5, 0.0, 1.0);
   colour = vec4(toned(hazed(sum / cover, eye + d * from)).rgb * cover, cover);

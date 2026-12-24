@@ -171,6 +171,8 @@ export class Clouds {
       told[name] = Array.from({ length: k }, (_, c) => rows[i * wide + at + c] * (1 - u) + rows[j * wide + at + c] * u);
       at += k;
     }
+    const [way, light] = ['_SunDirection', '_SunColor'].map((n) => of(n)), one = (k, [from_, many]) => Array.from({ length: many }, (_, c) => rows[k * wide + from_ + c]);
+    if (way && light && one(i, way).reduce((n, v, c) => n + v * one(j, way)[c], 0) < 0) Object.assign(told, { _SunDirection: one(u < 0.5 ? i : j, way), _SunColor: one(u < 0.5 ? i : j, light).map((v) => v * Math.abs(1 - 2 * u)) });
     for (const n of ['_SunDirection', '_TrueSun']) if (told[n]) told[n] = unit(told[n]);
     for (const n of ['_MoonDir', '_MoonSmall']) if (told[n]) told[n] = [...unit(told[n].slice(0, 3)), told[n][3]];
     return told;

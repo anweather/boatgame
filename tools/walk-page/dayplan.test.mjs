@@ -125,3 +125,9 @@ test('the moon keeps its size between two hours of the sky\'s own book', () => {
   const file = { still: {}, moves: [['_MoonDir', 4]], rows: Float32Array.from([1, 0, 0, 0.0192, 0, 1, 0, 0.0192]), wide: 4 }, at = Clouds.prototype.at.call({ light: { hours: [0, 12] }, file }, 6)._MoonDir;
   assert.ok(Math.abs(Math.hypot(at[0], at[1], at[2]) - 1) < 1e-6 && Math.abs(at[3] - 0.0192) < 1e-6);
 });
+
+test('between the last sun and the first moon the light goes out and comes from the other side; it does not swing over the sky', () => {
+  const file = { still: {}, moves: [['_SunDirection', 3], ['_SunColor', 3]], rows: Float32Array.from([-0.99, -0.16, 0.04, 0.18, 0.16, 0.13, 0.99, 0.05, -0.03, 0, 0, 0.02]), wide: 6 }, at = (h) => Clouds.prototype.at.call({ light: { hours: [0, 12] }, file }, h);
+  assert.ok(at(5)._SunDirection[1] < -0.1 && at(7)._SunDirection[1] > 0.04);
+  assert.ok(at(5.9)._SunColor[0] < 0.01 && at(1)._SunColor[0] > 0.1);
+});
