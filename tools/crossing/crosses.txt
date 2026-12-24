@@ -620,6 +620,7 @@ Sea/WaterlinePlan.cs
 Sea/WindLinesFlight.cs
 Sky/BoltShape.cs
 Sky/CirrusGrid.cs
+Sky/CloudWilds.cs
 Sky/EveningStar.cs
 Sky/FogAloft.cs
 Sky/FogWallLook.cs

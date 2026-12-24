@@ -6,10 +6,11 @@
 #define BOAT_CLEAR_AIR
 
 TEXTURE2D(_CloudNeeds); SAMPLER(sampler_CloudNeeds);
+TEXTURE2D(_CloudWilds);
 float4 _CloudNeedsLook;
 float _CloudRoof;
 
-static const float CeilingCells = 32.0, AnyHeight = 1.0e9, AnyRoom = 1.0e9;
+static const float NothingKnown = -1.0, ThinHeapLifts = 0.19, TowerThickens = 0.00028, IceFrom = 0.51, IceTill = 0.96, WildCells = 64.0, CeilingCells = 32.0, AnyHeight = 1.0e9, AnyRoom = 1.0e9;
 static const float DampMargin = 0.03, TopMargin = 0.004, HeapLeast = 0.1, RimLeast = 0.02, DampAnywhere = 1.5;
 
 struct ClearAir
@@ -24,10 +25,32 @@ float2 CeilingCell(float2 xz)
     return clamp(floor((xz - _CloudRegionRect.xy) * _CloudRegionRect.z * CeilingCells), 0.0, CeilingCells - 1.0);
 }
 
+float2 WildCell(float2 column)
+{
+    return clamp(floor((column - _CloudRegionRect.xy) * _CloudRegionRect.z * WildCells), 0.0, WildCells - 1.0);
+}
+
+static bool BodiesMarched = false;
+
+bool BodyNear(float2 xz)
+{
+    bool near = false;
+    [loop] for (int k = 0; k < (int)_StormAfarWay.w; k++) near = near || (StormMarchedShare(k) > 0.0 && length(xz - _StormAfar[k].xy) < _StormAfar[k].z * AfarClearsTo);
+    return near;
+}
+
+bool AnyBodyMarched()
+{
+    bool any_ = false;
+    [branch] if (_CloudFluff > 0.0) [loop] for (int k = 0; k < (int)_StormAfarWay.w; k++) any_ = any_ || StormMarchedShare(k) > 0.0;
+    return any_;
+}
+
 float4 CeilingsAt(float2 xz)
 {
     float4 roof = SAMPLE_TEXTURE2D_LOD(_CloudCeilings, sampler_CloudCeilings, (xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 0);
     bool known = _CloudRegionRect.w > 0.5, land = LandCloudNear(xz);
+    LandNear = land;
     PlainHere = known && roof.g > 0.5 && !land;
     DampMost = known ? min(roof.a + DampMargin, 1.0) : 1.0;
     FairHere = _CloudFluff <= 0.0 && known && !land && roof.a < DampAnywhere;
@@ -48,13 +71,16 @@ ClearAir OverHead(float3 p)
 {
     float4 roof = CeilingsAt(p.xz);
     ClearAir air;
+    WildHigh = AnyHeight;
     air.damp = roof.a;
     air.cell = CeilingCell(p.xz);
     air.at = 0.0;
     air.asked = false;
     air.from = p.y > roof.r ? roof.r : max(roof.g, p.y > SheetTo ? SheetTo : 0.0);
     air.to = p.y < SheetFrom && p.y <= roof.r ? SheetFrom : AnyHeight;
-    air.room = OverTheRoof(p.y, roof) && p.y > LandTops(p) ? AnyRoom : 0.0;
+    bool over = OverTheRoof(p.y, roof);
+    [branch] if (over && LandNear) over = p.y > LandTops(p);
+    air.room = over ? AnyRoom : 0.0;
     return air;
 }
 
@@ -77,31 +103,76 @@ float HighestTop(float2 need, float damp)
 
 ClearAir BetweenHeaps(float3 p, ClearAir air)
 {
-    if (p.y >= SheetFrom && p.y <= SheetTo) return air;
+    HeapsClear = false;
+    bool slab = p.y >= SheetFrom && p.y <= SheetTo;
+#ifndef LOOK_FLUFF
+    if (slab) return air;
+#endif
     float2 column = ColumnOf(p);
     air.at = column;
     air.asked = true;
     air.to = p.y < SheetFrom ? SheetFrom : AnyHeight;
     bool overCast = p.y > _CloudBase + CastDeep + CastSag;
-    [branch] if (CastShareNow >= 1.0 && overCast)
+    [branch] if (CastShareNow >= 1.0 && overCast && !slab)
     {
         air.from = max(_CloudBase + CastDeep + CastSag, p.y > SheetTo ? SheetTo : 0.0);
         air.room = CastShareEvery;
         return air;
     }
-    [branch] if (_CloudNeedsLook.x <= 0.0 || air.damp > DampAnywhere || (CastShareNow > 0.0 && !overCast)) return air;
+    [branch] if (_CloudNeedsLook.x <= 0.0 || (CastShareNow > 0.0 && !overCast)) return air;
+    float4 wild = 0.0;
+#ifdef LOOK_FLUFF
+    wild = SAMPLE_TEXTURE2D_LOD(_CloudWilds, sampler_CloudCeilings, (column - _CloudRegionRect.xy) * _CloudRegionRect.z, 0);
+    air.cell = WildCell(column);
+    air.damp = wild.x >= 1.0 ? wild.z : AnyHeight;
+    wild.x -= 1.0;
+    bool stands = false;
+    [branch] if (LandNear) stands = LandTops(p) > 0.0;
+    [branch] if (BodiesMarched && !stands) stands = BodyNear(p.xz);
+    if (stands) return air;
+#endif
+    if (air.damp > DampAnywhere) return air;
     float4 need = SAMPLE_TEXTURE2D_LOD(_CloudNeeds, sampler_CloudNeeds, (column + _CloudWind.xz + _CloudBy.xz) * _CloudNeedsLook.x, 0);
     float damp = min(air.damp + DampMargin, 1.0), range = _CloudTop - _CloudBase;
-    float wide = _CloudBase + (HighestTop(need.zw, damp) + TopMargin) * range, near = _CloudBase + (HighestTop(need.xy, damp) + TopMargin) * range;
+    float2 tops = float2(HighestTop(need.zw, damp), HighestTop(need.xy, damp));
+#ifdef LOOK_FLUFF
+    WildThickens = wild.y > 0.0 || wild.x > TowerThickens;
+    tops = max(WildThickens ? max(tops, ThinHeapLifts) + wild.y : tops, wild.x);
+#endif
+    float wide = _CloudBase + (tops.x + TopMargin) * range, near = _CloudBase + (tops.y + TopMargin) * range;
     air.room = p.y > wide ? _CloudNeedsLook.w : p.y > near ? _CloudNeedsLook.z : 0.0;
     air.from = max(p.y > wide ? wide : near, p.y > SheetTo ? SheetTo : 0.0);
+#ifdef LOOK_FLUFF
+    [branch] if (wild.w > 0.0)
+    {
+        float2 ice = _CloudBase + float2(IceFrom, IceTill) * range;
+        if (p.y < ice.x) air.to = min(air.to, ice.x);
+        else if (p.y > ice.y) air.from = max(air.from, ice.y);
+        else air.room = wild.x = NothingKnown;
+    }
+    HeapsClear = slab && air.room > 0.0 && CastShareNow <= 0.0;
+    if (slab) air.room = 0.0;
+    WildHigh = wild.x < 0.0 ? AnyHeight : wild.x + TopMargin;
+    WildLies = wild.y;
+    WildDamp = damp;
+    air.room = max(air.room, 0.0);
+#endif
     return air;
 }
 
 bool StillClear(float3 p, ClearAir air)
 {
-    float2 off = abs(ColumnOf(p) - air.at);
-    return p.y > air.from && p.y < air.to && (air.room >= AnyRoom || max(off.x, off.y) < air.room) && all(CeilingCell(p.xz) == air.cell) && !LandCloudNear(p.xz);
+    float2 column = ColumnOf(p), off = abs(column - air.at);
+    bool clear = p.y > air.from && p.y < air.to && (air.room >= AnyRoom || max(off.x, off.y) < air.room);
+    [branch] if (!clear) return false;
+#ifdef LOOK_FLUFF
+    clear = all((air.asked ? WildCell(column) : CeilingCell(p.xz)) == air.cell);
+    [branch] if (BodiesMarched && clear && air.asked) clear = !BodyNear(p.xz);
+    [branch] if (clear && LandCloudNear(p.xz)) clear = air.asked && LandTops(p) <= 0.0;
+    return clear;
+#else
+    return all(CeilingCell(p.xz) == air.cell) && !LandCloudNear(p.xz);
+#endif
 }
 
 float RoofLeft(float3 o, float3 d)
