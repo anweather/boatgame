@@ -46,10 +46,17 @@ public sealed class LandLevels
         return level;
     }
 
-    public static CornerPiece Own(int[] tris, int points)
+    static int[] NoPlaces(int points)
     {
         var place = new int[points];
         Array.Fill(place, -1);
+        return place;
+    }
+
+    public static CornerPiece Own(int[] tris, int points) => Own(tris, NoPlaces(points));
+
+    static CornerPiece Own(int[] tris, int[] place)
+    {
         var corners = new List<int>();
         var own = new int[tris.Length];
         for (int k = 0; k < tris.Length; k++)
@@ -62,6 +69,7 @@ public sealed class LandLevels
             }
             own[k] = place[v];
         }
+        foreach (int v in corners) place[v] = -1;
         return new CornerPiece { corners = corners.ToArray(), tris = own };
     }
 
@@ -82,6 +90,7 @@ public sealed class LandLevels
             some.Add(part);
         }
         var laid = new List<LandLevels>();
+        var place = NoPlaces(at.Count);
         foreach (var key in order)
         {
             var one = new LandLevels(from);
@@ -90,7 +99,7 @@ public sealed class LandLevels
                 var own = new List<int>();
                 foreach (var part in squares[key])
                     if (l == 0 || part.Size >= least[l - 1]) own.AddRange(part.tris);
-                one.levels.Add(Own(own.ToArray(), at.Count));
+                one.levels.Add(Own(own.ToArray(), place));
             }
             one.Bound(at);
             laid.Add(one);

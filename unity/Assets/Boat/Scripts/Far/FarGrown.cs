@@ -54,7 +54,7 @@ public static class FarGrown
         for (int k = 0; k < verts.Length; k++)
         {
             var v = changing.verts[k];
-            verts[k] = new Vector3(v.x, Mathf.Lerp(changing.was[k].x, v.y, grown), v.z);
+            verts[k] = new Vector3(v.x, grown >= 1f ? v.y : Mathf.Lerp(changing.was[k].x, v.y, grown), v.z);
         }
         return new ForestFar.Shape { n = changing.n, step = changing.step, verts = verts, normals = changing.normals, colors = changing.colors, tris = changing.tris, highest = changing.highest };
     }
