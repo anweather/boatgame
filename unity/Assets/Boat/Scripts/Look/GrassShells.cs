@@ -122,6 +122,7 @@ public sealed class GrassShells
         foreach (var shell in Few ? few : shells)
         {
             rp.matProps = shell;
+            DrawsTold.Tell("grass", rp, mesh, 0, 1);
             Graphics.RenderMesh(rp, mesh, 0, toWorld);
         }
     }

@@ -63,6 +63,7 @@ public class FrameMeter : MonoBehaviour
     {
         using var cost = Cost.Of("FrameMeter.Update");
         if (UnityEngine.InputSystem.Keyboard.current?.f3Key.wasPressedThisFrame == true) show = !show;
+        DrawsInPlay.On(gameObject).Now(show);
         if (netFilm != null && GameClock.Time > FilmForTwoAt) FilmForTwo();
         float ms = GameClock.FrameTookSeconds * 1000f;
         FrameTimingManager.CaptureFrameTimings();

@@ -44,6 +44,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         public int Bytes => rock.Bytes + (Turfed ? turfTris.Length * 2 + (turf?.Length ?? 0) * TurfBytes + (madeTurf?.Length ?? 0) * MadeTurfBytes : 0);
     }
 
+    public const float JoinedSquare = 1024f;
     public const int TurfBytes = 40, MadeTurfBytes = 72;
 
     public static bool On = BrokenCliffsSwitch.On(CommandLine.Given);

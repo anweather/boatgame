@@ -4,7 +4,7 @@ using System.Globalization;
 using System.IO;
 using UnityEngine;
 
-// The bench (-bench <file>, tools/measure/bench.mjs): each view asked for set out (BenchScene), left to settle, measured for some seconds (FrameTally) or for as long as its arrival or its cast takes, and written: the table, and beside it (BenchFiles) the render counters, the garbage, our own costs and the weather drawn.
+// The bench (-bench <file>, tools/measure/bench.mjs): each view asked for set out (BenchScene), left to settle, measured for some seconds (FrameTally) or for as long as its arrival or its cast takes, and written: the table, and beside it (BenchFiles) the render counters, what a frame draws by kind (DrawsInPlay), the garbage, our own costs and the weather drawn.
 public sealed class BenchRun
 {
     const string Counts = ".counts", GarbageMade = ".garbage", Costs = ".costs", Weather = ".weather";
@@ -83,6 +83,7 @@ public sealed class BenchRun
         var t = tally.Stop();
         if (valley != null && t.seconds > 0) Debug.Log(string.Format(Inv, "BENCH {0}: the valley stepped {1} times in {2:0.0} s ({3:0.00} a second); the main thread p95 {4:0.00} ms, worst {5:0.00} ms", v.name, valley.Steps - valleySteps, t.seconds, (valley.Steps - valleySteps) / t.seconds, t.mainP95, t.mainWorst));
         files.Add(Counts, counts.Said(v.name));
+        yield return DrawsInPlay.On(meter.gameObject).Written(System.IO.Path.ChangeExtension(files.Table, ".kinds.txt"), v.name);
         if (CommandLine.Has(BenchMemory.Flag)) yield return BenchMemory.Weigh(v.name, files.Table);
         if (shots != null)
         {

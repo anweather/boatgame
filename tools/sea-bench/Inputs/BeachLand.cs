@@ -181,7 +181,7 @@ public static class BeachLand
                 mesh.Face(At(k), At(k + n), At(k + 1));
                 mesh.Face(At(k + 1), At(k + n), At(k + n + 1));
             }
-        foreach (var cut in island.Of<RocksStep.Made>().cut ?? new List<RocksStep.Cut>())
+        foreach (var cut in island.Of<RocksStep.Made>().cut?.ConvertAll(c => c.levels[0]) ?? new List<RocksStep.Level>())
         {
             if ((new Vector2(cut.verts[0].x, cut.verts[0].z) - shore).magnitude > Reach) continue;
             int first = mesh.corners.Count / 8;

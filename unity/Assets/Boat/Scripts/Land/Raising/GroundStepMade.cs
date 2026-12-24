@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 
@@ -13,6 +14,7 @@ public sealed partial class GroundStep : RaisingStep
         public Color[] farColors;
         public Vector4[] farLooks, farOvers;
         public GroundTiles.Tile[] tiles;
+        public List<LandLevels> squares;
         public FineGround skin;
         internal Vector4[] skinLooks, skinOvers;
     }
@@ -32,6 +34,9 @@ public sealed partial class GroundStep : RaisingStep
         public Vector4 look, over;
     }
 
+    public const int OwnShapes = 2;
+    public const float JoinedSquare = 768f;
+
     public override int MakeOrder => 0;
     public override int RaiseOrder => 0;
 
@@ -48,7 +53,7 @@ public sealed partial class GroundStep : RaisingStep
         island.normals = new Vector3[n * n];
         island.colors = new Color[n * n];
         var made = plan.made;
-        System.Func<IslandPlan, System.Collections.Generic.List<FineArea>> areasOf = plan.laid is IWorkedLand worked ? p => worked.Fine(p.centre) : IslandPlan.FineAreasOf;
+        System.Func<IslandPlan, List<FineArea>> areasOf = plan.laid is IWorkedLand worked ? p => worked.Fine(p.centre) : IslandPlan.FineAreasOf;
         var laying = areasOf == null ? null : LowWork.Run(() => areasOf(plan));
         BrokenCliffsStep.Ahead(island);
         island.looks = made != null ? new Vector4[n * n] : null;
@@ -94,6 +99,7 @@ public sealed partial class GroundStep : RaisingStep
         for (int k = 0; k < n * n; k++) island.colorBytes[k] = island.colors[k];
         g.tris = GroundTiles.Grid(n, n, hole);
         g.tiles = GroundTiles.Across(n) > 1 ? GroundTiles.Cut(island.verts, n, hole) : null;
+        g.squares = g.tiles != null ? Squares(island, hole) : null;
         PackForTheMesh(island, g, hole);
         island.layers = GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan));
         int m = (n - 1) / 4 + 1;
@@ -123,5 +129,37 @@ public sealed partial class GroundStep : RaisingStep
         if (made == null) return;
         g.farLooks = System.Array.ConvertAll(far.from, k => island.looks[k]);
         g.farOvers = System.Array.ConvertAll(far.from, k => new Vector4(0f, 0f, 0f, island.overs[k].w));
+    }
+
+    static List<LandLevels> Squares(RaisedIsland island, System.Func<int, int, bool> hole)
+    {
+        int n = island.n, across = DrawnGround.Across(n);
+        var laid = new LandLevels[across * across];
+        GridRows.Each(laid.Length, k =>
+        {
+            var (i0, i1) = DrawnGround.Span(n, k % across);
+            var (j0, j1) = DrawnGround.Span(n, k / across);
+            int w = i1 - i0 + 1, h = j1 - j0 + 1;
+            System.Func<int, int, bool> here = hole == null ? null : (i, j) => hole(i0 + i, j0 + j);
+            var whole = GroundTiles.Grid(w, h, here);
+            if (whole.Length == 0) return;
+            var from = new int[w * h];
+            for (int c = 0; c < from.Length; c++) from[c] = (j0 + c / w) * n + i0 + c % w;
+            var square = laid[k] = new LandLevels(ThinGround.From);
+            square.levels.Add(Placed(LandLevels.Own(whole, from.Length), from));
+            square.Bound(island.verts);
+            var thin = new ThinGround(w, h, CornerPiece.Taken(island.verts, from), CornerPiece.Taken(island.normals, from), CornerPiece.Taken(island.colors, from), here);
+            foreach (var slack in ThinGround.Slacks) square.levels.Add(Placed(LandLevels.Own(thin.At(slack), from.Length), from));
+        });
+        var squares = new List<LandLevels>();
+        foreach (var square in laid)
+            if (square != null) squares.Add(square);
+        return squares;
+    }
+
+    static CornerPiece Placed(CornerPiece piece, int[] from)
+    {
+        for (int k = 0; k < piece.corners.Length; k++) piece.corners[k] = from[piece.corners[k]];
+        return piece;
     }
 }

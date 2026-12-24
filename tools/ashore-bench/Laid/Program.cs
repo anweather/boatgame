@@ -15,10 +15,16 @@ public static class Program
     public static int Main(string[] args)
     {
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = Inv;
+        Scene.Shown = args.Contains("--shown");
         if (args[0] == "find") return Find(args.Skip(1).Select(int.Parse));
         if (args[0] == "home")
         {
             Costs.HomeSaid(int.Parse(args[1]), args.Contains("--plants"));
+            return 0;
+        }
+        if (args[0] == "where")
+        {
+            Where.Said(int.Parse(args[1]), args);
             return 0;
         }
         if (args[0] == "home-map")
