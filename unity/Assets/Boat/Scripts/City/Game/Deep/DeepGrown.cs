@@ -35,6 +35,7 @@ public sealed class DeepGrown
     readonly List<Mesh> made = new();
     readonly Plane[] sides = new Plane[6];
     Matrix4x4 place;
+    bool low;
     RenderParams near, far;
 
     public int Drawn { get; private set; }
@@ -82,10 +83,11 @@ public sealed class DeepGrown
         GeometryUtility.CalculateFrustumPlanes(cam, sides);
         int box = kept.BoxOf(eye);
         Drawn = 0;
+        low = Settings.LowDetail;
         foreach (var e in held)
         {
             var lot = lotOf[e.shape];
-            bool near = !DeepPicked.Swims(e.shape) || Vector3.Distance(e.one.at, eye) < DeepPicked.Thing;
+            bool near = !DeepPicked.Swims(e.shape) || Vector3.Distance(e.one.at, eye) < StandIns.To(DeepPicked.Thing, low);
             Puts(lot, near ? DeepPicked.Near : DeepPicked.Farther, place * e.stood, e.one);
         }
         foreach (var lot in lots)
@@ -114,7 +116,7 @@ public sealed class DeepGrown
         for (int i = lot.things.firsts[b]; i < lot.things.firsts[b + 1]; i++)
         {
             ref var o = ref ones[i];
-            int level = DeepPicked.Level(new Vector3(o.at.x - eye.x, o.at.y - eye.y, o.at.z - eye.z), o.at.w, i, lot.kelp, lot.big);
+            int level = DeepPicked.Level(new Vector3(o.at.x - eye.x, o.at.y - eye.y, o.at.z - eye.z), o.at.w, i, lot.kelp, lot.big, low);
             if (level == DeepPicked.Not) continue;
             Puts(lot, level, place * lot.stood[i], o);
         }

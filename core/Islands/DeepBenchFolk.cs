@@ -14,11 +14,12 @@ sealed class DeepBenchFolk
     readonly DeepHeld held;
     readonly string folder, file;
     readonly float hour;
+    readonly bool low;
     readonly HashSet<string> levels = new();
 
-    public DeepBenchFolk(string town, DeepKept kept, string folder, float hour)
+    public DeepBenchFolk(string town, DeepKept kept, string folder, float hour, bool low)
     {
-        (this.kept, this.folder, this.hour) = (kept, folder, hour);
+        (this.kept, this.folder, this.hour, this.low) = (kept, folder, hour, low);
         file = Path.ChangeExtension(town, ".folk");
         if (!File.Exists(file)) return;
         folk = DeepFolkKept.Read(file);
@@ -67,7 +68,7 @@ sealed class DeepBenchFolk
     {
         int box = kept.BoxOf(e.from);
         return there.about.Where(p => p.far < DeepFolk.FolkTo && kept.Sees(box, kept.BoxOf(p.now.at + DeepFolk.Turned(p.now) * Vector3.up * 0.84f)))
-            .GroupBy(p => (p.build, level: DeepFolkTold.Level(folk.builds[p.build], p.far), held: DeepFolkTold.Holds(folk.builds[p.build], p), beats: p.Beats, own: ThirdPictured.Own(p)))
+            .GroupBy(p => (p.build, level: DeepFolkTold.Level(folk.builds[p.build], p.far, low), held: DeepFolkTold.Holds(folk.builds[p.build], p), beats: p.Beats, own: ThirdPictured.Own(p)))
             .Select(g => Draw(g.Key.build, g.Key.level, g.Key.held, g.Key.beats, g.Key.own, g, id)).ToArray();
     }
 

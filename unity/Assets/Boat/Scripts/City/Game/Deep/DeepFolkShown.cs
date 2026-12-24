@@ -41,6 +41,7 @@ public sealed class DeepFolkShown
     readonly int layer;
     readonly bool beats;
     Texture2D looks;
+    bool low;
 
     public int Drawn { get; private set; }
 
@@ -104,6 +105,7 @@ public sealed class DeepFolkShown
         GeometryUtility.CalculateFrustumPlanes(cam, sides);
         int box = place.BoxOf(eye);
         Drawn = 0;
+        low = Settings.LowDetail;
         foreach (var p in about)
         {
             var middle = p.now.at + DeepFolk.Turned(p.now) * Vector3.up * High * 0.7f;
@@ -116,7 +118,7 @@ public sealed class DeepFolkShown
     void Puts(DeepPerson p, DeepTurned lies)
     {
         var from = folk.builds[p.build];
-        int k = DeepFolkTold.Level(from, p.far) * 2 + (DeepFolkTold.Holds(from, p) ? 1 : 0) + (beats && p.Beats ? DeepFolkKept.Levels * 2 : 0);
+        int k = DeepFolkTold.Level(from, p.far, low) * 2 + (DeepFolkTold.Holds(from, p) ? 1 : 0) + (beats && p.Beats ? DeepFolkKept.Levels * 2 : 0);
         var b = builds[p.build].batches[k];
         var t = DeepFolkTold.Of(from, p);
         var flow = DeepTurned.Way(t.flow);

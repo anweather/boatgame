@@ -1,4 +1,4 @@
-// The city under the sea pictured without Unity: what the game would hand the card at each of the deep's eyes (core/Islands deep-bench), drawn by the deep's own shaders as they stand (City/Game/Shaders/Deep*) in the sky's own light, on the sky bench's software driver. Usage: node tools/deep-bench/bench.mjs <the-deep.town> <folder> [--eyes 2,34,9] [--size 1280x720] [--hour 12] [--time 12] [--fine 1] [--set _Name=a,b] [--shade 50]
+// The city under the sea pictured without Unity: what the game would hand the card at each of the deep's eyes (core/Islands deep-bench), drawn by the deep's own shaders as they stand (City/Game/Shaders/Deep*) in the sky's own light, on the sky bench's software driver. Usage: node tools/deep-bench/bench.mjs <the-deep.town> <folder> [--eyes 2,34,9] [--size 1280x720] [--hour 12] [--time 12] [--fine 1] [--set _Name=a,b] [--shade 50] [--detail 0]
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -84,13 +84,13 @@ function harmonics(sky) {
 
 const args = process.argv.slice(2), taken = (n, or) => (args.includes(`--${n}`) ? args.splice(args.indexOf(`--${n}`), 2)[1] : or), sets = {};
 for (let s = taken('set'); s; s = taken('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
-const eyes = taken('eyes'), size = taken('size', '1280x720').split('x').map(Number), hour = taken('hour', '12'), time = Number(taken('time', 12)), fine = Number(taken('fine', 1)), reach = Number(taken('shade', 50)), weather = taken('weather', 'humidity=0.45'), [town, out] = args;
+const low = taken('detail', '1') === '0', eyes = taken('eyes'), size = taken('size', '1280x720').split('x').map(Number), hour = taken('hour', '12'), time = Number(taken('time', 12)), fine = Number(taken('fine', 1)), reach = Number(taken('shade', 50)), weather = taken('weather', 'humidity=0.45'), [town, out] = args;
 const folder = join(build, `run-${process.pid}`), t = tools(), began = Date.now();
 mkdirSync(out, { recursive: true });
 mkdirSync(build, { recursive: true });
 if (!existsSync(Small)) writeFileSync(Small, waves());
 try {
-  run(t.dotnet, [join(root, 'core/Islands/bin/Release/net8.0/islands.dll'), 'deep-bench', resolve(town), folder, eyes ?? '', hour], t.env);
+  run(t.dotnet, [join(root, 'core/Islands/bin/Release/net8.0/islands.dll'), 'deep-bench', resolve(town), folder, eyes ?? '', hour, ...(low ? ['low'] : [])], t.env);
   const reflects = compiled(t), sky = skyOf(t, { seed: 1, hour, weather, looks: '' }), scene = JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8')), sh = harmonics(sky), numbers = JSON.parse(run(t.dotnet, [join(root, 'core/Islands/bin/Release/net8.0/islands.dll'), 'deep-lights', resolve(town), hour, JSON.stringify(sh.map((c) => c.slice(0, 3)).flat()), sky.landSun.join(','), eyes ?? '', sky.sun.join(','), join(folder, 'sunreach.f32')], t.env).split('\n').find((l) => l.startsWith('[')));
   const seq = new Pictures(folder), [w, h] = size.map((v) => v * fine), texture = (name, width, height, filter, more) => seq.texture(name, { dims: 2, width, height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter, ...more });
   texture('black', 1, 1, 'nearest', { data: new Float32Array(4) });
@@ -116,7 +116,7 @@ try {
     const globals = {
       _Air: [1 / 40000, 0, 0, 0], _WorldShape: [0, 0, 0, 0], unity_FogColor: sky.fog, _SeaLevel: 0, _SeaUnder: 1, _BenchSunWay: [...sky.sun, 0], _BenchSunLight: [...sky.landSun, 1], _BenchHarmonics: sh.flat(), unity_MatrixVP: seen.clip, _WorldSpaceCameraPos: e.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h],
       _BenchToShadow: sun.map, _BenchShadowTo: [reach * 0.84, reach, 1 / ShadowSize, (1.5 * sun.texel) / (hi[0] - lo[0])], _Time: [time / 20, time, time * 2, time * 3], _EffectTime: time, _UnderClear: [1, -e.eye[1], 1, 0], _UnderBed: [100, 0, 0, 0], _DeepGain: l.gain, _DeepFed: l.fed, _DeepPlace: [0, 0, 0, -1], _DeepAirLo: [...scene.airLo, 0], _DeepAirSize: [...scene.airSize, 0],
-      _DeepAirPocket: [0, e.bell, 0, e.dry ? 1 : 0], _DeepSteps: 14, _DeepReachWay: [-sky.sun[0] / 1.333 / down, -sky.sun[2] / 1.333 / down, 0, 0], _DeepReachLies: [-158, -92, 1 / 300, 1 / 184], _ZBufferParams: [Near, 0, 0, 0], _BenchForward: [...forward, 0], _BenchRight: [...right.map((v) => v * across), 0], _BenchUp: [...up.map((v) => v * tall), 0], _RockBand: [0, 1, 0, 0], unity_MatrixV: [0, 1, 2].flatMap((c) => [right[c], up[c], -forward[c], 0]).concat([0, 0, 0, 1]), ...sets,
+      _DeepAirPocket: [0, e.bell, 0, e.dry ? 1 : 0], _DeepSteps: low ? 10 : 14, _DeepReachWay: [-sky.sun[0] / 1.333 / down, -sky.sun[2] / 1.333 / down, 0, 0], _DeepReachLies: [-158, -92, 1 / 300, 1 / 184], _ZBufferParams: [Near, 0, 0, 0], _BenchForward: [...forward, 0], _BenchRight: [...right.map((v) => v * across), 0], _BenchUp: [...up.map((v) => v * tall), 0], _RockBand: [0, 1, 0, 0], unity_MatrixV: [0, 1, 2].flatMap((c) => [right[c], up[c], -forward[c], 0]).concat([0, 0, 0, 1]), ...sets,
     };
     const cast = { ...globals, unity_MatrixVP: sun.clip, _LightDirection: sky.sun };
     seq.lines.push(`mesh ${e.id}rock ${e.id}-rock.bin ${e.id}-rock-tris.bin 3,4,4,4,4`, `mesh ${e.id}house ${e.id}-house.bin ${e.id}-house-tris.bin 3,3,4,4,4`, `mesh ${e.id}cloth ${e.id}-cloth.bin ${e.id}-cloth-tris.bin 3,3,4,4,4`, `mesh ${e.id}shade ${e.id}-shade.bin ${e.id}-shade-tris.bin 3`);

@@ -26,7 +26,9 @@ public struct DeepFolkTold
         };
     }
 
-    public static int Level(DeepFolkKept.Build b, float far) => b.ours ? far < OwnTo ? 0 : 1 : far < NearTo ? 0 : far < MiddleTo ? 1 : 2;
+    public static int Level(DeepFolkKept.Build b, float away, bool low) => Level(b, StandIns.Seen(away, low));
+
+    static int Level(DeepFolkKept.Build b, float far) => b.ours ? far < OwnTo ? 0 : 1 : far < NearTo ? 0 : far < MiddleTo ? 1 : 2;
 
     public static bool Holds(DeepFolkKept.Build b, DeepPerson p) => !p.bare && b.clips[p.act].held;
 }

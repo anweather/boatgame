@@ -62,12 +62,12 @@ public static class DeepCostTool
         foreach (var p in kept.pieces)
         {
             float off = DeepPicked.Off(eye, p.lo, p.hi);
-            if (DeepPicked.Shades(p.part, off))
+            if (DeepPicked.Shades(p.part, off, false))
             {
                 cost.shade += p.faces.Length / 3;
                 cost.shadeDraws++;
             }
-            if (DeepPicked.Drawn(p.part, p.alone, off) && kept.Sees(box, p)) asks.Add(Toward(p.Middle - eye, (p.hi - p.lo).magnitude * 0.5f, p.faces.Length / 3, null));
+            if (DeepPicked.Drawn(p.part, p.alone, off, false) && kept.Sees(box, p)) asks.Add(Toward(p.Middle - eye, (p.hi - p.lo).magnitude * 0.5f, p.faces.Length / 3, null));
         }
         foreach (var t in kept.things) Things(kept, t, shapes[t.shape], eye, box, asks);
         if (there != null) foreach (var p in there.about) Person(kept, folk, p, eye, box, asks);
@@ -83,7 +83,7 @@ public static class DeepCostTool
             for (int i = t.firsts[b]; i < t.firsts[b + 1]; i++)
             {
                 Vector3 to = (Vector3)t.ones[i].at - eye;
-                int level = DeepPicked.Level(to, t.ones[i].at.w, i, DeepPicked.Kelp(t.shape), DeepPicked.Big(t.shape));
+                int level = DeepPicked.Level(to, t.ones[i].at.w, i, DeepPicked.Kelp(t.shape), DeepPicked.Big(t.shape), false);
                 if (level != DeepPicked.Not) asks.Add(Toward(to, DeepSight.Box * 0.7f, tris[level], t.shape + level));
             }
         }
@@ -94,7 +94,7 @@ public static class DeepCostTool
         float far = Vector3.Distance(p.now.at + Vector3.up, eye);
         if (far > DeepFolk.FolkTo || !kept.Sees(box, kept.BoxOf(p.now.at + DeepFolk.Turned(p.now) * Vector3.up))) return;
         var b = folk.builds[p.build];
-        int level = DeepFolkTold.Level(b, far);
+        int level = DeepFolkTold.Level(b, far, false);
         asks.Add(Toward(p.now.at - eye, 1.4f, (DeepFolkTold.Holds(b, p) ? b.levels[level].ends : b.levels[level].body) / 3, $"{b.name}{level}{DeepFolkTold.Holds(b, p)}", true));
     }
 

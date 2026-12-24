@@ -34,6 +34,7 @@ public sealed class DeepShown : MonoBehaviour
     Material rock, house, cloth;
     Vector3 picked = Vector3.one * 1e6f;
     int box = -1, laid;
+    bool plainer;
 
     public bool Done { get; private set; }
 
@@ -128,12 +129,13 @@ public sealed class DeepShown : MonoBehaviour
     public void Picks(Vector3 eye)
     {
         int now = kept.BoxOf(eye);
-        if (now == box && laid == all.Count && (eye - picked).sqrMagnitude < PicksPast * PicksPast) return;
-        (box, laid, picked) = (now, all.Count, eye);
+        bool low = Settings.LowDetail;
+        if (now == box && low == plainer && laid == all.Count && (eye - picked).sqrMagnitude < PicksPast * PicksPast) return;
+        (box, laid, picked, plainer) = (now, all.Count, eye, low);
         foreach (var s in all)
         {
             float off = DeepPicked.Off(eye, s.lo, s.hi);
-            bool drawn = DeepPicked.Drawn(s.piece.part, s.piece.alone, off) && kept.Sees(now, s.piece), shades = DeepPicked.Shades(s.piece.part, off);
+            bool drawn = DeepPicked.Drawn(s.piece.part, s.piece.alone, off, low) && kept.Sees(now, s.piece), shades = DeepPicked.Shades(s.piece.part, off, low);
             s.renderer.enabled = drawn || shades;
             s.renderer.shadowCastingMode = !shades ? ShadowCastingMode.Off : drawn ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
         }
