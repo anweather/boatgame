@@ -522,7 +522,7 @@ export function options(args) {
   if (asked.sea.includes('sea-blue')) sets._SeaBlue ??= [1];
   if (asked.sea.includes('foam-torn')) more.torn ??= '1';
   if (asked.sea.includes('under-clear') && v.under) more.clear ??= '1';
-  v.reefInLife = asked.sea.includes('under-clear') || Number(more.clear ?? 0) > 0;
+  v.reefInLife = more.clear === undefined ? asked.sea.includes('under-clear') : Number(more.clear) > 0;
   if (v.reefInLife) sets._ReefAsInLife ??= [1];
   if (asked.sea.includes('sea-glow')) more.glow ??= '1';
   const land = value('land');

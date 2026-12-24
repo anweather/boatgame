@@ -645,7 +645,8 @@ look, not every round. `views.txt` beside
 them says where each was taken from and how long it took. `--editor` runs the same code in the open Editor's Play mode
 (`ViewTaker.Run`), its Game view cut to 16:9 and scaled to 1280x720. Takes the graphics lock. A take from the build asks for
 the menu's default detail (`-detail 1`) and runs in a save folder of its own (T73), so neither the menu nor a kept pace
-changes the pictures (T59; the Editor's take still uses the Editor's detail). A view counts as taken only with every
+changes the pictures (T59; the Editor's take still uses the Editor's detail), and for the seed's weather without the
+story's rules (`-fair-minutes 0 -fog-days 1 -showers 0`), in which every approved picture was taken; `--story-weather` takes them as a player has it. A view counts as taken only with every
 picture `pictures.json` lists for it, and not when `views.txt` says it was taken before all was made: the tool names
 the others and exits 1.
 

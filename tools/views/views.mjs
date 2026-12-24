@@ -9,11 +9,13 @@ import { release as unlock, take as lock } from '../lib/lock.mjs';
 import { waitForEditors } from '../lib/beside.mjs';
 import { views as parseViews } from '../lib/views.mjs';
 
-const usage = `node tools/views/views.mjs <views file> <folder> [--editor] [--only a,b] [--keep] [--size WxH] [--game <arg>]...
+const usage = `node tools/views/views.mjs <views file> <folder> [--editor] [--only a,b] [--keep] [--size WxH] [--story-weather] [--game <arg>]...
     the build (node tools/make/build.mjs first) takes each view's picture into <folder> as <view>.png (1280x720), and
     views.txt says where each was taken from and how long it took; --editor takes them in the open Editor's Play
     mode instead, by the same code (ViewTaker); --only takes the views named; --keep leaves the folder's other files;
-    --game passes an argument to the build (--game -made-islands: the island maker's islands, I07); --size another window, the pictures still scaled to 1280x720 (F36)
+    --game passes an argument to the build (--game -made-islands: the island maker's islands, I07); --size another window, the pictures still scaled to 1280x720 (F36);
+    the build's weather is the seed's without the story's rules (-fair-minutes 0 -fog-days 1 -showers 0), so what a view does not
+    name stays as the pictures it is held to have it; --story-weather takes them as a player has it
 node tools/views/views.mjs compare <folder a> <folder b> [out]
     each picture of b beside a by region (the golden views' sums, tools/check/golden.py, the horizon from pictures.json; the
     limits times the view's loose=): a line a picture, compare.json and the pictures side by side in out; exits 1 when any moved
@@ -21,6 +23,10 @@ node tools/views/views.mjs sheet <folder> <out.jpg> [title]
     a contact sheet of a take's pictures (not their -without and -outline)`;
 
 export const width = 1280, height = 720;
+
+const steadyWeather = [['-fair-minutes', '0'], ['-fog-days', '1'], ['-showers', '0']];
+
+export const gameArgs = (game = [], storyWeather = false) => [...game, ...(storyWeather ? [] : steadyWeather.filter(([flag]) => !game.includes(flag)).flat())];
 
 export function onlyText(text, only) {
   if (!only) return text;
@@ -51,7 +57,7 @@ export function notTaken(folder, asked) {
   return missingViews(asked, listed, said, (f) => existsSync(path.join(folder, f)));
 }
 
-export async function takeViews(file, folder, { editor: inEditor = false, only = null, keep = false, timeoutMinutes = 40, before = null, game = [], size = [width, height] } = {}) {
+export async function takeViews(file, folder, { editor: inEditor = false, only = null, keep = false, timeoutMinutes = 40, before = null, game = [], storyWeather = false, size = [width, height] } = {}) {
   const out = path.resolve(folder);
   if (!keep) rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
@@ -59,7 +65,7 @@ export async function takeViews(file, folder, { editor: inEditor = false, only =
   writeFileSync(list, onlyText(readFileSync(file, 'utf8'), only));
   await lock('views.mjs');
   try {
-    return await takeLocked(list, out, { inEditor, timeoutMinutes, before, game, size });
+    return await takeLocked(list, out, { inEditor, timeoutMinutes, before, game: gameArgs(game, storyWeather), size });
   } finally {
     unlock();
   }
@@ -162,7 +168,7 @@ async function main() {
   const flag = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
   const plain = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--only' && args[i - 1] !== '--game' && args[i - 1] !== '--size');
   const game = args.flatMap((a, i) => (args[i - 1] === '--game' ? [a] : []));
-  const r = await takeViews(path.resolve(plain[0]), plain[1], { editor: args.includes('--editor'), only: flag('--only')?.split(','), keep: args.includes('--keep'), game, size: flag('--size')?.split('x').map(Number) });
+  const r = await takeViews(path.resolve(plain[0]), plain[1], { editor: args.includes('--editor'), only: flag('--only')?.split(','), keep: args.includes('--keep'), game, storyWeather: args.includes('--story-weather'), size: flag('--size')?.split('x').map(Number) });
   process.stdout.write(r.said);
   for (const film of filmsOf(r.folder)) console.log(film);
   const missing = notTaken(r.folder, r.asked);
