@@ -13,11 +13,47 @@ public static class FoamTorn
 
     public static float Strength(string[] args) => AllLooks.Strength(args, Flag);
 
+    public const float LeastStep = 1f / 75f, MostStep = 0.05f;
+    public const long MovesFor = 8;
+
+    public static bool StepDue(float waited, long movedTexels) => waited >= LeastStep || movedTexels >= MovesFor;
+
     static float Left(float dt, float lasts) => Mathf.Pow(1f / 3f, dt / lasts);
 
     public static Vector4 Laid(float strength, float dt) => new Vector4(Breakers.FoldAt(BreaksUnder, strength), Left(dt, LastsFor), Left(dt, NowFor), Left(dt, StainFor));
 
-    public static readonly Vector4 Short = new Vector4(LongShare, ShortShare, 2f * Mathf.PI / ShortFrom, 2f * Mathf.PI / ShortWhole);
+    public const float Finest = 0.9f, LongFrom = 16f, NotLaid = -1f, WindSea = 0f;
+    public const int LongCoarser = 4;
+
+    public static int Waves(Vector4[] waveA, Vector4[] waveB, int drawn, Vector2 windToward, Vector4[] longer, Vector4[] shortWay, Vector4[] shortFold)
+    {
+        var way = windToward.normalized;
+        int shorter = 0;
+        for (int i = 0; i < longer.Length; i++)
+        {
+            Vector4 a = waveA[i], b = waveB[i];
+            float length = 2f * Mathf.PI / a.z, plain = i < drawn ? Mathf.Clamp01((length / Finest - 2f) * 0.5f) : 0f, squeeze = b.x * a.w * plain * a.z;
+            var fold = new Vector4(squeeze * a.x * a.x, squeeze * a.y * a.y, squeeze * a.x * a.y, Weight(a, way));
+            bool isShort = plain > 0f && length < LongFrom && b.w == WindSea;
+            longer[i] = plain > 0f && !isShort ? fold : new Vector4(0f, 0f, 0f, NotLaid);
+            if (!isShort) continue;
+            shortWay[shorter] = new Vector4(a.x * a.z, a.y * a.z, b.y, i);
+            shortFold[shorter++] = fold;
+        }
+        return shorter;
+    }
+
+    static float Weight(Vector4 wave, Vector2 way)
+    {
+        float from = 2f * Mathf.PI / ShortFrom, whole = 2f * Mathf.PI / ShortWhole, along = Mathf.Clamp01(wave.x * way.x + wave.y * way.y);
+        return Mathf.Lerp(LongShare, ShortShare, Eased(from, whole, wave.z)) * Mathf.Lerp(1f, along * along, Eased(0.5f * from, from, wave.z));
+    }
+
+    static float Eased(float from, float to, float x)
+    {
+        float t = Mathf.Clamp01((x - from) / (to - from));
+        return t * t * (3f - 2f * t);
+    }
 
     public static readonly Vector4 Near = new Vector4(NearMore, NearFull, NearGone, 0f);
 

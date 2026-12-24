@@ -38,7 +38,8 @@ export function counting(text) {
   };
   const none = number(0), one = number(1), pointer = id(), sums = id(), reads = id();
   declared.push(`${pointer} = OpTypePointer Private ${float}`, `${sums} = OpVariable ${pointer} Private ${none}`, `${reads} = OpVariable ${pointer} Private ${none}`);
-  const target = lines.find((l) => /OpName %\w+ "out\.var\.SV_Target0?"/.test(l)).match(/%\w+/)[0];
+  const target = lines.find((l) => /OpName %\w+ "out\.var\.SV_Target0?"/.test(l))?.match(/%\w+/)[0];
+  const written = (l) => (target ? l.includes(`OpStore ${target} `) : /^\s*OpImageWrite /.test(l));
   const from = lines.findIndex((l) => / OpFunction /.test(l)), out = [];
   let block = null;
   const closed = () => {
@@ -52,12 +53,12 @@ export function counting(text) {
     }
     out.push(...block.slice(0, at), ...added);
     for (const l of block.slice(at)) {
-      if (!l.includes(`OpStore ${target} `)) {
+      if (!written(l)) {
         out.push(l);
         continue;
       }
       const a = id(), b = id(), both = id();
-      out.push(`${a} = OpLoad ${float} ${sums}`, `${b} = OpLoad ${float} ${reads}`, `${both} = OpCompositeConstruct ${four} ${a} ${b} ${none} ${one}`, `OpStore ${target} ${both}`);
+      out.push(`${a} = OpLoad ${float} ${sums}`, `${b} = OpLoad ${float} ${reads}`, `${both} = OpCompositeConstruct ${four} ${a} ${b} ${none} ${one}`, target ? `OpStore ${target} ${both}` : l.replace(/(OpImageWrite %\w+ %\w+) %\w+/, `$1 ${both}`));
     }
     block = null;
   };
@@ -75,10 +76,10 @@ export function counting(text) {
   return [...lines.slice(0, from), ...declared, ...out].join('\n');
 }
 
-export function countedShader(run, t, folder, name) {
-  const plain = join(folder, `${name}-counted.txt`);
-  writeFileSync(plain, counting(run('spirv-dis', ['--raw-id', join(folder, `${name}.frag.spv`)], t.env)));
-  run('spirv-as', ['--target-env', 'vulkan1.0', plain, '-o', join(folder, `${name}-counted.frag.spv`)], t.env);
+export function countedShader(run, t, folder, name, from = `${name}.frag.spv`) {
+  const plain = join(folder, `${name}-counted.txt`), stage = from.split('.').at(-2);
+  writeFileSync(plain, counting(run('spirv-dis', ['--raw-id', join(folder, from)], t.env)).replace(/^\s*OpDemoteToHelperInvocation\w*$/gm, ''));
+  run('spirv-as', ['--target-env', 'vulkan1.0', plain, '-o', join(folder, `${name}-counted.${stage}.spv`)], t.env);
 }
 
 const Fewest = 16;
