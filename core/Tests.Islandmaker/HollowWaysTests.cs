@@ -143,9 +143,17 @@ public class HollowWaysTests
     public void ABareHandPushesHerOffTheWallAndTheMastMeetsTheRoof()
     {
         var hands = new RiverHands(Shape.Value);
-        var eye = new Vector3(-44f, 5.2f, -94f);
-        while (Shape.Value.Air(eye.x, eye.y, eye.z) > 0.6f || Mathf.Abs(Shape.Value.Out(eye.x, eye.y, eye.z, 0.05f).y) > 0.5f) eye.z += 0.05f;
-        var off = Shape.Value.Out(eye.x, eye.y, eye.z, 0.05f);
+        Vector3 eye = default, off = default;
+        bool wall = false;
+        for (float x = -48f; x < -30f && !wall; x += 1f)
+            for (float up = 1.1f; up < 1.8f && !wall; up += 0.2f)
+                for (float z = -94f; z < -85f && !wall; z += 0.05f)
+                {
+                    eye = new Vector3(x, 3.9f + up, z);
+                    off = Shape.Value.Out(x, eye.y, z, 0.05f);
+                    wall = Shape.Value.Air(x, eye.y, z) < 0.6f && Mathf.Abs(off.y) < 0.4f;
+                }
+        Assert.IsTrue(wall);
         var push = hands.Pushes(eye, -off, 2);
         Assert.IsTrue(push.HasValue, $"no wall at {eye}, out is {off}");
         Assert.Greater(Vector3.Dot(push.Value, off), 200f);
@@ -186,6 +194,16 @@ public class HollowWaysTests
         {
             File.Delete(file);
         }
+    }
+
+    [Test]
+    public void NoIslandOfTheFirstWorldsStandsInThem([Values(1, 2, 3, 4, 7)] int seed)
+    {
+        var near = new List<IslandPlan>();
+        var at = new Vector2(HollowLaying.Middle.x, HollowLaying.Middle.z);
+        float reach = Ways.rock.net.passages.SelectMany(p => p.points).Max(p => HollowWays.ToHall(p.at) is var h ? new Vector2(h.x, h.z).magnitude : 0f) + 30f;
+        new IslandWorld().NearInWorld(seed, at, 1800f, near);
+        foreach (var p in near) Assert.Greater((p.centre - at).magnitude - p.half, reach, $"an island at {p.centre}");
     }
 
     [Test]

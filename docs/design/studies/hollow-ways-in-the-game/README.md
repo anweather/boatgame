@@ -32,7 +32,7 @@ Not in the bench's pictures but in the game: the torch, the hands, the raft, a h
 
 ## Gone through
 
-All on the triangles the game collides with, by the pages' own walker, pilot and rules (`core/Tests.Islandmaker/HollowWaysTests`, 12):
+All on the triangles the game collides with, by the pages' own walker, pilot and rules (`core/Tests.Islandmaker/HollowWaysTests`, 17):
 
 - **On foot** eleven legs, every one to its end and back: sea to ledge 344 s, ledge to sea 347 s, the three wrong ways, the ring, the rope at the balcony both ways, the way up from the pool under the fall and down again.
 - **No hole:** of 900,000 looks from 600 eyes 43 go through a crack between two finenesses of rock, none as wide as a finger downward. 33 meet rock that would not be shown; there it is black, never sky.

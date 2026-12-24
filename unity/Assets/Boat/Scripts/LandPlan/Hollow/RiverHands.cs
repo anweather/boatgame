@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed class RiverHands
 {
-    public const float Arm = RiverCrew.Arm, Strong = RiverCrew.HandStrong, OnTheRoof = RiverCrew.RoofStrong, MastFrom = 0.8f, MastEvery = 0.35f;
+    public const float Arm = RiverCrew.Arm, Strong = RiverCrew.HandStrong, OnTheRoof = RiverCrew.RoofStrong, MastFrom = 0.8f, MastEvery = 0.35f, Faces = 0.15f;
 
     readonly ICaveRock rock;
 
@@ -18,6 +18,7 @@ public sealed class RiverHands
             var p = shoulder + looks * far;
             if (rock.Air(p.x, p.y, p.z) > 0.03f) continue;
             var n = rock.Out(p.x, p.y, p.z, 0.08f);
+            if (Vector3.Dot(n, looks) > -Faces) continue;
             var flat = new Vector3(n.x, 0f, n.z);
             if (n.y < -0.7f)
             {
