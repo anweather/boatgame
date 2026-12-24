@@ -3,8 +3,8 @@
 #define BOAT_SEA_LAMP
 
 float4 _SeaLamp;
-static const half3 LampWarm = half3(1.0, 0.5, 0.17);
-static const float LampReach = 9.0, LampPathDown = 5.0, LampComesBack = 0.42, LampBrightest = 5.0;
+static const half3 LampWarm = half3(1.0, 0.57, 0.22);
+static const float LampReach = 9.0, LampPathDown = 5.0, LampComesBack = 0.3, LampBrightest = 5.0;
 
 float LampFalls(float d2)
 {

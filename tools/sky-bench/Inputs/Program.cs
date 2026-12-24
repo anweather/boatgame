@@ -231,7 +231,7 @@ public static class Program
         Global("_CloudGlow", glow.x, glow.y, glow.z);
         bool nightEye = dark > closed || closed >= 1f && Environment.GetEnvironmentVariable("BENCH_NIGHT_EYE") == "1";
         Global("_BenchNightKept", keptNow * NightEye.Things(eye, closed, nightEye));
-        var shown = NightEye.Shown(NightEye.NoColour(nightNow, moonNow, nightEye));
+        var shown = NightEye.Shown(NightEye.NoColour(used, nightNow, moonNow, nightEye));
         Global("_NightEye", shown.x, shown.y, shown.z, shown.w);
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "skyinputs: the sky {0:0.00} closed, its cloud glows {1:0.0000}", closed, glow.y));
     }

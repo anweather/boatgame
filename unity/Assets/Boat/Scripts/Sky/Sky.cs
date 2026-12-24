@@ -598,7 +598,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         LowSunLight.Set(landRaised, EveningLight.SunThrough(sunUp), EveningLight.ThroughFrom, EveningLight.ThroughWhole, EveningLight.BladesCatch(sunUp));
         LeafLightShown.Set(sunUp);
         ambient?.Dimmed(FireDim * shadeRaised * DarkNights.Shown(Night, MoonLit, MoonDirection.y) * NightEye.Things(usedToTheDark, closedHere, DarkNights.Switched), EveningLight.ShadeTint(sunUp));
-        SetV(NightEyeId, NightEye.Shown(NightEye.NoColour(Night, moonGives, DarkNights.Switched)));
+        SetV(NightEyeId, NightEye.Shown(NightEye.NoColour(usedToTheDark, Night, moonGives, DarkNights.Switched)));
         IndoorLight.Lifted(shadeLost / shadeRaised);
         var sunLight = lightNow * (adapt * FireDim);
         SetF(SunDimId, hereLook.y);

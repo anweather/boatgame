@@ -3,13 +3,13 @@ using UnityEngine;
 // What the lamp on the raft's pole gives on a dark night (-dark-nights; docs/design/studies/a-night-at-sea/), as plain sums: light falling by the square of the distance from a small warm flame, thrown over the deck, the hands and the foot of the sail in one wide cone from under the lamp's own copper cap, so that one shadow map holds all of it; the same light in the water round the logs; how much it dazzles, which is all for whoever looks at the flame and little for whoever has it behind (the glare falls by the square of the angle, as an eye's does); and how large and bright a point it is from afar, where the air and the dark eye end it. RaftLamp shows it.
 public static class LampLight
 {
-    public const float Bright = 2.6f, Reach = 12f, ConeWide = 150f, ConeWhole = 96f, AimAhead = 1.35f, AimAcross = 0.75f, AimDown = 1.25f;
-    public const float GlareWhole = 14f, FeltNear = 0.35f, Glares = 0.32f;
+    public const float Bright = 3f, Reach = 12f, ConeWide = 150f, ConeWhole = 96f, AimAhead = 1.35f, AimAcross = 0.75f, AimDown = 1.25f;
+    public const float GlareWhole = 14f, FeltNear = 0.35f, Glares = 0.28f;
     public const float Candles = 3f, DarkEye = 2e-7f, PointFrom = 60f, PointWide = 0.012f, Faintest = 0.35f, BrightAt = 400f;
     public const float ShadowFrom = 0.16f;
     public const int ShadowDetail = 1;
 
-    public static readonly Color Warm = new(1f, 0.735f, 0.45f);
+    public static readonly Color Warm = new(1f, 0.78f, 0.51f);
 
     public static Vector3 Aim => new Vector3(-AimAcross, -AimDown, AimAhead).normalized;
 

@@ -16,7 +16,7 @@ public class NightEyeTests
     {
         Assert.That(NightEye.Darkness(0.3f, false), Is.EqualTo(0.3f));
         foreach (float used in new[] { 0f, 0.4f, 1f }) Assert.That(NightEye.Things(used, 0.2f, false), Is.EqualTo(NightClouds.Sees(used)));
-        Assert.That(NightEye.NoColour(1f, 0f, false), Is.Zero);
+        Assert.That(NightEye.NoColour(1f, 1f, 0f, false), Is.Zero);
     }
 
     [Test]
@@ -34,9 +34,10 @@ public class NightEyeTests
     [Test]
     public void ColourIsLostOnlyInTheDark()
     {
-        Assert.That(NightEye.NoColour(0f, 0f, true), Is.Zero);
-        Assert.That(NightEye.NoColour(1f, 1f, true), Is.Zero);
-        Assert.That(NightEye.NoColour(1f, 0f, true), Is.EqualTo(NightEye.Grey));
+        Assert.That(NightEye.NoColour(1f, 0f, 0f, true), Is.Zero);
+        Assert.That(NightEye.NoColour(1f, 1f, 1f, true), Is.Zero);
+        Assert.That(NightEye.NoColour(1f, 1f, 0f, true), Is.EqualTo(NightEye.Grey));
+        Assert.That(NightEye.NoColour(0f, 1f, 0f, true), Is.LessThan(NightEye.Grey * 0.3f), "by a flame");
         Assert.That(NightEye.GreyWhole, Is.LessThan(NightEye.GreyGone));
     }
 

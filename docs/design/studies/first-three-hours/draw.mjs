@@ -42,7 +42,7 @@ export function villageLight(s) {
 
 function drawCay(s, out, size) {
   const [along, inland, up, face, pitch, fov] = s.stood;
-  return bench('sea-bench', ['draw', '--beach', 'cay', '--along', along, '--inland', inland, '--up', up, '--face', face, '--pitch', pitch, '--fov', fov, '--stage', s.stage, '--world', s.world, '--hour', s.hour, '--breeze', 1, '--wind-to', 215, '--set', '_BeachLook=1', '--foam-seconds', 6, ...nights, ...stars, '--size', size, '--out', out]);
+  return bench('sea-bench', ['draw', '--beach', 'cay', '--along', along, '--inland', inland, '--up', up, '--face', face, '--pitch', pitch, '--fov', fov, '--stage', s.stage, '--world', s.world, '--hour', s.hour, '--breeze', 1, '--wind-to', 215, '--set', '_BeachLook=1', '--foam-seconds', 6, ...nights, ...stars, ...(atSea && night(s.hour) ? ['--lights', JSON.stringify([homesLamp])] : []), '--size', size, '--out', out]);
 }
 
 function drawRaft(s, out, size, folder) {
