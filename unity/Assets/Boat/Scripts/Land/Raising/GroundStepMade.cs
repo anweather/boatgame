@@ -134,17 +134,34 @@ public sealed partial class GroundStep : RaisingStep
         System.Func<int, int, bool> hole = cliffHole == null ? fineHole : fineHole == null ? cliffHole : (i, j) => fineHole(i, j) || cliffHole(i, j);
         island.colorBytes = new Color32[n * n];
         for (int k = 0; k < n * n; k++) island.colorBytes[k] = island.colors[k];
-        g.tris = GroundTiles.Grid(n, n, hole);
+        bool big = Big(plan) && GroundTiles.Across(n) > 1;
+        if (!big) g.tris = GroundTiles.Grid(n, n, hole);
         g.tiles = GroundTiles.Across(n) > 1 ? GroundTiles.Cut(island.verts, n, hole) : null;
         g.squares = g.tiles != null ? Squares(island, hole) : null;
         PackForTheMesh(island, g, hole);
         island.layers = layers.Result;
+        Far(island, g, made != null, brokenHole);
+        if (big) LetGo(island);
+    }
+
+    public static bool Big(IslandPlan plan) => plan.planted is { thinned: true };
+
+    static void LetGo(RaisedIsland island)
+    {
+        island.verts = island.normals = null;
+        island.colors = null;
+        island.looks = island.overs = null;
+    }
+
+    static void Far(RaisedIsland island, Made g, bool looked, System.Func<int, int, bool> brokenHole)
+    {
+        int n = island.n;
         int m = (n - 1) / 4 + 1;
         g.farVerts = new Vector3[m * m];
         g.farNormals = new Vector3[m * m];
         g.farColors = new Color[m * m];
-        g.farLooks = made != null ? new Vector4[m * m] : null;
-        g.farOvers = made != null ? new Vector4[m * m] : null;
+        g.farLooks = looked ? new Vector4[m * m] : null;
+        g.farOvers = looked ? new Vector4[m * m] : null;
         for (int j = 0; j < m; j++)
             for (int i = 0; i < m; i++)
             {
@@ -152,18 +169,18 @@ public sealed partial class GroundStep : RaisingStep
                 g.farVerts[j * m + i] = island.verts[from];
                 g.farNormals[j * m + i] = island.normals[from];
                 g.farColors[j * m + i] = island.colors[from];
-                if (made == null) continue;
+                if (!looked) continue;
                 g.farLooks[j * m + i] = island.looks[from];
                 g.farOvers[j * m + i] = new Vector4(0f, 0f, 0f, island.overs[from].w);
             }
         g.farTris = GroundTiles.Grid(m, m);
         if (brokenHole == null) return;
-        var far = FarGround.Of(island.heights, n, step, plan.half, brokenHole);
+        var far = FarGround.Of(island.heights, n, island.step, island.plan.half, brokenHole);
         g.farTris = far.tris;
         g.farVerts = far.verts;
         g.farNormals = System.Array.ConvertAll(far.from, k => island.normals[k]);
         g.farColors = System.Array.ConvertAll(far.from, k => island.colors[k]);
-        if (made == null) return;
+        if (!looked) return;
         g.farLooks = System.Array.ConvertAll(far.from, k => island.looks[k]);
         g.farOvers = System.Array.ConvertAll(far.from, k => new Vector4(0f, 0f, 0f, island.overs[k].w));
     }
