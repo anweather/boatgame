@@ -1227,6 +1227,7 @@ float4 CloudsEnded(CloudsGathered g, LightOnRay r, float start, float deckSeen)
 float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, float deckSeen, float breaks)
 {
     CloudSeenAt = CloudSeenNowhere;
+    StormsReach = SeaOfCloudSeen() ? StormsReachAloft : AfarClearsTo;
     if (UnderTheHorizon(d) && !SeaOfCloudSeen()) return float4(0, 0, 0, 1);
     float3 camera = _WorldSpaceCameraPos;
     float3 o = float3(0.0, Earth + camera.y, 0.0);

@@ -12,14 +12,15 @@ static const float ShelfOut = 1.17, ShelfWide = 0.3, ShelfLow = 420.0, ShelfThic
 static const float ScrapsHigh = 420.0, ScrapsWide = 2600.0, ScrapsThick = 0.3, ScrapsFrom = 0.5, UnderBaseThick = 0.12;
 static const float StormyMost = 0.88, StormyLeast = 0.36, StormyLow = 250.0, StormyTill = 1900.0, StormFlashThick = 5.0;
 
-static float StormFolds = 1.0;
+static float StormFolds = 1.0, StormsReach = AfarClearsTo;
+static const float StormsReachAloft = 6.0;
 static const float FoldsDark = 0.72, ScrapsLit = 0.45;
 static const float3 FoldsTint = float3(0.84, 0.96, 1.2);
 static const float VeilThick = 0.05, VeilHigh = 0.86, VeilDeep = 650.0;
 
 struct StormHere
 {
-    float kept, thick, local, storm;
+    float kept, own, thick, local, storm;
 };
 
 float BodyBase(AfarStorm s, float2 off, float2 with_)
@@ -43,6 +44,7 @@ StormHere StormBodyAt(float3 p, float dist)
     StormHere here;
     [flatten] if (dist >= 0.0) StormFolds = 1.0;
     here.kept = 1.0;
+    here.own = 1.0;
     here.thick = 0.0;
     here.local = 1.0;
     here.storm = 0.0;
@@ -50,6 +52,8 @@ StormHere StormBodyAt(float3 p, float dist)
     {
         float2 off = p.xz - _StormAfar[k].xy;
         float out_ = length(off) / _StormAfar[k].z;
+        if (out_ >= StormsReach) continue;
+        here.own = min(here.own, 1.0 - _StormAfar[k].w * (1.0 - smoothstep(AfarClearsFrom, StormsReach, out_)));
         if (out_ >= AfarClearsTo) continue;
         here.kept = min(here.kept, StormKeptBy(k, out_));
         float marched = StormMarchedShare(k), grown = _StormAfar[k].w, shown = dist < 0.0 ? grown : exp(-BodyComesByFar * (1.0 - marched) - BodyComesByAge * (1.0 - grown));

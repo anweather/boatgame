@@ -22,7 +22,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public int seed = DefaultSeed;
     [Tooltip("The cloud layer: the bases, and the tallest tower's top (m).")]
     public float cloudBase = DefaultCloudBase, cloudTop = DefaultCloudTop;
-    [System.NonSerialized] public bool mountainStands;
     [Tooltip("The weather where the player is sets the sea's wind (in half steps of strength). Off when the test's wind keys or a probe set it by hand.")]
     public bool driveSea = true;
     [Tooltip("How far the clouds drift for each m/s of wind at the sea (they're higher, where it blows harder).")]

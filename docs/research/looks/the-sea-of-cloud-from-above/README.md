@@ -15,6 +15,7 @@ Full size: [noon](noon.jpg), [an hour after dawn](hour-after-dawn.jpg), [four o'
 | A pale blue band along the horizon | The grey day's cool line, meant for an eye under the overcast, was laid over the white floor | Not from above |
 | A grey slab at a storm's foot | Rain under the floor was laid in front of it | Laid behind |
 | Specks and soft squares in the towers | Some rays stepped over thin cloud that others met (half the stride took them away, at a cost not worth it), and the kept picture followed that grain | Held longer from above: no more reads |
+| Upright walls either side of a storm, a dark hole with a hard rim in its tower, the last specks | One cause: where the overcast gives way round a storm, the weather map's ordinary heaps grew into tall coarse banks beside and before the drawn storm | The drawn storm clears them for six of its radii, under an overcast and from above only |
 | Lightning did not show in the floor | The floor's light replaced the flash | The hollows, where it is thin, light up |
 
 ## How white, by the sum
@@ -49,19 +50,20 @@ Texture reads a ray, on the mean, 1280 x 720 (`above.mjs take --count`):
 | four o'clock | 823 | 812 |
 | twenty after sunset | 959 | 948 |
 | broken floor, noon | 1,081 | 1,073 |
-| storm, noon | 1,410 | 1,361 |
+| storm, noon | 1,410 | 1,060 |
 | moonlight | 773 | 762 |
 | from the sea, noon and sunset | 540, 912 | 540, 912 |
 
-**No milliseconds:** no graphics card was here. Off and not compiled in: `SKY_COAST` (18 reads a pixel of the floor, whole picture, only with a mountain) and `SKY_POUR` (one more read each time the shape is asked, only inside the box over a saddle).
+**No milliseconds:** no graphics card was here. Off and not compiled in: `SKY_POUR` (one more read each time the shape is asked, only inside the box over a saddle).
 
 ## For the peak's makers
 
-- **On a page:** `tools/walk-page/page/clouds` is made again from these shaders. Merge, and the light is there. The coast and the pour are the game's alone; `peak-crown` has a pour of its own on the page.
-- **The coast:** set `Sky.mountainStands` while a mountain stands through the clouds. Without it the game lays the floor over the mountain too.
+- **On a page:** `tools/walk-page/page/clouds` is made again from these shaders. Merge, and the light is there. The pour is the game's alone; `peak-crown` has a pour of its own on the page.
+- **The coast is brief 346's** (`feature/clouds-before-land`): its march stops at what is solid, so the cloud thins where it lies shallow on the rock. A shore of my own was pushed here for an hour and is taken out again (`SKY_COAST`,
+  `Sky.mountainStands`: do not use them). The shore in these pictures is the bench's stand-in for theirs.
 - **The pour:** `CloudPour.Saddle` (where, which way is the lee, half its width, how long and how far it falls), `CloudPour.Amount` (0 when the wind is too weak to lift the cloud that high: draw nothing), `CloudPour.Laid` for the
-  `Boat/Peak Cap` material's block, that material with `SKY_POUR` on, and the mountain's heights in `_PeakCapGround`. `ForestBeacon.Soft` shows the drawing. **Nothing in a scene calls either yet.**
-- **For brief 340, which takes the same march apart:** changed here are `GlowFromAbove`, `GlowAllRound` and `GlowSky` (Afterglow), `FloorLight`, `FloorFlash` and `FloorMet` (OvercastFloor), `LightOnRay.glow` and the floor's lines in
+  `Boat/Peak Cap` material's block, that material with `SKY_POUR` on, and the mountain's heights in `_PeakCapGround`. `ForestBeacon.Soft` shows the drawing. **Nothing in a scene calls it yet.**
+- **For brief 340, which takes the same march apart:** changed here are `GlowFromAbove`, `GlowAllRound` and `GlowSky` (Afterglow), `FloorLight` and `FloorFlash` (OvercastFloor), `HeapsOfMap` (HeapsDensity), `StormBodyAt` (StormBody), `LightOnRay.glow` and the floor's lines in
   `CloudLit` (SkyCommon), the order of rain and cloud (TracedClouds), `StarlitShare` and `Starlit` (Starlight). Their branch is neither merged nor written to from here: the brief says never merge.
 
 ## What moves
@@ -73,7 +75,7 @@ The floor drifts with the wind and its lumps rise slowly through it; both were i
 Two fresh agents, not people, shown six pictures and told nothing. Both knew they were high over cloud every time, and the hour nearly every time. **Would they go?** One: yes to the hour after dawn, thirty minutes after sunset and
 moonlight, no to ten minutes after sunset ("murky"). The other: no to five ("you can't stand on clouds"), perhaps to the mountain. What they called false, and what came of it:
 
-- The shore's far end in ragged teeth: smoothed since. It is still a hard line, with no mist on the rock.
+- The shore's far end in ragged teeth: soft since, by the depth of the cloud on the rock. It does not rise and sink with time.
 - The earth's shadow a hard dark band: softened since.
 - The sea a blank slate: it is the bench's stand-in, now with a glitter road and the clouds' shadows, both faint and smooth, no ripples and no wind lanes (tried: they made seams). The game's own sea, which has them, is not in these pictures.
 - The mountain is plastic: a stand-in too.
@@ -83,6 +85,6 @@ They were not asked again after the changes.
 
 ## Not done
 
-- A flash's light has steps in it on the towers, and specks there.
-- A storm's far banks end in an upright wall where the weather map's square shows, as they did before.
+- A flash's light still has steps in it on the floor.
+- From the sea a storm may have the same coarse banks beside it: not looked for, since nothing may change there.
 - The floor's edge at the horizon is a clean line now, but ruler-flat.
