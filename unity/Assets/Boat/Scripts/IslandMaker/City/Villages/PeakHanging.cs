@@ -107,7 +107,7 @@ public static class PeakHanging
     {
         new(0.085f, new(121.2f, 40f, 104f), new(121f, 29.8f, 98f), new(113.4f, 26.75f, 95.5f)),
         new(0.085f, new(113.4f, 26.7f, 95.45f), new(100.4f, 26.55f, 95.35f), new(86f, 26.4f, 95.35f), new(73f, 26.27f, 95.35f)),
-        new(0.085f, new(121.2f, 29.3f, 98f), new(121.4f, 19.6f, 98f), new(121.6f, 13.5f, 95.2f)),
+        new(0.085f, new(121.2f, 29.3f, 98f), new(119.4f, 27.1f, 93.6f), new(118.06f, 26.2f, 86.1f)),
         new(0.085f, new(121.8f, 13.4f, 94.6f), new(130.6f, 8.7f, 94.3f), new(136.6f, 8.4f, 94.3f), new(141.6f, 5.4f, 94.3f), new(149.8f, 5.1f, 94.5f)),
         new(0.085f, new(113.6f, 14.75f, 94.6f), new(100f, 14.5f, 94.35f), new(85.6f, 14.35f, 94.35f)),
         new(0.07f, new(98.25f, 14.4f, 94.3f), new(98.25f, 12.95f, 93.75f)),
@@ -117,12 +117,17 @@ public static class PeakHanging
         new(0.085f, new(161.4f, 7.3f, 98.4f), new(160.7f, 6.35f, 83.2f)),
     };
 
+    public const int StreetRunnel = 3;
+    public static readonly Vector3 RopeEdge = new(118f, 12.04f, 91.1f), RopePost = new(119f, 12.04f, 92.4f), RopeHook = new(118f, 14.8f, 85.8f), RopeSwings = new(119.9f, 14.55f, 91.05f), RopeSpout = new(118.06f, 26.1f, 85.98f), RopeHead = new(121.7f, 14.3f, 94.55f);
+    public static readonly Vector3[] RopeTubs = { new(123f, 12.04f, 94.02f), new(133.6f, 7.4f, 93.98f), new(145f, 4.04f, 94f), new(149.7f, 4.04f, 94.2f) };
+    public const float RopeBeamTop = 12.56f, RopeBeamEnds = 85.4f;
+
     public static readonly Vector3 ReadersBench = new(63f, 26.94f, 69.2f);
 
     public static readonly (Vector3 a, Vector3 b, float drop)[] Nets =
     {
         (new(76f, 47.5f, 104.5f), new(86f, 48.4f, 105f), 5.6f), (new(87f, 48.6f, 105.2f), new(97.4f, 49.2f, 106f), 5.8f), (new(98.6f, 49.4f, 106.2f), new(109f, 48.8f, 106.4f), 5.6f), (new(125f, 48f, 104.6f), new(136f, 48.8f, 104f), 5.8f), (new(137f, 48.8f, 104f), new(148f, 47.6f, 104.6f), 5.6f),
-        (new(56.6f, 33.6f, 73.4f), new(63.4f, 33.2f, 71.6f), 3.6f), (new(95.6f, 22.6f, 65f), new(98f, 22.8f, 58.4f), 3.2f), (new(25.2f, 25f, 113.35f), new(34.8f, 25.6f, 114.35f), 3.3f),
+        (new(56.6f, 33.6f, 73.4f), new(63.4f, 33.2f, 71.6f), 3.6f), (new(95.6f, 22.6f, 65f), new(98f, 22.8f, 58.4f), 3.2f), (new(95.3f, 23.3f, 64.4f), new(86.9f, 25.6f, 66f), 3.4f), (new(86.6f, 25.7f, 66f), new(78.2f, 28.3f, 67.6f), 3.4f), (new(77.9f, 28.4f, 67.7f), new(69.5f, 31.4f, 69.3f), 3.4f), (new(25.2f, 25f, 113.35f), new(34.8f, 25.6f, 114.35f), 3.3f),
     };
 
     public static readonly (Vector3 from, Vector3 toward, float length, float size, bool blue)[] Kites =

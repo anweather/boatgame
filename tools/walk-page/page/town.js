@@ -4,6 +4,10 @@ import { GorgeKept } from './gorge.js';
 
 const Curved = 1, Indoors = 2, Painted = 4, Rails = 3;
 const Band = 50, Large = 17, Small = 2.6, Bulges = 0.75, Bends = 0.985;
+const held = (cell) => {
+  cell.from[1] = Math.max(cell.from[1], Math.ceil(cell.hi[1]) - 2 * Reach + 1);
+  return cell;
+};
 export const Unit = 0.002, Reach = 65.5, Stride = 16, PlaceStep = 1024, Bare = -32768;
 
 const read = async (folder, names, told = () => {}) => {
@@ -193,7 +197,7 @@ export class Town {
       cell.parts.push(i);
       this.reaches(cell, i);
     });
-    return [...by.values()];
+    return [...by.values()].map(held);
   }
 
   reaches(cell, i) {
@@ -223,7 +227,7 @@ export class Town {
         w.hi[k] = Math.max(w.hi[k], c.hi[k]);
       }
     }
-    return [...by.values()];
+    return [...by.values()].map(held);
   }
 
   lay(cell, level, within = false, rounds = false) {
