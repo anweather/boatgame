@@ -1,0 +1,28 @@
+:root { color-scheme: dark; --stone: #0d0f10; --wet: #1b2021; --white: #e4dfd2; --dim: #9b988d; --lamp: #e0a35a; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--stone); color: var(--white); font: 18px/1.55 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+main, #after { max-width: 40rem; margin: 0 auto; padding: max(2.5rem, 9vh) 1.4rem 3rem; }
+h1 { font-weight: 400; font-size: clamp(2.1rem, 8vw, 3.4rem); line-height: 1.08; margin: 0 0 1.2rem; text-wrap: balance; }
+h2 { font-weight: 400; font-size: 1.5rem; margin: 2.4rem 0 .6rem; }
+.lead { font-size: 1.2rem; }
+.small, #credits { color: var(--dim); font-size: 1rem; }
+ol { padding-left: 1.3rem; }
+li { margin: .55rem 0; }
+li span { color: var(--dim); display: block; }
+button { font: inherit; color: var(--white); background: var(--wet); border: 1px solid #3a4142; border-radius: 4px; padding: .55rem 1.1rem; min-height: 44px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--lamp); }
+button:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+button:disabled { color: var(--dim); cursor: default; }
+#go:not(:disabled) { background: var(--lamp); border-color: var(--lamp); color: #1a1208; font-size: 1.15rem; padding: .7rem 1.6rem; }
+#during { position: fixed; inset: 0; background: #000; }
+.half { position: absolute; top: 0; bottom: 0; width: 50%; border: 0; border-radius: 0; background: #000; color: #4b4a45; font-size: 1.15rem; }
+#left { left: 0; } #right { right: 0; }
+.half.took { background: #0c0b09; color: #a5834f; }
+#ask { position: absolute; left: 0; right: 0; top: 30%; text-align: center; color: #57554f; margin: 0; padding: 0 1rem; pointer-events: none; }
+#leave { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(1.2rem + env(safe-area-inset-bottom)); background: #000; color: #57554f; border-color: #26251f; }
+#roll { overflow-x: auto; background: #060707; border-radius: 4px; }
+#map { display: block; height: 260px; cursor: pointer; }
+#places { display: flex; flex-wrap: wrap; gap: .5rem; margin: .9rem 0 1.4rem; }
+#places button { font-size: 1rem; padding: .35rem .8rem; }
+#places button.here { border-color: var(--lamp); color: var(--lamp); }
