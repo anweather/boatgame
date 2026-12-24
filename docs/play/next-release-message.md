@@ -1,6 +1,6 @@
 # To friends: how to get the next version
 
-Six lines to paste (change the number if the release has another). There is nothing to type or switch on: everything new is simply the game.
+Seven lines to paste (change the number if the release has another). There is nothing to type or switch on: everything new is simply the game.
 
 > There is a new Boat, the first since November: https://github.com/anweather/boat-releases/releases/tag/v0.0.14-alpha
 > Your old copy will not find it by itself, so this once, download `Boat-stable-Setup.exe` from the bottom of that page (only that one) and run it.
@@ -8,9 +8,11 @@ Six lines to paste (change the number if the release has another). There is noth
 > From now on start Boat from the Start menu. It looks for a new version each time and updates itself; you can delete the old folder.
 > Your saved game comes along by itself, and the old save is kept. Everything new is on. To see the new beginning, press Esc and choose **New game**, twice.
 > To play together you both need this version: Esc, Play together, **Host**, and read the code to the others; they choose **Join with a code**.
+> By playing you agree to terms.txt, beside the game.
 
 ## What is behind it, for the user
 
+- **terms.txt:** thirteen plain lines (`terms.txt` in this folder), your yes to them still open: `before-you-press-release.md`. An installed copy has the file in `%LOCALAPPDATA%\Boat\current`, where few will look; paste it along if you want it read.
 - **Which page:** `release.mjs` puts the setup on `anweather/boat-releases` and only the zip on `anweather/boatgame`, both with these notes, so the message links the first. Before you paste it, open that link in a window where
   you are not signed in: it must be there, and public. The repository was still without a release when this was last written down; if it has no commit at all, GitHub refuses to make one there, after the zip is already out.
 - **The quick start needs its files:** `node tools/make/island-files.mjs` after `build.mjs`. Without the paintings the release is refused; without the islands' files it only says a note, and the first start is slow.

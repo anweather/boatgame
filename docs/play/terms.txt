@@ -1,0 +1,17 @@
+BOAT: WHAT WE AGREE
+
+By playing Boat you agree to these thirteen lines.
+
+ 1. Boat is free. Play it as you like, and give it, whole and with this file in it, to a friend.
+ 2. Please do not sell it.
+ 3. You have it to play. It still belongs to the people who made it.
+ 4. Parts of it are other people's. licences.txt, beside this file, names them, and their own licences hold for those parts.
+ 5. Please leave those parts, Unity's above all, in the game: do not take them out to use elsewhere or take them apart, except where the law or their own licence lets you.
+ 6. It is not finished. It comes as it is, with no promise that it works or keeps your saved game.
+ 7. As far as the law allows, neither its makers nor Unity, Microsoft and the others in licences.txt answer for any harm that comes of it.
+ 8. Playing alone, the game sends nothing to anybody. If you installed it with the setup, its launcher asks GitHub for a newer version as it starts, unless you told it to stay on one; GitHub then sees your internet address, as any website does.
+ 9. Host, and joining with a code, go through Unity over the internet. Unity signs you in by a number made for that start of the game, with no name or mail address, and sees your internet address.
+10. From then until you leave, your microphone is open and your voice goes to everybody in that game through Unity's Vivox. With the menu closed, M mutes you, and M again lets you speak. We record nothing. Choosing Host, or joining with a code, says yes to this; Host on this network does without Unity, and has no voices.
+11. What Unity does with what it gets: https://unity.com/legal/privacy-policy. Your friends' games get a number that stands for you, not a name, so that a host's saved game can find your place again.
+12. If you are under 13, show a parent these lines, and play online only if they say yes.
+13. If you do not agree, do not play, and delete the game. That ends it.

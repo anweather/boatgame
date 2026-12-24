@@ -27,6 +27,6 @@ Times marked * are from the project's own notes; the rest are guesses.
 ## Still to do, and by whom
 
 - **The sheet of golden views (PC):** `golden.mjs release-sheet v0.0.13-alpha` refuses, for that tag holds no pictures. Use `golden.mjs sheet <take> <out.jpg>`, this once with nothing beside it.
-- **The papers (the user):** five things to say yes or no to, on one page: `docs/play/the-papers.md`. The old robot figure may stay.
-- **Others' licences (PC):** `build.mjs` writes `licences.txt` beside `Boat.exe` now, and says what it cannot name. See that it is there. `release.mjs` refuses a build without it.
+- **The papers (the user):** five things to say yes or no to, and your own steps in order, on half a page: `docs/play/before-you-press-release.md` (what they rest on: `docs/play/the-papers.md`). The old robot figure may stay.
+- **Others' licences (PC):** `build.mjs` writes `licences.txt` beside `Boat.exe` now, and says what it cannot name. See that it is there, and `terms.txt` with it. `release.mjs` refuses a build without either.
 - **Nothing to type:** a friend starts Boat and has everything new. Two friends who did start differently are told what differs and can start again alike from the menu.
