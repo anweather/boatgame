@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>From the Cay to the Evening Door</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="claude:search" content="A voyage from a sailing game that anybody can walk in, in the browser or on a phone: from the home village by raft to a first isle, nine cities, a ship at anchor on the last night, and the bay inside the Evening Door. One goes ashore anywhere, walks its streets, stairs and homes, and turns the hour from noon to dusk; inside the Evening Door the sun sets by itself, the stars come out and the village sings.">
+<link rel="stylesheet" href="page.css">
+<link rel="modulepreload" href="rules.js">
+</head>
+<body>
+<canvas id="view"></canvas>
+<main id="places"><header><h1 id="title">From the Cay to the Evening Door</h1><p id="said"></p><h2 id="who-said">Who are you today?</h2><div id="who"></div></header><ol id="list"></ol></main>
+<section id="wait"><h2 id="wait-name"></h2><p id="wait-line"></p><div class="share"><i id="wait-share"></i></div></section>
+<section id="trouble"><h2>That did not work</h2><p id="trouble-said"></p><button id="again">Back to the places</button></section>
+<p id="hint"></p>
+<div id="marks"></div>
+<div id="birds" role="img"></div>
+<p id="house"></p>
+<p id="under"><b></b><span></span></p>
+<div id="bar"><button id="button" aria-label="The hour and the places">&#9728;</button></div>
+<div id="panel">
+<label for="hour" id="hour-said"><span>Noon</span><span>Low sun</span><span>Dusk</span></label>
+<input id="hour" type="range" min="0" max="1" step="0.001" value="0.5" aria-label="The hour">
+<p id="company"></p>
+<label id="same-row"><input id="same" type="checkbox" checked> The same hour for all of us</label>
+<div id="words"><p>Words</p>
+<label for="words-size"><span>Small</span><span>Large</span></label>
+<input id="words-size" type="range" min="0" max="3" step="1" value="0" aria-label="How large words are">
+<label for="words-glow"><span>Soft glow</span><span>Strong glow</span></label>
+<input id="words-glow" type="range" min="0" max="2" step="1" value="0" aria-label="How strong the glow behind words is">
+<label id="under-row"><input id="words-under" type="checkbox"> Words under the picture</label></div>
+<div class="row"><button id="wave">Wave</button><button id="sit">Sit down</button></div>
+<div class="row"><button id="back">Back to the start</button><button id="others">Other places</button></div>
+</div>
+<pre id="debug"></pre>
+<script type="module" src="main.js"></script>
+</body>
+</html>
