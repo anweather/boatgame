@@ -39,6 +39,30 @@ public class StormsAfarTests
     }
 
     [Test]
+    public void ByDayAWhiteTopIsSeenFartherAndUnderALowSunAsFarAsBefore()
+    {
+        foreach (float sunUp in new[] { -0.9f, 0f, 0.02f, StormsAfar.DayFrom }) Assert.That(StormsAfar.GoneAt(sunUp), Is.EqualTo(StormsAfar.Gone), $"the sun at {sunUp}");
+        foreach (float sunUp in new[] { StormsAfar.DayWhole, 0.83f, 1f }) Assert.That(StormsAfar.GoneAt(sunUp), Is.EqualTo(StormsAfar.GoneByDay), $"the sun at {sunUp}");
+        Vector4[] into = new Vector4[StormsAfar.Most], life = new Vector4[StormsAfar.Most];
+        Assert.That(StormsAfar.Find(Held(new Vector2(80000f, 0f), 0.8f), Vector2.zero, Vector2.zero, into, life, StormsAfar.GoneAt(0.9f)), Is.EqualTo(1));
+        Assert.That(StormsAfar.Find(Held(new Vector2(91000f, 0f), 0.8f), Vector2.zero, Vector2.zero, into, life, StormsAfar.GoneAt(0.9f)), Is.EqualTo(0));
+    }
+
+    [Test]
+    public void TheShaderTakesTheSameHoursForDayAndLosesAStormWhereTheListDoes()
+    {
+        string shader = System.IO.File.ReadAllText(System.IO.Path.Combine(Shaders(), "StormAfar.hlsl"));
+        float Said(string name) => float.Parse(System.Text.RegularExpressions.Regex.Match(shader, $@"\b{name} = ([0-9.]+)").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.That(Said("AfarNoonFrom"), Is.EqualTo(StormsAfar.DayFrom));
+        Assert.That(Said("AfarNoonWhole"), Is.EqualTo(StormsAfar.DayWhole));
+        Assert.That(Said("AfarGone"), Is.EqualTo(StormsAfar.Gone));
+        Assert.That(Said("DayGone"), Is.EqualTo(StormsAfar.GoneByDay));
+    }
+
+    static string Shaders([System.Runtime.CompilerServices.CallerFilePath] string here = "") =>
+        System.IO.Path.Combine(System.IO.Path.GetDirectoryName(here), "../../unity/Assets/Boat/Scripts/Sky/Shaders");
+
+    [Test]
     public void TheSeedsOwnStormsComeNearestFirstForTheNearHideTheFar()
     {
         int seen = 0;
