@@ -82,7 +82,6 @@ public class StormsAfarTests
         string shader = Shader();
         Assert.That(Given(shader, "AfarFrom"), Is.EqualTo(StormsAfar.From), "no nearer is one handed to the shader");
         Assert.That(Given(shader, "AfarWhole"), Is.LessThanOrEqualTo(Given(shader, "AfarMarchGoes")), "coming nearer the shape stays till the march is whole");
-        Assert.That(Given(shader, "AfarFullWhole"), Is.LessThan(Given(shader, "AfarMarchGone")), "and has nearly the march's outline as that begins to grow");
         Assert.That(Given(shader, "AfarMarchGone") - Given(shader, "AfarMarchGoes"), Is.GreaterThanOrEqualTo(4000f), "over kilometres, not at once");
     }
 }

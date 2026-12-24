@@ -75,7 +75,7 @@ SkyAir SkyAirAt(float3 d, float3 sun, float disc)
 half3 SkySeen(SkyAir a, float3 d, float3 sun, float3 night, float4 clouds, float bands, half3 haze, float curtains = 1.0)
 {
     clouds = OvercastAtEvening(clouds, d, sun);
-    float3 sky = lerp(StormsAfar(d, sun, Veils(d, sun, Cirrus(d, sun, night)), haze) * lerp(1.0, GloomDims, _SkyHere.x * a.shut), DeckGrey(a.atmos), a.deck * a.shut);
+    float3 sky = lerp(StormsAfar(d, sun, Veils(d, sun, Cirrus(d, sun, night)), haze, a.air) * lerp(1.0, GloomDims, _SkyHere.x * a.shut), DeckGrey(a.atmos), a.deck * a.shut);
     sky = lerp(sky, haze, smoothstep(0.0, MurkShieldFull, _StormMurk));
     float near = a.near * a.shut * lerp(DryDeckHaze, 1.0, _SkyHere.y);
     float3 seen = HazeUnderDeck(clouds.rgb + sky * clouds.a, d, a.atmos, near);
