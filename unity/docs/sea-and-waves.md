@@ -962,7 +962,7 @@ at the moment's own settling time (`ChanceMoment.settles`, `FreakWaves.SettlesAt
 5 s tick), foretold when it begins (`ChanceBook.Foretell`, the same draw) so every machine shows it the same. While it
 waits it stands 1.6 times steeper before it breaks (`RingInSea.WaitingSteeper`) and the line of white along its top is
 as white as its odds (`FreakFate.White`, from 0.3; the sea shader's `_SeaRingWhite`); settled to break, it breaks
-aboard with B286's rule at three times the reach (`Meteors.FreakDeck`, 1.2 m); settled to roll under, its white dies
+aboard with B286's rule at three times the reach (`RoguesInPlay.FreakDeck`, 1.2 m); settled to roll under, its white dies
 away over 6 s as it sinks to half its height (`FreakFate.HeightKept`, `RolledHeight`: under the hulls and as drawn), and it
 breaks nothing and brings nothing aboard (`RingInSea.Deck` none), so she lifts and rides it (the lucky end, the
 curator). The user's ruling (#1262): a breaking one hurts but met head-on never capsizes her; a decked hull takes below
