@@ -241,6 +241,12 @@ public sealed partial class PlayedVoyage
 
     public void EarnsTheShip()
     {
+        EarnsTheKeel();
+        PaysForHer();
+    }
+
+    public void EarnsTheKeel()
+    {
         Begins("the village");
         book.Begun(seed, near);
         Asks.givesTheRaft = true;
@@ -248,6 +254,10 @@ public sealed partial class PlayedVoyage
         Hands("looking about", pace.looksAbout);
         int first = Asks.yard.Next.coins + Asks.yard.Next.timber * Asks.yard.price.YardAsks("timber");
         Earns(first);
+    }
+
+    void PaysForHer()
+    {
         Begins("the ship, a piece at a time");
         int city = Asks.yard.city;
         var way = sea.ToCity(city).wayFromDock;

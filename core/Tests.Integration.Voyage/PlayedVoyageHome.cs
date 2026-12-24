@@ -25,6 +25,17 @@ public sealed partial class PlayedVoyage
 
     static readonly Vector2 Gate = EveningDoorPlace.Centre + new Vector2(-900f, EveningDoorIsle.SeawayNorth), Anchorage = EveningDoorPlace.Centre + new Vector2(150f, 6f);
 
+    public void HasHerAndTheSong()
+    {
+        for (int k = 0; k < ShipPieces.Count; k++) book.PayAPieceByHand(world);
+        world = Asks.yard.ReadyAt + 1.0;
+        ship.Launch(world, Vector3.zero, 0f);
+        ship.TakeTheWedge();
+        OpensTheSong();
+        song.Story.Knows(1234);
+        AtHome();
+    }
+
     List<Vector2> ToTheDoor()
     {
         var start = sea.ToCity(Asks.yard.city).fromDock;
