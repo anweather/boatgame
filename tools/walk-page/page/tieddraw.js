@@ -29,8 +29,8 @@ void main() {
   vec3 way = normalize(n + vec3(0.0, 1e-6, 0.0)), c = max(own, 0.0);
   if (dot(way, eye - at) < 0.0) way = -way;
   if (on.y > -0.5) {
-    float s = abs(fract(on.x * 9.0 + on.y * 3.0) - 0.5) * 2.0, wide = clamp(fwidth(on.x) * 9.0 * 2.0, 0.0, 1.0);
-    c *= mix(0.42 + 0.72 * smoothstep(0.0, 0.55, s), 0.85, wide);
+    float s = abs(fract(on.x * 19.0 + on.y * 3.0) - 0.5) * 2.0, wide = clamp(fwidth(on.x) * 38.0, 0.0, 1.0);
+    c *= mix(0.3 + 0.86 * smoothstep(0.0, 0.62, s), 0.85, wide) * (0.9 + 0.2 * noise(vec2(on.x * 380.0, on.y * 24.0)));
     c *= 0.86 + 0.28 * noise(vec2(on.x * 60.0, on.y * 40.0));
   } else if (on.y > -1.5) c *= 0.8 + 0.4 * noise(at.xz * 23.0 + at.y * 17.0);
   vec4 l = lampsAt(at, way);
@@ -90,6 +90,8 @@ void main() {
   float time = sqrt(max(on.y, 0.0) * 0.204 + 0.02), s = time * 5.0 - clock * 5.0, a = noise(vec2(on.x * 2.6 + 7.0 + 0.5 * s, s * 2.1)), b = noise(vec2(on.x * 6.0 - 0.3 * s, s * 6.3)), c_ = noise(vec2(on.x * 13.0, s * 17.0)), beads = smoothstep(0.5, 13.0, on.y);
   float body_ = a * 0.6 + b * 0.35 + c_ * 0.2, edge = abs(on.x) + 0.35 * (b - 0.5) + 0.25 * (c_ - 0.5);
   float much = smoothstep(1.0, 0.25, edge) * mix(0.62 + 0.3 * b, smoothstep(0.42, 0.78, body_), beads) * (1.0 - smoothstep(38.0, 70.0, on.y));
+  much *= mix(1.0, 0.35 + 1.1 * noise(vec2(on.x * 19.0 + b * 2.0, s * 1.3)) * noise(vec2(on.x * 7.0, s * 3.1 + 4.0)) * 1.9, smoothstep(9.0, 2.0, length(at - eye)));
+  if (falls.w > 0.5) much = smoothstep(1.0, 0.3, abs(on.x)) * smoothstep(0.62, 0.8, noise(vec2(falls.w * 7.0, time * 9.0 - clock * 9.0))) * (1.0 - smoothstep(0.7, 1.0, on.y / falls.x));
   float lit_ = sunned(at, vec3(0.0, 1.0, 0.0)), toward = pow(max(dot(normalize(at - eye), sunWay), 0.0), 6.0);
   vec3 c = vec3(0.86, 0.9, 0.93) * (skyLight(vec3(0.0, 0.6, 0.0)) * 0.8 + sunLight * lit_ * (0.35 + 1.2 * toward)) * (0.62 + 0.6 * b * b + 0.35 * c_);
   colour = vec4(toned(hazed(c, at)).rgb, clamp(much, 0.0, 0.95));
@@ -148,8 +150,8 @@ export class TiedDrawn {
       const [p, at] = onStreet(t[0]);
       return { from: [p[0], p[1] - 0.06, t[2] + 0.06], long: p[1] - t[1] - 0.42, wide: 0.55, at };
     }).concat(Array.from({ length: 7 }, (_, i) => {
-      const u = 0.08 + i * 0.135, a = said.hook, b = said.swings;
-      return { from: a.map((v, k) => v + (b[k] - v) * u - (k === 1 ? 0.08 : 0)), long: 2.2 + ((i * 1.7) % 1.3) * 3, wide: 0.13, at: 0.4 + 5 * u };
+      const u = [0.07, 0.16, 0.38, 0.45, 0.66, 0.71, 0.9][i], a = said.hook, b = said.swings;
+      return { from: a.map((v, k) => v + (b[k] - v) * u - (k === 1 ? 0.08 : 0)), long: 3 + ((i * 1.7) % 1.3) * 3, wide: 0.13, at: 0.4 + 5 * u, drips: 1 + i };
     }));
     Object.assign(this, { gl, said, solid: linked(gl, program(gl, solid)), running: linked(gl, program(gl, running)), falling: linked(gl, program(gl, falling)), rags: linked(gl, program(gl, rags)), empty: gl.createVertexArray(), street: buffered(gl, waters, [3, 4]), gutter: buffered(gl, new Array(7 * 6).fill(0), [3, 4], gl.DYNAMIC_DRAW), made: buffered(gl, new Array(Most * Wide).fill(0), [3, 3, 3, 2], gl.DYNAMIC_DRAW), data: new Float32Array(Most * Wide), n: 0, reach: 0, hung: 0, puffs: [], blows: 0 });
   }
@@ -255,9 +257,9 @@ export class TiedDrawn {
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 82);
     }
     counted.draws += 2;
-    for (const { from, long: drop, wide, at } of this.spouts) {
+    for (const { from, long: drop, wide, at, drips = 0 } of this.spouts) {
       if (this.reach < at) continue;
-      told(gl, this.falling, { from, falls: [drop, 0, wide, 0], turnedBy: 0.6 });
+      told(gl, this.falling, { from, falls: [drop, 0, wide, drips], turnedBy: 0.6 });
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 82);
       counted.draws++;
     }

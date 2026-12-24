@@ -1,4 +1,4 @@
-// Plays hold the rope on the made page by orders in words, with the page's time stood still between them, so that a picture is of the moment it says and a slow machine plays as a quick one does: `look a,b` turns degrees right and up, `left`, `right`, `both` close hands, `open`, `open left`, `open right` open them, `haul 3` hand over hand, `back`, `ahead`, `aside -1` hold a key till `stop`, `sit`, `goes x,z` sets one down beside the beam, `wait 2.5` seconds, `until Hangs 20` a stage at most so long, `tend Leans 90` the same while giving her slack when she asks, `shot name`. Usage: node tools/walk-page/rope.mjs play <folder> "<orders; ...>" [--out made page] [--size 960x540] [--film (a picture each tenth of a second, an mp4)] [--friend (a second page, stepped with the first; an order for it begins with `2:`)], or rope.mjs serve <port> <folder>, then curl --data "<orders>" http://127.0.0.1:<port>/ (a picture after each).
+// Plays hold the rope on the made page by orders in words, with the page's time stood still between them, so that a picture is of the moment it says and a slow machine plays as a quick one does: `look a,b` turns degrees right and up, `left`, `right`, `both` close hands, `open`, `open left`, `open right` open them, `haul 3` hand over hand, `back`, `ahead`, `aside -1` hold a key till `stop`, `sit`, `goes x,z` sets one down beside the beam, `wait 2.5` seconds, `until Hangs 20` a stage at most so long, `tend Leans 90` the same while giving her slack when she asks, `shot name`. Usage: node tools/walk-page/rope.mjs play <folder> "<orders; ...>" [--out made page] [--size 960x540] [--film (a picture each tenth of a second, an mp4)] [--friend (a second page, stepped with the first; an order for it begins with `2:`)], or rope.mjs serve <port> <folder>, (--friend: whoever is asked is the second page, and the first holds the rope well by itself), then curl --data "<orders>" http://127.0.0.1:<port>/ (a picture after each).
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -97,6 +97,7 @@ export class Player {
           window.stills.skips = false;
         }, [Math.min(part, n - i), Step]);
         await new Promise((r) => setTimeout(r, 12));
+        if (m.tending) await m.tends();
       }
       if (this.film) await this.page.screenshot({ path: join(this.film.folder, `${String(this.film.n++).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 88, timeout: 60000 });
       const news = await this.hears(Math.min(part, n - i) * Step / 1000);
@@ -107,6 +108,20 @@ export class Player {
       }
     }
     return false;
+  }
+
+  async tends() {
+    const { slack, tugs, drop, stage, near } = await this.page.evaluate(() => {
+      const t = window.walk.tied, r = t.round;
+      return { slack: r.Slack, tugs: r.tugs, drop: r.drop, stage: r.stage, near: t.near };
+    });
+    if (!near) return;
+    if (stage === 3 && drop <= 0 && slack < 0.3 && (tugs > (this.tugs ?? 0) || slack < 0.05)) this.gives = true;
+    if (slack > 1.1 || stage !== 3) this.gives = false;
+    this.tugs = tugs;
+    await this.key('KeyQ', stage < 11);
+    await this.key('KeyE', stage < 11 && !this.gives);
+    await this.key('KeyS', stage === 4 || stage === 5 || stage === 6);
   }
 
   async hears(dt) {
@@ -248,7 +263,14 @@ async function main() {
     return g.close();
   }
   mkdirSync(b, { recursive: true });
-  const g = await begun({ out, size, friends: 0 }), p = Object.assign(new Player(g.pages[0], b), { serves: true });
+  const g = await begun({ out, size, friends: friend ? 1 : 0 }), p = Object.assign(new Player(g.pages.at(-1), b), { serves: true });
+  if (friend) {
+    const holds = Object.assign(new Player(g.pages[0], b), { tending: true, mates: [] });
+    p.mates = [holds];
+    await holds.does('goes 0.7,1.9');
+    await p.does('goes -1.1,1.2');
+    await p.does('look -62,-4');
+  }
   let n = 0;
   createServer((q, r) => {
     let text = '';

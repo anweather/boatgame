@@ -577,7 +577,7 @@ return;
 if((this.lift<1)){return;
 }(this.lift=0);
 (this.lifts=(this.lifts + 1|0));
-if(((this.slips>0)&&(this.lifts>3))){(this.hung=1);
+if((this.slips>0)){(this.hung=1);
 this.Turns(9);
 return;
 }

@@ -284,11 +284,24 @@ function reached(first, to) {
   place.set(held, (first + 2) * 3);
 }
 
-export function pared(folk, crowd, build, stays) {
+function unsmiled(l, b, grain) {
+  const part = (v) => b.painted[l.square[v]]?.[3], own = (v) => (l.first[v] === Head || l.second[v] === Head) && !l.thing[v], at = (v, c) => l.at[c][v] / grain, all = Array.from({ length: l.n }, (_, v) => v).filter(own), iris = all.filter((v) => part(v) === 5), high = l.at[1].slice();
+  if (!iris.length) return high;
+  const eye = iris.reduce((n, v) => n + at(v, 1), 0) / iris.length, teeth = all.filter((v) => part(v) === 0 && at(v, 1) < eye - 0.045 && Math.abs(at(v, 0)) < 0.04);
+  if (!teeth.length) return high;
+  const line = teeth.reduce((n, v) => n + at(v, 1), 0) / teeth.length, front = teeth.reduce((n, v) => Math.max(n, at(v, 2)), -9);
+  for (const v of all) {
+    const wide = Math.abs(at(v, 0)), off = at(v, 1) - line, near = soft(1 - Math.abs(off) / 0.026) * soft(1 - Math.max(0, wide - 0.03) / 0.022) * (at(v, 2) > front - 0.045 ? 1 : 0);
+    if (near > 0) high[v] = Math.round((at(v, 1) - near * (0.55 * off + 0.0085 * (wide / 0.03) ** 2 - 0.002)) * grain);
+  }
+  return high;
+}
+
+export function pared(folk, crowd, build, stays, grave = false) {
   const b = folk.builds[build], levels = b.levels.map((l) => {
     const tri = l.tri.slice();
     for (let t = 0; t < tri.length; t += 3) if (![0, 1, 2].every((k) => stays(l, tri[t + k], b))) tri[t + 1] = tri[t + 2] = tri[t];
-    return { ...l, tri };
+    return grave ? { ...l, tri, at: [l.at[0], unsmiled(l, b, folk.grain), l.at[2]] } : { ...l, tri };
   });
   crowd.meshes[folk.builds.length] = [];
   return folk.builds.push({ ...b, levels }) - 1;

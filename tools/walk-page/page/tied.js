@@ -6,7 +6,7 @@ import { Blue, Cane, Dark, Grey, Hemp, TiedDrawn } from './tieddraw.js';
 import { TiedSound } from './tiedsound.js';
 
 export const Stage = { Ties: 0, Offers: 1, Looks: 2, Goes: 3, Leans: 4, Slips: 5, Hangs: 6, Climbs: 7, Rests: 8, Hooked: 9, Returns: 10, Thread: 11, Done: 12, Caught: 13, Alone: 14, Coils: 15, Stares: 16, Sits: 17, Tomorrow: 18 };
-const Near = 5.5, Reach = 1.6, Wound = 0.112, Rope = 0.0115, Said = 28, Watch = 'peak-kite-maker', Tall = 1.08;
+const Near = 5.5, Reach = 1.6, Wound = 0.112, Rope = 0.0098, Said = 28, Watch = 'peak-kite-maker', Tall = 1.08;
 const mix = (a, b, u) => a + (b - a) * u, clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v)), soft = (u) => ((u = clamp(u)), u * u * (3 - 2 * u)), lerp = (a, b, u) => a.map((v, i) => mix(v, b[i], u)), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), unit = (v) => {
   const m = Math.hypot(...v) || 1;
   return v.map((x) => x / m);
@@ -33,6 +33,8 @@ export class Tied {
     drawn.peak.gust = { front: -1e6, at: (x) => this.round.gust.At(x - said.edge[0]) };
     const kind = folk.builds.findIndex((b) => b.name === Watch), look = folk.looks.find((l) => l.build === kind) ?? folk.looks[0];
     this.her = new Figure(folk, pared(folk, drawn.crowd, look.build, (l, v, b) => l.first[v] !== 12 || l.at[2][v] / folk.grain > -0.095 || b.painted[l.square[v]][3] !== 0 || b.painted[l.square[v]][0] > 1.4 * b.painted[l.square[v]][1]), [...look.wears], { hat: true, size: Tall });
+    this.smiling = this.her.build;
+    this.grave = pared(folk, drawn.crowd, this.smiling, () => true, true);
     this.her.phase = 0;
     this.voice = { figure: this.her, n: 901, i: -1, kind: 'stand', talk: { speaks: false }, child: false, stands: said.edge };
     this.own = new Friend(folk, state.who).figure;
@@ -104,8 +106,8 @@ export class Tied {
   }
 
   feet(r = this.round) {
-    const { edge } = this.said, hangs = r.stage === Stage.Slips || r.stage === Stage.Hangs || r.stage === Stage.Caught, off = r.drop > 0 ? (hangs ? 0.5 : 0.42) * soft(r.drop * 2.2) : 0, sways = r.drop > 0.3 && hangs ? 0.3 * Math.sin(r.since * 2.1) * Math.min(1, r.drop) : 0;
-    return [edge[0] + off + sways, this.high(r.outBy) - r.drop - 0.95 * soft(r.drop * 1.6), edge[2] - r.outBy - (r.stage === Stage.Slips || r.stage === Stage.Hangs ? 0.25 * soft(r.drop) : 0)];
+    const { edge } = this.said, hangs = r.stage === Stage.Slips || r.stage === Stage.Hangs || r.stage === Stage.Caught, off = r.drop > 0 ? (hangs ? 0.56 : 0.42) * soft(r.drop * 2.2) : 0, sways = r.drop > 0.3 && hangs ? 0.3 * Math.sin(r.since * 2.1) * Math.min(1, r.drop) : 0;
+    return [edge[0] + (this.falls ?? 1) * off + sways, this.high(r.outBy) - r.drop - 0.95 * soft(r.drop * 1.6), edge[2] - r.outBy - (r.stage === Stage.Slips || r.stage === Stage.Hangs ? 0.25 * soft(r.drop) : 0)];
   }
 
   before(dt, body) {
@@ -270,6 +272,12 @@ export class Tied {
     this.sketch.reach = r.water;
     this.sketch.hung = r.hung;
     this.sketch.blows = this.wind;
+    if (stage === Stage.Offers && r.since > 4 && !this.hinted && this.near) {
+      this.hinted = true;
+      this.tellsHands();
+    }
+    const one = stage === Stage.Leans && r.holders.length > 0 && r.holders.every((h) => h.Closed < 2) && r.holders.some((h) => h.Closed === 1);
+    this.oneHand = one ? (this.oneHand ?? 0) + dt : 0;
     this.sound.step(dt, { r, holds: this.holds, pull: this.pull ?? 0, runs: this.holds ? this.runs : 0, wind: this.wind, comes: r.gust.At(-22), ear: this.body.at, said: this.said, slides: this.slides, yaw: this.state.yaw });
     this.turnsToHer(dt);
     if (stage === Stage.Tomorrow) this.sleeps(dt);
@@ -279,13 +287,15 @@ export class Tied {
     }
   }
 
+  tellsHands() {
+    this.hints(this.touch ? 'Your two hands: a thumb held on the left, a thumb held on the right' : 'Your two hands: the two mouse buttons, or Q and E. Held down, a hand is closed', 6);
+  }
+
   turns(stage) {
-    if (stage === Stage.Offers && !this.hinted) {
-      this.hinted = true;
-      this.hints(this.touch ? 'Your two hands: a thumb held on the left, a thumb held on the right' : 'Your two hands: the two mouse buttons, or Q and E. Held down, a hand is closed', 6);
-    }
+    if (stage === Stage.Looks) this.hinted = true;
     if (stage === Stage.Looks && !this.spoke) this.spoke = this.says('One, wait. Two, more.', 1.1);
     if (stage === Stage.Tomorrow) this.says('Tomorrow.', 0.3);
+    if (stage === Stage.Slips) this.falls = (this.round.First?.aside ?? 1) < 0 ? -1 : 1;
     if (stage === Stage.Hooked) this.sound.clicks();
     if (stage === Stage.Thread) Object.assign(this, { sat: false, comesTo: null, refused: false });
     if (stage === Stage.Done && (this.had || this.out)) {
@@ -426,6 +436,7 @@ export class Tied {
     f.reaches = null;
     f.tilt = null;
     f.floats = false;
+    f.build = st < S.Looks || st >= S.Hooked && st <= S.Done ? this.smiling : this.grave;
     let at = this.feet(), yaw = Math.atan2(whom[0] - at[0], whom[2] - at[2]), look = eyes, name = 'standing easy', turnBy = 5;
     const water = [edge[0], edge[1] + 3 + 2 * Math.sin(this.clock * 0.4), hook[2]];
     if (friend) {
@@ -433,6 +444,12 @@ export class Tied {
       yaw = Math.PI;
       look = st === S.Thread || st === S.Done ? eyes : this.outAt() ?? water;
       name = st === S.Slips || st === S.Hangs ? 'hands on the hips, standing' : 'standing easy';
+      const o = this.out ? null : this.others().find((q) => q.at && idOf([...this.together.friends].find(([, p]) => p === q)[0]) === r.outer);
+      if (o && st >= S.Goes && st <= S.Returns) {
+        const g = o.figure, bal = 0.55, c = Math.cos(g.yaw), n = Math.sin(g.yaw);
+        g.tilt = r.lean > 0.02 ? { pivot: o.at, axis: [-1, 0, 0], by: 0.72 * soft((r.lean / 0.75) * 1.25) } : r.drop > 0.3 ? { pivot: [o.at[0], o.at[1] + 1, o.at[2]], axis: [1, 0, 0], by: -0.4 } : null;
+        g.reaches = r.drop > 0.3 || r.low > 0.4 || r.lean > 0.02 ? null : [[o.at[0] + c * bal, o.at[1] + 1.2, o.at[2] - n * bal], [o.at[0] - c * bal, o.at[1] + 1.2, o.at[2] + n * bal]];
+      }
     }
     const chest = (up, on, side = 0) => [at[0] + Math.sin(f.yaw) * on + Math.cos(f.yaw) * side, at[1] + up * f.size, at[2] + Math.cos(f.yaw) * on - Math.sin(f.yaw) * side];
     if (st === S.Ties && !friend) {
@@ -481,6 +498,14 @@ export class Tied {
         this.pole = { from: grip.map((v, i) => v - way[i] * 0.55), to: to.map((v, i) => v - (i === 1 ? 0.1 : 0)) };
         f.reaches = [grip.map((v, i) => v + way[i] * 0.22), grip.map((v, i) => v - way[i] * 0.2)];
         look = to;
+        if (this.oneHand > 2.5) {
+          const lifts = 0.06 * Math.sin(this.clock * 5);
+          f.tilt = null;
+          yaw = 0;
+          look = eyes;
+          this.pole = null;
+          f.reaches = [chest(1.24 + lifts, 0.3, 0.13), chest(1.24 + lifts, 0.3, -0.13)];
+        }
       } else if (st === S.Slips || st === S.Hangs) {
         if (r.drop > 0.02) {
           name = 'leaping';
@@ -498,7 +523,7 @@ export class Tied {
       } else if (st === S.Climbs) {
         name = 'climbing';
         f.floats = true;
-        yaw = -Math.PI / 2;
+        yaw = (-Math.PI / 2) * (this.falls ?? 1);
         look = null;
       } else if (st === S.Rests) {
         name = 'arms round the knees, knees up';
@@ -515,7 +540,7 @@ export class Tied {
         if (r.drop > 0.05) {
           name = st === S.Alone ? 'climbing' : 'leaping';
           f.floats = true;
-          yaw = st === S.Alone ? -Math.PI / 2 : 0.6;
+          yaw = st === S.Alone ? (-Math.PI / 2) * (this.falls ?? 1) : 0.6;
           look = st === S.Alone ? null : eyes;
           const w = [at[0], at[1] + 0.98 * f.size, at[2]];
           if (st === S.Caught) f.reaches = [[w[0], w[1] + 0.66, w[2]], [w[0], w[1] + 0.44, w[2]]];
@@ -673,7 +698,7 @@ export class Tied {
 
   grips(at, yaw, sat, leans, hands, toward) {
     const c = [at[0], at[1] + (sat ? 0.66 : 1.38) - 0.05 * leans, at[2] + 0.26 * leans], d = unit([toward[0] - c[0], clamp((toward[1] - c[1]) * 0.6, -0.4, 0.3), toward[2] - c[2]]), side = unit([d[2], 0, -d[0]]);
-    return [(hands[0] ? 0.55 : 0.5) + (sat ? 0.07 : 0), hands[1] ? 0.27 : 0.24].map((on, i) => c.map((v, k) => v + d[k] * (on + 0.06 * leans) + side[k] * (0.02 + (hands[i] ? 0 : (i ? 0.09 : -0.09))) + (k === 1 ? (hands[i] ? -0.02 : 0.05) : 0)));
+    return [(hands[0] ? 0.58 : 0.53) + (sat ? 0.05 : 0), (hands[1] ? 0.37 : 0.33) + (sat ? 0.05 : 0)].map((on, i) => c.map((v, k) => v + d[k] * (on + 0.06 * leans) + side[k] * (0.02 + (hands[i] ? 0 : (i ? 0.09 : -0.09))) + (k === 1 ? (hands[i] ? -0.02 : 0.05) : 0)));
   }
 
   reached(hands, dt, kept) {
@@ -695,6 +720,7 @@ export class Tied {
     f.at = at;
     f.yaw += turnTo(f.yaw, on && !this.out ? way : this.state.yaw) * (1 - Math.exp(-dt * 8));
     this.goes(f, this.sat ? 'hands in the lap, on the ground' : this.low ? 'hands on the knees, on the heels' : 'standing easy', dt);
+    f.share = 1;
     f.tilt = this.leaning > 0.02 && !this.sat && !this.out ? { pivot: [at[0], at[1] + 1.5, at[2]], axis: [1, 0, 0], by: 0.2 * this.leaning } : null;
     if (this.out && r.lean > 0) f.tilt = { pivot: at, axis: [-1, 0, 0], by: 0.72 * soft((r.lean / 0.75) * 1.25) };
     const hands = [this.hands.left, this.hands.right], kept = (this.keptHands ??= { was: [false, false], pulls: [0, 0] }), pulls = this.reached(hands, dt, kept);
@@ -738,7 +764,7 @@ const g = [stood[0] + Math.sin(s) * 0.5 - Math.cos(s) * 0.09, stood[1] + mix(0.9
   nextPoint() {
     const r = this.round, { edge, post } = this.said;
     if (r.wound !== 0) return [post[0], post[1] + 0.55, post[2]];
-    if (r.drop > 0.15) return [edge[0] + 0.16, this.said.top, edge[2] - r.outBy];
+    if (r.drop > 0.15) return [edge[0] + 0.16 * (this.falls ?? 1), this.said.top, edge[2] - r.outBy];
     return this.waistOut();
   }
 
@@ -869,8 +895,8 @@ const g = [stood[0] + Math.sin(s) * 0.5 - Math.cos(s) * 0.09, stood[1] + mix(0.9
       const lies = [edge[0] + 0.3, edge[1] + 0.03, edge[2] + 0.5];
       if (r.drop > 0.15) {
         line.push(tip);
-        this.sagged(tip, [edge[0] + 0.17, top, edge[2] - r.outBy], far(tip, [edge[0] + 0.17, top, edge[2] - r.outBy]) + 0.3, line, { steps: 8 });
-        this.sagged([edge[0] + 0.17, top, edge[2] - r.outBy], lies, far(tip, lies) + 0.2, line, { steps: 12 });
+        this.sagged(tip, [edge[0] + 0.17 * (this.falls ?? 1), top, edge[2] - r.outBy], far(tip, [edge[0] + 0.17 * (this.falls ?? 1), top, edge[2] - r.outBy]) + 0.3, line, { steps: 8 });
+        this.sagged([edge[0] + 0.17 * (this.falls ?? 1), top, edge[2] - r.outBy], lies, far(tip, lies) + 0.2, line, { steps: 12 });
       } else this.sagged(tip, lies, far(tip, lies) + 0.5, line, { blows });
       k.tube(line, Rope, Hemp);
       if (st !== S.Caught && st !== S.Alone) this.coil([edge[0] + 0.45, edge[1], edge[2] + 0.75], 7);
@@ -878,7 +904,7 @@ const g = [stood[0] + Math.sin(s) * 0.5 - Math.cos(s) * 0.09, stood[1] + mix(0.9
     }
     const grips = this.gripsOf(h), front = grips[0], slack = Math.max(0, r.Slack);
     if (r.drop > 0.15) {
-      const bends = [edge[0] + 0.17, top + 0.015, edge[2] - r.outBy];
+      const bends = [edge[0] + 0.17 * (this.falls ?? 1), top + 0.015, edge[2] - r.outBy];
       this.sagged(tip, bends, far(tip, bends) + 0.02, line, { steps: 8, hums });
       this.sagged(bends, this.towards(front, line), far(bends, front) + slack, line, { steps: 16, hums, blows: blows * 0.3 });
     } else this.sagged(tip, this.towards(front, line), far(tip, front) + slack, line, { hums, blows: blows * (0.3 + slack) });
@@ -930,7 +956,7 @@ const g = [stood[0] + Math.sin(s) * 0.5 - Math.cos(s) * 0.09, stood[1] + mix(0.9
 
   nods(stood, dt) {
     const all = this.life?.all ?? [], done = this.wears >= 1 && this.round.stage !== Stage.Thread;
-    for (const f of this.others()) if (f.figure.reaches && !this.round.holders.some((h) => h.id === idOf([...this.together.friends].find(([, q]) => q === f)[0]))) Object.assign(f.figure, { reaches: null, tilt: null });
+    for (const f of this.others()) if (f.figure.reaches && !(this.round.outer === idOf([...this.together.friends].find(([, q]) => q === f)[0]) && this.round.stage < Stage.Thread) && !this.round.holders.some((h) => h.id === idOf([...this.together.friends].find(([, q]) => q === f)[0]))) Object.assign(f.figure, { reaches: null, tilt: null });
     const falls = this.round.stage === Stage.Slips || this.round.stage === Stage.Hangs || this.round.stage === Stage.Climbs;
     if (falls || this.fell) for (const v of all) if (far(v.last ?? v.stands, this.said.edge) < 24) v.eyes = falls ? [this.said.edge[0], this.said.edge[1], this.said.edge[2] - 4] : undefined;
     this.fell = falls;

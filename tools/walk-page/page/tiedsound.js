@@ -44,12 +44,12 @@ export class TiedSound {
       return ((d[0] * Math.cos(yaw) - d[1] * Math.sin(yaw)) / m) * 0.7;
     };
     const taut = Math.max(0, Math.min(1, (r.load - 30) / 420));
-    this.puts(o.hums, holds ? 0.55 * taut ** 0.6 : 0.12 * taut, 62 + 150 * Math.sqrt(taut));
+    this.puts(o.hums, holds ? 3.4 * taut ** 0.6 : 0.7 * taut, 88 + 190 * Math.sqrt(taut));
     this.puts(o.hiss, holds ? Math.min(0.35, runs * 0.16) : 0, 1500 + Math.min(2600, runs * 900));
     this.puts(o.wind, wind * 0.5, 260 + 420 * wind);
     this.puts(o.whistles, wind * wind * 0.05, 640 + 420 * wind);
-    this.puts(o.far, comes * (1 - wind) * 0.3, 180 + 160 * comes, pan([ear[0] - 20, 0, ear[2] - 12]));
-    this.puts(o.feet, Math.min(0.4, slides * 0.5), 240 + slides * 160);
+    this.puts(o.far, comes * (1 - wind) * 0.75, 260 + 260 * comes, pan([ear[0] - 20, 0, ear[2] - 12]));
+    this.puts(o.feet, Math.min(1.1, slides * 1.5), 240 + slides * 160);
     const caught = r.hung >= 1, at = caught ? said.hook : [said.spout[0], ear[1] - 1, said.spout[2]];
     this.puts(o.falls, (caught ? 0.34 : 0.14) * near(at, 1.4) * 3, caught ? 1250 : 2100, pan(at));
     const x = 118 + Math.max(0, r.water - 9), run = [Math.min(150, Math.max(118, Math.min(x, ear[0] + 2))), 13 - Math.max(0, x - 122) * 0.28, 94.4];
@@ -74,17 +74,17 @@ export class TiedSound {
   }
 
   tug(much) {
-    this.burst('lowpass', 150, 3, 0.9 * much, 0.16, 0.5);
-    this.burst('bandpass', 620, 3, 0.16 * much, 0.09, 0.7);
+    this.burst('lowpass', 170, 3, 2.6 * much, 0.18, 0.5);
+    this.burst('bandpass', 620, 3, 0.6 * much, 0.09, 0.7);
   }
 
   thud(much) {
-    this.burst('lowpass', 110, 2, 1.1 * much, 0.24, 0.5);
+    this.burst('lowpass', 120, 2, 2.4 * much, 0.24, 0.5);
   }
 
   clicks() {
-    this.burst('bandpass', 760, 9, 1.1, 0.12, 0.8);
-    this.burst('lowpass', 210, 4, 0.9, 0.2, 0.6);
+    this.burst('bandpass', 760, 7, 2.6, 0.14, 0.8);
+    this.burst('lowpass', 230, 4, 2, 0.22, 0.6);
   }
 
   creak(much) {
@@ -103,7 +103,7 @@ export class TiedSound {
     b.frequency.value = 480;
     c.frequency.value = 1180;
     b.Q.value = c.Q.value = 3;
-    g.gain.value = 2.4 * much;
+    g.gain.value = 1.9 * much;
     s.connect(b).connect(g);
     s.connect(c).connect(g);
     g.connect(all);

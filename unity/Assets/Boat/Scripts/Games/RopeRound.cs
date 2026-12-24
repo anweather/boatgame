@@ -449,7 +449,7 @@ public sealed class RopeRound
         if (lift < 1f) return;
         lift = 0f;
         lifts++;
-        if (slips > 0 && lifts > 3)
+        if (slips > 0)
         {
             hung = 1f;
             Turns(RopeStage.Hooked);
