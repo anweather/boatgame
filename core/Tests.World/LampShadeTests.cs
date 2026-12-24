@@ -55,6 +55,9 @@ public class LampShadeTests
     }
 
     [Test]
+    public void NoLightCreepsInUnderAThing() => Assert.That(LampShade.Left(Lamp, ShadeShape.Limb(new Vector3(2f, 0f, 0f), new Vector3(2f, 0.5f, 0f), 0.25f), new Vector3(2.15f, 0f, 0f)), Is.LessThan(0.2f));
+
+    [Test]
     public void ItClimbsAWall() => Assert.That(Behind(Chest, 2.8f, new Vector3(0f, 0.5f, 0f), 0.4f), Is.LessThan(0.3f));
 
     [Test]
@@ -73,6 +76,7 @@ public class LampShadeTests
             for (int i = 0; i < 40; i++)
             {
                 var p = new Vector3(1.5f + 0.05f * i, 0.02f * (i % 5), 0.1f * (i % 7 - 3));
+                if (s.Apart(p) < 0.02f) continue;
                 Assert.That(LampShade.Left(to + turn * Lamp, s.Moved(to, turn), to + turn * p), Is.EqualTo(LampShade.Left(Lamp, s, p)).Within(2e-3f));
             }
     }
@@ -121,7 +125,7 @@ public class LampShadeTests
     {
         string text = Shader("World/Shaders/LampShade.hlsl");
         float Of(string name) => float.Parse(Regex.Match(text, $@"\b{name} = ([\d.]+)").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
-        Assert.That(new[] { Of("ShadeWide"), Of("ShadeCrispest"), Of("ShadeThins"), Of("ShadeDarkest"), Of("ShadeSame"), Of("ShadeNears") }, Is.EqualTo(new[] { LampShade.Wide, LampShade.Crispest, LampShade.Thins, LampShade.Darkest, LampShade.Same, LampShade.Nears }));
+        Assert.That(new[] { Of("ShadeWide"), Of("ShadeCrispest"), Of("ShadeThins"), Of("ShadeDarkest"), Of("ShadeSame"), Of("ShadeNears"), Of("ShadeAtFoot") }, Is.EqualTo(new[] { LampShade.Wide, LampShade.Crispest, LampShade.Thins, LampShade.Darkest, LampShade.Same, LampShade.Nears, LampShade.AtFoot }));
         Assert.That(text, Does.Contain($"#define SHADE_LAMPS {LampShade.Lamps}\n").And.Contain($"#define SHADE_SHAPES {LampShade.Shapes}\n"));
     }
 

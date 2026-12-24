@@ -1,0 +1,190 @@
+{
+ "size": "1600x900",
+ "lights": {
+  "home": {
+   "sun": "38,230",
+   "sun-strength": 0.12,
+   "sun-colour": "0.55,0.66,0.95",
+   "sky": "0.13,0.16,0.24",
+   "side": "0.12,0.13,0.18",
+   "ground": "0.07,0.07,0.09",
+   "high": "0.02,0.035,0.08",
+   "low": "0.07,0.10,0.17",
+   "glow": "0.03,0.04,0.07",
+   "haze": 1800,
+   "stars": "0.6,0",
+   "bias": 3,
+   "ripple": 1,
+   "lamps": 16,
+   "lit": 1.6,
+   "shade": 0.5,
+   "hour": 20.2,
+   "indoors": "2.4,3.6,0,1"
+  },
+  "ship": {
+   "sun": "38,230",
+   "sun-strength": 0.12,
+   "sun-colour": "0.55,0.66,0.95",
+   "sky": "0.13,0.16,0.24",
+   "side": "0.12,0.13,0.18",
+   "ground": "0.07,0.07,0.09",
+   "high": "0.02,0.035,0.08",
+   "low": "0.07,0.10,0.17",
+   "glow": "0.03,0.04,0.07",
+   "haze": 1800,
+   "stars": "0.6,0",
+   "bias": 3,
+   "ripple": 1,
+   "lit": 2.2
+  },
+  "lane": {
+   "sun": "38,230",
+   "sun-strength": 0.12,
+   "sun-colour": "0.55,0.66,0.95",
+   "sky": "0.13,0.16,0.24",
+   "side": "0.12,0.13,0.18",
+   "ground": "0.07,0.07,0.09",
+   "high": "0.02,0.035,0.08",
+   "low": "0.07,0.10,0.17",
+   "glow": "0.03,0.04,0.07",
+   "haze": 1800,
+   "stars": "0.6,0",
+   "bias": 3,
+   "ripple": 1,
+   "lamps": 12,
+   "lit": 1.6,
+   "shade": 0.22,
+   "hour": "dusk"
+  }
+ },
+ "views": [
+  {
+   "name": "room",
+   "key": "home-village",
+   "eye": [
+    1272.73,
+    1.3,
+    857.09
+   ],
+   "at": [
+    1277,
+    0.2,
+    860.6
+   ],
+   "fov": 78,
+   "light": "home"
+  },
+  {
+   "name": "yard",
+   "key": "home-village",
+   "eye": [
+    1293.04,
+    1.65,
+    859.91
+   ],
+   "at": [
+    1296.86,
+    1.0,
+    853.73
+   ],
+   "fov": 68,
+   "light": "home"
+  },
+  {
+   "name": "by-the-fire",
+   "key": "home-village",
+   "eye": [
+    1291.5,
+    1.65,
+    868.5
+   ],
+   "at": [
+    1284,
+    0.6,
+    867.8
+   ],
+   "fov": 70,
+   "light": "home"
+  },
+  {
+   "name": "dock",
+   "key": "home-village",
+   "eye": [
+    1344,
+    1.7,
+    871.2
+   ],
+   "at": [
+    1326,
+    0.7,
+    872.4
+   ],
+   "fov": 64,
+   "light": "home"
+  },
+  {
+   "name": "deck",
+   "key": "ship-furled-deckhands",
+   "eye": [
+    1.55,
+    1.05,
+    5.0
+   ],
+   "at": [
+    -0.6,
+    -0.4,
+    -6.5
+   ],
+   "fov": 76,
+   "light": "ship"
+  },
+  {
+   "name": "lower-deck",
+   "key": "ship-furled-slung-deckhands",
+   "eye": [
+    -1.2,
+    -1.2,
+    4.9
+   ],
+   "at": [
+    0.3,
+    -2.5,
+    -1
+   ],
+   "fov": 80,
+   "light": "ship"
+  },
+  {
+   "name": "galley",
+   "key": "ship-furled-slung",
+   "eye": [
+    -0.9,
+    -1.2,
+    -3.6
+   ],
+   "at": [
+    0.6,
+    -2.4,
+    -9
+   ],
+   "fov": 78,
+   "light": "ship"
+  },
+  {
+   "name": "lane",
+   "key": "cap-landing",
+   "eye": [
+    300.6,
+    1.7,
+    133.5
+   ],
+   "at": [
+    301.4,
+    0.6,
+    146
+   ],
+   "fov": 64,
+   "light": "lane"
+  }
+ ]
+}

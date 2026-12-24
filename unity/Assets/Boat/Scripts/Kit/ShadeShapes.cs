@@ -5,7 +5,7 @@ using UnityEngine;
 // The few plain shapes that stand in for what throws a shade by lamplight (-shade-by-lamplight, #1739, ShadeShape), found in the meshes themselves so that nothing has to be told twice: triangles that hang together are a piece, pieces that touch and fill their own outline from above and from two sides are one thing (a chest, a jar), and what is left is a limb (long and thin), a round (a jar, a pot) or a box. Left out are what is too small to miss, floors and what lies flat, and what is as large as a wall. Worked out once, on a worker, for what stands near a lamp.
 public static class ShadeShapes
 {
-    public const float Least = 0.16f, Most = 2.4f, LyingMost = 1.3f, PlankWide = 0.12f, SheetMost = 0.6f, SheetThick = 0.2f, SheetHigh = 0.8f, PostMost = 40f, Flat = 0.045f, FloorOver = 5f, FloorCell = 0.25f, FloorLevel = 0.03f, Touch = 0.012f, Within = 0.9f, NearLamp = 5.5f;
+    public const float Least = 0.16f, Most = 2.4f, LyingMost = 1.3f, PlankWide = 0.12f, SheetMost = 0.6f, SheetThick = 0.2f, SheetHigh = 0.6f, PostMost = 40f, Flat = 0.045f, FloorOver = 5f, FloorCell = 0.25f, FloorLevel = 0.03f, Touch = 0.012f, Within = 0.9f, RoundWithin = 0.8f, NearLamp = 5.5f;
     const float Weld = 0.002f, Limb = 3.2f, Filled = 0.72f, Whole = 1.5f;
     const int Cells = 10;
 
@@ -309,11 +309,11 @@ public static class ShadeShapes
             corner = Mathf.Max(corner, x * x + z * z);
         }
         bool round = corner < 1.4f && Mathf.Max(half.x, half.z) < 1.35f * Mathf.Min(half.x, half.z);
-        float wide = (half.x + half.z) * 0.5f * Within;
+        float wide = (half.x + half.z) * 0.5f * RoundWithin;
         if (round && half.y > wide * 0.75f)
         {
             float rise = Mathf.Max(half.y - wide, 0f);
-            return ShadeShape.Limb(middle + Vector3.down * rise, middle + Vector3.up * rise, wide);
+            return ShadeShape.Limb(middle + Vector3.down * half.y, middle + Vector3.up * rise, wide);
         }
         if (round) half = new Vector3(half.x * 0.886f, half.y, half.z * 0.886f);
         return ShadeShape.BoxOf(middle, new Vector3(Mathf.Max(half.x * Within, 0.01f), Mathf.Max(half.y * Within, 0.01f), Mathf.Max(half.z * Within, 0.01f)), by);

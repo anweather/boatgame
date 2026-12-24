@@ -6,7 +6,7 @@ using UnityEngine;
 public static class LampShades
 {
     public const string Flag = "-shade-by-lamplight";
-    public const float Seen = 40f, Thrown = 5.5f, HeldOn = 0.12f, OwnRound = 0.4f, OwnWithin = 0.55f, OwnUnder = 1.1f, Spread = 0.4f;
+    public const float Seen = 40f, Thrown = 4.6f, HeldOn = 0.12f, OwnRound = 0.4f, OwnWithin = 0.55f, OwnUnder = 1.1f, Spread = 0.4f;
 
     public sealed class Standing
     {
@@ -42,7 +42,7 @@ public static class LampShades
     public sealed class Drawn
     {
         public readonly Vector4[] at = new Vector4[LampShade.Lamps], of = new Vector4[LampShade.Lamps];
-        public readonly Vector4[] a = new Vector4[LampShade.Lamps * LampShade.Shapes], b = new Vector4[LampShade.Lamps * LampShade.Shapes], c = new Vector4[LampShade.Lamps * LampShade.Shapes];
+        public readonly Vector4[] a = new Vector4[LampShade.Lamps * LampShade.Shapes], b = new Vector4[LampShade.Lamps * LampShade.Shapes], c = new Vector4[LampShade.Lamps * LampShade.Shapes], round = new Vector4[LampShade.Lamps * LampShade.Shapes];
         public int lamps, shapes;
     }
 
@@ -112,7 +112,7 @@ public static class LampShades
         for (int i = 0; i < lamps.Count; i++)
         {
             float far = (lamps[i].at - eye).magnitude;
-            if (far < Seen + lamps[i].reach) choice.order.Add((far / Mathf.Max(lamps[i].reach, 0.1f), i));
+            if (far < Seen + lamps[i].reach) choice.order.Add((far * far / Mathf.Max(lamps[i].reach * lamps[i].reach * lamps[i].bright, 0.01f), i));
         }
         choice.order.Sort((p, q) => p.key.CompareTo(q.key));
         choice.now.Clear();
@@ -133,7 +133,8 @@ public static class LampShades
             for (int k = 0; k < choice.found; k++)
             {
                 int at = n * LampShade.Shapes + k;
-                (into.a[at], into.b[at], into.c[at]) = (choice.picked[k].a, choice.picked[k].b, choice.picked[k].c);
+                into.round[at] = choice.picked[k].Around;
+                (into.a[at], into.b[at], into.c[at]) = (choice.picked[k].a, choice.picked[k].b, choice.picked[k].Box ? choice.picked[k].c : new Vector4(choice.picked[k].Foot, 0f, 0f, 0f));
             }
             into.shapes += choice.found;
         }

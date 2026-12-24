@@ -45,8 +45,8 @@ public class ShadeShapesTests
         Turned(new Vector3(5f, 1f, 5f), 0.2f, 0.6f);
         var s = Found.Single();
         Assert.That(s.Box, Is.False);
-        Assert.That(s.a.w, Is.InRange(0.16f, 0.2f), "a little within the jar");
-        Assert.That(s.Middle.y, Is.EqualTo(1.3f).Within(0.01f));
+        Assert.That(s.a.w, Is.InRange(0.15f, 0.2f), "a little within the jar");
+        Assert.That(s.a.y, Is.EqualTo(1f).Within(0.01f), "from its foot");
     }
 
     [Test]

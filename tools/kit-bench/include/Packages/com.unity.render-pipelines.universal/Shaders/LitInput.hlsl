@@ -295,6 +295,33 @@ float BenchRoomOf(float3 at)
     return 0.0;
 }
 
+#if defined(BENCH_SHADE_ELLIPSES)
+float BenchEllipses(float3 lamp, float3 at, float3 n)
+{
+    float left = 1.0;
+    if (n.y < 0.7) return left;
+    for (int i = 0; i < SHADE_LAMPS; i++)
+    {
+        float3 off = _ShadeLampAt[i].xyz - lamp;
+        if (_ShadeLampAt[i].w < 0.5 || dot(off, off) > ShadeSame * ShadeSame) continue;
+        for (int k = 0; k < (int)_ShadeLampAt[i].w; k++)
+        {
+            float4 a = _ShadeShapeA[i * SHADE_SHAPES + k], b = _ShadeShapeB[i * SHADE_SHAPES + k], c = _ShadeShapeC[i * SHADE_SHAPES + k];
+            bool box = c.w > 0.0;
+            float3 middle = box ? a.xyz : a.xyz + 0.5 * b.xyz;
+            float half_ = box ? b.w : 0.5 * abs(b.y) + a.w, wide = box ? 0.5 * (a.w + c.w) : a.w + 0.5 * length(b.xz), foot = middle.y - half_, high = 2.0 * half_;
+            float2 away = middle.xz - lamp.xz;
+            float far = max(length(away), 0.05), reach = min(high * far / max(lamp.y - foot - high, 0.3), 3.0);
+            float2 way = away / far, from = at.xz - middle.xz - way * reach * 0.5;
+            float2 on = float2(dot(from, way) / (wide + reach * 0.5), dot(from, float2(-way.y, way.x)) / wide);
+            left *= 1.0 - ShadeDarkest * (1.0 - smoothstep(0.35, 1.15, length(on))) * (1.0 - smoothstep(0.03, 0.12, abs(at.y - foot)));
+        }
+        break;
+    }
+    return left;
+}
+#endif
+
 float3 BenchLampLight(float3 at, float3 n, float3 albedo)
 {
     float3 sum = 0.0;
@@ -307,7 +334,11 @@ float3 BenchLampLight(float3 at, float3 n, float3 albedo)
         if (edge <= 0.0) continue;
         float facing = max(saturate(dot(n, to / sqrt(max(d2, 1e-4))) * (1.0 - bounced) + bounced), least);
         #if defined(LAMP_SHADE)
+        #if defined(BENCH_SHADE_ELLIPSES)
+        facing *= lerp(0.5 * bounced, 1.0, BenchEllipses(_BenchLamps[k].xyz, at, n));
+        #else
         facing *= lerp(0.5 * bounced, 1.0, LampShadeAt(_BenchLamps[k].xyz, at));
+        #endif
         #endif
         sum += _BenchLampColours[k].rgb * (facing * edge * edge / (d2 + 0.35 + (room > 0.5 ? 0.0 : 0.3 * max(reach - 12.0, 0.0))));
     }

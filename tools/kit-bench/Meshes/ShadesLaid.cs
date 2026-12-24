@@ -16,19 +16,19 @@ public static class ShadesLaid
         var began = DateTime.Now;
         var spec = JsonDocument.Parse(File.ReadAllText(specFile)).RootElement;
         float[] F(JsonElement e) => e.EnumerateArray().Select(v => v.GetSingle()).ToArray();
-        var lamps = spec.GetProperty("lamps").EnumerateArray().Select(F).Select(l => new LampShades.Lamp(new Vector3(l[0], l[1], l[2]), l[3], 1f)).ToList();
+        var lamps = spec.GetProperty("lamps").EnumerateArray().Select(F).Select(l => new LampShades.Lamp(new Vector3(l[0], l[1], l[2]), l[3], l.Length > 4 ? l[4] : 1f)).ToList();
         var eye = F(spec.GetProperty("eye"));
         var raw = MemoryMarshal.Cast<byte, float>(File.ReadAllBytes(Path.Combine(folder, spec.GetProperty("vertices").GetString()))).ToArray();
         var corners = MemoryMarshal.Cast<byte, int>(File.ReadAllBytes(Path.Combine(folder, spec.GetProperty("triangles").GetString()))).ToArray();
         var at = new Vector3[raw.Length / Floats];
         for (int i = 0; i < at.Length; i++) at[i] = new Vector3(raw[i * Floats], raw[i * Floats + 1], raw[i * Floats + 2]);
-        var skins = spec.GetProperty("skins").EnumerateArray().Select(F).Select(s => ((IReadOnlyList<Vector3>)at, (IReadOnlyList<int>)new ArraySegment<int>(corners, (int)s[0], (int)s[1])));
+        var skins = spec.GetProperty("skins").EnumerateArray().Select(F).Select(s => ((IReadOnlyList<Vector3>)at, (IReadOnlyList<int>)new ArraySegment<int>(corners, (int)s[0], (int)s[1]))).ToList();
         var shapes = ShadeShapes.Of(skins, lamps.ConvertAll(l => l.at));
         LampShades.Stands("the picture", shapes.ToArray(), () => (Vector3.zero, Quaternion.identity));
         var drawn = new LampShades.Drawn();
         LampShades.Lay(lamps, new Vector3(eye[0], eye[1], eye[2]), drawn);
         float[] A(Vector4[] all) => all.SelectMany(v => new[] { v.x, v.y, v.z, v.w }).ToArray();
-        File.WriteAllText(Path.Combine(folder, "shades.json"), JsonSerializer.Serialize(new { _ShadeLampAt = A(drawn.at), _ShadeLampOf = A(drawn.of), _ShadeShapeA = A(drawn.a), _ShadeShapeB = A(drawn.b), _ShadeShapeC = A(drawn.c) }));
+        File.WriteAllText(Path.Combine(folder, "shades.json"), JsonSerializer.Serialize(new { _ShadeLampAt = A(drawn.at), _ShadeLampOf = A(drawn.of), _ShadeShapeA = A(drawn.a), _ShadeShapeB = A(drawn.b), _ShadeShapeC = A(drawn.c), _ShadeShapeRound = A(drawn.round) }));
         if (Environment.GetEnvironmentVariable("BENCH_SHADES_SAID") == "1")
             for (int n = 0; n < drawn.lamps; n++)
             {

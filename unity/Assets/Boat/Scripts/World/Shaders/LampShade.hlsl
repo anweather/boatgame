@@ -10,13 +10,14 @@
 #define SHADE_LAMPS 8
 #define SHADE_SHAPES 16
 
-static const float ShadeWide = 0.16, ShadeCrispest = 0.012, ShadeThins = 5.0, ShadeDarkest = 0.85, ShadeNears = 0.15, ShadeSame = 0.2;
+static const float ShadeWide = 0.16, ShadeCrispest = 0.012, ShadeThins = 5.0, ShadeDarkest = 0.85, ShadeNears = 0.15, ShadeAtFoot = 0.03, ShadeSame = 0.2;
 
 float4 _ShadeLampAt[SHADE_LAMPS];
 float4 _ShadeLampOf[SHADE_LAMPS];
 float4 _ShadeShapeA[SHADE_LAMPS * SHADE_SHAPES];
 float4 _ShadeShapeB[SHADE_LAMPS * SHADE_SHAPES];
 float4 _ShadeShapeC[SHADE_LAMPS * SHADE_SHAPES];
+float4 _ShadeShapeRound[SHADE_LAMPS * SHADE_SHAPES];
 
 float ShadeEdge(float off, float reaches, float a, float b)
 {
@@ -27,7 +28,7 @@ float ShadeEdge(float off, float reaches, float a, float b)
 float ShadeLeft(float3 p, float3 way, float far, float4 a, float4 b, float4 c)
 {
     float3 o = a.xyz - p;
-    float along, hides, within;
+    float along, hides, within, foot;
     [branch] if (c.w <= 0.0)
     {
         float dd = max(dot(b.xyz, b.xyz), 1e-6), da = dot(b.xyz, way), oa = dot(o, way), od = dot(o, b.xyz);
@@ -36,6 +37,7 @@ float ShadeLeft(float3 p, float3 way, float far, float4 a, float4 b, float4 c)
         float off = length(o + b.xyz * k - way * along), wide = max(ShadeWide * along / far, ShadeCrispest);
         hides = saturate((min(off + a.w, wide) - max(off - a.w, -wide)) / (2.0 * wide));
         within = length(o + b.xyz * saturate(-od / dd)) / a.w;
+        foot = c.x;
     }
     else
     {
@@ -48,8 +50,9 @@ float ShadeLeft(float3 p, float3 way, float far, float4 a, float4 b, float4 c)
         hides = saturate((wide - past) / (2.0 * wide)) * saturate(min(leaves.x, min(leaves.y, leaves.z)) / ShadeCrispest) * saturate((far - oa + deep) / ShadeCrispest);
         float3 q = abs(at) / hold;
         within = max(q.x, max(q.y, q.z));
+        foot = a.y - abs(b.y) * a.w - abs(y.y) * b.w - abs(c.y) * c.w;
     }
-    return 1.0 - ShadeDarkest * smoothstep(0.0, 1.0, hides) * saturate((within - 0.9) * 10.0) * saturate(2.0 - 2.0 * along / ShadeThins);
+    return 1.0 - ShadeDarkest * smoothstep(0.0, 1.0, hides) * max(saturate((within - 0.9) * 10.0), saturate((foot + 2.0 * ShadeAtFoot - p.y) / ShadeAtFoot)) * saturate(2.0 - 2.0 * along / ShadeThins);
 }
 
 half LampShadeAt(float3 lamp, float3 p)
@@ -67,7 +70,10 @@ half LampShadeAt(float3 lamp, float3 p)
             [loop] for (int k = 0; k < many; k++)
             {
                 int at = i * SHADE_SHAPES + k;
-                left *= ShadeLeft(p, toward, max(far, 1e-3), _ShadeShapeA[at], _ShadeShapeB[at], _ShadeShapeC[at]);
+                float3 to = _ShadeShapeRound[at].xyz - p;
+                float on = clamp(dot(to, toward), 0.0, far), clear = _ShadeShapeRound[at].w + ShadeWide;
+                float3 beside = to - toward * on;
+                [branch] if (dot(beside, beside) < clear * clear) left *= ShadeLeft(p, toward, max(far, 1e-3), _ShadeShapeA[at], _ShadeShapeB[at], _ShadeShapeC[at]);
             }
             break;
         }

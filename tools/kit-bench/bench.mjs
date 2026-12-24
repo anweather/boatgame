@@ -24,7 +24,7 @@ const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((
 }, 0);
 
 export function compiled(t) {
-  const out = join(build, 'spv'), stamp = join(out, 'reflects.json');
+  const out = join(build, process.env.BENCH_LAMP_SHADE === 'ellipses' ? 'spv-ellipses' : 'spv'), stamp = join(out, 'reflects.json');
   const read = [kitShaders, join(boat, 'Scripts/World/Shaders'), join(boat, 'Scripts/Air/Shaders'), join(boat, 'Scripts/Sky/Shaders'), join(here, 'include'), join(here, '../sky-bench/include')];
   const since = Math.max(...read.map(newest), statSync(join(here, 'occlusion.hlsl')).mtimeMs, statSync(join(here, 'water.hlsl')).mtimeMs, statSync(join(here, 'sea.hlsl')).mtimeMs, statSync(join(here, 'skylight.hlsl')).mtimeMs, statSync(join(here, 'rain.hlsl')).mtimeMs, statSync(join(here, 'ground.hlsl')).mtimeMs, newest(join(boat, 'Scripts/Paths/Shaders')), statSync(fileURLToPath(import.meta.url)).mtimeMs);
   if (existsSync(stamp) && statSync(stamp).mtimeMs > since) return JSON.parse(readFileSync(stamp, 'utf8'));
@@ -45,7 +45,7 @@ export function compiled(t) {
     dxc(src, 'vs', p.vertex, `${name}.vert.spv`);
     dxc(src, 'ps', p.fragment, `${name}.frag.spv`);
   }
-  const shaded = ['-D', 'LAMP_SHADE=1'];
+  const shaded = ['-D', 'LAMP_SHADE=1', ...(process.env.BENCH_LAMP_SHADE === 'ellipses' ? ['-D', 'BENCH_SHADE_ELLIPSES=1'] : [])];
   dxc(join(out, 'kit.hlsl'), 'vs', programs.kit.vertex, 'kitshade.vert.spv', shaded);
   dxc(join(out, 'kit.hlsl'), 'ps', programs.kit.fragment, 'kitshade.frag.spv', shaded);
   const occlusion = join(here, 'occlusion.hlsl');
@@ -70,7 +70,7 @@ export function compiled(t) {
   return reflects;
 }
 
-export const shadedByLamps = process.env.BENCH_LAMP_SHADE === '1';
+export const shadedByLamps = ['1', 'ellipses'].includes(process.env.BENCH_LAMP_SHADE);
 
 export function shadesOf(t, folder, { eye, lamps, skins, vertices = 'vertices.bin', triangles = 'triangles.bin' }) {
   writeFileSync(join(folder, 'shades-asked.json'), JSON.stringify({ eye, lamps, skins, vertices, triangles }));
@@ -136,7 +136,7 @@ const Samplers = {
 
 export class Pictures extends Sequence {
   constructor(folder) {
-    super(folder, join(build, 'spv'));
+    super(folder, join(build, process.env.BENCH_LAMP_SHADE === 'ellipses' ? 'spv-ellipses' : 'spv'));
     this.known = new Set();
   }
 
@@ -345,8 +345,8 @@ function drawn(o, folder) {
     return from;
   };
   if (shadedByLamps) {
-    const four = (list, k) => list.slice(k * 4, k * 4 + 4), many = (steady._BenchLamps?.length ?? 0) / 4, inRooms = [steady._KitRoomFire ?? [], steady._KitRoomLamp ?? []].flatMap((all) => Array.from({ length: all.length / 4 }, (_, k) => four(all, k)).filter((l) => l[3] > 0).map((l) => [...l.slice(0, 3), 7]));
-    Object.assign(steady, shadesOf(t, folder, { eye: kit.scene.eye, lamps: [...inRooms, ...Array.from({ length: Math.min(many, steady._BenchCounts[1]) }, (_, k) => four(steady._BenchLamps, k))], skins: skins[0].filter((s) => !s.wet && !s.lamp && !s.ground && s.draw.mesh === 'kit').map((s) => [s.draw.first, s.draw.count]) }));
+    const four = (list, k) => list.slice(k * 4, k * 4 + 4), many = (steady._BenchLamps?.length ?? 0) / 4, inRooms = [steady._KitRoomFire ?? [], steady._KitRoomLamp ?? []].flatMap((all) => Array.from({ length: all.length / 4 }, (_, k) => four(all, k)).filter((l) => l[3] > 0).map((l) => [...l.slice(0, 3), 7, l[3]]));
+    Object.assign(steady, shadesOf(t, folder, { eye: kit.scene.eye, lamps: [...inRooms, ...Array.from({ length: Math.min(many, steady._BenchCounts[1]) }, (_, k) => [...four(steady._BenchLamps, k), Math.max(...four(steady._BenchLampColours, k).slice(0, 3))])], skins: skins[0].filter((s) => !s.wet && !s.lamp && !s.ground && s.draw.mesh === 'kit').map((s) => [s.draw.first, s.draw.count]) }));
   }
   const inFrame = (all, frame) => all.filter((s) => (s.frame ?? -1) < 0 || s.frame === frame);
   const shadows = kit.things.map((thing, i) => {

@@ -7,7 +7,7 @@ public sealed class LampShadesShown : MonoBehaviour
 {
     public const float RoomReach = 7f, FromLight = 0.02f;
 
-    static readonly int AtId = Shader.PropertyToID("_ShadeLampAt"), OfId = Shader.PropertyToID("_ShadeLampOf"), AId = Shader.PropertyToID("_ShadeShapeA"), BId = Shader.PropertyToID("_ShadeShapeB"), CId = Shader.PropertyToID("_ShadeShapeC");
+    static readonly int AtId = Shader.PropertyToID("_ShadeLampAt"), OfId = Shader.PropertyToID("_ShadeLampOf"), AId = Shader.PropertyToID("_ShadeShapeA"), BId = Shader.PropertyToID("_ShadeShapeB"), CId = Shader.PropertyToID("_ShadeShapeC"), RoundId = Shader.PropertyToID("_ShadeShapeRound");
     static readonly List<Light> burning = new();
 
     readonly List<LampShades.Lamp> lamps = new();
@@ -42,6 +42,7 @@ public sealed class LampShadesShown : MonoBehaviour
         Shader.SetGlobalVectorArray(AId, drawn.a);
         Shader.SetGlobalVectorArray(BId, drawn.b);
         Shader.SetGlobalVectorArray(CId, drawn.c);
+        Shader.SetGlobalVectorArray(RoundId, drawn.round);
     }
 
     void Gather(Vector3 eye)

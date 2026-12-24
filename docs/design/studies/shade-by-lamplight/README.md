@@ -25,3 +25,26 @@
   | a patch's brightness off the true sky, in steps of the screen | 0.237 | 0.075 |
 
   Drawn twice the picture is the same to the byte. The glow is not in that sum. `1-the-sky-stretched`: the contrast stretched, without and with.
+
+## Round 2
+
+Night views of their own (`views.json`; `BENCH_LAMP_SHADE=1 node tools/kit-bench/scenes.mjs docs/design/studies/shade-by-lamplight/views.json <folder>`): `2-room`, `2-yard`,
+`2-galley`, `2-deck`, `2-lane`, `2-by-the-fire`. No light creeps in under a round thing's foot any more; walls no longer take a jar's place among a lamp's sixteen.
+
+**Two ways side by side** (`2-none-shapes-patches`: none, the shapes, soft patches laid on the ground from the same shapes). A patch lies only on what is level at the thing's
+own foot: none on a wall, a stair or a fallen log, and none behind a log bench. It is not much cheaper, so the shapes were taken. `node tools/kit-bench/lamp-shade-cost.mjs`,
+Mesa's compiler for AMD's cards, no frame timed; its cycles are an estimate that guesses how often a loop turns:
+
+| a pixel of | instructions | cycles |
+|---|---|---|
+| a built thing, the shade off (the same to the byte as before) | 6,430 | 23,513 |
+| a built thing, the shade on | 8,094 | 60,434 |
+| a built thing, soft patches | 7,952 | 48,117 |
+| the tone curve before the grain, with it | 195, 223 | 1,029, 1,218 |
+
+**The shade on is not cheap by that estimate**, on built things and people near a lit lamp alone; a frame must be timed in Unity before it goes to everybody.
+
+**Strangers** (four programs told nothing, two rounds; how firmly things stand, of 10): the yard 3 without and 6 with, the galley 5 and 7, the room 4 and 5, the raft 8 and 8.
+What they still miss: dark where a jar, a log seat or a chest meets the floor.
+
+**The dock** has no lamp near enough: nothing changes there, by the bench. The bench's town lights its lane by its own sum of lamps, the one the game's towns took over.
