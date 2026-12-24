@@ -300,6 +300,7 @@ public sealed class LongNecks
     }
 
     public const float CalfAside = 3.3f, CalfAhead = 0.6f, TrotsEvery = 14f, TrotsFor = 5f, TrotGains = 1.9f, FallsIn = 15f;
+    const int EvenOver = 4;
 
     public bool HasCalf(int herd) => herds[herd].count > 2 || herd == 0;
 
@@ -335,10 +336,23 @@ public sealed class LongNecks
                     off = Vector2.Lerp(from, off, Mathf.SmoothStep(0f, 1f, gone / FallsIn));
                     line.Add(t.At(gone) + Vector2.Lerp(to, off, Mathf.SmoothStep(0f, 1f, (t.length - gone) / FallsIn)));
                 }
-                made.legs.Add(new DayRounds.Leg { trail = new Trail(line), leaves = leg.leaves, arrives = leg.arrives });
+                made.legs.Add(new DayRounds.Leg { trail = new Trail(line), leaves = leg.leaves, arrives = leg.arrives, beside = Evened(line) });
             }
             return h.young[day] = made;
         }
+    }
+
+    static float[] Evened(List<Vector2> line)
+    {
+        var gone = new float[line.Count];
+        for (int k = 1; k < gone.Length; k++) gone[k] = gone[k - 1] + (line[k] - line[k - 1]).magnitude;
+        var even = new float[gone.Length];
+        for (int k = 0; k < gone.Length; k++)
+        {
+            int round = Mathf.Min(EvenOver, Mathf.Min(k, gone.Length - 1 - k));
+            for (int j = k - round; j <= k + round; j++) even[k] += gone[j] / (2 * round + 1);
+        }
+        return even;
     }
 
     static float Trots(double world, float own)
@@ -366,7 +380,7 @@ public sealed class LongNecks
         if (!m.walking) return now;
         var leg = r.legs[stay];
         float part = (float)((second - leg.leaves) / (leg.arrives - leg.leaves)), length = leg.trail.length, swing = Mathf.Min(1f, Mathf.Min(part, 1f - part) * length / 14f);
-        now.gone = Mathf.Clamp(part * length + TrotGains * swing * Trots(world, U(herd, 1, 8)), 0f, length);
+        now.gone = Mathf.Clamp(leg.Beside(part) + TrotGains * swing * Trots(world, U(herd, 1, 8)), 0f, length);
         now.at = leg.trail.At(now.gone);
         now.heading = leg.trail.Heading(now.gone, r.turnOver);
         return now;

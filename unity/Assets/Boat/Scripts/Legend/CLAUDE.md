@@ -61,4 +61,7 @@ sounds or sends: the dinosaurs are drawn by `Drawn/` (`Boat.LegendDrawn`), the s
 - Change the pace or the hour's shift in play and make them again: both are read once, at making.
 - **Anything new that blends into a pose must fade in from nothing:** a term that starts at a full value makes a head 20 m out on
   a neck jump metres. `BeastBodyTests.NobodyJumpsInAWholeDay` finds it; it needs the raised ground, not the shape's.
+- **A head is led to a place by a share of the way, not by a pull that switches on:** `LongNeckActs.ToTheWater` takes the mouth from where the neck
+  alone has it to the water by how far it has gone down. Pulled only from part way, it fell the rest in a second, worst where the bank is high.
+- **The calf goes by its mother's place, not by its own share of its own line** (`Leg.Beside`): on wide ground the two lines are of different lengths, and it ran 10 m ahead.
 - A body's kinds of stuff (`BeastPaint.Skin`, `Coat`, ...) are blended across a triangle: two that meet on one skin must be next numbers.

@@ -132,9 +132,62 @@ public class BeastBodyTests
             }
         }
         System.Console.WriteLine($"the calf at most {furthest:0.0} m from its mother, {slowest:0.0} to {fastest:0.0} m a second");
-        Assert.Less(furthest, 11f);
+        Assert.Less(furthest, 10f);
         Assert.That(fastest, Is.InRange(2.6f, 4.6f), "it trots to catch up");
         Assert.Less(slowest, 1.7f, "and dawdles");
+    }
+
+    [Test]
+    public void TheCalfIsAtItsMothersSideOnEveryIslandAndNeverGoesBack()
+    {
+        foreach (var isle in DinosaurTests.Isles)
+        {
+            double day = isle.range.WorldAt(4.0);
+            for (int h = 0; h < isle.herds.Herds; h++)
+            {
+                if (!isle.herds.HasCalf(h)) continue;
+                var last = isle.herds.Calf(h, day);
+                for (double t = day + 0.25; t < day + 1200.0; t += 0.25)
+                {
+                    var calf = isle.herds.Calf(h, t);
+                    string who = $"seed {isle.seed} herd {h} at {t - day:0.0} s";
+                    Assert.Less((calf.at - isle.herds.At(h, 0, t).at).magnitude, 5.5f, who);
+                    Assert.Less((calf.at - last.at).magnitude / 0.25f, 4.6f, who + ": too fast");
+                    if (calf.doing == LongNeckDoing.Walking && last.trail == calf.trail) Assert.GreaterOrEqual(calf.gone, last.gone - 1e-3f, who + ": it goes back");
+                    last = calf;
+                }
+            }
+        }
+    }
+
+    [Test]
+    public void AHeadGoesDownToTheWaterAndUpAgainInOneEvenMovement([Values(1, 4, 18)] int seed)
+    {
+        var isle = DinosaurIsleTests.Raised(seed).isle;
+        double day = isle.range.WorldAt(4.0);
+        int drank = 0;
+        for (int h = 0; h < isle.herds.Herds; h++)
+            for (int m = 0; m < isle.herds.Count(h); m++)
+            {
+                int herd = h, member = m;
+                var acts = new LongNeckActs(false);
+                Vector3? was = null;
+                for (double t = day + 600.0; t < day + 1200.0; t += 0.1)
+                {
+                    var a = isle.herds.At(h, m, t);
+                    if (a.doing != LongNeckDoing.Drinking)
+                    {
+                        was = null;
+                        continue;
+                    }
+                    acts.Act(a, t, 2f, Gait.LongNeck, LongNecks.TurnOver, 0.37f, 1f, p => isle.height(p), u => isle.herds.At(herd, member, u).heading);
+                    var now = acts.pose.Mouth;
+                    if (was is { } before) Assert.Less((now - before).magnitude, 0.9f, $"herd {h} member {m} at {t - day:0.0} s, {a.since:0.0} s after it came and {a.until:0.0} before it goes");
+                    was = now;
+                    drank++;
+                }
+            }
+        Assert.Greater(drank, 1000, "they drink");
     }
 
     [Test]
@@ -158,7 +211,7 @@ public class BeastBodyTests
                     if (t > day)
                     {
                         string who = $"herd {h} member {m} at hour {(t - day) / 50.0:0.000} ({At(t).doing})";
-                        Assert.Less((now - mouth).magnitude, 1.7f, who + ": its head");
+                        Assert.Less((now - mouth).magnitude, 1.5f, who + ": its head");
                         Assert.Less((end - tail).magnitude, 1.5f, who + ": its tail");
                         for (int f = 0; f < 4; f++) Assert.Less((acts.pose.stands.Put(acts.pose.foot[f] * acts.pose.size) - feet[f]).magnitude, 1.7f, who + $": its foot {f}");
                     }
