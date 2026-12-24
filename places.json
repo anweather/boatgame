@@ -1,0 +1,18 @@
+{
+ "title": "The Pools",
+ "said": "A raft, a white slope that warm water has built, and one way up: barefoot, from pool to pool, to the spring. Some ten minutes.",
+ "people": 2,
+ "places": [
+  {
+   "key": "the-pools",
+   "name": "The Pools",
+   "line": "Nobody lives here, and nobody built it.",
+   "tale": "A pale slope one sees from far out. Wade from pool to pool, up to the slit in the rock the warm water comes from.",
+   "parts": 9,
+   "later": 3,
+   "sound": true,
+   "bytes": 9733212,
+   "picture": "the-pools.jpg"
+  }
+ ]
+}
