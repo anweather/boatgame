@@ -7,7 +7,7 @@ export class WingHeard {
   }
 
   begins(context) {
-    const n = context.sampleRate * 3, noise = context.createBuffer(1, n, context.sampleRate), d = noise.getChannelData(0), gain = (v, to) => {
+    const n = context.sampleRate * 19, noise = context.createBuffer(1, n, context.sampleRate), d = noise.getChannelData(0), gain = (v, to) => {
       const g = context.createGain();
       g.gain.value = v;
       g.connect(to);
@@ -29,7 +29,7 @@ export class WingHeard {
     };
     let seed = 7;
     for (let i = 0; i < n; i++) d[i] = ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
-    const all = gain(0.8, context.destination), ears = filter('lowpass', 9000, 0.4, all), wind = gain(0, ears), note = filter('bandpass', 420, 1.1, wind), low = gain(0, ears), rush = filter('lowpass', 240, 0.3, low), flap = gain(0, ears), beat = gain(0, flap), cloth = filter('bandpass', 260, 0.8, beat), wire = gain(0, ears), sings = filter('bandpass', 1150, 22, wire), sea = gain(0, ears), hush = filter('lowpass', 520, 0.2, sea), swell = context.createOscillator(), swing = gain(0.35, sea.gain), flaps = context.createOscillator(), depth = gain(0.5, beat.gain);
+    const all = gain(0.6, context.destination), ears = filter('lowpass', 9000, 0.4, all), wind = gain(0, ears), note = filter('bandpass', 420, 1.1, wind), low = gain(0, ears), rush = filter('lowpass', 240, 0.3, low), flap = gain(0, ears), beat = gain(0, flap), cloth = filter('bandpass', 260, 0.8, beat), wire = gain(0, ears), sings = filter('bandpass', 1150, 22, wire), sea = gain(0, ears), hush = filter('lowpass', 520, 0.2, sea), swell = context.createOscillator(), swing = gain(0.35, sea.gain), flaps = context.createOscillator(), depth = gain(0.5, beat.gain);
     const from = [hiss(note), hiss(rush, 0.6), hiss(cloth, 0.8), hiss(sings), hiss(hush, 0.5), swell, flaps];
     swell.frequency.value = 0.13;
     swell.connect(swing);
